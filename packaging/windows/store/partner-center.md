@@ -65,8 +65,11 @@ Category: reference/educational app, not a game. Proposed answers (**confirm** e
 
 ## Store listing
 
-- Import `listing.csv` (Store listings -> Import listings). Once screenshots exist, import the folder with the CSV and
-  the screenshots together.
+- Start from a fresh Partner Center export (Store listings -> Export listings): the import accepts only its own format
+  (UTF-8 with BOM, CRLF, language column `en`). Copy our values from `listing.csv` into the export and import the CSV.
+- The import refused the CSV with screenshot paths (bare file names next to the CSV, 2026-11-28; text-only import of
+  the same file succeeded). Add the screenshots from `store-screenshots/windows/en/` by hand under Store listings ->
+  English -> Screenshots -> Desktop, in file-name order, captions empty.
 - Language: English (en-us) only for now.
 
 ## Notes for certification
