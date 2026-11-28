@@ -200,7 +200,7 @@ jobs:
         env:
           REF_TYPE: ${{ github.ref_type }}
           REF_NAME: ${{ github.ref_name }}
-          # MSIX manifest Publisher: the Partner Center publisher (the Store signs the MSIX itself).
+          # Optional override of the MSIX manifest Publisher (e.g. a test-signing certificate); the default is the Store publisher.
           MSIX_PUBLISHER: ${{ vars.WINDOWS_MSIX_PUBLISHER }}
         run: |
           $kind = 'dev'

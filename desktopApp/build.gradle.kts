@@ -240,13 +240,14 @@ val rootVersionProperties = Properties().apply {
 }
 val desktopVersion = desktopPackageVersion(rootVersionProperties)
 /**
- * MSIX manifest Publisher: the Partner Center publisher (`CN=<GUID>`) for a Store package, passed with
- * `-PwindowsPublisher=...`; the Store signs the package itself. The default is an unsigned-build placeholder.
+ * MSIX manifest Publisher: the Partner Center publisher (`CN=<GUID>`) for the Store package. The default is
+ * AndBible's Store publisher; `-PwindowsPublisher=...` overrides it (e.g. for VM test signing). The Store signs the
+ * package itself.
  */
-val windowsPublisher = providers.gradleProperty("windowsPublisher").orElse("CN=AndBible-Unsigned").get().also {
+val windowsPublisher = providers.gradleProperty("windowsPublisher").orElse("CN=0BD0F79B-515F-4A81-8416-B8A107ED0154").get().also {
     require(it.startsWith("CN=") && it.isNotBlank() && it == it.trim()) { "windowsPublisher must be a distinguished name starting with CN=" }
 }
-val windowsIdentity = mapOf("NAME" to "AndBible.Desktop", "PUBLISHER" to windowsPublisher)
+val windowsIdentity = mapOf("NAME" to "SykerSoftware.AndBibleBibleStudy", "PUBLISHER" to windowsPublisher)
 // MSIX only adds Open with candidates. jpackage MSI associations overwrite extension defaults, so keep them separate.
 val windowsMsiAssociations = emptyMap<String, String>()
 val windowsAssociations = mapOf(
