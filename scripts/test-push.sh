@@ -71,4 +71,17 @@ out=$(cd "$t/super" && "$push" --dry-run vid 2>&1) || fail "dir-to-submodule dry
 grep -q "\[dry-run\] git -C vid push origin $V:refs/heads/main" <<<"$out" || fail "dir-to-submodule: no HEAD gitlink push: $out"
 [ "$(grep -c '\[dry-run\] git -C vid push' <<<"$out")" = 1 ] || fail "dir-to-submodule: tree taken for a gitlink: $out"
 
+# 6. A lost gitlink: an intermediate superproject commit names a submodule commit that exists in no clone (it was
+#    amended away in the container that made it). Nothing can publish it; push.sh warns and goes on, and git's own
+#    --recurse-submodules=check accepts a gitlink the submodule does not have, so the superproject push succeeds.
+setup
+g -C "$s" branch -q -D side
+g -C "$s" reflog expire --expire=now --all; g -C "$s" gc -q --prune=now
+g -C "$s" cat-file -e "$B^{commit}" 2>/dev/null && fail "lost-gitlink setup: B still present"
+out=$(cd "$t/super" && "$push" sub 2>&1) || fail "lost gitlink: push failed: $out"
+grep -q "warning: gitlink $B .* is in no local clone" <<<"$out" || fail "lost gitlink: no warning: $out"
+[ "$(g -C "$t/sub.git" rev-parse main)" = "$C" ] || fail "lost gitlink: sub main not at C"
+[ -z "$(g -C "$t/sub.git" for-each-ref refs/heads/gitlink)" ] || fail "lost gitlink: got a gitlink branch"
+[ "$(g -C "$t/super.git" rev-parse main)" = "$(g -C "$t/super" rev-parse HEAD)" ] || fail "lost gitlink: superproject not pushed"
+
 echo "PUSH TESTS OK"
