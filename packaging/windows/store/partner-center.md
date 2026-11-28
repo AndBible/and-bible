@@ -70,7 +70,9 @@ Category: reference/educational app, not a game. Proposed answers (**confirm** e
 - The import refused the CSV with screenshot paths (bare file names next to the CSV, 2026-11-28; text-only import of
   the same file succeeded). Add the screenshots from `store-screenshots/windows/en/` by hand under Store listings ->
   English -> Screenshots -> Desktop, in file-name order, captions empty.
-- Language: English (en-us) only for now.
+- Language: English only for now.
+- Short title `AndBible`, voice title `And Bible`, copyright, "Developed by" (AndBible contributors) and the GPLv3
+  additional license terms: values in `listing.csv`. "What's new" stays empty for the first release.
 
 ## Notes for certification
 
