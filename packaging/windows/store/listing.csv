@@ -15,11 +15,11 @@ ShortDescription,8,Text,,"Compare Bible translations, explore commentaries and d
 DevStudio,9,Text,,
 CopyrightTrademarkInformation,12,Text,,
 AdditionalLicenseTerms,13,Text,,
-DesktopScreenshot1,100,Relative path (or URL to file in Partner Center),,
-DesktopScreenshot2,101,Relative path (or URL to file in Partner Center),,
-DesktopScreenshot3,102,Relative path (or URL to file in Partner Center),,
-DesktopScreenshot4,103,Relative path (or URL to file in Partner Center),,
-DesktopScreenshot5,104,Relative path (or URL to file in Partner Center),,
+DesktopScreenshot1,100,Relative path (or URL to file in Partner Center),,01-strongs-parallel.png
+DesktopScreenshot2,101,Relative path (or URL to file in Partner Center),,02-studypad.png
+DesktopScreenshot3,102,Relative path (or URL to file in Partner Center),,03-bookmarks-labels.png
+DesktopScreenshot4,103,Relative path (or URL to file in Partner Center),,04-crossrefs.png
+DesktopScreenshot5,104,Relative path (or URL to file in Partner Center),,05-night-split.png
 DesktopScreenshot6,105,Relative path (or URL to file in Partner Center),,
 DesktopScreenshot7,106,Relative path (or URL to file in Partner Center),,
 DesktopScreenshot8,107,Relative path (or URL to file in Partner Center),,

@@ -213,5 +213,81 @@ check '[[ "$rc" == 0 ]] && grep -q "windows-sign: success" "$STATE/output"' 'Des
 check '[[ $(grep -c "SignPath reminder" "$STATE/output") == 1 ]]' 'missing/duplicated signing reminder'
 run_case follow-failure windows-sign desktop.yml true
 check '[[ "$rc" != 0 ]] && grep -q "windows-sign: failure" "$STATE/output"' 'failure after running was not reported'
+# --- report_store_result: the windows-store job's outcome, information only ---------------------------------------------
+# Own gh stub: the run lookup of the tag, and the jobs of that run with a windows-store job in the scenario's state.
+cat > "$T/gh" <<'STUB'
+#!/usr/bin/env bash
+set -euo pipefail
+printf '%s\n' "$*" >> "$STATE/calls"
+[[ "$1" == api ]] || exit 1
+shift
+query=.
+while (($#)); do
+    case "$1" in
+        --method) shift 2 ;;
+        --jq) query="$2"; shift 2 ;;
+        *) endpoint="$1"; shift ;;
+    esac
+done
+n=0; [[ ! -f "$STATE/jobs-n" ]] || read -r n < "$STATE/jobs-n"
+case "$endpoint" in
+    */workflows/desktop.yml/runs\?*)
+        sha=release-sha; [[ "$SCENARIO" != wrong-commit ]] || sha=other-sha
+        runs="[{\"id\":202,\"head_sha\":\"$sha\",\"head_branch\":\"$TAG\",\"event\":\"push\",\"created_at\":\"2026-11-25T10:00:00Z\"}]"
+        [[ "$SCENARIO" != no-run ]] || runs='[]'
+        printf '{"workflow_runs":%s}\n' "$runs" | jq -r "$query" ;;
+    */actions/runs/202/jobs)
+        n=$((n + 1)); printf '%s\n' "$n" > "$STATE/jobs-n"
+        status=completed; conclusion='"success"'
+        case "$SCENARIO" in
+            failure) conclusion='"failure"' ;;
+            cancelled) conclusion='"cancelled"' ;;
+            skipped) conclusion='"skipped"' ;;
+            running-forever) status=in_progress; conclusion=null ;;
+            running-then-success) if (( n < 3 )); then status=in_progress; conclusion=null; fi ;;
+        esac
+        jobs="[{\"name\":\"windows-sign\",\"status\":\"completed\",\"conclusion\":\"success\"},{\"name\":\"windows-store\",\"status\":\"$status\",\"conclusion\":$conclusion}]"
+        [[ "$SCENARIO" != no-job ]] || jobs='[{"name":"windows-sign","status":"completed","conclusion":"success"}]'
+        printf '{"jobs":%s}\n' "$jobs" | jq -r "$query" ;;
+    *) printf 'Unexpected endpoint: %s\n' "$endpoint" >&2; exit 1 ;;
+esac
+STUB
+chmod +x "$T/gh"
+run_store() {  # scenario tag
+    cases=$((cases + 1))
+    export SCENARIO="$1" TAG="$2" STATE="$T/$cases-store-$1"
+    mkdir -p "$STATE"; SECONDS=0; rc=0
+    report_store_result "$TAG" release-sha 2026-11-25T10:00:00Z 120 30 > "$STATE/stdout" 2> "$STATE/stderr" || rc=$?
+}
+run_store success beta-1284
+check '[[ "$rc" == 0 ]] && grep -q "^Store: Beta flight submitted" "$STATE/stdout" && [[ ! -s "$STATE/stderr" ]]' 'beta success was not reported as a flight submission'
+check '! grep -q "Partner Center" "$STATE/stdout"' 'a flight submission asked for a Partner Center step'
+run_store success production-1284
+check '[[ "$rc" == 0 ]] && grep -q "^Store: production submission created, not committed" "$STATE/stdout" && [[ ! -s "$STATE/stderr" ]]' 'production success was not reported as an uncommitted submission'
+check 'grep -q "https://partner.microsoft.com/dashboard/products/9MZ52K1LQRBZ/overview" "$STATE/stdout"' 'production success omitted the Partner Center link'
+for scenario in failure cancelled skipped; do
+    for tag in beta-1284 production-1284; do
+        run_store "$scenario" "$tag"
+        check '[[ "$rc" == 0 ]]' 'a Store failure changed the exit status'
+        check 'grep -q "^WARNING: Store: the windows-store job ended .'"$scenario"'" "$STATE/stderr"' 'failure warning omitted the conclusion'
+        check 'grep -q "https://github.com/AndBible/and-bible/actions/runs/202" "$STATE/stderr"' 'failure warning omitted the run URL'
+        check 'grep -q "GitHub release is not affected" "$STATE/stderr" && [[ ! -s "$STATE/stdout" ]]' 'failure was reported as success or hid that the release is fine'
+    done
+done
+run_store running-then-success beta-1284
+check '[[ "$rc" == 0 ]] && grep -q "^Store: Beta flight submitted" "$STATE/stdout" && [[ -f "$STATE/sleeps" || $SECONDS -gt 0 ]]' 'did not wait for the running Store job'
+run_store running-forever production-1284
+check '[[ "$rc" == 0 ]] && grep -q "did not finish within 120 seconds" "$STATE/stderr"' 'an unfinished Store job did not end with a bounded warning'
+check '[[ $SECONDS -le 150 ]]' 'the wait for the Store job exceeded its deadline'
+for scenario in no-run wrong-commit no-job; do
+    run_store "$scenario" beta-1284
+    check '[[ "$rc" == 0 ]] && grep -q "^WARNING: Store: the windows-store job did not finish within 120 seconds (not found)" "$STATE/stderr" && [[ ! -s "$STATE/stdout" ]]' 'a missing run/job was not reported as a bounded warning'
+done
+run_store success test-1284
+check '[[ "$rc" == 0 && ! -s "$STATE/stdout" && ! -s "$STATE/stderr" && ! -f "$STATE/calls" ]]' 'a test tag produced a Store line or called GitHub'
+# The release script never lets the Store report change its exit status or sit outside the signing block.
+expected_call='    report_store_result "$TAG_NAME" "$COMMIT" "$TAG_PUSHED_AT" || true'
+check 'grep -Fxq "$expected_call" "$ROOT/scripts/github-release.sh"' 'the call site can fail the release script'
+check '[[ $(grep -c "^    report_store_result " "$ROOT/scripts/github-release.sh") == 1 ]]' 'report_store_result is called other than once'
 printf 'scenarios %s, failed %s\n' "$cases" "$failed"
 [[ "$failed" == 0 ]]
