@@ -97,6 +97,16 @@ optional_mounts:
     description: "OpenAI API key for website/video TTS and Whisper"
     auto_unmount_after: 1h
 
+  # The ElevenLabs API key for the interview videos' TTS (Eleven v4) and Scribe word timings
+  # (website/video reads ~/.config/elevenlabs/api-key). Same rules as `openai`: host only,
+  # attach with `jailbee mount elevenlabs <container>`, read-only, the directory not the file.
+  elevenlabs:
+    host: ~/.config/elevenlabs
+    container: /home/dev/.config/elevenlabs
+    readonly: true
+    description: "ElevenLabs API key for website/video TTS and Scribe transcription"
+    auto_unmount_after: 1h
+
   # YouTube publishing (website/video/youtube_upload.py): the OAuth Desktop client JSON
   # (client_secret*.json) and the token the tool writes (token.json, mode 600). Writable,
   # because `auth` stores the refresh token there. Attach with `jailbee mount youtube <container>`.
@@ -251,6 +261,8 @@ egress_allow:
   # Narrated videos (website/video/render.py): OpenAI /v1/audio/speech and
   # /v1/audio/transcriptions. The key is the maintainer's own (optional mount `openai`).
   - api.openai.com:443
+  # Interview videos: ElevenLabs TTS (/v1/text-to-speech) and Scribe (/v1/speech-to-text).
+  - api.elevenlabs.io:443
   # YouTube publishing (website/video/youtube_upload.py): OAuth token exchange, Data API
   # and resumable uploads (www.googleapis.com/upload/youtube/v3).
   - oauth2.googleapis.com:443
@@ -405,9 +417,9 @@ autostart:
         - name: extract-testmods
           run: "if [ -f .local/testmods.zip ]; then mkdir -p ~/.sword && unzip -qn -d ~/.sword .local/testmods.zip; fi"
 
-# The docs/superpowers checkout is jailbee's own submodule
-# support, and its memory index reaches Claude through an @import in
-# docs/superpowers/CLAUDE.md, so no per-project memory symlink is needed.
+# The docs/superpowers checkout is jailbee's own submodule support.
+# Memories live in Claude Code's standard per-project memory directory on the
+# host-shared ~/.claude mount, so every container sees them without a symlink.
 #
 # Other steps you could add, e.g. a one-time Vue.js install:
 #   on_create:

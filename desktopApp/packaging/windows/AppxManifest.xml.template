@@ -11,8 +11,8 @@
          IgnorableNamespaces="uap uap2 uap3 uap7 desktop desktop6 com rescap">
   <Identity Name="@NAME@" Publisher="@PUBLISHER@" Version="@VERSION@" ProcessorArchitecture="x64" />
   <Properties>
-    <DisplayName>AndBible</DisplayName>
-    <PublisherDisplayName>AndBible</PublisherDisplayName>
+    <DisplayName>AndBible: Bible Study</DisplayName>
+    <PublisherDisplayName>Sykerö Software</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
     <desktop6:FileSystemWriteVirtualization>disabled</desktop6:FileSystemWriteVirtualization>
   </Properties>

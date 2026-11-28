@@ -139,6 +139,51 @@ approve_workflow_deployments() (
     return 1
 )
 
+# Reports the outcome of the Desktop run's windows-store job (the Microsoft Store submission of a beta-* or production-*
+# tag; there is none for test-* tags). Information only: the job is independent of the GitHub release, so this prints a
+# line or a warning and always returns 0; a Store failure never changes the script's exit status. The job's own
+# environment approval is given by approve_workflow_deployments (same environment as windows-sign).
+# Args: tag, commit, push time (UTC), timeout seconds (default 1800), poll interval (default 30).
+report_store_result() (
+    local tag="$1" commit="$2" pushed_at="$3" timeout="${4:-1800}" interval="${5:-30}"
+    local kind="" run_id="" state="" url="https://github.com/AndBible/and-bible/actions/workflows/desktop.yml"
+    local partner_center="https://partner.microsoft.com/dashboard/products/9MZ52K1LQRBZ/overview"
+    local deadline=$((SECONDS + timeout))
+    case "$tag" in
+        beta-*) kind=beta ;;
+        production-*) kind=production ;;
+        *) return 0 ;;
+    esac
+    while :; do
+        if [[ -z "$run_id" ]]; then
+            run_id=$(gh api --method GET "repos/{owner}/{repo}/actions/workflows/desktop.yml/runs?branch=$tag&event=push&per_page=100" \
+                --jq "[.workflow_runs[] | select(.head_sha == \"$commit\" and .head_branch == \"$tag\" and .event == \"push\" and .created_at >= (\"$pushed_at\" | fromdateiso8601 - 300 | todateiso8601))] | max_by(.created_at) | .id // empty" 2>/dev/null || true)
+            [[ -z "$run_id" ]] || url="https://github.com/AndBible/and-bible/actions/runs/$run_id"
+        fi
+        if [[ -n "$run_id" ]]; then
+            state=$(gh api --method GET "repos/{owner}/{repo}/actions/runs/$run_id/jobs" \
+                --jq '.jobs[] | select(.name == "windows-store") | "\(.status) \(.conclusion)"' 2>/dev/null || true)
+            case "$state" in
+                "completed success")
+                    if [[ "$kind" == beta ]]; then
+                        echo "Store: Beta flight submitted (it goes live after certification; no further step)"
+                    else
+                        echo "Store: production submission created, not committed; review and publish it in Partner Center: $partner_center"
+                    fi
+                    return 0 ;;
+                completed*)
+                    echo "WARNING: Store: the windows-store job ended '${state#completed }'; the GitHub release is not affected. Run: $url" >&2
+                    return 0 ;;
+            esac
+        fi
+        if (( SECONDS >= deadline )); then
+            echo "WARNING: Store: the windows-store job did not finish within $timeout seconds (${state:-not found}); check the run: $url" >&2
+            return 0
+        fi
+        sleep "$interval"
+    done
+)
+
 # Retry wrapper for GPG/network operations that may fail due to YubiKey timeout
 # Usage: retry_command <description> <command...>
 retry_command() {
@@ -295,5 +340,7 @@ if [[ -n "$DESKTOP_WAITER_PID" ]]; then
     else
         echo -e "${YELLOW}Warning: Windows signing did not finish successfully; see the [Windows signing] lines above.${NC}"
     fi
+    # The Microsoft Store submission (beta and production tags) runs beside the signing and never gates the release.
+    report_store_result "$TAG_NAME" "$COMMIT" "$TAG_PUSHED_AT" || true
 fi
 echo -e "${GREEN}GitHub release $RELEASE_NAME ($TAG_NAME) started.${NC}"

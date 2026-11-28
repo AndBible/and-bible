@@ -1,4 +1,4 @@
-Field,ID,Type (Type),default,en-us
+﻿Field,ID,Type (Type),default,en
 Description,2,Text,,"Study the Bible offline with downloaded resources. Compare translations side by side, follow cross-references, and explore commentaries and dictionaries. Organize your study with bookmarks, highlights, notes, Study Pads, and workspaces.
 
 AndBible is free, open source, and ad-free. The Windows edition is a public beta.
@@ -8,18 +8,18 @@ Explore linked references and Strong's numbers, search Bible texts, and arrange 
 Offline reading requires resources to be downloaded first. Downloads and optional online features require an internet connection. Optional AI assistance uses your own API key for a supported external service; the provider may charge for usage."
 ReleaseNotes,3,Text,,
 Title,4,Text,,AndBible: Bible Study
-ShortTitle,5,Text,,
+ShortTitle,5,Text,,AndBible
 SortTitle,6,Text,,
-VoiceTitle,7,Text,,
+VoiceTitle,7,Text,,And Bible
 ShortDescription,8,Text,,"Compare Bible translations, explore commentaries and dictionaries, and organize your personal study with notes and workspaces. Free, open source and ad-free. Windows public beta."
-DevStudio,9,Text,,
-CopyrightTrademarkInformation,12,Text,,
-AdditionalLicenseTerms,13,Text,,
-DesktopScreenshot1,100,Relative path (or URL to file in Partner Center),,
-DesktopScreenshot2,101,Relative path (or URL to file in Partner Center),,
-DesktopScreenshot3,102,Relative path (or URL to file in Partner Center),,
-DesktopScreenshot4,103,Relative path (or URL to file in Partner Center),,
-DesktopScreenshot5,104,Relative path (or URL to file in Partner Center),,
+DevStudio,9,Text,,AndBible contributors
+CopyrightTrademarkInformation,12,Text,,"© 2026 Sykerö Software / Tuomas Airaksinen, Martin Denham and the AndBible contributors."
+AdditionalLicenseTerms,13,Text,,AndBible is free software licensed under the GNU General Public License v3: https://www.gnu.org/licenses/gpl-3.0.html. Source code: https://github.com/AndBible/and-bible
+DesktopScreenshot1,100,Relative path (or URL to file in Partner Center),,01-strongs-parallel.png
+DesktopScreenshot2,101,Relative path (or URL to file in Partner Center),,02-studypad.png
+DesktopScreenshot3,102,Relative path (or URL to file in Partner Center),,03-bookmarks-labels.png
+DesktopScreenshot4,103,Relative path (or URL to file in Partner Center),,04-crossrefs.png
+DesktopScreenshot5,104,Relative path (or URL to file in Partner Center),,05-night-split.png
 DesktopScreenshot6,105,Relative path (or URL to file in Partner Center),,
 DesktopScreenshot7,106,Relative path (or URL to file in Partner Center),,
 DesktopScreenshot8,107,Relative path (or URL to file in Partner Center),,
@@ -45,11 +45,11 @@ DesktopScreenshot27,126,Relative path (or URL to file in Partner Center),,
 DesktopScreenshot28,127,Relative path (or URL to file in Partner Center),,
 DesktopScreenshot29,128,Relative path (or URL to file in Partner Center),,
 DesktopScreenshot30,129,Relative path (or URL to file in Partner Center),,
-DesktopScreenshotCaption1,150,Text,,
-DesktopScreenshotCaption2,151,Text,,
-DesktopScreenshotCaption3,152,Text,,
-DesktopScreenshotCaption4,153,Text,,
-DesktopScreenshotCaption5,154,Text,,
+DesktopScreenshotCaption1,150,Text,,Compare translations side by side with Strong's numbers
+DesktopScreenshotCaption2,151,Text,,Write and organize your notes in Study Pads
+DesktopScreenshotCaption3,152,Text,,Bookmark and highlight verses with your own labels
+DesktopScreenshotCaption4,153,Text,,Follow cross-references across the Bible
+DesktopScreenshotCaption5,154,Text,,Night mode and split windows for focused study
 DesktopScreenshotCaption6,155,Text,,
 DesktopScreenshotCaption7,156,Text,,
 DesktopScreenshotCaption8,157,Text,,
@@ -298,7 +298,7 @@ SurfaceHubScreenshotCaption30,579,Text,,
 StoreLogo720x1080,600,Relative path (or URL to file in Partner Center),,
 StoreLogo1080x1080,601,Relative path (or URL to file in Partner Center),,
 StoreLogo300x300,602,Relative path (or URL to file in Partner Center),,
-OverrideLogosForWin10,603,True/False,,
+OverrideLogosForWin10,603,True/False,,False
 StoreLogoOverride150x150,604,Relative path (or URL to file in Partner Center),,
 StoreLogoOverride71x71,605,Relative path (or URL to file in Partner Center),,
 PromoImage1920x1080,606,Relative path (or URL to file in Partner Center),,

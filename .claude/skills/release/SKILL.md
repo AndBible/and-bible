@@ -28,7 +28,10 @@ Every release goes through the internal tracks first; GitHub comes only after th
    github-release` for production, `github-release-test` for a developer test build, `DRY_RUN=1` checks only). It tags
    exactly the tested commit (`beta-N` / `production-N` / `test-N`, version and changelog read at that commit, so later
    commits change nothing), pushes the branch and the tag, approves the CI deployments and waits for the SignPath
-   signing. It refuses a commit that is not an ancestor of HEAD, a suffix that does not fit the kind, a missing
+   signing. The Desktop run's `windows-store` job also submits the MSIX to the Microsoft Store: a `beta-N` tag goes to
+   the Beta flight and is committed; a `production-N` tag becomes an **uncommitted** production submission, which the
+   maintainer reviews and publishes in Partner Center (the script prints the link and a `Store:` line; details:
+   `docs/desktop-release.md`, "Microsoft Store"). It refuses a commit that is not an ancestor of HEAD, a suffix that does not fit the kind, a missing
    changelog and a tag that already exists. Never run it from a container (it pushes).
 
 The old `make increment-version` / `increment-beta-version` / `increment-test-version` (bump + tag + push in one) are
@@ -51,12 +54,12 @@ About 20 minutes. Variants: `PLATFORM=ios` (TestFlight only; `make testflight` i
 `DEST=export` (both build and check, nothing is uploaded: the rehearsal), `DRY_RUN=1` (preflight and plan only).
 Secrets, the bundle and what lives where: `docs/release-secrets.md`. Mac basics: skill `ios-mac`.
 
-Chat with the maintainer in Finnish (AskUserQuestion forms too); this file and the status entry are English.
+Chat with the maintainer in Finnish; this file and the status entry are English.
 
 ## 1. Prerequisites
 
 The preflight checks all of these and prints each miss with its fix; the host lines name the container's short name.
-When one is missing, ask with AskUserQuestion to run the host command, and wait. Never look for keys elsewhere, and
+When one is missing, ask the maintainer to run the host command, and wait. Never look for keys elsewhere, and
 never print or cat anything from the bundle or the RAM dir.
 
 - Secrets: `~/.release-secrets/andbible-release-secrets.tar.gpg`. Host: `jailbee mount release-secrets <container> --for 2h`.
@@ -75,7 +78,7 @@ never print or cat anything from the bundle or the RAM dir.
 ## 2. Approval
 
 The maintainer asking for an internal release (or a TestFlight build) is the approval for **one** run of the current
-HEAD to the stores asked for. If the skill was reached from another task, ask with AskUserQuestion first. Never upload
+HEAD to the stores asked for. If the skill was reached from another task, ask the maintainer first. Never upload
 again without a new ask; a retry of a failed branch (section 5) is part of the same approval only when the maintainer
 asked for it.
 
@@ -116,7 +119,7 @@ build number; Play would refuse the versionCode).
 
 | Symptom | Fix |
 |---|---|
-| Preflight lists misses | Do what each line says (host commands go to the maintainer via AskUserQuestion), rerun. Nothing was decrypted. |
+| Preflight lists misses | Do what each line says (host commands go to the maintainer), rerun. Nothing was decrypted. |
 | `another release run is active in this container` | A run (or `secrets-pack.sh`) is still going; wait for it. |
 | Decrypt failed (no touch in time, "Bad PIN") | Nothing was built or sent; rerun and touch in time. |
 | `Play already has versionCode <n>` | The version was already uploaded; the maintainer bumps the version (new commit), then rerun. |

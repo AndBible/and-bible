@@ -24,6 +24,8 @@ Each rule: the instruction, then why. Background and measurements:
   Why: AGP runs the SDK adb, and an adb client of another version replaces the shared host server, which cannot restart through the port forward (2026-08-28). With both at 37.0.1 (2026-10-23) the Gradle install to a phone worked and the server survived.
 - In Claude Code's Bash, plain `grep` skips binary-looking files; use `grep -a` on `/proc/*/cmdline`.
   Why: given a `/proc/<pid>/cmdline` file path directly, a plain grep treats it as binary and silently matches nothing.
+- The container's `grep` is ugrep: it can also skip ordinary source files it classifies as binary, printing nothing (not even
+  "Binary file matches"). An empty grep on a file that must contain the pattern: re-run with `grep -a` before concluding.
 
 ### Shared local build cache and real test runs
 
