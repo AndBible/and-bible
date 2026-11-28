@@ -278,7 +278,7 @@ run_store running-then-success beta-1284
 check '[[ "$rc" == 0 ]] && grep -q "^Store: Beta flight submitted" "$STATE/stdout" && [[ -f "$STATE/sleeps" || $SECONDS -gt 0 ]]' 'did not wait for the running Store job'
 run_store running-forever production-1284
 check '[[ "$rc" == 0 ]] && grep -q "did not finish within 120 seconds" "$STATE/stderr"' 'an unfinished Store job did not end with a bounded warning'
-check '[[ $SECONDS -le 150 ]]' 'the wait for the Store job exceeded its deadline'
+check '[[ $(wc -l < "$STATE/sleeps") == 4 ]]' 'the wait for the Store job was not bounded by its deadline (120 s, 30 s polls)'
 for scenario in no-run wrong-commit no-job; do
     run_store "$scenario" beta-1284
     check '[[ "$rc" == 0 ]] && grep -q "^WARNING: Store: the windows-store job did not finish within 120 seconds (not found)" "$STATE/stderr" && [[ ! -s "$STATE/stdout" ]]' 'a missing run/job was not reported as a bounded warning'

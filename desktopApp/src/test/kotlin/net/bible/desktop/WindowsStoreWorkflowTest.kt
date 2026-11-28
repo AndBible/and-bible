@@ -146,9 +146,11 @@ class WindowsStoreWorkflowTest {
         assertTrue(check.contains("\"\$(\$props['versionMajorMinor']).\$(\$props['versionCode']).0\""), "version comes from version.properties at the tag")
         assertTrue(check.contains("-ne '-beta'") && check.contains("-ne ''"), "tag prefix and versionNameSuffix must agree")
         assertTrue(check.contains("Expected exactly one MSIX"))
+        assertTrue(check.contains("'^(?:beta|production)-(\\d+)\$'") && check.contains("\$Matches[1] -ne \$props['versionCode']"), "the number in the tag must equal versionCode")
         val names = steps(store).mapNotNull { Regex("""name: (.*)""").find(it)?.groupValues?.get(1) }
         assertTrue(names.indexOf("Check the MSIX against the tag") < names.indexOf("Submit to the Microsoft Store"))
         assertTrue(names.indexOf("Check Store configuration") < names.indexOf("Submit to the Microsoft Store"))
+        assertFalse(submitStep.contains("2>\$null"), "CLI errors must reach the job log")
         assertTrue(submitStep.contains("MSIX_PATH: \${{ steps.package.outputs.msix }}"))
     }
 
