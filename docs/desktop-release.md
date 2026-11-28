@@ -24,7 +24,7 @@ The actual Compose window must use Direct3D. Missing/unusable WebView2 shows a l
 
 ### Identity and signing
 
-The MSIX identity `AndBible.Desktop` and publisher `CN=AndBible-Unsigned` are placeholders in the `windowsIdentity` block in `desktopApp/build.gradle.kts`. Before a Store release, reserve the app name in Partner Center, obtain the package identity name and publisher from its app identity page, and replace both values in that block. Verify the resulting manifest against Partner Center and use a certificate whose subject matches the publisher. The Store identity and production certificate are still pending; placeholder packages are not Store-ready. Follow Partner Center's current package submission, certification, and publishing steps after uploading the release package.
+The MSIX carries the real Microsoft Store identity by default (the `windowsIdentity` and `windowsPublisher` block in `desktopApp/build.gradle.kts`, the template `desktopApp/packaging/windows/AppxManifest.xml.template`, pinned by `WindowsManifestTest`): Name `SykerSoftware.AndBibleBibleStudy`, Publisher `CN=0BD0F79B-515F-4A81-8416-B8A107ED0154`, PublisherDisplayName `Sykerö Software`, Store ID `9MZ52K1LQRBZ`. `Properties/DisplayName` is the reserved Store name `AndBible: Bible Study`; the Start menu and taskbar name (`uap:VisualElements/@DisplayName`) stays `AndBible`. These are public identifiers, not secrets. `-PwindowsPublisher=<CN=...>` still overrides the publisher (VM test signing with a throwaway certificate of that subject). If Partner Center ever rejects the two different display names, set both to `AndBible: Bible Study`.
 
 CI signs the Windows packages through the [SignPath Foundation](https://signpath.org) program, not with a certificate of its own. The `windows` job in `.github/workflows/desktop.yml` builds and smoke-tests unsigned packages and uploads the zip and MSI as the artifact `andbible-desktop-windows-x64-unsigned`; the `windows-sign` job submits it with `signpath/github-action-submit-signing-request`; SignPath signs `AndBible.exe` inside the zip and the MSI (deep signing) and the MSI itself, and the job then checks that the signatures are present and uploads the signed files as `andbible-desktop-windows-x64`, which the release uses. The MSIX is not sent to SignPath: it is only for the Microsoft Store, which signs submitted packages itself. What is signed is defined in `.signpath/artifact-configuration.xml`; keep it identical to the artifact configuration `windows-desktop` in the SignPath project; the workflow names it explicitly. Only AndBible's own binaries are signed: the bundled JDK runtime and `WebView2Loader.dll` are third-party files (SignPath Foundation policy).
 
@@ -37,9 +37,9 @@ CI signs the Windows packages through the [SignPath Foundation](https://signpath
 | `SIGNPATH_PROJECT_SLUG` | variable | project slug, default `and-bible` |
 | `SIGNPATH_ARTIFACT_CONFIGURATION_SLUG` | variable | artifact configuration slug, default `windows-desktop` |
 | `SIGNPATH_SIGNING_POLICY_SLUG` | variable | default `release-signing` (production certificate, each request approved by hand in SignPath); `test-signing` for SignPath's self-signed test certificate |
-| `WINDOWS_MSIX_PUBLISHER` | repository variable (read by the `windows` build job, not the environment) | optional; the Partner Center publisher (`CN=<GUID>`), becomes the MSIX `Publisher` (`-PwindowsPublisher`) |
+| `WINDOWS_MSIX_PUBLISHER` | repository variable (read by the `windows` build job, not the environment) | optional override of the MSIX `Publisher` (`-PwindowsPublisher`); obsolete for releases, because the default is the Store publisher, and can be deleted |
 
-The MSIX `Publisher` must match the Partner Center publisher for a Store submission; Microsoft re-signs the package, so it needs no SignPath signature. A sideloaded MSIX would instead need a signature whose certificate subject equals `Publisher`; AndBible does not publish one.
+The MSIX `Publisher` must match the Partner Center publisher for a Store submission, which the default does; Microsoft re-signs the package, so it needs no SignPath signature. A sideloaded MSIX would instead need a signature whose certificate subject equals `Publisher`; AndBible does not publish one.
 
 For local signing outside CI, set `ANDBIBLE_WIN_CERT` to a PFX file path and `ANDBIBLE_WIN_CERT_PASSWORD` to its password; packages are unsigned if both are absent. Never commit a certificate or password. Signing requires an RFC 3161 timestamp, by default `http://timestamp.digicert.com`; override it with `-PwindowsTimestampUrl=<url>`. Timestamp failure fails the build. For a disposable self-signed certificate in the isolated test VM only, `-PwindowsTestSigning=true` disables timestamping; never use it for a release. Trust a self-signed test certificate only in that VM.
 
@@ -50,6 +50,58 @@ MSIX and MSI are intended to use the real `%APPDATA%\\AndBible` data directory, 
 Windows reserves the `.ttf` association in MSIX and the SDK rejects it. Install fonts through AndBible's in-app font import instead. Other registered file associations should be verified in Explorer.
 
 Store distribution uses Store updates. Eligible GitHub MSI builds can, with consent, notify users of a newer version and open its GitHub release page. They do not install updates automatically.
+
+### Microsoft Store
+
+AndBible for Windows is in the Microsoft Store as **AndBible: Bible Study** (Store ID `9MZ52K1LQRBZ`, publisher Sykerö Software). The first publication was made **by hand** in Partner Center (listing, age rating, capability justifications, certification notes: `packaging/windows/store/partner-center.md`; listing text and screenshots: `packaging/windows/store/`). Every later release is submitted by CI from the existing `andbible-desktop-windows-x64-msix` artifact.
+
+**Channels.**
+
+| Tag | Store target | Committed? |
+| --- | --- | --- |
+| `beta-*` | package flight "Beta" (a known user group) | yes: goes live for the group after certification, no click |
+| `production-*` | production submission for everyone | **no**: the job leaves a draft; review and publish it in Partner Center |
+| `test-*`, pull requests, manual runs | none | no Store job |
+
+**Beta flight group.** In Partner Center: Customers -> known user groups -> "AndBible beta testers" (personal Microsoft account emails, up to 10,000; managed by hand), and the product's Package flights -> "Beta" targeting that group. A flight member receives whichever of the flight and production packages has the higher version; versionCodes only grow, so the newest tag wins.
+
+**The `windows-store` job** (`.github/workflows/desktop.yml`, after `windows`; pinned test: `WindowsStoreWorkflowTest`) runs in the environment "And Bible Builds" and only for `beta-*` and `production-*` tags:
+
+1. checks that the variables exist (a missing one fails the job, it never skips);
+2. checks that the artifact holds exactly one MSIX whose manifest identity, publisher, `Sykerö Software`, and version `<versionMajorMinor>.<versionCode>.0` match `version.properties` at the tag, and that the tag kind matches `versionNameSuffix` (beta `-beta`, production empty);
+3. installs the Microsoft Store Developer CLI (`msstore`, pinned release `v0.4.4`, zip SHA-256 verified), turns its telemetry off and configures it from the environment;
+4. refuses to continue if the target already has a pending submission (`msstore publish` would delete it), or if the product has no published submission yet;
+5. `beta-*`: `msstore publish <msix> --appId 9MZ52K1LQRBZ --flightId <flight>`; `production-*`: `msstore publish <msix> --appId 9MZ52K1LQRBZ --noCommit`. The new submission is created from the last published one (listing, screenshots, notes);
+6. removes the CLI's credentials and caches (`always()`).
+
+The job is independent of `windows-sign` and `release-assets`: a Store failure never fails or delays the GitHub release. `scripts/github-release.sh` approves the environment deployment (one approval covers `windows-sign` and `windows-store`) and prints the outcome after the signing wait: `Store: Beta flight submitted`, `Store: production submission created, not committed; review and publish it in Partner Center: <link>`, or a warning with the run URL. It never changes the script's exit status.
+
+**Configuration** in the environment "And Bible Builds" (Settings -> Environments):
+
+| Name | Kind | Value |
+| --- | --- | --- |
+| `WINDOWS_STORE_CLIENT_SECRET` | secret | key of the Entra application below; **expires 2028-11-28** |
+| `WINDOWS_STORE_TENANT_ID` | variable | `cc795d1c-82ad-41c1-8615-b4d25bd42ec8` |
+| `WINDOWS_STORE_SELLER_ID` | variable | `97407410` |
+| `WINDOWS_STORE_CLIENT_ID` | variable | `320c931d-1f6f-4283-9fa3-aafb28f950da` |
+| `WINDOWS_STORE_BETA_FLIGHT_ID` | variable | the Beta flight's ID (Partner Center, package flight page); needed for `beta-*` only |
+
+The product ID `9MZ52K1LQRBZ` is a constant of the workflow. Only the submit step receives the secret.
+
+**Entra application `andbible-store-ci`.** Partner Center -> Account settings -> User management -> Azure AD applications -> Add Azure AD application (tenant `cc795d1c-82ad-41c1-8615-b4d25bd42ec8`, created and associated on 2026-11-28 for Store automation), role **Manager** (the Submission API documentation requires it; Developer can be tried later). Client ID above, reply URL `https://andbible.org` (unused).
+
+**Rotating the key** (before 2028-11-28): Partner Center -> Account settings -> User management -> the application -> Add new key -> copy the secret once -> update the GitHub secret `WINDOWS_STORE_CLIENT_SECRET` in the environment -> run the next beta release to check it -> delete the old key in Partner Center.
+
+**Failures and what to do.**
+
+- *Version already uploaded* (the Store refuses a package version it already has): bump the version (`make bump-version`) and release again; a failed submission after the upload is retried with a new version, not the same tag.
+- *Pending production submission* (the job fails naming it): publish or delete the draft in Partner Center, then re-run the job (Actions -> Desktop -> the tag's run -> Re-run failed jobs). The job never deletes a submission.
+- *Pending Beta flight submission*: wait for its certification, or delete it in Partner Center, then re-run the job.
+- *Certification pending or failed*: the job only reports that the submission was accepted for certification; read the result in Partner Center.
+- *Missing variable or secret*: add it to the environment and re-run the job.
+- *Product not yet published*: the first publication is manual (see above).
+
+The CLI and the job have not been run against the live Store before the first `beta-*` tag after the first publication; that run (M4 of the deployment plan) is the first real test, and fixes follow as new commits.
 
 ### winget submission
 

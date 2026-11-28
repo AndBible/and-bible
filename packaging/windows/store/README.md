@@ -36,6 +36,9 @@ Folder import layout: put `listing.csv` and the five PNGs side by side in one fo
 that folder (Store listings -> Import listings -> Import folder). The CSV paths are then file
 names relative to that folder. Captions are intentionally empty.
 
+The release flow after the first publication (CI submits beta tags to the Beta flight and production tags as an
+uncommitted submission) is described in `docs/desktop-release.md`, section "Microsoft Store".
+
 Remaining before the first submission: the Partner Center walkthrough with the maintainer
 (`partner-center.md`); see
 `docs/superpowers/plans/2026-11-28-windows-store-deployment.md`. Translations remain future work.
