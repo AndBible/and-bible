@@ -162,6 +162,12 @@ rules; never restate the base here. Bug rounds additionally use `fixing-bug-back
 - **Submodule conflicts** (`docs/superpowers`, goldens): resolve inside the submodule (merge or cherry-pick
   the child's submodule commits there, commit), then stage the resulting gitlink explicitly and confirm it
   with `git ls-tree`.
+- **No rebase or amend in submodules** (you, children, subagents): a submodule commit that any gitlink names is
+  joined by `git merge` only. Before merging a child, check every gitlink its range records is still in the
+  child's submodule history, while the child still exists:
+  `for c in $(git rev-list HEAD..<child-branch>); do git ls-tree $c <sub>; done | awk '$1=="160000"{print $3}' | sort -u | while read s; do git -C <sub> cat-file -e "$s^{commit}" 2>/dev/null || echo "missing $s"; done`.
+  A miss: ask the child to merge the old commit back. Why: 2026-11-28, interview-v2 rebased five `website/video`
+  commits after bumping two; the dangling gitlinks surfaced only at the host's `make push`.
 - **Close the loop in the same turn as the merge** (issue-management Flow 4 owns the steps): for every issue the
   child's `done` lists under "Issues" as fixed, and every issue the merged range names
   (`git log --format=%B HEAD^1..HEAD | grep -oE '#[0-9]+' | sort -u`; #4149's commits said `#4149:`, not `Fixes`), stage the closing comment + close

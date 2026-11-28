@@ -70,6 +70,10 @@ not repeated.
   nobody listed them at merge.
 - Submodules (`app/src/test/roborazzi` goldens, `docs/superpowers`): commit inside the submodule first, then the
   gitlink bump in and-bible right after. An uncommitted pointer does not reach the host.
+- **Never rebase or amend a submodule commit once a gitlink names it.** Join parallel lines inside a submodule
+  (your own, a subagent's, a worktree's) with `git merge`, never `git rebase`: the old commits vanish when the
+  container goes and the bump stays pointing at nothing. Why: 2026-11-28, interview-v2 rebased five
+  `website/video` commits after bumping two of them; `make push` then refused the dangling gitlinks.
 - Goldens: a moved golden is re-recorded in the same branch, inspected zoomed, and explained in `done`; a new
   screen or view gets new goldens (`docs/superpowers/CLAUDE.md`, "Goldens").
 - New user-facing strings in English only: `strings.xml` + `Strings.kt` + `AndroidStrings.kt` (public `CLAUDE.md`,
