@@ -90,6 +90,13 @@ key + user), so they write the same device folder and skip each other's patches 
    `am start -n .../StartupActivity` routes to the Bible view and loses the open screen.
 6. Log tag `DeviceSync`; patches resolve last-writer-wins. Clean up with `pm remove-user 10`.
 
+## EPUB fixtures
+
+- Blank EPUB chapters: grep logcat for `EpubBook` first. `Fragment file missing ...; returning empty content` means an
+  orphan `optimized.sqlite3.gz` without xhtml sources (the local `.local/emu-verify/kristityn_vaellus.epub` is such a file,
+  not a regression). The same book downloaded in the app from AndBible's own module repository renders fine: use that for a
+  demo or real-content check, and a generated EPUB (xhtml chapters, ~30-line `zipfile` script) for controlled tests.
+
 ## WebView / JS debugging
 
 `scripts/webview-cdp.sh <pkg> list | scripts | eval '<js>' | tail --exceptions | break <file>:<line> --eval '<js>' | screenshot <png>`

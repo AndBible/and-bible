@@ -118,12 +118,10 @@ rules; never restate the base here. Bug rounds additionally use `fixing-bug-back
   progress.
 - Notifying does not make orchestration blocking: questions stay plain text, the inbox monitor keeps delivering
   and other children keep moving.
-- **Never use `AskUserQuestion` while orchestrating** (2026-11-18, maintainer): the dialog blocks the turn, so child
-  messages, merges and spawns wait behind it. This overrides the "ask with an AskUserQuestion form" rule in
-  `docs/superpowers/CLAUDE.md` and the ostickethelper confirmation rule's form: ask in plain text (numbered, each
-  question self-contained) and send a `PushNotification`; act on the maintainer's explicit plain-text answer. A
-  confirmation that a rule requires (e.g. every osTicket write) is still required: show the exact actions and texts
-  in plain text, then wait for that specific yes before running it, while everything else keeps moving.
+- **Questions are plain text while orchestrating**, never a blocking dialog: child messages, merges and spawns
+  must not wait behind one. Ask numbered, self-contained questions and send a `PushNotification`; act on the
+  maintainer's explicit plain-text answer. A confirmation that a rule requires (e.g. every osTicket write) is still
+  required: show the exact actions and texts in plain text, then wait for that specific yes before running it, while everything else keeps moving.
 
 ## Rework
 
@@ -170,8 +168,8 @@ rules; never restate the base here. Bug rounds additionally use `fixing-bug-back
   (`Refs` only: a comment if useful, stays open) and publish it when the grant allows. This holds for every round,
   not only bug rounds, and for issues fixed by your own commits. Why: 2026-11-20, #4149 merged on 2026-11-18 in a
   non-bug round stayed open and unassigned for a day.
-- A green merge can still break tests (removed APIs, unrun test classes): memory
-  `parallel-stream-merge-breaks-tests-without-conflict`.
+- A green merge can still break tests (removed APIs, unrun test classes): checklist in
+  `.claude/skills/ios-mac/references/runtime-traps.md` ("Merging parallel iOS stream branches").
 
 ## After each merge: disk hygiene
 
@@ -205,7 +203,7 @@ Gates are tiered (`docs/superpowers/CLAUDE.md`, "Gate selection"): children run 
 
 - The maintainer usually merges their own branches without a PR: report the branch, HEAD and what to push
   (including `docs/superpowers` / goldens submodule commits) instead of staging `jailbee pr source`, unless
-  asked (memory `maintainer-own-work-no-pr-by-default`).
+  asked (docs/superpowers/CLAUDE.md, Working with the user).
 - Before reporting the session finished: every issue the session's merges fix is closed or its close is staged
   and listed under host actions (`git log --format=%B <session BASE>..HEAD | grep -oE '#[0-9]+' | sort -u`,
   then `gh issue view <n> --json state`).
