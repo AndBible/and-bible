@@ -42,6 +42,30 @@ class WindowsManifestTest {
     }
 
     @Test
+    fun generatedManifestCarriesStoreDisplayNames() {
+        val manifest = File("build/windows-msix/staging/AppxManifest.xml")
+        assertTrue(manifest.isFile, "Generated Windows manifest is missing")
+        val factory = DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }
+        val xml = factory.newDocumentBuilder().parse(manifest)
+        fun elements(name: String) = xml.getElementsByTagNameNS("*", name).let { nodes ->
+            (0 until nodes.length).map { nodes.item(it) as Element }
+        }
+        assertEquals("Sykerö Software", elements("PublisherDisplayName").single().textContent)
+        assertEquals(
+            "AndBible: Bible Study",
+            elements("DisplayName").single { it.parentNode.localName == "Properties" }.textContent,
+        )
+        assertEquals("AndBible", elements("VisualElements").single().getAttribute("DisplayName"))
+        assertTrue(manifest.readText(Charsets.UTF_8).contains("Sykerö Software"), "Manifest must be UTF-8 encoded")
+    }
+
+    @Test
+    fun defaultPublisherIsTheStorePublisher() {
+        val script = File("build.gradle.kts").readText()
+        assertTrue(script.contains("orElse(\"CN=0BD0F79B-515F-4A81-8416-B8A107ED0154\")"), "Default publisher must be the Store publisher")
+    }
+
+    @Test
     fun generatedManifestHasIdentityVersionAndFileAssociations() {
         val stage = File("build/windows-msix/staging")
         val manifest = File(stage, "AppxManifest.xml")
@@ -57,7 +81,7 @@ class WindowsManifestTest {
         assertEquals("AndBible.exe", elements("ExeServer").single().getAttribute("Executable"))
         assertEquals("-ToastActivated", elements("ExeServer").single().getAttribute("Arguments"))
         val identity = elements("Identity").single()
-        assertEquals("AndBible.Desktop", identity.getAttribute("Name"))
+        assertEquals("SykerSoftware.AndBibleBibleStudy", identity.getAttribute("Name"))
         assertEquals(System.getProperty("expectedPublisher"), identity.getAttribute("Publisher"))
         assertEquals("${System.getProperty("windowsPackageVersion")}.0", identity.getAttribute("Version"))
         val capabilities = elements("Capability").map { it.getAttribute("Name") }.toSet()
