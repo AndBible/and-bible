@@ -1,0 +1,7 @@
+- Desktop settings now offer 50–200% scale presets, with inline help. The description, current value and session overrides stay together in a fully visible row, and the default stays at 100%, relative to the OS ([#4240](https://github.com/AndBible/and-bible/issues/4240))
+
+AndBible 6.0 public beta! One app for Android, iPhone, iPad, Mac, Windows and Linux.
+
+Please report bugs via Menu → Feedback / bug report.
+
+More: https://andbible.org/2026/11/07/andbible-6-0-public-beta/
