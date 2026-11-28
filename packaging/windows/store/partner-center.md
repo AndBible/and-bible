@@ -19,11 +19,14 @@ that need the maintainer's decision. Partner Center page names change over time;
 - Category: Books + reference, subcategory Reference. Secondary category: Education.
 - Privacy policy URL: `https://andbible.org/privacy/`
 - Website: `https://andbible.org`
-- Support contact info: `https://andbible.org/docs/support/` (email on that page: help.andbible@gmail.com)
-- Product declarations: leave all unchecked unless they say what the app actually does:
-  - "This app has been tested to meet accessibility guidelines": unchecked (not certified).
-  - "Customers can install this app to alternate drives or removable storage": Partner Center default.
-  - "This product allows users to make purchases, but does not use the Microsoft Store commerce system": unchecked.
+- Support contact info: `https://andbible.org/docs/support/` (email on that page: help.andbible@gmail.com). Phone and
+  address: empty (optional for a free product).
+- Product declarations:
+  - OneDrive backup of app data, record/broadcast clips, alternate drives: Partner Center defaults (package data is not
+    where AndBible keeps its data; `%APPDATA%\AndBible` is outside the package).
+  - Accessibility tested, purchases outside Store commerce, pen and ink: unchecked.
+  - Generative AI features: checked. The optional AI assistant is off by default; the user enables it with their own
+    API key for an external provider they choose, which generates the content.
 - System requirements: leave empty (no measured minimums). Touch/pen/keyboard/mouse: none required.
 - Display mode / input: defaults.
 
