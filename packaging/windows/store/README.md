@@ -21,6 +21,10 @@ and intentionally empty release notes,
 asset paths and hardware fields. Check the description survives CSV roundtrip
 with its paragraphs intact.
 
-Screenshots, MSIX changes, credentials and publication are outside this commit.
-Translations, packaging verification and the privacy-policy update for optional
-AI/provider data handling remain future work.
+`partner-center.md` holds the answers for the other Partner Center pages (pricing,
+properties, age rating, restricted-capability justifications, certification notes).
+
+Remaining before the first submission: the MSIX Store identity
+(`SykerSoftware.AndBibleBibleStudy`, publisher Sykerö Software) and genuine Windows
+screenshots; see `docs/superpowers/plans/2026-11-28-windows-store-deployment.md`.
+Translations remain future work.
