@@ -70,7 +70,8 @@ flock -n 9 || die "another release run is active in this container (or secrets-p
 VC=$(version_code) || die "no versionCode in version.properties"
 VN_A=$(version_name) || die "no versionName"
 VN_I=$(version_name "") || die "no versionName"
-COMMIT=$(git -C "$REPO" rev-parse --short=10 HEAD) || die "no HEAD"
+FULL_COMMIT=$(git -C "$REPO" rev-parse HEAD) || die "no HEAD"
+COMMIT=${FULL_COMMIT:0:10}
 RUN_DIR="$REPO/.local/release/$VC"
 SUMMARY="$RUN_DIR/summary.txt"
 IOS_ENV="$RUN_DIR/ios/artifact.env"
@@ -248,7 +249,9 @@ I_BUILD=$(sed -n 's/^build \([0-9][0-9.]*\)$/\1/p' "$RUN_DIR/ios/branch.log" 2>/
 # version from another commit); the summary prints the full command, which works even where the tag does not travel.
 GH_LINE=""
 if [ "$DRY" = 0 ] && [ "$DEST" = upload ] && { [ "$A_ST" = PASS ] || [ "$I_ST" = PASS ]; }; then
-    FULL_COMMIT=$(git -C "$REPO" rev-parse HEAD)
+    # The commit the run started from is the one both branches built; a commit made meanwhile is not in it.
+    [ "$(git -C "$REPO" rev-parse HEAD)" = "$FULL_COMMIT" ] ||
+        echo "release: warning: HEAD moved during the run; tagging the built commit $COMMIT, not HEAD" >&2
     git -C "$REPO" tag -f "internal-$VC" "$FULL_COMMIT" >/dev/null 2>&1 || echo "release: could not set the local tag internal-$VC" >&2
     case "$(_version_get versionNameSuffix)" in
     -beta) GH_TARGET=github-release-beta ;;
