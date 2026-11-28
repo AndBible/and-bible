@@ -24,7 +24,18 @@ with its paragraphs intact.
 `partner-center.md` holds the answers for the other Partner Center pages (pricing,
 properties, age rating, restricted-capability justifications, certification notes).
 
-Remaining before the first submission: the MSIX Store identity
-(`SykerSoftware.AndBibleBibleStudy`, publisher Sykerö Software) and genuine Windows
-screenshots; see `docs/superpowers/plans/2026-11-28-windows-store-deployment.md`.
-Translations remain future work.
+## Screenshots
+
+Five genuine Windows screenshots (1920x1080, RGB PNG) live in the `store-screenshots` submodule
+at `windows/en/`. They were captured by hand from the Store-identity MSIX in the Windows 11 VM
+(`windows-vm` skill) with the demo content of `store-screenshots/demo-content/en/` (maximised
+window, taskbar auto-hidden, English UI, light theme except `05-night-split`). The listing CSV
+rows `DesktopScreenshot1..5` name the files without a directory.
+
+Folder import layout: put `listing.csv` and the five PNGs side by side in one folder and import
+that folder (Store listings -> Import listings -> Import folder). The CSV paths are then file
+names relative to that folder. Captions are intentionally empty.
+
+Remaining before the first submission: the Partner Center walkthrough with the maintainer
+(`partner-center.md`); see
+`docs/superpowers/plans/2026-11-28-windows-store-deployment.md`. Translations remain future work.
