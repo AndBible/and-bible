@@ -29,8 +29,8 @@ Every release goes through the internal tracks first; GitHub comes only after th
    exactly the tested commit (`beta-N` / `production-N` / `test-N`, version and changelog read at that commit, so later
    commits change nothing), pushes the branch and the tag, approves the CI deployments and waits for the SignPath
    signing. The Desktop run's `windows-store` job also submits the MSIX to the Microsoft Store: a `beta-N` tag goes, as the
-   variable `WINDOWS_STORE_BETA_TARGET` says, to the public submission (`public`, the current setting) or the Beta flight
-   (`flight`, also when unset) and is committed; a `production-N` tag becomes an **uncommitted** production submission, which the
+   variable `WINDOWS_STORE_BETA_TARGET` says, to the public submission (`public`, set on 2026-11-29) or the Beta flight
+   (`flight`, also when unset; switching: `docs/desktop-release.md`, "Microsoft Store") and is committed; a `production-N` tag becomes an **uncommitted** production submission, which the
    maintainer reviews and publishes in Partner Center (the script prints the link and a `Store:` line; details:
    `docs/desktop-release.md`, "Microsoft Store"). It refuses a commit that is not an ancestor of HEAD, a suffix that does not fit the kind, a missing
    changelog and a tag that already exists. Never run it from a container (it pushes).

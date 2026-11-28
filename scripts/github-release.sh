@@ -146,7 +146,7 @@ approve_workflow_deployments() (
 # Args: tag, commit, push time (UTC), timeout seconds (default 1800), poll interval (default 30).
 report_store_result() (
     local tag="$1" commit="$2" pushed_at="$3" timeout="${4:-1800}" interval="${5:-30}"
-    local kind="" run_id="" state="" url="https://github.com/AndBible/and-bible/actions/workflows/desktop.yml"
+    local target kind="" run_id="" state="" url="https://github.com/AndBible/and-bible/actions/workflows/desktop.yml"
     local partner_center="https://partner.microsoft.com/dashboard/products/9MZ52K1LQRBZ/overview"
     local deadline=$((SECONDS + timeout))
     case "$tag" in
@@ -166,7 +166,16 @@ report_store_result() (
             case "$state" in
                 "completed success")
                     if [[ "$kind" == beta ]]; then
-                        echo "Store: beta submitted and committed to the target WINDOWS_STORE_BETA_TARGET names (public: live for everyone, flight: the Beta flight; goes live after certification, no further step)"
+                        # Unset means flight, as in the workflow; an unreadable variable keeps the neutral line.
+                        if target=$(gh variable get WINDOWS_STORE_BETA_TARGET --env "And Bible Builds" 2>/dev/null); then
+                            case "${target:-flight}" in
+                                public) echo "Store: public beta submitted and committed (live for everyone after certification; no further step)" ;;
+                                flight) echo "Store: Beta flight submitted (it goes live after certification; no further step)" ;;
+                                *) echo "Store: beta submitted and committed (WINDOWS_STORE_BETA_TARGET is '$target'; goes live after certification, no further step)" ;;
+                            esac
+                        else
+                            echo "Store: beta submitted and committed to the target WINDOWS_STORE_BETA_TARGET names (public: live for everyone, flight: the Beta flight; goes live after certification, no further step)"
+                        fi
                     else
                         echo "Store: production submission created, not committed; review and publish it in Partner Center: $partner_center"
                     fi

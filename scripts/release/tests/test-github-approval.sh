@@ -219,6 +219,11 @@ cat > "$T/gh" <<'STUB'
 #!/usr/bin/env bash
 set -euo pipefail
 printf '%s\n' "$*" >> "$STATE/calls"
+if [[ "$1 $2" == "variable get" ]]; then  # WINDOWS_STORE_BETA_TARGET of the scenario's TARGET: value, "unset", "fail"
+    [[ "$3" == WINDOWS_STORE_BETA_TARGET ]] || exit 1
+    case "${TARGET:-unset}" in fail) exit 1 ;; unset) exit 0 ;; *) printf '%s\n' "$TARGET" ;; esac
+    exit 0
+fi
 [[ "$1" == api ]] || exit 1
 shift
 query=.
@@ -253,15 +258,23 @@ case "$endpoint" in
 esac
 STUB
 chmod +x "$T/gh"
-run_store() {  # scenario tag
+run_store() {  # scenario tag [beta target: public|flight|unset|fail]
     cases=$((cases + 1))
     export SCENARIO="$1" TAG="$2" STATE="$T/$cases-store-$1"
     mkdir -p "$STATE"; SECONDS=0; rc=0
-    report_store_result "$TAG" release-sha 2026-11-25T10:00:00Z 120 30 > "$STATE/stdout" 2> "$STATE/stderr" || rc=$?
+    TARGET="${3:-unset}" report_store_result "$TAG" release-sha 2026-11-25T10:00:00Z 120 30 > "$STATE/stdout" 2> "$STATE/stderr" || rc=$?
 }
 run_store success beta-1284
-check '[[ "$rc" == 0 ]] && grep -q "^Store: beta submitted and committed" "$STATE/stdout" && [[ ! -s "$STATE/stderr" ]]' 'beta success was not reported as a committed submission'
+check '[[ "$rc" == 0 ]] && grep -q "^Store: Beta flight submitted" "$STATE/stdout" && [[ ! -s "$STATE/stderr" ]]' 'beta success was not reported as a committed submission'
 check '! grep -q "Partner Center" "$STATE/stdout"' 'a committed beta submission asked for a Partner Center step'
+run_store success beta-1284 public
+check '[[ "$rc" == 0 ]] && grep -q "^Store: public beta submitted and committed (live for everyone" "$STATE/stdout" && ! grep -q "Beta flight" "$STATE/stdout"' 'public beta was not reported as public'
+run_store success beta-1284 flight
+check '[[ "$rc" == 0 ]] && grep -q "^Store: Beta flight submitted" "$STATE/stdout"' 'flight beta was not reported as the flight'
+run_store success beta-1284 fail
+check '[[ "$rc" == 0 ]] && grep -q "^Store: beta submitted and committed to the target WINDOWS_STORE_BETA_TARGET names" "$STATE/stdout" && [[ ! -s "$STATE/stderr" ]]' 'an unreadable target variable did not give the neutral line'
+run_store success beta-1284 Weird
+check '[[ "$rc" == 0 ]] && grep -q "WINDOWS_STORE_BETA_TARGET is .Weird." "$STATE/stdout"' 'an invalid target value was not named'
 run_store success production-1284
 check '[[ "$rc" == 0 ]] && grep -q "^Store: production submission created, not committed" "$STATE/stdout" && [[ ! -s "$STATE/stderr" ]]' 'production success was not reported as an uncommitted submission'
 check 'grep -q "https://partner.microsoft.com/dashboard/products/9MZ52K1LQRBZ/overview" "$STATE/stdout"' 'production success omitted the Partner Center link'
@@ -275,7 +288,7 @@ for scenario in failure cancelled skipped; do
     done
 done
 run_store running-then-success beta-1284
-check '[[ "$rc" == 0 ]] && grep -q "^Store: beta submitted and committed" "$STATE/stdout" && [[ -f "$STATE/sleeps" || $SECONDS -gt 0 ]]' 'did not wait for the running Store job'
+check '[[ "$rc" == 0 ]] && grep -q "^Store: Beta flight submitted" "$STATE/stdout" && [[ -f "$STATE/sleeps" || $SECONDS -gt 0 ]]' 'did not wait for the running Store job'
 run_store running-forever production-1284
 check '[[ "$rc" == 0 ]] && grep -q "did not finish within 120 seconds" "$STATE/stderr"' 'an unfinished Store job did not end with a bounded warning'
 check '[[ $(wc -l < "$STATE/sleeps") == 4 ]]' 'the wait for the Store job was not bounded by its deadline (120 s, 30 s polls)'

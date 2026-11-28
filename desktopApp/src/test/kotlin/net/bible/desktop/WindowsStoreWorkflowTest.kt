@@ -138,6 +138,9 @@ class WindowsStoreWorkflowTest {
         // The configuration check rejects a bad value early, and names the variable.
         assertTrue(check.contains("vars.WINDOWS_STORE_BETA_TARGET") && check.contains("-cnotin @('public', 'flight')"))
         assertTrue(check.contains("throw \"WINDOWS_STORE_BETA_TARGET is"), "the message names the variable")
+        // The value check lives inside the beta-only branch: a production tag never depends on the variable.
+        val betaBranch = check.indexOf("if (\$env:REF_NAME -like 'beta-*') {")
+        assertTrue(betaBranch in 0 until check.indexOf("-cnotin"), "the target check is inside the beta-only branch")
         // The flight ID is required unless the target is public (so unset still requires it).
         assertTrue(check.contains("if (\$env:WINDOWS_STORE_BETA_TARGET -ne 'public') { \$required += 'WINDOWS_STORE_BETA_FLIGHT_ID' }"))
     }

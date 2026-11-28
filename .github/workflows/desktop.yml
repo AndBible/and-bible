@@ -291,8 +291,8 @@ jobs:
 
   # Submits the MSIX to the Microsoft Store (product 9MZ52K1LQRBZ): a beta-* tag goes, as the variable
   # WINDOWS_STORE_BETA_TARGET says, to the public submission ('public') or to the Beta package flight ('flight', also
-  # when unset, so a missing variable never publishes a beta to everyone), committed either way; a production-* tag becomes a production submission that is NOT committed, so the maintainer reviews and
-  # publishes it in Partner Center. Never for test-* tags, pull requests or manual runs. A separate job so that only the
+  # when unset, so a missing variable never publishes a beta to everyone), committed either way; a production-* tag
+  # becomes a production submission that is NOT committed, so the maintainer reviews and publishes it in Partner Center. Never for test-* tags, pull requests or manual runs. A separate job so that only the
   # submit step sees the Store credentials, and independent of windows-sign and release-assets: a Store failure leaves
   # the GitHub release intact, and release assets never wait for the Store. Docs: docs/desktop-release.md, "Microsoft Store".
   windows-store:
