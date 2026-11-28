@@ -69,12 +69,12 @@ AndBible for Windows is in the Microsoft Store as **AndBible: Bible Study** (Sto
 
 1. checks that the variables exist (a missing one fails the job, it never skips);
 2. checks that the artifact holds exactly one MSIX whose manifest identity, publisher, `Sykerö Software`, and version `<versionMajorMinor>.<versionCode>.0` match `version.properties` at the tag, and that the tag kind matches `versionNameSuffix` (beta `-beta`, production empty);
-3. installs the Microsoft Store Developer CLI (`msstore`, pinned release `v0.4.4`, zip SHA-256 verified), turns its telemetry off and configures it from the environment;
+3. installs the Microsoft Store Developer CLI (`msstore`, pinned release `v0.4.4`, zip SHA-256 verified), configures it from the environment and then turns its telemetry off;
 4. refuses to continue if the target already has a pending submission (`msstore publish` would delete it), or if the product has no published submission yet;
 5. `beta-*`: `msstore publish <msix> --appId 9MZ52K1LQRBZ --flightId <flight>`; `production-*`: `msstore publish <msix> --appId 9MZ52K1LQRBZ --noCommit`. The new submission is created from the last published one (listing, screenshots, notes);
 6. removes the CLI's credentials and caches (`always()`).
 
-The job is independent of `windows-sign` and `release-assets`: a Store failure never fails or delays the GitHub release. `scripts/github-release.sh` approves the environment deployment (one approval covers `windows-sign` and `windows-store`) and prints the outcome after the signing wait: `Store: Beta flight submitted`, `Store: production submission created, not committed; review and publish it in Partner Center: <link>`, or a warning with the run URL. It never changes the script's exit status.
+The job is independent of `windows-sign` and `release-assets`: a Store failure never fails or delays the GitHub release. `scripts/github-release.sh` approves the environment deployment (normally one approval covers `windows-sign` and `windows-store`, which wait at the same moment; if `windows-store` stays waiting, approve it in the run's page) and prints the outcome after the signing wait: `Store: Beta flight submitted`, `Store: production submission created, not committed; review and publish it in Partner Center: <link>`, or a warning with the run URL. It never changes the script's exit status.
 
 **Configuration** in the environment "And Bible Builds" (Settings -> Environments):
 

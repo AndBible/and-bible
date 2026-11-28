@@ -406,8 +406,9 @@ jobs:
             if ($LASTEXITCODE -ne 0) { throw "msstore $($args[0]) failed with exit code $LASTEXITCODE" }
             $text | ConvertFrom-Json
           }
-          Invoke-MsStore settings --enableTelemetry false
           Invoke-MsStore reconfigure --tenantId $env:WINDOWS_STORE_TENANT_ID --sellerId $env:WINDOWS_STORE_SELLER_ID --clientId $env:WINDOWS_STORE_CLIENT_ID --clientSecret $env:WINDOWS_STORE_CLIENT_SECRET
+          # Every command but reconfigure needs a configured CLI, so telemetry is switched off only now.
+          Invoke-MsStore settings --enableTelemetry false
           # `msstore publish` deletes the pending submission of its target before it creates a new one. A pending
           # submission can be the maintainer's draft or one in certification, so stop here instead and never delete it.
           if ($beta) {

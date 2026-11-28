@@ -281,7 +281,7 @@ check '[[ "$rc" == 0 ]] && grep -q "did not finish within 120 seconds" "$STATE/s
 check '[[ $SECONDS -le 150 ]]' 'the wait for the Store job exceeded its deadline'
 for scenario in no-run wrong-commit no-job; do
     run_store "$scenario" beta-1284
-    check '[[ "$rc" == 0 ]] && grep -q "^WARNING: Store: .*did not finish within 120 seconds (not found)" "$STATE/stderr" || grep -q "WARNING: Store" "$STATE/stderr"' 'a missing run/job was not reported'
+    check '[[ "$rc" == 0 ]] && grep -q "^WARNING: Store: the windows-store job did not finish within 120 seconds (not found)" "$STATE/stderr" && [[ ! -s "$STATE/stdout" ]]' 'a missing run/job was not reported as a bounded warning'
 done
 run_store success test-1284
 check '[[ "$rc" == 0 && ! -s "$STATE/stdout" && ! -s "$STATE/stderr" && ! -f "$STATE/calls" ]]' 'a test tag produced a Store line or called GitHub'
