@@ -1,4 +1,4 @@
-Field,ID,Type (Type),default,en-us
+﻿Field,ID,Type (Type),default,en
 Description,2,Text,,"Study the Bible offline with downloaded resources. Compare translations side by side, follow cross-references, and explore commentaries and dictionaries. Organize your study with bookmarks, highlights, notes, Study Pads, and workspaces.
 
 AndBible is free, open source, and ad-free. The Windows edition is a public beta.
@@ -298,7 +298,7 @@ SurfaceHubScreenshotCaption30,579,Text,,
 StoreLogo720x1080,600,Relative path (or URL to file in Partner Center),,
 StoreLogo1080x1080,601,Relative path (or URL to file in Partner Center),,
 StoreLogo300x300,602,Relative path (or URL to file in Partner Center),,
-OverrideLogosForWin10,603,True/False,,
+OverrideLogosForWin10,603,True/False,,False
 StoreLogoOverride150x150,604,Relative path (or URL to file in Partner Center),,
 StoreLogoOverride71x71,605,Relative path (or URL to file in Partner Center),,
 PromoImage1920x1080,606,Relative path (or URL to file in Partner Center),,
