@@ -166,7 +166,7 @@ report_store_result() (
             case "$state" in
                 "completed success")
                     if [[ "$kind" == beta ]]; then
-                        echo "Store: Beta flight submitted (it goes live after certification; no further step)"
+                        echo "Store: beta submitted and committed to the target WINDOWS_STORE_BETA_TARGET names (public: live for everyone, flight: the Beta flight; goes live after certification, no further step)"
                     else
                         echo "Store: production submission created, not committed; review and publish it in Partner Center: $partner_center"
                     fi

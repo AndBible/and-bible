@@ -260,8 +260,8 @@ run_store() {  # scenario tag
     report_store_result "$TAG" release-sha 2026-11-25T10:00:00Z 120 30 > "$STATE/stdout" 2> "$STATE/stderr" || rc=$?
 }
 run_store success beta-1284
-check '[[ "$rc" == 0 ]] && grep -q "^Store: Beta flight submitted" "$STATE/stdout" && [[ ! -s "$STATE/stderr" ]]' 'beta success was not reported as a flight submission'
-check '! grep -q "Partner Center" "$STATE/stdout"' 'a flight submission asked for a Partner Center step'
+check '[[ "$rc" == 0 ]] && grep -q "^Store: beta submitted and committed" "$STATE/stdout" && [[ ! -s "$STATE/stderr" ]]' 'beta success was not reported as a committed submission'
+check '! grep -q "Partner Center" "$STATE/stdout"' 'a committed beta submission asked for a Partner Center step'
 run_store success production-1284
 check '[[ "$rc" == 0 ]] && grep -q "^Store: production submission created, not committed" "$STATE/stdout" && [[ ! -s "$STATE/stderr" ]]' 'production success was not reported as an uncommitted submission'
 check 'grep -q "https://partner.microsoft.com/dashboard/products/9MZ52K1LQRBZ/overview" "$STATE/stdout"' 'production success omitted the Partner Center link'
@@ -275,7 +275,7 @@ for scenario in failure cancelled skipped; do
     done
 done
 run_store running-then-success beta-1284
-check '[[ "$rc" == 0 ]] && grep -q "^Store: Beta flight submitted" "$STATE/stdout" && [[ -f "$STATE/sleeps" || $SECONDS -gt 0 ]]' 'did not wait for the running Store job'
+check '[[ "$rc" == 0 ]] && grep -q "^Store: beta submitted and committed" "$STATE/stdout" && [[ -f "$STATE/sleeps" || $SECONDS -gt 0 ]]' 'did not wait for the running Store job'
 run_store running-forever production-1284
 check '[[ "$rc" == 0 ]] && grep -q "did not finish within 120 seconds" "$STATE/stderr"' 'an unfinished Store job did not end with a bounded warning'
 check '[[ $(wc -l < "$STATE/sleeps") == 4 ]]' 'the wait for the Store job was not bounded by its deadline (120 s, 30 s polls)'
