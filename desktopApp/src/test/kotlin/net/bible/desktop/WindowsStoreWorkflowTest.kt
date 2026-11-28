@@ -97,7 +97,7 @@ class WindowsStoreWorkflowTest {
         assertTrue(step.contains("vars.WINDOWS_STORE_BETA_FLIGHT_ID"))
         assertTrue(step.contains("\$beta = \$env:REF_NAME -like 'beta-*'"), "mode comes from the tag prefix")
         val publishes = Regex("""(?m)^\s*Invoke-MsStore publish (.*)$""").findAll(step).map { it.groupValues[1] }.toList()
-        assertEquals(2, publishes.size, "one publish per mode: $publishes")
+        assertEquals(3, publishes.size, "one publish per mode (flight, public beta, production): $publishes")
         val flight = publishes.single { it.contains("--flightId") }
         val production = publishes.single { it.contains("--noCommit") }
         assertFalse(flight.contains("--noCommit"), "a flight submission is committed: $flight")
@@ -108,6 +108,55 @@ class WindowsStoreWorkflowTest {
         val betaPublishAt = step.indexOf(flight)
         val elseAt = step.indexOf("} else {", betaPublishAt)
         assertTrue(elseAt > betaPublishAt && step.indexOf(production) > elseAt, "production publish is in the else branch")
+    }
+
+    /** The arguments of the one publish that has neither `--flightId` nor `--noCommit`: the public beta. */
+    private val publicBetaPublish
+        get() = Regex("""(?m)^\s*Invoke-MsStore publish (\S+ --appId \S+)\s*$""").findAll(submitStep).single().groupValues[1]
+
+    @Test
+    fun publicBetaPublishesToTheMainSubmissionCommitted() {
+        val step = submitStep
+        // No --flightId and no --noCommit: committed, to the main submission.
+        assertEquals("\$env:MSIX_PATH --appId \$productId", publicBetaPublish)
+        val publicAt = step.indexOf("Invoke-MsStore publish $publicBetaPublish\n")
+        val flightAt = step.indexOf("--flightId \$env:WINDOWS_STORE_BETA_FLIGHT_ID")
+        val productionAt = step.indexOf("--noCommit")
+        assertTrue(flightAt < publicAt && publicAt < productionAt, "order: flight, public beta, production")
+        assertTrue(step.substring(flightAt, publicAt).contains("} elseif (\$beta) {"), "the public beta is the beta branch that is not the flight")
+        assertTrue(step.contains("\$toFlight = \$beta -and \$betaTarget -eq 'flight'"), "only an explicit or default flight target uses the flight")
+    }
+
+    @Test
+    fun unsetTargetMeansFlightAndInvalidValuesFail() {
+        val step = submitStep
+        assertTrue(step.contains("vars.WINDOWS_STORE_BETA_TARGET"))
+        assertTrue(step.contains("\$betaTarget = if (\$env:WINDOWS_STORE_BETA_TARGET) { \$env:WINDOWS_STORE_BETA_TARGET } else { 'flight' }"), "unset = flight")
+        assertTrue(step.contains("-cnotin @('public', 'flight')"), "only the two values are accepted, case-sensitive")
+        assertTrue(step.contains("allowed values are 'public' and 'flight'"))
+        val check = steps(store).single { it.contains("name: Check Store configuration") }
+        // The configuration check rejects a bad value early, and names the variable.
+        assertTrue(check.contains("vars.WINDOWS_STORE_BETA_TARGET") && check.contains("-cnotin @('public', 'flight')"))
+        assertTrue(check.contains("throw \"WINDOWS_STORE_BETA_TARGET is"), "the message names the variable")
+        // The value check lives inside the beta-only branch: a production tag never depends on the variable.
+        val betaBranch = check.indexOf("if (\$env:REF_NAME -like 'beta-*') {")
+        assertTrue(betaBranch in 0 until check.indexOf("-cnotin"), "the target check is inside the beta-only branch")
+        // The flight ID is required unless the target is public (so unset still requires it).
+        assertTrue(check.contains("if (\$env:WINDOWS_STORE_BETA_TARGET -ne 'public') { \$required += 'WINDOWS_STORE_BETA_FLIGHT_ID' }"))
+    }
+
+    @Test
+    fun publicBetaIsGuardedLikeProduction() {
+        val step = submitStep
+        val appCheck = step.indexOf("pendingApplicationSubmission")
+        val flightCheck = step.indexOf("pendingFlightSubmission")
+        assertTrue(step.contains("if (\$toFlight) {"), "the flight is inspected only for the flight target")
+        // The `else` of that if (apps get) covers production and the public beta, before any publish.
+        val elseAt = step.indexOf("} else {", flightCheck)
+        assertTrue(elseAt in flightCheck until appCheck, "apps get is the else branch of the flight guard")
+        assertTrue(step.substring(elseAt, appCheck).contains("apps get \$productId"))
+        assertTrue(appCheck < step.indexOf("Invoke-MsStore publish"), "the main submission is checked before any publish")
+        assertTrue(step.contains("\$what = if (\$beta) { 'public' } else { 'production' }"))
     }
 
     @Test
