@@ -11,7 +11,7 @@ description: >
 Chat in Finnish. Local copies live in the media submodule as `website/media/videos/<id>.webp`.
 Never push.
 
-1. **Inputs.** Need the video URL(s) or id(s). Missing? Ask with `AskUserQuestion`. Use `--all`
+1. **Inputs.** Need the video URL(s) or id(s). Missing? Ask the maintainer. Use `--all`
    only when the user asks for every video.
 2. **Run** (repo root, needs network):
    `make site-thumbs THUMBS_ARGS="--refresh <id-or-url> [...]"`. Unsure which ids? Add `--dry-run`

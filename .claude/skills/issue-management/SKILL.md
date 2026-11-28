@@ -30,6 +30,14 @@ description: Use for AndBible issue and project-board work — creating, comment
   - Read: `gh project item-list 11 --owner AndBible --limit 2000 --format json` (items carry
     `status`, `priority`, `size`, `labels`, `content.number`); field options:
     `gh project field-list 11 --owner AndBible --format json`.
+    Check the container token if the list comes back empty: it needs organization Projects read access
+    (`gh api -i /user | grep -i token-expiration`; `GH_TOKEN` is fixed at container start, so a running container keeps its
+    token). Fallback without that scope (`item-list` returns 0 items, GraphQL `projectV2` is null): the board is public, so read a
+    view's items from its page, `curl -s -o proj.html https://github.com/orgs/AndBible/projects/11/views/4` (4 = Triage inbox;
+    1 Priorities, 2 Quick wins, 3 Work, 5 PRs, 6 Sponsor me!). The HTML embeds JSON in `<script id="...">` tags (html-unescape
+    first): `memex-views` (view numbers, names, filters), `memex-columns-data` (field option ids to names),
+    `memex-paginated-items-data` (`nodes[].memexProjectColumnValues`; Title value has `number`, `title.raw`; `contentType`
+    Issue/PullRequest; check `pageInfo.hasNextPage`). Read-only.
   - Write: `jailbee issue project <n> --project AndBible/11 --set Status=Backlog --set Priority=P2
     --set Size=S [--batch NAME]` (`--clear FIELD`, `--add`, `--remove` also exist). Values are the
     exact option names (`Status=Next up`, `Status=In progress`, `Priority=P0 Blocker`, `Priority=Someday`).
@@ -154,7 +162,7 @@ Actual) / Proposed change (code pointers, Compose vs legacy view) / Open questio
 ### 3. Pick next work
 
 From the Priorities and Quick wins views (P1–P2, Size S first, demand from `index.tsv`), propose
-2–5 items with AskUserQuestion. Move the chosen ones to Next up (`jailbee issue project <n> --set
+2–5 items as numbered questions. Move the chosen ones to Next up (`jailbee issue project <n> --set
 "Status=Next up"`), and to In progress when work starts. Each picked item then
 starts its own superpowers chain: brainstorming → spec/plan → SDD, with the issue as input.
 

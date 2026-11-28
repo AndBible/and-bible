@@ -78,3 +78,6 @@ History sheets.
 
 A crash you cannot explain from this table: get a backtrace with `sudo gdb -p <qemu pid>`
 (`handle SIGSEGV stop`, then `bt` in the crashing thread) before changing anything.
+
+Signing in to the real Google test account (Drive sync on the emulator, with or without Play services):
+[references/google-signin.md](references/google-signin.md).

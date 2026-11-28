@@ -233,3 +233,14 @@ What it gives you over logcat:
 Caveats: the bundle is minified, so locals in a paused frame have minified names and `--eval`
 must use them. A breakpoint pause auto-resumes unless you pass `--hold`, which really freezes the
 WebView on the device.
+
+### Compose-hosted WebView: CSS `vh` resolves to 0
+
+Symptom: a BibleView hosted in a Compose `AndroidView` renders modals or scroll areas empty or clipped, although
+`window.innerHeight` and `document.documentElement.clientHeight` report the true size. Cause: Compose hands every hosted
+view `WRAP_CONTENT` layout params; Chromium then forces zero layout height and `vh` units (and `calc()` using them, e.g.
+`max-height: calc(100vh - ...)`, which clamps to `0px`) resolve to 0. Fix: give the WebView
+`layoutParams = ViewGroup.LayoutParams(MATCH_PARENT, MATCH_PARENT)` explicitly in the factory (`Modifier.fillMaxSize()` is not
+enough). Diagnose with `scripts/webview-cdp.sh <pkg> eval` on a probe element with `height:100vh` (expect the viewport
+height, not 0), or by logging `layoutParams` in `onMeasure` (`-2` = WRAP_CONTENT, `-1` = MATCH_PARENT). The fix lives in
+`ComposeReadingViewHost`.

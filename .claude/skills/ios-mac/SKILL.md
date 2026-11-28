@@ -16,13 +16,17 @@ there (uncommitted changes included) and Gradle / xcodebuild run on it. One roun
 needs no push, and the results come back into the container. Do not wait for a CI run to verify
 iOS work; CI still runs on pushes to `ios`, as a late extra signal only.
 
+Plan work so most of it is verifiable on Linux (`jvmTest`, Robolectric, `linuxX64Test`, iOS compiles) or the Android
+emulator, and batch the Mac-only steps (XCUITest, simulator walks, Native iOS tests, framework link): Mac runs are slow,
+serialised by one lock and depend on the host ssh relay.
+
 Everything goes through `scripts/mac-remote.sh` (`--help`-style usage at its top). Setup and the
 Mac's configuration: `docs/ios-remote-mac.md`.
 
 ## Before the first call
 
 `scripts/mac-remote.sh check`. If it says "no ssh config", the key is not mounted: ask the user
-(AskUserQuestion) to run `jailbee mount mac-ssh <container>` on the host, and wait. A connection
+to run `jailbee mount mac-ssh <container>` on the host, and wait. A connection
 `Connection closed by 127.0.0.1 port 2224` means the host's relay to the Mac is down or the
 `mac-ssh` host port is not forwarded (`jailbee apply` on the host); check `ss -ltnp | grep 2224` here
 and ask the user to check the relay service. A timeout on a direct address means the Mac's address
@@ -187,6 +191,9 @@ Do not attempt concurrent light jobs by bypassing the lock.
 | Screenshot or launch on a specific device (two simulators booted, `sim shot` shows the wrong home screen, `sim launch` says "failed to open") | `xcode-build` prints the UDID it used; then `run "xcrun simctl launch <UDID> org.andbible.ios.dev; sleep 12; xcrun simctl io <UDID> screenshot build/shots/x.png"` and `fetch build/shots/x.png` |
 | Need something else (lldb, defaults, simctl) | `run '<command>'`, e.g. `run 'xcrun simctl get_app_container booted org.andbible.ios.dev data'` |
 
+A framework link that fails only on the Mac with an `ObjCExportMapper` `AssertionError` after new public `:sharedUi` API:
+see `references/runtime-traps.md` ("Kotlin/Native and ObjC export"; hide the declarations with `@HiddenFromObjC`).
+
 A Native-only failure in kdom reproduces faster in the container (`:kdom:linuxX64Test`); everything
 using Foundation/UIKit needs the Mac.
 
@@ -198,6 +205,10 @@ discrete-alert conventions, the first-run flow, runtime-independent assertions, 
 on Linux, the https E2E sync fixture (`scripts/e2e-sync-fixture.sh run|reset`), and why a Release "fresh
 install" on a Mac is a legacy-data migration (`MAC_RELEASE_KEEP_INSTALL=1`). A new test class belongs in a
 full-suite run before it counts as green.
+
+`references/runtime-traps.md`: iOS and Mac runtime traps (empty bands and floating sheets in the Designed-for-iPad Mac app,
+Kotlin/Native ObjC export and runtime class names, WKWebView page background, checklist for merging parallel iOS stream
+branches).
 
 ## Mac facts that differ from CI
 
@@ -211,7 +222,7 @@ full-suite run before it counts as green.
 - Known red on the Mac exactly as on CI: `KeychainSelfTests` -34018 (simulator app unsigned; status
   backlog item), not a setup problem. The host app is ad-hoc signed for the simulator in `iosApp/project.yml`
   (test targets without an Info.plist must stay unsigned); Kotlin/Native test binaries have no keychain at
-  all and must use an in-memory `SecretStore`.
+  all and must use an in-memory `SecretStore`. Keychain item-not-found (-25300) must return null, never throw.
 - Never install software or change settings on the Mac yourself; the build user is not an admin.
   Missing tool: tell the user what to install (`docs/ios-remote-mac.md`).
 
