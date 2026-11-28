@@ -11,11 +11,12 @@ that need the maintainer's decision. Partner Center page names change over time;
 - Pricing: free. No free trial, no sale pricing, no add-ons.
 - Schedule: release as soon as the submission passes certification (manual publish is set per submission when we want
   to hold one).
-- Organizational licensing: allow (free app; **confirm**).
+- Organizational licensing: Store-managed (online) licensing on (default); organization-managed (offline) licensing
+  off, so organizations get updates through the Store. Base price: Free.
 
 ## Properties
 
-- Category: Books & reference. Subcategory: none required (**confirm** if Partner Center offers a fitting one).
+- Category: Books + reference, subcategory Reference. Secondary category: Education.
 - Privacy policy URL: `https://andbible.org/privacy/`
 - Website: `https://andbible.org`
 - Support contact info: `https://andbible.org/docs/support/` (email on that page: help.andbible@gmail.com)
