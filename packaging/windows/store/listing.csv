@@ -13,7 +13,7 @@ SortTitle,6,Text,,
 VoiceTitle,7,Text,,And Bible
 ShortDescription,8,Text,,"Compare Bible translations, explore commentaries and dictionaries, and organize your personal study with notes and workspaces. Free, open source and ad-free. Windows public beta."
 DevStudio,9,Text,,AndBible contributors
-CopyrightTrademarkInformation,12,Text,,"© 2026 Martin Denham, Sykerö Software / Tuomas Airaksinen and the AndBible contributors."
+CopyrightTrademarkInformation,12,Text,,"© 2026 Sykerö Software / Tuomas Airaksinen, Martin Denham and the AndBible contributors."
 AdditionalLicenseTerms,13,Text,,AndBible is free software licensed under the GNU General Public License v3: https://www.gnu.org/licenses/gpl-3.0.html. Source code: https://github.com/AndBible/and-bible
 DesktopScreenshot1,100,Relative path (or URL to file in Partner Center),,01-strongs-parallel.png
 DesktopScreenshot2,101,Relative path (or URL to file in Partner Center),,02-studypad.png
