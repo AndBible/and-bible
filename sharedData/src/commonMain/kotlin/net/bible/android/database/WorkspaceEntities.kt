@@ -150,6 +150,10 @@ class WorkspaceEntities {
         @ColumnInfo(defaultValue = "NULL") var nightBackgroundImage: String?,
         @ColumnInfo(defaultValue = "NULL") var dayBackgroundImageOpacity: Int?,
         @ColumnInfo(defaultValue = "NULL") var nightBackgroundImageOpacity: Int?,
+        /** Color of the words of Jesus ("red letters") in day mode, as ARGB. */
+        @ColumnInfo(defaultValue = "NULL") var dayRedLetterColor: Int? = null,
+        /** Color of the words of Jesus ("red letters") in night mode, as ARGB. */
+        @ColumnInfo(defaultValue = "NULL") var nightRedLetterColor: Int? = null,
     ) {
         // This is saved to database in WorkspaceSettings. Here just to get it through to activities in SettingsBundle
         @Ignore var workspaceColor: Int? = null
@@ -179,6 +183,8 @@ class WorkspaceEntities {
                 nightBackgroundImage = override.nightBackgroundImage ?: nightBackgroundImage,
                 dayBackgroundImageOpacity = override.dayBackgroundImageOpacity ?: dayBackgroundImageOpacity,
                 nightBackgroundImageOpacity = override.nightBackgroundImageOpacity ?: nightBackgroundImageOpacity,
+                dayRedLetterColor = override.dayRedLetterColor ?: dayRedLetterColor,
+                nightRedLetterColor = override.nightRedLetterColor ?: nightRedLetterColor,
             )
         }
 
@@ -363,6 +369,8 @@ class WorkspaceEntities {
             }
             const val white = -1
             const val black = -16777216
+            const val defaultDayRedLetterColor = net.bible.sharedcore.settings.DEFAULT_DAY_RED_LETTER_COLOR
+            const val defaultNightRedLetterColor = net.bible.sharedcore.settings.DEFAULT_NIGHT_RED_LETTER_COLOR
 
             val default get() = TextDisplaySettings(
                 colors = Colors(
@@ -376,6 +384,8 @@ class WorkspaceEntities {
                     nightBackgroundImage = null,
                     dayBackgroundImageOpacity = 100,
                     nightBackgroundImageOpacity = 100,
+                    dayRedLetterColor = defaultDayRedLetterColor,
+                    nightRedLetterColor = defaultNightRedLetterColor,
                 ),
                 marginSize = MarginSize(
                     marginLeft = 3,

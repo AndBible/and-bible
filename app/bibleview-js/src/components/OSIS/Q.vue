@@ -42,8 +42,11 @@ const {config} = useCommon();
 </script>
 
 <style lang="scss">
-$redLetters: rgb(215, 13, 13);
-$redLettersNight: rgb(255, 100, 100); // brighter for legibility on dark backgrounds
+// The color comes from the color settings: BibleView.vue sets --red-letters-color to the day or night choice.
+// The two variables below differ only in their fallback (the defaults from code/red-letters.ts), used when a page
+// is rendered without that variable.
+$redLetters: var(--red-letters-color, rgb(215, 13, 13));
+$redLettersNight: var(--red-letters-color, rgb(255, 100, 100));
 .redLetters {
   color: $redLetters !important;
   .night & {

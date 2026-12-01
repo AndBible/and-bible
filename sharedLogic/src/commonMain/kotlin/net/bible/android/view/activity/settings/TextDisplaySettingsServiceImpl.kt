@@ -376,6 +376,8 @@ class TextDisplaySettingsServiceImpl(
             nightBackgroundImageName = bgName(c.nightBackgroundImage),
             nightBackgroundImageOpacity = c.nightBackgroundImageOpacity ?: 100,
             inheritedFrom = InheritedFrom(bundle.inheritedFrom(TextDisplaySettings.Types.COLORS)),
+            dayRedLetterColor = c.dayRedLetterColor ?: TextDisplaySettings.defaultDayRedLetterColor,
+            nightRedLetterColor = c.nightRedLetterColor ?: TextDisplaySettings.defaultNightRedLetterColor,
         )
     }
 
@@ -452,6 +454,8 @@ class TextDisplaySettingsServiceImpl(
             ColorField.NIGHT_TEXT -> it.nightTextColor = argb
             ColorField.NIGHT_BACKGROUND -> it.nightBackground = argb
             ColorField.WORKSPACE -> it.workspaceColor = argb
+            ColorField.DAY_RED_LETTERS -> it.dayRedLetterColor = argb
+            ColorField.NIGHT_RED_LETTERS -> it.nightRedLetterColor = argb
         }
     }
 

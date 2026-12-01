@@ -208,6 +208,7 @@ class AndroidStrings(private val context: Context) : Strings {
     override val bookmarkSettingsHideLabelsTitle: String get() = context.getString(R.string.bookmark_settings_hide_labels_title)
     override val colorBackground: String get() = context.getString(R.string.color_background)
     override val colorText: String get() = context.getString(R.string.color_text)
+    override val colorRedLetters: String get() = context.getString(R.string.color_red_letters)
     override val colorWorkspace: String get() = context.getString(R.string.color_workspace)
     override val colorWorkspaceDefault: String get() = context.getString(R.string.color_workspace_default)
     override val colorsDayModeTitle: String get() = context.getString(R.string.colors_day_mode_title)

@@ -130,6 +130,7 @@ import ErrorBox from "@/components/ErrorBox.vue";
 import BookmarkModal from "@/components/modals/BookmarkModal.vue";
 import DevelopmentMode from "@/components/DevelopmentMode.vue";
 import Color from "color";
+import {redLetterColor} from "@/code/red-letters";
 import {useStrings} from "@/composables/strings";
 import {
     androidKey,
@@ -449,9 +450,12 @@ const topStyle = computed(() => {
             textColor.fade(0.5).hsl().string();
     }
 
+    const redLetters = redLetterColor(config.colors, appSettings.nightMode, appSettings.monochromeMode);
+
     return `
           --bottom-offset: ${appSettings.bottomOffset}px;
           --top-offset: ${appSettings.topOffset}px;
+          ${redLetters ? `--red-letters-color: ${redLetters};` : ""}
           --noise-opacity: ${noiseOpacity / 100};
           --text-max-width: ${config.marginSize.maxWidth}mm;
           --text-color: ${textColor.hsl().string()};

@@ -7,7 +7,11 @@ package net.bible.sharedcore.settings
  * is routed by [ColorSettingsController.onColorChange] to [TextDisplaySettingsService.setWorkspaceColor]
  * instead — see that function's kdoc.
  */
-enum class ColorField { DAY_TEXT, DAY_BACKGROUND, NIGHT_TEXT, NIGHT_BACKGROUND, WORKSPACE }
+enum class ColorField {
+    DAY_TEXT, DAY_BACKGROUND, NIGHT_TEXT, NIGHT_BACKGROUND, WORKSPACE,
+    /** Words of Jesus ("red letters") in day and night mode. */
+    DAY_RED_LETTERS, NIGHT_RED_LETTERS,
+}
 
 /** One installed background-image module the chooser can offer. [thumbnailToken] is an opaque
  *  host key (the module initials) the chooser resolves to an ImageBitmap via a host lambda —
@@ -38,7 +42,15 @@ data class ColorsSnapshot(
     val nightBackgroundImageName: String,
     val nightBackgroundImageOpacity: Int,
     val inheritedFrom: InheritedFrom,          // COLORS type inheritance (informational)
+    val dayRedLetterColor: Int = DEFAULT_DAY_RED_LETTER_COLOR,
+    val nightRedLetterColor: Int = DEFAULT_NIGHT_RED_LETTER_COLOR,
 )
+
+/** rgb(215, 13, 13): the red-letter color in day mode unless the user picks another. The single Kotlin source of
+ *  the defaults (TextDisplaySettings.default uses these); BibleView's copies are in `code/red-letters.ts`. */
+const val DEFAULT_DAY_RED_LETTER_COLOR: Int = 0xFFD70D0D.toInt()
+/** rgb(255, 100, 100): brighter red for legibility on dark backgrounds. */
+const val DEFAULT_NIGHT_RED_LETTER_COLOR: Int = 0xFFFF6464.toInt()
 
 /** Picks the ARGB value out of [ColorsSnapshot] that [field] addresses — the single place
  *  [ColorSettingsScreen]'s two picker dialogs and [ColorSettingsEditorSheet]'s `ColorPick` page both
@@ -50,6 +62,8 @@ fun ColorsSnapshot.colorFor(field: ColorField): Int = when (field) {
     ColorField.NIGHT_TEXT -> nightTextColor
     ColorField.NIGHT_BACKGROUND -> nightBackground
     ColorField.WORKSPACE -> workspaceColor
+    ColorField.DAY_RED_LETTERS -> dayRedLetterColor
+    ColorField.NIGHT_RED_LETTERS -> nightRedLetterColor
 }
 
 /** [colorFor] through the controller's [ColorSettingsUiState] wrapper — what

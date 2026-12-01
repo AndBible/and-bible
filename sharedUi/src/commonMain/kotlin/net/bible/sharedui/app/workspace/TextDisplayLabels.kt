@@ -138,6 +138,7 @@ fun Strings.buildColorSettingsLabels() = ColorSettingsLabels(
     nightMode = colorsNightModeTitle,
     textColor = colorText,
     backgroundColor = colorBackground,
+    redLetterColor = colorRedLetters,
     noise = prefsNoiseTitle,
     workspaceColor = colorWorkspace,
     workspaceColorDefault = colorWorkspaceDefault,

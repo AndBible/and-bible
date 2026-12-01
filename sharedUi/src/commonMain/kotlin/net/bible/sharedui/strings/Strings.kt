@@ -211,6 +211,7 @@ interface Strings {
     val bookmarkSettingsHideLabelsTitle: String
     val colorBackground: String
     val colorText: String
+    val colorRedLetters: String   // R.string.color_red_letters
     val colorWorkspace: String
     val colorWorkspaceDefault: String
     val colorsDayModeTitle: String
