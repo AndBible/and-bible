@@ -17,6 +17,8 @@
 package net.bible.service.readingplan
 
 import net.bible.android.control.versification.TestData
+import org.crosswire.jsword.versification.Versifications
+import org.crosswire.jsword.versification.VersificationConverter
 import org.junit.Before
 import org.hamcrest.MatcherAssert
 import org.hamcrest.Matchers
@@ -51,5 +53,24 @@ class PassageReaderTest {
     fun testSongOfSongsBook() {
         val key = passageReader!!.getKey("Song")
         MatcherAssert.assertThat(key.cardinality, Matchers.greaterThan(100))
+    }
+
+    @Test
+    fun testReadingPlanPsalmConversion() {
+        val key = passageReader!!.getKey("Ps.23")
+
+        println("KEY=${key.osisRef}")
+        println("SOURCE=${key.versification.name}")
+
+        val vulg =
+            Versifications.instance()
+                .getVersification("Vulg")
+
+        val converted =
+            VersificationConverter()
+                .convert(key, vulg)
+
+        println("RESULT=${converted.osisRef}")
+        assertEquals("Ps.22", converted.osisRef)
     }
 }
