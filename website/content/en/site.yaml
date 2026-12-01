@@ -50,7 +50,7 @@ getapp:
     - {name: Google Play, note: Android, url: "https://play.google.com/store/apps/details?id=net.bible.android.activity"}
     - {name: F-Droid, note: "Android, FOSS store", url: "https://f-droid.org/packages/net.bible.android.activity/"}
     - {name: App Store, note: "iPhone, iPad & Mac", url: "https://apps.apple.com/us/app/andbible-bible-study/id6774904527"}
-    - {name: Windows, note: MSI, url: "https://github.com/AndBible/and-bible/releases/latest"}
+    - {name: Microsoft Store, note: Windows, url: "https://apps.microsoft.com/detail/9MZ52K1LQRBZ"}
     - {name: Linux, note: ".deb, AppImage", url: "https://github.com/AndBible/and-bible/releases/latest"}
   others:
     - {name: GitHub, url: "https://github.com/AndBible/and-bible/releases/latest"}
@@ -68,7 +68,7 @@ getapp:
       - {name: GitHub, note: "Android APK · beta", url: "{{ beta_release }}"}
       - {name: TestFlight, note: "iPhone, iPad & Mac · beta", url: "{{ testflight }}", when: testflight}
       - {name: App Store, note: "iPhone, iPad & Mac · 6.0 beta soon", url: "https://apps.apple.com/us/app/andbible-bible-study/id6774904527", when: not testflight}
-      - {name: Windows, note: "MSI · beta", url: "{{ beta_release }}"}
+      - {name: Microsoft Store, note: "Windows · beta", url: "https://apps.microsoft.com/detail/9MZ52K1LQRBZ"}
       - {name: Linux, note: ".deb, AppImage · beta", url: "{{ beta_release }}"}
     others_intro: Stable version on
     others:

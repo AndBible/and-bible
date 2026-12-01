@@ -67,6 +67,6 @@ See [Platform differences](../platform_differences.md).
     day; iPhone and iPad have the Speak, Listening list and Verse widgets, and iPhone adds Lock Screen widgets. See
     [Home-screen widgets](../platform_differences.md#speak-widgets).
 - **Windows and Linux:** the desktop app uses WebView2 on Windows and Chromium (KCEF) on Linux,
-    and installs as an MSI, `.deb` or AppImage. See [Windows and Linux](../desktop.md).
+    and installs from the Microsoft Store, as an MSI, `.deb` or AppImage. See [Windows and Linux](../desktop.md).
 
 Many more bug fixes, features and improvements.

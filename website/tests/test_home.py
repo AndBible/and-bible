@@ -408,7 +408,9 @@ def test_getapp_offers_every_platform(content, tmp_path):
     stores = {s["name"]: s for s in strings(content, "en")["getapp"]["stores"]}
     assert "Mac" in stores["App Store"]["note"]
     release = "https://github.com/AndBible/and-bible/releases/latest"
-    assert stores["Windows"]["url"] == release and stores["Linux"]["url"] == release
+    assert stores["Linux"]["url"] == release
+    assert stores["Microsoft Store"]["url"] == "https://apps.microsoft.com/detail/9MZ52K1LQRBZ"
+    assert stores["Microsoft Store"]["note"] == "Windows"
     out = tmp_path / "out"
     build(content, out, data=tmp_path / "data", docs=False)
     bar = (out / "index.html").read_text().split('class="getapp__bar"')[1].split('class="phone"')[0]
