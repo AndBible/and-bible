@@ -85,11 +85,15 @@ the Mac App Store and open the link there.
 <!-- if beta -->
 AndBible for Windows is new in 6.0 and is in public beta.
 
-1. Install AndBible from the Microsoft Store, or download the signed `.msi` installer
+1. Install AndBible from the [Microsoft Store](https://apps.microsoft.com/detail/9MZ52K1LQRBZ). This is
+    the recommended way: the Store version updates itself through the Store. If your PC has no
+    Microsoft Store, download the signed `.msi` installer instead
     (`andbible-desktop-<version>-x64.msi`, for 64-bit Windows) from the newest *Beta release*
     on the [GitHub releases page]({{ beta_release }}).
 <!-- else -->
-1. Install AndBible from the Microsoft Store, or download the signed `.msi` installer
+1. Install AndBible from the [Microsoft Store](https://apps.microsoft.com/detail/9MZ52K1LQRBZ). This is
+    the recommended way: the Store version updates itself through the Store. If your PC has no
+    Microsoft Store, download the signed `.msi` installer instead
     (`andbible-desktop-<version>-x64.msi`, for 64-bit Windows) from the
     [latest release](https://github.com/AndBible/and-bible/releases/latest).
 <!-- end -->
@@ -97,7 +101,8 @@ AndBible for Windows is new in 6.0 and is in public beta.
    and asks to install the update; you do not need to uninstall first. It keeps the existing installation
    folder when it can find it. If the old folder cannot be found, or on a first install, choose the
    installation folder. See the [code signing policy](/code-signing-policy/)
-   for signature details.
+   for signature details. The MSI and the Store version keep your data in the same folder, so you can
+   move from the MSI to the Store version and keep your documents and notes.
 
 To uninstall, open Windows *Settings → Apps → Installed apps*, choose **AndBible** and then
 **Uninstall**. Your data in `%APPDATA%\AndBible` and the cache in `%LOCALAPPDATA%\AndBible`

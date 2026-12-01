@@ -13,6 +13,7 @@ from sitegen.i18n import strings
 
 SITE_YAML = Path(__file__).resolve().parents[1] / "content" / "en" / "site.yaml"
 TESTFLIGHT = "https://testflight.apple.com/join/AbCdEf12"
+MS_STORE = "https://apps.microsoft.com/detail/9MZ52K1LQRBZ"
 APP_STORE = "https://apps.apple.com/us/app/andbible-bible-study/id6774904527"
 BETA = Release(channel="beta")
 BETA_TF = Release(channel="beta", ios_beta_link=TESTFLIGHT, ios_beta_enabled=True)
@@ -151,7 +152,8 @@ def test_stable_landing_is_the_plain_store_list():
     assert app["stores"] == site["getapp"]["stores"] and app["others"] == site["getapp"]["others"]
     assert "banner" not in app and "beta" not in app
     stores = _urls(app["stores"])
-    assert stores["Windows"] == stores["Linux"] == RELEASES_LATEST
+    assert stores["Linux"] == RELEASES_LATEST
+    assert stores["Microsoft Store"] == MS_STORE and "Windows" not in stores
     assert stores["App Store"] == APP_STORE
     assert "beta" not in yaml.safe_dump(app["stores"]).lower()
 
@@ -159,13 +161,14 @@ def test_stable_landing_is_the_plain_store_list():
 def test_beta_landing_links_reach_the_beta_assets():
     app = getapp(_site(channel="beta"))
     stores = _urls(app["stores"])
-    assert stores["Windows"] == stores["Linux"] == stores["GitHub"] == RELEASES_PAGE
+    assert stores["Linux"] == stores["GitHub"] == RELEASES_PAGE
+    assert stores["Microsoft Store"] == MS_STORE  # every beta tag also updates the public Store version
     assert stores["Google Play"] == PLAY_BETA
     assert "TestFlight" not in stores
     assert stores["App Store"] == APP_STORE
     notes = {e["name"]: e["note"] for e in app["stores"]}
     assert "soon" in notes["App Store"]
-    for name in ("Google Play", "Windows", "Linux", "GitHub"):
+    for name in ("Google Play", "Microsoft Store", "Linux", "GitHub"):
         assert "beta" in notes[name], name
     assert "releases/latest" not in "".join(stores.values())
     assert app["banner"] and "beta" in app["banner"]
@@ -179,7 +182,7 @@ def test_beta_landing_with_testflight_and_a_release_link():
     stores = _urls(app["stores"])
     assert stores["TestFlight"] == TESTFLIGHT and "App Store" not in stores
     assert _urls(app["others"])["App Store"] == APP_STORE
-    assert stores["Windows"] == stores["Linux"] == tag
+    assert stores["Linux"] == tag and stores["Microsoft Store"] == MS_STORE
 
 
 @pytest.fixture
@@ -266,6 +269,8 @@ def test_stable_docs_do_not_mention_the_beta(stable_docs, page):
 def test_stable_docs_link_the_latest_release(stable_docs):
     for page in ("getting_started", "desktop", "discrete_build", "faq"):
         assert f'href="{RELEASES_LATEST}"' in stable_docs(page), page
+    for page in ("getting_started", "desktop", "faq"):
+        assert f'href="{MS_STORE}"' in stable_docs(page), page
     assert re.search(r"<h1[^>]*>Release 6\.0<", stable_docs("releases/release_6_0"))
 
 
@@ -277,13 +282,16 @@ def test_beta_docs_send_desktop_and_android_users_to_the_beta(beta_docs):
     for section in (windows, linux):
         assert f'href="{RELEASES_PAGE}"' in section and "releases/latest" not in section
         assert "public beta" in section
+    assert f'href="{MS_STORE}"' in windows
     assert "coming soon" in gs.split('id="iphone-and-ipad"')[1].split('id="mac"')[0]
     assert "testflight.apple.com" not in gs
     desktop = beta_docs("desktop")
     assert "Public beta" in desktop and f'href="{RELEASES_PAGE}"' in desktop
+    assert f'href="{MS_STORE}"' in desktop
     assert "releases/latest" not in desktop
     assert f'href="{RELEASES_PAGE}"' in beta_docs("discrete_build")
     assert f'href="{RELEASES_PAGE}"' in beta_docs("faq") and "coming" in beta_docs("faq")
+    assert f'href="{MS_STORE}"' in beta_docs("faq")
 
 
 def test_beta_marks_the_6_0_release_page(beta_docs):
