@@ -269,7 +269,7 @@ def test_stable_docs_do_not_mention_the_beta(stable_docs, page):
 def test_stable_docs_link_the_latest_release(stable_docs):
     for page in ("getting_started", "desktop", "discrete_build", "faq"):
         assert f'href="{RELEASES_LATEST}"' in stable_docs(page), page
-    for page in ("getting_started", "desktop"):
+    for page in ("getting_started", "desktop", "faq"):
         assert f'href="{MS_STORE}"' in stable_docs(page), page
     assert re.search(r"<h1[^>]*>Release 6\.0<", stable_docs("releases/release_6_0"))
 
@@ -291,6 +291,7 @@ def test_beta_docs_send_desktop_and_android_users_to_the_beta(beta_docs):
     assert "releases/latest" not in desktop
     assert f'href="{RELEASES_PAGE}"' in beta_docs("discrete_build")
     assert f'href="{RELEASES_PAGE}"' in beta_docs("faq") and "coming" in beta_docs("faq")
+    assert f'href="{MS_STORE}"' in beta_docs("faq")
 
 
 def test_beta_marks_the_6_0_release_page(beta_docs):
