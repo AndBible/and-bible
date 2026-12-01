@@ -54,6 +54,14 @@ class PassageReaderTest {
         val key = passageReader!!.getKey("Song")
         MatcherAssert.assertThat(key.cardinality, Matchers.greaterThan(100))
     }
+}
+
+class PsalmConversionTest {
+    private var passageReader: PassageReader? = null
+    @Before
+    fun setup() {
+        passageReader = PassageReader(TestData.KJVA)
+    }
 
     @Test
     fun testReadingPlanPsalmConversion() {
