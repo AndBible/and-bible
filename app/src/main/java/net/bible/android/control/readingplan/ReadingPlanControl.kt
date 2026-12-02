@@ -33,9 +33,7 @@ import net.bible.service.readingplan.ReadingPlanTextFileDao
 import net.bible.service.readingplan.ReadingPlanInfoDto
 
 import org.apache.commons.lang3.StringUtils
-import org.crosswire.jsword.book.basic.AbstractPassageBook
 import org.crosswire.jsword.passage.Key
-import org.crosswire.jsword.versification.VersificationConverter
 import java.lang.Exception
 
 import java.util.ArrayList
@@ -298,7 +296,7 @@ class ReadingPlanControl @Inject constructor(
             val bible = currentPageManager.currentBible.currentPassageBook
 
             // convert the verse to the v11n of the current bible
-            val keyList = convertReadingVersification(readingKey, bible)
+            val keyList = convertReadingVersification(readingKey, bible.versification)
             val firstKey = keyList[0]
 
             // go to correct passage
@@ -311,7 +309,7 @@ class ReadingPlanControl @Inject constructor(
      */
     fun speak(day: Int, readingNo: Int, readingKey: Key) {
         val bible = currentPageManager.currentBible.currentPassageBook
-        val keyList = convertReadingVersification(readingKey, bible)
+        val keyList = convertReadingVersification(readingKey, bible.versification)
 
         speakControl.speakKeyListLegacy(bible, keyList, true)
 
@@ -325,7 +323,7 @@ class ReadingPlanControl @Inject constructor(
         val bible = currentPageManager.currentBible.currentPassageBook
         val allReadingsWithCorrectV11n = ArrayList<Key>()
         for (key in allReadings) {
-            val keyList = convertReadingVersification(key, bible)
+            val keyList = convertReadingVersification(key, bible.versification)
             allReadingsWithCorrectV11n.addAll(keyList)
         }
         speakControl.speakKeyListLegacy(bible, allReadingsWithCorrectV11n, true)
@@ -343,17 +341,6 @@ class ReadingPlanControl @Inject constructor(
         }
 
         readingPlanRepo.resetPlan(planCode)
-    }
-
-    private fun convertReadingVersification(readingKey: Key, bibleToBeUsed: AbstractPassageBook): List<Key> {
-        val documentV11n = bibleToBeUsed.versification
-
-        val v11nConverter = VersificationConverter()
-        val convertedPassage = v11nConverter.convert(readingKey, documentV11n)
-
-        val keyList = ArrayList<Key>()
-        keyList.add(convertedPassage)
-        return keyList
     }
 
     companion object {
