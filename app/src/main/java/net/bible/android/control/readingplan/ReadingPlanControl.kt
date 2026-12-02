@@ -33,9 +33,7 @@ import net.bible.service.readingplan.ReadingPlanTextFileDao
 import net.bible.service.readingplan.ReadingPlanInfoDto
 
 import org.apache.commons.lang3.StringUtils
-import org.crosswire.jsword.book.basic.AbstractPassageBook
 import org.crosswire.jsword.passage.Key
-import org.crosswire.jsword.versification.VersificationConverter
 import java.lang.Exception
 
 import java.util.ArrayList
@@ -343,17 +341,6 @@ class ReadingPlanControl @Inject constructor(
         }
 
         readingPlanRepo.resetPlan(planCode)
-    }
-
-    private fun convertReadingVersification(readingKey: Key, bibleToBeUsed: AbstractPassageBook): List<Key> {
-        val documentV11n = bibleToBeUsed.versification
-
-        val v11nConverter = VersificationConverter()
-        val convertedPassage = v11nConverter.convert(readingKey, documentV11n)
-
-        val keyList = ArrayList<Key>()
-        keyList.add(convertedPassage)
-        return keyList
     }
 
     companion object {
