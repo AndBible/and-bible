@@ -304,6 +304,13 @@ private val addBackgroundImage = makeMigration(23..24) { _db ->
     }
 }
 
+private val addRedLetterColors = makeMigration(24..25) { _db ->
+    for (table in listOf("Workspace", "PageManager", "GlobalTextDisplaySettings")) {
+        _db.execSQL("ALTER TABLE `$table` ADD COLUMN `text_display_settings_colors_dayRedLetterColor` INTEGER DEFAULT NULL")
+        _db.execSQL("ALTER TABLE `$table` ADD COLUMN `text_display_settings_colors_nightRedLetterColor` INTEGER DEFAULT NULL")
+    }
+}
+
 val workspacesMigrations: Array<Migration> = arrayOf(
     resetMaximizedWindowId,
     removeFavouriteLabels,
@@ -328,6 +335,7 @@ val workspacesMigrations: Array<Migration> = arrayOf(
     addShowOrdinals,
     addShowReadingProgress,
     addBackgroundImage,
+    addRedLetterColors,
 )
 
-const val WORKSPACE_DATABASE_VERSION = 24
+const val WORKSPACE_DATABASE_VERSION = 25

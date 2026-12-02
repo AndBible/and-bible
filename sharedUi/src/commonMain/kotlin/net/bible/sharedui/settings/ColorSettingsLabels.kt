@@ -32,6 +32,7 @@ data class ColorSettingsLabels(
     val opacityNight: String, // R.string.background_image_opacity_night
     val change: String, // R.string.background_image_change (new)
     val reset: String, // R.string.reset
+    val redLetterColor: String, // R.string.color_red_letters
 ) {
     companion object {
         fun forTest() = ColorSettingsLabels(
@@ -39,6 +40,7 @@ data class ColorSettingsLabels(
             nightMode = "Night mode",
             textColor = "Text",
             backgroundColor = "Background",
+            redLetterColor = "Words of Jesus color",
             noise = "Noise",
             workspaceColor = "Workspace color",
             workspaceColorDefault = "Default",

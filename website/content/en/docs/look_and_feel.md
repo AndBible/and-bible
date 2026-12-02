@@ -372,7 +372,7 @@ sample to read the rest. When you change the font size, font family, line spacin
 or text scaling, the current reading verse stays at the same position in the window,
 including after restoring a database backup.
 
-- **Colors:** Adjust text color, background color, and background noise
+- **Colors:** Adjust text color, words of Jesus color, background color, and background noise
     (a subtle texture overlay on the background). The texture also extends behind
     the window buttons bar, using the same day or night noise setting as the reading area.
     You can also import a background image and select it separately for day and night
@@ -381,6 +381,9 @@ including after restoring a database backup.
     select its tile to apply it. If an image cannot be read, it is ignored rather
     than preventing Color settings from opening. A failed import shows an error;
     you can choose another image without restarting or resetting your data.
+    **Words of Jesus color** sets the color of red-letter text, separately for day and night
+    mode; it applies when **Red letter** is on. In monochrome mode the words of Jesus use the
+    normal text color.
     These day and night sections do not switch the app's theme. If the `Night mode`
     menu item is greyed out, set **Application preferences → Application behavior →
     Night mode switching → Manual**, then use **⋮ → Night mode**.
@@ -403,7 +406,8 @@ including after restoring a database backup.
 - **Line spacing:** Adjust the space between lines (multiplier from 1.0x to
     2.0x).
 - **Paragraph spacing:** Adjust the space between paragraphs (in millimeters).
-- **Red letter:** Show the words of Christ in red.
+- **Red letter:** Show the words of Christ in color (red by default; choose the day and
+    night colors under **Colors**).
 - **One verse per line:** Display each verse on a separate line.
 - **Justify text:** Align text to both left and right margins.
 - **Hyphenation:** Automatically hyphenate words at line breaks (if supported

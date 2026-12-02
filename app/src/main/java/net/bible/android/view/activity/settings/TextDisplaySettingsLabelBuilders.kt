@@ -157,6 +157,7 @@ fun buildColorSettingsLabels(context: Context) = ColorSettingsLabels(
     nightMode = context.getString(R.string.colors_night_mode_title),
     textColor = context.getString(R.string.color_text),
     backgroundColor = context.getString(R.string.color_background),
+    redLetterColor = context.getString(R.string.color_red_letters),
     noise = context.getString(R.string.prefs_noise_title),
     workspaceColor = context.getString(R.string.color_workspace),
     workspaceColorDefault = context.getString(R.string.color_workspace_default),

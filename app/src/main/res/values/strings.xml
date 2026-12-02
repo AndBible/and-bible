@@ -429,6 +429,7 @@
     <string name="color_workspace_default">Default</string>
     <string name="color_text">Text color</string>
     <string name="color_background">Background color</string>
+    <string name="color_red_letters">Words of Jesus color</string>
     <string name="colors_day_mode_title">Day mode</string>
     <string name="colors_night_mode_title">Night mode</string>
     <string name="prefs_noise_title">Background noise</string>

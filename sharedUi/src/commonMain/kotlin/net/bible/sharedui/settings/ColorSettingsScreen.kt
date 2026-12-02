@@ -235,6 +235,7 @@ fun ColorSettingsContent(
         ColorModeSection(
             labels = labels,
             textColor = colors.dayTextColor,
+            redLetterColor = colors.dayRedLetterColor,
             backgroundColor = colors.dayBackground,
             noise = colors.dayNoise,
             backgroundImageLabel = labels.backgroundImageDay,
@@ -242,6 +243,7 @@ fun ColorSettingsContent(
             opacityLabel = labels.opacityDay,
             opacity = colors.dayBackgroundImageOpacity,
             onTextColorClick = { onColorFieldClick(ColorField.DAY_TEXT) },
+            onRedLetterColorClick = { onColorFieldClick(ColorField.DAY_RED_LETTERS) },
             onBackgroundColorClick = { onColorFieldClick(ColorField.DAY_BACKGROUND) },
             onNoiseChange = { onNoiseChange(false, it) },
             onOpacityChange = { onOpacityChange(false, it) },
@@ -252,6 +254,7 @@ fun ColorSettingsContent(
         ColorModeSection(
             labels = labels,
             textColor = colors.nightTextColor,
+            redLetterColor = colors.nightRedLetterColor,
             backgroundColor = colors.nightBackground,
             noise = colors.nightNoise,
             backgroundImageLabel = labels.backgroundImageNight,
@@ -259,6 +262,7 @@ fun ColorSettingsContent(
             opacityLabel = labels.opacityNight,
             opacity = colors.nightBackgroundImageOpacity,
             onTextColorClick = { onColorFieldClick(ColorField.NIGHT_TEXT) },
+            onRedLetterColorClick = { onColorFieldClick(ColorField.NIGHT_RED_LETTERS) },
             onBackgroundColorClick = { onColorFieldClick(ColorField.NIGHT_BACKGROUND) },
             onNoiseChange = { onNoiseChange(true, it) },
             onOpacityChange = { onOpacityChange(true, it) },
@@ -274,6 +278,7 @@ fun ColorSettingsContent(
 private fun ColorModeSection(
     labels: ColorSettingsLabels,
     textColor: Int,
+    redLetterColor: Int,
     backgroundColor: Int,
     noise: Int,
     backgroundImageLabel: String,
@@ -281,12 +286,14 @@ private fun ColorModeSection(
     opacityLabel: String,
     opacity: Int,
     onTextColorClick: () -> Unit,
+    onRedLetterColorClick: () -> Unit,
     onBackgroundColorClick: () -> Unit,
     onNoiseChange: (Int) -> Unit,
     onOpacityChange: (Int) -> Unit,
     onChangeBackgroundImage: () -> Unit,
 ) {
     ColorSwatchRow(label = labels.textColor, color = textColor, onClick = onTextColorClick)
+    ColorSwatchRow(label = labels.redLetterColor, color = redLetterColor, onClick = onRedLetterColorClick)
     ColorSwatchRow(label = labels.backgroundColor, color = backgroundColor, onClick = onBackgroundColorClick)
     AbSliderRow(
         label = labels.noise,

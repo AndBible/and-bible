@@ -16,6 +16,7 @@
  */
 
 
+import {defaultDayRedLetterColor, defaultNightRedLetterColor} from "@/code/red-letters";
 import {computed, nextTick, reactive, Ref, shallowRef, triggerRef} from "vue";
 import {emit, setupEventBusListener} from "@/eventbus";
 import {isEqual} from "lodash";
@@ -83,6 +84,8 @@ export type Config = {
         nightBackgroundImage: string | null,
         dayBackgroundImageOpacity: number,
         nightBackgroundImageOpacity: number,
+        dayRedLetterColor?: number | null,
+        nightRedLetterColor?: number | null,
     },
 
     hyphenation: boolean,
@@ -281,6 +284,8 @@ export function useConfig(documentType: Ref<BibleViewDocumentType>) {
             nightBackgroundImage: null,
             dayBackgroundImageOpacity: 100,
             nightBackgroundImageOpacity: 100,
+            dayRedLetterColor: defaultDayRedLetterColor,
+            nightRedLetterColor: defaultNightRedLetterColor,
         },
 
         hyphenation: true,

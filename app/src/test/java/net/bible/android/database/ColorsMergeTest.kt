@@ -42,6 +42,30 @@ class ColorsMergeTest {
     }
 
     @Test
+    fun redLetterColorsFallBackPerField() {
+        // Workspace chose a night color only; the window chose a day color only: each keeps the other's.
+        val workspace = blank().copy(nightRedLetterColor = 0xFF00AA00.toInt())
+        val window = blank().copy(dayRedLetterColor = 0xFF0000AA.toInt())
+        val merged = workspace.merge(window)
+        assertEquals(0xFF0000AA.toInt(), merged.dayRedLetterColor)
+        assertEquals(0xFF00AA00.toInt(), merged.nightRedLetterColor)
+    }
+
+    @Test
+    fun overrideRedLetterColorWins() {
+        val base = blank().copy(dayRedLetterColor = 0xFF111111.toInt())
+        val override = blank().copy(dayRedLetterColor = 0xFF222222.toInt())
+        assertEquals(0xFF222222.toInt(), base.merge(override).dayRedLetterColor)
+    }
+
+    @Test
+    fun defaultRedLetterColorsAreTheFormerFixedColors() {
+        val colors = WorkspaceEntities.TextDisplaySettings.default.colors!!
+        assertEquals(0xFFD70D0D.toInt(), colors.dayRedLetterColor)  // rgb(215, 13, 13)
+        assertEquals(0xFFFF6464.toInt(), colors.nightRedLetterColor) // rgb(255, 100, 100)
+    }
+
+    @Test
     fun defaultOpacityIsHundredAndImageNull() {
         val colors = WorkspaceEntities.TextDisplaySettings.default.colors!!
         assertEquals(null, colors.dayBackgroundImage)

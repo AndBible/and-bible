@@ -43,6 +43,7 @@ class ColorsSettingsDtoTest {
         dayBackgroundImageInitials = null, dayBackgroundImageName = "None", dayBackgroundImageOpacity = 100,
         nightBackgroundImageInitials = "BGIMG_hills", nightBackgroundImageName = "hills", nightBackgroundImageOpacity = 80,
         inheritedFrom = InheritedFrom.WORKSPACE,
+        dayRedLetterColor = 0xFF1E40AF.toInt(), nightRedLetterColor = 0xFFFFC107.toInt(),
     )
 
     @Test fun snapshotHoldsMergedValues() {
@@ -55,13 +56,14 @@ class ColorsSettingsDtoTest {
     }
 
     // T8: ColorField grew a fifth value, WORKSPACE, so SettingsEditorPage.ColorPick(field) can also
-    // address the workspace swatch -- it is not one of TextDisplaySettingsService.setColor's four
+    // address the workspace swatch -- it is not one of TextDisplaySettingsService.setColor's
     // Colors fields (ColorSettingsController.onColorChange routes it to setWorkspaceColor instead).
-    @Test fun colorFieldHasFourColorsFieldsPlusWorkspace() {
+    // The red-letter (words of Jesus) colours are ordinary Colors fields written by setColor.
+    @Test fun colorFieldHasSixColorsFieldsPlusWorkspace() {
         assertEquals(
             listOf(
                 ColorField.DAY_TEXT, ColorField.DAY_BACKGROUND, ColorField.NIGHT_TEXT, ColorField.NIGHT_BACKGROUND,
-                ColorField.WORKSPACE,
+                ColorField.WORKSPACE, ColorField.DAY_RED_LETTERS, ColorField.NIGHT_RED_LETTERS,
             ),
             ColorField.entries.toList(),
         )
@@ -74,6 +76,14 @@ class ColorsSettingsDtoTest {
         assertEquals(s.nightTextColor, s.colorFor(ColorField.NIGHT_TEXT))
         assertEquals(s.nightBackground, s.colorFor(ColorField.NIGHT_BACKGROUND))
         assertEquals(s.workspaceColor, s.colorFor(ColorField.WORKSPACE))
+        assertEquals(0xFF1E40AF.toInt(), s.colorFor(ColorField.DAY_RED_LETTERS))
+        assertEquals(0xFFFFC107.toInt(), s.colorFor(ColorField.NIGHT_RED_LETTERS))
+    }
+
+    @Test fun redLetterColorsDefaultToTheFormerFixedColors() {
+        val s = snap().copy(dayRedLetterColor = DEFAULT_DAY_RED_LETTER_COLOR, nightRedLetterColor = DEFAULT_NIGHT_RED_LETTER_COLOR)
+        assertEquals(0xFFD70D0D.toInt(), s.colorFor(ColorField.DAY_RED_LETTERS))
+        assertEquals(0xFFFF6464.toInt(), s.colorFor(ColorField.NIGHT_RED_LETTERS))
     }
 
     @Test fun colorForPageReadsThroughUiState() {
