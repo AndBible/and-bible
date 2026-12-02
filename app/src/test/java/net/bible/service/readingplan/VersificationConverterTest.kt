@@ -2,7 +2,7 @@ package net.bible.service.readingplan
 
 import net.bible.android.control.versification.TestData
 import org.crosswire.jsword.versification.VersificationConverter
-import org.crosswire.jsword.versification.Versifications
+import org.crosswire.jsword.versification.system.Versifications
 import org.hamcrest.MatcherAssert
 import org.hamcrest.Matchers
 import org.junit.Test
