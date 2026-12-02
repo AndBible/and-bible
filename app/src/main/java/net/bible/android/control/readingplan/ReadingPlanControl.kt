@@ -296,7 +296,7 @@ class ReadingPlanControl @Inject constructor(
             val bible = currentPageManager.currentBible.currentPassageBook
 
             // convert the verse to the v11n of the current bible
-            val keyList = convertReadingVersification(readingKey, bible)
+            val keyList = convertReadingVersification(readingKey, bible.versification)
             val firstKey = keyList[0]
 
             // go to correct passage
@@ -309,7 +309,7 @@ class ReadingPlanControl @Inject constructor(
      */
     fun speak(day: Int, readingNo: Int, readingKey: Key) {
         val bible = currentPageManager.currentBible.currentPassageBook
-        val keyList = convertReadingVersification(readingKey, bible)
+        val keyList = convertReadingVersification(readingKey, bible.versification)
 
         speakControl.speakKeyListLegacy(bible, keyList, true)
 
@@ -323,7 +323,7 @@ class ReadingPlanControl @Inject constructor(
         val bible = currentPageManager.currentBible.currentPassageBook
         val allReadingsWithCorrectV11n = ArrayList<Key>()
         for (key in allReadings) {
-            val keyList = convertReadingVersification(key, bible)
+            val keyList = convertReadingVersification(key, bible.versification)
             allReadingsWithCorrectV11n.addAll(keyList)
         }
         speakControl.speakKeyListLegacy(bible, allReadingsWithCorrectV11n, true)
