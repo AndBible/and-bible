@@ -66,19 +66,15 @@ class PsalmConversionTest {
     @Test
     fun testReadingPlanPsalmConversion() {
         val key = passageReader!!.getKey("Ps.23")
-
-        println("KEY=${key.osisRef}")
-        println("SOURCE=${key.versification.name}")
-
         val vulg =
             Versifications.instance()
                 .getVersification("Vulg")
-
         val converted =
             VersificationConverter()
                 .convert(key, vulg)
-
-        println("RESULT=${converted.osisRef}")
-        assertEquals("Ps.22", converted.osisRef)
+        MatcherAssert.assertThat(
+            converted.osisRef,
+            Matchers.equalTo("Ps.22")
+        )
     }
 }
