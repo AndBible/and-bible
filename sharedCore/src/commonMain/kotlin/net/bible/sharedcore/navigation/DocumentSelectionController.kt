@@ -276,7 +276,10 @@ class DocumentSelectionController(
         droppedRepository = null // an explicit pick overrides what a seeded search dropped
         applyArrangement(_arrangement.value.copy(repository = repository))
     }
-    fun resetArrangement() = applyArrangement(defaultArrangement(applicableSortKeys))
+    fun resetArrangement() {
+        droppedRepository = null // an explicit reset overrides what a seeded search dropped
+        applyArrangement(defaultArrangement(applicableSortKeys))
+    }
 
     /**
      * The user's "remember these settings" switch. Turning it OFF clears the stored value ONCE
@@ -384,11 +387,11 @@ class DocumentSelectionController(
      * session only: nothing is persisted (no sticky language, no stored arrangement).
      */
     fun seedSearch(q: String) {
-        if (!searchSeeded) {
-            searchSeeded = true
-            droppedLanguage = _selectedLanguage.value
-            droppedRepository = _arrangement.value.repository
-        }
+        searchSeeded = true
+        // Capture each field on its own: a pick made during an earlier seed cleared its dropped field, and
+        // that pick is what a later seed must remember (a still-held dropped field means the live value is null).
+        if (droppedLanguage == null) droppedLanguage = _selectedLanguage.value
+        if (droppedRepository == null) droppedRepository = _arrangement.value.repository
         _selectedLanguage.value = null
         if (_arrangement.value.repository != null) {
             _arrangement.value = _arrangement.value.copy(repository = null)

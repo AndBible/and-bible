@@ -36,6 +36,8 @@ import net.bible.test.awaitHostRoute
 import net.bible.test.closeReadingHostsBeforeReset
 import net.bible.test.resetComposeUiDispatcher
 import org.junit.After
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertTrue
@@ -185,6 +187,9 @@ class DownloadRecreationStateTest {
             val activity = launch(NavRoutes.download(search = "NoSuchModule"))
             val old = awaitController(activity)
             assertTrue(old.searchSeeded)
+            // the user's stored repository filter, which the seed drops without persisting
+            old.setRepositoryFilter("repo")
+            old.seedSearch("NoSuchModule")
             // a catalogue that loaded but does not hold the module: the arm says why, once
             val other = DocRow("KJV", "osis-KJV", "KJV", "name KJV", LangOption("en", "English", "en"), "repo",
                 DocCategory.BIBLE, DocInstallStatus.NOT_INSTALLED, 0, false, false, false, false, false, null)
@@ -199,6 +204,10 @@ class DownloadRecreationStateTest {
             restored.setDocuments(listOf(other))
             settleFrames()
             assertEquals("no second toast after recreation", 1, toasts.count { "NoSuchModule" in it })
+            assertNull("the seed dropped the stored repository filter", restored.arrangement.value.repository)
+            restored.setQuery("")
+            assertFalse(restored.searchSeeded)
+            assertEquals("ending the seed restores the stored repository filter", "repo", restored.arrangement.value.repository)
         } finally { sub.cancel() }
     }
 

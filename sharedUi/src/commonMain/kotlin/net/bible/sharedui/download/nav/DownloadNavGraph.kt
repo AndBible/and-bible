@@ -709,7 +709,10 @@ fun NavGraphBuilder.downloadNavGraph(navController: NavHostController, deps: Dow
             val restoreQuery = liveQuery.takeIf { liveArgsKey == argsKey }
             controller.setTypeFilter(d.initialTypeFilter(addons))
             if (restoreQuery != null) {
-                // a restored seeded search keeps its dropped language/repository filters (#4271)
+                // a restored seeded search keeps its dropped language/repository filters (#4271).
+                // Accepted edge cases: after recreation we cannot tell a filter the user picked during the seed,
+                // or an edited seeded query, from the untouched seed; the former is dropped again and the latter
+                // restores as a plain query.
                 if (search != null && restoreQuery == search) controller.seedSearch(restoreQuery)
                 else controller.setQuery(restoreQuery)
                 if (liveSearchOpen) controller.openSearch()
