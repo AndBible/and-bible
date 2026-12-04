@@ -336,6 +336,26 @@ object MyDocumentBookManager {
     }
 
     /**
+     * Bring the registered books' names in line with [documents] after a local rename (My Documents Save).
+     *
+     * The name is baked into the book's SWORD conf (`Description`), so a renamed document's book is replaced
+     * rather than refreshed in place; without this the document chooser and the pages title keep the old
+     * name until the next app start. Must be called after the new names are persisted.
+     */
+    suspend fun refreshRegisteredNames(documents: List<MyDocument>) {
+        withContext(mainDispatcher) {
+            for (document in documents) {
+                val book = registeredBooks[document.initials] ?: continue
+                if (book.bookMetaData.name == document.name) continue
+                unregisterDocument(document.initials)
+                registerDocument(document)
+                SwordContentFacade.evictBook(document.initials)
+                changeSource.emit(MyDocumentChange.DocumentUpdated(document.initials))
+            }
+        }
+    }
+
+    /**
      * Get a registered MyDocument book by initials.
      */
     fun getBook(initials: String): SwordGenBook? {

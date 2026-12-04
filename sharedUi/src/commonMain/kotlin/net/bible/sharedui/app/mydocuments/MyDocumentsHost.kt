@@ -501,7 +501,11 @@ class MyDocumentsHost(
                 // JSword's Activator and SwordGenBook are not thread-safe: registration changes stay on Main.
                 withContext(Dispatchers.Main) { freshDocs.forEach { MyDocumentBookManager.unregisterDocument(it.initials) } }
                 freshDocs.forEach { myDocumentDao.delete(it) }
-                if (toUpdate.isNotEmpty()) myDocumentDao.updateDocuments(toUpdate)
+                if (toUpdate.isNotEmpty()) {
+                    myDocumentDao.updateDocuments(toUpdate)
+                    // A rename must reach the registered books (document chooser, pages title), not just the database.
+                    MyDocumentBookManager.refreshRegisteredNames(toUpdate)
+                }
                 if (deletedPageIds.isNotEmpty()) withContext(Dispatchers.Main) {
                     MyDocumentBookManager.notifyAiDocPagesChanged(MyDocumentChange.AiDocPages(deletedPageIds = deletedPageIds))
                 }
