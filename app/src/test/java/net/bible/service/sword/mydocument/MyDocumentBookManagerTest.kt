@@ -751,6 +751,28 @@ class MyDocumentBookManagerTest {
     }
 
     @Test
+    fun renamingADocumentUpdatesTheInstalledBookNameWithoutRestart() = runTest {
+        val renamed = document.apply { name = "Prayer journal" }
+        dao.updateDocuments(listOf(renamed))
+        assertEquals("Test document", Books.installed().getBook("MyDoc_Test")!!.name)
+
+        MyDocumentBookManager.refreshRegisteredNames(listOf(renamed))
+
+        val book = Books.installed().getBook("MyDoc_Test")!!
+        assertEquals("Prayer journal", book.name)
+        assertSame(book, MyDocumentBookManager.getBook("MyDoc_Test"))
+        // Pages stay resolvable on the replacement book.
+        assertEquals("page_one", book.getKey("page_one").getOsisRef())
+    }
+
+    @Test
+    fun refreshingRegisteredNamesLeavesUnrenamedBooksAlone() = runTest {
+        val before = Books.installed().getBook("MyDoc_Test")
+        MyDocumentBookManager.refreshRegisteredNames(listOf(document))
+        assertSame(before, Books.installed().getBook("MyDoc_Test"))
+    }
+
+    @Test
     fun syncEmitsDocumentUpdatedAfterRefreshingRegistrations() = runTest {
         Books.installed().getBook("MyDoc_Test")!!.getKey("page_one")
         addPage("page_synced", "Synced page")
