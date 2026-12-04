@@ -243,15 +243,19 @@ object MyDocumentBookManager {
                 when {
                     book == null -> registerDocument(document)
                     // A merge re-keys a local document to the cloud's id: the registered book reads pages by its id.
-                    book.bookMetaData.name != document.name || book.myDocumentId != document.id -> {
-                        unregisterDocument(document.initials)
-                        registerDocument(document)
-                    }
+                    book.bookMetaData.name != document.name || book.myDocumentId != document.id ->
+                        replaceRegistration(document)
                     else -> reactivate(book)
                 }
             }
             Log.i(TAG, "Refreshed registrations: ${documents.size} MyDocuments")
         }
+    }
+
+    /** Replace [document]'s registered book with a freshly created one; returns null if re-registration failed. Main only. */
+    private fun replaceRegistration(document: MyDocument): SwordGenBook? {
+        unregisterDocument(document.initials)
+        return registerDocument(document)
     }
 
     /**
@@ -347,8 +351,8 @@ object MyDocumentBookManager {
             for (document in documents) {
                 val book = registeredBooks[document.initials] ?: continue
                 if (book.bookMetaData.name == document.name) continue
-                unregisterDocument(document.initials)
-                registerDocument(document)
+                // A failed re-registration leaves nothing to announce.
+                if (replaceRegistration(document) == null) continue
                 SwordContentFacade.evictBook(document.initials)
                 changeSource.emit(MyDocumentChange.DocumentUpdated(document.initials))
             }

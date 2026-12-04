@@ -766,6 +766,57 @@ class MyDocumentBookManagerTest {
     }
 
     @Test
+    fun renamingADocumentEmitsDocumentUpdatedAfterTheReplacementIsRegistered() = runTest {
+        val renamed = document.apply { name = "Prayer journal" }
+        dao.updateDocuments(listOf(renamed))
+        val seenNames = mutableListOf<String?>()
+        val subscription = MyDocumentBookManager.changes.subscribe {
+            if (it == MyDocumentChange.DocumentUpdated("MyDoc_Test")) {
+                seenNames.add(Books.installed().getBook("MyDoc_Test")?.name)
+            }
+        }
+        try {
+            MyDocumentBookManager.refreshRegisteredNames(listOf(renamed))
+        } finally {
+            subscription.cancel()
+        }
+        assertEquals("exactly one update, seen with the new name", listOf<String?>("Prayer journal"), seenNames)
+    }
+
+    @Test
+    fun refreshingRegisteredNamesEmitsNothingForUnrenamedBooks() = runTest {
+        val seen = mutableListOf<MyDocumentChange>()
+        val subscription = MyDocumentBookManager.changes.subscribe { seen.add(it) }
+        try {
+            MyDocumentBookManager.refreshRegisteredNames(listOf(document))
+        } finally {
+            subscription.cancel()
+        }
+        assertTrue(seen.isEmpty())
+    }
+
+    @Test
+    fun aWindowShowingARenamedDocumentFollowsTheReplacementBook() = runTest {
+        val page = net.bible.android.control.page.CurrentPageManager(
+            org.mockito.Mockito.mock(net.bible.android.control.versification.BibleTraverser::class.java),
+            org.mockito.Mockito.mock(net.bible.android.control.bookmark.BookmarkControl::class.java),
+            org.mockito.Mockito.mock(net.bible.android.control.page.window.WindowControl::class.java),
+        ).currentGeneralBook
+        val before = Books.installed().getBook("MyDoc_Test")!!
+        page.setCurrentDocument(before)
+        assertSame(before, page.currentDocument)
+
+        val renamed = document.apply { name = "Prayer journal" }
+        dao.updateDocuments(listOf(renamed))
+        MyDocumentBookManager.refreshRegisteredNames(listOf(renamed))
+
+        val after = Books.installed().getBook("MyDoc_Test")!!
+        assertTrue("the book must have been replaced", after !== before)
+        assertSame(after, page.currentDocument)
+        assertEquals("Prayer journal", page.currentDocument!!.name)
+    }
+
+    @Test
     fun refreshingRegisteredNamesLeavesUnrenamedBooksAlone() = runTest {
         val before = Books.installed().getBook("MyDoc_Test")
         MyDocumentBookManager.refreshRegisteredNames(listOf(document))
