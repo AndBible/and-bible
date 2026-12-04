@@ -144,7 +144,10 @@ class CurrentBiblePage(
         }
     }
     var originalKey: Key? = null
-    /** set key without notification **/
+    /**
+     * Sets the key and notifies listeners (emits [PageChange.BibleVerseChanged]).
+     * [setKeyWithoutNotification] is the silent variant used by WindowSync.
+     */
 
     override fun doSetKey(key: Key?) {
         originalKey = key
