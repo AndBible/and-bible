@@ -222,7 +222,7 @@ independently.
     choose **Sync now** and trust it.) If the sign-in needs you (for example to
     choose or allow a Google account, when the Google account can no longer be
     used, or when the WebDAV or Nextcloud password is wrong), one sync error says so.
-    It is shown once per app start while the problem lasts, not on every automatic
+    It is shown once while the problem lasts (again after the app is restarted), not on every automatic
     sync; a sign-in error you already saw after **Sync now** is not repeated either.
     Changing the server, user name, password or folder, or choosing another backend,
     lets the next sync report a sign-in that still fails. On Android it is a
