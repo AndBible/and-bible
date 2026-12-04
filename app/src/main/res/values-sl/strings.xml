@@ -2,6 +2,14 @@
 <resources>
   <string name="desktop_webview2_startup_error">AndBible ni mogel zagnati komponente WebView2, ki je potrebna za prikaz besedila Biblije. Namestite ali popravite Microsoft Edge WebView2 Evergreen Runtime z naslova:\n%1$s\n\nPodrobnosti so v dnevniški datoteki:\n%2$s</string>
   <string name="desktop_webview2_graphics_error">AndBible za prikaz besedila Biblije z WebView2 potrebuje grafiko Direct3D. Trenutni grafični izris je %1$s. Preverite grafični gonilnik in podporo za Direct3D.\n\nPodrobnosti so v dnevniški datoteki:\n%2$s</string>
+  <string name="desktop_webview2_no_direct3d_adapter">AndBible za prikaz besedila Biblije z WebView2 potrebuje grafiko Direct3D 12, vendar nobenega od grafičnih vmesnikov tega računalnika ni mogoče uporabiti: %1$s. Pomaga lahko novejši grafični gonilnik.\n\nPodrobnosti so v dnevniški datoteki:\n%2$s</string>
+  <string name="desktop_ui_scale_title">Merilo uporabniškega vmesnika</string>
+  <string name="desktop_ui_scale_percent">%d%%</string>
+  <string name="desktop_ui_scale_current_value">Trenutna vrednost: %s</string>
+  <string name="desktop_ui_scale_effective">%1$d%% (v tej seji: %2$d%%)</string>
+  <string name="desktop_ui_scale_overridden">%d%% (preglašeno v tej seji)</string>
+  <string name="desktop_ui_scale_overridden_effective">%1$d%% (preglašeno v tej seji: %2$d%%)</string>
+  <string name="desktop_ui_scale_summary">Prilagodite samodejno merilo vmesnika. Potreben je ponovni zagon. Velikost besedila Biblije se nastavi ločeno.</string>
   <string name="desktop_update_setting_title">Preveri posodobitve</string>
   <string name="desktop_update_interval_daily">Dnevno</string>
   <string name="desktop_update_interval_weekly">Tedensko</string>
@@ -17,6 +25,7 @@
   <string name="desktop_update_available_title">Na voljo je nova različica</string>
   <string name="desktop_update_available_message">Na voljo je AndBible %1$s. Imate %2$s.</string>
   <string name="desktop_update_download">Prenesi</string>
+  <string name="desktop_update_whats_new">Novosti</string>
   <string name="desktop_update_snooze_day">Opomni me jutri</string>
   <string name="desktop_update_snooze_week">Opomni me čez en teden</string>
   <string name="desktop_update_snooze_month">Opomni me čez en mesec</string>
@@ -406,6 +415,7 @@
   <string name="chooce_language_hint">Jezik</string>
   <string name="one_more_back_press">Znova pritisnite nazaj, da zaprete aplikacijo</string>
   <string name="document_filter_results">%d dokumentov</string>
+  <string name="document_not_in_any_repository">%1$s ni v nobeni shrambi. Morda ga je treba namestiti ročno ali poskusite s sinhronizacijo dokumentov.</string>
   <string name="activity_show_all">Pokaži vse (%1$d)</string>
   <string name="activity_failed_badge">%1$d neuspešnih</string>
   <string name="activity_attention_badge">%1$d zahteva pozornost</string>
@@ -584,12 +594,14 @@ povzroči, da se lokacije teh zaznamkov/opomb premaknejo znotraj dokumenta ali p
   <string name="conf_change_chapter">Spremembo poglavja</string>
   <string name="conf_change_title">Naslov</string>
   <string name="conf_speak_footnotes">Zaznamki</string>
+  <string name="speak_links">Beri povezave in reference na Biblijo</string>
   <string name="conf_speak_sleep_timer">Nastavi časovnik za spanje</string>
   <string name="sleep_timer_title">Časovnik za spanje v minutah</string>
   <string name="sleep_timer_set">Nastavi časovnik za spanje. Časovnik nastavljen na: %d minut</string>
   <string name="sleep_timer_started">Časovnik za spanje zagnan, %d minut</string>
   <string name="sleep_timer_active_at">Časovnik za spanje: %s minut preostaja.</string>
   <string name="speak_next">Naslednji</string>
+  <string name="speak_close_bar">Zapri vrstico za govor</string>
   <string name="speak_previous">Prejšnji</string>
   <string name="widget_play">Predvajaj</string>
   <string name="widget_toggle_sleep_timer">Preklop časovnika za spanje</string>
@@ -1277,6 +1289,9 @@ poglavij, toda Rimljane počasneje, z zvoki ob spremembah poglavja, potem
   <string name="strongs_hidden_links">Skrite povezave</string>
   <string name="verse_tip">Za delno izbiro vrstice ali izbiro več vrstic dolgo pritisnete na biblijsko besedilo</string>
   <string name="labels_search_hint">Iskanje</string>
+  <string name="label_assign_edit_labels">Uredi oznake</string>
+  <string name="label_assign_filter_favourites">Priljubljene</string>
+  <string name="label_assign_filter_auto_assign">Samodejno dodeli</string>
   <string name="search_mode_name_start">Ime (od začetka)</string>
   <string name="search_mode_name_contains">Ime (vsebuje)</string>
   <string name="search_mode_content">Vsebina</string>
@@ -1384,6 +1399,7 @@ lahko.
   <string name="google_drive_signin_incomplete">Prijava ni bila dokončana. Ta zavihek lahko zaprete in se vrnete v AndBible.</string>
   <string name="google_drive_signin_done">Prijavljeni ste. Ta zavihek lahko zaprete in se vrnete v AndBible.</string>
   <string name="google_drive_signin_required">Vaša prijava v Google Drive je potekla ali je bila preklicana. Za nadaljevanje sinhronizacije se prijavite znova.</string>
+  <string name="google_drive_no_account">Google računa ni bilo mogoče uporabiti za sinhronizacijo z Google Drive. Prepričajte se, da je v napravi dodan Google račun (v nastavitvah naprave), nato se znova prijavite v nastavitvah sinhronizacije in izberite ta račun.</string>
   <string name="google_drive_signin_interrupted">Prijava v Google je bila prekinjena. Poskusite znova.</string>
   <string name="adapters_next_cloud">Nextcloud</string>
   <string name="adapters_webdav">WebDAV</string>
@@ -1439,6 +1455,8 @@ lahko.
   <string name="prefs_in_window_gen_bookmark_modal_buttons_title">Akcije z enim dotikom (drugo)</string>
   <string name="prefs_in_window_bookmark_modal_buttons_description">Ko tapnete besedilo, se prikaže okno. Kateri akcijski gumbi naj se prikažejo?</string>
   <string name="processing_epub">Obdelava datoteke EPUB: %s</string>
+  <string name="epub_no_readable_chapters">V datoteki »%s« ni bilo najdenih berljivih poglavij</string>
+  <string name="epub_no_readable_chapters_help">Poskusite uvoziti drugo kopijo te datoteke EPUB ali preverite, ali vsebuje berljiva poglavja.</string>
   <string name="buy_development">Kupite ure razvojnega dela</string>
   <string name="buy_development2">Podprite projekt</string>
   <string name="dont_show">
@@ -2260,6 +2278,7 @@ Tega sporočila ne prikaži več
   <string name="user_guide_page_customisation_module_creation">Ustvarjanje modulov</string>
   <string name="user_guide_page_faq">Pogosta vprašanja</string>
   <string name="user_guide_page_support">Podpora</string>
+  <string name="user_guide_page_contribute">Prispevajte</string>
   <string name="tutorial_title_whats_new_6_0">Novosti v AndBible 6.0</string>
   <string name="tutorial_title_01_getting_started">Prvi koraki: namestitev in prve Biblije</string>
   <string name="tutorial_title_02_finding_your_way">Spoznavanje aplikacije</string>
