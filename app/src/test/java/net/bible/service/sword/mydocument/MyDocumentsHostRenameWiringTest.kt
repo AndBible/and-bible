@@ -81,11 +81,15 @@ class MyDocumentsHostRenameWiringTest {
     @After
     fun tearDown() = runTest {
         try {
+            hostScope.cancel()
+            // A failed run may leave queued sync work; drain it while the test launcher is still installed.
+            net.bible.test.DatabaseResetter.runResetBlocking { MyDocumentBookManager.launcher.join("mydocument-sync") }
             MyDocumentBookManager.clear()
             dao.allDocuments().forEach { dao.deleteDocumentWithPages(it) }
         } finally {
             MyDocumentBookManager.mainDispatcher = previousDispatcher
             MyDocumentBookManager.launcher = previousLauncher
+            hostScope.cancel()
             syncScope.cancel()
         }
     }
@@ -161,6 +165,5 @@ class MyDocumentsHostRenameWiringTest {
 
         assertEquals("Prayer journal", dao.allDocuments().single().name)
         assertEquals("Prayer journal", Books.installed().getBook("MyDoc_Test")!!.name)
-        hostScope.cancel()
     }
 }
