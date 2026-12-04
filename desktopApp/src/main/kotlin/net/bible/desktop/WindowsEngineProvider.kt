@@ -163,7 +163,7 @@ internal suspend fun DeferredWindowsEngine.initializeReportingFailure(
 
 internal fun showEngineFailureDialog(title: String, message: String) {
     if (java.awt.GraphicsEnvironment.isHeadless()) return
-    val show = Runnable { javax.swing.JOptionPane.showMessageDialog(null, message, title, javax.swing.JOptionPane.ERROR_MESSAGE) }
+    val show = Runnable { javax.swing.JOptionPane.showMessageDialog(null, wrapDialogText(message), title, javax.swing.JOptionPane.ERROR_MESSAGE) }
     if (javax.swing.SwingUtilities.isEventDispatchThread()) show.run() else javax.swing.SwingUtilities.invokeAndWait(show)
 }
 
@@ -219,4 +219,18 @@ class WindowsEngineProvider : DesktopEngineProvider {
         engine.bindWindow(window)
     }
     override fun shutdown() { deferred?.shutdown() }
+}
+
+/**
+ * Breaks each line of [text] at word boundaries into lines of at most [width] characters; a single longer word (a log
+ * path) stays whole. `JOptionPane` does not wrap, so an unwrapped error ran off the screen and hid its advice.
+ */
+internal fun wrapDialogText(text: String, width: Int = 100): String = text.lines().joinToString("\n") { line ->
+    val wrapped = mutableListOf<StringBuilder>()
+    for (word in line.split(' ').filter { it.isNotEmpty() }) {
+        val current = wrapped.lastOrNull()
+        if (current != null && current.length + 1 + word.length <= width) current.append(' ').append(word)
+        else wrapped += StringBuilder(word)
+    }
+    wrapped.joinToString("\n")
 }

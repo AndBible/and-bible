@@ -183,3 +183,18 @@ class WindowsEngineProviderTest {
         assertFalse("falling back" in logs.single())
     }
 }
+
+class EngineFailureDialogTextTest {
+    @Test
+    fun `long dialog lines wrap at word boundaries and keep explicit breaks and long paths`() {
+        val path = "C:\\Users\\someone\\AppData\\Roaming\\AndBible\\logs\\andbible.log"
+        val text = wrapDialogText("one two three four five six seven\n\n$path", width = 10)
+        assertEquals("one two\nthree four\nfive six\nseven\n\n$path", text)
+    }
+
+    @Test
+    fun `the real graphics error fits a dialog line width`() {
+        val message = hostStringTable("en").fmt("desktop_webview2_graphics_error", "OPENGL", Path.of("andbible.log"))
+        assertTrue(wrapDialogText(message).lines().all { it.length <= 100 }, wrapDialogText(message))
+    }
+}
