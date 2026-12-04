@@ -209,6 +209,17 @@ class GoogleDriveRestAdapterTest {
         assertEquals(listOf("t1", "t2"), auth.invalidateCalls)
     }
 
+    // #4267: no usable Google account keeps its own text; "sign in again" alone would not tell the user what is wrong.
+    @Test
+    fun unavailableAccountIsReportedWithItsOwnMessage() {
+        val a = GoogleDriveRestAdapter(auth, createGoogleDriveHttpClient(server.ktorEngine()), signInRequiredMessage = { "Sign in again" })
+        auth.accessTokenFailure = GoogleAccountUnavailableException("No Google account")
+        val e = assertFailsWith<CloudSyncUserFacingException> { runBlocking { a.get("x") } }
+        assertTrue(e.requiresReconnect)
+        assertEquals("No Google account", e.message)
+        assertTrue(server.requests.isEmpty())
+    }
+
     @Test
     fun serverErrorMapsToDriveHttpException() {
         // An unsupported Range makes the fake answer 400; a 500 needs a custom engine.
