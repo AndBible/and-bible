@@ -709,7 +709,9 @@ fun NavGraphBuilder.downloadNavGraph(navController: NavHostController, deps: Dow
             val restoreQuery = liveQuery.takeIf { liveArgsKey == argsKey }
             controller.setTypeFilter(d.initialTypeFilter(addons))
             if (restoreQuery != null) {
-                controller.setQuery(restoreQuery)
+                // a restored seeded search keeps its dropped language/repository filters (#4271)
+                if (search != null && restoreQuery == search) controller.seedSearch(restoreQuery)
+                else controller.setQuery(restoreQuery)
                 if (liveSearchOpen) controller.openSearch()
             } else if (search != null) {
                 controller.seedSearch(search)
@@ -739,7 +741,7 @@ fun NavGraphBuilder.downloadNavGraph(navController: NavHostController, deps: Dow
                 seededSearchFoundNothing(search, searchLoading, catalogue)
             ) {
                 notifiedMissingFor = argsKey
-                UserMessages.toast(strings.documentNotInAnyRepository(search ?: ""))
+                UserMessages.toast(strings.documentNotInAnyRepository(search ?: ""), long = true)
             }
         }
 

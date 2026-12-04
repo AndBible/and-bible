@@ -375,6 +375,22 @@ class DownloadHostTest {
     }
 
     @Test
+    fun seededSearchSkipsTheInitialLanguageUntilItEnds() {
+        val settings = IntSettings().apply { strings["selected_language_code"] = "fi" }
+        val host = host(settings, "en")
+        val controller = host.downloadControllerFor(DocTypeFilter.ALL)
+        controller.seedSearch("Fin")
+        host.setDownloadDocuments(rows)
+        assertNull(controller.selectedLanguage.value, "the saved Finnish/system English must not hide the seeded module")
+        assertEquals(listOf("Fin"), controller.displayed.value.map { it.docId })
+        // the seed ends: the next catalogue delivery applies the initial language as for a normal open
+        controller.setQuery("")
+        host.setDownloadDocuments(rows)
+        assertEquals(finnish, controller.selectedLanguage.value)
+        assertEquals("fi", settings.strings["selected_language_code"], "nothing was overwritten")
+    }
+
+    @Test
     fun automaticDefaultDoesNotBecomeARememberedUserPick() {
         val settings = IntSettings()
         val first = host(settings, "en")

@@ -862,4 +862,64 @@ class DocumentSelectionControllerTest {
         c.setQuery("")
         assertFalse(c.searchSeeded)
     }
+
+    private fun seedController(stored: MutableList<String?>, sticky: MutableList<LangOption?>) = DocumentSelectionController(
+        langComparator = compareBy { it.displayName },
+        onSelect = {}, onDelete = {}, onAbout = {}, onUnlock = {}, onStickyLanguage = { sticky += it },
+        rememberArrangementInitially = true,
+        onArrangementChange = { value, _ -> stored += value },
+    ).also {
+        it.setDocuments(listOf(row("SBL", DocCategory.BIBLE, fi), row("KJV", DocCategory.BIBLE, en)))
+        it.setLanguage(en)
+        it.setRepositoryFilter("elsewhere")
+        sticky.clear(); stored.clear()
+    }
+
+    @Test fun seedSearchEndRestoresDroppedFiltersOnSetQueryBlank() {
+        val c = seedController(mutableListOf(), mutableListOf())
+        c.seedSearch("SBL")
+        c.setQuery("")
+        assertEquals(en, c.selectedLanguage.value)
+        assertEquals("elsewhere", c.arrangement.value.repository)
+        assertFalse(c.searchSeeded)
+    }
+
+    @Test fun seedSearchEndRestoresDroppedFiltersOnCloseSearch() {
+        val c = seedController(mutableListOf(), mutableListOf())
+        c.seedSearch("SBL")
+        c.openSearch()
+        c.closeSearch()
+        assertEquals(en, c.selectedLanguage.value)
+        assertEquals("elsewhere", c.arrangement.value.repository)
+    }
+
+    @Test fun reseedingKeepsTheOriginalFiltersToRestore() {
+        val c = seedController(mutableListOf(), mutableListOf())
+        c.seedSearch("SBL")
+        c.seedSearch("KJV")
+        c.setQuery("")
+        assertEquals(en, c.selectedLanguage.value)
+        assertEquals("elsewhere", c.arrangement.value.repository)
+    }
+
+    @Test fun arrangementChangeDuringSeededSearchNeverPersistsTheDroppedRepository() {
+        val stored = mutableListOf<String?>()
+        val c = seedController(stored, mutableListOf())
+        c.seedSearch("SBL")
+        c.setGroupBy(DocGroupBy.LANGUAGE)
+        assertTrue(stored.isNotEmpty())
+        assertTrue(stored.all { it != null && "elsewhere" in it }, "stored value keeps the user's repository filter: $stored")
+        c.setQuery("")
+        assertEquals("elsewhere", c.arrangement.value.repository)
+    }
+
+    @Test fun pickingAFilterDuringSeededSearchWinsOverTheRestore() {
+        val c = seedController(mutableListOf(), mutableListOf())
+        c.seedSearch("SBL")
+        c.setRepositoryFilter("other")
+        c.setLanguage(fi)
+        c.setQuery("")
+        assertEquals("other", c.arrangement.value.repository)
+        assertEquals(fi, c.selectedLanguage.value)
+    }
 }
