@@ -21,6 +21,7 @@ import net.bible.sharedlogic.util.currentTimeMillis
 import androidx.annotation.VisibleForTesting
 import net.bible.sharedcore.log.Log
 import debounce
+import net.bible.android.control.PassageChangeMediator
 import net.bible.android.control.page.CurrentPage
 import net.bible.android.control.page.DocumentCategory
 import net.bible.sharedlogic.platform.NightModeState
@@ -91,6 +92,7 @@ class WindowSync(private val windowRepository: WindowRepository) {
         }
 
         if (isSynchronizableVerseKey(activePage) && sourceWindow.isSynchronised) {
+            var anyBibleVerseChanged = false
             for (inactiveWindow in inactiveWindowList.filter { it.syncGroup == sourceWindow.syncGroup }) {
                 val inactivePage = inactiveWindow.pageManager.currentPage
                 val inactiveWindowKey = inactivePage.singleKey
@@ -99,7 +101,7 @@ class WindowSync(private val windowRepository: WindowRepository) {
                 if (inactiveWindow.isSynchronised) {
                     // inactive screen may not be displayed (e.g. if viewing a dict) but if switched to the key must be correct
                     // Only Bible and cmtry are synch'd and they share a Verse key
-                    updateInactiveBibleKey(inactiveWindow, targetActiveWindowKey)
+                    if (updateInactiveBibleKey(inactiveWindow, targetActiveWindowKey)) anyBibleVerseChanged = true
 
                     if (isSynchronizableVerseKey(inactivePage) && inactiveWindow.isVisible) {
                         // re-get as it may have been mapped to the correct v11n
@@ -123,22 +125,25 @@ class WindowSync(private val windowRepository: WindowRepository) {
                 }
 
                 // force inactive screen to display something otherwise it may be initially blank
-                // or if nightMode has changed then force an update
-                if (!inactiveUpdated && inactiveWindow.lastUpdated < lastForceSyncAll) {
+                // or if nightMode has changed then force an update. A hidden window loads nothing (Window.loadText),
+                // and it never gets a lastUpdated, so without the isVisible check every pass would visit it (#4265).
+                if (!inactiveUpdated && inactiveWindow.isVisible && inactiveWindow.lastUpdated < lastForceSyncAll) {
                     // force an update of the inactive page to prevent blank screen
                     updateInactiveWindow(inactiveWindow, inactivePage, inactiveWindowKey, inactiveWindowKey)
                 }
 
             }
+            // One notification for the whole pass: each one rebuilds the toolbar and the window rail (#4265).
+            if (anyBibleVerseChanged) PassageChangeMediator.onBibleVerseSelected()
         }
     }
 
     /** Only call if screens are synchronised.  Update synch'd keys even if inactive page not
-     * shown so if it is shown then it is correct
+     * shown so if it is shown then it is correct. Returns whether the window's verse changed; the caller
+     * announces the change once per pass.
      */
-    private fun updateInactiveBibleKey(inactiveWindow: Window, activeWindowKey: Key?) {
-        inactiveWindow.pageManager.currentBible.doSetKey(activeWindowKey)
-    }
+    private fun updateInactiveBibleKey(inactiveWindow: Window, activeWindowKey: Key?): Boolean =
+        inactiveWindow.pageManager.currentBible.setKeyWithoutNotification(activeWindowKey)
 
     /** refresh/synch inactive screen if required
      */
