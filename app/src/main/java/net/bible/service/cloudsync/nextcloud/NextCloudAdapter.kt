@@ -60,6 +60,7 @@ const val FOLDER_MIMETYPE = "DIR"
 const val NEXTCLOUD_SECRET_FILE_NAME_KEY = "nextCloudSecretFile"
 
 private const val HTTP_NOT_FOUND = 404
+private const val HTTP_UNAUTHORIZED = 401
 private const val DOCUMENT_SEARCH_LIMIT = 512
 private val DOCUMENT_SEARCH_REFUSALS = setOf(400, 403, 405, 413, 422, 501, 507)
 
@@ -70,6 +71,8 @@ class NextCloudAdapter(
     folderPath: String? = null,
     /** Shown to the user when the saved address is not https (the factory passes the localized text). */
     private val httpsRequiredMessage: String = "Sync requires a secure https:// address.",
+    /** Shown to the user when the server refuses the saved user name or password (the factory passes the localized text). */
+    private val wrongCredentialsMessage: String = "Wrong username or password.",
     /** Test seam only: lets a plain-http mock server be reached. Production always leaves it true. */
     private val httpsOnly: Boolean = true,
 ) : CloudAdapter {
@@ -121,6 +124,11 @@ class NextCloudAdapter(
                 return@withContext false
             }
             return@withContext true
+        } catch (e: NextCloudUnauthorizedException) {
+            // Only the user can fix it: CloudSync reports it once per failure streak, also from an automatic pass (#4266).
+            Log.e(TAG, "Login to NextCloud refused: wrong credentials", e)
+            _client = null
+            throw CloudSyncUserFacingException(wrongCredentialsMessage, requiresReconnect = true, cause = e)
         } catch (e: Exception) {
             Log.e(TAG, "Login to NextCloud failed", e)
             _client = null
@@ -128,10 +136,16 @@ class NextCloudAdapter(
         }
     }
 
+    /**
+     * Lists the root folder. False for a failure that may pass by itself (network, server error); a refused login
+     * throws [NextCloudUnauthorizedException] instead, so the user hears about it.
+     */
     suspend fun verifyConnection(): Boolean {
         try {
             getFolders("/")
             return true
+        } catch (e: NextCloudUnauthorizedException) {
+            throw e
         } catch (e: Exception) {
             Log.e(TAG, "Server connectivity test failed", e)
             return false
@@ -395,9 +409,22 @@ class NextCloudAdapter(
  * instead of being reported to the user. Collapsing a server error such as 503 into
  * FileNotFoundException would make a temporarily unavailable server look like deleted data.
  */
-internal fun nextCloudFailureException(isNotFound: Boolean, httpCode: Int, description: String): IOException =
-    if (isNotFound) FileNotFoundException("NextCloud: not found ($description, HTTP $httpCode)")
-    else IOException("NextCloud operation failed: $description (HTTP $httpCode)")
+internal fun nextCloudFailureException(
+    isNotFound: Boolean,
+    httpCode: Int,
+    description: String,
+    isUnauthorized: Boolean = false,
+): IOException = when {
+    isNotFound -> FileNotFoundException("NextCloud: not found ($description, HTTP $httpCode)")
+    isUnauthorized -> NextCloudUnauthorizedException("NextCloud: login refused ($description, HTTP $httpCode)")
+    else -> IOException("NextCloud operation failed: $description (HTTP $httpCode)")
+}
+
+/**
+ * The server refused the saved user name or password (HTTP 401). Still an [IOException], so a refusal in the middle
+ * of a sync keeps the old quiet retry; the sign-in turns it into a [CloudSyncUserFacingException] (#4266).
+ */
+internal class NextCloudUnauthorizedException(message: String) : IOException(message)
 
 /**
  * Either signal is enough to call it "not found": the raw HTTP status is the more dependable of
@@ -410,6 +437,7 @@ private fun RemoteOperationResult<*>.asIOException(): IOException = nextCloudFai
     isNotFound = httpCode == HTTP_NOT_FOUND || code == RemoteOperationResult.ResultCode.FILE_NOT_FOUND,
     httpCode = httpCode,
     description = code?.name ?: "UNKNOWN",
+    isUnauthorized = httpCode == HTTP_UNAUTHORIZED || code == RemoteOperationResult.ResultCode.UNAUTHORIZED,
 )
 
 private fun RemoteFile.toSyncFile(): CloudFile {

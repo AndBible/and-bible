@@ -6,6 +6,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import net.bible.android.control.event.UserMessage
@@ -117,6 +118,7 @@ class CloudSyncSignOutTest {
         val stopping: () -> Boolean,
         val documents: DocumentSync,
         val documentSettings: DocumentSyncSettings,
+        val dialogs: AppDialogController,
     )
 
     private fun withFixture(block: suspend kotlinx.coroutines.test.TestScope.(Fixture) -> Unit) = runTest {
@@ -148,8 +150,9 @@ class CloudSyncSignOutTest {
             }
             lateinit var documents: DocumentSync
             val provider = DocumentSyncProvider { documents }
-            val cloud = CloudSync(AppDialogController(), StubCoreStrings(), env, settings, object : CloudAdapterFactory {
-                override val available = listOf("test")
+            val dialogs = AppDialogController()
+            val cloud = CloudSync(dialogs, StubCoreStrings(), env, settings, object : CloudAdapterFactory {
+                override val available = listOf("test", "other")
                 override fun displayName(id: String) = id
                 override fun create(id: String) = adapter
             }, SyncScheduler { error("not scheduled") }, starter, provider, docSettings)
@@ -164,7 +167,7 @@ class CloudSyncSignOutTest {
             db.dao.setConfig(SYNC_FOLDER_FILE_ID_KEY, "sync-folder")
             db.dao.setConfig(SYNC_DEVICE_FOLDER_FILE_ID_KEY, "device-folder")
             container.bookmarkDb.bookmarkDao().insert(BookmarkEntities.Label(name = "upload me"))
-            block(Fixture(cloud, adapter, db, settings, container, { stopping }, documents, docSettings))
+            block(Fixture(cloud, adapter, db, settings, container, { stopping }, documents, docSettings, dialogs))
         } finally {
             try {
                 DatabaseContainer.detachInstanceForTest()
@@ -555,6 +558,66 @@ class CloudSyncSignOutTest {
             assertTrue(error.text!!.contains(text), "$error")
             assertTrue(messagesDuring { f.cloud.signIn(background = true) }.isEmpty(), "$text repeated")
         }
+    }
+
+    /**
+     * #4266 follow-up: the user corrected the password (or server, folder, user name) in the sync settings. A value that
+     * is still wrong must be reported again: a credential change ends the failure streak.
+     */
+    @Test fun endingTheStreakReportsTheNextBackgroundFailureAgain() = withFixture { f ->
+        f.adapter.loggedIn = false
+        f.adapter.onSignIn = { throw CloudSyncUserFacingException("Wrong username or password.", true) }
+        assertEquals(1, messagesDuring { f.cloud.signIn(background = true) }.size)
+        assertTrue(messagesDuring { f.cloud.signIn(background = true) }.isEmpty())
+        f.cloud.endSignInFailureStreak()
+        assertEquals(1, messagesDuring { f.cloud.signIn(background = true) }.size, "a still-wrong new value is reported")
+    }
+
+    /**
+     * Review: a sign-in already running on the old password when the user saves a new one must not report the old
+     * value's failure as a new streak, nor use up the report meant for the new value.
+     */
+    @Test fun signInRunningOnOldValuesLeavesTheStreakToTheNextSignIn() = withFixture { f ->
+        f.adapter.loggedIn = false
+        f.adapter.onSignIn = { throw CloudSyncUserFacingException("Wrong username or password.", true) }
+        assertEquals(1, messagesDuring { f.cloud.signIn(background = true) }.size)
+        val release = CompletableDeferred<Unit>()
+        f.adapter.onSignIn = { release.await(); throw CloudSyncUserFacingException("Wrong username or password.", true) }
+        val stale = messagesDuring {
+            val running = async(start = CoroutineStart.UNDISPATCHED) { f.cloud.signIn(background = true) }
+            f.cloud.endSignInFailureStreak()
+            release.complete(Unit)
+            assertEquals(false, running.await())
+        }
+        assertTrue(stale.isEmpty(), "the old value's failure is not a new streak: $stale")
+        f.adapter.onSignIn = { throw CloudSyncUserFacingException("Wrong username or password.", true) }
+        assertEquals(1, messagesDuring { f.cloud.signIn(background = true) }.size, "the new value is reported")
+    }
+
+    /** #4266 follow-up: choosing another backend in the settings starts a new streak too. */
+    @Test fun changingTheAdapterEndsTheStreak() = withFixture { f ->
+        f.adapter.loggedIn = false
+        f.adapter.onSignIn = { throw CloudSyncUserFacingException("Wrong username or password.", true) }
+        assertEquals(1, messagesDuring { f.cloud.signIn(background = true) }.size)
+        f.cloud.adapterId = "test"
+        assertTrue(messagesDuring { f.cloud.signIn(background = true) }.isEmpty(), "re-choosing the same backend changes nothing")
+        f.cloud.adapterId = "other"
+        f.cloud.adapterId = "test"
+        assertEquals(1, messagesDuring { f.cloud.signIn(background = true) }.size)
+    }
+
+    /**
+     * #4266 follow-up: a foreground sign-in (Sync now) already showed the failure in its dialog. The next timer pass
+     * must not post the same text again: the foreground failure starts the streak.
+     */
+    @Test fun foregroundFailureThatNeedsTheUserStartsTheStreak() = withFixture { f ->
+        f.adapter.loggedIn = false
+        f.adapter.onSignIn = { throw CloudSyncUserFacingException("Wrong username or password.", true) }
+        val manual = async(start = CoroutineStart.UNDISPATCHED) { f.cloud.signIn(background = false) }
+        val shown = f.dialogs.pending.first { it != null }!!
+        f.dialogs.respond(shown.id, net.bible.sharedcore.ui.dialog.AppDialogResult.Ok)
+        assertEquals(false, manual.await())
+        assertTrue(messagesDuring { f.cloud.signIn(background = true) }.isEmpty(), "the dialog already told the user")
     }
 
     @Test fun backgroundSignInWithTransientFailureStaysSilent() = withFixture { f ->

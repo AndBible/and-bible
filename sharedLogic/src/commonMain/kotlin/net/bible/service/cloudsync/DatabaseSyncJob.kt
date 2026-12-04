@@ -32,17 +32,23 @@ private const val JOB_TAG = "DatabaseSyncJob"
  * owns it), so the job itself never emits `false` on success. On failure or cancellation the flag is
  * cleared here; [CancellationException] is rethrown after clearing it.
  *
- * @return true when the sync completed, false when it threw (the exception is logged)
+ * [synchronize] returns false when it ran nothing (it logs why): the job then records nothing and clears the flag, so
+ * a pass that did nothing does not count as a finished sync.
+ *
+ * @return true when the sync completed, false when it threw (the exception is logged) or ran nothing
  */
 suspend fun runDatabaseSyncJob(
     notifyRunning: (Boolean) -> Unit,
-    synchronize: suspend () -> Unit,
+    synchronize: suspend () -> Boolean,
     waitUntilFinished: suspend () -> Unit,
     recordFinished: () -> Unit,
 ): Boolean {
     try {
         notifyRunning(true)
-        synchronize()
+        if (!synchronize()) {
+            notifyRunning(false)
+            return false
+        }
         waitUntilFinished()
     } catch (e: CancellationException) {
         notifyRunning(false)

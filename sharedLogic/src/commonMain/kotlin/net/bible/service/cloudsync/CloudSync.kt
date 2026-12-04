@@ -103,7 +103,10 @@ class CloudSync(
         // An unavailable saved backend is disabled, never replaced by a different account/backend.
         get() = adapters.effectiveAdapterId(settings)
         set(value) {
-            if (value != adapterId) _adapter = null
+            if (value != adapterId) {
+                _adapter = null
+                endSignInFailureStreak()
+            }
             settings.setString("sync_adapter", value)
         }
     /** Fixes the backend before the first category is enabled (see [pinAdapterOnEnable]). */
@@ -182,10 +185,27 @@ class CloudSync(
     /**
      * Whether the current streak of background sign-in failures that need the user already reported its error.
      * Automatic passes run on every app open, network restore and timer pass: one error per streak, not one per pass
-     * (on Android each would be a system notification). A successful sign-in or a sign-out ends the streak. Kept in
-     * memory only: a new process reports a lasting failure once more.
+     * (on Android each would be a system notification). A foreground failure that needs the user starts the streak too
+     * (its dialog already told them). A successful sign-in, a sign-out, a backend change or [endSignInFailureStreak]
+     * ends it. Kept in memory only: a new process reports a lasting failure once more.
      */
     @kotlin.concurrent.Volatile private var backgroundSignInFailureReported = false
+    /**
+     * Ends the background sign-in failure streak, so the next automatic pass that still fails reports it again. Called
+     * when the user changes what the sign-in uses (server, user name, password, folder); [adapterId] calls it for a
+     * backend change.
+     */
+    fun endSignInFailureStreak() {
+        signInSettingsGeneration.incrementAndGet()
+        backgroundSignInFailureReported = false
+    }
+
+    /**
+     * Counts [endSignInFailureStreak] calls. A sign-in that was already running on the old values when the user changed
+     * them leaves the streak alone: it must neither report the old value's failure as a new streak nor use up the
+     * report meant for the new value.
+     */
+    private val signInSettingsGeneration = atomic(0)
     suspend fun signIn(background: Boolean = false, onForegroundFailure: (String) -> Unit = {}, waitForExisting: Boolean = false): Boolean? {
         if (!adapterAvailable) return false
         if (!signInMutex.tryLock()) {
@@ -198,6 +218,7 @@ class CloudSync(
             return ok
         }
         val done = kotlinx.coroutines.CompletableDeferred<Unit>().also { signInDone = it }
+        val generation = signInSettingsGeneration.value
         var errorMessage: String? = null
         var cancelledByUser = false
         var aborted = false
@@ -233,9 +254,13 @@ class CloudSync(
             }.also { succeeded = it; if (!it) _adapter = null }
         } finally {
             // Under the lock, so a pass that fails right after this one sees the streak already ended.
-            if (succeeded) backgroundSignInFailureReported = false
-            firstOfStreak = background && needsUser && !backgroundSignInFailureReported
+            // Settings changed while this ran on the old values: leave the streak to the next sign-in.
+            val current = generation == signInSettingsGeneration.value
+            if (succeeded && current) backgroundSignInFailureReported = false
+            firstOfStreak = current && background && needsUser && !backgroundSignInFailureReported
             if (firstOfStreak) backgroundSignInFailureReported = true
+            // A foreground failure is shown in its dialog: the next automatic pass must not repeat it.
+            if (current && !background && needsUser) backgroundSignInFailureReported = true
             // A repeat of the streak says nothing: a foreground caller waiting on it must still tell the user.
             lastSignInFailureReported = !background || cancelledByUser || aborted || firstOfStreak
             signInMutex.unlock()
@@ -245,7 +270,7 @@ class CloudSync(
             if (errorMessage == null) Log.w(TAG, "Sync sign-in did not succeed (background=$background, cancelled by user=$cancelledByUser)")
             if (background && needsUser) {
                 if (!firstOfStreak) {
-                    Log.i(TAG, "Background sign-in still needs the user; already reported in this failure streak")
+                    Log.i(TAG, "Background sign-in still needs the user; already reported in this failure streak, or the sign-in settings changed meanwhile")
                 } else {
                     // No dialog for a pass nobody started; a failed sync item, which leads to the sync settings.
                     val lead = strings.signInFailedLead
@@ -1027,23 +1052,30 @@ class CloudSync(
      * Interaction controls initialization prompts independently of error presentation.
      * [includeDocuments] false skips the document step (the desktop exit pass syncs databases only,
      * because a first document sync can be long).
+     *
+     * @return false when nothing ran because the saved backend is unavailable or nobody is signed in (logged); true
+     *   otherwise
      */
     suspend fun synchronize(
         allowInteraction: Boolean = true,
         backgroundErrors: Boolean = !allowInteraction,
         reportTransportErrors: Boolean = allowInteraction,
         includeDocuments: Boolean = true,
-    ) = withContext(Dispatchers.IO) {
-        if (!adapterAvailable) return@withContext
+    ): Boolean = withContext(Dispatchers.IO) {
+        if (!adapterAvailable) {
+            // Nothing runs: the caller must not count it as a finished sync.
+            Log.i(TAG, "Not synchronizing: the saved sync backend ${adapterId.ifEmpty { "(none)" }} is not available here")
+            return@withContext false
+        }
         documentSettings.ensureLoaded()
         if(syncMutex.isLocked) {
             Log.i(TAG, "Already synchronizing")
-            return@withContext
+            return@withContext true
         }
         syncMutex.withLock {
             if(!signedIn) {
-                Log.i(TAG, "Not signed in")
-                return@withLock
+                Log.i(TAG, "Not synchronizing: not signed in")
+                return@withContext false
             }
             Log.i(TAG, "Synchronizing starts")
             val timerStart = Clock.System.now().toEpochMilliseconds()
@@ -1244,6 +1276,7 @@ class CloudSync(
             }
             Log.i(TAG, "Synchronization complete in ${(Clock.System.now().toEpochMilliseconds() - timerStart)/1000.0} seconds.")
         }
+        true
     }
 
     private fun tooOldMessage(dbDef: SyncableDatabaseAccessor<*>) = AppDialogRequest.Message(

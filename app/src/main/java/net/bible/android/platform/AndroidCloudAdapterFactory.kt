@@ -40,7 +40,7 @@ class AndroidCloudAdapterFactory(
     override fun create(id: String): CloudAdapter = when (id) {
         "GOOGLE_DRIVE" -> driveProvider().create()
         "NEXT_CLOUD" -> CommonUtils.realSharedPreferences.let { prefs ->
-            NextCloudAdapter(prefs.getString("cloud_sync_server_url", null), prefs.getString("cloud_sync_username", null), prefs.getString("cloud_sync_password", null), prefs.getString("cloud_sync_folder_path", null), context.getString(R.string.webdav_https_required))
+            NextCloudAdapter(prefs.getString("cloud_sync_server_url", null), prefs.getString("cloud_sync_username", null), prefs.getString("cloud_sync_password", null), prefs.getString("cloud_sync_folder_path", null), context.getString(R.string.webdav_https_required), context.getString(R.string.webdav_wrong_credentials))
         }
         "WEBDAV" -> CommonUtils.realSharedPreferences.let { prefs ->
             WebDavCloudAdapter(WebDavConfig.fromPreferences(prefs), PrefsWebDavStateStore(prefs), AndroidWebDavSignInUi(context), KoinJavaComponent.get<AppEnvironment>(AppEnvironment::class.java).deviceIdentifier, ::createWebDavClient)

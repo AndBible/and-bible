@@ -29,7 +29,7 @@ import kotlin.test.assertTrue
 class DatabaseSyncJobTest {
     private val calls = mutableListOf<String>()
 
-    private suspend fun runJob(synchronize: suspend () -> Unit = { calls += "synchronize" }) = runDatabaseSyncJob(
+    private suspend fun runJob(synchronize: suspend () -> Boolean = { calls += "synchronize"; true }) = runDatabaseSyncJob(
         notifyRunning = { calls += "running=$it" },
         synchronize = synchronize,
         waitUntilFinished = { calls += "wait" },
@@ -40,6 +40,13 @@ class DatabaseSyncJobTest {
     fun successRecordsFinished() = runTest {
         assertTrue(runJob())
         assertEquals(listOf("running=true", "synchronize", "wait", "record"), calls)
+    }
+
+    /** #4272 follow-up: a pass that ran nothing (backend unavailable) is no finished sync. */
+    @Test
+    fun passThatRanNothingRecordsNothing() = runTest {
+        assertFalse(runJob { calls += "synchronize"; false })
+        assertEquals(listOf("running=true", "synchronize", "running=false"), calls)
     }
 
     @Test

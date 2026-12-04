@@ -33,6 +33,11 @@ fun currentNetworkAvailable(context: Context, fallback: () -> Boolean): Boolean 
     @Suppress("DEPRECATION")
     manager.activeNetworkInfo?.isConnected == true
 } catch (e: SecurityException) {
-    Log.d("DeviceSync", "Network state query refused; using the network callback state")
+    // Refused on every call where it is refused at all (API 23): say it once per process, not on every sync decision.
+    if (networkQueryRefusalLogged.compareAndSet(false, true)) {
+        Log.d("DeviceSync", "Network state query refused; using the network callback state")
+    }
     fallback()
 }
+
+private val networkQueryRefusalLogged = java.util.concurrent.atomic.AtomicBoolean(false)
