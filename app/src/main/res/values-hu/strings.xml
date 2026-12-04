@@ -1041,7 +1041,6 @@ majd azután nem rögzített ablakok. A Biblia dokumentumokat rögzített ablakk
   <string name="prefs_experimental_features_summary">Válassza ki, mely kísérleti funkciókat engedélyezi. Ezek a funkciók még fejlesztés alatt állnak, és megváltozhatnak vagy eltávolíthatók</string>
   <string name="experimental_feature_bookmark_edit_actions">Könyvjelző szerkesztési műveletek</string>
   <string name="experimental_feature_add_paragraph_break">Bekezdéstörés könyvjelző hozzáadása</string>
-  <string name="experimental_feature_toolbar_literal_color">A munkaterület tényleges színének használata az olvasó eszköztárhoz (a témaszín helyett)</string>
   <string name="raw_llm_log_title">Nyers LLM-napló</string>
   <string name="raw_llm_log_empty">Nincs elérhető nyers naplóadat</string>
   <string name="raw_llm_log_copied">Napló másolva a vágólapra</string>

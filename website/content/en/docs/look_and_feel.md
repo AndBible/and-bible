@@ -116,11 +116,7 @@ The workspace color is a base color, not the exact color of every control:
 the reading toolbar, menus and buttons use lighter or darker tones derived from
 it (darker in night mode), so a white workspace color gives a light grey toolbar.
 The page background is set separately with `Background color` in the
-`Color settings` screen (day and night separately). To get the exact workspace
-color on the reading toolbar, turn on `Use the literal workspace colour for the reading toolbar (instead of the theme colour)`
-under [Advanced settings](#advanced-settings), `Experimental features`. In night mode
-that color is blended into the dark surface, in the Black & white color mode the toolbar shows a grey of it, and in the
-Monochrome and Color e-ink color modes the option has no effect.
+`Color settings` screen (day and night separately).
 
 <a id="system-colors"></a>
 **Use system colors (Material You).** On Android 12 and newer, turn this on
@@ -301,8 +297,6 @@ which buttons are shown in this bar:
     - `Bookmark edit actions` – see [Bookmarks](bookmarks.md).
     - `Add paragraph break bookmark` – adds a `Paragraph break` item to the
       text selection menu and a `Paragraph` button to the verse menu.
-    - `Use the literal workspace colour for the reading toolbar (instead of the theme colour)`
-      – the reading toolbar uses the workspace colour as it is, rather than a tone derived from it.
 - **Import data from the previous app version:** (iOS only) Shown only when data
     from the previous (pre-6.0) iOS app was found on the device. It replaces your
     current workspaces, bookmarks and other data with that old data. A copy of

@@ -1050,7 +1050,6 @@ http://www.heartlight.org, অনুমতি প্রদান করা হ�
   <string name="prefs_experimental_features_summary">কোন পরীক্ষামূলক বৈশিষ্ট্যগুলি সক্ষম করতে হবে তা নির্বাচন করুন। এই বৈশিষ্ট্যগুলি এখনও উন্নয়নাধীন এবং পরিবর্তন বা সরিয়ে দেওয়া হতে পারে</string>
   <string name="experimental_feature_bookmark_edit_actions">বুকমার্ক এডিট অ্যাকশন</string>
   <string name="experimental_feature_add_paragraph_break">অনুচ্ছেদ বিরতি বুকমার্ক যোগ করুন</string>
-  <string name="experimental_feature_toolbar_literal_color">পঠন টুলবারের জন্য (থিমের রঙের বদলে) ওয়ার্কস্পেসের হুবহু রঙ ব্যবহার করুন</string>
   <string name="raw_llm_log_title">অপরিশোধিত LLM লগ</string>
   <string name="raw_llm_log_empty">কোনো অপরিশোধিত লগ ডেটা পাওয়া যায়নি</string>
   <string name="raw_llm_log_copied">লগ ক্লিপবোর্ডে কপি হয়েছে</string>

@@ -1062,7 +1062,6 @@ Wholesome Words के सौजन्य से, http://www.wholesomewords.org/
   <string name="prefs_experimental_features_summary">कौन से प्रयोगात्मक फ़ीचर सक्षम करने हैं चुनें। ये फ़ीचर अभी विकास में हैं और बदल या हटाए जा सकते हैं</string>
   <string name="experimental_feature_bookmark_edit_actions">बुकमार्क संपादन क्रियाएं</string>
   <string name="experimental_feature_add_paragraph_break">अनुच्छेद विराम बुकमार्क जोड़ें</string>
-  <string name="experimental_feature_toolbar_literal_color">पठन टूलबार के लिए (थीम के रंग के बजाय) कार्यक्षेत्र का वास्तविक रंग उपयोग करें</string>
   <string name="raw_llm_log_title">Raw LLM Log</string>
   <string name="raw_llm_log_empty">कोई raw log डेटा उपलब्ध नहीं है</string>
   <string name="raw_llm_log_copied">Log क्लिपबोर्ड पर कॉपी किया गया</string>

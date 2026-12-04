@@ -983,7 +983,6 @@
   <string name="prefs_experimental_features_summary">Vælg hvilke eksperimentelle funktioner der skal aktiveres. Disse funktioner er stadig under udvikling og kan ændres eller fjernes</string>
   <string name="experimental_feature_bookmark_edit_actions">Redigeringshandlinger for bogmærker</string>
   <string name="experimental_feature_add_paragraph_break">Tilføj afsnitsbryd-bogmærke</string>
-  <string name="experimental_feature_toolbar_literal_color">Brug arbejdsområdets egentlige farve til læsningens værktøjslinje (i stedet for temafarven)</string>
   <string name="raw_llm_log_title">Rå LLM-log</string>
   <string name="raw_llm_log_empty">Ingen rå logdata tilgængelige</string>
   <string name="raw_llm_log_copied">Log kopieret til udklipsholder</string>

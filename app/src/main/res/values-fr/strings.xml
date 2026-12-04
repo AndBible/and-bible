@@ -1045,7 +1045,6 @@ documents supplémentaires lorsque vous étudiez la Bible.</string>
   <string name="prefs_experimental_features_summary">Sélectionner quelle fonctionnalités expérimentales à activer. Ces fonctionnalités sont toujours en développement et peuvent être modifiées ou supprimés.</string>
   <string name="experimental_feature_bookmark_edit_actions">Actions d’édition des signets</string>
   <string name="experimental_feature_add_paragraph_break">Ajouter un signet de retour à la ligne</string>
-  <string name="experimental_feature_toolbar_literal_color">Utiliser la couleur exacte de l\'espace pour la barre d\'outils de lecture (au lieu de la couleur du thème)</string>
   <string name="raw_llm_log_title">Journal LLM brut</string>
   <string name="raw_llm_log_empty">Aucune donnée de journal disponible</string>
   <string name="raw_llm_log_copied">Journal copié dans le presse-papiers</string>

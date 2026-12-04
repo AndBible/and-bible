@@ -1067,7 +1067,6 @@ Además de los marcadores, puede haber entradas de texto personalizadas en un pi
   <string name="prefs_experimental_features_summary">Seleccione las funciones experimentales que desea habilitar. Estas funciones aún se encuentran en desarrollo y pueden cambiar o eliminarse</string>
   <string name="experimental_feature_bookmark_edit_actions">Acciones de edición de marcadores</string>
   <string name="experimental_feature_add_paragraph_break">Añadir marcador de salto de párrafo</string>
-  <string name="experimental_feature_toolbar_literal_color">Usar el color literal del espacio de trabajo para la barra de lectura (en lugar del color del tema)</string>
   <string name="raw_llm_log_title">Registro LLM sin procesar</string>
   <string name="raw_llm_log_empty">No hay datos de registro disponibles</string>
   <string name="raw_llm_log_copied">Registro copiado al portapapeles</string>

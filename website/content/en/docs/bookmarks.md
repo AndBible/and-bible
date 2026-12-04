@@ -127,9 +127,6 @@ settings > Experimental features. They may change or be removed.
 - **Add paragraph break bookmark:** adds a *Paragraph break* button to the verse
     action dialog, and an item to the text selection menu. It creates a bookmark with a special paragraph-break label
     for the selected verse or verses.
-- **Use the literal workspace colour for the reading toolbar (instead of the theme colour):**
-    the toolbar uses the workspace's own colour as it is, instead of a colour
-    adjusted to the theme.
 
 ### Edit actions
 

@@ -1071,7 +1071,6 @@
   <string name="prefs_experimental_features_summary">Etkinleştirilecek deneysel özellikleri seçin. Bu özellikler hâlâ geliştirme aşamasındadır ve değişebilir veya kaldırılabilir</string>
   <string name="experimental_feature_bookmark_edit_actions">Yer imi düzenleme eylemleri</string>
   <string name="experimental_feature_add_paragraph_break">Paragraf sonu yer imi ekle</string>
-  <string name="experimental_feature_toolbar_literal_color">Okuma araç çubuğu için (tema rengi yerine) çalışma alanının gerçek rengini kullan</string>
   <string name="raw_llm_log_title">Ham LLM Günlüğü</string>
   <string name="raw_llm_log_empty">Ham günlük verisi mevcut değil</string>
   <string name="raw_llm_log_copied">Günlük panoya kopyalandı</string>

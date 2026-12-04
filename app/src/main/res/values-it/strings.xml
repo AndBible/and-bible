@@ -1029,7 +1029,6 @@ Quando questa funzione è attiva, puoi mostrare diverse finestre fisse nella vis
   <string name="prefs_experimental_features_summary">Scegli quali funzionalità sperimentali abilitare. Queste funzionalità sono ancora in fase di sviluppo e potrebbero subire modifiche o essere rimosse</string>
   <string name="experimental_feature_bookmark_edit_actions">Azioni di modifica segnalibri</string>
   <string name="experimental_feature_add_paragraph_break">Aggiungi segnalibro interruzione di paragrafo</string>
-  <string name="experimental_feature_toolbar_literal_color">Usa il colore letterale dello spazio di lavoro per la barra di lettura (invece del colore del tema)</string>
   <string name="raw_llm_log_title">Log grezzo LLM</string>
   <string name="raw_llm_log_empty">Nessun dato di log disponibile</string>
   <string name="raw_llm_log_copied">Log copiato negli appunti</string>

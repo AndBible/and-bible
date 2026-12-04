@@ -1020,7 +1020,6 @@ Możesz aktywować przypinanie okien poprzez menu opcji (trzy kropki w prawym g�
   <string name="prefs_experimental_features_summary">Wybierz funkcje eksperymentalne do aktywacji. Te funkcje są w dalszym ciągu opracowywane i mogą zostać zmienione lub usunięte.</string>
   <string name="experimental_feature_bookmark_edit_actions">Edycja akcji zakładki</string>
   <string name="experimental_feature_add_paragraph_break">Dodanie zakładki w formie nowej linii</string>
-  <string name="experimental_feature_toolbar_literal_color">Użyj dosłownego koloru obszaru roboczego dla paska narzędzi czytania (zamiast koloru motywu)</string>
   <string name="raw_llm_log_title">Surowy dziennik AI</string>
   <string name="raw_llm_log_empty">Brak danych dziennika</string>
   <string name="raw_llm_log_copied">Dziennik skopiowany do schowka</string>

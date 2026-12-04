@@ -1037,7 +1037,6 @@ http://www.heartlight.org, κατόπιν άδειας</string>
   <string name="prefs_experimental_features_summary">Επιλέξτε ποιές πειραματικές δυνατότητες θέλετε να ενεργοποιήσετε. Αυτές οι δυνατότητες βρίσκονται ακόμα υπό ανάπτυξη και μπορεί να αλλάξουν ή να καταργηθούν</string>
   <string name="experimental_feature_bookmark_edit_actions">Ενέργειες επεξεργασίας σελιδοδείκτη</string>
   <string name="experimental_feature_add_paragraph_break">Προσθήκη σελιδοδείκτη αλλαγής παραγράφου</string>
-  <string name="experimental_feature_toolbar_literal_color">Χρήση του ακριβούς χρώματος του χώρου εργασίας για τη γραμμή εργαλείων ανάγνωσης (αντί για το χρώμα του θέματος)</string>
   <string name="raw_llm_log_title">Ακατέργαστο Αρχείο Καταγραφής LLM</string>
   <string name="raw_llm_log_empty">Δεν υπάρχουν διαθέσιμα ακατέργαστα δεδομένα καταγραφής</string>
   <string name="raw_llm_log_copied">Το αρχείο καταγραφής αντιγράφηκε στο πρόχειρο</string>

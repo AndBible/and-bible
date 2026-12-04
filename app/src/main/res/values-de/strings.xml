@@ -1022,7 +1022,6 @@ Wenn die Fensterverankerung aktiviert ist, können mehrere verankerte Fenster an
   <string name="prefs_experimental_features_summary">Wählen Sie aus, welche experimentellen Funktionen aktiviert werden sollen. Diese Funktionen befinden sich noch in der Entwicklung und können sich ändern oder entfernt werden.</string>
   <string name="experimental_feature_bookmark_edit_actions">Aktionen zum Editieren von Lesezeichen</string>
   <string name="experimental_feature_add_paragraph_break">Absatzumbruch-Lesezeichen hinzufügen</string>
-  <string name="experimental_feature_toolbar_literal_color">Die tatsächliche Farbe des Arbeitsbereichs für die Lese-Symbolleiste verwenden (statt der Designfarbe)</string>
   <string name="raw_llm_log_title">KI-Rohprotokoll</string>
   <string name="raw_llm_log_empty">Keine Protokolldaten verfügbar</string>
   <string name="raw_llm_log_copied">Protokoll in die Zwischenablage kopiert</string>

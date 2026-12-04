@@ -1074,7 +1074,6 @@
   <string name="prefs_experimental_features_summary">Alege caracteristicile experimentale pe care vrei să le activezi. Aceste caracteristici sunt încă în dezvoltare și pot fi modificate sau eliminate</string>
   <string name="experimental_feature_bookmark_edit_actions">Modifică Semne de carte</string>
   <string name="experimental_feature_add_paragraph_break">Adaugă semn de carte pentru întreruperea de paragraf</string>
-  <string name="experimental_feature_toolbar_literal_color">Folosește culoarea exactă a spațiului de studiu pentru bara de instrumente de citire (în loc de culoarea temei)</string>
   <string name="raw_llm_log_title">Jurnal LLM brut</string>
   <string name="raw_llm_log_empty">Nu există date de jurnal brut disponibile</string>
   <string name="raw_llm_log_copied">Jurnalul a fost copiat</string>

@@ -985,7 +985,6 @@
   <string name="prefs_experimental_features_summary">เลือกคุณสมบัติทดลองที่ต้องการเปิดใช้งาน คุณสมบัติเหล่านี้ยังอยู่ในระหว่างพัฒนาและอาจมีการเปลี่ยนแปลงหรือถูกลบออก</string>
   <string name="experimental_feature_bookmark_edit_actions">การแก้ไขที่คั่นหน้า</string>
   <string name="experimental_feature_add_paragraph_break">เพิ่มที่คั่นหน้าแบบขึ้นย่อหน้า</string>
-  <string name="experimental_feature_toolbar_literal_color">ใช้สีพื้นที่ทำงานตามจริงสำหรับแถบเครื่องมืออ่าน (แทนสีของธีม)</string>
   <string name="raw_llm_log_title">บันทึก LLM ดิบ</string>
   <string name="raw_llm_log_empty">ไม่มีข้อมูลบันทึกดิบ</string>
   <string name="raw_llm_log_copied">คัดลอกบันทึกไปยังคลิปบอร์ดแล้ว</string>

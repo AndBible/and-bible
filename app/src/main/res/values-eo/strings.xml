@@ -1021,7 +1021,6 @@ Vi povas aktivigi alpingladon de fenestro per la menuo de agordoj (⋮tri punkto
   <string name="prefs_experimental_features_summary">Elekti eksperimentajn eblojn por aktivigi. Tiuj ĉi ebloj plue estas prilaborataj kaj povas esti ŝanĝitaj aŭ forigitaj.</string>
   <string name="experimental_feature_bookmark_edit_actions">Redakti agojn de legosigno</string>
   <string name="experimental_feature_add_paragraph_break">Aldoni legosignon en la formo de nova linio</string>
-  <string name="experimental_feature_toolbar_literal_color">Uzi la laŭliteran koloron de la laborspaco por la leg-ilstrio (anstataŭ la etosan koloron)</string>
   <string name="raw_llm_log_title">Kruda protokolo de GLM</string>
   <string name="raw_llm_log_empty">Neniuj krudaj protokolaj datumoj estas disponeblaj</string>
   <string name="raw_llm_log_copied">Protokolo kopiita al tondujo</string>

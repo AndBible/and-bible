@@ -988,7 +988,6 @@
   <string name="prefs_experimental_features_summary">कुन प्रायोगिक सुविधाहरू सक्षम गर्ने छान्नुहोस्। यी सुविधाहरू अझै विकासाधीन छन् र परिवर्तन वा हटाउन सकिन्छ</string>
   <string name="experimental_feature_bookmark_edit_actions">बुकमार्क सम्पादन कार्यहरू</string>
   <string name="experimental_feature_add_paragraph_break">अनुच्छेद विराम बुकमार्क थप्नुहोस्</string>
-  <string name="experimental_feature_toolbar_literal_color">पठन टुलबारका लागि (थिमको रंगको सट्टा) कार्यक्षेत्रको ठ्याक्कै रंग प्रयोग गर्नुहोस्</string>
   <string name="raw_llm_log_title">कच्चा LLM लग</string>
   <string name="raw_llm_log_empty">कुनै कच्चा लग डेटा उपलब्ध छैन</string>
   <string name="raw_llm_log_copied">लग क्लिपबोर्डमा प्रतिलिपि गरियो</string>

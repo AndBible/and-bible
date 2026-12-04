@@ -1067,7 +1067,6 @@ http://www.heartlight.org, разрешение предоставлено
   <string name="prefs_experimental_features_summary">Выберите, какие экспериментальные функции включить. Эти функции ещё в разработке и могут измениться или быть удалены</string>
   <string name="experimental_feature_bookmark_edit_actions">Действия по редактированию закладок</string>
   <string name="experimental_feature_add_paragraph_break">Добавить разрыв абзаца в закладку</string>
-  <string name="experimental_feature_toolbar_literal_color">Использовать точный цвет рабочей области для панели чтения (вместо цвета темы)</string>
   <string name="raw_llm_log_title">Журнал LLM</string>
   <string name="raw_llm_log_empty">Данные журнала отсутствуют</string>
   <string name="raw_llm_log_copied">Журнал скопирован в буфер обмена</string>

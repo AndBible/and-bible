@@ -1044,7 +1044,6 @@ Hiermee is het bv mogelijk de Bijbel documenten als vastgemaakt venster te gebru
   <string name="prefs_experimental_features_summary">Selecteer welke experimentele functies u wilt inschakelen. Deze functies zijn nog in ontwikkeling en kunnen worden gewijzigd of verwijderd</string>
   <string name="experimental_feature_bookmark_edit_actions">Bladwijzer bewerkacties</string>
   <string name="experimental_feature_add_paragraph_break">Bladwijzer alinea-einde toevoegen</string>
-  <string name="experimental_feature_toolbar_literal_color">De letterlijke werkbladkleur gebruiken voor de leesbalk (in plaats van de themakleur)</string>
   <string name="raw_llm_log_title">Onbewerkt LLM-logboek</string>
   <string name="raw_llm_log_empty">Geen onbewerkte logboekgegevens beschikbaar</string>
   <string name="raw_llm_log_copied">Logboek gekopieerd naar klembord</string>

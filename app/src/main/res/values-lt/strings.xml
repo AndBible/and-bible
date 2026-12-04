@@ -1065,7 +1065,6 @@ Paspauskite ir palaikykite klausymo mygtuką, kad greitai pasiektumėte klausymo
   <string name="prefs_experimental_features_summary">Pažymėkite, kurias eksperimentines ypatybes norite įjungti. Šios ypatybės yra vis dar plėtojamos ir gali būti pakeistos ar pašalintos</string>
   <string name="experimental_feature_bookmark_edit_actions">Žymių redagavimo veiksmai</string>
   <string name="experimental_feature_add_paragraph_break">Pridėti pastraipos pertraukos žymę</string>
-  <string name="experimental_feature_toolbar_literal_color">Skaitymo įrankių juostai naudoti tikslią darbo srities spalvą (vietoj temos spalvos)</string>
   <string name="raw_llm_log_title">Neapdorotas DI žurnalas</string>
   <string name="raw_llm_log_empty">Neapdoroto žurnalo duomenų nėra</string>
   <string name="raw_llm_log_copied">Žurnalas nukopijuotas į iškarpinę</string>

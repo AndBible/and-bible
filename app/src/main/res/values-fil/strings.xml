@@ -988,7 +988,6 @@
   <string name="prefs_experimental_features_summary">Pumili kung aling mga experimental na feature ang ibibigay-daan. Ang mga feature na ito ay nasa pag-unlad pa at maaaring magbago o maalis</string>
   <string name="experimental_feature_bookmark_edit_actions">Mga aksyon sa pag-edit ng bookmark</string>
   <string name="experimental_feature_add_paragraph_break">Magdagdag ng paragraph break na bookmark</string>
-  <string name="experimental_feature_toolbar_literal_color">Gamitin ang literal na kulay ng workspace para sa reading toolbar (sa halip na kulay ng tema)</string>
   <string name="raw_llm_log_title">Raw na LLM Log</string>
   <string name="raw_llm_log_empty">Walang available na raw na log data</string>
   <string name="raw_llm_log_copied">Nakopya ang log sa clipboard</string>

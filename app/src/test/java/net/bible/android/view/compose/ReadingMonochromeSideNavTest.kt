@@ -52,7 +52,7 @@ class ReadingMonochromeSideNavTest {
                     Box(Modifier.fillMaxSize().testTag("root")) {
                         ReadingViewScreen(
                             layout = WindowLayoutState(listOf(window), "A", null, false, true),
-                            toolbar = ToolbarState.EMPTY.copy(workspaceColorArgb = 0xFFFF00FF.toInt(), deriveToolbarFromTheme = false),
+                            toolbar = ToolbarState.EMPTY.copy(workspaceColorArgb = 0xFFFF00FF.toInt()),
                             toolbarIcons = goldenToolbarIcons(), toolbarCallbacks = goldenToolbarCallbacks(),
                             fullScreen = false, onWindowActivated = {}, onSeparatorCommitted = { _, _, _, _ -> },
                             pane = { Box(Modifier.fillMaxSize().testTag("pane")) },

@@ -202,7 +202,6 @@ D2-moved paths, so those never count in the `app` column.
 | `service/common/CommonUtils.kt`: `displayName` (`BookmarkEntities.Label.displayName`, a getter-style extension property) | bookmark 2, page 1, sword 1 (`StudyPadKey.kt`, a cross-group importer) | G3 | spec (family `LabelDisplayName.kt`, section 5); sword (G1) only keeps its import valid, as for `shortName` |
 | `android/view/activity/bookmark/LabelEditMapper.kt` (`LabelEditMapper`) | none in a domain by import: bookmark's `ManageLabelsServiceImpl.kt` shares its package (a same-package use the column cannot see); the explicit importer is the non-domain `NavHostComposeActivity.kt` | G3 | judgment: non-domain file used by the bookmark domain, bookmark is G3 |
 | `service/common/CommonUtils.kt`: `shortName`, `tinyName`, `next`, `prev`, `ordinalRangeFor` | shortName: speak, sword, page; tinyName: speak, page; next/prev/ordinalRangeFor: speak | G3 | spec ("text/ordinal extension functions"); sword's one import is the G1 consumer, G3 keeps the import valid |
-| `sharedui/AbAppTheme.kt` (`deriveToolbarFromTheme`) | page 1 | G3 | judgment: page is G3 |
 | `service/common/FileManager.kt` (`FileManager`, `FileManager.copyFile`) | backup 1, download 1 | G2 | spec |
 | `service/db/ImportDb.kt` (`importDatabaseFile`, `bookmarksDbStats`) | backup 2, installzip 2 (4) | G2 | spec |
 | `service/common/CommonUtils.kt`: `asyncMap`, `BackupType`, `DbType`, `AndBibleBackupManifest`, `ANDBIBLE_BACKUP_MANIFEST_FILENAME` | cloudsync 3; backup 4, core 3, installzip 1 | G2 | spec |

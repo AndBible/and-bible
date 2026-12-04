@@ -1021,7 +1021,6 @@ Menu konteks Pengaturan Penanda Buku memungkinkan penanda buku untuk dikelompokk
   <string name="prefs_experimental_features_summary">Pilih fitur eksperimental yang akan diaktifkan. Fitur-fitur ini masih dalam pengembangan dan mungkin berubah atau dihapus</string>
   <string name="experimental_feature_bookmark_edit_actions">Tindakan edit penanda buku</string>
   <string name="experimental_feature_add_paragraph_break">Tambah penanda buku jeda paragraf</string>
-  <string name="experimental_feature_toolbar_literal_color">Gunakan warna ruang kerja apa adanya untuk bilah alat bacaan (bukan warna tema)</string>
   <string name="raw_llm_log_title">Log LLM Mentah</string>
   <string name="raw_llm_log_empty">Tidak ada data log mentah yang tersedia</string>
   <string name="raw_llm_log_copied">Log disalin ke clipboard</string>

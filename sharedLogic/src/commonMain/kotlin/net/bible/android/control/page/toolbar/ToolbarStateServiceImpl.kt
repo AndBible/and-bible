@@ -39,7 +39,6 @@ import net.bible.android.control.speak.SpeakChange
 import net.bible.android.control.speak.SpeakChanges
 import net.bible.sharedcore.reading.ToolbarState
 import net.bible.sharedcore.reading.ToolbarStateService
-import net.bible.sharedui.deriveToolbarFromTheme
 import org.crosswire.jsword.book.BookCategory
 import org.crosswire.jsword.passage.Verse
 
@@ -134,12 +133,6 @@ class ToolbarStateServiceImpl(
             // HostedStateRefresher.refresh() (e.g. returning from colour settings), so the toolbar
             // picks a new colour up with no extra subscription.
             workspaceColorArgb = windowControl.windowRepository.workspaceSettings.workspaceColor,
-            // A/B batch 4b feedback (2026-08-01): the rule itself is
-            // net.bible.sharedui.deriveToolbarFromTheme, a pure function unit-tested in
-            // WorkspaceThemeSeedTest (this class needs Koin + a Context + four collaborators, which
-            // is why the rule lives outside it). Re-read fresh on every snapshot for the same reason
-            // as workspaceColorArgb above.
-            deriveToolbarFromTheme = deriveToolbarFromTheme(settings.getStringSet("experimental_features", emptySet())),
             // Issue #4041: Greek Strong's glyph in the NT, Hebrew in the OT (classic updateStrongsButton).
             // Re-read on every snapshot, so a VerseChanged (navigation) moves it.
             isNewTestament = documentControl.isNewTestament,

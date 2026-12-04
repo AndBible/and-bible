@@ -991,7 +991,6 @@
   <string name="prefs_experimental_features_summary">Selecciona quines funcions experimentals vols activar. Aquestes funcions encara estan en desenvolupament i poden canviar o eliminar-se</string>
   <string name="experimental_feature_bookmark_edit_actions">Accions d\'edició de marcadors</string>
   <string name="experimental_feature_add_paragraph_break">Afegeix un marcador de salt de paràgraf</string>
-  <string name="experimental_feature_toolbar_literal_color">Utilitza el color literal de l\'espai de treball per a la barra d\'eines de lectura (en lloc del color del tema)</string>
   <string name="raw_llm_log_title">Registre LLM en brut</string>
   <string name="raw_llm_log_empty">No hi ha dades de registre disponibles</string>
   <string name="raw_llm_log_copied">Registre copiat al porta-retalls</string>

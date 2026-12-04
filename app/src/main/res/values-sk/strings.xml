@@ -1073,7 +1073,6 @@ Režim opakovania bol vypnutý, pretože
   <string name="prefs_experimental_features_summary">Vyberte experimentálne funkcie na povolenie. Tieto funkcie sú stále vo vývoji a môžu sa zmeniť alebo odstrániť</string>
   <string name="experimental_feature_bookmark_edit_actions">Akcie úpravy záložiek</string>
   <string name="experimental_feature_add_paragraph_break">Pridať záložku odsekovej prestávky</string>
-  <string name="experimental_feature_toolbar_literal_color">Použiť presnú farbu pracovnej plochy pre panel nástrojov čítania (namiesto farby motívu)</string>
   <string name="raw_llm_log_title">Surový záznam LLM</string>
   <string name="raw_llm_log_empty">Žiadne surové záznamy nie sú k dispozícii</string>
   <string name="raw_llm_log_copied">Záznam skopírovaný do schránky</string>

@@ -1020,7 +1020,6 @@ Wholesome Words\'i (http://www.wholesomewords.org) lahkusest juurdepääsuluba t
   <string name="prefs_experimental_features_summary">Vali, milliseid eksperimentaalseid funktsioone lubada. Need funktsioonid on veel arendamisel ja võivad muutuda või eemaldatakse</string>
   <string name="experimental_feature_bookmark_edit_actions">Järjehoidja muutmise toimingud</string>
   <string name="experimental_feature_add_paragraph_break">Lisa lõigu vahe järjehoidja</string>
-  <string name="experimental_feature_toolbar_literal_color">Kasuta lugemise tööriistaribal tööala täpset värvi (teemavärvi asemel)</string>
   <string name="raw_llm_log_title">AI toorlogi</string>
   <string name="raw_llm_log_empty">Toorlogide andmed puuduvad</string>
   <string name="raw_llm_log_copied">Logi kopeeriti lõikelauale</string>

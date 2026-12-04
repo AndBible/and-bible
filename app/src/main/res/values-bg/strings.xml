@@ -988,7 +988,6 @@
   <string name="prefs_experimental_features_summary">Изберете кои експериментални функции да се активират. Тези функции все още са в разработка и може да се променят или да бъдат премахнати</string>
   <string name="experimental_feature_bookmark_edit_actions">Действия за редактиране на отметки</string>
   <string name="experimental_feature_add_paragraph_break">Добави прекъсване на параграф към отметката</string>
-  <string name="experimental_feature_toolbar_literal_color">Използвай точния цвят на работното пространство за лентата за четене (вместо цвета на темата)</string>
   <string name="raw_llm_log_title">Необработен LLM регистър</string>
   <string name="raw_llm_log_empty">Няма налични необработени данни в регистъра</string>
   <string name="raw_llm_log_copied">Регистърът е копиран в клипборда</string>

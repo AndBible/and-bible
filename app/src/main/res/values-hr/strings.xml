@@ -1055,7 +1055,6 @@ biblijske dokumente uvijek otvorene i brzo se prebacivati sa komentara i
   <string name="prefs_experimental_features_summary">Odaberi koje eksperimentalne značajke omogućiti. Ove su značajke još u razvoju i mogu se promijeniti ili ukloniti</string>
   <string name="experimental_feature_bookmark_edit_actions">Akcije uređivanja straničnika</string>
   <string name="experimental_feature_add_paragraph_break">Dodaj straničnik prijeloma odlomka</string>
-  <string name="experimental_feature_toolbar_literal_color">Koristi doslovnu boju radne površine za alatnu traku čitanja (umjesto boje teme)</string>
   <string name="raw_llm_log_title">Neformatiran LLM dnevnik</string>
   <string name="raw_llm_log_empty">Nema dostupnih podataka u dnevniku</string>
   <string name="raw_llm_log_copied">Dnevnik kopiran u međuspremnik</string>

@@ -1022,7 +1022,6 @@ Voit laittaa ikkunoiden kiinnityksen päälle ylävalikosta (valikko joka merkit
   <string name="prefs_experimental_features_summary">Valitse käyttöön otettavat kokeelliset ominaisuudet. Nämä ominaisuudet ovat vielä kehitteillä ja voivat muuttua tai poistua</string>
   <string name="experimental_feature_bookmark_edit_actions">Kirjanmerkkien muokkaustoiminnot</string>
   <string name="experimental_feature_add_paragraph_break">Lisää kappalevaihtomerkki kirjanmerkkinä</string>
-  <string name="experimental_feature_toolbar_literal_color">Käytä työtilan väriä sellaisenaan lukutyökalupalkissa (teeman värin sijaan)</string>
   <string name="raw_llm_log_title">LLM-raaka loki</string>
   <string name="raw_llm_log_empty">Raakaa lokitietoa ei ole saatavilla</string>
   <string name="raw_llm_log_copied">Loki kopioitu leikepöydälle</string>

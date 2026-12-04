@@ -985,7 +985,6 @@
   <string name="prefs_experimental_features_summary">Pilih ciri eksperimental mana yang hendak diaktifkan. Ciri-ciri ini masih dalam pembangunan dan mungkin berubah atau dibuang</string>
   <string name="experimental_feature_bookmark_edit_actions">Tindakan edit penanda buku</string>
   <string name="experimental_feature_add_paragraph_break">Tambah penanda buku pemisah perenggan</string>
-  <string name="experimental_feature_toolbar_literal_color">Gunakan warna ruang kerja yang sebenar untuk bar alat bacaan (bukannya warna tema)</string>
   <string name="raw_llm_log_title">Log LLM Mentah</string>
   <string name="raw_llm_log_empty">Tiada data log mentah tersedia</string>
   <string name="raw_llm_log_copied">Log disalin ke papan klip</string>
