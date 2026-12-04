@@ -13,6 +13,7 @@ import net.bible.android.TEST_SDK
 import net.bible.android.TestBibleApplication
 import net.bible.android.view.activity.base.ActivityBase
 import net.bible.service.cloudsync.CloudSyncUserCancelledException
+import net.bible.service.cloudsync.drive.GoogleAccountUnavailableException
 import net.bible.service.cloudsync.drive.GoogleAuthRequiredException
 import net.bible.service.common.CommonUtils
 import org.junit.After
@@ -34,6 +35,12 @@ import java.io.IOException
 @RunWith(RobolectricTestRunner::class)
 @Config(application = TestBibleApplication::class, sdk = [TEST_SDK])
 class AndroidGoogleAuthTest {
+    private companion object {
+        const val NO_ACCOUNT = "No Google account available"
+        /** Play services' answer when no account on the device matches: `16: [28433] Cannot find a matching credential.` (#4267) */
+        val noMatchingCredential = CommonStatusCodes.CANCELED
+    }
+
     class AuthActivity : ActivityBase() {
         override val doNotInitializeApp = true
         override val allowThemeChange = false
@@ -102,7 +109,7 @@ class AndroidGoogleAuthTest {
     private fun apiError(code: Int): () -> DriveAuthorization = { throw ApiException(Status(code)) }
 
     private fun auth(fake: FakeAuthorizer, resultCode: Int = Activity.RESULT_OK, interactive: Boolean = true) =
-        AndroidGoogleAuth(fake, { _, intent -> launched += intent; ActivityResult(resultCode, Intent()) }, interactive)
+        AndroidGoogleAuth(fake, { _, intent -> launched += intent; ActivityResult(resultCode, Intent()) }, interactive, { NO_ACCOUNT })
 
     /** Runs [block] with a resumed [ActivityBase] as the current activity (interactive sign-in). */
     private fun <T> withActivity(block: suspend () -> T): T {
@@ -376,5 +383,46 @@ class AndroidGoogleAuthTest {
         val auth = auth(FakeAuthorizer(apiError(CommonStatusCodes.SIGN_IN_REQUIRED)), interactive = false)
         assertFalse(auth.signIn())
         assertEquals("a background pass decides nothing for the user", "stored@example.com", storedAccountName())
+    }
+
+    // #4267: Play error 16 "Cannot find a matching credential" means no usable Google account, not a network failure
+    @Test fun noMatchingCredentialOnTokenRequestIsAccountUnavailable() = runBlocking {
+        storeAccount("stored@example.com")
+        val auth = auth(FakeAuthorizer(apiError(noMatchingCredential)))
+        val e = runCatching { auth.accessToken() }.exceptionOrNull()
+        assertTrue("got $e", e is GoogleAccountUnavailableException)
+        assertEquals(NO_ACCOUNT, e?.message)
+    }
+
+    @Test fun noMatchingCredentialForStoredAccountOffersChooserOnce() {
+        storeAccount("stored@example.com")
+        val fake = FakeAuthorizer(
+            apiError(noMatchingCredential),
+            needsResolution(),
+            fromIntent = granted("tok", account = "other@example.com"),
+        )
+        val auth = auth(fake)
+        assertTrue(withActivity { auth.signIn() })
+        assertEquals(listOf("stored@example.com", null), fake.requested.map { it?.name })
+        assertEquals(1, launched.size)
+        assertEquals("other@example.com", storedAccountName())
+    }
+
+    @Test fun noMatchingCredentialAtAllIsAccountUnavailableOnSignIn() {
+        storeAccount("stored@example.com")
+        val auth = auth(FakeAuthorizer(apiError(noMatchingCredential), apiError(noMatchingCredential)))
+        val e = withActivity { runCatching { auth.signIn() }.exceptionOrNull() }
+        assertTrue("got $e", e is GoogleAccountUnavailableException)
+        assertEquals(NO_ACCOUNT, e?.message)
+        assertFalse(auth.signedIn)
+    }
+
+    @Test fun noMatchingCredentialInBackgroundSignInIsAccountUnavailable() = runBlocking {
+        storeAccount("stored@example.com")
+        val auth = auth(FakeAuthorizer(apiError(noMatchingCredential)), interactive = false)
+        val e = runCatching { auth.signIn() }.exceptionOrNull()
+        assertTrue("not signed in as if transient: got $e", e is GoogleAccountUnavailableException)
+        assertFalse(auth.signedIn)
+        assertTrue(launched.isEmpty())
     }
 }

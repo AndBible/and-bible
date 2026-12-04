@@ -37,12 +37,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 import net.bible.android.BibleApplication
+import net.bible.android.activity.R
 import net.bible.android.view.activity.base.ActivityBase
 import net.bible.android.view.activity.base.CurrentActivityHolder
 import net.bible.service.cloudsync.CloudSyncUserCancelledException
 import net.bible.service.cloudsync.TAG
 import net.bible.service.cloudsync.drive.DRIVE_APPDATA_SCOPE
 import net.bible.service.cloudsync.drive.GoogleAuth
+import net.bible.service.cloudsync.drive.GoogleAccountUnavailableException
 import net.bible.service.cloudsync.drive.GoogleAuthRequiredException
 import net.bible.service.common.CommonUtils
 import net.bible.sharedcore.log.Log
@@ -156,6 +158,13 @@ private val SIGN_IN_STATUS_CODES = setOf(
 
 private val ApiException.needsSignIn get() = statusCode in SIGN_IN_STATUS_CODES
 
+/**
+ * Play services answers a non-interactive authorization with `CANCELED` (16, "Cannot find a matching credential") when
+ * no Google account on the device can be used (#4267). [AndroidGoogleAuth]'s own requests show no UI, so this is never
+ * a user's cancel; that one comes only from a resolution result.
+ */
+private val ApiException.noMatchingAccount get() = statusCode == CommonStatusCodes.CANCELED
+
 /** One Tap stored the account with the app's package name as type; authorization needs a Google account. */
 private fun Account.asGoogleAccount() = if (type == GOOGLE_ACCOUNT_TYPE) this else Account(name, GOOGLE_ACCOUNT_TYPE)
 
@@ -174,6 +183,9 @@ class AndroidGoogleAuth internal constructor(
     private val authorizer: DriveAuthorizer,
     private val launchResolution: suspend (ActivityBase, PendingIntent) -> ActivityResult,
     private val interactive: Boolean = true,
+    private val accountUnavailableMessage: () -> String = {
+        BibleApplication.application.getString(R.string.google_drive_no_account)
+    },
 ) : GoogleAuth {
     constructor(interactive: Boolean = true) :
         this(PlayServicesDriveAuthorizer(), { activity, intent -> activity.awaitPendingIntent(intent) }, interactive)
@@ -249,7 +261,12 @@ class AndroidGoogleAuth internal constructor(
         } catch (e: ApiException) {
             when {
                 // The stored account may be gone from the device: let Play services offer the chooser once.
-                e.needsSignIn && requested != null && interactive -> null
+                (e.needsSignIn || e.noMatchingAccount) && requested != null && interactive -> null
+                e.noMatchingAccount -> {
+                    Log.e(TAG, "No usable Google account", e)
+                    if (interactive) forget()
+                    throw accountUnavailable(e)
+                }
                 e.needsSignIn -> {
                     Log.e(TAG, "Authorization failed", e)
                     if (interactive) forget()
@@ -268,6 +285,7 @@ class AndroidGoogleAuth internal constructor(
             } catch (e: ApiException) {
                 Log.e(TAG, "Authorization failed", e)
                 forget()
+                if (e.noMatchingAccount) throw accountUnavailable(e)
                 if (e.needsSignIn) return@withContext false
                 throw IOException("Google Play services unavailable: ${e.message}", e)
             }
@@ -285,6 +303,8 @@ class AndroidGoogleAuth internal constructor(
         remember(granted, requested)
         return@withContext true
     }
+
+    private fun accountUnavailable(cause: ApiException) = GoogleAccountUnavailableException(accountUnavailableMessage(), cause)
 
     /** Shows Play services' chooser / consent sheet; null when it ends without a grant. */
     private suspend fun resolve(activity: ActivityBase, intent: PendingIntent): DriveAuthorization.Granted? {
@@ -312,6 +332,7 @@ class AndroidGoogleAuth internal constructor(
             val outcome = try {
                 authorizer.authorize(current)
             } catch (e: ApiException) {
+                if (e.noMatchingAccount) throw accountUnavailable(e)
                 if (e.needsSignIn) throw GoogleAuthRequiredException("Google auth failed: ${e.message}", e)
                 // Play services missing/updating/unavailable or no network: retryable I/O, not lost sign-in.
                 throw IOException("Google Play services unavailable: ${e.message}", e)

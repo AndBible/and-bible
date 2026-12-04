@@ -37,4 +37,11 @@ interface GoogleAuth {
  * Thrown by [GoogleAuth.accessToken] when only an interactive sign-in can produce a token
  * (for example, the refresh token was revoked or never existed).
  */
-class GoogleAuthRequiredException(message: String, cause: Throwable? = null) : IOException(message, cause)
+open class GoogleAuthRequiredException(message: String, cause: Throwable? = null) : IOException(message, cause)
+
+/**
+ * No Google account on the device can be used for Drive (Play services: `16: Cannot find a matching credential`, #4267).
+ * Only the user can fix it (add or choose an account), so it is a [GoogleAuthRequiredException]; its [message] is the
+ * localized text shown to the user.
+ */
+class GoogleAccountUnavailableException(message: String, cause: Throwable? = null) : GoogleAuthRequiredException(message, cause)
