@@ -67,6 +67,7 @@ class WindowSyncScalingTest {
     private lateinit var repo: WindowRepository
     private lateinit var control: WindowControl
     private lateinit var bible: Book
+    private lateinit var fakeBooks: FakeBookFactory
     private lateinit var source: Window
     private lateinit var shown: List<Window>
     private lateinit var hidden: List<Window>
@@ -83,7 +84,7 @@ class WindowSyncScalingTest {
                 else -> null
             }
         }
-        val fakeBooks = FakeBookFactory(proxy<CoreStrings> { method, _ -> method })
+        fakeBooks = FakeBookFactory(proxy<CoreStrings> { method, _ -> method })
         startKoin {
             modules(module {
                 single { settings }
@@ -180,6 +181,30 @@ class WindowSyncScalingTest {
 
         (shown + hidden).forEach { assertEquals<Verse>(verse(5, 14), it.pageManager.currentBible.singleKey, "$it follows") }
         shown.forEach { assertEquals<List<Verse>?>(listOf(verse(5, 14)), scrolls[it], "$it scrolls to the new verse") }
+    }
+
+    /**
+     * #4274: a Bible with deuterocanon (KJVA) at Sus 1:2 synchronised to windows whose Bible has no such book. The
+     * converted key does not exist there; those windows must keep their position (no error document), while a
+     * window whose Bible has the book still follows.
+     */
+    @Test
+    fun aWindowWhoseBibleLacksTheTargetBookKeepsItsPosition() {
+        val kjva = Versifications.instance().getVersification("KJVA")
+        val bibleA = fakeBooks.createFakeRepoBook(
+            "TestKjva", "[TestKjva]\nDescription=TestKjva\nCategory=Biblical Texts\nVersification=KJVA\nAndBibleSpecial=1", "",
+        )
+        source.pageManager.currentBible.onlySetCurrentDocument(bibleA)
+        val withBook = shown[0].also { it.pageManager.currentBible.onlySetCurrentDocument(bibleA) }
+        val without = shown[1]
+        val before = without.pageManager.currentBible.singleKey
+
+        scrollSourceTo(Verse(kjva, BibleBook.SUS, 1, 2))
+
+        assertEquals<Verse>(before, without.pageManager.currentBible.singleKey, "keeps its position")
+        assertEquals(null, scrolls[without], "no reload or scroll towards the missing book")
+        assertEquals(BibleBook.SUS, withBook.pageManager.currentBible.singleKey.book, "a Bible with the book still follows")
+        assertEquals<Verse>(before, hidden[0].pageManager.currentBible.singleKey, "minimised window keeps its position too")
     }
 
     private inline fun <reified T> proxy(crossinline call: (String, Array<out Any?>) -> Any?): T =
