@@ -30,7 +30,7 @@ Change: shared UI plus a Windows font/DPI bug, iOS UIKit picker and Linux key fo
   filename alone if app tests exercise the shared code through Koin/rendering.
 - Android images affected: Roborazzi verify plus applicable assembly per gate rules.
   Verify already runs the full app unit suite; inspect JUnit counts from the unfiltered run.
-- Windows: obtain the host-wide VM token, then use windows-vm, MSI install or ZIP launch,
+- Windows: use windows-vm (no token; free like the emulator), MSI install or ZIP launch,
   125%/150% logoff/logon, input and screenshots. Do not hand this to the maintainer.
 - UIKit picker: use ios-mac for simulator/XCUITest. Linux compilation cannot catch UIKit
   threading, delegate lifetime or native interop at runtime. No Mac mount? Ask for setup.

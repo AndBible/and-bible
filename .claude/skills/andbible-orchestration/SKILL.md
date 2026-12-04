@@ -68,7 +68,7 @@ rules; never restate the base here. Bug rounds additionally use `fixing-bug-back
 - **Evidence folder:** `.local/` is one host directory shared by all containers and survives a child's
   destroy. Name the exact `.local/<topic>/` folder for screenshots, logs and fixtures and ask for the paths
   in `done`; never the child's `/tmp` or scratchpad. `ls` before calling a destroyed child's files lost.
-- **Holds on shared resources** (Windows VM token: `windows-vm`; Mac lock: `ios-mac`): keep a list; when the
+- **Holds on shared resources** (Mac lock: `ios-mac`; the Windows VM needs none, free like the emulator): keep a list; when the
   holder is merged, done or destroyed, message every waiting child "hold released".
 
 ## Tracking
@@ -80,7 +80,7 @@ rules; never restate the base here. Bug rounds additionally use `fixing-bug-back
   - each workstream with its spec and plan paths and its waves;
   - each child: its name, runner/model, tasks, base sha, state (planned / running / done / reviewing / merged /
     destroyed), merge sha and gate result;
-  - Mac/VM holds, parked decisions (or a link to the decisions file), and the next action.
+  - Mac holds, parked decisions (or a link to the decisions file), and the next action.
 - **Update it at every spawn, `done`, review verdict, merge and gate,** and commit it in the submodule with a
   gitlink bump. It is the state that survives compaction and session restarts. After a compaction, re-read it
   before acting, and check it against `jailbee inbox status` and git.

@@ -8,7 +8,7 @@
 # same files the app's restore and module install write. Workspaces are switched with genuine clicks on the
 # toolbar's Workspaces button and the sheet row; the row position is the workspace's index in content.yaml (the sheet
 # lists workspaces in that order), measured for a 1600x1000 client area. Windows uses the same flow through the VM
-# (windows-vm skill) and needs the orchestrator's VM token.
+# (windows-vm skill).
 set -euo pipefail
 lang="" app="" only=""
 while [ $# -gt 0 ]; do case "$1" in

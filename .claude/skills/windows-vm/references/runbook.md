@@ -29,11 +29,10 @@ PY
 "${W[@]}" status
 ```
 
-**Across the host, only one container may run a Windows VM at a time.** Obtain the
-orchestrator's explicit VM token before `install`, `start` or `dev-start`; a free local port/process
-list cannot establish that other containers are idle. If the token is held, do Linux work
-or ask and wait; never boot concurrently. Release the token with a concise message after
-`stop`. This rule overrides older notes about concurrent VMs with different SSH ports.
+**No token, no host-wide lock:** containers may use the Windows VM freely, like the Android
+emulator. Keep one VM per container, never alongside your own emulator, and `stop` it and remove
+your own overlays/run scratch when done. The base image and keys are shared inputs.
+Why: 2026-12-04, maintainer: the token was temporary.
 
 An empty process search is normal. If your Android emulator runs, stop it with
 `bash scripts/andbible-emu.sh kill`. Never kill another container's processes. `start` refuses
