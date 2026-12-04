@@ -17,6 +17,9 @@
 
 package net.bible.android.view.activity.ai
 
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.runBlocking
 import net.bible.android.TEST_SDK
 import net.bible.android.TestBibleApplication
@@ -68,5 +71,17 @@ class SaveDuplicateModelTest {
         val a = db.llmConfiguredModelDao().getByProvider(p.id).single { it.modelId == "a" }
         assertEquals(a.id, CommonUtils.aiSettings.defaultModelId)
         assertEquals(2, db.llmConfiguredModelDao().getByProvider(p.id).size)
+    }
+
+    @Test fun concurrentSavesOfTheSamePairLeaveOneRowAndDoNotThrow() = runBlocking {
+        val p = provider()
+        val service = LlmModelServiceImpl()
+        repeat(5) { round ->
+            val model = "m$round"
+            (1..4).map {
+                async(Dispatchers.Default) { service.saveModel(null, p.id.toString(), model, "1", "2", false) }
+            }.awaitAll()
+            assertEquals(1, db.llmConfiguredModelDao().getByProvider(p.id).count { it.modelId == model })
+        }
     }
 }
