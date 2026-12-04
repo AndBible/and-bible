@@ -64,6 +64,27 @@ internal fun leaveEligible(ports: SyncNowPorts, signedIn: Boolean = true, stage:
     return false
 }
 
+/** How long a leave pass waits for a network that is missing when it starts (#4272). */
+internal const val LEAVE_NETWORK_WAIT_MS = 5_000L
+private const val LEAVE_NETWORK_POLL_MS = 250L
+
+/**
+ * Gives a leave pass a short grace period when the network is missing as it starts: some devices drop or switch the
+ * network around screen off, and the pass would otherwise skip at once. Runs under the sync wake lock.
+ *
+ * @return whether the network is available
+ */
+internal suspend fun awaitLeaveNetwork(ports: SyncNowPorts, timeoutMs: Long = LEAVE_NETWORK_WAIT_MS): Boolean {
+    if (ports.networkAvailable()) return true
+    Log.i("DeviceSync", "No network for leave sync; waiting up to $timeoutMs ms")
+    val back = kotlinx.coroutines.withTimeoutOrNull(timeoutMs) {
+        while (!ports.networkAvailable()) kotlinx.coroutines.delay(LEAVE_NETWORK_POLL_MS)
+        true
+    } == true
+    if (back) Log.i("DeviceSync", "Network back for leave sync")
+    return back
+}
+
 /** Leave sync must not apply remote rows while the independent onPause save is still pending. */
 internal suspend fun awaitLeaveWorkspacePersisted(ports: SyncNowPorts): Boolean {
     val persisted = kotlinx.coroutines.withTimeoutOrNull(5_000) {
@@ -197,10 +218,14 @@ class SyncService: Service() {
                     try {
                         if (interactive && !cloudSync.signedIn && cloudSync.signIn(waitForExisting = true) != true) {
                             // A cancelled or failed sign-in must not start a sync pass.
-                        } else if (!isLeave || leaveEligible(ports, cloudSync.signedIn)) {
-                            if (!isLeave || (awaitLeaveWorkspacePersisted(ports) && leaveEligible(ports, cloudSync.signedIn, "after workspace save"))) {
-                                jobStarted = true
-                                succeeded = runDatabaseSyncJob(cloudSync, settings, allowInteraction = !isLeave, backgroundErrors = isLeave || !interactive, reportTransportErrors = !isLeave && interactive)
+                        } else {
+                            // A missing network is only waited for here; leaveEligible below logs it if it stays away.
+                            if (isLeave) awaitLeaveNetwork(ports)
+                            if (!isLeave || leaveEligible(ports, cloudSync.signedIn)) {
+                                if (!isLeave || (awaitLeaveWorkspacePersisted(ports) && leaveEligible(ports, cloudSync.signedIn, "after workspace save"))) {
+                                    jobStarted = true
+                                    succeeded = runDatabaseSyncJob(cloudSync, settings, allowInteraction = !isLeave, backgroundErrors = isLeave || !interactive, reportTransportErrors = !isLeave && interactive)
+                                }
                             }
                         }
                     } catch (e: CancellationException) {

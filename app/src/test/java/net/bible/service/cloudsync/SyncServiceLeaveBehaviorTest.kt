@@ -59,7 +59,7 @@ class SyncServiceLeaveBehaviorTest {
             service = Robolectric.buildService(SyncService::class.java).create().get()
             val pending = scheduler.startLeave()!!
             service.onStartCommand(Intent().setAction(SyncService.ACTION_LEAVE), 0, 1)
-            withTimeout(10000) { service.scope.coroutineContext[Job]!!.children.toList().forEach { it.join() } }
+            withTimeout(10000 + LEAVE_NETWORK_WAIT_MS) { service.scope.coroutineContext[Job]!!.children.toList().forEach { it.join() } }
             assertTrue("skipped leave completes pending", pending.isCompleted)
             assertEquals(0, prepares.get())
             assertFalse(edges.contains(true))
@@ -118,6 +118,49 @@ class SyncServiceLeaveBehaviorTest {
             cloud.adapterId = oldId
             field.set(cloud, original)
             category.setSyncEnabled(settings, enabled)
+        }
+    }
+
+    /** #4272: a device that drops the network for a moment around screen off still gets its leave pass. */
+    @Test fun leaveWaitsBrieflyForTheNetworkToReturn() = runBlocking {
+        val koin = GlobalContext.get()
+        val cloud = koin.get<CloudSync>()
+        val scheduler = koin.get<AndroidSyncScheduler>()
+        val settings = koin.get<net.bible.sharedcore.platform.AppSettings>()
+        val previous = SyncableDatabaseDefinition.ALL.associateWith { it.isSyncEnabled(settings) }
+        val oldId = cloud.adapterId
+        val field = CloudSync::class.java.getDeclaredField("_adapter").apply { isAccessible = true }
+        val original = field.get(cloud)
+        val snapshot = KoinFactorySnapshot.of<SyncNowPorts>()
+        val online = java.util.concurrent.atomic.AtomicBoolean(false)
+        val edges = CopyOnWriteArrayList<Boolean>()
+        val subscription = cloud.runningChanged.subscribe { edges += it }
+        val adapter = java.lang.reflect.Proxy.newProxyInstance(CloudAdapter::class.java.classLoader, arrayOf(CloudAdapter::class.java)) { _, method, _ ->
+            if (method.name == "getSignedIn") true else throw IOException("fixture")
+        } as CloudAdapter
+        var service: SyncService? = null
+        try {
+            cloud.adapterId = "WEBDAV"
+            previous.keys.forEach { it.setSyncEnabled(settings, false) }
+            SyncableDatabaseDefinition.BOOKMARKS.setSyncEnabled(settings, true)
+            field.set(cloud, adapter)
+            loadKoinModules(module { single { SyncNowPorts(saveWorkspace = {}, networkAvailable = { online.get() }, noNetwork = {}, awaitWorkspacePersisted = {}) } })
+            service = Robolectric.buildService(SyncService::class.java).create().get()
+            val pending = scheduler.startLeave()!!
+            service.onStartCommand(Intent().setAction(SyncService.ACTION_LEAVE), 0, 1)
+            kotlinx.coroutines.delay(LEAVE_NETWORK_WAIT_MS / 5)
+            assertFalse("still waiting for the network", pending.isCompleted)
+            online.set(true)
+            withTimeout(10000) { pending.await() }
+            assertTrue("the engine runs once the network is back", edges.contains(true))
+        } finally {
+            service?.let { kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) { withTimeout(10000) { it.scope.coroutineContext[Job]!!.cancelAndJoin() }; it.onDestroy() } }
+            scheduler.complete(false)
+            subscription.cancel()
+            snapshot.restore()
+            cloud.adapterId = oldId
+            field.set(cloud, original)
+            previous.forEach { (category, enabled) -> category.setSyncEnabled(settings, enabled) }
         }
     }
 

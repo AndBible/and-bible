@@ -223,6 +223,30 @@ class SyncTriggerDriverTest {
         assertTrue(logged.any { it == "Open sync skipped: no network" }, "skip reason not logged: $logged")
     }
 
+    /** The skip log stays quiet where it would repeat: sync turned off (most users), and the offline timer retries. */
+    @Test fun skippedPassDoesNotLogSyncDisabledOrTimerRetries() = runTest {
+        val f = Fixture(this)
+        f.enabled = false
+        val logged = mutableListOf<String>()
+        val old = net.bible.sharedcore.log.Log.sinkOverride
+        net.bible.sharedcore.log.Log.sinkOverride = { _, _, msg, _ -> logged += msg }
+        try {
+            val d = f.driver()
+            d.onForeground(); runCurrent()
+            d.onBackground(); runCurrent()
+            assertTrue(logged.none { "skipped" in it }, "sync turned off must not log on open/leave: $logged")
+            f.enabled = true; f.online = false
+            d.onForeground(); runCurrent()
+            logged.clear()
+            advanceTimeBy(3 * intervalMs)
+            d.stop()
+        } finally {
+            net.bible.sharedcore.log.Log.sinkOverride = old
+        }
+        assertEquals(0, f.syncs)
+        assertTrue(logged.none { "skipped" in it }, "timer retries must not log: $logged")
+    }
+
     @Test fun aFailingPassDoesNotStopTheTimer() = runTest {
         val f = Fixture(this)
         f.failNext = true

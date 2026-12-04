@@ -25,7 +25,7 @@ import net.bible.sharedcore.log.Log
  * (#4272). The network callback a reading host registers is kept for "network came back" edges only: its flag goes stale
  * once no live host receives callbacks, and a stale `false` silently dropped the screen-off sync.
  *
- * [fallback] answers when the query is refused (API 23 does not request `ACCESS_NETWORK_STATE`, see the manifest).
+ * [fallback] answers if the query is refused (the manifest requests `ACCESS_NETWORK_STATE` with `minSdkVersion="24"`).
  */
 fun currentNetworkAvailable(context: Context, fallback: () -> Boolean): Boolean = try {
     val manager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
