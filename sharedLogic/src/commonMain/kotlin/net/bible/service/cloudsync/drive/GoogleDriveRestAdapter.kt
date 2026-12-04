@@ -294,8 +294,12 @@ class GoogleDriveRestAdapter(
         }
     }
 
-    private fun signInNeeded(cause: GoogleAuthRequiredException) =
-        CloudSyncUserFacingException(signInRequiredMessage(), requiresReconnect = true, cause = cause)
+    /** An unusable account ([GoogleAccountUnavailableException], #4267) keeps its own localized text: "sign in again" would not help. */
+    private fun signInNeeded(cause: GoogleAuthRequiredException) = CloudSyncUserFacingException(
+        (cause as? GoogleAccountUnavailableException)?.message?.takeIf { it.isNotBlank() } ?: signInRequiredMessage(),
+        requiresReconnect = true,
+        cause = cause,
+    )
 
     private suspend fun ensureSuccess(response: HttpResponse) {
         if (response.status.isSuccess()) return

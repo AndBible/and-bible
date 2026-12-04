@@ -471,6 +471,34 @@ class CloudSyncSignOutTest {
         assertEquals(1, attempts)
     }
 
+    private suspend fun messagesDuring(block: suspend () -> Unit): List<UserMessage.ErrorNotification> {
+        val messages = mutableListOf<UserMessage>()
+        val subscription = UserMessages.messages.subscribe { messages += it }
+        try { block() } finally { subscription.cancel() }
+        return messages.filterIsInstance<UserMessage.ErrorNotification>()
+    }
+
+    /**
+     * #4266: automatic passes sign in in the background, which shows no dialog. A failure only the user can fix (consent,
+     * no usable account, #4267) must still reach them: a quiet sync error that leads to the sync settings.
+     */
+    @Test fun backgroundSignInThatNeedsTheUserIsReportedQuietly() = withFixture { f ->
+        f.adapter.loggedIn = false
+        f.adapter.onSignIn = { throw net.bible.service.cloudsync.drive.GoogleAuthRequiredException("Choose an account") }
+        val errors = messagesDuring { assertEquals(false, f.cloud.signIn(background = true)) }
+        val error = errors.single()
+        assertTrue(error.background && error.kind == net.bible.android.control.activity.ActivityKind.SYNC, "$error")
+        assertTrue(error.text!!.contains("Choose an account"), "$error")
+    }
+
+    @Test fun backgroundSignInWithTransientFailureStaysSilent() = withFixture { f ->
+        f.adapter.loggedIn = false
+        f.adapter.onSignIn = { throw okio.IOException("offline") }
+        assertTrue(messagesDuring { assertEquals(false, f.cloud.signIn(background = true)) }.isEmpty())
+        f.adapter.onSignIn = { false }
+        assertTrue(messagesDuring { assertEquals(false, f.cloud.signIn(background = true)) }.isEmpty())
+    }
+
     private suspend fun syncFailureMessages(f: Fixture, allowInteraction: Boolean): List<UserMessage.ErrorNotification> {
         val errors = mutableListOf<UserMessage>()
         val subscription = UserMessages.messages.subscribe { errors += it }
