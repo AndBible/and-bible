@@ -63,4 +63,23 @@ describe("StudyPad HTML export", () => {
         await nextTick();
         expect(wrapper.find(".placeholder").text()).toBe("Tap to edit text");
     });
+
+    it("starts the exported document with the DOCTYPE, without leading whitespace", async () => {
+        const shareHtml = vi.fn();
+        const Host = defineComponent({
+            setup() {
+                const topElement = ref(null);
+                useSharing({topElement, android: {shareHtml}});
+                return () => h("div", {ref: topElement}, "Some text");
+            },
+        });
+        wrapper = mount(Host);
+
+        emit("export_html");
+        await vi.waitFor(() => expect(shareHtml).toHaveBeenCalledOnce());
+
+        const html = shareHtml.mock.calls[0][0];
+        expect(html.startsWith("<!DOCTYPE html>")).toBe(true);
+        expect(html).toContain("Some text");
+    });
 });
