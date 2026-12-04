@@ -186,7 +186,15 @@ class LlmModelServiceImpl : LlmModelService, KoinComponent {
                 // model via LlmConfiguredModel.create (enum + dynamic pricing), else store the
                 // user-entered per-million prices.
                 val providerConfigId = IdType(providerId)
-                val orderNumber = modelDao.getByProvider(providerConfigId).size
+                val configured = modelDao.getByProvider(providerConfigId)
+                // (providerConfigId, modelId) is UNIQUE. Adding a pair that is already configured is a
+                // no-op (#4273); this also covers legacy rows whose id is not the canonical one.
+                val duplicate = configured.firstOrNull { it.modelId == trimmedModelId }
+                if (duplicate != null) {
+                    applyDefault(duplicate.id, setDefault)
+                    return@withContext
+                }
+                val orderNumber = configured.size
                 val newModel = if (LlmPricing.isKnownModel(trimmedModelId)) {
                     LlmConfiguredModel.create(providerConfigId, trimmedModelId, orderNumber)
                 } else {
