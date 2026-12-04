@@ -69,8 +69,19 @@ class AutomaticSyncSignInTest {
     )
 
     @Test
-    fun openPassDuringActivityRecreationSignsInSilentlyWithoutDialog() = runBlocking {
-        assertNull("re-creation: no current activity", CurrentActivityHolder.currentActivity)
+    fun openPassDuringActivityRecreationSignsInSilentlyWithoutDialog() {
+        // Re-creation: no current activity. Set explicitly, whatever an earlier test in this JVM left behind.
+        val saved = CurrentActivityHolder.liveActivitiesForTest()
+        CurrentActivityHolder.forgetActivitiesForTest()
+        try {
+            assertNull(CurrentActivityHolder.currentActivity)
+            openPassSignsInSilently()
+        } finally {
+            CurrentActivityHolder.restoreActivitiesForTest(saved)
+        }
+    }
+
+    private fun openPassSignsInSilently() = runBlocking {
         val policy = androidAutomaticSyncPolicy({ cloudSync }, syncEnabled = { true })
         val shown = java.util.concurrent.CopyOnWriteArrayList<AppDialogRequest>()
         val watcher = launch(Dispatchers.Unconfined) { dialogs.pending.collect { it?.let { d -> shown += d.request } } }

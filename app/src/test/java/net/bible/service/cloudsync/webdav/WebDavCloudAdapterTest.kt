@@ -82,6 +82,9 @@ class WebDavCloudAdapterTest {
         val a = adapter(password = "bad")
         val e = runCatching { a.signIn() }.exceptionOrNull()
         assertEquals("WRONG_CREDENTIALS", e?.message)
+        // Only the user can fix it: CloudSync reports it quietly from an automatic pass too (#4266 review).
+        assertTrue("was $e", e is net.bible.service.cloudsync.CloudSyncUserFacingException &&
+            e.requiresReconnect)
         assertFalse(a.signedIn)
     }
 

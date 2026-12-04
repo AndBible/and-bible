@@ -491,6 +491,72 @@ class CloudSyncSignOutTest {
         assertTrue(error.text!!.contains("Choose an account"), "$error")
     }
 
+    /**
+     * #4266 review: automatic passes run on every app open, network restore and 5-minute timer pass. While the user
+     * has not acted, the same sign-in failure must not raise a new error each time: once per failure streak, and a
+     * successful sign-in starts a new streak.
+     */
+    @Test fun backgroundSignInThatNeedsTheUserIsReportedOncePerStreak() = withFixture { f ->
+        f.adapter.loggedIn = false
+        f.adapter.onSignIn = { throw net.bible.service.cloudsync.drive.GoogleAuthRequiredException("Choose an account") }
+        assertEquals(1, messagesDuring { f.cloud.signIn(background = true) }.size)
+        assertTrue(messagesDuring { f.cloud.signIn(background = true) }.isEmpty(), "the second failing pass must stay quiet")
+        // A transient failure in between neither ends the streak nor reports anything.
+        f.adapter.onSignIn = { throw okio.IOException("offline") }
+        assertTrue(messagesDuring { f.cloud.signIn(background = true) }.isEmpty())
+        f.adapter.onSignIn = { throw net.bible.service.cloudsync.drive.GoogleAuthRequiredException("Choose an account") }
+        assertTrue(messagesDuring { f.cloud.signIn(background = true) }.isEmpty())
+
+        f.adapter.onSignIn = { f.adapter.loggedIn = true; true }
+        assertEquals(true, f.cloud.signIn(background = true))
+        f.adapter.loggedIn = false
+        f.adapter.onSignIn = { throw net.bible.service.cloudsync.drive.GoogleAuthRequiredException("Choose an account") }
+        assertEquals(1, messagesDuring { f.cloud.signIn(background = true) }.size, "a success starts a new streak")
+    }
+
+    /** A repeat stays quiet, so a manual sign-in that waited on it must still tell the user it failed. */
+    @Test fun manualSignInWaitingOnAQuietRepeatStillReportsTheFailure() = withFixture { f ->
+        f.adapter.loggedIn = false
+        f.adapter.onSignIn = { throw net.bible.service.cloudsync.drive.GoogleAuthRequiredException("Choose an account") }
+        assertEquals(1, messagesDuring { f.cloud.signIn(background = true) }.size)
+        val release = CompletableDeferred<Unit>()
+        f.adapter.onSignIn = { release.await(); throw net.bible.service.cloudsync.drive.GoogleAuthRequiredException("Choose an account") }
+        val errors = messagesDuring {
+            val existing = async(start = CoroutineStart.UNDISPATCHED) { f.cloud.signIn(background = true) }
+            val manual = async(start = CoroutineStart.UNDISPATCHED) { f.cloud.signIn(background = false, waitForExisting = true) }
+            release.complete(Unit)
+            assertEquals(false, existing.await())
+            assertEquals(false, manual.await())
+        }
+        assertTrue(errors.single().let { !it.background && it.kind == net.bible.android.control.activity.ActivityKind.SYNC }, "$errors")
+    }
+
+    @Test fun signOutStartsANewBackgroundSignInStreak() = withFixture { f ->
+        f.adapter.loggedIn = false
+        f.adapter.onSignIn = { throw net.bible.service.cloudsync.drive.GoogleAuthRequiredException("Choose an account") }
+        assertEquals(1, messagesDuring { f.cloud.signIn(background = true) }.size)
+        f.cloud.signOut()
+        assertEquals(1, messagesDuring { f.cloud.signIn(background = true) }.size)
+    }
+
+    /**
+     * #4266 review: WebDAV wrong credentials and Nextcloud's https-required check throw
+     * [CloudSyncUserFacingException] with `requiresReconnect`; before automatic passes signed in in the background they
+     * showed the sign-in error dialog. They need the user like a Google consent does: one quiet error.
+     */
+    @Test fun backgroundSignInWithAReconnectFailureIsReportedQuietlyOnce() = withFixture { f ->
+        for (text in listOf("Wrong user name or password.", "The server address must start with https://")) {
+            f.cloud.signOut()
+            f.adapter.loggedIn = false
+            f.adapter.onSignIn = { throw CloudSyncUserFacingException(text, true) }
+            val error = messagesDuring { assertEquals(false, f.cloud.signIn(background = true)) }.single()
+            assertTrue(error.background && error.kind == net.bible.android.control.activity.ActivityKind.SYNC, "$error")
+            assertFalse(error.showReportButton, "$error")
+            assertTrue(error.text!!.contains(text), "$error")
+            assertTrue(messagesDuring { f.cloud.signIn(background = true) }.isEmpty(), "$text repeated")
+        }
+    }
+
     @Test fun backgroundSignInWithTransientFailureStaysSilent() = withFixture { f ->
         f.adapter.loggedIn = false
         f.adapter.onSignIn = { throw okio.IOException("offline") }

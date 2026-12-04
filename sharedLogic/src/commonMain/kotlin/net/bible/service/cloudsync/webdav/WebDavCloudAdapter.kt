@@ -79,7 +79,8 @@ class WebDavCloudAdapter(
                 state.certPin = CertPin(e.certificate.host, e.certificate.sha256)
                 trustedNow = true
             } catch (e: DavAuthException) {
-                throw Exception(ui.message(WebDavMessage.WRONG_CREDENTIALS), e)
+                // Only the user can fix it: an automatic pass reports it quietly, once (CloudSync.signIn, #4266).
+                throw CloudSyncUserFacingException(ui.message(WebDavMessage.WRONG_CREDENTIALS), requiresReconnect = true, cause = e)
             } catch (e: DavNotFoundException) {
                 throw Exception(ui.message(WebDavMessage.NOT_A_FOLDER), e)
             } catch (e: DavProtocolException) {
