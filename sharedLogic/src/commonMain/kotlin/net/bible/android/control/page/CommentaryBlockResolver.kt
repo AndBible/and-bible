@@ -61,6 +61,12 @@ interface CommentaryWalker {
     fun prev(verse: Verse): Verse?
     /** Comparison content for [verse], or null when it has no commentary entry. */
     fun render(verse: Verse): String?
+    /**
+     * Cheap sameness token for [verse]: two verses with equal non-null tokens are one linked entry.
+     * Used by [CommentaryBlockResolver.inSameBlock] on the UI thread, so implementations must not
+     * render; the default falls back to [render] (fine for in-memory walkers).
+     */
+    fun identity(verse: Verse): String? = render(verse)
 }
 
 /**
@@ -76,6 +82,11 @@ class CommentaryBlockResolver(private val walker: CommentaryWalker) {
     }
 
     private val cache = HashMap<Verse, String?>()
+    private val identityCache = HashMap<Verse, String?>()
+
+    private fun identity(verse: Verse): String? = identityCache.getOrPut(verse) {
+        try { walker.identity(verse) } catch (e: Exception) { null }
+    }
 
     /**
      * Renders [verse] to its comparison content, or null. A verse the module cannot render
@@ -120,18 +131,20 @@ class CommentaryBlockResolver(private val walker: CommentaryWalker) {
      * earlier to the later renders the same. Unlike [resolveBlock] this walks only the verses
      * between the two, so a chapter-long linked entry (a whole Psalm) is not cut short by the
      * expansion budget; the walk still gives up, answering false, after [MAX_SAME_BLOCK_STEPS].
+     * It compares [CommentaryWalker.identity] (the raw entry, like `Window.loadText`'s checksum),
+     * not rendered text, because it runs on the scroll path on the UI thread.
      */
     fun inSameBlock(a: Verse, b: Verse): Boolean {
         if (a.versification != b.versification) return false
         val (from, to) = if (a.ordinal <= b.ordinal) a to b else b to a
-        val content = render(from) ?: return false
-        if (render(to) != content) return false
+        val content = identity(from) ?: return false
+        if (identity(to) != content) return false
         var v = from
         var steps = 0
         while (v.ordinal < to.ordinal) {
             if (steps++ >= MAX_SAME_BLOCK_STEPS) return false
             v = walker.next(v) ?: return false
-            if (render(v) != content) return false
+            if (identity(v) != content) return false
         }
         return true
     }
@@ -165,4 +178,6 @@ class SwordCommentaryWalker(
     override fun prev(verse: Verse): Verse? =
         try { bibleTraverser.getPrevVerse(book, verse).takeIf { it.ordinal < verse.ordinal } } catch (e: Exception) { null }
     override fun render(verse: Verse): String? = renderComparable(book, verse)
+    /** The raw stored entry: a read of the module data, no OSIS conversion or kdom parse. Linked verses read equal. */
+    override fun identity(verse: Verse): String? = book.getRawText(verse).takeIf { it.isNotBlank() }
 }

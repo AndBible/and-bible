@@ -170,11 +170,7 @@ open class CurrentCommentaryPage internal constructor(
             document === this.document && verse.versification == start.versification &&
                 verse.ordinal in start.ordinal..end.ordinal
     }
-    /** The last check that found two verses in different blocks: its document and both verses. */
-    private data class DifferentBlockCheck(val document: Book, val reported: Verse, val current: Verse)
-
     private var confirmedBlockSpan: ConfirmedBlockSpan? = null
-    private var lastDifferentBlockCheck: DifferentBlockCheck? = null
 
     /**
      * Besides an `annotateRef` range containing the current verse ([VersePage.isAtSameLocationAs], #3866), a
@@ -186,8 +182,9 @@ open class CurrentCommentaryPage internal constructor(
      * report of that document would otherwise move the page back to the load verse and drag synced Bible windows
      * with it (#4270).
      *
-     * This runs on the scroll path, so answers are remembered: the span already confirmed as one block answers
-     * without rendering, and the last "different blocks" answer is not walked again on the next report.
+     * This runs on the scroll path (UI thread), so the check compares raw entries, not rendered text, and the span
+     * already confirmed as one block answers without any read. A "different blocks" answer needs no memo: the
+     * caller then moves the page to the reported verse, and the next report of it returns before this is asked.
      */
     override fun isAtSameLocationAs(key: Key): Boolean {
         if (super.isAtSameLocationAs(key)) return true
@@ -197,9 +194,9 @@ open class CurrentCommentaryPage internal constructor(
         } catch (e: Exception) {
             return false
         }
-        val span = confirmedBlockSpan
+        val span = confirmedBlockSpan?.takeIf { it.document === document }
+        if (span == null) confirmedBlockSpan = null
         if (span != null && span.covers(document, reported) && span.covers(document, current)) return true
-        if (lastDifferentBlockCheck == DifferentBlockCheck(document, reported, current)) return false
 
         val (from, to) = if (reported.ordinal <= current.ordinal) reported to current else current to reported
         val same = blockResolver(document)?.inSameBlock(from, to) ?: false
@@ -215,9 +212,6 @@ open class CurrentCommentaryPage internal constructor(
                     if (to.ordinal > span.end.ordinal) to else span.end,
                 )
             } else ConfirmedBlockSpan(document, from, to)
-            lastDifferentBlockCheck = null
-        } else {
-            lastDifferentBlockCheck = DifferentBlockCheck(document, reported, current)
         }
         return same
     }

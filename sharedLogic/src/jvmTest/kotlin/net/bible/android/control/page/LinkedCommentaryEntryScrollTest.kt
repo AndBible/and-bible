@@ -156,6 +156,16 @@ class LinkedCommentaryEntryScrollTest {
         assertEquals("Ps.35.1", page.key?.getOsisRef())
     }
 
+    /** The scroll path compares raw entries: linked verses read equal, other entries, empty verses do not. */
+    @Test fun swordWalkerIdentityIsTheRawLinkedEntry() {
+        val walker = SwordCommentaryWalker(book as org.crosswire.jsword.book.basic.AbstractPassageBook, BibleTraverser(blank()))
+        val first = walker.identity(ps(33, 1))
+        assertTrue(first != null && first.contains("whole psalm"))
+        assertEquals(first, walker.identity(ps(33, 22)))
+        assertTrue(first != walker.identity(ps(34, 1)))
+        assertEquals(null, walker.identity(ps(35, 2)))
+    }
+
     /** A RawCom module: `ot` holds the entries, `ot.vss` one (offset, size) pair per OT ordinal; linked = same pair. */
     private fun writeCommentary() {
         File(dir, "mods.d").mkdirs()

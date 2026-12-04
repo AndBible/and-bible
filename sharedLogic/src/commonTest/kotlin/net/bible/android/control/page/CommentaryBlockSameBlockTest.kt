@@ -21,6 +21,7 @@ import org.crosswire.jsword.passage.Verse
 import org.crosswire.jsword.versification.BibleBook
 import org.crosswire.jsword.versification.system.Versifications
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -86,5 +87,33 @@ class CommentaryBlockSameBlockTest {
         val walker = ListWalker(vs) { "No comment on this verse." }
         assertFalse(CommentaryBlockResolver(walker).inSameBlock(vs.first(), vs.last()))
         assertTrue(walker.renders < 300, "rendered ${walker.renders} verses")
+    }
+
+    /** A walker whose `render` is the expensive operation and `identity` the cheap one, counting both. */
+    private class CostlyWalker(private val verses: List<Verse>, private val entry: (Verse) -> String?) : CommentaryWalker {
+        var renders = 0
+        var identities = 0
+        override fun next(verse: Verse): Verse? = verses.getOrNull(verses.indexOf(verse) + 1)
+        override fun prev(verse: Verse): Verse? = verses.indexOf(verse).let { if (it > 0) verses[it - 1] else null }
+        override fun render(verse: Verse): String? { renders++; return entry(verse) }
+        override fun identity(verse: Verse): String? { identities++; return entry(verse) }
+    }
+
+    /** The scroll path must not render (read, write XML, parse) per verse: Ps 119 is 176 of them on the UI thread. */
+    @Test fun sameBlockCheckNeverRenders() {
+        val vs = psalm(119)
+        val walker = CostlyWalker(vs) { "Psalm 119" }
+        assertTrue(CommentaryBlockResolver(walker).inSameBlock(vs.last(), vs.first()))
+        assertEquals(0, walker.renders)
+        assertEquals(vs.size, walker.identities)
+    }
+
+    /** Navigation still compares rendered content. */
+    @Test fun resolveBlockStillRenders() {
+        val vs = psalm(33)
+        val walker = CostlyWalker(vs) { "Psalm 33" }
+        CommentaryBlockResolver(walker).resolveBlock(vs[3])
+        assertTrue(walker.renders > 0)
+        assertEquals(0, walker.identities)
     }
 }
