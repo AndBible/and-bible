@@ -56,7 +56,7 @@ class GoogleDriveAdapterProviderTest {
         playServicesStatus = { playStatus },
         secrets = { secrets },
         browser = { BrowserDriveAdapterProvider(secrets, google.http, google.browser) },
-        playAuth = { lostAuth },
+        playAuth = { _ -> lostAuth },
     )
 
     @Test fun playProviderUsesBrowserWhenPlayServicesMissing() {
@@ -110,5 +110,18 @@ class GoogleDriveAdapterProviderTest {
         } finally {
             prefs.edit().apply { if (oldAccount == null) remove("cloud_sync_last_account") else putString("cloud_sync_last_account", oldAccount) }.commit()
         }
+    }
+
+    // #4266: the background adapter's Play sign-in is the silent one (no activity, no chooser or consent sheet)
+    @Test fun backgroundPlayAdapterSignsInNonInteractively() {
+        val asked = mutableListOf<Boolean>()
+        val provider = GoogleDriveAdapterProvider(
+            playServicesStatus = { ConnectionResult.SUCCESS },
+            secrets = { secrets },
+            playAuth = { interactive -> asked += interactive; lostAuth },
+        )
+        provider.create()
+        provider.createForBackground()
+        assertEquals(listOf(true, false), asked)
     }
 }

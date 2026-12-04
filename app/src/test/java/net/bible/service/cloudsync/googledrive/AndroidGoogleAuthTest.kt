@@ -101,8 +101,8 @@ class AndroidGoogleAuthTest {
 
     private fun apiError(code: Int): () -> DriveAuthorization = { throw ApiException(Status(code)) }
 
-    private fun auth(fake: FakeAuthorizer, resultCode: Int = Activity.RESULT_OK) =
-        AndroidGoogleAuth(fake) { _, intent -> launched += intent; ActivityResult(resultCode, Intent()) }
+    private fun auth(fake: FakeAuthorizer, resultCode: Int = Activity.RESULT_OK, interactive: Boolean = true) =
+        AndroidGoogleAuth(fake, { _, intent -> launched += intent; ActivityResult(resultCode, Intent()) }, interactive)
 
     /** Runs [block] with a resumed [ActivityBase] as the current activity (interactive sign-in). */
     private fun <T> withActivity(block: suspend () -> T): T {
@@ -349,5 +349,32 @@ class AndroidGoogleAuthTest {
         assertEquals("tok-2", runBlocking { auth.accessToken() })
         assertEquals(listOf("tok-1", "tok-2"), fake.lookups)
         assertEquals("later@example.com", storedAccountName())
+    }
+
+    // #4266: the automatic (background) sign-in must work while no activity is current (activity re-creation)
+    @Test fun backgroundSignInWithoutActivityUsesStoredGrantSilently() = runBlocking {
+        storeAccount("stored@example.com")
+        val fake = FakeAuthorizer(granted("tok", account = "stored@example.com"))
+        val auth = auth(fake, interactive = false)
+        assertTrue(auth.signIn())
+        assertTrue(auth.signedIn)
+        assertEquals(Account("stored@example.com", "com.google"), fake.requested.single())
+        assertTrue("no chooser or consent sheet", launched.isEmpty())
+    }
+
+    @Test fun backgroundSignInNeedingConsentFailsWithoutUiAndKeepsAccount() {
+        storeAccount("stored@example.com")
+        val auth = auth(FakeAuthorizer(needsResolution()), interactive = false)
+        assertFalse(withActivity { auth.signIn() })
+        assertTrue("background never shows UI, even with an activity", launched.isEmpty())
+        assertFalse(auth.signedIn)
+        assertEquals("stored@example.com", storedAccountName())
+    }
+
+    @Test fun backgroundSignInWithLostGrantFailsWithoutForgettingAccount() = runBlocking {
+        storeAccount("stored@example.com")
+        val auth = auth(FakeAuthorizer(apiError(CommonStatusCodes.SIGN_IN_REQUIRED)), interactive = false)
+        assertFalse(auth.signIn())
+        assertEquals("a background pass decides nothing for the user", "stored@example.com", storedAccountName())
     }
 }

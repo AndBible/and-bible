@@ -165,15 +165,18 @@ private fun Account.asGoogleAccount() = if (type == GOOGLE_ACCOUNT_TYPE) this el
  * format the old One Tap sign-in used), so an upgraded install asks Play services for that account and gets its
  * existing grant without any prompt. Lives in `googledrive/` so the F-Droid exclusion removes it with the rest.
  *
- * Interactive authorization ([signIn]) may launch Play services' chooser/consent sheet; background token requests
+ * Interactive authorization ([signIn] of an `interactive` instance) may launch Play services' chooser/consent sheet; the
+ * background instance's [signIn] and all token requests
  * ([accessToken]) never do: a grant that needs the user is [GoogleAuthRequiredException], a transient Play services
  * or network failure is a plain [IOException] (retried, the sign-in is kept).
  */
 class AndroidGoogleAuth internal constructor(
     private val authorizer: DriveAuthorizer,
     private val launchResolution: suspend (ActivityBase, PendingIntent) -> ActivityResult,
+    private val interactive: Boolean = true,
 ) : GoogleAuth {
-    constructor() : this(PlayServicesDriveAuthorizer(), { activity, intent -> activity.awaitPendingIntent(intent) })
+    constructor(interactive: Boolean = true) :
+        this(PlayServicesDriveAuthorizer(), { activity, intent -> activity.awaitPendingIntent(intent) }, interactive)
 
     @Volatile private var account: Account? = null
     @Volatile private var authorized = false
@@ -232,17 +235,26 @@ class AndroidGoogleAuth internal constructor(
         authorized = true
     }
 
+    /**
+     * Interactive ([interactive]): needs a current activity, may show Play services' chooser / consent sheet, and forgets
+     * an account Play services rejects. Background (`interactive = false`, the automatic sync passes, #4266): needs no
+     * activity, never shows UI and never forgets the account; a grant that needs the user just fails the sign-in.
+     */
     override suspend fun signIn(): Boolean = withContext(Dispatchers.IO) {
-        val activity = CurrentActivityHolder.currentActivity ?: return@withContext false
-        Log.i(TAG, "Authorizing Google Drive")
+        val activity = if (interactive) CurrentActivityHolder.currentActivity ?: return@withContext false else null
+        Log.i(TAG, "Authorizing Google Drive (interactive=$interactive)")
         var requested = lastAccount
         val first = try {
             authorizer.authorize(requested)
         } catch (e: ApiException) {
             when {
                 // The stored account may be gone from the device: let Play services offer the chooser once.
-                e.needsSignIn && requested != null -> null
-                e.needsSignIn -> { Log.e(TAG, "Authorization failed", e); forget(); return@withContext false }
+                e.needsSignIn && requested != null && interactive -> null
+                e.needsSignIn -> {
+                    Log.e(TAG, "Authorization failed", e)
+                    if (interactive) forget()
+                    return@withContext false
+                }
                 // Transient: keep a known account (do not log out because of this), else the sign-in cannot start.
                 requested != null -> { account = requested; authorized = true; return@withContext true }
                 else -> throw IOException("Google Play services unavailable: ${e.message}", e)
@@ -262,8 +274,13 @@ class AndroidGoogleAuth internal constructor(
         }
         val granted = when (outcome) {
             is DriveAuthorization.Granted -> outcome
-            is DriveAuthorization.NeedsResolution -> resolve(activity, outcome.pendingIntent)
-                ?: return@withContext false
+            is DriveAuthorization.NeedsResolution -> {
+                if (activity == null) {
+                    Log.i(TAG, "Google Drive needs the user's consent; a background sign-in does not ask")
+                    return@withContext false
+                }
+                resolve(activity, outcome.pendingIntent) ?: return@withContext false
+            }
         }
         remember(granted, requested)
         return@withContext true

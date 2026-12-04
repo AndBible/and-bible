@@ -32,12 +32,13 @@ class GoogleDriveAdapterProvider(
     },
     private val secrets: () -> SecretStore = { KoinJavaComponent.get(SecretStore::class.java) },
     private val browser: () -> DriveAdapterProvider = { BrowserDriveAdapterProvider() },
-    private val playAuth: () -> GoogleAuth = { AndroidGoogleAuth() },
+    /** The Play services sign-in; `interactive = false` for the background adapter (never prompts, #4266). */
+    private val playAuth: (interactive: Boolean) -> GoogleAuth = { AndroidGoogleAuth(it) },
 ) : DriveAdapterProvider {
-    override fun create(): CloudAdapter = if (useBrowser()) browser().create() else createRest(playAuth(), sharedClient)
+    override fun create(): CloudAdapter = if (useBrowser()) browser().create() else createRest(playAuth(true), sharedClient)
 
     override fun createForBackground(): CloudAdapter =
-        if (useBrowser()) browser().createForBackground() else createRest(playAuth(), sharedClient)
+        if (useBrowser()) browser().createForBackground() else createRest(playAuth(false), sharedClient)
 
     internal fun choice(): DriveAuthChoice {
         val status = playServicesStatus()

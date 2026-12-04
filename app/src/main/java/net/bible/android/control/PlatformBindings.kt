@@ -100,18 +100,7 @@ fun buildPlatformBindings() = module {
         val ports = get<net.bible.service.cloudsync.SyncNowPorts>()
         val koin = getKoin()
         fun cloudSync() = koin.get<net.bible.service.cloudsync.CloudSync>()
-        val policy = net.bible.service.cloudsync.BackgroundSyncPolicy(
-            syncEnabled = { CommonUtils.isCloudSyncEnabled },
-            replacing = { net.bible.service.db.DatabaseContainer.replacing },
-            intervalSeconds = {
-                CommonUtils.settings.getLong("cloud_sync_interval", net.bible.service.cloudsync.DEFAULT_CLOUD_SYNC_INTERVAL_SECONDS)
-            },
-            lastSynchronizedMs = { CommonUtils.settings.getLong("globalLastSynchronized", 0L) },
-            nowMs = System::currentTimeMillis,
-            signedIn = { cloudSync().signedIn },
-            signIn = { cloudSync().signIn() },
-            startSync = { cloudSync().start() },
-        )
+        val policy = androidAutomaticSyncPolicy(::cloudSync)
         net.bible.service.cloudsync.SyncTriggerDriver(
             policy = policy,
             scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO),
@@ -197,3 +186,24 @@ fun buildPlatformBindings() = module {
     }
     single<net.bible.sharedlogic.platform.DistributedPlanCatalog> { net.bible.android.platform.AndroidDistributedPlanCatalog() }
 }
+
+/**
+ * The policy of Android's automatic sync passes (open, interval, network restore; [net.bible.service.cloudsync.SyncTriggerDriver]).
+ * Nobody asked for these passes, so they sign in like iOS and desktop do: in the background, silently, with no
+ * sign-in-failed dialog. Only a user action (Sync now, the sync settings) may prompt or report a failed sign-in (#4266).
+ */
+internal fun androidAutomaticSyncPolicy(
+    cloudSync: () -> net.bible.service.cloudsync.CloudSync,
+    syncEnabled: () -> Boolean = { CommonUtils.isCloudSyncEnabled },
+) = net.bible.service.cloudsync.BackgroundSyncPolicy(
+    syncEnabled = syncEnabled,
+    replacing = { net.bible.service.db.DatabaseContainer.replacing },
+    intervalSeconds = {
+        CommonUtils.settings.getLong("cloud_sync_interval", net.bible.service.cloudsync.DEFAULT_CLOUD_SYNC_INTERVAL_SECONDS)
+    },
+    lastSynchronizedMs = { CommonUtils.settings.getLong("globalLastSynchronized", 0L) },
+    nowMs = System::currentTimeMillis,
+    signedIn = { cloudSync().signedIn },
+    signIn = { cloudSync().signIn(background = true) },
+    startSync = { cloudSync().start() },
+)
