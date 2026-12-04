@@ -158,7 +158,8 @@ class SyncTriggerDriver(
         stopTimer()
         if (again) return synchronized(lock) { leaveJob } ?: latestPass?.job ?: Job().apply { complete() }
         val pass = if (leaveHandOff != null) {
-            if (!policy.canRun() || !networkAvailable() || !policy.isSignedIn()) {
+            skipReason(requireSignedIn = true)?.let { reason ->
+                if (reason != SYNC_DISABLED) Log.i(TAG, "Leave sync skipped: $reason")
                 return Job().apply { complete() }
             }
             leaveHandOff.invoke()?.let { job ->
@@ -289,11 +290,25 @@ class SyncTriggerDriver(
         return pass
     }
 
+    /**
+     * The first condition that stops a pass, or null. Callers log it so a skipped sync says why (#4272), except
+     * [SYNC_DISABLED]: most users never turn sync on, and every open and leave would log it.
+     */
+    private fun skipReason(requireSignedIn: Boolean): String? = policy.cannotRunReason() ?: when {
+        !networkAvailable() -> "no network"
+        requireSignedIn && !policy.isSignedIn() -> "not signed in"
+        else -> null
+    }
+
     private suspend fun runPass(pass: Pass) {
         try {
             passWrapper(pass) {
                 pass.markRan()
-                if (!policy.canRun() || !networkAvailable()) return@passWrapper
+                skipReason(requireSignedIn = false)?.let { reason ->
+                    // The timer retries every minute while offline: not worth a log line each time.
+                    if (pass.trigger != SyncTrigger.Timer && reason != SYNC_DISABLED) Log.i(TAG, "${pass.trigger} sync skipped: $reason")
+                    return@passWrapper
+                }
                 val start = policy.now()
                 lastPassStartMs.value = start
                 lastPassMarkMs.value = start

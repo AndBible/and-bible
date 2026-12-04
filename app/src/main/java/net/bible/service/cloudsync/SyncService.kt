@@ -45,8 +45,24 @@ private const val SYNC_NOTIFICATION_ID=2
 const val SYNC_NOTIFICATION_CHANNEL="sync-notifications"
 private const val WAKELOCK_TAG = "andbible:sync-wakelock"
 
-internal fun leaveEligible(ports: SyncNowPorts, signedIn: Boolean = true) =
-    CommonUtils.isCloudSyncEnabled && ports.networkAvailable() && signedIn && !net.bible.service.db.DatabaseContainer.replacing
+/** The first condition that stops a leave sync pass, or null when the pass may run. */
+internal fun leaveSkipReason(ports: SyncNowPorts, signedIn: Boolean = true): String? = when {
+    !CommonUtils.isCloudSyncEnabled -> "sync disabled"
+    !ports.networkAvailable() -> "no network"
+    !signedIn -> "not signed in"
+    net.bible.service.db.DatabaseContainer.replacing -> "database replacement in progress"
+    else -> null
+}
+
+/**
+ * Whether a leave sync pass may run. A refusal is logged with its reason (#4272): a screen-off pass that never reached
+ * the sync engine left no trace in bug reports.
+ */
+internal fun leaveEligible(ports: SyncNowPorts, signedIn: Boolean = true, stage: String = "before workspace save"): Boolean {
+    val reason = leaveSkipReason(ports, signedIn) ?: return true
+    Log.i("DeviceSync", "Leave sync skipped ($stage): $reason")
+    return false
+}
 
 /** Leave sync must not apply remote rows while the independent onPause save is still pending. */
 internal suspend fun awaitLeaveWorkspacePersisted(ports: SyncNowPorts): Boolean {
@@ -111,7 +127,10 @@ class SyncService: Service() {
                         userInitiated = request == Request.Interactive,
                         leave = request == Request.Leave,
                     )
-                } else stop()
+                } else {
+                    Log.i(TAG, "Leave wake-up without a pending request")
+                    stop()
+                }
             }
             else -> {
                 Log.w(TAG, "Unknown command $intent ${intent?.action}")
@@ -179,7 +198,7 @@ class SyncService: Service() {
                         if (interactive && !cloudSync.signedIn && cloudSync.signIn(waitForExisting = true) != true) {
                             // A cancelled or failed sign-in must not start a sync pass.
                         } else if (!isLeave || leaveEligible(ports, cloudSync.signedIn)) {
-                            if (!isLeave || (awaitLeaveWorkspacePersisted(ports) && leaveEligible(ports, cloudSync.signedIn))) {
+                            if (!isLeave || (awaitLeaveWorkspacePersisted(ports) && leaveEligible(ports, cloudSync.signedIn, "after workspace save"))) {
                                 jobStarted = true
                                 succeeded = runDatabaseSyncJob(cloudSync, settings, allowInteraction = !isLeave, backgroundErrors = isLeave || !interactive, reportTransportErrors = !isLeave && interactive)
                             }
