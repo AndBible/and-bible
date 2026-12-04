@@ -58,10 +58,15 @@ class UnavailableSyncAdapterTest {
         var scheduled = 0
         var transfers = 0
         var loggedIn = true
-        val adapter = stub<CloudAdapter> { name, _ -> when (name) {
-            "getSignedIn", "signIn" -> loggedIn
+        /** Thrown by the adapter's sign-in when set (a Proxy would wrap a checked exception). */
+        var signInFailure: Exception? = null
+        val adapter = object : CloudAdapter by stub<CloudAdapter>({ name, _ -> when (name) {
+            "getSignedIn" -> loggedIn
             else -> null
-        } }
+        } }) {
+            override val signedIn: Boolean get() = loggedIn
+            override suspend fun signIn(): Boolean { signInFailure?.let { throw it }; return loggedIn }
+        }
         val factory = object : CloudAdapterFactory {
             override val available = listOf("NEXT_CLOUD", "WEBDAV")
             override fun displayName(id: String) = id
@@ -78,6 +83,36 @@ class UnavailableSyncAdapterTest {
             provider, starter, platform, strings, env, {},
         )
         override fun close() = scope.cancel()
+    }
+
+    private suspend fun errorsDuring(block: suspend () -> Unit): List<net.bible.android.control.event.UserMessage.ErrorNotification> {
+        val messages = mutableListOf<net.bible.android.control.event.UserMessage>()
+        val subscription = net.bible.android.control.event.UserMessages.messages.subscribe { messages += it }
+        try { block() } finally { subscription.cancel() }
+        return messages.filterIsInstance<net.bible.android.control.event.UserMessage.ErrorNotification>()
+    }
+
+    /**
+     * #4266 follow-up: after the user typed a new password (server, user name, folder) or chose another backend in the
+     * sync settings, a value that is still wrong must be reported again by the next automatic pass.
+     */
+    @Test fun credentialOrAdapterChangeInSettingsEndsTheBackgroundFailureStreak() = runBlocking {
+        Fixture("NEXT_CLOUD").use { f ->
+            f.loggedIn = false
+            f.signInFailure = CloudSyncUserFacingException("Wrong username or password.", true)
+            val service = f.service(stub { name, _ -> if (name == "isValidUrl") true else null })
+            assertEquals(1, errorsDuring { f.cloud.signIn(background = true) }.size)
+            assertTrue(errorsDuring { f.cloud.signIn(background = true) }.isEmpty(), "a repeat stays quiet")
+            for (key in listOf("cloud_sync_password", "cloud_sync_username", "cloud_sync_folder_path")) {
+                assertTrue(service.setText(key, "changed"))
+                assertEquals(1, errorsDuring { f.cloud.signIn(background = true) }.size, "after changing $key")
+            }
+            assertTrue(service.setText("cloud_sync_server_url", "https://example.org"))
+            assertEquals(1, errorsDuring { f.cloud.signIn(background = true) }.size, "after changing the server")
+            service.setAdapter("WEBDAV")
+            assertEquals(1, errorsDuring { f.cloud.signIn(background = true) }.size, "after choosing another backend")
+            assertTrue(errorsDuring { f.cloud.signIn(background = true) }.isEmpty(), "then quiet again")
+        }
     }
 
     @Test fun unavailableOrUnknownStoredAdapterDoesNotCreateForegroundOrBackgroundAdapter() = runBlocking {

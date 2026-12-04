@@ -103,7 +103,10 @@ class CloudSync(
         // An unavailable saved backend is disabled, never replaced by a different account/backend.
         get() = adapters.effectiveAdapterId(settings)
         set(value) {
-            if (value != adapterId) _adapter = null
+            if (value != adapterId) {
+                _adapter = null
+                endSignInFailureStreak()
+            }
             settings.setString("sync_adapter", value)
         }
     /** Fixes the backend before the first category is enabled (see [pinAdapterOnEnable]). */
@@ -182,10 +185,17 @@ class CloudSync(
     /**
      * Whether the current streak of background sign-in failures that need the user already reported its error.
      * Automatic passes run on every app open, network restore and timer pass: one error per streak, not one per pass
-     * (on Android each would be a system notification). A successful sign-in or a sign-out ends the streak. Kept in
-     * memory only: a new process reports a lasting failure once more.
+     * (on Android each would be a system notification). A foreground failure that needs the user starts the streak too
+     * (its dialog already told them). A successful sign-in, a sign-out, a backend change or [endSignInFailureStreak]
+     * ends it. Kept in memory only: a new process reports a lasting failure once more.
      */
     @kotlin.concurrent.Volatile private var backgroundSignInFailureReported = false
+    /**
+     * Ends the background sign-in failure streak, so the next automatic pass that still fails reports it again. Called
+     * when the user changes what the sign-in uses (server, user name, password, folder); [adapterId] calls it for a
+     * backend change.
+     */
+    fun endSignInFailureStreak() { backgroundSignInFailureReported = false }
     suspend fun signIn(background: Boolean = false, onForegroundFailure: (String) -> Unit = {}, waitForExisting: Boolean = false): Boolean? {
         if (!adapterAvailable) return false
         if (!signInMutex.tryLock()) {
@@ -236,6 +246,8 @@ class CloudSync(
             if (succeeded) backgroundSignInFailureReported = false
             firstOfStreak = background && needsUser && !backgroundSignInFailureReported
             if (firstOfStreak) backgroundSignInFailureReported = true
+            // A foreground failure is shown in its dialog: the next automatic pass must not repeat it.
+            if (!background && needsUser) backgroundSignInFailureReported = true
             // A repeat of the streak says nothing: a foreground caller waiting on it must still tell the user.
             lastSignInFailureReported = !background || cancelledByUser || aborted || firstOfStreak
             signInMutex.unlock()
