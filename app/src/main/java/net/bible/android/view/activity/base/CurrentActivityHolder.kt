@@ -64,6 +64,13 @@ object CurrentActivityHolder {
         currentActivityState.value = null to false
     }
 
+    /** Puts back activities saved with [liveActivitiesForTest] after [forgetActivitiesForTest], without activation side effects. */
+    @VisibleForTesting fun restoreActivitiesForTest(saved: List<ActivityBase>) {
+        activities.clear()
+        activities.addAll(saved)
+        publishCurrentActivity()
+    }
+
     /** Activities a finished test left activated. Reset joins their owners before closing the database. */
     @VisibleForTesting fun liveActivitiesForTest(): List<ActivityBase> = activities.toList()
 

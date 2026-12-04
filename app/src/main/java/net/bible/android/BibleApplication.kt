@@ -93,6 +93,7 @@ object MyLocaleProvider: net.bible.service.sword.OverridableLocaleProvider {
 
 private const val ERROR_NOTIFICATION_CHANNEL = "generic-notifications"
 private const val GENERIC_NOTIFICATION_ID=3
+private const val SYNC_ERROR_REQUEST_CODE = 4266
 const val AI_AGENT_NOTIFICATION_CHANNEL = "ai-agent-notifications"
 
 /** Main AndBible application singleton object
@@ -303,9 +304,23 @@ open class BibleApplication : Application() {
         }
 
         builder.setSmallIcon(R.drawable.ic_ichtys)
+        syncErrorContentIntent(message)?.let { builder.setContentIntent(it).setAutoCancel(true) }
 
         val notification = builder.build()
         notificationManager.notify(GENERIC_NOTIFICATION_ID, notification)
+    }
+
+    /**
+     * A sync error notification opens the sync settings when tapped: that is where the user fixes a sign-in that needs
+     * them (#4266). Other errors keep no content intent.
+     */
+    @androidx.annotation.VisibleForTesting
+    internal fun syncErrorContentIntent(message: UserMessage.ErrorNotification): PendingIntent? {
+        if (message.kind != net.bible.android.control.activity.ActivityKind.SYNC) return null
+        val intent = net.bible.android.view.ScreenLauncher.intentFor(this, net.bible.android.view.Screen.SyncSettings)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        return PendingIntent.getActivity(this, SYNC_ERROR_REQUEST_CODE, intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
     }
 
     var sqliteVersion = ""

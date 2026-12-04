@@ -179,6 +179,12 @@ class CloudSync(
     @kotlin.concurrent.Volatile private var signInDone: kotlinx.coroutines.CompletableDeferred<Unit>? = null
     /** Whether the last sign-in that failed already told the user (a foreground dialog, or a cancel); false only for a genuine background failure. */
     @kotlin.concurrent.Volatile private var lastSignInFailureReported = true
+    /**
+     * Whether the current streak of background sign-in failures that need the user already reported its error.
+     * Automatic passes run on every app open, network restore and timer pass: one error per streak, not one per pass
+     * (on Android each would be a system notification). A successful sign-in or a sign-out ends the streak.
+     */
+    @kotlin.concurrent.Volatile private var backgroundSignInFailureReported = false
     suspend fun signIn(background: Boolean = false, onForegroundFailure: (String) -> Unit = {}, waitForExisting: Boolean = false): Boolean? {
         if (!adapterAvailable) return false
         if (!signInMutex.tryLock()) {
@@ -196,6 +202,8 @@ class CloudSync(
         var aborted = false
         // Only the user can fix it (consent, a lost or unusable account): a background pass still tells them, quietly (#4266).
         var needsUser = false
+        // This background failure needs the user and starts a failure streak: the one that reports it.
+        var firstOfStreak = false
         val success = try {
             // #4102 one-time pin. Here and not in the constructor: Koin builds CloudSync on Main during startup
             // (BackupControl), where reading settings cold-opens the database (CoreModuleResolveTest). Every sync
@@ -216,21 +224,31 @@ class CloudSync(
                 // Logged always: a background pass shows nothing for a failed sign-in, so the log is its only trace (#4031).
                 Log.e(TAG, "Sync sign-in failed (background=$background): ${e::class.simpleName}: ${e.message}", e)
                 errorMessage = e.message
-                needsUser = e is net.bible.service.cloudsync.drive.GoogleAuthRequiredException
+                // A Google grant only the user can give (#4267), WebDAV wrong credentials, Nextcloud's https requirement.
+                needsUser = e is net.bible.service.cloudsync.drive.GoogleAuthRequiredException ||
+                    (e is CloudSyncUserFacingException && e.requiresReconnect)
                 false
             }.also { if (!it) _adapter = null }
         } finally {
-            lastSignInFailureReported = !background || cancelledByUser || aborted || needsUser
+            firstOfStreak = background && needsUser && !backgroundSignInFailureReported
+            if (firstOfStreak) backgroundSignInFailureReported = true
+            // A repeat of the streak says nothing: a foreground caller waiting on it must still tell the user.
+            lastSignInFailureReported = !background || cancelledByUser || aborted || firstOfStreak
             signInMutex.unlock()
             done.complete(Unit)
         }
+        if (success) backgroundSignInFailureReported = false
         if(!success) {
             if (errorMessage == null) Log.w(TAG, "Sync sign-in did not succeed (background=$background, cancelled by user=$cancelledByUser)")
             if (background && needsUser) {
-                // No dialog for a pass nobody started; a failed sync item, which leads to the sync settings.
-                val lead = strings.signInFailedLead
-                UserMessages.errorNotification(if (errorMessage.isNullOrBlank()) lead else "$lead $errorMessage",
-                    showReportButton = false, background = true, kind = ActivityKind.SYNC)
+                if (!firstOfStreak) {
+                    Log.i(TAG, "Background sign-in still needs the user; already reported in this failure streak")
+                } else {
+                    // No dialog for a pass nobody started; a failed sync item, which leads to the sync settings.
+                    val lead = strings.signInFailedLead
+                    UserMessages.errorNotification(if (errorMessage.isNullOrBlank()) lead else "$lead $errorMessage",
+                        showReportButton = false, background = true, kind = ActivityKind.SYNC)
+                }
             }
             if (!background && !cancelledByUser) {
                 val lead = strings.signInFailedLead
@@ -245,6 +263,7 @@ class CloudSync(
         syncMutex.withLock {
             _adapter?.let { signOutOfProvider(it) }
             _adapter = null
+            backgroundSignInFailureReported = false
             // Stop any in-flight document transfers before wiping their state: they belong to the
             // account just disconnected. store() already returns null now (_adapter == null), so a
             // running drain would no-op anyway, but cancelling it promptly avoids a needless drain.
