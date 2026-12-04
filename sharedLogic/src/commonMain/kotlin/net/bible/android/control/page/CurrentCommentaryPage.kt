@@ -164,6 +164,37 @@ open class CurrentCommentaryPage internal constructor(
         return true
     }
 
+    /** The last [isAtSameLocationAs] block check: its document, both verses and the answer. */
+    private data class SameBlockCheck(val document: Book, val reported: Verse, val current: Verse, val same: Boolean)
+    private var lastSameBlockCheck: SameBlockCheck? = null
+
+    /**
+     * Besides an `annotateRef` range containing the current verse ([VersePage.isAtSameLocationAs], #3866), a
+     * reported verse is where the page already is when both are verses of one linked entry: a module without
+     * `annotateRef` stores a chapter-level entry (Calvin's Psalms) as one text linked to every verse of the chapter.
+     *
+     * The displayed document then carries the verse it was loaded at as its osisRef, and a window sync to another
+     * verse of the entry does not replace it (the reloaded text is the same, see `Window.loadText`). Each scroll
+     * report of that document would otherwise move the page back to the load verse and drag synced Bible windows
+     * with it (#4270).
+     */
+    override fun isAtSameLocationAs(key: Key): Boolean {
+        if (super.isAtSameLocationAs(key)) return true
+        val document = currentDocument ?: return false
+        val current = KeyUtil.getVerse(this.key)
+        val reported = try {
+            KeyUtil.getVerse(key).toV11n(versification)
+        } catch (e: Exception) {
+            return false
+        }
+        lastSameBlockCheck?.let {
+            if (it.document === document && it.reported == reported && it.current == current) return it.same
+        }
+        val same = blockResolver(document)?.inSameBlock(reported, current) ?: false
+        lastSameBlockCheck = SameBlockCheck(document, reported, current, same)
+        return same
+    }
+
     override fun commentaryRangeFor(key: Key, document: Book): CommentaryRangeInfo? {
         val resolver = blockResolver(document) ?: return null
         val verse = KeyUtil.getVerse(key)

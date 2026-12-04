@@ -71,6 +71,8 @@ interface CommentaryWalker {
 class CommentaryBlockResolver(private val walker: CommentaryWalker) {
     private companion object {
         const val MAX_BLOCK_COMPARISONS = 100
+        /** More than the longest chapter (Ps 119, 176 verses). */
+        const val MAX_SAME_BLOCK_STEPS = 200
     }
 
     private val cache = HashMap<Verse, String?>()
@@ -111,6 +113,27 @@ class CommentaryBlockResolver(private val walker: CommentaryWalker) {
             if (render(n) == content) end = n else break
         }
         return CommentaryBlock(start, end, content)
+    }
+
+    /**
+     * True when [a] and [b] are verses of one block: both have content and every verse from the
+     * earlier to the later renders the same. Unlike [resolveBlock] this walks only the verses
+     * between the two, so a chapter-long linked entry (a whole Psalm) is not cut short by the
+     * expansion budget; the walk still gives up, answering false, after [MAX_SAME_BLOCK_STEPS].
+     */
+    fun inSameBlock(a: Verse, b: Verse): Boolean {
+        if (a.versification != b.versification) return false
+        val (from, to) = if (a.ordinal <= b.ordinal) a to b else b to a
+        val content = render(from) ?: return false
+        if (render(to) != content) return false
+        var v = from
+        var steps = 0
+        while (v.ordinal < to.ordinal) {
+            if (steps++ >= MAX_SAME_BLOCK_STEPS) return false
+            v = walker.next(v) ?: return false
+            if (render(v) != content) return false
+        }
+        return true
     }
 
     /** Start verse of the next non-empty block after [blockEnd], or null at the end. */
