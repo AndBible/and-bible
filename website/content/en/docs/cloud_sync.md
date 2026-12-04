@@ -209,7 +209,9 @@ independently.
 - On Android, turning the screen off also starts a sync when synchronization is
     enabled, the device is online, and you are signed in. A synchronization
     notification stays visible while it finishes; no notification appears when
-    these conditions are not met. Set up and sign in to your cloud
+    these conditions are not met. If the network drops just as the screen turns
+    off, the sync waits a few seconds for it to come back; otherwise it runs the
+    next time you open the app. Set up and sign in to your cloud
     account while the app is open; leaving the app never opens a sign-in prompt.
     Your workspace is saved locally even when sync is disabled or you are offline.
 - On iPhone, iPad and Mac, iOS can also give *AndBible* time to sync in the
