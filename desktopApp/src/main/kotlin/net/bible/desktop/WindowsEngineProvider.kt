@@ -142,6 +142,7 @@ internal suspend fun DeferredWindowsEngine.initializeReportingFailure(
     renderer: String?,
     logPath: Path,
     strings: StringTable,
+    gpu: GpuSelection? = null,
     present: (title: String, message: String) -> Unit,
 ) {
     try {
@@ -149,7 +150,9 @@ internal suspend fun DeferredWindowsEngine.initializeReportingFailure(
     } catch (e: Throwable) {
         if (e is CancellationException && (!currentCoroutineContext().isActive || isClosed)) throw e
         val message = if (e is UnsupportedWindowsRendererException) {
-            strings.fmt("desktop_webview2_graphics_error", e.renderer ?: "UNKNOWN", logPath)
+            val unusable = gpu?.takeIf { it.direct3dAdapter == null && it.usableAdapters.isEmpty() }?.unusableAdapters.orEmpty()
+            if (unusable.isNotEmpty()) strings.fmt("desktop_webview2_no_direct3d_adapter", unusable.joinToString(", "), logPath)
+            else strings.fmt("desktop_webview2_graphics_error", e.renderer ?: "UNKNOWN", logPath)
         } else {
             strings.fmt("desktop_webview2_startup_error", "https://developer.microsoft.com/microsoft-edge/webview2/", logPath)
         }
@@ -160,7 +163,7 @@ internal suspend fun DeferredWindowsEngine.initializeReportingFailure(
 
 internal fun showEngineFailureDialog(title: String, message: String) {
     if (java.awt.GraphicsEnvironment.isHeadless()) return
-    val show = Runnable { javax.swing.JOptionPane.showMessageDialog(null, message, title, javax.swing.JOptionPane.ERROR_MESSAGE) }
+    val show = Runnable { javax.swing.JOptionPane.showMessageDialog(null, wrapDialogText(message), title, javax.swing.JOptionPane.ERROR_MESSAGE) }
     if (javax.swing.SwingUtilities.isEventDispatchThread()) show.run() else javax.swing.SwingUtilities.invokeAndWait(show)
 }
 
@@ -170,6 +173,7 @@ class WindowsEngineProvider : DesktopEngineProvider {
     private var logPath: Path = Path.of("andbible.log")
     private var strings: StringTable = hostStringTable("en")
     internal var presenter: (String, String) -> Unit = ::showEngineFailureDialog
+    private var gpu: GpuSelection? = null
     override val windowedRendering: Boolean get() = false
 
     override fun create(bundleDir: Path, paths: DesktopPaths, log: (String) -> Unit): DesktopWebEngine {
@@ -179,6 +183,15 @@ class WindowsEngineProvider : DesktopEngineProvider {
             DesktopUiLanguage.resolve(DesktopDeviceSettings(paths.config.resolve(DESKTOP_DEVICE_SETTINGS_FILE)))
         }.getOrDefault("en")
         strings = hostStringTable(language)
+        // Before the first window: Skiko reads its logger and GPU priority when it creates the window's layer (#4276).
+        org.jetbrains.skiko.setupSkikoLoggerFactory { skikoLogBridge(log) }
+        gpu = applyDirect3dGpuSelection(
+            list = WindowsDxgiAdapters::list,
+            getProperty = System::getProperty,
+            setProperty = { key, value -> System.setProperty(key, value) },
+            rules = SkikoDirect3dRules(isExcluded = { skikoExcludesFromDirect3d(it) == true }),
+            log = log,
+        )
         return DeferredWindowsEngine(
             startWebView2 = {
                 startWebView2WithLoader(
@@ -201,9 +214,23 @@ class WindowsEngineProvider : DesktopEngineProvider {
         }
         log("desktop renderer: ${renderer ?: "UNKNOWN"}; engine: WEBVIEW2")
         val engine = checkNotNull(deferred)
-        engine.initializeReportingFailure(renderer, logPath, strings, presenter)
+        engine.initializeReportingFailure(renderer, logPath, strings, gpu, presenter)
         currentCoroutineContext().ensureActive()
         engine.bindWindow(window)
     }
     override fun shutdown() { deferred?.shutdown() }
+}
+
+/**
+ * Breaks each line of [text] at word boundaries into lines of at most [width] characters; a single longer word (a log
+ * path) stays whole. `JOptionPane` does not wrap, so an unwrapped error ran off the screen and hid its advice.
+ */
+internal fun wrapDialogText(text: String, width: Int = 100): String = text.lines().joinToString("\n") { line ->
+    val wrapped = mutableListOf<StringBuilder>()
+    for (word in line.split(' ').filter { it.isNotEmpty() }) {
+        val current = wrapped.lastOrNull()
+        if (current != null && current.length + 1 + word.length <= width) current.append(' ').append(word)
+        else wrapped += StringBuilder(word)
+    }
+    wrapped.joinToString("\n")
 }
