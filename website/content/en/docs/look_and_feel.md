@@ -119,8 +119,8 @@ The page background is set separately with `Background color` in the
 `Color settings` screen (day and night separately). To get the exact workspace
 color on the reading toolbar, turn on `Use the literal workspace colour for the reading toolbar (instead of the theme colour)`
 under [Advanced settings](#advanced-settings), `Experimental features`. In night mode
-that color is blended into the dark surface, and in the Black & white and e-ink color
-modes the option has no effect.
+that color is blended into the dark surface, in the Black & white color mode the toolbar shows a grey of it, and in the
+Monochrome and Color e-ink color modes the option has no effect.
 
 <a id="system-colors"></a>
 **Use system colors (Material You).** On Android 12 and newer, turn this on
