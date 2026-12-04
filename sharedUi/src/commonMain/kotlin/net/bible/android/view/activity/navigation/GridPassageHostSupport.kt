@@ -249,7 +249,7 @@ private fun coarseGroup(ordinal: Int): Int = when (categoryIndex(ordinal)) {
 }
 
 /**
- * Reorder cells for a row-major LazyVerticalGrid to render column-major (portrait, LTR off).
+ * Reorder cells for a row-major LazyVerticalGrid to render column-major ("Order books horizontally" off, in any orientation).
  * Empty slots must remain in the last columns, or subsequent rows shift left.
  */
 @kotlin.native.HiddenFromObjC
