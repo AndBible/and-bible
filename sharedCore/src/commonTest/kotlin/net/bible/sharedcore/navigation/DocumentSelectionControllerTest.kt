@@ -816,4 +816,13 @@ class DocumentSelectionControllerTest {
         assertEquals(defaultArrangement(DocSortKey.entries.toSet()), c.arrangement.value)
         assertTrue(c.arrangementIsDefault.value)
     }
+
+    @Test fun seededSearchFoundNothingOnlyForALoadedCatalogueWithoutAMatch() {
+        assertTrue(seededSearchFoundNothing("MyBible-AMPC", loading = false, catalogueSize = 300, matchCount = 0))
+        assertFalse(seededSearchFoundNothing("MyBible-AMPC", loading = false, catalogueSize = 300, matchCount = 1))
+        assertFalse(seededSearchFoundNothing("MyBible-AMPC", loading = true, catalogueSize = 0, matchCount = 0))
+        assertFalse(seededSearchFoundNothing("MyBible-AMPC", loading = false, catalogueSize = 0, matchCount = 0)) // offline
+        assertFalse(seededSearchFoundNothing(null, loading = false, catalogueSize = 300, matchCount = 0))
+        assertFalse(seededSearchFoundNothing(" ", loading = false, catalogueSize = 300, matchCount = 0))
+    }
 }

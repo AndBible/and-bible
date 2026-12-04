@@ -34,6 +34,15 @@ import net.bible.sharedcore.search.SearchModeController
 private const val SORT_REORDER_COMMIT_DELAY_MS = 300L
 
 /**
+ * True when a `download://?initials=X` deep link (the "please download" link of a document that is not installed,
+ * #4271) found nothing to download: the catalogue is loaded and has rows, yet none matches the link's [search].
+ * Typically a module that is in no repository (e.g. a MyBible module synced from another device). A catalogue
+ * that is still loading or empty (offline) says nothing about the module, so it is not reported.
+ */
+fun seededSearchFoundNothing(search: String?, loading: Boolean, catalogueSize: Int, matchCount: Int): Boolean =
+    !search.isNullOrBlank() && !loading && catalogueSize > 0 && matchCount == 0
+
+/**
  * Filter, then arrange. Filtering (type / language / search / repository) is separate from
  * ordering because ordering is now user-controlled and lives in [sortDocuments]; before round 17e
  * this function hard-coded a single composite comparator, which [defaultArrangement] reproduces.

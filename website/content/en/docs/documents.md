@@ -31,6 +31,13 @@ example in a view with several references) use the message's own text direction
 rather than the module's direction. This keeps messages readable when the
 interface and the module use different writing directions.
 
+A window can show a document that is not installed on this device, for example
+after [synchronising](document_sync.md) from another device. It then says
+*Please download* with a link. The Bible and Commentary buttons of the toolbar
+still work there: they switch to an installed document or open the document list.
+If the module is in none of your repositories (a MyBible module, for instance),
+the link tells you so and you have to install it manually.
+
 <span id="id1"></span>
 
 ### Cross-References

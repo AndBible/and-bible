@@ -17,6 +17,7 @@
 
 package net.bible.android.control.document
 
+import net.bible.service.download.doesNotExist
 import net.bible.sharedcore.log.Log
 import net.bible.android.common.toV11n
 import net.bible.android.control.page.CurrentPageManager
@@ -274,12 +275,13 @@ class DocumentControl constructor(
     private fun getSuggestedBook(books: List<Book>, currentDocument: Book?,
                                  filter: Filter<Book>?, isBookTypeShownNow: Boolean): Book? {
         var suggestion: Book? = null
-        if (!isBookTypeShownNow) {
-            // allow easy switch back to current doc
+        if (!isBookTypeShownNow && currentDocument != null && !currentDocument.doesNotExist) {
+            // allow easy switch back to current doc (not when it is a placeholder for a document that is not
+            // installed here, e.g. synced from another device: switching to it would do nothing, #4271)
             suggestion = currentDocument
         } else {
             // only suggest alternative if more than 1
-            if (books.size > 1) {
+            if (books.size > 1 || (!isBookTypeShownNow && books.isNotEmpty())) {
                 // find index of current document
                 var currentDocIndex = -1
                 for (i in books.indices) {
@@ -290,7 +292,9 @@ class DocumentControl constructor(
 
                 // find the next doc containing related content e.g. if in NT then don't show TDavid
                 var i = 0
-                while (i < books.size - 1 && suggestion == null) {
+                // current document not among the books (not installed): any of them is an alternative
+                val candidates = if (currentDocIndex < 0) books.size else books.size - 1
+                while (i < candidates && suggestion == null) {
                     val possibleDoc = books[(currentDocIndex + i + 1) % books.size]
 
                     if (filter == null || filter.test(possibleDoc)) {
