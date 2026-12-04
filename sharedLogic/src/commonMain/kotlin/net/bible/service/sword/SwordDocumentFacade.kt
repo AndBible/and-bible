@@ -87,9 +87,10 @@ object SwordDocumentFacade {
 
     private fun getDictionaries(keyName: String, fakeBookName: String, type: FeatureType, fakeBookFactory: FakeBookFactory, settings: AppSettings): List<Book> {
         val bookInitials = settings.getStringSet(keyName )
-        if(bookInitials.isNotEmpty()) {
-            return bookInitials.mapNotNull{ Books.installed().getBook(it)}
-        }
+        // The stored set may name only dictionaries that have since been deleted (#4253): then nothing is
+        // selected in effect, so fall back to every installed dictionary of the kind, as for an empty set.
+        val selected = bookInitials.mapNotNull { Books.installed().getBook(it) }
+        if(selected.isNotEmpty()) return selected
         val dictionaries = Books.installed().getBooks().filter { it.hasFeature(type) }
         if(dictionaries.isNotEmpty()) return dictionaries
         return listOf(fakeBookFactory.giveDoesNotExist(fakeBookName, BookCategory.DICTIONARY))
