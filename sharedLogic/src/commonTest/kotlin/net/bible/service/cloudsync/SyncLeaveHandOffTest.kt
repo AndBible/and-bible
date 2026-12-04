@@ -391,27 +391,22 @@ class SyncLeaveHandOffTest {
     /** #4272: a leave the driver does not hand off names the failed condition in the log, never silently. */
     @Test
     fun skippedLeaveLogsTheFailedCondition() = runTest {
-        for ((reason, setup) in listOf<Pair<String, (Array<Boolean>) -> Unit>>(
-            "not signed in" to { it[2] = false },
-        )) {
-            val flags = arrayOf(true, true, true)
-            setup(flags)
-            var handoffs = 0
-            val logged = mutableListOf<String>()
-            val old = Log.sinkOverride
-            Log.sinkOverride = { _, _, msg, _ -> logged += msg }
-            try {
-                val driver = SyncTriggerDriver(
-                    policy = policy(syncEnabled = flags[0], signedIn = flags[2]) {}, scope = backgroundScope,
-                    networkAvailable = { flags[1] }, leaveHandOff = { handoffs++; CompletableDeferred(true) },
-                )
-                assertTrue(driver.onBackground().isCompleted)
-            } finally {
-                Log.sinkOverride = old
-            }
-            assertEquals(0, handoffs, reason)
-            assertTrue(logged.any { it.startsWith("Leave sync skipped") && it.contains(reason) }, "$reason not logged: $logged")
+        val reason = "not signed in"
+        var handoffs = 0
+        val logged = mutableListOf<String>()
+        val old = Log.sinkOverride
+        Log.sinkOverride = { _, _, msg, _ -> logged += msg }
+        try {
+            val driver = SyncTriggerDriver(
+                policy = policy(syncEnabled = true, signedIn = false) {}, scope = backgroundScope,
+                networkAvailable = { true }, leaveHandOff = { handoffs++; CompletableDeferred(true) },
+            )
+            assertTrue(driver.onBackground().isCompleted)
+        } finally {
+            Log.sinkOverride = old
         }
+        assertEquals(0, handoffs, reason)
+        assertTrue(logged.any { it.startsWith("Leave sync skipped") && it.contains(reason) }, "$reason not logged: $logged")
     }
 
     private fun policy(

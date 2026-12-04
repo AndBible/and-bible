@@ -594,6 +594,22 @@ class CloudSyncSignOutTest {
         assertEquals(1, messagesDuring { f.cloud.signIn(background = true) }.size, "the new value is reported")
     }
 
+    /** Review: a sign-out while a background sign-in runs ends the streak, so the next failure is reportable. */
+    @Test fun signOutDuringBackgroundSignInLeavesTheNextFailureReportable() = withFixture { f ->
+        f.adapter.loggedIn = false
+        val release = CompletableDeferred<Unit>()
+        f.adapter.onSignIn = { release.await(); throw CloudSyncUserFacingException("Wrong username or password.", true) }
+        val stale = messagesDuring {
+            val running = async(start = CoroutineStart.UNDISPATCHED) { f.cloud.signIn(background = true) }
+            f.cloud.signOut()
+            release.complete(Unit)
+            assertEquals(false, running.await())
+        }
+        assertTrue(stale.isEmpty(), "the signed-out account's failure is not reported: $stale")
+        f.adapter.onSignIn = { throw CloudSyncUserFacingException("Wrong username or password.", true) }
+        assertEquals(1, messagesDuring { f.cloud.signIn(background = true) }.size, "the next failure is reported")
+    }
+
     /** #4266 follow-up: choosing another backend in the settings starts a new streak too. */
     @Test fun changingTheAdapterEndsTheStreak() = withFixture { f ->
         f.adapter.loggedIn = false
