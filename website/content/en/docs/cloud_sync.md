@@ -214,10 +214,11 @@ independently.
     Your workspace is saved locally even when sync is disabled or you are offline.
 - These automatic syncs sign in silently: they do not open the Google sign-in
     or consent screen, and a failed sign-in shows no error dialog. (On Android, a
-    WebDAV or Nextcloud server whose certificate you have not trusted yet can
-    still ask you to trust it.) If the sign-in needs you (for example to choose or
-    allow a Google account, when the Google account can no longer be used, or when
-    the WebDAV or Nextcloud password is wrong), one sync error says so; it is not
+    WebDAV server whose certificate you have not trusted yet can still ask you to
+    trust it. On iPhone, iPad, Mac and desktop such a server is skipped until you
+    choose **Sync now** and trust it.) If the sign-in needs you (for example to
+    choose or allow a Google account, when the Google account can no longer be
+    used, or when the WebDAV password is wrong), one sync error says so; it is not
     repeated on every automatic sync while the problem lasts. On Android it is a
     notification: tap it to open the sync settings and sign in again. Elsewhere,
     open the sync settings yourself, or choose **Sync now**.

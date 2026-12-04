@@ -317,7 +317,9 @@ open class BibleApplication : Application() {
     @androidx.annotation.VisibleForTesting
     internal fun syncErrorContentIntent(message: UserMessage.ErrorNotification): PendingIntent? {
         if (message.kind != net.bible.android.control.activity.ActivityKind.SYNC) return null
-        val intent = net.bible.android.view.ScreenLauncher.intentFor(this, net.bible.android.view.Screen.SyncSettings)
+        // Through the calculator's PIN gate when the disguise is on, like every other notification tap.
+        val intent = net.bible.service.device.notificationActivityIntent(this,
+            net.bible.android.view.ScreenLauncher.intentFor(this, net.bible.android.view.Screen.SyncSettings))
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         return PendingIntent.getActivity(this, SYNC_ERROR_REQUEST_CODE, intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)

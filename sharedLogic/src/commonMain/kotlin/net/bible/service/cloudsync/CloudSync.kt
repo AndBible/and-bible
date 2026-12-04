@@ -182,7 +182,8 @@ class CloudSync(
     /**
      * Whether the current streak of background sign-in failures that need the user already reported its error.
      * Automatic passes run on every app open, network restore and timer pass: one error per streak, not one per pass
-     * (on Android each would be a system notification). A successful sign-in or a sign-out ends the streak.
+     * (on Android each would be a system notification). A successful sign-in or a sign-out ends the streak. Kept in
+     * memory only: a new process reports a lasting failure once more.
      */
     @kotlin.concurrent.Volatile private var backgroundSignInFailureReported = false
     suspend fun signIn(background: Boolean = false, onForegroundFailure: (String) -> Unit = {}, waitForExisting: Boolean = false): Boolean? {
@@ -204,6 +205,7 @@ class CloudSync(
         var needsUser = false
         // This background failure needs the user and starts a failure streak: the one that reports it.
         var firstOfStreak = false
+        var succeeded = false
         val success = try {
             // #4102 one-time pin. Here and not in the constructor: Koin builds CloudSync on Main during startup
             // (BackupControl), where reading settings cold-opens the database (CoreModuleResolveTest). Every sync
@@ -228,8 +230,10 @@ class CloudSync(
                 needsUser = e is net.bible.service.cloudsync.drive.GoogleAuthRequiredException ||
                     (e is CloudSyncUserFacingException && e.requiresReconnect)
                 false
-            }.also { if (!it) _adapter = null }
+            }.also { succeeded = it; if (!it) _adapter = null }
         } finally {
+            // Under the lock, so a pass that fails right after this one sees the streak already ended.
+            if (succeeded) backgroundSignInFailureReported = false
             firstOfStreak = background && needsUser && !backgroundSignInFailureReported
             if (firstOfStreak) backgroundSignInFailureReported = true
             // A repeat of the streak says nothing: a foreground caller waiting on it must still tell the user.
@@ -237,7 +241,6 @@ class CloudSync(
             signInMutex.unlock()
             done.complete(Unit)
         }
-        if (success) backgroundSignInFailureReported = false
         if(!success) {
             if (errorMessage == null) Log.w(TAG, "Sync sign-in did not succeed (background=$background, cancelled by user=$cancelledByUser)")
             if (background && needsUser) {

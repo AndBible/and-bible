@@ -10,6 +10,7 @@ import net.bible.android.view.activity.nav.NavHostComposeActivity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -47,6 +48,21 @@ class SyncErrorNotificationTest {
         val intent = shadowOf(pending).savedIntent
         assertEquals(NavHostComposeActivity::class.java.name, intent.component?.className)
         assertEquals(net.bible.sharedcore.nav.NavRoutes.SYNC_SETTINGS, intent.getStringExtra(NavHostComposeActivity.EXTRA_ROUTE))
+        assertTrue("marked as a notification tap (resume lock)", intent.getBooleanExtra(net.bible.service.device.EXTRA_FROM_NOTIFICATION, false))
+    }
+
+    /** With the calculator disguise on, the tap goes through the PIN gate like every other notification tap. */
+    @Test fun withTheCalculatorOnTheTapGoesThroughThePinGate() {
+        val prefs = net.bible.service.common.CommonUtils.realSharedPreferences
+        val previous = prefs.getBoolean("show_calculator", false)
+        prefs.edit().putBoolean("show_calculator", true).commit()
+        try {
+            val intent = shadowOf(postAndGet(ActivityKind.SYNC).contentIntent).savedIntent
+            assertNull("no direct route past the PIN", intent.getStringExtra(NavHostComposeActivity.EXTRA_ROUTE))
+            assertEquals(android.content.Intent.ACTION_MAIN, intent.action)
+        } finally {
+            prefs.edit().putBoolean("show_calculator", previous).commit()
+        }
     }
 
     @Test fun otherBackgroundErrorsKeepNoContentIntent() {
