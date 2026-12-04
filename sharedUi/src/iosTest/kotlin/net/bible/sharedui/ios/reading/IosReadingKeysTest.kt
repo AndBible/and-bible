@@ -34,6 +34,7 @@ import org.koin.mp.KoinPlatform
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import net.bible.sharedui.host.reading.HostDocumentLoaderPlatform
@@ -59,9 +60,10 @@ class IosReadingKeysTest {
     /**
      * `toolbar_button_actions`: a swap mode makes the Bible button switch to the suggested Bible instead of opening the
      * document sheet. The iOS fixture installs one Bible, so the switch itself is only observable with a second one; with
-     * one, the swap mode's toolbar state hides the Bible button (no suggestion) and the press leaves the document alone.
-     * Both branches are asserted, so the test holds whichever module set runs; the window's Bible and the `default-BIBLE`
-     * setting are restored in `finally`.
+     * one, the swap mode's toolbar state hides the Bible button (no suggestion) and a press falls back to the scoped
+     * document sheet (it never does nothing, #4271) and leaves the document alone. Both branches are asserted, so the
+     * test holds whichever module set runs; the window's Bible, the open sheet and the `default-BIBLE` setting are
+     * restored in `finally`.
      */
     @Test
     fun toolbarButtonActionsSwapsTheToolbarAction() = withIosReadingHost { host, deps ->
@@ -81,13 +83,17 @@ class IosReadingKeysTest {
                 "swap: the Bible button is shown only when there is a suggested Bible",
             )
             deps.toolbarCallbacks.onBible()
-            assertNull(host.hostState.quickSheet.value, "swap: the document sheet does not open")
             if (suggested != null) {
+                assertNull(host.hostState.quickSheet.value, "swap: the document sheet does not open")
                 assertEquals(suggested, pageManager.currentBible.currentDocument?.initials, "swap: switches to the suggested Bible")
             } else {
-                assertEquals(originalBible?.initials, pageManager.currentBible.currentDocument?.initials, "swap, no suggestion: nothing changes")
+                assertEquals(originalBible?.initials, pageManager.currentBible.currentDocument?.initials, "swap, no suggestion: the document is unchanged")
+                if (host.toolbarHost.biblesForVerse().isNotEmpty()) {
+                    assertNotNull(host.hostState.quickSheet.value, "swap, no suggestion: falls back to the scoped document sheet")
+                }
             }
         } finally {
+            host.hostState.quickSheet.value = null
             settings.setString("toolbar_button_actions", null)
             originalBible?.let { pageManager.setCurrentDocument(it) }
             settings.setString(defaultBibleKey, originalDefault)

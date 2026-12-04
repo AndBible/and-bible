@@ -480,6 +480,7 @@ interface Strings {
 
     // Batch 4 — document selection
     fun docFilterResults(count: Int): String
+    fun documentNotInAnyRepository(initials: String): String // R.string.document_not_in_any_repository
     fun activityShowAll(count: Int): String       // R.string.activity_show_all
     fun activityFailedBadge(count: Int): String   // R.string.activity_failed_badge
     fun activityAttentionBadge(count: Int): String // R.string.activity_attention_badge

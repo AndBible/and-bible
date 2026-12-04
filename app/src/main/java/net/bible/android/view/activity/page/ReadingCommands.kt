@@ -774,10 +774,14 @@ class ReadingCommands(
         host.showTextSettingEditor(prefOptions.settings.toScope(), page) { apply() }
     }
 
-    /** Bible toolbar button, short press. */
+    /**
+     * Bible toolbar button, short press. Swap modes switch to the suggested Bible; no suggestion (e.g. the window
+     * shows a document that is not installed here, #4271) falls to the scoped sheet, so the press never does nothing.
+     */
     internal fun composeBibleClick() {
-        if (toolbarButtonSetting?.startsWith("swap-") == true) {
-            setCurrentDocument(documentControl.suggestedBible)
+        val suggested = if (toolbarButtonSetting?.startsWith("swap-") == true) documentControl.suggestedBible else null
+        if (suggested != null) {
+            setCurrentDocument(suggested)
         } else {
             openScopedDocumentSheet(DocumentSheetScope.BIBLE, documentControl.biblesForVerse)
         }
@@ -793,8 +797,9 @@ class ReadingCommands(
 
     /** Commentary toolbar button, short press. Documents sheet: also lists general books, dictionaries and maps. */
     internal fun composeCommentaryClick() {
-        if (toolbarButtonSetting?.startsWith("swap-") == true) {
-            setCurrentDocument(documentControl.suggestedCommentary)
+        val suggested = if (toolbarButtonSetting?.startsWith("swap-") == true) documentControl.suggestedCommentary else null
+        if (suggested != null) {
+            setCurrentDocument(suggested)
         } else {
             openScopedDocumentSheet(
                 DocumentSheetScope.COMMENTARY,

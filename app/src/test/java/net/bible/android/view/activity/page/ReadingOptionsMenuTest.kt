@@ -444,6 +444,25 @@ class ReadingOptionsMenuTest {
         assertEquals<ReadingQuickSheet?>(ReadingQuickSheet.Documents(DocumentSheetScope.COMMENTARY), host.quickSheet.value)
     }
 
+    /** #4271: a swap mode with no suggested document (no commentary is installed) must not leave the press a no-op. */
+    @Test
+    fun swapModeCommentaryShortPressWithNoSuggestionFallsBackToTheSheetOrChooser() {
+        val host = net.bible.test.fixtureReadingHost(activity)
+        activity.composeReadingViewHost = host
+        CommonUtils.settings.setString("toolbar_button_actions", "swap-menu")
+        assertEquals(null, documentControl.suggestedCommentary, "precondition: nothing to swap to")
+        val before = documentControl.currentDocument?.initials
+
+        activity.readingCommands.composeCommentaryClick()
+
+        val started = shadowOf(activity).nextStartedActivityForResult
+        val after = documentControl.currentDocument?.initials
+        assertTrue(
+            host.quickSheet.value != null || started != null || after != before,
+            "the press must open the sheet or the chooser, or switch directly; it did nothing",
+        )
+    }
+
     @Test
     fun aScopeWithNoDocumentsOpensTheTypedChooserInsteadOfNothing() {
         val host = net.bible.test.fixtureReadingHost(activity)

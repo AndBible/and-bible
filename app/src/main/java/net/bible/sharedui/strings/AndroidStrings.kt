@@ -469,6 +469,7 @@ class AndroidStrings(private val context: Context) : Strings {
 
     // Batch 4 — document selection
     override fun docFilterResults(count: Int): String = context.getString(R.string.document_filter_results, count)
+    override fun documentNotInAnyRepository(initials: String): String = context.getString(R.string.document_not_in_any_repository, initials)
     override fun activityShowAll(count: Int): String = context.getString(R.string.activity_show_all, count)
     override fun activityFailedBadge(count: Int): String = context.getString(R.string.activity_failed_badge, count)
     override fun activityAttentionBadge(count: Int): String = context.getString(R.string.activity_attention_badge, count)

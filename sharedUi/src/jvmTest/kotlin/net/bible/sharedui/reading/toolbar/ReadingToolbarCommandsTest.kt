@@ -106,11 +106,43 @@ class ReadingToolbarCommandsTest {
         assertEquals(listOf("chooser:BIBLE"), host.calls)
     }
 
-    @Test fun swapModesSwitchToTheSuggestedDocumentAndDoNothingWithoutOne() {
+    @Test fun swapModesSwitchToTheSuggestedDocument() {
         host.toolbarButtonSetting = "swap-menu"
-        host.suggestedBible = "ESV"; host.suggestedCommentary = null
+        host.suggestedBible = "ESV"; host.suggestedCommentary = "MHC"
         callbacks.onBible(); callbacks.onCommentary()
+        assertEquals(listOf("switch:ESV", "refresh", "switch:MHC", "refresh"), host.calls)
+    }
+
+    // #4271: the window shows a document that is not installed here (synced from another device).
+    @Test fun swapBibleButtonWithoutSuggestionOpensThePickerInsteadOfDoingNothing() {
+        host.toolbarButtonSetting = "swap-fast"
+        host.current = "MyBible-AMPC"; host.suggestedBible = null
+        host.bibles = emptyList()
+        callbacks.onBible()
+        assertEquals(listOf("chooser:BIBLE"), host.calls)
+        host.calls.clear(); host.bibles = listOf(row("KJV"), row("ESV"), row("NIV"))
+        callbacks.onBible()
+        assertEquals(listOf("scopedSheet:BIBLE"), host.calls)
+    }
+
+    @Test fun swapCommentaryButtonWithoutSuggestionOpensThePickerToo() {
+        host.toolbarButtonSetting = "swap-fast"
+        host.current = "MyBible-AMPC"; host.suggestedCommentary = null
+        callbacks.onCommentary()
+        assertEquals(listOf("chooser:COMMENTARY"), host.calls)
+    }
+
+    @Test fun sheetModeBibleButtonActsWhenTheCurrentDocumentIsNotAmongTheCandidates() {
+        host.current = "MyBible-AMPC"
+        host.bibles = listOf(row("KJV"), row("ESV"))
+        callbacks.onBible() // two Bibles, neither shown: switches to the first, not nothing
         assertEquals(listOf("switch:ESV", "refresh"), host.calls)
+        host.calls.clear(); host.bibles = listOf(row("KJV"))
+        callbacks.onBible()
+        assertEquals(listOf("scopedSheet:BIBLE"), host.calls)
+        host.calls.clear(); host.bibles = emptyList()
+        callbacks.onBible()
+        assertEquals(listOf("chooser:BIBLE"), host.calls)
     }
 
     @Test fun swapMenuLongPressShowsThePickerAndOtherSettingsOpenTheChooser() {
