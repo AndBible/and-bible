@@ -36,11 +36,17 @@ private const val SORT_REORDER_COMMIT_DELAY_MS = 300L
 /**
  * True when a `download://?initials=X` deep link (the "please download" link of a document that is not installed,
  * #4271) found nothing to download: the catalogue is loaded and has rows, yet none matches the link's [search].
- * Typically a module that is in no repository (e.g. a MyBible module synced from another device). A catalogue
- * that is still loading or empty (offline) says nothing about the module, so it is not reported.
+ * Typically a module that is in no repository (e.g. a MyBible module synced from another device). Only the query
+ * counts, over the whole [catalogue]: the language, type and repository filters of the screen must not make a module
+ * that is listed look missing. A catalogue that is still loading or empty (offline) says nothing about the module,
+ * so it is not reported.
  */
-fun seededSearchFoundNothing(search: String?, loading: Boolean, catalogueSize: Int, matchCount: Int): Boolean =
-    !search.isNullOrBlank() && !loading && catalogueSize > 0 && matchCount == 0
+fun seededSearchFoundNothing(search: String?, loading: Boolean, catalogue: List<DocRow>): Boolean =
+    !search.isNullOrBlank() && !loading && catalogue.isNotEmpty() &&
+        catalogue.none { matchesDocumentQuery(search, rowSearchFields(it)) }
+
+private fun rowSearchFields(row: DocRow): List<String?> =
+    listOf(row.osisId, row.abbreviation, row.name, row.language.displayName, row.repository)
 
 /**
  * Filter, then arrange. Filtering (type / language / search / repository) is separate from
@@ -69,10 +75,7 @@ fun computeDisplayedDocuments(
                 (lang == null || row.language.groupingKey == lang.groupingKey || row.category == DocCategory.AND_BIBLE) &&
                 // F56(a): `osisId` first, as the @Fts4 DocumentSearch entity had it. Dropping it in
                 // 5e0a78051 is what made `download://?initials=X` unable to match anything.
-                matchesDocumentQuery(
-                    query,
-                    listOf(row.osisId, row.abbreviation, row.name, row.language.displayName, row.repository),
-                ) &&
+                matchesDocumentQuery(query, rowSearchFields(row)) &&
                 (arrangement.repository == null || row.repository == arrangement.repository)
         },
         arrangement,
@@ -355,7 +358,33 @@ class DocumentSelectionController(
      * the per-keystroke IO hop still go with it. `matchesDocumentQuery` is shared with the cloud
      * list, which is what makes the two screens' search behave the same.
      */
-    fun setQuery(q: String) { _query.value = q; if (q.isBlank()) searchTypeFilter = null; refilter() }
+    fun setQuery(q: String) {
+        _query.value = q
+        if (q.isBlank()) { searchTypeFilter = null; searchSeeded = false }
+        refilter()
+    }
+
+    /**
+     * True after [seedSearch] until the query is cleared: the host must not apply its initial (saved or locale)
+     * language over the seeded search.
+     */
+    var searchSeeded: Boolean = false
+        private set
+
+    /**
+     * Seeds a targeted search from a `download://?initials=X` deep link (#4271). Like the type filter (F56) the
+     * language and repository filters must not hide the one module the link names, so both are dropped for this
+     * session only: nothing is persisted (no sticky language, no stored arrangement).
+     */
+    fun seedSearch(q: String) {
+        searchSeeded = true
+        _selectedLanguage.value = null
+        if (_arrangement.value.repository != null) {
+            _arrangement.value = _arrangement.value.copy(repository = null)
+            _arrangementIsDefault.value = _arrangement.value == defaultArrangement(applicableSortKeys)
+        }
+        setQuery(q)
+    }
     fun openSearch() = searchMode.open()
     fun closeSearch() = searchMode.close()
     fun setLanguage(lang: LangOption?) { _selectedLanguage.value = lang; onStickyLanguage(lang); refilter() }

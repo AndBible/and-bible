@@ -818,11 +818,48 @@ class DocumentSelectionControllerTest {
     }
 
     @Test fun seededSearchFoundNothingOnlyForALoadedCatalogueWithoutAMatch() {
-        assertTrue(seededSearchFoundNothing("MyBible-AMPC", loading = false, catalogueSize = 300, matchCount = 0))
-        assertFalse(seededSearchFoundNothing("MyBible-AMPC", loading = false, catalogueSize = 300, matchCount = 1))
-        assertFalse(seededSearchFoundNothing("MyBible-AMPC", loading = true, catalogueSize = 0, matchCount = 0))
-        assertFalse(seededSearchFoundNothing("MyBible-AMPC", loading = false, catalogueSize = 0, matchCount = 0)) // offline
-        assertFalse(seededSearchFoundNothing(null, loading = false, catalogueSize = 300, matchCount = 0))
-        assertFalse(seededSearchFoundNothing(" ", loading = false, catalogueSize = 300, matchCount = 0))
+        val cat = listOf(row("KJV", DocCategory.BIBLE), row("SBL", DocCategory.BIBLE, fi))
+        assertTrue(seededSearchFoundNothing("MyBible-AMPC", loading = false, catalogue = cat))
+        assertFalse(seededSearchFoundNothing("KJV", loading = false, catalogue = cat))
+        assertFalse(seededSearchFoundNothing("MyBible-AMPC", loading = true, catalogue = emptyList()))
+        assertFalse(seededSearchFoundNothing("MyBible-AMPC", loading = false, catalogue = emptyList())) // offline
+        assertFalse(seededSearchFoundNothing(null, loading = false, catalogue = cat))
+        assertFalse(seededSearchFoundNothing(" ", loading = false, catalogue = cat))
+    }
+
+    @Test fun seededSearchFoundNothingIgnoresLanguageTypeAndRepositoryFilters() {
+        // the module is listed, but only in a language/repository the screen's filters would hide
+        val cat = listOf(row("SBL", DocCategory.BIBLE, fi), row("KJV", DocCategory.BIBLE, en))
+        val c = controller()
+        c.setDocuments(cat)
+        c.setLanguage(en)
+        c.setRepositoryFilter("elsewhere")
+        c.setQuery("SBL")
+        assertEquals(0, c.resultCount.value) // the plain query is narrowed to nothing
+        assertFalse(seededSearchFoundNothing("SBL", loading = false, catalogue = c.documents.value))
+    }
+
+    @Test fun seedSearchDropsLanguageAndRepositoryFiltersWithoutPersistingThem() {
+        val sticky = mutableListOf<LangOption?>()
+        val stored = mutableListOf<String?>()
+        val c = DocumentSelectionController(
+            langComparator = compareBy { it.displayName },
+            onSelect = {}, onDelete = {}, onAbout = {}, onUnlock = {}, onStickyLanguage = { sticky += it },
+            rememberArrangementInitially = true,
+            onArrangementChange = { value, _ -> stored += value },
+        )
+        c.setDocuments(listOf(row("SBL", DocCategory.BIBLE, fi), row("KJV", DocCategory.BIBLE, en)))
+        c.setLanguage(en)
+        c.setRepositoryFilter("elsewhere")
+        sticky.clear(); stored.clear()
+        c.seedSearch("SBL")
+        assertEquals(listOf("SBL"), c.displayed.value.map { it.docId })
+        assertNull(c.selectedLanguage.value)
+        assertNull(c.arrangement.value.repository)
+        assertTrue(c.searchSeeded)
+        assertTrue(sticky.isEmpty(), "the saved language is untouched")
+        assertTrue(stored.isEmpty(), "the stored arrangement is untouched")
+        c.setQuery("")
+        assertFalse(c.searchSeeded)
     }
 }

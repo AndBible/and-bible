@@ -712,7 +712,7 @@ fun NavGraphBuilder.downloadNavGraph(navController: NavHostController, deps: Dow
                 controller.setQuery(restoreQuery)
                 if (liveSearchOpen) controller.openSearch()
             } else if (search != null) {
-                controller.setQuery(search)
+                controller.seedSearch(search)
                 controller.openSearch()
             } else {
                 controller.closeSearch()
@@ -732,13 +732,13 @@ fun NavGraphBuilder.downloadNavGraph(navController: NavHostController, deps: Dow
         // #4271: a `download://` link whose module is in no repository leaves an empty list; say why, once.
         val searchLoading by controller.loading.collectAsState()
         val catalogue by controller.documents.collectAsState()
-        val shownCount by controller.resultCount.collectAsState()
-        LaunchedEffect(seedKey, searchLoading, catalogue.size, shownCount) {
+        LaunchedEffect(seedKey, searchLoading, catalogue) {
+            // keyed on the arguments, not the session: an Activity recreation must not toast again
             if (seededRouteStateFor == seedKey && controller.query.value == search &&
-                notifiedMissingFor != seedKey &&
-                seededSearchFoundNothing(search, searchLoading, catalogue.size, shownCount)
+                notifiedMissingFor != argsKey &&
+                seededSearchFoundNothing(search, searchLoading, catalogue)
             ) {
-                notifiedMissingFor = seedKey
+                notifiedMissingFor = argsKey
                 UserMessages.toast(strings.documentNotInAnyRepository(search ?: ""))
             }
         }

@@ -280,16 +280,16 @@ class DocumentControl constructor(
             // installed here, e.g. synced from another device: switching to it would do nothing, #4271)
             suggestion = currentDocument
         } else {
-            // only suggest alternative if more than 1
-            if (books.size > 1 || (!isBookTypeShownNow && books.isNotEmpty())) {
-                // find index of current document
-                var currentDocIndex = -1
-                for (i in books.indices) {
-                    if (books[i] == currentDocument) {
-                        currentDocIndex = i
-                    }
+            // find index of current document (-1: not installed here, e.g. synced from another device, #4271)
+            var currentDocIndex = -1
+            for (i in books.indices) {
+                if (books[i] == currentDocument) {
+                    currentDocIndex = i
                 }
+            }
 
+            // only suggest alternative if more than 1, or if the current document is not among the books
+            if (books.size > 1 || (books.isNotEmpty() && currentDocIndex < 0)) {
                 // find the next doc containing related content e.g. if in NT then don't show TDavid
                 var i = 0
                 // current document not among the books (not installed): any of them is an alternative
