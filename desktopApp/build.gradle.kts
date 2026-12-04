@@ -449,7 +449,7 @@ abstract class PrepareWebView2Loader : DefaultTask() {
             if (!cachedOk) {
                 file.delete()
                 val part = File(downloads, file.name + ".part")
-                exec.exec { commandLine("curl", "-fsSL", "--retry", "2", "-o", part.absolutePath, archiveUrl.get()) }
+                exec.exec { commandLine("curl", "-fsSL", "--ssl-no-revoke", "--retry", "2", "-o", part.absolutePath, archiveUrl.get()) }
                 try {
                     WebView2Pins.requireSha256(part, archiveSha256.get(), archiveUrl.get())
                 } catch (e: GradleException) {

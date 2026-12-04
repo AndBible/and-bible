@@ -179,7 +179,7 @@ class ApplyDirect3dGpuSelectionTest {
         )
         assertNull(selection)
         assertTrue(props.isEmpty())
-        assertTrue(lines.single().contains("IDXGIFactory6 unavailable"), lines.joinToString())
+        assertTrue(lines.first().contains("IDXGIFactory6 unavailable"), lines.joinToString())
     }
 
     @Test
@@ -190,5 +190,54 @@ class ApplyDirect3dGpuSelectionTest {
         logger.info("Renderer info")
         assertEquals(listOf("[skiko] Fallback to next API: java.lang.RuntimeException: Failed to create DirectX12 device."), lines)
         assertFalse(logger.isInfoEnabled)
+    }
+}
+
+class SkikoVersionPinTest {
+    @Test
+    fun `bundled Skiko is the version the Direct3D rules were checked against`() {
+        val jar = java.io.File(org.jetbrains.skiko.SkiaLayer::class.java.protectionDomain.codeSource.location.toURI()).name
+        assertTrue(
+            jar.contains("0.144.6"),
+            "Skiko is now '$jar', the Direct3D rules in SkikoDirect3dRules were checked against 0.144.6. Re-check " +
+                "chooseAdapter and createDirectXDevice in Skiko's directXRedrawer.cc (feature levels, software and " +
+                "exclusion handling), update SkikoDirect3dRules, then change the pinned version here.",
+        )
+    }
+}
+
+class ForcedRendererTest {
+    private val adapters = listOf(DxgiAdapter("A", software = false, maxD3d12Level = D3dFeatureLevel.FL_12_1))
+
+    private fun run(env: Map<String, String> = emptyMap(), props: Map<String, String> = emptyMap(), lines: MutableList<String>): GpuSelection? {
+        var listed = false
+        val result = applyDirect3dGpuSelection(
+            list = { listed = true; adapters }, getProperty = props::get, setProperty = { _, _ -> },
+            rules = SkikoDirect3dRules(isExcluded = { false }), log = { lines += it }, getEnv = env::get,
+        )
+        if (result == null) assertFalse(listed && lines.none { it.contains("failed") }, "probe ran but returned null")
+        return result
+    }
+
+    @Test
+    fun `forcing OpenGL or software skips the probe`() {
+        for ((env, props) in listOf(
+            mapOf("SKIKO_RENDER_API" to "OPENGL") to emptyMap(),
+            emptyMap<String, String>() to mapOf("skiko.renderApi" to "SOFTWARE_FAST"),
+            mapOf("SKIKO_RENDER_API" to "software") to emptyMap(),
+        )) {
+            val lines = mutableListOf<String>()
+            assertNull(run(env, props, lines))
+            assertTrue(lines.single().contains("probe skipped"), lines.joinToString())
+        }
+    }
+
+    @Test
+    fun `forcing Direct3D or nothing still probes and logs duration once`() {
+        for (env in listOf(mapOf("SKIKO_RENDER_API" to "DIRECT3D"), emptyMap(), mapOf("SKIKO_RENDER_API" to " "))) {
+            val lines = mutableListOf<String>()
+            assertTrue(run(env, lines = lines) != null)
+            assertEquals(1, lines.count { it.matches(Regex("\\[direct3d\\] probe took \\d+ ms")) }, lines.joinToString())
+        }
     }
 }

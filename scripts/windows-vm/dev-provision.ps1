@@ -15,7 +15,8 @@ $gitUrl = 'https://github.com/git-for-windows/git/releases/download/v2.56.0.wind
 $gitSha256 = '4961a4a8cc778d8b6e00a5819e5fe4d078b754555aff7aedc2d77a5d74c2de80'
 
 function Get-Verified([string]$url, [string]$sha256, [string]$out) {
-    curl.exe -fsSL --retry 2 -o $out $url
+    # --ssl-no-revoke: the guest has no route to the revocation servers (CRYPT_E_REVOCATION_OFFLINE); the SHA-256 pin below is the integrity check.
+    curl.exe -fsSL --ssl-no-revoke --retry 2 -o $out $url
     if ($LASTEXITCODE -ne 0) { throw "download failed: $url" }
     $actual = (Get-FileHash $out -Algorithm SHA256).Hash.ToLowerInvariant()
     if ($actual -ne $sha256) { Remove-Item $out; throw "SHA-256 mismatch for $url ($actual)" }
