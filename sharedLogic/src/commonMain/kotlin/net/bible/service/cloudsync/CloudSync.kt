@@ -189,7 +189,19 @@ class CloudSync(
      * (its dialog already told them). A successful sign-in, a sign-out, a backend change or [endSignInFailureStreak]
      * ends it. Kept in memory only: a new process reports a lasting failure once more.
      */
-    @kotlin.concurrent.Volatile private var backgroundSignInFailureReported = false
+    private val reportedGeneration = atomic(-1)
+
+    /**
+     * Marks the streak of [generation] as reported. True only for the caller that made the mark (a compare-and-set, so
+     * two sign-ins cannot both report); false when this generation, or a newer one, was already marked.
+     */
+    private fun markStreakReported(generation: Int): Boolean {
+        while (true) {
+            val prev = reportedGeneration.value
+            if (prev >= generation) return false
+            if (reportedGeneration.compareAndSet(prev, generation)) return true
+        }
+    }
     /**
      * Ends the background sign-in failure streak, so the next automatic pass that still fails reports it again. Called
      * when the user changes what the sign-in uses (server, user name, password, folder); [adapterId] calls it for a
@@ -197,7 +209,6 @@ class CloudSync(
      */
     fun endSignInFailureStreak() {
         signInSettingsGeneration.incrementAndGet()
-        backgroundSignInFailureReported = false
     }
 
     /**
@@ -256,11 +267,11 @@ class CloudSync(
             // Under the lock, so a pass that fails right after this one sees the streak already ended.
             // Settings changed while this ran on the old values: leave the streak to the next sign-in.
             val current = generation == signInSettingsGeneration.value
-            if (succeeded && current) backgroundSignInFailureReported = false
-            firstOfStreak = current && background && needsUser && !backgroundSignInFailureReported
-            if (firstOfStreak) backgroundSignInFailureReported = true
+            if (succeeded && current) reportedGeneration.compareAndSet(generation, -1)
+            firstOfStreak = current && background && needsUser && markStreakReported(generation) &&
+                generation == signInSettingsGeneration.value
             // A foreground failure is shown in its dialog: the next automatic pass must not repeat it.
-            if (current && !background && needsUser) backgroundSignInFailureReported = true
+            if (current && !background && needsUser) markStreakReported(generation)
             // A repeat of the streak says nothing: a foreground caller waiting on it must still tell the user.
             lastSignInFailureReported = !background || cancelledByUser || aborted || firstOfStreak
             signInMutex.unlock()
@@ -291,7 +302,7 @@ class CloudSync(
         syncMutex.withLock {
             _adapter?.let { signOutOfProvider(it) }
             _adapter = null
-            backgroundSignInFailureReported = false
+            endSignInFailureStreak()
             // Stop any in-flight document transfers before wiping their state: they belong to the
             // account just disconnected. store() already returns null now (_adapter == null), so a
             // running drain would no-op anyway, but cancelling it promptly avoids a needless drain.

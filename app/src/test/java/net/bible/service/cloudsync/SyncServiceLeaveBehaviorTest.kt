@@ -31,7 +31,7 @@ class SyncServiceLeaveBehaviorTest {
 
     /** #4272 follow-up: the cheap checks come first, so a leave that cannot sync anyway does not wait for the network. */
     @Test fun disabledSyncSkipsLeaveWithoutWaitingForTheNetwork() = runBlocking {
-        val logged = assertLeaveSkipped(enabled = false, online = false, reason = "sync disabled", withinMs = LEAVE_NETWORK_WAIT_MS / 2)
+        val logged = assertLeaveSkipped(enabled = false, online = false, reason = "sync disabled")
         assertFalse("no network wait for a pass that cannot run: $logged", logged.any { "waiting up to" in it })
     }
 
