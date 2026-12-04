@@ -199,6 +199,35 @@ class AppSettingsServiceImplTest {
         assertEquals(setOf("A", "B", "C"), service.snapshot.value.enabledWordLookupDicts)
     }
 
+    // --- (b2) Positive dictionary selections (#4253): the dialog snapshot restricts the stored set to installed options ---
+
+    private fun greekSnapshot(stored: Set<String>?): Set<String> {
+        if (stored != null) CommonUtils.settings.setStringSet("strongs_greek_dictionary", stored)
+        return AppSettingsServiceImpl(FakeDictionaryOptionsProvider(greekDictOptions = abcOptions)).snapshot.value.greekDicts
+    }
+
+    @Test fun dictionarySelection_storedSetNamingOnlyUninstalledIdsShowsAllOptionsChecked() {
+        assertEquals(setOf("A", "B", "C"), greekSnapshot(setOf("Deleted1", "Deleted2")))
+    }
+
+    @Test fun dictionarySelection_mixedStoredSetShowsTheIntersection() {
+        assertEquals(setOf("B"), greekSnapshot(setOf("B", "Deleted")))
+    }
+
+    @Test fun dictionarySelection_emptyStoredSetShowsAllOptions() {
+        assertEquals(setOf("A", "B", "C"), greekSnapshot(emptySet()))
+    }
+
+    @Test fun dictionarySelection_hebrewAndRobinsonUseTheSameRule() {
+        CommonUtils.settings.setStringSet("strongs_hebrew_dictionary", setOf("Deleted"))
+        CommonUtils.settings.setStringSet("robinson_greek_morphology", setOf("C", "Deleted"))
+        val snapshot = AppSettingsServiceImpl(
+            FakeDictionaryOptionsProvider(hebrewDictOptions = abcOptions, greekMorphOptions = abcOptions)
+        ).snapshot.value
+        assertEquals(setOf("A", "B", "C"), snapshot.hebrewDicts)
+        assertEquals(setOf("C"), snapshot.greekMorph)
+    }
+
     // --- static-array-backed inverse prefs (bookmark modal buttons) exercise the same conversion
     // without needing the dictionary-options seam. ---
 

@@ -99,4 +99,11 @@ class StoredDictionarySelectionFallbackTest {
         val s = settings("strongs_greek_dictionary", setOf("T4253Chosen", "T4253Deleted"))
         assertEquals(setOf("T4253Chosen"), ids(SwordDocumentFacade.defaultStrongsGreekDictionary(factory, s)))
     }
+
+    @Test
+    fun emptyStoredSelectionResolvesToAllInstalledDictionaries() {
+        install("T4253EmptyA", "GreekDef")
+        val s = settings("strongs_greek_dictionary", emptySet())
+        assertContains(ids(SwordDocumentFacade.defaultStrongsGreekDictionary(factory, s)), "T4253EmptyA")
+    }
 }

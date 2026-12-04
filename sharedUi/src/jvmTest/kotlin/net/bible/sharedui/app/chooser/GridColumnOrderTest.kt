@@ -51,7 +51,7 @@ class GridColumnOrderTest {
         assertEquals(listOf(1, 2, 3, 4, 5, 6), order(ltr = true))
     }
 
-    /** Desktop windows are landscape: the option must still work there (#4263). */
+    /** The option does not depend on orientation (#4263); the call-site test lives in `:app` (`GridPassageHostSupportOrderTest`). */
     @Test fun horizontalOrderOffIsColumnMajor() {
         assertEquals(listOf(1, 3, 5, 2, 4, 6), order(ltr = false))
     }
