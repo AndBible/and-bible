@@ -187,22 +187,30 @@ class SyncLeaveHandOffTest {
         assertEquals(0, syncs)
     }
 
+    /**
+     * #4272 follow-up: the live connectivity query can see a background-restricted app (Battery or Data Saver,
+     * restricted battery) as offline at onStop, although the foreground sync service would get network, and a loss
+     * just before onStop has no grace there. The service decides: it waits a few seconds, then logs "no network"
+     * quietly (#4242). The driver hands off without asking the network.
+     */
     @Test
-    fun leaveDoesNotHandOffWhenNetworkIsUnavailable() = runTest {
+    fun leaveHandsOffEvenWhenTheNetworkLooksUnavailable() = runTest {
         var handoffs = 0
         var prepared = 0
         var syncs = 0
+        val accepted = CompletableDeferred<Boolean>()
         val driver = SyncTriggerDriver(
             policy = policy { syncs++ }, scope = backgroundScope,
-            prepare = { prepared++ }, networkAvailable = { false }, leaveHandOff = { handoffs++; null },
+            prepare = { prepared++ }, networkAvailable = { false }, leaveHandOff = { handoffs++; accepted },
         )
 
-        driver.onBackground()
+        assertSame(accepted, driver.onBackground())
         runCurrent()
 
-        assertEquals(0, handoffs, "offline leave must not start the Android service")
-        assertEquals(0, prepared)
+        assertEquals(1, handoffs, "an apparently offline leave must still start the Android service")
+        assertEquals(0, prepared, "the in-process pass does not run beside the service")
         assertEquals(0, syncs)
+        accepted.complete(false)
     }
 
     @Test
@@ -370,7 +378,6 @@ class SyncLeaveHandOffTest {
     @Test
     fun skippedLeaveLogsTheFailedCondition() = runTest {
         for ((reason, setup) in listOf<Pair<String, (Array<Boolean>) -> Unit>>(
-            "no network" to { it[1] = false },
             "not signed in" to { it[2] = false },
         )) {
             val flags = arrayOf(true, true, true)

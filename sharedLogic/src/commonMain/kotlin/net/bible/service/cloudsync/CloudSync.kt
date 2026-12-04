@@ -1039,18 +1039,24 @@ class CloudSync(
      * Interaction controls initialization prompts independently of error presentation.
      * [includeDocuments] false skips the document step (the desktop exit pass syncs databases only,
      * because a first document sync can be long).
+     *
+     * @return false when nothing ran because the saved backend is unavailable (logged); true otherwise
      */
     suspend fun synchronize(
         allowInteraction: Boolean = true,
         backgroundErrors: Boolean = !allowInteraction,
         reportTransportErrors: Boolean = allowInteraction,
         includeDocuments: Boolean = true,
-    ) = withContext(Dispatchers.IO) {
-        if (!adapterAvailable) return@withContext
+    ): Boolean = withContext(Dispatchers.IO) {
+        if (!adapterAvailable) {
+            // Nothing runs: the caller must not count it as a finished sync.
+            Log.i(TAG, "Not synchronizing: the saved sync backend ${adapterId.ifEmpty { "(none)" }} is not available here")
+            return@withContext false
+        }
         documentSettings.ensureLoaded()
         if(syncMutex.isLocked) {
             Log.i(TAG, "Already synchronizing")
-            return@withContext
+            return@withContext true
         }
         syncMutex.withLock {
             if(!signedIn) {
@@ -1256,6 +1262,7 @@ class CloudSync(
             }
             Log.i(TAG, "Synchronization complete in ${(Clock.System.now().toEpochMilliseconds() - timerStart)/1000.0} seconds.")
         }
+        true
     }
 
     private fun tooOldMessage(dbDef: SyncableDatabaseAccessor<*>) = AppDialogRequest.Message(

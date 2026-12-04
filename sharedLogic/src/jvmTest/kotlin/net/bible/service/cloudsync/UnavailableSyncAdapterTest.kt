@@ -115,6 +115,23 @@ class UnavailableSyncAdapterTest {
         }
     }
 
+    /**
+     * #4272 follow-up: a pass for a backend this build cannot use did nothing, so the job must not count it as a
+     * finished sync ("Synchronize finished", a new last-synchronized time); it says why in the log.
+     */
+    @Test fun syncJobForAnUnavailableAdapterRecordsNoSuccessAndLogsWhy() = runBlocking {
+        Fixture().use { f ->
+            val logged = mutableListOf<String>()
+            val old = net.bible.sharedcore.log.Log.sinkOverride
+            net.bible.sharedcore.log.Log.sinkOverride = { _, _, msg, _ -> logged += msg }
+            val ran = try { runDatabaseSyncJob(f.cloud, f.settings) } finally { net.bible.sharedcore.log.Log.sinkOverride = old }
+            assertFalse(ran, "nothing ran")
+            assertNull(f.values["globalLastSynchronized"], "no last-synchronized time for a pass that did nothing")
+            assertTrue(logged.any { "not available" in it && "GOOGLE_DRIVE" in it }, "reason not logged: $logged")
+            assertFalse(f.cloud.runningState.value)
+        }
+    }
+
     @Test fun unavailableOrUnknownStoredAdapterDoesNotCreateForegroundOrBackgroundAdapter() = runBlocking {
         for (id in listOf("GOOGLE_DRIVE", "UNKNOWN")) Fixture(id).use { f ->
             assertEquals(false, f.cloud.signIn())

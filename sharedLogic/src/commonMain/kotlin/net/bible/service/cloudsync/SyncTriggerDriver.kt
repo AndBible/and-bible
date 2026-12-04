@@ -68,7 +68,8 @@ fun interface SyncBackgroundAllowance {
  *
  * Every pass is forced past [BackgroundSyncPolicy]'s interval check (the driver schedules by the interval itself), and
  * runs only while [BackgroundSyncPolicy.canRun] and [networkAvailable] hold, after [prepare] (Android flushes the open
- * workspace first).
+ * workspace first). A leave handed to [leaveHandOff] checks only the policy and the sign-in: the hand-off target waits
+ * for the network itself.
  *
  * **One pass at a time.** A trigger that arrives while a pass runs joins it. Only [onBackground] queues ONE follow-up
  * pass instead, because the user may have changed something after the running pass took its snapshot; triggers that
@@ -158,7 +159,10 @@ class SyncTriggerDriver(
         stopTimer()
         if (again) return synchronized(lock) { leaveJob } ?: latestPass?.job ?: Job().apply { complete() }
         val pass = if (leaveHandOff != null) {
-            skipReason(requireSignedIn = true)?.let { reason ->
+            // No network check here: the live query can see a background-restricted app as offline although the sync
+            // service would get network, and a loss just before the leave has no grace. The service waits a few
+            // seconds and then skips quietly (#4272, #4242).
+            skipReason(requireSignedIn = true, requireNetwork = false)?.let { reason ->
                 if (reason != SYNC_DISABLED) Log.i(TAG, "Leave sync skipped: $reason")
                 return Job().apply { complete() }
             }
@@ -294,8 +298,8 @@ class SyncTriggerDriver(
      * The first condition that stops a pass, or null. Callers log it so a skipped sync says why (#4272), except
      * [SYNC_DISABLED]: most users never turn sync on, and every open and leave would log it.
      */
-    private fun skipReason(requireSignedIn: Boolean): String? = policy.cannotRunReason() ?: when {
-        !networkAvailable() -> "no network"
+    private fun skipReason(requireSignedIn: Boolean, requireNetwork: Boolean = true): String? = policy.cannotRunReason() ?: when {
+        requireNetwork && !networkAvailable() -> "no network"
         requireSignedIn && !policy.isSignedIn() -> "not signed in"
         else -> null
     }

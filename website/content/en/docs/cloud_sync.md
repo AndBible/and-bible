@@ -207,11 +207,11 @@ independently.
 - Sync also runs when you leave or quit the app, and (on Android, iPhone, iPad and
     Mac) when the network comes back after being offline.
 - On Android, turning the screen off also starts a sync when synchronization is
-    enabled, the device is online, and you are signed in. A synchronization
-    notification stays visible while it finishes; no notification appears when
-    these conditions are not met. If the network drops just as the screen turns
-    off, the sync waits a few seconds for it to come back; otherwise it runs the
-    next time you open the app. Set up and sign in to your cloud
+    enabled and you are signed in. A synchronization notification stays visible
+    while it finishes; no notification appears when these conditions are not met.
+    If the device has no network at that moment, the sync waits a few seconds for
+    it to come back; if it stays offline, nothing is synced and no error is shown,
+    and the sync runs the next time you open the app. Set up and sign in to your cloud
     account while the app is open; leaving the app never opens a sign-in prompt.
     Your workspace is saved locally even when sync is disabled or you are offline.
 - These automatic syncs sign in silently: they do not open the Google sign-in
