@@ -22,7 +22,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import net.bible.service.sword.index.AndroidIndexPolicy
+import net.bible.service.sword.index.configureForApp
 import net.bible.sharedcore.log.Log
 import net.bible.sharedcore.platform.AppCoroutineScope
 import net.bible.sharedlogic.platform.SearchIndexScheduler
@@ -51,7 +51,7 @@ class HostSearchIndexScheduler(
     private val scope: AppCoroutineScope,
     private val build: (Book) -> Unit = { book ->
         IndexManagerFactory.getIndexManager().apply {
-            indexPolicy = AndroidIndexPolicy()
+            configureForApp { org.koin.mp.KoinPlatform.getKoin().get() }
             scheduleIndexCreation(book)
         }
     },
