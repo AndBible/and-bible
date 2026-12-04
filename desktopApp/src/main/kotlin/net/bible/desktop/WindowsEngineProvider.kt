@@ -150,7 +150,7 @@ internal suspend fun DeferredWindowsEngine.initializeReportingFailure(
     } catch (e: Throwable) {
         if (e is CancellationException && (!currentCoroutineContext().isActive || isClosed)) throw e
         val message = if (e is UnsupportedWindowsRendererException) {
-            val unusable = gpu?.takeIf { it.direct3dAdapter == null }?.unusableAdapters.orEmpty()
+            val unusable = gpu?.takeIf { it.direct3dAdapter == null && it.usableAdapters.isEmpty() }?.unusableAdapters.orEmpty()
             if (unusable.isNotEmpty()) strings.fmt("desktop_webview2_no_direct3d_adapter", unusable.joinToString(", "), logPath)
             else strings.fmt("desktop_webview2_graphics_error", e.renderer ?: "UNKNOWN", logPath)
         } else {

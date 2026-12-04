@@ -1,6 +1,7 @@
 package net.bible.desktop
 
 import net.bible.desktop.D3dFeatureLevel.FL_11_0
+import net.bible.desktop.D3dFeatureLevel.FL_12_0
 import net.bible.desktop.D3dFeatureLevel.FL_12_1
 import net.bible.desktop.GpuPreference.AUTO
 import net.bible.desktop.GpuPreference.DISCRETE
@@ -30,6 +31,7 @@ class WindowsGpuSelectionTest {
         assertNull(selection.priority)
         assertNull(selection.direct3dAdapter)
         assertEquals(listOf("Intel(R) HD Graphics 520", "NVIDIA GeForce 940MX"), selection.unusableAdapters)
+        assertTrue(selection.usableAdapters.isEmpty())
         val log = selection.log.joinToString("\n")
         assertTrue("excluded by Skiko" in log, log)
         assertTrue("11_0" in log && "12_0" in log, log)
@@ -56,15 +58,38 @@ class WindowsGpuSelectionTest {
         val selection = selectDirect3dGpu(orders(listOf(uhd620, mx940), listOf(uhd620, mx940), listOf(mx940, uhd620)), configuredPriority = null, rules)
         assertNull(selection.priority)
         assertEquals("Intel(R) UHD Graphics 620", selection.direct3dAdapter)
-        assertTrue(selection.unusableAdapters.isEmpty() || "Intel(R) UHD Graphics 620" !in selection.unusableAdapters)
     }
 
     @Test
-    fun `a priority the user configured is respected and only its order is judged`() {
+    fun `working default pick touches no adapter Skiko would not touch`() {
+        // Startup must not wake or probe the other GPU when Skiko's own choice works.
+        val probed = mutableListOf<String>()
+        fun adapter(name: String, max: D3dFeatureLevel) =
+            DxgiAdapter(name, software = false, id = name.hashCode().toLong()) { level -> probed += "$name ${level.label}"; max >= level }
+        val excluded = adapter("Intel(R) HD Graphics 520", FL_12_1)
+        val first = adapter("Intel(R) UHD Graphics 620", FL_12_1)
+        val other = adapter("NVIDIA GeForce RTX 3050", FL_12_1)
+        val requested = mutableListOf<GpuPreference>()
+        val selection = selectDirect3dGpu({ requested += it; listOf(excluded, first, other) }, configuredPriority = null, rules)
+        assertEquals("Intel(R) UHD Graphics 620", selection.direct3dAdapter)
+        assertEquals(listOf(AUTO), requested)
+        assertEquals(listOf("Intel(R) UHD Graphics 620 11_0", "Intel(R) UHD Graphics 620 12_0"), probed)
+    }
+
+    @Test
+    fun `a priority the user configured is respected and a usable adapter elsewhere is reported`() {
         val selection = selectDirect3dGpu(orders(listOf(uhd620, mx940), listOf(uhd620, mx940), listOf(mx940, uhd620)), configuredPriority = "discrete", rules)
         assertNull(selection.priority)
         assertNull(selection.direct3dAdapter)
+        assertEquals(listOf("NVIDIA GeForce 940MX"), selection.unusableAdapters)
+        assertEquals(listOf("Intel(R) UHD Graphics 620"), selection.usableAdapters)
         assertTrue(selection.log.any { "discrete" in it && "configured" in it }, selection.log.joinToString("\n"))
+    }
+
+    @Test
+    fun `an invalid configured priority is ignored like Skiko ignores it`() {
+        val selection = selectDirect3dGpu(orders(listOf(mx940, uhd620), listOf(uhd620, mx940), listOf(mx940, uhd620)), configuredPriority = "Discrete", rules)
+        assertEquals(INTEGRATED, selection.priority)
     }
 
     @Test
@@ -83,12 +108,36 @@ class WindowsGpuSelectionTest {
     }
 
     @Test
+    fun `two identical adapters stay two entries`() {
+        val a = DxgiAdapter("NVIDIA GeForce 940MX", software = false, id = 1) { it <= FL_11_0 }
+        val b = DxgiAdapter("NVIDIA GeForce 940MX", software = false, id = 2) { it <= FL_11_0 }
+        val selection = selectDirect3dGpu({ listOf(a, b) }, configuredPriority = null, rules)
+        assertEquals(listOf("NVIDIA GeForce 940MX", "NVIDIA GeForce 940MX"), selection.unusableAdapters)
+    }
+
+    @Test
+    fun `feature level probes are cached per adapter`() {
+        var calls = 0
+        val adapter = DxgiAdapter("A", software = false, id = 1) { calls++; it <= FL_12_0 }
+        repeat(3) { adapter.supports(FL_12_0) }
+        assertEquals(1, calls)
+        assertEquals(FL_12_0, adapter.maxD3d12Level())
+    }
+
+    @Test
     fun `bundled Skiko still excludes Intel HD Graphics 520 from Direct3D`() {
         // Pins the Skiko behaviour behind #4276; when a Skiko update drops the exclusion this test fails and the
         // diagnosis (and the docs) should be revisited.
         val excluded = skikoExcludesFromDirect3d("Intel(R) HD Graphics 520")
         assertEquals(true, excluded)
         assertEquals(false, skikoExcludesFromDirect3d("NVIDIA GeForce 940MX"))
+    }
+
+    @Test
+    fun `COM interface ids use the Windows GUID byte layout`() {
+        val bytes = WindowsDxgiAdapters.guidBytes("c1b6694f-ff09-44a9-b03c-77900a0a1d17")
+        val expected = "4f 69 b6 c1 09 ff a9 44 b0 3c 77 90 0a 0a 1d 17".split(' ').map { it.toInt(16).toByte() }
+        assertEquals(expected, bytes.toList())
     }
 }
 

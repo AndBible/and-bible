@@ -12,9 +12,7 @@ import java.util.UUID
 
 /**
  * Lists the DXGI adapters the way Skiko's Direct3D redrawer enumerates them (`IDXGIFactory6::EnumAdapterByGpuPreference`)
- * and probes each one's highest Direct3D 12 feature level, through plain COM vtable calls (#4276). Windows only.
- *
- * `D3D12CreateDevice` with a null output only checks support and creates no device.
+ * and probes their Direct3D 12 feature levels on demand, through plain COM vtable calls (#4276). Windows only.
  */
 internal object WindowsDxgiAdapters {
     private val IID_IDXGIFactory6 = guid("c1b6694f-ff09-44a9-b03c-77900a0a1d17")
@@ -23,45 +21,70 @@ internal object WindowsDxgiAdapters {
 
     private const val RELEASE = 2
     private const val ADAPTER1_GET_DESC1 = 10
+    private const val FACTORY4_ENUM_ADAPTER_BY_LUID = 26
     private const val FACTORY6_ENUM_ADAPTER_BY_GPU_PREFERENCE = 29
     private const val DESC1_SIZE = 320 // DXGI_ADAPTER_DESC1 is 312 bytes on x64
+    private const val DESC1_LUID_OFFSET = 296L
     private const val DESC1_FLAGS_OFFSET = 304L
     private const val DXGI_ADAPTER_FLAG_SOFTWARE = 2
 
-    /** Adapters in [preference] order; throws when DXGI 1.6 (Windows 10 1803+) or D3D12 is unavailable. */
-    fun list(preference: GpuPreference): List<DxgiAdapter> {
-        val dxgi = NativeLibrary.getInstance("dxgi")
-        val d3d12 = NativeLibrary.getInstance("d3d12")
-        val createFactory = dxgi.getFunction("CreateDXGIFactory1")
-        val createDevice = d3d12.getFunction("D3D12CreateDevice")
-        val factoryRef = PointerByReference()
-        check(createFactory.invokeInt(arrayOf(IID_IDXGIFactory6, factoryRef)) >= 0) { "IDXGIFactory6 unavailable" }
-        val factory = factoryRef.value
-        try {
-            val adapters = mutableListOf<DxgiAdapter>()
-            var index = 0
-            while (true) {
+    /**
+     * Adapters in [preference] order, read with `GetDesc1` only; a feature level is probed when first asked for (on the
+     * adapter found again by its LUID) and cached. Throws when DXGI 1.6 (Windows 10 1803+) is unavailable.
+     */
+    fun list(preference: GpuPreference): List<DxgiAdapter> = withFactory { factory ->
+        val adapters = mutableListOf<DxgiAdapter>()
+        var index = 0
+        while (true) {
+            val adapterRef = PointerByReference()
+            val hr = call(factory, FACTORY6_ENUM_ADAPTER_BY_GPU_PREFERENCE, index, preference.dxgiValue, IID_IDXGIAdapter1, adapterRef)
+            if (hr < 0) break // DXGI_ERROR_NOT_FOUND ends the list
+            val adapter = adapterRef.value
+            try {
+                val desc = Memory(DESC1_SIZE.toLong()).also { it.clear() }
+                check(call(adapter, ADAPTER1_GET_DESC1, desc) >= 0) { "GetDesc1 failed" }
+                val luid = desc.getLong(DESC1_LUID_OFFSET)
+                adapters += DxgiAdapter(
+                    name = desc.getWideString(0),
+                    software = desc.getInt(DESC1_FLAGS_OFFSET) and DXGI_ADAPTER_FLAG_SOFTWARE != 0,
+                    id = luid,
+                    probe = { level -> supports(luid, level) },
+                )
+            } finally {
+                call(adapter, RELEASE)
+            }
+            index++
+        }
+        adapters
+    }
+
+    private val levelCache = mutableMapOf<Pair<Long, D3dFeatureLevel>, Boolean>()
+
+    /** `D3D12CreateDevice(adapter, level, ID3D12Device, null)`: a support check only; no device is created. */
+    private fun supports(luid: Long, level: D3dFeatureLevel): Boolean = synchronized(levelCache) {
+        levelCache.getOrPut(luid to level) {
+            val createDevice = NativeLibrary.getInstance("d3d12").getFunction("D3D12CreateDevice")
+            withFactory { factory ->
                 val adapterRef = PointerByReference()
-                val hr = call(factory, FACTORY6_ENUM_ADAPTER_BY_GPU_PREFERENCE, index, preference.dxgiValue, IID_IDXGIAdapter1, adapterRef)
-                if (hr < 0) break // DXGI_ERROR_NOT_FOUND ends the list
+                // LUID is an 8-byte struct, passed by value in one register on x64.
+                if (call(factory, FACTORY4_ENUM_ADAPTER_BY_LUID, luid, IID_IDXGIAdapter1, adapterRef) < 0) return@withFactory false
                 val adapter = adapterRef.value
                 try {
-                    val desc = Memory(DESC1_SIZE.toLong()).also { it.clear() }
-                    check(call(adapter, ADAPTER1_GET_DESC1, desc) >= 0) { "GetDesc1 failed" }
-                    val level = D3dFeatureLevel.entries.reversed().firstOrNull { level ->
-                        createDevice.invokeInt(arrayOf(adapter, level.code, IID_ID3D12Device, Pointer.NULL)) >= 0
-                    }
-                    adapters += DxgiAdapter(
-                        name = desc.getWideString(0),
-                        software = desc.getInt(DESC1_FLAGS_OFFSET) and DXGI_ADAPTER_FLAG_SOFTWARE != 0,
-                        maxD3d12Level = level,
-                    )
+                    createDevice.invokeInt(arrayOf(adapter, level.code, IID_ID3D12Device, Pointer.NULL)) >= 0
                 } finally {
                     call(adapter, RELEASE)
                 }
-                index++
             }
-            return adapters
+        }
+    }
+
+    private fun <T> withFactory(block: (Pointer) -> T): T {
+        val factoryRef = PointerByReference()
+        val createFactory = NativeLibrary.getInstance("dxgi").getFunction("CreateDXGIFactory1")
+        check(createFactory.invokeInt(arrayOf(IID_IDXGIFactory6, factoryRef)) >= 0) { "IDXGIFactory6 unavailable" }
+        val factory = factoryRef.value
+        try {
+            return block(factory)
         } finally {
             call(factory, RELEASE)
         }
@@ -73,7 +96,10 @@ internal object WindowsDxgiAdapters {
         return fn.invokeInt(arrayOf(obj, *args))
     }
 
-    private fun guid(text: String): Memory {
+    private fun guid(text: String): Memory = Memory(16).also { it.write(0, guidBytes(text), 0, 16) }
+
+    /** A GUID as Windows lays it out in memory: Data1-3 little-endian, Data4 as written. */
+    internal fun guidBytes(text: String): ByteArray {
         val uuid = UUID.fromString(text)
         val msb = uuid.mostSignificantBits
         val buffer = ByteBuffer.allocate(16).order(ByteOrder.LITTLE_ENDIAN)
@@ -82,6 +108,6 @@ internal object WindowsDxgiAdapters {
             .putShort(msb.toShort())
             .order(ByteOrder.BIG_ENDIAN)
             .putLong(uuid.leastSignificantBits)
-        return Memory(16).also { it.write(0, buffer.array(), 0, 16) }
+        return buffer.array()
     }
 }
