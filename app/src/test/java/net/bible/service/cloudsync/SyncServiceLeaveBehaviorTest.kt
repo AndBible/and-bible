@@ -29,8 +29,14 @@ class SyncServiceLeaveBehaviorTest {
     @Test fun disabledSyncSkipsLeave() = runBlocking { assertLeaveSkipped(enabled = false, online = true, reason = "sync disabled") }
     @Test fun offlineSyncSkipsLeave() = runBlocking { assertLeaveSkipped(enabled = true, online = false, reason = "no network") }
 
+    /** #4272 follow-up: the cheap checks come first, so a leave that cannot sync anyway does not wait for the network. */
+    @Test fun disabledSyncSkipsLeaveWithoutWaitingForTheNetwork() = runBlocking {
+        val logged = assertLeaveSkipped(enabled = false, online = false, reason = "sync disabled", withinMs = LEAVE_NETWORK_WAIT_MS / 2)
+        assertFalse("no network wait for a pass that cannot run: $logged", logged.any { "waiting up to" in it })
+    }
+
     /** #4272: a skipped leave pass names the condition that failed, so a bug report shows why it did not sync. */
-    private suspend fun assertLeaveSkipped(enabled: Boolean, online: Boolean, reason: String) {
+    private suspend fun assertLeaveSkipped(enabled: Boolean, online: Boolean, reason: String, withinMs: Long = 10000 + LEAVE_NETWORK_WAIT_MS): List<String> {
         val koin = GlobalContext.get()
         val cloud = koin.get<CloudSync>()
         val scheduler = koin.get<AndroidSyncScheduler>()
@@ -59,12 +65,13 @@ class SyncServiceLeaveBehaviorTest {
             service = Robolectric.buildService(SyncService::class.java).create().get()
             val pending = scheduler.startLeave()!!
             service.onStartCommand(Intent().setAction(SyncService.ACTION_LEAVE), 0, 1)
-            withTimeout(10000 + LEAVE_NETWORK_WAIT_MS) { service.scope.coroutineContext[Job]!!.children.toList().forEach { it.join() } }
+            withTimeout(withinMs) { service.scope.coroutineContext[Job]!!.children.toList().forEach { it.join() } }
             assertTrue("skipped leave completes pending", pending.isCompleted)
             assertEquals(0, prepares.get())
             assertFalse(edges.contains(true))
             assertTrue(org.robolectric.Shadows.shadowOf(service).isStoppedBySelf)
             assertTrue("skip reason logged, got $logged", logged.any { it.startsWith("DeviceSync: Leave sync skipped") && it.contains(reason) })
+            return logged.toList()
         } finally {
             net.bible.sharedcore.log.Log.sinkOverride = oldSink
             service?.let { kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) { withTimeout(10000) { it.scope.coroutineContext[Job]!!.cancelAndJoin() }; it.onDestroy() } }

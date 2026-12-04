@@ -45,10 +45,13 @@ private const val SYNC_NOTIFICATION_ID=2
 const val SYNC_NOTIFICATION_CHANNEL="sync-notifications"
 private const val WAKELOCK_TAG = "andbible:sync-wakelock"
 
-/** The first condition that stops a leave sync pass, or null when the pass may run. */
-internal fun leaveSkipReason(ports: SyncNowPorts, signedIn: Boolean = true): String? = when {
+/**
+ * The first condition that stops a leave sync pass, or null when the pass may run. [checkNetwork] false leaves the
+ * network out: the cheap checks run before [awaitLeaveNetwork] waits for it.
+ */
+internal fun leaveSkipReason(ports: SyncNowPorts, signedIn: Boolean = true, checkNetwork: Boolean = true): String? = when {
     !CommonUtils.isCloudSyncEnabled -> "sync disabled"
-    !ports.networkAvailable() -> "no network"
+    checkNetwork && !ports.networkAvailable() -> "no network"
     !signedIn -> "not signed in"
     net.bible.service.db.DatabaseContainer.replacing -> "database replacement in progress"
     else -> null
@@ -58,8 +61,8 @@ internal fun leaveSkipReason(ports: SyncNowPorts, signedIn: Boolean = true): Str
  * Whether a leave sync pass may run. A refusal is logged with its reason (#4272): a screen-off pass that never reached
  * the sync engine left no trace in bug reports.
  */
-internal fun leaveEligible(ports: SyncNowPorts, signedIn: Boolean = true, stage: String = "before workspace save"): Boolean {
-    val reason = leaveSkipReason(ports, signedIn) ?: return true
+internal fun leaveEligible(ports: SyncNowPorts, signedIn: Boolean = true, stage: String = "before workspace save", checkNetwork: Boolean = true): Boolean {
+    val reason = leaveSkipReason(ports, signedIn, checkNetwork) ?: return true
     Log.i("DeviceSync", "Leave sync skipped ($stage): $reason")
     return false
 }
@@ -70,7 +73,8 @@ private const val LEAVE_NETWORK_POLL_MS = 250L
 
 /**
  * Gives a leave pass a short grace period when the network is missing as it starts: some devices drop or switch the
- * network around screen off, and the pass would otherwise skip at once. Runs under the sync wake lock.
+ * network around screen off, and the pass would otherwise skip at once. In [SyncService] this runs under the sync wake
+ * lock; the in-process fallback (no foreground service allowed) holds none.
  *
  * @return whether the network is available
  */
@@ -83,6 +87,16 @@ internal suspend fun awaitLeaveNetwork(ports: SyncNowPorts, timeoutMs: Long = LE
     } == true
     if (back) Log.i("DeviceSync", "Network back for leave sync")
     return back
+}
+
+/**
+ * The leave checks before the workspace save: the cheap ones (enabled, signed in, no database replacement) first, so a
+ * pass that cannot run anyway does not wait for the network; then [awaitLeaveNetwork] and the full set again.
+ */
+internal suspend fun leaveReadyAfterNetworkWait(ports: SyncNowPorts, signedIn: () -> Boolean): Boolean {
+    if (!leaveEligible(ports, signedIn(), checkNetwork = false)) return false
+    awaitLeaveNetwork(ports)
+    return leaveEligible(ports, signedIn())
 }
 
 /** Leave sync must not apply remote rows while the independent onPause save is still pending. */
@@ -219,9 +233,8 @@ class SyncService: Service() {
                         if (interactive && !cloudSync.signedIn && cloudSync.signIn(waitForExisting = true) != true) {
                             // A cancelled or failed sign-in must not start a sync pass.
                         } else {
-                            // A missing network is only waited for here; leaveEligible below logs it if it stays away.
-                            if (isLeave) awaitLeaveNetwork(ports)
-                            if (!isLeave || leaveEligible(ports, cloudSync.signedIn)) {
+                            // A missing network is only waited for here, after the cheap checks; it is logged if it stays away.
+                            if (!isLeave || leaveReadyAfterNetworkWait(ports) { cloudSync.signedIn }) {
                                 if (!isLeave || (awaitLeaveWorkspacePersisted(ports) && leaveEligible(ports, cloudSync.signedIn, "after workspace save"))) {
                                     jobStarted = true
                                     succeeded = runDatabaseSyncJob(cloudSync, settings, allowInteraction = !isLeave, backgroundErrors = isLeave || !interactive, reportTransportErrors = !isLeave && interactive)
