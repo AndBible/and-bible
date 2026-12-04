@@ -985,7 +985,6 @@
   <string name="prefs_experimental_features_summary">有効にする試験的機能を選択してください。これらの機能はまだ開発中であり、変更または削除される場合があります</string>
   <string name="experimental_feature_bookmark_edit_actions">ブックマーク編集アクション</string>
   <string name="experimental_feature_add_paragraph_break">段落区切りブックマークを追加</string>
-  <string name="experimental_feature_toolbar_literal_color">閲覧ツールバーに（テーマカラーの代わりに）ワークスペースの色をそのまま使用する</string>
   <string name="raw_llm_log_title">LLM生ログ</string>
   <string name="raw_llm_log_empty">生ログデータがありません</string>
   <string name="raw_llm_log_copied">ログをクリップボードにコピーしました</string>

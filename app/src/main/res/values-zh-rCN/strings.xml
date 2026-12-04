@@ -1050,7 +1050,6 @@ http://www.heartlight.org 准予使用
   <string name="prefs_experimental_features_summary">选择要启用的实验性功能。这些功能仍在开发中，可能会更改或移除</string>
   <string name="experimental_feature_bookmark_edit_actions">书签编辑操作</string>
   <string name="experimental_feature_add_paragraph_break">添加段落分隔符书签</string>
-  <string name="experimental_feature_toolbar_literal_color">阅读工具栏使用工作区的原本颜色（而非主题颜色）</string>
   <string name="raw_llm_log_title">原始 LLM 日志</string>
   <string name="raw_llm_log_empty">暂无原始日志数据</string>
   <string name="raw_llm_log_copied">日志已复制到剪贴板</string>

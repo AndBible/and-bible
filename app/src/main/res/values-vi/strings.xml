@@ -985,7 +985,6 @@
   <string name="prefs_experimental_features_summary">Chọn tính năng thử nghiệm nào cần bật. Các tính năng này vẫn đang được phát triển và có thể thay đổi hoặc bị xóa</string>
   <string name="experimental_feature_bookmark_edit_actions">Thao tác chỉnh sửa đánh dấu</string>
   <string name="experimental_feature_add_paragraph_break">Thêm đánh dấu ngắt đoạn</string>
-  <string name="experimental_feature_toolbar_literal_color">Dùng đúng màu của không gian làm việc cho thanh công cụ đọc (thay vì màu chủ đề)</string>
   <string name="raw_llm_log_title">Nhật ký LLM thô</string>
   <string name="raw_llm_log_empty">Không có dữ liệu nhật ký thô</string>
   <string name="raw_llm_log_copied">Đã sao chép nhật ký vào bộ nhớ tạm</string>

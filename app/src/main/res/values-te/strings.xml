@@ -1052,7 +1052,6 @@ http://www.heartlight.org, అనుమతి మంజూరు చేయబడ
   <string name="prefs_experimental_features_summary">ప్రారంభించాల్సిన ప్రయోగాత్మక సౌలభ్యాలను ఎంచుకోండి. ఈ సౌలభ్యాలు ఇంకా అభివృద్ధిలో ఉన్నాయి మరియు మారవచ్చు లేదా తొలగించబడవచ్చు</string>
   <string name="experimental_feature_bookmark_edit_actions">బుక్‌మార్క్ సవరణ చర్యలు</string>
   <string name="experimental_feature_add_paragraph_break">పేరా విరామం బుక్‌మార్క్ జోడించు</string>
-  <string name="experimental_feature_toolbar_literal_color">చదువు టూల్‌బార్ కోసం థీమ్ రంగుకు బదులుగా కార్యస్థలం యొక్క అసలు రంగును ఉపయోగించండి</string>
   <string name="raw_llm_log_title">రా LLM లాగ్</string>
   <string name="raw_llm_log_empty">రా లాగ్ డేటా అందుబాటులో లేదు</string>
   <string name="raw_llm_log_copied">లాగ్ క్లిప్‌బోర్డ్‌కు కాపీ చేయబడింది</string>

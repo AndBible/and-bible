@@ -1039,7 +1039,6 @@ comentários e mapas etc. como janelas não fixadas. Assim, você poderá facilm
   <string name="prefs_experimental_features_summary">Selecione quais funcionalidades experimentais deseja ativar. Estas funcionalidades ainda estão em desenvolvimento e podem ser alteradas ou removidas</string>
   <string name="experimental_feature_bookmark_edit_actions">Ações de edição de marcadores</string>
   <string name="experimental_feature_add_paragraph_break">Adicionar marcador de quebra de parágrafo</string>
-  <string name="experimental_feature_toolbar_literal_color">Utilizar a cor literal da área de trabalho na barra de ferramentas de leitura (em vez da cor do tema)</string>
   <string name="raw_llm_log_title">Registo LLM em bruto</string>
   <string name="raw_llm_log_empty">Sem dados de registo disponíveis</string>
   <string name="raw_llm_log_copied">Registo copiado para a área de transferência</string>

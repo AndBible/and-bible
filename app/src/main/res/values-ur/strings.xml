@@ -988,7 +988,6 @@
   <string name="prefs_experimental_features_summary">کون سی تجرباتی خصوصیات فعال کرنی ہیں منتخب کریں۔ یہ خصوصیات ابھی زیر تیاری ہیں اور تبدیل یا ہٹائی جا سکتی ہیں</string>
   <string name="experimental_feature_bookmark_edit_actions">بک مارک ترمیم اعمال</string>
   <string name="experimental_feature_add_paragraph_break">پیراگراف وقفہ بک مارک شامل کریں</string>
-  <string name="experimental_feature_toolbar_literal_color">مطالعہ ٹول بار کے لیے (تھیم کے رنگ کی بجائے) ورک اسپیس کا اصل رنگ استعمال کریں</string>
   <string name="raw_llm_log_title">خام LLM لاگ</string>
   <string name="raw_llm_log_empty">کوئی خام لاگ ڈیٹا دستیاب نہیں</string>
   <string name="raw_llm_log_copied">لاگ کلپ بورڈ پر کاپی ہو گئی</string>

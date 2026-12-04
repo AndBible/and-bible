@@ -1043,7 +1043,6 @@ http://www.heartlight.org 准予使用
   <string name="prefs_experimental_features_summary">選擇要啟用的實驗性功能。這些功能仍在開發中，可能會變更或移除</string>
   <string name="experimental_feature_bookmark_edit_actions">書籤編輯操作</string>
   <string name="experimental_feature_add_paragraph_break">新增段落分隔符書籤</string>
-  <string name="experimental_feature_toolbar_literal_color">閱讀工具列使用工作區的原始顏色（而非主題顏色）</string>
   <string name="raw_llm_log_title">原始 LLM 日誌</string>
   <string name="raw_llm_log_empty">暫無原始日誌資料</string>
   <string name="raw_llm_log_copied">日誌已複製到剪貼簿</string>

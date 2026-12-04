@@ -1062,7 +1062,6 @@
   <string name="prefs_experimental_features_summary">Вибрати, які експериментальні функції увімкнути. Ці функції ще в розробці та можуть змінитися або бути видалені</string>
   <string name="experimental_feature_bookmark_edit_actions">Дії редагування закладок</string>
   <string name="experimental_feature_add_paragraph_break">Додати закладку розриву абзацу</string>
-  <string name="experimental_feature_toolbar_literal_color">Використовувати точний колір робочої області для панелі читання (замість кольору теми)</string>
   <string name="raw_llm_log_title">Журнал необробленого ШІ</string>
   <string name="raw_llm_log_empty">Немає даних необробленого журналу</string>
   <string name="raw_llm_log_copied">Журнал скопійовано до буфера обміну</string>

@@ -1062,7 +1062,6 @@ poglavij, toda Rimljane počasneje, z zvoki ob spremembah poglavja, potem
   <string name="prefs_experimental_features_summary">Izberite, katere eksperimentalne funkcije boste omogočili. Te funkcije so še vedno v razvoju in se lahko spremenijo ali odstranijo.</string>
   <string name="experimental_feature_bookmark_edit_actions">Urejanje zaznamkov</string>
   <string name="experimental_feature_add_paragraph_break">Dodajte zaznamek preloma odstavka</string>
-  <string name="experimental_feature_toolbar_literal_color">Uporabi dobesedno barvo delovnega prostora za orodno vrstico branja (namesto barve teme)</string>
   <string name="raw_llm_log_title">Izvirni dnevnik LLM</string>
   <string name="raw_llm_log_empty">Izvirni podatki iz dnevnika niso na voljo</string>
   <string name="raw_llm_log_copied">Zapis je bil kopiran na odložišče</string>

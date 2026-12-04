@@ -433,7 +433,7 @@ class ReadingViewScreenGoldenTest {
             .getRight(androidx.compose.ui.platform.LocalDensity.current, androidx.compose.ui.platform.LocalLayoutDirection.current)
         ReadingViewScreen(
             layout = layout,
-            toolbar = toolbarState.copy(workspaceColorArgb = 0xFFFF00FF.toInt(), deriveToolbarFromTheme = false),
+            toolbar = toolbarState.copy(workspaceColorArgb = 0xFFFF00FF.toInt()),
             toolbarIcons = icons(), toolbarCallbacks = noopCallbacks, fullScreen = false,
             onWindowActivated = {}, onSeparatorCommitted = { _, _, _, _ -> },
             pane = {

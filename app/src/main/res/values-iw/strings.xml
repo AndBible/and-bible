@@ -1033,7 +1033,6 @@
   <string name="prefs_experimental_features_summary">בחר אילו תכונות ניסיוניות להפעיל. תכונות אלו עדיין בפיתוח ועשויות להשתנות או להיות מוסרות</string>
   <string name="experimental_feature_bookmark_edit_actions">פעולות עריכת סימניות</string>
   <string name="experimental_feature_add_paragraph_break">הוסף סימניית מעבר פסקה</string>
-  <string name="experimental_feature_toolbar_literal_color">שימוש בצבע סביבת העבודה המדויק בסרגל הכלים של הקריאה (במקום צבע ערכת הנושא)</string>
   <string name="raw_llm_log_title">יומן LLM גולמי</string>
   <string name="raw_llm_log_empty">אין נתוני יומן זמינים</string>
   <string name="raw_llm_log_copied">היומן הועתק ללוח</string>

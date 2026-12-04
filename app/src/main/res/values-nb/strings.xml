@@ -1008,7 +1008,6 @@ Courtesy of Wholesome Words, http://www.wholesomewords.org/, permission granted
   <string name="prefs_experimental_features_summary">Velg hvilke eksperimentelle funksjoner som skal aktiveres. Disse funksjonene er fortsatt under utvikling og kan endres eller fjernes</string>
   <string name="experimental_feature_bookmark_edit_actions">Bokmerkeredigeringshandlinger</string>
   <string name="experimental_feature_add_paragraph_break">Legg til avsnittsbrudd-bokmerke</string>
-  <string name="experimental_feature_toolbar_literal_color">Bruk arbeidsområdets bokstavelige farge på leseverktøylinjen (i stedet for temafargen)</string>
   <string name="raw_llm_log_title">Rå KI-logg</string>
   <string name="raw_llm_log_empty">Ingen råloggdata tilgjengelig</string>
   <string name="raw_llm_log_copied">Logg kopiert til utklippstavle</string>

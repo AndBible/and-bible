@@ -1067,7 +1067,6 @@
   <string name="prefs_experimental_features_summary">எந்த சோதனை அம்சங்களை இயக்க வேண்டும் என தேர்வு செய்க. இந்த அம்சங்கள் இன்னும் உருவாக்கத்தில் உள்ளன, மாறலாம் அல்லது நீக்கப்படலாம்</string>
   <string name="experimental_feature_bookmark_edit_actions">புக்மார்க் திருத்த செயல்கள்</string>
   <string name="experimental_feature_add_paragraph_break">பத்தி முறிவு புக்மார்க் சேர்</string>
-  <string name="experimental_feature_toolbar_literal_color">வாசிப்புக் கருவிப்பட்டிக்கு (தீம் நிறத்திற்குப் பதிலாக) பணியிடத்தின் அதே நிறத்தைப் பயன்படுத்து</string>
   <string name="raw_llm_log_title">LLM நேரடி பதிவு</string>
   <string name="raw_llm_log_empty">நேரடி பதிவு தரவு இல்லை</string>
   <string name="raw_llm_log_copied">பதிவு கிளிப்போர்டுக்கு நகலெடுக்கப்பட்டது</string>

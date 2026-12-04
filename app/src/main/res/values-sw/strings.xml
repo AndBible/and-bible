@@ -1004,7 +1004,6 @@ Unaweza kuwezesha upinzani wa dirisha kutoka kwenye menyu ya chaguo (nukta tatu,
   <string name="prefs_experimental_features_summary">Chagua vipengele vya majaribio vipi vya kuwezesha. Vipengele hivi bado vipo katika ukuzaji na vinaweza kubadilika au kuondolewa</string>
   <string name="experimental_feature_bookmark_edit_actions">Vitendo vya kuhariri alamisho</string>
   <string name="experimental_feature_add_paragraph_break">Ongeza alamisho ya mapumziko ya aya</string>
-  <string name="experimental_feature_toolbar_literal_color">Tumia rangi halisi ya nafasi ya kazi kwa upau wa kusoma (badala ya rangi ya mandhari)</string>
   <string name="raw_llm_log_title">Kumbukumbu Ghafi ya LLM</string>
   <string name="raw_llm_log_empty">Hakuna data ya kumbukumbu ghafi inayopatikana</string>
   <string name="raw_llm_log_copied">Kumbukumbu imenakiliwa kwenye ubao wa kunakili</string>

@@ -1070,7 +1070,6 @@ i GT och NT varje dag.
   <string name="prefs_experimental_features_summary">Välj vilka experimentella funktioner du vill aktivera. Dessa funktioner utvecklas fortfarande och kan komma att ändras eller tas bort.</string>
   <string name="experimental_feature_bookmark_edit_actions">Åtgärder vid bokmärkesredigering</string>
   <string name="experimental_feature_add_paragraph_break">Lägg till bokmärke för styckebrytning</string>
-  <string name="experimental_feature_toolbar_literal_color">Använd arbetsytans exakta färg för läsverktygsfältet (i stället för temafärgen)</string>
   <string name="raw_llm_log_title">Rå LLM-logg</string>
   <string name="raw_llm_log_empty">Ingen råloggdata tillgänglig</string>
   <string name="raw_llm_log_copied">Loggen kopierades till urklipp</string>

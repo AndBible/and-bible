@@ -1057,7 +1057,6 @@ ander ekstra materiaal as jy die bybel bestudeer.</string>
   <string name="prefs_experimental_features_summary">Kies watter eksperimentele funksies om te aktiveer. Hierdie funksies is nog in ontwikkeling en kan verander of verwyder word</string>
   <string name="experimental_feature_bookmark_edit_actions">Boekmerk wysig-aksies</string>
   <string name="experimental_feature_add_paragraph_break">Voeg paragraafbreuk-boekmerk by</string>
-  <string name="experimental_feature_toolbar_literal_color">Gebruik die letterlike werkspasiekleur vir die leeswerkbalk (in plaas van die temakleur)</string>
   <string name="raw_llm_log_title">Rou KI-logboek</string>
   <string name="raw_llm_log_empty">Geen rou logdata beskikbaar nie</string>
   <string name="raw_llm_log_copied">Logboek na knipbord gekopieer</string>

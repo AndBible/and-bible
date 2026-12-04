@@ -1076,7 +1076,6 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <string name="prefs_experimental_features_summary">Vyberte, které experimentální funkce chcete povolit. Tyto funkce jsou stále ve vývoji a mohou být změněny nebo odstraněny.</string>
   <string name="experimental_feature_bookmark_edit_actions">Akce úpravy záložek</string>
   <string name="experimental_feature_add_paragraph_break">Přidat záložku s odstavcem</string>
-  <string name="experimental_feature_toolbar_literal_color">Použít pro panel nástrojů čtení přesnou barvu pracovní plochy (místo barvy motivu)</string>
   <string name="raw_llm_log_title">Nezpracovaný protokol LLM</string>
   <string name="raw_llm_log_empty">Žádná data protokolu nejsou k dispozici</string>
   <string name="raw_llm_log_copied">Protokol zkopírován do schránky</string>

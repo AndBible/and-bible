@@ -1068,7 +1068,6 @@ biblijska dokumenta uvek otvorena i brzo preskakati sa komentara i
   <string name="prefs_experimental_features_summary">Izaberite koje eksperimentalne funkcije da omogućite. Ove funkcije su još uvek u razvoju i mogu se promeniti ili ukloniti</string>
   <string name="experimental_feature_bookmark_edit_actions">Radnje uređivanja obeleživača</string>
   <string name="experimental_feature_add_paragraph_break">Dodaj obeleživač preloma pasusa</string>
-  <string name="experimental_feature_toolbar_literal_color">Koristi doslovnu boju radne površi za traku alatki čitanja (umesto boje teme)</string>
   <string name="raw_llm_log_title">Sirovi LLM dnevnik</string>
   <string name="raw_llm_log_empty">Nema dostupnih podataka sirovog dnevnika</string>
   <string name="raw_llm_log_copied">Dnevnik kopiran u klipbord</string>

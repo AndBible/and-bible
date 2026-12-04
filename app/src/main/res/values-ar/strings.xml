@@ -1023,7 +1023,6 @@
   <string name="prefs_experimental_features_summary">اختر الميزات التجريبية التي تريد تفعيلها. هذه الميزات لا تزال قيد التطوير وقد تتغير أو تُزال</string>
   <string name="experimental_feature_bookmark_edit_actions">إجراءات تعديل الإشارات المرجعية</string>
   <string name="experimental_feature_add_paragraph_break">إضافة فاصل فقرة للإشارة المرجعية</string>
-  <string name="experimental_feature_toolbar_literal_color">استخدام لون مساحة العمل الفعلي لشريط أدوات القراءة (بدلًا من لون السمة)</string>
   <string name="raw_llm_log_title">سجل نموذج اللغة الخام</string>
   <string name="raw_llm_log_empty">لا توجد بيانات سجل خام</string>
   <string name="raw_llm_log_copied">تم نسخ السجل إلى الحافظة</string>

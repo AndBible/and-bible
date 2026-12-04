@@ -1069,7 +1069,6 @@
   <string name="prefs_experimental_features_summary">Изабери које експерименталне функције да омогућиш. Ове функције су још у развоју и могу се мењати или уклонити</string>
   <string name="experimental_feature_bookmark_edit_actions">Радње уређивања обележивача</string>
   <string name="experimental_feature_add_paragraph_break">Додај обележивач за прелом пасуса</string>
-  <string name="experimental_feature_toolbar_literal_color">Користи дословну боју радне површи за траку читања (уместо боје теме)</string>
   <string name="raw_llm_log_title">Необрађени АИ дневник</string>
   <string name="raw_llm_log_empty">Нема доступних необрађених података дневника</string>
   <string name="raw_llm_log_copied">Дневник је копиран у оставу</string>
