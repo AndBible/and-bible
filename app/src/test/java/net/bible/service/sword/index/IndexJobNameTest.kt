@@ -43,6 +43,7 @@ class IndexJobNameTest {
 
     @After fun cleanUp() {
         FtsTestSupport.manager.jobNameProvider = null
+        FtsTestSupport.manager.indexPolicy = null // configureForApp set AndroidIndexPolicy; restore the default
         FtsTestSupport.dropIndex(kjv)
     }
 
