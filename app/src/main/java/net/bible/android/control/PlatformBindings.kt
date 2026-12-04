@@ -111,7 +111,8 @@ fun buildPlatformBindings() = module {
             leaveHandOff = { koin.get<net.bible.android.platform.AndroidSyncScheduler>().startLeave() },
             leaveFallback = {
                 koin.get<net.bible.android.platform.AndroidSyncScheduler>().runFallback { userInitiated ->
-                    // Signed in is checked after the workspace save: an interactive request may still sign in there.
+                    // Signed in is checked after the workspace save: a leave was handed off only when signed in, and an
+                    // interactive request may still sign in there.
                     if (!net.bible.service.cloudsync.leaveReadyAfterNetworkWait(ports) { true }) return@runFallback false
                     if (!net.bible.service.cloudsync.awaitLeaveWorkspacePersisted(ports)) return@runFallback false
                     val cloud = cloudSync()

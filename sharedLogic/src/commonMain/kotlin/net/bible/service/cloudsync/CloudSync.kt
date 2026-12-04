@@ -195,7 +195,17 @@ class CloudSync(
      * when the user changes what the sign-in uses (server, user name, password, folder); [adapterId] calls it for a
      * backend change.
      */
-    fun endSignInFailureStreak() { backgroundSignInFailureReported = false }
+    fun endSignInFailureStreak() {
+        signInSettingsGeneration.incrementAndGet()
+        backgroundSignInFailureReported = false
+    }
+
+    /**
+     * Counts [endSignInFailureStreak] calls. A sign-in that was already running on the old values when the user changed
+     * them leaves the streak alone: it must neither report the old value's failure as a new streak nor use up the
+     * report meant for the new value.
+     */
+    private val signInSettingsGeneration = atomic(0)
     suspend fun signIn(background: Boolean = false, onForegroundFailure: (String) -> Unit = {}, waitForExisting: Boolean = false): Boolean? {
         if (!adapterAvailable) return false
         if (!signInMutex.tryLock()) {
@@ -208,6 +218,7 @@ class CloudSync(
             return ok
         }
         val done = kotlinx.coroutines.CompletableDeferred<Unit>().also { signInDone = it }
+        val generation = signInSettingsGeneration.value
         var errorMessage: String? = null
         var cancelledByUser = false
         var aborted = false
@@ -243,11 +254,13 @@ class CloudSync(
             }.also { succeeded = it; if (!it) _adapter = null }
         } finally {
             // Under the lock, so a pass that fails right after this one sees the streak already ended.
-            if (succeeded) backgroundSignInFailureReported = false
-            firstOfStreak = background && needsUser && !backgroundSignInFailureReported
+            // Settings changed while this ran on the old values: leave the streak to the next sign-in.
+            val current = generation == signInSettingsGeneration.value
+            if (succeeded && current) backgroundSignInFailureReported = false
+            firstOfStreak = current && background && needsUser && !backgroundSignInFailureReported
             if (firstOfStreak) backgroundSignInFailureReported = true
             // A foreground failure is shown in its dialog: the next automatic pass must not repeat it.
-            if (!background && needsUser) backgroundSignInFailureReported = true
+            if (current && !background && needsUser) backgroundSignInFailureReported = true
             // A repeat of the streak says nothing: a foreground caller waiting on it must still tell the user.
             lastSignInFailureReported = !background || cancelledByUser || aborted || firstOfStreak
             signInMutex.unlock()
@@ -257,7 +270,7 @@ class CloudSync(
             if (errorMessage == null) Log.w(TAG, "Sync sign-in did not succeed (background=$background, cancelled by user=$cancelledByUser)")
             if (background && needsUser) {
                 if (!firstOfStreak) {
-                    Log.i(TAG, "Background sign-in still needs the user; already reported in this failure streak")
+                    Log.i(TAG, "Background sign-in still needs the user; already reported in this failure streak, or the sign-in settings changed meanwhile")
                 } else {
                     // No dialog for a pass nobody started; a failed sync item, which leads to the sync settings.
                     val lead = strings.signInFailedLead
@@ -1040,7 +1053,8 @@ class CloudSync(
      * [includeDocuments] false skips the document step (the desktop exit pass syncs databases only,
      * because a first document sync can be long).
      *
-     * @return false when nothing ran because the saved backend is unavailable (logged); true otherwise
+     * @return false when nothing ran because the saved backend is unavailable or nobody is signed in (logged); true
+     *   otherwise
      */
     suspend fun synchronize(
         allowInteraction: Boolean = true,
@@ -1060,8 +1074,8 @@ class CloudSync(
         }
         syncMutex.withLock {
             if(!signedIn) {
-                Log.i(TAG, "Not signed in")
-                return@withLock
+                Log.i(TAG, "Not synchronizing: not signed in")
+                return@withContext false
             }
             Log.i(TAG, "Synchronizing starts")
             val timerStart = Clock.System.now().toEpochMilliseconds()

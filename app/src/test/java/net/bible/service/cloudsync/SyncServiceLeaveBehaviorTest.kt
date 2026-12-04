@@ -26,8 +26,8 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(application = TestBibleApplication::class, sdk = [35])
 class SyncServiceLeaveBehaviorTest {
-    @Test fun disabledSyncSkipsLeave() = runBlocking { assertLeaveSkipped(enabled = false, online = true, reason = "sync disabled") }
-    @Test fun offlineSyncSkipsLeave() = runBlocking { assertLeaveSkipped(enabled = true, online = false, reason = "no network") }
+    @Test fun disabledSyncSkipsLeave() { runBlocking { assertLeaveSkipped(enabled = false, online = true, reason = "sync disabled") } }
+    @Test fun offlineSyncSkipsLeave() { runBlocking { assertLeaveSkipped(enabled = true, online = false, reason = "no network") } }
 
     /** #4272 follow-up: the cheap checks come first, so a leave that cannot sync anyway does not wait for the network. */
     @Test fun disabledSyncSkipsLeaveWithoutWaitingForTheNetwork() = runBlocking {

@@ -573,6 +573,27 @@ class CloudSyncSignOutTest {
         assertEquals(1, messagesDuring { f.cloud.signIn(background = true) }.size, "a still-wrong new value is reported")
     }
 
+    /**
+     * Review: a sign-in already running on the old password when the user saves a new one must not report the old
+     * value's failure as a new streak, nor use up the report meant for the new value.
+     */
+    @Test fun signInRunningOnOldValuesLeavesTheStreakToTheNextSignIn() = withFixture { f ->
+        f.adapter.loggedIn = false
+        f.adapter.onSignIn = { throw CloudSyncUserFacingException("Wrong username or password.", true) }
+        assertEquals(1, messagesDuring { f.cloud.signIn(background = true) }.size)
+        val release = CompletableDeferred<Unit>()
+        f.adapter.onSignIn = { release.await(); throw CloudSyncUserFacingException("Wrong username or password.", true) }
+        val stale = messagesDuring {
+            val running = async(start = CoroutineStart.UNDISPATCHED) { f.cloud.signIn(background = true) }
+            f.cloud.endSignInFailureStreak()
+            release.complete(Unit)
+            assertEquals(false, running.await())
+        }
+        assertTrue(stale.isEmpty(), "the old value's failure is not a new streak: $stale")
+        f.adapter.onSignIn = { throw CloudSyncUserFacingException("Wrong username or password.", true) }
+        assertEquals(1, messagesDuring { f.cloud.signIn(background = true) }.size, "the new value is reported")
+    }
+
     /** #4266 follow-up: choosing another backend in the settings starts a new streak too. */
     @Test fun changingTheAdapterEndsTheStreak() = withFixture { f ->
         f.adapter.loggedIn = false

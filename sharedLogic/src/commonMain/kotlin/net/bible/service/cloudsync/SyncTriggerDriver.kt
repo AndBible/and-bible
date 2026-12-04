@@ -68,8 +68,8 @@ fun interface SyncBackgroundAllowance {
  *
  * Every pass is forced past [BackgroundSyncPolicy]'s interval check (the driver schedules by the interval itself), and
  * runs only while [BackgroundSyncPolicy.canRun] and [networkAvailable] hold, after [prepare] (Android flushes the open
- * workspace first). A leave handed to [leaveHandOff] checks only the policy and the sign-in: the hand-off target waits
- * for the network itself.
+ * workspace first). A leave handed to [leaveHandOff] or [leaveFallback] does not check the network: those wait for it
+ * themselves.
  *
  * **One pass at a time.** A trigger that arrives while a pass runs joins it. Only [onBackground] queues ONE follow-up
  * pass instead, because the user may have changed something after the running pass took its snapshot; triggers that
@@ -308,7 +308,8 @@ class SyncTriggerDriver(
         try {
             passWrapper(pass) {
                 pass.markRan()
-                skipReason(requireSignedIn = false)?.let { reason ->
+                // The leave fallback waits for the network itself, like the service it stands in for.
+                skipReason(requireSignedIn = false, requireNetwork = !pass.leaveFallback)?.let { reason ->
                     // The timer retries every minute while offline: not worth a log line each time.
                     if (pass.trigger != SyncTrigger.Timer && reason != SYNC_DISABLED) Log.i(TAG, "${pass.trigger} sync skipped: $reason")
                     return@passWrapper

@@ -213,6 +213,20 @@ class SyncLeaveHandOffTest {
         accepted.complete(false)
     }
 
+    /** Review: the in-process fallback (service start refused) waits for the network itself, like the service. */
+    @Test
+    fun refusedHandOffRunsTheFallbackEvenWhenTheNetworkLooksUnavailable() = runTest {
+        var fallbacks = 0
+        val driver = SyncTriggerDriver(
+            policy = policy {}, scope = backgroundScope,
+            networkAvailable = { false }, leaveHandOff = { null }, leaveFallback = { fallbacks++ },
+        )
+
+        driver.onBackground().join()
+
+        assertEquals(1, fallbacks, "the fallback decides about the network, not the driver")
+    }
+
     @Test
     fun leaveDoesNotHandOffWhenSignedOut() = runTest {
         var handoffs = 0

@@ -374,9 +374,10 @@ class SyncSettingsServiceImpl(
             }
             if (!valid) return false
         }
+        val changed = platform.credential(storageKey(key)) != value
         platform.setCredential(storageKey(key), value)
         // A new value may still be wrong: the next automatic sign-in that fails must say so again (#4266).
-        cloudSync.endSignInFailureStreak()
+        if (changed) cloudSync.endSignInFailureStreak()
         // A different server/folder invalidates the collection-mtime calibration.
         if (isWebDav && (key == "cloud_sync_server_url" || key == "cloud_sync_folder_path")) {
             webDavState.propagation = Propagation.UNKNOWN

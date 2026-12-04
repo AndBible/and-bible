@@ -100,12 +100,20 @@ class UnavailableSyncAdapterTest {
         Fixture("NEXT_CLOUD").use { f ->
             f.loggedIn = false
             f.signInFailure = CloudSyncUserFacingException("Wrong username or password.", true)
-            val service = f.service(stub { name, _ -> if (name == "isValidUrl") true else null })
+            val credentials = mutableMapOf<String, String>()
+            val service = f.service(stub { name, args -> when (name) {
+                "isValidUrl" -> true
+                "credential" -> credentials[args[0] as String] ?: ""
+                "setCredential" -> { credentials[args[0] as String] = args[1] as String; Unit }
+                else -> null
+            } })
             assertEquals(1, errorsDuring { f.cloud.signIn(background = true) }.size)
             assertTrue(errorsDuring { f.cloud.signIn(background = true) }.isEmpty(), "a repeat stays quiet")
             for (key in listOf("cloud_sync_password", "cloud_sync_username", "cloud_sync_folder_path")) {
                 assertTrue(service.setText(key, "changed"))
                 assertEquals(1, errorsDuring { f.cloud.signIn(background = true) }.size, "after changing $key")
+                assertTrue(service.setText(key, "changed"))
+                assertTrue(errorsDuring { f.cloud.signIn(background = true) }.isEmpty(), "confirming the same $key changes nothing")
             }
             assertTrue(service.setText("cloud_sync_server_url", "https://example.org"))
             assertEquals(1, errorsDuring { f.cloud.signIn(background = true) }.size, "after changing the server")
@@ -128,6 +136,16 @@ class UnavailableSyncAdapterTest {
             assertFalse(ran, "nothing ran")
             assertNull(f.values["globalLastSynchronized"], "no last-synchronized time for a pass that did nothing")
             assertTrue(logged.any { "not available" in it && "GOOGLE_DRIVE" in it }, "reason not logged: $logged")
+            assertFalse(f.cloud.runningState.value)
+        }
+    }
+
+    /** Signed out (an automatic pass whose sign-in failed): nothing ran, so nothing is recorded as synchronized. */
+    @Test fun syncJobWhileSignedOutRecordsNoSuccess() = runBlocking {
+        Fixture("NEXT_CLOUD").use { f ->
+            assertFalse(f.cloud.signedIn)
+            assertFalse(runDatabaseSyncJob(f.cloud, f.settings))
+            assertNull(f.values["globalLastSynchronized"])
             assertFalse(f.cloud.runningState.value)
         }
     }
