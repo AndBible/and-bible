@@ -43,6 +43,8 @@ If WebView2 is missing or cannot start, AndBible shows an error with the [WebVie
 
 The reading view requires the Direct3D graphics renderer. If the window uses a different renderer, AndBible shows a graphics-specific error instead of an empty reading window. Remove any forced software/OpenGL renderer override and check your graphics driver; installing WebView2 alone does not solve a graphics-renderer error. Diagnostic details are logged in `%APPDATA%\AndBible\logs\andbible.log` and included in bug reports.
 
+The Direct3D renderer needs a graphics adapter with Direct3D 12 feature level 12_0 or newer. A few older adapters are excluded by AndBible's graphics library even when they report Direct3D 12 support (for example Intel HD Graphics 520 and 530, Intel HD Graphics 4400 and 4600, NVIDIA GeForce GTX 750 Ti and GTX 960M, NVIDIA Quadro M2000M). On a laptop with two graphics adapters, AndBible checks both at startup and uses the one that can run Direct3D; the log lists each adapter and why it can or cannot be used. If neither adapter is suitable, the error names them; a newer graphics driver may help, but some older adapters cannot run the reading view. If the error names only one renderer and no adapters, you can also try choosing AndBible's graphics processor in Windows **Settings > System > Display > Graphics** (add `AndBible.exe`, then **Options**, **Power saving** or **High performance**) and start AndBible again.
+
 Switching workspaces reuses the reading pages. Returning to a workspace restores its StudyPad, Bible and commentary panes without restarting the browser page.
 
 ### Opening backups and document files with the Windows MSI

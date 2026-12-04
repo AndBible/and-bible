@@ -22,7 +22,8 @@
 -->
 <resources>
     <string name="desktop_webview2_startup_error">AndBible could not start WebView2, which is required to display Bible text. Install or repair the Microsoft Edge WebView2 Evergreen Runtime from:\n%1$s\n\nDetails are in the log file:\n%2$s</string>
-    <string name="desktop_webview2_graphics_error">AndBible requires Direct3D graphics to display Bible text with WebView2. The current graphics renderer is %1$s. Check your graphics driver and Direct3D support.\n\nDetails are in the log file:\n%2$s</string>
+    <string name="desktop_webview2_graphics_error">AndBible requires Direct3D graphics to display Bible text with WebView2. The current graphics renderer is %1$s. Check your graphics driver and Direct3D support. On a computer with two graphics adapters, you can also choose the graphics processor for AndBible.exe in Windows Settings > System > Display > Graphics.\n\nDetails are in the log file:\n%2$s</string>
+    <string name="desktop_webview2_no_direct3d_adapter">AndBible requires Direct3D 12 graphics to display Bible text with WebView2, but none of the graphics adapters of this computer can be used for it: %1$s. A newer graphics driver may help.\n\nDetails are in the log file:\n%2$s</string>
     <string name="desktop_ui_scale_title">UI scale</string>
     <string name="desktop_ui_scale_percent">%d%%</string>
     <string name="desktop_ui_scale_current_value">Current value: %s</string>
