@@ -26,10 +26,11 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(application = TestBibleApplication::class, sdk = [35])
 class SyncServiceLeaveBehaviorTest {
-    @Test fun disabledSyncSkipsLeave() = runBlocking { assertLeaveSkipped(enabled = false, online = true) }
-    @Test fun offlineSyncSkipsLeave() = runBlocking { assertLeaveSkipped(enabled = true, online = false) }
+    @Test fun disabledSyncSkipsLeave() = runBlocking { assertLeaveSkipped(enabled = false, online = true, reason = "sync disabled") }
+    @Test fun offlineSyncSkipsLeave() = runBlocking { assertLeaveSkipped(enabled = true, online = false, reason = "no network") }
 
-    private suspend fun assertLeaveSkipped(enabled: Boolean, online: Boolean) {
+    /** #4272: a skipped leave pass names the condition that failed, so a bug report shows why it did not sync. */
+    private suspend fun assertLeaveSkipped(enabled: Boolean, online: Boolean, reason: String) {
         val koin = GlobalContext.get()
         val cloud = koin.get<CloudSync>()
         val scheduler = koin.get<AndroidSyncScheduler>()
@@ -46,6 +47,9 @@ class SyncServiceLeaveBehaviorTest {
             if (method.name == "getSignedIn") true else error("Unexpected adapter call: ${method.name}")
         } as CloudAdapter
         var service: SyncService? = null
+        val logged = CopyOnWriteArrayList<String>()
+        val oldSink = net.bible.sharedcore.log.Log.sinkOverride
+        net.bible.sharedcore.log.Log.sinkOverride = { _, tag, msg, _ -> logged += "$tag: $msg" }
         try {
             cloud.adapterId = "WEBDAV"
             previous.keys.forEach { it.setSyncEnabled(settings, false) }
@@ -60,7 +64,9 @@ class SyncServiceLeaveBehaviorTest {
             assertEquals(0, prepares.get())
             assertFalse(edges.contains(true))
             assertTrue(org.robolectric.Shadows.shadowOf(service).isStoppedBySelf)
+            assertTrue("skip reason logged, got $logged", logged.any { it.startsWith("DeviceSync: Leave sync skipped") && it.contains(reason) })
         } finally {
+            net.bible.sharedcore.log.Log.sinkOverride = oldSink
             service?.let { kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) { withTimeout(10000) { it.scope.coroutineContext[Job]!!.cancelAndJoin() }; it.onDestroy() } }
             scheduler.complete(false)
             subscription.cancel()

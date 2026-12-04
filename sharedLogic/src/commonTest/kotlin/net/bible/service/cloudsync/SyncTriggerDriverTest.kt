@@ -205,6 +205,24 @@ class SyncTriggerDriverTest {
         advanceTimeBy(intervalMs); assertEquals(1, f.syncs, "the timer kept going and syncs once possible")
     }
 
+    /** #4272: a pass that cannot sync says why in the log. */
+    @Test fun skippedPassLogsTheFailedCondition() = runTest {
+        val f = Fixture(this)
+        f.online = false
+        val logged = mutableListOf<String>()
+        val old = net.bible.sharedcore.log.Log.sinkOverride
+        net.bible.sharedcore.log.Log.sinkOverride = { _, _, msg, _ -> logged += msg }
+        try {
+            val d = f.driver()
+            d.onForeground(); runCurrent()
+            d.stop()
+        } finally {
+            net.bible.sharedcore.log.Log.sinkOverride = old
+        }
+        assertEquals(0, f.syncs)
+        assertTrue(logged.any { it == "Open sync skipped: no network" }, "skip reason not logged: $logged")
+    }
+
     @Test fun aFailingPassDoesNotStopTheTimer() = runTest {
         val f = Fixture(this)
         f.failNext = true
