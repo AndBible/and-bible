@@ -11,6 +11,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertSame
+import kotlin.test.assertTrue
+import net.bible.sharedcore.log.Log
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class SyncLeaveHandOffTest {
@@ -362,6 +364,33 @@ class SyncLeaveHandOffTest {
         runCurrent()
         assertEquals(1, prepared)
         assertEquals(1, syncs)
+    }
+
+    /** #4272: a leave the driver does not hand off names the failed condition in the log, never silently. */
+    @Test
+    fun skippedLeaveLogsTheFailedCondition() = runTest {
+        for ((reason, setup) in listOf<Pair<String, (Array<Boolean>) -> Unit>>(
+            "no network" to { it[1] = false },
+            "not signed in" to { it[2] = false },
+        )) {
+            val flags = arrayOf(true, true, true)
+            setup(flags)
+            var handoffs = 0
+            val logged = mutableListOf<String>()
+            val old = Log.sinkOverride
+            Log.sinkOverride = { _, _, msg, _ -> logged += msg }
+            try {
+                val driver = SyncTriggerDriver(
+                    policy = policy(syncEnabled = flags[0], signedIn = flags[2]) {}, scope = backgroundScope,
+                    networkAvailable = { flags[1] }, leaveHandOff = { handoffs++; CompletableDeferred(true) },
+                )
+                assertTrue(driver.onBackground().isCompleted)
+            } finally {
+                Log.sinkOverride = old
+            }
+            assertEquals(0, handoffs, reason)
+            assertTrue(logged.any { it.startsWith("Leave sync skipped") && it.contains(reason) }, "$reason not logged: $logged")
+        }
     }
 
     private fun policy(

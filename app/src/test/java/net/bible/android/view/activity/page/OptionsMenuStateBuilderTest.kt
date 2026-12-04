@@ -192,28 +192,6 @@ class OptionsMenuStateBuilderTest {
         } finally { state.available = false }
     }
 
-    @Test fun networkCallbackCanChangeTheManualSyncNetworkDecision() {
-        val koin = org.koin.mp.KoinPlatform.getKoin()
-        val networkState = koin.get<SyncNetworkState>()
-        val ports = koin.get<net.bible.service.cloudsync.SyncNowPorts>()
-        val bootstrap = activity.readingAppBootstrap
-        val previousNetwork = networkState.available
-        val previousPaused = bootstrap.hostPaused
-        val network = org.mockito.Mockito.mock(android.net.Network::class.java)
-        try {
-            bootstrap.hostPaused = true
-            networkState.available = false
-            assertFalse(ports.networkAvailable())
-            bootstrap.networkCallback.onAvailable(network)
-            assertTrue(ports.networkAvailable(), "callback can invalidate an earlier offline snapshot")
-            bootstrap.networkCallback.onLost(network)
-            assertFalse(ports.networkAvailable())
-        } finally {
-            bootstrap.hostPaused = previousPaused
-            networkState.available = previousNetwork
-        }
-    }
-
     @Test fun realSyncNowDispatchReportsOfflineWithoutStarting() = kotlinx.coroutines.test.runTest {
         val operations = mutableListOf<String>()
         val messages = mutableListOf<net.bible.android.control.event.UserMessage>()

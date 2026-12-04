@@ -26,6 +26,9 @@ const val DEFAULT_CLOUD_SYNC_INTERVAL_SECONDS = 300L
 
 private const val MIN_NEXT_EARLIEST_SECONDS = 60L
 
+/** [BackgroundSyncPolicy.cannotRunReason] when sync is turned off. */
+internal const val SYNC_DISABLED = "sync disabled"
+
 /**
  * Runs one sync when it is due: sync enabled, no database replacement under way, and (unless forced) the interval since
  * the last successful sync has passed. Used by the iOS BGTask refresh and by every [SyncTriggerDriver] pass.
@@ -67,6 +70,13 @@ class BackgroundSyncPolicy(
 
     /** Whether sync is enabled and the databases are not being replaced: a pass has anything to do at all. */
     fun canRun(): Boolean = syncEnabled() && !replacing()
+
+    /** Why [canRun] is false, for a log line; null when it is true. */
+    fun cannotRunReason(): String? = when {
+        !syncEnabled() -> SYNC_DISABLED
+        replacing() -> "database replacement in progress"
+        else -> null
+    }
 
     /** Whether the current adapter is already signed in, without starting an interactive sign-in flow. */
     fun isSignedIn(): Boolean = signedIn()

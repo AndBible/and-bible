@@ -75,12 +75,13 @@ fun buildPlatformBindings() = module {
                 }
                 repository.persistence.awaitPersisted()
             },
+            // #4272: the device's current connectivity, not the reading host's callback flag, which is only as fresh as
+            // the last callback a live host received.
+            // Below N no callback ever sets the flag: let the sync's own transport errors decide there.
             networkAvailable = {
-                if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.N) {
-                    @Suppress("DEPRECATION")
-                    (context.getSystemService(android.content.Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager)
-                        .activeNetworkInfo?.isConnected == true
-                } else network.available
+                net.bible.android.platform.currentNetworkAvailable(context) {
+                    android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.N || network.available
+                }
             },
             noNetwork = { notifier.showInfo(context.getString(net.bible.android.activity.R.string.sync_now_no_network)) },
             awaitWorkspacePersisted = {
@@ -110,11 +111,12 @@ fun buildPlatformBindings() = module {
             leaveHandOff = { koin.get<net.bible.android.platform.AndroidSyncScheduler>().startLeave() },
             leaveFallback = {
                 koin.get<net.bible.android.platform.AndroidSyncScheduler>().runFallback { userInitiated ->
+                    net.bible.service.cloudsync.awaitLeaveNetwork(ports)
                     if (!net.bible.service.cloudsync.leaveEligible(ports)) return@runFallback false
                     if (!net.bible.service.cloudsync.awaitLeaveWorkspacePersisted(ports)) return@runFallback false
                     val cloud = cloudSync()
-                    if ((cloud.signedIn || (userInitiated && cloud.signIn(waitForExisting = true) == true)) &&
-                        net.bible.service.cloudsync.leaveEligible(ports)) {
+                    val signedIn = cloud.signedIn || (userInitiated && cloud.signIn(waitForExisting = true) == true)
+                    if (net.bible.service.cloudsync.leaveEligible(ports, signedIn, "after workspace save")) {
                         net.bible.service.cloudsync.runDatabaseSyncJob(
                             cloud, koin.get(), allowInteraction = userInitiated,
                             backgroundErrors = !userInitiated, reportTransportErrors = userInitiated,
