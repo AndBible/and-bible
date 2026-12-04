@@ -27,6 +27,7 @@ import HtmlEditor from "@/components/HtmlEditor.vue";
 import {androidKey, appSettingsKey, configKey, customFeaturesKey, keyboardKey, modalKey, stringsKey} from "@/types/constants";
 
 let wrapper;
+let appSettings;
 let scrollBy;
 const originalScrollBy = window.scrollBy;
 
@@ -61,7 +62,7 @@ async function mountEditor(editor, {inModal}) {
     document.body.innerHTML = inModal
         ? '<div id="modals"></div><div style="position: fixed"><div id="host" style="overflow-y: auto; max-height: 200px"></div></div>'
         : '<div id="modals"></div><div id="host"></div>';
-    const appSettings = reactive({topOffset: 0, bottomOffset: 50, disableAnimations: true, llmConfigured: false});
+    appSettings = reactive({topOffset: 0, bottomOffset: 50, disableAnimations: true, llmConfigured: false, hasActiveIndicator: true, activeWindow: true});
     wrapper = mount(editor, {
         attachTo: document.getElementById("host"),
         props: {text: "long note\n".repeat(50)},
@@ -111,6 +112,23 @@ describe.each([
         keyboardResizesViewport();
         expect(scrollBy).toHaveBeenCalledTimes(1);
         expect(scrollBy.mock.calls[0][0].top).toBeGreaterThan(0);
+    });
+
+    // #4269: tapping another window hides the IME; the textarea stays document.activeElement,
+    // so the resize used to scroll this (now inactive) window to the toolbar at the note's end.
+    it("does not scroll when the window is no longer the active one", async () => {
+        await mountEditor(editor, {inModal: false});
+        appSettings.activeWindow = false;
+        keyboardResizesViewport();
+        expect(scrollBy).not.toHaveBeenCalled();
+    });
+
+    it("scrolls in a single-window layout without an active indicator", async () => {
+        await mountEditor(editor, {inModal: false});
+        appSettings.hasActiveIndicator = false;
+        appSettings.activeWindow = false;
+        keyboardResizesViewport();
+        expect(scrollBy).toHaveBeenCalledTimes(1);
     });
 });
 
