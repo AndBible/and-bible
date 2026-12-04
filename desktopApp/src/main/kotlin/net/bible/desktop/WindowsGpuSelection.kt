@@ -43,6 +43,10 @@ internal enum class GpuPreference(val dxgiValue: Int, val skikoValue: String) {
  * first adapter in the preference order that creates a D3D12 device at [chooseLevel], is not a software adapter and is
  * not on Skiko's own exclusion list ([isExcluded]). `createDirectXDevice` then needs [deviceLevel] on that one adapter;
  * when it fails Skiko does not try the next adapter but falls back to OpenGL, which WebView2 cannot show through (#4276).
+ *
+ * The feature levels are copied from that C++ source, not read from Skiko. Re-check `chooseAdapter` and
+ * `createDirectXDevice` in Skiko's `directXRedrawer.cc` on every Skiko upgrade; `SkikoVersionPinTest` fails on a
+ * version change to remind the upgrader.
  */
 internal class SkikoDirect3dRules(
     val isExcluded: (String) -> Boolean,
@@ -144,6 +148,32 @@ private val SKIKO_GPU_PRIORITY_PROPERTIES = listOf("skiko.gpu.priority", "skiko.
  * Skiko reads the property when it creates the window's layer. A failed probe is logged and changes nothing (null).
  */
 internal fun applyDirect3dGpuSelection(
+    list: (GpuPreference) -> List<DxgiAdapter>,
+    getProperty: (String) -> String?,
+    setProperty: (String, String) -> Unit,
+    rules: SkikoDirect3dRules,
+    log: (String) -> Unit,
+    getEnv: (String) -> String? = System::getenv,
+    nanoTime: () -> Long = System::nanoTime,
+): GpuSelection? {
+    forcedNonDirect3dRenderer(getProperty, getEnv)?.let {
+        log("[direct3d] probe skipped: renderer forced to $it")
+        return null
+    }
+    val start = nanoTime()
+    try {
+        return probeAndApply(list, getProperty, setProperty, rules, log)
+    } finally {
+        log("[direct3d] probe took ${(nanoTime() - start) / 1_000_000} ms")
+    }
+}
+
+/** The renderer the user forced (`SKIKO_RENDER_API` or `skiko.renderApi`) when it is not Direct3D, else null. */
+internal fun forcedNonDirect3dRenderer(getProperty: (String) -> String?, getEnv: (String) -> String?): String? =
+    (getEnv("SKIKO_RENDER_API") ?: getProperty("skiko.renderApi"))?.trim()?.takeIf { it.isNotEmpty() }
+        ?.takeUnless { it.equals("DIRECT3D", ignoreCase = true) }
+
+private fun probeAndApply(
     list: (GpuPreference) -> List<DxgiAdapter>,
     getProperty: (String) -> String?,
     setProperty: (String, String) -> Unit,

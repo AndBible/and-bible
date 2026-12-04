@@ -184,7 +184,7 @@ class WindowsEngineProvider : DesktopEngineProvider {
         }.getOrDefault("en")
         strings = hostStringTable(language)
         // Before the first window: Skiko reads its logger and GPU priority when it creates the window's layer (#4276).
-        org.jetbrains.skiko.setupSkikoLoggerFactory { skikoLogBridge(log) }
+        runCatching { org.jetbrains.skiko.setupSkikoLoggerFactory { skikoLogBridge(log) } }
         gpu = applyDirect3dGpuSelection(
             list = WindowsDxgiAdapters::list,
             getProperty = System::getProperty,
