@@ -164,6 +164,64 @@ open class CurrentCommentaryPage internal constructor(
         return true
     }
 
+    /** Verses [start]..[end] of [document], all known to be one linked block. */
+    private data class ConfirmedBlockSpan(val document: Book, val start: Verse, val end: Verse) {
+        fun covers(document: Book, verse: Verse) =
+            document === this.document && verse.versification == start.versification &&
+                verse.ordinal in start.ordinal..end.ordinal
+    }
+    /** The last check that found two verses in different blocks: its document and both verses. */
+    private data class DifferentBlockCheck(val document: Book, val reported: Verse, val current: Verse)
+
+    private var confirmedBlockSpan: ConfirmedBlockSpan? = null
+    private var lastDifferentBlockCheck: DifferentBlockCheck? = null
+
+    /**
+     * Besides an `annotateRef` range containing the current verse ([VersePage.isAtSameLocationAs], #3866), a
+     * reported verse is where the page already is when both are verses of one linked entry: a module without
+     * `annotateRef` stores a chapter-level entry (Calvin's Psalms) as one text linked to every verse of the chapter.
+     *
+     * The displayed document then carries the verse it was loaded at as its osisRef, and a window sync to another
+     * verse of the entry does not replace it (the reloaded text is the same, see `Window.loadText`). Each scroll
+     * report of that document would otherwise move the page back to the load verse and drag synced Bible windows
+     * with it (#4270).
+     *
+     * This runs on the scroll path, so answers are remembered: the span already confirmed as one block answers
+     * without rendering, and the last "different blocks" answer is not walked again on the next report.
+     */
+    override fun isAtSameLocationAs(key: Key): Boolean {
+        if (super.isAtSameLocationAs(key)) return true
+        val document = currentDocument ?: return false
+        val (reported, current) = try {
+            KeyUtil.getVerse(key).toV11n(versification) to KeyUtil.getVerse(this.key).toV11n(versification)
+        } catch (e: Exception) {
+            return false
+        }
+        val span = confirmedBlockSpan
+        if (span != null && span.covers(document, reported) && span.covers(document, current)) return true
+        if (lastDifferentBlockCheck == DifferentBlockCheck(document, reported, current)) return false
+
+        val (from, to) = if (reported.ordinal <= current.ordinal) reported to current else current to reported
+        val same = blockResolver(document)?.inSameBlock(from, to) ?: false
+        if (same) {
+            // Both spans are runs of the one text, so overlapping ones join into a single run.
+            confirmedBlockSpan = if (span != null && span.document === document
+                && span.start.versification == from.versification
+                && from.ordinal <= span.end.ordinal && span.start.ordinal <= to.ordinal
+            ) {
+                ConfirmedBlockSpan(
+                    document,
+                    if (from.ordinal < span.start.ordinal) from else span.start,
+                    if (to.ordinal > span.end.ordinal) to else span.end,
+                )
+            } else ConfirmedBlockSpan(document, from, to)
+            lastDifferentBlockCheck = null
+        } else {
+            lastDifferentBlockCheck = DifferentBlockCheck(document, reported, current)
+        }
+        return same
+    }
+
     override fun commentaryRangeFor(key: Key, document: Book): CommentaryRangeInfo? {
         val resolver = blockResolver(document) ?: return null
         val verse = KeyUtil.getVerse(key)
