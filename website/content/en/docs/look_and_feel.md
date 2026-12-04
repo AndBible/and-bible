@@ -112,6 +112,15 @@ including bookmark editing buttons, note separators, editor selections,
 study-pad drag highlights, and page and reading-progress badges. The active
 window is marked by rounded corners in the theme color. Bookmark colors and correctness/error colors
 keep their own meaning.
+The workspace color is a base color, not the exact color of every control:
+the reading toolbar, menus and buttons use lighter or darker tones derived from
+it (darker in night mode), so a white workspace color gives a light grey toolbar.
+The page background is set separately with `Background color` in the
+`Color settings` screen (day and night separately). To get the exact workspace
+color on the reading toolbar, turn on `Use the literal workspace colour for the reading toolbar (instead of the theme colour)`
+under [Advanced settings](#advanced-settings), `Experimental features`. In night mode
+that color is blended into the dark surface, and in the Black & white and e-ink color
+modes the option has no effect.
 
 <a id="system-colors"></a>
 **Use system colors (Material You).** On Android 12 and newer, turn this on
