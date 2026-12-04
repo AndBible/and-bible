@@ -62,7 +62,7 @@ async function mountEditor(editor, {inModal}) {
     document.body.innerHTML = inModal
         ? '<div id="modals"></div><div style="position: fixed"><div id="host" style="overflow-y: auto; max-height: 200px"></div></div>'
         : '<div id="modals"></div><div id="host"></div>';
-    appSettings = reactive({topOffset: 0, bottomOffset: 50, disableAnimations: true, llmConfigured: false, hasActiveIndicator: true, activeWindow: true});
+    appSettings = reactive({topOffset: 0, bottomOffset: 50, disableAnimations: true, llmConfigured: false, hasActiveIndicator: false, activeWindow: true});
     wrapper = mount(editor, {
         attachTo: document.getElementById("host"),
         props: {text: "long note\n".repeat(50)},
@@ -116,17 +116,21 @@ describe.each([
 
     // #4269: tapping another window hides the IME; the textarea stays document.activeElement,
     // so the resize used to scroll this (now inactive) window to the toolbar at the note's end.
+    // Native sends hasActiveIndicator = setting && isActive && visibleWindows > 1, so an inactive
+    // window always reports hasActiveIndicator=false together with activeWindow=false.
     it("does not scroll when the window is no longer the active one", async () => {
         await mountEditor(editor, {inModal: false});
         appSettings.activeWindow = false;
+        appSettings.hasActiveIndicator = false;
         keyboardResizesViewport();
         expect(scrollBy).not.toHaveBeenCalled();
     });
 
-    it("scrolls in a single-window layout without an active indicator", async () => {
+    it("scrolls again once the window becomes active", async () => {
         await mountEditor(editor, {inModal: false});
-        appSettings.hasActiveIndicator = false;
         appSettings.activeWindow = false;
+        appSettings.hasActiveIndicator = false;
+        appSettings.activeWindow = true;
         keyboardResizesViewport();
         expect(scrollBy).toHaveBeenCalledTimes(1);
     });
