@@ -37,6 +37,7 @@ import java.io.IOException
 class AndroidGoogleAuthTest {
     private companion object {
         const val NO_ACCOUNT = "No Google account available"
+        const val SIGN_IN_AGAIN = "Sign in again"
         /** Play services' answer when no account on the device matches: `16: [28433] Cannot find a matching credential.` (#4267) */
         val noMatchingCredential = CommonStatusCodes.CANCELED
     }
@@ -109,7 +110,7 @@ class AndroidGoogleAuthTest {
     private fun apiError(code: Int): () -> DriveAuthorization = { throw ApiException(Status(code)) }
 
     private fun auth(fake: FakeAuthorizer, resultCode: Int = Activity.RESULT_OK, interactive: Boolean = true) =
-        AndroidGoogleAuth(fake, { _, intent -> launched += intent; ActivityResult(resultCode, Intent()) }, interactive, { NO_ACCOUNT })
+        AndroidGoogleAuth(fake, { _, intent -> launched += intent; ActivityResult(resultCode, Intent()) }, interactive, { NO_ACCOUNT }, { SIGN_IN_AGAIN })
 
     /** Runs [block] with a resumed [ActivityBase] as the current activity (interactive sign-in). */
     private fun <T> withActivity(block: suspend () -> T): T {
@@ -372,7 +373,9 @@ class AndroidGoogleAuthTest {
     @Test fun backgroundSignInNeedingConsentFailsWithoutUiAndKeepsAccount() {
         storeAccount("stored@example.com")
         val auth = auth(FakeAuthorizer(needsResolution()), interactive = false)
-        assertFalse(withActivity { auth.signIn() })
+        val e = withActivity { runCatching { auth.signIn() }.exceptionOrNull() }
+        assertTrue("the user must be told (quietly): got $e", e is GoogleAuthRequiredException && e !is GoogleAccountUnavailableException)
+        assertEquals(SIGN_IN_AGAIN, e?.message)
         assertTrue("background never shows UI, even with an activity", launched.isEmpty())
         assertFalse(auth.signedIn)
         assertEquals("stored@example.com", storedAccountName())
@@ -381,7 +384,9 @@ class AndroidGoogleAuthTest {
     @Test fun backgroundSignInWithLostGrantFailsWithoutForgettingAccount() = runBlocking {
         storeAccount("stored@example.com")
         val auth = auth(FakeAuthorizer(apiError(CommonStatusCodes.SIGN_IN_REQUIRED)), interactive = false)
-        assertFalse(auth.signIn())
+        val e = runCatching { auth.signIn() }.exceptionOrNull()
+        assertTrue("got $e", e is GoogleAuthRequiredException)
+        assertFalse(auth.signedIn)
         assertEquals("a background pass decides nothing for the user", "stored@example.com", storedAccountName())
     }
 
@@ -415,6 +420,7 @@ class AndroidGoogleAuthTest {
         assertTrue("got $e", e is GoogleAccountUnavailableException)
         assertEquals(NO_ACCOUNT, e?.message)
         assertFalse(auth.signedIn)
+        assertNull("an interactive sign-in forgets the rejected account", prefs.getString(key, null))
     }
 
     @Test fun noMatchingCredentialInBackgroundSignInIsAccountUnavailable() = runBlocking {
@@ -423,6 +429,14 @@ class AndroidGoogleAuthTest {
         val e = runCatching { auth.signIn() }.exceptionOrNull()
         assertTrue("not signed in as if transient: got $e", e is GoogleAccountUnavailableException)
         assertFalse(auth.signedIn)
+        assertTrue(launched.isEmpty())
+        assertEquals("a background pass decides nothing for the user", "stored@example.com", storedAccountName())
+    }
+
+    @Test fun noMatchingCredentialInBackgroundWithoutStoredAccountIsAccountUnavailable() = runBlocking {
+        val auth = auth(FakeAuthorizer(apiError(noMatchingCredential)), interactive = false)
+        val e = runCatching { auth.signIn() }.exceptionOrNull()
+        assertTrue("got $e", e is GoogleAccountUnavailableException)
         assertTrue(launched.isEmpty())
     }
 }

@@ -174,10 +174,10 @@ private fun Account.asGoogleAccount() = if (type == GOOGLE_ACCOUNT_TYPE) this el
  * format the old One Tap sign-in used), so an upgraded install asks Play services for that account and gets its
  * existing grant without any prompt. Lives in `googledrive/` so the F-Droid exclusion removes it with the rest.
  *
- * Interactive authorization ([signIn] of an `interactive` instance) may launch Play services' chooser/consent sheet; the
- * background instance's [signIn] and all token requests
- * ([accessToken]) never do: a grant that needs the user is [GoogleAuthRequiredException], a transient Play services
- * or network failure is a plain [IOException] (retried, the sign-in is kept).
+ * Interactive authorization ([signIn] of an `interactive` instance) may launch Play services' chooser/consent sheet.
+ * The background instance's [signIn] and all token requests ([accessToken]) never do: a grant that needs the user is
+ * [GoogleAuthRequiredException] ([GoogleAccountUnavailableException] when no account can be used), a transient Play
+ * services or network failure is a plain [IOException] (retried, the sign-in is kept).
  */
 class AndroidGoogleAuth internal constructor(
     private val authorizer: DriveAuthorizer,
@@ -185,6 +185,9 @@ class AndroidGoogleAuth internal constructor(
     private val interactive: Boolean = true,
     private val accountUnavailableMessage: () -> String = {
         BibleApplication.application.getString(R.string.google_drive_no_account)
+    },
+    private val signInRequiredMessage: () -> String = {
+        BibleApplication.application.getString(R.string.google_drive_signin_required)
     },
 ) : GoogleAuth {
     constructor(interactive: Boolean = true) :
@@ -250,7 +253,8 @@ class AndroidGoogleAuth internal constructor(
     /**
      * Interactive ([interactive]): needs a current activity, may show Play services' chooser / consent sheet, and forgets
      * an account Play services rejects. Background (`interactive = false`, the automatic sync passes, #4266): needs no
-     * activity, never shows UI and never forgets the account; a grant that needs the user just fails the sign-in.
+     * activity, never shows UI and never forgets the account; a grant that needs the user throws
+     * [GoogleAuthRequiredException] with a localized text, which CloudSync reports quietly.
      */
     override suspend fun signIn(): Boolean = withContext(Dispatchers.IO) {
         val activity = if (interactive) CurrentActivityHolder.currentActivity ?: return@withContext false else null
@@ -269,7 +273,8 @@ class AndroidGoogleAuth internal constructor(
                 }
                 e.needsSignIn -> {
                     Log.e(TAG, "Authorization failed", e)
-                    if (interactive) forget()
+                    if (!interactive) throw GoogleAuthRequiredException(signInRequiredMessage(), e)
+                    forget()
                     return@withContext false
                 }
                 // Transient: keep a known account (do not log out because of this), else the sign-in cannot start.
@@ -295,7 +300,7 @@ class AndroidGoogleAuth internal constructor(
             is DriveAuthorization.NeedsResolution -> {
                 if (activity == null) {
                     Log.i(TAG, "Google Drive needs the user's consent; a background sign-in does not ask")
-                    return@withContext false
+                    throw GoogleAuthRequiredException(signInRequiredMessage())
                 }
                 resolve(activity, outcome.pendingIntent) ?: return@withContext false
             }

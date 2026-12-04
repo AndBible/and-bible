@@ -214,10 +214,9 @@ independently.
     Your workspace is saved locally even when sync is disabled or you are offline.
 - These automatic syncs sign in silently: they never open a sign-in prompt or a
     sign-in error dialog. If the sign-in needs you (for example to choose or allow
-    a Google account), choose **Sync now** or open the sync settings.
-- On Android, if no Google account on the device can be used for Google Drive
-    sync, the sync error says so. Tap it to open the sync settings, where you can
-    sign in again and choose an account.
+    a Google account, or when the Google account can no longer be used), a sync
+    error says so. Tap it to open the sync settings and sign in again, or choose
+    **Sync now**.
 - On iPhone, iPad and Mac, iOS can also give *AndBible* time to sync in the
     background; see [iOS background refresh](#ios-background-refresh).
 - See [Platform differences](platform_differences.md#sync) for the differences between platforms.

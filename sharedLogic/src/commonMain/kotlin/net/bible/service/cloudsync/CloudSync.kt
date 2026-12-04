@@ -194,6 +194,8 @@ class CloudSync(
         var errorMessage: String? = null
         var cancelledByUser = false
         var aborted = false
+        // Only the user can fix it (consent, a lost or unusable account): a background pass still tells them, quietly (#4266).
+        var needsUser = false
         val success = try {
             // #4102 one-time pin. Here and not in the constructor: Koin builds CloudSync on Main during startup
             // (BackupControl), where reading settings cold-opens the database (CoreModuleResolveTest). Every sync
@@ -214,15 +216,22 @@ class CloudSync(
                 // Logged always: a background pass shows nothing for a failed sign-in, so the log is its only trace (#4031).
                 Log.e(TAG, "Sync sign-in failed (background=$background): ${e::class.simpleName}: ${e.message}", e)
                 errorMessage = e.message
+                needsUser = e is net.bible.service.cloudsync.drive.GoogleAuthRequiredException
                 false
             }.also { if (!it) _adapter = null }
         } finally {
-            lastSignInFailureReported = !background || cancelledByUser || aborted
+            lastSignInFailureReported = !background || cancelledByUser || aborted || needsUser
             signInMutex.unlock()
             done.complete(Unit)
         }
         if(!success) {
             if (errorMessage == null) Log.w(TAG, "Sync sign-in did not succeed (background=$background, cancelled by user=$cancelledByUser)")
+            if (background && needsUser) {
+                // No dialog for a pass nobody started; a failed sync item, which leads to the sync settings.
+                val lead = strings.signInFailedLead
+                UserMessages.errorNotification(if (errorMessage.isNullOrBlank()) lead else "$lead $errorMessage",
+                    showReportButton = false, background = true, kind = ActivityKind.SYNC)
+            }
             if (!background && !cancelledByUser) {
                 val lead = strings.signInFailedLead
                 onForegroundFailure(if (errorMessage.isNullOrBlank()) lead else "$lead $errorMessage")
