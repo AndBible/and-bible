@@ -153,6 +153,18 @@ class CurrentBiblePage(
 		currentBibleVerse.setVerseSelected(versification, verse)
 	}
 
+    /**
+     * Sets [key] as [doSetKey] does but without `PageChange.BibleVerseChanged`, and returns whether the selected
+     * verse changed. Window sync sets every synchronised window's key in one pass and announces the pass once, so its
+     * host work does not grow with the number of windows (#4265).
+     */
+    fun setKeyWithoutNotification(key: Key?): Boolean {
+        originalKey = key
+        val old = currentBibleVerse.verse
+        currentBibleVerse.setVerseSelected(versification, KeyUtil.getVerse(key), notify = false)
+        return currentBibleVerse.verse != old
+    }
+
     // TODO: for intros, could add new setting. Now using same setting as for section titles
     private val showIntros get() = pageManager.actualTextDisplaySettings.showSectionTitles == true
 
