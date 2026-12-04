@@ -272,7 +272,10 @@ class DocumentSelectionController(
     }
 
     fun setGroupBy(groupBy: DocGroupBy) = applyArrangement(_arrangement.value.copy(groupBy = groupBy))
-    fun setRepositoryFilter(repository: String?) = applyArrangement(_arrangement.value.copy(repository = repository))
+    fun setRepositoryFilter(repository: String?) {
+        droppedRepository = null // an explicit pick overrides what a seeded search dropped
+        applyArrangement(_arrangement.value.copy(repository = repository))
+    }
     fun resetArrangement() = applyArrangement(defaultArrangement(applicableSortKeys))
 
     /**
@@ -282,14 +285,18 @@ class DocumentSelectionController(
      */
     fun setRememberArrangement(on: Boolean) {
         _rememberArrangement.value = on
-        if (on) onArrangementChange(encodeArrangement(_arrangement.value), true)
+        if (on) onArrangementChange(encodeArrangement(storable(_arrangement.value)), true)
         else onArrangementChange(null, false)
     }
+
+    /** What is persisted: a repository filter that a seeded search only dropped temporarily is kept. */
+    private fun storable(a: DocArrangement) =
+        if (searchSeeded && a.repository == null && droppedRepository != null) a.copy(repository = droppedRepository) else a
 
     private fun applyArrangement(next: DocArrangement) {
         _arrangement.value = next
         _arrangementIsDefault.value = next == defaultArrangement(applicableSortKeys)
-        if (_rememberArrangement.value) onArrangementChange(encodeArrangement(next), true)
+        if (_rememberArrangement.value) onArrangementChange(encodeArrangement(storable(next)), true)
         refilter()
     }
 
@@ -360,7 +367,7 @@ class DocumentSelectionController(
      */
     fun setQuery(q: String) {
         _query.value = q
-        if (q.isBlank()) { searchTypeFilter = null; searchSeeded = false }
+        if (q.isBlank()) { searchTypeFilter = null; endSeed() }
         refilter()
     }
 
@@ -377,7 +384,11 @@ class DocumentSelectionController(
      * session only: nothing is persisted (no sticky language, no stored arrangement).
      */
     fun seedSearch(q: String) {
-        searchSeeded = true
+        if (!searchSeeded) {
+            searchSeeded = true
+            droppedLanguage = _selectedLanguage.value
+            droppedRepository = _arrangement.value.repository
+        }
         _selectedLanguage.value = null
         if (_arrangement.value.repository != null) {
             _arrangement.value = _arrangement.value.copy(repository = null)
@@ -385,9 +396,29 @@ class DocumentSelectionController(
         }
         setQuery(q)
     }
+
+    /** The filters [seedSearch] dropped, to put back when the seeded search ends; null once restored or overridden. */
+    private var droppedLanguage: LangOption? = null
+    private var droppedRepository: String? = null
+
+    /** Ends a seeded search: the filters it dropped come back unless the user picked their own meanwhile. */
+    private fun endSeed() {
+        if (!searchSeeded) return
+        searchSeeded = false
+        val language = droppedLanguage
+        val repository = droppedRepository
+        droppedLanguage = null
+        droppedRepository = null
+        if (language != null && _selectedLanguage.value == null) _selectedLanguage.value = language
+        if (repository != null && _arrangement.value.repository == null) {
+            _arrangement.value = _arrangement.value.copy(repository = repository)
+            _arrangementIsDefault.value = _arrangement.value == defaultArrangement(applicableSortKeys)
+        }
+    }
+
     fun openSearch() = searchMode.open()
     fun closeSearch() = searchMode.close()
-    fun setLanguage(lang: LangOption?) { _selectedLanguage.value = lang; onStickyLanguage(lang); refilter() }
+    fun setLanguage(lang: LangOption?) { droppedLanguage = null; _selectedLanguage.value = lang; onStickyLanguage(lang); refilter() }
     fun setTypeFilter(f: DocTypeFilter) { _selectedTypeFilter.value = f; refilter() }
 
     /**
