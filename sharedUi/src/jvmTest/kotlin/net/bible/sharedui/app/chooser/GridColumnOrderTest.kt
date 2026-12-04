@@ -1,6 +1,7 @@
 package net.bible.sharedui.app.chooser
 
 import net.bible.android.view.activity.navigation.columnMajor
+import net.bible.android.view.activity.navigation.orderGridButtons
 import net.bible.sharedcore.navigation.GridButton
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -41,5 +42,17 @@ class GridColumnOrderTest {
 
     @Test fun emptyGridHasNoCells() {
         assertEquals(emptyList(), rows(0, 5))
+    }
+
+    private fun order(ltr: Boolean) =
+        orderGridButtons((1..6).map { GridButton(it, it.toString()) }, 3, ltr).map { it?.id }
+
+    @Test fun horizontalOrderOnKeepsRowMajor() {
+        assertEquals(listOf(1, 2, 3, 4, 5, 6), order(ltr = true))
+    }
+
+    /** Desktop windows are landscape: the option must still work there (#4263). */
+    @Test fun horizontalOrderOffIsColumnMajor() {
+        assertEquals(listOf(1, 3, 5, 2, 4, 6), order(ltr = false))
     }
 }

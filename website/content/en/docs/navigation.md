@@ -40,8 +40,8 @@ in the header of the *Book Chooser* sheet:
 > - **Alphabetical Order:** Enabling this option will display the books in
 >     alphabetical order. (Starting with numbers - i.e. 1 Chronicles)
 > - **Order books horizontally:** Enabling this option will list the books from
->     left to right then from top to bottom. When disabled in portrait orientation,
->     ungrouped book, chapter and verse grids fill each column from top to bottom
+>     left to right then from top to bottom. When disabled (in portrait and landscape
+>     orientation, on every platform), ungrouped book, chapter and verse grids fill each column from top to bottom
 >     before moving to the next column. An incomplete final column leaves empty
 >     cells below its last item; for example, John's 21 chapters place 1-5 in the
 >     first column and 21 at the top of the fifth column.

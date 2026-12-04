@@ -104,7 +104,7 @@ private suspend fun buildBookStep(
     val layout = layoutGrid(buttons.size, isPortrait, isBookGrid = true)
     val columns = layout.columns
     val sections = if (opts.groupByCategory) buttons.groupBy { coarseGroup(it.id) }.values.toList() else null
-    val ordered = if (sections == null && isPortrait && !opts.ltr) columnMajor(buttons, columns) else buttons
+    val ordered = if (sections == null) orderGridButtons(buttons, columns, opts.ltr) else buttons
     val showDeut = navigationControl.getBibleBooks(false).isNotEmpty()
     return assembleGridUi(GridStep.BOOK, "$baseTitle ($workspaceName)", layout,
         showLongNames = opts.longNames, showProgress = opts.showProgress, showDeutToggle = showDeut,
@@ -133,7 +133,7 @@ private suspend fun buildChapterStep(
     }
     val layout = layoutGrid(buttons.size, isPortrait, isBookGrid = false)
     val columns = layout.columns
-    val ordered = if (isPortrait && !opts.ltr) columnMajor(buttons, columns) else buttons
+    val ordered = orderGridButtons(buttons, columns, opts.ltr)
     return assembleGridUi(GridStep.CHAPTER, v11n.getLongName(book), layout,
         showLongNames = false, showProgress = opts.showProgress, showDeutToggle = false, buttons = ordered)
 }
@@ -162,7 +162,7 @@ private suspend fun buildVerseStep(
     }
     val layout = layoutGrid(buttons.size, isPortrait, isBookGrid = false)
     val columns = layout.columns
-    val ordered = if (isPortrait && !opts.ltr) columnMajor(buttons, columns) else buttons
+    val ordered = orderGridButtons(buttons, columns, opts.ltr)
     return assembleGridUi(GridStep.VERSE, "${v11n.getLongName(book)} $selectedChapter", layout,
         showLongNames = false, showProgress = opts.showProgress, showDeutToggle = false, buttons = ordered)
 }
@@ -260,6 +260,14 @@ fun columnMajor(items: List<GridButton>, columns: Int): List<GridButton?> {
         items.getOrNull((index % columns) * rows + index / columns)
     }
 }
+
+/**
+ * Cell order for the grid: row-major when "Order books horizontally" ([ltr]) is on, otherwise
+ * column-major, in every orientation.
+ */
+@kotlin.native.HiddenFromObjC
+fun orderGridButtons(buttons: List<GridButton>, columns: Int, ltr: Boolean): List<GridButton?> =
+    if (!ltr) columnMajor(buttons, columns) else buttons
 
 /** Column AND row count reproducing LayoutDesigner's intent (66-book special case + MIN_COLS). */
 @kotlin.native.HiddenFromObjC
