@@ -12,7 +12,8 @@
 #       -> "beta 6.0.<n> <build> group=<name> review=<state>" | "already in <name>"
 #   asc.sh production <versionCode> --release-type manual|after-approval --metadata <dir>
 #         (--screenshots <dir> | --keep-screenshots)
-#       -> "submitted 6.0.<n> <build> type=<t>" | "already submitted" (version WAITING_FOR_REVIEW / IN_REVIEW)
+#       -> "submitted 6.0.<n> <build> type=<t>" | "already submitted <state>" (version WAITING_FOR_REVIEW, IN_REVIEW,
+#          PENDING_DEVELOPER_RELEASE, PENDING_APPLE_RELEASE, PROCESSING_FOR_APP_STORE, ACCEPTED or READY_FOR_SALE)
 #   asc.sh state <versionCode>   -> "state 6.0.<n> <appStoreState>" ("none" when the version does not exist yet)
 #   asc.sh release <versionCode> -> "released 6.0.<n>"; exit 1 unless the state is PENDING_DEVELOPER_RELEASE
 # Needs RELEASE_SECRETS_DIR (members AuthKey.p8, asc-api.env) except with --dry-run.
@@ -39,10 +40,11 @@ usage() { echo "usage: asc.sh build|state|release <vc> | beta <vc> --whats-new F
 
 # ---- JSON shapes returned by asc.rb (S1) ----------------------------------------------------------------
 
-# parse_builds: stdin is asc.rb's `builds` object {"builds":[{"number","state"}]}; prints "<number> <state>" of the newest
-# processed build (state VALID), "newest" = highest build number (they are sortable timestamps like 2026.1210.031500).
+# parse_builds: stdin is asc.rb's `builds` object {"builds":[{"number","state","expired"}]}, newest upload first; prints
+# "<number> <state>" of the first VALID, non-expired build. Never sorts by number: ASC strips leading zeros from the
+# build-number parts (2026.1205.071047 is stored as 2026.1205.71047), so numbers do not sort in upload order.
 parse_builds() {
-    jq -r '[.builds[]? | select(.state == "VALID")] | sort_by(.number) | last // empty | "\(.number) \(.state)"'
+    jq -r '[.builds[]? | select(.state == "VALID" and (.expired | not))] | first // empty | "\(.number) \(.state)"'
 }
 # parse_state: stdin is {"state": "<appStoreState>"|null}; prints the state or "none".
 parse_state() { jq -r '.state // "none"'; }
@@ -100,14 +102,19 @@ cmd_beta() {
     open_key
     if [ "$DRY" = 1 ]; then
         asc_rb builds --version "$VER"
-        asc_rb beta --build "<newest processed build>" --group "$BETA_GROUP" --whats-new "$notes"
+        asc_rb beta --version "$VER" --build "<newest processed build>" --group "$BETA_GROUP" --whats-new "$notes"
         plan "add the build to beta group '$BETA_GROUP', set What to Test, submit for beta review if needed"; return 0
     fi
     find_build
-    local json already review
-    json=$(asc_rb beta --build "$BUILD" --group "$BETA_GROUP" --whats-new "$notes") || exit 1
+    local json already review suberr
+    json=$(asc_rb beta --version "$VER" --build "$BUILD" --group "$BETA_GROUP" --whats-new "$notes") || exit 1
     already=$(printf '%s' "$json" | jq -r '.already // false')
     review=$(printf '%s' "$json" | jq -r '.review // "unknown"')
+    suberr=$(printf '%s' "$json" | jq -r '.submission_error // empty')
+    if [ -n "$suberr" ]; then
+        echo "beta $VER $BUILD group=$BETA_GROUP review=$review" >&2
+        die "build is in the group but the beta review submission failed: $suberr"
+    fi
     if [ "$already" = true ]; then echo "already in $BETA_GROUP"; return 0; fi
     echo "beta $VER $BUILD group=$BETA_GROUP review=$review"
 }
@@ -125,6 +132,12 @@ cmd_production() {
     [ -n "$meta" ] && [ -d "$meta" ] || die "no metadata dir '$meta'"
     if [ "$keep" = 1 ]; then [ -z "$shots" ] || die "--screenshots and --keep-screenshots are exclusive"
     else [ -n "$shots" ] && [ -d "$shots" ] || die "give --screenshots <dir> or --keep-screenshots"; fi
+    local ld n=0
+    for ld in "$meta"/*/; do
+        case "$(basename "$ld")" in default|review_information|trade_representative_contact_information) continue ;; esac
+        n=$((n+1)); [ -f "${ld}release_notes.txt" ] || die "missing ${ld}release_notes.txt (What's New is required for every locale)"
+    done
+    [ "$n" -gt 0 ] || die "no locale folders in $meta"
     [ "$DRY" = 1 ] || [ -f "$REVIEW_INFO" ] || die "no App Review contact file $REVIEW_INFO (see fastlane/review_information.example.yml)"
     open_key
     local shotargs=(--keep-screenshots)
@@ -140,7 +153,11 @@ cmd_production() {
         plan "create or reuse version $VER, upload listing, select build, release type $rt, submit for review"; return 0
     fi
     local st; st=$(get_state)
-    case "$st" in WAITING_FOR_REVIEW|IN_REVIEW) echo "already submitted"; return 0 ;; esac
+    # Already submitted, or past submission (approved, released, live): nothing to do on a rerun.
+    case "$st" in
+    WAITING_FOR_REVIEW|IN_REVIEW|PENDING_DEVELOPER_RELEASE|PENDING_APPLE_RELEASE|PROCESSING_FOR_APP_STORE|ACCEPTED|READY_FOR_SALE)
+        echo "already submitted $st"; return 0 ;;
+    esac
     find_build
     asc_rb production --version "$VER" --build "$BUILD" --release-type "$rt" --metadata "$meta" \
         "${shotargs[@]}" --review-info "$REVIEW_INFO" "${answers[@]}" > /dev/null || exit 1

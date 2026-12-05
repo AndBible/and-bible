@@ -5,17 +5,21 @@
 # One subcommand per run; exactly one JSON object on stdout, everything else (logs) on stderr; the key is read from the
 # file path in ASC_KEY_FILE and never printed.
 #
-#   builds     --version 6.0.N                      -> {"builds":[{"number","state"}]}   (newest first)
+#   builds     --version 6.0.N                      -> {"builds":[{"number","state","expired"}]}   (newest upload first)
 #   state      --version 6.0.N                      -> {"state": "<appStoreState>"|null}
-#   beta       --build B --group G --whats-new F    -> {"already":bool,"review":"<state>"}
+#   beta       --version V --build B --group G --whats-new F
+#                                                   -> {"already":bool,"review":"<externalBuildState>","submission_error":".."?}
 #   production --version V --build B --release-type MANUAL|AFTER_APPROVAL --metadata DIR
 #              (--screenshots DIR|--keep-screenshots) --review-info YML --encryption false --third-party-content false
 #              --idfa false                         -> {"submitted":true}
 #   release    --version 6.0.N                      -> {"released":true}
 # Env: ASC_KEY_FILE, ASC_KEY_ID, ASC_ISSUER_ID, ASC_APP_ID (bundle id org.andbible.ios; numeric app id 6774904527).
 #
-# Method names follow the S1 spike (s1-s2-results.md). Exact appStoreState strings used by asc.sh: WAITING_FOR_REVIEW,
+# Method names follow the S1 spike (s1-s2-results.md) and the installed gem (fastlane 2.241.1), which tests/test-asc-contract.rb checks. Exact appStoreState strings used by asc.sh: WAITING_FOR_REVIEW,
 # IN_REVIEW, PENDING_DEVELOPER_RELEASE. Listing/screenshot upload (upload_listing) is unverified until the first real run.
+# ASC strips leading zeros from build-number parts (2026.1205.071047 is stored as 2026.1205.71047): builds are chosen by
+# marketing version + upload date, and a build number is only ever used exactly as ASC returned it.
+# The review contact YAML keys are the gem's attribute names (contact_first_name, ..., demo_account_*, notes).
 
 require 'json'
 require 'optparse'
@@ -36,70 +40,111 @@ def connect!
 end
 
 # Exact version "6.0.<n>" (a "6.0" filter returns nothing), newest upload first.
-def build_list(app, version)
-  Spaceship::ConnectAPI::Build.all(app_id: app.id, version: version, sort: '-uploadedDate')
+def build_list(app, version, build_number = nil)
+  Spaceship::ConnectAPI::Build.all(app_id: app.id, version: version, build_number: build_number, sort: '-uploadedDate')
 end
 
 def find_build(app, version, number)
-  build_list(app, version).find { |b| b.version == number } || fail!("no build #{number} of #{version}")
+  build_list(app, version, number).first || fail!("no build #{number} of #{version}")
 end
 
 def builds(app, version)
-  build_list(app, version).map { |b| { number: b.version, state: b.processing_state } }
+  build_list(app, version).map { |b| { number: b.version, state: b.processing_state, expired: b.expired ? true : false } }
 end
 
 def find_version(app, version)
-  app.get_app_store_versions(filter: { versionString: version }).first
+  app.get_app_store_versions(filter: { versionString: version, platform: 'IOS' }).first
 end
 
-def beta(app, build_number, group_name, notes_file)
-  build = Spaceship::ConnectAPI::Build.all(app_id: app.id, version: nil, sort: '-uploadedDate').find { |b| b.version == build_number } ||
-          fail!("no build #{build_number}")
+def already_submitted_error?(err)
+  err.message =~ /already|STATE_ERROR|in review|waiting for/i ? true : false
+end
+
+# The beta gate state (READY_FOR_BETA_SUBMISSION / WAITING_FOR_BETA_REVIEW / IN_BETA_TESTING ...); never raises.
+def beta_review_state(build)
+  build.get_build_beta_details.first&.external_build_state || 'unknown'
+rescue StandardError => e
+  warn "reading beta review state: #{e.message}"
+  'unknown'
+end
+
+def beta(app, version, build_number, group_name, notes_file)
+  build = find_build(app, version, build_number)
   group = app.get_beta_groups.find { |g| g.name == group_name } || fail!("no beta group '#{group_name}'")
-  return { already: true, review: 'n/a' } if group.fetch_builds.any? { |b| b.id == build.id }
+  return { already: true, review: beta_review_state(build) } if group.fetch_builds.any? { |b| b.id == build.id }
 
   notes = File.read(notes_file).strip
   loc = build.get_beta_build_localizations.find { |l| l.locale == 'en-US' }
   if loc
-    Spaceship::ConnectAPI.patch_beta_build_localizations(beta_build_localization_id: loc.id, attributes: { whatsNew: notes })
+    Spaceship::ConnectAPI.patch_beta_build_localizations(localization_id: loc.id, attributes: { whatsNew: notes })
   else
-    Spaceship::ConnectAPI.post_beta_build_localizations(build_id: build.id, locale: 'en-US', whats_new: notes)
+    Spaceship::ConnectAPI.post_beta_build_localizations(build_id: build.id, attributes: { locale: 'en-US', whatsNew: notes })
   end
   build.add_beta_groups(beta_groups: [group])
+  result = { already: false }
   begin
     build.post_beta_app_review_submission
   rescue StandardError => e
-    warn "beta review submission: #{e.message}" # already submitted or not needed for this group
+    # Only "already submitted" is fine; anything else is reported (asc.sh fails on it).
+    if already_submitted_error?(e)
+      warn "beta review submission: #{e.message}"
+    else
+      result[:submission_error] = e.message
+    end
   end
-  { already: false, review: build.get_build_beta_detail&.external_build_state || 'unknown' }
+  result[:review] = beta_review_state(build)
+  result
 end
 
 # UNVERIFIED until the first real run (watch egress denials for the screenshot upload hosts).
-# Per locale folder in <metadata> (fastlane layout): name.txt, subtitle.txt (app info localization), description.txt,
-# keywords.txt, promotional_text.txt, release_notes.txt, support_url.txt, marketing_url.txt (version localization).
-# <screenshots>/<locale>/<DISPLAY_TYPE>/*.png|jpg -> one screenshot set per display type, replacing existing sets' shots.
+# Per locale folder in <metadata> (fastlane layout): description.txt, keywords.txt, promotional_text.txt,
+# release_notes.txt, support_url.txt, marketing_url.txt go to the version localization; name.txt, subtitle.txt,
+# privacy_url.txt to the app info localization. <screenshots>/<locale>/<DISPLAY_TYPE>/*.png|jpg -> one screenshot set
+# per display type, replacing the shots already in the set.
 VERSION_FILES = {
   'description.txt' => :description, 'keywords.txt' => :keywords, 'promotional_text.txt' => :promotionalText,
   'release_notes.txt' => :whatsNew, 'support_url.txt' => :supportUrl, 'marketing_url.txt' => :marketingUrl
 }.freeze
+INFO_FILES = { 'name.txt' => :name, 'subtitle.txt' => :subtitle, 'privacy_url.txt' => :privacyPolicyUrl }.freeze
+SKIP_DIRS = %w[default review_information trade_representative_contact_information].freeze
 
-def upload_listing(ver, metadata_dir, screenshots_dir)
+def read_attrs(dir, table)
+  table.each_with_object({}) do |(file, attr), attrs|
+    path = File.join(dir, file)
+    attrs[attr] = File.read(path).strip if File.file?(path)
+  end
+end
+
+def locale_dirs(metadata_dir)
+  Dir.children(metadata_dir).sort.select { |d| File.directory?(File.join(metadata_dir, d)) && !SKIP_DIRS.include?(d) }
+end
+
+def upload_listing(app, ver, metadata_dir, screenshots_dir)
   locs = ver.get_app_store_version_localizations
-  Dir.children(metadata_dir).sort.select { |d| File.directory?(File.join(metadata_dir, d)) }.each do |locale|
-    attrs = {}
-    VERSION_FILES.each do |file, attr|
-      path = File.join(metadata_dir, locale, file)
-      attrs[attr] = File.read(path).strip if File.file?(path)
-    end
-    next if attrs.empty?
-
+  info_locs = nil
+  locale_dirs(metadata_dir).each do |locale|
+    dir = File.join(metadata_dir, locale)
+    attrs = read_attrs(dir, VERSION_FILES)
     loc = locs.find { |l| l.locale == locale }
-    if loc
+    if attrs.empty?
+      # nothing to write for this locale, but its screenshots may still need a localization
+    elsif loc
       loc.update(attributes: attrs)
     else
       loc = ver.create_app_store_version_localization(attributes: attrs.merge(locale: locale))
     end
-    upload_screenshots(loc, File.join(screenshots_dir, locale)) if screenshots_dir
+    info_attrs = read_attrs(dir, INFO_FILES)
+    unless info_attrs.empty?
+      info = app.fetch_edit_app_info || fail!('no editable app info (name/subtitle/privacy url)')
+      info_locs ||= info.get_app_info_localizations
+      iloc = info_locs.find { |l| l.locale == locale }
+      if iloc
+        iloc.update(attributes: info_attrs)
+      else
+        info.create_app_info_localization(attributes: info_attrs.merge(locale: locale))
+      end
+    end
+    upload_screenshots(loc, File.join(screenshots_dir, locale)) if screenshots_dir && loc
   end
 end
 
@@ -113,63 +158,90 @@ def upload_screenshots(loc, dir)
 
     set = sets.find { |s| s.screenshot_display_type == display_type } ||
           loc.create_app_screenshot_set(attributes: { screenshotDisplayType: display_type })
-    set.app_screenshots.each(&:delete!)
+    (set.app_screenshots || []).each(&:delete!)
     files.each { |f| set.upload_screenshot(path: f, wait_for_processing: true) }
   end
 end
 
+def create_version(app, version)
+  Spaceship::ConnectAPI.post_app_store_version(app_id: app.id, attributes: { platform: 'IOS', versionString: version }).to_models.first
+rescue StandardError => e
+  fail!("creating App Store version #{version} failed: #{e.message}. A 409 usually means another editable App Store " \
+        'version already exists (finish, reuse or delete it in App Store Connect).')
+end
+
+# The API answers `data: null` for a version without review detail, which the gem raises as RuntimeError 'No data'.
+def review_detail(ver)
+  ver.fetch_app_store_review_detail
+rescue RuntimeError => e
+  raise unless e.message == 'No data'
+
+  nil
+end
+
 def production(app, o)
-  ver = find_version(app, o[:version]) ||
-        Spaceship::ConnectAPI.post_app_store_version(app_id: app.id, attributes: { platform: 'IOS', versionString: o[:version] }).first
-  upload_listing(ver, o[:metadata], o[:keep_screenshots] ? nil : o[:screenshots])
-  build = Spaceship::ConnectAPI::Build.all(app_id: app.id, version: nil, sort: '-uploadedDate').find { |b| b.version == o[:build] } ||
-          fail!("no build #{o[:build]}")
+  ver = find_version(app, o[:version]) || create_version(app, o[:version])
+  upload_listing(app, ver, o[:metadata], o[:keep_screenshots] ? nil : o[:screenshots])
+  build = find_build(app, o[:version], o[:build])
   ver.select_build(build_id: build.id)
   ver.update(attributes: { releaseType: o[:release_type] })
-  info = YAML.safe_load(File.read(o[:review_info]))
-  detail = ver.fetch_app_store_review_detail
-  attrs = info.transform_keys { |k| k.to_s.gsub(/_(\w)/) { Regexp.last_match(1).upcase } }
-  detail ? detail.update(attributes: attrs) : ver.create_app_store_review_detail(attributes: attrs)
+  info = YAML.safe_load(File.read(o[:review_info])).transform_keys(&:to_sym)
+  detail = review_detail(ver)
+  detail ? detail.update(attributes: info) : ver.create_app_store_review_detail(attributes: info)
   # Answers: export compliance (o[:encryption]) is ITSAppUsesNonExemptEncryption in Info.plist, already false in the build.
   app.update(attributes: { contentRightsDeclaration: o[:third_party] ? 'USES_THIRD_PARTY_CONTENT' : 'DOES_NOT_USE_THIRD_PARTY_CONTENT' })
   warn 'IDFA: none' unless o[:idfa]
-  submission = app.create_review_submission(platform: 'IOS')
-  submission.add_app_store_version_to_review_items(app_store_version_id: ver.id)
+  # Rerun safety: reuse the open (READY_FOR_REVIEW) submission instead of creating a second one.
+  submission = app.get_ready_review_submission(platform: 'IOS') || app.create_review_submission(platform: 'IOS')
+  begin
+    submission.add_app_store_version_to_review_items(app_store_version_id: ver.id)
+  rescue StandardError => e
+    raise unless e.message =~ /already|exists/i
+
+    warn "review item: #{e.message}"
+  end
   submission.submit_for_review
   { submitted: true }
 end
 
 def release(app, version)
   ver = find_version(app, version) || fail!("no version #{version}")
-  Spaceship::ConnectAPI.create_app_store_version_release_request(app_store_version_id: ver.id)
+  ver.create_app_store_version_release_request
   { released: true }
 end
 
-opts = {}
-sub = ARGV.shift
-OptionParser.new do |p|
-  p.on('--version V') { |v| opts[:version] = v }
-  p.on('--build B') { |v| opts[:build] = v }
-  p.on('--group G') { |v| opts[:group] = v }
-  p.on('--whats-new F') { |v| opts[:notes] = v }
-  p.on('--release-type T') { |v| opts[:release_type] = v }
-  p.on('--metadata D') { |v| opts[:metadata] = v }
-  p.on('--screenshots D') { |v| opts[:screenshots] = v }
-  p.on('--keep-screenshots') { opts[:keep_screenshots] = true }
-  p.on('--review-info Y') { |v| opts[:review_info] = v }
-  p.on('--encryption B') { |v| opts[:encryption] = v == 'true' }
-  p.on('--third-party-content B') { |v| opts[:third_party] = v == 'true' }
-  p.on('--idfa B') { |v| opts[:idfa] = v == 'true' }
-end.parse!(ARGV)
+def parse_opts(argv)
+  opts = {}
+  OptionParser.new do |p|
+    p.on('--version V') { |v| opts[:version] = v }
+    p.on('--build B') { |v| opts[:build] = v }
+    p.on('--group G') { |v| opts[:group] = v }
+    p.on('--whats-new F') { |v| opts[:notes] = v }
+    p.on('--release-type T') { |v| opts[:release_type] = v }
+    p.on('--metadata D') { |v| opts[:metadata] = v }
+    p.on('--screenshots D') { |v| opts[:screenshots] = v }
+    p.on('--keep-screenshots') { opts[:keep_screenshots] = true }
+    p.on('--review-info Y') { |v| opts[:review_info] = v }
+    p.on('--encryption B') { |v| opts[:encryption] = v == 'true' }
+    p.on('--third-party-content B') { |v| opts[:third_party] = v == 'true' }
+    p.on('--idfa B') { |v| opts[:idfa] = v == 'true' }
+  end.parse!(argv)
+  opts
+end
 
-app = connect!
-result =
+# Returns the result hash (the contract test calls this with a fake connection).
+def main(argv, app: nil)
+  sub = argv.shift
+  opts = parse_opts(argv)
+  app ||= connect!
   case sub
   when 'builds' then { builds: builds(app, opts.fetch(:version)) }
   when 'state' then { state: find_version(app, opts.fetch(:version))&.app_store_state }
-  when 'beta' then beta(app, opts.fetch(:build), opts.fetch(:group), opts.fetch(:notes))
+  when 'beta' then beta(app, opts.fetch(:version), opts.fetch(:build), opts.fetch(:group), opts.fetch(:notes))
   when 'production' then production(app, opts)
   when 'release' then release(app, opts.fetch(:version))
   else fail!("unknown subcommand #{sub}")
   end
-puts JSON.generate(result)
+end
+
+puts JSON.generate(main(ARGV)) if $PROGRAM_NAME == __FILE__

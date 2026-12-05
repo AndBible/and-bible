@@ -13,11 +13,13 @@ pass=0; failn=0; cur=
 fail() { echo "FAIL [$cur]: $*" >&2; : > "$T/failflag"; echo 1; }
 SENTINEL="ASC-SENTINEL-$RANDOM$RANDOM$RANDOM"
 export STUB_DIR="$T/stub"
-mkdir -p "$T/sess" "$T/meta" "$T/shots"
+mkdir -p "$T/sess" "$T/meta/en-US" "$T/shots" "$T/meta-nonotes/en-US"
+echo "What is new" > "$T/meta/en-US/release_notes.txt"
+echo "d" > "$T/meta-nonotes/en-US/description.txt"
 printf -- '-----BEGIN PRIVATE KEY-----\n%s\n-----END PRIVATE KEY-----\n' "$SENTINEL" > "$T/sess/AuthKey.p8"
 printf 'ASC_KEY_ID=KEY1234567\nASC_ISSUER_ID=issuer-uuid\nASC_TEAM_ID=TEAM123456\n' > "$T/sess/asc-api.env"
 echo "What to test" > "$T/notes.txt"
-printf 'first_name: A\n' > "$T/review.yml"
+printf 'contact_first_name: A\ncontact_last_name: B\ncontact_phone: "+358"\ncontact_email: a@b.c\ndemo_account_required: false\n' > "$T/review.yml"
 
 cat > "$T/ruby" <<'EOS'
 #!/usr/bin/env bash
@@ -32,20 +34,22 @@ chmod +x "$T/ruby"
 
 run() {
     rm -f "$STUB_DIR/calls"; mkdir -p "$STUB_DIR"
-    ASC_RUBY="$T/ruby" ASC_REVIEW_INFO="$T/review.yml" RELEASE_SECRETS_DIR="$T/sess" bash "$SCRIPT" "$@" > "$T/stdout" 2> "$T/stderr"
+    ASC_RUBY="$T/ruby" ASC_REVIEW_INFO="${ASC_REVIEW_INFO:-$T/review.yml}" RELEASE_SECRETS_DIR="$T/sess" bash "$SCRIPT" "$@" > "$T/stdout" 2> "$T/stderr"
     RC=$?; cat "$T/stdout" "$T/stderr" > "$T/out"
 }
-BUILDS='{"builds":[{"number":"2026.1210.020000","state":"VALID"},{"number":"2026.1210.031500","state":"VALID"},{"number":"2026.1210.040000","state":"PROCESSING"},{"number":"2026.1209.010000","state":"VALID"}]}'
+# Newest upload first, as asc.rb returns them. ASC stores build numbers without leading zeros, so the numbers do NOT
+# sort lexicographically in upload order (71047 sorts after 151447); asc.sh must trust the order, not sort.
+BUILDS='{"builds":[{"number":"2026.1210.40000","state":"PROCESSING","expired":false},{"number":"2026.1210.31500","state":"VALID","expired":true},{"number":"2026.1210.151447","state":"VALID","expired":false},{"number":"2026.1210.71047","state":"VALID","expired":false}]}'
 calls() { cat "$STUB_DIR/calls" 2>/dev/null; }
 
-test_build_picks_newest_processed() {
+test_build_picks_newest_processed_non_expired_in_upload_order() {
     STUB_JSON_builds="$BUILDS" run build 1300
     [ "$RC" = 0 ] || return "$(fail "rc=$RC $(cat "$T/out")")"
-    [ "$(cat "$T/stdout")" = "build 6.0.1300 2026.1210.031500 VALID" ] || return "$(fail "out: $(cat "$T/stdout")")"
+    [ "$(cat "$T/stdout")" = "build 6.0.1300 2026.1210.151447 VALID" ] || return "$(fail "out: $(cat "$T/stdout")")"
     case "$(calls)" in *"builds --version 6.0.1300"*) ;; *) return "$(fail "$(calls)")" ;; esac
 }
 test_build_none_fails() {
-    STUB_JSON_builds='{"builds":[{"number":"2026.1210.040000","state":"PROCESSING"}]}' run build 1300
+    STUB_JSON_builds='{"builds":[{"number":"2026.1210.40000","state":"PROCESSING","expired":false},{"number":"2026.1209.1","state":"VALID","expired":true}]}' run build 1300
     [ "$RC" = 1 ] || return "$(fail "rc=$RC")"
     grep -q "no processed build of 6.0.1300" "$T/stderr" || return "$(fail "$(cat "$T/out")")"
 }
@@ -56,8 +60,8 @@ test_asc_failure_is_failure() {
 test_beta_adds_to_group() {
     STUB_JSON_builds="$BUILDS" STUB_JSON_beta='{"already":false,"review":"WAITING_FOR_REVIEW"}' run beta 1300 --whats-new "$T/notes.txt"
     [ "$RC" = 0 ] || return "$(fail "rc=$RC $(cat "$T/out")")"
-    [ "$(cat "$T/stdout")" = "beta 6.0.1300 2026.1210.031500 group=Public AndBible IOS Beta review=WAITING_FOR_REVIEW" ] || return "$(fail "out: $(cat "$T/stdout")")"
-    case "$(calls)" in *"beta --build 2026.1210.031500 --group Public AndBible IOS Beta --whats-new $T/notes.txt"*) ;; *) return "$(fail "$(calls)")" ;; esac
+    [ "$(cat "$T/stdout")" = "beta 6.0.1300 2026.1210.151447 group=Public AndBible IOS Beta review=WAITING_FOR_REVIEW" ] || return "$(fail "out: $(cat "$T/stdout")")"
+    case "$(calls)" in *"beta --version 6.0.1300 --build 2026.1210.151447 --group Public AndBible IOS Beta --whats-new $T/notes.txt"*) ;; *) return "$(fail "$(calls)")" ;; esac
 }
 test_beta_default_group_is_public_testflight_group() {
     grep -q 'DEFAULT_BETA_GROUP="Public AndBible IOS Beta"' "$SCRIPT" || return "$(fail "default group constant")"
@@ -80,9 +84,9 @@ test_production_manual_sets_release_type() {
     STUB_JSON_state='{"state":null}' STUB_JSON_builds="$BUILDS" STUB_JSON_production='{"submitted":true}' \
         run production 1300 --release-type manual --metadata "$T/meta" --keep-screenshots
     [ "$RC" = 0 ] || return "$(fail "rc=$RC $(cat "$T/out")")"
-    [ "$(cat "$T/stdout")" = "submitted 6.0.1300 2026.1210.031500 type=manual" ] || return "$(fail "out: $(cat "$T/stdout")")"
+    [ "$(cat "$T/stdout")" = "submitted 6.0.1300 2026.1210.151447 type=manual" ] || return "$(fail "out: $(cat "$T/stdout")")"
     local l; l=$(calls | grep '^asc.rb production')
-    case "$l" in *"--version 6.0.1300"*"--build 2026.1210.031500"*"--release-type MANUAL"*"--metadata $T/meta"*"--keep-screenshots"*) ;; *) return "$(fail "$l")" ;; esac
+    case "$l" in *"--version 6.0.1300"*"--build 2026.1210.151447"*"--release-type MANUAL"*"--metadata $T/meta"*"--keep-screenshots"*) ;; *) return "$(fail "$l")" ;; esac
     case "$l" in *"--review-info $T/review.yml"*"--encryption false"*"--third-party-content false"*"--idfa false"*) ;; *) return "$(fail "answers: $l")" ;; esac
 }
 test_production_after_approval() {
@@ -91,7 +95,7 @@ test_production_after_approval() {
     [ "$RC" = 0 ] || return "$(fail "rc=$RC $(cat "$T/out")")"
     local l; l=$(calls | grep '^asc.rb production')
     case "$l" in *"--release-type AFTER_APPROVAL"*"--screenshots $T/shots"*) ;; *) return "$(fail "$l")" ;; esac
-    [ "$(cat "$T/stdout")" = "submitted 6.0.1300 2026.1210.031500 type=after-approval" ] || return "$(fail "out: $(cat "$T/stdout")")"
+    [ "$(cat "$T/stdout")" = "submitted 6.0.1300 2026.1210.151447 type=after-approval" ] || return "$(fail "out: $(cat "$T/stdout")")"
 }
 test_production_refuses_missing_metadata_dir() {
     STUB_JSON_builds="$BUILDS" run production 1300 --release-type manual --metadata "$T/nodir" --keep-screenshots
@@ -104,12 +108,27 @@ test_production_refuses_bad_release_type() {
 }
 test_production_already_submitted() {
     local s
-    for s in WAITING_FOR_REVIEW IN_REVIEW; do
+    for s in WAITING_FOR_REVIEW IN_REVIEW PENDING_DEVELOPER_RELEASE PENDING_APPLE_RELEASE PROCESSING_FOR_APP_STORE ACCEPTED READY_FOR_SALE; do
         STUB_JSON_state="{\"state\":\"$s\"}" STUB_JSON_builds="$BUILDS" run production 1300 --release-type manual --metadata "$T/meta" --keep-screenshots
         [ "$RC" = 0 ] || return "$(fail "rc=$RC")"
-        [ "$(cat "$T/stdout")" = "already submitted" ] || return "$(fail "out: $(cat "$T/stdout")")"
+        [ "$(cat "$T/stdout")" = "already submitted $s" ] || return "$(fail "out: $(cat "$T/stdout")")"
         case "$(calls)" in *"asc.rb production"*) return "$(fail "submitted again")" ;; esac
     done
+}
+test_production_refuses_missing_release_notes() {
+    STUB_JSON_builds="$BUILDS" run production 1300 --release-type manual --metadata "$T/meta-nonotes" --keep-screenshots
+    [ "$RC" != 0 ] || return "$(fail "rc=0")"
+    grep -q "release_notes.txt" "$T/stderr" || return "$(fail "$(cat "$T/stderr")")"
+    [ -z "$(calls)" ] || return "$(fail "contacted Apple")"
+}
+test_production_refuses_missing_review_info() {
+    ASC_REVIEW_INFO="$T/none.yml" STUB_JSON_builds="$BUILDS" run production 1300 --release-type manual --metadata "$T/meta" --keep-screenshots
+    [ "$RC" != 0 ] || return "$(fail "rc=0")"
+}
+test_beta_submission_error_fails() {
+    STUB_JSON_builds="$BUILDS" STUB_JSON_beta='{"already":false,"review":"READY_FOR_BETA_SUBMISSION","submission_error":"boom"}' run beta 1300 --whats-new "$T/notes.txt"
+    [ "$RC" = 1 ] || return "$(fail "rc=$RC")"
+    grep -q "boom" "$T/stderr" || return "$(fail "$(cat "$T/stderr")")"
 }
 test_state_line() {
     STUB_JSON_state='{"state":"PENDING_DEVELOPER_RELEASE"}' run state 1300
@@ -154,6 +173,11 @@ test_key_never_logged() {
     if grep -q "$SENTINEL" "$T/out"; then return "$(fail "sentinel leaked on failure")"; fi
     run build 1300 --dry-run
     if grep -q "$SENTINEL" "$T/out"; then return "$(fail "sentinel leaked in dry-run")"; fi
+}
+
+test_gem_contract() {
+    if ! ruby -e 'require "spaceship"' 2> /dev/null; then echo "NOTE: spaceship not loadable, gem-contract test skipped" >&2; return 0; fi
+    ruby "$HERE/test-asc-contract.rb" > "$T/contract.out" 2>&1 || return "$(fail "$(tail -30 "$T/contract.out")")"
 }
 
 for f in $(declare -F | awk '{print $3}' | grep '^test_'); do

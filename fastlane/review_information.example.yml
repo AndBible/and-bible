@@ -1,9 +1,10 @@
 # App Review contact for App Store submissions (scripts/release/asc.sh production). Copy to
-# fastlane/review_information.local.yml (gitignored) and fill in; keys are App Store Connect review-detail attributes.
-first_name: ""
-last_name: ""
-phone_number: ""            # with country code, e.g. +358...
-email_address: ""
+# fastlane/review_information.local.yml (gitignored) and fill in. Keys are spaceship's AppStoreReviewDetail attribute
+# names, passed through unchanged (the gem camel-cases them for the API).
+contact_first_name: ""
+contact_last_name: ""
+contact_phone: ""           # with country code, e.g. +358...
+contact_email: ""
 demo_account_required: false
 demo_account_name: ""
 demo_account_password: ""
