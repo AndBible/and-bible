@@ -78,7 +78,7 @@ it does not enable signing on its own.
 | Android branch | `jailbee net egress add <host> <container>` for `androidpublisher.googleapis.com`, `oauth2.googleapis.com`, `www.googleapis.com` (never in the shared `.jailbee/config.yaml`) |
 | iOS branch | `jailbee mount mac-ssh <container>` |
 | Store promotion, publish, status (Android) | the same three Play hosts as the Android branch (`make release-promote`, `release-publish`, `release-status`) |
-| Store promotion, publish, status (iOS) | `jailbee net egress add api.appstoreconnect.apple.com <container>` (App Store Connect API, run from the container; spike S1 may add hosts, e.g. for screenshot upload, and this table is then updated) |
+| Store promotion, publish, status (iOS) | `jailbee net egress add api.appstoreconnect.apple.com <container>` (App Store Connect API, run from the container; S1: only this host was needed for read calls; screenshot upload hosts unknown until the first production run) |
 | After the run | `jailbee unmount release-secrets <container>`; `jailbee net egress rm <host> <container>` for the three Play hosts and `api.appstoreconnect.apple.com` |
 
 Store promotion and publish use the same bundle and the same one-touch run as `release-internal`; the release skill

@@ -24,11 +24,14 @@ or spec that owns the work.
 - [ ] **R11b (M)** TestFlight external group exists with the public link (open since 2026-11-10, #3983 comment). Record
   its name for `ASC_BETA_GROUP`; check that "Test Information" (beta description, feedback email) is filled.
   *Owner: M. Blocks: iOS beta promote.*
-  Verify: the group name is in the config the run reads; `asc.sh beta` prints `group=<name>`, not an error.
+  Verify: App Store Connect > TestFlight shows an external group named `Public AndBible IOS Beta` with the public link on
+  and Test Information filled. `asc.sh beta` is a write (it submits the build), not a check. `ASC_BETA_GROUP` is needed
+  only if the group was renamed.
 - [ ] **R12 (M)** Play Console one-time: Data safety form re-check for 6.0 (AI providers, Google Drive sync, crash
   reports), content rating, target audience; the open-testing track (`beta`) exists and has testers.
   *Owner: M. Blocks: Android beta and production.*
-  Verify: Play Console shows no pending declaration on the app dashboard; `make release-status` lists the `beta` track.
+  Verify: Play Console > Testing > Open testing shows the track with testers. After the first promote,
+  `make release-status` lists `beta` for that versionCode.
 - [ ] **R12b (M, Q8)** Play **managed publishing** on before the first production promote; off again after the launch.
   *Owner: M. Blocks: first launch.*
   Verify: before `make release-promote TO=production HOLD=1`, the maintainer confirms it is on (the run needs
@@ -71,9 +74,10 @@ Used once, for 6.0. The maintainer's clicks are marked M; the rest is the skill'
    manual release). Both reviews are then running.
 3. **Waiting (P):** `make release-status` once a day. Android: the maintainer checks Play Console review state (the API
    cannot). iOS: `WAITING_FOR_REVIEW` then `IN_REVIEW` then `PENDING_DEVELOPER_RELEASE` (stores.md section 3).
-4. **Both approved (M, then P):** the maintainer confirms the Play release shows approved and ready (`PLAY_APPROVED=yes`
-   only when they say so), clicks **Publish** in Play Console, and `make release-publish` releases iOS within minutes.
-   Publish the two stores within the same hour.
+4. **Both approved (M, then P):** `make release-publish` asks whether Play Console shows the release approved and ready
+   (`PLAY_APPROVED=yes` only when the maintainer says so). After the confirmation it releases iOS and prints "click Publish
+   in Play Console now". The maintainer clicks **Publish** in Play Console right away, within minutes, so both stores go
+   live the same day.
 5. **Same day (M, host):** `make github-release COMMIT=<sha>` (tags `production-N` on the same commit as `beta-N`;
    pushes the F-Droid tag; prints the Windows Store and Flathub lines).
 6. **Same day (M):** publish the Windows Store draft in Partner Center (the script prints the link).
