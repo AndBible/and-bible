@@ -498,6 +498,62 @@ jobs:
           Remove-Item -Recurse -Force -ErrorAction SilentlyContinue (Join-Path $env:TEMP 'MSStore')
           exit 0
 
+  # Opens the update pull request in flathub/org.andbible.AndBible: the manifest and source lists of this tag, pinned to the
+  # tag and its commit (packaging/flatpak/flathub-update.sh). A beta-* tag targets Flathub's `beta` branch, a production-*
+  # tag `master`. Only after the `flatpak` job built exactly this commit offline, and only for pushed beta-*/production-*
+  # tags: never for test-* tags, pull requests or manual runs. A separate job so that only the last step sees the Flathub
+  # token of the "And Bible Builds" environment, and nothing waits for it: a Flathub failure leaves the GitHub release
+  # intact. A missing token fails the step; it never skips. Docs: docs/desktop-release.md, "Flathub".
+  flathub-update:
+    if: github.event_name == 'push' && github.ref_type == 'tag' && (startsWith(github.ref_name, 'beta-') || startsWith(github.ref_name, 'production-'))
+    needs: flatpak
+    environment: And Bible Builds
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      # v4; the tagged commit holds the manifest, the source lists and the submodule gitlinks.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Open the Flathub update pull request
+        env:
+          REF_NAME: ${{ github.ref_name }}
+          SOURCE_SHA: ${{ github.sha }}
+          GH_TOKEN: ${{ secrets.FLATHUB_REPO_TOKEN }}
+        run: |
+          set -euo pipefail
+          : "${GH_TOKEN:?The environment secret FLATHUB_REPO_TOKEN is not set (docs/desktop-release.md, Flathub)}"
+          case "$REF_NAME" in
+            beta-*) base=beta ;;
+            production-*) base=master ;;
+            *) echo "Unexpected tag $REF_NAME" >&2; exit 1 ;;
+          esac
+          repo=flathub/org.andbible.AndBible
+          branch="update-$REF_NAME"
+          gh auth setup-git
+          gh repo clone "$repo" "$RUNNER_TEMP/flathub" -- --branch "$base"
+          bash packaging/flatpak/flathub-update.sh "$RUNNER_TEMP/flathub" "$REF_NAME" "$SOURCE_SHA"
+          cd "$RUNNER_TEMP/flathub"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$branch"
+          git add -A
+          git commit -m "Update to $REF_NAME"
+          # A re-run replaces its own branch.
+          git push --force origin "$branch"
+          url=$(gh pr list -R "$repo" --head "$branch" --base "$base" --state open --json url --jq '.[0].url // empty')
+          if [ -z "$url" ]; then
+            url=$(gh pr create -R "$repo" --base "$base" --head "$branch" --title "Update to $REF_NAME" \
+              --body "Automated update to AndBible tag $REF_NAME ($SOURCE_SHA), opened by https://github.com/AndBible/and-bible/actions/runs/$GITHUB_RUN_ID")
+          fi
+          echo "Flathub pull request: $url"
+          echo "Flathub pull request: $url ($base)" >> "$GITHUB_STEP_SUMMARY"
+          # Flathub's own auto-merge flag is disabled; this asks GitHub to merge once the test build passes. Without the
+          # permission the PR waits for one merge click, so the failure is only a warning.
+          gh pr merge "$url" --auto --squash || echo "::warning::Auto-merge was not enabled; merge $url by hand after Flathub's test build passes."
+
   release-assets:
     if: github.ref_type == 'tag' && (startsWith(github.ref_name, 'test-') || startsWith(github.ref_name, 'beta-') || startsWith(github.ref_name, 'production-'))
     needs: [linux-packages, windows-sign]

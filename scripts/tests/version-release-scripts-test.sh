@@ -249,6 +249,38 @@ test_store_line_already_published_by_beta() {
     grep -q 'Store: production version already public (published by' "$REAL_REPO/scripts/github-release.sh" || return "$(fail "Store line missing")"
 }
 
+# report_flathub_result run with a stub gh: $1 = job state ("completed success"), $2 = what `gh pr list` prints.
+flathub_report() {
+    cat > "$T/gh-flathub" <<EOS
+#!/usr/bin/env bash
+case "\$1" in
+    api) case "\$*" in *"/jobs"*) echo "$1" ;; *) echo 4242 ;; esac ;;
+    pr) echo "$2" ;;
+esac
+EOS
+    chmod +x "$T/gh-flathub"
+    ( eval "$(sed -n '/^report_flathub_result() (/,/^)$/p' "$REAL_REPO/scripts/github-release.sh")"
+      gh() { "$T/gh-flathub" "$@"; }
+      report_flathub_result "$3" abc 2026-01-01T00:00:00Z 5 1 )
+}
+test_flathub_line_prints_pr_and_channel() {
+    flathub_report "completed success" "https://github.com/flathub/org.andbible.AndBible/pull/7 OPEN true" production-101 > "$T/out" 2>&1; rc=$?
+    [ $rc -eq 0 ] || return "$(fail "rc $rc")"
+    grep -qx 'Flathub: https://github.com/flathub/org.andbible.AndBible/pull/7 (stable)' "$T/out" || return "$(fail "line: $(cat "$T/out")")"
+    grep -q 'auto-merge is not enabled' "$T/out" && return "$(fail "merge hint with auto-merge on")"
+    flathub_report "completed success" "https://x/pull/8 OPEN false" beta-101 > "$T/out" 2>&1
+    grep -qx 'Flathub: https://x/pull/8 (beta)' "$T/out" && grep -q 'merge the pull request by hand' "$T/out" || return "$(fail "beta/manual: $(cat "$T/out")")"
+}
+test_flathub_job_failure_is_a_warning_with_rc_0() {
+    flathub_report "completed failure" "" production-101 > "$T/out" 2>&1; rc=$?
+    [ $rc -eq 0 ] || return "$(fail "rc $rc")"
+    grep -q "WARNING: Flathub: the flathub-update job ended 'failure'" "$T/out" || return "$(fail "no warning: $(cat "$T/out")")"
+    flathub_report "completed success" "" production-101 > "$T/out" 2>&1; rc=$?
+    [ $rc -eq 0 ] && grep -q 'no pull request update-production-101' "$T/out" || return "$(fail "missing PR: $(cat "$T/out")")"
+    flathub_report "completed success" "x" test-5 > "$T/out" 2>&1
+    [ ! -s "$T/out" ] || return "$(fail "test tag printed: $(cat "$T/out")")"
+}
+
 for t in $(declare -F | awk '{print $3}' | grep '^test_'); do
     [ -z "$FILTER" ] || [[ "$t" == *"$FILTER"* ]] || continue
     cur=$t; rm -f "$T/failflag"

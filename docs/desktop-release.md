@@ -126,6 +126,34 @@ The Flatpak manifest uses the freedesktop 25.08 runtime, OpenJDK 17 and Node 24.
 
 For Flathub, submit the manifest, source lists and packaging files according to the current Flathub contribution instructions. Domain verification is a separate maintainer action: publish the token Flathub provides at `https://andbible.org/.well-known/org.flathub.VerifiedApps.txt`. Neither the CI bundle nor these instructions publish the app to Flathub.
 
+### Flathub
+
+The first submission to Flathub is manual (`packaging/flatpak/README.md`, "Flathub submission"). After Flathub accepts it and `flathub/org.andbible.AndBible` exists, every `beta-*` and `production-*` tag updates that repository from CI.
+
+**The `flathub-update` job** (`.github/workflows/desktop.yml`, after `flatpak`, so the offline build of exactly this commit passed; pinned test: `FlathubWorkflowTest`) runs in the environment "And Bible Builds" and only for pushed `beta-*` and `production-*` tags, never for `test-*` tags, pull requests or manual runs:
+
+1. clones `flathub/org.andbible.AndBible` on the base branch (`beta` for `beta-*`, `master` for `production-*`);
+2. runs `packaging/flatpak/flathub-update.sh`, which copies the manifest, `gradle-sources.json`, `node-sources.json`, `flathub.json` and the `andbible` launcher, pins the application source to `tag: <tag>` plus `commit: <sha>`, and sets the `jsword` and `kdom` pins to the gitlinks of that commit (test: `bash packaging/flatpak/test-flathub-update.sh`);
+3. pushes the branch `update-<tag>` (a re-run replaces it) and opens, or reuses, a pull request against the base branch;
+4. asks GitHub to auto-merge it (`gh pr merge --auto --squash`) once Flathub's test build passes. Flathub removed its own `automerge-flathubbot-prs` flag in 2024, so this only works when the repository allows auto-merge for that credential; when it does not, the step prints a warning and the pull request waits for **one merge click**.
+
+`scripts/github-release.sh` prints `Flathub: <pull request url> (beta|stable)` at the end of a release, plus a hint when the merge click is needed, or a warning when the job failed. Neither changes the exit code: the GitHub release never depends on Flathub, and no other job needs `flathub-update`.
+
+**Token.** Environment secret `FLATHUB_REPO_TOKEN` in "And Bible Builds": a fine-grained personal access token whose only repository is `flathub/org.andbible.AndBible`, with Contents (read and write) and Pull requests (read and write). It is visible only to the last step of the job. Expires: **<expiry date: fill in when the token is created>**; create a new one before that date and replace the secret. If the Flathub organisation refuses fine-grained tokens, use a token on the maintainer's fork and open a cross-fork pull request (`--head <owner>:update-<tag>`); the script is the same.
+
+**Failures and what to do.**
+
+| Symptom | Cause | Action |
+| --- | --- | --- |
+| Step fails at once: "FLATHUB_REPO_TOKEN is not set" | secret missing or empty | add it to the environment, re-run the job (Actions -> Desktop -> the tag's run -> Re-run failed jobs) |
+| `gh repo clone` or `git push` returns 401/403/404 | token expired, revoked, or without access to the repository | create a new token as above, replace the secret, re-run |
+| Warning "Auto-merge was not enabled" | repository does not allow auto-merge for this token | merge the pull request by hand after Flathub's test build passes |
+| Script exits 1, "exactly one application git source" | the manifest on the tag lost or duplicated the `and-bible.git` source | fix `packaging/flatpak/org.andbible.AndBible.yml` with a new version, release again |
+| Flathub's test build fails on the pull request | a dependency changed without updating the source lists, or a Flathub rule changed | fix on `develop` (`bash packaging/flatpak/update-sources.sh`), release a new version; close the pull request |
+| `flatpak` job failed, so the job was skipped | the offline build of this commit does not work | fix, release a new version |
+
+`beta-*` tags from a development cycle (suffix `-beta`) go to Flathub's `beta` branch too. A production tag after a public beta of the same commit opens its pull request against `master` with the same pins.
+
 ## Release train
 
 A push of `test-<build>`, `beta-<build>` or `production-<build>` runs the desktop workflow. Linux and Windows packages receive `-PdesktopReleaseKind=test`, `beta` or `production` from the tag; ordinary builds default to `dev`. Dev builds do not check for updates. Channels are ordered by stability, test < beta < production, and an installation is offered a newer release only on its own channel or a more stable one: test sees test, beta and production; beta sees beta and production; production sees production only. This selection uses the tag, not GitHub's prerelease flag. The Flatpak bundle is a CI artifact, not a GitHub release asset.

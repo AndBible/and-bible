@@ -201,6 +201,57 @@ report_store_result() (
     done
 )
 
+# Prints the Flathub update pull request that the desktop workflow's flathub-update job opened for a beta-* or
+# production-* tag: "Flathub: <PR url> (beta|stable)", with a hint when it still needs a merge click. Warnings only;
+# the return code is always 0 (a Flathub problem never changes the release).
+# Usage: report_flathub_result <tag> <commit> <pushed_at> [timeout_s] [interval_s]
+report_flathub_result() (
+    local tag="$1" commit="$2" pushed_at="$3" timeout="${4:-1800}" interval="${5:-30}"
+    local channel="" run_id="" state="" pr="" pr_state="" auto=""
+    local repo=flathub/org.andbible.AndBible
+    local url="https://github.com/AndBible/and-bible/actions/workflows/desktop.yml"
+    local deadline=$((SECONDS + timeout))
+    case "$tag" in
+        beta-*) channel=beta ;;
+        production-*) channel=stable ;;
+        *) return 0 ;;
+    esac
+    while :; do
+        if [[ -z "$run_id" ]]; then
+            run_id=$(gh api --method GET "repos/{owner}/{repo}/actions/workflows/desktop.yml/runs?branch=$tag&event=push&per_page=100" \
+                --jq "[.workflow_runs[] | select(.head_sha == \"$commit\" and .head_branch == \"$tag\" and .event == \"push\" and .created_at >= (\"$pushed_at\" | fromdateiso8601 - 300 | todateiso8601))] | max_by(.created_at) | .id // empty" 2>/dev/null || true)
+            [[ -z "$run_id" ]] || url="https://github.com/AndBible/and-bible/actions/runs/$run_id"
+        fi
+        if [[ -n "$run_id" ]]; then
+            state=$(gh api --method GET "repos/{owner}/{repo}/actions/runs/$run_id/jobs" \
+                --jq '.jobs[] | select(.name == "flathub-update") | "\(.status) \(.conclusion)"' 2>/dev/null || true)
+            case "$state" in
+                "completed success")
+                    pr=$(gh pr list -R "$repo" --head "update-$tag" --state all --json url,state,autoMergeRequest \
+                        --jq '.[0] | "\(.url) \(.state) \(.autoMergeRequest != null)"' 2>/dev/null || true)
+                    if [[ -z "$pr" ]]; then
+                        echo "WARNING: Flathub: the flathub-update job succeeded but no pull request update-$tag was found in $repo; check the run: $url" >&2
+                    else
+                        read -r pr pr_state auto <<< "$pr"
+                        echo "Flathub: $pr ($channel)"
+                        if [[ "$pr_state" == OPEN && "$auto" != true ]]; then
+                            echo "Flathub: auto-merge is not enabled; merge the pull request by hand once Flathub's test build passes"
+                        fi
+                    fi
+                    return 0 ;;
+                completed*)
+                    echo "WARNING: Flathub: the flathub-update job ended '${state#completed }'; the GitHub release is not affected. Run: $url" >&2
+                    return 0 ;;
+            esac
+        fi
+        if (( SECONDS >= deadline )); then
+            echo "WARNING: Flathub: the flathub-update job did not finish within $timeout seconds (${state:-not found}); check the run: $url" >&2
+            return 0
+        fi
+        sleep "$interval"
+    done
+)
+
 # Retry wrapper for GPG/network operations that may fail due to YubiKey timeout
 # Usage: retry_command <description> <command...>
 retry_command() {
@@ -378,5 +429,7 @@ if [[ -n "$DESKTOP_WAITER_PID" ]]; then
     fi
     # The Microsoft Store submission (beta and production tags) runs beside the signing and never gates the release.
     report_store_result "$TAG_NAME" "$COMMIT" "$TAG_PUSHED_AT" || true
+    # The Flathub update pull request (needs the flatpak build first, so it usually finishes last).
+    report_flathub_result "$TAG_NAME" "$COMMIT" "$TAG_PUSHED_AT" || true
 fi
 echo -e "${GREEN}GitHub release $RELEASE_NAME ($TAG_NAME) started.${NC}"
