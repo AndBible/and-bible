@@ -232,51 +232,6 @@ class ToolbarStateServiceImplTest {
     }
 
     @Test
-    fun snapshotCarriesTheWorkspaceColour() {
-        seedActivePageSilently(PassageTestData.ESV, PassageTestData.PS_139_2)
-        windowRepository.workspaceSettings.workspaceColor = 0xFF1B5E20.toInt()
-        service.refresh()
-        assertThat(service.toolbar.value.workspaceColorArgb, equalTo(0xFF1B5E20.toInt()))
-    }
-
-    @Test
-    fun snapshotCarriesNullWhenTheWorkspaceHasNoColour() {
-        seedActivePageSilently(PassageTestData.ESV, PassageTestData.PS_139_2)
-        windowRepository.workspaceSettings.workspaceColor = null
-        service.refresh()
-        assertThat(service.toolbar.value.workspaceColorArgb, equalTo(null))
-    }
-
-    @Test
-    fun workspaceColorChangedEvent_rebuildsSnapshotWithTheNewColour() {
-        seedActivePageSilently(PassageTestData.ESV, PassageTestData.PS_139_2)
-        service.refresh()
-        val before = service.toolbar.value.workspaceColorArgb
-
-        val green = 0xFF1B5E20.toInt()
-        windowRepository.workspaceSettings.workspaceColor = green
-        // No passage/verse/window/speak/sync event happens here — this is exactly the situation the
-        // maintainer hit: the colour is written by a settings screen and nothing else moves.
-        WorkspaceChanges.notifyColorEdited()
-
-        assertThat(before, not(equalTo(green)))
-        assertThat(service.toolbar.value.workspaceColorArgb, equalTo(green))
-    }
-
-    @Test
-    fun workspaceSwitch_doesNotRefreshTheToolbar() {
-        seedActivePageSilently(PassageTestData.ESV, PassageTestData.PS_139_2)
-        service.refresh()
-        val before = service.toolbar.value
-        windowRepository.workspaceSettings.workspaceColor = 0xFF1B5E20.toInt()
-
-        WorkspaceChanges.notifySwitched()
-
-        assertThat("Switched alone must not rebuild the toolbar (it refreshes on the active-window change)",
-            service.toolbar.value, equalTo(before))
-    }
-
-    @Test
     fun theWorkspaceColorGuardFailsOnAWriterWithoutTheNotify() {
         val writerWithoutNotify = listOf(
             "fun f(repo: WindowRepository) {",

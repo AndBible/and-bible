@@ -86,11 +86,11 @@ class ReadingToolbarGoldenTest {
         speakStopped = true,
     )
 
-    // A/B batch 3 F3: a workspace colour the user actually chose (NOT defaultWorkspaceColor), so
-    // the toolbar renders its opt-in tint — full strength in light, blended into the surface in
-    // dark, greyscaled in BW, coloured in eink. The other cases leave workspaceColorArgb null and
-    // must therefore render exactly as before.
-    private val workspaceColorState = fullState.copy(workspaceColorArgb = 0xFF1B5E20.toInt())
+    // A workspace colour the user actually chose. The toolbar no longer reads it from ToolbarState: it takes
+    // primaryContainer/onPrimaryContainer from the AbTheme, which production seeds with the workspace colour
+    // (currentWorkspaceThemeSeedArgb). So these cases seed the harness's AbTheme: tonal-spot in light and
+    // dark; BW greyscales the stock scheme and mono/eink stay ink on paper (seed ignored there).
+    private val workspaceColorSeed = 0xFF1B5E20.toInt()
 
     // #4200: Finnish title that overflows the default portrait width, so the toolbar shows the short
     // book name; `shortTitle_fits` renders the same state wide, where the full title is kept.
@@ -129,7 +129,7 @@ class ReadingToolbarGoldenTest {
 
     @Test
     @Config(sdk = [TEST_SDK], application = android.app.Application::class, qualifiers = "land")
-    fun workspace_color() = captureMatrix("ReadingToolbar", "workspace_color", content = screen(workspaceColorState))
+    fun workspace_color() = captureMatrix("ReadingToolbar", "workspace_color", seedArgb = workspaceColorSeed, content = screen(fullState))
 
     @Test
     @Config(sdk = [TEST_SDK], application = android.app.Application::class, qualifiers = "land")
@@ -156,7 +156,7 @@ class ReadingToolbarGoldenTest {
     @Test
     @Config(sdk = [TEST_SDK], application = android.app.Application::class, qualifiers = "land")
     fun workspace_color_mono() {
-        MONO_MODES.forEach { mode -> captureGolden("ReadingToolbar", "workspace_color", mode, content = screen(workspaceColorState)) }
+        MONO_MODES.forEach { mode -> captureGolden("ReadingToolbar", "workspace_color", mode, seedArgb = workspaceColorSeed, content = screen(fullState)) }
     }
 
     @Test

@@ -51,7 +51,7 @@ val EDGE_MODE: GoldenMode = GoldenMode.LIGHT
 
 /**
  * Shared capture core: render [content] wrapped as the Compose hosts wrap it
- * (LayoutDirection > ProvideAppLocals > AbTheme), then, inside a `Box` that mimics what a real
+ * (LayoutDirection > ProvideAppLocals > AbTheme, seeded with [seedArgb] like a workspace colour), then, inside a `Box` that mimics what a real
  * `Scaffold` would paint (theme background + matching content colour — see the inline comment
  * below for why a `Box` and not an actual `Scaffold`/`Surface`), capture it to [path].
  */
@@ -64,6 +64,7 @@ private fun capture(
     heightDp: Int = 0,
     captureOptions: List<RoborazziComposeOption> = emptyList(),
     roborazziOptions: RoborazziOptions? = null,
+    seedArgb: Int? = null,
     content: @Composable () -> Unit,
 ) {
     // inspectionMode=true sets LocalInspectionMode, which makes Compose's InfiniteTransition
@@ -112,7 +113,7 @@ private fun capture(
                 // Override the seam back to an explicit no-op here so captures are inert by
                 // construction instead of by that coincidence.
                 CompositionLocalProvider(LocalSystemBarSync provides { _, _ -> }) {
-                    AbTheme(darkTheme = dark, colorMode = colorMode, disableAnimations = true) {
+                    AbTheme(seedArgb = seedArgb, darkTheme = dark, colorMode = colorMode, disableAnimations = true) {
                         // The hosts always render inside AbScaffold -> Scaffold, which paints
                         // containerColor = colorScheme.background AND provides a matching
                         // LocalContentColor. MaterialTheme alone does neither, so without this a
@@ -158,8 +159,9 @@ fun captureGolden(
     mode: GoldenMode,
     heightDp: Int = 0,
     captureOptions: List<RoborazziComposeOption> = emptyList(),
+    seedArgb: Int? = null,
     content: @Composable () -> Unit,
-) = capture("src/test/roborazzi/${screen}_${state}_${mode.tag}.png", mode.dark, mode.colorMode, mode.rtl, heightDp, captureOptions, content = content)
+) = capture("src/test/roborazzi/${screen}_${state}_${mode.tag}.png", mode.dark, mode.colorMode, mode.rtl, heightDp, captureOptions, seedArgb = seedArgb, content = content)
 
 /**
  * Render [content] in the light theme with RTL layout, capturing to <screen>_<state>_light_rtl.png.
@@ -190,10 +192,11 @@ fun captureMatrix(
     state: String,
     heightDp: Int = 0,
     captureOptions: List<RoborazziComposeOption> = emptyList(),
+    seedArgb: Int? = null,
     content: @Composable () -> Unit,
 ) {
-    ALL_MODES.forEach { mode -> captureGolden(screen, state, mode, heightDp = heightDp, captureOptions = captureOptions, content = content) }
-    auditMono(screen, state, heightDp, captureOptions, content)
+    ALL_MODES.forEach { mode -> captureGolden(screen, state, mode, heightDp = heightDp, captureOptions = captureOptions, seedArgb = seedArgb, content = content) }
+    auditMonoSeeded(screen, state, heightDp, captureOptions, seedArgb, content)
 }
 
 /** Force audit captures into build output, even when the enclosing task does not record goldens. */
@@ -204,6 +207,17 @@ internal fun auditMono(
     heightDp: Int,
     captureOptions: List<RoborazziComposeOption>,
     content: @Composable () -> Unit,
+) = auditMonoSeeded(screen, state, heightDp, captureOptions, seedArgb = null, content = content)
+
+/** [auditMono] with the AbTheme seeded by [seedArgb], like a workspace colour. */
+@OptIn(ExperimentalRoborazziApi::class)
+internal fun auditMonoSeeded(
+    screen: String,
+    state: String,
+    heightDp: Int,
+    captureOptions: List<RoborazziComposeOption>,
+    seedArgb: Int?,
+    content: @Composable () -> Unit,
 ) {
     val key = "${screen}_${state}"
     val policy = MonochromeAuditPolicy.fromResources()
@@ -212,7 +226,7 @@ internal fun auditMono(
         val file = File("build/mono-audit/${key}_${mode.tag}.png")
         file.parentFile?.mkdirs()
         capture(file.path, mode.dark, mode.colorMode, mode.rtl, heightDp, captureOptions,
-            roborazziOptions = RoborazziOptions(taskType = RoborazziTaskType.Record), content = content)
+            roborazziOptions = RoborazziOptions(taskType = RoborazziTaskType.Record), seedArgb = seedArgb, content = content)
         val image = checkNotNull(ImageIO.read(file)) { "Cannot read monochrome audit capture: $file" }
         MonochromeAuditPolicy.Render(mode.tag, MonochromePaletteAudit.audit(image, mode.dark), file)
     }

@@ -95,9 +95,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import net.bible.sharedui.search.trackFindKeyboardInput
 import androidx.compose.ui.input.pointer.PointerInputChange
@@ -127,7 +125,6 @@ import net.bible.sharedcore.reading.SearchFieldLeadingAction
 import net.bible.sharedcore.reading.ToolbarButton
 import net.bible.sharedcore.reading.ToolbarState
 import net.bible.sharedcore.reading.fitToolbarButtons
-import net.bible.sharedcore.reading.isWorkspaceColorSet
 import net.bible.sharedui.components.AbActionIconSize
 import net.bible.sharedui.components.toggleStateSemantics
 import net.bible.sharedui.components.AbHelpMenuIcon
@@ -138,9 +135,7 @@ import net.bible.sharedui.components.topBarCutoutSides
 import net.bible.sharedui.components.windowControlsSides
 import net.bible.sharedui.components.topBarCutoutTop
 import net.bible.sharedui.strings.LocalStrings
-import net.bible.sharedui.theme.LocalDisplayColorMode
 import net.bible.sharedui.theme.LocalDisableAnimations
-import net.bible.sharedui.theme.LocalIsDarkTheme
 import net.bible.sharedui.theme.SyncSystemBars
 import kotlin.math.abs
 

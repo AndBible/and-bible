@@ -536,7 +536,7 @@ class BarFontScaleCoverageTest {
     )
 
     private fun toolbarState() =
-        ToolbarState("Genesis 1", "KJV", false, false, false, false, 0, false, false, true, null, false)
+        ToolbarState("Genesis 1", "KJV", false, false, false, false, 0, false, false, true, false)
 
     @Composable
     private fun toolbarIcons(): ReadingToolbarIcons {
