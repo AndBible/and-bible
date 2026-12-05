@@ -68,8 +68,8 @@ window display, one-tap actions and the Study Pad option are all in the
 - **Keep screen on:** Prevent the screen from sleeping while using the app. Not available on Windows and Linux; see [Platform differences](platform_differences.md).
 - **Night mode switching:** Control when the dark theme is used:
 
-    - *System* (default) – follow the Android system dark mode setting (Android 10+). iPhone, iPad and Mac follow the system too; on Windows and Linux you choose light or dark yourself (see [Platform differences](platform_differences.md)).
-    - *Manual* – toggle dark mode with `Night mode` in the three-dot menu (⋮). The menu item is greyed out unless this setting is *Manual*.
+    - *System* (default) – follow the system dark mode setting: on Android (10+), iPhone, iPad, Mac and Windows. When you change the system setting, the app follows it while it is open. On Linux *System* always stays light; choose *Manual* there (see [Platform differences](platform_differences.md)).
+    - *Manual* – toggle dark mode with `Night mode` in the three-dot menu (⋮). The menu item is shown only when this setting is *Manual*.
     - *Automatic* – on Android devices with a light sensor, switch based on
       ambient light.
 
@@ -384,8 +384,8 @@ including after restoring a database backup.
     select its tile to apply it. If an image cannot be read, it is ignored rather
     than preventing Color settings from opening. A failed import shows an error;
     you can choose another image without restarting or resetting your data.
-    These day and night sections do not switch the app's theme. If the `Night mode`
-    menu item is greyed out, set **Application preferences → Application behavior →
+    These day and night sections do not switch the app's theme. If the ⋮ menu has no
+    `Night mode` item, set **Application preferences → Application behavior →
     Night mode switching → Manual**, then use **⋮ → Night mode**.
 - **Font size:** Set the base text size in points.
 - **Font family:** Change the typeface. Each name in the chooser is displayed

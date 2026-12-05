@@ -22,8 +22,8 @@ import java.util.concurrent.atomic.AtomicBoolean
 import javax.swing.SwingUtilities
 
 /**
- * Desktop [DisplayModeSignals]: fires whenever the [DesktopNightModeSource] reports a possible change (today: its
- * night-mode keys in the device settings changed; D3d adds the system appearance). The source owns the change detection.
+ * Desktop [DisplayModeSignals]: fires whenever the [DesktopNightModeSource] reports a possible change (its night-mode
+ * keys in the device settings, or the system appearance in "system" mode). The source owns the change detection.
  *
  * [onSignal] runs on the Swing event thread, whichever thread the source reported on; nothing is delivered after the
  * returned stop function ran. [runOnMain] is a test seam.
