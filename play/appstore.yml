@@ -5,4 +5,18 @@ support_url: https://andbible.org/docs/support/
 marketing_url: https://andbible.org
 privacy_url: https://andbible.org/privacy/
 keywords:
-  en-US: bible,study,commentary,strong's,greek,hebrew,sword,offline,notes,bookmarks,verse,concordance,KJV
+  en-US: bible,study,commentary,strong's,greek,hebrew,sword,offline,notes,bookmarks,sync,concordance,KJV
+# Differences from the Play texts (see compile_appstore.py). Guideline 2.3.10: no other mobile platforms.
+overrides:
+  en-US:
+    variables:
+      subtitle_1: Bible study on all devices
+      paragraph_1_1: >
+        "{{ title }}" is a powerful, easy-to-use Bible study app that works offline. Version 6.0 is one
+        app for your iPhone, iPad and Mac, and for your Windows or Linux computer, with your bookmarks
+        and notes in sync between them. A versatile toolkit serving many study styles, from casual
+        reading to in-depth research — more than a reader, a tool for serious personal study.
+    fields:
+      promotional_text: >
+        AndBible 6.0: one Bible study app for your iPhone, iPad, Mac and computer, with bookmarks and
+        notes in sync between them. Free, open source, no ads.

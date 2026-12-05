@@ -1,14 +1,16 @@
 # Long version of app name that will be displayed on Play Store. (max 30 characters)
 title: "AndBible: Bible Study"
 # Short promotional text, shown in Play Store (max 80 characters)
-short_description: "Powerful Bible study toolkit: commentaries, bookmarks, notes, AI tools"
+short_description: "Bible study on phone, tablet and computer: commentaries, notes, sync"
 # Main (first) subtitle of the Play Store main (long) description text.
-subtitle_1: Powerful Bible Study tool
+subtitle_1: Bible study on all your devices
 # Please add variables marked with curly braces also in your translation untranslated, in correct places!
 paragraph_1_1: >
-  "{{ title }}" is a powerful, easy-to-use, offline Bible study app for Android — a versatile
-  toolkit of high-quality features serving many study styles, from casual reading to in-depth
-  research. More than a reader, it's a tool for serious personal study.
+  "{{ title }}" is a powerful, easy-to-use Bible study app that works offline. Version 6.0 is one
+  app for your Android phone and tablet, your Apple devices, and your Windows or Linux computer,
+  with your bookmarks and notes in sync between them. A versatile toolkit serving many study
+  styles, from casual reading to in-depth research — more than a reader, a tool for serious
+  personal study.
 paragraph_1_2: >
   Developed by Bible readers, for Bible readers — a non-profit, open-source community project
   that is completely free and contains no ads.
@@ -36,8 +38,8 @@ feature_05: Advanced text to speech with speak bookmarks, enabling a smooth Bibl
 feature_06: Flexible full-text search across one or many Bible translations simultaneously
 feature_07: Advanced bookmarking & highlighting features with personal study notes
 feature_08: >
-  Cross-device sync: keep your workspaces, bookmarks, notes, and reading progress in sync
-  across all your devices
+  Sync between all your devices: keep workspaces, bookmarks, notes, StudyPads and reading
+  progress in sync through Google Drive, Nextcloud, WebDAV or, on Apple devices, iCloud Drive
 feature_09: >
   Reading and memorization tracking: set reading goals, track progress, and memorize verses with interactive Word Scramble, Word Order, Word Blur, and Type It modes
 # Please add variables marked with curly braces also in your translated, untranslated, in correct places!
@@ -56,7 +58,10 @@ feature_11: >
 # versions / documents of your language that are not (yet) available in the app.
 unavailable_documents: ESV, NIV and NKJV
 feature_12: >
-  Offline: the only time you need internet is for downloading documents.
+  Offline: internet is needed only for downloading documents and syncing.
+feature_14: >
+  A renewed interface that looks and works the same on every platform, with search right in the
+  title bar and a searchable settings screen
 # UNUSED
 feature_13: >
   Study Pads for adding notes and Bible references while listening to sermons.

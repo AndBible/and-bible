@@ -160,3 +160,42 @@ Beta review duration: not measured.
 - A retry is a new ask: one run of the named command (SKILL.md section 2).
 - Nothing is re-uploaded by a promote: promotion reuses the uploaded build. A new binary means a new versionCode (new
   commit, bump), so a rebuild never hides in a retry.
+
+## 6. Store text rules and field limits (verified 2026-12-05)
+
+`scripts/release/check-store-texts.py` enforces everything in this table; tests in `scripts/release/tests/test_store_texts.py`.
+
+| Store | Field | Limit | Source |
+|---|---|---|---|
+| Google Play | title 30, short description 80, full description 4000 (full-width and half-width count the same) | characters | <https://support.google.com/googleplay/android-developer/answer/9859152> |
+| Google Play | release notes (changelog) | 500 Unicode characters per language | <https://support.google.com/googleplay/android-developer/answer/9859348> |
+| App Store | name 30 (min 2), subtitle 30 | characters | <https://developer.apple.com/help/app-store-connect/reference/app-information/app-information> |
+| App Store | promotional text 170, description 4000, What's New 4000 | characters | <https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information> |
+| App Store | keywords 100 | **bytes** (multibyte scripts fit fewer); names of other apps or companies not allowed | same page |
+| Flathub (AppStream) | summary: at most 35, ideally 10-25; no full stop; sentence case; must not repeat the name; no generic nouns (app, tool); name shorter than 20 | characters | <https://docs.flathub.org/docs/for-app-authors/metainfo-guidelines/quality-guidelines> |
+| Flathub | description: substantially longer than the summary, 3-6 lines; no feature list over 10 items | guideline | same page |
+| Microsoft Store (MSI/EXE listing) | description 10,000; short description 1,000 (keep under 270 for display); product features 20 x 200; What's new 1,500 | characters | <https://learn.microsoft.com/en-us/windows/apps/publish/publish-your-app/msi/add-and-edit-store-listing-info> |
+
+Microsoft's MSIX page (`.../msix/add-and-edit-store-listing-info`) shows 1,500 for the description; the product is
+listed as MSI/EXE-type, so the 10,000 of the MSI/EXE page applies. The checker enforces 10,000 and the short limit.
+
+### Which platform names may a listing carry
+
+Apple App Review Guideline 2.3.10 (<https://developer.apple.com/app-store/review/guidelines/>):
+
+> Make sure your app is focused on the experience of the Apple platforms it supports, and don't include names, icons,
+> or imagery of other mobile platforms or alternative app marketplaces in your app or metadata, unless there is
+> specific, approved interactive functionality. Make sure your app metadata is focused on the app itself and its
+> experience. Don't include irrelevant information.
+
+- The rule names **other mobile platforms** (Android) and **alternative app marketplaces** (Google Play, F-Droid,
+  Microsoft Store, Galaxy Store, AppGallery, Amazon Appstore, Flathub, ...). Windows, Linux and macOS are not mobile
+  platforms and the text does not forbid naming them; nothing in section 2.3 restricts saying an app is available on
+  other (desktop) systems. This is a reading of the text, not an Apple statement: if App Review objects, fall back to
+  "your phone, tablet and computer".
+- 2.3.7 (subtitle must not "reference other apps") and 2.3.14 are unaffected by platform words.
+- The checker therefore bans for Apple texts (including the changelog, which doubles as TestFlight What to Test):
+  Android in any inflection and the marketplaces above. It does not ban Windows, Linux, Mac, iPhone, iPad.
+- Play texts (including the shared changelog) must not name iPhone, iPad or App Store (`PLAY_BANNED`), so a shared
+  changelog names no platform product at all: "phone, tablet and computer", "Windows and Linux".
+- Apple-only wording lives in `play/appstore.yml` `overrides` (variables and fields), not in `neutralize()`.

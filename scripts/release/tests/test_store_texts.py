@@ -352,3 +352,102 @@ def test_platform_both_english_changelog_must_be_apple_clean(complete):
     assert r.returncode == 1 and f"changelogs/{VC}.txt" in r.stdout
     write(complete / f"fastlane/metadata/android/en-US/changelogs/{VC}.txt", "Fixes for iPhone.")
     assert run(complete, "beta", "--platform", "both").returncode == 1
+
+
+# --- Apple 2.3.10: other mobile platforms and alternative marketplaces are banned, desktop OSes are not ---
+
+@pytest.mark.parametrize("word", ["Microsoft Store", "Galaxy Store", "AppGallery", "Amazon Appstore", "Flathub"])
+def test_apple_text_with_alternative_marketplace_fails(complete, word):
+    make_apple(complete, "en-US", description=f"Also on the {word}.")
+    r = run(complete, "production")
+    assert r.returncode == 1 and "banned word" in r.stdout, r.stdout
+
+
+@pytest.mark.parametrize("text", ["On iPhone, iPad, Mac, Windows and Linux.", "Your phone, tablet and computer."])
+def test_apple_text_may_name_desktop_platforms(complete, text):
+    make_apple(complete, "en-US", description=text, promotional_text=text[:100])
+    r = run(complete, "production")
+    assert r.returncode == 0, r.stdout
+
+
+# --- Flathub metainfo and Microsoft Store listing limits ---
+
+METAINFO = "desktopApp/packaging/linux/org.andbible.AndBible.metainfo.xml"
+LISTING = "packaging/windows/store/listing.csv"
+
+
+def make_metainfo(root, name="AndBible", summary="Offline Bible study"):
+    write(root / METAINFO, f"<component><name>{name}</name><summary>{summary}</summary>"
+                           "<description><p>Text.</p></description></component>")
+
+
+def make_listing(root, description="Desc", short="Short", title="AndBible: Bible Study"):
+    import csv
+    import io
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    w.writerow(["Field", "ID", "Type (Type)", "default", "en"])
+    for field, value in (("Description", description), ("Title", title), ("ShortDescription", short),
+                         ("ReleaseNotes", "")):
+        w.writerow([field, 1, "Text", "", value])
+    write(root / LISTING, buf.getvalue())
+
+
+def run_desktop(root):
+    return subprocess.run([sys.executable, str(CHECK), "--root", str(root), "--mode", "production",
+                           "--platform", "desktop"], capture_output=True, text=True)
+
+
+def test_desktop_valid_texts_pass(tree):
+    make_metainfo(tree)
+    make_listing(tree)
+    r = run_desktop(tree)
+    assert r.returncode == 0, r.stdout
+
+
+def test_flathub_summary_over_35_fails(tree):
+    make_metainfo(tree, summary="x" * 36)
+    make_listing(tree)
+    r = run_desktop(tree)
+    assert r.returncode == 1 and "summary" in r.stdout and "35" in r.stdout
+
+
+def test_flathub_summary_35_passes(tree):
+    make_metainfo(tree, summary="x" * 35)
+    make_listing(tree)
+    assert run_desktop(tree).returncode == 0
+
+
+def test_flathub_summary_ending_in_full_stop_or_repeating_name_fails(tree):
+    make_listing(tree)
+    make_metainfo(tree, summary="Offline Bible study.")
+    assert run_desktop(tree).returncode == 1
+    make_metainfo(tree, summary="AndBible for study")
+    assert run_desktop(tree).returncode == 1
+
+
+def test_flathub_name_must_be_under_20(tree):
+    make_listing(tree)
+    make_metainfo(tree, name="n" * 20)
+    assert run_desktop(tree).returncode == 1
+
+
+def test_microsoft_description_limits(tree):
+    make_metainfo(tree)
+    make_listing(tree, description="x" * 10001)
+    assert run_desktop(tree).returncode == 1
+    make_listing(tree, description="x" * 10000, short="y" * 1001)
+    assert run_desktop(tree).returncode == 1
+    make_listing(tree, description="x" * 10000, short="y" * 1000)
+    assert run_desktop(tree).returncode == 0
+
+
+def test_desktop_texts_have_no_other_marketplaces_or_markers(tree):
+    make_metainfo(tree)
+    make_listing(tree, description="Get it on Google Play. TODO")
+    r = run_desktop(tree)
+    assert r.returncode == 1 and "banned word" in r.stdout and "marker" in r.stdout
+
+
+def test_desktop_absent_files_are_ignored_for_both(complete):
+    assert run(complete, "production").returncode == 0

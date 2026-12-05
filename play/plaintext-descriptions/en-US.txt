@@ -1,6 +1,6 @@
-Powerful Bible Study tool
+Bible study on all your devices
 
-"AndBible: Bible Study" is a powerful, easy-to-use, offline Bible study app for Android — a versatile toolkit of high-quality features serving many study styles, from casual reading to in-depth research. More than a reader, it's a tool for serious personal study.
+"AndBible: Bible Study" is a powerful, easy-to-use Bible study app that works offline. Version 6.0 is one app for your Android phone and tablet, your Apple devices, and your Windows or Linux computer, with your bookmarks and notes in sync between them. A versatile toolkit serving many study styles, from casual reading to in-depth research — more than a reader, a tool for serious personal study.
 
 Developed by Bible readers, for Bible readers — a non-profit, open-source community project that is completely free and contains no ads.
 
@@ -20,7 +20,8 @@ The application has many insightful and original features that makes a complex a
  * Study Pads for adding notes and Bible references while listening to sermons
  * Reading and memorization tracking: set reading goals, track progress, and memorize verses with interactive Word Scramble, Word Order, Word Blur, and Type It modes
  * Advanced text to speech with speak bookmarks, enabling a smooth Bible listening experience
- * Cross-device sync: keep your workspaces, bookmarks, notes, and reading progress in sync across all your devices
+ * Sync between all your devices: keep workspaces, bookmarks, notes, StudyPads and reading progress in sync through Google Drive, Nextcloud, WebDAV or, on Apple devices, iCloud Drive
+ * A renewed interface that looks and works the same on every platform, with search right in the title bar and a searchable settings screen
  * Vast library of documents: Bible translations, theological commentaries, dictionaries, maps, and christian books, totaling over 1500 documents in over 700 languages, legally distributed by Crosswire and other SWORD repositories
  * Native support for MyBible, MySword and EPUB files enables you to extend your library even more
 

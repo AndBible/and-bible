@@ -26,6 +26,10 @@ files (name, keywords, support/marketing/privacy URLs): description, subtitle an
 AI translation step's job (the release skill), because the English-word rewrite of neutralize() would break
 translated text and subtitles often exceed 30 characters. Exits 1 when a rendered text breaks a limit.
 
+appstore.yml `overrides.<asc-locale>` replaces what must differ on the App Store: `variables` (any
+playstore-description.yml key, e.g. the platform sentence of paragraph_1_1, since Apple guideline 2.3.10 bans
+other mobile platform names) and `fields` (name, subtitle, promotional_text, description).
+
 Usage: python3 play/compile_appstore.py [--locales en-US,fi,...]   (default: en-US)
 """
 import argparse
@@ -84,6 +88,8 @@ def render_locale(play_dir, play_locale, base, appstore, asc_locale):
     if os.path.exists(fixes):
         variables.update(_nonempty(_load(fixes)))
     variables.update(constants)
+    ov = (appstore.get("overrides") or {}).get(asc_locale) or {}
+    variables.update(_nonempty(ov.get("variables") or {}))
     variables = {k: str(v).strip() for k, v in variables.items()}
     variables = {k: substitute(v, variables) for k, v in variables.items()}
     keywords = appstore.get("keywords", {})
@@ -98,6 +104,8 @@ def render_locale(play_dir, play_locale, base, appstore, asc_locale):
         "privacy_url": appstore["privacy_url"],
     }
     for key in ("name", "subtitle", "promotional_text", "description"):
+        if key in (ov.get("fields") or {}):   # an own App Store text (e.g. promotional_text: not the Play short text)
+            out[key] = str(ov["fields"][key]).strip()
         out[key] = neutralize(out[key]).strip()
     if asc_locale != "en-US":
         out = {k: v for k, v in out.items() if k not in ("subtitle", "promotional_text", "description")}

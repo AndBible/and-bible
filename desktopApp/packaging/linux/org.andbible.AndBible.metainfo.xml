@@ -2,15 +2,15 @@
 <component type="desktop-application">
   <id>org.andbible.AndBible</id>
   <name>AndBible</name>
-  <summary>Offline Bible study</summary>
+  <summary>Bible study on every device</summary>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0-or-later</project_license>
   <developer id="org.andbible"><name>AndBible</name></developer>
   <update_contact>help.andbible@gmail.com</update_contact>
   <description>
-    <p>AndBible is a free, open-source Bible study tool for reading and in-depth research, available offline and without ads.</p>
-    <p>Compare translations and commentaries in split views, organize studies in workspaces, search documents, and add bookmarks, highlights and notes.</p>
-    <p>Explore a library of Bible translations, commentaries, dictionaries and books from SWORD repositories.</p>
+    <p>AndBible is a free, open-source Bible study app for reading and in-depth research, offline and without ads. Version 6.0 runs on Linux, Windows, Mac, iPhone, iPad and Android, with your bookmarks and notes in sync between them.</p>
+    <p>Compare translations and commentaries in split views, follow Strong's numbers and cross-references, organize studies in workspaces, and keep bookmarks, highlights, notes and StudyPads.</p>
+    <p>Download Bible translations, commentaries, dictionaries and books from SWORD repositories, and sync through Nextcloud, WebDAV or Google Drive.</p>
   </description>
   <launchable type="desktop-id">org.andbible.AndBible.desktop</launchable>
   <url type="homepage">https://andbible.org</url>

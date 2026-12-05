@@ -1,17 +1,17 @@
 ﻿Field,ID,Type (Type),default,en
-Description,2,Text,,"Study the Bible offline with downloaded resources. Compare translations side by side, follow cross-references, and explore commentaries and dictionaries. Organize your study with bookmarks, highlights, notes, Study Pads, and workspaces.
+Description,2,Text,,"Study the Bible offline with downloaded resources. Compare translations side by side, follow cross-references and Strong's numbers, and explore commentaries and dictionaries. Organize your study with bookmarks, highlights, notes, StudyPads and workspaces.
 
-AndBible is free, open source, and ad-free. The Windows edition is a public beta.
+AndBible 6.0 is one app for your computer, phone and tablet: Windows, Linux, Mac, iPhone, iPad and Android share the same interface. Sync your bookmarks, notes and reading progress between them through Google Drive, Nextcloud or WebDAV.
 
-Explore linked references and Strong's numbers, search Bible texts, and arrange study windows and workspaces to suit your reading. Optional cloud synchronization can keep your study data in sync across devices.
+AndBible is free, open source and ad-free.
 
 Offline reading requires resources to be downloaded first. Downloads and optional online features require an internet connection. Optional AI assistance uses your own API key for a supported external service; the provider may charge for usage."
-ReleaseNotes,3,Text,,
+ReleaseNotes,3,Text,,"AndBible 6.0: a new interface shared with the phone and tablet apps, sync through Google Drive, Nextcloud and WebDAV, search from the title bar, searchable settings, and many fixes."
 Title,4,Text,,AndBible: Bible Study
 ShortTitle,5,Text,,AndBible
 SortTitle,6,Text,,
 VoiceTitle,7,Text,,And Bible
-ShortDescription,8,Text,,"Compare Bible translations, explore commentaries and dictionaries, and organize your personal study with notes and workspaces. Free, open source and ad-free. Windows public beta."
+ShortDescription,8,Text,,"Study the Bible on your computer: compare translations, explore commentaries and dictionaries, keep notes, and sync with your phone. Free, open source and ad-free."
 DevStudio,9,Text,,AndBible contributors
 CopyrightTrademarkInformation,12,Text,,"© 2026 Sykerö Software / Tuomas Airaksinen, Martin Denham and the AndBible contributors."
 AdditionalLicenseTerms,13,Text,,AndBible is free software licensed under the GNU General Public License v3: https://www.gnu.org/licenses/gpl-3.0.html. Source code: https://github.com/AndBible/and-bible
