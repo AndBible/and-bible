@@ -41,6 +41,10 @@ if ! [[ "$STEP" =~ ^[1-9][0-9]*$ ]]; then
     echo -e "${RED}Error: --step must be a positive integer, got '$STEP'${NC}"
     exit 1
 fi
+if [[ "$SUFFIX_SET" == true && -n "$NEW_SUFFIX" && ! "$NEW_SUFFIX" =~ ^-[A-Za-z0-9.]+$ ]]; then
+    echo -e "${RED}Error: --suffix must be empty or match ^-[A-Za-z0-9.]+\$, got '$NEW_SUFFIX'${NC}"
+    exit 1
+fi
 [[ -t 0 ]] || YES=true
 CLAUDE="${CLAUDE:-claude}"
 

@@ -217,8 +217,33 @@ test_production_skips_existing_fdroid_tag() {
 }
 test_beta_does_not_push_fdroid_tag() {
     setup; set_suffix ""; bump > /dev/null 2>&1; SHA=$(cd "$R" && git rev-parse HEAD)
-    echo y | ghr --beta --commit "$SHA" > "$T/out" 2>&1
+    echo y | ghr --beta --commit "$SHA" > "$T/out" 2>&1 || return "$(fail "beta rc $? $(cat "$T/out")")"
+    git -C "$T/origin.git" rev-parse -q --verify beta-101 > /dev/null || return "$(fail "beta tag missing on origin")"
     [ -z "$(git -C "$T/origin.git" tag -l '*fdroid*')" ] || return "$(fail "fdroid tag on beta")"
+}
+test_bump_suffix_validation() {
+    local bad
+    for bad in "beta" "-be ta" "-a/b" "-a&b" "-a|b" "-"; do
+        setup; bump --suffix "$bad" > "$T/out" 2>&1 && return "$(fail "accepted '$bad'")"
+        grep -q '^versionNameSuffix=-beta$' "$R/version.properties" || return "$(fail "file changed for '$bad'")"
+    done
+    setup; bump --suffix -rc.1 > /dev/null 2>&1 || return "$(fail "refused -rc.1")"
+    grep -q '^versionNameSuffix=-rc.1$' "$R/version.properties" || return "$(fail "-rc.1 not written")"
+}
+test_make_ignores_environment_suffix() {
+    local out
+    out=$(SUFFIX=-evil make -n -C "$REAL_REPO" bump-version 2>&1)
+    [[ "$out" != *"--suffix"* ]] || return "$(fail "env SUFFIX used: $out")"
+    out=$(SUFFIX=-evil make -n -C "$REAL_REPO" bump-version SUFFIX=-beta 2>&1)
+    [[ "$out" == *'--suffix "-beta"'* ]] || return "$(fail "command line SUFFIX ignored: $out")"
+}
+test_production_fdroid_push_failure_is_not_fatal() {
+    setup; set_suffix ""; bump > /dev/null 2>&1; SHA=$(cd "$R" && git rev-parse HEAD)
+    printf '#!/bin/sh\nwhile read o n r; do case "$r" in refs/tags/v*-fdroid) echo "no fdroid" >&2; exit 1;; esac; done\n' > "$T/origin.git/hooks/pre-receive"
+    chmod +x "$T/origin.git/hooks/pre-receive"
+    echo y | ghr --commit "$SHA" > "$T/out" 2>&1 || return "$(fail "release aborted rc $? $(cat "$T/out")")"
+    grep -q 'make fdroid-release' "$T/out" || return "$(fail "no hand-push hint: $(cat "$T/out")")"
+    grep -q 'GitHub release 6.0.101 (production-101) started' "$T/out" || return "$(fail "did not finish")"
 }
 test_store_line_already_published_by_beta() {
     grep -q 'Store: production version already public (published by' "$REAL_REPO/scripts/github-release.sh" || return "$(fail "Store line missing")"

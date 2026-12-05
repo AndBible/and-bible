@@ -331,8 +331,12 @@ if [[ -n "$FDROID_TAG" ]]; then
         echo -e "${YELLOW}Note: F-Droid tag $FDROID_TAG already exists; not touched (make fdroid-release re-tags).${NC}"
     else
         git tag -a "$FDROID_TAG" -m "F-Droid release $RELEASE_NAME" "$COMMIT"
-        retry_command "Push F-Droid tag to GitHub" git push "$REMOTE" "$FDROID_TAG"
-        echo -e "${GREEN}✓ F-Droid tag $FDROID_TAG pushed${NC}"
+        # Never fatal: the release itself (CI approvals, signing) must go on.
+        if git push "$REMOTE" "$FDROID_TAG"; then
+            echo -e "${GREEN}✓ F-Droid tag $FDROID_TAG pushed${NC}"
+        else
+            echo -e "${YELLOW}WARNING: F-Droid tag $FDROID_TAG was created locally but not pushed; push it by hand: make fdroid-release (or git push $REMOTE $FDROID_TAG)${NC}" >&2
+        fi
     fi
 fi
 

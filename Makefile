@@ -8,7 +8,7 @@ TMP:=$(shell mktemp -d)
 # of version codes free for current-stable bug-fix releases. SUFFIX=<value> sets versionNameSuffix (SUFFIX= empties it).
 STEP ?= 1
 bump-version:
-	./scripts/bump-version.sh --step $(STEP) $(if $(filter-out undefined,$(origin SUFFIX)),--suffix "$(SUFFIX)",) $(if $(YES),--yes,)
+	./scripts/bump-version.sh --step $(STEP) $(if $(filter command line,$(origin SUFFIX)),--suffix "$(SUFFIX)",) $(if $(YES),--yes,)
 GITHUB_RELEASE_ARGS = $(if $(COMMIT),--commit $(COMMIT),) $(if $(DRY_RUN),--dry-run,)
 github-release:
 	./scripts/github-release.sh $(GITHUB_RELEASE_ARGS)
