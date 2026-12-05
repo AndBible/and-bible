@@ -26,7 +26,6 @@ import net.bible.android.control.page.window.WindowChange
 import net.bible.android.control.page.window.WindowControl
 import net.bible.android.control.page.window.WindowRepository
 import net.bible.android.control.page.window.WindowStateServiceImpl
-import net.bible.android.control.page.window.WorkspaceChanges
 import net.bible.android.control.speak.AdvancedSpeakSettings
 import net.bible.android.control.speak.SpeakChanges
 import net.bible.android.control.speak.SpeakControl
@@ -105,9 +104,10 @@ class ReadingServiceSubscriptionLifecycleTest {
         assertNotSame(old, current)
         current.refresh()
         // A silent model change makes delivery observable even for events that rebuild the same page.
-        repository.workspaceSettings.workspaceColor = 0xFF123456.toInt()
+        val kjv = org.crosswire.jsword.book.Books.installed().getBook("KJV")!!
+        windowControl.activeWindowPageManager.currentBible.setCurrentDocumentAndKey(kjv, PassageTestData.PS_139_2)
         emit()
-        assertEquals(0xFF123456.toInt(), current.toolbar.value.workspaceColorArgb)
+        assertEquals(kjv.name, current.toolbar.value.documentTitle)
         assertEquals("Closed toolbar must not receive the event", frozen, old.toolbar.value)
     }
 
@@ -119,11 +119,6 @@ class ReadingServiceSubscriptionLifecycleTest {
     @Test
     fun windowSubscriptionEndsOnKoinRestart() = assertToolbarSubscriptionEnds {
         GlobalContext.get().get<WindowStateServiceImpl>().notify(WindowChange.ActiveWindowChanged(repository.activeWindow))
-    }
-
-    @Test
-    fun workspaceSubscriptionEndsOnKoinRestart() = assertToolbarSubscriptionEnds {
-        WorkspaceChanges.notifyColorEdited()
     }
 
     @Test

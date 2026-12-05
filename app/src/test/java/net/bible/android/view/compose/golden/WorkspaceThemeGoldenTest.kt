@@ -51,8 +51,7 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [TEST_SDK], application = android.app.Application::class)
 class WorkspaceThemeGoldenTest {
 
-    // A distinctly-non-default orange workspace colour, used as both the AbTheme seed and the
-    // toolbar's workspaceColorArgb.
+    // A distinctly-non-default orange workspace colour, used as the AbTheme seed.
     private val seed = 0xFFFF8000.toInt()
 
     // --- Seeded scheme: a settings screen, the densest source of buttons/switches --------------
@@ -137,7 +136,6 @@ class WorkspaceThemeGoldenTest {
         searchable = true,
         speakable = false,
         speakStopped = true,
-        workspaceColorArgb = seed,
     )
 
     // The toolbar takes MaterialTheme.colorScheme.primaryContainer / onPrimaryContainer from the
@@ -159,14 +157,13 @@ class WorkspaceThemeGoldenTest {
 
     // --- Toolbar with NO workspace colour at all -------------------------------------------------------------
 
-    // No seedArgb (AbTheme renders the built-in "Ink on paper" default scheme) AND no workspaceColorArgb.
-    // The bar uses the default theme's paper primaryContainer. Same base toolbarState as
-    // toolbar_derived (only workspaceColorArgb differs), so this is a clean "seed present vs.
-    // absent" comparison.
+    // No seedArgb: AbTheme renders the built-in "Ink on paper" default scheme, so the bar uses its paper
+    // primaryContainer. Same toolbarState as toolbar_derived (only the seed differs), so this is a clean
+    // "seed present vs. absent" comparison.
     private fun toolbarNoColorScreen(dark: Boolean): @Composable () -> Unit = {
         AbTheme(seedArgb = null, darkTheme = dark, disableAnimations = true) {
             ReadingToolbar(
-                state = toolbarState.copy(workspaceColorArgb = null),
+                state = toolbarState,
                 icons = icons(),
                 callbacks = noopCallbacks,
             )

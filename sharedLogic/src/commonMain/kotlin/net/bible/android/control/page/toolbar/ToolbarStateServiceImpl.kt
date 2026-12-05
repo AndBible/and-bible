@@ -22,8 +22,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import net.bible.android.control.document.DocumentControl
 import net.bible.android.control.PageChange
 import net.bible.android.control.PassageChangeMediator
-import net.bible.android.control.page.window.WorkspaceChange
-import net.bible.android.control.page.window.WorkspaceChanges
 import net.bible.android.control.page.PageControl
 import net.bible.android.control.page.window.WindowChange
 import net.bible.android.control.page.window.WindowControl
@@ -77,8 +75,6 @@ class ToolbarStateServiceImpl(
         subscriptions.add(windowStateService.windowChanges.subscribeOnMain { change ->
             if (change is WindowChange.ActiveWindowChanged) refresh()
         })
-        // The workspace colour feeds ToolbarState.workspaceColorArgb; no other trigger fires when it is written.
-        subscriptions.add(WorkspaceChanges.changes.subscribeOnMain { if (it == WorkspaceChange.ColorEdited) refresh() })
         subscriptions.add(syncRunning.subscribeOnMain { running -> _toolbar.value = _toolbar.value.copy(syncRunning = running) })
         subscriptions.add(SpeakChanges.changes.subscribeOnMain { if (it is SpeakChange.State) refresh() })
     }
@@ -128,11 +124,6 @@ class ToolbarStateServiceImpl(
             searchable = page.isSearchable,
             speakable = page.isSpeakable && speakControl.isSupported,
             speakStopped = speakControl.isStopped,
-            // A/B batch 3 F3. Read fresh on every snapshot: buildSnapshot() re-runs on
-            // WindowChange.ActiveWindowChanged (workspace switch) and on every
-            // HostedStateRefresher.refresh() (e.g. returning from colour settings), so the toolbar
-            // picks a new colour up with no extra subscription.
-            workspaceColorArgb = windowControl.windowRepository.workspaceSettings.workspaceColor,
             // Issue #4041: Greek Strong's glyph in the NT, Hebrew in the OT (classic updateStrongsButton).
             // Re-read on every snapshot, so a VerseChanged (navigation) moves it.
             isNewTestament = documentControl.isNewTestament,

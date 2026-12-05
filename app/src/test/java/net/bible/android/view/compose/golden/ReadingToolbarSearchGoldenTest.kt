@@ -42,6 +42,10 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [TEST_SDK], application = android.app.Application::class)
 class ReadingToolbarSearchGoldenTest {
 
+    private companion object {
+        const val SEARCH_WORKSPACE_SEED = 0xFF7B1FA2.toInt()
+    }
+
     private fun bar(
         query: String = "light",
         recentTerms: List<String> = listOf("light", "water"),
@@ -84,16 +88,14 @@ class ReadingToolbarSearchGoldenTest {
             content = toolbar(searchBar = bar().copy(resultsAvailable = true)),
         )
 
-    // The field, its icons and its placeholder must inherit the toolbar's derived content colour
-    // rather than the scheme's — this is the case that proves it.
+    // The field, its icons and its placeholder must inherit the toolbar's content colour
+    // (onPrimaryContainer) rather than a hard-coded one. The AbTheme is seeded with a workspace colour as
+    // production does (currentWorkspaceThemeSeedArgb), so primaryContainer is tinted in light and dark.
     @Test fun searchOnAWorkspaceColouredToolbar() =
         captureGolden(
             "ReadingToolbar", "searchWorkspaceColour", EDGE_MODE, heightDp = 56,
-            content = toolbar(
-                state = ToolbarState.EMPTY.copy(
-                    pageTitle = "Genesis 1", searchable = true, workspaceColorArgb = 0xFF7B1FA2.toInt(),
-                ),
-            ),
+            seedArgb = SEARCH_WORKSPACE_SEED,
+            content = toolbar(state = ToolbarState.EMPTY.copy(pageTitle = "Genesis 1", searchable = true)),
         )
 
     @Test
@@ -121,11 +123,8 @@ class ReadingToolbarSearchGoldenTest {
     fun searchWorkspaceColour_mono() {
         MONO_MODES.forEach { mode -> captureGolden(
             "ReadingToolbar", "searchWorkspaceColour", mode, heightDp = 56,
-            content = toolbar(
-                state = ToolbarState.EMPTY.copy(
-                    pageTitle = "Genesis 1", searchable = true, workspaceColorArgb = 0xFF7B1FA2.toInt(),
-                ),
-            ),
+            seedArgb = SEARCH_WORKSPACE_SEED,
+            content = toolbar(state = ToolbarState.EMPTY.copy(pageTitle = "Genesis 1", searchable = true)),
         ) }
     }
 }
