@@ -94,9 +94,33 @@ def test_apple_text_with_banned_word_fails(complete, word):
     assert r.returncode == 1 and "description.txt" in r.stdout
 
 
-def test_apple_text_android_whole_word_only(complete):
+@pytest.mark.parametrize("text", ["Androidille", "Androidu", "Androida", "Androidra", "Android向け", "ANDROIDS2"])
+def test_apple_text_android_any_inflection_fails(complete, text):
+    make_apple(complete, "en-US", description=f"Sovellus {text} varten.")
+    assert run(complete, "beta").returncode == 1
+
+
+def test_apple_text_android_allowlist_and_apkg(complete):
     make_apple(complete, "en-US", description="Androids and apkg files are fine.")
     assert run(complete, "beta").returncode == 0
+
+
+def test_apple_text_apk_cjk_fails(complete):
+    make_apple(complete, "en-US", description="APK向け")
+    assert run(complete, "beta").returncode == 1
+
+
+def test_extra_ios_folders_do_not_crash(complete):
+    write(complete / "fastlane/metadata/ios/review_information/first_name.txt", "Ada")
+    write(complete / "fastlane/metadata/ios/copyright.txt", "2026")
+    r = run(complete, "production")
+    assert r.returncode == 0, r.stdout + r.stderr
+
+
+def test_extra_locale_folder_is_validated_leniently(complete):
+    write(complete / "fastlane/metadata/ios/de-DE/name.txt", "Android")
+    r = run(complete, "production")
+    assert r.returncode == 1 and "de-DE/name.txt" in r.stdout
 
 
 def test_apple_release_notes_with_android_fails(complete):
@@ -227,6 +251,45 @@ def test_renderer_strips_platform_words(tmp_path):
     for name, t in texts.items():
         assert not re.search(r"\b(android|google play|f-droid|apk)\b", t, re.I), (name, t)
     assert "offline Bible app" in texts["description.txt"]
+
+
+def _fixture_play(tmp_path):
+    play = tmp_path / "play"
+    (play / "description-translations").mkdir(parents=True)
+    write(play / "playstore-description.yml",
+          "title: 'AndBible: Bible Study'\nshort_description: 'Study'\nsubtitle_1: Bible Study tool\nbody: x\n")
+    write(play / "description-translations/en-US.yml", "title: ''\n")
+    write(play / "description-translations/fi-FI.yml",
+          "title: 'AndBible: Raamattu'\nshort_description: 'Android-sovellus'\nsubtitle_1: Raamattu Androidille\nbody: y\n")
+    write(play / "full_description_template_plaintext.txt", "{{subtitle_1}} {{body}}")
+    write(play / "appstore.yml", "support_url: https://a.org\nmarketing_url: https://a.org\nprivacy_url: https://a.org/p\n"
+          "keywords:\n  en-US: bible\n  fi: raamattu\n")
+    write(play / "constants.yml", "homepage_url: https://a.org\n")
+    return play
+
+
+def test_renderer_non_english_writes_only_language_independent_files(tmp_path):
+    play, out = _fixture_play(tmp_path), tmp_path / "out"
+    load_renderer().render_appstore(play, out, ["en-US", "fi"])
+    assert {p.name for p in (out / "fi").glob("*.txt")} == {
+        "name.txt", "keywords.txt", "support_url.txt", "marketing_url.txt", "privacy_url.txt"}
+    assert (out / "fi/keywords.txt").read_text() == "raamattu"
+    assert (out / "en-US/description.txt").exists()
+
+
+def test_renderer_reports_limit_problems_and_cli_exits_nonzero(tmp_path):
+    play, out = _fixture_play(tmp_path), tmp_path / "out"
+    write(play / "playstore-description.yml", "title: '" + "T" * 31 + "'\nshort_description: s\nsubtitle_1: s\nbody: x\n")
+    assert load_renderer().render_appstore(play, out, ["en-US"])
+    r = subprocess.run([sys.executable, str(REPO / "play/compile_appstore.py"), "--play-dir", str(play),
+                        "--out", str(out)], capture_output=True, text=True)
+    assert r.returncode == 1
+
+
+def test_neutralize_no_double_the():
+    n = load_renderer().neutralize
+    assert "the the" not in n("Get it on the Google Play")
+    assert n("on Google Play and F-Droid") == "on the App Store"
 
 
 def test_locale_tables_roundtrip():

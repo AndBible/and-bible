@@ -21,6 +21,11 @@ keywords,promotional_text,support_url,marketing_url,privacy_url}.txt. release_no
 (it comes from the release's changelog). Platform words (Android, Google Play, F-Droid, APK) are rewritten
 neutral; scripts/release/check-store-texts.py enforces that none is left.
 
+Only en-US gets the full listing. For every other locale the renderer writes just the language-independent
+files (name, keywords, support/marketing/privacy URLs): description, subtitle and promotional_text are the
+AI translation step's job (the release skill), because the English-word rewrite of neutralize() would break
+translated text and subtitles often exceed 30 characters. Exits 1 when a rendered text breaks a limit.
+
 Usage: python3 play/compile_appstore.py [--locales en-US,fi,...]   (default: en-US)
 """
 import argparse
@@ -63,7 +68,7 @@ def neutralize(text):
     text = re.sub(r"(,|\s+and|\s+&)\s+F-Droid\b", "", text, flags=re.I)
     text = re.sub(r"\bF-Droid\s+(and|&)\s+", "", text, flags=re.I)
     text = re.sub(r"\s+(for|on)\s+Android\b", "", text, flags=re.I)
-    text = re.sub(r"\bGoogle Play\b", "the App Store", text, flags=re.I)
+    text = re.sub(r"\b(?:the\s+)?Google Play\b", "the App Store", text, flags=re.I)
     text = re.sub(r"\bAndroid\b", "mobile", text, flags=re.I)
     text = re.sub(r"\b(F-Droid|APK)\b", "", text, flags=re.I)
     text = re.sub(r"[ \t]+([,.;:])", r"\1", text)
@@ -94,6 +99,8 @@ def render_locale(play_dir, play_locale, base, appstore, asc_locale):
     }
     for key in ("name", "subtitle", "promotional_text", "description"):
         out[key] = neutralize(out[key]).strip()
+    if asc_locale != "en-US":
+        out = {k: v for k, v in out.items() if k not in ("subtitle", "promotional_text", "description")}
     for key, text in out.items():
         if "{{" in text or "}}" in text:
             raise RuntimeError(f"Unresolved placeholder in {asc_locale}/{key}: {text}")
@@ -128,10 +135,12 @@ def main():
     ap.add_argument("--out", default=os.path.join(DIR, "..", "fastlane", "metadata", "ios"))
     args = ap.parse_args()
     locales = [x for x in args.locales.split(",") if x]
-    for p in render_appstore(args.play_dir, args.out, locales):
+    problems = render_appstore(args.play_dir, args.out, locales)
+    for p in problems:
         print("Too long:", p)
     print(f"Rendered App Store listing for: {', '.join(locales)}")
+    return 1 if problems else 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

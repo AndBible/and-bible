@@ -30,11 +30,29 @@ PLAY_BANNED = ["iPhone", "iPad", "App Store"]
 MARKERS = re.compile(r"\{\{|\}\}|\bTODO\b|\bTRANSLATE\b|\bFIXME\b|\bUNTRANSLATED\b|\bXXX\b")
 
 
-def banned_re(words):
-    return re.compile(r"(?<!\w)(" + "|".join(re.escape(w) for w in words) + r")(?!\w)", re.I)
+# Apple texts must carry no Android wording in any inflection (fi Androidille, cs Androidu, ja Android向け), so
+# "Android" is a prefix match; every other word is matched with ASCII-alphanumeric boundaries only, which also
+# catches it next to CJK text. Only "Androids" (plural noun) is allowed.
+ANDROID_ALLOWED = {"androids"}
+ANDROID_RE = re.compile(r"(?<![A-Za-z0-9])android\w*", re.I)
 
 
-APPLE_RE, PLAY_RE = banned_re(APPLE_BANNED), banned_re(PLAY_BANNED)
+class Banned:
+    def __init__(self, words, prefix=None):
+        rest = [w for w in words if w != prefix]
+        self.rest = re.compile(r"(?<![A-Za-z0-9])(" + "|".join(re.escape(w) for w in rest) + r")(?![A-Za-z0-9])", re.I)
+        self.prefix = prefix
+
+    def search(self, text):
+        if self.prefix:
+            for m in ANDROID_RE.finditer(text):
+                if m.group(0).lower() not in ANDROID_ALLOWED:
+                    return m
+        return self.rest.search(text)
+
+
+APPLE_RE, PLAY_RE = Banned(APPLE_BANNED, "Android"), Banned(PLAY_BANNED)
+LOCALE_DIR = re.compile(r"^[a-z]{2,3}(-[A-Za-z0-9]+)?$")
 
 
 class Report:
@@ -75,7 +93,7 @@ def check_text(rep, path, banned, limit=None, bytes_limit=None):
         rep.error(path, f"{len(text.encode('utf-8'))} bytes, limit {bytes_limit}")
     m = banned.search(text)
     if m:
-        rep.error(path, f"contains banned word '{m.group(1)}'")
+        rep.error(path, f"contains banned word '{m.group(0)}'")
     m = MARKERS.search(text)
     if m:
         rep.error(path, f"placeholder or untranslated marker '{m.group(0)}'")
@@ -104,24 +122,28 @@ def check_play(rep, root, play_locales, vc, strict):
             rep.missing(cl, f"locale {loc} has no Play listing", strict)
 
 
+def check_apple_locale(rep, d, strict):
+    for name in APPLE_FILES:
+        f = d / f"{name}.txt"
+        if not f.exists():
+            rep.missing(f, "missing", strict)
+            continue
+        check_text(rep, f, APPLE_RE, APPLE_LIMITS.get(name),
+                   KEYWORDS_BYTES if name == "keywords" else None)
+
+
 def check_apple(rep, root, asc_locales, strict):
     base = root / "fastlane" / "metadata" / "ios"
     for asc in asc_locales:
         d = base / asc
-        if not d.is_dir():
+        if d.is_dir():
+            check_apple_locale(rep, d, strict)
+        else:
             rep.missing(d, f"App Store locale {asc} missing", strict)
-            continue
-        for name in APPLE_FILES:
-            f = d / f"{name}.txt"
-            if not f.exists():
-                rep.missing(f, "missing", strict)
-                continue
-            check_text(rep, f, APPLE_RE, APPLE_LIMITS.get(name),
-                       KEYWORDS_BYTES if name == "keywords" else None)
-    if base.is_dir():  # existing locale folders outside the required set are validated too
+    if base.is_dir():  # extra locale folders are validated too, leniently; review_information etc. are ignored
         for d in sorted(base.iterdir()):
-            if d.is_dir() and d.name not in asc_locales:
-                check_apple(rep, root, [d.name], False)
+            if d.is_dir() and d.name not in asc_locales and LOCALE_DIR.match(d.name):
+                check_apple_locale(rep, d, False)
 
 
 def main():
@@ -141,8 +163,7 @@ def main():
     if android.is_dir():
         play |= {d.name for d in android.iterdir() if (d / "full_description.txt").exists()}
     if args.locales:  # explicit locale set: do not demand the other Play listings
-        play = required_play | {d.name for d in android.iterdir()
-                                if d.is_dir() and d.name in required_play} if android.is_dir() else required_play
+        play = required_play
     rep = Report(root)
     check_play(rep, root, sorted(play), vc, strict)
     check_apple(rep, root, asc, strict)
