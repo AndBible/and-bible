@@ -201,7 +201,9 @@ if [ "$CMD" = promote ]; then
         fi
     fi
     if [ "$TO" = production ] && [ "$WANT_I" = 1 ]; then   # what asc.sh production would only find out after the touch
-        [ -f "$REVIEW_INFO" ] || miss "no App Review contact file $REVIEW_INFO (see fastlane/review_information.example.yml; the file is git-ignored)"
+        if [ -f "$REVIEW_INFO" ]; then :
+        elif [ "$DRY" = 1 ]; then echo "[dry-run] note: the App Review contact file $REVIEW_INFO would be required in a real run (asc.sh skips it in dry mode)"
+        else miss "no App Review contact file $REVIEW_INFO (see fastlane/review_information.example.yml; the file is git-ignored)"; fi
         command -v "$JQ" >/dev/null 2>&1 || miss "jq is not on PATH (asc.sh needs it)"
         command -v "$ASC_RUBY" >/dev/null 2>&1 || miss "ruby is not on PATH (asc.rb needs ruby with fastlane's spaceship)"
         n=0
@@ -273,6 +275,7 @@ ios_promote() {
     [ "$HOLD" = 0 ] || rt=manual
     # Production goes out only from a build the maintainer has tested in the public beta; FROM=internal skips that check.
     [ "$TO" != production ] || [ "$FROM" = internal ] || rb=(--require-beta)
+    [ "${#rb[@]}" = 0 ] || say "the build must be in the beta group and IN_BETA_TESTING (FROM=internal skips this)"
     out=$("$ASC" build "$VC" "${rb[@]}" "${DF[@]}") || { echo "$out"; return 1; }
     echo "$out"
     if [ "$TO" = beta ]; then
@@ -311,7 +314,15 @@ ios_publish() {
     "$ASC" release "$VC"
 }
 android_status() { "$PLAY_PROMOTE" tracks "$VC" --out "$RUN_DIR/play"; }
-ios_status() { local rc=0; "$ASC" build "$VC" || rc=1; "$ASC" state "$VC" || rc=1; return "$rc"; }
+ios_status() {
+    local rc=0
+    "$ASC" build "$VC" || rc=1
+    # Informational: the build a production promote would take (in the beta group, IN_BETA_TESTING); not a status failure.
+    "$ASC" build "$VC" --require-beta 2>&1 | sed 's/^/beta check: /'
+    [ "${PIPESTATUS[0]}" = 0 ] || echo "beta check: no such build; production would be refused (FROM=internal skips the check)"
+    "$ASC" state "$VC" || rc=1
+    return "$rc"
+}
 
 # run_branch <name> <function>: background job (own process group via set -m); records "rc seconds" in .status.
 run_branch() {
@@ -400,7 +411,8 @@ A_LINE=$(status_of android "$WANT_A"); A_ST=${A_LINE%% *}
 I_LINE=$(status_of ios "$WANT_I"); I_ST=${I_LINE%% *}
 retry_line() {   # retry_line <platform>
     local extra=""
-    [ "$CMD" = promote ] || { echo "retry: make release-$CMD PLATFORM=$1${ROLLOUT:+ ROLLOUT=$ROLLOUT}"; return; }
+    # publish: ROLLOUT only matters to Android, so only its retry line carries it
+    [ "$CMD" = promote ] || { echo "retry: make release-$CMD PLATFORM=$1$([ "$1" = android ] && echo "${ROLLOUT:+ ROLLOUT=$ROLLOUT}")"; return; }
     [ "$HOLD" = 0 ] || extra="$extra HOLD=1 PLAY_MANAGED_PUBLISHING=on"
     [ "$FROM" != internal ] || extra="$extra FROM=internal"
     [ -z "$ROLLOUT" ] || extra="$extra ROLLOUT=$ROLLOUT"

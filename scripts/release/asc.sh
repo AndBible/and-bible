@@ -103,7 +103,7 @@ get_state() { local json; json=$(asc_rb state --version "$VER") || exit 1; print
 
 cmd_build() {
     need_vc "${1:-}"; open_key
-    if [ "$DRY" = 1 ]; then asc_rb builds --version "$VER" $([ "$REQUIRE_BETA" = 1 ] && echo --group "$BETA_GROUP"); plan "pick the newest processed build of $VER"; return 0; fi
+    if [ "$DRY" = 1 ]; then asc_rb builds --version "$VER" $([ "$REQUIRE_BETA" = 1 ] && echo --group "$BETA_GROUP"); plan "$([ "$REQUIRE_BETA" = 1 ] && echo "pick the build of $VER that is in beta group '$BETA_GROUP' and IN_BETA_TESTING (refuse if none)" || echo "pick the newest processed build of $VER")"; return 0; fi
     find_build
     echo "build $VER $BUILD $BSTATE"
 }
@@ -164,6 +164,7 @@ cmd_production() {
         asc_rb builds --version "$VER" $([ "$REQUIRE_BETA" = 1 ] && echo --group "$BETA_GROUP")
         asc_rb production --version "$VER" --build "<newest processed build>" --release-type "$rt" --metadata "$meta" \
             "${shotargs[@]}" --review-info "$REVIEW_INFO" "${answers[@]}"
+        [ "$REQUIRE_BETA" = 0 ] || plan "the build must be in beta group '$BETA_GROUP' and IN_BETA_TESTING"
         plan "create or reuse version $VER, upload listing, select build, release type $rt, submit for review"; return 0
     fi
     local st; st=$(get_state) || exit 1

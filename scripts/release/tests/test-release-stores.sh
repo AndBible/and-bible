@@ -48,7 +48,7 @@ tracks) echo "tracks: ${STUB_TRACKS-internal}"; exit "${STUB_TRACKS_RC:-0}" ;;
 promote) case " $* " in *" --rollout "*) case " $* " in *" --to production "*) ;; *) echo "--rollout only applies to --to production" >&2; exit 1 ;; esac ;; esac
     [ -z "${STUB_ALREADY:-}" ] || { echo "already on beta: 1261"; exit 0; }
     [ -z "${STUB_PROMOTE_FAIL:-}" ] || { echo "promote failed"; exit 1; }; echo "promoted 1261 internal -> beta" ;;
-rollout) echo "rollout 1261 production 1.0" ;;
+rollout) [ -z "${STUB_A_FAIL:-}" ] || { echo "rollout failed"; exit 1; }; echo "rollout 1261 production 1.0" ;;
 *) echo "play stub: unknown subcommand $1" >&2; exit 2 ;;
 esac
 EOS
@@ -59,7 +59,8 @@ echo $$ >> "$STUB_DIR/pids"
 # positive control for the leak check: the decrypted key really holds the sentinel
 [ -z "${RELEASE_SECRETS_DIR:-}" ] || ! grep -q REL-SENTINEL "$RELEASE_SECRETS_DIR/AuthKey.p8" 2>/dev/null || echo "key-readable" >> "$STUB_DIR/keyseen"
 case "$1" in
-build) [ -z "${STUB_BUILD_FAIL:-}" ] || { echo "build failed"; exit 1; }; echo "build 6.0.1261 2026.1210.031500 VALID" ;;
+build) case " $* " in *" --require-beta "*) [ -z "${STUB_NOBETA:-}" ] || { echo "asc: no build of 6.0.1261 is in the beta group" >&2; exit 1; }; echo "build 6.0.1261 2026.1210.031500 VALID (in beta group, IN_BETA_TESTING)"; exit 0 ;; esac
+    [ -z "${STUB_BUILD_FAIL:-}" ] || { echo "build failed"; exit 1; }; echo "build 6.0.1261 2026.1210.031500 VALID" ;;
 beta) case " $* " in *" --whats-new "*) ;; *) echo "asc stub: beta needs --whats-new" >&2; exit 2 ;; esac
     [ -f "$(sed -n 's/.*--whats-new \([^ ]*\).*/\1/p' <<<"$*")" ] || { echo "asc stub: no whats-new file" >&2; exit 2; }
     [ -z "${STUB_I_FAIL:-}" ] || { echo "beta failed"; exit 1; }; echo "beta 6.0.1261 2026.1210.031500 group=X review=WAITING" ;;
@@ -211,7 +212,9 @@ test_publish_marker_is_only_a_hint() {
 test_publish_retry_line_carries_rollout() {
     mk_repo ""; STUB_STATE=IN_REVIEW run publish --rollout 0.5
     [ "$RC" = 1 ] || return "$(fail "rc=$RC")"
-    grep -qx 'retry: make release-publish PLATFORM=ios ROLLOUT=0.5' "$(SUMF publish)" || return "$(fail "retry: $(cat "$(SUMF publish)")")"
+    grep -qx 'retry: make release-publish PLATFORM=ios' "$(SUMF publish)" || return "$(fail "ios retry: $(cat "$(SUMF publish)")")"
+    mk_repo ""; STUB_A_FAIL=1 run publish --platform android --rollout 0.5
+    grep -qx 'retry: make release-publish PLATFORM=android ROLLOUT=0.5' "$(SUMF publish)" || return "$(fail "android retry: $(cat "$(SUMF publish)")")"
 }
 test_publish_rerun_after_release_is_pass() {
     local s
@@ -345,6 +348,23 @@ test_dry_run_creates_nothing_and_skips_confirmation() {
     mk_repo ""; run publish --dry-run
     [ "$RC" = 0 ] || return "$(fail "dry-run publish asked for confirmation: rc=$RC $(cat "$T/out")")"
     [ ! -e "$R/.local/release/1261" ] || return "$(fail "run dir created in a dry run")"
+}
+test_dry_run_production_does_not_demand_the_review_contact_file() {
+    mk_repo ""; mk_shots; rm "$R/fastlane/review_information.local.yml"
+    run promote --to production --platform ios --dry-run
+    [ "$RC" = 0 ] || return "$(fail "rc=$RC: $(cat "$T/out")")"
+    grep -qi 'would be required' "$T/out" && grep -q 'review_information' "$T/out" || return "$(fail "no would-be-required note: $(cat "$T/out")")"
+    run promote --to production --platform ios
+    [ "$RC" = 1 ] || return "$(fail "real run accepted a missing contact file")"
+}
+test_dry_run_and_status_show_the_beta_build() {
+    mk_repo ""; mk_shots; run promote --to production --platform ios --dry-run
+    called '^asc build 1261 --require-beta --dry-run' || return "$(fail "calls: $(cat "$STUB_DIR/calls")")"
+    grep -qi 'beta group' "$T/out" && grep -q 'IN_BETA_TESTING' "$T/out" || return "$(fail "dry text does not say so: $(cat "$T/out")")"
+    mk_repo; run status
+    called '^asc build 1261 --require-beta' && grep -q 'IN_BETA_TESTING' "$T/out" || return "$(fail "status: $(cat "$T/out")")"
+    mk_repo; STUB_NOBETA=1 run status
+    [ "$RC" = 0 ] && grep -qi 'production would be refused' "$T/out" || return "$(fail "no-beta status: rc=$RC $(cat "$T/out")")"
 }
 test_status_writes_nothing() {
     mk_repo; run status
