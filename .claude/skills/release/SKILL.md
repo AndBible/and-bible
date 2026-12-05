@@ -1,16 +1,85 @@
 ---
 name: release
 description: >
-  Use when the maintainer wants an internal release of the current HEAD: Google Play internal track and/or a TestFlight
-  (internal) build of the iOS app, or a dry rehearsal of it, and the release order around it (version bump first,
-  GitHub release only after the maintainer tested the internal build). One command, one YubiKey touch, both stores in
-  parallel. Triggers: "tee release", "julkaise internal", "play internal", "internal release", "release both stores",
+  Use when the maintainer wants a release of the current HEAD to any channel: the internal tracks (Google Play internal,
+  TestFlight internal), the public beta channels (Play open testing, TestFlight external), production (Play production,
+  App Store), publishing a held production launch, the Flathub update, or the release order around them (version bump
+  first, store texts, GitHub release only after the maintainer tested the build). One command, one YubiKey touch per
+  store step. Triggers: "tee release", "julkaise internal", "play internal", "internal release", "release both stores",
   "julkaise molempiin kauppoihin", "tee testflight-build", "testflight", "uusi testflight", "tee uusi testflight",
   "upload to TestFlight", "make testflight", "make release-internal", "nosta versio", "bump version", "make bump-version",
-  "github release", "make github-release".
+  "github release", "make github-release", "julkaise tuotantoon", "nosta betaan", "julkaise beta", "promote",
+  "production release", "publish", "julkaisun tila", "flathub".
 ---
 
-# Internal release (`make release-internal`)
+# Release: what the maintainer wants
+
+Decide the sequence from the request. One ask is approval for one run of the named command (section 2 of the internal
+release, below, applies to every store step). Commands and their flags are in the Makefile header comments; store
+details are in `references/stores.md`, the first-launch checklist in `references/production-checklist.md`.
+
+| The maintainer asks for | Sequence (container unless marked host) |
+|---|---|
+| Internal only ("tee release", "julkaise internal") | `make bump-version` if the version is new; `make release-internal`. Host `make github-release-test` or `github-release-beta` only when they say so. |
+| Stable-cycle beta ("nosta betaan", "julkaise beta") | `make bump-version` (with `SUFFIX=` only when the cycle switches back from `-beta`; the bump keeps the current suffix otherwise) -> store texts (below) -> `make release-internal` -> maintainer tests -> host `make github-release-beta COMMIT=<sha>` -> `make release-promote TO=beta`. |
+| Production ("julkaise tuotantoon", "promote") | `make release-promote TO=production` (the build is on the beta track) -> after both stores approve, host `make github-release COMMIT=<sha>`. |
+| First 6.0 launch (both stores at once) | Checklist first (`references/production-checklist.md`). `make release-promote TO=production HOLD=1` -> both reviews approved -> maintainer clicks Publish in Play Console -> `make release-publish` -> host `make github-release COMMIT=<sha>`, Windows Store draft, Flathub merge. Managed publishing off afterwards. |
+| Straight to production (urgent fix, skip beta) | Maintainer confirms the exception explicitly, then `make release-promote TO=production FROM=internal`. Never without that confirmation. |
+| Development cycle (preparing 6.1) | `make bump-version SUFFIX=-beta`, with `STEP=100` at the start of the beta series so stable patches fit below it. Steps: store texts -> `make release-internal` -> host `make github-release-beta` -> `make release-promote TO=beta`. Never `TO=production` (refused). |
+| Hotfix during a development beta (6.0.x while 6.1 beta runs) | Fix on the stable line; `make bump-version` in its versionCode gap (empty suffix); store texts -> `make release-internal` -> `make release-promote TO=production FROM=internal` after the maintainer's explicit confirmation. The beta channels stay with the development line. |
+| Is it approved yet? / julkaisun tila | `make release-status` (read-only, but it still opens the bundle: one touch; run when asked). |
+| Flathub | Not a command. Flathub updates by CI on the host's `beta-N` / `production-N` tag (`docs/desktop-release.md`, "Flathub"). Its first submission is manual (`packaging/flatpak/README.md`). |
+
+### Store texts (before any beta or production build)
+
+After the bump, before `make release-internal`:
+
+1. Run `make release-texts`. It renders the App Store listing from `play/`, then validates every store text in
+   production mode and exits non-zero on the first problem.
+2. Translate what is missing, following `.claude/skills/update-translations` (its language tiers): Play changelogs in
+   `fastlane/metadata/android/<locale>/changelogs/<versionCode>.txt` (500 characters maximum), App Store
+   `fastlane/metadata/ios/<asc-locale>/release_notes.txt` (4000 maximum). Locales the tiers do not cover keep English
+   (no file: Play falls back to the default language). TestFlight "What to Test" is English only.
+3. Rerun `make release-texts` until it exits 0.
+4. Commit once: `Store texts for <versionName>`.
+
+For a development-cycle beta the lenient check is enough: `python3 scripts/release/check-store-texts.py --mode beta`
+(missing translations are a warning there; a broken file still fails). `release-promote` runs the same check in its
+preflight and blocks production on any failure.
+
+### Commands (store steps)
+
+- `make release-promote TO=beta|production [PLATFORM=android|ios|both] [HOLD=1] [FROM=internal] [ROLLOUT=<f>]
+  [SCREENSHOTS=keep] [DRY_RUN=1]`: promotes the uploaded build. Beta: Play `internal` -> `beta`; App Store external
+  group with "What to Test". Production: Play `production` (completed; `HOLD=1` keeps it unpublished under managed
+  publishing); App Store version `6.0.<versionCode>` submitted for review (`HOLD=1` = manual release).
+  `ROLLOUT` below 1 is a staged rollout (opt-in, for later releases). `SCREENSHOTS=keep` reuses what the store has.
+- `make release-publish [PLATFORM=...] [DRY_RUN=1]`: releases an approved App Store version
+  (`PENDING_DEVELOPER_RELEASE` only; otherwise it prints the state and stops). For a held Play launch it asks the
+  maintainer to confirm Play Console shows the release approved, then tells them to click Publish. Raises a partial
+  Play rollout to 1.0.
+- `make release-status [PLATFORM=...]`: prints the Play tracks holding the HEAD versionCode and the App Store Connect
+  state. Read-only.
+- The summary of each run has one line per branch (`PASS`, `FAIL`, `SKIPPED`), a `retry:` line for a failed branch and
+  the next step. Logs: `.local/release/<versionCode>/promote-<to>/` (or `publish`, `status`). A failed branch is retried
+  alone (`PLATFORM=android|ios`), one new ask, failures in `references/stores.md` section 4.
+- Preflight misses are listed with their fix. A held Play launch needs `PLAY_MANAGED_PUBLISHING=on`, set by the
+  maintainer after they turned the switch on in Play Console (the API cannot read it).
+
+### Host lines
+
+Give the maintainer these after each step, as the summary prints them:
+
+- After `release-internal` or `release-promote TO=beta`: `make github-release-beta COMMIT=<sha>` (the GitHub release
+  is the maintainer's, from the host, after they tested). The host script also submits the Windows Store package and
+  starts the Flathub job for the tag.
+- After `release-promote TO=production` once both approved: `make github-release COMMIT=<sha>` (same commit as
+  `beta-N`; it also pushes the F-Droid tag). Then the Windows Store draft is published in Partner Center, and the
+  Flathub pull request is merged if it did not auto-merge.
+- After any store run: `jailbee unmount release-secrets <container>`, and `jailbee net egress rm <host> <container>` for
+  the Play hosts and `api.appstoreconnect.apple.com` (one line per host, as `docs/release-secrets.md` lists).
+
+## Internal release (`make release-internal`)
 
 ## Release order
 
@@ -149,6 +218,12 @@ and-bible commit; "Since build N-1:" contents from `git log <previous build's co
 HEAD ("no gate at this HEAD" is valid); timings from the summary (per branch and total) and the iOS archive timing from
 the evidence `summary.txt`; the entitlements check (`checks=`). A branch that failed or was skipped is named as such.
 Commit in the `docs/superpowers` submodule, then the gitlink bump in and-bible. Never push.
+
+The same entry rule covers the store events after the internal release: one bullet per event at the top of the same list,
+with the date, the event (`beta` promote, `production` promote, `production HOLD` submitted, `publish`, `github-release`
+and the Flathub or Windows Store line it printed), the versionCode and the store state from `make release-status`
+(e.g. "Play production completed, held; App Store 6.0.<n> WAITING_FOR_REVIEW"). A branch that failed or was skipped is
+named as such. A launch's review durations and the Play managed-publishing switch change go into the first-launch entry.
 
 ## 7. Cleanup and host reminders
 
