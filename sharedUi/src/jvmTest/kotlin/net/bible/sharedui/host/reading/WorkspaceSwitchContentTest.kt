@@ -1115,6 +1115,8 @@ class WorkspaceSwitchContentTest {
                     }
                 }
                 if (language == "fi") {
+                    // The night mode row exists only in manual mode (#4283); its translation is part of this check.
+                    koin.get<net.bible.sharedcore.settings.DeviceLocalPrefs>().setString("night_mode_pref3", "manual")
                     runOnIdle { host.callbacks().onOverflow(); drawer = false }
                     onNode(hasText("Yötila")).assertIsDisplayed()
                     with(net.bible.sharedui.strings.FinnishChromeAssertions) { assertNoTranslatedEnglish("reading overflow") }
