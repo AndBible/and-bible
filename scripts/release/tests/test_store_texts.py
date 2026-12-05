@@ -299,3 +299,33 @@ def test_locale_tables_roundtrip():
         assert play in play_dirs, (asc, play)
     assert len(set(store_locales.ASC_LOCALES.values())) == len(store_locales.ASC_LOCALES)
     assert store_locales.play_to_asc(store_locales.asc_to_play("fi")) == "fi"
+
+
+def test_platform_android_ignores_broken_apple_texts(complete):
+    make_apple(complete, "en-US", description="Works on Android.")
+    assert run(complete, "production", "--platform", "android").returncode == 0
+    assert run(complete, "production", "--platform", "both").returncode == 1
+
+
+def test_platform_ios_ignores_broken_play_texts(complete):
+    write(complete / "fastlane/metadata/android/en-US/title.txt", "x" * 31)
+    assert run(complete, "production", "--platform", "ios").returncode == 0
+    r = run(complete, "production", "--platform", "android")
+    assert r.returncode == 1 and "title.txt" in r.stdout
+
+
+def test_platform_ios_needs_english_changelog_for_whats_to_test(complete):
+    (complete / f"fastlane/metadata/android/en-US/changelogs/{VC}.txt").unlink()
+    r = run(complete, "beta", "--platform", "ios")
+    assert r.returncode == 1 and "changelog" in r.stdout
+
+
+def test_platform_ios_english_changelog_must_be_apple_clean(complete):
+    write(complete / f"fastlane/metadata/android/en-US/changelogs/{VC}.txt", "Fixes for Android.")
+    assert run(complete, "beta", "--platform", "ios").returncode == 1
+    assert run(complete, "beta", "--platform", "android").returncode == 0
+
+
+def test_platform_default_is_both(complete):
+    make_apple(complete, "en-US", description="Works on Android.")
+    assert run(complete, "beta").returncode == 1

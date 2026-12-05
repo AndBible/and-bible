@@ -40,11 +40,10 @@ JAILBEE_ETC="${JAILBEE_ETC:-/etc/jailbee}"
 SRC="${RELEASE_SECRETS_SRC:-$HOME/.release-secrets}"
 KILL_WAIT="${RELEASE_KILL_WAIT:-120}"
 PLAY_HOSTS=(androidpublisher.googleapis.com oauth2.googleapis.com www.googleapis.com)
-# adjust after S1: the App Store Connect hosts the iOS branch needs (API plus the screenshot upload hosts).
+# The App Store Connect API host; the screenshot upload hosts are unknown until the first production run.
 ASC_HOSTS=(api.appstoreconnect.apple.com)
 ANDROID_NOTES="${ANDROID_NOTES:-$REPO/fastlane/metadata/android}"
 IOS_METADATA="${IOS_METADATA:-$REPO/fastlane/metadata/ios}"
-IOS_WHATS_NEW="${IOS_WHATS_NEW:-$IOS_METADATA/en-US/release_notes.txt}"
 FASTLANE_IMAGES="${FASTLANE_IMAGES:-$REPO/scripts/store-shots/fastlane-images.sh}"
 # Same rule as play-promote.sh valid_frac: 0 < f <= 1.
 valid_frac() { [[ "$1" =~ ^(0?\.[0-9]+|1(\.0+)?)$ ]] && ! [[ "$1" =~ ^0?\.0+$ ]]; }
@@ -98,6 +97,8 @@ exec 9> "${RELEASE_LOCK_FILE:-/tmp/andbible-release-$(id -u).lock}"
 flock -n 9 || die "another release run is active in this container (or secrets-pack.sh is running)"
 
 VC=$(version_code) || die "no versionCode in version.properties"
+# TestFlight "What to Test" is the English Play changelog (spec 7.1); release_notes.txt is only the App Store What's New.
+IOS_WHATS_NEW="${IOS_WHATS_NEW:-$ANDROID_NOTES/en-US/changelogs/$VC.txt}"
 SUFFIX=$(_version_get versionNameSuffix 2>/dev/null || true)
 LABEL="$CMD${TO:+-$TO}"
 RUN_ROOT="$REPO/.local/release/$VC"
@@ -123,7 +124,7 @@ MISSES=()
 miss() { MISSES+=("$1"); }
 [ -d "$JAILBEE_ETC" ] || miss "not in a JailBee container (the release runs only in one)"
 if [ "$CMD" != status ]; then
-    dirty=$(git -C "$REPO" status --porcelain --ignore-submodules=none -- . ':(exclude)docs/superpowers' ':(exclude)app/src/test/roborazzi' 2>&1)
+    dirty=$(git -C "$REPO" status --porcelain --ignore-submodules=none -- . ':(exclude)docs/superpowers' ':(exclude)app/src/test/roborazzi' ':(exclude,glob)fastlane/metadata/android/*/images/**' 2>&1)
     [ -z "$dirty" ] || miss "the tree is not clean (commit or stash; docs/superpowers is ignored): $(printf '%s' "$dirty" | head -n 5 | tr '\n' ' ')"
 fi
 NEED_PLAY=$WANT_A
@@ -148,6 +149,7 @@ if [ "$NEED_PLAY" = 1 ]; then
     command -v "$FASTLANE" >/dev/null 2>&1 || miss "fastlane is not on PATH (it comes with the JailBee image)"
     probe_hosts Play "${PLAY_HOSTS[@]}"
 fi
+[ "$WANT_I" = 0 ] || [ -f "$IOS_WHATS_NEW" ] || miss "no TestFlight What to Test file $IOS_WHATS_NEW (the English Play changelog; run the store texts step)"
 [ "$WANT_I" = 0 ] || probe_hosts "App Store Connect" "${ASC_HOSTS[@]}"
 
 # count_pngs <dir>: PNG files directly in <dir>
@@ -190,7 +192,7 @@ if [ "$CMD" = promote ]; then
             fi
         fi
     fi
-    if ! out=$("$CHECK_TEXTS" --mode "$TO" 2>&1); then
+    if ! out=$("$CHECK_TEXTS" --mode "$TO" --platform "$PLATFORM" 2>&1); then
         miss "store texts fail check-store-texts.py --mode $TO: $(printf '%s' "$out" | tail -n 3 | tr '\n' ' ')"
     fi
 fi
@@ -199,6 +201,7 @@ if [ "$CMD" = publish ] && [ "$WANT_A" = 1 ] && [ "$WANT_I" = 1 ] && [ -z "$PART
     CONFIRM_PLAY=1   # maybe a held launch: iOS goes live only after the maintainer confirms that Play shows the release approved
     [ "${PLAY_APPROVED:-}" = yes ] && CONFIRM_PLAY=0
 fi
+[ "$DRY" = 0 ] || CONFIRM_PLAY=0
 if [ ${#MISSES[@]} -eq 0 ] && [ "$CONFIRM_PLAY" = 1 ] && [ -t 0 ]; then
     read -r -p "Does Play Console show the release approved and ready to publish? [y/N] " ans
     case "$ans" in y|Y|yes) CONFIRM_PLAY=0 ;; esac
@@ -211,10 +214,8 @@ if [ ${#MISSES[@]} -gt 0 ]; then
 fi
 [ "$DRY" = 1 ] || [ "$NEED_SECRETS" = 0 ] || secrets_sweep_stale
 
-mkdir -p "$RUN_DIR"
 exec 3>&1
 APID=""; IPID=""
-rm -f "$RUN_DIR"/android.status "$RUN_DIR"/ios.status
 
 # ---- branches ---------------------------------------------------------------------------------------------------------
 android_promote() {
@@ -229,9 +230,10 @@ android_promote() {
         say "copying the approved screenshots into $ANDROID_NOTES"
         "$FASTLANE_IMAGES" --src "$SHOTS_DIR" --dest "$ANDROID_NOTES" || { echo "fastlane-images.sh failed"; return 1; }
     fi
-    args=(promote --from "$SRC_TRACK" --to "$TO" --version-code "$VC" --rollout "$RO" --notes-dir "$ANDROID_NOTES" --out "$RUN_DIR/play")
+    args=(promote --from "$SRC_TRACK" --to "$TO" --version-code "$VC" --notes-dir "$ANDROID_NOTES" --out "$RUN_DIR/play")
+    [ "$TO" != production ] || args+=(--rollout "$RO")   # play-promote refuses --rollout for --to beta
     [ "$TO" != production ] || [ "$SHOTS" = keep ] || args+=(--with-listing)
-    say "promote $SRC_TRACK -> $TO (rollout $RO)"
+    say "promote $SRC_TRACK -> $TO$([ "$TO" = production ] && echo " (rollout $RO)")"
     "$PLAY_PROMOTE" "${args[@]}" || return 1
     if [ "$TO" = production ]; then mkdir -p "$(dirname "$ROLLOUT_MARK")"; echo "$RO" > "$ROLLOUT_MARK"; fi
 }
@@ -325,7 +327,7 @@ if [ "$DRY" = 1 ]; then
     echo "[dry-run] no store write, no decrypt; the plan:"
     case "$CMD" in
     promote)
-        [ "$WANT_A" = 0 ] || echo "[dry-run] android: play-promote.sh tracks $VC; promote --from $SRC_TRACK --to $TO --version-code $VC --rollout $RO"
+        [ "$WANT_A" = 0 ] || echo "[dry-run] android: play-promote.sh tracks $VC; promote --from $SRC_TRACK --to $TO --version-code $VC$([ "$TO" = production ] && echo " --rollout $RO")"
         [ "$WANT_I" = 0 ] || echo "[dry-run] ios: asc.sh build $VC; $([ "$TO" = beta ] && echo "beta $VC" || echo "production $VC --release-type $([ "$HOLD" = 1 ] && echo manual || echo after-approval)")" ;;
     publish)
         [ "$WANT_A" = 0 ] || echo "[dry-run] android: $([ -n "$PARTIAL" ] && echo "play-promote.sh rollout --version-code $VC --fraction $PARTIAL" || echo "print the Play Console publish step")"
@@ -333,6 +335,8 @@ if [ "$DRY" = 1 ]; then
     esac
     exit 0
 fi
+mkdir -p "$RUN_DIR"
+rm -f "$RUN_DIR"/android.status "$RUN_DIR"/ios.status
 if [ "$NEED_SECRETS" = 1 ]; then secrets_open_bundle || exit 1; fi
 
 # 4. Both branches in parallel, each in its own process group.
@@ -379,7 +383,7 @@ retry_line() {   # retry_line <platform>
     [ "$I_ST" != FAIL ] || retry_line ios
     if [ "$A_ST" != FAIL ] && [ "$I_ST" != FAIL ]; then
         case "$CMD:$TO" in
-        promote:beta) echo "next: test the beta build, then on the host: make github-release-beta COMMIT=$(git -C "$REPO" rev-parse HEAD)" ;;
+        promote:beta) echo "next: beta period; then make release-promote TO=production" ;;
         promote:production)
             if [ "$HOLD" = 1 ]; then echo "next: when both stores approve, make release-publish (status: make release-status)"
             else echo "next: goes live after store review (status: make release-status)"; fi ;;
@@ -388,6 +392,9 @@ retry_line() {   # retry_line <platform>
                 echo "next: click Publish in Play Console now if the release is held by managed publishing (then turn managed publishing off); otherwise raise a staged rollout: make release-publish PLATFORM=android ROLLOUT=<f>"
             fi ;;
         esac
+    fi
+    if [ "$CMD" = promote ] && [ "$TO" = production ] && [ "$WANT_A" = 1 ] && [ "$SHOTS" != keep ]; then
+        echo "next: commit the copied screenshots (fastlane/metadata/android/*/images) after the run"
     fi
     echo "host: jailbee unmount release-secrets $CONTAINER"
     if [ "$NEED_PLAY" = 1 ]; then for h in "${PLAY_HOSTS[@]}"; do echo "host: jailbee net egress rm $h $CONTAINER"; done; fi

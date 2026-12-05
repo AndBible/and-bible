@@ -34,6 +34,7 @@ EOS
 cat > "$T/check-texts" <<'EOS'
 #!/usr/bin/env bash
 echo "check-texts $*" >> "$STUB_DIR/calls"
+case " $* " in *" --platform "*) ;; *) echo "check-texts stub: no --platform" >&2; exit 2 ;; esac
 [ -z "${STUB_TEXTS_FAIL:-}" ] || { echo "texts: broken file"; exit 1; }
 echo "check-store-texts: ok"
 EOS
@@ -44,9 +45,11 @@ echo $$ >> "$STUB_DIR/pids"
 [ -z "${STUB_A_SLEEP:-}" ] || { sleep "$STUB_A_SLEEP" & echo $! >> "$STUB_DIR/sleeppids"; wait $!; }
 case "$1" in
 tracks) echo "tracks: ${STUB_TRACKS-internal}"; exit "${STUB_TRACKS_RC:-0}" ;;
-promote) [ -z "${STUB_ALREADY:-}" ] || { echo "already on beta: 1261"; exit 0; }
+promote) case " $* " in *" --rollout "*) case " $* " in *" --to production "*) ;; *) echo "--rollout only applies to --to production" >&2; exit 1 ;; esac ;; esac
+    [ -z "${STUB_ALREADY:-}" ] || { echo "already on beta: 1261"; exit 0; }
     [ -z "${STUB_PROMOTE_FAIL:-}" ] || { echo "promote failed"; exit 1; }; echo "promoted 1261 internal -> beta" ;;
 rollout) echo "rollout 1261 production 1.0" ;;
+*) echo "play stub: unknown subcommand $1" >&2; exit 2 ;;
 esac
 EOS
 cat > "$T/asc" <<'EOS'
@@ -55,10 +58,15 @@ echo "asc $* sess=${RELEASE_SECRETS_DIR:+set}" >> "$STUB_DIR/calls"
 echo $$ >> "$STUB_DIR/pids"
 case "$1" in
 build) echo "build 6.0.1261 2026.1210.031500 VALID" ;;
-beta) [ -z "${STUB_I_FAIL:-}" ] || { echo "beta failed"; exit 1; }; echo "beta 6.0.1261 2026.1210.031500 group=X review=WAITING" ;;
-production) [ -z "${STUB_I_FAIL:-}" ] || { echo "production failed"; exit 1; }; echo "submitted 6.0.1261 2026.1210.031500 type=manual" ;;
+beta) case " $* " in *" --whats-new "*) ;; *) echo "asc stub: beta needs --whats-new" >&2; exit 2 ;; esac
+    [ -f "$(sed -n 's/.*--whats-new \([^ ]*\).*/\1/p' <<<"$*")" ] || { echo "asc stub: no whats-new file" >&2; exit 2; }
+    [ -z "${STUB_I_FAIL:-}" ] || { echo "beta failed"; exit 1; }; echo "beta 6.0.1261 2026.1210.031500 group=X review=WAITING" ;;
+production) case " $* " in *" --release-type "*" --metadata "*) ;; *) echo "asc stub: production flags" >&2; exit 2 ;; esac
+    case " $* " in *" --screenshots "*|*" --keep-screenshots "*) ;; *) echo "asc stub: production needs screenshots flag" >&2; exit 2 ;; esac
+    [ -z "${STUB_I_FAIL:-}" ] || { echo "production failed"; exit 1; }; echo "submitted 6.0.1261 2026.1210.031500 type=manual" ;;
 state) echo "state 6.0.1261 ${STUB_STATE:-PENDING_DEVELOPER_RELEASE}" ;;
 release) echo "released 6.0.1261" ;;
+*) echo "asc stub: unknown subcommand $1" >&2; exit 2 ;;
 esac
 EOS
 cat > "$T/images" <<'EOS'
@@ -85,6 +93,8 @@ mk_repo() {   # mk_repo [suffix]
     mkdir -p scripts; cp "$REAL_REPO/scripts/lib-version.sh" scripts/
     printf 'versionMajorMinor=6.0\nversionCode=1261\nversionNameSuffix=%s\n' "${1--beta}" > version.properties
     printf '.local/\n' > .gitignore
+    mkdir -p fastlane/metadata/android/en-US/changelogs fastlane/metadata/ios/en-US
+    echo "Fixes." > fastlane/metadata/android/en-US/changelogs/1261.txt; echo "Fixes." > fastlane/metadata/ios/en-US/release_notes.txt
     git add -A; git commit -q -m init
 }
 mk_shots() {   # an approved screenshot set
@@ -236,6 +246,38 @@ test_make_rejects_bad_flags() {
     make -s -C "$REAL_REPO" release-publish ROLLOUT=2 >/dev/null 2>&1 && return "$(fail "ROLLOUT=2 accepted")"
     o=$(make -s -n -C "$REAL_REPO" release-publish ROLLOUT=0.5 PLATFORM=android 2>&1)
     grep -q 'publish --platform android --rollout 0.5' <<<"$o" || return "$(fail "make -n: $o")"
+}
+test_beta_promote_carries_no_rollout_and_ios_uses_english_changelog() {
+    mk_repo; run promote --to beta
+    [ "$RC" = 0 ] || return "$(fail "rc=$RC: $(cat "$T/out")")"
+    called '^play promote .*--rollout' && return "$(fail "beta promote carried --rollout")"
+    called '^asc beta 1261 --whats-new .*/android/en-US/changelogs/1261.txt' || return "$(fail "calls: $(cat "$STUB_DIR/calls")")"
+    called '^check-texts .*--platform both' || return "$(fail "platform not passed")"
+    mk_repo; run promote --to beta --platform android
+    called '^check-texts .*--platform android' || return "$(fail "platform not passed (android)")"
+    mk_repo ""; mk_shots; STUB_TRACKS="internal beta" run promote --to production --platform android
+    called '^play promote .*--to production .*--rollout 1.0' || return "$(fail "production lacks --rollout: $(cat "$STUB_DIR/calls")")"
+    mk_repo; rm -f "$R/fastlane/metadata/android/en-US/changelogs/1261.txt"; git commit -qam x
+    run promote --to beta --platform ios
+    [ "$RC" = 1 ] && grep -q 'changelog' "$T/out" && [ ! -e "$STUB_DIR/decrypts" ] || return "$(fail "missing changelog not a miss: $(cat "$T/out")")"
+}
+test_copied_screenshots_do_not_block_retry() {
+    mk_repo ""; mk_shots; mkdir -p "$R/fastlane/metadata/android/en-US/images/phone"; echo a > "$R/fastlane/metadata/android/en-US/images/phone/1.png"
+    git add -A; git commit -qm images; echo b > "$R/fastlane/metadata/android/en-US/images/phone/1.png"
+    STUB_TRACKS="internal beta" run promote --to production --platform android
+    [ "$RC" = 0 ] || return "$(fail "dirty images blocked: rc=$RC $(cat "$T/out")")"
+    grep -q '^next: .*commit the copied screenshots (fastlane/metadata/android/\*/images)' "$(SUMF promote-production)" || return "$(fail "no commit hint: $(cat "$(SUMF promote-production)")")"
+}
+test_beta_next_line_is_beta_period() {
+    mk_repo; run promote --to beta
+    grep -q '^next: .*beta period.*make release-promote TO=production' "$(SUMF promote-beta)" || return "$(fail "next: $(cat "$(SUMF promote-beta)")")"
+    grep -q 'github-release' "$(SUMF promote-beta)" && return "$(fail "github line after promote beta")"
+    true
+}
+test_dry_run_creates_nothing_and_skips_confirmation() {
+    mk_repo ""; run publish --dry-run
+    [ "$RC" = 0 ] || return "$(fail "dry-run publish asked for confirmation: rc=$RC $(cat "$T/out")")"
+    [ ! -e "$R/.local/release/1261" ] || return "$(fail "run dir created in a dry run")"
 }
 test_status_writes_nothing() {
     mk_repo; run status

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Validate the store texts of a release (spec 2026-12-05-production-release-pipeline-design.md, 7.1).
 
-Usage: check-store-texts.py --mode beta|production [--version-code N] [--root DIR] [--locales asc,asc,...]
+Usage: check-store-texts.py --mode beta|production [--platform android|ios|both] [--version-code N] [--root DIR] [--locales asc,asc,...]
 
 Reads fastlane/metadata/android/<play>/{title,short_description,full_description}.txt and
 changelogs/<versionCode>.txt, and fastlane/metadata/ios/<asc>/*.txt. Prints one line per problem
@@ -149,6 +149,8 @@ def check_apple(rep, root, asc_locales, strict):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--mode", choices=["beta", "production"], required=True)
+    ap.add_argument("--platform", choices=["android", "ios", "both"], default="both",
+                    help="android: Play texts only; ios: App Store texts and the English changelog (TestFlight What to Test)")
     ap.add_argument("--version-code", type=int)
     ap.add_argument("--root", default=str(Path(__file__).resolve().parents[2]))
     ap.add_argument("--locales", help="App Store locales to require (default: store_locales.ASC_LOCALES)")
@@ -165,11 +167,19 @@ def main():
     if args.locales:  # explicit locale set: do not demand the other Play listings
         play = required_play
     rep = Report(root)
-    check_play(rep, root, sorted(play), vc, strict)
-    check_apple(rep, root, asc, strict)
+    if args.platform in ("android", "both"):
+        check_play(rep, root, sorted(play), vc, strict)
+    if args.platform in ("ios", "both"):
+        check_apple(rep, root, asc, strict)
+    if args.platform == "ios":  # "What to Test" is the English changelog, which both mode checks as a Play text
+        cl = android / "en-US" / "changelogs" / f"{vc}.txt"
+        if cl.exists():
+            check_text(rep, cl, APPLE_RE, CHANGELOG_LIMIT)
+        else:
+            rep.error(cl, f"English changelog for versionCode {vc} is missing (TestFlight What to Test)")
     for line in rep.warnings + rep.errors:
         print(line)
-    print(f"check-store-texts ({args.mode}, versionCode {vc}): "
+    print(f"check-store-texts ({args.mode}, {args.platform}, versionCode {vc}): "
           f"{len(rep.errors)} error(s), {len(rep.warnings)} warning(s)")
     return 1 if rep.errors else 0
 

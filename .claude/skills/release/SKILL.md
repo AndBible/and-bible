@@ -35,8 +35,9 @@ one command with one YubiKey touch (approval: section 2 of the internal release,
 After the bump, before `make release-internal`:
 
 1. Run `make release-texts`. It renders the App Store listing from `play/` (`compile_appstore.py`) and validates every
-   store text in production mode; it exits non-zero on the first problem. It does **not** create the App Store What's New
-   file.
+   store text in production mode; it lists every problem the validator finds and exits non-zero if there is one. It does **not** create the App Store
+   What's New file. Note that `make bump-version`'s changelog is cross-platform: it may contain words banned in one store
+   ("iPhone" in a Play text) or exceed 500 characters, so this step rewrites the Play changelog to fit.
 2. Write `fastlane/metadata/ios/en-US/release_notes.txt` (4000 characters maximum) from the English Play changelog
    `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt`, in platform-neutral wording (no "Android", "Google
    Play" or "APK" in Apple texts).
@@ -82,7 +83,8 @@ preflight and blocks production on any failure.
 
 Give the maintainer these after each step, as the summary prints them:
 
-- After `release-internal` or `release-promote TO=beta`: `make github-release-beta COMMIT=<sha>` (the GitHub release
+- After `release-internal` (before `release-promote TO=beta`; after `promote beta` the next step is the beta period, then
+  `TO=production`): `make github-release-beta COMMIT=<sha>` (the GitHub release
   is the maintainer's, from the host, after they tested). The host script also submits the Windows Store package and
   starts the Flathub job for the tag.
 - After `release-promote TO=production` once both stores approved (or after the `release-publish` Publish click):
@@ -106,7 +108,7 @@ Every release goes through the internal tracks first; GitHub comes only after th
    new commit if needed, before step 2. The changelog is what Play, F-Droid and the GitHub release show.
 2. **Internal release** (container): this skill, `make release-internal`. On an upload that passed it sets the local
    tag `internal-<versionCode>` at the built commit and the summary prints
-   `github: after testing, on the host: make github-release-beta COMMIT=<sha>` (target from `versionNameSuffix`).
+   `github: after testing, on the host: make github-release-beta COMMIT=<sha>` (target from `versionNameSuffix`; an empty suffix, the stable cycle, prints `github-release-beta` first and a second line for `make github-release` after store approval).
 3. **GitHub release** (host, maintainer, after testing): that printed line (`scripts/github-release.sh`; `make
    github-release` for production, `github-release-test` for a developer test build, `DRY_RUN=1` checks only). It tags
    exactly the tested commit (`beta-N` / `production-N` / `test-N`, version and changelog read at that commit, so later

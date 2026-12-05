@@ -197,7 +197,27 @@ Dir.mktmpdir do |dir|
   check(called(:post_review_submission).empty?, 'production rerun: ready submission reused')
   check(called(:patch_app_store_review_detail).size == 1, 'production rerun: review detail updated')
 
-  # release
+  # screenshot folder names -> API display types; unknown folders fail before any write
+valid = CA::AppScreenshotSet::DisplayType.constants.map { |c| CA::AppScreenshotSet::DisplayType.const_get(c) }
+AscShots = Object.const_get(:SCREENSHOT_TYPES)
+check(AscShots.values.all? { |v| valid.include?(v) }, "screenshot types not in the gem: #{AscShots.values - valid}")
+check(AscShots == { 'iphone-6.9' => 'APP_IPHONE_67', 'iphone-6.5' => 'APP_IPHONE_65', 'ipad-13' => 'APP_IPAD_PRO_3GEN_129' }, 'screenshot mapping')
+sh2 = File.join(dir, 'shots2', 'en-US')
+%w[iphone-6.9 APP_IPHONE_65 ipad-13].each { |d| FileUtils.mkdir_p(File.join(sh2, d)); File.write(File.join(sh2, d, '1.png'), 'x') }
+$sc = {}
+run(prod.each_with_index.map { |a, i| prod[i - 1] == '--screenshots' ? File.join(dir, 'shots2') : a })
+types = called(:post_app_screenshot_set).map { |k| k[:attributes][:screenshotDisplayType] }.sort
+check(types == %w[APP_IPAD_PRO_3GEN_129 APP_IPHONE_65 APP_IPHONE_67], "screenshot sets created: #{types.inspect}")
+bad = File.join(dir, 'shots3', 'en-US', 'iphone-9.9')
+FileUtils.mkdir_p(bad); File.write(File.join(bad, '1.png'), 'x')
+begin
+  run(prod.each_with_index.map { |a, i| prod[i - 1] == '--screenshots' ? File.join(dir, 'shots3') : a })
+  check(false, 'unknown screenshot folder accepted')
+rescue SystemExit
+  check($calls.none? { |n, _| n.to_s =~ /\A(post|patch|delete)_/ }, "unknown folder: writes happened before validation: #{$calls.map(&:first)}")
+end
+
+# release
   $sc = { version: 'PENDING_DEVELOPER_RELEASE' }
   check(run(%w[release --version 6.0.1300]) == { released: true }, 'release')
   check(called(:post_app_store_version_release_request).first[:app_store_version_id] == 'v1', 'release request on the version')
