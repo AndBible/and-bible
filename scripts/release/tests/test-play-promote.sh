@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Tests for scripts/release/play-promote.sh without Play: fastlane is a stub (FASTLANE) that records argv to
 # $STUB_DIR/calls and prints a canned track list per track (STUB_TRACK_<track>, format "[1299, 1300]" as
-# `fastlane run google_play_track_version_codes` prints it; stand-in until S2 is known).
+# `fastlane run google_play_track_version_codes` prints it; the S2-validated log format).
 # Run: bash scripts/release/tests/test-play-promote.sh [name-filter]
 set -uo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"

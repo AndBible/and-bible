@@ -15,8 +15,8 @@
 # --out <dir> holds the logs (default .local/release/play-promote); --dry-run prints the supply command, runs nothing.
 # Needs RELEASE_SECRETS_DIR. Env: REPO_ROOT, FASTLANE (fastlane), PACKAGE (net.bible.android.activity).
 #
-# Everything that depends on the S2 spike's findings (supply flags, the track-list output format, Play's error texts)
-# lives in the functions marked "adjust after S2": supply_args, track_codes_cmd, parse_track_codes, is_not_on_source_error.
+# Everything that depends on fastlane's flags, output format and error texts (validated by the S2 spike) lives in the
+# first block: supply_args, rollout_args, track_codes_cmd, parse_track_codes, is_not_on_source_error, is_no_inprogress_error.
 set -uo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -30,28 +30,29 @@ usage() { echo "usage: play-promote.sh tracks <vc> | promote --from F --to T --v
 # shellcheck source=lib-secrets.sh
 . "$HERE/lib-secrets.sh"
 
-# ---- adjust after S2: fastlane flag construction and output parsing -------------------------------------------------
+# ---- fastlane flag construction and output parsing (validated by the S2 spike) --------------------------------------
 
-# supply_args <from> <to> <vc> <fraction|""> <notes-dir|""> <with-listing 0|1> <json>: prints one supply argument per line.
+# supply_args <from> <to> <vc> <fraction|""> <notes-dir|""> <with-listing 0|1> <json>: one supply argument per line.
+# A promotion takes --track_promote_release_status (not --release_status); supply itself sets inProgress when --rollout
+# is given, so --rollout is passed only for 0 < f < 1.
 supply_args() {
     local from="$1" to="$2" vc="$3" frac="$4" notes="$5" listing="$6" json="$7" skip=true
     printf '%s\n' --package_name "$PACKAGE" --track "$from" --track_promote_to "$to" --version_code "$vc" \
-        --skip_upload_aab true --skip_upload_apk true --json_key "$json"
-    if [ -n "$frac" ] && ! frac_is_full "$frac"; then printf '%s\n' --release_status inProgress --rollout "$frac"
-    else printf '%s\n' --release_status completed; fi
+        --skip_upload_aab true --skip_upload_apk true --json_key "$json" --track_promote_release_status completed
+    if [ -n "$frac" ] && ! frac_is_full "$frac"; then printf '%s\n' --rollout "$frac"; fi
     [ "$listing" = 1 ] && skip=false
-    if [ -n "$notes" ]; then printf '%s\n' --metadata_path "$notes"; else printf '%s\n' --skip_upload_changelogs true; fi
+    if [ -n "$notes" ]; then printf '%s\n' --metadata_path "$notes" --skip_upload_changelogs false
+    else printf '%s\n' --skip_upload_changelogs true; fi
     printf '%s\n' --skip_upload_metadata "$skip" --skip_upload_images "$skip" --skip_upload_screenshots "$skip"
 }
 
-# rollout_args <vc> <fraction> <json>: raise the staged rollout of the production release in place.
+# rollout_args <vc> <fraction> <json>: raise the staged rollout of the inProgress production release in place
+# (--track production --rollout <f>, no --track_promote_to).
 rollout_args() {
     local vc="$1" frac="$2" json="$3"
-    printf '%s\n' --package_name "$PACKAGE" --track production --track_promote_to production --version_code "$vc" \
+    printf '%s\n' --package_name "$PACKAGE" --track production --version_code "$vc" --rollout "$frac" \
         --skip_upload_aab true --skip_upload_apk true --skip_upload_changelogs true --skip_upload_metadata true \
         --skip_upload_images true --skip_upload_screenshots true --json_key "$json"
-    if frac_is_full "$frac"; then printf '%s\n' --release_status completed
-    else printf '%s\n' --release_status inProgress --rollout "$frac"; fi
 }
 
 # track_codes_cmd <track> <json>: the argv (one per line) listing a track's version codes.
@@ -59,16 +60,19 @@ track_codes_cmd() {
     printf '%s\n' run google_play_track_version_codes "package_name:$PACKAGE" "track:$1" "json_key:$2"
 }
 
-# parse_track_codes: stdin is the action's output; prints the version codes one per line. Tolerant: takes the last
-# `[1, 2, 3]` group (digits, commas, spaces only, so `[10:11:12]` log timestamps never match).
+# parse_track_codes: stdin is the action's log; its `[hh:mm:ss]: Result: [1, 2, 3]` line carries the codes. Takes the
+# last `[digits, commas]` group, so the `[hh:mm:ss]` timestamps never match.
 parse_track_codes() {
     local line
     line=$(grep -oE '\[[0-9, ]*\]' | tail -n 1)
     printf '%s\n' "$line" | tr -c '0-9\n' ' ' | tr -s ' ' '\n' | grep -E '^[0-9]+$' || true
 }
 
-# is_not_on_source_error <log>: did supply fail because the version code is not on the source track?
-is_not_on_source_error() { grep -qiE 'version code .*(not found|does not exist)|no (release|track).*version code|not (on|in) track' "$1"; }
+# is_not_on_source_error <log>: supply failed because the source track holds no release.
+is_not_on_source_error() { grep -qE "Track '[a-z]+' doesn't have any releases" "$1"; }
+
+# is_no_inprogress_error <log>: a rollout raise found no inProgress release on production.
+is_no_inprogress_error() { grep -qF 'Unable to find the requested release on track' "$1"; }
 
 # ---------------------------------------------------------------------------------------------------------------------
 
@@ -157,7 +161,10 @@ cmd_rollout() {
     if [ "$DRY" = 1 ]; then run_supply "${argv[@]}"; return 0; fi
     track_holds production "$vc" || { echo "not on production: $vc"; return 1; }
     run_supply "${argv[@]}"; rc=$?
-    [ "$rc" = 0 ] || die "fastlane supply failed (rc=$rc); see $OUT/supply.log"
+    if [ "$rc" != 0 ]; then
+        is_no_inprogress_error "$OUT/supply.log" && die "no inProgress release on production for $vc; see $OUT/supply.log"
+        die "fastlane supply failed (rc=$rc); see $OUT/supply.log"
+    fi
     echo "rollout $vc production $frac"
 }
 
