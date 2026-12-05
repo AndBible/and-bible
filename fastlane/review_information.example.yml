@@ -1,0 +1,10 @@
+# App Review contact for App Store submissions (scripts/release/asc.sh production). Copy to
+# fastlane/review_information.local.yml (gitignored) and fill in; keys are App Store Connect review-detail attributes.
+first_name: ""
+last_name: ""
+phone_number: ""            # with country code, e.g. +358...
+email_address: ""
+demo_account_required: false
+demo_account_name: ""
+demo_account_password: ""
+notes: ""

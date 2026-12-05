@@ -60,3 +60,6 @@ refs
 # iOS local build config
 iosApp/Config/Secrets.xcconfig.local
 iosApp/Config/Version.xcconfig
+
+# App Review contact for App Store submissions (copy of fastlane/review_information.example.yml)
+fastlane/review_information.local.yml
