@@ -1,0 +1,11 @@
+- **Exact workspace colour option:** toolbars can use the exact workspace colour, with stronger contrast, readable titles and a new settings row ([#4260](https://github.com/AndBible/and-bible/issues/4260))
+- **New media notification artwork:** the AndBible logo rising from an open Bible replaces the low-resolution photo; the discrete flavour shows the calculator icon instead (99f344079f)
+- **Desktop night mode "System" follows the OS:** on Windows and macOS it now tracks the system light/dark appearance, and the Night mode menu item appears only in manual mode ([#4283](https://github.com/AndBible/and-bible/issues/4283))
+- **Minimised-windows bar readable over text:** the rail buttons sit on an opaque corner dock ([#4284](https://github.com/AndBible/and-bible/issues/4284))
+- **iOS on Mac:** removed the empty strip above the top bars under the window title bar (d4b36b5caf)
+
+AndBible 6.0 public beta! One app for Android, iPhone, iPad, Mac, Windows and Linux.
+
+Please report bugs via Menu → Feedback / bug report.
+
+More: https://andbible.org/2026/11/07/andbible-6-0-public-beta/
