@@ -52,6 +52,17 @@ test_bump_increments_commits_and_does_not_tag() {
     [ -z "$(cd "$R" && git tag)" ] || return "$(fail "tagged: $(cd "$R" && git tag)")"
     [ "$(cd "$R" && git rev-list --count origin/main..HEAD)" = 2 ] || return "$(fail "pushed or extra commits")"
 }
+test_bump_metainfo_release_type_follows_the_suffix() {
+    local m="desktopApp/packaging/linux/org.andbible.AndBible.metainfo.xml"
+    setup; bump > "$T/out" 2>&1 || return "$(fail "rc $?")"
+    grep -q 'release version="6.0.101" date="[0-9-]*" type="development"' "$R/$m" || return "$(fail "beta cycle: $(cat "$R/$m")")"
+    setup; set_suffix ""; bump > "$T/out" 2>&1 || return "$(fail "rc $?")"
+    grep -q 'release version="6.0.101" date="[0-9-]*" type="stable"' "$R/$m" || return "$(fail "stable: $(cat "$R/$m")")"
+    setup; (cd "$R" && sed -i 's|<release version="6.0.100" date="2026-01-01"/>|<release version="6.0.100" date="2026-01-01" type="stable" />|' "$m" && git -c user.name=t -c user.email=t@t commit -qam meta)
+    bump > "$T/out" 2>&1 || return "$(fail "rc $?")"
+    grep -c 'type=' "$R/$m" | grep -qx 1 || return "$(fail "type duplicated: $(cat "$R/$m")")"
+    grep -q 'type="development"' "$R/$m" || return "$(fail "existing type not rewritten: $(cat "$R/$m")")"
+}
 test_bump_changelog_summary_above_footer_from_previous_bump() {
     setup; bump > "$T/out" 2>&1 || return "$(fail "rc $?")"
     [ "$(head -n 1 "$(CL 101)")" = "- Stub item (#1)" ] || return "$(fail "summary: $(cat "$(CL 101)")")"

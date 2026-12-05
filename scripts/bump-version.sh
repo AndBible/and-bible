@@ -91,7 +91,9 @@ if [[ "$SUFFIX_SET" == true ]]; then
     sed -i "s|^versionNameSuffix=.*|versionNameSuffix=${NEW_SUFFIX}|" "$VERSION_FILE_REL"
     [[ "$(_version_get versionNameSuffix)" == "$NEW_SUFFIX" ]] || { echo -e "${RED}Error: could not set versionNameSuffix in $VERSION_FILE_REL${NC}"; git checkout -- "$VERSION_FILE_REL"; exit 1; }
 fi
-sed -i -E "s|<release version=\"[^\"]*\" date=\"[^\"]*\"|<release version=\"$NEW_VERSION_NUMERIC\" date=\"$(date +%F)\"|" "$METAINFO_REL"
+# AppStream release type: development while a suffix (-beta) marks a beta cycle, stable once the suffix is empty.
+if [[ -n "$EFFECTIVE_SUFFIX" ]]; then RELEASE_TYPE=development; else RELEASE_TYPE=stable; fi
+sed -i -E "s|<release version=\"[^\"]*\" date=\"[^\"]*\"( type=\"[^\"]*\")?|<release version=\"$NEW_VERSION_NUMERIC\" date=\"$(date +%F)\" type=\"$RELEASE_TYPE\"|" "$METAINFO_REL"
 grep -q "<release version=\"$NEW_VERSION_NUMERIC\"" "$METAINFO_REL" || { echo -e "${RED}Error: release update failed in $METAINFO_REL${NC}"; git checkout -- "$VERSION_FILE_REL" "$METAINFO_REL"; exit 1; }
 
 # The footer is the stable boilerplate carried forward each release; the summary is prepended above it. It starts at
