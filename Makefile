@@ -147,18 +147,24 @@ testflight:
 
 # Store promotion of an uploaded build (scripts/release/release-stores.sh, spec 7.2-7.4):
 #   make release-promote TO=beta|production [PLATFORM=android|ios|both] [HOLD=1] [FROM=internal] [ROLLOUT=<f>] [SCREENSHOTS=keep] [DRY_RUN=1]
-#   make release-publish [PLATFORM=android|ios|both] [DRY_RUN=1]
+#   make release-publish [PLATFORM=android|ios|both] [ROLLOUT=<f>] [DRY_RUN=1]
+# HOLD, DRY_RUN accept only 1; ROLLOUT is a fraction above 0 and up to 1.0.
 #   make release-status [PLATFORM=android|ios|both]
 release-promote:
 	@case "$(TO)" in beta|production) ;; *) echo "release-promote: TO must be beta or production (got '$(TO)')" >&2; exit 1;; esac
 	@case "$(PLATFORM)" in ""|android|ios|both) ;; *) echo "release-promote: PLATFORM must be android, ios or both (got '$(PLATFORM)')" >&2; exit 1;; esac
 	@case "$(FROM)" in ""|internal) ;; *) echo "release-promote: FROM must be empty or internal (got '$(FROM)')" >&2; exit 1;; esac
 	@case "$(SCREENSHOTS)" in ""|keep) ;; *) echo "release-promote: SCREENSHOTS must be empty or keep (got '$(SCREENSHOTS)')" >&2; exit 1;; esac
+	@case "$(HOLD)" in ""|1) ;; *) echo "release-promote: HOLD must be empty or 1 (got '$(HOLD)')" >&2; exit 1;; esac
+	@case "$(DRY_RUN)" in ""|1) ;; *) echo "release-promote: DRY_RUN must be empty or 1 (got '$(DRY_RUN)')" >&2; exit 1;; esac
+	@case "$(ROLLOUT)" in ""|1|1.0|0.[0-9]*|.[0-9]*) ;; *) echo "release-promote: ROLLOUT must be a fraction above 0 and up to 1.0 (got '$(ROLLOUT)')" >&2; exit 1;; esac
 	@scripts/release/release-stores.sh promote --to $(TO) --platform $(or $(PLATFORM),both) $(if $(HOLD),--hold,) $(if $(FROM),--from $(FROM),) $(if $(ROLLOUT),--rollout $(ROLLOUT),) $(if $(filter keep,$(SCREENSHOTS)),--screenshots keep,) $(if $(DRY_RUN),--dry-run,)
 
 release-publish:
 	@case "$(PLATFORM)" in ""|android|ios|both) ;; *) echo "release-publish: PLATFORM must be android, ios or both (got '$(PLATFORM)')" >&2; exit 1;; esac
-	@scripts/release/release-stores.sh publish --platform $(or $(PLATFORM),both) $(if $(DRY_RUN),--dry-run,)
+	@case "$(DRY_RUN)" in ""|1) ;; *) echo "release-publish: DRY_RUN must be empty or 1 (got '$(DRY_RUN)')" >&2; exit 1;; esac
+	@case "$(ROLLOUT)" in ""|1|1.0|0.[0-9]*|.[0-9]*) ;; *) echo "release-publish: ROLLOUT must be a fraction above 0 and up to 1.0 (got '$(ROLLOUT)')" >&2; exit 1;; esac
+	@scripts/release/release-stores.sh publish --platform $(or $(PLATFORM),both) $(if $(ROLLOUT),--rollout $(ROLLOUT),) $(if $(DRY_RUN),--dry-run,)
 
 release-status:
 	@case "$(PLATFORM)" in ""|android|ios|both) ;; *) echo "release-status: PLATFORM must be android, ios or both (got '$(PLATFORM)')" >&2; exit 1;; esac
