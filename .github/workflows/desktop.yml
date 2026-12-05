@@ -448,22 +448,28 @@ jobs:
             if (-not $app.lastPublishedApplicationSubmission.id) {
               throw "The product has no published submission yet. The first publication is made by hand in Partner Center ($partnerCenter)."
             }
-            # A production tag reuses the commit of a beta that is already public (WINDOWS_STORE_BETA_TARGET=public): the
-            # Store holds this exact package version, and a duplicate is rejected at validation. Compare the published
-            # package version with the MSIX version and skip the submission; the next step reports it.
-            if (-not $beta) {
-              $published = (& msstore submission get $productId) -join "`n"
-              if ($LASTEXITCODE -ne 0) { throw "msstore submission get failed with exit code $LASTEXITCODE" }
-              $publishedVersions = @([regex]::Matches($published, '\b\d+\.\d+\.\d+\.\d+\b') | ForEach-Object { $_.Value })
-              if ($publishedVersions -contains $env:MSIX_VERSION) {
-                "already_public=true" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
-                Write-Host "The Store already publishes package version $env:MSIX_VERSION; nothing to submit."
-                exit 0
-              }
-            }
             if ($app.pendingApplicationSubmission.id) {
               $what = if ($beta) { 'public' } else { 'production' }
               throw "The product already has a pending $what submission ($($app.pendingApplicationSubmission.id)). Publish or delete it in Partner Center ($partnerCenter), then re-run this job."
+            }
+            # A production tag reuses the commit of a beta that is already public (WINDOWS_STORE_BETA_TARGET=public): the
+            # Store holds this exact package version, and a duplicate is rejected at validation. Skip the submission only
+            # when the parsed submission is provably the last published one and holds the MSIX version; anything
+            # unexpected (error, missing field, other id) falls through to the normal production publish.
+            if (-not $beta) {
+              try {
+                $sub = Get-MsStoreJson submission get $productId
+                $publishedId = $app.lastPublishedApplicationSubmission.id
+                $isPublished = (-not $sub.id) -or ($sub.id -eq $publishedId)
+                $publishedVersions = @($sub.applicationPackages | Where-Object { $_.fileStatus -ne 'PendingDelete' } | ForEach-Object { $_.version })
+                if ($isPublished -and $publishedVersions -contains $env:MSIX_VERSION) {
+                  "already_public=true" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+                  Write-Host "The Store already publishes package version $env:MSIX_VERSION; nothing to submit."
+                  exit 0
+                }
+              } catch {
+                Write-Host "Could not read the published package version ($($_.Exception.Message)); submitting as usual."
+              }
             }
           }
           if ($toFlight) {

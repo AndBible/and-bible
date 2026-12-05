@@ -235,19 +235,26 @@ class WindowsStoreWorkflowTest {
     @Test
     fun productionSkipsAlreadyPublishedVersion() {
         val step = submitStep
-        val compare = step.indexOf("msstore submission get \$productId")
+        val pending = step.indexOf("throw \"The product already has a pending")
+        val compare = step.indexOf("Get-MsStoreJson submission get \$productId")
         val skip = step.indexOf("already_public=true")
         val firstPublish = step.indexOf("Invoke-MsStore publish")
+        assertTrue(pending in 0 until compare, "a leftover pending submission fails before the skip is considered")
         assertTrue(compare in 0 until skip && skip < firstPublish, "compare, then skip, before any publish")
-        assertTrue(step.substring(compare, skip).contains("-contains \$env:MSIX_VERSION"), "published version is compared with the MSIX version")
-        assertTrue(step.substring(0, compare).contains("if (-not \$beta) {").not() || step.lastIndexOf("if (-not \$beta) {", compare) > step.indexOf("apps get"), "only production compares")
+        assertFalse(step.contains("[regex]::Matches"), "versions come from parsed JSON, not a regex over text")
+        val block = step.substring(step.lastIndexOf("if (-not \$beta) {", compare), firstPublish)
+        assertTrue(block.contains("submission get"), "the production-only block encloses the lookup")
+        assertTrue(block.contains("applicationPackages") && block.contains("fileStatus -ne 'PendingDelete'"), block)
+        assertTrue(block.contains("-contains \$env:MSIX_VERSION"), "published version is compared with the MSIX version")
+        assertTrue(block.contains("lastPublishedApplicationSubmission.id"), "a submission id must be the last published one")
+        assertTrue(block.contains("catch"), "any parse failure falls through to the publish")
         assertTrue(step.substring(skip, firstPublish).contains("exit 0"), "the skip exits 0 without publishing")
-        assertTrue(submitStep.contains("MSIX_VERSION: \${{ steps.package.outputs.version }}"))
+        assertTrue(step.contains("MSIX_VERSION: \${{ steps.package.outputs.version }}"))
         // The next step is the one Task 2's Store line looks for: named 'Already published by beta-<n>', prints the line.
         val report = steps(store).single { it.contains("name: Already published by beta-") }
         assertTrue(report.contains("if: steps.submit.outputs.already_public == 'true'"), report)
         assertTrue(report.contains("Production version already public (published by beta-"), report)
-        assertTrue(submitStep.contains("id: submit") || steps(store).any { it.contains("id: submit") && it.contains("Submit to the Microsoft Store") })
+        assertTrue(steps(store).any { it.contains("id: submit") && it.contains("Submit to the Microsoft Store") })
         assertFalse(report.contains(secret))
     }
 }
