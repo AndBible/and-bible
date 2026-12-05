@@ -80,6 +80,12 @@ import kotlin.math.roundToInt
  *   iOS 26.1+. The root view is SwiftUI's hosting view, which `additionalSafeAreaInsets` on the Compose controller
  *   ([IosWindowControls]) does not reach, and the vertical corner adaptation keeps the band anyway; so the top bars
  *   kept padding the band as an empty strip.
+ * - **An emulated status bar.** When macOS draws its own title bar outside the app's area (measured on macOS 26,
+ *   2026-12-05: safe area `t=20` pt in every window size, controls band 0), the safe-area top is the iPad status bar,
+ *   which covers nothing on a Mac and showed as an empty strip above the top bars.
+ *
+ * A Mac has no status bar, and the window controls' band is cleared horizontally ([IosWindowControls],
+ * `windowControlsSides()`), so on a Mac every top inset is zero.
  *
  * iPhone and iPad keep CMP's insets untouched.
  */
@@ -99,31 +105,26 @@ object IosAppOnMac {
     }
 }
 
-/** [top] without the window controls' band (pixels), never below zero. */
-internal fun macCorrectedTop(top: Int, bandPx: Int): Int = (top - bandPx).coerceAtLeast(0)
-
-private class BandCorrectedInsets(private val insets: PlatformInsets, private val bandPx: () -> Int) : PlatformInsets {
+/** [insets] with a zero top: nothing on a Mac needs a top inset ([IosAppOnMac]). */
+private class MacTopInsets(private val insets: PlatformInsets) : PlatformInsets {
     override val left: Int get() = insets.left
-    override val top: Int get() = macCorrectedTop(insets.top, bandPx())
+    override val top: Int get() = 0
     override val right: Int get() = insets.right
     override val bottom: Int get() = insets.bottom
 }
 
 /**
- * CMP's [platform] window insets as they should read on a Mac: no keyboard overlap ([ime] zero), and every top inset
- * without the window controls' band ([bandPx], read whenever an inset is read, so it follows the window).
+ * CMP's [platform] window insets as they should read on a Mac: no keyboard overlap ([ime] zero) and no top inset
+ * ([IosAppOnMac]); left, right and bottom as CMP reports them.
  *
  * Only `WindowInsets.*` (and what is built from them: `windowInsetsPadding`, Material's defaults) read this. CMP's
  * inset modifiers (`Modifier.imePadding()`, `statusBarsPadding()`, `safeDrawingPadding()`, ...) and the insets rulers
  * take the scene's raw insets from the root node instead, so shared UI must not use them for a top or IME inset
  * (`InsetModifierGuardTest`).
  */
-internal class MacWindowInsets(
-    private val platform: PlatformWindowInsets,
-    private val bandPx: () -> Int,
-) : PlatformWindowInsets {
+internal class MacWindowInsets(private val platform: PlatformWindowInsets) : PlatformWindowInsets {
     private val excluded = HashMap<Pair<Boolean, Boolean>, PlatformWindowInsets>()
-    private fun PlatformInsets.corrected(): PlatformInsets = BandCorrectedInsets(this, bandPx)
+    private fun PlatformInsets.corrected(): PlatformInsets = MacTopInsets(this)
 
     override val displayCutouts get() = platform.displayCutouts
     override val cutoutPath get() = platform.cutoutPath
@@ -139,7 +140,7 @@ internal class MacWindowInsets(
     override val waterfall get() = platform.waterfall.corrected()
 
     override fun excluding(safeInsets: Boolean, ime: Boolean): PlatformWindowInsets =
-        excluded.getOrPut(safeInsets to ime) { MacWindowInsets(platform.excluding(safeInsets, ime), bandPx) }
+        excluded.getOrPut(safeInsets to ime) { MacWindowInsets(platform.excluding(safeInsets, ime)) }
 }
 
 /**
@@ -233,8 +234,7 @@ fun ProvideIosAppOnMacInsets(content: @Composable () -> Unit) {
     }
     val platform = LocalPlatformWindowInsets.current
     val density by rememberUpdatedState(LocalDensity.current.density)
-    // Read whenever an inset is read: the band is snapshot state set by the Swift host (IosWindowControls).
-    val corrected = remember(platform) { MacWindowInsets(platform) { (iosWindowControlsTop * density).roundToInt() } }
+    val corrected = remember(platform) { MacWindowInsets(platform) }
     LaunchedEffect(Unit) {
         // CMP's listener exists once the first scene appeared; a keyboard notification can only follow a text field.
         repeat(100) {
