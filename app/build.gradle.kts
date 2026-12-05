@@ -758,5 +758,19 @@ bundletool {
 }
 
 // Unit tests (Robolectric, on the JVM) need the bundled SQLite's JVM natives instead of the Android ones.
+// Nextcloud's android-library 2.20.0 brings bcpkix-jdk18on 1.80, whose POM asks for bcutil-jdk18on by the range
+// [1.80,1.81). Resolving a range lists the module's versions from the repositories, and that lookup failed in CI
+// ("Could not find any matches for org.bouncycastle:bcutil-jdk18on:[1.80,1.81)") while the same run resolved it
+// elsewhere. Replace every Bouncy Castle range by the version it resolved to (1.80.2), so no listing is needed.
+val bouncyCastleVersion = "1.80.2"
+configurations.configureEach {
+    resolutionStrategy.eachDependency {
+        val version = requested.version
+        if (requested.group == "org.bouncycastle" && version != null && (version.startsWith("[") || version.startsWith("("))) {
+            useVersion(bouncyCastleVersion)
+            because("pin Bouncy Castle ranges: the CI range lookup is fragile")
+        }
+    }
+}
 configurations.matching { it.name.endsWith("UnitTestRuntimeClasspath") }.configureEach { exclude(group = "androidx.sqlite", module = "sqlite-bundled-android") }
 dependencies { testImplementation(libs.androidx.sqlite.bundled.jvm) }
