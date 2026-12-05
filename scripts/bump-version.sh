@@ -4,10 +4,12 @@
 # new versionCode and commits. No tag, no push: it runs in a container. After testing the internal build, the
 # GitHub release (tag + push + CI approvals) is scripts/github-release.sh, run on the host.
 #
-# Usage: scripts/bump-version.sh [--step N] [--yes]
-#   (make bump-version [STEP=N] [YES=1])
+# Usage: scripts/bump-version.sh [--step N] [--suffix <value>] [--yes]
+#   (make bump-version [STEP=N] [SUFFIX=<value>] [YES=1])
 #   --step N  increase versionCode by N instead of 1, e.g. to leave a gap of version codes free for
 #             current-stable bug-fix releases
+#   --suffix  set versionNameSuffix (empty allowed: --suffix "" starts a stable cycle, --suffix -beta a beta
+#             cycle); absent keeps the file's value
 #   --yes     accept the generated changelog without asking (also when stdin is not a terminal)
 #
 # The changelog lists the user-facing changes since the previous version bump (the last commit that changed
@@ -25,9 +27,12 @@ NC='\033[0m'
 
 STEP=1
 YES=false
+SUFFIX_SET=false
+NEW_SUFFIX=""
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --step) [[ $# -ge 2 ]] || { echo -e "${RED}Error: --step needs a value${NC}"; exit 1; }; STEP="$2"; shift 2 ;;
+        --suffix) [[ $# -ge 2 ]] || { echo -e "${RED}Error: --suffix needs a value (use \"\" for empty)${NC}"; exit 1; }; SUFFIX_SET=true; NEW_SUFFIX="$2"; shift 2 ;;
         --yes) YES=true; shift ;;
         *) echo -e "${RED}Error: Unknown argument: $1${NC}"; exit 1 ;;
     esac
@@ -58,9 +63,10 @@ CURRENT_VERSION_CODE=$(version_code)
 CURRENT_VERSION_NAME=$(version_name)
 echo "Current version: $CURRENT_VERSION_NAME (code: $CURRENT_VERSION_CODE)"
 
-# versionNameSuffix (e.g. -beta) stays in the file and is not touched by a bump.
+# versionNameSuffix (e.g. -beta) stays in the file unless --suffix sets it (empty allowed).
 NEW_VERSION_CODE=$((CURRENT_VERSION_CODE + STEP))
-NEW_VERSION_NAME="$(version_major_minor).${NEW_VERSION_CODE}$(_version_get versionNameSuffix)"
+if [[ "$SUFFIX_SET" == true ]]; then EFFECTIVE_SUFFIX="$NEW_SUFFIX"; else EFFECTIVE_SUFFIX=$(_version_get versionNameSuffix); fi
+NEW_VERSION_NAME="$(version_major_minor).${NEW_VERSION_CODE}${EFFECTIVE_SUFFIX}"
 # The numeric version (no suffix): the desktop AppStream release and the .deb need it.
 NEW_VERSION_NUMERIC="$(version_major_minor).${NEW_VERSION_CODE}"
 echo "New version: $NEW_VERSION_NAME (code: $NEW_VERSION_CODE)"
@@ -77,6 +83,10 @@ fi
 PREVIOUS_BUMP=$(git log -1 --format=%H -G'^versionCode=' -- "$VERSION_FILE_REL")
 
 version_set_code "$NEW_VERSION_CODE"
+if [[ "$SUFFIX_SET" == true ]]; then
+    sed -i "s|^versionNameSuffix=.*|versionNameSuffix=${NEW_SUFFIX}|" "$VERSION_FILE_REL"
+    [[ "$(_version_get versionNameSuffix)" == "$NEW_SUFFIX" ]] || { echo -e "${RED}Error: could not set versionNameSuffix in $VERSION_FILE_REL${NC}"; git checkout -- "$VERSION_FILE_REL"; exit 1; }
+fi
 sed -i -E "s|<release version=\"[^\"]*\" date=\"[^\"]*\"|<release version=\"$NEW_VERSION_NUMERIC\" date=\"$(date +%F)\"|" "$METAINFO_REL"
 grep -q "<release version=\"$NEW_VERSION_NUMERIC\"" "$METAINFO_REL" || { echo -e "${RED}Error: release update failed in $METAINFO_REL${NC}"; git checkout -- "$VERSION_FILE_REL" "$METAINFO_REL"; exit 1; }
 

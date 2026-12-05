@@ -164,7 +164,64 @@ test_make_targets_map_to_scripts() {
     out=$(make -n -C "$REAL_REPO" github-release 2>&1)
     [[ "$out" == *"scripts/github-release.sh"* && "$out" != *"--beta"* && "$out" != *"--test"* ]] || return "$(fail "prod: $out")"
     out=$(make -n -C "$REAL_REPO" bump-version STEP=5 2>&1)
-    [[ "$out" == *"scripts/bump-version.sh --step 5"* ]] || return "$(fail "bump: $out")"
+    [[ "$out" == *"scripts/bump-version.sh --step 5"* && "$out" != *"--suffix"* ]] || return "$(fail "bump: $out")"
+    out=$(make -n -C "$REAL_REPO" bump-version SUFFIX= 2>&1)
+    [[ "$out" == *'--suffix ""'* ]] || return "$(fail "bump empty suffix: $out")"
+    out=$(make -n -C "$REAL_REPO" bump-version SUFFIX=-beta 2>&1)
+    [[ "$out" == *'--suffix "-beta"'* ]] || return "$(fail "bump beta suffix: $out")"
+}
+
+# Stable-cycle suffix rules.
+set_suffix() { (cd "$R" && sed -i "s/^versionNameSuffix=.*/versionNameSuffix=$1/" version.properties && git -c user.name=t -c user.email=t@t commit -qam "suffix '$1'"); }
+test_bump_suffix_empty() {
+    setup; bump --suffix "" > "$T/out" 2>&1 || return "$(fail "rc $? $(cat "$T/out")")"
+    grep -q '^versionNameSuffix=$' "$R/version.properties" || return "$(fail "suffix: $(cat "$R/version.properties")")"
+    [ "$(cd "$R" && git log -1 --format=%s)" = "Increment version to 6.0.101" ] || return "$(fail "subject: $(cd "$R" && git log -1 --format=%s)")"
+}
+test_bump_suffix_keep() {
+    setup; bump > /dev/null 2>&1 || return "$(fail "rc $?")"
+    grep -q '^versionNameSuffix=-beta$' "$R/version.properties" || return "$(fail "suffix changed")"
+}
+test_bump_suffix_set_beta() {
+    setup; set_suffix ""; bump --suffix -beta > "$T/out" 2>&1 || return "$(fail "rc $? $(cat "$T/out")")"
+    grep -q '^versionNameSuffix=-beta$' "$R/version.properties" || return "$(fail "suffix: $(cat "$R/version.properties")")"
+    [ "$(cd "$R" && git log -1 --format=%s)" = "Increment version to 6.0.101-beta" ] || return "$(fail "subject")"
+}
+test_bump_suffix_needs_value() {
+    setup; bump --suffix > /dev/null 2>&1 && return "$(fail "accepted --suffix without value")"; return 0
+}
+test_beta_release_empty_suffix() {
+    setup; set_suffix ""; bump > /dev/null 2>&1; SHA=$(cd "$R" && git rev-parse HEAD)
+    echo y | ghr --beta --commit "$SHA" > "$T/out" 2>&1 || return "$(fail "rc $? $(cat "$T/out")")"
+    [ "$(git -C "$T/origin.git" rev-parse 'beta-101^{commit}' 2>/dev/null)" = "$SHA" ] || return "$(fail "beta tag not pushed")"
+    grep -q 'GitHub beta release 6.0.101$' <(sed 's/\x1b\[[0-9;]*m//g' "$T/out") || return "$(fail "release name: $(cat "$T/out")")"
+}
+test_beta_refuses_other_suffix() {
+    setup; set_suffix "-rc"; bump > /dev/null 2>&1; SHA=$(cd "$R" && git rev-parse HEAD)
+    echo y | ghr --beta --commit "$SHA" > "$T/out" 2>&1 && return "$(fail "accepted -rc")"; return 0
+}
+test_production_after_beta_same_commit() {
+    setup; set_suffix ""; bump > /dev/null 2>&1; SHA=$(cd "$R" && git rev-parse HEAD)
+    echo y | ghr --beta --commit "$SHA" > "$T/out" 2>&1 || return "$(fail "beta rc $? $(cat "$T/out")")"
+    echo y | ghr --commit "$SHA" > "$T/out" 2>&1 || return "$(fail "prod rc $? $(cat "$T/out")")"
+    [ "$(git -C "$T/origin.git" rev-parse 'production-101^{commit}' 2>/dev/null)" = "$SHA" ] || return "$(fail "production tag")"
+    [ "$(git -C "$T/origin.git" rev-parse 'v6.0.101-fdroid^{commit}' 2>/dev/null)" = "$SHA" ] || return "$(fail "fdroid tag: $(cat "$T/out")")"
+    [ "$(cd "$R" && git cat-file -t v6.0.101-fdroid)" = tag ] || return "$(fail "fdroid tag not annotated")"
+}
+test_production_skips_existing_fdroid_tag() {
+    setup; set_suffix ""; bump > /dev/null 2>&1; SHA=$(cd "$R" && git rev-parse HEAD)
+    (cd "$R" && git tag -a v6.0.101-fdroid -m old "$SHA" && git push -q origin v6.0.101-fdroid 2>/dev/null)
+    echo y | ghr --commit "$SHA" > "$T/out" 2>&1 || return "$(fail "rc $? $(cat "$T/out")")"
+    grep -q 'fdroid.*already exists' "$T/out" || return "$(fail "no note: $(cat "$T/out")")"
+    git -C "$T/origin.git" rev-parse -q --verify production-101 > /dev/null || return "$(fail "no production tag")"
+}
+test_beta_does_not_push_fdroid_tag() {
+    setup; set_suffix ""; bump > /dev/null 2>&1; SHA=$(cd "$R" && git rev-parse HEAD)
+    echo y | ghr --beta --commit "$SHA" > "$T/out" 2>&1
+    [ -z "$(git -C "$T/origin.git" tag -l '*fdroid*')" ] || return "$(fail "fdroid tag on beta")"
+}
+test_store_line_already_published_by_beta() {
+    grep -q 'Store: production version already public (published by' "$REAL_REPO/scripts/github-release.sh" || return "$(fail "Store line missing")"
 }
 
 for t in $(declare -F | awk '{print $3}' | grep '^test_'); do

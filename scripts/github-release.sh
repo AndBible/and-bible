@@ -7,7 +7,9 @@
 # Usage: scripts/github-release.sh [--beta | --test] [--commit <sha>] [--dry-run]
 #   (make github-release | github-release-beta | github-release-test [COMMIT=<sha>] [DRY_RUN=1])
 #   (no kind) production release, tag production-<versionCode>; needs an empty versionNameSuffix at the commit
-#   --beta    public beta, tag beta-<versionCode>; needs versionNameSuffix=-beta at the commit
+#             Also pushes the F-Droid tag v<versionName>-fdroid at the same commit (skipped if it exists).
+#   --beta    public beta, tag beta-<versionCode>; needs versionNameSuffix=-beta (beta cycle) or empty (stable cycle,
+#             the same commit is later tagged production-<versionCode>) at the commit
 #   --test    developer-only test build, tag test-<versionCode> (CI labels it -test); pushed without asking
 #   --commit  the commit to tag: the one the internal release built (its summary prints the command). Default: the
 #             commit of the local tag internal-<versionCode> that release-internal.sh sets, versionCode read at HEAD.
@@ -146,7 +148,7 @@ approve_workflow_deployments() (
 # Args: tag, commit, push time (UTC), timeout seconds (default 1800), poll interval (default 30).
 report_store_result() (
     local tag="$1" commit="$2" pushed_at="$3" timeout="${4:-1800}" interval="${5:-30}"
-    local target kind="" run_id="" state="" url="https://github.com/AndBible/and-bible/actions/workflows/desktop.yml"
+    local target kind="" run_id="" published_by="" state="" url="https://github.com/AndBible/and-bible/actions/workflows/desktop.yml"
     local partner_center="https://partner.microsoft.com/dashboard/products/9MZ52K1LQRBZ/overview"
     local deadline=$((SECONDS + timeout))
     case "$tag" in
@@ -165,7 +167,13 @@ report_store_result() (
                 --jq '.jobs[] | select(.name == "windows-store") | "\(.status) \(.conclusion)"' 2>/dev/null || true)
             case "$state" in
                 "completed success")
-                    if [[ "$kind" == beta ]]; then
+                    # Task 3's windows-store job marks a version the beta tag already made public with a step named
+                    # "Already published by beta-<n>"; there is no submission to review then.
+                    published_by=$(gh api --method GET "repos/{owner}/{repo}/actions/runs/$run_id/jobs" \
+                        --jq '.jobs[] | select(.name == "windows-store") | .steps[] | select((.name | ascii_downcase | startswith("already published by beta-")) and .conclusion == "success") | .name | ascii_downcase | ltrimstr("already published by ")' 2>/dev/null | head -n 1 || true)
+                    if [[ "$kind" == production && -n "$published_by" ]]; then
+                        echo "Store: production version already public (published by $published_by)"
+                    elif [[ "$kind" == beta ]]; then
                         # Unset means flight, as in the workflow; an unreadable variable keeps the neutral line.
                         if target=$(gh variable get WINDOWS_STORE_BETA_TARGET --env "And Bible Builds" 2>/dev/null); then
                             case "${target:-flight}" in
@@ -260,7 +268,7 @@ CODE=$(prop_at "$COMMIT" versionCode) || die "no versionCode at ${COMMIT:0:10}"
 MM=$(prop_at "$COMMIT" versionMajorMinor) || die "no versionMajorMinor at ${COMMIT:0:10}"
 SUFFIX=$(prop_at "$COMMIT" versionNameSuffix || true)
 case "$KIND" in
-    beta) [[ "$SUFFIX" == -beta ]] || die "a beta release needs versionNameSuffix=-beta at ${COMMIT:0:10} (found '$SUFFIX')" ;;
+    beta) [[ "$SUFFIX" == -beta || -z "$SUFFIX" ]] || die "a beta release needs versionNameSuffix=-beta or an empty one at ${COMMIT:0:10} (found '$SUFFIX')" ;;
     production) [[ -z "$SUFFIX" ]] || die "a production release needs an empty versionNameSuffix at ${COMMIT:0:10} (found '$SUFFIX'); use --beta or --test" ;;
 esac
 git cat-file -e "$COMMIT:$CHANGELOG_DIR/$CODE.txt" 2>/dev/null || die "no changelog $CHANGELOG_DIR/$CODE.txt at ${COMMIT:0:10}"
@@ -283,6 +291,11 @@ else
     echo -e "${YELLOW}Warning: could not list the tags of $REMOTE; the push will tell.${NC}"
 fi
 
+# Production also publishes the F-Droid tag (the same name `make fdroid-release` creates), so it is not a host step of
+# its own; `make fdroid-release` stays for re-tagging.
+FDROID_TAG=""
+[[ "$KIND" != production ]] || FDROID_TAG="v$RELEASE_NAME-fdroid"
+
 echo -e "${GREEN}GitHub $KIND release $RELEASE_NAME${NC}"
 echo "  commit:    $(git log -1 --format='%h %s' "$COMMIT")"
 echo "  tag:       $TAG_NAME"
@@ -294,6 +307,7 @@ git show "$COMMIT:$CHANGELOG_DIR/$CODE.txt"
 echo "=========================="
 if [[ "$DRY" == true ]]; then
     echo "[dry-run] git tag -a $TAG_NAME ${COMMIT:0:10}; git push $REMOTE; git push $REMOTE $TAG_NAME"
+    [[ -z "$FDROID_TAG" ]] || echo "[dry-run] git tag -a $FDROID_TAG ${COMMIT:0:10}; git push $REMOTE $FDROID_TAG (unless it exists)"
     exit 0
 fi
 
@@ -312,6 +326,15 @@ retry_command "Push to GitHub" git push "$REMOTE"
 TAG_PUSHED_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 retry_command "Push tag to GitHub" git push "$REMOTE" "$TAG_NAME"
 echo -e "${GREEN}✓ Branch and tag pushed${NC}"
+if [[ -n "$FDROID_TAG" ]]; then
+    if git rev-parse --verify --quiet "refs/tags/$FDROID_TAG" >/dev/null || [[ -n "$(git ls-remote --tags "$REMOTE" "refs/tags/$FDROID_TAG" 2>/dev/null)" ]]; then
+        echo -e "${YELLOW}Note: F-Droid tag $FDROID_TAG already exists; not touched (make fdroid-release re-tags).${NC}"
+    else
+        git tag -a "$FDROID_TAG" -m "F-Droid release $RELEASE_NAME" "$COMMIT"
+        retry_command "Push F-Droid tag to GitHub" git push "$REMOTE" "$FDROID_TAG"
+        echo -e "${GREEN}✓ F-Droid tag $FDROID_TAG pushed${NC}"
+    fi
+fi
 
 # 5. Approve the deployments the tag's CI runs wait for (environment "And Bible Builds" needs approval). The Desktop
 # workflow's windows-sign job (SignPath) asks only after the ~20 minute Windows build, so its waiter runs in the

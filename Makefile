@@ -5,10 +5,10 @@ TMP:=$(shell mktemp -d)
 # 3. on the host, after testing: make github-release-beta | github-release | github-release-test COMMIT=<sha>
 #    (tags the tested commit, pushes, approves CI; release-internal's summary prints the exact line).
 # Version code step; e.g. `make bump-version STEP=100` leaves a gap
-# of version codes free for current-stable bug-fix releases.
+# of version codes free for current-stable bug-fix releases. SUFFIX=<value> sets versionNameSuffix (SUFFIX= empties it).
 STEP ?= 1
 bump-version:
-	./scripts/bump-version.sh --step $(STEP) $(if $(YES),--yes,)
+	./scripts/bump-version.sh --step $(STEP) $(if $(filter-out undefined,$(origin SUFFIX)),--suffix "$(SUFFIX)",) $(if $(YES),--yes,)
 GITHUB_RELEASE_ARGS = $(if $(COMMIT),--commit $(COMMIT),) $(if $(DRY_RUN),--dry-run,)
 github-release:
 	./scripts/github-release.sh $(GITHUB_RELEASE_ARGS)
