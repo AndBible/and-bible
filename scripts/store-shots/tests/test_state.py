@@ -41,11 +41,11 @@ def record_all(state, shots, skip=()):
 
 
 def test_store_path_layout():
-    assert store_path(TARGETS["play-seven"], locale_for("iw"), 2) == Path("android/iw-IL/seven-inch/02.png")
-    assert store_path(TARGETS["play-phone"], locale_for("en"), 10) == Path("android/en-US/phone/10.png")
-    assert store_path(TARGETS["ios-iphone-69"], locale_for("zh-rCN"), 1) == Path("ios/zh-Hans/iphone-6.9/01.png")
-    assert store_path(TARGETS["ios-iphone-65"], locale_for("en"), 3) == Path("ios/en-US/iphone-6.5/03.png")
-    assert store_path(TARGETS["ios-ipad-13"], locale_for("de"), 1) == Path("ios/de-DE/ipad-13/01.png")
+    assert store_path(TARGETS["play-seven"], locale_for("iw"), 2) == Path("android/iw-IL/seven-inch/02.jpg")
+    assert store_path(TARGETS["play-phone"], locale_for("en"), 10) == Path("android/en-US/phone/10.jpg")
+    assert store_path(TARGETS["ios-iphone-69"], locale_for("zh-rCN"), 1) == Path("ios/zh-Hans/iphone-6.9/01.jpg")
+    assert store_path(TARGETS["ios-iphone-65"], locale_for("en"), 3) == Path("ios/en-US/iphone-6.5/03.jpg")
+    assert store_path(TARGETS["ios-ipad-13"], locale_for("de"), 1) == Path("ios/de-DE/ipad-13/01.jpg")
     assert store_path(TARGETS["web-mac"], locale_for("en"), 2) == Path("website/mac/02.webp")
     assert store_path(TARGETS["web-phone"], locale_for("en"), 1) == Path("website/phone/01.webp")
 
@@ -101,8 +101,8 @@ def test_promote_replaces_folder_in_manifest_order(tmp_path):
     record_all(state, SHOTS)
     assert state.promote(SHOTS, dest) is True
     phone = sorted(p.name for p in (dest / "android/en-US/phone").iterdir())
-    assert phone == ["01.png", "02.png", "03.png", "04.png", "05.png"]
-    assert (dest / "android/en-US/seven-inch/03.png").read_bytes() == state.framed_path("play-seven", "s3").read_bytes()
+    assert phone == ["01.jpg", "02.jpg", "03.jpg", "04.jpg", "05.jpg"]  # the stale PNG is gone too
+    assert (dest / "android/en-US/seven-inch/03.jpg").read_bytes() == state.framed_path("play-seven", "s3").read_bytes()
     assert not list(dest.rglob("*.tmp*")) and not list(dest.rglob("*.old"))
 
 
@@ -111,8 +111,8 @@ def test_index_is_position_among_target_shots(tmp_path):
     state = RunState(tmp_path / "work", "iw")
     record_all(state, shots)
     assert state.promote(shots, tmp_path / "store") is True
-    assert (tmp_path / "store/android/iw-IL/phone/02.png").read_bytes() == state.framed_path("play-phone", "d").read_bytes()
-    assert (tmp_path / "store/android/iw-IL/seven-inch/02.png").read_bytes() == state.framed_path("play-seven", "c").read_bytes()
+    assert (tmp_path / "store/android/iw-IL/phone/02.jpg").read_bytes() == state.framed_path("play-phone", "d").read_bytes()
+    assert (tmp_path / "store/android/iw-IL/seven-inch/02.jpg").read_bytes() == state.framed_path("play-seven", "c").read_bytes()
 
 
 def test_cli_frame_status_promote_roundtrip(tmp_path, monkeypatch):
@@ -131,7 +131,7 @@ def test_cli_frame_status_promote_roundtrip(tmp_path, monkeypatch):
         Image.new("RGB", TARGETS["play-phone"].raw_size, (200, 200, 200)).save(raw)
         state.record(sid, "play-phone", raw)
     framed, skipped = frame_platform(state, shots, load_captions("en", sub), "android")
-    assert [p.name for p in framed] == ["bookmarks-labels.png", "map.png"]
+    assert [p.name for p in framed] == ["bookmarks-labels.jpg", "map.jpg"]
     assert ("strongs-parallel", "play-phone") in skipped
     assert cli.main(["status", "--lang", "en"]) == 1
     assert cli.main(["promote", "--lang", "en", "--dest", str(tmp_path / "out")]) == 1
@@ -150,7 +150,7 @@ def test_promote_skips_targets_without_a_listing(tmp_path):
         framed_png(state, "play-phone", s.id)
     assert state.promote(shots, tmp_path / "store") is True
     assert state.skipped_targets == ["ios-iphone-69"]
-    assert (tmp_path / "store/android/ar/phone/02.png").exists()
+    assert (tmp_path / "store/android/ar/phone/02.jpg").exists()
     assert not (tmp_path / "store/ios").exists()
 
 

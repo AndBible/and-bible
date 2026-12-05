@@ -1,4 +1,5 @@
-"""Framing: warm background, caption band at the top, device frame holding the screenshot."""
+"""Framing: the tutorial videos' paper ground (style/style.yaml), caption band at the top, device frame
+holding the screenshot."""
 from __future__ import annotations
 
 import os
@@ -15,7 +16,7 @@ from .locales import locale_for
 from .targets import Target
 from .validate import validate_raw
 
-CAPTION_COLOR = "#2b1600"
+JPEG_QUALITY = 92  # with 4:4:4 chroma: UI text stays crisp at about a tenth of the PNG size
 _REPO = Path(__file__).resolve().parents[3]
 
 
@@ -139,6 +140,16 @@ def draw_caption_lines(draw: ImageDraw.ImageDraw, lines: list[str], lang: str, s
 
 
 @lru_cache(maxsize=None)
+def style_tokens(style: Path) -> dict:
+    """Colours and background files written by style/make_style.py (from the videos' base.css)."""
+    return yaml.safe_load((style / "style.yaml").read_text())
+
+
+def _rgb(hex_colour: str) -> tuple[int, int, int]:
+    return tuple(int(hex_colour[i:i + 2], 16) for i in (1, 3, 5))
+
+
+@lru_cache(maxsize=None)
 def _frames_config(style: Path) -> dict:
     return yaml.safe_load((style / "frames.yaml").read_text())
 
@@ -167,11 +178,14 @@ def frame_shot(raw: Path, target: Target, caption: str, lang: str, out: Path) ->
     pad = round(max_font * 0.55)
     band = round(pad + 2 * max_font * 1.22 + pad * 0.3)
 
-    canvas = _cover(Image.open(style / "background.png").convert("RGB"), (W, H))
+    tokens = style_tokens(style)
+    orientation = "portrait" if H > W else "landscape"
+    with Image.open(style / tokens["background"][orientation]) as bg:
+        canvas = _cover(bg.convert("RGB"), (W, H))
     draw = ImageDraw.Draw(canvas)
     block = size * 1.22 * (len(lines) - 1) + size
     y = pad + (2 * max_font * 1.22 - block) / 2
-    draw_caption_lines(draw, lines, lang, size, box, y, CAPTION_COLOR, x0=margin)
+    draw_caption_lines(draw, lines, lang, size, box, y, _rgb(tokens["caption_ink"]), x0=margin)
 
     cfg = _frames_config(style)[target.frame]
     fw, fh = cfg["size"]
@@ -198,17 +212,27 @@ def frame_shot(raw: Path, target: Target, caption: str, lang: str, out: Path) ->
 
     x = (W - dw) // 2
     top = band
+    # the videos' warm drop shadow (0 30px 70px rgb(shadow-ink / 28-30%) at 1080p)
+    opacity = tokens["shadow"]["opacity"]
     shadow = Image.new("L", canvas.size, 0)
-    shadow.paste(device.getchannel("A").point(lambda a: a * 0.35), (x, top + round(dh * 0.012)))
-    shadow = shadow.filter(ImageFilter.GaussianBlur(max(4, W * 0.012)))
-    canvas.paste(Image.new("RGB", canvas.size, (70, 30, 0)), (0, 0), shadow)
+    shadow.paste(device.getchannel("A").point(lambda a: a * opacity), (x, top + round(short * 0.028)))
+    shadow = shadow.filter(ImageFilter.GaussianBlur(max(4, short * 0.03)))
+    canvas.paste(Image.new("RGB", canvas.size, _rgb(tokens["shadow"]["ink"])), (0, 0), shadow)
     canvas.paste(device, (x, top), device)
 
     out.parent.mkdir(parents=True, exist_ok=True)
     tmp = out.with_name(out.name + ".tmp" + out.suffix)
-    if out.suffix.lower() == ".webp":
-        canvas.save(tmp, quality=90, method=6)
-    else:
-        canvas.save(tmp, optimize=True)
+    save_image(canvas, tmp)
     tmp.replace(out)
     return out
+
+
+def save_image(img: Image.Image, path: Path, jpeg_quality: int = JPEG_QUALITY) -> None:
+    """Saves by extension: JPEG (4:4:4 chroma, optimised Huffman tables), WebP or PNG."""
+    suffix = Path(path).suffix.lower()
+    if suffix == ".webp":
+        img.save(path, "WEBP", quality=90, method=6)
+    elif suffix in (".jpg", ".jpeg"):
+        img.save(path, "JPEG", quality=jpeg_quality, subsampling=0, optimize=True)
+    else:
+        img.save(path, "PNG", optimize=True)
