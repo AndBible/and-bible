@@ -29,8 +29,9 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import net.bible.service.common.DisplayColorMode
+import net.bible.sharedui.theme.LocalDisplayColorMode
 import net.bible.sharedui.theme.LocalIsDarkTheme
-import net.bible.sharedui.theme.isPureMonochrome
 import net.bible.sharedui.theme.monoInk
 import net.bible.sharedui.theme.monoPaper
 import androidx.compose.foundation.layout.Arrangement
@@ -265,8 +266,11 @@ fun WindowTabBar(
     }
 }
 
-/** Fill opacity of the corner dock behind the rail buttons (colour modes only; ink modes are opaque). */
+/** Fill opacity of the corner dock behind the rail buttons (NORMAL mode only; ink and BW modes are opaque). */
 internal const val RailDockAlpha = 0.9f
+
+/** Opacity of the dock's outline (`outlineVariant`) in the colour modes; ink and BW outlines are solid. */
+internal const val RailDockOutlineAlpha = 0.7f
 
 /** Outer radius of the dock's single rounded (top-start) corner. */
 private val RailDockCornerRadius = 18.dp
@@ -280,10 +284,11 @@ private val RailDockCornerRadius = 18.dp
 @Composable
 private fun cornerDockModifier(): Modifier {
     val colors = MaterialTheme.colorScheme
-    val ink = isPureMonochrome()
+    val mode = LocalDisplayColorMode.current
+    val ink = mode.isInkBase || mode == DisplayColorMode.BW
     val dark = LocalIsDarkTheme.current
     val fill: Color = if (ink) monoPaper(dark) else colors.surfaceContainerHigh.copy(alpha = RailDockAlpha)
-    val line: Color = if (ink) monoInk(dark) else colors.outlineVariant.copy(alpha = 0.7f)
+    val line: Color = if (ink) monoInk(dark) else colors.outlineVariant.copy(alpha = RailDockOutlineAlpha)
     val shape = RoundedCornerShape(topStart = RailDockCornerRadius)
     return Modifier.clip(shape)
         .background(fill)
