@@ -75,6 +75,11 @@ test_beta_already_in_group_is_pass() {
     [ "$RC" = 0 ] || return "$(fail "rc=$RC")"
     [ "$(cat "$T/stdout")" = "already in Public AndBible IOS Beta" ] || return "$(fail "out: $(cat "$T/stdout")")"
 }
+test_beta_rerun_retry_prints_result_line() {
+    STUB_JSON_builds="$BUILDS" STUB_JSON_beta='{"already":false,"review":"WAITING_FOR_BETA_REVIEW"}' run beta 1300 --whats-new "$T/notes.txt"
+    [ "$RC" = 0 ] || return "$(fail "rc=$RC")"
+    case "$(cat "$T/stdout")" in "beta 6.0.1300 "*" review=WAITING_FOR_BETA_REVIEW") ;; *) return "$(fail "$(cat "$T/stdout")")" ;; esac
+}
 test_beta_needs_notes_file() {
     STUB_JSON_builds="$BUILDS" run beta 1300 --whats-new "$T/nope.txt"
     [ "$RC" != 0 ] || return "$(fail "missing notes accepted")"

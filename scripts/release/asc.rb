@@ -68,10 +68,30 @@ rescue StandardError => e
   'unknown'
 end
 
+# Submits the build for beta app review. Only "already submitted" is tolerated; anything else lands in result.
+def submit_beta_review(build, result)
+  build.post_beta_app_review_submission
+rescue StandardError => e
+  if already_submitted_error?(e)
+    warn "beta review submission: #{e.message}"
+  else
+    result[:submission_error] = e.message
+  end
+end
+
 def beta(app, version, build_number, group_name, notes_file)
   build = find_build(app, version, build_number)
   group = app.get_beta_groups.find { |g| g.name == group_name } || fail!("no beta group '#{group_name}'")
-  return { already: true, review: beta_review_state(build) } if group.fetch_builds.any? { |b| b.id == build.id }
+  if group.fetch_builds.any? { |b| b.id == build.id }
+    state = beta_review_state(build)
+    # Rerun after a failed review submission: in the group but never submitted -> submit again. Other states: nothing to do.
+    return { already: true, review: state } unless state == 'READY_FOR_BETA_SUBMISSION'
+
+    result = { already: false }
+    submit_beta_review(build, result)
+    result[:review] = beta_review_state(build)
+    return result
+  end
 
   notes = File.read(notes_file).strip
   loc = build.get_beta_build_localizations.find { |l| l.locale == 'en-US' }
@@ -82,16 +102,7 @@ def beta(app, version, build_number, group_name, notes_file)
   end
   build.add_beta_groups(beta_groups: [group])
   result = { already: false }
-  begin
-    build.post_beta_app_review_submission
-  rescue StandardError => e
-    # Only "already submitted" is fine; anything else is reported (asc.sh fails on it).
-    if already_submitted_error?(e)
-      warn "beta review submission: #{e.message}"
-    else
-      result[:submission_error] = e.message
-    end
-  end
+  submit_beta_review(build, result)
   result[:review] = beta_review_state(build)
   result
 end

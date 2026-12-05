@@ -44,7 +44,7 @@ CANNED = {
   post_beta_build_localizations: ->(**) { resp(res('betaBuildLocalizations', 'l2', 'locale' => 'en-US')) },
   add_beta_groups_to_build: ->(**) { resp([]) },
   post_beta_app_review_submissions: ->(**) { $sc[:sub_error] ? raise($sc[:sub_error]) : resp(res('betaAppReviewSubmissions', 's1')) },
-  get_build_beta_details: ->(**) { $sc[:details_fail] ? raise('boom') : resp([res('buildBetaDetails', 'd1', 'externalBuildState' => 'WAITING_FOR_BETA_REVIEW')]) },
+  get_build_beta_details: ->(**) { $sc[:details_fail] ? raise('boom') : resp([res('buildBetaDetails', 'd1', 'externalBuildState' => $sc[:ext_state] || 'WAITING_FOR_BETA_REVIEW')]) },
   get_app_store_versions: ->(**) { resp($sc[:version] ? [res('appStoreVersions', 'v1', 'versionString' => '6.0.1300', 'appStoreState' => $sc[:version])] : []) },
   post_app_store_version: ->(**) { resp(res('appStoreVersions', 'v2', 'versionString' => '6.0.1300', 'appStoreState' => 'PREPARE_FOR_SUBMISSION')) },
   get_app_store_version_localizations: ->(**) { resp([res('appStoreVersionLocalizations', 'vl1', 'locale' => 'en-US')]) },
@@ -164,6 +164,20 @@ Dir.mktmpdir do |dir|
   $sc = { in_group: true }
   check(run(beta)[:already] == true, 'beta: already in group')
   check(called(:patch_beta_build_localizations).empty?, 'beta: nothing changed when already in group')
+  check(called(:post_beta_app_review_submissions).empty?, 'beta: no review submission when already waiting for review')
+  %w[WAITING_FOR_BETA_REVIEW IN_BETA_TESTING].each do |st|
+    $sc = { in_group: true, ext_state: st }
+    r = run(beta)
+    check(r == { already: true, review: st } && called(:post_beta_app_review_submissions).empty?, "beta: #{st} in group is nothing to do: #{r.inspect}")
+  end
+  # Rerun after a failed review submission: in the group but still READY_FOR_BETA_SUBMISSION -> submit again.
+  $sc = { in_group: true, ext_state: 'READY_FOR_BETA_SUBMISSION' }
+  r = run(beta)
+  check(called(:post_beta_app_review_submissions).size == 1, 'beta rerun: review submission retried')
+  check(r[:already] == false && r[:review] == 'READY_FOR_BETA_SUBMISSION' && !r.key?(:submission_error), "beta rerun: #{r.inspect}")
+  check(called(:patch_beta_build_localizations).empty? && called(:add_beta_groups_to_build).empty?, 'beta rerun: group and notes untouched')
+  $sc = { in_group: true, ext_state: 'READY_FOR_BETA_SUBMISSION', sub_error: 'still broken' }
+  check(run(beta)[:submission_error] == 'still broken', 'beta rerun: failing retry is reported')
 
   # production: new version, listing, screenshots, build, release type, review detail, submission
   prod = ['production', '--version', '6.0.1300', '--build', '2026.1205.71047', '--release-type', 'MANUAL', '--metadata', meta,
