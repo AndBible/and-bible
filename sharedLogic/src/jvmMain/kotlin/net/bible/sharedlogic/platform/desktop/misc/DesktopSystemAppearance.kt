@@ -32,7 +32,8 @@ class PollingSystemAppearance(
 
     override fun isDark(): Boolean = try {
         read()
-    } catch (e: Exception) {
+    } catch (e: Throwable) {
+        // skiko's native layer can fail with UnsatisfiedLinkError / ExceptionInInitializerError; fall back to light.
         false
     }
 
@@ -65,7 +66,7 @@ class PollingSystemAppearance(
                         // One failing listener must not end the watch for the others.
                         try {
                             listener()
-                        } catch (e: Exception) {
+                        } catch (e: Throwable) {
                             System.err.println("System appearance listener failed: $e")
                         }
                     }

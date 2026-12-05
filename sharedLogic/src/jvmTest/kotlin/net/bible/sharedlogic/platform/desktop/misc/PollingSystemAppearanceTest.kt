@@ -27,17 +27,40 @@ class PollingSystemAppearanceTest {
         assertEquals(false, PollingSystemAppearance(read = { error("no native") }).isDark())
     }
 
+    @Test fun aNativeLinkageErrorInTheReadCountsAsLight() {
+        assertEquals(false, PollingSystemAppearance(read = { throw UnsatisfiedLinkError("skiko") }).isDark())
+        assertEquals(false, PollingSystemAppearance(read = { throw ExceptionInInitializerError("skiko") }).isDark())
+    }
+
+    @Test fun aListenerThrowingAnErrorKeepsThePollerAlive() {
+        val dark = java.util.concurrent.atomic.AtomicBoolean(false)
+        val appearance = PollingSystemAppearance(read = { dark.get() }, intervalMs = 10)
+        val darkSeen = CountDownLatch(1)
+        val lightSeen = CountDownLatch(1)
+        val stopBad = appearance.observe { throw NoClassDefFoundError("listener") }
+        val stopGood = appearance.observe { if (appearance.isDark()) darkSeen.countDown() else lightSeen.countDown() }
+        try {
+            dark.set(true)
+            assertTrue(darkSeen.await(5, TimeUnit.SECONDS), "the dark flip reaches the good listener")
+            dark.set(false)
+            assertTrue(lightSeen.await(5, TimeUnit.SECONDS), "the poller survived the Error and reports the next flip")
+        } finally {
+            stopBad(); stopGood()
+        }
+    }
+
     @Test fun aThrowingListenerDoesNotEndTheWatchForTheOthers() {
         val dark = java.util.concurrent.atomic.AtomicBoolean(false)
         val appearance = PollingSystemAppearance(read = { dark.get() }, intervalMs = 10)
-        val seen = CountDownLatch(2)
+        val darkSeen = CountDownLatch(1)
+        val lightSeen = CountDownLatch(1)
         val stopBad = appearance.observe { error("listener bug") }
-        val stopGood = appearance.observe { seen.countDown() }
+        val stopGood = appearance.observe { if (appearance.isDark()) darkSeen.countDown() else lightSeen.countDown() }
         try {
             dark.set(true)
-            Thread.sleep(100)
+            assertTrue(darkSeen.await(5, TimeUnit.SECONDS), "the dark flip reaches the good listener")
             dark.set(false)
-            assertTrue(seen.await(5, TimeUnit.SECONDS), "both flips reach the good listener")
+            assertTrue(lightSeen.await(5, TimeUnit.SECONDS), "the light flip reaches it too")
         } finally {
             stopBad(); stopGood()
         }

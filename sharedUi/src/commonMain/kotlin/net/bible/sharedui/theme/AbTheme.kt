@@ -48,11 +48,6 @@ val LocalIsDarkTheme = staticCompositionLocalOf { false }
 @kotlin.native.HiddenFromObjC
 val LocalUseSystemColors = staticCompositionLocalOf { false }
 
-/** The user's "Use the exact workspace color" opt-in (#4260), as passed to [AbTheme]. */
-@OptIn(kotlin.experimental.ExperimentalObjCRefinement::class)
-@kotlin.native.HiddenFromObjC
-val LocalExactWorkspaceColor = staticCompositionLocalOf { false }
-
 /**
  * Whether the host already disables Compose motion through its recomposer (Android, including goldens).
  * Set `true` only when the host's recomposer context carries the app motion-duration scale (Android's
@@ -115,7 +110,6 @@ fun AbTheme(
         LocalDisplayColorMode provides colorMode,
         LocalIsDarkTheme provides darkTheme,
         LocalUseSystemColors provides useSystemColors,
-        LocalExactWorkspaceColor provides exactWorkspaceColor,
     ) {
         MaterialTheme(colorScheme = scheme) {
             if (mono) {

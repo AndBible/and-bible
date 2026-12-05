@@ -18,6 +18,7 @@
 package net.bible.sharedui.reading
 
 import net.bible.sharedui.theme.isPureMonochrome
+import net.bible.sharedui.theme.readableSecondaryColor
 import net.bible.sharedui.theme.LocalAbColors
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.material3.MenuDefaults
@@ -363,7 +364,7 @@ fun ReadingToolbar(
     val onContainer = if (mono) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onPrimaryContainer
     // The document title is the content colour at reduced alpha (no "variant" token pairs with
     // primaryContainer); in pure monochrome it stays the plain content colour.
-    val documentTitleColor = if (mono) onContainer else onContainer.copy(alpha = 0.75f)
+    val documentTitleColor = if (mono) onContainer else readableSecondaryColor(onContainer, container, 0.75f)
     // A/B batch 3 F1: tell the host what colour sits under the status bar so it can set
     // statusBarColor (API < 35) and the icon appearance (all API levels). fillWindowBackground is
     // false because the background modifier below already paints the strip on API 35+.
