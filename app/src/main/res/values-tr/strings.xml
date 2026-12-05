@@ -2,6 +2,14 @@
 <resources>
   <string name="desktop_webview2_startup_error">AndBible, Kutsal Kitap metnini görüntülemek için gereken WebView2\'yi başlatamadı. Microsoft Edge WebView2 Evergreen Runtime\'ı şuradan yükleyin veya onarın:\n%1$s\n\nAyrıntılar günlük dosyasındadır:\n%2$s</string>
   <string name="desktop_webview2_graphics_error">AndBible\'ın WebView2 ile Kutsal Kitap metnini görüntülemesi için Direct3D grafikleri gerekir. Geçerli grafik oluşturucu: %1$s. Grafik sürücünüzü ve Direct3D desteğini kontrol edin.\n\nAyrıntılar günlük dosyasındadır:\n%2$s</string>
+  <string name="desktop_webview2_no_direct3d_adapter">AndBible, Kutsal Kitap metnini WebView2 ile görüntülemek için Direct3D 12 grafiği gerektirir, ancak bu bilgisayarın grafik bağdaştırıcılarının hiçbiri bunun için kullanılamıyor: %1$s. Daha yeni bir grafik sürücüsü yardımcı olabilir.\n\nAyrıntılar günlük dosyasında:\n%2$s</string>
+  <string name="desktop_ui_scale_title">Arayüz ölçeği</string>
+  <string name="desktop_ui_scale_percent">%%%d</string>
+  <string name="desktop_ui_scale_current_value">Geçerli değer: %s</string>
+  <string name="desktop_ui_scale_effective">%%%1$d (bu oturum: %%%2$d)</string>
+  <string name="desktop_ui_scale_overridden">%%%d (bu oturum için geçersiz kılındı)</string>
+  <string name="desktop_ui_scale_overridden_effective">%%%1$d (bu oturum için geçersiz kılındı: %%%2$d)</string>
+  <string name="desktop_ui_scale_summary">Otomatik arayüz ölçeğini ayarlayın. Yeniden başlatma gerekir. Kutsal Kitap metin boyutu ayrıca ayarlanır.</string>
   <string name="desktop_update_setting_title">Güncellemeleri denetle</string>
   <string name="desktop_update_interval_daily">Günlük</string>
   <string name="desktop_update_interval_weekly">Haftalık</string>
@@ -17,6 +25,7 @@
   <string name="desktop_update_available_title">Yeni sürüm mevcut</string>
   <string name="desktop_update_available_message">AndBible %1$s mevcut. Sizdeki sürüm: %2$s.</string>
   <string name="desktop_update_download">İndir</string>
+  <string name="desktop_update_whats_new">Yenilikler</string>
   <string name="desktop_update_snooze_day">Yarın hatırlat</string>
   <string name="desktop_update_snooze_week">Bir hafta sonra hatırlat</string>
   <string name="desktop_update_snooze_month">Bir ay sonra hatırlat</string>
@@ -163,6 +172,8 @@
   <string name="prefs_display_color_mode_summary">Renklerin nasıl görüntüleneceğini seçin. Tek renkli mod yalnızca siyah ve beyaz kullanır, e-mürekkep ekranlar içindir; vurgulanan yer imleri kalın gösterilir. Renkli e-mürekkep, Tek renkli moda benzer ancak yer imi vurgu ve altı çizili renklerini korur — renkli e-mürekkep ekranlar için.</string>
   <string name="prefs_use_system_colors_title">Sistem renklerini kullan (Material You)</string>
   <string name="prefs_use_system_colors_summary">Duvar kağıdınızın renklerini izleyin. Çalışma alanı rengi ve e-ink renk modları yine de önceliklidir.</string>
+  <string name="prefs_exact_workspace_color_title">Çalışma alanının tam rengini kullan</string>
+  <string name="prefs_exact_workspace_color_summary">Okuma araç çubuğu ve etkin pencere düğmeleri, çalışma alanı rengini ondan türetilen daha yumuşak bir ton yerine tam olarak seçtiğiniz gibi gösterir.</string>
   <string name="prefs_display_color_mode_normal">Normal</string>
   <string name="prefs_display_color_mode_bw">Siyah beyaz</string>
   <string name="prefs_display_color_mode_monochrome">Tek renkli</string>
@@ -402,6 +413,7 @@
   <string name="chooce_language_hint">Dil</string>
   <string name="one_more_back_press">Uygulamayı kapatmak için tekrar geriye basın</string>
   <string name="document_filter_results">%d belge</string>
+  <string name="document_not_in_any_repository">%1$s hiçbir depoda yok. Elle kurulması gerekebilir veya Belge eşitlemeyi deneyin.</string>
   <string name="activity_show_all">Tümünü göster (%1$d)</string>
   <string name="activity_failed_badge">%1$d başarısız</string>
   <string name="activity_attention_badge">%1$d dikkat gerektiriyor</string>
@@ -581,12 +593,14 @@
   <string name="conf_change_chapter">Bölüm değişiklikler</string>
   <string name="conf_change_title">Başlıklar</string>
   <string name="conf_speak_footnotes">Dipnotlar</string>
+  <string name="speak_links">Bağlantıları ve Kutsal Kitap referanslarını oku</string>
   <string name="conf_speak_sleep_timer">Uyku süresi ayarla</string>
   <string name="sleep_timer_title">Uyku süre dakika</string>
   <string name="sleep_timer_set">Uygu süresi ayarlandı. Ölçer: %d dakika</string>
   <string name="sleep_timer_started">Uyku süre başlatıldı, %d dakika</string>
   <string name="sleep_timer_active_at">Uyku süre: %s dakika kaldı.</string>
   <string name="speak_next">Sonraki</string>
+  <string name="speak_close_bar">Sesli okuma çubuğunu kapat</string>
   <string name="speak_previous">Önceki</string>
   <string name="widget_play">Oynat</string>
   <string name="widget_toggle_sleep_timer">Uygu süre ayarlayıcı değiştir</string>
@@ -1287,6 +1301,9 @@
   <string name="strongs_hidden_links">Gizli Bağlantılar</string>
   <string name="verse_tip">Kısmi veya çok sayıda ayet seçmek için İncil metnine uzun basabilirsiniz.</string>
   <string name="labels_search_hint">Ara</string>
+  <string name="label_assign_edit_labels">Etiketleri düzenle</string>
+  <string name="label_assign_filter_favourites">Favoriler</string>
+  <string name="label_assign_filter_auto_assign">Otomatik atama</string>
   <string name="search_mode_name_start">Ad (baştan)</string>
   <string name="search_mode_name_contains">Ad (içeren)</string>
   <string name="search_mode_content">İçerik</string>
@@ -1396,6 +1413,7 @@
   <string name="google_drive_signin_incomplete">Oturum açma tamamlanmadı. Bu sekmeyi kapatıp AndBible\'a dönebilirsiniz.</string>
   <string name="google_drive_signin_done">Oturum açıldı. Bu sekmeyi kapatıp AndBible\'a dönebilirsiniz.</string>
   <string name="google_drive_signin_required">Google Drive oturumunuzun süresi doldu veya iptal edildi. Eşzamanlamaya devam etmek için yeniden oturum açın.</string>
+  <string name="google_drive_no_account">Google hesabı Google Drive eşitlemesi için kullanılamadı. Bu cihaza bir Google hesabı eklendiğinden emin olun (cihaz ayarlarında), ardından eşitleme ayarlarında yeniden oturum açın ve o hesabı seçin.</string>
   <string name="google_drive_signin_interrupted">Google oturum açma kesintiye uğradı. Tekrar deneyin.</string>
   <string name="adapters_next_cloud">Nextcloud</string>
   <string name="adapters_webdav">WebDAV</string>
@@ -1448,6 +1466,8 @@
   <string name="prefs_in_window_gen_bookmark_modal_buttons_title">Tek dokunuş eylemleri (Diğer)</string>
   <string name="prefs_in_window_bookmark_modal_buttons_description">Bir metne dokunulduğunda, tek dokunuşla eylem penceresi gösterilir. Hangi eylem düğmeleri gösterilmelidir?</string>
   <string name="processing_epub">EPUB işleniyor: %s</string>
+  <string name="epub_no_readable_chapters">“%s” içinde okunabilir bölüm bulunamadı</string>
+  <string name="epub_no_readable_chapters_help">Bu EPUB\'un başka bir kopyasını içe aktarmayı deneyin veya okunabilir bölümler içerdiğini kontrol edin.</string>
   <string name="buy_development">Geliştirme işine sponsor ol</string>
   <string name="buy_development2">Projeyi destekle</string>
   <string name="dont_show">
@@ -2263,6 +2283,7 @@
   <string name="user_guide_page_customisation_module_creation">Modül oluşturma</string>
   <string name="user_guide_page_faq">Sık sorulan sorular</string>
   <string name="user_guide_page_support">Destek</string>
+  <string name="user_guide_page_contribute">Katkıda bulun</string>
   <string name="tutorial_title_whats_new_6_0">AndBible 6.0 yenilikleri</string>
   <string name="tutorial_title_01_getting_started">Başlarken: kurulum ve ilk Kutsal Kitaplarınız</string>
   <string name="tutorial_title_02_finding_your_way">Uygulamayı tanıyın</string>

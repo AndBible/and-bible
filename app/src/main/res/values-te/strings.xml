@@ -2,6 +2,14 @@
 <resources>
   <string name="desktop_webview2_startup_error">బైబిల్ వచనాన్ని చూపించడానికి అవసరమైన WebView2ని AndBible ప్రారంభించలేకపోయింది. Microsoft Edge WebView2 Evergreen Runtimeను ఇక్కడ నుండి ఇన్‌స్టాల్ చేయండి లేదా రిపేర్ చేయండి:\n%1$s\n\nవివరాలు లాగ్ ఫైల్‌లో ఉన్నాయి:\n%2$s</string>
   <string name="desktop_webview2_graphics_error">WebView2తో బైబిల్ వచనాన్ని చూపించడానికి AndBibleకు Direct3D గ్రాఫిక్స్ అవసరం. ప్రస్తుత గ్రాఫిక్స్ రెండరర్ %1$s. మీ గ్రాఫిక్స్ డ్రైవర్‌ను మరియు Direct3D మద్దతును తనిఖీ చేయండి.\n\nవివరాలు లాగ్ ఫైల్‌లో ఉన్నాయి:\n%2$s</string>
+  <string name="desktop_webview2_no_direct3d_adapter">WebView2తో బైబిలు వచనాన్ని చూపించడానికి AndBible‌కు Direct3D 12 గ్రాఫిక్స్ అవసరం, కానీ ఈ కంప్యూటర్‌లోని గ్రాఫిక్స్ అడాప్టర్లలో ఏదీ దానికి ఉపయోగించబడదు: %1$s. కొత్త గ్రాఫిక్స్ డ్రైవర్ సహాయపడవచ్చు.\n\nవివరాలు లాగ్ ఫైల్‌లో ఉన్నాయి:\n%2$s</string>
+  <string name="desktop_ui_scale_title">UI స్కేల్</string>
+  <string name="desktop_ui_scale_percent">%d%%</string>
+  <string name="desktop_ui_scale_current_value">ప్రస్తుత విలువ: %s</string>
+  <string name="desktop_ui_scale_effective">%1$d%% (ఈ సెషన్: %2$d%%)</string>
+  <string name="desktop_ui_scale_overridden">%d%% (ఈ సెషన్‌కు మార్చబడింది)</string>
+  <string name="desktop_ui_scale_overridden_effective">%1$d%% (ఈ సెషన్‌కు మార్చబడింది: %2$d%%)</string>
+  <string name="desktop_ui_scale_summary">ఆటోమేటిక్ ఇంటర్‌ఫేస్ స్కేల్‌ను సర్దుబాటు చేయండి. రీస్టార్ట్ అవసరం. బైబిలు వచనం పరిమాణం విడిగా సెట్ చేయబడుతుంది.</string>
   <string name="desktop_update_setting_title">అప్‌డేట్‌ల కోసం తనిఖీ చేయండి</string>
   <string name="desktop_update_interval_daily">ప్రతిరోజూ</string>
   <string name="desktop_update_interval_weekly">ప్రతివారం</string>
@@ -17,6 +25,7 @@
   <string name="desktop_update_available_title">కొత్త వెర్షన్ అందుబాటులో ఉంది</string>
   <string name="desktop_update_available_message">AndBible %1$s అందుబాటులో ఉంది. మీ వద్ద %2$s ఉంది.</string>
   <string name="desktop_update_download">డౌన్‌లోడ్ చేయండి</string>
+  <string name="desktop_update_whats_new">కొత్తగా ఏముంది</string>
   <string name="desktop_update_snooze_day">రేపు గుర్తు చేయండి</string>
   <string name="desktop_update_snooze_week">ఒక వారంలో గుర్తు చేయండి</string>
   <string name="desktop_update_snooze_month">ఒక నెలలో గుర్తు చేయండి</string>
@@ -163,6 +172,8 @@
   <string name="prefs_display_color_mode_summary">రంగులు ఎలా ప్రదర్శించబడాలో ఎంచుకోండి. ఏకవర్ణం ఇ-ఇంక్ స్క్రీన్‌ల కోసం కేవలం నలుపు మరియు తెలుపును మాత్రమే ఉపయోగిస్తుంది; హైలైట్ చేసిన బుక్‌మార్క్‌లు బోల్డ్‌లో చూపబడతాయి. రంగు ఇ-ఇంక్ ఏకవర్ణంలా కనిపిస్తుంది కానీ బుక్‌మార్క్ హైలైట్ మరియు అండర్‌లైన్ రంగులను ఉంచుతుంది — రంగు ఇ-ఇంక్ స్క్రీన్‌ల కోసం.</string>
   <string name="prefs_use_system_colors_title">సిస్టమ్ రంగులను ఉపయోగించండి (Material You)</string>
   <string name="prefs_use_system_colors_summary">మీ వాల్‌పేపర్ రంగులను అనుసరించండి. వర్క్‌స్పేస్ రంగు మరియు ఇ-ఇంక్ రంగు మోడ్‌లకు ఇప్పటికీ ప్రాధాన్యత ఉంటుంది.</string>
+  <string name="prefs_exact_workspace_color_title">వర్క్‌స్పేస్ ఖచ్చితమైన రంగును ఉపయోగించండి</string>
+  <string name="prefs_exact_workspace_color_summary">రీడింగ్ టూల్‌బార్ మరియు యాక్టివ్ విండో బటన్లు, దాని నుండి తీసుకున్న మృదువైన రంగుకు బదులుగా, మీ వర్క్‌స్పేస్ రంగును మీరు ఎంచుకున్నట్లే ఖచ్చితంగా చూపిస్తాయి.</string>
   <string name="prefs_display_color_mode_normal">సాధారణం</string>
   <string name="prefs_display_color_mode_bw">నలుపు &amp; తెలుపు</string>
   <string name="prefs_display_color_mode_monochrome">ఏకవర్ణం</string>
@@ -401,6 +412,7 @@
   <string name="chooce_language_hint">భాష</string>
   <string name="one_more_back_press">యాప్‌ను మూసివేయడానికి మళ్లీ \"బ్యాక్\" వెనుకకు నొక్కండి</string>
   <string name="document_filter_results">%d పత్రాలు</string>
+  <string name="document_not_in_any_repository">%1$s ఏ రిపోజిటరీలోనూ లేదు. దీన్ని మాన్యువల్‌గా ఇన్‌స్టాల్ చేయాల్సి రావచ్చు, లేదా డాక్యుమెంట్ సింక్‌ను ప్రయత్నించండి.</string>
   <string name="activity_show_all">అన్నీ చూపు (%1$d)</string>
   <string name="activity_failed_badge">%1$d విఫలమయ్యాయి</string>
   <string name="activity_attention_badge">%1$dకి శ్రద్ధ అవసరం</string>
@@ -574,12 +586,14 @@ http://www.heartlight.org, అనుమతి మంజూరు చేయబడ
   <string name="conf_change_chapter">అధ్యాయాలలో మార్పు</string>
   <string name="conf_change_title">శీర్షికలు</string>
   <string name="conf_speak_footnotes">ఫుట్ నోట్స్</string>
+  <string name="speak_links">లింక్‌లు మరియు బైబిలు రిఫరెన్స్‌లను చదవండి</string>
   <string name="conf_speak_sleep_timer">నిద్ర టైమర్‌ని సెట్ చేయండి</string>
   <string name="sleep_timer_title">నిమిషాల్లో నిద్ర సమయం సెట్ చేయండి</string>
   <string name="sleep_timer_set">నిద్ర టైమర్‌ని సెట్ చేయండి. టైమర్ సెట్: %d నిమిషాలు</string>
   <string name="sleep_timer_started">స్లీప్ టైమర్ ప్రారంభమైంది, %d నిమిషాలు</string>
   <string name="sleep_timer_active_at">స్లీప్ టైమర్: %s నిమిషాలు మిగిలి ఉన్నాయి.</string>
   <string name="speak_next">తరువాతి విషయానికి</string>
+  <string name="speak_close_bar">స్పీక్ బార్‌ను మూసివేయండి</string>
   <string name="speak_previous">వెనుకటి విషయానికి</string>
   <string name="widget_play">ప్లే</string>
   <string name="widget_toggle_sleep_timer">స్లీప్ టైమర్ ఉపయోగించండి</string>
@@ -1258,6 +1272,9 @@ http://www.heartlight.org, అనుమతి మంజూరు చేయబడ
   <string name="strongs_hidden_links">దాచిన లింకులు</string>
   <string name="verse_tip">పాక్షిక లేదా అనేక వచనాలను ఎంచుకోవడానికి, మీరు బైబిల్ వచనాన్ని ఎక్కువసేపు నొక్కివుంచండి</string>
   <string name="labels_search_hint">వెతకండి</string>
+  <string name="label_assign_edit_labels">లేబుల్స్ సవరించండి</string>
+  <string name="label_assign_filter_favourites">ఇష్టమైనవి</string>
+  <string name="label_assign_filter_auto_assign">ఆటో-అసైన్</string>
   <string name="search_mode_name_start">పేరు (ప్రారంభం నుండి)</string>
   <string name="search_mode_name_contains">పేరు (కలిగి ఉంటుంది)</string>
   <string name="search_mode_content">కంటెంట్</string>
@@ -1367,6 +1384,7 @@ Google డ్రైవ్ ని ఉపయోగిస్తున్నప�
   <string name="google_drive_signin_incomplete">సైన్-ఇన్ పూర్తికాలేదు. మీరు ఈ ట్యాబ్‌ను మూసివేసి AndBible కి తిరిగి వెళ్లవచ్చు.</string>
   <string name="google_drive_signin_done">సైన్ ఇన్ అయ్యారు. మీరు ఈ ట్యాబ్‌ను మూసివేసి AndBible కి తిరిగి వెళ్లవచ్చు.</string>
   <string name="google_drive_signin_required">మీ Google Drive సైన్-ఇన్ గడువు ముగిసింది లేదా రద్దు చేయబడింది. సింక్రొనైజ్ చేయడం కొనసాగించడానికి మళ్లీ సైన్ ఇన్ చేయండి.</string>
+  <string name="google_drive_no_account">Google Drive సింక్ కోసం ఆ Google ఖాతాను ఉపయోగించలేకపోయాము. ఈ పరికరంలో (పరికర సెట్టింగ్‌లలో) Google ఖాతా జోడించబడి ఉందని నిర్ధారించుకోండి, ఆపై సింక్ సెట్టింగ్‌లలో మళ్లీ సైన్ ఇన్ చేసి ఆ ఖాతాను ఎంచుకోండి.</string>
   <string name="google_drive_signin_interrupted">Google సైన్-ఇన్ అంతరాయం కలిగింది. మళ్లీ ప్రయత్నించండి.</string>
   <string name="adapters_next_cloud">Nextcloud</string>
   <string name="adapters_webdav">WebDAV</string>
@@ -1419,6 +1437,8 @@ Google డ్రైవ్ ని ఉపయోగిస్తున్నప�
   <string name="prefs_in_window_gen_bookmark_modal_buttons_title">వన్-ట్యాప్ చర్యలు (ఇతర)</string>
   <string name="prefs_in_window_bookmark_modal_buttons_description">వచనాన్ని నొక్కినప్పుడు, వన్-ట్యాప్ యాక్షన్ విండో చూపబడుతుంది. ఏ చర్య బటన్‌లను చూపాలి?</string>
   <string name="processing_epub">EPUB ని ప్రాసెస్ చేస్తోంది: %s</string>
+  <string name="epub_no_readable_chapters">“%s”లో చదవగలిగే అధ్యాయాలు ఏవీ కనుగొనబడలేదు</string>
+  <string name="epub_no_readable_chapters_help">ఈ EPUB యొక్క మరొక కాపీని దిగుమతి చేయడానికి ప్రయత్నించండి, లేదా అందులో చదవగలిగే అధ్యాయాలు ఉన్నాయో లేదో తనిఖీ చేయండి.</string>
   <string name="buy_development">అభివృద్ధి పనులు కొంటారు</string>
   <string name="buy_development2">ప్రాజెక్టుకు సహకరిస్తారు</string>
   <string name="dont_show">
@@ -2234,6 +2254,7 @@ Don\'t show this message again
   <string name="user_guide_page_customisation_module_creation">మాడ్యూల్ సృష్టించడం</string>
   <string name="user_guide_page_faq">తరచుగా అడిగే ప్రశ్నలు</string>
   <string name="user_guide_page_support">మద్దతు</string>
+  <string name="user_guide_page_contribute">సహకరించండి</string>
   <string name="tutorial_title_whats_new_6_0">AndBible 6.0లో కొత్త విషయాలు</string>
   <string name="tutorial_title_01_getting_started">ప్రారంభించడం: ఇన్‌స్టాల్ చేసి మొదటి బైబిళ్లను పొందడం</string>
   <string name="tutorial_title_02_finding_your_way">యాప్‌ను తెలుసుకోవడం</string>

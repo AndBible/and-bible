@@ -2,6 +2,14 @@
 <resources>
   <string name="desktop_webview2_startup_error">تعذّر على AndBible تشغيل WebView2، وهو مطلوب لعرض نص الكتاب المقدس. ثبّت أو أصلح Microsoft Edge WebView2 Evergreen Runtime من:\n%1$s\n\nالتفاصيل في ملف السجل:\n%2$s</string>
   <string name="desktop_webview2_graphics_error">يتطلب AndBible رسومات Direct3D لعرض نص الكتاب المقدس باستخدام WebView2. مُصيّر الرسومات الحالي هو %1$s. تحقق من برنامج تشغيل الرسومات ودعم Direct3D.\n\nالتفاصيل في ملف السجل:\n%2$s</string>
+  <string name="desktop_webview2_no_direct3d_adapter">يتطلب AndBible رسومات Direct3D 12 لعرض نص الكتاب المقدس باستخدام WebView2، لكن لا يمكن استخدام أي من محولات الرسومات في هذا الكمبيوتر لذلك: %1$s. قد يفيد تثبيت تعريف رسومات أحدث.\n\nالتفاصيل في ملف السجل:\n%2$s</string>
+  <string name="desktop_ui_scale_title">مقياس الواجهة</string>
+  <string name="desktop_ui_scale_percent">%d%%</string>
+  <string name="desktop_ui_scale_current_value">القيمة الحالية: %s</string>
+  <string name="desktop_ui_scale_effective">%1$d%% (في هذه الجلسة: %2$d%%)</string>
+  <string name="desktop_ui_scale_overridden">%d%% (تم تجاوزها في هذه الجلسة)</string>
+  <string name="desktop_ui_scale_overridden_effective">%1$d%% (تم تجاوزها في هذه الجلسة: %2$d%%)</string>
+  <string name="desktop_ui_scale_summary">اضبط مقياس الواجهة التلقائي. يلزم إعادة التشغيل. يتم ضبط حجم نص الكتاب المقدس بشكل منفصل.</string>
   <string name="desktop_update_setting_title">التحقق من التحديثات</string>
   <string name="desktop_update_interval_daily">يوميًا</string>
   <string name="desktop_update_interval_weekly">أسبوعيًا</string>
@@ -17,6 +25,7 @@
   <string name="desktop_update_available_title">يتوفر إصدار جديد</string>
   <string name="desktop_update_available_message">الإصدار %1$s من AndBible متوفر. لديك الإصدار %2$s.</string>
   <string name="desktop_update_download">تحميل</string>
+  <string name="desktop_update_whats_new">ما الجديد</string>
   <string name="desktop_update_snooze_day">ذكّرني غدًا</string>
   <string name="desktop_update_snooze_week">ذكّرني بعد أسبوع</string>
   <string name="desktop_update_snooze_month">ذكّرني بعد شهر</string>
@@ -171,6 +180,8 @@
   <string name="prefs_display_color_mode_summary">اختر كيفية عرض الألوان. الوضع أحادي اللون يستخدم الأسود والأبيض فقط لشاشات الحبر الإلكتروني؛ وتُعرض الإشارات المرجعية المميزة بخط عريض. الحبر الإلكتروني الملون يشبه الوضع أحادي اللون لكنه يحتفظ بألوان تمييز الإشارات المرجعية والتسطير — لشاشات الحبر الإلكتروني الملونة.</string>
   <string name="prefs_use_system_colors_title">استخدام ألوان النظام (Material You)</string>
   <string name="prefs_use_system_colors_summary">اتباع ألوان خلفية الشاشة. يظل لون مساحة العمل وأوضاع ألوان الحبر الإلكتروني ذات الأولوية.</string>
+  <string name="prefs_exact_workspace_color_title">استخدام لون مساحة العمل بالضبط</string>
+  <string name="prefs_exact_workspace_color_summary">يعرض شريط أدوات القراءة وأزرار النافذة النشطة لون مساحة العمل تمامًا كما اخترته، بدلًا من درجة أخف مشتقة منه.</string>
   <string name="prefs_display_color_mode_normal">عادي</string>
   <string name="prefs_display_color_mode_bw">أبيض وأسود</string>
   <string name="prefs_display_color_mode_monochrome">أحادي اللون</string>
@@ -409,6 +420,7 @@
   <string name="chooce_language_hint">اللغة</string>
   <string name="one_more_back_press">اضغط رجوع مرة أخرى لإغلاق التطبيق</string>
   <string name="document_filter_results">%d وثائق</string>
+  <string name="document_not_in_any_repository">%1$s غير موجود في أي مستودع. قد يلزم تثبيته يدويًا، أو جرّب مزامنة المستندات.</string>
   <string name="activity_show_all">عرض الكل (%1$d)</string>
   <string name="activity_failed_badge">%1$d فشلت</string>
   <string name="activity_attention_badge">%1$d تحتاج إلى انتباه</string>
@@ -577,12 +589,14 @@
   <string name="conf_change_chapter">تغييرات الفصل</string>
   <string name="conf_change_title">العناوين</string>
   <string name="conf_speak_footnotes">الحواشي</string>
+  <string name="speak_links">قراءة الروابط والمراجع الكتابية</string>
   <string name="conf_speak_sleep_timer">ضبط مؤقت النوم</string>
   <string name="sleep_timer_title">وقت النوم بالدقائق</string>
   <string name="sleep_timer_set">ضبط مؤقت النوم. ضبط المؤقت:%dدقائق</string>
   <string name="sleep_timer_started">بدأ مؤقت النوم، %d دقائق</string>
   <string name="sleep_timer_active_at">مؤقت النوم: %s دقائق متبقية.</string>
   <string name="speak_next">التالي</string>
+  <string name="speak_close_bar">إغلاق شريط التحدث</string>
   <string name="speak_previous">السابق</string>
   <string name="widget_play">تشغيل</string>
   <string name="widget_toggle_sleep_timer">تبديل مؤقت النوم</string>
@@ -777,6 +791,15 @@
   <string name="addon_read_only_unknown">يأتي هذا المحتوى من إضافة ولا يمكن تغييره. استخدم \"نسخ إلى تسمياتي\" للحصول على نسخة قابلة للتعديل.</string>
   <!--Toast when "Copy to my labels" fails.-->
   <string name="addon_label_copy_failed">تعذّر نسخ التسمية</string>
+  <!--After a backup restore or StudyPad import. %1$d: the number of skipped items.-->
+  <plurals name="addon_items_skipped">
+    <item quantity="zero">تم تخطي %1$d عنصر من مجموعة الإضافة. استخدم \"نسخ إلى تسمياتي\" على التسمية للحصول على نسختك الخاصة.</item>
+    <item quantity="one">تم تخطي عنصر واحد من مجموعة الإضافة. استخدم \"نسخ إلى تسمياتي\" على التسمية للحصول على نسختك الخاصة.</item>
+    <item quantity="two">تم تخطي عنصرين من مجموعة الإضافة. استخدم \"نسخ إلى تسمياتي\" على التسمية للحصول على نسختك الخاصة.</item>
+    <item quantity="few">تم تخطي %1$d عناصر من مجموعة الإضافة. استخدم \"نسخ إلى تسمياتي\" على التسمية للحصول على نسختك الخاصة.</item>
+    <item quantity="many">تم تخطي %1$d عنصرًا من مجموعة الإضافة. استخدم \"نسخ إلى تسمياتي\" على التسمية للحصول على نسختك الخاصة.</item>
+    <item quantity="other">تم تخطي %1$d عنصر من مجموعة الإضافة. استخدم \"نسخ إلى تسمياتي\" على التسمية للحصول على نسختك الخاصة.</item>
+  </plurals>
   <!--First argument is the name of first label, second and third are the counts of labels & bookmarks, respectively-->
   <string name="bookmarks_db_stats">\"%1$s\" و%2$s تسمية/لوحة دراسة أخرى و%3$s إشارة مرجعية</string>
   <!--About-->
@@ -1236,6 +1259,9 @@
   <string name="strongs_hidden_links">روابط مخفية</string>
   <string name="verse_tip">لتحديد آيات جزئية أو عدة آيات، يمكنك الضغط مطولاً على نص الكتاب المقدس</string>
   <string name="labels_search_hint">بحث</string>
+  <string name="label_assign_edit_labels">تعديل التسميات</string>
+  <string name="label_assign_filter_favourites">المفضلة</string>
+  <string name="label_assign_filter_auto_assign">التعيين التلقائي</string>
   <string name="search_mode_name_start">الاسم (من البداية)</string>
   <string name="search_mode_name_contains">الاسم (يحتوي على)</string>
   <string name="search_mode_content">المحتوى</string>
@@ -1328,6 +1354,7 @@
   <string name="google_drive_signin_incomplete">لم يكتمل تسجيل الدخول. يمكنك إغلاق هذا التبويب والعودة إلى AndBible.</string>
   <string name="google_drive_signin_done">تم تسجيل الدخول. يمكنك إغلاق هذا التبويب والعودة إلى AndBible.</string>
   <string name="google_drive_signin_required">انتهت صلاحية تسجيل دخولك إلى Google Drive أو تم إلغاؤه. سجّل الدخول مرة أخرى لمتابعة المزامنة.</string>
+  <string name="google_drive_no_account">تعذّر استخدام حساب Google لمزامنة Google Drive. تأكد من إضافة حساب Google على هذا الجهاز (في إعدادات الجهاز)، ثم سجّل الدخول مرة أخرى في إعدادات المزامنة واختر ذلك الحساب.</string>
   <string name="google_drive_signin_interrupted">انقطع تسجيل الدخول إلى Google. حاول مرة أخرى.</string>
   <string name="adapters_next_cloud">Nextcloud</string>
   <string name="adapters_webdav">WebDAV</string>
@@ -1337,6 +1364,14 @@
   <string name="sync_waiting_for_pass">في انتظار انتهاء المزامنة الحالية…</string>
   <string name="sync_pending_on">سيتم تشغيله</string>
   <string name="sync_pending_off">سيتم إيقافه</string>
+  <plurals name="sync_pending_changes">
+    <item quantity="zero">%1$d تغيير</item>
+    <item quantity="one">تغيير واحد</item>
+    <item quantity="two">تغييران</item>
+    <item quantity="few">%1$d تغييرات</item>
+    <item quantity="many">%1$d تغييرًا</item>
+    <item quantity="other">%1$d تغيير</item>
+  </plurals>
   <string name="sync_pending_leave_title">تطبيق تغييرات المزامنة؟</string>
   <string name="sync_checking_cloud_title">جارٍ فحص السحابة…</string>
   <string name="sync_checking_cloud_text">جارٍ البحث عن بيانات زامنتها أجهزة أخرى بالفعل.</string>
@@ -1376,6 +1411,8 @@
   <string name="prefs_in_window_gen_bookmark_modal_buttons_title">الإجراءات بنقرة واحدة (أخرى)</string>
   <string name="prefs_in_window_bookmark_modal_buttons_description">عند النقر على نص، تُعرض نافذة الإجراء بنقرة واحدة. أي أزرار إجراء يجب عرضها؟</string>
   <string name="processing_epub">معالجة EPUB: %s</string>
+  <string name="epub_no_readable_chapters">لم يتم العثور على فصول قابلة للقراءة في “%s”</string>
+  <string name="epub_no_readable_chapters_help">جرّب استيراد نسخة أخرى من ملف EPUB هذا، أو تأكد من أنه يحتوي على فصول قابلة للقراءة.</string>
   <string name="buy_development">شراء عمل التطوير</string>
   <string name="buy_development2">دعم المشروع</string>
   <string name="dont_show">لا تُظهر هذه الرسالة مجدداً</string>
@@ -2201,6 +2238,7 @@
   <string name="user_guide_page_customisation_module_creation">إنشاء الوحدات</string>
   <string name="user_guide_page_faq">الأسئلة الشائعة</string>
   <string name="user_guide_page_support">الدعم</string>
+  <string name="user_guide_page_contribute">ساهم</string>
   <string name="tutorial_title_whats_new_6_0">الجديد في AndBible 6.0</string>
   <string name="tutorial_title_01_getting_started">البدء: التثبيت وكتبك المقدسة الأولى</string>
   <string name="tutorial_title_02_finding_your_way">التعرف على التطبيق</string>
@@ -2425,21 +2463,4 @@
   <string name="new_sync_targets_lead">يمكن الآن مزامنة المزيد من بياناتك</string>
   <string name="new_sync_targets_detail">يمكن مزامنة مستنداتي وإعدادات الذكاء الاصطناعي وتقدم القراءة أيضًا. فعّلها في إعدادات مزامنة الأجهزة.</string>
   <!--end dialog copy: B3b-->
-  <!--After a backup restore or StudyPad import. %1$d: the number of skipped items.-->
-  <plurals name="addon_items_skipped">
-    <item quantity="zero">تم تخطي %1$d عنصر من مجموعة الإضافة. استخدم \"نسخ إلى تسمياتي\" على التسمية للحصول على نسختك الخاصة.</item>
-    <item quantity="one">تم تخطي عنصر واحد من مجموعة الإضافة. استخدم \"نسخ إلى تسمياتي\" على التسمية للحصول على نسختك الخاصة.</item>
-    <item quantity="two">تم تخطي عنصرين من مجموعة الإضافة. استخدم \"نسخ إلى تسمياتي\" على التسمية للحصول على نسختك الخاصة.</item>
-    <item quantity="few">تم تخطي %1$d عناصر من مجموعة الإضافة. استخدم \"نسخ إلى تسمياتي\" على التسمية للحصول على نسختك الخاصة.</item>
-    <item quantity="many">تم تخطي %1$d عنصرًا من مجموعة الإضافة. استخدم \"نسخ إلى تسمياتي\" على التسمية للحصول على نسختك الخاصة.</item>
-    <item quantity="other">تم تخطي %1$d عنصر من مجموعة الإضافة. استخدم \"نسخ إلى تسمياتي\" على التسمية للحصول على نسختك الخاصة.</item>
-  </plurals>
-  <plurals name="sync_pending_changes">
-    <item quantity="zero">%1$d تغيير</item>
-    <item quantity="one">تغيير واحد</item>
-    <item quantity="two">تغييران</item>
-    <item quantity="few">%1$d تغييرات</item>
-    <item quantity="many">%1$d تغييرًا</item>
-    <item quantity="other">%1$d تغيير</item>
-  </plurals>
 </resources>

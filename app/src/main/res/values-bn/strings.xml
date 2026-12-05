@@ -2,6 +2,14 @@
 <resources>
   <string name="desktop_webview2_startup_error">অ্যান্ডবাইবেল WebView2 চালু করতে পারেনি, যা বাইবেলের পাঠ প্রদর্শনের জন্য প্রয়োজন। এখান থেকে Microsoft Edge WebView2 Evergreen Runtime ইনস্টল বা মেরামত করুন:\n%1$s\n\nবিস্তারিত লগ ফাইলে আছে:\n%2$s</string>
   <string name="desktop_webview2_graphics_error">WebView2 দিয়ে বাইবেলের পাঠ প্রদর্শনের জন্য অ্যান্ডবাইবেলের Direct3D গ্রাফিক্স প্রয়োজন। বর্তমান গ্রাফিক্স রেন্ডারার হলো %1$s। আপনার গ্রাফিক্স ড্রাইভার ও Direct3D সমর্থন পরীক্ষা করুন।\n\nবিস্তারিত লগ ফাইলে আছে:\n%2$s</string>
+  <string name="desktop_webview2_no_direct3d_adapter">WebView2 দিয়ে বাইবেলের লেখা দেখাতে AndBible-এর Direct3D 12 গ্রাফিক্স প্রয়োজন, কিন্তু এই কম্পিউটারের কোনো গ্রাফিক্স অ্যাডাপ্টারই এর জন্য ব্যবহার করা যাচ্ছে না: %1$s। একটি নতুন গ্রাফিক্স ড্রাইভার সাহায্য করতে পারে।\n\nবিস্তারিত লগ ফাইলে আছে:\n%2$s</string>
+  <string name="desktop_ui_scale_title">UI স্কেল</string>
+  <string name="desktop_ui_scale_percent">%d%%</string>
+  <string name="desktop_ui_scale_current_value">বর্তমান মান: %s</string>
+  <string name="desktop_ui_scale_effective">%1$d%% (এই সেশনে: %2$d%%)</string>
+  <string name="desktop_ui_scale_overridden">%d%% (এই সেশনের জন্য পরিবর্তিত)</string>
+  <string name="desktop_ui_scale_overridden_effective">%1$d%% (এই সেশনের জন্য পরিবর্তিত: %2$d%%)</string>
+  <string name="desktop_ui_scale_summary">স্বয়ংক্রিয় ইন্টারফেস স্কেল সমন্বয় করুন। পুনরায় চালু করা প্রয়োজন। বাইবেলের লেখার আকার আলাদাভাবে ঠিক করা হয়।</string>
   <string name="desktop_update_setting_title">আপডেট পরীক্ষা করুন</string>
   <string name="desktop_update_interval_daily">দৈনিক</string>
   <string name="desktop_update_interval_weekly">সাপ্তাহিক</string>
@@ -17,6 +25,7 @@
   <string name="desktop_update_available_title">নতুন সংস্করণ পাওয়া যাচ্ছে</string>
   <string name="desktop_update_available_message">অ্যান্ডবাইবেল %1$s পাওয়া যাচ্ছে। আপনার কাছে %2$s আছে।</string>
   <string name="desktop_update_download">ডাউনলোড</string>
+  <string name="desktop_update_whats_new">নতুন কী আছে</string>
   <string name="desktop_update_snooze_day">আগামীকাল মনে করিয়ে দিন</string>
   <string name="desktop_update_snooze_week">এক সপ্তাহ পরে মনে করিয়ে দিন</string>
   <string name="desktop_update_snooze_month">এক মাস পরে মনে করিয়ে দিন</string>
@@ -163,6 +172,8 @@
   <string name="prefs_display_color_mode_summary">রঙ কীভাবে প্রদর্শিত হবে তা বেছে নিন। মনোক্রোম শুধু কালো ও সাদা ব্যবহার করে, ই-ইঙ্ক স্ক্রিনের জন্য; হাইলাইট করা বুকমার্ক গাঢ় অক্ষরে দেখানো হয়। রঙিন ই-ইঙ্ক দেখতে মনোক্রোমের মতো, তবে বুকমার্কের হাইলাইট ও আন্ডারলাইনের রঙ বজায় রাখে — রঙিন ই-ইঙ্ক স্ক্রিনের জন্য।</string>
   <string name="prefs_use_system_colors_title">সিস্টেমের রঙ ব্যবহার করুন (Material You)</string>
   <string name="prefs_use_system_colors_summary">আপনার ওয়ালপেপারের রং অনুসরণ করুন। ওয়ার্কস্পেসের রঙ এবং ই-ইঙ্ক রঙের মোড তবুও অগ্রাধিকার পাবে।</string>
+  <string name="prefs_exact_workspace_color_title">ওয়ার্কস্পেসের হুবহু রঙ ব্যবহার করুন</string>
+  <string name="prefs_exact_workspace_color_summary">পড়ার টুলবার এবং সক্রিয় উইন্ডোর বোতামগুলো আপনার ওয়ার্কস্পেসের রঙ হুবহু যেভাবে বেছেছেন সেভাবে দেখায়, তা থেকে তৈরি করা কোমল রঙের বদলে।</string>
   <string name="prefs_display_color_mode_normal">স্বাভাবিক</string>
   <string name="prefs_display_color_mode_bw">সাদা-কালো</string>
   <string name="prefs_display_color_mode_monochrome">একরঙা</string>
@@ -404,6 +415,7 @@
   <string name="chooce_language_hint">ভাষা </string>
   <string name="one_more_back_press">ব্যাক বোতামটির আরও একটি টিপলে অ্যাপ বন্ধ হয়ে যাবে</string>
   <string name="document_filter_results">%d ডকুমেন্টস </string>
+  <string name="document_not_in_any_repository">%1$s কোনো রিপোজিটরিতে নেই। এটি হয়তো নিজে ইনস্টল করতে হবে, অথবা ডকুমেন্ট সিঙ্ক চেষ্টা করুন।</string>
   <string name="activity_show_all">সব দেখান (%1$d)</string>
   <string name="activity_failed_badge">%1$d ব্যর্থ</string>
   <string name="activity_attention_badge">%1$d মনোযোগ প্রয়োজন</string>
@@ -582,12 +594,14 @@ http://www.heartlight.org, অনুমতি প্রদান করা হ�
   <string name="conf_change_chapter">অধ্যায় পরিবর্তন হচ্ছে</string>
   <string name="conf_change_title">শিরোনামগুলি</string>
   <string name="conf_speak_footnotes">পদটীকা </string>
+  <string name="speak_links">লিঙ্ক ও বাইবেলের উদ্ধৃতি পড়ে শোনান</string>
   <string name="conf_speak_sleep_timer">স্লিপ টাইমার সেট করুন</string>
   <string name="sleep_timer_title">মিনিটে ঘুমানোর সময়</string>
   <string name="sleep_timer_set">স্লিপ টাইমার সেট করুন। টাইমার সেট: %d মিনিট</string>
   <string name="sleep_timer_started">স্লিপ টাইমার শুরু হয়েছে, %d মিনিট</string>
   <string name="sleep_timer_active_at">স্লিপ টাইমার:%s মিনিট বাকি।</string>
   <string name="speak_next">পরবর্তী</string>
+  <string name="speak_close_bar">কথা বলার বার বন্ধ করুন</string>
   <string name="speak_previous">পূর্ববর্তী</string>
   <string name="widget_play">চালান</string>
   <string name="widget_toggle_sleep_timer">টগ্র স্লিপ টাইমার </string>
@@ -1255,6 +1269,9 @@ Google Play এ এগিয়ে যান</string>
   <string name="strongs_hidden_links">লুকানো লিঙ্ক</string>
   <string name="verse_tip">আংশিক বা অনেক পদ নির্বাচন করতে, আপনি বাইবেলের পাঠ্য দীর্ঘক্ষণ চাপতে পারেন</string>
   <string name="labels_search_hint">অনুসন্ধান করুন</string>
+  <string name="label_assign_edit_labels">লেবেল সম্পাদনা করুন</string>
+  <string name="label_assign_filter_favourites">প্রিয়</string>
+  <string name="label_assign_filter_auto_assign">স্বয়ংক্রিয় নিযুক্তি</string>
   <string name="search_mode_name_start">নাম (শুরু থেকে)</string>
   <string name="search_mode_name_contains">নাম (যুক্ত আছে)</string>
   <string name="search_mode_content">বিষয়বস্তু</string>
@@ -1355,6 +1372,7 @@ Google ড্রাইভ ব্যবহার করার সময়, %sশ
   <string name="google_drive_signin_incomplete">সাইন-ইন সম্পূর্ণ হয়নি। আপনি এই ট্যাব বন্ধ করে AndBible-এ ফিরে যেতে পারেন।</string>
   <string name="google_drive_signin_done">সাইন ইন হয়েছে। আপনি এই ট্যাব বন্ধ করে AndBible-এ ফিরে যেতে পারেন।</string>
   <string name="google_drive_signin_required">আপনার Google Drive সাইন-ইনের মেয়াদ শেষ হয়ে গেছে বা প্রত্যাহার করা হয়েছে। সিঙ্ক্রোনাইজ করা চালিয়ে যেতে আবার সাইন ইন করুন।</string>
+  <string name="google_drive_no_account">Google Drive সিঙ্কের জন্য Google অ্যাকাউন্টটি ব্যবহার করা যায়নি। নিশ্চিত করুন যে এই ডিভাইসে (ডিভাইস সেটিংসে) একটি Google অ্যাকাউন্ট যোগ করা আছে, তারপর সিঙ্ক সেটিংসে আবার সাইন ইন করুন এবং সেই অ্যাকাউন্টটি বেছে নিন।</string>
   <string name="google_drive_signin_interrupted">Google সাইন-ইন বাধাগ্রস্ত হয়েছে। আবার চেষ্টা করুন।</string>
   <string name="adapters_next_cloud">Nextcloud</string>
   <string name="adapters_webdav">WebDAV</string>
@@ -1407,6 +1425,8 @@ Google ড্রাইভ ব্যবহার করার সময়, %sশ
   <string name="prefs_in_window_gen_bookmark_modal_buttons_title">ওয়ান-ট্যাপ অ্যাকশন (অন্যান্য)</string>
   <string name="prefs_in_window_bookmark_modal_buttons_description">যখন একটি টেক্সট ট্যাপ করা হয়, এক-ট্যাপ অ্যাকশন উইন্ডো দেখানো হয়। কোন কর্ম বোতাম দেখানো উচিত?</string>
   <string name="processing_epub">EPUB প্রক্রিয়াকরণ:%s</string>
+  <string name="epub_no_readable_chapters">“%s”-এ পড়ার উপযোগী কোনো অধ্যায় পাওয়া যায়নি</string>
+  <string name="epub_no_readable_chapters_help">এই EPUB-এর অন্য একটি কপি ইমপোর্ট করে দেখুন, অথবা পরীক্ষা করুন এতে পড়ার উপযোগী অধ্যায় আছে কি না।</string>
   <string name="buy_development">উন্নয়ন কাজ কিনুন</string>
   <string name="buy_development2">সমর্থন প্রকল্প</string>
   <string name="dont_show">
@@ -2221,6 +2241,7 @@ Google ড্রাইভ ব্যবহার করার সময়, %sশ
   <string name="user_guide_page_customisation_module_creation">মডিউল তৈরি</string>
   <string name="user_guide_page_faq">সচরাচর জিজ্ঞাসিত প্রশ্ন</string>
   <string name="user_guide_page_support">সহায়তা</string>
+  <string name="user_guide_page_contribute">অবদান রাখুন</string>
   <string name="tutorial_title_whats_new_6_0">AndBible 6.0-এ নতুন কী</string>
   <string name="tutorial_title_01_getting_started">শুরু করুন: ইনস্টল ও প্রথম বাইবেল</string>
   <string name="tutorial_title_02_finding_your_way">অ্যাপের সঙ্গে পরিচিতি</string>

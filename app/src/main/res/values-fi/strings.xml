@@ -2,6 +2,14 @@
 <resources>
   <string name="desktop_webview2_startup_error">AndBible ei voinut käynnistää WebView2:ta, jota tarvitaan Raamatun tekstin näyttämiseen. Asenna tai korjaa Microsoft Edge WebView2 Evergreen Runtime osoitteesta:\n%1$s\n\nLisätiedot ovat lokitiedostossa:\n%2$s</string>
   <string name="desktop_webview2_graphics_error">AndBible tarvitsee Direct3D-grafiikkaa näyttääkseen Raamatun tekstin WebView2:n avulla. Nykyinen grafiikkarenderöijä on %1$s. Tarkista grafiikkaohjain ja Direct3D-tuki.\n\nLisätiedot ovat lokitiedostossa:\n%2$s</string>
+  <string name="desktop_webview2_no_direct3d_adapter">AndBible tarvitsee Direct3D 12 -grafiikkaa näyttääkseen Raamatun tekstin WebView2:lla, mutta mitään tämän tietokoneen näytönohjaimista ei voi käyttää siihen: %1$s. Uudempi näytönohjaimen ajuri voi auttaa.\n\nLisätiedot ovat lokitiedostossa:\n%2$s</string>
+  <string name="desktop_ui_scale_title">Käyttöliittymän skaalaus</string>
+  <string name="desktop_ui_scale_percent">%d %%</string>
+  <string name="desktop_ui_scale_current_value">Nykyinen arvo: %s</string>
+  <string name="desktop_ui_scale_effective">%1$d %% (tämä istunto: %2$d %%)</string>
+  <string name="desktop_ui_scale_overridden">%d %% (ohitettu tässä istunnossa)</string>
+  <string name="desktop_ui_scale_overridden_effective">%1$d %% (ohitettu tässä istunnossa: %2$d %%)</string>
+  <string name="desktop_ui_scale_summary">Säädä käyttöliittymän automaattista skaalausta. Vaatii uudelleenkäynnistyksen. Raamatun tekstin koko asetetaan erikseen.</string>
   <string name="desktop_update_setting_title">Tarkista päivitykset</string>
   <string name="desktop_update_interval_daily">Päivittäin</string>
   <string name="desktop_update_interval_weekly">Viikoittain</string>
@@ -17,6 +25,7 @@
   <string name="desktop_update_available_title">Uusi versio saatavilla</string>
   <string name="desktop_update_available_message">AndBible %1$s on saatavilla. Sinulla on versio %2$s.</string>
   <string name="desktop_update_download">Lataa</string>
+  <string name="desktop_update_whats_new">Uutta</string>
   <string name="desktop_update_snooze_day">Muistuta huomenna</string>
   <string name="desktop_update_snooze_week">Muistuta viikon kuluttua</string>
   <string name="desktop_update_snooze_month">Muistuta kuukauden kuluttua</string>
@@ -163,6 +172,8 @@
   <string name="prefs_display_color_mode_summary">Valitse, miten värit näytetään. Yksivärinen käyttää vain mustaa ja valkoista e-ink-näytöille; korostetut kirjanmerkit näytetään lihavoituina. Väri-e-ink näyttää Yksiväriseltä, mutta säilyttää kirjanmerkkien korostus- ja alleviivausvärit — värillisille e-ink-näytöille.</string>
   <string name="prefs_use_system_colors_title">Käytä järjestelmän värejä (Material You)</string>
   <string name="prefs_use_system_colors_summary">Seuraa taustakuvasi värejä. Työtilan väri ja e-ink-värimuodot ovat edelleen etusijalla.</string>
+  <string name="prefs_exact_workspace_color_title">Käytä työtilan väriä sellaisenaan</string>
+  <string name="prefs_exact_workspace_color_summary">Lukemisen työkalupalkki ja aktiivisen ikkunan painikkeet näyttävät työtilan värin täsmälleen valitsemasi, eikä siitä johdettua pehmeämpää sävyä.</string>
   <string name="prefs_display_color_mode_normal">Normaali</string>
   <string name="prefs_display_color_mode_bw">Mustavalkoinen</string>
   <string name="prefs_display_color_mode_monochrome">Yksivärinen</string>
@@ -400,6 +411,7 @@
   <string name="chooce_language_hint">Kieli</string>
   <string name="one_more_back_press">Paina uudestaan taakse-painiketta sulkeaksesi sovelluksen</string>
   <string name="document_filter_results">%d teosta</string>
+  <string name="document_not_in_any_repository">%1$s ei ole missään tietovarastossa. Se on ehkä asennettava käsin, tai kokeile asiakirjojen synkronointia.</string>
   <string name="activity_show_all">Näytä kaikki (%1$d)</string>
   <string name="activity_failed_badge">%1$d epäonnistui</string>
   <string name="activity_attention_badge">%1$d vaatii huomiota</string>
@@ -569,12 +581,14 @@ Jos dokumentin rakenne on muuttunut, dokumentin päivittäminen voi saada aikaan
   <string name="conf_change_chapter">Luvun vaihdokset</string>
   <string name="conf_change_title">Otsikot</string>
   <string name="conf_speak_footnotes">Alaviitteet</string>
+  <string name="speak_links">Lue linkit ja Raamatun viittaukset</string>
   <string name="conf_speak_sleep_timer">Aseta uniajastin</string>
   <string name="sleep_timer_title">Uniajastimen ajastus minuuteissa</string>
   <string name="sleep_timer_set">Aseta uniajastin. Ajastin asetettu: %d minuuttia</string>
   <string name="sleep_timer_started">Uniajastus aloitettu, %d minuuttia</string>
   <string name="sleep_timer_active_at">Uniajastin: %s minuuttia jäljellä.</string>
   <string name="speak_next">Seuraava</string>
+  <string name="speak_close_bar">Sulje puhepalkki</string>
   <string name="speak_previous">Edellinen</string>
   <string name="widget_play">Toista</string>
   <string name="widget_toggle_sleep_timer">Kytke uniajastin päälle</string>
@@ -1216,6 +1230,9 @@ Voit laittaa ikkunoiden kiinnityksen päälle ylävalikosta (valikko joka merkit
   <string name="strongs_hidden_links">Piilotetut linkit</string>
   <string name="verse_tip">Valitaksesi osittaisia tai useita jakeita, napauta pitkään Raamatun tekstiä</string>
   <string name="labels_search_hint">Etsi</string>
+  <string name="label_assign_edit_labels">Muokkaa kirjanmerkkiryhmiä</string>
+  <string name="label_assign_filter_favourites">Suosikit</string>
+  <string name="label_assign_filter_auto_assign">Automaattinen lisäys</string>
   <string name="search_mode_name_start">Nimi (alusta)</string>
   <string name="search_mode_name_contains">Nimi (sisältää)</string>
   <string name="search_mode_content">Sisältö</string>
@@ -1306,6 +1323,7 @@ Voit laittaa ikkunoiden kiinnityksen päälle ylävalikosta (valikko joka merkit
   <string name="google_drive_signin_incomplete">Kirjautumista ei suoritettu loppuun. Voit sulkea tämän välilehden ja palata AndBibleen.</string>
   <string name="google_drive_signin_done">Kirjautuminen onnistui. Voit sulkea tämän välilehden ja palata AndBibleen.</string>
   <string name="google_drive_signin_required">Google Drive -kirjautumisesi on vanhentunut tai peruutettu. Kirjaudu uudelleen jatkaaksesi synkronointia.</string>
+  <string name="google_drive_no_account">Google-tiliä ei voitu käyttää Google Drive -synkronointiin. Varmista, että laitteeseen on lisätty Google-tili (laitteen asetuksissa), kirjaudu sitten uudelleen synkronointiasetuksissa ja valitse kyseinen tili.</string>
   <string name="google_drive_signin_interrupted">Google-kirjautuminen keskeytyi. Yritä uudelleen.</string>
   <string name="adapters_next_cloud">Nextcloud</string>
   <string name="adapters_webdav">WebDAV</string>
@@ -1358,6 +1376,8 @@ Voit laittaa ikkunoiden kiinnityksen päälle ylävalikosta (valikko joka merkit
   <string name="prefs_in_window_gen_bookmark_modal_buttons_title">Yhden napsautuksen toiminnot (Muut)</string>
   <string name="prefs_in_window_bookmark_modal_buttons_description">Kun napsautat tekstiä, yhden napsautuksen toimintojen ikkuna näytetään. Mitä toimintapainikkeita haluat näytettävän?</string>
   <string name="processing_epub">Prosessoidaan EPUB-tiedostoa: %s</string>
+  <string name="epub_no_readable_chapters">Kohteesta ”%s” ei löytynyt luettavia lukuja</string>
+  <string name="epub_no_readable_chapters_help">Kokeile tuoda toinen kopio tästä EPUBista tai tarkista, että se sisältää luettavia lukuja.</string>
   <string name="buy_development">Osta kehitystyötä</string>
   <string name="buy_development2">Tue projektia</string>
   <string name="dont_show">Älä näytä tää viestiä uudelleen</string>
@@ -2171,6 +2191,7 @@ Voit laittaa ikkunoiden kiinnityksen päälle ylävalikosta (valikko joka merkit
   <string name="user_guide_page_customisation_module_creation">Moduulin luominen</string>
   <string name="user_guide_page_faq">Usein kysytyt kysymykset</string>
   <string name="user_guide_page_support">Tuki</string>
+  <string name="user_guide_page_contribute">Osallistu</string>
   <string name="tutorial_title_whats_new_6_0">Mitä uutta AndBible 6.0:ssa</string>
   <string name="tutorial_title_01_getting_started">Aloittaminen: asennus ja ensimmäiset Raamatut</string>
   <string name="tutorial_title_02_finding_your_way">Sovellukseen tutustuminen</string>

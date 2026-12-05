@@ -176,6 +176,8 @@
   <string name="prefs_display_color_mode_summary">Izberite, kako so prikazane barve. Enobarvni način uporablja samo črno in belo, za zaslone e-ink; označene zaznamke prikaže krepko. Barvni e-ink je videti kot enobarvni način, vendar ohrani barve označitve in podčrtavanja zaznamkov – za barvne zaslone e-ink.</string>
   <string name="prefs_use_system_colors_title">Uporabi sistemske barve (Material You)</string>
   <string name="prefs_use_system_colors_summary">Sledi barvam vašega ozadja. Barva delovnega prostora in barvni načini za e-črnilo imajo še vedno prednost.</string>
+  <string name="prefs_exact_workspace_color_title">Uporabi natančno barvo delovnega prostora</string>
+  <string name="prefs_exact_workspace_color_summary">Orodna vrstica za branje in gumbi aktivnega okna prikazujejo barvo vašega delovnega prostora natanko tako, kot ste jo izbrali, namesto mehkejšega odtenka, izpeljanega iz nje.</string>
   <string name="prefs_display_color_mode_normal">Običajno</string>
   <string name="prefs_display_color_mode_bw">Črno-belo</string>
   <string name="prefs_display_color_mode_monochrome">Enobarvno</string>

@@ -2,6 +2,14 @@
 <resources>
   <string name="desktop_webview2_startup_error">AndBible konnte WebView2 nicht starten, das zur Anzeige des Bibeltexts erforderlich ist. Installieren oder reparieren Sie die Microsoft Edge WebView2 Evergreen Runtime von:\n%1$s\n\nEinzelheiten stehen in der Protokolldatei:\n%2$s</string>
   <string name="desktop_webview2_graphics_error">AndBible benötigt Direct3D-Grafik, um den Bibeltext mit WebView2 anzuzeigen. Der aktuelle Grafikrenderer ist %1$s. Prüfen Sie Ihren Grafiktreiber und die Direct3D-Unterstützung.\n\nEinzelheiten stehen in der Protokolldatei:\n%2$s</string>
+  <string name="desktop_webview2_no_direct3d_adapter">AndBible benötigt Direct3D-12-Grafik, um Bibeltext mit WebView2 anzuzeigen, aber keiner der Grafikadapter dieses Computers kann dafür verwendet werden: %1$s. Ein neuerer Grafiktreiber kann helfen.\n\nDetails stehen in der Protokolldatei:\n%2$s</string>
+  <string name="desktop_ui_scale_title">UI-Skalierung</string>
+  <string name="desktop_ui_scale_percent">%d %%</string>
+  <string name="desktop_ui_scale_current_value">Aktueller Wert: %s</string>
+  <string name="desktop_ui_scale_effective">%1$d %% (diese Sitzung: %2$d %%)</string>
+  <string name="desktop_ui_scale_overridden">%d %% (in dieser Sitzung überschrieben)</string>
+  <string name="desktop_ui_scale_overridden_effective">%1$d %% (in dieser Sitzung überschrieben: %2$d %%)</string>
+  <string name="desktop_ui_scale_summary">Passe die automatische Skalierung der Oberfläche an. Neustart erforderlich. Die Größe des Bibeltexts wird separat eingestellt.</string>
   <string name="desktop_update_setting_title">Nach Updates suchen</string>
   <string name="desktop_update_interval_daily">Täglich</string>
   <string name="desktop_update_interval_weekly">Wöchentlich</string>
@@ -17,6 +25,7 @@
   <string name="desktop_update_available_title">Neue Version verfügbar</string>
   <string name="desktop_update_available_message">AndBible %1$s ist verfügbar. Sie haben %2$s.</string>
   <string name="desktop_update_download">Download</string>
+  <string name="desktop_update_whats_new">Neuigkeiten</string>
   <string name="desktop_update_snooze_day">Morgen erinnern</string>
   <string name="desktop_update_snooze_week">In einer Woche erinnern</string>
   <string name="desktop_update_snooze_month">In einem Monat erinnern</string>
@@ -163,6 +172,8 @@
   <string name="prefs_display_color_mode_summary">Wähle, wie Farben dargestellt werden. Monochrom verwendet nur Schwarz und Weiß, für E-Ink-Displays; hervorgehobene Lesezeichen werden fett angezeigt. Farbiges E-Ink sieht aus wie Monochrom, behält aber die Hervorhebungs- und Unterstreichungsfarben der Lesezeichen — für farbige E-Ink-Displays.</string>
   <string name="prefs_use_system_colors_title">Systemfarben verwenden (Material You)</string>
   <string name="prefs_use_system_colors_summary">Den Farben Ihres Hintergrundbilds folgen. Eine Arbeitsbereichsfarbe und die E-Ink-Farbmodi haben weiterhin Vorrang.</string>
+  <string name="prefs_exact_workspace_color_title">Exakte Arbeitsbereichsfarbe verwenden</string>
+  <string name="prefs_exact_workspace_color_summary">Die Lese-Symbolleiste und die Schaltflächen des aktiven Fensters zeigen deine Arbeitsbereichsfarbe genau wie gewählt, statt eines daraus abgeleiteten weicheren Farbtons.</string>
   <string name="prefs_display_color_mode_normal">Normal</string>
   <string name="prefs_display_color_mode_bw">Schwarz &amp; Weiß</string>
   <string name="prefs_display_color_mode_monochrome">Monochrom</string>
@@ -400,6 +411,7 @@
   <string name="chooce_language_hint">Sprache</string>
   <string name="one_more_back_press">Drücke die Zurück-Taste erneut, um die App zu beenden</string>
   <string name="document_filter_results">%d Dokument(e)</string>
+  <string name="document_not_in_any_repository">%1$s ist in keinem Repository enthalten. Möglicherweise muss es manuell installiert werden, oder versuche die Dokumentensynchronisierung.</string>
   <string name="activity_show_all">Alle anzeigen (%1$d)</string>
   <string name="activity_failed_badge">%1$d fehlgeschlagen</string>
   <string name="activity_attention_badge">%1$d erfordern Aufmerksamkeit</string>
@@ -566,12 +578,14 @@ Die ganze Bibel in 2 Jahren durchlesen, dabei das NT und die Psalmen zwei Mal. M
   <string name="conf_change_chapter">Kapitelwechsel</string>
   <string name="conf_change_title">Überschriften</string>
   <string name="conf_speak_footnotes">Fußnoten</string>
+  <string name="speak_links">Links und Bibelstellen vorlesen</string>
   <string name="conf_speak_sleep_timer">Zeit bis zum automatischen Ausschalten</string>
   <string name="sleep_timer_title">Ausschalten in Minuten</string>
   <string name="sleep_timer_set">Schaltuhr einstellen. Eingestellt auf%d Minuten</string>
   <string name="sleep_timer_started">Schaltuhr gestartet, noch%d Minuten</string>
   <string name="sleep_timer_active_at">Schaltuhr: noch%s Minuten</string>
   <string name="speak_next">Nächstes</string>
+  <string name="speak_close_bar">Vorleseleiste schließen</string>
   <string name="speak_previous">Voriges</string>
   <string name="widget_play">Abspielen</string>
   <string name="widget_toggle_sleep_timer">Schaltuhr ein-/ausschalten</string>
@@ -1228,6 +1242,9 @@ Bitte informiere die Textmaintainer über Probleme</string>
   <string name="strongs_hidden_links">Verborgene Verknüpfungen</string>
   <string name="verse_tip">Um Versteile oder mehrere Verse zu markieren, den Bibeltext drücken und halten</string>
   <string name="labels_search_hint">Suche</string>
+  <string name="label_assign_edit_labels">Kategorien bearbeiten</string>
+  <string name="label_assign_filter_favourites">Favoriten</string>
+  <string name="label_assign_filter_auto_assign">Automatisch zuweisen</string>
   <string name="search_mode_name_start">Name (von Anfang)</string>
   <string name="search_mode_name_contains">Name (enthält)</string>
   <string name="search_mode_content">Inhalt</string>
@@ -1329,6 +1346,7 @@ Wenn Google Drive verwendet wird, hat %s nur Zugriff auf Dateien der Anwendung, 
   <string name="google_drive_signin_incomplete">Die Anmeldung wurde nicht abgeschlossen. Du kannst diesen Tab schließen und zu AndBible zurückkehren.</string>
   <string name="google_drive_signin_done">Angemeldet. Du kannst diesen Tab schließen und zu AndBible zurückkehren.</string>
   <string name="google_drive_signin_required">Deine Google-Drive-Anmeldung ist abgelaufen oder wurde widerrufen. Melde dich erneut an, um die Synchronisierung fortzusetzen.</string>
+  <string name="google_drive_no_account">Das Google-Konto konnte nicht für die Google-Drive-Synchronisierung verwendet werden. Stelle sicher, dass auf diesem Gerät ein Google-Konto hinzugefügt ist (in den Geräteeinstellungen), melde dich dann in den Synchronisierungseinstellungen erneut an und wähle dieses Konto.</string>
   <string name="google_drive_signin_interrupted">Die Google-Anmeldung wurde unterbrochen. Versuche es erneut.</string>
   <string name="adapters_next_cloud">Nextcloud</string>
   <string name="adapters_webdav">WebDAV</string>
@@ -1381,6 +1399,8 @@ Wenn Google Drive verwendet wird, hat %s nur Zugriff auf Dateien der Anwendung, 
   <string name="prefs_in_window_gen_bookmark_modal_buttons_title">Aktionen durch Antippen (andere Module)</string>
   <string name="prefs_in_window_bookmark_modal_buttons_description">Wenn ein Text angetippt wird, wird eine Antipp-Aktion angezeigt. Welche Schalter sollen angezeigt werden?</string>
   <string name="processing_epub">Processing EPUB: %s</string>
+  <string name="epub_no_readable_chapters">Keine lesbaren Kapitel in „%s“ gefunden</string>
+  <string name="epub_no_readable_chapters_help">Versuche, eine andere Kopie dieser EPUB zu importieren, oder prüfe, ob sie lesbare Kapitel enthält.</string>
   <string name="buy_development">Entwicklungsarbeit finanzieren</string>
   <string name="buy_development2">Projekt unterstützen</string>
   <string name="dont_show">
@@ -2195,6 +2215,7 @@ Diese Nachricht nicht mehr anzeigen</string>
   <string name="user_guide_page_customisation_module_creation">Module erstellen</string>
   <string name="user_guide_page_faq">Häufig gestellte Fragen</string>
   <string name="user_guide_page_support">Unterstützung</string>
+  <string name="user_guide_page_contribute">Beitragen</string>
   <string name="tutorial_title_whats_new_6_0">Neu in AndBible 6.0</string>
   <string name="tutorial_title_01_getting_started">Erste Schritte: Installation und erste Bibeln</string>
   <string name="tutorial_title_02_finding_your_way">Sich zurechtfinden</string>

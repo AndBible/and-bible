@@ -2,6 +2,14 @@
 <resources>
   <string name="desktop_webview2_startup_error">Az AndBible nem tudta elindítani a WebView2-t, amely a bibliaszöveg megjelenítéséhez szükséges. Telepítse vagy javítsa meg a Microsoft Edge WebView2 Evergreen Runtime-ot innen:\n%1$s\n\nA részletek a naplófájlban találhatók:\n%2$s</string>
   <string name="desktop_webview2_graphics_error">Az AndBible a bibliaszöveg WebView2-vel történő megjelenítéséhez Direct3D grafikát igényel. A jelenlegi grafikus megjelenítő: %1$s. Ellenőrizze a grafikus illesztőprogramot és a Direct3D-támogatást.\n\nA részletek a naplófájlban találhatók:\n%2$s</string>
+  <string name="desktop_webview2_no_direct3d_adapter">Az AndBible Direct3D 12 grafikát igényel a Biblia szövegének WebView2-vel történő megjelenítéséhez, de a számítógép egyik grafikus adaptere sem használható erre: %1$s. Egy újabb grafikus illesztőprogram segíthet.\n\nA részletek a naplófájlban találhatók:\n%2$s</string>
+  <string name="desktop_ui_scale_title">Felület méretezése</string>
+  <string name="desktop_ui_scale_percent">%d%%</string>
+  <string name="desktop_ui_scale_current_value">Jelenlegi érték: %s</string>
+  <string name="desktop_ui_scale_effective">%1$d%% (ebben a munkamenetben: %2$d%%)</string>
+  <string name="desktop_ui_scale_overridden">%d%% (ebben a munkamenetben felülbírálva)</string>
+  <string name="desktop_ui_scale_overridden_effective">%1$d%% (ebben a munkamenetben felülbírálva: %2$d%%)</string>
+  <string name="desktop_ui_scale_summary">Az automatikus felületméretezés módosítása. Újraindítás szükséges. A Biblia szövegének méretét külön lehet beállítani.</string>
   <string name="desktop_update_setting_title">Frissítések keresése</string>
   <string name="desktop_update_interval_daily">Naponta</string>
   <string name="desktop_update_interval_weekly">Hetente</string>
@@ -17,6 +25,7 @@
   <string name="desktop_update_available_title">Új verzió érhető el</string>
   <string name="desktop_update_available_message">Az AndBible %1$s elérhető. Az Ön verziója: %2$s.</string>
   <string name="desktop_update_download">Letöltés</string>
+  <string name="desktop_update_whats_new">Újdonságok</string>
   <string name="desktop_update_snooze_day">Emlékeztess holnap</string>
   <string name="desktop_update_snooze_week">Emlékeztess egy hét múlva</string>
   <string name="desktop_update_snooze_month">Emlékeztess egy hónap múlva</string>
@@ -163,6 +172,8 @@
   <string name="prefs_display_color_mode_summary">Válaszd ki a színek megjelenítési módját. A Monokróm csak fekete és fehér színt használ e-ink képernyőkhöz; a kiemelt könyvjelzők félkövéren jelennek meg. A Színes e-ink hasonlít a Monokrómhoz, de megtartja a könyvjelzők kiemelő és aláhúzó színeit — színes e-ink képernyőkhöz.</string>
   <string name="prefs_use_system_colors_title">Rendszerszínek használata (Material You)</string>
   <string name="prefs_use_system_colors_summary">A háttérkép színeit követi. A munkaterület színe és az e-ink színmódok továbbra is elsőbbséget élveznek.</string>
+  <string name="prefs_exact_workspace_color_title">A munkaterület pontos színének használata</string>
+  <string name="prefs_exact_workspace_color_summary">Az olvasási eszköztár és az aktív ablak gombjai pontosan a kiválasztott munkaterületszínt mutatják, nem az abból származtatott halványabb árnyalatot.</string>
   <string name="prefs_display_color_mode_normal">Normál</string>
   <string name="prefs_display_color_mode_bw">Fekete-fehér</string>
   <string name="prefs_display_color_mode_monochrome">Egyszínű</string>
@@ -400,6 +411,7 @@
   <string name="chooce_language_hint">Nyelv</string>
   <string name="one_more_back_press">Nyomja meg a vissza gombot még egyszer, ha be akarja zárni az alkalmazást</string>
   <string name="document_filter_results">%d könyv</string>
+  <string name="document_not_in_any_repository">A(z) %1$s nem található egyetlen tárolóban sem. Lehet, hogy kézi telepítésre van szükség, vagy próbálja ki a Dokumentumszinkronizálást.</string>
   <string name="activity_show_all">Összes megjelenítése (%1$d)</string>
   <string name="activity_failed_badge">%1$d sikertelen</string>
   <string name="activity_attention_badge">%1$d figyelmet igényel</string>
@@ -566,12 +578,14 @@ Ha a dokumentum struktúrája változik, akkor az ilyen könyvjelzők/jegyzetek 
   <string name="conf_change_chapter">Új fejezet </string>
   <string name="conf_change_title">Szakaszcímek</string>
   <string name="conf_speak_footnotes">Lábjegyezetek</string>
+  <string name="speak_links">Hivatkozások és bibliai hivatkozások felolvasása</string>
   <string name="conf_speak_sleep_timer">Alvási időzítő beállítása</string>
   <string name="sleep_timer_title">Kikapcsolás (perc) után</string>
   <string name="sleep_timer_set">Alvási időzítő beállítva (%d perc)</string>
   <string name="sleep_timer_started">Alvási időzítő elindult (%d perc)</string>
   <string name="sleep_timer_active_at">Felolvasás befejezése %s perc múlva</string>
   <string name="speak_next">Következő</string>
+  <string name="speak_close_bar">Felolvasósáv bezárása</string>
   <string name="speak_previous">Előző</string>
   <string name="widget_play">Lejátszás</string>
   <string name="widget_toggle_sleep_timer">Alvási időzítő ki-/bekapcsolása</string>
@@ -1246,6 +1260,9 @@ jelentse be az észlelt problémát</string>
   <string name="strongs_hidden_links">Rejtett hivatkozások</string>
   <string name="verse_tip">Versrészlet vagy több vers kiválasztásához hosszan nyomjon a Biblia szövegre</string>
   <string name="labels_search_hint">Keresés</string>
+  <string name="label_assign_edit_labels">Címkék szerkesztése</string>
+  <string name="label_assign_filter_favourites">Kedvencek</string>
+  <string name="label_assign_filter_auto_assign">Automatikus hozzárendelés</string>
   <string name="search_mode_name_start">Név (elejétől)</string>
   <string name="search_mode_name_contains">Név (tartalmaz)</string>
   <string name="search_mode_content">Tartalom</string>
@@ -1355,6 +1372,7 @@ jelentse be az észlelt problémát</string>
   <string name="google_drive_signin_incomplete">A bejelentkezés nem fejeződött be. Bezárhatod ezt a lapot, és visszatérhetsz az AndBible alkalmazásba.</string>
   <string name="google_drive_signin_done">Sikeresen bejelentkeztél. Bezárhatod ezt a lapot, és visszatérhetsz az AndBible alkalmazásba.</string>
   <string name="google_drive_signin_required">A Google Drive-bejelentkezésed lejárt vagy visszavonták. A szinkronizálás folytatásához jelentkezz be újra.</string>
+  <string name="google_drive_no_account">A Google-fiók nem használható a Google Drive-szinkronizáláshoz. Győződjön meg róla, hogy hozzá van adva egy Google-fiók ehhez az eszközhöz (az eszköz beállításaiban), majd jelentkezzen be újra a szinkronizálási beállításokban, és válassza ki azt a fiókot.</string>
   <string name="google_drive_signin_interrupted">A Google-bejelentkezés megszakadt. Próbáld újra.</string>
   <string name="adapters_next_cloud">Nextcloud</string>
   <string name="adapters_webdav">WebDAV</string>
@@ -1407,6 +1425,8 @@ jelentse be az észlelt problémát</string>
   <string name="prefs_in_window_gen_bookmark_modal_buttons_title">Egyéb egy-koppintásos műveletek</string>
   <string name="prefs_in_window_bookmark_modal_buttons_description">Amikor a szövegre koppint, megjelenik az egy-koppintásos művelek listája. Melyik műveletek szerepeljenek a listán?</string>
   <string name="processing_epub">EPUB feldolgozás: %s</string>
+  <string name="epub_no_readable_chapters">Nem található olvasható fejezet itt: „%s”</string>
+  <string name="epub_no_readable_chapters_help">Próbáljon meg importálni egy másik példányt ebből az EPUB-ból, vagy ellenőrizze, hogy tartalmaz-e olvasható fejezeteket.</string>
   <string name="buy_development">Fejlesztői munka vásárlása</string>
   <string name="buy_development2">A projekt támogatása</string>
   <string name="dont_show">
@@ -2222,6 +2242,7 @@ jelentse be az észlelt problémát</string>
   <string name="user_guide_page_customisation_module_creation">Modulok létrehozása</string>
   <string name="user_guide_page_faq">Gyakran ismételt kérdések</string>
   <string name="user_guide_page_support">Támogatás</string>
+  <string name="user_guide_page_contribute">Közreműködés</string>
   <string name="tutorial_title_whats_new_6_0">Az AndBible 6.0 újdonságai</string>
   <string name="tutorial_title_01_getting_started">Első lépések: telepítés és az első Bibliák</string>
   <string name="tutorial_title_02_finding_your_way">Tájékozódás az alkalmazásban</string>

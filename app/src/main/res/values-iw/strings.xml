@@ -2,6 +2,14 @@
 <resources>
   <string name="desktop_webview2_startup_error">AndBible לא הצליח להפעיל את WebView2, הנדרש להצגת טקסט המקרא. התקינו או תקנו את Microsoft Edge WebView2 Evergreen Runtime מהכתובת:\n%1$s\n\nפרטים נמצאים בקובץ היומן:\n%2$s</string>
   <string name="desktop_webview2_graphics_error">AndBible דורש גרפיקת Direct3D כדי להציג את טקסט המקרא עם WebView2. מעבד הגרפיקה הנוכחי הוא %1$s. בדקו את מנהל ההתקן של הגרפיקה ואת התמיכה ב-Direct3D.\n\nפרטים נמצאים בקובץ היומן:\n%2$s</string>
+  <string name="desktop_webview2_no_direct3d_adapter">AndBible דורש גרפיקת Direct3D 12 כדי להציג את טקסט המקרא באמצעות WebView2, אך אף אחד ממתאמי הגרפיקה של מחשב זה אינו מתאים לכך: %1$s. ייתכן שדרייבר גרפי חדש יותר יעזור.\n\nפרטים נמצאים בקובץ היומן:\n%2$s</string>
+  <string name="desktop_ui_scale_title">קנה מידה של הממשק</string>
+  <string name="desktop_ui_scale_percent">%d%%</string>
+  <string name="desktop_ui_scale_current_value">ערך נוכחי: %s</string>
+  <string name="desktop_ui_scale_effective">%1$d%% (בהפעלה זו: %2$d%%)</string>
+  <string name="desktop_ui_scale_overridden">%d%% (נעקף בהפעלה זו)</string>
+  <string name="desktop_ui_scale_overridden_effective">%1$d%% (נעקף בהפעלה זו: %2$d%%)</string>
+  <string name="desktop_ui_scale_summary">התאמת קנה המידה האוטומטי של הממשק. נדרשת הפעלה מחדש. גודל טקסט המקרא נקבע בנפרד.</string>
   <string name="desktop_update_setting_title">בדיקת עדכונים</string>
   <string name="desktop_update_interval_daily">יומי</string>
   <string name="desktop_update_interval_weekly">שבועי</string>
@@ -17,6 +25,7 @@
   <string name="desktop_update_available_title">קיימת גרסה חדשה</string>
   <string name="desktop_update_available_message">AndBible %1$s זמין. הגרסה שלכם היא %2$s.</string>
   <string name="desktop_update_download">הורדה</string>
+  <string name="desktop_update_whats_new">מה חדש</string>
   <string name="desktop_update_snooze_day">הזכר לי מחר</string>
   <string name="desktop_update_snooze_week">הזכר לי בעוד שבוע</string>
   <string name="desktop_update_snooze_month">הזכר לי בעוד חודש</string>
@@ -169,6 +178,8 @@
   <string name="prefs_display_color_mode_summary">בחר כיצד יוצגו הצבעים. מצב מונוכרום משתמש רק בשחור ולבן, עבור מסכי דיו אלקטרוני; סימניות מודגשות מוצגות בהדגשה. דיו אלקטרוני צבעוני נראה כמו מונוכרום אך שומר על צבעי ההדגשה והקו התחתון של הסימניות — עבור מסכי דיו אלקטרוני צבעוניים.</string>
   <string name="prefs_use_system_colors_title">שימוש בצבעי המערכת (Material You)</string>
   <string name="prefs_use_system_colors_summary">עקוב אחר צבעי הרקע של המכשיר. צבע סביבת עבודה ומצבי הצבע של מסך דיו אלקטרוני עדיין קודמים להם.</string>
+  <string name="prefs_exact_workspace_color_title">שימוש בצבע המדויק של סביבת העבודה</string>
+  <string name="prefs_exact_workspace_color_summary">סרגל הכלים של הקריאה וכפתורי החלון הפעיל מציגים את צבע סביבת העבודה בדיוק כפי שנבחר, ולא גוון עדין יותר הנגזר ממנו.</string>
   <string name="prefs_display_color_mode_normal">רגיל</string>
   <string name="prefs_display_color_mode_bw">שחור-לבן</string>
   <string name="prefs_display_color_mode_monochrome">מונוכרומטי</string>
@@ -408,6 +419,7 @@
   <string name="chooce_language_hint">שפה</string>
   <string name="one_more_back_press">לחץ שנית על \"אחורה\" כדי לצאת מהאפליקציה</string>
   <string name="document_filter_results">%d מסמכים</string>
+  <string name="document_not_in_any_repository">%1$s אינו נמצא באף מקור. ייתכן שיש להתקין אותו ידנית, או לנסות סנכרון מסמכים.</string>
   <string name="activity_show_all">הצג הכול (%1$d)</string>
   <string name="activity_failed_badge">%1$d נכשלו</string>
   <string name="activity_attention_badge">%1$d דורשים תשומת לב</string>
@@ -580,12 +592,14 @@
   <string name="conf_change_chapter">שינוי פרק</string>
   <string name="conf_change_title">כותרות</string>
   <string name="conf_speak_footnotes">הערות שוליים</string>
+  <string name="speak_links">הקראת קישורים ומראי מקום מקראיים</string>
   <string name="conf_speak_sleep_timer">הגדר טיימר שינה</string>
   <string name="sleep_timer_title">זמן שינה בדקות</string>
   <string name="sleep_timer_set">הגדר טיימר שינה. הזמן הוגדר: %d דקות</string>
   <string name="sleep_timer_started">טיימר שינה. הזמן הוגדר: %d דקות</string>
   <string name="sleep_timer_active_at">טיימר שינה: %s דקות נותרו.</string>
   <string name="speak_next">הבא</string>
+  <string name="speak_close_bar">סגירת סרגל ההקראה</string>
   <string name="speak_previous">הקודם</string>
   <string name="widget_play">נגן</string>
   <string name="widget_toggle_sleep_timer">הפעלה/כיבוי טיימר שינה</string>
@@ -1236,6 +1250,9 @@
   <string name="strongs_hidden_links">קישורים מוסתרים</string>
   <string name="verse_tip">ניתן ללחוץ לחיצה ארוכה כדי לבחור חלק של פסוק או מספר פסוקים</string>
   <string name="labels_search_hint">חיפוש</string>
+  <string name="label_assign_edit_labels">עריכת תוויות</string>
+  <string name="label_assign_filter_favourites">מועדפים</string>
+  <string name="label_assign_filter_auto_assign">הקצאה אוטומטית</string>
   <string name="search_mode_name_start">שם (מתחילת שם)</string>
   <string name="search_mode_name_contains">שם (מכיל)</string>
   <string name="search_mode_content">תוכן</string>
@@ -1326,6 +1343,7 @@
   <string name="google_drive_signin_incomplete">ההתחברות לא הושלמה. ניתן לסגור לשונית זו ולחזור ל-AndBible.</string>
   <string name="google_drive_signin_done">התחברת בהצלחה. ניתן לסגור לשונית זו ולחזור ל-AndBible.</string>
   <string name="google_drive_signin_required">ההתחברות שלך ל-Google Drive פגה או בוטלה. התחבר שוב כדי להמשיך בסנכרון.</string>
+  <string name="google_drive_no_account">לא ניתן היה להשתמש בחשבון Google לסנכרון עם Google Drive. ודאו שחשבון Google נוסף במכשיר זה (בהגדרות המכשיר), ולאחר מכן התחברו שוב בהגדרות הסנכרון ובחרו בחשבון זה.</string>
   <string name="google_drive_signin_interrupted">ההתחברות ל-Google הופסקה. נסה שוב.</string>
   <string name="adapters_next_cloud">Nextcloud</string>
   <string name="adapters_webdav">WebDAV</string>
@@ -1380,6 +1398,8 @@
   <string name="prefs_in_window_gen_bookmark_modal_buttons_title">פעולות בהקשה אחת (אחר)</string>
   <string name="prefs_in_window_bookmark_modal_buttons_description">בעת הקשה על טקסט, מוצג חלון פעולה בהקשה אחת. אילו כפתורי פעולה יוצגו?</string>
   <string name="processing_epub">מעבד EPUB: %s</string>
+  <string name="epub_no_readable_chapters">לא נמצאו פרקים קריאים ב-“%s”</string>
+  <string name="epub_no_readable_chapters_help">נסו לייבא עותק אחר של קובץ EPUB זה, או בדקו שהוא מכיל פרקים קריאים.</string>
   <string name="buy_development">רכישת עבודת פיתוח</string>
   <string name="buy_development2">תמיכה בפרוייקט</string>
   <string name="dont_show">
@@ -2201,6 +2221,7 @@
   <string name="user_guide_page_customisation_module_creation">יצירת מודולים</string>
   <string name="user_guide_page_faq">שאלות נפוצות</string>
   <string name="user_guide_page_support">תמיכה</string>
+  <string name="user_guide_page_contribute">לתרום</string>
   <string name="tutorial_title_whats_new_6_0">מה חדש ב-AndBible 6.0</string>
   <string name="tutorial_title_01_getting_started">צעדים ראשונים: התקנה וספרי התנ\"ך הראשונים</string>
   <string name="tutorial_title_02_finding_your_way">התמצאות באפליקציה</string>

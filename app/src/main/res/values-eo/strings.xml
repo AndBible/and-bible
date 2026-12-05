@@ -2,6 +2,14 @@
 <resources>
   <string name="desktop_webview2_startup_error">AndBible ne povis startigi WebView2, kiu necesas por montri la biblian tekston. Instalu aŭ riparu la Microsoft Edge WebView2 Evergreen Runtime de:\n%1$s\n\nDetaloj estas en la protokola dosiero:\n%2$s</string>
   <string name="desktop_webview2_graphics_error">AndBible bezonas Direct3D-grafikon por montri la biblian tekston per WebView2. La nuna grafika bildigilo estas %1$s. Kontrolu vian grafikan peliston kaj subtenon de Direct3D.\n\nDetaloj estas en la protokola dosiero:\n%2$s</string>
+  <string name="desktop_webview2_no_direct3d_adapter">AndBible bezonas Direct3D 12-grafikon por montri Biblian tekston per WebView2, sed neniu el la grafikaj adaptiloj de ĉi tiu komputilo estas uzebla por tio: %1$s. Pli nova grafika pelilo eble helpos.\n\nDetaloj troviĝas en la protokolo:\n%2$s</string>
+  <string name="desktop_ui_scale_title">Skalo de la interfaco</string>
+  <string name="desktop_ui_scale_percent">%d%%</string>
+  <string name="desktop_ui_scale_current_value">Nuna valoro: %s</string>
+  <string name="desktop_ui_scale_effective">%1$d%% (ĉi tiu seanco: %2$d%%)</string>
+  <string name="desktop_ui_scale_overridden">%d%% (superregita en ĉi tiu seanco)</string>
+  <string name="desktop_ui_scale_overridden_effective">%1$d%% (superregita en ĉi tiu seanco: %2$d%%)</string>
+  <string name="desktop_ui_scale_summary">Alĝustigi la aŭtomatan skalon de la interfaco. Necesas restarto. La grandeco de la Biblia teksto estas agordata aparte.</string>
   <string name="desktop_update_setting_title">Kontroli ĝisdatigojn</string>
   <string name="desktop_update_interval_daily">Ĉiutage</string>
   <string name="desktop_update_interval_weekly">Ĉiusemajne</string>
@@ -17,6 +25,7 @@
   <string name="desktop_update_available_title">Nova versio disponeblas</string>
   <string name="desktop_update_available_message">AndBible %1$s disponeblas. Vi havas %2$s.</string>
   <string name="desktop_update_download">Elŝuti</string>
+  <string name="desktop_update_whats_new">Kio novas</string>
   <string name="desktop_update_snooze_day">Rememorigu min morgaŭ</string>
   <string name="desktop_update_snooze_week">Rememorigu min post unu semajno</string>
   <string name="desktop_update_snooze_month">Rememorigu min post unu monato</string>
@@ -163,6 +172,8 @@
   <string name="prefs_display_color_mode_summary">Elektu kiel koloroj estas montrataj. Monokroma uzas nur nigron kaj blankon, por e-inkaj ekranoj; markitaj legosignoj aperas grase. Kolora e-inko aspektas kiel Monokroma, sed konservas la kolorojn de legosigna emfazo kaj substreko — por koloraj e-inkaj ekranoj.</string>
   <string name="prefs_use_system_colors_title">Uzi sistemajn kolorojn (Material You)</string>
   <string name="prefs_use_system_colors_summary">Sekvi la kolorojn de via ekranfono. Laborspaca koloro kaj la e-inkaj kolorreĝimoj ankoraŭ havas prioritaton.</string>
+  <string name="prefs_exact_workspace_color_title">Uzi la precizan koloron de la laborspaco</string>
+  <string name="prefs_exact_workspace_color_summary">La legada ilobreto kaj la butonoj de la aktiva fenestro montras la koloron de via laborspaco precize kiel elektita, anstataŭ pli milda nuanco derivita de ĝi.</string>
   <string name="prefs_display_color_mode_normal">Norma</string>
   <string name="prefs_display_color_mode_bw">Blank-nigra</string>
   <string name="prefs_display_color_mode_monochrome">Unukolora</string>
@@ -400,6 +411,7 @@
   <string name="chooce_language_hint">Lingvo</string>
   <string name="one_more_back_press">Frapetu denove la REEN-butonon por fermi la aplikaĵon</string>
   <string name="document_filter_results">%d dokumentoj</string>
+  <string name="document_not_in_any_repository">%1$s ne troviĝas en iu ajn deponejo. Eble necesas instali ĝin permane, aŭ provu Sinkronigon de dokumentoj.</string>
   <string name="activity_show_all">Montri ĉion (%1$d)</string>
   <string name="activity_failed_badge">%1$d malsukcesis</string>
   <string name="activity_attention_badge">%1$d bezonas atenton</string>
@@ -571,12 +583,14 @@ laŭ ilia permeso.</string>
   <string name="conf_change_chapter">novaj ĉapitroj</string>
   <string name="conf_change_title">titoloj</string>
   <string name="conf_speak_footnotes">piednotoj</string>
+  <string name="speak_links">Voĉlegi ligilojn kaj Biblian referencojn</string>
   <string name="conf_speak_sleep_timer">Agordi aŭtomatan fermon</string>
   <string name="sleep_timer_title">Dormi post (en minutoj)</string>
   <string name="sleep_timer_set">Agordis aŭtomatan fermon al %d minutoj</string>
   <string name="sleep_timer_started">Aŭtomata fermo post %d  minutoj</string>
   <string name="sleep_timer_active_at">Aŭtomata fermo: post %s minutoj.</string>
   <string name="speak_next">Sekva</string>
+  <string name="speak_close_bar">Fermi la paroladan breton</string>
   <string name="speak_previous">Antaŭa</string>
   <string name="widget_play">Ludi</string>
   <string name="widget_toggle_sleep_timer">(Mal)ŝalti aŭtomatan dormon</string>
@@ -1226,6 +1240,9 @@ raportu ĝin al prizorganto de modulo</string>
   <string name="strongs_hidden_links">Kaŝitaj ligiloj</string>
   <string name="verse_tip">Por elekti parton aŭ plurajn versojn, frapetadu la tekston de Biblio</string>
   <string name="labels_search_hint">Serĉi</string>
+  <string name="label_assign_edit_labels">Redakti etikedojn</string>
+  <string name="label_assign_filter_favourites">Favoratoj</string>
+  <string name="label_assign_filter_auto_assign">Aŭtomata aldono</string>
   <string name="search_mode_name_start">Nomo (komenciĝas per)</string>
   <string name="search_mode_name_contains">Nomo (enhavas)</string>
   <string name="search_mode_content">Enhavo</string>
@@ -1324,6 +1341,7 @@ Dum uzi Google Drive, %s akiros aliron nur al aplikaĵaj datumoj, al neniu priva
   <string name="google_drive_signin_incomplete">Ensaluto ne estis finita. Vi povas fermi ĉi tiun langeton kaj reiri al AndBible.</string>
   <string name="google_drive_signin_done">Ensalutite. Vi povas fermi ĉi tiun langeton kaj reiri al AndBible.</string>
   <string name="google_drive_signin_required">Via ensaluto al Google Drive eksvalidiĝis aŭ estis revokita. Ensalutu denove por daŭrigi la sinkronigon.</string>
+  <string name="google_drive_no_account">La Google-konto ne povis esti uzata por sinkronigo kun Google Drive. Certigu, ke Google-konto estas aldonita al ĉi tiu aparato (en la aparataj agordoj), poste denove ensalutu en la sinkronigaj agordoj kaj elektu tiun konton.</string>
   <string name="google_drive_signin_interrupted">Ensaluto al Google estis interrompita. Provu denove.</string>
   <string name="adapters_next_cloud">Nextcloud</string>
   <string name="adapters_webdav">WebDAV</string>
@@ -1376,6 +1394,8 @@ Dum uzi Google Drive, %s akiros aliron nur al aplikaĵaj datumoj, al neniu priva
   <string name="prefs_in_window_gen_bookmark_modal_buttons_title">Agoj je unufoja frapeto (aliaj)</string>
   <string name="prefs_in_window_bookmark_modal_buttons_description">Kiam vi tuŝetas la tekston, la fenestro kun kelkaj agoj montriĝas. Butonoj de kiuj agoj estu montrataj?</string>
   <string name="processing_epub">Prilaborado de EPUB: %s</string>
+  <string name="epub_no_readable_chapters">Neniu legebla ĉapitro troviĝis en “%s”</string>
+  <string name="epub_no_readable_chapters_help">Provu importi alian kopion de ĉi tiu EPUB, aŭ kontrolu ĉu ĝi enhavas legeblajn ĉapitrojn.</string>
   <string name="buy_development">Subteni programiston</string>
   <string name="buy_development2">Financi projekton</string>
   <string name="dont_show">
@@ -2190,6 +2210,7 @@ Ne montri tion ĉi denove</string>
   <string name="user_guide_page_customisation_module_creation">Kreado de moduloj</string>
   <string name="user_guide_page_faq">Oftaj demandoj</string>
   <string name="user_guide_page_support">Subteno</string>
+  <string name="user_guide_page_contribute">Kontribui</string>
   <string name="tutorial_title_whats_new_6_0">Novaĵoj en AndBible 6.0</string>
   <string name="tutorial_title_01_getting_started">Unuaj paŝoj: instalado kaj viaj unuaj Biblioj</string>
   <string name="tutorial_title_02_finding_your_way">Kiel trovi la vojon</string>

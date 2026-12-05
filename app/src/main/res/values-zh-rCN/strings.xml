@@ -2,6 +2,14 @@
 <resources>
   <string name="desktop_webview2_startup_error">AndBible 无法启动 WebView2，而显示圣经文本需要它。请从以下地址安装或修复 Microsoft Edge WebView2 Evergreen Runtime：\n%1$s\n\n详细信息见日志文件：\n%2$s</string>
   <string name="desktop_webview2_graphics_error">AndBible 需要 Direct3D 图形才能通过 WebView2 显示圣经文本。当前的图形渲染器是 %1$s。请检查您的显卡驱动程序和 Direct3D 支持。\n\n详细信息见日志文件：\n%2$s</string>
+  <string name="desktop_webview2_no_direct3d_adapter">AndBible 需要 Direct3D 12 图形功能才能通过 WebView2 显示圣经文本，但此计算机上的所有图形适配器均无法用于此目的：%1$s。更新的显卡驱动程序可能会有帮助。\n\n详细信息请查看日志文件：\n%2$s</string>
+  <string name="desktop_ui_scale_title">界面缩放</string>
+  <string name="desktop_ui_scale_percent">%d%%</string>
+  <string name="desktop_ui_scale_current_value">当前值：%s</string>
+  <string name="desktop_ui_scale_effective">%1$d%%（本次会话：%2$d%%）</string>
+  <string name="desktop_ui_scale_overridden">%d%%（本次会话已覆盖）</string>
+  <string name="desktop_ui_scale_overridden_effective">%1$d%%（本次会话已覆盖：%2$d%%）</string>
+  <string name="desktop_ui_scale_summary">调整自动界面缩放。需要重新启动。圣经文本大小另行设置。</string>
   <string name="desktop_update_setting_title">检查更新</string>
   <string name="desktop_update_interval_daily">每天</string>
   <string name="desktop_update_interval_weekly">每周</string>
@@ -17,6 +25,7 @@
   <string name="desktop_update_available_title">有新版本可用</string>
   <string name="desktop_update_available_message">AndBible %1$s 已发布。您当前的版本是 %2$s。</string>
   <string name="desktop_update_download">下载</string>
+  <string name="desktop_update_whats_new">新增功能</string>
   <string name="desktop_update_snooze_day">明天提醒我</string>
   <string name="desktop_update_snooze_week">一周后提醒我</string>
   <string name="desktop_update_snooze_month">一个月后提醒我</string>
@@ -161,6 +170,8 @@
   <string name="prefs_display_color_mode_summary">选择颜色的显示方式。单色模式仅使用黑色和白色，适用于电子墨水屏；高亮的书签以粗体显示。彩色电子墨水模式外观类似单色模式，但保留书签高亮和下划线的颜色，适用于彩色电子墨水屏。</string>
   <string name="prefs_use_system_colors_title">使用系统颜色（Material You）</string>
   <string name="prefs_use_system_colors_summary">跟随壁纸的颜色。工作区颜色和电子墨水颜色模式仍优先生效。</string>
+  <string name="prefs_exact_workspace_color_title">使用精确的工作区颜色</string>
+  <string name="prefs_exact_workspace_color_summary">阅读工具栏和当前窗口按钮将完全按您所选的颜色显示工作区颜色，而不是由其衍生的较柔和色调。</string>
   <string name="prefs_display_color_mode_normal">正常</string>
   <string name="prefs_display_color_mode_bw">黑白</string>
   <string name="prefs_display_color_mode_monochrome">单色</string>
@@ -400,6 +411,7 @@
   <string name="chooce_language_hint">语言</string>
   <string name="one_more_back_press">再按一次返回键以关闭程序</string>
   <string name="document_filter_results">%d文件</string>
+  <string name="document_not_in_any_repository">%1$s 不在任何软件源中。可能需要手动安装，或尝试文档同步。</string>
   <string name="activity_show_all">显示全部 (%1$d)</string>
   <string name="activity_failed_badge">%1$d 个失败</string>
   <string name="activity_attention_badge">%1$d 个需要关注</string>
@@ -579,12 +591,14 @@ http://www.heartlight.org 准予使用
   <string name="conf_change_chapter">章节改变</string>
   <string name="conf_change_title">标题</string>
   <string name="conf_speak_footnotes">注脚</string>
+  <string name="speak_links">朗读链接和圣经经文引用</string>
   <string name="conf_speak_sleep_timer">设定睡眠计时器</string>
   <string name="sleep_timer_title">睡眠时间单位为分钟</string>
   <string name="sleep_timer_set">设定睡眠计时器。已设为：%d分钟</string>
   <string name="sleep_timer_started">%d分钟睡眠计时开始</string>
   <string name="sleep_timer_active_at">睡眠计时器尚余%s分钟。</string>
   <string name="speak_next">下一个</string>
+  <string name="speak_close_bar">关闭朗读栏</string>
   <string name="speak_previous">上一个</string>
   <string name="widget_play">播放</string>
   <string name="widget_toggle_sleep_timer">切换睡眠计时器</string>
@@ -779,11 +793,11 @@ http://www.heartlight.org 准予使用
   <!--Same as addon_read_only when the add-on that owns the content is unknown.-->
   <string name="addon_read_only_unknown">此内容来自某个附加组件，无法更改。请使用“复制到我的标签”获取可编辑的副本。</string>
   <!--Toast when "Copy to my labels" fails.-->
+  <string name="addon_label_copy_failed">无法复制该标签</string>
   <!--After a backup restore or StudyPad import. %1$d: the number of skipped items.-->
   <plurals name="addon_items_skipped">
     <item quantity="other">已跳过 %1$d 个附加组件集合项目。请在标签上使用“复制到我的标签”获取您自己的副本。</item>
   </plurals>
-  <string name="addon_label_copy_failed">无法复制该标签</string>
   <!--First argument is the name of first label, second and third are the counts of labels & bookmarks, respectively-->
   <string name="bookmarks_db_stats">\"%1$s\" 及其他 %2$s 个标签/学习笔记和 %3$s 个书签</string>
   <!--About-->
@@ -1266,6 +1280,9 @@ http://www.heartlight.org 准予使用
   <string name="strongs_hidden_links">隐藏的链接</string>
   <string name="verse_tip">长按以选择部分或多节经文</string>
   <string name="labels_search_hint">搜寻</string>
+  <string name="label_assign_edit_labels">编辑标签</string>
+  <string name="label_assign_filter_favourites">收藏</string>
+  <string name="label_assign_filter_auto_assign">自动分配</string>
   <string name="search_mode_name_start">名称（从开头）</string>
   <string name="search_mode_name_contains">名称（包含）</string>
   <string name="search_mode_content">内容</string>
@@ -1364,6 +1381,7 @@ http://www.heartlight.org 准予使用
   <string name="google_drive_signin_incomplete">登录未完成。您可以关闭此标签页并返回 AndBible。</string>
   <string name="google_drive_signin_done">已登录。您可以关闭此标签页并返回 AndBible。</string>
   <string name="google_drive_signin_required">您的 Google Drive 登录已过期或已被撤销。请重新登录以继续同步。</string>
+  <string name="google_drive_no_account">无法使用该 Google 账号进行 Google Drive 同步。请确认此设备上已添加 Google 账号（在设备设置中），然后在同步设置中重新登录并选择该账号。</string>
   <string name="google_drive_signin_interrupted">Google 登录被中断。请重试。</string>
   <string name="adapters_next_cloud">Nextcloud</string>
   <string name="adapters_webdav">WebDAV</string>
@@ -1415,6 +1433,8 @@ http://www.heartlight.org 准予使用
   <string name="prefs_in_window_gen_bookmark_modal_buttons_title">一键功能（其他）</string>
   <string name="prefs_in_window_bookmark_modal_buttons_description">点击文本后，将出现一个一键功能窗口，请定义出现的功能按键</string>
   <string name="processing_epub">正在处理EPUB文件：%s</string>
+  <string name="epub_no_readable_chapters">在“%s”中未找到可阅读的章节</string>
+  <string name="epub_no_readable_chapters_help">请尝试导入此 EPUB 的其他副本，或检查其是否包含可阅读的章节。</string>
   <string name="buy_development">购买开发人工</string>
   <string name="buy_development2">支持项目</string>
   <string name="dont_show">
@@ -2226,6 +2246,7 @@ http://www.heartlight.org 准予使用
   <string name="user_guide_page_customisation_module_creation">创建模块</string>
   <string name="user_guide_page_faq">常见问题</string>
   <string name="user_guide_page_support">支持</string>
+  <string name="user_guide_page_contribute">参与贡献</string>
   <string name="tutorial_title_whats_new_6_0">AndBible 6.0 的新功能</string>
   <string name="tutorial_title_01_getting_started">入门：安装和第一批圣经</string>
   <string name="tutorial_title_02_finding_your_way">熟悉应用</string>

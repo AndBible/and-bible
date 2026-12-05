@@ -2,6 +2,14 @@
 <resources>
   <string name="desktop_webview2_startup_error">AndBible не удалось запустить WebView2, который необходим для отображения текста Библии. Установите или восстановите Microsoft Edge WebView2 Evergreen Runtime:\n%1$s\n\nПодробности в файле журнала:\n%2$s</string>
   <string name="desktop_webview2_graphics_error">Для отображения текста Библии через WebView2 AndBible требуется графика Direct3D. Текущий графический рендерер: %1$s. Проверьте графический драйвер и поддержку Direct3D.\n\nПодробности в файле журнала:\n%2$s</string>
+  <string name="desktop_webview2_no_direct3d_adapter">Для отображения текста Библии через WebView2 AndBible требуется графика Direct3D 12, но ни один из графических адаптеров этого компьютера не подходит: %1$s. Возможно, поможет более новый графический драйвер.\n\nПодробности в файле журнала:\n%2$s</string>
+  <string name="desktop_ui_scale_title">Масштаб интерфейса</string>
+  <string name="desktop_ui_scale_percent">%d%%</string>
+  <string name="desktop_ui_scale_current_value">Текущее значение: %s</string>
+  <string name="desktop_ui_scale_effective">%1$d%% (в этом сеансе: %2$d%%)</string>
+  <string name="desktop_ui_scale_overridden">%d%% (переопределено в этом сеансе)</string>
+  <string name="desktop_ui_scale_overridden_effective">%1$d%% (переопределено в этом сеансе: %2$d%%)</string>
+  <string name="desktop_ui_scale_summary">Настройка автоматического масштаба интерфейса. Требуется перезапуск. Размер текста Библии задаётся отдельно.</string>
   <string name="desktop_update_setting_title">Проверять обновления</string>
   <string name="desktop_update_interval_daily">Ежедневно</string>
   <string name="desktop_update_interval_weekly">Еженедельно</string>
@@ -17,6 +25,7 @@
   <string name="desktop_update_available_title">Доступна новая версия</string>
   <string name="desktop_update_available_message">Доступна версия AndBible %1$s. У вас установлена %2$s.</string>
   <string name="desktop_update_download">Скачать</string>
+  <string name="desktop_update_whats_new">Что нового</string>
   <string name="desktop_update_snooze_day">Напомнить завтра</string>
   <string name="desktop_update_snooze_week">Напомнить через неделю</string>
   <string name="desktop_update_snooze_month">Напомнить через месяц</string>
@@ -167,6 +176,8 @@
   <string name="prefs_display_color_mode_summary">Выберите способ отображения цветов. Монохромный режим использует только чёрный и белый цвета, для экранов на электронных чернилах; закладки с выделением показываются жирным шрифтом. Цветные электронные чернила выглядят как монохромный режим, но сохраняют цвета выделения и подчёркивания закладок — для цветных экранов на электронных чернилах.</string>
   <string name="prefs_use_system_colors_title">Использовать системные цвета (Material You)</string>
   <string name="prefs_use_system_colors_summary">Следовать цветам обоев. Цвет рабочей области и цветовые режимы для электронных чернил по-прежнему имеют приоритет.</string>
+  <string name="prefs_exact_workspace_color_title">Использовать точный цвет рабочей области</string>
+  <string name="prefs_exact_workspace_color_summary">Панель чтения и кнопки активного окна показывают цвет рабочей области точно таким, как выбран, а не более мягкий оттенок, полученный из него.</string>
   <string name="prefs_display_color_mode_normal">Обычный</string>
   <string name="prefs_display_color_mode_bw">Чёрно-белый</string>
   <string name="prefs_display_color_mode_monochrome">Монохромный</string>
@@ -405,6 +416,7 @@
   <string name="chooce_language_hint">Язык</string>
   <string name="one_more_back_press">Нажмите еще раз, чтобы закрыть приложение</string>
   <string name="document_filter_results">%d документов,модулей</string>
+  <string name="document_not_in_any_repository">%1$s нет ни в одном репозитории. Возможно, потребуется установка вручную, или попробуйте синхронизацию документов.</string>
   <string name="activity_show_all">Показать все (%1$d)</string>
   <string name="activity_failed_badge">Сбоев: %1$d</string>
   <string name="activity_attention_badge">Требуют внимания: %1$d</string>
@@ -584,12 +596,14 @@ http://www.heartlight.org, разрешение предоставлено
   <string name="conf_change_chapter">Смены глав</string>
   <string name="conf_change_title">Подзаголовок</string>
   <string name="conf_speak_footnotes">Примечаний</string>
+  <string name="speak_links">Читать ссылки и библейские отсылки</string>
   <string name="conf_speak_sleep_timer">Установить таймер сна</string>
   <string name="sleep_timer_title">Время сна в минутах</string>
   <string name="sleep_timer_set">Установить таймер сна. Таймер установлен: %dминут</string>
   <string name="sleep_timer_started">Таймер сна запущен, %d минут</string>
   <string name="sleep_timer_active_at">Таймер сна: осталось %s минут.</string>
   <string name="speak_next">Следуюущее</string>
+  <string name="speak_close_bar">Закрыть панель речи</string>
   <string name="speak_previous">Предыдущее</string>
   <string name="widget_play">Воспроизвести</string>
   <string name="widget_toggle_sleep_timer">Переключить таймер сна</string>
@@ -1283,6 +1297,9 @@ http://www.heartlight.org, разрешение предоставлено
   <string name="strongs_hidden_links">Скрытые Ссылки</string>
   <string name="verse_tip">Чтобы выбрать часть или несколько стихов, вы можете нажать и удерживать текст Библии.</string>
   <string name="labels_search_hint">Поиск</string>
+  <string name="label_assign_edit_labels">Изменить метки</string>
+  <string name="label_assign_filter_favourites">Избранное</string>
+  <string name="label_assign_filter_auto_assign">Автоназначение</string>
   <string name="search_mode_name_start">Имя (с начала)</string>
   <string name="search_mode_name_contains">Имя (содержит)</string>
   <string name="search_mode_content">Содержимое</string>
@@ -1392,6 +1409,7 @@ http://www.heartlight.org, разрешение предоставлено
   <string name="google_drive_signin_incomplete">Вход не был завершён. Вы можете закрыть эту вкладку и вернуться в AndBible.</string>
   <string name="google_drive_signin_done">Вход выполнен. Вы можете закрыть эту вкладку и вернуться в AndBible.</string>
   <string name="google_drive_signin_required">Срок действия входа в Google Drive истёк или он был отозван. Войдите снова, чтобы продолжить синхронизацию.</string>
+  <string name="google_drive_no_account">Не удалось использовать аккаунт Google для синхронизации с Google Drive. Убедитесь, что на этом устройстве добавлен аккаунт Google (в настройках устройства), затем снова войдите в настройках синхронизации и выберите этот аккаунт.</string>
   <string name="google_drive_signin_interrupted">Вход в Google был прерван. Повторите попытку.</string>
   <string name="adapters_next_cloud">Nextcloud</string>
   <string name="adapters_webdav">WebDAV</string>
@@ -1446,6 +1464,8 @@ http://www.heartlight.org, разрешение предоставлено
   <string name="prefs_in_window_gen_bookmark_modal_buttons_title">Действия одним касанием (Другии)</string>
   <string name="prefs_in_window_bookmark_modal_buttons_description">При нажатии на текст отображается окно действия одним касанием. Какие кнопки действий следует отображать?</string>
   <string name="processing_epub">Обработка EPUB: %s</string>
+  <string name="epub_no_readable_chapters">В «%s» не найдено читаемых глав</string>
+  <string name="epub_no_readable_chapters_help">Попробуйте импортировать другую копию этого EPUB или проверьте, что в нём есть читаемые главы.</string>
   <string name="buy_development">Купить работу по разработке </string>
   <string name="buy_development2">Поддержать проект</string>
   <string name="dont_show">
@@ -2267,6 +2287,7 @@ http://www.heartlight.org, разрешение предоставлено
   <string name="user_guide_page_customisation_module_creation">Создание модулей</string>
   <string name="user_guide_page_faq">Часто задаваемые вопросы</string>
   <string name="user_guide_page_support">Поддержка</string>
+  <string name="user_guide_page_contribute">Внести вклад</string>
   <string name="tutorial_title_whats_new_6_0">Что нового в AndBible 6.0</string>
   <string name="tutorial_title_01_getting_started">Начало работы: установка и первые Библии</string>
   <string name="tutorial_title_02_finding_your_way">Как ориентироваться в приложении</string>

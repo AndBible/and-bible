@@ -2,6 +2,14 @@
 <resources>
   <string name="desktop_webview2_startup_error">AndBible không thể khởi động WebView2, thành phần cần thiết để hiển thị văn bản Kinh Thánh. Hãy cài đặt hoặc sửa chữa Microsoft Edge WebView2 Evergreen Runtime tại:\n%1$s\n\nChi tiết có trong tệp nhật ký:\n%2$s</string>
   <string name="desktop_webview2_graphics_error">AndBible cần đồ họa Direct3D để hiển thị văn bản Kinh Thánh bằng WebView2. Trình kết xuất đồ họa hiện tại là %1$s. Hãy kiểm tra trình điều khiển đồ họa và khả năng hỗ trợ Direct3D.\n\nChi tiết có trong tệp nhật ký:\n%2$s</string>
+  <string name="desktop_webview2_no_direct3d_adapter">AndBible cần đồ họa Direct3D 12 để hiển thị văn bản Kinh Thánh bằng WebView2, nhưng không bộ điều hợp đồ họa nào của máy tính này có thể dùng cho việc đó: %1$s. Trình điều khiển đồ họa mới hơn có thể giúp ích.\n\nChi tiết nằm trong tệp nhật ký:\n%2$s</string>
+  <string name="desktop_ui_scale_title">Tỷ lệ giao diện</string>
+  <string name="desktop_ui_scale_percent">%d%%</string>
+  <string name="desktop_ui_scale_current_value">Giá trị hiện tại: %s</string>
+  <string name="desktop_ui_scale_effective">%1$d%% (phiên này: %2$d%%)</string>
+  <string name="desktop_ui_scale_overridden">%d%% (được ghi đè trong phiên này)</string>
+  <string name="desktop_ui_scale_overridden_effective">%1$d%% (được ghi đè trong phiên này: %2$d%%)</string>
+  <string name="desktop_ui_scale_summary">Điều chỉnh tỷ lệ giao diện tự động. Cần khởi động lại. Cỡ chữ Kinh Thánh được đặt riêng.</string>
   <string name="desktop_update_setting_title">Kiểm tra bản cập nhật</string>
   <string name="desktop_update_interval_daily">Hằng ngày</string>
   <string name="desktop_update_interval_weekly">Hằng tuần</string>
@@ -17,6 +25,7 @@
   <string name="desktop_update_available_title">Có phiên bản mới</string>
   <string name="desktop_update_available_message">AndBible %1$s đã có. Bạn đang dùng %2$s.</string>
   <string name="desktop_update_download">Tải xuống</string>
+  <string name="desktop_update_whats_new">Có gì mới</string>
   <string name="desktop_update_snooze_day">Nhắc tôi vào ngày mai</string>
   <string name="desktop_update_snooze_week">Nhắc tôi sau một tuần</string>
   <string name="desktop_update_snooze_month">Nhắc tôi sau một tháng</string>
@@ -161,6 +170,8 @@
   <string name="prefs_display_color_mode_summary">Chọn cách hiển thị màu sắc. Đơn sắc chỉ dùng màu đen và trắng, dành cho màn hình e-ink; các dấu trang được đánh dấu sẽ hiển thị in đậm. Color e-ink trông giống Đơn sắc nhưng giữ lại màu đánh dấu và màu gạch chân của dấu trang — dành cho màn hình e-ink màu.</string>
   <string name="prefs_use_system_colors_title">Dùng màu hệ thống (Material You)</string>
   <string name="prefs_use_system_colors_summary">Theo màu của hình nền. Màu không gian làm việc và các chế độ màu e-ink vẫn được ưu tiên hơn.</string>
+  <string name="prefs_exact_workspace_color_title">Dùng đúng màu của không gian làm việc</string>
+  <string name="prefs_exact_workspace_color_summary">Thanh công cụ đọc và các nút của cửa sổ đang hoạt động hiển thị màu không gian làm việc của bạn đúng như đã chọn, thay vì một tông màu nhạt hơn được suy ra từ đó.</string>
   <string name="prefs_display_color_mode_normal">Bình thường</string>
   <string name="prefs_display_color_mode_bw">Đen &amp; trắng</string>
   <string name="prefs_display_color_mode_monochrome">Đơn sắc</string>
@@ -398,6 +409,7 @@
   <string name="chooce_language_hint">Ngôn ngữ</string>
   <string name="one_more_back_press">Nhấn Quay lại thêm một lần để đóng ứng dụng</string>
   <string name="document_filter_results">%d tài liệu</string>
+  <string name="document_not_in_any_repository">%1$s không có trong kho nào. Có thể cần cài đặt thủ công, hoặc hãy thử đồng bộ tài liệu.</string>
   <string name="activity_show_all">Hiện tất cả (%1$d)</string>
   <string name="activity_failed_badge">%1$d lỗi</string>
   <string name="activity_attention_badge">%1$d cần chú ý</string>
@@ -554,12 +566,14 @@
   <string name="conf_change_chapter">Thay đổi chương</string>
   <string name="conf_change_title">Tiêu đề</string>
   <string name="conf_speak_footnotes">Chú thích cuối trang</string>
+  <string name="speak_links">Đọc liên kết và tham chiếu Kinh Thánh</string>
   <string name="conf_speak_sleep_timer">Đặt hẹn giờ ngủ</string>
   <string name="sleep_timer_title">Thời gian ngủ (phút)</string>
   <string name="sleep_timer_set">Đặt hẹn giờ ngủ. Đã đặt: %d phút</string>
   <string name="sleep_timer_started">Đã bắt đầu hẹn giờ ngủ, %d phút</string>
   <string name="sleep_timer_active_at">Hẹn giờ ngủ: còn %s phút.</string>
   <string name="speak_next">Tiếp theo</string>
+  <string name="speak_close_bar">Đóng thanh đọc to</string>
   <string name="speak_previous">Trước đó</string>
   <string name="widget_play">Phát</string>
   <string name="widget_toggle_sleep_timer">Bật/tắt hẹn giờ ngủ</string>
@@ -1179,6 +1193,9 @@
   <string name="strongs_hidden_links">Liên kết ẩn</string>
   <string name="verse_tip">Để chọn một phần hoặc nhiều câu, bạn có thể nhấn giữ vào văn bản Kinh Thánh</string>
   <string name="labels_search_hint">Tìm kiếm</string>
+  <string name="label_assign_edit_labels">Chỉnh sửa nhãn</string>
+  <string name="label_assign_filter_favourites">Yêu thích</string>
+  <string name="label_assign_filter_auto_assign">Tự động gán</string>
   <string name="search_mode_name_start">Tên (từ đầu)</string>
   <string name="search_mode_name_contains">Tên (chứa)</string>
   <string name="search_mode_content">Nội dung</string>
@@ -1269,6 +1286,7 @@
   <string name="google_drive_signin_incomplete">Đăng nhập chưa hoàn tất. Bạn có thể đóng thẻ này và quay lại AndBible.</string>
   <string name="google_drive_signin_done">Đã đăng nhập. Bạn có thể đóng thẻ này và quay lại AndBible.</string>
   <string name="google_drive_signin_required">Phiên đăng nhập Google Drive của bạn đã hết hạn hoặc bị thu hồi. Hãy đăng nhập lại để tiếp tục đồng bộ hóa.</string>
+  <string name="google_drive_no_account">Không thể dùng tài khoản Google cho đồng bộ Google Drive. Hãy đảm bảo đã thêm tài khoản Google trên thiết bị này (trong cài đặt thiết bị), sau đó đăng nhập lại trong cài đặt đồng bộ và chọn tài khoản đó.</string>
   <string name="google_drive_signin_interrupted">Đăng nhập Google bị gián đoạn. Hãy thử lại.</string>
   <string name="adapters_next_cloud">Nextcloud</string>
   <string name="adapters_webdav">WebDAV</string>
@@ -1320,6 +1338,8 @@
   <string name="prefs_in_window_gen_bookmark_modal_buttons_title">Hành động một chạm (Khác)</string>
   <string name="prefs_in_window_bookmark_modal_buttons_description">Khi nhấn vào văn bản, cửa sổ hành động một chạm sẽ xuất hiện. Nên hiển thị nút hành động nào?</string>
   <string name="processing_epub">Đang xử lý EPUB: %s</string>
+  <string name="epub_no_readable_chapters">Không tìm thấy chương nào đọc được trong “%s”</string>
+  <string name="epub_no_readable_chapters_help">Hãy thử nhập một bản sao khác của EPUB này, hoặc kiểm tra xem nó có chứa các chương đọc được không.</string>
   <string name="buy_development">Mua công việc phát triển</string>
   <string name="buy_development2">Ủng hộ dự án</string>
   <string name="dont_show">Đừng hiển thị thông báo này nữa</string>
@@ -2130,6 +2150,7 @@
   <string name="user_guide_page_customisation_module_creation">Tạo mô-đun</string>
   <string name="user_guide_page_faq">Câu hỏi thường gặp</string>
   <string name="user_guide_page_support">Hỗ trợ</string>
+  <string name="user_guide_page_contribute">Đóng góp</string>
   <string name="tutorial_title_whats_new_6_0">Điểm mới trong AndBible 6.0</string>
   <string name="tutorial_title_01_getting_started">Bắt đầu: cài đặt và những bản Kinh Thánh đầu tiên</string>
   <string name="tutorial_title_02_finding_your_way">Làm quen với ứng dụng</string>

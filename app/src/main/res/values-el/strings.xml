@@ -2,6 +2,14 @@
 <resources>
   <string name="desktop_webview2_startup_error">Το AndBible δεν μπόρεσε να εκκινήσει το WebView2, το οποίο απαιτείται για την εμφάνιση του κειμένου της Αγίας Γραφής. Εγκαταστήστε ή επισκευάστε το Microsoft Edge WebView2 Evergreen Runtime από:\n%1$s\n\nΟι λεπτομέρειες βρίσκονται στο αρχείο καταγραφής:\n%2$s</string>
   <string name="desktop_webview2_graphics_error">Το AndBible απαιτεί γραφικά Direct3D για την εμφάνιση του κειμένου της Αγίας Γραφής με το WebView2. Ο τρέχων επεξεργαστής γραφικών είναι %1$s. Ελέγξτε το πρόγραμμα οδήγησης γραφικών και την υποστήριξη Direct3D.\n\nΟι λεπτομέρειες βρίσκονται στο αρχείο καταγραφής:\n%2$s</string>
+  <string name="desktop_webview2_no_direct3d_adapter">Το AndBible απαιτεί γραφικά Direct3D 12 για την εμφάνιση του κειμένου της Βίβλου με το WebView2, αλλά κανένας από τους προσαρμογείς γραφικών αυτού του υπολογιστή δεν μπορεί να χρησιμοποιηθεί: %1$s. Ένα νεότερο πρόγραμμα οδήγησης γραφικών μπορεί να βοηθήσει.\n\nΛεπτομέρειες υπάρχουν στο αρχείο καταγραφής:\n%2$s</string>
+  <string name="desktop_ui_scale_title">Κλίμακα διεπαφής</string>
+  <string name="desktop_ui_scale_percent">%d%%</string>
+  <string name="desktop_ui_scale_current_value">Τρέχουσα τιμή: %s</string>
+  <string name="desktop_ui_scale_effective">%1$d%% (αυτή η συνεδρία: %2$d%%)</string>
+  <string name="desktop_ui_scale_overridden">%d%% (παράκαμψη σε αυτή τη συνεδρία)</string>
+  <string name="desktop_ui_scale_overridden_effective">%1$d%% (παράκαμψη σε αυτή τη συνεδρία: %2$d%%)</string>
+  <string name="desktop_ui_scale_summary">Προσαρμόστε την αυτόματη κλίμακα της διεπαφής. Απαιτείται επανεκκίνηση. Το μέγεθος του κειμένου της Βίβλου ορίζεται ξεχωριστά.</string>
   <string name="desktop_update_setting_title">Έλεγχος για ενημερώσεις</string>
   <string name="desktop_update_interval_daily">Καθημερινά</string>
   <string name="desktop_update_interval_weekly">Εβδομαδιαία</string>
@@ -17,6 +25,7 @@
   <string name="desktop_update_available_title">Διαθέσιμη νέα έκδοση</string>
   <string name="desktop_update_available_message">Είναι διαθέσιμο το AndBible %1$s. Έχετε την έκδοση %2$s.</string>
   <string name="desktop_update_download">Λήψη</string>
+  <string name="desktop_update_whats_new">Τι νέο υπάρχει</string>
   <string name="desktop_update_snooze_day">Υπενθύμιση αύριο</string>
   <string name="desktop_update_snooze_week">Υπενθύμιση σε μία εβδομάδα</string>
   <string name="desktop_update_snooze_month">Υπενθύμιση σε έναν μήνα</string>
@@ -163,6 +172,8 @@
   <string name="prefs_display_color_mode_summary">Επιλέξτε πώς εμφανίζονται τα χρώματα. Η λειτουργία Μονόχρωμη χρησιμοποιεί μόνο μαύρο και λευκό, για οθόνες e-ink· οι επισημασμένοι σελιδοδείκτες εμφανίζονται με έντονη γραφή. Η Έγχρωμη e-ink μοιάζει με τη Μονόχρωμη, αλλά διατηρεί τα χρώματα επισήμανσης και υπογράμμισης των σελιδοδεικτών — για έγχρωμες οθόνες e-ink.</string>
   <string name="prefs_use_system_colors_title">Χρήση χρωμάτων συστήματος (Material You)</string>
   <string name="prefs_use_system_colors_summary">Ακολουθήστε τα χρώματα της ταπετσαρίας σας. Το χρώμα του χώρου εργασίας και οι χρωματικές λειτουργίες e-ink εξακολουθούν να υπερισχύουν.</string>
+  <string name="prefs_exact_workspace_color_title">Χρήση του ακριβούς χρώματος του χώρου εργασίας</string>
+  <string name="prefs_exact_workspace_color_summary">Η γραμμή εργαλείων ανάγνωσης και τα κουμπιά του ενεργού παραθύρου εμφανίζουν το χρώμα του χώρου εργασίας ακριβώς όπως το επιλέξατε, αντί για έναν πιο απαλό τόνο που προκύπτει από αυτό.</string>
   <string name="prefs_display_color_mode_normal">Κανονική</string>
   <string name="prefs_display_color_mode_bw">Ασπρόμαυρη</string>
   <string name="prefs_display_color_mode_monochrome">Μονόχρωμο</string>
@@ -400,6 +411,7 @@
   <string name="chooce_language_hint">Γλώσσα</string>
   <string name="one_more_back_press">Πατήστε πίσω ξανά για να κλείσετε την εφαρμογή</string>
   <string name="document_filter_results">%d έγγραφα</string>
+  <string name="document_not_in_any_repository">Το %1$s δεν βρίσκεται σε κανένα αποθετήριο. Ίσως χρειάζεται χειροκίνητη εγκατάσταση, ή δοκιμάστε τον Συγχρονισμό εγγράφων.</string>
   <string name="activity_show_all">Εμφάνιση όλων (%1$d)</string>
   <string name="activity_failed_badge">%1$d απέτυχαν</string>
   <string name="activity_attention_badge">%1$d χρειάζονται προσοχή</string>
@@ -571,12 +583,14 @@ http://www.heartlight.org, κατόπιν άδειας</string>
   <string name="conf_change_chapter">Αλλαγές κεφαλαίων</string>
   <string name="conf_change_title">Τίτλοι</string>
   <string name="conf_speak_footnotes">Υποσημειώσεις</string>
+  <string name="speak_links">Ανάγνωση συνδέσμων και αναφορών Βίβλου</string>
   <string name="conf_speak_sleep_timer">Ρύθμιση χρονοδιακόπτη ύπνου</string>
   <string name="sleep_timer_title">Ώρα ύπνου σε λεπτά</string>
   <string name="sleep_timer_set">Ρύθμιση χρονοδιακόπτη ύπνου. Ρυθμίστηκε σε: %d λεπτά</string>
   <string name="sleep_timer_started">Διακόπτης ύπνου ξεκίνησε, %d λεπτά</string>
   <string name="sleep_timer_active_at">Διακόπτης ύπνου: Απομένουν %s λεπτά</string>
   <string name="speak_next">Επόμενος</string>
+  <string name="speak_close_bar">Κλείσιμο γραμμής ανάγνωσης</string>
   <string name="speak_previous">Προηγούμενος</string>
   <string name="widget_play">Αναπαραγωγή</string>
   <string name="widget_toggle_sleep_timer">Εναλλαγή χρονοδιακόπτη ύπνου</string>
@@ -1242,6 +1256,9 @@ http://www.heartlight.org, κατόπιν άδειας</string>
   <string name="strongs_hidden_links">Κρυφοί σύνδεσμοι</string>
   <string name="verse_tip">Για να επιλέξετε πολλούς στίχους ή μέρος τους, μπορείτε να πατήσετε παρατεταμένα στο Βιβλικό κείμενο</string>
   <string name="labels_search_hint">Αναζήτηση</string>
+  <string name="label_assign_edit_labels">Επεξεργασία ετικετών</string>
+  <string name="label_assign_filter_favourites">Αγαπημένα</string>
+  <string name="label_assign_filter_auto_assign">Αυτόματη εκχώρηση</string>
   <string name="search_mode_name_start">Όνομα (από την αρχή)</string>
   <string name="search_mode_name_contains">Όνομα (περιεχόμενα)</string>
   <string name="search_mode_content">Περιεχόμενο</string>
@@ -1343,6 +1360,7 @@ http://www.heartlight.org, κατόπιν άδειας</string>
   <string name="google_drive_signin_incomplete">Η σύνδεση δεν ολοκληρώθηκε. Μπορείτε να κλείσετε αυτήν την καρτέλα και να επιστρέψετε στο AndBible.</string>
   <string name="google_drive_signin_done">Έγινε σύνδεση. Μπορείτε να κλείσετε αυτήν την καρτέλα και να επιστρέψετε στο AndBible.</string>
   <string name="google_drive_signin_required">Η σύνδεσή σας στο Google Drive έληξε ή ανακλήθηκε. Συνδεθείτε ξανά για να συνεχίσετε τον συγχρονισμό.</string>
+  <string name="google_drive_no_account">Ο λογαριασμός Google δεν μπόρεσε να χρησιμοποιηθεί για τον συγχρονισμό με το Google Drive. Βεβαιωθείτε ότι έχει προστεθεί ένας λογαριασμός Google σε αυτή τη συσκευή (στις ρυθμίσεις της συσκευής), στη συνέχεια συνδεθείτε ξανά στις ρυθμίσεις συγχρονισμού και επιλέξτε αυτόν τον λογαριασμό.</string>
   <string name="google_drive_signin_interrupted">Η σύνδεση στο Google διακόπηκε. Δοκιμάστε ξανά.</string>
   <string name="adapters_next_cloud">Nextcloud</string>
   <string name="adapters_webdav">WebDAV</string>
@@ -1395,6 +1413,8 @@ http://www.heartlight.org, κατόπιν άδειας</string>
   <string name="prefs_in_window_gen_bookmark_modal_buttons_title">Ενέργειες ενός πατήματος (άλλο)</string>
   <string name="prefs_in_window_bookmark_modal_buttons_description">Όταν ένα κείμενο επιλέγεται, το παράθυρο ενεργειών ενός πατήματος εμφανίζεται. Ποιά κουμπιά ενεργειών θα εμφανίζονται?</string>
   <string name="processing_epub">Πρόοδος EBUP: %s</string>
+  <string name="epub_no_readable_chapters">Δεν βρέθηκαν αναγνώσιμα κεφάλαια στο “%s”</string>
+  <string name="epub_no_readable_chapters_help">Δοκιμάστε να εισαγάγετε άλλο αντίγραφο αυτού του EPUB ή ελέγξτε ότι περιέχει αναγνώσιμα κεφάλαια.</string>
   <string name="buy_development">Αγορά έργου ανάπτυξης</string>
   <string name="buy_development2">Υποστήριξε αυτό το έργο</string>
   <string name="dont_show">
@@ -2209,6 +2229,7 @@ http://www.heartlight.org, κατόπιν άδειας</string>
   <string name="user_guide_page_customisation_module_creation">Δημιουργία μονάδων</string>
   <string name="user_guide_page_faq">Συχνές ερωτήσεις</string>
   <string name="user_guide_page_support">Υποστήριξη</string>
+  <string name="user_guide_page_contribute">Συνεισφορά</string>
   <string name="tutorial_title_whats_new_6_0">Τι νέο υπάρχει στο AndBible 6.0</string>
   <string name="tutorial_title_01_getting_started">Ξεκινώντας: εγκατάσταση και πρώτες Γραφές</string>
   <string name="tutorial_title_02_finding_your_way">Περιήγηση στην εφαρμογή</string>

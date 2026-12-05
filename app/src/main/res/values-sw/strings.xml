@@ -2,6 +2,14 @@
 <resources>
   <string name="desktop_webview2_startup_error">AndBible haikuweza kuanzisha WebView2, ambayo inahitajika ili kuonyesha maandishi ya Biblia. Sakinisha au rekebisha Microsoft Edge WebView2 Evergreen Runtime kutoka:\n%1$s\n\nMaelezo yako kwenye faili ya kumbukumbu:\n%2$s</string>
   <string name="desktop_webview2_graphics_error">AndBible inahitaji michoro ya Direct3D ili kuonyesha maandishi ya Biblia kwa WebView2. Kionyeshi cha michoro cha sasa ni %1$s. Angalia kiendeshi chako cha michoro na usaidizi wa Direct3D.\n\nMaelezo yako kwenye faili ya kumbukumbu:\n%2$s</string>
+  <string name="desktop_webview2_no_direct3d_adapter">AndBible inahitaji michoro ya Direct3D 12 ili kuonyesha maandishi ya Biblia kwa WebView2, lakini hakuna kadi ya michoro ya kompyuta hii inayoweza kutumika kwa hilo: %1$s. Kiendeshi kipya zaidi cha michoro kinaweza kusaidia.\n\nMaelezo yako kwenye faili ya kumbukumbu:\n%2$s</string>
+  <string name="desktop_ui_scale_title">Kipimo cha kiolesura</string>
+  <string name="desktop_ui_scale_percent">%d%%</string>
+  <string name="desktop_ui_scale_current_value">Thamani ya sasa: %s</string>
+  <string name="desktop_ui_scale_effective">%1$d%% (kipindi hiki: %2$d%%)</string>
+  <string name="desktop_ui_scale_overridden">%d%% (imebatilishwa kwa kipindi hiki)</string>
+  <string name="desktop_ui_scale_overridden_effective">%1$d%% (imebatilishwa kwa kipindi hiki: %2$d%%)</string>
+  <string name="desktop_ui_scale_summary">Rekebisha kipimo otomatiki cha kiolesura. Inahitaji kuanzisha upya. Ukubwa wa maandishi ya Biblia huwekwa kando.</string>
   <string name="desktop_update_setting_title">Angalia masasisho</string>
   <string name="desktop_update_interval_daily">Kila siku</string>
   <string name="desktop_update_interval_weekly">Kila wiki</string>
@@ -17,6 +25,7 @@
   <string name="desktop_update_available_title">Toleo jipya linapatikana</string>
   <string name="desktop_update_available_message">AndBible %1$s inapatikana. Una %2$s.</string>
   <string name="desktop_update_download">Pakua</string>
+  <string name="desktop_update_whats_new">Mapya</string>
   <string name="desktop_update_snooze_day">Nikumbushe kesho</string>
   <string name="desktop_update_snooze_week">Nikumbushe baada ya wiki moja</string>
   <string name="desktop_update_snooze_month">Nikumbushe baada ya mwezi mmoja</string>
@@ -163,6 +172,8 @@
   <string name="prefs_display_color_mode_summary">Chagua jinsi rangi zinavyoonyeshwa. Monochrome hutumia nyeusi na nyeupe pekee, kwa skrini za e-ink; alamisho zilizoangaziwa huonyeshwa kwa herufi nzito. Color e-ink inaonekana kama Monochrome lakini huhifadhi rangi za uangaziaji na mstari chini wa alamisho — kwa skrini za e-ink za rangi.</string>
   <string name="prefs_use_system_colors_title">Tumia rangi za mfumo (Material You)</string>
   <string name="prefs_use_system_colors_summary">Fuata rangi za mandhari yako ya skrini. Rangi ya nafasi ya kazi na hali za rangi za e-ink bado zina kipaumbele.</string>
+  <string name="prefs_exact_workspace_color_title">Tumia rangi kamili ya nafasi ya kazi</string>
+  <string name="prefs_exact_workspace_color_summary">Upau wa zana wa kusoma na vitufe vya dirisha linalotumika huonyesha rangi ya nafasi yako ya kazi kama ulivyoichagua, badala ya kivuli laini kinachotokana nayo.</string>
   <string name="prefs_display_color_mode_normal">Kawaida</string>
   <string name="prefs_display_color_mode_bw">Nyeusi na nyeupe</string>
   <string name="prefs_display_color_mode_monochrome">Rangi moja</string>
@@ -400,6 +411,7 @@
   <string name="chooce_language_hint">Lugha</string>
   <string name="one_more_back_press">Bonyeza nyuma tena ili kufunga programu</string>
   <string name="document_filter_results">Hati %d</string>
+  <string name="document_not_in_any_repository">%1$s haimo katika hazina yoyote. Huenda ikahitaji kusakinishwa kwa mikono, au jaribu usawazishaji wa hati.</string>
   <string name="activity_show_all">Onyesha zote (%1$d)</string>
   <string name="activity_failed_badge">%1$d zimeshindwa</string>
   <string name="activity_attention_badge">%1$d zinahitaji umakini</string>
@@ -563,12 +575,14 @@ Ikiwa muundo wa hati umebadilika, kusasisha hati hii kunaweza kufanya maeneo ya 
   <string name="conf_change_chapter">Mabadiliko ya sura</string>
   <string name="conf_change_title">Vichwa</string>
   <string name="conf_speak_footnotes">Maelezo ya chini</string>
+  <string name="speak_links">Soma viungo na marejeleo ya Biblia</string>
   <string name="conf_speak_sleep_timer">Weka kipima muda cha kulala</string>
   <string name="sleep_timer_title">Muda wa kulala kwa dakika</string>
   <string name="sleep_timer_set">Weka kipima muda cha kulala. Kipima muda kimewekwa: dakika %d</string>
   <string name="sleep_timer_started">Kipima muda cha kulala kimeanzishwa, dakika %d</string>
   <string name="sleep_timer_active_at">Kipima muda cha kulala: dakika %s zimebaki.</string>
   <string name="speak_next">Inayofuata</string>
+  <string name="speak_close_bar">Funga upau wa kusoma kwa sauti</string>
   <string name="speak_previous">Iliyopita</string>
   <string name="widget_play">Cheza</string>
   <string name="widget_toggle_sleep_timer">Badilisha kipima muda cha kulala</string>
@@ -1209,6 +1223,9 @@ tafadhali ripoti matatizo kwa wadumishaji wa maandishi</string>
   <string name="strongs_hidden_links">Viungo Vilivyofichwa</string>
   <string name="verse_tip">Kuchagua mistari ya sehemu au mingi, unaweza kubonyeza muda mrefu maandishi ya Biblia</string>
   <string name="labels_search_hint">Tafuta</string>
+  <string name="label_assign_edit_labels">Hariri lebo</string>
+  <string name="label_assign_filter_favourites">Vipendwa</string>
+  <string name="label_assign_filter_auto_assign">Mgawo otomatiki</string>
   <string name="search_mode_name_start">Jina (kutoka mwanzo)</string>
   <string name="search_mode_name_contains">Jina (ina)</string>
   <string name="search_mode_content">Maudhui</string>
@@ -1307,6 +1324,7 @@ Unapotumia Google Drive, %s inapewa ufikiaji wa faili za programu tu, si faili z
   <string name="google_drive_signin_incomplete">Kuingia hakukukamilika. Unaweza kufunga kichupo hiki na kurudi kwenye AndBible.</string>
   <string name="google_drive_signin_done">Umeingia. Unaweza kufunga kichupo hiki na kurudi kwenye AndBible.</string>
   <string name="google_drive_signin_required">Kuingia kwako kwenye Google Drive kumeisha muda au kumebatilishwa. Ingia tena ili kuendelea kusawazisha.</string>
+  <string name="google_drive_no_account">Akaunti ya Google haikuweza kutumika kwa usawazishaji wa Google Drive. Hakikisha akaunti ya Google imeongezwa kwenye kifaa hiki (katika mipangilio ya kifaa), kisha ingia tena katika mipangilio ya usawazishaji na uchague akaunti hiyo.</string>
   <string name="google_drive_signin_interrupted">Kuingia kwenye Google kulikatizwa. Jaribu tena.</string>
   <string name="adapters_next_cloud">Nextcloud</string>
   <string name="adapters_webdav">WebDAV</string>
@@ -1359,6 +1377,8 @@ Unapotumia Google Drive, %s inapewa ufikiaji wa faili za programu tu, si faili z
   <string name="prefs_in_window_gen_bookmark_modal_buttons_title">Vitendo vya gonga-moja (Nyingine)</string>
   <string name="prefs_in_window_bookmark_modal_buttons_description">Maandishi yakigongwa, dirisha la kitendo cha gonga-moja linaonyeshwa. Ni vitufe vipi vya vitendo vinavyopaswa kuonyeshwa?</string>
   <string name="processing_epub">Inasindika EPUB: %s</string>
+  <string name="epub_no_readable_chapters">Hakuna sura zinazosomeka zilizopatikana katika “%s”</string>
+  <string name="epub_no_readable_chapters_help">Jaribu kuingiza nakala nyingine ya EPUB hii, au angalia kama ina sura zinazosomeka.</string>
   <string name="buy_development">Nunua kazi ya ukuzaji</string>
   <string name="buy_development2">Unga mkono mradi</string>
   <string name="dont_show">
@@ -2173,6 +2193,7 @@ Usionyeshe ujumbe huu tena</string>
   <string name="user_guide_page_customisation_module_creation">Kuunda moduli</string>
   <string name="user_guide_page_faq">Maswali yanayoulizwa mara kwa mara</string>
   <string name="user_guide_page_support">Msaada</string>
+  <string name="user_guide_page_contribute">Changia</string>
   <string name="tutorial_title_whats_new_6_0">Mapya katika AndBible 6.0</string>
   <string name="tutorial_title_01_getting_started">Kuanza: kusakinisha na Biblia zako za kwanza</string>
   <string name="tutorial_title_02_finding_your_way">Kujua jinsi ya kutumia</string>

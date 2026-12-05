@@ -2,6 +2,14 @@
 <resources>
   <string name="desktop_webview2_startup_error">AndBible nepavyko paleisti „WebView2“, kurios reikia Biblijos tekstui rodyti. Įdiekite arba pataisykite „Microsoft Edge WebView2 Evergreen Runtime“ iš:\n%1$s\n\nIšsamesnė informacija žurnalo faile:\n%2$s</string>
   <string name="desktop_webview2_graphics_error">AndBible reikia „Direct3D“ grafikos, kad galėtų rodyti Biblijos tekstą naudodama „WebView2“. Dabartinė grafikos vaizdavimo priemonė yra %1$s. Patikrinkite grafikos tvarkyklę ir „Direct3D“ palaikymą.\n\nIšsamesnė informacija žurnalo faile:\n%2$s</string>
+  <string name="desktop_webview2_no_direct3d_adapter">AndBible reikalinga „Direct3D 12“ grafika, kad su „WebView2“ galėtų rodyti Biblijos tekstą, tačiau nė vienas šio kompiuterio grafikos adapteris to padaryti negali: %1$s. Gali padėti naujesnė grafikos tvarkyklė.\n\nDaugiau informacijos žurnalo faile:\n%2$s</string>
+  <string name="desktop_ui_scale_title">Sąsajos mastelis</string>
+  <string name="desktop_ui_scale_percent">%d%%</string>
+  <string name="desktop_ui_scale_current_value">Dabartinė reikšmė: %s</string>
+  <string name="desktop_ui_scale_effective">%1$d%% (šiame seanse: %2$d%%)</string>
+  <string name="desktop_ui_scale_overridden">%d%% (pakeista šiam seansui)</string>
+  <string name="desktop_ui_scale_overridden_effective">%1$d%% (pakeista šiam seansui: %2$d%%)</string>
+  <string name="desktop_ui_scale_summary">Pakoreguokite automatinį sąsajos mastelį. Reikia paleisti iš naujo. Biblijos teksto dydis nustatomas atskirai.</string>
   <string name="desktop_update_setting_title">Tikrinti, ar yra naujinimų</string>
   <string name="desktop_update_interval_daily">Kasdien</string>
   <string name="desktop_update_interval_weekly">Kas savaitę</string>
@@ -17,6 +25,7 @@
   <string name="desktop_update_available_title">Yra nauja versija</string>
   <string name="desktop_update_available_message">Yra AndBible %1$s. Jūsų versija: %2$s.</string>
   <string name="desktop_update_download">Atsisiųsti</string>
+  <string name="desktop_update_whats_new">Kas naujo</string>
   <string name="desktop_update_snooze_day">Priminti rytoj</string>
   <string name="desktop_update_snooze_week">Priminti po savaitės</string>
   <string name="desktop_update_snooze_month">Priminti po mėnesio</string>
@@ -167,6 +176,8 @@
   <string name="prefs_display_color_mode_summary">Pasirinkite, kaip rodomos spalvos. Vienspalvis režimas naudoja tik juodą ir baltą spalvas, skirtas e-rašalo ekranams; paryškinti žymekliai rodomi pusjuodžiu šriftu. Spalvotas e-rašalas atrodo kaip vienspalvis režimas, bet išsaugo žymeklių paryškinimo ir pabraukimo spalvas – skirta spalvotiems e-rašalo ekranams.</string>
   <string name="prefs_use_system_colors_title">Naudoti sistemos spalvas (Material You)</string>
   <string name="prefs_use_system_colors_summary">Sekti darbalaukio fono spalvas. Darbo srities spalva ir e-ink spalvų režimai vis tiek turi pirmenybę.</string>
+  <string name="prefs_exact_workspace_color_title">Naudoti tikslią darbo srities spalvą</string>
+  <string name="prefs_exact_workspace_color_summary">Skaitymo įrankių juosta ir aktyvaus lango mygtukai rodo jūsų pasirinktą darbo srities spalvą tiksliai, o ne švelnesnį iš jos išvestą atspalvį.</string>
   <string name="prefs_display_color_mode_normal">Normalus</string>
   <string name="prefs_display_color_mode_bw">Juoda ir balta</string>
   <string name="prefs_display_color_mode_monochrome">Vienspalvis</string>
@@ -404,6 +415,7 @@
   <string name="chooce_language_hint">Kalba</string>
   <string name="one_more_back_press">Norėdami užverti programėlę, dar kartą paspauskite atgal</string>
   <string name="document_filter_results">%d dokumentai</string>
+  <string name="document_not_in_any_repository">%1$s nėra jokioje saugykloje. Gali tekti įdiegti rankiniu būdu arba išbandykite dokumentų sinchronizavimą.</string>
   <string name="activity_show_all">Rodyti viską (%1$d)</string>
   <string name="activity_failed_badge">%1$d nepavyko</string>
   <string name="activity_attention_badge">%1$d reikia dėmesio</string>
@@ -585,12 +597,14 @@
   <string name="conf_change_chapter">Keičiant skyrių</string>
   <string name="conf_change_title">Antraštei</string>
   <string name="conf_speak_footnotes">Išnašoms</string>
+  <string name="speak_links">Skaityti nuorodas ir Biblijos nuorodas</string>
   <string name="conf_speak_sleep_timer">Nustatyti miego laikrodį</string>
   <string name="sleep_timer_title">Miegojimo laikas minutėmis</string>
   <string name="sleep_timer_set">Nustatyti miego laikrodį. Laikrodis nustatytas: %d minučių</string>
   <string name="sleep_timer_started">Miego laikas prasidėjo, %d minučių</string>
   <string name="sleep_timer_active_at">Miego laikas: liko %s minučių</string>
   <string name="speak_next">Kitas</string>
+  <string name="speak_close_bar">Užverti skaitymo balsu juostą</string>
   <string name="speak_previous">Anstesnis</string>
   <string name="widget_play">Groti</string>
   <string name="widget_toggle_sleep_timer">Perjungti miego laikrodį</string>
@@ -1281,6 +1295,9 @@ Paspauskite ir palaikykite klausymo mygtuką, kad greitai pasiektumėte klausymo
   <string name="strongs_hidden_links">Paslėptos nuorodos</string>
   <string name="verse_tip">Norėdami žymėti kelias eilutes ar eilutės dalį, paspauskite ir palaikykite ant Biblijos teksto</string>
   <string name="labels_search_hint">Ieškoti</string>
+  <string name="label_assign_edit_labels">Redaguoti etiketes</string>
+  <string name="label_assign_filter_favourites">Mėgstamiausios</string>
+  <string name="label_assign_filter_auto_assign">Automatinis priskyrimas</string>
   <string name="search_mode_name_start">Pavadinimas (nuo pradžios)</string>
   <string name="search_mode_name_contains">Pavadinimas (yra)</string>
   <string name="search_mode_content">Turinys</string>
@@ -1391,6 +1408,7 @@ Paspauskite ir palaikykite klausymo mygtuką, kad greitai pasiektumėte klausymo
   <string name="google_drive_signin_incomplete">Prisijungimas nebuvo baigtas. Galite uždaryti šį skirtuką ir grįžti į „AndBible“.</string>
   <string name="google_drive_signin_done">Prisijungta. Galite uždaryti šį skirtuką ir grįžti į „AndBible“.</string>
   <string name="google_drive_signin_required">Jūsų prisijungimas prie „Google Drive“ nebegalioja arba buvo atšauktas. Prisijunkite iš naujo, kad galėtumėte tęsti sinchronizavimą.</string>
+  <string name="google_drive_no_account">Šios „Google“ paskyros nepavyko naudoti „Google Drive“ sinchronizavimui. Įsitikinkite, kad šiame įrenginyje (įrenginio nustatymuose) pridėta „Google“ paskyra, tada sinchronizavimo nustatymuose prisijunkite iš naujo ir pasirinkite tą paskyrą.</string>
   <string name="google_drive_signin_interrupted">Prisijungimas prie „Google“ buvo nutrauktas. Bandykite dar kartą.</string>
   <string name="adapters_next_cloud">Nextcloud</string>
   <string name="adapters_webdav">WebDAV</string>
@@ -1445,6 +1463,8 @@ Paspauskite ir palaikykite klausymo mygtuką, kad greitai pasiektumėte klausymo
   <string name="prefs_in_window_gen_bookmark_modal_buttons_title">Vieno bakstelėjimo veiksmai (Kita)</string>
   <string name="prefs_in_window_bookmark_modal_buttons_description">Bakstelėjus ant teksto, yra rodomas vieno bakstelėjimo langas. Kurie veiksmo mygtukai turėtų būti rodomi?</string>
   <string name="processing_epub">Apdorojama EPUB: %s</string>
+  <string name="epub_no_readable_chapters">„%s“ nerasta skaitomų skyrių</string>
+  <string name="epub_no_readable_chapters_help">Pabandykite importuoti kitą šio EPUB egzempliorių arba patikrinkite, ar jame yra skaitomų skyrių.</string>
   <string name="buy_development">Apmokėkite plėtojimo valandas</string>
   <string name="buy_development2">Palaikykite projektą</string>
   <string name="dont_show">
@@ -2266,6 +2286,7 @@ Paspauskite ir palaikykite klausymo mygtuką, kad greitai pasiektumėte klausymo
   <string name="user_guide_page_customisation_module_creation">Modulių kūrimas</string>
   <string name="user_guide_page_faq">Dažnai užduodami klausimai</string>
   <string name="user_guide_page_support">Pagalba</string>
+  <string name="user_guide_page_contribute">Prisidėti</string>
   <string name="tutorial_title_whats_new_6_0">AndBible 6.0 naujovės</string>
   <string name="tutorial_title_01_getting_started">Darbo pradžia: diegimas ir pirmosios Biblijos</string>
   <string name="tutorial_title_02_finding_your_way">Kaip susiorientuoti</string>

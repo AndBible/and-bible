@@ -2,6 +2,14 @@
 <resources>
   <string name="desktop_webview2_startup_error">AndBible nemohol spustiť WebView2, ktorý je potrebný na zobrazenie textu Biblie. Nainštalujte alebo opravte Microsoft Edge WebView2 Evergreen Runtime z:\n%1$s\n\nPodrobnosti sú v súbore denníka:\n%2$s</string>
   <string name="desktop_webview2_graphics_error">AndBible vyžaduje grafiku Direct3D na zobrazenie textu Biblie pomocou WebView2. Aktuálny grafický renderer je %1$s. Skontrolujte svoj grafický ovládač a podporu Direct3D.\n\nPodrobnosti sú v súbore denníka:\n%2$s</string>
+  <string name="desktop_webview2_no_direct3d_adapter">AndBible vyžaduje na zobrazenie textu Biblie pomocou WebView2 grafiku Direct3D 12, ale žiadny z grafických adaptérov tohto počítača sa na to nedá použiť: %1$s. Môže pomôcť novší grafický ovládač.\n\nPodrobnosti sú v súbore denníka:\n%2$s</string>
+  <string name="desktop_ui_scale_title">Mierka rozhrania</string>
+  <string name="desktop_ui_scale_percent">%d%%</string>
+  <string name="desktop_ui_scale_current_value">Aktuálna hodnota: %s</string>
+  <string name="desktop_ui_scale_effective">%1$d%% (táto relácia: %2$d%%)</string>
+  <string name="desktop_ui_scale_overridden">%d%% (prepísané pre túto reláciu)</string>
+  <string name="desktop_ui_scale_overridden_effective">%1$d%% (prepísané pre túto reláciu: %2$d%%)</string>
+  <string name="desktop_ui_scale_summary">Upravte automatickú mierku rozhrania. Vyžaduje sa reštart. Veľkosť textu Biblie sa nastavuje samostatne.</string>
   <string name="desktop_update_setting_title">Kontrolovať aktualizácie</string>
   <string name="desktop_update_interval_daily">Denne</string>
   <string name="desktop_update_interval_weekly">Týždenne</string>
@@ -17,6 +25,7 @@
   <string name="desktop_update_available_title">Je dostupná nová verzia</string>
   <string name="desktop_update_available_message">Je dostupný AndBible %1$s. Máte verziu %2$s.</string>
   <string name="desktop_update_download">Stiahnuť</string>
+  <string name="desktop_update_whats_new">Čo je nové</string>
   <string name="desktop_update_snooze_day">Pripomenúť zajtra</string>
   <string name="desktop_update_snooze_week">Pripomenúť o týždeň</string>
   <string name="desktop_update_snooze_month">Pripomenúť o mesiac</string>
@@ -167,6 +176,8 @@
   <string name="prefs_display_color_mode_summary">Vyberte, ako sa zobrazujú farby. Monochromatický režim používa iba čiernu a bielu pre e-ink obrazovky; zvýraznené záložky sa zobrazujú tučným písmom. Farebný e-ink vyzerá ako Monochromatický, ale zachováva farby zvýraznenia a podčiarknutia záložiek — pre farebné e-ink obrazovky.</string>
   <string name="prefs_use_system_colors_title">Použiť systémové farby (Material You)</string>
   <string name="prefs_use_system_colors_summary">Nasleduje farby vašej tapety. Farba pracovného priestoru a farebné režimy pre e-ink majú stále prednosť.</string>
+  <string name="prefs_exact_workspace_color_title">Použiť presnú farbu pracovného priestoru</string>
+  <string name="prefs_exact_workspace_color_summary">Panel nástrojov čítania a tlačidlá aktívneho okna zobrazujú farbu vášho pracovného priestoru presne tak, ako ste ju zvolili, namiesto jemnejšieho odtieňa z nej odvodeného.</string>
   <string name="prefs_display_color_mode_normal">Normálny</string>
   <string name="prefs_display_color_mode_bw">Čiernobiely</string>
   <string name="prefs_display_color_mode_monochrome">Monochromatický</string>
@@ -406,6 +417,7 @@
   <string name="chooce_language_hint">Jazyk</string>
   <string name="one_more_back_press">Opätovným stlačením spať sa aplikácia zatvorí</string>
   <string name="document_filter_results">%d dokumentov</string>
+  <string name="document_not_in_any_repository">%1$s nie je v žiadnom úložisku. Možno ho bude treba nainštalovať ručne, alebo skúste synchronizáciu dokumentov.</string>
   <string name="activity_show_all">Zobraziť všetko (%1$d)</string>
   <string name="activity_failed_badge">%1$d zlyhalo</string>
   <string name="activity_attention_badge">%1$d vyžaduje pozornosť</string>
@@ -585,12 +597,14 @@
   <string name="conf_change_chapter">Zmeny kapitol</string>
   <string name="conf_change_title">Nadpisy</string>
   <string name="conf_speak_footnotes">Poznámky pod čiarou</string>
+  <string name="speak_links">Čítať odkazy a biblické odkazy</string>
   <string name="conf_speak_sleep_timer">Nastav čas uspávania</string>
   <string name="sleep_timer_title">Čas uspávania v minutách</string>
   <string name="sleep_timer_set">Nastav uspávanie. Nastavený čas: %d minút</string>
   <string name="sleep_timer_started">Režim uspávania spustený, %dminút</string>
   <string name="sleep_timer_active_at">Režim uspávania: Zostáva %s minút.</string>
   <string name="speak_next">Ďalší</string>
+  <string name="speak_close_bar">Zavrieť panel čítania</string>
   <string name="speak_previous">Predošlý</string>
   <string name="widget_play">Prehrať</string>
   <string name="widget_toggle_sleep_timer">Prepni režim uspania</string>
@@ -1288,6 +1302,9 @@ Režim opakovania bol vypnutý, pretože
   <string name="strongs_hidden_links">Skryté odkazy</string>
   <string name="verse_tip">Dlhým stlačením Biblického textu označíte časť alebo viacero veršov</string>
   <string name="labels_search_hint">Hľadať</string>
+  <string name="label_assign_edit_labels">Upraviť štítky</string>
+  <string name="label_assign_filter_favourites">Obľúbené</string>
+  <string name="label_assign_filter_auto_assign">Automatické priradenie</string>
   <string name="search_mode_name_start">Názov (od začiatku)</string>
   <string name="search_mode_name_contains">Názov (obsahuje)</string>
   <string name="search_mode_content">Obsah</string>
@@ -1397,6 +1414,7 @@ Režim opakovania bol vypnutý, pretože
   <string name="google_drive_signin_incomplete">Prihlásenie nebolo dokončené. Túto kartu môžete zavrieť a vrátiť sa do AndBible.</string>
   <string name="google_drive_signin_done">Prihlásenie prebehlo úspešne. Túto kartu môžete zavrieť a vrátiť sa do AndBible.</string>
   <string name="google_drive_signin_required">Vaše prihlásenie do Google Drive vypršalo alebo bolo zrušené. Ak chcete pokračovať v synchronizácii, prihláste sa znova.</string>
+  <string name="google_drive_no_account">Účet Google sa nedal použiť na synchronizáciu so Google Drive. Uistite sa, že je v tomto zariadení pridaný účet Google (v nastaveniach zariadenia), potom sa v nastaveniach synchronizácie znova prihláste a vyberte tento účet.</string>
   <string name="google_drive_signin_interrupted">Prihlásenie do Google bolo prerušené. Skúste to znova.</string>
   <string name="adapters_next_cloud">Nextcloud</string>
   <string name="adapters_webdav">WebDAV</string>
@@ -1451,6 +1469,8 @@ Režim opakovania bol vypnutý, pretože
   <string name="prefs_in_window_gen_bookmark_modal_buttons_title">Akcie jedným klepnutím (Ostatné)</string>
   <string name="prefs_in_window_bookmark_modal_buttons_description">Keď klepnete na text, zobrazí sa okno akcie jedným klepnutím. Ktoré tlačidlá akcií by sa mali zobrazovať?</string>
   <string name="processing_epub">Spracovávanie EPUB: %s</string>
+  <string name="epub_no_readable_chapters">V „%s“ sa nenašli žiadne čitateľné kapitoly</string>
+  <string name="epub_no_readable_chapters_help">Skúste importovať inú kópiu tohto EPUB alebo skontrolujte, či obsahuje čitateľné kapitoly.</string>
   <string name="buy_development">Kúpiť vývojové práce</string>
   <string name="buy_development2">Podporiť projekt</string>
   <string name="dont_show">
@@ -2272,6 +2292,7 @@ Režim opakovania bol vypnutý, pretože
   <string name="user_guide_page_customisation_module_creation">Vytváranie modulov</string>
   <string name="user_guide_page_faq">Často kladené otázky</string>
   <string name="user_guide_page_support">Podpora</string>
+  <string name="user_guide_page_contribute">Prispieť</string>
   <string name="tutorial_title_whats_new_6_0">Novinky v AndBible 6.0</string>
   <string name="tutorial_title_01_getting_started">Začíname: inštalácia a prvé Biblie</string>
   <string name="tutorial_title_02_finding_your_way">Ako sa zorientovať</string>
