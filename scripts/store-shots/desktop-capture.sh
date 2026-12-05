@@ -74,14 +74,37 @@ for s in plan["shots"]:
         print(f"SKIP {s['id']} (action {s['action']}, night {s['night']}: not scripted on desktop)", file=sys.stderr); continue
     print(s["id"], names.index(s["workspace"]))
 PY
+grab() { ffmpeg -nostdin -v error -f x11grab -video_size 1600x1000 -i "$DISPLAY+$cx,$cy" -frames:v 1 -update 1 -y "$1"; }
+# The sheet's scrim dims the reading area above it (the sheet covers only the lower part): the mean brightness of
+# the top band falls clearly when the sheet is open. The first click on a freshly focused window is sometimes lost.
+dimmed() {  # before.png after.png
+    python3 -I - "$1" "$2" <<'PY'
+import sys
+from PIL import Image, ImageStat
+band = (0, 60, 1600, 500)
+before, after = (ImageStat.Stat(Image.open(p).convert("L").crop(band)).mean[0] for p in sys.argv[1:3])
+sys.exit(0 if after < before * 0.85 else 1)
+PY
+}
+open_workspaces() {
+    for _ in 1 2 3; do
+        xdotool mousemove $((cx + 1620)) $((cy + 1040))
+        grab "$run/before.png"
+        click 1527 27                  # toolbar: Workspaces
+        sleep 3
+        grab "$run/after.png"
+        dimmed "$run/before.png" "$run/after.png" && return 0
+    done
+    echo "desktop-capture: the Workspaces sheet did not open" >&2
+    exit 1
+}
 switch_and_capture() {  # shot index
     xdotool windowactivate --sync "$w"
-    click 1527 27                      # toolbar: Workspaces
-    sleep 2
-    click 600 $((571 + 48 * $2))       # sheet row of that workspace
+    open_workspaces
+    click 600 $((622 + 48 * $2))       # sheet row of that workspace (rows 48 px apart, first at 622)
     sleep 7                            # WebView layout, fonts, images
     xdotool mousemove $((cx + 1620)) $((cy + 1040))  # pointer outside the window (no hover state)
-    ffmpeg -nostdin -v error -f x11grab -video_size 1600x1000 -i "$DISPLAY+$cx,$cy" -frames:v 1 -update 1 -y "$raws/$1.png"
+    grab "$raws/$1.png"
 }
 # A switch that did not happen leaves the previous workspace on screen: a capture byte-identical to the previous
 # shot's (of a different workspace) is retried once, then fails the run naming the shot.
