@@ -11,10 +11,11 @@
 #   (make release-promote TO=.. [PLATFORM= HOLD=1 FROM=internal ROLLOUT= SCREENSHOTS=keep DRY_RUN=1];
 #    make release-publish [PLATFORM= ROLLOUT= DRY_RUN=1]; make release-status [PLATFORM=])
 # promote  Android: play-promote.sh tracks -> source track check -> promote (rollout 1.0 unless --rollout; --hold = completed,
-#          managed publishing keeps it unpublished). iOS: asc.sh build -> beta | production (--hold = release type manual).
+#          managed publishing keeps it unpublished). iOS: asc.sh build -> beta | production (--hold = release type manual). Production needs the build in the public beta
+#          group with externalBuildState IN_BETA_TESTING (asc.sh --require-beta) unless --from internal.
 # publish  iOS: asc.sh state, then release (only from PENDING_DEVELOPER_RELEASE). Android: --rollout <f> raises the production
-#          rollout (1.0 completes it); the marker android.rollout of a partial promote is a hint (raises to 1.0); with neither,
-#          both possible next steps are printed. Whenever iOS is released while Android is wanted and no rollout is known, the
+#          rollout (1.0 completes it); the marker android.rollout of a partial promote only prints a hint (never completes a rollout); without
+#          --rollout both possible next steps are printed. Whenever iOS is released while Android is wanted and no rollout is known, the
 #          release may be a held launch: the maintainer must confirm that Play Console shows it approved (tty question, or
 #          PLAY_APPROVED=yes), asked in the preflight, never gated on PLAY_MANAGED_PUBLISHING (publish runs days later).
 # status   play-promote.sh tracks + asc.sh build + asc.sh state; no store write.
@@ -37,6 +38,10 @@ SHOTS_DIR="${SHOTS_DIR:-$REPO/store-screenshots}"
 CURL="${CURL:-curl}"
 FASTLANE="${FASTLANE:-fastlane}"
 JAILBEE_ETC="${JAILBEE_ETC:-/etc/jailbee}"
+JQ="${JQ:-jq}"
+ASC_RUBY="${ASC_RUBY:-ruby}"
+# The App Review contact file asc.sh production reads (same default as asc.sh).
+REVIEW_INFO="${ASC_REVIEW_INFO:-$REPO/fastlane/review_information.local.yml}"
 SRC="${RELEASE_SECRETS_SRC:-$HOME/.release-secrets}"
 KILL_WAIT="${RELEASE_KILL_WAIT:-120}"
 PLAY_HOSTS=(androidpublisher.googleapis.com oauth2.googleapis.com www.googleapis.com)
@@ -105,13 +110,13 @@ RUN_ROOT="$REPO/.local/release/$VC"
 RUN_DIR="$RUN_ROOT/$LABEL"
 SUMMARY="$RUN_DIR/summary.txt"
 ROLLOUT_MARK="$RUN_ROOT/promote-production/android.rollout"   # fraction of the last production promote of this versionCode
-PARTIAL=""   # publish: the production rollout fraction to set on Android ("" = none known)
+PARTIAL=""   # publish: the production rollout fraction to set on Android ("" = none given)
+MARK_HINT=""   # publish: a partial rollout recorded by the last production promote (only a hint, spec 7.3)
 if [ "$CMD" = publish ]; then
-    if [ -n "$ROLLOUT" ]; then
-        PARTIAL="$ROLLOUT"
-    elif [ -f "$ROLLOUT_MARK" ]; then   # a hint left by a partial promote; the store is not asked
-        PARTIAL=$(head -n 1 "$ROLLOUT_MARK")
-        [ "$PARTIAL" != 1.0 ] && [ "$PARTIAL" != 1 ] && PARTIAL=1.0 || PARTIAL=""
+    PARTIAL="$ROLLOUT"   # completing a staged rollout needs an explicit ROLLOUT, 1.0 completes it
+    if [ -z "$ROLLOUT" ] && [ -f "$ROLLOUT_MARK" ]; then
+        MARK_HINT=$(head -n 1 "$ROLLOUT_MARK")
+        [ "$MARK_HINT" != 1.0 ] && [ "$MARK_HINT" != 1 ] || MARK_HINT=""
     fi
 fi
 if [ "$CMD" = promote ]; then
@@ -131,6 +136,8 @@ NEED_PLAY=$WANT_A
 [ "$CMD" != publish ] || [ -n "$PARTIAL" ] || NEED_PLAY=0
 NEED_SECRETS=1
 [ "$CMD" != publish ] || [ "$WANT_I" = 1 ] || [ -n "$PARTIAL" ] || NEED_SECRETS=0
+# A dry run decrypts nothing and contacts no store: no mount, no egress.
+[ "$DRY" = 0 ] || { NEED_SECRETS=0; NEED_PLAY=0; }
 if [ "$NEED_SECRETS" = 1 ]; then
     if [ ! -d "$SRC" ]; then
         miss "the release-secrets mount is missing; on the host: jailbee mount release-secrets $CONTAINER --for 2h"
@@ -150,7 +157,7 @@ if [ "$NEED_PLAY" = 1 ]; then
     probe_hosts Play "${PLAY_HOSTS[@]}"
 fi
 [ "$WANT_I" = 0 ] || [ -f "$IOS_WHATS_NEW" ] || miss "no TestFlight What to Test file $IOS_WHATS_NEW (the English Play changelog; run the store texts step)"
-[ "$WANT_I" = 0 ] || probe_hosts "App Store Connect" "${ASC_HOSTS[@]}"
+[ "$WANT_I" = 0 ] || [ "$DRY" = 1 ] || probe_hosts "App Store Connect" "${ASC_HOSTS[@]}"
 
 # count_pngs <dir>: PNG files directly in <dir>
 count_pngs() { find "$1" -maxdepth 1 -type f -name '*.png' 2>/dev/null | wc -l; }
@@ -173,6 +180,7 @@ check_shots() {
 
 [ -z "$ROLLOUT" ] || valid_frac "$ROLLOUT" || miss "--rollout must be a fraction above 0 and up to 1.0 (got '$ROLLOUT')"
 if [ "$CMD" = promote ]; then
+    [ "$TO" != beta ] || [ -z "$ROLLOUT" ] || miss "--rollout is only for --to production (a beta promote has no staged rollout)"
     if [ "$HOLD" = 1 ]; then
         [ "$TO" = production ] || miss "--hold is only for --to production (a beta promote has nothing to hold)"
         [ "${PLAY_MANAGED_PUBLISHING:-}" = on ] || [ "$WANT_A" = 0 ] ||
@@ -191,6 +199,18 @@ if [ "$CMD" = promote ]; then
                 miss "store screenshots (ios): $out; approve a set (#4021) or pass --screenshots keep"
             fi
         fi
+    fi
+    if [ "$TO" = production ] && [ "$WANT_I" = 1 ]; then   # what asc.sh production would only find out after the touch
+        [ -f "$REVIEW_INFO" ] || miss "no App Review contact file $REVIEW_INFO (see fastlane/review_information.example.yml; the file is git-ignored)"
+        command -v "$JQ" >/dev/null 2>&1 || miss "jq is not on PATH (asc.sh needs it)"
+        command -v "$ASC_RUBY" >/dev/null 2>&1 || miss "ruby is not on PATH (asc.rb needs ruby with fastlane's spaceship)"
+        n=0
+        for ld in "$IOS_METADATA"/*/; do
+            case "$(basename "$ld")" in default|review_information|trade_representative_contact_information|\*) continue ;; esac
+            n=$((n + 1))
+            [ -f "${ld}release_notes.txt" ] || miss "missing ${ld}release_notes.txt (App Store What's New is required for every locale)"
+        done
+        [ "$n" -gt 0 ] || miss "no App Store locale folders in $IOS_METADATA"
     fi
     if ! out=$("$CHECK_TEXTS" --mode "$TO" --platform "$PLATFORM" 2>&1); then
         miss "store texts fail check-store-texts.py --mode $TO: $(printf '%s' "$out" | tail -n 3 | tr '\n' ' ')"
@@ -216,17 +236,27 @@ fi
 
 exec 3>&1
 APID=""; IPID=""
+# A dry run runs the same branch functions with --dry-run on every helper call (their argument checks run, nothing is
+# contacted, written or decrypted).
+DF=(); [ "$DRY" = 0 ] || DF=(--dry-run)
 
 # ---- branches ---------------------------------------------------------------------------------------------------------
 android_promote() {
     local out tracks args=() ok=0 t
     say() { echo "[android] $*" >&3; }
-    out=$("$PLAY_PROMOTE" tracks "$VC" --out "$RUN_DIR/play") || { echo "$out"; return 1; }
-    echo "$out"
-    tracks=$(printf '%s\n' "$out" | sed -n 's/^tracks: //p' | tail -n 1)
-    for t in $tracks; do [ "$t" != "$SRC_TRACK" ] && [ "$t" != "$TO" ] || ok=1; done
-    [ "$ok" = 1 ] || { echo "versionCode $VC is not on Play track $SRC_TRACK (tracks: ${tracks:-none}); run make release-internal first"; return 1; }
-    if [ "$TO" = production ] && [ "$SHOTS" != keep ]; then
+    if [ "$DRY" = 0 ]; then
+        out=$("$PLAY_PROMOTE" tracks "$VC" --out "$RUN_DIR/play") || { echo "$out"; return 1; }
+        echo "$out"
+        tracks=$(printf '%s\n' "$out" | sed -n 's/^tracks: //p' | tail -n 1)
+        for t in $tracks; do [ "$t" != "$SRC_TRACK" ] && [ "$t" != "$TO" ] || ok=1; done
+        if [ "$ok" = 0 ]; then
+            echo "versionCode $VC is not on Play track $SRC_TRACK (tracks: ${tracks:-none}); run make release-internal first"
+            case " $tracks " in *" internal "*) [ "$TO" != production ] ||
+                echo "it is on internal only: promote it to beta first (make release-promote TO=beta) or skip the beta period with FROM=internal" ;; esac
+            return 1
+        fi
+    fi
+    if [ "$TO" = production ] && [ "$SHOTS" != keep ] && [ "$DRY" = 0 ]; then
         say "copying the approved screenshots into $ANDROID_NOTES"
         "$FASTLANE_IMAGES" --src "$SHOTS_DIR" --dest "$ANDROID_NOTES" || { echo "fastlane-images.sh failed"; return 1; }
     fi
@@ -234,39 +264,45 @@ android_promote() {
     [ "$TO" != production ] || args+=(--rollout "$RO")   # play-promote refuses --rollout for --to beta
     [ "$TO" != production ] || [ "$SHOTS" = keep ] || args+=(--with-listing)
     say "promote $SRC_TRACK -> $TO$([ "$TO" = production ] && echo " (rollout $RO)")"
-    "$PLAY_PROMOTE" "${args[@]}" || return 1
-    if [ "$TO" = production ]; then mkdir -p "$(dirname "$ROLLOUT_MARK")"; echo "$RO" > "$ROLLOUT_MARK"; fi
+    "$PLAY_PROMOTE" "${args[@]}" "${DF[@]}" || return 1
+    if [ "$TO" = production ] && [ "$DRY" = 0 ]; then mkdir -p "$(dirname "$ROLLOUT_MARK")"; echo "$RO" > "$ROLLOUT_MARK"; fi
 }
 ios_promote() {
-    local rt=after-approval out
+    local rt=after-approval out rb=()
     say() { echo "[ios] $*" >&3; }
     [ "$HOLD" = 0 ] || rt=manual
-    out=$("$ASC" build "$VC") || { echo "$out"; return 1; }
+    # Production goes out only from a build the maintainer has tested in the public beta; FROM=internal skips that check.
+    [ "$TO" != production ] || [ "$FROM" = internal ] || rb=(--require-beta)
+    out=$("$ASC" build "$VC" "${rb[@]}" "${DF[@]}") || { echo "$out"; return 1; }
     echo "$out"
     if [ "$TO" = beta ]; then
         say "TestFlight external group"
-        "$ASC" beta "$VC" --whats-new "$IOS_WHATS_NEW"
+        "$ASC" beta "$VC" --whats-new "$IOS_WHATS_NEW" "${DF[@]}"
     else
         say "submit for App Store review (release type $rt)"
         if [ "$SHOTS" = keep ]; then
-            "$ASC" production "$VC" --release-type "$rt" --metadata "$IOS_METADATA" --keep-screenshots
+            "$ASC" production "$VC" --release-type "$rt" --metadata "$IOS_METADATA" --keep-screenshots "${rb[@]}" "${DF[@]}"
         else
-            "$ASC" production "$VC" --release-type "$rt" --metadata "$IOS_METADATA" --screenshots "$SHOTS_DIR/ios"
+            "$ASC" production "$VC" --release-type "$rt" --metadata "$IOS_METADATA" --screenshots "$SHOTS_DIR/ios" "${rb[@]}" "${DF[@]}"
         fi
     fi
 }
 android_publish() {
     if [ -n "$PARTIAL" ]; then
-        "$PLAY_PROMOTE" rollout --version-code "$VC" --fraction "$PARTIAL" --out "$RUN_DIR/play"
+        "$PLAY_PROMOTE" rollout --version-code "$VC" --fraction "$PARTIAL" --out "$RUN_DIR/play" "${DF[@]}"
     else
         echo "no rollout given and none recorded: nothing raised"
     fi
 }
 ios_publish() {
     local out st
+    if [ "$DRY" = 1 ]; then "$ASC" state "$VC" --dry-run && "$ASC" release "$VC" --dry-run; return; fi
     out=$("$ASC" state "$VC") || { echo "$out"; return 1; }
     echo "$out"
     st=$(printf '%s\n' "$out" | sed -n 's/^state [^ ]* //p' | tail -n 1)
+    case "$st" in   # a rerun after the release went through: nothing to do
+    READY_FOR_SALE|PENDING_APPLE_RELEASE|PROCESSING_FOR_APP_STORE) echo "already released: App Store state is $st"; return 0 ;;
+    esac
     if [ "$st" != PENDING_DEVELOPER_RELEASE ]; then
         echo "not due: App Store state is ${st:-unknown} (releasing needs PENDING_DEVELOPER_RELEASE)"
         [ "$st" != REJECTED ] || echo "see the App Store Connect resolution centre"
@@ -275,7 +311,7 @@ ios_publish() {
     "$ASC" release "$VC"
 }
 android_status() { "$PLAY_PROMOTE" tracks "$VC" --out "$RUN_DIR/play"; }
-ios_status() { "$ASC" build "$VC"; "$ASC" state "$VC"; }
+ios_status() { local rc=0; "$ASC" build "$VC" || rc=1; "$ASC" state "$VC" || rc=1; return "$rc"; }
 
 # run_branch <name> <function>: background job (own process group via set -m); records "rc seconds" in .status.
 run_branch() {
@@ -323,17 +359,18 @@ trap 'exit 129' HUP
 
 # 3. Plan, then the one decrypt (the YubiKey touch).
 echo "release: $CMD${TO:+ to $TO}, platform $PLATFORM, versionCode $VC$([ "$HOLD" = 1 ] && echo ', hold (managed publishing)')"
+case "$CMD" in
+promote) A_FN=android_promote; I_FN=ios_promote ;;
+publish) A_FN=android_publish; I_FN=ios_publish ;;
+status) A_FN=android_status; I_FN=ios_status ;;
+esac
 if [ "$DRY" = 1 ]; then
-    echo "[dry-run] no store write, no decrypt; the plan:"
-    case "$CMD" in
-    promote)
-        [ "$WANT_A" = 0 ] || echo "[dry-run] android: play-promote.sh tracks $VC; promote --from $SRC_TRACK --to $TO --version-code $VC$([ "$TO" = production ] && echo " --rollout $RO")"
-        [ "$WANT_I" = 0 ] || echo "[dry-run] ios: asc.sh build $VC; $([ "$TO" = beta ] && echo "beta $VC" || echo "production $VC --release-type $([ "$HOLD" = 1 ] && echo manual || echo after-approval)")" ;;
-    publish)
-        [ "$WANT_A" = 0 ] || echo "[dry-run] android: $([ -n "$PARTIAL" ] && echo "play-promote.sh rollout --version-code $VC --fraction $PARTIAL" || echo "print the Play Console publish step")"
-        [ "$WANT_I" = 0 ] || echo "[dry-run] ios: asc.sh state $VC; asc.sh release $VC" ;;
-    esac
-    exit 0
+    echo "[dry-run] no store write, no decrypt; every helper runs with --dry-run:"
+    unset RELEASE_SECRETS_DIR
+    drc=0
+    [ "$WANT_A" = 0 ] || "$A_FN" || drc=1
+    [ "$WANT_I" = 0 ] || "$I_FN" || drc=1
+    exit "$drc"
 fi
 mkdir -p "$RUN_DIR"
 rm -f "$RUN_DIR"/android.status "$RUN_DIR"/ios.status
@@ -341,11 +378,6 @@ if [ "$NEED_SECRETS" = 1 ]; then secrets_open_bundle || exit 1; fi
 
 # 4. Both branches in parallel, each in its own process group.
 T0=$(date +%s)
-case "$CMD" in
-promote) A_FN=android_promote; I_FN=ios_promote ;;
-publish) A_FN=android_publish; I_FN=ios_publish ;;
-status) A_FN=android_status; I_FN=ios_status ;;
-esac
 set -m
 # stdin /dev/null: a background job of a job-control shell that reads the terminal is stopped (SIGTTIN) for good.
 [ "$WANT_A" = 0 ] || { run_branch android "$A_FN" < /dev/null & APID=$!; }
@@ -368,7 +400,7 @@ A_LINE=$(status_of android "$WANT_A"); A_ST=${A_LINE%% *}
 I_LINE=$(status_of ios "$WANT_I"); I_ST=${I_LINE%% *}
 retry_line() {   # retry_line <platform>
     local extra=""
-    [ "$CMD" = promote ] || { echo "retry: make release-$CMD PLATFORM=$1"; return; }
+    [ "$CMD" = promote ] || { echo "retry: make release-$CMD PLATFORM=$1${ROLLOUT:+ ROLLOUT=$ROLLOUT}"; return; }
     [ "$HOLD" = 0 ] || extra="$extra HOLD=1 PLAY_MANAGED_PUBLISHING=on"
     [ "$FROM" != internal ] || extra="$extra FROM=internal"
     [ -z "$ROLLOUT" ] || extra="$extra ROLLOUT=$ROLLOUT"
@@ -390,6 +422,9 @@ retry_line() {   # retry_line <platform>
         publish:*)
             if [ "$WANT_A" = 1 ] && [ -z "$PARTIAL" ]; then
                 echo "next: click Publish in Play Console now if the release is held by managed publishing (then turn managed publishing off); otherwise raise a staged rollout: make release-publish PLATFORM=android ROLLOUT=<f>"
+            fi
+            if [ "$WANT_A" = 1 ] && [ -z "$PARTIAL" ] && [ -n "$MARK_HINT" ]; then
+                echo "hint: the last production promote of $VC left the Play rollout at $MARK_HINT; publish never completes it by itself: make release-publish PLATFORM=android ROLLOUT=1.0 (or another fraction)"
             fi ;;
         esac
     fi

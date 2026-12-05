@@ -56,15 +56,17 @@ cat > "$T/asc" <<'EOS'
 #!/usr/bin/env bash
 echo "asc $* sess=${RELEASE_SECRETS_DIR:+set}" >> "$STUB_DIR/calls"
 echo $$ >> "$STUB_DIR/pids"
+# positive control for the leak check: the decrypted key really holds the sentinel
+[ -z "${RELEASE_SECRETS_DIR:-}" ] || ! grep -q REL-SENTINEL "$RELEASE_SECRETS_DIR/AuthKey.p8" 2>/dev/null || echo "key-readable" >> "$STUB_DIR/keyseen"
 case "$1" in
-build) echo "build 6.0.1261 2026.1210.031500 VALID" ;;
+build) [ -z "${STUB_BUILD_FAIL:-}" ] || { echo "build failed"; exit 1; }; echo "build 6.0.1261 2026.1210.031500 VALID" ;;
 beta) case " $* " in *" --whats-new "*) ;; *) echo "asc stub: beta needs --whats-new" >&2; exit 2 ;; esac
     [ -f "$(sed -n 's/.*--whats-new \([^ ]*\).*/\1/p' <<<"$*")" ] || { echo "asc stub: no whats-new file" >&2; exit 2; }
     [ -z "${STUB_I_FAIL:-}" ] || { echo "beta failed"; exit 1; }; echo "beta 6.0.1261 2026.1210.031500 group=X review=WAITING" ;;
 production) case " $* " in *" --release-type "*" --metadata "*) ;; *) echo "asc stub: production flags" >&2; exit 2 ;; esac
     case " $* " in *" --screenshots "*|*" --keep-screenshots "*) ;; *) echo "asc stub: production needs screenshots flag" >&2; exit 2 ;; esac
     [ -z "${STUB_I_FAIL:-}" ] || { echo "production failed"; exit 1; }; echo "submitted 6.0.1261 2026.1210.031500 type=manual" ;;
-state) echo "state 6.0.1261 ${STUB_STATE:-PENDING_DEVELOPER_RELEASE}" ;;
+state) [ -z "${STUB_STATE_FAIL:-}" ] || { echo "state failed"; exit 1; }; echo "state 6.0.1261 ${STUB_STATE:-PENDING_DEVELOPER_RELEASE}" ;;
 release) echo "released 6.0.1261" ;;
 *) echo "asc stub: unknown subcommand $1" >&2; exit 2 ;;
 esac
@@ -92,8 +94,9 @@ mk_repo() {   # mk_repo [suffix]
     git config user.email t@t; git config user.name t
     mkdir -p scripts; cp "$REAL_REPO/scripts/lib-version.sh" scripts/
     printf 'versionMajorMinor=6.0\nversionCode=1261\nversionNameSuffix=%s\n' "${1--beta}" > version.properties
-    printf '.local/\n' > .gitignore
+    printf '.local/\nfastlane/review_information.local.yml\n' > .gitignore
     mkdir -p fastlane/metadata/android/en-US/changelogs fastlane/metadata/ios/en-US
+    echo "contact_first_name: A" > fastlane/review_information.local.yml
     echo "Fixes." > fastlane/metadata/android/en-US/changelogs/1261.txt; echo "Fixes." > fastlane/metadata/ios/en-US/release_notes.txt
     git add -A; git commit -q -m init
 }
@@ -165,6 +168,9 @@ test_one_decrypt_both_platforms() {
     [ "$(count "$STUB_DIR/decrypts")" = 1 ] || return "$(fail "decrypts=$(count "$STUB_DIR/decrypts")")"
     grep -q '^play tracks.*sess=set' "$STUB_DIR/calls" && grep -q '^asc build.*sess=set' "$STUB_DIR/calls" || return "$(fail "no session: $(cat "$STUB_DIR/calls")")"
     [ "$(ramdirs)" = 0 ] || return "$(fail "ramdir left")"
+    [ -s "$STUB_DIR/keyseen" ] || return "$(fail "positive control: the stub never saw the sentinel in the decrypted key")"
+    grep -rq "$SENTINEL" "$T/out" "$R/.local" && return "$(fail "sentinel leaked into the output or .local/")"
+    true
 }
 test_publish_refuses_when_ios_in_review() {
     mk_repo ""; STUB_STATE=IN_REVIEW run publish --platform ios
@@ -193,11 +199,67 @@ test_publish_explicit_rollout() {
     mk_repo ""; run publish --platform android --rollout 2
     [ "$RC" = 1 ] && [ "$(count "$STUB_DIR/decrypts")" = 0 ] || return "$(fail "bad rollout accepted: rc=$RC")"
 }
-test_publish_marker_is_a_hint() {
+test_publish_marker_is_only_a_hint() {
     mk_repo ""; mkdir -p "$R/.local/release/1261/promote-production"; echo 0.1 > "$R/.local/release/1261/promote-production/android.rollout"
     run publish --platform android
     [ "$RC" = 0 ] || return "$(fail "rc=$RC: $(cat "$T/out")")"
-    called '^play rollout --version-code 1261 --fraction 1.0' || return "$(fail "calls: $(cat "$STUB_DIR/calls")")"
+    called '^play ' && return "$(fail "a staged rollout was completed nobody asked for: $(cat "$STUB_DIR/calls")")"
+    grep -q 'ROLLOUT=1.0' "$(SUMF publish)" && grep -q '0.1' "$(SUMF publish)" || return "$(fail "no hint: $(cat "$(SUMF publish)")")"
+    run publish --platform android --rollout 1.0
+    called '^play rollout --version-code 1261 --fraction 1.0' || return "$(fail "explicit 1.0: $(cat "$STUB_DIR/calls")")"
+}
+test_publish_retry_line_carries_rollout() {
+    mk_repo ""; STUB_STATE=IN_REVIEW run publish --rollout 0.5
+    [ "$RC" = 1 ] || return "$(fail "rc=$RC")"
+    grep -qx 'retry: make release-publish PLATFORM=ios ROLLOUT=0.5' "$(SUMF publish)" || return "$(fail "retry: $(cat "$(SUMF publish)")")"
+}
+test_publish_rerun_after_release_is_pass() {
+    local s
+    for s in READY_FOR_SALE PENDING_APPLE_RELEASE PROCESSING_FOR_APP_STORE; do
+        mk_repo ""; STUB_STATE=$s run publish --platform ios
+        [ "$RC" = 0 ] || return "$(fail "$s: rc=$RC: $(cat "$T/out")")"
+        called '^asc release' && return "$(fail "$s: release called again")"
+        grep -q "already" "$(SUMF publish)" || return "$(fail "$s: summary: $(cat "$(SUMF publish)")")"
+    done
+}
+test_production_ios_requires_the_beta_build() {
+    mk_repo ""; mk_shots; run promote --to production --platform ios
+    [ "$RC" = 0 ] || return "$(fail "rc=$RC: $(cat "$T/out")")"
+    called '^asc build 1261 --require-beta' && called '^asc production 1261 .*--require-beta' || return "$(fail "calls: $(cat "$STUB_DIR/calls")")"
+    mk_repo ""; mk_shots; run promote --to production --platform ios --from internal
+    [ "$RC" = 0 ] || return "$(fail "internal: rc=$RC")"
+    called '^asc .*--require-beta' && return "$(fail "FROM=internal still requires the beta: $(cat "$STUB_DIR/calls")")"
+    mk_repo; run promote --to beta --platform ios
+    called '^asc .*--require-beta' && return "$(fail "beta promote requires the beta")"
+    true
+}
+test_production_ios_preflight_lists_post_touch_misses() {
+    mk_repo ""; mk_shots; rm "$R/fastlane/review_information.local.yml" "$R/fastlane/metadata/ios/en-US/release_notes.txt"; git add -A; git commit -qm x
+    ASC_RUBY=/nonexistent/ruby JQ=/nonexistent/jq run promote --to production --platform ios
+    [ "$RC" = 1 ] || return "$(fail "rc=$RC")"
+    local k
+    for k in review_information release_notes jq ruby; do grep -qi "$k" "$T/out" || return "$(fail "miss '$k' not listed: $(cat "$T/out")")"; done
+    [ ! -e "$STUB_DIR/decrypts" ] || return "$(fail "decrypted")"
+    mk_repo ""; mk_shots; rm "$R/fastlane/review_information.local.yml"
+    ASC_RUBY=/nonexistent/ruby run promote --to production --platform android
+    grep -qi 'review_information' "$T/out" && return "$(fail "android-only run asks for the iOS review contact")"
+    true
+}
+test_rollout_refused_for_beta() {
+    mk_repo; run promote --to beta --rollout 0.5
+    [ "$RC" = 1 ] && grep -qi 'rollout' "$T/out" && [ ! -e "$STUB_DIR/decrypts" ] || return "$(fail "rc=$RC: $(cat "$T/out")")"
+}
+test_production_from_internal_only_suggests_beta_first() {
+    mk_repo ""; mk_shots; STUB_TRACKS=internal run promote --to production --platform android
+    [ "$RC" = 1 ] || return "$(fail "rc=$RC")"
+    grep -q 'TO=beta' "$R/.local/release/1261/promote-production/android.log" && grep -q 'FROM=internal' "$R/.local/release/1261/promote-production/android.log" \
+        || return "$(fail "log: $(cat "$R/.local/release/1261/promote-production/android.log")")"
+}
+test_status_fails_when_any_ios_call_fails() {
+    mk_repo; STUB_BUILD_FAIL=1 run status
+    [ "$RC" = 1 ] || return "$(fail "build failure hidden: rc=$RC")"
+    mk_repo; STUB_STATE_FAIL=1 run status
+    [ "$RC" = 1 ] || return "$(fail "state failure hidden: rc=$RC")"
 }
 test_publish_without_rollout_prints_both_steps() {
     mk_repo ""; run publish --platform android
@@ -227,12 +289,17 @@ test_hold_with_rollout_refused() {
     [ "$RC" = 1 ] && grep -q 'rollout' "$T/out" && [ ! -e "$STUB_DIR/decrypts" ] || return "$(fail "rc=$RC: $(cat "$T/out")")"
 }
 test_dry_run_touches_nothing() {
-    mk_repo; run promote --to beta --dry-run
-    [ "$RC" = 0 ] || return "$(fail "rc=$RC: $(cat "$T/out")")"
+    mk_repo; SRC_DIR="$T/nosrc" STUB_BLOCKED="androidpublisher.googleapis.com api.appstoreconnect.apple.com" run promote --to beta --dry-run
+    [ "$RC" = 0 ] || return "$(fail "dry run needs no secrets mount or egress: rc=$RC: $(cat "$T/out")")"
     grep -q 'dry-run' "$T/out" || return "$(fail "no plan")"
-    [ ! -e "$STUB_DIR/decrypts" ] && ! called '^play' && ! called '^asc' || return "$(fail "something ran: $(cat "$STUB_DIR/calls")")"
+    [ ! -e "$STUB_DIR/decrypts" ] || return "$(fail "decrypted")"
+    called '^play promote .*--dry-run' && called '^asc beta 1261 .*--dry-run' || return "$(fail "helpers not asked to dry-run: $(cat "$STUB_DIR/calls")")"
+    grep -v -e '--dry-run' -e '^check-texts' "$STUB_DIR/calls" | grep -q . && return "$(fail "a call without --dry-run: $(cat "$STUB_DIR/calls")")"
+    grep -q 'sess=set' "$STUB_DIR/calls" && return "$(fail "secrets session in a dry run")"
     mk_repo ""; run publish --dry-run --platform ios
-    [ "$RC" = 0 ] && ! called '^asc' && [ ! -e "$STUB_DIR/decrypts" ] || return "$(fail "publish dry-run: rc=$RC")"
+    [ "$RC" = 0 ] && called '^asc state 1261 --dry-run' && called '^asc release 1261 --dry-run' && [ ! -e "$STUB_DIR/decrypts" ] || return "$(fail "publish dry-run: rc=$RC $(cat "$STUB_DIR/calls")")"
+    mk_repo ""; run publish --dry-run --platform android --rollout 0.5
+    called '^play rollout .*--fraction 0.5 .*--dry-run' || return "$(fail "rollout dry-run: $(cat "$STUB_DIR/calls")")"
 }
 test_hold_retry_line_and_asc_egress_line() {
     mk_repo ""; mk_shots; STUB_I_FAIL=1 STUB_TRACKS="internal beta" PLAY_MANAGED_PUBLISHING=on run promote --to production --hold
