@@ -14,6 +14,8 @@
 #         (--screenshots <dir> | --keep-screenshots)
 #       -> "submitted 6.0.<n> <build> type=<t>" | "already submitted <state>" (version WAITING_FOR_REVIEW, IN_REVIEW,
 #          PENDING_DEVELOPER_RELEASE, PENDING_APPLE_RELEASE, PROCESSING_FOR_APP_STORE, ACCEPTED or READY_FOR_SALE)
+#   (build and production also take --require-beta: only a build of the public beta group that is IN_BETA_TESTING qualifies;
+#    release-stores.sh passes it for every production promote except FROM=internal)
 #   asc.sh state <versionCode>   -> "state 6.0.<n> <appStoreState>" ("none" when the version does not exist yet)
 #   asc.sh release <versionCode> -> "released 6.0.<n>"; exit 1 unless the state is PENDING_DEVELOPER_RELEASE
 # Needs RELEASE_SECRETS_DIR (members AuthKey.p8, asc-api.env) except with --dry-run.
@@ -46,12 +48,18 @@ usage() { echo "usage: asc.sh build|state|release <vc> | beta <vc> --whats-new F
 parse_builds() {
     jq -r '[.builds[]? | select(.state == "VALID" and (.expired | not))] | first // empty | "\(.number) \(.state)"'
 }
+# parse_beta_builds: like parse_builds, but only a build that asc.rb reports as a member of the beta group with
+# externalBuildState IN_BETA_TESTING (--require-beta). Several VALID builds can share one marketing version.
+parse_beta_builds() {
+    jq -r '[.builds[]? | select(.state == "VALID" and (.expired | not) and .in_group == true and .external_state == "IN_BETA_TESTING")] | first // empty | "\(.number) \(.state)"'
+}
 # parse_state: stdin is {"state": "<appStoreState>"|null}; prints the state or "none".
 parse_state() { jq -r '.state // "none"'; }
 
 # ---------------------------------------------------------------------------------------------------------------------
 
 DRY=0
+REQUIRE_BETA=0   # --require-beta: the build must be in the public beta group and IN_BETA_TESTING (production from a tested beta)
 KEY_FILE=""; ENV_FILE=""
 
 open_key() {
@@ -80,16 +88,22 @@ need_vc() { [[ "${1:-}" =~ ^[0-9]+$ ]] || usage; VC="$1"; VER="6.0.$VC"; }
 # find_build: sets BUILD (number) or dies "no processed build of 6.0.<n>".
 find_build() {
     local json line
-    json=$(asc_rb builds --version "$VER") || exit 1
-    line=$(printf '%s' "$json" | parse_builds)
-    [ -n "$line" ] || die "no processed build of $VER"
+    if [ "$REQUIRE_BETA" = 1 ]; then
+        json=$(asc_rb builds --version "$VER" --group "$BETA_GROUP") || exit 1
+        line=$(printf '%s' "$json" | parse_beta_builds)
+        [ -n "$line" ] || die "no build of $VER is in the beta group '$BETA_GROUP' with externalBuildState IN_BETA_TESTING; run make release-promote TO=beta and wait for beta review, or use FROM=internal to skip the beta check"
+    else
+        json=$(asc_rb builds --version "$VER") || exit 1
+        line=$(printf '%s' "$json" | parse_builds)
+        [ -n "$line" ] || die "no processed build of $VER"
+    fi
     BUILD="${line% *}"; BSTATE="${line#* }"
 }
 get_state() { local json; json=$(asc_rb state --version "$VER") || exit 1; printf '%s' "$json" | parse_state; }
 
 cmd_build() {
     need_vc "${1:-}"; open_key
-    if [ "$DRY" = 1 ]; then asc_rb builds --version "$VER"; plan "pick the newest processed build of $VER"; return 0; fi
+    if [ "$DRY" = 1 ]; then asc_rb builds --version "$VER" $([ "$REQUIRE_BETA" = 1 ] && echo --group "$BETA_GROUP"); plan "pick the newest processed build of $VER"; return 0; fi
     find_build
     echo "build $VER $BUILD $BSTATE"
 }
@@ -147,12 +161,12 @@ cmd_production() {
     local answers=(--encryption false --third-party-content false --idfa false)
     if [ "$DRY" = 1 ]; then
         asc_rb state --version "$VER"
-        asc_rb builds --version "$VER"
+        asc_rb builds --version "$VER" $([ "$REQUIRE_BETA" = 1 ] && echo --group "$BETA_GROUP")
         asc_rb production --version "$VER" --build "<newest processed build>" --release-type "$rt" --metadata "$meta" \
             "${shotargs[@]}" --review-info "$REVIEW_INFO" "${answers[@]}"
         plan "create or reuse version $VER, upload listing, select build, release type $rt, submit for review"; return 0
     fi
-    local st; st=$(get_state)
+    local st; st=$(get_state) || exit 1
     # Already submitted, or past submission (approved, released, live): nothing to do on a rerun.
     case "$st" in
     WAITING_FOR_REVIEW|IN_REVIEW|PENDING_DEVELOPER_RELEASE|PENDING_APPLE_RELEASE|PROCESSING_FOR_APP_STORE|ACCEPTED|READY_FOR_SALE)
@@ -173,7 +187,7 @@ cmd_state() {
 cmd_release() {
     need_vc "${1:-}"; open_key
     if [ "$DRY" = 1 ]; then asc_rb state --version "$VER"; asc_rb release --version "$VER"; plan "release $VER if PENDING_DEVELOPER_RELEASE"; return 0; fi
-    local st; st=$(get_state)
+    local st; st=$(get_state) || exit 1
     [ "$st" = PENDING_DEVELOPER_RELEASE ] || die "refusing to release $VER: state is $st, not PENDING_DEVELOPER_RELEASE"
     asc_rb release --version "$VER" > /dev/null || exit 1
     echo "released $VER"
@@ -182,7 +196,9 @@ cmd_release() {
 [ $# -ge 1 ] || usage
 SUB="$1"; shift
 rest=()
-for a in "$@"; do if [ "$a" = --dry-run ]; then DRY=1; else rest+=("$a"); fi; done
+for a in "$@"; do
+    case "$a" in --dry-run) DRY=1 ;; --require-beta) REQUIRE_BETA=1 ;; *) rest+=("$a") ;; esac
+done
 case "$SUB" in
 build) cmd_build "${rest[@]}" ;;
 beta) cmd_beta "${rest[@]}" ;;

@@ -48,6 +48,38 @@ test_build_picks_newest_processed_non_expired_in_upload_order() {
     [ "$(cat "$T/stdout")" = "build 6.0.1300 2026.1210.151447 VALID" ] || return "$(fail "out: $(cat "$T/stdout")")"
     case "$(calls)" in *"builds --version 6.0.1300"*) ;; *) return "$(fail "$(calls)")" ;; esac
 }
+# --require-beta: asc.rb is asked with --group and reports in_group/external_state; only a build in the public group that is
+# IN_BETA_TESTING qualifies, even when a newer VALID build of the same version exists outside it.
+BETA_BUILDS='{"builds":[{"number":"2026.1210.151447","state":"VALID","expired":false,"in_group":false,"external_state":"READY_FOR_BETA_SUBMISSION"},{"number":"2026.1210.71047","state":"VALID","expired":false,"in_group":true,"external_state":"IN_BETA_TESTING"}]}'
+test_build_require_beta_prefers_the_build_in_the_group() {
+    STUB_JSON_builds="$BETA_BUILDS" run build 1300 --require-beta
+    [ "$RC" = 0 ] || return "$(fail "rc=$RC $(cat "$T/out")")"
+    [ "$(cat "$T/stdout")" = "build 6.0.1300 2026.1210.71047 VALID" ] || return "$(fail "out: $(cat "$T/stdout")")"
+    case "$(calls)" in *"builds --version 6.0.1300 --group Public AndBible IOS Beta"*) ;; *) return "$(fail "no --group: $(calls)")" ;; esac
+}
+test_build_require_beta_refuses_when_not_in_beta_testing() {
+    local j
+    for j in '{"builds":[{"number":"1","state":"VALID","expired":false,"in_group":true,"external_state":"WAITING_FOR_BETA_REVIEW"}]}' \
+        '{"builds":[{"number":"1","state":"VALID","expired":false,"in_group":false,"external_state":"IN_BETA_TESTING"}]}' \
+        '{"builds":[{"number":"1","state":"VALID","expired":true,"in_group":true,"external_state":"IN_BETA_TESTING"}]}' '{"builds":[]}'; do
+        STUB_JSON_builds="$j" run build 1300 --require-beta
+        [ "$RC" = 1 ] || return "$(fail "rc=$RC for $j")"
+        grep -q "Public AndBible IOS Beta" "$T/stderr" && grep -q "IN_BETA_TESTING" "$T/stderr" || return "$(fail "message: $(cat "$T/stderr")")"
+    done
+}
+test_build_without_require_beta_keeps_newest_valid() {
+    STUB_JSON_builds="$BETA_BUILDS" run build 1300
+    [ "$(cat "$T/stdout")" = "build 6.0.1300 2026.1210.151447 VALID" ] || return "$(fail "out: $(cat "$T/stdout")")"
+    case "$(calls)" in *"--group"*) return "$(fail "asked for the group: $(calls)")" ;; esac
+}
+test_production_require_beta_submits_the_beta_build() {
+    STUB_JSON_state='{"state":null}' STUB_JSON_builds="$BETA_BUILDS" STUB_JSON_production='{"submitted":true}' \
+        run production 1300 --release-type manual --metadata "$T/meta" --keep-screenshots --require-beta
+    [ "$RC" = 0 ] || return "$(fail "rc=$RC $(cat "$T/out")")"
+    case "$(calls | grep '^asc.rb production')" in *"--build 2026.1210.71047"*) ;; *) return "$(fail "$(calls)")" ;; esac
+    STUB_JSON_state='{"state":null}' STUB_JSON_builds='{"builds":[]}' run production 1300 --release-type manual --metadata "$T/meta" --keep-screenshots --require-beta
+    [ "$RC" = 1 ] || return "$(fail "refusal rc=$RC")"
+}
 test_build_none_fails() {
     STUB_JSON_builds='{"builds":[{"number":"2026.1210.40000","state":"PROCESSING","expired":false},{"number":"2026.1209.1","state":"VALID","expired":true}]}' run build 1300
     [ "$RC" = 1 ] || return "$(fail "rc=$RC")"

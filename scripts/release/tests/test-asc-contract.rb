@@ -7,6 +7,7 @@
 # to a method that does not exist, with an unknown or missing keyword, or one without a canned answer, fails the test.
 # Run by test-asc.sh (skipped there when spaceship cannot be loaded). Needs: ruby -e 'require "spaceship"'.
 require 'json'
+require 'stringio'
 require 'tmpdir'
 require 'fileutils'
 require 'spaceship'
@@ -54,7 +55,13 @@ CANNED = {
   get_app_info_localizations: ->(**) { resp([res('appInfoLocalizations', 'il1', 'locale' => 'en-US')]) },
   patch_app_info_localization: ->(**) { resp(res('appInfoLocalizations', 'il1', 'locale' => 'en-US')) },
   post_app_info_localization: ->(**) { resp(res('appInfoLocalizations', 'il2', 'locale' => 'en-US')) },
-  get_app_screenshot_sets: ->(**) { resp([]) },
+  get_app_screenshot_sets: lambda { |**|
+    old = Array($sc[:old_shots]).map { |i| res('appScreenshots', i) }
+    set = res('appScreenshotSets', 'ss0', { 'screenshotDisplayType' => 'APP_IPHONE_67' },
+              'appScreenshots' => { 'data' => old.map { |o| { 'type' => 'appScreenshots', 'id' => o['id'] } } })
+    resp($sc[:old_shots] ? [set] : [], old)
+  },
+  delete_app_screenshot: ->(**) { resp(nil) },
   post_app_screenshot_set: ->(**) { resp(res('appScreenshotSets', 'ss1', 'screenshotDisplayType' => 'APP_IPHONE_67')) },
   patch_app_store_version_with_build: ->(**) { resp(res('builds', 'b1', BUILD_ATTRS)) },
   patch_app_store_version: ->(**) { resp(res('appStoreVersions', 'v1', 'releaseType' => 'MANUAL')) },
@@ -137,6 +144,15 @@ Dir.mktmpdir do |dir|
   check(r[:builds].first == { number: '2026.1205.71047', state: 'VALID', expired: false }, "builds: #{r.inspect}")
   check(called(:get_builds).first[:filter]['preReleaseVersion.version'] == '6.0.1300', 'builds: exact version filter')
 
+  # builds --group: membership of the beta group and externalBuildState for every VALID, non-expired build
+  $sc = { in_group: true, ext_state: 'IN_BETA_TESTING' }
+  r = run(['builds', '--version', '6.0.1300', '--group', 'Public AndBible IOS Beta'])
+  check(r[:builds].first == { number: '2026.1205.71047', state: 'VALID', expired: false, in_group: true, external_state: 'IN_BETA_TESTING' }, "builds --group: #{r.inspect}")
+  check(!r[:builds].last.key?(:in_group), "builds --group: expired build is not probed: #{r.inspect}")
+  $sc = {}
+  r = run(['builds', '--version', '6.0.1300', '--group', 'Public AndBible IOS Beta'])
+  check(r[:builds].first[:in_group] == false, "builds --group: not in group: #{r.inspect}")
+
   # state
   $sc = { version: 'PENDING_DEVELOPER_RELEASE' }
   check(run(%w[state --version 6.0.1300]) == { state: 'PENDING_DEVELOPER_RELEASE' }, 'state')
@@ -216,6 +232,27 @@ begin
 rescue SystemExit
   check($calls.none? { |n, _| n.to_s =~ /\A(post|patch|delete)_/ }, "unknown folder: writes happened before validation: #{$calls.map(&:first)}")
 end
+
+# new screenshots are uploaded before the old ones are deleted (a failed upload must not leave an empty set)
+$sc = { old_shots: %w[o1 o2] }
+run(prod)
+order = $calls.map(&:first).select { |n| %i[upload_screenshot delete_app_screenshot].include?(n) }
+check(order == %i[upload_screenshot delete_app_screenshot delete_app_screenshot], "screenshots: upload before delete: #{order.inspect}")
+# a set that would exceed Apple's 10 per set with old and new together is cleared first
+$sc = { old_shots: (1..10).map { |i| "o#{i}" } }
+run(prod)
+order = $calls.map(&:first).select { |n| %i[upload_screenshot delete_app_screenshot].include?(n) }
+check(order.first == :delete_app_screenshot && order.last == :upload_screenshot, "screenshots: full set cleared first: #{order.inspect}")
+# a screenshot locale without a metadata folder is logged, not silently skipped
+$sc = {}
+extra = File.join(dir, 'shots4')
+FileUtils.mkdir_p(File.join(extra, 'en-US', 'APP_IPHONE_67')); File.write(File.join(extra, 'en-US', 'APP_IPHONE_67', '1.png'), 'x')
+FileUtils.mkdir_p(File.join(extra, 'fi', 'APP_IPHONE_67')); File.write(File.join(extra, 'fi', 'APP_IPHONE_67', '1.png'), 'x')
+err = StringIO.new
+$stderr = err
+run(prod.each_with_index.map { |a, i| prod[i - 1] == '--screenshots' ? extra : a })
+$stderr = STDERR
+check(err.string.include?('fi') && err.string =~ /no metadata/, "screenshots: locale without metadata folder is logged: #{err.string.inspect}")
 
 # release
   $sc = { version: 'PENDING_DEVELOPER_RELEASE' }

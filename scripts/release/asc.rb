@@ -5,7 +5,7 @@
 # One subcommand per run; exactly one JSON object on stdout, everything else (logs) on stderr; the key is read from the
 # file path in ASC_KEY_FILE and never printed.
 #
-#   builds     --version 6.0.N                      -> {"builds":[{"number","state","expired"}]}   (newest upload first)
+#   builds     --version 6.0.N [--group G]          -> {"builds":[{"number","state","expired"[,"in_group","external_state"]}]}   (newest upload first)
 #   state      --version 6.0.N                      -> {"state": "<appStoreState>"|null}
 #   beta       --version V --build B --group G --whats-new F
 #                                                   -> {"already":bool,"review":"<externalBuildState>","submission_error":".."?}
@@ -48,8 +48,24 @@ def find_build(app, version, number)
   build_list(app, version, number).first || fail!("no build #{number} of #{version}")
 end
 
-def builds(app, version)
-  build_list(app, version).map { |b| { number: b.version, state: b.processing_state, expired: b.expired ? true : false } }
+# group_name given: every VALID, non-expired build also reports in_group (member of that beta group) and external_state
+# (externalBuildState, "unknown" when unreadable), so asc.sh --require-beta can pick the build that is IN_BETA_TESTING.
+# Build.all and BetaGroup#fetch_builds both walk every page (all_pages).
+def builds(app, version, group_name = nil)
+  list = build_list(app, version)
+  group_ids = nil
+  if group_name
+    group = app.get_beta_groups.find { |g| g.name == group_name } || fail!("no beta group '#{group_name}'")
+    group_ids = group.fetch_builds.map(&:id)
+  end
+  list.map do |b|
+    h = { number: b.version, state: b.processing_state, expired: b.expired ? true : false }
+    if group_ids && h[:state] == 'VALID' && !h[:expired]
+      h[:in_group] = group_ids.include?(b.id)
+      h[:external_state] = beta_review_state(b)
+    end
+    h
+  end
 end
 
 def find_version(app, version)
@@ -155,7 +171,26 @@ def upload_listing(app, ver, metadata_dir, screenshots_dir)
         info.create_app_info_localization(attributes: info_attrs.merge(locale: locale))
       end
     end
-    upload_screenshots(loc, File.join(screenshots_dir, locale)) if screenshots_dir && loc
+    next unless screenshots_dir && File.directory?(File.join(screenshots_dir, locale))
+
+    if loc
+      upload_screenshots(loc, File.join(screenshots_dir, locale))
+    else
+      warn "screenshots for #{locale} skipped: no version localization (the locale has no listing text to create one)"
+    end
+  end
+  warn_unmatched_screenshot_locales(metadata_dir, screenshots_dir)
+end
+
+# Screenshot locale folders that have no metadata folder are never visited by upload_listing: say so.
+def warn_unmatched_screenshot_locales(metadata_dir, screenshots_dir)
+  return unless screenshots_dir && File.directory?(screenshots_dir)
+
+  known = locale_dirs(metadata_dir)
+  Dir.children(screenshots_dir).sort.each do |d|
+    next unless File.directory?(File.join(screenshots_dir, d)) && !known.include?(d)
+
+    warn "screenshots for #{d} skipped: no metadata folder #{File.join(metadata_dir, d)}"
   end
 end
 
@@ -176,6 +211,8 @@ def validate_screenshots(dir)
   end
 end
 
+MAX_SHOTS_PER_SET = 10
+
 def upload_screenshots(loc, dir)
   return unless File.directory?(dir)
 
@@ -187,8 +224,12 @@ def upload_screenshots(loc, dir)
     type = display_type(folder) || fail!("unknown screenshot folder '#{folder}'")
     set = sets.find { |s| s.screenshot_display_type == type } ||
           loc.create_app_screenshot_set(attributes: { screenshotDisplayType: type })
-    (set.app_screenshots || []).each(&:delete!)
+    # Upload the new shots first and delete the old ones after, so a failed upload leaves the old set instead of an empty
+    # one. A set holds at most 10 shots: when old and new together would not fit, clear it first (nothing else is possible).
+    old = (set.app_screenshots || []).dup
+    old.each(&:delete!) if old.size + files.size > MAX_SHOTS_PER_SET
     files.each { |f| set.upload_screenshot(path: f, wait_for_processing: true) }
+    old.each(&:delete!) if old.size + files.size <= MAX_SHOTS_PER_SET
   end
 end
 
@@ -265,7 +306,7 @@ def main(argv, app: nil)
   opts = parse_opts(argv)
   app ||= connect!
   case sub
-  when 'builds' then { builds: builds(app, opts.fetch(:version)) }
+  when 'builds' then { builds: builds(app, opts.fetch(:version), opts[:group]) }
   when 'state' then { state: find_version(app, opts.fetch(:version))&.app_store_state }
   when 'beta' then beta(app, opts.fetch(:version), opts.fetch(:build), opts.fetch(:group), opts.fetch(:notes))
   when 'production' then production(app, opts)
