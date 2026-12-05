@@ -43,46 +43,54 @@ class IosAppOnMacInsetsTest {
         }
     }
 
-    @Test fun topLosesTheBandButNeverGoesNegative() {
-        assertEquals(0, macCorrectedTop(52, 52))
-        assertEquals(10, macCorrectedTop(62, 52))
-        assertEquals(0, macCorrectedTop(20, 52))
-        assertEquals(44, macCorrectedTop(44, 0))
+    private fun PlatformWindowInsets.allTops() = listOf(statusBars, systemBars, displayCutout, mandatorySystemGestures,
+        tappableElement, systemGestures).map { it.top }
+
+    /** Measured on macOS 26 with a separate title bar (2026-12-05): safe top 20 pt (40 px), controls band 0. */
+    @Test fun topIsZeroOnTheMacWithoutTheControlsBand() {
+        assertEquals(List(6) { 0 }, MacWindowInsets(MacLikePlatformInsets(top = 40)) { false }.allTops())
+    }
+
+    /** Controls in the content at an unknown place, or the simulator's real status bar: the top is CMP's. */
+    @Test fun topIsKeptWhenAskedButImeStaysZero() {
+        val insets = MacWindowInsets(MacLikePlatformInsets(top = 40)) { true }
+        assertEquals(listOf(40, 40, 40, 40, 40, 48), insets.allTops())
+        assertEquals(listOf(40, 40, 40, 40, 40, 48), insets.excluding(safeInsets = false, ime = false).allTops())
+        assertEquals(0, insets.ime.bottom)
     }
 
     @Test fun imeIsZeroOnTheMac() {
-        val insets = MacWindowInsets(MacLikePlatformInsets()) { 0 }
+        val insets = MacWindowInsets(MacLikePlatformInsets()) { false }
         assertEquals(0, insets.ime.bottom)
         // safeDrawing is built from ime too: the phantom keyboard must not come back through it.
         assertEquals(20, insets.safeDrawing.bottom)
     }
 
-    @Test fun everySafeAreaTopLosesTheBandAndOnlyTheTop() {
-        val insets = MacWindowInsets(MacLikePlatformInsets()) { 52 }
-        for (top in listOf(insets.statusBars, insets.systemBars, insets.displayCutout, insets.mandatorySystemGestures,
-            insets.tappableElement)) {
-            assertEquals(0, top.top)
-        }
-        assertEquals(8, insets.systemGestures.top)
+    @Test fun everyTopIsZeroAndOnlyTheTop() {
+        val insets = MacWindowInsets(MacLikePlatformInsets()) { false }
+        assertEquals(List(6) { 0 }, insets.allTops())
         with(insets.systemBars) {
             assertEquals(10, left); assertEquals(12, right); assertEquals(20, bottom)
         }
     }
 
-    @Test fun theBandIsReadWhenTheInsetIsRead() {
-        var band = 0
+    @Test fun topStaysZeroWhenTheRawTopChanges() {
         val raw = MacLikePlatformInsets()
-        val systemBars = MacWindowInsets(raw) { band }.systemBars
-        assertEquals(52, systemBars.top)
-        band = 52
+        val systemBars = MacWindowInsets(raw) { false }.systemBars
         assertEquals(0, systemBars.top)
         raw.top = 70
-        assertEquals(18, MacWindowInsets(raw) { band }.systemBars.top)
+        assertEquals(0, systemBars.top)
+        assertEquals(0, MacWindowInsets(raw) { false }.systemBars.top)
+    }
+
+    @Test fun excludedInsetsKeepTheZeroTop() {
+        val excluded = MacWindowInsets(MacLikePlatformInsets(top = 40)) { false }.excluding(safeInsets = false, ime = false)
+        assertEquals(List(6) { 0 }, excluded.allTops())
     }
 
     @Test fun excludingKeepsTheCorrectionAndIsCached() {
         val raw = MacLikePlatformInsets()
-        val insets = MacWindowInsets(raw) { 52 }
+        val insets = MacWindowInsets(raw) { false }
         val excluded = insets.excluding(safeInsets = false, ime = true)
         assertEquals(false to true, raw.excludedWith)
         assertEquals(0, excluded.ime.bottom)
