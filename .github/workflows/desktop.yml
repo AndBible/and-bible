@@ -353,7 +353,8 @@ jobs:
             throw "Tag $env:REF_NAME does not name versionCode $($props['versionCode']) of version.properties at the tagged commit"
           }
           $suffix = if ($props.ContainsKey('versionNameSuffix')) { $props['versionNameSuffix'] } else { '' }
-          if ($env:REF_NAME -like 'beta-*' -and $suffix -ne '-beta') { throw "Tag $env:REF_NAME needs versionNameSuffix=-beta at the tagged commit (found '$suffix')" }
+          # A beta tag is cut on the commit that production reuses, so its suffix is empty (new rule) or '-beta' (old rule).
+          if ($env:REF_NAME -like 'beta-*' -and $suffix -notin @('', '-beta')) { throw "Tag $env:REF_NAME needs an empty versionNameSuffix or -beta at the tagged commit (found '$suffix')" }
           if ($env:REF_NAME -like 'production-*' -and $suffix -ne '') { throw "Tag $env:REF_NAME needs an empty versionNameSuffix at the tagged commit (found '$suffix')" }
           Add-Type -AssemblyName System.IO.Compression.FileSystem
           $zip = [System.IO.Compression.ZipFile]::OpenRead($packages[0].FullName)
@@ -376,6 +377,8 @@ jobs:
           }
           Write-Host "MSIX $($packages[0].Name): $($identity.Name) $($identity.Version)"
           "msix=$($packages[0].FullName)" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          "version=$($identity.Version)" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          "versioncode=$($props['versionCode'])" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
       - name: Install the Microsoft Store Developer CLI
         shell: pwsh
         env:
@@ -392,10 +395,12 @@ jobs:
           if (-not (Test-Path (Join-Path $dir 'msstore.exe'))) { throw 'msstore.exe not found in the download' }
           $dir | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
       - name: Submit to the Microsoft Store
+        id: submit
         shell: pwsh
         env:
           REF_NAME: ${{ github.ref_name }}
           MSIX_PATH: ${{ steps.package.outputs.msix }}
+          MSIX_VERSION: ${{ steps.package.outputs.version }}
           WINDOWS_STORE_TENANT_ID: ${{ vars.WINDOWS_STORE_TENANT_ID }}
           WINDOWS_STORE_SELLER_ID: ${{ vars.WINDOWS_STORE_SELLER_ID }}
           WINDOWS_STORE_CLIENT_ID: ${{ vars.WINDOWS_STORE_CLIENT_ID }}
@@ -443,6 +448,19 @@ jobs:
             if (-not $app.lastPublishedApplicationSubmission.id) {
               throw "The product has no published submission yet. The first publication is made by hand in Partner Center ($partnerCenter)."
             }
+            # A production tag reuses the commit of a beta that is already public (WINDOWS_STORE_BETA_TARGET=public): the
+            # Store holds this exact package version, and a duplicate is rejected at validation. Compare the published
+            # package version with the MSIX version and skip the submission; the next step reports it.
+            if (-not $beta) {
+              $published = (& msstore submission get $productId) -join "`n"
+              if ($LASTEXITCODE -ne 0) { throw "msstore submission get failed with exit code $LASTEXITCODE" }
+              $publishedVersions = @([regex]::Matches($published, '\b\d+\.\d+\.\d+\.\d+\b') | ForEach-Object { $_.Value })
+              if ($publishedVersions -contains $env:MSIX_VERSION) {
+                "already_public=true" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+                Write-Host "The Store already publishes package version $env:MSIX_VERSION; nothing to submit."
+                exit 0
+              }
+            }
             if ($app.pendingApplicationSubmission.id) {
               $what = if ($beta) { 'public' } else { 'production' }
               throw "The product already has a pending $what submission ($($app.pendingApplicationSubmission.id)). Publish or delete it in Partner Center ($partnerCenter), then re-run this job."
@@ -458,6 +476,10 @@ jobs:
             Invoke-MsStore publish $env:MSIX_PATH --appId $productId --noCommit
             Write-Host "Production submission created and NOT committed. Review and publish it in Partner Center: $partnerCenter"
           }
+      - name: Already published by beta-${{ steps.package.outputs.versioncode }}
+        if: steps.submit.outputs.already_public == 'true'
+        shell: pwsh
+        run: Write-Host "Production version already public (published by beta-${{ steps.package.outputs.versioncode }})"
       - name: Remove Store CLI credentials
         if: always()
         shell: pwsh

@@ -193,7 +193,7 @@ class WindowsStoreWorkflowTest {
         assertTrue(check.contains("CN=0BD0F79B-515F-4A81-8416-B8A107ED0154"))
         assertTrue(check.contains("0xF6"), "the publisher display name is built with the real ö")
         assertTrue(check.contains("\"\$(\$props['versionMajorMinor']).\$(\$props['versionCode']).0\""), "version comes from version.properties at the tag")
-        assertTrue(check.contains("-ne '-beta'") && check.contains("-ne ''"), "tag prefix and versionNameSuffix must agree")
+        assertTrue(check.contains("-notin @('', '-beta')") && check.contains("-ne ''"), "tag prefix and versionNameSuffix must agree")
         assertTrue(check.contains("Expected exactly one MSIX"))
         assertTrue(check.contains("'^(?:beta|production)-(\\d+)\$'") && check.contains("\$Matches[1] -ne \$props['versionCode']"), "the number in the tag must equal versionCode")
         val names = steps(store).mapNotNull { Regex("""name: (.*)""").find(it)?.groupValues?.get(1) }
@@ -215,5 +215,39 @@ class WindowsStoreWorkflowTest {
         // A missing variable or secret fails loudly instead of skipping.
         assertTrue(steps(store).single { it.contains("name: Check Store configuration") }.contains("throw"))
         assertTrue(submitStep.contains("is not set in the environment"))
+    }
+
+    private val checkStep get() = steps(store).single { it.contains("id: package") }
+
+    @Test
+    fun betaTagAcceptsEmptyOrBetaSuffix() {
+        val line = checkStep.lines().single { it.contains("-like 'beta-*'") && it.contains("throw") }
+        assertTrue(line.contains("\$suffix -notin @('', '-beta')"), "beta accepts '' and '-beta': $line")
+        assertFalse(line.contains("-ne '-beta'"), line)
+    }
+
+    @Test
+    fun productionTagStillNeedsEmptySuffix() {
+        val line = checkStep.lines().single { it.contains("-like 'production-*'") && it.contains("throw") }
+        assertTrue(line.contains("\$suffix -ne ''"), line)
+    }
+
+    @Test
+    fun productionSkipsAlreadyPublishedVersion() {
+        val step = submitStep
+        val compare = step.indexOf("msstore submission get \$productId")
+        val skip = step.indexOf("already_public=true")
+        val firstPublish = step.indexOf("Invoke-MsStore publish")
+        assertTrue(compare in 0 until skip && skip < firstPublish, "compare, then skip, before any publish")
+        assertTrue(step.substring(compare, skip).contains("-contains \$env:MSIX_VERSION"), "published version is compared with the MSIX version")
+        assertTrue(step.substring(0, compare).contains("if (-not \$beta) {").not() || step.lastIndexOf("if (-not \$beta) {", compare) > step.indexOf("apps get"), "only production compares")
+        assertTrue(step.substring(skip, firstPublish).contains("exit 0"), "the skip exits 0 without publishing")
+        assertTrue(submitStep.contains("MSIX_VERSION: \${{ steps.package.outputs.version }}"))
+        // The next step is the one Task 2's Store line looks for: named 'Already published by beta-<n>', prints the line.
+        val report = steps(store).single { it.contains("name: Already published by beta-") }
+        assertTrue(report.contains("if: steps.submit.outputs.already_public == 'true'"), report)
+        assertTrue(report.contains("Production version already public (published by beta-"), report)
+        assertTrue(submitStep.contains("id: submit") || steps(store).any { it.contains("id: submit") && it.contains("Submit to the Microsoft Store") })
+        assertFalse(report.contains(secret))
     }
 }
