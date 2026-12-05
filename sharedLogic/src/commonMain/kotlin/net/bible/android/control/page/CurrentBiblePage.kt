@@ -162,13 +162,9 @@ class CurrentBiblePage(
      * host work does not grow with the number of windows (#4265).
      */
     fun setKeyWithoutNotification(key: Key?): Boolean {
-        val target = KeyUtil.getVerse(key).toV11n(versification)
-        // A synchronised window whose Bible lacks the book (deuterocanon in a Bible without it) keeps its position
-        // instead of being given a key that does not exist there, which loads an error document (#4274).
-        if (!versification.containsBook(target.book)) return false
         originalKey = key
         val old = currentBibleVerse.verse
-        currentBibleVerse.setVerseSelected(versification, target, notify = false)
+        currentBibleVerse.setVerseSelected(versification, KeyUtil.getVerse(key), notify = false)
         return currentBibleVerse.verse != old
     }
 
