@@ -215,8 +215,13 @@ class VerseCandidatesTest {
         assertTrue(a != b)
     }
 
+    /**
+     * A fixed id, not `IdType()`: the label sample's offset is a hash of the source (its id) and the rotation modulo
+     * the pool size, so for about one random id in a hundred two rotations land on the same offset and the same
+     * sample (with `...0070` rotations 5 and 6 both give offset 65). That made this test flaky; it is now deterministic.
+     */
     @Test fun bigLabelSampleRotatesWithPeriod() = runTest {
-        val id = IdType()
+        val id = IdType("00000000-0000-0000-0000-000000000001")
         sources.labelMap[id] = LabelVerses("Big", (0 until 100).map { ref(it) })
         val a = candidates.sample(VerseSource.Label(id), sources.web, 30, rotation = 5L).map { it.ref.startOrdinal }
         val b = candidates.sample(VerseSource.Label(id), sources.web, 30, rotation = 6L).map { it.ref.startOrdinal }
