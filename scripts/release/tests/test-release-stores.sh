@@ -1,0 +1,199 @@
+#!/usr/bin/env bash
+# Tests for scripts/release/release-stores.sh (promote | publish | status): play-promote.sh, asc.sh, check-store-texts.py
+# and curl are stubs (PLAY_PROMOTE, ASC, CHECK_TEXTS, CURL); the bundle is real, encrypted to a throwaway key in a temp
+# GNUPGHOME, and a gpg wrapper counts decrypts; flock is real; RELEASE_RAMDIR_MOUNT=none. No network, no Mac, no YubiKey.
+# Run: bash scripts/release/tests/test-release-stores.sh [name-filter]
+set -uo pipefail
+HERE="$(cd "$(dirname "$0")" && pwd)"
+REAL_REPO="$(cd "$HERE/../../.." && pwd)"
+SCRIPT="$REAL_REPO/scripts/release/release-stores.sh"
+T="$(mktemp -d)"
+FILTER="${1:-}"
+export GNUPGHOME="$T/gnupg"
+cleanup() { pkill -KILL -f "$T/" 2>/dev/null; gpgconf --kill all >/dev/null 2>&1; rm -rf "$T"; }
+trap cleanup EXIT
+pass=0; failn=0; cur=
+fail() { echo "FAIL [$cur]: $*" >&2; : > "$T/failflag"; echo 1; }
+SENTINEL="REL-SENTINEL-$RANDOM$RANDOM$RANDOM"
+
+REAL_GPG=$(command -v gpg); export REAL_GPG
+mkdir -p "$T/bin" "$GNUPGHOME" "$T/etc-jailbee" "$T/src" "$T/home"; chmod 700 "$GNUPGHOME"
+printf '{"short_name": "pub"}\n' > "$T/etc-jailbee/container.json"
+cat > "$T/bin/gpg" <<'EOS'
+#!/usr/bin/env bash
+for a; do [ "$a" = --decrypt ] && echo x >> "$STUB_DIR/decrypts"; done
+exec "$REAL_GPG" "$@"
+EOS
+printf '#!/usr/bin/env bash\nexit 0\n' > "$T/bin/fastlane"
+cat > "$T/curl" <<'EOS'
+#!/usr/bin/env bash
+url="${*: -1}"; h=${url#https://}; h=${h%/}
+case " ${STUB_BLOCKED:-} " in *" $h "*) printf 000; exit 7 ;; esac
+printf 404
+EOS
+cat > "$T/check-texts" <<'EOS'
+#!/usr/bin/env bash
+echo "check-texts $*" >> "$STUB_DIR/calls"
+[ -z "${STUB_TEXTS_FAIL:-}" ] || { echo "texts: broken file"; exit 1; }
+echo "check-store-texts: ok"
+EOS
+cat > "$T/play" <<'EOS'
+#!/usr/bin/env bash
+echo "play $* sess=${RELEASE_SECRETS_DIR:+set}" >> "$STUB_DIR/calls"
+echo $$ >> "$STUB_DIR/pids"
+[ -z "${STUB_A_SLEEP:-}" ] || { sleep "$STUB_A_SLEEP" & echo $! >> "$STUB_DIR/sleeppids"; wait $!; }
+case "$1" in
+tracks) echo "tracks: ${STUB_TRACKS-internal}"; exit "${STUB_TRACKS_RC:-0}" ;;
+promote) [ -z "${STUB_ALREADY:-}" ] || { echo "already on beta: 1261"; exit 0; }
+    [ -z "${STUB_PROMOTE_FAIL:-}" ] || { echo "promote failed"; exit 1; }; echo "promoted 1261 internal -> beta" ;;
+rollout) echo "rollout 1261 production 1.0" ;;
+esac
+EOS
+cat > "$T/asc" <<'EOS'
+#!/usr/bin/env bash
+echo "asc $* sess=${RELEASE_SECRETS_DIR:+set}" >> "$STUB_DIR/calls"
+echo $$ >> "$STUB_DIR/pids"
+case "$1" in
+build) echo "build 6.0.1261 2026.1210.031500 VALID" ;;
+beta) [ -z "${STUB_I_FAIL:-}" ] || { echo "beta failed"; exit 1; }; echo "beta 6.0.1261 2026.1210.031500 group=X review=WAITING" ;;
+production) [ -z "${STUB_I_FAIL:-}" ] || { echo "production failed"; exit 1; }; echo "submitted 6.0.1261 2026.1210.031500 type=manual" ;;
+state) echo "state 6.0.1261 ${STUB_STATE:-PENDING_DEVELOPER_RELEASE}" ;;
+release) echo "released 6.0.1261" ;;
+esac
+EOS
+chmod +x "$T/bin/"* "$T/curl" "$T/check-texts" "$T/play" "$T/asc"
+
+"$REAL_GPG" --batch --quiet --passphrase '' --quick-gen-key 'Rel Test <rel@test.invalid>' default default never 2>/dev/null
+KEYID=$("$REAL_GPG" --list-keys --with-colons rel@test.invalid 2>/dev/null | awk -F: '/^sub/{print $5; exit}')
+mkdir -p "$T/m"
+MEMBERS="andbible.p12 keystore.properties play-service-account.json AuthKey.p8 asc-api.env"
+{ echo format=1; for m in $MEMBERS; do echo "member=$m"; done; } > "$T/m/MANIFEST"
+for m in $MEMBERS; do echo "$SENTINEL $m" > "$T/m/$m"; done
+tar -C "$T/m" -cf - . | "$REAL_GPG" --batch --yes --trust-model always --encrypt --recipient "$KEYID!" -o "$T/src/andbible-release-secrets.tar.gpg" 2>/dev/null
+rm -rf "$T/m"
+
+mk_repo() {   # mk_repo [suffix]
+    R="$T/repo"; rm -rf "$R" "$STUB_DIR" "$T/tmp" "$T/xdg" "$T/shots"; mkdir -p "$STUB_DIR" "$T/tmp" "$T/xdg"
+    git init -q "$R"; cd "$R" || return 1
+    git config user.email t@t; git config user.name t
+    mkdir -p scripts; cp "$REAL_REPO/scripts/lib-version.sh" scripts/
+    printf 'versionMajorMinor=6.0\nversionCode=1261\nversionNameSuffix=%s\n' "${1--beta}" > version.properties
+    printf '.local/\n' > .gitignore
+    git add -A; git commit -q -m init
+}
+mk_shots() {   # an approved screenshot set
+    local d f
+    for d in android/en-US/phone android/en-US/seven-inch android/en-US/ten-inch; do mkdir -p "$T/shots/$d"; for f in 01 02; do : > "$T/shots/$d/$f.png"; done; done
+    for d in ios/en-US/iphone-6.9 ios/en-US/iphone-6.5 ios/en-US/ipad-13; do mkdir -p "$T/shots/$d"; : > "$T/shots/$d/01.png"; done
+}
+envs() {
+    env PATH="$T/bin:$PATH" STUB_DIR="$STUB_DIR" REPO_ROOT="$R" HOME="$T/home" TMPDIR="$T/tmp" XDG_RUNTIME_DIR="$T/xdg" \
+        RELEASE_LOCK_FILE="$T/xdg/release.lock" RELEASE_RAMDIR_MOUNT=none RELEASE_SECRETS_SRC="${SRC_DIR-$T/src}" JAILBEE_ETC="$T/etc-jailbee" \
+        PLAY_PROMOTE="$T/play" ASC="$T/asc" CHECK_TEXTS="$T/check-texts" CURL="$T/curl" SHOTS_DIR="$T/shots" \
+        RELEASE_KILL_WAIT="${RELEASE_KILL_WAIT:-10}" "$@"
+}
+run() { envs bash "$SCRIPT" "$@" < /dev/null > "$T/out" 2>&1; RC=$?; }
+count() { [ -f "$1" ] && wc -l < "$1" || echo 0; }
+ramdirs() { find "$T/tmp" -mindepth 1 -maxdepth 1 -name 'release-secrets.*' | wc -l; }
+SUMF() { echo "$R/.local/release/1261/$1/summary.txt"; }
+called() { grep -q "$1" "$STUB_DIR/calls" 2>/dev/null; }
+
+test_fresh_container_no_tag() {
+    mk_repo; run promote --to beta
+    [ "$RC" = 0 ] || return "$(fail "rc=$RC: $(cat "$T/out")")"
+    grep -q '^android PASS' "$(SUMF promote-beta)" && grep -q '^ios PASS' "$(SUMF promote-beta)" || return "$(fail "summary: $(cat "$(SUMF promote-beta)")")"
+    called '^play promote --from internal --to beta' && called '^asc beta 1261' || return "$(fail "calls: $(cat "$STUB_DIR/calls")")"
+}
+test_misses_listed_before_touch() {
+    mk_repo ""
+    SRC_DIR="$T/nosrc" STUB_BLOCKED="androidpublisher.googleapis.com" STUB_TEXTS_FAIL=1 run promote --to production --hold
+    [ "$RC" = 1 ] || return "$(fail "rc=$RC")"
+    local k
+    for k in 'secrets' 'androidpublisher.googleapis.com' 'store texts' 'screenshots' 'PLAY_MANAGED_PUBLISHING'; do
+        grep -qi "$k" "$T/out" || return "$(fail "miss '$k' not listed: $(cat "$T/out")")"
+    done
+    [ ! -e "$STUB_DIR/decrypts" ] || return "$(fail "decrypted")"
+}
+test_beta_suffix_refused_for_production() {
+    mk_repo -beta; mk_shots
+    run promote --to production --from internal
+    [ "$RC" = 1 ] || return "$(fail "rc=$RC")"
+    grep -qi 'suffix' "$T/out" || return "$(fail "no suffix miss: $(cat "$T/out")")"
+    [ "$(count "$STUB_DIR/decrypts")" = 0 ] || return "$(fail "decrypted")"
+}
+test_hold_refused_for_beta() {
+    mk_repo; PLAY_MANAGED_PUBLISHING=on run promote --to beta --hold
+    [ "$RC" != 0 ] || return "$(fail "accepted")"
+    [ "$(count "$STUB_DIR/decrypts")" = 0 ] || return "$(fail "decrypted")"
+}
+test_retry_android_already_promoted() {
+    mk_repo; STUB_ALREADY=1 run promote --to beta --platform android
+    [ "$RC" = 0 ] || return "$(fail "rc=$RC: $(cat "$T/out")")"
+    grep -q '^android PASS' "$(SUMF promote-beta)" || return "$(fail "summary: $(cat "$(SUMF promote-beta)")")"
+}
+test_ios_fail_android_pass() {
+    mk_repo; STUB_I_FAIL=1 run promote --to beta
+    [ "$RC" = 1 ] || return "$(fail "rc=$RC")"
+    grep -q '^android PASS' "$(SUMF promote-beta)" && grep -q '^ios FAIL' "$(SUMF promote-beta)" || return "$(fail "summary: $(cat "$(SUMF promote-beta)")")"
+    grep -qx 'retry: make release-promote TO=beta PLATFORM=ios' "$(SUMF promote-beta)" || return "$(fail "retry: $(cat "$(SUMF promote-beta)")")"
+    grep -q 'PLATFORM=android' "$(SUMF promote-beta)" && return "$(fail "retry for the passed platform")"
+    true
+}
+test_one_decrypt_both_platforms() {
+    mk_repo; run promote --to beta
+    [ "$RC" = 0 ] || return "$(fail "rc=$RC: $(cat "$T/out")")"
+    [ "$(count "$STUB_DIR/decrypts")" = 1 ] || return "$(fail "decrypts=$(count "$STUB_DIR/decrypts")")"
+    grep -q '^play tracks.*sess=set' "$STUB_DIR/calls" && grep -q '^asc build.*sess=set' "$STUB_DIR/calls" || return "$(fail "no session: $(cat "$STUB_DIR/calls")")"
+    [ "$(ramdirs)" = 0 ] || return "$(fail "ramdir left")"
+}
+test_publish_refuses_when_ios_in_review() {
+    mk_repo ""; STUB_STATE=IN_REVIEW run publish --platform ios
+    [ "$RC" = 1 ] || return "$(fail "rc=$RC: $(cat "$T/out")")"
+    called '^asc release' && return "$(fail "release was called")"
+    called '^asc state' || return "$(fail "state not read")"
+    grep -q 'IN_REVIEW' "$(SUMF publish)" || return "$(fail "state not reported: $(cat "$(SUMF publish)")")"
+}
+test_publish_hold_needs_play_confirmation() {
+    mk_repo ""; PLAY_MANAGED_PUBLISHING=on run publish
+    [ "$RC" = 1 ] || return "$(fail "rc=$RC: $(cat "$T/out")")"
+    grep -q 'PLAY_APPROVED' "$T/out" || return "$(fail "no hint: $(cat "$T/out")")"
+    [ ! -e "$STUB_DIR/decrypts" ] || return "$(fail "decrypted")"
+    PLAY_MANAGED_PUBLISHING=on PLAY_APPROVED=yes run publish
+    [ "$RC" = 0 ] || return "$(fail "confirmed run rc=$RC: $(cat "$T/out")")"
+    called '^asc release' || return "$(fail "not released")"
+    grep -q '^next: click Publish in Play Console now' "$(SUMF publish)" || return "$(fail "summary: $(cat "$(SUMF publish)")")"
+}
+test_status_writes_nothing() {
+    mk_repo; run status
+    [ "$RC" = 0 ] || return "$(fail "rc=$RC: $(cat "$T/out")")"
+    called '^play tracks' && called '^asc build' && called '^asc state' || return "$(fail "calls: $(cat "$STUB_DIR/calls")")"
+    grep -q '^play promote\|^play rollout\|^asc release\|^asc beta\|^asc production' "$STUB_DIR/calls" && return "$(fail "a write was called")"
+    true
+}
+test_ram_dir_wiped_on_term() {
+    mk_repo; export STUB_A_SLEEP=30
+    envs perl -e '$SIG{INT}="DEFAULT"; setpgrp(0,0); open(my $f, ">", "'"$T/pg"'"); print $f $$; close $f; exec @ARGV' bash "$SCRIPT" promote --to beta --platform android < /dev/null > "$T/out" 2>&1 &
+    local job=$! i
+    unset STUB_A_SLEEP
+    for i in $(seq 100); do [ "$(count "$STUB_DIR/pids")" -ge 1 ] && [ -s "$T/pg" ] && break; sleep 0.1; done
+    local bg; bg=$(cat "$T/pg" 2>/dev/null)
+    [ -n "$bg" ] && [ "$(count "$STUB_DIR/pids")" -ge 1 ] || { kill -9 -- -"$bg" 2>/dev/null; return "$(fail "never started: $(cat "$T/out")")"; }
+    [ "$(ramdirs)" = 1 ] || return "$(fail "no ram dir while running")"
+    kill -TERM -- -"$bg"; wait "$job"; RC=$?
+    [ "$RC" = 143 ] || return "$(fail "rc=$RC: $(cat "$T/out")")"
+    sleep 0.3
+    [ "$(ramdirs)" = 0 ] || return "$(fail "ramdir left")"
+    local p; for p in $(cat "$STUB_DIR/pids" "$STUB_DIR/sleeppids" 2>/dev/null); do kill -0 "$p" 2>/dev/null && return "$(fail "pid $p alive")"; done
+    true
+}
+
+export STUB_DIR="$T/stub"
+for t in $(declare -F | awk '{print $3}' | grep '^test_'); do
+    [[ -z "$FILTER" || "$t" == *"$FILTER"* ]] || continue
+    cur=$t; rm -f "$T/failflag"
+    "$t" >/dev/null 2>"$T/err" || : > "$T/failflag"
+    [ -s "$T/err" ] && cat "$T/err"
+    if [ -e "$T/failflag" ]; then failn=$((failn + 1)); echo "not ok $t"; else pass=$((pass + 1)); echo "ok   $t"; fi
+done
+echo "$pass passed, $failn failed"
+[ "$failn" = 0 ]

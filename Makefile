@@ -145,10 +145,29 @@ testflight:
 	@case "$(DEST)" in ""|upload|export) ;; *) echo "testflight: DEST must be empty, upload or export (got '$(DEST)')" >&2; exit 1;; esac
 	@scripts/release/release-internal.sh --platform ios $(if $(filter export,$(DEST)),--export-only,) $(if $(DRY_RUN),--dry-run,)
 
+# Store promotion of an uploaded build (scripts/release/release-stores.sh, spec 7.2-7.4):
+#   make release-promote TO=beta|production [PLATFORM=android|ios|both] [HOLD=1] [FROM=internal] [ROLLOUT=<f>] [SCREENSHOTS=keep] [DRY_RUN=1]
+#   make release-publish [PLATFORM=android|ios|both] [DRY_RUN=1]
+#   make release-status [PLATFORM=android|ios|both]
+release-promote:
+	@case "$(TO)" in beta|production) ;; *) echo "release-promote: TO must be beta or production (got '$(TO)')" >&2; exit 1;; esac
+	@case "$(PLATFORM)" in ""|android|ios|both) ;; *) echo "release-promote: PLATFORM must be android, ios or both (got '$(PLATFORM)')" >&2; exit 1;; esac
+	@case "$(FROM)" in ""|internal) ;; *) echo "release-promote: FROM must be empty or internal (got '$(FROM)')" >&2; exit 1;; esac
+	@case "$(SCREENSHOTS)" in ""|keep) ;; *) echo "release-promote: SCREENSHOTS must be empty or keep (got '$(SCREENSHOTS)')" >&2; exit 1;; esac
+	@scripts/release/release-stores.sh promote --to $(TO) --platform $(or $(PLATFORM),both) $(if $(HOLD),--hold,) $(if $(FROM),--from $(FROM),) $(if $(ROLLOUT),--rollout $(ROLLOUT),) $(if $(filter keep,$(SCREENSHOTS)),--screenshots keep,) $(if $(DRY_RUN),--dry-run,)
+
+release-publish:
+	@case "$(PLATFORM)" in ""|android|ios|both) ;; *) echo "release-publish: PLATFORM must be android, ios or both (got '$(PLATFORM)')" >&2; exit 1;; esac
+	@scripts/release/release-stores.sh publish --platform $(or $(PLATFORM),both) $(if $(DRY_RUN),--dry-run,)
+
+release-status:
+	@case "$(PLATFORM)" in ""|android|ios|both) ;; *) echo "release-status: PLATFORM must be android, ios or both (got '$(PLATFORM)')" >&2; exit 1;; esac
+	@scripts/release/release-stores.sh status --platform $(or $(PLATFORM),both)
+
 # Render the App Store listing from play/ and validate all store texts for a production release
 # (skill release commits the result; spec 7.1). Exit status is the validator's.
 release-texts:
 	@python3 play/compile_appstore.py
 	@python3 scripts/release/check-store-texts.py --mode production
 
-.PHONY: release-texts bump-version github-release github-release-beta github-release-test tx-push tx-pull fastlane-supply test instrumented-tests install-debug install-prod fdroid-release bundle accrescent accrescent-debug site site-check site-thumbs site-serve push testflight release-internal
+.PHONY: release-texts bump-version github-release github-release-beta github-release-test tx-push tx-pull fastlane-supply test instrumented-tests install-debug install-prod fdroid-release bundle accrescent accrescent-debug site site-check site-thumbs site-serve push testflight release-internal release-promote release-publish release-status
