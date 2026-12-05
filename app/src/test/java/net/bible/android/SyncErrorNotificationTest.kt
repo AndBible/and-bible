@@ -4,13 +4,17 @@ import android.app.NotificationManager
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import net.bible.android.control.activity.ActivityKind
+import net.bible.android.control.event.UserMessage
 import net.bible.android.control.event.UserMessages
 import net.bible.android.view.activity.base.CurrentActivityHolder
 import net.bible.android.view.activity.nav.NavHostComposeActivity
+import net.bible.service.common.BuildVariant
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeFalse
+import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -28,14 +32,23 @@ class SyncErrorNotificationTest {
     private val app: BibleApplication = ApplicationProvider.getApplicationContext()
     private val manager = app.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
+    /**
+     * Posts a background error and returns the one notification it made. Standard flavour only: the discrete flavour
+     * posts no error notification at all (see [theDiscreteFlavourPostsNoErrorNotification]).
+     */
     private fun postAndGet(kind: ActivityKind): android.app.Notification {
+        assumeFalse("the discrete flavour posts no error notification", BuildVariant.Appearance.isDiscrete)
+        return post(kind).single()
+    }
+
+    private fun post(kind: ActivityKind): List<android.app.Notification> {
         val saved = CurrentActivityHolder.liveActivitiesForTest()
         CurrentActivityHolder.forgetActivitiesForTest()
         try {
             manager.cancelAll()
             UserMessages.errorNotification("Could not sign in", showReportButton = false, background = true, kind = kind)
             ShadowLooper.idleMainLooper()
-            return shadowOf(manager).allNotifications.single()
+            return shadowOf(manager).allNotifications
         } finally {
             CurrentActivityHolder.restoreActivitiesForTest(saved)
         }
@@ -51,13 +64,18 @@ class SyncErrorNotificationTest {
         assertTrue("marked as a notification tap (resume lock)", intent.getBooleanExtra(net.bible.service.device.EXTRA_FROM_NOTIFICATION, false))
     }
 
-    /** With the calculator disguise on, the tap goes through the PIN gate like every other notification tap. */
+    /**
+     * With the calculator disguise on, the tap goes through the PIN gate like every other notification tap. Reads the
+     * content intent directly, so it also runs in the discrete flavour (which posts no error notification).
+     */
     @Test fun withTheCalculatorOnTheTapGoesThroughThePinGate() {
         val prefs = net.bible.service.common.CommonUtils.realSharedPreferences
         val previous = prefs.getBoolean("show_calculator", false)
         prefs.edit().putBoolean("show_calculator", true).commit()
         try {
-            val intent = shadowOf(postAndGet(ActivityKind.SYNC).contentIntent).savedIntent
+            val message = UserMessage.ErrorNotification("Could not sign in", null, showReportButton = false,
+                background = true, kind = ActivityKind.SYNC)
+            val intent = shadowOf(app.syncErrorContentIntent(message)).savedIntent
             assertNull("no direct route past the PIN", intent.getStringExtra(NavHostComposeActivity.EXTRA_ROUTE))
             assertEquals(android.content.Intent.ACTION_MAIN, intent.action)
         } finally {
@@ -68,5 +86,11 @@ class SyncErrorNotificationTest {
     @Test fun otherBackgroundErrorsKeepNoContentIntent() {
         val kind = ActivityKind.entries.first { it != ActivityKind.SYNC }
         assertNull(postAndGet(kind).contentIntent)
+    }
+
+    /** A notification would name the app the disguise hides, so the discrete flavour shows none. */
+    @Test fun theDiscreteFlavourPostsNoErrorNotification() {
+        assumeTrue(BuildVariant.Appearance.isDiscrete)
+        assertTrue(post(ActivityKind.SYNC).isEmpty())
     }
 }
