@@ -1,0 +1,8 @@
+# App Store only values for play/compile_appstore.py (the other texts come from playstore-description.yml
+# and description-translations/). keywords: comma-separated, max 100 bytes (not characters) per locale;
+# a locale without an entry falls back to en-US.
+support_url: https://andbible.org/docs/support/
+marketing_url: https://andbible.org
+privacy_url: https://andbible.org/privacy/
+keywords:
+  en-US: bible,study,commentary,strong's,greek,hebrew,sword,offline,notes,bookmarks,verse,concordance,KJV

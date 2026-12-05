@@ -15,11 +15,17 @@
   <launchable type="desktop-id">org.andbible.AndBible.desktop</launchable>
   <url type="homepage">https://andbible.org</url>
   <url type="bugtracker">https://github.com/AndBible/and-bible/issues</url>
+  <url type="vcs-browser">https://github.com/AndBible/and-bible</url>
+  <url type="help">https://andbible.org/docs/</url>
+  <branding>
+    <color type="primary" scheme_preference="light">#d8e6f7</color>
+    <color type="primary" scheme_preference="dark">#1f3a5a</color>
+  </branding>
   <content_rating type="oars-1.1" />
   <screenshots>
-    <screenshot type="default"><image>https://andbible.org/media/desktop/d4b-reading.png</image></screenshot>
-    <screenshot><image>https://andbible.org/media/desktop/d4b-workspaces.png</image></screenshot>
-    <screenshot><image>https://andbible.org/media/desktop/d4b-study.png</image></screenshot>
+    <screenshot type="default"><image>https://andbible.org/media/desktop/d4b-reading.png</image><caption>Reading a Bible translation</caption></screenshot>
+    <screenshot><image>https://andbible.org/media/desktop/d4b-workspaces.png</image><caption>Workspaces with split windows</caption></screenshot>
+    <screenshot><image>https://andbible.org/media/desktop/d4b-study.png</image><caption>Studying with commentaries and notes</caption></screenshot>
   </screenshots>
-  <releases><release version="6.0.1289" date="2026-12-05" /></releases>
+  <releases><release version="6.0.1289" date="2026-12-05" type="stable" /></releases>
 </component>

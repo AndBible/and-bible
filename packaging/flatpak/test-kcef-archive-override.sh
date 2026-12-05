@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# This is a Gradle test: it starts Gradle (with an init script) to check the KCEF archive override; it is not a quick shell test.
 set -euo pipefail
 root=$(cd "$(dirname "$0")/../.." && pwd)
 tmp=$(mktemp -d)

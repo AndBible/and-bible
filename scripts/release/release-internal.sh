@@ -255,10 +255,12 @@ if [ "$DRY" = 0 ] && [ "$DEST" = upload ] && { [ "$A_ST" = PASS ] || [ "$I_ST" =
     git -C "$REPO" tag -f "internal-$VC" "$FULL_COMMIT" >/dev/null 2>&1 || echo "release: could not set the local tag internal-$VC" >&2
     case "$(_version_get versionNameSuffix)" in
     -beta) GH_TARGET=github-release-beta ;;
-    "") GH_TARGET=github-release ;;
+    "") GH_TARGET=github-release-beta ;;   # stable cycle: the beta GitHub release comes first, production after store approval
     *) GH_TARGET=github-release-test ;;
     esac
     GH_LINE="github: after testing, on the host: make $GH_TARGET COMMIT=$FULL_COMMIT"
+    [ -n "$(_version_get versionNameSuffix)" ] ||
+        GH_LINE="$GH_LINE"$'\n'"github: after store approval (make release-promote), on the host: make github-release COMMIT=$FULL_COMMIT"
 fi
 {
     echo "release-internal $(date -u +%Y-%m-%dT%H:%M:%SZ) commit $COMMIT versionCode $VC destination $DEST$([ "$DRY" = 1 ] && echo ' (dry run)') total $(( $(date +%s) - T0 ))s"
