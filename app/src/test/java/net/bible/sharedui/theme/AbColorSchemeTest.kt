@@ -2,6 +2,7 @@ package net.bible.sharedui.theme
 
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.toArgb
 import com.materialkolor.hct.Hct
 import net.bible.service.common.DisplayColorMode
@@ -167,6 +168,37 @@ class AbColorSchemeTest {
             val ratio = com.materialkolor.contrast.Contrast.ratioOfTones(Hct.fromInt(on).tone, Hct.fromInt(seed).tone)
             assertTrue("dark=$dark seed=#%08X ratio=$ratio".format(seed), ratio >= 4.5)
         }
+    }
+
+    @Test
+    fun `exact scheme document title at 75 percent alpha stays AA readable over the container`() {
+        val seeds = exactSeeds + listOf(0xFFFFE4E1, 0xFFE6F2FF, 0xFFFFFF00, 0xFFD50000, 0xFF2E7D32, 0xFF9E9E9E, 0xFF555555).map { it.toInt() }
+        for (dark in listOf(false, true)) for (seed in seeds) {
+            val scheme = exact(seed, dark)
+            val container = scheme.primaryContainer
+            val title = readableSecondaryColor(scheme.onPrimaryContainer, container, 0.75f)
+            val blended = title.compositeOver(container)
+            val ratio = wcagRatio(blended, container)
+            assertTrue("dark=$dark seed=#%08X title ratio=$ratio".format(seed), ratio >= 4.5)
+            val icons = wcagRatio(scheme.onPrimaryContainer, container)
+            assertTrue("dark=$dark seed=#%08X icon ratio=$icons".format(seed), icons >= 4.5)
+        }
+    }
+
+    @Test
+    fun `exact scheme prefers strong contrast over the bare 4_5 minimum`() {
+        // White seed used to get #777777 (barely 4.5 by tone, ~2.8 once the title is at 75 % alpha).
+        for ((seed, dark) in listOf(WHITE to false, 0xFFEEEEEE.toInt() to false, BLACK to true)) {
+            val s = exact(seed, dark)
+            val r = wcagRatio(s.onPrimaryContainer, s.primaryContainer)
+            assertTrue("seed=#%08X dark=$dark ratio=$r".format(seed, dark), r >= 7.0)
+        }
+    }
+
+    @Test
+    fun `readableSecondaryColor leaves an already readable alpha alone`() {
+        val c = readableSecondaryColor(Color.Black, Color.White, 0.75f)
+        assertEquals(0.75f, c.alpha, 0.001f)
     }
 
     @Test

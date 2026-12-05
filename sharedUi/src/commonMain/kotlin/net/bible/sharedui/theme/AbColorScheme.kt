@@ -21,6 +21,8 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import com.materialkolor.Contrast
 import com.materialkolor.contrast.Contrast as ToneContrast
@@ -115,6 +117,34 @@ internal fun greySafeTonalSpot(seedArgb: Int, dark: Boolean): ColorScheme {
 private const val EXACT_MIN_TONE_RATIO = 4.5
 
 /**
+ * Tone contrast [exactWorkspaceScheme] aims for first, strongest first, before settling for [EXACT_MIN_TONE_RATIO].
+ * The nearest tone that merely reaches 4.5:1 gives a white seed grey (#777777) icons, and the 75 % document title
+ * drawn from it falls well below AA; aiming high keeps white toolbars near-black like M3's tone 10 / 90 pairs.
+ */
+private val EXACT_PREFERRED_TONE_RATIOS = doubleArrayOf(10.0, 7.0)
+
+/** WCAG contrast ratio of two opaque colours by relative luminance. */
+fun wcagRatio(a: Color, b: Color): Double {
+    val la = a.luminance().toDouble(); val lb = b.luminance().toDouble()
+    return (maxOf(la, lb) + 0.05) / (minOf(la, lb) + 0.05)
+}
+
+/**
+ * [content] at [baseAlpha] over [container], with the alpha raised in steps until the blended colour reaches
+ * [minRatio] against the container (or alpha 1 is reached). Keeps secondary text (the document title) readable
+ * on any workspace colour; unchanged whenever [baseAlpha] already suffices.
+ */
+fun readableSecondaryColor(content: Color, container: Color, baseAlpha: Float = 0.75f, minRatio: Double = 4.5): Color {
+    var alpha = baseAlpha
+    while (alpha < 1f) {
+        val blended = content.copy(alpha = alpha).compositeOver(container)
+        if (wcagRatio(blended, container) >= minRatio) break
+        alpha = minOf(1f, alpha + 0.05f)
+    }
+    return content.copy(alpha = alpha)
+}
+
+/**
  * The scheme of a workspace colour shown exactly: `primaryContainer == seedArgb` (ARGB equality) in light
  * and dark for every seed, which [greySafeTonalSpot] and plain Fidelity only approximate (Fidelity caps
  * or lifts the container tone: white becomes #E2E2E2 in dark, black becomes #1B1B1B in light).
@@ -153,12 +183,14 @@ internal fun exactWorkspaceScheme(seedArgb: Int, dark: Boolean): ColorScheme {
 
     val seedTone = seed.tone
     fun ratioOf(argb: Int) = ToneContrast.ratioOfTones(Hct.fromInt(argb).tone, seedTone)
-    val candidates = listOf(
-        ToneContrast.darker(seedTone, EXACT_MIN_TONE_RATIO),
-        ToneContrast.lighter(seedTone, EXACT_MIN_TONE_RATIO),
-    ).filter { it >= 0.0 }.map { primary.tone(it.roundToInt()) } +
-        listOf(0, 100).map { primary.tone(it) }
-    val on = candidates.firstOrNull { ratioOf(it) >= EXACT_MIN_TONE_RATIO } ?: candidates.maxByOrNull(::ratioOf)!!
+    // Strongest contrast first: a ladder of ratios (10, 7, then the 4.5 floor), each tried on the darker and the
+    // lighter side, the better-contrasting passing tone winning; then the extreme tones 0 / 100.
+    val ladder = (EXACT_PREFERRED_TONE_RATIOS.toList() + EXACT_MIN_TONE_RATIO).map { ratio ->
+        listOf(ToneContrast.darker(seedTone, ratio), ToneContrast.lighter(seedTone, ratio))
+            .filter { it >= 0.0 }.map { primary.tone(it.roundToInt()) }.filter { ratioOf(it) >= ratio }
+    }
+    val extremes = listOf(0, 100).map { primary.tone(it) }
+    val on = ladder.firstOrNull { it.isNotEmpty() }?.maxByOrNull(::ratioOf) ?: extremes.maxByOrNull(::ratioOf)!!
     return base.copy(primaryContainer = Color(seedArgb), onPrimaryContainer = Color(on))
 }
 

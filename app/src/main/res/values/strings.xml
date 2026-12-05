@@ -202,7 +202,7 @@
     <string name="prefs_use_system_colors_title">Use system colors (Material You)</string>
     <string name="prefs_use_system_colors_summary">Follow the colors of your wallpaper. A workspace color and the e-ink color modes still take precedence.</string>
     <string name="prefs_exact_workspace_color_title">Use the exact workspace color</string>
-    <string name="prefs_exact_workspace_color_summary">The reading toolbar shows your workspace color exactly as chosen, instead of a softer tone derived from it.</string>
+    <string name="prefs_exact_workspace_color_summary">The reading toolbar and the active window buttons show your workspace color exactly as chosen, instead of a softer tone derived from it.</string>
     <string name="prefs_display_color_mode_normal">Normal</string>
     <string name="prefs_display_color_mode_bw">Black &amp; white</string>
     <string name="prefs_display_color_mode_monochrome">Monochrome</string>

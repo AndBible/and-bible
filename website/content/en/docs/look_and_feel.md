@@ -120,10 +120,11 @@ The page background is set separately with `Background color` in the
 `Color settings` screen (day and night separately).
 
 <a id="exact-workspace-color"></a>
-**Use the exact workspace color.** Turn this on to make the reading toolbar show
-the workspace color exactly as you chose it, instead of a softer tone derived
-from it: a white workspace color then gives a white toolbar, in both day and
-night mode. Text and icon colors on the toolbar are chosen to stay readable. It is off by
+**Use the exact workspace color.** Turn this on to make the reading toolbar and
+the buttons of the active window show the workspace color exactly as you chose
+it, instead of a softer tone derived from it: a white workspace color then gives
+a white toolbar, in both day and night mode. Text and icon colors on them are
+chosen to stay readable (dark on light colors, light on dark ones). It is off by
 default. The setting has no effect when no workspace color is set, or in the
 e-ink and black-and-white color modes.
 
