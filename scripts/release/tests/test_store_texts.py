@@ -128,11 +128,15 @@ def test_apple_release_notes_with_android_fails(complete):
     assert run(complete, "beta").returncode == 1
 
 
-@pytest.mark.parametrize("word", ["iPhone", "iPad", "App Store"])
-def test_play_text_with_apple_word_fails(complete, word):
-    write(complete / "fastlane/metadata/android/en-US/full_description.txt", f"Runs on {word}.")
+def test_play_listing_with_app_store_fails(complete):
+    write(complete / "fastlane/metadata/android/en-US/full_description.txt", "Get it on the App Store.")
     r = run(complete, "production")
     assert r.returncode == 1 and "full_description.txt" in r.stdout
+
+
+def test_play_listing_may_name_apple_devices(complete):
+    write(complete / "fastlane/metadata/android/en-US/full_description.txt", "Runs on iPhone, iPad and Mac.")
+    assert run(complete, "production").returncode == 0
 
 
 def test_play_changelog_with_apple_word_fails(complete):
@@ -352,3 +356,172 @@ def test_platform_both_english_changelog_must_be_apple_clean(complete):
     assert r.returncode == 1 and f"changelogs/{VC}.txt" in r.stdout
     write(complete / f"fastlane/metadata/android/en-US/changelogs/{VC}.txt", "Fixes for iPhone.")
     assert run(complete, "beta", "--platform", "both").returncode == 1
+
+
+# --- Apple 2.3.10: other mobile platforms and alternative marketplaces are banned, desktop OSes are not ---
+
+@pytest.mark.parametrize("word", ["Microsoft Store", "Galaxy Store", "AppGallery", "Amazon Appstore", "Flathub"])
+def test_apple_text_with_alternative_marketplace_fails(complete, word):
+    make_apple(complete, "en-US", description=f"Also on the {word}.")
+    r = run(complete, "production")
+    assert r.returncode == 1 and "banned word" in r.stdout, r.stdout
+
+
+@pytest.mark.parametrize("text", ["On iPhone, iPad, Mac, Windows and Linux.", "Your phone, tablet and computer."])
+def test_apple_text_may_name_desktop_platforms(complete, text):
+    make_apple(complete, "en-US", description=text, promotional_text=text[:100])
+    r = run(complete, "production")
+    assert r.returncode == 0, r.stdout
+
+
+# --- Flathub metainfo and Microsoft Store listing limits ---
+
+METAINFO = "desktopApp/packaging/linux/org.andbible.AndBible.metainfo.xml"
+LISTING = "packaging/windows/store/listing.csv"
+
+
+def make_metainfo(root, name="AndBible", summary="Offline Bible study"):
+    write(root / METAINFO, f"<component><name>{name}</name><summary>{summary}</summary>"
+                           "<description><p>Text.</p></description></component>")
+
+
+def make_listing(root, description="Desc", short="Short", title="AndBible: Bible Study"):
+    import csv
+    import io
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    w.writerow(["Field", "ID", "Type (Type)", "default", "en"])
+    for field, value in (("Description", description), ("Title", title), ("ShortDescription", short),
+                         ("ReleaseNotes", "")):
+        w.writerow([field, 1, "Text", "", value])
+    write(root / LISTING, buf.getvalue())
+
+
+def run_desktop(root):
+    return subprocess.run([sys.executable, str(CHECK), "--root", str(root), "--mode", "production",
+                           "--platform", "desktop"], capture_output=True, text=True)
+
+
+def test_desktop_valid_texts_pass(tree):
+    make_metainfo(tree)
+    make_listing(tree)
+    r = run_desktop(tree)
+    assert r.returncode == 0, r.stdout
+
+
+def test_flathub_summary_over_35_fails(tree):
+    make_metainfo(tree, summary="x" * 36)
+    make_listing(tree)
+    r = run_desktop(tree)
+    assert r.returncode == 1 and "summary" in r.stdout and "35" in r.stdout
+
+
+def test_flathub_summary_35_passes(tree):
+    make_metainfo(tree, summary="x" * 35)
+    make_listing(tree)
+    assert run_desktop(tree).returncode == 0
+
+
+def test_flathub_summary_ending_in_full_stop_or_repeating_name_fails(tree):
+    make_listing(tree)
+    make_metainfo(tree, summary="Offline Bible study.")
+    assert run_desktop(tree).returncode == 1
+    make_metainfo(tree, summary="AndBible for study")
+    assert run_desktop(tree).returncode == 1
+
+
+def test_flathub_name_must_be_under_20(tree):
+    make_listing(tree)
+    make_metainfo(tree, name="n" * 20)
+    assert run_desktop(tree).returncode == 1
+
+
+def test_microsoft_description_limits(tree):
+    make_metainfo(tree)
+    make_listing(tree, description="x" * 10001)
+    assert run_desktop(tree).returncode == 1
+    make_listing(tree, description="x" * 10000, short="y" * 1001)
+    assert run_desktop(tree).returncode == 1
+    make_listing(tree, description="x" * 10000, short="y" * 1000)
+    assert run_desktop(tree).returncode == 0
+
+
+def test_desktop_texts_have_no_other_marketplaces_or_markers(tree):
+    make_metainfo(tree)
+    make_listing(tree, description="Get it on Google Play. TODO")
+    r = run_desktop(tree)
+    assert r.returncode == 1 and "banned word" in r.stdout and "marker" in r.stdout
+
+
+def test_desktop_absent_files_are_ignored_for_both(complete):
+    assert run(complete, "production").returncode == 0
+
+
+def test_renderer_uses_translated_appstore_texts_when_present(tmp_path):
+    play, out = _fixture_play(tmp_path), tmp_path / "out"
+    write(play / "full_description_template_plaintext.txt", "{{paragraph_1_1}} {{body}}")
+    write(play / "playstore-description.yml", (play / "playstore-description.yml").read_text() + "paragraph_1_1: p\n")
+    write(play / "appstore-translations/fi-FI.yml",
+          "subtitle: Raamattu kaikilla laitteilla\nparagraph_1_1: iPhonelle, iPadille ja Macille\n"
+          "promotional_text: Uusi AndBible 6.0\n")
+    load_renderer().render_appstore(play, out, ["fi"])
+    fi = {p.name: p.read_text() for p in (out / "fi").glob("*.txt")}
+    assert fi["subtitle.txt"] == "Raamattu kaikilla laitteilla"
+    assert fi["promotional_text.txt"] == "Uusi AndBible 6.0"
+    # the Play translation's own wording (Androidille) must not leak into the Apple description
+    assert fi["description.txt"].startswith("iPhonelle, iPadille ja Macille")
+    assert "iPhonelle" in fi["description.txt"]
+
+
+def test_renderer_en_us_overrides_replace_play_wording(tmp_path):
+    play, out = _fixture_play(tmp_path), tmp_path / "out"
+    write(play / "appstore.yml", (play / "appstore.yml").read_text() +
+          "overrides:\n  en-US:\n    variables:\n      body: apple body\n    fields:\n      promotional_text: Promo\n")
+    load_renderer().render_appstore(play, out, ["en-US"])
+    assert "apple body" in (out / "en-US/description.txt").read_text()
+    assert (out / "en-US/promotional_text.txt").read_text() == "Promo"
+
+
+def test_renderer_translated_appstore_text_over_limit_is_reported(tmp_path):
+    play, out = _fixture_play(tmp_path), tmp_path / "out"
+    write(play / "appstore-translations/fi-FI.yml", "subtitle: " + "x" * 31 + "\nparagraph_1_1: a\npromotional_text: b\n")
+    assert any("subtitle" in p for p in load_renderer().render_appstore(play, out, ["fi"]))
+
+
+@pytest.mark.parametrize("url", ["https://github.com/sponsors/AndBible", "https://shop.andbible.org/", "https://www.paypal.com/donate"])
+def test_apple_text_with_donation_link_fails(complete, url):
+    make_apple(complete, "en-US", description=f"Support us: {url}")
+    r = run(complete, "production")
+    assert r.returncode == 1 and "donation" in r.stdout, r.stdout
+
+
+def test_play_text_may_have_donation_links(complete):
+    write(complete / "fastlane/metadata/android/en-US/full_description.txt", "Sponsor: https://github.com/sponsors/AndBible")
+    assert run(complete, "production").returncode == 0
+
+
+@pytest.mark.parametrize("text", ["Get it on Google\nPlay.", "Get the APKs here", "On Google   Play"])
+def test_apple_banned_words_match_plural_and_whitespace_variants(complete, text):
+    make_apple(complete, "en-US", description=text)
+    assert run(complete, "production").returncode == 1
+
+
+def test_malformed_metainfo_is_reported_not_a_traceback(tree):
+    write(tree / METAINFO, "<component><name>x</component>")
+    r = run_desktop(tree)
+    assert r.returncode == 1 and "not well-formed" in r.stdout and "Traceback" not in r.stderr
+
+
+@pytest.mark.parametrize("text", ["Андроид", "Андроїд", "アンドロイド", "안드로이드", "安卓", "أندرويد", "अँड्रॉइड", "अंड्रॉइड", "אנדרואיד", "แอนดรอยด์", "ஆண்ட்ராய்டு", "ఆండ్రాయిడ్", "অ্যান্ড্রয়েড", "اینڈرائیڈ", "ანდროიდი", "Android"])
+def test_apple_text_with_native_script_android_fails(complete, text):
+    make_apple(complete, "en-US", description=f"Text {text} text")
+    r = run(complete, "production")
+    assert r.returncode == 1 and "banned word" in r.stdout, r.stdout
+
+
+def test_treasure_of_scripture_misspelling_fails_everywhere(complete):
+    make_apple(complete, "en-US", description="Treasure of Scripture Knowledge")
+    assert run(complete, "production").returncode == 1
+    make_apple(complete, "en-US")
+    write(complete / "fastlane/metadata/android/en-US/full_description.txt", "See Treasure of Scripture Knowledge")
+    assert run(complete, "production").returncode == 1

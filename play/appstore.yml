@@ -5,4 +5,34 @@ support_url: https://andbible.org/docs/support/
 marketing_url: https://andbible.org
 privacy_url: https://andbible.org/privacy/
 keywords:
-  en-US: bible,study,commentary,strong's,greek,hebrew,sword,offline,notes,bookmarks,verse,concordance,KJV
+  en-US: offline,strongs,greek,hebrew,kjv,concordance,lexicon,parallel,scripture,verse,memorize,sync
+# Differences from the Play texts (see compile_appstore.py). Guideline 2.3.10: no other mobile platforms or stores.
+# Other locales: play/appstore-translations/<play-locale>.yml holds the same keys translated.
+overrides:
+  en-US:
+    variables:
+      headline: ""
+      intro_1: >
+        Serious Bible study, free and offline. Read Bibles side by side, look up the Greek and Hebrew behind every
+        word with Strong's numbers, and follow cross-references and commentaries with one tap. AndBible is free and
+        open source, with no ads and no tracking.
+      platforms: >
+        The same app runs on your iPhone, iPad and Apple Silicon Mac, and on Windows and Linux computers, with
+        your bookmarks, notes and StudyPads in sync between them.
+      notes_06: >
+        Sync bookmarks, notes, StudyPads, workspaces and reading plans between your devices through iCloud Drive,
+        Google Drive, Nextcloud or WebDAV
+      listen_02: >
+        Home Screen widgets for Speak, your listening list and a daily verse, and Lock Screen widgets on iPhone
+      h_study: STUDY IN DEPTH
+      h_notes: YOUR NOTES AND STUDIES
+      h_listen: LISTEN
+      h_library: A LIBRARY IN YOUR LANGUAGE
+      h_custom: MAKE IT YOURS
+      h_ai: OPTIONAL AI ASSISTANT
+      h_links: LINKS
+    fields:
+      subtitle: Strong's, commentaries & notes
+      promotional_text: >
+        New in 6.0: AndBible runs on iPhone, iPad, Mac, Windows and Linux, with your bookmarks, notes and StudyPads
+        in sync between devices. Free, no ads, no tracking.

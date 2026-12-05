@@ -1,70 +1,55 @@
 # Long version of app name that will be displayed on Play Store. (max 30 characters)
 title: "לתנ\"ך, :AndBible"
 # Short promotional text, shown in Play Store (max 80 characters)
-short_description: "ערכת לימוד תנ\"ך עוצמתית: פרשנויות, סימניות, הערות וכלי AI"
-# Main (first) subtitle of the Play Store main (long) description text.
-subtitle_1: כלי מקצועי ללימוד הכתובים
+short_description: "לימוד תנ\"ך לא מקוון: תרגומים במקביל, Strong's, פרשנויות, הערות וסנכרון"
 # Please add variables marked with curly braces also in your translation untranslated, in correct places!
-paragraph_1_1: >
-  "{{ title }}" הוא יישום עוצמתי, ידידותי וזמין במצב לא-מקוון ללימוד התנ"ך באנדרואיד — ערכת כלים רב-תכליתית של תכונות איכותיות המתאימה לסגנונות לימוד מגוונים, החל מקריאה יומיומית ועד מחקר מעמיק. זה הרבה יותר מאשר קורא — זהו כלי ללימוד אישי רציני.
-paragraph_1_2: >
-  פותח על ידי קוראי כתובים, עבור קוראי כתובים — פרוייקט קהילתי בקוד פתוח, ללא מטרות רווח, חינמי לחלוטין וללא פרסומות.
-# You can also advertise here the best documents that are available in the app in your language.
-paragraph_1_3: >
-  ניתן להוריד נוסחים ותרגומים רבים של התנ"ך, כולל KJV, NASB, NET באנגלית, וכן בעברית MAPM, HebModern, HebDelitzsch ואחרים.
-subtitle_2: כלים ללימוד מעמיק
-paragraph_2_1: >
-  היישום כולל יכולות רבות, המאפשרות חוויית לימוד מורכבת, עמוקה, ועם זאת חלקה. היכולות המשמעותיות ביותר הן:
-feature_01: תצוגה מפוצלת המאפשרת השוואת תרגומים ועיון בפרשנויות
-feature_02: סביבות עבודה המאפשרות הגדרות שונות אחת מהשניה
-feature_03: שילוב של STRONG ללימוד וניתוח של יוונית ועברית מקראית
-# Please add variables marked with curly braces also in your translation untranslated, in correct places!
-feature_04: >
-  לחיצה על כל קישור עוקבת אחר מראי מקום, הערות שוליים ופרשנויות ({{commentary_examples}}) או אוספי מראי מקום ({{cross_reference_examples}}).
-# Examples of commentaries. You can add here also other commentaries of your language if they
-# are found in the app.
-commentary_examples: Gill, Matthew Henry ועוד.
-# Examples of cross-reference collections.
-cross_reference_examples: Treasure of Scripture Knowledge, TSKe
-feature_05: הקראה קולית מתקדמת, כולל סימניות, המאפשרות האזנה חלקה לתנ"ך
-feature_06: חיפוש טקסט מלא וגמיש בתרגום אחד או במספר תרגומי תנ"ך במקביל
-feature_07: שימוש מתקדם בסימניות ואפשרויות הדגשה עם הערות לימוד אישיות
-feature_08: >
-  סנכרון בין מכשירים: סביבות העבודה, הסימניות, ההערות וההתקדמות בקריאה שלך נשמרים מסונכרנים בין כל המכשירים שלך
-feature_09: >
-  מעקב קריאה ושינון: הגדר יעדי קריאה, עקוב אחר ההתקדמות ושַנֵן פסוקים בעזרת מצבי משחק אינטראקטיביים — ערבוב מילים, סדר מילים, טשטוש מילים והקלדה
-# Please add variables marked with curly braces also in your translated, untranslated, in correct places!
-feature_10: >
-  ספרייה עצומה של מסמכים: תרגומי תנ"ך, פרשנויות, מילונים, מפות, ספרים נוצריים - {{total_documents}} מסמכים ב- {{total_languages}} שפות, המופצים באופן חוקי ע"י Crosswire ומאגרי SWORD אחרים.
-feature_10_1: >
-  תמיכה מובנית בקבצי MyBible, MySword ו-EPUB מאפשרת לך להרחיב את הספרייה שלך עוד יותר.
-feature_11: >
-  סוכן לימוד מבוסס בינה מלאכותית (אופציונלי בלבד — דורש מפתח API משלך לשירות חיצוני): חקור את הפרשנויות והמילונים המותקנים שלך בעזרת בינה מלאכותית בשפה לבחירתך, וכן זרימות עבודה יצירתיות נוספות ללימוד. מערכת הרשאות מובנית מבטיחה שתמיד תהיה לך שליטה מלאה על מה שהסוכן רשאי לעשות.
-# In addition or in addition to the mentioned documents also some of the commercial/modern bible
-# versions / documents of your language that are not (yet) available in the app.
-unavailable_documents: ESV, NIV ו NKJV
-feature_12: "לא-מקוון: יש צורך בחיבור לאינטרנט רק לשם הורדת מסמכים."
-# UNUSED
-feature_13: פנקסי לימוד להוספת רשימות ומראי מקום בזמן האזנה לדרשות.
-subtitle_3: בואו וניצור יחד את אפליקציית הכתובים הטובה ביותר!
-paragraph_3_1: >
-  And Bible הוא פרוייקט קהילייתי בקוד פתוח. בפועל, זה אומר שכל אחד עם יכולות מתאימות, יכול, ומוזמן, לתרום לפרוייקט, ע"י:
-contr_1: פיתוח יכולות חדשות,
-contr_2: בדיקות יכולות חדשות שטרם שוחררו לציבור
-contr_3: שמירה על עדכניות תרגום ממשק המשתמש
-contr_4: >
-  עזרה בהרחבה של ספריית המסמכים ע"י קבלת רשות מבעלי זכויות יוצרים, או ע"י המרת מסמכים לפורמט SWORD.
-# Please add variables marked with curly braces also in your translated, untranslated, in correct places!
-paragraph_4_1: >
-  אם אתם מהנדסי או בודקי תוכנה מקצועיים, אנא שיקלו לתרום לפרוייקט. למידע נוסף בנושא, ראו {{how_to_contribute_url}}.
-subtitle_4: קישורים
-# Please add variables marked with curly braces also in your translated, untranslated, in correct places!
-link_1: "אתר: {{homepage_url}}"
-link_2: "לייק And Bible on בפייסבוק: {{facebook_url}}"
-link_3: "ערוץ היוטיוב שלנו  : {{youtube_url}}"
-link_4: "שאלות נפוצות  : {{faq_url}}"
-link_5: "עמוד הפרוייקט ב   Github: {{github_url}}"
-buy_title: תמוך בפרוייקט על ידי רכישת זמן פיתוח!
-buy_1: >
-  אם אין לך זמן או יכולות לתרום לפרוייקט, תוכל לתמוך בו גם על ידי רכישת זמן עבודה של מפתח מקצועי.
-buy_2: ראה אפשרויות
+# The App Store listing is rendered from the same keys (play/compile_appstore.py); where it differs, the English
+# wording is in play/appstore.yml and the translated one in play/appstore-translations/.
+headline: לימוד תנ"ך רציני, חינמי וללא חיבור לאינטרנט
+intro_1: >
+  קראו תרגומים זה לצד זה, גלו את היוונית והעברית שמאחורי כל מילה באמצעות מספרי Strong's, ועברו בנגיעה אחת בין מראי מקום ופרשנויות. AndBible היא אפליקציית לימוד תנ"ך חינמית בקוד פתוח, ללא פרסומות וללא מעקב, והיא עובדת גם ללא חיבור לאינטרנט.
+platforms: >
+  אותה אפליקציה פועלת כעת בטלפון ובטאבלט שלכם עם Android, ב-iPhone, ב-iPad וב-Mac, וגם ב-Windows וב-Linux, והסימניות, ההערות ופנקסי הלימוד שלכם מסונכרנים ביניהם.
+community: "פותחה על ידי קוראי תנ\"ך עבור קוראי תנ\"ך: פרויקט קהילתי ללא כוונת רווח בקוד פתוח."
+h_study: לימוד מעמיק
+study_01: "חלונות מפוצלים: השוו תרגומים והחזיקו פרשנות לצד הטקסט, עם גלילה משותפת"
+study_02: >
+  מספרי Strong's ומורפולוגיה: הקישו על מילה כדי לראות את ההגדרה שלה ביוונית או בעברית ולמצוא את כל המופעים
+study_03: >
+  מראי מקום, הערות שוליים ופרשנויות במרחק נגיעה, כולל Treasury of Scripture Knowledge, Matthew Henry ו-John Gill
+study_04: >
+  חיפוש טקסט מלא ומהיר בתרגום אחד או בכמה תרגומים; התוצאות נפתחות מעל הטקסט, כך שלא תאבדו את המקום
+study_05: >
+  סביבות עבודה: שמרו הגדרות לימוד נפרדות, לכל אחת חלונות והגדרות משלה, ועברו ביניהן בנגיעה
+h_notes: ההערות והלימודים שלכם
+notes_01: סימניות והדגשות, מאורגנות בתוויות ובצבעים
+notes_02: הערות לכל פסוק
+notes_03: >
+  פנקסי לימוד: אספו הערות ומראי מקום במסמך אחד, מצוין לסיכומי דרשות וללימוד לפי נושאים
+notes_04: תוכניות קריאה עם מעקב התקדמות
+notes_05: שינון פסוקים באמצעות תרגילי טשטוש, ערבוב, הקלדה וסידור
+notes_06: >
+  סנכרנו סימניות, הערות, פנקסי לימוד, סביבות עבודה ותוכניות קריאה בין כל המכשירים שלכם דרך Google Drive,‏ Nextcloud או WebDAV (iCloud Drive במכשירי Apple)
+h_listen: האזנה
+listen_01: הקראה קולית של התנ"ך, עם טיימר שינה וסימניות הקראה שזוכרות היכן עצרתם
+listen_02: ווידג'טים למסך הבית להקראה, לרשימת ההאזנה ולפסוק היומי
+h_library: ספרייה בשפה שלכם
+library_01: >
+  הורידו תרגומי תנ"ך, פרשנויות, מילונים, מפות וספרים בשפות רבות, חינם ובהפצה חוקית דרך CrossWire ומאגרי SWORD אחרים. בין הכותרים הפופולריים: תרגומי KJV,‏ NASB ו-NET והפרשנויות של Matthew Henry ו-John Gill.
+library_02: אפשר לפתוח גם קובצי MyBible,‏ MySword ו-EPUB משלכם
+h_custom: התאימו אישית
+custom_01: מצב לילה, גופנים וצבעים, לכל האפליקציה, לסביבת עבודה או לחלון בודד
+custom_02: מצבי תצוגה לקוראי דיו אלקטרוני
+h_ai: עוזר בינה מלאכותית אופציונלי
+ai_text: >
+  כבוי עד שתפעילו אותו. עם מפתח API משלכם אצל ספק לבחירתכם הוא יכול להסביר, לתרגם ולסכם קטעים ולחקור את הפרשנויות והמילונים המותקנים אצלכם בשפה שלכם. מערכת הרשאות משאירה אתכם בשליטה במה שהוא רשאי לעשות.
+h_support: תמכו ב-AndBible
+support_1: >
+  AndBible חינמית, ללא פרסומות, וגדלה בזכות תמיכת המשתמשים שלה. הדרך הטובה ביותר לעזור היא לממן שעות פיתוח: {{shop_url}}
+support_2: "מעדיפים תרומה חודשית? אפשר לתרום גם דרך GitHub Sponsors: {{sponsor_url}}"
+h_links: קישורים
+link_1: "אתר ומדריך למשתמש: {{homepage_url}}"
+link_2: "שאלות נפוצות: {{faq_url}}"
+link_3: "סרטוני הדרכה ב-YouTube: {{youtube_url}}"
+link_4: "לייק ל-AndBible בפייסבוק (Facebook): {{facebook_url}}"
+link_5: "קוד המקור ב-GitHub: {{github_url}}"

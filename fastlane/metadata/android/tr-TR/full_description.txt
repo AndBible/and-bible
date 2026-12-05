@@ -1,50 +1,57 @@
-<b>Güçlü Kutsal Kitap çalışma aracı</b>
+<b>Ciddi Kutsal Kitap çalışması, ücretsiz ve çevrimdışı</b>
 
-"AndBible: İncil Çalışması", Android için güçlü, kullanımı kolay ve çevrimdışı çalışan bir Kutsal Kitap çalışma uygulamasıdır — gündelik okumadan derinlemesine araştırmaya kadar pek çok çalışma tarzına hizmet eden, yüksek kaliteli özelliklerden oluşan çok yönlü bir araç setidir. Yalnızca bir okuyucudan çok daha fazlası: ciddi bireysel çalışma için bir araçtır.
+Kutsal Kitapları yan yana okuyun, Strong numaralarıyla her kelimenin ardındaki Grekçe ve İbranice aslını bulun, çapraz referansları ve yorumları tek dokunuşla izleyin. AndBible; reklamsız, izlemesiz, ücretsiz ve açık kaynaklı bir Kutsal Kitap çalışma uygulamasıdır ve çevrimdışı çalışır.
 
-Kutsal Kitap okuyucuları tarafından, Kutsal Kitap okuyucuları için geliştirildi — kâr amacı gütmeyen, açık kaynaklı bir topluluk projesi; tamamen ücretsiz ve reklam içermez.
+Aynı uygulama artık Android telefonunuzda ve tabletinizde, iPhone, iPad ve Mac'te, ayrıca Windows ve Linux'ta çalışıyor; yer imleriniz, notlarınız ve Çalışma Defterleriniz aralarında senkronize kalıyor.
 
-KJV, NASB, NET gibi birkaç popüler İncil versiyonu (mevcut birçok versiyon arasından) ve ayrıca Matthew Henry ve John Gill gibi popüler yorumları.
+Kutsal Kitap okuyucuları tarafından, Kutsal Kitap okuyucuları için geliştirildi: kâr amacı gütmeyen, açık kaynaklı bir topluluk projesi.
 
-<b>Güçlü İncil Çalışma özellikleri</b>
+<b>Derinlemesine çalışın</b>
 
-Uygulama, karmaşık ve derin bir Kutsal Kitap çalışma deneyimini daha sorunsuz hale getiren birçok aydınlatıcı, orijinal özelliğe sahiptir. En dikkat çekici özellikler aşağıdaki gibidir:
+ * Bölünmüş pencereler: çevirileri karşılaştırın ve bir yorumu metnin yanında tutun, birlikte kaydırarak
+ * Strong numaraları ve morfoloji: Grekçe veya İbranice tanımı için bir kelimeye dokunun ve geçtiği her yeri bulun
+ * Çapraz referanslar, dipnotlar ve yorumlar tek dokunuş uzağınızda; Treasury of Scripture Knowledge, Matthew Henry ve John Gill dahil
+ * Bir veya birçok Kutsal Kitapta hızlı tam metin araması; sonuçlar metnin üzerinde açılır, böylece yerinizi kaybetmezsiniz
+ * Çalışma alanları: her biri kendi pencereleri ve ayarlarıyla ayrı çalışma düzenleri tutun ve tek dokunuşla aralarında geçin
 
- * Çevirileri karşılaştırmayı ve yorumlara başvurmayı sağlayan bölünmüş metin görünümleri
- * Çalışma alanları, kendi ayarlarına sahip birden fazla Kutsal Kitap çalışma kurulumuna izin verir
- * Strong’un sözlüğü entegrasyonla birlikte Grekçe ve İbranice kelime analizine olanak sağlar
- * Bağlantılı çapraz referansları, dipnotları ve yorumları (Gill, Matthew Henry vb.) veya çapraz referans koleksiyonlarını (Kutsal Kitap Bilgisinin Hazinesi, TSKe) takip etmek için herhangi bir bağlantıya dokunun.
- * İsteğe bağlı YZ çalışma asistanı (yalnızca isteğe bağlı — harici bir hizmet için kendi API anahtarınızı gerektirir): yüklü yorumlarınızı ve sözlüklerinizi seçtiğiniz dilde yapay zeka yardımıyla keşfedin, ayrıca diğer yaratıcı çalışma akışlarından yararlanın. Yerleşik bir izin sistemi, asistanın neler yapabileceği konusunda kontrolün tamamen sizde kalmasını sağlar.
- * Bir veya birden çok Kutsal Kitap çevirisinde aynı anda esnek tam metin araması
- * Gelişmiş yer imi
- * Vaazları dinlerken notlar ve Kutsal Kitap referansları eklemek için Çalışma Pedleri.
- * Okuma ve ezberleme takibi: okuma hedefleri belirleyin, ilerlemenizi izleyin ve ayetleri etkileşimli Kelime Karıştırma, Kelime Sıralama, Kelime Bulanıklaştırma ve Yazarak Ezberleme modlarıyla ezberleyin
- * Konuşma imleri ile gelişmiş metin okuma özelliği, sorunsuz bir Kutsal Kitap dinleme deneyimi sağlar
- * Cihazlar arası senkronizasyon: çalışma alanlarınızı, yer imlerinizi, notlarınızı ve okuma ilerlemenizi tüm cihazlarınızda eşitleyin
- * Geniş belge kütüphanesi: Crosswire ve diğer SWORD depoları tarafından yasal olarak dağıtılan 700 üzerinde dilde 1500 belgeden oluşan Kutsal Kitap çevirileri, teolojik yorumlar, sözlükler, haritalar ve Hristiyan kitapları.
- * MyBible, MySword ve EPUB dosyaları için yerel destek, kitaplığınızı daha da genişletmenizi sağlar.
+<b>Notlarınız ve çalışmalarınız</b>
 
-<b>Birlikte en iyi Kutsal Kitap uygulamasını yapalım!</b>
+ * Etiket ve renklerle düzenlenen yer imleri ve vurgular
+ * Her ayete not
+ * Çalışma Defterleri: notları ve Kutsal Kitap referanslarını tek belgede toplayın; vaaz notları ve konu çalışmaları için ideal
+ * İlerleme takipli okuma planları
+ * Ayetleri Bulanıklaştır, Karıştır, Yaz ve Sırala alıştırmalarıyla ezberleyin
+ * Yer imlerini, notları, Çalışma Defterlerini, çalışma alanlarını ve okuma planlarını tüm cihazlarınız arasında Google Drive, Nextcloud veya WebDAV üzerinden senkronize edin (Apple cihazlarında iCloud Drive)
 
-AndBible açık kaynaklı bir topluluk projesidir. Pratikte bu, uygun becerilere sahip herkesin
+<b>Dinleyin</b>
 
- * yeni özellikler geliştirerek,
- * henüz yayımlanmamış özellikleri test ederek,
- * kullanıcı arayüzü çevirilerini güncel tutarak, ve
- * telif hakkı sahiplerinden izinler alarak veya belgeleri SWORD formatına dönüştürerek modül kitaplığının genişletilmesine yardımcı olarak.
+ * Metin okuma, Kutsal Kitabı sesli okur; uyku zamanlayıcısı ve nerede kaldığınızı hatırlayan konuşma yer imleri vardır
+ * Konuş, dinleme listeniz ve günün ayeti için ana ekran widget'ları
 
-Profesyonel bir yazılım mühendisi ya da testçi iseniz lütfen projeye katkıda bulunmayı düşünün. Nasıl katkıda bulunacağınız hakkında daha fazla bilgi sahibi olmak için lütfen bakınız https://git.io/JUnaj.
+<b>Dilinizde bir kütüphane</b>
 
-<b>Geliştirme süresine sponsor ederek destek olun!</b>
+ * Birçok dilde Kutsal Kitap çevirilerini, yorumları, sözlükleri, haritaları ve kitapları indirin; CrossWire ve diğer SWORD depoları tarafından ücretsiz ve yasal olarak dağıtılır. Popüler başlıklar arasında KJV, NASB ve NET Kutsal Kitapları ile Matthew Henry ve John Gill yorumları yer alır.
+ * Kendi MyBible, MySword ve EPUB dosyalarınızı da açın
 
-Projeye katkıda bulunmak için zamanınız veya beceriniz yoksa, profesyonel geliştirici çalışma süresine sponsor ederek da projeyi destekleyebilirsiniz.
+<b>Size göre ayarlayın</b>
 
-Seçenekleri görün: https://shop.andbible.org/
+ * Gece modu, yazı tipleri ve renkler; tüm uygulama, bir çalışma alanı veya tek bir pencere için ayarlanabilir
+ * E-ink okuyucular için ekran modları
+
+<b>İsteğe bağlı YZ asistanı</b>
+
+Siz açmadıkça kapalıdır. Seçtiğiniz bir sağlayıcının kendi API anahtarınızla pasajları açıklayabilir, çevirebilir ve özetleyebilir; yüklü yorumlarınızı ve sözlüklerinizi dilinizde keşfedebilir. Bir izin sistemi, neler yapabileceğinin kontrolünü sizde tutar.
+
+<b>AndBible'a destek olun</b>
+
+AndBible ücretsizdir, reklam içermez ve kullanıcılarının desteğiyle büyür. Yardım etmenin en iyi yolu geliştirme saatlerine sponsor olmaktır: https://shop.andbible.org/
+
+Aylık bağış mı tercih edersiniz? GitHub Sponsors üzerinden de destek verebilirsiniz: https://github.com/sponsors/AndBible
 
 <b>Bağlantılar</b>
 
- * Ana Sayfa: https://andbible.org
- * AndBible’ı Facebook’ta Beğen: https://www.facebook.com/AndBible/
- * Youtube Kanalımız: https://www.youtube.com/c/AndBible
- * Sıkça Sorulan Sorular: https://git.io/JJm8E
- * Github üzerindeki proje sayfası: https://github.com/AndBible/and-bible
+ * Ana Sayfa ve kullanım kılavuzu: https://andbible.org
+ * Sıkça Sorulan Sorular: https://andbible.org/docs/faq/
+ * YouTube'da eğitim videoları: https://www.youtube.com/c/AndBible
+ * AndBible'ı Facebook'ta Beğen: https://www.facebook.com/AndBible/
+ * GitHub'da kaynak kodu: https://github.com/AndBible/and-bible

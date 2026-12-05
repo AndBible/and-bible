@@ -1,0 +1,49 @@
+Komoly bibliatanulmányozás, ingyen és offline
+
+Olvasson Bibliákat egymás mellett, nézze meg a minden szó mögötti görög és héber szót a Strong-számokkal, és kövesse a kereszthivatkozásokat és kommentárokat egyetlen koppintással. Az AndBible ingyenes, nyílt forráskódú bibliatanulmányozó alkalmazás reklámok és követés nélkül, és offline is működik.
+
+Ugyanaz az alkalmazás fut iPhone-ján, iPadjén és Apple Silicon Mac-jén, valamint Windowsos és Linuxos számítógépeken, a könyvjelzők, jegyzetek és StudyPadek pedig szinkronban maradnak köztük.
+
+Bibliaolvasók fejlesztették bibliaolvasóknak: non-profit, nyílt forráskódú közösségi projekt.
+
+Tanulmányozás mélyebben
+
+ * Osztott ablakok: hasonlítson össze fordításokat, és tartson egy kommentárt a szöveg mellett, közös görgetéssel
+ * Strong-számok és morfológia: koppintson egy szóra a görög vagy héber szótári jelentéséért, és keresse meg minden előfordulását
+ * Kereszthivatkozások, lábjegyzetek és kommentárok egy koppintásnyira, köztük a Treasury of Scripture Knowledge, Matthew Henry és John Gill
+ * Gyors teljes szöveges keresés egy vagy több Bibliában; az eredmények a szöveg fölött nyílnak meg, így nem veszti el a helyét
+ * Munkaterületek: külön tanulmányozási elrendezések, mindegyik saját ablakokkal és beállításokkal, egy koppintással válthat közöttük
+
+Jegyzetei és tanulmányai
+
+ * Könyvjelzők és kiemelések, címkékkel és színekkel rendszerezve
+ * Jegyzetek bármely igevershez
+ * StudyPadek: gyűjtsön jegyzeteket és bibliai hivatkozásokat egyetlen dokumentumba, igehirdetési jegyzetekhez és témakörös tanulmányokhoz ideális
+ * Olvasási tervek előrehaladás-követéssel
+ * Versek memorizálása a Blur, Scramble, Type és Order gyakorlatokkal
+ * Szinkronizálja könyvjelzőit, jegyzeteit, StudyPadjeit, munkaterületeit és olvasási terveit az eszközei között iCloud Drive, Google Drive, Nextcloud vagy WebDAV segítségével
+
+Hallgatás
+
+ * A szövegfelolvasás hangosan olvassa a Bibliát, alvásidőzítővel és olyan felolvasási könyvjelzőkkel, amelyek megjegyzik, hol hagyta abba
+ * Kezdőképernyő-widgetek a Felolvasáshoz, a hallgatási listához és a napi igevershez, iPhone-on zárolási képernyős widgetek is
+
+Könyvtár a saját nyelvén
+
+ * Töltsön le bibliafordításokat, kommentárokat, szótárakat, térképeket és könyveket sok nyelven, ingyen és jogtisztán, a CrossWire és más SWORD-tárolók kínálatából. Népszerű címek a KJV, NASB és NET Bibliák, valamint a Matthew Henry és John Gill kommentárok.
+ * Saját MyBible, MySword és EPUB fájljait is megnyithatja
+
+Tegye a magáévá
+
+ * Éjszakai mód, betűtípusok és színek, az egész alkalmazásra, egy munkaterületre vagy egyetlen ablakra beállítva
+ * Megjelenítési módok e-ink olvasókhoz
+
+Választható MI-asszisztens
+
+Kikapcsolva marad, amíg be nem kapcsolja. A saját, Ön által választott szolgáltatóhoz tartozó API-kulccsal magyarázhat, fordíthat és összefoglalhat szakaszokat, és bejárhatja a telepített kommentárokat és szótárakat az Ön nyelvén. Egy engedélyrendszer biztosítja, hogy Ön ellenőrizze, mit tehet.
+
+Hivatkozások
+
+ * Honlap és felhasználói útmutató: https://andbible.org
+ * Gyakori kérdések: https://andbible.org/docs/faq/
+ * Oktatóvideók a YouTube-on: https://www.youtube.com/c/AndBible

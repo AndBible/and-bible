@@ -1,50 +1,57 @@
-<b>Potent eina d'estudi bíblic</b>
+<b>Estudi bíblic seriós, gratuït i fora de línia</b>
 
-«AndBible: Estudi Bíblic» és una aplicació potent, fàcil d'utilitzar i fora de línia per a l'estudi bíblic a Android, que s'adapta a molts estils d'estudi, des de la lectura ocasional fins a la recerca en profunditat. Més que un lector, és una eina per a l'estudi personal seriós.
+Llegiu les Bíblies una al costat de l'altra, consulteu el grec i l'hebreu que hi ha darrere de cada paraula amb els números de Strong's i seguiu les referències creuades i els comentaris amb un sol toc. AndBible és una aplicació d'estudi bíblic gratuïta i de codi obert, sense anuncis ni seguiment, i funciona fora de línia.
 
-Desenvolupada per lectors de la Bíblia, per a lectors de la Bíblia — un projecte comunitari sense ànim de lucre i de codi obert, totalment gratuït i sense anuncis.
+La mateixa aplicació ara funciona al telèfon i a la tauleta Android, a l'iPhone, a l'iPad i al Mac, i a Windows i Linux, amb els vostres marcadors, notes i blocs d'estudi sincronitzats entre tots.
 
-Algunes versions populars de la Bíblia (de les moltes disponibles) són KJV, NASB, NET, i també comentaris populars com Matthew Henry i John Gill.
+Desenvolupada per lectors de la Bíblia, per a lectors de la Bíblia: un projecte comunitari de codi obert i sense ànim de lucre.
 
-<b>Potents funcions d'estudi bíblic</b>
+<b>Estudieu a fons</b>
 
-L'aplicació té moltes funcions originals i reveladores que fan que una experiència d'estudi bíblic complex i profund sigui més fluida que mai. Les funcions més destacades són les següents:
+ * Finestres dividides: compareu traduccions i tingueu un comentari al costat del text, amb desplaçament conjunt
+ * Números de Strong's i morfologia: toqueu una paraula per veure'n la definició grega o hebrea i trobar-ne totes les aparicions
+ * Referències creuades, notes a peu de pàgina i comentaris a un toc, com el Treasury of Scripture Knowledge, Matthew Henry i John Gill
+ * Cerca ràpida de text complet en una o diverses Bíblies; els resultats s'obren sobre el text, de manera que no perdeu el lloc
+ * Espais de treball: manteniu configuracions d'estudi separades, cadascuna amb les seves finestres i ajustos, i canvieu-ne amb un toc
 
- * Vistes de text dividides que permeten comparar traduccions i consultar comentaris
- * Els espais de treball permeten múltiples configuracions d'estudi bíblic amb els seus propis ajustos
- * La integració dels Números de Strong permet l'anàlisi de paraules gregues i hebrees
- * Toqueu qualsevol enllaç per consultar referències creuades, notes a peu de pàgina i comentaris (Gill, Matthew Henry, etc.) o col·leccions de referències creuades (Treasure of Scripture Knowledge, TSKe).
- * Agent d'estudi amb IA opcional (cal activar-lo i requereix la vostra pròpia clau API d'un servei extern) per explorar els comentaris i diccionaris instal·lats en l'idioma que trieu. Un sistema de permisos integrat us manté el control total sobre el que pot fer l'agent.
- * Cerca flexible de text complet en una o diverses traduccions de la Bíblia simultàniament
- * Funcions avançades de marcadors i destacats amb notes d'estudi personals
- * Blocs d'estudi per afegir notes i referències bíbliques mentre escolteu sermons.
- * Seguiment de lectura i memorització: fixeu objectius de lectura, feu el seguiment del progrés i memoritzeu versets amb els modes interactius Paraules Barrejades, Ordre de Paraules, Paraules Difuminades i Escriu-ho
- * Text a veu avançat amb marcadors de lectura, que permet una experiència d'escolta bíblica fluida
- * Sincronització entre dispositius: mantingueu sincronitzats els espais de treball, marcadors, notes i progrés de lectura a tots els vostres dispositius
- * Àmplia biblioteca de documents: traduccions de la Bíblia, comentaris teològics, diccionaris, mapes i llibres cristians, amb un total de més de 1500 documents en més de 700 idiomes, distribuïts legalment per Crosswire i altres repositoris SWORD.
- * El suport natiu per a fitxers MyBible, MySword i EPUB us permet ampliar encara més la vostra biblioteca.
+<b>Les vostres notes i estudis</b>
 
-<b>Fem junts la millor aplicació bíblica!</b>
+ * Marcadors i ressaltats, organitzats amb etiquetes i colors
+ * Notes a qualsevol vers
+ * Blocs d'estudi: reuniu notes i referències bíbliques en un sol document, ideal per a notes de sermons i estudis temàtics
+ * Plans de lectura amb seguiment del progrés
+ * Memoritzeu versets amb els exercicis Difumina, Barreja, Escriu i Ordena
+ * Sincronitzeu marcadors, notes, blocs d'estudi, espais de treball i plans de lectura entre tots els dispositius mitjançant Google Drive, Nextcloud o WebDAV (iCloud Drive als dispositius Apple)
 
-AndBible és un projecte comunitari de codi obert. En la pràctica, això significa que qualsevol persona amb les habilitats adequades pot, i és animada a, contribuir al projecte:
+<b>Escolteu</b>
 
- * desenvolupant noves funcions,
- * provant funcions encara no publicades,
- * mantenint les traduccions de la interfície d'usuari actualitzades, i
- * ajudant a ampliar la biblioteca de mòduls obtenint permisos dels titulars dels drets d'autor o convertint documents al format SWORD.
+ * El text a veu llegeix la Bíblia en veu alta, amb temporitzador de son i marcadors de lectura que recorden on us heu aturat
+ * Ginys a la pantalla d'inici per a Parla, la llista d'escolta i un vers diari
 
-Si sou un enginyer de programari o provador professional, considereu contribuir al projecte. Per a més informació sobre com col·laborar, consulteu https://git.io/JUnaj.
+<b>Una biblioteca en el vostre idioma</b>
 
-<b>Doneu suport comprant temps de desenvolupament!</b>
+ * Baixeu traduccions de la Bíblia, comentaris, diccionaris, mapes i llibres en molts idiomes, distribuïts de manera gratuïta i legal per CrossWire i altres repositoris SWORD. Entre els títols populars hi ha les Bíblies KJV, NASB i NET i els comentaris de Matthew Henry i John Gill.
+ * Obriu també els vostres propis fitxers MyBible, MySword i EPUB
 
-Si no teniu temps ni habilitats per contribuir al projecte, també podeu donar suport al projecte comprant temps de treball de desenvolupadors professionals.
+<b>Feu-la vostra</b>
 
-Vegeu les opcions: https://shop.andbible.org/
+ * Mode nocturn, tipus de lletra i colors, per a tota l'aplicació, un espai de treball o una sola finestra
+ * Modes de visualització per a lectors de tinta electrònica
+
+<b>Assistent d'IA opcional</b>
+
+Desactivat si no l'activeu. Amb la vostra pròpia clau d'API d'un proveïdor que trieu, pot explicar, traduir i resumir passatges i explorar els comentaris i diccionaris instal·lats en el vostre idioma. Un sistema de permisos us manté el control del que pot fer.
+
+<b>Doneu suport a AndBible</b>
+
+AndBible és gratuïta, no té anuncis i creix gràcies al suport dels seus usuaris. La millor manera d'ajudar és patrocinar hores de desenvolupament: https://shop.andbible.org/
+
+Preferiu una donació mensual? També podeu donar a través de GitHub Sponsors: https://github.com/sponsors/AndBible
 
 <b>Enllaços</b>
 
- * Pàgina web: https://andbible.org
+ * Pàgina web i guia d'usuari: https://andbible.org
+ * Preguntes freqüents: https://andbible.org/docs/faq/
+ * Vídeos tutorials a YouTube: https://www.youtube.com/c/AndBible
  * Seguiu AndBible a Facebook: https://www.facebook.com/AndBible/
- * El nostre canal de YouTube: https://www.youtube.com/c/AndBible
- * Preguntes freqüents: https://git.io/JJm8E
- * Pàgina del projecte a Github: https://github.com/AndBible/and-bible
+ * Codi font a GitHub: https://github.com/AndBible/and-bible

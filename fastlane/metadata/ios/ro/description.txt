@@ -1,0 +1,49 @@
+Studiu biblic serios, gratuit și offline
+
+Citește Biblii una lîngă alta, descoperă greaca și ebraica din spatele fiecărui cuvînt cu numerele Strong și urmărește trimiterile și comentariile cu o singură atingere. AndBible este o aplicație gratuită, open-source, pentru studiul Bibliei, fără reclame și fără urmărire, și funcționează offline.
+
+Aceeași aplicație rulează pe iPhone, iPad și Mac cu Apple Silicon, precum și pe computere cu Windows și Linux, cu semnele de carte, notițele și notițele de studiu sincronizate între ele.
+
+Dezvoltată de cititori ai Bibliei, pentru cititori ai Bibliei: un proiect comunitar open-source, non-profit.
+
+Studiază în profunzime
+
+ * Ferestre împărțite: compară traduceri și ține un comentariu lîngă text, derulînd împreună
+ * Numere Strong și morfologie: atinge un cuvînt pentru definiția lui greacă sau ebraică și găsește toate aparițiile
+ * Trimiteri, note de subsol și comentarii la o atingere distanță, inclusiv Treasury of Scripture Knowledge, Matthew Henry și John Gill
+ * Căutare rapidă în tot textul, într-una sau în mai multe Biblii; rezultatele se deschid peste text, așa că îți păstrezi locul
+ * Spații de studiu: păstrează configurații de studiu separate, fiecare cu propriile ferestre și reglări, și comută între ele cu o atingere
+
+Notițele și studiile tale
+
+ * Semne de carte și evidențieri, organizate cu etichete și culori
+ * Notițe la orice verset
+ * Notițe de studiu: adună notițe și trimiteri biblice într-un singur document, ideal pentru predici și studii tematice
+ * Planuri de citire cu urmărirea progresului
+ * Memorează versete cu exercițiile Estompare, Amestecare, Scrie tu și Ordine
+ * Sincronizează semnele de carte, notițele, notițele de studiu, spațiile de studiu și planurile de citire între dispozitive, prin iCloud Drive, Google Drive, Nextcloud sau WebDAV
+
+Ascultă
+
+ * Citirea cu voce tare a Bibliei, cu temporizator de somn și semne de carte audio care își amintesc unde ai rămas
+ * Widgeturi pe ecranul principal pentru Audio, lista ta de ascultare și un verset zilnic, plus widgeturi pe ecranul de blocare pe iPhone
+
+O bibliotecă în limba ta
+
+ * Descarcă traduceri ale Bibliei, comentarii, dicționare, hărți și cărți în multe limbi, gratuit și distribuite legal de CrossWire și de alte depozite SWORD. Titluri populare: Bibliile KJV, NASB și NET și comentariile Matthew Henry și John Gill.
+ * Deschide și propriile fișiere MyBible, MySword și EPUB
+
+Fă-o a ta
+
+ * Mod de noapte, fonturi și culori, setate pentru toată aplicația, pentru un spațiu de studiu sau pentru o singură fereastră
+ * Moduri de afișare pentru cititoare e-ink
+
+Asistent AI opțional
+
+Oprit, dacă nu îl pornești tu. Cu propria cheie API pentru un furnizor ales de tine, poate explica, traduce și rezuma pasaje și poate explora comentariile și dicționarele instalate, în limba ta. Un sistem de permisiuni îți păstrează controlul asupra a ceea ce poate face.
+
+Linkuri
+
+ * Pagina principală și ghidul de utilizare: https://andbible.org
+ * Întrebări frecvente: https://andbible.org/docs/faq/
+ * Tutoriale video pe YouTube: https://www.youtube.com/c/AndBible

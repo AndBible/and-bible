@@ -1,1 +1,1 @@
-bible,study,commentary,strong's,greek,hebrew,sword,offline,notes,bookmarks,verse,concordance,KJV
+offline,strongs,greek,hebrew,kjv,concordance,lexicon,parallel,scripture,verse,memorize,sync

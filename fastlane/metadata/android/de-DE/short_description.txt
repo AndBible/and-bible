@@ -1,1 +1,1 @@
-Bibelstudium-Toolkit: Kommentare, Lesezeichen, Notizen, KI-Tools
+Offline-Bibelstudium: Paralleltexte, Strong, Kommentare, Notizen, Sync

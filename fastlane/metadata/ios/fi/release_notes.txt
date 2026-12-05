@@ -1,0 +1,10 @@
+AndBible 6.0: yksi raamatuntutkimussovellus iPhonelle, iPadille ja Macille, nyt myös Windowsille ja Linuxille.
+
+• Uudistettu käyttöliittymä, yhteinen kaikille alustoille, selkeämmät valikot ja dialogit
+• Synkronoi kirjanmerkit, muistiinpanot, tunnisteet, opintoalustat, työtilat ja lukusuunnitelmat laitteidesi välillä iCloud Driven, Google Driven, Nextcloudin tai WebDAVin kautta
+• Aloitusnäytön widgetit Puheelle, kuunteluluettelollesi ja päivän jakeelle sekä lukitusnäytön widgetit iPhonessa
+• Haku suoraan otsikkopalkista; tulokset avautuvat tekstin päälle, joten paikkasi säilyy
+• Haettavat asetukset sekä toimintaluettelo, joka näyttää synkronoinnit, lataukset ja hakuindeksoinnin
+• Uudet opetusvideot ja uudistettu käyttöopas kohdassa Ohjeita & vinkkejä
+
+Bugeja tai ideoita: Valikko → Palaute / bugiraportti.

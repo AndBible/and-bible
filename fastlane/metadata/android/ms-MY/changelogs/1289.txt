@@ -1,0 +1,10 @@
+AndBible 6.0: aplikasi kajian Alkitab untuk telefon, tablet dan komputer, kini juga di Windows dan Linux.
+
+• Antara muka baharu untuk semua platform
+• Segerak penanda buku, nota, Pad Kajian dan pelan bacaan melalui Google Drive, Nextcloud, WebDAV atau iCloud Drive
+• Cari dari bar tajuk; hasil dibuka di atas teks
+• Widget: ayat harian dan Pertuturan
+• Tetapan boleh dicari
+• Video tutorial dan panduan baharu
+
+Pepijat atau idea: Menu → Maklum balas / laporan pepijat.
