@@ -2,6 +2,14 @@
 <resources>
   <string name="desktop_webview2_startup_error">AndBible kunne ikke starte WebView2, som er nødvendig for at vise bibeltekst. Installér eller reparér Microsoft Edge WebView2 Evergreen Runtime fra:\n%1$s\n\nDetaljer findes i logfilen:\n%2$s</string>
   <string name="desktop_webview2_graphics_error">AndBible kræver Direct3D-grafik for at vise bibeltekst med WebView2. Den aktuelle grafikrenderer er %1$s. Kontrollér din grafikdriver og understøttelsen af Direct3D.\n\nDetaljer findes i logfilen:\n%2$s</string>
+  <string name="desktop_webview2_no_direct3d_adapter">AndBible kræver Direct3D 12-grafik for at vise bibeltekst med WebView2, men ingen af denne computers grafikadaptere kan bruges til det: %1$s. En nyere grafikdriver kan hjælpe.\n\nDetaljer findes i logfilen:\n%2$s</string>
+  <string name="desktop_ui_scale_title">UI-skalering</string>
+  <string name="desktop_ui_scale_percent">%d%%</string>
+  <string name="desktop_ui_scale_current_value">Nuværende værdi: %s</string>
+  <string name="desktop_ui_scale_effective">%1$d%% (denne session: %2$d%%)</string>
+  <string name="desktop_ui_scale_overridden">%d%% (tilsidesat i denne session)</string>
+  <string name="desktop_ui_scale_overridden_effective">%1$d%% (tilsidesat i denne session: %2$d%%)</string>
+  <string name="desktop_ui_scale_summary">Juster den automatiske grænsefladeskalering. Genstart påkrævet. Bibeltekstens størrelse indstilles separat.</string>
   <string name="desktop_update_setting_title">Søg efter opdateringer</string>
   <string name="desktop_update_interval_daily">Dagligt</string>
   <string name="desktop_update_interval_weekly">Ugentligt</string>
@@ -17,6 +25,7 @@
   <string name="desktop_update_available_title">Ny version tilgængelig</string>
   <string name="desktop_update_available_message">AndBible %1$s er tilgængelig. Du har %2$s.</string>
   <string name="desktop_update_download">Hent</string>
+  <string name="desktop_update_whats_new">Nyheder</string>
   <string name="desktop_update_snooze_day">Påmind mig i morgen</string>
   <string name="desktop_update_snooze_week">Påmind mig om en uge</string>
   <string name="desktop_update_snooze_month">Påmind mig om en måned</string>
@@ -163,6 +172,8 @@
   <string name="prefs_display_color_mode_summary">Vælg, hvordan farver vises. Monokrom bruger kun sort og hvid, til e-ink-skærme; fremhævede bogmærker vises med fed skrift. Farve-e-ink ligner Monokrom, men bevarer bogmærkers fremhævnings- og understregningsfarver — til farve-e-ink-skærme.</string>
   <string name="prefs_use_system_colors_title">Brug systemfarver (Material You)</string>
   <string name="prefs_use_system_colors_summary">Følg farverne i dit baggrundsbillede. En arbejdsområdefarve og e-ink-farvetilstandene har stadig forrang.</string>
+  <string name="prefs_exact_workspace_color_title">Brug den nøjagtige arbejdsområdefarve</string>
+  <string name="prefs_exact_workspace_color_summary">Læsepanelet og knapperne til det aktive vindue viser din arbejdsområdefarve præcis som valgt i stedet for en blødere tone afledt af den.</string>
   <string name="prefs_display_color_mode_normal">Normal</string>
   <string name="prefs_display_color_mode_bw">Sort-hvid</string>
   <string name="prefs_display_color_mode_monochrome">Monokrom</string>
@@ -400,6 +411,7 @@
   <string name="chooce_language_hint">Sprog</string>
   <string name="one_more_back_press">Tryk tilbage igen for at lukke appen</string>
   <string name="document_filter_results">%d dokumenter</string>
+  <string name="document_not_in_any_repository">%1$s findes ikke i noget lager. Det skal muligvis installeres manuelt, eller prøv dokumentsynkronisering.</string>
   <string name="activity_show_all">Vis alle (%1$d)</string>
   <string name="activity_failed_badge">%1$d mislykkedes</string>
   <string name="activity_attention_badge">%1$d kræver opmærksomhed</string>
@@ -556,12 +568,14 @@
   <string name="conf_change_chapter">Kapitelskift</string>
   <string name="conf_change_title">Titler</string>
   <string name="conf_speak_footnotes">Fodnoter</string>
+  <string name="speak_links">Læs links og bibelhenvisninger højt</string>
   <string name="conf_speak_sleep_timer">Angiv sove-timer</string>
   <string name="sleep_timer_title">Sovetid i minutter</string>
   <string name="sleep_timer_set">Angiv sove-timer. Timer indstillet: %d minutter</string>
   <string name="sleep_timer_started">Sove-timer startet, %d minutter</string>
   <string name="sleep_timer_active_at">Sove-timer: %s minutter tilbage.</string>
   <string name="speak_next">Næste</string>
+  <string name="speak_close_bar">Luk oplæsningslinjen</string>
   <string name="speak_previous">Forrige</string>
   <string name="widget_play">Afspil</string>
   <string name="widget_toggle_sleep_timer">Slå sove-timer til/fra</string>
@@ -742,6 +756,11 @@
   <string name="addon_read_only_unknown">Dette indhold kommer fra en tilføjelse og kan ikke ændres. Brug \"Kopiér til mine etiketter\" for at få en redigerbar kopi.</string>
   <!--Toast when "Copy to my labels" fails.-->
   <string name="addon_label_copy_failed">Etiketten kunne ikke kopieres</string>
+  <!--After a backup restore or StudyPad import. %1$d: the number of skipped items.-->
+  <plurals name="addon_items_skipped">
+    <item quantity="one">%1$d element fra tilføjelsessamlingen blev sprunget over. Brug \"Kopiér til mine etiketter\" på etiketten for at få din egen kopi.</item>
+    <item quantity="other">%1$d elementer fra tilføjelsessamlingen blev sprunget over. Brug \"Kopiér til mine etiketter\" på etiketten for at få din egen kopi.</item>
+  </plurals>
   <!--First argument is the name of first label, second and third are the counts of labels & bookmarks, respectively-->
   <string name="bookmarks_db_stats">\"%1$s\" og %2$s andre etiketter/studieblokke og %3$s bogmærker</string>
   <!--About-->
@@ -1177,6 +1196,9 @@
   <string name="strongs_hidden_links">Skjulte links</string>
   <string name="verse_tip">For at vælge delvise eller mange vers kan du trykke længe på bibelteksten</string>
   <string name="labels_search_hint">Søg</string>
+  <string name="label_assign_edit_labels">Rediger etiketter</string>
+  <string name="label_assign_filter_favourites">Favoritter</string>
+  <string name="label_assign_filter_auto_assign">Automatisk tildeling</string>
   <string name="search_mode_name_start">Navn (fra start)</string>
   <string name="search_mode_name_contains">Navn (indeholder)</string>
   <string name="search_mode_content">Indhold</string>
@@ -1267,6 +1289,7 @@
   <string name="google_drive_signin_incomplete">Login blev ikke gennemført. Du kan lukke dette faneblad og vende tilbage til AndBible.</string>
   <string name="google_drive_signin_done">Logget ind. Du kan lukke dette faneblad og vende tilbage til AndBible.</string>
   <string name="google_drive_signin_required">Dit Google Drive-login er udløbet eller blevet tilbagekaldt. Log ind igen for at fortsætte synkroniseringen.</string>
+  <string name="google_drive_no_account">Google-kontoen kunne ikke bruges til Google Drive-synkronisering. Sørg for, at en Google-konto er tilføjet på denne enhed (i enhedens indstillinger), log derefter ind igen i synkroniseringsindstillingerne, og vælg den konto.</string>
   <string name="google_drive_signin_interrupted">Google-login blev afbrudt. Prøv igen.</string>
   <string name="adapters_next_cloud">Nextcloud</string>
   <string name="adapters_webdav">WebDAV</string>
@@ -1276,6 +1299,10 @@
   <string name="sync_waiting_for_pass">Venter på, at den igangværende synkronisering bliver færdig…</string>
   <string name="sync_pending_on">Bliver slået til</string>
   <string name="sync_pending_off">Bliver slået fra</string>
+  <plurals name="sync_pending_changes">
+    <item quantity="one">%1$d ændring</item>
+    <item quantity="other">%1$d ændringer</item>
+  </plurals>
   <string name="sync_pending_leave_title">Anvend dine synkroniseringsændringer?</string>
   <string name="sync_checking_cloud_title">Tjekker skyen…</string>
   <string name="sync_checking_cloud_text">Leder efter data, som andre enheder allerede har synkroniseret.</string>
@@ -1315,6 +1342,8 @@
   <string name="prefs_in_window_gen_bookmark_modal_buttons_title">Enkelttrykhandlinger (Andet)</string>
   <string name="prefs_in_window_bookmark_modal_buttons_description">Når der trykkes på en tekst, vises et enkelttrykhandlingsvindue. Hvilke handlingsknapper skal vises?</string>
   <string name="processing_epub">Behandler EPUB: %s</string>
+  <string name="epub_no_readable_chapters">Ingen læsbare kapitler fundet i »%s«</string>
+  <string name="epub_no_readable_chapters_help">Prøv at importere en anden kopi af denne EPUB, eller kontrollér, at den indeholder læsbare kapitler.</string>
   <string name="buy_development">Køb udviklingsarbejde</string>
   <string name="buy_development2">Støt projektet</string>
   <string name="dont_show">Vis ikke denne besked igen</string>
@@ -2015,15 +2044,6 @@
     <item quantity="one">%1$d bogmærke kunne ikke placeres pålideligt og blev ikke importeret. Det opbevares sammen med dine gamle data på denne enhed.</item>
     <item quantity="other">%1$d bogmærker kunne ikke placeres pålideligt og blev ikke importeret. De opbevares sammen med dine gamle data på denne enhed.</item>
   </plurals>
-  <!--After a backup restore or StudyPad import. %1$d: the number of skipped items.-->
-  <plurals name="addon_items_skipped">
-    <item quantity="one">%1$d element fra tilføjelsessamlingen blev sprunget over. Brug \"Kopiér til mine etiketter\" på etiketten for at få din egen kopi.</item>
-    <item quantity="other">%1$d elementer fra tilføjelsessamlingen blev sprunget over. Brug \"Kopiér til mine etiketter\" på etiketten for at få din egen kopi.</item>
-  </plurals>
-  <plurals name="sync_pending_changes">
-    <item quantity="one">%1$d ændring</item>
-    <item quantity="other">%1$d ændringer</item>
-  </plurals>
   <!--H2: platform-neutral iOS recommendation.-->
   <string name="tell_friend_message2_device">Det er et kraftfuldt, men alligevel let at bruge, offline bibelstudieprogram.</string>
   <string name="webdav_untrusted_certificate_message_device">Certifikatet for %1$s er ikke betroet af denne enhed. Betro det kun, hvis du genkender det, for eksempel fordi du selv har oprettet denne server.\n\nEmne: %2$s\nUdsteder: %3$s\nGyldigt: %4$s – %5$s\nSHA-256: %6$s</string>
@@ -2137,6 +2157,7 @@
   <string name="user_guide_page_customisation_module_creation">Opret moduler</string>
   <string name="user_guide_page_faq">Ofte stillede spørgsmål</string>
   <string name="user_guide_page_support">Support</string>
+  <string name="user_guide_page_contribute">Bidrag</string>
   <string name="tutorial_title_whats_new_6_0">Nyheder i AndBible 6.0</string>
   <string name="tutorial_title_01_getting_started">Kom godt i gang: installation og dine første bibler</string>
   <string name="tutorial_title_02_finding_your_way">Find rundt</string>

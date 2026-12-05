@@ -2,6 +2,14 @@
 <resources>
   <string name="desktop_webview2_startup_error">AndBible ไม่สามารถเริ่มต้น WebView2 ซึ่งจำเป็นสำหรับการแสดงข้อความพระคัมภีร์ได้ โปรดติดตั้งหรือซ่อมแซม Microsoft Edge WebView2 Evergreen Runtime จาก:\n%1$s\n\nรายละเอียดอยู่ในไฟล์บันทึก:\n%2$s</string>
   <string name="desktop_webview2_graphics_error">AndBible ต้องใช้กราฟิก Direct3D เพื่อแสดงข้อความพระคัมภีร์ด้วย WebView2 ตัวเรนเดอร์กราฟิกปัจจุบันคือ %1$s โปรดตรวจสอบไดรเวอร์กราฟิกและการรองรับ Direct3D\n\nรายละเอียดอยู่ในไฟล์บันทึก:\n%2$s</string>
+  <string name="desktop_webview2_no_direct3d_adapter">AndBible ต้องใช้กราฟิก Direct3D 12 เพื่อแสดงข้อความพระคัมภีร์ด้วย WebView2 แต่ไม่มีอะแดปเตอร์กราฟิกใดของคอมพิวเตอร์เครื่องนี้ที่ใช้งานได้: %1$s ไดรเวอร์กราฟิกเวอร์ชันใหม่กว่าอาจช่วยได้\n\nดูรายละเอียดได้ในไฟล์บันทึก:\n%2$s</string>
+  <string name="desktop_ui_scale_title">ขนาดอินเทอร์เฟซ</string>
+  <string name="desktop_ui_scale_percent">%d%%</string>
+  <string name="desktop_ui_scale_current_value">ค่าปัจจุบัน: %s</string>
+  <string name="desktop_ui_scale_effective">%1$d%% (เซสชันนี้: %2$d%%)</string>
+  <string name="desktop_ui_scale_overridden">%d%% (ถูกแทนที่ในเซสชันนี้)</string>
+  <string name="desktop_ui_scale_overridden_effective">%1$d%% (ถูกแทนที่ในเซสชันนี้: %2$d%%)</string>
+  <string name="desktop_ui_scale_summary">ปรับขนาดอินเทอร์เฟซอัตโนมัติ ต้องรีสตาร์ท ขนาดข้อความพระคัมภีร์ตั้งค่าแยกต่างหาก</string>
   <string name="desktop_update_setting_title">ตรวจสอบการอัปเดต</string>
   <string name="desktop_update_interval_daily">ทุกวัน</string>
   <string name="desktop_update_interval_weekly">ทุกสัปดาห์</string>
@@ -17,6 +25,7 @@
   <string name="desktop_update_available_title">มีเวอร์ชันใหม่</string>
   <string name="desktop_update_available_message">AndBible %1$s พร้อมให้ใช้งานแล้ว คุณใช้เวอร์ชัน %2$s</string>
   <string name="desktop_update_download">ดาวน์โหลด</string>
+  <string name="desktop_update_whats_new">มีอะไรใหม่</string>
   <string name="desktop_update_snooze_day">เตือนฉันพรุ่งนี้</string>
   <string name="desktop_update_snooze_week">เตือนฉันในอีกหนึ่งสัปดาห์</string>
   <string name="desktop_update_snooze_month">เตือนฉันในอีกหนึ่งเดือน</string>
@@ -161,6 +170,8 @@
   <string name="prefs_display_color_mode_summary">เลือกวิธีแสดงสี โหมดขาวดำใช้เฉพาะสีดำและสีขาว สำหรับหน้าจออีอิงก์ โดยบุ๊กมาร์กที่ไฮไลต์จะแสดงเป็นตัวหนา อีอิงก์สีมีลักษณะคล้ายโหมดขาวดำ แต่ยังคงสีไฮไลต์และสีขีดเส้นใต้ของบุ๊กมาร์กไว้ — สำหรับหน้าจออีอิงก์สี</string>
   <string name="prefs_use_system_colors_title">ใช้สีของระบบ (Material You)</string>
   <string name="prefs_use_system_colors_summary">ใช้สีตามภาพพื้นหลังของคุณ สีของพื้นที่ทำงานและโหมดสีสำหรับ e-ink ยังคงมีความสำคัญกว่า</string>
+  <string name="prefs_exact_workspace_color_title">ใช้สีพื้นที่ทำงานตามที่เลือกทุกประการ</string>
+  <string name="prefs_exact_workspace_color_summary">แถบเครื่องมือการอ่านและปุ่มของหน้าต่างที่ใช้งานอยู่จะแสดงสีพื้นที่ทำงานตามที่คุณเลือกทุกประการ แทนที่จะเป็นโทนที่อ่อนลงซึ่งได้มาจากสีนั้น</string>
   <string name="prefs_display_color_mode_normal">ปกติ</string>
   <string name="prefs_display_color_mode_bw">ขาวดำ</string>
   <string name="prefs_display_color_mode_monochrome">โมโนโครม</string>
@@ -398,6 +409,7 @@
   <string name="chooce_language_hint">ภาษา</string>
   <string name="one_more_back_press">กดย้อนกลับอีกครั้งเพื่อปิดแอป</string>
   <string name="document_filter_results">%d เอกสาร</string>
+  <string name="document_not_in_any_repository">%1$s ไม่อยู่ในคลังใด ๆ อาจต้องติดตั้งด้วยตนเอง หรือลองซิงค์เอกสาร</string>
   <string name="activity_show_all">แสดงทั้งหมด (%1$d)</string>
   <string name="activity_failed_badge">ล้มเหลว %1$d</string>
   <string name="activity_attention_badge">ต้องการความสนใจ %1$d</string>
@@ -554,12 +566,14 @@
   <string name="conf_change_chapter">การเปลี่ยนบท</string>
   <string name="conf_change_title">หัวเรื่อง</string>
   <string name="conf_speak_footnotes">เชิงอรรถ</string>
+  <string name="speak_links">อ่านลิงก์และการอ้างอิงพระคัมภีร์</string>
   <string name="conf_speak_sleep_timer">ตั้งเวลาหยุดอัตโนมัติ</string>
   <string name="sleep_timer_title">เวลาหยุด (นาที)</string>
   <string name="sleep_timer_set">ตั้งเวลาหยุดอัตโนมัติ ตั้งไว้: %d นาที</string>
   <string name="sleep_timer_started">เริ่มตั้งเวลาหยุดอัตโนมัติ %d นาที</string>
   <string name="sleep_timer_active_at">ตัวจับเวลาหยุด: เหลือ %s นาที</string>
   <string name="speak_next">ถัดไป</string>
+  <string name="speak_close_bar">ปิดแถบการอ่านออกเสียง</string>
   <string name="speak_previous">ก่อนหน้า</string>
   <string name="widget_play">เล่น</string>
   <string name="widget_toggle_sleep_timer">เปิด/ปิดตัวจับเวลาหยุด</string>
@@ -1179,6 +1193,9 @@
   <string name="strongs_hidden_links">ลิงก์ที่ซ่อนอยู่</string>
   <string name="verse_tip">หากต้องการเลือกข้อบางส่วนหรือหลายข้อ คุณสามารถกดค้างที่ข้อความพระคัมภีร์</string>
   <string name="labels_search_hint">ค้นหา</string>
+  <string name="label_assign_edit_labels">แก้ไขป้ายกำกับ</string>
+  <string name="label_assign_filter_favourites">รายการโปรด</string>
+  <string name="label_assign_filter_auto_assign">กำหนดอัตโนมัติ</string>
   <string name="search_mode_name_start">ชื่อ (จากต้น)</string>
   <string name="search_mode_name_contains">ชื่อ (มีคำที่ค้นหา)</string>
   <string name="search_mode_content">เนื้อหา</string>
@@ -1269,6 +1286,7 @@
   <string name="google_drive_signin_incomplete">การลงชื่อเข้าใช้ไม่สมบูรณ์ คุณสามารถปิดแท็บนี้และกลับไปที่ AndBible ได้</string>
   <string name="google_drive_signin_done">ลงชื่อเข้าใช้แล้ว คุณสามารถปิดแท็บนี้และกลับไปที่ AndBible ได้</string>
   <string name="google_drive_signin_required">การลงชื่อเข้าใช้ Google Drive ของคุณหมดอายุหรือถูกเพิกถอน ลงชื่อเข้าใช้อีกครั้งเพื่อซิงโครไนซ์ต่อ</string>
+  <string name="google_drive_no_account">ไม่สามารถใช้บัญชี Google สำหรับการซิงค์ Google Drive ได้ โปรดตรวจสอบว่าได้เพิ่มบัญชี Google ในอุปกรณ์นี้แล้ว (ในการตั้งค่าอุปกรณ์) จากนั้นลงชื่อเข้าใช้อีกครั้งในการตั้งค่าการซิงค์ แล้วเลือกบัญชีนั้น</string>
   <string name="google_drive_signin_interrupted">การลงชื่อเข้าใช้ Google ถูกขัดจังหวะ ลองอีกครั้ง</string>
   <string name="adapters_next_cloud">Nextcloud</string>
   <string name="adapters_webdav">WebDAV</string>
@@ -1320,6 +1338,8 @@
   <string name="prefs_in_window_gen_bookmark_modal_buttons_title">การกระทำแบบแตะครั้งเดียว (อื่นๆ)</string>
   <string name="prefs_in_window_bookmark_modal_buttons_description">เมื่อแตะข้อความ หน้าต่างการกระทำแบบแตะครั้งเดียวจะแสดงขึ้น ควรแสดงปุ่มการกระทำใดบ้าง?</string>
   <string name="processing_epub">กำลังประมวลผล EPUB: %s</string>
+  <string name="epub_no_readable_chapters">ไม่พบบทที่อ่านได้ใน “%s”</string>
+  <string name="epub_no_readable_chapters_help">ลองนำเข้าสำเนาอื่นของ EPUB นี้ หรือตรวจสอบว่ามีบทที่อ่านได้อยู่</string>
   <string name="buy_development">ซื้องานพัฒนา</string>
   <string name="buy_development2">สนับสนุนโครงการ</string>
   <string name="dont_show">ไม่ต้องแสดงข้อความนี้อีก</string>
@@ -2130,6 +2150,7 @@
   <string name="user_guide_page_customisation_module_creation">การสร้างโมดูล</string>
   <string name="user_guide_page_faq">คำถามที่พบบ่อย</string>
   <string name="user_guide_page_support">ความช่วยเหลือ</string>
+  <string name="user_guide_page_contribute">มีส่วนร่วม</string>
   <string name="tutorial_title_whats_new_6_0">มีอะไรใหม่ใน AndBible 6.0</string>
   <string name="tutorial_title_01_getting_started">เริ่มต้นใช้งาน: ติดตั้งและรับพระคัมภีร์เล่มแรก</string>
   <string name="tutorial_title_02_finding_your_way">ทำความรู้จักการใช้งาน</string>

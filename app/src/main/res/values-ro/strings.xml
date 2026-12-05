@@ -2,6 +2,14 @@
 <resources>
   <string name="desktop_webview2_startup_error">AndBible nu a putut porni WebView2, necesar pentru afișarea textului biblic. Instalează sau repară Microsoft Edge WebView2 Evergreen Runtime de la:\n%1$s\n\nDetalii se găsesc în fișierul jurnal:\n%2$s</string>
   <string name="desktop_webview2_graphics_error">AndBible necesită grafică Direct3D pentru a afișa textul biblic cu WebView2. Motorul grafic curent este %1$s. Verifică driverul grafic și suportul Direct3D.\n\nDetalii se găsesc în fișierul jurnal:\n%2$s</string>
+  <string name="desktop_webview2_no_direct3d_adapter">AndBible necesită grafică Direct3D 12 pentru a afișa textul biblic cu WebView2, dar niciun adaptor grafic al acestui computer nu poate fi folosit pentru aceasta: %1$s. Un driver grafic mai nou ar putea ajuta.\n\nDetaliile se găsesc în fișierul jurnal:\n%2$s</string>
+  <string name="desktop_ui_scale_title">Scara interfeței</string>
+  <string name="desktop_ui_scale_percent">%d%%</string>
+  <string name="desktop_ui_scale_current_value">Valoare curentă: %s</string>
+  <string name="desktop_ui_scale_effective">%1$d%% (în această sesiune: %2$d%%)</string>
+  <string name="desktop_ui_scale_overridden">%d%% (înlocuită în această sesiune)</string>
+  <string name="desktop_ui_scale_overridden_effective">%1$d%% (înlocuită în această sesiune: %2$d%%)</string>
+  <string name="desktop_ui_scale_summary">Ajustează scara automată a interfeței. Este necesară repornirea. Mărimea textului biblic se stabilește separat.</string>
   <string name="desktop_update_setting_title">Caută actualizări</string>
   <string name="desktop_update_interval_daily">Zilnic</string>
   <string name="desktop_update_interval_weekly">Săptămânal</string>
@@ -17,6 +25,7 @@
   <string name="desktop_update_available_title">Versiune nouă disponibilă</string>
   <string name="desktop_update_available_message">AndBible %1$s este disponibil. Ai versiunea %2$s.</string>
   <string name="desktop_update_download">Descarcă</string>
+  <string name="desktop_update_whats_new">Noutăți</string>
   <string name="desktop_update_snooze_day">Reamintește-mi mâine</string>
   <string name="desktop_update_snooze_week">Reamintește-mi peste o săptămână</string>
   <string name="desktop_update_snooze_month">Reamintește-mi peste o lună</string>
@@ -165,6 +174,8 @@
   <string name="prefs_display_color_mode_summary">Alege cum sunt afișate culorile. Monocrom folosește doar alb și negru, pentru ecrane e-ink; semnele de carte evidențiate sunt afișate aldin. E-ink color arată ca Monocrom, dar păstrează culorile de evidențiere și de subliniere ale semnelor de carte — pentru ecrane e-ink color.</string>
   <string name="prefs_use_system_colors_title">Folosește culorile sistemului (Material You)</string>
   <string name="prefs_use_system_colors_summary">Urmează culorile imaginii de fundal. Culoarea unui spațiu de lucru și modurile de culoare e-ink au totuși prioritate.</string>
+  <string name="prefs_exact_workspace_color_title">Folosește culoarea exactă a spațiului de studiu</string>
+  <string name="prefs_exact_workspace_color_summary">Bara de instrumente de citire și butoanele ferestrei active afișează culoarea spațiului de studiu exact cum a fost aleasă, în loc de o nuanță mai blândă derivată din ea.</string>
   <string name="prefs_display_color_mode_normal">Normal</string>
   <string name="prefs_display_color_mode_bw">Alb-negru</string>
   <string name="prefs_display_color_mode_monochrome">Monocrom</string>
@@ -404,6 +415,7 @@
   <string name="chooce_language_hint">Limba</string>
   <string name="one_more_back_press">Apasă din nou înapoi pentru a închide aplicația</string>
   <string name="document_filter_results">%d documente</string>
+  <string name="document_not_in_any_repository">%1$s nu se află în niciun depozit. Poate fi nevoie de instalare manuală sau încearcă sincronizarea documentelor.</string>
   <string name="activity_show_all">Arată tot (%1$d)</string>
   <string name="activity_failed_badge">%1$d eșuate</string>
   <string name="activity_attention_badge">%1$d necesită atenție</string>
@@ -583,12 +595,14 @@
   <string name="conf_change_chapter">Schimbări de capitol</string>
   <string name="conf_change_title">Titluri</string>
   <string name="conf_speak_footnotes">Note de subsol</string>
+  <string name="speak_links">Citește linkurile și trimiterile biblice</string>
   <string name="conf_speak_sleep_timer">Pune contorul de timp</string>
   <string name="sleep_timer_title">Contor de timp în minute</string>
   <string name="sleep_timer_set">Pune contorul de timp. Contor pus: %d minute</string>
   <string name="sleep_timer_started">Contor de timp pornit, %d minute</string>
   <string name="sleep_timer_active_at">Contor de timp: %s minute rămase.</string>
   <string name="speak_next">Înainte</string>
+  <string name="speak_close_bar">Închide bara audio</string>
   <string name="speak_previous">Înapoi</string>
   <string name="widget_play">Redă</string>
   <string name="widget_toggle_sleep_timer">Act/Dez contorul de timp</string>
@@ -1290,6 +1304,9 @@
   <string name="strongs_hidden_links">Legături ascunse</string>
   <string name="verse_tip">Pentru a alege un text din Biblie, ține degetul apăsat pe el</string>
   <string name="labels_search_hint">Caută</string>
+  <string name="label_assign_edit_labels">Modifică etichetele</string>
+  <string name="label_assign_filter_favourites">Preferate</string>
+  <string name="label_assign_filter_auto_assign">Atribuire automată</string>
   <string name="search_mode_name_start">Nume (de la început)</string>
   <string name="search_mode_name_contains">Nume (conține)</string>
   <string name="search_mode_content">Conținut</string>
@@ -1399,6 +1416,7 @@
   <string name="google_drive_signin_incomplete">Autentificarea nu a fost finalizată. Poți închide această filă și reveni la AndBible.</string>
   <string name="google_drive_signin_done">Autentificat. Poți închide această filă și reveni la AndBible.</string>
   <string name="google_drive_signin_required">Autentificarea ta în Google Drive a expirat sau a fost revocată. Autentifică-te din nou pentru a continua sincronizarea.</string>
+  <string name="google_drive_no_account">Contul Google nu a putut fi folosit pentru sincronizarea cu Google Drive. Asigură-te că un cont Google este adăugat pe acest dispozitiv (în setările dispozitivului), apoi conectează-te din nou în setările de sincronizare și alege acel cont.</string>
   <string name="google_drive_signin_interrupted">Autentificarea Google a fost întreruptă. Încearcă din nou.</string>
   <string name="adapters_next_cloud">Nextcloud</string>
   <string name="adapters_webdav">WebDAV</string>
@@ -1452,6 +1470,8 @@
   <string name="prefs_in_window_gen_bookmark_modal_buttons_title">Acțiuni cu o singură atingere (Altele)</string>
   <string name="prefs_in_window_bookmark_modal_buttons_description">La atingerea unui text, se afișează fereastra de acțiune cu o singură atingere. Ce butoane de acțiune ar trebui să fie arătate?</string>
   <string name="processing_epub">Procesare EPUB: %s</string>
+  <string name="epub_no_readable_chapters">Nu s-au găsit capitole care pot fi citite în „%s”</string>
+  <string name="epub_no_readable_chapters_help">Încearcă să imporți o altă copie a acestui EPUB sau verifică dacă el conține capitole care pot fi citite.</string>
   <string name="buy_development">Cumpără muncă de programare</string>
   <string name="buy_development2">Sprijină proiectul</string>
   <string name="dont_show">
@@ -2270,6 +2290,7 @@
   <string name="user_guide_page_customisation_module_creation">Crearea modulelor</string>
   <string name="user_guide_page_faq">Întrebări frecvente</string>
   <string name="user_guide_page_support">Asistență</string>
+  <string name="user_guide_page_contribute">Contribuie</string>
   <string name="tutorial_title_whats_new_6_0">Noutăți în AndBible 6.0</string>
   <string name="tutorial_title_01_getting_started">Primii pași: instalare și primele Biblii</string>
   <string name="tutorial_title_02_finding_your_way">Orientarea în aplicație</string>

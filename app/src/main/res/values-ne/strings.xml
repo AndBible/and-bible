@@ -2,6 +2,14 @@
 <resources>
   <string name="desktop_webview2_startup_error">AndBible ले WebView2 सुरु गर्न सकेन, जुन बाइबलको पाठ देखाउन आवश्यक छ। Microsoft Edge WebView2 Evergreen Runtime यहाँबाट स्थापना वा मर्मत गर्नुहोस्:\n%1$s\n\nविवरण लग फाइलमा छ:\n%2$s</string>
   <string name="desktop_webview2_graphics_error">WebView2 सँग बाइबलको पाठ देखाउन AndBible लाई Direct3D ग्राफिक्स आवश्यक छ। हालको ग्राफिक्स रेन्डरर %1$s हो। आफ्नो ग्राफिक्स ड्राइभर र Direct3D समर्थन जाँच गर्नुहोस्।\n\nविवरण लग फाइलमा छ:\n%2$s</string>
+  <string name="desktop_webview2_no_direct3d_adapter">WebView2 सँग बाइबल पाठ देखाउन AndBible लाई Direct3D 12 ग्राफिक्स चाहिन्छ, तर यो कम्प्युटरका कुनै पनि ग्राफिक्स एडाप्टर यसका लागि प्रयोग गर्न मिल्दैन: %1$s। नयाँ ग्राफिक्स ड्राइभरले मद्दत गर्न सक्छ।\n\nविवरण लग फाइलमा छ:\n%2$s</string>
+  <string name="desktop_ui_scale_title">UI स्केल</string>
+  <string name="desktop_ui_scale_percent">%d%%</string>
+  <string name="desktop_ui_scale_current_value">हालको मान: %s</string>
+  <string name="desktop_ui_scale_effective">%1$d%% (यो सत्र: %2$d%%)</string>
+  <string name="desktop_ui_scale_overridden">%d%% (यो सत्रका लागि ओभरराइड गरिएको)</string>
+  <string name="desktop_ui_scale_overridden_effective">%1$d%% (यो सत्रका लागि ओभरराइड गरिएको: %2$d%%)</string>
+  <string name="desktop_ui_scale_summary">स्वचालित इन्टरफेस स्केल समायोजन गर्नुहोस्। पुन: सुरु गर्न आवश्यक छ। बाइबल पाठको आकार छुट्टै सेट गरिन्छ।</string>
   <string name="desktop_update_setting_title">अद्यावधिकहरू जाँच गर्नुहोस्</string>
   <string name="desktop_update_interval_daily">दैनिक</string>
   <string name="desktop_update_interval_weekly">साप्ताहिक</string>
@@ -17,6 +25,7 @@
   <string name="desktop_update_available_title">नयाँ संस्करण उपलब्ध छ</string>
   <string name="desktop_update_available_message">AndBible %1$s उपलब्ध छ। तपाईंसँग %2$s छ।</string>
   <string name="desktop_update_download">डाउनलोड गर्नुहोस्</string>
+  <string name="desktop_update_whats_new">के नयाँ छ</string>
   <string name="desktop_update_snooze_day">भोलि मलाई सम्झाउनुहोस्</string>
   <string name="desktop_update_snooze_week">एक हप्तामा मलाई सम्झाउनुहोस्</string>
   <string name="desktop_update_snooze_month">एक महिनामा मलाई सम्झाउनुहोस्</string>
@@ -163,6 +172,8 @@
   <string name="prefs_display_color_mode_summary">रङहरू कसरी देखाइन्छ भनेर छान्नुहोस्। मोनोक्रोमले ई-इन्क स्क्रिनहरूका लागि केवल कालो र सेतो मात्र प्रयोग गर्छ; हाइलाइट गरिएका बुकमार्कहरू बोल्डमा देखाइन्छन्। रङ ई-इन्कले मोनोक्रोम जस्तै देखिन्छ तर बुकमार्कको हाइलाइट र रेखाङ्कन रङहरू राख्छ — रङ ई-इन्क स्क्रिनहरूका लागि।</string>
   <string name="prefs_use_system_colors_title">प्रणालीका रङहरू प्रयोग गर्नुहोस् (Material You)</string>
   <string name="prefs_use_system_colors_summary">तपाईंको वालपेपरका रङहरू पछ्याउनुहोस्। कार्यक्षेत्रको रङ र ई-इन्क रङ मोडहरूले अझै प्राथमिकता पाउँछन्।</string>
+  <string name="prefs_exact_workspace_color_title">कार्यक्षेत्रको ठ्याक्कै रङ प्रयोग गर्नुहोस्</string>
+  <string name="prefs_exact_workspace_color_summary">पढाइ टुलबार र सक्रिय विन्डो बटनहरूले तपाईंको कार्यक्षेत्रको रङ तपाईंले छानेकै ठ्याक्कै देखाउँछन्, त्यसबाट बनाइएको नरम रङको सट्टा।</string>
   <string name="prefs_display_color_mode_normal">सामान्य</string>
   <string name="prefs_display_color_mode_bw">कालो र सेतो</string>
   <string name="prefs_display_color_mode_monochrome">एकवर्णीय</string>
@@ -400,6 +411,7 @@
   <string name="chooce_language_hint">भाषा</string>
   <string name="one_more_back_press">अनुप्रयोग बन्द गर्न फेरि पछाडि थिच्नुहोस्</string>
   <string name="document_filter_results">%d कागजातहरू</string>
+  <string name="document_not_in_any_repository">%1$s कुनै पनि रिपोजिटरीमा छैन। यसलाई म्यानुअल रूपमा स्थापना गर्नुपर्ने हुन सक्छ, वा कागजात सिंक प्रयास गर्नुहोस्।</string>
   <string name="activity_show_all">सबै देखाउनुहोस् (%1$d)</string>
   <string name="activity_failed_badge">%1$d विफल</string>
   <string name="activity_attention_badge">%1$d लाई ध्यान चाहिन्छ</string>
@@ -556,12 +568,14 @@
   <string name="conf_change_chapter">अध्याय परिवर्तनहरू</string>
   <string name="conf_change_title">शीर्षकहरू</string>
   <string name="conf_speak_footnotes">पादटिप्पणीहरू</string>
+  <string name="speak_links">लिङ्क र बाइबल सन्दर्भहरू पढ्नुहोस्</string>
   <string name="conf_speak_sleep_timer">स्लीप टाइमर सेट गर्नुहोस्</string>
   <string name="sleep_timer_title">मिनेटमा स्लीप समय</string>
   <string name="sleep_timer_set">स्लीप टाइमर सेट गर्नुहोस्। टाइमर सेट: %d मिनेट</string>
   <string name="sleep_timer_started">स्लीप टाइमर सुरु भयो, %d मिनेट</string>
   <string name="sleep_timer_active_at">स्लीप टाइमर: %s मिनेट बाँकी।</string>
   <string name="speak_next">अर्को</string>
+  <string name="speak_close_bar">बोल्ने पट्टी बन्द गर्नुहोस्</string>
   <string name="speak_previous">अघिल्लो</string>
   <string name="widget_play">प्ले</string>
   <string name="widget_toggle_sleep_timer">स्लीप टाइमर टगल गर्नुहोस्</string>
@@ -1182,6 +1196,9 @@
   <string name="strongs_hidden_links">लुकेका लिङ्कहरू</string>
   <string name="verse_tip">आंशिक वा धेरै श्लोकहरू चयन गर्न, बाइबल पाठमा लामो थिच्न सक्नुहुन्छ</string>
   <string name="labels_search_hint">खोज्नुहोस्</string>
+  <string name="label_assign_edit_labels">लेबलहरू सम्पादन गर्नुहोस्</string>
+  <string name="label_assign_filter_favourites">मनपर्ने</string>
+  <string name="label_assign_filter_auto_assign">स्वत: असाइन</string>
   <string name="search_mode_name_start">नाम (सुरुबाट)</string>
   <string name="search_mode_name_contains">नाम (समावेश गर्दछ)</string>
   <string name="search_mode_content">सामग्री</string>
@@ -1272,6 +1289,7 @@
   <string name="google_drive_signin_incomplete">साइन इन पूरा भएन। तपाईं यो ट्याब बन्द गरेर AndBible मा फर्कन सक्नुहुन्छ।</string>
   <string name="google_drive_signin_done">साइन इन भयो। तपाईं यो ट्याब बन्द गरेर AndBible मा फर्कन सक्नुहुन्छ।</string>
   <string name="google_drive_signin_required">तपाईंको Google Drive साइन इनको म्याद सकिएको छ वा रद्द गरिएको छ। सिङ्क्रोनाइज गर्न जारी राख्न फेरि साइन इन गर्नुहोस्।</string>
+  <string name="google_drive_no_account">Google खाता Google Drive सिंकका लागि प्रयोग गर्न सकिएन। यो यन्त्रमा Google खाता थपिएको छ (यन्त्र सेटिङहरूमा) भन्ने सुनिश्चित गर्नुहोस्, त्यसपछि सिंक सेटिङहरूमा फेरि साइन इन गर्नुहोस् र त्यो खाता छान्नुहोस्।</string>
   <string name="google_drive_signin_interrupted">Google साइन इन अवरुद्ध भयो। फेरि प्रयास गर्नुहोस्।</string>
   <string name="adapters_next_cloud">Nextcloud</string>
   <string name="adapters_webdav">WebDAV</string>
@@ -1324,6 +1342,8 @@
   <string name="prefs_in_window_gen_bookmark_modal_buttons_title">एक-ट्याप कार्यहरू (अन्य)</string>
   <string name="prefs_in_window_bookmark_modal_buttons_description">पाठमा ट्याप गर्दा, एक-ट्याप कार्य विन्डो देखिन्छ। कुन कार्य बटनहरू देखाउने?</string>
   <string name="processing_epub">EPUB प्रशोधन गर्दैछ: %s</string>
+  <string name="epub_no_readable_chapters">“%s” मा पढ्न मिल्ने अध्यायहरू फेला परेनन्</string>
+  <string name="epub_no_readable_chapters_help">यो EPUB को अर्को प्रतिलिपि आयात गरेर हेर्नुहोस्, वा यसमा पढ्न मिल्ने अध्यायहरू छन् कि जाँच गर्नुहोस्।</string>
   <string name="buy_development">विकास कार्य खरिद गर्नुहोस्</string>
   <string name="buy_development2">परियोजना समर्थन गर्नुहोस्</string>
   <string name="dont_show">यो सन्देश फेरि नदेखाउनुहोस्</string>
@@ -2137,6 +2157,7 @@
   <string name="user_guide_page_customisation_module_creation">मोड्युल सिर्जना</string>
   <string name="user_guide_page_faq">बारम्बार सोधिने प्रश्नहरू</string>
   <string name="user_guide_page_support">सहायता</string>
+  <string name="user_guide_page_contribute">योगदान दिनुहोस्</string>
   <string name="tutorial_title_whats_new_6_0">AndBible 6.0 मा नयाँ के छ</string>
   <string name="tutorial_title_01_getting_started">सुरुवात: स्थापना र तपाईँका पहिलो बाइबलहरू</string>
   <string name="tutorial_title_02_finding_your_way">बाटो पहिल्याउने</string>

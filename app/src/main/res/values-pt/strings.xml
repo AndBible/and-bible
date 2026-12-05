@@ -2,6 +2,14 @@
 <resources>
   <string name="desktop_webview2_startup_error">O AndBible não conseguiu iniciar o WebView2, que é necessário para apresentar o texto bíblico. Instale ou repare o Microsoft Edge WebView2 Evergreen Runtime a partir de:\n%1$s\n\nOs detalhes estão no ficheiro de registo:\n%2$s</string>
   <string name="desktop_webview2_graphics_error">O AndBible requer gráficos Direct3D para apresentar o texto bíblico com o WebView2. O processador gráfico atual é %1$s. Verifique o controlador gráfico e o suporte para Direct3D.\n\nOs detalhes estão no ficheiro de registo:\n%2$s</string>
+  <string name="desktop_webview2_no_direct3d_adapter">O AndBible precisa de gráficos Direct3D 12 para apresentar o texto bíblico com o WebView2, mas nenhum dos adaptadores gráficos deste computador pode ser utilizado para isso: %1$s. Um controlador gráfico mais recente pode ajudar.\n\nOs detalhes estão no ficheiro de registo:\n%2$s</string>
+  <string name="desktop_ui_scale_title">Escala da interface</string>
+  <string name="desktop_ui_scale_percent">%d%%</string>
+  <string name="desktop_ui_scale_current_value">Valor atual: %s</string>
+  <string name="desktop_ui_scale_effective">%1$d%% (nesta sessão: %2$d%%)</string>
+  <string name="desktop_ui_scale_overridden">%d%% (substituído nesta sessão)</string>
+  <string name="desktop_ui_scale_overridden_effective">%1$d%% (substituído nesta sessão: %2$d%%)</string>
+  <string name="desktop_ui_scale_summary">Ajuste a escala automática da interface. É necessário reiniciar. O tamanho do texto bíblico é definido em separado.</string>
   <string name="desktop_update_setting_title">Procurar atualizações</string>
   <string name="desktop_update_interval_daily">Diariamente</string>
   <string name="desktop_update_interval_weekly">Semanalmente</string>
@@ -17,6 +25,7 @@
   <string name="desktop_update_available_title">Nova versão disponível</string>
   <string name="desktop_update_available_message">O AndBible %1$s está disponível. Tem a versão %2$s.</string>
   <string name="desktop_update_download">Transferir</string>
+  <string name="desktop_update_whats_new">Novidades</string>
   <string name="desktop_update_snooze_day">Lembrar-me amanhã</string>
   <string name="desktop_update_snooze_week">Lembrar-me daqui a uma semana</string>
   <string name="desktop_update_snooze_month">Lembrar-me daqui a um mês</string>
@@ -165,6 +174,8 @@
   <string name="prefs_display_color_mode_summary">Escolha como as cores são apresentadas. O modo monocromático usa apenas preto e branco, para ecrãs e-ink; os marcadores realçados são apresentados a negrito. O e-ink a cores é semelhante ao monocromático, mas mantém as cores de realce e sublinhado dos marcadores — para ecrãs e-ink a cores.</string>
   <string name="prefs_use_system_colors_title">Usar cores do sistema (Material You)</string>
   <string name="prefs_use_system_colors_summary">Acompanhar as cores do seu papel de parede. A cor da área de trabalho e os modos de cor para e-ink continuam a ter prioridade.</string>
+  <string name="prefs_exact_workspace_color_title">Usar a cor exata da área de trabalho</string>
+  <string name="prefs_exact_workspace_color_summary">A barra de ferramentas de leitura e os botões da janela ativa mostram a cor da área de trabalho exatamente como foi escolhida, em vez de um tom mais suave derivado dela.</string>
   <string name="prefs_display_color_mode_normal">Normal</string>
   <string name="prefs_display_color_mode_bw">Preto e branco</string>
   <string name="prefs_display_color_mode_monochrome">Monocromático</string>
@@ -402,6 +413,7 @@
   <string name="chooce_language_hint">Idioma</string>
   <string name="one_more_back_press">Pressione novamente \"voltar atrás\" para fechar o aplicativo</string>
   <string name="document_filter_results">%ddocumentos</string>
+  <string name="document_not_in_any_repository">%1$s não está em nenhum repositório. Pode ser necessária a instalação manual ou experimente a sincronização de documentos.</string>
   <string name="activity_show_all">Mostrar tudo (%1$d)</string>
   <string name="activity_failed_badge">%1$d falharam</string>
   <string name="activity_attention_badge">%1$d requerem atenção</string>
@@ -574,12 +586,14 @@ os locais desses marcadores/notas se movam dentro do documento ou desapareçam c
   <string name="conf_change_chapter">Mudanças de capítulo</string>
   <string name="conf_change_title">Títulos</string>
   <string name="conf_speak_footnotes">Notas de rodapé</string>
+  <string name="speak_links">Ler ligações e referências bíblicas</string>
   <string name="conf_speak_sleep_timer">Programar temporizador</string>
   <string name="sleep_timer_title">Temporizador: minutos</string>
   <string name="sleep_timer_set">Programar temporizador. Programado: %dminutos</string>
   <string name="sleep_timer_started">Início do temporizador, %dminutos</string>
   <string name="sleep_timer_active_at">Temporizador: %sminutos restantes.</string>
   <string name="speak_next">Próximo</string>
+  <string name="speak_close_bar">Fechar barra de fala</string>
   <string name="speak_previous">Anterior</string>
   <string name="widget_play">Reproduzir</string>
   <string name="widget_toggle_sleep_timer">Ligar/desligar temporizador</string>
@@ -1245,6 +1259,9 @@ por favor comunique qualquer problema à equipa que mantém os textos </string>
   <string name="strongs_hidden_links">Ligações ocultas</string>
   <string name="verse_tip">Para selecionar parte ou vários versículos, mantenha premido o texto da Bíblia</string>
   <string name="labels_search_hint">Procurar</string>
+  <string name="label_assign_edit_labels">Editar etiquetas</string>
+  <string name="label_assign_filter_favourites">Favoritas</string>
+  <string name="label_assign_filter_auto_assign">Auto-atribuir</string>
   <string name="search_mode_name_start">Nome (desde o início)</string>
   <string name="search_mode_name_contains">Nome (contém)</string>
   <string name="search_mode_content">Conteúdo</string>
@@ -1347,6 +1364,7 @@ versão do aplicativo, que sempre exibe a calculadora, mesmo se os dados do apli
   <string name="google_drive_signin_incomplete">O início de sessão não foi concluído. Pode fechar este separador e voltar ao AndBible.</string>
   <string name="google_drive_signin_done">Sessão iniciada. Pode fechar este separador e voltar ao AndBible.</string>
   <string name="google_drive_signin_required">O seu início de sessão no Google Drive expirou ou foi revogado. Inicie sessão novamente para continuar a sincronizar.</string>
+  <string name="google_drive_no_account">Não foi possível utilizar a conta Google para a sincronização do Google Drive. Certifique-se de que existe uma conta Google adicionada neste dispositivo (nas definições do dispositivo), depois inicie sessão novamente nas definições de sincronização e escolha essa conta.</string>
   <string name="google_drive_signin_interrupted">O início de sessão no Google foi interrompido. Tente novamente.</string>
   <string name="adapters_next_cloud">Nextcloud</string>
   <string name="adapters_webdav">WebDAV</string>
@@ -1400,6 +1418,8 @@ versão do aplicativo, que sempre exibe a calculadora, mesmo se os dados do apli
   <string name="prefs_in_window_gen_bookmark_modal_buttons_title">Acções um-toque (Outro)</string>
   <string name="prefs_in_window_bookmark_modal_buttons_description">Quando um texto é tocado, a janela de ação com um toque é exibida. Quais botões de ação devem ser mostrados?</string>
   <string name="processing_epub">Processando EPUB: %s</string>
+  <string name="epub_no_readable_chapters">Não foram encontrados capítulos legíveis em “%s”</string>
+  <string name="epub_no_readable_chapters_help">Experimente importar outra cópia deste EPUB ou verifique se contém capítulos legíveis.</string>
   <string name="buy_development">Comprar desenvolvimento</string>
   <string name="buy_development2">Suportar o projeto</string>
   <string name="dont_show">
@@ -2218,6 +2238,7 @@ versão do aplicativo, que sempre exibe a calculadora, mesmo se os dados do apli
   <string name="user_guide_page_customisation_module_creation">Criação de módulos</string>
   <string name="user_guide_page_faq">Perguntas frequentes</string>
   <string name="user_guide_page_support">Apoio</string>
+  <string name="user_guide_page_contribute">Contribuir</string>
   <string name="tutorial_title_whats_new_6_0">Novidades do AndBible 6.0</string>
   <string name="tutorial_title_01_getting_started">Primeiros passos: instalação e primeiras Bíblias</string>
   <string name="tutorial_title_02_finding_your_way">Como orientar-se</string>

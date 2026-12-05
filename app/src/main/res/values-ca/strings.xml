@@ -2,6 +2,14 @@
 <resources>
   <string name="desktop_webview2_startup_error">L\'AndBible no ha pogut iniciar WebView2, que és necessari per mostrar el text bíblic. Instal·la o repara el Microsoft Edge WebView2 Evergreen Runtime des de:\n%1$s\n\nEls detalls són al fitxer de registre:\n%2$s</string>
   <string name="desktop_webview2_graphics_error">L\'AndBible requereix gràfics Direct3D per mostrar el text bíblic amb WebView2. El renderitzador gràfic actual és %1$s. Comprova el controlador gràfic i la compatibilitat amb Direct3D.\n\nEls detalls són al fitxer de registre:\n%2$s</string>
+  <string name="desktop_webview2_no_direct3d_adapter">L\'AndBible necessita gràfics Direct3D 12 per mostrar el text bíblic amb WebView2, però cap dels adaptadors gràfics d\'aquest ordinador es pot utilitzar per a això: %1$s. Un controlador gràfic més nou podria ajudar.\n\nEls detalls són al fitxer de registre:\n%2$s</string>
+  <string name="desktop_ui_scale_title">Escala de la interfície</string>
+  <string name="desktop_ui_scale_percent">%d%%</string>
+  <string name="desktop_ui_scale_current_value">Valor actual: %s</string>
+  <string name="desktop_ui_scale_effective">%1$d%% (aquesta sessió: %2$d%%)</string>
+  <string name="desktop_ui_scale_overridden">%d%% (substituït en aquesta sessió)</string>
+  <string name="desktop_ui_scale_overridden_effective">%1$d%% (substituït en aquesta sessió: %2$d%%)</string>
+  <string name="desktop_ui_scale_summary">Ajusta l\'escala automàtica de la interfície. Cal reiniciar. La mida del text bíblic es defineix per separat.</string>
   <string name="desktop_update_setting_title">Cerca actualitzacions</string>
   <string name="desktop_update_interval_daily">Diàriament</string>
   <string name="desktop_update_interval_weekly">Setmanalment</string>
@@ -17,6 +25,7 @@
   <string name="desktop_update_available_title">Hi ha una versió nova disponible</string>
   <string name="desktop_update_available_message">L\'AndBible %1$s està disponible. Tens la %2$s.</string>
   <string name="desktop_update_download">Baixa</string>
+  <string name="desktop_update_whats_new">Novetats</string>
   <string name="desktop_update_snooze_day">Recorda-m\'ho demà</string>
   <string name="desktop_update_snooze_week">Recorda-m\'ho d\'aquí a una setmana</string>
   <string name="desktop_update_snooze_month">Recorda-m\'ho d\'aquí a un mes</string>
@@ -165,6 +174,8 @@
   <string name="prefs_display_color_mode_summary">Tria com es mostren els colors. El mode monocrom només usa blanc i negre, per a pantalles de tinta electrònica; els marcadors ressaltats es mostren en negreta. El color de tinta electrònica és com el monocrom però conserva els colors de ressaltat i subratllat dels marcadors — per a pantalles de tinta electrònica en color.</string>
   <string name="prefs_use_system_colors_title">Utilitza els colors del sistema (Material You)</string>
   <string name="prefs_use_system_colors_summary">Segueix els colors del fons de pantalla. El color de l\'espai de treball i els modes de color per a tinta electrònica continuen tenint prioritat.</string>
+  <string name="prefs_exact_workspace_color_title">Usa el color exacte de l\'espai de treball</string>
+  <string name="prefs_exact_workspace_color_summary">La barra d\'eines de lectura i els botons de la finestra activa mostren el color de l\'espai de treball exactament com l\'has triat, en lloc d\'un to més suau derivat d\'aquest.</string>
   <string name="prefs_display_color_mode_normal">Normal</string>
   <string name="prefs_display_color_mode_bw">Blanc i negre</string>
   <string name="prefs_display_color_mode_monochrome">Monocrom</string>
@@ -402,6 +413,7 @@
   <string name="chooce_language_hint">Idioma</string>
   <string name="one_more_back_press">Premeu Enrere de nou per tancar l\'aplicació</string>
   <string name="document_filter_results">%d documents</string>
+  <string name="document_not_in_any_repository">%1$s no és a cap repositori. Potser cal instal·lar-lo manualment, o prova la sincronització de documents.</string>
   <string name="activity_show_all">Mostra-ho tot (%1$d)</string>
   <string name="activity_failed_badge">%1$d han fallat</string>
   <string name="activity_attention_badge">%1$d necessiten atenció</string>
@@ -558,12 +570,14 @@
   <string name="conf_change_chapter">Canvis de capítol</string>
   <string name="conf_change_title">Títols</string>
   <string name="conf_speak_footnotes">Notes al peu</string>
+  <string name="speak_links">Llegeix enllaços i referències bíbliques</string>
   <string name="conf_speak_sleep_timer">Configura el temporitzador de son</string>
   <string name="sleep_timer_title">Temps de son en minuts</string>
   <string name="sleep_timer_set">Configura el temporitzador de son. Temporitzador configurat: %d minuts</string>
   <string name="sleep_timer_started">Temporitzador de son iniciat, %d minuts</string>
   <string name="sleep_timer_active_at">Temporitzador de son: queden %s minuts.</string>
   <string name="speak_next">Següent</string>
+  <string name="speak_close_bar">Tanca la barra de parla</string>
   <string name="speak_previous">Anterior</string>
   <string name="widget_play">Reprodueix</string>
   <string name="widget_toggle_sleep_timer">Activa/desactiva el temporitzador de son</string>
@@ -1185,6 +1199,9 @@
   <string name="strongs_hidden_links">Enllaços ocults</string>
   <string name="verse_tip">Per seleccionar versets parcials o múltiples, pots fer una pulsació llarga al text de la Bíblia</string>
   <string name="labels_search_hint">Cerca</string>
+  <string name="label_assign_edit_labels">Edita les etiquetes</string>
+  <string name="label_assign_filter_favourites">Preferides</string>
+  <string name="label_assign_filter_auto_assign">Assignació automàtica</string>
   <string name="search_mode_name_start">Nom (des del principi)</string>
   <string name="search_mode_name_contains">Nom (conté)</string>
   <string name="search_mode_content">Contingut</string>
@@ -1275,6 +1292,7 @@
   <string name="google_drive_signin_incomplete">No s\'ha completat l\'inici de sessió. Pots tancar aquesta pestanya i tornar a AndBible.</string>
   <string name="google_drive_signin_done">Sessió iniciada. Pots tancar aquesta pestanya i tornar a AndBible.</string>
   <string name="google_drive_signin_required">L\'inici de sessió a Google Drive ha caducat o s\'ha revocat. Torna a iniciar la sessió per continuar sincronitzant.</string>
+  <string name="google_drive_no_account">No s\'ha pogut utilitzar el compte de Google per a la sincronització amb Google Drive. Assegura\'t que hi ha un compte de Google afegit en aquest dispositiu (a la configuració del dispositiu), torna a iniciar la sessió a la configuració de sincronització i tria aquest compte.</string>
   <string name="google_drive_signin_interrupted">L\'inici de sessió a Google s\'ha interromput. Torna-ho a provar.</string>
   <string name="adapters_next_cloud">Nextcloud</string>
   <string name="adapters_webdav">WebDAV</string>
@@ -1328,6 +1346,8 @@
   <string name="prefs_in_window_gen_bookmark_modal_buttons_title">Accions d\'un sol toc (Altres)</string>
   <string name="prefs_in_window_bookmark_modal_buttons_description">Quan es toca un text, es mostra la finestra d\'accions d\'un sol toc. Quins botons d\'acció s\'han de mostrar?</string>
   <string name="processing_epub">Processant EPUB: %s</string>
+  <string name="epub_no_readable_chapters">No s\'ha trobat cap capítol llegible a «%s»</string>
+  <string name="epub_no_readable_chapters_help">Prova d\'importar una altra còpia d\'aquest EPUB, o comprova que conté capítols llegibles.</string>
   <string name="buy_development">Compra treball de desenvolupament</string>
   <string name="buy_development2">Dóna suport al projecte</string>
   <string name="dont_show">No mostris aquest missatge de nou</string>
@@ -2144,6 +2164,7 @@
   <string name="user_guide_page_customisation_module_creation">Creació de mòduls</string>
   <string name="user_guide_page_faq">Preguntes freqüents</string>
   <string name="user_guide_page_support">Suport</string>
+  <string name="user_guide_page_contribute">Contribueix</string>
   <string name="tutorial_title_whats_new_6_0">Novetats d\'AndBible 6.0</string>
   <string name="tutorial_title_01_getting_started">Primers passos: instal·lació i primeres bíblies</string>
   <string name="tutorial_title_02_finding_your_way">Com orientar-se</string>

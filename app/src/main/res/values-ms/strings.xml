@@ -2,6 +2,14 @@
 <resources>
   <string name="desktop_webview2_startup_error">AndBible tidak dapat memulakan WebView2, yang diperlukan untuk memaparkan teks Alkitab. Pasang atau baiki Microsoft Edge WebView2 Evergreen Runtime dari:\n%1$s\n\nButiran terdapat dalam fail log:\n%2$s</string>
   <string name="desktop_webview2_graphics_error">AndBible memerlukan grafik Direct3D untuk memaparkan teks Alkitab dengan WebView2. Pemapar grafik semasa ialah %1$s. Semak pemacu grafik dan sokongan Direct3D anda.\n\nButiran terdapat dalam fail log:\n%2$s</string>
+  <string name="desktop_webview2_no_direct3d_adapter">AndBible memerlukan grafik Direct3D 12 untuk memaparkan teks Alkitab dengan WebView2, tetapi tiada penyesuai grafik komputer ini yang boleh digunakan untuknya: %1$s. Pemacu grafik yang lebih baharu mungkin membantu.\n\nButiran terdapat dalam fail log:\n%2$s</string>
+  <string name="desktop_ui_scale_title">Skala UI</string>
+  <string name="desktop_ui_scale_percent">%d%%</string>
+  <string name="desktop_ui_scale_current_value">Nilai semasa: %s</string>
+  <string name="desktop_ui_scale_effective">%1$d%% (sesi ini: %2$d%%)</string>
+  <string name="desktop_ui_scale_overridden">%d%% (diatasi untuk sesi ini)</string>
+  <string name="desktop_ui_scale_overridden_effective">%1$d%% (diatasi untuk sesi ini: %2$d%%)</string>
+  <string name="desktop_ui_scale_summary">Laraskan skala antara muka automatik. Mulakan semula diperlukan. Saiz teks Alkitab ditetapkan secara berasingan.</string>
   <string name="desktop_update_setting_title">Semak kemas kini</string>
   <string name="desktop_update_interval_daily">Setiap hari</string>
   <string name="desktop_update_interval_weekly">Setiap minggu</string>
@@ -17,6 +25,7 @@
   <string name="desktop_update_available_title">Versi baharu tersedia</string>
   <string name="desktop_update_available_message">AndBible %1$s tersedia. Anda menggunakan %2$s.</string>
   <string name="desktop_update_download">Muat turun</string>
+  <string name="desktop_update_whats_new">Apa yang baharu</string>
   <string name="desktop_update_snooze_day">Ingatkan saya esok</string>
   <string name="desktop_update_snooze_week">Ingatkan saya dalam seminggu</string>
   <string name="desktop_update_snooze_month">Ingatkan saya dalam sebulan</string>
@@ -161,6 +170,8 @@
   <string name="prefs_display_color_mode_summary">Pilih cara warna dipaparkan. Monokrom hanya menggunakan hitam dan putih, untuk skrin e-ink; penanda buku yang diserlahkan dipaparkan dengan tebal. Warna e-ink kelihatan seperti Monokrom tetapi mengekalkan warna serlahan dan garis bawah penanda buku — untuk skrin e-ink berwarna.</string>
   <string name="prefs_use_system_colors_title">Guna warna sistem (Material You)</string>
   <string name="prefs_use_system_colors_summary">Ikut warna kertas dinding anda. Warna ruang kerja dan mod warna e-ink masih diutamakan.</string>
+  <string name="prefs_exact_workspace_color_title">Gunakan warna ruang kerja yang tepat</string>
+  <string name="prefs_exact_workspace_color_summary">Bar alat bacaan dan butang tetingkap aktif menunjukkan warna ruang kerja anda tepat seperti yang dipilih, bukannya warna yang lebih lembut yang diterbitkan daripadanya.</string>
   <string name="prefs_display_color_mode_normal">Biasa</string>
   <string name="prefs_display_color_mode_bw">Hitam &amp; putih</string>
   <string name="prefs_display_color_mode_monochrome">Monokrom</string>
@@ -398,6 +409,7 @@
   <string name="chooce_language_hint">Bahasa</string>
   <string name="one_more_back_press">Tekan balik sekali lagi untuk menutup aplikasi</string>
   <string name="document_filter_results">%d dokumen</string>
+  <string name="document_not_in_any_repository">%1$s tiada dalam mana-mana repositori. Ia mungkin perlu dipasang secara manual, atau cuba Penyegerakan dokumen.</string>
   <string name="activity_show_all">Papar semua (%1$d)</string>
   <string name="activity_failed_badge">%1$d gagal</string>
   <string name="activity_attention_badge">%1$d memerlukan perhatian</string>
@@ -554,12 +566,14 @@
   <string name="conf_change_chapter">Perubahan bab</string>
   <string name="conf_change_title">Tajuk</string>
   <string name="conf_speak_footnotes">Nota kaki</string>
+  <string name="speak_links">Baca pautan dan rujukan Alkitab</string>
   <string name="conf_speak_sleep_timer">Tetapkan pemasa tidur</string>
   <string name="sleep_timer_title">Masa tidur dalam minit</string>
   <string name="sleep_timer_set">Tetapkan pemasa tidur. Pemasa ditetapkan: %d minit</string>
   <string name="sleep_timer_started">Pemasa tidur dimulakan, %d minit</string>
   <string name="sleep_timer_active_at">Pemasa tidur: %s minit lagi.</string>
   <string name="speak_next">Seterusnya</string>
+  <string name="speak_close_bar">Tutup bar Baca</string>
   <string name="speak_previous">Sebelumnya</string>
   <string name="widget_play">Main</string>
   <string name="widget_toggle_sleep_timer">Togol pemasa tidur</string>
@@ -1179,6 +1193,9 @@
   <string name="strongs_hidden_links">Pautan Tersembunyi</string>
   <string name="verse_tip">Untuk memilih sebahagian atau banyak ayat, anda boleh menekan lama teks Alkitab</string>
   <string name="labels_search_hint">Cari</string>
+  <string name="label_assign_edit_labels">Edit label</string>
+  <string name="label_assign_filter_favourites">Kegemaran</string>
+  <string name="label_assign_filter_auto_assign">Umpuk automatik</string>
   <string name="search_mode_name_start">Nama (dari permulaan)</string>
   <string name="search_mode_name_contains">Nama (mengandungi)</string>
   <string name="search_mode_content">Kandungan</string>
@@ -1269,6 +1286,7 @@
   <string name="google_drive_signin_incomplete">Log masuk tidak diselesaikan. Anda boleh menutup tab ini dan kembali ke AndBible.</string>
   <string name="google_drive_signin_done">Telah log masuk. Anda boleh menutup tab ini dan kembali ke AndBible.</string>
   <string name="google_drive_signin_required">Log masuk Google Drive anda telah tamat tempoh atau dibatalkan. Log masuk semula untuk terus menyegerak.</string>
+  <string name="google_drive_no_account">Akaun Google tidak dapat digunakan untuk penyegerakan Google Drive. Pastikan akaun Google telah ditambah pada peranti ini (dalam tetapan peranti), kemudian log masuk semula dalam tetapan penyegerakan dan pilih akaun tersebut.</string>
   <string name="google_drive_signin_interrupted">Log masuk Google terganggu. Cuba lagi.</string>
   <string name="adapters_next_cloud">Nextcloud</string>
   <string name="adapters_webdav">WebDAV</string>
@@ -1320,6 +1338,8 @@
   <string name="prefs_in_window_gen_bookmark_modal_buttons_title">Tindakan satu ketukan (Lain-lain)</string>
   <string name="prefs_in_window_bookmark_modal_buttons_description">Apabila teks diketuk, tetingkap tindakan satu ketukan dipaparkan. Butang tindakan mana yang perlu ditunjukkan?</string>
   <string name="processing_epub">Memproses EPUB: %s</string>
+  <string name="epub_no_readable_chapters">Tiada bab yang boleh dibaca ditemui dalam “%s”</string>
+  <string name="epub_no_readable_chapters_help">Cuba import salinan EPUB ini yang lain, atau semak bahawa ia mengandungi bab yang boleh dibaca.</string>
   <string name="buy_development">Beli masa pembangunan</string>
   <string name="buy_development2">Sokong projek</string>
   <string name="dont_show">Jangan tunjukkan mesej ini lagi</string>
@@ -2130,6 +2150,7 @@
   <string name="user_guide_page_customisation_module_creation">Penciptaan modul</string>
   <string name="user_guide_page_faq">Soalan lazim</string>
   <string name="user_guide_page_support">Sokongan</string>
+  <string name="user_guide_page_contribute">Sumbang</string>
   <string name="tutorial_title_whats_new_6_0">Ciri baharu AndBible 6.0</string>
   <string name="tutorial_title_01_getting_started">Mula menggunakan: pemasangan dan Alkitab pertama anda</string>
   <string name="tutorial_title_02_finding_your_way">Mengenali aplikasi</string>

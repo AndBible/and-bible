@@ -2,6 +2,14 @@
 <resources>
   <string name="desktop_webview2_startup_error">AndBible није могао да покрене WebView2, који је потребан за приказ текста Библије. Инсталирајте или поправите Microsoft Edge WebView2 Evergreen Runtime са:\n%1$s\n\nДетаљи су у датотеци дневника:\n%2$s</string>
   <string name="desktop_webview2_graphics_error">AndBible захтева Direct3D графику за приказ текста Библије помоћу WebView2. Тренутни графички рендерер је %1$s. Проверите графички драјвер и подршку за Direct3D.\n\nДетаљи су у датотеци дневника:\n%2$s</string>
+  <string name="desktop_webview2_no_direct3d_adapter">AndBible захтева Direct3D 12 графику да би приказао библијски текст помоћу WebView2, али ниједан графички адаптер овог рачунара не може да се користи за то: %1$s. Новији графички драјвер може помоћи.\n\nДетаљи су у лог датотеци:\n%2$s</string>
+  <string name="desktop_ui_scale_title">Размера интерфејса</string>
+  <string name="desktop_ui_scale_percent">%d%%</string>
+  <string name="desktop_ui_scale_current_value">Тренутна вредност: %s</string>
+  <string name="desktop_ui_scale_effective">%1$d%% (ова сесија: %2$d%%)</string>
+  <string name="desktop_ui_scale_overridden">%d%% (заобиђено за ову сесију)</string>
+  <string name="desktop_ui_scale_overridden_effective">%1$d%% (заобиђено за ову сесију: %2$d%%)</string>
+  <string name="desktop_ui_scale_summary">Подесите аутоматску размеру интерфејса. Потребно је поновно покретање. Величина библијског текста се подешава засебно.</string>
   <string name="desktop_update_setting_title">Провери ажурирања</string>
   <string name="desktop_update_interval_daily">Дневно</string>
   <string name="desktop_update_interval_weekly">Недељно</string>
@@ -17,6 +25,7 @@
   <string name="desktop_update_available_title">Доступна је нова верзија</string>
   <string name="desktop_update_available_message">Доступан је AndBible %1$s. Ви имате %2$s.</string>
   <string name="desktop_update_download">Преузми</string>
+  <string name="desktop_update_whats_new">Шта је ново</string>
   <string name="desktop_update_snooze_day">Подсети ме сутра</string>
   <string name="desktop_update_snooze_week">Подсети ме за недељу дана</string>
   <string name="desktop_update_snooze_month">Подсети ме за месец дана</string>
@@ -165,6 +174,8 @@
   <string name="prefs_display_color_mode_summary">Изаберите како се приказују боје. Монохроматски користи само црну и белу, за e-ink екране; означени обележивачи приказују се подебљано. Колор e-ink изгледа као монохроматски, али задржава боје истицања и подвлачења обележивача — за колор e-ink екране.</string>
   <string name="prefs_use_system_colors_title">Користи системске боје (Material You)</string>
   <string name="prefs_use_system_colors_summary">Прати боје ваше позадине. Боја радног простора и режими боја за е-мастило и даље имају предност.</string>
+  <string name="prefs_exact_workspace_color_title">Користи тачну боју радне површи</string>
+  <string name="prefs_exact_workspace_color_summary">Трака са алаткама за читање и дугмад активног прозора приказују боју ваше радне површи тачно онако како сте је изабрали, уместо блажег тона изведеног из ње.</string>
   <string name="prefs_display_color_mode_normal">Нормално</string>
   <string name="prefs_display_color_mode_bw">Црно-бело</string>
   <string name="prefs_display_color_mode_monochrome">Монохроматски</string>
@@ -404,6 +415,7 @@
   <string name="chooce_language_hint">Језик</string>
   <string name="one_more_back_press">Притисните поново назад како бисте искључили апликацију</string>
   <string name="document_filter_results">%d докумената</string>
+  <string name="document_not_in_any_repository">%1$s није ни у једном репозиторијуму. Можда је потребно ручно инсталирање, или покушајте синхронизацију докумената.</string>
   <string name="activity_show_all">Прикажи све (%1$d)</string>
   <string name="activity_failed_badge">%1$d неуспешно</string>
   <string name="activity_attention_badge">%1$d захтева пажњу</string>
@@ -582,12 +594,14 @@
   <string name="conf_change_chapter">Промене поглавља</string>
   <string name="conf_change_title">Наслови</string>
   <string name="conf_speak_footnotes">Фусноте</string>
+  <string name="speak_links">Читај везе и библијске референце</string>
   <string name="conf_speak_sleep_timer">Постави тајмер спавања</string>
   <string name="sleep_timer_title">Време спавања у минутима</string>
   <string name="sleep_timer_set">Постави тајмер спавања. Тајмер постављен: %dминута</string>
   <string name="sleep_timer_started">Тајмер за спавање стартован, %d минута</string>
   <string name="sleep_timer_active_at">Тајмер спавања: %s минута преостало.</string>
   <string name="speak_next">Следећи</string>
+  <string name="speak_close_bar">Затвори траку за читање наглас</string>
   <string name="speak_previous">Претходни</string>
   <string name="widget_play">Пусти</string>
   <string name="widget_toggle_sleep_timer">Укљ/Искљ тајмер спавања</string>
@@ -1274,6 +1288,9 @@
   <string name="strongs_hidden_links">Скривени линкови</string>
   <string name="verse_tip">Да бисте изабрали део или више стихова, можете то учинити дугим притиском на библијски текст</string>
   <string name="labels_search_hint">Претрага</string>
+  <string name="label_assign_edit_labels">Уреди ознаке</string>
+  <string name="label_assign_filter_favourites">Омиљене</string>
+  <string name="label_assign_filter_auto_assign">Аутоматско додељивање</string>
   <string name="search_mode_name_start">Назив (од почетка)</string>
   <string name="search_mode_name_contains">Назив (садржи)</string>
   <string name="search_mode_content">Садржај</string>
@@ -1375,6 +1392,7 @@
   <string name="google_drive_signin_incomplete">Пријава није завршена. Можете затворити ову картицу и вратити се у AndBible.</string>
   <string name="google_drive_signin_done">Пријављени сте. Можете затворити ову картицу и вратити се у AndBible.</string>
   <string name="google_drive_signin_required">Ваша пријава на Google Drive је истекла или је опозвана. Пријавите се поново да наставите синхронизацију.</string>
+  <string name="google_drive_no_account">Google налог није могао да се користи за синхронизацију са Google Drive-ом. Уверите се да је Google налог додат на овом уређају (у подешавањима уређаја), затим се поново пријавите у подешавањима синхронизације и изаберите тај налог.</string>
   <string name="google_drive_signin_interrupted">Google пријава је прекинута. Покушајте поново.</string>
   <string name="adapters_next_cloud">Nextcloud</string>
   <string name="adapters_webdav">WebDAV</string>
@@ -1428,6 +1446,8 @@
   <string name="prefs_in_window_gen_bookmark_modal_buttons_title">Радње једним додиром (Остало)</string>
   <string name="prefs_in_window_bookmark_modal_buttons_description">Када је текст додирнут, појавиће се прозор једног додира. Које дугмади радњи приказати?</string>
   <string name="processing_epub">Процесуирање EPUB: %s</string>
+  <string name="epub_no_readable_chapters">Није пронађено ниједно читљиво поглавље у „%s“</string>
+  <string name="epub_no_readable_chapters_help">Покушајте да увезете другу копију овог EPUB-а или проверите да ли садржи читљива поглавља.</string>
   <string name="buy_development">Купите развојни рад</string>
   <string name="buy_development2">Подржите пројекат</string>
   <string name="dont_show">
@@ -2245,6 +2265,7 @@
   <string name="user_guide_page_customisation_module_creation">Прављење модула</string>
   <string name="user_guide_page_faq">Честа питања</string>
   <string name="user_guide_page_support">Подршка</string>
+  <string name="user_guide_page_contribute">Допринеси</string>
   <string name="tutorial_title_whats_new_6_0">Шта је ново у AndBible 6.0</string>
   <string name="tutorial_title_01_getting_started">Почетак рада: инсталација и прве Библије</string>
   <string name="tutorial_title_02_finding_your_way">Сналажење у апликацији</string>
