@@ -451,3 +451,34 @@ def test_desktop_texts_have_no_other_marketplaces_or_markers(tree):
 
 def test_desktop_absent_files_are_ignored_for_both(complete):
     assert run(complete, "production").returncode == 0
+
+
+def test_renderer_uses_translated_appstore_texts_when_present(tmp_path):
+    play, out = _fixture_play(tmp_path), tmp_path / "out"
+    write(play / "full_description_template_plaintext.txt", "{{subtitle_1}} {{paragraph_1_1}} {{body}}")
+    write(play / "playstore-description.yml", (play / "playstore-description.yml").read_text() + "paragraph_1_1: p\n")
+    write(play / "appstore-translations/fi-FI.yml",
+          "subtitle_1: Raamattu kaikilla laitteilla\nparagraph_1_1: iPhonelle, iPadille ja Macille\n"
+          "promotional_text: Uusi AndBible 6.0\n")
+    load_renderer().render_appstore(play, out, ["fi"])
+    fi = {p.name: p.read_text() for p in (out / "fi").glob("*.txt")}
+    assert fi["subtitle.txt"] == "Raamattu kaikilla laitteilla"
+    assert fi["promotional_text.txt"] == "Uusi AndBible 6.0"
+    # the Play translation's own wording (Androidille) must not leak into the Apple description
+    assert fi["description.txt"].startswith("Raamattu kaikilla laitteilla")
+    assert "iPhonelle" in fi["description.txt"]
+
+
+def test_renderer_en_us_overrides_replace_play_wording(tmp_path):
+    play, out = _fixture_play(tmp_path), tmp_path / "out"
+    write(play / "appstore.yml", (play / "appstore.yml").read_text() +
+          "overrides:\n  en-US:\n    variables:\n      body: apple body\n    fields:\n      promotional_text: Promo\n")
+    load_renderer().render_appstore(play, out, ["en-US"])
+    assert "apple body" in (out / "en-US/description.txt").read_text()
+    assert (out / "en-US/promotional_text.txt").read_text() == "Promo"
+
+
+def test_renderer_translated_appstore_text_over_limit_is_reported(tmp_path):
+    play, out = _fixture_play(tmp_path), tmp_path / "out"
+    write(play / "appstore-translations/fi-FI.yml", "subtitle_1: " + "x" * 31 + "\nparagraph_1_1: a\npromotional_text: b\n")
+    assert any("subtitle" in p for p in load_renderer().render_appstore(play, out, ["fi"]))

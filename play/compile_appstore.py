@@ -21,10 +21,11 @@ keywords,promotional_text,support_url,marketing_url,privacy_url}.txt. release_no
 (it comes from the release's changelog). Platform words (Android, Google Play, F-Droid, APK) are rewritten
 neutral; scripts/release/check-store-texts.py enforces that none is left.
 
-Only en-US gets the full listing. For every other locale the renderer writes just the language-independent
-files (name, keywords, support/marketing/privacy URLs): description, subtitle and promotional_text are the
-AI translation step's job (the release skill), because the English-word rewrite of neutralize() would break
-translated text and subtitles often exceed 30 characters. Exits 1 when a rendered text breaks a limit.
+Only en-US gets the full listing from the English sources. A locale with
+play/appstore-translations/<play-locale>.yml (subtitle_1, paragraph_1_1, promotional_text; written by the release
+skill's translation step) gets its subtitle, promotional text and description rendered from it, without
+neutralize(), which is English-only. Any other locale gets just the language-independent files (name, keywords,
+URLs). Exits 1 when a rendered text breaks a limit.
 
 appstore.yml `overrides.<asc-locale>` replaces what must differ on the App Store: `variables` (any
 playstore-description.yml key, e.g. the platform sentence of paragraph_1_1, since Apple guideline 2.3.10 bans
@@ -89,6 +90,11 @@ def render_locale(play_dir, play_locale, base, appstore, asc_locale):
         variables.update(_nonempty(_load(fixes)))
     variables.update(constants)
     ov = (appstore.get("overrides") or {}).get(asc_locale) or {}
+    tr_path = os.path.join(play_dir, "appstore-translations", f"{play_locale}.yml")
+    translated = _nonempty(_load(tr_path)) if os.path.exists(tr_path) else {}
+    if translated:   # the AI translation step's Apple wording (subtitle_1, paragraph_1_1, promotional_text)
+        ov = {"variables": {k: v for k, v in translated.items() if k in ("subtitle_1", "paragraph_1_1")},
+              "fields": {k: v for k, v in translated.items() if k == "promotional_text"}}
     variables.update(_nonempty(ov.get("variables") or {}))
     variables = {k: str(v).strip() for k, v in variables.items()}
     variables = {k: substitute(v, variables) for k, v in variables.items()}
@@ -104,10 +110,14 @@ def render_locale(play_dir, play_locale, base, appstore, asc_locale):
         "privacy_url": appstore["privacy_url"],
     }
     for key in ("name", "subtitle", "promotional_text", "description"):
+        if translated:   # translated text: neutralize() is English-only and would corrupt it
+            if key in (ov.get("fields") or {}):
+                out[key] = str(ov["fields"][key]).strip()
+            continue
         if key in (ov.get("fields") or {}):   # an own App Store text (e.g. promotional_text: not the Play short text)
             out[key] = str(ov["fields"][key]).strip()
         out[key] = neutralize(out[key]).strip()
-    if asc_locale != "en-US":
+    if asc_locale != "en-US" and not translated:
         out = {k: v for k, v in out.items() if k not in ("subtitle", "promotional_text", "description")}
     for key, text in out.items():
         if "{{" in text or "}}" in text:
