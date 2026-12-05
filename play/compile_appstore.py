@@ -121,7 +121,7 @@ def render_locale(play_dir, play_locale, base, appstore, asc_locale):
     if asc_locale != "en-US" and not translated:
         out = {k: v for k, v in out.items() if k not in ("subtitle", "promotional_text", "description")}
     for key in ("subtitle", "promotional_text"):
-        if "subtitle" in out and not out[key]:
+        if "subtitle" in out and (not out[key] or (translated and key not in (ov.get("fields") or {}))):
             raise RuntimeError(f"No {key} for {asc_locale}: set overrides.{asc_locale}.fields.{key} in appstore.yml")
     for key, text in out.items():
         if "{{" in text or "}}" in text:

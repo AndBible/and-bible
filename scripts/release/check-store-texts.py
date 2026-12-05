@@ -54,7 +54,7 @@ ANDROID_RE = re.compile(r"(?<![A-Za-z0-9])android\w*", re.I)
 class Banned:
     def __init__(self, words, prefix=None):
         rest = [w for w in words if w != prefix]
-        self.rest = re.compile(r"(?<![A-Za-z0-9])(" + "|".join(re.escape(w) for w in rest) + r")(?![A-Za-z0-9])", re.I)
+        self.rest = re.compile(r"(?<![A-Za-z0-9])(" + "|".join(re.escape(w).replace(r"\ ", r"\s+") for w in rest) + r")s?(?![A-Za-z0-9])", re.I)
         self.prefix = prefix
 
     def search(self, text):
@@ -176,7 +176,12 @@ def check_desktop(rep, root):
     banned = Banned(DESKTOP_BANNED)
     mi = root / METAINFO
     if mi.exists():
-        comp = ET.parse(mi).getroot()
+        try:
+            comp = ET.parse(mi).getroot()
+        except ET.ParseError as e:
+            rep.error(mi, f"not well-formed XML: {e}")
+            comp = None
+    if mi.exists() and comp is not None:
         name = (comp.findtext("name") or "").strip()
         summary = (comp.findtext("summary") or "").strip()
         if len(summary) > FLATHUB_SUMMARY_MAX:

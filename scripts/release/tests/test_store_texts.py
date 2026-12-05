@@ -459,17 +459,17 @@ def test_desktop_absent_files_are_ignored_for_both(complete):
 
 def test_renderer_uses_translated_appstore_texts_when_present(tmp_path):
     play, out = _fixture_play(tmp_path), tmp_path / "out"
-    write(play / "full_description_template_plaintext.txt", "{{subtitle_1}} {{paragraph_1_1}} {{body}}")
+    write(play / "full_description_template_plaintext.txt", "{{paragraph_1_1}} {{body}}")
     write(play / "playstore-description.yml", (play / "playstore-description.yml").read_text() + "paragraph_1_1: p\n")
     write(play / "appstore-translations/fi-FI.yml",
-          "subtitle_1: Raamattu kaikilla laitteilla\nparagraph_1_1: iPhonelle, iPadille ja Macille\n"
+          "subtitle: Raamattu kaikilla laitteilla\nparagraph_1_1: iPhonelle, iPadille ja Macille\n"
           "promotional_text: Uusi AndBible 6.0\n")
     load_renderer().render_appstore(play, out, ["fi"])
     fi = {p.name: p.read_text() for p in (out / "fi").glob("*.txt")}
     assert fi["subtitle.txt"] == "Raamattu kaikilla laitteilla"
     assert fi["promotional_text.txt"] == "Uusi AndBible 6.0"
     # the Play translation's own wording (Androidille) must not leak into the Apple description
-    assert fi["description.txt"].startswith("Raamattu kaikilla laitteilla")
+    assert fi["description.txt"].startswith("iPhonelle, iPadille ja Macille")
     assert "iPhonelle" in fi["description.txt"]
 
 
@@ -484,7 +484,7 @@ def test_renderer_en_us_overrides_replace_play_wording(tmp_path):
 
 def test_renderer_translated_appstore_text_over_limit_is_reported(tmp_path):
     play, out = _fixture_play(tmp_path), tmp_path / "out"
-    write(play / "appstore-translations/fi-FI.yml", "subtitle_1: " + "x" * 31 + "\nparagraph_1_1: a\npromotional_text: b\n")
+    write(play / "appstore-translations/fi-FI.yml", "subtitle: " + "x" * 31 + "\nparagraph_1_1: a\npromotional_text: b\n")
     assert any("subtitle" in p for p in load_renderer().render_appstore(play, out, ["fi"]))
 
 
@@ -498,3 +498,15 @@ def test_apple_text_with_donation_link_fails(complete, url):
 def test_play_text_may_have_donation_links(complete):
     write(complete / "fastlane/metadata/android/en-US/full_description.txt", "Sponsor: https://github.com/sponsors/AndBible")
     assert run(complete, "production").returncode == 0
+
+
+@pytest.mark.parametrize("text", ["Get it on Google\nPlay.", "Get the APKs here", "On Google   Play"])
+def test_apple_banned_words_match_plural_and_whitespace_variants(complete, text):
+    make_apple(complete, "en-US", description=text)
+    assert run(complete, "production").returncode == 1
+
+
+def test_malformed_metainfo_is_reported_not_a_traceback(tree):
+    write(tree / METAINFO, "<component><name>x</component>")
+    r = run_desktop(tree)
+    assert r.returncode == 1 and "not well-formed" in r.stdout and "Traceback" not in r.stderr
