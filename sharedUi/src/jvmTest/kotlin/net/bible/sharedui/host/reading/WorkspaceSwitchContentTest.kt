@@ -887,7 +887,8 @@ class WorkspaceSwitchContentTest {
                 assertEquals(net.bible.sharedcore.reading.ReadingQuickSheet.Workspaces, host.hostState.quickSheet.value)
                 runBlocking { withContext(Dispatchers.Main) { host.hostState.closeQuickSheet() } }
                 onNode(androidx.compose.ui.test.hasContentDescription("More options")).performClick()
-                onNode(androidx.compose.ui.test.hasText("Night mode")).assertExists()
+                // Fresh settings mean night mode "system": the row is shown only in manual mode (#4283).
+                onNode(androidx.compose.ui.test.hasText("Night mode")).assertDoesNotExist()
                 onNode(androidx.compose.ui.test.hasText("All text options …")).assertExists()
             }
         } finally {

@@ -32,14 +32,15 @@ class PollingSystemAppearance(
 
     override fun isDark(): Boolean = try {
         read()
-    } catch (e: Throwable) {
+    } catch (e: Exception) {
         false
     }
 
     override fun observe(onChange: () -> Unit): () -> Unit {
         synchronized(lock) {
             listeners += onChange
-            if (thread == null) thread = startPoller()
+            // The baseline is read here, before observe returns, so a flip right after subscribing is not missed.
+            if (thread == null) thread = startPoller(isDark())
         }
         return {
             synchronized(lock) {
@@ -52,22 +53,33 @@ class PollingSystemAppearance(
         }
     }
 
-    private fun startPoller(): Thread = Thread({
-        var last = isDark()
+    private fun startPoller(baseline: Boolean): Thread = Thread({
+        var last = baseline
         try {
             while (!Thread.currentThread().isInterrupted) {
                 Thread.sleep(intervalMs)
                 val now = isDark()
                 if (now != last) {
                     last = now
-                    listeners.forEach { it() }
+                    for (listener in listeners) {
+                        // One failing listener must not end the watch for the others.
+                        try {
+                            listener()
+                        } catch (e: Exception) {
+                            System.err.println("System appearance listener failed: $e")
+                        }
+                    }
                 }
             }
         } catch (_: InterruptedException) {
             // stopped
         }
-    }, "andbible-system-appearance").apply {
+    }, POLLER_THREAD_NAME).apply {
         isDaemon = true
         start()
+    }
+
+    companion object {
+        const val POLLER_THREAD_NAME = "andbible-system-appearance"
     }
 }

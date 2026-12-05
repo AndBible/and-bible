@@ -27,5 +27,21 @@ class PollingSystemAppearanceTest {
         assertEquals(false, PollingSystemAppearance(read = { error("no native") }).isDark())
     }
 
+    @Test fun aThrowingListenerDoesNotEndTheWatchForTheOthers() {
+        val dark = java.util.concurrent.atomic.AtomicBoolean(false)
+        val appearance = PollingSystemAppearance(read = { dark.get() }, intervalMs = 10)
+        val seen = CountDownLatch(2)
+        val stopBad = appearance.observe { error("listener bug") }
+        val stopGood = appearance.observe { seen.countDown() }
+        try {
+            dark.set(true)
+            Thread.sleep(100)
+            dark.set(false)
+            assertTrue(seen.await(5, TimeUnit.SECONDS), "both flips reach the good listener")
+        } finally {
+            stopBad(); stopGood()
+        }
+    }
+
     private fun pollerAlive() = Thread.getAllStackTraces().keys.any { it.name == "andbible-system-appearance" && it.isAlive }
 }
