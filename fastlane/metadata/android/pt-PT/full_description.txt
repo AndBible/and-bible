@@ -10,7 +10,7 @@ Desenvolvida por leitores da Bíblia, para leitores da Bíblia: um projeto comun
 
  * Janelas divididas: compare traduções e mantenha um comentário junto ao texto, com deslocamento em simultâneo
  * Números de Strong e morfologia: toque numa palavra para ver a definição grega ou hebraica e encontrar todas as ocorrências
- * Referências cruzadas, notas de rodapé e comentários a um toque, incluindo o Treasure of Scripture Knowledge, Matthew Henry e John Gill
+ * Referências cruzadas, notas de rodapé e comentários a um toque, incluindo o Treasury of Scripture Knowledge, Matthew Henry e John Gill
  * Pesquisa rápida de texto completo numa ou em várias Bíblias; os resultados abrem sobre o texto, para não perder o seu lugar
  * Espaços de trabalho: mantenha configurações de estudo separadas, cada uma com as suas janelas e definições, e alterne entre elas com um toque
 

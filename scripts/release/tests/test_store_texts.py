@@ -510,3 +510,18 @@ def test_malformed_metainfo_is_reported_not_a_traceback(tree):
     write(tree / METAINFO, "<component><name>x</component>")
     r = run_desktop(tree)
     assert r.returncode == 1 and "not well-formed" in r.stdout and "Traceback" not in r.stderr
+
+
+@pytest.mark.parametrize("text", ["Андроид", "Андроїд", "アンドロイド", "안드로이드", "安卓", "أندرويد", "अँड्रॉइड", "अंड्रॉइड", "אנדרואיד", "แอนดรอยด์", "ஆண்ட்ராய்டு", "ఆండ్రాయిడ్", "অ্যান্ড্রয়েড", "اینڈرائیڈ", "ანდროიდი", "Android"])
+def test_apple_text_with_native_script_android_fails(complete, text):
+    make_apple(complete, "en-US", description=f"Text {text} text")
+    r = run(complete, "production")
+    assert r.returncode == 1 and "banned word" in r.stdout, r.stdout
+
+
+def test_treasure_of_scripture_misspelling_fails_everywhere(complete):
+    make_apple(complete, "en-US", description="Treasure of Scripture Knowledge")
+    assert run(complete, "production").returncode == 1
+    make_apple(complete, "en-US")
+    write(complete / "fastlane/metadata/android/en-US/full_description.txt", "See Treasure of Scripture Knowledge")
+    assert run(complete, "production").returncode == 1

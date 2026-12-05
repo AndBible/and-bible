@@ -41,7 +41,7 @@ PLAY_BANNED = ["iPhone", "iPad", "App Store"]   # the Play changelog, shared wit
 PLAY_LISTING_BANNED = ["App Store"]               # the listing itself may name Apple devices (6.0 is multiplatform)
 # App Store guideline 3.1.1: no calls to action towards payment outside in-app purchase in the metadata
 DONATION_RE = re.compile(r"github\.com/sponsors|shop\.andbible|paypal\.|patreon\.|buymeacoffee|ko-fi\.|/donate", re.I)
-MARKERS = re.compile(r"\{\{|\}\}|\bTODO\b|\bTRANSLATE\b|\bFIXME\b|\bUNTRANSLATED\b|\bXXX\b")
+MARKERS = re.compile(r"\bTreasure of Scripture\b|\{\{|\}\}|\bTODO\b|\bTRANSLATE\b|\bFIXME\b|\bUNTRANSLATED\b|\bXXX\b")
 
 
 # Apple texts must carry no Android wording in any inflection (fi Androidille, cs Androidu, ja Android向け), so
@@ -49,6 +49,14 @@ MARKERS = re.compile(r"\{\{|\}\}|\bTODO\b|\bTRANSLATE\b|\bFIXME\b|\bUNTRANSLATED
 # catches it next to CJK text. Only "Androids" (plural noun) is allowed.
 ANDROID_ALLOWED = {"androids"}
 ANDROID_RE = re.compile(r"(?<![A-Za-z0-9])android\w*", re.I)
+
+
+# Android spelled in other scripts (Latin-boundary matching cannot see them; CJK/Indic/Arabic have no word breaks, so
+# these match as substrings). Only forms in real use; Greek writes the Latin word.
+NATIVE_ANDROID = re.compile("|".join([
+    "андроид", "андроїд", "андроід", "アンドロイド", "안드로이드", "安卓", "安桌", "أندرويد", "اندرويد", "اندروید", "اینڈرائیڈ",
+    "अँड्रॉइड", "अंड्रॉइड", "एंड्रॉइड", "אנדרואיד", "แอนดรอยด์", "ஆண்ட்ராய்டு", "ఆండ్రాయిడ్", "অ্যান্ড্রয়েড",
+    "ანდროიდ", "အန်ဒရွိုက်", "ඇන්ඩ්‍රොයිඩ්", "ആൻഡ്രോയിഡ്", "ಆಂಡ್ರಾಯ್ಡ್", "ਐਂਡਰਾਇਡ", "એન્ડ્રોઇડ"]), re.I)
 
 
 class Banned:
@@ -59,6 +67,9 @@ class Banned:
 
     def search(self, text):
         if self.prefix:
+            m = NATIVE_ANDROID.search(text)
+            if m:
+                return m
             for m in ANDROID_RE.finditer(text):
                 if m.group(0).lower() not in ANDROID_ALLOWED:
                     return m

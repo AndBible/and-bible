@@ -26,7 +26,7 @@ Muistiinpanosi ja tutkimuksesi
 Kuuntele
 
  * Puhesyntetisaattori lukee Raamattua ääneen, mukana uniajastin ja puhekirjanmerkit, jotka muistavat mihin jäit
- * Koti-valikon widgetit Puheelle, kuunteluluettelollesi ja päivän jakeelle sekä lukitusnäytön widgetit iPhonessa
+ * Aloitusnäytön widgetit Puheelle, kuunteluluettelollesi ja päivän jakeelle sekä lukitusnäytön widgetit iPhonessa
 
 Kirjasto omalla kielelläsi
 

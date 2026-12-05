@@ -10,7 +10,7 @@ Hloubkové studium
 
  * Rozdělená okna: porovnávejte překlady a mějte komentář vedle textu, oba se posouvají společně
  * Strongova čísla a morfologie: klepnutím na slovo zobrazíte řeckou či hebrejskou definici a najdete všechny jeho výskyty
- * Křížové odkazy, poznámky pod čarou a komentáře na jedno klepnutí, včetně Treasure of Scripture Knowledge, Matthewa Henryho a Johna Gilla
+ * Křížové odkazy, poznámky pod čarou a komentáře na jedno klepnutí, včetně Treasury of Scripture Knowledge, Matthewa Henryho a Johna Gilla
  * Rychlé fulltextové vyhledávání v jedné či více Biblích; výsledky se otevřou přes text, takže neztratíte své místo
  * Pracovní plochy: mějte oddělené studijní sestavy, každou s vlastními okny a nastavením, a přepínejte mezi nimi jedním klepnutím
 

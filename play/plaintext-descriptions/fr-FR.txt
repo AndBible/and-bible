@@ -10,7 +10,7 @@ Développée par des lecteurs de la Bible, pour des lecteurs de la Bible : un pr
 
  * Fenêtres partagées : comparez les traductions et gardez un commentaire à côté du texte, avec un défilement synchronisé
  * Numéros de Strong et morphologie : touchez un mot pour sa définition grecque ou hébraïque et trouvez toutes ses occurrences
- * Références croisées, notes de bas de page et commentaires à portée de main, dont le Treasure of Scripture Knowledge, Matthew Henry et John Gill
+ * Références croisées, notes de bas de page et commentaires à portée de main, dont le Treasury of Scripture Knowledge, Matthew Henry et John Gill
  * Recherche plein texte rapide dans une ou plusieurs Bibles ; les résultats s'ouvrent par-dessus le texte, vous gardez donc votre place
  * Espaces de travail : gardez des configurations d'étude séparées, chacune avec ses fenêtres et ses réglages, et passez de l'une à l'autre d'une pression
 
