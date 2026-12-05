@@ -145,4 +145,10 @@ testflight:
 	@case "$(DEST)" in ""|upload|export) ;; *) echo "testflight: DEST must be empty, upload or export (got '$(DEST)')" >&2; exit 1;; esac
 	@scripts/release/release-internal.sh --platform ios $(if $(filter export,$(DEST)),--export-only,) $(if $(DRY_RUN),--dry-run,)
 
-.PHONY: bump-version github-release github-release-beta github-release-test tx-push tx-pull fastlane-supply test instrumented-tests install-debug install-prod fdroid-release bundle accrescent accrescent-debug site site-check site-thumbs site-serve push testflight release-internal
+# Render the App Store listing from play/ and validate all store texts for a production release
+# (skill release commits the result; spec 7.1). Exit status is the validator's.
+release-texts:
+	@python3 play/compile_appstore.py
+	@python3 scripts/release/check-store-texts.py --mode production
+
+.PHONY: release-texts bump-version github-release github-release-beta github-release-test tx-push tx-pull fastlane-supply test instrumented-tests install-debug install-prod fdroid-release bundle accrescent accrescent-debug site site-check site-thumbs site-serve push testflight release-internal
