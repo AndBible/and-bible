@@ -460,7 +460,8 @@ jobs:
               try {
                 $sub = Get-MsStoreJson submission get $productId
                 $publishedId = $app.lastPublishedApplicationSubmission.id
-                $isPublished = (-not $sub.id) -or ($sub.id -eq $publishedId)
+                # A submission without an id is unknown, not published: it never skips the publish.
+                $isPublished = $sub.id -and ($sub.id -eq $publishedId)
                 $publishedVersions = @($sub.applicationPackages | Where-Object { $_.fileStatus -ne 'PendingDelete' } | ForEach-Object { $_.version })
                 if ($isPublished -and $publishedVersions -contains $env:MSIX_VERSION) {
                   "already_public=true" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
@@ -614,4 +615,9 @@ jobs:
             sleep 60
           done
           gh release upload "$TAG" release/* --clobber
-          gh release edit "$TAG" --draft=false
+          # A production release is the latest one (not a prerelease: build-apk.yml created it so); every other tag is not.
+          if [[ "$TAG" == production-* ]]; then
+            gh release edit "$TAG" --draft=false --latest
+          else
+            gh release edit "$TAG" --draft=false
+          fi

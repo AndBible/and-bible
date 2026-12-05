@@ -21,7 +21,7 @@ one command with one YubiKey touch (approval: section 2 of the internal release,
 | The maintainer asks for | Sequence (container unless marked host) |
 |---|---|
 | Internal only ("tee release", "julkaise internal") | `make bump-version` if the version is new; `make release-internal`. Host `make github-release-test` or `github-release-beta` only when they say so. |
-| Stable-cycle beta ("nosta betaan", "julkaise beta") | `make bump-version` (with `SUFFIX=` only when the cycle switches back from `-beta`; the bump keeps the current suffix otherwise) -> store texts (below) -> `make release-internal` -> maintainer tests -> host `make github-release-beta COMMIT=<sha>` -> `make release-promote TO=beta`. |
+| Stable-cycle beta ("nosta betaan", "julkaise beta") | `make bump-version` (with `SUFFIX=` only when the cycle switches back from `-beta`; the bump keeps the current suffix otherwise) -> store texts (below; **fix the changelog first**: platform-neutral, 500 characters, no "iPhone"/"Android"; `release-promote` refuses a changelog that breaks either store's rules) -> `make release-internal` -> maintainer tests -> host `make github-release-beta COMMIT=<sha>` -> `make release-promote TO=beta` (before it: fix the changelog if the preflight lists it). |
 | Production ("julkaise tuotantoon", "promote") | `make release-promote TO=production` (the build is on the beta track). Its store texts were committed before the beta; rerun `make release-texts` (and the texts step) only if HEAD changed since. After both stores approve, host `make github-release COMMIT=<sha>`. |
 | First 6.0 launch (both stores at once) | Checklist first (`references/production-checklist.md`). `make release-promote TO=production HOLD=1` -> both reviews approved -> `make release-publish`: it asks whether Play Console shows the release approved and ready; after the confirmation it releases iOS and prints "click Publish in Play Console now" -> the maintainer clicks Publish within minutes -> host `make github-release COMMIT=<sha>`, Windows Store draft, Flathub merge. Managed publishing off afterwards. |
 | Straight to production (urgent fix, skip beta) | Store texts (below) first. The maintainer confirms the exception explicitly, then `make release-promote TO=production FROM=internal`. After approval, host `make github-release COMMIT=<sha>`. Never without that confirmation. |
@@ -63,12 +63,14 @@ preflight and blocks production on any failure.
   `Public AndBible IOS Beta` with "What to Test". Production: Play `production` (completed; `HOLD=1` keeps it unpublished
   under managed publishing); App Store version `6.0.<versionCode>` submitted for review (`HOLD=1` = manual release).
   `HOLD` is only for `TO=production`, and it cannot be combined with `ROLLOUT`. `ROLLOUT` below 1 is a staged rollout
-  (opt-in, for later releases). `SCREENSHOTS=keep` reuses what the store has.
+  (opt-in, for later releases; refused with `TO=beta`). iOS production needs the `6.0.<versionCode>` build in the beta group
+  with state IN_BETA_TESTING (the beta must have been tested); `FROM=internal` skips that check, as it skips the Play beta
+  track. `SCREENSHOTS=keep` reuses what the store has.
 - `make release-publish [PLATFORM=android|ios|both] [ROLLOUT=<f>] [DRY_RUN=1]`:
   - iOS releases an approved version (`PENDING_DEVELOPER_RELEASE` only; otherwise it prints the state and stops).
-  - Android: `ROLLOUT=<f>` raises the production rollout to f (`ROLLOUT=1.0` completes it). Without it, a rollout that a
-    partial promote recorded is raised to 1.0. With neither, nothing changes on Android and the run prints both possible
-    next steps.
+  - Android: `ROLLOUT=<f>` raises the production rollout to f (`ROLLOUT=1.0` completes it). Without it nothing changes on
+    Android: a rollout that a partial promote recorded is only printed as a hint, publish never completes a staged
+    rollout by itself. The run prints both possible next steps.
   - A held Play launch: the run asks whether Play Console shows the release approved and ready. After the confirmation it
     releases iOS and prints "click Publish in Play Console now". The maintainer clicks Publish within minutes.
 - `make release-status [PLATFORM=android|ios|both]`: prints the Play tracks holding the HEAD versionCode and the App
@@ -76,7 +78,9 @@ preflight and blocks production on any failure.
 - The summary of each run has one line per branch (`PASS`, `FAIL`, `SKIPPED`), a `retry:` line for a failed branch and
   the next step. Logs: `.local/release/<versionCode>/promote-<to>/` (or `publish`, `status`). A failed branch is retried
   alone (`PLATFORM=android|ios`), one new ask; failures are in `references/stores.md` section 4.
-- Preflight misses are listed with their fix. A held Play launch needs `PLAY_MANAGED_PUBLISHING=on`, set by the
+- `DRY_RUN=1` needs no secrets mount and no egress: it runs the helpers with `--dry-run`, so their argument checks run.
+- Preflight misses are listed with their fix; for an iOS production promote that includes the App Review contact file,
+  `release_notes.txt` of every App Store locale, `jq` and `ruby`. A held Play launch needs `PLAY_MANAGED_PUBLISHING=on`, set by the
   maintainer after they turned the switch on in Play Console (the API cannot read it).
 
 ### Host lines

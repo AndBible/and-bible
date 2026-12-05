@@ -247,6 +247,8 @@ class WindowsStoreWorkflowTest {
         assertTrue(block.contains("applicationPackages") && block.contains("fileStatus -ne 'PendingDelete'"), block)
         assertTrue(block.contains("-contains \$env:MSIX_VERSION"), "published version is compared with the MSIX version")
         assertTrue(block.contains("lastPublishedApplicationSubmission.id"), "a submission id must be the last published one")
+        assertFalse(block.contains("(-not \$sub.id)"), "a submission without an id is unknown, not provably published")
+        assertTrue(block.contains("\$sub.id -and"), "the id must exist and equal the last published one: $block")
         assertTrue(block.contains("catch"), "any parse failure falls through to the publish")
         assertTrue(step.substring(skip, firstPublish).contains("exit 0"), "the skip exits 0 without publishing")
         assertTrue(step.contains("MSIX_VERSION: \${{ steps.package.outputs.version }}"))
