@@ -135,13 +135,16 @@ class AppSettingsServiceImplTest {
                 net.bible.sharedcore.settings.AppSettingsLabels.forTest(), onNavigate = {},
             )
             fun visible() = controller.state.value.items.single { it.key == key }.visible
-            assertTrue(visible())
+            // The discrete flavour is discrete whatever the preference says, so there the row never shows.
+            val flavourDiscrete = net.bible.service.common.BuildVariant.Appearance.isDiscrete
+            assertEquals(!flavourDiscrete, visible())
             service.setBool("discrete_mode", true)
             assertTrue(CommonUtils.isDiscrete)
             assertFalse(visible())
             assertEquals(setOf("example.org"), service.snapshot.value.trustedLinkDomains)
             service.setBool("discrete_mode", false)
-            assertTrue(visible())
+            assertEquals(!flavourDiscrete, visible())
+            assertEquals(setOf("example.org"), service.snapshot.value.trustedLinkDomains)
         } finally {
             job.cancel()
             prefs.edit().putBoolean("discrete_mode", original).commit()
