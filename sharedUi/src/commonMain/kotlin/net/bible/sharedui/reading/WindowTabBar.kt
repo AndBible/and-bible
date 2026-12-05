@@ -266,8 +266,8 @@ fun WindowTabBar(
     }
 }
 
-/** Fill opacity of the corner dock behind the rail buttons (NORMAL mode only; ink and BW modes are opaque). */
-internal const val RailDockAlpha = 0.9f
+/** Fill opacity of the corner dock behind the rail buttons: fully opaque in every mode (maintainer decision, #4284), so text never shows through. */
+internal const val RailDockAlpha = 1f
 
 /** Opacity of the dock's outline (`outlineVariant`) in the colour modes; ink and BW outlines are solid. */
 internal const val RailDockOutlineAlpha = 0.7f
