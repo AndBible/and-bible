@@ -34,6 +34,7 @@ import com.materialkolor.toColorScheme
 import net.bible.service.common.DisplayColorMode
 import net.bible.sharedcore.reading.isWorkspaceColorSet
 import net.bible.sharedcore.theme.toGrayscaleArgb
+import kotlin.math.roundToInt
 
 private fun grayed(c: Color, mode: DisplayColorMode): Color =
     if (mode == DisplayColorMode.NORMAL) c else Color(toGrayscaleArgb(c.toArgb()))
@@ -155,7 +156,7 @@ internal fun exactWorkspaceScheme(seedArgb: Int, dark: Boolean): ColorScheme {
     val candidates = listOf(
         ToneContrast.darker(seedTone, EXACT_MIN_TONE_RATIO),
         ToneContrast.lighter(seedTone, EXACT_MIN_TONE_RATIO),
-    ).filter { it >= 0.0 }.map { primary.tone(Math.round(it).toInt()) } +
+    ).filter { it >= 0.0 }.map { primary.tone(it.roundToInt()) } +
         listOf(0, 100).map { primary.tone(it) }
     val on = candidates.firstOrNull { ratioOf(it) >= EXACT_MIN_TONE_RATIO } ?: candidates.maxByOrNull(::ratioOf)!!
     return base.copy(primaryContainer = Color(seedArgb), onPrimaryContainer = Color(on))
