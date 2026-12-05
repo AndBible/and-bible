@@ -282,6 +282,14 @@ class AppSettingsServiceImplTest {
         assertTrue(service().snapshot.value.systemColorsAvailable)
     }
 
+    @Test fun exactWorkspaceColorDefaultsOffAndWrites() {
+        val s = service()
+        assertFalse(s.snapshot.value.exactWorkspaceColor)
+        s.setBool("exact_workspace_color", true)
+        assertTrue(s.snapshot.value.exactWorkspaceColor)
+        assertTrue(db.getBoolean("exact_workspace_color", false))
+    }
+
     @Test fun flagsDefaultsChoicesAndSystemBarNotification() {
         flags.isOnyx = true
         val s = service()
@@ -306,7 +314,7 @@ class AppSettingsServiceImplTest {
             "disable_two_step_bookmarking", "double_tap_to_fullscreen", "night_mode_pref3",
             "request_sdcard_permission_pref", "show_errorbox", "show_calculator", "calculator_pin",
             "google_drive_sync", "disable_bible_bookmark_modal_buttons", "disable_gen_bookmark_modal_buttons",
-            "display_color_mode", "use_system_colors", "theme_palette_style", "disable_animations", "disable_click_to_edit",
+            "display_color_mode", "use_system_colors", "exact_workspace_color", "theme_palette_style", "disable_animations", "disable_click_to_edit",
             "font_size_multiplier", "bible_view_swipe_mode", "experimental_features", "notes_content_type",
             "trusted_link_domains",
         )

@@ -144,6 +144,8 @@ interface Strings {
     val prefsToolbarButtonActionTitle: String
     val prefsUseSystemColorsSummary: String
     val prefsUseSystemColorsTitle: String
+    val prefsExactWorkspaceColorSummary: String
+    val prefsExactWorkspaceColorTitle: String
     val prefsVolumeKeysScrollSummary: String
     val prefsVolumeKeysScrollTitle: String
     val readingProgressSettingsSummary: String

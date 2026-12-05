@@ -1,5 +1,6 @@
 package net.bible.sharedcore.settings
 
+import net.bible.sharedcore.platform.EXACT_WORKSPACE_COLOR_KEY
 import net.bible.sharedcore.platform.USE_SYSTEM_COLORS_KEY
 import net.bible.sharedcore.links.TrustedLinkDomains
 import kotlinx.coroutines.CoroutineScope
@@ -261,6 +262,14 @@ class AppSettingsController(
                 checked = s.useSystemColors,
                 visible = s.systemColorsAvailable,
                 iconKey = USE_SYSTEM_COLORS_KEY,
+            ),
+            SettingsItem.SwitchRow(
+                key = EXACT_WORKSPACE_COLOR_KEY,
+                title = labels.exactWorkspaceColorTitle,
+                summary = labels.exactWorkspaceColorSummary,
+                checked = s.exactWorkspaceColor,
+                visible = true,
+                iconKey = EXACT_WORKSPACE_COLOR_KEY,
             ),
             SettingsItem.NavigationRow(
                 key = AppSettingsNav.TEXT_DISPLAY,
