@@ -1,6 +1,6 @@
 - Automatic sync now reports sign-in problems once per failure streak, such as a wrong Nextcloud password or a Google account that needs attention, instead of failing silently ([#4266](https://github.com/AndBible/and-bible/issues/4266), [#4267](https://github.com/AndBible/and-bible/issues/4267))
 - The reading toolbar always uses the theme-derived tone of the workspace colour; the experimental literal toolbar colour option was removed ([#4260](https://github.com/AndBible/and-bible/issues/4260))
-- Slovenian translations added for missing strings (f505caf363)
+- Slovenian translations added for missing strings
 - Windows: the web view no longer goes blank on hybrid-GPU laptops when graphics fall back to OpenGL; the engine picks a usable GPU and logs adapter details ([#4276](https://github.com/AndBible/and-bible/issues/4276))
 - Windows: the graphics engine failure dialog wraps its text so the advice stays on screen ([#4276](https://github.com/AndBible/and-bible/issues/4276))
 - Screen-off sync no longer skips silently; it waits briefly for the network and logs the reason when it skips ([#4272](https://github.com/AndBible/and-bible/issues/4272))
