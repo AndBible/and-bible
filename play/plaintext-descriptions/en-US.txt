@@ -1,6 +1,6 @@
 Bible study on all your devices
 
-"AndBible: Bible Study" is a powerful, easy-to-use Bible study app that works offline. Version 6.0 is one app for your Android phone and tablet, your Apple devices, and your Windows or Linux computer, with your bookmarks and notes in sync between them. A versatile toolkit serving many study styles, from casual reading to in-depth research — more than a reader, a tool for serious personal study.
+"AndBible: Bible Study" is a powerful, easy-to-use Bible study app that works offline. Version 6.0 is one app for your Android phone and tablet, your Mac and other Apple devices, and your Windows or Linux computer, with your bookmarks and notes in sync between them. A versatile toolkit serving many study styles, from casual reading to in-depth research — more than a reader, a tool for serious personal study.
 
 Developed by Bible readers, for Bible readers — a non-profit, open-source community project that is completely free and contains no ads.
 
@@ -8,7 +8,7 @@ Many popular Bible versions are available including KJV, NASB, NET, and others. 
 
 Powerful Bible Study features
 
-The application has many insightful and original features that makes a complex and deep Bible study experience smoother than ever. The most notable features are:
+The application has many insightful and original features that make a complex and deep Bible study experience smoother than ever. The most notable features are:
 
  * Split text views that enable comparing translations and consulting commentaries
  * Workspaces allow multiple Bible study setups with their own settings
@@ -22,30 +22,23 @@ The application has many insightful and original features that makes a complex a
  * Advanced text to speech with speak bookmarks, enabling a smooth Bible listening experience
  * Sync between all your devices: keep workspaces, bookmarks, notes, StudyPads and reading progress in sync through Google Drive, Nextcloud, WebDAV or, on Apple devices, iCloud Drive
  * A renewed interface that looks and works the same on every platform, with search right in the title bar and a searchable settings screen
- * Vast library of documents: Bible translations, theological commentaries, dictionaries, maps, and christian books, totaling over 1500 documents in over 700 languages, legally distributed by Crosswire and other SWORD repositories
+ * Vast library of documents: Bible translations, theological commentaries, dictionaries, maps, and christian books in many languages, legally distributed by Crosswire and other SWORD repositories.
  * Native support for MyBible, MySword and EPUB files enables you to extend your library even more
 
 Let’s make the best Bible app together!
 
-AndBible is an open-source community project. In practice, this means that anyone with suitable skills can, and is encouraged to, contribute to the project by:
-
- * developing new features,
- * testing not-yet-released features,
- * keeping user interface translations up-to-date, and
- * helping to extend the module library by obtaining permissions from copyright holders, or by converting documents to SWORD format.
-
-If you are a professional software engineer or tester, please consider contributing to the project. For more information on how to contribute, please see https://git.io/JUnaj.
+AndBible is a free, open-source community project with no ads. The best way to help it grow is to sponsor its development: https://github.com/sponsors/AndBible
 
 Support by sponsoring development time!
 
 If you don't have time or skills for code contribution, you can support AndBible by sponsoring development time.
 
-See sponsorship options here:: https://shop.andbible.org/
+See sponsorship options: https://shop.andbible.org/
 
 Links
 
  * Homepage: https://andbible.org
  * Like AndBible on Facebook: https://www.facebook.com/AndBible/
  * Our Youtube Channel: https://www.youtube.com/c/AndBible
- * Frequently Asked Questions: https://git.io/JJm8E
+ * Frequently Asked Questions: https://andbible.org/docs/faq/
  * Project page on Github: https://github.com/AndBible/and-bible

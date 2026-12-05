@@ -12,7 +12,7 @@ paragraph_1_3: >
   Many popular Bible versions are available including KJV, NASB, NET, and others. Popular commentaries like Matthew Henry and John Gill are also available.
 subtitle_2: ""
 paragraph_2_1: >-
-  The application has many insightful and original features that makes a complex and deep Bible study experience smoother than ever. The most notable features are:
+  The application has many insightful and original features that make a complex and deep Bible study experience smoother than ever. The most notable features are:
 feature_01: ""
 feature_02: ""
 feature_03: ""
@@ -30,7 +30,6 @@ feature_08: >
 feature_09: >
 # Please add variables marked with curly braces also in your translated, untranslated, in correct places!
 feature_10: >
-  Vast library of documents: Bible translations, theological commentaries, dictionaries, maps, and christian books, totaling over {{total_documents}} documents in over {{total_languages}} languages, legally distributed by Crosswire and other SWORD repositories 
 feature_10_1: >
   Native support for MyBible, MySword and EPUB files enables you to extend your library even more
 feature_11: >
@@ -61,4 +60,4 @@ buy_title: >
 buy_1: >-
   If you don't have time or skills for code contribution, you can support AndBible by sponsoring development time.
 buy_2: >-
-  See sponsorship options here:
+  See sponsorship options

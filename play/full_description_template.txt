@@ -29,13 +29,6 @@
 
 {{paragraph_3_1}}
 
- * {{contr_1}}
- * {{contr_2}}
- * {{contr_3}}
- * {{contr_4}}
-
-{{paragraph_4_1 }}
-
 <b>{{buy_title}}</b>
 
 {{buy_1}}

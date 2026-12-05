@@ -7,8 +7,8 @@ subtitle_1: Bible study on all your devices
 # Please add variables marked with curly braces also in your translation untranslated, in correct places!
 paragraph_1_1: >
   "{{ title }}" is a powerful, easy-to-use Bible study app that works offline. Version 6.0 is one
-  app for your Android phone and tablet, your Apple devices, and your Windows or Linux computer,
-  with your bookmarks and notes in sync between them. A versatile toolkit serving many study
+  app for your Android phone and tablet, your Mac and other Apple devices, and your Windows or
+  Linux computer, with your bookmarks and notes in sync between them. A versatile toolkit serving many study
   styles, from casual reading to in-depth research — more than a reader, a tool for serious
   personal study.
 paragraph_1_2: >
@@ -20,7 +20,7 @@ paragraph_1_3: >
   commentaries like Matthew Henry and John Gill.
 subtitle_2: Powerful Bible Study features
 paragraph_2_1: >
-  The application has many insightful, original features, that makes a complex and deep Bible study
+  The application has many insightful, original features that make a complex and deep Bible study
   experience smoother than ever. The most notable features are as follows:
 feature_01: Split text views that enable comparing translations and consulting commentaries
 feature_02: Workspaces allow multiple Bible study setups with their own settings
@@ -45,8 +45,7 @@ feature_09: >
 # Please add variables marked with curly braces also in your translated, untranslated, in correct places!
 feature_10: >
   Vast library of documents: Bible translations, theological commentaries, dictionaries, maps, and
-  christian books, totaling over {{total_documents}} documents in over {{total_languages}} languages,
-  legally distributed by Crosswire and other SWORD repositories. 
+  christian books in many languages, legally distributed by Crosswire and other SWORD repositories.
 feature_10_1: >
   Native support for MyBible, MySword and EPUB files enables you to extend your library even more.
 feature_11: >
@@ -67,15 +66,8 @@ feature_13: >
   Study Pads for adding notes and Bible references while listening to sermons.
 subtitle_3: Let’s make the best Bible app together!
 paragraph_3_1: >
-  AndBible is an open-source community project. In practice, this means that anyone with
-  suitable skills can, and is encouraged to, contribute to the project by:
-contr_1: developing new features,
-contr_2: testing not-yet-released features,
-contr_3: keeping user interface translations up-to-date, and
-contr_4: helping to extend the module library by obtaining permissions from copyright holders, or by converting documents to SWORD format.
-# Please add variables marked with curly braces also in your translated, untranslated, in correct places!
-paragraph_4_1: If you are a professional software engineer or tester, please consider contributing to
-  the project. For more information on how to contribute, please see {{how_to_contribute_url}}.
+  AndBible is a free, open-source community project with no ads. The best way to help it grow is
+  to sponsor its development: {{sponsor_url}}
 subtitle_4: Links
 # Please add variables marked with curly braces also in your translated, untranslated, in correct places!
 link_1: >
