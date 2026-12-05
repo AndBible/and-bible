@@ -119,6 +119,7 @@ import net.bible.sharedcore.event.Subscriptions
 import net.bible.sharedcore.nav.NavRoutes
 import net.bible.sharedui.currentWorkspaceThemeSeedArgb
 import net.bible.sharedui.theme.themeColorsJson
+import net.bible.sharedcore.platform.resolveExactWorkspaceColor
 import net.bible.sharedcore.platform.resolveUseSystemColors
 import net.bible.service.sword.SwordDocumentFacade
 import net.bible.service.sword.epub.EpubBackend
@@ -1342,6 +1343,7 @@ class BibleView(
             dark = nightMode,
             colorMode = CommonUtils.settings.displayColorMode,
             useSystemColors = CommonUtils.settings.resolveUseSystemColors(),
+            exactWorkspaceColor = CommonUtils.settings.resolveExactWorkspaceColor(),
         ),
         disableClickToEdit = CommonUtils.settings.disableClickToEdit,
         llmConfigured = CommonUtils.settings.llmConfigured,

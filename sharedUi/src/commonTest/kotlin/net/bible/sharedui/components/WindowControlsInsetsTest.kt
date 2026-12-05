@@ -56,4 +56,17 @@ class WindowControlsInsetsTest {
     // could put the bar's buttons under them, so nothing changes.
     @Test fun aTopInsetWithoutASidewaysPlaceIsKept() =
         assertEquals(WindowControlsInsets.None, controls(Edges(28.0), Edges(0.0)))
+
+    private fun unknown(safe: Edges, adapted: Edges) = windowControlsPositionUnknown(
+        safeTop = safe.top, safeLeft = safe.left, safeRight = safe.right,
+        adaptedTop = adapted.top, adaptedLeft = adapted.left, adaptedRight = adapted.right,
+    )
+
+    // The case above: the controls are in the content but nowhere known, so the Mac must keep its top inset.
+    @Test fun controlsWithoutASidewaysPlaceAreOfUnknownPosition() = assertEquals(true, unknown(Edges(28.0), Edges(0.0)))
+
+    @Test fun controlsWithASidewaysPlaceAreKnown() = assertEquals(false, unknown(Edges(28.0), Edges(0.0, left = 78.0)))
+
+    // macOS draws its own title bar outside the app (measured 2026-12-05): the 20 pt top is no controls at all.
+    @Test fun aTopInsetAdaptationLeavesIsNoControls() = assertEquals(false, unknown(Edges(20.0), Edges(20.0)))
 }

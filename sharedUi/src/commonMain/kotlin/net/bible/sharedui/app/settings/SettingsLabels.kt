@@ -64,6 +64,10 @@ fun Strings.appSettingsLabels() = AppSettingsLabels(
 
     useSystemColorsSummary = prefsUseSystemColorsSummary,
 
+    exactWorkspaceColorTitle = prefsExactWorkspaceColorTitle,
+
+    exactWorkspaceColorSummary = prefsExactWorkspaceColorSummary,
+
     localeTitle = prefsInterfaceLocaleTitle,
     localeSummary = prefsInterfaceLocaleSummary,
     disableClickToEditTitle = prefsDisableClickToEditTitle,

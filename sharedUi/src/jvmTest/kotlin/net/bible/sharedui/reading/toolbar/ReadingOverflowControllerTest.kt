@@ -241,9 +241,9 @@ class ReadingOverflowControllerTest {
         assertTrue(items.getValue("autoPinMode").checked, "the row shows pinning, the inverse of the stored autoPin flag")
     }
 
-    @Test fun nightModeRowIsDisabledWhenItCannotBeSwitchedAndClickingItChangesNothing() {
+    @Test fun nightModeRowIsHiddenWhenItCannotBeSwitchedAndAStaleClickChangesNothing() {
         host.switchable = false
-        assertFalse(menu.build().first { it.id == "nightMode" }.enabled)
+        assertTrue(menu.build().none { it.id == "nightMode" }, "no disabled row without explanation (#4283)")
         assertTrue(menu.handle("nightMode"))
         assertTrue(host.calls.isEmpty())
     }

@@ -25,6 +25,7 @@ import net.bible.android.database.IdType
 import net.bible.service.common.DisplayColorMode
 import net.bible.sharedcore.platform.AppEnvironment
 import net.bible.sharedcore.platform.AppSettings
+import net.bible.sharedcore.platform.resolveExactWorkspaceColor
 import net.bible.sharedui.theme.themeColorsJson
 import net.bible.sharedlogic.platform.NightModeState
 import net.bible.android.view.activity.page.screen.readingBackgroundArgb
@@ -131,6 +132,7 @@ class HostDocumentLoaderPlatform(
             // grey-base modes, COLOR_EINK included).
             themeColors = themeColorsJson(
                 workspaceSettings.workspaceColor, night, colorMode,
+                exactWorkspaceColor = s.resolveExactWorkspaceColor(),
             ),
             speakSupported = speakSupported(),
             disableClickToEdit = s.getBoolean("disable_click_to_edit", false),

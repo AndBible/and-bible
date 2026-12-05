@@ -32,8 +32,14 @@ private var current by mutableStateOf(WindowControlsInsets.None)
 @Composable
 internal actual fun platformWindowControls(): WindowControlsInsets = current
 
-/** The window controls' band (points) outside composition, for [MacWindowInsets]; a snapshot state read. */
+/** The window controls' band (points) outside composition, for the `MAC-INSETS` log; a snapshot state read. */
 internal val iosWindowControlsTop: Double get() = current.top
+
+/** Last [windowControlsPositionUnknown] result; [MacWindowInsets] keeps the top inset while it is true. */
+private var positionUnknown by mutableStateOf(false)
+
+/** [positionUnknown] outside composition, for [MacWindowInsets]; a snapshot state read. */
+internal val iosWindowControlsPositionUnknown: Boolean get() = positionUnknown
 
 /**
  * The iOS app on a Mac ("Designed for iPad", macOS 26) gets a top safe-area band for the window controls (traffic
@@ -52,11 +58,13 @@ object IosWindowControls {
         adaptedTop: Double, adaptedLeft: Double, adaptedRight: Double,
     ) {
         val controls = windowControlsInsets(safeTop, safeLeft, safeRight, adaptedTop, adaptedLeft, adaptedRight)
-        if (controls == current) return
+        val unknown = windowControlsPositionUnknown(safeTop, safeLeft, safeRight, adaptedTop, adaptedLeft, adaptedRight)
+        if (controls == current && unknown == positionUnknown) return
         nsLog(
             "WINDOW-CONTROLS safe=($safeTop,$safeLeft,$safeRight) adapted=($adaptedTop,$adaptedLeft,$adaptedRight) " +
-                "-> $controls",
+                "-> $controls positionUnknown=$unknown",
         )
+        positionUnknown = unknown
         // The host's own safe area is not changed by its child's additional insets, so this does not feed back.
         controller.additionalSafeAreaInsets = UIEdgeInsetsMake(-controls.top, 0.0, 0.0, 0.0)
         current = controls

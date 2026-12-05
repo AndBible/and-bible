@@ -102,7 +102,7 @@ The toolbar at the top of the reading screen has these parts, from left to right
     - **Speak**: shows the speak bar. It is shown when the document can be spoken and speech is
         stopped. Long-press it to open the speak settings. See [Speak](speak.md).
     - **Workspaces**: opens the workspace selector.
-- **More options (⋮)** is always shown. Its menu has *Fullscreen*, *Night mode* (see
+- **More options (⋮)** is always shown. Its menu has *Fullscreen*, *Night mode* (only when night mode switching is *Manual*, see
     [Appearance and settings](look_and_feel.md)), *Workspaces*, *Tilt to scroll* (on devices with a motion sensor, so not on Windows and Linux), *Reversed split
     mode* (when several windows are open), *Window pinning*, *Label settings*, *AI Actions*
     (when an AI provider is set up), *Sync now* (when sync is set up; with the [activity section](#background-activity) on, as it is by default, it is the first row there instead of here), the text options you used

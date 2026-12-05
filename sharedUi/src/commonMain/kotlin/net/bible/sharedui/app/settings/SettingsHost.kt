@@ -47,6 +47,7 @@ internal val RECREATE_ON_CHANGE_KEYS = setOf(
     "display_color_mode",
     "discrete_mode",
     net.bible.sharedcore.platform.USE_SYSTEM_COLORS_KEY,
+    net.bible.sharedcore.platform.EXACT_WORKSPACE_COLOR_KEY,
 )
 
 /** The persisted tab of the reading-progress screen (0 = reading, 1 = memorize). */

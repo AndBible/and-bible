@@ -666,6 +666,7 @@ dependencies {
     implementation("de.psdev.slf4j-android-logger:slf4j-android-logger:1.0.5")
 
     testImplementation(libs.snakeyaml) // oracle for YamlToJsonParityTest
+    testImplementation(libs.materialkolor) // Hct/Contrast oracle for AbColorSchemeTest (exact workspace colour)
     testImplementation("org.jdom:jdom2:2.0.6.1")
     testImplementation("jaxen:jaxen:2.0.0")
 

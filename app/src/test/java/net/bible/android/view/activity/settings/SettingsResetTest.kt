@@ -65,6 +65,13 @@ class SettingsResetTest {
         assertEquals(null, CommonUtils.settings.getString("theme_palette_style", null))
     }
 
+    @Test fun resetClearsTheExactWorkspaceColorOption() {
+        assertTrue(SettingsReset.RESET_KEYS.contains("exact_workspace_color"))
+        CommonUtils.settings.setBoolean("exact_workspace_color", true)
+        SettingsReset.performReset()
+        assertFalse(CommonUtils.settings.getBoolean("exact_workspace_color", false))
+    }
+
     @Test fun resetReturnsTheReaderToSystemNightMode() {
         val prefs = CommonUtils.realSharedPreferences
         prefs.edit().putString("night_mode_pref3", "manual").putBoolean("night_mode_pref", true).commit()

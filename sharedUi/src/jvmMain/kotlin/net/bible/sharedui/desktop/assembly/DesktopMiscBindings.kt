@@ -111,6 +111,20 @@ class DesktopNightModeAdapter(private val state: net.bible.sharedlogic.platform.
     override fun observeChanges(onChange: () -> Unit): () -> Unit = state.observeChanges(onChange)
 }
 
+/**
+ * The system light/dark appearance the night mode's "system" choice follows (#4283): skiko's native read (Windows: the
+ * `AppsUseLightTheme` registry value; macOS: the effective appearance), polled for changes. Linux has no reliable
+ * answer from skiko, so it stays light there, as before.
+ */
+internal fun desktopSystemAppearance(os: String): net.bible.sharedlogic.platform.desktop.misc.DesktopSystemAppearance =
+    if (os.startsWith("Windows", ignoreCase = true) || os.startsWith("Mac", ignoreCase = true)) {
+        net.bible.sharedlogic.platform.desktop.misc.PollingSystemAppearance(
+            read = { org.jetbrains.skiko.currentSystemTheme == org.jetbrains.skiko.SystemTheme.DARK },
+        )
+    } else {
+        net.bible.sharedlogic.platform.desktop.misc.DesktopSystemAppearance.None
+    }
+
 // --- speak: text to speech is dropped on desktop; these bindings exist because common code resolves them.
 
 /** No speech engine: every call is ignored, language support is reported as missing. */
@@ -184,7 +198,9 @@ fun desktopMiscModule(
             single<DesktopBetaUpdateSetting> { (get<DesktopUpdateCheckSetting>() as DesktopUpdatePrompts).offerBeta }
         }
     }
-    single<DesktopNightModeSource> { DesktopNightModeAdapter(net.bible.sharedlogic.platform.desktop.misc.DesktopNightModeState(get())) }
+    single<DesktopNightModeSource> {
+        DesktopNightModeAdapter(net.bible.sharedlogic.platform.desktop.misc.DesktopNightModeState(get(), desktopSystemAppearance(os)))
+    }
     single<NightModeState> { get<DesktopNightModeSource>() }
     single<NotificationPermission> { net.bible.sharedui.desktop.misc.DesktopNotificationPermission() }
     single<SystemScreens> { net.bible.sharedui.desktop.misc.DesktopSystemScreens() }

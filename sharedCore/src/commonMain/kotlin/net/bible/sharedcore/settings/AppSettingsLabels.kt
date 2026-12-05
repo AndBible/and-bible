@@ -62,6 +62,8 @@ data class AppSettingsLabels(
     // Display
     val useSystemColorsTitle: String,
     val useSystemColorsSummary: String,
+    val exactWorkspaceColorTitle: String,
+    val exactWorkspaceColorSummary: String,
     val localeTitle: String,
     val localeSummary: String,
     val disableClickToEditTitle: String,
@@ -190,6 +192,8 @@ data class AppSettingsLabels(
 
             useSystemColorsTitle = "Use system colors (Material You)",
             useSystemColorsSummary = "Follow the colors of your wallpaper. A workspace color and the e-ink color modes still take precedence.",
+            exactWorkspaceColorTitle = "Use the exact workspace color",
+            exactWorkspaceColorSummary = "The reading toolbar and the active window buttons show your workspace color exactly as chosen, instead of a softer tone derived from it.",
             localeTitle = "Language",
             localeSummary = "App display language",
             disableClickToEditTitle = "Disable click to edit notes",

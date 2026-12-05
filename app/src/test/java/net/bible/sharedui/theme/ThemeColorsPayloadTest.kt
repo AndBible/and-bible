@@ -104,4 +104,24 @@ class ThemeColorsPayloadTest {
             }
         }
     }
+
+    /** #4260: the exact-colour flag reaches the BibleView payload, so Vue chrome matches Compose. */
+    @Test
+    fun `exact workspace colour ships the seed as primaryContainer`() {
+        val white = 0xFFFFFFFF.toInt()
+        val light = themeColorsJson(white, dark = false, colorMode = DisplayColorMode.NORMAL, exactWorkspaceColor = true)
+        assertTrue(light, light.contains("\"primaryContainer\":\"#FFFFFF\""))
+        val dark = themeColorsJson(white, dark = true, colorMode = DisplayColorMode.NORMAL, exactWorkspaceColor = true)
+        assertTrue(dark, dark.contains("\"primaryContainer\":\"#FFFFFF\""))
+        // Off: the derived (non-white in dark) container, unchanged.
+        val off = themeColorsJson(white, dark = true, colorMode = DisplayColorMode.NORMAL)
+        assertTrue(off, !off.contains("\"primaryContainer\":\"#FFFFFF\""))
+    }
+
+    @Test
+    fun `exact workspace colour still ships null in grey-base modes`() {
+        for (mode in listOf(DisplayColorMode.BW, DisplayColorMode.MONOCHROME, DisplayColorMode.COLOR_EINK)) {
+            assertEquals("$mode", "null", themeColorsJson(ORANGE, false, mode, exactWorkspaceColor = true))
+        }
+    }
 }

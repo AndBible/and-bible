@@ -179,4 +179,26 @@ class WorkspaceThemeGoldenTest {
     @Config(sdk = [TEST_SDK], application = android.app.Application::class, qualifiers = "land")
     fun toolbar_derived_nocolor_dark() =
         captureGolden("WorkspaceTheme", "toolbar_derived_nocolor", GoldenMode.DARK, content = toolbarNoColorScreen(dark = true))
+
+    // --- Exact workspace colour (#4260): a white seed with the setting on ------------------------------
+
+    private fun toolbarExactWhiteScreen(dark: Boolean): @Composable () -> Unit = {
+        AbTheme(seedArgb = 0xFFFFFFFF.toInt(), darkTheme = dark, disableAnimations = true, exactWorkspaceColor = true) {
+            ReadingToolbar(
+                state = toolbarState,
+                icons = icons(),
+                callbacks = noopCallbacks,
+            )
+        }
+    }
+
+    @Test
+    @Config(sdk = [TEST_SDK], application = android.app.Application::class, qualifiers = "land")
+    fun toolbar_exact_white_light() =
+        captureGolden("WorkspaceTheme", "toolbar_exact_white", EDGE_MODE, content = toolbarExactWhiteScreen(dark = false))
+
+    @Test
+    @Config(sdk = [TEST_SDK], application = android.app.Application::class, qualifiers = "land")
+    fun toolbar_exact_white_dark() =
+        captureGolden("WorkspaceTheme", "toolbar_exact_white", GoldenMode.DARK, content = toolbarExactWhiteScreen(dark = true))
 }

@@ -2,7 +2,9 @@ package net.bible.sharedui.theme
 
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.toArgb
+import com.materialkolor.hct.Hct
 import net.bible.service.common.DisplayColorMode
 import net.bible.sharedcore.reading.DEFAULT_WORKSPACE_COLOR_ARGB
 import org.junit.Assert.assertEquals
@@ -145,6 +147,100 @@ class AbColorSchemeTest {
             "a seeded NORMAL scheme must contain coloured roles",
             roles.any { (_, argb) -> !isGrey(argb) },
         )
+    }
+
+    private val exactSeeds = listOf(0xFFFFFFFF, 0xFF000000, 0xFF808080, 0xFFEEEEEE, 0xFF1565C0, 0xFFFF8000).map { it.toInt() }
+    private val achromaticSeeds = listOf(0xFFFFFFFF, 0xFF000000, 0xFF808080, 0xFFEEEEEE).map { it.toInt() }
+    private fun exact(seed: Int?, dark: Boolean, mode: DisplayColorMode = DisplayColorMode.NORMAL) =
+        abColorScheme(seed, dark, mode, exactWorkspaceColor = true)
+
+    @Test
+    fun `exact scheme makes primaryContainer the seed in light and dark`() {
+        for (dark in listOf(false, true)) for (seed in exactSeeds) {
+            assertEquals("dark=$dark seed=#%08X".format(seed), seed, exact(seed, dark).primaryContainer.toArgb())
+        }
+    }
+
+    @Test
+    fun `exact scheme text on the container reaches 4_5 to 1 by tone`() {
+        for (dark in listOf(false, true)) for (seed in exactSeeds) {
+            val on = exact(seed, dark).onPrimaryContainer.toArgb()
+            val ratio = com.materialkolor.contrast.Contrast.ratioOfTones(Hct.fromInt(on).tone, Hct.fromInt(seed).tone)
+            assertTrue("dark=$dark seed=#%08X ratio=$ratio".format(seed), ratio >= 4.5)
+        }
+    }
+
+    @Test
+    fun `exact scheme document title at 75 percent alpha stays AA readable over the container`() {
+        val seeds = exactSeeds + listOf(0xFFFFE4E1, 0xFFE6F2FF, 0xFFFFFF00, 0xFFD50000, 0xFF2E7D32, 0xFF9E9E9E, 0xFF555555).map { it.toInt() }
+        for (dark in listOf(false, true)) for (seed in seeds) {
+            val scheme = exact(seed, dark)
+            val container = scheme.primaryContainer
+            val title = readableSecondaryColor(scheme.onPrimaryContainer, container, 0.75f)
+            val blended = title.compositeOver(container)
+            val ratio = wcagRatio(blended, container)
+            assertTrue("dark=$dark seed=#%08X title ratio=$ratio".format(seed), ratio >= 4.5)
+            val icons = wcagRatio(scheme.onPrimaryContainer, container)
+            assertTrue("dark=$dark seed=#%08X icon ratio=$icons".format(seed), icons >= 4.5)
+        }
+    }
+
+    @Test
+    fun `exact scheme prefers strong contrast over the bare 4_5 minimum`() {
+        // White seed used to get #777777 (barely 4.5 by tone, ~2.8 once the title is at 75 % alpha).
+        for ((seed, dark) in listOf(WHITE to false, 0xFFEEEEEE.toInt() to false, BLACK to true)) {
+            val s = exact(seed, dark)
+            val r = wcagRatio(s.onPrimaryContainer, s.primaryContainer)
+            assertTrue("seed=#%08X dark=$dark ratio=$r".format(seed, dark), r >= 7.0)
+        }
+    }
+
+    @Test
+    fun `readableSecondaryColor leaves an already readable alpha alone`() {
+        val c = readableSecondaryColor(Color.Black, Color.White, 0.75f)
+        assertEquals(0.75f, c.alpha, 0.001f)
+    }
+
+    @Test
+    fun `exact scheme keeps achromatic seeds achromatic in every role`() {
+        for (dark in listOf(false, true)) for (seed in achromaticSeeds) {
+            // The error roles come from Material's fixed red error palette, not the seed.
+            allRolesOf(exact(seed, dark)).filter { it.first != "scrim" && !it.first.contains("rror") }.forEach { (name, argb) ->
+                // Not HCT chroma: a pure grey already measures 1.3-2.9 there (CAM16), so use the RGB spread.
+                assertTrue("dark=$dark seed=#%08X $name was #%08X".format(seed, argb), rgbSpread(argb) <= 1)
+            }
+        }
+    }
+
+    @Test
+    fun `flag off is the unchanged default derivation`() {
+        for (dark in listOf(false, true)) for (seed in exactSeeds) {
+            assertEquals(
+                abColorScheme(seed, dark, DisplayColorMode.NORMAL).toString(),
+                abColorScheme(seed, dark, DisplayColorMode.NORMAL, exactWorkspaceColor = false).toString(),
+            )
+        }
+    }
+
+    @Test
+    fun `flag on without a workspace colour changes nothing`() {
+        for (dark in listOf(false, true)) for (seed in listOf(null, DEFAULT_WORKSPACE_COLOR_ARGB)) {
+            assertEquals(
+                abColorScheme(seed, dark, DisplayColorMode.NORMAL).toString(),
+                exact(seed, dark).toString(),
+            )
+        }
+    }
+
+    @Test
+    fun `flag is ignored in BW MONOCHROME and COLOR_EINK`() {
+        for (dark in listOf(false, true)) for (mode in listOf(DisplayColorMode.BW, DisplayColorMode.MONOCHROME, DisplayColorMode.COLOR_EINK)) {
+            assertEquals(
+                "mode=$mode dark=$dark",
+                abColorScheme(WHITE, dark, mode).toString(),
+                exact(WHITE, dark, mode).toString(),
+            )
+        }
     }
 }
 
