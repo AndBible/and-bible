@@ -45,6 +45,7 @@ import net.bible.sharedcore.bibleview.BibleViewJsChannel
 import net.bible.sharedcore.event.Subscriptions
 import net.bible.sharedcore.log.nsLog
 import net.bible.sharedcore.platform.AppSettings
+import net.bible.sharedcore.platform.EXACT_WORKSPACE_COLOR_KEY
 import net.bible.sharedlogic.platform.NightModeState
 import net.bible.sharedui.app.ports.ExternalLinks
 import net.bible.sharedui.reading.bridge.ReadingBridge
@@ -492,7 +493,10 @@ class HostNightModeObserver(
         settings != null && (DisplayColorMode.fromValue(settings.getString("display_color_mode", null)) ?: DisplayColorMode.NORMAL) != DisplayColorMode.NORMAL
 
     private fun readModes(): List<Any?> =
-        listOf(settings?.getString("display_color_mode", null), settings?.getBoolean("disable_animations", false))
+        listOf(
+            settings?.getString("display_color_mode", null), settings?.getBoolean("disable_animations", false),
+            settings?.getBoolean(EXACT_WORKSPACE_COLOR_KEY, false),
+        )
 
     /** Re-reads the modes; returns the current night value. */
     fun refresh(): Boolean {
@@ -537,7 +541,7 @@ class HostNightModeObserver(
 
     private companion object {
         /** The [AppSettings] keys whose writes change a display mode. */
-        val DISPLAY_MODE_KEYS = setOf("display_color_mode", "disable_animations")
+        val DISPLAY_MODE_KEYS = setOf("display_color_mode", "disable_animations", EXACT_WORKSPACE_COLOR_KEY)
     }
 }
 
