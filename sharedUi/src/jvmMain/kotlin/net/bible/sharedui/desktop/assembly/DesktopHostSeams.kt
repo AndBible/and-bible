@@ -73,8 +73,8 @@ interface DesktopFileShare {
  * [observeChanges] calls back (any thread) whenever [nightMode] or [manual] may have changed, so the reading panes
  * re-send their config; a system-appearance source fires it too.
  *
- * Owner: plan D3d, bound in `DesktopMiscBindings` (it adds the OS appearance). Default = today's behaviour:
- * `DesktopNightModeStub` over the device settings' two night-mode keys, "system" meaning light.
+ * Bound in `DesktopMiscBindings`: the device settings' two night-mode keys, "system" following the OS appearance
+ * (`desktopSystemAppearance`; #4283).
  */
 interface DesktopNightModeSource : NightModeState {
     val manual: Boolean

@@ -353,6 +353,8 @@ class NightModePreference(private val refreshIfNightModeChange: () -> Unit) : Re
             }
         }
     override val enabled: Boolean get() = ScreenSettings.manualMode
+    /** Only in manual mode: otherwise the system or light sensor decides, and a greyed-out row would not say why (#4283). */
+    override val visible: Boolean get() = ScreenSettings.manualMode
 }
 
 class MyNotesPreference (settings: SettingsBundle) : Preference(settings, TextDisplaySettings.Types.MYNOTES) {
