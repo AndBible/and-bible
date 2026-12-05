@@ -136,6 +136,25 @@ class FlathubWorkflowTest {
     }
 
     @Test
+    fun aRerunWithNothingToCommitSucceeds() {
+        val step = updateStep
+        val check = step.indexOf("git diff --cached --quiet")
+        assertTrue(check > step.indexOf("git add -A"), "staged changes are checked after git add")
+        assertTrue(check < step.indexOf("git commit"), "...and before the commit")
+        val branch = step.substring(check, step.indexOf("git commit"))
+        assertTrue(branch.contains("already up to date") && branch.contains("exit 0"), branch)
+    }
+
+    @Test
+    fun theWaitingJobIsApprovedByTheReleaseScript() {
+        // The job uses the approval-gated environment but only asks after the flatpak build, so the host script must approve it later.
+        val script = File("../scripts/github-release.sh").readText()
+        assertTrue(script.contains("approve_flathub_deployment()"), "a dedicated approval function exists")
+        assertTrue(script.contains("select(.name == \"flathub-update\")"), "it follows the flathub-update job")
+        assertTrue(Regex("(?s)beta-\\*\\|production-\\*\\).*?approve_flathub_deployment \"\\\$TAG_NAME\"").containsMatchIn(script), "started for release tags")
+    }
+
+    @Test
     fun releaseAssetsAndOthersDoNotDependOnFlathub() {
         assertTrue(jobNames.contains("flathub-update") && jobNames.contains("release-assets"), "jobs: $jobNames")
         jobNames.filter { it != "flathub-update" }.forEach { name ->

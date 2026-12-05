@@ -249,13 +249,14 @@ test_store_line_already_published_by_beta() {
     grep -q 'Store: production version already public (published by' "$REAL_REPO/scripts/github-release.sh" || return "$(fail "Store line missing")"
 }
 
-# report_flathub_result run with a stub gh: $1 = job state ("completed success"), $2 = what `gh pr list` prints.
+# report_flathub_result run with a stub gh: $1 = job state ("completed success"), $2 = the JSON `gh pr list --json` would
+# return; the stub runs the caller's --jq filter over it with the real jq, as gh does (an empty list is `[]`).
 flathub_report() {
     cat > "$T/gh-flathub" <<EOS
 #!/usr/bin/env bash
 case "\$1" in
     api) case "\$*" in *"/jobs"*) echo "$1" ;; *) echo 4242 ;; esac ;;
-    pr) echo "$2" ;;
+    pr) while [ \$# -gt 0 ]; do [ "\$1" = --jq ] && { echo '$2' | jq -r "\$2"; break; }; shift; done ;;
 esac
 EOS
     chmod +x "$T/gh-flathub"
@@ -264,21 +265,67 @@ EOS
       report_flathub_result "$3" abc 2026-01-01T00:00:00Z 5 1 )
 }
 test_flathub_line_prints_pr_and_channel() {
-    flathub_report "completed success" "https://github.com/flathub/org.andbible.AndBible/pull/7 OPEN true" production-101 > "$T/out" 2>&1; rc=$?
+    flathub_report "completed success" '[{"url":"https://github.com/flathub/org.andbible.AndBible/pull/7","state":"OPEN","autoMergeRequest":{"mergeMethod":"SQUASH"}}]' production-101 > "$T/out" 2>&1; rc=$?
     [ $rc -eq 0 ] || return "$(fail "rc $rc")"
     grep -qx 'Flathub: https://github.com/flathub/org.andbible.AndBible/pull/7 (stable)' "$T/out" || return "$(fail "line: $(cat "$T/out")")"
     grep -q 'auto-merge is not enabled' "$T/out" && return "$(fail "merge hint with auto-merge on")"
-    flathub_report "completed success" "https://x/pull/8 OPEN false" beta-101 > "$T/out" 2>&1
+    flathub_report "completed success" '[{"url":"https://x/pull/8","state":"OPEN","autoMergeRequest":null}]' beta-101 > "$T/out" 2>&1
     grep -qx 'Flathub: https://x/pull/8 (beta)' "$T/out" && grep -q 'merge the pull request by hand' "$T/out" || return "$(fail "beta/manual: $(cat "$T/out")")"
 }
 test_flathub_job_failure_is_a_warning_with_rc_0() {
-    flathub_report "completed failure" "" production-101 > "$T/out" 2>&1; rc=$?
+    flathub_report "completed failure" '[]' production-101 > "$T/out" 2>&1; rc=$?
     [ $rc -eq 0 ] || return "$(fail "rc $rc")"
     grep -q "WARNING: Flathub: the flathub-update job ended 'failure'" "$T/out" || return "$(fail "no warning: $(cat "$T/out")")"
-    flathub_report "completed success" "" production-101 > "$T/out" 2>&1; rc=$?
+    # An empty pull request list is `[]`: the warning branch must be reachable (no "null null false" line).
+    flathub_report "completed success" '[]' production-101 > "$T/out" 2>&1; rc=$?
     [ $rc -eq 0 ] && grep -q 'no pull request update-production-101' "$T/out" || return "$(fail "missing PR: $(cat "$T/out")")"
-    flathub_report "completed success" "x" test-5 > "$T/out" 2>&1
+    grep -q '^Flathub: ' "$T/out" && return "$(fail "printed a Flathub line for no PR: $(cat "$T/out")")"
+    flathub_report "completed success" '[]' test-5 > "$T/out" 2>&1
     [ ! -s "$T/out" ] || return "$(fail "test tag printed: $(cat "$T/out")")"
+}
+
+# approve_flathub_deployment with a stub gh. $1 = job states returned by successive polls (newline separated, the last
+# one repeats), $2 = pending_deployments line. POSTs are logged to $T/fh-posts.
+flathub_approve() {
+    printf '%b\n' "$1" > "$T/fh-states"; : > "$T/fh-posts"
+    cat > "$T/gh-fh" <<EOS
+#!/usr/bin/env bash
+case "\$*" in
+    *"--method POST"*) echo "\$*" >> "$T/fh-posts" ;;
+    *"/pending_deployments"*) echo "$2" ;;
+    *"/jobs"*) n=\$(wc -l < "$T/fh-states"); line=\$(head -n 1 "$T/fh-states"); [ "\$n" -gt 1 ] && sed -i 1d "$T/fh-states"; echo "\$line" ;;
+    *"/actions/runs/4242"*) echo "\${FH_RUN_STATUS:-in_progress}" ;;
+    *) echo 4242 ;;
+esac
+EOS
+    chmod +x "$T/gh-fh"
+    ( eval "$(sed -n '/^approve_flathub_deployment() (/,/^)$/p' "$REAL_REPO/scripts/github-release.sh")"
+      gh() { "$T/gh-fh" "$@"; }
+      approve_flathub_deployment "${3:-production-101}" abc 2026-01-01T00:00:00Z 5 1 )
+}
+test_flathub_approval_after_the_job_starts_waiting() {
+    # The job asks for approval only after flatpak: not waiting yet, then waiting, then running.
+    flathub_approve "\nwaiting null\nwaiting null\nin_progress null" "77 true" > "$T/out" 2>&1; rc=$?
+    [ $rc -eq 0 ] || return "$(fail "rc $rc: $(cat "$T/out")")"
+    [ "$(grep -c 'environment_ids\[\]=77' "$T/fh-posts")" -ge 1 ] || return "$(fail "no approval POST: $(cat "$T/fh-posts") out: $(cat "$T/out")")"
+    grep -q 'state=approved' "$T/fh-posts" || return "$(fail "not approved: $(cat "$T/fh-posts")")"
+    grep -q 'Flathub deployment approved' "$T/out" || return "$(fail "no line: $(cat "$T/out")")"
+}
+test_flathub_approval_not_needed_and_other_tags() {
+    flathub_approve "in_progress null" "77 true" > "$T/out" 2>&1; rc=$?
+    [ $rc -eq 0 ] && [ ! -s "$T/fh-posts" ] || return "$(fail "posted for a running job: $(cat "$T/fh-posts")")"
+    flathub_approve "waiting null" "77 true" test-5 > "$T/out" 2>&1; rc=$?
+    [ $rc -eq 0 ] && [ ! -s "$T/fh-posts" ] && [ ! -s "$T/out" ] || return "$(fail "test tag acted")"
+}
+test_flathub_approval_warns_when_run_ends_or_user_cannot_approve() {
+    FH_RUN_STATUS=completed flathub_approve "" "77 true" > "$T/out" 2>&1; rc=$?
+    [ $rc -eq 1 ] && grep -q 'ended without a flathub-update approval' "$T/out" || return "$(fail "run ended: rc $rc $(cat "$T/out")")"
+    flathub_approve "waiting null" "77 false" > "$T/out" 2>&1; rc=$?
+    [ $rc -eq 1 ] && [ ! -s "$T/fh-posts" ] && grep -q 'cannot give' "$T/out" && grep -q 'not approved within' "$T/out" || return "$(fail "cannot approve: rc $rc $(cat "$T/out")")"
+}
+test_flathub_waiter_is_started_for_release_tags_only() {
+    grep -q 'approve_flathub_deployment "\$TAG_NAME"' "$REAL_REPO/scripts/github-release.sh" || return "$(fail "waiter not started")"
+    sed -n '/^FLATHUB_WAITER_PID=""/,/^fi$/p;/FLATHUB_WAITER_PID=\$!/p' "$REAL_REPO/scripts/github-release.sh" | grep -q 'beta-\*|production-\*' || return "$(fail "tag filter")"
 }
 
 for t in $(declare -F | awk '{print $3}' | grep '^test_'); do

@@ -503,7 +503,8 @@ jobs:
   # tag `master`. Only after the `flatpak` job built exactly this commit offline, and only for pushed beta-*/production-*
   # tags: never for test-* tags, pull requests or manual runs. A separate job so that only the last step sees the Flathub
   # token of the "And Bible Builds" environment, and nothing waits for it: a Flathub failure leaves the GitHub release
-  # intact. A missing token fails the step; it never skips. Docs: docs/desktop-release.md, "Flathub".
+  # intact. The environment's approval is given by scripts/github-release.sh (the job asks only after the flatpak
+  # build). A missing token fails the step; it never skips. Docs: docs/desktop-release.md, "Flathub".
   flathub-update:
     if: github.event_name == 'push' && github.ref_type == 'tag' && (startsWith(github.ref_name, 'beta-') || startsWith(github.ref_name, 'production-'))
     needs: flatpak
@@ -540,6 +541,10 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -B "$branch"
           git add -A
+          if git diff --cached --quiet; then
+            echo "The Flathub repository is already up to date for $REF_NAME; nothing to do."
+            exit 0
+          fi
           git commit -m "Update to $REF_NAME"
           # A re-run replaces its own branch.
           git push --force origin "$branch"

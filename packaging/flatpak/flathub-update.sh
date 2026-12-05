@@ -7,7 +7,9 @@
 #   <tag>     beta-<n> or production-<n>
 #   <commit>  the full 40-character SHA the tag points at
 # Env (tests): PACKAGING_DIR (source of the files, default: this script's directory).
-# Exit: 0 done; 1 the manifest has no single application git source (nothing is copied); 2 bad arguments.
+# Env: FLATHUB_ALLOW_NO_GITLINKS=1 keeps the jsword/kdom pins when the commit is unknown inside a git work tree.
+# Exit: 0 done; 1 the manifest has no single application git source or a gitlink is missing in a git work tree
+#       (nothing is copied); 2 bad arguments.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -25,13 +27,20 @@ for f in "$MANIFEST" "${FILES[@]}"; do
 done
 
 # The submodule sources must match the gitlinks of the released commit, not the commits last written into the manifest.
-# Available when this runs in a checkout of the repository that holds the commit; otherwise the manifest's pins stay.
+# Fails closed: inside a git work tree (the CI job) a missing commit or gitlink is an error. Only a copy of this directory
+# outside any repository (tests, a manual run) keeps the manifest's pins, with a note; FLATHUB_ALLOW_NO_GITLINKS=1
+# allows that explicitly inside a repository too.
+IN_REPO=false
+git -C "$SRC" rev-parse --is-inside-work-tree > /dev/null 2>&1 && IN_REPO=true
 GITLINKS=""
 for name in jsword kdom; do
     if link=$(git -C "$SRC" rev-parse --verify -q "$COMMIT:$name" 2>/dev/null) && [[ "$link" =~ ^[0-9a-f]{40}$ ]]; then
         GITLINKS+="$name=$link "
+    elif [[ "$IN_REPO" == true && "${FLATHUB_ALLOW_NO_GITLINKS:-}" != 1 ]]; then
+        echo "ERROR: no gitlink for $name at $COMMIT in this repository; refusing to keep a possibly stale pin." >&2
+        exit 1
     else
-        echo "Note: no gitlink for $name at $COMMIT here; its pin in the manifest is kept." >&2
+        echo "Note: not in a git repository holding $COMMIT; the $name pin of the manifest is kept." >&2
     fi
 done
 
