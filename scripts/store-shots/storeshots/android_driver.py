@@ -191,6 +191,23 @@ def node_bounds(xml: str, text_re: str) -> tuple[int, int, int, int]:
     raise NodeNotFound(f"no node matching {text_re!r}")
 
 
+def dismiss_notices(dev: Device, xml: str) -> bool:
+    """Taps away the beta notice (debug builds) or the release notice (`-PvideoLook=true` builds) when one
+    shows in `xml`; True when it tapped."""
+    try:
+        dev.tap(*find_node(xml, text=UI_TEXT["beta_dismiss"]))
+        return True
+    except NodeNotFound:
+        pass
+    try:
+        # The release notice: its "Don't show again" is a checkbox; its text button "Close" closes it.
+        find_node(xml, text=UI_TEXT["release_dismiss"])
+        dev.tap(*find_node(xml, text=UI_TEXT["close"]))
+        return True
+    except NodeNotFound:
+        return False
+
+
 def open_app(dev: Device) -> None:
     """Launch and wait until the reading toolbar shows with no dialog over it in two dumps 3 s apart (the beta
     notice of debug builds, or the release notice of a `-PvideoLook=true` build, appears a moment after the
@@ -200,20 +217,7 @@ def open_app(dev: Device) -> None:
     calm = 0
     while time.monotonic() < end:
         xml = dev.dump()
-        dismissed = False
-        try:
-            dev.tap(*find_node(xml, text=UI_TEXT["beta_dismiss"]))
-            dismissed = True
-        except NodeNotFound:
-            pass
-        try:
-            # The release notice: its "Don't show again" is a checkbox; its text button "Close" closes it.
-            find_node(xml, text=UI_TEXT["release_dismiss"])
-            dev.tap(*find_node(xml, text=UI_TEXT["close"]))
-            dismissed = True
-        except NodeNotFound:
-            pass
-        if dismissed:
+        if dismiss_notices(dev, xml):
             calm = 0
             time.sleep(1.5)
             continue
@@ -228,10 +232,37 @@ def open_app(dev: Device) -> None:
     raise NodeNotFound("reading toolbar did not appear")
 
 
+def open_options_menu(dev: Device, timeout: float = 30) -> None:
+    """Taps the toolbar's More options; a notice that opened late (after open_app saw a calm screen) is
+    dismissed first."""
+    end = time.monotonic() + timeout
+    while time.monotonic() < end:
+        xml = dev.dump()
+        if dismiss_notices(dev, xml):
+            time.sleep(1.5)
+            continue
+        try:
+            dev.tap(*find_node(xml, desc=UI_TEXT["more_options"]))
+            return
+        except NodeNotFound:
+            time.sleep(1)
+    raise NodeNotFound(f"timeout after {timeout}s: no node with {{'desc': {UI_TEXT['more_options']!r}}}")
+
+
+def _screen_size(xml: str) -> tuple[int, int]:
+    import xml.etree.ElementTree as ET
+    first = next(ET.fromstring(xml.encode()).iter("node"))
+    x1, y1, x2, y2 = map(int, re.findall(r"-?\d+", first.attrib["bounds"]))
+    return x2 - x1, y2 - y1
+
+
 def switch_workspace(dev: Device, name: str) -> None:
-    dev.tap_node(desc=UI_TEXT["more_options"])
+    """Opens the Workspaces sheet and taps `name`. A short sheet (a landscape 7" tablet shows four rows) is
+    scrolled up by dragging inside its lower half until the row shows."""
+    open_options_menu(dev)
     dev.tap_node(text_re=UI_TEXT["workspaces_entry"])
-    end = time.monotonic() + 20
+    end = time.monotonic() + 30
+    swipes = 0
     while time.monotonic() < end:
         xml = dev.dump()
         try:
@@ -246,7 +277,12 @@ def switch_workspace(dev: Device, name: str) -> None:
             time.sleep(1)
             return
         except NodeNotFound:
-            time.sleep(1)
+            pass
+        if swipes < 6:
+            w, h = _screen_size(xml)
+            dev.shell(f"input swipe {w // 2} {round(h * 0.88)} {w // 2} {round(h * 0.6)} 400")
+            swipes += 1
+        time.sleep(1)
     raise NodeNotFound(f"workspace {name!r} not in the Workspaces sheet")
 
 
@@ -285,7 +321,7 @@ def perform(dev: Device, content: Content, action: str, arg: str | None) -> None
         xml = dev.dump()
         dev.tap(*find_node(xml, text_re=r".*\d+:\d+"))
     elif action == "workspaces":
-        dev.tap_node(desc=UI_TEXT["more_options"])
+        open_options_menu(dev)
         dev.tap_node(text_re=UI_TEXT["workspaces_entry"])
     elif action == "search":
         dev.tap_node(desc=UI_TEXT["menu"])
