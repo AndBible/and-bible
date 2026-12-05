@@ -22,8 +22,10 @@ import androidx.annotation.VisibleForTesting
 import net.bible.sharedcore.log.Log
 import debounce
 import net.bible.android.control.PassageChangeMediator
+import net.bible.android.common.toV11n
 import net.bible.android.control.page.CurrentPage
 import net.bible.android.control.page.DocumentCategory
+import net.bible.android.control.page.VersePage
 import net.bible.sharedlogic.platform.NightModeState
 import kotlinx.atomicfu.locks.reentrantLock
 import kotlinx.atomicfu.locks.withLock
@@ -98,7 +100,7 @@ class WindowSync(private val windowRepository: WindowRepository) {
                 val inactiveWindowKey = inactivePage.singleKey
                 var inactiveUpdated = false
 
-                if (inactiveWindow.isSynchronised) {
+                if (inactiveWindow.isSynchronised && !windowLacksBook(inactiveWindow, targetActiveWindowKey)) {
                     // inactive screen may not be displayed (e.g. if viewing a dict) but if switched to the key must be correct
                     // Only Bible and cmtry are synch'd and they share a Verse key
                     if (updateInactiveBibleKey(inactiveWindow, targetActiveWindowKey)) anyBibleVerseChanged = true
@@ -106,17 +108,18 @@ class WindowSync(private val windowRepository: WindowRepository) {
                     if (isSynchronizableVerseKey(inactivePage) && inactiveWindow.isVisible) {
                         // re-get as it may have been mapped to the correct v11n
                         // this looks odd but the inactivePage key has already been updated to the activeScreenKey
-                        targetActiveWindowKey = inactivePage.singleKey
+                        // (a per-window value: the shared target must stay the source's key for the later windows)
+                        val windowTargetKey = inactivePage.singleKey
 
                         // prevent infinite loop as each screen update causes a synchronise by comparing last key
                         // only update pages if empty or synchronised
                         if (inactiveWindow.lastUpdated < lastForceSyncAll
-                            || targetActiveWindowKey != inactiveWindowKey
+                            || windowTargetKey != inactiveWindowKey
                         ) {
                             updateInactiveWindow(
                                 inactiveWindow,
                                 inactivePage,
-                                targetActiveWindowKey,
+                                windowTargetKey,
                                 inactiveWindowKey
                             )
                             inactiveUpdated = true
@@ -136,6 +139,19 @@ class WindowSync(private val windowRepository: WindowRepository) {
             // One notification for the whole pass: each one rebuilds the toolbar and the window rail (#4265).
             if (anyBibleVerseChanged) PassageChangeMediator.onBibleVerseSelected()
         }
+    }
+
+    /**
+     * True when the window's current verse page (Bible or synchronised commentary, whose versification is what
+     * its shared verse is kept in) has a versification without the target's book, e.g. a deuterocanon verse and
+     * a Bible without those books. Such a window keeps its position: a key for a nonexistent book loads an error
+     * document (#4274). A KJVA-versified module that merely has no apocrypha texts is not detected.
+     */
+    private fun windowLacksBook(window: Window, targetKey: Key?): Boolean {
+        val v11n = (window.pageManager.currentPage as? VersePage)?.versification
+            ?: window.pageManager.currentBible.versification
+        val verse = targetKey as? Verse ?: return false
+        return !v11n.containsBook(verse.toV11n(v11n).book)
     }
 
     /** Only call if screens are synchronised.  Update synch'd keys even if inactive page not

@@ -31,6 +31,8 @@ import net.bible.android.control.PassageChangeMediator
 import net.bible.android.control.bookmark.BookmarkControl
 import net.bible.android.control.page.CurrentPageManager
 import net.bible.android.control.page.GlobalTextDisplaySettingsSource
+import net.bible.android.control.page.DocumentCategory
+import net.bible.service.common.RecentDocumentsStore
 import net.bible.android.control.page.window.WindowLayout.WindowState
 import net.bible.android.control.versification.BibleTraverser
 import net.bible.android.database.IdType
@@ -67,6 +69,7 @@ class WindowSyncScalingTest {
     private lateinit var repo: WindowRepository
     private lateinit var control: WindowControl
     private lateinit var bible: Book
+    private lateinit var fakeBooks: FakeBookFactory
     private lateinit var source: Window
     private lateinit var shown: List<Window>
     private lateinit var hidden: List<Window>
@@ -83,10 +86,11 @@ class WindowSyncScalingTest {
                 else -> null
             }
         }
-        val fakeBooks = FakeBookFactory(proxy<CoreStrings> { method, _ -> method })
+        fakeBooks = FakeBookFactory(proxy<CoreStrings> { method, _ -> method })
         startKoin {
             modules(module {
                 single { settings }
+                single { RecentDocumentsStore(settings) }
                 single { WindowStateServiceImpl() }
                 single { WorkspacePersistence(OrderedLauncher(CoroutineScope(Job().apply { cancel() }))) { error("no database") } }
                 single { fakeBooks }
@@ -180,6 +184,71 @@ class WindowSyncScalingTest {
 
         (shown + hidden).forEach { assertEquals<Verse>(verse(5, 14), it.pageManager.currentBible.singleKey, "$it follows") }
         shown.forEach { assertEquals<List<Verse>?>(listOf(verse(5, 14)), scrolls[it], "$it scrolls to the new verse") }
+    }
+
+    /**
+     * #4274: a Bible with deuterocanon (KJVA) at Sus 1:2 synchronised to windows whose Bible has no such book. The
+     * converted key does not exist there; those windows must keep their position (no error document), while a
+     * window whose Bible has the book still follows.
+     */
+    @Test
+    fun aWindowWhoseBibleLacksTheTargetBookKeepsItsPosition() {
+        val kjva = Versifications.instance().getVersification("KJVA")
+        val bibleA = fakeBooks.createFakeRepoBook(
+            "TestKjva", "[TestKjva]\nDescription=TestKjva\nCategory=Biblical Texts\nVersification=KJVA\nAndBibleSpecial=1", "",
+        )
+        source.pageManager.currentBible.onlySetCurrentDocument(bibleA)
+        val withBook = shown[0].also { it.pageManager.currentBible.onlySetCurrentDocument(bibleA) }
+        val without = shown[1]
+        val before = without.pageManager.currentBible.singleKey
+
+        scrollSourceTo(Verse(kjva, BibleBook.SUS, 1, 2))
+
+        assertEquals<Verse>(before, without.pageManager.currentBible.singleKey, "keeps its position")
+        assertEquals(null, scrolls[without], "no reload or scroll towards the missing book")
+        assertEquals(BibleBook.SUS, withBook.pageManager.currentBible.singleKey.book, "a Bible with the book still follows")
+        assertEquals<Verse>(before, hidden[0].pageManager.currentBible.singleKey, "minimised window keeps its position too")
+    }
+
+    /** The skipped window comes FIRST: the windows after it must still be synced to the source's verse (#4274). */
+    @Test
+    fun aSkippedWindowDoesNotChangeTheTargetOfTheWindowsAfterIt() {
+        val kjva = Versifications.instance().getVersification("KJVA")
+        val bibleA = fakeBooks.createFakeRepoBook(
+            "TestKjva", "[TestKjva]\nDescription=TestKjva\nCategory=Biblical Texts\nVersification=KJVA\nAndBibleSpecial=1", "",
+        )
+        source.pageManager.currentBible.onlySetCurrentDocument(bibleA)
+        val without = shown[0]
+        val withBook = shown[1].also { it.pageManager.currentBible.onlySetCurrentDocument(bibleA) }
+        val before = without.pageManager.currentBible.singleKey
+
+        scrollSourceTo(Verse(kjva, BibleBook.SUS, 1, 2))
+
+        assertEquals<Verse>(before, without.pageManager.currentBible.singleKey, "skipped window keeps its position")
+        assertEquals(Verse(kjva, BibleBook.SUS, 1, 2), withBook.pageManager.currentBible.singleKey, "later window follows the source")
+    }
+
+    /**
+     * #4274: a synchronised commentary shares the window's verse; its own versification (KJVA) has the book even
+     * though the window's Bible slot (KJV) does not, so the window must still follow.
+     */
+    @Test
+    fun aCommentaryWindowWhoseVersificationHasTheBookStillFollows() {
+        val kjva = Versifications.instance().getVersification("KJVA")
+        val bibleA = fakeBooks.createFakeRepoBook(
+            "TestKjva", "[TestKjva]\nDescription=TestKjva\nCategory=Biblical Texts\nVersification=KJVA\nAndBibleSpecial=1", "",
+        )
+        val commentary = fakeBooks.createFakeRepoBook(
+            "TestCmt", "[TestCmt]\nDescription=TestCmt\nCategory=Commentaries\nVersification=KJVA\nAndBibleSpecial=1", "",
+        )
+        source.pageManager.currentBible.onlySetCurrentDocument(bibleA)
+        val cmtWindow = shown[0]
+        cmtWindow.pageManager.setCurrentDocument(commentary)
+        assertEquals(DocumentCategory.COMMENTARY, cmtWindow.pageManager.currentPage.documentCategory)
+
+        scrollSourceTo(Verse(kjva, BibleBook.SUS, 1, 2))
+
+        assertEquals(BibleBook.SUS, cmtWindow.pageManager.currentBible.singleKey.book, "commentary window follows to Sus")
     }
 
     private inline fun <reified T> proxy(crossinline call: (String, Array<out Any?>) -> Any?): T =
