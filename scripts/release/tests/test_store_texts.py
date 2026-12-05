@@ -128,11 +128,15 @@ def test_apple_release_notes_with_android_fails(complete):
     assert run(complete, "beta").returncode == 1
 
 
-@pytest.mark.parametrize("word", ["iPhone", "iPad", "App Store"])
-def test_play_text_with_apple_word_fails(complete, word):
-    write(complete / "fastlane/metadata/android/en-US/full_description.txt", f"Runs on {word}.")
+def test_play_listing_with_app_store_fails(complete):
+    write(complete / "fastlane/metadata/android/en-US/full_description.txt", "Get it on the App Store.")
     r = run(complete, "production")
     assert r.returncode == 1 and "full_description.txt" in r.stdout
+
+
+def test_play_listing_may_name_apple_devices(complete):
+    write(complete / "fastlane/metadata/android/en-US/full_description.txt", "Runs on iPhone, iPad and Mac.")
+    assert run(complete, "production").returncode == 0
 
 
 def test_play_changelog_with_apple_word_fails(complete):

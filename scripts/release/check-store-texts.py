@@ -37,7 +37,8 @@ MS_LIMITS = {"Description": 10000, "ShortDescription": 1000, "ReleaseNotes": 150
 DESKTOP_BANNED = ["Google Play", "App Store", "Play Store", "F-Droid"]
 METAINFO = Path("desktopApp/packaging/linux/org.andbible.AndBible.metainfo.xml")
 MS_LISTING = Path("packaging/windows/store/listing.csv")
-PLAY_BANNED = ["iPhone", "iPad", "App Store"]
+PLAY_BANNED = ["iPhone", "iPad", "App Store"]   # the Play changelog, shared with TestFlight/App Store notes
+PLAY_LISTING_BANNED = ["App Store"]               # the listing itself may name Apple devices (6.0 is multiplatform)
 MARKERS = re.compile(r"\{\{|\}\}|\bTODO\b|\bTRANSLATE\b|\bFIXME\b|\bUNTRANSLATED\b|\bXXX\b")
 
 
@@ -63,6 +64,7 @@ class Banned:
 
 
 APPLE_RE, PLAY_RE = Banned(APPLE_BANNED, "Android"), Banned(PLAY_BANNED)
+PLAY_LISTING_RE = Banned(PLAY_LISTING_BANNED)
 LOCALE_DIR = re.compile(r"^[a-z]{2,3}(-[A-Za-z0-9]+)?$")
 
 
@@ -119,7 +121,7 @@ def check_play(rep, root, play_locales, vc, strict):
         for name, limit in PLAY_LIMITS.items():
             f = d / f"{name}.txt"
             if f.exists():   # a beta promote uploads no Play listing, so a broken listing only warns there
-                check_text(rep, f, PLAY_RE, limit, soft=not strict)
+                check_text(rep, f, PLAY_LISTING_RE, limit, soft=not strict)
         has_listing = (d / "full_description.txt").exists()
         if vc is None:
             continue

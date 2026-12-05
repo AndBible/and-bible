@@ -196,6 +196,7 @@ Apple App Review Guideline 2.3.10 (<https://developer.apple.com/app-store/review
 - 2.3.7 (subtitle must not "reference other apps") and 2.3.14 are unaffected by platform words.
 - The checker therefore bans for Apple texts (including the changelog, which doubles as TestFlight What to Test):
   Android in any inflection and the marketplaces above. It does not ban Windows, Linux, Mac, iPhone, iPad.
-- Play texts (including the shared changelog) must not name iPhone, iPad or App Store (`PLAY_BANNED`), so a shared
-  changelog names no platform product at all: "phone, tablet and computer", "Windows and Linux".
+- The Play changelog is shared with TestFlight and the App Store notes, so it names no platform product: no
+  Android, iPhone, iPad, App Store ("phone, tablet and computer", "Windows and Linux"). The Play listing itself may
+  name Apple devices (6.0 is multiplatform); only "App Store" is banned there (`PLAY_LISTING_BANNED`).
 - Apple-only wording lives in `play/appstore.yml` `overrides` (variables and fields), not in `neutralize()`.

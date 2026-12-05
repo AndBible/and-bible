@@ -1,63 +1,39 @@
-# Long version of app name that will be displayed on Play Store. (max 30 characters)
 title: ""
-# Short promotional text, shown in Play Store (max 80 characters)
 short_description: ""
-# Main (first) subtitle of the Play Store main (long) description text.
-subtitle_1: ""
-# Please add variables marked with curly braces also in your translation untranslated, in correct places!
-paragraph_1_1: >
-paragraph_1_2: >
-# You can also advertise here the best documents that are available in the app in your language.
-paragraph_1_3: >
-  Many popular Bible versions are available including KJV, NASB, NET, and others. Popular commentaries like Matthew Henry and John Gill are also available.
-subtitle_2: ""
-paragraph_2_1: >-
-  The application has many insightful and original features that make a complex and deep Bible study experience smoother than ever. The most notable features are:
-feature_01: ""
-feature_02: ""
-feature_03: ""
-# Please add variables marked with curly braces also in your translation untranslated, in correct places!
-feature_04: >
-# Examples of commentaries. You can add here also other commentaries of your language if they
-# are found in the app.
-commentary_examples: ""
-# Examples of cross-reference collections.
-cross_reference_examples: ""
-feature_05: ""
-feature_06: ""
-feature_07: ""
-feature_08: >
-feature_09: >
-# Please add variables marked with curly braces also in your translated, untranslated, in correct places!
-feature_10: >
-feature_10_1: >
-  Native support for MyBible, MySword and EPUB files enables you to extend your library even more
-feature_11: >
-# In addition or in addition to the mentioned documents also some of the commercial/modern bible
-# versions / documents of your language that are not (yet) available in the app.
-unavailable_documents: ""
-feature_12: >
-# UNUSED
-feature_13: >
-  Study Pads for adding notes and Bible references while listening to sermons
-subtitle_3: ""
-paragraph_3_1: >
-contr_1: ""
-contr_2: ""
-contr_3: ""
-contr_4: ""
-# Please add variables marked with curly braces also in your translated, untranslated, in correct places!
-paragraph_4_1: ""
-subtitle_4: ""
-# Please add variables marked with curly braces also in your translated, untranslated, in correct places!
-link_1: >
-link_2: >
-link_3: >
-link_4: >
-link_5: >
-buy_title: >
-  Support by sponsoring development time!
-buy_1: >-
-  If you don't have time or skills for code contribution, you can support AndBible by sponsoring development time.
-buy_2: >-
-  See sponsorship options
+headline: ""
+intro_1: ""
+platforms: ""
+community: ""
+h_study: ""
+study_01: ""
+study_02: ""
+study_03: ""
+study_04: ""
+study_05: ""
+h_notes: ""
+notes_01: ""
+notes_02: ""
+notes_03: ""
+notes_04: ""
+notes_05: ""
+notes_06: ""
+h_listen: ""
+listen_01: ""
+listen_02: ""
+h_library: ""
+library_01: ""
+library_02: ""
+h_custom: ""
+custom_01: ""
+custom_02: ""
+h_ai: ""
+ai_text: ""
+h_support: ""
+support_1: ""
+support_2: ""
+h_links: ""
+link_1: ""
+link_2: ""
+link_3: ""
+link_4: ""
+link_5: ""

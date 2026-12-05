@@ -1,41 +1,54 @@
-<b>{{subtitle_1}}</b>
+<b>{{headline}}</b>
 
-{{paragraph_1_1}}
+{{intro_1}}
 
-{{paragraph_1_2}}
+{{platforms}}
 
-{{paragraph_1_3}}
+{{community}}
 
-<b>{{subtitle_2}}</b>
+<b>{{h_study}}</b>
 
-{{paragraph_2_1}}
+ * {{study_01}}
+ * {{study_02}}
+ * {{study_03}}
+ * {{study_04}}
+ * {{study_05}}
 
- * {{feature_01}}
- * {{feature_02}}
- * {{feature_03}}
- * {{feature_04}}
- * {{feature_11}}
- * {{feature_06}}
- * {{feature_07}}
- * {{feature_13}}
- * {{feature_09}}
- * {{feature_05}}
- * {{feature_08}}
- * {{feature_14}}
- * {{feature_10}}
- * {{feature_10_1}}
+<b>{{h_notes}}</b>
 
-<b>{{subtitle_3}}</b>
+ * {{notes_01}}
+ * {{notes_02}}
+ * {{notes_03}}
+ * {{notes_04}}
+ * {{notes_05}}
+ * {{notes_06}}
 
-{{paragraph_3_1}}
+<b>{{h_listen}}</b>
 
-<b>{{buy_title}}</b>
+ * {{listen_01}}
+ * {{listen_02}}
 
-{{buy_1}}
+<b>{{h_library}}</b>
 
-{{buy_2}}: {{buy_development_link}}
+ * {{library_01}}
+ * {{library_02}}
 
-<b>{{subtitle_4}}</b>
+<b>{{h_custom}}</b>
+
+ * {{custom_01}}
+ * {{custom_02}}
+
+<b>{{h_ai}}</b>
+
+{{ai_text}}
+
+<b>{{h_support}}</b>
+
+{{support_1}}
+
+{{support_2}}
+
+<b>{{h_links}}</b>
 
  * {{link_1}}
  * {{link_2}}

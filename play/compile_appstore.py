@@ -92,19 +92,20 @@ def render_locale(play_dir, play_locale, base, appstore, asc_locale):
     ov = (appstore.get("overrides") or {}).get(asc_locale) or {}
     tr_path = os.path.join(play_dir, "appstore-translations", f"{play_locale}.yml")
     translated = _nonempty(_load(tr_path)) if os.path.exists(tr_path) else {}
-    if translated:   # the AI translation step's Apple wording (subtitle_1, paragraph_1_1, promotional_text)
-        ov = {"variables": {k: v for k, v in translated.items() if k in ("subtitle_1", "paragraph_1_1")},
-              "fields": {k: v for k, v in translated.items() if k == "promotional_text"}}
-    variables.update(_nonempty(ov.get("variables") or {}))
+    own_keys = ("subtitle", "promotional_text")
+    if translated:   # the AI translation step's Apple wording: fields subtitle/promotional_text/keywords, rest = variables
+        ov = {"variables": {k: v for k, v in translated.items() if k not in own_keys + ("keywords",)},
+              "fields": {k: v for k, v in translated.items() if k in own_keys}}
+    variables.update({k: v for k, v in (ov.get("variables") or {}).items() if isinstance(v, str)})   # "" allowed: blanks a key
     variables = {k: str(v).strip() for k, v in variables.items()}
     variables = {k: substitute(v, variables) for k, v in variables.items()}
     keywords = appstore.get("keywords", {})
     out = {
         "name": variables["title"],
-        "subtitle": variables["subtitle_1"],
-        "promotional_text": variables["short_description"],
-        "description": substitute(template, variables).strip(),
-        "keywords": keywords.get(asc_locale) or keywords["en-US"],
+        "subtitle": variables.get("subtitle_1", ""),
+        "promotional_text": variables.get("short_description", ""),
+        "description": re.sub(r"\n{3,}", "\n\n", substitute(template, variables)).strip(),
+        "keywords": translated.get("keywords") or keywords.get(asc_locale) or keywords["en-US"],
         "support_url": appstore["support_url"],
         "marketing_url": appstore["marketing_url"],
         "privacy_url": appstore["privacy_url"],
@@ -119,6 +120,9 @@ def render_locale(play_dir, play_locale, base, appstore, asc_locale):
         out[key] = neutralize(out[key]).strip()
     if asc_locale != "en-US" and not translated:
         out = {k: v for k, v in out.items() if k not in ("subtitle", "promotional_text", "description")}
+    for key in ("subtitle", "promotional_text"):
+        if "subtitle" in out and not out[key]:
+            raise RuntimeError(f"No {key} for {asc_locale}: set overrides.{asc_locale}.fields.{key} in appstore.yml")
     for key, text in out.items():
         if "{{" in text or "}}" in text:
             raise RuntimeError(f"Unresolved placeholder in {asc_locale}/{key}: {text}")

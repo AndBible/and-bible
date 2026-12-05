@@ -1,17 +1,37 @@
 ﻿Field,ID,Type (Type),default,en
-Description,2,Text,,"Study the Bible offline with downloaded resources. Compare translations side by side, follow cross-references and Strong's numbers, and explore commentaries and dictionaries. Organize your study with bookmarks, highlights, notes, StudyPads and workspaces.
+Description,2,Text,,"AndBible is a Bible study app for everyday reading and in-depth research. Read Bibles side by side, look up the Greek and Hebrew behind every word with Strong's numbers, and follow cross-references and commentaries with a click.
 
-AndBible 6.0 is one app for your computer, phone and tablet: Windows, Linux, Mac, iPhone, iPad and Android share the same interface. Sync your bookmarks, notes and reading progress between them through Google Drive, Nextcloud or WebDAV.
+The same app runs on Windows and Linux, on iPhone, iPad and Mac, and on Android phones and tablets. Your bookmarks, notes, StudyPads, workspaces and reading plans stay in sync between them through Google Drive, Nextcloud or WebDAV.
 
-AndBible is free, open source and ad-free.
+STUDY IN DEPTH
+- Split windows: compare translations and keep a commentary beside the text, scrolling together
+- Strong's numbers and morphology: click a word for its Greek or Hebrew definition and find every occurrence
+- Cross-references, footnotes and commentaries one click away
+- Fast full-text search across one or many Bibles
+- Workspaces: keep separate study setups, each with its own windows and settings
 
-Offline reading requires resources to be downloaded first. Downloads and optional online features require an internet connection. Optional AI assistance uses your own API key for a supported external service; the provider may charge for usage."
-ReleaseNotes,3,Text,,"AndBible 6.0: a new interface shared with the phone and tablet apps, sync through Google Drive, Nextcloud and WebDAV, search from the title bar, searchable settings, and many fixes."
+YOUR NOTES AND STUDIES
+- Bookmarks and highlights, organized with labels and colors
+- Notes on any verse, and StudyPads that gather notes and Bible references in one document
+- Reading plans with progress tracking, and verse memorization exercises
+
+A LIBRARY IN YOUR LANGUAGE
+- Bible translations, commentaries, dictionaries, maps and books in many languages, free and legally distributed by CrossWire and other SWORD repositories
+- Open your own MyBible, MySword and EPUB files too
+
+MADE FOR THE DESKTOP
+- Keyboard shortcuts for search, navigation, text size and sync
+- Night mode, fonts and colors for the whole app, a workspace or a single window
+
+AndBible is free and open source, with no ads and no tracking.
+
+Offline reading requires resources to be downloaded first. Downloads, sync and optional online features require an internet connection. The optional AI assistant uses your own API key for a supported external service; the provider may charge for usage."
+ReleaseNotes,3,Text,,"AndBible 6.0 for Windows shares one renewed interface with the phone and tablet apps, syncs your bookmarks, notes, StudyPads and reading plans through Google Drive, Nextcloud or WebDAV, and adds search from the title bar, searchable settings and many fixes."
 Title,4,Text,,AndBible: Bible Study
 ShortTitle,5,Text,,AndBible
 SortTitle,6,Text,,
 VoiceTitle,7,Text,,And Bible
-ShortDescription,8,Text,,"Study the Bible on your computer: compare translations, explore commentaries and dictionaries, keep notes, and sync with your phone. Free, open source and ad-free."
+ShortDescription,8,Text,,"Serious Bible study on your PC, free and offline: compare translations side by side, look up the Greek and Hebrew with Strong's numbers, read commentaries and dictionaries, and keep your notes and StudyPads in sync with your phone and tablet. Open source, no ads, no tracking."
 DevStudio,9,Text,,AndBible contributors
 CopyrightTrademarkInformation,12,Text,,"© 2026 Sykerö Software / Tuomas Airaksinen, Martin Denham and the AndBible contributors."
 AdditionalLicenseTerms,13,Text,,AndBible is free software licensed under the GNU General Public License v3: https://www.gnu.org/licenses/gpl-3.0.html. Source code: https://github.com/AndBible/and-bible

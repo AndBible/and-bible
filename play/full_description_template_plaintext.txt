@@ -1,51 +1,49 @@
-{{subtitle_1}}
+{{headline}}
 
-{{paragraph_1_1}}
+{{intro_1}}
 
-{{paragraph_1_2}}
+{{platforms}}
 
-{{paragraph_1_3}}
+{{community}}
 
-{{subtitle_2}}
+{{h_study}}
 
-{{paragraph_2_1}}
+ * {{study_01}}
+ * {{study_02}}
+ * {{study_03}}
+ * {{study_04}}
+ * {{study_05}}
 
- * {{feature_01}}
- * {{feature_02}}
- * {{feature_03}}
- * {{feature_04}}
- * {{feature_11}}
- * {{feature_06}}
- * {{feature_07}}
- * {{feature_13}}
- * {{feature_09}}
- * {{feature_05}}
- * {{feature_08}}
- * {{feature_14}}
- * {{feature_10}}
- * {{feature_10_1}}
+{{h_notes}}
 
-{{subtitle_3}}
+ * {{notes_01}}
+ * {{notes_02}}
+ * {{notes_03}}
+ * {{notes_04}}
+ * {{notes_05}}
+ * {{notes_06}}
 
-{{paragraph_3_1}}
+{{h_listen}}
 
- * {{contr_1}}
- * {{contr_2}}
- * {{contr_3}}
- * {{contr_4}}
+ * {{listen_01}}
+ * {{listen_02}}
 
-{{paragraph_4_1 }}
+{{h_library}}
 
-{{buy_title}}
+ * {{library_01}}
+ * {{library_02}}
 
-{{buy_1}}
+{{h_custom}}
 
-{{buy_2}}: {{buy_development_link}}
+ * {{custom_01}}
+ * {{custom_02}}
 
-{{subtitle_4}}
+{{h_ai}}
+
+{{ai_text}}
+
+{{h_links}}
 
  * {{link_1}}
  * {{link_2}}
  * {{link_3}}
- * {{link_4}}
- * {{link_5}}
