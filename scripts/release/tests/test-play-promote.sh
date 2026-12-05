@@ -56,7 +56,7 @@ test_promote_beta_args() {
     [ "$RC" = 0 ] || return "$(fail "rc=$RC $(cat "$T/out")")"
     [ "$(cat "$T/stdout")" = "promoted 1300 internal -> beta" ] || return "$(fail "out: $(cat "$T/stdout")")"
     local l; l=$(supply_line)
-    for f in "--track internal" "--track_promote_to beta" "--version_code 1300" "--release_status completed" \
+    for f in "--track internal" "--track_promote_to beta" "--version_code 1300" "--track_promote_release_status completed" \
         "--skip_upload_aab true" "--skip_upload_apk true" "--skip_upload_metadata true" "--skip_upload_images true" \
         "--skip_upload_screenshots true" "--package_name net.bible.android.activity" "--json_key $T/sess/play-service-account.json"; do
         case "$l" in *"$f"*) ;; *) return "$(fail "missing '$f' in: $l")" ;; esac
@@ -66,13 +66,14 @@ test_promote_production_rollout_partial() {
     STUB_TRACK_beta="[1300]" run promote --from beta --to production --version-code 1300 --rollout 0.2
     [ "$RC" = 0 ] || return "$(fail "rc=$RC $(cat "$T/out")")"
     local l; l=$(supply_line)
-    case "$l" in *"--release_status inProgress"*"--rollout 0.2"*|*"--rollout 0.2"*"--release_status inProgress"*) ;; *) return "$(fail "$l")" ;; esac
+    case "$l" in *"--track_promote_release_status completed"*"--rollout 0.2"*) ;; *) return "$(fail "$l")" ;; esac
+    case "$l" in *" --release_status"*) return "$(fail "plain --release_status used: $l")" ;; esac
 }
 test_promote_production_full() {
     STUB_TRACK_beta="[1300]" run promote --from beta --to production --version-code 1300 --rollout 1.0
     [ "$RC" = 0 ] || return "$(fail "rc=$RC $(cat "$T/out")")"
     local l; l=$(supply_line)
-    case "$l" in *"--release_status completed"*) ;; *) return "$(fail "$l")" ;; esac
+    case "$l" in *"--track_promote_release_status completed"*) ;; *) return "$(fail "$l")" ;; esac
     case "$l" in *"--rollout"*) return "$(fail "fraction flag on full rollout: $l")" ;; esac
 }
 test_already_on_target_is_pass() {
@@ -97,8 +98,7 @@ test_with_listing_uploads_metadata() {
 test_notes_without_listing_skips_listing() {
     STUB_TRACK_beta="[1300]" run promote --from beta --to production --version-code 1300 --notes-dir "$T/notes"
     local l; l=$(supply_line)
-    case "$l" in *"--metadata_path $T/notes"*"--skip_upload_metadata true"*"--skip_upload_images true"*"--skip_upload_screenshots true"*) ;; *) return "$(fail "$l")" ;; esac
-    case "$l" in *"--skip_upload_changelogs true"*) return "$(fail "changelogs skipped: $l")" ;; esac
+    case "$l" in *"--metadata_path $T/notes"*"--skip_upload_changelogs false"*"--skip_upload_metadata true"*"--skip_upload_images true"*"--skip_upload_screenshots true"*) ;; *) return "$(fail "$l")" ;; esac
 }
 test_dry_run_runs_nothing() {
     run promote --from internal --to beta --version-code 1300 --dry-run
@@ -110,7 +110,20 @@ test_rollout_subcommand() {
     STUB_TRACK_production="[1300]" run rollout --version-code 1300 --fraction 0.5
     [ "$RC" = 0 ] || return "$(fail "rc=$RC $(cat "$T/out")")"
     [ "$(cat "$T/stdout")" = "rollout 1300 production 0.5" ] || return "$(fail "out: $(cat "$T/stdout")")"
-    case "$(supply_line)" in *"--track production"*"--version_code 1300"*"--rollout 0.5"*) ;; *) return "$(fail "$(supply_line)")" ;; esac
+    case "$(supply_line)" in *"--track production"*"--rollout 0.5"*) ;; *) return "$(fail "$(supply_line)")" ;; esac
+    case "$(supply_line)" in *track_promote_to*) return "$(fail "track_promote_to on rollout raise")" ;; esac
+}
+test_rollout_no_inprogress_release() {
+    STUB_TRACK_production="[1300]" STUB_SUPPLY_ERR="[10:11:13]: Unable to find the requested release on track 'production'" \
+        run rollout --version-code 1300 --fraction 0.5
+    [ "$RC" = 1 ] || return "$(fail "rc=$RC")"
+    grep -q "no inProgress release" "$T/stderr" || return "$(fail "message: $(cat "$T/stderr")")"
+}
+test_supply_not_on_source_error_text() {
+    STUB_TRACK_internal="[1300]" STUB_SUPPLY_ERR="[10:11:13]: Track 'internal' doesn't have any releases" \
+        run promote --from internal --to beta --version-code 1300
+    [ "$RC" = 1 ] || return "$(fail "rc=$RC")"
+    [ "$(cat "$T/stdout")" = "not on internal: 1300" ] || return "$(fail "out: $(cat "$T/stdout")")"
 }
 test_rollout_requires_production() {
     STUB_TRACK_beta="[1300]" run rollout --version-code 1300 --fraction 0.5

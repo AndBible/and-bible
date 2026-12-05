@@ -56,8 +56,11 @@ test_asc_failure_is_failure() {
 test_beta_adds_to_group() {
     STUB_JSON_builds="$BUILDS" STUB_JSON_beta='{"already":false,"review":"WAITING_FOR_REVIEW"}' run beta 1300 --whats-new "$T/notes.txt"
     [ "$RC" = 0 ] || return "$(fail "rc=$RC $(cat "$T/out")")"
-    [ "$(cat "$T/stdout")" = "beta 6.0.1300 2026.1210.031500 group=External Testers review=WAITING_FOR_REVIEW" ] || return "$(fail "out: $(cat "$T/stdout")")"
-    case "$(calls)" in *"beta --build 2026.1210.031500 --group External Testers --whats-new $T/notes.txt"*) ;; *) return "$(fail "$(calls)")" ;; esac
+    [ "$(cat "$T/stdout")" = "beta 6.0.1300 2026.1210.031500 group=Public AndBible IOS Beta review=WAITING_FOR_REVIEW" ] || return "$(fail "out: $(cat "$T/stdout")")"
+    case "$(calls)" in *"beta --build 2026.1210.031500 --group Public AndBible IOS Beta --whats-new $T/notes.txt"*) ;; *) return "$(fail "$(calls)")" ;; esac
+}
+test_beta_default_group_is_public_testflight_group() {
+    grep -q 'DEFAULT_BETA_GROUP="Public AndBible IOS Beta"' "$SCRIPT" || return "$(fail "default group constant")"
 }
 test_beta_group_override() {
     STUB_JSON_builds="$BUILDS" STUB_JSON_beta='{"already":false,"review":"APPROVED"}' ASC_BETA_GROUP="Public Link" run beta 1300 --whats-new "$T/notes.txt"
@@ -66,7 +69,7 @@ test_beta_group_override() {
 test_beta_already_in_group_is_pass() {
     STUB_JSON_builds="$BUILDS" STUB_JSON_beta='{"already":true,"review":"APPROVED"}' run beta 1300 --whats-new "$T/notes.txt"
     [ "$RC" = 0 ] || return "$(fail "rc=$RC")"
-    [ "$(cat "$T/stdout")" = "already in External Testers" ] || return "$(fail "out: $(cat "$T/stdout")")"
+    [ "$(cat "$T/stdout")" = "already in Public AndBible IOS Beta" ] || return "$(fail "out: $(cat "$T/stdout")")"
 }
 test_beta_needs_notes_file() {
     STUB_JSON_builds="$BUILDS" run beta 1300 --whats-new "$T/nope.txt"

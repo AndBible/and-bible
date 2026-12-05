@@ -19,16 +19,16 @@
 # Env: ASC_RUBY (ruby; the stub in tests), ASC_BETA_GROUP (external group name), ASC_REVIEW_INFO (App Review contact
 # YAML, default fastlane/review_information.local.yml; keys in review_information.example.yml), REPO_ROOT.
 #
-# Everything that depends on the S1 spike's findings lives in asc.rb and in the functions marked "adjust after S1":
-# the default group name, the JSON shapes (parse_builds, parse_state), the "processed" build states.
+# S1 results are built in (group name, exact appStoreState strings, build lookup by exact version "6.0.<n>"); the Apple
+# calls live in asc.rb, the JSON shapes in parse_builds / parse_state ("processed" = state VALID).
 set -uo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
 REPO="${REPO_ROOT:-$(cd "$HERE/../.." && pwd)}"
 ASC_RUBY="${ASC_RUBY:-ruby}"
 APP_ID="org.andbible.ios"
-# adjust after S1: the beta group behind the public TestFlight link.
-DEFAULT_BETA_GROUP="External Testers"
+# S1: the beta group behind the public TestFlight link (id 25ae0fc1-0fc1-4c93-9a38-27c123c12099).
+DEFAULT_BETA_GROUP="Public AndBible IOS Beta"
 BETA_GROUP="${ASC_BETA_GROUP:-$DEFAULT_BETA_GROUP}"
 REVIEW_INFO="${ASC_REVIEW_INFO:-$REPO/fastlane/review_information.local.yml}"
 die() { echo "asc: $*" >&2; exit 1; }
@@ -37,7 +37,7 @@ usage() { echo "usage: asc.sh build|state|release <vc> | beta <vc> --whats-new F
 # shellcheck source=lib-secrets.sh
 . "$HERE/lib-secrets.sh"
 
-# ---- adjust after S1: JSON shapes returned by asc.rb ----------------------------------------------------------------
+# ---- JSON shapes returned by asc.rb (S1) ----------------------------------------------------------------
 
 # parse_builds: stdin is asc.rb's `builds` object {"builds":[{"number","state"}]}; prints "<number> <state>" of the newest
 # processed build (state VALID), "newest" = highest build number (they are sortable timestamps like 2026.1210.031500).
