@@ -60,11 +60,11 @@ track_codes_cmd() {
     printf '%s\n' run google_play_track_version_codes "package_name:$PACKAGE" "track:$1" "json_key:$2"
 }
 
-# parse_track_codes: stdin is the action's log; its `[hh:mm:ss]: Result: [1, 2, 3]` line carries the codes. Takes the
-# last `[digits, commas]` group, so the `[hh:mm:ss]` timestamps never match.
+# parse_track_codes: stdin is the action's log; only its `[hh:mm:ss]: Result: [1, 2, 3]` line carries the codes (other
+# lines, timestamps included, are ignored).
 parse_track_codes() {
     local line
-    line=$(grep -oE '\[[0-9, ]*\]' | tail -n 1)
+    line=$(grep -E 'Result: ' | grep -oE '\[[0-9, ]*\]' | tail -n 1)
     printf '%s\n' "$line" | tr -c '0-9\n' ' ' | tr -s ' ' '\n' | grep -E '^[0-9]+$' || true
 }
 
@@ -96,10 +96,12 @@ track_holds() {
 }
 
 run_supply() {   # run_supply <argv...>: logs to $OUT/supply.log; json key is a path only
-    local shown=() a
+    local shown="" a
     if [ "$DRY" = 1 ]; then
-        for a in "$@"; do shown+=("${a/#$JSON/<session>/play-service-account.json}"); done
-        echo "[dry-run] $FASTLANE supply ${shown[*]} > $OUT/supply.log"
+        for a in "$@"; do
+            if [ "$a" = "$JSON" ]; then shown+=" <session>/play-service-account.json"; else shown+=" $(printf '%q' "$a")"; fi
+        done
+        echo "[dry-run] $FASTLANE supply$shown > $OUT/supply.log"
         return 0
     fi
     mkdir -p "$OUT"
@@ -123,8 +125,9 @@ cmd_promote() {
     local from="" to="" vc="" frac="" notes="" listing=0 argv=() rc
     while [ $# -gt 0 ]; do
         case "$1" in
-        --from) from="${2:-}"; shift 2 ;; --to) to="${2:-}"; shift 2 ;; --version-code) vc="${2:-}"; shift 2 ;;
-        --rollout) frac="${2:-}"; shift 2 ;; --notes-dir) notes="${2:-}"; shift 2 ;;
+        --from|--to|--version-code|--rollout|--notes-dir) [ $# -ge 2 ] || usage ;;&
+        --from) from="$2"; shift 2 ;; --to) to="$2"; shift 2 ;; --version-code) vc="$2"; shift 2 ;;
+        --rollout) frac="$2"; shift 2 ;; --notes-dir) notes="$2"; shift 2 ;;
         --with-listing) listing=1; shift ;; *) usage ;;
         esac
     done
@@ -133,6 +136,9 @@ cmd_promote() {
     [ -z "$frac" ] || valid_frac "$frac" || die "bad --rollout '$frac' (0 < f <= 1)"
     [ -z "$notes" ] || [ -d "$notes" ] || die "no notes dir $notes"
     [ "$listing" = 0 ] || [ -n "$notes" ] || die "--with-listing needs --notes-dir"
+    [ -z "$frac" ] || [ "$to" = production ] || die "--rollout only applies to --to production"
+    # supply skips notes silently when the default-language changelog is missing, so check it here.
+    [ -z "$notes" ] || [ -f "$notes/en-US/changelogs/$vc.txt" ] || die "missing $notes/en-US/changelogs/$vc.txt"
     open_json
     if [ "$DRY" = 1 ]; then
         mapfile -t argv < <(supply_args "$from" "$to" "$vc" "$frac" "$notes" "$listing" "$JSON")
@@ -152,7 +158,10 @@ cmd_promote() {
 cmd_rollout() {
     local vc="" frac="" argv=() rc
     while [ $# -gt 0 ]; do
-        case "$1" in --version-code) vc="${2:-}"; shift 2 ;; --fraction) frac="${2:-}"; shift 2 ;; *) usage ;; esac
+        case "$1" in
+        --version-code|--fraction) [ $# -ge 2 ] || usage ;;&
+        --version-code) vc="$2"; shift 2 ;; --fraction) frac="$2"; shift 2 ;; *) usage ;;
+        esac
     done
     [[ "$vc" =~ ^[0-9]+$ ]] || die "bad --version-code '$vc'"
     valid_frac "$frac" || die "bad --fraction '$frac' (0 < f <= 1)"
@@ -162,6 +171,10 @@ cmd_rollout() {
     track_holds production "$vc" || { echo "not on production: $vc"; return 1; }
     run_supply "${argv[@]}"; rc=$?
     if [ "$rc" != 0 ]; then
+        if is_no_inprogress_error "$OUT/supply.log"; then
+            # Fully rolled out already: no inProgress release left to raise.
+            frac_is_full "$frac" && { echo "rollout $vc production already complete"; return 0; }
+        fi
         is_no_inprogress_error "$OUT/supply.log" && die "no inProgress release on production for $vc; see $OUT/supply.log"
         die "fastlane supply failed (rc=$rc); see $OUT/supply.log"
     fi

@@ -61,7 +61,13 @@ state) echo "state 6.0.1261 ${STUB_STATE:-PENDING_DEVELOPER_RELEASE}" ;;
 release) echo "released 6.0.1261" ;;
 esac
 EOS
-chmod +x "$T/bin/"* "$T/curl" "$T/check-texts" "$T/play" "$T/asc"
+cat > "$T/images" <<'EOS'
+#!/usr/bin/env bash
+echo "images $*" >> "$STUB_DIR/calls"
+[ "${1:-}" != --check ] || [ -z "${STUB_IMG_CHECK_FAIL:-}" ] || { echo "ru-RU: partial locale"; exit 1; }
+exit 0
+EOS
+chmod +x "$T/images" "$T/bin/"* "$T/curl" "$T/check-texts" "$T/play" "$T/asc"
 
 "$REAL_GPG" --batch --quiet --passphrase '' --quick-gen-key 'Rel Test <rel@test.invalid>' default default never 2>/dev/null
 KEYID=$("$REAL_GPG" --list-keys --with-colons rel@test.invalid 2>/dev/null | awk -F: '/^sub/{print $5; exit}')
@@ -89,7 +95,7 @@ mk_shots() {   # an approved screenshot set
 envs() {
     env PATH="$T/bin:$PATH" STUB_DIR="$STUB_DIR" REPO_ROOT="$R" HOME="$T/home" TMPDIR="$T/tmp" XDG_RUNTIME_DIR="$T/xdg" \
         RELEASE_LOCK_FILE="$T/xdg/release.lock" RELEASE_RAMDIR_MOUNT=none RELEASE_SECRETS_SRC="${SRC_DIR-$T/src}" JAILBEE_ETC="$T/etc-jailbee" \
-        PLAY_PROMOTE="$T/play" ASC="$T/asc" CHECK_TEXTS="$T/check-texts" CURL="$T/curl" SHOTS_DIR="$T/shots" \
+        PLAY_PROMOTE="$T/play" ASC="$T/asc" CHECK_TEXTS="$T/check-texts" FASTLANE_IMAGES="$T/images" CURL="$T/curl" SHOTS_DIR="$T/shots" \
         RELEASE_KILL_WAIT="${RELEASE_KILL_WAIT:-10}" "$@"
 }
 run() { envs bash "$SCRIPT" "$@" < /dev/null > "$T/out" 2>&1; RC=$?; }
@@ -129,7 +135,11 @@ test_hold_refused_for_beta() {
 test_retry_android_already_promoted() {
     mk_repo; STUB_ALREADY=1 run promote --to beta --platform android
     [ "$RC" = 0 ] || return "$(fail "rc=$RC: $(cat "$T/out")")"
-    grep -q '^android PASS' "$(SUMF promote-beta)" || return "$(fail "summary: $(cat "$(SUMF promote-beta)")")"
+    grep -q '^android PASS already on beta' "$(SUMF promote-beta)" || return "$(fail "summary: $(cat "$(SUMF promote-beta)")")"
+    called '^play promote' || return "$(fail "promote not called")"
+    # and the same run fails when promote really fails (the test can see a failure)
+    mk_repo; STUB_PROMOTE_FAIL=1 run promote --to beta --platform android
+    [ "$RC" = 1 ] && grep -q '^android FAIL' "$(SUMF promote-beta)" || return "$(fail "failure not seen: rc=$RC")"
 }
 test_ios_fail_android_pass() {
     mk_repo; STUB_I_FAIL=1 run promote --to beta
@@ -154,14 +164,78 @@ test_publish_refuses_when_ios_in_review() {
     grep -q 'IN_REVIEW' "$(SUMF publish)" || return "$(fail "state not reported: $(cat "$(SUMF publish)")")"
 }
 test_publish_hold_needs_play_confirmation() {
-    mk_repo ""; PLAY_MANAGED_PUBLISHING=on run publish
+    mk_repo ""; run publish
     [ "$RC" = 1 ] || return "$(fail "rc=$RC: $(cat "$T/out")")"
     grep -q 'PLAY_APPROVED' "$T/out" || return "$(fail "no hint: $(cat "$T/out")")"
     [ ! -e "$STUB_DIR/decrypts" ] || return "$(fail "decrypted")"
-    PLAY_MANAGED_PUBLISHING=on PLAY_APPROVED=yes run publish
+    PLAY_APPROVED=yes run publish
     [ "$RC" = 0 ] || return "$(fail "confirmed run rc=$RC: $(cat "$T/out")")"
     called '^asc release' || return "$(fail "not released")"
     grep -q '^next: click Publish in Play Console now' "$(SUMF publish)" || return "$(fail "summary: $(cat "$(SUMF publish)")")"
+}
+test_publish_explicit_rollout() {
+    mk_repo ""; run publish --platform android --rollout 0.5
+    [ "$RC" = 0 ] || return "$(fail "rc=$RC: $(cat "$T/out")")"
+    called '^play rollout --version-code 1261 --fraction 0.5' || return "$(fail "calls: $(cat "$STUB_DIR/calls")")"
+    mk_repo ""; run publish --rollout 0.5   # both platforms: a known rollout needs no Play confirmation
+    [ "$RC" = 0 ] || return "$(fail "both: rc=$RC: $(cat "$T/out")")"
+    called '^asc release' || return "$(fail "ios not released")"
+    mk_repo ""; run publish --platform android --rollout 2
+    [ "$RC" = 1 ] && [ "$(count "$STUB_DIR/decrypts")" = 0 ] || return "$(fail "bad rollout accepted: rc=$RC")"
+}
+test_publish_marker_is_a_hint() {
+    mk_repo ""; mkdir -p "$R/.local/release/1261/promote-production"; echo 0.1 > "$R/.local/release/1261/promote-production/android.rollout"
+    run publish --platform android
+    [ "$RC" = 0 ] || return "$(fail "rc=$RC: $(cat "$T/out")")"
+    called '^play rollout --version-code 1261 --fraction 1.0' || return "$(fail "calls: $(cat "$STUB_DIR/calls")")"
+}
+test_publish_without_rollout_prints_both_steps() {
+    mk_repo ""; run publish --platform android
+    [ "$RC" = 0 ] || return "$(fail "rc=$RC: $(cat "$T/out")")"
+    called '^play ' && return "$(fail "play was called")"
+    grep -q '^next: click Publish in Play Console now if the release is held' "$(SUMF publish)" && grep -q 'ROLLOUT=<f>' "$(SUMF publish)" \
+        || return "$(fail "summary: $(cat "$(SUMF publish)")")"
+}
+test_production_android_uploads_approved_screenshots() {
+    mk_repo ""; mk_shots; STUB_TRACKS="internal beta" run promote --to production --platform android
+    [ "$RC" = 0 ] || return "$(fail "rc=$RC: $(cat "$T/out")")"
+    called '^images --check' || return "$(fail "no preflight check")"
+    local i p; i=$(grep -n '^images --src' "$STUB_DIR/calls" | cut -d: -f1 | head -1); p=$(grep -n '^play promote' "$STUB_DIR/calls" | cut -d: -f1 | head -1)
+    [ -n "$i" ] && [ -n "$p" ] && [ "$i" -lt "$p" ] || return "$(fail "images not copied before promote: $(cat "$STUB_DIR/calls")")"
+    called '^play promote .*--with-listing' || return "$(fail "no --with-listing")"
+    [ "$(cat "$R/.local/release/1261/promote-production/android.rollout")" = 1.0 ] || return "$(fail "no marker")"
+    mk_repo ""; mk_shots; STUB_IMG_CHECK_FAIL=1 run promote --to production --platform android
+    [ "$RC" = 1 ] && grep -q 'partial locale' "$T/out" && [ ! -e "$STUB_DIR/decrypts" ] || return "$(fail "check failure not a miss: rc=$RC $(cat "$T/out")")"
+    mk_repo ""; STUB_TRACKS="internal beta" run promote --to production --platform android --screenshots keep
+    [ "$RC" = 0 ] || return "$(fail "keep: rc=$RC: $(cat "$T/out")")"
+    called '^images' && return "$(fail "images touched with keep")"
+    called '^play promote .*--with-listing' && return "$(fail "listing with keep")"
+    true
+}
+test_hold_with_rollout_refused() {
+    mk_repo ""; mk_shots; PLAY_MANAGED_PUBLISHING=on run promote --to production --hold --rollout 0.1
+    [ "$RC" = 1 ] && grep -q 'rollout' "$T/out" && [ ! -e "$STUB_DIR/decrypts" ] || return "$(fail "rc=$RC: $(cat "$T/out")")"
+}
+test_dry_run_touches_nothing() {
+    mk_repo; run promote --to beta --dry-run
+    [ "$RC" = 0 ] || return "$(fail "rc=$RC: $(cat "$T/out")")"
+    grep -q 'dry-run' "$T/out" || return "$(fail "no plan")"
+    [ ! -e "$STUB_DIR/decrypts" ] && ! called '^play' && ! called '^asc' || return "$(fail "something ran: $(cat "$STUB_DIR/calls")")"
+    mk_repo ""; run publish --dry-run --platform ios
+    [ "$RC" = 0 ] && ! called '^asc' && [ ! -e "$STUB_DIR/decrypts" ] || return "$(fail "publish dry-run: rc=$RC")"
+}
+test_hold_retry_line_and_asc_egress_line() {
+    mk_repo ""; mk_shots; STUB_I_FAIL=1 STUB_TRACKS="internal beta" PLAY_MANAGED_PUBLISHING=on run promote --to production --hold
+    grep -qx 'retry: make release-promote TO=production PLATFORM=ios HOLD=1 PLAY_MANAGED_PUBLISHING=on' "$(SUMF promote-production)" || return "$(fail "retry: $(cat "$(SUMF promote-production)")")"
+    grep -q 'net egress rm api.appstoreconnect.apple.com' "$(SUMF promote-production)" || return "$(fail "no asc egress line")"
+}
+test_make_rejects_bad_flags() {
+    local o
+    make -s -C "$REAL_REPO" release-promote TO=beta HOLD=0 >/dev/null 2>&1 && return "$(fail "HOLD=0 accepted")"
+    make -s -C "$REAL_REPO" release-promote TO=beta DRY_RUN=0 >/dev/null 2>&1 && return "$(fail "DRY_RUN=0 accepted")"
+    make -s -C "$REAL_REPO" release-publish ROLLOUT=2 >/dev/null 2>&1 && return "$(fail "ROLLOUT=2 accepted")"
+    o=$(make -s -n -C "$REAL_REPO" release-publish ROLLOUT=0.5 PLATFORM=android 2>&1)
+    grep -q 'publish --platform android --rollout 0.5' <<<"$o" || return "$(fail "make -n: $o")"
 }
 test_status_writes_nothing() {
     mk_repo; run status
@@ -170,8 +244,8 @@ test_status_writes_nothing() {
     grep -q '^play promote\|^play rollout\|^asc release\|^asc beta\|^asc production' "$STUB_DIR/calls" && return "$(fail "a write was called")"
     true
 }
-test_ram_dir_wiped_on_term() {
-    mk_repo; export STUB_A_SLEEP=30
+wiped_on_signal() {   # wiped_on_signal <TERM|INT|HUP> <expected rc>
+    mk_repo; export STUB_A_SLEEP=30; rm -f "$T/pg"
     envs perl -e '$SIG{INT}="DEFAULT"; setpgrp(0,0); open(my $f, ">", "'"$T/pg"'"); print $f $$; close $f; exec @ARGV' bash "$SCRIPT" promote --to beta --platform android < /dev/null > "$T/out" 2>&1 &
     local job=$! i
     unset STUB_A_SLEEP
@@ -179,13 +253,16 @@ test_ram_dir_wiped_on_term() {
     local bg; bg=$(cat "$T/pg" 2>/dev/null)
     [ -n "$bg" ] && [ "$(count "$STUB_DIR/pids")" -ge 1 ] || { kill -9 -- -"$bg" 2>/dev/null; return "$(fail "never started: $(cat "$T/out")")"; }
     [ "$(ramdirs)" = 1 ] || return "$(fail "no ram dir while running")"
-    kill -TERM -- -"$bg"; wait "$job"; RC=$?
-    [ "$RC" = 143 ] || return "$(fail "rc=$RC: $(cat "$T/out")")"
+    kill -"$1" -- -"$bg"; wait "$job"; RC=$?
+    [ "$RC" = "$2" ] || return "$(fail "rc=$RC: $(cat "$T/out")")"
     sleep 0.3
     [ "$(ramdirs)" = 0 ] || return "$(fail "ramdir left")"
     local p; for p in $(cat "$STUB_DIR/pids" "$STUB_DIR/sleeppids" 2>/dev/null); do kill -0 "$p" 2>/dev/null && return "$(fail "pid $p alive")"; done
     true
 }
+test_ram_dir_wiped_on_term() { wiped_on_signal TERM 143; }
+test_ram_dir_wiped_on_int() { wiped_on_signal INT 130; }
+test_ram_dir_wiped_on_hup() { wiped_on_signal HUP 129; }
 
 export STUB_DIR="$T/stub"
 for t in $(declare -F | awk '{print $3}' | grep '^test_'); do
