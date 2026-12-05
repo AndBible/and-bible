@@ -131,7 +131,7 @@ def test_apple_release_notes_with_android_fails(complete):
 @pytest.mark.parametrize("word", ["iPhone", "iPad", "App Store"])
 def test_play_text_with_apple_word_fails(complete, word):
     write(complete / "fastlane/metadata/android/en-US/full_description.txt", f"Runs on {word}.")
-    r = run(complete, "beta")
+    r = run(complete, "production")
     assert r.returncode == 1 and "full_description.txt" in r.stdout
 
 
@@ -329,3 +329,26 @@ def test_platform_ios_english_changelog_must_be_apple_clean(complete):
 def test_platform_default_is_both(complete):
     make_apple(complete, "en-US", description="Works on Android.")
     assert run(complete, "beta").returncode == 1
+
+
+def test_beta_play_listing_problems_are_warnings(complete):
+    # A beta promote skips the Play listing upload, so a broken listing must not block it.
+    write(complete / "fastlane/metadata/android/en-US/full_description.txt", "x" * 4157)
+    write(complete / "fastlane/metadata/android/en-US/short_description.txt", "Get it on the App Store")
+    r = run(complete, "beta", "--platform", "android")
+    assert r.returncode == 0, r.stdout
+    assert "warning" in r.stdout and "full_description.txt" in r.stdout
+    assert run(complete, "production", "--platform", "android").returncode == 1
+
+
+def test_beta_play_changelog_problems_stay_errors(complete):
+    write(complete / f"fastlane/metadata/android/en-US/changelogs/{VC}.txt", "x" * 501)
+    assert run(complete, "beta", "--platform", "android").returncode == 1
+
+
+def test_platform_both_english_changelog_must_be_apple_clean(complete):
+    write(complete / f"fastlane/metadata/android/en-US/changelogs/{VC}.txt", "Fixes for Android.")
+    r = run(complete, "beta", "--platform", "both")
+    assert r.returncode == 1 and f"changelogs/{VC}.txt" in r.stdout
+    write(complete / f"fastlane/metadata/android/en-US/changelogs/{VC}.txt", "Fixes for iPhone.")
+    assert run(complete, "beta", "--platform", "both").returncode == 1

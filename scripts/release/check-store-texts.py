@@ -81,22 +81,23 @@ def read_version_code(root):
     return None
 
 
-def check_text(rep, path, banned, limit=None, bytes_limit=None):
-    """Validate one existing text file; returns its text."""
+def check_text(rep, path, banned, limit=None, bytes_limit=None, soft=False):
+    """Validate one existing text file; returns its text. soft: problems are warnings, not errors."""
+    emit = rep.warn if soft else rep.error
     text = path.read_text(encoding="utf-8")
     if not text.strip():
-        rep.error(path, "empty")
+        emit(path, "empty")
         return text
     if limit is not None and len(text) > limit:
-        rep.error(path, f"{len(text)} characters, limit {limit}")
+        emit(path, f"{len(text)} characters, limit {limit}")
     if bytes_limit is not None and len(text.encode("utf-8")) > bytes_limit:
-        rep.error(path, f"{len(text.encode('utf-8'))} bytes, limit {bytes_limit}")
+        emit(path, f"{len(text.encode('utf-8'))} bytes, limit {bytes_limit}")
     m = banned.search(text)
     if m:
-        rep.error(path, f"contains banned word '{m.group(0)}'")
+        emit(path, f"contains banned word '{m.group(0)}'")
     m = MARKERS.search(text)
     if m:
-        rep.error(path, f"placeholder or untranslated marker '{m.group(0)}'")
+        emit(path, f"placeholder or untranslated marker '{m.group(0)}'")
     return text
 
 
@@ -106,8 +107,8 @@ def check_play(rep, root, play_locales, vc, strict):
         d = base / loc
         for name, limit in PLAY_LIMITS.items():
             f = d / f"{name}.txt"
-            if f.exists():
-                check_text(rep, f, PLAY_RE, limit)
+            if f.exists():   # a beta promote uploads no Play listing, so a broken listing only warns there
+                check_text(rep, f, PLAY_RE, limit, soft=not strict)
         has_listing = (d / "full_description.txt").exists()
         if vc is None:
             continue
@@ -171,11 +172,11 @@ def main():
         check_play(rep, root, sorted(play), vc, strict)
     if args.platform in ("ios", "both"):
         check_apple(rep, root, asc, strict)
-    if args.platform == "ios":  # "What to Test" is the English changelog, which both mode checks as a Play text
+    if args.platform in ("ios", "both"):  # "What to Test" is the English changelog: it must also pass the Apple word ban
         cl = android / "en-US" / "changelogs" / f"{vc}.txt"
         if cl.exists():
             check_text(rep, cl, APPLE_RE, CHANGELOG_LIMIT)
-        else:
+        elif args.platform == "ios":
             rep.error(cl, f"English changelog for versionCode {vc} is missing (TestFlight What to Test)")
     for line in rep.warnings + rep.errors:
         print(line)
