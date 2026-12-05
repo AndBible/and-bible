@@ -53,6 +53,8 @@ data class AppSettingsSnapshot(
     val useSystemColors: Boolean = false,
     /** True only where the platform offers dynamic system colours (Android 12+); else the row is hidden. */
     val systemColorsAvailable: Boolean = false,
+    /** #4260: show the workspace colour exactly (toolbar) instead of a derived tone; default off. */
+    val exactWorkspaceColor: Boolean = false,
     // E-ink
     val displayColorMode: String,
     val einkMode: Boolean,

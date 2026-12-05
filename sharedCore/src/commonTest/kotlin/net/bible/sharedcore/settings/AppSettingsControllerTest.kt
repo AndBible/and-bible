@@ -34,6 +34,7 @@ class AppSettingsControllerTest {
         showSystemNotifications: Boolean = false,
         systemNotificationsVisible: Boolean = false,
         useSystemColors: Boolean = false,
+        exactWorkspaceColor: Boolean = false,
         systemColorsAvailable: Boolean = false,
         trustedLinkDomains: Set<String> = emptySet(),
         trustedLinkDomainsVisible: Boolean = true,
@@ -66,6 +67,7 @@ class AppSettingsControllerTest {
         showSystemNotifications = showSystemNotifications,
         systemNotificationsVisible = systemNotificationsVisible,
         useSystemColors = useSystemColors,
+        exactWorkspaceColor = exactWorkspaceColor,
         systemColorsAvailable = systemColorsAvailable,
         trustedLinkDomains = trustedLinkDomains,
         trustedLinkDomainsVisible = trustedLinkDomainsVisible,
@@ -92,6 +94,22 @@ class AppSettingsControllerTest {
         assertTrue(row.checked)
         c.onSwitch(row.key, false)
         assertEquals(listOf("use_system_colors" to false), svc.boolWrites)
+    }
+
+    /** #4260: right after the system-colours row, visible on every platform. */
+    @Test fun exactWorkspaceColorRowIsVisibleEverywhereMirrorsSnapshotAndWritesItsKey() {
+        val items = controller(FakeAppSettingsService(snap())).state.value.items
+        assertEquals(items.indexOfFirst { it.key == "use_system_colors" } + 1, items.indexOfFirst { it.key == "exact_workspace_color" })
+        val off = items.single { it.key == "exact_workspace_color" } as SettingsItem.SwitchRow
+        assertTrue(off.visible)
+        assertFalse(off.checked)
+        val svc = FakeAppSettingsService(snap(exactWorkspaceColor = true))
+        val c = controller(svc)
+        val row = c.state.value.items.single { it.key == "exact_workspace_color" } as SettingsItem.SwitchRow
+        assertTrue(row.visible)
+        assertTrue(row.checked)
+        c.onSwitch(row.key, false)
+        assertEquals(listOf("exact_workspace_color" to false), svc.boolWrites)
     }
 
     @Test fun systemNotificationsRowFollowsActivityMenuRowAndIsHiddenByDefault() {
@@ -277,15 +295,15 @@ class AppSettingsControllerTest {
         assertEquals(emptyList(), wrong)
     }
 
-    @Test fun fortySixRowsCarryAnIconKey() {
+    @Test fun fortyNineRowsCarryAnIconKey() {
         val items = controller(
             FakeAppSettingsService(
                 snap(betaFeaturesVisible = true, sdcardPermissionVisible = true, openLinksVisible = true),
             ),
         ).state.value.items
         // 45 classic icon rows + "use_system_colors" (Compose-only, Material You) + "trusted_link_domains" (#4155)
-        // + "text_under_window_buttons" (#4184).
-        assertEquals(48, items.count { it.iconKeyOrNull() != null })
+        // + "text_under_window_buttons" (#4184) + "exact_workspace_color" (#4260).
+        assertEquals(49, items.count { it.iconKeyOrNull() != null })
     }
 
     /**
@@ -319,6 +337,7 @@ class AppSettingsControllerTest {
             "night_mode_pref3",
             "display_category",
             "use_system_colors",
+            "exact_workspace_color",
             "global_text_display_settings",
             "locale_pref",
             "disable_click_to_edit",

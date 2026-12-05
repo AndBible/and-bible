@@ -23,14 +23,18 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import com.materialkolor.Contrast
+import com.materialkolor.contrast.Contrast as ToneContrast
 import com.materialkolor.hct.Hct
 import com.materialkolor.palettes.TonalPalette
 import com.materialkolor.scheme.DynamicScheme
+import com.materialkolor.dislike.DislikeAnalyzer
 import com.materialkolor.scheme.Variant
+import com.materialkolor.temperature.TemperatureCache
 import com.materialkolor.toColorScheme
 import net.bible.service.common.DisplayColorMode
 import net.bible.sharedcore.reading.isWorkspaceColorSet
 import net.bible.sharedcore.theme.toGrayscaleArgb
+import kotlin.math.roundToInt
 
 private fun grayed(c: Color, mode: DisplayColorMode): Color =
     if (mode == DisplayColorMode.NORMAL) c else Color(toGrayscaleArgb(c.toArgb()))
@@ -107,6 +111,57 @@ internal fun greySafeTonalSpot(seedArgb: Int, dark: Boolean): ColorScheme {
     ).toColorScheme(isAmoled = false)
 }
 
+/** Minimum text/container tone contrast (WCAG AA for normal text) for [exactWorkspaceScheme]. */
+private const val EXACT_MIN_TONE_RATIO = 4.5
+
+/**
+ * The scheme of a workspace colour shown exactly: `primaryContainer == seedArgb` (ARGB equality) in light
+ * and dark for every seed, which [greySafeTonalSpot] and plain Fidelity only approximate (Fidelity caps
+ * or lifts the container tone: white becomes #E2E2E2 in dark, black becomes #1B1B1B in light).
+ *
+ * Built like materialkolor 2.1.1 `SchemeFidelity` (hue and chroma of the seed for primary, secondary
+ * `max(chroma - 32, 0.5)`, tertiary the disliked-fixed complement, neutral `chroma / 8`, neutral variant
+ * `chroma / 8 + 4`) but every palette chroma is capped at the seed's own chroma, so achromatic seeds stay
+ * achromatic in every role (a pure-grey seed gets chroma 0 palettes, as its HCT chroma of up to ~3 would tint
+ * the roles). The container and its `on` colour are then overridden: `onPrimaryContainer`
+ * is a tone of the primary palette whose tone contrast against the seed tone is at least
+ * [EXACT_MIN_TONE_RATIO] (via [ToneContrast], never a luminance threshold), checked on the real resulting
+ * colour; if neither side reaches it, the better of tone 0 and 100 wins.
+ * All other roles (surfaces, `primary`, buttons) stay M3-consistent.
+ */
+internal fun exactWorkspaceScheme(seedArgb: Int, dark: Boolean): ColorScheme {
+    val seed = Hct.fromInt(seedArgb)
+    // A pure grey (r == g == b) still has HCT chroma up to ~3 (white: 2.9, hue 209), enough to tint
+    // every role blue; cap those seeds' palettes at zero so they stay truly achromatic.
+    val isGrey = ((seedArgb shr 16) and 0xFF) == ((seedArgb shr 8) and 0xFF) &&
+        ((seedArgb shr 8) and 0xFF) == (seedArgb and 0xFF)
+    val cap = if (isGrey) 0.0 else seed.chroma
+    fun palette(hue: Double, chroma: Double) = TonalPalette.fromHueAndChroma(hue, minOf(chroma, cap))
+    val complement = DislikeAnalyzer.fixIfDisliked(TemperatureCache(seed).complement)
+    val primary = palette(seed.hue, seed.chroma)  // capped like the rest
+    val base = DynamicScheme(
+        sourceColorHct = seed,
+        variant = Variant.FIDELITY,
+        isDark = dark,
+        contrastLevel = Contrast.Default.value,
+        primaryPalette = primary,
+        secondaryPalette = palette(seed.hue, maxOf(seed.chroma - 32.0, 0.5)),
+        tertiaryPalette = palette(complement.hue, complement.chroma),
+        neutralPalette = palette(seed.hue, seed.chroma / 8.0),
+        neutralVariantPalette = palette(seed.hue, seed.chroma / 8.0 + 4.0),
+    ).toColorScheme(isAmoled = false)
+
+    val seedTone = seed.tone
+    fun ratioOf(argb: Int) = ToneContrast.ratioOfTones(Hct.fromInt(argb).tone, seedTone)
+    val candidates = listOf(
+        ToneContrast.darker(seedTone, EXACT_MIN_TONE_RATIO),
+        ToneContrast.lighter(seedTone, EXACT_MIN_TONE_RATIO),
+    ).filter { it >= 0.0 }.map { primary.tone(it.roundToInt()) } +
+        listOf(0, 100).map { primary.tone(it) }
+    val on = candidates.firstOrNull { ratioOf(it) >= EXACT_MIN_TONE_RATIO } ?: candidates.maxByOrNull(::ratioOf)!!
+    return base.copy(primaryContainer = Color(seedArgb), onPrimaryContainer = Color(on))
+}
+
 /**
  * The single seed → [ColorScheme] derivation for the whole app (A/B batch 4b).
  *
@@ -127,7 +182,9 @@ internal fun greySafeTonalSpot(seedArgb: Int, dark: Boolean): ColorScheme {
  *   Compose's stock Material 3 scheme). With [useSystemColors] on and a platform
  *   [systemColorSchemeProvider] (Android 12+), the system's dynamic "Material You" scheme
  *   replaces it; elsewhere the flag is ignored.
- *   A chosen colour always uses [greySafeTonalSpot], keeping low-chroma seeds muted.
+ *   A chosen colour uses [greySafeTonalSpot], keeping low-chroma seeds muted, or, with
+ *   [exactWorkspaceColor] on, [exactWorkspaceScheme] (`primaryContainer` is the seed exactly, text on it
+ *   readable). The flag changes nothing without a chosen colour and is ignored in the other modes.
  *   Unseeded goldens and previews render the same default theme as the app.
  * - **MONOCHROME, COLOR_EINK** -> two-tone ink/paper scheme, with transparent scrim; seed ignored.
  *   COLOR_EINK differs only in the bookmark highlight colours, which are not scheme roles (#4069).
@@ -139,6 +196,7 @@ fun abColorScheme(
     dark: Boolean,
     colorMode: DisplayColorMode,
     useSystemColors: Boolean = false,
+    exactWorkspaceColor: Boolean = false,
 ): ColorScheme {
     val stock = if (dark) darkColorScheme() else lightColorScheme()
     return when (colorMode) {
@@ -147,6 +205,7 @@ fun abColorScheme(
                 val system = if (useSystemColors) systemColorSchemeProvider?.invoke(dark) else null
                 system ?: activeDefaultThemeProposal.scheme(dark) ?: stock
             }
+            else if (exactWorkspaceColor) exactWorkspaceScheme(seedArgb!!, dark)
             else greySafeTonalSpot(seedArgb!!, dark)
         }
         DisplayColorMode.MONOCHROME, DisplayColorMode.COLOR_EINK -> monochromeScheme(dark)

@@ -114,9 +114,18 @@ window is marked by rounded corners in the theme color. Bookmark colors and corr
 keep their own meaning.
 The workspace color is a base color, not the exact color of every control:
 the reading toolbar, menus and buttons use lighter or darker tones derived from
-it (darker in night mode), so a white workspace color gives a light grey toolbar.
+it (darker in night mode), so a white workspace color gives a light grey toolbar
+(see [Use the exact workspace color](#exact-workspace-color) below to change this).
 The page background is set separately with `Background color` in the
 `Color settings` screen (day and night separately).
+
+<a id="exact-workspace-color"></a>
+**Use the exact workspace color.** Turn this on to make the reading toolbar show
+the workspace color exactly as you chose it, instead of a softer tone derived
+from it: a white workspace color then gives a white toolbar, in both day and
+night mode. Text and icon colors on the toolbar are chosen to stay readable. It is off by
+default. The setting has no effect when no workspace color is set, or in the
+e-ink and black-and-white color modes.
 
 <a id="system-colors"></a>
 **Use system colors (Material You).** On Android 12 and newer, turn this on
