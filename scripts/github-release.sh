@@ -227,6 +227,10 @@ approve_flathub_deployment() (
                 --jq '.jobs[] | select(.name == "flathub-update") | "\(.status) \(.conclusion)"' 2>/dev/null || true)
             run_status=$(gh api --method GET "repos/{owner}/{repo}/actions/runs/$run_id" --jq '.status' 2>/dev/null || true)
             case "$state" in
+                "completed skipped"*)
+                    # The flatpak job failed, so the update job never ran: nothing to approve.
+                    echo "Flathub: the run ended without a flathub-update approval ($url)" >&2
+                    return 1 ;;
                 queued*|in_progress*|completed*)
                     echo "Flathub deployment approved (flathub-update: ${state%% *})"
                     return 0 ;;
@@ -265,6 +269,13 @@ approve_flathub_deployment() (
 # the return code is always 0 (a Flathub problem never changes the release).
 # Usage: report_flathub_result <tag> <commit> <pushed_at> [timeout_s] [interval_s]
 report_flathub_result() (
+    # flathub_job_log_says_up_to_date <run id>: the job's "already up to date" no-op (logged, exit 0, no PR); false when unreadable.
+    flathub_job_log_says_up_to_date() {
+        local jid
+        jid=$(gh api --method GET "repos/{owner}/{repo}/actions/runs/$1/jobs" \
+            --jq '.jobs[] | select(.name == "flathub-update") | .id' 2>/dev/null | head -n 1)
+        [[ -n "$jid" ]] && gh api "repos/{owner}/{repo}/actions/jobs/$jid/logs" 2>/dev/null | grep -q 'already up to date for'
+    }
     local tag="$1" commit="$2" pushed_at="$3" timeout="${4:-1800}" interval="${5:-30}"
     local channel="" run_id="" state="" pr="" pr_state="" auto=""
     local repo=flathub/org.andbible.AndBible
@@ -288,7 +299,9 @@ report_flathub_result() (
                 "completed success")
                     pr=$(gh pr list -R "$repo" --head "update-$tag" --state all --json url,state,autoMergeRequest \
                         --jq '.[0] // empty | "\(.url) \(.state) \(.autoMergeRequest != null)"' 2>/dev/null || true)
-                    if [[ -z "$pr" ]]; then
+                    if [[ -z "$pr" ]] && flathub_job_log_says_up_to_date "$run_id"; then
+                        echo "Flathub: no change ($channel): the Flathub repository is already up to date"
+                    elif [[ -z "$pr" ]]; then
                         echo "WARNING: Flathub: the flathub-update job succeeded but no pull request update-$tag was found in $repo; check the run: $url" >&2
                     else
                         read -r pr pr_state auto <<< "$pr"

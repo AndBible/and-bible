@@ -255,7 +255,7 @@ flathub_report() {
     cat > "$T/gh-flathub" <<EOS
 #!/usr/bin/env bash
 case "\$1" in
-    api) case "\$*" in *"/jobs"*) echo "$1" ;; *) echo 4242 ;; esac ;;
+    api) case "\$*" in *"/logs"*) printf '%s\\n' "\${FH_JOB_LOG:-}" ;; *"/jobs"*"| .id"*) echo 99 ;; *"/jobs"*) echo "$1" ;; *) echo 4242 ;; esac ;;
     pr) while [ \$# -gt 0 ]; do [ "\$1" = --jq ] && { echo '$2' | jq -r "\$2"; break; }; shift; done ;;
 esac
 EOS
@@ -282,6 +282,22 @@ test_flathub_job_failure_is_a_warning_with_rc_0() {
     grep -q '^Flathub: ' "$T/out" && return "$(fail "printed a Flathub line for no PR: $(cat "$T/out")")"
     flathub_report "completed success" '[]' test-5 > "$T/out" 2>&1
     [ ! -s "$T/out" ] || return "$(fail "test tag printed: $(cat "$T/out")")"
+}
+
+test_flathub_no_change_is_not_a_missing_pr_warning() {
+    FH_JOB_LOG="2026-12-05 The Flathub repository is already up to date for production-101; nothing to do." \
+        flathub_report "completed success" '[]' production-101 > "$T/out" 2>&1; rc=$?
+    [ $rc -eq 0 ] && grep -qx 'Flathub: no change (stable): the Flathub repository is already up to date' "$T/out" || return "$(fail "no change: $(cat "$T/out")")"
+    grep -q 'WARNING' "$T/out" && return "$(fail "warned on no change: $(cat "$T/out")")"
+    return 0
+}
+test_flathub_approval_skipped_job_is_not_approved() {
+    FH_RUN_STATUS=completed flathub_approve "completed skipped" "77 true" > "$T/out" 2>&1; rc=$?
+    [ $rc -eq 1 ] || return "$(fail "rc $rc: $(cat "$T/out")")"
+    grep -q 'Flathub deployment approved' "$T/out" && return "$(fail "claimed approval: $(cat "$T/out")")"
+    grep -q 'ended without a flathub-update approval' "$T/out" || return "$(fail "no message: $(cat "$T/out")")"
+    flathub_approve "completed success" "77 true" > "$T/out" 2>&1; rc=$?
+    [ $rc -eq 0 ] && grep -q 'Flathub deployment approved' "$T/out" || return "$(fail "success case: rc $rc $(cat "$T/out")")"
 }
 
 # approve_flathub_deployment with a stub gh. $1 = job states returned by successive polls (newline separated, the last

@@ -159,16 +159,34 @@ def upload_listing(app, ver, metadata_dir, screenshots_dir)
   end
 end
 
+# store-screenshots/ios folder names -> App Store Connect screenshotDisplayType (the API names are accepted as they are).
+SCREENSHOT_TYPES = { 'iphone-6.9' => 'APP_IPHONE_67', 'iphone-6.5' => 'APP_IPHONE_65', 'ipad-13' => 'APP_IPAD_PRO_3GEN_129' }.freeze
+
+def display_type(folder)
+  SCREENSHOT_TYPES[folder] || (SCREENSHOT_TYPES.value?(folder) ? folder : nil)
+end
+
+# Fails on an unknown device folder BEFORE anything is written to App Store Connect.
+def validate_screenshots(dir)
+  return unless dir
+
+  Dir.glob(File.join(dir, '*', '*')).select { |d| File.directory?(d) }.sort.each do |d|
+    folder = File.basename(d)
+    fail!("unknown screenshot folder '#{folder}' in #{File.dirname(d)} (known: #{(SCREENSHOT_TYPES.keys + SCREENSHOT_TYPES.values).join(', ')})") unless display_type(folder)
+  end
+end
+
 def upload_screenshots(loc, dir)
   return unless File.directory?(dir)
 
   sets = loc.get_app_screenshot_sets
-  Dir.children(dir).sort.each do |display_type|
-    files = Dir.glob(File.join(dir, display_type, '*.{png,jpg,jpeg}')).sort
+  Dir.children(dir).sort.each do |folder|
+    files = Dir.glob(File.join(dir, folder, '*.{png,jpg,jpeg}')).sort
     next if files.empty?
 
-    set = sets.find { |s| s.screenshot_display_type == display_type } ||
-          loc.create_app_screenshot_set(attributes: { screenshotDisplayType: display_type })
+    type = display_type(folder) || fail!("unknown screenshot folder '#{folder}'")
+    set = sets.find { |s| s.screenshot_display_type == type } ||
+          loc.create_app_screenshot_set(attributes: { screenshotDisplayType: type })
     (set.app_screenshots || []).each(&:delete!)
     files.each { |f| set.upload_screenshot(path: f, wait_for_processing: true) }
   end
@@ -191,6 +209,7 @@ rescue RuntimeError => e
 end
 
 def production(app, o)
+  validate_screenshots(o[:keep_screenshots] ? nil : o[:screenshots])
   ver = find_version(app, o[:version]) || create_version(app, o[:version])
   upload_listing(app, ver, o[:metadata], o[:keep_screenshots] ? nil : o[:screenshots])
   build = find_build(app, o[:version], o[:build])
