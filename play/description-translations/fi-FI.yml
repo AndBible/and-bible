@@ -1,77 +1,60 @@
 # Long version of app name that will be displayed on Play Store. (max 30 characters)
 title: "AndBible: Raamattu"
 # Short promotional text, shown in Play Store (max 80 characters)
-short_description: "Tehokas raamatuntutkimus: kommentaarit, kirjanmerkit, muistiinpanot, tekoäly"
-# Main (first) subtitle of the Play Store main (long) description text.
-subtitle_1: Tehokas työkalu Raamatun tutkimiseen
+short_description: "Offline-raamatuntutkimus: Strong, kommentaarit, muistiinpanot ja synkronointi"
 # Please add variables marked with curly braces also in your translation untranslated, in correct places!
-paragraph_1_1: >
-  ”{{ title }}” on tehokas, helppokäyttöinen ja offline-tilassa toimiva raamatuntutkimussovellus Androidille — monipuolinen työkalupakki rennosta lukemisesta syvälliseen tutkimukseen. Enemmän kuin lukuohjelma — väline vakavaan Raamatun tutkimiseen.
-paragraph_1_2: >
-  Sovelluksen ovat kehittäneet Raamatun lukijat Raamatun lukijoille — voittoa tavoittelematon, avoimen lähdekoodin yhteisöprojekti, joka on täysin ilmainen eikä sisällä mainoksia.
-# You can also advertise here the best documents that are available in the app in your language.
-paragraph_1_3: >
-  Useista tarjolla olevista raamatunkäännöksistä muutamia suosituimpia ovat Raamattu Kansalle, -92, -33/38 -käännökset, ja englanninkielisistä KJV, NASB, NET. Sisältää myös kattavia Raamattukommentaareja, kuten Matthew Henryn ja John Gillin kommentaarit.
-subtitle_2: Tehokkaita ominaisuuksia Raamatun tutkimiseen
-paragraph_2_1: >
-  Sovelluksessa on monia oivaltavia ja alkuperäisiä ominaisuuksia, jotka tekevät monipuolisesta ja syvällisestä Raamatun tutkiskelusta sujuvan kokemuksen. Seuraavat ovat sen merkittävimpiä ominaisuuksia:
-feature_01: >
-  Jaetut tekstinäkymät jotka mahdollistavat raamatunkäännösten vertailun ja kommentaarien selailun
-feature_02: >
-  Työtilojen avulla voit tallentaa erilaisia asetelmia erilaisiin raamatuntutkimistilanteisiin, siten että kussakin työtilassa on omat asetukset.
-feature_03: >
-  Strongin sanakirjan integraatio mahdollistaa kreikan ja heprean sanojen analysoinnin
-# Please add variables marked with curly braces also in your translation untranslated, in correct places!
-feature_04: >
-  Napauta mitä tahansa linkkiä siirtyäksesi rinnakkaisviitteisiin, alaviitteisiin ja kommentaareihin ({{commentary_examples}}) tai rinnakkaisviitekokoelmiin ({{cross_reference_examples}}).
-# Examples of commentaries. You can add here also other commentaries of your language if they
-# are found in the app.
-commentary_examples: Gill, Matthew Henry jne.
-# Examples of cross-reference collections.
-cross_reference_examples: Treasure of Scripture Knowledge, Quoting Passsages jne.
-feature_05: >
-  Edistynyt tekstin lukutoiminto ja puheen kirjanmerkit tekevät Raamatun kuuntelemisesta kätevää
-feature_06: >
-  Joustava kokotekstihaku yhdestä tai useammasta raamatunkäännöksestä samanaikaisesti
-feature_07: >
-  Monipuoliset kirjanmerkkaus- ja korostusominaisuudet, mahdollisuudella omiin kommenttimerkintöihin
-feature_08: >
-  Synkronointi laitteiden välillä: pidä työtilasi, kirjanmerkkisi, muistiinpanosi ja lukuedistymisesi ajan tasalla kaikilla laitteillasi
-feature_09: >
-  Lukemisen seuranta ja ulkoa opettelu: aseta tavoitteita, seuraa edistymistä ja opettele jakeita interaktiivisilla tiloilla
-# Please add variables marked with curly braces also in your translated, untranslated, in correct places!
-feature_10: >
-  Kattava kirjasto erilaisia teoksia: Raamatun käännöksiä, teologisia kommentaareja, sanakirjoja, karttoja ja kristillisiä kirjoja, yhteensä yli {{total_documents}} teosta yli  {{total_languages}} kielellä, laillisesti Crosswirelta ja muista SWORD repositorioista .
-feature_10_1: >
-  Voit laajentaa kirjastoasi entisestään sovelluksen tukemien MyBible- MySword- ja EPUB-tiedostojen avulla.
-feature_11: >
-  Valinnainen tekoälyavustaja (vaatii oman API-avaimen ulkoiseen palveluun): tutki asentamiasi kommentaareja ja sanakirjoja tekoälyn avulla. Sisäänrakennettu lupajärjestelmä pitää sinut hallinnassa.
-# In addition or in addition to the mentioned documents also some of the commercial/modern bible
-# versions / documents of your language that are not (yet) available in the app.
-unavailable_documents: ESV, NIV and NKJV
-feature_12: "Offline: tarvitset internetyhteyttä vain dokumenttien lataamiseen."
-# UNUSED
-feature_13: >
-  Opintoalustat joihin voi kirjoittaa merkintöjä ja raamattuviitteitä saarnoja kuunnellessa.
-subtitle_3: Tehdään yhdessä paras Raamattusovellus!
-paragraph_3_1: >
-  AndBible on yhteisöllinen avoimen lähdekoodin projekti. Käytännössä se tarkoittaa että rohkaisemme kaikkia, jolla on tarvittava osaaminen, antamaan panoksensa projektiin:
-contr_1: kehittämällä uusia ominaisuuksia,
-contr_2: testaamalla ominaisuuksia joita ei ole vielä julkaistu,
-contr_3: pitämällä käyttöliittymän käännökset ajan tasalla, ja
-contr_4: >
-  auttamalla moduulikirjaston laajentamisessa; hankkimalla lupia tekijänoikeusten haltijoilta ja muuntamalla dokumentteja SWORD-muotoon.
-# Please add variables marked with curly braces also in your translated, untranslated, in correct places!
-paragraph_4_1: >
-  Jos olet ohjelmistoalan ammattilainen (kehittäjä tai testaaja), pyydämme sinua harkistemaan aikasi antamista tälle projektille. Lue lisää tietoa siitä kuinka voit osallistua:  {{how_to_contribute_url}}.
-subtitle_4: Linkkejä
-# Please add variables marked with curly braces also in your translated, untranslated, in correct places!
-link_1: "Kotisivu: {{homepage_url}}"
-link_2: "Tykkää AndBiblesta Facebookissa: {{facebook_url}}"
-link_3: "Meidän Youtube-kanava: {{youtube_url}}"
-link_4: "Usein kysytyt kysymykset (FAQ): {{faq_url}}"
-link_5: "Projektin sivu Githubissa: {{github_url}}"
-buy_title: Tue ostamalla kehitysaikaa!
-buy_1: >
-  Jos sinulla ei ole aikaa tai taitoja olla mukana projektissa, voit myös tukea projektia ostamalla sovelluskehittäjän työaikaa.
-buy_2: Katso vaihtoehdot
+# The App Store listing is rendered from the same keys (play/compile_appstore.py); where it differs, the English
+# wording is in play/appstore.yml and the translated one in play/appstore-translations/.
+headline: Vakavaa raamatuntutkimusta, ilmaiseksi ja offline
+intro_1: >
+  Lue Raamattuja rinnakkain, katso jokaisen sanan takana oleva kreikka ja heprea Strongin numeroiden avulla ja seuraa rinnakkaisviitteitä ja kommentaareja yhdellä napautuksella. AndBible on ilmainen, avoimen lähdekoodin raamatuntutkimussovellus ilman mainoksia ja seurantaa, ja se toimii offline-tilassa.
+platforms: >
+  Sama sovellus toimii nyt Android-puhelimessa ja -tabletissa, iPhonessa, iPadissa ja Macissa sekä Windowsissa ja Linuxissa, ja kirjanmerkkisi, muistiinpanosi ja opintoalustasi pysyvät synkronoituina laitteiden välillä.
+community: >
+  Raamatun lukijoiden tekemä Raamatun lukijoille: voittoa tavoittelematon, avoimen lähdekoodin yhteisöprojekti.
+h_study: Tutki syvällisesti
+study_01: >
+  Jaetut ikkunat: vertaile käännöksiä ja pidä kommentaari tekstin vieressä, vierittäen yhdessä
+study_02: >
+  Strongin numerot ja morfologia: napauta sanaa nähdäksesi sen kreikan- tai heprean kielisen selityksen ja löytääksesi kaikki esiintymät
+study_03: >
+  Rinnakkaisviitteet, alaviitteet ja kommentaarit yhden napautuksen päässä, mukaan lukien Treasury of Scripture Knowledge sekä Matthew Henryn ja John Gillin kommentaarit
+study_04: >
+  Nopea kokotekstihaku yhdestä tai useasta Raamatusta; tulokset avautuvat tekstin päälle, joten paikkasi säilyy
+study_05: >
+  Työtilat: pidä erilliset tutkimusasetelmat, joilla jokaisella on omat ikkunansa ja asetuksensa, ja vaihda niiden välillä yhdellä napautuksella
+h_notes: Muistiinpanosi ja tutkimuksesi
+notes_01: Kirjanmerkit ja korostukset, jäsenneltyinä tunnisteilla ja väreillä
+notes_02: Muistiinpanoja mihin tahansa jakeeseen
+notes_03: >
+  Opintoalustat: kokoa muistiinpanot ja raamattuviitteet yhteen asiakirjaan, ihanteellinen saarnamuistiinpanoihin ja aihetutkimuksiin
+notes_04: Lukusuunnitelmat edistymisen seurannalla
+notes_05: Opettele jakeita ulkoa Sumenna-, Sekoita-, Kirjoita- ja Järjestä-harjoituksilla
+notes_06: >
+  Synkronoi kirjanmerkit, muistiinpanot, opintoalustat, työtilat ja lukusuunnitelmat kaikkien laitteidesi välillä Google Driven, Nextcloudin tai WebDAVin kautta (Applen laitteilla iCloud Drive)
+h_listen: Kuuntele
+listen_01: >
+  Puhesyntetisaattori lukee Raamattua ääneen, mukana uniajastin ja puhekirjanmerkit, jotka muistavat mihin jäit
+listen_02: Aloitusnäytön widgetit Puheelle, kuunteluluettelollesi ja päivän jakeelle
+h_library: Kirjasto omalla kielelläsi
+library_01: >
+  Lataa raamatunkäännöksiä, kommentaareja, sanakirjoja, karttoja ja kirjoja monella kielellä, ilmaisia ja laillisesti jaeltuja CrossWiren ja muiden SWORD-arkistojen kautta. Suosittuja teoksia ovat KJV-, NASB- ja NET-käännökset sekä Matthew Henryn ja John Gillin kommentaarit.
+library_02: Avaa myös omat MyBible-, MySword- ja EPUB-tiedostosi
+h_custom: Tee siitä omasi
+custom_01: >
+  Yötila, fontit ja värit, asetettavissa koko sovellukselle, työtilalle tai yksittäiselle ikkunalle
+custom_02: Näyttötilat e-ink-lukulaitteille
+h_ai: Valinnainen tekoälyavustaja
+ai_text: >
+  Pois päältä, ellet ota sitä käyttöön. Omalla API-avaimellasi valitsemaasi palveluntarjoajaan se voi selittää, kääntää ja tiivistää tekstikohtia sekä tutkia asentamiasi kommentaareja ja sanakirjoja omalla kielelläsi. Lupajärjestelmä pitää sinut hallinnassa siitä, mitä se saa tehdä.
+h_support: Tue AndBiblea
+support_1: >
+  AndBible on ilmainen, ilman mainoksia, ja kasvaa käyttäjiensä tuen ansiosta. Paras tapa auttaa on sponsoroida kehitystunteja: {{shop_url}}
+support_2: >
+  Haluatko mieluummin kuukausittaisen lahjoituksen? Voit antaa myös GitHub Sponsorsin kautta: {{sponsor_url}}
+h_links: Linkkejä
+link_1: "Kotisivu ja käyttöopas: {{homepage_url}}"
+link_2: "Usein kysytyt kysymykset (FAQ): {{faq_url}}"
+link_3: "Opetusvideot YouTubessa: {{youtube_url}}"
+link_4: "Tykkää AndBiblesta Facebookissa: {{facebook_url}}"
+link_5: "Lähdekoodi GitHubissa: {{github_url}}"

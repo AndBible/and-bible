@@ -1,0 +1,49 @@
+Poważne studium Biblii, bezpłatnie i offline
+
+Czytaj Biblie obok siebie, sprawdzaj grekę i hebrajski za każdym słowem dzięki numeracji Stronga i przechodź do odsyłaczy oraz komentarzy jednym dotknięciem. AndBible to bezpłatna aplikacja do studiowania Biblii o otwartym kodzie, bez reklam i śledzenia, działająca offline.
+
+Ta sama aplikacja działa na iPhonie, iPadzie i Macu z Apple Silicon oraz na komputerach z systemem Windows i Linux, a Twoje zakładki, notatki i bloczki notatek są między nimi zsynchronizowane.
+
+Tworzona przez czytelników Biblii dla czytelników Biblii: niekomercyjny, społecznościowy projekt o otwartym kodzie.
+
+Studiuj dogłębnie
+
+ * Podzielone okna: porównuj przekłady i miej komentarz obok tekstu, przewijając je razem
+ * Numeracja Stronga i morfologia: dotknij słowa, aby zobaczyć jego grecką lub hebrajską definicję i znaleźć wszystkie wystąpienia
+ * Odsyłacze, przypisy i komentarze o jedno dotknięcie dalej, w tym Treasury of Scripture Knowledge oraz komentarze Matthew Henry'ego i Johna Gilla
+ * Szybkie wyszukiwanie pełnotekstowe w jednej lub wielu Biblii; wyniki otwierają się nad tekstem, więc nie tracisz miejsca
+ * Obszary robocze: miej osobne środowiska studium, każde z własnymi oknami i ustawieniami, i przełączaj je jednym dotknięciem
+
+Twoje notatki i studia
+
+ * Zakładki i wyróżnienia uporządkowane za pomocą etykiet i kolorów
+ * Notatki do dowolnego wersetu
+ * Bloczki notatek: zbieraj notatki i odnośniki biblijne w jednym dokumencie, idealnie do notatek z kazań i studiów tematycznych
+ * Plany czytania ze śledzeniem postępów
+ * Ucz się wersetów na pamięć dzięki ćwiczeniom Zasłoń słowa, Pomieszaj słowa, Wpisz tekst i Kolejność słów
+ * Synchronizuj zakładki, notatki, bloczki notatek, obszary robocze i plany czytania między urządzeniami przez iCloud Drive, Google Drive, Nextcloud lub WebDAV
+
+Słuchaj
+
+ * Zamiana tekstu na mowę czyta Biblię na głos, z wyłącznikiem czasowym i zakładkami odczytu, które pamiętają, gdzie skończyłeś
+ * Widżety ekranu początkowego dla funkcji Speak, Twojej listy odsłuchu i wersetu dnia oraz widżety ekranu blokady na iPhonie
+
+Biblioteka w Twoim języku
+
+ * Pobieraj przekłady Biblii, komentarze, słowniki, mapy i książki w wielu językach, bezpłatnie i legalnie rozpowszechniane przez CrossWire i inne repozytoria SWORD. Do popularnych pozycji należą Biblie KJV, NASB i NET oraz komentarze Matthew Henry'ego i Johna Gilla.
+ * Otwieraj także własne pliki MyBible, MySword i EPUB
+
+Dostosuj do siebie
+
+ * Tryb nocny, czcionki i kolory, ustawiane dla całej aplikacji, obszaru roboczego lub pojedynczego okna
+ * Tryby wyświetlania dla czytników e-ink
+
+Opcjonalny asystent AI
+
+Wyłączony, dopóki go nie włączysz. Z własnym kluczem API wybranego dostawcy potrafi wyjaśniać, tłumaczyć i streszczać fragmenty oraz przeszukiwać zainstalowane komentarze i słowniki w Twoim języku. System uprawnień pozwala Ci kontrolować, co może robić.
+
+Odnośniki
+
+ * Strona programu i podręcznik użytkownika: https://andbible.org
+ * Często zadawane pytania (w j. angielskim): https://andbible.org/docs/faq/
+ * Filmy instruktażowe na YouTube: https://www.youtube.com/c/AndBible

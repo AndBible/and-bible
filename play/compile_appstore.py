@@ -31,7 +31,7 @@ appstore.yml `overrides.<asc-locale>` replaces what must differ on the App Store
 playstore-description.yml key, e.g. the platform sentence of paragraph_1_1, since Apple guideline 2.3.10 bans
 other mobile platform names) and `fields` (name, subtitle, promotional_text, description).
 
-Usage: python3 play/compile_appstore.py [--locales en-US,fi,...]   (default: en-US)
+Usage: python3 play/compile_appstore.py [--locales en-US,fi,...]   (default: all of store_locales.ASC_LOCALES)
 """
 import argparse
 import os
@@ -152,7 +152,7 @@ def render_appstore(play_dir, out_dir, asc_locales):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--locales", default="en-US", help="comma-separated App Store locales")
+    ap.add_argument("--locales", default=",".join(store_locales.ASC_LOCALES), help="comma-separated App Store locales (default: all)")
     ap.add_argument("--play-dir", default=DIR)
     ap.add_argument("--out", default=os.path.join(DIR, "..", "fastlane", "metadata", "ios"))
     args = ap.parse_args()

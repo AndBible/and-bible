@@ -1,0 +1,10 @@
+AndBible 6.0: unu Biblistudilo por telefono, tabulkomputilo kaj komputilo, nun ankaŭ en Windows kaj Linux.
+
+• Nova interfaco por ĉiuj platformoj
+• Sinkronigo de legosignoj, notoj, notblokoj, legoplanoj per Google Drive, Nextcloud, WebDAV aŭ iCloud Drive
+• Serĉo el la titolo-breto; rezultoj super la teksto
+• Hejmekranaj fenestraĵoj: ĉiutaga verso, Parolado
+• Serĉebla agordaro, agado-listo
+• Novaj lernvideoj, uzantomanlibro
+
+Eraroj aŭ ideoj: Menuo → Raporti eraron / sendi opinion.

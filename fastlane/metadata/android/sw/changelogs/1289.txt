@@ -1,0 +1,10 @@
+AndBible 6.0: masomo ya Biblia kwa simu, kompyuta kibao na kompyuta, sasa pia kwenye Windows na Linux.
+
+• Kiolesura kipya kwenye majukwaa yote
+• Ulinganishaji kupitia Google Drive, Nextcloud, WebDAV au iCloud Drive
+• Tafuta kutoka upau wa kichwa; matokeo hufunguka juu ya maandishi
+• Wijeti za skrini ya kwanza: mstari wa siku na vidhibiti vya Speak
+• Mipangilio inayotafutika na orodha ya shughuli
+• Video mpya za mafunzo na mwongozo wa mtumiaji
+
+Hitilafu/mawazo: Menyu → Maoni / ripoti ya hitilafu.

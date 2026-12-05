@@ -39,6 +39,8 @@ METAINFO = Path("desktopApp/packaging/linux/org.andbible.AndBible.metainfo.xml")
 MS_LISTING = Path("packaging/windows/store/listing.csv")
 PLAY_BANNED = ["iPhone", "iPad", "App Store"]   # the Play changelog, shared with TestFlight/App Store notes
 PLAY_LISTING_BANNED = ["App Store"]               # the listing itself may name Apple devices (6.0 is multiplatform)
+# App Store guideline 3.1.1: no calls to action towards payment outside in-app purchase in the metadata
+DONATION_RE = re.compile(r"github\.com/sponsors|shop\.andbible|paypal\.|patreon\.|buymeacoffee|ko-fi\.|/donate", re.I)
 MARKERS = re.compile(r"\{\{|\}\}|\bTODO\b|\bTRANSLATE\b|\bFIXME\b|\bUNTRANSLATED\b|\bXXX\b")
 
 
@@ -94,7 +96,7 @@ def read_version_code(root):
     return None
 
 
-def check_text(rep, path, banned, limit=None, bytes_limit=None, soft=False):
+def check_text(rep, path, banned, limit=None, bytes_limit=None, soft=False, no_donation=False):
     """Validate one existing text file; returns its text. soft: problems are warnings, not errors."""
     emit = rep.warn if soft else rep.error
     text = path.read_text(encoding="utf-8")
@@ -108,6 +110,9 @@ def check_text(rep, path, banned, limit=None, bytes_limit=None, soft=False):
     m = banned.search(text)
     if m:
         emit(path, f"contains banned word '{m.group(0)}'")
+    m = DONATION_RE.search(text) if no_donation else None
+    if m:
+        emit(path, f"contains donation link '{m.group(0)}' (not allowed in App Store texts)")
     m = MARKERS.search(text)
     if m:
         emit(path, f"placeholder or untranslated marker '{m.group(0)}'")
@@ -143,7 +148,7 @@ def check_apple_locale(rep, d, strict):
             rep.missing(f, "missing", strict)
             continue
         check_text(rep, f, APPLE_RE, APPLE_LIMITS.get(name),
-                   KEYWORDS_BYTES if name == "keywords" else None)
+                   KEYWORDS_BYTES if name == "keywords" else None, no_donation=True)
 
 
 def check_apple(rep, root, asc_locales, strict):

@@ -1,72 +1,61 @@
 # Long version of app name that will be displayed on Play Store. (max 30 characters)
 title: "AndBible: Học Kinh Thánh"
 # Short promotional text, shown in Play Store (max 80 characters)
-short_description: "Bộ công cụ học Kinh Thánh mạnh mẽ: chú giải, đánh dấu, ghi chú, công cụ AI"
-# Main (first) subtitle of the Play Store main (long) description text.
-subtitle_1: Công cụ nghiên cứu Kinh Thánh mạnh mẽ
+short_description: "Học Kinh Thánh ngoại tuyến: song song, Strong's, chú giải, ghi chú, đồng bộ"
 # Please add variables marked with curly braces also in your translation untranslated, in correct places!
-paragraph_1_1: >
-  "{{ title }}" là một ứng dụng nghiên cứu Kinh Thánh ngoại tuyến mạnh mẽ, dễ sử dụng dành cho Android — một bộ công cụ đa năng với các tính năng chất lượng cao, phục vụ nhiều phong cách nghiên cứu khác nhau, từ đọc thông thường đến nghiên cứu chuyên sâu. Hơn cả một trình đọc, đây là công cụ dành cho việc nghiên cứu cá nhân nghiêm túc.
-paragraph_1_2: >
-  Được phát triển bởi những người đọc Kinh Thánh, dành cho những người đọc Kinh Thánh — một dự án cộng đồng phi lợi nhuận, mã nguồn mở, hoàn toàn miễn phí và không có quảng cáo.
-# You can also advertise here the best documents that are available in the app in your language.
-paragraph_1_3: >
-  Một số bản dịch Kinh Thánh phổ biến (trong số nhiều bản có sẵn) là KJV, NASB, NET, cùng các chú giải nổi tiếng như Matthew Henry và John Gill.
-subtitle_2: Các tính năng nghiên cứu Kinh Thánh mạnh mẽ
-paragraph_2_1: >
-  Ứng dụng có nhiều tính năng độc đáo và sâu sắc, giúp trải nghiệm nghiên cứu Kinh Thánh phức tạp và chuyên sâu trở nên mượt mà hơn bao giờ hết. Các tính năng nổi bật nhất bao gồm:
-feature_01: Chế độ xem văn bản chia đôi cho phép so sánh các bản dịch và tra cứu chú giải
-feature_02: >
-  Không gian làm việc cho phép nhiều cấu hình nghiên cứu Kinh Thánh với cài đặt riêng
-feature_03: Tích hợp Strong's cho phép phân tích từ ngữ tiếng Hy Lạp và tiếng Hê-bơ-rơ
-# Please add variables marked with curly braces also in your translation untranslated, in correct places!
-feature_04: >
-  Nhấn vào bất kỳ liên kết nào để theo dõi các tham chiếu chéo, chú thích và chú giải được liên kết ({{commentary_examples}}) hoặc các bộ sưu tập tham chiếu chéo ({{cross_reference_examples}}).
-# Examples of commentaries. You can add here also other commentaries of your language if they
-# are found in the app.
-commentary_examples: Gill, Matthew Henry v.v.
-# Examples of cross-reference collections.
-cross_reference_examples: Treasure of Scripture Knowledge, TSKe
-feature_05: >
-  Chuyển văn bản thành giọng nói nâng cao với dấu trang phát âm, mang lại trải nghiệm nghe Kinh Thánh mượt mà
-feature_06: Tìm kiếm toàn văn linh hoạt trên một hoặc nhiều bản dịch Kinh Thánh cùng lúc
-feature_07: Tính năng đánh dấu & tô sáng nâng cao với ghi chú nghiên cứu cá nhân
-feature_08: >
-  Đồng bộ giữa các thiết bị: giữ cho không gian làm việc, dấu trang, ghi chú và tiến trình đọc của bạn được đồng bộ trên tất cả các thiết bị
-feature_09: >
-  Theo dõi việc đọc và học thuộc: đặt mục tiêu đọc, theo dõi tiến trình và học thuộc các câu Kinh Thánh với các chế độ tương tác Xáo Trộn Từ, Sắp Xếp Từ, Làm Mờ Từ và Gõ Lại
-# Please add variables marked with curly braces also in your translated, untranslated, in correct places!
-feature_10: >
-  Thư viện tài liệu phong phú: bản dịch Kinh Thánh, chú giải thần học, từ điển, bản đồ và sách Cơ Đốc giáo, với tổng cộng hơn {{total_documents}} tài liệu trong hơn {{total_languages}} ngôn ngữ, được phân phối hợp pháp bởi Crosswire và các kho SWORD khác.
-feature_10_1: >
-  Hỗ trợ gốc cho các tệp MyBible, MySword và EPUB giúp bạn mở rộng thư viện của mình hơn nữa.
-feature_11: >
-  Trợ lý nghiên cứu AI tùy chọn (chỉ khi bạn đồng ý — yêu cầu khóa API riêng của bạn cho dịch vụ bên ngoài): khám phá các chú giải và từ điển đã cài đặt với sự hỗ trợ của AI bằng ngôn ngữ bạn chọn, cùng với các quy trình nghiên cứu sáng tạo khác. Hệ thống quyền tích hợp giúp bạn hoàn toàn kiểm soát những gì trợ lý có thể làm.
-# In addition or in addition to the mentioned documents also some of the commercial/modern bible
-# versions / documents of your language that are not (yet) available in the app.
-unavailable_documents: ESV, NIV và NKJV
-feature_12: "Ngoại tuyến: thời gian duy nhất bạn cần internet là để tải xuống tài liệu."
-# UNUSED
-feature_13: Bảng ghi chú để thêm ghi chú và tham chiếu Kinh Thánh khi nghe bài giảng.
-subtitle_3: Hãy cùng nhau tạo ra ứng dụng Kinh Thánh tốt nhất!
-paragraph_3_1: >
-  AndBible là một dự án cộng đồng mã nguồn mở. Trên thực tế, điều này có nghĩa là bất kỳ ai có kỹ năng phù hợp đều có thể và được khuyến khích đóng góp cho dự án bằng cách:
-contr_1: phát triển các tính năng mới,
-contr_2: kiểm thử các tính năng chưa được phát hành,
-contr_3: cập nhật bản dịch giao diện người dùng, và
-contr_4: >
-  giúp mở rộng thư viện mô-đun bằng cách xin phép từ người giữ bản quyền hoặc chuyển đổi tài liệu sang định dạng SWORD.
-# Please add variables marked with curly braces also in your translated, untranslated, in correct places!
-paragraph_4_1: >
-  Nếu bạn là kỹ sư phần mềm hoặc người kiểm thử chuyên nghiệp, hãy cân nhắc đóng góp cho dự án. Để biết thêm thông tin về cách đóng góp, vui lòng xem {{how_to_contribute_url}}.
-subtitle_4: Liên kết
-# Please add variables marked with curly braces also in your translated, untranslated, in correct places!
-link_1: "Trang chủ: {{homepage_url}}"
-link_2: "Thích AndBible trên Facebook: {{facebook_url}}"
-link_3: "Kênh Youtube của chúng tôi: {{youtube_url}}"
-link_4: "Câu hỏi thường gặp: {{faq_url}}"
-link_5: "Trang dự án trên Github: {{github_url}}"
-buy_title: Hỗ trợ bằng cách mua thời gian phát triển!
-buy_1: >
-  Nếu bạn không có thời gian hoặc kỹ năng để đóng góp cho dự án, bạn cũng có thể hỗ trợ dự án bằng cách mua thời gian làm việc của nhà phát triển chuyên nghiệp.
-buy_2: Xem các tùy chọn
+# The App Store listing is rendered from the same keys (play/compile_appstore.py); where it differs, the English
+# wording is in play/appstore.yml and the translated one in play/appstore-translations/.
+headline: Học Kinh Thánh nghiêm túc, miễn phí và ngoại tuyến
+intro_1: >
+  Đọc nhiều bản Kinh Thánh cạnh nhau, tra tiếng Hy Lạp và tiếng Hê-bơ-rơ đằng sau từng chữ bằng số Strong's, và theo dõi tham chiếu chéo cùng chú giải chỉ với một chạm. AndBible là ứng dụng học Kinh Thánh miễn phí, mã nguồn mở, không quảng cáo, không theo dõi và hoạt động ngoại tuyến.
+platforms: >
+  Cùng một ứng dụng nay chạy trên điện thoại và máy tính bảng Android, trên iPhone, iPad và Mac, cũng như trên Windows và Linux, với đánh dấu, ghi chú và sổ tay nghiên cứu được đồng bộ giữa tất cả.
+community: >
+  Được phát triển bởi những người đọc Kinh Thánh, dành cho những người đọc Kinh Thánh: một dự án cộng đồng mã nguồn mở, phi lợi nhuận.
+h_study: Nghiên cứu chuyên sâu
+study_01: >
+  Chia cửa sổ: so sánh các bản dịch và để chú giải bên cạnh văn bản, cuộn cùng nhau
+study_02: >
+  Số Strong's và hình thái từ: chạm vào một chữ để xem nghĩa tiếng Hy Lạp hoặc Hê-bơ-rơ và tìm mọi chỗ xuất hiện
+study_03: >
+  Tham chiếu chéo, chú thích và chú giải chỉ cách một chạm, gồm Treasury of Scripture Knowledge, Matthew Henry và John Gill
+study_04: >
+  Tìm kiếm toàn văn nhanh trong một hoặc nhiều bản Kinh Thánh; kết quả mở ngay trên văn bản nên bạn không mất vị trí đang đọc
+study_05: >
+  Không gian làm việc: lưu các thiết lập nghiên cứu riêng, mỗi cái có cửa sổ và cài đặt riêng, và chuyển đổi chỉ với một chạm
+h_notes: Ghi chú và bài nghiên cứu của bạn
+notes_01: Đánh dấu và tô sáng, sắp xếp bằng nhãn và màu sắc
+notes_02: Ghi chú cho bất kỳ câu nào
+notes_03: >
+  Sổ tay nghiên cứu: gom ghi chú và tham chiếu Kinh Thánh vào một tài liệu, lý tưởng cho ghi chú bài giảng và nghiên cứu theo chủ đề
+notes_04: Kế hoạch đọc có theo dõi tiến trình
+notes_05: Học thuộc câu Kinh Thánh với các bài tập Làm Mờ, Xáo Trộn, Gõ Lại và Sắp Xếp
+notes_06: >
+  Đồng bộ đánh dấu, ghi chú, sổ tay nghiên cứu, không gian làm việc và kế hoạch đọc giữa mọi thiết bị của bạn qua Google Drive, Nextcloud hoặc WebDAV (iCloud Drive trên thiết bị Apple)
+h_listen: Lắng nghe
+listen_01: >
+  Chuyển văn bản thành giọng nói đọc to Kinh Thánh, có hẹn giờ tắt và dấu trang phát âm nhớ chỗ bạn dừng lại
+listen_02: >
+  Tiện ích màn hình chính cho Speak, danh sách nghe của bạn và câu Kinh Thánh mỗi ngày
+h_library: Thư viện bằng ngôn ngữ của bạn
+library_01: >
+  Tải về các bản dịch Kinh Thánh, chú giải, từ điển, bản đồ và sách bằng nhiều ngôn ngữ, được CrossWire và các kho SWORD khác phân phối miễn phí và hợp pháp. Các tựa phổ biến gồm Kinh Thánh KJV, NASB, NET và chú giải của Matthew Henry và John Gill.
+library_02: Mở cả các tệp MyBible, MySword và EPUB của riêng bạn
+h_custom: Tùy biến theo ý bạn
+custom_01: >
+  Chế độ ban đêm, phông chữ và màu sắc, đặt cho toàn bộ ứng dụng, một không gian làm việc hoặc một cửa sổ
+custom_02: Chế độ hiển thị cho máy đọc sách e-ink
+h_ai: Trợ lý AI tùy chọn
+ai_text: >
+  Tắt trừ khi bạn bật. Với khóa API riêng của nhà cung cấp mà bạn chọn, trợ lý có thể giải thích, dịch và tóm tắt các đoạn Kinh Thánh, đồng thời khám phá chú giải và từ điển đã cài đặt bằng ngôn ngữ của bạn. Hệ thống quyền giúp bạn kiểm soát những gì trợ lý được làm.
+h_support: Ủng hộ AndBible
+support_1: >
+  AndBible miễn phí, không quảng cáo và phát triển nhờ sự ủng hộ của người dùng. Cách giúp tốt nhất là tài trợ giờ phát triển: {{shop_url}}
+support_2: >
+  Muốn quyên góp hằng tháng? Bạn cũng có thể ủng hộ qua GitHub Sponsors: {{sponsor_url}}
+h_links: Liên kết
+link_1: "Trang chủ và hướng dẫn sử dụng: {{homepage_url}}"
+link_2: "Câu hỏi thường gặp: {{faq_url}}"
+link_3: "Video hướng dẫn trên YouTube: {{youtube_url}}"
+link_4: "Thích AndBible trên Facebook: {{facebook_url}}"
+link_5: "Mã nguồn trên GitHub: {{github_url}}"

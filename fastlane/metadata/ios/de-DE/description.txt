@@ -1,0 +1,49 @@
+Ernsthaftes Bibelstudium, kostenlos und offline
+
+Lies Bibeln nebeneinander, schlage mit den Strong-Nummern das Griechische und Hebräische hinter jedem Wort nach und folge Querverweisen und Kommentaren mit einem Tipp. AndBible ist eine kostenlose Open-Source-Bibelstudien-App ohne Werbung und ohne Tracking, die auch offline funktioniert.
+
+Dieselbe App läuft auf deinem iPhone, iPad und Apple-Silicon-Mac sowie auf Windows- und Linux-Computern, und deine Lesezeichen, Notizen und Studienmappen bleiben dazwischen synchron.
+
+Entwickelt von Bibellesern für Bibelleser: ein gemeinnütziges Open-Source-Gemeinschaftsprojekt.
+
+Gründlich studieren
+
+ * Geteilte Fenster: Übersetzungen vergleichen und einen Kommentar neben dem Text behalten, mit gemeinsamem Scrollen
+ * Strong-Nummern und Morphologie: Tippe auf ein Wort für seine griechische oder hebräische Definition und finde alle Vorkommen
+ * Querverweise, Fußnoten und Kommentare mit einem Tipp erreichbar, darunter der Treasury of Scripture Knowledge, Matthew Henry und John Gill
+ * Schnelle Volltextsuche in einer oder mehreren Bibeln; die Ergebnisse öffnen sich über dem Text, sodass du deine Stelle behältst
+ * Arbeitsbereiche: getrennte Studienumgebungen mit eigenen Fenstern und Einstellungen, zwischen denen du mit einem Tipp wechselst
+
+Deine Notizen und Studien
+
+ * Lesezeichen und Hervorhebungen, geordnet mit Labels und Farben
+ * Notizen zu jedem Vers
+ * Studienmappen: Notizen und Bibelstellen in einem Dokument sammeln, ideal für Predigtnotizen und Themenstudien
+ * Lesepläne mit Fortschrittsanzeige
+ * Verse auswendig lernen mit den Übungen Unscharf, Durcheinander, Eintippen und Reihenfolge
+ * Lesezeichen, Notizen, Studienmappen, Arbeitsbereiche und Lesepläne über iCloud Drive, Google Drive, Nextcloud oder WebDAV zwischen deinen Geräten synchronisieren
+
+Zuhören
+
+ * Die Sprachausgabe liest die Bibel vor, mit Einschlaftimer und Sprech-Lesezeichen, die sich merken, wo du aufgehört hast
+ * Widgets für den Home-Bildschirm: Vorlesen, deine Hörliste und ein Vers des Tages, auf dem iPhone auch Widgets für den Sperrbildschirm
+
+Eine Bibliothek in deiner Sprache
+
+ * Lade Bibelübersetzungen, Kommentare, Wörterbücher, Karten und Bücher in vielen Sprachen herunter, kostenlos und legal verbreitet von CrossWire und anderen SWORD-Quellen. Beliebte Titel sind die Bibeln KJV, NASB und NET sowie die Kommentare von Matthew Henry und John Gill.
+ * Öffne auch deine eigenen MyBible-, MySword- und EPUB-Dateien
+
+Mach sie zu deiner App
+
+ * Nachtmodus, Schriften und Farben, einstellbar für die ganze App, einen Arbeitsbereich oder ein einzelnes Fenster
+ * Anzeigemodi für E-Ink-Reader
+
+Optionaler KI-Assistent
+
+Standardmäßig aus. Mit deinem eigenen API-Schlüssel für einen Anbieter deiner Wahl kann er Textstellen erklären, übersetzen und zusammenfassen und deine installierten Kommentare und Wörterbücher in deiner Sprache erkunden. Ein Berechtigungssystem lässt dir die Kontrolle darüber, was er tun darf.
+
+Links
+
+ * Homepage und Benutzerhandbuch: https://andbible.org
+ * Häufig gestellte Fragen: https://andbible.org/docs/faq/
+ * Lehrvideos auf YouTube: https://www.youtube.com/c/AndBible

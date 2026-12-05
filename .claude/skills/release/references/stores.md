@@ -200,3 +200,21 @@ Apple App Review Guideline 2.3.10 (<https://developer.apple.com/app-store/review
   Android, iPhone, iPad, App Store ("phone, tablet and computer", "Windows and Linux"). The Play listing itself may
   name Apple devices (6.0 is multiplatform); only "App Store" is banned there (`PLAY_LISTING_BANNED`).
 - Apple-only wording lives in `play/appstore.yml` `overrides` (variables and fields), not in `neutralize()`.
+- No donation or shop links in App Store texts (guideline 3.1.1: no calls to action towards payment outside in-app
+  purchase in metadata): the checker rejects github.com/sponsors, shop.andbible, paypal and similar in every Apple file.
+  The Play listing, Flathub and Microsoft texts may carry them.
+
+### Where each store text lives (6.0 structure)
+
+- Play listing: `play/playstore-description.yml` (keys grouped as headline, intro, platforms, study_*, notes_*, listen_*,
+  library_*, custom_*, ai_text, support_*, link_*) + `play/full_description_template.txt`, translations in
+  `play/description-translations/<play-locale>.yml`, rendered by `play/compile_description.py`.
+- App Store: same keys through `play/full_description_template_plaintext.txt` (no support section, three links),
+  English differences in `play/appstore.yml` `overrides.en-US`, other locales in `play/appstore-translations/<play-locale>.yml`
+  (platforms, notes_06, listen_02, subtitle, promotional_text, keywords), rendered by `play/compile_appstore.py` (default: all
+  App Store locales). `release_notes.txt` per locale is written by hand/translation, not rendered.
+- Changelog: `fastlane/metadata/android/<locale>/changelogs/<versionCode>.txt` (500 characters, platform-neutral; no trailing
+  newline needed but a count includes it).
+- Flathub: `desktopApp/packaging/linux/org.andbible.AndBible.metainfo.xml` (summary, description with `<ul>`).
+  Microsoft Store: `packaging/windows/store/listing.csv` (English only).
+

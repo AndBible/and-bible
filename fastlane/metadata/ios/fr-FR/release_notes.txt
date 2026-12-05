@@ -1,0 +1,10 @@
+AndBible 6.0 : une seule application d'étude biblique pour votre iPhone, iPad et Mac, désormais aussi sous Windows et Linux.
+
+• Une interface renouvelée, commune à toutes les plateformes, avec des menus et des boîtes de dialogue plus clairs
+• Synchronisez signets, notes, étiquettes, bloc-notes, espaces de travail et plans de lecture entre vos appareils avec iCloud Drive, Google Drive, Nextcloud ou WebDAV
+• Widgets d'écran d'accueil pour la lecture vocale, votre liste d'écoute et un verset du jour, et widgets d'écran verrouillé sur iPhone
+• Recherchez directement depuis la barre de titre ; les résultats s'ouvrent par-dessus le texte, vous gardez donc votre place
+• Réglages consultables et liste d'activité qui montre les synchronisations, téléchargements et indexations de recherche
+• Nouvelles vidéos tutoriels et guide de l'utilisateur réécrit, sous Aide & astuces
+
+Bogues ou idées : Menu → Commentaire / rapport de bogue.

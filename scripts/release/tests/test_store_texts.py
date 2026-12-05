@@ -486,3 +486,15 @@ def test_renderer_translated_appstore_text_over_limit_is_reported(tmp_path):
     play, out = _fixture_play(tmp_path), tmp_path / "out"
     write(play / "appstore-translations/fi-FI.yml", "subtitle_1: " + "x" * 31 + "\nparagraph_1_1: a\npromotional_text: b\n")
     assert any("subtitle" in p for p in load_renderer().render_appstore(play, out, ["fi"]))
+
+
+@pytest.mark.parametrize("url", ["https://github.com/sponsors/AndBible", "https://shop.andbible.org/", "https://www.paypal.com/donate"])
+def test_apple_text_with_donation_link_fails(complete, url):
+    make_apple(complete, "en-US", description=f"Support us: {url}")
+    r = run(complete, "production")
+    assert r.returncode == 1 and "donation" in r.stdout, r.stdout
+
+
+def test_play_text_may_have_donation_links(complete):
+    write(complete / "fastlane/metadata/android/en-US/full_description.txt", "Sponsor: https://github.com/sponsors/AndBible")
+    assert run(complete, "production").returncode == 0

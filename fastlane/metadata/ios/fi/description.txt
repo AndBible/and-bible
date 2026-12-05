@@ -1,0 +1,49 @@
+Vakavaa raamatuntutkimusta, ilmaiseksi ja offline
+
+Lue Raamattuja rinnakkain, katso jokaisen sanan takana oleva kreikka ja heprea Strongin numeroiden avulla ja seuraa rinnakkaisviitteitä ja kommentaareja yhdellä napautuksella. AndBible on ilmainen, avoimen lähdekoodin raamatuntutkimussovellus ilman mainoksia ja seurantaa, ja se toimii offline-tilassa.
+
+Sama sovellus toimii iPhonessa, iPadissa ja Apple Silicon -Macissa sekä Windows- ja Linux-tietokoneilla, ja kirjanmerkkisi, muistiinpanosi ja opintoalustasi pysyvät synkronoituina niiden välillä.
+
+Raamatun lukijoiden tekemä Raamatun lukijoille: voittoa tavoittelematon, avoimen lähdekoodin yhteisöprojekti.
+
+Tutki syvällisesti
+
+ * Jaetut ikkunat: vertaile käännöksiä ja pidä kommentaari tekstin vieressä, vierittäen yhdessä
+ * Strongin numerot ja morfologia: napauta sanaa nähdäksesi sen kreikan- tai heprean kielisen selityksen ja löytääksesi kaikki esiintymät
+ * Rinnakkaisviitteet, alaviitteet ja kommentaarit yhden napautuksen päässä, mukaan lukien Treasury of Scripture Knowledge sekä Matthew Henryn ja John Gillin kommentaarit
+ * Nopea kokotekstihaku yhdestä tai useasta Raamatusta; tulokset avautuvat tekstin päälle, joten paikkasi säilyy
+ * Työtilat: pidä erilliset tutkimusasetelmat, joilla jokaisella on omat ikkunansa ja asetuksensa, ja vaihda niiden välillä yhdellä napautuksella
+
+Muistiinpanosi ja tutkimuksesi
+
+ * Kirjanmerkit ja korostukset, jäsenneltyinä tunnisteilla ja väreillä
+ * Muistiinpanoja mihin tahansa jakeeseen
+ * Opintoalustat: kokoa muistiinpanot ja raamattuviitteet yhteen asiakirjaan, ihanteellinen saarnamuistiinpanoihin ja aihetutkimuksiin
+ * Lukusuunnitelmat edistymisen seurannalla
+ * Opettele jakeita ulkoa Sumenna-, Sekoita-, Kirjoita- ja Järjestä-harjoituksilla
+ * Synkronoi kirjanmerkit, muistiinpanot, opintoalustat, työtilat ja lukusuunnitelmat laitteidesi välillä iCloud Driven, Google Driven, Nextcloudin tai WebDAVin kautta
+
+Kuuntele
+
+ * Puhesyntetisaattori lukee Raamattua ääneen, mukana uniajastin ja puhekirjanmerkit, jotka muistavat mihin jäit
+ * Koti-valikon widgetit Puheelle, kuunteluluettelollesi ja päivän jakeelle sekä lukitusnäytön widgetit iPhonessa
+
+Kirjasto omalla kielelläsi
+
+ * Lataa raamatunkäännöksiä, kommentaareja, sanakirjoja, karttoja ja kirjoja monella kielellä, ilmaisia ja laillisesti jaeltuja CrossWiren ja muiden SWORD-arkistojen kautta. Suosittuja teoksia ovat KJV-, NASB- ja NET-käännökset sekä Matthew Henryn ja John Gillin kommentaarit.
+ * Avaa myös omat MyBible-, MySword- ja EPUB-tiedostosi
+
+Tee siitä omasi
+
+ * Yötila, fontit ja värit, asetettavissa koko sovellukselle, työtilalle tai yksittäiselle ikkunalle
+ * Näyttötilat e-ink-lukulaitteille
+
+Valinnainen tekoälyavustaja
+
+Pois päältä, ellet ota sitä käyttöön. Omalla API-avaimellasi valitsemaasi palveluntarjoajaan se voi selittää, kääntää ja tiivistää tekstikohtia sekä tutkia asentamiasi kommentaareja ja sanakirjoja omalla kielelläsi. Lupajärjestelmä pitää sinut hallinnassa siitä, mitä se saa tehdä.
+
+Linkkejä
+
+ * Kotisivu ja käyttöopas: https://andbible.org
+ * Usein kysytyt kysymykset (FAQ): https://andbible.org/docs/faq/
+ * Opetusvideot YouTubessa: https://www.youtube.com/c/AndBible

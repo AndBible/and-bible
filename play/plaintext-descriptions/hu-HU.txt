@@ -1,50 +1,49 @@
-Bibliatanulmányozó alkalmazás
+Komoly bibliatanulmányozás, ingyen és offline
 
-A „AndBible: Biblia" egy hatékony, könnyen használható, offline bibliatanulmányozó alkalmazás Androidra — sokoldalú eszköztár az alkalmi olvasástól a részletes kutatásig. Több mint olvasó: komoly személyes tanulmányozás eszköze.
+Olvasson Bibliákat egymás mellett, nézze meg a minden szó mögötti görög és héber szót a Strong-számokkal, és kövesse a kereszthivatkozásokat és kommentárokat egyetlen koppintással. Az AndBible ingyenes, nyílt forráskódú bibliatanulmányozó alkalmazás reklámok és követés nélkül, és offline is működik.
 
-Bibliaolvasók fejlesztették bibliaolvasóknak — non-profit, nyílt forráskódú közösségi projekt, teljesen ingyenes és reklámmentes.
+Ugyanaz az alkalmazás már fut Android telefonján és táblagépén, iPhone-on, iPaden és Mac-en, valamint Windowson és Linuxon, a könyvjelzők, jegyzetek és StudyPadek pedig szinkronban maradnak köztük.
 
-Az applikációban magyarul több fordítás érhető el: többek közt a Károli Biblia 1908-as revíziója, a Magyar Bibliatársulat Újfordítású Bibliájának 1990 és 2014-es változata és a Káldi Neovulgáta modern változata is. Angolul a népszerű KJV, NASB, NET fordítások és az ugyancsak népszerű Matthew Henry és John Gill kommentárok is elérhetőek, a több száz egyéb nyelvű bibliafordítással  és kommentárral együtt.
+Bibliaolvasók fejlesztették bibliaolvasóknak: non-profit, nyílt forráskódú közösségi projekt.
 
-Bibliatanulmányozó funkciók
+Tanulmányozás mélyebben
 
-Az app számos különleges funkcióval rendelkezik, amelyek az öszetett és alapos bibliatanulmányozást még egyszerűbbé teszik. A elismerésre legméltóbb funkciók:
+ * Osztott ablakok: hasonlítson össze fordításokat, és tartson egy kommentárt a szöveg mellett, közös görgetéssel
+ * Strong-számok és morfológia: koppintson egy szóra a görög vagy héber szótári jelentéséért, és keresse meg minden előfordulását
+ * Kereszthivatkozások, lábjegyzetek és kommentárok egy koppintásnyira, köztük a Treasury of Scripture Knowledge, Matthew Henry és John Gill
+ * Gyors teljes szöveges keresés egy vagy több Bibliában; az eredmények a szöveg fölött nyílnak meg, így nem veszti el a helyét
+ * Munkaterületek: külön tanulmányozási elrendezések, mindegyik saját ablakokkal és beállításokkal, egy koppintással válthat közöttük
 
- * Megosztott képernyős mód, amely lehetővé teszi a különböző forditások összehasonlítását, vagy a kommentárok a Bibilia szövegével párhuzamos olvasását
- * A Munkaasztalok segítségével több kölönböző saját beállításokkal rendelkező bibliatanulmányozási konfiguráció létrehozására van lehetőség
- * A Strong-konkordancia (szómutató) integráció lehetővé teszi a görög és héber szóanalízist.
- * Bármely hivatkozásra koppintva követheti a kapcsolt kereszthivatkozásokat, lábjegyzeteket és kommentárokat (Gill, Matthew Henry stb.), valamint a kereszthivatkozás-gyűjteményeket (Treasury of Scripture Knowledge, TSKe).
- * Választható MI-tanulmányozó ügynök (csak igény szerint — saját API-kulcs szükséges külső szolgáltatóhoz): fedezze fel kommentárjait és szótárait MI segítségével a választott nyelven, kreatív tanulmányozási módokkal. Beépített engedélyrendszer tartja teljes ellenőrzése alatt az ügynök tevékenységét.
- * Rugalmas teljes szöveges keresés egy vagy több bibliafordításban
- * Fejlett könyvjelző és kijelölési lehetőségek, személyes jegyzetek
- * Jegyzetlapok jegyzetekkel és biblia hivatkozásokkal: igehirdetésre készülve vagy igehirdetés hallgatása közben.
- * Olvasás- és memorizáláskövetés: olvasási célok, előrehaladás-követés, és versek memorizálása interaktív Szókeverő, Szósorrend, Szóhomály és Begépelés módokkal
- * Fejlett felolvasási képességek (a támogatott nyelveken), beszéd könyvjelzők, hogy tényleg akadálymentesen hallgathassa a Bibliát.
- * Eszközök közötti szinkronizáció: munkaterületek, könyvjelzők, jegyzetek és olvasási előrehaladás szinkronja minden eszközön
- * Modulkönyvtár: bibliafordítások, teológiai kommentárok, szótárak, térképek és keresztény irodalom, összesen 1500 mű, 700 nyelven,  jogtisztán letölthetően a Crosswire és egyéb SWORD modulkönyvtárakból.
- * A MyBible, MySword és EPUB fájltípusok natívan támogatottak, így még teljesebb lehet a könyvtárad.
+Jegyzetei és tanulmányai
 
-Segítsen az alkalmazás jobbá tételében!
+ * Könyvjelzők és kiemelések, címkékkel és színekkel rendszerezve
+ * Jegyzetek bármely igevershez
+ * StudyPadek: gyűjtsön jegyzeteket és bibliai hivatkozásokat egyetlen dokumentumba, igehirdetési jegyzetekhez és témakörös tanulmányokhoz ideális
+ * Olvasási tervek előrehaladás-követéssel
+ * Versek memorizálása a Blur, Scramble, Type és Order gyakorlatokkal
+ * Szinkronizálja könyvjelzőit, jegyzeteit, StudyPadjeit, munkaterületeit és olvasási terveit az eszközei között Google Drive, Nextcloud vagy WebDAV segítségével (Apple-eszközökön iCloud Drive)
 
-Az And Bible nyílt forráskódú közösségi projekt. Bárkit, aki megfelelő képességekkel rendelkezik, bátorítunk a közreműködésre:
+Hallgatás
 
- * új funkciók kifejlesztésével
- * újonnan fejlesztett funkciók tesztelésével
- * a felhasználói felület fordításainak karbantartásával és
- * a modulkönyvtár fejlesztésével: dokumentumok SWORD formátumba konvertálásával vagy a jogtulajdonosoktól a megfelelő engedélyek beszerzésével.
+ * A szövegfelolvasás hangosan olvassa a Bibliát, alvásidőzítővel és olyan felolvasási könyvjelzőkkel, amelyek megjegyzik, hol hagyta abba
+ * Kezdőképernyő-widgetek a Felolvasáshoz, a hallgatási listához és a napi igevershez
 
-Ha hivatásos szoftverfejlesztő vagy tesztelő, kérjük vegyen részt az alkalmazás feljlesztésében! Bővebb információ: https://git.io/JUnaj.
+Könyvtár a saját nyelvén
 
-Támogasd as projektet fejlesztőidő vásárlásával!
+ * Töltsön le bibliafordításokat, kommentárokat, szótárakat, térképeket és könyveket sok nyelven, ingyen és jogtisztán, a CrossWire és más SWORD-tárolók kínálatából. Népszerű címek a KJV, NASB és NET Bibliák, valamint a Matthew Henry és John Gill kommentárok.
+ * Saját MyBible, MySword és EPUB fájljait is megnyithatja
 
-Ha nem rendelkezik megfelelő képességekkel, támogathatja a projektet fejlesztőidő vásárlásával.
+Tegye a magáévá
 
-Lehetőségek: https://shop.andbible.org/
+ * Éjszakai mód, betűtípusok és színek, az egész alkalmazásra, egy munkaterületre vagy egyetlen ablakra beállítva
+ * Megjelenítési módok e-ink olvasókhoz
+
+Választható MI-asszisztens
+
+Kikapcsolva marad, amíg be nem kapcsolja. A saját, Ön által választott szolgáltatóhoz tartozó API-kulccsal magyarázhat, fordíthat és összefoglalhat szakaszokat, és bejárhatja a telepített kommentárokat és szótárakat az Ön nyelvén. Egy engedélyrendszer biztosítja, hogy Ön ellenőrizze, mit tehet.
 
 Hivatkozások
 
- * Internetcím: https://andbible.org
- * Kövesd az AndBible-t Facbookon: https://www.facebook.com/AndBible/
- * YouTube csatornánk: https://www.youtube.com/c/AndBible
- * Gyakori kérdések (FAQ): https://git.io/JJm8E
- * A projekt GitHub oldala: https://github.com/AndBible/and-bible
+ * Honlap és felhasználói útmutató: https://andbible.org
+ * Gyakori kérdések: https://andbible.org/docs/faq/
+ * Oktatóvideók a YouTube-on: https://www.youtube.com/c/AndBible

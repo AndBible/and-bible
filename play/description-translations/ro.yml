@@ -1,75 +1,60 @@
 # Long version of app name that will be displayed on Play Store. (max 30 characters)
 title: "AndBible: Biblia"
 # Short promotional text, shown in Play Store (max 80 characters)
-short_description: "Studiu biblic complet: comentarii, semne de carte, notițe, AI"
-# Main (first) subtitle of the Play Store main (long) description text.
-subtitle_1: O unealtă pentru studiul Bibliei
+short_description: "Studiu biblic offline: Biblii paralele, Strong, comentarii, notițe, sincronizare"
 # Please add variables marked with curly braces also in your translation untranslated, in correct places!
-paragraph_1_1: >
-  „{{ title }}" este o aplicație offline puternică și ușor de folosit pentru studiul Bibliei pe Android — un set versatil de unelte de calitate, de la citire ocazională la cercetare aprofundată. Mai mult decît un cititor, este o unealtă pentru studiul personal serios.
-paragraph_1_2: >
-  Dezvoltată de cititori ai Bibliei pentru cititori ai Bibliei — un proiect comunitar non-profit, cu sursă deschisă, gratuit și fără reclame.
-# You can also advertise here the best documents that are available in the app in your language.
-paragraph_1_3: >
-  Cîteva versiuni populare ale Bibliei (din cele multe disponibile) sînt Cornilescu, KJV, NASB, Diodati, precum și comentarii populare precum Matthew Henry și John Gill.
-subtitle_2: Caracteristici eficiente de studiu biblic
-paragraph_2_1: >
-  Aplicația are multe caracteristici originale și interesante, care fac ca experiența studiului biblic complex și profund să fie mai ușoară ca niciodată. Cele mai notabile caracteristici sînt următoarele:
-feature_01: >
-  Vizualizări separate ale textului care permit compararea traducerilor și consultarea comentariilor
-feature_02: >
-  Spațiile de studiu permit organizarea mai multor studii biblice cu propriile reglări
-feature_03: Integrarea Strong permite analiza cuvintelor grecești și ebraice
-# Please add variables marked with curly braces also in your translation untranslated, in correct places!
-feature_04: >
-  Apasă pe orice legătură pentru a urmări trimiteri, note de subsol, comentarii ({{commentary_examples}}) sau colecții de trimiteri ({{cross_reference_examples}}).
-# Examples of commentaries. You can add here also other commentaries of your language if they
-# are found in the app.
-commentary_examples: Gill, Matthew Henry etc.
-# Examples of cross-reference collections.
-cross_reference_examples: Treasure of Scripture Knowledge, TSKe
-feature_05: >
-  Pronunțarea avansată a textului cu marcaje de vorbire, permițînd o experiență de ascultare ușoară a Bibliei
-feature_06: Căutare flexibilă în text complet, în una sau mai multe traduceri simultan
-feature_07: Semne de carte și evidențiere avansată cu notițe de studiu personale
-feature_08: >
-  Sincronizare între dispozitive: spațiile de studiu, semnele de carte, notițele și progresul citirii rămîn sincronizate
-feature_09: >
-  Urmărirea citirii și memorării: stabilește obiective, urmărește progresul și memorează versete cu modurile Cuvinte amestecate, Ordinea cuvintelor, Cuvinte estompate și Scrie tu
-# Please add variables marked with curly braces also in your translated, untranslated, in correct places!
-feature_10: >
-  O vastă bibliotecă de documente: Traduceri ale Bibliei, comentarii teologice, dicționare, hărți și cărți creștine, totalizînd peste {{total_documents}} documente în peste {{total_languages}} limbi, distribuite legal de Crosswire și alte depozite SWORD.
-feature_10_1: >
-  Compatibilitatea nativă cu fișierele MyBible, MySword și EPUB permite o extindere și mai mare a bibliotecii tale.
-feature_11: >
-  Agent AI opțional pentru studiu (doar la cerere — necesită propria cheie API pentru un serviciu extern): explorează comentariile și dicționarele instalate cu AI în limba aleasă. Un sistem de permisiuni îți păstrează controlul deplin asupra acțiunilor agentului.
-# In addition or in addition to the mentioned documents also some of the commercial/modern bible
-# versions / documents of your language that are not (yet) available in the app.
-unavailable_documents: ESV, NIV și NKJV
-feature_12: >
-  Offline: singurul moment în care aveți nevoie de internet este pentru a descărca documente.
-# UNUSED
-feature_13: >
-  Notițe de studiu pentru a adăuga comentarii și trimiteri biblice în timp ce asculți predicile.
-subtitle_3: Haideți să facem împreună cea mai bună aplicație biblică!
-paragraph_3_1: >
-  AndBible este un proiect comunitar care are codul sursă public. În practică, aceasta înseamnă că orice persoană cu competențe adecvate poate și este încurajată să contribuie la proiect prin:
-contr_1: realizarea de noi caracteristici,
-contr_2: testarea caracteristicilor care nu au fost încă lansate,
-contr_3: menținerea la zi a traducerilor interfeței cu utilizatorul și
-contr_4: >
-  contribuind la extinderea bibliotecii de documente prin obținerea de permisiuni de la deținătorii drepturilor de autor sau prin convertirea documentelor în format SWORD.
-# Please add variables marked with curly braces also in your translated, untranslated, in correct places!
-paragraph_4_1: >
-  Dacă ești programator sau ai experiență la încercarea aplicațiilor, te rugăm să contribui la acest proiect. Pentru mai multe informații despre cum să contribuiți, vă rugăm să consultați {{how_to_contribute_url}}.
-subtitle_4: Legături
-# Please add variables marked with curly braces also in your translated, untranslated, in correct places!
-link_1: "Pagina principală: {{homepage_url}}"
-link_2: "Pune îmi place AndBible pe Facebook: {{facebook_url}}"
-link_3: "Canalul nostru de Youtube: {{youtube_url}}"
-link_4: "Întrebări frecvente: {{faq_url}}"
-link_5: "Pagina Github a proiectului: {{github_url}}"
-buy_title: Sprijină prin cumpărarea de timp de programare!
-buy_1: >
-  Dacă nu ai timp sau abilități pentru a contribui la proiect, poți susține proiectul prin cumpărarea de timp de lucru pentru un programator profesionist.
-buy_2: Vezi opțiunile
+# The App Store listing is rendered from the same keys (play/compile_appstore.py); where it differs, the English
+# wording is in play/appstore.yml and the translated one in play/appstore-translations/.
+headline: Studiu biblic serios, gratuit și offline
+intro_1: >
+  Citește Biblii una lîngă alta, descoperă greaca și ebraica din spatele fiecărui cuvînt cu numerele Strong și urmărește trimiterile și comentariile cu o singură atingere. AndBible este o aplicație gratuită, open-source, pentru studiul Bibliei, fără reclame și fără urmărire, și funcționează offline.
+platforms: >
+  Aceeași aplicație rulează acum pe telefonul și tableta ta Android, pe iPhone, iPad și Mac, precum și pe Windows și Linux, cu semnele de carte, notițele și notițele de studiu sincronizate între ele.
+community: >
+  Dezvoltată de cititori ai Bibliei, pentru cititori ai Bibliei: un proiect comunitar open-source, non-profit.
+h_study: Studiază în profunzime
+study_01: >
+  Ferestre împărțite: compară traduceri și ține un comentariu lîngă text, derulînd împreună
+study_02: >
+  Numere Strong și morfologie: atinge un cuvînt pentru definiția lui greacă sau ebraică și găsește toate aparițiile
+study_03: >
+  Trimiteri, note de subsol și comentarii la o atingere distanță, inclusiv Treasury of Scripture Knowledge, Matthew Henry și John Gill
+study_04: >
+  Căutare rapidă în tot textul, într-una sau în mai multe Biblii; rezultatele se deschid peste text, așa că îți păstrezi locul
+study_05: >
+  Spații de studiu: păstrează configurații de studiu separate, fiecare cu propriile ferestre și reglări, și comută între ele cu o atingere
+h_notes: Notițele și studiile tale
+notes_01: Semne de carte și evidențieri, organizate cu etichete și culori
+notes_02: Notițe la orice verset
+notes_03: >
+  Notițe de studiu: adună notițe și trimiteri biblice într-un singur document, ideal pentru predici și studii tematice
+notes_04: Planuri de citire cu urmărirea progresului
+notes_05: Memorează versete cu exercițiile Estompare, Amestecare, Scrie tu și Ordine
+notes_06: >
+  Sincronizează semnele de carte, notițele, notițele de studiu, spațiile de studiu și planurile de citire între toate dispozitivele, prin Google Drive, Nextcloud sau WebDAV (iCloud Drive pe dispozitivele Apple)
+h_listen: Ascultă
+listen_01: >
+  Citirea cu voce tare a Bibliei, cu temporizator de somn și semne de carte audio care își amintesc unde ai rămas
+listen_02: >
+  Widgeturi pe ecranul principal pentru Audio, lista ta de ascultare și un verset zilnic
+h_library: O bibliotecă în limba ta
+library_01: >
+  Descarcă traduceri ale Bibliei, comentarii, dicționare, hărți și cărți în multe limbi, gratuit și distribuite legal de CrossWire și de alte depozite SWORD. Titluri populare: Bibliile KJV, NASB și NET și comentariile Matthew Henry și John Gill.
+library_02: Deschide și propriile fișiere MyBible, MySword și EPUB
+h_custom: Fă-o a ta
+custom_01: >
+  Mod de noapte, fonturi și culori, setate pentru toată aplicația, pentru un spațiu de studiu sau pentru o singură fereastră
+custom_02: Moduri de afișare pentru cititoare e-ink
+h_ai: Asistent AI opțional
+ai_text: >
+  Oprit, dacă nu îl pornești tu. Cu propria cheie API pentru un furnizor ales de tine, poate explica, traduce și rezuma pasaje și poate explora comentariile și dicționarele instalate, în limba ta. Un sistem de permisiuni îți păstrează controlul asupra a ceea ce poate face.
+h_support: Sprijină AndBible
+support_1: >
+  AndBible este gratuită, fără reclame, și crește prin sprijinul utilizatorilor. Cea mai bună modalitate de a ajuta este să sponsorizezi ore de dezvoltare: {{shop_url}}
+support_2: "Preferi o donație lunară? Poți dona și prin GitHub Sponsors: {{sponsor_url}}"
+h_links: Linkuri
+link_1: "Pagina principală și ghidul de utilizare: {{homepage_url}}"
+link_2: "Întrebări frecvente: {{faq_url}}"
+link_3: "Tutoriale video pe YouTube: {{youtube_url}}"
+link_4: "Pune like AndBible pe Facebook: {{facebook_url}}"
+link_5: "Codul sursă pe GitHub: {{github_url}}"

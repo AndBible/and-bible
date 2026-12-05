@@ -1,0 +1,10 @@
+AndBible 6.0: bibliatanulmányozás telefonon, táblagépen és számítógépen, már Windowson és Linuxon is.
+
+• Megújult, egységes felület
+• Könyvjelzők, jegyzetek, StudyPadek, tervek szinkronja: Google Drive, Nextcloud, WebDAV, iCloud Drive
+• Keresés a címsorból, eredmények a szöveg fölött
+• Kezdőképernyő-widgetek: napi igevers és Felolvasás
+• Kereshető beállítások, tevékenységlista
+• Új videók és útmutató
+
+Hibák vagy ötletek: Menü → Visszajelzés / hibabejelentés.

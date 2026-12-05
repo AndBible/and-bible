@@ -1,50 +1,57 @@
-<b>Ampleksa aplikaĵo por studi Biblion</b>
+<b>Serioza Biblistudo, senpaga kaj eksterreta</b>
 
-"AndBible: Studi Biblion" estas potenca, facile uzebla, eksterreta aplikaĵo por studi Biblion sub Android — versatila ilaro de altkvalitaj ebloj, kiuj servas multajn studstilojn, de simpla legado ĝis profunda esploro. Pli ol nura legilo, ĝi estas ilo por serioza persona studado.
+Legu Bibliojn flank-ante-flanke, trovu la grekan kaj hebrean vorton malantaŭ ĉiu vorto per numeroj de Strong's, kaj sekvu krucreferencojn kaj komentarojn per unu tuŝo. AndBible estas senpaga, malfermkoda Biblistudila aplikaĵo sen reklamoj kaj sen spurado, kiu funkcias eksterrete.
 
-Ellaborita de Biblio-legantoj, por Biblio-legantoj — neprofitcela, malfermkoda komunuma projekto, kiu estas tute senpaga kaj ne enhavas reklamojn.
+La sama aplikaĵo nun funkcias en via Android-telefono kaj tabulkomputilo, en iPhone, iPad kaj Mac, kaj en Windows kaj Linux, kun viaj legosignoj, notoj kaj notblokoj sinkronigitaj inter ili.
 
-Esperanta Londona Biblio.
+Ellaborita de Biblio-legantoj, por Biblio-legantoj: neprofitcela, malfermkoda komunuma projekto.
 
-<b>Potencaj ebloj de la aplikaĵo</b>
+<b>Profunda studado</b>
 
-La aplikaĵo distingiĝas per pluraj sagaj, originalaj ebloj, kiuj plifaciligas profundan studadon de Biblio. La plej gravaj trajtoj estas:
+ * Dividitaj fenestroj: komparu tradukojn kaj tenu komentaron apud la teksto, kun kunaj rulumoj
+ * Numeroj de Strong's kaj morfologio: tuŝu vorton por ĝia greka aŭ hebrea difino kaj trovu ĉiujn ĝiajn aperojn
+ * Krucreferencoj, piednotoj kaj komentaroj je unu tuŝo, inkluzive de Treasury of Scripture Knowledge, Matthew Henry kaj John Gill
+ * Rapida plenteksta serĉado tra unu aŭ pluraj Biblioj; rezultoj malfermiĝas super la teksto, do vi ne perdas vian lokon
+ * Laborspacoj: tenu apartajn studmediojn, ĉiu kun propraj fenestroj kaj agordoj, kaj ŝanĝu inter ili per unu tuŝo
 
- * dividi vidon de teksto por kompari tradukojn kaj legi komentarojn
- * laborspacoj ebligantaj havi plurajn mediojn por studi Biblion, ĉiu kun propraj agordoj
- * numeroj de Strong por analizi vortojn en greka kaj hebrea
- * tuŝu iun ajn ligilon por sekvi hiperligitajn krucreferencojn, piednotojn kaj komentarojn (nedisponeblaj en EO) aŭ kolektojn de krucreferencoj (nedisponeblaj en EO)
- * laŭvola AI-studagento (nur per propra elekto — postulas vian propran API-ŝlosilon por ekstera servo): esploru viajn instalitajn komentarojn kaj vortarojn kun helpo de AI en la lingvo de via elekto, plus aliaj kreemaj studfluoj. Enkonstruita permes-sistemo lasas vin plene regi tion, kion la agento povas fari.
- * fleksebla plenteksta serĉado tra unu aŭ pluraj Biblio-tradukoj samtempe
- * ampleksaj ebloj por krei legosignojn kaj emfazi tekston kun personaj notoj
- * “notblokoj” por aldoni notojn kaj referencojn dum aŭskulti predikojn
- * spurado de legado kaj parkerigado: difinu legocelojn, sekvu progreson kaj parkerigu versojn per interagaj reĝimoj Vortmiksaĵo, Vortordo, Vortmalklarigo kaj Tajpu Ĝin
- * teksto-al-parolo kun legosignoj por senbare aŭskulti Biblion
- * sinkronigado inter aparatoj: tenu viajn laborspacojn, legosignojn, notojn kaj legoprogreson sinkronaj inter ĉiuj viaj aparatoj
- * granda biblioteko de dokumentoj: tradukoj, teologiaj komentaroj, vortaroj, mapoj, kristanismaj libroj, pli ol 1500 dokumentoj en 700 lingvoj, laŭleĝe distribuataj de per CrossWire kaj per aliaj SWORD-deponejoj
- * subteno por moduloj MyBible, MySword kaj dosieroj EPUB por eĉ pli plivastigi vian bibliotekon
+<b>Viaj notoj kaj studoj</b>
 
-<b>Ni kune faru la plej bonan apon por legi Biblion!</b>
+ * Legosignoj kaj emfazoj, ordigitaj per etikedoj kaj koloroj
+ * Notoj ĉe iu ajn verso
+ * Notblokoj: kolektu notojn kaj Biblio-referencojn en unu dokumento, ideale por predikaj notoj kaj temaj studoj
+ * Legoplanoj kun sekvo de progreso
+ * Parkerigu versojn per la ekzercoj Malklarigo, Miksaĵo, Tajpado kaj Ordo
+ * Sinkronigu legosignojn, notojn, notblokojn, laborspacojn kaj legoplanojn inter ĉiuj viaj aparatoj per Google Drive, Nextcloud aŭ WebDAV (iCloud Drive ĉe Apple-aparatoj)
 
-AndBible estas malfermkoda plurhoma projekto. Tio ĉi signifas, ke ĉiu (kun necesaj scipovoj) povas kaj estas instigata por kontribui al la projekto per:
+<b>Aŭskultu</b>
 
- * programi novajn eblojn;
- * testi beta-eblojn;
- * traduki la programon;
- * helpi plivastigi la bibliotekon de moduloj per ricevi permesojn de kopirajt‑posedantoj aŭ konverti dokumentojn al la formo SWORD.
+ * Teksto-al-parolo laŭtlegas la Biblion, kun dormohorloĝo kaj parolaj legosignoj, kiuj memoras kie vi haltis
+ * Hejmekranaj fenestraĵoj por Parolado, via aŭskultolisto kaj ĉiutaga verso
 
-Se vi estas profesia programisto aŭ testanto, bonvolu konsideri kontribui al la projekto. Pliaj informoj pri kiel kontribui troviĝas ĉe https://git.io/JUnaj
+<b>Biblioteko en via lingvo</b>
 
-<b>Subtenu per aĉeti labortempon de programisto!</b>
+ * Elŝutu Biblio-tradukojn, komentarojn, vortarojn, mapojn kaj librojn en multaj lingvoj, senpage kaj laŭleĝe distribuitajn de CrossWire kaj aliaj SWORD-deponejoj. Popularaj titoloj inkluzivas la Biblioj KJV, NASB kaj NET kaj la komentarojn de Matthew Henry kaj John Gill.
+ * Malfermu ankaŭ viajn proprajn dosierojn de MyBible, MySword kaj EPUB
 
-Se mankas al vi tempo aŭ scipovoj por kontribui al la projekto, vi povas subteni ĝin per aĉeti labortempon de profesia programisto.
+<b>Adaptu ĝin al vi</b>
 
-Pliaj informoj: https://shop.andbible.org/
+ * Nokta reĝimo, tiparoj kaj koloroj, agordeblaj por la tuta aplikaĵo, laborspaco aŭ unuopa fenestro
+ * Montroreĝimoj por e-inkaj legiloj
+
+<b>Laŭvola AI-asistanto</b>
+
+Malŝaltita, krom se vi ŝaltas ĝin. Per via propra API-ŝlosilo de liveranto laŭ via elekto, ĝi povas klarigi, traduki kaj resumi pasaĵojn kaj esplori viajn instalitajn komentarojn kaj vortarojn en via lingvo. Permes-sistemo lasas vin regi tion, kion ĝi rajtas fari.
+
+<b>Subtenu AndBible</b>
+
+AndBible estas senpaga, sen reklamoj, kaj kreskas per la subteno de siaj uzantoj. La plej bona maniero helpi estas sponsori disvolvajn horojn: https://shop.andbible.org/
+
+Ĉu vi preferas monatan donacon? Vi ankaŭ povas donaci per GitHub Sponsors: https://github.com/sponsors/AndBible
 
 <b>Ligiloj</b>
 
- * hejmpaĝo: https://andbible.org
- * ŝatu la apon AndBible ĉe https://www.facebook.com/AndBible/
- * nia YouTube-kanalo: https://www.youtube.com/c/AndBible
- * oftaj demandoj (en la angla) https://git.io/JJm8E
- * projekt-paĝo ĉe GitHub: https://github.com/AndBible/and-bible
+ * Hejmpaĝo kaj uzantomanlibro: https://andbible.org
+ * Oftaj demandoj: https://andbible.org/docs/faq/
+ * Lernvideoj en YouTube: https://www.youtube.com/c/AndBible
+ * Ŝatu AndBible en Facebook: https://www.facebook.com/AndBible/
+ * Fontkodo en GitHub: https://github.com/AndBible/and-bible

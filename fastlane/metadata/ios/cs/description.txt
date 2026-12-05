@@ -1,0 +1,49 @@
+Vážné studium Bible, zdarma a offline
+
+Čtěte Bibli ve více překladech vedle sebe, zjistěte pomocí Strongových čísel řecký a hebrejský základ každého slova a jedním klepnutím sledujte křížové odkazy a komentáře. AndBible je bezplatná aplikace pro studium Bible s otevřeným kódem, bez reklam a bez sledování. Funguje offline.
+
+Stejná aplikace běží na vašem iPhonu, iPadu a Macu s Apple Silicon i na počítačích s Windows a Linuxem. Vaše záložky, poznámky a studijní složky se mezi nimi synchronizují.
+
+Vyvinuto čtenáři Bible pro čtenáře Bible: neziskový komunitní projekt s otevřeným kódem.
+
+Hloubkové studium
+
+ * Rozdělená okna: porovnávejte překlady a mějte komentář vedle textu, oba se posouvají společně
+ * Strongova čísla a morfologie: klepnutím na slovo zobrazíte řeckou či hebrejskou definici a najdete všechny jeho výskyty
+ * Křížové odkazy, poznámky pod čarou a komentáře na jedno klepnutí, včetně Treasure of Scripture Knowledge, Matthewa Henryho a Johna Gilla
+ * Rychlé fulltextové vyhledávání v jedné či více Biblích; výsledky se otevřou přes text, takže neztratíte své místo
+ * Pracovní plochy: mějte oddělené studijní sestavy, každou s vlastními okny a nastavením, a přepínejte mezi nimi jedním klepnutím
+
+Vaše poznámky a studia
+
+ * Záložky a zvýraznění uspořádané pomocí štítků a barev
+ * Poznámky ke kterémukoli verši
+ * Studijní složky: shromážděte poznámky a biblické odkazy v jednom dokumentu, ideální pro poznámky ke kázání a tematická studia
+ * Plány čtení se sledováním postupu
+ * Memorování veršů pomocí cvičení Rozmazání, Zpřeházení, Psaní a Pořadí
+ * Synchronizujte záložky, poznámky, studijní složky, pracovní plochy a plány čtení mezi svými zařízeními přes iCloud Drive, Google Drive, Nextcloud nebo WebDAV
+
+Poslech
+
+ * Předčítání textu čte Bibli nahlas, s časovačem spánku a hlasovými záložkami, které si pamatují, kde jste skončili
+ * Widgety na domovské obrazovce pro Předčítání, seznam k poslechu a verš dne a widgety na zamčené obrazovce iPhonu
+
+Knihovna ve vašem jazyce
+
+ * Stahujte překlady Bible, komentáře, slovníky, mapy a knihy v mnoha jazycích, zdarma a legálně šířené organizací CrossWire a dalšími repozitáři SWORD. Mezi oblíbené tituly patří Bible KJV, NASB a NET a komentáře Matthewa Henryho a Johna Gilla.
+ * Otevřete také vlastní soubory MyBible, MySword a EPUB
+
+Přizpůsobte si ji
+
+ * Noční režim, písma a barvy, nastavené pro celou aplikaci, pracovní plochu nebo jediné okno
+ * Zobrazovací režimy pro čtečky s e-inkoustem
+
+Volitelný AI asistent
+
+Je vypnutý, dokud jej nezapnete. S vaším vlastním API klíčem k poskytovateli podle vašeho výběru dokáže vysvětlovat, překládat a shrnovat pasáže a zkoumat vaše nainstalované komentáře a slovníky ve vašem jazyce. Systém oprávnění vám ponechává kontrolu nad tím, co smí dělat.
+
+Odkazy
+
+ * Domovská stránka a uživatelská příručka: https://andbible.org
+ * Často kladené otázky: https://andbible.org/docs/faq/
+ * Výuková videa na YouTube: https://www.youtube.com/c/AndBible

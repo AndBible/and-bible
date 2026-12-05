@@ -1,0 +1,10 @@
+AndBible 6.0: studiu biblic pe telefon, tabletă și computer, acum și pe Windows și Linux.
+
+• Interfață nouă pe toate platformele
+• Sincronizare prin Google Drive, Nextcloud, WebDAV sau iCloud Drive
+• Căutare din bara de titlu
+• Widgeturi: verset zilnic și Audio
+• Reglări căutabile, listă de activități
+• Tutoriale video și ghid nou
+
+Erori sau idei: Meniu → Părere / Raportare erori.
