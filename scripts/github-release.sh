@@ -7,7 +7,7 @@
 # Usage: scripts/github-release.sh [--beta | --test] [--commit <sha>] [--dry-run]
 #   (make github-release | github-release-beta | github-release-test [COMMIT=<sha>] [DRY_RUN=1])
 #   (no kind) production release, tag production-<versionCode>; needs an empty versionNameSuffix at the commit
-#             Also pushes the F-Droid tag v<versionName>-fdroid at the same commit (skipped if it exists).
+#             Also pushes the F-Droid tag v<versionName>-fdroid at the same commit (skipped if it exists; a failure there never stops the release).
 #   --beta    public beta, tag beta-<versionCode>; needs versionNameSuffix=-beta (beta cycle) or empty (stable cycle,
 #             the same commit is later tagged production-<versionCode>) at the commit
 #   --test    developer-only test build, tag test-<versionCode> (CI labels it -test); pushed without asking
@@ -415,7 +415,7 @@ else
 fi
 
 # Production also publishes the F-Droid tag (the same name `make fdroid-release` creates), so it is not a host step of
-# its own; `make fdroid-release` stays for re-tagging.
+# its own; `make fdroid-release` stays for a manual tag at HEAD.
 FDROID_TAG=""
 [[ "$KIND" != production ]] || FDROID_TAG="v$RELEASE_NAME-fdroid"
 
@@ -450,16 +450,19 @@ TAG_PUSHED_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 retry_command "Push tag to GitHub" git push "$REMOTE" "$TAG_NAME"
 echo -e "${GREEN}✓ Branch and tag pushed${NC}"
 if [[ -n "$FDROID_TAG" ]]; then
+    # Never fatal (set -e is on): the release itself (CI approvals, signing) must go on, so the tag and its push are one
+    # tested condition. `make fdroid-release` is no fallback: it tags HEAD and fails on an existing tag.
+    FDROID_HAND="git tag -a $FDROID_TAG -m 'F-Droid release $RELEASE_NAME' ${COMMIT:0:10} && git push $REMOTE $FDROID_TAG"
     if git rev-parse --verify --quiet "refs/tags/$FDROID_TAG" >/dev/null || [[ -n "$(git ls-remote --tags "$REMOTE" "refs/tags/$FDROID_TAG" 2>/dev/null)" ]]; then
-        echo -e "${YELLOW}Note: F-Droid tag $FDROID_TAG already exists; not touched (make fdroid-release re-tags).${NC}"
-    else
-        git tag -a "$FDROID_TAG" -m "F-Droid release $RELEASE_NAME" "$COMMIT"
-        # Never fatal: the release itself (CI approvals, signing) must go on.
+        echo -e "${YELLOW}Note: F-Droid tag $FDROID_TAG already exists; not touched. To move it to ${COMMIT:0:10} by hand: git tag -d $FDROID_TAG; git push $REMOTE --delete $FDROID_TAG; then $FDROID_HAND${NC}"
+    elif git tag -a "$FDROID_TAG" -m "F-Droid release $RELEASE_NAME" "$COMMIT"; then
         if git push "$REMOTE" "$FDROID_TAG"; then
             echo -e "${GREEN}✓ F-Droid tag $FDROID_TAG pushed${NC}"
         else
-            echo -e "${YELLOW}WARNING: F-Droid tag $FDROID_TAG was created locally but not pushed; push it by hand: make fdroid-release (or git push $REMOTE $FDROID_TAG)${NC}" >&2
+            echo -e "${YELLOW}WARNING: F-Droid tag $FDROID_TAG was created locally but not pushed; push it by hand: git push $REMOTE $FDROID_TAG${NC}" >&2
         fi
+    else
+        echo -e "${YELLOW}WARNING: F-Droid tag $FDROID_TAG could not be created; do it by hand: $FDROID_HAND${NC}" >&2
     fi
 fi
 

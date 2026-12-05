@@ -242,8 +242,25 @@ test_production_fdroid_push_failure_is_not_fatal() {
     printf '#!/bin/sh\nwhile read o n r; do case "$r" in refs/tags/v*-fdroid) echo "no fdroid" >&2; exit 1;; esac; done\n' > "$T/origin.git/hooks/pre-receive"
     chmod +x "$T/origin.git/hooks/pre-receive"
     echo y | ghr --commit "$SHA" > "$T/out" 2>&1 || return "$(fail "release aborted rc $? $(cat "$T/out")")"
-    grep -q 'make fdroid-release' "$T/out" || return "$(fail "no hand-push hint: $(cat "$T/out")")"
+    grep -q 'git push origin v6.0.101-fdroid' "$T/out" || return "$(fail "no hand-push hint: $(cat "$T/out")")"
+    grep -q 'make fdroid-release' "$T/out" && return "$(fail "make fdroid-release is no re-push: it tags HEAD and fails on the existing tag")"
     grep -q 'GitHub release 6.0.101 (production-101) started' "$T/out" || return "$(fail "did not finish")"
+}
+test_production_fdroid_tag_creation_failure_is_not_fatal() {
+    setup; set_suffix ""; bump > /dev/null 2>&1; SHA=$(cd "$R" && git rev-parse HEAD)
+    mkdir -p "$T/shim"; local realgit; realgit=$(command -v git)
+    printf '#!/bin/sh\ncase "$*" in *"tag -a v"*-fdroid*) echo "fatal: cannot tag" >&2; exit 1;; esac\nexec %s "$@"\n' "$realgit" > "$T/shim/git"
+    chmod +x "$T/shim/git"
+    echo y | PATH="$T/shim:$PATH" ghr --commit "$SHA" > "$T/out" 2>&1 || return "$(fail "release aborted by the F-Droid tag: rc $? $(cat "$T/out")")"
+    grep -q 'git tag -a v6.0.101-fdroid' "$T/out" || return "$(fail "no hand-tag hint: $(cat "$T/out")")"
+    grep -q 'GitHub release 6.0.101 (production-101) started' "$T/out" || return "$(fail "did not finish")"
+}
+test_production_existing_fdroid_tag_hint_is_not_make() {
+    setup; set_suffix ""; bump > /dev/null 2>&1; SHA=$(cd "$R" && git rev-parse HEAD)
+    (cd "$R" && git tag -a v6.0.101-fdroid -m old "$SHA" && git push -q origin v6.0.101-fdroid 2>/dev/null)
+    echo y | ghr --commit "$SHA" > "$T/out" 2>&1 || return "$(fail "rc $?")"
+    grep -q 'make fdroid-release' "$T/out" && return "$(fail "wrong re-tag hint: $(cat "$T/out")")"
+    true
 }
 test_store_line_already_published_by_beta() {
     grep -q 'Store: production version already public (published by' "$REAL_REPO/scripts/github-release.sh" || return "$(fail "Store line missing")"
