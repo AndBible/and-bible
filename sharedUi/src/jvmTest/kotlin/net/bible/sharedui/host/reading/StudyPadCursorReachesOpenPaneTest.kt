@@ -217,10 +217,15 @@ class StudyPadCursorReachesOpenPaneTest {
         val subscription = installRestoreReload(koin, scope)
         try {
             writeSyncedCursors(mapOf(label to 5))
+            // An unsaved local cursor of the same StudyPad: the reload must not save it over the synced row first.
+            withContext(main) { repository.workspaceSettings.setStudyPadCursor(label, 1) }
             pane.evaluated.clear()
             workspaceSynced()
             assertTrue(awaitConfigWithCursor(label, 5), "the synced cursor must reach the page: ${pane.evaluated.filter { "set_config" in it }}")
             assertEquals(5, withContext(main) { repository.workspaceSettings.studyPadCursors[label] })
+            repository.persistence.awaitPersisted()
+            val stored = checkNotNull(DatabaseContainer.instance.workspaceDb.workspaceDao().workspace(repository.id))
+            assertEquals(mapOf(label to 5), stored.workspaceSettings?.studyPadCursors, "the synced row must stay")
         } finally {
             subscription.cancel()
         }
@@ -235,7 +240,7 @@ class StudyPadCursorReachesOpenPaneTest {
         try {
             writeSyncedCursors(mapOf(synced to 5))
             workspaceSynced()
-            awaitConfigWithCursor(synced, 5)
+            assertTrue(awaitConfigWithCursor(synced, 5), "the synced cursor must reach the page")
             // A later local edit of another StudyPad's cursor saves the whole workspace row.
             withContext(main) {
                 HostReadingWindows.bridgeFor(windowId).setStudyPadCursor(local.toString(), 2)

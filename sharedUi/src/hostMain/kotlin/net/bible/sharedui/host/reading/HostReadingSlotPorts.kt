@@ -144,16 +144,23 @@ internal suspend fun loadHostWorkspaceLocked(control: WindowControl, settings: A
  * workspace/window rows, reloads the current workspace when its row or one of its windows changed, and falls back to
  * the first workspace when the current one was deleted. Never saves first ([applyWorkspacesSynced]).
  */
-internal suspend fun applyHostWorkspacesSynced(control: WindowControl, settings: AppSettings, entries: List<LogEntry>) {
+internal suspend fun applyHostWorkspacesSynced(
+    control: WindowControl,
+    settings: AppSettings,
+    entries: List<LogEntry>,
+    /** After each load: the toolbar shows the workspace's name and windows. */
+    onLoaded: () -> Unit = {},
+) {
+    suspend fun load(id: IdType) {
+        hostWorkspaceSwitchMutex.withLock { loadHostWorkspaceLocked(control, settings, id) }
+        onLoaded()
+    }
     applyWorkspacesSynced(
         entries,
         currentWorkspaceId = { control.windowRepository.id },
         currentWindowIds = { control.windowRepository.windowList.map { it.id } },
-        switchToFirstWorkspace = {
-            val first = DatabaseContainer.instance.workspaceDb.workspaceDao().allWorkspaces().first().id
-            hostWorkspaceSwitchMutex.withLock { loadHostWorkspaceLocked(control, settings, first) }
-        },
-        reloadWorkspace = { id -> hostWorkspaceSwitchMutex.withLock { loadHostWorkspaceLocked(control, settings, id) } },
+        switchToFirstWorkspace = { load(DatabaseContainer.instance.workspaceDb.workspaceDao().allWorkspaces().first().id) },
+        reloadWorkspace = { load(it) },
     )
 }
 

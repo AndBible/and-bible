@@ -346,7 +346,10 @@ internal fun installRestoreReload(koin: Koin, scope: CoroutineScope): net.bible.
             serial.withLock {
                 if (!HostReadingReady.isReady) return@withLock
                 try {
-                    applyHostWorkspacesSynced(koin.get<WindowControl>(), koin.get<AppSettings>(), entries)
+                    applyHostWorkspacesSynced(koin.get<WindowControl>(), koin.get<AppSettings>(), entries) {
+                        // The toolbar shows the workspace name and window state (Android's title/bottom-bar refresh).
+                        koin.get<net.bible.sharedcore.reading.ToolbarStateService>().refresh()
+                    }
                 } catch (e: Exception) {
                     nsLog("IosApp: reload after workspace sync failed: ${e.stackTraceToString()}")
                 }
