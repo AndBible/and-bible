@@ -194,8 +194,21 @@ internal class ReadingWkWebView @OverrideInit constructor(frame: CValue<CGRect>,
 
     internal var onWindowOwnershipObserved: (() -> Unit)? = null
 
+    /** Keyboard observer of [IosMacWebViewTweaks] (#4286); null off the Mac. */
+    private var macTweaksToken: Any? = null
+
+    internal fun startMacTweaks() {
+        if (macTweaksToken == null) macTweaksToken = IosMacWebViewTweaks.start(this)
+    }
+
+    internal fun stopMacTweaks() {
+        IosMacWebViewTweaks.stop(macTweaksToken)
+        macTweaksToken = null
+    }
+
     override fun didMoveToWindow() {
         super.didMoveToWindow()
+        IosMacWebViewTweaks.onAttached(this)
         try { onWindowOwnershipObserved?.invoke() } catch (_: Throwable) { }
         if (window != null) {
             try {
@@ -380,6 +393,7 @@ object IosReadingWebViews {
         entry.webView.navigationDelegate = null
         entry.webView.stopLoading()
         entry.webView.removeFromSuperview()
+        entry.webView.stopMacTweaks()
         entry.webView.onWindowOwnershipObserved = null
         // The closure holds the session (and through it the JS channel); drop it so the WebView does not keep them alive.
         entry.webView.onAttached = null
@@ -421,6 +435,17 @@ object IosReadingWebViews {
                 ),
             )
             webView.configuration.userContentController.addScriptMessageHandler(sharedReadingEscapeHandler, READING_ESCAPE_HANDLER_NAME)
+            webView.startMacTweaks()
+            // #3988 fallback (off unless launched with `-macWebKitCssCursor YES` on a Mac): arrow cursor through CSS.
+            if (IosMacWebViewTweaks.cssCursorFallback) {
+                webView.configuration.userContentController.addUserScript(
+                    WKUserScript(
+                        source = IosMacWebViewTweaks.CURSOR_DEFAULT_SCRIPT,
+                        injectionTime = WKUserScriptInjectionTime.WKUserScriptInjectionTimeAtDocumentEnd,
+                        forMainFrameOnly = true,
+                    ),
+                )
+            }
             ReadingEntry(webView, navDelegate).also {
                 val identity = it.diagnosticIdentity
                 // Do not capture the entry/view strongly in a callback retained by the view itself.
