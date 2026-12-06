@@ -53,9 +53,17 @@ class DesktopWindowFullScreen(
 ) {
     private var window: WindowPlacementAccess? = null
 
-    /** The placement to restore on exit; null while not in our full screen. */
-    var savedPlacement: WindowPlacement? = null
+    /** The placement to restore on exit; null while not in our full screen. Visible for tests. */
+    internal var savedPlacement: WindowPlacement? = null
         private set
+
+    /** A floating-bounds restore that is queued with [later] and has not run yet. */
+    private class PendingRestore(val position: WindowPosition, val size: DpSize)
+
+    private var pendingRestore: PendingRestore? = null
+
+    /** Identifies the newest queued restore; an older timer that fires later sees another value and does nothing. */
+    private var generation = 0
 
     private var savedPosition: WindowPosition? = null
     private var savedSize: DpSize? = null
@@ -76,6 +84,8 @@ class DesktopWindowFullScreen(
         savedPlacement = null
         savedPosition = null
         savedSize = null
+        pendingRestore = null
+        generation++
     }
 
     fun setFullScreen(on: Boolean) {
@@ -86,9 +96,17 @@ class DesktopWindowFullScreen(
             confirmed = w.placement == WindowPlacement.Fullscreen
             if (!confirmed) {
                 savedPlacement = w.placement
-                // The window manager reports the fullscreen bounds as the window's own while it is full screen, so the
-                // floating bounds are kept here (a window left at the origin otherwise).
-                if (w.placement == WindowPlacement.Floating && w.position.isSpecified) {
+                val pending = pendingRestore
+                if (pending != null) {
+                    // Entered again before the queued restore ran: the window still has the fullscreen bounds, so keep
+                    // the ones saved earlier and drop the queued restore (the next exit queues a new one).
+                    savedPosition = pending.position
+                    savedSize = pending.size
+                    pendingRestore = null
+                    generation++
+                } else if (w.placement == WindowPlacement.Floating && w.position.isSpecified) {
+                    // The window manager reports the fullscreen bounds as the window's own while it is full screen, so the
+                    // floating bounds are kept here (a window left at the origin otherwise).
                     savedPosition = w.position
                     savedSize = w.size
                 }
@@ -112,9 +130,12 @@ class DesktopWindowFullScreen(
         savedSize = null
         if (w.placement == WindowPlacement.Fullscreen) w.placement = restore ?: WindowPlacement.Floating
         if (restore == WindowPlacement.Floating && position != null && size != null) {
+            val mine = ++generation
+            pendingRestore = PendingRestore(position, size)
             later {
-                // Skipped when full screen was entered again meanwhile or the window is gone.
-                if (!wanted && window === w) {
+                // Skipped when full screen was entered again meanwhile (the generation moved on) or the window is gone.
+                if (generation == mine && !wanted && window === w) {
+                    pendingRestore = null
                     w.size = size
                     w.position = position
                 }

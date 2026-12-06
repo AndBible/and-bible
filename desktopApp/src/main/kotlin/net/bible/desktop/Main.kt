@@ -4,11 +4,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.DpSize
@@ -43,7 +43,6 @@ import net.bible.sharedui.desktop.assembly.DesktopStartupException
 import net.bible.sharedui.desktop.assembly.DesktopUiLanguage
 import net.bible.sharedui.desktop.assembly.DesktopWindowFullScreen
 import net.bible.sharedui.desktop.assembly.WindowPlacementAccess
-import net.bible.sharedui.host.reading.HostReadingWindows
 import net.bible.sharedui.desktop.assembly.desktopCrashGate
 import net.bible.sharedui.desktop.files.DesktopEarlyIncomingFiles
 import net.bible.sharedui.desktop.assembly.desktopRendererRecovery
@@ -52,6 +51,7 @@ import net.bible.sharedui.desktop.webengine.DesktopWebPaneKeys
 import net.bible.sharedui.desktop.webengine.kcef.KcefWebEngine
 import net.bible.sharedui.desktop.webview.DesktopReadingInput
 import net.bible.sharedui.desktop.webview.DesktopReadingPaneEngine
+import net.bible.sharedui.host.reading.HostReadingWindows
 import java.awt.Dimension
 import java.awt.EventQueue
 import java.awt.GraphicsEnvironment

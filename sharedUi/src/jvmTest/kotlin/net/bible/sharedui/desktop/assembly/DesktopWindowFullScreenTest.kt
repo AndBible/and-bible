@@ -77,6 +77,48 @@ class DesktopWindowFullScreenTest {
         assertEquals(WindowPosition(0.dp, 0.dp), window.position)
     }
 
+    @Test fun reenteringDuringPendingRestoreKeepsTheOriginalFloatingBounds() {
+        val queue = mutableListOf<() -> Unit>()
+        val window = FakeWindow()
+        val c = DesktopWindowFullScreen(later = { queue += it }).also { it.attach(window) }
+        c.setFullScreen(true)
+        window.position = WindowPosition(0.dp, 0.dp)
+        window.size = DpSize(1600.dp, 1000.dp)
+        c.setFullScreen(false)
+        // Placement is Floating again but the window still has the fullscreen bounds: entering must not save those.
+        c.setFullScreen(true)
+        c.setFullScreen(false)
+        queue.forEach { it() }
+        assertEquals(WindowPosition(50.dp, 50.dp), window.position)
+        assertEquals(DpSize(1190.dp, 770.dp), window.size)
+    }
+
+    @Test fun fastF11FourTimesEndsWithTheOriginalBounds() {
+        val queue = mutableListOf<() -> Unit>()
+        val window = FakeWindow()
+        val c = DesktopWindowFullScreen(later = { queue += it }).also { it.attach(window) }
+        repeat(4) { i ->
+            c.setFullScreen(i % 2 == 0)
+            if (i % 2 == 0) { window.position = WindowPosition(0.dp, 0.dp); window.size = DpSize(1600.dp, 1000.dp) }
+        }
+        queue.forEach { it() }
+        assertEquals(WindowPlacement.Floating, window.placement)
+        assertEquals(WindowPosition(50.dp, 50.dp), window.position)
+        assertEquals(DpSize(1190.dp, 770.dp), window.size)
+    }
+
+    @Test fun restoreAfterDetachDoesNothing() {
+        val queue = mutableListOf<() -> Unit>()
+        val window = FakeWindow()
+        val c = DesktopWindowFullScreen(later = { queue += it }).also { it.attach(window) }
+        c.setFullScreen(true)
+        window.position = WindowPosition(0.dp, 0.dp)
+        c.setFullScreen(false)
+        c.detach()
+        queue.forEach { it() }
+        assertEquals(WindowPosition(0.dp, 0.dp), window.position)
+    }
+
     @Test fun delayedRestoreAppliesBoundsWhenStillWindowed() {
         val queue = mutableListOf<() -> Unit>()
         val window = FakeWindow()

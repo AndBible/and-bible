@@ -205,12 +205,17 @@ class HostReadingHost(
     /**
      * Enters or leaves full screen and hides or shows the status bar with it. The toolbar, tab bar and speak bar follow
      * `fullScreen.state` in common code; the status bar is a platform matter, see [ReadingHostPlatform.setStatusBarHidden].
+     *
+     * [byScroll] marks the "Auto fullscreen" entry made by scrolling: it only hides the reading chrome and does not put
+     * the OS window into full screen (the window must not resize under the cursor while reading). Any explicit request
+     * (F11, the menu, the exit button, a double tap) applies the OS state, also when the reading view is already in
+     * full screen by scrolling.
      */
-    internal fun setFullScreen(value: Boolean, byDoubleTap: Boolean = false) {
+    internal fun setFullScreen(value: Boolean, byDoubleTap: Boolean = false, byScroll: Boolean = false) {
         val entering = value && !fullScreen.state.value
         fullScreen.set(value, byDoubleTap)
         statusBarHidden(fullScreen.state.value)
-        platform.setWindowFullScreen(fullScreen.state.value)
+        platform.setWindowFullScreen(fullScreen.state.value && !byScroll)
         if (entering) {
             val message = platform.fullScreenHint(strings())
             fullScreenHint = platform.showFullScreenHint(message)
@@ -231,7 +236,8 @@ class HostReadingHost(
             settings = koin.get<AppSettings>(),
             isRtl = platform::isRightToLeft,
             onSwipe = HostReadingWindows::performSwipe,
-            setFullScreen = ::setFullScreen,
+            // The gestures enter full screen with `byDoubleTap = false` only from the auto-fullscreen scroll rule.
+            setFullScreen = { value, byDoubleTap -> setFullScreen(value, byDoubleTap, byScroll = value && !byDoubleTap) },
             onPaneTouched = { hostState.onBibleViewTouched() },
             onPaneActivated = { readingViewController.onWindowActivated(it) },
             onPaneScrolled = { hostState.onBibleViewScrolled() },
