@@ -11,6 +11,7 @@ import java.nio.file.Files
 import java.nio.file.Path
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
@@ -252,5 +253,28 @@ class StudyPadCursorReachesOpenPaneTest {
         } finally {
             subscription.cancel()
         }
+    }
+
+    /** A quick switch holding the switch mutex when a sync for the OLD workspace arrives must not load the old one again. */
+    @Test fun aSyncArrivingDuringAQuickSwitchDoesNotUndoTheSwitch() = withOpenPane {
+        val oldId = repository.id
+        val dao = DatabaseContainer.instance.workspaceDb.workspaceDao()
+        val other = WorkspaceEntities.Workspace(name = "Other")
+        dao.insertWorkspace(other)
+        val settings = koin.get<net.bible.sharedcore.platform.AppSettings>()
+        val control = koin.get<WindowControl>()
+        val entries = listOf(LogEntry("Workspace", oldId, IdType.empty(), LogEntryTypes.UPSERT, 0L, "other-device"))
+        hostWorkspaceSwitchMutex.lock()
+        val sync = scope.launch(Dispatchers.Main) { applyHostWorkspacesSynced(control, settings, entries) }
+        try {
+            // The sync is now queued behind the switch; let it run up to the mutex.
+            repeat(5) { withContext(main) { }; Thread.sleep(20) }
+            withContext(main) { loadHostWorkspaceLocked(control, settings, other.id) }
+        } finally {
+            hostWorkspaceSwitchMutex.unlock()
+        }
+        sync.join()
+        assertEquals(other.id, control.windowRepository.id, "the sync reloaded the old workspace over the user's switch")
+        assertEquals(other.id.toString(), settings.getString("current_workspace_id", ""))
     }
 }

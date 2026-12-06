@@ -143,6 +143,10 @@ internal suspend fun loadHostWorkspaceLocked(control: WindowControl, settings: A
  * The iOS/desktop twin of Android's `ReadingCommands.applyWorkspacesUpdatedViaSync` (#4285): after a cloud sync wrote
  * workspace/window rows, reloads the current workspace when its row or one of its windows changed, and falls back to
  * the first workspace when the current one was deleted. Never saves first ([applyWorkspacesSynced]).
+ *
+ * The decision and the load both run under [hostWorkspaceSwitchMutex] (callers take their own serial lock first, then
+ * this one, as `HostApp.installRestoreReload` does), so a quick switch in progress is never undone. A sync that arrives
+ * before `HostReadingReady` is dropped by the caller: startup loads the workspace from the database anyway.
  */
 internal suspend fun applyHostWorkspacesSynced(
     control: WindowControl,
@@ -151,17 +155,21 @@ internal suspend fun applyHostWorkspacesSynced(
     /** After each load: the toolbar shows the workspace's name and windows. */
     onLoaded: () -> Unit = {},
 ) {
-    suspend fun load(id: IdType) {
-        hostWorkspaceSwitchMutex.withLock { loadHostWorkspaceLocked(control, settings, id) }
-        onLoaded()
+    // The whole decision and the load run under the switch mutex: a quick switch that held it first changes the
+    // current workspace, and the decision then sees the new one instead of reloading the old id over the switch.
+    hostWorkspaceSwitchMutex.withLock {
+        suspend fun load(id: IdType) {
+            loadHostWorkspaceLocked(control, settings, id)
+            onLoaded()
+        }
+        applyWorkspacesSynced(
+            entries,
+            currentWorkspaceId = { control.windowRepository.id },
+            currentWindowIds = { control.windowRepository.windowList.map { it.id } },
+            switchToFirstWorkspace = { load(DatabaseContainer.instance.workspaceDb.workspaceDao().allWorkspaces().first().id) },
+            reloadWorkspace = { load(it) },
+        )
     }
-    applyWorkspacesSynced(
-        entries,
-        currentWorkspaceId = { control.windowRepository.id },
-        currentWindowIds = { control.windowRepository.windowList.map { it.id } },
-        switchToFirstWorkspace = { load(DatabaseContainer.instance.workspaceDb.workspaceDao().allWorkspaces().first().id) },
-        reloadWorkspace = { load(it) },
-    )
 }
 
 /** iOS [ReadingKeyChooserPage]: the active window's map and general-book pages, read per call. */
