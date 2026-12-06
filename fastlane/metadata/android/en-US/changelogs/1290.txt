@@ -1,0 +1,17 @@
+- Desktop reading fullscreen now also puts the OS window into real fullscreen, restores the previous window placement, and follows exits made by the OS ([#4287](https://github.com/AndBible/and-bible/issues/4287))
+- Flathub packaging prepared for the Linux desktop app ([#3994](https://github.com/AndBible/and-bible/issues/3994))
+- Translations updated for tier 1 and 2 languages to the current English strings (34cb8e17a3)
+- StudyPad cursor line now moves on screen on iOS and desktop ([#4285](https://github.com/AndBible/and-bible/issues/4285))
+- Workspace sync no longer writes pre-sync StudyPad cursor positions back over newer changes ([#4285](https://github.com/AndBible/and-bible/issues/4285))
+- Mac: the WebKit shortcuts bar is hidden above the keyboard, and the pointer stays an arrow over the reading view ([#4286](https://github.com/AndBible/and-bible/issues/4286), [#3988](https://github.com/AndBible/and-bible/issues/3988))
+
+AndBible 6.0: one Bible study app for phone, tablet and computer, now also on Windows and Linux.
+
+• A renewed interface, shared by every platform
+• Sync bookmarks, notes, StudyPads and reading plans via Google Drive, Nextcloud, WebDAV or iCloud Drive
+• Search from the title bar; results open over the text
+• Home-screen widgets: a daily verse and Speak controls
+• Searchable settings and an activity list
+• New tutorial videos and user guide
+
+Bugs or ideas: Menu → Feedback / bug report.
