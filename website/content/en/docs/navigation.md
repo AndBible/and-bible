@@ -396,7 +396,7 @@ to toggle fullscreen. To exit, you can also click the exit-fullscreen button at
 the upper right or press **Esc**. When a dialog or page editor is open, close it first.
 In the desktop app, fullscreen also puts the window itself into fullscreen (no title bar or taskbar), and leaving
 fullscreen restores the window's previous size and position. On macOS this is not yet checked. The window stays fullscreen on other screens (for example settings) until you leave fullscreen. The
-*Auto fullscreen* setting only hides the app's own bars while you scroll and does not change the window.
+*Fullscreen by scrolling* setting only hides the app's own bars while you scroll and does not change the window.
 
 On iPhone, iPad, and desktop, fullscreen hides the floating pane menu buttons so
 they do not overlap the exit-fullscreen button. Exit fullscreen to use the pane
