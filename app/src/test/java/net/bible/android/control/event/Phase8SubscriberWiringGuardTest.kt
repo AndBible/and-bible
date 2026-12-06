@@ -17,10 +17,11 @@ class Phase8SubscriberWiringGuardTest {
     private fun assertContains(path: String, needle: String, why: String) =
         assertTrue(src(path).contains(needle), "$path must contain `$needle`: $why")
 
-    @Test fun bibleViewListensToAddonsWorkspaceSettingsAndAiConfig() {
+    @Test fun bibleViewListensToAddonsAndAiConfig() {
         val p = "android/view/activity/page/BibleView.kt"
         assertContains(p, "AndBibleAddons.reloaded.subscribe {", "reload_addons, synchronous like the old on{}")
-        assertContains(p, "WorkspaceChanges.changes.subscribe { if (it == WorkspaceChange.SettingsEdited) updateConfig() }", "SettingsEdited reaches updateConfig")
+        // #4285: SettingsEdited moved into the shared SessionEventRelay; a second subscription here would send set_config twice.
+        assertTrue(!src(p).contains("WorkspaceChanges.changes.subscribe"), "SettingsEdited reaches updateConfig through the relay only")
         assertContains(p, "CommonUtils.llmConfiguredChanges.subscribe { updateConfig() }", "Review Focus 3: llmConfigured follows the refreshed value")
     }
 
@@ -34,10 +35,11 @@ class Phase8SubscriberWiringGuardTest {
         assertContains(p, "documentLoader.favouriteLabels.apply(change)", "favourites change synchronously, before the ordered JS handling")
         assertContains(p, "bookmarkChanges.launch(\"bibleview-bookmarks-${'$'}{window.id}\") { onBookmarkChange(change) }", "ordered JS handling")
         assertContains(p, "aiDocChanges.subscribe {", "AI document pages")
-        assertEquals(5, Regex("""subscriptions\.add\(""").findAll(src(p)).count(), "five subscriptions moved")
+        assertContains(p, "workspaceChanges().subscribe { if (it == WorkspaceChange.SettingsEdited) platform.updateConfig() }", "#4285: every platform re-sends the config")
+        assertEquals(6, Regex("""subscriptions\.add\(""").findAll(src(p)).count(), "five subscriptions moved, plus SettingsEdited (#4285)")
         assertTrue(!src(p).contains("subscribeOnMain"), "the old subscribers ran on the emitter thread")
         val view = src("android/view/activity/page/BibleView.kt")
-        assertEquals(5, Regex("""subscriptions\.add\(""").findAll(view).count(), "BibleView keeps addons, settings, llm, insets, full screen")
+        assertEquals(4, Regex("""subscriptions\.add\(""").findAll(view).count(), "BibleView keeps addons, llm, insets, full screen")
         assertContains("android/view/activity/page/BibleView.kt", "eventRelay.start()", "listenEvents starts the relay")
         assertContains("android/view/activity/page/BibleView.kt", "eventRelay.stop()", "listenEvents stops the relay")
     }

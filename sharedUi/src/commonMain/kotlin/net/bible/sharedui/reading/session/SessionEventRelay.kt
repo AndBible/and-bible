@@ -35,6 +35,8 @@ import net.bible.android.control.page.StudyPadDocument
 import net.bible.android.control.page.window.Window
 import net.bible.android.control.page.window.WindowChange
 import net.bible.android.control.page.window.WindowStateServiceImpl
+import net.bible.android.control.page.window.WorkspaceChange
+import net.bible.android.control.page.window.WorkspaceChanges
 import net.bible.android.control.progress.ProgressChange
 import net.bible.android.control.progress.ProgressControl
 import net.bible.android.database.bookmarks.BookmarkEntities
@@ -72,7 +74,7 @@ interface SessionEventRelayPlatform {
 
 /**
  * Forwards the controller change streams that concern one reading window (bookmarks, windows,
- * read status, memorization, reading-progress settings, AI document pages) to JS. Moved out of
+ * read status, memorization, reading-progress settings, AI document pages, workspace-settings edits) to JS. Moved out of
  * Android's `BibleView`; [start] and [stop] are called where `BibleView.listenEvents` flips.
  *
  * Handlers run on the emitter's thread like the subscribers they replace; bookmark changes are
@@ -91,6 +93,8 @@ class SessionEventRelay(
     private val readingProgressSettingsChanged: Events<Unit> = ReadingProgressSettings.changed,
     private val aiDocChanges: Events<MyDocumentChange> = MyDocumentBookManager.changes,
     private val bookmarkChangeEvents: () -> Events<BookmarkChange> = { session.bookmarkControl.changes },
+    /** A provider: [WorkspaceChanges.changes] is replaced by its test reset. */
+    private val workspaceChanges: () -> Events<WorkspaceChange> = { WorkspaceChanges.changes },
 ) {
     private val subscriptions = Subscriptions()
     private val bookmarkChanges by lazy { OrderedLauncher(session.scope) }
@@ -126,6 +130,9 @@ class SessionEventRelay(
         subscriptions.add(aiDocChanges.subscribe {
             if (it is MyDocumentChange.AiDocPages) onAiDocPagesChanged(it)
         })
+        // The config carries workspace settings (StudyPad cursors, recent and auto-assign labels, compare hiding):
+        // re-send it after an edit. Until #4285 only Android's BibleView listened, so iOS/desktop never moved the cursor.
+        subscriptions.add(workspaceChanges().subscribe { if (it == WorkspaceChange.SettingsEdited) platform.updateConfig() })
     }
 
     fun stop() {
