@@ -211,7 +211,7 @@ private fun runApp(args: List<String>, provider: DesktopEngineProvider) {
     if (lockFailure == null) DesktopEarlyIncomingFiles.install(paths.data, activate = windowHandle::activate)
     requireDisplay()
     val lifecycle = DesktopHostLifecycle()
-    val windowFullScreen = DesktopWindowFullScreen { HostReadingWindows.leaveFullScreen() }
+    val windowFullScreen = DesktopWindowFullScreen(onLeftByOs = { HostReadingWindows.leaveFullScreen() }, later = DesktopWindowFullScreen.swingLater())
     val exitRequested = mutableStateOf(false)
     var shutdownEngine: () -> Unit = {}
     val closeCoordinator = DesktopEngineCloseCoordinator { shutdownEngine() }
@@ -309,6 +309,8 @@ private fun runApp(args: List<String>, provider: DesktopEngineProvider) {
         DisposableEffect(mainWindowState) {
             windowFullScreen.attach(object : WindowPlacementAccess {
                 override var placement by mainWindowState::placement
+                override var position by mainWindowState::position
+                override var size by mainWindowState::size
             })
             onDispose { windowFullScreen.detach() }
         }

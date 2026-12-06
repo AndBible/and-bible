@@ -16,18 +16,25 @@
  */
 package net.bible.sharedui.desktop.assembly
 
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.WindowPlacement
+import androidx.compose.ui.window.WindowPosition
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
 class DesktopWindowFullScreenTest {
-    private class FakeWindow(override var placement: WindowPlacement = WindowPlacement.Floating) : WindowPlacementAccess
+    private class FakeWindow(
+        override var placement: WindowPlacement = WindowPlacement.Floating,
+        override var position: WindowPosition = WindowPosition(50.dp, 50.dp),
+        override var size: DpSize = DpSize(1190.dp, 770.dp),
+    ) : WindowPlacementAccess
 
     private class Rig(start: WindowPlacement = WindowPlacement.Floating) {
         val window = FakeWindow(start)
         var leftByOs = 0
-        val controller = DesktopWindowFullScreen { leftByOs++ }.also { it.attach(window) }
+        val controller = DesktopWindowFullScreen(onLeftByOs = { leftByOs++ }).also { it.attach(window) }
 
         /** The OS/window manager changes the placement, then Compose reports it. */
         fun osSets(p: WindowPlacement) { window.placement = p; controller.onPlacementChanged(p) }
@@ -42,6 +49,59 @@ class DesktopWindowFullScreenTest {
         assertEquals(WindowPlacement.Floating, r.window.placement)
         r.controller.onPlacementChanged(r.window.placement)
         assertEquals(0, r.leftByOs)
+    }
+
+    @Test fun exitRestoresFloatingBoundsEvenWhenTheWindowMovedWhileFullscreen() {
+        val r = Rig()
+        r.controller.setFullScreen(true)
+        // The window manager reports the fullscreen bounds as the window's position and size.
+        r.window.position = WindowPosition(0.dp, 0.dp)
+        r.window.size = DpSize(1600.dp, 1000.dp)
+        r.controller.setFullScreen(false)
+        assertEquals(WindowPosition(50.dp, 50.dp), r.window.position)
+        assertEquals(DpSize(1190.dp, 770.dp), r.window.size)
+    }
+
+    @Test fun delayedRestoreIsSkippedWhenFullscreenIsEnteredAgainFirst() {
+        val queue = mutableListOf<() -> Unit>()
+        val window = FakeWindow()
+        val c = DesktopWindowFullScreen(later = { queue += it }).also { it.attach(window) }
+        c.setFullScreen(true)
+        window.position = WindowPosition(0.dp, 0.dp)
+        c.setFullScreen(false)
+        // Placement is restored at once, the bounds only when the queued action runs.
+        assertEquals(WindowPlacement.Floating, window.placement)
+        assertEquals(WindowPosition(0.dp, 0.dp), window.position)
+        c.setFullScreen(true)
+        queue.forEach { it() }
+        assertEquals(WindowPosition(0.dp, 0.dp), window.position)
+    }
+
+    @Test fun delayedRestoreAppliesBoundsWhenStillWindowed() {
+        val queue = mutableListOf<() -> Unit>()
+        val window = FakeWindow()
+        val c = DesktopWindowFullScreen(later = { queue += it }).also { it.attach(window) }
+        c.setFullScreen(true)
+        window.position = WindowPosition(0.dp, 0.dp)
+        c.setFullScreen(false)
+        queue.forEach { it() }
+        assertEquals(WindowPosition(50.dp, 50.dp), window.position)
+    }
+
+    @Test fun exitFromMaximizedDoesNotTouchFloatingBounds() {
+        val r = Rig(WindowPlacement.Maximized)
+        r.controller.setFullScreen(true)
+        r.window.position = WindowPosition(0.dp, 0.dp)
+        r.controller.setFullScreen(false)
+        assertEquals(WindowPosition(0.dp, 0.dp), r.window.position)
+    }
+
+    @Test fun unspecifiedPositionIsNotRestored() {
+        val r = Rig().also { it.window.position = WindowPosition.PlatformDefault }
+        r.controller.setFullScreen(true)
+        r.window.position = WindowPosition(0.dp, 0.dp)
+        r.controller.setFullScreen(false)
+        assertEquals(WindowPosition(0.dp, 0.dp), r.window.position)
     }
 
     @Test fun exitRestoresMaximized() {
@@ -111,7 +171,7 @@ class DesktopWindowFullScreenTest {
     }
 
     @Test fun detachedControllerDoesNothing() {
-        val c = DesktopWindowFullScreen {}
+        val c = DesktopWindowFullScreen()
         c.setFullScreen(true)
         c.setFullScreen(false)
         assertNull(c.savedPlacement)

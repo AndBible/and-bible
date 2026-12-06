@@ -16,11 +16,15 @@
  */
 package net.bible.sharedui.desktop.assembly
 
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.window.WindowPlacement
+import androidx.compose.ui.window.WindowPosition
 
 /** Read/write access to a window's [WindowPlacement]; `WindowState` in the app, a fake in tests. */
 interface WindowPlacementAccess {
     var placement: WindowPlacement
+    var position: WindowPosition
+    var size: DpSize
 }
 
 /**
@@ -32,14 +36,29 @@ interface WindowPlacementAccess {
  * full screen too. Loops are impossible: the app's own exit clears [wanted] before it touches the window, and the OS
  * leaving clears it before calling back.
  *
+ * Known limit (Linux, checked with openbox): a window manager that takes the window out of full screen by its own keys
+ * is not seen by Compose (its `placement` stays Fullscreen, AWT sends no resize), so the app stays in full screen until
+ * the next F11/Esc, which then also restores the bounds.
+ *
  * Main thread only.
  */
-class DesktopWindowFullScreen(private val onLeftByOs: () -> Unit = {}) {
+class DesktopWindowFullScreen(
+    private val onLeftByOs: () -> Unit = {},
+    /**
+     * Runs the floating-bounds restore after the window manager has finished leaving full screen: it moves the window
+     * itself at that point, so bounds written at once are overridden (seen with openbox: the window ended at the origin).
+     * Immediate by default; the app passes [swingLater].
+     */
+    private val later: (() -> Unit) -> Unit = { it() },
+) {
     private var window: WindowPlacementAccess? = null
 
     /** The placement to restore on exit; null while not in our full screen. */
     var savedPlacement: WindowPlacement? = null
         private set
+
+    private var savedPosition: WindowPosition? = null
+    private var savedSize: DpSize? = null
 
     /** The app wants full screen. */
     private var wanted = false
@@ -59,15 +78,39 @@ class DesktopWindowFullScreen(private val onLeftByOs: () -> Unit = {}) {
             confirmed = w.placement == WindowPlacement.Fullscreen
             if (!confirmed) {
                 savedPlacement = w.placement
+                // The window manager reports the fullscreen bounds as the window's own while it is full screen, so the
+                // floating bounds are kept here (a window left at the origin otherwise).
+                if (w.placement == WindowPlacement.Floating && w.position.isSpecified) {
+                    savedPosition = w.position
+                    savedSize = w.size
+                }
                 w.placement = WindowPlacement.Fullscreen
             }
         } else {
             if (!wanted) return
-            wanted = false
-            confirmed = false
-            val restore = savedPlacement
-            savedPlacement = null
-            if (w.placement == WindowPlacement.Fullscreen) w.placement = restore ?: WindowPlacement.Floating
+            leave(w)
+        }
+    }
+
+    /** Ends our full screen and puts the window back: placement now, floating bounds once the window manager is done. */
+    private fun leave(w: WindowPlacementAccess) {
+        wanted = false
+        confirmed = false
+        val restore = savedPlacement
+        val position = savedPosition
+        val size = savedSize
+        savedPlacement = null
+        savedPosition = null
+        savedSize = null
+        if (w.placement == WindowPlacement.Fullscreen) w.placement = restore ?: WindowPlacement.Floating
+        if (restore == WindowPlacement.Floating && position != null && size != null) {
+            later {
+                // Skipped when full screen was entered again meanwhile or the window is gone.
+                if (!wanted && window === w) {
+                    w.size = size
+                    w.position = position
+                }
+            }
         }
     }
 
@@ -80,7 +123,16 @@ class DesktopWindowFullScreen(private val onLeftByOs: () -> Unit = {}) {
             wanted = false
             confirmed = false
             savedPlacement = null
+            savedPosition = null
+            savedSize = null
             onLeftByOs()
+        }
+    }
+
+    companion object {
+        /** [later] for the app: a one-shot Swing timer on the AWT thread. */
+        fun swingLater(delayMs: Int = 300): (() -> Unit) -> Unit = { action ->
+            javax.swing.Timer(delayMs) { action() }.apply { isRepeats = false }.start()
         }
     }
 }

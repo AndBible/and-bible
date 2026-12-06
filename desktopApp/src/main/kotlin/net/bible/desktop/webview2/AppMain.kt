@@ -71,7 +71,7 @@ fun appMain() {
         .getOrElse { fail("WebView2 unavailable (the app would fall back to KCEF): ${it.message}") }
     val engine = System.getProperty("andbible.w2.evalDir")?.let { EvalProbeEngine(wv2, Paths.get(it)) } ?: wv2
     val panes = DesktopReadingPaneEngine(engine, log, onRendererGone = desktopRendererRecovery())
-    val windowFullScreen = DesktopWindowFullScreen { HostReadingWindows.leaveFullScreen() }
+    val windowFullScreen = DesktopWindowFullScreen(onLeftByOs = { HostReadingWindows.leaveFullScreen() }, later = DesktopWindowFullScreen.swingLater())
     val platform by lazy { DesktopAppHostPlatform(lifecycle, panes, windowHandle, windowFullScreen = windowFullScreen) }
     val webViews = DesktopBibleWebViews(engine, log)
     val state = DesktopStartupState(
@@ -113,6 +113,8 @@ fun appMain() {
         DisposableEffect(windowState) {
             windowFullScreen.attach(object : WindowPlacementAccess {
                 override var placement by windowState::placement
+                override var position by windowState::position
+                override var size by windowState::size
             })
             onDispose { windowFullScreen.detach() }
         }
