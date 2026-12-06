@@ -1,0 +1,10 @@
+AndBible 6.0: iPhone, iPad ve Mac için tek Kutsal Kitap çalışma uygulaması, artık Windows ve Linux'ta da.
+
+• Tüm platformlarda ortak, daha net menü ve iletişim kutularıyla yenilenmiş arayüz
+• Yer imlerini, notları, etiketleri, Çalışma Defterlerini, çalışma alanlarını ve okuma planlarını cihazlarınız arasında iCloud Drive, Google Drive, Nextcloud veya WebDAV ile senkronize edin
+• Konuş, dinleme listeniz ve günün ayeti için Ana Ekran widget'ları, iPhone'da ayrıca Kilit Ekranı widget'ları
+• Doğrudan başlık çubuğundan arama; sonuçlar metnin üzerinde açılır, böylece yerinizi kaybetmezsiniz
+• Aranabilir ayarlar ve senkronizasyonları, indirmeleri ve arama dizinlemesini gösteren etkinlik listesi
+• Yeni eğitim videoları ve yeniden yazılmış kullanım kılavuzu, Yardım & ipuçları altında
+
+Hata veya fikirler: Menü → Geri bildirim / hata raporu.

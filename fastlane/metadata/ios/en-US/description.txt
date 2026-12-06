@@ -1,0 +1,47 @@
+Serious Bible study, free and offline. Read Bibles side by side, look up the Greek and Hebrew behind every word with Strong's numbers, and follow cross-references and commentaries with one tap. AndBible is free and open source, with no ads and no tracking.
+
+The same app runs on your iPhone, iPad and Apple Silicon Mac, and on Windows and Linux computers, with your bookmarks, notes and StudyPads in sync between them.
+
+Developed by Bible readers, for Bible readers: a non-profit, open-source community project.
+
+STUDY IN DEPTH
+
+ * Split windows: compare translations and keep a commentary beside the text, scrolling together
+ * Strong's numbers and morphology: tap a word for its Greek or Hebrew definition and find every occurrence
+ * Cross-references, footnotes and commentaries one tap away, including the Treasury of Scripture Knowledge, Matthew Henry and John Gill
+ * Fast full-text search across one or many Bibles; results open over the text, so you keep your place
+ * Workspaces: keep separate study setups, each with its own windows and settings, and switch between them in a tap
+
+YOUR NOTES AND STUDIES
+
+ * Bookmarks and highlights, organized with labels and colors
+ * Notes on any verse
+ * StudyPads: gather notes and Bible references in one document, ideal for sermon notes and topical studies
+ * Reading plans with progress tracking
+ * Memorize verses with Blur, Scramble, Type and Order exercises
+ * Sync bookmarks, notes, StudyPads, workspaces and reading plans between your devices through iCloud Drive, Google Drive, Nextcloud or WebDAV
+
+LISTEN
+
+ * Text to speech reads the Bible aloud, with a sleep timer and speak bookmarks that remember where you stopped
+ * Home Screen widgets for Speak, your listening list and a daily verse, and Lock Screen widgets on iPhone
+
+A LIBRARY IN YOUR LANGUAGE
+
+ * Download Bible translations, commentaries, dictionaries, maps and books in many languages, free and legally distributed by CrossWire and other SWORD repositories. Popular titles include the KJV, NASB and NET Bibles and the Matthew Henry and John Gill commentaries.
+ * Open your own MyBible, MySword and EPUB files too
+
+MAKE IT YOURS
+
+ * Night mode, fonts and colors, set for the whole app, a workspace or a single window
+ * Display modes for e-ink readers
+
+OPTIONAL AI ASSISTANT
+
+Off unless you turn it on. With your own API key for a provider you choose, it can explain, translate and summarize passages and explore your installed commentaries and dictionaries in your language. A permission system keeps you in control of what it can do.
+
+LINKS
+
+ * Homepage and user guide: https://andbible.org
+ * Frequently Asked Questions: https://andbible.org/docs/faq/
+ * Tutorial videos on YouTube: https://www.youtube.com/c/AndBible

@@ -1,0 +1,10 @@
+AndBible 6.0: satu aplikasi studi Alkitab untuk ponsel, tablet, dan komputer, kini di Windows dan Linux juga.
+
+• Antarmuka baru di semua platform
+• Sinkronkan penanda buku, catatan, Lembar Studi, rencana baca lewat Google Drive, Nextcloud, WebDAV, atau iCloud Drive
+• Cari dari bilah judul; hasil terbuka di atas teks
+• Widget layar utama: ayat harian dan kontrol Speak
+• Pengaturan yang bisa dicari dan daftar aktivitas
+• Video tutorial dan panduan baru
+
+Bug atau ide: Menu → Masukan / laporan bug.

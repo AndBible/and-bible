@@ -1,50 +1,49 @@
-Võimas piibliuurimise tööriist
+Tõsine piibliuuring, tasuta ja võrguta
 
-„AndBible: Piibliuuring" on võimas, kasutajasõbralik ja võrguühenduseta töötav piibliuurimise rakendus Androidile — mitmekülgne tööriistakomplekt, mille kvaliteetsed funktsioonid sobivad paljudele uurimisstiilidele, alates rahulikust lugemisest kuni süvauurimiseni. Enam kui pelk lugemisrakendus — see on tööriist tõsiseks isiklikuks piibliuuringuks.
+Loe piibleid kõrvuti, vaata Strongi numbrite abil iga sõna taga olevat kreeka ja heebrea algteksti ning järgi ristviiteid ja kommentaare ühe puudutusega. AndBible on tasuta avatud lähtekoodiga piibliuuringu rakendus ilma reklaamide ja jälgimiseta ning töötab ka võrguühenduseta.
 
-Rakenduse on loonud piiblilugejad piiblilugejatele — mittetulunduslik avatud lähtekoodiga kogukonna projekt, mis on täiesti tasuta ega sisalda reklaame.
+Sama rakendus töötab nüüd sinu Androidi telefonis ja tahvelarvutis, iPhone'is, iPadis ja Macis ning Windowsis ja Linuxis ning sinu järjehoidjad, märkmed ja uurimismärkmikud on nende vahel sünkroonis.
 
-Mõned populaarsed piibli versioonid (paljudest saadaolevatest) on KJV, NASB, NET ja ka populaarsed kommentaarid nagu Matthew Henry ja John Gill.
+Piiblilugejate loodud piiblilugejatele: mittetulundusühinguna arendatav avatud lähtekoodiga kogukonnaprojekt.
 
-Võimsad piibliuurimise funktsioonid
+Uuri põhjalikult
 
-Rakendusel on palju originaalseid funktsioone, mis muudavad keeruka ja põhjaliku piibliuurimise kogemuse sujuvamaks kui kunagi varem. Olulisemad funktsioonid on järgmised:
+ * Jagatud aknad: võrdle tõlkeid ja hoia kommentaar teksti kõrval, kerides koos
+ * Strongi numbrid ja morfoloogia: puuduta sõna, et näha selle kreeka või heebrea tähendust, ning leia kõik esinemiskohad
+ * Ristviited, allmärkused ja kommentaarid ühe puudutuse kaugusel, sealhulgas Treasury of Scripture Knowledge, Matthew Henry ja John Gill
+ * Kiire täistekstiotsing ühes või mitmes piiblis; tulemused avanevad teksti kohal, nii et koht jääb meelde
+ * Tööalad: hoia eraldi uurimisseadistusi, igaühel oma aknad ja seaded, ning lülitu nende vahel ühe puudutusega
 
- * Jagatud tekstivaated, mis võimaldavad tõlkeid võrrelda ja kommentaare konsulteerida
- * Tööalad võimaldavad mitut piibliuurimise seadistust oma seadetega
- * Strongi integreerimine võimaldab kreeka ja heebrea sõnade analüüsi
- * Puuduta ükskõik millist linki, et liikuda ristviidetele, allmärkustele ja kommentaaridele (Gill, Matthew Henry jne.) või ristviidete kogudele (Treasure of Scripture Knowledge, TSKe).
- * Valikuline AI uurimisagent (kasutuselevõtt on vabatahtlik — nõuab sinu enda API-võtit välisele teenusele): uuri paigaldatud kommentaare ja sõnaraamatuid AI abiga sinu valitud keeles ning kasuta muid loomingulisi uurimisvõimalusi. Sisseehitatud loasüsteem hoiab sind täielikult kontrolli all selle üle, mida agent võib teha.
- * Paindlik täistekstotsing ühest või mitmest piiblitõlkest samaaegselt
- * Täiustatud järjehoidja ja esiletõstmise funktsioonid koos isiklike uurimismärkmetega
- * Uurimismärkmikud märkmete ja piibli viidete lisamiseks jutluste kuulamisel.
- * Lugemise ja päheõppimise jälgimine: sea lugemiseesmärgid, jälgi edenemist ja õpi salme pähe interaktiivsetes režiimides — Sõnasegadik, Sõnade järjekord, Sõnade hägu ja Trükkimine
- * Täiustatud tekst kõneks koos kõnelemise järjehoidjatega, mis võimaldab sujuvat piibli kuulamise kogemust
- * Sünkroonimine seadmete vahel: hoia oma tööalad, järjehoidjad, märkmed ja lugemise edenemine ajakohased kõigis seadmetes
- * Lai dokumentide kogu: piibli tõlked, teoloogilised kommentaarid, sõnaraamatud, kaardid ja kristlikud raamatud, kokku üle 1500 dokumendi üle 700 keeles, mida jagavad seaduslikult Crosswire ja teised SWORD hoidlad.
- * MyBible, MySword ja EPUB failide natiivne tugi võimaldab sul oma kogu veelgi laiendada.
+Sinu märkmed ja uurimused
 
-Loome koos parima piiblirakenduse!
+ * Järjehoidjad ja esiletõstud, korrastatud siltide ja värvidega
+ * Märkmed mis tahes salmile
+ * Uurimismärkmikud: koonda märkmed ja piibliviited ühte dokumenti, ideaalne jutlusemärkmete ja teemauuringute jaoks
+ * Lugemiskavad edenemise jälgimisega
+ * Päheõppimine harjutustega Hägusta, Sega, Kirjuta ja Järjesta
+ * Sünkrooni järjehoidjad, märkmed, uurimismärkmikud, tööalad ja lugemiskavad kõigi oma seadmete vahel Google Drive'i, Nextcloudi või WebDAV-i kaudu (Apple'i seadmetes iCloud Drive)
 
-AndBible on avatud lähtekoodiga kogukonna projekt. Praktikas tähendab see, et igaüks, kellel on sobivad oskused, saab ja on julgustatud projektile kaasa aitama:
+Kuula
 
- * uute funktsioonide arendamine,
- * veel avaldamata funktsioonide testimine,
- * kasutajaliidese tõlgete ajakohane hoidmine ja
- * moodulite kogu laiendamise abistamine autoriõiguse omajatelt lubade hankimise või dokumentide SWORD formaati teisendamise teel.
+ * Tekstiettelugemine loeb piiblit valjusti, unetaimeri ja häälega järjehoidjatega, mis jätavad meelde, kus pooleli jäid
+ * Avaekraani vidinad funktsioonile Loe ette, kuulamisnimekirjale ja päevasalmile
 
-Kui oled professionaalne tarkvarainsener või testija, palun kaatle projektile panustamist. Lisateavet kaasa aitamise kohta leiad aadressilt https://git.io/JUnaj.
+Raamatukogu sinu keeles
 
-Toeta arendusaja ostmisega!
+ * Laadi alla piiblitõlkeid, kommentaare, sõnaraamatuid, kaarte ja raamatuid paljudes keeltes, tasuta ja seaduslikult levitatuna CrossWire'i ja teiste SWORD-hoidlate kaudu. Populaarsed on näiteks KJV, NASB ja NET piiblid ning Matthew Henry ja John Gilli kommentaarid.
+ * Ava ka oma MyBible'i, MySwordi ja EPUB-faile
 
-Kui sul pole aega või oskusi projektile panustamiseks, saad projekti toetada ka professionaalse arendaja tööaja ostmisega.
+Kohanda enda järgi
 
-Vaata valikuid: https://shop.andbible.org/
+ * Öörežiim, fondid ja värvid, määratud kogu rakendusele, tööalale või ühele aknale
+ * Kuvarežiimid e-tindi lugejatele
+
+Valikuline tehisintellekti abiline
+
+Väljas, kuni sa selle sisse lülitad. Sinu enda API-võtmega sinu valitud teenusepakkujalt oskab see selgitada, tõlkida ja kokku võtta lõike ning uurida sinu paigaldatud kommentaare ja sõnaraamatuid sinu keeles. Lubade süsteem hoiab sind kontrolli all selle üle, mida see teha tohib.
 
 Lingid
 
- * Koduleht: https://andbible.org
- * Meeldi AndBible Facebookis: https://www.facebook.com/AndBible/
- * Meie Youtube kanal: https://www.youtube.com/c/AndBible
- * Korduma kippuvad küsimused: https://git.io/JJm8E
- * Projektileht Githubis: https://github.com/AndBible/and-bible
+ * Koduleht ja kasutusjuhend: https://andbible.org
+ * Korduma kippuvad küsimused: https://andbible.org/docs/faq/
+ * Õppevideod YouTube'is: https://www.youtube.com/c/AndBible

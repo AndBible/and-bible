@@ -71,11 +71,12 @@ AndBible for Windows is in the Microsoft Store as **AndBible: Bible Study** (Sto
 **The `windows-store` job** (`.github/workflows/desktop.yml`, after `windows`; pinned test: `WindowsStoreWorkflowTest`) runs in the environment "And Bible Builds" and only for `beta-*` and `production-*` tags:
 
 1. checks that the variables exist (a missing one fails the job, it never skips) and that `WINDOWS_STORE_BETA_TARGET` is `public`, `flight` or unset;
-2. checks that the artifact holds exactly one MSIX whose manifest identity, publisher, `Sykerö Software`, and version `<versionMajorMinor>.<versionCode>.0` match `version.properties` at the tag, and that the tag kind matches `versionNameSuffix` (beta `-beta`, production empty);
+2. checks that the artifact holds exactly one MSIX whose manifest identity, publisher, `Sykerö Software`, and version `<versionMajorMinor>.<versionCode>.0` match `version.properties` at the tag, and that the tag kind matches `versionNameSuffix` (production empty; a beta tag accepts empty, because production reuses the beta's commit, or the old `-beta`);
 3. installs the Microsoft Store Developer CLI (`msstore`, pinned release `v0.4.4`, zip SHA-256 verified), configures it from the environment and then turns its telemetry off;
 4. refuses to continue if the target (the flight, or the main submission for `production-*` and a public beta) already has a pending submission (`msstore publish` would delete it), or if the product has no published submission yet;
-5. `beta-*` to the flight: `msstore publish <msix> --appId 9MZ52K1LQRBZ --flightId <flight>`; `beta-*` public: `msstore publish <msix> --appId 9MZ52K1LQRBZ` (committed); `production-*`: `msstore publish <msix> --appId 9MZ52K1LQRBZ --noCommit`. The new submission is created from the last published one (listing, screenshots, notes);
-6. removes the CLI's credentials and caches (`always()`).
+5. for `production-*` only, after the pending check: reads the submission (`msstore submission get`, parsed as JSON) and, when it is the last published one and an `applicationPackages` entry (not `PendingDelete`) has the MSIX version (a public beta already published this commit), skips the submission; the step `Already published by beta-<n>` then succeeds and prints `Production version already public (published by beta-<n>)`, which `scripts/github-release.sh` reports as `Store: production version already public (...)`. With the `flight` target nothing is public yet, so production submits as usual; if Partner Center refuses the duplicate version, use "move flight package to production" by hand in Partner Center; Any error or missing field means no skip: the job submits as usual;
+6. `beta-*` to the flight: `msstore publish <msix> --appId 9MZ52K1LQRBZ --flightId <flight>`; `beta-*` public: `msstore publish <msix> --appId 9MZ52K1LQRBZ` (committed); `production-*`: `msstore publish <msix> --appId 9MZ52K1LQRBZ --noCommit`. The new submission is created from the last published one (listing, screenshots, notes);
+7. removes the CLI's credentials and caches (`always()`).
 
 The job is independent of `windows-sign` and `release-assets`: a Store failure never fails or delays the GitHub release. `scripts/github-release.sh` approves the environment deployment (normally one approval covers `windows-sign` and `windows-store`, which wait at the same moment; if `windows-store` stays waiting, approve it in the run's page) and prints the outcome after the signing wait: `Store: public beta submitted and committed (...)` or `Store: Beta flight submitted (...)` (the script reads `WINDOWS_STORE_BETA_TARGET` from the environment; unset means flight, an unreadable variable gives a neutral line naming both targets), `Store: production submission created, not committed; review and publish it in Partner Center: <link>`, or a warning with the run URL. It never changes the script's exit status.
 
@@ -124,6 +125,39 @@ On Linux x86-64, JDK 17 and Node 24, build the packages with:
 The Flatpak manifest uses the freedesktop 25.08 runtime, OpenJDK 17 and Node 24. Regenerate its pinned npm and Gradle sources using `bash packaging/flatpak/update-sources.sh` after installing the generator and prerequisites described in `packaging/flatpak/README.md`. Review the source changes and validate a clean `--disable-download` build. The manifest application source commit must be updated to the intended release commit; CI overrides it with the exact workflow commit for its own build.
 
 For Flathub, submit the manifest, source lists and packaging files according to the current Flathub contribution instructions. Domain verification is a separate maintainer action: publish the token Flathub provides at `https://andbible.org/.well-known/org.flathub.VerifiedApps.txt`. Neither the CI bundle nor these instructions publish the app to Flathub.
+
+### Flathub
+
+The first submission to Flathub is manual (`packaging/flatpak/README.md`, "Flathub submission"). After Flathub accepts it and `flathub/org.andbible.AndBible` exists, every `beta-*` and `production-*` tag updates that repository from CI.
+
+**The `flathub-update` job** (`.github/workflows/desktop.yml`, after `flatpak`, so the offline build of exactly this commit passed; pinned test: `FlathubWorkflowTest`) runs in the environment "And Bible Builds" and only for pushed `beta-*` and `production-*` tags, never for `test-*` tags, pull requests or manual runs:
+
+1. clones `flathub/org.andbible.AndBible` on the base branch (`beta` for `beta-*`, `master` for `production-*`);
+2. runs `packaging/flatpak/flathub-update.sh`, which copies the manifest, `gradle-sources.json`, `node-sources.json`, `flathub.json` and the `andbible` launcher, pins the application source to `tag: <tag>` plus `commit: <sha>`, and sets the `jsword` and `kdom` pins to the gitlinks of that commit (it fails when they are missing inside a git work tree; test: `bash packaging/flatpak/test-flathub-update.sh`);
+3. ends successfully with "already up to date" when nothing changed, otherwise pushes the branch `update-<tag>` (a re-run replaces it) and opens, or reuses, a pull request against the base branch;
+4. asks GitHub to auto-merge it (`gh pr merge --auto --squash`) once Flathub's test build passes. Flathub removed its own `automerge-flathubbot-prs` flag in 2024, so this only works when the repository allows auto-merge for that credential; when it does not, the step prints a warning and the pull request waits for **one merge click**.
+
+**Approval.** The job runs in the approval-gated environment "And Bible Builds" but asks for approval only after the `flatpak` build (up to two hours), long after the Windows jobs were approved. `scripts/github-release.sh` therefore starts a second background waiter, `approve_flathub_deployment`, for `beta-*` and `production-*` tags, which approves the pending deployment when the `flathub-update` job turns to `waiting` (up to 4 hours; it never changes the exit code). If the script was stopped earlier, approve the job by hand in the run's page (Review deployments).
+
+`scripts/github-release.sh` prints `Flathub: <pull request url> (beta|stable)` at the end of a release, plus a hint when the merge click is needed, or a warning when the job failed. Neither changes the exit code: the GitHub release never depends on Flathub, and no other job needs `flathub-update`.
+
+**Token.** Environment secret `FLATHUB_REPO_TOKEN` in "And Bible Builds": a fine-grained personal access token whose only repository is `flathub/org.andbible.AndBible`, with Contents (read and write) and Pull requests (read and write). It is visible only to the last step of the job. Expires: **<expiry date: fill in when the token is created>**; create a new one before that date and replace the secret. If the Flathub organisation refuses fine-grained tokens, use a token on the maintainer's fork and open a cross-fork pull request (`--head <owner>:update-<tag>`); the script is the same.
+
+**Failures and what to do.**
+
+| Symptom | Cause | Action |
+| --- | --- | --- |
+| Step fails at once: "FLATHUB_REPO_TOKEN is not set" | secret missing or empty | add it to the environment, re-run the job (Actions -> Desktop -> the tag's run -> Re-run failed jobs) |
+| `gh repo clone` or `git push` returns 401/403/404 | token expired, revoked, or without access to the repository | create a new token as above, replace the secret, re-run |
+| Warning "Auto-merge was not enabled" | repository does not allow auto-merge for this token | merge the pull request by hand after Flathub's test build passes |
+| `Remote branch beta not found` at the clone | first run: Flathub has no `beta` branch yet | ask Flathub to create it (or create it in the repository with write access), then re-run the job |
+| Script exits 1, "no gitlink for jsword/kdom" | the tagged commit has no such submodule entry (shallow or wrong checkout) | check the checkout step; the job refuses to keep a stale pin |
+| Job waits for approval for hours | the host script was stopped before the Flathub approval | open the run, Review deployments, approve |
+| Script exits 1, "exactly one application git source" | the manifest on the tag lost or duplicated the `and-bible.git` source | fix `packaging/flatpak/org.andbible.AndBible.yml` with a new version, release again |
+| Flathub's test build fails on the pull request | a dependency changed without updating the source lists, or a Flathub rule changed | fix on `develop` (`bash packaging/flatpak/update-sources.sh`), release a new version; close the pull request |
+| `flatpak` job failed, so the job was skipped | the offline build of this commit does not work | fix, release a new version |
+
+`beta-*` tags from a development cycle (suffix `-beta`) go to Flathub's `beta` branch too. A production tag after a public beta of the same commit opens its pull request against `master` with the same pins.
 
 ## Release train
 

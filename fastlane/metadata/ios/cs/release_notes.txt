@@ -1,0 +1,10 @@
+AndBible 6.0: jedna aplikace pro studium Bible pro váš iPhone, iPad a Mac, nově také na Windows a Linuxu.
+
+• Obnovené rozhraní sdílené všemi platformami, s přehlednějšími nabídkami a dialogy
+• Synchronizace záložek, poznámek, štítků, studijních složek, pracovních ploch a plánů čtení mezi zařízeními přes iCloud Drive, Google Drive, Nextcloud nebo WebDAV
+• Widgety na domovské obrazovce pro Předčítání, seznam k poslechu a verš dne a widgety na zamčené obrazovce iPhonu
+• Hledání přímo z horní lišty; výsledky se otevřou přes text, takže neztratíte své místo
+• Prohledávatelné nastavení a seznam aktivit, který ukazuje synchronizace, stahování a indexování vyhledávání
+• Nová výuková videa a přepsaná uživatelská příručka v části Nápověda a tipy
+
+Chyby nebo nápady: Menu → Zpětná vazba / hlášení chyb.

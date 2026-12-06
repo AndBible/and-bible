@@ -1,50 +1,57 @@
-<b>功能強大嘅研經工具</b>
+<b>認真研經，免費又離線</b>
 
-"AndBible: 研經工具" is a powerful, easy-to-use, offline Bible study app for Android — a versatile toolkit of high-quality features serving many study styles, from casual reading to in-depth research. More than a reader, it's a tool for serious personal study.
+並排閱讀多個聖經譯本，用 Strong's 編號查睇每個字背後嘅希臘文同希伯來文，一撳就跟住交叉參考同註解。AndBible 係一個免費、開源、冇廣告、冇追蹤嘅研經程式，而且離線都用得。
 
-Developed by Bible readers, for Bible readers — a non-profit, open-source community project that is completely free and contains no ads.
+同一個程式而家喺你嘅 Android 手機同平板、iPhone、iPad 同 Mac，以及 Windows 同 Linux 上面都用得，書籤、筆記同研習筆記喺各裝置之間保持同步。
 
-熱門嘅聖經譯本如和合本、新譯本、KJV、NASB，以及常見嘅註解如Matthew Henry及John Gill等。文件之多，未能盡錄。
+由讀經人為讀經人開發：非牟利嘅開源社群項目。
 
-<b>強大嘅研經功能</b>
+<b>深入研經</b>
 
-此程式具有原創、有深度嘅功能，幫助讀者有一個流暢嘅研經體驗。以下係一啲重點功能：
+ * 分割視窗：比較譯本，並將註解放喺經文旁邊，一齊捲動
+ * Strong's 編號同詞法：撳一個字就睇到希臘文或希伯來文嘅解釋，亦可以搵晒所有出現嘅地方
+ * 交叉參考、註腳同註解一撳即達，包括 Treasury of Scripture Knowledge、Matthew Henry 同 John Gill
+ * 喺一個或多個聖經譯本入面快速全文搜尋；結果會喺經文上面打開，唔會失去原本嘅位置
+ * 工作區：保留獨立嘅研經設定，各有自己嘅視窗同設定，一撳就切換
 
- * 分割視窗可以幫助比較譯本同參考註解
- * 工作區可以自定研經嘅環境
- * Strong's 參考方便查找希臘文及希伯來文分析
- * 撳任何連結就可以跳去交叉參考、註腳同註解（Gill、Matthew Henry之類），或者交叉參考集（Treasure of Scripture Knowledge, TSKe）。
- * Optional AI study agent (opt-in only — requires your own API key for an external service): explore your installed commentaries and dictionaries with AI assistance in your chosen language, plus other creative study workflows. A built-in permission system keeps you in full control of what the agent can do.
- * Flexible full-text search across one or many Bible translations simultaneously
- * 包括個人筆記的書籤及醒目提示
- * 研習筆記可以讓你喺聽講道時，新增筆記及參考。
- * Reading and memorization tracking: set reading goals, track progress, and memorize verses with interactive Word Scramble, Word Order, Word Blur, and Type It modes
- * 進階嘅文字轉語音功能及語音書籤，以提供一個流暢嘅聆聽聖經體驗。
- * Cross-device sync: keep your workspaces, bookmarks, notes, and reading progress in sync across all your devices
- * 龐大嘅文件庫：700種語言、超過1500份聖經譯本、神學註釋、字典、地點及基督教書籍。全部都係由Crosswire及其他SWORD資料庫授權分發。
- * 原生支援MyBible、MySword及EPUB檔案，讓你可以豐富你嘅收藏。
+<b>你嘅筆記同研習</b>
 
-<b>我哋需要大家一起造出最好嘅聖經工具！</b>
+ * 書籤同醒目標示，可以用標籤同顏色整理
+ * 為任何經節加上筆記
+ * 研習筆記：將筆記同聖經參考收集喺一份文件入面，最啱用嚟記講道筆記同主題研經
+ * 可追蹤進度嘅讀經計劃
+ * 用模糊、打亂、輸入同排序練習背誦經文
+ * 透過 Google Drive、Nextcloud 或 WebDAV（Apple 裝置用 iCloud Drive）喺所有裝置之間同步書籤、筆記、研習筆記、工作區同讀經計劃
 
-And Bible係一個開源計劃。呢個代表咗我哋需要所有有能之士，為呢個計劃一同用以下方式貢獻：
+<b>聆聽</b>
 
- * 開發新功能，
- * 測驗未開放的新功能，
- * 保持界面翻譯更新，及
- * 協助拎到版權及授權、轉換文件至SWORD格式去擴充模組庫。
+ * 文字轉語音朗讀聖經，附睡眠計時器同記得你停低位置嘅朗讀書籤
+ * 主畫面小工具：朗讀、你嘅聆聽清單同每日經節
 
-如果你係專業軟件開發者或者測試員，請考慮義務幫手呢個計劃。如果想要更多資訊，請參見 https://git.io/JUnaj 。
+<b>你嘅語言嘅圖書館</b>
 
-<b>課金支持開發者嘅工時！</b>
+ * 下載多種語言嘅聖經譯本、註解、字典、地圖同書籍，由 CrossWire 同其他 SWORD 資源庫免費合法提供。熱門項目包括 KJV、NASB 同 NET 聖經，以及 Matthew Henry 同 John Gill 嘅註解。
+ * 亦可以開啟你自己嘅 MyBible、MySword 同 EPUB 檔案
 
-如果你未有時間或合適的技能去支持呢個計劃，你可以考慮課金支持專業開發者嘅工時。
+<b>按你嘅喜好設定</b>
 
-請參見選項: https://shop.andbible.org/
+ * 夜間模式、字體同顏色，可以套用喺成個程式、一個工作區或者單一視窗
+ * 電子墨水閱讀器顯示模式
+
+<b>選用嘅 AI 助手</b>
+
+預設關閉，要你開啟先用。用你自己喺你揀嘅供應商嗰度攞嘅 API 金鑰，佢可以解釋、翻譯同摘要經文，亦可以用你嘅語言查閱你已安裝嘅註解同字典。權限系統等你控制佢可以做啲咩。
+
+<b>支持 AndBible</b>
+
+AndBible 免費、冇廣告，靠用家嘅支持不斷成長。最好嘅幫手方法係贊助開發時數：https://shop.andbible.org/
+
+想每月捐款？你亦可以透過 GitHub Sponsors 支持：https://github.com/sponsors/AndBible
 
 <b>連結</b>
 
- * 主頁：https://andbible.org
- * 在 Facebook 上讚好 AndBible：https://www.facebook.com/AndBible/
- * 我哋嘅 Youtube Channel：https://www.youtube.com/c/AndBible
- * 常見問題：https://git.io/JJm8E
- * Github Project 頁面：https://github.com/AndBible/and-bible
+ * 主頁同使用指南：https://andbible.org
+ * 常見問題：https://andbible.org/docs/faq/
+ * YouTube 教學影片：https://www.youtube.com/c/AndBible
+ * 喺 Facebook 讚好 AndBible：https://www.facebook.com/AndBible/
+ * GitHub 原始碼：https://github.com/AndBible/and-bible

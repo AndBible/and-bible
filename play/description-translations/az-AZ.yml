@@ -1,0 +1,60 @@
+# Long version of app name that will be displayed on Play Store. (max 30 characters)
+title: ""
+# Short promotional text, shown in Play Store (max 80 characters)
+short_description: "Oflayn Müqəddəs Kitab: paralel tərcümələr, Stronq, şərhlər, qeydlər, sinxron"
+# Please add variables marked with curly braces also in your translation untranslated, in correct places!
+# The App Store listing is rendered from the same keys (play/compile_appstore.py); where it differs, the English
+# wording is in play/appstore.yml and the translated one in play/appstore-translations/.
+headline: Ciddi Müqəddəs Kitab tədqiqi, pulsuz və oflayn
+intro_1: >
+  Müqəddəs Kitabın tərcümələrini yan-yana oxuyun, Stronq nömrələri ilə hər sözün arxasındakı Yunan və İbrani dilini öyrənin, çarpaz istinadlara və şərhlərə bir toxunuşla keçin. AndBible reklamsız, izləməsiz, pulsuz və açıq mənbəli Müqəddəs Kitab tədqiqi proqramıdır və oflayn işləyir.
+platforms: >
+  Eyni proqram indi Android telefon və planşetinizdə, iPhone, iPad və Mac-də, həmçinin Windows və Linux-da işləyir; əlfəcinləriniz, qeydləriniz və StudyPad-ləriniz onların arasında sinxronlaşdırılır.
+community: >
+  Müqəddəs Kitab oxucuları tərəfindən, Müqəddəs Kitab oxucuları üçün hazırlanıb: qeyri-kommersiya, açıq mənbəli icma layihəsi.
+h_study: Dərindən öyrənin
+study_01: >
+  Bölünmüş pəncərələr: tərcümələri müqayisə edin, şərhi mətnin yanında saxlayın, birlikdə sürüşdürün
+study_02: >
+  Stronq nömrələri və morfologiya: Yunan və ya İbrani dilindəki izahı görmək üçün sözə toxunun və bütün işlənmə yerlərini tapın
+study_03: >
+  Çarpaz istinadlar, qeydlər və şərhlər bir toxunuşluqdadır, o cümlədən Treasury of Scripture Knowledge, Matthew Henry və John Gill
+study_04: >
+  Bir və ya bir neçə Müqəddəs Kitabda sürətli tam mətn axtarışı; nəticələr mətnin üstündə açılır, beləliklə yerinizi itirmirsiniz
+study_05: >
+  İş sahələri: hər biri öz pəncərələri və parametrləri ilə ayrı tədqiqat quruluşları saxlayın və bir toxunuşla keçid edin
+h_notes: Qeydləriniz və tədqiqatlarınız
+notes_01: Əlfəcinlər və vurğulamalar, etiketlər və rənglərlə təşkil olunur
+notes_02: İstənilən ayəyə qeydlər
+notes_03: >
+  StudyPad-lər: qeydləri və Müqəddəs Kitab istinadlarını bir sənəddə toplayın, xütbə qeydləri və mövzu üzrə tədqiqatlar üçün idealdır
+notes_04: İrəliləyişi izləyən oxuma planları
+notes_05: Ayələri Bulanıq, Qarışıq, Yaz və Sıra tapşırıqları ilə əzbərləyin
+notes_06: >
+  Əlfəcinləri, qeydləri, StudyPad-ləri, iş sahələrini və oxuma planlarını bütün cihazlarınız arasında Google Drive, Nextcloud və ya WebDAV ilə sinxronlaşdırın (Apple cihazlarında iCloud Drive)
+h_listen: Dinləyin
+listen_01: >
+  Mətnin səsləndirilməsi Müqəddəs Kitabı ucadan oxuyur, yuxu taymeri və harada dayandığınızı xatırlayan səsləndirmə əlfəcinləri ilə
+listen_02: Speak, dinləmə siyahınız və gündəlik ayə üçün əsas ekran vidceti
+h_library: Öz dilinizdə kitabxana
+library_01: >
+  Müqəddəs Kitab tərcümələrini, şərhləri, lüğətləri, xəritələri və kitabları çoxlu dildə yükləyin; onlar CrossWire və digər SWORD anbarları tərəfindən pulsuz və qanuni yayılır. Məşhur adlara KJV, NASB və NET Müqəddəs Kitabları, Matthew Henry və John Gill şərhləri daxildir.
+library_02: Öz MyBible, MySword və EPUB fayllarınızı da açın
+h_custom: Özünüzə uyğunlaşdırın
+custom_01: >
+  Gecə rejimi, şriftlər və rənglər; bütün proqram, bir iş sahəsi və ya tək pəncərə üçün
+custom_02: E-ink oxuyucular üçün ekran rejimləri
+h_ai: İstəyə bağlı Sİ köməkçisi
+ai_text: >
+  Siz qoşmayana qədər söndürülüb. Seçdiyiniz provayderin öz API açarınızla o, parçaları izah edə, tərcümə edə və ümumiləşdirə, quraşdırılmış şərhlərinizi və lüğətlərinizi öz dilinizdə araşdıra bilər. İcazə sistemi onun nə edə biləcəyinə nəzarəti sizdə saxlayır.
+h_support: AndBible-i dəstəkləyin
+support_1: >
+  AndBible pulsuzdur, reklamı yoxdur və istifadəçilərin dəstəyi ilə inkişaf edir. Kömək etməyin ən yaxşı yolu inkişaf saatlarına sponsor olmaqdır: {{shop_url}}
+support_2: >
+  Aylıq ianəyə üstünlük verirsiniz? GitHub Sponsors vasitəsilə də dəstək ola bilərsiniz: {{sponsor_url}}
+h_links: Keçidlər
+link_1: "Ana səhifə və istifadəçi təlimatı: {{homepage_url}}"
+link_2: "Tez-tez verilən suallar: {{faq_url}}"
+link_3: "YouTube-da dərs videoları: {{youtube_url}}"
+link_4: "AndBible-i Facebook-da bəyənin: {{facebook_url}}"
+link_5: "GitHub-da mənbə kodu: {{github_url}}"

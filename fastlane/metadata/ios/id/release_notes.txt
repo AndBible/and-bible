@@ -1,0 +1,10 @@
+AndBible 6.0: satu aplikasi studi Alkitab untuk iPhone, iPad, dan Mac Anda, kini juga di Windows dan Linux.
+
+• Antarmuka baru yang sama di semua platform, dengan menu dan dialog yang lebih jelas
+• Sinkronkan penanda buku, catatan, label, Lembar Studi, ruang kerja, dan rencana baca di semua perangkat Anda dengan iCloud Drive, Google Drive, Nextcloud, atau WebDAV
+• Widget Layar Utama untuk Speak, daftar dengar Anda, dan ayat harian, serta widget Layar Kunci di iPhone
+• Cari langsung dari bilah judul; hasil terbuka di atas teks, jadi posisi baca Anda tidak hilang
+• Pengaturan yang bisa dicari, dan daftar aktivitas yang menampilkan sinkronisasi, unduhan, dan pengindeksan pencarian
+• Video tutorial baru dan panduan pengguna yang ditulis ulang, di Bantuan & tips
+
+Bug atau ide: Menu → Masukan / laporan bug.

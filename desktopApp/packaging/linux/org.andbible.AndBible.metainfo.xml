@@ -2,24 +2,38 @@
 <component type="desktop-application">
   <id>org.andbible.AndBible</id>
   <name>AndBible</name>
-  <summary>Offline Bible study</summary>
+  <summary>Offline Bible study and research</summary>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0-or-later</project_license>
   <developer id="org.andbible"><name>AndBible</name></developer>
   <update_contact>help.andbible@gmail.com</update_contact>
   <description>
-    <p>AndBible is a free, open-source Bible study tool for reading and in-depth research, available offline and without ads.</p>
-    <p>Compare translations and commentaries in split views, organize studies in workspaces, search documents, and add bookmarks, highlights and notes.</p>
-    <p>Explore a library of Bible translations, commentaries, dictionaries and books from SWORD repositories.</p>
+    <p>AndBible is a Bible study app for everyday reading and in-depth research. It works offline, has no ads and no tracking, and keeps your notes in sync with AndBible on your phone, tablet and other computers.</p>
+    <ul>
+      <li>Compare translations and commentaries in split windows that scroll together</li>
+      <li>Look up the Greek and Hebrew with Strong's numbers and morphology</li>
+      <li>Follow cross-references and footnotes with a click</li>
+      <li>Search one or many Bibles at once</li>
+      <li>Organize your studies in workspaces, with bookmarks, highlights, labels, notes and StudyPads</li>
+      <li>Follow reading plans and memorize verses</li>
+      <li>Download Bible translations, commentaries, dictionaries, maps and books from SWORD repositories, or open MyBible, MySword and EPUB files</li>
+      <li>Sync through Google Drive, Nextcloud or WebDAV</li>
+    </ul>
   </description>
   <launchable type="desktop-id">org.andbible.AndBible.desktop</launchable>
   <url type="homepage">https://andbible.org</url>
   <url type="bugtracker">https://github.com/AndBible/and-bible/issues</url>
+  <url type="vcs-browser">https://github.com/AndBible/and-bible</url>
+  <url type="help">https://andbible.org/docs/</url>
+  <branding>
+    <color type="primary" scheme_preference="light">#d8e6f7</color>
+    <color type="primary" scheme_preference="dark">#1f3a5a</color>
+  </branding>
   <content_rating type="oars-1.1" />
   <screenshots>
-    <screenshot type="default"><image>https://andbible.org/media/desktop/d4b-reading.png</image></screenshot>
-    <screenshot><image>https://andbible.org/media/desktop/d4b-workspaces.png</image></screenshot>
-    <screenshot><image>https://andbible.org/media/desktop/d4b-study.png</image></screenshot>
+    <screenshot type="default"><image>https://andbible.org/media/desktop/d4b-reading.png</image><caption>Reading a Bible translation</caption></screenshot>
+    <screenshot><image>https://andbible.org/media/desktop/d4b-workspaces.png</image><caption>Workspaces with split windows</caption></screenshot>
+    <screenshot><image>https://andbible.org/media/desktop/d4b-study.png</image><caption>Studying with commentaries and notes</caption></screenshot>
   </screenshots>
-  <releases><release version="6.0.1289" date="2026-12-05" /></releases>
+  <releases><release version="6.0.1289" date="2026-12-05" type="stable" /></releases>
 </component>

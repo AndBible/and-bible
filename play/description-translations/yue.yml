@@ -1,70 +1,49 @@
 # Long version of app name that will be displayed on Play Store. (max 30 characters)
 title: "AndBible: 研經工具"
 # Short promotional text, shown in Play Store (max 80 characters)
-short_description: ""
-# Main (first) subtitle of the Play Store main (long) description text.
-subtitle_1: 功能強大嘅研經工具
+short_description: 離線研經：對照聖經、Strong's、註解、筆記同同步
 # Please add variables marked with curly braces also in your translation untranslated, in correct places!
-paragraph_1_1: ""
-paragraph_1_2: ""
-# You can also advertise here the best documents that are available in the app in your language.
-paragraph_1_3: >
-  熱門嘅聖經譯本如和合本、新譯本、KJV、NASB，以及常見嘅註解如Matthew Henry及John Gill等。文件之多，未能盡錄。
-subtitle_2: 強大嘅研經功能
-paragraph_2_1: >
-  此程式具有原創、有深度嘅功能，幫助讀者有一個流暢嘅研經體驗。以下係一啲重點功能：
-feature_01: 分割視窗可以幫助比較譯本同參考註解
-feature_02: 工作區可以自定研經嘅環境
-feature_03: Strong's 參考方便查找希臘文及希伯來文分析
-# Please add variables marked with curly braces also in your translation untranslated, in correct places!
-feature_04: >
-  撳任何連結就可以跳去交叉參考、註腳同註解（{{commentary_examples}}），或者交叉參考集（{{cross_reference_examples}}）。
-# Examples of commentaries. You can add here also other commentaries of your language if they
-# are found in the app.
-commentary_examples: Gill、Matthew Henry之類
-# Examples of cross-reference collections.
-cross_reference_examples: "Treasure of Scripture Knowledge, TSKe"
-feature_05: 進階嘅文字轉語音功能及語音書籤，以提供一個流暢嘅聆聽聖經體驗。
-feature_06: ""
-feature_07: 包括個人筆記的書籤及醒目提示
-feature_09: ""
-# Please add variables marked with curly braces also in your translated, untranslated, in correct places!
-feature_10: >
-  龐大嘅文件庫：{{total_languages}}種語言、超過{{total_documents}}份聖經譯本、神學註釋、字典、地點及基督教書籍。全部都係由Crosswire及其他SWORD資料庫授權分發。
-feature_10_1: >
-  原生支援MyBible、MySword及EPUB檔案，讓你可以豐富你嘅收藏。
-# In addition or in addition to the mentioned documents also some of the commercial/modern bible
-# versions / documents of your language that are not (yet) available in the app.
-unavailable_documents: ESV、NIV 及 NKJV
-feature_12: >
-  離線可用：只有下載文件果陣需要上網。
-# UNUSED
-feature_13: >
-  研習筆記可以讓你喺聽講道時，新增筆記及參考。
-subtitle_3: 我哋需要大家一起造出最好嘅聖經工具！
-paragraph_3_1: >
-  And Bible係一個開源計劃。呢個代表咗我哋需要所有有能之士，為呢個計劃一同用以下方式貢獻：
-contr_1: 開發新功能，
-contr_2: 測驗未開放的新功能，
-contr_3: 保持界面翻譯更新，及
-contr_4: 協助拎到版權及授權、轉換文件至SWORD格式去擴充模組庫。
-# Please add variables marked with curly braces also in your translated, untranslated, in correct places!
-paragraph_4_1: "如果你係專業軟件開發者或者測試員，請考慮義務幫手呢個計劃。如果想要更多資訊，請參見 {{how_to_contribute_url}} 。"
-subtitle_4: 連結
-# Please add variables marked with curly braces also in your translated, untranslated, in correct places!
-link_1: >
-  主頁：{{homepage_url}}
-link_2: >
-  在 Facebook 上讚好 AndBible：{{facebook_url}}
-link_3: >
-  我哋嘅 Youtube Channel：{{youtube_url}}
-link_4: >
-  常見問題：{{faq_url}}
-link_5: >
-  Github Project 頁面：{{github_url}}
-buy_title: >
-  課金支持開發者嘅工時！
-buy_1: >
-  如果你未有時間或合適的技能去支持呢個計劃，你可以考慮課金支持專業開發者嘅工時。
-buy_2: >
-  請參見選項
+# The App Store listing is rendered from the same keys (play/compile_appstore.py); where it differs, the English
+# wording is in play/appstore.yml and the translated one in play/appstore-translations/.
+headline: 認真研經，免費又離線
+intro_1: >
+  並排閱讀多個聖經譯本，用 Strong's 編號查睇每個字背後嘅希臘文同希伯來文，一撳就跟住交叉參考同註解。AndBible 係一個免費、開源、冇廣告、冇追蹤嘅研經程式，而且離線都用得。
+platforms: >
+  同一個程式而家喺你嘅 Android 手機同平板、iPhone、iPad 同 Mac，以及 Windows 同 Linux 上面都用得，書籤、筆記同研習筆記喺各裝置之間保持同步。
+community: 由讀經人為讀經人開發：非牟利嘅開源社群項目。
+h_study: 深入研經
+study_01: 分割視窗：比較譯本，並將註解放喺經文旁邊，一齊捲動
+study_02: Strong's 編號同詞法：撳一個字就睇到希臘文或希伯來文嘅解釋，亦可以搵晒所有出現嘅地方
+study_03: 交叉參考、註腳同註解一撳即達，包括 Treasury of Scripture Knowledge、Matthew Henry 同 John Gill
+study_04: 喺一個或多個聖經譯本入面快速全文搜尋；結果會喺經文上面打開，唔會失去原本嘅位置
+study_05: 工作區：保留獨立嘅研經設定，各有自己嘅視窗同設定，一撳就切換
+h_notes: 你嘅筆記同研習
+notes_01: 書籤同醒目標示，可以用標籤同顏色整理
+notes_02: 為任何經節加上筆記
+notes_03: 研習筆記：將筆記同聖經參考收集喺一份文件入面，最啱用嚟記講道筆記同主題研經
+notes_04: 可追蹤進度嘅讀經計劃
+notes_05: 用模糊、打亂、輸入同排序練習背誦經文
+notes_06: >
+  透過 Google Drive、Nextcloud 或 WebDAV（Apple 裝置用 iCloud Drive）喺所有裝置之間同步書籤、筆記、研習筆記、工作區同讀經計劃
+h_listen: 聆聽
+listen_01: 文字轉語音朗讀聖經，附睡眠計時器同記得你停低位置嘅朗讀書籤
+listen_02: 主畫面小工具：朗讀、你嘅聆聽清單同每日經節
+h_library: 你嘅語言嘅圖書館
+library_01: >
+  下載多種語言嘅聖經譯本、註解、字典、地圖同書籍，由 CrossWire 同其他 SWORD 資源庫免費合法提供。熱門項目包括 KJV、NASB 同 NET 聖經，以及 Matthew Henry 同 John Gill 嘅註解。
+library_02: 亦可以開啟你自己嘅 MyBible、MySword 同 EPUB 檔案
+h_custom: 按你嘅喜好設定
+custom_01: 夜間模式、字體同顏色，可以套用喺成個程式、一個工作區或者單一視窗
+custom_02: 電子墨水閱讀器顯示模式
+h_ai: 選用嘅 AI 助手
+ai_text: >
+  預設關閉，要你開啟先用。用你自己喺你揀嘅供應商嗰度攞嘅 API 金鑰，佢可以解釋、翻譯同摘要經文，亦可以用你嘅語言查閱你已安裝嘅註解同字典。權限系統等你控制佢可以做啲咩。
+h_support: 支持 AndBible
+support_1: AndBible 免費、冇廣告，靠用家嘅支持不斷成長。最好嘅幫手方法係贊助開發時數：{{shop_url}}
+support_2: 想每月捐款？你亦可以透過 GitHub Sponsors 支持：{{sponsor_url}}
+h_links: 連結
+link_1: 主頁同使用指南：{{homepage_url}}
+link_2: 常見問題：{{faq_url}}
+link_3: YouTube 教學影片：{{youtube_url}}
+link_4: 喺 Facebook 讚好 AndBible：{{facebook_url}}
+link_5: GitHub 原始碼：{{github_url}}

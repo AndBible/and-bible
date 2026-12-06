@@ -1,71 +1,57 @@
 # Long version of app name that will be displayed on Play Store. (max 30 characters)
 title: "AndBible: دراسة الكتاب المقدس"
 # Short promotional text, shown in Play Store (max 80 characters)
-short_description: "أدوات قوية لدراسة الكتاب المقدس: تفاسير، إشارات، ملاحظات، ذكاء اصطناعي"
-# Main (first) subtitle of the Play Store main (long) description text.
-subtitle_1: أداة قوية لدراسة الكتاب المقدس
+short_description: "دراسة الكتاب المقدس دون إنترنت: ترجمات موازية وStrong's وتفاسير وملاحظات ومزامنة"
 # Please add variables marked with curly braces also in your translation untranslated, in correct places!
-paragraph_1_1: >
-  "{{ title }}" هو تطبيق قوي وسهل الاستخدام لدراسة الكتاب المقدس على أجهزة Android، يعمل دون اتصال بالإنترنت — مجموعة أدوات متعددة الاستخدامات بميزات عالية الجودة تخدم أساليب دراسة متنوعة، من القراءة العادية إلى البحث المعمّق. إنه أكثر من مجرد قارئ؛ إنه أداة للدراسة الشخصية الجادة.
-paragraph_1_2: >
-  طُوِّر بواسطة قرّاء للكتاب المقدس ولأجل قرّاء الكتاب المقدس — مشروع مجتمعي غير ربحي ومفتوح المصدر، مجاني تمامًا وخالٍ من الإعلانات.
-# You can also advertise here the best documents that are available in the app in your language.
-paragraph_1_3: >
-  هناك عدد قليل من إصدارات الكتاب المقدس الشائعة (من العديد من الإصدارات المتوفرة) هي KJV و NASB و NET، وكذلك التعليقات الشائعة مثل Matthew Henry و John Gill.
-subtitle_2: ميزات قوية لدراسة الكتاب المقدس
-paragraph_2_1: >
-  يحتوي التطبيق على العديد من الميزات الأصلية الثاقبة، والتي تجعل تجربة دراسة الكتاب المقدس المركبة والعميقة أكثر سلاسة من أي وقت مضى. أبرز الميزات هي كما يلي:
-feature_01: طرق عرض النص المقسمة التي تتيح مقارنة الترجمات والتفسيرات الاسترشادية
-feature_02: تسمح مساحات العمل بإعدادات متعددة لدراسة الكتاب المقدس بإعداداتها الخاصة
-feature_03: يسمح تكامل Strong بتحليل الكلمات اليونانية والعبرية
-# Please add variables marked with curly braces also in your translation untranslated, in correct places!
-feature_04: >
-  انقر على أي رابط لمتابعة المراجع المتقاطعة والحواشي والتفاسير ({{commentary_examples}}) أو مجموعات المراجع المتقاطعة ({{cross_reference_examples}}).
-# Examples of commentaries. You can add here also other commentaries of your language if they
-# are found in the app.
-commentary_examples: Gill, Matthew Henry etc.
-# Examples of cross-reference collections.
-cross_reference_examples: كنز المعرفة الكتابية، TSKe
-feature_05: >
-  تحويل النص إلى كلام متقدم مع نطق الإشارات المرجعية، مما يتيح تجربة استماع سلسة للكتاب المقدس
-feature_06: بحث مرن في النص الكامل عبر ترجمة واحدة أو عدة ترجمات للكتاب المقدس في الوقت نفسه
-feature_07: ميزات متقدمة لوضع إشارة مرجعية وإبراز مع ملاحظات الدراسة الشخصية
-feature_08: >
-  المزامنة بين الأجهزة: حافظ على تزامن مساحات العمل والإشارات المرجعية والملاحظات وتقدّم القراءة عبر جميع أجهزتك
-feature_09: >
-  متابعة القراءة والحفظ: حدِّد أهداف القراءة، وتتبَّع تقدّمك، واحفظ الآيات بأوضاع تفاعلية: ترتيب الحروف، وترتيب الكلمات، وضبابية الكلمات، والكتابة اليدوية
-# Please add variables marked with curly braces also in your translated, untranslated, in correct places!
-feature_10: >
-  مكتبة كبيرة من الوثائق: ترجمات الكتاب المقدس، والتعليقات اللاهوتية، والقواميس، والخرائط، والكتب المسيحية، بإجمالي أكثر من {{total_documents}} من الوثائق بأكثر من {{total_languages}} لغة، موزعة بشكل قانوني بواسطة Crosswire ومستودعات SWORD الأخرى.
-feature_10_1: دعم مضمن لملفات MyBible، MySword، EPUB مما يمكنك من توسيع مكتبتك أكثر حتى.
-feature_11: >
-  وكيل دراسة بالذكاء الاصطناعي اختياري (تفعيل اختياري فقط — يتطلب مفتاح API خاصًا بك لخدمة خارجية): استكشف التفاسير والقواميس المثبَّتة لديك بمساعدة الذكاء الاصطناعي باللغة التي تختارها، إلى جانب أساليب دراسة إبداعية أخرى. نظام أذونات مدمج يبقيك متحكمًا بالكامل في ما يستطيع الوكيل فعله.
-# In addition or in addition to the mentioned documents also some of the commercial/modern bible
-# versions / documents of your language that are not (yet) available in the app.
-unavailable_documents: ESV و NIV و NKJV
-feature_12: >
-  غير متصل بالإنترنت: المرة الوحيدة التي تحتاج فيها إلى الإنترنت هي لتنزيل المستندات.
-# UNUSED
-feature_13: وسادات دراسية لإضافة الملاحظات ومراجع الكتاب المقدس أثناء الاستماع إلى الخطب.
-subtitle_3: فلنصنع معًا أفضل تطبيق للكتاب المقدس!
-paragraph_3_1: >
-  AndBible هو مشروع مجتمعي مفتوح المصدر. عملياً، هذا يعني أن أي شخص لديه المهارات المناسبة يمكنه المساهمة في المشروع، ويتم تشجيعه على ذلك، من خلال:
-contr_1: تطوير ميزات جديدة،
-contr_2: اختبار ميزات لم يتم إصدارها بعد،
-contr_3: المحافظة على تحديث ترجمات واجهة المستخدم، و
-contr_4: >
-  المساعدة في توسيع مكتبة الوحدة النمطية عن طريق الحصول على أذونات من أصحاب حقوق النشر، أو عن طريق تحويل المستندات إلى تنسيق SWORD.
-# Please add variables marked with curly braces also in your translated, untranslated, in correct places!
-paragraph_4_1: >
-  إذا كنت مهندس برامج محترف أو مختبِراً، فيرجى التفكير في المساهمة في المشروع. لمزيد من المعلومات حول كيفية المساهمة، يرجى الاطلاع على {{how_to_contribute_url}}.
-subtitle_4: الروابط
-# Please add variables marked with curly braces also in your translated, untranslated, in correct places!
-link_1: "الصفحة الرئيسية: {{homepage_url}}"
-link_2: "سجل اعجابك بـ AndBible على فيسبوك: {{facebook_url}}"
-link_3: "قناة يوتيوب الخاصة بنا: {{youtube_url}}"
-link_4: "الأسئلة الشائعة: {{faq_url}}"
-link_5: "صفحة المشروع على Github: {{github_url}}"
-buy_title: دعم عن طريق شراء وقت التطوير!
-buy_1: >
-  اذا لم تملك الوقت أو المهارات من أجل مساهمات المشروع، يمكنك أن تدعم المشروع أيضاً عن طريق شراء وقت عمل مطور محترف.
-buy_2: انظر إلى الخيارات
+# The App Store listing is rendered from the same keys (play/compile_appstore.py); where it differs, the English
+# wording is in play/appstore.yml and the translated one in play/appstore-translations/.
+headline: دراسة جادة للكتاب المقدس، مجانية ودون اتصال
+intro_1: >
+  اقرأ الترجمات جنبًا إلى جنب، واكتشف الكلمة اليونانية والعبرية وراء كل كلمة بفضل أرقام Strong's، وتابع المراجع المتقاطعة والتفاسير بنقرة واحدة. AndBible تطبيق مجاني ومفتوح المصدر لدراسة الكتاب المقدس، بلا إعلانات ولا تتبّع، ويعمل دون اتصال بالإنترنت.
+platforms: >
+  يعمل التطبيق نفسه الآن على هاتف Android ولوحه، وعلى iPhone وiPad وMac، وعلى Windows وLinux، مع مزامنة إشاراتك المرجعية وملاحظاتك ولوحات الدراسة بينها.
+community: >
+  طوّره قرّاء للكتاب المقدس من أجل قرّاء الكتاب المقدس: مشروع مجتمعي مفتوح المصدر وغير ربحي.
+h_study: دراسة معمّقة
+study_01: "نوافذ مقسّمة: قارن الترجمات واجعل تفسيرًا بجانب النص، مع تمرير متزامن"
+study_02: >
+  أرقام Strong's والتحليل الصرفي: انقر على كلمة لتعرف معناها في اليونانية أو العبرية وتجد كل مواضع ورودها
+study_03: >
+  المراجع المتقاطعة والحواشي والتفاسير على بُعد نقرة، ومنها Treasury of Scripture Knowledge وMatthew Henry وJohn Gill
+study_04: >
+  بحث سريع في النص الكامل عبر ترجمة واحدة أو عدة ترجمات؛ تُفتح النتائج فوق النص فلا تفقد موضعك
+study_05: >
+  مساحات العمل: احتفظ بإعدادات دراسة منفصلة، لكلٍّ منها نوافذها وإعداداتها، وانتقل بينها بنقرة
+h_notes: ملاحظاتك ودراساتك
+notes_01: إشارات مرجعية وتظليل، منظّمة بالتصنيفات والألوان
+notes_02: ملاحظات على أي آية
+notes_03: >
+  لوحات الدراسة: اجمع الملاحظات والمراجع الكتابية في مستند واحد، مثالي لملاحظات العظات والدراسات الموضوعية
+notes_04: خطط قراءة مع تتبّع التقدّم
+notes_05: احفظ الآيات بتمارين التمويه والخلط والكتابة والترتيب
+notes_06: >
+  زامن الإشارات المرجعية والملاحظات ولوحات الدراسة ومساحات العمل وخطط القراءة بين جميع أجهزتك عبر Google Drive أو Nextcloud أو WebDAV (وiCloud Drive على أجهزة Apple)
+h_listen: استمع
+listen_01: >
+  تقرأ ميزة تحويل النص إلى كلام الكتاب المقدس بصوت عالٍ، مع مؤقّت نوم وإشارات مرجعية صوتية تتذكّر أين توقفت
+listen_02: عناصر واجهة على الشاشة الرئيسية للاستماع وقائمة الاستماع وآية اليوم
+h_library: مكتبة بلغتك
+library_01: >
+  نزّل ترجمات الكتاب المقدس والتفاسير والقواميس والخرائط والكتب بلغات كثيرة، مجانًا وبتوزيع قانوني من CrossWire ومستودعات SWORD الأخرى. من العناوين الشائعة ترجمات KJV وNASB وNET وتفسيرا Matthew Henry وJohn Gill.
+library_02: افتح أيضًا ملفات MyBible وMySword وEPUB الخاصة بك
+h_custom: اجعله على ذوقك
+custom_01: الوضع الليلي والخطوط والألوان، للتطبيق كله أو لمساحة عمل أو لنافذة واحدة
+custom_02: أوضاع عرض لقارئات الحبر الإلكتروني
+h_ai: مساعد ذكاء اصطناعي اختياري
+ai_text: >
+  متوقف ما لم تفعّله. بمفتاح API الخاص بك لدى مزوّد تختاره، يمكنه شرح المقاطع وترجمتها وتلخيصها واستكشاف التفاسير والقواميس المثبّتة لديك بلغتك. ونظام أذونات يبقيك متحكمًا فيما يستطيع فعله.
+h_support: ادعم AndBible
+support_1: >
+  AndBible مجاني وبلا إعلانات، وينمو بدعم مستخدميه. أفضل طريقة للمساعدة هي رعاية ساعات التطوير: {{shop_url}}
+support_2: "تفضّل تبرعًا شهريًا؟ يمكنك أيضًا الدعم عبر GitHub Sponsors: {{sponsor_url}}"
+h_links: روابط
+link_1: "الصفحة الرئيسية ودليل المستخدم: {{homepage_url}}"
+link_2: "الأسئلة الشائعة: {{faq_url}}"
+link_3: "فيديوهات تعليمية على YouTube: {{youtube_url}}"
+link_4: "سجّل إعجابك بـ AndBible على Facebook: {{facebook_url}}"
+link_5: "الشيفرة المصدرية على GitHub: {{github_url}}"

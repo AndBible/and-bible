@@ -1,0 +1,10 @@
+AndBible 6.0: estudo bíblico em telemóvel, tablet e computador, agora também em Windows e Linux.
+
+• Interface renovada para todas as plataformas
+• Sincronização de marcadores, notas, Áreas de Estudo e planos: Google Drive, Nextcloud, WebDAV, iCloud Drive
+• Pesquisa na barra de título
+• Widgets: versículo diário, Falar
+• Definições pesquisáveis, lista de atividade
+• Novos vídeos e guia
+
+Erros ou ideias: Menu → Comentários / Relatório de erro.

@@ -1,50 +1,57 @@
-<b>Zaawansowane narzędzie do studiowania Pisma Świętego</b>
+<b>Poważne studium Biblii, bezpłatnie i offline</b>
 
-„AndBible: Studium Biblii" to potężna, łatwa w obsłudze aplikacja do studiowania Biblii na Androida, działająca offline — wszechstronne narzędzie z wysokiej jakości funkcjami obsługującymi wiele stylów studium, od swobodnej lektury po pogłębioną pracę badawczą. To znacznie więcej niż czytnik — to narzędzie do prawdziwie poważnego, osobistego studium Pisma.
+Czytaj Biblie obok siebie, sprawdzaj grekę i hebrajski za każdym słowem dzięki numeracji Stronga i przechodź do odsyłaczy oraz komentarzy jednym dotknięciem. AndBible to bezpłatna aplikacja do studiowania Biblii o otwartym kodzie, bez reklam i śledzenia, działająca offline.
 
-Stworzona przez czytelników Biblii dla czytelników Biblii — niekomercyjny projekt społecznościowy o otwartym kodzie, w pełni darmowy i pozbawiony reklam.
+Ta sama aplikacja działa teraz na telefonie i tablecie z Androidem, na iPhonie, iPadzie i Macu oraz w systemach Windows i Linux, a Twoje zakładki, notatki i bloczki notatek są między nimi zsynchronizowane.
 
-Z polskich wersji Biblii dostępna jest Biblia gdańska (z roku 1881), Uwspółcześniona Biblia gdańska (2018) i Przekład toruński (2017).
+Tworzona przez czytelników Biblii dla czytelników Biblii: niekomercyjny, społecznościowy projekt o otwartym kodzie.
 
-<b>Możliwości aplikacji Studium Biblii</b>
+<b>Studiuj dogłębnie</b>
 
-Aplikacja wyróżnia się wieloma zmyślnymi, oryginalnymi cechami, które to ułatwiają głębokie studiowanie Pisma Świętego. Najważniejsze z nich to:
+ * Podzielone okna: porównuj przekłady i miej komentarz obok tekstu, przewijając je razem
+ * Numeracja Stronga i morfologia: dotknij słowa, aby zobaczyć jego grecką lub hebrajską definicję i znaleźć wszystkie wystąpienia
+ * Odsyłacze, przypisy i komentarze o jedno dotknięcie dalej, w tym Treasury of Scripture Knowledge oraz komentarze Matthew Henry'ego i Johna Gilla
+ * Szybkie wyszukiwanie pełnotekstowe w jednej lub wielu Biblii; wyniki otwierają się nad tekstem, więc nie tracisz miejsca
+ * Obszary robocze: miej osobne środowiska studium, każde z własnymi oknami i ustawieniami, i przełączaj je jednym dotknięciem
 
- * podzielny widok tekstu umożliwiający porównywanie tłumaczeń i czytanie komentarza
- * obszary robocze umożliwiające posiadanie kilku oddzielnych środowisk do studiowania Biblii, każde z własnymi ustawieniami
- * numeracja Stronga, aby móc analizować słowa w grece i hebrajskim
- * Dotknij dowolnego odsyłacza, aby przejść do powiązanych odnośników wewnętrznych, przypisów i komentarzy (niedostępne w j. polskim) lub zbiorów odsyłaczy (niedostępne w j. polskim).
- * opcjonalny asystent AI do studium (wyłącznie po Twojej aktywacji — wymaga własnego klucza API do zewnętrznej usługi): przeglądaj zainstalowane komentarze i słowniki ze wsparciem AI w wybranym języku oraz korzystaj z innych twórczych metod pracy nad tekstem. Wbudowany system uprawnień zapewnia Ci pełną kontrolę nad tym, co asystent może robić.
- * elastyczne wyszukiwanie pełnotekstowe w jednym lub wielu przekładach Biblii jednocześnie
- * zaawansowane możliwości tworzenia zakładek, wyróżniania tekstu i pisania własnych notatek
- * „bloczki notatek” umożliwiające dodawanie notatek i odnośników do Biblii podczas słuchania kazań
- * śledzenie czytania i zapamiętywania: wyznaczaj cele czytania, śledź postępy i ucz się wersetów na pamięć z interaktywnymi trybami Pomieszaj słowa, Kolejność słów, Zasłoń słowa oraz Wpisz tekst
- * możliwość odczytu na głos z zakładkami, aby płynnie słuchać Biblii
- * synchronizacja między urządzeniami: utrzymuj swoje obszary robocze, zakładki, notatki i postęp czytania zsynchronizowane na wszystkich urządzeniach
- * obszerna biblioteka dokumentów: tłumaczenia, komentarze teologiczne, słowniki, mapy, książki chrześcijańskie, w sumie ponad 1500 dokumentów w 700 językach legalnie rozpowszechnianych przez CrossWire i inne repozytoria SWORD
- * wsparcie dla plików MyBible, MySword i EPUB pozwalające na dalsze rozszerzenie Twojej biblioteki
+<b>Twoje notatki i studia</b>
 
-<b>Razem stwórzmy najlepszą apkę do czytania Biblii!</b>
+ * Zakładki i wyróżnienia uporządkowane za pomocą etykiet i kolorów
+ * Notatki do dowolnego wersetu
+ * Bloczki notatek: zbieraj notatki i odnośniki biblijne w jednym dokumencie, idealnie do notatek z kazań i studiów tematycznych
+ * Plany czytania ze śledzeniem postępów
+ * Ucz się wersetów na pamięć dzięki ćwiczeniom Zasłoń słowa, Pomieszaj słowa, Wpisz tekst i Kolejność słów
+ * Synchronizuj zakładki, notatki, bloczki notatek, obszary robocze i plany czytania między wszystkimi urządzeniami przez Google Drive, Nextcloud lub WebDAV (iCloud Drive na urządzeniach Apple)
 
-AndBible jest otwartoźródłowym projektem społecznościowym. Oznacza to, że każdy posiadający odpowiednie umiejętności może – i jest zachęcany – do uczestnictwa w rozwoju projektu poprzez:
+<b>Słuchaj</b>
 
- * programowanie nowych funkcji;
- * testowanie funkcji próbnych;
- * tłumaczenie interfejsu programu;
- * oraz rozszerzanie biblioteki modułów poprzez otrzymanie pozwoleń od właścicieli praw autorskich lub konwertując dokumenty do formatu SWORD.
+ * Zamiana tekstu na mowę czyta Biblię na głos, z wyłącznikiem czasowym i zakładkami odczytu, które pamiętają, gdzie skończyłeś
+ * Widżety ekranu głównego dla funkcji Speak, Twojej listy odsłuchu i wersetu dnia
 
-Jeżeli jesteś zawodowym programistą lub testerem, prosimy rozważyć włączenie się w rozwój aplikacji. Więcej informacji znajduje się na stronie https://git.io/JUnaj
+<b>Biblioteka w Twoim języku</b>
 
-<b>Wspomóż poprzez opłacenie czasu programisty!</b>
+ * Pobieraj przekłady Biblii, komentarze, słowniki, mapy i książki w wielu językach, bezpłatnie i legalnie rozpowszechniane przez CrossWire i inne repozytoria SWORD. Do popularnych pozycji należą Biblie KJV, NASB i NET oraz komentarze Matthew Henry'ego i Johna Gilla.
+ * Otwieraj także własne pliki MyBible, MySword i EPUB
 
-Jeżeli nie masz czasu lub zdolności programistycznych, wciąż możesz wspomóc projekt wykupując czas pracy profesjonalnego programisty.
+<b>Dostosuj do siebie</b>
 
-Czytaj więcej: https://shop.andbible.org/
+ * Tryb nocny, czcionki i kolory, ustawiane dla całej aplikacji, obszaru roboczego lub pojedynczego okna
+ * Tryby wyświetlania dla czytników e-ink
+
+<b>Opcjonalny asystent AI</b>
+
+Wyłączony, dopóki go nie włączysz. Z własnym kluczem API wybranego dostawcy potrafi wyjaśniać, tłumaczyć i streszczać fragmenty oraz przeszukiwać zainstalowane komentarze i słowniki w Twoim języku. System uprawnień pozwala Ci kontrolować, co może robić.
+
+<b>Wesprzyj AndBible</b>
+
+AndBible jest bezpłatny, bez reklam i rozwija się dzięki wsparciu użytkowników. Najlepszy sposób pomocy to sfinansowanie godzin pracy nad rozwojem: https://shop.andbible.org/
+
+Wolisz comiesięczną darowiznę? Możesz też wesprzeć nas przez GitHub Sponsors: https://github.com/sponsors/AndBible
 
 <b>Odnośniki</b>
 
- * strona programu: https://andbible.org
- * polub nas na Facebooku: https://www.facebook.com/AndBible/
- * nasz kanał na YouTube: https://www.youtube.com/c/AndBible
- * często zadawane pytania (w j. angielskim): https://git.io/JJm8E
- * strona projektu na GitHubie: https://github.com/AndBible/and-bible
+ * Strona programu i podręcznik użytkownika: https://andbible.org
+ * Często zadawane pytania (w j. angielskim): https://andbible.org/docs/faq/
+ * Filmy instruktażowe na YouTube: https://www.youtube.com/c/AndBible
+ * Polub AndBible na Facebooku: https://www.facebook.com/AndBible/
+ * Kod źródłowy na GitHubie: https://github.com/AndBible/and-bible

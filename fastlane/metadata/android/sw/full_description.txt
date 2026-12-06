@@ -1,50 +1,57 @@
-<b>Zana yenye nguvu ya Masomo ya Biblia</b>
+<b>Masomo makini ya Biblia, bure na nje ya mtandao</b>
 
-"AndBible: Masomo ya Biblia" ni programu yenye nguvu, rahisi kutumia, na ya nje ya mtandao ya masomo ya Biblia kwa Android — zana yenye uwezo mwingi yenye vipengele vya hali ya juu vinavyofaa mitindo mingi ya kusoma, kuanzia kusoma kwa kawaida hadi utafiti wa kina. Ni zaidi ya msomaji tu — ni zana ya masomo ya kibinafsi yenye umakini.
+Soma Biblia kando kwa kando, tazama Kigiriki na Kiebrania nyuma ya kila neno kwa namba za Strong's, na fuata marejeleo ya msalaba na maoni kwa kugusa mara moja. AndBible ni programu ya masomo ya Biblia ya bure, ya chanzo huria, isiyo na matangazo wala ufuatiliaji, na inafanya kazi nje ya mtandao.
 
-Imetengenezwa na wasomaji wa Biblia, kwa wasomaji wa Biblia — mradi wa jumuiya wa chanzo huria, usio wa faida, ambao ni bure kabisa na hauna matangazo.
+Programu ile ile sasa inafanya kazi kwenye simu na kompyuta kibao yako ya Android, kwenye iPhone, iPad na Mac, na kwenye Windows na Linux, huku alamisho, maelezo na Daftari zako za Masomo zikilingana kati ya vifaa hivyo.
 
-Matoleo machache maarufu ya Biblia (kati ya mengi yanayopatikana) ni KJV, NASB, NET, na pia maoni maarufu kama Matthew Henry na John Gill.
+Imetengenezwa na wasomaji wa Biblia, kwa wasomaji wa Biblia: mradi wa jumuiya wa chanzo huria, usio wa faida.
 
-<b>Vipengele vyenye nguvu vya Masomo ya Biblia</b>
+<b>Soma kwa kina</b>
 
-Programu ina vipengele vingi vya kuvutia na vya asili, ambavyo hufanya uzoefu wa masomo ya kina na wa kina wa Biblia kuwa laini zaidi kuliko hapo awali. Vipengele muhimu zaidi ni kama ifuatavyo:
+ * Madirisha yaliyogawanywa: linganisha tafsiri na uweke maoni kando ya maandishi, vikisogea pamoja
+ * Namba za Strong's na mofolojia: gusa neno uone maana yake ya Kigiriki au Kiebrania na upate kila mahali linapotokea
+ * Marejeleo ya msalaba, maelezo ya chini na maoni kwa mguso mmoja, ikiwemo Hazina ya Maarifa ya Maandiko (Treasury of Scripture Knowledge), Matthew Henry na John Gill
+ * Utafutaji wa haraka wa maandishi kamili katika Biblia moja au nyingi; matokeo hufunguka juu ya maandishi, hivyo hupotezi nafasi yako
+ * Maeneo ya kazi: weka mipangilio tofauti ya masomo, kila moja ikiwa na madirisha na mipangilio yake, na ubadilishe kati yake kwa mguso mmoja
 
- * Maonyesho ya maandishi yaliyogawanywa yanayoruhusu kulinganisha tafsiri na kushauriana na maoni
- * Maeneo ya kazi huruhusu usanidi mwingi wa masomo ya Biblia wenye mipangilio yake
- * Muunganiko wa Strong's huruhusu uchambuzi wa maneno ya Kigiriki na Kiebrania
- * Gusa kiungo chochote ili kufuata marejeleo ya msalaba yenye viungo, maelezo ya chini, na maoni (Gill, Matthew Henry n.k.) au makusanyo ya marejeleo ya msalaba (Hazina ya Maarifa ya Maandiko, TSKe).
- * Wakala wa AI wa masomo wa hiari (kwa kuchagua tu — unahitaji ufunguo wako wa API kwa huduma ya nje): chunguza maoni na kamusi zako ulizosakinisha kwa msaada wa AI katika lugha unayochagua, pamoja na njia nyingine za ubunifu za masomo. Mfumo wa ndani wa ruhusa unakupa udhibiti kamili wa kile ambacho wakala anaweza kufanya.
- * Utafutaji rahisi wa maandishi kamili katika tafsiri moja au nyingi za Biblia kwa wakati mmoja
- * Vipengele vya hali ya juu vya kuweka alamisho na kuangazia na maelezo ya kibinafsi ya masomo
- * Daftari za Masomo kwa kuandika maelezo na marejeleo ya Biblia unapisikiliza mahubiri.
- * Ufuatiliaji wa kusoma na ukariri: weka malengo ya kusoma, fuatilia maendeleo, na kariri mistari kwa hali shirikishi za Maneno Yaliyochanganywa, Mpangilio wa Maneno, Maneno Yaliyofifia, na Andika Mwenyewe
- * Maandishi-hadi-usemi wa hali ya juu wenye alamisho za kusoma, kuruhusu uzoefu laini wa kusikia Biblia
- * Ulinganishaji kati ya vifaa: weka maeneo yako ya kazi, alamisho, maelezo, na maendeleo ya kusoma yakilingana katika vifaa vyako vyote
- * Maktaba kubwa ya hati: tafsiri za Biblia, maoni ya kiteolojia, kamusi, ramani, na vitabu vya Kikristo, kwa jumla zaidi ya hati 1500 katika lugha zaidi ya 700, zinazosambazwa kisheria na Crosswire na hazina nyingine za SWORD.
- * Msaada wa asili wa faili za MyBible, MySword na EPUB hukuruhusu kupanua maktaba yako zaidi.
+<b>Maelezo na masomo yako</b>
 
-<b>Hebu tuunde programu bora ya Biblia pamoja!</b>
+ * Alamisho na vimulimuli, vilivyopangwa kwa lebo na rangi
+ * Maelezo kwenye mstari wowote
+ * Daftari za Masomo: kusanya maelezo na marejeleo ya Biblia katika hati moja, bora kwa maelezo ya mahubiri na masomo ya mada
+ * Mipango ya kusoma yenye ufuatiliaji wa maendeleo
+ * Kariri mistari kwa mazoezi ya Maneno Yaliyofifia, Maneno Yaliyochanganywa, Andika Mwenyewe na Mpangilio wa Maneno
+ * Linganisha alamisho, maelezo, Daftari za Masomo, maeneo ya kazi na mipango ya kusoma kati ya vifaa vyako vyote kupitia Google Drive, Nextcloud au WebDAV (iCloud Drive kwenye vifaa vya Apple)
 
-AndBible ni mradi wa jumuiya wa chanzo huria. Kwa vitendo, hii inamaanisha kwamba mtu yeyote mwenye ujuzi unaofaa anaweza, na anahimizwa, kuchangia mradi kwa:
+<b>Sikiliza</b>
 
- * kukuza vipengele vipya,
- * kupima vipengele ambavyo bado havijatolewa,
- * kusasisha tafsiri za kiolesura cha mtumiaji, na
- * kusaidia kupanua maktaba ya moduli kwa kupata ruhusa kutoka kwa wamiliki wa hakimiliki, au kwa kubadilisha hati hadi umbizo la SWORD.
+ * Maandishi-hadi-usemi husoma Biblia kwa sauti, pamoja na kipima muda cha kulala na alamisho za kusoma zinazokumbuka ulipoishia
+ * Wijeti za skrini ya kwanza za Speak, orodha yako ya kusikiliza na mstari wa siku
 
-Ikiwa wewe ni mhandisi wa programu au mpimaji wa kitaalamu, tafadhali fikiria kuchangia mradi. Kwa taarifa zaidi kuhusu jinsi ya kuchangia, tafadhali tazama https://git.io/JUnaj.
+<b>Maktaba katika lugha yako</b>
 
-<b>Unga mkono kwa kununua muda wa ukuzaji!</b>
+ * Pakua tafsiri za Biblia, maoni, kamusi, ramani na vitabu katika lugha nyingi, bure na vinavyosambazwa kisheria na CrossWire na hazina nyingine za SWORD. Vitabu maarufu ni pamoja na Biblia za KJV, NASB na NET na maoni ya Matthew Henry na John Gill.
+ * Fungua pia faili zako za MyBible, MySword na EPUB
 
-Ikiwa huna muda au ujuzi wa kuchangia mradi, unaweza pia kuunga mkono mradi kwa kununua muda wa kufanya kazi wa msanidi wa kitaalamu.
+<b>Ifanye iwe yako</b>
 
-Tazama chaguo: https://shop.andbible.org/
+ * Hali ya usiku, fonti na rangi, zinazowekwa kwa programu nzima, eneo la kazi au dirisha moja
+ * Hali za onyesho kwa visomaji vya e-ink
+
+<b>Msaidizi wa AI wa hiari</b>
+
+Umezimwa mpaka uuwashe. Kwa ufunguo wako wa API wa mtoa huduma unayemchagua, unaweza kueleza, kutafsiri na kufupisha vifungu na kuchunguza maoni na kamusi ulizosakinisha kwa lugha yako. Mfumo wa ruhusa unakupa udhibiti wa kile unachoweza kufanya.
+
+<b>Saidia AndBible</b>
+
+AndBible ni bure, haina matangazo na hukua kupitia msaada wa watumiaji wake. Njia bora ya kusaidia ni kudhamini saa za uundaji: https://shop.andbible.org/
+
+Unapendelea mchango wa kila mwezi? Unaweza pia kuchangia kupitia GitHub Sponsors: https://github.com/sponsors/AndBible
 
 <b>Viungo</b>
 
- * Ukurasa wa nyumbani: https://andbible.org
+ * Ukurasa wa nyumbani na mwongozo wa mtumiaji: https://andbible.org
+ * Maswali Yanayoulizwa Mara kwa Mara: https://andbible.org/docs/faq/
+ * Video za mafunzo kwenye YouTube: https://www.youtube.com/c/AndBible
  * Penda AndBible kwenye Facebook: https://www.facebook.com/AndBible/
- * Kituo chetu cha Youtube: https://www.youtube.com/c/AndBible
- * Maswali Yanayoulizwa Mara kwa Mara: https://git.io/JJm8E
- * Ukurasa wa mradi kwenye Github: https://github.com/AndBible/and-bible
+ * Msimbo chanzo kwenye GitHub: https://github.com/AndBible/and-bible

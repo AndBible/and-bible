@@ -52,6 +52,17 @@ test_bump_increments_commits_and_does_not_tag() {
     [ -z "$(cd "$R" && git tag)" ] || return "$(fail "tagged: $(cd "$R" && git tag)")"
     [ "$(cd "$R" && git rev-list --count origin/main..HEAD)" = 2 ] || return "$(fail "pushed or extra commits")"
 }
+test_bump_metainfo_release_type_follows_the_suffix() {
+    local m="desktopApp/packaging/linux/org.andbible.AndBible.metainfo.xml"
+    setup; bump > "$T/out" 2>&1 || return "$(fail "rc $?")"
+    grep -q 'release version="6.0.101" date="[0-9-]*" type="development"' "$R/$m" || return "$(fail "beta cycle: $(cat "$R/$m")")"
+    setup; set_suffix ""; bump > "$T/out" 2>&1 || return "$(fail "rc $?")"
+    grep -q 'release version="6.0.101" date="[0-9-]*" type="stable"' "$R/$m" || return "$(fail "stable: $(cat "$R/$m")")"
+    setup; (cd "$R" && sed -i 's|<release version="6.0.100" date="2026-01-01"/>|<release version="6.0.100" date="2026-01-01" type="stable" />|' "$m" && git -c user.name=t -c user.email=t@t commit -qam meta)
+    bump > "$T/out" 2>&1 || return "$(fail "rc $?")"
+    grep -c 'type=' "$R/$m" | grep -qx 1 || return "$(fail "type duplicated: $(cat "$R/$m")")"
+    grep -q 'type="development"' "$R/$m" || return "$(fail "existing type not rewritten: $(cat "$R/$m")")"
+}
 test_bump_changelog_summary_above_footer_from_previous_bump() {
     setup; bump > "$T/out" 2>&1 || return "$(fail "rc $?")"
     [ "$(head -n 1 "$(CL 101)")" = "- Stub item (#1)" ] || return "$(fail "summary: $(cat "$(CL 101)")")"
@@ -164,7 +175,201 @@ test_make_targets_map_to_scripts() {
     out=$(make -n -C "$REAL_REPO" github-release 2>&1)
     [[ "$out" == *"scripts/github-release.sh"* && "$out" != *"--beta"* && "$out" != *"--test"* ]] || return "$(fail "prod: $out")"
     out=$(make -n -C "$REAL_REPO" bump-version STEP=5 2>&1)
-    [[ "$out" == *"scripts/bump-version.sh --step 5"* ]] || return "$(fail "bump: $out")"
+    [[ "$out" == *"scripts/bump-version.sh --step 5"* && "$out" != *"--suffix"* ]] || return "$(fail "bump: $out")"
+    out=$(make -n -C "$REAL_REPO" bump-version SUFFIX= 2>&1)
+    [[ "$out" == *'--suffix ""'* ]] || return "$(fail "bump empty suffix: $out")"
+    out=$(make -n -C "$REAL_REPO" bump-version SUFFIX=-beta 2>&1)
+    [[ "$out" == *'--suffix "-beta"'* ]] || return "$(fail "bump beta suffix: $out")"
+}
+
+# Stable-cycle suffix rules.
+set_suffix() { (cd "$R" && sed -i "s/^versionNameSuffix=.*/versionNameSuffix=$1/" version.properties && git -c user.name=t -c user.email=t@t commit -qam "suffix '$1'"); }
+test_bump_suffix_empty() {
+    setup; bump --suffix "" > "$T/out" 2>&1 || return "$(fail "rc $? $(cat "$T/out")")"
+    grep -q '^versionNameSuffix=$' "$R/version.properties" || return "$(fail "suffix: $(cat "$R/version.properties")")"
+    [ "$(cd "$R" && git log -1 --format=%s)" = "Increment version to 6.0.101" ] || return "$(fail "subject: $(cd "$R" && git log -1 --format=%s)")"
+}
+test_bump_suffix_keep() {
+    setup; bump > /dev/null 2>&1 || return "$(fail "rc $?")"
+    grep -q '^versionNameSuffix=-beta$' "$R/version.properties" || return "$(fail "suffix changed")"
+}
+test_bump_suffix_set_beta() {
+    setup; set_suffix ""; bump --suffix -beta > "$T/out" 2>&1 || return "$(fail "rc $? $(cat "$T/out")")"
+    grep -q '^versionNameSuffix=-beta$' "$R/version.properties" || return "$(fail "suffix: $(cat "$R/version.properties")")"
+    [ "$(cd "$R" && git log -1 --format=%s)" = "Increment version to 6.0.101-beta" ] || return "$(fail "subject")"
+}
+test_bump_suffix_needs_value() {
+    setup; bump --suffix > /dev/null 2>&1 && return "$(fail "accepted --suffix without value")"; return 0
+}
+test_beta_release_empty_suffix() {
+    setup; set_suffix ""; bump > /dev/null 2>&1; SHA=$(cd "$R" && git rev-parse HEAD)
+    echo y | ghr --beta --commit "$SHA" > "$T/out" 2>&1 || return "$(fail "rc $? $(cat "$T/out")")"
+    [ "$(git -C "$T/origin.git" rev-parse 'beta-101^{commit}' 2>/dev/null)" = "$SHA" ] || return "$(fail "beta tag not pushed")"
+    grep -q 'GitHub beta release 6.0.101$' <(sed 's/\x1b\[[0-9;]*m//g' "$T/out") || return "$(fail "release name: $(cat "$T/out")")"
+}
+test_beta_refuses_other_suffix() {
+    setup; set_suffix "-rc"; bump > /dev/null 2>&1; SHA=$(cd "$R" && git rev-parse HEAD)
+    echo y | ghr --beta --commit "$SHA" > "$T/out" 2>&1 && return "$(fail "accepted -rc")"; return 0
+}
+test_production_after_beta_same_commit() {
+    setup; set_suffix ""; bump > /dev/null 2>&1; SHA=$(cd "$R" && git rev-parse HEAD)
+    echo y | ghr --beta --commit "$SHA" > "$T/out" 2>&1 || return "$(fail "beta rc $? $(cat "$T/out")")"
+    echo y | ghr --commit "$SHA" > "$T/out" 2>&1 || return "$(fail "prod rc $? $(cat "$T/out")")"
+    [ "$(git -C "$T/origin.git" rev-parse 'production-101^{commit}' 2>/dev/null)" = "$SHA" ] || return "$(fail "production tag")"
+    [ "$(git -C "$T/origin.git" rev-parse 'v6.0.101-fdroid^{commit}' 2>/dev/null)" = "$SHA" ] || return "$(fail "fdroid tag: $(cat "$T/out")")"
+    [ "$(cd "$R" && git cat-file -t v6.0.101-fdroid)" = tag ] || return "$(fail "fdroid tag not annotated")"
+}
+test_production_skips_existing_fdroid_tag() {
+    setup; set_suffix ""; bump > /dev/null 2>&1; SHA=$(cd "$R" && git rev-parse HEAD)
+    (cd "$R" && git tag -a v6.0.101-fdroid -m old "$SHA" && git push -q origin v6.0.101-fdroid 2>/dev/null)
+    echo y | ghr --commit "$SHA" > "$T/out" 2>&1 || return "$(fail "rc $? $(cat "$T/out")")"
+    grep -q 'fdroid.*already exists' "$T/out" || return "$(fail "no note: $(cat "$T/out")")"
+    git -C "$T/origin.git" rev-parse -q --verify production-101 > /dev/null || return "$(fail "no production tag")"
+}
+test_beta_does_not_push_fdroid_tag() {
+    setup; set_suffix ""; bump > /dev/null 2>&1; SHA=$(cd "$R" && git rev-parse HEAD)
+    echo y | ghr --beta --commit "$SHA" > "$T/out" 2>&1 || return "$(fail "beta rc $? $(cat "$T/out")")"
+    git -C "$T/origin.git" rev-parse -q --verify beta-101 > /dev/null || return "$(fail "beta tag missing on origin")"
+    [ -z "$(git -C "$T/origin.git" tag -l '*fdroid*')" ] || return "$(fail "fdroid tag on beta")"
+}
+test_bump_suffix_validation() {
+    local bad
+    for bad in "beta" "-be ta" "-a/b" "-a&b" "-a|b" "-"; do
+        setup; bump --suffix "$bad" > "$T/out" 2>&1 && return "$(fail "accepted '$bad'")"
+        grep -q '^versionNameSuffix=-beta$' "$R/version.properties" || return "$(fail "file changed for '$bad'")"
+    done
+    setup; bump --suffix -rc.1 > /dev/null 2>&1 || return "$(fail "refused -rc.1")"
+    grep -q '^versionNameSuffix=-rc.1$' "$R/version.properties" || return "$(fail "-rc.1 not written")"
+}
+test_make_ignores_environment_suffix() {
+    local out
+    out=$(SUFFIX=-evil make -n -C "$REAL_REPO" bump-version 2>&1)
+    [[ "$out" != *"--suffix"* ]] || return "$(fail "env SUFFIX used: $out")"
+    out=$(SUFFIX=-evil make -n -C "$REAL_REPO" bump-version SUFFIX=-beta 2>&1)
+    [[ "$out" == *'--suffix "-beta"'* ]] || return "$(fail "command line SUFFIX ignored: $out")"
+}
+test_production_fdroid_push_failure_is_not_fatal() {
+    setup; set_suffix ""; bump > /dev/null 2>&1; SHA=$(cd "$R" && git rev-parse HEAD)
+    printf '#!/bin/sh\nwhile read o n r; do case "$r" in refs/tags/v*-fdroid) echo "no fdroid" >&2; exit 1;; esac; done\n' > "$T/origin.git/hooks/pre-receive"
+    chmod +x "$T/origin.git/hooks/pre-receive"
+    echo y | ghr --commit "$SHA" > "$T/out" 2>&1 || return "$(fail "release aborted rc $? $(cat "$T/out")")"
+    grep -q 'git push origin v6.0.101-fdroid' "$T/out" || return "$(fail "no hand-push hint: $(cat "$T/out")")"
+    grep -q 'make fdroid-release' "$T/out" && return "$(fail "make fdroid-release is no re-push: it tags HEAD and fails on the existing tag")"
+    grep -q 'GitHub release 6.0.101 (production-101) started' "$T/out" || return "$(fail "did not finish")"
+}
+test_production_fdroid_tag_creation_failure_is_not_fatal() {
+    setup; set_suffix ""; bump > /dev/null 2>&1; SHA=$(cd "$R" && git rev-parse HEAD)
+    mkdir -p "$T/shim"; local realgit; realgit=$(command -v git)
+    printf '#!/bin/sh\ncase "$*" in *"tag -a v"*-fdroid*) echo "fatal: cannot tag" >&2; exit 1;; esac\nexec %s "$@"\n' "$realgit" > "$T/shim/git"
+    chmod +x "$T/shim/git"
+    echo y | PATH="$T/shim:$PATH" ghr --commit "$SHA" > "$T/out" 2>&1 || return "$(fail "release aborted by the F-Droid tag: rc $? $(cat "$T/out")")"
+    grep -q 'git tag -a v6.0.101-fdroid' "$T/out" || return "$(fail "no hand-tag hint: $(cat "$T/out")")"
+    grep -q 'GitHub release 6.0.101 (production-101) started' "$T/out" || return "$(fail "did not finish")"
+}
+test_production_existing_fdroid_tag_hint_is_not_make() {
+    setup; set_suffix ""; bump > /dev/null 2>&1; SHA=$(cd "$R" && git rev-parse HEAD)
+    (cd "$R" && git tag -a v6.0.101-fdroid -m old "$SHA" && git push -q origin v6.0.101-fdroid 2>/dev/null)
+    echo y | ghr --commit "$SHA" > "$T/out" 2>&1 || return "$(fail "rc $?")"
+    grep -q 'make fdroid-release' "$T/out" && return "$(fail "wrong re-tag hint: $(cat "$T/out")")"
+    true
+}
+test_store_line_already_published_by_beta() {
+    grep -q 'Store: production version already public (published by' "$REAL_REPO/scripts/github-release.sh" || return "$(fail "Store line missing")"
+}
+
+# report_flathub_result run with a stub gh: $1 = job state ("completed success"), $2 = the JSON `gh pr list --json` would
+# return; the stub runs the caller's --jq filter over it with the real jq, as gh does (an empty list is `[]`).
+flathub_report() {
+    cat > "$T/gh-flathub" <<EOS
+#!/usr/bin/env bash
+case "\$1" in
+    api) case "\$*" in *"/logs"*) printf '%s\\n' "\${FH_JOB_LOG:-}" ;; *"/jobs"*"| .id"*) echo 99 ;; *"/jobs"*) echo "$1" ;; *) echo 4242 ;; esac ;;
+    pr) while [ \$# -gt 0 ]; do [ "\$1" = --jq ] && { echo '$2' | jq -r "\$2"; break; }; shift; done ;;
+esac
+EOS
+    chmod +x "$T/gh-flathub"
+    ( eval "$(sed -n '/^report_flathub_result() (/,/^)$/p' "$REAL_REPO/scripts/github-release.sh")"
+      gh() { "$T/gh-flathub" "$@"; }
+      report_flathub_result "$3" abc 2026-01-01T00:00:00Z 5 1 )
+}
+test_flathub_line_prints_pr_and_channel() {
+    flathub_report "completed success" '[{"url":"https://github.com/flathub/org.andbible.AndBible/pull/7","state":"OPEN","autoMergeRequest":{"mergeMethod":"SQUASH"}}]' production-101 > "$T/out" 2>&1; rc=$?
+    [ $rc -eq 0 ] || return "$(fail "rc $rc")"
+    grep -qx 'Flathub: https://github.com/flathub/org.andbible.AndBible/pull/7 (stable)' "$T/out" || return "$(fail "line: $(cat "$T/out")")"
+    grep -q 'auto-merge is not enabled' "$T/out" && return "$(fail "merge hint with auto-merge on")"
+    flathub_report "completed success" '[{"url":"https://x/pull/8","state":"OPEN","autoMergeRequest":null}]' beta-101 > "$T/out" 2>&1
+    grep -qx 'Flathub: https://x/pull/8 (beta)' "$T/out" && grep -q 'merge the pull request by hand' "$T/out" || return "$(fail "beta/manual: $(cat "$T/out")")"
+}
+test_flathub_job_failure_is_a_warning_with_rc_0() {
+    flathub_report "completed failure" '[]' production-101 > "$T/out" 2>&1; rc=$?
+    [ $rc -eq 0 ] || return "$(fail "rc $rc")"
+    grep -q "WARNING: Flathub: the flathub-update job ended 'failure'" "$T/out" || return "$(fail "no warning: $(cat "$T/out")")"
+    # An empty pull request list is `[]`: the warning branch must be reachable (no "null null false" line).
+    flathub_report "completed success" '[]' production-101 > "$T/out" 2>&1; rc=$?
+    [ $rc -eq 0 ] && grep -q 'no pull request update-production-101' "$T/out" || return "$(fail "missing PR: $(cat "$T/out")")"
+    grep -q '^Flathub: ' "$T/out" && return "$(fail "printed a Flathub line for no PR: $(cat "$T/out")")"
+    flathub_report "completed success" '[]' test-5 > "$T/out" 2>&1
+    [ ! -s "$T/out" ] || return "$(fail "test tag printed: $(cat "$T/out")")"
+}
+
+test_flathub_no_change_is_not_a_missing_pr_warning() {
+    FH_JOB_LOG="2026-12-05 The Flathub repository is already up to date for production-101; nothing to do." \
+        flathub_report "completed success" '[]' production-101 > "$T/out" 2>&1; rc=$?
+    [ $rc -eq 0 ] && grep -qx 'Flathub: no change (stable): the Flathub repository is already up to date' "$T/out" || return "$(fail "no change: $(cat "$T/out")")"
+    grep -q 'WARNING' "$T/out" && return "$(fail "warned on no change: $(cat "$T/out")")"
+    return 0
+}
+test_flathub_approval_skipped_job_is_not_approved() {
+    FH_RUN_STATUS=completed flathub_approve "completed skipped" "77 true" > "$T/out" 2>&1; rc=$?
+    [ $rc -eq 1 ] || return "$(fail "rc $rc: $(cat "$T/out")")"
+    grep -q 'Flathub deployment approved' "$T/out" && return "$(fail "claimed approval: $(cat "$T/out")")"
+    grep -q 'ended without a flathub-update approval' "$T/out" || return "$(fail "no message: $(cat "$T/out")")"
+    flathub_approve "completed success" "77 true" > "$T/out" 2>&1; rc=$?
+    [ $rc -eq 0 ] && grep -q 'Flathub deployment approved' "$T/out" || return "$(fail "success case: rc $rc $(cat "$T/out")")"
+}
+
+# approve_flathub_deployment with a stub gh. $1 = job states returned by successive polls (newline separated, the last
+# one repeats), $2 = pending_deployments line. POSTs are logged to $T/fh-posts.
+flathub_approve() {
+    printf '%b\n' "$1" > "$T/fh-states"; : > "$T/fh-posts"
+    cat > "$T/gh-fh" <<EOS
+#!/usr/bin/env bash
+case "\$*" in
+    *"--method POST"*) echo "\$*" >> "$T/fh-posts" ;;
+    *"/pending_deployments"*) echo "$2" ;;
+    *"/jobs"*) n=\$(wc -l < "$T/fh-states"); line=\$(head -n 1 "$T/fh-states"); [ "\$n" -gt 1 ] && sed -i 1d "$T/fh-states"; echo "\$line" ;;
+    *"/actions/runs/4242"*) echo "\${FH_RUN_STATUS:-in_progress}" ;;
+    *) echo 4242 ;;
+esac
+EOS
+    chmod +x "$T/gh-fh"
+    ( eval "$(sed -n '/^approve_flathub_deployment() (/,/^)$/p' "$REAL_REPO/scripts/github-release.sh")"
+      gh() { "$T/gh-fh" "$@"; }
+      approve_flathub_deployment "${3:-production-101}" abc 2026-01-01T00:00:00Z 5 1 )
+}
+test_flathub_approval_after_the_job_starts_waiting() {
+    # The job asks for approval only after flatpak: not waiting yet, then waiting, then running.
+    flathub_approve "\nwaiting null\nwaiting null\nin_progress null" "77 true" > "$T/out" 2>&1; rc=$?
+    [ $rc -eq 0 ] || return "$(fail "rc $rc: $(cat "$T/out")")"
+    [ "$(grep -c 'environment_ids\[\]=77' "$T/fh-posts")" -ge 1 ] || return "$(fail "no approval POST: $(cat "$T/fh-posts") out: $(cat "$T/out")")"
+    grep -q 'state=approved' "$T/fh-posts" || return "$(fail "not approved: $(cat "$T/fh-posts")")"
+    grep -q 'Flathub deployment approved' "$T/out" || return "$(fail "no line: $(cat "$T/out")")"
+}
+test_flathub_approval_not_needed_and_other_tags() {
+    flathub_approve "in_progress null" "77 true" > "$T/out" 2>&1; rc=$?
+    [ $rc -eq 0 ] && [ ! -s "$T/fh-posts" ] || return "$(fail "posted for a running job: $(cat "$T/fh-posts")")"
+    flathub_approve "waiting null" "77 true" test-5 > "$T/out" 2>&1; rc=$?
+    [ $rc -eq 0 ] && [ ! -s "$T/fh-posts" ] && [ ! -s "$T/out" ] || return "$(fail "test tag acted")"
+}
+test_flathub_approval_warns_when_run_ends_or_user_cannot_approve() {
+    FH_RUN_STATUS=completed flathub_approve "" "77 true" > "$T/out" 2>&1; rc=$?
+    [ $rc -eq 1 ] && grep -q 'ended without a flathub-update approval' "$T/out" || return "$(fail "run ended: rc $rc $(cat "$T/out")")"
+    flathub_approve "waiting null" "77 false" > "$T/out" 2>&1; rc=$?
+    [ $rc -eq 1 ] && [ ! -s "$T/fh-posts" ] && grep -q 'cannot give' "$T/out" && grep -q 'not approved within' "$T/out" || return "$(fail "cannot approve: rc $rc $(cat "$T/out")")"
+}
+test_flathub_waiter_is_started_for_release_tags_only() {
+    grep -q 'approve_flathub_deployment "\$TAG_NAME"' "$REAL_REPO/scripts/github-release.sh" || return "$(fail "waiter not started")"
+    sed -n '/^FLATHUB_WAITER_PID=""/,/^fi$/p;/FLATHUB_WAITER_PID=\$!/p' "$REAL_REPO/scripts/github-release.sh" | grep -q 'beta-\*|production-\*' || return "$(fail "tag filter")"
 }
 
 for t in $(declare -F | awk '{print $3}' | grep '^test_'); do

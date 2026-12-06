@@ -349,10 +349,14 @@ test_upload_of_same_version_from_new_commit_moves_internal_tag() {
     run --platform ios
     [ "$(git rev-parse 'internal-1261^{commit}')" = "$(git rev-parse HEAD)" ] || return "$(fail "tag not moved")"
 }
-test_production_suffix_prints_production_target() {
+test_empty_suffix_prints_beta_first_then_production() {
     mk_repo; sed -i 's/^versionNameSuffix=.*/versionNameSuffix=/' version.properties; git commit -qam prod
     run
-    grep -q '^github: .*make github-release COMMIT=' "$(SUMF)" || return "$(fail "summary: $(cat "$(SUMF)")")"
+    local full; full=$(git rev-parse HEAD)
+    # Stable cycle: the beta GitHub release comes first; the production one follows after store approval.
+    [ "$(grep -c '^github:' "$(SUMF)")" = 2 ] || return "$(fail "want two github lines: $(cat "$(SUMF)")")"
+    [ "$(grep '^github:' "$(SUMF)" | head -n 1)" = "github: after testing, on the host: make github-release-beta COMMIT=$full" ] || return "$(fail "first line: $(cat "$(SUMF)")")"
+    grep -q "^github: .*make github-release COMMIT=$full" "$(SUMF)" && grep -q 'after.*store approval' "$(SUMF)" || return "$(fail "second line: $(cat "$(SUMF)")")"
 }
 test_no_github_line_without_upload() {
     local mode

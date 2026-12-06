@@ -1,50 +1,49 @@
-Močno orodje za proučevanje Biblije
+Resen študij Biblije, brezplačen in brez povezave
 
-"AndBible: Proučevanje Biblije" je zmogljiva, preprosta aplikacija za proučevanje Biblije na Androidu, ki deluje brez povezave — vsestransko orodje s kakovostnimi funkcijami za različne načine proučevanja, od sproščenega branja do poglobljenega raziskovanja. Več kot le bralnik — pravi pripomoček za resno osebno proučevanje.
+Berite Biblije vštric, z Strongovimi številkami odkrijte grško in hebrejsko besedo za vsako besedo ter z enim dotikom sledite navzkrižnim referencam in komentarjem. AndBible je brezplačna odprtokodna aplikacija za študij Biblije brez oglasov in sledenja, ki deluje tudi brez povezave.
 
-Razvili so jo bralci Biblije za bralce Biblije — neprofiten odprtokoden projekt skupnosti, popolnoma brezplačen in brez oglasov.
+Ista aplikacija zdaj deluje na vašem telefonu in tablici Android, na iPhonu, iPadu in Macu ter v sistemih Windows in Linux, zaznamki, opombe in beležke pa se med njimi sinhronizirajo.
 
-Nekaj priljubljenih Biblij (od številnih, ki so na voljo) so KJV, NASB, NET in priljubljeni komentarji, kot sta Matthew Henry in John Gill. Na voljo so tudi slovenski prevodi Biblij: SloKJV, SloChraska in SloStritar ter Henohova knjiga.
+Razvili so jo bralci Biblije za bralce Biblije: neprofiten odprtokoden projekt skupnosti.
 
-Zmogljive funkcije za proučevanje Biblije
+Poglobljen študij
 
-Aplikacija ima številne vpogledne, izvirne funkcije, zaradi česar je kompleksna in poglobljena izkušnja preučevanja Biblije bolj gladka kot kdaj koli prej. Najbolj opazne lastnosti so naslednje:
+ * Razdeljena okna: primerjajte prevode in imejte komentar ob besedilu, z usklajenim drsenjem
+ * Strongove številke in morfologija: tapnite besedo za njeno grško ali hebrejsko razlago in poiščite vse njene pojavitve
+ * Navzkrižne reference, opombe pod črto in komentarji na dosegu dotika, vključno z Treasury of Scripture Knowledge, Matthew Henry in John Gill
+ * Hitro iskanje po celotnem besedilu v eni ali več Biblijah; rezultati se odprejo nad besedilom, zato ne izgubite mesta
+ * Delovni prostori: ohranite ločene študijske postavitve, vsako z lastnimi okni in nastavitvami, ter med njimi preklapljajte z dotikom
 
- * Razdeljeni pogledi besedila omogočajo primerjavo prevodov in svetovanje komentarjev
- * Delovni prostori s svojimi nastavitvami omogočajo več nastavitev proučevanja Biblije
- * Strong-ova števila omogočajo grško in hebrejsko besedno analizo
- * Tapnite katero koli povezavo, da sledite navzkrižnim referencam, opombam in komentarjem (Gill, Matthew Henry itd.) ali zbirkam navzkrižnih referenc (Zakladnica znanja Božje besede - Treasure of Scripture Knowledge, TSK).
- * Neobvezen UI pomočnik za proučevanje (samo po izrecni privolitvi — potreben je vaš lastni ključ API za zunanjo storitev): raziskujte nameščene komentarje in slovarje s pomočjo umetne inteligence v izbranem jeziku, ob drugih ustvarjalnih načinih proučevanja. Vgrajen sistem dovoljenj vam zagotavlja popoln nadzor nad tem, kaj sme pomočnik početi.
- * Prilagodljivo iskanje po celotnem besedilu v enem ali več prevodih Biblije hkrati
- * Napredne funkcije zaznamkov in poudarjanja z osebnimi študijskimi opombami
- * Študijske beležnice za dodajanje opomb in biblijskih referenc med poslušanjem pridig.
- * Sledenje branju in pomnjenju: postavite si cilje branja, spremljajte napredek in si zapomnite vrstice z interaktivnimi načini Premešane besede, Vrstni red besed, Zameglitev besed in Vtipkaj.
- * Napredna pretvorba besedila v govor z zaznamki za govor, kar omogoča nemoteno izkušnjo poslušanja Biblije - ni še za slovenščino.
- * Sinhronizacija med napravami: ohranjajte delovne prostore, zaznamke, opombe in napredek branja usklajene na vseh svojih napravah
- * Ogromna knjižnica dokumentov: prevodi Biblije, komentarji, slovarji, zemljevidi in krščanske knjige, skupaj več kot 1500 dokumentov v več 700 jezikih, ki jih zakonito distribuira Crosswire in druge SWORD shrambe.
- * Vgrajena podpora datotekam MyBible, MySword in ePUB vam omogoča, da še bolj razširite svojo knjižnico.
+Vaše opombe in študij
 
-Skupaj naredimo najboljšo biblijsko aplikacijo!
+ * Zaznamki in označbe, urejeni z oznakami in barvami
+ * Opombe pri kateri koli vrstici
+ * Beležke: zberite opombe in biblijske reference v enem dokumentu, idealno za zapiske pridig in tematske študije
+ * Bralni načrti s spremljanjem napredka
+ * Učite se vrstice na pamet z vajami Zameglitev, Premešanje, Vtipkaj in Vrstni red
+ * Sinhronizirajte zaznamke, opombe, beležke, delovne prostore in bralne načrte med vsemi napravami prek Google Drive, Nextcloud ali WebDAV (na napravah Apple iCloud Drive)
 
-And Bible je projekt odprtokodne skupnosti. V praksi to pomeni, da lahko vsak, ki ima ustrezna znanja, k projektu prispeva in ga spodbuja z:
+Poslušajte
 
- * razvojem novih funkcij,
- * testiranjem še neobjavljenih funkcij,
- * posodabljanjem prevodov uporabniškega vmesnika in
- * pomoč pri razširitvi knjižnice modulov s pridobivanjem dovoljenj imetnikov avtorskih pravic ali s pretvorbo dokumentov v SWORD obliko.
+ * Pretvorba besedila v govor bere Biblijo na glas, z budilko za spanje in govornimi zaznamki, ki si zapomnijo, kje ste ostali
+ * Pripomočki na začetnem zaslonu za Speak, vaš seznam poslušanja in dnevno vrstico
 
-Če ste poklicni inženir ali preizkuševalec programske opreme, razmislite o sodelovanju pri projektu. Za več informacij o prispevanju glejte https://git.io/JUnaj.
+Knjižnica v vašem jeziku
 
-Podprite jo z nakupom časa za razvoj!
+ * Prenesite prevode Biblije, komentarje, slovarje, zemljevide in knjige v številnih jezikih, brezplačno in zakonito distribuirane prek CrossWire in drugih shramb SWORD. Priljubljeni naslovi so Biblije KJV, NASB in NET ter komentarja Matthew Henry in John Gill.
+ * Odprite tudi lastne datoteke MyBible, MySword in EPUB
 
-Če nimate časa ali znanja za sodelovanje pri projektu, lahko projekt podprete tudi z nakupom delovnega časa profesionalnega razvijalca.
+Prilagodite po svoje
 
-Oglejte si možnosti: https://shop.andbible.org/
+ * Nočni način, pisave in barve, nastavljivi za celotno aplikacijo, delovni prostor ali posamezno okno
+ * Načini prikaza za bralnike z e-črnilom
+
+Neobvezen UI pomočnik
+
+Izklopljen, dokler ga ne vklopite. Z vašim lastnim ključem API pri izbranem ponudniku lahko razlaga, prevaja in povzema odlomke ter raziskuje nameščene komentarje in slovarje v vašem jeziku. Sistem dovoljenj vam ohranja nadzor nad tem, kaj sme početi.
 
 Povezave
 
- * Domača stran: https://andbible.org
- * Like AndBible on Facebook: https://www.facebook.com/AndBible/
- * Naš Youtube kanal: https://www.youtube.com/c/AndBible
- * Pogosto zastavljena vprašanja: https://git.io/JJm8E
- * Projektna stran na Githubu: https://github.com/AndBible/and-bible
+ * Domača stran in uporabniški priročnik: https://andbible.org
+ * Pogosto zastavljena vprašanja: https://andbible.org/docs/faq/
+ * Video vodiči na YouTube: https://www.youtube.com/c/AndBible

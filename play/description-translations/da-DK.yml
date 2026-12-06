@@ -1,73 +1,60 @@
 # Long version of app name that will be displayed on Play Store. (max 30 characters)
 title: "AndBible: Bibelstudium"
 # Short promotional text, shown in Play Store (max 80 characters)
-short_description: "Kraftfuldt bibelstudieværktøj: kommentarer, bogmærker, noter, AI-værktøjer"
-# Main (first) subtitle of the Play Store main (long) description text.
-subtitle_1: Kraftfuldt bibelstudieværktøj
+short_description: "Offline bibelstudium: parallelbibler, Strong's, kommentarer, noter og synk"
 # Please add variables marked with curly braces also in your translation untranslated, in correct places!
-paragraph_1_1: >
-  "{{ title }}" er en kraftfuld, brugervenlig og offline bibelstudieapp til Android — et alsidigt værktøj med funktioner af høj kvalitet, der passer til mange studieformer, fra afslappet læsning til dybdegående research. Mere end blot en læser; det er et redskab til seriøst, personligt studium.
-paragraph_1_2: >
-  Udviklet af bibellæsere, for bibellæsere — et nonprofit, open source-fællesskabsprojekt, der er helt gratis og uden reklamer.
-# You can also advertise here the best documents that are available in the app in your language.
-paragraph_1_3: >
-  Nogle populære Bibeloversættelser (blandt de mange tilgængelige) er KJV, NASB, NET, samt populære kommentarer som Matthew Henry og John Gill.
-subtitle_2: Kraftfulde bibelstudieegenskaber
-paragraph_2_1: >
-  Appen har mange indsigtsfulde og originale funktioner, der gør et komplekst og dybdegående bibelstudium nemmere end nogensinde. De mest bemærkelsesværdige funktioner er:
-feature_01: >
-  Delt tekstvisning til sammenligning af oversættelser og konsultation af kommentarer
-feature_02: >
-  Arbejdsrum giver mulighed for flere bibelstudieopsætninger med egne indstillinger
-feature_03: Strong's integration muliggør analyse af græske og hebraiske ord
-# Please add variables marked with curly braces also in your translation untranslated, in correct places!
-feature_04: >
-  Tryk på et link for at følge krydshenvisninger, fodnoter og kommentarer ({{commentary_examples}}) eller samlinger af krydshenvisninger ({{cross_reference_examples}}).
-# Examples of commentaries. You can add here also other commentaries of your language if they
-# are found in the app.
-commentary_examples: Gill, Matthew Henry m.fl.
-# Examples of cross-reference collections.
-cross_reference_examples: Treasure of Scripture Knowledge, TSKe
-feature_05: Avanceret tekst-til-tale med tale-bogmærker for en jævn bibeloplevelse
-feature_06: Fleksibel fritekstsøgning på tværs af én eller flere bibeloversættelser samtidig
-feature_07: Avancerede bogmærke- og fremhævningsfunktioner med personlige studienotater
-feature_08: >
-  Synkronisering på tværs af enheder: hold dine arbejdsområder, bogmærker, noter og læsefremskridt synkroniseret på alle dine enheder
-feature_09: >
-  Sporing af læsning og memorering: sæt læsemål, følg fremskridt og memorér vers med interaktive tilstande som Ordrod, Ordrækkefølge, Sløret ord og Skriv selv
-# Please add variables marked with curly braces also in your translated, untranslated, in correct places!
-feature_10: >
-  Stort dokumentbibliotek: Bibeloversættelser, teologiske kommentarer, ordbøger, kort og kristne bøger – i alt over {{total_documents}} dokumenter på over {{total_languages}} sprog, lovligt distribueret af Crosswire og andre SWORD-arkiver.
-feature_10_1: >
-  Indbygget understøttelse af MyBible, MySword og EPUB-filer giver dig mulighed for at udvide dit bibliotek endnu mere.
-feature_11: >
-  Valgfri AI-studieassistent (kræver tilvalg og din egen API-nøgle til en ekstern tjeneste): udforsk dine installerede kommentarer og ordbøger ved hjælp af AI på det sprog, du vælger, og brug andre kreative studieforløb. Et indbygget tilladelsessystem holder dig fuldt ud i kontrol med, hvad assistenten må gøre.
-# In addition or in addition to the mentioned documents also some of the commercial/modern bible
-# versions / documents of your language that are not (yet) available in the app.
-unavailable_documents: ESV, NIV og NKJV
-feature_12: "Offline: du behøver kun internet til downloading af dokumenter."
-# UNUSED
-feature_13: >
-  Studiepads til at tilføje noter og Bibelhenvisninger, mens du lytter til prædikener.
-subtitle_3: Lad os bygge den bedste Bibelapp sammen!
-paragraph_3_1: >
-  AndBible er et open source-fællesskabsprojekt. I praksis betyder det, at alle med de rette færdigheder kan – og opfordres til – at bidrage til projektet ved at:
-contr_1: udvikle nye funktioner,
-contr_2: teste endnu ikke udgivne funktioner,
-contr_3: holde brugergrænsefladesoversættelser ajour, og
-contr_4: >
-  hjælpe med at udvide modulbiblioteket ved at indhente tilladelser fra rettighedshavere eller ved at konvertere dokumenter til SWORD-format.
-# Please add variables marked with curly braces also in your translated, untranslated, in correct places!
-paragraph_4_1: >
-  Er du professionel softwareudvikler eller tester, er du velkommen til at bidrage til projektet. For mere information om, hvordan du bidrager, se {{how_to_contribute_url}}.
-subtitle_4: Links
-# Please add variables marked with curly braces also in your translated, untranslated, in correct places!
-link_1: "Hjemmeside: {{homepage_url}}"
-link_2: "Synd godt om AndBible på Facebook: {{facebook_url}}"
-link_3: "Vores YouTube-kanal: {{youtube_url}}"
-link_4: "Ofte stillede spørgsmål: {{faq_url}}"
-link_5: "Projektside på Github: {{github_url}}"
-buy_title: Støt projektet ved at købe udviklingstid!
-buy_1: >
-  Har du ikke tid eller færdigheder til at bidrage til projektet, kan du også støtte det ved at købe professionel udviklerarbejdstid.
-buy_2: Se muligheder
+# The App Store listing is rendered from the same keys (play/compile_appstore.py); where it differs, the English
+# wording is in play/appstore.yml and the translated one in play/appstore-translations/.
+headline: Seriøst bibelstudium, gratis og offline
+intro_1: >
+  Læs bibler side om side, slå det græske og hebraiske bag hvert ord op med Strong's numre, og følg krydshenvisninger og kommentarer med et enkelt tryk. AndBible er en gratis open source-app til bibelstudium uden reklamer og uden sporing, og den virker offline.
+platforms: >
+  Den samme app kører nu på din Android-telefon og -tablet, på iPhone, iPad og Mac samt på Windows og Linux, med dine bogmærker, noter og studieblokke synkroniseret mellem dem.
+community: >
+  Udviklet af bibellæsere, for bibellæsere: et nonprofit, open source-fællesskabsprojekt.
+h_study: Studér i dybden
+study_01: >
+  Delte vinduer: sammenlign oversættelser og hav en kommentar ved siden af teksten, så de ruller sammen
+study_02: >
+  Strong's numre og morfologi: tryk på et ord for dets græske eller hebraiske definition, og find alle forekomster
+study_03: >
+  Krydshenvisninger, fodnoter og kommentarer er kun et tryk væk, bl.a. Treasury of Scripture Knowledge, Matthew Henry og John Gill
+study_04: >
+  Hurtig fritekstsøgning i én eller flere bibler; resultaterne åbner oven på teksten, så du beholder din plads
+study_05: >
+  Arbejdsrum: hav adskilte studieopsætninger, hver med egne vinduer og indstillinger, og skift mellem dem med et tryk
+h_notes: Dine noter og studier
+notes_01: Bogmærker og fremhævninger, organiseret med etiketter og farver
+notes_02: Noter til ethvert vers
+notes_03: >
+  Studieblokke: saml noter og bibelhenvisninger i ét dokument, ideelt til prædikennoter og emnestudier
+notes_04: Læseplaner med fremskridtssporing
+notes_05: Lær vers udenad med øvelserne Sløret ord, Ordrod, Skriv selv og Ordrækkefølge
+notes_06: >
+  Synkronisér bogmærker, noter, studieblokke, arbejdsrum og læseplaner mellem alle dine enheder via Google Drive, Nextcloud eller WebDAV (iCloud Drive på Apple-enheder)
+h_listen: Lyt
+listen_01: >
+  Tekst-til-tale læser Bibelen højt, med sleep-timer og tale-bogmærker, der husker, hvor du stoppede
+listen_02: Widgets på startskærmen til Oplæs, din lytteliste og et dagligt vers
+h_library: Et bibliotek på dit sprog
+library_01: >
+  Download bibeloversættelser, kommentarer, ordbøger, kort og bøger på mange sprog, gratis og lovligt distribueret af CrossWire og andre SWORD-arkiver. Populære titler er bl.a. bibelerne KJV, NASB og NET samt kommentarerne af Matthew Henry og John Gill.
+library_02: Åbn også dine egne MyBible-, MySword- og EPUB-filer
+h_custom: Gør den til din egen
+custom_01: >
+  Natfunktion, skrifttyper og farver, indstillet for hele appen, et arbejdsrum eller et enkelt vindue
+custom_02: Visningstilstande til e-ink-læsere
+h_ai: Valgfri AI-assistent
+ai_text: >
+  Slået fra, medmindre du slår den til. Med din egen API-nøgle til en udbyder efter eget valg kan den forklare, oversætte og opsummere tekststykker og udforske dine installerede kommentarer og ordbøger på dit sprog. Et rettighedssystem lader dig bestemme, hvad den må.
+h_support: Støt AndBible
+support_1: >
+  AndBible er gratis, har ingen reklamer og vokser takket være brugernes støtte. Den bedste måde at hjælpe på er at sponsorere udviklingstimer: {{shop_url}}
+support_2: >
+  Foretrækker du en månedlig donation? Du kan også give via GitHub Sponsors: {{sponsor_url}}
+h_links: Links
+link_1: "Hjemmeside og brugervejledning: {{homepage_url}}"
+link_2: "Ofte stillede spørgsmål: {{faq_url}}"
+link_3: "Videoguider på YouTube: {{youtube_url}}"
+link_4: "Synd godt om AndBible på Facebook: {{facebook_url}}"
+link_5: "Kildekode på GitHub: {{github_url}}"
