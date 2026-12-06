@@ -24,7 +24,10 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import net.bible.android.control.link.LinkControl
 import net.bible.android.control.page.window.WindowControl
+import net.bible.android.control.page.window.applyWorkspacesSynced
 import net.bible.android.database.IdType
+import net.bible.android.database.LogEntry
+import net.bible.service.db.DatabaseContainer
 import net.bible.service.download.FakeBookFactory
 import net.bible.service.sword.BookAndKeyList
 import net.bible.service.sword.SwordDocumentFacade
@@ -80,9 +83,6 @@ internal class HostReadingQuickActions(
     /** The [ChooserTarget] of the active window: a chosen document is applied by the same code every chooser answer uses. */
     private val chooserTarget: () -> ChooserTarget,
 ) : ReadingQuickActions {
-    /** Android's `switchMutex`: two quick switches never interleave their load/reload steps. */
-    private val switchMutex = Mutex()
-
     /**
      * Android's quick switch: the quick sheet never pauses the host, so the outgoing workspace is saved first, then
      * the target is loaded, remembered as the current one, and every window is reloaded with its text settings.
@@ -98,20 +98,13 @@ internal class HostReadingQuickActions(
 
     /** The switch itself, suspending until it has finished (the toolbar's workspace cycling waits on it). */
     suspend fun switchToWorkspace(id: String, saveOutgoing: Boolean = true) {
-        switchMutex.withLock {
-            val control = windowControl()
-            val repository = control.windowRepository
+        val control = windowControl()
+        hostWorkspaceSwitchMutex.withLock {
             // The full selector pauses the host first (the outgoing workspace is already saved), and saving AFTER a
             // rename there would write the old name back: Android's `switchWorkspace` never saves.
-            if (saveOutgoing) repository.saveIntoDb()
-            repository.loadFromDb(IdType(id), beforeApply = HostReadingWindows::parkForWorkspaceSwitch)
-            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main.immediate) {
-                HostReadingWindows.adoptVisibleWindows()
-            }
-            settings.setString("current_workspace_id", repository.id.toString())
-            control.windowSync.reloadAllWindows()
-            repository.updateAllWindowsTextDisplaySettings()
-            toast(repository.name)
+            if (saveOutgoing) control.windowRepository.saveIntoDb()
+            loadHostWorkspaceLocked(control, settings, IdType(id))
+            toast(control.windowRepository.name)
             onToolbarMayHaveChanged()
         }
     }
@@ -121,6 +114,61 @@ internal class HostReadingQuickActions(
 
     override fun applyChosenGenBookKey(book: Book?, key: Key) {
         windowControl().activeWindowPageManager.setCurrentDocumentAndKey(book, key)
+    }
+}
+
+/**
+ * Android's `switchMutex`, shared by every iOS/desktop workspace load (quick switch, selector answer, toolbar cycling,
+ * cloud-sync reload): two loads never interleave their load/reload steps.
+ */
+internal val hostWorkspaceSwitchMutex = Mutex()
+
+/**
+ * Loads workspace [id] into the live repository without saving the outgoing one, then re-adopts the visible panes,
+ * remembers it as the current workspace and reloads every window with its text settings. The caller holds
+ * [hostWorkspaceSwitchMutex].
+ */
+internal suspend fun loadHostWorkspaceLocked(control: WindowControl, settings: AppSettings, id: IdType) {
+    val repository = control.windowRepository
+    repository.loadFromDb(id, beforeApply = HostReadingWindows::parkForWorkspaceSwitch)
+    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main.immediate) {
+        HostReadingWindows.adoptVisibleWindows()
+    }
+    settings.setString("current_workspace_id", repository.id.toString())
+    control.windowSync.reloadAllWindows()
+    repository.updateAllWindowsTextDisplaySettings()
+}
+
+/**
+ * The iOS/desktop twin of Android's `ReadingCommands.applyWorkspacesUpdatedViaSync` (#4285): after a cloud sync wrote
+ * workspace/window rows, reloads the current workspace when its row or one of its windows changed, and falls back to
+ * the first workspace when the current one was deleted. Never saves first ([applyWorkspacesSynced]).
+ *
+ * The decision and the load both run under [hostWorkspaceSwitchMutex] (callers take their own serial lock first, then
+ * this one, as `HostApp.installRestoreReload` does), so a quick switch in progress is never undone. A sync that arrives
+ * before `HostReadingReady` is dropped by the caller: startup loads the workspace from the database anyway.
+ */
+internal suspend fun applyHostWorkspacesSynced(
+    control: WindowControl,
+    settings: AppSettings,
+    entries: List<LogEntry>,
+    /** After each load: the toolbar shows the workspace's name and windows. */
+    onLoaded: () -> Unit = {},
+) {
+    // The whole decision and the load run under the switch mutex: a quick switch that held it first changes the
+    // current workspace, and the decision then sees the new one instead of reloading the old id over the switch.
+    hostWorkspaceSwitchMutex.withLock {
+        suspend fun load(id: IdType) {
+            loadHostWorkspaceLocked(control, settings, id)
+            onLoaded()
+        }
+        applyWorkspacesSynced(
+            entries,
+            currentWorkspaceId = { control.windowRepository.id },
+            currentWindowIds = { control.windowRepository.windowList.map { it.id } },
+            switchToFirstWorkspace = { load(DatabaseContainer.instance.workspaceDb.workspaceDao().allWorkspaces().first().id) },
+            reloadWorkspace = { load(it) },
+        )
     }
 }
 
