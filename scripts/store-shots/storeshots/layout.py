@@ -14,7 +14,8 @@ _FOLDERS = {
 
 
 def extension(target: Target) -> str:
-    return "webp" if target.store == "website" else "png"
+    """Stores get high-quality JPEG (both accept it; a tenth of the PNG size), the website WebP."""
+    return "webp" if target.store == "website" else "jpg"
 
 
 def target_folder(target: Target, locale: Locale) -> Path:

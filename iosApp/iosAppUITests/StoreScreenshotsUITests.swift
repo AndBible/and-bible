@@ -180,18 +180,30 @@ final class StoreScreenshotsUITests: RealAppUITestCase {
             let find = app.buttons.matching(NSPredicate(format: "label == 'Find'")).firstMatch
             guard find.waitForExistence(timeout: 20) else { return false }
             find.tap()
-            // The first search of a module asks to build its index (the measured dialog has no text field yet).
-            let create = label(app, "Create")
-            if create.waitForExistence(timeout: 10) {
-                create.tap()
-                sleep(2)
-            }
-            // The search field shows "Find" as its placeholder; it is not exposed as a TextField.
+            // The search field shows "Find" as its placeholder; it is not exposed as a TextField. Since #4089 it keeps
+            // focus under the first search's index prompt, so the keyboard covers the prompt: type and submit the
+            // query first (Return releases the field), then accept the index; the search runs when the build ends.
             let field = app.textFields.firstMatch.exists ? app.textFields.firstMatch : label(app, "Find")
             guard field.waitForExistence(timeout: 20) else { return false }
             field.tap()
             sleep(1)
             app.typeText((shot.action_arg ?? "love") + "\n")
+            let create = label(app, "Create")
+            if create.waitForExistence(timeout: 10) {
+                create.tap()
+                sleep(2)
+                // XCUITest can compute the Compose sheet button's hit point as {-1, -1} and miss; tap the frame centre.
+                if create.exists {
+                    let hide = app.buttons["Hide keyboard"]
+                    if hide.exists { hide.tap(); sleep(1) }
+                    create.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+                    sleep(2)
+                }
+                if create.exists {
+                    attachTree(app, "search-create-not-dismissed")
+                    return false
+                }
+            }
             // While the index is built a progress sheet shows "Creating index..."; the search runs when it finishes.
             let indexing = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Creating index'")).firstMatch
             sleep(2)

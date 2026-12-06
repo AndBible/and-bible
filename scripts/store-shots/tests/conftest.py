@@ -9,6 +9,5 @@ STYLE = REPO / "store-screenshots" / "style"
 
 @pytest.fixture(scope="session", autouse=True)
 def style_assets():
-    """Fonts are not committed; fetch them from the system fonts like run.sh does."""
-    if not (STYLE / "fonts" / "NotoSans-Bold.ttf").exists():
-        subprocess.run([str(STYLE / "fetch-fonts.sh")], check=True)
+    """Fonts are not committed; fetch them from the system fonts like run.sh does (cp -u: cheap)."""
+    subprocess.run([str(STYLE / "fetch-fonts.sh")], check=True)
