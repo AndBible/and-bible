@@ -68,7 +68,15 @@ class DesktopWindowFullScreen(
 
     fun attach(window: WindowPlacementAccess) { this.window = window }
 
-    fun detach() { window = null }
+    /** The window is gone: forget the full-screen request too, so a new window can be put into full screen. */
+    fun detach() {
+        window = null
+        wanted = false
+        confirmed = false
+        savedPlacement = null
+        savedPosition = null
+        savedSize = null
+    }
 
     fun setFullScreen(on: Boolean) {
         val w = window ?: return

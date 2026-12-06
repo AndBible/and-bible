@@ -170,6 +170,16 @@ class DesktopWindowFullScreenTest {
         assertEquals(1, r.leftByOs)
     }
 
+    @Test fun newWindowCanEnterFullscreenAfterTheOldOneWasDetachedInFullscreen() {
+        val r = Rig()
+        r.controller.setFullScreen(true)
+        r.controller.detach()
+        val second = FakeWindow()
+        r.controller.attach(second)
+        r.controller.setFullScreen(true)
+        assertEquals(WindowPlacement.Fullscreen, second.placement)
+    }
+
     @Test fun detachedControllerDoesNothing() {
         val c = DesktopWindowFullScreen()
         c.setFullScreen(true)

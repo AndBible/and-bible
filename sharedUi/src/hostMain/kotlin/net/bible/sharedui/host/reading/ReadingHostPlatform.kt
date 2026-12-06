@@ -45,7 +45,7 @@ interface ReadingHostPlatform {
 
     /**
      * Puts the OS window into (or out of) real full screen with the reading full screen; desktop only. Called from the
-     * host's \`setFullScreen\` only, not when the reading route leaves composition, so the window stays full screen
+     * host's `setFullScreen` (also when the host is disposed), not when the reading route leaves composition, so the window stays full screen
      * across screens opened from full screen.
      */
     fun setWindowFullScreen(on: Boolean) = Unit
