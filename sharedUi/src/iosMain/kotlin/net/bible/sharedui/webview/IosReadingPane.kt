@@ -208,7 +208,7 @@ internal class ReadingWkWebView @OverrideInit constructor(frame: CValue<CGRect>,
 
     override fun didMoveToWindow() {
         super.didMoveToWindow()
-        IosMacWebViewTweaks.onAttached(this)
+        try { IosMacWebViewTweaks.onAttached(this) } catch (t: Throwable) { nsLog("mac tweaks on attach failure $t") }
         try { onWindowOwnershipObserved?.invoke() } catch (_: Throwable) { }
         if (window != null) {
             try {

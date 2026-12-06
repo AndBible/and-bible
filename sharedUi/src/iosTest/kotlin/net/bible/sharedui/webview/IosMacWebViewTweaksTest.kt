@@ -2,25 +2,24 @@ package net.bible.sharedui.webview
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertNull
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
+import kotlinx.cinterop.ExperimentalForeignApi
+import platform.WebKit.WKWebView
+import platform.WebKit.WKWebViewConfiguration
+import platform.CoreGraphics.CGRectMake
 
+@OptIn(ExperimentalForeignApi::class)
 class IosMacWebViewTweaksTest {
-    @Test
-    fun matchesWebKitContentViewByPrefix() {
-        assertTrue(IosMacWebViewTweaks.isContentViewClassName("WKContentView"))
-        assertTrue(IosMacWebViewTweaks.isContentViewClassName("WKContentViewSubclass"))
-        assertFalse(IosMacWebViewTweaks.isContentViewClassName("WKScrollView"))
-        assertFalse(IosMacWebViewTweaks.isContentViewClassName("MyWKContentView"))
-        assertFalse(IosMacWebViewTweaks.isContentViewClassName(null))
-    }
+    private fun newWebView() = WKWebView(CGRectMake(0.0, 0.0, 320.0, 480.0), WKWebViewConfiguration())
 
+    /** Needs a real WebKit content view: runs on the Mac / simulator only. */
     @Test
-    fun findsFirstContentViewAmongSiblings() {
-        val names = listOf("UIImageView", "WKContentView", "WKContentView2")
-        assertEquals(1, IosMacWebViewTweaks.findContentView(names.indices.toList()) { names[it] })
-        assertNull(IosMacWebViewTweaks.findContentView(listOf("A", "B")) { it })
+    fun findsContentViewAndHidingLeavesBothGroupsEmpty() {
+        val webView = newWebView()
+        assertNotNull(IosMacWebViewTweaks.contentViewOf(webView))
+        assertTrue(IosMacWebViewTweaks.hideShortcutsBar(webView))
+        assertEquals(0 to 0, IosMacWebViewTweaks.shortcutsBarGroupCounts(webView))
     }
 
     @Test
