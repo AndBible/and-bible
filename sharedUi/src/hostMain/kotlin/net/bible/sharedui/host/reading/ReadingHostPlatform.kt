@@ -43,6 +43,13 @@ interface ReadingHostPlatform {
     /** Hides or shows the system status bar (full screen hides it). */
     fun setStatusBarHidden(hidden: Boolean)
 
+    /**
+     * Puts the OS window into (or out of) real full screen with the reading full screen; desktop only. Called from the
+     * host's \`setFullScreen\` only, not when the reading route leaves composition, so the window stays full screen
+     * across screens opened from full screen.
+     */
+    fun setWindowFullScreen(on: Boolean) = Unit
+
     /** Optional fullscreen hint; returns its owned toast so leaving fullscreen cannot dismiss a replacement. */
     fun showFullScreenHint(message: String): net.bible.sharedui.components.AppToasts.Toast? = null
 

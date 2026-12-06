@@ -2,6 +2,7 @@ package net.bible.desktop.webview2
 
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -33,6 +34,9 @@ import net.bible.sharedui.desktop.assembly.DesktopAppStartup
 import net.bible.sharedui.desktop.assembly.DesktopExitPersistence
 import net.bible.sharedui.desktop.assembly.DesktopHostLifecycle
 import net.bible.sharedui.desktop.assembly.DesktopUiLanguage
+import net.bible.sharedui.desktop.assembly.DesktopWindowFullScreen
+import net.bible.sharedui.desktop.assembly.WindowPlacementAccess
+import net.bible.sharedui.host.reading.HostReadingWindows
 import net.bible.sharedui.desktop.assembly.desktopRendererRecovery
 import net.bible.sharedui.desktop.webengine.DesktopBibleWebViews
 import net.bible.sharedui.desktop.webengine.DesktopWebPaneKeys
@@ -67,7 +71,8 @@ fun appMain() {
         .getOrElse { fail("WebView2 unavailable (the app would fall back to KCEF): ${it.message}") }
     val engine = System.getProperty("andbible.w2.evalDir")?.let { EvalProbeEngine(wv2, Paths.get(it)) } ?: wv2
     val panes = DesktopReadingPaneEngine(engine, log, onRendererGone = desktopRendererRecovery())
-    val platform by lazy { DesktopAppHostPlatform(lifecycle, panes, windowHandle) }
+    val windowFullScreen = DesktopWindowFullScreen { HostReadingWindows.leaveFullScreen() }
+    val platform by lazy { DesktopAppHostPlatform(lifecycle, panes, windowHandle, windowFullScreen = windowFullScreen) }
     val webViews = DesktopBibleWebViews(engine, log)
     val state = DesktopStartupState(
         language = language,
@@ -104,10 +109,20 @@ fun appMain() {
                 exitApplication()
             }
         }
+        val windowState = rememberWindowState(size = DpSize(AwtWindowHandle.DEFAULT_WIDTH_DP.dp, AwtWindowHandle.DEFAULT_HEIGHT_DP.dp))
+        DisposableEffect(windowState) {
+            windowFullScreen.attach(object : WindowPlacementAccess {
+                override var placement by windowState::placement
+            })
+            onDispose { windowFullScreen.detach() }
+        }
+        LaunchedEffect(windowState) {
+            snapshotFlow { windowState.placement }.collect(windowFullScreen::onPlacementChanged)
+        }
         Window(
             title = "AndBible (WebView2)",
             icon = painterResource("andbible.png"),
-            state = rememberWindowState(size = DpSize(AwtWindowHandle.DEFAULT_WIDTH_DP.dp, AwtWindowHandle.DEFAULT_HEIGHT_DP.dp)),
+            state = windowState,
             onCloseRequest = requestClose,
             onPreviewKeyEvent = { DesktopWebPaneKeys.windowKey { DesktopReadingInput.current().onPreviewKeyEvent(it) } },
             onKeyEvent = { DesktopWebPaneKeys.windowKey { DesktopReadingInput.current().onKeyEvent(it) } },

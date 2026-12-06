@@ -312,7 +312,7 @@ work while a native text field of the app (for example the search field) has foc
 | **Ctrl+H** or **Ctrl+Y** (**Cmd+Y** on macOS; on iOS only **Cmd+Y**; **Cmd+H** is taken by the system) | Open the *History* list; a focused text field keeps these keys (on Linux and Windows **Ctrl+Y** is redo there; the desktop app is not yet checked on macOS) | Desktop, iOS |
 | **Ctrl+,** (**Cmd+,** on iOS, from the reading screen only) | Open *Application preferences* | Desktop, iOS |
 | **Ctrl+S** (**Cmd+S** on macOS and iOS) | Run **Sync now**, or open *Device synchronization* settings if not set up; left to focused editors | Desktop, iOS |
-| **F11** | Toggle the reading fullscreen of the app (on iOS and Mac it does not toggle the Mac window's full screen; a Mac keyboard may need **Fn**+**F11**) | Desktop, iOS |
+| **F11** | Toggle the reading fullscreen of the app (on the desktop app this also puts the window into real fullscreen; on iOS it does not toggle the Mac window's full screen; a Mac keyboard may need **Fn**+**F11**) | Desktop, iOS |
 | **Esc** | Go back, see [below](#esc-key-as-back) | All |
 | **Up / Down** | Scroll the text; while the search results list has focus they move its selection instead, and **Up** on the first result returns to the search field | All |
 | **Enter** in the search results | Open the highlighted result, or the first one when nothing is highlighted. On desktop the list takes the focus when results appear; elsewhere it does so when you used the keyboard | All |
@@ -394,6 +394,9 @@ In the desktop app, double-click does not toggle fullscreen and the double-tap
 setting is not shown. Choose **Fullscreen** in the top right three-dot menu (⋮) or press **F11**
 to toggle fullscreen. To exit, you can also click the exit-fullscreen button at
 the upper right or press **Esc**. When a dialog or page editor is open, close it first.
+On Windows, Linux and macOS the window itself also goes fullscreen (no title bar or taskbar), and leaving fullscreen
+restores its previous size and position. If the system leaves window fullscreen by itself (for example with the
+macOS green button or **Ctrl+Cmd+F**), the app leaves fullscreen reading too.
 
 On iPhone, iPad, and desktop, fullscreen hides the floating pane menu buttons so
 they do not overlap the exit-fullscreen button. Exit fullscreen to use the pane
