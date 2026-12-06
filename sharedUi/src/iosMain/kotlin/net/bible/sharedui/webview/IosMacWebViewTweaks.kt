@@ -22,48 +22,50 @@ import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.CFunction
 import kotlinx.cinterop.COpaque
 import kotlinx.cinterop.COpaquePointer
+import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.ObjCClass
+import kotlinx.cinterop.UIntVar
+import kotlinx.cinterop.alloc
+import kotlinx.cinterop.get
 import kotlinx.cinterop.interpretCPointer
 import kotlinx.cinterop.interpretObjCPointerOrNull
 import kotlinx.cinterop.invoke
+import kotlinx.cinterop.memScoped
 import kotlinx.cinterop.objcPtr
-import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.cinterop.ptr
 import kotlinx.cinterop.reinterpret
 import kotlinx.cinterop.staticCFunction
 import kotlinx.cinterop.toKString
+import kotlinx.cinterop.value
 import net.bible.sharedcore.log.nsLog
 import net.bible.sharedui.components.IosAppOnMac
 import platform.Foundation.NSClassFromString
 import platform.Foundation.NSDate
-import platform.Foundation.timeIntervalSince1970
 import platform.Foundation.NSNotificationCenter
 import platform.Foundation.NSOperationQueue
 import platform.Foundation.NSUserDefaults
 import platform.Foundation.setValue
+import platform.Foundation.timeIntervalSince1970
 import platform.Foundation.valueForKey
-import platform.darwin.NSObject
 import platform.UIKit.UIKeyboardWillShowNotification
 import platform.UIKit.UIPointerInteraction
 import platform.UIKit.UIPointerStyle
 import platform.UIKit.UIView
 import platform.WebKit.WKWebView
-import platform.objc.class_getMethodImplementation
+import platform.darwin.NSObject
 import platform.objc.class_copyIvarList
 import platform.objc.class_getInstanceMethod
-import platform.objc.ivar_getName
-import platform.objc.ivar_getTypeEncoding
-import platform.posix.free
-import kotlinx.cinterop.UIntVar
-import kotlinx.cinterop.alloc
-import kotlinx.cinterop.get
-import kotlinx.cinterop.memScoped
-import kotlinx.cinterop.ptr
-import kotlinx.cinterop.value
+import platform.objc.class_getMethodImplementation
+import platform.objc.class_getInstanceVariable
 import platform.objc.class_getName
 import platform.objc.class_getSuperclass
 import platform.objc.class_replaceMethod
+import platform.objc.ivar_getName
+import platform.objc.ivar_getTypeEncoding
 import platform.objc.object_getClass
+import platform.objc.object_getIvar
 import platform.objc.sel_registerName
+import platform.posix.free
 
 /**
  * Mac-only ("Designed for iPad" app on a Mac, [IosAppOnMac.isMac]) adjustments to WebKit's private `WKContentView`
@@ -170,13 +172,23 @@ internal object IosMacWebViewTweaks {
     private const val STYLE_SELECTOR = "pointerInteraction:styleForRegion:"
     private const val REGION_SELECTOR = "pointerInteraction:regionForRequest:defaultRegion:"
 
-    /** The one style every region gets: the system arrow. Held strongly here, so returning it at +0 is safe. */
-    private val systemStyle: UIPointerStyle by lazy { UIPointerStyle.systemPointerStyle() }
+    /**
+     * The one style every region gets: the system arrow. Held strongly here, so returning it at +0 is safe. Created in
+     * [prepare], never inside a swizzled callback; null (-> `nil`, the system pointer anyway) before that.
+     */
+    private var systemStyle: UIPointerStyle? = null
 
     /** True with the `macWebKitPointerLog` default (launch argument or `defaults write`): the MAC-WEBKIT pointer diagnostics. */
     internal var pointerLogOverride: Boolean? = null
-    private val pointerLogDefault: Boolean by lazy { flag("macWebKitPointerLog") }
+    private var pointerLogDefault = false
     private val pointerLog: Boolean get() = pointerLogOverride ?: pointerLogDefault
+
+    /** Reads the log flag and creates [systemStyle] once, on the caller's thread, before any callback can run. */
+    private fun prepare() {
+        if (systemStyle != null) return
+        pointerLogDefault = flag("macWebKitPointerLog")
+        systemStyle = UIPointerStyle.systemPointerStyle()
+    }
 
     /** WebKit's own IMPs by selector and class name, kept for the diagnostics (called only while [pointerLog]). */
     private val originalImps = HashMap<String, COpaquePointer>()
@@ -185,7 +197,7 @@ internal object IosMacWebViewTweaks {
     private val pointerStyle = staticCFunction { self: COpaquePointer?, _: COpaquePointer?, interaction: COpaquePointer?, region: COpaquePointer? ->
         // A Kotlin exception escaping a UIKit callback would abort the app: the diagnostics never may.
         if (pointerLog) try { logOriginalStyle(self, interaction, region) } catch (t: Throwable) { nsLog("MAC-WEBKIT style log failed: $t") }
-        interpretCPointer<COpaque>(systemStyle.objcPtr())
+        systemStyle?.let { interpretCPointer<COpaque>(it.objcPtr()) }
     }
 
     private val pointerRegion = staticCFunction { self: COpaquePointer?, sel: COpaquePointer?, interaction: COpaquePointer?, request: COpaquePointer?, default: COpaquePointer? ->
@@ -204,7 +216,12 @@ internal object IosMacWebViewTweaks {
     /** The saved WebKit IMP of [selector] for [self]'s class or the nearest superclass that had one replaced. */
     internal fun originalImp(selector: String, self: COpaquePointer?): COpaquePointer? {
         val obj = interpretObjCPointerOrNull<NSObject>(self?.rawValue ?: return null) ?: return null
-        var cls: ObjCClass? = object_getClass(obj)
+        return originalImpForClass(selector, object_getClass(obj))
+    }
+
+    /** [originalImp] by class: [cls] or its nearest superclass with a saved IMP for [selector]. */
+    private fun originalImpForClass(selector: String, start: ObjCClass?): COpaquePointer? {
+        var cls: ObjCClass? = start
         while (cls != null) {
             class_getName(cls)?.toKString()?.let { name -> originalImps["$selector|$name"]?.let { return it } }
             cls = class_getSuperclass(cls)
@@ -221,13 +238,14 @@ internal object IosMacWebViewTweaks {
     internal fun installPointerStyle(cls: ObjCClass): Boolean {
         val name = class_getName(cls)?.toKString() ?: return false
         if (name in pointerClasses) return true
+        prepare()
         val styleSel = sel_registerName(STYLE_SELECTOR)
         val ours = pointerStyle.reinterpret<COpaque>()
         val current = class_getMethodImplementation(cls, styleSel)?.reinterpret<COpaque>()
         if (current == ours) return true
         if (class_getInstanceMethod(cls, styleSel) == null) return false
+        if (!replace(cls, name, STYLE_SELECTOR, ours, "@@:@@")) return false
         pointerClasses.add(name)
-        replace(cls, name, STYLE_SELECTOR, ours, "@@:@@")
         val region = replace(cls, name, REGION_SELECTOR, pointerRegion.reinterpret(), "@@:@@@")
         nsLog("MAC-WEBKIT pointer style replaced on $name (region replaced=$region)")
         return true
@@ -242,14 +260,7 @@ internal object IosMacWebViewTweaks {
     }
 
     /** Test hook: WebKit's saved IMP of `styleForRegion` for [cls] (or a superclass); never the replacement. */
-    internal fun savedOriginalStyleImp(cls: ObjCClass): COpaquePointer? {
-        var c: ObjCClass? = cls
-        while (c != null) {
-            class_getName(c)?.toKString()?.let { originalImps["$STYLE_SELECTOR|$it"]?.let { imp -> return imp } }
-            c = class_getSuperclass(c)
-        }
-        return null
-    }
+    internal fun savedOriginalStyleImp(cls: ObjCClass): COpaquePointer? = originalImpForClass(STYLE_SELECTOR, cls)
 
     /** [installPointerStyle] on [webView]'s content view class (the instance's real class, after any isa swizzling). */
     internal fun installPointerStyle(webView: WKWebView): Boolean {
@@ -267,10 +278,17 @@ internal object IosMacWebViewTweaks {
     /**
      * Rate-limited: what WebKit's own IMP would have returned, as `nil` (system), `BEAM` or `other`; a change of kind
      * always logs. `UIPointerStyle.description` does not name the shape, so its private shape ivar is added ([shapeOf]).
+     *
+     * **Risk (diagnostics only, [pointerLog]):** this calls WebKit's private saved IMP. An Objective-C exception
+     * raised inside it is not a Kotlin Throwable, so the surrounding `try/catch` cannot stop it and the app would
+     * terminate. The call is kept minimal (one call, same arguments UIKit passed) and only made when a saved IMP
+     * exists and [self] still responds to the selector.
      */
     private fun logOriginalStyle(self: COpaquePointer?, interaction: COpaquePointer?, region: COpaquePointer?) {
         val imp = originalImp(STYLE_SELECTOR, self) ?: return
         val sel = sel_registerName(STYLE_SELECTOR)
+        val obj = interpretObjCPointerOrNull<NSObject>(self?.rawValue ?: return) ?: return
+        if (class_getInstanceMethod(object_getClass(obj), sel) == null) return
         val raw = imp.reinterpret<CFunction<(COpaquePointer?, COpaquePointer?, COpaquePointer?, COpaquePointer?) -> COpaquePointer?>>()
             .invoke(self, sel, interaction, region)
         val style = raw?.let { interpretObjCPointerOrNull<NSObject>(it.rawValue) }
@@ -292,13 +310,15 @@ internal object IosMacWebViewTweaks {
     private var shapeIvar: String? = null
 
     /**
-     * Description of [style]'s pointer shape: `UIPointerStyle.description` says only `type = shape`. Read through KVC
-     * only by an object ivar name found by listing the class's ivars, so the key is known to exist (KVC cannot throw).
+     * Description of [style]'s pointer shape: `UIPointerStyle.description` says only `type = shape`. The ivar is found
+     * by listing the class's ivars and read with `object_getIvar` (its type encoding is checked to be an object), never
+     * through KVC: `valueForKey` on a missing key raises an Objective-C exception that Kotlin cannot catch.
      */
     private fun shapeOf(style: NSObject): String? {
+        val cls = object_getClass(style)
         val name = shapeIvar ?: memScoped {
             val count = alloc<UIntVar>()
-            val list = class_copyIvarList(object_getClass(style), count.ptr) ?: return null
+            val list = class_copyIvarList(cls, count.ptr) ?: return null
             try {
                 (0 until count.value.toInt()).firstNotNullOfOrNull { i ->
                     val ivar = list[i] ?: return@firstNotNullOfOrNull null
@@ -310,7 +330,8 @@ internal object IosMacWebViewTweaks {
                 free(list)
             }
         }?.also { shapeIvar = it } ?: return null
-        val value = style.valueForKey(name) ?: return "nil"
+        val ivar = class_getInstanceVariable(cls, name) ?: return null
+        val value = object_getIvar(style, ivar) ?: return "nil"
         return (value as? NSObject)?.description ?: value.toString()
     }
 
@@ -335,6 +356,7 @@ internal object IosMacWebViewTweaks {
     /** Starts the Mac tweaks for [webView]; returns the keyboard observer to hand to [stop], null off the Mac. */
     fun start(webView: WKWebView): Any? {
         if (!IosAppOnMac.isMac) return null
+        prepare()
         val weak = kotlin.native.ref.WeakReference(webView)
         // The class is known before any instance has a window; KVO subclasses inherit the replacement.
         NSClassFromString("WKContentView")?.let { installPointerStyle(it) }
