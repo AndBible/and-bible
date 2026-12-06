@@ -46,6 +46,15 @@ def _font(size: int) -> ImageFont.ImageFont:
         return ImageFont.load_default()
 
 
+def _fit_font(text: str, width: int, size: int = 22, smallest: int = 12) -> ImageFont.ImageFont:
+    """The largest default font up to `size` whose rendering of `text` fits `width` (a narrow phone tile)."""
+    font = _font(size)
+    while size > smallest and font.getlength(text) > width:
+        size -= 1
+        font = _font(size)
+    return font
+
+
 def _colours() -> tuple[tuple[int, int, int], tuple[int, int, int]]:
     from .frame import _rgb, style_dir, style_tokens
     contact = style_tokens(style_dir())["contact"]
@@ -53,7 +62,6 @@ def _colours() -> tuple[tuple[int, int, int], tuple[int, int, int]]:
 
 
 def _render(tiles: list[Tile], out: Path) -> Path:
-    font = _font(22)
     ground, label = _colours()
     placed, x, y, row_h = [], GAP, GAP, 0
     for tile in tiles:
@@ -71,6 +79,7 @@ def _render(tiles: list[Tile], out: Path) -> Path:
     draw = ImageDraw.Draw(sheet)
     for tile, img, px, py in placed:
         sheet.paste(img, (px, py))
+        font = _fit_font(tile.label, img.width + GAP - 4)
         draw.text((px, py + img.height + 8), tile.label, fill=label, font=font)
     out.parent.mkdir(parents=True, exist_ok=True)
     sheet.save(out, "JPEG", quality=JPEG_QUALITY, optimize=True)
