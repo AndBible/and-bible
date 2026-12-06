@@ -8,6 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.DpSize
@@ -40,6 +41,8 @@ import net.bible.sharedui.desktop.assembly.DesktopExitPersistence
 import net.bible.sharedui.desktop.assembly.DesktopHostLifecycle
 import net.bible.sharedui.desktop.assembly.DesktopStartupException
 import net.bible.sharedui.desktop.assembly.DesktopUiLanguage
+import net.bible.sharedui.desktop.assembly.DesktopWindowFullScreen
+import net.bible.sharedui.desktop.assembly.WindowPlacementAccess
 import net.bible.sharedui.desktop.assembly.desktopCrashGate
 import net.bible.sharedui.desktop.files.DesktopEarlyIncomingFiles
 import net.bible.sharedui.desktop.assembly.desktopRendererRecovery
@@ -48,6 +51,7 @@ import net.bible.sharedui.desktop.webengine.DesktopWebPaneKeys
 import net.bible.sharedui.desktop.webengine.kcef.KcefWebEngine
 import net.bible.sharedui.desktop.webview.DesktopReadingInput
 import net.bible.sharedui.desktop.webview.DesktopReadingPaneEngine
+import net.bible.sharedui.host.reading.HostReadingWindows
 import java.awt.Dimension
 import java.awt.EventQueue
 import java.awt.GraphicsEnvironment
@@ -207,6 +211,7 @@ private fun runApp(args: List<String>, provider: DesktopEngineProvider) {
     if (lockFailure == null) DesktopEarlyIncomingFiles.install(paths.data, activate = windowHandle::activate)
     requireDisplay()
     val lifecycle = DesktopHostLifecycle()
+    val windowFullScreen = DesktopWindowFullScreen(onLeftByOs = { HostReadingWindows.leaveFullScreen() }, later = DesktopWindowFullScreen.swingLater())
     val exitRequested = mutableStateOf(false)
     var shutdownEngine: () -> Unit = {}
     val closeCoordinator = DesktopEngineCloseCoordinator { shutdownEngine() }
@@ -232,7 +237,7 @@ private fun runApp(args: List<String>, provider: DesktopEngineProvider) {
         val log: (String) -> Unit = ::desktopEngineLog
         val engine = createDesktopEngine(provider, index.parent, paths, log)
         val panes = DesktopReadingPaneEngine(engine, log, onRendererGone = desktopRendererRecovery())
-        val platform by lazy { DesktopAppHostPlatform(lifecycle, panes, windowHandle) }
+        val platform by lazy { DesktopAppHostPlatform(lifecycle, panes, windowHandle, windowFullScreen = windowFullScreen) }
         val webViews = DesktopBibleWebViews(engine, log)
         state = DesktopStartupState(
             language = language,
@@ -301,6 +306,17 @@ private fun runApp(args: List<String>, provider: DesktopEngineProvider) {
                 ?.takeIf { initialSize != defaultSize }
                 ?.let { WindowPosition(it.x.dp, it.y.dp) } ?: WindowPosition.PlatformDefault,
         )
+        DisposableEffect(mainWindowState) {
+            windowFullScreen.attach(object : WindowPlacementAccess {
+                override var placement by mainWindowState::placement
+                override var position by mainWindowState::position
+                override var size by mainWindowState::size
+            })
+            onDispose { windowFullScreen.detach() }
+        }
+        LaunchedEffect(mainWindowState) {
+            snapshotFlow { mainWindowState.placement }.collect(windowFullScreen::onPlacementChanged)
+        }
         Window(
             title = "AndBible",
             icon = painterResource("andbible.png"),

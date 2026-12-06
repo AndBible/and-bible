@@ -85,9 +85,10 @@ class DesktopAppHostPlatform(
     override val paneEngine: DesktopReadingPaneEngine,
     private val window: DesktopWindowHandle,
     private val koin: () -> Koin = { KoinPlatform.getKoin() },
+    private val windowFullScreen: DesktopWindowFullScreen = DesktopWindowFullScreen(),
 ) : AppHostPlatform {
     override val debugArgs: HostDebugArgs get() = DesktopNoDebugArgs
-    override val readingHost: ReadingHostPlatform by lazy { DesktopReadingHostPlatform(window, koin) }
+    override val readingHost: ReadingHostPlatform by lazy { DesktopReadingHostPlatform(window, windowFullScreen, koin) }
     override val displayModeSignals: DisplayModeSignals by lazy { DesktopDisplayModeSignals(koin().get<DesktopNightModeSource>()) }
     override val dialogHost: AppDialogHost by lazy { DesktopAppDialogHost(koin) }
     override val betaNoticePlatform get() = net.bible.sharedui.app.notice.BetaNoticePlatform.DESKTOP
@@ -180,6 +181,7 @@ class DesktopAppDialogHost(private val koin: () -> Koin = { KoinPlatform.getKoin
  */
 class DesktopReadingHostPlatform(
     private val window: DesktopWindowHandle,
+    private val windowFullScreen: DesktopWindowFullScreen = DesktopWindowFullScreen(),
     private val koin: () -> Koin = { KoinPlatform.getKoin() },
 ) : ReadingHostPlatform {
     override fun openUrl(url: String) {
@@ -201,6 +203,8 @@ class DesktopReadingHostPlatform(
     override val settingsUrl: String get() = ""
 
     override fun setStatusBarHidden(hidden: Boolean) = Unit
+
+    override fun setWindowFullScreen(on: Boolean) = windowFullScreen.setFullScreen(on)
 
     override fun showFullScreenHint(message: String) = net.bible.sharedui.components.AppToasts.showOwned(message, false)
     override val showFullScreenExit: Boolean get() = true
