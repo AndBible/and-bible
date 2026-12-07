@@ -109,6 +109,7 @@ import net.bible.sharedui.host.reading.HostNightModeObserver
 import net.bible.sharedui.host.reading.HostReadingHost
 import net.bible.sharedui.host.reading.HostReadingResults
 import net.bible.sharedui.host.reading.HostReadingWindows
+import net.bible.sharedui.host.reading.applyHostWorkspacesSynced
 import net.bible.sharedui.host.reading.askedByActiveWindow
 import net.bible.sharedui.host.reading.hostChooserTarget
 import net.bible.sharedui.host.reading.ReadingBackRoute
@@ -307,18 +308,24 @@ private fun hostSettingsChanges(): kotlinx.coroutines.flow.Flow<String> =
  * save freeze), stores the loaded workspace id under `current_workspace_id`, releases the old window assemblies so
  * the panes re-assemble on the new Window objects, and forces a full reload.
  *
+ * It also follows [net.bible.service.db.DatabaseContainer.workspacesSynced] ([applyHostWorkspacesSynced], #4285),
+ * under the same lock.
+ *
  * Skipped while reading is not ready (no repository yet, Android's `readingAppBootstrapped` gate). It never creates
  * a host and never calls `switchToWorkspace`; a failure is logged and swallowed so it cannot break the restore.
  * Call once per app composition; cancel the returned subscription on dispose.
  */
-internal fun installRestoreReload(koin: Koin, scope: CoroutineScope): net.bible.sharedcore.event.Subscription =
-    installRestoreReload(
+internal fun installRestoreReload(koin: Koin, scope: CoroutineScope): net.bible.sharedcore.event.Subscription {
+    // One lock for both: a sync reload must not interleave with a restore reload.
+    val serial = kotlinx.coroutines.sync.Mutex()
+    val restore = installRestoreReload(
         // Both replaces bump the restore epoch, which freezes `WindowRepository.saveIntoDb` until the repository reloads.
         events = listOf(
             net.bible.service.db.DatabaseContainer.databaseRestored,
             koin.get<net.bible.service.cloudsync.CloudSync>().workspaceRefreshRequired,
         ),
         scope = scope,
+        serial = serial,
     ) {
         if (!HostReadingReady.isReady) return@installRestoreReload
         try {
@@ -333,6 +340,24 @@ internal fun installRestoreReload(koin: Koin, scope: CoroutineScope): net.bible.
             nsLog("IosApp: reload after restore failed: ${e.stackTraceToString()}")
         }
     }
+    // #4285: a sync that wrote the current workspace's rows (StudyPad cursor, windows) reloads it, as Android does.
+    val synced = net.bible.service.db.DatabaseContainer.workspacesSynced.subscribeOnMain { entries ->
+        scope.launch(Dispatchers.Main) {
+            serial.withLock {
+                if (!HostReadingReady.isReady) return@withLock
+                try {
+                    applyHostWorkspacesSynced(koin.get<WindowControl>(), koin.get<AppSettings>(), entries) {
+                        // The toolbar shows the workspace name and window state (Android's title/bottom-bar refresh).
+                        koin.get<net.bible.sharedcore.reading.ToolbarStateService>().refresh()
+                    }
+                } catch (e: Exception) {
+                    nsLog("IosApp: reload after workspace sync failed: ${e.stackTraceToString()}")
+                }
+            }
+        }
+    }
+    return net.bible.sharedcore.event.Subscription { restore.cancel(); synced.cancel() }
+}
 
 /**
  * Runs [reload] on Main for every event of [events], one run at a time. A swap of several categories posts one event
@@ -343,9 +368,9 @@ internal fun installRestoreReload(koin: Koin, scope: CoroutineScope): net.bible.
 internal fun installRestoreReload(
     events: List<net.bible.sharedcore.event.Events<Unit>>,
     scope: CoroutineScope,
+    serial: kotlinx.coroutines.sync.Mutex = kotlinx.coroutines.sync.Mutex(),
     reload: suspend () -> Unit,
 ): net.bible.sharedcore.event.Subscription {
-    val serial = kotlinx.coroutines.sync.Mutex()
     val subscriptions = events.map { stream ->
         stream.subscribeOnMain { scope.launch(Dispatchers.Main) { serial.withLock { reload() } } }
     }

@@ -75,12 +75,13 @@ fun buildPlatformBindings() = module {
                 }
                 repository.persistence.awaitPersisted()
             },
+            // #4272: the device's current connectivity, not the reading host's callback flag, which is only as fresh as
+            // the last callback a live host received.
+            // Below N no callback ever sets the flag: let the sync's own transport errors decide there.
             networkAvailable = {
-                if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.N) {
-                    @Suppress("DEPRECATION")
-                    (context.getSystemService(android.content.Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager)
-                        .activeNetworkInfo?.isConnected == true
-                } else network.available
+                net.bible.android.platform.currentNetworkAvailable(context) {
+                    android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.N || network.available
+                }
             },
             noNetwork = { notifier.showInfo(context.getString(net.bible.android.activity.R.string.sync_now_no_network)) },
             awaitWorkspacePersisted = {
@@ -100,18 +101,7 @@ fun buildPlatformBindings() = module {
         val ports = get<net.bible.service.cloudsync.SyncNowPorts>()
         val koin = getKoin()
         fun cloudSync() = koin.get<net.bible.service.cloudsync.CloudSync>()
-        val policy = net.bible.service.cloudsync.BackgroundSyncPolicy(
-            syncEnabled = { CommonUtils.isCloudSyncEnabled },
-            replacing = { net.bible.service.db.DatabaseContainer.replacing },
-            intervalSeconds = {
-                CommonUtils.settings.getLong("cloud_sync_interval", net.bible.service.cloudsync.DEFAULT_CLOUD_SYNC_INTERVAL_SECONDS)
-            },
-            lastSynchronizedMs = { CommonUtils.settings.getLong("globalLastSynchronized", 0L) },
-            nowMs = System::currentTimeMillis,
-            signedIn = { cloudSync().signedIn },
-            signIn = { cloudSync().signIn() },
-            startSync = { cloudSync().start() },
-        )
+        val policy = androidAutomaticSyncPolicy(::cloudSync)
         net.bible.service.cloudsync.SyncTriggerDriver(
             policy = policy,
             scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO),
@@ -121,11 +111,13 @@ fun buildPlatformBindings() = module {
             leaveHandOff = { koin.get<net.bible.android.platform.AndroidSyncScheduler>().startLeave() },
             leaveFallback = {
                 koin.get<net.bible.android.platform.AndroidSyncScheduler>().runFallback { userInitiated ->
-                    if (!net.bible.service.cloudsync.leaveEligible(ports)) return@runFallback false
+                    // Signed in is checked after the workspace save: a leave was handed off only when signed in, and an
+                    // interactive request may still sign in there.
+                    if (!net.bible.service.cloudsync.leaveReadyAfterNetworkWait(ports) { true }) return@runFallback false
                     if (!net.bible.service.cloudsync.awaitLeaveWorkspacePersisted(ports)) return@runFallback false
                     val cloud = cloudSync()
-                    if ((cloud.signedIn || (userInitiated && cloud.signIn(waitForExisting = true) == true)) &&
-                        net.bible.service.cloudsync.leaveEligible(ports)) {
+                    val signedIn = cloud.signedIn || (userInitiated && cloud.signIn(waitForExisting = true) == true)
+                    if (net.bible.service.cloudsync.leaveEligible(ports, signedIn, "after workspace save")) {
                         net.bible.service.cloudsync.runDatabaseSyncJob(
                             cloud, koin.get(), allowInteraction = userInitiated,
                             backgroundErrors = !userInitiated, reportTransportErrors = userInitiated,
@@ -197,3 +189,24 @@ fun buildPlatformBindings() = module {
     }
     single<net.bible.sharedlogic.platform.DistributedPlanCatalog> { net.bible.android.platform.AndroidDistributedPlanCatalog() }
 }
+
+/**
+ * The policy of Android's automatic sync passes (open, interval, network restore; [net.bible.service.cloudsync.SyncTriggerDriver]).
+ * Nobody asked for these passes, so they sign in like iOS and desktop do: in the background, silently, with no
+ * sign-in-failed dialog. Only a user action (Sync now, the sync settings) may prompt or report a failed sign-in (#4266).
+ */
+internal fun androidAutomaticSyncPolicy(
+    cloudSync: () -> net.bible.service.cloudsync.CloudSync,
+    syncEnabled: () -> Boolean = { CommonUtils.isCloudSyncEnabled },
+) = net.bible.service.cloudsync.BackgroundSyncPolicy(
+    syncEnabled = syncEnabled,
+    replacing = { net.bible.service.db.DatabaseContainer.replacing },
+    intervalSeconds = {
+        CommonUtils.settings.getLong("cloud_sync_interval", net.bible.service.cloudsync.DEFAULT_CLOUD_SYNC_INTERVAL_SECONDS)
+    },
+    lastSynchronizedMs = { CommonUtils.settings.getLong("globalLastSynchronized", 0L) },
+    nowMs = System::currentTimeMillis,
+    signedIn = { cloudSync().signedIn },
+    signIn = { cloudSync().signIn(background = true) },
+    startSync = { cloudSync().start() },
+)

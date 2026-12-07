@@ -21,7 +21,13 @@ import net.bible.service.common.CommonUtils
 import net.bible.sharedcore.download.CustomRepositoryData
 import net.bible.sharedcore.download.CustomRepositoryService
 import net.bible.sharedcore.download.ManifestResult
+import net.bible.sharedcore.navigation.DocCategory
+import net.bible.sharedcore.navigation.DocInstallStatus
+import net.bible.sharedcore.navigation.DocRow
 import net.bible.sharedcore.navigation.DocumentSelectionController
+import net.bible.sharedcore.navigation.LangOption
+import net.bible.android.control.event.UserMessage
+import net.bible.android.control.event.UserMessages
 import net.bible.sharedcore.nav.NavRoutes
 import net.bible.test.KoinFactorySnapshot
 import net.bible.test.ReadingFixtureOwners
@@ -30,6 +36,8 @@ import net.bible.test.awaitHostRoute
 import net.bible.test.closeReadingHostsBeforeReset
 import net.bible.test.resetComposeUiDispatcher
 import org.junit.After
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertTrue
@@ -170,6 +178,37 @@ class DownloadRecreationStateTest {
             restored.query.value == "Psalms"
         }
         assertTrue(restored.searchModeActive.value)
+    }
+
+    @Test fun seededSearchKeepsItsFiltersDroppedAndToastsOnceAcrossRecreation() {
+        val toasts = mutableListOf<String>()
+        val sub = UserMessages.messages.subscribe { (it as? UserMessage.Toast)?.text?.let(toasts::add) }
+        try {
+            val activity = launch(NavRoutes.download(search = "NoSuchModule"))
+            val old = awaitController(activity)
+            assertTrue(old.searchSeeded)
+            // the user's stored repository filter, which the seed drops without persisting
+            old.setRepositoryFilter("repo")
+            old.seedSearch("NoSuchModule")
+            // a catalogue that loaded but does not hold the module: the arm says why, once
+            val other = DocRow("KJV", "osis-KJV", "KJV", "name KJV", LangOption("en", "English", "en"), "repo",
+                DocCategory.BIBLE, DocInstallStatus.NOT_INSTALLED, 0, false, false, false, false, false, null)
+            old.setDocuments(listOf(other))
+            settleFrames()
+            assertEquals(1, toasts.count { "NoSuchModule" in it })
+
+            val recreated = recreate(activity, NavRoutes.DOWNLOAD_PATTERN)
+            val restored = awaitController(recreated)
+            awaitHostCondition("seeded search restored as a seeded search", ::advance) { restored.query.value == "NoSuchModule" }
+            assertTrue("restore uses seedSearch, so the host still skips its initial language", restored.searchSeeded)
+            restored.setDocuments(listOf(other))
+            settleFrames()
+            assertEquals("no second toast after recreation", 1, toasts.count { "NoSuchModule" in it })
+            assertNull("the seed dropped the stored repository filter", restored.arrangement.value.repository)
+            restored.setQuery("")
+            assertFalse(restored.searchSeeded)
+            assertEquals("ending the seed restores the stored repository filter", "repo", restored.arrangement.value.repository)
+        } finally { sub.cancel() }
     }
 
     @Test fun newCustomRepositoryDraftSurvivesRecreationAndStaysDirty() {

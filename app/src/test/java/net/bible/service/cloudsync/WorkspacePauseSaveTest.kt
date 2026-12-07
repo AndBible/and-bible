@@ -105,10 +105,18 @@ class WorkspacePauseSaveTest {
     @Test fun pausePersistsWorkspaceWhenOffline() {
         val state = GlobalContext.get().get<SyncNetworkState>()
         val previous = state.available
+        val manager = ApplicationProvider.getApplicationContext<android.content.Context>()
+            .getSystemService(android.content.Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager
+        @Suppress("DEPRECATION") val previousInfo = manager.activeNetworkInfo
         try {
+            // Sync reads the live connectivity (#4272), so offline means no active network, not just the callback flag.
             state.available = false
+            org.robolectric.Shadows.shadowOf(manager).setActiveNetworkInfo(null)
             assertPausePersists("offline")
-        } finally { state.available = previous }
+        } finally {
+            org.robolectric.Shadows.shadowOf(manager).setActiveNetworkInfo(previousInfo)
+            state.available = previous
+        }
     }
 
     @Test fun pausePersistsWorkspaceAfterRefusedServiceStart() {

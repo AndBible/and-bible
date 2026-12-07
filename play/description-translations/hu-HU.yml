@@ -1,76 +1,61 @@
 # Long version of app name that will be displayed on Play Store. (max 30 characters)
 title: "AndBible: Biblia"
 # Short promotional text, shown in Play Store (max 80 characters)
-short_description: "Hatékony bibliatanulmányozó: kommentárok, könyvjelzők, jegyzetek, MI"
-# Main (first) subtitle of the Play Store main (long) description text.
-subtitle_1: Bibliatanulmányozó alkalmazás
+short_description: "Offline Biblia: párhuzamos fordítások, Strong, kommentárok, jegyzetek, szinkron"
 # Please add variables marked with curly braces also in your translation untranslated, in correct places!
-paragraph_1_1: >
-  A „{{ title }}" egy hatékony, könnyen használható, offline bibliatanulmányozó alkalmazás Androidra — sokoldalú eszköztár az alkalmi olvasástól a részletes kutatásig. Több mint olvasó: komoly személyes tanulmányozás eszköze.
-paragraph_1_2: >
-  Bibliaolvasók fejlesztették bibliaolvasóknak — non-profit, nyílt forráskódú közösségi projekt, teljesen ingyenes és reklámmentes.
-# You can also advertise here the best documents that are available in the app in your language.
-paragraph_1_3: >
-  Az applikációban magyarul több fordítás érhető el: többek közt a Károli Biblia 1908-as revíziója, a Magyar Bibliatársulat Újfordítású Bibliájának 1990 és 2014-es változata és a Káldi Neovulgáta modern változata is. Angolul a népszerű KJV, NASB, NET fordítások és az ugyancsak népszerű Matthew Henry és John Gill kommentárok is elérhetőek, a több száz egyéb nyelvű bibliafordítással  és kommentárral együtt.
-subtitle_2: Bibliatanulmányozó funkciók
-paragraph_2_1: >
-  Az app számos különleges funkcióval rendelkezik, amelyek az öszetett és alapos bibliatanulmányozást még egyszerűbbé teszik. A elismerésre legméltóbb funkciók:
-feature_01: >
-  Megosztott képernyős mód, amely lehetővé teszi a különböző forditások összehasonlítását, vagy a kommentárok a Bibilia szövegével párhuzamos olvasását
-feature_02: >
-  A Munkaasztalok segítségével több kölönböző saját beállításokkal rendelkező bibliatanulmányozási konfiguráció létrehozására van lehetőség
-feature_03: >
-  A Strong-konkordancia (szómutató) integráció lehetővé teszi a görög és héber szóanalízist.
-# Please add variables marked with curly braces also in your translation untranslated, in correct places!
-feature_04: >
-  Bármely hivatkozásra koppintva követheti a kapcsolt kereszthivatkozásokat, lábjegyzeteket és kommentárokat ({{commentary_examples}}), valamint a kereszthivatkozás-gyűjteményeket ({{cross_reference_examples}}).
-# Examples of commentaries. You can add here also other commentaries of your language if they
-# are found in the app.
-commentary_examples: Gill, Matthew Henry stb.
-# Examples of cross-reference collections.
-cross_reference_examples: Treasury of Scripture Knowledge, TSKe
-feature_05: >
-  Fejlett felolvasási képességek (a támogatott nyelveken), beszéd könyvjelzők, hogy tényleg akadálymentesen hallgathassa a Bibliát.
-feature_06: Rugalmas teljes szöveges keresés egy vagy több bibliafordításban
-feature_07: Fejlett könyvjelző és kijelölési lehetőségek, személyes jegyzetek
-feature_08: >
-  Eszközök közötti szinkronizáció: munkaterületek, könyvjelzők, jegyzetek és olvasási előrehaladás szinkronja minden eszközön
-feature_09: >
-  Olvasás- és memorizáláskövetés: olvasási célok, előrehaladás-követés, és versek memorizálása interaktív Szókeverő, Szósorrend, Szóhomály és Begépelés módokkal
-# Please add variables marked with curly braces also in your translated, untranslated, in correct places!
-feature_10: >
-  Modulkönyvtár: bibliafordítások, teológiai kommentárok, szótárak, térképek és keresztény irodalom, összesen {{total_documents}} mű, {{total_languages}} nyelven,  jogtisztán letölthetően a Crosswire és egyéb SWORD modulkönyvtárakból.
-feature_10_1: >
-  A MyBible, MySword és EPUB fájltípusok natívan támogatottak, így még teljesebb lehet a könyvtárad.
-feature_11: >
-  Választható MI-tanulmányozó ügynök (csak igény szerint — saját API-kulcs szükséges külső szolgáltatóhoz): fedezze fel kommentárjait és szótárait MI segítségével a választott nyelven, kreatív tanulmányozási módokkal. Beépített engedélyrendszer tartja teljes ellenőrzése alatt az ügynök tevékenységét.
-# In addition or in addition to the mentioned documents also some of the commercial/modern bible
-# versions / documents of your language that are not (yet) available in the app.
-unavailable_documents: ESV, NIV és NKJV
-feature_12: >
-  Offline: csak a bibliamodulok letöltésekor van szükség aktív internetkapcsolatra.
-# UNUSED
-feature_13: >
-  Jegyzetlapok jegyzetekkel és biblia hivatkozásokkal: igehirdetésre készülve vagy igehirdetés hallgatása közben.
-subtitle_3: Segítsen az alkalmazás jobbá tételében!
-paragraph_3_1: >
-  Az And Bible nyílt forráskódú közösségi projekt. Bárkit, aki megfelelő képességekkel rendelkezik, bátorítunk a közreműködésre:
-contr_1: új funkciók kifejlesztésével
-contr_2: újonnan fejlesztett funkciók tesztelésével
-contr_3: a felhasználói felület fordításainak karbantartásával és
-contr_4: >
-  a modulkönyvtár fejlesztésével: dokumentumok SWORD formátumba konvertálásával vagy a jogtulajdonosoktól a megfelelő engedélyek beszerzésével.
-# Please add variables marked with curly braces also in your translated, untranslated, in correct places!
-paragraph_4_1: >
-  Ha hivatásos szoftverfejlesztő vagy tesztelő, kérjük vegyen részt az alkalmazás feljlesztésében! Bővebb információ: {{how_to_contribute_url}}.
-subtitle_4: Hivatkozások
-# Please add variables marked with curly braces also in your translated, untranslated, in correct places!
-link_1: "Internetcím: {{homepage_url}}"
-link_2: "Kövesd az AndBible-t Facbookon: {{facebook_url}}"
-link_3: "YouTube csatornánk: {{youtube_url}}"
-link_4: "Gyakori kérdések (FAQ): {{faq_url}}"
-link_5: "A projekt GitHub oldala: {{github_url}}"
-buy_title: Támogasd as projektet fejlesztőidő vásárlásával!
-buy_1: >
-  Ha nem rendelkezik megfelelő képességekkel, támogathatja a projektet fejlesztőidő vásárlásával.
-buy_2: Lehetőségek
+# The App Store listing is rendered from the same keys (play/compile_appstore.py); where it differs, the English
+# wording is in play/appstore.yml and the translated one in play/appstore-translations/.
+headline: Komoly bibliatanulmányozás, ingyen és offline
+intro_1: >
+  Olvasson Bibliákat egymás mellett, nézze meg a minden szó mögötti görög és héber szót a Strong-számokkal, és kövesse a kereszthivatkozásokat és kommentárokat egyetlen koppintással. Az AndBible ingyenes, nyílt forráskódú bibliatanulmányozó alkalmazás reklámok és követés nélkül, és offline is működik.
+platforms: >
+  Ugyanaz az alkalmazás már fut Android telefonján és táblagépén, iPhone-on, iPaden és Mac-en, valamint Windowson és Linuxon, a könyvjelzők, jegyzetek és StudyPadek pedig szinkronban maradnak köztük.
+community: >
+  Bibliaolvasók fejlesztették bibliaolvasóknak: non-profit, nyílt forráskódú közösségi projekt.
+h_study: Tanulmányozás mélyebben
+study_01: >
+  Osztott ablakok: hasonlítson össze fordításokat, és tartson egy kommentárt a szöveg mellett, közös görgetéssel
+study_02: >
+  Strong-számok és morfológia: koppintson egy szóra a görög vagy héber szótári jelentéséért, és keresse meg minden előfordulását
+study_03: >
+  Kereszthivatkozások, lábjegyzetek és kommentárok egy koppintásnyira, köztük a Treasury of Scripture Knowledge, Matthew Henry és John Gill
+study_04: >
+  Gyors teljes szöveges keresés egy vagy több Bibliában; az eredmények a szöveg fölött nyílnak meg, így nem veszti el a helyét
+study_05: >
+  Munkaterületek: külön tanulmányozási elrendezések, mindegyik saját ablakokkal és beállításokkal, egy koppintással válthat közöttük
+h_notes: Jegyzetei és tanulmányai
+notes_01: Könyvjelzők és kiemelések, címkékkel és színekkel rendszerezve
+notes_02: Jegyzetek bármely igevershez
+notes_03: >
+  StudyPadek: gyűjtsön jegyzeteket és bibliai hivatkozásokat egyetlen dokumentumba, igehirdetési jegyzetekhez és témakörös tanulmányokhoz ideális
+notes_04: Olvasási tervek előrehaladás-követéssel
+notes_05: Versek memorizálása a Blur, Scramble, Type és Order gyakorlatokkal
+notes_06: >
+  Szinkronizálja könyvjelzőit, jegyzeteit, StudyPadjeit, munkaterületeit és olvasási terveit az eszközei között Google Drive, Nextcloud vagy WebDAV segítségével (Apple-eszközökön iCloud Drive)
+h_listen: Hallgatás
+listen_01: >
+  A szövegfelolvasás hangosan olvassa a Bibliát, alvásidőzítővel és olyan felolvasási könyvjelzőkkel, amelyek megjegyzik, hol hagyta abba
+listen_02: >
+  Kezdőképernyő-widgetek a Felolvasáshoz, a hallgatási listához és a napi igevershez
+h_library: Könyvtár a saját nyelvén
+library_01: >
+  Töltsön le bibliafordításokat, kommentárokat, szótárakat, térképeket és könyveket sok nyelven, ingyen és jogtisztán, a CrossWire és más SWORD-tárolók kínálatából. Népszerű címek a KJV, NASB és NET Bibliák, valamint a Matthew Henry és John Gill kommentárok.
+library_02: Saját MyBible, MySword és EPUB fájljait is megnyithatja
+h_custom: Tegye a magáévá
+custom_01: >
+  Éjszakai mód, betűtípusok és színek, az egész alkalmazásra, egy munkaterületre vagy egyetlen ablakra beállítva
+custom_02: Megjelenítési módok e-ink olvasókhoz
+h_ai: Választható MI-asszisztens
+ai_text: >
+  Kikapcsolva marad, amíg be nem kapcsolja. A saját, Ön által választott szolgáltatóhoz tartozó API-kulccsal magyarázhat, fordíthat és összefoglalhat szakaszokat, és bejárhatja a telepített kommentárokat és szótárakat az Ön nyelvén. Egy engedélyrendszer biztosítja, hogy Ön ellenőrizze, mit tehet.
+h_support: Támogassa az AndBible-t
+support_1: >
+  Az AndBible ingyenes, nincsenek benne reklámok, és a felhasználók támogatásából fejlődik. A legjobb segítség a fejlesztési órák támogatása: {{shop_url}}
+support_2: >
+  Inkább havi adományt adna? A GitHub Sponsors segítségével is támogathat: {{sponsor_url}}
+h_links: Hivatkozások
+link_1: "Honlap és felhasználói útmutató: {{homepage_url}}"
+link_2: "Gyakori kérdések: {{faq_url}}"
+link_3: "Oktatóvideók a YouTube-on: {{youtube_url}}"
+link_4: "Kövesse az AndBible-t a Facebookon: {{facebook_url}}"
+link_5: "Forráskód a GitHubon: {{github_url}}"

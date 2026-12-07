@@ -37,8 +37,7 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * A/B batch 4b Task 7: rendered evidence for the workspace-colour Material 3 seed
- * ([AbTheme]'s `seedArgb`, Task 1) and for the reading toolbar's two colour variants
- * ([ToolbarState.deriveToolbarFromTheme], Task 4).
+ * ([AbTheme]'s `seedArgb`, Task 1) and for the reading toolbar's theme-derived colour.
  *
  * [GoldenHarness]'s own `capture()` (used by [captureGolden]/[captureMatrix]) always wraps its
  * content in an `AbTheme` with `seedArgb = null`, which renders Compose's stock Material 3
@@ -52,9 +51,7 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [TEST_SDK], application = android.app.Application::class)
 class WorkspaceThemeGoldenTest {
 
-    // A distinctly-non-default orange workspace colour, used as both the AbTheme seed and (for
-    // the toolbar pair) the literal workspaceColorArgb, so the two toolbar captures differ ONLY
-    // in deriveToolbarFromTheme -- not in which colour is involved.
+    // A distinctly-non-default orange workspace colour, used as the AbTheme seed.
     private val seed = 0xFFFF8000.toInt()
 
     // --- Seeded scheme: a settings screen, the densest source of buttons/switches --------------
@@ -105,8 +102,7 @@ class WorkspaceThemeGoldenTest {
     fun seeded_dark() =
         captureGolden("WorkspaceTheme", "seeded", GoldenMode.DARK, heightDp = 900, content = seededSettingsScreen(dark = true))
 
-    // --- Toolbar literal vs. derived: same seed, same workspaceColorArgb, differ ONLY in --------
-    // --- deriveToolbarFromTheme -------------------------------------------------------------------
+    // --- Toolbar derived from the seeded theme ----------------------------------------------------
 
     // Same drawables ReadingToolbarGoldenTest uses (main_bible_view.xml's toolbarLayout buttons).
     @Composable
@@ -140,18 +136,14 @@ class WorkspaceThemeGoldenTest {
         searchable = true,
         speakable = false,
         speakStopped = true,
-        workspaceColorArgb = seed,
     )
 
-    // Both toolbar captures render inside the SAME seeded AbTheme (light, seed) and the SAME
-    // workspaceColorArgb -- the only difference is deriveToolbarFromTheme, so the pair is a clean
-    // literal-vs-derived comparison (§6): literal takes workspaceColorArgb directly via
-    // readingToolbarContainerArgb, derived takes MaterialTheme.colorScheme.primaryContainer /
-    // onPrimaryContainer from this same seeded scheme.
-    private fun toolbarScreen(derive: Boolean): @Composable () -> Unit = {
+    // The toolbar takes MaterialTheme.colorScheme.primaryContainer / onPrimaryContainer from the
+    // seeded scheme (light, seed).
+    private fun toolbarScreen(): @Composable () -> Unit = {
         AbTheme(seedArgb = seed, darkTheme = false, disableAnimations = true) {
             ReadingToolbar(
-                state = toolbarState.copy(deriveToolbarFromTheme = derive),
+                state = toolbarState,
                 icons = icons(),
                 callbacks = noopCallbacks,
             )
@@ -160,27 +152,18 @@ class WorkspaceThemeGoldenTest {
 
     @Test
     @Config(sdk = [TEST_SDK], application = android.app.Application::class, qualifiers = "land")
-    fun toolbar_literal() =
-        captureGolden("WorkspaceTheme", "toolbar_literal", EDGE_MODE, content = toolbarScreen(derive = false))
-
-    @Test
-    @Config(sdk = [TEST_SDK], application = android.app.Application::class, qualifiers = "land")
     fun toolbar_derived() =
-        captureGolden("WorkspaceTheme", "toolbar_derived", EDGE_MODE, content = toolbarScreen(derive = true))
+        captureGolden("WorkspaceTheme", "toolbar_derived", EDGE_MODE, content = toolbarScreen())
 
-    // --- Derived toolbar with NO workspace colour at all (follow-up: derived became the default, --
-    // --- 2026-08-01 commit 6aedac195) -------------------------------------------------------------
+    // --- Toolbar with NO workspace colour at all -------------------------------------------------------------
 
-    // No seedArgb (AbTheme renders the built-in "Ink on paper" default scheme) AND no workspaceColorArgb.
-    // The derived bar uses the default theme's paper primaryContainer.
-    // Same base toolbarState as
-    // toolbar_derived/toolbar_literal (only workspaceColorArgb and deriveToolbarFromTheme differ), so
-    // this is a clean "seed present vs. absent" comparison against toolbar_derived, not a
-    // simultaneous change of pageTitle/documentTitle/etc.
+    // No seedArgb: AbTheme renders the built-in "Ink on paper" default scheme, so the bar uses its paper
+    // primaryContainer. Same toolbarState as toolbar_derived (only the seed differs), so this is a clean
+    // "seed present vs. absent" comparison.
     private fun toolbarNoColorScreen(dark: Boolean): @Composable () -> Unit = {
         AbTheme(seedArgb = null, darkTheme = dark, disableAnimations = true) {
             ReadingToolbar(
-                state = toolbarState.copy(workspaceColorArgb = null, deriveToolbarFromTheme = true),
+                state = toolbarState,
                 icons = icons(),
                 callbacks = noopCallbacks,
             )
@@ -196,4 +179,26 @@ class WorkspaceThemeGoldenTest {
     @Config(sdk = [TEST_SDK], application = android.app.Application::class, qualifiers = "land")
     fun toolbar_derived_nocolor_dark() =
         captureGolden("WorkspaceTheme", "toolbar_derived_nocolor", GoldenMode.DARK, content = toolbarNoColorScreen(dark = true))
+
+    // --- Exact workspace colour (#4260): a white seed with the setting on ------------------------------
+
+    private fun toolbarExactWhiteScreen(dark: Boolean): @Composable () -> Unit = {
+        AbTheme(seedArgb = 0xFFFFFFFF.toInt(), darkTheme = dark, disableAnimations = true, exactWorkspaceColor = true) {
+            ReadingToolbar(
+                state = toolbarState,
+                icons = icons(),
+                callbacks = noopCallbacks,
+            )
+        }
+    }
+
+    @Test
+    @Config(sdk = [TEST_SDK], application = android.app.Application::class, qualifiers = "land")
+    fun toolbar_exact_white_light() =
+        captureGolden("WorkspaceTheme", "toolbar_exact_white", EDGE_MODE, content = toolbarExactWhiteScreen(dark = false))
+
+    @Test
+    @Config(sdk = [TEST_SDK], application = android.app.Application::class, qualifiers = "land")
+    fun toolbar_exact_white_dark() =
+        captureGolden("WorkspaceTheme", "toolbar_exact_white", GoldenMode.DARK, content = toolbarExactWhiteScreen(dark = true))
 }

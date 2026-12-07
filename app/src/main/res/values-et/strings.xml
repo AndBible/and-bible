@@ -2,6 +2,14 @@
 <resources>
   <string name="desktop_webview2_startup_error">AndBible ei saanud WebView2 käivitada, mida on vaja piiblitekstide kuvamiseks. Paigalda või paranda Microsoft Edge WebView2 Evergreen Runtime siit:\n%1$s\n\nÜksikasjad on logifailis:\n%2$s</string>
   <string name="desktop_webview2_graphics_error">AndBible vajab piiblitekstide kuvamiseks WebView2-ga Direct3D graafikat. Praegune graafikarenderdaja on %1$s. Kontrolli graafikadraiverit ja Direct3D tuge.\n\nÜksikasjad on logifailis:\n%2$s</string>
+  <string name="desktop_webview2_no_direct3d_adapter">AndBible vajab Piibli teksti kuvamiseks WebView2 abil Direct3D 12 graafikat, kuid ükski selle arvuti graafikaadapter ei sobi selleks: %1$s. Uuem graafikadraiver võib aidata.\n\nTäpsem teave on logifailis:\n%2$s</string>
+  <string name="desktop_ui_scale_title">Kasutajaliidese mõõtkava</string>
+  <string name="desktop_ui_scale_percent">%d%%</string>
+  <string name="desktop_ui_scale_current_value">Praegune väärtus: %s</string>
+  <string name="desktop_ui_scale_effective">%1$d%% (see seanss: %2$d%%)</string>
+  <string name="desktop_ui_scale_overridden">%d%% (selles seansis kirjutatud üle)</string>
+  <string name="desktop_ui_scale_overridden_effective">%1$d%% (selles seansis kirjutatud üle: %2$d%%)</string>
+  <string name="desktop_ui_scale_summary">Kohanda kasutajaliidese automaatset mõõtkava. Vajalik on taaskäivitus. Piibli teksti suurust seadistatakse eraldi.</string>
   <string name="desktop_update_setting_title">Otsi uuendusi</string>
   <string name="desktop_update_interval_daily">Iga päev</string>
   <string name="desktop_update_interval_weekly">Iga nädal</string>
@@ -17,6 +25,7 @@
   <string name="desktop_update_available_title">Saadaval on uus versioon</string>
   <string name="desktop_update_available_message">Saadaval on AndBible %1$s. Sul on %2$s.</string>
   <string name="desktop_update_download">Lae alla</string>
+  <string name="desktop_update_whats_new">Mis on uut</string>
   <string name="desktop_update_snooze_day">Tuleta meelde homme</string>
   <string name="desktop_update_snooze_week">Tuleta meelde nädala pärast</string>
   <string name="desktop_update_snooze_month">Tuleta meelde kuu aja pärast</string>
@@ -163,6 +172,8 @@
   <string name="prefs_display_color_mode_summary">Vali, kuidas värve kuvatakse. Monokroomne režiim kasutab ainult musta ja valget, e-tindi ekraanidele; esiletõstetud järjehoidjad kuvatakse paksus kirjas. Värviline e-tint näeb välja nagu Monokroomne, kuid säilitab järjehoidjate esiletõstu- ja allajoonimisvärvid — värvilistele e-tindi ekraanidele.</string>
   <string name="prefs_use_system_colors_title">Kasuta süsteemivärve (Material You)</string>
   <string name="prefs_use_system_colors_summary">Järgi taustapildi värve. Tööruumi värv ja e-tindi värvirežiimid on endiselt ülimuslikud.</string>
+  <string name="prefs_exact_workspace_color_title">Kasuta töölaua täpset värvi</string>
+  <string name="prefs_exact_workspace_color_summary">Lugemise tööriistariba ja aktiivse akna nupud näitavad sinu töölaua värvi täpselt nii, nagu valisid, mitte sellest tuletatud pehmemat tooni.</string>
   <string name="prefs_display_color_mode_normal">Tavaline</string>
   <string name="prefs_display_color_mode_bw">Must-valge</string>
   <string name="prefs_display_color_mode_monochrome">Ühevärviline</string>
@@ -400,6 +411,7 @@
   <string name="chooce_language_hint">Keel</string>
   <string name="one_more_back_press">Vajuta veel tagasi et rakendus sulgeda</string>
   <string name="document_filter_results">%d dokumenti</string>
+  <string name="document_not_in_any_repository">%1$s ei ole üheski hoidlas. Seda tuleb ehk käsitsi paigaldada või proovi dokumentide sünkroonimist.</string>
   <string name="activity_show_all">Näita kõiki (%1$d)</string>
   <string name="activity_failed_badge">%1$d ebaõnnestus</string>
   <string name="activity_attention_badge">%1$d vajab tähelepanu</string>
@@ -568,12 +580,14 @@ Wholesome Words\'i (http://www.wholesomewords.org) lahkusest juurdepääsuluba t
   <string name="conf_change_chapter">Peatüki muudatused</string>
   <string name="conf_change_title">Pealkirjad</string>
   <string name="conf_speak_footnotes">Allmärkused</string>
+  <string name="speak_links">Loe ette lingid ja Piibli viited</string>
   <string name="conf_speak_sleep_timer">Määra unetaimer</string>
   <string name="sleep_timer_title">Unetaimer minutites</string>
   <string name="sleep_timer_set">Määra unetaimer. Taimer on määratud %d minuti peale</string>
   <string name="sleep_timer_started">Unetaimer on käivitatud - %d minutit</string>
   <string name="sleep_timer_active_at">Unetaimer: %s minutit järgi.</string>
   <string name="speak_next">Järgmine</string>
+  <string name="speak_close_bar">Sulge kõneriba</string>
   <string name="speak_previous">Eelmine</string>
   <string name="widget_play">Esita</string>
   <string name="widget_toggle_sleep_timer">Unetaimeri lülitamine</string>
@@ -1020,7 +1034,6 @@ Wholesome Words\'i (http://www.wholesomewords.org) lahkusest juurdepääsuluba t
   <string name="prefs_experimental_features_summary">Vali, milliseid eksperimentaalseid funktsioone lubada. Need funktsioonid on veel arendamisel ja võivad muutuda või eemaldatakse</string>
   <string name="experimental_feature_bookmark_edit_actions">Järjehoidja muutmise toimingud</string>
   <string name="experimental_feature_add_paragraph_break">Lisa lõigu vahe järjehoidja</string>
-  <string name="experimental_feature_toolbar_literal_color">Kasuta lugemise tööriistaribal tööala täpset värvi (teemavärvi asemel)</string>
   <string name="raw_llm_log_title">AI toorlogi</string>
   <string name="raw_llm_log_empty">Toorlogide andmed puuduvad</string>
   <string name="raw_llm_log_copied">Logi kopeeriti lõikelauale</string>
@@ -1234,6 +1247,9 @@ Positiivsed ja põhjalikud arvustused aitavad väga palju AndBibel\'i avatud lä
   <string name="strongs_hidden_links">Peidetud lingid</string>
   <string name="verse_tip">Osalise värsi või mitme värsi valimiseks kasuta pikka vajutust</string>
   <string name="labels_search_hint">Otsing</string>
+  <string name="label_assign_edit_labels">Muuda silte</string>
+  <string name="label_assign_filter_favourites">Lemmikud</string>
+  <string name="label_assign_filter_auto_assign">Automaatne määramine</string>
   <string name="search_mode_name_start">Nimi (algusest)</string>
   <string name="search_mode_name_contains">Nimi (sisaldab)</string>
   <string name="search_mode_content">Sisu</string>
@@ -1325,6 +1341,7 @@ Enne rakendusse sisenemist näidatakse kalkulaatori ekraani.</string>
   <string name="google_drive_signin_incomplete">Sisselogimist ei lõpetatud. Võid selle vahelehe sulgeda ja AndBiblesse naasta.</string>
   <string name="google_drive_signin_done">Sisse logitud. Võid selle vahelehe sulgeda ja AndBiblesse naasta.</string>
   <string name="google_drive_signin_required">Sinu Google Drive\'i sisselogimine on aegunud või tühistatud. Sünkroonimise jätkamiseks logi uuesti sisse.</string>
+  <string name="google_drive_no_account">Google\'i kontot ei saanud Google Drive\'i sünkroonimiseks kasutada. Veendu, et selles seadmes on Google\'i konto lisatud (seadme seadetes), seejärel logi sünkroonimise seadetes uuesti sisse ja vali see konto.</string>
   <string name="google_drive_signin_interrupted">Google\'i sisselogimine katkes. Proovi uuesti.</string>
   <string name="adapters_next_cloud">Nextcloud</string>
   <string name="adapters_webdav">WebDAV</string>
@@ -1377,6 +1394,8 @@ Enne rakendusse sisenemist näidatakse kalkulaatori ekraani.</string>
   <string name="prefs_in_window_gen_bookmark_modal_buttons_title">Ühe puudutuse toimingud (muu)</string>
   <string name="prefs_in_window_bookmark_modal_buttons_description">Kui teksti puudutatakse, kuvatakse ühe puudutuse toimingute aken. Milliseid toimingusnuppe peaks näitama?</string>
   <string name="processing_epub">Töötlen EPUB faili: %s</string>
+  <string name="epub_no_readable_chapters">Failis “%s” ei leitud loetavaid peatükke</string>
+  <string name="epub_no_readable_chapters_help">Proovi importida selle EPUB-i mõni teine koopia või kontrolli, kas see sisaldab loetavaid peatükke.</string>
   <string name="buy_development">Aita rahastada arendust</string>
   <string name="buy_development2">Toeta projekti</string>
   <string name="dont_show">
@@ -2192,6 +2211,7 @@ Enne rakendusse sisenemist näidatakse kalkulaatori ekraani.</string>
   <string name="user_guide_page_customisation_module_creation">Moodulite loomine</string>
   <string name="user_guide_page_faq">Korduma kippuvad küsimused</string>
   <string name="user_guide_page_support">Tugi</string>
+  <string name="user_guide_page_contribute">Anna oma panus</string>
   <string name="tutorial_title_whats_new_6_0">AndBible 6.0 uuendused</string>
   <string name="tutorial_title_01_getting_started">Alustamine: paigaldamine ja esimesed piiblid</string>
   <string name="tutorial_title_02_finding_your_way">Rakendusega tutvumine</string>

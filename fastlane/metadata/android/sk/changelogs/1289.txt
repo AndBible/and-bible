@@ -1,0 +1,10 @@
+AndBible 6.0: štúdium Biblie na telefóne, tablete a počítači, teraz aj vo Windows a Linuxe.
+
+• Obnovené rozhranie pre všetky platformy
+• Synchronizácia záložiek, poznámok, StudyPads, plánov: Google Drive, Nextcloud, WebDAV, iCloud Drive
+• Vyhľadávanie z titulného panela, výsledky nad textom
+• Widgety: verš dňa a Predčítanie
+• Vyhľadávanie v nastaveniach, zoznam aktivít
+• Nové videá a príručka
+
+Chyby alebo nápady: Menu → Spätná väzba / nahlásenie chyby.

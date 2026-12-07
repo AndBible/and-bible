@@ -44,8 +44,7 @@ import androidx.compose.ui.unit.dp
  *
  * What deliberately does NOT change: the menu's CONTAINER colour (M3's `surfaceContainer` plus
  * tonal elevation). A popup is a surface of its own, so it is meant to differ from the bar that
- * opened it; the reading toolbar in particular computes literal workspace-derived colours outside
- * the colour scheme (`ReadingToolbar.kt:309-346`) that no scheme token could match anyway.
+ * opened it (the reading toolbar uses `primaryContainer`, which a menu surface deliberately does not).
  * Disabled colours are left at M3's defaults so a disabled row still reads as disabled.
  *
  * Not `@ReadOnlyComposable`: `MenuDefaults.itemColors` in the resolved Material3 version is not

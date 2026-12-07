@@ -2,6 +2,14 @@
 <resources>
   <string name="desktop_webview2_startup_error">AndBible tidak dapat memulai WebView2, yang diperlukan untuk menampilkan teks Alkitab. Pasang atau perbaiki Microsoft Edge WebView2 Evergreen Runtime dari:\n%1$s\n\nRincian ada di berkas log:\n%2$s</string>
   <string name="desktop_webview2_graphics_error">AndBible memerlukan grafis Direct3D untuk menampilkan teks Alkitab dengan WebView2. Perender grafis saat ini adalah %1$s. Periksa driver grafis dan dukungan Direct3D Anda.\n\nRincian ada di berkas log:\n%2$s</string>
+  <string name="desktop_webview2_no_direct3d_adapter">AndBible memerlukan grafis Direct3D 12 untuk menampilkan teks Alkitab dengan WebView2, tetapi tidak ada adaptor grafis di komputer ini yang dapat digunakan: %1$s. Driver grafis yang lebih baru mungkin membantu.\n\nRincian ada di berkas log:\n%2$s</string>
+  <string name="desktop_ui_scale_title">Skala UI</string>
+  <string name="desktop_ui_scale_percent">%d%%</string>
+  <string name="desktop_ui_scale_current_value">Nilai saat ini: %s</string>
+  <string name="desktop_ui_scale_effective">%1$d%% (sesi ini: %2$d%%)</string>
+  <string name="desktop_ui_scale_overridden">%d%% (diganti untuk sesi ini)</string>
+  <string name="desktop_ui_scale_overridden_effective">%1$d%% (diganti untuk sesi ini: %2$d%%)</string>
+  <string name="desktop_ui_scale_summary">Atur skala antarmuka otomatis. Perlu mulai ulang. Ukuran teks Alkitab diatur terpisah.</string>
   <string name="desktop_update_setting_title">Periksa pembaruan</string>
   <string name="desktop_update_interval_daily">Harian</string>
   <string name="desktop_update_interval_weekly">Mingguan</string>
@@ -17,6 +25,7 @@
   <string name="desktop_update_available_title">Versi baru tersedia</string>
   <string name="desktop_update_available_message">AndBible %1$s tersedia. Anda memakai %2$s.</string>
   <string name="desktop_update_download">Unduh</string>
+  <string name="desktop_update_whats_new">Yang baru</string>
   <string name="desktop_update_snooze_day">Ingatkan saya besok</string>
   <string name="desktop_update_snooze_week">Ingatkan saya seminggu lagi</string>
   <string name="desktop_update_snooze_month">Ingatkan saya sebulan lagi</string>
@@ -161,6 +170,8 @@
   <string name="prefs_display_color_mode_summary">Pilih cara warna ditampilkan. Monokrom hanya menggunakan hitam dan putih, untuk layar e-ink; markah yang disorot ditampilkan dengan huruf tebal. Warna e-ink terlihat seperti Monokrom tetapi mempertahankan warna sorotan dan garis bawah markah — untuk layar e-ink berwarna.</string>
   <string name="prefs_use_system_colors_title">Gunakan warna sistem (Material You)</string>
   <string name="prefs_use_system_colors_summary">Ikuti warna wallpaper Anda. Warna ruang kerja dan mode warna e-ink tetap diutamakan.</string>
+  <string name="prefs_exact_workspace_color_title">Gunakan warna ruang kerja yang persis</string>
+  <string name="prefs_exact_workspace_color_summary">Bilah alat membaca dan tombol jendela aktif menampilkan warna ruang kerja Anda persis seperti yang dipilih, bukan warna lebih lembut yang diturunkan darinya.</string>
   <string name="prefs_display_color_mode_normal">Normal</string>
   <string name="prefs_display_color_mode_bw">Hitam &amp; putih</string>
   <string name="prefs_display_color_mode_monochrome">Monokrom</string>
@@ -398,6 +409,7 @@
   <string name="chooce_language_hint">Bahasa</string>
   <string name="one_more_back_press">Tekan kembali lagi untuk menutup aplikasi</string>
   <string name="document_filter_results">%d dokumen</string>
+  <string name="document_not_in_any_repository">%1$s tidak ada di repositori mana pun. Mungkin perlu dipasang secara manual, atau coba Sinkronisasi dokumen.</string>
   <string name="activity_show_all">Tampilkan semua (%1$d)</string>
   <string name="activity_failed_badge">%1$d gagal</string>
   <string name="activity_attention_badge">%1$d perlu perhatian</string>
@@ -568,12 +580,14 @@
   <string name="conf_change_chapter">Perubahan pasal</string>
   <string name="conf_change_title">Judul</string>
   <string name="conf_speak_footnotes">Catatan kaki</string>
+  <string name="speak_links">Bacakan tautan dan referensi Alkitab</string>
   <string name="conf_speak_sleep_timer">Atur waktu tidur</string>
   <string name="sleep_timer_title">Waktu tidur dalam menit</string>
   <string name="sleep_timer_set">Atur waktu tidur. Atur waktu: %d minutes</string>
   <string name="sleep_timer_started">Waktu tidur dimulai, %d menit</string>
   <string name="sleep_timer_active_at">Waktu tidur: tinggal %s menit</string>
   <string name="speak_next">Berikut</string>
+  <string name="speak_close_bar">Tutup bilah bicara</string>
   <string name="speak_previous">Sebelum</string>
   <string name="widget_play">Putar</string>
   <string name="widget_toggle_sleep_timer">Aktivasi waktu tidur</string>
@@ -1021,7 +1035,6 @@ Menu konteks Pengaturan Penanda Buku memungkinkan penanda buku untuk dikelompokk
   <string name="prefs_experimental_features_summary">Pilih fitur eksperimental yang akan diaktifkan. Fitur-fitur ini masih dalam pengembangan dan mungkin berubah atau dihapus</string>
   <string name="experimental_feature_bookmark_edit_actions">Tindakan edit penanda buku</string>
   <string name="experimental_feature_add_paragraph_break">Tambah penanda buku jeda paragraf</string>
-  <string name="experimental_feature_toolbar_literal_color">Gunakan warna ruang kerja apa adanya untuk bilah alat bacaan (bukan warna tema)</string>
   <string name="raw_llm_log_title">Log LLM Mentah</string>
   <string name="raw_llm_log_empty">Tidak ada data log mentah yang tersedia</string>
   <string name="raw_llm_log_copied">Log disalin ke clipboard</string>
@@ -1216,6 +1229,9 @@ Menu konteks Pengaturan Penanda Buku memungkinkan penanda buku untuk dikelompokk
   <string name="strongs_hidden_links">Tautan Tersembunyi</string>
   <string name="verse_tip">Untuk memilih sebagian atau banyak ayat, Anda dapat menekan lama teks Alkitab</string>
   <string name="labels_search_hint">Pencarian</string>
+  <string name="label_assign_edit_labels">Edit label</string>
+  <string name="label_assign_filter_favourites">Favorit</string>
+  <string name="label_assign_filter_auto_assign">Tetapkan otomatis</string>
   <string name="search_mode_name_start">Nama (dari awal)</string>
   <string name="search_mode_name_contains">Nama (mengandung)</string>
   <string name="search_mode_content">Konten</string>
@@ -1306,6 +1322,7 @@ Menu konteks Pengaturan Penanda Buku memungkinkan penanda buku untuk dikelompokk
   <string name="google_drive_signin_incomplete">Proses masuk tidak selesai. Anda dapat menutup tab ini dan kembali ke AndBible.</string>
   <string name="google_drive_signin_done">Berhasil masuk. Anda dapat menutup tab ini dan kembali ke AndBible.</string>
   <string name="google_drive_signin_required">Akses masuk Google Drive Anda telah kedaluwarsa atau dicabut. Masuk lagi untuk melanjutkan sinkronisasi.</string>
+  <string name="google_drive_no_account">Akun Google tidak dapat digunakan untuk sinkronisasi Google Drive. Pastikan akun Google sudah ditambahkan di perangkat ini (di pengaturan perangkat), lalu masuk lagi di pengaturan sinkronisasi dan pilih akun tersebut.</string>
   <string name="google_drive_signin_interrupted">Proses masuk Google terhenti. Coba lagi.</string>
   <string name="adapters_next_cloud">Nextcloud</string>
   <string name="adapters_webdav">WebDAV</string>
@@ -1357,6 +1374,8 @@ Menu konteks Pengaturan Penanda Buku memungkinkan penanda buku untuk dikelompokk
   <string name="prefs_in_window_gen_bookmark_modal_buttons_title">Tindakan satu ketuk (Lainnya)</string>
   <string name="prefs_in_window_bookmark_modal_buttons_description">Saat teks diketuk, jendela tindakan satu ketuk ditampilkan. Tombol tindakan mana yang harus ditampilkan?</string>
   <string name="processing_epub">Memproses EPUB: %s</string>
+  <string name="epub_no_readable_chapters">Tidak ditemukan pasal yang dapat dibaca di “%s”</string>
+  <string name="epub_no_readable_chapters_help">Coba impor salinan EPUB ini yang lain, atau periksa apakah berisi pasal yang dapat dibaca.</string>
   <string name="buy_development">Beli pekerjaan pengembangan</string>
   <string name="buy_development2">Dukung proyek</string>
   <string name="dont_show">Jangan tampilkan pesan ini lagi</string>
@@ -2167,6 +2186,7 @@ Menu konteks Pengaturan Penanda Buku memungkinkan penanda buku untuk dikelompokk
   <string name="user_guide_page_customisation_module_creation">Pembuatan modul</string>
   <string name="user_guide_page_faq">Pertanyaan umum</string>
   <string name="user_guide_page_support">Dukungan</string>
+  <string name="user_guide_page_contribute">Berkontribusi</string>
   <string name="tutorial_title_whats_new_6_0">Yang baru di AndBible 6.0</string>
   <string name="tutorial_title_01_getting_started">Memulai: instalasi dan Alkitab pertama</string>
   <string name="tutorial_title_02_finding_your_way">Mengenal aplikasi</string>

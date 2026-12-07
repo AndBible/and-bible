@@ -1,4 +1,5 @@
-"""Contact sheets for the maintainer's look review: every framed image of a platform on one PNG."""
+"""Contact sheets for the maintainer's look review: every framed image of a platform on one JPEG, on the
+tutorial videos' paper ground (style/style.yaml)."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -14,7 +15,7 @@ MAX_WIDTH = 2400
 TILE_HEIGHT = 520
 GAP = 24
 LABEL_HEIGHT = 40
-BACKGROUND = (232, 232, 232)
+JPEG_QUALITY = 85  # a review sheet, not a store image: small enough to copy into status notes
 
 
 @dataclass(frozen=True)
@@ -45,8 +46,23 @@ def _font(size: int) -> ImageFont.ImageFont:
         return ImageFont.load_default()
 
 
+def _fit_font(text: str, width: int, size: int = 22, smallest: int = 12) -> ImageFont.ImageFont:
+    """The largest default font up to `size` whose rendering of `text` fits `width` (a narrow phone tile)."""
+    font = _font(size)
+    while size > smallest and font.getlength(text) > width:
+        size -= 1
+        font = _font(size)
+    return font
+
+
+def _colours() -> tuple[tuple[int, int, int], tuple[int, int, int]]:
+    from .frame import _rgb, style_dir, style_tokens
+    contact = style_tokens(style_dir())["contact"]
+    return _rgb(contact["ground"]), _rgb(contact["label"])
+
+
 def _render(tiles: list[Tile], out: Path) -> Path:
-    font = _font(22)
+    ground, label = _colours()
     placed, x, y, row_h = [], GAP, GAP, 0
     for tile in tiles:
         with Image.open(tile.path) as src:
@@ -59,28 +75,29 @@ def _render(tiles: list[Tile], out: Path) -> Path:
         x += img.width + GAP
         row_h = max(row_h, img.height)
     height = y + row_h + LABEL_HEIGHT + GAP
-    sheet = Image.new("RGB", (MAX_WIDTH, height), BACKGROUND)
+    sheet = Image.new("RGB", (MAX_WIDTH, height), ground)
     draw = ImageDraw.Draw(sheet)
     for tile, img, px, py in placed:
         sheet.paste(img, (px, py))
-        draw.text((px, py + img.height + 8), tile.label, fill=(40, 40, 40), font=font)
+        font = _fit_font(tile.label, img.width + GAP - 4)
+        draw.text((px, py + img.height + 8), tile.label, fill=label, font=font)
     out.parent.mkdir(parents=True, exist_ok=True)
-    sheet.save(out)
+    sheet.save(out, "JPEG", quality=JPEG_QUALITY, optimize=True)
     return out
 
 
 def contact_sheet(lang: str, out: Path, work_root: Path | None = None, targets: list[str] | None = None,
                   shots: list[Shot] | None = None) -> list[Path]:
-    """One `contact-<platform>.png` in `out` per platform that has framed images; returns the files."""
+    """One `contact-<platform>.jpg` in `out` per platform that has framed images; returns the files."""
     if shots is None:
         from .pipeline import submodule_dir
         shots = load_manifest(submodule_dir() / "shots.yaml")
     tiles = contact_tiles(lang, Path(work_root) if work_root else default_work_root(), shots, targets)
-    return [_render(t, Path(out) / f"contact-{platform}.png") for platform, t in tiles.items() if t]
+    return [_render(t, Path(out) / f"contact-{platform}.jpg") for platform, t in tiles.items() if t]
 
 
 def register(sub) -> None:
-    p = sub.add_parser("contact", help="contact sheets (one PNG per platform) of a language's framed images")
+    p = sub.add_parser("contact", help="contact sheets (one JPEG per platform) of a language's framed images")
     p.add_argument("--lang", required=True)
     p.add_argument("--out", help="folder (default store-screenshots/review/<lang>/)")
     p.set_defaults(handler=cmd_contact)

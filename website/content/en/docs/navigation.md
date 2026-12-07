@@ -40,11 +40,10 @@ in the header of the *Book Chooser* sheet:
 > - **Alphabetical Order:** Enabling this option will display the books in
 >     alphabetical order. (Starting with numbers - i.e. 1 Chronicles)
 > - **Order books horizontally:** Enabling this option will list the books from
->     left to right then from top to bottom. When disabled in portrait orientation,
->     ungrouped book, chapter and verse grids fill each column from top to bottom
->     before moving to the next column. An incomplete final column leaves empty
->     cells below its last item; for example, John's 21 chapters place 1-5 in the
->     first column and 21 at the top of the fifth column.
+>     left to right then from top to bottom. When disabled, in any orientation, the
+>     grids fill each column from top to bottom before moving to the next column. An incomplete final column leaves empty
+>     cells below its last item; for example, in portrait John's 21 chapters place
+>     1-5 in the first column and 21 at the top of the fifth column.
 > - **Group books by category:** Enabling this option will automatically enable
 >     the *Order books horizontally* setting but will additionally group books by
 >     their category (i.e. Law, History, Poetry, Prophets, etc.)
@@ -103,7 +102,7 @@ The toolbar at the top of the reading screen has these parts, from left to right
     - **Speak**: shows the speak bar. It is shown when the document can be spoken and speech is
         stopped. Long-press it to open the speak settings. See [Speak](speak.md).
     - **Workspaces**: opens the workspace selector.
-- **More options (⋮)** is always shown. Its menu has *Fullscreen*, *Night mode* (see
+- **More options (⋮)** is always shown. Its menu has *Fullscreen*, *Night mode* (only when night mode switching is *Manual*, see
     [Appearance and settings](look_and_feel.md)), *Workspaces*, *Tilt to scroll* (on devices with a motion sensor, so not on Windows and Linux), *Reversed split
     mode* (when several windows are open), *Window pinning*, *Label settings*, *AI Actions*
     (when an AI provider is set up), *Sync now* (when sync is set up; with the [activity section](#background-activity) on, as it is by default, it is the first row there instead of here), the text options you used
@@ -313,7 +312,7 @@ work while a native text field of the app (for example the search field) has foc
 | **Ctrl+H** or **Ctrl+Y** (**Cmd+Y** on macOS; on iOS only **Cmd+Y**; **Cmd+H** is taken by the system) | Open the *History* list; a focused text field keeps these keys (on Linux and Windows **Ctrl+Y** is redo there; the desktop app is not yet checked on macOS) | Desktop, iOS |
 | **Ctrl+,** (**Cmd+,** on iOS, from the reading screen only) | Open *Application preferences* | Desktop, iOS |
 | **Ctrl+S** (**Cmd+S** on macOS and iOS) | Run **Sync now**, or open *Device synchronization* settings if not set up; left to focused editors | Desktop, iOS |
-| **F11** | Toggle the reading fullscreen of the app (on iOS and Mac it does not toggle the Mac window's full screen; a Mac keyboard may need **Fn**+**F11**) | Desktop, iOS |
+| **F11** | Toggle the reading fullscreen of the app (in the desktop app the window itself also goes fullscreen; on iOS and Mac it does not toggle the Mac window's full screen; a Mac keyboard may need **Fn**+**F11**) | Desktop, iOS |
 | **Esc** | Go back, see [below](#esc-key-as-back) | All |
 | **Up / Down** | Scroll the text; while the search results list has focus they move its selection instead, and **Up** on the first result returns to the search field | All |
 | **Enter** in the search results | Open the highlighted result, or the first one when nothing is highlighted. On desktop the list takes the focus when results appear; elsewhere it does so when you used the keyboard | All |
@@ -395,6 +394,9 @@ In the desktop app, double-click does not toggle fullscreen and the double-tap
 setting is not shown. Choose **Fullscreen** in the top right three-dot menu (⋮) or press **F11**
 to toggle fullscreen. To exit, you can also click the exit-fullscreen button at
 the upper right or press **Esc**. When a dialog or page editor is open, close it first.
+In the desktop app, fullscreen also puts the window itself into fullscreen (no title bar or taskbar), and leaving
+fullscreen restores the window's previous size and position. On macOS this is not yet checked. The window stays fullscreen on other screens (for example settings) until you leave fullscreen. The
+*Fullscreen by scrolling* setting only hides the app's own bars while you scroll and does not change the window.
 
 On iPhone, iPad, and desktop, fullscreen hides the floating pane menu buttons so
 they do not overlap the exit-fullscreen button. Exit fullscreen to use the pane

@@ -87,6 +87,7 @@ class LlmModelServiceImpl : LlmModelService, KoinComponent {
     private val _models = MutableStateFlow<List<ModelVd>>(emptyList())
     override val models: StateFlow<List<ModelVd>> = _models.asStateFlow()
 
+    private val saveMutex = kotlinx.coroutines.sync.Mutex()
     private val refreshMutex = kotlinx.coroutines.sync.Mutex()
 
     init {
@@ -185,22 +186,34 @@ class LlmModelServiceImpl : LlmModelService, KoinComponent {
                 // Create — mirrors classic showAddModelDialog's OK handler. Auto-price a known
                 // model via LlmConfiguredModel.create (enum + dynamic pricing), else store the
                 // user-entered per-million prices.
-                val providerConfigId = IdType(providerId)
-                val orderNumber = modelDao.getByProvider(providerConfigId).size
-                val newModel = if (LlmPricing.isKnownModel(trimmedModelId)) {
-                    LlmConfiguredModel.create(providerConfigId, trimmedModelId, orderNumber)
-                } else {
-                    LlmConfiguredModel(
-                        id = canonicalLlmConfiguredModelId(providerConfigId, trimmedModelId),
-                        providerConfigId = providerConfigId,
-                        modelId = trimmedModelId,
-                        orderNumber = orderNumber,
-                        inputPricePerMillion = priceInput?.toDoubleOrNull() ?: 0.0,
-                        outputPricePerMillion = priceOutput?.toDoubleOrNull() ?: 0.0,
-                    )
+                // Serialised: a double-tap on Save starts two saves; without the lock both could pass
+                // the duplicate check below and the second insert would hit the UNIQUE index.
+                saveMutex.withLock {
+                    val providerConfigId = IdType(providerId)
+                    val configured = modelDao.getByProvider(providerConfigId)
+                    // (providerConfigId, modelId) is UNIQUE. Adding a pair that is already configured is a
+                    // no-op (#4273); this also covers legacy rows whose id is not the canonical one.
+                    val duplicate = configured.firstOrNull { it.modelId == trimmedModelId }
+                    if (duplicate != null) {
+                        applyDefault(duplicate.id, setDefault)
+                        return@withContext
+                    }
+                    val orderNumber = configured.size
+                    val newModel = if (LlmPricing.isKnownModel(trimmedModelId)) {
+                        LlmConfiguredModel.create(providerConfigId, trimmedModelId, orderNumber)
+                    } else {
+                        LlmConfiguredModel(
+                            id = canonicalLlmConfiguredModelId(providerConfigId, trimmedModelId),
+                            providerConfigId = providerConfigId,
+                            modelId = trimmedModelId,
+                            orderNumber = orderNumber,
+                            inputPricePerMillion = priceInput?.toDoubleOrNull() ?: 0.0,
+                            outputPricePerMillion = priceOutput?.toDoubleOrNull() ?: 0.0,
+                        )
+                    }
+                    modelDao.insert(newModel)
+                    applyDefault(newModel.id, setDefault)
                 }
-                modelDao.insert(newModel)
-                applyDefault(newModel.id, setDefault)
             } else {
                 // Edit — mirrors classic showEditModelDialog's OK handler (model id is fixed; only
                 // custom/unknown-pricing models have editable prices).

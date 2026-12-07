@@ -2,6 +2,14 @@
 <resources>
   <string name="desktop_webview2_startup_error">AndBible не вдалося запустити WebView2, який потрібен для показу тексту Біблії. Встановіть або відновіть Microsoft Edge WebView2 Evergreen Runtime за адресою:\n%1$s\n\nПодробиці в файлі журналу:\n%2$s</string>
   <string name="desktop_webview2_graphics_error">Для показу тексту Біблії через WebView2 AndBible потребує графіки Direct3D. Поточний графічний рендерер: %1$s. Перевірте графічний драйвер і підтримку Direct3D.\n\nПодробиці в файлі журналу:\n%2$s</string>
+  <string name="desktop_webview2_no_direct3d_adapter">AndBible потребує графіки Direct3D 12 для показу тексту Біблії через WebView2, але жоден із графічних адаптерів цього комп\'ютера не можна для цього використати: %1$s. Можливо, допоможе новіший графічний драйвер.\n\nПодробиці в файлі журналу:\n%2$s</string>
+  <string name="desktop_ui_scale_title">Масштаб інтерфейсу</string>
+  <string name="desktop_ui_scale_percent">%d%%</string>
+  <string name="desktop_ui_scale_current_value">Поточне значення: %s</string>
+  <string name="desktop_ui_scale_effective">%1$d%% (цей сеанс: %2$d%%)</string>
+  <string name="desktop_ui_scale_overridden">%d%% (перевизначено для цього сеансу)</string>
+  <string name="desktop_ui_scale_overridden_effective">%1$d%% (перевизначено для цього сеансу: %2$d%%)</string>
+  <string name="desktop_ui_scale_summary">Налаштуйте автоматичний масштаб інтерфейсу. Потрібен перезапуск. Розмір тексту Біблії налаштовується окремо.</string>
   <string name="desktop_update_setting_title">Перевіряти оновлення</string>
   <string name="desktop_update_interval_daily">Щодня</string>
   <string name="desktop_update_interval_weekly">Щотижня</string>
@@ -17,6 +25,7 @@
   <string name="desktop_update_available_title">Доступна нова версія</string>
   <string name="desktop_update_available_message">Доступний AndBible %1$s. У вас %2$s.</string>
   <string name="desktop_update_download">Завантажити</string>
+  <string name="desktop_update_whats_new">Що нового</string>
   <string name="desktop_update_snooze_day">Нагадати завтра</string>
   <string name="desktop_update_snooze_week">Нагадати через тиждень</string>
   <string name="desktop_update_snooze_month">Нагадати через місяць</string>
@@ -167,6 +176,8 @@
   <string name="prefs_display_color_mode_summary">Виберіть, як відображаються кольори. Монохромний режим використовує лише чорний і білий кольори, для екранів e-ink; закладки з виділенням показуються жирним. Кольоровий e-ink виглядає як Монохромний, але зберігає кольори виділення та підкреслення закладок — для кольорових екранів e-ink.</string>
   <string name="prefs_use_system_colors_title">Використовувати системні кольори (Material You)</string>
   <string name="prefs_use_system_colors_summary">Наслідувати кольори шпалер. Колір робочої області та кольорові режими для електронного паперу все одно мають вищий пріоритет.</string>
+  <string name="prefs_exact_workspace_color_title">Використовувати точний колір робочого простору</string>
+  <string name="prefs_exact_workspace_color_summary">Панель інструментів читання та кнопки активного вікна показують колір вашого робочого простору точно таким, як ви його обрали, а не м\'якшим відтінком, похідним від нього.</string>
   <string name="prefs_display_color_mode_normal">Звичайний</string>
   <string name="prefs_display_color_mode_bw">Чорно-білий</string>
   <string name="prefs_display_color_mode_monochrome">Монохромний</string>
@@ -405,6 +416,7 @@
   <string name="chooce_language_hint">Мова</string>
   <string name="one_more_back_press">Повторно натисніть назад, щоб закрити програму</string>
   <string name="document_filter_results">%d ресурсів</string>
+  <string name="document_not_in_any_repository">%1$s немає в жодному репозиторії. Можливо, його потрібно встановити вручну, або спробуйте синхронізацію документів.</string>
   <string name="activity_show_all">Показати все (%1$d)</string>
   <string name="activity_failed_badge">Невдало: %1$d</string>
   <string name="activity_attention_badge">Потребують уваги: %1$d</string>
@@ -583,12 +595,14 @@
   <string name="conf_change_chapter">Зміни розділу</string>
   <string name="conf_change_title">Заголовки</string>
   <string name="conf_speak_footnotes">Виноски</string>
+  <string name="speak_links">Читати посилання та біблійні посилання</string>
   <string name="conf_speak_sleep_timer">Установити таймер сну</string>
   <string name="sleep_timer_title">Час сну в хвилинах</string>
   <string name="sleep_timer_set">Установити таймер сну. Таймер встановлений: %d хвилин.</string>
   <string name="sleep_timer_started">Таймер сну запущений, %d хвилин</string>
   <string name="sleep_timer_active_at">Таймер сну: залишилось %s хвилин.</string>
   <string name="speak_next">Наступний</string>
+  <string name="speak_close_bar">Закрити панель озвучення</string>
   <string name="speak_previous">Попередній</string>
   <string name="widget_play">Відтворити</string>
   <string name="widget_toggle_sleep_timer">Переключити таймер сну</string>
@@ -1062,7 +1076,6 @@
   <string name="prefs_experimental_features_summary">Вибрати, які експериментальні функції увімкнути. Ці функції ще в розробці та можуть змінитися або бути видалені</string>
   <string name="experimental_feature_bookmark_edit_actions">Дії редагування закладок</string>
   <string name="experimental_feature_add_paragraph_break">Додати закладку розриву абзацу</string>
-  <string name="experimental_feature_toolbar_literal_color">Використовувати точний колір робочої області для панелі читання (замість кольору теми)</string>
   <string name="raw_llm_log_title">Журнал необробленого ШІ</string>
   <string name="raw_llm_log_empty">Немає даних необробленого журналу</string>
   <string name="raw_llm_log_copied">Журнал скопійовано до буфера обміну</string>
@@ -1279,6 +1292,9 @@
   <string name="strongs_hidden_links">Сховані посилання</string>
   <string name="verse_tip">Щоб вибрати часткові або багато віршів, довго натисніть текст Біблії</string>
   <string name="labels_search_hint">Пошук</string>
+  <string name="label_assign_edit_labels">Редагувати мітки</string>
+  <string name="label_assign_filter_favourites">Обрані</string>
+  <string name="label_assign_filter_auto_assign">Автопризначення</string>
   <string name="search_mode_name_start">Назва (з початку)</string>
   <string name="search_mode_name_contains">Назва (містить)</string>
   <string name="search_mode_content">Вміст</string>
@@ -1386,6 +1402,7 @@
   <string name="google_drive_signin_incomplete">Вхід не завершено. Ви можете закрити цю вкладку та повернутися до AndBible.</string>
   <string name="google_drive_signin_done">Вхід виконано. Ви можете закрити цю вкладку та повернутися до AndBible.</string>
   <string name="google_drive_signin_required">Термін дії вашого входу в Google Drive сплив або його було скасовано. Увійдіть знову, щоб продовжити синхронізацію.</string>
+  <string name="google_drive_no_account">Не вдалося використати обліковий запис Google для синхронізації з Google Drive. Переконайтеся, що на цьому пристрої додано обліковий запис Google (у налаштуваннях пристрою), потім увійдіть знову в налаштуваннях синхронізації та оберіть цей обліковий запис.</string>
   <string name="google_drive_signin_interrupted">Вхід у Google було перервано. Спробуйте ще раз.</string>
   <string name="adapters_next_cloud">Nextcloud</string>
   <string name="adapters_webdav">WebDAV</string>
@@ -1440,6 +1457,8 @@
   <string name="prefs_in_window_gen_bookmark_modal_buttons_title">Дії одним дотиком (інші)</string>
   <string name="prefs_in_window_bookmark_modal_buttons_description">Коли ви торкаєтеся тексту, відображається вікно дій одним дотиком. Які кнопки дій мають бути показані?</string>
   <string name="processing_epub">Обробка EPUB: %s</string>
+  <string name="epub_no_readable_chapters">У “%s” не знайдено читабельних розділів</string>
+  <string name="epub_no_readable_chapters_help">Спробуйте імпортувати іншу копію цього EPUB або перевірте, чи є в ньому читабельні розділи.</string>
   <string name="buy_development">Купити розробки</string>
   <string name="buy_development2">Підтримка проекту</string>
   <string name="dont_show">
@@ -2261,6 +2280,7 @@
   <string name="user_guide_page_customisation_module_creation">Створення модулів</string>
   <string name="user_guide_page_faq">Поширені запитання</string>
   <string name="user_guide_page_support">Підтримка</string>
+  <string name="user_guide_page_contribute">Долучитися</string>
   <string name="tutorial_title_whats_new_6_0">Що нового в AndBible 6.0</string>
   <string name="tutorial_title_01_getting_started">Початок роботи: встановлення та перші Біблії</string>
   <string name="tutorial_title_02_finding_your_way">Огляд інтерфейсу</string>

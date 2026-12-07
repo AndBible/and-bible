@@ -135,13 +135,16 @@ class AppSettingsServiceImplTest {
                 net.bible.sharedcore.settings.AppSettingsLabels.forTest(), onNavigate = {},
             )
             fun visible() = controller.state.value.items.single { it.key == key }.visible
-            assertTrue(visible())
+            // The discrete flavour is discrete whatever the preference says, so there the row never shows.
+            val flavourDiscrete = net.bible.service.common.BuildVariant.Appearance.isDiscrete
+            assertEquals(!flavourDiscrete, visible())
             service.setBool("discrete_mode", true)
             assertTrue(CommonUtils.isDiscrete)
             assertFalse(visible())
             assertEquals(setOf("example.org"), service.snapshot.value.trustedLinkDomains)
             service.setBool("discrete_mode", false)
-            assertTrue(visible())
+            assertEquals(!flavourDiscrete, visible())
+            assertEquals(setOf("example.org"), service.snapshot.value.trustedLinkDomains)
         } finally {
             job.cancel()
             prefs.edit().putBoolean("discrete_mode", original).commit()
@@ -197,6 +200,35 @@ class AppSettingsServiceImplTest {
         val service = AppSettingsServiceImpl(FakeDictionaryOptionsProvider(wordLookupDictOptions = abcOptions))
 
         assertEquals(setOf("A", "B", "C"), service.snapshot.value.enabledWordLookupDicts)
+    }
+
+    // --- (b2) Positive dictionary selections (#4253): the dialog snapshot restricts the stored set to installed options ---
+
+    private fun greekSnapshot(stored: Set<String>?): Set<String> {
+        if (stored != null) CommonUtils.settings.setStringSet("strongs_greek_dictionary", stored)
+        return AppSettingsServiceImpl(FakeDictionaryOptionsProvider(greekDictOptions = abcOptions)).snapshot.value.greekDicts
+    }
+
+    @Test fun dictionarySelection_storedSetNamingOnlyUninstalledIdsShowsAllOptionsChecked() {
+        assertEquals(setOf("A", "B", "C"), greekSnapshot(setOf("Deleted1", "Deleted2")))
+    }
+
+    @Test fun dictionarySelection_mixedStoredSetShowsTheIntersection() {
+        assertEquals(setOf("B"), greekSnapshot(setOf("B", "Deleted")))
+    }
+
+    @Test fun dictionarySelection_emptyStoredSetShowsAllOptions() {
+        assertEquals(setOf("A", "B", "C"), greekSnapshot(emptySet()))
+    }
+
+    @Test fun dictionarySelection_hebrewAndRobinsonUseTheSameRule() {
+        CommonUtils.settings.setStringSet("strongs_hebrew_dictionary", setOf("Deleted"))
+        CommonUtils.settings.setStringSet("robinson_greek_morphology", setOf("C", "Deleted"))
+        val snapshot = AppSettingsServiceImpl(
+            FakeDictionaryOptionsProvider(hebrewDictOptions = abcOptions, greekMorphOptions = abcOptions)
+        ).snapshot.value
+        assertEquals(setOf("A", "B", "C"), snapshot.hebrewDicts)
+        assertEquals(setOf("C"), snapshot.greekMorph)
     }
 
     // --- static-array-backed inverse prefs (bookmark modal buttons) exercise the same conversion

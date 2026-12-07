@@ -104,31 +104,6 @@ class ToolbarStateServiceImplTest {
     }
 
     @Test
-    fun toolbarReadsPortableExperimentalSettingsOnEachRefresh() {
-        val original = GlobalContext.get().get<net.bible.sharedcore.platform.AppSettings>()
-        var features = setOf(net.bible.sharedui.TOOLBAR_LITERAL_COLOR_FEATURE)
-        val fake = object : net.bible.sharedcore.platform.AppSettings by original {
-            override fun getStringSet(key: String, defValues: Set<String>): Set<String> =
-                if (key == "experimental_features") features else original.getStringSet(key, defValues)
-        }
-        org.koin.core.context.loadKoinModules(org.koin.dsl.module {
-            single<net.bible.sharedcore.platform.AppSettings> { fake }
-        })
-        try {
-            seedActivePageSilently(kjv, gen11)
-            service.refresh()
-            assertThat(service.toolbar.value.deriveToolbarFromTheme, equalTo(false))
-            features = emptySet()
-            service.refresh()
-            assertThat(service.toolbar.value.deriveToolbarFromTheme, equalTo(true))
-        } finally {
-            org.koin.core.context.loadKoinModules(org.koin.dsl.module {
-                single<net.bible.sharedcore.platform.AppSettings> { original }
-            })
-        }
-    }
-
-    @Test
     fun toolbarStartsEmpty() {
         assertThat(service.toolbar.value, equalTo(ToolbarState.EMPTY))
     }
@@ -254,51 +229,6 @@ class ToolbarStateServiceImplTest {
         val after = service.toolbar.value
         assertThat(after.documentTitle, equalTo(kjv.name))
         assertThat(after.documentTitle, not(equalTo(before.documentTitle)))
-    }
-
-    @Test
-    fun snapshotCarriesTheWorkspaceColour() {
-        seedActivePageSilently(PassageTestData.ESV, PassageTestData.PS_139_2)
-        windowRepository.workspaceSettings.workspaceColor = 0xFF1B5E20.toInt()
-        service.refresh()
-        assertThat(service.toolbar.value.workspaceColorArgb, equalTo(0xFF1B5E20.toInt()))
-    }
-
-    @Test
-    fun snapshotCarriesNullWhenTheWorkspaceHasNoColour() {
-        seedActivePageSilently(PassageTestData.ESV, PassageTestData.PS_139_2)
-        windowRepository.workspaceSettings.workspaceColor = null
-        service.refresh()
-        assertThat(service.toolbar.value.workspaceColorArgb, equalTo(null))
-    }
-
-    @Test
-    fun workspaceColorChangedEvent_rebuildsSnapshotWithTheNewColour() {
-        seedActivePageSilently(PassageTestData.ESV, PassageTestData.PS_139_2)
-        service.refresh()
-        val before = service.toolbar.value.workspaceColorArgb
-
-        val green = 0xFF1B5E20.toInt()
-        windowRepository.workspaceSettings.workspaceColor = green
-        // No passage/verse/window/speak/sync event happens here — this is exactly the situation the
-        // maintainer hit: the colour is written by a settings screen and nothing else moves.
-        WorkspaceChanges.notifyColorEdited()
-
-        assertThat(before, not(equalTo(green)))
-        assertThat(service.toolbar.value.workspaceColorArgb, equalTo(green))
-    }
-
-    @Test
-    fun workspaceSwitch_doesNotRefreshTheToolbar() {
-        seedActivePageSilently(PassageTestData.ESV, PassageTestData.PS_139_2)
-        service.refresh()
-        val before = service.toolbar.value
-        windowRepository.workspaceSettings.workspaceColor = 0xFF1B5E20.toInt()
-
-        WorkspaceChanges.notifySwitched()
-
-        assertThat("Switched alone must not rebuild the toolbar (it refreshes on the active-window change)",
-            service.toolbar.value, equalTo(before))
     }
 
     @Test

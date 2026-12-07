@@ -60,6 +60,18 @@ fun windowControlsInsets(
     return WindowControlsInsets(top, left, right)
 }
 
+/**
+ * True when the corner adaptation removes top inset but adds none sideways: the controls are in the content, but
+ * where is unknown ([windowControlsInsets] returns [WindowControlsInsets.None] then). The iOS app on a Mac keeps its
+ * top inset in that case, so the top bars stay below the controls.
+ */
+@kotlin.native.HiddenFromObjC
+fun windowControlsPositionUnknown(
+    safeTop: Double, safeLeft: Double, safeRight: Double,
+    adaptedTop: Double, adaptedLeft: Double, adaptedRight: Double,
+): Boolean = safeTop - adaptedTop > 0.0 &&
+    windowControlsInsets(safeTop, safeLeft, safeRight, adaptedTop, adaptedLeft, adaptedRight) == WindowControlsInsets.None
+
 /** Overrides the platform's window controls (tests). Null (the default) reads [platformWindowControls]. */
 @kotlin.native.HiddenFromObjC
 val LocalWindowControls = compositionLocalOf<WindowControlsInsets?> { null }

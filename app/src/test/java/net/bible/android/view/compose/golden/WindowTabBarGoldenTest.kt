@@ -17,7 +17,16 @@
 
 package net.bible.android.view.compose.golden
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import net.bible.android.TEST_SDK
 import net.bible.sharedcore.window.WindowLayoutState
 import net.bible.sharedcore.window.WindowSnapshot
@@ -175,5 +184,33 @@ class WindowTabBarGoldenTest {
     @Test
     fun maximised_mono() {
         MONO_MODES.forEach { mode -> captureGolden("WindowTabBar", "maximised", mode, content = screen(maximisedModel)) }
+    }
+
+    // #4284: the corner dock must keep the buttons legible when Bible text runs under the bar's
+    // bottom-end corner, as the floated rail does in SplitContent. Text fills the viewport and the
+    // bar sits bottom-end over it.
+    private val overText: @Composable () -> Unit = {
+        Box(Modifier.fillMaxSize()) {
+            Text(
+                text = List(24) { "For God so loved the world, that he gave his only Son, that whoever believes in him should not perish." }
+                    .joinToString(" "),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.padding(8.dp).fillMaxWidth(),
+            )
+            Box(Modifier.align(Alignment.BottomEnd).fillMaxWidth(), contentAlignment = Alignment.BottomEnd) {
+                screen(multiExpandedModel, multiExpandedTopLabel)()
+            }
+        }
+    }
+
+    @Test
+    @Config(sdk = [TEST_SDK], application = android.app.Application::class, qualifiers = "land")
+    fun dockOverText() = captureMatrix("WindowTabBar", "dockOverText", content = overText)
+
+    @Test
+    @Config(sdk = [TEST_SDK], application = android.app.Application::class, qualifiers = "land")
+    fun dockOverText_mono() {
+        MONO_MODES.forEach { mode -> captureGolden("WindowTabBar", "dockOverText", mode, content = overText) }
     }
 }

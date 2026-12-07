@@ -100,10 +100,13 @@ class ReadingOverflowController(private val host: ReadingOverflowHost, private v
             ID_FULLSCREEN, s.toggleFullscreen, checkable = false, checked = false, enabled = true,
             opensDialog = false, iconKey = "ic_full_screen_24",
         )
-        items += OptionsMenuItem(
-            ID_NIGHT_MODE, s.nightMode, checkable = true, checked = host.nightMode(), enabled = host.nightModeSwitchable(),
-            opensDialog = false, iconKey = "ic_night_mode_24",
-        )
+        // Only in manual night mode: otherwise the system decides, and a disabled row would not say why (#4283).
+        if (host.nightModeSwitchable()) {
+            items += OptionsMenuItem(
+                ID_NIGHT_MODE, s.nightMode, checkable = true, checked = host.nightMode(), enabled = true,
+                opensDialog = false, iconKey = "ic_night_mode_24",
+            )
+        }
         items += OptionsMenuItem(
             ID_SWITCH_TO_WORKSPACE, s.switchToWorkspace, checkable = false, checked = false, enabled = true,
             opensDialog = true, iconKey = "ic_baseline_workspace_24",

@@ -2,6 +2,14 @@
 <resources>
   <string name="desktop_webview2_startup_error">Hindi masimulan ng AndBible ang WebView2, na kailangan para maipakita ang teksto ng Bibliya. I-install o ayusin ang Microsoft Edge WebView2 Evergreen Runtime mula sa:\n%1$s\n\nMakikita ang mga detalye sa log file:\n%2$s</string>
   <string name="desktop_webview2_graphics_error">Kailangan ng AndBible ang Direct3D graphics para maipakita ang teksto ng Bibliya gamit ang WebView2. Ang kasalukuyang graphics renderer ay %1$s. Tingnan ang iyong graphics driver at suporta sa Direct3D.\n\nMakikita ang mga detalye sa log file:\n%2$s</string>
+  <string name="desktop_webview2_no_direct3d_adapter">Kailangan ng AndBible ang Direct3D 12 graphics para maipakita ang teksto ng Bibliya gamit ang WebView2, ngunit wala sa mga graphics adapter ng computer na ito ang magagamit para rito: %1$s. Maaaring makatulong ang mas bagong graphics driver.\n\nNasa log file ang mga detalye:\n%2$s</string>
+  <string name="desktop_ui_scale_title">UI scale</string>
+  <string name="desktop_ui_scale_percent">%d%%</string>
+  <string name="desktop_ui_scale_current_value">Kasalukuyang halaga: %s</string>
+  <string name="desktop_ui_scale_effective">%1$d%% (sesyong ito: %2$d%%)</string>
+  <string name="desktop_ui_scale_overridden">%d%% (na-override sa sesyong ito)</string>
+  <string name="desktop_ui_scale_overridden_effective">%1$d%% (na-override sa sesyong ito: %2$d%%)</string>
+  <string name="desktop_ui_scale_summary">Isaayos ang awtomatikong scale ng interface. Kailangan ang pag-restart. Hiwalay na itinatakda ang laki ng teksto ng Bibliya.</string>
   <string name="desktop_update_setting_title">Tingnan kung may update</string>
   <string name="desktop_update_interval_daily">Araw-araw</string>
   <string name="desktop_update_interval_weekly">Lingguhan</string>
@@ -17,6 +25,7 @@
   <string name="desktop_update_available_title">May bagong bersyon</string>
   <string name="desktop_update_available_message">Available na ang AndBible %1$s. Ang gamit mo ay %2$s.</string>
   <string name="desktop_update_download">I-download</string>
+  <string name="desktop_update_whats_new">Ano\'ng bago</string>
   <string name="desktop_update_snooze_day">Paalalahanan ako bukas</string>
   <string name="desktop_update_snooze_week">Paalalahanan ako sa isang linggo</string>
   <string name="desktop_update_snooze_month">Paalalahanan ako sa isang buwan</string>
@@ -163,6 +172,8 @@
   <string name="prefs_display_color_mode_summary">Piliin kung paano ipapakita ang mga kulay. Itim at puti lamang ang gamit ng Monochrome, para sa mga e-ink na screen; ang mga naka-highlight na bookmark ay ipinapakita nang naka-bold. Ang Color e-ink ay kamukha ng Monochrome ngunit pinapanatili ang mga kulay ng highlight at underline ng bookmark — para sa mga kulay na e-ink na screen.</string>
   <string name="prefs_use_system_colors_title">Gamitin ang mga kulay ng system (Material You)</string>
   <string name="prefs_use_system_colors_summary">Sundin ang mga kulay ng iyong wallpaper. Mas inuuna pa rin ang kulay ng workspace at ang mga e-ink na color mode.</string>
+  <string name="prefs_exact_workspace_color_title">Gamitin ang eksaktong kulay ng workspace</string>
+  <string name="prefs_exact_workspace_color_summary">Ipinapakita ng reading toolbar at ng mga button ng aktibong window ang kulay ng iyong workspace nang eksakto ayon sa pinili mo, sa halip na mas banayad na kulay na hango rito.</string>
   <string name="prefs_display_color_mode_normal">Normal</string>
   <string name="prefs_display_color_mode_bw">Itim at puti</string>
   <string name="prefs_display_color_mode_monochrome">Monochrome</string>
@@ -400,6 +411,7 @@
   <string name="chooce_language_hint">Wika</string>
   <string name="one_more_back_press">Pindutin muli ang back para isara ang app</string>
   <string name="document_filter_results">%d na dokumento</string>
+  <string name="document_not_in_any_repository">Wala ang %1$s sa anumang repository. Maaaring kailangan itong i-install nang mano-mano, o subukan ang Document sync.</string>
   <string name="activity_show_all">Ipakita lahat (%1$d)</string>
   <string name="activity_failed_badge">%1$d ang nabigo</string>
   <string name="activity_attention_badge">%1$d ang kailangang tingnan</string>
@@ -556,12 +568,14 @@
   <string name="conf_change_chapter">Pagbabago ng kabanata</string>
   <string name="conf_change_title">Mga Pamagat</string>
   <string name="conf_speak_footnotes">Mga Talababa</string>
+  <string name="speak_links">Basahin ang mga link at sanggunian sa Bibliya</string>
   <string name="conf_speak_sleep_timer">Itakda ang sleep timer</string>
   <string name="sleep_timer_title">Oras ng tulog sa minuto</string>
   <string name="sleep_timer_set">Itakda ang sleep timer. Itinakdang timer: %d minuto</string>
   <string name="sleep_timer_started">Nagsimula ang sleep timer, %d minuto</string>
   <string name="sleep_timer_active_at">Sleep timer: %s minuto na natitira.</string>
   <string name="speak_next">Susunod</string>
+  <string name="speak_close_bar">Isara ang speak bar</string>
   <string name="speak_previous">Nakaraan</string>
   <string name="widget_play">I-play</string>
   <string name="widget_toggle_sleep_timer">I-toggle ang sleep timer</string>
@@ -988,7 +1002,6 @@
   <string name="prefs_experimental_features_summary">Pumili kung aling mga experimental na feature ang ibibigay-daan. Ang mga feature na ito ay nasa pag-unlad pa at maaaring magbago o maalis</string>
   <string name="experimental_feature_bookmark_edit_actions">Mga aksyon sa pag-edit ng bookmark</string>
   <string name="experimental_feature_add_paragraph_break">Magdagdag ng paragraph break na bookmark</string>
-  <string name="experimental_feature_toolbar_literal_color">Gamitin ang literal na kulay ng workspace para sa reading toolbar (sa halip na kulay ng tema)</string>
   <string name="raw_llm_log_title">Raw na LLM Log</string>
   <string name="raw_llm_log_empty">Walang available na raw na log data</string>
   <string name="raw_llm_log_copied">Nakopya ang log sa clipboard</string>
@@ -1183,6 +1196,9 @@
   <string name="strongs_hidden_links">Mga Nakatagong Link</string>
   <string name="verse_tip">Para pumili ng bahagyang o maraming talata, maaari kang mag-long-press sa teksto ng Bibliya</string>
   <string name="labels_search_hint">Hanapin</string>
+  <string name="label_assign_edit_labels">I-edit ang mga label</string>
+  <string name="label_assign_filter_favourites">Mga paborito</string>
+  <string name="label_assign_filter_auto_assign">Awtomatikong pagtatalaga</string>
   <string name="search_mode_name_start">Pangalan (mula sa simula)</string>
   <string name="search_mode_name_contains">Pangalan (naglalaman)</string>
   <string name="search_mode_content">Nilalaman</string>
@@ -1273,6 +1289,7 @@
   <string name="google_drive_signin_incomplete">Hindi nakumpleto ang pag-sign in. Maaari mong isara ang tab na ito at bumalik sa AndBible.</string>
   <string name="google_drive_signin_done">Naka-sign in na. Maaari mong isara ang tab na ito at bumalik sa AndBible.</string>
   <string name="google_drive_signin_required">Nag-expire o binawbawi na ang iyong pag-sign in sa Google Drive. Mag-sign in muli para magpatuloy sa pag-synchronize.</string>
+  <string name="google_drive_no_account">Hindi magamit ang Google account para sa Google Drive sync. Tiyaking may nakadagdag na Google account sa device na ito (sa mga setting ng device), pagkatapos ay mag-sign in muli sa mga setting ng sync at piliin ang account na iyon.</string>
   <string name="google_drive_signin_interrupted">Naantala ang pag-sign in sa Google. Subukan muli.</string>
   <string name="adapters_next_cloud">Nextcloud</string>
   <string name="adapters_webdav">WebDAV</string>
@@ -1325,6 +1342,8 @@
   <string name="prefs_in_window_gen_bookmark_modal_buttons_title">Mga one-tap na aksyon (Iba pa)</string>
   <string name="prefs_in_window_bookmark_modal_buttons_description">Kapag nag-tap sa teksto, ipinakita ang one-tap na window ng aksyon. Aling mga button ng aksyon ang dapat ipakita?</string>
   <string name="processing_epub">Pinoproseso ang EPUB: %s</string>
+  <string name="epub_no_readable_chapters">Walang nabasang kabanata sa “%s”</string>
+  <string name="epub_no_readable_chapters_help">Subukang mag-import ng ibang kopya ng EPUB na ito, o tingnan kung may nababasang kabanata ito.</string>
   <string name="buy_development">Bumili ng gawain sa pagbuo</string>
   <string name="buy_development2">Suportahan ang proyekto</string>
   <string name="dont_show">Huwag ipakita muli ang mensaheng ito</string>
@@ -2138,6 +2157,7 @@
   <string name="user_guide_page_customisation_module_creation">Paggawa ng module</string>
   <string name="user_guide_page_faq">Mga madalas itanong</string>
   <string name="user_guide_page_support">Suporta</string>
+  <string name="user_guide_page_contribute">Mag-ambag</string>
   <string name="tutorial_title_whats_new_6_0">Ano ang bago sa AndBible 6.0</string>
   <string name="tutorial_title_01_getting_started">Pagsisimula: pag-install at unang mga Bibliya</string>
   <string name="tutorial_title_02_finding_your_way">Pagkilala sa app</string>

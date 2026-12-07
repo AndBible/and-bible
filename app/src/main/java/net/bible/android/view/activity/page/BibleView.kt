@@ -107,8 +107,6 @@ import net.bible.android.view.activity.page.screen.PageTiltScroller
 import net.bible.android.view.activity.page.screen.clipboardKey
 import net.bible.android.view.util.UiUtils
 import net.bible.service.sword.SwordContentFacade
-import net.bible.android.control.page.window.WorkspaceChange
-import net.bible.android.control.page.window.WorkspaceChanges
 import net.bible.service.common.CommonUtils
 import net.bible.service.common.VideoLook
 import net.bible.service.common.AndBibleAddons
@@ -119,6 +117,7 @@ import net.bible.sharedcore.event.Subscriptions
 import net.bible.sharedcore.nav.NavRoutes
 import net.bible.sharedui.currentWorkspaceThemeSeedArgb
 import net.bible.sharedui.theme.themeColorsJson
+import net.bible.sharedcore.platform.resolveExactWorkspaceColor
 import net.bible.sharedcore.platform.resolveUseSystemColors
 import net.bible.service.sword.SwordDocumentFacade
 import net.bible.service.sword.epub.EpubBackend
@@ -903,7 +902,7 @@ class BibleView(
                 subscriptions.add(AndBibleAddons.reloaded.subscribe {
                     emit(BibleViewEvents.reloadAddons(AndBibleAddons.fontModuleNames, AndBibleAddons.featureModuleNames, AndBibleAddons.styleModuleNames))
                 })
-                subscriptions.add(WorkspaceChanges.changes.subscribe { if (it == WorkspaceChange.SettingsEdited) updateConfig() })
+                // Workspace-settings edits (WorkspaceChange.SettingsEdited) reach updateConfig through the shared eventRelay (#4285).
                 // updateConfig carries llmConfigured: follow the value itself (aiSettings.configChanged fires before it is refreshed).
                 subscriptions.add(CommonUtils.llmConfiguredChanges.subscribe { updateConfig() })
                 // `WebViewsBuiltEvent` / `AfterRemoveWebViewEvent` handlers used to sit here
@@ -1342,6 +1341,7 @@ class BibleView(
             dark = nightMode,
             colorMode = CommonUtils.settings.displayColorMode,
             useSystemColors = CommonUtils.settings.resolveUseSystemColors(),
+            exactWorkspaceColor = CommonUtils.settings.resolveExactWorkspaceColor(),
         ),
         disableClickToEdit = CommonUtils.settings.disableClickToEdit,
         llmConfigured = CommonUtils.settings.llmConfigured,

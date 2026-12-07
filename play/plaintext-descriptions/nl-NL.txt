@@ -1,50 +1,49 @@
-Krachtig Bijbelstudie-hulpmiddel
+Serieuze Bijbelstudie, gratis en offline
 
-"AndBible: Bijbelstudie" is een krachtige, gebruiksvriendelijke, offline Bijbelstudie-app voor Android — een veelzijdig hulpmiddel met hoogwaardige functies voor uiteenlopende studiestijlen, van ontspannen lezen tot diepgaand onderzoek. Meer dan een leesapp: een instrument voor serieuze persoonlijke studie.
+Lees Bijbels naast elkaar, zoek het Grieks en Hebreeuws achter elk woord op met Strong's nummers en volg kruisverwijzingen en commentaren met één tik. AndBible is een gratis, open-source Bijbelstudie-app zonder advertenties en zonder tracking, en werkt offline.
 
-Ontwikkeld door Bijbellezers, voor Bijbellezers — een non-profit, open-source gemeenschapsproject dat volledig gratis is en geen advertenties bevat.
+Dezelfde app draait nu op je Android-telefoon en -tablet, op iPhone, iPad en Mac, en op Windows en Linux, met je bladwijzers, notities en studiemappen gesynchroniseerd tussen al deze apparaten.
 
-Enkele populaire bijbel versies (van de vele beschikbare) zijn de KJV, NASB, NET. Bovendien zijn er commentaren van bijvoorbeeld Matthew Henry en John Gill
+Ontwikkeld door Bijbellezers, voor Bijbellezers: een non-profit, open-source gemeenschapsproject.
 
-Krachtige functies voor bijbelstudie
+Diepgaand studeren
 
-De applicatie heeft veel handige, originele functies die complexe en grondige bijbelstudie makkelijker maken dan ooit. De meest opmerkelijke zijn de volgende:
+ * Gesplitste vensters: vergelijk vertalingen en houd een commentaar naast de tekst, met gelijk scrollen
+ * Strong's nummers en morfologie: tik op een woord voor de Griekse of Hebreeuwse definitie en vind elke plaats waar het voorkomt
+ * Kruisverwijzingen, voetnoten en commentaren op één tik afstand, waaronder de Treasury of Scripture Knowledge, Matthew Henry en John Gill
+ * Snel zoeken in de volledige tekst van één of meer Bijbels; resultaten openen boven de tekst, zodat je je plek behoudt
+ * Werkbladen: bewaar aparte studie-opstellingen, elk met eigen vensters en instellingen, en wissel ertussen met één tik
 
- * Gesplitste vensters maken het mogelijk om vertalingen te vergelijken en commentaren te raadplegen
- * Werkbladen maken meerdere bijbelstudieconfiguraties met hun eigen instellingen mogelijk
- * Geïntegreerde Strong's codes vergemakkelijken de analyse van het Griekse en Hebreeuwse woorden
- * Tik op een willekeurige link om gekoppelde kruisverwijzingen, voetnoten en commentaren (Gill, Matthew Henry, enz.) of verzamelingen van kruisverwijzingen (Treasure of Scripture Knowledge, TSKe) te volgen.
- * Optionele AI-studieassistent (alleen op verzoek — vereist je eigen API-sleutel voor een externe dienst): verken je geïnstalleerde commentaren en woordenboeken met AI-ondersteuning in de taal van je keuze, plus andere creatieve studiewerkwijzen. Een ingebouwd machtigingensysteem houdt jou volledig in controle over wat de assistent mag doen.
- * Flexibel zoeken op volledige tekst in één of meerdere Bijbelvertalingen tegelijk
- * Geavanceerde functies voor het maken van bladwijzers en het markeren van tekst met persoonlijke studieaantekeningen
- * Studiemappen om aantekeningen en bijbelverwijzingen te organiseren tijdens het luisteren van preken.
- * Bijhouden van lezen en memoriseren: stel leesdoelen in, volg je voortgang en memoriseer verzen met de interactieve modi Woordpuzzel, Woordvolgorde, Woordvervaging en Typmodus
- * Geavanceerde tekst-naar-spraak met bladwijzers maken het eenvoudig om de bijbel te beluisteren
- * Synchronisatie tussen apparaten: houd je werkbladen, bladwijzers, notities en leesvoortgang gesynchroniseerd op al je apparaten
- * Uitgebreide bibliotheek: Bijbelvertalingen, theologische commentaren, woordenboeken, landkaarten en christelijke literatuur, samen meer dan 1500 documenten in meer dan 700 talen, legaal verspreid door Crosswire en andere SWORD repositories.
- * Native ondersteuning voor MyBible, MySword en EPUB-bestanden waarmee je bibliotheek verder vergroot.
+Je notities en studies
 
-Help mee dit de beste bijbelapp te maken!
+ * Bladwijzers en markeringen, geordend met labels en kleuren
+ * Notities bij elk vers
+ * Studiemappen: verzamel notities en Bijbelverwijzingen in één document, ideaal voor preeknotities en thematische studies
+ * Leesplannen met voortgangsbewaking
+ * Leer verzen uit het hoofd met de oefeningen Vervagen, Door elkaar, Typen en Volgorde
+ * Synchroniseer bladwijzers, notities, studiemappen, werkbladen en leesplannen tussen al je apparaten via Google Drive, Nextcloud of WebDAV (iCloud Drive op Apple-apparaten)
 
-And Bible is een open-source project. Dat betekent in de praktijk dat iedereen met passende vaardigheden kan en mag bijdragen (graag zelfs!) aan het project door:
+Luisteren
 
- * nieuwe functionaliteit te ontwikkelen,
- * nog uit-te-komen functionaliteit te testen,
- * de vertalingen up-to-date te houden voor de user interface, en
- * te helpen de bibliotheek uit te breiden door toestemming te vragen aan eigenaren van copyright, of door documenten te converteren naar het SWORD formaat.
+ * Tekst-naar-spraak leest de Bijbel hardop voor, met slaaptimer en spraakbladwijzers die onthouden waar je gebleven was
+ * Widgets voor het startscherm voor Speak, je luisterlijst en een vers van de dag
 
-Als je een professionele software-ontwikkelaar bent, of -tester, overweeg dan aan het project bij te dragen. Zie https://git.io/JUnaj voor meer informatie.
+Een bibliotheek in je eigen taal
 
-Ondersteuning met het kopen van ontwikkelingstijd!
+ * Download Bijbelvertalingen, commentaren, woordenboeken, kaarten en boeken in veel talen, gratis en legaal verspreid door CrossWire en andere SWORD-repositories. Populaire titels zijn de Bijbels KJV, NASB en NET en de commentaren van Matthew Henry en John Gill.
+ * Open ook je eigen MyBible-, MySword- en EPUB-bestanden
 
-Als je niet de tijd of de vaardigheden hebt voor dit project, kun je ook ondersteuning geven door tijd te kopen voor de ontwikkeling.
+Maak het jouw app
 
-Zie de opties: https://shop.andbible.org/
+ * Nachtmodus, lettertypen en kleuren, in te stellen voor de hele app, een werkblad of één venster
+ * Weergavemodi voor e-inkreaders
+
+Optionele AI-assistent
+
+Uit, tenzij je hem aanzet. Met je eigen API-sleutel voor een aanbieder naar keuze kan hij passages uitleggen, vertalen en samenvatten en je geïnstalleerde commentaren en woordenboeken in je eigen taal doorzoeken. Een machtigingensysteem houdt jou in controle over wat hij mag doen.
 
 Links
 
- * Homepagina: https://andbible.org
- * Vind And Bible leuk op Facebook: https://www.facebook.com/AndBible/
- * Ons Youtube-kanaal: https://www.youtube.com/c/AndBible
- * Meest gestelde vragen: https://git.io/JJm8E
- * Project pagina op Github: https://github.com/AndBible/and-bible
+ * Homepagina en handleiding: https://andbible.org
+ * Meest gestelde vragen: https://andbible.org/docs/faq/
+ * Instructievideo's op YouTube: https://www.youtube.com/c/AndBible

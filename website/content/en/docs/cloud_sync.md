@@ -207,11 +207,27 @@ independently.
 - Sync also runs when you leave or quit the app, and (on Android, iPhone, iPad and
     Mac) when the network comes back after being offline.
 - On Android, turning the screen off also starts a sync when synchronization is
-    enabled, the device is online, and you are signed in. A synchronization
-    notification stays visible while it finishes; no notification appears when
-    these conditions are not met. Set up and sign in to your cloud
+    enabled and you are signed in. A synchronization notification stays visible
+    while it finishes; no notification appears when these conditions are not met.
+    If the device has no network at that moment, the sync waits a few seconds for
+    it to come back (the notification shows meanwhile); if it stays offline,
+    nothing is synced and no error is shown, and the sync runs the next time you
+    open the app. Set up and sign in to your cloud
     account while the app is open; leaving the app never opens a sign-in prompt.
     Your workspace is saved locally even when sync is disabled or you are offline.
+- These automatic syncs sign in silently: they do not open the Google sign-in
+    or consent screen, and a failed sign-in shows no error dialog. (On Android, a
+    WebDAV server whose certificate you have not trusted yet can still ask you to
+    trust it. On iPhone, iPad, Mac and desktop such a server is skipped until you
+    choose **Sync now** and trust it.) If the sign-in needs you (for example to
+    choose or allow a Google account, when the Google account can no longer be
+    used, or when the WebDAV or Nextcloud password is wrong), one sync error says so.
+    It is shown once while the problem lasts (again after the app is restarted), not on every automatic
+    sync; a sign-in error you already saw after **Sync now** is not repeated either.
+    Changing the server, user name, password or folder, or choosing another backend,
+    lets the next sync report a sign-in that still fails. On Android it is a
+    notification: tap it to open the sync settings and sign in again. Elsewhere,
+    open the sync settings yourself, or choose **Sync now**.
 - On iPhone, iPad and Mac, iOS can also give *AndBible* time to sync in the
     background; see [iOS background refresh](#ios-background-refresh).
 - See [Platform differences](platform_differences.md#sync) for the differences between platforms.

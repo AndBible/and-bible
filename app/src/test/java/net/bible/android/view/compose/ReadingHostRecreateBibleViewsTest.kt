@@ -54,6 +54,19 @@ class ReadingHostRecreateBibleViewsTest {
         }
     }
 
+    /** #4285: the shared relay now carries SettingsEdited; Android's BibleView must not send a second set_config. */
+    @Test fun oneSettingsEditSendsOneConfig() {
+        val activity = host().get()
+        val repo = activity.hostWindowRepository
+        val view = activity.readingCommands.bibleViewFactory.getOrCreateBibleView(repo.activeWindow)
+        val tag = "BibleView[${repo.activeWindow.displayId}]"
+        fun configs() = ShadowLog.getLogs().count { it.tag == tag && it.msg.contains("HTML not yet ready") && it.msg.contains("set_config") }
+        ShadowLog.clear()
+        WorkspaceChanges.notifySettingsEdited()
+        assertEquals(1, configs())
+        assertTrue(view.listenEvents)
+    }
+
     @Test fun recreatedHostDestroysEveryOldViewAndStopsItsBridgeEvents() {
         val controller = host()
         val oldHost = controller.get()

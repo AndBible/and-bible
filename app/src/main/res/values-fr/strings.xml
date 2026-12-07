@@ -2,6 +2,14 @@
 <resources>
   <string name="desktop_webview2_startup_error">AndBible n\'a pas pu démarrer WebView2, qui est nécessaire pour afficher le texte biblique. Installez ou réparez Microsoft Edge WebView2 Evergreen Runtime depuis :\n%1$s\n\nLes détails se trouvent dans le fichier journal :\n%2$s</string>
   <string name="desktop_webview2_graphics_error">AndBible nécessite les graphiques Direct3D pour afficher le texte biblique avec WebView2. Le moteur de rendu graphique actuel est %1$s. Vérifiez votre pilote graphique et la prise en charge de Direct3D.\n\nLes détails se trouvent dans le fichier journal :\n%2$s</string>
+  <string name="desktop_webview2_no_direct3d_adapter">AndBible nécessite les graphismes Direct3D 12 pour afficher le texte biblique avec WebView2, mais aucun des adaptateurs graphiques de cet ordinateur ne peut être utilisé : %1$s. Un pilote graphique plus récent peut aider.\n\nLes détails figurent dans le fichier journal :\n%2$s</string>
+  <string name="desktop_ui_scale_title">Échelle de l\'interface</string>
+  <string name="desktop_ui_scale_percent">%d %%</string>
+  <string name="desktop_ui_scale_current_value">Valeur actuelle : %s</string>
+  <string name="desktop_ui_scale_effective">%1$d %% (cette session : %2$d %%)</string>
+  <string name="desktop_ui_scale_overridden">%d %% (remplacé pour cette session)</string>
+  <string name="desktop_ui_scale_overridden_effective">%1$d %% (remplacé pour cette session : %2$d %%)</string>
+  <string name="desktop_ui_scale_summary">Ajustez l\'échelle automatique de l\'interface. Redémarrage requis. La taille du texte biblique se règle séparément.</string>
   <string name="desktop_update_setting_title">Rechercher des mises à jour</string>
   <string name="desktop_update_interval_daily">Quotidienne</string>
   <string name="desktop_update_interval_weekly">Hebdomadaire</string>
@@ -17,6 +25,7 @@
   <string name="desktop_update_available_title">Nouvelle version disponible</string>
   <string name="desktop_update_available_message">AndBible %1$s est disponible. Vous avez la version %2$s.</string>
   <string name="desktop_update_download">Télécharger</string>
+  <string name="desktop_update_whats_new">Nouveautés</string>
   <string name="desktop_update_snooze_day">Me le rappeler demain</string>
   <string name="desktop_update_snooze_week">Me le rappeler dans une semaine</string>
   <string name="desktop_update_snooze_month">Me le rappeler dans un mois</string>
@@ -165,6 +174,8 @@
   <string name="prefs_display_color_mode_summary">Choisissez comment les couleurs sont affichées. Le mode monochrome utilise uniquement le noir et le blanc, pour les écrans à encre électronique ; les signets surlignés sont affichés en gras. Le mode encre électronique couleur ressemble au mode monochrome mais conserve les couleurs de surlignage et de soulignement des signets — pour les écrans à encre électronique couleur.</string>
   <string name="prefs_use_system_colors_title">Utiliser les couleurs du système (Material You)</string>
   <string name="prefs_use_system_colors_summary">Suivre les couleurs de votre fond d\'écran. Une couleur d\'espace de travail et les modes de couleur e-ink restent prioritaires.</string>
+  <string name="prefs_exact_workspace_color_title">Utiliser la couleur exacte de l\'espace</string>
+  <string name="prefs_exact_workspace_color_summary">La barre de lecture et les boutons de la fenêtre active affichent la couleur de votre espace exactement comme choisie, au lieu d\'une teinte plus douce qui en est dérivée.</string>
   <string name="prefs_display_color_mode_normal">Normal</string>
   <string name="prefs_display_color_mode_bw">Noir et blanc</string>
   <string name="prefs_display_color_mode_monochrome">Monochrome</string>
@@ -402,6 +413,7 @@
   <string name="chooce_language_hint">Langue</string>
   <string name="one_more_back_press">Appuyez à nouveau sur la touche retour pour fermer l’application</string>
   <string name="document_filter_results">%d documents</string>
+  <string name="document_not_in_any_repository">%1$s ne figure dans aucun dépôt. Il faudra peut-être l\'installer manuellement, ou essayez la synchronisation des documents.</string>
   <string name="activity_show_all">Tout afficher (%1$d)</string>
   <string name="activity_failed_badge">%1$d en échec</string>
   <string name="activity_attention_badge">%1$d nécessitent votre attention</string>
@@ -573,12 +585,14 @@ l’emplacement de ces signets/notes se déplace à l’intérieur du document o
   <string name="conf_change_chapter">Nouveau chapitre</string>
   <string name="conf_change_title">Titre</string>
   <string name="conf_speak_footnotes">Note de bas de page</string>
+  <string name="speak_links">Lire les liens et les références bibliques</string>
   <string name="conf_speak_sleep_timer">Programmer la mise en sommeil</string>
   <string name="sleep_timer_title">Minuterie d\'arrêt en minutes</string>
   <string name="sleep_timer_set">Mise en sommeil programmée : %d minutes</string>
   <string name="sleep_timer_started">Minuteur démarré, %d minutes</string>
   <string name="sleep_timer_active_at">Mise en sommeil : reste %s minutes</string>
   <string name="speak_next">Suivant</string>
+  <string name="speak_close_bar">Fermer la barre de lecture</string>
   <string name="speak_previous">Précédent</string>
   <string name="widget_play">Lecture</string>
   <string name="widget_toggle_sleep_timer">Inverser la mise en sommeil</string>
@@ -1045,7 +1059,6 @@ documents supplémentaires lorsque vous étudiez la Bible.</string>
   <string name="prefs_experimental_features_summary">Sélectionner quelle fonctionnalités expérimentales à activer. Ces fonctionnalités sont toujours en développement et peuvent être modifiées ou supprimés.</string>
   <string name="experimental_feature_bookmark_edit_actions">Actions d’édition des signets</string>
   <string name="experimental_feature_add_paragraph_break">Ajouter un signet de retour à la ligne</string>
-  <string name="experimental_feature_toolbar_literal_color">Utiliser la couleur exacte de l\'espace pour la barre d\'outils de lecture (au lieu de la couleur du thème)</string>
   <string name="raw_llm_log_title">Journal LLM brut</string>
   <string name="raw_llm_log_empty">Aucune donnée de journal disponible</string>
   <string name="raw_llm_log_copied">Journal copié dans le presse-papiers</string>
@@ -1260,6 +1273,9 @@ Si un texte particulier n’est pas disponible dans l’application, %s.
   <string name="strongs_hidden_links">Liens cachés</string>
   <string name="verse_tip">Pour sélectionner un ou plusieurs versets, vous pouvez appuyer longuement sur le texte biblique.</string>
   <string name="labels_search_hint">Rechercher</string>
+  <string name="label_assign_edit_labels">Modifier les étiquettes</string>
+  <string name="label_assign_filter_favourites">Favoris</string>
+  <string name="label_assign_filter_auto_assign">Auto-assignation</string>
   <string name="search_mode_name_start">Nom (depuis le début)</string>
   <string name="search_mode_name_contains">Nom (contient)</string>
   <string name="search_mode_content">Table des matières</string>
@@ -1368,6 +1384,7 @@ Lors de l’utilisation de Google Drive, l’accès à %s n’est accordé qu’
   <string name="google_drive_signin_incomplete">La connexion n\'a pas été terminée. Vous pouvez fermer cet onglet et revenir à AndBible.</string>
   <string name="google_drive_signin_done">Connecté. Vous pouvez fermer cet onglet et revenir à AndBible.</string>
   <string name="google_drive_signin_required">Votre connexion à Google Drive a expiré ou a été révoquée. Reconnectez-vous pour poursuivre la synchronisation.</string>
+  <string name="google_drive_no_account">Le compte Google n\'a pas pu être utilisé pour la synchronisation Google Drive. Assurez-vous qu\'un compte Google est ajouté sur cet appareil (dans les paramètres de l\'appareil), puis reconnectez-vous dans les paramètres de synchronisation et choisissez ce compte.</string>
   <string name="google_drive_signin_interrupted">La connexion à Google a été interrompue. Réessayez.</string>
   <string name="adapters_next_cloud">Nextcloud</string>
   <string name="adapters_webdav">WebDAV</string>
@@ -1421,6 +1438,8 @@ Lors de l’utilisation de Google Drive, l’accès à %s n’est accordé qu’
   <string name="prefs_in_window_gen_bookmark_modal_buttons_title">Actions d’une seule touche (Autres)</string>
   <string name="prefs_in_window_bookmark_modal_buttons_description">Lorsque l’on touche un texte, une fenêtre d’action s’affiche. Quels boutons d’action doivent être affichés ?</string>
   <string name="processing_epub">Traitement de l’EPUB : %s</string>
+  <string name="epub_no_readable_chapters">Aucun chapitre lisible trouvé dans « %s »</string>
+  <string name="epub_no_readable_chapters_help">Essayez d\'importer une autre copie de cet EPUB, ou vérifiez qu\'il contient des chapitres lisibles.</string>
   <string name="buy_development">Financer des travaux de développement</string>
   <string name="buy_development2">Soutenir le projet</string>
   <string name="dont_show">
@@ -2239,6 +2258,7 @@ Lors de l’utilisation de Google Drive, l’accès à %s n’est accordé qu’
   <string name="user_guide_page_customisation_module_creation">Création de modules</string>
   <string name="user_guide_page_faq">Questions fréquentes</string>
   <string name="user_guide_page_support">Assistance</string>
+  <string name="user_guide_page_contribute">Contribuer</string>
   <string name="tutorial_title_whats_new_6_0">Nouveautés d\'AndBible 6.0</string>
   <string name="tutorial_title_01_getting_started">Premiers pas : installation et premières Bibles</string>
   <string name="tutorial_title_02_finding_your_way">Prendre ses repères</string>

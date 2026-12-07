@@ -68,8 +68,8 @@ window display, one-tap actions and the Study Pad option are all in the
 - **Keep screen on:** Prevent the screen from sleeping while using the app. Not available on Windows and Linux; see [Platform differences](platform_differences.md).
 - **Night mode switching:** Control when the dark theme is used:
 
-    - *System* (default) – follow the Android system dark mode setting (Android 10+). iPhone, iPad and Mac follow the system too; on Windows and Linux you choose light or dark yourself (see [Platform differences](platform_differences.md)).
-    - *Manual* – toggle dark mode with `Night mode` in the three-dot menu (⋮). The menu item is greyed out unless this setting is *Manual*.
+    - *System* (default) – follow the system dark mode setting: on Android (10+), iPhone, iPad, Mac and Windows. When you change the system setting, the app follows it while it is open. On Linux *System* always stays light; choose *Manual* there (see [Platform differences](platform_differences.md)).
+    - *Manual* – toggle dark mode with `Night mode` in the three-dot menu (⋮). The menu item is shown only when this setting is *Manual*.
     - *Automatic* – on Android devices with a light sensor, switch based on
       ambient light.
 
@@ -112,6 +112,21 @@ including bookmark editing buttons, note separators, editor selections,
 study-pad drag highlights, and page and reading-progress badges. The active
 window is marked by rounded corners in the theme color. Bookmark colors and correctness/error colors
 keep their own meaning.
+The workspace color is a base color, not the exact color of every control:
+the reading toolbar, menus and buttons use lighter or darker tones derived from
+it (darker in night mode), so a white workspace color gives a light grey toolbar
+(see [Use the exact workspace color](#exact-workspace-color) below to change this).
+The page background is set separately with `Background color` in the
+`Color settings` screen (day and night separately).
+
+<a id="exact-workspace-color"></a>
+**Use the exact workspace color.** Turn this on to make the reading toolbar and
+the buttons of the active window show the workspace color exactly as you chose
+it, instead of a softer tone derived from it: a white workspace color then gives
+a white toolbar, in both day and night mode. Text and icon colors on them are
+chosen to stay readable (dark on light colors, light on dark ones). It is off by
+default. The setting has no effect when no workspace color is set, or in the
+e-ink and black-and-white color modes.
 
 <a id="system-colors"></a>
 **Use system colors (Material You).** On Android 12 and newer, turn this on
@@ -292,8 +307,6 @@ which buttons are shown in this bar:
     - `Bookmark edit actions` – see [Bookmarks](bookmarks.md).
     - `Add paragraph break bookmark` – adds a `Paragraph break` item to the
       text selection menu and a `Paragraph` button to the verse menu.
-    - `Use the literal workspace colour for the reading toolbar (instead of the theme colour)`
-      – the reading toolbar uses the workspace colour as it is, rather than a tone derived from it.
 - **Import data from the previous app version:** (iOS only) Shown only when data
     from the previous (pre-6.0) iOS app was found on the device. It replaces your
     current workspaces, bookmarks and other data with that old data. A copy of
@@ -381,8 +394,8 @@ including after restoring a database backup.
     select its tile to apply it. If an image cannot be read, it is ignored rather
     than preventing Color settings from opening. A failed import shows an error;
     you can choose another image without restarting or resetting your data.
-    These day and night sections do not switch the app's theme. If the `Night mode`
-    menu item is greyed out, set **Application preferences → Application behavior →
+    These day and night sections do not switch the app's theme. If the ⋮ menu has no
+    `Night mode` item, set **Application preferences → Application behavior →
     Night mode switching → Manual**, then use **⋮ → Night mode**.
 - **Font size:** Set the base text size in points.
 - **Font family:** Change the typeface. Each name in the chooser is displayed

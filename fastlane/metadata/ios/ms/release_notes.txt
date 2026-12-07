@@ -1,0 +1,10 @@
+AndBible 6.0: satu aplikasi kajian Alkitab untuk iPhone, iPad dan Mac, kini juga untuk Windows dan Linux.
+
+• Antara muka baharu, sama pada semua platform, dengan menu dan dialog yang lebih jelas
+• Segerakkan penanda buku, nota, label, Pad Kajian, ruang kerja dan pelan bacaan antara peranti anda dengan iCloud Drive, Google Drive, Nextcloud atau WebDAV
+• Widget Skrin Utama untuk Pertuturan, senarai dengar anda dan ayat harian, serta widget Skrin Kunci pada iPhone
+• Cari terus dari bar tajuk; hasil dibuka di atas teks, jadi anda kekal di tempat anda
+• Tetapan boleh dicari, dan senarai aktiviti yang menunjukkan penyegerakan, muat turun dan pengindeksan carian
+• Video tutorial baharu dan panduan pengguna yang ditulis semula, di bawah Bantuan & petua
+
+Pepijat atau idea: Menu → Maklum balas / laporan pepijat.

@@ -444,6 +444,43 @@ class ReadingOptionsMenuTest {
         assertEquals<ReadingQuickSheet?>(ReadingQuickSheet.Documents(DocumentSheetScope.COMMENTARY), host.quickSheet.value)
     }
 
+    /** #4271: a swap mode with no suggested document (the current one has no distinct swap target) must not leave the press a no-op. */
+    @Test
+    fun swapModeCommentaryShortPressWithNoSuggestionOpensTheCommentarySheet() {
+        val host = net.bible.test.fixtureReadingHost(activity)
+        activity.composeReadingViewHost = host
+        CommonUtils.settings.setString("toolbar_button_actions", "swap-menu")
+        assertEquals(null, documentControl.suggestedCommentary, "precondition: nothing to swap to")
+        val before = documentControl.currentDocument?.initials
+
+        activity.readingCommands.composeCommentaryClick()
+
+        assertEquals<ReadingQuickSheet?>(ReadingQuickSheet.Documents(DocumentSheetScope.COMMENTARY), host.quickSheet.value)
+        assertEquals(before, documentControl.currentDocument?.initials, "no direct switch")
+    }
+
+    /**
+     * #4271: the reported button. Swap mode and no suggested Bible: the press opens the Bible sheet instead of doing
+     * nothing. The suggestion is null when no other installed Bible contains the current verse, which Tobit 1:1 gives
+     * with the fixture library (it holds no deuterocanon).
+     */
+    @Test
+    fun swapModeBibleShortPressWithNoSuggestionOpensTheBibleSheet() {
+        val host = net.bible.test.fixtureReadingHost(activity)
+        activity.composeReadingViewHost = host
+        CommonUtils.settings.setString("toolbar_button_actions", "swap-menu")
+        windowControl.activeWindowPageManager.currentBible.setKey(
+            org.crosswire.jsword.passage.Verse(net.bible.android.database.bookmarks.KJVA, org.crosswire.jsword.versification.BibleBook.TOB, 1, 1),
+        )
+        assertEquals(null, documentControl.suggestedBible, "precondition: nothing to swap to")
+        val before = documentControl.currentDocument?.initials
+
+        activity.readingCommands.composeBibleClick()
+
+        assertEquals<ReadingQuickSheet?>(ReadingQuickSheet.Documents(DocumentSheetScope.BIBLE), host.quickSheet.value)
+        assertEquals(before, documentControl.currentDocument?.initials, "no direct switch")
+    }
+
     @Test
     fun aScopeWithNoDocumentsOpensTheTypedChooserInsteadOfNothing() {
         val host = net.bible.test.fixtureReadingHost(activity)

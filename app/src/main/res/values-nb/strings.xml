@@ -2,6 +2,14 @@
 <resources>
   <string name="desktop_webview2_startup_error">AndBible kunne ikke starte WebView2, som kreves for å vise bibeltekst. Installer eller reparer Microsoft Edge WebView2 Evergreen Runtime fra:\n%1$s\n\nDetaljer finnes i loggfilen:\n%2$s</string>
   <string name="desktop_webview2_graphics_error">AndBible krever Direct3D-grafikk for å vise bibeltekst med WebView2. Den gjeldende grafikkgjengiveren er %1$s. Kontroller grafikkdriveren og Direct3D-støtten.\n\nDetaljer finnes i loggfilen:\n%2$s</string>
+  <string name="desktop_webview2_no_direct3d_adapter">AndBible trenger Direct3D 12-grafikk for å vise bibeltekst med WebView2, men ingen av grafikkadapterne på denne datamaskinen kan brukes til det: %1$s. En nyere grafikkdriver kan hjelpe.\n\nDetaljer finnes i loggfilen:\n%2$s</string>
+  <string name="desktop_ui_scale_title">UI-skala</string>
+  <string name="desktop_ui_scale_percent">%d%%</string>
+  <string name="desktop_ui_scale_current_value">Nåværende verdi: %s</string>
+  <string name="desktop_ui_scale_effective">%1$d%% (denne økten: %2$d%%)</string>
+  <string name="desktop_ui_scale_overridden">%d%% (overstyrt for denne økten)</string>
+  <string name="desktop_ui_scale_overridden_effective">%1$d%% (overstyrt for denne økten: %2$d%%)</string>
+  <string name="desktop_ui_scale_summary">Juster den automatiske grensesnittskalaen. Krever omstart. Størrelsen på bibelteksten angis separat.</string>
   <string name="desktop_update_setting_title">Se etter oppdateringer</string>
   <string name="desktop_update_interval_daily">Daglig</string>
   <string name="desktop_update_interval_weekly">Ukentlig</string>
@@ -17,6 +25,7 @@
   <string name="desktop_update_available_title">Ny versjon tilgjengelig</string>
   <string name="desktop_update_available_message">AndBible %1$s er tilgjengelig. Du har %2$s.</string>
   <string name="desktop_update_download">Last ned</string>
+  <string name="desktop_update_whats_new">Hva er nytt</string>
   <string name="desktop_update_snooze_day">Påminn meg i morgen</string>
   <string name="desktop_update_snooze_week">Påminn meg om en uke</string>
   <string name="desktop_update_snooze_month">Påminn meg om en måned</string>
@@ -163,6 +172,8 @@
   <string name="prefs_display_color_mode_summary">Velg hvordan farger vises. Monokrom bruker bare svart og hvitt, for e-blekk-skjermer; uthevede bokmerker vises i fet skrift. Farget e-blekk ser ut som Monokrom, men beholder bokmerkenes utheving og understrekingsfarger — for fargede e-blekk-skjermer.</string>
   <string name="prefs_use_system_colors_title">Bruk systemfarger (Material You)</string>
   <string name="prefs_use_system_colors_summary">Følg fargene i bakgrunnsbildet ditt. En arbeidsområdefarge og e-ink-fargemodusene har fortsatt forrang.</string>
+  <string name="prefs_exact_workspace_color_title">Bruk nøyaktig arbeidsområdefarge</string>
+  <string name="prefs_exact_workspace_color_summary">Leseverktøylinjen og knappene for det aktive vinduet viser arbeidsområdefargen nøyaktig slik du valgte den, i stedet for en mykere tone avledet fra den.</string>
   <string name="prefs_display_color_mode_normal">Normal</string>
   <string name="prefs_display_color_mode_bw">Svart-hvitt</string>
   <string name="prefs_display_color_mode_monochrome">Monokrom</string>
@@ -400,6 +411,7 @@
   <string name="chooce_language_hint">Språk</string>
   <string name="one_more_back_press">Trykk tilbake igjen for å lukke applikasjonen</string>
   <string name="document_filter_results">%d moduler</string>
+  <string name="document_not_in_any_repository">%1$s finnes ikke på noen modulserver. Den må kanskje installeres manuelt, eller prøv dokumentsynkronisering.</string>
   <string name="activity_show_all">Vis alle (%1$d)</string>
   <string name="activity_failed_badge">%1$d mislyktes</string>
   <string name="activity_attention_badge">%1$d trenger oppmerksomhet</string>
@@ -564,12 +576,14 @@ Courtesy of Wholesome Words, http://www.wholesomewords.org/, permission granted
   <string name="conf_change_chapter">Kapittelbytter</string>
   <string name="conf_change_title">Titler</string>
   <string name="conf_speak_footnotes">Fotnoter</string>
+  <string name="speak_links">Les opp lenker og bibelreferanser</string>
   <string name="conf_speak_sleep_timer">Sett søvntimer</string>
   <string name="sleep_timer_title">Søvntid i minutter</string>
   <string name="sleep_timer_set">Sett søvntimer. Timer satt: %d minutter</string>
   <string name="sleep_timer_started">Søvntimer startet, %d minutter</string>
   <string name="sleep_timer_active_at">Søvntimer: %s minutter igjen.</string>
   <string name="speak_next">Neste</string>
+  <string name="speak_close_bar">Lukk opplesningslinjen</string>
   <string name="speak_previous">Forrige</string>
   <string name="widget_play">Spill av</string>
   <string name="widget_toggle_sleep_timer">Slå søvntimer av/på</string>
@@ -1008,7 +1022,6 @@ Courtesy of Wholesome Words, http://www.wholesomewords.org/, permission granted
   <string name="prefs_experimental_features_summary">Velg hvilke eksperimentelle funksjoner som skal aktiveres. Disse funksjonene er fortsatt under utvikling og kan endres eller fjernes</string>
   <string name="experimental_feature_bookmark_edit_actions">Bokmerkeredigeringshandlinger</string>
   <string name="experimental_feature_add_paragraph_break">Legg til avsnittsbrudd-bokmerke</string>
-  <string name="experimental_feature_toolbar_literal_color">Bruk arbeidsområdets bokstavelige farge på leseverktøylinjen (i stedet for temafargen)</string>
   <string name="raw_llm_log_title">Rå KI-logg</string>
   <string name="raw_llm_log_empty">Ingen råloggdata tilgjengelig</string>
   <string name="raw_llm_log_copied">Logg kopiert til utklippstavle</string>
@@ -1219,6 +1232,9 @@ Courtesy of Wholesome Words, http://www.wholesomewords.org/, permission granted
   <string name="strongs_hidden_links">Skjulte lenker</string>
   <string name="verse_tip">For å velge deler av eller mange vers, kan du holde inne bibelteksten</string>
   <string name="labels_search_hint">Søk</string>
+  <string name="label_assign_edit_labels">Rediger grupper</string>
+  <string name="label_assign_filter_favourites">Favoritter</string>
+  <string name="label_assign_filter_auto_assign">Automatisk tildeling</string>
   <string name="search_mode_name_start">Navn (fra begynnelse)</string>
   <string name="search_mode_name_contains">Navn (inneholder)</string>
   <string name="search_mode_content">Innhold</string>
@@ -1309,6 +1325,7 @@ Courtesy of Wholesome Words, http://www.wholesomewords.org/, permission granted
   <string name="google_drive_signin_incomplete">Innloggingen ble ikke fullført. Du kan lukke denne fanen og gå tilbake til AndBible.</string>
   <string name="google_drive_signin_done">Logget inn. Du kan lukke denne fanen og gå tilbake til AndBible.</string>
   <string name="google_drive_signin_required">Google Drive-innloggingen din har utløpt eller er trukket tilbake. Logg inn på nytt for å fortsette synkroniseringen.</string>
+  <string name="google_drive_no_account">Google-kontoen kunne ikke brukes til Google Drive-synkronisering. Pass på at en Google-konto er lagt til på denne enheten (i enhetsinnstillingene), logg deretter inn på nytt i synkroniseringsinnstillingene og velg den kontoen.</string>
   <string name="google_drive_signin_interrupted">Google-innloggingen ble avbrutt. Prøv igjen.</string>
   <string name="adapters_next_cloud">Nextcloud</string>
   <string name="adapters_webdav">WebDAV</string>
@@ -1361,6 +1378,8 @@ Courtesy of Wholesome Words, http://www.wholesomewords.org/, permission granted
   <string name="prefs_in_window_gen_bookmark_modal_buttons_title">Éntrykkhandlinger (Annet)</string>
   <string name="prefs_in_window_bookmark_modal_buttons_description">Når en tekst trykkes på, vises éntrykkhandlingsvinduet. Hvilke handlingsknapper skal vises?</string>
   <string name="processing_epub">Behandler EPUB: %s</string>
+  <string name="epub_no_readable_chapters">Fant ingen lesbare kapitler i «%s»</string>
+  <string name="epub_no_readable_chapters_help">Prøv å importere en annen kopi av denne EPUB-filen, eller sjekk at den inneholder lesbare kapitler.</string>
   <string name="buy_development">Kjøp utviklingsarbeid</string>
   <string name="buy_development2">Støtt prosjektet</string>
   <string name="dont_show">Ikke vis denne meldingen igjen</string>
@@ -2174,6 +2193,7 @@ Courtesy of Wholesome Words, http://www.wholesomewords.org/, permission granted
   <string name="user_guide_page_customisation_module_creation">Opprette moduler</string>
   <string name="user_guide_page_faq">Ofte stilte spørsmål</string>
   <string name="user_guide_page_support">Brukerstøtte</string>
+  <string name="user_guide_page_contribute">Bidra</string>
   <string name="tutorial_title_whats_new_6_0">Nyheter i AndBible 6.0</string>
   <string name="tutorial_title_01_getting_started">Kom i gang: installasjon og dine første bibler</string>
   <string name="tutorial_title_02_finding_your_way">Bli kjent med appen</string>

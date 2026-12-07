@@ -18,6 +18,7 @@
 package net.bible.sharedui.reading
 
 import net.bible.sharedui.theme.isPureMonochrome
+import net.bible.sharedui.theme.readableSecondaryColor
 import net.bible.sharedui.theme.LocalAbColors
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.material3.MenuDefaults
@@ -95,9 +96,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import net.bible.sharedui.search.trackFindKeyboardInput
 import androidx.compose.ui.input.pointer.PointerInputChange
@@ -127,8 +126,6 @@ import net.bible.sharedcore.reading.SearchFieldLeadingAction
 import net.bible.sharedcore.reading.ToolbarButton
 import net.bible.sharedcore.reading.ToolbarState
 import net.bible.sharedcore.reading.fitToolbarButtons
-import net.bible.sharedcore.reading.isWorkspaceColorSet
-import net.bible.sharedcore.reading.readingToolbarContainerArgb
 import net.bible.sharedui.components.AbActionIconSize
 import net.bible.sharedui.components.toggleStateSemantics
 import net.bible.sharedui.components.AbHelpMenuIcon
@@ -139,9 +136,7 @@ import net.bible.sharedui.components.topBarCutoutSides
 import net.bible.sharedui.components.windowControlsSides
 import net.bible.sharedui.components.topBarCutoutTop
 import net.bible.sharedui.strings.LocalStrings
-import net.bible.sharedui.theme.LocalDisplayColorMode
 import net.bible.sharedui.theme.LocalDisableAnimations
-import net.bible.sharedui.theme.LocalIsDarkTheme
 import net.bible.sharedui.theme.SyncSystemBars
 import kotlin.math.abs
 
@@ -361,51 +356,15 @@ fun ReadingToolbar(
 ) {
     val mono = isPureMonochrome()
     val density = LocalDensity.current
-    // A/B batch 4b §6: the derived variant takes the scheme's own container role (and with it the
-    // matching onPrimaryContainer, so contrast is guaranteed by M3 rather than by our luminance
-    // call). Derived is the default (unconditionally since the 2026-09-18 master-switch
-    // retirement -- see net.bible.sharedui.deriveToolbarFromTheme); the literal path below,
-    // batch 3 F3's original, survives only behind the TOOLBAR_LITERAL_COLOR_FEATURE opt-out.
-    //
-    // A/B batch 3 F3: the container is the workspace colour when the user set one (see
-    // readingToolbarContainerArgb's sentinel), otherwise today's plain surface.
-    val container = if (mono) MaterialTheme.colorScheme.surface else if (state.deriveToolbarFromTheme) {
-        MaterialTheme.colorScheme.primaryContainer
-    } else {
-        Color(
-            readingToolbarContainerArgb(
-                workspaceArgb = state.workspaceColorArgb,
-                surfaceArgb = MaterialTheme.colorScheme.surface.toArgb(),
-                nightMode = LocalIsDarkTheme.current,
-                colorMode = LocalDisplayColorMode.current,
-            )
-        )
-    }
-    // Not-set case must stay pixel-identical to before this feature: today's two M3 tokens
-    // (onSurface/onSurfaceVariant), not a luminance-derived black/white — those tokens are tuned for
-    // the theme's own surface, which is exactly what "not set" means. Only when the user actually
-    // picked a workspace colour do we abandon them for a luminance call over that arbitrary colour
-    // (M3's tokens are not tuned for it), same 0.45 threshold as
-    // ReadingProgressPalette.textColorForBackground. Branch on isWorkspaceColorSet (not e.g.
-    // "container == surface") so this never drifts from readingToolbarContainerArgb's own sentinel.
-    val workspaceColorSet = isWorkspaceColorSet(state.workspaceColorArgb)
-    val onContainer = if (mono) MaterialTheme.colorScheme.onSurface else if (state.deriveToolbarFromTheme) {
-        MaterialTheme.colorScheme.onPrimaryContainer
-    } else if (workspaceColorSet) {
-        if (container.luminance() < 0.45f) Color.White else Color.Black
-    } else {
-        MaterialTheme.colorScheme.onSurface
-    }
-    // The document title keeps its own, more-secondary M3 token in the not-set case
-    // (onSurfaceVariant is not simply onSurface at reduced alpha), but once a workspace colour is in
-    // play there is no equivalent "variant" token for an arbitrary user colour, so it is derived the
-    // same way the rest of this feature derives secondary text: the primary content colour at 0.75
-    // alpha. The derived-theme variant reuses onContainer the same way, rather than recomputing.
-    val documentTitleColor = if (mono) onContainer else if (state.deriveToolbarFromTheme || workspaceColorSet) {
-        onContainer.copy(alpha = 0.75f)
-    } else {
-        MaterialTheme.colorScheme.onSurfaceVariant
-    }
+    // The container is the scheme's own primaryContainer role (a tonal tone of the workspace colour,
+    // darker at night) and the content colour its matching onPrimaryContainer, so contrast is
+    // guaranteed by M3. With no workspace colour the scheme is the stock one. Monochrome / e-ink
+    // paper: plain surface.
+    val container = if (mono) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.primaryContainer
+    val onContainer = if (mono) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onPrimaryContainer
+    // The document title is the content colour at reduced alpha (no "variant" token pairs with
+    // primaryContainer); in pure monochrome it stays the plain content colour.
+    val documentTitleColor = if (mono) onContainer else readableSecondaryColor(onContainer, container, 0.75f)
     // A/B batch 3 F1: tell the host what colour sits under the status bar so it can set
     // statusBarColor (API < 35) and the icon appearance (all API levels). fillWindowBackground is
     // false because the background modifier below already paints the strip on API 35+.

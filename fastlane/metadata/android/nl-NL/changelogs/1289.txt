@@ -1,0 +1,10 @@
+AndBible 6.0: één Bijbelstudie-app voor telefoon, tablet en computer, nu ook op Windows en Linux.
+
+• Vernieuwde interface voor elk platform
+• Synchroniseer bladwijzers, notities, studiemappen en leesplannen via Google Drive, Nextcloud, WebDAV of iCloud Drive
+• Zoeken vanuit de titelbalk
+• Widgets: vers van de dag en Speak-bediening
+• Doorzoekbare instellingen en activiteitenlijst
+• Nieuwe instructievideo's en handleiding
+
+Fouten of ideeën: Menu → Terugkoppeling / foutrapportage.

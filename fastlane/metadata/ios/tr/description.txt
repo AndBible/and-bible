@@ -1,0 +1,49 @@
+Ciddi Kutsal Kitap çalışması, ücretsiz ve çevrimdışı
+
+Kutsal Kitapları yan yana okuyun, Strong numaralarıyla her kelimenin ardındaki Grekçe ve İbranice aslını bulun, çapraz referansları ve yorumları tek dokunuşla izleyin. AndBible; reklamsız, izlemesiz, ücretsiz ve açık kaynaklı bir Kutsal Kitap çalışma uygulamasıdır ve çevrimdışı çalışır.
+
+Aynı uygulama iPhone'unuzda, iPad'inizde ve Apple Silicon Mac'inizde, ayrıca Windows ve Linux bilgisayarlarda çalışır; yer imleriniz, notlarınız ve Çalışma Defterleriniz aralarında senkronize kalır.
+
+Kutsal Kitap okuyucuları tarafından, Kutsal Kitap okuyucuları için geliştirildi: kâr amacı gütmeyen, açık kaynaklı bir topluluk projesi.
+
+Derinlemesine çalışın
+
+ * Bölünmüş pencereler: çevirileri karşılaştırın ve bir yorumu metnin yanında tutun, birlikte kaydırarak
+ * Strong numaraları ve morfoloji: Grekçe veya İbranice tanımı için bir kelimeye dokunun ve geçtiği her yeri bulun
+ * Çapraz referanslar, dipnotlar ve yorumlar tek dokunuş uzağınızda; Treasury of Scripture Knowledge, Matthew Henry ve John Gill dahil
+ * Bir veya birçok Kutsal Kitapta hızlı tam metin araması; sonuçlar metnin üzerinde açılır, böylece yerinizi kaybetmezsiniz
+ * Çalışma alanları: her biri kendi pencereleri ve ayarlarıyla ayrı çalışma düzenleri tutun ve tek dokunuşla aralarında geçin
+
+Notlarınız ve çalışmalarınız
+
+ * Etiket ve renklerle düzenlenen yer imleri ve vurgular
+ * Her ayete not
+ * Çalışma Defterleri: notları ve Kutsal Kitap referanslarını tek belgede toplayın; vaaz notları ve konu çalışmaları için ideal
+ * İlerleme takipli okuma planları
+ * Ayetleri Bulanıklaştır, Karıştır, Yaz ve Sırala alıştırmalarıyla ezberleyin
+ * Yer imlerini, notları, Çalışma Defterlerini, çalışma alanlarını ve okuma planlarını cihazlarınız arasında iCloud Drive, Google Drive, Nextcloud veya WebDAV üzerinden senkronize edin
+
+Dinleyin
+
+ * Metin okuma, Kutsal Kitabı sesli okur; uyku zamanlayıcısı ve nerede kaldığınızı hatırlayan konuşma yer imleri vardır
+ * Konuş, dinleme listeniz ve günün ayeti için Ana Ekran widget'ları, iPhone'da ayrıca Kilit Ekranı widget'ları
+
+Dilinizde bir kütüphane
+
+ * Birçok dilde Kutsal Kitap çevirilerini, yorumları, sözlükleri, haritaları ve kitapları indirin; CrossWire ve diğer SWORD depoları tarafından ücretsiz ve yasal olarak dağıtılır. Popüler başlıklar arasında KJV, NASB ve NET Kutsal Kitapları ile Matthew Henry ve John Gill yorumları yer alır.
+ * Kendi MyBible, MySword ve EPUB dosyalarınızı da açın
+
+Size göre ayarlayın
+
+ * Gece modu, yazı tipleri ve renkler; tüm uygulama, bir çalışma alanı veya tek bir pencere için ayarlanabilir
+ * E-ink okuyucular için ekran modları
+
+İsteğe bağlı YZ asistanı
+
+Siz açmadıkça kapalıdır. Seçtiğiniz bir sağlayıcının kendi API anahtarınızla pasajları açıklayabilir, çevirebilir ve özetleyebilir; yüklü yorumlarınızı ve sözlüklerinizi dilinizde keşfedebilir. Bir izin sistemi, neler yapabileceğinin kontrolünü sizde tutar.
+
+Bağlantılar
+
+ * Ana Sayfa ve kullanım kılavuzu: https://andbible.org
+ * Sıkça Sorulan Sorular: https://andbible.org/docs/faq/
+ * YouTube'da eğitim videoları: https://www.youtube.com/c/AndBible

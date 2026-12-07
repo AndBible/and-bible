@@ -1,75 +1,61 @@
 # Long version of app name that will be displayed on Play Store. (max 30 characters)
 title: "AndBible: Masomo ya Biblia"
 # Short promotional text, shown in Play Store (max 80 characters)
-short_description: "Zana ya masomo ya Biblia: maoni, alamisho, maelezo, AI"
-# Main (first) subtitle of the Play Store main (long) description text.
-subtitle_1: Zana yenye nguvu ya Masomo ya Biblia
+short_description: "Masomo ya Biblia nje ya mtandao: Strong's, maoni, maelezo na ulinganishaji"
 # Please add variables marked with curly braces also in your translation untranslated, in correct places!
-paragraph_1_1: >
-  "{{ title }}" ni programu yenye nguvu, rahisi kutumia, na ya nje ya mtandao ya masomo ya Biblia kwa Android — zana yenye uwezo mwingi yenye vipengele vya hali ya juu vinavyofaa mitindo mingi ya kusoma, kuanzia kusoma kwa kawaida hadi utafiti wa kina. Ni zaidi ya msomaji tu — ni zana ya masomo ya kibinafsi yenye umakini.
-paragraph_1_2: >
-  Imetengenezwa na wasomaji wa Biblia, kwa wasomaji wa Biblia — mradi wa jumuiya wa chanzo huria, usio wa faida, ambao ni bure kabisa na hauna matangazo.
-# You can also advertise here the best documents that are available in the app in your language.
-paragraph_1_3: >
-  Matoleo machache maarufu ya Biblia (kati ya mengi yanayopatikana) ni KJV, NASB, NET, na pia maoni maarufu kama Matthew Henry na John Gill.
-subtitle_2: Vipengele vyenye nguvu vya Masomo ya Biblia
-paragraph_2_1: >
-  Programu ina vipengele vingi vya kuvutia na vya asili, ambavyo hufanya uzoefu wa masomo ya kina na wa kina wa Biblia kuwa laini zaidi kuliko hapo awali. Vipengele muhimu zaidi ni kama ifuatavyo:
-feature_01: >
-  Maonyesho ya maandishi yaliyogawanywa yanayoruhusu kulinganisha tafsiri na kushauriana na maoni
-feature_02: Maeneo ya kazi huruhusu usanidi mwingi wa masomo ya Biblia wenye mipangilio yake
-feature_03: Muunganiko wa Strong's huruhusu uchambuzi wa maneno ya Kigiriki na Kiebrania
-# Please add variables marked with curly braces also in your translation untranslated, in correct places!
-feature_04: >
-  Gusa kiungo chochote ili kufuata marejeleo ya msalaba yenye viungo, maelezo ya chini, na maoni ({{commentary_examples}}) au makusanyo ya marejeleo ya msalaba ({{cross_reference_examples}}).
-# Examples of commentaries. You can add here also other commentaries of your language if they
-# are found in the app.
-commentary_examples: Gill, Matthew Henry n.k.
-# Examples of cross-reference collections.
-cross_reference_examples: Hazina ya Maarifa ya Maandiko, TSKe
-feature_05: >
-  Maandishi-hadi-usemi wa hali ya juu wenye alamisho za kusoma, kuruhusu uzoefu laini wa kusikia Biblia
-feature_06: >
-  Utafutaji rahisi wa maandishi kamili katika tafsiri moja au nyingi za Biblia kwa wakati mmoja
-feature_07: >
-  Vipengele vya hali ya juu vya kuweka alamisho na kuangazia na maelezo ya kibinafsi ya masomo
-feature_08: >
-  Ulinganishaji kati ya vifaa: weka maeneo yako ya kazi, alamisho, maelezo, na maendeleo ya kusoma yakilingana katika vifaa vyako vyote
-feature_09: >
-  Ufuatiliaji wa kusoma na ukariri: weka malengo ya kusoma, fuatilia maendeleo, na kariri mistari kwa hali shirikishi za Maneno Yaliyochanganywa, Mpangilio wa Maneno, Maneno Yaliyofifia, na Andika Mwenyewe
-# Please add variables marked with curly braces also in your translated, untranslated, in correct places!
-feature_10: >
-  Maktaba kubwa ya hati: tafsiri za Biblia, maoni ya kiteolojia, kamusi, ramani, na vitabu vya Kikristo, kwa jumla zaidi ya hati {{total_documents}} katika lugha zaidi ya {{total_languages}}, zinazosambazwa kisheria na Crosswire na hazina nyingine za SWORD.
-feature_10_1: >
-  Msaada wa asili wa faili za MyBible, MySword na EPUB hukuruhusu kupanua maktaba yako zaidi.
-feature_11: >
-  Wakala wa AI wa masomo wa hiari (kwa kuchagua tu — unahitaji ufunguo wako wa API kwa huduma ya nje): chunguza maoni na kamusi zako ulizosakinisha kwa msaada wa AI katika lugha unayochagua, pamoja na njia nyingine za ubunifu za masomo. Mfumo wa ndani wa ruhusa unakupa udhibiti kamili wa kile ambacho wakala anaweza kufanya.
-# In addition or in addition to the mentioned documents also some of the commercial/modern bible
-# versions / documents of your language that are not (yet) available in the app.
-unavailable_documents: ESV, NIV na NKJV
-feature_12: "Nje ya mtandao: wakati pekee unahitaji mtandao ni kwa kupakua hati."
-# UNUSED
-feature_13: >
-  Daftari za Masomo kwa kuandika maelezo na marejeleo ya Biblia unapisikiliza mahubiri.
-subtitle_3: Hebu tuunde programu bora ya Biblia pamoja!
-paragraph_3_1: >
-  AndBible ni mradi wa jumuiya wa chanzo huria. Kwa vitendo, hii inamaanisha kwamba mtu yeyote mwenye ujuzi unaofaa anaweza, na anahimizwa, kuchangia mradi kwa:
-contr_1: kukuza vipengele vipya,
-contr_2: kupima vipengele ambavyo bado havijatolewa,
-contr_3: kusasisha tafsiri za kiolesura cha mtumiaji, na
-contr_4: >
-  kusaidia kupanua maktaba ya moduli kwa kupata ruhusa kutoka kwa wamiliki wa hakimiliki, au kwa kubadilisha hati hadi umbizo la SWORD.
-# Please add variables marked with curly braces also in your translated, untranslated, in correct places!
-paragraph_4_1: >
-  Ikiwa wewe ni mhandisi wa programu au mpimaji wa kitaalamu, tafadhali fikiria kuchangia mradi. Kwa taarifa zaidi kuhusu jinsi ya kuchangia, tafadhali tazama {{how_to_contribute_url}}.
-subtitle_4: Viungo
-# Please add variables marked with curly braces also in your translated, untranslated, in correct places!
-link_1: "Ukurasa wa nyumbani: {{homepage_url}}"
-link_2: "Penda AndBible kwenye Facebook: {{facebook_url}}"
-link_3: "Kituo chetu cha Youtube: {{youtube_url}}"
-link_4: "Maswali Yanayoulizwa Mara kwa Mara: {{faq_url}}"
-link_5: "Ukurasa wa mradi kwenye Github: {{github_url}}"
-buy_title: Unga mkono kwa kununua muda wa ukuzaji!
-buy_1: >
-  Ikiwa huna muda au ujuzi wa kuchangia mradi, unaweza pia kuunga mkono mradi kwa kununua muda wa kufanya kazi wa msanidi wa kitaalamu.
-buy_2: Tazama chaguo
+# The App Store listing is rendered from the same keys (play/compile_appstore.py); where it differs, the English
+# wording is in play/appstore.yml and the translated one in play/appstore-translations/.
+headline: Masomo makini ya Biblia, bure na nje ya mtandao
+intro_1: >
+  Soma Biblia kando kwa kando, tazama Kigiriki na Kiebrania nyuma ya kila neno kwa namba za Strong's, na fuata marejeleo ya msalaba na maoni kwa kugusa mara moja. AndBible ni programu ya masomo ya Biblia ya bure, ya chanzo huria, isiyo na matangazo wala ufuatiliaji, na inafanya kazi nje ya mtandao.
+platforms: >
+  Programu ile ile sasa inafanya kazi kwenye simu na kompyuta kibao yako ya Android, kwenye iPhone, iPad na Mac, na kwenye Windows na Linux, huku alamisho, maelezo na Daftari zako za Masomo zikilingana kati ya vifaa hivyo.
+community: >
+  Imetengenezwa na wasomaji wa Biblia, kwa wasomaji wa Biblia: mradi wa jumuiya wa chanzo huria, usio wa faida.
+h_study: Soma kwa kina
+study_01: >
+  Madirisha yaliyogawanywa: linganisha tafsiri na uweke maoni kando ya maandishi, vikisogea pamoja
+study_02: >
+  Namba za Strong's na mofolojia: gusa neno uone maana yake ya Kigiriki au Kiebrania na upate kila mahali linapotokea
+study_03: >
+  Marejeleo ya msalaba, maelezo ya chini na maoni kwa mguso mmoja, ikiwemo Hazina ya Maarifa ya Maandiko (Treasury of Scripture Knowledge), Matthew Henry na John Gill
+study_04: >
+  Utafutaji wa haraka wa maandishi kamili katika Biblia moja au nyingi; matokeo hufunguka juu ya maandishi, hivyo hupotezi nafasi yako
+study_05: >
+  Maeneo ya kazi: weka mipangilio tofauti ya masomo, kila moja ikiwa na madirisha na mipangilio yake, na ubadilishe kati yake kwa mguso mmoja
+h_notes: Maelezo na masomo yako
+notes_01: Alamisho na vimulimuli, vilivyopangwa kwa lebo na rangi
+notes_02: Maelezo kwenye mstari wowote
+notes_03: >
+  Daftari za Masomo: kusanya maelezo na marejeleo ya Biblia katika hati moja, bora kwa maelezo ya mahubiri na masomo ya mada
+notes_04: Mipango ya kusoma yenye ufuatiliaji wa maendeleo
+notes_05: >
+  Kariri mistari kwa mazoezi ya Maneno Yaliyofifia, Maneno Yaliyochanganywa, Andika Mwenyewe na Mpangilio wa Maneno
+notes_06: >
+  Linganisha alamisho, maelezo, Daftari za Masomo, maeneo ya kazi na mipango ya kusoma kati ya vifaa vyako vyote kupitia Google Drive, Nextcloud au WebDAV (iCloud Drive kwenye vifaa vya Apple)
+h_listen: Sikiliza
+listen_01: >
+  Maandishi-hadi-usemi husoma Biblia kwa sauti, pamoja na kipima muda cha kulala na alamisho za kusoma zinazokumbuka ulipoishia
+listen_02: Wijeti za skrini ya kwanza za Speak, orodha yako ya kusikiliza na mstari wa siku
+h_library: Maktaba katika lugha yako
+library_01: >
+  Pakua tafsiri za Biblia, maoni, kamusi, ramani na vitabu katika lugha nyingi, bure na vinavyosambazwa kisheria na CrossWire na hazina nyingine za SWORD. Vitabu maarufu ni pamoja na Biblia za KJV, NASB na NET na maoni ya Matthew Henry na John Gill.
+library_02: Fungua pia faili zako za MyBible, MySword na EPUB
+h_custom: Ifanye iwe yako
+custom_01: >
+  Hali ya usiku, fonti na rangi, zinazowekwa kwa programu nzima, eneo la kazi au dirisha moja
+custom_02: Hali za onyesho kwa visomaji vya e-ink
+h_ai: Msaidizi wa AI wa hiari
+ai_text: >
+  Umezimwa mpaka uuwashe. Kwa ufunguo wako wa API wa mtoa huduma unayemchagua, unaweza kueleza, kutafsiri na kufupisha vifungu na kuchunguza maoni na kamusi ulizosakinisha kwa lugha yako. Mfumo wa ruhusa unakupa udhibiti wa kile unachoweza kufanya.
+h_support: Saidia AndBible
+support_1: >
+  AndBible ni bure, haina matangazo na hukua kupitia msaada wa watumiaji wake. Njia bora ya kusaidia ni kudhamini saa za uundaji: {{shop_url}}
+support_2: >
+  Unapendelea mchango wa kila mwezi? Unaweza pia kuchangia kupitia GitHub Sponsors: {{sponsor_url}}
+h_links: Viungo
+link_1: "Ukurasa wa nyumbani na mwongozo wa mtumiaji: {{homepage_url}}"
+link_2: "Maswali Yanayoulizwa Mara kwa Mara: {{faq_url}}"
+link_3: "Video za mafunzo kwenye YouTube: {{youtube_url}}"
+link_4: "Penda AndBible kwenye Facebook: {{facebook_url}}"
+link_5: "Msimbo chanzo kwenye GitHub: {{github_url}}"

@@ -2,6 +2,14 @@
 <resources>
   <string name="desktop_webview2_startup_error">AndBible kon nie WebView2 begin nie, wat nodig is om Bybelteks te vertoon. Installeer of herstel die Microsoft Edge WebView2 Evergreen Runtime vanaf:\n%1$s\n\nBesonderhede is in die loglêer:\n%2$s</string>
   <string name="desktop_webview2_graphics_error">AndBible vereis Direct3D-grafika om Bybelteks met WebView2 te vertoon. Die huidige grafika-weergawer is %1$s. Kontroleer jou grafikadrywer en Direct3D-ondersteuning.\n\nBesonderhede is in die loglêer:\n%2$s</string>
+  <string name="desktop_webview2_no_direct3d_adapter">AndBible benodig Direct3D 12-grafika om Bybelteks met WebView2 te vertoon, maar geen van die grafiese adapters van hierdie rekenaar kan daarvoor gebruik word: %1$s. \'n Nuwer grafiese drywer kan help.\n\nBesonderhede is in die loglêer:\n%2$s</string>
+  <string name="desktop_ui_scale_title">UI-skaal</string>
+  <string name="desktop_ui_scale_percent">%d%%</string>
+  <string name="desktop_ui_scale_current_value">Huidige waarde: %s</string>
+  <string name="desktop_ui_scale_effective">%1$d%% (hierdie sessie: %2$d%%)</string>
+  <string name="desktop_ui_scale_overridden">%d%% (hierdie sessie oorskry)</string>
+  <string name="desktop_ui_scale_overridden_effective">%1$d%% (hierdie sessie oorskry: %2$d%%)</string>
+  <string name="desktop_ui_scale_summary">Pas die outomatiese koppelvlakskaal aan. Herbegin vereis. Bybelteksgrootte word afsonderlik gestel.</string>
   <string name="desktop_update_setting_title">Soek na opdaterings</string>
   <string name="desktop_update_interval_daily">Daagliks</string>
   <string name="desktop_update_interval_weekly">Weekliks</string>
@@ -17,6 +25,7 @@
   <string name="desktop_update_available_title">Nuwe weergawe beskikbaar</string>
   <string name="desktop_update_available_message">AndBible %1$s is beskikbaar. Jy het %2$s.</string>
   <string name="desktop_update_download">Laai af</string>
+  <string name="desktop_update_whats_new">Wat is nuut</string>
   <string name="desktop_update_snooze_day">Herinner my môre</string>
   <string name="desktop_update_snooze_week">Herinner my oor \'n week</string>
   <string name="desktop_update_snooze_month">Herinner my oor \'n maand</string>
@@ -163,6 +172,8 @@
   <string name="prefs_display_color_mode_summary">Kies hoe kleure vertoon word. Monochroom gebruik slegs swart en wit, vir e-ink-skerms; gemerkte boekmerke word vetgedruk gewys. Kleur-e-ink lyk soos Monochroom, maar behou die kleure van boekmerkopligting en onderstreping — vir kleur-e-ink-skerms.</string>
   <string name="prefs_use_system_colors_title">Gebruik stelselkleure (Material You)</string>
   <string name="prefs_use_system_colors_summary">Volg die kleure van jou muurpapier. \'n Werkspasiekleur en die e-ink-kleurmodusse geniet steeds voorrang.</string>
+  <string name="prefs_exact_workspace_color_title">Gebruik die presiese werkruimtekleur</string>
+  <string name="prefs_exact_workspace_color_summary">Die leesbalk en die aktiewe vensterknoppies wys jou werkruimtekleur presies soos gekies, in plaas van \'n sagter tint wat daarvan afgelei is.</string>
   <string name="prefs_display_color_mode_normal">Normaal</string>
   <string name="prefs_display_color_mode_bw">Swart en wit</string>
   <string name="prefs_display_color_mode_monochrome">Monochroom</string>
@@ -402,6 +413,7 @@ Woordafbreking</string>
   <string name="chooce_language_hint">Taal</string>
   <string name="one_more_back_press">Druk weer terug om die toep te sluit</string>
   <string name="document_filter_results">%ddocumente</string>
+  <string name="document_not_in_any_repository">%1$s is nie in enige bewaarplek nie. Dit moet dalk met die hand geïnstalleer word, of probeer Dokumentsinkronisering.</string>
   <string name="activity_show_all">Wys alles (%1$d)</string>
   <string name="activity_failed_badge">%1$d het misluk</string>
   <string name="activity_attention_badge">%1$d benodig aandag</string>
@@ -579,12 +591,14 @@ dat die liggings van hierdie boekmerke/notas beweeg binne die dokument of verdwy
   <string name="conf_change_chapter">Hoofstuk veranderings-</string>
   <string name="conf_change_title">Titels</string>
   <string name="conf_speak_footnotes">Voet Notas</string>
+  <string name="speak_links">Lees skakels en Bybelverwysings</string>
   <string name="conf_speak_sleep_timer">Stel slaap tydhouer</string>
   <string name="sleep_timer_title">Slaap tydhouer in minute</string>
   <string name="sleep_timer_set">Stel slaap tydhouer.  Stel Tydhouer: %d minute </string>
   <string name="sleep_timer_started">Slaap tydhouer begin oor, %d minute</string>
   <string name="sleep_timer_active_at">Slaap tydhouer %s minute oor</string>
   <string name="speak_next">Volgende</string>
+  <string name="speak_close_bar">Maak spreekbalk toe</string>
   <string name="speak_previous">Vorige</string>
   <string name="widget_play">Speel</string>
   <string name="widget_toggle_sleep_timer">Verander slaap tydhour</string>
@@ -1057,7 +1071,6 @@ ander ekstra materiaal as jy die bybel bestudeer.</string>
   <string name="prefs_experimental_features_summary">Kies watter eksperimentele funksies om te aktiveer. Hierdie funksies is nog in ontwikkeling en kan verander of verwyder word</string>
   <string name="experimental_feature_bookmark_edit_actions">Boekmerk wysig-aksies</string>
   <string name="experimental_feature_add_paragraph_break">Voeg paragraafbreuk-boekmerk by</string>
-  <string name="experimental_feature_toolbar_literal_color">Gebruik die letterlike werkspasiekleur vir die leeswerkbalk (in plaas van die temakleur)</string>
   <string name="raw_llm_log_title">Rou KI-logboek</string>
   <string name="raw_llm_log_empty">Geen rou logdata beskikbaar nie</string>
   <string name="raw_llm_log_copied">Logboek na knipbord gekopieer</string>
@@ -1263,6 +1276,9 @@ rapporteer asseblief kwessies aan tekshandhaar</string>
   <string name="strongs_hidden_links">Versteekte skakels</string>
   <string name="verse_tip">Om gedeeltelike of baie verse te kies, kan jy Bybel teks lank druk</string>
   <string name="labels_search_hint">Soek</string>
+  <string name="label_assign_edit_labels">Wysig etikette</string>
+  <string name="label_assign_filter_favourites">Gunstelinge</string>
+  <string name="label_assign_filter_auto_assign">Outo-toeken</string>
   <string name="search_mode_name_start">Naam (vanaf begin)</string>
   <string name="search_mode_name_contains">Naam (bevat)</string>
   <string name="search_mode_content">Inhoud</string>
@@ -1364,6 +1380,7 @@ Wanneer Google Drive gebruik word, kry %s slegs toegang tot toepassinglêers, ni
   <string name="google_drive_signin_incomplete">Aanmelding is nie voltooi nie. Jy kan hierdie oortjie toemaak en na AndBible terugkeer.</string>
   <string name="google_drive_signin_done">Aangemeld. Jy kan hierdie oortjie toemaak en na AndBible terugkeer.</string>
   <string name="google_drive_signin_required">Jou Google Drive-aanmelding het verval of is herroep. Meld weer aan om voort te gaan met sinchroniseer.</string>
+  <string name="google_drive_no_account">Die Google-rekening kon nie vir Google Drive-sinkronisering gebruik word nie. Maak seker dat \'n Google-rekening op hierdie toestel bygevoeg is (in die toestelinstellings), meld dan weer in die sinkroniseringsinstellings aan en kies daardie rekening.</string>
   <string name="google_drive_signin_interrupted">Google-aanmelding is onderbreek. Probeer weer.</string>
   <string name="adapters_next_cloud">Nextcloud</string>
   <string name="adapters_webdav">WebDAV</string>
@@ -1416,6 +1433,8 @@ Wanneer Google Drive gebruik word, kry %s slegs toegang tot toepassinglêers, ni
   <string name="prefs_in_window_gen_bookmark_modal_buttons_title">Een-tik aksies (Ander)</string>
   <string name="prefs_in_window_bookmark_modal_buttons_description">Wanneer \'n teks getik word, word een-tik aksie venster gewys. Watter aksie knoppies moet gewys word?</string>
   <string name="processing_epub">Verwerking EPUB: %s</string>
+  <string name="epub_no_readable_chapters">Geen leesbare hoofstukke in “%s” gevind nie</string>
+  <string name="epub_no_readable_chapters_help">Probeer \'n ander kopie van hierdie EPUB invoer, of kontroleer dat dit leesbare hoofstukke bevat.</string>
   <string name="buy_development">Koop ontwikkelings werk </string>
   <string name="buy_development2">Ondersteun projek </string>
   <string name="dont_show">
@@ -2230,6 +2249,7 @@ Moenie hierdie boodskap weer wys nie</string>
   <string name="user_guide_page_customisation_module_creation">Skep modules</string>
   <string name="user_guide_page_faq">Algemene vrae</string>
   <string name="user_guide_page_support">Ondersteuning</string>
+  <string name="user_guide_page_contribute">Dra by</string>
   <string name="tutorial_title_whats_new_6_0">Wat is nuut in AndBible 6.0</string>
   <string name="tutorial_title_01_getting_started">Aan die gang: installering en jou eerste Bybels</string>
   <string name="tutorial_title_02_finding_your_way">Vind jou weg</string>

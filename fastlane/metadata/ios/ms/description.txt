@@ -1,0 +1,49 @@
+Kajian Alkitab yang serius, percuma dan luar talian
+
+Baca Alkitab bersebelahan, semak perkataan Greek dan Ibrani di sebalik setiap perkataan dengan nombor Strong's, dan ikuti rujukan silang serta ulasan dengan satu ketikan. AndBible ialah aplikasi kajian Alkitab sumber terbuka yang percuma, tanpa iklan dan tanpa penjejakan, dan ia berfungsi luar talian.
+
+Aplikasi yang sama berjalan pada iPhone, iPad dan Mac Apple Silicon anda, serta pada komputer Windows dan Linux, dengan penanda buku, nota dan Pad Kajian anda disegerakkan antara semuanya.
+
+Dibangunkan oleh pembaca Alkitab, untuk pembaca Alkitab: projek komuniti sumber terbuka tanpa keuntungan.
+
+Kaji dengan mendalam
+
+ * Tetingkap terpisah: bandingkan terjemahan dan letakkan ulasan di sebelah teks, dengan tatal serentak
+ * Nombor Strong's dan morfologi: ketik sesuatu perkataan untuk takrifan Greek atau Ibraninya dan cari setiap kemunculannya
+ * Rujukan silang, nota kaki dan ulasan hanya satu ketikan jauhnya, termasuk Treasury of Scripture Knowledge, Matthew Henry dan John Gill
+ * Carian teks penuh yang pantas dalam satu atau banyak Alkitab; hasil dibuka di atas teks, jadi anda kekal di tempat anda
+ * Ruang kerja: simpan persediaan kajian yang berasingan, masing-masing dengan tetingkap dan tetapannya sendiri, dan tukar antaranya dengan satu ketikan
+
+Nota dan kajian anda
+
+ * Penanda buku dan penyerlahan, diatur dengan label dan warna
+ * Nota pada mana-mana ayat
+ * Pad Kajian: himpunkan nota dan rujukan Alkitab dalam satu dokumen, sesuai untuk nota khotbah dan kajian bertopik
+ * Pelan bacaan dengan penjejakan kemajuan
+ * Hafal ayat dengan latihan Kabur, Susun, Taip dan Tertib
+ * Segerakkan penanda buku, nota, Pad Kajian, ruang kerja dan pelan bacaan antara peranti anda melalui iCloud Drive, Google Drive, Nextcloud atau WebDAV
+
+Dengar
+
+ * Teks ke pertuturan membacakan Alkitab dengan kuat, dengan pemasa tidur dan penanda buku pertuturan yang mengingati tempat anda berhenti
+ * Widget Skrin Utama untuk Pertuturan, senarai dengar anda dan ayat harian, serta widget Skrin Kunci pada iPhone
+
+Perpustakaan dalam bahasa anda
+
+ * Muat turun terjemahan Alkitab, ulasan, kamus, peta dan buku dalam banyak bahasa, percuma dan diedarkan secara sah oleh CrossWire dan repositori SWORD yang lain. Tajuk popular termasuk Alkitab KJV, NASB dan NET serta ulasan Matthew Henry dan John Gill.
+ * Buka juga fail MyBible, MySword dan EPUB anda sendiri
+
+Jadikan milik anda
+
+ * Mod malam, fon dan warna, ditetapkan untuk seluruh aplikasi, satu ruang kerja atau satu tetingkap
+ * Mod paparan untuk pembaca e-ink
+
+Pembantu AI pilihan
+
+Tidak aktif melainkan anda mengaktifkannya. Dengan kunci API anda sendiri untuk penyedia pilihan anda, ia boleh menerangkan, menterjemah dan meringkaskan petikan serta meneroka ulasan dan kamus yang anda pasang dalam bahasa anda. Sistem kebenaran memastikan anda mengawal perkara yang boleh dilakukannya.
+
+Pautan
+
+ * Laman utama dan panduan pengguna: https://andbible.org
+ * Soalan Lazim: https://andbible.org/docs/faq/
+ * Video tutorial di YouTube: https://www.youtube.com/c/AndBible

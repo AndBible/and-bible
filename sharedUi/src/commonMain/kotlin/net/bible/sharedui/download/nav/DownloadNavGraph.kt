@@ -64,6 +64,8 @@ import net.bible.sharedcore.nav.NavRoutes
 import net.bible.sharedcore.navigation.DocCategory
 import net.bible.sharedcore.navigation.DocTypeFilter
 import net.bible.sharedcore.navigation.DocumentSelectionController
+import net.bible.sharedcore.navigation.seededSearchFoundNothing
+import net.bible.android.control.event.UserMessages
 import net.bible.sharedcore.navigation.anySelectedDeletable
 import net.bible.sharedui.PlatformBackHandler
 import net.bible.sharedui.cloud.CloudDocumentsScreen
@@ -699,6 +701,7 @@ fun NavGraphBuilder.downloadNavGraph(navController: NavHostController, deps: Dow
         var liveQuery by rememberSaveable { mutableStateOf<String?>(null) }
         var liveSearchOpen by rememberSaveable { mutableStateOf(false) }
         var liveArgsKey by rememberSaveable { mutableStateOf<String?>(null) }
+        var notifiedMissingFor by rememberSaveable { mutableStateOf<String?>(null) }
         val argsKey = downloadGateKey(firstDownload, downloadRecommended, search, addons, documentIds)
         LaunchedEffect(seedKey) {
             if (seededRouteStateFor == seedKey) return@LaunchedEffect
@@ -706,10 +709,15 @@ fun NavGraphBuilder.downloadNavGraph(navController: NavHostController, deps: Dow
             val restoreQuery = liveQuery.takeIf { liveArgsKey == argsKey }
             controller.setTypeFilter(d.initialTypeFilter(addons))
             if (restoreQuery != null) {
-                controller.setQuery(restoreQuery)
+                // a restored seeded search keeps its dropped language/repository filters (#4271).
+                // Accepted edge cases: after recreation we cannot tell a filter the user picked during the seed,
+                // or an edited seeded query, from the untouched seed; the former is dropped again and the latter
+                // restores as a plain query.
+                if (search != null && restoreQuery == search) controller.seedSearch(restoreQuery)
+                else controller.setQuery(restoreQuery)
                 if (liveSearchOpen) controller.openSearch()
             } else if (search != null) {
-                controller.setQuery(search)
+                controller.seedSearch(search)
                 controller.openSearch()
             } else {
                 controller.closeSearch()
@@ -724,6 +732,20 @@ fun NavGraphBuilder.downloadNavGraph(navController: NavHostController, deps: Dow
                     liveSearchOpen = open
                     liveArgsKey = argsKey
                 }
+        }
+
+        // #4271: a `download://` link whose module is in no repository leaves an empty list; say why, once.
+        val searchLoading by controller.loading.collectAsState()
+        val catalogue by controller.documents.collectAsState()
+        LaunchedEffect(seedKey, searchLoading, catalogue) {
+            // keyed on the arguments, not the session: an Activity recreation must not toast again
+            if (seededRouteStateFor == seedKey && controller.query.value == search &&
+                notifiedMissingFor != argsKey &&
+                seededSearchFoundNothing(search, searchLoading, catalogue)
+            ) {
+                notifiedMissingFor = argsKey
+                UserMessages.toast(strings.documentNotInAnyRepository(search ?: ""), long = true)
+            }
         }
 
         LaunchedEffect(d.title) { deps.setWindowTitle(d.title) }

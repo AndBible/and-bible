@@ -7,7 +7,9 @@
 # Usage: scripts/github-release.sh [--beta | --test] [--commit <sha>] [--dry-run]
 #   (make github-release | github-release-beta | github-release-test [COMMIT=<sha>] [DRY_RUN=1])
 #   (no kind) production release, tag production-<versionCode>; needs an empty versionNameSuffix at the commit
-#   --beta    public beta, tag beta-<versionCode>; needs versionNameSuffix=-beta at the commit
+#             Also pushes the F-Droid tag v<versionName>-fdroid at the same commit (skipped if it exists; a failure there never stops the release).
+#   --beta    public beta, tag beta-<versionCode>; needs versionNameSuffix=-beta (beta cycle) or empty (stable cycle,
+#             the same commit is later tagged production-<versionCode>) at the commit
 #   --test    developer-only test build, tag test-<versionCode> (CI labels it -test); pushed without asking
 #   --commit  the commit to tag: the one the internal release built (its summary prints the command). Default: the
 #             commit of the local tag internal-<versionCode> that release-internal.sh sets, versionCode read at HEAD.
@@ -139,6 +141,189 @@ approve_workflow_deployments() (
     return 1
 )
 
+# Reports the outcome of the Desktop run's windows-store job (the Microsoft Store submission of a beta-* or production-*
+# tag; there is none for test-* tags). Information only: the job is independent of the GitHub release, so this prints a
+# line or a warning and always returns 0; a Store failure never changes the script's exit status. The job's own
+# environment approval is given by approve_workflow_deployments (same environment as windows-sign).
+# Args: tag, commit, push time (UTC), timeout seconds (default 1800), poll interval (default 30).
+report_store_result() (
+    local tag="$1" commit="$2" pushed_at="$3" timeout="${4:-1800}" interval="${5:-30}"
+    local target kind="" run_id="" published_by="" state="" url="https://github.com/AndBible/and-bible/actions/workflows/desktop.yml"
+    local partner_center="https://partner.microsoft.com/dashboard/products/9MZ52K1LQRBZ/overview"
+    local deadline=$((SECONDS + timeout))
+    case "$tag" in
+        beta-*) kind=beta ;;
+        production-*) kind=production ;;
+        *) return 0 ;;
+    esac
+    while :; do
+        if [[ -z "$run_id" ]]; then
+            run_id=$(gh api --method GET "repos/{owner}/{repo}/actions/workflows/desktop.yml/runs?branch=$tag&event=push&per_page=100" \
+                --jq "[.workflow_runs[] | select(.head_sha == \"$commit\" and .head_branch == \"$tag\" and .event == \"push\" and .created_at >= (\"$pushed_at\" | fromdateiso8601 - 300 | todateiso8601))] | max_by(.created_at) | .id // empty" 2>/dev/null || true)
+            [[ -z "$run_id" ]] || url="https://github.com/AndBible/and-bible/actions/runs/$run_id"
+        fi
+        if [[ -n "$run_id" ]]; then
+            state=$(gh api --method GET "repos/{owner}/{repo}/actions/runs/$run_id/jobs" \
+                --jq '.jobs[] | select(.name == "windows-store") | "\(.status) \(.conclusion)"' 2>/dev/null || true)
+            case "$state" in
+                "completed success")
+                    # Task 3's windows-store job marks a version the beta tag already made public with a step named
+                    # "Already published by beta-<n>"; there is no submission to review then.
+                    published_by=$(gh api --method GET "repos/{owner}/{repo}/actions/runs/$run_id/jobs" \
+                        --jq '.jobs[] | select(.name == "windows-store") | .steps[] | select((.name | ascii_downcase | startswith("already published by beta-")) and .conclusion == "success") | .name | ascii_downcase | ltrimstr("already published by ")' 2>/dev/null | head -n 1 || true)
+                    if [[ "$kind" == production && -n "$published_by" ]]; then
+                        echo "Store: production version already public (published by $published_by)"
+                    elif [[ "$kind" == beta ]]; then
+                        # Unset means flight, as in the workflow; an unreadable variable keeps the neutral line.
+                        if target=$(gh variable get WINDOWS_STORE_BETA_TARGET --env "And Bible Builds" 2>/dev/null); then
+                            case "${target:-flight}" in
+                                public) echo "Store: public beta submitted and committed (live for everyone after certification; no further step)" ;;
+                                flight) echo "Store: Beta flight submitted (it goes live after certification; no further step)" ;;
+                                *) echo "Store: beta submitted and committed (WINDOWS_STORE_BETA_TARGET is '$target'; goes live after certification, no further step)" ;;
+                            esac
+                        else
+                            echo "Store: beta submitted and committed to the target WINDOWS_STORE_BETA_TARGET names (public: live for everyone, flight: the Beta flight; goes live after certification, no further step)"
+                        fi
+                    else
+                        echo "Store: production submission created, not committed; review and publish it in Partner Center: $partner_center"
+                    fi
+                    return 0 ;;
+                completed*)
+                    echo "WARNING: Store: the windows-store job ended '${state#completed }'; the GitHub release is not affected. Run: $url" >&2
+                    return 0 ;;
+            esac
+        fi
+        if (( SECONDS >= deadline )); then
+            echo "WARNING: Store: the windows-store job did not finish within $timeout seconds (${state:-not found}); check the run: $url" >&2
+            return 0
+        fi
+        sleep "$interval"
+    done
+)
+
+# Approves the deployment the Desktop run's flathub-update job waits for. It uses the environment "And Bible Builds" like
+# windows-sign, but asks only after the flatpak build (up to two hours) finished, long after approve_workflow_deployments
+# approved that environment, so it needs its own, later approval. Only beta-* and production-* tags have the job.
+# Returns 0 once the job left waiting, 1 (with a warning) on timeout or lookup failure; the caller ignores the status:
+# a Flathub problem never changes the release.
+# Args: tag, commit, push time (UTC), timeout seconds (default 14400), poll interval (default 30).
+approve_flathub_deployment() (
+    local tag="$1" commit="$2" pushed_at="$3" timeout="${4:-14400}" interval="${5:-30}"
+    local run_id="" state="" run_status="" deployments="" eid can_approve args
+    local url="https://github.com/AndBible/and-bible/actions/workflows/desktop.yml"
+    local deadline=$((SECONDS + timeout)) post_warned=""
+    case "$tag" in
+        beta-*|production-*) ;;
+        *) return 0 ;;
+    esac
+    while (( SECONDS < deadline )); do
+        if [[ -z "$run_id" ]]; then
+            run_id=$(gh api --method GET "repos/{owner}/{repo}/actions/workflows/desktop.yml/runs?branch=$tag&event=push&per_page=100" \
+                --jq "[.workflow_runs[] | select(.head_sha == \"$commit\" and .head_branch == \"$tag\" and .event == \"push\" and .created_at >= (\"$pushed_at\" | fromdateiso8601 - 300 | todateiso8601))] | max_by(.created_at) | .id // empty" 2>/dev/null || true)
+            [[ -z "$run_id" ]] || url="https://github.com/AndBible/and-bible/actions/runs/$run_id"
+        fi
+        if [[ -n "$run_id" ]]; then
+            state=$(gh api --method GET "repos/{owner}/{repo}/actions/runs/$run_id/jobs" \
+                --jq '.jobs[] | select(.name == "flathub-update") | "\(.status) \(.conclusion)"' 2>/dev/null || true)
+            run_status=$(gh api --method GET "repos/{owner}/{repo}/actions/runs/$run_id" --jq '.status' 2>/dev/null || true)
+            case "$state" in
+                "completed skipped"*)
+                    # The flatpak job failed, so the update job never ran: nothing to approve.
+                    echo "Flathub: the run ended without a flathub-update approval ($url)" >&2
+                    return 1 ;;
+                queued*|in_progress*|completed*)
+                    echo "Flathub deployment approved (flathub-update: ${state%% *})"
+                    return 0 ;;
+                waiting*)
+                    deployments=$(gh api --method GET "repos/{owner}/{repo}/actions/runs/$run_id/pending_deployments" \
+                        --jq '.[] | "\(.environment.id) \(.current_user_can_approve == true)"' 2>/dev/null || true)
+                    args=()
+                    while read -r eid can_approve; do
+                        [[ -n "$eid" && "$can_approve" == true ]] && args+=(-F "environment_ids[]=$eid")
+                    done <<< "$deployments"
+                    if (( ${#args[@]} )); then
+                        if ! gh api "repos/{owner}/{repo}/actions/runs/$run_id/pending_deployments" --method POST "${args[@]}" \
+                            -f state=approved -f comment="Approved via github-release script" > /dev/null 2>&1 && [[ -z "$post_warned" ]]; then
+                            echo "WARNING: Flathub: the deployment approval POST failed; retrying. Check: $url" >&2
+                            post_warned=1
+                        fi
+                    elif [[ -z "$post_warned" ]]; then
+                        echo "WARNING: Flathub: the flathub-update job waits for an approval this user cannot give. Check: $url" >&2
+                        post_warned=1
+                    fi ;;
+            esac
+            # The run ended without the job ever waiting (for example the flatpak build failed): nothing to approve.
+            if [[ "$run_status" == completed && -z "$state" ]] || [[ "$state" == "completed"* ]]; then
+                echo "Flathub: the run ended without a flathub-update approval ($url)" >&2
+                return 1
+            fi
+        fi
+        sleep "$interval"
+    done
+    echo "WARNING: Flathub: flathub-update was not approved within $timeout seconds; approve it by hand: $url" >&2
+    return 1
+)
+
+# Prints the Flathub update pull request that the desktop workflow's flathub-update job opened for a beta-* or
+# production-* tag: "Flathub: <PR url> (beta|stable)", with a hint when it still needs a merge click. Warnings only;
+# the return code is always 0 (a Flathub problem never changes the release).
+# Usage: report_flathub_result <tag> <commit> <pushed_at> [timeout_s] [interval_s]
+report_flathub_result() (
+    # flathub_job_log_says_up_to_date <run id>: the job's "already up to date" no-op (logged, exit 0, no PR); false when unreadable.
+    flathub_job_log_says_up_to_date() {
+        local jid
+        jid=$(gh api --method GET "repos/{owner}/{repo}/actions/runs/$1/jobs" \
+            --jq '.jobs[] | select(.name == "flathub-update") | .id' 2>/dev/null | head -n 1)
+        [[ -n "$jid" ]] && gh api "repos/{owner}/{repo}/actions/jobs/$jid/logs" 2>/dev/null | grep -q 'already up to date for'
+    }
+    local tag="$1" commit="$2" pushed_at="$3" timeout="${4:-1800}" interval="${5:-30}"
+    local channel="" run_id="" state="" pr="" pr_state="" auto=""
+    local repo=flathub/org.andbible.AndBible
+    local url="https://github.com/AndBible/and-bible/actions/workflows/desktop.yml"
+    local deadline=$((SECONDS + timeout))
+    case "$tag" in
+        beta-*) channel=beta ;;
+        production-*) channel=stable ;;
+        *) return 0 ;;
+    esac
+    while :; do
+        if [[ -z "$run_id" ]]; then
+            run_id=$(gh api --method GET "repos/{owner}/{repo}/actions/workflows/desktop.yml/runs?branch=$tag&event=push&per_page=100" \
+                --jq "[.workflow_runs[] | select(.head_sha == \"$commit\" and .head_branch == \"$tag\" and .event == \"push\" and .created_at >= (\"$pushed_at\" | fromdateiso8601 - 300 | todateiso8601))] | max_by(.created_at) | .id // empty" 2>/dev/null || true)
+            [[ -z "$run_id" ]] || url="https://github.com/AndBible/and-bible/actions/runs/$run_id"
+        fi
+        if [[ -n "$run_id" ]]; then
+            state=$(gh api --method GET "repos/{owner}/{repo}/actions/runs/$run_id/jobs" \
+                --jq '.jobs[] | select(.name == "flathub-update") | "\(.status) \(.conclusion)"' 2>/dev/null || true)
+            case "$state" in
+                "completed success")
+                    pr=$(gh pr list -R "$repo" --head "update-$tag" --state all --json url,state,autoMergeRequest \
+                        --jq '.[0] // empty | "\(.url) \(.state) \(.autoMergeRequest != null)"' 2>/dev/null || true)
+                    if [[ -z "$pr" ]] && flathub_job_log_says_up_to_date "$run_id"; then
+                        echo "Flathub: no change ($channel): the Flathub repository is already up to date"
+                    elif [[ -z "$pr" ]]; then
+                        echo "WARNING: Flathub: the flathub-update job succeeded but no pull request update-$tag was found in $repo; check the run: $url" >&2
+                    else
+                        read -r pr pr_state auto <<< "$pr"
+                        echo "Flathub: $pr ($channel)"
+                        if [[ "$pr_state" == OPEN && "$auto" != true ]]; then
+                            echo "Flathub: auto-merge is not enabled; merge the pull request by hand once Flathub's test build passes"
+                        fi
+                    fi
+                    return 0 ;;
+                completed*)
+                    echo "WARNING: Flathub: the flathub-update job ended '${state#completed }'; the GitHub release is not affected. Run: $url" >&2
+                    return 0 ;;
+            esac
+        fi
+        if (( SECONDS >= deadline )); then
+            echo "WARNING: Flathub: the flathub-update job did not finish within $timeout seconds (${state:-not found}); check the run: $url" >&2
+            return 0
+        fi
+        sleep "$interval"
+    done
+)
+
 # Retry wrapper for GPG/network operations that may fail due to YubiKey timeout
 # Usage: retry_command <description> <command...>
 retry_command() {
@@ -206,7 +391,7 @@ CODE=$(prop_at "$COMMIT" versionCode) || die "no versionCode at ${COMMIT:0:10}"
 MM=$(prop_at "$COMMIT" versionMajorMinor) || die "no versionMajorMinor at ${COMMIT:0:10}"
 SUFFIX=$(prop_at "$COMMIT" versionNameSuffix || true)
 case "$KIND" in
-    beta) [[ "$SUFFIX" == -beta ]] || die "a beta release needs versionNameSuffix=-beta at ${COMMIT:0:10} (found '$SUFFIX')" ;;
+    beta) [[ "$SUFFIX" == -beta || -z "$SUFFIX" ]] || die "a beta release needs versionNameSuffix=-beta or an empty one at ${COMMIT:0:10} (found '$SUFFIX')" ;;
     production) [[ -z "$SUFFIX" ]] || die "a production release needs an empty versionNameSuffix at ${COMMIT:0:10} (found '$SUFFIX'); use --beta or --test" ;;
 esac
 git cat-file -e "$COMMIT:$CHANGELOG_DIR/$CODE.txt" 2>/dev/null || die "no changelog $CHANGELOG_DIR/$CODE.txt at ${COMMIT:0:10}"
@@ -229,6 +414,11 @@ else
     echo -e "${YELLOW}Warning: could not list the tags of $REMOTE; the push will tell.${NC}"
 fi
 
+# Production also publishes the F-Droid tag (the same name `make fdroid-release` creates), so it is not a host step of
+# its own; `make fdroid-release` stays for a manual tag at HEAD.
+FDROID_TAG=""
+[[ "$KIND" != production ]] || FDROID_TAG="v$RELEASE_NAME-fdroid"
+
 echo -e "${GREEN}GitHub $KIND release $RELEASE_NAME${NC}"
 echo "  commit:    $(git log -1 --format='%h %s' "$COMMIT")"
 echo "  tag:       $TAG_NAME"
@@ -240,6 +430,7 @@ git show "$COMMIT:$CHANGELOG_DIR/$CODE.txt"
 echo "=========================="
 if [[ "$DRY" == true ]]; then
     echo "[dry-run] git tag -a $TAG_NAME ${COMMIT:0:10}; git push $REMOTE; git push $REMOTE $TAG_NAME"
+    [[ -z "$FDROID_TAG" ]] || echo "[dry-run] git tag -a $FDROID_TAG ${COMMIT:0:10}; git push $REMOTE $FDROID_TAG (unless it exists)"
     exit 0
 fi
 
@@ -258,17 +449,42 @@ retry_command "Push to GitHub" git push "$REMOTE"
 TAG_PUSHED_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 retry_command "Push tag to GitHub" git push "$REMOTE" "$TAG_NAME"
 echo -e "${GREEN}✓ Branch and tag pushed${NC}"
+if [[ -n "$FDROID_TAG" ]]; then
+    # Never fatal (set -e is on): the release itself (CI approvals, signing) must go on, so the tag and its push are one
+    # tested condition. `make fdroid-release` is no fallback: it tags HEAD and fails on an existing tag.
+    FDROID_HAND="git tag -a $FDROID_TAG -m 'F-Droid release $RELEASE_NAME' ${COMMIT:0:10} && git push $REMOTE $FDROID_TAG"
+    if git rev-parse --verify --quiet "refs/tags/$FDROID_TAG" >/dev/null || [[ -n "$(git ls-remote --tags "$REMOTE" "refs/tags/$FDROID_TAG" 2>/dev/null)" ]]; then
+        echo -e "${YELLOW}Note: F-Droid tag $FDROID_TAG already exists; not touched. To move it to ${COMMIT:0:10} by hand: git tag -d $FDROID_TAG; git push $REMOTE --delete $FDROID_TAG; then $FDROID_HAND${NC}"
+    elif git tag -a "$FDROID_TAG" -m "F-Droid release $RELEASE_NAME" "$COMMIT"; then
+        if git push "$REMOTE" "$FDROID_TAG"; then
+            echo -e "${GREEN}✓ F-Droid tag $FDROID_TAG pushed${NC}"
+        else
+            echo -e "${YELLOW}WARNING: F-Droid tag $FDROID_TAG was created locally but not pushed; push it by hand: git push $REMOTE $FDROID_TAG${NC}" >&2
+        fi
+    else
+        echo -e "${YELLOW}WARNING: F-Droid tag $FDROID_TAG could not be created; do it by hand: $FDROID_HAND${NC}" >&2
+    fi
+fi
 
 # 5. Approve the deployments the tag's CI runs wait for (environment "And Bible Builds" needs approval). The Desktop
 # workflow's windows-sign job (SignPath) asks only after the ~20 minute Windows build, so its waiter runs in the
 # background while the APK approval and the release cleanup go on; the script waits for it at the end.
 DESKTOP_WAITER_PID=""
+FLATHUB_WAITER_PID=""
 if command -v "$GH" >/dev/null 2>&1; then
     gh() { command "$GH" "$@"; }   # `command`: never this function itself when GH=gh
     approve_workflow_deployments desktop.yml "$TAG_NAME" 14400 30 windows-sign "$COMMIT" "$TAG_PUSHED_AT" true \
         > >(sed -u 's/^/[Windows signing] /') 2>&1 &
     DESKTOP_WAITER_PID=$!
     echo "Windows signing approval runs in the background; the script waits for it at the end."
+    # flathub-update asks for its own approval only after the flatpak build, so it gets its own, later waiter.
+    case "$TAG_NAME" in
+        beta-*|production-*)
+            approve_flathub_deployment "$TAG_NAME" "$COMMIT" "$TAG_PUSHED_AT" 14400 30 \
+                > >(sed -u 's/^/[Flathub] /') 2>&1 &
+            FLATHUB_WAITER_PID=$!
+            echo "Flathub deployment approval runs in the background too." ;;
+    esac
     if ! approve_workflow_deployments build-apk.yml "$TAG_NAME" 900 5 build "$COMMIT" "$TAG_PUSHED_AT"; then
         echo -e "${YELLOW}WARNING: APK deployment approval failed; the release needs manual attention at the URL above.${NC}" >&2
     fi
@@ -295,5 +511,13 @@ if [[ -n "$DESKTOP_WAITER_PID" ]]; then
     else
         echo -e "${YELLOW}Warning: Windows signing did not finish successfully; see the [Windows signing] lines above.${NC}"
     fi
+    # The Microsoft Store submission (beta and production tags) runs beside the signing and never gates the release.
+    report_store_result "$TAG_NAME" "$COMMIT" "$TAG_PUSHED_AT" || true
+    # The Flathub update pull request (needs the flatpak build first, so it usually finishes last).
+    if [[ -n "$FLATHUB_WAITER_PID" ]]; then
+        echo "Waiting for the Flathub deployment approval (the flatpak build comes first; Ctrl-C only stops waiting)..."
+        wait "$FLATHUB_WAITER_PID" || echo -e "${YELLOW}Warning: the Flathub approval did not complete; see the [Flathub] lines above.${NC}"
+    fi
+    report_flathub_result "$TAG_NAME" "$COMMIT" "$TAG_PUSHED_AT" || true
 fi
 echo -e "${GREEN}GitHub release $RELEASE_NAME ($TAG_NAME) started.${NC}"

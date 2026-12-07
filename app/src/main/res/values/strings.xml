@@ -22,7 +22,8 @@
 -->
 <resources>
     <string name="desktop_webview2_startup_error">AndBible could not start WebView2, which is required to display Bible text. Install or repair the Microsoft Edge WebView2 Evergreen Runtime from:\n%1$s\n\nDetails are in the log file:\n%2$s</string>
-    <string name="desktop_webview2_graphics_error">AndBible requires Direct3D graphics to display Bible text with WebView2. The current graphics renderer is %1$s. Check your graphics driver and Direct3D support.\n\nDetails are in the log file:\n%2$s</string>
+    <string name="desktop_webview2_graphics_error">AndBible requires Direct3D graphics to display Bible text with WebView2. The current graphics renderer is %1$s. Check your graphics driver and Direct3D support. On a computer with two graphics adapters, you can also choose the graphics processor for AndBible.exe in Windows Settings > System > Display > Graphics.\n\nDetails are in the log file:\n%2$s</string>
+    <string name="desktop_webview2_no_direct3d_adapter">AndBible requires Direct3D 12 graphics to display Bible text with WebView2, but none of the graphics adapters of this computer can be used for it: %1$s. A newer graphics driver may help.\n\nDetails are in the log file:\n%2$s</string>
     <string name="desktop_ui_scale_title">UI scale</string>
     <string name="desktop_ui_scale_percent">%d%%</string>
     <string name="desktop_ui_scale_current_value">Current value: %s</string>
@@ -200,6 +201,8 @@
     <string name="prefs_display_color_mode_summary">Choose how colors are displayed. Monochrome uses only black and white, for e-ink screens; highlighted bookmarks are shown in bold. Color e-ink looks like Monochrome but keeps bookmark highlight and underline colors — for color e-ink screens.</string>
     <string name="prefs_use_system_colors_title">Use system colors (Material You)</string>
     <string name="prefs_use_system_colors_summary">Follow the colors of your wallpaper. A workspace color and the e-ink color modes still take precedence.</string>
+    <string name="prefs_exact_workspace_color_title">Use the exact workspace color</string>
+    <string name="prefs_exact_workspace_color_summary">The reading toolbar and the active window buttons show your workspace color exactly as chosen, instead of a softer tone derived from it.</string>
     <string name="prefs_display_color_mode_normal">Normal</string>
     <string name="prefs_display_color_mode_bw">Black &amp; white</string>
     <string name="prefs_display_color_mode_monochrome">Monochrome</string>
@@ -474,6 +477,7 @@
     <string name="chooce_language_hint">Language</string>
     <string name="one_more_back_press">Press back again to close the app</string>
     <string name="document_filter_results">%d documents</string>
+    <string name="document_not_in_any_repository">%1$s is not in any repository. It may need manual installation, or try Document sync.</string>
     <string name="activity_show_all">Show all (%1$d)</string>
     <string name="activity_failed_badge">%1$d failed</string>
     <string name="activity_attention_badge">%1$d need attention</string>
@@ -1204,7 +1208,6 @@
     <string name="prefs_experimental_features_summary">Select which experimental features to enable. These features are still in development and may change or be removed</string>
     <string name="experimental_feature_bookmark_edit_actions">Bookmark edit actions</string>
     <string name="experimental_feature_add_paragraph_break">Add paragraph break bookmark</string>
-    <string name="experimental_feature_toolbar_literal_color">Use the literal workspace colour for the reading toolbar (instead of the theme colour)</string>
 <string name="raw_llm_log_title">Raw LLM Log</string>
     <string name="raw_llm_log_empty">No raw log data available</string>
     <string name="raw_llm_log_copied">Log copied to clipboard</string>
@@ -1549,6 +1552,7 @@
     <string name="google_drive_signin_incomplete">Sign-in was not completed. You can close this tab and return to AndBible.</string>
     <string name="google_drive_signin_done">Signed in. You can close this tab and return to AndBible.</string>
     <string name="google_drive_signin_required">Your Google Drive sign-in has expired or was revoked. Sign in again to continue synchronizing.</string>
+    <string name="google_drive_no_account">The Google account could not be used for Google Drive sync. Make sure a Google account is added on this device (in the device settings), then sign in again in the sync settings and choose that account.</string>
     <string name="google_drive_signin_interrupted">Google sign-in was interrupted. Try again.</string>
     <string name="adapters_next_cloud">Nextcloud</string>
     <string name="adapters_webdav">WebDAV</string>

@@ -25,6 +25,15 @@ import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import net.bible.service.common.DisplayColorMode
+import net.bible.sharedui.theme.LocalDisplayColorMode
+import net.bible.sharedui.theme.LocalIsDarkTheme
+import net.bible.sharedui.theme.monoInk
+import net.bible.sharedui.theme.monoPaper
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -175,6 +184,10 @@ fun WindowTabBar(
             horizontalArrangement = Arrangement.End,
             verticalAlignment = Alignment.CenterVertically,
         ) {
+          Row(
+            modifier = if (model.showButtons) cornerDockModifier() else Modifier,
+            verticalAlignment = Alignment.CenterVertically,
+          ) {
             RailLeadingControl(
                 leading = model.leading,
                 onAddWindow = onAddWindow,
@@ -248,8 +261,39 @@ fun WindowTabBar(
                     }
                 }
             }
+          }
         }
     }
+}
+
+/** Fill opacity of the corner dock behind the rail buttons: fully opaque in every mode (maintainer decision, #4284), so text never shows through. */
+internal const val RailDockAlpha = 1f
+
+/** Opacity of the dock's outline (`outlineVariant`) in the colour modes; ink and BW outlines are solid. */
+internal const val RailDockOutlineAlpha = 0.7f
+
+/** Outer radius of the dock's single rounded (top-start) corner. */
+private val RailDockCornerRadius = 18.dp
+
+/**
+ * The "corner dock" behind the rail buttons (#4284): a tray flush into the bottom-end corner with only its
+ * top-start corner rounded, so the buttons stay legible over Bible text. Drawn only while the buttons are
+ * shown (the collapsed lone chevron gets nothing). Ink modes (monochrome, e-ink, BW) use an opaque paper fill
+ * and an ink outline, no alpha and no shadow.
+ */
+@Composable
+private fun cornerDockModifier(): Modifier {
+    val colors = MaterialTheme.colorScheme
+    val mode = LocalDisplayColorMode.current
+    val ink = mode.isInkBase || mode == DisplayColorMode.BW
+    val dark = LocalIsDarkTheme.current
+    val fill: Color = if (ink) monoPaper(dark) else colors.surfaceContainerHigh.copy(alpha = RailDockAlpha)
+    val line: Color = if (ink) monoInk(dark) else colors.outlineVariant.copy(alpha = RailDockOutlineAlpha)
+    val shape = RoundedCornerShape(topStart = RailDockCornerRadius)
+    return Modifier.clip(shape)
+        .background(fill)
+        .border(1.dp, line, shape)
+        .padding(start = 8.dp, top = 3.dp)
 }
 
 /** Tab ids and active id of the previous rail model; `null` ids until the first one, so initial tabs do not count as new. */

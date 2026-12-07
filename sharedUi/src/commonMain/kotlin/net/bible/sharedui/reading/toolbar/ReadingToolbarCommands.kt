@@ -110,9 +110,14 @@ class ReadingToolbarCommands(private val host: ReadingToolbarHost) {
         onOverflow = host::openOverflowMenu,
     )
 
-    /** Bible button, short press: swap modes switch to the suggested Bible, else the scoped document sheet. */
+    /**
+     * Bible button, short press: swap modes switch to the suggested Bible, else the scoped document sheet.
+     * No suggestion (e.g. the window shows a document that is not installed here, #4271) also falls to the sheet,
+     * so the press never does nothing.
+     */
     fun bibleClick() {
-        if (swap) switchToSuggested(host.suggestedBibleInitials())
+        val suggested = if (swap) host.suggestedBibleInitials() else null
+        if (suggested != null) switchDocument(suggested)
         else openScopedDocumentSheet(DocumentSheetScope.BIBLE, host.biblesForVerse())
     }
 
@@ -123,8 +128,9 @@ class ReadingToolbarCommands(private val host: ReadingToolbarHost) {
 
     /** Commentary button, short press; the Documents sheet also lists general books, dictionaries and maps. */
     fun commentaryClick() {
-        if (swap) {
-            switchToSuggested(host.suggestedCommentaryInitials())
+        val suggested = if (swap) host.suggestedCommentaryInitials() else null
+        if (suggested != null) {
+            switchDocument(suggested)
         } else {
             openScopedDocumentSheet(
                 DocumentSheetScope.COMMENTARY,
@@ -137,10 +143,6 @@ class ReadingToolbarCommands(private val host: ReadingToolbarHost) {
     fun commentaryLongClick() {
         if (swapMenu) openScopedDocumentSheet(DocumentSheetScope.COMMENTARY, host.commentariesForVerse())
         else host.openChooseDocument(DocumentSheetScope.COMMENTARY.chooserType)
-    }
-
-    private fun switchToSuggested(initials: String?) {
-        if (initials != null) switchDocument(initials)
     }
 
     private fun switchDocument(initials: String) {

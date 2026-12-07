@@ -2,6 +2,14 @@
 <resources>
   <string name="desktop_webview2_startup_error">AndBible non è riuscito ad avviare WebView2, necessario per visualizzare il testo biblico. Installa o ripara Microsoft Edge WebView2 Evergreen Runtime da:\n%1$s\n\nI dettagli sono nel file di log:\n%2$s</string>
   <string name="desktop_webview2_graphics_error">AndBible richiede la grafica Direct3D per visualizzare il testo biblico con WebView2. Il renderer grafico attuale è %1$s. Controlla il driver grafico e il supporto Direct3D.\n\nI dettagli sono nel file di log:\n%2$s</string>
+  <string name="desktop_webview2_no_direct3d_adapter">AndBible richiede la grafica Direct3D 12 per mostrare il testo biblico con WebView2, ma nessuna delle schede grafiche di questo computer può essere utilizzata a tale scopo: %1$s. Un driver grafico più recente potrebbe essere d\'aiuto.\n\nI dettagli sono nel file di log:\n%2$s</string>
+  <string name="desktop_ui_scale_title">Scala dell\'interfaccia</string>
+  <string name="desktop_ui_scale_percent">%d%%</string>
+  <string name="desktop_ui_scale_current_value">Valore attuale: %s</string>
+  <string name="desktop_ui_scale_effective">%1$d%% (questa sessione: %2$d%%)</string>
+  <string name="desktop_ui_scale_overridden">%d%% (sostituito in questa sessione)</string>
+  <string name="desktop_ui_scale_overridden_effective">%1$d%% (sostituito in questa sessione: %2$d%%)</string>
+  <string name="desktop_ui_scale_summary">Regola la scala automatica dell\'interfaccia. Richiede il riavvio. La dimensione del testo biblico si imposta separatamente.</string>
   <string name="desktop_update_setting_title">Controlla aggiornamenti</string>
   <string name="desktop_update_interval_daily">Ogni giorno</string>
   <string name="desktop_update_interval_weekly">Ogni settimana</string>
@@ -17,6 +25,7 @@
   <string name="desktop_update_available_title">Nuova versione disponibile</string>
   <string name="desktop_update_available_message">AndBible %1$s è disponibile. Hai la versione %2$s.</string>
   <string name="desktop_update_download">Scarica</string>
+  <string name="desktop_update_whats_new">Novità</string>
   <string name="desktop_update_snooze_day">Ricordamelo domani</string>
   <string name="desktop_update_snooze_week">Ricordamelo tra una settimana</string>
   <string name="desktop_update_snooze_month">Ricordamelo tra un mese</string>
@@ -165,6 +174,8 @@
   <string name="prefs_display_color_mode_summary">Scegli come vengono visualizzati i colori. Monocromatico usa solo bianco e nero, per gli schermi e-ink; i segnalibri evidenziati sono mostrati in grassetto. E-ink a colori è simile a Monocromatico ma mantiene i colori di evidenziazione e sottolineatura dei segnalibri — per gli schermi e-ink a colori.</string>
   <string name="prefs_use_system_colors_title">Usa i colori di sistema (Material You)</string>
   <string name="prefs_use_system_colors_summary">Segui i colori dello sfondo. Il colore dello spazio di lavoro e le modalità colore e-ink hanno comunque la precedenza.</string>
+  <string name="prefs_exact_workspace_color_title">Usa il colore esatto dello spazio di lavoro</string>
+  <string name="prefs_exact_workspace_color_summary">La barra degli strumenti di lettura e i pulsanti della finestra attiva mostrano il colore dello spazio di lavoro esattamente come scelto, invece di un tono più tenue derivato da esso.</string>
   <string name="prefs_display_color_mode_normal">Normale</string>
   <string name="prefs_display_color_mode_bw">Bianco e nero</string>
   <string name="prefs_display_color_mode_monochrome">Monocromatico</string>
@@ -402,6 +413,7 @@
   <string name="chooce_language_hint">Lingua</string>
   <string name="one_more_back_press">Premi di nuovo indietro per chiudere l\'app</string>
   <string name="document_filter_results">%d documenti</string>
+  <string name="document_not_in_any_repository">%1$s non è presente in nessun repository. Potrebbe essere necessaria l\'installazione manuale, oppure prova la sincronizzazione dei documenti.</string>
   <string name="activity_show_all">Mostra tutto (%1$d)</string>
   <string name="activity_failed_badge">%1$d non riuscite</string>
   <string name="activity_attention_badge">%1$d richiedono attenzione</string>
@@ -568,12 +580,14 @@ Leggi la Bibbia in 2 anni, leggendo due volte NT e Salmi. Per gentile concession
   <string name="conf_change_chapter">Modifiche al capitolo</string>
   <string name="conf_change_title">Titoli</string>
   <string name="conf_speak_footnotes">Note a piè di pagina</string>
+  <string name="speak_links">Leggi link e riferimenti biblici</string>
   <string name="conf_speak_sleep_timer">Imposta il timer di spegnimento</string>
   <string name="sleep_timer_title">Timer di spegnimento in minuti</string>
   <string name="sleep_timer_set">Imposta il timer di spegnimento. Timer impostato: %d minuti</string>
   <string name="sleep_timer_started">Timer di spegnimento avviato, %dminuti</string>
   <string name="sleep_timer_active_at">Timer di spegnimento: %s minuti rimanenti.</string>
   <string name="speak_next">Successivo</string>
+  <string name="speak_close_bar">Chiudi barra di lettura vocale</string>
   <string name="speak_previous">Precedente</string>
   <string name="widget_play">Riproduci</string>
   <string name="widget_toggle_sleep_timer">Attiva/disattiva il timer di spegnimento</string>
@@ -1029,7 +1043,6 @@ Quando questa funzione è attiva, puoi mostrare diverse finestre fisse nella vis
   <string name="prefs_experimental_features_summary">Scegli quali funzionalità sperimentali abilitare. Queste funzionalità sono ancora in fase di sviluppo e potrebbero subire modifiche o essere rimosse</string>
   <string name="experimental_feature_bookmark_edit_actions">Azioni di modifica segnalibri</string>
   <string name="experimental_feature_add_paragraph_break">Aggiungi segnalibro interruzione di paragrafo</string>
-  <string name="experimental_feature_toolbar_literal_color">Usa il colore letterale dello spazio di lavoro per la barra di lettura (invece del colore del tema)</string>
   <string name="raw_llm_log_title">Log grezzo LLM</string>
   <string name="raw_llm_log_empty">Nessun dato di log disponibile</string>
   <string name="raw_llm_log_copied">Log copiato negli appunti</string>
@@ -1246,6 +1259,9 @@ Quando questa funzione è attiva, puoi mostrare diverse finestre fisse nella vis
   <string name="strongs_hidden_links">Collegamenti Nascosti</string>
   <string name="verse_tip">Per scegliere versetti parziali o multipli, puoi tenere premuto a lungo il testo biblico</string>
   <string name="labels_search_hint">Ricerca</string>
+  <string name="label_assign_edit_labels">Modifica etichette</string>
+  <string name="label_assign_filter_favourites">Preferiti</string>
+  <string name="label_assign_filter_auto_assign">Assegnazione automatica</string>
   <string name="search_mode_name_start">Nome (dall\'inizio)</string>
   <string name="search_mode_name_contains">Nome (contiene)</string>
   <string name="search_mode_content">Contenuto</string>
@@ -1355,6 +1371,7 @@ Quando questa funzione è attiva, puoi mostrare diverse finestre fisse nella vis
   <string name="google_drive_signin_incomplete">Accesso non completato. Puoi chiudere questa scheda e tornare ad AndBible.</string>
   <string name="google_drive_signin_done">Accesso effettuato. Puoi chiudere questa scheda e tornare ad AndBible.</string>
   <string name="google_drive_signin_required">L\'accesso a Google Drive è scaduto o è stato revocato. Accedi di nuovo per continuare la sincronizzazione.</string>
+  <string name="google_drive_no_account">Impossibile usare l\'account Google per la sincronizzazione con Google Drive. Assicurati che un account Google sia aggiunto su questo dispositivo (nelle impostazioni del dispositivo), poi accedi di nuovo nelle impostazioni di sincronizzazione e scegli quell\'account.</string>
   <string name="google_drive_signin_interrupted">L\'accesso a Google è stato interrotto. Riprova.</string>
   <string name="adapters_next_cloud">Nextcloud</string>
   <string name="adapters_webdav">WebDAV</string>
@@ -1408,6 +1425,8 @@ Quando questa funzione è attiva, puoi mostrare diverse finestre fisse nella vis
   <string name="prefs_in_window_gen_bookmark_modal_buttons_title">Azioni con un solo tocco (Altro)</string>
   <string name="prefs_in_window_bookmark_modal_buttons_description">Quando si tocca un testo, viene visualizzata la finestra di azione con un solo tocco. Quali pulsanti di azione devono essere mostrati?</string>
   <string name="processing_epub">Elaborazione EPUB: %s</string>
+  <string name="epub_no_readable_chapters">Nessun capitolo leggibile trovato in “%s”</string>
+  <string name="epub_no_readable_chapters_help">Prova a importare un\'altra copia di questo EPUB, oppure verifica che contenga capitoli leggibili.</string>
   <string name="buy_development">Acquista lavoro di sviluppo</string>
   <string name="buy_development2">Sostenere il progetto</string>
   <string name="dont_show">
@@ -2226,6 +2245,7 @@ Quando questa funzione è attiva, puoi mostrare diverse finestre fisse nella vis
   <string name="user_guide_page_customisation_module_creation">Creazione di moduli</string>
   <string name="user_guide_page_faq">Domande frequenti</string>
   <string name="user_guide_page_support">Assistenza</string>
+  <string name="user_guide_page_contribute">Contribuisci</string>
   <string name="tutorial_title_whats_new_6_0">Novità di AndBible 6.0</string>
   <string name="tutorial_title_01_getting_started">Per iniziare: installazione e prime Bibbie</string>
   <string name="tutorial_title_02_finding_your_way">Orientarsi</string>

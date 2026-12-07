@@ -2,6 +2,14 @@
 <resources>
   <string name="desktop_webview2_startup_error">AndBible не успя да стартира WebView2, който е необходим за показване на библейския текст. Инсталирайте или поправете Microsoft Edge WebView2 Evergreen Runtime от:\n%1$s\n\nПодробности има в лог файла:\n%2$s</string>
   <string name="desktop_webview2_graphics_error">AndBible изисква графика Direct3D, за да показва библейския текст с WebView2. Текущият графичен рендерер е %1$s. Проверете графичния си драйвер и поддръжката на Direct3D.\n\nПодробности има в лог файла:\n%2$s</string>
+  <string name="desktop_webview2_no_direct3d_adapter">AndBible изисква графика Direct3D 12, за да показва текста на Библията чрез WebView2, но нито един от графичните адаптери на този компютър не може да се използва за това: %1$s. По-нов графичен драйвер може да помогне.\n\nПодробности има в лог файла:\n%2$s</string>
+  <string name="desktop_ui_scale_title">Мащаб на интерфейса</string>
+  <string name="desktop_ui_scale_percent">%d%%</string>
+  <string name="desktop_ui_scale_current_value">Текуща стойност: %s</string>
+  <string name="desktop_ui_scale_effective">%1$d%% (тази сесия: %2$d%%)</string>
+  <string name="desktop_ui_scale_overridden">%d%% (променено за тази сесия)</string>
+  <string name="desktop_ui_scale_overridden_effective">%1$d%% (променено за тази сесия: %2$d%%)</string>
+  <string name="desktop_ui_scale_summary">Настройте автоматичния мащаб на интерфейса. Изисква се рестартиране. Размерът на текста на Библията се задава отделно.</string>
   <string name="desktop_update_setting_title">Проверка за актуализации</string>
   <string name="desktop_update_interval_daily">Ежедневно</string>
   <string name="desktop_update_interval_weekly">Седмично</string>
@@ -17,6 +25,7 @@
   <string name="desktop_update_available_title">Налична е нова версия</string>
   <string name="desktop_update_available_message">Наличен е AndBible %1$s. Вие имате %2$s.</string>
   <string name="desktop_update_download">Изтегли</string>
+  <string name="desktop_update_whats_new">Какво е новото</string>
   <string name="desktop_update_snooze_day">Напомни ми утре</string>
   <string name="desktop_update_snooze_week">Напомни ми след седмица</string>
   <string name="desktop_update_snooze_month">Напомни ми след месец</string>
@@ -163,6 +172,8 @@
   <string name="prefs_display_color_mode_summary">Изберете как да се показват цветовете. Монохромният режим използва само черно и бяло, за e-ink екрани; маркираните отметки се показват удебелени. Цветният e-ink изглежда като монохромния, но запазва цветовете на маркирането и подчертаването на отметките — за цветни e-ink екрани.</string>
   <string name="prefs_use_system_colors_title">Използвай системните цветове (Material You)</string>
   <string name="prefs_use_system_colors_summary">Следвай цветовете на тапета ви. Цветът на работното пространство и цветовите режими за електронно мастило все още имат предимство.</string>
+  <string name="prefs_exact_workspace_color_title">Точен цвят на работното пространство</string>
+  <string name="prefs_exact_workspace_color_summary">Лентата с инструменти за четене и бутоните на активния прозорец показват цвета на работното пространство точно както сте го избрали, вместо по-мек нюанс, получен от него.</string>
   <string name="prefs_display_color_mode_normal">Нормален</string>
   <string name="prefs_display_color_mode_bw">Черно-бял</string>
   <string name="prefs_display_color_mode_monochrome">Монохромен</string>
@@ -400,6 +411,7 @@
   <string name="chooce_language_hint">Език</string>
   <string name="one_more_back_press">Натиснете назад отново, за да затворите приложението</string>
   <string name="document_filter_results">%d документа</string>
+  <string name="document_not_in_any_repository">%1$s не е в нито едно хранилище. Може да се наложи ръчно инсталиране или опитайте синхронизиране на ресурсите.</string>
   <string name="activity_show_all">Показване на всички (%1$d)</string>
   <string name="activity_failed_badge">%1$d неуспешни</string>
   <string name="activity_attention_badge">%1$d изискват внимание</string>
@@ -556,12 +568,14 @@
   <string name="conf_change_chapter">Промяна на глава</string>
   <string name="conf_change_title">Заглавия</string>
   <string name="conf_speak_footnotes">Бележки под линия</string>
+  <string name="speak_links">Четене на връзки и библейски препратки</string>
   <string name="conf_speak_sleep_timer">Задай таймер за заспиване</string>
   <string name="sleep_timer_title">Време за заспиване в минути</string>
   <string name="sleep_timer_set">Включн таймер. Отброява %d минути.</string>
   <string name="sleep_timer_started">Таймерът отброява %d минути</string>
   <string name="sleep_timer_active_at">Таймер: Остават %s минути.</string>
   <string name="speak_next">Следващ</string>
+  <string name="speak_close_bar">Затвори лентата за реч</string>
   <string name="speak_previous">Предишен</string>
   <string name="widget_play">Пускане</string>
   <string name="widget_toggle_sleep_timer">Покажи/скрий таймера</string>
@@ -741,12 +755,12 @@
   <!--Same as addon_read_only when the add-on that owns the content is unknown.-->
   <string name="addon_read_only_unknown">Това съдържание е от добавка и не може да се променя. Използвайте \"Копиране в моите етикети\", за да получите редактируемо копие.</string>
   <!--Toast when "Copy to my labels" fails.-->
+  <string name="addon_label_copy_failed">Етикетът не можа да бъде копиран</string>
   <!--After a backup restore or StudyPad import. %1$d: the number of skipped items.-->
   <plurals name="addon_items_skipped">
     <item quantity="one">%1$d елемент от колекция с добавки беше пропуснат. Използвайте \"Копиране в моите етикети\" върху етикета, за да получите собствено копие.</item>
     <item quantity="other">%1$d елемента от колекция с добавки бяха пропуснати. Използвайте \"Копиране в моите етикети\" върху етикета, за да получите собствено копие.</item>
   </plurals>
-  <string name="addon_label_copy_failed">Етикетът не можа да бъде копиран</string>
   <!--First argument is the name of first label, second and third are the counts of labels & bookmarks, respectively-->
   <string name="bookmarks_db_stats">\"%1$s\" и %2$s други етикет(а) / бележник(а) и %3$s отметки</string>
   <!--About-->
@@ -988,7 +1002,6 @@
   <string name="prefs_experimental_features_summary">Изберете кои експериментални функции да се активират. Тези функции все още са в разработка и може да се променят или да бъдат премахнати</string>
   <string name="experimental_feature_bookmark_edit_actions">Действия за редактиране на отметки</string>
   <string name="experimental_feature_add_paragraph_break">Добави прекъсване на параграф към отметката</string>
-  <string name="experimental_feature_toolbar_literal_color">Използвай точния цвят на работното пространство за лентата за четене (вместо цвета на темата)</string>
   <string name="raw_llm_log_title">Необработен LLM регистър</string>
   <string name="raw_llm_log_empty">Няма налични необработени данни в регистъра</string>
   <string name="raw_llm_log_copied">Регистърът е копиран в клипборда</string>
@@ -1183,6 +1196,9 @@
   <string name="strongs_hidden_links">Скрити връзки</string>
   <string name="verse_tip">За да изберете частичен или много стихове, можете да натиснете продължително върху библейския текст</string>
   <string name="labels_search_hint">Търси</string>
+  <string name="label_assign_edit_labels">Редактирай етикетите</string>
+  <string name="label_assign_filter_favourites">Любими</string>
+  <string name="label_assign_filter_auto_assign">Автоматично присвояване</string>
   <string name="search_mode_name_start">Наименование (от началото)</string>
   <string name="search_mode_name_contains">Наименование (съдържа)</string>
   <string name="search_mode_content">Съдържание</string>
@@ -1273,6 +1289,7 @@
   <string name="google_drive_signin_incomplete">Влизането не беше завършено. Можете да затворите този раздел и да се върнете към AndBible.</string>
   <string name="google_drive_signin_done">Влязохте успешно. Можете да затворите този раздел и да се върнете към AndBible.</string>
   <string name="google_drive_signin_required">Влизането ви в Google Drive е изтекло или е отменено. Влезте отново, за да продължите синхронизирането.</string>
+  <string name="google_drive_no_account">Акаунтът в Google не може да се използва за синхронизиране с Google Drive. Уверете се, че на това устройство е добавен акаунт в Google (в настройките на устройството), след това влезте отново в настройките за синхронизиране и изберете този акаунт.</string>
   <string name="google_drive_signin_interrupted">Влизането в Google беше прекъснато. Опитайте отново.</string>
   <string name="adapters_next_cloud">Nextcloud</string>
   <string name="adapters_webdav">WebDAV</string>
@@ -1325,6 +1342,8 @@
   <string name="prefs_in_window_gen_bookmark_modal_buttons_title">Действия с едно докосване (Други)</string>
   <string name="prefs_in_window_bookmark_modal_buttons_description">При докосване на текст се показва прозорец с действия с едно докосване. Кои бутони за действие да се показват?</string>
   <string name="processing_epub">Обработване на EPUB: %s</string>
+  <string name="epub_no_readable_chapters">Не са намерени четими глави в „%s“</string>
+  <string name="epub_no_readable_chapters_help">Опитайте да импортирате друго копие на този EPUB или проверете дали съдържа четими глави.</string>
   <string name="buy_development">Купи разработка</string>
   <string name="buy_development2">Подкрепи проекта</string>
   <string name="dont_show">Не показвай това съобщение отново</string>
@@ -2138,6 +2157,7 @@
   <string name="user_guide_page_customisation_module_creation">Създаване на модули</string>
   <string name="user_guide_page_faq">Често задавани въпроси</string>
   <string name="user_guide_page_support">Поддръжка</string>
+  <string name="user_guide_page_contribute">Допринесете</string>
   <string name="tutorial_title_whats_new_6_0">Какво е новото в AndBible 6.0</string>
   <string name="tutorial_title_01_getting_started">Първи стъпки: инсталиране и първите Библии</string>
   <string name="tutorial_title_02_finding_your_way">Ориентиране в приложението</string>

@@ -1,76 +1,60 @@
 # Long version of app name that will be displayed on Play Store. (max 30 characters)
 title: "AndBible: Studi Alkitab"
 # Short promotional text, shown in Play Store (max 80 characters)
-short_description: "Toolkit studi Alkitab lengkap: tafsiran, penanda buku, catatan, alat AI"
-# Main (first) subtitle of the Play Store main (long) description text.
-subtitle_1: Alat Studi Alkitab yang Canggih
+short_description: "Studi Alkitab offline: Alkitab paralel, Strong's, tafsiran, catatan, sinkron"
 # Please add variables marked with curly braces also in your translation untranslated, in correct places!
-paragraph_1_1: >
-  "{{ title }}" adalah aplikasi studi Alkitab offline untuk Android yang canggih dan mudah digunakan — toolkit serbaguna dengan fitur-fitur berkualitas tinggi yang melayani berbagai gaya studi, mulai dari pembacaan santai hingga riset mendalam. Lebih dari sekadar pembaca, aplikasi ini adalah alat untuk studi pribadi yang serius.
-paragraph_1_2: >
-  Dikembangkan oleh pembaca Alkitab, untuk pembaca Alkitab — proyek komunitas open-source nirlaba yang sepenuhnya gratis dan tanpa iklan.
-# You can also advertise here the best documents that are available in the app in your language.
-paragraph_1_3: >
-  Beberapa versi alkitab populer (dari banyak yang tersedia) adalah KJV, NASB, NET, serta tafsiran populer seperti Matthew Henry dan John Gill.
-subtitle_2: Fitur Studi Alkitab yang Canggih
-paragraph_2_1: >
-  Aplikasi ini memiliki banyak fitur orisinal yang berwawasan luas, membuat pengalaman studi alkitab yang kompleks dan mendalam menjadi lebih mudah dari sebelumnya. Fitur-fitur yang paling menonjol adalah sebagai berikut:
-feature_01: >
-  Tampilan teks terpisah yang memungkinkan perbandingan terjemahan dan konsultasi tafsiran
-feature_02: >
-  Ruang kerja memungkinkan beberapa pengaturan studi alkitab dengan pengaturan masing-masing
-feature_03: Integrasi Strong memungkinkan analisis kata bahasa Yunani dan Ibrani
-# Please add variables marked with curly braces also in your translation untranslated, in correct places!
-feature_04: >
-  Ketuk tautan apa pun untuk mengikuti referensi silang, catatan kaki, dan tafsiran ({{commentary_examples}}) atau koleksi referensi silang ({{cross_reference_examples}}) yang terhubung.
-# Examples of commentaries. You can add here also other commentaries of your language if they
-# are found in the app.
-commentary_examples: Gill, Matthew Henry, dll.
-# Examples of cross-reference collections.
-cross_reference_examples: Treasure of Scripture Knowledge, TSKe
-feature_05: >
-  Teks ke ucapan canggih dengan penanda buku berbicara, menghadirkan pengalaman mendengarkan alkitab yang nyaman
-feature_06: >
-  Pencarian teks lengkap yang fleksibel pada satu atau beberapa terjemahan Alkitab sekaligus
-feature_07: Fitur penanda buku & penyorotan canggih dengan catatan studi pribadi
-feature_08: >
-  Sinkronisasi antar perangkat: jaga ruang kerja, penanda buku, catatan, dan kemajuan bacaan Anda tetap selaras di semua perangkat
-feature_09: >
-  Pelacakan bacaan dan hafalan: tetapkan target bacaan, pantau kemajuan, dan hafalkan ayat dengan mode interaktif Acak Kata, Urutan Kata, Kata Buram, dan Ketik Sendiri
-# Please add variables marked with curly braces also in your translated, untranslated, in correct places!
-feature_10: >
-  Perpustakaan dokumen yang luas: terjemahan alkitab, tafsiran teologi, kamus, peta, dan buku-buku Kristen, dengan total lebih dari {{total_documents}} dokumen dalam lebih dari {{total_languages}} bahasa, didistribusikan secara legal oleh Crosswire dan repositori SWORD lainnya.
-feature_10_1: >
-  Dukungan asli untuk file MyBible, MySword, dan EPUB memungkinkan Anda memperluas perpustakaan lebih jauh.
-feature_11: >
-  Agen studi AI opsional (hanya jika diaktifkan — perlu kunci API Anda sendiri untuk layanan eksternal): jelajahi tafsiran dan kamus Anda dengan bantuan AI dalam bahasa pilihan Anda, plus alur studi kreatif lainnya. Sistem izin bawaan menjaga Anda tetap mengendalikan apa yang dapat dilakukan agen.
-# In addition or in addition to the mentioned documents also some of the commercial/modern bible
-# versions / documents of your language that are not (yet) available in the app.
-unavailable_documents: ESV, NIV, dan NKJV
-feature_12: >
-  Offline: satu-satunya saat Anda memerlukan internet adalah untuk mengunduh dokumen.
-# UNUSED
-feature_13: >
-  Lembar studi untuk menambahkan catatan dan referensi alkitab saat mendengarkan khotbah.
-subtitle_3: Mari buat aplikasi alkitab terbaik bersama-sama!
-paragraph_3_1: >
-  AndBible adalah proyek komunitas open-source. Dalam praktiknya, ini berarti siapa saja dengan keahlian yang sesuai dapat, dan didorong untuk, berkontribusi pada proyek dengan cara:
-contr_1: mengembangkan fitur baru,
-contr_2: menguji fitur yang belum dirilis,
-contr_3: menjaga terjemahan antarmuka pengguna tetap terkini, dan
-contr_4: >
-  membantu memperluas perpustakaan modul dengan memperoleh izin dari pemegang hak cipta, atau dengan mengonversi dokumen ke format SWORD.
-# Please add variables marked with curly braces also in your translated, untranslated, in correct places!
-paragraph_4_1: >
-  Jika Anda adalah insinyur perangkat lunak atau penguji profesional, pertimbangkanlah untuk berkontribusi pada proyek ini. Untuk informasi lebih lanjut tentang cara berkontribusi, silakan lihat {{how_to_contribute_url}}.
-subtitle_4: Tautan
-# Please add variables marked with curly braces also in your translated, untranslated, in correct places!
-link_1: "Beranda: {{homepage_url}}"
-link_2: "Sukai AndBible di Facebook: {{facebook_url}}"
-link_3: "Saluran Youtube Kami: {{youtube_url}}"
-link_4: "Pertanyaan yang Sering Diajukan: {{faq_url}}"
-link_5: "Halaman proyek di Github: {{github_url}}"
-buy_title: Dukung dengan membeli waktu pengembangan!
-buy_1: >
-  Jika Anda tidak memiliki waktu atau keahlian untuk kontribusi proyek, Anda juga dapat mendukung proyek dengan membeli waktu kerja pengembang profesional.
-buy_2: Lihat pilihan
+# The App Store listing is rendered from the same keys (play/compile_appstore.py); where it differs, the English
+# wording is in play/appstore.yml and the translated one in play/appstore-translations/.
+headline: Studi Alkitab yang serius, gratis dan offline
+intro_1: >
+  Baca Alkitab berdampingan, telusuri kata Yunani dan Ibrani di balik setiap kata lewat nomor Strong's, dan ikuti referensi silang serta tafsiran hanya dengan satu ketukan. AndBible adalah aplikasi studi Alkitab open-source yang gratis, tanpa iklan dan tanpa pelacakan, serta bisa dipakai offline.
+platforms: >
+  Aplikasi yang sama kini berjalan di ponsel dan tablet Android, di iPhone, iPad, dan Mac, serta di Windows dan Linux, dengan penanda buku, catatan, dan Lembar Studi Anda yang tersinkron di semuanya.
+community: >
+  Dikembangkan oleh pembaca Alkitab, untuk pembaca Alkitab: proyek komunitas open-source nirlaba.
+h_study: Studi mendalam
+study_01: >
+  Jendela terpisah: bandingkan terjemahan dan letakkan tafsiran di samping teks, dengan pengguliran bersamaan
+study_02: >
+  Nomor Strong's dan morfologi: ketuk sebuah kata untuk melihat definisinya dalam bahasa Yunani atau Ibrani dan temukan semua kemunculannya
+study_03: >
+  Referensi silang, catatan kaki, dan tafsiran hanya sejauh satu ketukan, termasuk Treasury of Scripture Knowledge, Matthew Henry, dan John Gill
+study_04: >
+  Pencarian teks lengkap yang cepat di satu atau banyak Alkitab; hasilnya terbuka di atas teks, sehingga posisi baca Anda tidak hilang
+study_05: >
+  Ruang kerja: simpan pengaturan studi yang terpisah, masing-masing dengan jendela dan pengaturannya sendiri, dan beralih di antaranya dengan satu ketukan
+h_notes: Catatan dan studi Anda
+notes_01: Penanda buku dan sorotan, diatur dengan label dan warna
+notes_02: Catatan pada ayat mana pun
+notes_03: >
+  Lembar Studi: kumpulkan catatan dan referensi Alkitab dalam satu dokumen, ideal untuk catatan khotbah dan studi topikal
+notes_04: Rencana baca dengan pelacakan kemajuan
+notes_05: Hafalkan ayat dengan latihan Buram, Acak, Ketik, dan Urutan
+notes_06: >
+  Sinkronkan penanda buku, catatan, Lembar Studi, ruang kerja, dan rencana baca di semua perangkat Anda lewat Google Drive, Nextcloud, atau WebDAV (iCloud Drive di perangkat Apple)
+h_listen: Dengarkan
+listen_01: >
+  Teks ke ucapan membacakan Alkitab dengan suara, dilengkapi pengatur waktu tidur dan penanda buku suara yang mengingat tempat Anda berhenti
+listen_02: Widget layar utama untuk Speak, daftar dengar Anda, dan ayat harian
+h_library: Perpustakaan dalam bahasa Anda
+library_01: >
+  Unduh terjemahan Alkitab, tafsiran, kamus, peta, dan buku dalam banyak bahasa, gratis dan didistribusikan secara legal oleh CrossWire dan repositori SWORD lainnya. Judul populer termasuk Alkitab KJV, NASB, dan NET serta tafsiran Matthew Henry dan John Gill.
+library_02: Buka juga file MyBible, MySword, dan EPUB milik Anda
+h_custom: Sesuaikan dengan selera Anda
+custom_01: >
+  Mode malam, font, dan warna, diatur untuk seluruh aplikasi, satu ruang kerja, atau satu jendela
+custom_02: Mode tampilan untuk pembaca e-ink
+h_ai: Asisten AI opsional
+ai_text: >
+  Nonaktif kecuali Anda mengaktifkannya. Dengan kunci API Anda sendiri untuk penyedia pilihan Anda, asisten ini dapat menjelaskan, menerjemahkan, dan merangkum bacaan serta menelusuri tafsiran dan kamus yang Anda pasang dalam bahasa Anda. Sistem izin membuat Anda tetap mengendalikan apa yang boleh dilakukannya.
+h_support: Dukung AndBible
+support_1: >
+  AndBible gratis, tanpa iklan, dan berkembang berkat dukungan para penggunanya. Cara terbaik untuk membantu adalah mensponsori jam pengembangan: {{shop_url}}
+support_2: >
+  Lebih suka donasi bulanan? Anda juga bisa memberi lewat GitHub Sponsors: {{sponsor_url}}
+h_links: Tautan
+link_1: "Beranda dan panduan pengguna: {{homepage_url}}"
+link_2: "Pertanyaan yang Sering Diajukan: {{faq_url}}"
+link_3: "Video tutorial di YouTube: {{youtube_url}}"
+link_4: "Sukai AndBible di Facebook: {{facebook_url}}"
+link_5: "Kode sumber di GitHub: {{github_url}}"

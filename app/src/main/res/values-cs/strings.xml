@@ -2,6 +2,14 @@
 <resources>
   <string name="desktop_webview2_startup_error">AndBible nemohl spustit WebView2, který je potřebný k zobrazení textu Bible. Nainstalujte nebo opravte Microsoft Edge WebView2 Evergreen Runtime z:\n%1$s\n\nPodrobnosti jsou v souboru protokolu:\n%2$s</string>
   <string name="desktop_webview2_graphics_error">AndBible vyžaduje ke zobrazení textu Bible pomocí WebView2 grafiku Direct3D. Aktuální grafický renderer je %1$s. Zkontrolujte grafický ovladač a podporu Direct3D.\n\nPodrobnosti jsou v souboru protokolu:\n%2$s</string>
+  <string name="desktop_webview2_no_direct3d_adapter">AndBible vyžaduje grafiku Direct3D 12 pro zobrazení textu Bible pomocí WebView2, ale žádný z grafických adaptérů tohoto počítače pro ni nelze použít: %1$s. Může pomoci novější grafický ovladač.\n\nPodrobnosti jsou v souboru protokolu:\n%2$s</string>
+  <string name="desktop_ui_scale_title">Měřítko rozhraní</string>
+  <string name="desktop_ui_scale_percent">%d%%</string>
+  <string name="desktop_ui_scale_current_value">Aktuální hodnota: %s</string>
+  <string name="desktop_ui_scale_effective">%1$d%% (tato relace: %2$d%%)</string>
+  <string name="desktop_ui_scale_overridden">%d%% (přepsáno pro tuto relaci)</string>
+  <string name="desktop_ui_scale_overridden_effective">%1$d%% (přepsáno pro tuto relaci: %2$d%%)</string>
+  <string name="desktop_ui_scale_summary">Upravte automatické měřítko rozhraní. Vyžaduje restart. Velikost textu Bible se nastavuje samostatně.</string>
   <string name="desktop_update_setting_title">Kontrolovat aktualizace</string>
   <string name="desktop_update_interval_daily">Denně</string>
   <string name="desktop_update_interval_weekly">Týdně</string>
@@ -17,6 +25,7 @@
   <string name="desktop_update_available_title">K dispozici je nová verze</string>
   <string name="desktop_update_available_message">K dispozici je AndBible %1$s. Vy máte %2$s.</string>
   <string name="desktop_update_download">Stáhnout</string>
+  <string name="desktop_update_whats_new">Co je nového</string>
   <string name="desktop_update_snooze_day">Připomenout zítra</string>
   <string name="desktop_update_snooze_week">Připomenout za týden</string>
   <string name="desktop_update_snooze_month">Připomenout za měsíc</string>
@@ -157,19 +166,6 @@
     <item quantity="many">%1$d překladu</item>
     <item quantity="other">%1$d překladů</item>
   </plurals>
-  <!--After a backup restore or StudyPad import. %1$d: the number of skipped items.-->
-  <plurals name="addon_items_skipped">
-    <item quantity="one">%1$d položka sbírky doplňku byla přeskočena. Použijte u štítku \"Kopírovat do mých štítků\" a získejte vlastní kopii.</item>
-    <item quantity="few">%1$d položky sbírky doplňku byly přeskočeny. Použijte u štítku \"Kopírovat do mých štítků\" a získejte vlastní kopii.</item>
-    <item quantity="many">%1$d položky sbírky doplňku bylo přeskočeno. Použijte u štítku \"Kopírovat do mých štítků\" a získejte vlastní kopii.</item>
-    <item quantity="other">%1$d položek sbírky doplňku bylo přeskočeno. Použijte u štítku \"Kopírovat do mých štítků\" a získejte vlastní kopii.</item>
-  </plurals>
-  <plurals name="sync_pending_changes">
-    <item quantity="one">%1$d změna</item>
-    <item quantity="few">%1$d změny</item>
-    <item quantity="many">%1$d změny</item>
-    <item quantity="other">%1$d změn</item>
-  </plurals>
   <string name="search_index_not_created">žádný index</string>
   <!--Preferences-->
   <string name="prefs_show_verseno_title">Kapitoly a čísla veršů</string>
@@ -180,6 +176,8 @@
   <string name="prefs_display_color_mode_summary">Zvolte, jak se zobrazují barvy. Monochromatický režim používá pouze černou a bílou pro obrazovky e-ink; zvýrazněné záložky se zobrazují tučně. Barevný e-ink vypadá jako monochromatický, ale zachovává barvy zvýraznění a podtržení záložek – pro barevné obrazovky e-ink.</string>
   <string name="prefs_use_system_colors_title">Používat systémové barvy (Material You)</string>
   <string name="prefs_use_system_colors_summary">Řídit se barvami vaší tapety. Barva pracovní plochy a barevné režimy pro e-ink mají stále přednost.</string>
+  <string name="prefs_exact_workspace_color_title">Používat přesnou barvu pracovní plochy</string>
+  <string name="prefs_exact_workspace_color_summary">Panel čtení a tlačítka aktivního okna zobrazují barvu vaší pracovní plochy přesně tak, jak jste ji zvolili, místo jemnějšího odstínu z ní odvozeného.</string>
   <string name="prefs_display_color_mode_normal">Normální</string>
   <string name="prefs_display_color_mode_bw">Černobílý</string>
   <string name="prefs_display_color_mode_monochrome">Monochromatický</string>
@@ -417,6 +415,7 @@
   <string name="chooce_language_hint">Jazyk</string>
   <string name="one_more_back_press">Opětovným stiskem tlačítka Zpět ukončíte aplikaci</string>
   <string name="document_filter_results">%d dokument(ů)</string>
+  <string name="document_not_in_any_repository">%1$s není v žádném repozitáři. Možná bude nutná ruční instalace, nebo zkuste synchronizaci dokumentů.</string>
   <string name="activity_show_all">Zobrazit vše (%1$d)</string>
   <string name="activity_failed_badge">%1$d selhalo</string>
   <string name="activity_attention_badge">%1$d vyžaduje pozornost</string>
@@ -596,12 +595,14 @@
   <string name="conf_change_chapter">Změny kapitol</string>
   <string name="conf_change_title">Nadpisy</string>
   <string name="conf_speak_footnotes">Poznámky pod čarou</string>
+  <string name="speak_links">Číst odkazy a biblické odkazy</string>
   <string name="conf_speak_sleep_timer">Nastavit čas uspání</string>
   <string name="sleep_timer_title">Čas uspání v minutách</string>
   <string name="sleep_timer_set">Nastavit čas uspání. Nastavený čas: %d minut</string>
   <string name="sleep_timer_started">Časovač uspání spuštěn, %d minut</string>
   <string name="sleep_timer_active_at">Čas do uspání: %s minut zbývá.</string>
   <string name="speak_next">Další</string>
+  <string name="speak_close_bar">Zavřít panel předčítání</string>
   <string name="speak_previous">Předchozí</string>
   <string name="widget_play">Přehrát</string>
   <string name="widget_toggle_sleep_timer">Přepnout čas uspání</string>
@@ -799,6 +800,13 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <string name="addon_read_only_unknown">Tento obsah pochází z doplňku a nelze jej měnit. Použijte \"Kopírovat do mých štítků\" pro získání upravitelné kopie.</string>
   <!--Toast when "Copy to my labels" fails.-->
   <string name="addon_label_copy_failed">Štítek se nepodařilo zkopírovat</string>
+  <!--After a backup restore or StudyPad import. %1$d: the number of skipped items.-->
+  <plurals name="addon_items_skipped">
+    <item quantity="one">%1$d položka sbírky doplňku byla přeskočena. Použijte u štítku \"Kopírovat do mých štítků\" a získejte vlastní kopii.</item>
+    <item quantity="few">%1$d položky sbírky doplňku byly přeskočeny. Použijte u štítku \"Kopírovat do mých štítků\" a získejte vlastní kopii.</item>
+    <item quantity="many">%1$d položky sbírky doplňku bylo přeskočeno. Použijte u štítku \"Kopírovat do mých štítků\" a získejte vlastní kopii.</item>
+    <item quantity="other">%1$d položek sbírky doplňku bylo přeskočeno. Použijte u štítku \"Kopírovat do mých štítků\" a získejte vlastní kopii.</item>
+  </plurals>
   <!--First argument is the name of first label, second and third are the counts of labels & bookmarks, respectively-->
   <string name="bookmarks_db_stats">„%1$s\" a %2$s dalších štítků / studijních složek a %3$s záložek</string>
   <!--About-->
@@ -1076,7 +1084,6 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <string name="prefs_experimental_features_summary">Vyberte, které experimentální funkce chcete povolit. Tyto funkce jsou stále ve vývoji a mohou být změněny nebo odstraněny.</string>
   <string name="experimental_feature_bookmark_edit_actions">Akce úpravy záložek</string>
   <string name="experimental_feature_add_paragraph_break">Přidat záložku s odstavcem</string>
-  <string name="experimental_feature_toolbar_literal_color">Použít pro panel nástrojů čtení přesnou barvu pracovní plochy (místo barvy motivu)</string>
   <string name="raw_llm_log_title">Nezpracovaný protokol LLM</string>
   <string name="raw_llm_log_empty">Žádná data protokolu nejsou k dispozici</string>
   <string name="raw_llm_log_copied">Protokol zkopírován do schránky</string>
@@ -1293,6 +1300,9 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <string name="strongs_hidden_links">Skryté odkazy</string>
   <string name="verse_tip">Pasáž textu označíte přidržením textu na delší dobu.</string>
   <string name="labels_search_hint">Hledat</string>
+  <string name="label_assign_edit_labels">Upravit štítky</string>
+  <string name="label_assign_filter_favourites">Oblíbené</string>
+  <string name="label_assign_filter_auto_assign">Automatické přiřazení</string>
   <string name="search_mode_name_start">Název (od začátku)</string>
   <string name="search_mode_name_contains">Název (obsahuje)</string>
   <string name="search_mode_content">Obsah</string>
@@ -1402,6 +1412,7 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <string name="google_drive_signin_incomplete">Přihlášení nebylo dokončeno. Tuto kartu můžete zavřít a vrátit se do AndBible.</string>
   <string name="google_drive_signin_done">Přihlášeno. Tuto kartu můžete zavřít a vrátit se do AndBible.</string>
   <string name="google_drive_signin_required">Vaše přihlášení ke Google Drive vypršelo nebo bylo zrušeno. Přihlaste se znovu, aby synchronizace mohla pokračovat.</string>
+  <string name="google_drive_no_account">Účet Google nelze pro synchronizaci s Google Drive použít. Ujistěte se, že je v tomto zařízení přidán účet Google (v nastavení zařízení), poté se znovu přihlaste v nastavení synchronizace a vyberte tento účet.</string>
   <string name="google_drive_signin_interrupted">Přihlášení ke Googlu bylo přerušeno. Zkuste to znovu.</string>
   <string name="adapters_next_cloud">Nextcloud</string>
   <string name="adapters_webdav">WebDAV</string>
@@ -1411,6 +1422,12 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <string name="sync_waiting_for_pass">Čekání na dokončení probíhající synchronizace…</string>
   <string name="sync_pending_on">Bude zapnuto</string>
   <string name="sync_pending_off">Bude vypnuto</string>
+  <plurals name="sync_pending_changes">
+    <item quantity="one">%1$d změna</item>
+    <item quantity="few">%1$d změny</item>
+    <item quantity="many">%1$d změny</item>
+    <item quantity="other">%1$d změn</item>
+  </plurals>
   <string name="sync_pending_leave_title">Použít změny synchronizace?</string>
   <string name="sync_checking_cloud_title">Kontrola cloudu…</string>
   <string name="sync_checking_cloud_text">Hledání dat, která už jiná zařízení synchronizovala.</string>
@@ -1450,6 +1467,8 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <string name="prefs_in_window_gen_bookmark_modal_buttons_title">Akce na jedno kliknutí (Jinde)</string>
   <string name="prefs_in_window_bookmark_modal_buttons_description">Při ťuknutí na text se zobrazí okno s nabídkou akcí. Která tlačítka se mají zobrazit?</string>
   <string name="processing_epub">Zpracováví EPUB: %s</string>
+  <string name="epub_no_readable_chapters">V „%s“ nebyly nalezeny žádné čitelné kapitoly</string>
+  <string name="epub_no_readable_chapters_help">Zkuste importovat jinou kopii tohoto EPUB nebo zkontrolujte, zda obsahuje čitelné kapitoly.</string>
   <string name="buy_development">Koupit vývojové práce</string>
   <string name="buy_development2">Podpora projektu</string>
   <string name="dont_show">
@@ -2271,6 +2290,7 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <string name="user_guide_page_customisation_module_creation">Vytváření modulů</string>
   <string name="user_guide_page_faq">Často kladené otázky</string>
   <string name="user_guide_page_support">Podpora</string>
+  <string name="user_guide_page_contribute">Přispět</string>
   <string name="tutorial_title_whats_new_6_0">Novinky v AndBible 6.0</string>
   <string name="tutorial_title_01_getting_started">Začínáme: instalace a první Bible</string>
   <string name="tutorial_title_02_finding_your_way">Jak se zorientovat</string>

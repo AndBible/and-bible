@@ -2,6 +2,14 @@
 <resources>
   <string name="desktop_webview2_startup_error">AndBible kon WebView2 niet starten, dat nodig is om bijbeltekst weer te geven. Installeer of herstel de Microsoft Edge WebView2 Evergreen Runtime via:\n%1$s\n\nDetails staan in het logbestand:\n%2$s</string>
   <string name="desktop_webview2_graphics_error">AndBible heeft Direct3D-graphics nodig om bijbeltekst met WebView2 weer te geven. De huidige grafische renderer is %1$s. Controleer uw grafische stuurprogramma en Direct3D-ondersteuning.\n\nDetails staan in het logbestand:\n%2$s</string>
+  <string name="desktop_webview2_no_direct3d_adapter">AndBible heeft Direct3D 12-graphics nodig om Bijbeltekst met WebView2 weer te geven, maar geen van de grafische adapters van deze computer kan hiervoor worden gebruikt: %1$s. Een nieuwere grafische driver kan helpen.\n\nDetails staan in het logbestand:\n%2$s</string>
+  <string name="desktop_ui_scale_title">UI-schaal</string>
+  <string name="desktop_ui_scale_percent">%d%%</string>
+  <string name="desktop_ui_scale_current_value">Huidige waarde: %s</string>
+  <string name="desktop_ui_scale_effective">%1$d%% (deze sessie: %2$d%%)</string>
+  <string name="desktop_ui_scale_overridden">%d%% (overschreven in deze sessie)</string>
+  <string name="desktop_ui_scale_overridden_effective">%1$d%% (overschreven in deze sessie: %2$d%%)</string>
+  <string name="desktop_ui_scale_summary">Pas de automatische schaal van de interface aan. Opnieuw opstarten vereist. De grootte van de Bijbeltekst wordt apart ingesteld.</string>
   <string name="desktop_update_setting_title">Controleren op updates</string>
   <string name="desktop_update_interval_daily">Dagelijks</string>
   <string name="desktop_update_interval_weekly">Wekelijks</string>
@@ -17,6 +25,7 @@
   <string name="desktop_update_available_title">Nieuwe versie beschikbaar</string>
   <string name="desktop_update_available_message">AndBible %1$s is beschikbaar. U heeft %2$s.</string>
   <string name="desktop_update_download">Downloaden</string>
+  <string name="desktop_update_whats_new">Wat is er nieuw</string>
   <string name="desktop_update_snooze_day">Herinner me morgen</string>
   <string name="desktop_update_snooze_week">Herinner me over een week</string>
   <string name="desktop_update_snooze_month">Herinner me over een maand</string>
@@ -163,6 +172,8 @@
   <string name="prefs_display_color_mode_summary">Kies hoe kleuren worden weergegeven. Monochroom gebruikt alleen zwart en wit, voor e-inkschermen; gemarkeerde bladwijzers worden vetgedrukt weergegeven. Kleuren-e-ink ziet eruit als Monochroom, maar behoudt de markerings- en onderstrepingskleuren van bladwijzers — voor kleuren-e-inkschermen.</string>
   <string name="prefs_use_system_colors_title">Systeemkleuren gebruiken (Material You)</string>
   <string name="prefs_use_system_colors_summary">Volg de kleuren van je achtergrond. Een werkbladkleur en de e-inkt-kleurmodi hebben nog steeds voorrang.</string>
+  <string name="prefs_exact_workspace_color_title">De exacte werkbladkleur gebruiken</string>
+  <string name="prefs_exact_workspace_color_summary">De leeswerkbalk en de knoppen van het actieve venster tonen je werkbladkleur precies zoals gekozen, in plaats van een zachtere tint die daarvan is afgeleid.</string>
   <string name="prefs_display_color_mode_normal">Normaal</string>
   <string name="prefs_display_color_mode_bw">Zwart-wit</string>
   <string name="prefs_display_color_mode_monochrome">Monochroom</string>
@@ -401,6 +412,7 @@
   <string name="chooce_language_hint">Taal</string>
   <string name="one_more_back_press">Druk opnieuw  op \'terug\' om de app te sluiten</string>
   <string name="document_filter_results">%d documenten</string>
+  <string name="document_not_in_any_repository">%1$s staat in geen enkele opslagplaats. Mogelijk moet het handmatig worden geïnstalleerd, of probeer documentsynchronisatie.</string>
   <string name="activity_show_all">Alles tonen (%1$d)</string>
   <string name="activity_failed_badge">%1$d mislukt</string>
   <string name="activity_attention_badge">%1$d vragen aandacht</string>
@@ -571,12 +583,14 @@ Als de indeling van het document is veranderd, kan het bijwerken van het documen
   <string name="conf_change_chapter">Hoofdstukwijzigingen</string>
   <string name="conf_change_title">Titels</string>
   <string name="conf_speak_footnotes">Voetnoten</string>
+  <string name="speak_links">Links en Bijbelverwijzingen voorlezen</string>
   <string name="conf_speak_sleep_timer">Slaaptimer instellen</string>
   <string name="sleep_timer_title">Slaaptijd, in minuten</string>
   <string name="sleep_timer_set">Slaaptimer instellen. Timer ingesteld op %d minuten</string>
   <string name="sleep_timer_started">Slaaptimer gestart; %d minuten</string>
   <string name="sleep_timer_active_at">Slaaptimer: nog %s minuten te gaan.</string>
   <string name="speak_next">Volgende</string>
+  <string name="speak_close_bar">Voorleesbalk sluiten</string>
   <string name="speak_previous">Vorige</string>
   <string name="widget_play">Afspelen</string>
   <string name="widget_toggle_sleep_timer">Slaaptimer in-/uitschakelen</string>
@@ -1044,7 +1058,6 @@ Hiermee is het bv mogelijk de Bijbel documenten als vastgemaakt venster te gebru
   <string name="prefs_experimental_features_summary">Selecteer welke experimentele functies u wilt inschakelen. Deze functies zijn nog in ontwikkeling en kunnen worden gewijzigd of verwijderd</string>
   <string name="experimental_feature_bookmark_edit_actions">Bladwijzer bewerkacties</string>
   <string name="experimental_feature_add_paragraph_break">Bladwijzer alinea-einde toevoegen</string>
-  <string name="experimental_feature_toolbar_literal_color">De letterlijke werkbladkleur gebruiken voor de leesbalk (in plaats van de themakleur)</string>
   <string name="raw_llm_log_title">Onbewerkt LLM-logboek</string>
   <string name="raw_llm_log_empty">Geen onbewerkte logboekgegevens beschikbaar</string>
   <string name="raw_llm_log_copied">Logboek gekopieerd naar klembord</string>
@@ -1259,6 +1272,9 @@ Hiermee is het bv mogelijk de Bijbel documenten als vastgemaakt venster te gebru
   <string name="strongs_hidden_links">Verborgen Links</string>
   <string name="verse_tip">Om gedeeltes of meerdere versen te selecteerd, kunt u lang drukken op Bijbel tekst</string>
   <string name="labels_search_hint">Zoeken</string>
+  <string name="label_assign_edit_labels">Labels bewerken</string>
+  <string name="label_assign_filter_favourites">Favorieten</string>
+  <string name="label_assign_filter_auto_assign">Auto-toewijzen</string>
   <string name="search_mode_name_start">Naam (vanaf begin)</string>
   <string name="search_mode_name_contains">Naam (bevat)</string>
   <string name="search_mode_content">Inhoud</string>
@@ -1360,6 +1376,7 @@ Hiermee is het bv mogelijk de Bijbel documenten als vastgemaakt venster te gebru
   <string name="google_drive_signin_incomplete">Aanmelden is niet voltooid. Je kunt dit tabblad sluiten en terugkeren naar AndBible.</string>
   <string name="google_drive_signin_done">Aangemeld. Je kunt dit tabblad sluiten en terugkeren naar AndBible.</string>
   <string name="google_drive_signin_required">Je aanmelding bij Google Drive is verlopen of ingetrokken. Meld je opnieuw aan om door te gaan met synchroniseren.</string>
+  <string name="google_drive_no_account">Het Google-account kon niet worden gebruikt voor Google Drive-synchronisatie. Controleer of er een Google-account is toegevoegd op dit apparaat (in de apparaatinstellingen), meld je daarna opnieuw aan in de synchronisatie-instellingen en kies dat account.</string>
   <string name="google_drive_signin_interrupted">Aanmelden bij Google is onderbroken. Probeer het opnieuw.</string>
   <string name="adapters_next_cloud">Nextcloud</string>
   <string name="adapters_webdav">WebDAV</string>
@@ -1412,6 +1429,8 @@ Hiermee is het bv mogelijk de Bijbel documenten als vastgemaakt venster te gebru
   <string name="prefs_in_window_gen_bookmark_modal_buttons_title">Acties met één klik (Overige)</string>
   <string name="prefs_in_window_bookmark_modal_buttons_description">Wanneer op een tekst wordt getikt, wordt het 1-tik actievenster weergegeven. Welke actieknoppen moeten worden weergegeven?</string>
   <string name="processing_epub">Processing EPUB: %s</string>
+  <string name="epub_no_readable_chapters">Geen leesbare hoofdstukken gevonden in “%s”</string>
+  <string name="epub_no_readable_chapters_help">Probeer een andere kopie van deze EPUB te importeren, of controleer of deze leesbare hoofdstukken bevat.</string>
   <string name="buy_development">Sponsor software-ontwikkeling</string>
   <string name="buy_development2">Ondersteun project</string>
   <string name="dont_show">
@@ -2227,6 +2246,7 @@ Hiermee is het bv mogelijk de Bijbel documenten als vastgemaakt venster te gebru
   <string name="user_guide_page_customisation_module_creation">Modules aanmaken</string>
   <string name="user_guide_page_faq">Veelgestelde vragen</string>
   <string name="user_guide_page_support">Ondersteuning</string>
+  <string name="user_guide_page_contribute">Bijdragen</string>
   <string name="tutorial_title_whats_new_6_0">Wat is er nieuw in AndBible 6.0</string>
   <string name="tutorial_title_01_getting_started">Aan de slag: installatie en je eerste bijbels</string>
   <string name="tutorial_title_02_finding_your_way">Je weg vinden</string>

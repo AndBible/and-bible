@@ -887,7 +887,8 @@ class WorkspaceSwitchContentTest {
                 assertEquals(net.bible.sharedcore.reading.ReadingQuickSheet.Workspaces, host.hostState.quickSheet.value)
                 runBlocking { withContext(Dispatchers.Main) { host.hostState.closeQuickSheet() } }
                 onNode(androidx.compose.ui.test.hasContentDescription("More options")).performClick()
-                onNode(androidx.compose.ui.test.hasText("Night mode")).assertExists()
+                // Fresh settings mean night mode "system": the row is shown only in manual mode (#4283).
+                onNode(androidx.compose.ui.test.hasText("Night mode")).assertDoesNotExist()
                 onNode(androidx.compose.ui.test.hasText("All text options …")).assertExists()
             }
         } finally {
@@ -1114,6 +1115,8 @@ class WorkspaceSwitchContentTest {
                     }
                 }
                 if (language == "fi") {
+                    // The night mode row exists only in manual mode (#4283); its translation is part of this check.
+                    koin.get<net.bible.sharedcore.settings.DeviceLocalPrefs>().setString("night_mode_pref3", "manual")
                     runOnIdle { host.callbacks().onOverflow(); drawer = false }
                     onNode(hasText("Yötila")).assertIsDisplayed()
                     with(net.bible.sharedui.strings.FinnishChromeAssertions) { assertNoTranslatedEnglish("reading overflow") }

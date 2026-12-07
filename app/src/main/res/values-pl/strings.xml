@@ -2,6 +2,14 @@
 <resources>
   <string name="desktop_webview2_startup_error">AndBible nie mógł uruchomić WebView2, który jest wymagany do wyświetlania tekstu Biblii. Zainstaluj lub napraw Microsoft Edge WebView2 Evergreen Runtime ze strony:\n%1$s\n\nSzczegóły znajdziesz w pliku dziennika:\n%2$s</string>
   <string name="desktop_webview2_graphics_error">AndBible wymaga grafiki Direct3D do wyświetlania tekstu Biblii z użyciem WebView2. Bieżący moduł renderujący grafikę to %1$s. Sprawdź sterownik grafiki i obsługę Direct3D.\n\nSzczegóły znajdziesz w pliku dziennika:\n%2$s</string>
+  <string name="desktop_webview2_no_direct3d_adapter">AndBible wymaga grafiki Direct3D 12, aby wyświetlać tekst Biblii za pomocą WebView2, ale żaden z adapterów graficznych tego komputera nie może być do tego użyty: %1$s. Pomóc może nowszy sterownik karty graficznej.\n\nSzczegóły znajdują się w pliku dziennika:\n%2$s</string>
+  <string name="desktop_ui_scale_title">Skala interfejsu</string>
+  <string name="desktop_ui_scale_percent">%d%%</string>
+  <string name="desktop_ui_scale_current_value">Bieżąca wartość: %s</string>
+  <string name="desktop_ui_scale_effective">%1$d%% (w tej sesji: %2$d%%)</string>
+  <string name="desktop_ui_scale_overridden">%d%% (zastąpiono w tej sesji)</string>
+  <string name="desktop_ui_scale_overridden_effective">%1$d%% (zastąpiono w tej sesji: %2$d%%)</string>
+  <string name="desktop_ui_scale_summary">Dostosuj automatyczną skalę interfejsu. Wymagane ponowne uruchomienie. Rozmiar tekstu Biblii ustawia się osobno.</string>
   <string name="desktop_update_setting_title">Sprawdzaj aktualizacje</string>
   <string name="desktop_update_interval_daily">Codziennie</string>
   <string name="desktop_update_interval_weekly">Co tydzień</string>
@@ -17,6 +25,7 @@
   <string name="desktop_update_available_title">Dostępna nowa wersja</string>
   <string name="desktop_update_available_message">Dostępny jest AndBible %1$s. Masz wersję %2$s.</string>
   <string name="desktop_update_download">Pobierz</string>
+  <string name="desktop_update_whats_new">Co nowego</string>
   <string name="desktop_update_snooze_day">Przypomnij jutro</string>
   <string name="desktop_update_snooze_week">Przypomnij za tydzień</string>
   <string name="desktop_update_snooze_month">Przypomnij za miesiąc</string>
@@ -167,6 +176,8 @@
   <string name="prefs_display_color_mode_summary">Wybierz sposób wyświetlania kolorów. Tryb monochromatyczny używa tylko czerni i bieli, dla ekranów e-ink; zakładki z podświetleniem są wyświetlane pogrubioną czcionką. Kolorowy e-ink wygląda jak tryb monochromatyczny, ale zachowuje kolory podświetlenia i podkreślenia zakładek — dla kolorowych ekranów e-ink.</string>
   <string name="prefs_use_system_colors_title">Używaj kolorów systemowych (Material You)</string>
   <string name="prefs_use_system_colors_summary">Podążaj za kolorami tapety. Kolor obszaru roboczego i tryby kolorów e-ink nadal mają pierwszeństwo.</string>
+  <string name="prefs_exact_workspace_color_title">Używaj dokładnego koloru obszaru roboczego</string>
+  <string name="prefs_exact_workspace_color_summary">Pasek narzędzi czytania i przyciski aktywnego okna pokazują kolor obszaru roboczego dokładnie taki, jaki wybrano, zamiast łagodniejszego odcienia z niego wyprowadzonego.</string>
   <string name="prefs_display_color_mode_normal">Normalny</string>
   <string name="prefs_display_color_mode_bw">Czarno-biały</string>
   <string name="prefs_display_color_mode_monochrome">Monochromatyczny</string>
@@ -404,6 +415,7 @@
   <string name="chooce_language_hint">Język</string>
   <string name="one_more_back_press">Stuknij ponownie przycisk wstecz, aby zamknąć aplikację</string>
   <string name="document_filter_results">%d dokumentów</string>
+  <string name="document_not_in_any_repository">%1$s nie ma w żadnym repozytorium. Może być wymagana ręczna instalacja albo spróbuj synchronizacji dokumentów.</string>
   <string name="activity_show_all">Pokaż wszystkie (%1$d)</string>
   <string name="activity_failed_badge">Nieudane: %1$d</string>
   <string name="activity_attention_badge">Wymagają uwagi: %1$d</string>
@@ -570,12 +582,14 @@ Jeżeli struktura dokumentu uległa zmianie, jego aktualizacja może spowodować
   <string name="conf_change_chapter">nowych rozdziałów</string>
   <string name="conf_change_title">tytułów</string>
   <string name="conf_speak_footnotes">przypisów</string>
+  <string name="speak_links">Czytaj odnośniki i odwołania biblijne</string>
   <string name="conf_speak_sleep_timer">Automatyczne uśpienie</string>
   <string name="sleep_timer_title">Czas automatycznego uśpienia (minuty)</string>
   <string name="sleep_timer_set">Ustawiono automatyczne uśpienie: %d min</string>
   <string name="sleep_timer_started">Ustawiono automatyczne uśpienie: %d min</string>
   <string name="sleep_timer_active_at">Automatyczne uśpienie: pozostało %s min.</string>
   <string name="speak_next">Następny</string>
+  <string name="speak_close_bar">Zamknij pasek mowy</string>
   <string name="speak_previous">Poprzedni</string>
   <string name="widget_play">Odtwórz</string>
   <string name="widget_toggle_sleep_timer">Przełącz automatyczne uśpienie</string>
@@ -1020,7 +1034,6 @@ Możesz aktywować przypinanie okien poprzez menu opcji (trzy kropki w prawym g�
   <string name="prefs_experimental_features_summary">Wybierz funkcje eksperymentalne do aktywacji. Te funkcje są w dalszym ciągu opracowywane i mogą zostać zmienione lub usunięte.</string>
   <string name="experimental_feature_bookmark_edit_actions">Edycja akcji zakładki</string>
   <string name="experimental_feature_add_paragraph_break">Dodanie zakładki w formie nowej linii</string>
-  <string name="experimental_feature_toolbar_literal_color">Użyj dosłownego koloru obszaru roboczego dla paska narzędzi czytania (zamiast koloru motywu)</string>
   <string name="raw_llm_log_title">Surowy dziennik AI</string>
   <string name="raw_llm_log_empty">Brak danych dziennika</string>
   <string name="raw_llm_log_copied">Dziennik skopiowany do schowka</string>
@@ -1225,6 +1238,9 @@ zgłoś go do opiekuna tego modułu</string>
   <string name="strongs_hidden_links">Ukryte odnośniki</string>
   <string name="verse_tip">Aby wybrać część bądź kilka wersetów, stuknij i przytrzymaj tekst Biblii</string>
   <string name="labels_search_hint">Szukaj</string>
+  <string name="label_assign_edit_labels">Edytuj etykiety</string>
+  <string name="label_assign_filter_favourites">Ulubione</string>
+  <string name="label_assign_filter_auto_assign">Przypisywane automatycznie</string>
   <string name="search_mode_name_start">Nazwa (zaczyna się)</string>
   <string name="search_mode_name_contains">Nazwa (zawiera)</string>
   <string name="search_mode_content">Treść</string>
@@ -1323,6 +1339,7 @@ Podczas korzystania z Dysku Google, aplikacja %s otrzymuje uprawnienie na dostę
   <string name="google_drive_signin_incomplete">Logowanie nie zostało ukończone. Możesz zamknąć tę kartę i wrócić do AndBible.</string>
   <string name="google_drive_signin_done">Zalogowano. Możesz zamknąć tę kartę i wrócić do AndBible.</string>
   <string name="google_drive_signin_required">Twoje logowanie do Google Drive wygasło lub zostało unieważnione. Zaloguj się ponownie, aby kontynuować synchronizację.</string>
+  <string name="google_drive_no_account">Nie można użyć konta Google do synchronizacji z Google Drive. Upewnij się, że na tym urządzeniu dodano konto Google (w ustawieniach urządzenia), a następnie zaloguj się ponownie w ustawieniach synchronizacji i wybierz to konto.</string>
   <string name="google_drive_signin_interrupted">Logowanie do Google zostało przerwane. Spróbuj ponownie.</string>
   <string name="adapters_next_cloud">Nextcloud</string>
   <string name="adapters_webdav">WebDAV</string>
@@ -1377,6 +1394,8 @@ Podczas korzystania z Dysku Google, aplikacja %s otrzymuje uprawnienie na dostę
   <string name="prefs_in_window_gen_bookmark_modal_buttons_title">Akcje pojedynczego stuknięcia (inne)</string>
   <string name="prefs_in_window_bookmark_modal_buttons_description">Po stuknięciu w tekst wyświetla się okienko z akcjami pojedynczego stuknięcia. Które akcje mają się być widoczne?</string>
   <string name="processing_epub">Przetwarzanie pliku EPUB: %s</string>
+  <string name="epub_no_readable_chapters">Nie znaleziono czytelnych rozdziałów w „%s”</string>
+  <string name="epub_no_readable_chapters_help">Spróbuj zaimportować inną kopię tego pliku EPUB lub sprawdź, czy zawiera czytelne rozdziały.</string>
   <string name="buy_development">Wesprzyj programistę</string>
   <string name="buy_development2">Wspomóż projekt</string>
   <string name="dont_show">
@@ -2197,6 +2216,7 @@ Nie wyświetlaj tego ponownie</string>
   <string name="user_guide_page_customisation_module_creation">Tworzenie modułów</string>
   <string name="user_guide_page_faq">Często zadawane pytania</string>
   <string name="user_guide_page_support">Pomoc</string>
+  <string name="user_guide_page_contribute">Współtwórz</string>
   <string name="tutorial_title_whats_new_6_0">Co nowego w AndBible 6.0</string>
   <string name="tutorial_title_01_getting_started">Pierwsze kroki: instalacja i pierwsze Biblie</string>
   <string name="tutorial_title_02_finding_your_way">Poruszanie się po aplikacji</string>

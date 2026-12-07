@@ -123,7 +123,9 @@ jobs:
         tag_name: ${{ env.TAG_NAME }}
         name: ${{ env.RELEASE_TITLE }}
         body_path: ./RELEASENOTES.txt
-        prerelease: true
+        # production-* is a normal release marked latest (spec 7.5); beta-, test- and alpha- tags stay prereleases.
+        prerelease: ${{ !startsWith(github.ref_name, 'production-') }}
+        make_latest: ${{ startsWith(github.ref_name, 'production-') && 'true' || 'false' }}
         draft: true
         fail_on_unmatched_files: true
         files: |

@@ -34,6 +34,21 @@ import net.bible.sharedcore.search.SearchModeController
 private const val SORT_REORDER_COMMIT_DELAY_MS = 300L
 
 /**
+ * True when a `download://?initials=X` deep link (the "please download" link of a document that is not installed,
+ * #4271) found nothing to download: the catalogue is loaded and has rows, yet none matches the link's [search].
+ * Typically a module that is in no repository (e.g. a MyBible module synced from another device). Only the query
+ * counts, over the whole [catalogue]: the language, type and repository filters of the screen must not make a module
+ * that is listed look missing. A catalogue that is still loading or empty (offline) says nothing about the module,
+ * so it is not reported.
+ */
+fun seededSearchFoundNothing(search: String?, loading: Boolean, catalogue: List<DocRow>): Boolean =
+    !search.isNullOrBlank() && !loading && catalogue.isNotEmpty() &&
+        catalogue.none { matchesDocumentQuery(search, rowSearchFields(it)) }
+
+private fun rowSearchFields(row: DocRow): List<String?> =
+    listOf(row.osisId, row.abbreviation, row.name, row.language.displayName, row.repository)
+
+/**
  * Filter, then arrange. Filtering (type / language / search / repository) is separate from
  * ordering because ordering is now user-controlled and lives in [sortDocuments]; before round 17e
  * this function hard-coded a single composite comparator, which [defaultArrangement] reproduces.
@@ -60,10 +75,7 @@ fun computeDisplayedDocuments(
                 (lang == null || row.language.groupingKey == lang.groupingKey || row.category == DocCategory.AND_BIBLE) &&
                 // F56(a): `osisId` first, as the @Fts4 DocumentSearch entity had it. Dropping it in
                 // 5e0a78051 is what made `download://?initials=X` unable to match anything.
-                matchesDocumentQuery(
-                    query,
-                    listOf(row.osisId, row.abbreviation, row.name, row.language.displayName, row.repository),
-                ) &&
+                matchesDocumentQuery(query, rowSearchFields(row)) &&
                 (arrangement.repository == null || row.repository == arrangement.repository)
         },
         arrangement,
@@ -260,8 +272,14 @@ class DocumentSelectionController(
     }
 
     fun setGroupBy(groupBy: DocGroupBy) = applyArrangement(_arrangement.value.copy(groupBy = groupBy))
-    fun setRepositoryFilter(repository: String?) = applyArrangement(_arrangement.value.copy(repository = repository))
-    fun resetArrangement() = applyArrangement(defaultArrangement(applicableSortKeys))
+    fun setRepositoryFilter(repository: String?) {
+        droppedRepository = null // an explicit pick overrides what a seeded search dropped
+        applyArrangement(_arrangement.value.copy(repository = repository))
+    }
+    fun resetArrangement() {
+        droppedRepository = null // an explicit reset overrides what a seeded search dropped
+        applyArrangement(defaultArrangement(applicableSortKeys))
+    }
 
     /**
      * The user's "remember these settings" switch. Turning it OFF clears the stored value ONCE
@@ -270,14 +288,18 @@ class DocumentSelectionController(
      */
     fun setRememberArrangement(on: Boolean) {
         _rememberArrangement.value = on
-        if (on) onArrangementChange(encodeArrangement(_arrangement.value), true)
+        if (on) onArrangementChange(encodeArrangement(storable(_arrangement.value)), true)
         else onArrangementChange(null, false)
     }
+
+    /** What is persisted: a repository filter that a seeded search only dropped temporarily is kept. */
+    private fun storable(a: DocArrangement) =
+        if (searchSeeded && a.repository == null && droppedRepository != null) a.copy(repository = droppedRepository) else a
 
     private fun applyArrangement(next: DocArrangement) {
         _arrangement.value = next
         _arrangementIsDefault.value = next == defaultArrangement(applicableSortKeys)
-        if (_rememberArrangement.value) onArrangementChange(encodeArrangement(next), true)
+        if (_rememberArrangement.value) onArrangementChange(encodeArrangement(storable(next)), true)
         refilter()
     }
 
@@ -346,10 +368,60 @@ class DocumentSelectionController(
      * the per-keystroke IO hop still go with it. `matchesDocumentQuery` is shared with the cloud
      * list, which is what makes the two screens' search behave the same.
      */
-    fun setQuery(q: String) { _query.value = q; if (q.isBlank()) searchTypeFilter = null; refilter() }
+    fun setQuery(q: String) {
+        _query.value = q
+        if (q.isBlank()) { searchTypeFilter = null; endSeed() }
+        refilter()
+    }
+
+    /**
+     * True after [seedSearch] until the query is cleared: the host must not apply its initial (saved or locale)
+     * language over the seeded search.
+     */
+    var searchSeeded: Boolean = false
+        private set
+
+    /**
+     * Seeds a targeted search from a `download://?initials=X` deep link (#4271). Like the type filter (F56) the
+     * language and repository filters must not hide the one module the link names, so both are dropped for this
+     * session only: nothing is persisted (no sticky language, no stored arrangement).
+     */
+    fun seedSearch(q: String) {
+        searchSeeded = true
+        // Capture each field on its own: a pick made during an earlier seed cleared its dropped field, and
+        // that pick is what a later seed must remember (a still-held dropped field means the live value is null).
+        if (droppedLanguage == null) droppedLanguage = _selectedLanguage.value
+        if (droppedRepository == null) droppedRepository = _arrangement.value.repository
+        _selectedLanguage.value = null
+        if (_arrangement.value.repository != null) {
+            _arrangement.value = _arrangement.value.copy(repository = null)
+            _arrangementIsDefault.value = _arrangement.value == defaultArrangement(applicableSortKeys)
+        }
+        setQuery(q)
+    }
+
+    /** The filters [seedSearch] dropped, to put back when the seeded search ends; null once restored or overridden. */
+    private var droppedLanguage: LangOption? = null
+    private var droppedRepository: String? = null
+
+    /** Ends a seeded search: the filters it dropped come back unless the user picked their own meanwhile. */
+    private fun endSeed() {
+        if (!searchSeeded) return
+        searchSeeded = false
+        val language = droppedLanguage
+        val repository = droppedRepository
+        droppedLanguage = null
+        droppedRepository = null
+        if (language != null && _selectedLanguage.value == null) _selectedLanguage.value = language
+        if (repository != null && _arrangement.value.repository == null) {
+            _arrangement.value = _arrangement.value.copy(repository = repository)
+            _arrangementIsDefault.value = _arrangement.value == defaultArrangement(applicableSortKeys)
+        }
+    }
+
     fun openSearch() = searchMode.open()
     fun closeSearch() = searchMode.close()
-    fun setLanguage(lang: LangOption?) { _selectedLanguage.value = lang; onStickyLanguage(lang); refilter() }
+    fun setLanguage(lang: LangOption?) { droppedLanguage = null; _selectedLanguage.value = lang; onStickyLanguage(lang); refilter() }
     fun setTypeFilter(f: DocTypeFilter) { _selectedTypeFilter.value = f; refilter() }
 
     /**

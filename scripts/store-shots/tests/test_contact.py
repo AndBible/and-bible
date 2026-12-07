@@ -34,7 +34,15 @@ def test_contact_sheet_lists_every_shot(tmp_path):
 
     out = tmp_path / "review"
     written = contact_sheet("en", out, tmp_path / "work", shots=shots)
-    assert sorted(p.name for p in written) == ["contact-android.png", "contact-ios.png"]  # none for empty web
-    with Image.open(out / "contact-android.png") as img:
-        assert img.mode == "RGB" and img.width <= 2400 and img.height > 100
-        assert img.getpixel((2, 2)) == (232, 232, 232)  # light grey background
+    assert sorted(p.name for p in written) == ["contact-android.jpg", "contact-ios.jpg"]  # none for empty web
+    with Image.open(out / "contact-android.jpg") as img:
+        assert img.format == "JPEG" and img.mode == "RGB" and img.width <= 2400 and img.height > 100
+        px = img.getpixel((2, 2))
+        assert all(abs(a - b) <= 3 for a, b in zip(px, (247, 241, 227)))  # the videos' paper ground
+
+
+def test_long_label_shrinks_to_its_tile():
+    from storeshots.contact import _fit_font
+    label = "play-phone / bookmarks-labels"
+    assert _fit_font(label, 2000).getlength(label) > _fit_font(label, 250).getlength(label)
+    assert _fit_font(label, 250).getlength(label) <= 250

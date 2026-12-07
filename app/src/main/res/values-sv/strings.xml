@@ -2,6 +2,14 @@
 <resources>
   <string name="desktop_webview2_startup_error">AndBible kunde inte starta WebView2, som krävs för att visa bibeltext. Installera eller reparera Microsoft Edge WebView2 Evergreen Runtime från:\n%1$s\n\nDetaljer finns i loggfilen:\n%2$s</string>
   <string name="desktop_webview2_graphics_error">AndBible kräver Direct3D-grafik för att visa bibeltext med WebView2. Den nuvarande grafikrenderaren är %1$s. Kontrollera din grafikdrivrutin och ditt Direct3D-stöd.\n\nDetaljer finns i loggfilen:\n%2$s</string>
+  <string name="desktop_webview2_no_direct3d_adapter">AndBible kräver Direct3D 12-grafik för att visa bibeltext med WebView2, men ingen av den här datorns grafikadaptrar kan användas till det: %1$s. En nyare grafikdrivrutin kan hjälpa.\n\nDetaljer finns i loggfilen:\n%2$s</string>
+  <string name="desktop_ui_scale_title">Gränssnittsskala</string>
+  <string name="desktop_ui_scale_percent">%d%%</string>
+  <string name="desktop_ui_scale_current_value">Nuvarande värde: %s</string>
+  <string name="desktop_ui_scale_effective">%1$d%% (den här sessionen: %2$d%%)</string>
+  <string name="desktop_ui_scale_overridden">%d%% (åsidosatt för den här sessionen)</string>
+  <string name="desktop_ui_scale_overridden_effective">%1$d%% (åsidosatt för den här sessionen: %2$d%%)</string>
+  <string name="desktop_ui_scale_summary">Justera den automatiska gränssnittsskalan. Kräver omstart. Bibeltextens storlek ställs in separat.</string>
   <string name="desktop_update_setting_title">Sök efter uppdateringar</string>
   <string name="desktop_update_interval_daily">Dagligen</string>
   <string name="desktop_update_interval_weekly">Varje vecka</string>
@@ -17,6 +25,7 @@
   <string name="desktop_update_available_title">Ny version tillgänglig</string>
   <string name="desktop_update_available_message">AndBible %1$s är tillgänglig. Du har %2$s.</string>
   <string name="desktop_update_download">Ladda ner</string>
+  <string name="desktop_update_whats_new">Nyheter</string>
   <string name="desktop_update_snooze_day">Påminn mig i morgon</string>
   <string name="desktop_update_snooze_week">Påminn mig om en vecka</string>
   <string name="desktop_update_snooze_month">Påminn mig om en månad</string>
@@ -163,6 +172,8 @@
   <string name="prefs_display_color_mode_summary">Välj hur färger visas. Monokrom använder bara svart och vitt, för e-ink-skärmar; markerade bokmärken visas i fetstil. Färg-e-ink ser ut som Monokrom men behåller färgerna för bokmärkesmarkering och understrykning — för färgade e-ink-skärmar.</string>
   <string name="prefs_use_system_colors_title">Använd systemfärger (Material You)</string>
   <string name="prefs_use_system_colors_summary">Följ färgerna i din bakgrundsbild. En arbetsytefärg och e-ink-färglägena har fortfarande företräde.</string>
+  <string name="prefs_exact_workspace_color_title">Använd arbetsytans exakta färg</string>
+  <string name="prefs_exact_workspace_color_summary">Läsverktygsfältet och det aktiva fönstrets knappar visar arbetsytans färg exakt som du valt den, i stället för en mjukare ton som härletts från den.</string>
   <string name="prefs_display_color_mode_normal">Normalt</string>
   <string name="prefs_display_color_mode_bw">Svartvitt</string>
   <string name="prefs_display_color_mode_monochrome">Monokrom</string>
@@ -402,6 +413,7 @@
   <string name="chooce_language_hint">Språk</string>
   <string name="one_more_back_press">Tryck bak igen för att stänga appen</string>
   <string name="document_filter_results">%d dokument</string>
+  <string name="document_not_in_any_repository">%1$s finns inte i något arkiv. Det kan behöva installeras manuellt, eller prova dokumentsynkronisering.</string>
   <string name="activity_show_all">Visa alla (%1$d)</string>
   <string name="activity_failed_badge">%1$d misslyckades</string>
   <string name="activity_attention_badge">%1$d kräver uppmärksamhet</string>
@@ -581,12 +593,14 @@ i GT och NT varje dag.
   <string name="conf_change_chapter">Kapitelbyten</string>
   <string name="conf_change_title">Titel</string>
   <string name="conf_speak_footnotes">Fotnoter</string>
+  <string name="speak_links">Läs upp länkar och bibelreferenser</string>
   <string name="conf_speak_sleep_timer">Ställ in sovtimer</string>
   <string name="sleep_timer_title">Sovtimer i minuter</string>
   <string name="sleep_timer_set">Ställ in sovtimer. Inställd på %d minuter</string>
   <string name="sleep_timer_started">Sovtimer startad, %d minuter</string>
   <string name="sleep_timer_active_at">Sovtimer: %s minuter kvar.</string>
   <string name="speak_next">Nästa</string>
+  <string name="speak_close_bar">Stäng uppläsningsfältet</string>
   <string name="speak_previous">Föregående</string>
   <string name="widget_play">Spela upp</string>
   <string name="widget_toggle_sleep_timer">Slå på/av sovtimer</string>
@@ -1070,7 +1084,6 @@ i GT och NT varje dag.
   <string name="prefs_experimental_features_summary">Välj vilka experimentella funktioner du vill aktivera. Dessa funktioner utvecklas fortfarande och kan komma att ändras eller tas bort.</string>
   <string name="experimental_feature_bookmark_edit_actions">Åtgärder vid bokmärkesredigering</string>
   <string name="experimental_feature_add_paragraph_break">Lägg till bokmärke för styckebrytning</string>
-  <string name="experimental_feature_toolbar_literal_color">Använd arbetsytans exakta färg för läsverktygsfältet (i stället för temafärgen)</string>
   <string name="raw_llm_log_title">Rå LLM-logg</string>
   <string name="raw_llm_log_empty">Ingen råloggdata tillgänglig</string>
   <string name="raw_llm_log_copied">Loggen kopierades till urklipp</string>
@@ -1287,6 +1300,9 @@ vänligen rapportera problemen till dem som underhåller texten
   <string name="strongs_hidden_links">Dolda länkar</string>
   <string name="verse_tip">För att markera en del av en vers eller flera verser kan du långtrycka på bibeltexten.</string>
   <string name="labels_search_hint">Sök</string>
+  <string name="label_assign_edit_labels">Redigera etiketter</string>
+  <string name="label_assign_filter_favourites">Favoriter</string>
+  <string name="label_assign_filter_auto_assign">Automatisk tilldelning</string>
   <string name="search_mode_name_start">Namn (från början)</string>
   <string name="search_mode_name_contains">Namn (innehåller)</string>
   <string name="search_mode_content">Innehåll</string>
@@ -1395,6 +1411,7 @@ vänligen rapportera problemen till dem som underhåller texten
   <string name="google_drive_signin_incomplete">Inloggningen slutfördes inte. Du kan stänga den här fliken och återvända till AndBible.</string>
   <string name="google_drive_signin_done">Inloggad. Du kan stänga den här fliken och återvända till AndBible.</string>
   <string name="google_drive_signin_required">Din inloggning på Google Drive har gått ut eller återkallats. Logga in igen för att fortsätta synkronisera.</string>
+  <string name="google_drive_no_account">Google-kontot kunde inte användas för Google Drive-synkronisering. Kontrollera att ett Google-konto har lagts till på den här enheten (i enhetens inställningar), logga sedan in igen i synkroniseringsinställningarna och välj det kontot.</string>
   <string name="google_drive_signin_interrupted">Google-inloggningen avbröts. Försök igen.</string>
   <string name="adapters_next_cloud">Nextcloud</string>
   <string name="adapters_webdav">WebDAV</string>
@@ -1447,6 +1464,8 @@ vänligen rapportera problemen till dem som underhåller texten
   <string name="prefs_in_window_gen_bookmark_modal_buttons_title">Entrycksåtgärder (andra)</string>
   <string name="prefs_in_window_bookmark_modal_buttons_description">När du trycker på en text visas ett fönster med entrycksåtgärder. Vilka knappar ska visas?</string>
   <string name="processing_epub">Bearbetar EPUB: %s</string>
+  <string name="epub_no_readable_chapters">Inga läsbara kapitel hittades i ”%s”</string>
+  <string name="epub_no_readable_chapters_help">Försök importera en annan kopia av den här EPUB-filen, eller kontrollera att den innehåller läsbara kapitel.</string>
   <string name="buy_development">Köp apputveckling</string>
   <string name="buy_development2">Understöd projektet</string>
   <string name="dont_show">
@@ -2262,6 +2281,7 @@ vänligen rapportera problemen till dem som underhåller texten
   <string name="user_guide_page_customisation_module_creation">Skapa moduler</string>
   <string name="user_guide_page_faq">Vanliga frågor</string>
   <string name="user_guide_page_support">Support</string>
+  <string name="user_guide_page_contribute">Bidra</string>
   <string name="tutorial_title_whats_new_6_0">Nyheter i AndBible 6.0</string>
   <string name="tutorial_title_01_getting_started">Kom igång: installation och dina första biblar</string>
   <string name="tutorial_title_02_finding_your_way">Hitta rätt</string>

@@ -26,7 +26,9 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import android.graphics.BitmapFactory
+import android.graphics.Bitmap
+import androidx.core.content.ContextCompat
+import androidx.core.graphics.drawable.toBitmap
 import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
@@ -289,7 +291,7 @@ class TextToSpeechNotificationManager : KoinComponent {
     }
     private val nextAction get() = generateAction(android.R.drawable.ic_media_next, getString(R.string.next), ACTION_NEXT)
     private val forwardAction get() = generateAction(android.R.drawable.ic_media_ff, getString(R.string.forward), ACTION_FAST_FORWARD)
-    private val bibleBitmap = BitmapFactory.decodeResource(app.resources, R.drawable.bible)
+    private val artworkBitmap = mediaNotificationArtwork(app)
 
     private fun buildNotification(isSpeaking: Boolean) {
         val deletePendingIntent = PendingIntent.getBroadcast(app, 0,
@@ -324,11 +326,12 @@ class TextToSpeechNotificationManager : KoinComponent {
         if(CommonUtils.isDiscrete) {
             builder
                 .setSmallIcon(R.drawable.ic_baseline_headphones_24)
+                .setLargeIcon(artworkBitmap)
                 .setContentTitle(getString(R.string.speak))
         } else {
             builder
                 .setSmallIcon(R.drawable.ic_ichtys)
-                .setLargeIcon(bibleBitmap)
+                .setLargeIcon(artworkBitmap)
                 .setContentTitle(currentTitle ?: getString(R.string.app_name_medium))
                 .setSubText(speakControl.getStatusText(FLAG_SHOW_ALL))
         }
@@ -378,3 +381,15 @@ class TextToSpeechNotificationManager : KoinComponent {
        app.startService(intent)
     }
 }
+
+/** Side length in pixels of the media notification artwork. */
+internal const val MEDIA_NOTIFICATION_ARTWORK_SIZE = 512
+
+/**
+ * The large icon of the speech media notification: the AndBible artwork in the standard flavour, the calculator icon in
+ * the discrete one. The drawable `media_notification_artwork` is defined per flavour (never in `main`), so the discrete
+ * build cannot resolve the standard flavour's Bible image.
+ */
+internal fun mediaNotificationArtwork(context: Context): Bitmap =
+    ContextCompat.getDrawable(context, R.drawable.media_notification_artwork)!!
+        .toBitmap(MEDIA_NOTIFICATION_ARTWORK_SIZE, MEDIA_NOTIFICATION_ARTWORK_SIZE)

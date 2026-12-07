@@ -67,7 +67,7 @@ class SearchIndexingService : Service(), IndexingObserver, WorkListener {
         /** Builds the index of one book, synchronously (the manager completes it before returning). Test seam. */
         @VisibleForTesting var builder: (Book) -> Unit = { book ->
             IndexManagerFactory.getIndexManager().apply {
-                indexPolicy = AndroidIndexPolicy()
+                configureForApp { org.koin.mp.KoinPlatform.getKoin().get() }
                 scheduleIndexCreation(book)
             }
         }

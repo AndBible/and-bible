@@ -1134,10 +1134,12 @@ class ComposeReadingViewHost(private val activity: ReadingHostActivity) : KoinCo
                 // `CurrentBiblePage.doSetKey` posts this event alone (no `PageChange.VerseChanged`),
                 // so the bump is needed here as well as above.
                 //
-                // `BibleVerseChanged` now arrives only from `CurrentBiblePage.doSetKey` and an
-                // inhibited scroll (where no `VerseChanged` follows). Normal scrolling emits
-                // `VerseChanged`, which refreshes the toolbar through its own subscription, so this
-                // handler keeps those remaining paths fresh without a duplicate toolbar rebuild.
+                // `BibleVerseChanged` now arrives only from `CurrentBiblePage.doSetKey`, an
+                // inhibited scroll (where no `VerseChanged` follows), and `WindowSync` (one emit at
+                // the end of a sync pass when any synchronised window's verse changed). Normal
+                // scrolling emits `VerseChanged`, which refreshes the toolbar through its own
+                // subscription, so this handler keeps those remaining paths fresh without a
+                // duplicate toolbar rebuild.
                 PageChange.BibleVerseChanged -> {
                     windowLabelFreshness.invalidate()
                     refreshHostedState()

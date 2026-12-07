@@ -68,7 +68,7 @@ rules; never restate the base here. Bug rounds additionally use `fixing-bug-back
 - **Evidence folder:** `.local/` is one host directory shared by all containers and survives a child's
   destroy. Name the exact `.local/<topic>/` folder for screenshots, logs and fixtures and ask for the paths
   in `done`; never the child's `/tmp` or scratchpad. `ls` before calling a destroyed child's files lost.
-- **Holds on shared resources** (Windows VM token: `windows-vm`; Mac lock: `ios-mac`): keep a list; when the
+- **Holds on shared resources** (Mac lock: `ios-mac`; the Windows VM needs none, free like the emulator): keep a list; when the
   holder is merged, done or destroyed, message every waiting child "hold released".
 
 ## Tracking
@@ -80,7 +80,7 @@ rules; never restate the base here. Bug rounds additionally use `fixing-bug-back
   - each workstream with its spec and plan paths and its waves;
   - each child: its name, runner/model, tasks, base sha, state (planned / running / done / reviewing / merged /
     destroyed), merge sha and gate result;
-  - Mac/VM holds, parked decisions (or a link to the decisions file), and the next action.
+  - Mac holds, parked decisions (or a link to the decisions file), and the next action.
 - **Update it at every spawn, `done`, review verdict, merge and gate,** and commit it in the submodule with a
   gitlink bump. It is the state that survives compaction and session restarts. After a compaction, re-read it
   before acting, and check it against `jailbee inbox status` and git.
@@ -162,6 +162,12 @@ rules; never restate the base here. Bug rounds additionally use `fixing-bug-back
 - **Submodule conflicts** (`docs/superpowers`, goldens): resolve inside the submodule (merge or cherry-pick
   the child's submodule commits there, commit), then stage the resulting gitlink explicitly and confirm it
   with `git ls-tree`.
+- **No rebase or amend in submodules** (you, children, subagents): a submodule commit that any gitlink names is
+  joined by `git merge` only. Before merging a child, check every gitlink its range records is still in the
+  child's submodule history, while the child still exists:
+  `for c in $(git rev-list HEAD..<child-branch>); do git ls-tree $c <sub>; done | awk '$1=="160000"{print $3}' | sort -u | while read s; do git -C <sub> cat-file -e "$s^{commit}" 2>/dev/null || echo "missing $s"; done`.
+  A miss: ask the child to merge the old commit back. Why: 2026-11-28, interview-v2 rebased five `website/video`
+  commits after bumping two; the dangling gitlinks surfaced only at the host's `make push`.
 - **Close the loop in the same turn as the merge** (issue-management Flow 4 owns the steps): for every issue the
   child's `done` lists under "Issues" as fixed, and every issue the merged range names
   (`git log --format=%B HEAD^1..HEAD | grep -oE '#[0-9]+' | sort -u`; #4149's commits said `#4149:`, not `Fixes`), stage the closing comment + close

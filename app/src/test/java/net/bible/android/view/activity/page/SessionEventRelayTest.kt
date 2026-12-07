@@ -32,6 +32,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import net.bible.android.control.page.window.WindowChange
+import net.bible.android.control.page.window.WorkspaceChange
 import net.bible.android.control.progress.ProgressChange
 import net.bible.android.database.IdType
 import net.bible.android.database.bookmarks.BookmarkEntities
@@ -123,6 +124,7 @@ class SessionEventRelayTest {
     private val windowEvents = EventSource<WindowChange>()
     private val aiDocEvents = EventSource<MyDocumentChange>()
     private val settingsEvents = EventSource<Unit>()
+    private val workspaceEvents = EventSource<WorkspaceChange>()
     private val hostScope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
     private lateinit var session: BibleWindowSession
     private lateinit var relay: SessionEventRelay
@@ -150,6 +152,7 @@ class SessionEventRelayTest {
             readingProgressSettingsChanged = settingsEvents,
             aiDocChanges = aiDocEvents,
             bookmarkChangeEvents = { bookmarkEvents },
+            workspaceChanges = { workspaceEvents },
         )
     }
 
@@ -301,5 +304,26 @@ class SessionEventRelayTest {
         windowEvents.emit(WindowChange.LayoutConfigurationChanged)
         windowEvents.emit(WindowChange.ActiveWindowChanged(repo.activeWindow))
         assertEquals(listOf("check", "active=true"), platform.calls.toList().take(2))
+    }
+
+    /** #4285: a workspace-settings edit (StudyPad cursor, recent labels, ...) re-sends the config once, on every platform. */
+    @Test fun workspaceSettingsEditReachesTheConfigOnce() {
+        relay.start()
+        workspaceEvents.emit(WorkspaceChange.SettingsEdited)
+        assertEquals(listOf("config"), platform.calls.toList())
+    }
+
+    @Test fun otherWorkspaceChangesDoNotResendTheConfig() {
+        relay.start()
+        workspaceEvents.emit(WorkspaceChange.ColorEdited)
+        workspaceEvents.emit(WorkspaceChange.Switched)
+        assertEquals(emptyList<String>(), platform.calls.toList())
+    }
+
+    @Test fun stoppedRelayIgnoresWorkspaceSettingsEdits() {
+        relay.start()
+        relay.stop()
+        workspaceEvents.emit(WorkspaceChange.SettingsEdited)
+        assertEquals(emptyList<String>(), platform.calls.toList())
     }
 }

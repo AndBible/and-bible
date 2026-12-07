@@ -68,7 +68,8 @@ fun interface SyncBackgroundAllowance {
  *
  * Every pass is forced past [BackgroundSyncPolicy]'s interval check (the driver schedules by the interval itself), and
  * runs only while [BackgroundSyncPolicy.canRun] and [networkAvailable] hold, after [prepare] (Android flushes the open
- * workspace first).
+ * workspace first). A leave handed to [leaveHandOff] or [leaveFallback] does not check the network: those wait for it
+ * themselves.
  *
  * **One pass at a time.** A trigger that arrives while a pass runs joins it. Only [onBackground] queues ONE follow-up
  * pass instead, because the user may have changed something after the running pass took its snapshot; triggers that
@@ -158,7 +159,11 @@ class SyncTriggerDriver(
         stopTimer()
         if (again) return synchronized(lock) { leaveJob } ?: latestPass?.job ?: Job().apply { complete() }
         val pass = if (leaveHandOff != null) {
-            if (!policy.canRun() || !networkAvailable() || !policy.isSignedIn()) {
+            // No network check here: the live query can see a background-restricted app as offline although the sync
+            // service would get network, and a loss just before the leave has no grace. The service waits a few
+            // seconds and then skips quietly (#4272, #4242).
+            skipReason(requireSignedIn = true, requireNetwork = false)?.let { reason ->
+                if (reason != SYNC_DISABLED) Log.i(TAG, "Leave sync skipped: $reason")
                 return Job().apply { complete() }
             }
             leaveHandOff.invoke()?.let { job ->
@@ -289,11 +294,26 @@ class SyncTriggerDriver(
         return pass
     }
 
+    /**
+     * The first condition that stops a pass, or null. Callers log it so a skipped sync says why (#4272), except
+     * [SYNC_DISABLED]: most users never turn sync on, and every open and leave would log it.
+     */
+    private fun skipReason(requireSignedIn: Boolean, requireNetwork: Boolean = true): String? = policy.cannotRunReason() ?: when {
+        requireNetwork && !networkAvailable() -> "no network"
+        requireSignedIn && !policy.isSignedIn() -> "not signed in"
+        else -> null
+    }
+
     private suspend fun runPass(pass: Pass) {
         try {
             passWrapper(pass) {
                 pass.markRan()
-                if (!policy.canRun() || !networkAvailable()) return@passWrapper
+                // The leave fallback waits for the network itself, like the service it stands in for.
+                skipReason(requireSignedIn = false, requireNetwork = !pass.leaveFallback)?.let { reason ->
+                    // The timer retries every minute while offline: not worth a log line each time.
+                    if (pass.trigger != SyncTrigger.Timer && reason != SYNC_DISABLED) Log.i(TAG, "${pass.trigger} sync skipped: $reason")
+                    return@passWrapper
+                }
                 val start = policy.now()
                 lastPassStartMs.value = start
                 lastPassMarkMs.value = start

@@ -94,7 +94,7 @@ class Ax5ReachabilityTest {
         )
         phoneContent {
             ReadingToolbar(
-                ToolbarState("John 3", "KJV", false, false, false, false, 0, false, false, true, null, false),
+                ToolbarState("John 3", "KJV", false, false, false, false, 0, false, false, true, false),
                 ReadingToolbarIcons(painter, painter, painter, painter, painter, painter, painter, painter, painter), callbacks,
             )
         }

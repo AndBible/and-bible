@@ -39,6 +39,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 /** The same verse lists feed every scoped quick sheet and both toolbar implementations (#4085). */
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
@@ -49,13 +50,14 @@ class DocumentControlVerseTest {
     private lateinit var window: Window
     private lateinit var manager: CurrentPageManager
     private lateinit var control: DocumentControl
+    private lateinit var factory: FakeBookFactory
     private val kjv get() = Versifications.instance().getVersification("KJV")
 
     @BeforeTest
     fun setUp() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
         val strings = proxy<CoreStrings> { method, _ -> method }
-        val factory = FakeBookFactory(strings)
+        factory = FakeBookFactory(strings)
         startKoin { modules(module {
             single { factory }
             single { net.bible.android.control.page.window.WindowStateServiceImpl() }
@@ -141,6 +143,81 @@ class DocumentControlVerseTest {
         val commentaries = control.commentariesForVerse.map { it.initials }
         assertEquals(true, "OtherCommentary" in commentaries)
         assertEquals(true, commentaries.indexOf("ThisCommentary") < commentaries.indexOf("OtherCommentary"))
+    }
+
+    // --- suggestedBible (#4271): a window can show a Bible that is not installed here (synced from another device)
+
+    /** Makes the commentary page the current one, so the Bible page is not shown (`currentPage` has a private setter). */
+    private fun showCommentaryPage() {
+        CurrentPageManager::class.java.getDeclaredField("currentPage").apply { isAccessible = true }
+            .set(manager, manager.currentCommentary)
+    }
+
+    private fun showPlaceholderBible() {
+        manager.currentBible.onlySetCurrentDocument(factory.giveDoesNotExist("Missing", BookCategory.BIBLE))
+    }
+
+    @Test
+    fun placeholderBibleShownWithTwoInstalledSuggestsAnInstalledOneNotThePlaceholder() {
+        showPlaceholderBible()
+        install(book("A", "Gen.1.1"))
+        install(book("B", "Gen.1.1"))
+        assertEquals("A", control.suggestedBible?.initials)
+    }
+
+    @Test
+    fun placeholderBibleShownCanSuggestTheLastInstalledBible() {
+        showPlaceholderBible()
+        install(book("NoVerse1", "Rom.8.1"))
+        install(book("NoVerse2", "Rom.8.1"))
+        install(book("Last", "Gen.1.1"))
+        assertEquals("Last", control.suggestedBible?.initials)
+    }
+
+    @Test
+    fun placeholderBibleShownWithExactlyOneInstalledBibleSuggestsIt() {
+        showPlaceholderBible()
+        install(book("Only", "Gen.1.1"))
+        assertEquals("Only", control.suggestedBible?.initials)
+    }
+
+    @Test
+    fun placeholderBibleShownWithNoInstalledBibleSuggestsNothing() {
+        showPlaceholderBible()
+        assertNull(control.suggestedBible)
+    }
+
+    @Test
+    fun placeholderBibleShownDoesNotSuggestInstalledBibleWithoutTheVerse() {
+        showPlaceholderBible()
+        install(book("NoVerse", "Rom.8.1"))
+        assertNull(control.suggestedBible)
+    }
+
+    @Test
+    fun installedBibleNotShownSuggestsSwitchingBackToIt() {
+        install(book("Other", "Gen.1.1"))
+        val current = book("Current", "Gen.1.1")
+        install(current)
+        manager.currentBible.onlySetCurrentDocument(current)
+        showCommentaryPage()
+        assertEquals("Current", control.suggestedBible?.initials)
+    }
+
+    @Test
+    fun placeholderBibleNotShownDoesNotSuggestTheCommentarySideSwitchBackToIt() {
+        install(book("Inst", "Gen.1.1"))
+        showPlaceholderBible()
+        showCommentaryPage()
+        assertEquals("Inst", control.suggestedBible?.initials)
+    }
+
+    @Test
+    fun singleInstalledCurrentBibleShownSuggestsNothing() {
+        val only = book("Current", "Gen.1.1")
+        install(only)
+        manager.currentBible.onlySetCurrentDocument(only)
+        assertNull(control.suggestedBible)
     }
 
     private fun install(book: Book) {

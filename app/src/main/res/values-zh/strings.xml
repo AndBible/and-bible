@@ -2,6 +2,14 @@
 <resources>
   <string name="desktop_webview2_startup_error">AndBible 無法啟動 WebView2，而顯示聖經文字需要它。請從以下位置安裝或修復 Microsoft Edge WebView2 Evergreen Runtime：\n%1$s\n\n詳細資訊請見記錄檔：\n%2$s</string>
   <string name="desktop_webview2_graphics_error">AndBible 需要 Direct3D 圖形才能透過 WebView2 顯示聖經文字。目前的圖形算繪器為 %1$s。請檢查您的顯示驅動程式與 Direct3D 支援。\n\n詳細資訊請見記錄檔：\n%2$s</string>
+  <string name="desktop_webview2_no_direct3d_adapter">AndBible 需要 Direct3D 12 圖形功能才能透過 WebView2 顯示聖經文字，但此電腦上的所有圖形介面卡均無法用於此用途：%1$s。更新的顯示卡驅動程式可能會有幫助。\n\n詳細資訊請查看記錄檔：\n%2$s</string>
+  <string name="desktop_ui_scale_title">介面縮放</string>
+  <string name="desktop_ui_scale_percent">%d%%</string>
+  <string name="desktop_ui_scale_current_value">目前的值：%s</string>
+  <string name="desktop_ui_scale_effective">%1$d%%（本次工作階段：%2$d%%）</string>
+  <string name="desktop_ui_scale_overridden">%d%%（本次工作階段已覆寫）</string>
+  <string name="desktop_ui_scale_overridden_effective">%1$d%%（本次工作階段已覆寫：%2$d%%）</string>
+  <string name="desktop_ui_scale_summary">調整自動介面縮放。需要重新啟動。聖經文字大小另行設定。</string>
   <string name="desktop_update_setting_title">檢查更新</string>
   <string name="desktop_update_interval_daily">每天</string>
   <string name="desktop_update_interval_weekly">每週</string>
@@ -17,6 +25,7 @@
   <string name="desktop_update_available_title">有新版本可用</string>
   <string name="desktop_update_available_message">AndBible %1$s 已推出。您目前使用的是 %2$s。</string>
   <string name="desktop_update_download">下載</string>
+  <string name="desktop_update_whats_new">新增功能</string>
   <string name="desktop_update_snooze_day">明天再提醒我</string>
   <string name="desktop_update_snooze_week">一週後再提醒我</string>
   <string name="desktop_update_snooze_month">一個月後再提醒我</string>
@@ -161,6 +170,8 @@
   <string name="prefs_display_color_mode_summary">選擇顏色的顯示方式。單色模式僅使用黑色和白色，適用於電子紙螢幕；已標示的書籤會以粗體顯示。彩色電子紙模式外觀與單色模式相似，但會保留書籤的標示與底線顏色，適用於彩色電子紙螢幕。</string>
   <string name="prefs_use_system_colors_title">使用系統色彩（Material You）</string>
   <string name="prefs_use_system_colors_summary">跟隨桌布的色彩。工作區顏色與電子紙色彩模式仍優先套用。</string>
+  <string name="prefs_exact_workspace_color_title">使用精確的工作區顏色</string>
+  <string name="prefs_exact_workspace_color_summary">閱讀工具列和目前視窗按鈕會完全依您所選的顏色顯示工作區顏色，而不是由其衍生的較柔和色調。</string>
   <string name="prefs_display_color_mode_normal">一般</string>
   <string name="prefs_display_color_mode_bw">黑白</string>
   <string name="prefs_display_color_mode_monochrome">單色</string>
@@ -398,6 +409,7 @@
   <string name="chooce_language_hint">語言</string>
   <string name="one_more_back_press">再按返回以關閉程式</string>
   <string name="document_filter_results">%d文件</string>
+  <string name="document_not_in_any_repository">%1$s 不在任何軟體庫中。可能需要手動安裝，或嘗試文件同步。</string>
   <string name="activity_show_all">顯示全部 (%1$d)</string>
   <string name="activity_failed_badge">%1$d 項失敗</string>
   <string name="activity_attention_badge">%1$d 項需要注意</string>
@@ -576,12 +588,14 @@ http://www.heartlight.org 准予使用
   <string name="conf_change_chapter">章節改變</string>
   <string name="conf_change_title">標題</string>
   <string name="conf_speak_footnotes">註腳</string>
+  <string name="speak_links">朗讀連結和聖經經文引用</string>
   <string name="conf_speak_sleep_timer">設定睡眠計時器</string>
   <string name="sleep_timer_title">睡眠時間單位為分鐘</string>
   <string name="sleep_timer_set">設定睡眠計時器。已設為：%d分鐘</string>
   <string name="sleep_timer_started">%d分鐘睡眠計時開始</string>
   <string name="sleep_timer_active_at">睡眠計時器尚餘%s分鐘。</string>
   <string name="speak_next">下一個</string>
+  <string name="speak_close_bar">關閉朗讀列</string>
   <string name="speak_previous">上一個</string>
   <string name="widget_play">播放</string>
   <string name="widget_toggle_sleep_timer">切換睡眠計時器</string>
@@ -777,6 +791,10 @@ http://www.heartlight.org 准予使用
   <string name="addon_read_only_unknown">此內容來自附加元件，無法更改。請使用「複製到我的標籤」以取得可編輯的副本。</string>
   <!--Toast when "Copy to my labels" fails.-->
   <string name="addon_label_copy_failed">無法複製標籤</string>
+  <!--After a backup restore or StudyPad import. %1$d: the number of skipped items.-->
+  <plurals name="addon_items_skipped">
+    <item quantity="other">已略過 %1$d 個附加元件集合項目。請在標籤上使用「複製到我的標籤」以取得您自己的副本。</item>
+  </plurals>
   <!--First argument is the name of first label, second and third are the counts of labels & bookmarks, respectively-->
   <string name="bookmarks_db_stats">\"%1$s\" 及其他 %2$s 個標籤／學習筆記和 %3$s 個書籤</string>
   <!--About-->
@@ -1043,7 +1061,6 @@ http://www.heartlight.org 准予使用
   <string name="prefs_experimental_features_summary">選擇要啟用的實驗性功能。這些功能仍在開發中，可能會變更或移除</string>
   <string name="experimental_feature_bookmark_edit_actions">書籤編輯操作</string>
   <string name="experimental_feature_add_paragraph_break">新增段落分隔符書籤</string>
-  <string name="experimental_feature_toolbar_literal_color">閱讀工具列使用工作區的原始顏色（而非主題顏色）</string>
   <string name="raw_llm_log_title">原始 LLM 日誌</string>
   <string name="raw_llm_log_empty">暫無原始日誌資料</string>
   <string name="raw_llm_log_copied">日誌已複製到剪貼簿</string>
@@ -1260,6 +1277,9 @@ http://www.heartlight.org 准予使用
   <string name="strongs_hidden_links">隱藏連結</string>
   <string name="verse_tip">長按以選擇部份或多節經文</string>
   <string name="labels_search_hint">搜尋</string>
+  <string name="label_assign_edit_labels">編輯標籤</string>
+  <string name="label_assign_filter_favourites">我的最愛</string>
+  <string name="label_assign_filter_auto_assign">自動指派</string>
   <string name="search_mode_name_start">名稱（從開頭）</string>
   <string name="search_mode_name_contains">名稱（包含）</string>
   <string name="search_mode_content">內容</string>
@@ -1365,6 +1385,7 @@ http://www.heartlight.org 准予使用
   <string name="google_drive_signin_incomplete">登入未完成。您可以關閉此分頁並返回 AndBible。</string>
   <string name="google_drive_signin_done">已登入。您可以關閉此分頁並返回 AndBible。</string>
   <string name="google_drive_signin_required">您的 Google 雲端硬碟登入已過期或已被撤銷。請重新登入以繼續同步。</string>
+  <string name="google_drive_no_account">無法使用該 Google 帳號進行 Google Drive 同步。請確認此裝置上已新增 Google 帳號（在裝置設定中），然後在同步設定中重新登入並選擇該帳號。</string>
   <string name="google_drive_signin_interrupted">Google 登入已中斷。請再試一次。</string>
   <string name="adapters_next_cloud">Nextcloud</string>
   <string name="adapters_webdav">WebDAV</string>
@@ -1374,6 +1395,9 @@ http://www.heartlight.org 准予使用
   <string name="sync_waiting_for_pass">正在等待目前的同步完成…</string>
   <string name="sync_pending_on">將會開啟</string>
   <string name="sync_pending_off">將會關閉</string>
+  <plurals name="sync_pending_changes">
+    <item quantity="other">%1$d 項變更</item>
+  </plurals>
   <string name="sync_pending_leave_title">要套用您的同步變更嗎？</string>
   <string name="sync_checking_cloud_title">正在檢查雲端…</string>
   <string name="sync_checking_cloud_text">正在尋找其他裝置已同步的資料。</string>
@@ -1413,6 +1437,8 @@ http://www.heartlight.org 准予使用
   <string name="prefs_in_window_gen_bookmark_modal_buttons_title">一鍵功能 (其他)</string>
   <string name="prefs_in_window_bookmark_modal_buttons_description">點擊文字時，將會顯示一鍵功能視窗。你想顯示哪些功能按鍵？</string>
   <string name="processing_epub">正在處理 EPUB: %s</string>
+  <string name="epub_no_readable_chapters">在「%s」中找不到可閱讀的章節</string>
+  <string name="epub_no_readable_chapters_help">請嘗試匯入此 EPUB 的其他副本，或檢查其是否包含可閱讀的章節。</string>
   <string name="buy_development">支持開發工作</string>
   <string name="buy_development2">支持項目</string>
   <string name="dont_show">
@@ -2225,6 +2251,7 @@ http://www.heartlight.org 准予使用
   <string name="user_guide_page_customisation_module_creation">建立模組</string>
   <string name="user_guide_page_faq">常見問題</string>
   <string name="user_guide_page_support">支援</string>
+  <string name="user_guide_page_contribute">參與貢獻</string>
   <string name="tutorial_title_whats_new_6_0">AndBible 6.0 的新功能</string>
   <string name="tutorial_title_01_getting_started">開始使用：安裝及下載第一本聖經</string>
   <string name="tutorial_title_02_finding_your_way">認識操作介面</string>
@@ -2409,11 +2436,4 @@ http://www.heartlight.org 准予使用
   <string name="new_sync_targets_lead">更多資料現在可以同步</string>
   <string name="new_sync_targets_detail">我的文件、AI 設定和讀經進度也可以同步。請在「裝置同步功能」設定中開啟。</string>
   <!--end dialog copy: B3b-->
-  <!--After a backup restore or StudyPad import. %1$d: the number of skipped items.-->
-  <plurals name="addon_items_skipped">
-    <item quantity="other">已略過 %1$d 個附加元件集合項目。請在標籤上使用「複製到我的標籤」以取得您自己的副本。</item>
-  </plurals>
-  <plurals name="sync_pending_changes">
-    <item quantity="other">%1$d 項變更</item>
-  </plurals>
 </resources>

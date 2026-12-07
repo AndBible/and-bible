@@ -363,7 +363,8 @@ class IosReadingHostTest {
         c.onOverflow()
         assertTrue(deps.overflowExpanded.value)
         val ids = deps.overflowItems.value.map { it.id }
-        assertTrue("nightMode" in ids && "switchToWorkspace" in ids && "allTextOptions" in ids, "overflow rows: $ids")
+        // "nightMode" is shown only in manual night mode (#4283; ReadingOverflowControllerTest), so it is not asserted here.
+        assertTrue("switchToWorkspace" in ids && "allTextOptions" in ids, "overflow rows: $ids")
         deps.onOverflowItemClick("switchToWorkspace")
         assertFalse(deps.overflowExpanded.value, "a non-toggle row closes the menu")
         assertEquals(net.bible.sharedcore.reading.ReadingQuickSheet.Workspaces, host.hostState.quickSheet.value)

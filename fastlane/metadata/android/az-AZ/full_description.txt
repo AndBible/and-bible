@@ -1,32 +1,57 @@
-And Bible açıq mənbədir, offlayn, reklamsız və tamamilə pulsuz Müqəddəs Kitab proqramıdır, bütün ölkələrdə yaşayan adamların Müqəddəs Yazıları tam asanlıqla oxuması, dinləməsi və tədqiq etməsi üçün nəzərdə tutulur ki, ən böyük şəxsi xeyir-duanı ala bilsinlər.  
+<b>Ciddi Müqəddəs Kitab tədqiqi, pulsuz və oflayn</b>
 
-700 dildən çox Müqəddəs Kitablar, Şərhlər, İlahiyyat üzrə Lüğətlər, Xəritələr, Məsinçi kitablar
-Əvvəlcə yükləyəndən sonra axtarış, qeydlər, şərhlər və s. kimi hər şey offlayndır.
-* Interface in multiple languages
-Müqəddəs Kitabın fərqli oxuma planları
-Tamamilə pulsuz, reklamsız, emeylsız
-* Over 40 English Bibles including KJV and NET (ESV used to be here too and we try to get it back, see FAQ: https://andbible.org/docs/faq/#i-can-t-find-esv-any-more-in-downloads-what-s-wrong)
-Müqəddəs Kitab üzrə 29 Şərh kitabları
-Böyük lüğət və məsihçi kitablarının kolleksiyası
-Bütün materiallar qanuni tərzdə paylanılır (bu səbəblə NKJV and NIV daxil deyil)
-Stronqun istifadəsi Yunan və İbrani dilində olan sözlərin təhlilini mümkün edir
-* Multiple workspaces with split screen
-Şəxsi qeydləri yazın
-Asan axtarış
-Əlfəçinlər
-Müqəddəs Kitabın tarixi torpaqlarına aid xəritələr
-Sizin üçün oxunan istənilən mətni dinləyin
-Avtomatik fırlanma, avtomatik gündüz/gecə rejimi
-Bir ekranda Müqəddəs Kitabın bütün tərcümələrini müqaisə edin
-Androidda ən tez Müqəddəs Kitab proqramlarından biri
-Açıq mənbə - istəsəniz kodu mükəmməlləşdirin və ya dəyişin
-CrossWire-nin güclü JSword vasitəsindən istifadə olunur
+Müqəddəs Kitabın tərcümələrini yan-yana oxuyun, Stronq nömrələri ilə hər sözün arxasındakı Yunan və İbrani dilini öyrənin, çarpaz istinadlara və şərhlərə bir toxunuşla keçin. AndBible reklamsız, izləməsiz, pulsuz və açıq mənbəli Müqəddəs Kitab tədqiqi proqramıdır və oflayn işləyir.
 
-Biz hamımız könüllü çalışırıq; bezdirici emeyllar göndərmirik; təngə gətirən reklamları göstərmirik; heç vaxt nəzir istəmirik; qeydiyyat tələb etmirik, And Bible mobil telefonunuzdan heç bir məlumatı götürmür. 
+Eyni proqram indi Android telefon və planşetinizdə, iPhone, iPad və Mac-də, həmçinin Windows və Linux-da işləyir; əlfəcinləriniz, qeydləriniz və StudyPad-ləriniz onların arasında sinxronlaşdırılır.
 
-The provenance of all documents is thoroughly researched to ensure all documents can be legally distributed or permission has been granted by the copyright holder.  That is also the reason And Bible can not contain documents like NIV and NKJV.
+Müqəddəs Kitab oxucuları tərəfindən, Müqəddəs Kitab oxucuları üçün hazırlanıb: qeyri-kommersiya, açıq mənbəli icma layihəsi.
 
-1 Qeydlər 1 
-And Bible-ni Facebook-da Layk edin: https://www.facebook.com/AndBible/
-* And Bible-nin tez-tez verilən sualları buradadır: https://andbible.org/docs/faq/
-* Github-da layihənin səhifəsi: https://github.com/AndBible/and-bible
+<b>Dərindən öyrənin</b>
+
+ * Bölünmüş pəncərələr: tərcümələri müqayisə edin, şərhi mətnin yanında saxlayın, birlikdə sürüşdürün
+ * Stronq nömrələri və morfologiya: Yunan və ya İbrani dilindəki izahı görmək üçün sözə toxunun və bütün işlənmə yerlərini tapın
+ * Çarpaz istinadlar, qeydlər və şərhlər bir toxunuşluqdadır, o cümlədən Treasury of Scripture Knowledge, Matthew Henry və John Gill
+ * Bir və ya bir neçə Müqəddəs Kitabda sürətli tam mətn axtarışı; nəticələr mətnin üstündə açılır, beləliklə yerinizi itirmirsiniz
+ * İş sahələri: hər biri öz pəncərələri və parametrləri ilə ayrı tədqiqat quruluşları saxlayın və bir toxunuşla keçid edin
+
+<b>Qeydləriniz və tədqiqatlarınız</b>
+
+ * Əlfəcinlər və vurğulamalar, etiketlər və rənglərlə təşkil olunur
+ * İstənilən ayəyə qeydlər
+ * StudyPad-lər: qeydləri və Müqəddəs Kitab istinadlarını bir sənəddə toplayın, xütbə qeydləri və mövzu üzrə tədqiqatlar üçün idealdır
+ * İrəliləyişi izləyən oxuma planları
+ * Ayələri Bulanıq, Qarışıq, Yaz və Sıra tapşırıqları ilə əzbərləyin
+ * Əlfəcinləri, qeydləri, StudyPad-ləri, iş sahələrini və oxuma planlarını bütün cihazlarınız arasında Google Drive, Nextcloud və ya WebDAV ilə sinxronlaşdırın (Apple cihazlarında iCloud Drive)
+
+<b>Dinləyin</b>
+
+ * Mətnin səsləndirilməsi Müqəddəs Kitabı ucadan oxuyur, yuxu taymeri və harada dayandığınızı xatırlayan səsləndirmə əlfəcinləri ilə
+ * Speak, dinləmə siyahınız və gündəlik ayə üçün əsas ekran vidceti
+
+<b>Öz dilinizdə kitabxana</b>
+
+ * Müqəddəs Kitab tərcümələrini, şərhləri, lüğətləri, xəritələri və kitabları çoxlu dildə yükləyin; onlar CrossWire və digər SWORD anbarları tərəfindən pulsuz və qanuni yayılır. Məşhur adlara KJV, NASB və NET Müqəddəs Kitabları, Matthew Henry və John Gill şərhləri daxildir.
+ * Öz MyBible, MySword və EPUB fayllarınızı da açın
+
+<b>Özünüzə uyğunlaşdırın</b>
+
+ * Gecə rejimi, şriftlər və rənglər; bütün proqram, bir iş sahəsi və ya tək pəncərə üçün
+ * E-ink oxuyucular üçün ekran rejimləri
+
+<b>İstəyə bağlı Sİ köməkçisi</b>
+
+Siz qoşmayana qədər söndürülüb. Seçdiyiniz provayderin öz API açarınızla o, parçaları izah edə, tərcümə edə və ümumiləşdirə, quraşdırılmış şərhlərinizi və lüğətlərinizi öz dilinizdə araşdıra bilər. İcazə sistemi onun nə edə biləcəyinə nəzarəti sizdə saxlayır.
+
+<b>AndBible-i dəstəkləyin</b>
+
+AndBible pulsuzdur, reklamı yoxdur və istifadəçilərin dəstəyi ilə inkişaf edir. Kömək etməyin ən yaxşı yolu inkişaf saatlarına sponsor olmaqdır: https://shop.andbible.org/
+
+Aylıq ianəyə üstünlük verirsiniz? GitHub Sponsors vasitəsilə də dəstək ola bilərsiniz: https://github.com/sponsors/AndBible
+
+<b>Keçidlər</b>
+
+ * Ana səhifə və istifadəçi təlimatı: https://andbible.org
+ * Tez-tez verilən suallar: https://andbible.org/docs/faq/
+ * YouTube-da dərs videoları: https://www.youtube.com/c/AndBible
+ * AndBible-i Facebook-da bəyənin: https://www.facebook.com/AndBible/
+ * GitHub-da mənbə kodu: https://github.com/AndBible/and-bible

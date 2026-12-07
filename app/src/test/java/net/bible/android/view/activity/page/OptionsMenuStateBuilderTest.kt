@@ -104,6 +104,7 @@ class OptionsMenuStateBuilderTest {
     @After
     fun tearDown() {
         CommonUtils.settings.setString("lastDisplaySettings", null)
+        setNightModeSwitching(null)
         DatabaseResetter.resetDatabase(windowRepository.scope)
     }
 
@@ -192,28 +193,6 @@ class OptionsMenuStateBuilderTest {
         } finally { state.available = false }
     }
 
-    @Test fun networkCallbackCanChangeTheManualSyncNetworkDecision() {
-        val koin = org.koin.mp.KoinPlatform.getKoin()
-        val networkState = koin.get<SyncNetworkState>()
-        val ports = koin.get<net.bible.service.cloudsync.SyncNowPorts>()
-        val bootstrap = activity.readingAppBootstrap
-        val previousNetwork = networkState.available
-        val previousPaused = bootstrap.hostPaused
-        val network = org.mockito.Mockito.mock(android.net.Network::class.java)
-        try {
-            bootstrap.hostPaused = true
-            networkState.available = false
-            assertFalse(ports.networkAvailable())
-            bootstrap.networkCallback.onAvailable(network)
-            assertTrue(ports.networkAvailable(), "callback can invalidate an earlier offline snapshot")
-            bootstrap.networkCallback.onLost(network)
-            assertFalse(ports.networkAvailable())
-        } finally {
-            bootstrap.hostPaused = previousPaused
-            networkState.available = previousNetwork
-        }
-    }
-
     @Test fun realSyncNowDispatchReportsOfflineWithoutStarting() = kotlinx.coroutines.test.runTest {
         val operations = mutableListOf<String>()
         val messages = mutableListOf<net.bible.android.control.event.UserMessage>()
@@ -268,12 +247,29 @@ class OptionsMenuStateBuilderTest {
         assertEquals(1, syncStarts)
     }
 
+    private fun setNightModeSwitching(mode: String?) {
+        CommonUtils.realSharedPreferences.edit().apply {
+            if (mode == null) remove("night_mode_pref3") else putString("night_mode_pref3", mode)
+        }.commit()
+    }
+
     @Test
-    fun nightModeIsAVisibleCheckableToggle() {
+    fun nightModeIsAVisibleCheckableToggleInManualMode() {
+        setNightModeSwitching("manual")
         val item = itemById(OptionsMenuStateBuilder.idFor(R.id.nightMode, 0))
         assertTrue(item.checkable, "night mode is a checkable toggle")
+        assertTrue(item.enabled)
         assertFalse(item.opensDialog, "a toggle does not open a further dialog")
         assertTrue(item.label.isNotBlank())
+    }
+
+    /** #4283: outside manual mode the row was a greyed-out item with no explanation; it is hidden instead. */
+    @Test
+    fun nightModeIsAbsentUnlessManual() {
+        for (mode in listOf(null, "system", "automatic")) {
+            setNightModeSwitching(mode)
+            assertNull(itemByIdOrNull(OptionsMenuStateBuilder.idFor(R.id.nightMode, 0)), "mode $mode")
+        }
     }
 
     @Test
@@ -373,6 +369,7 @@ class OptionsMenuStateBuilderTest {
         }
 
         assertEquals("ic_full_screen_24", itemById("fullscreen").iconKey)
+        setNightModeSwitching("manual") // the row exists only in manual mode (#4283)
         assertEquals("ic_night_mode_24", itemById("nightMode").iconKey)
         assertEquals("icon_robot", itemById("llmActionsSubMenu").iconKey)
         assertEquals("ic_text_options_24dp", itemById("allTextOptions").iconKey)

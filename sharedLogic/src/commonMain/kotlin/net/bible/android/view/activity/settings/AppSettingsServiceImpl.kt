@@ -19,6 +19,7 @@ package net.bible.android.view.activity.settings
 import net.bible.sharedcore.settings.textUnderWindowButtons
 import net.bible.android.control.activity.ActivityMenuPreference
 import net.bible.android.control.activity.SystemNotificationsPreference
+import net.bible.sharedcore.platform.EXACT_WORKSPACE_COLOR_KEY
 import net.bible.sharedcore.platform.USE_SYSTEM_COLORS_KEY
 import net.bible.sharedcore.platform.AppSettings
 import net.bible.sharedcore.links.TrustedLinkDomains
@@ -172,6 +173,16 @@ class AppSettingsServiceImpl(
         // classic's preference datastore (deleted S12) never routed StringSet through realShared
         settings.getStringSet(key, default)
 
+    /**
+     * The stored selection restricted to installed [options]. A selection naming only deleted dictionaries (#4253)
+     * shows all options checked, which is what the reading side falls back to (`SwordDocumentFacade.getDictionaries`).
+     */
+    private fun readDictionarySelection(key: String, options: List<DictOption>): Set<String> {
+        val all = options.map { it.initials }.toSet()
+        val selected = readStringSet(key, all).intersect(all)
+        return selected.ifEmpty { all }
+    }
+
     // ---- Inverse multi-select helpers ----
 
     /** Positive (enabled) set = allOptions - storedDisabledSet. Stored disabled set defaults to empty (all enabled). */
@@ -218,9 +229,9 @@ class AppSettingsServiceImpl(
 
         return AppSettingsSnapshot(
             // Dictionaries
-            greekDicts = readStringSet("strongs_greek_dictionary", greekDictOptions.map { it.initials }.toSet()),
-            hebrewDicts = readStringSet("strongs_hebrew_dictionary", hebrewDictOptions.map { it.initials }.toSet()),
-            greekMorph = readStringSet("robinson_greek_morphology", greekMorphOptions.map { it.initials }.toSet()),
+            greekDicts = readDictionarySelection("strongs_greek_dictionary", greekDictOptions),
+            hebrewDicts = readDictionarySelection("strongs_hebrew_dictionary", hebrewDictOptions),
+            greekMorph = readDictionarySelection("robinson_greek_morphology", greekMorphOptions),
             enabledWordLookupDicts = readInverseSet(
                 "disabled_word_lookup_dictionaries", wordLookupDictOptions.map { it.initials }.toSet()
             ),
@@ -266,6 +277,7 @@ class AppSettingsServiceImpl(
             genBookmarkModalOptions = genBookmarkModalOptions,
             useSystemColors = readBool(USE_SYSTEM_COLORS_KEY, false),
             systemColorsAvailable = platform.systemColorsAvailable,
+            exactWorkspaceColor = readBool(EXACT_WORKSPACE_COLOR_KEY, false),
             // E-ink
             displayColorMode = readString("display_color_mode", DisplayColorMode.defaultFor(platform.isOnyx).value),
             einkMode = readBool("eink_mode", false),

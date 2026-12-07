@@ -2,6 +2,14 @@
 <resources>
   <string name="desktop_webview2_startup_error">AndBible بائبل کا متن دکھانے کے لیے درکار WebView2 شروع نہیں کر سکا۔ Microsoft Edge WebView2 Evergreen Runtime یہاں سے انسٹال یا ٹھیک کریں:\n%1$s\n\nتفصیلات لاگ فائل میں ہیں:\n%2$s</string>
   <string name="desktop_webview2_graphics_error">AndBible کو WebView2 کے ساتھ بائبل کا متن دکھانے کے لیے Direct3D گرافکس درکار ہیں۔ موجودہ گرافکس رینڈرر %1$s ہے۔ اپنا گرافکس ڈرائیور اور Direct3D کی معاونت چیک کریں۔\n\nتفصیلات لاگ فائل میں ہیں:\n%2$s</string>
+  <string name="desktop_webview2_no_direct3d_adapter">AndBible کو WebView2 کے ساتھ بائبل کا متن دکھانے کے لیے Direct3D 12 گرافکس درکار ہیں، لیکن اس کمپیوٹر کا کوئی بھی گرافکس اڈاپٹر اس کے لیے استعمال نہیں کیا جا سکتا: %1$s۔ نیا گرافکس ڈرائیور مددگار ہو سکتا ہے۔\n\nتفصیلات لاگ فائل میں ہیں:\n%2$s</string>
+  <string name="desktop_ui_scale_title">UI اسکیل</string>
+  <string name="desktop_ui_scale_percent">%d%%</string>
+  <string name="desktop_ui_scale_current_value">موجودہ قدر: %s</string>
+  <string name="desktop_ui_scale_effective">%1$d%% (اس سیشن میں: %2$d%%)</string>
+  <string name="desktop_ui_scale_overridden">%d%% (اس سیشن کے لیے تبدیل کیا گیا)</string>
+  <string name="desktop_ui_scale_overridden_effective">%1$d%% (اس سیشن کے لیے تبدیل کیا گیا: %2$d%%)</string>
+  <string name="desktop_ui_scale_summary">خودکار انٹرفیس اسکیل کو ایڈجسٹ کریں۔ ری اسٹارٹ ضروری ہے۔ بائبل کے متن کا سائز الگ سے سیٹ کیا جاتا ہے۔</string>
   <string name="desktop_update_setting_title">اپ ڈیٹس کی جانچ کریں</string>
   <string name="desktop_update_interval_daily">روزانہ</string>
   <string name="desktop_update_interval_weekly">ہفتہ وار</string>
@@ -17,6 +25,7 @@
   <string name="desktop_update_available_title">نیا ورژن دستیاب ہے</string>
   <string name="desktop_update_available_message">AndBible %1$s دستیاب ہے۔ آپ کے پاس %2$s ہے۔</string>
   <string name="desktop_update_download">ڈاؤنلوڈ کریں</string>
+  <string name="desktop_update_whats_new">نیا کیا ہے</string>
   <string name="desktop_update_snooze_day">مجھے کل یاد دلائیں</string>
   <string name="desktop_update_snooze_week">مجھے ایک ہفتے میں یاد دلائیں</string>
   <string name="desktop_update_snooze_month">مجھے ایک ماہ میں یاد دلائیں</string>
@@ -163,6 +172,8 @@
   <string name="prefs_display_color_mode_summary">منتخب کریں کہ رنگ کیسے دکھائے جائیں۔ مونوکروم صرف سیاہ اور سفید استعمال کرتا ہے، ای-انک اسکرینوں کے لیے؛ نمایاں کیے گئے بک مارکس موٹے حروف میں دکھائے جاتے ہیں۔ رنگین ای-انک مونوکروم جیسا دکھتا ہے لیکن بک مارک کی نمایاں اور انڈرلائن کے رنگ برقرار رکھتا ہے — رنگین ای-انک اسکرینوں کے لیے۔</string>
   <string name="prefs_use_system_colors_title">سسٹم رنگ استعمال کریں (Material You)</string>
   <string name="prefs_use_system_colors_summary">اپنے وال پیپر کے رنگوں کی پیروی کریں۔ ورک اسپیس کا رنگ اور ای انک رنگ کے موڈز پھر بھی ترجیح رکھتے ہیں۔</string>
+  <string name="prefs_exact_workspace_color_title">ورک اسپیس کا عین رنگ استعمال کریں</string>
+  <string name="prefs_exact_workspace_color_summary">پڑھنے کا ٹول بار اور فعال ونڈو کے بٹن آپ کے ورک اسپیس کا رنگ بالکل اسی طرح دکھاتے ہیں جیسا آپ نے منتخب کیا، اس سے اخذ کردہ ہلکے رنگ کے بجائے۔</string>
   <string name="prefs_display_color_mode_normal">عام</string>
   <string name="prefs_display_color_mode_bw">سیاہ و سفید</string>
   <string name="prefs_display_color_mode_monochrome">یک رنگی</string>
@@ -400,6 +411,7 @@
   <string name="chooce_language_hint">زبان</string>
   <string name="one_more_back_press">ایپ بند کرنے کے لیے پھر سے واپس دبائیں</string>
   <string name="document_filter_results">%d دستاویزات</string>
+  <string name="document_not_in_any_repository">%1$s کسی ریپوزٹری میں نہیں ہے۔ اسے دستی طور پر انسٹال کرنے کی ضرورت ہو سکتی ہے، یا دستاویز سنک آزمائیں۔</string>
   <string name="activity_show_all">سب دکھائیں (%1$d)</string>
   <string name="activity_failed_badge">%1$d ناکام</string>
   <string name="activity_attention_badge">%1$d توجہ طلب</string>
@@ -556,12 +568,14 @@
   <string name="conf_change_chapter">باب کی تبدیلیاں</string>
   <string name="conf_change_title">عنوانات</string>
   <string name="conf_speak_footnotes">حاشیے</string>
+  <string name="speak_links">لنکس اور بائبل کے حوالے پڑھیں</string>
   <string name="conf_speak_sleep_timer">نیند ٹائمر سیٹ کریں</string>
   <string name="sleep_timer_title">منٹوں میں نیند کا وقت</string>
   <string name="sleep_timer_set">نیند ٹائمر سیٹ کریں۔ ٹائمر سیٹ: %d منٹ</string>
   <string name="sleep_timer_started">نیند ٹائمر شروع ہوا، %d منٹ</string>
   <string name="sleep_timer_active_at">نیند ٹائمر: %s منٹ باقی۔</string>
   <string name="speak_next">اگلا</string>
+  <string name="speak_close_bar">بولنے کی بار بند کریں</string>
   <string name="speak_previous">پچھلا</string>
   <string name="widget_play">چلائیں</string>
   <string name="widget_toggle_sleep_timer">نیند ٹائمر ٹوگل کریں</string>
@@ -988,7 +1002,6 @@
   <string name="prefs_experimental_features_summary">کون سی تجرباتی خصوصیات فعال کرنی ہیں منتخب کریں۔ یہ خصوصیات ابھی زیر تیاری ہیں اور تبدیل یا ہٹائی جا سکتی ہیں</string>
   <string name="experimental_feature_bookmark_edit_actions">بک مارک ترمیم اعمال</string>
   <string name="experimental_feature_add_paragraph_break">پیراگراف وقفہ بک مارک شامل کریں</string>
-  <string name="experimental_feature_toolbar_literal_color">مطالعہ ٹول بار کے لیے (تھیم کے رنگ کی بجائے) ورک اسپیس کا اصل رنگ استعمال کریں</string>
   <string name="raw_llm_log_title">خام LLM لاگ</string>
   <string name="raw_llm_log_empty">کوئی خام لاگ ڈیٹا دستیاب نہیں</string>
   <string name="raw_llm_log_copied">لاگ کلپ بورڈ پر کاپی ہو گئی</string>
@@ -1183,6 +1196,9 @@
   <string name="strongs_hidden_links">پوشیدہ لنکس</string>
   <string name="verse_tip">جزوی یا متعدد آیات منتخب کرنے کے لیے بائبل متن طویل دبائیں</string>
   <string name="labels_search_hint">تلاش کریں</string>
+  <string name="label_assign_edit_labels">لیبل میں ترمیم کریں</string>
+  <string name="label_assign_filter_favourites">پسندیدہ</string>
+  <string name="label_assign_filter_auto_assign">خودکار تفویض</string>
   <string name="search_mode_name_start">نام (شروع سے)</string>
   <string name="search_mode_name_contains">نام (شامل ہے)</string>
   <string name="search_mode_content">مواد</string>
@@ -1273,6 +1289,7 @@
   <string name="google_drive_signin_incomplete">سائن اِن مکمل نہیں ہوا۔ آپ یہ ٹیب بند کر کے AndBible پر واپس جا سکتے ہیں۔</string>
   <string name="google_drive_signin_done">سائن اِن ہو گیا۔ آپ یہ ٹیب بند کر کے AndBible پر واپس جا سکتے ہیں۔</string>
   <string name="google_drive_signin_required">آپ کا Google Drive سائن اِن ختم ہو گیا ہے یا منسوخ کر دیا گیا ہے۔ ہم آہنگی جاری رکھنے کے لیے دوبارہ سائن اِن کریں۔</string>
+  <string name="google_drive_no_account">گوگل ڈرائیو سنک کے لیے وہ گوگل اکاؤنٹ استعمال نہیں کیا جا سکا۔ یقینی بنائیں کہ اس ڈیوائس میں (ڈیوائس کی ترتیبات میں) گوگل اکاؤنٹ شامل ہے، پھر سنک کی ترتیبات میں دوبارہ سائن ان کریں اور وہ اکاؤنٹ منتخب کریں۔</string>
   <string name="google_drive_signin_interrupted">Google سائن اِن میں خلل پڑا۔ دوبارہ کوشش کریں۔</string>
   <string name="adapters_next_cloud">Nextcloud</string>
   <string name="adapters_webdav">WebDAV</string>
@@ -1325,6 +1342,8 @@
   <string name="prefs_in_window_gen_bookmark_modal_buttons_title">یک ٹیپ اعمال (دیگر)</string>
   <string name="prefs_in_window_bookmark_modal_buttons_description">جب متن ٹیپ کیا جائے تو یک ٹیپ ایکشن ونڈو دکھائی جاتی ہے۔ کون سے ایکشن بٹن دکھانے چاہئیں؟</string>
   <string name="processing_epub">EPUB پروسیس ہو رہا ہے: %s</string>
+  <string name="epub_no_readable_chapters">“%s” میں کوئی قابلِ مطالعہ باب نہیں ملا</string>
+  <string name="epub_no_readable_chapters_help">اس EPUB کی کوئی دوسری کاپی درآمد کرنے کی کوشش کریں، یا دیکھیں کہ آیا اس میں قابلِ مطالعہ ابواب موجود ہیں۔</string>
   <string name="buy_development">ترقیاتی کام خریدیں</string>
   <string name="buy_development2">پروجیکٹ کی حمایت کریں</string>
   <string name="dont_show">یہ پیغام دوبارہ نہ دکھائیں</string>
@@ -2138,6 +2157,7 @@
   <string name="user_guide_page_customisation_module_creation">ماڈیول بنانا</string>
   <string name="user_guide_page_faq">اکثر پوچھے جانے والے سوالات</string>
   <string name="user_guide_page_support">معاونت</string>
+  <string name="user_guide_page_contribute">حصہ ڈالیں</string>
   <string name="tutorial_title_whats_new_6_0">AndBible 6.0 میں کیا نیا ہے</string>
   <string name="tutorial_title_01_getting_started">ابتدائی رہنمائی: انسٹالیشن اور پہلی بائبلیں</string>
   <string name="tutorial_title_02_finding_your_way">ایپ کو سمجھنا</string>

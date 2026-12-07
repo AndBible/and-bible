@@ -59,6 +59,45 @@ class WindowsEngineProviderTest {
     }
 
     @Test
+    fun `graphics error names the adapters when none can run Direct3D`() = runBlocking {
+        val selection = GpuSelection(null, null, listOf("Intel(R) HD Graphics 520", "NVIDIA GeForce 940MX"), emptyList())
+        val deferred = DeferredWindowsEngine({ Result.success(FakeEngine()) }, {})
+        val shown = mutableListOf<String>()
+        assertFailsWith<UnsupportedWindowsRendererException> {
+            deferred.initializeReportingFailure("OPENGL", Path.of("test.log"), hostStringTable("en"), selection) { _, message -> shown += message }
+        }
+        val message = shown.single()
+        assertTrue("Intel(R) HD Graphics 520, NVIDIA GeForce 940MX" in message, message)
+        assertTrue("Direct3D 12" in message, message)
+        assertTrue("test.log" in message, message)
+    }
+
+    @Test
+    fun `graphics error does not claim no adapter works when another one would`() = runBlocking {
+        // A configured priority picked the 940MX although the UHD 620 can run Direct3D.
+        val selection = GpuSelection(null, null, listOf("NVIDIA GeForce 940MX"), emptyList(), usableAdapters = listOf("Intel(R) UHD Graphics 620"))
+        val deferred = DeferredWindowsEngine({ Result.success(FakeEngine()) }, {})
+        val shown = mutableListOf<String>()
+        assertFailsWith<UnsupportedWindowsRendererException> {
+            deferred.initializeReportingFailure("OPENGL", Path.of("test.log"), hostStringTable("en"), selection) { _, message -> shown += message }
+        }
+        assertFalse("none of the graphics adapters" in shown.single(), shown.single())
+        assertTrue("Settings > System > Display > Graphics" in shown.single(), shown.single())
+    }
+
+    @Test
+    fun `graphics error with a usable adapter points to the Windows graphics settings`() = runBlocking {
+        val selection = GpuSelection(null, "Intel(R) UHD Graphics 620", emptyList(), emptyList())
+        val deferred = DeferredWindowsEngine({ Result.success(FakeEngine()) }, {})
+        val shown = mutableListOf<String>()
+        assertFailsWith<UnsupportedWindowsRendererException> {
+            deferred.initializeReportingFailure("OPENGL", Path.of("test.log"), hostStringTable("en"), selection) { _, message -> shown += message }
+        }
+        assertTrue("OPENGL" in shown.single())
+        assertTrue("Settings > System > Display > Graphics" in shown.single(), shown.single())
+    }
+
+    @Test
     fun `successful startup forwards languages and disposes once`() = runBlocking {
         val engine = FakeEngine()
         val deferred = DeferredWindowsEngine({ Result.success(engine) }, { (it as FakeEngine).shutdowns++ })
@@ -142,5 +181,20 @@ class WindowsEngineProviderTest {
         assertTrue(failure.isFailure)
         assertTrue("loader missing" in logs.single())
         assertFalse("falling back" in logs.single())
+    }
+}
+
+class EngineFailureDialogTextTest {
+    @Test
+    fun `long dialog lines wrap at word boundaries and keep explicit breaks and long paths`() {
+        val path = "C:\\Users\\someone\\AppData\\Roaming\\AndBible\\logs\\andbible.log"
+        val text = wrapDialogText("one two three four five six seven\n\n$path", width = 10)
+        assertEquals("one two\nthree four\nfive six\nseven\n\n$path", text)
+    }
+
+    @Test
+    fun `the real graphics error fits a dialog line width`() {
+        val message = hostStringTable("en").fmt("desktop_webview2_graphics_error", "OPENGL", Path.of("andbible.log"))
+        assertTrue(wrapDialogText(message).lines().all { it.length <= 100 }, wrapDialogText(message))
     }
 }

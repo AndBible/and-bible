@@ -65,6 +65,7 @@ echo $$ >> "$STUB_DIR/pids"
 [ -z "${STUB_I_ESCAPE:-}" ] || { setsid sleep 60 & echo $! >> "$STUB_DIR/escaped"; }
 if [ -n "${STUB_I_IGNORE_TERM:-}" ]; then trap '' TERM; else trap 'echo "ios-term-detach" >> "$STUB_DIR/calls"; exit 143' TERM; fi
 [ -z "${STUB_I_SLEEP:-}" ] || { sleep "$STUB_I_SLEEP" & echo $! >> "$STUB_DIR/sleeppids"; wait $!; }
+[ -z "${STUB_MOVE_HEAD:-}" ] || git -C "$REPO_ROOT" commit -q --allow-empty -m "moved during the run"
 echo "build 2026.1110.120000"
 echo "build number 2026.1110.120000, version 6.0.1262, commit abc, destination upload"
 echo "ios end=$(now)" >> "$STUB_DIR/calls"
@@ -335,15 +336,27 @@ test_upload_tags_commit_and_prints_github_line() {
     grep -q "^github: after testing, on the host: make github-release-beta COMMIT=$full$" "$(SUMF)" \
         || return "$(fail "summary: $(cat "$(SUMF)")")"
 }
+test_head_moving_during_run_tags_the_built_commit() {
+    mk_repo; local built; built=$(git rev-parse HEAD)
+    STUB_MOVE_HEAD=1 run --platform ios
+    [ "$(git rev-parse HEAD)" != "$built" ] || return "$(fail "stub did not move HEAD")"
+    [ "$(git rev-parse 'internal-1261^{commit}' 2>/dev/null)" = "$built" ] || return "$(fail "internal-1261 not at the built commit")"
+    grep -q "^github: .* COMMIT=$built$" "$(SUMF)" || return "$(fail "github line not the built commit: $(cat "$(SUMF)")")"
+    grep -q "HEAD moved during the run" "$T/out" || return "$(fail "no HEAD-moved warning: $(cat "$T/out")")"
+}
 test_upload_of_same_version_from_new_commit_moves_internal_tag() {
     mk_repo; git tag internal-1261 HEAD; echo x > f; git add f; git commit -q -m next
     run --platform ios
     [ "$(git rev-parse 'internal-1261^{commit}')" = "$(git rev-parse HEAD)" ] || return "$(fail "tag not moved")"
 }
-test_production_suffix_prints_production_target() {
+test_empty_suffix_prints_beta_first_then_production() {
     mk_repo; sed -i 's/^versionNameSuffix=.*/versionNameSuffix=/' version.properties; git commit -qam prod
     run
-    grep -q '^github: .*make github-release COMMIT=' "$(SUMF)" || return "$(fail "summary: $(cat "$(SUMF)")")"
+    local full; full=$(git rev-parse HEAD)
+    # Stable cycle: the beta GitHub release comes first; the production one follows after store approval.
+    [ "$(grep -c '^github:' "$(SUMF)")" = 2 ] || return "$(fail "want two github lines: $(cat "$(SUMF)")")"
+    [ "$(grep '^github:' "$(SUMF)" | head -n 1)" = "github: after testing, on the host: make github-release-beta COMMIT=$full" ] || return "$(fail "first line: $(cat "$(SUMF)")")"
+    grep -q "^github: .*make github-release COMMIT=$full" "$(SUMF)" && grep -q 'after.*store approval' "$(SUMF)" || return "$(fail "second line: $(cat "$(SUMF)")")"
 }
 test_no_github_line_without_upload() {
     local mode

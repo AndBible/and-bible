@@ -9,6 +9,7 @@ import net.bible.android.BibleApplication
 import net.bible.android.activity.R
 import net.bible.service.cloudsync.CloudSyncUserFacingException
 import net.bible.service.cloudsync.drive.GoogleAuth
+import net.bible.service.cloudsync.drive.GoogleAccountUnavailableException
 import net.bible.service.cloudsync.drive.GoogleAuthRequiredException
 import com.google.android.gms.common.ConnectionResult
 import net.bible.android.platform.driveAuth
@@ -56,7 +57,7 @@ class GoogleDriveAdapterProviderTest {
         playServicesStatus = { playStatus },
         secrets = { secrets },
         browser = { BrowserDriveAdapterProvider(secrets, google.http, google.browser) },
-        playAuth = { lostAuth },
+        playAuth = { _ -> lostAuth },
     )
 
     @Test fun playProviderUsesBrowserWhenPlayServicesMissing() {
@@ -110,5 +111,33 @@ class GoogleDriveAdapterProviderTest {
         } finally {
             prefs.edit().apply { if (oldAccount == null) remove("cloud_sync_last_account") else putString("cloud_sync_last_account", oldAccount) }.commit()
         }
+    }
+
+    // #4267: no usable Google account is reported as such (and leads to the sync settings), not as a network failure
+    @Test fun restAdapterReportsUnavailableAccountWithItsOwnMessage() = runBlocking {
+        val noAccount = object : GoogleAuth by lostAuth {
+            override suspend fun accessToken(): String = throw GoogleAccountUnavailableException("No Google account available")
+        }
+        val adapter = GoogleDriveAdapterProvider().createRest(noAccount, HttpClient(MockEngine { error("no http") }))
+        try {
+            adapter.get("some-id")
+            fail("expected CloudSyncUserFacingException")
+        } catch (e: CloudSyncUserFacingException) {
+            assertTrue(e.requiresReconnect)
+            assertEquals("No Google account available", e.message)
+        }
+    }
+
+    // #4266: the background adapter's Play sign-in is the silent one (no activity, no chooser or consent sheet)
+    @Test fun backgroundPlayAdapterSignsInNonInteractively() {
+        val asked = mutableListOf<Boolean>()
+        val provider = GoogleDriveAdapterProvider(
+            playServicesStatus = { ConnectionResult.SUCCESS },
+            secrets = { secrets },
+            playAuth = { interactive -> asked += interactive; lostAuth },
+        )
+        provider.create()
+        provider.createForBackground()
+        assertEquals(listOf(true, false), asked)
     }
 }

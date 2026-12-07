@@ -50,11 +50,11 @@ import net.bible.android.control.page.StudyPadDocument
 import net.bible.android.control.page.window.Window
 import net.bible.android.control.page.window.WindowControl
 import net.bible.android.control.page.window.WindowRepository
+import net.bible.android.control.page.window.applyWorkspacesSynced
 import net.bible.android.control.search.SearchControl
 import net.bible.android.control.speak.SpeakControl
 import net.bible.android.database.IdType
 import net.bible.android.database.LogEntry
-import net.bible.android.database.LogEntryTypes
 import net.bible.android.database.SettingsBundle
 import net.bible.android.database.bookmarks.KJVA
 import net.bible.android.database.SettingsLevel
@@ -774,10 +774,14 @@ class ReadingCommands(
         host.showTextSettingEditor(prefOptions.settings.toScope(), page) { apply() }
     }
 
-    /** Bible toolbar button, short press. */
+    /**
+     * Bible toolbar button, short press. Swap modes switch to the suggested Bible; no suggestion (e.g. the window
+     * shows a document that is not installed here, #4271) falls to the scoped sheet, so the press never does nothing.
+     */
     internal fun composeBibleClick() {
-        if (toolbarButtonSetting?.startsWith("swap-") == true) {
-            setCurrentDocument(documentControl.suggestedBible)
+        val suggested = if (toolbarButtonSetting?.startsWith("swap-") == true) documentControl.suggestedBible else null
+        if (suggested != null) {
+            setCurrentDocument(suggested)
         } else {
             openScopedDocumentSheet(DocumentSheetScope.BIBLE, documentControl.biblesForVerse)
         }
@@ -793,8 +797,9 @@ class ReadingCommands(
 
     /** Commentary toolbar button, short press. Documents sheet: also lists general books, dictionaries and maps. */
     internal fun composeCommentaryClick() {
-        if (toolbarButtonSetting?.startsWith("swap-") == true) {
-            setCurrentDocument(documentControl.suggestedCommentary)
+        val suggested = if (toolbarButtonSetting?.startsWith("swap-") == true) documentControl.suggestedCommentary else null
+        if (suggested != null) {
+            setCurrentDocument(suggested)
         } else {
             openScopedDocumentSheet(
                 DocumentSheetScope.COMMENTARY,
@@ -1326,35 +1331,18 @@ class ReadingCommands(
     private suspend fun reopenCurrentWorkspaceAfterReplace() = switchWorkspace(currentWorkspaceId)
 
     /**
-     * Classic `MainBibleActivity`'s cloud-sync subscription, verbatim (now fed by `DatabaseContainer.workspacesSynced`) (slice 8
-     * final review, Important 1): after a cloud sync wrote workspace/window rows, reload the current
-     * workspace when it (or one of its windows) changed, and fall back to the first workspace when the
-     * current one was deleted on another device.
+     * Classic `MainBibleActivity`'s cloud-sync subscription (now fed by `DatabaseContainer.workspacesSynced`) (slice 8
+     * final review, Important 1), shared with the iOS/desktop host since #4285 ([applyWorkspacesSynced]): after a cloud
+     * sync wrote workspace/window rows, reload the current workspace when it (or one of its windows) changed, and fall
+     * back to the first workspace when the current one was deleted on another device.
      */
-    internal suspend fun applyWorkspacesUpdatedViaSync(entries: List<LogEntry>) {
-        val workspaceDeleted = entries.any {
-            it.tableName == "Workspace" &&
-            it.type == LogEntryTypes.DELETE &&
-            it.entityId1 == currentWorkspaceId
-        }
-        if(workspaceDeleted) {
-            switchToFirstWorkspace()
-        }
-
-        val windowsChanged = entries.any { entry ->
-            entry.tableName in listOf("Window", "PageManager") &&
-            windowRepository().windowList.firstOrNull { it.id == entry.entityId1 } != null
-        }
-
-        val workspaceChanged = entries.any {
-            it.tableName == "Workspace" &&
-            it.type == LogEntryTypes.UPSERT &&
-            it.entityId1 == currentWorkspaceId
-        }
-        if(windowsChanged || workspaceChanged) {
-            switchWorkspace(currentWorkspaceId)
-        }
-    }
+    internal suspend fun applyWorkspacesUpdatedViaSync(entries: List<LogEntry>) = applyWorkspacesSynced(
+        entries,
+        currentWorkspaceId = { currentWorkspaceId },
+        currentWindowIds = { windowRepository().windowList.map { it.id } },
+        switchToFirstWorkspace = { switchToFirstWorkspace() },
+        reloadWorkspace = { switchWorkspace(it) },
+    )
 
     /**
      * Classic `MainBibleActivity`'s refresh subscription (now fed by `CloudSync.workspaceRefreshRequired`, a sync join's

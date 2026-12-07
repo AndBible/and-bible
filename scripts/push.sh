@@ -40,8 +40,14 @@ for sm in "$@"; do
         [ -n "$sha" ] || continue
         [ -z "${seen[$sha]:-}" ] || continue
         seen[$sha]=1
-        git -C "$sm" cat-file -e "$sha^{commit}" 2>/dev/null ||
-            die "$sm: gitlink $sha (superproject $(git rev-parse --short "$c")) is not in the local clone; fetch it first"
+        # A gitlink whose commit no clone has any more (amended away in the container that made it) cannot be
+        # published. git's own --recurse-submodules=check accepts it too, so warn and go on; if the commit does
+        # exist elsewhere, fetch it into this clone first and rerun, and it gets its gitlink/ branch.
+        if ! git -C "$sm" cat-file -e "$sha^{commit}" 2>/dev/null; then
+            echo "push: $sm: warning: gitlink $sha (superproject $(git log -1 --format='%h %s' "$c")) is in no local clone;" \
+                 "pushing without it (fetch it first if it still exists elsewhere)" >&2
+            continue
+        fi
         # published by step 1, or already on an origin branch
         git -C "$sm" merge-base --is-ancestor "$sha" "$head_sha" && continue
         [ -z "$(git -C "$sm" for-each-ref --count=1 --contains "$sha" refs/remotes/origin)" ] || continue

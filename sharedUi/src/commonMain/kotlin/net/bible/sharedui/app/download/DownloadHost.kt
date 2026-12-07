@@ -580,7 +580,8 @@ class DownloadHost(
         val session = session ?: return
         val controller = session.controller
         controller.setDocuments(rows)
-        if (session.languageInitialized || rows.isEmpty()) return
+        // a seeded deep-link search shows the whole catalogue, whatever language was saved (#4271)
+        if (session.languageInitialized || rows.isEmpty() || controller.searchSeeded) return
 
         val locales = platformLocalesProvider()
         val languages = controller.languages.value

@@ -58,10 +58,15 @@ class UnavailableSyncAdapterTest {
         var scheduled = 0
         var transfers = 0
         var loggedIn = true
-        val adapter = stub<CloudAdapter> { name, _ -> when (name) {
-            "getSignedIn", "signIn" -> loggedIn
+        /** Thrown by the adapter's sign-in when set (a Proxy would wrap a checked exception). */
+        var signInFailure: Exception? = null
+        val adapter = object : CloudAdapter by stub<CloudAdapter>({ name, _ -> when (name) {
+            "getSignedIn" -> loggedIn
             else -> null
-        } }
+        } }) {
+            override val signedIn: Boolean get() = loggedIn
+            override suspend fun signIn(): Boolean { signInFailure?.let { throw it }; return loggedIn }
+        }
         val factory = object : CloudAdapterFactory {
             override val available = listOf("NEXT_CLOUD", "WEBDAV")
             override fun displayName(id: String) = id
@@ -78,6 +83,71 @@ class UnavailableSyncAdapterTest {
             provider, starter, platform, strings, env, {},
         )
         override fun close() = scope.cancel()
+    }
+
+    private suspend fun errorsDuring(block: suspend () -> Unit): List<net.bible.android.control.event.UserMessage.ErrorNotification> {
+        val messages = mutableListOf<net.bible.android.control.event.UserMessage>()
+        val subscription = net.bible.android.control.event.UserMessages.messages.subscribe { messages += it }
+        try { block() } finally { subscription.cancel() }
+        return messages.filterIsInstance<net.bible.android.control.event.UserMessage.ErrorNotification>()
+    }
+
+    /**
+     * #4266 follow-up: after the user typed a new password (server, user name, folder) or chose another backend in the
+     * sync settings, a value that is still wrong must be reported again by the next automatic pass.
+     */
+    @Test fun credentialOrAdapterChangeInSettingsEndsTheBackgroundFailureStreak() = runBlocking {
+        Fixture("NEXT_CLOUD").use { f ->
+            f.loggedIn = false
+            f.signInFailure = CloudSyncUserFacingException("Wrong username or password.", true)
+            val credentials = mutableMapOf<String, String>()
+            val service = f.service(stub { name, args -> when (name) {
+                "isValidUrl" -> true
+                "credential" -> credentials[args[0] as String] ?: ""
+                "setCredential" -> { credentials[args[0] as String] = args[1] as String; Unit }
+                else -> null
+            } })
+            assertEquals(1, errorsDuring { f.cloud.signIn(background = true) }.size)
+            assertTrue(errorsDuring { f.cloud.signIn(background = true) }.isEmpty(), "a repeat stays quiet")
+            for (key in listOf("cloud_sync_password", "cloud_sync_username", "cloud_sync_folder_path")) {
+                assertTrue(service.setText(key, "changed"))
+                assertEquals(1, errorsDuring { f.cloud.signIn(background = true) }.size, "after changing $key")
+                assertTrue(service.setText(key, "changed"))
+                assertTrue(errorsDuring { f.cloud.signIn(background = true) }.isEmpty(), "confirming the same $key changes nothing")
+            }
+            assertTrue(service.setText("cloud_sync_server_url", "https://example.org"))
+            assertEquals(1, errorsDuring { f.cloud.signIn(background = true) }.size, "after changing the server")
+            service.setAdapter("WEBDAV")
+            assertEquals(1, errorsDuring { f.cloud.signIn(background = true) }.size, "after choosing another backend")
+            assertTrue(errorsDuring { f.cloud.signIn(background = true) }.isEmpty(), "then quiet again")
+        }
+    }
+
+    /**
+     * #4272 follow-up: a pass for a backend this build cannot use did nothing, so the job must not count it as a
+     * finished sync ("Synchronize finished", a new last-synchronized time); it says why in the log.
+     */
+    @Test fun syncJobForAnUnavailableAdapterRecordsNoSuccessAndLogsWhy() = runBlocking {
+        Fixture().use { f ->
+            val logged = mutableListOf<String>()
+            val old = net.bible.sharedcore.log.Log.sinkOverride
+            net.bible.sharedcore.log.Log.sinkOverride = { _, _, msg, _ -> logged += msg }
+            val ran = try { runDatabaseSyncJob(f.cloud, f.settings) } finally { net.bible.sharedcore.log.Log.sinkOverride = old }
+            assertFalse(ran, "nothing ran")
+            assertNull(f.values["globalLastSynchronized"], "no last-synchronized time for a pass that did nothing")
+            assertTrue(logged.any { "not available" in it && "GOOGLE_DRIVE" in it }, "reason not logged: $logged")
+            assertFalse(f.cloud.runningState.value)
+        }
+    }
+
+    /** Signed out (an automatic pass whose sign-in failed): nothing ran, so nothing is recorded as synchronized. */
+    @Test fun syncJobWhileSignedOutRecordsNoSuccess() = runBlocking {
+        Fixture("NEXT_CLOUD").use { f ->
+            assertFalse(f.cloud.signedIn)
+            assertFalse(runDatabaseSyncJob(f.cloud, f.settings))
+            assertNull(f.values["globalLastSynchronized"])
+            assertFalse(f.cloud.runningState.value)
+        }
     }
 
     @Test fun unavailableOrUnknownStoredAdapterDoesNotCreateForegroundOrBackgroundAdapter() = runBlocking {

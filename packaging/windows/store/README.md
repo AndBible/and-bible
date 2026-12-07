@@ -21,6 +21,23 @@ and intentionally empty release notes,
 asset paths and hardware fields. Check the description survives CSV roundtrip
 with its paragraphs intact.
 
-Screenshots, MSIX changes, credentials and publication are outside this commit.
-Translations, packaging verification and the privacy-policy update for optional
-AI/provider data handling remain future work.
+`partner-center.md` holds the answers for the other Partner Center pages (pricing,
+properties, age rating, restricted-capability justifications, certification notes).
+
+## Screenshots
+
+Five genuine Windows screenshots (1920x1080, RGB PNG) live in the `store-screenshots` submodule
+at `windows/en/`. They were captured by hand from the Store-identity MSIX in the Windows 11 VM
+(`windows-vm` skill) with the demo content of `store-screenshots/demo-content/en/` (maximised
+window, taskbar auto-hidden, English UI, light theme except `05-night-split`). The listing CSV
+rows `DesktopScreenshot1..5` name the files without a directory.
+
+Folder import layout: put `listing.csv` and the five PNGs side by side in one folder and import
+that folder (Store listings -> Import listings -> Import folder). The CSV paths are then file
+names relative to that folder. Captions are intentionally empty.
+
+The release flow after the first publication (CI submits beta tags to the public submission or the Beta flight, as
+`WINDOWS_STORE_BETA_TARGET` says, and production tags as an uncommitted submission) is described in `docs/desktop-release.md`, section "Microsoft Store".
+
+The first submission (beta-1287) was made and is in certification; see
+`docs/superpowers/plans/2026-11-28-windows-store-deployment.md` and the status note next to it. Translations remain future work.

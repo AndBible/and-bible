@@ -243,15 +243,19 @@ object MyDocumentBookManager {
                 when {
                     book == null -> registerDocument(document)
                     // A merge re-keys a local document to the cloud's id: the registered book reads pages by its id.
-                    book.bookMetaData.name != document.name || book.myDocumentId != document.id -> {
-                        unregisterDocument(document.initials)
-                        registerDocument(document)
-                    }
+                    book.bookMetaData.name != document.name || book.myDocumentId != document.id ->
+                        replaceRegistration(document)
                     else -> reactivate(book)
                 }
             }
             Log.i(TAG, "Refreshed registrations: ${documents.size} MyDocuments")
         }
+    }
+
+    /** Replace [document]'s registered book with a freshly created one; returns null if re-registration failed. Main only. */
+    private fun replaceRegistration(document: MyDocument): SwordGenBook? {
+        unregisterDocument(document.initials)
+        return registerDocument(document)
     }
 
     /**
@@ -332,6 +336,26 @@ object MyDocumentBookManager {
                 registerDocument(document ?: return@withContext)
             }
             changeSource.emit(MyDocumentChange.DocumentUpdated(initials))
+        }
+    }
+
+    /**
+     * Bring the registered books' names in line with [documents] after a local rename (My Documents Save).
+     *
+     * The name is baked into the book's SWORD conf (`Description`), so a renamed document's book is replaced
+     * rather than refreshed in place; without this the document chooser and the pages title keep the old
+     * name until the next app start. Must be called after the new names are persisted.
+     */
+    suspend fun refreshRegisteredNames(documents: List<MyDocument>) {
+        withContext(mainDispatcher) {
+            for (document in documents) {
+                val book = registeredBooks[document.initials] ?: continue
+                if (book.bookMetaData.name == document.name) continue
+                // A failed re-registration leaves nothing to announce.
+                if (replaceRegistration(document) == null) continue
+                SwordContentFacade.evictBook(document.initials)
+                changeSource.emit(MyDocumentChange.DocumentUpdated(document.initials))
+            }
         }
     }
 

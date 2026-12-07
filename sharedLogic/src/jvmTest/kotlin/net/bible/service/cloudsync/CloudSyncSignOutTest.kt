@@ -6,6 +6,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import net.bible.android.control.event.UserMessage
@@ -117,6 +118,7 @@ class CloudSyncSignOutTest {
         val stopping: () -> Boolean,
         val documents: DocumentSync,
         val documentSettings: DocumentSyncSettings,
+        val dialogs: AppDialogController,
     )
 
     private fun withFixture(block: suspend kotlinx.coroutines.test.TestScope.(Fixture) -> Unit) = runTest {
@@ -148,8 +150,9 @@ class CloudSyncSignOutTest {
             }
             lateinit var documents: DocumentSync
             val provider = DocumentSyncProvider { documents }
-            val cloud = CloudSync(AppDialogController(), StubCoreStrings(), env, settings, object : CloudAdapterFactory {
-                override val available = listOf("test")
+            val dialogs = AppDialogController()
+            val cloud = CloudSync(dialogs, StubCoreStrings(), env, settings, object : CloudAdapterFactory {
+                override val available = listOf("test", "other")
                 override fun displayName(id: String) = id
                 override fun create(id: String) = adapter
             }, SyncScheduler { error("not scheduled") }, starter, provider, docSettings)
@@ -164,7 +167,7 @@ class CloudSyncSignOutTest {
             db.dao.setConfig(SYNC_FOLDER_FILE_ID_KEY, "sync-folder")
             db.dao.setConfig(SYNC_DEVICE_FOLDER_FILE_ID_KEY, "device-folder")
             container.bookmarkDb.bookmarkDao().insert(BookmarkEntities.Label(name = "upload me"))
-            block(Fixture(cloud, adapter, db, settings, container, { stopping }, documents, docSettings))
+            block(Fixture(cloud, adapter, db, settings, container, { stopping }, documents, docSettings, dialogs))
         } finally {
             try {
                 DatabaseContainer.detachInstanceForTest()
@@ -469,6 +472,176 @@ class CloudSyncSignOutTest {
         release.complete(Unit)
         assertEquals(true, existing.await())
         assertEquals(1, attempts)
+    }
+
+    private suspend fun messagesDuring(block: suspend () -> Unit): List<UserMessage.ErrorNotification> {
+        val messages = mutableListOf<UserMessage>()
+        val subscription = UserMessages.messages.subscribe { messages += it }
+        try { block() } finally { subscription.cancel() }
+        return messages.filterIsInstance<UserMessage.ErrorNotification>()
+    }
+
+    /**
+     * #4266: automatic passes sign in in the background, which shows no dialog. A failure only the user can fix (consent,
+     * no usable account, #4267) must still reach them: a quiet sync error that leads to the sync settings.
+     */
+    @Test fun backgroundSignInThatNeedsTheUserIsReportedQuietly() = withFixture { f ->
+        f.adapter.loggedIn = false
+        f.adapter.onSignIn = { throw net.bible.service.cloudsync.drive.GoogleAuthRequiredException("Choose an account") }
+        val errors = messagesDuring { assertEquals(false, f.cloud.signIn(background = true)) }
+        val error = errors.single()
+        assertTrue(error.background && error.kind == net.bible.android.control.activity.ActivityKind.SYNC, "$error")
+        assertTrue(error.text!!.contains("Choose an account"), "$error")
+    }
+
+    /**
+     * #4266 review: automatic passes run on every app open, network restore and 5-minute timer pass. While the user
+     * has not acted, the same sign-in failure must not raise a new error each time: once per failure streak, and a
+     * successful sign-in starts a new streak.
+     */
+    @Test fun backgroundSignInThatNeedsTheUserIsReportedOncePerStreak() = withFixture { f ->
+        f.adapter.loggedIn = false
+        f.adapter.onSignIn = { throw net.bible.service.cloudsync.drive.GoogleAuthRequiredException("Choose an account") }
+        assertEquals(1, messagesDuring { f.cloud.signIn(background = true) }.size)
+        assertTrue(messagesDuring { f.cloud.signIn(background = true) }.isEmpty(), "the second failing pass must stay quiet")
+        // A transient failure in between neither ends the streak nor reports anything.
+        f.adapter.onSignIn = { throw okio.IOException("offline") }
+        assertTrue(messagesDuring { f.cloud.signIn(background = true) }.isEmpty())
+        f.adapter.onSignIn = { throw net.bible.service.cloudsync.drive.GoogleAuthRequiredException("Choose an account") }
+        assertTrue(messagesDuring { f.cloud.signIn(background = true) }.isEmpty())
+
+        f.adapter.onSignIn = { f.adapter.loggedIn = true; true }
+        assertEquals(true, f.cloud.signIn(background = true))
+        f.adapter.loggedIn = false
+        f.adapter.onSignIn = { throw net.bible.service.cloudsync.drive.GoogleAuthRequiredException("Choose an account") }
+        assertEquals(1, messagesDuring { f.cloud.signIn(background = true) }.size, "a success starts a new streak")
+    }
+
+    /** A repeat stays quiet, so a manual sign-in that waited on it must still tell the user it failed. */
+    @Test fun manualSignInWaitingOnAQuietRepeatStillReportsTheFailure() = withFixture { f ->
+        f.adapter.loggedIn = false
+        f.adapter.onSignIn = { throw net.bible.service.cloudsync.drive.GoogleAuthRequiredException("Choose an account") }
+        assertEquals(1, messagesDuring { f.cloud.signIn(background = true) }.size)
+        val release = CompletableDeferred<Unit>()
+        f.adapter.onSignIn = { release.await(); throw net.bible.service.cloudsync.drive.GoogleAuthRequiredException("Choose an account") }
+        val errors = messagesDuring {
+            val existing = async(start = CoroutineStart.UNDISPATCHED) { f.cloud.signIn(background = true) }
+            val manual = async(start = CoroutineStart.UNDISPATCHED) { f.cloud.signIn(background = false, waitForExisting = true) }
+            release.complete(Unit)
+            assertEquals(false, existing.await())
+            assertEquals(false, manual.await())
+        }
+        assertTrue(errors.single().let { !it.background && it.kind == net.bible.android.control.activity.ActivityKind.SYNC }, "$errors")
+    }
+
+    @Test fun signOutStartsANewBackgroundSignInStreak() = withFixture { f ->
+        f.adapter.loggedIn = false
+        f.adapter.onSignIn = { throw net.bible.service.cloudsync.drive.GoogleAuthRequiredException("Choose an account") }
+        assertEquals(1, messagesDuring { f.cloud.signIn(background = true) }.size)
+        f.cloud.signOut()
+        assertEquals(1, messagesDuring { f.cloud.signIn(background = true) }.size)
+    }
+
+    /**
+     * #4266 review: WebDAV wrong credentials and Nextcloud's https-required check throw
+     * [CloudSyncUserFacingException] with `requiresReconnect`; before automatic passes signed in in the background they
+     * showed the sign-in error dialog. They need the user like a Google consent does: one quiet error.
+     */
+    @Test fun backgroundSignInWithAReconnectFailureIsReportedQuietlyOnce() = withFixture { f ->
+        for (text in listOf("Wrong user name or password.", "The server address must start with https://")) {
+            f.cloud.signOut()
+            f.adapter.loggedIn = false
+            f.adapter.onSignIn = { throw CloudSyncUserFacingException(text, true) }
+            val error = messagesDuring { assertEquals(false, f.cloud.signIn(background = true)) }.single()
+            assertTrue(error.background && error.kind == net.bible.android.control.activity.ActivityKind.SYNC, "$error")
+            assertFalse(error.showReportButton, "$error")
+            assertTrue(error.text!!.contains(text), "$error")
+            assertTrue(messagesDuring { f.cloud.signIn(background = true) }.isEmpty(), "$text repeated")
+        }
+    }
+
+    /**
+     * #4266 follow-up: the user corrected the password (or server, folder, user name) in the sync settings. A value that
+     * is still wrong must be reported again: a credential change ends the failure streak.
+     */
+    @Test fun endingTheStreakReportsTheNextBackgroundFailureAgain() = withFixture { f ->
+        f.adapter.loggedIn = false
+        f.adapter.onSignIn = { throw CloudSyncUserFacingException("Wrong username or password.", true) }
+        assertEquals(1, messagesDuring { f.cloud.signIn(background = true) }.size)
+        assertTrue(messagesDuring { f.cloud.signIn(background = true) }.isEmpty())
+        f.cloud.endSignInFailureStreak()
+        assertEquals(1, messagesDuring { f.cloud.signIn(background = true) }.size, "a still-wrong new value is reported")
+    }
+
+    /**
+     * Review: a sign-in already running on the old password when the user saves a new one must not report the old
+     * value's failure as a new streak, nor use up the report meant for the new value.
+     */
+    @Test fun signInRunningOnOldValuesLeavesTheStreakToTheNextSignIn() = withFixture { f ->
+        f.adapter.loggedIn = false
+        f.adapter.onSignIn = { throw CloudSyncUserFacingException("Wrong username or password.", true) }
+        assertEquals(1, messagesDuring { f.cloud.signIn(background = true) }.size)
+        val release = CompletableDeferred<Unit>()
+        f.adapter.onSignIn = { release.await(); throw CloudSyncUserFacingException("Wrong username or password.", true) }
+        val stale = messagesDuring {
+            val running = async(start = CoroutineStart.UNDISPATCHED) { f.cloud.signIn(background = true) }
+            f.cloud.endSignInFailureStreak()
+            release.complete(Unit)
+            assertEquals(false, running.await())
+        }
+        assertTrue(stale.isEmpty(), "the old value's failure is not a new streak: $stale")
+        f.adapter.onSignIn = { throw CloudSyncUserFacingException("Wrong username or password.", true) }
+        assertEquals(1, messagesDuring { f.cloud.signIn(background = true) }.size, "the new value is reported")
+    }
+
+    /** Review: a sign-out while a background sign-in runs ends the streak, so the next failure is reportable. */
+    @Test fun signOutDuringBackgroundSignInLeavesTheNextFailureReportable() = withFixture { f ->
+        f.adapter.loggedIn = false
+        val release = CompletableDeferred<Unit>()
+        f.adapter.onSignIn = { release.await(); throw CloudSyncUserFacingException("Wrong username or password.", true) }
+        val stale = messagesDuring {
+            val running = async(start = CoroutineStart.UNDISPATCHED) { f.cloud.signIn(background = true) }
+            f.cloud.signOut()
+            release.complete(Unit)
+            assertEquals(false, running.await())
+        }
+        assertTrue(stale.isEmpty(), "the signed-out account's failure is not reported: $stale")
+        f.adapter.onSignIn = { throw CloudSyncUserFacingException("Wrong username or password.", true) }
+        assertEquals(1, messagesDuring { f.cloud.signIn(background = true) }.size, "the next failure is reported")
+    }
+
+    /** #4266 follow-up: choosing another backend in the settings starts a new streak too. */
+    @Test fun changingTheAdapterEndsTheStreak() = withFixture { f ->
+        f.adapter.loggedIn = false
+        f.adapter.onSignIn = { throw CloudSyncUserFacingException("Wrong username or password.", true) }
+        assertEquals(1, messagesDuring { f.cloud.signIn(background = true) }.size)
+        f.cloud.adapterId = "test"
+        assertTrue(messagesDuring { f.cloud.signIn(background = true) }.isEmpty(), "re-choosing the same backend changes nothing")
+        f.cloud.adapterId = "other"
+        f.cloud.adapterId = "test"
+        assertEquals(1, messagesDuring { f.cloud.signIn(background = true) }.size)
+    }
+
+    /**
+     * #4266 follow-up: a foreground sign-in (Sync now) already showed the failure in its dialog. The next timer pass
+     * must not post the same text again: the foreground failure starts the streak.
+     */
+    @Test fun foregroundFailureThatNeedsTheUserStartsTheStreak() = withFixture { f ->
+        f.adapter.loggedIn = false
+        f.adapter.onSignIn = { throw CloudSyncUserFacingException("Wrong username or password.", true) }
+        val manual = async(start = CoroutineStart.UNDISPATCHED) { f.cloud.signIn(background = false) }
+        val shown = f.dialogs.pending.first { it != null }!!
+        f.dialogs.respond(shown.id, net.bible.sharedcore.ui.dialog.AppDialogResult.Ok)
+        assertEquals(false, manual.await())
+        assertTrue(messagesDuring { f.cloud.signIn(background = true) }.isEmpty(), "the dialog already told the user")
+    }
+
+    @Test fun backgroundSignInWithTransientFailureStaysSilent() = withFixture { f ->
+        f.adapter.loggedIn = false
+        f.adapter.onSignIn = { throw okio.IOException("offline") }
+        assertTrue(messagesDuring { assertEquals(false, f.cloud.signIn(background = true)) }.isEmpty())
+        f.adapter.onSignIn = { false }
+        assertTrue(messagesDuring { assertEquals(false, f.cloud.signIn(background = true)) }.isEmpty())
     }
 
     private suspend fun syncFailureMessages(f: Fixture, allowInteraction: Boolean): List<UserMessage.ErrorNotification> {

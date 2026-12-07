@@ -1,10 +1,14 @@
+import dataclasses
+
 import pytest
+import yaml
 from fontTools.ttLib import TTFont, TTCollection
-from PIL import Image, ImageDraw, ImageFont, features
+from PIL import Image, ImageDraw, ImageFont, JpegImagePlugin, features
 
 from storeshots import frame
+from storeshots.layout import extension
 from storeshots.targets import TARGETS
-from storeshots.validate import ShotError
+from storeshots.validate import MAX_BYTES, ShotError, validate_final
 
 
 def synthetic_raw(path, size):
@@ -22,17 +26,88 @@ def test_frame_output_size(tmp_path, target_id):
     target = TARGETS[target_id]
     raw = synthetic_raw(tmp_path / "raw.png", target.raw_size)
     out = frame.frame_shot(raw, target, "Highlight with your own labels", "en",
-                           tmp_path / ("out" + (".webp" if target.store == "website" else ".png")))
+                           tmp_path / f"out.{extension(target)}")
     img = Image.open(out)
     assert img.size == target.size
     assert img.mode == "RGB"
+    validate_final(out, target)
+
+
+def test_store_targets_are_jpeg_website_targets_webp():
+    assert {extension(t) for t in TARGETS.values() if t.store in ("play", "appstore")} == {"jpg"}
+    assert {extension(t) for t in TARGETS.values() if t.store == "website"} == {"webp"}
+
+
+@pytest.mark.parametrize("target_id", ["play-phone", "ios-ipad-13"])
+def test_store_jpeg_is_high_quality(tmp_path, target_id):
+    """Text in the screenshots stays crisp: no chroma subsampling, quality >= 90 quantisation."""
+    target = TARGETS[target_id]
+    raw = synthetic_raw(tmp_path / "raw.png", target.raw_size)
+    out = frame.frame_shot(raw, target, "Notes", "en", tmp_path / "out.jpg")
+    with Image.open(out) as img:
+        assert img.format == "JPEG" and img.mode == "RGB"
+        assert JpegImagePlugin.get_sampling(img) == 0  # 4:4:4
+        luma = img.quantization[0]
+        assert max(luma) <= 24, f"luma quantisation {max(luma)} means quality < 90"
+    assert out.stat().st_size < MAX_BYTES
+
+
+def test_validate_final_rejects_wrong_format(tmp_path):
+    target = TARGETS["play-phone"]
+    p = tmp_path / "x.jpg"
+    Image.new("RGB", target.size).save(p, format="PNG")  # PNG bytes behind a .jpg name
+    with pytest.raises(ShotError, match="JPEG"):
+        validate_final(p, target)
+
+
+def test_validate_final_rejects_too_large_file(tmp_path, monkeypatch):
+    from storeshots import validate
+    target = TARGETS["play-phone"]
+    p = tmp_path / "x.jpg"
+    Image.effect_noise(target.size, 80).convert("RGB").save(p, quality=95)
+    monkeypatch.setattr(validate, "MAX_BYTES", p.stat().st_size - 1)
+    with pytest.raises(ShotError, match="MB"):
+        validate_final(p, target)
+
+
+@pytest.mark.parametrize("size", [(1000, 2100), (300, 500), (3900, 2000)])
+def test_validate_final_enforces_play_dimension_rules(tmp_path, size):
+    """Play: every side 320-3840 px, long side at most twice the short one."""
+    target = dataclasses.replace(TARGETS["play-phone"], size=size)
+    p = tmp_path / "x.jpg"
+    Image.new("RGB", size).save(p, quality=90)
+    with pytest.raises(ShotError, match="Play"):
+        validate_final(p, target)
+
+
+def _near(a, b, tol):
+    return all(abs(x - y) <= tol for x, y in zip(a, b))
+
+
+@pytest.mark.parametrize("target_id", ["play-phone", "play-ten"])
+def test_background_and_caption_follow_the_video_style(tmp_path, target_id):
+    """Ground, glow and caption ink come from style.yaml (the tutorial videos' base.css tokens)."""
+    style = yaml.safe_load((frame.style_dir() / "style.yaml").read_text())
+    ground = (247, 241, 227)
+    ink = tuple(int(style["caption_ink"][i:i + 2], 16) for i in (1, 3, 5))
+    target = TARGETS[target_id]
+    raw = synthetic_raw(tmp_path / "raw.png", target.raw_size)
+    out = frame.frame_shot(raw, target, "Follow cross references", "en", tmp_path / "out.jpg")
+    with Image.open(out) as img:
+        w, h = img.size
+        assert _near(img.getpixel((3, 3)), ground, 8)          # the calm paper ground at the edge
+        glow = img.getpixel((round(w * 0.97), round(h * 0.06)))
+        assert glow[2] < ground[2] - 4                          # amber glow warms the upper right
+        band = img.crop((0, 0, w, round(min(w, h) * 0.14))).getcolors(w * h)  # above the device
+        darkest = min(band, key=lambda c: sum(c[1]))[1]
+        assert _near(darkest, ink, 24)                          # caption ink, not black or orange
 
 
 def test_appstore_no_alpha(tmp_path):
     from storeshots.validate import validate_final
     target = TARGETS["ios-iphone-69"]
     raw = synthetic_raw(tmp_path / "raw.png", target.raw_size)
-    out = frame.frame_shot(raw, target, "Notes", "en", tmp_path / "out.png")
+    out = frame.frame_shot(raw, target, "Notes", "en", tmp_path / "out.jpg")
     assert Image.open(out).mode == "RGB"
     validate_final(out, target)
     rgba = tmp_path / "rgba.png"
@@ -58,8 +133,8 @@ def test_raw_wrong_size_rejected(tmp_path):
     msg = str(e.value)
     assert "strongs-parallel" in msg and "1080x2300" in msg and "1440x3120" in msg
     with pytest.raises(ShotError):
-        frame.frame_shot(raw, target, "x", "en", tmp_path / "o.png")
-    assert not (tmp_path / "o.png").exists()
+        frame.frame_shot(raw, target, "x", "en", tmp_path / "o.jpg")
+    assert not (tmp_path / "o.jpg").exists()
 
 
 def test_long_caption_wraps_two_lines():

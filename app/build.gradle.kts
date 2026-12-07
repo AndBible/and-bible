@@ -666,6 +666,7 @@ dependencies {
     implementation("de.psdev.slf4j-android-logger:slf4j-android-logger:1.0.5")
 
     testImplementation(libs.snakeyaml) // oracle for YamlToJsonParityTest
+    testImplementation(libs.materialkolor) // Hct/Contrast oracle for AbColorSchemeTest (exact workspace colour)
     testImplementation("org.jdom:jdom2:2.0.6.1")
     testImplementation("jaxen:jaxen:2.0.0")
 
@@ -753,6 +754,22 @@ bundletool {
         println("✓ Accrescent signing configuration loaded from keystore.properties.gpg")
     } else if (wantsReleaseSigning) {
         println("ℹ Release signing credentials unavailable — release artifacts will be unsigned")
+    }
+}
+
+// Nextcloud's android-library 2.20.0 brings bcpkix-jdk18on 1.80, whose POM asks for bcutil-jdk18on by the range
+// [1.80,1.81). Resolving a range lists the module's versions from the repositories, and that lookup failed in CI
+// ("Could not find any matches for org.bouncycastle:bcutil-jdk18on:[1.80,1.81)" in the Compose golden screenshots job)
+// while the unit test job of the same workflow run resolved it. Replace every Bouncy Castle range by the version it
+// resolved to (1.80.2), so no listing is needed. Revisit this pin when the Nextcloud library is bumped.
+val bouncyCastleVersion = "1.80.2"
+configurations.configureEach {
+    resolutionStrategy.eachDependency {
+        val version = requested.version
+        if (requested.group == "org.bouncycastle" && version != null && (version.startsWith("[") || version.startsWith("("))) {
+            useVersion(bouncyCastleVersion)
+            because("pin Bouncy Castle ranges: the CI range lookup is fragile")
+        }
     }
 }
 

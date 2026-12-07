@@ -13,14 +13,13 @@ This developer VM supports Windows desktop testing, not TPM-dependent feature te
 - x86-64 Linux with working KVM access, QEMU (`qemu-system-x86_64`, `qemu-img`), and OVMF: `/usr/share/OVMF/OVMF_CODE_4M.secboot.fd` and `/usr/share/OVMF/OVMF_VARS_4M.ms.fd`.
 - `xorriso`, 7-Zip (`7z`), Python 3 with Pillow (`python3-pil`), `curl`, OpenSSL, and OpenSSH client tools (`ssh`, `scp`, `ssh-keygen`), plus `flock` and `sha256sum`.
 - A user-provided Windows 11 Enterprise Evaluation ISO at `.local/win.iso`, or set `WINDOWS_VM_ISO`. Wait until the copy has remained the same size for at least 120 seconds before installing. The supplied ISO was UDF-only: xorriso exposed only a README requiring UDF, so `7z l .local/win.iso` was used to validate `sources/boot.wim` and `sources/install.wim`. The installer validates these paths (also accepting `install.esd`) with 7z; it does not enforce the stability wait or verify a full ISO hash. xorriso creates the separate answer ISO.
-- Default allocation is 6 GiB RAM and four vCPUs. Do not run this VM alongside the Android emulator, which also uses roughly 6 GiB. Across the shared host, only one container may run a Windows VM at a time: coordinate with the orchestrator and wait for its VM token before starting (distinct ports do not remove this memory constraint).
+- Default allocation is 6 GiB RAM and four vCPUs. Do not run this VM alongside the Android emulator, which also uses roughly 6 GiB. No token or host-wide lock: containers may use the VM freely, like the emulator (since 2026-12-04, when the temporary VM token was retired).
 
 ## Install and use
 
 From the repository root:
 
 ```sh
-# Obtain the orchestrator's Windows VM token before install/start/dev-start.
 scripts/windows-vm.sh install
 scripts/windows-vm.sh start
 scripts/windows-vm.sh status
@@ -48,8 +47,8 @@ scripts/windows-vm.sh dev-reset
 
 `install` refuses to overwrite an existing base or firmware, waits for guest readiness, requests a clean Windows shutdown and promotes the image only after QEMU exits successfully. It downloads the official Win32-OpenSSH `10.4.0.0p1-Preview` MSI from GitHub and verifies SHA-256 `788d8643464a01eb63640a2fd746f9ed23d106b5a901a35f88dc8cd40e446ac9`. The guest installs this preview locally from the answer media, without a Windows Update dependency. Internet access to the release is needed at installation time. Guest diagnostics are `C:\abtest\firstlogon.log` and `C:\abtest\openssh-install.log`.
 
-The orchestrator's Windows VM token is required before `install`, `start` or `dev-start`;
-release it after installation exits or the running VM is stopped, including on failure.
+No token is needed for `install`, `start` or `dev-start`; stop the VM after installation exits or when
+you are done, including on failure.
 
 Each `start` creates a fresh ephemeral overlay and a firmware-variable copy; changes made in a run do not persist to the base. `stop` terminates QEMU rather than cleanly shutting down the guest: use it only knowing that the overlay is disposable. Initial base promotion, by contrast, requires clean shutdown. A run's files remain under `runs/`; do not assume `stop` removes them.
 

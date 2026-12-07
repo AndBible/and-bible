@@ -2,6 +2,14 @@
 <resources>
   <string name="desktop_webview2_startup_error">விவிலிய உரையைக் காட்டத் தேவையான WebView2-ஐ ஆண்ட்பைபிளால் தொடங்க முடியவில்லை. Microsoft Edge WebView2 Evergreen Runtime-ஐ இங்கிருந்து நிறுவவும் அல்லது பழுதுபார்க்கவும்:\n%1$s\n\nவிவரங்கள் பதிவுக் கோப்பில் உள்ளன:\n%2$s</string>
   <string name="desktop_webview2_graphics_error">WebView2 மூலம் விவிலிய உரையைக் காட்ட ஆண்ட்பைபிளுக்கு Direct3D கிராபிக்ஸ் தேவை. தற்போதைய கிராபிக்ஸ் ரெண்டரர் %1$s. உங்கள் கிராபிக்ஸ் இயக்கி மற்றும் Direct3D ஆதரவைச் சரிபார்க்கவும்.\n\nவிவரங்கள் பதிவுக் கோப்பில் உள்ளன:\n%2$s</string>
+  <string name="desktop_webview2_no_direct3d_adapter">WebView2 மூலம் திருவிவிலிய உரையைக் காட்ட AndBible-க்கு Direct3D 12 கிராபிக்ஸ் தேவை, ஆனால் இந்தக் கணினியின் கிராபிக்ஸ் அடாப்டர்கள் எதையும் அதற்குப் பயன்படுத்த முடியவில்லை: %1$s. புதிய கிராபிக்ஸ் டிரைவர் உதவக்கூடும்.\n\nவிவரங்கள் பதிவுக் கோப்பில் உள்ளன:\n%2$s</string>
+  <string name="desktop_ui_scale_title">இடைமுக அளவு</string>
+  <string name="desktop_ui_scale_percent">%d%%</string>
+  <string name="desktop_ui_scale_current_value">தற்போதைய மதிப்பு: %s</string>
+  <string name="desktop_ui_scale_effective">%1$d%% (இந்த அமர்வு: %2$d%%)</string>
+  <string name="desktop_ui_scale_overridden">%d%% (இந்த அமர்வுக்கு மாற்றப்பட்டது)</string>
+  <string name="desktop_ui_scale_overridden_effective">%1$d%% (இந்த அமர்வுக்கு மாற்றப்பட்டது: %2$d%%)</string>
+  <string name="desktop_ui_scale_summary">தானியங்கி இடைமுக அளவைச் சரிசெய்யவும். மறுதொடக்கம் தேவை. திருவிவிலிய உரையின் அளவு தனியாக அமைக்கப்படும்.</string>
   <string name="desktop_update_setting_title">புதுப்பிப்புகளைச் சரிபார்</string>
   <string name="desktop_update_interval_daily">தினசரி</string>
   <string name="desktop_update_interval_weekly">வாராந்திரம்</string>
@@ -17,6 +25,7 @@
   <string name="desktop_update_available_title">புதிய பதிப்பு உள்ளது</string>
   <string name="desktop_update_available_message">ஆண்ட்பைபிள் %1$s கிடைக்கிறது. உங்களிடம் %2$s உள்ளது.</string>
   <string name="desktop_update_download">தரவிறக்கு</string>
+  <string name="desktop_update_whats_new">புதியவை என்ன</string>
   <string name="desktop_update_snooze_day">நாளை நினைவூட்டு</string>
   <string name="desktop_update_snooze_week">ஒரு வாரத்தில் நினைவூட்டு</string>
   <string name="desktop_update_snooze_month">ஒரு மாதத்தில் நினைவூட்டு</string>
@@ -163,6 +172,8 @@
   <string name="prefs_display_color_mode_summary">வண்ணங்கள் எவ்வாறு காட்டப்பட வேண்டும் என்பதைத் தேர்ந்தெடுக்கவும். ஒற்றை நிறம் e-ink திரைகளுக்காக கருப்பு மற்றும் வெள்ளை மட்டுமே பயன்படுத்தும்; ஒளிர்வூட்டப்பட்ட புத்தககுறிகள் தடித்த எழுத்தில் காட்டப்படும். வண்ண e-ink ஒற்றை நிறம் போலத் தோன்றும், ஆனால் புத்தககுறி ஒளிர்வு மற்றும் அடிக்கோடு வண்ணங்களை வைத்திருக்கும் — வண்ண e-ink திரைகளுக்கு.</string>
   <string name="prefs_use_system_colors_title">கணினி நிறங்களைப் பயன்படுத்து (Material You)</string>
   <string name="prefs_use_system_colors_summary">உங்கள் வால்பேப்பரின் நிறங்களைப் பின்பற்றும். பணியிட நிறம் மற்றும் இ-இங்க் நிற முறைகளுக்கே இன்னும் முன்னுரிமை.</string>
+  <string name="prefs_exact_workspace_color_title">பணியிடத்தின் சரியான நிறத்தைப் பயன்படுத்து</string>
+  <string name="prefs_exact_workspace_color_summary">வாசிப்புக் கருவிப்பட்டியும் செயலில் உள்ள சாளரப் பொத்தான்களும் உங்கள் பணியிட நிறத்தை, அதிலிருந்து பெறப்பட்ட மென்மையான நிறத்துக்குப் பதிலாக, நீங்கள் தேர்ந்தெடுத்தபடியே காட்டும்.</string>
   <string name="prefs_display_color_mode_normal">இயல்பானது</string>
   <string name="prefs_display_color_mode_bw">கருப்பு &amp; வெள்ளை</string>
   <string name="prefs_display_color_mode_monochrome">ஒற்றை நிறம்</string>
@@ -402,6 +413,7 @@
   <string name="chooce_language_hint">மொழி</string>
   <string name="one_more_back_press">பயன்பாட்டை மூட மீண்டும் back அழுத்தவும்</string>
   <string name="document_filter_results">%d ஆவணங்கள்</string>
+  <string name="document_not_in_any_repository">%1$s எந்தக் களஞ்சியத்திலும் இல்லை. அதை கைமுறையாக நிறுவ வேண்டியிருக்கலாம், அல்லது கோப்பு ஒத்திசைவை முயற்சிக்கவும்.</string>
   <string name="activity_show_all">அனைத்தையும் காட்டு (%1$d)</string>
   <string name="activity_failed_badge">%1$d தோல்வி</string>
   <string name="activity_attention_badge">%1$d கவனம் தேவை</string>
@@ -578,12 +590,14 @@
   <string name="conf_change_chapter">அதிகார மாற்றங்கள்</string>
   <string name="conf_change_title">தலைப்புகள்</string>
   <string name="conf_speak_footnotes">அடிக்குறிப்புகள்</string>
+  <string name="speak_links">இணைப்புகளையும் திருவிவிலியக் குறிப்புகளையும் வாசி</string>
   <string name="conf_speak_sleep_timer">தூங்கு கடிகாரத்தை துவக்க</string>
   <string name="sleep_timer_title">தூங்கு நேரம் நிமிடங்களில்</string>
   <string name="sleep_timer_set">தூங்கு கடிகாரம். அமைப்பு: %d நிமிடங்கள்</string>
   <string name="sleep_timer_started">தூங்கு கடிகாரம் தொடங்கியது, %d நிமிடங்கள்</string>
   <string name="sleep_timer_active_at">தூங்கு கடிகாரம்: இன்னும் %s நிமிடங்கள் உள்ளன.</string>
   <string name="speak_next">அடுத்தது</string>
+  <string name="speak_close_bar">பேச்சுப் பட்டியை மூடு</string>
   <string name="speak_previous">முந்தையது</string>
   <string name="widget_play">இயக்கு</string>
   <string name="widget_toggle_sleep_timer">தூங்கு கடிகார நிலையை மாற்று</string>
@@ -1067,7 +1081,6 @@
   <string name="prefs_experimental_features_summary">எந்த சோதனை அம்சங்களை இயக்க வேண்டும் என தேர்வு செய்க. இந்த அம்சங்கள் இன்னும் உருவாக்கத்தில் உள்ளன, மாறலாம் அல்லது நீக்கப்படலாம்</string>
   <string name="experimental_feature_bookmark_edit_actions">புக்மார்க் திருத்த செயல்கள்</string>
   <string name="experimental_feature_add_paragraph_break">பத்தி முறிவு புக்மார்க் சேர்</string>
-  <string name="experimental_feature_toolbar_literal_color">வாசிப்புக் கருவிப்பட்டிக்கு (தீம் நிறத்திற்குப் பதிலாக) பணியிடத்தின் அதே நிறத்தைப் பயன்படுத்து</string>
   <string name="raw_llm_log_title">LLM நேரடி பதிவு</string>
   <string name="raw_llm_log_empty">நேரடி பதிவு தரவு இல்லை</string>
   <string name="raw_llm_log_copied">பதிவு கிளிப்போர்டுக்கு நகலெடுக்கப்பட்டது</string>
@@ -1284,6 +1297,9 @@
   <string name="strongs_hidden_links">மறைக்கப்பட்ட இணைப்புகள்</string>
   <string name="verse_tip">வசனத்தின் பகுதியையோ அல்லது பல வசனங்களையோ தேர்ந்தெடுக்க, நீங்கள் உரையை நீண்ட நேரம் அழுத்தவும்</string>
   <string name="labels_search_hint">தேடல்</string>
+  <string name="label_assign_edit_labels">லேபிள்களைத் திருத்து</string>
+  <string name="label_assign_filter_favourites">பிடித்தவை</string>
+  <string name="label_assign_filter_auto_assign">தானியங்கி ஒதுக்கீடு</string>
   <string name="search_mode_name_start">பெயர் (தொடக்கத்திலிருந்து)</string>
   <string name="search_mode_name_contains">பெயர் (உள்ளடக்கியது)</string>
   <string name="search_mode_content">உள்ளடக்கம்</string>
@@ -1393,6 +1409,7 @@
   <string name="google_drive_signin_incomplete">உள்நுழைவு முடிவடையவில்லை. இந்தத் தாவலை மூடிவிட்டு AndBible க்குத் திரும்பலாம்.</string>
   <string name="google_drive_signin_done">உள்நுழைந்துவிட்டது. இந்தத் தாவலை மூடிவிட்டு AndBible க்குத் திரும்பலாம்.</string>
   <string name="google_drive_signin_required">உங்கள் Google Drive உள்நுழைவு காலாவதியாகிவிட்டது அல்லது திரும்பப் பெறப்பட்டது. தொடர்ந்து ஒத்திசைக்க மீண்டும் உள்நுழையவும்.</string>
+  <string name="google_drive_no_account">Google Drive ஒத்திசைவுக்கு அந்த Google கணக்கைப் பயன்படுத்த முடியவில்லை. இந்தச் சாதனத்தில் (சாதன அமைப்புகளில்) Google கணக்கு சேர்க்கப்பட்டுள்ளதா எனச் சரிபார்க்கவும், பிறகு ஒத்திசைவு அமைப்புகளில் மீண்டும் உள்நுழைந்து அந்தக் கணக்கைத் தேர்ந்தெடுக்கவும்.</string>
   <string name="google_drive_signin_interrupted">Google உள்நுழைவு குறுக்கிடப்பட்டது. மீண்டும் முயலவும்.</string>
   <string name="adapters_next_cloud">Nextcloud</string>
   <string name="adapters_webdav">WebDAV</string>
@@ -1445,6 +1462,8 @@
   <string name="prefs_in_window_gen_bookmark_modal_buttons_title">ஒரு-தட்டல் செயல்கள் (பிற)</string>
   <string name="prefs_in_window_bookmark_modal_buttons_description">உரையைத் தட்டினால், ஒரு-தட்டல் செயல் சாளரம் காட்டப்படும். எந்த செயல் பொத்தான்கள் காட்டப்பட வேண்டும்?</string>
   <string name="processing_epub">EPUBஐ அலசுகிறது: %s</string>
+  <string name="epub_no_readable_chapters">“%s” இல் வாசிக்கக்கூடிய அதிகாரங்கள் எதுவும் இல்லை</string>
+  <string name="epub_no_readable_chapters_help">இந்த EPUB-இன் வேறொரு நகலை இறக்குமதி செய்து பார்க்கவும், அல்லது அதில் வாசிக்கக்கூடிய அதிகாரங்கள் உள்ளனவா எனச் சரிபார்க்கவும்.</string>
   <string name="buy_development">நிரலாக்கர்களின் வேலை நேரம் வாங்க</string>
   <string name="buy_development2">இத்திட்டத்திற்கு உதவ</string>
   <string name="dont_show">
@@ -2260,6 +2279,7 @@
   <string name="user_guide_page_customisation_module_creation">தொகுதி உருவாக்கம்</string>
   <string name="user_guide_page_faq">அடிக்கடி கேட்கப்படும் கேள்விகள்</string>
   <string name="user_guide_page_support">ஆதரவு</string>
+  <string name="user_guide_page_contribute">பங்களிக்கவும்</string>
   <string name="tutorial_title_whats_new_6_0">AndBible 6.0 இல் புதியவை</string>
   <string name="tutorial_title_01_getting_started">தொடங்குதல்: நிறுவலும் முதல் திருவிவிலியங்களும்</string>
   <string name="tutorial_title_02_finding_your_way">செயலியை அறிந்துகொள்ளுதல்</string>
