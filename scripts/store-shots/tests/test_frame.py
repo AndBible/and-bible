@@ -210,3 +210,35 @@ def test_arabic_is_shaped():
     basic = ImageFont.truetype(str(spec.path), 60, layout_engine=ImageFont.Layout.BASIC)
     assert shaped.getlength(text, direction="rtl", language="ar") != basic.getlength(text)
     assert frame.load_font("ar", 60).getlength(text) == pytest.approx(shaped.getlength(text, direction="rtl", language="ar"))
+
+
+def _marker_raw(path, size):
+    img = Image.new("RGB", size, (235, 235, 235))
+    ImageDraw.Draw(img).rectangle([0, size[1] - 60, size[0], size[1]], fill=(255, 0, 255))  # last app rows
+    img.save(path)
+    return path
+
+
+@pytest.mark.parametrize("target_id", [t for t, v in TARGETS.items() if v.store != "website" or t == "web-phone"])
+def test_screen_area_fully_inside_image(tmp_path, target_id):
+    """The bezel may run off the bottom edge, the screen content (bottom buttons, home indicator) may not."""
+    target = TARGETS[target_id]
+    out = frame.frame_shot(_marker_raw(tmp_path / "raw.png", target.raw_size), target, "Notes", "en",
+                           tmp_path / f"out.{extension(target)}")
+    W, H = target.size
+    with Image.open(out) as img:
+        rgb = img.convert("RGB")
+    rows = [y for y in range(H) if any(
+        (lambda p: p[0] > 200 and p[1] < 90 and p[2] > 200)(rgb.getpixel((x, y))) for x in range(W // 4, 3 * W // 4, 7))]
+    assert rows, "marker (the app's last rows) not visible"
+    assert max(rows) <= H - round(H * frame.SCREEN_BOTTOM_MARGIN) + 1
+
+
+@pytest.mark.parametrize("frame_name", ["phone", "tablet", "iphone", "ipad_land", "ipad"])
+def test_device_scale_lets_bezel_bleed_but_not_screen(frame_name):
+    cfg = frame._frames_config(frame.style_dir())[frame_name]
+    W, H, band = 1080, 1920, 200
+    scale = frame.device_scale(cfg, W, H, band)
+    _, sy, _, sh = cfg["screen"]
+    assert band + (sy + sh) * scale <= H - round(H * frame.SCREEN_BOTTOM_MARGIN) + 1
+    assert cfg["size"][0] * scale <= W * cfg["max_width"] + 1

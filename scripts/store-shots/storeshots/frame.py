@@ -161,6 +161,17 @@ def _cover(img: Image.Image, size: tuple[int, int]) -> Image.Image:
     return resized.crop((left, top, left + size[0], top + size[1]))
 
 
+SCREEN_BOTTOM_MARGIN = 0.01  # of the image height: the app's last pixel row keeps this much air
+
+
+def device_scale(cfg: dict, W: int, H: int, band: int) -> float:
+    """Largest scale with the frame at most max_width of the image wide and the whole screen area (down to the
+    app's last row) inside the image with a margin. The bezel below the screen may run off the bottom edge."""
+    _, sy, _, sh = cfg["screen"]
+    room = H - round(H * SCREEN_BOTTOM_MARGIN) - band
+    return min(W * cfg["max_width"] / cfg["size"][0], room / (sy + sh))
+
+
 def frame_shot(raw: Path, target: Target, caption: str, lang: str, out: Path) -> Path:
     """Compose background + caption + framed screenshot at exactly target.size; save RGB to out."""
     raw, out = Path(raw), Path(out)
@@ -189,8 +200,7 @@ def frame_shot(raw: Path, target: Target, caption: str, lang: str, out: Path) ->
 
     cfg = _frames_config(style)[target.frame]
     fw, fh = cfg["size"]
-    avail = H - band - (0 if cfg["max_overflow"] else round(H * 0.035))
-    scale = min(W * cfg["max_width"] / fw, avail * (1 + cfg["max_overflow"]) / fh)
+    scale = device_scale(cfg, W, H, band)
     dw, dh = round(fw * scale), round(fh * scale)
     sx, sy, sw, sh = (round(v * scale) for v in cfg["screen"])
     with Image.open(raw) as r:
