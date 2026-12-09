@@ -232,3 +232,17 @@ def test_verse_number_inside_the_verse_text_node():
     finally:
         android_driver.UI_TEXT.clear()
         android_driver.UI_TEXT.update(saved)
+
+
+def test_verse_node_of_an_rtl_bible_is_tapped_at_its_right_edge():
+    from storeshots import android_driver
+    from storeshots.android_driver import verse_number_node
+    saved = dict(android_driver.UI_TEXT)
+    android_driver.UI_TEXT["more_options"] = "x"
+    try:
+        xml = ('<hierarchy><node text="" content-desc="x" bounds="[1,1][2,260]"/>'
+               '<node text="٢٣وَأَضْرِبُ مُبْغِضِيهِ" bounds="[66,628][1375,995]"/></hierarchy>')
+        assert verse_number_node(xml, 23) == (1315, 960)
+    finally:
+        android_driver.UI_TEXT.clear()
+        android_driver.UI_TEXT.update(saved)

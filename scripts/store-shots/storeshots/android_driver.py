@@ -192,7 +192,9 @@ def verse_number_node(xml: str, verse: int) -> tuple[int, int]:
         if m and int(m.group(1)) == verse:
             left, top, _right, bottom = map(int, re.findall(r"-?\d+", n.attrib["bounds"]))
             if top > toolbar and bottom > top:
-                return left + 60, bottom - 35
+                import unicodedata
+                rtl = any(unicodedata.bidirectional(c) in ("R", "AL") for c in n.attrib["text"])
+                return (_right - 60 if rtl else left + 60), bottom - 35
     raise NodeNotFound(f"verse number {verse}")
 
 
