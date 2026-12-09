@@ -30,6 +30,9 @@ zip=$("$here/prepare-lang.sh" "$lang" | tail -1)
 stage="$repo/tmp/store-shots"
 rm -rf "$stage"; mkdir -p "$stage/db" "$stage/modules"
 unzip -q -o -j "$zip" 'db/*.sqlite3' -d "$stage/db"
+# The backup zip stores every file with the fixed time 2026-01-01 and the databases are page-padded, so two languages'
+# files often match in size and time: rsync's quick check would keep the previous language's copy on the Mac.
+find "$stage/db" -type f -exec touch {} +
 modules=$("$here/run.sh" modules --lang "$lang" --out "$work/modules")
 [ -n "$modules" ] || { echo "ios-capture: no modules for $lang" >&2; exit 1; }
 while read -r m; do cp "$m" "$stage/modules/"; done <<<"$modules"
