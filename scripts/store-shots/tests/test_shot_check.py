@@ -93,3 +93,9 @@ def test_check_lang_writes_checks_json(tmp_path):
     results = sc.check_lang("de", work, _REPO / "store-screenshots")
     assert any(m.startswith("error") for m in results["android-play-phone/search"])
     assert json.loads((work / "de" / "checks.json").read_text()) == results
+
+
+def test_search_word_must_appear_in_the_results():
+    assert sc.check_search_results("... jumala on rakkaus ...", "rakkaus") == []
+    assert sc.check_search_results("0 verses found", "amor")[0].severity == "error"
+    assert sc.check_search_results("anything", None) == []

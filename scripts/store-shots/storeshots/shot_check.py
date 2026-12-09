@@ -121,6 +121,16 @@ def check_web_text(web_text: str, lang: str, en_content: dict, content: dict) ->
     return out
 
 
+def check_search_results(web_text: str, query: str | None) -> list[Problem]:
+    """The search shot must show results: the search word occurs in the WebView text (the Bible text of the
+    language's module contains it). A word that is not in the Bible gives an empty result page."""
+    if not query:
+        return []
+    if query.lower() not in web_text.lower():
+        return [Problem("error", "webview", f"search word {query!r} not found in the results (not in the language's Bible?)")]
+    return []
+
+
 def _cmap(font_path: Path, index: int) -> set[int]:
     if font_path.suffix.lower() == ".ttc":
         return set(TTCollection(str(font_path)).fonts[index].getBestCmap())
@@ -169,6 +179,8 @@ def check_lang(lang: str, work: Path, sub: Path, target: str | None = None) -> d
             web = png.with_suffix(".web.txt")
             if web.exists():
                 problems += check_web_text(web.read_text(), lang, en, content)
+                if png.stem == "search":
+                    problems += check_search_results(web.read_text(), content.get("search_query"))
             results[f"{tid}/{png.stem}"] = [str(p) for p in problems]
     (work / lang).mkdir(parents=True, exist_ok=True)
     (work / lang / "checks.json").write_text(json.dumps(results, indent=1, ensure_ascii=False))
