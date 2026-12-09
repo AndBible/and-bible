@@ -161,7 +161,8 @@ class Content:
         return int(self.bookmark(bid)["ref"].split("-")[0].split(".")[-1])
 
     def note_prefix(self, bid: str, n: int = 24) -> str:
-        return plain(self.bookmark(bid).get("note", ""))[:n]
+        from .capture import note_prefix
+        return note_prefix(plain(self.bookmark(bid).get("note", "")), n)
 
     def primary_label_name(self, bid: str) -> str:
         b = self.bookmark(bid)

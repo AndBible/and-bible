@@ -29,6 +29,15 @@ def _plain(note_html: str) -> str:
     return re.sub(r"\s+", " ", html.unescape(text)).strip()
 
 
+def note_prefix(plain_text: str, n: int = 24) -> str:
+    """The note's first `n` characters for matching its card line. A block boundary in the note (a list after a
+    sentence) is a space in the plain text but no space in the rendered card of a CJK note: stop at the first space
+    between two non-ASCII characters when that leaves at least 6 characters."""
+    head = plain_text[:n]
+    m = re.search(r"(?<=[^\x00-\x7f])\s(?=[^\x00-\x7f])", head)
+    return head[:m.start()] if m and m.start() >= 6 else head
+
+
 def _resolve(shot: Shot, content: dict) -> dict:
     """For bookmark actions: the verse number to tap, the note's first characters and the primary label's name,
     taken from the language's content.yaml so the drivers need no knowledge of the Bible text or UI language."""
@@ -39,7 +48,7 @@ def _resolve(shot: Shot, content: dict) -> dict:
         raise ShotError(shot.id, f"action {shot.action} names unknown bookmark {shot.action_arg!r}")
     label_id = b.get("primaryLabel") or (b.get("labels") or [None])[0]
     return {"verse": int(b["ref"].split("-")[0].split(".")[-1]),
-            "note_prefix": _plain(b.get("note", ""))[:24],
+            "note_prefix": note_prefix(_plain(b.get("note", ""))),
             "label": labels[label_id]["name"] if label_id in labels else None}
 
 

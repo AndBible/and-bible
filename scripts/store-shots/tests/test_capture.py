@@ -119,3 +119,10 @@ def test_plan_uses_translated_workspace_names_and_search_word():
     # English (no translation) keeps shots.yaml's names and query
     plan = plan_for(shots, "en", "play-phone", None, en, en)
     assert [(e["workspace"], e["action_arg"]) for e in plan["shots"]] == [("Daily reading", "love"), ("Gospel of John", None)]
+
+
+def test_note_prefix_stops_at_a_cjk_block_boundary():
+    from storeshots.capture import note_prefix
+    assert note_prefix("这段经文以三项根本属性描述神的品格： 慈爱 公平") == "这段经文以三项根本属性描述神的品格："
+    assert note_prefix("This passage describes the character of God") == "This passage describes the"[:24]
+    assert note_prefix("Gott ist 愛 und 愛") == "Gott ist 愛 und 愛"[:24]
