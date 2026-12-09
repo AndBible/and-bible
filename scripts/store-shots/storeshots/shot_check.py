@@ -1,0 +1,196 @@
+"""Automated text checks on captured shots (`run.sh check-shots --lang <lang> [--target T]`).
+
+Per shot the drivers save side files next to the raw capture: Android `<shot>.xml` (uiautomator dump) and
+`<shot>.web.txt` (the WebView's `document.body.innerText`), iOS `<shot>.tree.txt` (the app's accessibility tree,
+`app.debugDescription`). Checks (hard = error):
+- English UI text in a non-English shot: a UI node whose text equals an English string resource that differs in the
+  language (strings equal in both languages and short strings are ignored)  -> error naming the string.
+- English demo-content (note text) in the WebView text of a non-English shot -> error.
+- Clipped text: a node whose bounds leave the screen, or text ending in an ellipsis that is not a resource's own
+  -> warning.
+- Caption glyph coverage: every caption character exists in the caption font's cmap (no tofu) -> error.
+Results go to `.local/store-shots/<lang>/checks.json`."""
+from __future__ import annotations
+
+import json
+import re
+import xml.etree.ElementTree as ET
+from dataclasses import dataclass
+from functools import lru_cache
+from pathlib import Path
+
+import yaml
+from fontTools.ttLib import TTCollection, TTFont
+
+from .errors import ShotError
+from .i18n_check import Problem
+from .ui_text import _android_strings, _REPO, _android_dir
+
+# Words/names that stay English in every language (product names, module abbreviations).
+PRODUCT_NAMES = {"AndBible", "StudyPad", "Bible Study", "Strong's", "Strongs"}
+MIN_LEN = 4  # shorter English strings (Find, Menu, Gen) are too ambiguous to flag
+
+
+@lru_cache(maxsize=None)
+def english_only_strings(lang: str, repo: Path | None = None) -> frozenset[str]:
+    """English resource values that the language translates differently: seeing one in a shot means a missing
+    translation (or an untranslated resource falling back to English)."""
+    res = Path(repo or _REPO) / "app/src/main/res"
+    en = _android_strings(res / "values" / "strings.xml")
+    tr = _android_strings(res / _android_dir(lang) / "strings.xml")
+    out = set()
+    for key, value in en.items():
+        v = value.strip()
+        if len(v) < MIN_LEN or v in PRODUCT_NAMES or "%" in v or tr.get(key, v).strip() == v:
+            continue
+        out.add(v)
+    return frozenset(out)
+
+
+def _node_texts(xml: str) -> list[ET.Element]:
+    return [n for n in ET.fromstring(xml.encode()).iter("node")]
+
+
+def _bounds(n: ET.Element) -> tuple[int, int, int, int]:
+    return tuple(map(int, re.findall(r"-?\d+", n.attrib.get("bounds", "[0,0][0,0]"))))  # type: ignore[return-value]
+
+
+def check_android_dump(xml: str, lang: str, screen: tuple[int, int], repo: Path | None = None) -> list[Problem]:
+    out: list[Problem] = []
+    english = english_only_strings(lang, repo) if lang != "en" else frozenset()
+    own = set(_android_strings(Path(repo or _REPO) / "app/src/main/res" / _android_dir(lang) / "strings.xml").values())
+    for n in _node_texts(xml):
+        for attr in ("text", "content-desc"):
+            text = n.attrib.get(attr, "").strip()
+            if text and text in english:
+                out.append(Problem("error", "dump", f"English UI text {text!r} in a {lang} shot"))
+        text = n.attrib.get("text", "").strip()
+        x1, y1, x2, y2 = _bounds(n)
+        if text and x2 > x1 and y2 > y1 and (x1 < 0 or x2 > screen[0]):
+            # only horizontal overflow: text scrolled off the bottom/top of a page is normal
+            out.append(Problem("warning", "dump", f"text {text[:40]!r} leaves the screen: [{x1},{y1}][{x2},{y2}]"))
+        if text.endswith(("…", "...")) and text not in own and text not in english:
+            out.append(Problem("warning", "dump", f"possibly clipped text {text!r}"))
+    return out
+
+
+def check_ios_tree(tree: str, lang: str, repo: Path | None = None) -> list[Problem]:
+    """`app.debugDescription` lines carry `label: 'Text'`; same English-string rule as the Android dump."""
+    out: list[Problem] = []
+    if lang == "en":
+        return out
+    english = english_only_strings(lang, repo)
+    for text in re.findall(r"label: '([^']*)'", tree):
+        if text.strip() in english:
+            out.append(Problem("error", "tree", f"English UI text {text.strip()!r} in a {lang} shot"))
+    return out
+
+
+def plain_note_texts(content: dict) -> list[str]:
+    texts = []
+    for b in content.get("bookmarks", []):
+        if b.get("note"):
+            texts.append(_plain(b["note"]))
+    for pad in content.get("studypads", []):
+        for e in pad.get("entries", []):
+            if "text" in e:
+                texts.append(_plain(e["text"]))
+    return [t for t in texts if len(t) >= 20]
+
+
+def _plain(html: str) -> str:
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html)).strip()
+
+
+def check_web_text(web_text: str, lang: str, en_content: dict, content: dict) -> list[Problem]:
+    """English note/StudyPad text in the WebView text of a non-English shot (a language whose translation
+    equals the English text is excluded: nothing to tell apart)."""
+    if lang == "en":
+        return []
+    squash = lambda t: re.sub(r"\s+", " ", t)
+    page = squash(web_text)
+    own = {squash(t) for t in plain_note_texts(content)}
+    out = []
+    for text in plain_note_texts(en_content):
+        t = squash(text)
+        if t in own:
+            continue
+        # compare a stable prefix: the page may cut or reflow the end of a long note
+        if t[:40] in page:
+            out.append(Problem("error", "webview", f"English demo text in a {lang} shot: {t[:50]!r}"))
+    return out
+
+
+def _cmap(font_path: Path, index: int) -> set[int]:
+    if font_path.suffix.lower() == ".ttc":
+        return set(TTCollection(str(font_path)).fonts[index].getBestCmap())
+    return set(TTFont(str(font_path), fontNumber=0).getBestCmap())
+
+
+def check_caption_glyphs(lang: str, captions: dict[str, str], cmap: set[int] | None = None) -> list[Problem]:
+    """Every caption character exists in the caption font (tofu otherwise). `cmap` is injectable for tests."""
+    if cmap is None:
+        from .frame import font_for
+        spec = font_for(lang)
+        if not spec.path.exists():
+            raise ShotError("caption", f"font {spec.path} missing: run store-screenshots/style/fetch-fonts.sh")
+        cmap = _cmap(spec.path, spec.index)
+    out = []
+    for key, text in captions.items():
+        missing = sorted({c for c in str(text) if not c.isspace() and ord(c) not in cmap
+                          and ord(c) not in (0x200B, 0x200C, 0x200D, 0x200E, 0x200F, 0xFEFF)})
+        if missing:
+            out.append(Problem("error", f"caption {key}", f"glyphs missing in the caption font: {''.join(missing)!r}"))
+    return out
+
+
+def check_lang(lang: str, work: Path, sub: Path, target: str | None = None) -> dict:
+    """Runs every check for the raws recorded under work/<lang>; returns the JSON document written to checks.json."""
+    from .pipeline import load_captions
+    results: dict[str, list[str]] = {}
+    captions = load_captions(lang, sub)
+    results["captions"] = [str(p) for p in check_caption_glyphs(lang, captions)]
+    en = yaml.safe_load((sub / "demo-content" / "en" / "content.yaml").read_text())
+    content = yaml.safe_load((sub / "demo-content" / lang / "content.yaml").read_text())
+    for raws in sorted((work / lang).glob("android-*-raw")) + sorted((work / lang).glob("ios-*-attachments")):
+        tid = raws.name.split("-raw")[0].replace("-attachments", "")
+        if target and target not in raws.name:
+            continue
+        for png in sorted(raws.glob("*.png")):
+            problems: list[Problem] = []
+            xml = png.with_suffix(".xml")
+            if xml.exists():
+                from PIL import Image
+                with Image.open(png) as im:
+                    problems += check_android_dump(xml.read_text(), lang, im.size)
+            tree = png.with_suffix(".tree.txt")
+            if tree.exists():
+                problems += check_ios_tree(tree.read_text(), lang)
+            web = png.with_suffix(".web.txt")
+            if web.exists():
+                problems += check_web_text(web.read_text(), lang, en, content)
+            results[f"{tid}/{png.stem}"] = [str(p) for p in problems]
+    (work / lang).mkdir(parents=True, exist_ok=True)
+    (work / lang / "checks.json").write_text(json.dumps(results, indent=1, ensure_ascii=False))
+    return results
+
+
+def register(sub) -> None:
+    p = sub.add_parser("check-shots", help="text checks on a language's captured shots (dumps, WebView text, glyphs)")
+    p.add_argument("--lang", required=True)
+    p.add_argument("--target")
+    p.set_defaults(handler=cmd_check_shots)
+
+
+def cmd_check_shots(args) -> int:
+    from .pipeline import submodule_dir
+    from .state import work_root
+    results = check_lang(args.lang, work_root(), submodule_dir(), args.target)
+    errors = warnings = 0
+    for where, problems in results.items():
+        for line in problems:
+            print(f"{where}: {line}")
+            errors += line.startswith("error")
+            warnings += line.startswith("warning")
+    print(f"{args.lang}: {len(results)} items checked, {errors} errors, {warnings} warnings")
+    return 1 if errors else 0

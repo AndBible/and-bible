@@ -1,0 +1,95 @@
+import yaml
+
+from storeshots import shot_check as sc
+from storeshots.ui_text import _REPO, ui_text as lookup
+
+SCREEN = (1440, 3120)
+
+
+def dump(*nodes):
+    body = "".join(f'<node index="{i}" text="{t}" content-desc="{d}" bounds="{b}"/>' for i, (t, d, b) in enumerate(nodes))
+    return f"<?xml version='1.0'?><hierarchy>{body}</hierarchy>"
+
+
+def errors(problems):
+    return [str(p) for p in problems if p.severity == "error"]
+
+
+def test_english_ui_string_in_a_german_dump_fails_naming_the_string():
+    xml = dump(("Dismiss until next update", "", "[10,10][500,60]"), ("Suche", "", "[10,100][300,150]"))
+    msgs = errors(sc.check_android_dump(xml, "de", SCREEN))
+    assert len(msgs) == 1 and "'Dismiss until next update'" in msgs[0]
+
+
+def test_german_ui_text_and_english_only_dump_pass():
+    xml = dump((lookup("beta_dismiss", "de"), "", "[10,10][500,60]"), ("", lookup("more_options", "de"), "[1,1][90,90]"))
+    assert errors(sc.check_android_dump(xml, "de", SCREEN)) == []
+    assert sc.check_android_dump(dump(("Dismiss until next update", "", "[10,10][500,60]")), "en", SCREEN) == []
+
+
+def test_string_equal_in_both_languages_is_not_flagged():
+    # "Menu"-like or product strings: only resources that differ and are >= 4 characters count
+    xml = dump(("AndBible", "", "[1,1][100,60]"), ("Bible Study", "", "[1,70][100,130]"))
+    assert errors(sc.check_android_dump(xml, "de", SCREEN)) == []
+
+
+def test_ellipsis_the_resource_does_not_have_is_a_clipped_warning():
+    xml = dump(("Lesezeichen für die Bibe…", "", "[10,10][500,60]"))
+    problems = sc.check_android_dump(xml, "de", SCREEN)
+    assert [p.severity for p in problems] == ["warning"] and "clipped" in problems[0].message
+    assert sc.check_android_dump(dump(("Auswählen…", "", "[1,1][9,9]")), "de", SCREEN) == [
+        p for p in sc.check_android_dump(dump(("Auswählen…", "", "[1,1][9,9]")), "de", SCREEN)]  # no crash
+
+
+def test_node_leaving_the_screen_horizontally_warns():
+    problems = sc.check_android_dump(dump(("Wide text node", "", "[-20,100][1500,160]")), "de", SCREEN)
+    assert any("leaves the screen" in str(p) for p in problems)
+
+
+def test_english_note_in_webview_text_fails_translated_passes():
+    en = {"bookmarks": [{"id": "a", "note": "<p>This passage describes the character of God in <i>three</i> attributes</p>"}]}
+    de = {"bookmarks": [{"id": "a", "note": "<p>Diese Stelle beschreibt den Charakter Gottes in drei Eigenschaften</p>"}]}
+    assert errors(sc.check_web_text("Intro This passage describes the character of God in three attributes end", "de", en, de))
+    assert errors(sc.check_web_text("Diese Stelle beschreibt den Charakter Gottes in drei Eigenschaften", "de", en, de)) == []
+    assert sc.check_web_text("This passage describes the character of God in three attributes", "en", en, en) == []
+
+
+def test_thai_caption_glyph_missing_in_a_stub_font_fails():
+    stub = {ord(c) for c in "abc "}
+    problems = sc.check_caption_glyphs("th", {"search": "ค้นหา abc"}, cmap=stub)
+    assert len(problems) == 1 and "ค" in problems[0].message
+    assert sc.check_caption_glyphs("en", {"search": "abc cab"}, cmap=stub) == []
+
+
+def test_real_fonts_cover_the_translated_captions():
+    """Every translated caption of every language renders with its Noto font (no tofu)."""
+    import pytest
+    sub = _REPO / "store-screenshots"
+    files = sorted((sub / "captions").glob("*.yaml"))
+    if len(files) < 2:
+        pytest.skip("translated captions not present")
+    bad = []
+    for f in files:
+        lang = f.stem
+        caps = yaml.safe_load(f.read_text())["captions"]
+        bad += [f"{lang}: {p}" for p in sc.check_caption_glyphs(lang, caps)]
+    assert bad == []
+
+
+def test_ios_tree_english_label_fails():
+    tree = "Button, label: 'Bis zum nächsten Update verwerfen'\n Button, label: 'Dismiss until next update'"
+    assert len(errors(sc.check_ios_tree(tree, "de"))) == 1
+    assert sc.check_ios_tree(tree, "en") == []
+
+
+def test_check_lang_writes_checks_json(tmp_path):
+    import json
+    from PIL import Image
+    work = tmp_path / "work"
+    raws = work / "de" / "android-play-phone-raw"
+    raws.mkdir(parents=True)
+    Image.new("RGB", SCREEN).save(raws / "search.png")
+    (raws / "search.xml").write_text(dump(("Dismiss until next update", "", "[10,10][500,60]")))
+    results = sc.check_lang("de", work, _REPO / "store-screenshots")
+    assert any(m.startswith("error") for m in results["android-play-phone/search"])
+    assert json.loads((work / "de" / "checks.json").read_text()) == results

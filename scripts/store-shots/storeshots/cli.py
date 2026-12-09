@@ -25,6 +25,8 @@ def build_parser() -> argparse.ArgumentParser:
     i18n_check.register(sub)
     from . import ui_text
     ui_text.register(sub)
+    from . import shot_check
+    shot_check.register(sub)
     return parser
 
 
