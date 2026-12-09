@@ -133,7 +133,8 @@ def check_search_results(web_text: str, query: str | None) -> list[Problem]:
     language's module contains it). A word that is not in the Bible gives an empty result page."""
     if not query:
         return []
-    if query.lower() not in web_text.lower():
+    # once in the search field itself, so a result list needs a second occurrence
+    if web_text.lower().count(query.lower()) < 2:
         return [Problem("error", "webview", f"search word {query!r} not found in the results (not in the language's Bible?)")]
     return []
 
@@ -186,8 +187,11 @@ def check_lang(lang: str, work: Path, sub: Path, target: str | None = None) -> d
             web = png.with_suffix(".web.txt")
             if web.exists():
                 problems += check_web_text(web.read_text(), lang, en, content)
-                if png.stem == "search":
-                    problems += check_search_results(web.read_text(), content.get("search_query"))
+            if png.stem == "search" and (web.exists() or xml.exists() or tree.exists()):
+                # the results list is native (in the dump / tree) on some platforms and WebView text on others
+                text = (web.read_text() if web.exists() else "") + (xml.read_text() if xml.exists() else "") + (
+                    tree.read_text() if tree.exists() else "")
+                problems += check_search_results(text, content.get("search_query"))
             results[f"{tid}/{png.stem}"] = [str(p) for p in problems]
     (work / lang).mkdir(parents=True, exist_ok=True)
     (work / lang / "checks.json").write_text(json.dumps(results, indent=1, ensure_ascii=False))

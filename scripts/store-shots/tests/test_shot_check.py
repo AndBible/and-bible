@@ -96,7 +96,8 @@ def test_check_lang_writes_checks_json(tmp_path):
 
 
 def test_search_word_must_appear_in_the_results():
-    assert sc.check_search_results("... jumala on rakkaus ...", "rakkaus") == []
+    assert sc.check_search_results("field: rakkaus ... jumala on rakkaus ...", "rakkaus") == []
+    assert sc.check_search_results("field: rakkaus only", "rakkaus")[0].severity == "error"
     assert sc.check_search_results("0 verses found", "amor")[0].severity == "error"
     assert sc.check_search_results("anything", None) == []
 
