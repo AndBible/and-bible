@@ -53,7 +53,7 @@ def fetch(lang: str, out: Path, root: Path) -> list[Path]:
             url = module_url(repos, repo, initials)
             tmp = dest.with_name(dest.name + ".part")
             try:
-                with urllib.request.urlopen(url, timeout=300) as r:
+                with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "store-shots-fetch"}), timeout=300) as r:  # ebible.org refuses the default Python agent
                     tmp.write_bytes(r.read())
                 if not zipfile.is_zipfile(tmp):
                     raise ShotError(initials, f"{url} did not return a zip file")
