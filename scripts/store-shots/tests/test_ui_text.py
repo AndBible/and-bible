@@ -75,3 +75,10 @@ def test_plan_carries_ui_text():
     from storeshots.capture import plan_for
     plan = plan_for([], "de", "play-phone", None)
     assert plan["app_lang"] == "de" and plan["ui_text"]["menu"] == lookup("menu", "de")
+
+
+def test_creating_index_has_a_before_and_an_after_anchor():
+    from storeshots.ui_text import ui_text
+    assert ui_text("creating_index", "zh-rCN") == "为"
+    assert ui_text("creating_index_after", "zh-rCN") == "建立索引"
+    assert ui_text("creating_index_after", "en") == "…"

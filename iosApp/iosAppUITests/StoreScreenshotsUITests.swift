@@ -252,7 +252,11 @@ final class StoreScreenshotsUITests: RealAppUITestCase {
                 }
             }
             // While the index is built a progress sheet shows "Creating index..."; the search runs when it finishes.
-            let indexing = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", ui("creating_index"))).firstMatch
+            // The title is "<before>%s<after>"; a one-character <before> (Chinese) alone also matches verse text.
+            let after = ui("creating_index_after")
+            let indexing = app.staticTexts.matching(after.isEmpty
+                ? NSPredicate(format: "label BEGINSWITH %@", ui("creating_index"))
+                : NSPredicate(format: "label BEGINSWITH %@ AND label ENDSWITH %@", ui("creating_index"), after)).firstMatch
             sleep(2)
             _ = waitUntil(timeout: 300) { !indexing.exists }
             sleep(8)

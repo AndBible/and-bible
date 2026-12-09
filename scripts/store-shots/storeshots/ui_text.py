@@ -37,10 +37,13 @@ ANCHORS: dict[str, tuple[str, str]] = {
     "assign_labels_title": ("android", "assign_labels"),           # title of the label assignment sheet
     "choose_book": ("android", "choosePassageBookName"),           # title of the book chooser sheet (prefix)
     "creating_index": ("android", "creating_index_for"),           # progress sheet title, text before "%s"
+    "creating_index_after": ("android", "creating_index_for"),     # ... and the text after "%s" (a short prefix
+                                                                   # alone matches verse text, e.g. Chinese "为")
 }
 
 # Anchors whose resource is a format string: only the text before the first argument is the anchor.
 _BEFORE_ARG = {"creating_index"}
+_AFTER_ARG = {"creating_index_after"}
 
 # App resource code -> BibleView yaml file name (lang_codes.py of the update-translations skill)
 _VUE_FILE = {"iw": "he", "pt-rBR": "pt-BR", "zh-rCN": "zh-CN", "zh-rTW": "zh"}
@@ -108,6 +111,8 @@ def ui_text(anchor: str, lang: str, repo: Path | None = None) -> str:
     text = lookup(source, key, lang, repo)
     if anchor in _BEFORE_ARG:
         text = re.split(r"%(?:\d\$)?s", text)[0].strip()
+    elif anchor in _AFTER_ARG:
+        text = re.split(r"%(?:\d\$)?s", text)[-1].strip()
     return text
 
 
