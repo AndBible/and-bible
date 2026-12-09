@@ -176,11 +176,15 @@ def check_lang(lang: str, work: Path, sub: Path, target: str | None = None) -> d
     results["captions"] = [str(p) for p in check_caption_glyphs(lang, captions)]
     en = yaml.safe_load((sub / "demo-content" / "en" / "content.yaml").read_text())
     content = yaml.safe_load((sub / "demo-content" / lang / "content.yaml").read_text())
+    from .manifest import for_lang, load_manifest
+    wanted = {s.id for s in for_lang(load_manifest(sub / "shots.yaml"), lang)}
     for raws in sorted((work / lang).glob("android-*-raw")) + sorted((work / lang).glob("ios-*-attachments")):
         tid = raws.name.split("-raw")[0].replace("-attachments", "")
         if target and target not in raws.name:
             continue
         for png in sorted(raws.glob("*.png")):
+            if png.stem not in wanted:
+                continue
             problems: list[Problem] = []
             xml = png.with_suffix(".xml")
             if xml.exists():
