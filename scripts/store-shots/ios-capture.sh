@@ -1,18 +1,19 @@
 #!/usr/bin/env bash
 # Captures the App Store raws of one language on the remote Mac's simulator (ios-mac skill rules apply: one Mac
 # session at a time, scripts/mac-remote.sh takes the shared lock; this script ends with `mac-remote.sh cleanup`).
-#   scripts/store-shots/ios-capture.sh --device iphone|ipad --lang <app code, e.g. en, fi, zh-rCN> [--keep]
+#   scripts/store-shots/ios-capture.sh --device iphone|ipad --lang <app code, e.g. en, fi, zh-rCN> [--keep] [--shots id,id]
 # iphone = iPhone 16 Pro Max (6.9", 1320x2868; the 6.5" set is framed from the same raws), ipad = iPad Pro 13-inch (M4).
 # Steps: demo backup + modules (prepare-lang.sh) -> tmp/store-shots/ (synced to the Mac) -> one batch under one lock:
 # build+install the app, seed it (ios-seed.sh), run StoreScreenshotsUITests for the light shots, reseed in dark
 # appearance and run it for the dark shots -> raws from the attachments -> `storeshots record`.
 # --keep: do not run `mac-remote.sh cleanup` (when another Mac step follows at once).
 set -euo pipefail
-device="" lang="" keep=0
+device="" lang="" keep=0 only=""
 while [ $# -gt 0 ]; do case "$1" in
     --device) device="$2"; shift 2 ;;
     --lang) lang="$2"; shift 2 ;;
     --keep) keep=1; shift ;;
+    --shots) only="$2"; shift 2 ;;
     *) echo "unknown arg $1" >&2; exit 2 ;;
 esac; done
 case "$device" in
@@ -34,6 +35,11 @@ modules=$("$here/run.sh" modules --lang "$lang" --out "$work/modules")
 while read -r m; do cp "$m" "$stage/modules/"; done <<<"$modules"
 "$here/run.sh" plan --lang "$lang" --target "$target" --mode light --out "$stage/plan-light.json"
 "$here/run.sh" plan --lang "$lang" --target "$target" --mode dark --out "$stage/plan-dark.json"
+if [ -n "$only" ]; then   # re-capture only these shot ids (recorded raws of the others stay)
+    for f in "$stage/plan-light.json" "$stage/plan-dark.json"; do
+        python3 -I -c 'import json,sys; p=json.load(open(sys.argv[1])); keep=set(sys.argv[2].split(",")); p["shots"]=[s for s in p["shots"] if s["id"] in keep]; json.dump(p, open(sys.argv[1],"w"))' "$f" "$only"
+    done
+fi
 test_id="-only-testing:iosAppUITests/StoreScreenshotsUITests"
 steps=("xcode-build $device" "run bash scripts/store-shots/ios-seed.sh light" "xcode-test $device $test_id")
 if grep -q '"id"' "$stage/plan-dark.json"; then

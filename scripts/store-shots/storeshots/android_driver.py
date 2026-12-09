@@ -308,9 +308,10 @@ def perform(dev: Device, content: Content, action: str, arg: str | None) -> None
     elif action == "note":
         verse_menu(dev, content, arg)
         prefix = content.note_prefix(arg)
-        # Tap the note's first line (top left of its node): the node can span the label chips below it.
-        x1, y1, _, _ = node_bounds(dev.dump(), r"\s*" + re.escape(prefix) + ".*")
-        dev.tap(x1 + 60, y1 + 20)
+        time.sleep(1.5)  # let the popup finish its entry animation: bounds read mid-slide miss the note
+        x1, y1, x2, y2 = node_bounds(dev.dump(), r"\s*" + re.escape(prefix) + ".*")
+        # Tap well right of the note's leading edit icon (tablets: that icon opens the label dialog).
+        dev.tap(x1 + min(500, (x2 - x1) // 2), (y1 + y2) // 2)
     elif action == "label_dialog":
         verse_menu(dev, content, arg)
         name = content.primary_label_name(arg)
