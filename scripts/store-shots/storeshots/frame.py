@@ -201,6 +201,8 @@ def frame_shot(raw: Path, target: Target, caption: str, lang: str, out: Path) ->
     draw = ImageDraw.Draw(canvas)
     block = size * 1.22 * (len(lines) - 1) + size
     y = pad + (2 * max_font * 1.22 - block) / 2
+    if len(lines) > 1:
+        y -= max_font * 0.2   # keep the second line's descenders clear of the device's top edge
     draw_caption_lines(draw, lines, lang, size, box, y, _rgb(tokens["caption_ink"]), x0=margin)
 
     cfg = _frames_config(style)[target.frame]
