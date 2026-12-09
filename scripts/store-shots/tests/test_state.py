@@ -125,19 +125,19 @@ def test_cli_frame_status_promote_roundtrip(tmp_path, monkeypatch):
     sub = submodule_dir()
     shots = load_manifest(sub / "shots.yaml")
     state = RunState(tmp_path, "en")
-    for sid in ("bookmarks-labels", "map"):
+    for sid in ("bookmarks-labels", "formatted-note"):
         raw = state.raw_path("play-phone", sid)
         raw.parent.mkdir(parents=True, exist_ok=True)
         Image.new("RGB", TARGETS["play-phone"].raw_size, (200, 200, 200)).save(raw)
         state.record(sid, "play-phone", raw)
     framed, skipped = frame_platform(state, shots, load_captions("en", sub), "android")
-    assert [p.name for p in framed] == ["bookmarks-labels.jpg", "map.jpg"]
+    assert [p.name for p in framed] == ["bookmarks-labels.jpg", "formatted-note.jpg"]
     assert ("strongs-parallel", "play-phone") in skipped
     assert cli.main(["status", "--lang", "en"]) == 1
     assert cli.main(["promote", "--lang", "en", "--dest", str(tmp_path / "out")]) == 1
     assert not (tmp_path / "out").exists()
     # web-phone reuses the play-phone raw
-    framed, _ = frame_platform(state, shots, load_captions("en", sub), "web", {"map"})
+    framed, _ = frame_platform(state, shots, load_captions("en", sub), "web", {"formatted-note"})
     assert [p.parent.name for p in framed] == ["web-phone"]
 
 
