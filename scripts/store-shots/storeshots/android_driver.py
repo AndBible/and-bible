@@ -219,6 +219,13 @@ def dismiss_notices(dev: Device, xml: str) -> bool:
         dev.tap(*find_node(xml, text=UI_TEXT["close"]))
         return True
     except NodeNotFound:
+        pass
+    try:
+        # A slow start on the busy emulator can raise the system's "isn't responding" dialog (device locale English).
+        find_node(xml, text_re=r".*isn't responding")
+        dev.tap(*find_node(xml, text="Wait"))
+        return True
+    except NodeNotFound:
         return False
 
 
@@ -328,6 +335,38 @@ def verse_offset(xml: str, key_chapter: int | None, key_verse: int | None) -> in
     return 0
 
 
+IME_ID = "org.andbible.shotsime/.ShotsIme"
+
+
+def type_text(dev: Device, text: str) -> None:
+    """Types `text` into the focused field. ASCII goes through `input text`; anything else needs the helper IME
+    (scripts/store-shots/ime), which is built, installed and selected on first use and replaced by the previous
+    keyboard afterwards."""
+    if text.isascii():
+        dev.shell(f"input text {input_text_arg(text)}")
+        return
+    import shlex
+    repo = Path(__file__).resolve().parents[3]
+    apk = repo / ".local/store-shots/shotsime.apk"
+    if not apk.exists():
+        subprocess.run([str(repo / "scripts/store-shots/ime/build.sh"), str(apk)], check=True, capture_output=True,
+                       stdin=subprocess.DEVNULL)
+    if "org.andbible.shotsime" not in dev.shell("pm list packages org.andbible.shotsime"):
+        subprocess.run([str(repo / "scripts/with-container-adb.sh"), "adb", "install", "-r", str(apk)], check=True,
+                       capture_output=True, stdin=subprocess.DEVNULL)
+    previous = dev.shell("settings get secure default_input_method").strip()
+    for _ in range(10):  # the system lists a freshly installed IME with a delay
+        if "enabled" in dev.shell(f"ime enable {IME_ID}"):
+            break
+        time.sleep(1)
+    dev.shell(f"ime set {IME_ID}")
+    time.sleep(1)
+    dev.shell(f"am broadcast -a org.andbible.shotsime.TEXT -p org.andbible.shotsime --es text {shlex.quote(text)}")
+    time.sleep(1)
+    if previous and previous != "null":
+        dev.shell(f"ime set {previous}")
+
+
 def verse_menu(dev: Device, content: Content, bid: str, offset: int = 0) -> None:
     verse = content.first_verse(bid) + offset
     end = time.monotonic() + 30
@@ -400,7 +439,7 @@ def perform(dev: Device, content: Content, action: str, arg: str | None, offset:
         dev.tap_node(desc=UI_TEXT["menu"])
         dev.tap_node(text=UI_TEXT["find"])
         dev.tap_node(text=UI_TEXT["find"])
-        dev.shell(f"input text {input_text_arg(arg or 'love')}")
+        type_text(dev, arg or "love")
         dev.shell("input keyevent 66")
         time.sleep(3)
         try:
