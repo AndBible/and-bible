@@ -62,10 +62,11 @@ def _screen(*nodes):
 
 
 class FakeDevice:
-    """Plays back uiautomator dumps; each tap/swipe advances to the next screen."""
+    """Plays back uiautomator dumps; each tap/swipe advances to the next screen. With `sheet` (x1, y1, x2, y2) only
+    swipes that start inside the sheet advance (a swipe outside it scrolls the page behind, i.e. nothing)."""
 
-    def __init__(self, screens):
-        self.screens, self.i, self.actions = screens, 0, []
+    def __init__(self, screens, sheet=None):
+        self.screens, self.i, self.actions, self.sheet = screens, 0, [], sheet
 
     def dump(self):
         return self.screens[min(self.i, len(self.screens) - 1)]
@@ -76,8 +77,11 @@ class FakeDevice:
 
     def shell(self, cmd, check=True):
         if cmd.startswith("input swipe"):
-            self.actions.append(("swipe",) + tuple(int(v) for v in cmd.split()[2:6]))
-            self.i += 1
+            args = tuple(int(v) for v in cmd.split()[2:6])
+            self.actions.append(("swipe",) + args)
+            sx1, sy1, sx2, sy2 = self.sheet or (0, 0, 10 ** 6, 10 ** 6)
+            if sx1 <= args[0] <= sx2 and sy1 <= args[1] <= sy2:
+                self.i += 1
         return ""
 
     def wait_for(self, timeout=30, **keys):
@@ -169,3 +173,18 @@ def test_open_note_fails_when_the_note_body_never_shows(tmp_path, monkeypatch):
     dev = NoteDevice(card, dialog, dialog, wrong_taps=99)
     with pytest.raises(NodeNotFound, match="note view of 'b' did not open"):
         android_driver.open_note(dev, _note_content(tmp_path), "b")
+
+
+def test_switch_workspace_swipes_inside_an_off_centre_sheet(monkeypatch):
+    """A tablet's Workspaces sheet sits off-centre: a swipe at the screen centre would scroll the page behind it."""
+    from storeshots import android_driver
+    monkeypatch.setattr(android_driver.time, "sleep", lambda s: None)
+    sheet_top = _screen(("Workspaces", "", "[100,500][400,550]"), ("Psalm 33 sermon", "", "[116,600][380,660]"),
+                        ("Greek word study", "", "[116,800][380,860]"))
+    sheet_scrolled = _screen(("Gospel of John", "", "[116,700][380,760]"))
+    dev = FakeDevice([_screen(TOOLBAR), _screen(MENU), sheet_top, sheet_scrolled, _screen(TOOLBAR)],
+                     sheet=(60, 480, 460, 1000))
+    android_driver.switch_workspace(dev, "Gospel of John")
+    swipe = [a for a in dev.actions if a[0] == "swipe"][0]
+    assert 60 <= swipe[1] <= 460 and 480 <= swipe[2] <= 1000 and swipe[2] > swipe[4]
+    assert dev.actions[-1] == ("tap", 248, 730)

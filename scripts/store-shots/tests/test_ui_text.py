@@ -29,9 +29,11 @@ def test_ui_text_unescapes_android(raw, expected):
 def test_english_matches_the_drivers_old_literals():
     old = {"more_options": "More options", "workspaces_entry": "Workspaces", "beta_dismiss": "Dismiss until next update",
            "release_dismiss": "Don't show again", "close": "Close", "edit_labels": "Select or edit labels…",
-           "menu": "Menu", "find": "Find", "create_index": "Create", "bookmark_popup": "Bookmark"}
-    assert {a: lookup(a, "en") for a in ANCHORS} == old
+           "menu": "Menu", "find": "Find", "create_index": "Create", "bookmark_popup": "Bookmark",
+           "workspace_current": "%s (current)"}
+    assert {a: lookup(a, "en") for a in old} == old
     assert android_driver.UI_TEXT == old  # the driver's defaults are the English texts
+    assert lookup("creating_index", "en") == "Creating index for" and lookup("workspace_current", "en") == "%s (current)"
 
 
 def test_ui_text_bibleview_source():

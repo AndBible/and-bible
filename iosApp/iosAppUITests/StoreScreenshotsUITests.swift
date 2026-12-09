@@ -12,6 +12,8 @@ import XCTest
 final class StoreScreenshotsUITests: RealAppUITestCase {
     private struct Plan: Decodable {
         let lang: String
+        /// The app's own texts in the capture language, from its string resources (`storeshots.ui_text`).
+        let ui_text: [String: String]
         let shots: [PlanShot]
     }
 
@@ -35,11 +37,17 @@ final class StoreScreenshotsUITests: RealAppUITestCase {
             .appendingPathComponent("tmp/store-shots/plan.json")
     }
 
+    /// Anchor texts of the loaded plan; `ui("close")` is what the app shows for its Close button in this language.
+    private var uiText: [String: String] = [:]
+    private func ui(_ anchor: String) -> String { uiText[anchor] ?? "<missing ui_text \(anchor)>" }
+
     private func loadPlan() throws -> Plan {
         guard let data = try? Data(contentsOf: Self.planURL) else {
             throw XCTSkip("No store screenshot plan at \(Self.planURL.path) (only scripts/store-shots/ios-capture.sh runs this)")
         }
-        return try JSONDecoder().decode(Plan.self, from: data)
+        let plan = try JSONDecoder().decode(Plan.self, from: data)
+        uiText = plan.ui_text
+        return plan
     }
 
     private func label(_ app: XCUIApplication, _ text: String) -> XCUIElement {
@@ -91,37 +99,49 @@ final class StoreScreenshotsUITests: RealAppUITestCase {
         return true
     }
 
+    /// The Workspaces sheet's label of the active workspace: the app's "%s (current)" format filled with the name.
+    private func currentLabel(_ name: String) -> String {
+        ui("workspace_current").replacingOccurrences(of: "%1$s", with: name).replacingOccurrences(of: "%s", with: name)
+    }
+
+    /// What follows the name in `currentLabel` (for "ends with" matches).
+    private func currentSuffix() -> String {
+        let f = ui("workspace_current")
+        guard let r = f.range(of: "%s") ?? f.range(of: "%1$s") else { return f }
+        return String(f[r.upperBound...])
+    }
+
     /// Fonts, WebView layout and image decoding finish within a few seconds; there is no reliable "idle" signal.
     private func settle() { sleep(4) }
 
     /// Reading toolbar overflow "More options" -> "Workspaces…" -> the named row ("<name> (current)" when active).
     private func switchWorkspace(_ app: XCUIApplication, _ name: String) -> Bool {
-        let more = label(app, "More options")
+        let more = label(app, ui("more_options"))
         guard more.waitForExistence(timeout: 30), more.isHittable else { return false }
         more.tap()
-        let entry = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Workspaces'")).firstMatch
+        let entry = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", ui("workspaces_entry"))).firstMatch
         guard entry.waitForExistence(timeout: 20) else { return false }
         entry.tap()
-        let current = app.buttons.matching(NSPredicate(format: "label == %@", "\(name) (current)")).firstMatch
+        let current = app.buttons.matching(NSPredicate(format: "label == %@", currentLabel(name))).firstMatch
         let row = app.buttons.matching(NSPredicate(format: "label == %@", name)).firstMatch
         guard waitUntil(timeout: 20, { current.exists || row.exists }) else { return false }
         attachTree(app, "workspaces-sheet")
         if row.exists && row.isHittable {
             row.tap()
         } else {
-            let close = label(app, "Close")
+            let close = label(app, ui("close"))
             guard close.exists else { return false }
             close.tap()
         }
         // The sheet's own title disappears; a workspace's name can also appear in the content (a StudyPad title).
-        let sheetTitle = app.staticTexts.matching(NSPredicate(format: "label == 'Workspaces'")).firstMatch
+        let sheetTitle = app.staticTexts.matching(NSPredicate(format: "label == %@", ui("workspaces_entry"))).firstMatch
         return waitUntil(timeout: 20) { !sheetTitle.exists && !current.exists }
     }
 
     /// Taps the verse number of `verse` in the reading WebView (a StaticText whose label is exactly the number,
     /// below the toolbar and on screen) and waits for the verse's bookmark popup ("Bookmark" action).
     private func openVerseMenu(_ app: XCUIApplication, _ verse: Int) -> Bool {
-        let toolbarBottom = label(app, "More options").frame.maxY
+        let toolbarBottom = label(app, ui("more_options")).frame.maxY
         let screen = app.frame
         let numbers = app.webViews.staticTexts.matching(NSPredicate(format: "label == %@", String(verse)))
         guard waitUntil(timeout: 20, { numbers.count > 0 }) else { return false }
@@ -130,7 +150,7 @@ final class StoreScreenshotsUITests: RealAppUITestCase {
             if f.minY > toolbarBottom && f.maxY < screen.maxY - 40 && f.width > 0 {
                 app.coordinate(withNormalizedOffset: .zero)
                     .withOffset(CGVector(dx: f.maxX + 12, dy: f.midY)).tap()
-                return label(app, "Bookmark").waitForExistence(timeout: 15)
+                return label(app, ui("bookmark_popup")).waitForExistence(timeout: 15)
             }
         }
         return false
@@ -159,42 +179,42 @@ final class StoreScreenshotsUITests: RealAppUITestCase {
             let chip = app.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", name)).firstMatch
             guard chip.waitForExistence(timeout: 15) else { return false }
             chip.tap()
-            let edit = element(app, beginningWith: "Select or edit labels")
+            let edit = element(app, beginningWith: String(ui("edit_labels").dropLast(1)))
             guard edit.waitForExistence(timeout: 15) else { return false }
             edit.tap()
-            return waitUntil(timeout: 15) { self.label(app, "Assign labels").exists }
+            return waitUntil(timeout: 15) { self.label(app, self.ui("assign_labels_title")).exists }
         case "workspaces":
-            label(app, "More options").tap()
-            let entry = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Workspaces'")).firstMatch
+            label(app, ui("more_options")).tap()
+            let entry = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", ui("workspaces_entry"))).firstMatch
             guard entry.waitForExistence(timeout: 20) else { return false }
             entry.tap()
-            return app.buttons.matching(NSPredicate(format: "label ENDSWITH '(current)'")).firstMatch
+            return app.buttons.matching(NSPredicate(format: "label ENDSWITH %@", currentSuffix())).firstMatch
                 .waitForExistence(timeout: 20)
         case "book_chooser":
             // The toolbar's reference title ("Psalms 89:14") opens the book chooser sheet.
             let title = app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", ".*[0-9]+:[0-9]+")).firstMatch
             guard title.waitForExistence(timeout: 20) else { return false }
             title.tap()
-            return waitUntil(timeout: 20) { self.label(app, "Gen").exists }
+            return waitUntil(timeout: 20) { self.element(app, beginningWith: self.ui("choose_book")).exists }
         case "search":
-            let find = app.buttons.matching(NSPredicate(format: "label == 'Find'")).firstMatch
+            let find = app.buttons.matching(NSPredicate(format: "label == %@", ui("find"))).firstMatch
             guard find.waitForExistence(timeout: 20) else { return false }
             find.tap()
             // The search field shows "Find" as its placeholder; it is not exposed as a TextField. Since #4089 it keeps
             // focus under the first search's index prompt, so the keyboard covers the prompt: type and submit the
             // query first (Return releases the field), then accept the index; the search runs when the build ends.
-            let field = app.textFields.firstMatch.exists ? app.textFields.firstMatch : label(app, "Find")
+            let field = app.textFields.firstMatch.exists ? app.textFields.firstMatch : label(app, ui("find"))
             guard field.waitForExistence(timeout: 20) else { return false }
             field.tap()
             sleep(1)
             app.typeText((shot.action_arg ?? "love") + "\n")
-            let create = label(app, "Create")
+            let create = label(app, ui("create_index"))
             if create.waitForExistence(timeout: 10) {
                 create.tap()
                 sleep(2)
                 // XCUITest can compute the Compose sheet button's hit point as {-1, -1} and miss; tap the frame centre.
                 if create.exists {
-                    let hide = app.buttons["Hide keyboard"]
+                    let hide = app.buttons.matching(identifier: "Hide keyboard").firstMatch  // system identifier, not translated
                     if hide.exists { hide.tap(); sleep(1) }
                     create.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
                     sleep(2)
@@ -205,7 +225,7 @@ final class StoreScreenshotsUITests: RealAppUITestCase {
                 }
             }
             // While the index is built a progress sheet shows "Creating index..."; the search runs when it finishes.
-            let indexing = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Creating index'")).firstMatch
+            let indexing = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", ui("creating_index"))).firstMatch
             sleep(2)
             _ = waitUntil(timeout: 300) { !indexing.exists }
             sleep(8)

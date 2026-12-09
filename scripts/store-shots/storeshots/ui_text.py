@@ -32,7 +32,15 @@ ANCHORS: dict[str, tuple[str, str]] = {
     "find": ("android", "search"),                                 # drawer entry / search field
     "create_index": ("android", "index_create"),
     "bookmark_popup": ("bibleview", "addBookmark"),                # first action of the verse popup
+    "workspace_current": ("android", "workspace_listing_with_current"),  # "%s (current)" row of the active workspace
+    # iOS-only anchors (the XCUITest reads them from the plan too)
+    "assign_labels_title": ("android", "assign_labels"),           # title of the label assignment sheet
+    "choose_book": ("android", "choosePassageBookName"),           # title of the book chooser sheet (prefix)
+    "creating_index": ("android", "creating_index_for"),           # progress sheet title, text before "%s"
 }
+
+# Anchors whose resource is a format string: only the text before the first argument is the anchor.
+_BEFORE_ARG = {"creating_index"}
 
 # App resource code -> BibleView yaml file name (lang_codes.py of the update-translations skill)
 _VUE_FILE = {"iw": "he", "pt-rBR": "pt-BR", "zh-rCN": "zh-CN", "zh-rTW": "zh"}
@@ -97,7 +105,10 @@ def ui_text(anchor: str, lang: str, repo: Path | None = None) -> str:
     if anchor not in ANCHORS:
         raise ShotError("ui_text", f"unknown anchor {anchor!r}")
     source, key = ANCHORS[anchor]
-    return lookup(source, key, lang, repo)
+    text = lookup(source, key, lang, repo)
+    if anchor in _BEFORE_ARG:
+        text = re.split(r"%(?:\d\$)?s", text)[0].strip()
+    return text
 
 
 def all_ui_text(lang: str, repo: Path | None = None) -> dict[str, str]:

@@ -46,6 +46,7 @@ UI_TEXT = {
     "find": "Find",                            # drawer entry / search field
     "create_index": "Create",                  # index creation dialog
     "bookmark_popup": "Bookmark",              # first action of the verse popup
+    "workspace_current": "%s (current)",       # the active workspace's row in the Workspaces sheet
 }
 
 
@@ -261,6 +262,21 @@ def _screen_size(xml: str) -> tuple[int, int]:
     return x2 - x1, y2 - y1
 
 
+def sheet_swipe(xml: str) -> tuple[int, int, int]:
+    """(x, y from, y to) of an upward drag inside the Workspaces sheet: the sheet's own column (the title's centre; a
+    tablet's sheet is not centred on the screen) from the lowest row to just under the title."""
+    nodes = [n for n in ET.fromstring(xml.encode()).iter("node") if n.attrib.get("text")]
+    title = next((n for n in nodes if n.attrib["text"] == UI_TEXT["workspaces_entry"]), None)
+    if title is None:
+        w, h = _screen_size(xml)
+        return w // 2, round(h * 0.88), round(h * 0.6)
+    tx1, ty1, tx2, ty2 = map(int, re.findall(r"-?\d+", title.attrib["bounds"]))
+    bottoms = [int(re.findall(r"-?\d+", n.attrib["bounds"])[3]) for n in nodes if n is not title
+               and int(re.findall(r"-?\d+", n.attrib["bounds"])[1]) >= ty2]
+    y_from = (max(bottoms) if bottoms else ty2 + 400) - 10
+    return (tx1 + tx2) // 2, y_from, ty2 + (y_from - ty2) // 3
+
+
 def switch_workspace(dev: Device, name: str) -> None:
     """Opens the Workspaces sheet and taps `name`. A short sheet (a landscape 7" tablet shows four rows) is
     scrolled up by dragging inside its lower half until the row shows."""
@@ -277,15 +293,15 @@ def switch_workspace(dev: Device, name: str) -> None:
         except NodeNotFound:
             pass
         try:
-            find_node(xml, text=f"{name} (current)")
+            find_node(xml, text=UI_TEXT["workspace_current"].replace("%1$s", name).replace("%s", name))
             dev.tap(*find_node(xml, desc=UI_TEXT["close"]))
             time.sleep(1)
             return
         except NodeNotFound:
             pass
         if swipes < 6:
-            w, h = _screen_size(xml)
-            dev.shell(f"input swipe {w // 2} {round(h * 0.88)} {w // 2} {round(h * 0.6)} 400")
+            x, y_from, y_to = sheet_swipe(xml)
+            dev.shell(f"input swipe {x} {y_from} {x} {y_to} 400")
             swipes += 1
         time.sleep(1)
     raise NodeNotFound(f"workspace {name!r} not in the Workspaces sheet")
