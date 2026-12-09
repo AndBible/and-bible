@@ -161,6 +161,13 @@ def _cover(img: Image.Image, size: tuple[int, int]) -> Image.Image:
     return resized.crop((left, top, left + size[0], top + size[1]))
 
 
+def caption_metrics(target: Target) -> tuple[int, int, int]:
+    """(box width, max font size, min font size) of the caption on this target, in final-image pixels."""
+    W, H = target.size
+    max_font = round(min(W, H) * 0.062)
+    return W - 2 * round(W * 0.05), max_font, round(max_font * 0.62)
+
+
 SCREEN_BOTTOM_MARGIN = 0.01  # of the image height: the app's last pixel row keeps this much air
 
 
@@ -181,10 +188,8 @@ def frame_shot(raw: Path, target: Target, caption: str, lang: str, out: Path) ->
     short = min(W, H)
 
     # caption band: a fixed height for up to two lines, so the device sits at the same place
-    max_font = round(short * 0.062)
-    min_font = round(max_font * 0.62)
+    box, max_font, min_font = caption_metrics(target)
     margin = round(W * 0.05)
-    box = W - 2 * margin
     size, lines = layout_caption(caption, lang, box, max_font, min_font)
     pad = round(max_font * 0.55)
     band = round(pad + 2 * max_font * 1.22 + pad * 0.3)

@@ -21,6 +21,8 @@ def build_parser() -> argparse.ArgumentParser:
     fastlane.register(sub)
     from . import record
     record.register(sub)
+    from . import i18n_check
+    i18n_check.register(sub)
     return parser
 
 

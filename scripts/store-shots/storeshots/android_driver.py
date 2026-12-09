@@ -25,6 +25,7 @@ import shlex
 import subprocess
 import sys
 import time
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import yaml
@@ -300,18 +301,48 @@ def verse_menu(dev: Device, content: Content, bid: str) -> None:
     dev.wait_for(text=UI_TEXT["bookmark_popup"])
 
 
+def note_view_open(xml: str, prefix: str, tail: str) -> bool:
+    """True when the formatted note view shows: some node holds the note's last characters without its first ones.
+    The bookmark card's note line is ellipsized only visually, its node carries the whole text (prefix and tail in
+    one node), and the label dialog opened by a wrong tap shows neither. Whitespace is ignored."""
+    squash = lambda t: re.sub(r"\s+", "", t)
+    p, t = squash(prefix), squash(tail)
+    for n in ET.fromstring(xml.encode()).iter("node"):
+        text = squash(n.attrib.get("text", ""))
+        if t in text and p not in text:
+            return True
+    return False
+
+
+# Where in the bookmark card's note line to tap: a leading edit icon opens the label dialog on tablets, so try the
+# middle of the line first, then the left, then the right.
+NOTE_TAP_FRACTIONS = (0.4, 0.1, 0.7, 0.25)
+
+
+def open_note(dev: Device, content: Content, bid: str) -> None:
+    """verse_menu, then tap the card's note line until the formatted note view shows: a node holds its last 14 characters
+    without its first ones (see note_view_open). A wrong tap (label dialog) is closed with Back."""
+    verse_menu(dev, content, bid)
+    prefix = content.note_prefix(bid)
+    tail = plain(content.bookmark(bid).get("note", ""))[-14:]
+    for fraction in NOTE_TAP_FRACTIONS:
+        time.sleep(1.5)  # let the popup finish its entry animation: bounds read mid-slide miss the note
+        x1, y1, x2, y2 = node_bounds(dev.dump(), r"\s*" + re.escape(prefix) + ".*")
+        dev.tap(x1 + int((x2 - x1) * fraction), y1 + min(20, (y2 - y1) // 2))  # first line: the node may wrap and span the chips
+        time.sleep(2)
+        if note_view_open(dev.dump(), prefix, tail):
+            return
+        dev.shell("input keyevent 4")  # Back: closes whatever the tap opened
+    raise NodeNotFound(f"note view of {bid!r} did not open (tail {tail!r} not on screen)")
+
+
 def perform(dev: Device, content: Content, action: str, arg: str | None) -> None:
     if action == "none":
         return
     if action == "verse_menu":
         verse_menu(dev, content, arg)
     elif action == "note":
-        verse_menu(dev, content, arg)
-        prefix = content.note_prefix(arg)
-        time.sleep(1.5)  # let the popup finish its entry animation: bounds read mid-slide miss the note
-        x1, y1, x2, y2 = node_bounds(dev.dump(), r"\s*" + re.escape(prefix) + ".*")
-        # Tap well right of the note's leading edit icon (tablets: that icon opens the label dialog).
-        dev.tap(x1 + min(500, (x2 - x1) // 2), (y1 + y2) // 2)
+        open_note(dev, content, arg)
     elif action == "label_dialog":
         verse_menu(dev, content, arg)
         name = content.primary_label_name(arg)

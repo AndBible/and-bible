@@ -116,3 +116,56 @@ def test_menu_dismisses_a_late_beta_notice(monkeypatch):
     android_driver.switch_workspace(dev, "Gospel of John")
     assert dev.actions[0] == ("tap", 1285, 1010)
     assert dev.actions[1] == ("tap", 1870, 100)
+
+
+class NoteDevice(FakeDevice):
+    """Popup card -> a tap at the first fractions opens the label dialog, Back returns to the card."""
+
+    def __init__(self, card, dialog, note, wrong_taps):
+        super().__init__([card])
+        self.card, self.dialog, self.note, self.wrong, self.taps, self.state = card, dialog, note, wrong_taps, 0, "card"
+
+    def dump(self):
+        return {"card": self.card, "dialog": self.dialog, "note": self.note}[self.state]
+
+    def tap(self, x, y):
+        self.actions.append(("tap", x, y))
+        self.state = "dialog" if self.taps < self.wrong else "note"
+        self.taps += 1
+
+    def shell(self, cmd, check=True):
+        if "keyevent 4" in cmd:
+            self.actions.append(("back",))
+            self.state = "card"
+        return ""
+
+
+def _note_content(tmp_path):
+    from storeshots.android_driver import Content
+    p = tmp_path / "content.yaml"
+    p.write_text("labels: [{id: l, name: L}]\nbookmarks:\n- {id: b, ref: Jer.9.23, labels: [l],"
+                 " note: '<p>Start of the note <b>and</b> its very end.</p>'}\n")
+    return Content(p)
+
+
+def test_open_note_retries_after_label_dialog_and_checks_the_body(tmp_path, monkeypatch):
+    from storeshots import android_driver
+    monkeypatch.setattr(android_driver.time, "sleep", lambda s: None)
+    monkeypatch.setattr(android_driver, "verse_menu", lambda *a: None)
+    card = _screen(("Start of the note and its very end.", "", "[100,1000][900,1040]"))
+    dialog = _screen(("Bookmark labels", "", "[100,300][500,360]"), ("Start of the note and its very end.", "", "[100,1000][900,1040]"))
+    note = _screen(("Start of the note and", "", "[100,300][500,360]"), ("its very end.", "", "[560,300][900,360]"))
+    dev = NoteDevice(card, dialog, note, wrong_taps=2)
+    android_driver.open_note(dev, _note_content(tmp_path), "b")
+    assert [a[0] for a in dev.actions] == ["tap", "back", "tap", "back", "tap"]
+
+
+def test_open_note_fails_when_the_note_body_never_shows(tmp_path, monkeypatch):
+    from storeshots import android_driver
+    monkeypatch.setattr(android_driver.time, "sleep", lambda s: None)
+    monkeypatch.setattr(android_driver, "verse_menu", lambda *a: None)
+    card = _screen(("Start of the note and its very end.", "", "[100,1000][900,1040]"))
+    dialog = _screen(("Bookmark labels", "", "[100,300][500,360]"), ("Start of the note and its very end.", "", "[100,1000][900,1040]"))
+    dev = NoteDevice(card, dialog, dialog, wrong_taps=99)
+    with pytest.raises(NodeNotFound, match="note view of 'b' did not open"):
+        android_driver.open_note(dev, _note_content(tmp_path), "b")
