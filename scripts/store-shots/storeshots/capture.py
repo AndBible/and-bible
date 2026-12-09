@@ -14,7 +14,7 @@ from pathlib import Path
 
 from .errors import ShotError
 from .locales import locale_for
-from .manifest import Shot, load_manifest
+from .manifest import Shot, for_lang, load_manifest
 from .state import RunState, work_root
 from .targets import TARGETS
 from .validate import validate_raw
@@ -131,7 +131,7 @@ def cmd_plan(args) -> int:
     content = yaml.safe_load(content_path.read_text()) if content_path.exists() else None
     en_path = submodule_dir() / "demo-content" / "en" / "content.yaml"
     en_content = yaml.safe_load(en_path.read_text()) if en_path.exists() else None
-    plan = plan_for(_manifest(), args.lang, args.target, night, content, en_content)
+    plan = plan_for(for_lang(_manifest(), args.lang), args.lang, args.target, night, content, en_content)
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(plan, indent=1, ensure_ascii=False))
@@ -141,7 +141,7 @@ def cmd_plan(args) -> int:
 
 def cmd_record(args) -> int:
     state = RunState(work_root(), args.lang)
-    got = import_raws(state, _manifest(), args.target, Path(args.dir), args.also or [])
+    got = import_raws(state, for_lang(_manifest(), args.lang), args.target, Path(args.dir), args.also or [])
     print(f"recorded {len(got)} raws for {args.target}: {', '.join(got)}")
     return 0
 

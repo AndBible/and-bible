@@ -7,7 +7,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-from .manifest import Shot, load_manifest
+from .manifest import Shot, for_lang, load_manifest
 from .state import RunState, work_root as default_work_root
 from .targets import PLATFORM_PREFIX, TARGETS
 
@@ -100,7 +100,7 @@ def contact_sheet(lang: str, out: Path, work_root: Path | None = None, targets: 
     if shots is None:
         from .pipeline import submodule_dir
         shots = load_manifest(submodule_dir() / "shots.yaml")
-    tiles = contact_tiles(lang, Path(work_root) if work_root else default_work_root(), shots, targets)
+    tiles = contact_tiles(lang, Path(work_root) if work_root else default_work_root(), for_lang(shots, lang), targets)
     return [_render(t, Path(out) / f"contact-{platform}.jpg") for platform, t in tiles.items() if t]
 
 

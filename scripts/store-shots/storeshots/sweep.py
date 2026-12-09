@@ -13,7 +13,7 @@ from zoneinfo import ZoneInfo
 
 from .errors import ShotError
 from .locales import ANDROID_LOCALES, IOS_LOCALES, locale_for
-from .manifest import Shot
+from .manifest import Shot, for_lang
 from .state import RunState
 from .targets import TARGETS
 
@@ -74,7 +74,7 @@ def plan_batches(langs: list[str], targets: list[str], state_root: Path, shots: 
             state = RunState(state_root, lang)
             bad = _failed(state_root, lang)
             pending = []
-            for s in shots:
+            for s in for_lang(shots, lang):
                 if target not in s.targets or (only and s.id not in only):
                     continue
                 recorded = state.recorded(s.id, target) is not None

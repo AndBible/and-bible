@@ -110,3 +110,11 @@ def test_every_caption_exists_and_is_short():
     for s in shots:
         assert s.caption_key in captions, s.id
         assert 0 < len(captions[s.caption_key]) <= 40, s.id
+
+
+def test_for_lang_drops_skipped_shots():
+    from storeshots.manifest import Shot, for_lang
+    a = Shot("a", "a", "none", None, False, ["play-phone"], "a")
+    b = Shot("b", "b", "search", "love", False, ["play-phone"], "b", ("ja",))
+    assert [s.id for s in for_lang([a, b], "ja")] == ["a"]
+    assert [s.id for s in for_lang([a, b], "de")] == ["a", "b"]

@@ -9,7 +9,7 @@ import yaml
 from . import frame
 from .errors import ShotError
 from .locales import locale_for
-from .manifest import load_manifest
+from .manifest import for_lang, load_manifest
 from .state import RunState, repo_root, work_root
 from .targets import PLATFORM_PREFIX, TARGETS, platform_targets
 from .validate import validate_final
@@ -51,7 +51,7 @@ def frame_platform(state: RunState, shots, captions: dict[str, str], platform: s
 
 def cmd_frame(args) -> int:
     sub = submodule_dir()
-    shots = load_manifest(sub / "shots.yaml")
+    shots = for_lang(load_manifest(sub / "shots.yaml"), args.lang)
     state = RunState(work_root(), args.lang)
     only = set(args.shots.split(",")) if args.shots else None
     framed, skipped = frame_platform(state, shots, load_captions(args.lang, sub), args.platform, only)
@@ -103,7 +103,7 @@ def status_all(state_root: Path, shots, root: Path, limit_mib: float = BUDGET_MI
         bad = _failed(state_root, loc.app)
         cells = []
         for c in cols:
-            used = [s for s in shots if c in s.targets]
+            used = [s for s in for_lang(shots, loc.app) if c in s.targets]
             if (c.startswith("ios-") and not loc.appstore) or (c.startswith("play-") and not loc.play):
                 cells.append(f"{'-':>13}")
                 continue
@@ -124,7 +124,7 @@ def cmd_status(args) -> int:
         return 0 if ok else 1
     if not args.lang:
         raise ShotError("status", "--lang or --all required")
-    shots = load_manifest(sub / "shots.yaml")
+    shots = for_lang(load_manifest(sub / "shots.yaml"), args.lang)
     state = RunState(work_root(), args.lang)
     complete = True
     for tid, used in state.jobs(shots).items():
@@ -141,7 +141,7 @@ def cmd_status(args) -> int:
 
 def cmd_promote(args) -> int:
     sub = submodule_dir()
-    shots = load_manifest(sub / "shots.yaml")
+    shots = for_lang(load_manifest(sub / "shots.yaml"), args.lang)
     state = RunState(work_root(), args.lang)
     dest = Path(args.dest) if args.dest else (sub / "review" / args.lang if args.review else sub)
     if not state.promote(shots, dest, frozenset(args.skip_target or [])):
