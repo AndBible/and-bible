@@ -59,7 +59,9 @@ final class StoreScreenshotsUITests: RealAppUITestCase {
 
     private func launchStore(_ lang: String) -> XCUIApplication {
         let locale = lang.replacingOccurrences(of: "-", with: "_")
-        return launch(["-AppleLanguages", "(\(lang))", "-AppleLocale", locale, "-locale_pref", lang,
+        // iOS resolves a bare zh-CN / zh-TW to the traditional bundle: name the script.
+        let appleLang = ["zh-CN": "zh-Hans", "zh-TW": "zh-Hant"][lang] ?? lang
+        return launch(["-AppleLanguages", "(\(appleLang))", "-AppleLocale", locale, "-locale_pref", lang,
                        "-UIAnimationDragCoefficient", "1"])
     }
 
