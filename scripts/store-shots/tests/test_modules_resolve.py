@@ -63,3 +63,7 @@ def test_entries_from_table_skip_fallback_rows():
     entries = mr.entries_from_table(md)
     assert list(entries) == ["de"] and entries["de"]["slots"] == {"NASB": "GerSch", "BSB": "GerSch"}
     assert entries["de"]["modules"][0] == {"initials": "GerSch", "repo": "CrossWire"}
+
+
+def test_resolved_content_drops_the_plan_only_search_word():
+    assert "search_query" not in mr.resolve_content({**CONTENT, "search_query": "amor"}, {"slots": {}, "english_books": []})

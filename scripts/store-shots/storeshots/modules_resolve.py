@@ -50,6 +50,7 @@ def resolve_content(content: dict, entry: dict) -> dict:
     """The content with each window's slot module replaced by the language's Bible, except in windows whose key is
     in one of the entry's english_books (they stay English NASB)."""
     out = yaml.safe_load(yaml.safe_dump(content))  # deep copy
+    out.pop("search_query", None)  # plan-only key: the backup generator's schema is strict
     for ws in out.get("workspaces", []):
         for w in ws.get("windows", []):
             doc = w.get("document")
