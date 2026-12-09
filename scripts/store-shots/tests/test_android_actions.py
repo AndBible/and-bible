@@ -188,3 +188,30 @@ def test_switch_workspace_swipes_inside_an_off_centre_sheet(monkeypatch):
     swipe = [a for a in dev.actions if a[0] == "swipe"][0]
     assert 60 <= swipe[1] <= 460 and 480 <= swipe[2] <= 1000 and swipe[2] > swipe[4]
     assert dev.actions[-1] == ("tap", 248, 730)
+
+
+def test_parse_cdp_eval_ignores_the_console_backlog():
+    from storeshots.android_driver import parse_cdp_eval
+    out = '[log] index.html loaded\n[log] BibleView mounted\n=> "Psalm 89\\nGott ist Liebe"\n'
+    assert parse_cdp_eval(out) == "Psalm 89\nGott ist Liebe"
+    assert parse_cdp_eval("[log] nothing\n") == ""
+
+
+def test_verse_offset_from_the_toolbar_reference():
+    from storeshots.android_driver import verse_offset
+    xml = _screen(("Jeremia 9:22", "", "[100,100][400,150]"), ("22", "", "[10,300][40,330]"))
+    assert verse_offset(xml, 9, 23) == -1          # Schlachter numbers KJV Jer 9:23 as 9:22
+    assert verse_offset(_screen(("Jeremiah 9:23", "", "[1,1][2,2]")), 9, 23) == 0
+    assert verse_offset(_screen(("Jeremia 10:1", "", "[1,1][2,2]")), 9, 23) == 0   # other chapter: unknown, no shift
+    assert verse_offset(xml, None, None) == 0
+
+
+def test_plan_carries_the_workspace_key_for_verse_numbering():
+    from storeshots.capture import plan_for
+    from storeshots.manifest import Shot
+    content = {"workspaces": [{"name": "Charakter", "windows": [{"document": "NASB", "key": "Jer.9.23"}]}]}
+    shots = [Shot("a", "Charakter", "verse_menu", "x", False, ["play-phone"], "a")]
+    entry = plan_for(shots, "de", "play-phone", None, None)["shots"][0]
+    assert "key_chapter" not in entry
+    from storeshots.capture import workspace_key
+    assert workspace_key("Charakter", content) == (9, 23) and workspace_key("Other", content) is None

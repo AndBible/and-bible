@@ -36,7 +36,7 @@ plan=$("$here/run.sh" sweep-plan "${plan_args[@]}") || exit 1
 log="$work/sweep-android.log"
 echo "sweep-android: $(printf '%s\n' "$plan" | wc -l) batches, log $log"
 rc_all=0
-while IFS=$'\t' read -r target lang shots; do
+while IFS=$'\t' read -r target lang shots <&3; do
     if [ -e "$work/STOP" ] || { [ -n "$deadline" ] && [ "$(date +%s)" -ge "$deadline" ]; }; then
         echo "sweep-android: stopping before $target $lang (until/STOP); resume by running again"; break
     fi
@@ -45,6 +45,6 @@ while IFS=$'\t' read -r target lang shots; do
         || { echo "capture incomplete: $target $lang" | tee -a "$log"; rc_all=1; }
     "$here/run.sh" check-shots --lang "$lang" --target "$target" 2>&1 | tail -n 20 | tee -a "$log"
     "$here/run.sh" frame --lang "$lang" --platform android >>"$log" 2>&1 || { echo "frame failed: $lang" | tee -a "$log"; rc_all=1; }
-done <<<"$plan"
+done 3<<<"$plan"   # fd 3: the commands inside must not eat the plan from stdin
 "$here/run.sh" status --all | tail -n 4
 exit "$rc_all"

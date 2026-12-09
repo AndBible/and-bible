@@ -42,13 +42,13 @@ for lang in "${order[@]}"; do
     fi
     count=$((count + 1))
     if [ $((count % 4)) -eq 1 ] && [ "$count" -gt 1 ]; then "$repo/scripts/mac-remote.sh" cleanup >/dev/null 2>&1 || true; fi
-    while IFS=$'\t' read -r target l shots; do
+    while IFS=$'\t' read -r target l shots <&3; do
         [ "$l" = "$lang" ] || continue
         device=iphone; [ "$target" = ios-ipad-13 ] && device=ipad
         echo "== $device $lang ($shots)" | tee -a "$log"
         "$here/ios-capture.sh" --device "$device" --lang "$lang" --shots "$shots" --keep >>"$log" 2>&1 \
             || { echo "capture incomplete: $device $lang" | tee -a "$log"; rc_all=1; }
-    done <<<"$plan"
+    done 3<<<"$plan"   # fd 3: ios-capture/ssh must not eat the plan from stdin
     "$here/run.sh" check-shots --lang "$lang" 2>&1 | tail -n 20 | tee -a "$log"
     "$here/run.sh" frame --lang "$lang" --platform ios >>"$log" 2>&1 || { echo "frame failed: $lang" | tee -a "$log"; rc_all=1; }
 done

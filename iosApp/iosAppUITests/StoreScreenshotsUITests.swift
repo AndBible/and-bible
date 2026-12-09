@@ -28,6 +28,9 @@ final class StoreScreenshotsUITests: RealAppUITestCase {
         let verse: Int?
         let note_prefix: String?
         let label: String?
+        /// The workspace's first window key (KJV numbering) for `verseOffset`.
+        let key_chapter: Int?
+        let key_verse: Int?
     }
 
     /// `<repo>/tmp/store-shots/plan.json`, found from this source file's path (the simulator runner reads host paths).
@@ -156,6 +159,24 @@ final class StoreScreenshotsUITests: RealAppUITestCase {
         return false
     }
 
+    /// How far the language's Bible numbers verses from the KJV numbering of content.yaml: the toolbar shows the
+    /// reference of the workspace's key (Schlachter shows Jeremiah 9:22 for KJV 9:23: offset -1).
+    private func verseOffset(_ app: XCUIApplication, _ shot: PlanShot) -> Int {
+        guard let chapter = shot.key_chapter, let verse = shot.key_verse,
+              let regex = try? NSRegularExpression(pattern: "(\\d+):(\\d+)$") else { return 0 }
+        let titles = app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", ".*[0-9]+:[0-9]+"))
+        for title in titles.allElementsBoundByIndex {
+            let text = title.label
+            let range = NSRange(text.startIndex..., in: text)
+            if let m = regex.firstMatch(in: text, range: range),
+               let c = Range(m.range(at: 1), in: text).flatMap({ Int(text[$0]) }), c == chapter,
+               let v = Range(m.range(at: 2), in: text).flatMap({ Int(text[$0]) }) {
+                return v - verse
+            }
+        }
+        return 0
+    }
+
     private func element(_ app: XCUIApplication, beginningWith prefix: String) -> XCUIElement {
         app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", prefix)).firstMatch
     }
@@ -165,9 +186,9 @@ final class StoreScreenshotsUITests: RealAppUITestCase {
         case "none":
             return true
         case "verse_menu":
-            return openVerseMenu(app, shot.verse ?? 1)
+            return openVerseMenu(app, (shot.verse ?? 1) + verseOffset(app, shot))
         case "note":
-            guard openVerseMenu(app, shot.verse ?? 1), let prefix = shot.note_prefix else { return false }
+            guard openVerseMenu(app, (shot.verse ?? 1) + verseOffset(app, shot)), let prefix = shot.note_prefix else { return false }
             // The card's note line opens the note view; tap its first line (the element can span the label chips).
             let note = app.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", prefix)).firstMatch
             guard note.waitForExistence(timeout: 15) else { return false }
@@ -175,7 +196,7 @@ final class StoreScreenshotsUITests: RealAppUITestCase {
             app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: f.minX + 20, dy: f.minY + 8)).tap()
             return true
         case "label_dialog":
-            guard openVerseMenu(app, shot.verse ?? 1), let name = shot.label else { return false }
+            guard openVerseMenu(app, (shot.verse ?? 1) + verseOffset(app, shot)), let name = shot.label else { return false }
             let chip = app.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", name)).firstMatch
             guard chip.waitForExistence(timeout: 15) else { return false }
             chip.tap()

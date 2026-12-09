@@ -43,6 +43,20 @@ def _resolve(shot: Shot, content: dict) -> dict:
             "label": labels[label_id]["name"] if label_id in labels else None}
 
 
+def workspace_key(workspace_name: str, content: dict | None) -> tuple[int, int] | None:
+    """(chapter, verse) of the first window's key of the workspace in content.yaml (KJV numbering), for the drivers
+    to learn how the language's Bible numbers verses: they compare it with the reference the toolbar shows."""
+    if content is None:
+        return None
+    for ws in content.get("workspaces", []):
+        if ws["name"] == workspace_name:
+            for w in ws.get("windows", []):
+                parts = str(w.get("key", "")).split(".")
+                if len(parts) >= 3 and parts[1].isdigit() and parts[2].isdigit():
+                    return int(parts[1]), int(parts[2])
+    return None
+
+
 def localized_workspace(name: str, content: dict | None, en_content: dict | None) -> str:
     """shots.yaml names workspaces in English; a translated content.yaml may rename them. The workspace is the
     one at the same position in the language's file as the English name has in the English file."""
@@ -70,6 +84,9 @@ def plan_for(shots: list[Shot], lang: str, target_id: str, night: bool | None, c
             arg = content["search_query"]  # the word for the English query, in the language's Bible
         entry = {"id": s.id, "workspace": localized_workspace(s.workspace, content, en_content),
                  "action": s.action, "action_arg": arg, "night": s.night}
+        key = workspace_key(entry["workspace"], content)
+        if key:
+            entry["key_chapter"], entry["key_verse"] = key
         if content is not None and s.action in BOOKMARK_ACTIONS:
             entry.update(_resolve(s, content))
         out.append(entry)

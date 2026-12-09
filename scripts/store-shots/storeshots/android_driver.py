@@ -307,8 +307,21 @@ def switch_workspace(dev: Device, name: str) -> None:
     raise NodeNotFound(f"workspace {name!r} not in the Workspaces sheet")
 
 
-def verse_menu(dev: Device, content: Content, bid: str) -> None:
-    verse = content.first_verse(bid)
+def verse_offset(xml: str, key_chapter: int | None, key_verse: int | None) -> int:
+    """How far the language's Bible numbers verses from the KJV numbering the content uses: the toolbar shows the
+    reference of the workspace's key (e.g. Schlachter shows Jeremiah 9:22 for KJV 9:23: offset -1). 0 when the
+    chapter differs or nothing shows."""
+    if key_chapter is None or key_verse is None:
+        return 0
+    for n in ET.fromstring(xml.encode()).iter("node"):
+        m = re.fullmatch(r".*?(\d+):(\d+)", n.attrib.get("text", ""))
+        if m and int(m.group(1)) == key_chapter:
+            return int(m.group(2)) - key_verse
+    return 0
+
+
+def verse_menu(dev: Device, content: Content, bid: str, offset: int = 0) -> None:
+    verse = content.first_verse(bid) + offset
     end = time.monotonic() + 30
     while True:
         try:
@@ -339,10 +352,10 @@ def note_view_open(xml: str, prefix: str, tail: str) -> bool:
 NOTE_TAP_FRACTIONS = (0.4, 0.1, 0.7, 0.25)
 
 
-def open_note(dev: Device, content: Content, bid: str) -> None:
+def open_note(dev: Device, content: Content, bid: str, offset: int = 0) -> None:
     """verse_menu, then tap the card's note line until the formatted note view shows: a node holds its last 14 characters
     without its first ones (see note_view_open). A wrong tap (label dialog) is closed with Back."""
-    verse_menu(dev, content, bid)
+    verse_menu(dev, content, bid, offset)
     prefix = content.note_prefix(bid)
     tail = plain(content.bookmark(bid).get("note", ""))[-14:]
     for fraction in NOTE_TAP_FRACTIONS:
@@ -356,15 +369,15 @@ def open_note(dev: Device, content: Content, bid: str) -> None:
     raise NodeNotFound(f"note view of {bid!r} did not open (tail {tail!r} not on screen)")
 
 
-def perform(dev: Device, content: Content, action: str, arg: str | None) -> None:
+def perform(dev: Device, content: Content, action: str, arg: str | None, offset: int = 0) -> None:
     if action == "none":
         return
     if action == "verse_menu":
-        verse_menu(dev, content, arg)
+        verse_menu(dev, content, arg, offset)
     elif action == "note":
-        open_note(dev, content, arg)
+        open_note(dev, content, arg, offset)
     elif action == "label_dialog":
-        verse_menu(dev, content, arg)
+        verse_menu(dev, content, arg, offset)
         name = content.primary_label_name(arg)
         dev.tap_node(text_re=r"\s*" + re.escape(name) + r"\s*")
         dev.tap_node(text_re=r"\s*" + re.escape(UI_TEXT["edit_labels"]) + r"\s*")
@@ -399,14 +412,39 @@ def save_side_files(dev: Device, png: Path) -> None:
     except Exception as e:  # noqa: BLE001
         print(f"android: no dump for {png.stem}: {e}", file=sys.stderr, flush=True)
     try:
-        js = ("document.body.innerText")
-        out = subprocess.run([str(dev.repo / "scripts/with-container-adb.sh"), str(dev.repo / "scripts/webview-cdp.sh"),
-                              dev.pkg, "eval", js], capture_output=True, text=True, timeout=60,
-                             stdin=subprocess.DEVNULL)
-        if out.returncode == 0 and out.stdout.strip():
-            png.with_suffix(".web.txt").write_text(out.stdout)
+        text = webview_texts(dev)
+        if text.strip():
+            png.with_suffix(".web.txt").write_text(text)
     except Exception as e:  # noqa: BLE001
         print(f"android: no WebView text for {png.stem}: {e}", file=sys.stderr, flush=True)
+
+
+def parse_cdp_eval(stdout: str) -> str:
+    """The value of `webview-cdp.sh ... eval`: the console backlog lines come first, the result is the line
+    `=> "<json string>"`."""
+    import json
+    for line in reversed(stdout.splitlines()):
+        if line.startswith("=> "):
+            value = json.loads(line[3:])
+            return value if isinstance(value, str) else ""
+    return ""
+
+
+def webview_texts(dev: Device) -> str:
+    """Visible text of every BibleView page (one WebView per window; the search results are another page than the
+    reading text): `document.body.innerText` of each, joined."""
+    import json
+    cdp = [str(dev.repo / "scripts/with-container-adb.sh"), str(dev.repo / "scripts/webview-cdp.sh"), dev.pkg]
+    run = lambda *a: subprocess.run([*cdp, *a], capture_output=True, text=True, timeout=60, stdin=subprocess.DEVNULL)
+    listing = run("list")
+    start = listing.stdout.find("[")
+    pages = [t for t in json.loads(listing.stdout[start:]) if t.get("type") == "page"] if start >= 0 else []
+    texts = []
+    for page in pages:
+        out = run("eval", "document.body.innerText", "--target", page["title"] or page["url"])
+        if out.returncode == 0:
+            texts.append(parse_cdp_eval(out.stdout))
+    return "\n".join(t for t in texts if t)
 
 
 def run_plan(repo: Path, plan: dict, content_path: Path, demo_zip: Path, out_dir: Path, landscape: bool,
@@ -430,7 +468,10 @@ def run_plan(repo: Path, plan: dict, content_path: Path, demo_zip: Path, out_dir
                     open_app(dev)
                     switch_workspace(dev, s["workspace"])
                     time.sleep(settle)
-                    perform(dev, content, s["action"], s["action_arg"])
+                    offset = verse_offset(dev.dump(), s.get("key_chapter"), s.get("key_verse"))
+                    if offset:
+                        print(f"android: {s['id']}: verse numbers are shifted by {offset:+d} in this Bible", flush=True)
+                    perform(dev, content, s["action"], s["action_arg"], offset)
                     time.sleep(settle)
                     dev.screencap(out_dir / f"{s['id']}.png")
                     save_side_files(dev, out_dir / f"{s['id']}.png")
