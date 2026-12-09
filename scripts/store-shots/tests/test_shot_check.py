@@ -99,3 +99,12 @@ def test_search_word_must_appear_in_the_results():
     assert sc.check_search_results("... jumala on rakkaus ...", "rakkaus") == []
     assert sc.check_search_results("0 verses found", "amor")[0].severity == "error"
     assert sc.check_search_results("anything", None) == []
+
+
+def test_ios_tree_ignores_webview_content_but_checks_native_labels():
+    tree = ("      Button, 0x1, {{0.0, 62.0}, {48.0, 56.0}}, label: 'Dismiss until next update'\n"
+            "        WebView, 0x2, {{0.0, 118.0}, {440.0, 276.7}}\n"
+            "          WebView, 0x3, {{0.0, 118.0}, {440.0, 276.7}}\n"
+            "            StaticText, 0x4, {{0.0, 1.0}, {4.0, 5.0}}, label: 'Dismiss until next update'\n"
+            "      Button, 0x5, {{0.0, 62.0}, {48.0, 56.0}}, label: 'Dismiss until next update'\n")
+    assert len(errors(sc.check_ios_tree(tree, "de"))) == 2   # the two native ones, not the WebView child

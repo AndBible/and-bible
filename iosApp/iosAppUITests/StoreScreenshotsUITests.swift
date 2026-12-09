@@ -197,7 +197,11 @@ final class StoreScreenshotsUITests: RealAppUITestCase {
             return true
         case "label_dialog":
             guard openVerseMenu(app, (shot.verse ?? 1) + verseOffset(app, shot)), let name = shot.label else { return false }
-            let chip = app.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", name)).firstMatch
+            // The chip's text is exactly the label name; a note can contain the name inside a longer sentence
+            // (Finnish "Jumalan luonne" in "Jumalan luonnetta"), so look for the exact label first.
+            let exact = app.webViews.staticTexts.matching(NSPredicate(format: "label == %@", name)).firstMatch
+            let chip = exact.exists ? exact
+                : app.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", name)).firstMatch
             guard chip.waitForExistence(timeout: 15) else { return false }
             chip.tap()
             let edit = element(app, beginningWith: String(ui("edit_labels").dropLast(1)))

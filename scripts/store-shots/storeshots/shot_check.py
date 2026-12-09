@@ -75,14 +75,21 @@ def check_android_dump(xml: str, lang: str, screen: tuple[int, int], repo: Path 
 
 
 def check_ios_tree(tree: str, lang: str, repo: Path | None = None) -> list[Problem]:
-    """`app.debugDescription` lines carry `label: 'Text'`; same English-string rule as the Android dump."""
+    """`app.debugDescription` lines carry `label: 'Text'`; same English-string rule as the Android dump, but the
+    descendants of a WebView are skipped (they are the Bible text and notes: KJV words like 'Light' are content)."""
     out: list[Problem] = []
     if lang == "en":
         return out
     english = english_only_strings(lang, repo)
-    for text in re.findall(r"label: '([^']*)'", tree):
-        if text.strip() in english:
-            out.append(Problem("error", "tree", f"English UI text {text.strip()!r} in a {lang} shot"))
+    web_indent: int | None = None
+    for line in tree.splitlines():
+        indent = len(line) - len(line.lstrip(" "))
+        if web_indent is not None and indent > web_indent:
+            continue
+        web_indent = indent if line.lstrip(" →").startswith("WebView") else None
+        m = re.search(r"label: '([^']*)'", line)
+        if m and m.group(1).strip() in english:
+            out.append(Problem("error", "tree", f"English UI text {m.group(1).strip()!r} in a {lang} shot"))
     return out
 
 
