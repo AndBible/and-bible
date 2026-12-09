@@ -226,7 +226,7 @@ def test_verse_number_inside_the_verse_text_node():
     saved = dict(android_driver.UI_TEXT)
     android_driver.UI_TEXT["more_options"] = "Lisää vaihtoehtoja"
     try:
-        assert verse_number_node(xml, 23) == (96, 658)
+        assert verse_number_node(xml, 23) == (126, 960)
         with pytest.raises(NodeNotFound):
             verse_number_node(xml, 5)
     finally:

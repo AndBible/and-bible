@@ -185,14 +185,14 @@ def verse_number_node(xml: str, verse: int) -> tuple[int, int]:
             x, y = _centre(n.attrib["bounds"])
             if len(nxt.strip()) >= 2 and y > toolbar:
                 return x + 30, y
-    # Some Bibles' verses come as one node whose text starts with the number ("23vaan joka ..."): tap the first
-    # line's left edge, where the number is drawn.
+    # Some Bibles' verses come as one node whose text starts with the number ("23vaan joka ..."). The verse may start
+    # mid-line, so tap the node's last line, which holds only this verse's text.
     for n in nodes:
         m = re.match(r"(\d+)\s*\D", n.attrib.get("text", ""))
         if m and int(m.group(1)) == verse:
             left, top, _right, bottom = map(int, re.findall(r"-?\d+", n.attrib["bounds"]))
             if top > toolbar and bottom > top:
-                return left + 30, top + 30
+                return left + 60, bottom - 35
     raise NodeNotFound(f"verse number {verse}")
 
 
@@ -297,7 +297,8 @@ def switch_workspace(dev: Device, name: str) -> None:
     scrolled up by dragging inside its lower half until the row shows."""
     open_options_menu(dev)
     dev.tap_node(text_re=workspaces_entry_re())
-    end = time.monotonic() + 30
+    time.sleep(2)  # the sheet's rows load a moment after it opens
+    end = time.monotonic() + 45
     swipes = 0
     while time.monotonic() < end:
         xml = dev.dump()
@@ -314,6 +315,15 @@ def switch_workspace(dev: Device, name: str) -> None:
             return
         except NodeNotFound:
             pass
+        if not any(n.attrib.get("text") == UI_TEXT["workspaces_entry"] for n in ET.fromstring(xml.encode()).iter("node")):
+            # No sheet on screen (it did not open, or a swipe dismissed it): open it again instead of swiping.
+            try:
+                open_options_menu(dev, timeout=10)
+                dev.tap_node(text_re=workspaces_entry_re())
+            except NodeNotFound:
+                pass
+            time.sleep(2)
+            continue
         if swipes < 6:
             x, y_from, y_to = sheet_swipe(xml)
             dev.shell(f"input swipe {x} {y_from} {x} {y_to} 400")
