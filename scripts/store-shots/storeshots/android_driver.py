@@ -391,6 +391,24 @@ def perform(dev: Device, content: Content, action: str, arg: str | None) -> None
         raise ValueError(f"unknown action {action}")
 
 
+def save_side_files(dev: Device, png: Path) -> None:
+    """`<shot>.xml` (uiautomator dump) and `<shot>.web.txt` (every WebView's visible text) next to the raw, for
+    `check-shots`. Best effort: a missing side file only means that check is skipped."""
+    try:
+        png.with_suffix(".xml").write_text(dev.dump())
+    except Exception as e:  # noqa: BLE001
+        print(f"android: no dump for {png.stem}: {e}", file=sys.stderr, flush=True)
+    try:
+        js = ("document.body.innerText")
+        out = subprocess.run([str(dev.repo / "scripts/with-container-adb.sh"), str(dev.repo / "scripts/webview-cdp.sh"),
+                              dev.pkg, "eval", js], capture_output=True, text=True, timeout=60,
+                             stdin=subprocess.DEVNULL)
+        if out.returncode == 0 and out.stdout.strip():
+            png.with_suffix(".web.txt").write_text(out.stdout)
+    except Exception as e:  # noqa: BLE001
+        print(f"android: no WebView text for {png.stem}: {e}", file=sys.stderr, flush=True)
+
+
 def run_plan(repo: Path, plan: dict, content_path: Path, demo_zip: Path, out_dir: Path, landscape: bool,
              settle: float = 5.0) -> list[str]:
     dev = Device(repo)
@@ -415,6 +433,7 @@ def run_plan(repo: Path, plan: dict, content_path: Path, demo_zip: Path, out_dir
                     perform(dev, content, s["action"], s["action_arg"])
                     time.sleep(settle)
                     dev.screencap(out_dir / f"{s['id']}.png")
+                    save_side_files(dev, out_dir / f"{s['id']}.png")
                     done.append(s["id"])
                     print(f"android: {s['id']}", flush=True)
                 except Exception as e:  # noqa: BLE001 - record and continue; the set stays incomplete

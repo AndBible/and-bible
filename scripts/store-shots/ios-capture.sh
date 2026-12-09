@@ -62,6 +62,21 @@ rm -rf "$raws"; mkdir -p "$raws"
 find "$evidence" -name 'store-*.png' ! -name 'store-FAILED-*' | while read -r f; do
     b=$(basename "$f" .png); cp "$f" "$raws/${b#store-}.png"
 done
+# The accessibility tree the test attached per shot (`tree-store-<id>`) -> <id>.tree.txt, for check-shots.
+find "$evidence" -name manifest.json -path '*screenshots-*' | while read -r m; do
+    python3 -I - "$m" "$raws" <<'PY'
+import json, os, re, shutil, sys
+manifest, raws = sys.argv[1], sys.argv[2]
+d = os.path.dirname(manifest)
+for t in json.load(open(manifest)):
+    for a in t.get("attachments", []):
+        name = re.sub(r"_\d+_[0-9A-F-]{36}(?=\.\w+$)", "", a.get("suggestedHumanReadableName", ""))
+        m = re.fullmatch(r"tree-store-(?!FAILED)(.+)\.txt", name)
+        src = os.path.join(d, a.get("exportedFileName", ""))
+        if m and os.path.exists(src):
+            shutil.copy(src, os.path.join(raws, m.group(1) + ".tree.txt"))
+PY
+done
 if [ "$device" = ipad ]; then
     # XCUIScreen stores a landscape iPad screen in the portrait buffer (content turned 90 degrees clockwise).
     python3 -I - "$raws" <<'PY'
