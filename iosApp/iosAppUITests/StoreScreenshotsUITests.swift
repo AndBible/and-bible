@@ -200,7 +200,7 @@ final class StoreScreenshotsUITests: RealAppUITestCase {
             // The chip's text is exactly the label name; a note can contain the name inside a longer sentence
             // (Finnish "Jumalan luonne" in "Jumalan luonnetta"), so look for the exact label first.
             let exact = app.webViews.staticTexts.matching(NSPredicate(format: "label == %@", name)).firstMatch
-            let chip = exact.exists ? exact
+            let chip = exact.waitForExistence(timeout: 8) ? exact
                 : app.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", name)).firstMatch
             guard chip.waitForExistence(timeout: 15) else { return false }
             chip.tap()
