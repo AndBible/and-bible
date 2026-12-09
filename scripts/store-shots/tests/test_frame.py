@@ -66,7 +66,7 @@ def test_validate_final_rejects_too_large_file(tmp_path, monkeypatch):
     p = tmp_path / "x.jpg"
     Image.effect_noise(target.size, 80).convert("RGB").save(p, quality=95)
     monkeypatch.setattr(validate, "MAX_BYTES", p.stat().st_size - 1)
-    with pytest.raises(ShotError, match="MB"):
+    with pytest.raises(ShotError, match="MiB"):
         validate_final(p, target)
 
 

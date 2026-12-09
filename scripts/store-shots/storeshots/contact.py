@@ -55,6 +55,14 @@ def _fit_font(text: str, width: int, size: int = 22, smallest: int = 12) -> Imag
     return font
 
 
+def _fit_label(text: str, width: int) -> tuple[ImageFont.ImageFont, str]:
+    """Like _fit_font, but a label still too wide at the smallest size is cut with an ellipsis so tiles never overlap."""
+    font = _fit_font(text, width)
+    while len(text) > 1 and font.getlength(text) > width:
+        text = text[:-2].rstrip() + "…"
+    return font, text
+
+
 def _colours() -> tuple[tuple[int, int, int], tuple[int, int, int]]:
     from .frame import _rgb, style_dir, style_tokens
     contact = style_tokens(style_dir())["contact"]
@@ -79,8 +87,8 @@ def _render(tiles: list[Tile], out: Path) -> Path:
     draw = ImageDraw.Draw(sheet)
     for tile, img, px, py in placed:
         sheet.paste(img, (px, py))
-        font = _fit_font(tile.label, img.width + GAP - 4)
-        draw.text((px, py + img.height + 8), tile.label, fill=label, font=font)
+        font, text = _fit_label(tile.label, img.width + GAP - 4)
+        draw.text((px, py + img.height + 8), text, fill=label, font=font)
     out.parent.mkdir(parents=True, exist_ok=True)
     sheet.save(out, "JPEG", quality=JPEG_QUALITY, optimize=True)
     return out
