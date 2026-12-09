@@ -128,13 +128,19 @@ def check_web_text(web_text: str, lang: str, en_content: dict, content: dict) ->
     return out
 
 
+def _unmarked(text: str) -> str:
+    """Lower case without combining marks (Arabic and Hebrew Bibles are vocalized, the typed search word is not)."""
+    import unicodedata
+    return "".join(c for c in unicodedata.normalize("NFD", text.lower()) if unicodedata.category(c) != "Mn")
+
+
 def check_search_results(web_text: str, query: str | None) -> list[Problem]:
     """The search shot must show results: the search word occurs in the WebView text (the Bible text of the
     language's module contains it). A word that is not in the Bible gives an empty result page."""
     if not query:
         return []
     # once in the search field itself, so a result list needs a second occurrence
-    if web_text.lower().count(query.lower()) < 2:
+    if _unmarked(web_text).count(_unmarked(query)) < 2:
         return [Problem("error", "webview", f"search word {query!r} not found in the results (not in the language's Bible?)")]
     return []
 

@@ -109,3 +109,10 @@ def test_ios_tree_ignores_webview_content_but_checks_native_labels():
             "            StaticText, 0x4, {{0.0, 1.0}, {4.0, 5.0}}, label: 'Dismiss until next update'\n"
             "      Button, 0x5, {{0.0, 62.0}, {48.0, 56.0}}, label: 'Dismiss until next update'\n")
     assert len(errors(sc.check_ios_tree(tree, "de"))) == 2   # the two native ones, not the WebView child
+
+
+def test_search_word_matches_a_vocalized_bible():
+    from storeshots.shot_check import check_search_results
+    page = "محبة\nمَحَبَّةٌ وَمَحَبَّةُ"
+    assert check_search_results(page, "محبة") == []
+    assert check_search_results("محبة", "محبة")  # only the search field itself
