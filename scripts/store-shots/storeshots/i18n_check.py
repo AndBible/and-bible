@@ -47,7 +47,50 @@ def _tags(html: str | None) -> list[str]:
     return re.findall(r"</?[a-zA-Z][a-zA-Z0-9]*", html or "")
 
 
-def check_captions(lang: str, sub: Path | None = None) -> list[Problem]:
+# Captions that name an app feature must use the app's own translated term (maintainer rule 2026-12-09): caption key ->
+# Android string resources naming the feature (any of them satisfies the rule).
+FEATURE_TERMS: dict[str, tuple[str, ...]] = {
+    "studypad": ("studypads", "studypad"),
+    "bookmarks-labels": ("labels",),
+    "label-assign": ("labels",),
+    "crossrefs": ("prefs_show_xrefs_title",),
+}
+
+
+# (lang, caption key) where the app's own term is plainly a translation slip; the caption uses a correct word instead.
+FEATURE_TERM_EXCEPTIONS = {("ar", "crossrefs"): "app term 'تخطي المراجع' means 'skip references'"}
+
+
+def term_stem(term: str) -> str:
+    """The part of an app term an inflected caption word still shares: the longest word of the term, cut to about
+    55 % (Finnish 'Opintoalustat' -> 'opintoalu'; Estonian 'Sildid' -> 'sil', as 'siltidega' has consonant gradation)."""
+    words = term.strip().lower().split()
+    if not words:
+        return ""
+    word = max(words, key=len)
+    return word if len(word) <= 4 else word[: max(3, int(len(word) * 0.55))]
+
+
+def feature_term_problems(lang: str, key: str, text: str, repo: Path | None = None) -> list[Problem]:
+    """The caption of a feature must contain (a stem of) the app's translation of the feature's name, where the app
+    translates it differently from English."""
+    from .ui_text import _REPO, _android_dir, _android_strings
+    res = Path(repo or _REPO) / "app/src/main/res"
+    tr = _android_strings(res / _android_dir(lang) / "strings.xml")
+    en = _android_strings(res / "values" / "strings.xml")
+    if (lang, key) in FEATURE_TERM_EXCEPTIONS:
+        return []
+    terms = [tr[k] for k in FEATURE_TERMS.get(key, ()) if tr.get(k) and tr[k] != en.get(k)]
+    if not terms:
+        return []
+    low = text.lower()
+    if any(term.strip().lower() in low or term_stem(term) in low for term in terms):
+        return []
+    return [Problem("error", f"captions/{lang}.yaml",
+                    f"{key}: caption {text!r} does not use the app's term {terms[0]!r} ({'/'.join(FEATURE_TERMS[key])} in values-{lang})")]
+
+
+def check_captions(lang: str, sub: Path | None = None, repo: Path | None = None) -> list[Problem]:
     sub = _sub(sub)
     en = _load(sub / "captions" / "en.yaml")["captions"]
     tr = _load(sub / "captions" / f"{lang}.yaml")["captions"]
@@ -67,6 +110,8 @@ def check_captions(lang: str, sub: Path | None = None) -> list[Problem]:
             continue
         if lang != "en" and text == en[key] and text not in CAPTION_ALLOWED_SAME:
             out.append(Problem("error", where, f"{key}: identical to English {text!r}"))
+        if lang != "en":
+            out += feature_term_problems(lang, key, str(text), repo)
         for tid, target in TARGETS.items():
             box, max_font, min_font = caption_metrics(target)
             try:

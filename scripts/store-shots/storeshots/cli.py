@@ -29,6 +29,8 @@ def build_parser() -> argparse.ArgumentParser:
     shot_check.register(sub)
     from . import sweep
     sweep.register(sub)
+    from . import modules_resolve
+    modules_resolve.register(sub)
     return parser
 
 

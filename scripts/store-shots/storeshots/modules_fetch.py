@@ -32,10 +32,13 @@ def module_url(repos: dict[str, tuple[str, str]], repo: str, initials: str) -> s
 
 
 def modules_for(path: Path, lang: str) -> list[tuple[str, str]]:
+    """The modules to install for a language; a language without its own entry uses the English list (its Bible
+    is English: `ca` has no Bible in the app's repositories). Entries come in the two forms of modules_resolve."""
+    from .modules_resolve import language_entry
+    from .locales import locale_for
+    locale_for(lang)  # unknown codes raise instead of silently getting English
     table = yaml.safe_load(Path(path).read_text()) or {}
-    if lang not in table:
-        raise KeyError(f"no module list for language {lang!r} in {path}")
-    return [(m["initials"], m["repo"]) for m in table[lang]]
+    return language_entry(table, lang if lang in table else "en")["modules"]
 
 
 def fetch(lang: str, out: Path, root: Path) -> list[Path]:

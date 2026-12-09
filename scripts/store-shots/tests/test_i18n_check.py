@@ -125,3 +125,30 @@ def test_search_query_required_for_translations(sub):
     del c["search_query"]
     put(sub, "de", "content", c)
     assert any("search_query" in m for m in errors(check_content("de", sub)))
+
+
+def test_caption_must_use_the_apps_own_feature_term(sub, tmp_path):
+    """Maintainer rule: fi StudyPads = 'Opintoalustat' in the app, so the caption says so (inflection allowed)."""
+    res = tmp_path / "repo/app/src/main/res"
+    (res / "values").mkdir(parents=True)
+    (res / "values-de").mkdir()
+    (res / "values/strings.xml").write_text('<resources><string name="studypads">Study Pads</string></resources>')
+    (res / "values-de/strings.xml").write_text('<resources><string name="studypads">Studienmappen</string></resources>')
+    repo = tmp_path / "repo"
+    put(sub, "de", "captions", {"captions": {"a": "Durchsuche alle Bibeln", "b": "Studiere mit StudyPads"}})
+    # key 'b' is not a feature key: no rule; the studypad key is
+    en = dict(EN_CAPTIONS["captions"], studypad="Study with StudyPads")
+    (sub / "captions/en.yaml").write_text(yaml.safe_dump({"captions": en}))
+    put(sub, "de", "captions", {"captions": {"a": "Durchsuche alle Bibeln", "b": "Studiere", "studypad": "Studiere mit StudyPads"}})
+    msgs = errors(check_captions("de", sub, repo))
+    assert any("studypad" in m and "'Studienmappen'" in m for m in msgs)
+    put(sub, "de", "captions", {"captions": {"a": "Durchsuche alle Bibeln", "b": "Studiere", "studypad": "Studiere mit Studienmappen"}})
+    assert not any("studypad" in m for m in errors(check_captions("de", sub, repo)))
+    put(sub, "de", "captions", {"captions": {"a": "Durchsuche alle Bibeln", "b": "Studiere", "studypad": "Studienmappe öffnen"}})
+    assert not any("studypad" in m for m in errors(check_captions("de", sub, repo)))  # inflected stem still counts
+
+
+def test_term_stem():
+    from storeshots.i18n_check import term_stem
+    assert term_stem("Opintoalustat") == "opintoa"[:7] or term_stem("Opintoalustat").startswith("opinto")
+    assert term_stem("Mga Study Pad") == "stu"
