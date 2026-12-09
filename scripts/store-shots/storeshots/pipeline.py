@@ -84,7 +84,7 @@ def cmd_promote(args) -> int:
     shots = load_manifest(sub / "shots.yaml")
     state = RunState(work_root(), args.lang)
     dest = Path(args.dest) if args.dest else (sub / "review" / args.lang if args.review else sub)
-    if not state.promote(shots, dest):
+    if not state.promote(shots, dest, frozenset(args.skip_target or [])):
         print(f"{args.lang}: incomplete, nothing promoted (see `status`)")
         return 1
     print(f"promoted {args.lang} into {dest}")
@@ -106,4 +106,5 @@ def register(sub) -> None:
     p.add_argument("--lang", required=True)
     p.add_argument("--review", action="store_true", help="promote into store-screenshots/review/<lang>")
     p.add_argument("--dest", help="explicit destination root")
+    p.add_argument("--skip-target", action="append", help="leave this target's folder as it is (repeatable)")
     p.set_defaults(handler=cmd_promote)

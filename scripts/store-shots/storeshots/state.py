@@ -93,13 +93,13 @@ class RunState:
             out[tid] = used
         return out
 
-    def promote(self, shots: list[Shot], dest_root: Path) -> bool:
+    def promote(self, shots: list[Shot], dest_root: Path, skip_targets: frozenset[str] = frozenset()) -> bool:
         """Copy framed images into dest_root's store layout, only if every shot of every target with a
         listing is recorded, framed after its raw was captured, and a valid final image. Replaces each target
         folder atomically (rename); returns False and touches nothing otherwise. Targets without a listing
         for the locale are left out and named in `skipped_targets` (the English set is used there)."""
         locale = locale_for(self.lang)
-        jobs = self.jobs(shots)
+        jobs = {t: u for t, u in self.jobs(shots).items() if t not in skip_targets}
         for tid, used in jobs.items():
             for s in used:
                 if not self.framed_ok(tid, s.id):

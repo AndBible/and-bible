@@ -104,3 +104,18 @@ def test_import_validates_all_before_recording_any(tmp_path):
     assert state.recorded("a", "ios-iphone-69") is None
     assert not (tmp_path / "work" / "en" / "state.json").exists()
     assert not state.raw_path("ios-iphone-69", "a").exists()
+
+
+def test_plan_uses_translated_workspace_names_and_search_word():
+    from storeshots.capture import plan_for
+    from storeshots.manifest import Shot
+    en = {"workspaces": [{"name": "Daily reading"}, {"name": "Gospel of John"}]}
+    fi = {"workspaces": [{"name": "Päivittäinen luku"}, {"name": "Johanneksen evankeliumi"}], "search_query": "rakkaus"}
+    shots = [Shot("search", "Daily reading", "search", "love", False, ["play-phone"], "search"),
+             Shot("night-split", "Gospel of John", "none", None, True, ["play-phone"], "night-split")]
+    plan = plan_for(shots, "fi", "play-phone", None, fi, en)
+    assert [(e["workspace"], e["action_arg"]) for e in plan["shots"]] == [
+        ("Päivittäinen luku", "rakkaus"), ("Johanneksen evankeliumi", None)]
+    # English (no translation) keeps shots.yaml's names and query
+    plan = plan_for(shots, "en", "play-phone", None, en, en)
+    assert [(e["workspace"], e["action_arg"]) for e in plan["shots"]] == [("Daily reading", "love"), ("Gospel of John", None)]

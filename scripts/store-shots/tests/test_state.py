@@ -206,3 +206,15 @@ def test_invalid_framed_is_not_promoted(tmp_path):
     with pytest.raises(ShotError):
         state.promote(shots, tmp_path / "store")
     assert not (tmp_path / "store").exists()
+
+
+def test_promote_can_skip_a_target_that_is_not_recorded(tmp_path):
+    """The website desktop shots of an earlier run stay: --skip-target leaves that folder alone."""
+    shots = [mk("a", "play-phone", "web-desktop")]
+    state = RunState(tmp_path / "work", "en")
+    state.record("a", "play-phone", png(state.raw_path("play-phone", "a")))
+    framed_png(state, "play-phone", "a")
+    dest = tmp_path / "store"
+    assert state.promote(shots, dest) is False
+    assert state.promote(shots, dest, frozenset({"web-desktop"})) is True
+    assert (dest / "android/en-US/phone/01.jpg").exists() and not (dest / "website/desktop").exists()

@@ -43,14 +43,33 @@ def _resolve(shot: Shot, content: dict) -> dict:
             "label": labels[label_id]["name"] if label_id in labels else None}
 
 
-def plan_for(shots: list[Shot], lang: str, target_id: str, night: bool | None, content: dict | None = None) -> dict:
+def localized_workspace(name: str, content: dict | None, en_content: dict | None) -> str:
+    """shots.yaml names workspaces in English; a translated content.yaml may rename them. The workspace is the
+    one at the same position in the language's file as the English name has in the English file."""
+    if content is None or en_content is None:
+        return name
+    names = [w["name"] for w in en_content.get("workspaces", [])]
+    if name not in names:
+        return name
+    translated = content.get("workspaces", [])
+    i = names.index(name)
+    if i >= len(translated):
+        raise ShotError("plan", f"workspace {name!r} (#{i}) missing from the language's content.yaml")
+    return translated[i]["name"]
+
+
+def plan_for(shots: list[Shot], lang: str, target_id: str, night: bool | None, content: dict | None = None,
+             en_content: dict | None = None) -> dict:
     if target_id not in TARGETS:
         raise ShotError("plan", f"unknown target {target_id}")
     chosen = [s for s in shots if target_id in s.targets and (night is None or s.night == night)]
     out = []
     for s in chosen:
-        entry = {"id": s.id, "workspace": s.workspace, "action": s.action, "action_arg": s.action_arg,
-                 "night": s.night}
+        arg = s.action_arg
+        if s.action == "search" and content is not None and content.get("search_query"):
+            arg = content["search_query"]  # the word for the English query, in the language's Bible
+        entry = {"id": s.id, "workspace": localized_workspace(s.workspace, content, en_content),
+                 "action": s.action, "action_arg": arg, "night": s.night}
         if content is not None and s.action in BOOKMARK_ACTIONS:
             entry.update(_resolve(s, content))
         out.append(entry)
@@ -92,7 +111,9 @@ def cmd_plan(args) -> int:
     from .pipeline import submodule_dir
     content_path = submodule_dir() / "demo-content" / args.lang / "content.yaml"
     content = yaml.safe_load(content_path.read_text()) if content_path.exists() else None
-    plan = plan_for(_manifest(), args.lang, args.target, night, content)
+    en_path = submodule_dir() / "demo-content" / "en" / "content.yaml"
+    en_content = yaml.safe_load(en_path.read_text()) if en_path.exists() else None
+    plan = plan_for(_manifest(), args.lang, args.target, night, content, en_content)
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(plan, indent=1, ensure_ascii=False))
