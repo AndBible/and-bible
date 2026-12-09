@@ -185,6 +185,14 @@ def verse_number_node(xml: str, verse: int) -> tuple[int, int]:
             x, y = _centre(n.attrib["bounds"])
             if len(nxt.strip()) >= 2 and y > toolbar:
                 return x + 30, y
+    # Some Bibles' verses come as one node whose text starts with the number ("23vaan joka ..."): tap the first
+    # line's left edge, where the number is drawn.
+    for n in nodes:
+        m = re.match(r"(\d+)\s*\D", n.attrib.get("text", ""))
+        if m and int(m.group(1)) == verse:
+            left, top, _right, bottom = map(int, re.findall(r"-?\d+", n.attrib["bounds"]))
+            if top > toolbar and bottom > top:
+                return left + 30, top + 30
     raise NodeNotFound(f"verse number {verse}")
 
 

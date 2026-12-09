@@ -215,3 +215,20 @@ def test_plan_carries_the_workspace_key_for_verse_numbering():
     assert "key_chapter" not in entry
     from storeshots.capture import workspace_key
     assert workspace_key("Charakter", content) == (9, 23) and workspace_key("Other", content) is None
+
+
+def test_verse_number_inside_the_verse_text_node():
+    from storeshots.android_driver import verse_number_node
+    xml = ('<hierarchy><node text="" content-desc="Lisää vaihtoehtoja" bounds="[900,170][1000,260]"/>'
+           '<node text="22 Näin sanoo Herra" bounds="[66,358][1375,638]"/>'
+           '<node text="23vaan joka kerskaa" bounds="[66,628][1375,995]"/></hierarchy>')
+    from storeshots import android_driver
+    saved = dict(android_driver.UI_TEXT)
+    android_driver.UI_TEXT["more_options"] = "Lisää vaihtoehtoja"
+    try:
+        assert verse_number_node(xml, 23) == (96, 658)
+        with pytest.raises(NodeNotFound):
+            verse_number_node(xml, 5)
+    finally:
+        android_driver.UI_TEXT.clear()
+        android_driver.UI_TEXT.update(saved)
