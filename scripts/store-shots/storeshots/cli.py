@@ -23,6 +23,8 @@ def build_parser() -> argparse.ArgumentParser:
     record.register(sub)
     from . import i18n_check
     i18n_check.register(sub)
+    from . import ui_text
+    ui_text.register(sub)
     return parser
 
 

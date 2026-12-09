@@ -34,10 +34,10 @@ from .android_actions import NodeNotFound, find_node
 
 PKG = "net.bible.android.activity.debug"
 
-# English anchors: (text, resource key) — app/src/main/res/values/strings.xml or bibleview-js default.yaml.
+# English defaults of the anchors; run_plan replaces them with the plan's `ui_text` (keys and sources: ui_text.ANCHORS).
 UI_TEXT = {
     "more_options": "More options",            # reading_toolbar_options (content-desc)
-    "workspaces_entry": r"Workspaces.*",       # menu entry "Workspaces …"
+    "workspaces_entry": "Workspaces",          # menu entry "Workspaces…" (prefix; see workspaces_entry_re)
     "beta_dismiss": "Dismiss until next update",  # beta_notice_dismiss_until_update
     "release_dismiss": "Don't show again",     # release_notice_dont_show_again (video-look builds)
     "close": "Close",                          # content-desc of sheet close buttons
@@ -47,6 +47,10 @@ UI_TEXT = {
     "create_index": "Create",                  # index creation dialog
     "bookmark_popup": "Bookmark",              # first action of the verse popup
 }
+
+
+def workspaces_entry_re() -> str:
+    return re.escape(UI_TEXT["workspaces_entry"]) + ".*"
 
 
 class Device:
@@ -261,7 +265,7 @@ def switch_workspace(dev: Device, name: str) -> None:
     """Opens the Workspaces sheet and taps `name`. A short sheet (a landscape 7" tablet shows four rows) is
     scrolled up by dragging inside its lower half until the row shows."""
     open_options_menu(dev)
-    dev.tap_node(text_re=UI_TEXT["workspaces_entry"])
+    dev.tap_node(text_re=workspaces_entry_re())
     end = time.monotonic() + 30
     swipes = 0
     while time.monotonic() < end:
@@ -354,7 +358,7 @@ def perform(dev: Device, content: Content, action: str, arg: str | None) -> None
         dev.tap(*find_node(xml, text_re=r".*\d+:\d+"))
     elif action == "workspaces":
         open_options_menu(dev)
-        dev.tap_node(text_re=UI_TEXT["workspaces_entry"])
+        dev.tap_node(text_re=workspaces_entry_re())
     elif action == "search":
         dev.tap_node(desc=UI_TEXT["menu"])
         dev.tap_node(text=UI_TEXT["find"])
@@ -375,6 +379,7 @@ def run_plan(repo: Path, plan: dict, content_path: Path, demo_zip: Path, out_dir
              settle: float = 5.0) -> list[str]:
     dev = Device(repo)
     content = Content(content_path)
+    UI_TEXT.update(plan.get("ui_text", {}))  # the app's texts in the capture language (storeshots.ui_text)
     prepare_device(dev, plan["lang"], landscape)
     done, failed = [], []
     try:

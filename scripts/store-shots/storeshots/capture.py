@@ -73,7 +73,8 @@ def plan_for(shots: list[Shot], lang: str, target_id: str, night: bool | None, c
         if content is not None and s.action in BOOKMARK_ACTIONS:
             entry.update(_resolve(s, content))
         out.append(entry)
-    return {"lang": locale_for(lang).bcp47, "shots": out}
+    from .ui_text import all_ui_text
+    return {"lang": locale_for(lang).bcp47, "app_lang": lang, "ui_text": all_ui_text(lang), "shots": out}
 
 
 def import_raws(state: RunState, shots: list[Shot], target_id: str, src: Path,
