@@ -27,6 +27,8 @@ def build_parser() -> argparse.ArgumentParser:
     ui_text.register(sub)
     from . import shot_check
     shot_check.register(sub)
+    from . import sweep
+    sweep.register(sub)
     return parser
 
 
