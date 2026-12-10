@@ -129,7 +129,13 @@ def register(sub) -> None:
 
 
 # Entries the table cannot express: partial Bibles whose scenes outside the module's books keep the English Bible.
-OVERRIDES = {"ms": {"english_books": ["Jer"]}}  # Kitab Suci Zabur dan Injil: Psalms and the New Testament only
+OVERRIDES = {
+    "ms": {"english_books": ["Jer"]},  # Kitab Suci Zabur dan Injil: Psalms and the New Testament only
+    "et": {"english_books": ["Jer"]},  # Est: the Old Testament is only a few books
+    "in": {"english_books": ["Jer"]},  # ind2015eb: Jeremiah is missing
+}
+# Table proposals replaced after capture showed an NT-only module (TurHADI, swh1850eb): the table keeps the first
+# pick, modules.yaml the working one; modules-fill is not re-run after this.
 
 
 def cmd_modules_fill(args) -> int:
