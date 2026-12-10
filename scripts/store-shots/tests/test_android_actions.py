@@ -33,6 +33,12 @@ def test_text_match_is_exact_unless_regex():
     assert find_node(SYNTH, text_re=r"Psalm 33 sermon \(current\)") == (420, 1050)
 
 
+def test_text_match_ignores_surrounding_whitespace():
+    # The Slovak beta_notice_dismiss_until_update resource ends in a space.
+    assert find_node(SYNTH, text="Assign labels ") == (300, 230)
+    assert find_node(SYNTH.replace('text="Assign labels"', 'text="Assign labels "'), text="Assign labels") == (300, 230)
+
+
 def test_missing_node_names_the_key():
     with pytest.raises(NodeNotFound, match="Nope"):
         find_node(SYNTH, text="Nope")

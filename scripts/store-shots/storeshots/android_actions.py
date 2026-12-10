@@ -28,7 +28,7 @@ def find_node(xml: str, text: str | None = None, text_re: str | None = None, des
     pattern = re.compile(text_re) if text_re else None
     for node in root.iter("node"):
         a = node.attrib
-        if text is not None and a.get("text") != text:
+        if text is not None and a.get("text", "").strip() != text.strip():
             continue
         if pattern is not None and not pattern.fullmatch(a.get("text", "")):
             continue
