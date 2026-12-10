@@ -196,6 +196,13 @@ def verse_number_node(xml: str, verse: int) -> tuple[int, int]:
                 import unicodedata
                 rtl = any(unicodedata.bidirectional(c) in ("R", "AL") for c in n.attrib["text"])
                 return (_right - 60 if rtl else left + 60), bottom - 35
+    # Last resort (zh, tr dumps list the verse text outside the number's sibling run): a visible node whose text is
+    # exactly the number, small enough to be a verse number and not a heading.
+    for n in nodes:
+        if n.attrib.get("text") == str(verse):
+            left, top, right, bottom = map(int, re.findall(r"-?\d+", n.attrib["bounds"]))
+            if right > left and bottom > top and top > toolbar and right - left <= 120:
+                return (left + right) // 2 + 30, (top + bottom) // 2
     raise NodeNotFound(f"verse number {verse}")
 
 

@@ -240,6 +240,23 @@ def test_verse_number_inside_the_verse_text_node():
         android_driver.UI_TEXT.update(saved)
 
 
+def test_lone_verse_number_node_whose_text_is_not_a_sibling():
+    from storeshots import android_driver
+    from storeshots.android_driver import verse_number_node
+    xml = ('<hierarchy><node text="" content-desc="Lisää vaihtoehtoja" bounds="[900,170][1000,260]"/>'
+           '<node text="24" bounds="[476,544][518,596]"/><node text="23" bounds="[0,0][0,0]"/>'
+           '<node text="24" bounds="[0,0][0,0]"/></hierarchy>')
+    saved = dict(android_driver.UI_TEXT)
+    android_driver.UI_TEXT["more_options"] = "Lisää vaihtoehtoja"
+    try:
+        assert verse_number_node(xml, 24) == (527, 570)
+        with pytest.raises(NodeNotFound):
+            verse_number_node(xml, 23)  # only a zero-area node
+    finally:
+        android_driver.UI_TEXT.clear()
+        android_driver.UI_TEXT.update(saved)
+
+
 def test_verse_node_of_an_rtl_bible_is_tapped_at_its_right_edge():
     from storeshots import android_driver
     from storeshots.android_driver import verse_number_node
