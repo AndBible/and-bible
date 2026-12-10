@@ -184,7 +184,8 @@ def verse_number_node(xml: str, verse: int) -> tuple[int, int]:
         if n.attrib.get("text") == str(verse):
             nxt = nodes[i + 1].attrib.get("text", "")
             x, y = _centre(n.attrib["bounds"])
-            if len(nxt.strip()) >= 2 and y > toolbar:
+            nl, nt, nr, nb = map(int, re.findall(r"-?\d+", nodes[i + 1].attrib.get("bounds", "[0,0][0,0]")))
+            if len(nxt.strip()) >= 2 and y > toolbar and nr > nl and nb > nt:
                 return x + 30, y
     # Some Bibles' verses come as one node whose text starts with the number ("23vaan joka ..."). The verse may start
     # mid-line, so tap the node's last line, which holds only this verse's text.
@@ -202,7 +203,7 @@ def verse_number_node(xml: str, verse: int) -> tuple[int, int]:
         if n.attrib.get("text") == str(verse):
             left, top, right, bottom = map(int, re.findall(r"-?\d+", n.attrib["bounds"]))
             if right > left and bottom > top and top > toolbar and right - left <= 120:
-                return (left + right) // 2 + 30, (top + bottom) // 2
+                return (left + right) // 2, (top + bottom) // 2  # no +30: a marker (tr's poetry 'p') may follow the number
     raise NodeNotFound(f"verse number {verse}")
 
 
@@ -320,11 +321,15 @@ def switch_workspace(dev: Device, name: str) -> None:
             pass
         try:
             find_node(xml, text=UI_TEXT["workspace_current"].replace("%1$s", name).replace("%s", name))
-            dev.tap(*find_node(xml, desc=UI_TEXT["close"]))
-            time.sleep(1)
-            return
         except NodeNotFound:
             pass
+        else:
+            try:
+                dev.tap(*find_node(xml, desc=UI_TEXT["close"]))
+            except NodeNotFound:
+                dev.shell("input keyevent KEYCODE_BACK")  # the close icon's description differs from the resource
+            time.sleep(1)
+            return
         if not any(n.attrib.get("text") == UI_TEXT["workspaces_entry"] for n in ET.fromstring(xml.encode()).iter("node")):
             # No sheet on screen (it did not open, or a swipe dismissed it): open it again instead of swiping.
             try:

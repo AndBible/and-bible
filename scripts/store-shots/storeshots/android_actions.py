@@ -32,7 +32,7 @@ def find_node(xml: str, text: str | None = None, text_re: str | None = None, des
             continue
         if pattern is not None and not pattern.fullmatch(a.get("text", "")):
             continue
-        if desc is not None and a.get("content-desc") != desc:
+        if desc is not None and a.get("content-desc", "").strip() != desc.strip():
             continue
         if res_id is not None and a.get("resource-id") != res_id:
             continue

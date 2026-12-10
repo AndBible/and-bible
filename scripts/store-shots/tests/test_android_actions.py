@@ -249,7 +249,7 @@ def test_lone_verse_number_node_whose_text_is_not_a_sibling():
     saved = dict(android_driver.UI_TEXT)
     android_driver.UI_TEXT["more_options"] = "Lisää vaihtoehtoja"
     try:
-        assert verse_number_node(xml, 24) == (527, 570)
+        assert verse_number_node(xml, 24) == (497, 570)
         with pytest.raises(NodeNotFound):
             verse_number_node(xml, 23)  # only a zero-area node
     finally:
