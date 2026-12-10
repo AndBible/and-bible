@@ -21,6 +21,11 @@ def test_english_ui_string_in_a_german_dump_fails_naming_the_string():
     assert len(msgs) == 1 and "'Dismiss until next update'" in msgs[0]
 
 
+def test_english_ui_string_in_a_zero_area_node_is_not_on_screen():
+    xml = dump(("Dismiss until next update", "", "[1207,341][1365,341]"))
+    assert errors(sc.check_android_dump(xml, "de", SCREEN)) == []
+
+
 def test_german_ui_text_and_english_only_dump_pass():
     xml = dump((lookup("beta_dismiss", "de"), "", "[10,10][500,60]"), ("", lookup("more_options", "de"), "[1,1][90,90]"))
     assert errors(sc.check_android_dump(xml, "de", SCREEN)) == []

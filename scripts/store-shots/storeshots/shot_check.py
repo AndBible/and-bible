@@ -60,9 +60,11 @@ def check_android_dump(xml: str, lang: str, screen: tuple[int, int], repo: Path 
     english = english_only_strings(lang, repo) if lang != "en" else frozenset()
     own = set(_android_strings(Path(repo or _REPO) / "app/src/main/res" / _android_dir(lang) / "strings.xml").values())
     for n in _node_texts(xml):
+        x1, y1, x2, y2 = _bounds(n)
+        visible = x2 > x1 and y2 > y1  # a zero-area node (the WebView's hidden action labels) is not on screen
         for attr in ("text", "content-desc"):
             text = n.attrib.get(attr, "").strip()
-            if text and text in english:
+            if visible and text and text in english:
                 out.append(Problem("error", "dump", f"English UI text {text!r} in a {lang} shot"))
         text = n.attrib.get("text", "").strip()
         x1, y1, x2, y2 = _bounds(n)
