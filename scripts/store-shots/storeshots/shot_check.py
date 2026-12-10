@@ -82,6 +82,30 @@ def check_android_dump(xml: str, lang: str, screen: tuple[int, int], repo: Path 
     return out
 
 
+def check_android_pages(xml: str, web_text: str, lang: str, search: bool, initials: set[str],
+                        repo: Path | None = None) -> list[Problem]:
+    """Error pages and transient states a store shot must not show: the BibleView "passage not found in <module>" notice
+    (its text names the module's initials), and, for the search shot, the index prompt or the index progress banner."""
+    from .ui_text import ui_text
+    out: list[Problem] = []
+    prefix = ui_text("creating_index", lang, repo)
+    create = ui_text("create_index", lang, repo).strip()
+    for n in _node_texts(xml):
+        x1, y1, x2, y2 = _bounds(n)
+        text = n.attrib.get("text", "").strip()
+        if not text or not (x2 > x1 and y2 > y1) or text.startswith("BibleView-"):
+            continue
+        if len(text) < 200 and any(i in text and len(text) > len(i) + 12 for i in initials):  # a sentence, not a module pill
+            out.append(Problem("error", "dump", f"passage-not-found notice: {text[:60]!r}"))
+        if search and len(prefix) >= 4 and prefix in text:
+            out.append(Problem("error", "dump", "search shot shows the index progress banner"))
+        if search and text == create and len(create) >= 2:
+            out.append(Problem("error", "dump", "search shot shows the index-creation prompt"))
+    if search and len(prefix) >= 4 and prefix in web_text:
+        out.append(Problem("error", "webview", "search shot shows the index progress banner"))
+    return out
+
+
 def check_ios_tree(tree: str, lang: str, repo: Path | None = None) -> list[Problem]:
     """`app.debugDescription` lines carry `label: 'Text'`; same English-string rule as the Android dump, but the
     descendants of a WebView are skipped (they are the Bible text and notes: KJV words like 'Light' are content)."""
@@ -186,6 +210,7 @@ def check_lang(lang: str, work: Path, sub: Path, target: str | None = None) -> d
     content = yaml.safe_load((sub / "demo-content" / lang / "content.yaml").read_text())
     from .manifest import for_lang, load_manifest
     modules = yaml.safe_load((sub / "demo-content" / "modules.yaml").read_text())
+    initials = {m for m in (modules.get(lang) or {}).get("slots", {}).values()}
     english_bible = lang not in modules  # no Bible of its own (ca): the English NASB text is the module, not demo text
     wanted = {s.id for s in for_lang(load_manifest(sub / "shots.yaml"), lang)}
     for raws in sorted((work / lang).glob("android-*-raw")) + sorted((work / lang).glob("ios-*-attachments")):
@@ -201,6 +226,10 @@ def check_lang(lang: str, work: Path, sub: Path, target: str | None = None) -> d
                 from PIL import Image
                 with Image.open(png) as im:
                     problems += check_android_dump(xml.read_text(), lang, im.size)
+                web_for_pages = png.with_suffix(".web.txt")
+                problems += check_android_pages(
+                    xml.read_text(), web_for_pages.read_text() if web_for_pages.exists() else "", lang,
+                    png.stem == "search", initials)
             tree = png.with_suffix(".tree.txt")
             if tree.exists():
                 problems += check_ios_tree(tree.read_text(), lang)

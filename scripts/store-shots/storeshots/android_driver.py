@@ -474,14 +474,34 @@ def perform(dev: Device, content: Content, action: str, arg: str | None, offset:
         dev.tap_node(text=UI_TEXT["find"])
         type_text(dev, arg or "love")
         dev.shell("input keyevent 66")
-        time.sleep(3)
-        try:
-            dev.tap(*find_node(dev.dump(), text=UI_TEXT["create_index"]))
-            time.sleep(60)
-        except NodeNotFound:
-            time.sleep(5)
+        wait_for_search_results(dev)
     else:
         raise ValueError(f"unknown action {action}")
+
+
+def wait_for_search_results(dev: Device, timeout: float = 300) -> None:
+    """After the search is submitted: taps the index prompt's Create, waits while the index is being built (the progress
+    banner), and returns once two dumps 3 s apart show neither."""
+    prefix = UI_TEXT["creating_index"]
+    end = time.monotonic() + timeout
+    calm = 0
+    time.sleep(3)
+    while time.monotonic() < end:
+        xml = dev.dump()
+        busy = False
+        try:
+            dev.tap(*find_node(xml, text=UI_TEXT["create_index"]))
+            busy = True
+        except NodeNotFound:
+            pass
+        if len(prefix) >= 4 and any(prefix in n.attrib.get("text", "") for n in ET.fromstring(xml.encode()).iter("node")):
+            busy = True
+        calm = 0 if busy else calm + 1
+        if calm >= 2:
+            time.sleep(2)
+            return
+        time.sleep(3)
+    raise NodeNotFound("search index did not finish")
 
 
 def save_side_files(dev: Device, png: Path) -> None:
