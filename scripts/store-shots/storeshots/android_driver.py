@@ -432,7 +432,15 @@ def open_note(dev: Device, content: Content, bid: str, offset: int = 0) -> None:
     tail = plain(content.bookmark(bid).get("note", ""))[-14:]
     for fraction in NOTE_TAP_FRACTIONS:
         time.sleep(1.5)  # let the popup finish its entry animation: bounds read mid-slide miss the note
-        x1, y1, x2, y2 = node_bounds(dev.dump(), r"\s*" + re.escape(prefix) + ".*")
+        give_up = time.monotonic() + 15
+        while True:  # the card's note line can load a moment after the popup's title
+            try:
+                x1, y1, x2, y2 = node_bounds(dev.dump(), r"\s*" + re.escape(prefix) + ".*")
+                break
+            except NodeNotFound:
+                if time.monotonic() > give_up:
+                    raise
+                time.sleep(1.5)
         dev.tap(x1 + int((x2 - x1) * fraction), y1 + min(20, (y2 - y1) // 2))  # first line: the node may wrap and span the chips
         time.sleep(2)
         if note_view_open(dev.dump(), prefix, tail):
