@@ -98,7 +98,7 @@ class CloudSyncNamespaceTest {
             listOfNotNull(dbDef.dao.getConfig("fakeSecret"))
         override suspend fun signIn() = true
         override suspend fun signOut() {}
-        override suspend fun get(id: String): CloudFile = error("unused")
+        override suspend fun get(id: String): CloudFile = CloudFile(id, id.removePrefix("id-").removePrefix("existing-"), 0, 0, "")
         override suspend fun getFolders(parentId: String): List<CloudFile> = emptyList()
         override suspend fun download(id: String, sink: Sink, onProgress: DownloadProgressListener?) {
             sink.write(okio.Buffer().write(initialFileBytes!!), initialFileBytes!!.size.toLong())

@@ -58,6 +58,9 @@ private const val UPLOAD_CHUNK_SIZE = 8L * 1024 * 1024
  */
 const val DRIVE_MULTIPART_MAX_BYTES = 5L * 1024 * 1024
 
+/** The most parent folders one `files.list` query names: about 2 KB of the query, well inside the URL limit. */
+internal const val DRIVE_MAX_PARENTS_PER_QUERY = 40
+
 private val driveJson = Json { ignoreUnknownKeys = true; explicitNulls = false; encodeDefaults = false }
 
 /**
@@ -98,6 +101,10 @@ class GoogleDriveRestAdapter(
         mimeType: String?,
         createdTimeAtLeast: Long?,
     ): List<CloudFile> {
+        // Every device folder in one query outgrows the request URL (about 8 KB, ~120 folders; each join adds one).
+        if (parentsIds != null && parentsIds.size > DRIVE_MAX_PARENTS_PER_QUERY) {
+            return parentsIds.chunked(DRIVE_MAX_PARENTS_PER_QUERY).flatMap { listFiles(it, name, mimeType, createdTimeAtLeast) }
+        }
         val clauses = buildList {
             if (parentsIds != null) add(parentsIds.joinToString(" or ", "(", ")") { "'${it.escapeQuery()}' in parents" })
             if (createdTimeAtLeast != null) add("createdTime > '${formatRfc3339Millis(createdTimeAtLeast)}'")

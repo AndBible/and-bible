@@ -101,7 +101,7 @@ class CloudSyncTwoPhaseJoinTest {
             return if (name != null && name in cloudFolderNames) listOf(CloudFile("cloud-$name$folderIdSuffix", name, 0L, 1L, "root")) else emptyList()
         }
         override suspend fun createNewFolder(name: String, parentId: String?): CloudFile = also { createdFolders += name }.let { CloudFile("new-$name", name, 0L, 1L, parentId ?: "root") }
-        override suspend fun get(id: String): CloudFile = error("unused")
+        override suspend fun get(id: String): CloudFile = CloudFile(id, id.removePrefix("new-"), 0L, 1L, "root")
         override suspend fun getFolders(parentId: String): List<CloudFile> {
             synchronized(getFoldersCalls) { getFoldersCalls += parentId }
             gate?.let { entered.complete(Unit); it.await() }
