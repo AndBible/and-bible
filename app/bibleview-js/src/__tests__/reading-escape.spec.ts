@@ -104,6 +104,23 @@ describe("reading escape", () => {
         expect(escape).toHaveBeenCalledTimes(1);
     });
 
+    it("treats keydowns without a key-up in between as one hold even when the WebView sets no repeat flag", () => {
+        press(document.body);
+        press(document.body); // Android WebView: auto-repeat arrives with repeat=false
+        press(document.body);
+        expect(escape).toHaveBeenCalledTimes(1);
+        document.dispatchEvent(new KeyboardEvent("keyup", {key: "Escape", bubbles: true}));
+        press(document.body);
+        expect(escape).toHaveBeenCalledTimes(2);
+    });
+
+    it("lets a new press through after the window lost focus mid-hold", () => {
+        press(document.body);
+        window.dispatchEvent(new Event("blur"));
+        press(document.body);
+        expect(escape).toHaveBeenCalledTimes(2);
+    });
+
     it("does not report the Esc keydown that closes an open ModalDialog (it closes on key-up)", async () => {
         document.body.innerHTML = '<div id="modals"></div>';
         vi.stubGlobal("ResizeObserver", class {observe() {} disconnect() {}});

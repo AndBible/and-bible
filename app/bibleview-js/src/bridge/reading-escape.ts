@@ -39,17 +39,29 @@ function isEditable(node: EventTarget | null): boolean {
 export function installReadingEscape(w: Window = window): (() => void) | null {
     const bridge = (w as EscapeWindow).androidEscape;
     if (!bridge) return null;
+    // The Android WebView reports a held key's auto-repeats with repeat=false (seen on API 34), so `e.repeat` alone does
+    // not make a hold one action: a reported Esc also blocks further keydowns until its key-up (or a focus loss).
+    let held = false;
+    const release = () => { held = false; };
     const listener = (e: KeyboardEvent) => {
         if (e.key !== "Escape" || e.defaultPrevented || e.isComposing || e.keyCode === 229) return;
-        if (e.repeat) return; // one action per press, like the native path: a held Esc must not close every layer
+        if (e.repeat || held) return; // one action per press, like the native path: a held Esc must not close every layer
         if (e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return;
         if (isEditable(e.target)) return;
+        held = true;
         try {
             bridge.escape();
         } catch (_) {
             // A missing or failing host must not break the page.
         }
     };
+    const keyup = (e: KeyboardEvent) => { if (e.key === "Escape") release(); };
     w.addEventListener("keydown", listener, false);
-    return () => w.removeEventListener("keydown", listener, false);
+    w.addEventListener("keyup", keyup, true);
+    w.addEventListener("blur", release);
+    return () => {
+        w.removeEventListener("keydown", listener, false);
+        w.removeEventListener("keyup", keyup, true);
+        w.removeEventListener("blur", release);
+    };
 }
