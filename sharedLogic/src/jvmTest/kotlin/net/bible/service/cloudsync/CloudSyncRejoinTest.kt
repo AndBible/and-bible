@@ -130,10 +130,24 @@ class CloudSyncRejoinTest {
         override suspend fun get(id: String): CloudFile {
             gets += id
             getFailure?.let { getFailure = null; throw it }
-            return entries.first { it.id == id }
+            return entries.firstOrNull { it.id == id } ?: throw okio.FileNotFoundException("not found: $id")
+        }
+        /** The stored bytes of the file [id]. */
+        fun content(id: String): Path = checkNotNull(contents[id])
+        /** Names refused by [uploadNew] because a file of that name was there. */
+        val refused = mutableListOf<String>()
+        override suspend fun uploadNew(name: String, file: Path, parentId: String): CloudFile {
+            // WebDAV's If-None-Match: *; Google Drive has no such check (names repeat, nothing is replaced).
+            if (webDav && entries.any { it.parentId == parentId && it.name == name }) {
+                refused += "${name(parentId)}/$name"
+                throw CloudFileExistsException("exists: $name")
+            }
+            return upload(name, file, parentId)
         }
         override suspend fun upload(name: String, file: Path, parentId: String): CloudFile {
             uploadFailure?.takeIf { !uploadFailsAfterStoring }?.let { uploadFailure = null; throw it }
+            // A PUT into a deleted folder: WebDAV answers 409 Conflict, Google Drive 404.
+            if (entries.none { it.id == parentId }) throw if (webDav) okio.IOException("409 Conflict") else okio.FileNotFoundException("parent $parentId")
             val copy = dir / "cloud-${nextId}"
             FileSystem.SYSTEM.copy(file, copy)
             val existing = if (webDav) entries.firstOrNull { it.parentId == parentId && it.name == name } else null
@@ -798,5 +812,140 @@ class CloudSyncRejoinTest {
 
         assertTrue("b-3" in f.labels(), "the current folder's patch is applied: ${f.labels()}")
         assertTrue("a-4" !in f.labels(), "A's patch after its gap is held back: ${f.labels()}")
+    }
+
+    // ---- Follow-ups of the second #4298 review ----
+
+    /** The Label names in the patch file [file] uploaded to the cloud. */
+    private suspend fun labelsInPatch(f: Fixture, file: CloudFile): Set<String> {
+        val raw = f.env.tmpDir.toPath() / "inspect-${file.id}.sqlite3"
+        ArchiveUtils.gunzipFile(f.adapter.content(file.id), raw)
+        return openSqlite(raw.toString()).use { c -> c.queryRows("SELECT name FROM Label") { it.getText(0) } }
+            .filter { !it.startsWith("__") }.toSet()
+            .also { FileSystem.SYSTEM.delete(raw) }
+    }
+
+    private suspend fun reportedErrors(block: suspend () -> Unit): List<UserMessage.ErrorNotification> {
+        val reported = mutableListOf<UserMessage>()
+        val subscription = UserMessages.messages.subscribe { reported += it }
+        try { block() } finally { subscription.cancel() }
+        return reported.filterIsInstance<UserMessage.ErrorNotification>()
+    }
+
+    /**
+     * The user deleted this device's folder on the server. Its lookup's FileNotFoundException used to fail every pass
+     * like a network error: nothing uploaded and nothing downloaded, silently in background passes, for ever. The next
+     * upload now makes a folder of its own again, numbered from 1, whose first patch carries this device's whole log (a
+     * device that joins later would miss the deleted patches; a peer that has them applies them as no-ops). The status
+     * rows of the deleted folder stay, and the pass downloads as usual.
+     */
+    private fun deletedOwnFolderIsMadeAgain(webDav: Boolean) = withFixture(webDav) { f ->
+        createNew(f)
+        edit(f, "own-1")
+        edit(f, "own-2")
+        val oldFolder = ownFolderId(f)
+        val oldName = ownFolderName(f)
+        val syncFolder = checkNotNull(f.db.dao.getString(SYNC_FOLDER_FILE_ID_KEY))
+        f.adapter.delete(oldFolder)
+        val other = f.adapter.createNewFolder("other-device", syncFolder)
+        uploadAs(f, other.id, 1, "other-1")
+        f.cloud.forgetDeviceFolderChecksForTest() // a new process
+        f.adapter.uploads.clear()
+
+        val errors = reportedErrors { edit(f, "own-3") }
+
+        assertEquals(emptyList(), errors.map { it.cause }, "no error")
+        val (name, file) = f.adapter.uploads.single()
+        assertTrue(name.startsWith("${f.env.deviceIdentifier}-") && name != oldName, name)
+        assertNotEquals(oldFolder, file.parentId)
+        assertEquals(file.parentId, ownFolderId(f))
+        assertEquals(name, ownFolderName(f))
+        assertEquals("1.${f.db.version()}.sqlite3.gz", file.name)
+        assertEquals(setOf("own-1", "own-2", "own-3"), labelsInPatch(f, file), "the first patch carries the whole log")
+        assertTrue("other-1" in f.labels(), "the pass downloads: ${f.labels()}")
+        assertEquals(2L, f.db.dao.lastPatchNum(oldName), "the old folder's status rows stay")
+
+        f.adapter.uploads.clear()
+        edit(f, "own-4")
+        val (_, second) = f.adapter.uploads.single()
+        assertEquals("2.${f.db.version()}.sqlite3.gz", second.name)
+        assertEquals(setOf("own-4"), labelsInPatch(f, second))
+    }
+
+    @Test fun webDavDeletedOwnFolderIsMadeAgain() = deletedOwnFolderIsMadeAgain(webDav = true)
+    @Test fun driveDeletedOwnFolderIsMadeAgain() = deletedOwnFolderIsMadeAgain(webDav = false)
+
+    /**
+     * The folder deleted while this process has it checked: the upload into it fails (WebDAV 409, Drive 404) and that
+     * pass reports it; the next pass looks the folder up again and makes a new one, carrying the whole log.
+     */
+    @Test fun ownFolderDeletedWithinTheProcessIsMadeAgainOnTheNextPass() = withFixture(webDav = true) { f ->
+        createNew(f)
+        edit(f, "own-1")
+        val oldFolder = ownFolderId(f)
+        f.adapter.delete(oldFolder)
+        f.adapter.uploads.clear()
+        edit(f, "own-2")
+        assertEquals(emptyList(), f.adapter.uploads)
+        f.cloud.synchronize()
+
+        val (_, file) = f.adapter.uploads.single()
+        assertNotEquals(oldFolder, file.parentId)
+        assertEquals("1.${f.db.version()}.sqlite3.gz", file.name)
+        assertEquals(setOf("own-1", "own-2"), labelsInPatch(f, file))
+    }
+
+    /**
+     * A database of a join from before #4298 (no folder name or owner stored) copied to another device Y that never
+     * edits (a read-only tablet): its stored name fell back to Y's own identifier, so the original's folder counted as
+     * Y's own and skipped the gap check until Y's first upload, which never comes. The original's 4, whose file time
+     * lies below Y's watermark, was skipped for ever once 5 was applied. The listed folder's real name decides now.
+     */
+    @Test fun preFixJoinCopiedWithoutEditsHoldsTheOriginalsFolderAtAGap() = withFixture(webDav = true) { f ->
+        val syncFolder = previousLife(f)
+        val deviceFolder = f.adapter.entries.first { it.name == f.env.deviceIdentifier && it.parentId == syncFolder }
+        val original = f.env.deviceIdentifier
+        f.db.dao.setConfig(SYNC_FOLDER_FILE_ID_KEY, syncFolder)
+        f.db.dao.setConfig(SYNC_DEVICE_FOLDER_FILE_ID_KEY, deviceFolder.id)
+        f.db.dao.setConfig(SYNC_NAMESPACE_KEY, f.cloud.namespace)
+        (1L..3L).forEach { f.db.dao.addStatus(SyncStatus(original, it, 1L, 1L)) }
+        f.db.dao.setConfig(LAST_PATCH_WRITTEN_KEY, System.currentTimeMillis())
+        f.db.dao.setConfig(LAST_SYNCHRONIZED_KEY, System.currentTimeMillis() - 1000)
+        f.env.deviceIdentifier = "device-y" // the copy; no local edit follows
+        f.cloud.forgetDeviceFolderChecksForTest()
+        uploadAs(f, deviceFolder.id, 4, "x-4")
+        val four = f.adapter.entries.single { it.parentId == deviceFolder.id && patchNumber(it.name) == 4L }
+        f.adapter.entries[f.adapter.entries.indexOf(four)] = four.copy(createdTime = 1L)
+        uploadAs(f, deviceFolder.id, 5, "x-5")
+        f.adapter.uploads.clear()
+        f.cloud.synchronize()
+
+        assertEquals(emptyList(), f.adapter.uploads, "nothing of Y's own to upload")
+        assertTrue(f.labels().containsAll(setOf("x-4", "x-5")), "${f.labels()}")
+        assertEquals(5L, f.db.dao.lastPatchNum(original))
+        assertEquals(original, f.db.dao.getString(SYNC_DEVICE_FOLDER_OWNER_KEY), "the owner is stored from the listed name")
+    }
+
+    /**
+     * Another writer took this folder's next number behind this process's back (a copy that carried the identifier
+     * along, which cannot be told apart). The upload must not replace it: WebDAV's `If-None-Match: *` refuses, the
+     * folder is listed again and the patch numbered after it.
+     */
+    @Test fun takenPatchNumberIsNotOverwritten() = withFixture(webDav = true) { f ->
+        createNew(f)
+        edit(f, "own-1")
+        val folder = ownFolderId(f)
+        uploadAs(f, folder, 2, "twin-2")
+        f.adapter.uploads.clear()
+
+        val errors = reportedErrors { edit(f, "own-2") }
+
+        assertEquals(emptyList(), errors.map { it.cause }, "no error")
+        assertEquals(emptyList(), f.adapter.overwritten)
+        assertEquals(listOf("${ownFolderName(f)}/2.${f.db.version()}.sqlite3.gz"), f.adapter.refused)
+        val (_, file) = f.adapter.uploads.single()
+        assertEquals("3.${f.db.version()}.sqlite3.gz", file.name)
+        assertEquals(setOf("own-2"), labelsInPatch(f, file))
+        assertEquals(listOf(1L, 2L, 3L), numbersIn(f, folder))
     }
 }

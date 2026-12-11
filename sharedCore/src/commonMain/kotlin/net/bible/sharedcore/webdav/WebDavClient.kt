@@ -91,9 +91,17 @@ class WebDavClient(
         }
     }
 
-    /** [writeBody] may be invoked more than once (auth retries); it must write the full body each time. */
-    suspend fun put(path: String, contentLength: Long, contentType: String, writeBody: suspend (ByteWriteChannel) -> Unit) = call(path) {
+    /**
+     * [writeBody] may be invoked more than once (auth retries); it must write the full body each time. With
+     * [onlyIfAbsent] the request carries `If-None-Match: *`: a server that has a resource at [path] answers 412
+     * ([DavProtocolException] with that status) and writes nothing.
+     */
+    suspend fun put(
+        path: String, contentLength: Long, contentType: String, onlyIfAbsent: Boolean = false,
+        writeBody: suspend (ByteWriteChannel) -> Unit,
+    ) = call(path) {
         send(path, HttpMethod.Put, collectionUrl = false) {
+            if (onlyIfAbsent) header(HttpHeaders.IfNoneMatch, "*")
             setBody(object : OutgoingContent.WriteChannelContent() {
                 override val contentLength: Long = contentLength
                 override val contentType: ContentType = ContentType.parse(contentType)

@@ -65,6 +65,7 @@ import net.bible.sharedcore.settings.SettingsItem
 import net.bible.sharedcore.ui.dialog.AppDialogController
 import net.bible.sharedcore.ui.dialog.AppDialogRequest
 import net.bible.sharedcore.ui.dialog.AppDialogResult
+import okio.FileNotFoundException
 import okio.IOException
 
 const val GZIP_MIMETYPE = "application/gzip"
@@ -99,6 +100,9 @@ const val TAG = "DeviceSync"
 
 /** Bound on a cloud provider's own sign-out (osTicket 3515: Play services may never answer). */
 private const val PROVIDER_SIGN_OUT_TIMEOUT_MS = 10_000L
+
+/** Numbers a patch tries before its upload gives up for this pass, each after a listing of the folder (#4298). */
+private const val PATCH_NUMBER_ATTEMPTS = 3
 
 class CancelStartedSync: Exception()
 
@@ -329,6 +333,8 @@ class CloudSync(
             // running drain would no-op anyway, but cancelling it promptly avoids a needless drain.
             clearStoredJoins()
             patchGapsMutable.value = emptyMap()
+            // The folders belong to the account just disconnected; a later sign-in must look them up again.
+            synchronized(deviceFolderCheckLock) { checkedDeviceFolders.clear() } // L1-common-ok: atomicfu lock
             documentSyncStarter.stop()
             documents.get().onSignOut()
             DatabaseContainer.databaseAccessorFactories.asyncMap {
@@ -588,7 +594,7 @@ class CloudSync(
      * The name of this device's folder for [dbDef]'s category, under which its patches are numbered 1, 2, 3... and its
      * [SyncStatus] rows are kept: the name the join chose ([SYNC_DEVICE_FOLDER_NAME_KEY]), or [syncDeviceName] for a
      * join made before #4298.
-     * The stored name can disagree with the folder: see [checkDeviceFolderName].
+     * The stored name can disagree with the folder: see [prepareDeviceFolder].
      */
     private suspend fun deviceFolderName(dbDef: SyncableDatabaseAccessor<*>): String =
         dbDef.dao.getString(SYNC_DEVICE_FOLDER_NAME_KEY) ?: syncDeviceName
@@ -606,8 +612,12 @@ class CloudSync(
     private fun forgetDeviceFolder(folderId: String) =
         synchronized(deviceFolderCheckLock) { checkedDeviceFolders.remove(folderId) } // L1-common-ok: atomicfu lock
 
-    /** This install's device folder ([SYNC_DEVICE_FOLDER_FILE_ID_KEY]) and the highest patch number known to be in it. */
-    private class DeviceFolder(val id: String, val highestPatch: Long)
+    /**
+     * This install's device folder ([SYNC_DEVICE_FOLDER_FILE_ID_KEY]) and the highest patch number known to be in it.
+     * [madeAgain]: the stored folder was gone and this one replaces it; `LAST_PATCH_WRITTEN_KEY` was lowered to 0, so a
+     * patch made before must be made again to carry the whole log.
+     */
+    private class DeviceFolder(val id: String, val highestPatch: Long, val madeAgain: Boolean = false)
 
     /**
      * Settles the device folder this install uploads to, before a patch is numbered in it: once per folder id and process
@@ -632,11 +642,24 @@ class CloudSync(
      *    leaves status rows behind the folder, and numbering from them alone reused a number already uploaded (WebDAV
      *    overwrote it, Drive got two files of one name, and the other devices skipped it as loaded). The patches above
      *    the status rows are this folder's own: [downloadAndApplyNewPatches] applies them in the same pass.
+     * 4. The folder is gone (the user deleted it on the server; the lookup answers [FileNotFoundException]): its
+     *    patches are lost for any device that joins later. A folder of this install's own is made again, as in 2, and
+     *    `LAST_PATCH_WRITTEN_KEY` lowered to 0 in the same write, so its first patch carries this device's whole log
+     *    again. A device that has applied the lost patches applies it as a no-op (an entry is merged only when it is
+     *    newer than the local one). The status rows stay. Treated as a network failure, it used to stop every pass's
+     *    upload and download for good, silently in the background.
      */
     private suspend fun prepareDeviceFolder(dbDef: SyncableDatabaseAccessor<*>): DeviceFolder {
         val folderId = requireDeviceFolderId(dbDef)
         synchronized(deviceFolderCheckLock) { checkedDeviceFolders[folderId] }?.let { return DeviceFolder(folderId, it) } // L1-common-ok: atomicfu lock
-        val actual = adapter.get(folderId).name
+        val actual = try {
+            adapter.get(folderId).name
+        } catch (e: FileNotFoundException) {
+            Log.w(TAG, "Device folder of ${dbDef.categoryName} is gone from the cloud: making it again, its first patch carrying the whole log", e)
+            val created = createOwnDeviceFolder(dbDef, requireSyncFolderId(dbDef), SyncConfiguration(LAST_PATCH_WRITTEN_KEY, longValue = 0L))
+            rememberDeviceFolder(created, 0)
+            return DeviceFolder(created, 0, madeAgain = true)
+        }
         if (actual != deviceFolderName(dbDef)) {
             Log.w(TAG, "Stored device folder name of ${dbDef.categoryName} is not its folder's: using $actual")
             dbDef.dao.setConfig(SYNC_DEVICE_FOLDER_NAME_KEY, actual)
@@ -676,10 +699,23 @@ class CloudSync(
         (dbDef.dao.getString(SYNC_DEVICE_FOLDER_OWNER_KEY) ?: legacyDeviceFolderOwner(deviceFolderName(dbDef))) == syncDeviceName
 
     /**
-     * Creates a device folder of this install's own in the sync folder [syncFolderId] and stores its name, owner and id
-     * in one write (a folder id makes the join look complete, [probeJoin]). Returns its id.
+     * [deviceFolderIsOwn] for the download, which has the folder [listed]. A join from before #4298 stored neither name
+     * nor owner, and its stored name falls back to this install's [syncDeviceName]: a copy of such a database counted
+     * the original's folder as its own, exempt from the gap check, until its first upload, which a device that never
+     * edits never makes. The listed folder's real name decides ([legacyDeviceFolderOwner]), and the owner is stored.
      */
-    private suspend fun createOwnDeviceFolder(dbDef: SyncableDatabaseAccessor<*>, syncFolderId: String?): String {
+    private suspend fun deviceFolderIsOwnAsListed(dbDef: SyncableDatabaseAccessor<*>, listed: CloudFile?): Boolean {
+        if (listed == null || dbDef.dao.getString(SYNC_DEVICE_FOLDER_OWNER_KEY) != null) return deviceFolderIsOwn(dbDef)
+        val owner = legacyDeviceFolderOwner(listed.name)
+        dbDef.dao.setConfig(SYNC_DEVICE_FOLDER_OWNER_KEY, owner)
+        return owner == syncDeviceName
+    }
+
+    /**
+     * Creates a device folder of this install's own in the sync folder [syncFolderId] and stores its name, owner and id
+     * in one write (a folder id makes the join look complete, [probeJoin]), with [alsoSet]. Returns its id.
+     */
+    private suspend fun createOwnDeviceFolder(dbDef: SyncableDatabaseAccessor<*>, syncFolderId: String?, vararg alsoSet: SyncConfiguration): String {
         val deviceName = newJoinDeviceFolderName()
         Log.i(TAG, "Creating new device sync folder ${syncFolderName(dbDef.categoryName)}/$deviceName")
         val id = adapter.createNewFolder(name = deviceName, parentId = syncFolderId).id
@@ -688,7 +724,7 @@ class CloudSync(
             SyncConfiguration(SYNC_DEVICE_FOLDER_NAME_KEY, stringValue = deviceName),
             SyncConfiguration(SYNC_DEVICE_FOLDER_OWNER_KEY, stringValue = syncDeviceName),
             SyncConfiguration(SYNC_DEVICE_FOLDER_FILE_ID_KEY, stringValue = id),
-        ))
+        ) + alsoSet)
         return id
     }
 
@@ -1562,11 +1598,6 @@ class CloudSync(
         val held = dbDef.dao.getString(PATCH_GAP_DEVICES_KEY).orEmpty().split("\n").filterTo(HashSet()) { it.isNotEmpty() }
         val syncFolder = requireSyncFolderId(dbDef)
         val deviceSyncFolder = requireDeviceFolderId(dbDef)
-        // The folder is this install's own only when its owner is this install: a copied or restored database carries
-        // another install's folder until its first upload makes one of its own (prepareDeviceFolder), and that folder,
-        // still written to by its owner, gets the gap check like any other device's.
-        val ownFolder = deviceSyncFolder.takeIf { deviceFolderIsOwn(dbDef) }
-
         Log.i(TAG, "Downloading new patches ${dbDef.categoryName}, last Synced: $lastSynchronized, held back: $held")
         Log.i(TAG, "This device ${deviceFolderName(dbDef)} (id: ${deviceSyncFolder})")
 
@@ -1593,6 +1624,11 @@ class CloudSync(
             return@withContext emptyList()
         }
         Log.i(TAG, "Folders \n${devicePatchFolders.joinToString("\n") { "${it.id} ${it.name}" }}")
+
+        // The folder is this install's own only when its owner is this install: a copied or restored database carries
+        // another install's folder until its first upload makes one of its own (prepareDeviceFolder), and that folder,
+        // still written to by its owner, gets the gap check like any other device's.
+        val ownFolder = deviceSyncFolder.takeIf { deviceFolderIsOwnAsListed(dbDef, devicePatchFolders.firstOrNull { it.id == deviceSyncFolder }) }
 
         suspend fun list(folders: List<CloudFile>, since: Long): List<CloudFile> =
             if (folders.isEmpty()) emptyList() else adapter.listFiles(parentsIds = folders.map { it.id }, createdTimeAtLeast = since)
@@ -1737,37 +1773,53 @@ class CloudSync(
         commitWatermark()
         gaps
     }
+    /**
+     * Uploads this device's log entries newer than the last patch as its next patch. The number comes from
+     * [prepareDeviceFolder]; the upload never replaces a file of that name ([CloudAdapter.uploadNew]): when the number
+     * is taken (another writer in the folder, a copy that carried this install's identifier along), the folder is
+     * listed again and the patch numbered after it, at most [PATCH_NUMBER_ATTEMPTS] times.
+     */
     private suspend fun createAndUploadNewPatch(dbDef: SyncableDatabaseAccessor<*>) = withContext(Dispatchers.IO) {
         Log.i(TAG, "Uploading new patches ${dbDef.categoryName}")
         startIdAliasResendOnce(dbDef)
-        val file = createPatchForDatabase(dbDef, env, false)?: return@withContext
-        val folder = try {
-            prepareDeviceFolder(dbDef)
-        } catch (e: Throwable) {
-            runCatching { FileSystem.SYSTEM.delete(file) }
-            throw e
-        }
-        val syncDeviceFolderId = folder.id
-        val deviceFolderName = deviceFolderName(dbDef)
-        // After the folder's highest too, not only the status rows: see prepareDeviceFolder.
-        val count = maxOf(dbDef.dao.lastPatchNum(deviceFolderName) ?: 0, folder.highestPatch) + 1
-        val fileName = "$count.${dbDef.version()}.sqlite3.gz"
-        val lastWritten = Clock.System.now().toEpochMilliseconds();
+        var file = createPatchForDatabase(dbDef, env, false)?: return@withContext
+        try {
+            for (attempt in 1..PATCH_NUMBER_ATTEMPTS) {
+                val folder = prepareDeviceFolder(dbDef)
+                if (folder.madeAgain) {
+                    // The watermark is 0 now: the patch made before the folder was found gone lacks the earlier entries.
+                    runCatching { FileSystem.SYSTEM.delete(file) }
+                    file = createPatchForDatabase(dbDef, env, false) ?: return@withContext
+                }
+                val syncDeviceFolderId = folder.id
+                val deviceFolderName = deviceFolderName(dbDef)
+                // After the folder's highest too, not only the status rows: see prepareDeviceFolder.
+                val count = maxOf(dbDef.dao.lastPatchNum(deviceFolderName) ?: 0, folder.highestPatch) + 1
+                val fileName = "$count.${dbDef.version()}.sqlite3.gz"
+                val lastWritten = Clock.System.now().toEpochMilliseconds();
 
-        val result = try {
-            adapter.upload(fileName, file, syncDeviceFolderId)
-        } catch (e: Throwable) {
-            // The file may have been stored all the same (the answer lost): list the folder again before the next number.
-            forgetDeviceFolder(syncDeviceFolderId)
-            Log.e(TAG, "Uploading failed due to error", e)
+                val result = try {
+                    adapter.uploadNew(fileName, file, syncDeviceFolderId)
+                } catch (e: CloudFileExistsException) {
+                    forgetDeviceFolder(syncDeviceFolderId)
+                    Log.w(TAG, "Patch $fileName of ${dbDef.categoryName} is taken in $deviceFolderName: listing the folder again", e)
+                    if (attempt == PATCH_NUMBER_ATTEMPTS) throw e
+                    continue
+                } catch (e: Throwable) {
+                    // The file may have been stored all the same (the answer lost): list the folder again before the next number.
+                    forgetDeviceFolder(syncDeviceFolderId)
+                    Log.e(TAG, "Uploading failed due to error", e)
+                    throw e
+                }
+                rememberDeviceFolder(syncDeviceFolderId, count)
+                Log.i(TAG, "Uploaded ${dbDef.categoryName} $fileName, ${file.size()} bytes, ${result.createdTime}")
+                dbDef.dao.setConfig(LAST_PATCH_WRITTEN_KEY, lastWritten)
+                dbDef.dao.addStatus(SyncStatus(deviceFolderName, count, file.size(), result.createdTime))
+                return@withContext
+            }
+        } finally {
             runCatching { FileSystem.SYSTEM.delete(file) }
-            throw e
         }
-        rememberDeviceFolder(syncDeviceFolderId, count)
-        Log.i(TAG, "Uploaded ${dbDef.categoryName} $fileName, ${file.size()} bytes, ${result.createdTime}")
-        dbDef.dao.setConfig(LAST_PATCH_WRITTEN_KEY, lastWritten)
-        dbDef.dao.addStatus(SyncStatus(deviceFolderName, count, file.size(), result.createdTime))
-        runCatching { FileSystem.SYSTEM.delete(file) }
     }
 
     suspend fun hasChanges(): Boolean =

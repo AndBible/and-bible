@@ -20,6 +20,7 @@ package net.bible.service.cloudsync
 import net.bible.android.database.SyncConfiguration
 import net.bible.sharedcore.platform.cloud.CloudFile
 import net.bible.sharedcore.platform.cloud.CloudFileStore
+import okio.Path
 
 interface CloudAdapter : CloudFileStore {
     /**
@@ -35,7 +36,18 @@ interface CloudAdapter : CloudFileStore {
     ): List<CloudFile> =
         listFiles(parentsIds = folderIds, name = name, createdTimeAtLeast = createdTimeAtLeast)
 
+    /**
+     * Uploads [file] as [name] into [parentId] only when no file of that name is there yet: throws
+     * [CloudFileExistsException] when one is, where the provider can tell (WebDAV: `If-None-Match: *`). Patches use it,
+     * so a number already taken is never replaced (#4298). The default is [upload]: on Google Drive names may repeat
+     * and an upload never replaces a file.
+     */
+    suspend fun uploadNew(name: String, file: Path, parentId: String): CloudFile = upload(name, file, parentId)
+
     suspend fun isSyncFolderKnown(dbDef: SyncableDatabaseAccessor<*>, name: String, id: String): Boolean
     suspend fun makeSyncFolderKnown(dbDef: SyncableDatabaseAccessor<*>, name: String, id: String)
     suspend fun getConfigs(dbDef: SyncableDatabaseAccessor<*>): List<SyncConfiguration>
 }
+
+/** [CloudAdapter.uploadNew] found a file of that name already there; nothing was written. */
+class CloudFileExistsException(message: String, cause: Throwable? = null) : okio.IOException(message, cause)
