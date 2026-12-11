@@ -530,6 +530,7 @@ fun NavGraphBuilder.settingsNavGraph(navController: NavHostController, deps: Set
             onConfirmReset = controller::confirmReset,
             onConfirmEnableDocuments = controller::confirmEnableDocuments,
             onConfirmForgetCertificate = controller::confirmForgetCertificate,
+            onConfirmSkipPatchGap = controller::confirmSkipPatchGap,
             onDismissDialog = controller::dismissDialog,
         )
     }

@@ -216,6 +216,8 @@ interface CoreStrings {
     val signInFailedLead: String
     fun syncTooOldLead(contents: String): String
     val syncTooOldDetail: String
+    /** A persistent patch gap holds back another device's changes to [contents] (#4294). */
+    fun syncPatchGap(contents: String): String
     fun backupReplaceLead(contents: String): String
     val backupReplaceDetail: String
     fun resetDatabaseLead(name: String): String

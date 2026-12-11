@@ -38,6 +38,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Mutex
@@ -307,6 +308,7 @@ class CloudSync(
             // account just disconnected. store() already returns null now (_adapter == null), so a
             // running drain would no-op anyway, but cancelling it promptly avoids a needless drain.
             clearStoredJoins()
+            patchGapsMutable.value = emptyMap()
             documentSyncStarter.stop()
             documents.get().onSignOut()
             DatabaseContainer.databaseAccessorFactories.asyncMap {
@@ -927,13 +929,9 @@ class CloudSync(
                     prepareMergeSnapshot(dbDef, snapshot, source = original)
                     createDeviceFolder()
                     fetchAndRestoreInitial(dbDef, token, failWithoutMessage = true)
-                    try {
-                        downloadAndApplyNewPatches(dbDef)
-                    } catch (e: PatchFilesSkipped) {
-                        Log.i(TAG, "Patch files skipped during merge! Retrying download and apply!")
-                        dbDef.dao.setConfig(LAST_SYNCHRONIZED_KEY, 0)
-                        downloadAndApplyNewPatches(dbDef)
-                    }
+                    // A device with a patch gap is held back (the join goes on with the other devices' patches); the
+                    // pass's own download step after the join reports it.
+                    downloadAndApplyNewPatches(dbDef)
                     mergeStageHookForTest?.invoke("afterPatches")
                     val watermark = dbDef.dao.getLong(LAST_PATCH_WRITTEN_KEY) ?: 0L
                     val mergeTime = maxOf(Clock.System.now().toEpochMilliseconds(), watermark + 1)
@@ -978,6 +976,7 @@ class CloudSync(
             dbDef.dao.removeConfig(key)
         }
         adapter.getConfigs(dbDef).forEach { dbDef.dao.removeConfig(it.keyName) }
+        publishPatchGaps(dbDef.category, emptyList())
     }
 
     private fun hasInterruptedMerge(dbDef: SyncableDatabaseAccessor<*>): Boolean {
@@ -1234,12 +1233,11 @@ class CloudSync(
                         run.report(strings.syncError, background = background, cause = e)
                     }
                     try {
-                        try {
-                            downloadAndApplyNewPatches(dbDef)
-                        } catch (e: PatchFilesSkipped) {
-                            Log.i(TAG, "Patch files skipped! Retrying download and apply!")
-                            dbDef.dao.setConfig(LAST_SYNCHRONIZED_KEY, 0)
-                            downloadAndApplyNewPatches(dbDef)
+                        val gaps = downloadAndApplyNewPatches(dbDef)
+                        if (gaps.isNotEmpty()) {
+                            // Persistent (the full listing still shows it): name the category and the way out.
+                            Log.w(TAG, "Sync held back: category=${dbDef.categoryName} patch gaps=$gaps")
+                            run.report(strings.syncPatchGap(strings.syncCategoryContents(dbDef.category.name)), showReportButton = false, background = background)
                         }
                     } catch (e: IOException) {
                         logSyncFailure(dbDef, "download", e, "probably network down")
@@ -1301,7 +1299,77 @@ class CloudSync(
 
     class PatchFilesSkipped: Exception()
     class IncompatiblePatchVersion: Exception()
-    private suspend fun downloadAndApplyNewPatches(dbDef: SyncableDatabaseAccessor<*>) = withContext(Dispatchers.IO) {
+
+    private val patchGapsMutable = MutableStateFlow<Map<SyncableDatabaseDefinition, List<PatchGap>>>(emptyMap())
+
+    /**
+     * The categories whose last full listing still showed a [PatchGap]: some device's patches are missing on the server
+     * and that device's later patches are held back. The rest of the category syncs; the sync settings offer
+     * [skipPatchGaps] for each category named here.
+     */
+    val patchGaps: StateFlow<Map<SyncableDatabaseDefinition, List<PatchGap>>> get() = patchGapsMutable
+
+    private fun publishPatchGaps(category: SyncableDatabaseDefinition, gaps: List<PatchGap>) {
+        patchGapsMutable.update { if (gaps.isEmpty()) it - category else it + (category to gaps) }
+    }
+
+    /**
+     * Skips the missing patches the last pass found in [category] (#4294), at the user's explicit request (the sync
+     * settings ask for confirmation first; nothing ever skips on its own). Each skip (device folder and numbers) is
+     * logged, then the held-back patches of those devices are applied in number order, so their sequence continues
+     * after the gap; the missing patches are never applied on this device afterwards. Only the numbers the user was
+     * shown are skipped: a gap that grew meanwhile is held back again. Returns false when there was nothing to skip or
+     * the apply failed (the failure is reported).
+     */
+    suspend fun skipPatchGaps(category: SyncableDatabaseDefinition): Boolean = withContext(Dispatchers.IO) {
+        syncMutex.withLock {
+            val confirmed = patchGapsMutable.value[category] ?: return@withContext false
+            val dbDef = DatabaseContainer.databaseAccessorsByCategory[category] ?: return@withContext false
+            if (!signedIn || !category.isSyncEnabled(settings)) return@withContext false
+            try {
+                downloadAndApplyNewPatches(dbDef, skip = confirmed)
+                true
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: IOException) {
+                logSyncFailure(dbDef, "skip-gap", e, "probably network down")
+                UserMessages.errorNotification(strings.syncError, kind = ActivityKind.SYNC, cause = e)
+                false
+            } catch (e: Exception) {
+                logSyncFailure(dbDef, "skip-gap", e)
+                UserMessages.errorNotification(strings.syncError, kind = ActivityKind.SYNC, cause = e)
+                false
+            }
+        }
+    }
+
+    /**
+     * Downloads and applies the patches other devices uploaded since the last sync. Returns the devices held back by a
+     * [PatchGap] (empty when none).
+     *
+     * The listing is incremental: only files whose time is at least `LAST_SYNCHRONIZED_KEY` are listed. A device
+     * numbers its patches 1, 2, 3..., so a pending number that does not continue the device's loaded ones is a gap. A
+     * gap seen in an incremental listing may only be a patch whose file time lies below the watermark (a server copy or
+     * restore can change times, #4294): the listing is repeated in full (watermark 0) before anything is downloaded.
+     * Such a hidden patch is therefore found only when its device uploads a LATER patch, which makes the gap visible;
+     * if the hidden patch is that device's last one, nothing reveals it and it stays unapplied for as long as that
+     * device uploads nothing more (no upper bound).
+     *
+     * A gap that the full listing still shows is real: the device's patches up to the gap are applied, those after it
+     * are held back, every other device is applied normally, and the watermark is not advanced, so the next pass lists
+     * the held patches again (in full). The gap is published in [patchGaps] until it closes or the user skips it with
+     * [skipPatchGaps]; [skip] lists the gaps the user confirmed, whose missing numbers are then treated as present.
+     */
+    private suspend fun downloadAndApplyNewPatches(dbDef: SyncableDatabaseAccessor<*>, skip: List<PatchGap> = emptyList()): List<PatchGap> =
+        try {
+            downloadAndApplyListed(dbDef, skip)
+        } catch (e: PatchFilesSkipped) {
+            Log.i(TAG, "Patch gap in an incremental listing of ${dbDef.categoryName}: listing everything again")
+            dbDef.dao.setConfig(LAST_SYNCHRONIZED_KEY, 0)
+            downloadAndApplyListed(dbDef, skip)
+        }
+
+    private suspend fun downloadAndApplyListed(dbDef: SyncableDatabaseAccessor<*>, skip: List<PatchGap>): List<PatchGap> = withContext(Dispatchers.IO) {
         val lastSynchronized = dbDef.dao.getLong(LAST_SYNCHRONIZED_KEY)?: 0
         val syncFolder = requireSyncFolderId(dbDef)
         val deviceSyncFolder = requireDeviceFolderId(dbDef)
@@ -1317,7 +1385,8 @@ class CloudSync(
         if (devicePatchFolders.isEmpty()) {
             Log.i(TAG, "No patch folders yet")
             dbDef.dao.setConfig(LAST_SYNCHRONIZED_KEY, synchronizedAt)
-            return@withContext
+            publishPatchGaps(dbDef.category, emptyList())
+            return@withContext emptyList()
         }
         Log.i(TAG, "Folders \n${devicePatchFolders.joinToString("\n") { "${it.id} ${it.name}" }}")
 
@@ -1340,7 +1409,7 @@ class CloudSync(
         class DriveFileWithMeta(val file: CloudFile, val parentFolderName: String)
 
         val localVersion = dbDef.version()
-        val patches = patchResults.mapNotNull {
+        val pending = patchResults.mapNotNull {
             val parentFolderId = it.parentId
             val folderWithMeta = folders[parentFolderId]!!
             val num = patchNumber(it.name)
@@ -1351,24 +1420,46 @@ class CloudSync(
             if (existing == null && num > folderWithMeta.loadedCount) {
                 DriveFileWithMeta(it, folderWithMeta.folder.name)
             } else null
-        }.let { pending -> patchesInApplyOrder(pending, { it.parentFolderName }, { patchNumber(it.file.name) }, { it.file.createdTime }) }
-
-        if(patches.isEmpty()) {
-            Log.i(TAG, "No patches, returning")
-            dbDef.dao.setConfig(LAST_SYNCHRONIZED_KEY, synchronizedAt)
-            return@withContext
         }
 
         // Each device numbers its patches 1, 2, 3...: its pending numbers must continue its loaded count without a
-        // gap, whatever their file times say (a server copy or restore can change them, #4294). A gap fails before
-        // anything is downloaded; the caller retries with a full listing.
+        // gap, whatever their file times say (a server copy or restore can change them, #4294). Checked before anything
+        // is downloaded.
+        val gaps = ArrayList<PatchGap>()
+        val applicable = HashMap<String, Set<Long>>()
         for (f in folders.values) {
-            val numbers = patches.filter { it.parentFolderName == f.folder.name }.map { patchNumber(it.file.name) }.distinct()
-            if (numbers.isNotEmpty() && numbers.sorted() != (f.loadedCount + 1..f.loadedCount + numbers.size).toList()) {
-                // We are not in sync; need to load older patches.
-                Log.w(TAG, "Patch gap in ${dbDef.categoryName} from ${f.folder.name}: loaded ${f.loadedCount}, pending ${numbers.sorted()}")
-                throw PatchFilesSkipped()
+            val name = f.folder.name
+            val numbers = pending.filter { it.parentFolderName == name }.map { patchNumber(it.file.name) }
+            if (numbers.isEmpty()) continue
+            val confirmed = skip.filter { it.deviceFolder == name }.flatMapTo(HashSet()) { it.missing }
+            val split = splitAtPatchGap(name, f.loadedCount, numbers, confirmed)
+            applicable[name] = split.applicable
+            split.gap?.let {
+                Log.w(TAG, "Patch gap in ${dbDef.categoryName} from $name: loaded ${f.loadedCount}, pending ${numbers.distinct().sorted()}, missing ${it.missing}")
+                gaps += it
             }
+            val skipped = confirmed.filter { it in f.loadedCount + 1..(split.applicable.maxOrNull() ?: 0L) && it !in numbers }.sorted()
+            if (skipped.isNotEmpty()) {
+                Log.w(TAG, "Patch gap skipped at the user's request in ${dbDef.categoryName}: device folder $name, missing patches $skipped will not be applied on this device")
+            }
+        }
+        // An incremental listing may hide a patch below the watermark: list everything before calling it a gap.
+        if (gaps.isNotEmpty() && lastSynchronized > 0) throw PatchFilesSkipped()
+
+        val patches = patchesInApplyOrder(
+            pending.filter { patchNumber(it.file.name) in applicable[it.parentFolderName].orEmpty() },
+            { it.parentFolderName }, { patchNumber(it.file.name) }, { it.file.createdTime },
+        )
+        // A held-back device must be listed again: only a pass that held nothing back moves the watermark.
+        val commitWatermark = suspend {
+            if (gaps.isEmpty()) dbDef.dao.setConfig(LAST_SYNCHRONIZED_KEY, synchronizedAt)
+            publishPatchGaps(dbDef.category, gaps)
+        }
+
+        if(patches.isEmpty()) {
+            Log.i(TAG, "No patches, returning")
+            commitWatermark()
+            return@withContext gaps
         }
 
         Log.i(TAG, "Patches after filter: \n${patches.joinToString("\n") { "${it.file.name} ${it.parentFolderName}" }}")
@@ -1394,7 +1485,8 @@ class CloudSync(
         })
         downloadedFiles.forEach { runCatching { FileSystem.SYSTEM.delete(it) } }
         dbDef.dao.addStatuses(syncStatuses)
-        dbDef.dao.setConfig(LAST_SYNCHRONIZED_KEY, synchronizedAt)
+        commitWatermark()
+        gaps
     }
     private suspend fun createAndUploadNewPatch(dbDef: SyncableDatabaseAccessor<*>) = withContext(Dispatchers.IO) {
         Log.i(TAG, "Uploading new patches ${dbDef.categoryName}")
@@ -1459,4 +1551,37 @@ internal fun <T> patchesInApplyOrder(patches: List<T>, device: (T) -> String, nu
     val byTime = patches.sortedBy(time)
     val inNumberOrder = byTime.groupBy(device).mapValues { (_, own) -> own.sortedBy(number).iterator() }
     return byTime.map { inNumberOrder.getValue(device(it)).next() }
+}
+
+/**
+ * Patches missing in one device's sequence (#4294): the device folder [deviceFolder] has [loaded] patches applied here
+ * (counting those applied in the pass that found the gap), and the patches numbered [missing] are not on the server,
+ * while later ones are. Those later ones are held back until the missing ones appear or the user skips them.
+ */
+data class PatchGap(val deviceFolder: String, val loaded: Long, val missing: List<Long>)
+
+/** The outcome of [splitAtPatchGap]: the patch numbers to apply now, and the gap that holds back the rest (null: none). */
+internal class PatchSequenceSplit(val applicable: Set<Long>, val gap: PatchGap?)
+
+/**
+ * Splits one device's [pending] patch numbers at its first gap. The numbers that continue [loaded] without a hole
+ * (counting the [skipped] numbers, which the user agreed to do without, as present) are applicable; the rest are held
+ * back, and the gap names the numbers missing below the highest pending one.
+ */
+internal fun splitAtPatchGap(deviceFolder: String, loaded: Long, pending: Collection<Long>, skipped: Set<Long> = emptySet()): PatchSequenceSplit {
+    val numbers = pending.toSortedSet()
+    var next = loaded + 1
+    val applicable = LinkedHashSet<Long>()
+    while (true) {
+        when (next) {
+            in numbers -> applicable += next
+            in skipped -> {}
+            else -> break
+        }
+        next++
+    }
+    if (applicable.size == numbers.size) return PatchSequenceSplit(applicable, null)
+    val reached = next - 1
+    val missing = (reached + 1..numbers.last()).filter { it !in numbers && it !in skipped }
+    return PatchSequenceSplit(applicable, PatchGap(deviceFolder, reached, missing))
 }

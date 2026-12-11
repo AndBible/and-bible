@@ -61,7 +61,7 @@ import net.bible.sharedui.strings.LocalStrings
  * [GenericSettingsEditorSheet]) rather than the dialogs this screen used to render inline — this
  * screen owns the [SettingsEditorStack] driving that sheet, the same way [AbSettingsScreen] does.
  * Overlaid with an [AbLoadingOverlay] while a blocking flow runs, plus the screen's confirm/error
- * modals ([AbConfirmDialog] for the document-enable, reset and forget-certificate confirmations, [AbErrorDialog] for an
+ * modals ([AbConfirmDialog] for the document-enable, reset, forget-certificate and skip-missing-changes confirmations, [AbErrorDialog] for an
  * invalid server URL). All state comes from [uiState]; every user action flows up through the
  * callbacks to the [SyncSettingsController].
  */
@@ -82,6 +82,7 @@ fun SyncSettingsScreen(
     onCancelChecking: () -> Unit = {},
     onConfirmLeaveApply: () -> Unit = {},
     onConfirmLeaveDiscard: () -> Unit = {},
+    onConfirmSkipPatchGap: () -> Unit = {},
 ) {
     val strings = LocalStrings.current
     val editor = remember { SettingsEditorStack() }
@@ -154,6 +155,17 @@ fun SyncSettingsScreen(
             confirmText = strings.webdavForgetCertificateConfirm,
             dismissText = strings.cancel,
             onConfirm = onConfirmForgetCertificate,
+            onDismiss = onDismissDialog,
+        )
+        // #4294: the user's deliberate skip of another device's missing changes; nothing skips without it.
+        is SyncDialog.SkipPatchGap -> AbConfirmDialog(
+            title = null,
+            message = d.message,
+            detail = strings.syncSkipGapDetail,
+            confirmText = strings.syncSkipGapConfirm,
+            dismissText = strings.cancel,
+            destructive = true,
+            onConfirm = onConfirmSkipPatchGap,
             onDismiss = onDismissDialog,
         )
         is SyncDialog.UrlError -> AbErrorDialog(

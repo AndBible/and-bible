@@ -276,6 +276,7 @@ class KeyedStringsTest {
         assertText("signInFailedLead", core.signInFailedLead, filled = false)
         assertText("syncTooOldLead", core.syncTooOldLead("x"))
         assertText("syncTooOldDetail", core.syncTooOldDetail, filled = false)
+        assertText("syncPatchGap", core.syncPatchGap("x"))
         assertText("backupReplaceLead", core.backupReplaceLead("x"))
         assertText("backupReplaceDetail", core.backupReplaceDetail, filled = false)
         assertText("resetDatabaseLead", core.resetDatabaseLead("x"))

@@ -55,6 +55,8 @@ data class SyncSettingsSnapshot(
     val certificateEnabled: Boolean = true,    // !signedIn
     val certificateSummary: String = "",       // shortened pinned fingerprint
     val documentTransferSummary: String? = null,
+    /** The `sync_enable_*` keys of the enabled categories whose sync holds back a device with missing patches (#4294). */
+    val patchGapCategories: List<String> = emptyList(),
 )
 
 /** The 6 syncable-category keys shown, in classic `sync_settings.xml` order. Documents is a separate row
@@ -115,6 +117,11 @@ interface SyncSettingsService {
     fun setAdapter(value: String)                           // sync_adapter
     fun forgetCertificate()                                  // webdav_sync_cert → clear the TOFU pin
     suspend fun resetSync()                                 // cloud_sync_reset → CloudSync.signOut()
+    /**
+     * Skips the missing patches of the category [categoryKey] (`sync_enable_*`) after the user confirmed it: the held-back
+     * changes of that device are applied and the missing ones never will be on this device (#4294).
+     */
+    suspend fun skipPatchGap(categoryKey: String) {}
 
     /** Localized message for the document-sync enable confirmation dialog (needs Android file-size /
      *  plural formatting), built host-side from [summary]. */
@@ -182,6 +189,10 @@ data class SyncSettingsLabels(
     val leavePendingTitle: String,
     val checkingCloudTitle: String,
     val checkingCloudText: String,
+    // a category held back by missing patches (#4294): its row and the skip confirmation's lead line
+    val patchGapTitle: (String) -> String,
+    val patchGapSummary: String,
+    val skipGapLead: (String) -> String,
 ) {
     companion object {
         fun forTest() = SyncSettingsLabels(
@@ -210,6 +221,9 @@ data class SyncSettingsLabels(
             leavePendingTitle = "Apply your sync changes?",
             checkingCloudTitle = "Checking the cloud…",
             checkingCloudText = "Looking for data that other devices have already synchronized.",
+            patchGapTitle = { "Missing changes: $it" },
+            patchGapSummary = "Changes from another device are missing on the server. Tap to skip them on this device.",
+            skipGapLead = { "Skip the missing changes in “$it”?" },
         )
     }
 }
@@ -221,6 +235,8 @@ sealed interface SyncDialog {
     data class ResetConfirm(val message: String) : SyncDialog
     data class UrlError(val message: String, val httpsRequired: Boolean = false) : SyncDialog
     data class ForgetCertificate(val message: String) : SyncDialog
+    /** Confirms skipping the missing patches of [categoryKey] (`sync_enable_*`); [message] is the lead line. */
+    data class SkipPatchGap(val categoryKey: String, val message: String) : SyncDialog
     /** Blocking progress while Apply probes the cloud; Cancel reverts the just-enabled categories. */
     data object CheckingCloud : SyncDialog
     /** Back was pressed with pending category switches: Apply / Discard / Cancel (stay). */

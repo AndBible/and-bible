@@ -195,6 +195,9 @@ fun Strings.syncSettingsLabels() = SyncSettingsLabels(
     leavePendingTitle = syncPendingLeaveTitle,
     checkingCloudTitle = syncCheckingCloudTitle,
     checkingCloudText = syncCheckingCloudText,
+    patchGapTitle = ::syncPatchGapRowTitle,
+    patchGapSummary = syncPatchGapRowSummary,
+    skipGapLead = ::syncSkipGapLead,
 )
 
 /** The reading-progress settings screen's labels. */

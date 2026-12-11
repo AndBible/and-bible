@@ -15,6 +15,9 @@ import kotlinx.coroutines.launch
  * (the controller never computes them). Modelled on [ReadingProgressSettingsController] +
  * [AppSettingsController]; flow methods (Task 3) live below [build].
  */
+/** Row key prefix of a category held back by missing patches; the rest is the category's `sync_enable_*` key. */
+const val PATCH_GAP_ROW_PREFIX = "sync_patch_gap:"
+
 class SyncSettingsController(
     private val service: SyncSettingsService,
     private val scope: CoroutineScope,
@@ -61,6 +64,7 @@ class SyncSettingsController(
             SyncDialog.None -> d
             is SyncDialog.ResetConfirm -> d.copy(message = labels.resetConfirmMessage)
             is SyncDialog.ForgetCertificate -> d.copy(message = labels.forgetCertificateMessage)
+            is SyncDialog.SkipPatchGap -> d.copy(message = labels.skipGapLead(categoryTitle(d.categoryKey)))
             is SyncDialog.UrlError -> d.copy(message = if (d.httpsRequired) labels.httpsRequiredMessage else labels.invalidUrlMessage)
             SyncDialog.CheckingCloud, SyncDialog.LeaveWithPending -> d
             is SyncDialog.EnableDocuments -> d.copy(title = labels.documentsEnableDialogTitle, message = service.formatEnableDocumentsMessage(d.summary))
@@ -131,6 +135,13 @@ class SyncSettingsController(
             ))
             // ---- Synchronization categories ----
             add(SettingsItem.Category(key = "sync_category", title = labels.syncCat))
+            // A category held back by another device's missing patches leads the section: tapping offers the skip.
+            s.patchGapCategories.forEach { key ->
+                add(SettingsItem.NavigationRow(
+                    key = PATCH_GAP_ROW_PREFIX + key, title = labels.patchGapTitle(categoryTitle(key)),
+                    summary = labels.patchGapSummary, iconKey = key,
+                ))
+            }
             SyncCategoryKeys.DISPLAY.forEach { key ->
                 add(SettingsItem.SwitchRow(
                     key = key, title = categoryTitle(key),
@@ -346,6 +357,29 @@ class SyncSettingsController(
             "cloud_sync_reset" -> setDialog(SyncDialog.ResetConfirm(labels.resetConfirmMessage))
             "document_sync_manage" -> leaveThen(onOpenCloudDocuments)
             "webdav_sync_cert" -> setDialog(SyncDialog.ForgetCertificate(labels.forgetCertificateMessage))
+            else -> if (key.startsWith(PATCH_GAP_ROW_PREFIX)) {
+                val category = key.removePrefix(PATCH_GAP_ROW_PREFIX)
+                setDialog(SyncDialog.SkipPatchGap(category, labels.skipGapLead(categoryTitle(category))))
+            }
+        }
+    }
+
+    /** The skip confirmation's Skip: only now are the missing patches skipped (#4294). */
+    fun confirmSkipPatchGap() {
+        val dialog = _state.value.dialog as? SyncDialog.SkipPatchGap ?: return
+        dismissDialog()
+        scope.launch {
+            setLoading(true)
+            try {
+                service.skipPatchGap(dialog.categoryKey)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                net.bible.sharedcore.log.Log.e("SyncSettingsController", "Skipping the patch gap failed", e)
+            } finally {
+                service.refresh()
+                setLoading(false)
+            }
         }
     }
 
