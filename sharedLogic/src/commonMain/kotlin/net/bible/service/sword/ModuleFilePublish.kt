@@ -50,11 +50,24 @@ private fun Path.replaced(): Path = withSuffix(REPLACED_SUFFIX)
 private fun Path.obsolete(): Path = withSuffix(OBSOLETE_SUFFIX)
 private fun randomTag() = kotlin.random.Random.nextLong().toULong().toString(16)
 
-/** Where the new copy of [target] is written first, for [publishModuleFile]; unique, so concurrent installs never share it. */
-fun installingPath(target: Path): Path = target.withSuffix(".${randomTag()}$INSTALLING_SUFFIX")
-
-/** Serialises publishes, so two installs never share a target's saved-aside files. */
+/** Serialises publishes and recovery, so two of them never share a target's saved-aside files. */
 private val publishLock = Any()
+
+/** Guards [liveInstallingPaths]; never held while waiting for [publishLock]. */
+private val installingLock = Any()
+
+/** New module files handed out by [installingPath] in this process that are not yet published: not leftovers. */
+private val liveInstallingPaths = mutableSetOf<Path>()
+
+/**
+ * Where the new copy of [target] is written first, for [publishModuleFile]; unique, so concurrent installs never share
+ * it. Until [publishModuleFile] takes it, [recoverInterruptedModulePublishes] leaves it alone: a direct import can be
+ * writing it while startup discovery recovers the folder.
+ */
+fun installingPath(target: Path): Path =
+    target.withSuffix(".${randomTag()}$INSTALLING_SUFFIX").also { withMonitor(installingLock) { liveInstallingPaths += it } }
+
+private fun isLiveInstalling(path: Path) = withMonitor(installingLock) { path in liveInstallingPaths }
 
 /**
  * Moves [newFile] (written next to [target], see [installingPath]) to [target] and keeps it only when [register]
@@ -62,9 +75,15 @@ private val publishLock = Any()
  * put back when [register] returns false or throws, or when the new file cannot be put in place, so a broken
  * replacement never costs the user the module they had (#4293). [newFile] is always gone afterwards.
  *
+ * [release] closes every open connection to the module file at [target] (books stay registered and reopen it on their
+ * next read). When a module was there, it is called once the new file is in place and before [register], on every
+ * platform: a connection kept open would go on reading the old, renamed file until restart. [register] must then
+ * register the module at [target] in place of a book already registered from that file. After a rollback [release] is
+ * called again, so no connection keeps reading the rejected file; [register] runs once more on the restored file only
+ * when it threw (it may have replaced the registered book before failing).
+ *
  * Saving aside is a rename. Where the platform refuses it (Windows: a registered module's file is open), [release]
- * is called once to close and unregister the old module, and the rename is retried; [register] runs once more on the
- * old file if it is put back after that. Only when the rename still fails is the old file copied: to a scratch
+ * is called first and the rename is retried. Only when the rename still fails is the old file copied: to a scratch
  * `.andbible-saving` name first, renamed to `.andbible-replaced` once complete.
  *
  * Crash safety (see [recoverInterruptedModulePublishes]): a `<target>.andbible-replaced` exists only while it is a
@@ -82,12 +101,16 @@ fun publishModuleFile(
     register: (Path) -> Boolean,
 ): Boolean = withMonitor(publishLock) {
     try {
-        recoverTarget(fs, target)
-    } catch (e: IOException) {
-        deleteQuietly(fs, newFile)
-        throw IOException("An earlier replacement of $target cannot be undone", e)
+        try {
+            recoverTarget(fs, target)
+        } catch (e: IOException) {
+            deleteQuietly(fs, newFile)
+            throw IOException("An earlier replacement of $target cannot be undone", e)
+        }
+        Publish(fs, target, release).run(newFile, register)
+    } finally {
+        withMonitor(installingLock) { liveInstallingPaths -= newFile }
     }
-    Publish(fs, target, release).run(newFile, register)
 }
 
 private class Publish(val fs: FileSystem, val target: Path, val release: (Path) -> Unit) {
@@ -96,6 +119,7 @@ private class Publish(val fs: FileSystem, val target: Path, val release: (Path) 
     /** Members whose old copy is at their [replaced] path. */
     val aside = mutableListOf<Path>()
     var hadOld = false
+    /** [release] ran to retry a refused rename; once is enough before the new file is in place. */
     var released = false
     /** The old main file was copied, not moved: it is still at [target] until the new file lands. */
     var oldStillAtTarget = false
@@ -104,6 +128,14 @@ private class Publish(val fs: FileSystem, val target: Path, val release: (Path) 
         if (released) return
         released = true
         release(target)
+    }
+
+    private fun releaseQuietly() {
+        try {
+            release(target)
+        } catch (e: Exception) {
+            Log.e(TAG, "Could not release $target", e)
+        }
     }
 
     fun run(newFile: Path, register: (Path) -> Boolean): Boolean {
@@ -121,19 +153,21 @@ private class Publish(val fs: FileSystem, val target: Path, val release: (Path) 
             }
             landing = true
             land(newFile)
+            // A connection still open on the old file (renamed aside, or deleted soon) would keep reading it.
+            if (hadOld) release(target)
         } catch (e: Exception) {
             // An Error (the process going down) skips this: the next startup's recovery repairs what is left.
             deleteQuietly(fs, newFile)
-            if (landing) rollBack(register) else undoAside(register)
+            if (landing) rollBack(register, registerThrew = false) else undoAside()
             throw e
         }
         val ok = try {
             register(target)
         } catch (e: Throwable) {
-            rollBack(register)
+            rollBack(register, registerThrew = true)
             throw e
         }
-        if (ok) discardAside() else rollBack(register)
+        if (ok) discardAside() else rollBack(register, registerThrew = false)
         return ok
     }
 
@@ -182,34 +216,42 @@ private class Publish(val fs: FileSystem, val target: Path, val release: (Path) 
         fs.delete(newFile, mustExist = false)
     }
 
-    /** Nothing new has reached [target] yet: drops the saved copies or moves them back. */
-    private fun undoAside(register: (Path) -> Boolean) {
+    /**
+     * Nothing new has reached [target] yet: moves the saved sidecars back. The main file is never among them: it goes
+     * aside last, and nothing can fail between that and landing. The old book stays registered; a released connection
+     * reopens the old file on its next read.
+     */
+    private fun undoAside() {
         for (m in aside.asReversed()) {
             try {
-                if (m == target && oldStillAtTarget) fs.delete(m.replaced()) else fs.atomicMove(m.replaced(), m)
+                fs.atomicMove(m.replaced(), m)
             } catch (e: IOException) {
-                Log.e(TAG, "Could not undo saving $m aside", e)
+                Log.e(TAG, "Could not undo saving $m aside; the next scan tries again", e)
             }
         }
-        reRegister(register)
     }
 
-    /** The new file is (perhaps partly) at [target]: puts the old module back, or removes the new one. */
-    private fun rollBack(register: (Path) -> Boolean) {
+    /**
+     * The new file is (perhaps partly) at [target]: puts the old module back, or removes the new one. Connections to the
+     * new file are closed before the restore (so it can be replaced) and after it (one opened in between would keep
+     * reading the rejected file); the restored module is registered again only when [register] threw.
+     */
+    private fun rollBack(register: (Path) -> Boolean, registerThrew: Boolean) {
         if (!hadOld) {
             for (m in members.asReversed()) deleteQuietly(fs, m)
             return
         }
+        releaseQuietly()
         try {
             recoverTarget(fs, target)
         } catch (e: IOException) {
             Log.e(TAG, "Could not restore $target; the next scan tries again", e)
         }
-        reRegister(register)
+        releaseQuietly()
+        if (registerThrew) reRegister(register)
     }
 
     private fun reRegister(register: (Path) -> Boolean) {
-        if (!released) return
         try {
             if (!register(target)) Log.e(TAG, "Restored module $target could not be registered again")
         } catch (e: Exception) {
@@ -271,7 +313,9 @@ private fun recoverTarget(fs: FileSystem, target: Path) {
     }
     if (fs.exists(target.replaced())) {
         Log.w(TAG, "Unconfirmed module replacement: restoring $target")
-        for (s in sidecars) if (fs.exists(s) && !fs.exists(s.replaced())) fs.delete(s)
+        // Every live sidecar belongs to the new file (the old ones went aside before the main file): none may stay
+        // beside the restored main file, even one whose old copy then fails to come back, or SQLite replays it there.
+        for (s in sidecars) if (fs.exists(s)) fs.delete(s)
         moveBack(fs, target.replaced(), target)
     }
     for (s in sidecars) if (fs.exists(s.replaced())) moveBack(fs, s.replaced(), s)
@@ -296,13 +340,21 @@ private fun deleteObsolete(fs: FileSystem, target: Path): Boolean {
     return true
 }
 
-/** Moves the complete copy [saved] over [to]; copies when the rename is refused, deleting [saved] only after that. */
+/**
+ * Moves the complete copy [saved] over [to]; copies when the rename is refused, deleting [saved] only after that. A
+ * failed copy leaves no partial [to] (a torn WAL beside its main file would corrupt it); [saved] stays for next time.
+ */
 private fun moveBack(fs: FileSystem, saved: Path, to: Path) {
     try {
         fs.atomicMove(saved, to)
     } catch (e: IOException) {
         Log.w(TAG, "Cannot rename $saved over $to, copying in place", e)
-        fs.copy(saved, to)
+        try {
+            fs.copy(saved, to)
+        } catch (e2: IOException) {
+            deleteQuietly(fs, to)
+            throw e2
+        }
         fs.delete(saved, mustExist = false)
     }
 }
@@ -317,18 +369,20 @@ private fun deleteQuietly(fs: FileSystem, path: Path) {
 
 /**
  * Repairs what a killed [publishModuleFile] left under [dir]; only files with the publish suffixes, and the module
- * files they belong to, are touched. `.andbible-installing` and `.andbible-saving` files are incomplete and deleted. A
- * `<name>.andbible-replaced` is always a complete copy of the old module whose replacement was never confirmed, so it
- * is put back over `<name>` (whether or not `<name>` exists); a `<name>.andbible-obsolete` marks a confirmed
- * replacement whose saved copies are only deleted. Never throws.
+ * files they belong to, are touched. `.andbible-installing` and `.andbible-saving` files are incomplete and deleted,
+ * except the new file of an install still running in this process ([installingPath]). A `<name>.andbible-replaced` is
+ * always a complete copy of the old module whose replacement was never confirmed, so it is put back over `<name>`
+ * (whether or not `<name>` exists); a `<name>.andbible-obsolete` marks a confirmed replacement whose saved copies are
+ * only deleted. Runs under the publish lock, so it never touches the files of a publish in progress. Never throws.
  */
-fun recoverInterruptedModulePublishes(dir: Path, fs: FileSystem = FileSystem.SYSTEM) {
-    val files = try { fs.listRecursively(dir).toList() } catch (_: IOException) { return }
+fun recoverInterruptedModulePublishes(dir: Path, fs: FileSystem = FileSystem.SYSTEM) = withMonitor(publishLock) {
+    val files = try { fs.listRecursively(dir).toList() } catch (_: IOException) { return@withMonitor }
     val targets = linkedSetOf<Path>()
     for (f in files) {
         val name = f.name
         when {
-            name.endsWith(INSTALLING_SUFFIX) || name.endsWith(SAVING_SUFFIX) -> deleteQuietly(fs, f)
+            name.endsWith(INSTALLING_SUFFIX) -> if (!isLiveInstalling(f)) deleteQuietly(fs, f)
+            name.endsWith(SAVING_SUFFIX) -> deleteQuietly(fs, f)
             name.endsWith(REPLACED_SUFFIX) || name.endsWith(OBSOLETE_SUFFIX) -> {
                 val member = name.removeSuffix(REPLACED_SUFFIX).removeSuffix(OBSOLETE_SUFFIX)
                 val main = SIDECAR_SUFFIXES.firstOrNull { member.endsWith(it) }?.let { member.removeSuffix(it) } ?: member
@@ -336,13 +390,11 @@ fun recoverInterruptedModulePublishes(dir: Path, fs: FileSystem = FileSystem.SYS
             }
         }
     }
-    withMonitor(publishLock) {
-        for (t in targets) {
-            try {
-                recoverTarget(fs, t)
-            } catch (e: IOException) {
-                Log.w(TAG, "Could not recover $t", e)
-            }
+    for (t in targets) {
+        try {
+            recoverTarget(fs, t)
+        } catch (e: IOException) {
+            Log.w(TAG, "Could not recover $t", e)
         }
     }
 }

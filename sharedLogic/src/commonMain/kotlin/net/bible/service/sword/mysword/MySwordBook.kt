@@ -413,38 +413,45 @@ val mySwordDictionary = object: BookType("MySwordDictionary", BookCategory.DICTI
  * Opens and registers one MySword module. A module that cannot be opened is reported to the user (#4293) unless
  * [reportFailure] is false (the caller shows the failure itself); [deferReport] collects the report for the scan's
  * single [net.bible.service.sword.flushModuleLoadFailures] summary instead of showing it at once.
+ * [replaceRegistered] (a module file replaced in place, see [net.bible.service.sword.publishModuleFile]) registers it in
+ * place of a book already registered from the same file.
  * @return whether the module is (now or already) registered.
  */
-fun addMySwordBook(file: Path, startupDiscovery: Boolean = false, reportFailure: Boolean = true, deferReport: Boolean = startupDiscovery): Boolean {
-    if(!KFiles.isFile(file)) return false
+fun addMySwordBook(
+    file: Path,
+    startupDiscovery: Boolean = false,
+    reportFailure: Boolean = true,
+    deferReport: Boolean = startupDiscovery,
+    replaceRegistered: Boolean = false,
+): Boolean {
+    if (!KFiles.isFile(file)) return false
     val state = SqliteVerseBackendState(file)
-    val metadata = try { state.getBookMetaData() } catch (err: SQLiteException) {
-        Log.e(TAG, "Failed to load MySword module $file", err)
-        if (reportFailure) net.bible.service.sword.reportModuleLoadFailure(file, err, deferReport)
-        // An open connection keeps the file locked on Windows, so it could not be put back or replaced (#4293).
+    // An open connection keeps the file locked on Windows, so it could not be put back or replaced (#4293).
+    try {
+        val metadata = try { state.getBookMetaData() } catch (err: SQLiteException) {
+            Log.e(TAG, "Failed to load MySword module $file", err)
+            if (reportFailure) net.bible.service.sword.reportModuleLoadFailure(file, err, deferReport)
+            state.close()
+            return false
+        }
+        return net.bible.service.sword.registerSqliteModuleBook(
+            file, metadata.initials, startupDiscovery, replaceRegistered, closeState = state::close,
+        ) {
+            val backend = SqliteBackend(state, metadata)
+            val book =
+                if (metadata.bookCategory == BookCategory.DICTIONARY)
+                    SwordDictionary(metadata, backend)
+                else
+                    SwordBook(metadata, backend)
+            // Existence only (this can run on Main); revalidateSearchIndexStatuses does the full check in the background.
+            metadata.indexStatus =
+                if (IndexManagerFactory.getIndexManager().isIndexed(book)) IndexStatus.DONE else IndexStatus.UNDONE
+            book
+        }
+    } catch (e: Throwable) {
         state.close()
-        return false
+        throw e
     }
-    if(Books.installed().getBook(metadata.initials) != null) {
-        state.close()
-        return true
-    }
-    val backend = SqliteBackend(state, metadata)
-    val book =
-        if (metadata.bookCategory == BookCategory.DICTIONARY)
-            SwordDictionary(metadata, backend)
-        else
-            SwordBook(metadata, backend)
-
-    // Existence only (this can run on Main); revalidateSearchIndexStatuses does the full check in the background.
-    if(IndexManagerFactory.getIndexManager().isIndexed(book)) {
-        metadata.indexStatus = IndexStatus.DONE
-    } else {
-        metadata.indexStatus = IndexStatus.UNDONE
-    }
-
-    net.bible.service.sword.registerBook(book, startupDiscovery)
-    return true
 }
 
 /** The `mysword` module folder, resolved through the [AppDirectories] port at call time. */
@@ -454,7 +461,8 @@ fun addMySwordBook(file: Path, startupDiscovery: Boolean = false, reportFailure:
 fun addManuallyInstalledMySwordBooks(startupDiscovery: Boolean = false) {
     val dir = mySwordModulesDir()
     if(!KFiles.isDirectory(dir)) return
-    // A publish killed half-way (#4293) is repaired before the scan; only at startup, when no install can be running.
+    // A publish killed half-way (#4293) is repaired before the scan. A direct import may already be running: recovery
+    // waits for its publish and leaves its new file alone.
     if (startupDiscovery) net.bible.service.sword.recoverInterruptedModulePublishes(dir)
     // An unreadable folder must not crash startup (okio's listRecursively throws on it, File.canRead guarded it before)
     if (KFiles.listOrNull(dir) == null) return

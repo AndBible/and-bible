@@ -35,17 +35,60 @@ interface ModuleFileBackend {
     fun closeModuleFile()
 }
 
+private fun Book.readsModuleFile(file: Path): Boolean =
+    getProperty("AndBibleDbFile")?.toPath()?.normalized() == file.normalized()
+
+private fun Book.closeModuleFile() =
+    ((this as? org.crosswire.jsword.book.basic.AbstractBook)?.backend as? ModuleFileBackend)?.closeModuleFile()
+
 /**
- * Unregisters every installed book read from [file] and closes its connection, so the file can be moved or replaced
- * where an open file cannot be (Windows, #4293). Used as `release` of [publishModuleFile].
+ * Closes every installed book's connection to [file], so the file can be moved or replaced where an open file cannot
+ * be (Windows), and so no connection keeps reading a file renamed aside (#4293). The books stay registered: no
+ * `bookRemoved` reaches the listeners, so the document's backup row (repository, cipher key) and running speech are
+ * kept, and a book reopens [file] on its next read. Used as `release` of [publishModuleFile].
  */
 fun releaseInstalledModuleFile(file: Path) {
-    val key = file.normalized()
-    for (book in Books.installed().getBooks().toList()) {
-        if (book.getProperty("AndBibleDbFile")?.toPath()?.normalized() != key) continue
-        Books.installed().removeBook(book)
-        ((book as? org.crosswire.jsword.book.basic.AbstractBook)?.backend as? ModuleFileBackend)?.closeModuleFile()
+    for (book in Books.installed().getBooks().toList()) if (book.readsModuleFile(file)) book.closeModuleFile()
+}
+
+/**
+ * Registers the SQLite module book that [makeBook] builds from [file] (MyBible, MySword, e-Sword). A book already
+ * registered under [initials] is kept and [closeState] is called, unless [replaceRegistered] and that book reads [file]
+ * too: a module file replaced in place ([publishModuleFile]) then takes its place, with its new metadata. JSword reports
+ * a replacement only as `bookAdded`, so the document's backup row keeps its repository and cipher key.
+ *
+ * When a `bookAdded` listener throws, a first registration is undone before rethrowing; a replacement stays for
+ * [publishModuleFile] to replace again with the restored module. The caller closes the new book's state.
+ */
+internal fun registerSqliteModuleBook(
+    file: Path,
+    initials: String,
+    startupDiscovery: Boolean,
+    replaceRegistered: Boolean,
+    closeState: () -> Unit,
+    makeBook: () -> Book,
+): Boolean {
+    val registered = Books.installed().getBook(initials)
+    if (registered != null && !(replaceRegistered && registered.readsModuleFile(file))) {
+        closeState()
+        return true
     }
+    val book = makeBook()
+    try {
+        registerBook(book, startupDiscovery)
+    } catch (e: Throwable) {
+        if (registered == null) {
+            try {
+                if (Books.installed().getBook(initials) === book) Books.installed().removeBook(book)
+            } catch (e2: Exception) {
+                net.bible.sharedcore.log.Log.e("SqliteSwordDriver", "Could not unregister $initials", e2)
+            }
+        }
+        throw e
+    }
+    // A connection the replaced book still holds may read the file's previous content.
+    registered?.closeModuleFile()
+    return true
 }
 
 /**

@@ -439,6 +439,161 @@ class DefaultInstallCommitterTest {
             broken.delete()
         }
     }
+
+    /** Writes a minimal MyBible Bible whose info description is [description] and Genesis 1:1 reads [verse]. */
+    private fun myBibleFile(name: String, description: String, verse: String): File =
+        File(CommonUtils.tmpDir, name).also { f ->
+            f.delete()
+            net.bible.service.db.openSqlite(f.path).use { db ->
+                db.exec("CREATE TABLE info (name TEXT, value TEXT)")
+                db.exec("INSERT INTO info VALUES ('description', '$description')")
+                db.exec("CREATE TABLE verses (book_number INTEGER, chapter INTEGER, verse INTEGER, text TEXT)")
+                db.exec("INSERT INTO verses VALUES (10, 1, 1, '$verse')")
+            }
+        }
+
+    private fun org.crosswire.jsword.book.Book.genesis11() = getRawText(getKey("Gen 1:1"))
+
+    private fun removeMyBibleBook(initials: String) {
+        Books.installed().getBook(initials)?.let { book ->
+            Activator.deactivate(book)
+            ((book as org.crosswire.jsword.book.sword.SwordBook).backend as net.bible.service.sword.mybible.SqliteBackend).state.close()
+            Books.installed().removeBook(book)
+        }
+    }
+
+    /**
+     * #4293 review: a reinstalled module is read from its new file at once, with its new metadata, on platforms that
+     * rename the old file aside (Android, iOS, Linux, macOS) too; before, the registered book kept reading the renamed
+     * old file until restart while the install reported success. Neither the registry nor its listeners see a removal,
+     * so the document's backup row keeps its repository and cipher key, and speech of the module is not stopped.
+     */
+    @Test
+    fun reinstalledModuleIsReadFromTheNewFileAndKeepsItsBackupRow() = runBlocking {
+        val scope = net.bible.sharedcore.platform.AppCoroutineScope()
+        val launcher = OrderedLauncher(scope)
+        val watcher = BookInstallWatcher(launcher,
+            org.koin.java.KoinJavaComponent.get(net.bible.sharedcore.cloud.DocumentSyncStarter::class.java),
+            org.koin.java.KoinJavaComponent.get(net.bible.service.cloudsync.DocumentSyncProvider::class.java),
+            org.koin.java.KoinJavaComponent.get(net.bible.service.cloudsync.documents.DocumentSyncSettings::class.java), net.bible.android.platform.AndroidAddonCatalog())
+        val committer = DefaultInstallCommitter(
+            org.koin.java.KoinJavaComponent.get(net.bible.android.control.backup.BackupControl::class.java),
+            org.koin.java.KoinJavaComponent.get(net.bible.sharedcore.platform.CoreStrings::class.java),
+            org.koin.java.KoinJavaComponent.get(net.bible.sharedcore.platform.AppEnvironment::class.java),
+            clearAddonCaches = { net.bible.service.common.AndBibleAddons.clearCaches() }) { watcher }
+        val registeredField = BookInstallWatcher::class.java.getDeclaredField("registered").apply { isAccessible = true }
+        val previousListener = registeredField.get(null) as org.crosswire.jsword.book.BooksListener?
+        val removed = mutableListOf<String>()
+        val removals = object : org.crosswire.jsword.book.BooksListener {
+            override fun bookAdded(ev: org.crosswire.jsword.book.BooksEvent) {}
+            override fun bookRemoved(ev: org.crosswire.jsword.book.BooksEvent) { removed += ev.book!!.initials }
+        }
+        val dao = DatabaseContainer.instance.repoDb.swordDocumentInfoDao()
+        val root = File(SharedConstants.modulesDir, "mybible").apply { mkdirs() }
+        val v1 = myBibleFile("renewed-v1.SQLite3", "Version one", "Old text")
+        val v2 = myBibleFile("renewed-v2.SQLite3", "Version two", "New text")
+        watcher.startListening()
+        try {
+            committer.commitSqlite(v1, SqliteBookType.MYBIBLE, "Renewed.SQLite3")
+            val original = Books.installed().getBook("MyBible-Renewed")!!
+            assertEquals("Old text", original.genesis11()) // the old file is now open
+            watcher.updateRow("MyBible-Renewed") { it!!.copy(repository = "FixtureRepo", cipherKey = "kept-key") }
+            Books.installed().addBooksListener(removals)
+
+            committer.commitSqlite(v2, SqliteBookType.MYBIBLE, "Renewed.SQLite3")
+            watcher.awaitPendingInstalls()
+
+            val replacement = Books.installed().getBook("MyBible-Renewed")!!
+            assertEquals("the registered book reads the new file", "New text", replacement.genesis11())
+            assertEquals("with the new file's metadata", "Version two", replacement.name)
+            assertEquals("a window still holding the old book reads the new file too", "New text", original.genesis11())
+            assertEquals("no removal reaches the listeners (backup row, speech)", emptyList<String>(), removed)
+            val row = dao.getBook("MyBible-Renewed")!!
+            assertEquals("FixtureRepo", row.repository)
+            assertEquals("kept-key", row.cipherKey)
+        } finally {
+            Books.installed().removeBooksListener(removals)
+            removeMyBibleBook("MyBible-Renewed")
+            withTimeout(30_000) {
+                launcher.join("book-install")
+                launcher.join("book-install-auto-upload")
+            }
+            Books.installed().removeBooksListener(watcher.listener)
+            previousListener?.let { Books.installed().addBooksListener(it) }
+            registeredField.set(null, previousListener)
+            scope.coroutineContext[kotlinx.coroutines.Job]!!.cancel()
+            root.listFiles()!!.filter { it.name.startsWith("Renewed") }.forEach { it.delete() }
+            v1.delete()
+            v2.delete()
+            resetDatabase()
+        }
+    }
+
+    /**
+     * #4293 review: a `bookAdded` listener that throws while a reinstalled module registers fails the install, and the
+     * module the user had is back, registered and read from its restored file, not the rejected new one.
+     */
+    @Test
+    fun throwingListenerDuringReinstallLeavesTheOldModuleRegistered() = runBlocking {
+        val root = File(SharedConstants.modulesDir, "mybible").apply { mkdirs() }
+        val v1 = myBibleFile("listener-v1.SQLite3", "Version one", "Old text")
+        val v2 = myBibleFile("listener-v2.SQLite3", "Version two", "New text")
+        var armed = false
+        val throwing = object : org.crosswire.jsword.book.BooksListener {
+            override fun bookAdded(ev: org.crosswire.jsword.book.BooksEvent) {
+                if (armed && ev.book!!.name == "Version two") error("listener failed")
+            }
+            override fun bookRemoved(ev: org.crosswire.jsword.book.BooksEvent) {}
+        }
+        try {
+            committer.commitSqlite(v1, SqliteBookType.MYBIBLE, "Listener.SQLite3")
+            val original = Books.installed().getBook("MyBible-Listener")!!
+            assertEquals("Old text", original.genesis11())
+            Books.installed().addBooksListener(throwing)
+            armed = true
+
+            val thrown = runCatching { committer.commitSqlite(v2, SqliteBookType.MYBIBLE, "Listener.SQLite3") }.exceptionOrNull()
+
+            assertTrue("the install fails: $thrown", thrown is IllegalStateException)
+            val registered = Books.installed().getBook("MyBible-Listener")!!
+            assertEquals("the old module is registered again", "Version one", registered.name)
+            assertEquals("and reads its restored file", "Old text", registered.genesis11())
+            assertEquals("Old text", original.genesis11())
+            assertEquals(listOf("Listener.SQLite3"), root.list()!!.filter { it.startsWith("Listener") })
+        } finally {
+            armed = false
+            Books.installed().removeBooksListener(throwing)
+            removeMyBibleBook("MyBible-Listener")
+            root.listFiles()!!.filter { it.name.startsWith("Listener") }.forEach { it.delete() }
+            v1.delete()
+            v2.delete()
+        }
+    }
+
+    /** #4293 review: a throwing `bookAdded` listener on a first install leaves no book registered for the deleted file. */
+    @Test
+    fun throwingListenerDuringFirstInstallRegistersNothing() = runBlocking {
+        val root = File(SharedConstants.modulesDir, "mybible").apply { mkdirs() }
+        val v1 = myBibleFile("first-v1.SQLite3", "Version one", "Old text")
+        val throwing = object : org.crosswire.jsword.book.BooksListener {
+            override fun bookAdded(ev: org.crosswire.jsword.book.BooksEvent) {
+                if (ev.book!!.initials == "MyBible-FirstThrow") error("listener failed")
+            }
+            override fun bookRemoved(ev: org.crosswire.jsword.book.BooksEvent) {}
+        }
+        Books.installed().addBooksListener(throwing)
+        try {
+            val thrown = runCatching { committer.commitSqlite(v1, SqliteBookType.MYBIBLE, "FirstThrow.SQLite3") }.exceptionOrNull()
+            assertTrue("the install fails: $thrown", thrown is IllegalStateException)
+            assertEquals("no book for a file that is gone", null, Books.installed().getBook("MyBible-FirstThrow"))
+            assertEquals(emptyList<String>(), root.list()!!.filter { it.startsWith("FirstThrow") })
+        } finally {
+            Books.installed().removeBooksListener(throwing)
+            removeMyBibleBook("MyBible-FirstThrow")
+            root.listFiles()!!.filter { it.name.startsWith("FirstThrow") }.forEach { it.delete() }
+            v1.delete()
+        }
+    }
 }
 
 private suspend fun DefaultInstallCommitter.commitSwordZip(file: File, totalEntries: Int, onProgress: (Int) -> Unit) = commitSwordZip(file.toOkioPath(), totalEntries, onProgress)
