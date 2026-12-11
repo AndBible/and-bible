@@ -721,7 +721,8 @@ class CloudSyncRejoinTest {
         edit(f, "own-3")
         val folder = ownFolderId(f)
         assertEquals(1, f.adapter.gets.count { it == folder }, "${f.adapter.gets}")
-        assertEquals(1, f.adapter.fullListingsOf(folder))
+        // One lookup by the upload, and the first pass after the join, which lists every folder in full (#4294).
+        assertEquals(2, f.adapter.fullListingsOf(folder), "${f.adapter.fileListings}")
 
         f.adapter.uploadFailure = okio.IOException("connection reset")
         f.adapter.uploadFailsAfterStoring = true // stored, the answer lost
@@ -729,7 +730,7 @@ class CloudSyncRejoinTest {
         f.adapter.uploadFailsAfterStoring = false
         edit(f, "own-5")
 
-        assertEquals(2, f.adapter.fullListingsOf(folder))
+        assertEquals(3, f.adapter.fullListingsOf(folder), "${f.adapter.fileListings}")
         assertEquals(emptyList(), f.adapter.overwritten)
         assertEquals(listOf(1L, 2L, 3L, 4L, 5L), numbersIn(f, folder))
         assertNotNull(f.db.dao.syncStatus(ownFolderName(f), 4), "the stored patch is recorded by the download")
@@ -779,7 +780,8 @@ class CloudSyncRejoinTest {
     /**
      * Legacy Google Drive state: a join from before #4298 left two device folders of the same name, the earlier one A
      * (its patch 3 missing, 4 there) and the current one B (patch 3, its status row lost). A's gap must hold back A's 4
-     * whichever folder comes first: B's 3 does not fill A's gap.
+     * whichever folder comes first: B's 3 does not fill A's gap. While the gap holds nothing applies (Q39 a), B's 3
+     * included; a skip of A's 3 applies both.
      */
     @Test fun sameNamedEarlierFolderKeepsItsGap() = withFixture(webDav = false) { f ->
         val syncFolder = previousLife(f, patches = 0)
@@ -796,7 +798,11 @@ class CloudSyncRejoinTest {
         f.db.dao.setConfig(LAST_PATCH_WRITTEN_KEY, Long.MAX_VALUE - 1)
         f.cloud.synchronize()
 
-        assertTrue("b-3" in f.labels(), "the current folder's patch is applied: ${f.labels()}")
-        assertTrue("a-4" !in f.labels(), "A's patch after its gap is held back: ${f.labels()}")
+        val shown = checkNotNull(f.cloud.patchGaps.value[f.db.category])
+        assertEquals(listOf(PatchGap(f.env.deviceIdentifier, 2L, listOf(3L))), shown, "B's 3 does not fill A's gap")
+        assertTrue("a-4" !in f.labels() && "b-3" !in f.labels(), "everything waits while the gap holds: ${f.labels()}")
+
+        assertTrue(f.cloud.skipPatchGaps(f.db.category, shown))
+        assertTrue(f.labels().containsAll(setOf("a-4", "b-3")), "${f.labels()}")
     }
 }

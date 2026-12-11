@@ -1573,8 +1573,9 @@ class CloudSync(
      * sequences continue after their gaps; the missing patches are never applied on this device afterwards. Only the
      * numbers in [shown] (the gaps the user confirmed, as [patchGaps] gave them when the dialog opened) are skipped: if
      * any gap is left (a hole that a pass found meanwhile), nothing is skipped or applied and the whole remaining gap is
-     * offered again; this still returns true. A held device whose folder was not listed is released by a skip of it.
-     * Returns false when there was nothing to skip or the apply failed (the failure is reported). A category that waits for a join, or whose folder ids are gone (it rejoins on the next pass), is left
+     * offered again and this returns false. A held device whose folder was not listed (a gap shown without numbers) is
+     * released by a skip of it; a numbered gap whose folder this pass could not list skips nothing. Returns false also
+     * when there was nothing to skip or the apply failed (the failure is reported). A category that waits for a join, or whose folder ids are gone (it rejoins on the next pass), is left
      * alone. A patch from a newer app version disables the category with the "update the app" message, as in a pass.
      * A [synchronize] called meanwhile waits for the skip and then runs its pass.
      */
@@ -1705,11 +1706,13 @@ class CloudSync(
 
         // A held device whose folder this listing did not show (a server hiccup, a deleted folder) stays held: only a
         // listing of its folder can show that its gap closed. It is offered as a gap without numbers, and a skip of it
-        // releases it (only on a pass that ends the hold: a skip that leaves a gap skips nothing).
+        // releases it (only on a pass that ends the hold: a skip that leaves a gap skips nothing). A skip of numbered
+        // missing patches does not: the user agreed to give up those numbers, not to apply every other device ahead of
+        // that device's waiting patches, which this pass could not even see.
         val listedNames = devicePatchFolders.mapTo(HashSet()) { it.name }
         val listedIds = devicePatchFolders.mapTo(HashSet()) { it.id }
         val unlistedHeld = held.filter { it !in listedNames }
-        val releasable = unlistedHeld.filterTo(HashSet()) { d -> skip.any { it.deviceFolder == d } }
+        val releasable = unlistedHeld.filterTo(HashSet()) { d -> skip.any { it.deviceFolder == d && it.missing.isEmpty() } }
         suspend fun unlistedGaps() = unlistedHeld.map { PatchGap(it, dbDef.dao.lastPatchNum(it) ?: 0L, emptyList()) }
 
         if (devicePatchFolders.isEmpty()) {

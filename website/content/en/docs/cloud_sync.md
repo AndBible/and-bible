@@ -324,8 +324,8 @@ went missing), nothing is skipped and you are told so; look at the row again.
 
 When you set up sync on a device with **Copy from cloud** and changes are
 missing, *AndBible* asks right away whether to skip them; otherwise the device
-shows the cloud's data as it was before the missing changes until the gap
-closes or you skip it.
+shows the cloud's data without any of the waiting changes until the gap closes
+or you skip it.
 
 **Merge** cannot use the cloud's data while changes are missing: this device's
 older data could otherwise overwrite newer changes on all your devices.

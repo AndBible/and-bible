@@ -1381,6 +1381,33 @@ class CloudSyncWatermarkTest {
         assertEquals(3L, f.db.dao.lastPatchNum("remote-device"))
     }
 
+    /**
+     * #4294 review: the user confirmed skipping the other device's numbered gap (its patch 1). A skip pass whose folder
+     * list leaves that folder out (file-tree stores deliver folders late) must not release it: the user did not agree to
+     * apply every other device's patches ahead of its waiting patch 2, which they may depend on. Only a gap shown without
+     * numbers (a folder that was not listed) is released by its skip.
+     */
+    @Test fun skipOfANumberedGapWhoseFolderIsNotListedSkipsNothing() = withFixture { f ->
+        f.adapter.files = emptyList()
+        f.holdOnOtherDevice()
+        val shown = f.cloud.patchGaps.value.getValue(SyncableDatabaseDefinition.BOOKMARKS)
+        assertEquals(listOf(1L), shown.single().missing, "sanity: a numbered gap")
+        f.adapter.files += CloudFile("remote-folder-1", "1.${f.db.version()}.sqlite3.gz", 1L, System.currentTimeMillis(), "remote-folder")
+        val allFolders = f.adapter.folders
+        f.adapter.folders = allFolders.filter { it.id != "other-folder" }
+
+        assertFalse(f.cloud.skipPatchGaps(SyncableDatabaseDefinition.BOOKMARKS, shown), "nothing was skipped")
+
+        assertEquals("other-device", f.db.dao.getString(PATCH_GAP_DEVICES_KEY), "still held")
+        assertNull(f.db.dao.lastPatchNum("remote-device"), "nothing applied ahead of the held device")
+
+        f.adapter.folders = allFolders
+        f.cloud.synchronize()
+        assertTrue(f.cloud.skipPatchGaps(SyncableDatabaseDefinition.BOOKMARKS, f.cloud.patchGaps.value.getValue(SyncableDatabaseDefinition.BOOKMARKS)))
+        assertEquals(2L, f.db.dao.lastPatchNum("other-device"))
+        assertEquals(1L, f.db.dao.lastPatchNum("remote-device"))
+    }
+
     /** A plain pass with an empty folder list after a join commits nothing either. */
     @Test fun emptyFolderListAfterAJoinCommitsNothing() = withFixture { f ->
         f.db.dao.addStatus(SyncStatus("own-device", 0L, 1L, 1L))
