@@ -541,18 +541,18 @@ val myBibleDictionary = object: BookType("MyBibleDictionary", BookCategory.DICTI
     }
 }
 
-fun addMyBibleBook(file: Path, startupDiscovery: Boolean = false, allowVersificationDetection: Boolean = true) {
-    if(!KFiles.isFile(file)) return
+fun addMyBibleBook(file: Path, startupDiscovery: Boolean = false, allowVersificationDetection: Boolean = true, reportFailure: Boolean = true): Boolean {
+    if(!KFiles.isFile(file)) return false
     val state = SqliteVerseBackendState(file, allowVersificationDetection)
     val metadata = try { state.getBookMetaData() } catch (err: SQLiteException) {
         Log.e(TAG, "Failed to load MyBible module $file", err)
-        net.bible.service.sword.reportModuleLoadFailure(file, err, startupDiscovery)
+        if (reportFailure) net.bible.service.sword.reportModuleLoadFailure(file, err, startupDiscovery)
         state.close()
-        return
+        return false
     }
     if(Books.installed().getBook(metadata.initials) != null) {
         state.close()
-        return
+        return true
     }
     val backend = SqliteBackend(state, metadata)
     val book =
@@ -569,6 +569,7 @@ fun addMyBibleBook(file: Path, startupDiscovery: Boolean = false, allowVersifica
     }
 
     net.bible.service.sword.registerBook(book, startupDiscovery)
+    return true
 }
 
 /** The `mybible` module folder, resolved through the [AppDirectories] port at call time. */

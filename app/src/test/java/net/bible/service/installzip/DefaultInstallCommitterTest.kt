@@ -380,6 +380,26 @@ class DefaultInstallCommitterTest {
             File(File(SharedConstants.modulesDir, "mysword"), "not-a-sqlite-db.mybible").exists()
         )
     }
+
+    /** #4293: a valid SQLite file that is not a readable module must fail the install, not report success. */
+    @Test
+    fun commitSqliteFailsWhenTheModuleCannotBeOpened() = runBlocking {
+        val notAModule = File(CommonUtils.tmpDir, "no-info-table.SQLite3")
+        net.bible.service.db.openSqlite(notAModule.path).use { it.exec("CREATE TABLE unrelated (x TEXT)") }
+        val out = File(File(SharedConstants.modulesDir, "mybible"), "no-info-table.SQLite3")
+        val reported = mutableListOf<net.bible.android.control.event.UserMessage>()
+        val sub = net.bible.android.control.event.UserMessages.messages.subscribe { reported += it }
+        try {
+            val thrown = runCatching { committer.commitSqlite(notAModule, SqliteBookType.MYBIBLE, "no-info-table.SQLite3") }.exceptionOrNull()
+            assertTrue("install must not succeed: $thrown", thrown is InvalidInstallFile)
+            assertFalse("the dead file must not linger", out.exists())
+            assertTrue("the install UI shows the failure; no second notification", reported.isEmpty())
+        } finally {
+            sub.cancel()
+            notAModule.delete()
+            out.delete()
+        }
+    }
 }
 
 private suspend fun DefaultInstallCommitter.commitSwordZip(file: File, totalEntries: Int, onProgress: (Int) -> Unit) = commitSwordZip(file.toOkioPath(), totalEntries, onProgress)

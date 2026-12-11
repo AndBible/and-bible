@@ -272,6 +272,8 @@ object ReadingAppInit {
         addManuallyInstalledMyBibleBooks(startupDiscovery = true)
         addManuallyInstalledMySwordBooks(startupDiscovery = true)
         addManuallyInstalledESwordBooks(startupDiscovery = true)
+        // One summary for every module that failed to open in this pass (#4293).
+        net.bible.service.sword.flushModuleLoadFailures()
         addManuallyInstalledEpubBooks(koin.get<CoreStrings>(), koin.get<AppEnvironment>(), startupDiscovery = true)
         addManuallyInstalledTtfBooks()
         addManuallyInstalledBackgroundImageBooks()

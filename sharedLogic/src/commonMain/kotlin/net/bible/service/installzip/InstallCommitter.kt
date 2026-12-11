@@ -65,10 +65,8 @@ interface InstallCommitter {
     suspend fun commitEpub(localFile: Path, displayName: String): Boolean
 
     /** Copies + registers a MyBible/MySword/eSword sqlite book. Throws [InvalidInstallFile] if the
-     *  file is not a real SQLite3 db (16-byte header != "SQLite format 3\u0000"), mirroring classic.
-     *  NB: `addMyBibleBook`/`addMySwordBook`/`addESwordBook` return **Unit** -- the classic
-     *  `if (book == null)` after them is dead code (Unit == null is always false), so there is NO
-     *  null-return to detect; the only validity gate is the SQLite header check. */
+     *  file is not a real SQLite3 db (16-byte header != "SQLite format 3\u0000"), or if it is one but the module
+     *  cannot be opened (#4293; the copy is then removed). */
     suspend fun commitSqlite(localFile: Path, type: SqliteBookType, displayName: String)
 
     suspend fun commitTtf(localFile: Path, displayName: String)
@@ -154,10 +152,16 @@ class DefaultInstallCommitter(
                 out.writeAll(fIn)
             }
         }
-        when (type) {
-            SqliteBookType.MYBIBLE -> addMyBibleBook(outFile)
-            SqliteBookType.MYSWORD -> addMySwordBook(outFile)
-            SqliteBookType.ESWORD -> addESwordBook(outFile)
+        // The install UI shows the failure itself, so the module-load reporter stays quiet here (#4293).
+        val loaded = when (type) {
+            SqliteBookType.MYBIBLE -> addMyBibleBook(outFile, reportFailure = false)
+            SqliteBookType.MYSWORD -> addMySwordBook(outFile, reportFailure = false)
+            SqliteBookType.ESWORD -> addESwordBook(outFile, reportFailure = false)
+        }
+        if (!loaded) {
+            // A module that cannot be opened must not be reported as installed (nor linger as a dead file).
+            runCatching { fileSystem.delete(outFile) }
+            throw InvalidInstallFile(displayName)
         }
     }
 

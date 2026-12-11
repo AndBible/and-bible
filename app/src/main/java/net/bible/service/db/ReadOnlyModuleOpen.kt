@@ -34,7 +34,8 @@ private val snapshotLock = Any()
  * Opens a third-party SQLite module (MyBible, MySword, e-Sword) read-only.
  *
  * A checkpointed WAL module (no, or an empty, `-wal`) in an unwritable directory is opened with
- * `immutable=1` ([openSqliteImmutable]): modules are read-only data, so no `-shm` is needed.
+ * `immutable=1` ([openSqliteImmutable]): modules are read-only data, so no `-shm` is needed. Not when a `-shm` or a
+ * hot `-journal` exists: another process is using or writing the module, and an immutable open takes no locks.
  *
  * Otherwise a module in WAL mode needs a `<file>-shm` next to it even for readers. When the module directory is not
  * writable (for example `0555`) and no `-shm` exists, SQLite fails with error 14 on the open or on the first
@@ -57,7 +58,8 @@ fun openReadOnlyModuleDb(file: File, snapshotRoot: File): SQLiteConnection {
         val wal = File(file.path + "-wal")
         val shm = File(file.path + "-shm")
         val dir = file.absoluteFile.parentFile
-        if (shm.exists() || dir == null || dir.canWrite()) throw e
+        // A hot -journal (a module being written) or a missing/unwritable context must not be read immutably.
+        if (shm.exists() || dir == null || dir.canWrite() || File(file.path + "-journal").exists()) throw e
         if (!wal.isFile || wal.length() == 0L) {
             // Checkpointed WAL module: nothing lives outside the main file, so an immutable open sees all rows.
             Log.w(TAG, "Read-only WAL module without -shm, opening $file immutable", e)

@@ -71,6 +71,7 @@ class ReadingPlanTextFileDaoTest {
         override val installZipCanceled = "canceled"
         override val invalidModule = "invalid"
         override val sqliteInvalidFile = "invalid: %s"
+        override val moduleOpenFailed = "open failed: %s"
         override fun sleepTimerStarted(minutes: Int) = "sleep $minutes"
         override val labelAll = "All"
         override val errorOccurred = "Error"
