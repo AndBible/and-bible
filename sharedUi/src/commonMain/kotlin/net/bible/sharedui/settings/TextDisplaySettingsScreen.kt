@@ -93,6 +93,49 @@ data class TextDisplaySettingsScreenLabels(
     val cancelLabel: String,
 )
 
+/** True when the row for [key] is flagged as overridden by the active window (#4296). */
+internal fun isOverriddenInActiveWindow(state: TextDisplaySettingsScreenState, key: String): Boolean =
+    runCatching { TextSettingType.valueOf(key) }.getOrNull()?.let { state.rows[it]?.overriddenInActiveWindow } == true
+
+/**
+ * True when [key] is safe to route through [TextDisplaySettingsScreen]'s `onRevert` — i.e. NOT one
+ * of the two drill-up parent-link keys ([KEY_OPEN_WORKSPACE_SETTINGS]/[KEY_OPEN_GLOBAL_SETTINGS]).
+ * Those two are navigation rows with keys that aren't [TextSettingType] names, so `onRevert` — the
+ * host's `TextDisplaySettingsController.onRevert` — calling `TextSettingType.valueOf(key)` throws
+ * `IllegalArgumentException` for them (review Finding 1, Batch 12d-A T4 fix — long-pressing a
+ * parent-link row used to crash). A top-level, named function (not inlined into the `onLongPress`
+ * lambda) so this guard is directly unit-testable without any Compose test infrastructure.
+ */
+fun isRevertableSettingsKey(key: String): Boolean =
+    key != KEY_OPEN_WORKSPACE_SETTINGS && key != KEY_OPEN_GLOBAL_SETTINGS
+
+/** The display title of the settings row [key] (falls back to the key itself). */
+internal fun settingTitle(state: TextDisplaySettingsScreenState, key: String): String =
+    when (val item = state.items.firstOrNull { it.key == key }) {
+        is SettingsItem.SwitchRow -> item.title
+        is SettingsItem.ListChoiceRow -> item.title
+        is SettingsItem.TextInputRow -> item.title
+        is SettingsItem.MultiSelectRow -> item.title
+        is SettingsItem.NavigationRow -> item.title
+        else -> key
+    }
+
+/** The text settings whose editor [TextDisplaySettingsScreen] renders itself as a sheet page. The
+ *  four ListChoiceRow types are NOT here: AbSettingsContent opens their page itself, so
+ *  handleNavigate is never called for them — same as before the sheet migration.
+ *
+ *  [textSettingEditorPageFor] (in `:sharedCore`) decides which [TextSettingType]s resolve to a
+ *  [SettingsEditorPage.Row] at all; this set decides which of THOSE this screen actually opens a
+ *  page for. Nothing in the type system ties the two together, so
+ *  `TextSettingRowEditorSheetCoverageTest` (`:app`) asserts they agree — see its kdoc for what a
+ *  disagreement would silently do. */
+private val SHEET_EDITED_TEXT_SETTING_KEYS = setOf(
+    TextSettingType.FONTSIZE.name,
+    TextSettingType.TOPMARGIN.name,
+    TextSettingType.LINE_SPACING.name,
+    TextSettingType.MARGINSIZE.name,
+)
+
 /**
  * The text-display-settings screen (font size, margins, colours, Strong's/morphology, footnotes,
  * bookmarks display, etc.) — 9 categories + the drill-up parent-link rows, rendered via
@@ -130,49 +173,6 @@ data class TextDisplaySettingsScreenLabels(
  * (which may have changed underneath — e.g. a concurrent sync — while it was open), never a
  * click-time snapshot, and closes itself if the row disappears.
  */
-/** True when the row for [key] is flagged as overridden by the active window (#4296). */
-internal fun isOverriddenInActiveWindow(state: TextDisplaySettingsScreenState, key: String): Boolean =
-    runCatching { TextSettingType.valueOf(key) }.getOrNull()?.let { state.rows[it]?.overriddenInActiveWindow } == true
-
-/**
- * True when [key] is safe to route through [TextDisplaySettingsScreen]'s `onRevert` — i.e. NOT one
- * of the two drill-up parent-link keys ([KEY_OPEN_WORKSPACE_SETTINGS]/[KEY_OPEN_GLOBAL_SETTINGS]).
- * Those two are navigation rows with keys that aren't [TextSettingType] names, so `onRevert` — the
- * host's `TextDisplaySettingsController.onRevert` — calling `TextSettingType.valueOf(key)` throws
- * `IllegalArgumentException` for them (review Finding 1, Batch 12d-A T4 fix — long-pressing a
- * parent-link row used to crash). A top-level, named function (not inlined into the `onLongPress`
- * lambda) so this guard is directly unit-testable without any Compose test infrastructure.
- */
-/** The display title of the settings row [key] (falls back to the key itself). */
-internal fun settingTitle(state: TextDisplaySettingsScreenState, key: String): String =
-    when (val item = state.items.firstOrNull { it.key == key }) {
-        is SettingsItem.SwitchRow -> item.title
-        is SettingsItem.ListChoiceRow -> item.title
-        is SettingsItem.TextInputRow -> item.title
-        is SettingsItem.MultiSelectRow -> item.title
-        is SettingsItem.NavigationRow -> item.title
-        else -> key
-    }
-
-fun isRevertableSettingsKey(key: String): Boolean =
-    key != KEY_OPEN_WORKSPACE_SETTINGS && key != KEY_OPEN_GLOBAL_SETTINGS
-
-/** The text settings whose editor [TextDisplaySettingsScreen] renders itself as a sheet page. The
- *  four ListChoiceRow types are NOT here: AbSettingsContent opens their page itself, so
- *  handleNavigate is never called for them — same as before the sheet migration.
- *
- *  [textSettingEditorPageFor] (in `:sharedCore`) decides which [TextSettingType]s resolve to a
- *  [SettingsEditorPage.Row] at all; this set decides which of THOSE this screen actually opens a
- *  page for. Nothing in the type system ties the two together, so
- *  `TextSettingRowEditorSheetCoverageTest` (`:app`) asserts they agree — see its kdoc for what a
- *  disagreement would silently do. */
-private val SHEET_EDITED_TEXT_SETTING_KEYS = setOf(
-    TextSettingType.FONTSIZE.name,
-    TextSettingType.TOPMARGIN.name,
-    TextSettingType.LINE_SPACING.name,
-    TextSettingType.MARGINSIZE.name,
-)
-
 @Composable
 fun TextDisplaySettingsScreen(
     state: TextDisplaySettingsScreenState,

@@ -58,10 +58,17 @@ export function installReadingEscape(w: Window = window): (() => void) | null {
     const keyup = (e: KeyboardEvent) => { if (e.key === "Escape") release(); };
     w.addEventListener("keydown", listener, false);
     w.addEventListener("keyup", keyup, true);
+    // A key-up can be lost to a native window or another app; any of these ends the hold so later presses still count.
     w.addEventListener("blur", release);
+    w.addEventListener("focus", release);
+    w.addEventListener("pagehide", release);
+    w.document?.addEventListener("visibilitychange", release);
     return () => {
         w.removeEventListener("keydown", listener, false);
         w.removeEventListener("keyup", keyup, true);
         w.removeEventListener("blur", release);
+        w.removeEventListener("focus", release);
+        w.removeEventListener("pagehide", release);
+        w.document?.removeEventListener("visibilitychange", release);
     };
 }

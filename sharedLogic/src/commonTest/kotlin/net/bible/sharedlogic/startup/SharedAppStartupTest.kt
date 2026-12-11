@@ -6,6 +6,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
+import net.bible.android.control.activity.ActivityTestStrings
 import net.bible.android.control.speak.SpeakSettingsStore
 import net.bible.android.platform.SuspendHttpTransport
 import net.bible.sharedcore.http.DownloadHttp
@@ -17,14 +18,17 @@ import net.bible.service.cloudsync.DocumentSyncProvider
 import net.bible.service.cloudsync.documents.DocumentSyncSettings
 import net.bible.sharedcore.cloud.DocumentSyncStarter
 import net.bible.sharedcore.platform.AppEnvironment
+import net.bible.sharedcore.platform.CoreStrings
 import net.bible.sharedcore.platform.OrderedLauncher
 import net.bible.sharedlogic.platform.AddonCatalog
 import net.bible.sharedlogic.platform.AddonReadingPlan
+import org.crosswire.common.progress.ProgressTexts
 import org.crosswire.common.util.PropertyMap
 import org.crosswire.common.util.Reporter
 import org.crosswire.common.util.ReporterEvent
 import org.crosswire.common.util.WebResource
 import org.crosswire.jsword.book.sword.BookType
+import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
 import org.koin.dsl.module
 import org.koin.dsl.onClose
@@ -258,6 +262,33 @@ class SharedAppStartupTest {
             assertEquals("second KJV", org.crosswire.common.progress.ProgressTexts.installingBookText("KJV"))
         } finally {
             org.crosswire.common.progress.ProgressTexts.reset()
+        }
+    }
+
+    /**
+     * Unlike the test above, `start` runs only ONCE here: the wiring made then must itself look Koin up per call, so a
+     * Koin that is stopped and started again WITHOUT another `start` still supplies the text.
+     */
+    @Test
+    fun jsword_progress_texts_resolve_koin_per_call_without_rewiring() {
+        ProgressTexts.reset()
+        fun stringsModule(label: String) = module {
+            single<CoreStrings> {
+                object : CoreStrings by ActivityTestStrings() {
+                    override fun installingBook(name: String) = "$label $name"
+                }
+            }
+        }
+        try {
+            SharedAppStartup.start(StartupHooks({}, { listOf(testModule, stringsModule("first")) },
+                reportJSwordError = {}, isSwordLoaded = { false }))
+            assertEquals("first KJV", ProgressTexts.installingBookText("KJV"))
+
+            stopKoin()
+            startKoin { modules(testModule, stringsModule("second")) } // no SharedAppStartup.start here
+            assertEquals("second KJV", ProgressTexts.installingBookText("KJV"))
+        } finally {
+            ProgressTexts.reset()
         }
     }
 

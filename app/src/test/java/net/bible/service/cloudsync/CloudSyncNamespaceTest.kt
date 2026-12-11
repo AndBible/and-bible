@@ -213,10 +213,11 @@ class CloudSyncNamespaceTest {
         val cloudSync = sync("com.app.calculator", adapter).also { it.initializeSync(db) }
         assertEquals(listOf<String?>("net.bible.android.activity-sync-bookmarks"), adapter.listedNames)
         // Nothing existed under the shared name, so a new folder was created and the old ids are gone.
-        assertEquals(
-            listOf("net.bible.android.activity-sync-bookmarks", cloudSync.syncDeviceName),
-            adapter.createdFolders,
-        )
+        assertEquals("net.bible.android.activity-sync-bookmarks", adapter.createdFolders.first())
+        // The device folder is the device name with a per-join suffix (#4298).
+        assertEquals(2, adapter.createdFolders.size)
+        assertTrue(adapter.createdFolders[1], adapter.createdFolders[1].startsWith("${cloudSync.syncDeviceName}-"))
+        assertEquals(adapter.createdFolders[1], db.dao.getString(SYNC_DEVICE_FOLDER_NAME_KEY))
         assertEquals("id-net.bible.android.activity-sync-bookmarks", db.dao.getString(SYNC_FOLDER_FILE_ID_KEY))
         assertNull(db.dao.getString("fakeSecret"))
         assertNull(db.dao.getLong(LAST_SYNCHRONIZED_KEY))
@@ -280,8 +281,9 @@ class CloudSyncNamespaceTest {
         sync("com.app.calculator", discreteAdapter).initializeSync(accessor())
         val standardDevice = standardAdapter.createdFolders.last()
         val discreteDevice = discreteAdapter.createdFolders.last()
-        assertEquals(raw, standardDevice)
-        assertTrue("discrete device folder must differ: $discreteDevice", discreteDevice != standardDevice)
+        // Each join adds a random suffix (#4298) to the device name: raw for the standard build, hashed for discrete.
+        assertEquals(raw, standardDevice.substringBeforeLast('-'))
+        assertTrue("discrete device folder must differ: $discreteDevice", discreteDevice.substringBeforeLast('-') != raw)
         assertTrue(discreteDevice.startsWith("$raw-"))
     }
 
@@ -303,7 +305,8 @@ class CloudSyncNamespaceTest {
         val cloudSync = sync("com.app.calculator", FakeAdapter())
         cloudSync.initializeSync(db)
         val statuses = db.dao.allSyncStatus()
-        assertEquals(listOf(cloudSync.syncDeviceName), statuses.map { it.sourceDevice })
+        assertEquals(listOf(db.dao.getString(SYNC_DEVICE_FOLDER_NAME_KEY)), statuses.map { it.sourceDevice })
+        assertTrue(statuses.single().sourceDevice.startsWith("${cloudSync.syncDeviceName}-"))
         assertTrue(cloudSync.syncDeviceName != get<AppEnvironment>(AppEnvironment::class.java).deviceIdentifier)
     }
 
