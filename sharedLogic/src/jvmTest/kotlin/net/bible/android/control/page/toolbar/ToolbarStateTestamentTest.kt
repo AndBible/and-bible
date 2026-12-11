@@ -81,6 +81,7 @@ class ToolbarStateTestamentTest {
         val strings = proxy<CoreStrings> { method, _ -> method }
         val fakeBooks = FakeBookFactory(strings)
         startKoin { modules(module { single { settings }; single { fakeBooks }; single { WindowStateServiceImpl() }
+            single<net.bible.sharedlogic.platform.NightModeState> { object : net.bible.sharedlogic.platform.NightModeState { override val nightMode = false } } // the debounced window sync (#4297) reads it
             single<GlobalTextDisplaySettingsSource> { object : GlobalTextDisplaySettingsSource {
                 override val current = WorkspaceEntities.TextDisplaySettings.default
             } }
@@ -145,6 +146,25 @@ class ToolbarStateTestamentTest {
         assertFalse(service.toolbar.value.isNewTestament, "Malachi is Old Testament")
         navigateTo(BibleBook.REV)
         assertTrue(service.toolbar.value.isNewTestament, "Revelation is New Testament")
+    }
+
+    /**
+     * #4297: a verse change debounces a window sync 200 ms later. Where Koin lacks [NightModeState] that sync throws on a
+     * pool thread, and the coroutine test framework reports it as `UncaughtExceptionsBeforeTest` in whichever test
+     * starts next. The fixture must therefore be complete enough for the debounced sync to run.
+     */
+    @Test
+    fun theDebouncedWindowSyncAfterAVerseChangeDoesNotFail() {
+        val uncaught = java.util.concurrent.CopyOnWriteArrayList<Throwable>()
+        val previous = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { _, e -> uncaught += e }
+        try {
+            navigateTo(BibleBook.GEN)
+            Thread.sleep(500)
+        } finally {
+            Thread.setDefaultUncaughtExceptionHandler(previous)
+        }
+        assertTrue(uncaught.isEmpty(), "debounced sync failed: $uncaught")
     }
 
     private inline fun <reified T> proxy(crossinline call: (String, Array<out Any?>) -> Any?): T =
