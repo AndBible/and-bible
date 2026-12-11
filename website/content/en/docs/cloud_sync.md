@@ -288,6 +288,35 @@ The shared folders are named `net.bible.android.activity-sync-…`.
     sync to their own separate folder and do not share data with the regular
     release versions.
 
+## Missing Changes from Another Device
+
+Each device uploads its changes as numbered files, and every device applies
+another device's files in their number order. Rarely, a file is missing on
+the server (for example, after the server's data was restored from a backup or
+partly copied). Then the changes in the missing file, and the later ones from
+the same device, cannot be applied safely, because later changes can build on
+earlier ones.
+
+*AndBible* keeps syncing everything else: the other devices' changes still
+arrive, and only that one device's later changes wait. A sync message names the
+data category, for example *Sync of Workspaces and Windows is incomplete:
+changes from another device are missing on the server.* If the missing file
+shows up again (for example, because the other device was still uploading),
+the waiting changes are applied by themselves.
+
+If the file will not come back, you can go on without it:
+
+1. Open `Device synchronization`. A row *Missing changes: …* is shown at the
+    top of the `Synchronize` section for each affected category.
+2. Tap it and confirm *Skip the missing changes in “…”?* with `Skip`.
+
+The missing changes from that device then never arrive on this device, and
+later changes from that device that depend on them may be dropped (for
+example, a bookmark's label that was created in the missing file). Everything
+the device uploaded after the gap is applied. The choice affects only this
+device: each of your other devices shows the same row and must decide for
+itself. *AndBible* never skips missing changes without your confirmation.
+
 ## Resetting Sync
 
 To disconnect from cloud sync:
