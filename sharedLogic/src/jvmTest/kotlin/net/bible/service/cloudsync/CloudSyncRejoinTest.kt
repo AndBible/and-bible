@@ -312,6 +312,55 @@ class CloudSyncRejoinTest {
             "the new patch must not fill the old folder's gap: ${f.adapter.uploads}")
     }
 
+    /**
+     * The orchestrator's combined-review case: the earlier folder lost a patch in the middle (2 of 1..3) and another
+     * device had loaded all three. Before #4298 the re-joined device, holding 3 back, counted 1 loaded and uploaded the
+     * next one as #2 into the old folder, which the other device dropped as already loaded. Now its first upload is #1
+     * in a folder of its own, which the other device has not seen and applies.
+     */
+    @Test fun rejoinWithAMiddleGapInTheOldFolderUploadsNumberOneToANewFolder() = withFixture(webDav = true) { f ->
+        val syncFolder = previousLife(f)
+        val old = f.adapter.entries.first { it.name == f.env.deviceIdentifier && it.parentId == syncFolder }
+        f.adapter.delete(f.adapter.entries.first { it.parentId == old.id && patchNumber(it.name) == 2L }.id)
+        rejoin(f, CloudSync.InitialOperation.FETCH_INITIAL)
+        f.cloud.synchronize()
+        assertTrue(f.db.dao.getString(PATCH_GAP_DEVICES_KEY).orEmpty().split("\n").contains(f.env.deviceIdentifier),
+            "the old folder is held back by its gap")
+        f.dao.insert(BookmarkEntities.Label(name = "new-1"))
+        f.cloud.synchronize()
+
+        val (folder, file) = f.adapter.uploads.single()
+        assertTrue(folder.startsWith("${f.env.deviceIdentifier}-"), "a folder of this join: $folder")
+        assertEquals("1.${f.db.version()}.sqlite3.gz", file.name)
+        assertEquals(emptyList(), skippedByOtherDevice(f, mapOf(f.env.deviceIdentifier to 3L)))
+    }
+
+    /**
+     * This device's current folder is never held back by the gap check: a patch there above the loaded count (its
+     * status row lost) with a number missing below it is applied, not held, and the next upload numbers on past it.
+     */
+    @Test fun currentDeviceFolderIsNeverHeldBack() = withFixture(webDav = true) { f ->
+        f.cloud.executeJoin(f.db, f.cloud.probeJoin(f.db), CloudSync.InitialOperation.CREATE_NEW, backgroundErrors = true)
+        f.dao.insert(BookmarkEntities.Label(name = "own-1"))
+        f.cloud.synchronize()
+        val (own, first) = f.adapter.uploads.last()
+        assertEquals("1.${f.db.version()}.sqlite3.gz", first.name)
+        val ownId = first.parentId
+        // Patch 3 of this folder, its status row lost, and no patch 2: a gap in any other device's folder.
+        val label = BookmarkEntities.Label(name = "own-3").also { f.dao.insert(it) }
+        val patch = checkNotNull(createPatchForDatabase(f.db, f.env, false))
+        f.adapter.upload("3.${f.db.version()}.sqlite3.gz", patch, ownId)
+        f.dao.delete(label)
+        f.db.dao.clearLog()
+        f.db.dao.setConfig(LAST_PATCH_WRITTEN_KEY, Long.MAX_VALUE - 1) // nothing of the above is uploaded again
+        f.db.dao.setConfig(LAST_SYNCHRONIZED_KEY, 0L)
+        f.cloud.synchronize()
+
+        assertTrue(own !in f.db.dao.getString(PATCH_GAP_DEVICES_KEY).orEmpty().split("\n"), "the current folder is held back")
+        assertTrue("own-3" in f.labels(), "the current folder's patch is applied: ${f.labels()}")
+        assertEquals(3L, f.db.dao.lastPatchNum(own))
+    }
+
     /** Each join gets its own device folder: a second re-join does not number into the first re-join's folder either. */
     @Test fun secondRejoinUsesAnotherFolderAgain() = withFixture(webDav = true) { f ->
         previousLife(f)
@@ -380,7 +429,8 @@ class CloudSyncRejoinTest {
 
     /**
      * Second guard: an initial file made by a version that still leaked the name (another device's name in it) and
-     * swapped in by a pre-#4298 fetch must not make this device count or record its patches under that name.
+     * swapped in by a pre-#4298 fetch must not make this device count or record its patches under that name, after it
+     * has loaded the creator's patches 1..3 under it.
      */
     @Test fun foreignDeviceFolderNameFromAnOldInitialIsIgnored() = withFixture(webDav = true) { f ->
         f.cloud.executeJoin(f.db, f.cloud.probeJoin(f.db), CloudSync.InitialOperation.CREATE_NEW, backgroundErrors = true)
@@ -401,6 +451,7 @@ class CloudSyncRejoinTest {
             f.db.dao.setConfig(LAST_PATCH_WRITTEN_KEY, 0L)
             f.db.dao.setConfig(SYNC_NAMESPACE_KEY, f.cloud.namespace)
             f.db.dao.addStatus(SyncStatus(f.env.deviceIdentifier, 0, 1L, 1L))
+            (1L..3L).forEach { f.db.dao.addStatus(SyncStatus(creator, it, 1L, 1L)) } // the creator's patches, loaded
         }
         f.adapter.uploads.clear()
         f.dao.insert(BookmarkEntities.Label(name = "new-1"))
@@ -408,7 +459,29 @@ class CloudSyncRejoinTest {
 
         assertEquals(listOf(f.env.deviceIdentifier to "1.${f.db.version()}.sqlite3.gz"), f.adapter.uploads.map { it.first to it.second.name })
         assertEquals(1L, f.db.dao.lastPatchNum(f.env.deviceIdentifier))
-        assertNull(f.db.dao.lastPatchNum(creator), "no status row under the creator's name")
+        assertEquals(3L, f.db.dao.lastPatchNum(creator), "no status row of this device under the creator's name")
+    }
+
+    /**
+     * A database restored on another phone (Android Auto Backup keeps the databases, the device identifier changes)
+     * keeps its folder name and id: they, not the new identifier, decide where and from which number it uploads.
+     */
+    @Test fun restoredDatabaseKeepsItsFolderNameUnderANewIdentifier() = withFixture(webDav = true) { f ->
+        f.cloud.executeJoin(f.db, f.cloud.probeJoin(f.db), CloudSync.InitialOperation.CREATE_NEW, backgroundErrors = true)
+        val syncFolder = checkNotNull(f.db.dao.getString(SYNC_FOLDER_FILE_ID_KEY))
+        val previous = "previous-phone-0123abcd"
+        val folder = f.adapter.createNewFolder(previous, syncFolder)
+        f.db.dao.clearSyncStatus()
+        f.db.dao.setConfig(SYNC_DEVICE_FOLDER_NAME_KEY, previous)
+        f.db.dao.setConfig(SYNC_DEVICE_FOLDER_FILE_ID_KEY, folder.id)
+        (1L..3L).forEach { f.db.dao.addStatus(SyncStatus(previous, it, 1L, 1L)) }
+        f.adapter.uploads.clear()
+        f.dao.insert(BookmarkEntities.Label(name = "new-1"))
+        f.cloud.synchronize()
+
+        assertEquals(listOf(previous to "4.${f.db.version()}.sqlite3.gz"), f.adapter.uploads.map { it.first to it.second.name })
+        assertEquals(previous, f.db.dao.getString(SYNC_DEVICE_FOLDER_NAME_KEY))
+        assertNull(f.db.dao.lastPatchNum(f.env.deviceIdentifier))
     }
 
     /**
