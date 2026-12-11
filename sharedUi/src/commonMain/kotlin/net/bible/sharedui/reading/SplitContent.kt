@@ -53,7 +53,9 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import net.bible.sharedui.reading.host.LocalReadingTopSafeInset
 import net.bible.sharedcore.window.WindowLayoutState
@@ -137,6 +139,10 @@ private data class ActiveDrag(val index: Int, val weight1: Float, val weight2: F
  *
  * A lambda rather than a single colour because two panes can carry different day/night reader
  * backgrounds.
+ *
+ * [paneRightEdgeScrollbar] says whether each pane's hosted web view draws a pointer-draggable vertical scrollbar along
+ * the pane's physical right edge (desktop; [platformPaneRightEdgeScrollbar] by default). Side by side, the grab strip
+ * that would lie over that edge is then left out so the scrollbar gets the pointer (#4291); see [paneEdgeStrips].
  */
 @Composable
 fun SplitContent(
@@ -150,6 +156,7 @@ fun SplitContent(
     railOverlay: (@Composable BoxScope.() -> Unit)? = null,
     paneBackground: (windowId: String) -> Color? = { null },
     onRailLayoutChanged: (covered: Set<String>, bottom: Set<String>?) -> Unit = { _, _ -> },
+    paneRightEdgeScrollbar: Boolean = platformPaneRightEdgeScrollbar,
 ) {
     val windows = layout.windows.filter { it.isVisible }
     val onLayoutChanged by rememberUpdatedState(onRailLayoutChanged)
@@ -163,6 +170,7 @@ fun SplitContent(
         // to resolve maxWidth/maxHeight through an ambiguous nested-receiver chain.
         val maxWidthPx = with(density) { maxWidth.toPx() }
         val maxHeightPx = with(density) { maxHeight.toPx() }
+        val layoutDirection = LocalLayoutDirection.current
         val isHorizontal = readingWindowIsLandscape(maxWidthPx, maxHeightPx) != layout.reverseSplitMode
         // Visibility is semantic, not the bounds of the surviving collapse/add/restore control.
         // Notify even without a layout pass so hosts replace the document's stale CSS offset.
@@ -207,6 +215,7 @@ fun SplitContent(
                             windows = windows,
                             weights = weights,
                             isHorizontal = isHorizontal,
+                            strips = paneEdgeStrips(isHorizontal, index, windows.lastIndex, layoutDirection, paneRightEdgeScrollbar),
                             paneModifier = paneModifier(paneWeight(index)),
                             weightedExtentPx = { weightedExtentPx },
                             onWindowActivated = onWindowActivated,
@@ -292,6 +301,7 @@ private data class PaneRenderArgs(
     val windows: List<WindowSnapshot>,
     val weights: List<Float>,
     val isHorizontal: Boolean,
+    val strips: PaneEdgeStrips,
     val paneModifier: Modifier,
     val weightedExtentPx: () -> Float,
     val onWindowActivated: (String) -> Unit,
@@ -340,13 +350,13 @@ private fun PaneBody(args: PaneRenderArgs) {
                 CompositionLocalProvider(LocalReadingTopSafeInset provides paneInset) { overlay(box, w.id) }
             } else overlay(box, w.id)
         }
-        if (args.index > 0) DragStrip(
+        if (args.strips.start) DragStrip(
             windows = args.windows, weights = args.weights, index = args.index - 1,
             isHorizontalSplit = args.isHorizontal, atStartEdge = true,
             weightedExtentPx = args.weightedExtentPx,
             onDragChange = args.onDragChange, onSeparatorCommitted = args.onSeparatorCommitted,
         )
-        if (args.index < args.windows.lastIndex) DragStrip(
+        if (args.strips.end) DragStrip(
             windows = args.windows, weights = args.weights, index = args.index,
             isHorizontalSplit = args.isHorizontal, atStartEdge = false,
             weightedExtentPx = args.weightedExtentPx,
@@ -390,20 +400,25 @@ private data class DragHandlers(val onDragBy: (Float) -> Unit, val onDragEnd: ()
  *
  * Each call site keeps its OWN accumulator, which is correct: a single gesture is delivered to a
  * single composable, and each resets to 0f on drag end.
+ *
+ * `draggable` reports PHYSICAL deltas, but in an RTL layout a side-by-side `Row` puts `windows[index]` on the right,
+ * so the delta is mirrored there: otherwise the seam moved against the pointer.
  */
 @Composable
 private fun rememberSeparatorDragHandlers(
     windows: List<WindowSnapshot>,
     weights: List<Float>,
     index: Int,
+    isHorizontalSplit: Boolean,
     weightedExtentPx: () -> Float,
     onDragChange: (ActiveDrag?) -> Unit,
     onSeparatorCommitted: (id1: String, w1: Float, id2: String, w2: Float) -> Unit,
 ): DragHandlers {
     var accumulated by remember(windows[index].id, windows[index + 1].id) { mutableFloatStateOf(0f) }
+    val mirrored = isHorizontalSplit && LocalLayoutDirection.current == LayoutDirection.Rtl
     return DragHandlers(
         onDragBy = { delta ->
-            accumulated += delta
+            accumulated += if (mirrored) -delta else delta
             val live = separatorDrag(accumulated, weightedExtentPx(), weights, index)
             onDragChange(ActiveDrag(index, live.weight1, live.weight2))
         },
@@ -419,7 +434,8 @@ private fun rememberSeparatorDragHandlers(
 /**
  * One draggable separator between `windows[index]` and `windows[index + 1]`, rendered as a thin
  * [SEPARATOR_THICKNESS]-wide bar with no extra in-flow touch margin — the grab area lives instead in
- * the two transparent [DragStrip]s mounted inside the adjacent panes, both driving this same
+ * the transparent [DragStrip]s mounted inside the adjacent panes (one per side; on desktop only the one
+ * away from the scrollbar, see [paneEdgeStrips]), all driving this same
  * separator through [rememberSeparatorDragHandlers] so the bar and the strips move as one. On every
  * [WindowSeparator.onDragBy] step, the accumulated raw drag delta (in pixels, reset once the drag
  * ends) is converted to a live weight pair via `separatorDrag`, reporting it up through
@@ -446,7 +462,7 @@ private fun Separator(
     modifier: Modifier,
 ) {
     val handlers = rememberSeparatorDragHandlers(
-        windows, weights, index, weightedExtentPx, onDragChange, onSeparatorCommitted,
+        windows, weights, index, isHorizontalSplit = !isVertical, weightedExtentPx, onDragChange, onSeparatorCommitted,
     )
     WindowSeparator(
         isVertical = isVertical,
@@ -472,8 +488,7 @@ private fun Separator(
  * showed as a visible gap above/below the bar).
  *
  * A plain tap is not consumed by `draggable`, so the pane's own tap-to-activate handler still sees
- * it — this repo has no Compose UI-test harness, so the tap-vs-drag disambiguation is deferred to
- * the device A/B checklist (Task 9's item), not yet verified on hardware.
+ * it. `SplitContentPaneEdgeHitTest` pins which pane edges carry a strip and that each seam drags.
  */
 @Composable
 private fun BoxScope.DragStrip(
@@ -487,7 +502,7 @@ private fun BoxScope.DragStrip(
     onSeparatorCommitted: (id1: String, w1: Float, id2: String, w2: Float) -> Unit,
 ) {
     val handlers = rememberSeparatorDragHandlers(
-        windows, weights, index, weightedExtentPx, onDragChange, onSeparatorCommitted,
+        windows, weights, index, isHorizontalSplit, weightedExtentPx, onDragChange, onSeparatorCommitted,
     )
     val alignment = when {
         isHorizontalSplit && atStartEdge -> Alignment.CenterStart
@@ -510,6 +525,37 @@ private fun BoxScope.DragStrip(
                 onDragStopped = { handlers.onDragEnd() },
             ),
     )
+}
+
+/** Which of pane's two inner edges get a [DragStrip]: [start] drives the separator before it, [end] the one after. */
+internal data class PaneEdgeStrips(val start: Boolean, val end: Boolean)
+
+/**
+ * The [DragStrip]s of pane [index] (of `0..lastIndex`). Every inner edge gets one, except, side by side with
+ * [rightEdgeScrollbar], the edge on the pane's PHYSICAL right: that is where the desktop web view draws its draggable
+ * scrollbar, and a strip laid over it takes the pointer first (#4291: only the last pane's scrollbar could be dragged).
+ * The physical right edge is the END edge in an LTR layout and the START edge in an RTL one (the `Row` mirrors and
+ * [DragStrip] aligns by start/end). Each seam then keeps one strip, in the pane to its physical right, beside the
+ * painted bar.
+ *
+ * The scrollbar side does not follow the Bible's text direction: BibleView sets `dir` on an inner element, the
+ * document root stays LTR, so CEF puts the viewport scrollbar on the right for an RTL Bible too (checked live with
+ * AraSVD). Should the root ever become RTL, this must take the side per pane.
+ *
+ * Touch platforms ([rightEdgeScrollbar] false) use overlay scrollbars and keep both strips, the full classic grab
+ * area; stacked panes have no side scrollbar under their top/bottom strips.
+ */
+internal fun paneEdgeStrips(
+    isHorizontalSplit: Boolean,
+    index: Int,
+    lastIndex: Int,
+    layoutDirection: LayoutDirection,
+    rightEdgeScrollbar: Boolean,
+): PaneEdgeStrips {
+    val start = index > 0
+    val end = index < lastIndex
+    if (!isHorizontalSplit || !rightEdgeScrollbar) return PaneEdgeStrips(start, end)
+    return if (layoutDirection == LayoutDirection.Ltr) PaneEdgeStrips(start, end = false) else PaneEdgeStrips(start = false, end)
 }
 
 /**
