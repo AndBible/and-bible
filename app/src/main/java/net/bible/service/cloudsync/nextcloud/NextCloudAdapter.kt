@@ -212,7 +212,8 @@ class NextCloudAdapter(
     ): List<CloudFile> {
         // Use base folder as default search location if none specified
         val defaultParent = getBaseFolderId() ?: "/"
-        val results = (parentsIds ?: listOf(defaultParent)).asyncMap { parentFolder ->
+        // Bounded like listChangedFilesInFolders: one request per device folder, and every join adds a folder.
+        val results = (parentsIds ?: listOf(defaultParent)).asyncMap(6) { parentFolder ->
             // NextCloudSearchMethod method is used for searching recently modified
             // patch files (more efficient than listing them all).
             // Method search scope, however, is infinitely deep (NextCloud server, as

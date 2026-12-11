@@ -48,7 +48,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.io.File
 import java.util.concurrent.TimeUnit
-import kotlin.reflect.full.callSuspend
+import kotlin.reflect.full.callSuspendBy
 import kotlin.reflect.full.declaredFunctions
 import kotlin.reflect.jvm.isAccessible
 
@@ -111,7 +111,9 @@ class DriveAdapterSyncRoundTest {
         }
 
         private suspend fun step(name: String) {
-            CloudSync::class.declaredFunctions.single { it.name == name }.apply { isAccessible = true }.callSuspend(cloud, db)
+            // By parameter: optional parameters (downloadAndApplyNewPatches' skip) keep their defaults.
+            val function = CloudSync::class.declaredFunctions.single { it.name == name }.apply { isAccessible = true }
+            function.callSuspendBy(mapOf(function.parameters[0] to cloud, function.parameters[1] to db))
         }
 
         /**

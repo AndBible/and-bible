@@ -87,9 +87,11 @@ class CloudSyncSignOutTest {
         override suspend fun createNewFolder(name: String, parentId: String?): CloudFile {
             check(allowCreate) { "already initialized" }
             createdFolders++
-            return CloudFile("new-folder-$createdFolders", name, 0L, 1L, parentId ?: "root")
+            return CloudFile("new-folder-$createdFolders", name, 0L, 1L, parentId ?: "root").also { created[it.id] = it }
         }
-        override suspend fun get(id: String): CloudFile = error("unused")
+        private val created = mutableMapOf<String, CloudFile>()
+        /** A folder the fixture configured without creating it is this device's own from before #4298 (named by its identifier). */
+        override suspend fun get(id: String): CloudFile = created[id] ?: CloudFile(id, "test-device", 0L, 1L, "root")
         var onGetFolders: suspend () -> Unit = {}
         override suspend fun getFolders(parentId: String): List<CloudFile> {
             onGetFolders()

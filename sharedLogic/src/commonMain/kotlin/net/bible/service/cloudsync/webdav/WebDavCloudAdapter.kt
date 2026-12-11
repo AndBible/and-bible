@@ -102,7 +102,8 @@ class WebDavCloudAdapter(
     override suspend fun listFiles(parentsIds: List<String>?, name: String?, mimeType: String?, createdTimeAtLeast: Long?): List<CloudFile> = dav {
         val parents = parentsIds ?: listOf(base)
         val sinceServer = createdTimeAtLeast?.let { it + client.serverClockOffsetMs - CLOCK_MARGIN_MS }
-        parents.asyncMap { p -> listChildren(p, sinceServer) }.flatten()
+        // Bounded: one PROPFIND per device folder, and every join adds a folder.
+        parents.asyncMap(MAX_PARALLEL_LISTINGS) { p -> listChildren(p, sinceServer) }.flatten()
             .asSequence()
             .filter { name == null || it.name == name }
             .filter { mimeType == null || (mimeType == WEBDAV_FOLDER_MIMETYPE) == it.isCollection }
@@ -238,6 +239,8 @@ class WebDavCloudAdapter(
     companion object {
         const val CLOCK_MARGIN_MS = 120_000L
         const val CACHE_TTL_MS = 60_000L
+        /** Concurrent folder listings (PROPFINDs) of one [listFiles]. */
+        const val MAX_PARALLEL_LISTINGS = 6
         private const val TAG = "WebDavCloudAdapter"
     }
 }

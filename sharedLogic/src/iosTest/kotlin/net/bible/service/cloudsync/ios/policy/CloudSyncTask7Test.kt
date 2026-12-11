@@ -61,7 +61,7 @@ class CloudSyncTask7Test {
         override suspend fun createNewFolder(name: String, parentId: String?): CloudFile {
             folders += name; return CloudFile(name, name, 0, 0, parentId ?: "")
         }
-        override suspend fun get(id: String): CloudFile = error("unused")
+        override suspend fun get(id: String): CloudFile = CloudFile(id, id, 0, 0, "")
         override suspend fun getFolders(parentId: String) = emptyList<CloudFile>()
         override suspend fun download(id: String, sink: Sink, onProgress: DownloadProgressListener?) = error("unused")
         override suspend fun upload(name: String, file: Path, parentId: String): CloudFile = error("unused")

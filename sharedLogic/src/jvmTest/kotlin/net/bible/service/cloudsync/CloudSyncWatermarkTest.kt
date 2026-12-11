@@ -100,7 +100,7 @@ class CloudSyncWatermarkTest {
             }
         }
         override suspend fun createNewFolder(name: String, parentId: String?): CloudFile = error("already initialized")
-        override suspend fun get(id: String): CloudFile = error("unused")
+        override suspend fun get(id: String): CloudFile = folders.first { it.id == id }
         override suspend fun upload(name: String, file: Path, parentId: String): CloudFile = error("no local changes")
         override suspend fun delete(id: String) = error("unused")
         override suspend fun isSyncFolderKnown(dbDef: SyncableDatabaseAccessor<*>, name: String, id: String) = true
