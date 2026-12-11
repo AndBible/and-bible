@@ -823,12 +823,13 @@ fun NavGraphBuilder.workspaceNavGraph(navController: NavHostController, deps: Wo
             val state by controller.state.collectAsState()
             val query by nav.searchQuery.collectAsState()
             val searchModeActive by nav.searchMode.active.collectAsState()
+            val labels = d.screenLabels()
 
             TextDisplaySettingsScreen(
                 state = state,
-                dialogLabels = d.screenLabels(),
+                dialogLabels = labels,
                 badgeFor = { key ->
-                    badgeLabel(state, key, d.inheritedFromWorkspace, d.inheritedFromGlobal, d.screenLabels().windowOverrideBadge)
+                    badgeLabel(state, key, d.inheritedFromWorkspace, d.inheritedFromGlobal, labels.windowOverrideBadge)
                 },
                 onUp = { back() },
                 onSwitch = controller::onSwitch,

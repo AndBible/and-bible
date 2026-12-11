@@ -243,6 +243,16 @@ class TextDisplaySettingsNavStateTest {
         assertNull(badgeLabel(state(InheritedFrom.NONE, false), key, "from workspace", "from global", "own in window"))
     }
 
+    // #4296: the long-press on a badged row opens the window dialog only for rows the window overrides.
+    @Test fun isOverriddenInActiveWindowReadsTheRowFlag() {
+        val base = stateWith(TextSettingType.JUSTIFY, InheritedFrom.NONE)
+        val flagged = base.copy(rows = base.rows.mapValues { (_, r) -> r.copy(overriddenInActiveWindow = true) })
+        val key = TextSettingType.JUSTIFY.name
+        assertTrue(net.bible.sharedui.settings.isOverriddenInActiveWindow(flagged, key))
+        assertFalse(net.bible.sharedui.settings.isOverriddenInActiveWindow(base, key))
+        assertFalse(net.bible.sharedui.settings.isOverriddenInActiveWindow(flagged, KEY_OPEN_WORKSPACE_SETTINGS))
+    }
+
     @Test fun badgeLabelIsNullForAKeyThatIsNotASettingType() {
         val state = stateWith(TextSettingType.JUSTIFY, InheritedFrom.WORKSPACE)
         assertNull(badgeLabel(state, KEY_OPEN_WORKSPACE_SETTINGS, "from workspace", "from global"))

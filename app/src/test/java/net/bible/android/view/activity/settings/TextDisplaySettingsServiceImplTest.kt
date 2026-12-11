@@ -159,6 +159,19 @@ class TextDisplaySettingsServiceImplTest {
         assertTrue(service.loadText(wsScope()).rows.getValue(TextSettingType.MARGINSIZE).overriddenInActiveWindow)
     }
 
+    @Test fun allNullMarginIsNoOverride() {
+        repo.activeWindow.pageManager.textDisplaySettings.marginSize = net.bible.android.database.WorkspaceEntities.MarginSize(null, null, null)
+        assertFalse(service.loadText(wsScope()).rows.getValue(TextSettingType.MARGINSIZE).overriddenInActiveWindow)
+    }
+
+    @Test fun otherWorkspaceIdNeitherFlagsNorClears() {
+        service.setValue(windowScope(), TextSettingType.FONTSIZE, TextSettingValue.IntValue(30))
+        val other = SettingsScope.Workspace("not-the-live-workspace")
+        assertFalse(service.loadText(other).rows.values.any { it.overriddenInActiveWindow })
+        service.useWorkspaceValueInActiveWindow(other, TextSettingType.FONTSIZE)
+        assertEquals(30, repo.activeWindow.pageManager.textDisplaySettings.fontSize)
+    }
+
     @Test fun useWorkspaceValueInActiveWindowDropsOnlyThatOverride() {
         service.setValue(windowScope(), TextSettingType.FONTSIZE, TextSettingValue.IntValue(30))
         service.setValue(windowScope(), TextSettingType.JUSTIFY, TextSettingValue.BoolValue(false))

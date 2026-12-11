@@ -55,6 +55,9 @@ import net.bible.sharedcore.settings.SettingsScreenState
 import net.bible.sharedui.components.AbListChoiceContent
 import net.bible.sharedui.components.AbMultiSelectContent
 import net.bible.sharedui.components.AbTextInputContent
+import net.bible.sharedui.components.dialog.AbDialogButton
+import net.bible.sharedui.components.dialog.AbDialogShell
+import net.bible.sharedui.components.dialog.DialogButtonRole
 import net.bible.sharedui.strings.LocalStrings
 
 /**
@@ -352,4 +355,31 @@ fun WindowOverrideNote(note: String, actionLabel: String, onAction: () -> Unit, 
         )
         TextButton(onClick = onAction) { Text(actionLabel) }
     }
+}
+
+/**
+ * The long-press dialog of a text-settings row whose value the active window overrides (#4296):
+ * every row type (switch, list choice, sheet-edited) reaches the window action through it, since only
+ * the sheet-edited rows have an editor of their own to hold a [WindowOverrideNote].
+ * Buttons: cancel, [resetLabel] (the row's usual long-press revert) and [useInWindowLabel].
+ */
+@Composable
+fun WindowOverrideDialog(
+    note: String,
+    useInWindowLabel: String,
+    resetLabel: String,
+    cancelLabel: String,
+    onUseInWindow: () -> Unit,
+    onReset: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AbDialogShell(
+        onDismissRequest = onDismiss,
+        buttons = {
+            AbDialogButton(cancelLabel, DialogButtonRole.Cancel, onDismiss)
+            AbDialogButton(resetLabel, DialogButtonRole.Neutral, onReset)
+            AbDialogButton(useInWindowLabel, DialogButtonRole.Confirm, onUseInWindow)
+        },
+        lead = { Text(note) },
+    )
 }

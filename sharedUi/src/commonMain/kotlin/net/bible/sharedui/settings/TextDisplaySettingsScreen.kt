@@ -134,6 +134,10 @@ data class TextDisplaySettingsScreenLabels(
  * parent-link row used to crash). A top-level, named function (not inlined into the `onLongPress`
  * lambda) so this guard is directly unit-testable without any Compose test infrastructure.
  */
+/** True when the row for [key] is flagged as overridden by the active window (#4296). */
+internal fun isOverriddenInActiveWindow(state: TextDisplaySettingsScreenState, key: String): Boolean =
+    runCatching { TextSettingType.valueOf(key) }.getOrNull()?.let { state.rows[it]?.overriddenInActiveWindow } == true
+
 fun isRevertableSettingsKey(key: String): Boolean =
     key != KEY_OPEN_WORKSPACE_SETTINGS && key != KEY_OPEN_GLOBAL_SETTINGS
 
@@ -178,6 +182,7 @@ fun TextDisplaySettingsScreen(
     val editor = remember { SettingsEditorStack() }
     val editorPages by editor.pages.collectAsState()
     var revertKey by remember { mutableStateOf<String?>(null) }
+    var windowOverrideKey by remember { mutableStateOf<String?>(null) }
     var showResetConfirm by remember { mutableStateOf(false) }
 
     fun handleNavigate(key: String) {
@@ -203,7 +208,13 @@ fun TextDisplaySettingsScreen(
             onListChoice = onListChoice,
             onTextInput = { _, _ -> },
             onNavigate = ::handleNavigate,
-            onLongPress = { key -> if (isRevertableSettingsKey(key)) revertKey = key },
+            onLongPress = { key ->
+                when {
+                    !isRevertableSettingsKey(key) -> Unit
+                    isOverriddenInActiveWindow(state, key) -> windowOverrideKey = key
+                    else -> revertKey = key
+                }
+            },
             searchable = true,
             searchHint = LocalStrings.current.searchSettings,
             searchQuery = searchQuery,
@@ -232,6 +243,18 @@ fun TextDisplaySettingsScreen(
         fontSizeMultiplierPercent = state.fontSizeMultiplierPercent,
         onUseInWindow = onUseWorkspaceValueInActiveWindow,
     )
+
+    windowOverrideKey?.let { key ->
+        WindowOverrideDialog(
+            note = dialogLabels.windowOverrideNote,
+            useInWindowLabel = dialogLabels.useInWindowLabel,
+            resetLabel = dialogLabels.revertLabel,
+            cancelLabel = dialogLabels.cancelLabel,
+            onUseInWindow = { onUseWorkspaceValueInActiveWindow(key); windowOverrideKey = null },
+            onReset = { windowOverrideKey = null; revertKey = key },
+            onDismiss = { windowOverrideKey = null },
+        )
+    }
 
     val pendingRevertKey = revertKey
     if (pendingRevertKey != null) {
