@@ -29,7 +29,7 @@ import kotlin.test.assertTrue
 /** #4293: a module replacement that cannot be opened never costs the user the module they had. */
 class ModuleFilePublishTest {
     private val fs = FileSystem.SYSTEM
-    private val dir: Path = FileSystem.SYSTEM_TEMPORARY_DIRECTORY / "publish-${Random.nextLong().toULong()}"
+    private val dir: Path = (FileSystem.SYSTEM_TEMPORARY_DIRECTORY / "publish-${Random.nextLong().toULong()}")
         .also { fs.createDirectories(it) }
     private val target = dir / "m.SQLite3"
 
