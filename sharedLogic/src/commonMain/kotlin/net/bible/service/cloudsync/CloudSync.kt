@@ -1575,7 +1575,7 @@ internal class PatchSequenceSplit(val applicable: Set<Long>, val gap: PatchGap?)
  * back, and the gap names the numbers missing below the highest pending one.
  */
 internal fun splitAtPatchGap(deviceFolder: String, loaded: Long, pending: Collection<Long>, skipped: Set<Long> = emptySet()): PatchSequenceSplit {
-    val numbers = pending.toSortedSet()
+    val numbers = pending.toSet()
     var next = loaded + 1
     val applicable = LinkedHashSet<Long>()
     while (true) {
@@ -1588,6 +1588,6 @@ internal fun splitAtPatchGap(deviceFolder: String, loaded: Long, pending: Collec
     }
     if (applicable.size == numbers.size) return PatchSequenceSplit(applicable, null)
     val reached = next - 1
-    val missing = (reached + 1..numbers.last()).filter { it !in numbers && it !in skipped }
+    val missing = (reached + 1..numbers.max()).filter { it !in numbers && it !in skipped }
     return PatchSequenceSplit(applicable, PatchGap(deviceFolder, reached, missing))
 }
