@@ -147,6 +147,13 @@ class TextDisplaySettingsServiceImplTest {
         assertFalse(service.loadText(wsScope()).rows.values.any { it.overriddenInActiveWindow })
     }
 
+    /** A window's own value equal to the inherited one still pins the window: a later workspace change does not show. */
+    @Test fun flagsAWindowValueThatEqualsTheInheritedOne() {
+        val pm = repo.activeWindow.pageManager
+        pm.textDisplaySettings.fontSize = pm.actualTextDisplaySettings.fontSize
+        assertTrue(service.loadText(wsScope()).rows.getValue(TextSettingType.FONTSIZE).overriddenInActiveWindow)
+    }
+
     @Test fun flagsAMarginOverrideFieldByField() {
         service.setValue(windowScope(), TextSettingType.MARGINSIZE, TextSettingValue.MarginsValue(9, 9, 170))
         assertTrue(service.loadText(wsScope()).rows.getValue(TextSettingType.MARGINSIZE).overriddenInActiveWindow)

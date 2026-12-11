@@ -44,9 +44,10 @@ in *All text options* there are workspace settings. If the current window has
 its own value for a setting (set from the window menu), changing it at
 workspace level does not change that window. The workspace text options then
 show the label `Current window has its own value` on that setting. The editors
-of font size, line spacing and margins (and of the font, when opened from the
-main menu) offer **Use for this window too**: tap it to drop the window's own
-value, so the window follows the workspace setting again. You can also remove the
+that open a panel (for example font size, line spacing, margins and, when opened
+from the main menu, the font) offer **Use for this window too**: tap it to drop
+the window's own value, so the window follows the workspace setting again. On/off
+settings have no such panel; watch for the label instead. You can also remove the
 window's own values in the window menu → *Text options* → *All text options*,
 with the reset button or by long-pressing a setting.
 

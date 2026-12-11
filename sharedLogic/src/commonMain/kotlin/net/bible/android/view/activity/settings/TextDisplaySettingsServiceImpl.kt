@@ -203,19 +203,14 @@ class TextDisplaySettingsServiceImpl(
     }
 
     /**
-     * The settings whose value the active window shows differently from the live workspace, because
-     * the window has its own value (#4296): a workspace-level edit of these never shows in that window.
+     * The settings for which the active window has its own value (#4296): a workspace-level edit of these
+     * never shows in that window, even when the window's value happens to equal the inherited one today.
      * Empty for every scope but a live (non-detached) workspace, where "the active window" means nothing.
      */
     private fun activeWindowOverrides(scope: SettingsScope): Set<TextDisplaySettings.Types> {
         if (scope !is SettingsScope.Workspace || detachedFor(scope) != null) return emptySet()
         val own = repo.activeWindow.pageManager.textDisplaySettings
-        val global = globalTextDisplaySettings
-        val inWindow = TextDisplaySettings.actual(own, repo.textDisplaySettings, global)
-        val inWorkspace = TextDisplaySettings.actual(null, repo.textDisplaySettings, global)
-        return TextDisplaySettings.Types.entries.filterTo(mutableSetOf()) {
-            own.getValue(it) != null && inWindow.getValue(it) != inWorkspace.getValue(it)
-        }
+        return TextDisplaySettings.Types.entries.filterTo(mutableSetOf()) { own.getValue(it) != null }
     }
 
     override fun useWorkspaceValueInActiveWindow(scope: SettingsScope, type: TextSettingType) {
