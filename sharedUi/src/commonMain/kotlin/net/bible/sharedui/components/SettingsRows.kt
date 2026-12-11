@@ -20,6 +20,7 @@ package net.bible.sharedui.components
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -325,7 +326,7 @@ internal fun SettingsRowBadgeChip(text: String, modifier: Modifier = Modifier, o
         // exposed as one to accessibility services. Theme colours only, so it stays grey in monochrome.
         Surface(
             onClick = onClick,
-            modifier = modifier.semantics { role = Role.Button },
+            modifier = modifier.minimumInteractiveComponentSize().semantics { role = Role.Button },
             shape = shape,
             color = colors.secondaryContainer,
             contentColor = colors.onSecondaryContainer,
