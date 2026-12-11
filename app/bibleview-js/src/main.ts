@@ -16,6 +16,7 @@
  */
 
 import "@/bridge/native-bridge";
+import {installReadingEscape} from "@/bridge/reading-escape";
 
 console.log("main.ts begin");
 
@@ -45,6 +46,7 @@ window.bibleView = {};
 window.bibleViewDebug = {};
 
 patchAndroidConsole();
+installReadingEscape();
 
 console.log("main.ts after patching console");
 

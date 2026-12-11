@@ -104,6 +104,10 @@ const {register} = inject(modalKey)!;
 register({blocking: props.blocking, close: () => emit("close")});
 
 setupWindowEventListener("resize", () => resetPosition(true));
+// Esc closes the popup on key-up; marking the key-down used keeps the host from also treating it as Back (#4203).
+setupDocumentEventListener("keydown", (event: KeyboardEvent) => {
+    if (event.key === "Escape") event.preventDefault();
+});
 setupDocumentEventListener("keyup", (event: KeyboardEvent) => {
     if (event.key === "Escape") {
         emit("close");
