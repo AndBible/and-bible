@@ -217,7 +217,7 @@ class MyBibleInstaller(private val manifestUrl: String, private val downloader: 
                     try {
                         FileSystem.SYSTEM.copy(file, newFile)
                     } catch (e: IOException) {
-                        runCatching { FileSystem.SYSTEM.delete(newFile, mustExist = false) }
+                        net.bible.service.sword.discardInstallingPath(newFile)
                         throw e
                     }
                     val loaded = net.bible.service.sword.publishModuleFile(

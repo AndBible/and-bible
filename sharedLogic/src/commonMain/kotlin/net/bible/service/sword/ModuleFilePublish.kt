@@ -69,6 +69,17 @@ fun installingPath(target: Path): Path =
 
 private fun isLiveInstalling(path: Path) = withMonitor(installingLock) { path in liveInstallingPaths }
 
+/** Deletes [path] from [installingPath] when the install gives up before [publishModuleFile]; recovery may then too. */
+fun discardInstallingPath(path: Path, fs: FileSystem = FileSystem.SYSTEM) {
+    try {
+        fs.delete(path, mustExist = false)
+    } catch (e: IOException) {
+        Log.w(TAG, "Could not delete $path; the next startup does", e)
+    } finally {
+        withMonitor(installingLock) { liveInstallingPaths -= path }
+    }
+}
+
 /**
  * Moves [newFile] (written next to [target], see [installingPath]) to [target] and keeps it only when [register]
  * accepts it. A module already at [target], with its SQLite `-wal`/`-shm`/`-journal` files, is saved aside first and
@@ -121,8 +132,6 @@ private class Publish(val fs: FileSystem, val target: Path, val release: (Path) 
     var hadOld = false
     /** [release] ran to retry a refused rename; once is enough before the new file is in place. */
     var released = false
-    /** The old main file was copied, not moved: it is still at [target] until the new file lands. */
-    var oldStillAtTarget = false
 
     fun releaseOnce() {
         if (released) return
@@ -185,10 +194,8 @@ private class Publish(val fs: FileSystem, val target: Path, val release: (Path) 
             deleteQuietly(fs, scratch)
             throw e
         }
-        if (m == target) {
-            oldStillAtTarget = true
-        } else {
-            // A sidecar must not stay next to the new file.
+        // A copied main file stays at [target] until the new file lands over it; a sidecar must not stay next to the new file.
+        if (m != target) {
             try {
                 fs.delete(m)
             } catch (e: IOException) {
@@ -248,7 +255,9 @@ private class Publish(val fs: FileSystem, val target: Path, val release: (Path) 
             Log.e(TAG, "Could not restore $target; the next scan tries again", e)
         }
         releaseQuietly()
-        if (registerThrew) reRegister(register)
+        // Only a restored module is registered again; while its saved copy waits for the next scan, [target] may hold
+        // the rejected file.
+        if (registerThrew && !fs.exists(target.replaced())) reRegister(register)
     }
 
     private fun reRegister(register: (Path) -> Boolean) {

@@ -126,6 +126,7 @@ class SqliteVerseBackendState(private val sqliteFile: Path, private val allowVer
             Log.i(TAG, "initDatabase ${sqliteFile.name}")
             val db = KoinPlatform.getKoin().get<ReadOnlyModuleDbOpener>().open(sqliteFile)
             _sqlDb = db
+            net.bible.service.sword.OpenModuleFiles.opened(sqliteFile, this)
             db
         }
     }
@@ -146,6 +147,7 @@ class SqliteVerseBackendState(private val sqliteFile: Path, private val allowVer
             Log.i(TAG, "close database ${sqliteFile.name}")
             _sqlDb?.close()
             _sqlDb = null
+            net.bible.service.sword.OpenModuleFiles.closed(sqliteFile, this)
         }
     }
 

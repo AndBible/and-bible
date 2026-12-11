@@ -156,7 +156,7 @@ class DefaultInstallCommitter(
                 }
             }
         } catch (e: Throwable) {
-            runCatching { fileSystem.delete(newFile, mustExist = false) }
+            net.bible.service.sword.discardInstallingPath(newFile, fileSystem)
             throw e
         }
         // The install UI shows the failure itself, so the module-load reporter stays quiet here (#4293).

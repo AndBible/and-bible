@@ -492,6 +492,7 @@ class DefaultInstallCommitterTest {
         val root = File(SharedConstants.modulesDir, "mybible").apply { mkdirs() }
         val v1 = myBibleFile("renewed-v1.SQLite3", "Version one", "Old text")
         val v2 = myBibleFile("renewed-v2.SQLite3", "Version two", "New text")
+        val v3 = myBibleFile("renewed-v3.SQLite3", "Version three", "Newest text")
         watcher.startListening()
         try {
             committer.commitSqlite(v1, SqliteBookType.MYBIBLE, "Renewed.SQLite3")
@@ -511,9 +512,16 @@ class DefaultInstallCommitterTest {
             val row = dao.getBook("MyBible-Renewed")!!
             assertEquals("FixtureRepo", row.repository)
             assertEquals("kept-key", row.cipherKey)
+
+            // The old book is no longer registered, but its connection (reopened on v2) is released by the next one too.
+            committer.commitSqlite(v3, SqliteBookType.MYBIBLE, "Renewed.SQLite3")
+            assertEquals("Newest text", Books.installed().getBook("MyBible-Renewed")!!.genesis11())
+            assertEquals("a book replaced earlier still follows the file", "Newest text", original.genesis11())
+            assertEquals("Newest text", replacement.genesis11())
         } finally {
             Books.installed().removeBooksListener(removals)
             removeMyBibleBook("MyBible-Renewed")
+            net.bible.service.sword.releaseInstalledModuleFile(File(root, "Renewed.SQLite3").toOkioPath())
             withTimeout(30_000) {
                 launcher.join("book-install")
                 launcher.join("book-install-auto-upload")
@@ -525,6 +533,7 @@ class DefaultInstallCommitterTest {
             root.listFiles()!!.filter { it.name.startsWith("Renewed") }.forEach { it.delete() }
             v1.delete()
             v2.delete()
+            v3.delete()
             resetDatabase()
         }
     }
@@ -564,6 +573,7 @@ class DefaultInstallCommitterTest {
             armed = false
             Books.installed().removeBooksListener(throwing)
             removeMyBibleBook("MyBible-Listener")
+            net.bible.service.sword.releaseInstalledModuleFile(File(root, "Listener.SQLite3").toOkioPath())
             root.listFiles()!!.filter { it.name.startsWith("Listener") }.forEach { it.delete() }
             v1.delete()
             v2.delete()

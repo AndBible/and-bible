@@ -224,6 +224,7 @@ class ModuleFilePublishTest {
                         walMoveBackFails && to == wal
                 }
                 fs.sinkFault = { if (walMoveBackFails && it == wal) IOException("injected: cannot write $it") else null }
+                var thrown: IOException? = null
                 val killed = try {
                     publish(newFile) {
                         // SQLite opening the new module makes its own sidecars (not subject to the injected faults).
@@ -234,7 +235,8 @@ class ModuleFilePublishTest {
                     false
                 } catch (_: Killed) {
                     true
-                } catch (_: IOException) {
+                } catch (e: IOException) {
+                    thrown = e
                     false
                 }
                 fs.killAt = 0
@@ -257,7 +259,7 @@ class ModuleFilePublishTest {
                 recover()
                 val state = fs.fake.list(dir).associate { it.name to read(it) }
                 if (!killed) {
-                    assertEquals(if (accept) new else old, state, label)
+                    assertEquals(if (accept) new else old, state, "$label (publish threw $thrown)")
                     break
                 }
                 assertTrue(state == old || state == new, "$label: $state")
@@ -401,6 +403,32 @@ class ModuleFilePublishTest {
         assertEquals(listOf("new module", "old module"), registered)
         assertEquals("old module", read(target))
         assertEquals(listOf("m.SQLite3"), names())
+    }
+
+    @Test
+    fun throwingRegisterWhoseRestoreFailsDoesNotRegisterTheRejectedFileAgain() {
+        write(target, "old module")
+        fs.failMove = { from, to -> from == replaced && to == target }
+        fs.sinkFault = { if (it == target) IOException("injected: cannot write $it") else null }
+        val registered = mutableListOf<String>()
+        assertFailsWith<IllegalStateException> {
+            publish(staged("new module")) { registered += read(it); error("listener failed") }
+        }
+        assertEquals(listOf("new module"), registered, "the rejected file is not registered as if it were the old one")
+        fs.failMove = { _, _ -> false }
+        fs.sinkFault = { null }
+
+        recover()
+
+        assertEquals("old module", read(target))
+        assertEquals(listOf("m.SQLite3"), names())
+    }
+
+    @Test
+    fun discardedInstallingFileIsDeletedAndNoLongerProtected() {
+        val newFile = staged("half written")
+        discardInstallingPath(newFile, fs)
+        assertEquals(emptyList(), names())
     }
 
     @Test
