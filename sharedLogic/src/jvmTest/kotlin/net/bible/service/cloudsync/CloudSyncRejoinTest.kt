@@ -3,6 +3,8 @@ package net.bible.service.cloudsync
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
+import net.bible.android.control.event.UserMessage
+import net.bible.android.control.event.UserMessages
 import net.bible.android.control.versification.BookInstallWatcher
 import net.bible.android.database.SyncConfiguration
 import net.bible.android.database.SyncStatus
@@ -35,6 +37,7 @@ import okio.buffer
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -53,7 +56,8 @@ class CloudSyncRejoinTest {
 
     private class Environment(private val dir: String) : AppEnvironment {
         override val isInitialized = true
-        override val deviceIdentifier = "test-device"
+        /** Mutable: the same database file used by another install (a copy, or a restore under a new identifier). */
+        override var deviceIdentifier = "test-device"
         override val isDiscrete = false
         override val isBeta = false
         override val isDebugMode = true
@@ -78,7 +82,20 @@ class CloudSyncRejoinTest {
      */
     private class Cloud(private val dir: Path, private val webDav: Boolean) : CloudAdapter {
         private var nextId = 0
-        private var clock = System.currentTimeMillis()
+        /** Server time: never behind the device's clock (which sets `LAST_SYNCHRONIZED_KEY`), strictly increasing. */
+        private var lastTime = 0L
+        private fun tick(): Long = maxOf(System.currentTimeMillis(), lastTime + 1).also { lastTime = it }
+        /** Ids passed to [get], in order. */
+        val gets = mutableListOf<String>()
+        /** Thrown (once) by the next [get]. */
+        var getFailure: Throwable? = null
+        /** Thrown (once) by the next [upload], after the file is stored when [uploadFailsAfterStoring]. */
+        var uploadFailure: Throwable? = null
+        var uploadFailsAfterStoring = false
+        /** The parent ids of every listing of files (not folders), in order. */
+        val fileListings = mutableListOf<Pair<List<String>?, Long?>>()
+        /** Listings of [folderId] alone from its start (no time bound): the upload's look at its own folder. */
+        fun fullListingsOf(folderId: String) = fileListings.count { it == listOf(folderId) to null }
         val entries = mutableListOf<CloudFile>()
         val folderIds = mutableSetOf<String>()
         private val contents = mutableMapOf<String, Path>()
@@ -92,12 +109,15 @@ class CloudSyncRejoinTest {
         override val signedIn = true
         override suspend fun signIn() = true
         override suspend fun signOut() {}
-        override suspend fun listFiles(parentsIds: List<String>?, name: String?, mimeType: String?, createdTimeAtLeast: Long?): List<CloudFile> =
-            entries.filter { e ->
+        // Strictly after createdTimeAtLeast, as Google Drive's `createdTime >` query.
+        override suspend fun listFiles(parentsIds: List<String>?, name: String?, mimeType: String?, createdTimeAtLeast: Long?): List<CloudFile> {
+            if (mimeType == null) fileListings += parentsIds to createdTimeAtLeast
+            return entries.filter { e ->
                 (parentsIds == null || e.parentId in parentsIds) && (name == null || e.name == name) &&
-                    (mimeType == null || e.id in folderIds) && e.createdTime >= (createdTimeAtLeast ?: 0L) &&
+                    (mimeType == null || e.id in folderIds) && (createdTimeAtLeast == null || e.createdTime > createdTimeAtLeast) &&
                     (parentsIds == null || mimeType != null || e.id !in folderIds)
             }
+        }
         override suspend fun getFolders(parentId: String) = entries.filter { it.parentId == parentId && it.id in folderIds }
         override suspend fun download(id: String, sink: Sink, onProgress: DownloadProgressListener?) {
             sink.buffer().use { out -> FileSystem.SYSTEM.source(checkNotNull(contents[id])).use { out.writeAll(it) } }
@@ -105,10 +125,15 @@ class CloudSyncRejoinTest {
         override suspend fun createNewFolder(name: String, parentId: String?): CloudFile {
             val parent = parentId ?: "root"
             if (webDav) entries.firstOrNull { it.parentId == parent && it.name == name && it.id in folderIds }?.let { return it }
-            return CloudFile("folder-${nextId++}", name, 0L, clock++, parent).also { entries += it; folderIds += it.id }
+            return CloudFile("folder-${nextId++}", name, 0L, tick(), parent).also { entries += it; folderIds += it.id }
         }
-        override suspend fun get(id: String): CloudFile = entries.first { it.id == id }
+        override suspend fun get(id: String): CloudFile {
+            gets += id
+            getFailure?.let { getFailure = null; throw it }
+            return entries.first { it.id == id }
+        }
         override suspend fun upload(name: String, file: Path, parentId: String): CloudFile {
+            uploadFailure?.takeIf { !uploadFailsAfterStoring }?.let { uploadFailure = null; throw it }
             val copy = dir / "cloud-${nextId}"
             FileSystem.SYSTEM.copy(file, copy)
             val existing = if (webDav) entries.firstOrNull { it.parentId == parentId && it.name == name } else null
@@ -116,10 +141,11 @@ class CloudSyncRejoinTest {
                 overwritten += "${name(parentId)}/$name"
                 entries.remove(existing)
             }
-            val created = CloudFile(existing?.id ?: "file-${nextId++}", name, FileSystem.SYSTEM.metadata(copy).size ?: 0L, clock++, parentId)
+            val created = CloudFile(existing?.id ?: "file-${nextId++}", name, FileSystem.SYSTEM.metadata(copy).size ?: 0L, tick(), parentId)
             entries += created
             contents[created.id] = copy
             uploads += name(parentId) to created
+            uploadFailure?.let { uploadFailure = null; throw it } // stored, but the answer is lost
             return created
         }
         override suspend fun delete(id: String) {
@@ -131,7 +157,7 @@ class CloudSyncRejoinTest {
         override suspend fun getConfigs(dbDef: SyncableDatabaseAccessor<*>) = emptyList<SyncConfiguration>()
     }
 
-    private class Fixture(val cloud: CloudSync, val adapter: Cloud, val db: SyncableDatabaseAccessor<*>, val container: DatabaseContainer, val env: AppEnvironment) {
+    private class Fixture(val cloud: CloudSync, val adapter: Cloud, val db: SyncableDatabaseAccessor<*>, val container: DatabaseContainer, val env: Environment) {
         val dao get() = container.bookmarkDb.bookmarkDao()
         suspend fun labels() = dao.allLabelsSortedByName().map { it.name }.filter { !it.startsWith("__") }.toSet()
     }
@@ -463,28 +489,6 @@ class CloudSyncRejoinTest {
     }
 
     /**
-     * A database restored on another phone (Android Auto Backup keeps the databases, the device identifier changes)
-     * keeps its folder name and id: they, not the new identifier, decide where and from which number it uploads.
-     */
-    @Test fun restoredDatabaseKeepsItsFolderNameUnderANewIdentifier() = withFixture(webDav = true) { f ->
-        f.cloud.executeJoin(f.db, f.cloud.probeJoin(f.db), CloudSync.InitialOperation.CREATE_NEW, backgroundErrors = true)
-        val syncFolder = checkNotNull(f.db.dao.getString(SYNC_FOLDER_FILE_ID_KEY))
-        val previous = "previous-phone-0123abcd"
-        val folder = f.adapter.createNewFolder(previous, syncFolder)
-        f.db.dao.clearSyncStatus()
-        f.db.dao.setConfig(SYNC_DEVICE_FOLDER_NAME_KEY, previous)
-        f.db.dao.setConfig(SYNC_DEVICE_FOLDER_FILE_ID_KEY, folder.id)
-        (1L..3L).forEach { f.db.dao.addStatus(SyncStatus(previous, it, 1L, 1L)) }
-        f.adapter.uploads.clear()
-        f.dao.insert(BookmarkEntities.Label(name = "new-1"))
-        f.cloud.synchronize()
-
-        assertEquals(listOf(previous to "4.${f.db.version()}.sqlite3.gz"), f.adapter.uploads.map { it.first to it.second.name })
-        assertEquals(previous, f.db.dao.getString(SYNC_DEVICE_FOLDER_NAME_KEY))
-        assertNull(f.db.dao.lastPatchNum(f.env.deviceIdentifier))
-    }
-
-    /**
      * The rows of this device's earlier join, applied from its old folder after a fetch, carry this device's identifier;
      * the listeners must still hear of them (the bookmark list would otherwise not show the restored labels).
      */
@@ -500,5 +504,299 @@ class CloudSyncRejoinTest {
         }
         assertEquals(setOf("old-1", "old-2", "old-3"), f.labels())
         assertEquals(3, heard.count { it.tableName == "Label" && it.sourceDevice == f.env.deviceIdentifier }, "$heard")
+    }
+
+    // ---- Patch numbering against the cloud and the folder's owner (#4298 follow-up) ----
+
+    private suspend fun createNew(f: Fixture) =
+        f.cloud.executeJoin(f.db, f.cloud.probeJoin(f.db), CloudSync.InitialOperation.CREATE_NEW, backgroundErrors = true)
+
+    /** A local edit, then a pass. */
+    private suspend fun edit(f: Fixture, label: String) {
+        f.dao.insert(BookmarkEntities.Label(name = label))
+        f.cloud.synchronize()
+    }
+
+    private suspend fun ownFolderId(f: Fixture) = checkNotNull(f.db.dao.getString(SYNC_DEVICE_FOLDER_FILE_ID_KEY))
+    private suspend fun ownFolderName(f: Fixture) = checkNotNull(f.db.dao.getString(SYNC_DEVICE_FOLDER_NAME_KEY))
+    private fun numbersIn(f: Fixture, folderId: String) =
+        f.adapter.entries.filter { it.parentId == folderId }.map { patchNumber(it.name) }.sorted()
+    private fun uploadedNumbers(f: Fixture) = f.adapter.uploads.map { patchNumber(it.second.name) }
+
+    /** A copy of the local database file as it is now: an OS backup (Android Auto Backup, iOS or desktop backup). */
+    private suspend fun snapshot(f: Fixture, name: String): Path {
+        val path = f.env.tmpDir.toPath() / name
+        f.db.localDb.useWriterConnectionMarked { it.exec("VACUUM INTO '$path'") }
+        return path
+    }
+
+    /** Restores [backup] over the local database, as the OS does before the app starts: a new process. */
+    private suspend fun restore(f: Fixture, backup: Path) {
+        f.cloud.swapInInitialDb(f.db, backup) {}
+        f.cloud.forgetDeviceFolderChecksForTest()
+    }
+
+    /**
+     * Another install's patch [number] in [folderId], adding the label [label]: made from this database, which is left
+     * without the label or its log entry. Call it with no local change pending.
+     */
+    private suspend fun uploadAs(f: Fixture, folderId: String, number: Long, label: String) {
+        val lastRow = f.db.localDb.useWriterConnectionMarked { c -> c.queryRows("SELECT IFNULL(MAX(rowid), 0) FROM LogEntry") { it.getLong(0) }.single() }
+        val row = BookmarkEntities.Label(name = label).also { f.dao.insert(it) }
+        val patch = checkNotNull(createPatchForDatabase(f.db, f.env, false))
+        f.adapter.upload("$number.${f.db.version()}.sqlite3.gz", patch, folderId)
+        f.db.dao.setConfig(TRIGGERS_DISABLED_KEY, true)
+        f.dao.delete(row)
+        f.db.dao.setConfig(TRIGGERS_DISABLED_KEY, false)
+        f.db.localDb.useWriterConnectionMarked { it.exec("DELETE FROM LogEntry WHERE rowid > $lastRow") }
+    }
+
+    /**
+     * An OS restore of an older database snapshot on the same device (same identifier): its status rows end at 1 while
+     * its folder holds 1..3. Numbering from the status rows alone re-used 2 (WebDAV: overwrote it; Drive: a second "2"),
+     * and every other device, having loaded 1..3, skipped it. The next number continues after the folder's highest, and
+     * the pass's download applies the folder's 2 and 3, which the snapshot lacks.
+     */
+    private fun restoredOlderSnapshotNumbersAfterTheFolder(webDav: Boolean) = withFixture(webDav) { f ->
+        createNew(f)
+        edit(f, "own-1")
+        val backup = snapshot(f, "backup.sqlite3")
+        edit(f, "own-2")
+        edit(f, "own-3")
+        val folder = ownFolderId(f)
+        val name = ownFolderName(f)
+        assertEquals(listOf(1L, 2L, 3L), numbersIn(f, folder))
+        restore(f, backup)
+        assertEquals(setOf("own-1"), f.labels())
+        f.adapter.uploads.clear()
+        edit(f, "own-4")
+
+        assertEquals(emptyList(), f.adapter.overwritten)
+        assertEquals(listOf(4L), uploadedNumbers(f))
+        assertEquals(listOf(1L, 2L, 3L, 4L), numbersIn(f, folder))
+        assertEquals(emptyList(), skippedByOtherDevice(f, mapOf(name to 3L)))
+        assertEquals(setOf("own-1", "own-2", "own-3", "own-4"), f.labels(), "the folder's patches the snapshot lacks are applied")
+        (1L..4L).forEach { assertNotNull(f.db.dao.syncStatus(name, it), "status of $it") }
+    }
+
+    @Test fun webDavRestoredOlderSnapshotNumbersAfterTheFolder() = restoredOlderSnapshotNumbersAfterTheFolder(webDav = true)
+    @Test fun driveRestoredOlderSnapshotNumbersAfterTheFolder() = restoredOlderSnapshotNumbersAfterTheFolder(webDav = false)
+
+    /**
+     * The process died after an upload and before its status row (and the pass's download). The next process numbers
+     * after the uploaded patch and records it.
+     */
+    @Test fun uploadWhoseStatusRowWasLostIsNotNumberedAgain() = withFixture(webDav = true) { f ->
+        createNew(f)
+        edit(f, "own-1")
+        val watermark = checkNotNull(f.db.dao.getLong(LAST_SYNCHRONIZED_KEY))
+        edit(f, "own-2")
+        val name = ownFolderName(f)
+        f.db.localDb.useWriterConnectionMarked { it.exec("DELETE FROM SyncStatus WHERE patchNumber = 2") }
+        f.db.dao.setConfig(LAST_SYNCHRONIZED_KEY, watermark)
+        f.cloud.forgetDeviceFolderChecksForTest()
+        f.adapter.uploads.clear()
+        edit(f, "own-3")
+
+        assertEquals(emptyList(), f.adapter.overwritten)
+        assertEquals(listOf(3L), uploadedNumbers(f))
+        assertNotNull(f.db.dao.syncStatus(name, 2), "the lost status row comes back with the download")
+        assertEquals(3L, f.db.dao.lastPatchNum(name))
+    }
+
+    /**
+     * The database copied to another install Y (a new phone beside the old one, a device-to-device transfer, a desktop
+     * profile copy) while X keeps syncing. Y used to adopt X's folder and number into it from the same count as X: two
+     * writers, one sequence. Y now gets a folder of its own at its first upload; X's folder becomes another device's
+     * history for Y, and X's later patches arrive as such.
+     */
+    private fun copiedDatabaseGetsItsOwnFolder(webDav: Boolean) = withFixture(webDav) { f ->
+        createNew(f)
+        edit(f, "x-1")
+        val xFolder = ownFolderId(f)
+        val xName = ownFolderName(f)
+        assertEquals("test-device", f.db.dao.getString(SYNC_DEVICE_FOLDER_OWNER_KEY))
+
+        f.env.deviceIdentifier = "device-y" // the copy, on Y
+        f.cloud.forgetDeviceFolderChecksForTest()
+        f.adapter.uploads.clear()
+        edit(f, "y-1")
+        val (yName, yFile) = f.adapter.uploads.single()
+        assertTrue(yName.startsWith("device-y-"), "a folder of Y's own: $yName")
+        assertNotEquals(xFolder, yFile.parentId)
+        assertEquals("1.${f.db.version()}.sqlite3.gz", yFile.name)
+        assertEquals(yFile.parentId, ownFolderId(f))
+        assertEquals(yName, ownFolderName(f))
+        assertEquals("device-y", f.db.dao.getString(SYNC_DEVICE_FOLDER_OWNER_KEY))
+        assertEquals(listOf(1L), numbersIn(f, xFolder), "X's folder is left to X")
+
+        uploadAs(f, xFolder, 2, "x-2") // X goes on
+        f.cloud.synchronize()
+        assertTrue("x-2" in f.labels(), "X's later patch reaches Y: ${f.labels()}")
+        assertEquals(2L, f.db.dao.lastPatchNum(xName))
+        assertEquals(emptyList(), f.adapter.overwritten)
+    }
+
+    @Test fun webDavCopiedDatabaseGetsItsOwnFolder() = copiedDatabaseGetsItsOwnFolder(webDav = true)
+    @Test fun driveCopiedDatabaseGetsItsOwnFolder() = copiedDatabaseGetsItsOwnFolder(webDav = false)
+
+    /**
+     * Android Auto Backup restored on a new phone (a new identifier) from a snapshot taken when X had uploaded 1; X went
+     * on to 3 before it stopped. The restored install gets a folder of its own, and X's folder, already uploaded, is
+     * another device's history: its 2 and 3 are applied, not skipped.
+     */
+    @Test fun restoreUnderANewIdentifierAppliesTheOldFolder() = withFixture(webDav = true) { f ->
+        createNew(f)
+        edit(f, "x-1")
+        val backup = snapshot(f, "backup.sqlite3")
+        edit(f, "x-2")
+        edit(f, "x-3")
+        val xFolder = ownFolderId(f)
+        val xName = ownFolderName(f)
+        restore(f, backup)
+        f.env.deviceIdentifier = "new-phone"
+        f.adapter.uploads.clear()
+        edit(f, "y-1")
+
+        val (yName, yFile) = f.adapter.uploads.single()
+        assertTrue(yName.startsWith("new-phone-"), yName)
+        assertNotEquals(xFolder, yFile.parentId)
+        assertEquals("1.${f.db.version()}.sqlite3.gz", yFile.name)
+        assertEquals(emptyList(), f.adapter.overwritten)
+        assertEquals(setOf("x-1", "x-2", "x-3", "y-1"), f.labels())
+        assertEquals(3L, f.db.dao.lastPatchNum(xName))
+        assertEquals(emptyList(), f.db.dao.getString(PATCH_GAP_DEVICES_KEY).orEmpty().split("\n").filter { it.isNotEmpty() })
+    }
+
+    /** A join from before #4298 (no folder name or owner stored) copied to another install: the folder's name is its owner. */
+    @Test fun preFixJoinCopiedToAnotherDeviceGetsItsOwnFolder() = withFixture(webDav = true) { f ->
+        val syncFolder = previousLife(f)
+        val deviceFolder = f.adapter.entries.first { it.name == f.env.deviceIdentifier && it.parentId == syncFolder }
+        f.db.dao.setConfig(SYNC_FOLDER_FILE_ID_KEY, syncFolder)
+        f.db.dao.setConfig(SYNC_DEVICE_FOLDER_FILE_ID_KEY, deviceFolder.id)
+        f.db.dao.setConfig(SYNC_NAMESPACE_KEY, f.cloud.namespace)
+        (1L..3L).forEach { f.db.dao.addStatus(SyncStatus(f.env.deviceIdentifier, it, 1L, 1L)) }
+        f.db.dao.setConfig(LAST_PATCH_WRITTEN_KEY, 0L)
+        f.db.dao.setConfig(LAST_SYNCHRONIZED_KEY, System.currentTimeMillis())
+        f.env.deviceIdentifier = "device-y"
+        edit(f, "y-1")
+
+        val (yName, yFile) = f.adapter.uploads.single()
+        assertTrue(yName.startsWith("device-y-"), yName)
+        assertEquals("1.${f.db.version()}.sqlite3.gz", yFile.name)
+        assertEquals(listOf(1L, 2L, 3L), numbersIn(f, deviceFolder.id))
+    }
+
+    /**
+     * A failed folder lookup is no licence to number blind: nothing is uploaded, the failure is reported, the name is
+     * kept, the next pass retries.
+     */
+    private fun failedLookupDefersTheUpload(failure: Throwable) = withFixture(webDav = true) { f ->
+        createNew(f)
+        edit(f, "own-1")
+        val name = ownFolderName(f)
+        f.cloud.forgetDeviceFolderChecksForTest()
+        f.adapter.getFailure = failure
+        f.adapter.uploads.clear()
+        val reported = mutableListOf<UserMessage>()
+        val subscription = UserMessages.messages.subscribe { reported += it }
+        try { edit(f, "own-2") } finally { subscription.cancel() }
+        assertEquals(emptyList(), f.adapter.uploads)
+        assertTrue(reported.filterIsInstance<UserMessage.ErrorNotification>().any { it.cause?.javaClass == failure.javaClass && it.cause?.message == failure.message }, "the failure is reported: $reported")
+        assertEquals(name, ownFolderName(f))
+
+        f.cloud.synchronize()
+        assertEquals(listOf(2L), uploadedNumbers(f))
+        assertEquals(name, ownFolderName(f))
+    }
+
+    @Test fun failedFolderLookupDefersTheUpload() = failedLookupDefersTheUpload(okio.IOException("offline"))
+    @Test fun programmingErrorInFolderLookupIsNotSwallowed() = failedLookupDefersTheUpload(IllegalStateException("bug"))
+
+    /** The folder is looked up and listed once per process, and listed again after an upload whose outcome is unknown. */
+    @Test fun ownFolderIsListedOncePerProcessAndAfterAFailedUpload() = withFixture(webDav = true) { f ->
+        createNew(f)
+        edit(f, "own-1")
+        edit(f, "own-2")
+        edit(f, "own-3")
+        val folder = ownFolderId(f)
+        assertEquals(1, f.adapter.gets.count { it == folder }, "${f.adapter.gets}")
+        assertEquals(1, f.adapter.fullListingsOf(folder))
+
+        f.adapter.uploadFailure = okio.IOException("connection reset")
+        f.adapter.uploadFailsAfterStoring = true // stored, the answer lost
+        edit(f, "own-4")
+        f.adapter.uploadFailsAfterStoring = false
+        edit(f, "own-5")
+
+        assertEquals(2, f.adapter.fullListingsOf(folder))
+        assertEquals(emptyList(), f.adapter.overwritten)
+        assertEquals(listOf(1L, 2L, 3L, 4L, 5L), numbersIn(f, folder))
+        assertNotNull(f.db.dao.syncStatus(ownFolderName(f), 4), "the stored patch is recorded by the download")
+    }
+
+    /**
+     * A copy with no local edit of its own has not moved to a folder of its own yet (that happens at its first upload):
+     * the folder it carries is the original install's, still being written to, and must not be exempt from the gap
+     * check. X uploads 2 and 3; 2's file time lies below the copy's watermark (a server copy, a search index lag, a clock
+     * ahead), so the incremental listing shows 3 alone. Treated as its own folder, 3 was applied and 2 never was.
+     */
+    @Test fun copyWithoutLocalEditsHoldsTheOriginalsFolderAtAGap() = withFixture(webDav = true) { f ->
+        createNew(f)
+        edit(f, "x-1")
+        val xFolder = ownFolderId(f)
+        val xName = ownFolderName(f)
+        f.env.deviceIdentifier = "device-y" // the copy, on Y; no local edit follows
+        f.cloud.forgetDeviceFolderChecksForTest()
+        uploadAs(f, xFolder, 2, "x-2")
+        val two = f.adapter.entries.single { it.parentId == xFolder && patchNumber(it.name) == 2L }
+        f.adapter.entries[f.adapter.entries.indexOf(two)] = two.copy(createdTime = 1L)
+        uploadAs(f, xFolder, 3, "x-3")
+        f.cloud.synchronize()
+
+        assertTrue(f.labels().containsAll(setOf("x-2", "x-3")), "${f.labels()}")
+        assertEquals(3L, f.db.dao.lastPatchNum(xName))
+    }
+
+    /** [currentDeviceFolderIsNeverHeldBack] with an incremental listing (the watermark kept). */
+    @Test fun currentDeviceFolderIsNeverHeldBackInAnIncrementalListing() = withFixture(webDav = true) { f ->
+        createNew(f)
+        edit(f, "own-1")
+        val (own, first) = f.adapter.uploads.last()
+        val label = BookmarkEntities.Label(name = "own-3").also { f.dao.insert(it) }
+        val patch = checkNotNull(createPatchForDatabase(f.db, f.env, false))
+        f.adapter.upload("3.${f.db.version()}.sqlite3.gz", patch, first.parentId)
+        f.dao.delete(label)
+        f.db.dao.clearLog()
+        f.db.dao.setConfig(LAST_PATCH_WRITTEN_KEY, Long.MAX_VALUE - 1)
+        f.cloud.synchronize()
+
+        assertTrue(own !in f.db.dao.getString(PATCH_GAP_DEVICES_KEY).orEmpty().split("\n"))
+        assertTrue("own-3" in f.labels(), "${f.labels()}")
+        assertEquals(3L, f.db.dao.lastPatchNum(own))
+    }
+
+    /**
+     * Legacy Google Drive state: a join from before #4298 left two device folders of the same name, the earlier one A
+     * (its patch 3 missing, 4 there) and the current one B (patch 3, its status row lost). A's gap must hold back A's 4
+     * whichever folder comes first: B's 3 does not fill A's gap.
+     */
+    @Test fun sameNamedEarlierFolderKeepsItsGap() = withFixture(webDav = false) { f ->
+        val syncFolder = previousLife(f, patches = 0)
+        val a = f.adapter.entries.first { it.name == f.env.deviceIdentifier && it.parentId == syncFolder }
+        val b = f.adapter.createNewFolder(f.env.deviceIdentifier, syncFolder)
+        assertNotEquals(a.id, b.id)
+        f.db.dao.setConfig(SYNC_FOLDER_FILE_ID_KEY, syncFolder)
+        f.db.dao.setConfig(SYNC_DEVICE_FOLDER_FILE_ID_KEY, b.id)
+        f.db.dao.setConfig(SYNC_NAMESPACE_KEY, f.cloud.namespace)
+        f.db.dao.setConfig(LAST_PATCH_WRITTEN_KEY, System.currentTimeMillis() - 1000)
+        (1L..2L).forEach { f.db.dao.addStatus(SyncStatus(f.env.deviceIdentifier, it, 1L, 1L)) }
+        uploadAs(f, a.id, 4, "a-4")
+        uploadAs(f, b.id, 3, "b-3")
+        f.db.dao.setConfig(LAST_PATCH_WRITTEN_KEY, Long.MAX_VALUE - 1)
+        f.cloud.synchronize()
+
+        assertTrue("b-3" in f.labels(), "the current folder's patch is applied: ${f.labels()}")
+        assertTrue("a-4" !in f.labels(), "A's patch after its gap is held back: ${f.labels()}")
     }
 }

@@ -67,6 +67,22 @@ class GoogleDriveRestAdapterTest {
         assertEquals("nextPageToken, files(id, name, size, createdTime, parents)", p["fields"])
     }
 
+    /** #4298 follow-up: every join adds a device folder; one query naming them all outgrows the request URL. */
+    @Test
+    fun listFilesSplitsManyParentsIntoBoundedQueries() = runBlocking {
+        val parents = (1..100).map { adapter.createNewFolder("device-$it", root).id }
+        parents.forEach { server.putFile("1.14.sqlite3.gz", it, byteArrayOf(1), 10L) }
+        server.putFile("1.14.sqlite3.gz", root, byteArrayOf(1), 10L) // not in a listed folder
+        val before = server.requests.size
+        val files = adapter.listFiles(parentsIds = parents, createdTimeAtLeast = 0)
+        val queries = server.requests.drop(before).map { Url(it.url).parameters["q"]!! }
+
+        assertEquals(parents.toSet(), files.map { it.parentId }.toSet())
+        assertEquals(100, files.size)
+        assertEquals(3, queries.size, "$queries")
+        assertTrue(queries.all { q -> Regex("in parents").findAll(q).count() <= DRIVE_MAX_PARENTS_PER_QUERY })
+    }
+
     @Test
     fun listFilesEscapesQuotesAndBackslashes() = runBlocking {
         adapter.listFiles(name = "it's a\\b")

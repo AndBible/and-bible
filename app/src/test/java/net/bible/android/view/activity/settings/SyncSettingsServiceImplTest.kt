@@ -140,7 +140,7 @@ class SyncSettingsServiceImplTest {
         override suspend fun signOut() {}
         override suspend fun listFiles(parentsIds: List<String>?, name: String?, mimeType: String?, createdTimeAtLeast: Long?) = listing(name)
         override suspend fun createNewFolder(name: String, parentId: String?) = net.bible.sharedcore.platform.cloud.CloudFile("new-$name", name, 0L, 1L, parentId ?: "root")
-        override suspend fun get(id: String): net.bible.sharedcore.platform.cloud.CloudFile = error("unused")
+        override suspend fun get(id: String) = net.bible.sharedcore.platform.cloud.CloudFile(id, id.removePrefix("new-"), 0L, 1L, "root")
         override suspend fun getFolders(parentId: String) = emptyList<net.bible.sharedcore.platform.cloud.CloudFile>()
         override suspend fun download(id: String, sink: okio.Sink, onProgress: net.bible.sharedcore.platform.cloud.DownloadProgressListener?) = error("unused")
         override suspend fun upload(name: String, file: okio.Path, parentId: String) = net.bible.sharedcore.platform.cloud.CloudFile("up-$name", name, 1L, 1L, parentId)
