@@ -15,6 +15,8 @@ import net.bible.service.db.DatabaseContainer
 import net.bible.service.db.FakeDatabaseHost
 import net.bible.service.db.exec
 import net.bible.service.db.newTestDir
+import net.bible.service.db.openSqlite
+import net.bible.service.db.queryRows
 import net.bible.service.db.useWriterConnectionMarked
 import net.bible.sharedcore.cloud.DocumentSyncStarter
 import net.bible.sharedcore.platform.AppEnvironment
@@ -33,6 +35,7 @@ import okio.buffer
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
@@ -274,12 +277,17 @@ class CloudSyncRejoinTest {
         assertRejoinedCleanly(f)
     }
 
+    /**
+     * The merge variants pass without the #4298 fix too (code review of the fix): they do not reproduce the original
+     * bug, they guard the merge path's join (its own device folder) against a regression.
+     */
     @Test fun webDavRejoinWithMergeDoesNotReuseOldPatchNumbers() = withFixture(webDav = true) { f ->
         previousLife(f)
         rejoinThenEditAndSync(f, CloudSync.InitialOperation.MERGE)
         assertRejoinedCleanly(f)
     }
 
+    /** Passes without the #4298 fix too; see [webDavRejoinWithMergeDoesNotReuseOldPatchNumbers]. */
     @Test fun driveRejoinWithMergeDoesNotReuseOldPatchNumbers() = withFixture(webDav = false) { f ->
         previousLife(f)
         rejoinThenEditAndSync(f, CloudSync.InitialOperation.MERGE)
@@ -344,5 +352,80 @@ class CloudSyncRejoinTest {
         f.cloud.synchronize()
 
         assertEquals(listOf(f.env.deviceIdentifier to "4.${f.db.version()}.sqlite3.gz"), f.adapter.uploads.map { it.first to it.second.name })
+    }
+
+    /** The keys of the SyncConfiguration rows in the cloud's initial file, unpacked to [raw]. */
+    private suspend fun downloadInitial(f: Fixture, raw: Path): List<String> {
+        val initial = f.adapter.entries.single { it.name == INITIAL_BACKUP_FILENAME }
+        val gz = f.env.tmpDir.toPath() / "downloaded-initial.gz"
+        f.adapter.download(initial.id, FileSystem.SYSTEM.sink(gz))
+        ArchiveUtils.gunzipFile(gz, raw)
+        FileSystem.SYSTEM.delete(gz)
+        return openSqlite(raw.toString()).use { c -> c.queryRows("SELECT keyName FROM SyncConfiguration") { it.getText(0) } }
+    }
+
+    /**
+     * The creator's device folder name and id must not travel in the initial file (#4298 review). A device on an app
+     * version from before #4298 fetches the file and, in its swap, sets only the folder ids: the creator's name stayed
+     * in its config, and once updated it numbered patches from the creator's count into its own folder and wrote
+     * status rows under the creator's name, so it skipped the creator's real patches as already loaded.
+     */
+    @Test fun createNewInitialFileCarriesNoDeviceFolderName() = withFixture(webDav = true) { f ->
+        f.cloud.executeJoin(f.db, f.cloud.probeJoin(f.db), CloudSync.InitialOperation.CREATE_NEW, backgroundErrors = true)
+        assertTrue(f.db.dao.getString(SYNC_DEVICE_FOLDER_NAME_KEY)!!.startsWith("${f.env.deviceIdentifier}-"))
+        val keys = downloadInitial(f, f.env.tmpDir.toPath() / "initial-check.sqlite3")
+        assertTrue(SYNC_DEVICE_FOLDER_NAME_KEY !in keys, "the creator's folder name leaks in the initial file: $keys")
+        assertTrue(SYNC_DEVICE_FOLDER_FILE_ID_KEY !in keys, "the creator's folder id leaks in the initial file: $keys")
+    }
+
+    /**
+     * Second guard: an initial file made by a version that still leaked the name (another device's name in it) and
+     * swapped in by a pre-#4298 fetch must not make this device count or record its patches under that name.
+     */
+    @Test fun foreignDeviceFolderNameFromAnOldInitialIsIgnored() = withFixture(webDav = true) { f ->
+        f.cloud.executeJoin(f.db, f.cloud.probeJoin(f.db), CloudSync.InitialOperation.CREATE_NEW, backgroundErrors = true)
+        val syncFolder = checkNotNull(f.db.dao.getString(SYNC_FOLDER_FILE_ID_KEY))
+        val raw = f.env.tmpDir.toPath() / "old-initial.sqlite3"
+        downloadInitial(f, raw)
+        val creator = "other-device-0123abcd"
+        openSqlite(raw.toString()).use { c ->
+            c.exec("INSERT OR REPLACE INTO SyncConfiguration (keyName, stringValue) VALUES (?, ?)", SYNC_DEVICE_FOLDER_NAME_KEY, creator)
+        }
+        // This device, before #4298: its folder is named by its identifier, and the swap sets only the ids.
+        f.db.dao.clearSyncStatus()
+        f.db.dao.clearSyncConfiguration()
+        val ownFolder = f.adapter.createNewFolder(f.env.deviceIdentifier, syncFolder)
+        f.cloud.swapInInitialDb(f.db, raw) {
+            f.db.dao.setConfig(SYNC_FOLDER_FILE_ID_KEY, syncFolder)
+            f.db.dao.setConfig(SYNC_DEVICE_FOLDER_FILE_ID_KEY, ownFolder.id)
+            f.db.dao.setConfig(LAST_PATCH_WRITTEN_KEY, 0L)
+            f.db.dao.setConfig(SYNC_NAMESPACE_KEY, f.cloud.namespace)
+            f.db.dao.addStatus(SyncStatus(f.env.deviceIdentifier, 0, 1L, 1L))
+        }
+        f.adapter.uploads.clear()
+        f.dao.insert(BookmarkEntities.Label(name = "new-1"))
+        f.cloud.synchronize()
+
+        assertEquals(listOf(f.env.deviceIdentifier to "1.${f.db.version()}.sqlite3.gz"), f.adapter.uploads.map { it.first to it.second.name })
+        assertEquals(1L, f.db.dao.lastPatchNum(f.env.deviceIdentifier))
+        assertNull(f.db.dao.lastPatchNum(creator), "no status row under the creator's name")
+    }
+
+    /**
+     * The rows of this device's earlier join, applied from its old folder after a fetch, carry this device's identifier;
+     * the listeners must still hear of them (the bookmark list would otherwise not show the restored labels).
+     */
+    @Test fun rowsFromAnEarlierOwnJoinReachTheListeners() = withFixture(webDav = true) { f ->
+        previousLife(f)
+        val heard = mutableListOf<net.bible.android.database.LogEntry>()
+        val subscription = DatabaseContainer.bookmarksSynced.subscribe { heard += it }
+        try {
+            rejoin(f, CloudSync.InitialOperation.FETCH_INITIAL)
+            f.cloud.synchronize()
+        } finally {
+            subscription.cancel()
+        }
+        assertEquals(setOf("old-1", "old-2", "old-3"), f.labels())
+        assertEquals(3, heard.count { it.tableName == "Label" && it.sourceDevice == f.env.deviceIdentifier }, "$heard")
     }
 }

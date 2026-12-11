@@ -173,9 +173,13 @@ class SyncableDatabaseAccessor<T: SyncableRoomDatabase>(
      * Tells this category's listeners about the rows a sync merged in: [applied] as [applyPatchesForDatabase] returns
      * them, never a query by edit time against this device's watermark (an edit made before this device's last
      * download but uploaded after it was applied yet never reported, #4151).
+     *
+     * Entries stamped with this device's [deviceId] are dropped unless [includeOwn]: a peer's patch carries every log
+     * entry it has, so this device's own edits come back as echoes. [includeOwn] is set when the pass applied a folder
+     * of an earlier join of this device (#4298), whose rows this database did not have.
      */
-    suspend fun reactToUpdates(applied: List<LogEntry>) {
-        val newEntries = applied.filter { it.sourceDevice != deviceId }
+    suspend fun reactToUpdates(applied: List<LogEntry>, includeOwn: Boolean = false) {
+        val newEntries = if (includeOwn) applied else applied.filter { it.sourceDevice != deviceId }
         if(newEntries.isNotEmpty()) {
             _reactToUpdates?.invoke(newEntries)
         }

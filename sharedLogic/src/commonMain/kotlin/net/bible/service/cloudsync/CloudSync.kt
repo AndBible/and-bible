@@ -581,9 +581,17 @@ class CloudSync(
      * The name of this device's folder for [dbDef]'s category, under which its patches are numbered 1, 2, 3... and its
      * [SyncStatus] rows are kept: the name the join chose ([SYNC_DEVICE_FOLDER_NAME_KEY]), or [syncDeviceName] for a
      * join made before #4298.
+     *
+     * A stored name not made by [newJoinDeviceFolderName] for this device is ignored: an initial file uploaded by a
+     * version that still carried the creator's name in it (see [createAndUploadInitial]) and swapped in by a fetch from
+     * before #4298 (which set only the folder ids) leaves the creator's name here. Counting under it would number this
+     * device's patches from the creator's count and record them as the creator's, skipping the creator's real ones.
      */
     private suspend fun deviceFolderName(dbDef: SyncableDatabaseAccessor<*>): String =
-        dbDef.dao.getString(SYNC_DEVICE_FOLDER_NAME_KEY) ?: syncDeviceName
+        dbDef.dao.getString(SYNC_DEVICE_FOLDER_NAME_KEY)?.takeIf { isOwnJoinFolderName(it) } ?: syncDeviceName
+
+    /** Whether [name] is a folder name [newJoinDeviceFolderName] makes for this device. */
+    private fun isOwnJoinFolderName(name: String): Boolean = name.startsWith("$syncDeviceName-")
 
     /**
      * A device folder name for a new join: [syncDeviceName] with a random suffix (#4298). [syncDeviceName] is stable
@@ -782,6 +790,9 @@ class CloudSync(
         // Add-on collection rows and the per-device add-on tables never leave the device (each device builds its
         // collections from its own modules).
         if (dbDef.category.hasAddonRows) stripAddonRowsFromFile(tmpFile)
+        // This device's folder is its own: a joiner whose fetch sets only the folder ids (a version from before #4298)
+        // would otherwise keep this device's folder name and count its patches under it.
+        stripDeviceFolderKeysFromFile(tmpFile)
         net.bible.service.common.ArchiveUtils.gzipFile(tmpFile, gzippedTmpFile)
         FileSystem.SYSTEM.delete(tmpFile)
 
@@ -899,6 +910,12 @@ class CloudSync(
         openSqlite(file.toString()).use { conn ->
             stripAddonRows(conn, SyncableDatabaseDefinition.BOOKMARKS)
             conn.exec("VACUUM")
+        }
+    }
+
+    private fun stripDeviceFolderKeysFromFile(file: Path) {
+        openSqlite(file.toString()).use { conn ->
+            conn.exec("DELETE FROM SyncConfiguration WHERE keyName IN (?, ?)", SYNC_DEVICE_FOLDER_NAME_KEY, SYNC_DEVICE_FOLDER_FILE_ID_KEY)
         }
     }
 
@@ -1588,8 +1605,11 @@ class CloudSync(
 
         // Reported once for all patches, also those committed before a failing one: the retry re-applies them as no-ops
         // and would never report them (#4151). For the same reason a listener's failure must not fail the sync.
+        // This device's current folder is never downloaded (its own status rows count it as loaded), but a folder of
+        // an earlier join of this device is (#4298): its rows carry this device's identifier and are news here.
+        val fromEarlierOwnJoin = patches.any { it.parentFolderName == syncDeviceName || isOwnJoinFolderName(it.parentFolderName) }
         applyPatchesForDatabase(dbDef, env, *downloadedFiles.toTypedArray(), onApplied = {
-            try { dbDef.reactToUpdates(it) }
+            try { dbDef.reactToUpdates(it, includeOwn = fromEarlierOwnJoin) }
             catch (e: kotlinx.coroutines.CancellationException) { throw e }
             catch (e: Exception) { Log.e(TAG, "Reacting to synced ${dbDef.categoryName} changes failed", e) }
         })
