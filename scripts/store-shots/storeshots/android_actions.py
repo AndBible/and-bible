@@ -71,5 +71,5 @@ def is_index_banner(text: str, prefix: str, suffix: str) -> bool:
     if len(prefix) >= 4 and prefix in text:
         return True
     suffix = suffix.strip()
-    return bool(prefix and len(suffix) >= 3 and len(text) < 120 and text.startswith(prefix.strip())
-                and text.endswith(suffix))
+    # An empty prefix (ko, hi, tr ... start the string with the module name) leaves only the ending as the anchor.
+    return bool(len(suffix) >= 3 and len(text) < 120 and text.startswith(prefix.strip()) and text.endswith(suffix))

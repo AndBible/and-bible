@@ -247,7 +247,15 @@ def check_lang(lang: str, work: Path, sub: Path, target: str | None = None) -> d
                 problems += check_search_results(text, content.get("search_query"))
             results[f"{tid}/{png.stem}"] = [str(p) for p in problems]
     (work / lang).mkdir(parents=True, exist_ok=True)
-    (work / lang / "checks.json").write_text(json.dumps(results, indent=1, ensure_ascii=False))
+    path = work / lang / "checks.json"
+    # Merge into the earlier results: a scoped run (one target, or a batch whose raws dir holds only the latest shots)
+    # must not erase the failures recorded for shots it did not look at.
+    try:
+        merged = json.loads(path.read_text())
+    except (OSError, ValueError):
+        merged = {}
+    merged.update(results)
+    path.write_text(json.dumps(merged, indent=1, ensure_ascii=False))
     return results
 
 

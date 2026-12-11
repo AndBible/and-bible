@@ -130,3 +130,10 @@ def test_index_banner_for_language_with_short_prefix():
     assert not is_index_banner("为了你们我愿意", "为", "建立索引")
     assert is_index_banner("Creating index for KJV", "Creating index for ", "")
     assert not is_index_banner("Search", "Creating index for ", "")
+
+
+def test_index_banner_when_the_string_starts_with_the_module_name():
+    # ko "%s의 색인 생성 중…": no text before the argument
+    assert is_index_banner("KorRV의 색인 생성 중…", "", "의 색인 생성 중…")
+    assert not is_index_banner("태초에 하나님이 천지를 창조하시니라", "", "의 색인 생성 중…")
+

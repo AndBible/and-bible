@@ -21,7 +21,7 @@ work="${STORE_SHOTS_WORK:-$repo/.local/store-shots}"
 mkdir -p "$work"
 trap '"$repo/scripts/mac-remote.sh" cleanup >/dev/null 2>&1 || true' EXIT
 deadline=""
-[ -n "$until" ] && deadline=$("$here/run.sh" sweep-deadline --until "$until")
+[ -n "$until" ] && { deadline=$("$here/run.sh" sweep-deadline --until "$until") || exit 2; }
 targets=""
 case ",$devices," in *,iphone,*) targets="ios-iphone-69" ;; esac
 case ",$devices," in *,ipad,*) targets="${targets:+$targets,}ios-ipad-13" ;; esac

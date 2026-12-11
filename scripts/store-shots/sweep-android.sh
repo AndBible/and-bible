@@ -26,7 +26,7 @@ work="${STORE_SHOTS_WORK:-$repo/.local/store-shots}"
 mkdir -p "$work"
 trap '"$repo/scripts/andbible-emu.sh" kill >/dev/null 2>&1 || true' EXIT
 deadline=""
-[ -n "$until" ] && deadline=$("$here/run.sh" sweep-deadline --until "$until")
+[ -n "$until" ] && { deadline=$("$here/run.sh" sweep-deadline --until "$until") || exit 2; }
 plan_args=(--platform android --tier "$tier" "${force[@]}")
 [ -n "$langs" ] && plan_args+=(--langs "$langs")
 [ -n "$targets" ] && plan_args+=(--targets "$targets")
