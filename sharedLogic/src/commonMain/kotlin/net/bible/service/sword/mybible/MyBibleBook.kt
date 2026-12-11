@@ -599,6 +599,8 @@ internal fun migrateLegacyMyBibleModules(): Boolean =
 
 /** Scans the folder and registers its modules. Open failures are collected: the caller flushes them once ([net.bible.service.sword.flushModuleLoadFailures]). */
 fun addManuallyInstalledMyBibleBooks(startupDiscovery: Boolean = false) {
+    // A publish killed half-way (#4293) is repaired before the scan; only at startup, when no install can be running.
+    if (startupDiscovery) net.bible.service.sword.recoverInterruptedModulePublishes(myBibleModulesDir())
     val files = installedMyBibleFiles() ?: return
     val migrated = MyBibleVersificationStore.migrateLegacyModules(files)
     for (file in files) addMyBibleBook(file, startupDiscovery, allowVersificationDetection = migrated, deferReport = true)

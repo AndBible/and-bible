@@ -296,6 +296,8 @@ internal fun eSwordModulesDir(): Path = KoinPlatform.getKoin().get<AppDirectorie
 fun addManuallyInstalledESwordBooks(startupDiscovery: Boolean = false) {
     val dir = eSwordModulesDir()
     if (!KFiles.isDirectory(dir)) return
+    // A publish killed half-way (#4293) is repaired before the scan; only at startup, when no install can be running.
+    if (startupDiscovery) net.bible.service.sword.recoverInterruptedModulePublishes(dir)
 
     val files = KFiles.listOrNull(dir) ?: return
     for (name in files) {

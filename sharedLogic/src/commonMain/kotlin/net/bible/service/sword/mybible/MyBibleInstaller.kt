@@ -219,6 +219,8 @@ class MyBibleInstaller(private val manifestUrl: String, private val downloader: 
                         // Registered one by one first, so a failure is reported as this download's.
                         addMyBibleBook(it, allowVersificationDetection = migrated, reportFailure = false)
                     }
+                    // Files of this download published before a failing one stay installed and usable; the error names
+                    // the file that could not be opened.
                     if (!loaded) throw net.bible.service.sword.ModuleOpenFailedException(target.name)
                 }
                 // Modules already in the folder but not yet registered (e.g. before the first startup scan); failures

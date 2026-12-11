@@ -445,6 +445,8 @@ fun addMySwordBook(file: Path, startupDiscovery: Boolean = false, reportFailure:
 fun addManuallyInstalledMySwordBooks(startupDiscovery: Boolean = false) {
     val dir = mySwordModulesDir()
     if(!KFiles.isDirectory(dir)) return
+    // A publish killed half-way (#4293) is repaired before the scan; only at startup, when no install can be running.
+    if (startupDiscovery) net.bible.service.sword.recoverInterruptedModulePublishes(dir)
     // An unreadable folder must not crash startup (okio's listRecursively throws on it, File.canRead guarded it before)
     if (KFiles.listOrNull(dir) == null) return
 
