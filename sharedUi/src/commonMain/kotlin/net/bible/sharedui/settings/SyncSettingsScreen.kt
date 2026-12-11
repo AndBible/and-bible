@@ -168,6 +168,11 @@ fun SyncSettingsScreen(
             onConfirm = onConfirmSkipPatchGap,
             onDismiss = onDismissDialog,
         )
+        is SyncDialog.SkipPatchGapNotDone -> AbErrorDialog(
+            message = d.message,
+            confirmText = strings.okay,
+            onDismiss = onDismissDialog,
+        )
         is SyncDialog.UrlError -> AbErrorDialog(
             message = d.message,
             confirmText = strings.okay,

@@ -273,15 +273,19 @@ private suspend fun createWithSchema(dbDef: SyncableDatabaseAccessor<*>, file: P
  * databases may be on their way to a close. A timed-out cleanup statement is not a cancellation. Once, not per patch:
  * listeners rebuild views (an Android workspace switch per call) and check final rows (a reading plan reset by one
  * patch and restarted by the next stays selected).
+ *
+ * [inPatchTransaction] runs inside each patch's transaction, after its rows, with the patch's index among the non-null
+ * [patchFiles]: what it writes commits or rolls back with the patch (the sync stores the patch's status row there).
  */
 suspend fun applyPatchesForDatabase(
     dbDef: SyncableDatabaseAccessor<*>, env: AppEnvironment, vararg patchFiles: Path?, mapIncomingIds: Boolean = true,
     onApplied: suspend (List<LogEntry>) -> Unit = {},
+    inPatchTransaction: suspend (patchIndex: Int) -> Unit = {},
 ): List<LogEntry> {
     val applied = LinkedHashMap<Triple<String, IdType, IdType>, LogEntry>()
     var failure: Throwable? = null
     try {
-        for(gzippedPatchFile in patchFiles.filterNotNull()) {
+        for((patchIndex, gzippedPatchFile) in patchFiles.filterNotNull().withIndex()) {
             val patchDbFile = createTempFile(env.tmpDir.toPath(), "downloaded-patch-${dbDef.categoryName}-", ".sqlite3")
             Log.i(TAG, "Applying patch file ${patchDbFile.name}")
             ArchiveUtils.gunzipFile(gzippedPatchFile, patchDbFile)
@@ -310,7 +314,7 @@ suspend fun applyPatchesForDatabase(
                                         addAll(readPatchData(this@inTransaction, tableDef, restoreDropped = tableDef.tableName in restorable))
                                         dbDef.dao.setConfig(TRIGGERS_DISABLED_KEY, false)
                                     }
-                                }
+                                }.also { inPatchTransaction(patchIndex) }
                             }
                         } catch (e: Exception) {
                             Log.e(TAG, "Error occurred in applyPatchesForDatabase", e)

@@ -65,6 +65,7 @@ class SyncSettingsController(
             is SyncDialog.ResetConfirm -> d.copy(message = labels.resetConfirmMessage)
             is SyncDialog.ForgetCertificate -> d.copy(message = labels.forgetCertificateMessage)
             is SyncDialog.SkipPatchGap -> d.copy(message = labels.skipGapLead(categoryTitle(d.categoryKey)))
+            is SyncDialog.SkipPatchGapNotDone -> d.copy(message = labels.skipGapNotDone(categoryTitle(d.categoryKey)))
             is SyncDialog.UrlError -> d.copy(message = if (d.httpsRequired) labels.httpsRequiredMessage else labels.invalidUrlMessage)
             SyncDialog.CheckingCloud, SyncDialog.LeaveWithPending -> d
             is SyncDialog.EnableDocuments -> d.copy(title = labels.documentsEnableDialogTitle, message = service.formatEnableDocumentsMessage(d.summary))
@@ -365,14 +366,18 @@ class SyncSettingsController(
         }
     }
 
-    /** The skip confirmation's Skip: only now are the missing patches skipped (#4294). */
+    /**
+     * The skip confirmation's Skip: only now are the missing patches skipped (#4294). A skip that skipped nothing (the gap
+     * changed meanwhile, or the server could not be read) says so; the row then offers the current gap.
+     */
     fun confirmSkipPatchGap() {
         val dialog = _state.value.dialog as? SyncDialog.SkipPatchGap ?: return
         dismissDialog()
         scope.launch {
             setLoading(true)
+            var skipped = false
             try {
-                service.skipPatchGap(dialog.categoryKey, dialog.shown)
+                skipped = service.skipPatchGap(dialog.categoryKey, dialog.shown)
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -381,6 +386,7 @@ class SyncSettingsController(
                 service.refresh()
                 setLoading(false)
             }
+            if (!skipped) setDialog(SyncDialog.SkipPatchGapNotDone(dialog.categoryKey, labels.skipGapNotDone(categoryTitle(dialog.categoryKey))))
         }
     }
 

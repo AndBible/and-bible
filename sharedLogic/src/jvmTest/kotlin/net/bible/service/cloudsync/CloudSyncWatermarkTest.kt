@@ -68,8 +68,15 @@ class CloudSyncWatermarkTest {
         var failDownload = false
         var corruptPatch = false
         var onList: () -> Unit = {}
-        /** Each listing's folders and lower time bound, in call order. */
-        val listings = java.util.concurrent.CopyOnWriteArrayList<Pair<Set<String>, Long>>()
+        /** Each listing's folders and lower time bound (null: a full listing), in call order. */
+        val listings = java.util.concurrent.CopyOnWriteArrayList<Pair<Set<String>, Long?>>()
+        /**
+         * Like Nextcloud's SEARCH without a limit (#4294 review): a listing with a lower time bound returns only the
+         * oldest [incrementalCap] matches, also from time 0. A full listing (no bound) is complete.
+         */
+        var incrementalCap: Int? = null
+        /** Patch ids whose download yields a damaged file (the apply of that patch fails). */
+        val corruptIds = mutableSetOf<String>()
         // Patches download in parallel (asyncMap): a plain list could lose entries.
         val downloads = java.util.concurrent.CopyOnWriteArrayList<String>()
         override val signedIn = true
@@ -77,16 +84,18 @@ class CloudSyncWatermarkTest {
         override suspend fun signOut() {}
         override suspend fun listFiles(parentsIds: List<String>?, name: String?, mimeType: String?, createdTimeAtLeast: Long?): List<CloudFile> {
             val snapshot = files
-            listings += (parentsIds.orEmpty().toSet()) to (createdTimeAtLeast ?: 0L)
+            listings += (parentsIds.orEmpty().toSet()) to createdTimeAtLeast
             onList()
-            return snapshot.filter { it.createdTime >= (createdTimeAtLeast ?: 0L) && (parentsIds == null || it.parentId in parentsIds) }
+            val found = snapshot.filter { it.createdTime >= (createdTimeAtLeast ?: 0L) && (parentsIds == null || it.parentId in parentsIds) }
+            val cap = incrementalCap
+            return if (createdTimeAtLeast == null || cap == null) found else found.sortedBy { it.createdTime }.take(cap)
         }
         override suspend fun getFolders(parentId: String) = folders
         override suspend fun download(id: String, sink: Sink, onProgress: DownloadProgressListener?) {
             downloads += id
             sink.buffer().use { output ->
                 if (failDownload) throw IOException("Interrupted download")
-                if (corruptPatch) output.writeUtf8("not a gzip patch")
+                if (corruptPatch || id in corruptIds) output.writeUtf8("not a gzip patch")
                 else FileSystem.SYSTEM.source(checkNotNull(patches[id] ?: patch)).use { output.writeAll(it) }
             }
         }
@@ -151,6 +160,8 @@ class CloudSyncWatermarkTest {
                     override val readingPlans = emptyMap<String, net.bible.sharedlogic.platform.AddonReadingPlan>()
                 })
                 documents = DocumentSync(env, CloudSyncProvider { cloud }, starter, watcher, docSettings, { error("no backup") })
+                // The fixture's file times are tiny: no overlap below a folder's watermark, so a time below it is hidden.
+                cloud.patchListingOverlapMs = 0L
                 assertEquals(true, cloud.signIn())
                 return cloud
             }
@@ -343,8 +354,9 @@ class CloudSyncWatermarkTest {
         f.cloud.synchronize()
         assertEquals(emptyList(), f.adapter.downloads.toList(), "everything stays held")
         assertEquals(listOf(PatchGap("other-device", 0L, listOf(1L))), f.cloud.patchGaps.value[SyncableDatabaseDefinition.BOOKMARKS])
-        // Only the held device's folder is listed in full; the other one only from the watermark on.
-        assertEquals(setOf(setOf("remote-folder") to watermark, setOf("other-folder") to 0L), f.adapter.listings.toSet())
+        // Only the held device's folder is listed in full; the other one from its own watermark, which no pass moved
+        // during the hold.
+        assertEquals(setOf(setOf("remote-folder") to 100L, setOf("other-folder") to null), f.adapter.listings.toSet())
     }
 
     /** The held device's missing patch arrives: the gap closes by itself, everything applies and the watermark moves. */
@@ -383,7 +395,7 @@ class CloudSyncWatermarkTest {
         Thread.sleep(5)
         f.adapter.listings.clear()
         cloud.synchronize()
-        assertTrue(f.adapter.listings.any { "remote-folder" in it.first && it.second <= uploadedAt }, "sanity: this pass listed the remote patch: ${f.adapter.listings}")
+        assertTrue(f.adapter.listings.any { "remote-folder" in it.first && (it.second ?: 0L) <= uploadedAt }, "sanity: this pass listed the remote patch: ${f.adapter.listings}")
         assertEquals(emptyList(), f.adapter.downloads.toList(), "sanity: still held")
         assertTrue(checkNotNull(f.db.dao.getLong(LAST_SYNCHRONIZED_KEY)) > uploadedAt, "sanity: the watermark moved past the remote patch")
 
@@ -435,7 +447,7 @@ class CloudSyncWatermarkTest {
         f.adapter.listings.clear()
         f.cloud.synchronize()
         val watermark = checkNotNull(f.db.dao.getLong(LAST_SYNCHRONIZED_KEY))
-        assertTrue(f.adapter.listings.all { it.second > 0L && it.second <= watermark }, "${f.adapter.listings}")
+        assertTrue(f.adapter.listings.all { it.second != null && it.second!! > 0L && it.second!! <= watermark }, "${f.adapter.listings}")
     }
 
     /**
@@ -578,7 +590,7 @@ class CloudSyncWatermarkTest {
         f.cloud.synchronize()
         assertEquals(listOf(PatchGap("remote-device", 2L, listOf(3L, 5L))), f.cloud.patchGaps.value[SyncableDatabaseDefinition.BOOKMARKS])
 
-        val (_, logged) = logsDuring { assertTrue(f.cloud.skipPatchGaps(SyncableDatabaseDefinition.BOOKMARKS, shown)) }
+        val (_, logged) = logsDuring { assertFalse(f.cloud.skipPatchGaps(SyncableDatabaseDefinition.BOOKMARKS, shown), "nothing was skipped") }
 
         assertEquals(emptyList(), f.db.dao.allSyncStatus().map { it.patchNumber }.sorted())
         assertEquals(listOf(PatchGap("remote-device", 2L, listOf(3L, 5L))), f.cloud.patchGaps.value[SyncableDatabaseDefinition.BOOKMARKS])
@@ -657,7 +669,7 @@ class CloudSyncWatermarkTest {
         f.cloud.synchronize()
 
         assertEquals(listOf(PatchGap("remote-device", 3L, listOf(4L))), f.cloud.patchGaps.value[SyncableDatabaseDefinition.BOOKMARKS])
-        assertEquals(listOf(setOf("remote-folder") to 100L, setOf("remote-folder") to 0L), f.adapter.listings.toList(), "incremental, then in full")
+        assertEquals(listOf(setOf("remote-folder") to 100L, setOf("remote-folder") to null), f.adapter.listings.toList(), "incremental, then in full")
         assertTrue(f.adapter.downloads.isEmpty())
         assertTrue(checkNotNull(f.db.dao.getLong(LAST_SYNCHRONIZED_KEY)) > 200L)
 
@@ -1272,5 +1284,251 @@ class CloudSyncWatermarkTest {
         f.cloud.synchronize(includeDocuments = false)
         assertEquals(0, f.documentSyncCalls.get())
         assertEquals(listOf("missed patch"), f.container.bookmarkDb.bookmarkDao().allLabelsSortedByName().map { it.name })
+    }
+
+    // ---- #4294 rework: complete listings, a watermark per device folder, a safe hold ----
+
+    private suspend fun Fixture.filesOf(folder: String, numbers: LongRange, time: (Long) -> Long) =
+        numbers.map { n -> CloudFile("$folder-$n", "$n.${db.version()}.sqlite3.gz", 1L, time(n), folder) }
+
+    /** Holds the category on [heldFolder]: its patch 2 is listed, its patch 1 is missing. */
+    private suspend fun Fixture.holdOnOtherDevice() {
+        adapter.folders += heldFolder
+        adapter.files += CloudFile("other-folder-2", "2.${db.version()}.sqlite3.gz", 1L, 150L, "other-folder")
+        cloud.synchronize()
+        assertEquals("other-device", db.dao.getString(PATCH_GAP_DEVICES_KEY), "sanity: held")
+    }
+
+    /**
+     * #4294 review (critical): Nextcloud returns at most 100 SEARCH results when no limit is sent, oldest first. A full
+     * listing must therefore ask for no lower time bound (the adapters then list the folder completely), or the first
+     * pass after a fetch join would apply patches 1-100 and lose the rest for good.
+     */
+    @Test fun fullListingOfAFreshJoinIsCompleteWithMoreThanAHundredPatches() = withFixture { f ->
+        f.db.dao.removeConfig(LAST_SYNCHRONIZED_KEY)
+        f.adapter.incrementalCap = 100
+        f.adapter.files = f.filesOf("remote-folder", 1L..103L) { 200L + it }
+
+        f.cloud.synchronize()
+
+        assertEquals(103L, f.db.dao.lastPatchNum("remote-device"))
+        assertTrue(f.adapter.listings.all { it.second == null }, "${f.adapter.listings}")
+    }
+
+    /** As above, for the pass that ends a hold: the non-held device uploaded 103 patches (old file times) meanwhile. */
+    @Test fun holdEndingListingIsCompleteWithMoreThanAHundredPatches() = withFixture { f ->
+        f.adapter.files = emptyList()
+        f.holdOnOtherDevice()
+        f.adapter.incrementalCap = 100
+        f.adapter.files += f.filesOf("remote-folder", 1L..103L) { 50L }
+
+        f.closeHeldGap(f.cloud)
+
+        assertEquals(103L, f.db.dao.lastPatchNum("remote-device"))
+    }
+
+    /**
+     * #4294 review: a folder left out of the folder list of the pass that ends a hold (file-tree stores deliver folders
+     * late) must keep its patches uploaded during the hold. With one watermark for all folders they fell below it for
+     * good; each folder's own watermark moves only when that folder is listed, so the next pass finds them.
+     * This device's own folder is not listed in full when the hold ends.
+     */
+    @Test fun folderLeftOutOfTheHoldEndingPassKeepsItsPatches() = withFixture { f ->
+        f.adapter.files = emptyList()
+        val own = CloudFile("device-folder", "own-device", 0L, 1L, "sync-folder")
+        f.adapter.folders += own
+        f.holdOnOtherDevice()
+        f.adapter.files += CloudFile("remote-folder-1", "1.${f.db.version()}.sqlite3.gz", 1L, System.currentTimeMillis(), "remote-folder")
+        Thread.sleep(5)
+        f.cloud.synchronize()
+        assertNull(f.db.dao.lastPatchNum("remote-device"), "sanity: still held")
+
+        val allFolders = f.adapter.folders
+        f.adapter.folders = allFolders.filter { it.id != "remote-folder" }
+        f.adapter.listings.clear()
+        f.closeHeldGap(f.cloud)
+        assertTrue(f.adapter.listings.none { "device-folder" in it.first && it.second == null }, "own folder listed in full: ${f.adapter.listings}")
+        assertNull(f.db.dao.lastPatchNum("remote-device"), "sanity: its folder was not listed")
+
+        f.adapter.folders = allFolders
+        f.cloud.synchronize()
+
+        assertEquals(1L, f.db.dao.lastPatchNum("remote-device"))
+    }
+
+    /**
+     * #4294 review: a skip pass whose folder list comes back empty (a server hiccup) must not release the held device
+     * nor move any watermark: it never listed a folder. Nothing is skipped; the gap stays offered.
+     */
+    @Test fun skipPassWithAnEmptyFolderListSkipsNothing() = withFixture { f ->
+        f.db.dao.addStatus(SyncStatus("own-device", 0L, 1L, 1L)) // the initial file's row, as after any join
+        f.adapter.files = f.remoteFiles(1L, 3L, version = f.db.version())
+        f.cloud.synchronize()
+        val shown = f.cloud.patchGaps.value.getValue(SyncableDatabaseDefinition.BOOKMARKS)
+        val lastUpdated = f.db.dao.getLong(LAST_SYNCHRONIZED_KEY)
+        val folders = f.adapter.folders
+        f.adapter.folders = emptyList()
+
+        assertFalse(f.cloud.skipPatchGaps(SyncableDatabaseDefinition.BOOKMARKS, shown), "nothing was skipped")
+
+        assertEquals("remote-device", f.db.dao.getString(PATCH_GAP_DEVICES_KEY), "still held")
+        assertEquals(lastUpdated, f.db.dao.getLong(LAST_SYNCHRONIZED_KEY), "nothing committed")
+        assertEquals(shown.map { it.deviceFolder }, f.cloud.patchGaps.value.getValue(SyncableDatabaseDefinition.BOOKMARKS).map { it.deviceFolder })
+        f.adapter.folders = folders
+        f.cloud.synchronize()
+        assertEquals(shown, f.cloud.patchGaps.value[SyncableDatabaseDefinition.BOOKMARKS], "the gap is still there")
+        assertTrue(f.cloud.skipPatchGaps(SyncableDatabaseDefinition.BOOKMARKS, shown))
+        assertEquals(3L, f.db.dao.lastPatchNum("remote-device"))
+    }
+
+    /** A plain pass with an empty folder list after a join commits nothing either. */
+    @Test fun emptyFolderListAfterAJoinCommitsNothing() = withFixture { f ->
+        f.db.dao.addStatus(SyncStatus("own-device", 0L, 1L, 1L))
+        f.adapter.folders = emptyList()
+        f.cloud.synchronize()
+        assertEquals(100L, f.db.dao.getLong(LAST_SYNCHRONIZED_KEY))
+        assertNull(f.db.dao.getString(PATCH_WATERMARKS_KEY))
+    }
+
+    /**
+     * The first pass after the update seeds each folder's watermark from the single one; afterwards a folder's watermark
+     * moves only when it is listed, also across a restart.
+     */
+    @Test fun perFolderWatermarksMigrateFromTheSingleOneAndSurviveARestart() = withFixture { f ->
+        f.adapter.files = emptyList()
+        f.adapter.folders += CloudFile("third-folder", "third-device", 0L, 1L, "sync-folder")
+        f.cloud.synchronize()
+        assertEquals(listOf(setOf("remote-folder", "third-folder") to 100L), f.adapter.listings.toList(), "seeded from the single watermark")
+        val first = checkNotNull(f.db.dao.getLong(LAST_SYNCHRONIZED_KEY))
+
+        val folders = f.adapter.folders
+        f.adapter.folders = folders.filter { it.id != "third-folder" }
+        Thread.sleep(5)
+        f.cloud.synchronize()
+        val second = checkNotNull(f.db.dao.getLong(LAST_SYNCHRONIZED_KEY))
+        assertTrue(second > first)
+
+        val restarted = f.restart()
+        f.adapter.folders = folders
+        f.adapter.listings.clear()
+        restarted.synchronize()
+        assertEquals(setOf(setOf("remote-folder") to second, setOf("third-folder") to first), f.adapter.listings.toSet())
+    }
+
+    /** A reset that removed the single watermark lists every folder in full, whatever per-folder watermarks are left. */
+    @Test fun removedSingleWatermarkListsEveryFolderInFull() = withFixture { f ->
+        f.cloud.synchronize()
+        assertTrue(f.db.dao.getString(PATCH_WATERMARKS_KEY)!!.isNotEmpty())
+        f.db.dao.removeConfig(LAST_SYNCHRONIZED_KEY)
+        f.adapter.listings.clear()
+        f.cloud.synchronize()
+        assertTrue(f.adapter.listings.all { it.second == null }, "${f.adapter.listings}")
+    }
+
+    /**
+     * #4294 review: during a hold, a device that uploads twice used to look gapped (its loaded count is frozen while a
+     * single watermark moved), so its folder was listed in full on every pass and its gap logged. Its own watermark is
+     * frozen too now: both patches show, it is not held, and each pass lists each folder once.
+     */
+    @Test fun nonHeldDeviceUploadingTwiceDuringAHoldIsNotRelisted() = withFixture { f ->
+        f.adapter.files = emptyList()
+        f.holdOnOtherDevice()
+        f.adapter.files += CloudFile("remote-folder-1", "1.${f.db.version()}.sqlite3.gz", 1L, System.currentTimeMillis(), "remote-folder")
+        Thread.sleep(5)
+        f.cloud.synchronize()
+        Thread.sleep(5)
+        f.adapter.files += CloudFile("remote-folder-2", "2.${f.db.version()}.sqlite3.gz", 1L, System.currentTimeMillis(), "remote-folder")
+        Thread.sleep(5)
+        f.adapter.listings.clear()
+        f.cloud.synchronize()
+
+        assertEquals(2, f.adapter.listings.size, "${f.adapter.listings}")
+        assertEquals("other-device", f.db.dao.getString(PATCH_GAP_DEVICES_KEY))
+        assertEquals(listOf("other-device"), f.cloud.patchGaps.value.getValue(SyncableDatabaseDefinition.BOOKMARKS).map { it.deviceFolder })
+        f.closeHeldGap(f.cloud)
+        assertEquals(2L, f.db.dao.lastPatchNum("remote-device"))
+    }
+
+    /**
+     * Once a held device's gap is confirmed (its folder was listed in full), another device's apparent gap in an
+     * incremental listing is neither listed again in full nor stored or offered: nothing applies anyway, and the pass
+     * that ends the hold lists that folder in full.
+     */
+    @Test fun apparentGapOfAnotherDeviceIsLeftAloneWhileAHoldIsConfirmed() = withFixture { f ->
+        f.adapter.folders += heldFolder
+        f.db.dao.setConfig(PATCH_GAP_DEVICES_KEY, "other-device")
+        f.db.dao.addStatus(SyncStatus("remote-device", 3L, 1L, 90L))
+        val version = f.db.version()
+        f.adapter.files = listOf(
+            CloudFile("p4", "4.$version.sqlite3.gz", 1L, 50L, "remote-folder"),
+            CloudFile("p5", "5.$version.sqlite3.gz", 1L, 200L, "remote-folder"),
+            CloudFile("other-folder-2", "2.$version.sqlite3.gz", 1L, 150L, "other-folder"),
+        )
+        f.cloud.synchronize()
+
+        assertEquals(setOf(setOf("remote-folder") to 100L, setOf("other-folder") to null), f.adapter.listings.toSet())
+        assertEquals("other-device", f.db.dao.getString(PATCH_GAP_DEVICES_KEY))
+        assertEquals(listOf(PatchGap("other-device", 0L, listOf(1L))), f.cloud.patchGaps.value[SyncableDatabaseDefinition.BOOKMARKS])
+
+        f.closeHeldGap(f.cloud)
+        assertEquals(5L, f.db.dao.lastPatchNum("remote-device"))
+    }
+
+    /** The pass that ends a hold fails while downloading: the next pass is still complete (the hold is still stored). */
+    @Test fun holdEndingPassThatFailsIsCompletedByTheNextPass() = withFixture { f ->
+        f.adapter.files = emptyList()
+        f.holdOnOtherDevice()
+        f.adapter.files += CloudFile("remote-folder-1", "1.${f.db.version()}.sqlite3.gz", 1L, 50L, "remote-folder")
+        f.cloud.synchronize()
+        f.adapter.files += CloudFile("other-1", "1.${f.db.version()}.sqlite3.gz", 1L, System.currentTimeMillis(), "other-folder")
+        f.adapter.failDownload = true
+        f.cloud.synchronize()
+        assertNull(f.db.dao.lastPatchNum("remote-device"))
+        assertEquals("other-device", f.db.dao.getString(PATCH_GAP_DEVICES_KEY), "still stored")
+
+        f.adapter.failDownload = false
+        f.cloud.synchronize()
+        assertEquals(1L, f.db.dao.lastPatchNum("remote-device"))
+        assertEquals(2L, f.db.dao.lastPatchNum("other-device"))
+    }
+
+    /**
+     * #4294 review: a skip that fails part-way (a crash, or a damaged patch) has committed the patches after the gap.
+     * Each patch's status row is written with it, so the device's sequence has moved past the skipped number: the next
+     * pass neither offers the gap again nor applies the missing patch out of order should it turn up.
+     */
+    @Test fun skipThatFailsPartWayKeepsWhatItApplied() = withFixture { f ->
+        f.adapter.files = f.remoteFiles(1L, 3L, 4L, version = f.db.version())
+        f.cloud.synchronize()
+        f.adapter.corruptIds += "p4"
+        assertFalse(f.cloud.skipPatchGaps(SyncableDatabaseDefinition.BOOKMARKS, f.cloud.patchGaps.value.getValue(SyncableDatabaseDefinition.BOOKMARKS)))
+        assertEquals(3L, f.db.dao.lastPatchNum("remote-device"), "patch 3 is committed with its status")
+
+        f.adapter.corruptIds.clear()
+        f.adapter.files += f.remoteFiles(2L, version = f.db.version(), time = { 300L })
+        val restarted = f.restart()
+        f.adapter.downloads.clear()
+        restarted.synchronize()
+
+        assertEquals(emptyMap(), restarted.patchGaps.value)
+        assertEquals(listOf("p4"), f.adapter.downloads.toList(), "patch 2 never applies")
+        assertEquals(4L, f.db.dao.lastPatchNum("remote-device"))
+        assertTrue(f.db.dao.getString(PATCH_GAP_DEVICES_KEY).isNullOrEmpty())
+    }
+
+    /**
+     * An upload stamped just before the previous pass started (Nextcloud keeps the uploader's clock, in whole seconds,
+     * and the upload may end after that pass listed) is found: a folder is listed from a margin below its watermark.
+     */
+    @Test fun folderIsListedFromAMarginBelowItsWatermark() = withFixture { f ->
+        f.cloud.patchListingOverlapMs = PATCH_LISTING_OVERLAP_MS
+        f.adapter.files = emptyList()
+        f.cloud.synchronize()
+        val watermark = checkNotNull(f.db.dao.getLong(LAST_SYNCHRONIZED_KEY))
+        f.adapter.files = listOf(CloudFile("late", "1.${f.db.version()}.sqlite3.gz", 1L, watermark - 1_000L, "remote-folder"))
+        f.adapter.listings.clear()
+        f.cloud.synchronize()
+        assertEquals(listOf(setOf("remote-folder") to watermark - PATCH_LISTING_OVERLAP_MS), f.adapter.listings.toList())
+        assertEquals(1L, f.db.dao.lastPatchNum("remote-device"))
     }
 }

@@ -123,9 +123,10 @@ interface SyncSettingsService {
     /**
      * Skips the missing patches of the category [categoryKey] (`sync_enable_*`) after the user confirmed it: the held-back
      * changes of that device are applied and the missing ones never will be on this device (#4294). [shown] is the
-     * token from [SyncSettingsSnapshot.patchGaps] the confirmation was shown for.
+     * token from [SyncSettingsSnapshot.patchGaps] the confirmation was shown for. Returns false when nothing was skipped
+     * (the gap changed meanwhile, the server could not be read, or there was nothing left to skip).
      */
-    suspend fun skipPatchGap(categoryKey: String, shown: Any) {}
+    suspend fun skipPatchGap(categoryKey: String, shown: Any): Boolean = true
 
     /** Localized message for the document-sync enable confirmation dialog (needs Android file-size /
      *  plural formatting), built host-side from [summary]. */
@@ -197,6 +198,8 @@ data class SyncSettingsLabels(
     val patchGapTitle: (String) -> String,
     val patchGapSummary: String,
     val skipGapLead: (String) -> String,
+    /** A confirmed skip that skipped nothing. */
+    val skipGapNotDone: (String) -> String,
 ) {
     companion object {
         fun forTest() = SyncSettingsLabels(
@@ -228,6 +231,7 @@ data class SyncSettingsLabels(
             patchGapTitle = { "Missing changes: $it" },
             patchGapSummary = "Changes from another device are missing on the server. Tap to skip them on this device.",
             skipGapLead = { "Skip the missing changes in “$it”?" },
+            skipGapNotDone = { "Nothing was skipped in “$it”." },
         )
     }
 }
@@ -244,6 +248,8 @@ sealed interface SyncDialog {
      * the gaps' token when the dialog opened (a pass meanwhile may find more, which this confirmation does not cover).
      */
     data class SkipPatchGap(val categoryKey: String, val message: String, val shown: Any) : SyncDialog
+    /** A confirmed skip of [categoryKey] skipped nothing: says so, so the user can look at the gap again. */
+    data class SkipPatchGapNotDone(val categoryKey: String, val message: String) : SyncDialog
     /** Blocking progress while Apply probes the cloud; Cancel reverts the just-enabled categories. */
     data object CheckingCloud : SyncDialog
     /** Back was pressed with pending category switches: Apply / Discard / Cancel (stay). */

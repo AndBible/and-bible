@@ -423,12 +423,11 @@ class SyncSettingsServiceImpl(
         cloudSync.signOut()
     }
 
-    override suspend fun skipPatchGap(categoryKey: String, shown: Any) {
-        val category = SyncableDatabaseDefinition.nameToCategory[categoryKey.removePrefix("sync_enable_").uppercase()] ?: return
-        @Suppress("UNCHECKED_CAST")
-        val gaps = (shown as? List<*>)?.filterIsInstance<net.bible.service.cloudsync.PatchGap>() ?: return
+    override suspend fun skipPatchGap(categoryKey: String, shown: Any): Boolean {
+        val category = SyncableDatabaseDefinition.nameToCategory[categoryKey.removePrefix("sync_enable_").uppercase()] ?: return false
+        val gaps = (shown as? List<*>)?.filterIsInstance<net.bible.service.cloudsync.PatchGap>() ?: return false
         // The applied patches reach the open views through the same listeners as in any pass.
-        cloudSync.skipPatchGaps(category, gaps)
+        return cloudSync.skipPatchGaps(category, gaps)
     }
 
     override fun formatEnableDocumentsMessage(summary: DocSyncSummaryData): String {

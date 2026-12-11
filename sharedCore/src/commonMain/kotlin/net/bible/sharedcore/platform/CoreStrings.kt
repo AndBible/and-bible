@@ -227,6 +227,13 @@ interface CoreStrings {
     /** A persistent patch gap holds back another device's changes to [contents] (#4294). */
     fun syncPatchGap(contents: String): String
     fun syncMergePatchGap(contents: String): String
+    /** A merge met a patch gap (#4294): skip the missing changes and merge, or cancel (the device's data is unchanged). */
+    fun syncMergePatchGapQuestion(contents: String): String
+    val syncMergeSkipGap: String
+    /** A fetch join ended in a patch gap (#4294): skip the missing changes now? */
+    fun syncFetchPatchGapQuestion(contents: String): String
+    val syncSkipGapDetail: String
+    val syncSkipGapConfirm: String
     fun backupReplaceLead(contents: String): String
     val backupReplaceDetail: String
     fun resetDatabaseLead(name: String): String

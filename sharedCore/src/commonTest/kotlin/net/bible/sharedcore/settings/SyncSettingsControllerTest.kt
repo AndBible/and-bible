@@ -35,7 +35,9 @@ class FakeSyncSettingsService(initial: SyncSettingsSnapshot) : SyncSettingsServi
     override fun setAdapter(value: String) { calls += "adapter=$value" }
     var resetFailure: Throwable? = null
     override suspend fun resetSync() { calls += "reset"; resetFailure?.let { throw it } }
-    override suspend fun skipPatchGap(categoryKey: String, shown: Any) { calls += "skipGap:$categoryKey:$shown" }
+    /** What [skipPatchGap] answers: whether the skip took effect. */
+    var skipResult = true
+    override suspend fun skipPatchGap(categoryKey: String, shown: Any): Boolean { calls += "skipGap:$categoryKey:$shown"; return skipResult }
     override fun formatEnableDocumentsMessage(summary: DocSyncSummaryData) = "docs-msg"
 
     var applyResult = ApplyResult.Applied
@@ -837,5 +839,17 @@ class SyncSettingsControllerTest {
 
         c.confirmSkipPatchGap()
         assertEquals(1, svc.calls.count { it.startsWith("skipGap") }, "no second skip without a dialog")
+    }
+
+    /** #4294 rework: a confirmed skip that skipped nothing (the gap changed meanwhile) says so instead of closing silently. */
+    @Test fun skipThatSkippedNothingSaysSo() {
+        val svc = FakeSyncSettingsService(syncSnap())
+        val c = controller(svc)
+        svc._snap.value = svc._snap.value.copy(patchGaps = mapOf("sync_enable_workspaces" to "gap-3"))
+        svc.skipResult = false
+        c.onNavigate(PATCH_GAP_ROW_PREFIX + "sync_enable_workspaces")
+        c.confirmSkipPatchGap()
+        assertEquals(SyncDialog.SkipPatchGapNotDone("sync_enable_workspaces", "Nothing was skipped in “Workspaces”."), c.state.value.dialog)
+        assertEquals(false, c.state.value.loading)
     }
 }

@@ -1497,6 +1497,7 @@ interface Strings {
     fun syncSkipGapLead(category: String): String          // R.string.sync_skip_gap_lead
     val syncSkipGapDetail: String                          // R.string.sync_skip_gap_detail
     val syncSkipGapConfirm: String                         // R.string.sync_skip_gap_confirm
+    fun syncSkipGapNotDone(category: String): String       // R.string.sync_skip_gap_not_done
     fun cloudDocRemoveAllLead(name: String): String        // R.string.cloud_doc_remove_all_lead
     fun cloudDocRemoveCloudLead(name: String): String      // R.string.cloud_doc_remove_cloud_lead
     fun cloudDocPurgeLead(name: String): String            // R.string.cloud_doc_purge_lead
