@@ -198,41 +198,128 @@ class ModuleFilePublishTest {
     }
 
     /**
-     * Kills the publish at every file-changing call in turn, accepted or rejected, renaming or copying aside: after the
-     * next startup's recovery the folder holds exactly the old module (with its WAL) or exactly the new one.
+     * Kills the publish at every file-changing call in turn, accepted or rejected, renaming or copying aside, with the
+     * old WAL's move back failing or not: after the next startup's recovery (which may itself fail once first) the
+     * folder holds exactly the old module (with its WAL) or exactly the new one (with the WAL its registration made).
      */
     @Test
     fun killAtAnyStepLeavesTheOldOrTheNewModule() {
         val old = mapOf("m.SQLite3" to "old module", "m.SQLite3-wal" to "old wal", "m.SQLite3-shm" to "old shm")
-        val new = mapOf("m.SQLite3" to "new module")
-        for (copyAside in listOf(false, true)) for (accept in listOf(true, false)) {
+        val new = mapOf("m.SQLite3" to "new module", "m.SQLite3-wal" to "new wal", "m.SQLite3-shm" to "new shm")
+        val wal = dir / "m.SQLite3-wal"
+        val failingRecoveries = listOf<String?>(null, "every move and delete", "sidecar moves back")
+        for (copyAside in listOf(false, true)) for (accept in listOf(true, false))
+        for (walMoveBackFails in listOf(false, true)) for (failingRecovery in failingRecoveries) {
             var step = 1
             while (true) {
-                val label = "copyAside=$copyAside accept=$accept kill at $step"
+                val label = "copyAside=$copyAside accept=$accept walMoveBackFails=$walMoveBackFails " +
+                    "failingRecovery=$failingRecovery kill at $step"
                 fs.fake.list(dir).forEach { fs.fake.delete(it) }
                 old.forEach { (name, text) -> write(dir / name, text) }
                 val newFile = staged("new module")
                 fs.changes = 0
                 fs.killAt = step
-                fs.failMove = { from, _ -> copyAside && !isInstalling(from) && !from.name.contains(".andbible-") }
+                fs.failMove = { from, to ->
+                    copyAside && !isInstalling(from) && !from.name.contains(".andbible-") ||
+                        walMoveBackFails && to == wal
+                }
+                fs.sinkFault = { if (walMoveBackFails && it == wal) IOException("injected: cannot write $it") else null }
+                var thrown: IOException? = null
                 val killed = try {
-                    publish(newFile) { accept }
+                    publish(newFile) {
+                        // SQLite opening the new module makes its own sidecars (not subject to the injected faults).
+                        write(dir / "m.SQLite3-wal", "new wal")
+                        write(dir / "m.SQLite3-shm", "new shm")
+                        accept
+                    }
                     false
                 } catch (_: Killed) {
                     true
+                } catch (e: IOException) {
+                    thrown = e
+                    false
                 }
                 fs.killAt = 0
+                when (failingRecovery) {
+                    "every move and delete" -> {
+                        fs.failMove = { _, _ -> true }
+                        fs.failDelete = { true }
+                        fs.sinkFault = { IOException("injected: cannot write $it") }
+                        recover()
+                    }
+                    "sidecar moves back" -> {
+                        fs.failMove = { _, to -> to.name.endsWith("-wal") || to.name.endsWith("-shm") }
+                        fs.sinkFault = { if (it.name.endsWith("-wal") || it.name.endsWith("-shm")) IOException("injected") else null }
+                        recover()
+                    }
+                }
                 fs.failMove = { _, _ -> false }
+                fs.failDelete = { false }
+                fs.sinkFault = { null }
                 recover()
                 val state = fs.fake.list(dir).associate { it.name to read(it) }
                 if (!killed) {
-                    assertEquals(if (accept) new else old, state, label)
+                    assertEquals(if (accept) new else old, state, "$label (publish threw $thrown)")
                     break
                 }
                 assertTrue(state == old || state == new, "$label: $state")
                 step++
             }
         }
+    }
+
+    /**
+     * #4293 review: a failed move back of the old WAL must not leave the new module's WAL beside the restored old main
+     * file, where SQLite would replay it into the old module.
+     */
+    @Test
+    fun newWalNeverStaysBesideTheRestoredOldModule() {
+        val wal = dir / "m.SQLite3-wal"
+        write(target, "old module")
+        write(wal, "old wal")
+        fs.failMove = { _, to -> to == wal }
+        fs.sinkFault = { if (it == wal) IOException("injected: cannot write $it") else null }
+        assertFalse(publish(staged("broken")) { write(wal, "new wal"); false })
+        assertEquals("old module", read(target))
+        assertTrue(!fs.exists(wal) || read(wal) == "old wal", "the new WAL is gone: ${names()}")
+        fs.failMove = { _, _ -> false }
+        fs.sinkFault = { null }
+
+        recover()
+
+        assertEquals("old wal", read(wal), "the next scan brings the old WAL back")
+        assertEquals(listOf("m.SQLite3", "m.SQLite3-wal"), names())
+    }
+
+    /** #4293 review: recovery may run while a direct import writes its new file; that file is not a leftover. */
+    @Test
+    fun recoveryKeepsTheFileOfAnInstallInProgress() {
+        val dead = dir / "m.SQLite3.0123$INSTALLING_SUFFIX"
+        write(dead, "left by a killed install")
+        val newFile = staged("new module")
+
+        recover()
+
+        assertFalse(fs.exists(dead), "a leftover of a killed install is deleted")
+        assertTrue(publish(newFile) { true }, "the install in progress still publishes its file")
+        assertEquals("new module", read(target))
+        assertEquals(listOf("m.SQLite3"), names())
+    }
+
+    /** #4293 review: renaming platforms too close the old module, so the registered book reads the new file at once. */
+    @Test
+    fun oldModuleIsReleasedOnceTheNewFileIsInPlaceBeforeItIsRegistered() {
+        write(target, "old module")
+        val events = mutableListOf<String>()
+        assertTrue(publish(staged("new module"), release = { events += "release:" + read(it) }) { events += "register"; true })
+        assertEquals(listOf("release:new module", "register"), events)
+    }
+
+    @Test
+    fun firstInstallReleasesNothing() {
+        var released = 0
+        assertTrue(publish(staged("new module"), release = { released++ }) { true })
+        assertEquals(0, released)
     }
 
     @Test
@@ -282,21 +369,66 @@ class ModuleFilePublishTest {
         val connection = fs.fake.source(target)
         var released = 0
         assertTrue(publish(staged("new module"), release = { connection.close(); released++ }) { true })
-        assertEquals(1, released)
+        assertEquals(2, released, "before the refused rename is retried, and once the new file is in place")
         assertEquals("new module", read(target))
         assertEquals(listOf("m.SQLite3"), names())
     }
 
     @Test
-    fun releasedOldModuleIsRegisteredAgainWhenTheNewOneIsRejected() {
+    fun rejectedReplacementLeavesTheOldModuleRegisteredAndReleasesItsNewFile() {
+        // The old book stays registered; its released connection reopens on the restored file.
         fs.fake.emulateWindows()
         write(target, "old module")
         val connection = fs.fake.source(target)
         val registered = mutableListOf<String>()
-        assertFalse(publish(staged("broken"), release = { connection.close() }) { registered += read(it); registered.size > 1 })
-        assertEquals(listOf("broken", "old module"), registered)
+        val releasedSaw = mutableListOf<String?>()
+        assertFalse(publish(staged("broken"), release = {
+            connection.close()
+            releasedSaw += if (fs.exists(it)) read(it) else null
+        }) { registered += read(it); false })
+        assertEquals(listOf("broken"), registered)
+        assertEquals("old module", releasedSaw.last(), "connections opened on the rejected file are closed after the restore")
         assertEquals("old module", read(target))
         assertEquals(listOf("m.SQLite3"), names())
+    }
+
+    @Test
+    fun restoredModuleIsRegisteredAgainWhenRegisteringTheNewOneThrows() {
+        // A throwing registration may have replaced the registered book with the new one: the old one takes its place again.
+        write(target, "old module")
+        val registered = mutableListOf<String>()
+        assertFailsWith<IllegalStateException> {
+            publish(staged("new module")) { registered += read(it); if (registered.size == 1) error("listener failed"); true }
+        }
+        assertEquals(listOf("new module", "old module"), registered)
+        assertEquals("old module", read(target))
+        assertEquals(listOf("m.SQLite3"), names())
+    }
+
+    @Test
+    fun throwingRegisterWhoseRestoreFailsDoesNotRegisterTheRejectedFileAgain() {
+        write(target, "old module")
+        fs.failMove = { from, to -> from == replaced && to == target }
+        fs.sinkFault = { if (it == target) IOException("injected: cannot write $it") else null }
+        val registered = mutableListOf<String>()
+        assertFailsWith<IllegalStateException> {
+            publish(staged("new module")) { registered += read(it); error("listener failed") }
+        }
+        assertEquals(listOf("new module"), registered, "the rejected file is not registered as if it were the old one")
+        fs.failMove = { _, _ -> false }
+        fs.sinkFault = { null }
+
+        recover()
+
+        assertEquals("old module", read(target))
+        assertEquals(listOf("m.SQLite3"), names())
+    }
+
+    @Test
+    fun discardedInstallingFileIsDeletedAndNoLongerProtected() {
+        val newFile = staged("half written")
+        discardInstallingPath(newFile, fs)
+        assertEquals(emptyList(), names())
     }
 
     @Test
@@ -313,7 +445,7 @@ class ModuleFilePublishTest {
         write(target, "broken")
         write(dir / "m.SQLite3-wal", "wal of broken")
         write(replaced, "old module")
-        write(installingPath(target), "half")
+        write(dir / "m.SQLite3.0123$INSTALLING_SUFFIX", "half")
         write(dir / "other.SQLite3", "untouched")
 
         recover()

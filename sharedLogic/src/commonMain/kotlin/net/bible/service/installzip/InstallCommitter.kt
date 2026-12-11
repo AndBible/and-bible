@@ -156,7 +156,7 @@ class DefaultInstallCommitter(
                 }
             }
         } catch (e: Throwable) {
-            runCatching { fileSystem.delete(newFile, mustExist = false) }
+            net.bible.service.sword.discardInstallingPath(newFile, fileSystem)
             throw e
         }
         // The install UI shows the failure itself, so the module-load reporter stays quiet here (#4293).
@@ -164,9 +164,9 @@ class DefaultInstallCommitter(
             newFile, outFile, release = { net.bible.service.sword.releaseInstalledModuleFile(it) },
         ) { file ->
             when (type) {
-                SqliteBookType.MYBIBLE -> addMyBibleBook(file, reportFailure = false)
-                SqliteBookType.MYSWORD -> addMySwordBook(file, reportFailure = false)
-                SqliteBookType.ESWORD -> addESwordBook(file, reportFailure = false)
+                SqliteBookType.MYBIBLE -> addMyBibleBook(file, reportFailure = false, replaceRegistered = true)
+                SqliteBookType.MYSWORD -> addMySwordBook(file, reportFailure = false, replaceRegistered = true)
+                SqliteBookType.ESWORD -> addESwordBook(file, reportFailure = false, replaceRegistered = true)
             }
         }
         // A module that cannot be opened is not reported as installed; the module it would have replaced is back.
