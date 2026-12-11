@@ -110,13 +110,19 @@ private class Publish(val fs: FileSystem, val target: Path, val release: (Path) 
         hadOld = fs.exists(target)
         var landing = false
         try {
-            if (hadOld) for (m in members) if (fs.exists(m)) {
-                putAside(m)
-                aside += m
+            if (hadOld) {
+                for (m in members) if (fs.exists(m)) {
+                    putAside(m)
+                    aside += m
+                }
+            } else {
+                // Sidecars left by a module deleted earlier: a stale WAL must not be applied to the new file.
+                for (s in target.sidecars()) if (fs.exists(s)) fs.delete(s)
             }
             landing = true
             land(newFile)
         } catch (e: Exception) {
+            // An Error (the process going down) skips this: the next startup's recovery repairs what is left.
             deleteQuietly(fs, newFile)
             if (landing) rollBack(register) else undoAside(register)
             throw e
@@ -212,8 +218,10 @@ private class Publish(val fs: FileSystem, val target: Path, val release: (Path) 
     }
 
     /**
-     * The new file is confirmed: every saved copy is renamed to its [obsolete] path (main file first, so recovery sees
-     * the confirmation before any sidecar copy disappears), then deleted.
+     * The new file is confirmed: every saved copy is renamed to its [obsolete] path, then deleted. The main file goes
+     * first: `<target>.andbible-obsolete` is the confirmation, and while it exists recovery drops every saved copy
+     * instead of putting it back. When the main copy cannot be renamed, an empty marker of that name confirms instead;
+     * the confirmation is deleted only after every saved copy is gone.
      */
     private fun discardAside() {
         for (m in aside.asReversed()) {
@@ -221,21 +229,30 @@ private class Publish(val fs: FileSystem, val target: Path, val release: (Path) 
                 fs.atomicMove(m.replaced(), m.obsolete())
             } catch (e: IOException) {
                 Log.e(TAG, "Could not mark ${m.replaced()} obsolete", e)
+                if (m == target) {
+                    try {
+                        fs.write(target.obsolete()) {}
+                    } catch (e2: IOException) {
+                        Log.e(TAG, "Could not confirm $target: the next scan may put the old module back", e2)
+                        return
+                    }
+                }
                 try {
                     fs.delete(m.replaced())
                 } catch (e2: IOException) {
-                    Log.e(TAG, "Could not delete ${m.replaced()}: the next scan puts the old module back", e2)
-                    return
+                    Log.e(TAG, "Could not delete ${m.replaced()}; the next scan drops it", e2)
                 }
             }
         }
+        if (aside.any { fs.exists(it.replaced()) }) return // the confirmation stays for the next scan
         deleteObsolete(fs, target)
     }
 }
 
 /**
  * Brings [target]'s files to a consistent state after a publish that did not finish:
- * - `<target>.andbible-obsolete` exists: the new module was confirmed, so every saved copy is dropped;
+ * - `<target>.andbible-obsolete` exists: the new module was confirmed, so every saved copy (the main file's too) is
+ *   dropped;
  * - `<target>.andbible-replaced` exists: the new module was not confirmed; its sidecars are deleted and the saved files
  *   are moved back (main file first);
  * - only a sidecar's `.andbible-replaced` exists: the old main file was never moved, so the sidecar is moved back.
@@ -245,7 +262,10 @@ private class Publish(val fs: FileSystem, val target: Path, val release: (Path) 
 private fun recoverTarget(fs: FileSystem, target: Path) {
     val sidecars = target.sidecars()
     if (fs.exists(target.obsolete())) {
-        for (s in sidecars) if (fs.exists(s.replaced())) fs.atomicMove(s.replaced(), s.obsolete())
+        // Confirmed: a saved copy left (main file's included) is dropped; the confirmation goes last, in deleteObsolete.
+        for (m in sidecars + target) if (fs.exists(m.replaced())) {
+            if (m == target) fs.delete(m.replaced()) else fs.atomicMove(m.replaced(), m.obsolete())
+        }
         if (!deleteObsolete(fs, target)) throw IOException("Cannot delete the saved copies of $target")
         return
     }

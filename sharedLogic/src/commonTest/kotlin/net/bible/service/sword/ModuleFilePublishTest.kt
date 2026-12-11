@@ -19,7 +19,6 @@ package net.bible.service.sword
 import okio.Buffer
 import okio.FileSystem
 import okio.ForwardingFileSystem
-import okio.ForwardingSink
 import okio.IOException
 import okio.Path
 import okio.Path.Companion.toPath
@@ -45,28 +44,39 @@ private class FaultyFileSystem(val fake: FakeFileSystem = FakeFileSystem()) : Fo
     /** A non-null result is thrown by a sink to that path once it has written [sinkLimit] bytes. */
     var sinkFault: (Path) -> Throwable? = { null }
     var sinkLimit = 3L
+    /** The process is "killed" ([Killed]) at this file-changing call (counted from 1 in [changes]); 0 never. */
+    var killAt = 0
+    var changes = 0
+
+    private fun change() {
+        if (++changes == killAt) throw Killed()
+    }
 
     override fun atomicMove(source: Path, target: Path) {
+        change()
         if (failMove(source, target)) throw IOException("injected: cannot move $source to $target")
         super.atomicMove(source, target)
     }
 
     override fun delete(path: Path, mustExist: Boolean) {
+        change()
         if (failDelete(path)) throw IOException("injected: cannot delete $path")
         super.delete(path, mustExist)
     }
 
     override fun sink(file: Path, mustCreate: Boolean): Sink {
+        change()
         val sink = super.sink(file, mustCreate)
         val fault = sinkFault(file) ?: return sink
-        return object : ForwardingSink(sink) {
+        // okio's ForwardingSink is JVM-only.
+        return object : Sink by sink {
             var written = 0L
             override fun write(source: Buffer, byteCount: Long) {
                 val n = minOf(byteCount, sinkLimit - written)
-                if (n > 0) super.write(source, n)
+                if (n > 0) sink.write(source, n)
                 written += n
                 if (n < byteCount) {
-                    super.flush()
+                    sink.flush()
                     throw fault
                 }
             }
@@ -162,6 +172,67 @@ class ModuleFilePublishTest {
 
         assertEquals("new module", read(target), "the next scan keeps the confirmed new module")
         assertEquals(listOf("m.SQLite3"), names())
+    }
+
+    @Test
+    fun confirmedReplacementSurvivesWhenItsOldCopyCanBeNeitherRenamedNorDeleted() {
+        write(target, "old module")
+        write(dir / "m.SQLite3-wal", "old wal")
+        fs.failMove = { from, _ -> from.name.endsWith(REPLACED_SUFFIX) }
+        fs.failDelete = { it.name.endsWith(REPLACED_SUFFIX) }
+        assertTrue(publish(staged("new module")) { true })
+        fs.failMove = { _, _ -> false }
+        fs.failDelete = { false }
+
+        recover()
+
+        assertEquals("new module", read(target), "the next scan keeps the confirmed new module")
+        assertEquals(listOf("m.SQLite3"), names(), "and never puts the old WAL beside it")
+    }
+
+    @Test
+    fun staleSidecarsAreRemovedBeforeAFirstInstall() {
+        write(dir / "m.SQLite3-wal", "wal of a module deleted earlier")
+        assertTrue(publish(staged("new module")) { assertFalse(fs.exists(dir / "m.SQLite3-wal")); true })
+        assertEquals(listOf("m.SQLite3"), names())
+    }
+
+    /**
+     * Kills the publish at every file-changing call in turn, accepted or rejected, renaming or copying aside: after the
+     * next startup's recovery the folder holds exactly the old module (with its WAL) or exactly the new one.
+     */
+    @Test
+    fun killAtAnyStepLeavesTheOldOrTheNewModule() {
+        val old = mapOf("m.SQLite3" to "old module", "m.SQLite3-wal" to "old wal", "m.SQLite3-shm" to "old shm")
+        val new = mapOf("m.SQLite3" to "new module")
+        for (copyAside in listOf(false, true)) for (accept in listOf(true, false)) {
+            var step = 1
+            while (true) {
+                val label = "copyAside=$copyAside accept=$accept kill at $step"
+                fs.fake.list(dir).forEach { fs.fake.delete(it) }
+                old.forEach { (name, text) -> write(dir / name, text) }
+                val newFile = staged("new module")
+                fs.changes = 0
+                fs.killAt = step
+                fs.failMove = { from, _ -> copyAside && !isInstalling(from) && !from.name.contains(".andbible-") }
+                val killed = try {
+                    publish(newFile) { accept }
+                    false
+                } catch (_: Killed) {
+                    true
+                }
+                fs.killAt = 0
+                fs.failMove = { _, _ -> false }
+                recover()
+                val state = fs.fake.list(dir).associate { it.name to read(it) }
+                if (!killed) {
+                    assertEquals(if (accept) new else old, state, label)
+                    break
+                }
+                assertTrue(state == old || state == new, "$label: $state")
+                step++
+            }
+        }
     }
 
     @Test
