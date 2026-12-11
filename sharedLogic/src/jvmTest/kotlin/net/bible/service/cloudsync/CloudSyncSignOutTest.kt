@@ -317,6 +317,34 @@ class CloudSyncSignOutTest {
         }
     }
 
+    /**
+     * #4281: a WebDAV 401 in the middle of a pass (password changed on the server) is the adapter's reconnect failure.
+     * The pass drops the adapter; the next automatic sign-in fails the same way and reports the error once. A plain
+     * network error keeps the adapter and the current behaviour.
+     */
+    @Test fun a401MidPassDropsTheAdapterAndTheNextSignInReportsOnce() = withFixture { f ->
+        val (cloud, adapter, _, _, _) = f
+        val workspaces = DatabaseContainer.databaseAccessorsByCategory.getValue(SyncableDatabaseDefinition.WORKSPACES)
+        workspaces.category.setSyncEnabled(f.settings, true)
+        workspaces.dao.setConfig(SYNC_FOLDER_FILE_ID_KEY, "sync-folder-w")
+        workspaces.dao.setConfig(SYNC_DEVICE_FOLDER_FILE_ID_KEY, "device-folder-w")
+        adapter.finishUpload.complete(Unit)
+
+        adapter.onUpload = { throw java.io.IOException("connection reset") }
+        cloud.synchronize(allowInteraction = false)
+        assertTrue(cloud.signedIn, "A network error keeps the adapter")
+
+        adapter.onUpload = { throw CloudSyncUserFacingException("Wrong user name or password.", true, net.bible.sharedcore.webdav.DavAuthException(401)) }
+        cloud.synchronize(allowInteraction = false)
+        assertFalse(cloud.signedIn, "A 401 drops the adapter")
+
+        adapter.loggedIn = false
+        adapter.onSignIn = { throw CloudSyncUserFacingException("Wrong user name or password.", true) }
+        val first = messagesDuring { assertEquals(false, cloud.signIn(background = true)) }
+        assertEquals(1, first.count { it.text?.contains("Wrong user name or password.") == true }, "$first")
+        assertTrue(messagesDuring { cloud.signIn(background = true) }.isEmpty(), "the streak reports once")
+    }
+
     @Test fun missingFolderIdsAreSkippedWithoutGenericError() = withFixture { f ->
         val (cloud, adapter, db, _, _) = f
         val errors = mutableListOf<UserMessage>()
