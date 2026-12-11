@@ -362,6 +362,23 @@ class ModuleFilePublishTest {
     }
 
     @Test
+    fun connectionReopenedBetweenPutAsideAndLandIsReleasedAgain() {
+        // Windows: a window reader reopens the target right after the first release; landing must release it again,
+        // or the copy fallback would rewrite an open SQLite file.
+        fs.fake.emulateWindows()
+        write(target, "old module")
+        var connection: okio.Source? = fs.fake.source(target)
+        var released = 0
+        val release: (Path) -> Unit = {
+            connection?.close()
+            connection = if (++released == 1) fs.fake.source(target) else null
+        }
+        assertTrue(publish(staged("new module"), release = release) { true })
+        assertEquals(3, released, "after putAside, again before the new file lands over the reopened target, and once it is in place")
+        assertEquals("new module", read(target))
+    }
+
+    @Test
     fun openOldModuleIsReleasedBeforeItIsReplaced() {
         // Windows: a registered module's file is open and can be neither renamed nor deleted.
         fs.fake.emulateWindows()

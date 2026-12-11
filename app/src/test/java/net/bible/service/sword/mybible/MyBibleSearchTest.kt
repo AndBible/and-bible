@@ -28,6 +28,7 @@ import org.crosswire.jsword.index.IndexStatus
 import org.crosswire.jsword.versification.BibleBook
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -72,6 +73,32 @@ class MyBibleSearchTest {
     }
 
     private fun verses(book: Book, query: String) = book.find(query)!!.map { it.getName() }
+
+    /** #4293: the index of the old content must not survive a reinstall, or search would answer from the old text. */
+    @Test fun reinstallingAModuleDropsTheIndexOfTheReplacedContent() {
+        val schema = arrayOf(
+            "CREATE TABLE info (name TEXT, value TEXT)",
+            "INSERT INTO info VALUES ('language', 'en')",
+            "CREATE TABLE verses (book_number INTEGER, chapter INTEGER, verse INTEGER, text TEXT)",
+        )
+        val old = install("reinstall.SQLite3", *schema, "INSERT INTO verses VALUES ($genesis, 1, 1, 'alpha old text')")
+        index(old)
+        assertTrue(IndexManagerFactory.getIndexManager().isIndexed(old))
+        books -= old // the reinstall replaces it in the registry
+
+        val file = File(dir, "reinstall.SQLite3")
+        file.delete()
+        openSqlite(file.path).use { c ->
+            schema.forEach { c.exec(it) }
+            c.exec("INSERT INTO verses VALUES ($genesis, 1, 1, 'omega new text')")
+        }
+        assertTrue(addMyBibleBook(file.toOkioPath(), replaceRegistered = true))
+
+        val fresh = Books.installed().getBook("MyBible-reinstall")!!.also { books += it }
+        assertTrue(fresh !== old)
+        assertFalse(IndexManagerFactory.getIndexManager().isIndexed(fresh))
+        assertEquals(IndexStatus.UNDONE, fresh.indexStatus)
+    }
 
     @Test fun mybibleBibleIsIndexedAndSearchable() {
         val bible = install(

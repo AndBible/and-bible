@@ -20,6 +20,7 @@ package net.bible.service.sword
 import org.crosswire.jsword.book.Book
 import org.crosswire.jsword.book.Books
 import org.crosswire.jsword.book.basic.AbstractBookDriver
+import org.crosswire.jsword.index.IndexManagerFactory
 import androidx.annotation.VisibleForTesting
 import okio.FileSystem
 import okio.IOException
@@ -103,6 +104,15 @@ internal fun registerSqliteModuleBook(
     if (registered != null && !(replaceRegistered && registered.readsModuleFile(file))) {
         closeState()
         return true
+    }
+    if (registered != null) {
+        // The index describes the replaced content; delete it before makeBook() reads the index status. A failed
+        // delete must not abort the registration (jsword's SwordBookDriver does the same).
+        try {
+            IndexManagerFactory.getIndexManager().deleteIndex(registered)
+        } catch (e: Exception) {
+            net.bible.sharedcore.log.Log.e("SqliteSwordDriver", "Could not delete the search index of replaced book $initials", e)
+        }
     }
     val book = makeBook()
     try {
