@@ -35,7 +35,7 @@ class FakeSyncSettingsService(initial: SyncSettingsSnapshot) : SyncSettingsServi
     override fun setAdapter(value: String) { calls += "adapter=$value" }
     var resetFailure: Throwable? = null
     override suspend fun resetSync() { calls += "reset"; resetFailure?.let { throw it } }
-    override suspend fun skipPatchGap(categoryKey: String) { calls += "skipGap:$categoryKey" }
+    override suspend fun skipPatchGap(categoryKey: String, shown: Any) { calls += "skipGap:$categoryKey:$shown" }
     override fun formatEnableDocumentsMessage(summary: DocSyncSummaryData) = "docs-msg"
 
     var applyResult = ApplyResult.Applied
@@ -816,20 +816,22 @@ class SyncSettingsControllerTest {
         val key = PATCH_GAP_ROW_PREFIX + "sync_enable_workspaces"
         assertTrue(c.state.value.screen.items.none { it.key == key }, "no row without a gap")
 
-        svc._snap.value = svc._snap.value.copy(patchGapCategories = listOf("sync_enable_workspaces"))
+        svc._snap.value = svc._snap.value.copy(patchGaps = mapOf("sync_enable_workspaces" to "gap-3"))
         val row = c.state.value.screen.items.single { it.key == key } as SettingsItem.NavigationRow
         assertEquals("Missing changes: Workspaces", row.title)
         val items = c.state.value.screen.items.map { it.key }
         assertEquals(items.indexOf("sync_category") + 1, items.indexOf(key), "the row leads the categories")
 
         c.onNavigate(key)
-        assertEquals(SyncDialog.SkipPatchGap("sync_enable_workspaces", "Skip the missing changes in “Workspaces”?"), c.state.value.dialog)
+        assertEquals(SyncDialog.SkipPatchGap("sync_enable_workspaces", "Skip the missing changes in “Workspaces”?", "gap-3"), c.state.value.dialog)
         c.dismissDialog()
         assertTrue(svc.calls.none { it.startsWith("skipGap") }, "Cancel skips nothing")
 
         c.onNavigate(key)
+        // A pass while the dialog is open finds more missing patches: the confirmation still covers what was shown.
+        svc._snap.value = svc._snap.value.copy(patchGaps = mapOf("sync_enable_workspaces" to "gap-3-and-5"))
         c.confirmSkipPatchGap()
-        assertEquals(listOf("skipGap:sync_enable_workspaces"), svc.calls.filter { it.startsWith("skipGap") })
+        assertEquals(listOf("skipGap:sync_enable_workspaces:gap-3"), svc.calls.filter { it.startsWith("skipGap") })
         assertEquals(SyncDialog.None, c.state.value.dialog)
         assertEquals(false, c.state.value.loading)
 

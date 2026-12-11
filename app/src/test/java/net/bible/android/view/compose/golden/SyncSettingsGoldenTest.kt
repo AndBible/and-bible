@@ -176,7 +176,7 @@ class SyncSettingsGoldenTest {
 
     /** #4294 follow-up: a category held back by another device's missing patches, with its skip row. */
     private fun patchGapState(configure: (SyncSettingsController) -> Unit = {}) =
-        uiStateFor(snap(signedIn = true).copy(patchGapCategories = listOf("sync_enable_workspaces")), configure)
+        uiStateFor(snap(signedIn = true).copy(patchGaps = mapOf("sync_enable_workspaces" to Unit)), configure)
 
     @Test fun patchGap() =
         captureMatrix("SyncSettings", "patchGap", heightDp = 2400, content = screen(patchGapState()))

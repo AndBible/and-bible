@@ -213,12 +213,12 @@ class SyncSettingsServiceImpl(
             certificateVisible = certPin != null,
             certificateEnabled = !signedIn,
             certificateSummary = certPin?.let { formatFingerprint(it.sha256).take(23) + "…" } ?: "",
-            patchGapCategories = if (!available) emptyList() else {
-                val held = cloudSync.patchGaps.value.keys
-                SyncCategoryKeys.DISPLAY.filter { key ->
+            patchGaps = if (!available) emptyMap() else {
+                val held = cloudSync.patchGaps.value
+                SyncCategoryKeys.DISPLAY.mapNotNull { key ->
                     val cat = SyncableDatabaseDefinition.nameToCategory[key.removePrefix("sync_enable_").uppercase()]!!
-                    cat in held && categories.enabled(cat)
-                }
+                    held[cat]?.takeIf { categories.enabled(cat) }?.let { key to it }
+                }.toMap()
             },
         )
     }
@@ -423,10 +423,12 @@ class SyncSettingsServiceImpl(
         cloudSync.signOut()
     }
 
-    override suspend fun skipPatchGap(categoryKey: String) {
+    override suspend fun skipPatchGap(categoryKey: String, shown: Any) {
         val category = SyncableDatabaseDefinition.nameToCategory[categoryKey.removePrefix("sync_enable_").uppercase()] ?: return
+        @Suppress("UNCHECKED_CAST")
+        val gaps = (shown as? List<*>)?.filterIsInstance<net.bible.service.cloudsync.PatchGap>() ?: return
         // The applied patches reach the open views through the same listeners as in any pass.
-        cloudSync.skipPatchGaps(category)
+        cloudSync.skipPatchGaps(category, gaps)
     }
 
     override fun formatEnableDocumentsMessage(summary: DocSyncSummaryData): String {

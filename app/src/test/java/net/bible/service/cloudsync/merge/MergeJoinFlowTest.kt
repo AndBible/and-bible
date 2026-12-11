@@ -255,6 +255,44 @@ class MergeJoinFlowTest {
         assertEquals("t-from-b", a.localDb.bookmarkDao().labelById(deviceLabel.id)?.name)
     }
 
+    /**
+     * #4294 follow-up: a patch gap in the cloud no longer fails the join. A's patch 1 applies during the merge, its
+     * patch 3 waits for the missing 2, B's own data is merged and uploaded, and the watermark stays at the full listing.
+     * The user's skip then applies patch 3.
+     */
+    @Test fun mergeWithAPatchGapJoinsAndHoldsBackOnlyTheGap() = runTest(testDispatcher, timeout = 120.seconds) {
+        val a = deviceA()
+        a.addLabel("t-from-a")
+        val (mine, adapterA) = signedInAdapters()
+        val folder = publishFromA(a, adapterA)
+        val aFolder = adapterA.getFolders(folder).single { it.name == "device-A" }
+        suspend fun uploadPatch(number: Int) {
+            val patch = checkNotNull(net.bible.service.cloudsync.createPatchForDatabase(a, env))
+            adapterA.upload("$number.${a.version()}.sqlite3.gz", patch, aFolder.id)
+        }
+        a.addLabel("t-a-patch-1")
+        uploadPatch(1)
+        a.addLabel("t-a-patch-3")
+        uploadPatch(3)
+        bDao.insert(BookmarkEntities.Label(name = "t-from-b"))
+
+        syncAnswering(choice = "merge")
+
+        assertTrue("the join went through", category.isSyncEnabled(settings))
+        assertEquals(setOf("t-from-a", "t-a-patch-1", "t-from-b"), labelNames())
+        assertEquals(listOf(1L), b.dao.allSyncStatus().filter { it.sourceDevice == "device-A" }.map { it.patchNumber })
+        assertTrue("the held patch must be listed again: no watermark", config(LAST_SYNCHRONIZED_KEY) in setOf(null, 0L))
+        val shown = cloud.patchGaps.value.getValue(category)
+        assertEquals(listOf(net.bible.service.cloudsync.PatchGap("device-A", 1L, listOf(2L))), shown)
+        val bFolder = mine.getFolders(folder).single { it.name == env.deviceIdentifier }
+        assertTrue("B uploaded its merged rows", adapterA.listFiles(parentsIds = listOf(bFolder.id)).any { it.name.endsWith(".sqlite3.gz") })
+
+        assertTrue(withContext(Dispatchers.IO) { cloud.skipPatchGaps(category, shown) })
+        assertEquals(setOf("t-from-a", "t-a-patch-1", "t-a-patch-3", "t-from-b"), labelNames())
+        assertEquals(3L, b.dao.lastPatchNum("device-A"))
+        assertNull(cloud.patchGaps.value[category])
+    }
+
     /** Review Focus 2 and 4: a failure after the merge (or after the patches) puts the device back exactly. */
     private suspend fun kotlinx.coroutines.test.TestScope.failingMergeRestoresDevice(stage: String) {
         val a = deviceA()

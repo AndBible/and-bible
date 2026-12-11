@@ -136,7 +136,7 @@ class SyncSettingsController(
             // ---- Synchronization categories ----
             add(SettingsItem.Category(key = "sync_category", title = labels.syncCat))
             // A category held back by another device's missing patches leads the section: tapping offers the skip.
-            s.patchGapCategories.forEach { key ->
+            s.patchGaps.keys.forEach { key ->
                 add(SettingsItem.NavigationRow(
                     key = PATCH_GAP_ROW_PREFIX + key, title = labels.patchGapTitle(categoryTitle(key)),
                     summary = labels.patchGapSummary, iconKey = key,
@@ -359,7 +359,8 @@ class SyncSettingsController(
             "webdav_sync_cert" -> setDialog(SyncDialog.ForgetCertificate(labels.forgetCertificateMessage))
             else -> if (key.startsWith(PATCH_GAP_ROW_PREFIX)) {
                 val category = key.removePrefix(PATCH_GAP_ROW_PREFIX)
-                setDialog(SyncDialog.SkipPatchGap(category, labels.skipGapLead(categoryTitle(category))))
+                val shown = service.snapshot.value.patchGaps[category]
+                if (shown != null) setDialog(SyncDialog.SkipPatchGap(category, labels.skipGapLead(categoryTitle(category)), shown))
             }
         }
     }
@@ -371,7 +372,7 @@ class SyncSettingsController(
         scope.launch {
             setLoading(true)
             try {
-                service.skipPatchGap(dialog.categoryKey)
+                service.skipPatchGap(dialog.categoryKey, dialog.shown)
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {

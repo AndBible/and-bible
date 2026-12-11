@@ -596,6 +596,7 @@ class CloudSync(
         dbDef.dao.removeConfig(SYNC_DEVICE_FOLDER_FILE_ID_KEY)
         dbDef.dao.removeConfig(LAST_SYNCHRONIZED_KEY)
         dbDef.dao.removeConfig(LAST_PATCH_WRITTEN_KEY)
+        publishPatchGaps(dbDef.category, emptyList())
     }
 
     /**
@@ -1317,13 +1318,15 @@ class CloudSync(
      * Skips the missing patches the last pass found in [category] (#4294), at the user's explicit request (the sync
      * settings ask for confirmation first; nothing ever skips on its own). Each skip (device folder and numbers) is
      * logged, then the held-back patches of those devices are applied in number order, so their sequence continues
-     * after the gap; the missing patches are never applied on this device afterwards. Only the numbers the user was
-     * shown are skipped: a gap that grew meanwhile is held back again. Returns false when there was nothing to skip or
-     * the apply failed (the failure is reported).
+     * after the gap; the missing patches are never applied on this device afterwards. Only the numbers in [shown] (the
+     * gaps the user confirmed, as [patchGaps] gave them when the dialog opened) are skipped: a hole that a pass found
+     * meanwhile is held back again. Returns false when there was nothing to skip or the apply failed (the failure is
+     * reported).
      */
-    suspend fun skipPatchGaps(category: SyncableDatabaseDefinition): Boolean = withContext(Dispatchers.IO) {
+    suspend fun skipPatchGaps(category: SyncableDatabaseDefinition, shown: List<PatchGap>): Boolean = withContext(Dispatchers.IO) {
         syncMutex.withLock {
-            val confirmed = patchGapsMutable.value[category] ?: return@withContext false
+            if (patchGapsMutable.value[category].isNullOrEmpty() || shown.isEmpty()) return@withContext false
+            val confirmed = shown
             val dbDef = DatabaseContainer.databaseAccessorsByCategory[category] ?: return@withContext false
             if (!signedIn || !category.isSyncEnabled(settings)) return@withContext false
             try {
@@ -1427,6 +1430,7 @@ class CloudSync(
         // is downloaded.
         val gaps = ArrayList<PatchGap>()
         val applicable = HashMap<String, Set<Long>>()
+        val skippedGaps = ArrayList<Pair<String, List<Long>>>() // device folder to the numbers skipped in this pass
         for (f in folders.values) {
             val name = f.folder.name
             val numbers = pending.filter { it.parentFolderName == name }.map { patchNumber(it.file.name) }
@@ -1439,9 +1443,7 @@ class CloudSync(
                 gaps += it
             }
             val skipped = confirmed.filter { it in f.loadedCount + 1..(split.applicable.maxOrNull() ?: 0L) && it !in numbers }.sorted()
-            if (skipped.isNotEmpty()) {
-                Log.w(TAG, "Patch gap skipped at the user's request in ${dbDef.categoryName}: device folder $name, missing patches $skipped will not be applied on this device")
-            }
+            if (skipped.isNotEmpty()) skippedGaps += name to skipped
         }
         // An incremental listing may hide a patch below the watermark: list everything before calling it a gap.
         if (gaps.isNotEmpty() && lastSynchronized > 0) throw PatchFilesSkipped()
@@ -1452,6 +1454,10 @@ class CloudSync(
         )
         // A held-back device must be listed again: only a pass that held nothing back moves the watermark.
         val commitWatermark = suspend {
+            // Logged once the patches after the gap are applied: from now on the skipped ones never will be.
+            for ((device, numbers) in skippedGaps) {
+                Log.w(TAG, "Patch gap skipped at the user's request in ${dbDef.categoryName}: device folder $device, missing patches $numbers will not be applied on this device")
+            }
             if (gaps.isEmpty()) dbDef.dao.setConfig(LAST_SYNCHRONIZED_KEY, synchronizedAt)
             publishPatchGaps(dbDef.category, gaps)
         }

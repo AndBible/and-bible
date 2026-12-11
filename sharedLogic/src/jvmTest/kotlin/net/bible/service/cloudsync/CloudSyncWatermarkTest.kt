@@ -381,7 +381,8 @@ class CloudSyncWatermarkTest {
 
         val logged = java.util.concurrent.CopyOnWriteArrayList<String>()
         net.bible.sharedcore.log.Log.sinkOverride = { _, _, msg, _ -> logged += msg }
-        val skipped = try { f.cloud.skipPatchGaps(SyncableDatabaseDefinition.BOOKMARKS) } finally { net.bible.sharedcore.log.Log.sinkOverride = null }
+        val shown = f.cloud.patchGaps.value.getValue(SyncableDatabaseDefinition.BOOKMARKS)
+        val skipped = try { f.cloud.skipPatchGaps(SyncableDatabaseDefinition.BOOKMARKS, shown) } finally { net.bible.sharedcore.log.Log.sinkOverride = null }
 
         assertTrue(skipped)
         assertTrue(logged.any { "skipped" in it && "remote-device" in it && "[3]" in it }, "the skip must be logged: $logged")
@@ -393,21 +394,45 @@ class CloudSyncWatermarkTest {
         f.adapter.files += CloudFile("p5", "5.$version.sqlite3.gz", 1L, Long.MAX_VALUE / 2, "remote-folder")
         f.cloud.synchronize()
         assertEquals(5L, f.db.dao.lastPatchNum("remote-device"))
-        assertFalse(f.cloud.skipPatchGaps(SyncableDatabaseDefinition.BOOKMARKS), "no gap left to skip")
+        assertFalse(f.cloud.skipPatchGaps(SyncableDatabaseDefinition.BOOKMARKS, shown), "no gap left to skip")
     }
 
-    /** The skip covers only the numbers the user was shown: a hole that opened since is held back again. */
+    /**
+     * The skip covers only the numbers the user was shown: a hole that a pass found while the dialog was open (patch 5
+     * missing, patch 6 uploaded) is held back again, though the published gap already names it.
+     */
     @Test fun skipCoversOnlyTheConfirmedNumbers() = withFixture { f ->
         val version = f.db.version()
         f.adapter.files = listOf(1L, 2L, 4L).map { n -> CloudFile("p$n", "$n.$version.sqlite3.gz", 1L, 200L + n, "remote-folder") }
         f.cloud.synchronize()
+        val shown = f.cloud.patchGaps.value.getValue(SyncableDatabaseDefinition.BOOKMARKS)
         f.adapter.files += CloudFile("p6", "6.$version.sqlite3.gz", 1L, 206L, "remote-folder")
+        f.cloud.synchronize()
+        assertEquals(listOf(PatchGap("remote-device", 2L, listOf(3L, 5L))), f.cloud.patchGaps.value[SyncableDatabaseDefinition.BOOKMARKS])
 
-        assertTrue(f.cloud.skipPatchGaps(SyncableDatabaseDefinition.BOOKMARKS))
+        assertTrue(f.cloud.skipPatchGaps(SyncableDatabaseDefinition.BOOKMARKS, shown))
 
         assertEquals(listOf(1L, 2L, 4L), f.db.dao.allSyncStatus().map { it.patchNumber }.sorted())
         assertEquals(listOf(PatchGap("remote-device", 4L, listOf(5L))), f.cloud.patchGaps.value[SyncableDatabaseDefinition.BOOKMARKS])
         assertEquals(0L, f.db.dao.getLong(LAST_SYNCHRONIZED_KEY))
+    }
+
+    /** A failed apply during the skip logs no skip: the log only claims a skip that took effect. */
+    @Test fun failedSkipLogsNoSkip() = withFixture { f ->
+        val version = f.db.version()
+        f.adapter.files = listOf(1L, 3L).map { n -> CloudFile("p$n", "$n.$version.sqlite3.gz", 1L, 200L + n, "remote-folder") }
+        f.cloud.synchronize()
+        val shown = f.cloud.patchGaps.value.getValue(SyncableDatabaseDefinition.BOOKMARKS)
+        f.adapter.failDownload = true
+        val logged = java.util.concurrent.CopyOnWriteArrayList<String>()
+        net.bible.sharedcore.log.Log.sinkOverride = { _, _, msg, _ -> logged += msg }
+        val errors = try {
+            errorsDuring { assertFalse(f.cloud.skipPatchGaps(SyncableDatabaseDefinition.BOOKMARKS, shown)) }
+        } finally { net.bible.sharedcore.log.Log.sinkOverride = null }
+        assertTrue(logged.none { "skipped at the user's request" in it }, "$logged")
+        assertEquals(1, errors.size, "the failure is reported")
+        assertEquals(1L, f.db.dao.lastPatchNum("remote-device"))
+        assertEquals(shown, f.cloud.patchGaps.value[SyncableDatabaseDefinition.BOOKMARKS], "the gap stays offered")
     }
 
     @Test fun patchSequenceSplitsAtItsFirstGap() {
