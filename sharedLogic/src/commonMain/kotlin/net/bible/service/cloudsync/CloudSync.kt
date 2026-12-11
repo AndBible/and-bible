@@ -621,7 +621,9 @@ class CloudSync(
      *    were skipped as already loaded.
      * 2. The folder belongs to another install ([SYNC_DEVICE_FOLDER_OWNER_KEY] is not [syncDeviceName]): the database
      *    was copied (a new phone beside the old one, a device-to-device transfer, a desktop profile copy) or restored by
-     *    the OS under a new device identifier. The owner may still be numbering into its folder, so this install makes a
+     *    the OS under a new device identifier. (A copy that carries the identifier along, e.g. a desktop settings
+     *    directory copied with the data, cannot be told apart and still shares the folder.) The owner may still be
+     *    numbering into its folder, so this install makes a
      *    folder of its own in the same sync folder, as a join does, and keeps its status rows: the owner's folder is
      *    from now on another device's history, applied from where this database had loaded it. A join from before the
      *    owner was stored is owned by the install whose [syncDeviceName] named the folder ([legacyDeviceFolderOwner]).
@@ -665,6 +667,13 @@ class CloudSync(
     }
 
     private val joinSuffix = Regex("[0-9a-f]{8}")
+
+    /**
+     * Whether the stored device folder is this install's own, from the stored owner, or for a join that stored none from
+     * the stored name ([legacyDeviceFolderOwner]); no cloud call. [prepareDeviceFolder] settles it against the folder.
+     */
+    private suspend fun deviceFolderIsOwn(dbDef: SyncableDatabaseAccessor<*>): Boolean =
+        (dbDef.dao.getString(SYNC_DEVICE_FOLDER_OWNER_KEY) ?: legacyDeviceFolderOwner(deviceFolderName(dbDef))) == syncDeviceName
 
     /**
      * Creates a device folder of this install's own in the sync folder [syncFolderId] and stores its name, owner and id
@@ -1001,6 +1010,7 @@ class CloudSync(
 
     private fun stripDeviceFolderKeysFromFile(file: Path) {
         openSqlite(file.toString()).use { conn ->
+            if (conn.queryLong("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'SyncConfiguration'") == 0L) return
             conn.exec("DELETE FROM SyncConfiguration WHERE keyName IN (?, ?, ?)", SYNC_DEVICE_FOLDER_NAME_KEY, SYNC_DEVICE_FOLDER_OWNER_KEY, SYNC_DEVICE_FOLDER_FILE_ID_KEY)
         }
     }
@@ -1552,6 +1562,10 @@ class CloudSync(
         val held = dbDef.dao.getString(PATCH_GAP_DEVICES_KEY).orEmpty().split("\n").filterTo(HashSet()) { it.isNotEmpty() }
         val syncFolder = requireSyncFolderId(dbDef)
         val deviceSyncFolder = requireDeviceFolderId(dbDef)
+        // The folder is this install's own only when its owner is this install: a copied or restored database carries
+        // another install's folder until its first upload makes one of its own (prepareDeviceFolder), and that folder,
+        // still written to by its owner, gets the gap check like any other device's.
+        val ownFolder = deviceSyncFolder.takeIf { deviceFolderIsOwn(dbDef) }
 
         Log.i(TAG, "Downloading new patches ${dbDef.categoryName}, last Synced: $lastSynchronized, held back: $held")
         Log.i(TAG, "This device ${deviceFolderName(dbDef)} (id: ${deviceSyncFolder})")
@@ -1599,9 +1613,9 @@ class CloudSync(
         // not applied here (an OS restore of an older database snapshot, or a process death between an upload and its
         // status row, followed by a later upload that moved the count past it; see prepareDeviceFolder). It is pending.
         val ownUnrecorded = HashSet<Long>()
-        folders[deviceSyncFolder]?.let { own ->
+        ownFolder?.let { folders[it] }?.let { own ->
             for (file in patchResults) {
-                if (file.parentId != deviceSyncFolder) continue
+                if (file.parentId != ownFolder) continue
                 val num = patchNumber(file.name)
                 if (num <= own.loadedCount && dbDef.dao.syncStatus(own.folder.name, num) == null) ownUnrecorded += num
             }
@@ -1622,7 +1636,7 @@ class CloudSync(
             val pending = results.mapNotNull {
                 val folderWithMeta = folders[it.parentId]!!
                 val num = patchNumber(it.name)
-                if (num <= folderWithMeta.loadedCount && !(it.parentId == deviceSyncFolder && num in ownUnrecorded)) return@mapNotNull null
+                if (num <= folderWithMeta.loadedCount && !(it.parentId == ownFolder && num in ownUnrecorded)) return@mapNotNull null
                 if (versionNumber(it.name) > localVersion) throw IncompatiblePatchVersion()
                 DriveFileWithMeta(it, folderWithMeta.folder.name)
             }
@@ -1638,7 +1652,7 @@ class CloudSync(
                 if (numbers.isEmpty()) continue
                 // This device's current folder is numbered by its own uploads alone. A pending patch there is one whose
                 // status row was lost; it is never held back, so no gap can stop this device's own sequence.
-                if (f.folder.id == deviceSyncFolder) {
+                if (f.folder.id == ownFolder) {
                     applicable[f.folder.id] = numbers.toSet()
                     continue
                 }
@@ -1674,7 +1688,7 @@ class CloudSync(
         if (lastSynchronized > 0) for (file in patchResults) {
             val f = folders[file.parentId]!!
             val num = patchNumber(file.name)
-            if (file.parentId == deviceSyncFolder && num in ownUnrecorded) continue
+            if (file.parentId == ownFolder && num in ownUnrecorded) continue
             if (file.createdTime >= lastSynchronized && num <= f.loadedCount && dbDef.dao.syncStatus(f.folder.name, num) == null) {
                 Log.i(TAG, "Not applying patch $num of ${f.folder.name} in ${dbDef.categoryName}: it turned up after the device's sequence went on past it (skipped)")
             }

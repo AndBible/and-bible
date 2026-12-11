@@ -3,6 +3,8 @@ package net.bible.service.cloudsync
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
+import net.bible.android.control.event.UserMessage
+import net.bible.android.control.event.UserMessages
 import net.bible.android.control.versification.BookInstallWatcher
 import net.bible.android.database.SyncConfiguration
 import net.bible.android.database.SyncStatus
@@ -685,7 +687,10 @@ class CloudSyncRejoinTest {
         assertEquals(listOf(1L, 2L, 3L), numbersIn(f, deviceFolder.id))
     }
 
-    /** A failed folder lookup is no licence to number blind: nothing is uploaded, the name is kept, the next pass retries. */
+    /**
+     * A failed folder lookup is no licence to number blind: nothing is uploaded, the failure is reported, the name is
+     * kept, the next pass retries.
+     */
     private fun failedLookupDefersTheUpload(failure: Throwable) = withFixture(webDav = true) { f ->
         createNew(f)
         edit(f, "own-1")
@@ -693,8 +698,11 @@ class CloudSyncRejoinTest {
         f.cloud.forgetDeviceFolderChecksForTest()
         f.adapter.getFailure = failure
         f.adapter.uploads.clear()
-        edit(f, "own-2")
+        val reported = mutableListOf<UserMessage>()
+        val subscription = UserMessages.messages.subscribe { reported += it }
+        try { edit(f, "own-2") } finally { subscription.cancel() }
         assertEquals(emptyList(), f.adapter.uploads)
+        assertTrue(reported.filterIsInstance<UserMessage.ErrorNotification>().any { it.cause?.javaClass == failure.javaClass && it.cause?.message == failure.message }, "the failure is reported: $reported")
         assertEquals(name, ownFolderName(f))
 
         f.cloud.synchronize()
@@ -725,6 +733,29 @@ class CloudSyncRejoinTest {
         assertEquals(emptyList(), f.adapter.overwritten)
         assertEquals(listOf(1L, 2L, 3L, 4L, 5L), numbersIn(f, folder))
         assertNotNull(f.db.dao.syncStatus(ownFolderName(f), 4), "the stored patch is recorded by the download")
+    }
+
+    /**
+     * A copy with no local edit of its own has not moved to a folder of its own yet (that happens at its first upload):
+     * the folder it carries is the original install's, still being written to, and must not be exempt from the gap
+     * check. X uploads 2 and 3; 2's file time lies below the copy's watermark (a server copy, a search index lag, a clock
+     * ahead), so the incremental listing shows 3 alone. Treated as its own folder, 3 was applied and 2 never was.
+     */
+    @Test fun copyWithoutLocalEditsHoldsTheOriginalsFolderAtAGap() = withFixture(webDav = true) { f ->
+        createNew(f)
+        edit(f, "x-1")
+        val xFolder = ownFolderId(f)
+        val xName = ownFolderName(f)
+        f.env.deviceIdentifier = "device-y" // the copy, on Y; no local edit follows
+        f.cloud.forgetDeviceFolderChecksForTest()
+        uploadAs(f, xFolder, 2, "x-2")
+        val two = f.adapter.entries.single { it.parentId == xFolder && patchNumber(it.name) == 2L }
+        f.adapter.entries[f.adapter.entries.indexOf(two)] = two.copy(createdTime = 1L)
+        uploadAs(f, xFolder, 3, "x-3")
+        f.cloud.synchronize()
+
+        assertTrue(f.labels().containsAll(setOf("x-2", "x-3")), "${f.labels()}")
+        assertEquals(3L, f.db.dao.lastPatchNum(xName))
     }
 
     /** [currentDeviceFolderIsNeverHeldBack] with an incremental listing (the watermark kept). */
