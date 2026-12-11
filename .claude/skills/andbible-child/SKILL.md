@@ -74,6 +74,8 @@ not repeated.
   (your own, a subagent's, a worktree's) with `git merge`, never `git rebase`: the old commits vanish when the
   container goes and the bump stays pointing at nothing. Why: 2026-11-28, interview-v2 rebased five
   `website/video` commits after bumping two of them; `make push` then refused the dangling gitlinks.
+- A git worktree (yours or a subagent's) that needs goldens, jsword or another submodule: use the
+  `worktree-submodules` skill (local, ~1 s). Never `git submodule deinit` in a worktree.
 - Goldens: a moved golden is re-recorded in the same branch, inspected zoomed, and explained in `done`; a new
   screen or view gets new goldens (`docs/superpowers/CLAUDE.md`, "Goldens").
 - New user-facing strings in English only: `strings.xml` + `Strings.kt` + `AndroidStrings.kt` (public `CLAUDE.md`,

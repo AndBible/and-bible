@@ -27,6 +27,10 @@ rules; never restate the base here. Bug rounds additionally use `fixing-bug-back
   Why: 2026-11-18, the orchestrator reviewed and fixed #4146 inline and spent its context, so reviews moved to
   subagents (opus for every child). 2026-11-19 the maintainer made the model a judgement call: video round 3 ran
   ~35 opus reviews of mostly narration edits.
+- **Reviewers that need submodule content** (moved goldens, a jsword bump): a worktree reviewer cannot read
+  the main clone's submodules; tell it to load the `worktree-submodules` skill and run its script first (1 s, no
+  network, local-only child commits included). Never let anyone `git submodule deinit` in a worktree (it
+  deletes the main clone's submodule URLs). Why: 2026-12-11, two goldens reviews could not see the PNGs.
 - **CloudSync changes get the most careful review** (`sharedLogic/.../cloudsync/`, sync adapters, join/merge,
   patch numbering, watermarks): always opus, prompted to hunt data-loss paths (missed or re-applied patches,
   overwritten files, cross-version devices sharing one sync folder, crash between writes, clock skew), and a
