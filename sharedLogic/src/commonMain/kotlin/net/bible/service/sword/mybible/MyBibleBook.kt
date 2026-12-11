@@ -220,8 +220,9 @@ class SqliteVerseBackendState(private val sqliteFile: Path, private val allowVer
         rows("select book_number, chapter, max(verse) from verses where chapter > 0 and verse > 0 group by book_number, chapter") {
             MyBibleChapterBound(it.getInt(0), it.getInt(1), it.getInt(2))
         },
-        russianNumbering = firstRow("select value from info where name = 'russian_numbering'") { it.textOrNull(0) }
-            ?.trim().equals("true", ignoreCase = true),
+        russianNumbering = parseMyBibleBoolean(
+            firstRow("select value from info where name = 'russian_numbering'") { it.textOrNull(0) }?.trim()
+        ),
     )
 
     override fun releaseResources() {

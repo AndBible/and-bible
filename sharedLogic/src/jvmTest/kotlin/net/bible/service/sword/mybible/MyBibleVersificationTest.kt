@@ -82,6 +82,12 @@ class MyBibleVersificationTest {
         }
 
     @Test
+    fun russianNumberingFlagAcceptsOneAsTrue() =
+        withBible(germanLayout = false, boundsFixture = "nrt23", russianNumbering = "1") { book ->
+            assertEquals("SynodalProt", book.versification.name)
+        }
+
+    @Test
     fun sameLayoutWithoutTheFlagKeepsStructuralDetection() =
         withBible(germanLayout = false, boundsFixture = "nrt23", russianNumbering = "false") { book ->
             assertEquals("NRSV", book.versification.name)
