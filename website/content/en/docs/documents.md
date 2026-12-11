@@ -180,7 +180,8 @@ MyBible modules already installed before this update keep their previous KJVA
 numbering so that saved bookmarks, highlights, notes, reading positions, and
 reading-plan locations are not reinterpreted. To use detected numbering for an
 existing module, delete the module from *AndBible* and import it again after updating;
-restarting or restoring the same module does not re-detect its numbering.
+restarting, restoring or installing the same module over the existing one does not
+re-detect its numbering: the module must be deleted first and then installed again.
 Bookmarks made under the old numbering may shift after re-importing, as may other
 previously saved locations. Keep a backup before doing so, and be careful when
 syncing with older app versions.
