@@ -980,7 +980,7 @@ class CloudSync(
      *
      * **Failure** (any [Throwable] in steps 1-4, [CancelStartedSync] and cancellation included): the pristine copy is
      * swapped back in through [swapInInitialDb], and in the same reset the stored folder ids, `LAST_SYNCHRONIZED_KEY`,
-     * `LAST_PATCH_WRITTEN_KEY` and the adapter's own keys (`adapter.getConfigs`) are removed, so no sync state survives
+     * `LAST_PATCH_WRITTEN_KEY`, `PATCH_GAP_DEVICES_KEY` and the adapter's own keys (`adapter.getConfigs`) are removed, so no sync state survives
      * and the device keeps exactly its earlier rows, change log and configuration. Category sync is switched off. The
      * device folder created on the server may remain (an empty folder, or with the secret file); it is harmless and
      * is reused or ignored by the next join. After the replace has ended the failure is reported: a newer schema
@@ -1411,9 +1411,9 @@ class CloudSync(
     private val patchGapsMutable = MutableStateFlow<Map<SyncableDatabaseDefinition, List<PatchGap>>>(emptyMap())
 
     /**
-     * The categories whose last full listing still showed a [PatchGap]: some device's patches are missing on the server
-     * and that device's later patches are held back. The rest of the category syncs; the sync settings offer
-     * [skipPatchGaps] for each category named here.
+     * The categories whose last listing still showed a [PatchGap]: some device's patches are missing on the server, so
+     * no downloaded patch of any device is applied in that category (own uploads go on, see [downloadAndApplyNewPatches]).
+     * The sync settings offer [skipPatchGaps] for each category named here.
      */
     val patchGaps: StateFlow<Map<SyncableDatabaseDefinition, List<PatchGap>>> get() = patchGapsMutable
 
@@ -1424,11 +1424,12 @@ class CloudSync(
     /**
      * Skips the missing patches the last pass found in [category] (#4294), at the user's explicit request (the sync
      * settings ask for confirmation first; nothing ever skips on its own). Each skip (device folder and numbers) is
-     * logged, then the held-back patches of those devices are applied in number order, so their sequence continues
-     * after the gap; the missing patches are never applied on this device afterwards. Only the numbers in [shown] (the
-     * gaps the user confirmed, as [patchGaps] gave them when the dialog opened) are skipped: a hole that a pass found
-     * meanwhile is held back again. Returns false when there was nothing to skip or the apply failed (the failure is
-     * reported). A category that waits for a join, or whose folder ids are gone (it rejoins on the next pass), is left
+     * logged, then every held-back patch (of every device) is applied, each device's in number order, so the gapped
+     * sequences continue after their gaps; the missing patches are never applied on this device afterwards. Only the
+     * numbers in [shown] (the gaps the user confirmed, as [patchGaps] gave them when the dialog opened) are skipped: if
+     * any gap is left (a hole that a pass found meanwhile), nothing is skipped or applied and the whole remaining gap is
+     * offered again; this still returns true. A held device whose folder was not listed is released by a skip of it.
+     * Returns false when there was nothing to skip or the apply failed (the failure is reported). A category that waits for a join, or whose folder ids are gone (it rejoins on the next pass), is left
      * alone. A patch from a newer app version disables the category with the "update the app" message, as in a pass.
      * A [synchronize] called meanwhile waits for the skip and then runs its pass.
      */
@@ -1500,7 +1501,11 @@ class CloudSync(
      *   lists EVERY folder in full before applying. Nothing was applied during the hold, so each device's loaded count
      *   is what it was when the hold began, and the full listing shows every patch above it, whatever its file time.
      * A held device whose folder a listing does not show (a server hiccup, or the folder was deleted) stays held, and
-     * is published as a gap without numbers, so the user can still skip it; skipping it releases it.
+     * is published as a gap without numbers, so the user can still skip it; skipping it releases it (should the folder
+     * come back, its patches below the watermark wait until that device uploads again, which reveals its gap).
+     * Not covered: a folder list that leaves out a NON-held device on the pass that ends a hold. Its patches uploaded
+     * during the hold then lie below the watermark and wait until that device uploads again; any pass with such a
+     * partial folder list has the same effect on the patches it does not see.
      * The cost of a persistent gap is one full listing of the held folders per pass, plus one full listing of all
      * folders on the pass that ends it (no database query per listed file: a file numbered at or below the loaded count
      * is dropped without one, a database query only for a file listed for the first time, to log a skipped patch that
@@ -1638,7 +1643,7 @@ class CloudSync(
         for (gap in gaps) {
             val f = folders.values.firstOrNull { it.folder.name == gap.deviceFolder }
             if (f == null) Log.w(TAG, "Held device folder ${gap.deviceFolder} of ${dbDef.categoryName} is not listed: still held")
-            else Log.w(TAG, "Patch gap in ${dbDef.categoryName} from ${gap.deviceFolder}: loaded ${f.loadedCount}, applicable up to ${gap.loaded}, missing ${gap.missing}")
+            else Log.w(TAG, "Patch gap in ${dbDef.categoryName} from ${gap.deviceFolder}: loaded ${f.loadedCount}, unbroken up to ${gap.loaded}, missing ${gap.missing}")
         }
         // A file listed for the first time but numbered at or below the loaded count, with no status: its device went on
         // past it (the user skipped it). It is never applied; say so.
@@ -1754,25 +1759,40 @@ internal fun shortStableHash(text: String): String {
 
 /**
  * The order in which the pending [patches] are applied: one device's patches in their [number] order, the devices
- * interleaved by file [time].
+ * interleaved by an effective file [time].
  *
- * A device's patch builds on its earlier ones (a row it links may come from an earlier patch), so applied out of
- * number order a child row can meet no parent, be removed by the foreign key clean-up and stay lost, as its log entry
- * is taken over (#4294). File times are not reliable for that: a server restore or copy can change them. Between
- * devices the time order stays: each device's patches fill, in number order, the time-sorted slots its own patches
- * hold. Conflicts are settled by the rows' log entry times; the order decides only ties (the first applied wins) and
- * whether a parent from another device is already there.
+ * A device's patch builds on its earlier ones (a row it links may come from an earlier patch), and another device's
+ * patch may build on rows it received from this one, so applied too early a child row can meet no parent, be removed by
+ * the foreign key clean-up and stay lost, as its log entry is taken over (#4294). File times are not reliable: a server
+ * restore or copy re-stamps a file with a LATER time (in #4294 patches 1..7 carried times after 8..23; a missing patch
+ * that reappears after a hold is such a file). A patch was made before every later-numbered patch of its device, so its
+ * effective time is the smallest time among itself and its device's later patches. This puts the device's patches in
+ * number order and corrects a late stamp: B's patch 7, restored at 500, and its patch 8 at 300 both apply at 300, before
+ * C's patch 5 at 400 that links to a row of B8. Ties keep the listing order. A file stamped too EARLY cannot be
+ * corrected (nothing says it is wrong); file copies do not produce that. Conflicts are settled by the rows' log entry
+ * times; the order decides only ties (the first applied wins) and whether a parent from another device is already there.
  */
 internal fun <T> patchesInApplyOrder(patches: List<T>, device: (T) -> String, number: (T) -> Long, time: (T) -> Long): List<T> {
-    val byTime = patches.sortedBy(time)
-    val inNumberOrder = byTime.groupBy(device).mapValues { (_, own) -> own.sortedBy(number).iterator() }
-    return byTime.map { inNumberOrder.getValue(device(it)).next() }
+    class Entry(val patch: T, val index: Int, val effective: Long)
+    val queues = patches.withIndex().groupBy { device(it.value) }.values.map { own ->
+        val sorted = own.sortedBy { number(it.value) }
+        var min = Long.MAX_VALUE
+        val effective = sorted.asReversed().map { min = minOf(min, time(it.value)); min }.asReversed()
+        ArrayDeque(sorted.zip(effective) { p, t -> Entry(p.value, p.index, t) })
+    }
+    val result = ArrayList<T>(patches.size)
+    while (true) {
+        val next = queues.filter { it.isNotEmpty() }.minWithOrNull(compareBy<ArrayDeque<Entry>>({ it.first().effective }, { it.first().index })) ?: break
+        result += next.removeFirst().patch
+    }
+    return result
 }
 
 /**
- * Patches missing in one device's sequence (#4294): the device folder [deviceFolder] has [loaded] patches applied here
- * (counting those applied in the pass that found the gap), and the patches numbered [missing] are not on the server,
- * while later ones are. Those later ones are held back until the missing ones appear or the user skips them.
+ * Patches missing in one device's sequence (#4294): the device folder [deviceFolder] continues without a break up to
+ * patch [loaded] (applied here or waiting on the server), and the patches numbered [missing] are not on the server,
+ * while later ones are. Every downloaded patch is held back until the missing ones appear or the user skips them.
+ * [missing] is empty for a held device whose folder a listing did not show; [loaded] is then its applied count.
  */
 data class PatchGap(val deviceFolder: String, val loaded: Long, val missing: List<Long>)
 

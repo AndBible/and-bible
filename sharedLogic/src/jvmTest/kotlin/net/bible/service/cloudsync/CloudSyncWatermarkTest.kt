@@ -497,6 +497,14 @@ class CloudSyncWatermarkTest {
         }
     }
 
+    /** #4294 review: the missing patch reappears through a server restore, stamped later than C's patch. */
+    @Test fun childOfAHeldParentSurvivesWhenTheGapClosesWithALateStampedPatch() = withFixture { f ->
+        childOfAHeldParentSurvives(f) {
+            it.adapter.files += CloudFile("b7", "7.${it.db.version()}.sqlite3.gz", 1L, 500L, "b-folder")
+            it.cloud.synchronize()
+        }
+    }
+
     @Test fun childOfAHeldParentSurvivesASkip() = withFixture { f ->
         childOfAHeldParentSurvives(f) {
             assertTrue(it.cloud.skipPatchGaps(SyncableDatabaseDefinition.BOOKMARKS, it.cloud.patchGaps.value.getValue(SyncableDatabaseDefinition.BOOKMARKS)))
@@ -877,16 +885,24 @@ class CloudSyncWatermarkTest {
     }
 
     /**
-     * Number order inside a device keeps the time-ordered interleaving between devices: each device's patches take
-     * the time slots its own patches hold. With equal row times the first applied patch wins.
+     * Number order inside a device; between devices each patch goes by its effective time, the smallest time among
+     * itself and its device's later patches (a patch was made before them; a copied file gets a later stamp). With equal
+     * effective times the listing order decides.
      */
-    @Test fun numberOrderInsideADeviceKeepsTheTimeSlotsBetweenDevices() {
+    @Test fun patchesApplyInNumberOrderByTheirEffectiveTimes() {
         data class P(val device: String, val number: Long, val time: Long)
-        val listed = listOf(P("a", 1, 50), P("a", 2, 10), P("b", 7, 20), P("a", 3, 40), P("b", 8, 30))
+        fun order(vararg listed: P) = patchesInApplyOrder(listed.toList(), device = { it.device }, number = { it.number }, time = { it.time })
         assertEquals(
-            listOf(P("a", 1, 50), P("b", 7, 20), P("b", 8, 30), P("a", 2, 10), P("a", 3, 40)),
-            patchesInApplyOrder(listed, device = { it.device }, number = { it.number }, time = { it.time }),
+            listOf(P("a", 1, 50), P("a", 2, 10), P("b", 7, 20), P("b", 8, 30), P("a", 3, 40)),
+            order(P("a", 1, 50), P("a", 2, 10), P("b", 7, 20), P("a", 3, 40), P("b", 8, 30)),
         )
+        // B7 reappeared with a late stamp (500); C5 (400) builds on B8 (300): B7 and B8 both go at 300.
+        assertEquals(
+            listOf(P("b", 7, 500), P("b", 8, 300), P("c", 5, 400)),
+            order(P("c", 5, 400), P("b", 8, 300), P("b", 7, 500)),
+        )
+        // Ties keep the listing order.
+        assertEquals(listOf(P("c", 1, 5), P("b", 1, 5)), order(P("c", 1, 5), P("b", 1, 5)))
     }
 
     private class LateHighlight(val bookmark: BookmarkEntities.BibleBookmarkWithNotes, val label: BookmarkEntities.Label)
