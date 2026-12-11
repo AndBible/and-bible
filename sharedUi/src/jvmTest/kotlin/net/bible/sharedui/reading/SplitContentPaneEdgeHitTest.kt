@@ -160,6 +160,47 @@ class SplitContentPaneEdgeHitTest {
         assertTrue(r.contentPresses.isEmpty(), "a strip takes the press before the pane content")
     }
 
+    /**
+     * Drag the painted 4dp separator bar of seam a|b (it lies outside both pane nodes, [SEPARATOR_THICKNESS] wide) by
+     * pressing 2dp past pane a's [aSideRight] physical edge, so the strips inside the panes are not involved.
+     */
+    private fun ComposeUiTest.dragSeamBar(aSideRight: Boolean, towardsRight: Boolean, touch: Boolean) {
+        val dir = if (towardsRight) 1 else -1
+        onNodeWithTag("a").let { node ->
+            if (touch) node.performTouchInput {
+                down(Offset(if (aSideRight) width + 2.dp.toPx() else -2.dp.toPx(), height / 2f))
+                repeat(6) { moveBy(Offset(dir * 10.dp.toPx(), 0f)) }
+                up()
+            } else node.performMouseInput {
+                moveTo(Offset(if (aSideRight) width + 2.dp.toPx() else -2.dp.toPx(), height / 2f))
+                press()
+                repeat(6) { moveBy(Offset(dir * 10.dp.toPx(), 0f)) }
+                release()
+            }
+        }
+        waitForIdle()
+    }
+
+    /** RTL UI, desktop: physically c | b | a, so seam a|b is a's physical LEFT edge; dragging left widens a. */
+    @Test fun desktopRtlPaintedSeparatorBarDrags() = runComposeUiTest {
+        val r = Recorder()
+        split(r, rightEdgeScrollbar = true, direction = LayoutDirection.Rtl)
+        dragSeamBar(aSideRight = false, towardsRight = false, touch = false)
+        assertEquals(listOf("a" to "b"), r.commits)
+        assertEquals(listOf(true), r.firstGrew, "dragged left, the right-hand pane (a) grows")
+        assertTrue(r.contentPresses.isEmpty(), "the bar takes the press, not the pane content")
+    }
+
+    /** RTL UI, touch platform (no right-edge scrollbar): the painted bar drags the same way. */
+    @Test fun touchRtlPaintedSeparatorBarDrags() = runComposeUiTest {
+        val r = Recorder()
+        split(r, rightEdgeScrollbar = false, direction = LayoutDirection.Rtl)
+        dragSeamBar(aSideRight = false, towardsRight = false, touch = true)
+        assertEquals(listOf("a" to "b"), r.commits)
+        assertEquals(listOf(true), r.firstGrew, "dragged left, the right-hand pane (a) grows")
+        assertTrue(r.contentPresses.isEmpty(), "the bar takes the press, not the pane content")
+    }
+
     @Test fun paneEdgeStripsTable() {
         val ltr = LayoutDirection.Ltr
         val rtl = LayoutDirection.Rtl
