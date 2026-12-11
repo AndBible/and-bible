@@ -27,6 +27,14 @@ rules; never restate the base here. Bug rounds additionally use `fixing-bug-back
   Why: 2026-11-18, the orchestrator reviewed and fixed #4146 inline and spent its context, so reviews moved to
   subagents (opus for every child). 2026-11-19 the maintainer made the model a judgement call: video round 3 ran
   ~35 opus reviews of mostly narration edits.
+- **CloudSync changes get the most careful review** (`sharedLogic/.../cloudsync/`, sync adapters, join/merge,
+  patch numbering, watermarks): always opus, prompted to hunt data-loss paths (missed or re-applied patches,
+  overwritten files, cross-version devices sharing one sync folder, crash between writes, clock skew), and a
+  **second independent opus review** of the whole unmerged branch with a different focus (adapter semantics
+  WebDAV/NextCloud/Drive, concurrency, whether tests go red without the fix). Before the round's final gate, one more
+  opus review of everything the round merged under `cloudsync/` together (`git diff <BASE>..HEAD -- <paths>`): the
+  pieces interact. Why: 2026-12-11 (maintainer): "sync on erityisen tärkeä mennä oikein"; in that round each sync
+  review still found an Important data-loss path (#4294, #4298).
 - **Video children: review before the final render.** A video child asks for review after TTS and preview frames
   ("ready for review" with the diff range and preview still paths); dispatch the reviewer then, on the diff, narration,
   claims and previews. Answer with the findings or "render". The child's `done` after the render only needs the
