@@ -72,7 +72,28 @@ class MyBibleVersificationTest {
         method.name
     } as CoreStrings
 
-    private fun withBible(germanLayout: Boolean, reporterBounds: Boolean = false, check: (SwordBook) -> Unit) {
+    @Test
+    fun russianNumberingFlagSelectsSynodalPsalms() =
+        withBible(germanLayout = false, boundsFixture = "nrt23", russianNumbering = "true") { book ->
+            // Issue #4238: NRT'23 numbers Psalm titles as verses; Ps 4:9 must stay readable.
+            assertEquals("SynodalProt", book.versification.name)
+            assertEquals(9, book.versification.getLastVerse(BibleBook.PS, 4))
+            assertEquals("Chapter end", book.getRawText(book.getKey("Ps.4.9")))
+        }
+
+    @Test
+    fun sameLayoutWithoutTheFlagKeepsStructuralDetection() =
+        withBible(germanLayout = false, boundsFixture = "nrt23", russianNumbering = "false") { book ->
+            assertEquals("NRSV", book.versification.name)
+        }
+
+    private fun withBible(
+        germanLayout: Boolean,
+        reporterBounds: Boolean = false,
+        boundsFixture: String? = if (reporterBounds) "elb06" else null,
+        russianNumbering: String? = null,
+        check: (SwordBook) -> Unit,
+    ) {
         val root = Files.createTempDirectory("mybible-versification").toFile()
         var book: SwordBook? = null
         val dirs = object : AppDirectories {
@@ -92,6 +113,7 @@ class MyBibleVersificationTest {
                 db.exec("CREATE TABLE info (name TEXT, value TEXT)")
                 db.exec("INSERT INTO info VALUES ('description', 'Chapter layout fixture')")
                 db.exec("INSERT INTO info VALUES ('language', 'de')")
+                russianNumbering?.let { db.exec("INSERT INTO info VALUES ('russian_numbering', '$it')") }
                 db.exec("CREATE TABLE verses (book_number INTEGER, chapter INTEGER, verse INTEGER, text TEXT, PRIMARY KEY (book_number, chapter, verse))")
                 val malachi = if (germanLayout) listOf(14, 17, 24) else listOf(14, 17, 18, 6)
                 malachi.forEachIndexed { chapter, count ->
@@ -100,12 +122,12 @@ class MyBibleVersificationTest {
                         db.exec("INSERT INTO verses VALUES (460, ${chapter + 1}, $verse, '$text')")
                     }
                 }
-                if (reporterBounds) {
-                    val bounds = javaClass.getResourceAsStream("/mybible/elb06-chapter-bounds.txt")!!.bufferedReader().use { it.readLines() }
+                if (boundsFixture != null) {
+                    val bounds = javaClass.getResourceAsStream("/mybible/$boundsFixture-chapter-bounds.txt")!!.bufferedReader().use { it.readLines() }
                     bounds.filterNot { it.startsWith("#") || it.isBlank() }.forEach { line ->
                         val (number, counts) = line.split(":")
                         counts.split(",").forEachIndexed { chapter, lastVerse ->
-                            db.exec("INSERT OR IGNORE INTO verses VALUES ($number, ${chapter + 1}, $lastVerse, 'Chapter end')")
+                            if (lastVerse != "0") db.exec("INSERT OR IGNORE INTO verses VALUES ($number, ${chapter + 1}, $lastVerse, 'Chapter end')")
                         }
                     }
                 }

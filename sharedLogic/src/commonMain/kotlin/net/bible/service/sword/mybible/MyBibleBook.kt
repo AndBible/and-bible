@@ -215,11 +215,13 @@ class SqliteVerseBackendState(private val sqliteFile: Path, private val allowVer
         }
     }
 
-    /** Picks the versification for the module's chapter bounds, see [detectMyBibleVersification]. */
+    /** Picks the versification for the module's chapter bounds and numbering flag, see [detectMyBibleVersification]. */
     private fun detectVersification(): Versification = detectMyBibleVersification(
         rows("select book_number, chapter, max(verse) from verses where chapter > 0 and verse > 0 group by book_number, chapter") {
             MyBibleChapterBound(it.getInt(0), it.getInt(1), it.getInt(2))
-        }
+        },
+        russianNumbering = firstRow("select value from info where name = 'russian_numbering'") { it.textOrNull(0) }
+            ?.trim().equals("true", ignoreCase = true),
     )
 
     override fun releaseResources() {
