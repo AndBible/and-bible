@@ -107,7 +107,7 @@ object SharedAppStartup {
 
         // Folder initialisation precedes Koin; install the transport at the first safe point instead.
         installDownloadTransport(koin)
-        configureJswordProgressTexts { koin.get() }
+        configureJswordProgressTexts { KoinPlatform.getKoin().get() }
 
         SpeakSettings.store = koin.get()
         MyDocumentBookManager.launcher = koin.get()

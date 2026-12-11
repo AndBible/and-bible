@@ -162,6 +162,7 @@ class KeyedStringsTest {
         assertText("processingEpub", core.processingEpub("x"))
         assertText("creatingIndexFor", core.creatingIndexFor("x"))
         assertText("installingBook", core.installingBook("x"))
+        assertText("downloadingJob", core.downloadingJob("x"))
         assertText("downloadingFiles", core.downloadingFiles, filled = false)
         assertText("installInitializing", core.installInitializing, filled = false)
         assertText("installCopyingConfig", core.installCopyingConfig, filled = false)

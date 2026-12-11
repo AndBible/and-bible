@@ -22,6 +22,7 @@ interface CoreStrings {
     fun creatingIndexFor(name: String): String
     // JSword progress texts (job and section names of document installs and downloads), see ProgressTexts
     fun installingBook(name: String): String // R.string.installing_book
+    fun downloadingJob(name: String): String // R.string.downloading_job
     val downloadingFiles: String // R.string.downloading_files
     val installInitializing: String // R.string.install_initializing
     val installCopyingConfig: String // R.string.install_copying_config

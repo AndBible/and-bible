@@ -122,6 +122,7 @@
     <string name="creating_index_for">Creating index for %s…</string>
     <!-- Progress texts of JSword jobs (installing and downloading documents) -->
     <string name="installing_book">Installing book: %s</string>
+    <string name="downloading_job">Downloading: %s</string>
     <string name="downloading_files">Downloading files</string>
     <string name="install_initializing">Initializing</string>
     <string name="install_copying_config">Copying config file</string>

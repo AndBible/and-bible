@@ -51,6 +51,7 @@ class AndroidCoreStrings(private val context: Context) : CoreStrings {
     override val namelessTitle: String get() = context.getString(R.string.nameless)
     override fun processingEpub(title: String): String = context.getString(R.string.processing_epub, title)
     override fun creatingIndexFor(name: String): String = context.getString(R.string.creating_index_for, name)
+    override fun downloadingJob(name: String): String = context.getString(R.string.downloading_job, name)
     override fun installingBook(name: String): String = context.getString(R.string.installing_book, name)
     override val downloadingFiles: String get() = context.getString(R.string.downloading_files)
     override val installInitializing: String get() = context.getString(R.string.install_initializing)

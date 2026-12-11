@@ -49,6 +49,7 @@ class KeyedCoreStrings(private val table: () -> StringTable) : CoreStrings {
     override val namelessTitle: String get() = t.text("nameless")
     override fun processingEpub(title: String): String = t.fmt("processing_epub", title)
     override fun creatingIndexFor(name: String): String = t.fmt("creating_index_for", name)
+    override fun downloadingJob(name: String): String = t.fmt("downloading_job", name)
     override fun installingBook(name: String): String = t.fmt("installing_book", name)
     override val downloadingFiles: String get() = t.text("downloading_files")
     override val installInitializing: String get() = t.text("install_initializing")

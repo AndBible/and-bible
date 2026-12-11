@@ -30,6 +30,7 @@ import org.crosswire.common.util.NetUtil
 import org.crosswire.common.util.KFiles
 import org.crosswire.common.util.KUri
 import org.crosswire.common.util.WebResource
+import org.crosswire.common.progress.ProgressTexts
 import org.crosswire.jsword.JSMsg
 import org.crosswire.jsword.book.install.InstallException
 import net.bible.sharedlogic.sync.withMonitor
@@ -131,7 +132,7 @@ class GenericFileDownloader(
         }
         settings.setLong("last-downloaded-${source}", lastUpdated)
 
-        val jobName = JSMsg.gettext("Downloading : {0}", target.name + " " + description)
+        val jobName = strings.downloadingJob(target.name + " " + description)
         val job = if(jobId != null) {
             JobManager.createJob(jobId, jobName, null)
         } else {
@@ -146,7 +147,7 @@ class GenericFileDownloader(
         var temp: KUri? = null
         try {
             // TRANSLATOR: Progress label indicating the Initialization of installing of a book.
-            job.sectionName = JSMsg.gettext("Initializing")
+            job.sectionName = ProgressTexts.initializingText()
             temp = NetUtil.getTemporaryURI("swd", ".tmp")
             copy(job, source, temp)
 
@@ -194,7 +195,7 @@ class GenericFileDownloader(
         Log.i(TAG, "Downloading $source to $dest")
         if (job != null) {
             // TRANSLATOR: Progress label for downloading one or more files.
-            job.sectionName = JSMsg.gettext("Downloading files")
+            job.sectionName = ProgressTexts.downloadingFilesText()
         }
 
         // last 2 params are proxies which I hope we can ignore on Android
