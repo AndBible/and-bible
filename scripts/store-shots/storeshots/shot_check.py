@@ -82,6 +82,18 @@ def check_android_dump(xml: str, lang: str, screen: tuple[int, int], repo: Path 
     return out
 
 
+def is_index_banner(text: str, prefix: str, suffix: str) -> bool:
+    """The index progress title ("Creating index for <module>"): its long text before the argument, or, for languages
+    whose text before the argument is short (Chinese "为%s建立索引"), a short line that starts with it and ends with
+    the text after the argument."""
+    text = text.strip()
+    if len(prefix) >= 4 and prefix in text:
+        return True
+    suffix = suffix.strip()
+    return bool(prefix and len(suffix) >= 3 and len(text) < 120 and text.startswith(prefix.strip())
+                and text.endswith(suffix))
+
+
 def check_android_pages(xml: str, web_text: str, lang: str, search: bool, initials: set[str],
                         repo: Path | None = None) -> list[Problem]:
     """Error pages and transient states a store shot must not show: the BibleView "passage not found in <module>" notice
@@ -89,6 +101,7 @@ def check_android_pages(xml: str, web_text: str, lang: str, search: bool, initia
     from .ui_text import ui_text
     out: list[Problem] = []
     prefix = ui_text("creating_index", lang, repo)
+    suffix = ui_text("creating_index_after", lang, repo)
     create = ui_text("create_index", lang, repo).strip()
     for n in _node_texts(xml):
         x1, y1, x2, y2 = _bounds(n)
@@ -97,7 +110,7 @@ def check_android_pages(xml: str, web_text: str, lang: str, search: bool, initia
             continue
         if len(text) < 200 and any(i in text and len(text) > len(i) + 12 for i in initials):  # a sentence, not a module pill
             out.append(Problem("error", "dump", f"passage-not-found notice: {text[:60]!r}"))
-        if search and len(prefix) >= 4 and prefix in text:
+        if search and is_index_banner(text, prefix, suffix):
             out.append(Problem("error", "dump", "search shot shows the index progress banner"))
         if search and text == create and len(create) >= 2:
             out.append(Problem("error", "dump", "search shot shows the index-creation prompt"))

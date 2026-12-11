@@ -31,6 +31,7 @@ from pathlib import Path
 import yaml
 
 from .android_actions import NodeNotFound, find_node
+from .shot_check import is_index_banner
 
 PKG = "net.bible.android.activity.debug"
 
@@ -494,7 +495,8 @@ def wait_for_search_results(dev: Device, timeout: float = 300) -> None:
             busy = True
         except NodeNotFound:
             pass
-        if len(prefix) >= 4 and any(prefix in n.attrib.get("text", "") for n in ET.fromstring(xml.encode()).iter("node")):
+        suffix = UI_TEXT["creating_index_after"]
+        if any(is_index_banner(n.attrib.get("text", ""), prefix, suffix) for n in ET.fromstring(xml.encode()).iter("node")):
             busy = True
         calm = 0 if busy else calm + 1
         if calm >= 2:

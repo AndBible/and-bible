@@ -121,3 +121,11 @@ def test_search_word_matches_a_vocalized_bible():
     page = "محبة\nمَحَبَّةٌ وَمَحَبَّةُ"
     assert check_search_results(page, "محبة") == []
     assert check_search_results("محبة", "محبة")  # only the search field itself
+
+
+def test_index_banner_for_language_with_short_prefix():
+    # zh-rCN "为%s建立索引": the text before the argument is one character and also starts verse text.
+    assert sc.is_index_banner("为和合本建立索引", "为", "建立索引")
+    assert not sc.is_index_banner("为了你们我愿意", "为", "建立索引")
+    assert sc.is_index_banner("Creating index for KJV", "Creating index for ", "")
+    assert not sc.is_index_banner("Search", "Creating index for ", "")
