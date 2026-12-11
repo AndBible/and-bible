@@ -307,4 +307,71 @@ class EscapeKeyBackTest {
 
         assertEquals(1, requests.size, "the resume focuses the pane once")
     }
+
+    private fun NavHostComposeActivity.openFindWithSheet() = run {
+        composeReadingViewHost!!.openSearch("light")
+        compose.waitForIdle()
+        val search = composeReadingViewHost!!.searchController
+        assertTrue(search.searchModeActive.value && search.sheetVisible.value, "sanity: find mode and its sheet are up")
+        search
+    }
+
+    private fun key(action: Int, repeat: Int = 0, flags: Int = 0) =
+        KeyEvent(0, 0, action, KeyEvent.KEYCODE_ESCAPE, repeat, 0, 0, 0, flags)
+
+    /** A key-up whose key-down went elsewhere (the focused view took it) is not an Esc press of ours (#4203). */
+    @Test
+    fun anEscapeKeyUpWithoutItsKeyDownIsNotBack() {
+        val activity = host()
+        val search = activity.openFindWithSheet()
+
+        activity.dispatchKeyEvent(key(KeyEvent.ACTION_UP))
+        compose.waitForIdle()
+
+        assertTrue(search.sheetVisible.value, "an orphan key-up must not close anything")
+    }
+
+    /** Holding Esc repeats the key-down; the whole hold is one Back (#4203). */
+    @Test
+    fun aHeldEscapeIsOneAction() {
+        val activity = host()
+        val search = activity.openFindWithSheet()
+
+        activity.dispatchKeyEvent(key(KeyEvent.ACTION_DOWN))
+        repeat(5) { activity.dispatchKeyEvent(key(KeyEvent.ACTION_DOWN, repeat = it + 1)) }
+        activity.dispatchKeyEvent(key(KeyEvent.ACTION_UP))
+        compose.waitForIdle()
+
+        assertFalse(search.sheetVisible.value, "the hold closes the sheet")
+        assertTrue(search.searchModeActive.value, "and only the sheet: repeats are not more Backs")
+    }
+
+    @Test
+    fun aCancelledEscapeKeyUpIsNotBack() {
+        val activity = host()
+        val search = activity.openFindWithSheet()
+
+        activity.dispatchKeyEvent(key(KeyEvent.ACTION_DOWN))
+        activity.dispatchKeyEvent(key(KeyEvent.ACTION_UP, flags = KeyEvent.FLAG_CANCELED))
+        compose.waitForIdle()
+
+        assertTrue(search.sheetVisible.value, "a cancelled key-up is not a completed press")
+    }
+
+    /** An Esc press after a pause/resume round trip still works (the key state must not stick across it). */
+    @Test
+    fun anEscapeAfterPauseAndResumeIsOneBack() {
+        val controller = run { host(); hostControllers.last() }
+        val activity = controller.get()
+        val search = activity.openFindWithSheet()
+
+        controller.pause().stop()
+        controller.restart().start().resume()
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
+        compose.waitForIdle()
+        activity.pressEscape()
+
+        assertFalse(search.sheetVisible.value, "the first Esc after the round trip closes the sheet")
+        assertTrue(search.searchModeActive.value, "and only the sheet")
+    }
 }

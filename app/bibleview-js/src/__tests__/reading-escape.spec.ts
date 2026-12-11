@@ -16,7 +16,11 @@
  */
 
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
+import {flushPromises, mount} from "@vue/test-utils";
+import {reactive} from "vue";
 import {installReadingEscape} from "@/bridge/reading-escape";
+import ModalDialog from "@/components/modals/ModalDialog.vue";
+import {androidKey, appSettingsKey, calculatedConfigKey, configKey, modalKey, stringsKey} from "@/types/constants";
 
 // Issue #4203: the Android WebView consumes a hardware Esc, so the page reports the Esc it did not use.
 describe("reading escape", () => {
@@ -51,8 +55,10 @@ describe("reading escape", () => {
     });
 
     it("ignores an Esc the page used (preventDefault), e.g. an open popup", () => {
-        document.addEventListener("keydown", e => e.preventDefault());
+        const use = (e: Event) => e.preventDefault();
+        document.addEventListener("keydown", use);
         press(document.body);
+        document.removeEventListener("keydown", use);
         expect(escape).not.toHaveBeenCalled();
     });
 
@@ -87,6 +93,61 @@ describe("reading escape", () => {
         press(document.body, {ctrlKey: true});
         press(document.body, {altKey: true});
         expect(escape).not.toHaveBeenCalled();
+    });
+
+    it("ignores the auto-repeat keydowns of a held Esc (one action per press)", () => {
+        press(document.body);
+        press(document.body, {repeat: true});
+        press(document.body, {repeat: true});
+        expect(escape).toHaveBeenCalledTimes(1);
+        press(document.body, {repeat: true});
+        expect(escape).toHaveBeenCalledTimes(1);
+    });
+
+    it("treats keydowns without a key-up in between as one hold even when the WebView sets no repeat flag", () => {
+        press(document.body);
+        press(document.body); // Android WebView: auto-repeat arrives with repeat=false
+        press(document.body);
+        expect(escape).toHaveBeenCalledTimes(1);
+        document.dispatchEvent(new KeyboardEvent("keyup", {key: "Escape", bubbles: true}));
+        press(document.body);
+        expect(escape).toHaveBeenCalledTimes(2);
+    });
+
+    it("lets a new press through after the window lost focus mid-hold", () => {
+        press(document.body);
+        window.dispatchEvent(new Event("blur"));
+        press(document.body);
+        expect(escape).toHaveBeenCalledTimes(2);
+    });
+
+    it("does not report the Esc keydown that closes an open ModalDialog (it closes on key-up)", async () => {
+        document.body.innerHTML = '<div id="modals"></div>';
+        vi.stubGlobal("ResizeObserver", class {observe() {} disconnect() {}});
+        const wrapper = mount(ModalDialog, {
+            attachTo: document.body,
+            global: {
+                provide: {
+                    [appSettingsKey]: reactive({topOffset: 0, bottomOffset: 0}),
+                    [configKey]: {}, [calculatedConfigKey]: {}, [androidKey]: {}, [stringsKey]: {},
+                    [modalKey]: {register: vi.fn()},
+                },
+                stubs: {FontAwesomeIcon: true},
+            },
+        });
+        await flushPromises();
+        try {
+            const down = press(document.body);
+            expect(down.defaultPrevented).toBe(true);
+            expect(escape).not.toHaveBeenCalled();
+            document.dispatchEvent(new KeyboardEvent("keyup", {key: "Escape", bubbles: true}));
+            expect(wrapper.emitted("close")).toHaveLength(1);
+        } finally {
+            wrapper.unmount();
+            vi.unstubAllGlobals();
+        }
+        press(document.body);
+        expect(escape).toHaveBeenCalledTimes(1);
     });
 
     it("installs nothing without the Android escape bridge", () => {
