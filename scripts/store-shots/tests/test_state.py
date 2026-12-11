@@ -218,3 +218,16 @@ def test_promote_can_skip_a_target_that_is_not_recorded(tmp_path):
     assert state.promote(shots, dest) is False
     assert state.promote(shots, dest, frozenset({"web-desktop"})) is True
     assert (dest / "android/en-US/phone/01.jpg").exists() and not (dest / "website/desktop").exists()
+
+
+def test_skip_shot_accepts_a_missing_shot_on_one_target(tmp_path):
+    shots = [mk("a", "play-phone", "play-seven"), mk("b", "play-phone", "play-seven"), mk("c", "play-phone", "play-seven")]
+    state = RunState(tmp_path / "work", "iw")
+    record_all(state, [s for s in shots if s.id != "b"])  # b was never captured
+    assert state.promote(shots, tmp_path / "store") is False
+    assert state.promote(shots, tmp_path / "store", skip_shots=frozenset({("play-seven", "b")})) is False  # phone still lacks b
+    assert state.promote(shots, tmp_path / "store",
+                         skip_shots=frozenset({("play-phone", "b"), ("play-seven", "b")})) is True
+    seven = sorted(p.name for p in (tmp_path / "store/android/iw-IL/seven-inch").iterdir())
+    assert seven == ["01.jpg", "02.jpg"]  # a, c: numbered consecutively
+    assert (tmp_path / "store/android/iw-IL/seven-inch/02.jpg").read_bytes() == state.framed_path("play-seven", "c").read_bytes()

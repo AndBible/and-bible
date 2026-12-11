@@ -144,7 +144,8 @@ def cmd_promote(args) -> int:
     shots = for_lang(load_manifest(sub / "shots.yaml"), args.lang)
     state = RunState(work_root(), args.lang)
     dest = Path(args.dest) if args.dest else (sub / "review" / args.lang if args.review else sub)
-    if not state.promote(shots, dest, frozenset(args.skip_target or [])):
+    skip_shots = frozenset(tuple(x.split(":", 1)) for x in (args.skip_shot or []))
+    if not state.promote(shots, dest, frozenset(args.skip_target or []), skip_shots):
         print(f"{args.lang}: incomplete, nothing promoted (see `status`)")
         return 1
     print(f"promoted {args.lang} into {dest}")
@@ -169,4 +170,6 @@ def register(sub) -> None:
     p.add_argument("--review", action="store_true", help="promote into store-screenshots/review/<lang>")
     p.add_argument("--dest", help="explicit destination root")
     p.add_argument("--skip-target", action="append", help="leave this target's folder as it is (repeatable)")
+    p.add_argument("--skip-shot", action="append", metavar="TARGET:SHOT",
+                   help="accept this shot as missing on that target (repeatable), e.g. play-seven:formatted-note")
     p.set_defaults(handler=cmd_promote)
