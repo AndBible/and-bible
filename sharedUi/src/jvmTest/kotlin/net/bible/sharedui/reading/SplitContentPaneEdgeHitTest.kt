@@ -44,6 +44,8 @@ class SplitContentPaneEdgeHitTest {
         /** Window ids whose pane CONTENT (the web view stand-in) saw a press. */
         val contentPresses = mutableListOf<String>()
         val commits = mutableListOf<Pair<String, String>>()
+        /** Per commit: whether the first window of the pair (`id1`) ended up wider than the second. */
+        val firstGrew = mutableListOf<Boolean>()
     }
 
     private fun ComposeUiTest.split(
@@ -58,7 +60,10 @@ class SplitContentPaneEdgeHitTest {
                     SplitContent(
                         layout = WindowLayoutState(listOf(window("a"), window("b"), window("c")), "a", null, stacked, true),
                         onWindowActivated = {},
-                        onSeparatorCommitted = { id1, _, id2, _ -> recorder.commits += id1 to id2 },
+                        onSeparatorCommitted = { id1, w1, id2, w2 ->
+                            recorder.commits += id1 to id2
+                            recorder.firstGrew += w1 > w2
+                        },
                         pane = { id ->
                             Box(Modifier.testTag(id).fillMaxSize().pointerInput(id) {
                                 awaitPointerEventScope {
@@ -87,12 +92,12 @@ class SplitContentPaneEdgeHitTest {
         waitForIdle()
     }
 
-    /** Mouse-drag 60dp sideways from 4dp inside pane [id]'s physical left (or right) edge. */
-    private fun ComposeUiTest.mouseDragFromEdge(id: String, left: Boolean) {
+    /** Mouse-drag 60dp physically rightwards ([towardsRight]) or leftwards from 4dp inside pane [id]'s physical left edge. */
+    private fun ComposeUiTest.mouseDragFromEdge(id: String, left: Boolean, towardsRight: Boolean = true) {
         onNodeWithTag(id).performMouseInput {
             moveTo(Offset(if (left) 4.dp.toPx() else width - 4.dp.toPx(), height / 2f))
             press()
-            repeat(6) { moveBy(Offset(10.dp.toPx(), 0f)) }
+            repeat(6) { moveBy(Offset((if (towardsRight) 10 else -10).dp.toPx(), 0f)) }
             release()
         }
         waitForIdle()
@@ -111,6 +116,8 @@ class SplitContentPaneEdgeHitTest {
         mouseDragFromEdge("b", left = true)
         mouseDragFromEdge("c", left = true)
         assertEquals(listOf("a" to "b", "b" to "c"), r.commits, "each seam keeps a grab strip in the pane to its right")
+        assertEquals(listOf(true, true), r.firstGrew, "dragging a seam right widens the pane on its left")
+        assertTrue(r.contentPresses.isEmpty(), "the kept strip takes the press at the pane's left edge")
     }
 
     /** RTL UI: the Row lays a (index 0) out physically rightmost, so a pane's START edge is its physical right. */
@@ -124,10 +131,13 @@ class SplitContentPaneEdgeHitTest {
     @Test fun desktopRtlUiSeamStillDraggableFromThePhysicallyLeftPane() = runComposeUiTest {
         val r = Recorder()
         split(r, rightEdgeScrollbar = true, direction = LayoutDirection.Rtl)
-        // Physically: c | b | a. The seam a|b is grabbed from a's physical left edge, b|c from b's.
-        mouseDragFromEdge("a", left = true)
-        mouseDragFromEdge("b", left = true)
+        // Physically: c | b | a. The seam a|b is grabbed from a's physical left edge, b|c from b's. Dragging a seam
+        // LEFT widens the pane on its right, which in RTL is the first window of the pair.
+        mouseDragFromEdge("a", left = true, towardsRight = false)
+        mouseDragFromEdge("b", left = true, towardsRight = false)
         assertEquals(listOf("a" to "b", "b" to "c"), r.commits)
+        assertEquals(listOf(true, true), r.firstGrew, "an RTL seam follows the pointer: dragged left, the right-hand pane grows")
+        assertTrue(r.contentPresses.isEmpty(), "the kept strip takes the press at the pane's left edge")
     }
 
     /** Touch web views use overlay scrollbars: the seam keeps its full grab area, a strip on BOTH sides. */
@@ -148,6 +158,27 @@ class SplitContentPaneEdgeHitTest {
         waitForIdle()
         assertEquals(listOf("a" to "b", "a" to "b"), r.commits, "both the end strip of a and the start strip of b drag seam a|b")
         assertTrue(r.contentPresses.isEmpty(), "a strip takes the press before the pane content")
+    }
+
+    @Test fun paneEdgeStripsTable() {
+        val ltr = LayoutDirection.Ltr
+        val rtl = LayoutDirection.Rtl
+        fun strips(horizontal: Boolean, index: Int, last: Int, dir: LayoutDirection, scrollbar: Boolean) =
+            paneEdgeStrips(horizontal, index, last, dir, scrollbar).let { it.start to it.end }
+        // A lone pane has no seam.
+        assertEquals(false to false, strips(true, 0, 0, ltr, true))
+        assertEquals(false to false, strips(true, 0, 0, ltr, false))
+        // Touch, side by side: both inner edges of a middle pane.
+        assertEquals(true to true, strips(true, 1, 2, ltr, false))
+        assertEquals(true to true, strips(true, 1, 2, rtl, false))
+        // Desktop, two panes: LTR keeps the right pane's start strip, RTL the right pane's (index 0) end strip.
+        assertEquals(false to false, strips(true, 0, 1, ltr, true))
+        assertEquals(true to false, strips(true, 1, 1, ltr, true))
+        assertEquals(false to true, strips(true, 0, 1, rtl, true))
+        assertEquals(false to false, strips(true, 1, 1, rtl, true))
+        // Stacked: unchanged on desktop too.
+        assertEquals(true to true, strips(false, 1, 2, ltr, true))
+        assertEquals(true to true, strips(false, 1, 2, rtl, true))
     }
 
     /** Stacked panes have no side scrollbar conflict: both the bottom strip of a and the top strip of b stay. */

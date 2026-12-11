@@ -400,20 +400,25 @@ private data class DragHandlers(val onDragBy: (Float) -> Unit, val onDragEnd: ()
  *
  * Each call site keeps its OWN accumulator, which is correct: a single gesture is delivered to a
  * single composable, and each resets to 0f on drag end.
+ *
+ * `draggable` reports PHYSICAL deltas, but in an RTL layout a side-by-side `Row` puts `windows[index]` on the right,
+ * so the delta is mirrored there: otherwise the seam moved against the pointer.
  */
 @Composable
 private fun rememberSeparatorDragHandlers(
     windows: List<WindowSnapshot>,
     weights: List<Float>,
     index: Int,
+    isHorizontalSplit: Boolean,
     weightedExtentPx: () -> Float,
     onDragChange: (ActiveDrag?) -> Unit,
     onSeparatorCommitted: (id1: String, w1: Float, id2: String, w2: Float) -> Unit,
 ): DragHandlers {
     var accumulated by remember(windows[index].id, windows[index + 1].id) { mutableFloatStateOf(0f) }
+    val mirrored = isHorizontalSplit && LocalLayoutDirection.current == LayoutDirection.Rtl
     return DragHandlers(
         onDragBy = { delta ->
-            accumulated += delta
+            accumulated += if (mirrored) -delta else delta
             val live = separatorDrag(accumulated, weightedExtentPx(), weights, index)
             onDragChange(ActiveDrag(index, live.weight1, live.weight2))
         },
@@ -429,7 +434,8 @@ private fun rememberSeparatorDragHandlers(
 /**
  * One draggable separator between `windows[index]` and `windows[index + 1]`, rendered as a thin
  * [SEPARATOR_THICKNESS]-wide bar with no extra in-flow touch margin — the grab area lives instead in
- * the two transparent [DragStrip]s mounted inside the adjacent panes, both driving this same
+ * the transparent [DragStrip]s mounted inside the adjacent panes (one per side; on desktop only the one
+ * away from the scrollbar, see [paneEdgeStrips]), all driving this same
  * separator through [rememberSeparatorDragHandlers] so the bar and the strips move as one. On every
  * [WindowSeparator.onDragBy] step, the accumulated raw drag delta (in pixels, reset once the drag
  * ends) is converted to a live weight pair via `separatorDrag`, reporting it up through
@@ -456,7 +462,7 @@ private fun Separator(
     modifier: Modifier,
 ) {
     val handlers = rememberSeparatorDragHandlers(
-        windows, weights, index, weightedExtentPx, onDragChange, onSeparatorCommitted,
+        windows, weights, index, isHorizontalSplit = !isVertical, weightedExtentPx, onDragChange, onSeparatorCommitted,
     )
     WindowSeparator(
         isVertical = isVertical,
@@ -482,8 +488,7 @@ private fun Separator(
  * showed as a visible gap above/below the bar).
  *
  * A plain tap is not consumed by `draggable`, so the pane's own tap-to-activate handler still sees
- * it — this repo has no Compose UI-test harness, so the tap-vs-drag disambiguation is deferred to
- * the device A/B checklist (Task 9's item), not yet verified on hardware.
+ * it. `SplitContentPaneEdgeHitTest` pins which pane edges carry a strip and that each seam drags.
  */
 @Composable
 private fun BoxScope.DragStrip(
@@ -497,7 +502,7 @@ private fun BoxScope.DragStrip(
     onSeparatorCommitted: (id1: String, w1: Float, id2: String, w2: Float) -> Unit,
 ) {
     val handlers = rememberSeparatorDragHandlers(
-        windows, weights, index, weightedExtentPx, onDragChange, onSeparatorCommitted,
+        windows, weights, index, isHorizontalSplit, weightedExtentPx, onDragChange, onSeparatorCommitted,
     )
     val alignment = when {
         isHorizontalSplit && atStartEdge -> Alignment.CenterStart
