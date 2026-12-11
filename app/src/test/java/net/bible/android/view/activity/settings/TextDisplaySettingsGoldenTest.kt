@@ -188,9 +188,11 @@ class TextDisplaySettingsGoldenTest {
         resetToInheritedLabel = "Reset",
         badgeWorkspace = "Workspace",
         badgeGlobal = "Global",
-        windowOverrideBadge = "This window has its own value",
+        windowOverrideBadge = "Own value in this window",
         windowOverrideNote = "The current window has its own setting for this, so changes made here do not show in it.",
         useInWindowLabel = "Use for this window too",
+        windowOverrideConfirm = "Use the workspace’s “%s” in this window?",
+        windowOverrideConfirmDetail = "The window’s own value is removed.",
         okLabel = "OK",
         resetLabel = "Reset",
         cancelLabel = "Cancel",
@@ -279,6 +281,20 @@ class TextDisplaySettingsGoldenTest {
                     onAction = {},
                 )
             }
+        }
+
+    // The confirm opened by the chip / long-press; AbConfirmDialog is AbDialogShell, captured directly like AbDialogShellGoldenTest.
+    @Test fun windowOverrideConfirm_matrix() =
+        captureMatrix("TextDisplaySettings", "windowOverrideConfirm") {
+            val labels = testDialogLabels()
+            net.bible.sharedui.components.AbConfirmDialog(
+                title = null,
+                message = labels.windowOverrideConfirm.replace("%s", "Red letters"),
+                detail = labels.windowOverrideConfirmDetail,
+                confirmText = labels.useInWindowLabel,
+                dismissText = labels.cancelLabel,
+                onConfirm = {}, onDismiss = {},
+            )
         }
 
     // heightDp=2400: the full 9-category / 35-row screen (plus the two parent-link rows and the

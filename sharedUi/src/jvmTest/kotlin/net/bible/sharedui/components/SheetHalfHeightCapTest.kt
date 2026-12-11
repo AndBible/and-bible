@@ -248,7 +248,7 @@ class SheetHalfHeightCapTest {
         revertLabel = "Revert", fontSizeDialogTitle = "Font size", topMarginDialogTitle = "Top margin",
         lineSpacingDialogTitle = "Line spacing", marginSizeDialogTitle = "Margins",
         marginLeftLabelFormat = "Left %d", marginRightLabelFormat = "Right %d", marginMaxWidthLabelFormat = "Max width %d",
-        resetToInheritedLabel = "Inherit", badgeWorkspace = "W", badgeGlobal = "G", windowOverrideBadge = "Own in window", windowOverrideNote = "Window has its own", useInWindowLabel = "Use here", okLabel = "OK",
+        resetToInheritedLabel = "Inherit", badgeWorkspace = "W", badgeGlobal = "G", windowOverrideBadge = "Own in window", windowOverrideNote = "Window has its own", useInWindowLabel = "Use here", windowOverrideConfirm = "Use workspace %s?", windowOverrideConfirmDetail = "Removed.", okLabel = "OK",
         resetLabel = "Reset", cancelLabel = "Cancel",
     )
 

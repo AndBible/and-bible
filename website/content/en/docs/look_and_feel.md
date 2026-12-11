@@ -43,14 +43,13 @@ from. A small text label next to a setting names the level it is inherited from:
 in *All text options* there are workspace settings. If the current window has
 its own value for a setting (set from the window menu), changing it at
 workspace level does not change that window. The workspace text options then
-show the label `This window has its own value` on that setting. The editors
-that open a panel (for example font size, line spacing, margins and, when opened
-from the main menu, the font) offer **Use for this window too**: tap it to drop
-the window's own value, so the window follows the workspace setting again.
-For every other setting (on/off settings and choice lists) **long-press** the
-setting that carries the label: the dialog explains the situation and offers
-**Use for this window too** as well as the usual reset. You can also remove the
-window's own values in the window menu → *Text options* → *All text options*.
+show the label `Own value in this window` on that setting. **Tap the label**
+and confirm to drop the window's own value, so the window follows the workspace
+setting again. (Long-pressing the setting does the same.) The editors that open
+a panel (for example font size, line spacing, margins and, when opened from the
+main menu, the font) also offer **Use for this window too** in the panel. You can
+also remove the window's own values in the window menu → *Text options* →
+*All text options*.
 
 You can navigate between levels directly from the text options screen. At the
 window level, links to the workspace and global settings are shown at the top.

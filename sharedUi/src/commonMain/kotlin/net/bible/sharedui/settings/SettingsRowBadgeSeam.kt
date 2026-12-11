@@ -30,3 +30,10 @@ import androidx.compose.runtime.staticCompositionLocalOf
  * when that row's effective value is inherited rather than set locally.
  */
 val LocalSettingsRowBadge = staticCompositionLocalOf<(String) -> String?> { { null } }
+
+/**
+ * Host seam supplying an optional tap action for a row's badge chip, keyed like [LocalSettingsRowBadge].
+ * `null` (the default) leaves the chip a plain label. The text-display screen uses it to make the
+ * "own value in this window" chip a button (#4296).
+ */
+val LocalSettingsRowBadgeClick = staticCompositionLocalOf<(String) -> (() -> Unit)?> { { null } }

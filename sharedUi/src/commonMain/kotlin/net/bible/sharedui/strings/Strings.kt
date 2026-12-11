@@ -303,9 +303,11 @@ interface Strings {
     val prefsVersesAndHeadingsTitle: String
     val textOptionsInheritedGlobal: String
     val textOptionsInheritedWorkspace: String
-    val textOptionsWindowOverrideBadge: String
+    val textOptionsWindowOverrideChip: String
     val textOptionsWindowOverrideNote: String
     val textOptionsUseInWindow: String
+    val textOptionsWindowOverrideConfirm: String
+    val textOptionsWindowOverrideConfirmDetail: String
     val workspaceTextOptionsLink: String
     val workspaceTextOptionsLinkSummary: String
     val textDisplaySettingsActivityTitle: String

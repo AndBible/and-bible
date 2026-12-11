@@ -355,7 +355,10 @@
     <string name="global_text_options_link_summary">Edit default text display settings for all workspaces</string>
     <string name="text_options_inherited_workspace">Workspace</string>
     <!-- Text options of a workspace: the current window keeps its own value of this setting, so a change here does not show in it -->
-    <string name="text_options_window_override_badge">This window has its own value</string>
+    <string name="text_options_window_override_chip">Own value in this window</string>
+    <!-- Confirm dialog lead (opened by tapping the "own value in this window" chip); %s is the setting's name -->
+    <string name="text_options_window_override_confirm">Use the workspace’s “%s” in this window?</string>
+    <string name="text_options_window_override_confirm_detail">The window’s own value is removed.</string>
     <string name="text_options_window_override_note">The current window has its own setting for this, so changes made here do not show in it.</string>
     <!-- Button: drop the current window's own value so it follows the workspace setting -->
     <string name="text_options_use_in_window">Use for this window too</string>
