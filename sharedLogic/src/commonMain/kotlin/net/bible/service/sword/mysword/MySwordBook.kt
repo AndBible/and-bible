@@ -410,6 +410,7 @@ fun addMySwordBook(file: Path, startupDiscovery: Boolean = false) {
     val state = SqliteVerseBackendState(file)
     val metadata = try { state.getBookMetaData() } catch (err: SQLiteException) {
         Log.e(TAG, "Failed to load MySword module $file", err)
+        net.bible.service.sword.reportModuleLoadFailure(file, err, startupDiscovery)
         return
     }
     if(Books.installed().getBook(metadata.initials) != null) return

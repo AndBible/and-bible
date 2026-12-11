@@ -33,7 +33,10 @@ private val snapshotLock = Any()
 /**
  * Opens a third-party SQLite module (MyBible, MySword, e-Sword) read-only.
  *
- * A module in WAL mode needs a `<file>-shm` next to it even for readers. When the module directory is not
+ * A checkpointed WAL module (no, or an empty, `-wal`) in an unwritable directory is opened with
+ * `immutable=1` ([openSqliteImmutable]): modules are read-only data, so no `-shm` is needed.
+ *
+ * Otherwise a module in WAL mode needs a `<file>-shm` next to it even for readers. When the module directory is not
  * writable (for example `0555`) and no `-shm` exists, SQLite fails with error 14 on the open or on the first
  * query, and the module would silently disappear. Any [SQLiteException] from the open or a probe query, while
  * `<file>-wal` exists, `<file>-shm` does not and the directory is not writable, triggers a snapshot attempt:
@@ -54,7 +57,17 @@ fun openReadOnlyModuleDb(file: File, snapshotRoot: File): SQLiteConnection {
         val wal = File(file.path + "-wal")
         val shm = File(file.path + "-shm")
         val dir = file.absoluteFile.parentFile
-        if (!wal.isFile || shm.exists() || dir == null || dir.canWrite()) throw e
+        if (shm.exists() || dir == null || dir.canWrite()) throw e
+        if (!wal.isFile || wal.length() == 0L) {
+            // Checkpointed WAL module: nothing lives outside the main file, so an immutable open sees all rows.
+            Log.w(TAG, "Read-only WAL module without -shm, opening $file immutable", e)
+            try {
+                return openAndProbe { openSqliteImmutable(file.path) }
+            } catch (immutableFailure: SQLiteException) {
+                e.addSuppressed(immutableFailure)
+                throw e
+            }
+        }
         Log.w(TAG, "Read-only WAL module without -shm, opening a snapshot of $file", e)
         try {
             return openSnapshot(file, wal, snapshotRoot)
@@ -74,8 +87,10 @@ fun openReadOnlyModuleDb(file: File): SQLiteConnection =
     openReadOnlyModuleDb(file, File(BibleApplication.application.cacheDir, "readonly-wal"))
 
 /** Opens [file] read-only and runs a query, because the WAL/shm failure can surface on the first statement. */
-private fun openAndProbe(file: File): SQLiteConnection {
-    val db = openSqlite(file.path, readOnly = true)
+private fun openAndProbe(file: File): SQLiteConnection = openAndProbe { openSqlite(file.path, readOnly = true) }
+
+private fun openAndProbe(open: () -> SQLiteConnection): SQLiteConnection {
+    val db = open()
     try {
         db.queryRows("SELECT count(*) FROM sqlite_master") { it.getLong(0) }
     } catch (e: SQLiteException) {

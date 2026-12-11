@@ -546,6 +546,7 @@ fun addMyBibleBook(file: Path, startupDiscovery: Boolean = false, allowVersifica
     val state = SqliteVerseBackendState(file, allowVersificationDetection)
     val metadata = try { state.getBookMetaData() } catch (err: SQLiteException) {
         Log.e(TAG, "Failed to load MyBible module $file", err)
+        net.bible.service.sword.reportModuleLoadFailure(file, err, startupDiscovery)
         state.close()
         return
     }

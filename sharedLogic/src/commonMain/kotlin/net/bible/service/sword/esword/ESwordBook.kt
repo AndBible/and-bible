@@ -265,6 +265,7 @@ fun addESwordBook(file: Path, startupDiscovery: Boolean = false) {
         state.getBookMetaData()
     } catch (err: SQLiteException) {
         Log.e(TAG, "Failed to load e-Sword module $file", err)
+        net.bible.service.sword.reportModuleLoadFailure(file, err, startupDiscovery)
         return
     }
     if (Books.installed().getBook(metadata.initials) != null) return
