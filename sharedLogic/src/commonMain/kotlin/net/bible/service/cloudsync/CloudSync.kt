@@ -1319,8 +1319,12 @@ class CloudSync(
         dbDef.dao.setConfig("disabledForVersion", dbDef.version().toLong())
     }
 
-    /** True while [skipPatchGaps] holds [syncMutex]: [synchronize] then waits for it instead of returning at once. */
-    @kotlin.concurrent.Volatile private var skipRunning = false
+    /**
+     * Above 0 while a [skipPatchGaps] waits for or holds [syncMutex] (raised before it locks, so no [synchronize] sees the
+     * lock taken without it): [synchronize] then waits for the lock instead of returning at once.
+     */
+    private val skipsRunning = atomic(0)
+    private val skipRunning get() = skipsRunning.value > 0
 
     private val patchGapsMutable = MutableStateFlow<Map<SyncableDatabaseDefinition, List<PatchGap>>>(emptyMap())
 
@@ -1347,7 +1351,8 @@ class CloudSync(
      * A [synchronize] called meanwhile waits for the skip and then runs its pass.
      */
     suspend fun skipPatchGaps(category: SyncableDatabaseDefinition, shown: List<PatchGap>): Boolean = withContext(Dispatchers.IO) {
-        syncMutex.withLock {
+        skipsRunning.incrementAndGet()
+        try { syncMutex.withLock {
             if (patchGapsMutable.value[category].isNullOrEmpty() || shown.isEmpty()) return@withContext false
             val confirmed = shown
             val dbDef = DatabaseContainer.databaseAccessorsByCategory[category] ?: return@withContext false
@@ -1356,7 +1361,6 @@ class CloudSync(
                 Log.i(TAG, "Not skipping the patch gap of ${dbDef.categoryName}: a join is pending")
                 return@withContext false
             }
-            skipRunning = true
             try {
                 downloadAndApplyNewPatches(dbDef, skip = confirmed)
                 true
@@ -1378,9 +1382,9 @@ class CloudSync(
                 logSyncFailure(dbDef, "skip-gap", e)
                 UserMessages.errorNotification(strings.syncError, kind = ActivityKind.SYNC, cause = e)
                 false
-            } finally {
-                skipRunning = false
             }
+        } } finally {
+            skipsRunning.decrementAndGet()
         }
     }
 
@@ -1419,10 +1423,13 @@ class CloudSync(
         // Only commit this watermark after processing the listing, so failures leave patches visible on retry.
         val synchronizedAt = Clock.System.now().toEpochMilliseconds()
 
-        // The held devices go with the watermark, in one write: a moved watermark never loses a held patch.
-        suspend fun commitListing(gaps: List<PatchGap>) {
+        // The held devices go with the watermark, in one write: a moved watermark never loses a held patch. A held device
+        // whose folder this listing did not show (a server hiccup) stays held: only a listing of its folder can clear it.
+        suspend fun commitListing(gaps: List<PatchGap>, listed: Collection<CloudFile>) {
+            val listedNames = listed.mapTo(HashSet()) { it.name }
+            val stillHeld = (gaps.map { it.deviceFolder } + held.filter { it !in listedNames }).distinct()
             dbDef.dao.setConfig(listOf(
-                SyncConfiguration(PATCH_GAP_DEVICES_KEY, stringValue = gaps.map { it.deviceFolder }.distinct().joinToString("\n")),
+                SyncConfiguration(PATCH_GAP_DEVICES_KEY, stringValue = stillHeld.joinToString("\n")),
                 SyncConfiguration(LAST_SYNCHRONIZED_KEY, longValue = synchronizedAt),
             ))
             publishPatchGaps(dbDef.category, gaps)
@@ -1432,7 +1439,7 @@ class CloudSync(
 
         if (devicePatchFolders.isEmpty()) {
             Log.i(TAG, "No patch folders yet")
-            commitListing(emptyList())
+            commitListing(emptyList(), devicePatchFolders)
             return@withContext emptyList()
         }
         Log.i(TAG, "Folders \n${devicePatchFolders.joinToString("\n") { "${it.id} ${it.name}" }}")
@@ -1513,7 +1520,7 @@ class CloudSync(
             val f = folders[file.parentId]!!
             val num = patchNumber(file.name)
             if (file.createdTime >= lastSynchronized && num <= f.loadedCount && dbDef.dao.syncStatus(f.folder.name, num) == null) {
-                Log.d(TAG, "Not applying patch $num of ${f.folder.name} in ${dbDef.categoryName}: it turned up after the device's sequence went on past it (skipped)")
+                Log.i(TAG, "Not applying patch $num of ${f.folder.name} in ${dbDef.categoryName}: it turned up after the device's sequence went on past it (skipped)")
             }
         }
 
@@ -1526,7 +1533,7 @@ class CloudSync(
             for ((device, numbers) in listing.skippedGaps) {
                 Log.w(TAG, "Patch gap skipped at the user's request in ${dbDef.categoryName}: device folder $device, missing patches $numbers will not be applied on this device")
             }
-            commitListing(gaps)
+            commitListing(gaps, devicePatchFolders)
         }
 
         if(patches.isEmpty()) {

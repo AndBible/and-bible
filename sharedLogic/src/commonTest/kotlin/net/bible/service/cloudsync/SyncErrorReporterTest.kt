@@ -106,14 +106,17 @@ class SyncErrorReporterTest {
         assertFalse(shown[1].showReportButton)
     }
 
-    /** A notice is not a failure: it neither starts a failing streak nor ends one. */
+    /**
+     * A notice is not a failure: it starts no failing streak, and a run with only a notice ends one like a clean run (a
+     * gap can last for weeks; a new error after it must keep its dialog).
+     */
     @Test fun aNoticeDoesNotCountAsAFailedRun() {
         reporter.beginRun().apply { notice("gap", background = false); end() }
         failingRun()
         assertFalse(shown.last().repeated, "the first real error after a notice-only run keeps its dialog")
         reporter.beginRun().apply { notice("gap", background = false); end() }
         failingRun()
-        assertTrue(shown.last().repeated, "a notice-only run does not end the streak")
+        assertFalse(shown.last().repeated, "a notice-only run ends the streak")
     }
 
     /** The same notice in the next quiet run is recorded quietly; a new or changed one keeps its dialog. */

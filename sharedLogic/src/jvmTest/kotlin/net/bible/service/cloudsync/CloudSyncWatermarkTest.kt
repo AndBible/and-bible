@@ -527,6 +527,30 @@ class CloudSyncWatermarkTest {
         assertEquals(emptyMap(), restarted.patchGaps.value)
     }
 
+    /**
+     * #4294 review: a listing that misses the held device's folder (a server hiccup) must not forget it. Otherwise the
+     * moved watermark hides its held patches (their file times are old) for as long as that device uploads nothing.
+     */
+    @Test fun heldDeviceStaysHeldWhenItsFolderIsMissingFromAListing() = withFixture { f ->
+        val version = f.db.version()
+        f.adapter.files = f.remoteFiles(1L, 3L, version = version)
+        f.cloud.synchronize()
+        val folders = f.adapter.folders
+
+        f.adapter.folders = listOf(CloudFile("other-folder", "other-device", 0L, 1L, "sync-folder"))
+        f.cloud.synchronize()
+        assertEquals("remote-device", f.db.dao.getString(PATCH_GAP_DEVICES_KEY), "not listed: still held")
+        f.adapter.folders = emptyList()
+        f.cloud.synchronize()
+        assertEquals("remote-device", f.db.dao.getString(PATCH_GAP_DEVICES_KEY), "no folders listed: still held")
+
+        f.adapter.folders = folders
+        f.adapter.files += f.remoteFiles(2L, version = version, time = { 150L })
+        f.cloud.synchronize()
+        assertEquals(listOf(1L, 2L, 3L), f.db.dao.allSyncStatus().map { it.patchNumber }.sorted())
+        assertTrue(f.db.dao.getString(PATCH_GAP_DEVICES_KEY).isNullOrEmpty())
+    }
+
     /** #4294 review: after a skip and a restart the gap is not offered again and nothing is applied a second time. */
     @Test fun restartAfterASkipNeitherOffersTheGapAgainNorReapplies() = withFixture { f ->
         f.adapter.files = f.remoteFiles(1L, 2L, 4L, version = f.db.version())

@@ -36,8 +36,9 @@ import net.bible.android.control.event.UserMessages
  *   activity list and show a toast instead of popping the same dialog again. The first error of a streak keeps its
  *   dialog and report button, so the user can still report it.
  * - A [notice][Run.notice] (a condition the user may act on, such as a held-back patch gap, #4294) is shown beside the
- *   run's error, never instead of it, and is not a failure: it neither continues nor ends the streak. The same notice
- *   in the next run of a quiet streak is marked repeated and background, like a repeated error.
+ *   run's error, never instead of it, and is not a failure: a run with notices and no error ends a failing streak like
+ *   a clean run. A notice the previous completed run also showed is marked repeated and background in a run begun with
+ *   `quietRepeats` (an automatic pass), whatever the streak: it has its own repeat handling.
  * - A failure that is silent by design ([Run.noteSilentFailure], e.g. a network error of an automatic pass) neither
  *   continues nor ends the streak; a run that was cancelled ([Run.end] with `completed = false`) leaves it too.
  */
@@ -101,7 +102,7 @@ class SyncErrorReporter(private val emit: (UserMessage.ErrorNotification) -> Uni
             val notices = notices.value
             if (completed) {
                 if (shown != null) previousRunFailed.value = true
-                else if (!silentFailure.value && notices.isEmpty()) previousRunFailed.value = false
+                else if (!silentFailure.value) previousRunFailed.value = false
                 previousNotices.value = notices.mapTo(HashSet()) { it.text!! }
             }
             val all = listOfNotNull(shown) + notices
