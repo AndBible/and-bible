@@ -43,7 +43,7 @@ from. A small text label next to a setting names the level it is inherited from:
 in *All text options* there are workspace settings. If the current window has
 its own value for a setting (set from the window menu), changing it at
 workspace level does not change that window. The workspace text options then
-say *The current window has its own setting* under the setting. The editors
+show the label `Current window has its own value` on that setting. The editors
 of font size, line spacing and margins (and of the font, when opened from the
 main menu) offer **Use for this window too**: tap it to drop the window's own
 value, so the window follows the workspace setting again. You can also remove the

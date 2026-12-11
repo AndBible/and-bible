@@ -228,6 +228,21 @@ class TextDisplaySettingsNavStateTest {
         )
     }
 
+    // #4296: a workspace row the active window has its own value of says so, next to the inherited scope.
+    @Test fun badgeLabelAddsTheWindowOverrideNote() {
+        fun state(inheritedFrom: InheritedFrom, overridden: Boolean) = stateWith(TextSettingType.JUSTIFY, inheritedFrom).let {
+            it.copy(rows = it.rows.mapValues { (_, row) -> row.copy(overriddenInActiveWindow = overridden) })
+        }
+        val key = TextSettingType.JUSTIFY.name
+        assertEquals("from global · own in window",
+            badgeLabel(state(InheritedFrom.GLOBAL, true), key, "from workspace", "from global", "own in window"))
+        assertEquals("own in window",
+            badgeLabel(state(InheritedFrom.NONE, true), key, "from workspace", "from global", "own in window"))
+        assertEquals("from global",
+            badgeLabel(state(InheritedFrom.GLOBAL, false), key, "from workspace", "from global", "own in window"))
+        assertNull(badgeLabel(state(InheritedFrom.NONE, false), key, "from workspace", "from global", "own in window"))
+    }
+
     @Test fun badgeLabelIsNullForAKeyThatIsNotASettingType() {
         val state = stateWith(TextSettingType.JUSTIFY, InheritedFrom.WORKSPACE)
         assertNull(badgeLabel(state, KEY_OPEN_WORKSPACE_SETTINGS, "from workspace", "from global"))

@@ -29,8 +29,6 @@ data class TextDisplaySettingsLabels(
     val globalLinkSummary: String,
     val badgeWorkspace: String,
     val badgeGlobal: String,
-    /** Added to the summary of a workspace row whose value the active window overrides (#4296). */
-    val windowOverrideSummary: String,
     val titles: Map<TextSettingType, String>,
     val summaries: Map<TextSettingType, String>,
 ) {
@@ -51,7 +49,6 @@ data class TextDisplaySettingsLabels(
             globalLinkSummary = "Edit the app-wide default settings",
             badgeWorkspace = "Workspace",
             badgeGlobal = "Global",
-            windowOverrideSummary = "The current window has its own setting",
             titles = TextSettingType.entries.associateWith { it.name },
             summaries = TextSettingType.entries.associateWith { it.name + " summary" },
         )
@@ -185,11 +182,6 @@ class TextDisplaySettingsController(
             fontSizeMultiplierPercent = snapshot.fontSizeMultiplierPercent)
     }
 
-    /** [summary] plus, when the active window overrides this row's value, the note saying so (#4296). */
-    private fun summaryOf(row: TextSettingRow, summary: String?): String? =
-        if (!row.overriddenInActiveWindow) summary
-        else listOfNotNull(summary, labels.windowOverrideSummary).joinToString("\n")
-
     private fun buildRow(row: TextSettingRow): SettingsItem {
         val type = row.type
         val key = type.name
@@ -209,7 +201,7 @@ class TextDisplaySettingsController(
                 SettingsItem.SwitchRow(
                     key = key,
                     title = title,
-                    summary = summaryOf(row, labels.summaries[type]),
+                    summary = labels.summaries[type],
                     checked = value.checked,
                     enabled = row.enabled,
                     visible = row.visible,
@@ -223,7 +215,7 @@ class TextDisplaySettingsController(
                 SettingsItem.ListChoiceRow(
                     key = key,
                     title = title,
-                    summary = summaryOf(row, labels.summaries[type]),
+                    summary = labels.summaries[type],
                     entries = value.entries,
                     selectedValue = value.selectedValue,
                     enabled = row.enabled,
@@ -237,7 +229,7 @@ class TextDisplaySettingsController(
                 SettingsItem.NavigationRow(
                     key = key,
                     title = title,
-                    summary = summaryOf(row, value.displayText),
+                    summary = value.displayText,
                     enabled = row.enabled,
                     visible = row.visible,
                     iconKey = row.iconKey,
@@ -249,7 +241,7 @@ class TextDisplaySettingsController(
                 SettingsItem.NavigationRow(
                     key = key,
                     title = title,
-                    summary = summaryOf(row, value.displayText),
+                    summary = value.displayText,
                     enabled = row.enabled,
                     visible = row.visible,
                     iconKey = row.iconKey,
@@ -261,7 +253,7 @@ class TextDisplaySettingsController(
                 SettingsItem.NavigationRow(
                     key = key,
                     title = title,
-                    summary = summaryOf(row, value.summary),
+                    summary = value.summary,
                     enabled = row.enabled,
                     visible = row.visible,
                     iconKey = row.iconKey,
@@ -273,7 +265,7 @@ class TextDisplaySettingsController(
                 SettingsItem.NavigationRow(
                     key = key,
                     title = title,
-                    summary = summaryOf(row, value.summary),
+                    summary = value.summary,
                     enabled = row.enabled,
                     visible = row.visible,
                     iconKey = row.iconKey,

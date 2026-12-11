@@ -521,15 +521,18 @@ internal fun badgeLabel(
     key: String,
     inheritedFromWorkspace: String,
     inheritedFromGlobal: String,
-): String? = runCatching { TextSettingType.valueOf(key) }.getOrNull()
-    ?.let { state.rows[it]?.inheritedFrom }
-    ?.let {
-        when (it) {
-            InheritedFrom.WORKSPACE -> inheritedFromWorkspace
-            InheritedFrom.GLOBAL -> inheritedFromGlobal
-            InheritedFrom.NONE -> null
-        }
+    /** Added when the active window has its own value of this workspace setting (#4296). */
+    windowOverride: String? = null,
+): String? {
+    val row = runCatching { TextSettingType.valueOf(key) }.getOrNull()?.let { state.rows[it] } ?: return null
+    val inherited = when (row.inheritedFrom) {
+        InheritedFrom.WORKSPACE -> inheritedFromWorkspace
+        InheritedFrom.GLOBAL -> inheritedFromGlobal
+        InheritedFrom.NONE -> null
     }
+    val own = windowOverride?.takeIf { row.overriddenInActiveWindow }
+    return listOfNotNull(inherited, own).joinToString(" · ").ifEmpty { null }
+}
 
 /**
  * The visit's state for [args], built once per visit and held by the HOST.
@@ -825,7 +828,7 @@ fun NavGraphBuilder.workspaceNavGraph(navController: NavHostController, deps: Wo
                 state = state,
                 dialogLabels = d.screenLabels(),
                 badgeFor = { key ->
-                    badgeLabel(state, key, d.inheritedFromWorkspace, d.inheritedFromGlobal)
+                    badgeLabel(state, key, d.inheritedFromWorkspace, d.inheritedFromGlobal, d.screenLabels().windowOverrideBadge)
                 },
                 onUp = { back() },
                 onSwitch = controller::onSwitch,

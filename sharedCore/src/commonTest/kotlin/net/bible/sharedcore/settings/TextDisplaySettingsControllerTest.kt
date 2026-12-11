@@ -199,25 +199,7 @@ class TextDisplaySettingsControllerTest {
         assertEquals("ic_color_settings_24dp", nav.iconKey)
     }
 
-    // #4296: a workspace row the active window overrides says so in its summary, whatever its row kind.
-    @Test fun rowsTheActiveWindowOverridesCarryTheNoteInTheirSummary() {
-        val numeric = TextSettingRowValue.Numeric(21, 1, 60, "21 pt")
-        val over = mapOf(
-            TextSettingType.FONTSIZE to row(TextSettingType.FONTSIZE, numeric).copy(overriddenInActiveWindow = true),
-            TextSettingType.JUSTIFY to row(TextSettingType.JUSTIFY, bool(true)).copy(overriddenInActiveWindow = true),
-            TextSettingType.FONTFAMILY to row(TextSettingType.FONTFAMILY,
-                TextSettingRowValue.Choice("serif", listOf(SettingsItem.Choice("serif", "Serif")))).copy(overriddenInActiveWindow = true),
-        )
-        val note = TextDisplaySettingsLabels.forTest().windowOverrideSummary
-        val items = controller(FakeService(snapshot(overrides = over))).state.value.items.associateBy { it.key }
-        assertEquals("21 pt\n$note", (items["FONTSIZE"] as SettingsItem.NavigationRow).summary)
-        assertEquals("JUSTIFY summary\n$note", (items["JUSTIFY"] as SettingsItem.SwitchRow).summary)
-        assertEquals("FONTFAMILY summary\n$note", (items["FONTFAMILY"] as SettingsItem.ListChoiceRow).summary)
-        // Rows the window does not override keep their summary unchanged.
-        assertEquals("16 pt", (items["LINE_SPACING"] as SettingsItem.NavigationRow).summary)
-        assertEquals("HYPHENATION summary", (items["HYPHENATION"] as SettingsItem.SwitchRow).summary)
-    }
-
+    // #4296
     @Test fun useWorkspaceValueInActiveWindowRoutesToServiceAndRebuilds() {
         val svc = FakeService(snapshot(overrides = mapOf(
             TextSettingType.FONTSIZE to row(TextSettingType.FONTSIZE, TextSettingRowValue.Numeric(21, 1, 60, "21 pt"))

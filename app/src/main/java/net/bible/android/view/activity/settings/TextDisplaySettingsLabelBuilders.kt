@@ -54,7 +54,6 @@ fun buildTextDisplayControllerLabels(context: Context) = TextDisplaySettingsLabe
     globalLinkSummary = context.getString(R.string.global_text_options_link_summary),
     badgeWorkspace = context.getString(R.string.text_options_inherited_workspace),
     badgeGlobal = context.getString(R.string.text_options_inherited_global),
-    windowOverrideSummary = context.getString(R.string.text_options_window_override_summary),
     titles = mapOf(
         TextSettingType.COLORS to context.getString(R.string.prefs_text_colors_menutitle),
         TextSettingType.FONTSIZE to context.getString(R.string.font_size_title),
@@ -148,6 +147,7 @@ fun buildTextDisplayScreenLabels(context: Context) = TextDisplaySettingsScreenLa
     resetToInheritedLabel = context.getString(R.string.reset_generic),
     badgeWorkspace = context.getString(R.string.text_options_inherited_workspace),
     badgeGlobal = context.getString(R.string.text_options_inherited_global),
+    windowOverrideBadge = context.getString(R.string.text_options_window_override_badge),
     windowOverrideNote = context.getString(R.string.text_options_window_override_note),
     useInWindowLabel = context.getString(R.string.text_options_use_in_window),
     okLabel = context.getString(R.string.okay),

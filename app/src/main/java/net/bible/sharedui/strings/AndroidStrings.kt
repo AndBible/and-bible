@@ -300,7 +300,7 @@ class AndroidStrings(private val context: Context) : Strings {
     override val prefsVersesAndHeadingsTitle: String get() = context.getString(R.string.prefs_verses_and_headings_title)
     override val textOptionsInheritedGlobal: String get() = context.getString(R.string.text_options_inherited_global)
     override val textOptionsInheritedWorkspace: String get() = context.getString(R.string.text_options_inherited_workspace)
-    override val textOptionsWindowOverrideSummary: String get() = context.getString(R.string.text_options_window_override_summary)
+    override val textOptionsWindowOverrideBadge: String get() = context.getString(R.string.text_options_window_override_badge)
     override val textOptionsWindowOverrideNote: String get() = context.getString(R.string.text_options_window_override_note)
     override val textOptionsUseInWindow: String get() = context.getString(R.string.text_options_use_in_window)
     override val workspaceTextOptionsLink: String get() = context.getString(R.string.workspace_text_options_link)

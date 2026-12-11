@@ -76,6 +76,8 @@ data class TextDisplaySettingsScreenLabels(
     val resetToInheritedLabel: String,
     val badgeWorkspace: String,
     val badgeGlobal: String,
+    /** Row badge text of a workspace setting the active window has its own value of (#4296). */
+    val windowOverrideBadge: String,
     /** Shown in a workspace-level editor when the active window has its own value of the setting (#4296). */
     val windowOverrideNote: String,
     /** The action next to [windowOverrideNote]: the active window follows the workspace value again. */
