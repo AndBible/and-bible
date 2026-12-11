@@ -37,6 +37,7 @@ class BibleSearchableTest {
         } as AppSettings
         val strings = Proxy.newProxyInstance(CoreStrings::class.java.classLoader, arrayOf(CoreStrings::class.java)) { _, m, _ -> m.name } as CoreStrings
         factory = FakeBookFactory(strings)
+        stopKoin() // a stale Koin left by another test in this JVM would make startKoin throw
         startKoin { modules(module {
             single<AppSettings> { settings }
             single { factory }
