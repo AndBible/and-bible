@@ -146,6 +146,16 @@ private val SQLITE_MAGIC = "SQLite format 3\u0000".encodeUtf8()
 private val GZIP_MAGIC = "1f8b".decodeHex()
 
 /**
+ * The normalized filesystem path of a book [location], or null when it is not a plain `file:` path (a non-file
+ * scheme, a UNC authority, a query or a fragment: [NetUtil.toPath] throws for those). Such a location cannot
+ * overlap any extracted file, so callers skip it instead of aborting the whole backup/restore (#4226).
+ */
+@VisibleForTesting internal fun bookLocationPathOrNull(location: KUri): Path? =
+    runCatching { NetUtil.toPath(location).normalized() }
+        .onFailure { Log.w("BackupControl", "Ignoring unusable book location $location", it) }
+        .getOrNull()
+
+/**
  * [dir] must be an absolute, existing directory; the URI gets a trailing '/' like `File.toURI()`.
  * The `file:` [KUri] of the existing directory [dir], with the trailing slash that marks a directory: what
  * `NetUtilJvm.getURI(File)` (`File.toURI()`) returns for it, built the way jsword's common code builds directory
@@ -1329,7 +1339,7 @@ class BackupControl(
             // its files while leaving that owner's conf discoverable.
             for (other in installed) {
                 if (other.initials in incomingInitials || other.bookMetaData.driver !is SwordBookDriver) continue
-                val location = other.bookMetaData.location?.let { NetUtil.toPath(it).normalized() } ?: continue
+                val location = other.bookMetaData.location?.let { bookLocationPathOrNull(it) } ?: continue
                 val shared = staged.keys.filter { path ->
                     val candidate = path.normalized().toString().replace('\\', '/').lowercase()
                     val owner = location.toString().replace('\\', '/').lowercase()
@@ -1362,14 +1372,14 @@ class BackupControl(
                 val previous = installed.firstOrNull { it.initials == incoming.initials } ?: continue
                 if (previous.bookMetaData.driver !is SwordBookDriver) continue
                 val metadata = previous.bookMetaData as? SwordBookMetaData ?: continue
-                val oldDir = metadata.location?.let { NetUtil.toPath(it) }?.normalized()
+                val oldDir = metadata.location?.let { bookLocationPathOrNull(it) }
                 // Restrict deletion to a private module directory beneath modules/, not a shared root or symlink.
                 if (oldDir != null && oldDir != dataRoot && oldDir.toString().startsWith("$dataRoot/") &&
                     fileSystem.exists(oldDir) && fileSystem.canonicalize(oldDir) ==
                         (fileSystem.canonicalize(targetDirectory) / oldDir.relativeTo(targetDirectory)).normalized() &&
                     installed.none { other ->
-                        other.initials != previous.initials && other.bookMetaData.location?.let {
-                            val otherDir = NetUtil.toPath(it).normalized()
+                        other.initials != previous.initials && other.bookMetaData.location?.let { loc ->
+                            val otherDir = bookLocationPathOrNull(loc) ?: return@let false
                             otherDir == oldDir || otherDir.toString().startsWith("$oldDir/") ||
                                 oldDir.toString().startsWith("$otherDir/")
                         } == true
