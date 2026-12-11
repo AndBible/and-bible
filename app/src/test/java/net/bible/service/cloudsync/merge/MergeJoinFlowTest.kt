@@ -41,6 +41,7 @@ import net.bible.service.cloudsync.INITIAL_BACKUP_FILENAME
 import net.bible.service.cloudsync.LAST_PATCH_WRITTEN_KEY
 import net.bible.service.cloudsync.LAST_SYNCHRONIZED_KEY
 import net.bible.service.cloudsync.SYNC_DEVICE_FOLDER_FILE_ID_KEY
+import net.bible.service.cloudsync.SYNC_DEVICE_FOLDER_NAME_KEY
 import net.bible.service.cloudsync.SYNC_FOLDER_FILE_ID_KEY
 import net.bible.service.cloudsync.SyncableDatabaseAccessor
 import net.bible.service.cloudsync.SyncableDatabaseDefinition
@@ -245,7 +246,7 @@ class MergeJoinFlowTest {
         assertEquals("no merge temp file is left", emptyList<String>(), mergeTempFiles())
 
         // B's device folder holds a patch with B's rows; A applies it and sees them.
-        val bFolder = mine.getFolders(folder).single { it.name == env.deviceIdentifier }
+        val bFolder = mine.getFolders(folder).single { it.name == config(SYNC_DEVICE_FOLDER_NAME_KEY) }
         val patch = adapterA.listFiles(parentsIds = listOf(bFolder.id)).single { it.name.endsWith(".sqlite3.gz") }
         val local = File.createTempFile("b-patch-", ".sqlite3.gz", CommonUtils.tmpDir).also { files += it }
         adapterA.download(patch.id, okio.FileSystem.SYSTEM.sink(local.toOkioPath()))
@@ -286,7 +287,7 @@ class MergeJoinFlowTest {
         assertEquals("device-A", b.dao.getString(net.bible.service.cloudsync.PATCH_GAP_DEVICES_KEY))
         val shown = cloud.patchGaps.value.getValue(category)
         assertEquals(listOf(net.bible.service.cloudsync.PatchGap("device-A", 1L, listOf(2L))), shown)
-        val bFolder = mine.getFolders(folder).single { it.name == env.deviceIdentifier }
+        val bFolder = mine.getFolders(folder).single { it.name == config(SYNC_DEVICE_FOLDER_NAME_KEY) }
         assertTrue("B uploaded its merged rows", adapterA.listFiles(parentsIds = listOf(bFolder.id)).any { it.name.endsWith(".sqlite3.gz") })
 
         assertTrue(withContext(Dispatchers.IO) { cloud.skipPatchGaps(category, shown) })
