@@ -875,6 +875,7 @@ class BibleView(
         gestureListener.destroy()
         pageTiltScroller.destroy()
         removeJavascriptInterface("androidBridge")
+        removeJavascriptInterface("androidEscape")
     }
 
     private val subscriptions = Subscriptions()

@@ -49,7 +49,7 @@ internal const val READING_ESCAPE_SCRIPT = """
     } catch (e) { return false; }
   }
   window.addEventListener('keydown', function (e) {
-    if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing || e.keyCode === 229) return;
+    if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing || e.keyCode === 229 || e.repeat) return;
     if (editable(e.target)) return;
     try { window.webkit.messageHandlers.readingEscape.postMessage(''); } catch (x) {}
   }, false);

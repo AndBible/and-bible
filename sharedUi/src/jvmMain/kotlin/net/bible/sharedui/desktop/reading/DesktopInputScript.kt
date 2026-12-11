@@ -102,7 +102,7 @@ window.addEventListener('keydown', function (e) {
     /** Bubble-phase Escape: skipped when the page used it (modals, editors), while composing, or in an editable. */
     const val ESCAPE_PART: String = """
 window.addEventListener('keydown', function (e) {
-  if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing || e.keyCode === 229) return;
+  if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing || e.keyCode === 229 || e.repeat) return;
   var d = window.__abDesktop;
   if (d.isEditable(e.target)) return;
   var o = d.flags(e); o.type = 'key'; o.editable = false; d.post(o);

@@ -236,6 +236,11 @@ class DesktopReadingInputImplTest {
         assertEquals(listOf("goto:w1", "back:true", "back:false"), rec.log)
     }
 
+    /** The page script drops auto-repeat keydowns itself (a held Esc is one Back); no JS engine here, so pin the guard. */
+    @Test fun theEscapeScriptIgnoresAutoRepeat() {
+        assertTrue(DesktopInputScript.ESCAPE_PART.contains("e.repeat"))
+    }
+
     @Test fun letterChordsAreDecodedByCodeOnAnyLayout() {
         // Cyrillic layout: key is "д", the physical key is KeyL.
         input.handleMessage("w1", msg("{\"type\":\"key\",\"key\":\"д\",\"code\":\"KeyL\",\"ctrl\":true}"))

@@ -235,6 +235,12 @@ onMounted(() => {
     window.visualViewport?.addEventListener("resize", onViewportResize);
 });
 
+// Esc closes the editor on key-up; marking the key-down used keeps the page from also reporting it as an Esc-Back to
+// the host (focus on the toolbar button would otherwise close Find as well, #4203).
+setupElementEventListener(editorElement, "keydown", e => {
+    if (e.key === "Escape") e.preventDefault();
+})
+
 setupElementEventListener(editorElement, "keyup", e => {
     if (e.key === "Escape") {
         save();
