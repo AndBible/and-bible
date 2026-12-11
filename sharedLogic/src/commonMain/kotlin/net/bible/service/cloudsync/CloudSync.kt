@@ -1351,7 +1351,7 @@ class CloudSync(
             if (existing == null && num > folderWithMeta.loadedCount) {
                 DriveFileWithMeta(it, folderWithMeta.folder.name)
             } else null
-        }.sortedBy { it.file.createdTime }
+        }.let { pending -> patchesInApplyOrder(pending, { it.parentFolderName }, { patchNumber(it.file.name) }, { it.file.createdTime }) }
 
         if(patches.isEmpty()) {
             Log.i(TAG, "No patches, returning")
@@ -1359,10 +1359,14 @@ class CloudSync(
             return@withContext
         }
 
-        for(f in folders.values) {
-            val firstPatch = patches.firstOrNull { it.parentFolderName == f.folder.name } ?: continue
-            if(patchNumber(firstPatch.file.name) > f.loadedCount + 1) {
+        // Each device numbers its patches 1, 2, 3...: its pending numbers must continue its loaded count without a
+        // gap, whatever their file times say (a server copy or restore can change them, #4294). A gap fails before
+        // anything is downloaded; the caller retries with a full listing.
+        for (f in folders.values) {
+            val numbers = patches.filter { it.parentFolderName == f.folder.name }.map { patchNumber(it.file.name) }.distinct()
+            if (numbers.isNotEmpty() && numbers.sorted() != (f.loadedCount + 1..f.loadedCount + numbers.size).toList()) {
                 // We are not in sync; need to load older patches.
+                Log.w(TAG, "Patch gap in ${dbDef.categoryName} from ${f.folder.name}: loaded ${f.loadedCount}, pending ${numbers.sorted()}")
                 throw PatchFilesSkipped()
             }
         }
@@ -1438,4 +1442,21 @@ internal fun shortStableHash(text: String): String {
         h = (h xor (b.toInt() and 0xff)) * 0x01000193
     }
     return h.toUInt().toString(16).padStart(8, '0')
+}
+
+/**
+ * The order in which the pending [patches] are applied: one device's patches in their [number] order, the devices
+ * interleaved by file [time].
+ *
+ * A device's patch builds on its earlier ones (a row it links may come from an earlier patch), so applied out of
+ * number order a child row can meet no parent, be removed by the foreign key clean-up and stay lost, as its log entry
+ * is taken over (#4294). File times are not reliable for that: a server restore or copy can change them. Between
+ * devices the time order stays: each device's patches fill, in number order, the time-sorted slots its own patches
+ * hold. Conflicts are settled by the rows' log entry times; the order decides only ties (the first applied wins) and
+ * whether a parent from another device is already there.
+ */
+internal fun <T> patchesInApplyOrder(patches: List<T>, device: (T) -> String, number: (T) -> Long, time: (T) -> Long): List<T> {
+    val byTime = patches.sortedBy(time)
+    val inNumberOrder = byTime.groupBy(device).mapValues { (_, own) -> own.sortedBy(number).iterator() }
+    return byTime.map { inNumberOrder.getValue(device(it)).next() }
 }
