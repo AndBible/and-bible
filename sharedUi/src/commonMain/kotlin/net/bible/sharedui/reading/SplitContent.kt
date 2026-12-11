@@ -53,7 +53,9 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import net.bible.sharedui.reading.host.LocalReadingTopSafeInset
 import net.bible.sharedcore.window.WindowLayoutState
@@ -137,6 +139,10 @@ private data class ActiveDrag(val index: Int, val weight1: Float, val weight2: F
  *
  * A lambda rather than a single colour because two panes can carry different day/night reader
  * backgrounds.
+ *
+ * [paneRightEdgeScrollbar] says whether each pane's hosted web view draws a pointer-draggable vertical scrollbar along
+ * the pane's physical right edge (desktop; [platformPaneRightEdgeScrollbar] by default). Side by side, the grab strip
+ * that would lie over that edge is then left out so the scrollbar gets the pointer (#4291); see [paneEdgeStrips].
  */
 @Composable
 fun SplitContent(
@@ -150,6 +156,7 @@ fun SplitContent(
     railOverlay: (@Composable BoxScope.() -> Unit)? = null,
     paneBackground: (windowId: String) -> Color? = { null },
     onRailLayoutChanged: (covered: Set<String>, bottom: Set<String>?) -> Unit = { _, _ -> },
+    paneRightEdgeScrollbar: Boolean = platformPaneRightEdgeScrollbar,
 ) {
     val windows = layout.windows.filter { it.isVisible }
     val onLayoutChanged by rememberUpdatedState(onRailLayoutChanged)
@@ -163,6 +170,7 @@ fun SplitContent(
         // to resolve maxWidth/maxHeight through an ambiguous nested-receiver chain.
         val maxWidthPx = with(density) { maxWidth.toPx() }
         val maxHeightPx = with(density) { maxHeight.toPx() }
+        val layoutDirection = LocalLayoutDirection.current
         val isHorizontal = readingWindowIsLandscape(maxWidthPx, maxHeightPx) != layout.reverseSplitMode
         // Visibility is semantic, not the bounds of the surviving collapse/add/restore control.
         // Notify even without a layout pass so hosts replace the document's stale CSS offset.
@@ -207,6 +215,7 @@ fun SplitContent(
                             windows = windows,
                             weights = weights,
                             isHorizontal = isHorizontal,
+                            strips = paneEdgeStrips(isHorizontal, index, windows.lastIndex, layoutDirection, paneRightEdgeScrollbar),
                             paneModifier = paneModifier(paneWeight(index)),
                             weightedExtentPx = { weightedExtentPx },
                             onWindowActivated = onWindowActivated,
@@ -292,6 +301,7 @@ private data class PaneRenderArgs(
     val windows: List<WindowSnapshot>,
     val weights: List<Float>,
     val isHorizontal: Boolean,
+    val strips: PaneEdgeStrips,
     val paneModifier: Modifier,
     val weightedExtentPx: () -> Float,
     val onWindowActivated: (String) -> Unit,
@@ -340,16 +350,13 @@ private fun PaneBody(args: PaneRenderArgs) {
                 CompositionLocalProvider(LocalReadingTopSafeInset provides paneInset) { overlay(box, w.id) }
             } else overlay(box, w.id)
         }
-        if (args.index > 0) DragStrip(
+        if (args.strips.start) DragStrip(
             windows = args.windows, weights = args.weights, index = args.index - 1,
             isHorizontalSplit = args.isHorizontal, atStartEdge = true,
             weightedExtentPx = args.weightedExtentPx,
             onDragChange = args.onDragChange, onSeparatorCommitted = args.onSeparatorCommitted,
         )
-        // Side by side, the END edge of a pane is where its web view draws the vertical scrollbar (#4291): a strip
-        // there takes the pointer first and makes every non-last pane's scrollbar undraggable. The next pane's
-        // START strip plus the painted bar still give the seam a grab area. Stacked panes have no such conflict.
-        if (hasEndEdgeDragStrip(args.isHorizontal, args.index, args.windows.lastIndex)) DragStrip(
+        if (args.strips.end) DragStrip(
             windows = args.windows, weights = args.weights, index = args.index,
             isHorizontalSplit = args.isHorizontal, atStartEdge = false,
             weightedExtentPx = args.weightedExtentPx,
@@ -515,9 +522,36 @@ private fun BoxScope.DragStrip(
     )
 }
 
-/** Whether pane [index] gets a grab strip over its end edge; never side by side, where that edge carries the scrollbar. */
-internal fun hasEndEdgeDragStrip(isHorizontalSplit: Boolean, index: Int, lastIndex: Int): Boolean =
-    !isHorizontalSplit && index < lastIndex
+/** Which of pane's two inner edges get a [DragStrip]: [start] drives the separator before it, [end] the one after. */
+internal data class PaneEdgeStrips(val start: Boolean, val end: Boolean)
+
+/**
+ * The [DragStrip]s of pane [index] (of `0..lastIndex`). Every inner edge gets one, except, side by side with
+ * [rightEdgeScrollbar], the edge on the pane's PHYSICAL right: that is where the desktop web view draws its draggable
+ * scrollbar, and a strip laid over it takes the pointer first (#4291: only the last pane's scrollbar could be dragged).
+ * The physical right edge is the END edge in an LTR layout and the START edge in an RTL one (the `Row` mirrors and
+ * [DragStrip] aligns by start/end). Each seam then keeps one strip, in the pane to its physical right, beside the
+ * painted bar.
+ *
+ * The scrollbar side does not follow the Bible's text direction: BibleView sets `dir` on an inner element, the
+ * document root stays LTR, so CEF puts the viewport scrollbar on the right for an RTL Bible too (checked live with
+ * AraSVD). Should the root ever become RTL, this must take the side per pane.
+ *
+ * Touch platforms ([rightEdgeScrollbar] false) use overlay scrollbars and keep both strips, the full classic grab
+ * area; stacked panes have no side scrollbar under their top/bottom strips.
+ */
+internal fun paneEdgeStrips(
+    isHorizontalSplit: Boolean,
+    index: Int,
+    lastIndex: Int,
+    layoutDirection: LayoutDirection,
+    rightEdgeScrollbar: Boolean,
+): PaneEdgeStrips {
+    val start = index > 0
+    val end = index < lastIndex
+    if (!isHorizontalSplit || !rightEdgeScrollbar) return PaneEdgeStrips(start, end)
+    return if (layoutDirection == LayoutDirection.Ltr) PaneEdgeStrips(start, end = false) else PaneEdgeStrips(start = false, end)
+}
 
 /**
  * The top safe-area [inset] a pane's overlay must clear: only the first pane of a stacked split touches the screen's top

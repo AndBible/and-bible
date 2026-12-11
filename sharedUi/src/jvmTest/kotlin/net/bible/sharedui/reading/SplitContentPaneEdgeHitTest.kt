@@ -2,25 +2,36 @@ package net.bible.sharedui.reading
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performMouseInput
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import net.bible.sharedcore.window.WindowLayoutState
 import net.bible.sharedcore.window.WindowSnapshot
 import net.bible.sharedcore.window.WindowStateValue
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * #4291: on desktop only the rightmost window's scrollbar could be dragged. Every non-last pane of a side-by-side split
- * had a transparent separator grab strip laid over its END edge, exactly where the hosted web view draws its vertical
- * scrollbar, so the strip took the pointer before the web view.
+ * #4291: on desktop only the rightmost window's scrollbar could be dragged. A transparent separator grab strip
+ * ([DragStrip]) laid over a pane's edge takes the pointer before the hosted web view, and the desktop (CEF) web view
+ * draws its pointer-draggable vertical scrollbar along the pane's PHYSICAL right edge -- also for an RTL Bible, because
+ * BibleView puts `dir` on an inner element and the document root stays LTR (verified live, see the #4291 status note).
+ *
+ * These tests pin the placement rule: with such a scrollbar the strip on a pane's physical right edge is dropped
+ * (whichever logical edge that is in the current UI layout direction), every seam keeps one strip on its other side,
+ * and touch platforms (overlay scrollbars) and stacked splits keep both strips.
  */
 @OptIn(ExperimentalTestApi::class)
 class SplitContentPaneEdgeHitTest {
@@ -29,34 +40,134 @@ class SplitContentPaneEdgeHitTest {
         isPinMode = true, isSynchronised = false, syncGroup = 0, isLinksWindow = false,
     )
 
-    @Test fun scrollbarColumnOfANonLastSideBySidePaneReceivesThePointer() = runComposeUiTest {
-        val downs = mutableListOf<Offset>()
+    private class Recorder {
+        /** Window ids whose pane CONTENT (the web view stand-in) saw a press. */
+        val contentPresses = mutableListOf<String>()
+        val commits = mutableListOf<Pair<String, String>>()
+    }
+
+    private fun ComposeUiTest.split(
+        recorder: Recorder,
+        rightEdgeScrollbar: Boolean,
+        direction: LayoutDirection = LayoutDirection.Ltr,
+        stacked: Boolean = false,
+    ) {
         setContent {
-            Box(Modifier.testTag("host").fillMaxSize()) {
-                SplitContent(
-                    layout = WindowLayoutState(listOf(window("a"), window("b"), window("c")), "a", null, false, true),
-                    onWindowActivated = {}, onSeparatorCommitted = { _, _, _, _ -> },
-                    pane = { id ->
-                        Box(Modifier.testTag(id).fillMaxSize().pointerInput(id) {
-                            awaitPointerEventScope {
-                                while (true) {
-                                    val e = awaitPointerEvent()
-                                    if (e.changes.any { it.pressed }) downs += e.changes.first().position
+            CompositionLocalProvider(LocalLayoutDirection provides direction) {
+                Box(Modifier.fillMaxSize()) {
+                    SplitContent(
+                        layout = WindowLayoutState(listOf(window("a"), window("b"), window("c")), "a", null, stacked, true),
+                        onWindowActivated = {},
+                        onSeparatorCommitted = { id1, _, id2, _ -> recorder.commits += id1 to id2 },
+                        pane = { id ->
+                            Box(Modifier.testTag(id).fillMaxSize().pointerInput(id) {
+                                awaitPointerEventScope {
+                                    while (true) {
+                                        val e = awaitPointerEvent()
+                                        if (e.changes.any { it.pressed }) recorder.contentPresses += id
+                                    }
                                 }
-                            }
-                        })
-                    },
-                )
+                            })
+                        },
+                        paneRightEdgeScrollbar = rightEdgeScrollbar,
+                    )
+                }
             }
         }
         waitForIdle()
-        // The web view's scrollbar is the rightmost ~8px of the pane; press 4dp inside the pane's right edge.
-        onNodeWithTag("a").performMouseInput {
+    }
+
+    /** Press (mouse) 4dp inside pane [id]'s physical right edge, where the desktop web view draws its scrollbar. */
+    private fun ComposeUiTest.pressRightEdge(id: String) {
+        onNodeWithTag(id).performMouseInput {
             moveTo(Offset(width - 4.dp.toPx(), height / 2f))
             press()
             release()
         }
         waitForIdle()
-        assertTrue(downs.isNotEmpty(), "a press on the right-edge scrollbar column of a non-last pane must reach the pane content")
+    }
+
+    /** Mouse-drag 60dp sideways from 4dp inside pane [id]'s physical left (or right) edge. */
+    private fun ComposeUiTest.mouseDragFromEdge(id: String, left: Boolean) {
+        onNodeWithTag(id).performMouseInput {
+            moveTo(Offset(if (left) 4.dp.toPx() else width - 4.dp.toPx(), height / 2f))
+            press()
+            repeat(6) { moveBy(Offset(10.dp.toPx(), 0f)) }
+            release()
+        }
+        waitForIdle()
+    }
+
+    @Test fun desktopLtrScrollbarColumnOfEveryPaneReceivesThePointer() = runComposeUiTest {
+        val r = Recorder()
+        split(r, rightEdgeScrollbar = true)
+        listOf("a", "b", "c").forEach { pressRightEdge(it) }
+        assertEquals(listOf("a", "b", "c"), r.contentPresses.distinct(), "every pane's right-edge scrollbar column must reach its web view")
+    }
+
+    @Test fun desktopLtrSeamStillDraggableFromTheNextPanesLeftEdge() = runComposeUiTest {
+        val r = Recorder()
+        split(r, rightEdgeScrollbar = true)
+        mouseDragFromEdge("b", left = true)
+        mouseDragFromEdge("c", left = true)
+        assertEquals(listOf("a" to "b", "b" to "c"), r.commits, "each seam keeps a grab strip in the pane to its right")
+    }
+
+    /** RTL UI: the Row lays a (index 0) out physically rightmost, so a pane's START edge is its physical right. */
+    @Test fun desktopRtlUiScrollbarColumnOfEveryPaneReceivesThePointer() = runComposeUiTest {
+        val r = Recorder()
+        split(r, rightEdgeScrollbar = true, direction = LayoutDirection.Rtl)
+        listOf("a", "b", "c").forEach { pressRightEdge(it) }
+        assertEquals(listOf("a", "b", "c"), r.contentPresses.distinct(), "the strip must avoid the PHYSICAL right edge in an RTL UI")
+    }
+
+    @Test fun desktopRtlUiSeamStillDraggableFromThePhysicallyLeftPane() = runComposeUiTest {
+        val r = Recorder()
+        split(r, rightEdgeScrollbar = true, direction = LayoutDirection.Rtl)
+        // Physically: c | b | a. The seam a|b is grabbed from a's physical left edge, b|c from b's.
+        mouseDragFromEdge("a", left = true)
+        mouseDragFromEdge("b", left = true)
+        assertEquals(listOf("a" to "b", "b" to "c"), r.commits)
+    }
+
+    /** Touch web views use overlay scrollbars: the seam keeps its full grab area, a strip on BOTH sides. */
+    @Test fun touchKeepsTheStripOnBothSidesOfTheSeam() = runComposeUiTest {
+        val r = Recorder()
+        split(r, rightEdgeScrollbar = false)
+        onNodeWithTag("a").performTouchInput {
+            down(Offset(width - 4.dp.toPx(), height / 2f))
+            repeat(6) { moveBy(Offset(-10.dp.toPx(), 0f)) }
+            up()
+        }
+        waitForIdle()
+        onNodeWithTag("b").performTouchInput {
+            down(Offset(4.dp.toPx(), height / 2f))
+            repeat(6) { moveBy(Offset(10.dp.toPx(), 0f)) }
+            up()
+        }
+        waitForIdle()
+        assertEquals(listOf("a" to "b", "a" to "b"), r.commits, "both the end strip of a and the start strip of b drag seam a|b")
+        assertTrue(r.contentPresses.isEmpty(), "a strip takes the press before the pane content")
+    }
+
+    /** Stacked panes have no side scrollbar conflict: both the bottom strip of a and the top strip of b stay. */
+    @Test fun stackedSplitKeepsBothStripsOnDesktop() = runComposeUiTest {
+        val r = Recorder()
+        split(r, rightEdgeScrollbar = true, stacked = true)
+        onNodeWithTag("a").performMouseInput {
+            moveTo(Offset(width / 2f, height - 4.dp.toPx()))
+            press()
+            repeat(4) { moveBy(Offset(0f, -10.dp.toPx())) }
+            release()
+        }
+        waitForIdle()
+        onNodeWithTag("b").performMouseInput {
+            moveTo(Offset(width / 2f, 4.dp.toPx()))
+            press()
+            repeat(4) { moveBy(Offset(0f, 10.dp.toPx())) }
+            release()
+        }
+        waitForIdle()
+        assertEquals(listOf("a" to "b", "a" to "b"), r.commits)
     }
 }
