@@ -12,6 +12,7 @@ import net.bible.sharedcore.webdav.WebDavClient
 import net.bible.sharedcore.webdav.createWebDavHttpClient
 import okio.FileSystem
 import okio.IOException
+import okio.Path.Companion.toPath
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
