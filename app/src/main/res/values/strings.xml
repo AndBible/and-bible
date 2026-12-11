@@ -2604,6 +2604,12 @@
     <string name="cloud_join_replace">Replace and sync</string>
     <string name="sign_in_failed_lead">Could not sign in to the sync service.</string>
     <string name="sync_too_old_lead">This app is too old to sync %s.</string>
+    <string name="sync_patch_gap">Sync of %s is incomplete: changes from another device are missing on the server. That device’s later changes wait on this device; everything else still syncs. To go on without the missing changes, open the sync settings.</string>
+    <string name="sync_patch_gap_row_title">Missing changes: %s</string>
+    <string name="sync_patch_gap_row_summary">Changes from another device are missing on the server, so its later changes wait. Tap to skip the missing changes on this device.</string>
+    <string name="sync_skip_gap_lead">Skip the missing changes in “%s”?</string>
+    <string name="sync_skip_gap_detail">The missing changes from that device will never arrive on this device, and its later changes that depend on them may be dropped. This affects only this device: each of your other devices must decide for itself.</string>
+    <string name="sync_skip_gap_confirm">Skip</string>
     <string name="sync_too_old_detail">The cloud data uses a newer version than this app supports. Sync for it is turned off for now; update the app to turn it on again.</string>
     <string name="backup_replace_lead">Replace your %s with the backup?</string>
     <string name="backup_replace_detail">What is on this device now is overwritten and cannot be recovered.</string>

@@ -209,6 +209,7 @@ internal class StubCoreStrings : CoreStrings {
     override val signInFailedLead = "signInFailedLead"
     override fun syncTooOldLead(contents: String): String = "syncTooOldLead ${contents}"
     override val syncTooOldDetail = "syncTooOldDetail"
+    override fun syncPatchGap(contents: String): String = "syncPatchGap ${contents}"
     override fun backupReplaceLead(contents: String): String = "backupReplaceLead ${contents}"
     override val backupReplaceDetail = "backupReplaceDetail"
     override fun resetDatabaseLead(name: String): String = "resetDatabaseLead ${name}"

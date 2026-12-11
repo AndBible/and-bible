@@ -133,6 +133,8 @@ class SyncSettingsServiceImpl(
         )
         watcher.coroutineContext[Job]?.invokeOnCompletion { handles.forEach { it.dispose() } }
         watcher.launch { queuedJoins.drop(1).collect { refresh() } }
+        // A patch gap found or closed by a pass (also a background one) shows or hides its skip row.
+        watcher.launch { cloudSync.patchGaps.drop(1).collect { refresh() } }
         progressTracker?.let { tracker ->
             scope.launchSettings { tracker.state.collect { _snapshot.update { it.copy(documentTransferSummary = transferSummary()) } } }
         }
@@ -211,6 +213,13 @@ class SyncSettingsServiceImpl(
             certificateVisible = certPin != null,
             certificateEnabled = !signedIn,
             certificateSummary = certPin?.let { formatFingerprint(it.sha256).take(23) + "…" } ?: "",
+            patchGaps = if (!available) emptyMap() else {
+                val held = cloudSync.patchGaps.value
+                SyncCategoryKeys.DISPLAY.mapNotNull { key ->
+                    val cat = SyncableDatabaseDefinition.nameToCategory[key.removePrefix("sync_enable_").uppercase()]!!
+                    held[cat]?.takeIf { categories.enabled(cat) }?.let { key to it }
+                }.toMap()
+            },
         )
     }
 
@@ -412,6 +421,14 @@ class SyncSettingsServiceImpl(
 
     override suspend fun resetSync() {
         cloudSync.signOut()
+    }
+
+    override suspend fun skipPatchGap(categoryKey: String, shown: Any) {
+        val category = SyncableDatabaseDefinition.nameToCategory[categoryKey.removePrefix("sync_enable_").uppercase()] ?: return
+        @Suppress("UNCHECKED_CAST")
+        val gaps = (shown as? List<*>)?.filterIsInstance<net.bible.service.cloudsync.PatchGap>() ?: return
+        // The applied patches reach the open views through the same listeners as in any pass.
+        cloudSync.skipPatchGaps(category, gaps)
     }
 
     override fun formatEnableDocumentsMessage(summary: DocSyncSummaryData): String {

@@ -174,6 +174,19 @@ class SyncSettingsGoldenTest {
         captureMatrix("SyncSettings", "checkingCloud", heightDp = 2400,
             content = screen(pendingState().copy(dialog = SyncDialog.CheckingCloud)))
 
+    /** #4294 follow-up: a category held back by another device's missing patches, with its skip row. */
+    private fun patchGapState(configure: (SyncSettingsController) -> Unit = {}) =
+        uiStateFor(snap(signedIn = true).copy(patchGaps = mapOf("sync_enable_workspaces" to Unit)), configure)
+
+    @Test fun patchGap() =
+        captureMatrix("SyncSettings", "patchGap", heightDp = 2400, content = screen(patchGapState()))
+
+    @Test fun skipPatchGap_dialog() {
+        val content = screen(patchGapState { it.onNavigate(net.bible.sharedcore.settings.PATCH_GAP_ROW_PREFIX + "sync_enable_workspaces") })
+        captureMatrix("SyncSettings", "skipPatchGap", heightDp = 2400, content = content)
+        MONO_MODES.forEach { captureGolden("SyncSettings", "skipPatchGap", it, heightDp = 2400, content = content) }
+    }
+
     @Test fun signedout_matrix() =
         captureMatrix("SyncSettings", "signedout", heightDp = 2400, content = screen(uiStateFor(snap(signedIn = false))))
 
