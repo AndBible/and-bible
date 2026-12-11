@@ -44,6 +44,7 @@ import net.bible.sharedcore.platform.CoreStrings
 import net.bible.sharedcore.platform.AppEnvironment
 import okio.Path
 import okio.Path.Companion.toPath
+import org.crosswire.common.util.NetUtil
 import okio.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -167,7 +168,7 @@ class EpubBackend(private val createState: () -> EpubBackendState, metadata: Swo
     suspend fun totalCharacters() = state.totalCharacters()
 }
 
-private fun epubDirOf(sbmd: SwordBookMetaData): Path = sbmd.location!!.getPath()!!.toPath()
+private fun epubDirOf(sbmd: SwordBookMetaData): Path = NetUtil.toPath(sbmd.location!!)
 
 val epubBookType = object: BookType("EpubBook", BookCategory.GENERAL_BOOK, KeyType.TREE) {
     override fun getBook(sbmd: SwordBookMetaData, backend: Backend<*>): Book =

@@ -1329,7 +1329,7 @@ class BackupControl(
             // its files while leaving that owner's conf discoverable.
             for (other in installed) {
                 if (other.initials in incomingInitials || other.bookMetaData.driver !is SwordBookDriver) continue
-                val location = other.bookMetaData.location?.getPath()?.let { it.toPath().normalized() } ?: continue
+                val location = other.bookMetaData.location?.let { NetUtil.toPath(it).normalized() } ?: continue
                 val shared = staged.keys.filter { path ->
                     val candidate = path.normalized().toString().replace('\\', '/').lowercase()
                     val owner = location.toString().replace('\\', '/').lowercase()
@@ -1362,14 +1362,14 @@ class BackupControl(
                 val previous = installed.firstOrNull { it.initials == incoming.initials } ?: continue
                 if (previous.bookMetaData.driver !is SwordBookDriver) continue
                 val metadata = previous.bookMetaData as? SwordBookMetaData ?: continue
-                val oldDir = metadata.location?.getPath()?.let { it.toPath() }?.normalized()
+                val oldDir = metadata.location?.let { NetUtil.toPath(it) }?.normalized()
                 // Restrict deletion to a private module directory beneath modules/, not a shared root or symlink.
                 if (oldDir != null && oldDir != dataRoot && oldDir.toString().startsWith("$dataRoot/") &&
                     fileSystem.exists(oldDir) && fileSystem.canonicalize(oldDir) ==
                         (fileSystem.canonicalize(targetDirectory) / oldDir.relativeTo(targetDirectory)).normalized() &&
                     installed.none { other ->
-                        other.initials != previous.initials && other.bookMetaData.location?.getPath()?.let {
-                            val otherDir = it.toPath().normalized()
+                        other.initials != previous.initials && other.bookMetaData.location?.let {
+                            val otherDir = NetUtil.toPath(it).normalized()
                             otherDir == oldDir || otherDir.toString().startsWith("$oldDir/") ||
                                 oldDir.toString().startsWith("$otherDir/")
                         } == true

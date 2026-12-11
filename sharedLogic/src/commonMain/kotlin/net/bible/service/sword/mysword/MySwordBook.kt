@@ -49,6 +49,7 @@ import org.crosswire.jsword.passage.Key
 import org.crosswire.jsword.passage.KeyUtil
 import okio.IOException
 import okio.Path.Companion.toPath
+import org.crosswire.common.util.NetUtil
 import okio.FileSystem
 import net.bible.service.sword.epub.child
 import okio.Path
@@ -375,7 +376,7 @@ val mySwordBible = object: BookType("MySwordBible", BookCategory.BIBLE, KeyType.
     }
 
     override fun getBackend(sbmd: SwordBookMetaData): Backend<*> {
-        val file = sbmd.location!!.getPath()!!.toPath().child("module.mybible")
+        val file = NetUtil.toPath(sbmd.location!!).child("module.mybible")
         val state = SqliteVerseBackendState(file, sbmd)
         return SqliteBackend(state, sbmd)
     }
@@ -387,7 +388,7 @@ val mySwordCommentary = object: BookType("MySwordCommentary", BookCategory.COMME
     }
 
     override fun getBackend(sbmd: SwordBookMetaData): Backend<*> {
-        val file = sbmd.location!!.getPath()!!.toPath().child("module.mybible")
+        val file = NetUtil.toPath(sbmd.location!!).child("module.mybible")
         val state = SqliteVerseBackendState(file, sbmd)
         return SqliteBackend(state, sbmd)
     }
@@ -399,7 +400,7 @@ val mySwordDictionary = object: BookType("MySwordDictionary", BookCategory.DICTI
     }
 
     override fun getBackend(sbmd: SwordBookMetaData): Backend<*> {
-        val file = sbmd.location!!.getPath()!!.toPath().child("module.mybible")
+        val file = NetUtil.toPath(sbmd.location!!).child("module.mybible")
         val state = SqliteVerseBackendState(file, sbmd)
         return SqliteBackend(state, sbmd)
     }
