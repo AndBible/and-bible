@@ -51,8 +51,13 @@ class WebDavCloudAdapterReconnectTest {
         return adapter
     }
 
-    private suspend fun operations(adapter: WebDavCloudAdapter): List<Pair<String, suspend () -> Unit>> {
-        val tmp = FileSystem.SYSTEM_TEMPORARY_DIRECTORY / "webdav-reconnect-test.bin"
+    /** Runs [block] with a unique temp file that is always deleted afterwards. */
+    private suspend fun withTempFile(block: suspend (okio.Path) -> Unit) {
+        val tmp = java.nio.file.Files.createTempFile("webdav-reconnect-test", ".bin").toString().toPath()
+        try { block(tmp) } finally { FileSystem.SYSTEM.delete(tmp) }
+    }
+
+    private suspend fun operations(adapter: WebDavCloudAdapter, tmp: okio.Path): List<Pair<String, suspend () -> Unit>> {
         FileSystem.SYSTEM.write(tmp) { writeUtf8("x") }
         return listOf(
             "get" to { adapter.get("docs/a"); Unit },
@@ -66,21 +71,23 @@ class WebDavCloudAdapterReconnectTest {
     }
 
     @Test fun a401AfterSignInIsAReconnectFailureInEveryOperation() = runBlocking {
-        for (status in listOf(HttpStatusCode.Unauthorized, HttpStatusCode.Forbidden)) {
-            val adapter = signedInAdapter { status }
-            for ((name, op) in operations(adapter)) {
-                val e = assertFailsWith<CloudSyncUserFacingException>("$name with $status") { op() }
-                assertTrue(e.requiresReconnect, "$name with $status")
+        withTempFile { tmp ->
+            for (status in listOf(HttpStatusCode.Unauthorized, HttpStatusCode.Forbidden)) {
+                val adapter = signedInAdapter { status }
+                for ((name, op) in operations(adapter, tmp)) {
+                    val e = assertFailsWith<CloudSyncUserFacingException>("$name with $status") { op() }
+                    assertTrue(e.requiresReconnect, "$name with $status")
+                }
             }
         }
-        FileSystem.SYSTEM.delete(FileSystem.SYSTEM_TEMPORARY_DIRECTORY / "webdav-reconnect-test.bin")
     }
 
     @Test fun aServerErrorStaysAnIoException() = runBlocking {
         val adapter = signedInAdapter { HttpStatusCode.ServiceUnavailable }
-        for ((name, op) in operations(adapter)) {
-            assertFailsWith<IOException>(name) { op() }
+        withTempFile { tmp ->
+            for ((name, op) in operations(adapter, tmp)) {
+                assertFailsWith<IOException>(name) { op() }
+            }
         }
-        FileSystem.SYSTEM.delete(FileSystem.SYSTEM_TEMPORARY_DIRECTORY / "webdav-reconnect-test.bin")
     }
 }
