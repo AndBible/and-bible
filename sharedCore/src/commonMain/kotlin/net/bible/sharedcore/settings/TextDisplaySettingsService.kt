@@ -61,6 +61,12 @@ data class TextSettingRow(
      * for all three text-option surfaces (A/B batch 3, F4).
      */
     val iconKey: String? = null,
+    /**
+     * Workspace scope only: the active window has its own value for this setting, so a change made
+     * here does not show in that window (#4296). The editors tell the user so and offer
+     * [TextDisplaySettingsService.useWorkspaceValueInActiveWindow]. Always false for other scopes.
+     */
+    val overriddenInActiveWindow: Boolean = false,
 )
 
 /** The full text-display-settings screen state for a given [scope]. */
@@ -98,6 +104,13 @@ interface TextDisplaySettingsService {
     fun setValue(scope: SettingsScope, type: TextSettingType, value: TextSettingValue)
     fun revert(scope: SettingsScope, type: TextSettingType)
     fun reset(scope: SettingsScope)
+
+    /**
+     * Drops the active window's own value for [type], so that window follows the workspace value of
+     * [scope] again (#4296). Only acts on a [SettingsScope.Workspace] of the live workspace; a no-op
+     * otherwise.
+     */
+    fun useWorkspaceValueInActiveWindow(scope: SettingsScope, type: TextSettingType) {}
 
     // Colours + background image (day/night carried as `night: Boolean`, colours as non-null ARGB `Int`).
     fun loadColors(scope: SettingsScope): ColorsSnapshot

@@ -521,15 +521,18 @@ internal fun badgeLabel(
     key: String,
     inheritedFromWorkspace: String,
     inheritedFromGlobal: String,
-): String? = runCatching { TextSettingType.valueOf(key) }.getOrNull()
-    ?.let { state.rows[it]?.inheritedFrom }
-    ?.let {
-        when (it) {
-            InheritedFrom.WORKSPACE -> inheritedFromWorkspace
-            InheritedFrom.GLOBAL -> inheritedFromGlobal
-            InheritedFrom.NONE -> null
-        }
+    /** Added when the active window has its own value of this workspace setting (#4296). */
+    windowOverride: String? = null,
+): String? {
+    val row = runCatching { TextSettingType.valueOf(key) }.getOrNull()?.let { state.rows[it] } ?: return null
+    val inherited = when (row.inheritedFrom) {
+        InheritedFrom.WORKSPACE -> inheritedFromWorkspace
+        InheritedFrom.GLOBAL -> inheritedFromGlobal
+        InheritedFrom.NONE -> null
     }
+    val own = windowOverride?.takeIf { row.overriddenInActiveWindow }
+    return listOfNotNull(inherited, own).joinToString(" · ").ifEmpty { null }
+}
 
 /**
  * The visit's state for [args], built once per visit and held by the HOST.
@@ -820,12 +823,13 @@ fun NavGraphBuilder.workspaceNavGraph(navController: NavHostController, deps: Wo
             val state by controller.state.collectAsState()
             val query by nav.searchQuery.collectAsState()
             val searchModeActive by nav.searchMode.active.collectAsState()
+            val labels = d.screenLabels()
 
             TextDisplaySettingsScreen(
                 state = state,
-                dialogLabels = d.screenLabels(),
+                dialogLabels = labels,
                 badgeFor = { key ->
-                    badgeLabel(state, key, d.inheritedFromWorkspace, d.inheritedFromGlobal)
+                    badgeLabel(state, key, d.inheritedFromWorkspace, d.inheritedFromGlobal, labels.windowOverrideBadge)
                 },
                 onUp = { back() },
                 onSwitch = controller::onSwitch,
@@ -840,6 +844,7 @@ fun NavGraphBuilder.workspaceNavGraph(navController: NavHostController, deps: Wo
                 onSearchQueryChange = { nav.searchQuery.value = it },
                 onOpenSearch = nav.searchMode::open,
                 onCloseSearch = nav.searchMode::close,
+                onUseWorkspaceValueInActiveWindow = controller::onUseWorkspaceValueInActiveWindow,
             )
         }
     }

@@ -45,6 +45,7 @@ import net.bible.sharedui.reading.host.ReadingHostState
 import net.bible.sharedui.settings.ColorSettingsEditorSheet
 import net.bible.sharedui.settings.GenericSettingsEditorSheet
 import net.bible.sharedui.settings.TextSettingRowEditorSheet
+import net.bible.sharedui.settings.WindowOverrideNote
 import net.bible.sharedui.strings.Strings
 
 /**
@@ -146,6 +147,12 @@ internal class TextSettingsEditorState(
                         // Text inputs and multi-selects never occur among text-display settings.
                         onTextInput = { _, _ -> },
                         onMultiSelectChange = { _, _ -> },
+                        header = if (state.rows[TextSettingType.valueOf(page.key)]?.overriddenInActiveWindow == true) {
+                            {
+                                WindowOverrideNote(screenLabels.windowOverrideNote, screenLabels.useInWindowLabel,
+                                    onAction = { controller.onUseWorkspaceValueInActiveWindow(page.key); onReady() })
+                            }
+                        } else null,
                     )
                 } else {
                     TextSettingRowEditorSheet(
@@ -158,6 +165,7 @@ internal class TextSettingsEditorState(
                         onPop = { editor.pop() },
                         onClose = { editor.close() },
                         fontSizeMultiplierPercent = state.fontSizeMultiplierPercent,
+                        onUseInWindow = { key -> controller.onUseWorkspaceValueInActiveWindow(key); onReady() },
                     )
                 }
             }

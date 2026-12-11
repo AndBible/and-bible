@@ -17,6 +17,7 @@
 
 package net.bible.sharedui.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -52,6 +53,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
@@ -116,6 +119,7 @@ fun AbSwitchRow(
     onLongClick: (() -> Unit)? = null,
     iconKey: String? = null,
     badge: String? = null,
+    onBadgeClick: (() -> Unit)? = null,
     leadingIcon: (@Composable () -> Unit)? = null,
 ) {
     val mono = LocalDisplayColorMode.current.isInkBase
@@ -160,7 +164,7 @@ fun AbSwitchRow(
                 // measurement, so it can never cover the summary or the switch.
                 if (badge != null) {
                     Spacer(Modifier.height(2.dp))
-                    SettingsRowBadgeChip(badge)
+                    SettingsRowBadgeChip(badge, onClick = onBadgeClick)
                 }
                 if (summary != null) {
                     Text(summary, style = MaterialTheme.typography.bodySmall, color = if (mono && !enabled) disabled else MaterialTheme.colorScheme.onSurfaceVariant)
@@ -228,6 +232,7 @@ fun AbSettingsRow(
     trailing: @Composable (() -> Unit)? = null,
     onLongClick: (() -> Unit)? = null,
     badge: String? = null,
+    onBadgeClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
     summaryMaxLines: Int = 1,
 ) {
@@ -268,7 +273,7 @@ fun AbSettingsRow(
                 // measurement, so it can never cover the summary or any trailing content.
                 if (badge != null) {
                     Spacer(Modifier.height(2.dp))
-                    SettingsRowBadgeChip(badge)
+                    SettingsRowBadgeChip(badge, onClick = onBadgeClick)
                 }
                 if (summary != null) {
                     Text(
@@ -303,18 +308,29 @@ private const val DISABLED_ALPHA = 0.38f
  * `Column`, so it needs to be visible to both files without being a public API.
  */
 @Composable
-internal fun SettingsRowBadgeChip(text: String, modifier: Modifier = Modifier) {
-    Surface(
-        modifier = modifier,
-        shape = RoundedCornerShape(50),
-        color = MaterialTheme.colorScheme.secondaryContainer,
-        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-    ) {
+internal fun SettingsRowBadgeChip(text: String, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) {
+    val shape = RoundedCornerShape(50)
+    val colors = MaterialTheme.colorScheme
+    val label: @Composable () -> Unit = {
         Text(
             text = text,
             style = MaterialTheme.typography.labelSmall,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+            modifier = Modifier.padding(horizontal = if (onClick == null) 8.dp else 12.dp, vertical = if (onClick == null) 2.dp else 6.dp),
         )
+    }
+    if (onClick == null) {
+        Surface(modifier = modifier, shape = shape, color = colors.secondaryContainer, contentColor = colors.onSecondaryContainer) { label() }
+    } else {
+        // A tappable chip (the window-override hint, #4296): outlined so it reads as a button, and
+        // exposed as one to accessibility services. Theme colours only, so it stays grey in monochrome.
+        Surface(
+            onClick = onClick,
+            modifier = modifier.semantics { role = Role.Button },
+            shape = shape,
+            color = colors.secondaryContainer,
+            contentColor = colors.onSecondaryContainer,
+            border = BorderStroke(1.dp, colors.outline),
+        ) { label() }
     }
 }
 

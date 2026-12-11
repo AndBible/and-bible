@@ -183,12 +183,14 @@ class TextDisplaySettingsServiceImpl(
 
     override fun loadText(scope: SettingsScope): TextSettingsSnapshot {
         val bundle = bundleFor(scope)
+        val windowOverrides = activeWindowOverrides(scope)
         val rows = TextSettingType.entries.associateWith { t ->
             val classic = t.toClassic()
             val item = prefItems.item(bundle, classic)
             TextSettingRow(
                 t, valueFor(t, item), InheritedFrom(bundle.inheritedFrom(classic)), item.enabled, item.visible,
                 iconKey = iconKeyFor(item),
+                overriddenInActiveWindow = classic in windowOverrides,
             )
         }
         return TextSettingsSnapshot(
@@ -198,6 +200,36 @@ class TextDisplaySettingsServiceImpl(
             showGlobalLink = scope !is SettingsScope.Global,
             fontSizeMultiplierPercent = koin.getOrNull<net.bible.sharedcore.platform.AppSettings>()?.getInt("font_size_multiplier", 100) ?: 100,
         )
+    }
+
+    /**
+     * The settings for which the active window has its own value (#4296): a workspace-level edit of these
+     * never shows in that window, even when the window's value happens to equal the inherited one today.
+     * Empty for every scope but the live (non-detached) workspace, where "the active window" means nothing.
+     */
+    private fun activeWindowOverrides(scope: SettingsScope): Set<TextDisplaySettings.Types> {
+        if (!isLiveWorkspace(scope)) return emptySet()
+        val own = repo.activeWindow.pageManager.textDisplaySettings
+        return TextDisplaySettings.Types.entries.filterTo(mutableSetOf()) { type ->
+            when (val v = own.getValue(type)) {
+                null -> false
+                // An all-null margin pins nothing: every field still follows the workspace.
+                is WorkspaceEntities.MarginSize -> v.marginLeft != null || v.marginRight != null || v.maxWidth != null
+                else -> true
+            }
+        }
+    }
+
+    /** True when [scope] is the workspace this service's live repository holds (not a detached edit of another one). */
+    private fun isLiveWorkspace(scope: SettingsScope): Boolean =
+        scope is SettingsScope.Workspace && detachedFor(scope) == null && scope.workspaceId == repo.id.toString()
+
+    override fun useWorkspaceValueInActiveWindow(scope: SettingsScope, type: TextSettingType) {
+        if (!isLiveWorkspace(scope)) return
+        val window = repo.activeWindow
+        window.pageManager.textDisplaySettings.setNonSpecific(type.toClassic())
+        window.bibleView?.updateTextDisplaySettings()
+        repo.saveIntoDb(false)
     }
 
     /**

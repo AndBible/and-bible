@@ -228,6 +228,7 @@ fun AbSettingsContent(
             RenderSettingsItem(
                 item = item,
                 badge = LocalSettingsRowBadge.current(item.key),
+                onBadgeClick = LocalSettingsRowBadgeClick.current(item.key),
                 onSwitch = onSwitch,
                 onNavigate = onNavigate,
                 onSliderChange = onSliderChange,
@@ -271,6 +272,7 @@ fun AbSettingsContent(
 private fun RenderSettingsItem(
     item: SettingsItem,
     badge: String?,
+    onBadgeClick: (() -> Unit)?,
     onSwitch: (String, Boolean) -> Unit,
     onNavigate: (String) -> Unit,
     onSliderChange: (String, Int) -> Unit,
@@ -292,6 +294,7 @@ private fun RenderSettingsItem(
             onLongClick = onLongPress?.let { press -> { press(item.key) } },
             iconKey = item.iconKey,
             badge = badge,
+            onBadgeClick = onBadgeClick,
             modifier = rowModifier,
         )
 
@@ -306,6 +309,7 @@ private fun RenderSettingsItem(
                 iconKey = item.iconKey,
                 onLongClick = onLongPress?.let { press -> { press(item.key) } },
                 badge = badge,
+                onBadgeClick = onBadgeClick,
                 modifier = rowModifier,
                 summaryMaxLines = item.summaryMaxLines,
             )
@@ -326,6 +330,7 @@ private fun RenderSettingsItem(
             iconKey = item.iconKey,
             onLongClick = onLongPress?.let { press -> { press(item.key) } },
             badge = badge,
+            onBadgeClick = onBadgeClick,
             modifier = rowModifier,
         )
 
@@ -351,6 +356,7 @@ private fun RenderSettingsItem(
             iconKey = item.iconKey,
             onLongClick = onLongPress?.let { press -> { press(item.key) } },
             badge = badge,
+            onBadgeClick = onBadgeClick,
             modifier = rowModifier,
         )
 
@@ -368,6 +374,7 @@ private fun RenderSettingsItem(
             },
             onLongClick = onLongPress?.let { press -> { press(item.key) } },
             badge = badge,
+            onBadgeClick = onBadgeClick,
             modifier = rowModifier,
         )
 

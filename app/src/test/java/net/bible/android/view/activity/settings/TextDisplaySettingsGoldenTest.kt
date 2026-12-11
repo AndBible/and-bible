@@ -41,6 +41,7 @@ import net.bible.sharedcore.settings.TextSettingsSnapshot
 import net.bible.sharedui.settings.MarginContent
 import net.bible.sharedui.settings.NumericSliderContent
 import net.bible.sharedui.settings.TextDisplaySettingsScreen
+import net.bible.sharedui.settings.WindowOverrideNote
 import net.bible.sharedui.settings.TextDisplaySettingsScreenLabels
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -96,7 +97,8 @@ class TextDisplaySettingsGoldenTest {
         enabled: Boolean = true,
         visible: Boolean = true,
         iconKey: String? = classicIconKeyFor(t),
-    ) = TextSettingRow(t, v, inh, enabled, visible, iconKey)
+        overriddenInActiveWindow: Boolean = false,
+    ) = TextSettingRow(t, v, inh, enabled, visible, iconKey, overriddenInActiveWindow = overriddenInActiveWindow)
 
     /**
      * Drawable entry name classic's `ItemPreference.icon` (`OptionsMenuItems.kt:259-289`) resolves for
@@ -186,6 +188,11 @@ class TextDisplaySettingsGoldenTest {
         resetToInheritedLabel = "Reset",
         badgeWorkspace = "Workspace",
         badgeGlobal = "Global",
+        windowOverrideBadge = "Own value in this window",
+        windowOverrideNote = "The current window has its own setting for this, so changes made here do not show in it.",
+        useInWindowLabel = "Use for this window too",
+        windowOverrideConfirm = "Use the workspace’s “%s” in this window?",
+        windowOverrideConfirmDetail = "The window’s own value is removed.",
         okLabel = "OK",
         resetLabel = "Reset",
         cancelLabel = "Cancel",
@@ -196,11 +203,14 @@ class TextDisplaySettingsGoldenTest {
      *  links or category headers, never resolve to a [TextSettingType] and get no badge). */
     private fun badgeLabel(state: TextDisplaySettingsScreenState, key: String): String? {
         val type = runCatching { TextSettingType.valueOf(key) }.getOrNull() ?: return null
-        return when (state.rows[type]?.inheritedFrom) {
+        val row = state.rows[type] ?: return null
+        val inherited = when (row.inheritedFrom) {
             InheritedFrom.WORKSPACE -> testDialogLabels().badgeWorkspace
             InheritedFrom.GLOBAL -> testDialogLabels().badgeGlobal
             else -> null
         }
+        val own = testDialogLabels().windowOverrideBadge.takeIf { row.overriddenInActiveWindow }
+        return listOfNotNull(inherited, own).joinToString(" · ").ifEmpty { null }
     }
 
     private fun controllerFor(scope: SettingsScope, overrides: Map<TextSettingType, TextSettingRow> = emptyMap()) =
@@ -242,6 +252,50 @@ class TextDisplaySettingsGoldenTest {
         )
         return screen(SettingsScope.Workspace("ws"), overrides)
     }
+
+    /** Rows of every badged kind: own value only, inherited plus own value, a switch and a list choice (#4296). */
+    private fun windowOverrideBadgeScreen(): @Composable () -> Unit {
+        val overrides = mapOf(
+            TextSettingType.FONTSIZE to row(TextSettingType.FONTSIZE, TextSettingRowValue.Numeric(16, 1, 60, "16 pt"), InheritedFrom.NONE, overriddenInActiveWindow = true),
+            TextSettingType.LINE_SPACING to row(TextSettingType.LINE_SPACING, TextSettingRowValue.Numeric(20, 10, 30, "20"), InheritedFrom.GLOBAL, overriddenInActiveWindow = true),
+            TextSettingType.REDLETTERS to row(TextSettingType.REDLETTERS, TextSettingRowValue.Bool(true), InheritedFrom.NONE, overriddenInActiveWindow = true),
+            TextSettingType.FONTFAMILY to row(TextSettingType.FONTFAMILY, TextSettingRowValue.Choice("sans-serif", listOf(SettingsItem.Choice("sans-serif", "Sans serif"))), InheritedFrom.NONE, overriddenInActiveWindow = true),
+        )
+        return screen(SettingsScope.Workspace("ws"), overrides)
+    }
+
+    @Test fun windowOverrideBadges_matrix() =
+        captureMatrix("TextDisplaySettings", "windowOverrideBadges", heightDp = 900, content = windowOverrideBadgeScreen())
+
+    // The note is a sheet-page body: captured in a plain Column, never in the ModalBottomSheet (see above).
+    @Test fun windowOverrideNote_matrix() =
+        captureMatrix("TextDisplaySettings", "windowOverrideNote") {
+            Column {
+                NumericSliderContent(
+                    numeric = TextSettingRowValue.Numeric(16, 1, 60, "16 pt"),
+                    onValueChange = {},
+                )
+                WindowOverrideNote(
+                    note = testDialogLabels().windowOverrideNote,
+                    actionLabel = testDialogLabels().useInWindowLabel,
+                    onAction = {},
+                )
+            }
+        }
+
+    // The confirm opened by the chip / long-press; AbConfirmDialog is AbDialogShell, captured directly like AbDialogShellGoldenTest.
+    @Test fun windowOverrideConfirm_matrix() =
+        captureMatrix("TextDisplaySettings", "windowOverrideConfirm") {
+            val labels = testDialogLabels()
+            net.bible.sharedui.components.AbConfirmDialog(
+                title = null,
+                message = labels.windowOverrideConfirm.replace("%s", "Red letters"),
+                detail = labels.windowOverrideConfirmDetail,
+                confirmText = labels.useInWindowLabel,
+                dismissText = labels.cancelLabel,
+                onConfirm = {}, onDismiss = {},
+            )
+        }
 
     // heightDp=2400: the full 9-category / 35-row screen (plus the two parent-link rows and the
     // search field) clips heavily at the default viewport; render the whole thing.

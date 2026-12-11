@@ -37,6 +37,7 @@ import net.bible.sharedcore.settings.KEY_OPEN_GLOBAL_SETTINGS
 import net.bible.sharedcore.settings.KEY_OPEN_WORKSPACE_SETTINGS
 import net.bible.sharedcore.settings.SettingsEditorPage
 import net.bible.sharedcore.settings.SettingsEditorStack
+import net.bible.sharedcore.settings.SettingsItem
 import net.bible.sharedcore.settings.SettingsScreenState
 import net.bible.sharedcore.settings.TextDisplaySettingsScreenState
 import net.bible.sharedcore.settings.TextSettingRowValue
@@ -76,6 +77,16 @@ data class TextDisplaySettingsScreenLabels(
     val resetToInheritedLabel: String,
     val badgeWorkspace: String,
     val badgeGlobal: String,
+    /** Row badge text of a workspace setting the active window has its own value of (#4296). */
+    val windowOverrideBadge: String,
+    /** Shown in a workspace-level editor when the active window has its own value of the setting (#4296). */
+    val windowOverrideNote: String,
+    /** The action next to [windowOverrideNote]: the active window follows the workspace value again. */
+    val useInWindowLabel: String,
+    /** Lead of the window-override confirm dialog; contains "%s", replaced with the setting's name. */
+    val windowOverrideConfirm: String,
+    /** Detail line of the window-override confirm dialog (the consequence). */
+    val windowOverrideConfirmDetail: String,
     val okLabel: String,
     /** Confirm button of the reset and revert dialogs ("Reset"); [okLabel] stays the editors' OK. */
     val resetLabel: String,
@@ -119,6 +130,10 @@ data class TextDisplaySettingsScreenLabels(
  * (which may have changed underneath — e.g. a concurrent sync — while it was open), never a
  * click-time snapshot, and closes itself if the row disappears.
  */
+/** True when the row for [key] is flagged as overridden by the active window (#4296). */
+internal fun isOverriddenInActiveWindow(state: TextDisplaySettingsScreenState, key: String): Boolean =
+    runCatching { TextSettingType.valueOf(key) }.getOrNull()?.let { state.rows[it]?.overriddenInActiveWindow } == true
+
 /**
  * True when [key] is safe to route through [TextDisplaySettingsScreen]'s `onRevert` — i.e. NOT one
  * of the two drill-up parent-link keys ([KEY_OPEN_WORKSPACE_SETTINGS]/[KEY_OPEN_GLOBAL_SETTINGS]).
@@ -128,6 +143,17 @@ data class TextDisplaySettingsScreenLabels(
  * parent-link row used to crash). A top-level, named function (not inlined into the `onLongPress`
  * lambda) so this guard is directly unit-testable without any Compose test infrastructure.
  */
+/** The display title of the settings row [key] (falls back to the key itself). */
+internal fun settingTitle(state: TextDisplaySettingsScreenState, key: String): String =
+    when (val item = state.items.firstOrNull { it.key == key }) {
+        is SettingsItem.SwitchRow -> item.title
+        is SettingsItem.ListChoiceRow -> item.title
+        is SettingsItem.TextInputRow -> item.title
+        is SettingsItem.MultiSelectRow -> item.title
+        is SettingsItem.NavigationRow -> item.title
+        else -> key
+    }
+
 fun isRevertableSettingsKey(key: String): Boolean =
     key != KEY_OPEN_WORKSPACE_SETTINGS && key != KEY_OPEN_GLOBAL_SETTINGS
 
@@ -165,11 +191,14 @@ fun TextDisplaySettingsScreen(
     onSearchQueryChange: (String) -> Unit = {},
     onOpenSearch: () -> Unit = {},
     onCloseSearch: () -> Unit = {},
+    /** Lets the active window follow this workspace's value of the given key again (#4296). */
+    onUseWorkspaceValueInActiveWindow: (String) -> Unit = {},
 ) {
     // The numeric/margin sheet's page stack — see TextSettingRowEditorSheet, which renders it.
     val editor = remember { SettingsEditorStack() }
     val editorPages by editor.pages.collectAsState()
     var revertKey by remember { mutableStateOf<String?>(null) }
+    var windowOverrideKey by remember { mutableStateOf<String?>(null) }
     var showResetConfirm by remember { mutableStateOf(false) }
 
     fun handleNavigate(key: String) {
@@ -184,7 +213,10 @@ fun TextDisplaySettingsScreen(
         }
     }
 
-    CompositionLocalProvider(LocalSettingsRowBadge provides badgeFor) {
+    val badgeClick: (String) -> (() -> Unit)? = { key ->
+        if (isOverriddenInActiveWindow(state, key)) ({ windowOverrideKey = key }) else null
+    }
+    CompositionLocalProvider(LocalSettingsRowBadge provides badgeFor, LocalSettingsRowBadgeClick provides badgeClick) {
         AbSettingsScreen(
             state = SettingsScreenState(state.title, state.items),
             onUp = onUp,
@@ -195,7 +227,13 @@ fun TextDisplaySettingsScreen(
             onListChoice = onListChoice,
             onTextInput = { _, _ -> },
             onNavigate = ::handleNavigate,
-            onLongPress = { key -> if (isRevertableSettingsKey(key)) revertKey = key },
+            onLongPress = { key ->
+                when {
+                    !isRevertableSettingsKey(key) -> Unit
+                    isOverriddenInActiveWindow(state, key) -> windowOverrideKey = key
+                    else -> revertKey = key
+                }
+            },
             searchable = true,
             searchHint = LocalStrings.current.searchSettings,
             searchQuery = searchQuery,
@@ -222,7 +260,20 @@ fun TextDisplaySettingsScreen(
         onPop = { editor.pop() },
         onClose = { editor.close() },
         fontSizeMultiplierPercent = state.fontSizeMultiplierPercent,
+        onUseInWindow = onUseWorkspaceValueInActiveWindow,
     )
+
+    windowOverrideKey?.let { key ->
+        AbConfirmDialog(
+            title = null,
+            message = dialogLabels.windowOverrideConfirm.replace("%s", settingTitle(state, key)),
+            detail = dialogLabels.windowOverrideConfirmDetail,
+            confirmText = dialogLabels.useInWindowLabel,
+            dismissText = dialogLabels.cancelLabel,
+            onConfirm = { onUseWorkspaceValueInActiveWindow(key); windowOverrideKey = null },
+            onDismiss = { windowOverrideKey = null },
+        )
+    }
 
     val pendingRevertKey = revertKey
     if (pendingRevertKey != null) {

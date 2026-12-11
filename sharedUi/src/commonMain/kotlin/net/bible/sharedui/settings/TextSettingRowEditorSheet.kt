@@ -60,6 +60,8 @@ fun TextSettingRowEditorSheet(
     onPop: () -> Unit,
     onClose: () -> Unit,
     fontSizeMultiplierPercent: Int = 100,
+    /** Lets the active window follow the workspace value of the given key again (#4296). */
+    onUseInWindow: (String) -> Unit = {},
 ) {
     val editorPage = pages.lastOrNull()
     val rowPage = editorPage as? SettingsEditorPage.Row
@@ -106,6 +108,10 @@ fun TextSettingRowEditorSheet(
                         maxWidthLabelFormat = dialogLabels.marginMaxWidthLabelFormat,
                         onValueChange = { l, r, m -> left = l; right = r; maxWidth = m },
                     )
+                    if (pageRow.overriddenInActiveWindow) {
+                        WindowOverrideNote(dialogLabels.windowOverrideNote, dialogLabels.useInWindowLabel,
+                            onAction = { onUseInWindow(rowPage.key) })
+                    }
                 }
                 SheetResetConfirmRow(
                     resetLabel = dialogLabels.resetToInheritedLabel,
@@ -136,6 +142,10 @@ fun TextSettingRowEditorSheet(
                         fontSizeMultiplierPercent = fontSizeMultiplierPercent,
                         onValueChange = { current = it },
                     )
+                    if (pageRow.overriddenInActiveWindow) {
+                        WindowOverrideNote(dialogLabels.windowOverrideNote, dialogLabels.useInWindowLabel,
+                            onAction = { onUseInWindow(rowPage.key) })
+                    }
                 }
                 SheetResetConfirmRow(
                     resetLabel = dialogLabels.resetToInheritedLabel,

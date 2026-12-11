@@ -310,6 +310,12 @@ class TextDisplaySettingsController(
         refresh()
     }
 
+    /** Lets the active window follow this workspace's value of [key] again (#4296). */
+    fun onUseWorkspaceValueInActiveWindow(key: String) {
+        service.useWorkspaceValueInActiveWindow(settingsScope, TextSettingType.valueOf(key))
+        refresh()
+    }
+
     fun onReset() {
         service.reset(settingsScope)
         refresh()
