@@ -230,14 +230,15 @@ class CurrentBiblePage(
         }
     }
 
-    //TODO allow japanese search - japanese bibles use smartcn which is not available
-    /** can we enable the main menu search button
+    /**
+     * Can we enable the main menu search button. Every language is searchable, Japanese included: the FTS5 index
+     * analyses it with the bundled mmseg analyzer (`BookAnalyzers`), so only a missing document disables search.
      */
     override val isSearchable: Boolean
-        get() = try { //TODO allow japanese search - japanese bibles use smartcn which is not available
-            !currentDocument!!.doesNotExist && "ja" != currentDocument!!.language.code
+        get() = try {
+            !currentDocument!!.doesNotExist
         } catch (e: Exception) {
-            Log.w(TAG, "Missing language code", e)
+            Log.w(TAG, "Missing document", e)
             true
         }
 
