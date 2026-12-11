@@ -212,6 +212,45 @@ class EscapeKeyBackTest {
         manager.addHistoryItem(window)
     }
 
+    /**
+     * Issue #4203: after a tap in the Bible text the WebView holds the focus and consumes the key, so the host's key
+     * handling never runs; the page reports the Esc it did not use through `androidEscape`. That report is Esc-Back.
+     */
+    @Test
+    fun anEscapeReportedByThePageClosesFindLikeTheKey() {
+        val activity = host()
+        activity.composeReadingViewHost!!.openSearch("light")
+        compose.waitForIdle()
+        assertTrue(activity.searchModeActive(), "sanity: find mode is on")
+        val endpoint = net.bible.android.view.activity.page.ReadingEscapeEndpoint({ activity }, runOnMain = { it() })
+
+        endpoint.escape() // closes the search sheet first, as the key does
+        compose.waitForIdle()
+        endpoint.escape()
+        compose.waitForIdle()
+
+        assertFalse(activity.searchModeActive(), "a page-reported Esc closes find")
+        assertFalse(activity.isFinishing)
+    }
+
+    @Test
+    fun aPageReportedEscapeOnPlainReadingNeitherWarnsNorExits() {
+        val activity = host()
+        ShadowToast.reset()
+        val endpoint = net.bible.android.view.activity.page.ReadingEscapeEndpoint({ activity }, runOnMain = { it() })
+
+        endpoint.escape()
+        endpoint.escape()
+
+        assertFalse(activity.isFinishing)
+        assertNull(ShadowToast.getLatestToast(), "no 'press again to exit' warning")
+    }
+
+    @Test
+    fun aPageReportedEscapeWithNoHostIsHarmless() {
+        net.bible.android.view.activity.page.ReadingEscapeEndpoint({ null }, runOnMain = { it() }).escape()
+    }
+
     /** Back walks the reading history on plain reading; Esc only closes layers, like desktop's Esc. */
     @Test
     fun escapeDoesNotWalkTheReadingHistory() {

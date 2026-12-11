@@ -32,6 +32,7 @@ import android.text.TextUtils
 import android.util.LayoutDirection
 import net.bible.sharedcore.log.Log
 import android.view.ActionMode
+import android.view.KeyEvent
 import android.view.ContextMenu
 import android.view.ContextMenu.ContextMenuInfo
 import android.view.Menu
@@ -827,6 +828,7 @@ class BibleView(
     fun initialise() {
         Log.i(TAG, "initialise")
         webViewClient = BibleViewClient()
+        addJavascriptInterface(ReadingEscapeEndpoint({ hostCallbacks.hostActivity as? EscapeBackHost }), "androidEscape")
 
         webChromeClient = object : WebChromeClient() {
             override fun onJsAlert(view: WebView, url: String, message: String, result: JsResult): Boolean {
@@ -1171,6 +1173,16 @@ class BibleView(
         override fun onReceivedError(view: WebView, errorCode: Int, description: String, failingUrl: String) {
             super.onReceivedError(view, errorCode, description, failingUrl)
             Log.e(TAG, description)
+        }
+
+        /**
+         * A plain Esc the page did not use is answered by the page's own report (`androidEscape`, #4203). The default
+         * would hand it to the platform, whose key-character-map fallback on Android 15 and older is a full BACK
+         * (history walk, exit warning, exit); the docs promise Esc never does that.
+         */
+        override fun onUnhandledKeyEvent(view: WebView, event: KeyEvent) {
+            if (event.keyCode == KeyEvent.KEYCODE_ESCAPE && event.hasNoModifiers()) return
+            super.onUnhandledKeyEvent(view, event)
         }
 
         override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =

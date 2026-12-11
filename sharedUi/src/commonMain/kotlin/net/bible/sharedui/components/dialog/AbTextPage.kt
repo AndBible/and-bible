@@ -98,8 +98,8 @@ fun AbTextPage(
         onDismissRequest = { if (cancellable) onClose() else onBack?.invoke() },
         properties = textPageDialogProperties(dismissOnBackPress = cancellable || onBack != null),
     ) { OutsideSheetCap {
-        // The page is opaque and full-screen, so the platform dim would only tint the bars' areas.
         EscapeClosesDialog()
+        // The page is opaque and full-screen, so the platform dim would only tint the bars' areas.
         NoDialogDim()
         DialogEdgeToEdge(darkIcons = MaterialTheme.colorScheme.surface.luminance() > 0.5f)
         val rule = if (mono) monoInk(LocalIsDarkTheme.current) else MaterialTheme.colorScheme.outlineVariant

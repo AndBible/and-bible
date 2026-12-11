@@ -3,7 +3,18 @@ package net.bible.android.view.compose.dialog
 import android.app.Dialog
 import android.os.SystemClock
 import android.view.KeyEvent
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.unit.dp
 import androidx.compose.material3.Text
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -90,12 +101,39 @@ class EscapeClosesDialogTest {
     }
 
     @Test
-    fun modifiedEscAndOtherKeysDoNotDismiss() {
+    fun otherKeyDoesNotDismissDialog() {
         var dismissed = 0
         showDialog { dismissed++ }
-        val d = ShadowDialog.getLatestDialog()
-        d.press(code = KeyEvent.KEYCODE_A)
-        assertEquals("a", 0, dismissed)
+        ShadowDialog.getLatestDialog().press(code = KeyEvent.KEYCODE_A)
+        assertEquals(0, dismissed)
+    }
+
+    /** A view in the dialog that uses Esc itself (a text field, a key handler) keeps it: no dismiss. */
+    @Test
+    fun escConsumedByTheDialogsViewsDoesNotDismiss() {
+        var dismissed = 0
+        var seen = 0
+        val focus = FocusRequester()
+        compose.setContent {
+            AbTheme {
+                AbDialogShell(
+                    onDismissRequest = { dismissed++ },
+                    buttons = { AbDialogButton("OK", DialogButtonRole.Confirm, onClick = {}) },
+                    content = {
+                        Box(
+                            Modifier.size(40.dp).focusRequester(focus).focusable().onPreviewKeyEvent {
+                                if (it.key == Key.Escape) { seen++; true } else false
+                            },
+                        )
+                        LaunchedEffect(Unit) { focus.requestFocus() }
+                    },
+                )
+            }
+        }
+        compose.waitForIdle()
+        ShadowDialog.getLatestDialog().press()
+        assertEquals("sanity: the view saw the Esc", true, seen > 0)
+        assertEquals(0, dismissed)
     }
 
     @Test

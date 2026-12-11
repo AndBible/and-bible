@@ -198,7 +198,7 @@ import org.koin.java.KoinJavaComponent.getKoin
  * theming, locale attachment, edge-to-edge setup, `CurrentActivityHolder` registration and — the
  * one that matters for this cluster — `awaitIntent`, which the SAF flows need.
  */
-class NavHostComposeActivity : ActivityBase(), ReadingHostActivity, SystemBarPolicyHost, HostShell {
+class NavHostComposeActivity : ActivityBase(), ReadingHostActivity, SystemBarPolicyHost, HostShell, net.bible.android.view.activity.page.EscapeBackHost {
     // --- Shared app root (I2 Stream A) ----------------------------------------------------------
     // Field initializer on purpose: the port implementations call `registerForActivityResult`, which must run
     // before STARTED, exactly as the launcher fields below do.
@@ -883,7 +883,7 @@ class NavHostComposeActivity : ActivityBase(), ReadingHostActivity, SystemBarPol
      * ([BackStep.closesLayer], no history step, no exit warning; [readingBack]), and a press that would fall through to
      * the platform's finish ends in [escapeSink].
      */
-    private fun escapeBack() {
+    override fun escapeBack() {
         escapeBackInProgress = true
         escapeSink.isEnabled = true
         try {
