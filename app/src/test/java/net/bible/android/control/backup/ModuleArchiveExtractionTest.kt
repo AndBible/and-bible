@@ -299,6 +299,33 @@ class ModuleArchiveExtractionTest {
         }
     }
 
+    /** #4293: a rescan after a restore reports every module it cannot open in ONE notification, not one each. */
+    @Test
+    fun restoreRescanReportsUnopenableModulesOnce() = runBlocking {
+        val broken = File.createTempFile("broken", ".SQLite3")
+        openSqlite(broken.path).use { it.exec("CREATE TABLE unrelated (x TEXT)") }
+        val zip = buildZip("broken-modules.zip", listOf(
+            "mybible/BrokenRescanA.SQLite3" to broken.readBytes(),
+            "mybible/BrokenRescanB.SQLite3" to broken.readBytes(),
+        ))
+        broken.delete()
+        val errors = mutableListOf<net.bible.android.control.event.UserMessage.ErrorNotification>()
+        val sub = net.bible.android.control.event.UserMessages.messages.subscribe {
+            (it as? net.bible.android.control.event.UserMessage.ErrorNotification)?.let(errors::add)
+        }
+        try {
+            org.koin.java.KoinJavaComponent.get<BackupControl>(BackupControl::class.java)
+                .extractAndRegisterModuleArchive({ zip.source() })
+        } finally {
+            sub.cancel()
+            zip.delete()
+        }
+        assertEquals("one summary for the whole rescan: $errors", 1, errors.size)
+        val text = errors.single().text!!
+        assertTrue(text, "BrokenRescanA.SQLite3" in text && "BrokenRescanB.SQLite3" in text)
+        assertTrue("a rescan summary is a background notification", errors.single().background)
+    }
+
     @Test
     fun unknownMyBibleVersificationRestoresWithLegacyNumbering() = runBlocking {
         val zip = buildZip("unknown-numbering.zip", listOf(

@@ -65,10 +65,8 @@ interface InstallCommitter {
     suspend fun commitEpub(localFile: Path, displayName: String): Boolean
 
     /** Copies + registers a MyBible/MySword/eSword sqlite book. Throws [InvalidInstallFile] if the
-     *  file is not a real SQLite3 db (16-byte header != "SQLite format 3\u0000"), mirroring classic.
-     *  NB: `addMyBibleBook`/`addMySwordBook`/`addESwordBook` return **Unit** -- the classic
-     *  `if (book == null)` after them is dead code (Unit == null is always false), so there is NO
-     *  null-return to detect; the only validity gate is the SQLite header check. */
+     *  file is not a real SQLite3 db (16-byte header != "SQLite format 3\u0000"), or if it is one but the module
+     *  cannot be opened (#4293; the copy is then removed and a module file it was replacing is restored). */
     suspend fun commitSqlite(localFile: Path, type: SqliteBookType, displayName: String)
 
     suspend fun commitTtf(localFile: Path, displayName: String)
@@ -142,23 +140,37 @@ class DefaultInstallCommitter(
         val outDir = modulesDir / type.name.lowercase()
         fileSystem.createDirectories(outDir)
         val outFile = outDir / displayName.trimStart('/')
-        fileSystem.source(localFile).buffer().use { fIn ->
-            // Mirrors classic InstallZip.installFromFile's sqlite header/copy block exactly.
-            val header = ByteArray(16)
-            fIn.read(header)
-            if (header.decodeToString() != "SQLite format 3\u0000") {
-                throw InvalidInstallFile(displayName)
+        // Written under a name no module scan matches, so a module being replaced stays intact until the new one opens.
+        val newFile = net.bible.service.sword.installingPath(outFile)
+        try {
+            fileSystem.source(localFile).buffer().use { fIn ->
+                // Mirrors classic InstallZip.installFromFile's sqlite header/copy block exactly.
+                val header = ByteArray(16)
+                fIn.read(header)
+                if (header.decodeToString() != "SQLite format 3\u0000") {
+                    throw InvalidInstallFile(displayName)
+                }
+                fileSystem.sink(newFile).buffer().use { out ->
+                    out.write(header)
+                    out.writeAll(fIn)
+                }
             }
-            fileSystem.sink(outFile).buffer().use { out ->
-                out.write(header)
-                out.writeAll(fIn)
+        } catch (e: Throwable) {
+            runCatching { fileSystem.delete(newFile, mustExist = false) }
+            throw e
+        }
+        // The install UI shows the failure itself, so the module-load reporter stays quiet here (#4293).
+        val loaded = net.bible.service.sword.publishModuleFile(
+            newFile, outFile, release = { net.bible.service.sword.releaseInstalledModuleFile(it) },
+        ) { file ->
+            when (type) {
+                SqliteBookType.MYBIBLE -> addMyBibleBook(file, reportFailure = false)
+                SqliteBookType.MYSWORD -> addMySwordBook(file, reportFailure = false)
+                SqliteBookType.ESWORD -> addESwordBook(file, reportFailure = false)
             }
         }
-        when (type) {
-            SqliteBookType.MYBIBLE -> addMyBibleBook(outFile)
-            SqliteBookType.MYSWORD -> addMySwordBook(outFile)
-            SqliteBookType.ESWORD -> addESwordBook(outFile)
-        }
+        // A module that cannot be opened is not reported as installed; the module it would have replaced is back.
+        if (!loaded) throw InvalidInstallFile(displayName)
     }
 
     override suspend fun commitTtf(localFile: Path, displayName: String) {

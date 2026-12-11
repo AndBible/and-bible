@@ -52,3 +52,27 @@ fun openSqlite(path: String, readOnly: Boolean = false): SQLiteConnection {
     // Read-only probes never commit and must not acquire extra schema locks to configure write durability.
     return if (readOnly) connection else sqliteConnectionDecoratorForTest?.invoke(path, connection) ?: connection
 }
+
+/** `SQLITE_OPEN_URI`: makes SQLite parse `file:` names and their query parameters. */
+private const val SQLITE_OPEN_URI = 0x40
+
+/**
+ * Opens [path] read-only with the SQLite URI parameter `immutable=1`: SQLite assumes the file cannot change, takes
+ * no locks and never creates a `-shm`/`-wal`, so a WAL-mode database in a non-writable directory opens. A `-wal`
+ * next to the file is ignored, so callers must only use this when no non-empty `-wal` exists.
+ */
+fun openSqliteImmutable(path: String): SQLiteConnection =
+    BundledSQLiteDriver().open(immutableUri(path), SQLITE_OPEN_READONLY or SQLITE_OPEN_URI)
+
+/** `file:` URI of [path] with the characters that are special in a URI percent-encoded, plus `immutable=1`. */
+fun immutableUri(path: String): String {
+    // Windows drive paths become file:/C:/dir/x.
+    val normalized = path.replace('\\', '/').let { if (it.length > 1 && it[1] == ':') "/$it" else it }
+    val sb = StringBuilder("file:")
+    for (b in normalized.encodeToByteArray()) {
+        val c = b.toInt() and 0xFF
+        val plain = c < 0x80 && (c.toChar().isLetterOrDigit() || c.toChar() in "/-_.~:")
+        if (plain) sb.append(c.toChar()) else sb.append('%').append("0123456789ABCDEF"[c shr 4]).append("0123456789ABCDEF"[c and 15])
+    }
+    return sb.append("?immutable=1").toString()
+}

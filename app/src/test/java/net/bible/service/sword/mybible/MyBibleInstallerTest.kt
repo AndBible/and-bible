@@ -1,6 +1,8 @@
 package net.bible.service.sword.mybible
 
 import androidx.sqlite.SQLiteConnection
+import androidx.sqlite.SQLiteException
+import okio.Path.Companion.toOkioPath
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking
 import net.bible.android.SharedConstants
@@ -235,6 +237,36 @@ class MyBibleInstallerTest {
         } finally {
             snapshot.restore()
             blocked?.deleteRecursively()
+        }
+    }
+
+    /** #4293: a download that validates but cannot be opened where it is installed is reported as a failure. */
+    @Test fun downloadThatCannotBeOpenedInPlaceFailsAndIsNotRegistered() = runBlocking {
+        val (installer, book) = installer("$id.dictionary.SQLite3", sqlite())
+        val original = get<ReadOnlyModuleDbOpener>(ReadOnlyModuleDbOpener::class.java)
+        val snapshot = KoinFactorySnapshot.of<ReadOnlyModuleDbOpener>()
+        val installedDir = root.toOkioPath().normalized()
+        // Validation opens the staged copy; only the installed location fails, as a read-only WAL module would.
+        loadKoinModules(module {
+            single<ReadOnlyModuleDbOpener> {
+                object : ReadOnlyModuleDbOpener {
+                    override fun open(path: Path): SQLiteConnection =
+                        if (path.normalized().toString().startsWith(installedDir.toString()))
+                            throw SQLiteException("unable to open database file")
+                        else original.open(path)
+                }
+            }
+        })
+        try {
+            val thrown = runCatching { installer.install(book) }.exceptionOrNull()
+            assertTrue("install must fail: $thrown", thrown is net.bible.service.sword.ModuleOpenFailedException)
+            assertEquals("$id.dictionary.SQLite3", (thrown as net.bible.service.sword.ModuleOpenFailedException).moduleName)
+            assertTrue("no module of this download is registered",
+                Books.installed().getBooks().none { it.initials.contains(id) })
+            assertTrue("the unopenable copy is removed",
+                root.walkTopDown().none { it.isFile && it.name.startsWith("$id.dictionary.SQLite3") })
+        } finally {
+            snapshot.restore()
         }
     }
 

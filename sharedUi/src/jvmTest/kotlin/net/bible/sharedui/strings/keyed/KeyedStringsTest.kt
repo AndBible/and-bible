@@ -196,6 +196,7 @@ class KeyedStringsTest {
         assertText("installZipCanceled", core.installZipCanceled, filled = false)
         assertText("invalidModule", core.invalidModule, filled = false)
         assertText("sqliteInvalidFile", core.sqliteInvalidFile, filled = false)
+        assertText("moduleOpenFailed", core.moduleOpenFailed("x"))
         assertText("aiUnknownPrompt", core.aiUnknownPrompt, filled = false)
         assertText("errorPageTooLarge", core.errorPageTooLarge, filled = false)
         assertText("workspaceNumber", core.workspaceNumber(3))

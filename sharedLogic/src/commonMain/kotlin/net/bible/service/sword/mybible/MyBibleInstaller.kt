@@ -205,15 +205,35 @@ class MyBibleInstaller(private val manifestUrl: String, private val downloader: 
                 // Validate the complete payload before exposing any files to the installed-book scan.
                 currentCoroutineContext().ensureActive()
                 // Migrate the old tree before exposing this genuinely new download to discovery.
-                migrateLegacyMyBibleModules()
+                val migrated = migrateLegacyMyBibleModules()
                 val dir = myBibleDir.child(book.initials)
                 KFiles.createDirectories(dir)
                 modules.forEach { file ->
                     val target = dir.child(file.relativeTo(staging).toString())
                     KFiles.createDirectories(target.parent!!)
-                    FileSystem.SYSTEM.copy(file, target)
+                    // Copied under a name no scan matches, then swapped in: a module file it replaces comes back if
+                    // the new one cannot be opened where it is installed (#4293).
+                    val newFile = net.bible.service.sword.installingPath(target)
+                    try {
+                        FileSystem.SYSTEM.copy(file, newFile)
+                    } catch (e: IOException) {
+                        runCatching { FileSystem.SYSTEM.delete(newFile, mustExist = false) }
+                        throw e
+                    }
+                    val loaded = net.bible.service.sword.publishModuleFile(
+                        newFile, target, release = { net.bible.service.sword.releaseInstalledModuleFile(it) },
+                    ) {
+                        // Registered one by one first, so a failure is reported as this download's.
+                        addMyBibleBook(it, allowVersificationDetection = migrated, reportFailure = false)
+                    }
+                    // Files of this download published before a failing one stay installed and usable; the error names
+                    // the file that could not be opened.
+                    if (!loaded) throw net.bible.service.sword.ModuleOpenFailedException(target.name)
                 }
+                // Modules already in the folder but not yet registered (e.g. before the first startup scan); failures
+                // there are summarised once, they are not this download's (#4293).
                 addManuallyInstalledMyBibleBooks()
+                net.bible.service.sword.flushModuleLoadFailures()
             } catch (e: IOException) {
                 throw InstallException("Unable to install MyBible module", e)
             } finally {

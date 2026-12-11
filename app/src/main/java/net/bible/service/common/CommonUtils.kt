@@ -960,6 +960,10 @@ object CommonUtils : CommonUtilsBase() {
             addManuallyInstalledMyBibleBooks(startupDiscovery = true)
             addManuallyInstalledMySwordBooks(startupDiscovery = true)
             addManuallyInstalledESwordBooks(startupDiscovery = true)
+            // One background summary for every module that failed to open (#4293). This has to happen here: this
+            // call marks ReadingAppInit initialised, so ReadingAppInit's own scan-and-flush never runs on Android.
+            // BibleApplication subscribed to UserMessages in onCreate, so a headless entry gets the notification too.
+            net.bible.service.sword.flushModuleLoadFailures()
             addManuallyInstalledEpubBooks(net.bible.android.platform.AndroidCoreStrings(application), net.bible.android.platform.AndroidAppEnvironment(application), startupDiscovery = true)
             addManuallyInstalledTtfBooks()
             addManuallyInstalledBackgroundImageBooks()

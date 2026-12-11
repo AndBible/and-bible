@@ -30,6 +30,24 @@ import org.crosswire.common.util.KFiles
 
 val Book.dbPath get() = getProperty("AndBibleDbFile")!!.toPath()
 
+/** A backend reading one SQLite module file (MyBible, MySword, e-Sword) that can close its connection to it. */
+interface ModuleFileBackend {
+    fun closeModuleFile()
+}
+
+/**
+ * Unregisters every installed book read from [file] and closes its connection, so the file can be moved or replaced
+ * where an open file cannot be (Windows, #4293). Used as `release` of [publishModuleFile].
+ */
+fun releaseInstalledModuleFile(file: Path) {
+    val key = file.normalized()
+    for (book in Books.installed().getBooks().toList()) {
+        if (book.getProperty("AndBibleDbFile")?.toPath()?.normalized() != key) continue
+        Books.installed().removeBook(book)
+        ((book as? org.crosswire.jsword.book.basic.AbstractBook)?.backend as? ModuleFileBackend)?.closeModuleFile()
+    }
+}
+
 /**
  * What `File.canWrite()` answered for a regular file: okio has no permission API, so open the existing file
  * for appending (writes nothing) and see whether the OS allows it.

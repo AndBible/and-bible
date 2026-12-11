@@ -237,7 +237,10 @@ class SqliteVerseBackendState(private val sqliteFile: Path, private val allowVer
     }
 }
 
-class SqliteBackend(val state: SqliteVerseBackendState, metadata: SwordBookMetaData): AbstractKeyBackend<SqliteVerseBackendState>(metadata) {
+class SqliteBackend(val state: SqliteVerseBackendState, metadata: SwordBookMetaData): AbstractKeyBackend<SqliteVerseBackendState>(metadata),
+    net.bible.service.sword.ModuleFileBackend {
+    override fun closeModuleFile() = state.close()
+
     override fun initState(): SqliteVerseBackendState {
         Log.i(TAG, "initState")
         state.sqlDb
@@ -545,17 +548,24 @@ val myBibleDictionary = object: BookType("MyBibleDictionary", BookCategory.DICTI
     }
 }
 
-fun addMyBibleBook(file: Path, startupDiscovery: Boolean = false, allowVersificationDetection: Boolean = true) {
-    if(!KFiles.isFile(file)) return
+/**
+ * Opens and registers one MyBible module. A module that cannot be opened is reported to the user (#4293) unless
+ * [reportFailure] is false (the caller shows the failure itself); [deferReport] collects the report for the scan's
+ * single [net.bible.service.sword.flushModuleLoadFailures] summary instead of showing it at once.
+ * @return whether the module is (now or already) registered.
+ */
+fun addMyBibleBook(file: Path, startupDiscovery: Boolean = false, allowVersificationDetection: Boolean = true, reportFailure: Boolean = true, deferReport: Boolean = startupDiscovery): Boolean {
+    if(!KFiles.isFile(file)) return false
     val state = SqliteVerseBackendState(file, allowVersificationDetection)
     val metadata = try { state.getBookMetaData() } catch (err: SQLiteException) {
         Log.e(TAG, "Failed to load MyBible module $file", err)
+        if (reportFailure) net.bible.service.sword.reportModuleLoadFailure(file, err, deferReport)
         state.close()
-        return
+        return false
     }
     if(Books.installed().getBook(metadata.initials) != null) {
         state.close()
-        return
+        return true
     }
     val backend = SqliteBackend(state, metadata)
     val book =
@@ -572,6 +582,7 @@ fun addMyBibleBook(file: Path, startupDiscovery: Boolean = false, allowVersifica
     }
 
     net.bible.service.sword.registerBook(book, startupDiscovery)
+    return true
 }
 
 /** The `mybible` module folder, resolved through the [AppDirectories] port at call time. */
@@ -593,10 +604,13 @@ private fun installedMyBibleFiles(): List<Path>? = try {
 internal fun migrateLegacyMyBibleModules(): Boolean =
     installedMyBibleFiles()?.let { MyBibleVersificationStore.migrateLegacyModules(it) } ?: false
 
+/** Scans the folder and registers its modules. Open failures are collected: the caller flushes them once ([net.bible.service.sword.flushModuleLoadFailures]). */
 fun addManuallyInstalledMyBibleBooks(startupDiscovery: Boolean = false) {
+    // A publish killed half-way (#4293) is repaired before the scan; only at startup, when no install can be running.
+    if (startupDiscovery) net.bible.service.sword.recoverInterruptedModulePublishes(myBibleModulesDir())
     val files = installedMyBibleFiles() ?: return
     val migrated = MyBibleVersificationStore.migrateLegacyModules(files)
-    for (file in files) addMyBibleBook(file, startupDiscovery, allowVersificationDetection = migrated)
+    for (file in files) addMyBibleBook(file, startupDiscovery, allowVersificationDetection = migrated, deferReport = true)
 }
 
 val Book.isManuallyInstalledMyBibleBook get() = bookMetaData.getProperty("AndBibleMyBibleModule") != null

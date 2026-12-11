@@ -61,6 +61,7 @@ interface CoreStrings {
     val installZipCanceled: String // R.string.install_zip_canceled
     val invalidModule: String // R.string.invalid_module
     val sqliteInvalidFile: String // R.string.sqlite_invalid_file
+    fun moduleOpenFailed(names: String): String // R.string.module_open_failed: "Cannot open module: %s" (the module file names)
     val aiUnknownPrompt: String // R.string.ai_unknown_prompt
     val errorPageTooLarge: String // R.string.error_page_too_large
     fun workspaceNumber(n: Int): String // R.string.workspace_number

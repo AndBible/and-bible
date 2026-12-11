@@ -229,16 +229,16 @@ class MySwordBookTest {
     }
 
     /**
-     * Documents (does not endorse) a SQLite limit: a WAL-mode file with no -shm/-wal beside it cannot be
-     * opened read-only when the folder is not writable (SQLITE_READONLY_CANTINIT, 1544).
+     * A checkpointed WAL-mode file with no -shm/-wal beside it in a non-writable folder used to fail with
+     * SQLITE_READONLY_CANTINIT (1544); it now opens immutably (#4293).
      */
     @Test
-    fun aWalModeFileInAReadOnlyFolderCannotBeRead() {
+    fun aWalModeFileInAReadOnlyFolderIsRead() {
         val file = walModule()
         dir.setReadOnly()
         try {
-            val e = assertThrows(SQLiteException::class.java) { backend(file) }
-            assertTrue(e.message, e.message!!.contains("1544") || e.message!!.contains("readonly"))
+            val b = backend(file)
+            assertEquals("wal text", b.readRawContent(b.state, verse(BibleBook.GEN, 1, 1)))
         } finally {
             dir.setWritable(true)
         }

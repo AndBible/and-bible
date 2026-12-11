@@ -103,6 +103,7 @@ class KeyedCoreStrings(private val table: () -> StringTable) : CoreStrings {
     override val installZipCanceled: String get() = t.text("install_zip_canceled")
     override val invalidModule: String get() = t.text("invalid_module")
     override val sqliteInvalidFile: String get() = t.text("sqlite_invalid_file")
+    override fun moduleOpenFailed(names: String): String = t.fmt("module_open_failed", names)
     override val aiUnknownPrompt: String get() = t.text("ai_unknown_prompt")
     override val errorPageTooLarge: String get() = t.text("error_page_too_large")
     override fun workspaceNumber(n: Int): String = t.fmt("workspace_number", n)

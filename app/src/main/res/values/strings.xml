@@ -1611,6 +1611,7 @@
     <!-- MyBible/MySword module support -->
     <string name="sqlite_cant_read">Can not read the file</string>
     <string name="sqlite_invalid_file">Invalid module file or filename: %s</string>
+    <string name="module_open_failed">Cannot open module: %s</string>
     <string name="sqlite_cant_write">Can not (over)write the file</string>
     <string name="install_failed_reason">Installing module failed for the following reason: %s.</string>
     <string name="no_file_manager">No app was found for choosing a file. Please install a file manager and try again.</string>
