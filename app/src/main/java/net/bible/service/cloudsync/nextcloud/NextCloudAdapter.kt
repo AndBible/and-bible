@@ -62,6 +62,8 @@ const val NEXTCLOUD_SECRET_FILE_NAME_KEY = "nextCloudSecretFile"
 private const val HTTP_NOT_FOUND = 404
 private const val HTTP_UNAUTHORIZED = 401
 private const val DOCUMENT_SEARCH_LIMIT = 512
+/** The SEARCH limit of an incremental listing; a response this long is listed again with PROPFIND. */
+private const val CHANGED_SEARCH_LIMIT = 512
 private val DOCUMENT_SEARCH_REFUSALS = setOf(400, 403, 405, 413, 422, 501, 507)
 
 class NextCloudAdapter(
@@ -217,19 +219,12 @@ class NextCloudAdapter(
             // of writing this, does not seem to care about d:depth definition at all,
             // so for listing folders (when createdTimeAtLeast is null) we use
             // ReadFolderRemoteOperation instead.
-            val operation = if (createdTimeAtLeast != null) {
-                val method = NextCloudSearchMethod(
-                    client,
-                    parentFolder,
-                    createdTimeAtLeast
-                )
-                GenericRemoteOperation(method)
+            val listed = if (createdTimeAtLeast != null) {
+                listChangedIn(parentFolder, createdTimeAtLeast)
             } else {
-                ReadFolderRemoteOperation(parentFolder)
+                ReadFolderRemoteOperation(parentFolder).executeForData().data as List<RemoteFile>
             }
-
-            val result = operation.executeForData()
-            val filtered = (result.data as List<RemoteFile>)
+            val filtered = listed
                 .filterNot { it.remotePath?.trimEnd('/') == parentFolder }
             return@asyncMap filtered
         }.flatten()
@@ -246,6 +241,35 @@ class NextCloudAdapter(
             throw IOException("Nextcloud incremental listing contains an invalid modification time")
         }
         return filtered.map { it.toSyncFile() }
+    }
+
+    private var changedSearchRefused = false
+
+    /**
+     * The files in [folder] modified after [since] (whole seconds, as SEARCH compares them). SEARCH sends an explicit
+     * limit: without one Nextcloud returns at most 100 results, oldest first, and the rest would be lost silently
+     * (#4294). A response that reaches the limit, or is otherwise incomplete, and a server that refuses SEARCH fall back to
+     * listing the folder (PROPFIND, complete) and filtering it here. A file with an unknown modification time is kept,
+     * so that the caller's check refuses it.
+     */
+    private suspend fun listChangedIn(folder: String, since: Long): List<RemoteFile> {
+        if (!changedSearchRefused) {
+            try {
+                val result = GenericRemoteOperation(
+                    NextCloudSearchMethod(client, folder, since, resultLimit = CHANGED_SEARCH_LIMIT),
+                    requireCompleteResponse = true,
+                    resultLimit = CHANGED_SEARCH_LIMIT,
+                ).execute()
+                if (result.isSuccess) return result.data as List<RemoteFile>
+                if (result.httpCode !in DOCUMENT_SEARCH_REFUSALS) throw result.asIOException()
+                changedSearchRefused = true
+            } catch (_: IncompleteNextCloudListingException) {
+                Log.i(TAG, "Nextcloud SEARCH of $folder reached its limit: listing the folder instead")
+            }
+        }
+        val bound = since / 1_000 * 1_000
+        return (ReadFolderRemoteOperation(folder).executeForData().data as List<RemoteFile>)
+            .filter { it.modifiedTimestamp <= 0 || it.modifiedTimestamp > bound }
     }
 
     private var documentSearchRefused = false
