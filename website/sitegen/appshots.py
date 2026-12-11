@@ -61,8 +61,9 @@ def framed_screen_rect(frames: Path = FRAMES, size: tuple[int, int] = FRAMED_SIZ
     pad = round(max_font * 0.55)
     band = round(pad + 2 * max_font * 1.22 + pad * 0.3)
     fw, fh = cfg["size"]
-    avail = height - band - (0 if cfg["max_overflow"] else round(height * 0.035))
-    scale = min(width * cfg["max_width"] / fw, avail * (1 + cfg["max_overflow"]) / fh)
+    # same rule as scripts/store-shots/storeshots/frame.py device_scale: the screen area stays inside the image
+    # (1 % margin), the bezel may run off the bottom
+    scale = min(width * cfg["max_width"] / fw, (height - round(height * 0.01) - band) / (cfg["screen"][1] + cfg["screen"][3]))
     sx, sy, sw, sh = (round(v * scale) for v in cfg["screen"])
     x = (width - round(fw * scale)) // 2
     return x + sx, band + sy, x + sx + sw, min(height, band + sy + sh)

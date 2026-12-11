@@ -14,7 +14,7 @@ from pathlib import Path
 
 from .errors import ShotError
 from .locales import locale_for
-from .manifest import Shot, load_manifest
+from .manifest import Shot, for_lang, load_manifest
 from .state import RunState, work_root
 from .targets import TARGETS
 from .validate import validate_raw
@@ -29,6 +29,15 @@ def _plain(note_html: str) -> str:
     return re.sub(r"\s+", " ", html.unescape(text)).strip()
 
 
+def note_prefix(plain_text: str, n: int = 24) -> str:
+    """The note's first `n` characters for matching its card line. A block boundary in the note (a list after a
+    sentence) is a space in the plain text but no space in the rendered card of a CJK note: stop at the first space
+    between two non-ASCII characters when that leaves at least 6 characters."""
+    head = plain_text[:n]
+    m = re.search(r"(?<=[^\x00-\x7f])\s(?=[^\x00-\x7f])", head)
+    return head[:m.start()] if m and m.start() >= 6 else head
+
+
 def _resolve(shot: Shot, content: dict) -> dict:
     """For bookmark actions: the verse number to tap, the note's first characters and the primary label's name,
     taken from the language's content.yaml so the drivers need no knowledge of the Bible text or UI language."""
@@ -39,22 +48,59 @@ def _resolve(shot: Shot, content: dict) -> dict:
         raise ShotError(shot.id, f"action {shot.action} names unknown bookmark {shot.action_arg!r}")
     label_id = b.get("primaryLabel") or (b.get("labels") or [None])[0]
     return {"verse": int(b["ref"].split("-")[0].split(".")[-1]),
-            "note_prefix": _plain(b.get("note", ""))[:24],
+            "note_prefix": note_prefix(_plain(b.get("note", ""))),
             "label": labels[label_id]["name"] if label_id in labels else None}
 
 
-def plan_for(shots: list[Shot], lang: str, target_id: str, night: bool | None, content: dict | None = None) -> dict:
+def workspace_key(workspace_name: str, content: dict | None) -> tuple[int, int] | None:
+    """(chapter, verse) of the first window's key of the workspace in content.yaml (KJV numbering), for the drivers
+    to learn how the language's Bible numbers verses: they compare it with the reference the toolbar shows."""
+    if content is None:
+        return None
+    for ws in content.get("workspaces", []):
+        if ws["name"] == workspace_name:
+            for w in ws.get("windows", []):
+                parts = str(w.get("key", "")).split(".")
+                if len(parts) >= 3 and parts[1].isdigit() and parts[2].isdigit():
+                    return int(parts[1]), int(parts[2])
+    return None
+
+
+def localized_workspace(name: str, content: dict | None, en_content: dict | None) -> str:
+    """shots.yaml names workspaces in English; a translated content.yaml may rename them. The workspace is the
+    one at the same position in the language's file as the English name has in the English file."""
+    if content is None or en_content is None:
+        return name
+    names = [w["name"] for w in en_content.get("workspaces", [])]
+    if name not in names:
+        return name
+    translated = content.get("workspaces", [])
+    i = names.index(name)
+    if i >= len(translated):
+        raise ShotError("plan", f"workspace {name!r} (#{i}) missing from the language's content.yaml")
+    return translated[i]["name"]
+
+
+def plan_for(shots: list[Shot], lang: str, target_id: str, night: bool | None, content: dict | None = None,
+             en_content: dict | None = None) -> dict:
     if target_id not in TARGETS:
         raise ShotError("plan", f"unknown target {target_id}")
     chosen = [s for s in shots if target_id in s.targets and (night is None or s.night == night)]
     out = []
     for s in chosen:
-        entry = {"id": s.id, "workspace": s.workspace, "action": s.action, "action_arg": s.action_arg,
-                 "night": s.night}
+        arg = s.action_arg
+        if s.action == "search" and content is not None and content.get("search_query"):
+            arg = content["search_query"]  # the word for the English query, in the language's Bible
+        entry = {"id": s.id, "workspace": localized_workspace(s.workspace, content, en_content),
+                 "action": s.action, "action_arg": arg, "night": s.night}
+        key = workspace_key(entry["workspace"], content)
+        if key:
+            entry["key_chapter"], entry["key_verse"] = key
         if content is not None and s.action in BOOKMARK_ACTIONS:
             entry.update(_resolve(s, content))
         out.append(entry)
-    return {"lang": locale_for(lang).bcp47, "shots": out}
+    from .ui_text import all_ui_text
+    return {"lang": locale_for(lang).bcp47, "app_lang": lang, "ui_text": all_ui_text(lang), "shots": out}
 
 
 def import_raws(state: RunState, shots: list[Shot], target_id: str, src: Path,
@@ -92,7 +138,9 @@ def cmd_plan(args) -> int:
     from .pipeline import submodule_dir
     content_path = submodule_dir() / "demo-content" / args.lang / "content.yaml"
     content = yaml.safe_load(content_path.read_text()) if content_path.exists() else None
-    plan = plan_for(_manifest(), args.lang, args.target, night, content)
+    en_path = submodule_dir() / "demo-content" / "en" / "content.yaml"
+    en_content = yaml.safe_load(en_path.read_text()) if en_path.exists() else None
+    plan = plan_for(for_lang(_manifest(), args.lang), args.lang, args.target, night, content, en_content)
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(plan, indent=1, ensure_ascii=False))
@@ -102,7 +150,7 @@ def cmd_plan(args) -> int:
 
 def cmd_record(args) -> int:
     state = RunState(work_root(), args.lang)
-    got = import_raws(state, _manifest(), args.target, Path(args.dir), args.also or [])
+    got = import_raws(state, for_lang(_manifest(), args.lang), args.target, Path(args.dir), args.also or [])
     print(f"recorded {len(got)} raws for {args.target}: {', '.join(got)}")
     return 0
 

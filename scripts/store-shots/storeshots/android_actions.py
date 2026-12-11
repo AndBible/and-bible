@@ -28,11 +28,11 @@ def find_node(xml: str, text: str | None = None, text_re: str | None = None, des
     pattern = re.compile(text_re) if text_re else None
     for node in root.iter("node"):
         a = node.attrib
-        if text is not None and a.get("text") != text:
+        if text is not None and a.get("text", "").strip() != text.strip():
             continue
         if pattern is not None and not pattern.fullmatch(a.get("text", "")):
             continue
-        if desc is not None and a.get("content-desc") != desc:
+        if desc is not None and a.get("content-desc", "").strip() != desc.strip():
             continue
         if res_id is not None and a.get("resource-id") != res_id:
             continue
@@ -57,6 +57,18 @@ def main(argv: list[str]) -> int:
         return 1
     print(x, y)
     return 0
+
+
+def is_index_banner(text: str, prefix: str, suffix: str) -> bool:
+    """The index progress title ("Creating index for <module>"): its long text before the argument, or, for languages
+    whose text before the argument is short (Chinese "为%s建立索引"), a short line that starts with it and ends with
+    the text after the argument."""
+    text = text.strip()
+    if len(prefix) >= 4 and prefix in text:
+        return True
+    suffix = suffix.strip()
+    # An empty prefix (ko, hi, tr ... start the string with the module name) leaves only the ending as the anchor.
+    return bool(len(suffix) >= 3 and len(text) < 120 and text.startswith(prefix.strip()) and text.endswith(suffix))
 
 
 if __name__ == "__main__":

@@ -21,6 +21,16 @@ def build_parser() -> argparse.ArgumentParser:
     fastlane.register(sub)
     from . import record
     record.register(sub)
+    from . import i18n_check
+    i18n_check.register(sub)
+    from . import ui_text
+    ui_text.register(sub)
+    from . import shot_check
+    shot_check.register(sub)
+    from . import sweep
+    sweep.register(sub)
+    from . import modules_resolve
+    modules_resolve.register(sub)
     return parser
 
 

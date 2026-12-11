@@ -161,6 +161,24 @@ def _cover(img: Image.Image, size: tuple[int, int]) -> Image.Image:
     return resized.crop((left, top, left + size[0], top + size[1]))
 
 
+def caption_metrics(target: Target) -> tuple[int, int, int]:
+    """(box width, max font size, min font size) of the caption on this target, in final-image pixels."""
+    W, H = target.size
+    max_font = round(min(W, H) * 0.062)
+    return W - 2 * round(W * 0.05), max_font, round(max_font * 0.62)
+
+
+SCREEN_BOTTOM_MARGIN = 0.01  # of the image height: the app's last pixel row keeps this much air
+
+
+def device_scale(cfg: dict, W: int, H: int, band: int) -> float:
+    """Largest scale with the frame at most max_width of the image wide and the whole screen area (down to the
+    app's last row) inside the image with a margin. The bezel below the screen may run off the bottom edge."""
+    _, sy, _, sh = cfg["screen"]
+    room = H - round(H * SCREEN_BOTTOM_MARGIN) - band
+    return min(W * cfg["max_width"] / cfg["size"][0], room / (sy + sh))
+
+
 def frame_shot(raw: Path, target: Target, caption: str, lang: str, out: Path) -> Path:
     """Compose background + caption + framed screenshot at exactly target.size; save RGB to out."""
     raw, out = Path(raw), Path(out)
@@ -170,10 +188,8 @@ def frame_shot(raw: Path, target: Target, caption: str, lang: str, out: Path) ->
     short = min(W, H)
 
     # caption band: a fixed height for up to two lines, so the device sits at the same place
-    max_font = round(short * 0.062)
-    min_font = round(max_font * 0.62)
+    box, max_font, min_font = caption_metrics(target)
     margin = round(W * 0.05)
-    box = W - 2 * margin
     size, lines = layout_caption(caption, lang, box, max_font, min_font)
     pad = round(max_font * 0.55)
     band = round(pad + 2 * max_font * 1.22 + pad * 0.3)
@@ -185,12 +201,13 @@ def frame_shot(raw: Path, target: Target, caption: str, lang: str, out: Path) ->
     draw = ImageDraw.Draw(canvas)
     block = size * 1.22 * (len(lines) - 1) + size
     y = pad + (2 * max_font * 1.22 - block) / 2
+    if len(lines) > 1:
+        y -= max_font * 0.2   # keep the second line's descenders clear of the device's top edge
     draw_caption_lines(draw, lines, lang, size, box, y, _rgb(tokens["caption_ink"]), x0=margin)
 
     cfg = _frames_config(style)[target.frame]
     fw, fh = cfg["size"]
-    avail = H - band - (0 if cfg["max_overflow"] else round(H * 0.035))
-    scale = min(W * cfg["max_width"] / fw, avail * (1 + cfg["max_overflow"]) / fh)
+    scale = device_scale(cfg, W, H, band)
     dw, dh = round(fw * scale), round(fh * scale)
     sx, sy, sw, sh = (round(v * scale) for v in cfg["screen"])
     with Image.open(raw) as r:

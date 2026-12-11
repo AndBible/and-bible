@@ -7,7 +7,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-from .manifest import Shot, load_manifest
+from .manifest import Shot, for_lang, load_manifest
 from .state import RunState, work_root as default_work_root
 from .targets import PLATFORM_PREFIX, TARGETS
 
@@ -55,6 +55,14 @@ def _fit_font(text: str, width: int, size: int = 22, smallest: int = 12) -> Imag
     return font
 
 
+def _fit_label(text: str, width: int) -> tuple[ImageFont.ImageFont, str]:
+    """Like _fit_font, but a label still too wide at the smallest size is cut with an ellipsis so tiles never overlap."""
+    font = _fit_font(text, width)
+    while len(text) > 1 and font.getlength(text) > width:
+        text = text[:-2].rstrip() + "…"
+    return font, text
+
+
 def _colours() -> tuple[tuple[int, int, int], tuple[int, int, int]]:
     from .frame import _rgb, style_dir, style_tokens
     contact = style_tokens(style_dir())["contact"]
@@ -79,8 +87,8 @@ def _render(tiles: list[Tile], out: Path) -> Path:
     draw = ImageDraw.Draw(sheet)
     for tile, img, px, py in placed:
         sheet.paste(img, (px, py))
-        font = _fit_font(tile.label, img.width + GAP - 4)
-        draw.text((px, py + img.height + 8), tile.label, fill=label, font=font)
+        font, text = _fit_label(tile.label, img.width + GAP - 4)
+        draw.text((px, py + img.height + 8), text, fill=label, font=font)
     out.parent.mkdir(parents=True, exist_ok=True)
     sheet.save(out, "JPEG", quality=JPEG_QUALITY, optimize=True)
     return out
@@ -92,7 +100,7 @@ def contact_sheet(lang: str, out: Path, work_root: Path | None = None, targets: 
     if shots is None:
         from .pipeline import submodule_dir
         shots = load_manifest(submodule_dir() / "shots.yaml")
-    tiles = contact_tiles(lang, Path(work_root) if work_root else default_work_root(), shots, targets)
+    tiles = contact_tiles(lang, Path(work_root) if work_root else default_work_root(), for_lang(shots, lang), targets)
     return [_render(t, Path(out) / f"contact-{platform}.jpg") for platform, t in tiles.items() if t]
 
 

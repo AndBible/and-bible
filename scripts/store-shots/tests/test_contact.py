@@ -46,3 +46,10 @@ def test_long_label_shrinks_to_its_tile():
     label = "play-phone / bookmarks-labels"
     assert _fit_font(label, 2000).getlength(label) > _fit_font(label, 250).getlength(label)
     assert _fit_font(label, 250).getlength(label) <= 250
+
+
+def test_label_too_long_for_the_smallest_font_is_cut_not_overlapping():
+    from storeshots.contact import _fit_label
+    font, text = _fit_label("ios-iphone-65 / a very long shot id that cannot fit a narrow tile", 120)
+    assert font.getlength(text) <= 120 and text.endswith("…")
+    assert _fit_label("short", 120)[1] == "short"

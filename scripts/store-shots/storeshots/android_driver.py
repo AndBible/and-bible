@@ -25,18 +25,19 @@ import shlex
 import subprocess
 import sys
 import time
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import yaml
 
-from .android_actions import NodeNotFound, find_node
+from .android_actions import NodeNotFound, find_node, is_index_banner
 
 PKG = "net.bible.android.activity.debug"
 
-# English anchors: (text, resource key) — app/src/main/res/values/strings.xml or bibleview-js default.yaml.
+# English defaults of the anchors; run_plan replaces them with the plan's `ui_text` (keys and sources: ui_text.ANCHORS).
 UI_TEXT = {
     "more_options": "More options",            # reading_toolbar_options (content-desc)
-    "workspaces_entry": r"Workspaces.*",       # menu entry "Workspaces …"
+    "workspaces_entry": "Workspaces",          # menu entry "Workspaces…" (prefix; see workspaces_entry_re)
     "beta_dismiss": "Dismiss until next update",  # beta_notice_dismiss_until_update
     "release_dismiss": "Don't show again",     # release_notice_dont_show_again (video-look builds)
     "close": "Close",                          # content-desc of sheet close buttons
@@ -45,7 +46,12 @@ UI_TEXT = {
     "find": "Find",                            # drawer entry / search field
     "create_index": "Create",                  # index creation dialog
     "bookmark_popup": "Bookmark",              # first action of the verse popup
+    "workspace_current": "%s (current)",       # the active workspace's row in the Workspaces sheet
 }
+
+
+def workspaces_entry_re() -> str:
+    return re.escape(UI_TEXT["workspaces_entry"]) + ".*"
 
 
 class Device:
@@ -155,7 +161,8 @@ class Content:
         return int(self.bookmark(bid)["ref"].split("-")[0].split(".")[-1])
 
     def note_prefix(self, bid: str, n: int = 24) -> str:
-        return plain(self.bookmark(bid).get("note", ""))[:n]
+        from .capture import note_prefix
+        return note_prefix(plain(self.bookmark(bid).get("note", "")), n)
 
     def primary_label_name(self, bid: str) -> str:
         b = self.bookmark(bid)
@@ -177,8 +184,26 @@ def verse_number_node(xml: str, verse: int) -> tuple[int, int]:
         if n.attrib.get("text") == str(verse):
             nxt = nodes[i + 1].attrib.get("text", "")
             x, y = _centre(n.attrib["bounds"])
-            if len(nxt.strip()) >= 2 and y > toolbar:
+            nl, nt, nr, nb = map(int, re.findall(r"-?\d+", nodes[i + 1].attrib.get("bounds", "[0,0][0,0]")))
+            if len(nxt.strip()) >= 2 and y > toolbar and nr > nl and nb > nt:
                 return x + 30, y
+    # Some Bibles' verses come as one node whose text starts with the number ("23vaan joka ..."). The verse may start
+    # mid-line, so tap the node's last line, which holds only this verse's text.
+    for n in nodes:
+        m = re.match(r"(\d+)\s*\D", n.attrib.get("text", ""))
+        if m and int(m.group(1)) == verse:
+            left, top, _right, bottom = map(int, re.findall(r"-?\d+", n.attrib["bounds"]))
+            if top > toolbar and bottom > top:
+                import unicodedata
+                rtl = any(unicodedata.bidirectional(c) in ("R", "AL") for c in n.attrib["text"])
+                return (_right - 60 if rtl else left + 60), bottom - 35
+    # Last resort (zh, tr dumps list the verse text outside the number's sibling run): a visible node whose text is
+    # exactly the number, small enough to be a verse number and not a heading.
+    for n in nodes:
+        if n.attrib.get("text") == str(verse):
+            left, top, right, bottom = map(int, re.findall(r"-?\d+", n.attrib["bounds"]))
+            if right > left and bottom > top and top > toolbar and right - left <= 120:
+                return (left + right) // 2, (top + bottom) // 2  # no +30: a marker (tr's poetry 'p') may follow the number
     raise NodeNotFound(f"verse number {verse}")
 
 
@@ -203,6 +228,13 @@ def dismiss_notices(dev: Device, xml: str) -> bool:
         # The release notice: its "Don't show again" is a checkbox; its text button "Close" closes it.
         find_node(xml, text=UI_TEXT["release_dismiss"])
         dev.tap(*find_node(xml, text=UI_TEXT["close"]))
+        return True
+    except NodeNotFound:
+        pass
+    try:
+        # A slow start on the busy emulator can raise the system's "isn't responding" dialog (device locale English).
+        find_node(xml, text_re=r".*isn't responding")
+        dev.tap(*find_node(xml, text="Wait"))
         return True
     except NodeNotFound:
         return False
@@ -256,12 +288,28 @@ def _screen_size(xml: str) -> tuple[int, int]:
     return x2 - x1, y2 - y1
 
 
+def sheet_swipe(xml: str) -> tuple[int, int, int]:
+    """(x, y from, y to) of an upward drag inside the Workspaces sheet: the sheet's own column (the title's centre; a
+    tablet's sheet is not centred on the screen) from the lowest row to just under the title."""
+    nodes = [n for n in ET.fromstring(xml.encode()).iter("node") if n.attrib.get("text")]
+    title = next((n for n in nodes if n.attrib["text"] == UI_TEXT["workspaces_entry"]), None)
+    if title is None:
+        w, h = _screen_size(xml)
+        return w // 2, round(h * 0.88), round(h * 0.6)
+    tx1, ty1, tx2, ty2 = map(int, re.findall(r"-?\d+", title.attrib["bounds"]))
+    bottoms = [int(re.findall(r"-?\d+", n.attrib["bounds"])[3]) for n in nodes if n is not title
+               and int(re.findall(r"-?\d+", n.attrib["bounds"])[1]) >= ty2]
+    y_from = (max(bottoms) if bottoms else ty2 + 400) - 10
+    return (tx1 + tx2) // 2, y_from, ty2 + (y_from - ty2) // 3
+
+
 def switch_workspace(dev: Device, name: str) -> None:
     """Opens the Workspaces sheet and taps `name`. A short sheet (a landscape 7" tablet shows four rows) is
     scrolled up by dragging inside its lower half until the row shows."""
     open_options_menu(dev)
-    dev.tap_node(text_re=UI_TEXT["workspaces_entry"])
-    end = time.monotonic() + 30
+    dev.tap_node(text_re=workspaces_entry_re())
+    time.sleep(2)  # the sheet's rows load a moment after it opens
+    end = time.monotonic() + 45
     swipes = 0
     while time.monotonic() < end:
         xml = dev.dump()
@@ -272,22 +320,82 @@ def switch_workspace(dev: Device, name: str) -> None:
         except NodeNotFound:
             pass
         try:
-            find_node(xml, text=f"{name} (current)")
-            dev.tap(*find_node(xml, desc=UI_TEXT["close"]))
-            time.sleep(1)
-            return
+            find_node(xml, text=UI_TEXT["workspace_current"].replace("%1$s", name).replace("%s", name))
         except NodeNotFound:
             pass
+        else:
+            try:
+                dev.tap(*find_node(xml, desc=UI_TEXT["close"]))
+            except NodeNotFound:
+                dev.shell("input keyevent KEYCODE_BACK")  # the close icon's description differs from the resource
+            time.sleep(1)
+            return
+        if not any(n.attrib.get("text") == UI_TEXT["workspaces_entry"] for n in ET.fromstring(xml.encode()).iter("node")):
+            # No sheet on screen (it did not open, or a swipe dismissed it): open it again instead of swiping.
+            try:
+                open_options_menu(dev, timeout=10)
+                dev.tap_node(text_re=workspaces_entry_re())
+            except NodeNotFound:
+                pass
+            time.sleep(2)
+            continue
         if swipes < 6:
-            w, h = _screen_size(xml)
-            dev.shell(f"input swipe {w // 2} {round(h * 0.88)} {w // 2} {round(h * 0.6)} 400")
+            x, y_from, y_to = sheet_swipe(xml)
+            dev.shell(f"input swipe {x} {y_from} {x} {y_to} 400")
             swipes += 1
         time.sleep(1)
     raise NodeNotFound(f"workspace {name!r} not in the Workspaces sheet")
 
 
-def verse_menu(dev: Device, content: Content, bid: str) -> None:
-    verse = content.first_verse(bid)
+def verse_offset(xml: str, key_chapter: int | None, key_verse: int | None) -> int:
+    """How far the language's Bible numbers verses from the KJV numbering the content uses: the toolbar shows the
+    reference of the workspace's key (e.g. Schlachter shows Jeremiah 9:22 for KJV 9:23: offset -1). 0 when the
+    chapter differs or nothing shows."""
+    if key_chapter is None or key_verse is None:
+        return 0
+    for n in ET.fromstring(xml.encode()).iter("node"):
+        m = re.fullmatch(r".*?(\d+):(\d+)", n.attrib.get("text", ""))
+        if m and int(m.group(1)) == key_chapter:
+            return int(m.group(2)) - key_verse
+    return 0
+
+
+IME_ID = "org.andbible.shotsime/.ShotsIme"
+
+
+def type_text(dev: Device, text: str) -> None:
+    """Types `text` into the focused field. ASCII goes through `input text`; anything else needs the helper IME
+    (scripts/store-shots/ime), which is built, installed and selected on first use and replaced by the previous
+    keyboard afterwards."""
+    if text.isascii():
+        dev.shell(f"input text {input_text_arg(text)}")
+        return
+    import shlex
+    repo = Path(__file__).resolve().parents[3]
+    apk = repo / ".local/store-shots/shotsime.apk"
+    if not apk.exists():
+        subprocess.run([str(repo / "scripts/store-shots/ime/build.sh"), str(apk)], check=True, capture_output=True,
+                       stdin=subprocess.DEVNULL)
+    if "org.andbible.shotsime" not in dev.shell("pm list packages org.andbible.shotsime"):
+        subprocess.run([str(repo / "scripts/with-container-adb.sh"), "adb", "install", "-r", str(apk)], check=True,
+                       capture_output=True, stdin=subprocess.DEVNULL)
+    previous = dev.shell("settings get secure default_input_method").strip()
+    for _ in range(10):  # the system lists a freshly installed IME with a delay
+        if "enabled" in dev.shell(f"ime enable {IME_ID}"):
+            break
+        time.sleep(1)
+    try:
+        dev.shell(f"ime set {IME_ID}")
+        time.sleep(1)
+        dev.shell(f"am broadcast -a org.andbible.shotsime.TEXT -p org.andbible.shotsime --es text {shlex.quote(text)}")
+        time.sleep(1)
+    finally:  # an error above must not leave the helper keyboard selected
+        if previous and previous != "null":
+            dev.shell(f"ime set {previous}")
+
+
+def verse_menu(dev: Device, content: Content, bid: str, offset: int = 0) -> None:
+    verse = content.first_verse(bid) + offset
     end = time.monotonic() + 30
     while True:
         try:
@@ -300,19 +408,58 @@ def verse_menu(dev: Device, content: Content, bid: str) -> None:
     dev.wait_for(text=UI_TEXT["bookmark_popup"])
 
 
-def perform(dev: Device, content: Content, action: str, arg: str | None) -> None:
+def note_view_open(xml: str, prefix: str, tail: str) -> bool:
+    """True when the formatted note view shows: some node holds the note's last characters without its first ones.
+    The bookmark card's note line is ellipsized only visually, its node carries the whole text (prefix and tail in
+    one node), and the label dialog opened by a wrong tap shows neither. Whitespace is ignored."""
+    squash = lambda t: re.sub(r"\s+", "", t)
+    p, t = squash(prefix), squash(tail)
+    for n in ET.fromstring(xml.encode()).iter("node"):
+        text = squash(n.attrib.get("text", ""))
+        if t in text and p not in text:
+            return True
+    return False
+
+
+# Where in the bookmark card's note line to tap: a leading edit icon opens the label dialog on tablets, so try the
+# middle of the line first, then the left, then the right.
+NOTE_TAP_FRACTIONS = (0.4, 0.1, 0.7, 0.25)
+
+
+def open_note(dev: Device, content: Content, bid: str, offset: int = 0) -> None:
+    """verse_menu, then tap the card's note line until the formatted note view shows: a node holds its last 14 characters
+    without its first ones (see note_view_open). A wrong tap (label dialog) is closed with Back."""
+    verse_menu(dev, content, bid, offset)
+    prefix = content.note_prefix(bid)
+    tail = plain(content.bookmark(bid).get("note", ""))[-14:]
+    for fraction in NOTE_TAP_FRACTIONS:
+        time.sleep(1.5)  # let the popup finish its entry animation: bounds read mid-slide miss the note
+        give_up = time.monotonic() + 15
+        while True:  # the card's note line can load a moment after the popup's title
+            try:
+                x1, y1, x2, y2 = node_bounds(dev.dump(), r"\s*" + re.escape(prefix) + ".*")
+                break
+            except NodeNotFound:
+                if time.monotonic() > give_up:
+                    raise
+                time.sleep(1.5)
+        dev.tap(x1 + int((x2 - x1) * fraction), y1 + min(20, (y2 - y1) // 2))  # first line: the node may wrap and span the chips
+        time.sleep(2)
+        if note_view_open(dev.dump(), prefix, tail):
+            return
+        dev.shell("input keyevent 4")  # Back: closes whatever the tap opened
+    raise NodeNotFound(f"note view of {bid!r} did not open (tail {tail!r} not on screen)")
+
+
+def perform(dev: Device, content: Content, action: str, arg: str | None, offset: int = 0) -> None:
     if action == "none":
         return
     if action == "verse_menu":
-        verse_menu(dev, content, arg)
+        verse_menu(dev, content, arg, offset)
     elif action == "note":
-        verse_menu(dev, content, arg)
-        prefix = content.note_prefix(arg)
-        # Tap the note's first line (top left of its node): the node can span the label chips below it.
-        x1, y1, _, _ = node_bounds(dev.dump(), r"\s*" + re.escape(prefix) + ".*")
-        dev.tap(x1 + 60, y1 + 20)
+        open_note(dev, content, arg, offset)
     elif action == "label_dialog":
-        verse_menu(dev, content, arg)
+        verse_menu(dev, content, arg, offset)
         name = content.primary_label_name(arg)
         dev.tap_node(text_re=r"\s*" + re.escape(name) + r"\s*")
         dev.tap_node(text_re=r"\s*" + re.escape(UI_TEXT["edit_labels"]) + r"\s*")
@@ -322,27 +469,92 @@ def perform(dev: Device, content: Content, action: str, arg: str | None) -> None
         dev.tap(*find_node(xml, text_re=r".*\d+:\d+"))
     elif action == "workspaces":
         open_options_menu(dev)
-        dev.tap_node(text_re=UI_TEXT["workspaces_entry"])
+        dev.tap_node(text_re=workspaces_entry_re())
     elif action == "search":
         dev.tap_node(desc=UI_TEXT["menu"])
         dev.tap_node(text=UI_TEXT["find"])
         dev.tap_node(text=UI_TEXT["find"])
-        dev.shell(f"input text {input_text_arg(arg or 'love')}")
+        type_text(dev, arg or "love")
         dev.shell("input keyevent 66")
-        time.sleep(3)
-        try:
-            dev.tap(*find_node(dev.dump(), text=UI_TEXT["create_index"]))
-            time.sleep(60)
-        except NodeNotFound:
-            time.sleep(5)
+        wait_for_search_results(dev)
     else:
         raise ValueError(f"unknown action {action}")
+
+
+def wait_for_search_results(dev: Device, timeout: float = 300) -> None:
+    """After the search is submitted: taps the index prompt's Create, waits while the index is being built (the progress
+    banner), and returns once two dumps 3 s apart show neither."""
+    prefix = UI_TEXT["creating_index"]
+    end = time.monotonic() + timeout
+    calm = 0
+    time.sleep(3)
+    while time.monotonic() < end:
+        xml = dev.dump()
+        busy = False
+        try:
+            dev.tap(*find_node(xml, text=UI_TEXT["create_index"]))
+            busy = True
+        except NodeNotFound:
+            pass
+        suffix = UI_TEXT["creating_index_after"]
+        if any(is_index_banner(n.attrib.get("text", ""), prefix, suffix) for n in ET.fromstring(xml.encode()).iter("node")):
+            busy = True
+        calm = 0 if busy else calm + 1
+        if calm >= 2:
+            time.sleep(2)
+            return
+        time.sleep(3)
+    raise NodeNotFound("search index did not finish")
+
+
+def save_side_files(dev: Device, png: Path) -> None:
+    """`<shot>.xml` (uiautomator dump) and `<shot>.web.txt` (every WebView's visible text) next to the raw, for
+    `check-shots`. Best effort: a missing side file only means that check is skipped."""
+    try:
+        png.with_suffix(".xml").write_text(dev.dump())
+    except Exception as e:  # noqa: BLE001
+        print(f"android: no dump for {png.stem}: {e}", file=sys.stderr, flush=True)
+    try:
+        text = webview_texts(dev)
+        if text.strip():
+            png.with_suffix(".web.txt").write_text(text)
+    except Exception as e:  # noqa: BLE001
+        print(f"android: no WebView text for {png.stem}: {e}", file=sys.stderr, flush=True)
+
+
+def parse_cdp_eval(stdout: str) -> str:
+    """The value of `webview-cdp.sh ... eval`: the console backlog lines come first, the result is the line
+    `=> "<json string>"`."""
+    import json
+    for line in reversed(stdout.splitlines()):
+        if line.startswith("=> "):
+            value = json.loads(line[3:])
+            return value if isinstance(value, str) else ""
+    return ""
+
+
+def webview_texts(dev: Device) -> str:
+    """Visible text of every BibleView page (one WebView per window; the search results are another page than the
+    reading text): `document.body.innerText` of each, joined."""
+    import json
+    cdp = [str(dev.repo / "scripts/with-container-adb.sh"), str(dev.repo / "scripts/webview-cdp.sh"), dev.pkg]
+    run = lambda *a: subprocess.run([*cdp, *a], capture_output=True, text=True, timeout=60, stdin=subprocess.DEVNULL)
+    listing = run("list")
+    start = listing.stdout.find("[")
+    pages = [t for t in json.loads(listing.stdout[start:]) if t.get("type") == "page"] if start >= 0 else []
+    texts = []
+    for page in pages:
+        out = run("eval", "document.body.innerText", "--target", page["title"] or page["url"])
+        if out.returncode == 0:
+            texts.append(parse_cdp_eval(out.stdout))
+    return "\n".join(t for t in texts if t)
 
 
 def run_plan(repo: Path, plan: dict, content_path: Path, demo_zip: Path, out_dir: Path, landscape: bool,
              settle: float = 5.0) -> list[str]:
     dev = Device(repo)
     content = Content(content_path)
+    UI_TEXT.update(plan.get("ui_text", {}))  # the app's texts in the capture language (storeshots.ui_text)
     prepare_device(dev, plan["lang"], landscape)
     done, failed = [], []
     try:
@@ -359,9 +571,13 @@ def run_plan(repo: Path, plan: dict, content_path: Path, demo_zip: Path, out_dir
                     open_app(dev)
                     switch_workspace(dev, s["workspace"])
                     time.sleep(settle)
-                    perform(dev, content, s["action"], s["action_arg"])
+                    offset = verse_offset(dev.dump(), s.get("key_chapter"), s.get("key_verse"))
+                    if offset:
+                        print(f"android: {s['id']}: verse numbers are shifted by {offset:+d} in this Bible", flush=True)
+                    perform(dev, content, s["action"], s["action_arg"], offset)
                     time.sleep(settle)
                     dev.screencap(out_dir / f"{s['id']}.png")
+                    save_side_files(dev, out_dir / f"{s['id']}.png")
                     done.append(s["id"])
                     print(f"android: {s['id']}", flush=True)
                 except Exception as e:  # noqa: BLE001 - record and continue; the set stays incomplete

@@ -69,11 +69,26 @@ def test_real_manifest_matches_agreed_list():
     shots = load_manifest(SUB / "shots.yaml")
     assert [s.id for s in shots] == [
         "bookmarks-labels", "formatted-note", "label-assign", "crossrefs", "map", "strongs-parallel",
-        "studypad", "book-chooser", "rtl-parallel", "night-split", "workspaces", "search"]
+        "studypad", "book-chooser", "night-split", "search", "rtl-parallel", "workspaces"]
     by = {s.id: s for s in shots}
     assert by["search"].action == "search" and by["search"].action_arg == "love"
     assert by["night-split"].night is True
     assert by["formatted-note"].action == "note"
+
+
+CORE = ["bookmarks-labels", "formatted-note", "crossrefs", "strongs-parallel", "studypad", "book-chooser",
+        "night-split", "search"]
+
+
+def test_one_core_set_on_every_store_target_app_store_adds_two():
+    shots = load_manifest(SUB / "shots.yaml")
+    for t in ("play-phone", "play-seven", "play-ten", "web-phone"):
+        assert [s.id for s in shots if t in s.targets] == CORE, t
+    for t in ("ios-iphone-69", "ios-iphone-65", "ios-ipad-13"):
+        ids = [s.id for s in shots if t in s.targets]
+        assert [i for i in ids if i not in ("label-assign", "rtl-parallel")] == CORE, t
+        assert len(ids) == 10 and {"label-assign", "rtl-parallel"} <= set(ids), t
+    assert not any(s.targets and s.id == "map" for s in shots)
 
 
 def test_every_bookmark_action_resolves_in_english_content():
@@ -95,3 +110,11 @@ def test_every_caption_exists_and_is_short():
     for s in shots:
         assert s.caption_key in captions, s.id
         assert 0 < len(captions[s.caption_key]) <= 40, s.id
+
+
+def test_for_lang_drops_skipped_shots():
+    from storeshots.manifest import Shot, for_lang
+    a = Shot("a", "a", "none", None, False, ["play-phone"], "a")
+    b = Shot("b", "b", "search", "love", False, ["play-phone"], "b", ("ja",))
+    assert [s.id for s in for_lang([a, b], "ja")] == ["a"]
+    assert [s.id for s in for_lang([a, b], "de")] == ["a", "b"]

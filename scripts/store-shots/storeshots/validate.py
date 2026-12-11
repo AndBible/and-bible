@@ -49,4 +49,4 @@ def validate_final(img: Path, target: Target) -> None:
     if target.store != "website":
         size = img.stat().st_size
         if size > MAX_BYTES:
-            raise ShotError(img.stem, f"{size / 1e6:.1f} MB is over the {MAX_BYTES / 1e6:.1f} MB limit for {target.id}")
+            raise ShotError(img.stem, f"{size / 2**20:.1f} MiB is over the {MAX_BYTES / 2**20:.1f} MiB limit for {target.id}")

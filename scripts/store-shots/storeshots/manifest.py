@@ -27,6 +27,7 @@ class Shot:
     night: bool
     targets: list[str]
     caption_key: str          # key in captions/<lang>.yaml
+    skip_langs: tuple[str, ...] = ()   # app locales for which the shot is not captured (feature unavailable)
 
 
 def check_counts(shots: list[Shot]) -> None:
@@ -58,6 +59,11 @@ def load_manifest(path: Path) -> list[Shot]:
             if t not in TARGETS:
                 raise ManifestError(f"{sid}: unknown target {t!r}")
         shots.append(Shot(sid, raw.get("workspace", sid), action, arg, bool(raw.get("night", False)),
-                          targets, raw.get("caption_key", sid)))
+                          targets, raw.get("caption_key", sid), tuple(raw.get("skip_langs", ()))))
     check_counts(shots)
     return shots
+
+
+def for_lang(shots: list[Shot], lang: str) -> list[Shot]:
+    """The shots captured for app locale `lang` (a Shot with `skip_langs` naming it is left out)."""
+    return [s for s in shots if lang not in s.skip_langs]

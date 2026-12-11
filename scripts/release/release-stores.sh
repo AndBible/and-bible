@@ -159,10 +159,10 @@ fi
 [ "$WANT_I" = 0 ] || [ -f "$IOS_WHATS_NEW" ] || miss "no TestFlight What to Test file $IOS_WHATS_NEW (the English Play changelog; run the store texts step)"
 [ "$WANT_I" = 0 ] || [ "$DRY" = 1 ] || probe_hosts "App Store Connect" "${ASC_HOSTS[@]}"
 
-# count_pngs <dir>: PNG files directly in <dir>
-count_pngs() { find "$1" -maxdepth 1 -type f -name '*.png' 2>/dev/null | wc -l; }
+# count_images <dir>: image files directly in <dir> (the promoted store sets are NN.jpg; PNG and JPEG both count)
+count_images() { find "$1" -maxdepth 1 -type f \( -name '*.png' -o -name '*.jpg' -o -name '*.jpeg' \) 2>/dev/null | wc -l; }
 # check_shots: the #4021 pipeline (scripts/store-shots) has no validate entry point for a committed set (storeshots.validate
-# checks one image against a target), so count PNGs per device folder: Play min 2, App Store min 1, per required size.
+# checks one image against a target), so count images per device folder: Play min 2, App Store min 1, per required size.
 check_shots() {
     local plat="$1" min="$2" devs="$3" base loc d n found=0 bad=""
     base="$SHOTS_DIR/$plat"
@@ -170,7 +170,7 @@ check_shots() {
         [ -d "$loc" ] || continue
         found=1
         for d in $devs; do
-            n=$(count_pngs "$loc$d")
+            n=$(count_images "$loc$d")
             [ "$n" -ge "$min" ] || bad="$bad $(basename "$loc")/$d($n<$min)"
         done
     done

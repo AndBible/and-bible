@@ -125,19 +125,19 @@ def test_cli_frame_status_promote_roundtrip(tmp_path, monkeypatch):
     sub = submodule_dir()
     shots = load_manifest(sub / "shots.yaml")
     state = RunState(tmp_path, "en")
-    for sid in ("bookmarks-labels", "map"):
+    for sid in ("bookmarks-labels", "formatted-note"):
         raw = state.raw_path("play-phone", sid)
         raw.parent.mkdir(parents=True, exist_ok=True)
         Image.new("RGB", TARGETS["play-phone"].raw_size, (200, 200, 200)).save(raw)
         state.record(sid, "play-phone", raw)
     framed, skipped = frame_platform(state, shots, load_captions("en", sub), "android")
-    assert [p.name for p in framed] == ["bookmarks-labels.jpg", "map.jpg"]
+    assert [p.name for p in framed] == ["bookmarks-labels.jpg", "formatted-note.jpg"]
     assert ("strongs-parallel", "play-phone") in skipped
     assert cli.main(["status", "--lang", "en"]) == 1
     assert cli.main(["promote", "--lang", "en", "--dest", str(tmp_path / "out")]) == 1
     assert not (tmp_path / "out").exists()
     # web-phone reuses the play-phone raw
-    framed, _ = frame_platform(state, shots, load_captions("en", sub), "web", {"map"})
+    framed, _ = frame_platform(state, shots, load_captions("en", sub), "web", {"formatted-note"})
     assert [p.parent.name for p in framed] == ["web-phone"]
 
 
@@ -206,3 +206,28 @@ def test_invalid_framed_is_not_promoted(tmp_path):
     with pytest.raises(ShotError):
         state.promote(shots, tmp_path / "store")
     assert not (tmp_path / "store").exists()
+
+
+def test_promote_can_skip_a_target_that_is_not_recorded(tmp_path):
+    """The website desktop shots of an earlier run stay: --skip-target leaves that folder alone."""
+    shots = [mk("a", "play-phone", "web-desktop")]
+    state = RunState(tmp_path / "work", "en")
+    state.record("a", "play-phone", png(state.raw_path("play-phone", "a")))
+    framed_png(state, "play-phone", "a")
+    dest = tmp_path / "store"
+    assert state.promote(shots, dest) is False
+    assert state.promote(shots, dest, frozenset({"web-desktop"})) is True
+    assert (dest / "android/en-US/phone/01.jpg").exists() and not (dest / "website/desktop").exists()
+
+
+def test_skip_shot_accepts_a_missing_shot_on_one_target(tmp_path):
+    shots = [mk("a", "play-phone", "play-seven"), mk("b", "play-phone", "play-seven"), mk("c", "play-phone", "play-seven")]
+    state = RunState(tmp_path / "work", "iw")
+    record_all(state, [s for s in shots if s.id != "b"])  # b was never captured
+    assert state.promote(shots, tmp_path / "store") is False
+    assert state.promote(shots, tmp_path / "store", skip_shots=frozenset({("play-seven", "b")})) is False  # phone still lacks b
+    assert state.promote(shots, tmp_path / "store",
+                         skip_shots=frozenset({("play-phone", "b"), ("play-seven", "b")})) is True
+    seven = sorted(p.name for p in (tmp_path / "store/android/iw-IL/seven-inch").iterdir())
+    assert seven == ["01.jpg", "02.jpg"]  # a, c: numbered consecutively
+    assert (tmp_path / "store/android/iw-IL/seven-inch/02.jpg").read_bytes() == state.framed_path("play-seven", "c").read_bytes()

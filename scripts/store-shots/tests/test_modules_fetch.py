@@ -23,8 +23,9 @@ def test_modules_for_language(tmp_path):
     y = tmp_path / "modules.yaml"
     y.write_text("en:\n  - {initials: KJV, repo: CrossWire}\nfi:\n  - {initials: FinPR, repo: CrossWire}\n")
     assert modules_for(y, "en") == [("KJV", "CrossWire")]
-    with pytest.raises(KeyError, match="de"):
-        modules_for(y, "de")
+    assert modules_for(y, "de") == [("KJV", "CrossWire")]   # a known language without an entry: English modules
+    with pytest.raises(Exception, match="xx"):
+        modules_for(y, "xx")
 
 
 def test_real_repository_list_has_every_repo_of_modules_yaml():
