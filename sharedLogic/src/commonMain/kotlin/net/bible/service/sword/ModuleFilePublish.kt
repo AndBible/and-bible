@@ -216,7 +216,9 @@ private class Publish(val fs: FileSystem, val target: Path, val release: (Path) 
     private fun land(newFile: Path) {
         if (tryMove(newFile, target)) return
         if (hadOld) {
-            releaseOnce()
+            // Every time, not once: a reader may have reopened [target] since putAside released it, and the
+            // copy below must not rewrite an open SQLite file.
+            release(target)
             if (tryMove(newFile, target)) return
         }
         fs.copy(newFile, target)
