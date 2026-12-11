@@ -136,9 +136,11 @@ class CloudSyncRejoinTest {
         fun content(id: String): Path = checkNotNull(contents[id])
         /** Names refused by [uploadNew] because a file of that name was there. */
         val refused = mutableListOf<String>()
+        /** A server (or proxy) that answers every `If-None-Match: *` with 412, whatever is there. */
+        var refusesEveryConditionalPut = false
         override suspend fun uploadNew(name: String, file: Path, parentId: String): CloudFile {
             // WebDAV's If-None-Match: *; Google Drive has no such check (names repeat, nothing is replaced).
-            if (webDav && entries.any { it.parentId == parentId && it.name == name }) {
+            if (webDav && (refusesEveryConditionalPut || entries.any { it.parentId == parentId && it.name == name })) {
                 refused += "${name(parentId)}/$name"
                 throw CloudFileExistsException("exists: $name")
             }
@@ -947,5 +949,48 @@ class CloudSyncRejoinTest {
         assertEquals("3.${f.db.version()}.sqlite3.gz", file.name)
         assertEquals(setOf("own-2"), labelsInPatch(f, file))
         assertEquals(listOf(1L, 2L, 3L), numbersIn(f, folder))
+        assertTrue("twin-2" in f.labels(), "the other writer's patch is applied: ${f.labels()}")
+    }
+
+    /**
+     * A server that refuses every conditional PUT (412 whatever is there) must not stop the uploads: a refused number
+     * that the listing then does not show is uploaded without the check.
+     */
+    @Test fun serverRefusingEveryConditionalPutStillGetsThePatch() = withFixture(webDav = true) { f ->
+        createNew(f)
+        edit(f, "own-1")
+        f.adapter.refusesEveryConditionalPut = true
+        f.adapter.uploads.clear()
+
+        val errors = reportedErrors { edit(f, "own-2") }
+
+        assertEquals(emptyList(), errors.map { it.cause }, "no error")
+        val (_, file) = f.adapter.uploads.single()
+        assertEquals("2.${f.db.version()}.sqlite3.gz", file.name)
+        assertEquals(emptyList(), f.adapter.overwritten)
+    }
+
+    /**
+     * The upload into the folder made again fails: the watermark lowered with the folder stays, and the next pass's
+     * patch 1 still carries the whole log.
+     */
+    @Test fun failedUploadIntoTheFolderMadeAgainKeepsTheWholeLog() = withFixture(webDav = true) { f ->
+        createNew(f)
+        edit(f, "own-1")
+        edit(f, "own-2")
+        val oldFolder = ownFolderId(f)
+        f.adapter.delete(oldFolder)
+        f.cloud.forgetDeviceFolderChecksForTest()
+        f.adapter.uploads.clear()
+        f.adapter.uploadFailure = okio.IOException("connection reset")
+        edit(f, "own-3")
+        assertEquals(emptyList(), f.adapter.uploads)
+        assertEquals(0L, f.db.dao.getLong(LAST_PATCH_WRITTEN_KEY))
+
+        f.cloud.synchronize()
+        val (_, file) = f.adapter.uploads.single()
+        assertNotEquals(oldFolder, file.parentId)
+        assertEquals("1.${f.db.version()}.sqlite3.gz", file.name)
+        assertEquals(setOf("own-1", "own-2", "own-3"), labelsInPatch(f, file))
     }
 }

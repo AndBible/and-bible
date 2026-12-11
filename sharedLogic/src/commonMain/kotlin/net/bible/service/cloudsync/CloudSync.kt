@@ -647,7 +647,8 @@ class CloudSync(
      *    `LAST_PATCH_WRITTEN_KEY` lowered to 0 in the same write, so its first patch carries this device's whole log
      *    again. A device that has applied the lost patches applies it as a no-op (an entry is merged only when it is
      *    newer than the local one). The status rows stay. Treated as a network failure, it used to stop every pass's
-     *    upload and download for good, silently in the background.
+     *    upload and download for good, silently in the background. It is found at the next upload: a device with
+     *    nothing new to send has nothing to put in it.
      */
     private suspend fun prepareDeviceFolder(dbDef: SyncableDatabaseAccessor<*>): DeviceFolder {
         val folderId = requireDeviceFolderId(dbDef)
@@ -1777,18 +1778,26 @@ class CloudSync(
      * Uploads this device's log entries newer than the last patch as its next patch. The number comes from
      * [prepareDeviceFolder]; the upload never replaces a file of that name ([CloudAdapter.uploadNew]): when the number
      * is taken (another writer in the folder, a copy that carried this install's identifier along), the folder is
-     * listed again and the patch numbered after it, at most [PATCH_NUMBER_ATTEMPTS] times.
+     * listed again and the patch numbered after it, at most [PATCH_NUMBER_ATTEMPTS] times. A refusal of a number the
+     * listing then does not show is the server's error (a proxy or server that answers `If-None-Match: *` with 412
+     * whatever is there): that number is uploaded without the check, or the category would never upload again.
+     *
+     * `LAST_PATCH_WRITTEN_KEY` moves to the time taken before the patch's entries were read: an edit made while the
+     * folder is looked up or the patch uploaded is newer, and goes with the next patch.
      */
     private suspend fun createAndUploadNewPatch(dbDef: SyncableDatabaseAccessor<*>) = withContext(Dispatchers.IO) {
         Log.i(TAG, "Uploading new patches ${dbDef.categoryName}")
         startIdAliasResendOnce(dbDef)
+        var lastWritten = Clock.System.now().toEpochMilliseconds()
         var file = createPatchForDatabase(dbDef, env, false)?: return@withContext
+        var refused: Long? = null
         try {
             for (attempt in 1..PATCH_NUMBER_ATTEMPTS) {
                 val folder = prepareDeviceFolder(dbDef)
                 if (folder.madeAgain) {
                     // The watermark is 0 now: the patch made before the folder was found gone lacks the earlier entries.
                     runCatching { FileSystem.SYSTEM.delete(file) }
+                    lastWritten = Clock.System.now().toEpochMilliseconds()
                     file = createPatchForDatabase(dbDef, env, false) ?: return@withContext
                 }
                 val syncDeviceFolderId = folder.id
@@ -1796,14 +1805,18 @@ class CloudSync(
                 // After the folder's highest too, not only the status rows: see prepareDeviceFolder.
                 val count = maxOf(dbDef.dao.lastPatchNum(deviceFolderName) ?: 0, folder.highestPatch) + 1
                 val fileName = "$count.${dbDef.version()}.sqlite3.gz"
-                val lastWritten = Clock.System.now().toEpochMilliseconds();
+                // Refused, yet the listing ends below it: the server refuses what is not there.
+                val trustRefusal = refused == null || folder.highestPatch >= refused
+                if (!trustRefusal) Log.w(TAG, "Server refused $refused of ${dbDef.categoryName} without the file being there: uploading without the check")
 
                 val result = try {
-                    adapter.uploadNew(fileName, file, syncDeviceFolderId)
+                    if (trustRefusal) adapter.uploadNew(fileName, file, syncDeviceFolderId)
+                    else adapter.upload(fileName, file, syncDeviceFolderId)
                 } catch (e: CloudFileExistsException) {
                     forgetDeviceFolder(syncDeviceFolderId)
                     Log.w(TAG, "Patch $fileName of ${dbDef.categoryName} is taken in $deviceFolderName: listing the folder again", e)
                     if (attempt == PATCH_NUMBER_ATTEMPTS) throw e
+                    refused = count
                     continue
                 } catch (e: Throwable) {
                     // The file may have been stored all the same (the answer lost): list the folder again before the next number.
