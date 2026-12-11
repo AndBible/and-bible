@@ -172,7 +172,9 @@ format modules, which can be loaded from your device’s filesystem.
 For newly imported MyBible Bibles, *AndBible* selects the closest supported chapter
 and verse numbering from the module's contents and remembers that choice. For example,
 German Bibles with Malachi 3:1–24 keep all 24 verses in chapter 3 and do not show a
-separate chapter 4.
+separate chapter 4. Modules that declare Russian (Synodal) numbering, such as the
+New Russian Translation (NRT), use the Synodal Psalm numbering, so they line up with
+Synodal Bibles in synchronized windows.
 
 MyBible modules already installed before this update keep their previous KJVA
 numbering so that saved bookmarks, highlights, notes, reading positions, and
