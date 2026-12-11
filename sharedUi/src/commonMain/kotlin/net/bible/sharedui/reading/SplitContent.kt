@@ -346,7 +346,10 @@ private fun PaneBody(args: PaneRenderArgs) {
             weightedExtentPx = args.weightedExtentPx,
             onDragChange = args.onDragChange, onSeparatorCommitted = args.onSeparatorCommitted,
         )
-        if (args.index < args.windows.lastIndex) DragStrip(
+        // Side by side, the END edge of a pane is where its web view draws the vertical scrollbar (#4291): a strip
+        // there takes the pointer first and makes every non-last pane's scrollbar undraggable. The next pane's
+        // START strip plus the painted bar still give the seam a grab area. Stacked panes have no such conflict.
+        if (hasEndEdgeDragStrip(args.isHorizontal, args.index, args.windows.lastIndex)) DragStrip(
             windows = args.windows, weights = args.weights, index = args.index,
             isHorizontalSplit = args.isHorizontal, atStartEdge = false,
             weightedExtentPx = args.weightedExtentPx,
@@ -511,6 +514,10 @@ private fun BoxScope.DragStrip(
             ),
     )
 }
+
+/** Whether pane [index] gets a grab strip over its end edge; never side by side, where that edge carries the scrollbar. */
+internal fun hasEndEdgeDragStrip(isHorizontalSplit: Boolean, index: Int, lastIndex: Int): Boolean =
+    !isHorizontalSplit && index < lastIndex
 
 /**
  * The top safe-area [inset] a pane's overlay must clear: only the first pane of a stacked split touches the screen's top
