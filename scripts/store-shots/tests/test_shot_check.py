@@ -102,8 +102,9 @@ def test_check_lang_writes_checks_json(tmp_path):
 
 
 def test_search_word_must_appear_in_the_results():
-    assert sc.check_search_results("field: rakkaus ... jumala on rakkaus ...", "rakkaus") == []
-    assert sc.check_search_results("field: rakkaus only", "rakkaus")[0].severity == "error"
+    assert sc.check_search_results("jumala on rakkaus ...", "rakkaus") == []
+    assert sc.check_search_results("rakkaus only (the iOS tree's field)", "rakkaus", field_hits=1)[0].severity == "error"
+    assert sc.check_search_results("field rakkaus ... jumala on rakkaus", "rakkaus", field_hits=1) == []
     assert sc.check_search_results("0 verses found", "amor")[0].severity == "error"
     assert sc.check_search_results("anything", None) == []
 
@@ -121,7 +122,7 @@ def test_search_word_matches_a_vocalized_bible():
     from storeshots.shot_check import check_search_results
     page = "محبة\nمَحَبَّةٌ وَمَحَبَّةُ"
     assert check_search_results(page, "محبة") == []
-    assert check_search_results("محبة", "محبة")  # only the search field itself
+    assert check_search_results("محبة", "محبة", field_hits=1)  # only the search field itself
 
 
 def test_index_banner_for_language_with_short_prefix():
@@ -137,3 +138,12 @@ def test_index_banner_when_the_string_starts_with_the_module_name():
     assert is_index_banner("KorRV의 색인 생성 중…", "", "의 색인 생성 중…")
     assert not is_index_banner("태초에 하나님이 천지를 창조하시니라", "", "의 색인 생성 중…")
 
+
+
+def test_android_search_field_is_not_a_result():
+    xml = ('<hierarchy><node class="android.widget.EditText" text="rakkaus" content-desc="" bounds="[0,0][9,9]"/>'
+           '<node class="android.widget.TextView" text="0 jaetta" content-desc="" bounds="[0,0][9,9]"/></hierarchy>')
+    text = sc.dump_texts_without_search_field(xml, "rakkaus")
+    assert "rakkaus" not in text
+    assert sc.check_search_results(text, "rakkaus")[0].severity == "error"  # the field alone no longer passes
+    assert sc.check_search_results(text + "\njumala on rakkaus", "rakkaus") == []

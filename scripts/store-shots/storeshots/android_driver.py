@@ -384,12 +384,14 @@ def type_text(dev: Device, text: str) -> None:
         if "enabled" in dev.shell(f"ime enable {IME_ID}"):
             break
         time.sleep(1)
-    dev.shell(f"ime set {IME_ID}")
-    time.sleep(1)
-    dev.shell(f"am broadcast -a org.andbible.shotsime.TEXT -p org.andbible.shotsime --es text {shlex.quote(text)}")
-    time.sleep(1)
-    if previous and previous != "null":
-        dev.shell(f"ime set {previous}")
+    try:
+        dev.shell(f"ime set {IME_ID}")
+        time.sleep(1)
+        dev.shell(f"am broadcast -a org.andbible.shotsime.TEXT -p org.andbible.shotsime --es text {shlex.quote(text)}")
+        time.sleep(1)
+    finally:  # an error above must not leave the helper keyboard selected
+        if previous and previous != "null":
+            dev.shell(f"ime set {previous}")
 
 
 def verse_menu(dev: Device, content: Content, bid: str, offset: int = 0) -> None:

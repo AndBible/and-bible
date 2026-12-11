@@ -168,13 +168,26 @@ def _unmarked(text: str) -> str:
     return "".join(c for c in unicodedata.normalize("NFD", text.lower()) if unicodedata.category(c) != "Mn")
 
 
-def check_search_results(web_text: str, query: str | None) -> list[Problem]:
-    """The search shot must show results: the search word occurs in the WebView text (the Bible text of the
-    language's module contains it). A word that is not in the Bible gives an empty result page."""
+def dump_texts_without_search_field(xml: str, query: str | None) -> str:
+    """The text and content-desc of every node of an Android dump except the search field (an EditText, or a node whose
+    text is exactly the query): the field always holds the query, so it proves nothing about the results."""
+    out = []
+    for n in ET.fromstring(xml.encode()).iter("node"):
+        text = n.attrib.get("text", "")
+        if n.attrib.get("class", "").endswith("EditText") or (query and text.strip() == query):
+            continue
+        out += [text, n.attrib.get("content-desc", "")]
+    return "\n".join(out)
+
+
+def check_search_results(web_text: str, query: str | None, field_hits: int = 0) -> list[Problem]:
+    """The search shot must show results: the search word occurs in the page text (the Bible text of the language's
+    module contains it). A word that is not in the Bible gives an empty result page. `field_hits` is how many of the
+    occurrences in `web_text` are the search field itself (an iOS tree lists it once; the Android dump text is
+    passed without the field)."""
     if not query:
         return []
-    # once in the search field itself, so a result list needs a second occurrence
-    if _unmarked(web_text).count(_unmarked(query)) < 2:
+    if _unmarked(web_text).count(_unmarked(query)) - field_hits < 1:
         return [Problem("error", "webview", f"search word {query!r} not found in the results (not in the language's Bible?)")]
     return []
 
@@ -242,9 +255,11 @@ def check_lang(lang: str, work: Path, sub: Path, target: str | None = None) -> d
                 problems += check_web_text(web.read_text(), lang, en, content)
             if png.stem == "search" and (web.exists() or xml.exists() or tree.exists()):
                 # the results list is native (in the dump / tree) on some platforms and WebView text on others
-                text = (web.read_text() if web.exists() else "") + (xml.read_text() if xml.exists() else "") + (
+                query = content.get("search_query")
+                text = (web.read_text() if web.exists() else "") + (
+                    dump_texts_without_search_field(xml.read_text(), query) if xml.exists() else "") + (
                     tree.read_text() if tree.exists() else "")
-                problems += check_search_results(text, content.get("search_query"))
+                problems += check_search_results(text, query, field_hits=1 if tree.exists() else 0)
             results[f"{tid}/{png.stem}"] = [str(p) for p in problems]
     (work / lang).mkdir(parents=True, exist_ok=True)
     path = work / lang / "checks.json"

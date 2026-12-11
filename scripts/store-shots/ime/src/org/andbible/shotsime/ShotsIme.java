@@ -17,7 +17,12 @@ public class ShotsIme extends InputMethodService {
     };
     @Override public void onCreate() {
         super.onCreate();
-        registerReceiver(receiver, new IntentFilter("org.andbible.shotsime.TEXT"), Context.RECEIVER_EXPORTED);
+        IntentFilter filter = new IntentFilter("org.andbible.shotsime.TEXT");
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED); // adb broadcasts come from outside the app
+        } else {
+            registerReceiver(receiver, filter); // before API 33 a receiver is exported by default
+        }
     }
     @Override public void onDestroy() { unregisterReceiver(receiver); super.onDestroy(); }
     @Override public boolean onEvaluateInputViewShown() { return false; }

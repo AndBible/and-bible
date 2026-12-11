@@ -9,7 +9,9 @@ tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 "$bt/aapt2" compile --dir "$here/res" -o "$tmp/res.zip"
 "$bt/aapt2" link -o "$tmp/base.apk" -I "$sdk/platforms/android-36/android.jar" --manifest "$here/AndroidManifest.xml" \
     --min-sdk-version 23 --target-sdk-version 34 "$tmp/res.zip"
-mkdir "$tmp/classes"; javac -source 8 -target 8 -cp "$sdk/platforms/android-36/android.jar" -d "$tmp/classes" "$here"/src/org/andbible/shotsime/*.java 2>&1 | grep -v warning || true
+mkdir "$tmp/classes"
+javac -source 8 -target 8 -cp "$sdk/platforms/android-36/android.jar" -d "$tmp/classes" "$here"/src/org/andbible/shotsime/*.java \
+    > "$tmp/javac.log" 2>&1 || { grep -v warning "$tmp/javac.log" >&2; echo "build.sh: javac failed" >&2; exit 1; }
 "$bt/d8" --lib "$sdk/platforms/android-36/android.jar" --output "$tmp" "$tmp"/classes/org/andbible/shotsime/*.class
 (cd "$tmp" && cp base.apk unsigned.apk && zip -q -j unsigned.apk classes.dex)
 "$bt/zipalign" -f 4 "$tmp/unsigned.apk" "$tmp/aligned.apk"

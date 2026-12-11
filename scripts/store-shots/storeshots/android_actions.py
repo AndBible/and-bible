@@ -59,10 +59,6 @@ def main(argv: list[str]) -> int:
     return 0
 
 
-if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
-
-
 def is_index_banner(text: str, prefix: str, suffix: str) -> bool:
     """The index progress title ("Creating index for <module>"): its long text before the argument, or, for languages
     whose text before the argument is short (Chinese "为%s建立索引"), a short line that starts with it and ends with
@@ -73,3 +69,7 @@ def is_index_banner(text: str, prefix: str, suffix: str) -> bool:
     suffix = suffix.strip()
     # An empty prefix (ko, hi, tr ... start the string with the module name) leaves only the ending as the anchor.
     return bool(len(suffix) >= 3 and len(text) < 120 and text.startswith(prefix.strip()) and text.endswith(suffix))
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

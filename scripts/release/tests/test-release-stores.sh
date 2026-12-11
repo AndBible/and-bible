@@ -103,8 +103,8 @@ mk_repo() {   # mk_repo [suffix]
 }
 mk_shots() {   # an approved screenshot set
     local d f
-    for d in android/en-US/phone android/en-US/seven-inch android/en-US/ten-inch; do mkdir -p "$T/shots/$d"; for f in 01 02; do : > "$T/shots/$d/$f.png"; done; done
-    for d in ios/en-US/iphone-6.9 ios/en-US/iphone-6.5 ios/en-US/ipad-13; do mkdir -p "$T/shots/$d"; : > "$T/shots/$d/01.png"; done
+    for d in android/en-US/phone android/en-US/seven-inch android/en-US/ten-inch; do mkdir -p "$T/shots/$d"; for f in 01 02; do : > "$T/shots/$d/$f.jpg"; done; done
+    for d in ios/en-US/iphone-6.9 ios/en-US/iphone-6.5 ios/en-US/ipad-13; do mkdir -p "$T/shots/$d"; : > "$T/shots/$d/01.jpg"; done
 }
 envs() {
     env PATH="$T/bin:$PATH" STUB_DIR="$STUB_DIR" REPO_ROOT="$R" HOME="$T/home" TMPDIR="$T/tmp" XDG_RUNTIME_DIR="$T/xdg" \
@@ -286,6 +286,14 @@ test_production_android_uploads_approved_screenshots() {
     called '^images' && return "$(fail "images touched with keep")"
     called '^play promote .*--with-listing' && return "$(fail "listing with keep")"
     true
+}
+test_production_screenshot_check_counts_jpg_and_rejects_empty_folder() {
+    # promoted Play images are NN.jpg (store-screenshots), App Store ones NN.png: both must count
+    mk_repo ""; mk_shots; STUB_TRACKS="internal beta" run promote --to production --platform android
+    [ "$RC" = 0 ] || return "$(fail ".jpg-only android set refused: rc=$RC: $(cat "$T/out")")"
+    mk_repo ""; mk_shots; rm -f "$T"/shots/android/en-US/phone/*
+    STUB_TRACKS="internal beta" run promote --to production --platform android
+    [ "$RC" = 1 ] && grep -q 'too few images' "$T/out" || return "$(fail "empty folder passed: rc=$RC: $(cat "$T/out")")"
 }
 test_hold_with_rollout_refused() {
     mk_repo ""; mk_shots; PLAY_MANAGED_PUBLISHING=on run promote --to production --hold --rollout 0.1

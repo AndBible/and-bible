@@ -19,7 +19,6 @@ here="$(cd "$(dirname "$0")" && pwd)"
 repo="$(git -C "$here" rev-parse --show-toplevel)"
 work="${STORE_SHOTS_WORK:-$repo/.local/store-shots}"
 mkdir -p "$work"
-trap '"$repo/scripts/mac-remote.sh" cleanup >/dev/null 2>&1 || true' EXIT
 deadline=""
 [ -n "$until" ] && { deadline=$("$here/run.sh" sweep-deadline --until "$until") || exit 2; }
 targets=""
@@ -30,6 +29,8 @@ plan_args=(--platform ios --targets "$targets" "${force[@]}")
 [ -n "$only" ] && plan_args+=(--shots "$only")
 plan=$("$here/run.sh" sweep-plan "${plan_args[@]}") || exit 1
 [ -n "$plan" ] || { echo "sweep-ios: nothing pending"; exit 0; }
+# From here on a Mac session may start: always end it with a cleanup (also on failure).
+trap '"$repo/scripts/mac-remote.sh" cleanup >/dev/null 2>&1 || true' EXIT
 log="$work/sweep-ios.log"
 rc_all=0
 stopped=0
