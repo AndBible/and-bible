@@ -95,4 +95,34 @@ class SyncErrorReporterTest {
         failingRun()
         assertFalse(shown.last().repeated)
     }
+
+    /** #4294 review: a notice (a held-back patch gap) is shown beside the run's error, not instead of it. */
+    @Test fun aNoticeIsShownBesideTheRunsError() {
+        val run = reporter.beginRun()
+        run.notice("gap in bookmarks", background = false)
+        run.report("sync error", background = false)
+        run.end()
+        assertEquals(listOf("sync error", "gap in bookmarks"), shown.map { it.text })
+        assertFalse(shown[1].showReportButton)
+    }
+
+    /** A notice is not a failure: it neither starts a failing streak nor ends one. */
+    @Test fun aNoticeDoesNotCountAsAFailedRun() {
+        reporter.beginRun().apply { notice("gap", background = false); end() }
+        failingRun()
+        assertFalse(shown.last().repeated, "the first real error after a notice-only run keeps its dialog")
+        reporter.beginRun().apply { notice("gap", background = false); end() }
+        failingRun()
+        assertTrue(shown.last().repeated, "a notice-only run does not end the streak")
+    }
+
+    /** The same notice in the next quiet run is recorded quietly; a new or changed one keeps its dialog. */
+    @Test fun aRepeatedNoticeIsQuiet() {
+        reporter.beginRun().apply { notice("gap", background = false); end() }
+        reporter.beginRun().apply { notice("gap", background = false); notice("other gap", background = false); end() }
+        assertEquals(listOf(false, true, false), shown.map { it.repeated })
+        assertTrue(shown[1].background)
+        reporter.beginRun(quietRepeats = false).apply { notice("gap", background = false); end() }
+        assertFalse(shown.last().repeated, "the user asked for this run")
+    }
 }

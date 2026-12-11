@@ -18,6 +18,7 @@
 package net.bible.service.cloudsync
 
 import kotlinx.atomicfu.atomic
+import kotlinx.atomicfu.update
 import net.bible.android.control.activity.ActivityKind
 import net.bible.android.control.event.UserMessage
 import net.bible.android.control.event.UserMessages
@@ -34,18 +35,25 @@ import net.bible.android.control.event.UserMessages
  *   [UserMessage.ErrorNotification.repeated] (and background) when `quietRepeats` is set: presenters record it in the
  *   activity list and show a toast instead of popping the same dialog again. The first error of a streak keeps its
  *   dialog and report button, so the user can still report it.
+ * - A [notice][Run.notice] (a condition the user may act on, such as a held-back patch gap, #4294) is shown beside the
+ *   run's error, never instead of it, and is not a failure: it neither continues nor ends the streak. The same notice
+ *   in the next run of a quiet streak is marked repeated and background, like a repeated error.
  * - A failure that is silent by design ([Run.noteSilentFailure], e.g. a network error of an automatic pass) neither
  *   continues nor ends the streak; a run that was cancelled ([Run.end] with `completed = false`) leaves it too.
  */
 class SyncErrorReporter(private val emit: (UserMessage.ErrorNotification) -> Unit = { UserMessages.errorNotification(it) }) {
     private val previousRunFailed = atomic(false)
+    /** The notice texts the last completed run showed. */
+    private val previousNotices = atomic<Set<String>>(emptySet())
 
     /** Starts a run. [quietRepeats] false keeps the dialog even inside a failing streak (the user asked for this run). */
-    fun beginRun(quietRepeats: Boolean = true): Run = Run(quietRepeats && previousRunFailed.value)
+    fun beginRun(quietRepeats: Boolean = true): Run =
+        Run(quietRepeats && previousRunFailed.value, if (quietRepeats) previousNotices.value else emptySet())
 
-    inner class Run internal constructor(private val repeat: Boolean) {
+    inner class Run internal constructor(private val repeat: Boolean, private val repeatedNotices: Set<String>) {
         private val specific = atomic<UserMessage.ErrorNotification?>(null)
         private val generic = atomic<UserMessage.ErrorNotification?>(null)
+        private val notices = atomic<List<UserMessage.ErrorNotification>>(emptyList())
         private val silentFailure = atomic(false)
         private val ended = atomic(false)
 
@@ -57,6 +65,18 @@ class SyncErrorReporter(private val emit: (UserMessage.ErrorNotification) -> Uni
             val message = UserMessage.ErrorNotification(text, null, showReportButton, background = background || repeat,
                 kind = ActivityKind.SYNC, cause = cause, repeated = repeat)
             (if (showReportButton) generic else specific).compareAndSet(null, message)
+        }
+
+        /**
+         * Records [text] as a notice of this run (once per text): shown when the run ends, after the run's error, without
+         * a report button. A notice the previous completed run also showed is marked repeated (quietly) when the run
+         * was begun with `quietRepeats`.
+         */
+        fun notice(text: String, background: Boolean) {
+            val repeated = text in repeatedNotices
+            val message = UserMessage.ErrorNotification(text, null, showReportButton = false, background = background || repeated,
+                kind = ActivityKind.SYNC, repeated = repeated)
+            notices.update { if (it.any { n -> n.text == text }) it else it + message }
         }
 
         /** A failure that shows nothing by design: it must not end a failing streak. */
@@ -78,11 +98,14 @@ class SyncErrorReporter(private val emit: (UserMessage.ErrorNotification) -> Uni
         internal fun prepareEnd(completed: Boolean = true): (() -> Unit)? {
             if (!ended.compareAndSet(false, true)) return null
             val shown = specific.value ?: generic.value
+            val notices = notices.value
             if (completed) {
                 if (shown != null) previousRunFailed.value = true
-                else if (!silentFailure.value) previousRunFailed.value = false
+                else if (!silentFailure.value && notices.isEmpty()) previousRunFailed.value = false
+                previousNotices.value = notices.mapTo(HashSet()) { it.text!! }
             }
-            return shown?.let { message -> { emit(message) } }
+            val all = listOfNotNull(shown) + notices
+            return if (all.isEmpty()) null else { { all.forEach(emit) } }
         }
     }
 }
