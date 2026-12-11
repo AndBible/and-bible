@@ -66,7 +66,8 @@ class CloudSyncWatermarkTest {
         var failDownload = false
         var corruptPatch = false
         var onList: () -> Unit = {}
-        val downloads = mutableListOf<String>()
+        // Patches download in parallel (asyncMap): a plain list could lose entries.
+        val downloads = java.util.concurrent.CopyOnWriteArrayList<String>()
         override val signedIn = true
         override suspend fun signIn() = true
         override suspend fun signOut() {}
@@ -242,6 +243,98 @@ class CloudSyncWatermarkTest {
         assertEquals(listOf("first"), dao.allLabelsSortedByName().map { it.name })
         assertEquals(200L, f.db.dao.syncStatus("remote-device", 1L)?.appliedDate)
         assertEquals(300L, f.db.dao.syncStatus("remote-device", 2L)?.appliedDate)
+    }
+
+    /**
+     * #4294: one device's patches 1..7 carry later server times than 8..12 (a WebDAV server reports the modification
+     * time, which a restore or copy on the server can change). Every number is there, so the sync must apply them all
+     * instead of failing with PatchFilesSkipped because the earliest listed patch is not number 1.
+     */
+    @Test fun patchesWithTimestampsOutOfNumberOrderAllApply() = withFixture { f ->
+        val version = f.db.version()
+        f.adapter.files = (1L..12L).map { n ->
+            CloudFile("p$n", "$n.$version.sqlite3.gz", 1L, if (n <= 7L) 1000L + n else 200L + n, "remote-folder")
+        }
+        f.cloud.synchronize()
+
+        assertEquals((1L..12L).toList(), f.db.dao.allSyncStatus().map { it.patchNumber }.sorted())
+        assertEquals(12L, f.db.dao.lastPatchNum("remote-device"))
+        assertEquals((1L..12L).map { "p$it" }.toSet(), f.adapter.downloads.toSet())
+        assertEquals(12, f.adapter.downloads.size)
+        assertEquals(1007L, f.db.dao.syncStatus("remote-device", 7L)?.appliedDate, "each status keeps its own file time")
+    }
+
+    /** #4294: a real gap (patch 3 missing) inside the pending numbers fails before anything is downloaded or applied. */
+    @Test fun gapInsidePendingPatchesFailsBeforeDownloading() = withFixture { f ->
+        val version = f.db.version()
+        f.adapter.files = listOf(1L, 2L, 4L).map { n -> CloudFile("p$n", "$n.$version.sqlite3.gz", 1L, 200L + n, "remote-folder") }
+        f.cloud.synchronize()
+
+        assertTrue(f.adapter.downloads.isEmpty(), "nothing may be downloaded: ${f.adapter.downloads}")
+        assertEquals(emptyList(), f.db.dao.allSyncStatus())
+        assertEquals(emptyList(), f.container.bookmarkDb.bookmarkDao().allLabelsSortedByName())
+        assertEquals(0L, f.db.dao.getLong(LAST_SYNCHRONIZED_KEY), "the retry's full listing stays requested for the next sync")
+    }
+
+    /** #4294: a leading gap of one device fails the whole category before any device's patch downloads. */
+    @Test fun gapInOneDeviceFailsBeforeAnotherDeviceDownloads() = withFixture { f ->
+        val version = f.db.version()
+        f.adapter.folders += CloudFile("other-folder", "other-device", 0L, 1L, "sync-folder")
+        f.adapter.files = listOf(
+            CloudFile("remote-1", "1.$version.sqlite3.gz", 1L, 200L, "remote-folder"),
+            CloudFile("other-2", "2.$version.sqlite3.gz", 1L, 150L, "other-folder"),
+        )
+        f.cloud.synchronize()
+
+        assertTrue(f.adapter.downloads.isEmpty(), "nothing may be downloaded: ${f.adapter.downloads}")
+        assertEquals(emptyList(), f.db.dao.allSyncStatus())
+    }
+
+    /**
+     * #4294: one device's patch builds on its earlier ones. Patch 1 creates a label, patch 2 links a new bookmark to
+     * it; patch 2 carries the earlier server time. Applied in time order, the link meets no label, is removed by the
+     * foreign key clean-up and is lost for good, as its log entry is taken over. One device's patches apply in number
+     * order.
+     */
+    @Test fun oneDevicesPatchesApplyInNumberOrderWhenTimesDisagree() = withFixture { f ->
+        val dao = f.container.bookmarkDb.bookmarkDao()
+        val label = BookmarkEntities.Label(name = "synced label")
+        dao.insert(label)
+        f.adapter.patches["label"] = remotePatch(f, f.db, 1000L)
+        f.db.dao.clearLog()
+        val bookmark = BookmarkEntities.BibleBookmarkWithNotes(
+            org.crosswire.jsword.passage.VerseRangeFactory.fromString(
+                org.crosswire.jsword.versification.system.Versifications.instance().getVersification("KJV"), "Ps.33.7",
+            ), null, true, null,
+        )
+        dao.insert(bookmark.bookmarkEntity)
+        dao.insert(BookmarkEntities.BibleBookmarkToLabel(bookmark.id, label.id))
+        f.adapter.patches["link"] = remotePatch(f, f.db, 2000L)
+        dao.delete(bookmark)
+        dao.delete(label)
+        f.db.dao.clearLog()
+        val version = f.db.version()
+        f.adapter.files = listOf(
+            CloudFile("label", "1.$version.sqlite3.gz", 1L, 300L, "remote-folder"),
+            CloudFile("link", "2.$version.sqlite3.gz", 1L, 200L, "remote-folder"),
+        )
+        f.cloud.synchronize()
+
+        assertEquals(listOf(1L, 2L), f.db.dao.allSyncStatus().map { it.patchNumber }.sorted(), "sanity: both applied")
+        assertEquals(listOf(label.id), dao.labelsForBookmark(bookmark.id).map { it.id }, "the link to the label must survive")
+    }
+
+    /**
+     * Number order inside a device keeps the time-ordered interleaving between devices: each device's patches take
+     * the time slots its own patches hold. With equal row times the first applied patch wins.
+     */
+    @Test fun numberOrderInsideADeviceKeepsTheTimeSlotsBetweenDevices() {
+        data class P(val device: String, val number: Long, val time: Long)
+        val listed = listOf(P("a", 1, 50), P("a", 2, 10), P("b", 7, 20), P("a", 3, 40), P("b", 8, 30))
+        assertEquals(
+            listOf(P("a", 1, 50), P("b", 7, 20), P("b", 8, 30), P("a", 2, 10), P("a", 3, 40)),
+            patchesInApplyOrder(listed, device = { it.device }, number = { it.number }, time = { it.time }),
+        )
     }
 
     private class LateHighlight(val bookmark: BookmarkEntities.BibleBookmarkWithNotes, val label: BookmarkEntities.Label)
