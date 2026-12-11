@@ -270,6 +270,7 @@ class KeyedCoreStrings(private val table: () -> StringTable) : CoreStrings {
     override fun syncTooOldLead(contents: String): String = t.fmt("sync_too_old_lead", contents)
     override val syncTooOldDetail: String get() = t.text("sync_too_old_detail")
     override fun syncPatchGap(contents: String): String = t.fmt("sync_patch_gap", contents)
+    override fun syncMergePatchGap(contents: String): String = t.fmt("sync_merge_patch_gap", contents)
     override fun backupReplaceLead(contents: String): String = t.fmt("backup_replace_lead", contents)
     override val backupReplaceDetail: String get() = t.text("backup_replace_detail")
     override fun resetDatabaseLead(name: String): String = t.fmt("reset_database_lead", name)

@@ -886,7 +886,8 @@ class CloudSync(
      * 1. a pristine copy of the local database is written next to it (`<db>.merge-original`, durable, see
      *    [recoverInterruptedMerge]) and the merge snapshot (every row logged) to the temp dir;
      * 2. [createDeviceFolder] and the fetch swap-in of the cloud's initial file ([fetchAndRestoreInitial]);
-     * 3. every cloud patch is applied ([downloadAndApplyNewPatches]);
+     * 3. every cloud patch is applied ([downloadAndApplyNewPatches]); a patch gap fails the merge ([PatchGapDuringMerge]:
+     *    restored as below, with its own message: the user can fetch instead, or merge once the gap is closed);
      * 4. [mergeSnapshotIntoLocal] with a merge time that is strictly above `LAST_PATCH_WRITTEN_KEY` (the fetch stored
      *    "now"; the larger of now and that value plus one is used, so a fast merge in the same millisecond still
      *    sits above it and the next patch carries the device's winning rows).
@@ -938,10 +939,11 @@ class CloudSync(
                     prepareMergeSnapshot(dbDef, snapshot, source = original)
                     createDeviceFolder()
                     fetchAndRestoreInitial(dbDef, token, failWithoutMessage = true)
-                    // A device with a patch gap is held back (the join goes on with the other devices' patches); the
-                    // pass's own download step after the join reports it. That step lists again, but only from the
-                    // watermark this one stored (and the held device's folder in full), so the second listing is cheap.
-                    downloadAndApplyNewPatches(dbDef)
+                    // A patch gap fails the merge (#4294): while a gap holds, no patch is applied, so the visible state
+                    // is older than the cloud's. A snapshot row older than a held edit would then win, get stamped with
+                    // the merge time and be uploaded, overwriting that edit (or resurrecting its delete) everywhere.
+                    val gaps = downloadAndApplyNewPatches(dbDef)
+                    if (gaps.isNotEmpty()) throw PatchGapDuringMerge(gaps)
                     mergeStageHookForTest?.invoke("afterPatches")
                     val watermark = dbDef.dao.getLong(LAST_PATCH_WRITTEN_KEY) ?: 0L
                     val mergeTime = maxOf(Clock.System.now().toEpochMilliseconds(), watermark + 1)
@@ -964,6 +966,10 @@ class CloudSync(
             }
         } catch (e: IncompatiblePatchVersion) {
             dialogs.await(tooOldMessage(dbDef))
+            throw CancelStartedSync()
+        } catch (e: PatchGapDuringMerge) {
+            logSyncFailure(dbDef, "merge", e, "patch gap; the device's data is restored")
+            reportSyncError(strings.syncMergePatchGap(strings.syncCategoryContents(dbDef.category.name)), backgroundErrors, e, showReportButton = false)
             throw CancelStartedSync()
         } catch (e: IOException) {
             logSyncFailure(dbDef, "merge", e, "probably network down")
@@ -1055,9 +1061,9 @@ class CloudSync(
     @kotlin.concurrent.Volatile private var passRun: SyncErrorReporter.Run? = null
 
     /** Reports a sync error into the running pass, or directly when no pass runs (a direct [initializeSync]). */
-    private fun reportSyncError(text: String, background: Boolean, cause: Throwable?) {
-        passRun?.report(text, background = background, cause = cause)
-            ?: UserMessages.errorNotification(text, background = background, kind = ActivityKind.SYNC, cause = cause)
+    private fun reportSyncError(text: String, background: Boolean, cause: Throwable?, showReportButton: Boolean = true) {
+        passRun?.report(text, showReportButton = showReportButton, background = background, cause = cause)
+            ?: UserMessages.errorNotification(text, showReportButton = showReportButton, background = background, kind = ActivityKind.SYNC, cause = cause)
     }
 
     /**
@@ -1312,6 +1318,9 @@ class CloudSync(
 
     class IncompatiblePatchVersion: Exception()
 
+    /** A merge met a [PatchGap]: it is undone (see [mergeIntoCloudFolder]) and the user is told why. */
+    class PatchGapDuringMerge(val gaps: List<PatchGap>): Exception("Patch gaps during a merge: $gaps")
+
     /** Reports (through [report]) and disables [dbDef] for this app version: a patch needs a newer app. */
     private suspend fun disableForNewerPatch(dbDef: SyncableDatabaseAccessor<*>, step: String, e: IncompatiblePatchVersion, report: (String) -> Unit) {
         logSyncFailure(dbDef, step, e, "patch from a newer app version; category disabled for this version")
@@ -1389,8 +1398,8 @@ class CloudSync(
     }
 
     /**
-     * Downloads and applies the patches other devices uploaded since the last sync. Returns the devices held back by a
-     * [PatchGap] (empty when none).
+     * Downloads and applies the patches other devices uploaded since the last sync. Returns the gaps that hold the
+     * category back (empty when none).
      *
      * The listing is incremental: a folder's files are listed only from `LAST_SYNCHRONIZED_KEY` on. A device numbers
      * its patches 1, 2, 3..., so a pending number that does not continue the device's loaded ones is a gap. A gap seen
@@ -1400,16 +1409,29 @@ class CloudSync(
      * if the hidden patch is that device's last one, nothing reveals it and it stays unapplied for as long as that
      * device uploads nothing more (no upper bound).
      *
-     * A gap that the full listing still shows is real: the device's patches up to the gap are applied, those after it
-     * are held back, and every other device is applied normally. The watermark still moves (it is the sync settings'
-     * "Last updated" time and the base of [SyncableDatabaseAccessor.hasChanges]); the held device is stored in
-     * [PATCH_GAP_DEVICES_KEY] in the same write, and its folder, and only its folder, is listed in full on every pass
-     * until the gap closes or is skipped. That is the cost of a persistent gap: one full listing of one device folder
-     * per pass (no database query per listed file: a file numbered at or below the loaded count is dropped without one,
-     * a database query only for a file listed for the first time, to log a skipped patch that turned up later).
+     * **A hold stops every download (maintainer decision Q39 a).** A gap that the full listing still shows is real. Then
+     * NO patch of ANY device is applied, not even the gapped device's patches before the gap: a patch made after the
+     * missing one may reference rows it created, and so may another device's patch made after it had seen them (C links
+     * a bookmark to the label B created in its held patch 8). Applied early, such a row would meet no parent, be removed
+     * by the foreign key clean-up, and its log entry would be taken over, so it would never come back. Own uploads go
+     * on. The hold lasts until the gap closes or the user skips it ([skipPatchGaps]; [skip] lists the gaps the user
+     * confirmed, whose missing numbers are then treated as present). A skip that leaves any gap skips nothing: the
+     * whole remaining gap, as a pass without the skip sees it, is offered again.
      *
-     * The gap is published in [patchGaps] until it closes or the user skips it with [skipPatchGaps]; [skip] lists the
-     * gaps the user confirmed, whose missing numbers are then treated as present.
+     * **No patch is lost by a hold.** The watermark still moves during a hold (it is the sync settings' "Last updated"
+     * time and the base of [SyncableDatabaseAccessor.hasChanges]), so a patch another device uploads during the hold can
+     * lie below it when the hold ends. Two rules make that safe without any time comparison:
+     * - the held devices are stored in [PATCH_GAP_DEVICES_KEY] in the same write as the watermark, and a held device's
+     *   folder is listed in full on every pass;
+     * - a pass that starts with a stored held device and finds no gap left (the hold ends here, by itself or by a skip)
+     *   lists EVERY folder in full before applying. Nothing was applied during the hold, so each device's loaded count
+     *   is what it was when the hold began, and the full listing shows every patch above it, whatever its file time.
+     * A held device whose folder a listing does not show (a server hiccup, or the folder was deleted) stays held, and
+     * is published as a gap without numbers, so the user can still skip it; skipping it releases it.
+     * The cost of a persistent gap is one full listing of the held folders per pass, plus one full listing of all
+     * folders on the pass that ends it (no database query per listed file: a file numbered at or below the loaded count
+     * is dropped without one, a database query only for a file listed for the first time, to log a skipped patch that
+     * turned up later).
      */
     private suspend fun downloadAndApplyNewPatches(dbDef: SyncableDatabaseAccessor<*>, skip: List<PatchGap> = emptyList()): List<PatchGap> = withContext(Dispatchers.IO) {
         val lastSynchronized = dbDef.dao.getLong(LAST_SYNCHRONIZED_KEY)?: 0
@@ -1423,13 +1445,10 @@ class CloudSync(
         // Only commit this watermark after processing the listing, so failures leave patches visible on retry.
         val synchronizedAt = Clock.System.now().toEpochMilliseconds()
 
-        // The held devices go with the watermark, in one write: a moved watermark never loses a held patch. A held device
-        // whose folder this listing did not show (a server hiccup) stays held: only a listing of its folder can clear it.
-        suspend fun commitListing(gaps: List<PatchGap>, listed: Collection<CloudFile>) {
-            val listedNames = listed.mapTo(HashSet()) { it.name }
-            val stillHeld = (gaps.map { it.deviceFolder } + held.filter { it !in listedNames }).distinct()
+        // The held devices go with the watermark, in one write: a moved watermark never loses a held patch.
+        suspend fun commitListing(gaps: List<PatchGap>) {
             dbDef.dao.setConfig(listOf(
-                SyncConfiguration(PATCH_GAP_DEVICES_KEY, stringValue = stillHeld.joinToString("\n")),
+                SyncConfiguration(PATCH_GAP_DEVICES_KEY, stringValue = gaps.map { it.deviceFolder }.distinct().joinToString("\n")),
                 SyncConfiguration(LAST_SYNCHRONIZED_KEY, longValue = synchronizedAt),
             ))
             publishPatchGaps(dbDef.category, gaps)
@@ -1437,10 +1456,19 @@ class CloudSync(
 
         val devicePatchFolders = adapter.getFolders(syncFolder)
 
+        // A held device whose folder this listing did not show (a server hiccup, a deleted folder) stays held: only a
+        // listing of its folder can show that its gap closed. It is offered as a gap without numbers, and a skip of it
+        // releases it (only on a pass that ends the hold: a skip that leaves a gap skips nothing).
+        val listedNames = devicePatchFolders.mapTo(HashSet()) { it.name }
+        val unlistedHeld = held.filter { it !in listedNames }
+        val releasable = unlistedHeld.filterTo(HashSet()) { d -> skip.any { it.deviceFolder == d } }
+        suspend fun unlistedGaps() = unlistedHeld.map { PatchGap(it, dbDef.dao.lastPatchNum(it) ?: 0L, emptyList()) }
+
         if (devicePatchFolders.isEmpty()) {
             Log.i(TAG, "No patch folders yet")
-            commitListing(emptyList(), devicePatchFolders)
-            return@withContext emptyList()
+            val gaps = if (unlistedHeld.all { it in releasable }) emptyList() else unlistedGaps()
+            commitListing(gaps)
+            return@withContext gaps
         }
         Log.i(TAG, "Folders \n${devicePatchFolders.joinToString("\n") { "${it.id} ${it.name}" }}")
 
@@ -1468,7 +1496,7 @@ class CloudSync(
         )
 
         val localVersion = dbDef.version()
-        fun analyse(results: List<CloudFile>): Listing {
+        fun analyse(results: List<CloudFile>, skip: List<PatchGap>): Listing {
             // loadedCount is the highest applied number: a file above it has no status yet, one at or below is done
             // (or was skipped), so no status query is needed here.
             val pending = results.mapNotNull {
@@ -1497,22 +1525,41 @@ class CloudSync(
             return Listing(pending, gaps, applicable, skippedGaps)
         }
 
-        var listing = analyse(patchResults)
+        var listing = analyse(patchResults, skip)
+        val listedInFull = fullFolders.mapTo(HashSet()) { it.id }
+        suspend fun relistInFull(relisted: List<CloudFile>) {
+            val ids = relisted.mapTo(HashSet()) { it.id }
+            patchResults = patchResults.filter { it.parentId !in ids } + list(relisted, 0)
+            listedInFull += ids
+            listing = analyse(patchResults, skip)
+        }
         // An incremental listing may hide a patch below the watermark: list the gapped folders in full before calling
         // it a gap.
         val gapped = listing.gaps.mapTo(HashSet()) { it.deviceFolder }
         val hidden = incrementalFolders.filter { it.name in gapped }
         if (hidden.isNotEmpty()) {
             Log.i(TAG, "Patch gap in an incremental listing of ${dbDef.categoryName}: listing ${hidden.map { it.name }} in full")
-            val hiddenIds = hidden.mapTo(HashSet()) { it.id }
-            patchResults = patchResults.filter { it.parentId !in hiddenIds } + list(hidden, 0)
-            listing = analyse(patchResults)
+            relistInFull(hidden)
         }
-        val gaps = listing.gaps
+        // The pass that ends a hold lists every folder in full: patches uploaded during the hold may lie below the
+        // watermark, which kept moving while nothing was applied.
+        if (held.isNotEmpty() && listing.gaps.isEmpty() && unlistedHeld.all { it in releasable }) {
+            val rest = devicePatchFolders.filter { it.id !in listedInFull }
+            if (rest.isNotEmpty()) {
+                Log.i(TAG, "The hold of ${dbDef.categoryName} ends: listing ${rest.map { it.name }} in full")
+                relistInFull(rest)
+            }
+        }
+        val holding = listing.gaps.isNotEmpty() || !unlistedHeld.all { it in releasable }
+        // While anything is held nothing is applied and nothing is skipped: the gaps are published as a pass without the
+        // skip sees them, so the user is offered the whole remaining gap.
+        val gaps = if (!holding) emptyList()
+            else (if (skip.isEmpty()) listing.gaps else analyse(patchResults, emptyList()).gaps) + unlistedGaps()
         Log.i(TAG, "Number of patch files in result set: ${patchResults.size}")
         for (gap in gaps) {
-            val f = folders.values.first { it.folder.name == gap.deviceFolder }
-            Log.w(TAG, "Patch gap in ${dbDef.categoryName} from ${gap.deviceFolder}: loaded ${f.loadedCount}, applicable up to ${gap.loaded}, missing ${gap.missing}")
+            val f = folders.values.firstOrNull { it.folder.name == gap.deviceFolder }
+            if (f == null) Log.w(TAG, "Held device folder ${gap.deviceFolder} of ${dbDef.categoryName} is not listed: still held")
+            else Log.w(TAG, "Patch gap in ${dbDef.categoryName} from ${gap.deviceFolder}: loaded ${f.loadedCount}, applicable up to ${gap.loaded}, missing ${gap.missing}")
         }
         // A file listed for the first time but numbered at or below the loaded count, with no status: its device went on
         // past it (the user skipped it). It is never applied; say so.
@@ -1524,6 +1571,12 @@ class CloudSync(
             }
         }
 
+        if (holding) {
+            Log.i(TAG, "${dbDef.categoryName} is held back by patch gaps: no patch of any device is applied")
+            commitListing(gaps)
+            return@withContext gaps
+        }
+
         val patches = patchesInApplyOrder(
             listing.pending.filter { patchNumber(it.file.name) in listing.applicable[it.parentFolderName].orEmpty() },
             { it.parentFolderName }, { patchNumber(it.file.name) }, { it.file.createdTime },
@@ -1533,7 +1586,10 @@ class CloudSync(
             for ((device, numbers) in listing.skippedGaps) {
                 Log.w(TAG, "Patch gap skipped at the user's request in ${dbDef.categoryName}: device folder $device, missing patches $numbers will not be applied on this device")
             }
-            commitListing(gaps, devicePatchFolders)
+            for (device in releasable) {
+                Log.w(TAG, "Patch gap skipped at the user's request in ${dbDef.categoryName}: device folder $device was not listed; it is no longer waited for")
+            }
+            commitListing(emptyList())
         }
 
         if(patches.isEmpty()) {

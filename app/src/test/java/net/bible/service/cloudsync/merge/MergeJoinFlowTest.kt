@@ -255,42 +255,80 @@ class MergeJoinFlowTest {
         assertEquals("t-from-b", a.localDb.bookmarkDao().labelById(deviceLabel.id)?.name)
     }
 
+    private suspend fun kotlinx.coroutines.test.TestScope.syncCollectingErrors(choice: String): List<net.bible.android.control.event.UserMessage.ErrorNotification> {
+        val messages = java.util.concurrent.CopyOnWriteArrayList<net.bible.android.control.event.UserMessage>()
+        val subscription = net.bible.android.control.event.UserMessages.messages.subscribe { messages.add(it) }
+        try { syncAnswering(choice) } finally { subscription.cancel() }
+        return messages.filterIsInstance<net.bible.android.control.event.UserMessage.ErrorNotification>()
+    }
+
+    private suspend fun uploadPatchFromA(a: SyncableDatabaseAccessor<BookmarkDatabase>, adapterA: WebDavCloudAdapter, folder: String, number: Int) {
+        val aFolder = adapterA.getFolders(folder).single { it.name == "device-A" }
+        val patch = checkNotNull(net.bible.service.cloudsync.createPatchForDatabase(a, env))
+        adapterA.upload("$number.${a.version()}.sqlite3.gz", patch, aFolder.id)
+    }
+
     /**
-     * #4294 follow-up: a patch gap in the cloud no longer fails the join. A's patch 1 applies during the merge, its
-     * patch 3 waits for the missing 2, B's own data is merged and uploaded, and device A is held back (its folder is
-     * listed in full until the gap closes) while the watermark moves.
-     * The user's skip then applies patch 3.
+     * #4294 review B: A's patch 1 is missing and its patch 2 renames a label that B also has, with an older edit. While
+     * the gap holds, no patch applies, so the merge would see the initial file's state: B's older row would win, be
+     * stamped with the merge time and uploaded, and overwrite A's newer edit on every device. A gap fails the merge
+     * instead: B's data is restored exactly, sync stays off, nothing is uploaded, and the user is told why.
      */
-    @Test fun mergeWithAPatchGapJoinsAndHoldsBackOnlyTheGap() = runTest(testDispatcher, timeout = 120.seconds) {
+    @Test fun mergeWithAPatchGapIsUndoneSoTheHeldEditSurvives() = runTest(testDispatcher, timeout = 120.seconds) {
         val a = deviceA()
-        a.addLabel("t-from-a")
+        val shared = a.addLabel("t-x-initial")
         val (mine, adapterA) = signedInAdapters()
         val folder = publishFromA(a, adapterA)
-        val aFolder = adapterA.getFolders(folder).single { it.name == "device-A" }
-        suspend fun uploadPatch(number: Int) {
-            val patch = checkNotNull(net.bible.service.cloudsync.createPatchForDatabase(a, env))
-            adapterA.upload("$number.${a.version()}.sqlite3.gz", patch, aFolder.id)
-        }
+        a.localDb.bookmarkDao().update(shared.copy(name = "t-x-from-a"))
+        uploadPatchFromA(a, adapterA, folder, 2)
+        bDao.insert(shared.copy(name = "t-x-from-b"))
+        b.localDb.useWriterConnectionMarked { it.exec("UPDATE LogEntry SET lastUpdated = 1000") }
+        val before = dump(b)
+
+        val errors = syncCollectingErrors(choice = "merge")
+
+        assertEquals("rows, LogEntry, SyncConfiguration and SyncStatus equal to before", before, dump(b))
+        assertFalse("category sync is off", category.isSyncEnabled(settings))
+        assertNull(config(SYNC_FOLDER_FILE_ID_KEY))
+        assertNull(cloud.patchGaps.value[category])
+        val strings = net.bible.test.testCoreStrings()
+        assertEquals(listOf(strings.syncMergePatchGap(strings.syncCategoryContents(category.name))), errors.map { it.text })
+        assertFalse("a specific message, not a crash report", errors.single().showReportButton)
+        assertEquals("no merge temp file is left", emptyList<String>(), mergeTempFiles())
+        // Nothing of B reached the cloud: A's edit stays.
+        val bFolder = mine.getFolders(folder).singleOrNull { it.name == env.deviceIdentifier }
+        val bPatches = bFolder?.let { f -> adapterA.listFiles(parentsIds = listOf(f.id)).filter { it.name.endsWith(".sqlite3.gz") } }.orEmpty()
+        assertEquals(emptyList<String>(), bPatches.map { it.name })
+        assertEquals("t-x-from-a", a.localDb.bookmarkDao().labelById(shared.id)?.name)
+    }
+
+    /** After a failed merge the user can still fetch: the join goes through and the category is held until the skip. */
+    @Test fun afterAMergeFailedOnAGapFetchJoinsAndTheSkipAppliesTheHeldPatches() = runTest(testDispatcher, timeout = 120.seconds) {
+        val a = deviceA()
+        a.addLabel("t-from-a")
+        val (_, adapterA) = signedInAdapters()
+        val folder = publishFromA(a, adapterA)
         a.addLabel("t-a-patch-1")
-        uploadPatch(1)
+        uploadPatchFromA(a, adapterA, folder, 1)
         a.addLabel("t-a-patch-3")
-        uploadPatch(3)
+        uploadPatchFromA(a, adapterA, folder, 3)
         bDao.insert(BookmarkEntities.Label(name = "t-from-b"))
 
         syncAnswering(choice = "merge")
+        assertFalse(category.isSyncEnabled(settings))
+        assertEquals(setOf("t-from-b"), labelNames())
+
+        category.setSyncEnabled(settings, true)
+        syncAnswering(choice = "fetch")
 
         assertTrue("the join went through", category.isSyncEnabled(settings))
-        assertEquals(setOf("t-from-a", "t-a-patch-1", "t-from-b"), labelNames())
-        assertEquals(listOf(1L), b.dao.allSyncStatus().filter { it.sourceDevice == "device-A" }.map { it.patchNumber })
-        assertTrue("the watermark moves; the held device is remembered instead", ((config(LAST_SYNCHRONIZED_KEY) as Long?) ?: 0L) > 0L)
+        assertEquals("every patch waits while the gap holds", setOf("t-from-a"), labelNames())
         assertEquals("device-A", b.dao.getString(net.bible.service.cloudsync.PATCH_GAP_DEVICES_KEY))
         val shown = cloud.patchGaps.value.getValue(category)
         assertEquals(listOf(net.bible.service.cloudsync.PatchGap("device-A", 1L, listOf(2L))), shown)
-        val bFolder = mine.getFolders(folder).single { it.name == env.deviceIdentifier }
-        assertTrue("B uploaded its merged rows", adapterA.listFiles(parentsIds = listOf(bFolder.id)).any { it.name.endsWith(".sqlite3.gz") })
 
         assertTrue(withContext(Dispatchers.IO) { cloud.skipPatchGaps(category, shown) })
-        assertEquals(setOf("t-from-a", "t-a-patch-1", "t-a-patch-3", "t-from-b"), labelNames())
+        assertEquals(setOf("t-from-a", "t-a-patch-1", "t-a-patch-3"), labelNames())
         assertEquals(3L, b.dao.lastPatchNum("device-A"))
         assertNull(cloud.patchGaps.value[category])
     }

@@ -276,18 +276,19 @@ class CloudSyncWatermarkTest {
     }
 
     /**
-     * #4294 follow-up: a real gap (patch 3 missing) holds back only what comes after it. Patches 1 and 2 continue the
-     * sequence and apply; patch 4 is not even downloaded; the gap is published for the sync settings. The watermark
-     * still moves (it is the "Last updated" time of the sync settings and the base of the desktop's exit check): the
-     * held device is remembered instead, and its folder alone is listed in full on the next pass.
+     * #4294 follow-up (maintainer decision Q39 a): a real gap (patch 3 missing) holds back every downloaded patch, also
+     * patches 1 and 2 before it: a patch applied while a device is held may reference a row of a held patch, and the
+     * foreign key clean-up would drop it for good. Nothing is downloaded; the gap is published for the sync settings.
+     * The watermark still moves (it is the "Last updated" time of the sync settings and the base of the desktop's exit
+     * check): the held device is remembered instead, and its folder is listed in full on the next pass.
      */
-    @Test fun gapHoldsBackOnlyThePatchesAfterIt() = withFixture { f ->
+    @Test fun gapHoldsBackEveryPatch() = withFixture { f ->
         val version = f.db.version()
         f.adapter.files = listOf(1L, 2L, 4L).map { n -> CloudFile("p$n", "$n.$version.sqlite3.gz", 1L, 200L + n, "remote-folder") }
         f.cloud.synchronize()
 
-        assertEquals(listOf("p1", "p2"), f.adapter.downloads.sorted(), "patch 4 must not be downloaded")
-        assertEquals(listOf(1L, 2L), f.db.dao.allSyncStatus().map { it.patchNumber }.sorted())
+        assertEquals(emptyList(), f.adapter.downloads.sorted(), "nothing is downloaded while a device is held")
+        assertEquals(emptyList(), f.db.dao.allSyncStatus().map { it.patchNumber })
         assertTrue(checkNotNull(f.db.dao.getLong(LAST_SYNCHRONIZED_KEY)) > 200L, "the watermark moves although a device is held back")
         assertEquals("remote-device", f.db.dao.getString(PATCH_GAP_DEVICES_KEY), "the held device is remembered")
         assertEquals(
@@ -317,11 +318,11 @@ class CloudSyncWatermarkTest {
     }
 
     /**
-     * #4294 follow-up: a leading gap of one device (its patch 1 is missing) holds back only that device. The other
-     * device's patch applies, the watermark does not move (so the held device's patches are listed again), and a second
-     * pass neither re-downloads the applied patch nor applies the held one.
+     * #4294 follow-up (Q39 a): a leading gap of one device (its patch 1 is missing) holds back every device: the other
+     * device's patch waits too. The watermark moves; a second pass lists the held folder in full and the other one from
+     * the watermark, and still applies nothing.
      */
-    @Test fun gapInOneDeviceHoldsBackOnlyThatDevice() = withFixture { f ->
+    @Test fun gapInOneDeviceHoldsBackEveryDevice() = withFixture { f ->
         val version = f.db.version()
         f.adapter.folders += CloudFile("other-folder", "other-device", 0L, 1L, "sync-folder")
         f.adapter.files = listOf(
@@ -330,17 +331,17 @@ class CloudSyncWatermarkTest {
         )
         f.cloud.synchronize()
 
-        assertEquals(listOf("missed patch"), f.container.bookmarkDb.bookmarkDao().allLabelsSortedByName().map { it.name }, "the other device's patch applies")
-        assertEquals(listOf("remote-1"), f.adapter.downloads.toList())
-        assertEquals(listOf("remote-device" to 1L), f.db.dao.allSyncStatus().map { it.sourceDevice to it.patchNumber })
+        assertEquals(emptyList(), f.container.bookmarkDb.bookmarkDao().allLabelsSortedByName().map { it.name }, "the other device's patch waits too")
+        assertEquals(emptyList(), f.adapter.downloads.toList())
+        assertEquals(emptyList(), f.db.dao.allSyncStatus().map { it.sourceDevice to it.patchNumber })
         assertNull(f.db.dao.lastPatchNum("other-device"), "the held device's sequence must not move")
         val watermark = checkNotNull(f.db.dao.getLong(LAST_SYNCHRONIZED_KEY))
-        assertTrue(watermark > 200L, "the watermark moves for the devices that are not held back")
+        assertTrue(watermark > 200L, "the watermark moves")
         assertEquals(listOf(PatchGap("other-device", 0L, listOf(1L))), f.cloud.patchGaps.value[SyncableDatabaseDefinition.BOOKMARKS])
 
         f.adapter.listings.clear()
         f.cloud.synchronize()
-        assertEquals(listOf("remote-1"), f.adapter.downloads.toList(), "nothing applied is downloaded again, the held patch stays held")
+        assertEquals(emptyList(), f.adapter.downloads.toList(), "everything stays held")
         assertEquals(listOf(PatchGap("other-device", 0L, listOf(1L))), f.cloud.patchGaps.value[SyncableDatabaseDefinition.BOOKMARKS])
         // Only the held device's folder is listed in full; the other one only from the watermark on.
         assertEquals(setOf(setOf("remote-folder") to watermark, setOf("other-folder") to 0L), f.adapter.listings.toSet())
@@ -351,7 +352,7 @@ class CloudSyncWatermarkTest {
         val version = f.db.version()
         f.adapter.files = listOf(1L, 3L).map { n -> CloudFile("p$n", "$n.$version.sqlite3.gz", 1L, 200L + n, "remote-folder") }
         f.cloud.synchronize()
-        assertEquals(listOf(1L), f.db.dao.allSyncStatus().map { it.patchNumber })
+        assertEquals(emptyList(), f.db.dao.allSyncStatus().map { it.patchNumber })
 
         f.adapter.files += CloudFile("p2", "2.$version.sqlite3.gz", 1L, 210L, "remote-folder")
         f.cloud.synchronize()
@@ -359,6 +360,148 @@ class CloudSyncWatermarkTest {
         assertEquals(listOf(1L, 2L, 3L), f.db.dao.allSyncStatus().map { it.patchNumber }.sorted())
         assertEquals(emptyMap(), f.cloud.patchGaps.value)
         assertTrue(checkNotNull(f.db.dao.getLong(LAST_SYNCHRONIZED_KEY)) > 200L)
+    }
+
+    private val heldFolder = CloudFile("other-folder", "other-device", 0L, 1L, "sync-folder")
+
+    /**
+     * Q39 a: device "other" is held (its patch 1 is missing). Meanwhile "remote" uploads its patch 1, with a file time
+     * that the pass during the hold lists incrementally; that pass applies nothing and moves the watermark past it. When
+     * the gap closes, the remote patch must still be found and applied, although an incremental listing from the moved
+     * watermark no longer shows it.
+     */
+    private suspend fun nonHeldPatchUploadedDuringAHold(f: Fixture, restartDuringTheHold: Boolean, endHold: suspend (CloudSync) -> Unit) {
+        val version = f.db.version()
+        f.adapter.folders += heldFolder
+        f.adapter.files = listOf(CloudFile("other-2", "2.$version.sqlite3.gz", 1L, 150L, "other-folder"))
+        f.cloud.synchronize()
+        assertEquals("other-device", f.db.dao.getString(PATCH_GAP_DEVICES_KEY), "sanity: held")
+        val cloud = if (restartDuringTheHold) f.restart() else f.cloud
+
+        val uploadedAt = System.currentTimeMillis()
+        f.adapter.files += CloudFile("remote-1", "1.$version.sqlite3.gz", 1L, uploadedAt, "remote-folder")
+        Thread.sleep(5)
+        f.adapter.listings.clear()
+        cloud.synchronize()
+        assertTrue(f.adapter.listings.any { "remote-folder" in it.first && it.second <= uploadedAt }, "sanity: this pass listed the remote patch: ${f.adapter.listings}")
+        assertEquals(emptyList(), f.adapter.downloads.toList(), "sanity: still held")
+        assertTrue(checkNotNull(f.db.dao.getLong(LAST_SYNCHRONIZED_KEY)) > uploadedAt, "sanity: the watermark moved past the remote patch")
+
+        endHold(cloud)
+
+        assertEquals(1L, f.db.dao.lastPatchNum("remote-device"), "the remote patch applies when the hold ends")
+        assertEquals(emptyMap(), cloud.patchGaps.value)
+        assertTrue(f.db.dao.getString(PATCH_GAP_DEVICES_KEY).isNullOrEmpty())
+    }
+
+    private suspend fun Fixture.closeHeldGap(cloud: CloudSync) {
+        adapter.files += CloudFile("other-1", "1.${db.version()}.sqlite3.gz", 1L, System.currentTimeMillis(), "other-folder")
+        cloud.synchronize()
+        assertEquals(2L, db.dao.lastPatchNum("other-device"))
+    }
+
+    @Test fun nonHeldPatchUploadedDuringAHoldAppliesWhenTheGapCloses() = withFixture { f ->
+        nonHeldPatchUploadedDuringAHold(f, restartDuringTheHold = false) { f.closeHeldGap(it) }
+    }
+
+    @Test fun nonHeldPatchUploadedDuringAHoldAppliesAfterASkip() = withFixture { f ->
+        nonHeldPatchUploadedDuringAHold(f, restartDuringTheHold = false) { cloud ->
+            assertTrue(cloud.skipPatchGaps(SyncableDatabaseDefinition.BOOKMARKS, cloud.patchGaps.value.getValue(SyncableDatabaseDefinition.BOOKMARKS)))
+            assertEquals(2L, f.db.dao.lastPatchNum("other-device"))
+        }
+    }
+
+    @Test fun nonHeldPatchUploadedDuringAHoldAppliesAfterARestart() = withFixture { f ->
+        nonHeldPatchUploadedDuringAHold(f, restartDuringTheHold = true) { f.closeHeldGap(it) }
+    }
+
+    /**
+     * Q39 a, full-listing variant: the non-held device's patch carries a file time below every watermark (a server
+     * restore) and is uploaded during the hold. No incremental listing ever shows it, and its device uploads nothing
+     * more: the pass that ends the hold must list every folder in full.
+     */
+    @Test fun nonHeldPatchWithAnOldTimeUploadedDuringAHoldAppliesWhenTheGapCloses() = withFixture { f ->
+        val version = f.db.version()
+        f.adapter.folders += heldFolder
+        f.adapter.files = listOf(CloudFile("other-2", "2.$version.sqlite3.gz", 1L, 150L, "other-folder"))
+        f.cloud.synchronize()
+        f.adapter.files += CloudFile("remote-1", "1.$version.sqlite3.gz", 1L, 50L, "remote-folder")
+        f.cloud.synchronize()
+
+        f.closeHeldGap(f.cloud)
+
+        assertEquals(1L, f.db.dao.lastPatchNum("remote-device"))
+        // After the hold, listings are incremental again.
+        f.adapter.listings.clear()
+        f.cloud.synchronize()
+        val watermark = checkNotNull(f.db.dao.getLong(LAST_SYNCHRONIZED_KEY))
+        assertTrue(f.adapter.listings.all { it.second > 0L && it.second <= watermark }, "${f.adapter.listings}")
+    }
+
+    /**
+     * Q39 a, three devices: B creates a label in its patch 8, held on this device because B's patch 7 is missing. C got
+     * B8 and links a bookmark to that label in its patch 5. If C5 applied during the hold, the foreign key clean-up
+     * would drop the link and take its log entry over, so it would never come back when B8 applies. Every device is
+     * held until the gap closes ([closeGap]), so C5 applies after B8 and the link survives.
+     */
+    private suspend fun childOfAHeldParentSurvives(f: Fixture, closeGap: suspend (Fixture) -> Unit) {
+        val dao = f.container.bookmarkDb.bookmarkDao()
+        f.adapter.folders = listOf(
+            CloudFile("b-folder", "device-B", 0L, 1L, "sync-folder"),
+            CloudFile("c-folder", "device-C", 0L, 1L, "sync-folder"),
+        )
+        f.db.dao.addStatus(SyncStatus("device-B", 6L, 1L, 90L))
+        f.db.dao.addStatus(SyncStatus("device-C", 4L, 1L, 90L))
+        f.db.dao.clearLog()
+        val other = BookmarkEntities.Label(name = "b7 label")
+        dao.insert(other)
+        f.adapter.patches["b7"] = remotePatch(f, f.db, 900L, device = "device-B")
+        f.db.dao.clearLog()
+        val label = BookmarkEntities.Label(name = "b8 parent")
+        dao.insert(label)
+        f.adapter.patches["b8"] = remotePatch(f, f.db, 1000L, device = "device-B")
+        f.db.dao.clearLog()
+        val bookmark = BookmarkEntities.BibleBookmarkWithNotes(
+            org.crosswire.jsword.passage.VerseRangeFactory.fromString(
+                org.crosswire.jsword.versification.system.Versifications.instance().getVersification("KJV"), "Ps.33.7",
+            ), null, true, null,
+        )
+        dao.insert(bookmark.bookmarkEntity)
+        dao.insert(BookmarkEntities.BibleBookmarkToLabel(bookmark.id, label.id))
+        f.adapter.patches["c5"] = remotePatch(f, f.db, 2000L, device = "device-C")
+        dao.delete(bookmark)
+        dao.delete(label)
+        dao.delete(other)
+        f.db.dao.clearLog()
+        val version = f.db.version()
+        f.adapter.files = listOf(
+            CloudFile("b8", "8.$version.sqlite3.gz", 1L, 300L, "b-folder"),
+            CloudFile("c5", "5.$version.sqlite3.gz", 1L, 400L, "c-folder"),
+        )
+        f.cloud.synchronize()
+        assertEquals(listOf(PatchGap("device-B", 6L, listOf(7L))), f.cloud.patchGaps.value[SyncableDatabaseDefinition.BOOKMARKS], "sanity: B is held")
+
+        closeGap(f)
+
+        assertEquals(emptyMap(), f.cloud.patchGaps.value)
+        assertEquals(8L, f.db.dao.lastPatchNum("device-B"))
+        assertEquals(5L, f.db.dao.lastPatchNum("device-C"))
+        assertEquals(listOf(label.id), dao.labelsForBookmark(bookmark.id).map { it.id }, "C's link under B's held label must survive")
+    }
+
+    @Test fun childOfAHeldParentSurvivesWhenTheGapCloses() = withFixture { f ->
+        childOfAHeldParentSurvives(f) {
+            it.adapter.files += CloudFile("b7", "7.${it.db.version()}.sqlite3.gz", 1L, 250L, "b-folder")
+            it.cloud.synchronize()
+            assertEquals(listOf("b7 label", "b8 parent"), it.container.bookmarkDb.bookmarkDao().allLabelsSortedByName().map { l -> l.name })
+        }
+    }
+
+    @Test fun childOfAHeldParentSurvivesASkip() = withFixture { f ->
+        childOfAHeldParentSurvives(f) {
+            assertTrue(it.cloud.skipPatchGaps(SyncableDatabaseDefinition.BOOKMARKS, it.cloud.patchGaps.value.getValue(SyncableDatabaseDefinition.BOOKMARKS)))
+            assertEquals(listOf("b8 parent"), it.container.bookmarkDb.bookmarkDao().allLabelsSortedByName().map { l -> l.name })
+        }
     }
 
     private suspend fun errorsDuring(block: suspend () -> Unit): List<net.bible.android.control.event.UserMessage.ErrorNotification> {
@@ -393,7 +536,7 @@ class CloudSyncWatermarkTest {
         f.adapter.files = listOf(1L, 2L, 4L).map { n -> CloudFile("p$n", "$n.$version.sqlite3.gz", 1L, 200L + n, "remote-folder") }
         repeat(3) { f.cloud.synchronize(allowInteraction = false) }
         assertTrue("p4" !in f.adapter.downloads, "no automatic skip")
-        assertEquals(2L, f.db.dao.lastPatchNum("remote-device"))
+        assertNull(f.db.dao.lastPatchNum("remote-device"))
 
         val logged = java.util.concurrent.CopyOnWriteArrayList<String>()
         net.bible.sharedcore.log.Log.sinkOverride = { _, _, msg, _ -> logged += msg }
@@ -415,7 +558,8 @@ class CloudSyncWatermarkTest {
 
     /**
      * The skip covers only the numbers the user was shown: a hole that a pass found while the dialog was open (patch 5
-     * missing, patch 6 uploaded) is held back again, though the published gap already names it.
+     * missing, patch 6 uploaded) is held back again, though the published gap already names it. With a gap left nothing
+     * applies (Q39 a), so nothing is skipped either: the whole gap is offered again.
      */
     @Test fun skipCoversOnlyTheConfirmedNumbers() = withFixture { f ->
         val version = f.db.version()
@@ -426,11 +570,17 @@ class CloudSyncWatermarkTest {
         f.cloud.synchronize()
         assertEquals(listOf(PatchGap("remote-device", 2L, listOf(3L, 5L))), f.cloud.patchGaps.value[SyncableDatabaseDefinition.BOOKMARKS])
 
-        assertTrue(f.cloud.skipPatchGaps(SyncableDatabaseDefinition.BOOKMARKS, shown))
+        val (_, logged) = logsDuring { assertTrue(f.cloud.skipPatchGaps(SyncableDatabaseDefinition.BOOKMARKS, shown)) }
 
-        assertEquals(listOf(1L, 2L, 4L), f.db.dao.allSyncStatus().map { it.patchNumber }.sorted())
-        assertEquals(listOf(PatchGap("remote-device", 4L, listOf(5L))), f.cloud.patchGaps.value[SyncableDatabaseDefinition.BOOKMARKS])
+        assertEquals(emptyList(), f.db.dao.allSyncStatus().map { it.patchNumber }.sorted())
+        assertEquals(listOf(PatchGap("remote-device", 2L, listOf(3L, 5L))), f.cloud.patchGaps.value[SyncableDatabaseDefinition.BOOKMARKS])
         assertEquals("remote-device", f.db.dao.getString(PATCH_GAP_DEVICES_KEY))
+        assertTrue(logged.none { "skipped at the user's request" in it }, "no skip took effect: $logged")
+
+        // The user skips the whole gap now offered: everything after it applies.
+        assertTrue(f.cloud.skipPatchGaps(SyncableDatabaseDefinition.BOOKMARKS, f.cloud.patchGaps.value.getValue(SyncableDatabaseDefinition.BOOKMARKS)))
+        assertEquals(listOf(1L, 2L, 4L, 6L), f.db.dao.allSyncStatus().map { it.patchNumber }.sorted())
+        assertEquals(emptyMap(), f.cloud.patchGaps.value)
     }
 
     /** A failed apply during the skip logs no skip: the log only claims a skip that took effect. */
@@ -447,7 +597,7 @@ class CloudSyncWatermarkTest {
         } finally { net.bible.sharedcore.log.Log.sinkOverride = null }
         assertTrue(logged.none { "skipped at the user's request" in it }, "$logged")
         assertEquals(1, errors.size, "the failure is reported")
-        assertEquals(1L, f.db.dao.lastPatchNum("remote-device"))
+        assertNull(f.db.dao.lastPatchNum("remote-device"))
         assertEquals(shown, f.cloud.patchGaps.value[SyncableDatabaseDefinition.BOOKMARKS], "the gap stays offered")
     }
 
@@ -543,11 +693,36 @@ class CloudSyncWatermarkTest {
         f.adapter.folders = emptyList()
         f.cloud.synchronize()
         assertEquals("remote-device", f.db.dao.getString(PATCH_GAP_DEVICES_KEY), "no folders listed: still held")
+        assertEquals(listOf(PatchGap("remote-device", 0L, emptyList())), f.cloud.patchGaps.value[SyncableDatabaseDefinition.BOOKMARKS], "still offered")
 
         f.adapter.folders = folders
         f.adapter.files += f.remoteFiles(2L, version = version, time = { 150L })
         f.cloud.synchronize()
         assertEquals(listOf(1L, 2L, 3L), f.db.dao.allSyncStatus().map { it.patchNumber }.sorted())
+        assertTrue(f.db.dao.getString(PATCH_GAP_DEVICES_KEY).isNullOrEmpty())
+    }
+
+    /**
+     * Q39 a: a held device whose folder is gone for good (the user deleted an old device's folder on the server) must not
+     * hold every other device silently forever. It stays offered as a gap without numbers; skipping it releases it, and
+     * the pass that does so lists every folder in full and applies the other device's waiting patch.
+     */
+    @Test fun heldDeviceWhoseFolderIsGoneCanBeSkipped() = withFixture { f ->
+        val version = f.db.version()
+        f.adapter.folders += heldFolder
+        f.adapter.files = listOf(CloudFile("other-2", "2.$version.sqlite3.gz", 1L, 150L, "other-folder"))
+        f.cloud.synchronize()
+        f.adapter.folders = f.adapter.folders.filter { it.id != "other-folder" }
+        f.adapter.files = f.remoteFiles(1L, version = version, time = { 50L })
+        f.cloud.synchronize()
+        val shown = f.cloud.patchGaps.value.getValue(SyncableDatabaseDefinition.BOOKMARKS)
+        assertEquals(listOf(PatchGap("other-device", 0L, emptyList())), shown)
+        assertNull(f.db.dao.lastPatchNum("remote-device"), "still held")
+
+        assertTrue(f.cloud.skipPatchGaps(SyncableDatabaseDefinition.BOOKMARKS, shown))
+
+        assertEquals(1L, f.db.dao.lastPatchNum("remote-device"))
+        assertEquals(emptyMap(), f.cloud.patchGaps.value)
         assertTrue(f.db.dao.getString(PATCH_GAP_DEVICES_KEY).isNullOrEmpty())
     }
 
@@ -624,7 +799,7 @@ class CloudSyncWatermarkTest {
         val errors = errorsDuring { assertFalse(f.cloud.skipPatchGaps(SyncableDatabaseDefinition.BOOKMARKS, shown)) }
 
         assertEquals(emptyList(), errors)
-        assertEquals(1L, f.db.dao.lastPatchNum("remote-device"))
+        assertNull(f.db.dao.lastPatchNum("remote-device"))
     }
 
     /**
@@ -793,13 +968,13 @@ class CloudSyncWatermarkTest {
         assertHighlightReported(h, reported)
     }
 
-    /** [db]'s rows as the other device would send them: every log entry stamped [at] by "remote-device". */
-    private suspend fun remotePatch(f: Fixture, db: SyncableDatabaseAccessor<*>, at: Long): Path {
-        db.localDb.useWriterConnectionMarked { it.exec("UPDATE LogEntry SET lastUpdated = $at, sourceDevice = 'remote-device'") }
+    /** [db]'s rows as the other device would send them: every log entry stamped [at] by [device]. */
+    private suspend fun remotePatch(f: Fixture, db: SyncableDatabaseAccessor<*>, at: Long, device: String = "remote-device"): Path {
+        db.localDb.useWriterConnectionMarked { it.exec("UPDATE LogEntry SET lastUpdated = $at, sourceDevice = '$device'") }
         db.dao.setConfig(LAST_PATCH_WRITTEN_KEY, 0L)
         @Suppress("UNCHECKED_CAST")
         val remote = (db as SyncableDatabaseAccessor<net.bible.android.database.SyncableRoomDatabase>).let {
-            SyncableDatabaseAccessor(it.localDb, it.dbFactory, { error("unused") }, it.localDbPath, it.category, deviceId = "remote-device")
+            SyncableDatabaseAccessor(it.localDb, it.dbFactory, { error("unused") }, it.localDbPath, it.category, deviceId = device)
         }
         return checkNotNull(createPatchForDatabase(remote, f.env, false))
     }

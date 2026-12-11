@@ -217,6 +217,7 @@ internal class ActivityTestStrings : CoreStrings {
     override fun syncTooOldLead(contents: String): String = "syncTooOldLead ${contents}"
     override val syncTooOldDetail = "syncTooOldDetail"
     override fun syncPatchGap(contents: String): String = "syncPatchGap ${contents}"
+    override fun syncMergePatchGap(contents: String): String = "syncMergePatchGap ${contents}"
     override fun backupReplaceLead(contents: String): String = "backupReplaceLead ${contents}"
     override val backupReplaceDetail = "backupReplaceDetail"
     override fun resetDatabaseLead(name: String): String = "resetDatabaseLead ${name}"
