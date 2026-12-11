@@ -38,6 +38,18 @@ from. A small text label next to a setting names the level it is inherited from:
 - **No label** – the setting has been explicitly changed at this level
     (it overrides the parent).
 
+<a id="window-override"></a>
+**When a change does not show.** The text options in the main menu (⋮) and
+in *All text options* there are workspace settings. If the current window has
+its own value for a setting (set from the window menu), changing it at
+workspace level does not change that window. The workspace text options then
+say *The current window has its own setting* under the setting. The editors
+of font size, line spacing and margins (and of the font, when opened from the
+main menu) offer **Use for this window too**: tap it to drop the window's own
+value, so the window follows the workspace setting again. You can also remove the
+window's own values in the window menu → *Text options* → *All text options*,
+with the reset button or by long-pressing a setting.
+
 You can navigate between levels directly from the text options screen. At the
 window level, links to the workspace and global settings are shown at the top.
 At the workspace level, a link to the global settings is shown. This makes it

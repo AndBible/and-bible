@@ -76,6 +76,10 @@ data class TextDisplaySettingsScreenLabels(
     val resetToInheritedLabel: String,
     val badgeWorkspace: String,
     val badgeGlobal: String,
+    /** Shown in a workspace-level editor when the active window has its own value of the setting (#4296). */
+    val windowOverrideNote: String,
+    /** The action next to [windowOverrideNote]: the active window follows the workspace value again. */
+    val useInWindowLabel: String,
     val okLabel: String,
     /** Confirm button of the reset and revert dialogs ("Reset"); [okLabel] stays the editors' OK. */
     val resetLabel: String,
@@ -165,6 +169,8 @@ fun TextDisplaySettingsScreen(
     onSearchQueryChange: (String) -> Unit = {},
     onOpenSearch: () -> Unit = {},
     onCloseSearch: () -> Unit = {},
+    /** Lets the active window follow this workspace's value of the given key again (#4296). */
+    onUseWorkspaceValueInActiveWindow: (String) -> Unit = {},
 ) {
     // The numeric/margin sheet's page stack — see TextSettingRowEditorSheet, which renders it.
     val editor = remember { SettingsEditorStack() }
@@ -222,6 +228,7 @@ fun TextDisplaySettingsScreen(
         onPop = { editor.pop() },
         onClose = { editor.close() },
         fontSizeMultiplierPercent = state.fontSizeMultiplierPercent,
+        onUseInWindow = onUseWorkspaceValueInActiveWindow,
     )
 
     val pendingRevertKey = revertKey

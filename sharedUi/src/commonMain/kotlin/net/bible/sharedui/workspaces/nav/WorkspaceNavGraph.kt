@@ -840,6 +840,7 @@ fun NavGraphBuilder.workspaceNavGraph(navController: NavHostController, deps: Wo
                 onSearchQueryChange = { nav.searchQuery.value = it },
                 onOpenSearch = nav.searchMode::open,
                 onCloseSearch = nav.searchMode::close,
+                onUseWorkspaceValueInActiveWindow = controller::onUseWorkspaceValueInActiveWindow,
             )
         }
     }

@@ -186,6 +186,8 @@ class TextDisplaySettingsGoldenTest {
         resetToInheritedLabel = "Reset",
         badgeWorkspace = "Workspace",
         badgeGlobal = "Global",
+        windowOverrideNote = "The current window has its own setting for this, so changes made here do not show in it.",
+        useInWindowLabel = "Use for this window too",
         okLabel = "OK",
         resetLabel = "Reset",
         cancelLabel = "Cancel",

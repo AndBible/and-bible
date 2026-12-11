@@ -33,6 +33,7 @@ fun Strings.buildTextDisplayControllerLabels() = TextDisplaySettingsLabels(
     globalLinkSummary = globalTextOptionsLinkSummary,
     badgeWorkspace = textOptionsInheritedWorkspace,
     badgeGlobal = textOptionsInheritedGlobal,
+    windowOverrideSummary = textOptionsWindowOverrideSummary,
     titles = mapOf(
         TextSettingType.COLORS to prefsTextColorsMenutitle,
         TextSettingType.FONTSIZE to fontSizeTitle,
@@ -127,6 +128,8 @@ fun Strings.buildTextDisplayScreenLabels() = TextDisplaySettingsScreenLabels(
     resetToInheritedLabel = resetGeneric,
     badgeWorkspace = textOptionsInheritedWorkspace,
     badgeGlobal = textOptionsInheritedGlobal,
+    windowOverrideNote = textOptionsWindowOverrideNote,
+    useInWindowLabel = textOptionsUseInWindow,
     okLabel = okay,
     resetLabel = resetGeneric,
     cancelLabel = cancel,

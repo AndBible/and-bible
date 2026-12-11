@@ -183,12 +183,14 @@ class TextDisplaySettingsServiceImpl(
 
     override fun loadText(scope: SettingsScope): TextSettingsSnapshot {
         val bundle = bundleFor(scope)
+        val windowOverrides = activeWindowOverrides(scope)
         val rows = TextSettingType.entries.associateWith { t ->
             val classic = t.toClassic()
             val item = prefItems.item(bundle, classic)
             TextSettingRow(
                 t, valueFor(t, item), InheritedFrom(bundle.inheritedFrom(classic)), item.enabled, item.visible,
                 iconKey = iconKeyFor(item),
+                overriddenInActiveWindow = classic in windowOverrides,
             )
         }
         return TextSettingsSnapshot(
@@ -198,6 +200,30 @@ class TextDisplaySettingsServiceImpl(
             showGlobalLink = scope !is SettingsScope.Global,
             fontSizeMultiplierPercent = koin.getOrNull<net.bible.sharedcore.platform.AppSettings>()?.getInt("font_size_multiplier", 100) ?: 100,
         )
+    }
+
+    /**
+     * The settings whose value the active window shows differently from the live workspace, because
+     * the window has its own value (#4296): a workspace-level edit of these never shows in that window.
+     * Empty for every scope but a live (non-detached) workspace, where "the active window" means nothing.
+     */
+    private fun activeWindowOverrides(scope: SettingsScope): Set<TextDisplaySettings.Types> {
+        if (scope !is SettingsScope.Workspace || detachedFor(scope) != null) return emptySet()
+        val own = repo.activeWindow.pageManager.textDisplaySettings
+        val global = globalTextDisplaySettings
+        val inWindow = TextDisplaySettings.actual(own, repo.textDisplaySettings, global)
+        val inWorkspace = TextDisplaySettings.actual(null, repo.textDisplaySettings, global)
+        return TextDisplaySettings.Types.entries.filterTo(mutableSetOf()) {
+            own.getValue(it) != null && inWindow.getValue(it) != inWorkspace.getValue(it)
+        }
+    }
+
+    override fun useWorkspaceValueInActiveWindow(scope: SettingsScope, type: TextSettingType) {
+        if (scope !is SettingsScope.Workspace || detachedFor(scope) != null) return
+        val window = repo.activeWindow
+        window.pageManager.textDisplaySettings.setNonSpecific(type.toClassic())
+        window.bibleView?.updateTextDisplaySettings()
+        repo.saveIntoDb(false)
     }
 
     /**

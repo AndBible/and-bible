@@ -12,6 +12,8 @@ private class FakeService(var snap: TextSettingsSnapshot) : FakeColoursOnlyServi
     override fun setValue(scope: SettingsScope, type: TextSettingType, value: TextSettingValue) { setCalls += Triple(scope, type, value) }
     override fun revert(scope: SettingsScope, type: TextSettingType) { revertCalls += scope to type }
     override fun reset(scope: SettingsScope) { resetCalls += scope }
+    val useInWindowCalls = mutableListOf<Pair<SettingsScope, TextSettingType>>()
+    override fun useWorkspaceValueInActiveWindow(scope: SettingsScope, type: TextSettingType) { useInWindowCalls += scope to type }
 }
 
 class TextDisplaySettingsControllerTest {
@@ -195,5 +197,36 @@ class TextDisplaySettingsControllerTest {
         val items = controller(FakeService(snapshot(overrides = over))).state.value.items
         val nav = items.filterIsInstance<SettingsItem.NavigationRow>().first { it.key == "COLORS" }
         assertEquals("ic_color_settings_24dp", nav.iconKey)
+    }
+
+    // #4296: a workspace row the active window overrides says so in its summary, whatever its row kind.
+    @Test fun rowsTheActiveWindowOverridesCarryTheNoteInTheirSummary() {
+        val numeric = TextSettingRowValue.Numeric(21, 1, 60, "21 pt")
+        val over = mapOf(
+            TextSettingType.FONTSIZE to row(TextSettingType.FONTSIZE, numeric).copy(overriddenInActiveWindow = true),
+            TextSettingType.JUSTIFY to row(TextSettingType.JUSTIFY, bool(true)).copy(overriddenInActiveWindow = true),
+            TextSettingType.FONTFAMILY to row(TextSettingType.FONTFAMILY,
+                TextSettingRowValue.Choice("serif", listOf(SettingsItem.Choice("serif", "Serif")))).copy(overriddenInActiveWindow = true),
+        )
+        val note = TextDisplaySettingsLabels.forTest().windowOverrideSummary
+        val items = controller(FakeService(snapshot(overrides = over))).state.value.items.associateBy { it.key }
+        assertEquals("21 pt\n$note", (items["FONTSIZE"] as SettingsItem.NavigationRow).summary)
+        assertEquals("JUSTIFY summary\n$note", (items["JUSTIFY"] as SettingsItem.SwitchRow).summary)
+        assertEquals("FONTFAMILY summary\n$note", (items["FONTFAMILY"] as SettingsItem.ListChoiceRow).summary)
+        // Rows the window does not override keep their summary unchanged.
+        assertEquals("16 pt", (items["LINE_SPACING"] as SettingsItem.NavigationRow).summary)
+        assertEquals("HYPHENATION summary", (items["HYPHENATION"] as SettingsItem.SwitchRow).summary)
+    }
+
+    @Test fun useWorkspaceValueInActiveWindowRoutesToServiceAndRebuilds() {
+        val svc = FakeService(snapshot(overrides = mapOf(
+            TextSettingType.FONTSIZE to row(TextSettingType.FONTSIZE, TextSettingRowValue.Numeric(21, 1, 60, "21 pt"))
+                .copy(overriddenInActiveWindow = true),
+        )))
+        val ctl = controller(svc)
+        svc.snap = snapshot()
+        ctl.onUseWorkspaceValueInActiveWindow("FONTSIZE")
+        assertEquals(listOf(SettingsScope.Workspace("ws") as SettingsScope to TextSettingType.FONTSIZE), svc.useInWindowCalls)
+        assertEquals(false, ctl.state.value.rows.getValue(TextSettingType.FONTSIZE).overriddenInActiveWindow)
     }
 }

@@ -32,6 +32,7 @@ import net.bible.sharedcore.settings.TextSettingValue
 import net.bible.test.DatabaseResetter
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -124,6 +125,53 @@ class TextDisplaySettingsServiceImplTest {
     @Test fun setGlobalPersistsAndPropagates() {
         service.setValue(globalScope(), TextSettingType.JUSTIFY, TextSettingValue.BoolValue(false))
         assertEquals(false, CommonUtils.globalTextDisplaySettings.justifyText)   // persisted via DAO setter
+    }
+
+    // #4296: a window's own value hides every workspace-level change of that setting. The workspace
+    // rows must say so, and the window must be able to follow the workspace again.
+    @Test fun workspaceRowsFlagSettingsTheActiveWindowOverrides() {
+        service.setValue(windowScope(), TextSettingType.FONTSIZE, TextSettingValue.IntValue(30))
+        service.setValue(wsScope(), TextSettingType.FONTSIZE, TextSettingValue.IntValue(21))
+
+        val ws = service.loadText(wsScope()).rows
+        assertTrue(ws.getValue(TextSettingType.FONTSIZE).overriddenInActiveWindow)
+        assertFalse(ws.getValue(TextSettingType.LINE_SPACING).overriddenInActiveWindow)
+        // The window's own screen shows its own value; nothing is "overridden" there.
+        assertFalse(service.loadText(windowScope()).rows.getValue(TextSettingType.FONTSIZE).overriddenInActiveWindow)
+        assertFalse(service.loadText(globalScope()).rows.values.any { it.overriddenInActiveWindow })
+        assertEquals(30, repo.activeWindow.pageManager.actualTextDisplaySettings.fontSize)
+    }
+
+    @Test fun noFlagWhenTheWindowHasNoOwnValues() {
+        service.setValue(wsScope(), TextSettingType.FONTSIZE, TextSettingValue.IntValue(21))
+        assertFalse(service.loadText(wsScope()).rows.values.any { it.overriddenInActiveWindow })
+    }
+
+    @Test fun flagsAMarginOverrideFieldByField() {
+        service.setValue(windowScope(), TextSettingType.MARGINSIZE, TextSettingValue.MarginsValue(9, 9, 170))
+        assertTrue(service.loadText(wsScope()).rows.getValue(TextSettingType.MARGINSIZE).overriddenInActiveWindow)
+    }
+
+    @Test fun useWorkspaceValueInActiveWindowDropsOnlyThatOverride() {
+        service.setValue(windowScope(), TextSettingType.FONTSIZE, TextSettingValue.IntValue(30))
+        service.setValue(windowScope(), TextSettingType.JUSTIFY, TextSettingValue.BoolValue(false))
+        service.setValue(wsScope(), TextSettingType.FONTSIZE, TextSettingValue.IntValue(21))
+
+        service.useWorkspaceValueInActiveWindow(wsScope(), TextSettingType.FONTSIZE)
+
+        val pm = repo.activeWindow.pageManager
+        assertNull(pm.textDisplaySettings.fontSize)
+        assertEquals(21, pm.actualTextDisplaySettings.fontSize)
+        assertEquals(false, pm.textDisplaySettings.justifyText)   // other own values stay
+        assertEquals(21, repo.textDisplaySettings.fontSize)       // workspace value untouched
+        assertFalse(service.loadText(wsScope()).rows.getValue(TextSettingType.FONTSIZE).overriddenInActiveWindow)
+    }
+
+    @Test fun useWorkspaceValueInActiveWindowIgnoresOtherScopes() {
+        service.setValue(windowScope(), TextSettingType.FONTSIZE, TextSettingValue.IntValue(30))
+        service.useWorkspaceValueInActiveWindow(globalScope(), TextSettingType.FONTSIZE)
+        service.useWorkspaceValueInActiveWindow(windowScope(), TextSettingType.FONTSIZE)
+        assertEquals(30, repo.activeWindow.pageManager.textDisplaySettings.fontSize)
     }
 
     @Test fun currentHideLabelsIdsReturnsNoneByDefault() {

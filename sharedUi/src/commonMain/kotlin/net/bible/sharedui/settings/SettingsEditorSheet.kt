@@ -256,6 +256,8 @@ fun GenericSettingsEditorSheet(
     onListChoice: (String, String) -> Unit,
     onTextInput: (String, String) -> Unit,
     onMultiSelectChange: (String, Set<String>) -> Unit,
+    /** Optional content above the editor, e.g. a [WindowOverrideNote]. */
+    header: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
     val rowPage = page as? SettingsEditorPage.Row ?: return
     val row = state.visibleItems.firstOrNull { it.key == rowPage.key }
@@ -282,6 +284,7 @@ fun GenericSettingsEditorSheet(
         onDismiss = { editor.pop() },
         onClose = { editor.close() },
     ) {
+        header?.invoke(this)
         when (row) {
             is SettingsItem.ListChoiceRow -> {
                 // AbListChoiceContent's own modifier parameter lands INSIDE its `verticalScroll`
@@ -331,5 +334,22 @@ fun GenericSettingsEditorSheet(
             }
             else -> Unit
         }
+    }
+}
+
+/**
+ * Tells the user that the current window keeps its own value of the setting being edited at
+ * workspace level, so the edit does not show there (#4296), with [actionLabel] to let the window
+ * follow the workspace value again. Theme colours only, so it stays grey in monochrome mode.
+ */
+@Composable
+fun WindowOverrideNote(note: String, actionLabel: String, onAction: () -> Unit, modifier: Modifier = Modifier) {
+    Column(modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
+        Text(
+            text = note,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        TextButton(onClick = onAction) { Text(actionLabel) }
     }
 }
