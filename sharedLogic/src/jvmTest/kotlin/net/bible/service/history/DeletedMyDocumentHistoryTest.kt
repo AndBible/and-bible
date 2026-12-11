@@ -73,6 +73,7 @@ class DeletedMyDocumentHistoryTest {
             single { RecentDocumentsStore(settings) }
             single { FakeBookFactory(strings) }
             single { WindowStateServiceImpl() }
+            single<net.bible.sharedlogic.platform.NightModeState> { object : net.bible.sharedlogic.platform.NightModeState { override val nightMode = false } } // the debounced window sync (#4297) reads it
             single<MyDocumentStoreEdge> { object : MyDocumentStoreEdge {
                 override fun pages(dao: MyDocumentDao, documentId: IdType) = pages.mapIndexed { index, page ->
                     MyDocumentPage(documentId = documentId, title = page, pageKey = page, orderNumber = index)

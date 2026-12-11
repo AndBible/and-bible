@@ -61,6 +61,7 @@ class DocumentControlVerseTest {
         startKoin { modules(module {
             single { factory }
             single { net.bible.android.control.page.window.WindowStateServiceImpl() }
+            single<net.bible.sharedlogic.platform.NightModeState> { object : net.bible.sharedlogic.platform.NightModeState { override val nightMode = false } } // the debounced window sync (#4297) reads it
             single<net.bible.android.control.page.GlobalTextDisplaySettingsSource> {
                 object : net.bible.android.control.page.GlobalTextDisplaySettingsSource {
                     override val current = WorkspaceEntities.TextDisplaySettings.default
