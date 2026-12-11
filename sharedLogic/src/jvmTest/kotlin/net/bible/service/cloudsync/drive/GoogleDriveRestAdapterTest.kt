@@ -83,6 +83,22 @@ class GoogleDriveRestAdapterTest {
         assertTrue(queries.all { q -> Regex("in parents").findAll(q).count() <= DRIVE_MAX_PARENTS_PER_QUERY })
     }
 
+    /** A chunk of parents larger than one page is followed through all its pages, every chunk on its own. */
+    @Test
+    fun listFilesFollowsThePagesOfEveryChunk() = runBlocking {
+        server.pageSize = 30
+        val parents = (1..100).map { adapter.createNewFolder("device-$it", root).id }
+        parents.forEach { server.putFile("1.14.sqlite3.gz", it, byteArrayOf(1), 10L) }
+        val before = server.requests.size
+        val files = adapter.listFiles(parentsIds = parents, createdTimeAtLeast = 0)
+        val queries = server.requests.drop(before).map { Url(it.url).parameters["q"]!! }
+
+        assertEquals(100, files.map { it.id }.toSet().size)
+        assertEquals(parents.toSet(), files.map { it.parentId }.toSet())
+        // 40 + 40 + 20 parents, one file each: 2 + 2 + 1 pages of 30.
+        assertEquals(5, queries.size, "$queries")
+    }
+
     @Test
     fun listFilesEscapesQuotesAndBackslashes() = runBlocking {
         adapter.listFiles(name = "it's a\\b")

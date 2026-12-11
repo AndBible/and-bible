@@ -41,6 +41,7 @@ import net.bible.service.cloudsync.GZIP_MIMETYPE
 import net.bible.service.cloudsync.SyncableDatabaseAccessor
 import net.bible.service.cloudsync.TAG
 import net.bible.service.cloudsync.normalizeSyncServerUrl
+import net.bible.service.cloudsync.CloudFileExistsException
 import net.bible.service.common.CommonUtils
 import net.bible.service.common.asyncMap
 import java.io.File
@@ -344,6 +345,10 @@ class NextCloudAdapter(
         )
     }
 
+    /**
+     * A refused PUT throws (#4298): a 409 into a deleted folder, or a 507, used to pass as an upload, so the sync
+     * recorded a patch that was never stored and moved its watermark past the entries it carried.
+     */
     override suspend fun upload(name: String, file: Path, parentId: String): CloudFile {
         val f = file.toFile()
         val remotePath = "$parentId/$name"
@@ -353,7 +358,7 @@ class NextCloudAdapter(
             remotePath,
             GZIP_MIMETYPE,
             createdTimeSeconds,
-        ).execute()
+        ).executeForData()
         return CloudFile(
             id = remotePath,
             name = name,
@@ -361,6 +366,19 @@ class NextCloudAdapter(
             createdTime = createdTimeSeconds*1000,
             parentId = parentId
         )
+    }
+
+    /**
+     * The owncloud library's upload cannot send `If-None-Match`, so the name is looked up first: an existing file is
+     * [CloudFileExistsException] and is not replaced. Not atomic like [net.bible.service.cloudsync.webdav.WebDavCloudAdapter]'s
+     * conditional PUT, but a patch number is taken only by its own folder's writer, so the window is that of two
+     * installs writing one folder at the same moment.
+     */
+    override suspend fun uploadNew(name: String, file: Path, parentId: String): CloudFile {
+        val remotePath = "$parentId/$name"
+        val exists = try { get(remotePath); true } catch (e: FileNotFoundException) { false }
+        if (exists) throw CloudFileExistsException("NextCloud: $remotePath exists")
+        return upload(name, file, parentId)
     }
 
     override suspend fun delete(id: String) {
@@ -386,9 +404,12 @@ class NextCloudAdapter(
         Log.i(TAG, "Making NextCloud sync folder known")
         val secretFileName = "device-known-${CommonUtils.deviceIdentifier}-${UUID.randomUUID()}"
         val tmpFile = File.createTempFile("ng-secret", null)
-        val result = upload(secretFileName, tmpFile.toOkioPath(), id)
-        Log.i(TAG, "Result: $result")
-        tmpFile.delete()
+        try {
+            val result = upload(secretFileName, tmpFile.toOkioPath(), id)
+            Log.i(TAG, "Result: $result")
+        } finally {
+            tmpFile.delete()
+        }
         dbDef.dao.setConfig(NEXTCLOUD_SECRET_FILE_NAME_KEY, secretFileName)
     }
 
