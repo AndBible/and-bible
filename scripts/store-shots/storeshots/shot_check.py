@@ -211,7 +211,9 @@ def check_lang(lang: str, work: Path, sub: Path, target: str | None = None) -> d
     from .manifest import for_lang, load_manifest
     modules = yaml.safe_load((sub / "demo-content" / "modules.yaml").read_text())
     initials = {m for m in (modules.get(lang) or {}).get("slots", {}).values()}
-    english_bible = lang not in modules  # no Bible of its own (ca): the English NASB text is the module, not demo text
+    # No Bible of its own (ca), or one that lacks books kept in English (english_books): English NASB text shows in the
+    # scenes by design, so the English demo-text check cannot tell it from untranslated notes.
+    english_bible = lang not in modules or bool((modules.get(lang) or {}).get("english_books"))
     wanted = {s.id for s in for_lang(load_manifest(sub / "shots.yaml"), lang)}
     for raws in sorted((work / lang).glob("android-*-raw")) + sorted((work / lang).glob("ios-*-attachments")):
         tid = raws.name.split("-raw")[0].replace("-attachments", "")
