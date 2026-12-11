@@ -59,6 +59,31 @@ class MyBibleVersificationDetectionTest {
     }
 
     @Test
+    fun russianNumberedModuleGetsSynodalPsalms() {
+        // Issue #4238: NRT'23 numbers Psalm titles as verses (Ps 4 has 9 verses, Ps 9 has 39) and declares
+        // info russian_numbering=true. Its Romans doxology is at 16:25-27, which Synodal lacks, so on structure
+        // alone a KJV-like versification wins while dropping 821 Psalm verses.
+        val chapters = chapterBounds("nrt23")
+        val detected = detectMyBibleVersification(chapters, russianNumbering = true)
+        assertEquals("SynodalProt", detected.name)
+        assertEquals(9, detected.getLastVerse(BibleBook.PS, 4))
+        assertEquals(3, fitMyBibleVersification(chapters, detected).totalLost)
+    }
+
+    @Test
+    fun russianNumberingFlagDoesNotOverrideABetterStructuralFit() {
+        // A module that claims Russian numbering but is KJV-shaped keeps the structural result.
+        val chapters = chapterBounds("nrsv")
+        assertEquals("NRSVA", detectMyBibleVersification(chapters, russianNumbering = true).name)
+    }
+
+    @Test
+    fun moduleWithoutRussianNumberingKeepsStructuralDetection() {
+        assertEquals("NRSV", detectMyBibleVersification(chapterBounds("nrt23")).name)
+        assertEquals("NRSVA", detectMyBibleVersification(chapterBounds("nrsv"), russianNumbering = false).name)
+    }
+
+    @Test
     fun emptyModuleKeepsKjva() {
         assertEquals("KJVA", detectMyBibleVersification(emptyList()).name)
     }
