@@ -1366,6 +1366,7 @@ class CloudSync(
             val numbers = patches.filter { it.parentFolderName == f.folder.name }.map { patchNumber(it.file.name) }.distinct()
             if (numbers.isNotEmpty() && numbers.sorted() != (f.loadedCount + 1..f.loadedCount + numbers.size).toList()) {
                 // We are not in sync; need to load older patches.
+                Log.w(TAG, "Patch gap in ${dbDef.categoryName} from ${f.folder.name}: loaded ${f.loadedCount}, pending ${numbers.sorted()}")
                 throw PatchFilesSkipped()
             }
         }

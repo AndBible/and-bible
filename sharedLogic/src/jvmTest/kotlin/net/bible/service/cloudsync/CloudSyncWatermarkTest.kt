@@ -276,6 +276,24 @@ class CloudSyncWatermarkTest {
         assertEquals(0L, f.db.dao.getLong(LAST_SYNCHRONIZED_KEY), "the retry's full listing stays requested for the next sync")
     }
 
+    /**
+     * #4294: patches 1..3 are loaded; patch 5 is listed, but patch 4's time is below the watermark, so the incremental
+     * listing hides it. The gap makes the sync list everything again, and both apply instead of 4 being skipped.
+     */
+    @Test fun patchHiddenByTheWatermarkIsFoundByTheFullListingRetry() = withFixture { f ->
+        f.db.dao.addStatus(SyncStatus("remote-device", 3L, 1L, 90L))
+        val version = f.db.version()
+        f.adapter.files = listOf(
+            CloudFile("p4", "4.$version.sqlite3.gz", 1L, 50L, "remote-folder"),
+            CloudFile("p5", "5.$version.sqlite3.gz", 1L, 200L, "remote-folder"),
+        )
+        f.cloud.synchronize()
+
+        assertEquals(listOf(3L, 4L, 5L), f.db.dao.allSyncStatus().map { it.patchNumber }.sorted())
+        assertEquals(listOf("p4", "p5"), f.adapter.downloads.sorted())
+        assertTrue(checkNotNull(f.db.dao.getLong(LAST_SYNCHRONIZED_KEY)) > 200L)
+    }
+
     /** #4294: a leading gap of one device fails the whole category before any device's patch downloads. */
     @Test fun gapInOneDeviceFailsBeforeAnotherDeviceDownloads() = withFixture { f ->
         val version = f.db.version()
