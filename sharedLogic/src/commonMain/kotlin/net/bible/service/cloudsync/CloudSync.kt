@@ -72,6 +72,12 @@ const val SYNC_FOLDER_FILE_ID_KEY = "syncId"
 const val SYNC_DEVICE_FOLDER_FILE_ID_KEY = "deviceFolderId"
 const val LAST_PATCH_WRITTEN_KEY = "lastPatchWritten"
 
+/**
+ * Per-category config: the name of this device's folder in the sync folder, chosen anew at every join (#4298). Absent
+ * for a join made before it: the folder is then named [CloudSync.syncDeviceName].
+ */
+const val SYNC_DEVICE_FOLDER_NAME_KEY = "deviceFolderName"
+
 /** Per-category config: the [SyncNamespace] this category's stored sync folder was settled under. */
 const val SYNC_NAMESPACE_KEY = "syncNamespace"
 const val INITIAL_BACKUP_FILENAME = "initial.sqlite3.gz"
@@ -565,6 +571,25 @@ class CloudSync(
     @VisibleForTesting fun syncFolderName(category: String): String = "$namespace-sync-$category"
 
     /**
+     * The name of this device's folder for [dbDef]'s category, under which its patches are numbered 1, 2, 3... and its
+     * [SyncStatus] rows are kept: the name the join chose ([SYNC_DEVICE_FOLDER_NAME_KEY]), or [syncDeviceName] for a
+     * join made before #4298.
+     */
+    private suspend fun deviceFolderName(dbDef: SyncableDatabaseAccessor<*>): String =
+        dbDef.dao.getString(SYNC_DEVICE_FOLDER_NAME_KEY) ?: syncDeviceName
+
+    /**
+     * A device folder name for a new join: [syncDeviceName] with a random suffix (#4298). [syncDeviceName] is stable
+     * across sign-out and reinstall, so a device that joined again used to find its earlier folder, with its earlier
+     * patches 1..N in it (reused on WebDAV, a second folder of the same name on Google Drive), and restart its numbering
+     * at 1. Its new patches overwrote the old ones, and the other devices, which count loaded patches per folder name,
+     * skipped them as already loaded. A folder of its own per join keeps every name's numbering in one unbroken
+     * sequence; the earlier folder stays as an ordinary other device's history, applied like any other.
+     */
+    private fun newJoinDeviceFolderName(): String =
+        "$syncDeviceName-${kotlin.random.Random.nextInt().toUInt().toString(16).padStart(8, '0')}"
+
+    /**
      * Whether the category's stored sync state belongs to another [namespace] and must be dropped (see
      * [applyNamespaceReset]). The namespace of the stored state is the [SYNC_NAMESPACE_KEY] config, or, for state that
      * predates the key, the name the old code derived from the raw app id. A standard build's old name equals its
@@ -594,6 +619,7 @@ class CloudSync(
         adapter.getConfigs(dbDef).forEach { dbDef.dao.removeConfig(it.keyName) }
         dbDef.dao.removeConfig(SYNC_FOLDER_FILE_ID_KEY)
         dbDef.dao.removeConfig(SYNC_DEVICE_FOLDER_FILE_ID_KEY)
+        dbDef.dao.removeConfig(SYNC_DEVICE_FOLDER_NAME_KEY)
         dbDef.dao.removeConfig(LAST_SYNCHRONIZED_KEY)
         dbDef.dao.removeConfig(LAST_PATCH_WRITTEN_KEY)
         publishPatchGaps(dbDef.category, emptyList())
@@ -696,7 +722,7 @@ class CloudSync(
         }
 
         suspend fun createNewDeviceSyncFolder() {
-            val deviceName = syncDeviceName
+            val deviceName = newJoinDeviceFolderName()
             Log.i(TAG, "Creating new device sync folder $syncFolderName/$deviceName")
             adapter.createNewFolder(
                 name = deviceName,
@@ -704,6 +730,9 @@ class CloudSync(
             )
                 .id.also {
                     Log.i(TAG, "This device sync folder id $it")
+                    // The name first: a folder id makes the join look complete ([probeJoin]), and a process death
+                    // between the writes must not leave the id with the pre-#4298 fallback name.
+                    dbDef.dao.setConfig(SYNC_DEVICE_FOLDER_NAME_KEY, deviceName)
                     dbDef.dao.setConfig(SYNC_DEVICE_FOLDER_FILE_ID_KEY, it)
                 }
         }
@@ -754,7 +783,7 @@ class CloudSync(
             file = gzippedTmpFile,
             parentId = requireSyncFolderId(dbDef)
         )
-        dbDef.dao.addStatus(SyncStatus(syncDeviceName, 0, result.size, result.createdTime))
+        dbDef.dao.addStatus(SyncStatus(deviceFolderName(dbDef), 0, result.size, result.createdTime))
         FileSystem.SYSTEM.delete(gzippedTmpFile)
     }
 
@@ -765,6 +794,7 @@ class CloudSync(
     ) {
         val syncFolderId = requireSyncFolderId(dbDef)
         val deviceFolderId = requireDeviceFolderId(dbDef)
+        val deviceFolderName = deviceFolderName(dbDef)
         val adapterConfigs = adapter.getConfigs(dbDef)
         val initialFile = adapter
             .listFiles(
@@ -793,6 +823,7 @@ class CloudSync(
         } else {
             swapInInitialDb(dbDef, tmpFile, replacement) {
                 dbDef.dao.setConfig(SYNC_FOLDER_FILE_ID_KEY, syncFolderId)
+                dbDef.dao.setConfig(SYNC_DEVICE_FOLDER_NAME_KEY, deviceFolderName) // before the id, as in the join
                 dbDef.dao.setConfig(SYNC_DEVICE_FOLDER_FILE_ID_KEY, deviceFolderId)
                 dbDef.dao.setConfig(LAST_PATCH_WRITTEN_KEY, Clock.System.now().toEpochMilliseconds())
                 dbDef.dao.setConfig(adapterConfigs)
@@ -800,7 +831,7 @@ class CloudSync(
                 createTriggers(dbDef)
                 dbDef.dao.addStatus(
                     SyncStatus(
-                        syncDeviceName,
+                        deviceFolderName,
                         0,
                         initialFile.size,
                         initialFile.createdTime
@@ -973,7 +1004,7 @@ class CloudSync(
 
     /** Removes every sync key a join writes (folder ids, watermarks, the adapter's keys); exact because a join runs only when no folder is known. */
     private suspend fun removeSyncState(dbDef: SyncableDatabaseAccessor<*>) {
-        for (key in listOf(SYNC_FOLDER_FILE_ID_KEY, SYNC_DEVICE_FOLDER_FILE_ID_KEY, LAST_SYNCHRONIZED_KEY, LAST_PATCH_WRITTEN_KEY)) {
+        for (key in listOf(SYNC_FOLDER_FILE_ID_KEY, SYNC_DEVICE_FOLDER_FILE_ID_KEY, SYNC_DEVICE_FOLDER_NAME_KEY, LAST_SYNCHRONIZED_KEY, LAST_PATCH_WRITTEN_KEY)) {
             dbDef.dao.removeConfig(key)
         }
         adapter.getConfigs(dbDef).forEach { dbDef.dao.removeConfig(it.keyName) }
@@ -1378,7 +1409,7 @@ class CloudSync(
         val deviceSyncFolder = requireDeviceFolderId(dbDef)
 
         Log.i(TAG, "Downloading new patches ${dbDef.categoryName}, last Synced: $lastSynchronized. ")
-        Log.i(TAG, "This device $syncDeviceName (id: ${deviceSyncFolder})")
+        Log.i(TAG, "This device ${deviceFolderName(dbDef)} (id: ${deviceSyncFolder})")
 
         // Only commit this watermark after processing the listing, so failures leave patches visible on retry.
         val synchronizedAt = Clock.System.now().toEpochMilliseconds()
@@ -1499,7 +1530,8 @@ class CloudSync(
         startIdAliasResendOnce(dbDef)
         val file = createPatchForDatabase(dbDef, env, false)?: return@withContext
         val syncDeviceFolderId = requireDeviceFolderId(dbDef)
-        val count = (dbDef.dao.lastPatchNum(syncDeviceName)?: 0) + 1
+        val deviceFolderName = deviceFolderName(dbDef)
+        val count = (dbDef.dao.lastPatchNum(deviceFolderName)?: 0) + 1
         val fileName = "$count.${dbDef.version()}.sqlite3.gz"
         val lastWritten = Clock.System.now().toEpochMilliseconds();
 
@@ -1512,7 +1544,7 @@ class CloudSync(
         }
         Log.i(TAG, "Uploaded ${dbDef.categoryName} $fileName, ${file.size()} bytes, ${result.createdTime}")
         dbDef.dao.setConfig(LAST_PATCH_WRITTEN_KEY, lastWritten)
-        dbDef.dao.addStatus(SyncStatus(syncDeviceName, count, file.size(), result.createdTime))
+        dbDef.dao.addStatus(SyncStatus(deviceFolderName, count, file.size(), result.createdTime))
         runCatching { FileSystem.SYSTEM.delete(file) }
     }
 

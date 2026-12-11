@@ -1,0 +1,348 @@
+package net.bible.service.cloudsync
+
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
+import net.bible.android.control.versification.BookInstallWatcher
+import net.bible.android.database.SyncConfiguration
+import net.bible.android.database.SyncStatus
+import net.bible.android.database.bookmarks.BookmarkEntities
+import net.bible.service.cloudsync.documents.DocumentSync
+import net.bible.service.cloudsync.documents.DocumentSyncSettings
+import net.bible.service.cloudsync.ios.StubCoreStrings
+import net.bible.service.common.ArchiveUtils
+import net.bible.service.db.DatabaseContainer
+import net.bible.service.db.FakeDatabaseHost
+import net.bible.service.db.exec
+import net.bible.service.db.newTestDir
+import net.bible.service.db.useWriterConnectionMarked
+import net.bible.sharedcore.cloud.DocumentSyncStarter
+import net.bible.sharedcore.platform.AppEnvironment
+import net.bible.sharedcore.platform.OrderedLauncher
+import net.bible.sharedcore.platform.cloud.CloudFile
+import net.bible.sharedcore.platform.cloud.DownloadProgressListener
+import net.bible.sharedcore.platform.sync.SyncScheduler
+import net.bible.sharedcore.ui.dialog.AppDialogController
+import net.bible.sharedlogic.platform.AddonCatalog
+import net.bible.sharedlogic.settings.DatabaseAppSettings
+import okio.FileSystem
+import okio.Path
+import okio.Path.Companion.toPath
+import okio.Sink
+import okio.buffer
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
+import kotlin.test.assertTrue
+
+/**
+ * #4298: a device that joins a cloud it was part of before (sign out and in, reinstall, restore) must not restart its
+ * patch numbering in a device folder that already holds its earlier patches 1..N. On WebDAV the folder is reused
+ * (`MKCOL` 405), so new patches 1..k overwrote the old ones; on Google Drive a second folder with the same name was
+ * created. In both cases the other devices, which key their loaded count by the folder NAME, skipped the new patches
+ * as already loaded.
+ *
+ * The device under test is "test-device"; another device B is modelled by the folder-name to loaded-count map it
+ * keeps (`lastPatchNum` per folder name) and the skip rule of the download (`num > loadedCount`).
+ */
+class CloudSyncRejoinTest {
+    private fun patchNumber(name: String) = name.substringBefore('.').toLong()
+
+    private class Environment(private val dir: String) : AppEnvironment {
+        override val isInitialized = true
+        override val deviceIdentifier = "test-device"
+        override val isDiscrete = false
+        override val isBeta = false
+        override val isDebugMode = true
+        override val applicationNameMedium = "Test"
+        override val packageName = "net.bible.android.activity"
+        override val versionNumber = 1L
+        override val isMeteredNetwork = false
+        override val megabytesFree = 1000L
+        override val tmpDir = dir
+        override val cacheDir = dir
+        override val dbBackupPath = dir
+        override val lastCrashTime = 0L
+        override val apkPath: String? = null
+        override fun databasePath(name: String) = "$dir/$name"
+        override fun deleteDatabase(name: String) = false
+    }
+
+    /**
+     * An in-memory cloud tree. [webDav] semantics: creating an existing folder returns it and an upload replaces a file
+     * of the same name in the folder. Google Drive semantics (`webDav = false`): every create and upload makes a new
+     * entry, names may repeat.
+     */
+    private class Cloud(private val dir: Path, private val webDav: Boolean) : CloudAdapter {
+        private var nextId = 0
+        private var clock = System.currentTimeMillis()
+        val entries = mutableListOf<CloudFile>()
+        val folderIds = mutableSetOf<String>()
+        private val contents = mutableMapOf<String, Path>()
+        /** Every upload in order, with the name of its parent folder. */
+        val uploads = mutableListOf<Pair<String, CloudFile>>()
+        /** Uploads that replaced an existing file of the same name. */
+        val overwritten = mutableListOf<String>()
+
+        fun name(id: String) = entries.first { it.id == id }.name
+
+        override val signedIn = true
+        override suspend fun signIn() = true
+        override suspend fun signOut() {}
+        override suspend fun listFiles(parentsIds: List<String>?, name: String?, mimeType: String?, createdTimeAtLeast: Long?): List<CloudFile> =
+            entries.filter { e ->
+                (parentsIds == null || e.parentId in parentsIds) && (name == null || e.name == name) &&
+                    (mimeType == null || e.id in folderIds) && e.createdTime >= (createdTimeAtLeast ?: 0L) &&
+                    (parentsIds == null || mimeType != null || e.id !in folderIds)
+            }
+        override suspend fun getFolders(parentId: String) = entries.filter { it.parentId == parentId && it.id in folderIds }
+        override suspend fun download(id: String, sink: Sink, onProgress: DownloadProgressListener?) {
+            sink.buffer().use { out -> FileSystem.SYSTEM.source(checkNotNull(contents[id])).use { out.writeAll(it) } }
+        }
+        override suspend fun createNewFolder(name: String, parentId: String?): CloudFile {
+            val parent = parentId ?: "root"
+            if (webDav) entries.firstOrNull { it.parentId == parent && it.name == name && it.id in folderIds }?.let { return it }
+            return CloudFile("folder-${nextId++}", name, 0L, clock++, parent).also { entries += it; folderIds += it.id }
+        }
+        override suspend fun get(id: String): CloudFile = entries.first { it.id == id }
+        override suspend fun upload(name: String, file: Path, parentId: String): CloudFile {
+            val copy = dir / "cloud-${nextId}"
+            FileSystem.SYSTEM.copy(file, copy)
+            val existing = if (webDav) entries.firstOrNull { it.parentId == parentId && it.name == name } else null
+            if (existing != null) {
+                overwritten += "${name(parentId)}/$name"
+                entries.remove(existing)
+            }
+            val created = CloudFile(existing?.id ?: "file-${nextId++}", name, FileSystem.SYSTEM.metadata(copy).size ?: 0L, clock++, parentId)
+            entries += created
+            contents[created.id] = copy
+            uploads += name(parentId) to created
+            return created
+        }
+        override suspend fun delete(id: String) {
+            val gone = entries.filter { it.id == id || it.parentId == id }.map { it.id }.toSet()
+            entries.removeAll { it.id in gone }
+        }
+        override suspend fun isSyncFolderKnown(dbDef: SyncableDatabaseAccessor<*>, name: String, id: String) = true
+        override suspend fun makeSyncFolderKnown(dbDef: SyncableDatabaseAccessor<*>, name: String, id: String) {}
+        override suspend fun getConfigs(dbDef: SyncableDatabaseAccessor<*>) = emptyList<SyncConfiguration>()
+    }
+
+    private class Fixture(val cloud: CloudSync, val adapter: Cloud, val db: SyncableDatabaseAccessor<*>, val container: DatabaseContainer, val env: AppEnvironment) {
+        val dao get() = container.bookmarkDb.bookmarkDao()
+        suspend fun labels() = dao.allLabelsSortedByName().map { it.name }.filter { !it.startsWith("__") }.toSet()
+    }
+
+    private fun withFixture(webDav: Boolean, block: suspend (Fixture) -> Unit) = runTest {
+        val hostField = DatabaseContainer::class.java.getDeclaredField("_host").apply { isAccessible = true }
+        val instanceField = DatabaseContainer::class.java.getDeclaredField("_instance").apply { isAccessible = true }
+        val previousHost = hostField.get(null)
+        val previousInstance = instanceField.get(null)
+        val previousReady = DatabaseContainer.ready
+        val previousFactory = DatabaseContainer.containerFactory
+        val dir = newTestDir()
+        var opened: DatabaseContainer? = null
+        try {
+            DatabaseContainer.detachInstanceForTest()
+            DatabaseContainer.installHost(FakeDatabaseHost(dir))
+            val container = DatabaseContainer.create().also { opened = it }
+            DatabaseContainer.containerFactory = { container }
+            DatabaseContainer.ready = true
+            val env = Environment(dir)
+            val settings = DatabaseAppSettings({ container.settingsStore }, { true })
+            val launcher = OrderedLauncher(backgroundScope)
+            val docSettings = DocumentSyncSettings({ container.documentSyncDb.documentSyncPreferencesDao() },
+                { container.documentSyncDb.cloudListingStateDao() }, { container.documentSyncDb.cloudDocumentSyncTimestampDao() }, launcher, env)
+            val starter = object : DocumentSyncStarter {
+                override fun pushDocuments(initials: List<String>) {}
+                override fun start(push: List<String>, download: List<String>, remove: List<String>, purge: List<String>, uninstall: List<String>) {}
+                override fun stop() {}
+            }
+            val adapter = Cloud("$dir".toPath(), webDav)
+            lateinit var documents: DocumentSync
+            val provider = DocumentSyncProvider { documents }
+            val cloud = CloudSync(AppDialogController(), StubCoreStrings(), env, settings, object : CloudAdapterFactory {
+                override val available = listOf("test")
+                override fun displayName(id: String) = id
+                override fun create(id: String) = adapter
+            }, SyncScheduler { error("not scheduled") }, starter, provider, docSettings)
+            val watcher = BookInstallWatcher(launcher, starter, provider, docSettings, object : AddonCatalog {
+                override fun clearCaches() {}
+                override val readingPlans = emptyMap<String, net.bible.sharedlogic.platform.AddonReadingPlan>()
+            })
+            documents = DocumentSync(env, CloudSyncProvider { cloud }, starter, watcher, docSettings, { error("no backup") })
+            assertEquals(true, cloud.signIn())
+            val db = DatabaseContainer.databaseAccessorsByCategory.getValue(SyncableDatabaseDefinition.BOOKMARKS)
+            db.category.setSyncEnabled(settings, true)
+            block(Fixture(cloud, adapter, db, container, env))
+        } finally {
+            try {
+                DatabaseContainer.detachInstanceForTest()
+                withContext(NonCancellable) {
+                    opened?.let { container -> DatabaseContainer.aiLifetime.replace { container.closeAllOwned(it) } }
+                }
+            } finally {
+                instanceField.set(null, previousInstance)
+                hostField.set(null, previousHost)
+                DatabaseContainer.containerFactory = previousFactory
+                DatabaseContainer.ready = previousReady
+                FileSystem.SYSTEM.deleteRecursively(dir.toPath())
+            }
+        }
+    }
+
+    /**
+     * The cloud as this device left it in its previous life: the sync folder with the initial file (an empty database)
+     * and this device's folder with its patches 1..[patches], patch n adding the label "old-n". The local database is
+     * left without those labels, statuses, sync keys or upload log, as after a sign-out.
+     */
+    private suspend fun previousLife(f: Fixture, patches: Int = 3): String {
+        val db = f.db
+        val tmp = f.env.tmpDir.toPath()
+        val syncFolder = f.adapter.createNewFolder(f.cloud.syncFolderName(db.categoryName))
+        db.dao.clearLog()
+        db.localDb.useWriterConnectionMarked { it.exec("VACUUM;") }
+        val raw = tmp / "initial.sqlite3"
+        val gz = tmp / "initial.sqlite3.gz"
+        FileSystem.SYSTEM.copy(db.localDbPath.toPath(), raw)
+        ArchiveUtils.gzipFile(raw, gz)
+        f.adapter.upload(INITIAL_BACKUP_FILENAME, gz, syncFolder.id)
+
+        val deviceFolder = f.adapter.createNewFolder(f.env.deviceIdentifier, syncFolder.id)
+        db.dao.setConfig(LAST_PATCH_WRITTEN_KEY, 0L)
+        val labels = (1..patches).map { n ->
+            BookmarkEntities.Label(name = "old-$n").also { f.dao.insert(it) }.also {
+                val patch = checkNotNull(createPatchForDatabase(db, f.env, false))
+                f.adapter.upload("$n.${db.version()}.sqlite3.gz", patch, deviceFolder.id)
+                db.dao.clearLog()
+            }
+        }
+        labels.forEach { f.dao.delete(it) }
+        db.dao.clearLog()
+        db.dao.clearSyncStatus()
+        db.dao.clearSyncConfiguration()
+        f.adapter.uploads.clear()
+        return syncFolder.id
+    }
+
+    /** The uploads another device would skip as already loaded, given its loaded count per folder name. */
+    private fun skippedByOtherDevice(f: Fixture, loaded: Map<String, Long>) = f.adapter.uploads.filter { (folder, file) ->
+        patchNumber(file.name) <= (loaded[folder] ?: 0L)
+    }.map { (folder, file) -> "$folder/${file.name}" }
+
+    private suspend fun rejoin(f: Fixture, operation: CloudSync.InitialOperation) {
+        val probe = f.cloud.probeJoin(f.db)
+        assertTrue(probe.state is JoinState.NeedsDecision, "the cloud folder exists: ${probe.state}")
+        f.cloud.executeJoin(f.db, probe, operation, backgroundErrors = true)
+    }
+
+    /**
+     * A re-joined device whose first pass after the join has a local change (the join's download failed, or the user
+     * edited meanwhile) uploads before it has applied its own earlier patches.
+     */
+    private suspend fun rejoinThenEditAndSync(f: Fixture, operation: CloudSync.InitialOperation) {
+        rejoin(f, operation)
+        f.dao.insert(BookmarkEntities.Label(name = "new-1"))
+        f.cloud.synchronize()
+        f.dao.insert(BookmarkEntities.Label(name = "new-2"))
+        f.cloud.synchronize()
+    }
+
+    private suspend fun assertRejoinedCleanly(f: Fixture) {
+        assertEquals(emptyList(), f.adapter.overwritten, "a re-joined device must not overwrite its earlier patches")
+        assertEquals(2, f.adapter.uploads.size, "two passes, two patches: ${f.adapter.uploads}")
+        // Device B had loaded all three earlier patches of this device (and nothing else from it).
+        assertEquals(emptyList(), skippedByOtherDevice(f, mapOf(f.env.deviceIdentifier to 3L)),
+            "another device must not skip the new patches as already loaded")
+        assertEquals(setOf("old-1", "old-2", "old-3", "new-1", "new-2"), f.labels(),
+            "the re-joined device keeps its earlier changes and its new ones")
+        // The new patches number on from each other in one folder, so the per-device sequence check of other devices passes.
+        val (folders, files) = f.adapter.uploads.unzip()
+        assertEquals(1, folders.toSet().size, "both new patches go to the same device folder: $folders")
+        assertEquals(listOf(1L, 2L).map { it + patchNumber(files.first().name) - 1 }, files.map { patchNumber(it.name) })
+    }
+
+    @Test fun webDavRejoinWithFetchDoesNotReuseOldPatchNumbers() = withFixture(webDav = true) { f ->
+        previousLife(f)
+        rejoinThenEditAndSync(f, CloudSync.InitialOperation.FETCH_INITIAL)
+        assertRejoinedCleanly(f)
+    }
+
+    @Test fun driveRejoinWithFetchDoesNotReuseOldPatchNumbers() = withFixture(webDav = false) { f ->
+        previousLife(f)
+        rejoinThenEditAndSync(f, CloudSync.InitialOperation.FETCH_INITIAL)
+        assertRejoinedCleanly(f)
+    }
+
+    @Test fun webDavRejoinWithMergeDoesNotReuseOldPatchNumbers() = withFixture(webDav = true) { f ->
+        previousLife(f)
+        rejoinThenEditAndSync(f, CloudSync.InitialOperation.MERGE)
+        assertRejoinedCleanly(f)
+    }
+
+    @Test fun driveRejoinWithMergeDoesNotReuseOldPatchNumbers() = withFixture(webDav = false) { f ->
+        previousLife(f)
+        rejoinThenEditAndSync(f, CloudSync.InitialOperation.MERGE)
+        assertRejoinedCleanly(f)
+    }
+
+    /**
+     * A device whose earlier folder lost a patch (its patch 1 is gone: a gap, so the device's own earlier patches are held
+     * back) must still not number its new patches into the old sequence.
+     */
+    @Test fun rejoinWithAGapInTheOldFolderDoesNotFillTheGap() = withFixture(webDav = true) { f ->
+        val syncFolder = previousLife(f)
+        val old = f.adapter.entries.first { it.name == f.env.deviceIdentifier && it.parentId == syncFolder }
+        f.adapter.delete(f.adapter.entries.first { it.parentId == old.id && patchNumber(it.name) == 1L }.id)
+        rejoin(f, CloudSync.InitialOperation.FETCH_INITIAL)
+        f.cloud.synchronize()
+        f.dao.insert(BookmarkEntities.Label(name = "new-1"))
+        f.cloud.synchronize()
+
+        assertEquals(emptyList(), skippedByOtherDevice(f, mapOf(f.env.deviceIdentifier to 3L)))
+        assertTrue(f.adapter.uploads.none { (folder, file) -> folder == f.env.deviceIdentifier && patchNumber(file.name) == 1L },
+            "the new patch must not fill the old folder's gap: ${f.adapter.uploads}")
+    }
+
+    /** Each join gets its own device folder: a second re-join does not number into the first re-join's folder either. */
+    @Test fun secondRejoinUsesAnotherFolderAgain() = withFixture(webDav = true) { f ->
+        previousLife(f)
+        rejoin(f, CloudSync.InitialOperation.FETCH_INITIAL)
+        f.cloud.synchronize()
+        f.dao.insert(BookmarkEntities.Label(name = "new-1"))
+        f.cloud.synchronize()
+        val first = f.adapter.uploads.single().first
+        f.adapter.uploads.clear() // device B has loaded the first re-join's patch too
+
+        f.db.dao.clearSyncStatus() // sign-out
+        f.db.dao.clearSyncConfiguration()
+        rejoin(f, CloudSync.InitialOperation.FETCH_INITIAL)
+        f.cloud.synchronize()
+        f.dao.insert(BookmarkEntities.Label(name = "new-2"))
+        f.cloud.synchronize()
+
+        assertEquals(emptyList(), f.adapter.overwritten)
+        val second = f.adapter.uploads.last().first
+        assertNotEquals(first, second)
+        assertEquals(emptyList(), skippedByOtherDevice(f, mapOf(f.env.deviceIdentifier to 3L, first to 1L)))
+        assertTrue(f.labels().containsAll(setOf("old-1", "old-2", "old-3", "new-1", "new-2")), "${f.labels()}")
+    }
+
+    /**
+     * A device joined before this fix has no stored folder name: it keeps uploading to its device-identifier folder and
+     * continues its numbering there, so nothing changes for an existing join.
+     */
+    @Test fun deviceJoinedBeforeTheFixKeepsItsFolderAndNumbering() = withFixture(webDav = true) { f ->
+        val syncFolder = previousLife(f)
+        val deviceFolder = f.adapter.entries.first { it.name == f.env.deviceIdentifier && it.parentId == syncFolder }
+        f.db.dao.setConfig(SYNC_FOLDER_FILE_ID_KEY, syncFolder)
+        f.db.dao.setConfig(SYNC_DEVICE_FOLDER_FILE_ID_KEY, deviceFolder.id)
+        f.db.dao.setConfig(SYNC_NAMESPACE_KEY, f.cloud.namespace)
+        f.db.dao.addStatus(SyncStatus(f.env.deviceIdentifier, 3L, 1L, 1L))
+        f.db.dao.setConfig(LAST_PATCH_WRITTEN_KEY, 0L)
+        f.dao.insert(BookmarkEntities.Label(name = "new-1"))
+        f.cloud.synchronize()
+
+        assertEquals(listOf(f.env.deviceIdentifier to "4.${f.db.version()}.sqlite3.gz"), f.adapter.uploads.map { it.first to it.second.name })
+    }
+}
