@@ -210,7 +210,8 @@ Gates are tiered (`docs/superpowers/CLAUDE.md`, "Gate selection"): children run 
 - The maintainer usually merges their own branches without a PR: report the branch, HEAD and what to push
   (including `docs/superpowers` / goldens submodule commits) instead of staging `jailbee pr source`, unless
   asked (docs/superpowers/CLAUDE.md, Working with the user).
-- Before reporting the session finished: every issue the session's merges fix is closed or its close is staged
-  and listed under host actions (`git log --format=%B <session BASE>..HEAD | grep -oE '#[0-9]+' | sort -u`,
+- Before reporting the session finished: every issue the session's merges fix is closed, its close is staged
+  and listed under host actions, or its close is held with a staged comment and listed under held closes (issue-management
+  Flow 4, step 3) (`git log --format=%B <session BASE>..HEAD | grep -oE '#[0-9]+' | sort -u`,
   then `gh issue view <n> --json state`).
 - Notify (see above), then clean up: no emulator, no idle own Gradle daemons, own `.local/` scratch removed.

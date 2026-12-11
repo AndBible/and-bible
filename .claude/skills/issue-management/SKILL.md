@@ -190,6 +190,11 @@ issue as a side effect. Other skills point here instead of repeating it.
    comment says what the user sees now and that it is fixed on the development branch and will be in an upcoming
    version; it ends with a context marker line (e.g. `_— bug-fix round, Nov 2026_`). Partial work (`Refs`) gets
    a comment if useful and stays open.
+   **Holding a close is a decision, never a silence.** If a merged fix should stay open (e.g. not yet checked on
+   the platform the bug was seen on), stage a comment in the same turn ("fixed on the development branch; stays
+   open until checked on <platform>") and list the issue under the board's / report's held closes, so the next
+   session sees why it is open. Why: 2026-12-06, #4285 and #4286 merged with "unverified on Mac" and stayed open
+   without a word, while #4287 from the same merge was closed; the next bug round found them as "fixed but open".
    **A visible change (UI, theme, dialog, widget, layout) gets its screenshots in that comment**, before/after pairs
    when available, as image attachments (`jailbee outbox stage issue proposal.json` with an `attachments` map; see
    `jailbee-issue-management`, "Image evidence"). Check the images for private data first (addresses, label names).
