@@ -1,5 +1,6 @@
 package net.bible.sharedlogic.startup
 
+import net.bible.service.sword.configureJswordProgressTexts
 import androidx.annotation.VisibleForTesting
 import net.bible.android.control.activity.ActivityCenter
 import net.bible.android.control.activity.NativeNotificationPolicy
@@ -106,6 +107,7 @@ object SharedAppStartup {
 
         // Folder initialisation precedes Koin; install the transport at the first safe point instead.
         installDownloadTransport(koin)
+        configureJswordProgressTexts { koin.get() }
 
         SpeakSettings.store = koin.get()
         MyDocumentBookManager.launcher = koin.get()

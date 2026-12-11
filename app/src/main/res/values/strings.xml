@@ -120,6 +120,12 @@
     <string name="do_in_background">Continue in background</string>
     <string name="rebuild_index_button">Rebuild</string>
     <string name="creating_index_for">Creating index for %s…</string>
+    <!-- Progress texts of JSword jobs (installing and downloading documents) -->
+    <string name="installing_book">Installing book: %s</string>
+    <string name="downloading_files">Downloading files</string>
+    <string name="install_initializing">Initializing</string>
+    <string name="install_copying_config">Copying config file</string>
+    <string name="progress_done">Done</string>
     <!-- X results in module Y -->
     <string name="search_with_results2">%1$s results in %2$s</string>
 
