@@ -82,17 +82,35 @@ internal fun fitMyBibleVersification(chapters: List<MyBibleChapterBound>, v11n: 
     return MyBibleVersificationFit(v11n, lost, discrepancy)
 }
 
+/** JSword versifications with Russian (Synodal) Psalm and verse numbering; Synodal wins ties. */
+private val synodalVersifications = listOf("Synodal", "SynodalProt")
+
+private val fitOrder = compareBy<MyBibleVersificationFit>({ it.protocanonicalLost }, { it.totalLost }, { it.discrepancy })
+
 /**
  * MyBible stores native chapter/verse coordinates but declares no SWORD versification. The versification
  * wins that loses the fewest protocanonical verses, then the fewest verses overall (a missing deuterocanonical
  * book loses all of its verses, issue #2747), then whose bounds differ least. KJVA wins ties, including empty or
  * inconclusive modules, then German, then the rest by name (not registry HashSet order).
+ *
+ * [russianNumbering] is the module's `info` flag `russian_numbering`, which MyBible sets on modules that number
+ * Psalm titles and some chapters like the Synodal translation. "Protocanonical" means "KJV has the coordinates",
+ * which misjudges such a module: a Synodal Psalm title shifts every verse of the psalm past KJV's bound, so
+ * dropping hundreds of Psalm verses looks free, while a Synodal versification is charged for a few verses at
+ * KJV-only places (issue #4238: NRT'23 keeps the Romans doxology at 16:25-27). With the flag set, the best
+ * Synodal versification is taken unless it loses more verses in total than the structural winner, so a wrong
+ * flag on a KJV-shaped module changes nothing.
  */
-internal fun detectMyBibleVersification(chapters: List<MyBibleChapterBound>): Versification {
+internal fun detectMyBibleVersification(chapters: List<MyBibleChapterBound>, russianNumbering: Boolean = false): Versification {
     val registry = Versifications.instance()
     val candidates = (listOf("KJVA", "German") + registry.iterator().asSequence().toList().sorted()).distinct()
     // minWithOrNull keeps the first of equal scores.
-    return candidates.mapNotNull { registry.getVersification(it) }.map { fitMyBibleVersification(chapters, it) }
-        .minWithOrNull(compareBy({ it.protocanonicalLost }, { it.totalLost }, { it.discrepancy }))?.versification
-        ?: registry.getVersification("KJVA")!!
+    val structural = candidates.mapNotNull { registry.getVersification(it) }.map { fitMyBibleVersification(chapters, it) }
+        .minWithOrNull(fitOrder)
+    if (russianNumbering) {
+        val synodal = synodalVersifications.mapNotNull { registry.getVersification(it) }
+            .map { fitMyBibleVersification(chapters, it) }.minWithOrNull(fitOrder)
+        if (synodal != null && (structural == null || synodal.totalLost <= structural.totalLost)) return synodal.versification
+    }
+    return structural?.versification ?: registry.getVersification("KJVA")!!
 }
