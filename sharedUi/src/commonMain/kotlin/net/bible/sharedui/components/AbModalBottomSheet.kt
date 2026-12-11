@@ -154,6 +154,7 @@ fun AbModalBottomSheet(
                 )
             }
             MirrorHostSystemBars()
+            EscapeClosesDialog()
             if (mono) NoDialogNavigationContrast()
             CompositionLocalProvider(
                 LocalAbSheetAnimatedClose provides animatedClose,

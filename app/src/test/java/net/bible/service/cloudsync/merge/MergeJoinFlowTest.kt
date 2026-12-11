@@ -258,7 +258,8 @@ class MergeJoinFlowTest {
 
     /**
      * #4294 follow-up: a patch gap in the cloud no longer fails the join. A's patch 1 applies during the merge, its
-     * patch 3 waits for the missing 2, B's own data is merged and uploaded, and the watermark stays at the full listing.
+     * patch 3 waits for the missing 2, B's own data is merged and uploaded, and device A is held back (its folder is
+     * listed in full until the gap closes) while the watermark moves.
      * The user's skip then applies patch 3.
      */
     @Test fun mergeWithAPatchGapJoinsAndHoldsBackOnlyTheGap() = runTest(testDispatcher, timeout = 120.seconds) {
@@ -282,7 +283,8 @@ class MergeJoinFlowTest {
         assertTrue("the join went through", category.isSyncEnabled(settings))
         assertEquals(setOf("t-from-a", "t-a-patch-1", "t-from-b"), labelNames())
         assertEquals(listOf(1L), b.dao.allSyncStatus().filter { it.sourceDevice == "device-A" }.map { it.patchNumber })
-        assertTrue("the held patch must be listed again: no watermark", config(LAST_SYNCHRONIZED_KEY) in setOf(null, 0L))
+        assertTrue("the watermark moves; the held device is remembered instead", ((config(LAST_SYNCHRONIZED_KEY) as Long?) ?: 0L) > 0L)
+        assertEquals("device-A", b.dao.getString(net.bible.service.cloudsync.PATCH_GAP_DEVICES_KEY))
         val shown = cloud.patchGaps.value.getValue(category)
         assertEquals(listOf(net.bible.service.cloudsync.PatchGap("device-A", 1L, listOf(2L))), shown)
         val bFolder = mine.getFolders(folder).single { it.name == config(SYNC_DEVICE_FOLDER_NAME_KEY) }

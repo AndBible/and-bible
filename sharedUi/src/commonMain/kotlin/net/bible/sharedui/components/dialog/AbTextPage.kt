@@ -52,6 +52,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import net.bible.sharedui.components.DialogEdgeToEdge
 import net.bible.sharedui.components.textPageDialogProperties
+import net.bible.sharedui.components.EscapeClosesDialog
 import net.bible.sharedui.components.NoDialogDim
 import net.bible.sharedui.components.TrackOverlay
 import net.bible.sharedui.components.volumeVerticalScroll
@@ -97,6 +98,7 @@ fun AbTextPage(
         onDismissRequest = { if (cancellable) onClose() else onBack?.invoke() },
         properties = textPageDialogProperties(dismissOnBackPress = cancellable || onBack != null),
     ) { OutsideSheetCap {
+        EscapeClosesDialog()
         // The page is opaque and full-screen, so the platform dim would only tint the bars' areas.
         NoDialogDim()
         DialogEdgeToEdge(darkIcons = MaterialTheme.colorScheme.surface.luminance() > 0.5f)
