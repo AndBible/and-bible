@@ -335,8 +335,9 @@ class CloudSyncSignOutTest {
         assertTrue(cloud.signedIn, "A network error keeps the adapter")
 
         adapter.onUpload = { throw CloudSyncUserFacingException("Wrong user name or password.", true, net.bible.sharedcore.webdav.DavAuthException(401)) }
-        cloud.synchronize(allowInteraction = false)
+        val pass = messagesDuring { cloud.synchronize(allowInteraction = false) }
         assertFalse(cloud.signedIn, "A 401 drops the adapter")
+        assertEquals(1, pass.count { it.text?.contains("Wrong user name or password.") == true }, "the 401 pass reports the error: $pass")
 
         adapter.loggedIn = false
         adapter.onSignIn = { throw CloudSyncUserFacingException("Wrong user name or password.", true) }
