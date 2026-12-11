@@ -24,6 +24,12 @@ internal class StubCoreStrings : CoreStrings {
     override val namelessTitle = "namelessTitle"
     override fun processingEpub(title: String): String = "processingEpub ${title}"
     override fun creatingIndexFor(name: String): String = "creatingIndexFor ${name}"
+    override fun downloadingJob(name: String): String = "downloadingJob ${name}"
+    override fun installingBook(name: String): String = "installingBook ${name}"
+    override val downloadingFiles: String = "downloadingFiles"
+    override val installInitializing: String = "installInitializing"
+    override val installCopyingConfig: String = "installCopyingConfig"
+    override val progressDone: String = "progressDone"
     override fun syncCategoryContents(category: String): String = category
     override val syncIntroduction = "syncIntroduction"
     override val syncAdapterUnavailable = "syncAdapterUnavailable"

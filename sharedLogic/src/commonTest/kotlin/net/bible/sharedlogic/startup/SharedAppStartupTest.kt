@@ -81,6 +81,7 @@ class SharedAppStartupTest {
 
     @AfterTest
     fun tearDown() {
+        org.crosswire.common.progress.ProgressTexts.reset()
         SharedAppStartup.resetForTest()
         stopKoin()
         Dispatchers.resetMain()
@@ -229,6 +230,35 @@ class SharedAppStartupTest {
         SharedAppStartup.start(hooks())
         assertSame(koin, KoinPlatform.getKoin())
         assertEquals(listOf("folders", "watcher"), calls) // Koin modules not requested again
+    }
+
+    /**
+     * `start` must wire JSword's progress texts to the app strings (fails if that line is removed) and resolve Koin on
+     * every use: after Koin is stopped and started again the texts come from the NEW instance, not a closed one.
+     */
+    @Test
+    fun start_wires_jsword_progress_texts_to_the_live_koin() {
+        org.crosswire.common.progress.ProgressTexts.reset()
+        fun hooksWith(label: String) = StartupHooks({}, {
+            listOf(testModule, module {
+                single<net.bible.sharedcore.platform.CoreStrings> {
+                    object : net.bible.sharedcore.platform.CoreStrings by net.bible.android.control.activity.ActivityTestStrings() {
+                        override fun installingBook(name: String) = "$label $name"
+                    }
+                }
+            })
+        }, reportJSwordError = {}, isSwordLoaded = { false })
+        try {
+            SharedAppStartup.start(hooksWith("first"))
+            assertEquals("first KJV", org.crosswire.common.progress.ProgressTexts.installingBookText("KJV"))
+
+            stopKoin()
+            SharedAppStartup.resetForTest()
+            SharedAppStartup.start(hooksWith("second"))
+            assertEquals("second KJV", org.crosswire.common.progress.ProgressTexts.installingBookText("KJV"))
+        } finally {
+            org.crosswire.common.progress.ProgressTexts.reset()
+        }
     }
 
     private class UnusedEnv : AppEnvironment {

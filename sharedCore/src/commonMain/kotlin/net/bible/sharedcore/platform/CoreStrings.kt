@@ -20,6 +20,13 @@ interface CoreStrings {
     val namelessTitle: String
     fun processingEpub(title: String): String
     fun creatingIndexFor(name: String): String
+    // JSword progress texts (job and section names of document installs and downloads), see ProgressTexts
+    fun installingBook(name: String): String // R.string.installing_book
+    fun downloadingJob(name: String): String // R.string.downloading_job
+    val downloadingFiles: String // R.string.downloading_files
+    val installInitializing: String // R.string.install_initializing
+    val installCopyingConfig: String // R.string.install_copying_config
+    val progressDone: String // R.string.progress_done
     /** Resolves the stable sync category name; rejects unknown categories. */
     fun syncCategoryContents(category: String): String
     val syncIntroduction: String
