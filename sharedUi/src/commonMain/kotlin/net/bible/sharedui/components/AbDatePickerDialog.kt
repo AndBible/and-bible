@@ -139,6 +139,7 @@ fun AbDatePickerDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) { OutsideSheetCap {
+        EscapeClosesDialog()
         if (mono) NoDialogDim()
         BoxWithConstraints {
             val state = rememberDatePickerState(

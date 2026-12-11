@@ -58,6 +58,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import net.bible.sharedui.components.EscapeClosesDialog
 import net.bible.sharedui.components.NoDialogDim
 import net.bible.sharedui.components.TrackOverlay
 import net.bible.sharedui.theme.LocalIsDarkTheme
@@ -138,6 +139,7 @@ fun AbDialogShell(
         dismissOnClickOutside = properties.dismissOnClickOutside,
         usePlatformDefaultWidth = false,
     )) { OutsideSheetCap {
+        EscapeClosesDialog()
         if (mono) NoDialogDim()
         val currentOnDismiss by rememberUpdatedState(onDismissRequest)
         // The box fills the dialog window and keeps clear of the on-screen keyboard (`WindowInsets.ime`, not

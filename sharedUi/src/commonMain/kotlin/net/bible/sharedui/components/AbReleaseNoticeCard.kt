@@ -157,6 +157,7 @@ fun AbReleaseNoticeCard(
         onDismissRequest = { onAnswer(null, dontShowAgain) },
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) { OutsideSheetCap {
+        EscapeClosesDialog()
         if (isPureMonochrome()) NoDialogDim()
         CompositionLocalProvider(LocalDensity provides density) {
             Column(
