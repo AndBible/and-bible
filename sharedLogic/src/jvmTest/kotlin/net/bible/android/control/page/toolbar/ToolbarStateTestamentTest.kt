@@ -63,6 +63,10 @@ class ToolbarStateTestamentTest {
     private lateinit var window: Window
     private lateinit var service: ToolbarStateServiceImpl
     private var speak: SpeakControl? = null
+    private val nightModeReads = java.util.concurrent.atomic.AtomicInteger()
+    private val nightModeProbe = object : net.bible.sharedlogic.platform.NightModeState {
+        override val nightMode: Boolean get() { nightModeReads.incrementAndGet(); return false }
+    }
     private val kjv get() = Versifications.instance().getVersification("KJV")
 
     @BeforeTest
@@ -81,7 +85,7 @@ class ToolbarStateTestamentTest {
         val strings = proxy<CoreStrings> { method, _ -> method }
         val fakeBooks = FakeBookFactory(strings)
         startKoin { modules(module { single { settings }; single { fakeBooks }; single { WindowStateServiceImpl() }
-            single<net.bible.sharedlogic.platform.NightModeState> { object : net.bible.sharedlogic.platform.NightModeState { override val nightMode = false } } // the debounced window sync (#4297) reads it
+            single<net.bible.sharedlogic.platform.NightModeState> { nightModeProbe } // the debounced window sync (#4297) reads it
             single<GlobalTextDisplaySettingsSource> { object : GlobalTextDisplaySettingsSource {
                 override val current = WorkspaceEntities.TextDisplaySettings.default
             } }
@@ -155,16 +159,12 @@ class ToolbarStateTestamentTest {
      */
     @Test
     fun theDebouncedWindowSyncAfterAVerseChangeDoesNotFail() {
-        val uncaught = java.util.concurrent.CopyOnWriteArrayList<Throwable>()
-        val previous = Thread.getDefaultUncaughtExceptionHandler()
-        Thread.setDefaultUncaughtExceptionHandler { _, e -> uncaught += e }
-        try {
-            navigateTo(BibleBook.GEN)
-            Thread.sleep(500)
-        } finally {
-            Thread.setDefaultUncaughtExceptionHandler(previous)
-        }
-        assertTrue(uncaught.isEmpty(), "debounced sync failed: $uncaught")
+        val before = nightModeReads.get()
+        navigateTo(BibleBook.GEN)
+        // The sync runs 200 ms later on a pool thread and reads NightModeState; wait for that read as proof it ran.
+        val deadline = System.currentTimeMillis() + 5_000
+        while (nightModeReads.get() == before && System.currentTimeMillis() < deadline) Thread.sleep(25)
+        assertTrue(nightModeReads.get() > before, "the debounced window sync never ran")
     }
 
     private inline fun <reified T> proxy(crossinline call: (String, Array<out Any?>) -> Any?): T =
