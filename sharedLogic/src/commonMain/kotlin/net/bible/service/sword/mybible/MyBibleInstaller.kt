@@ -214,8 +214,15 @@ class MyBibleInstaller(private val manifestUrl: String, private val downloader: 
                     // Copied under a name no scan matches, then swapped in: a module file it replaces comes back if
                     // the new one cannot be opened where it is installed (#4293).
                     val newFile = net.bible.service.sword.installingPath(target)
-                    FileSystem.SYSTEM.copy(file, newFile)
-                    val loaded = net.bible.service.sword.publishModuleFile(newFile, target) {
+                    try {
+                        FileSystem.SYSTEM.copy(file, newFile)
+                    } catch (e: IOException) {
+                        runCatching { FileSystem.SYSTEM.delete(newFile, mustExist = false) }
+                        throw e
+                    }
+                    val loaded = net.bible.service.sword.publishModuleFile(
+                        newFile, target, release = { net.bible.service.sword.releaseInstalledModuleFile(it) },
+                    ) {
                         // Registered one by one first, so a failure is reported as this download's.
                         addMyBibleBook(it, allowVersificationDetection = migrated, reportFailure = false)
                     }

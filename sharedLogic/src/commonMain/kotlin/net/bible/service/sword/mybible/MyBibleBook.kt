@@ -233,7 +233,10 @@ class SqliteVerseBackendState(private val sqliteFile: Path, private val allowVer
     }
 }
 
-class SqliteBackend(val state: SqliteVerseBackendState, metadata: SwordBookMetaData): AbstractKeyBackend<SqliteVerseBackendState>(metadata) {
+class SqliteBackend(val state: SqliteVerseBackendState, metadata: SwordBookMetaData): AbstractKeyBackend<SqliteVerseBackendState>(metadata),
+    net.bible.service.sword.ModuleFileBackend {
+    override fun closeModuleFile() = state.close()
+
     override fun initState(): SqliteVerseBackendState {
         Log.i(TAG, "initState")
         state.sqlDb

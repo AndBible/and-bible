@@ -45,8 +45,10 @@ private const val TAG = "HostReadOnlyModuleDb"
  * - a non-empty `-wal`: copy the database and its WAL to `snapshotRoot()/<sha1 of the path>/` and open the copy, so
  *   rows committed only to the WAL stay visible. The snapshot is reused while the sources' sizes and modification
  *   times equal those recorded when it was made; a source that changes while it is copied is rejected.
- * Any other failure, such as SQLITE_BUSY while the module is being written, is rethrown: an immutable open takes no
- * locks and could read a torn file. When a fallback fails too, the original [SQLiteException] is rethrown with the
+ * The fallback is chosen from the files alone (no `-shm` or `-journal`, a directory the app cannot write to), not from
+ * the error code: any failure in that state, SQLITE_BUSY included, takes it. In every other state the failure is
+ * rethrown. A `-journal` means a writer may be mid-transaction, so no fallback then: an immutable open takes no locks
+ * and could read a torn file. When a fallback fails too, the original [SQLiteException] is rethrown with the
  * fallback's failure suppressed, so callers that catch [SQLiteException] keep working.
  *
  * @param snapshotRoot where snapshots go; by default `<cacheDir>/readonly-wal`.

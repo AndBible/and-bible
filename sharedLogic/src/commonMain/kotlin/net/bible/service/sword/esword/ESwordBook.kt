@@ -195,7 +195,9 @@ class SqliteVerseBackendState(private val sqliteFile: Path) : OpenFileState {
 class SqliteBackend(
     private val state: SqliteVerseBackendState,
     metadata: SwordBookMetaData
-) : AbstractKeyBackend<SqliteVerseBackendState>(metadata) {
+) : AbstractKeyBackend<SqliteVerseBackendState>(metadata), net.bible.service.sword.ModuleFileBackend {
+    override fun closeModuleFile() = state.close()
+
 
     override fun initState(): SqliteVerseBackendState {
         Log.i(TAG, "initState")
@@ -272,9 +274,14 @@ fun addESwordBook(file: Path, startupDiscovery: Boolean = false, reportFailure: 
     } catch (err: SQLiteException) {
         Log.e(TAG, "Failed to load e-Sword module $file", err)
         if (reportFailure) net.bible.service.sword.reportModuleLoadFailure(file, err, deferReport)
+        // An open connection keeps the file locked on Windows, so it could not be put back or replaced (#4293).
+        state.close()
         return false
     }
-    if (Books.installed().getBook(metadata.initials) != null) return true
+    if (Books.installed().getBook(metadata.initials) != null) {
+        state.close()
+        return true
+    }
     val backend = SqliteBackend(state, metadata)
     val book = SwordBook(metadata, backend)
 

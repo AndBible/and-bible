@@ -160,7 +160,9 @@ class DefaultInstallCommitter(
             throw e
         }
         // The install UI shows the failure itself, so the module-load reporter stays quiet here (#4293).
-        val loaded = net.bible.service.sword.publishModuleFile(newFile, outFile) { file ->
+        val loaded = net.bible.service.sword.publishModuleFile(
+            newFile, outFile, release = { net.bible.service.sword.releaseInstalledModuleFile(it) },
+        ) { file ->
             when (type) {
                 SqliteBookType.MYBIBLE -> addMyBibleBook(file, reportFailure = false)
                 SqliteBookType.MYSWORD -> addMySwordBook(file, reportFailure = false)
