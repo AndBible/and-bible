@@ -330,8 +330,8 @@ class CloudSyncWatermarkTest {
 
     /**
      * #4294 follow-up (Q39 a): a leading gap of one device (its patch 1 is missing) holds back every device: the other
-     * device's patch waits too. The watermark moves; a second pass lists the held folder in full and the other one from
-     * the watermark, and still applies nothing.
+     * device's patch waits too. No folder's watermark moves during the hold; a second pass lists the held folder in full
+     * and the other one from its unchanged watermark, and still applies nothing.
      */
     @Test fun gapInOneDeviceHoldsBackEveryDevice() = withFixture { f ->
         val version = f.db.version()
