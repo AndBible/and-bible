@@ -400,6 +400,45 @@ class DefaultInstallCommitterTest {
             out.delete()
         }
     }
+
+    /** #4293: a broken file reinstalled under an installed module's name must not cost the user that module. */
+    @Test
+    fun failedReinstallKeepsTheInstalledModuleOfTheSameName() = runBlocking {
+        val root = File(SharedConstants.modulesDir, "mybible").apply { mkdirs() }
+        val good = File(CommonUtils.tmpDir, "survivor-good.SQLite3")
+        val broken = File(CommonUtils.tmpDir, "survivor-broken.SQLite3")
+        val installed = File(root, "Survivor.SQLite3")
+        try {
+            net.bible.service.db.openSqlite(good.path).use { db ->
+                db.exec("CREATE TABLE info (name TEXT, value TEXT)")
+                db.exec("CREATE TABLE verses (book_number INTEGER, chapter INTEGER, verse INTEGER, text TEXT)")
+                db.exec("INSERT INTO verses VALUES (10, 1, 1, 'In the beginning')")
+            }
+            net.bible.service.db.openSqlite(broken.path).use { it.exec("CREATE TABLE unrelated (x TEXT)") }
+            committer.commitSqlite(good.toOkioPath(), SqliteBookType.MYBIBLE, "Survivor.SQLite3")
+            assertNotNull(Books.installed().getBook("MyBible-Survivor"))
+            val goodBytes = installed.readBytes()
+
+            val thrown = runCatching { committer.commitSqlite(broken.toOkioPath(), SqliteBookType.MYBIBLE, "Survivor.SQLite3") }
+                .exceptionOrNull()
+
+            assertTrue("the broken reinstall must fail: $thrown", thrown is InvalidInstallFile)
+            assertTrue("the installed module file survives", installed.isFile)
+            assertTrue("the installed module keeps its content", goodBytes.contentEquals(installed.readBytes()))
+            assertNotNull("the installed module stays registered", Books.installed().getBook("MyBible-Survivor"))
+            assertEquals("no staging leftovers", listOf("Survivor.SQLite3"),
+                root.list()!!.filter { it.startsWith("Survivor") }.sorted())
+        } finally {
+            Books.installed().getBook("MyBible-Survivor")?.let { book ->
+                Activator.deactivate(book)
+                ((book as org.crosswire.jsword.book.sword.SwordBook).backend as net.bible.service.sword.mybible.SqliteBackend).state.close()
+                Books.installed().removeBook(book)
+            }
+            root.listFiles()!!.filter { it.name.startsWith("Survivor") }.forEach { it.delete() }
+            good.delete()
+            broken.delete()
+        }
+    }
 }
 
 private suspend fun DefaultInstallCommitter.commitSwordZip(file: File, totalEntries: Int, onProgress: (Int) -> Unit) = commitSwordZip(file.toOkioPath(), totalEntries, onProgress)

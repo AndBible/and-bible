@@ -101,7 +101,11 @@ class DownloadQueue(
                     Log.e(TAG, "Error downloading $document", e)
                     onProgress(DocumentStatus(repoIdentity, DocumentStatus.DocumentInstallStatus.ERROR_DOWNLOADING, 0))
                     withMonitor(downloadError) { downloadError.add(repoIdentity) }
-                    notifier.showError(strings.errorDownloading)
+                    // A module that downloaded fine but cannot be opened is named as such, not as a download error (#4293).
+                    notifier.showError(
+                        if (e is net.bible.service.sword.ModuleOpenFailedException) strings.moduleOpenFailed(e.moduleName)
+                        else strings.errorDownloading
+                    )
                 } catch (e: Exception) {
                     settled = true
                     Log.e(TAG, "Error downloading $document", e)

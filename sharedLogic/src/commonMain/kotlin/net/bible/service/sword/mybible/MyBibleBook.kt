@@ -541,12 +541,18 @@ val myBibleDictionary = object: BookType("MyBibleDictionary", BookCategory.DICTI
     }
 }
 
-fun addMyBibleBook(file: Path, startupDiscovery: Boolean = false, allowVersificationDetection: Boolean = true, reportFailure: Boolean = true): Boolean {
+/**
+ * Opens and registers one MyBible module. A module that cannot be opened is reported to the user (#4293) unless
+ * [reportFailure] is false (the caller shows the failure itself); [deferReport] collects the report for the scan's
+ * single [net.bible.service.sword.flushModuleLoadFailures] summary instead of showing it at once.
+ * @return whether the module is (now or already) registered.
+ */
+fun addMyBibleBook(file: Path, startupDiscovery: Boolean = false, allowVersificationDetection: Boolean = true, reportFailure: Boolean = true, deferReport: Boolean = startupDiscovery): Boolean {
     if(!KFiles.isFile(file)) return false
     val state = SqliteVerseBackendState(file, allowVersificationDetection)
     val metadata = try { state.getBookMetaData() } catch (err: SQLiteException) {
         Log.e(TAG, "Failed to load MyBible module $file", err)
-        if (reportFailure) net.bible.service.sword.reportModuleLoadFailure(file, err, startupDiscovery)
+        if (reportFailure) net.bible.service.sword.reportModuleLoadFailure(file, err, deferReport)
         state.close()
         return false
     }
@@ -591,10 +597,11 @@ private fun installedMyBibleFiles(): List<Path>? = try {
 internal fun migrateLegacyMyBibleModules(): Boolean =
     installedMyBibleFiles()?.let { MyBibleVersificationStore.migrateLegacyModules(it) } ?: false
 
+/** Scans the folder and registers its modules. Open failures are collected: the caller flushes them once ([net.bible.service.sword.flushModuleLoadFailures]). */
 fun addManuallyInstalledMyBibleBooks(startupDiscovery: Boolean = false) {
     val files = installedMyBibleFiles() ?: return
     val migrated = MyBibleVersificationStore.migrateLegacyModules(files)
-    for (file in files) addMyBibleBook(file, startupDiscovery, allowVersificationDetection = migrated)
+    for (file in files) addMyBibleBook(file, startupDiscovery, allowVersificationDetection = migrated, deferReport = true)
 }
 
 val Book.isManuallyInstalledMyBibleBook get() = bookMetaData.getProperty("AndBibleMyBibleModule") != null

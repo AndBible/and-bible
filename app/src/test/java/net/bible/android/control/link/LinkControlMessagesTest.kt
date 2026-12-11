@@ -62,7 +62,7 @@ class LinkControlMessagesTest {
         override val installZipCanceled = "canceled"
         override val invalidModule = "invalid"
         override val sqliteInvalidFile = "invalid: %s"
-        override val moduleOpenFailed = "open failed: %s"
+        override fun moduleOpenFailed(names: String) = "open failed: $names"
         override fun sleepTimerStarted(minutes: Int) = "sleep $minutes"
         override val labelAll = "all"
         override val errorOccurred = "error"

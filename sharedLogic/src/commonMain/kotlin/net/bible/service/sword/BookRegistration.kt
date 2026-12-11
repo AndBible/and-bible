@@ -14,17 +14,20 @@ fun registerBook(book: Book, startupDiscovery: Boolean = false) {
  * Tells the user that a SQLite module (MyBible, MySword, e-Sword) could not be opened, so it does not vanish silently
  * (#4293). Failures are errors without a report button.
  *
- * - Startup discovery ([startupDiscovery] true) only collects the file name; [flushModuleLoadFailures] then emits ONE
- *   background notification for the whole pass (toast plus activity-list row; on Android a system notification, never a
- *   dialog), not one per module.
- * - Any other caller (an import the user just started) is reported at once.
+ * - A folder scan ([deferred] true: startup discovery, or a rescan after a restore or a download) only collects the
+ *   file name; [flushModuleLoadFailures] then emits ONE background notification for the whole pass (toast plus
+ *   activity-list row; on Android a system notification, never a dialog), not one per module.
+ * - A single module the user just added ([deferred] false) is reported at once.
  *
  * Never throws: a missing string provider must not break the module scan.
  */
-fun reportModuleLoadFailure(file: okio.Path, cause: Throwable, startupDiscovery: Boolean) =
-    ModuleLoadFailures.report(file.name, cause, startupDiscovery)
+fun reportModuleLoadFailure(file: okio.Path, cause: Throwable, deferred: Boolean) =
+    ModuleLoadFailures.report(file.name, cause, deferred)
 
-/** Emits the single summary for the startup failures collected by [reportModuleLoadFailure]; call once per pass. */
+/**
+ * Emits the single summary for the scan failures collected by [reportModuleLoadFailure]. Every caller of an
+ * `addManuallyInstalled*Books` scan calls it once after its pass.
+ */
 fun flushModuleLoadFailures() = ModuleLoadFailures.flush()
 
 internal object ModuleLoadFailures {
@@ -36,8 +39,8 @@ internal object ModuleLoadFailures {
     internal var emit: (net.bible.android.control.event.UserMessage.ErrorNotification) -> Unit =
         { net.bible.android.control.event.UserMessages.errorNotification(it) }
 
-    fun report(name: String, cause: Throwable, startupDiscovery: Boolean) {
-        if (startupDiscovery) {
+    fun report(name: String, cause: Throwable, deferred: Boolean) {
+        if (deferred) {
             synchronized(lock) {
                 if (name !in pending) pending += name
                 if (firstCause == null) firstCause = cause
@@ -62,7 +65,7 @@ internal object ModuleLoadFailures {
             val strings = org.koin.mp.KoinPlatform.getKoin().get<net.bible.sharedcore.platform.CoreStrings>()
             emit(
                 net.bible.android.control.event.UserMessage.ErrorNotification(
-                    text = strings.moduleOpenFailed.replace("%s", names.joinToString(", ")),
+                    text = strings.moduleOpenFailed(names.joinToString(", ")),
                     textId = null,
                     showReportButton = false,
                     background = background,

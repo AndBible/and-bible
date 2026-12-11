@@ -57,7 +57,7 @@ internal class StubCoreStrings : CoreStrings {
     override val installZipCanceled = "installZipCanceled"
     override val invalidModule = "invalidModule"
     override val sqliteInvalidFile = "sqliteInvalidFile"
-    override val moduleOpenFailed = "moduleOpenFailed %s"
+    override fun moduleOpenFailed(names: String): String = "moduleOpenFailed $names"
     override val aiUnknownPrompt = "aiUnknownPrompt"
     override val errorPageTooLarge = "errorPageTooLarge"
     override fun workspaceNumber(n: Int): String = "workspaceNumber ${n}"

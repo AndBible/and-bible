@@ -37,9 +37,9 @@ class ModuleLoadFailuresTest {
     @Test
     fun startupFailuresAreCoalescedIntoOneBackgroundNotification() {
         val cause = RuntimeException("boom")
-        reportModuleLoadFailure("/m/a.SQLite3".toPath(), cause, startupDiscovery = true)
-        reportModuleLoadFailure("/m/b.mybible".toPath(), RuntimeException("later"), startupDiscovery = true)
-        reportModuleLoadFailure("/m/a.SQLite3".toPath(), cause, startupDiscovery = true)
+        reportModuleLoadFailure("/m/a.SQLite3".toPath(), cause, deferred = true)
+        reportModuleLoadFailure("/m/b.mybible".toPath(), RuntimeException("later"), deferred = true)
+        reportModuleLoadFailure("/m/a.SQLite3".toPath(), cause, deferred = true)
         assertTrue(emitted.isEmpty(), "nothing is shown before the pass ends")
 
         flushModuleLoadFailures()
@@ -57,7 +57,7 @@ class ModuleLoadFailuresTest {
 
     @Test
     fun foregroundFailureIsReportedAtOnceAsForeground() {
-        reportModuleLoadFailure("/m/x.SQLite3".toPath(), RuntimeException(), startupDiscovery = false)
+        reportModuleLoadFailure("/m/x.SQLite3".toPath(), RuntimeException(), deferred = false)
         val n = emitted.single()
         assertFalse(n.background)
         assertEquals("moduleOpenFailed x.SQLite3", n.text)
@@ -66,7 +66,7 @@ class ModuleLoadFailuresTest {
     @Test
     fun missingStringProviderNeverThrows() {
         stopKoin()
-        reportModuleLoadFailure("/m/x".toPath(), RuntimeException(), startupDiscovery = false)
+        reportModuleLoadFailure("/m/x".toPath(), RuntimeException(), deferred = false)
         assertTrue(emitted.isEmpty())
     }
 }

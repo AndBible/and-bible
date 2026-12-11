@@ -1486,6 +1486,8 @@ class BackupControl(
         addManuallyInstalledMyBibleBooks()
         addManuallyInstalledMySwordBooks()
         addManuallyInstalledESwordBooks()
+        // One summary for every module of this rescan that cannot be opened, not one message per module (#4293).
+        net.bible.service.sword.flushModuleLoadFailures()
         addManuallyInstalledEpubBooks(strings, env)
         addManuallyInstalledTtfBooks()
         addManuallyInstalledBackgroundImageBooks()

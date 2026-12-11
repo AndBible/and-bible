@@ -258,14 +258,20 @@ val eSwordBible = object : BookType("ESwordBible", BookCategory.BIBLE, KeyType.V
     }
 }
 
-fun addESwordBook(file: Path, startupDiscovery: Boolean = false, reportFailure: Boolean = true): Boolean {
+/**
+ * Opens and registers one e-Sword module. A module that cannot be opened is reported to the user (#4293) unless
+ * [reportFailure] is false (the caller shows the failure itself); [deferReport] collects the report for the scan's
+ * single [net.bible.service.sword.flushModuleLoadFailures] summary instead of showing it at once.
+ * @return whether the module is (now or already) registered.
+ */
+fun addESwordBook(file: Path, startupDiscovery: Boolean = false, reportFailure: Boolean = true, deferReport: Boolean = startupDiscovery): Boolean {
     if (!KFiles.isFile(file)) return false
     val state = SqliteVerseBackendState(file)
     val metadata = try {
         state.getBookMetaData()
     } catch (err: SQLiteException) {
         Log.e(TAG, "Failed to load e-Sword module $file", err)
-        if (reportFailure) net.bible.service.sword.reportModuleLoadFailure(file, err, startupDiscovery)
+        if (reportFailure) net.bible.service.sword.reportModuleLoadFailure(file, err, deferReport)
         return false
     }
     if (Books.installed().getBook(metadata.initials) != null) return true
@@ -286,6 +292,7 @@ fun addESwordBook(file: Path, startupDiscovery: Boolean = false, reportFailure: 
 /** The `esword` module folder, resolved through the [AppDirectories] port at call time. */
 internal fun eSwordModulesDir(): Path = KoinPlatform.getKoin().get<AppDirectories>().modulesDir / "esword"
 
+/** Scans the folder and registers its modules. Open failures are collected: the caller flushes them once ([net.bible.service.sword.flushModuleLoadFailures]). */
 fun addManuallyInstalledESwordBooks(startupDiscovery: Boolean = false) {
     val dir = eSwordModulesDir()
     if (!KFiles.isDirectory(dir)) return
@@ -296,7 +303,7 @@ fun addManuallyInstalledESwordBooks(startupDiscovery: Boolean = false) {
         if (KFiles.isFile(f)) {
             val lower = f.name.lowercase()
             if (lower.endsWith(".bblx") || lower.endsWith(".bbli")) {
-                addESwordBook(f, startupDiscovery)
+                addESwordBook(f, startupDiscovery, deferReport = true)
             }
         }
     }
