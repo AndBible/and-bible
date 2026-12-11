@@ -22,6 +22,7 @@ from pathlib import Path
 import yaml
 from fontTools.ttLib import TTCollection, TTFont
 
+from .android_actions import is_index_banner
 from .errors import ShotError
 from .i18n_check import Problem
 from .ui_text import _android_strings, _REPO, _android_dir
@@ -80,18 +81,6 @@ def check_android_dump(xml: str, lang: str, screen: tuple[int, int], repo: Path 
         if text.endswith(("…", "...")) and text not in own and text not in english:
             out.append(Problem("warning", "dump", f"possibly clipped text {text!r}"))
     return out
-
-
-def is_index_banner(text: str, prefix: str, suffix: str) -> bool:
-    """The index progress title ("Creating index for <module>"): its long text before the argument, or, for languages
-    whose text before the argument is short (Chinese "为%s建立索引"), a short line that starts with it and ends with
-    the text after the argument."""
-    text = text.strip()
-    if len(prefix) >= 4 and prefix in text:
-        return True
-    suffix = suffix.strip()
-    return bool(prefix and len(suffix) >= 3 and len(text) < 120 and text.startswith(prefix.strip())
-                and text.endswith(suffix))
 
 
 def check_android_pages(xml: str, web_text: str, lang: str, search: bool, initials: set[str],

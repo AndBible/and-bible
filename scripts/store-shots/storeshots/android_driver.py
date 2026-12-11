@@ -30,8 +30,7 @@ from pathlib import Path
 
 import yaml
 
-from .android_actions import NodeNotFound, find_node
-from .shot_check import is_index_banner
+from .android_actions import NodeNotFound, find_node, is_index_banner
 
 PKG = "net.bible.android.activity.debug"
 
