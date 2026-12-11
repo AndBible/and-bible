@@ -121,6 +121,33 @@ describe("reading escape", () => {
         expect(escape).toHaveBeenCalledTimes(2);
     });
 
+    it("lets a new press through after the regained focus mid-hold", () => {
+        press(document.body);
+        press(document.body);
+        expect(escape).toHaveBeenCalledTimes(1);
+        window.dispatchEvent(new Event("focus"));
+        press(document.body);
+        expect(escape).toHaveBeenCalledTimes(2);
+    });
+
+    it("lets a new press through after the page was hidden (visibilitychange) mid-hold", () => {
+        press(document.body);
+        press(document.body);
+        expect(escape).toHaveBeenCalledTimes(1);
+        document.dispatchEvent(new Event("visibilitychange"));
+        press(document.body);
+        expect(escape).toHaveBeenCalledTimes(2);
+    });
+
+    it("lets a new press through after the page was hidden (pagehide) mid-hold", () => {
+        press(document.body);
+        press(document.body);
+        expect(escape).toHaveBeenCalledTimes(1);
+        window.dispatchEvent(new Event("pagehide"));
+        press(document.body);
+        expect(escape).toHaveBeenCalledTimes(2);
+    });
+
     it("does not report the Esc keydown that closes an open ModalDialog (it closes on key-up)", async () => {
         document.body.innerHTML = '<div id="modals"></div>';
         vi.stubGlobal("ResizeObserver", class {observe() {} disconnect() {}});
