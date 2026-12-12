@@ -212,7 +212,8 @@ branches).
 
 ## Mac facts that differ from CI
 
-- Xcode 26.6 with the iOS 26.5 runtime (CI: Xcode 26.0.1 on macos-15). `iPhone 16` is created on
+- Xcode 27.2 (App Store, `/Applications/Xcode.app`, since 2026-12-12) with the iOS 27.2 and 26.5 runtimes
+  (CI: Xcode 26.0.1 on macos-15; Xcode 27 only on the `xcode-27` runner label, #4316). `iPhone 16` is created on
   first use; iPads use `iPad Air 11-inch (M4)` (Xcode 26.6 has no M2 type).
 - XCUITests run over SSH without a GUI session or Automation Mode.
 - 16 GiB RAM shared with the owner's own session: Gradle peaks at ~4.6 GB during the framework link.

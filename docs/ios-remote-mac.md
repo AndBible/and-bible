@@ -67,14 +67,14 @@ the display is off*, or `sudo pmset -a sleep 0`).
 Shared tools are installed once by the admin user; the build user only reads them.
 
 **Xcode.** To use the [full iPhone Duo display](https://developer.apple.com/iphone-duo/prepare/),
-build with the iOS 27.1 SDK or later. The examples use Xcode 27.2 installed as
-`/Applications/Xcode_27.2.app` (e.g. from developer.apple.com/download or with `xcodes`), so it can
-sit beside whatever Xcode you use yourself.
+build with the iOS 27.1 SDK or later. The build Mac runs Xcode 27.2 from the App Store as
+`/Applications/Xcode.app` (2026-12-12). To keep several versions side by side, install one as e.g.
+`/Applications/Xcode_27.2.app` (from developer.apple.com/download or with `xcodes`) and use that path below.
 
 ```bash
 sudo xcodebuild -license accept
-sudo DEVELOPER_DIR=/Applications/Xcode_27.2.app/Contents/Developer xcodebuild -runFirstLaunch
-DEVELOPER_DIR=/Applications/Xcode_27.2.app/Contents/Developer xcodebuild -downloadPlatform iOS
+sudo DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild -runFirstLaunch
+DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild -downloadPlatform iOS
 ```
 
 **Homebrew packages** (as the admin user who owns `/opt/homebrew`):
@@ -93,7 +93,7 @@ not support every option of the GNU rsync in the container.
 
 ```bash
 cat > ~/.zshenv <<'EOF'
-export DEVELOPER_DIR=/Applications/Xcode_27.2.app/Contents/Developer
+export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 export JAVA_HOME=$(/usr/libexec/java_home -v 17)
 export PATH="/opt/homebrew/opt/node@24/bin:/opt/homebrew/bin:$PATH"
 export LANG=en_US.UTF-8
