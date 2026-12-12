@@ -97,6 +97,9 @@ open class TestBibleApplication : BibleApplication() {
         } else {
             net.bible.service.db.TestSqliteDurability.keepDurableDirectory(applicationInfo.dataDir)
         }
+        // Remembered damage (#4112) is JVM-global but names files of an earlier test's data directory: a test that left
+        // it set (an open racing a reset) failed every later test of the fork at startup (2026-12-11 batch gate).
+        DatabaseContainer.forgetCorruption()
         net.bible.test.DatabaseResetter.requireNoRetainedWorkers()
         net.bible.test.ReadingFixtureOwners.requireEmpty()
         check(!terminationPending && startupRegistrationOwner == null) {

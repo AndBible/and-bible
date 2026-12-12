@@ -351,15 +351,18 @@ class DatabaseContainer private constructor() {
         fun resetCorruptDatabases(
             databases: List<CorruptDatabase>,
             moveAside: (String) -> String? = { moveCorruptAside(it) },
-        ): List<String> {
-            forgetCorruption()
-            return databases.mapNotNull { db ->
+        ): List<String> = try {
+            databases.mapNotNull { db ->
                 val stillToMove = if (db.confirmed) isDamagedDatabase(db.path) else FileSystem.SYSTEM.exists(db.path.toPath())
                 if (!stillToMove) return@mapNotNull null
                 val moved = moveAside(db.path) ?: throw CorruptDatabaseResetException(db, null)
                 Log.w(TAG, "User reset damaged database ${db.fileName}; kept as $moved")
                 moved
             }
+        } finally {
+            // Only after the files moved: an open on another thread (a settings observer) that scanned them before the
+            // move remembers damage that no longer exists, and every later access would rethrow it.
+            forgetCorruption()
         }
 
         /**
