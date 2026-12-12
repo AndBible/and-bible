@@ -1533,6 +1533,54 @@ class CloudSyncWatermarkTest {
     }
 
     /**
+     * #4299 follow-up review B6 (outcome): a folder whose listing state was pruned returns with a new patch whose time
+     * lies below its old watermark. It is listed in full and the patch is applied, not only listed.
+     */
+    @Test fun folderWhoseListingStateWasPrunedReturnsAndItsNewPatchApplies() = withFixture { f ->
+        val now = System.currentTimeMillis()
+        f.db.dao.setConfig(PATCH_WATERMARKS_KEY, formatPatchWatermarks(mapOf("remote-folder" to 100L, "gone-folder" to 100L)))
+        f.db.dao.setConfig(PATCH_DEVICE_WATERMARKS_KEY, formatPatchWatermarks(mapOf("remote-folder" to 100L, "gone-folder" to 100L)))
+        f.db.dao.setConfig(PATCH_FULL_LISTINGS_KEY, formatPatchWatermarks(mapOf("remote-folder" to now,
+            "gone-folder" to now - PATCH_FULL_LISTING_INTERVAL_MS - 60_000L)))
+        f.adapter.files = emptyList()
+        f.cloud.synchronize()
+        assertEquals(setOf("remote-folder"), parsePatchWatermarks(checkNotNull(f.db.dao.getString(PATCH_WATERMARKS_KEY))).keys, "sanity: pruned")
+
+        f.adapter.folders += CloudFile("gone-folder", "gone-device", 0L, 1L, "sync-folder")
+        f.adapter.files = f.filesOf("gone-folder", 1L..1L) { 50L }
+        f.adapter.listings.clear()
+        f.cloud.synchronize()
+        assertTrue(f.adapter.listings.any { "gone-folder" in it.first && it.second == null }, "listed in full: ${f.adapter.listings}")
+        assertEquals(1L, f.db.dao.lastPatchNum("gone-device"))
+        assertEquals(listOf("missed patch"), f.container.bookmarkDb.bookmarkDao().allLabelsSortedByName().map { it.name })
+    }
+
+    /**
+     * Q39 a, outcome of the full-listing variant: the pass that ends a long hold lists every folder in full, and the
+     * patch of a non-held folder that was uploaded during the hold with a file time below that folder's watermark is
+     * applied (its label is there), not only listed.
+     */
+    @Test fun holdEndingPassAppliesAnOldTimedPatchOfANonHeldFolder() = withFixture { f ->
+        val version = f.db.version()
+        f.adapter.folders += heldFolder
+        f.adapter.files = listOf(CloudFile("other-2", "2.$version.sqlite3.gz", 1L, 150L, "other-folder"))
+        f.cloud.synchronize()
+        f.adapter.files += CloudFile("remote-1", "1.$version.sqlite3.gz", 1L, 50L, "remote-folder")
+        f.cloud.synchronize()
+        assertNull(f.db.dao.lastPatchNum("remote-device"), "sanity: still held")
+
+        f.adapter.listings.clear()
+        f.closeHeldGap(f.cloud)
+
+        // The pass may list a folder incrementally first, then lists each one in full when the hold ends.
+        for (folder in listOf("remote-folder", "other-folder")) {
+            assertTrue(f.adapter.listings.any { folder in it.first && it.second == null }, "$folder in full: ${f.adapter.listings}")
+        }
+        assertEquals(1L, f.db.dao.lastPatchNum("remote-device"))
+        assertEquals(listOf("missed patch"), f.container.bookmarkDb.bookmarkDao().allLabelsSortedByName().map { it.name })
+    }
+
+    /**
      * #4299 follow-up review B8: a folder's full-listing time says "listed in full and everything found applied", so only
      * a pass that applied everything writes it: neither a failed pass nor a holding one, though both listed in full.
      */
@@ -1747,6 +1795,43 @@ class CloudSyncWatermarkTest {
         f.cloud.synchronize()
         assertEquals(listOf(setOf("remote-folder") to null), f.adapter.listings.toList())
         assertEquals(1L, f.db.dao.lastPatchNum("remote-device"))
+    }
+
+    /**
+     * #4299 review (minor): the device-clock check alone. The folder's listing-clock watermark is fine but its watermark
+     * in this device's clock lies later than the pass (this device's clock was set back since): the folder is listed in
+     * full and its token is not passed.
+     */
+    @Test fun deviceClockWatermarkInTheFutureListsItsFolderInFullWithoutAToken() = withFixture { f ->
+        val future = System.currentTimeMillis() + 24 * 60 * 60_000L
+        f.db.dao.setConfig(PATCH_WATERMARKS_KEY, formatPatchWatermarks(mapOf("remote-folder" to 100L)))
+        f.db.dao.setConfig(PATCH_DEVICE_WATERMARKS_KEY, formatPatchWatermarks(mapOf("remote-folder" to future)))
+        f.db.dao.setConfig(PATCH_LISTING_TOKENS_KEY, "remote-folder\tv1")
+        f.adapter.folderTokens["remote-folder"] = "v1"
+        f.cloud.synchronize()
+        assertEquals(listOf(setOf("remote-folder") to null), f.adapter.listings.toList())
+        assertEquals(listOf<String?>(null), f.adapter.patchQueries.single().map { it.unchangedToken })
+        assertEquals(1L, f.db.dao.lastPatchNum("remote-device"))
+    }
+
+    /**
+     * #4299 review (minor): the update from the build before the device-clock key. Only the listing watermark is stored:
+     * the folder is listed from it less the overlap (converted with the listing clock's offset), and the pass then stores
+     * the device-clock watermark too.
+     */
+    @Test fun listingWatermarkWithoutADeviceClockWatermarkIsTrustedAndTheDeviceOneIsStored() = withFixture { f ->
+        f.cloud.patchListingOverlapMs = PATCH_LISTING_OVERLAP_MS
+        val now = System.currentTimeMillis()
+        val watermark = now - 60 * 60_000L
+        val patchTime = now - 30 * 60_000L
+        f.db.dao.setConfig(LAST_SYNCHRONIZED_KEY, now - 2 * 60 * 60_000L)
+        f.db.dao.setConfig(PATCH_WATERMARKS_KEY, formatPatchWatermarks(mapOf("remote-folder" to watermark)))
+        f.db.dao.removeConfig(PATCH_DEVICE_WATERMARKS_KEY)
+        f.adapter.files = f.remoteFiles(1L, version = f.db.version(), time = { patchTime })
+        f.cloud.synchronize()
+        assertEquals(listOf(setOf("remote-folder") to watermark - f.adapter.listingClockOffsetMs - PATCH_LISTING_OVERLAP_MS), f.adapter.listings.toList())
+        assertEquals(1L, f.db.dao.lastPatchNum("remote-device"))
+        assertEquals(patchTime, parsePatchWatermarks(checkNotNull(f.db.dao.getString(PATCH_DEVICE_WATERMARKS_KEY))).getValue("remote-folder"))
     }
 
     /**
