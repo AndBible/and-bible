@@ -1313,6 +1313,18 @@ class CloudSyncRejoinTest {
         f.db.dao.getString(SUPERSEDED_DEVICE_FOLDER_KEY).orEmpty().split("\n").filter { it.isNotEmpty() }.map { it.substringBefore('\t') }
 
     /**
+     * The grace after a folder was superseded passes (#4300 review I2: the old folder is listed for its delete only by a
+     * later pass), and a pass deletes it.
+     */
+    private suspend fun passSupersededGrace(f: Fixture, sync: Boolean = true) {
+        val stored = f.db.dao.getString(SUPERSEDED_DEVICE_FOLDER_KEY) ?: error("nothing superseded")
+        f.db.dao.setConfig(SUPERSEDED_DEVICE_FOLDER_KEY, stored.split("\n").joinToString("\n") { line ->
+            (line.split("\t").take(4) + "1").joinToString("\t")
+        })
+        if (sync) f.cloud.synchronize()
+    }
+
+    /**
      * A pass that finds own patches missing only suspects the loss (the upload waits, #4300 review A2); the grace then
      * passes. The next pass that finds them still missing makes the folder again.
      */
@@ -1365,6 +1377,8 @@ class CloudSyncRejoinTest {
         assertNotEquals(oldName, name)
         assertEquals("1.${f.db.version()}.sqlite3.gz", file.name)
         assertEquals((1..6).map { "own-$it" }.toSet(), labelsInPatch(f, file), "the first patch carries the whole log")
+        assertTrue(f.adapter.entries.any { it.id == oldFolder }, "kept until a later pass lists it again")
+        passSupersededGrace(f)
         assertTrue(f.adapter.entries.none { it.id == oldFolder || it.parentId == oldFolder }, "the old folder is deleted")
         assertNull(f.db.dao.getString(SUPERSEDED_DEVICE_FOLDER_KEY))
         val (gaps, labels) = otherDeviceView(f, mapOf(oldName to otherLoaded))
@@ -1396,6 +1410,7 @@ class CloudSyncRejoinTest {
         val (_, file) = f.adapter.uploads.single()
         assertEquals("1.${f.db.version()}.sqlite3.gz", file.name)
         assertEquals(setOf("own-1", "own-2", "own-3"), labelsInPatch(f, file))
+        passSupersededGrace(f)
         assertTrue(f.adapter.entries.none { it.id == oldFolder }, "the old folder is deleted")
     }
 
@@ -1484,8 +1499,9 @@ class CloudSyncRejoinTest {
         ageStatusRows(f)
         f.cloud.forgetDeviceFolderChecksForTest()
         suspectLoss(f)
-        f.adapter.deleteFailure = okio.IOException("offline")
         edit(f, "own-4")
+        f.adapter.deleteFailure = okio.IOException("offline")
+        passSupersededGrace(f)
         assertEquals(listOf(oldFolder), supersededIds(f))
         assertTrue(f.adapter.entries.any { it.id == oldFolder }, "sanity: the delete failed")
 
@@ -1583,7 +1599,9 @@ class CloudSyncRejoinTest {
         val oldName = ownFolderName(f)
         restore(f, backup)
         f.adapter.entries.removeAll { it.parentId == oldFolder && patchNumber(it.name) == 3L }
-        ageStatusRows(f)
+        // The loss of 3 is already confirmed (a pass before the restore saw it): only the unapplied 6..10 stop the folder
+        // being made again now.
+        f.db.dao.setConfig(SyncConfiguration(OWN_PATCH_SUSPECTED_LOST_KEY, stringValue = oldFolder, longValue = 1L))
         f.adapter.uploads.clear()
 
         f.cloud.synchronize()
@@ -1593,11 +1611,11 @@ class CloudSyncRejoinTest {
         assertTrue(f.labels().containsAll((6..10).map { "own-$it" }), "6..10 are applied: ${f.labels()}")
         assertEquals(emptyList(), f.adapter.uploads)
 
-        suspectLoss(f)
-        f.cloud.synchronize()
+        f.cloud.synchronize() // the loss is confirmed already, and nothing is only in the old folder now
         val (_, file) = f.adapter.uploads.single()
         assertEquals("1.${f.db.version()}.sqlite3.gz", file.name)
         assertEquals((1..10).map { "own-$it" }.toSet(), labelsInPatch(f, file), "the first patch carries the whole log")
+        passSupersededGrace(f)
         assertTrue(f.adapter.entries.none { it.id == oldFolder }, "the old folder is deleted once nothing is only there")
         val (gaps, labels) = otherDeviceView(f, mapOf(oldName to 2L))
         assertEquals(emptyList(), gaps)
@@ -1621,17 +1639,18 @@ class CloudSyncRejoinTest {
         f.cloud.forgetDeviceFolderChecksForTest()
         suspectLoss(f)
         f.adapter.uploads.clear()
-        f.adapter.duringUpload = { f.adapter.hiddenFromListings.clear() }
 
         edit(f, "own-5")
-
         val (_, first) = f.adapter.uploads.single()
         assertNotEquals(oldFolder, first.parentId)
         assertTrue("own-4" !in labelsInPatch(f, first), "sanity: the new folder's patch 1 lacks own-4")
+
+        f.adapter.hiddenFromListings.clear()
+        f.adapter.uploads.clear()
+        passSupersededGrace(f)
         assertTrue(f.adapter.entries.any { it.id == oldFolder }, "the old folder is kept: it holds own-4 alone")
         assertTrue("own-4" in f.labels(), "the download applied own-4")
 
-        f.adapter.uploads.clear()
         f.cloud.synchronize()
         val (_, second) = f.adapter.uploads.single()
         assertEquals("2.${f.db.version()}.sqlite3.gz", second.name)
@@ -1641,6 +1660,35 @@ class CloudSyncRejoinTest {
         val (gaps, labels) = otherDeviceView(f, mapOf(oldName to 2L))
         assertEquals(emptyList(), gaps)
         assertTrue("own-4" in labels)
+    }
+
+    /**
+     * #4300 review I1: a patch that turns up in a superseded folder numbered at or below what was applied from it (a
+     * listing that missed it while the later ones were applied) is applied all the same, as in the current folder.
+     * Before, the download skipped it as loaded, and the second guard kept the folder for good.
+     */
+    @Test fun supersededFolderPatchBelowTheLoadedCountIsApplied() = withFixture(webDav = true) { f ->
+        createNew(f)
+        (1..3).forEach { edit(f, "own-$it") }
+        val backup = snapshot(f, "backup.sqlite3")
+        (4..5).forEach { edit(f, "own-$it") }
+        val oldFolder = ownFolderId(f)
+        restore(f, backup)
+        f.adapter.entries.removeAll { it.parentId == oldFolder && patchNumber(it.name) == 2L }
+        f.adapter.hiddenFromListings += f.adapter.entries.single { it.parentId == oldFolder && patchNumber(it.name) == 4L }.id
+        f.cloud.synchronize() // applies 5; 4 is not listed
+        assertTrue("own-5" in f.labels() && "own-4" !in f.labels(), "sanity: ${f.labels()}")
+        suspectLoss(f)
+        f.adapter.uploads.clear()
+        f.cloud.synchronize()
+        assertNotEquals(oldFolder, ownFolderId(f), "sanity: made again")
+
+        f.adapter.hiddenFromListings.clear()
+        passSupersededGrace(f)
+        assertTrue("own-4" in f.labels(), "own-4 applied: ${f.labels()}")
+        f.cloud.synchronize()
+        assertTrue(f.adapter.entries.none { it.id == oldFolder }, "deleted once the new folder carries everything")
+        assertTrue(f.adapter.uploads.any { "own-4" in labelsInPatch(f, it.second) }, "own-4 sent again")
     }
 
     /** Device X's gapped folder, held here, and X's folder made again; returns (held folder, sync folder id). */
