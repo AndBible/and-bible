@@ -113,12 +113,14 @@ class CloudSyncRejoinTest {
         override suspend fun listFiles(parentsIds: List<String>?, name: String?, mimeType: String?, createdTimeAtLeast: Long?): List<CloudFile> {
             if (mimeType == null) fileListings += parentsIds to createdTimeAtLeast
             return entries.filter { e ->
-                (parentsIds == null || e.parentId in parentsIds) && (name == null || e.name == name) &&
+                e.id !in hiddenFromListings && (parentsIds == null || e.parentId in parentsIds) && (name == null || e.name == name) &&
                     (mimeType == null || e.id in folderIds) && (createdTimeAtLeast == null || e.createdTime > createdTimeAtLeast) &&
                     (parentsIds == null || mimeType != null || e.id !in folderIds)
             }
         }
         override suspend fun getFolders(parentId: String) = entries.filter { it.parentId == parentId && it.id in folderIds }
+        /** Files the listings do not show yet (a server whose listing lags behind its writes). */
+        val hiddenFromListings = mutableSetOf<String>()
         override suspend fun download(id: String, sink: Sink, onProgress: DownloadProgressListener?) {
             sink.buffer().use { out -> FileSystem.SYSTEM.source(checkNotNull(contents[id])).use { out.writeAll(it) } }
         }
@@ -136,11 +138,10 @@ class CloudSyncRejoinTest {
         fun content(id: String): Path = checkNotNull(contents[id])
         /** Names refused by [uploadNew] because a file of that name was there. */
         val refused = mutableListOf<String>()
-        /** A server (or proxy) that answers every `If-None-Match: *` with 412, whatever is there. */
-        var refusesEveryConditionalPut = false
         override suspend fun uploadNew(name: String, file: Path, parentId: String): CloudFile {
-            // WebDAV's If-None-Match: *; Google Drive has no such check (names repeat, nothing is replaced).
-            if (webDav && (refusesEveryConditionalPut || entries.any { it.parentId == parentId && it.name == name })) {
+            // WebDAV's If-None-Match: *; Google Drive has no such check (names repeat, nothing is replaced). The adapter
+            // throws only for a file that is really there (WebDavCloudAdapter checks a refusal against the path).
+            if (webDav && entries.any { it.parentId == parentId && it.name == name }) {
                 refused += "${name(parentId)}/$name"
                 throw CloudFileExistsException("exists: $name")
             }
@@ -961,21 +962,25 @@ class CloudSyncRejoinTest {
     }
 
     /**
-     * A server that refuses every conditional PUT (412 whatever is there) must not stop the uploads: a refused number
-     * that the listing then does not show is uploaded without the check.
+     * #4298 review: another writer's patch 2 that the folder's listing does not show yet (the listing lags behind the
+     * write). The refusal is real (the adapter checked the path): 2 must not be overwritten by a plain upload because
+     * the listing ends below it. The patch is numbered after the refused number instead.
      */
-    @Test fun serverRefusingEveryConditionalPutStillGetsThePatch() = withFixture(webDav = true) { f ->
+    @Test fun refusedNumberHiddenByALaggingListingIsNotOverwritten() = withFixture(webDav = true) { f ->
         createNew(f)
         edit(f, "own-1")
-        f.adapter.refusesEveryConditionalPut = true
+        val folder = ownFolderId(f)
+        uploadAs(f, folder, 2, "twin-2")
+        f.adapter.hiddenFromListings += f.adapter.entries.single { it.parentId == folder && patchNumber(it.name) == 2L }.id
         f.adapter.uploads.clear()
 
         val errors = reportedErrors { edit(f, "own-2") }
 
         assertEquals(emptyList(), errors.map { it.cause }, "no error")
-        val (_, file) = f.adapter.uploads.single()
-        assertEquals("2.${f.db.version()}.sqlite3.gz", file.name)
         assertEquals(emptyList(), f.adapter.overwritten)
+        val (_, file) = f.adapter.uploads.single()
+        assertEquals("3.${f.db.version()}.sqlite3.gz", file.name)
+        assertEquals(setOf("own-2"), labelsInPatch(f, file))
     }
 
     /**

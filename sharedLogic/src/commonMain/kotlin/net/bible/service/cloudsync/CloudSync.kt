@@ -1959,9 +1959,9 @@ class CloudSync(
      * Uploads this device's log entries newer than the last patch as its next patch. The number comes from
      * [prepareDeviceFolder]; the upload never replaces a file of that name ([CloudAdapter.uploadNew]): when the number
      * is taken (another writer in the folder, a copy that carried this install's identifier along), the folder is
-     * listed again and the patch numbered after it, at most [PATCH_NUMBER_ATTEMPTS] times. A refusal of a number the
-     * listing then does not show is the server's error (a proxy or server that answers `If-None-Match: *` with 412
-     * whatever is there): that number is uploaded without the check, or the category would never upload again.
+     * listed again and the patch numbered after both the listing's highest and the refused number (a listing can lag
+     * behind the other writer's upload), at most [PATCH_NUMBER_ATTEMPTS] times. The adapter refuses only a name that is
+     * really there: a server that mishandles the conditional upload is dealt with inside it (WebDAV, #4298 review).
      *
      * `LAST_PATCH_WRITTEN_KEY` moves to the time taken before the patch's entries were read: an edit made while the
      * folder is looked up or the patch uploaded is newer, and goes with the next patch.
@@ -1971,7 +1971,7 @@ class CloudSync(
         startIdAliasResendOnce(dbDef)
         var lastWritten = Clock.System.now().toEpochMilliseconds()
         var file = createPatchForDatabase(dbDef, env, false)?: return@withContext
-        var refused: Long? = null
+        var refused = 0L
         try {
             for (attempt in 1..PATCH_NUMBER_ATTEMPTS) {
                 val folder = prepareDeviceFolder(dbDef)
@@ -1983,16 +1983,13 @@ class CloudSync(
                 }
                 val syncDeviceFolderId = folder.id
                 val deviceFolderName = deviceFolderName(dbDef)
-                // After the folder's highest too, not only the status rows: see prepareDeviceFolder.
-                val count = maxOf(dbDef.dao.lastPatchNum(deviceFolderName) ?: 0, folder.highestPatch) + 1
+                // After the folder's highest too, not only the status rows: see prepareDeviceFolder. After a refused
+                // number too: it is there, even when the listing does not show it yet.
+                val count = maxOf(dbDef.dao.lastPatchNum(deviceFolderName) ?: 0, folder.highestPatch, refused) + 1
                 val fileName = "$count.${dbDef.version()}.sqlite3.gz"
-                // Refused, yet the listing ends below it: the server refuses what is not there.
-                val trustRefusal = refused == null || folder.highestPatch >= refused
-                if (!trustRefusal) Log.w(TAG, "Server refused $refused of ${dbDef.categoryName} without the file being there: uploading without the check")
 
                 val result = try {
-                    if (trustRefusal) adapter.uploadNew(fileName, file, syncDeviceFolderId)
-                    else adapter.upload(fileName, file, syncDeviceFolderId)
+                    adapter.uploadNew(fileName, file, syncDeviceFolderId)
                 } catch (e: CloudFileExistsException) {
                     forgetDeviceFolder(syncDeviceFolderId)
                     Log.w(TAG, "Patch $fileName of ${dbDef.categoryName} is taken in $deviceFolderName: listing the folder again", e)

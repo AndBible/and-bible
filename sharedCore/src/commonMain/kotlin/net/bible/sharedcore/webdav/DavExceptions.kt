@@ -5,7 +5,7 @@ package net.bible.sharedcore.webdav
  * is an IOException: the app's sync code treats any IOException as "network blip, retry quietly
  * next sync". Everything else needs the user (credentials, certificate, quota) or is a bug.
  */
-class DavTransientException(message: String?, cause: Throwable? = null) : kotlinx.io.IOException(message, cause)
+class DavTransientException(message: String?, cause: Throwable? = null, val status: Int? = null) : kotlinx.io.IOException(message, cause)
 
 open class DavException(message: String?, cause: Throwable? = null) : Exception(message, cause)
 class DavNotFoundException(val path: String) : DavException("Not found: $path")
@@ -31,6 +31,6 @@ internal fun davStatusException(status: Int, path: String): Throwable? = when {
     status == 404 -> DavNotFoundException(path)
     status == 401 || status == 403 -> DavAuthException(status)
     status == 507 -> DavQuotaException(path)
-    status == 408 || status == 429 || status in 500..599 -> DavTransientException("HTTP $status for $path")
+    status == 408 || status == 429 || status in 500..599 -> DavTransientException("HTTP $status for $path", status = status)
     else -> DavProtocolException(status, "HTTP $status for $path")
 }
