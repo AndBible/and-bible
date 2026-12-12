@@ -365,6 +365,39 @@ class CorruptDatabaseStartupCommonTest {
         }
     }
 
+    /**
+     * An open on another thread (a background settings observer) that scans the files after the reset started but
+     * before the damaged file is moved remembers that damage. The reset must forget it only once the files are moved:
+     * otherwise every later access rethrows the stale damage (2026-12-11 batch gate: 1427 reds in one test fork).
+     */
+    @Test
+    fun anOpenRacingTheResetDoesNotLeaveStaleDamageRemembered() = runTest(timeout = 10.minutes) {
+        val (dir, _) = host()
+        DatabaseContainer.detachInstanceForTest()?.closeOwned()
+        val wasReady = DatabaseContainer.ready
+        val path = "$dir/${BookmarkDatabase.dbFileName}"
+        writeGarbage(path)
+        var opens = 0
+        val damaged = CorruptDatabasesException(listOf(CorruptDatabase(BookmarkDatabase.dbFileName, path, confirmed = false)))
+        DatabaseContainer.containerFactory = { opens++; if (fs.exists(path.toPath())) throw damaged else error("opened") }
+        DatabaseContainer.ready = true
+        try {
+            assertFailsWith<CorruptDatabasesException> { DatabaseContainer.instance }
+            DatabaseContainer.resetCorruptDatabases(damaged.databases, moveAside = { p ->
+                // The racing open: it still sees the damaged file.
+                assertFailsWith<CorruptDatabasesException> { DatabaseContainer.instance }
+                "$p.moved".also { fs.atomicMove(p.toPath(), it.toPath()) }
+            })
+            val opensBefore = opens
+            assertEquals("opened", assertFailsWith<IllegalStateException> { DatabaseContainer.instance }.message,
+                "after the reset the files are looked at again")
+            assertEquals(opensBefore + 1, opens)
+        } finally {
+            DatabaseContainer.ready = wasReady
+            DatabaseContainer.forgetReplacesForTest()
+        }
+    }
+
     @Test
     fun openAskingOnCorruptionLooksAgainOnEveryRetry() = runTest(timeout = 10.minutes) {
         host()
