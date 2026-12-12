@@ -104,6 +104,7 @@ class SearchSheetGoldenTest {
         empty: Boolean = false,
         rows: List<SwordResultRow> = this.rows,
         notice: String? = null,
+        selectedAbbreviations: List<String> = listOf("KJV", "ESV"),
     ): @Composable () -> Unit = {
         val expanded = remember { mutableStateMapOf<String, Boolean>() }
         SearchSheetContent(
@@ -115,11 +116,12 @@ class SearchSheetGoldenTest {
             listState = rememberLazyListState(),
             onDismissError = {},
             onClose = {},
+            actionsTakeRemainingWidth = true,
             actions = {
                 BibleResultsActions(
                     candidates = candidates,
                     selectedIds = listOf("KJV", "ESV"),
-                    selectedAbbreviations = "KJV, ESV",
+                    selectedAbbreviations = selectedAbbreviations,
                     scriptureToggleVisible = true,
                     scriptureShown = true,
                     onToggleScripture = {},
@@ -163,5 +165,14 @@ class SearchSheetGoldenTest {
     @Test fun resultsTruncatedNotice() = captureMatrix(
         "SearchSheet", "resultsTruncatedNotice", heightDp = 400,
         content = sheet(notice = strings.searchResultsTruncated),
+    )
+
+    // #4303: many selected translations: the chip shortens to "A, B +N"; count, menu and Close stay on screen.
+    @Test fun resultsManyTranslations() = captureMatrix(
+        "SearchSheet", "resultsManyTranslations", heightDp = 400,
+        content = sheet(
+            countLabel = "1234 verses",
+            selectedAbbreviations = listOf("KJV", "ESV", "NIV", "NASB", "BSB", "WEB", "ASV", "YLT", "NET", "CSB", "NLT", "RSV"),
+        ),
     )
 }

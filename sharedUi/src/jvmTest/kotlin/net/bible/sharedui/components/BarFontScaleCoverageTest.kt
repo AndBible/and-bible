@@ -227,7 +227,7 @@ class BarFontScaleCoverageTest {
                 BibleResultsActions(
                     candidates = listOf(BibleOption("KJV", "KJV", false)),
                     selectedIds = listOf("KJV"),
-                    selectedAbbreviations = "KJV",
+                    selectedAbbreviations = listOf("KJV"),
                     scriptureToggleVisible = false,
                     scriptureShown = true,
                     onToggleScripture = {},
@@ -251,7 +251,7 @@ class BarFontScaleCoverageTest {
             Themed {
                 AbTopAppBar(title = {}, actions = {
                     BibleResultsActions(
-                        candidates = emptyList(), selectedIds = emptyList(), selectedAbbreviations = "",
+                        candidates = emptyList(), selectedIds = emptyList(), selectedAbbreviations = emptyList(),
                         scriptureToggleVisible = false, scriptureShown = true,
                         onToggleScripture = {}, onOpenInWindow = { bulkOpened = true },
                         onSelectTranslations = {}, openResultInLinksWindow = checked,

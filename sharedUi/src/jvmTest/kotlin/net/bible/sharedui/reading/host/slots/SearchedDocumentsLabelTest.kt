@@ -35,15 +35,15 @@ class SearchedDocumentsLabelTest {
     )
 
     @Test fun aCommentaryIsNamedOnTheChip() {
-        assertEquals("MHC", searchedDocumentsLabel(listOf("MHC"), candidates, documents::get))
+        assertEquals(listOf("MHC"), searchedDocumentAbbreviations(listOf("MHC"), candidates, documents::get))
     }
 
     @Test fun biblesKeepTheirCandidateAbbreviations() {
-        assertEquals("KJV, BSB", searchedDocumentsLabel(listOf("KJV", "BSB"), candidates, documents::get))
+        assertEquals(listOf("KJV", "BSB"), searchedDocumentAbbreviations(listOf("KJV", "BSB"), candidates, documents::get))
     }
 
     @Test fun anUninstalledDocumentFallsBackToItsInitials() {
-        assertEquals("Gone", searchedDocumentsLabel(listOf("Gone"), candidates) { null })
+        assertEquals(listOf("Gone"), searchedDocumentAbbreviations(listOf("Gone"), candidates) { null })
     }
 
     @Test fun aSingleNonBibleSearchIsCountedInItsDocument() {
