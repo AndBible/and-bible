@@ -1,5 +1,7 @@
 package net.bible.service.cloudsync.nextcloud
 
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import net.bible.android.TestBibleApplication
@@ -171,6 +173,61 @@ class NextCloudListingWatermarkTest {
             assertEquals(listOf("SEARCH", "SEARCH"), (1..2).map { server.takeRequest(5, TimeUnit.SECONDS)!!.method })
             assertEquals("no further request", 3, server.requestCount)
             assertEquals(2, listing.files.size)
+        }
+    }
+
+    /**
+     * #4299 follow-up: many device folders, several sharing a bound. The default would list each bound's folders in one
+     * listFiles call, which runs its own 6 requests at once per bound; the Nextcloud override sends one request per
+     * folder and keeps at most [net.bible.service.cloudsync.MAX_PARALLEL_FOLDER_LISTINGS] in flight over all of them,
+     * also over two calls sharing the caller's slots (review B7).
+     */
+    @Test
+    fun manyPatchFoldersSharingBoundsKeepAtMostSixRequestsInFlight() {
+        val host = Robolectric.buildActivity(SignInActivity::class.java).setup()
+        try {
+            MockWebServer().use { server ->
+                val inFlight = java.util.concurrent.atomic.AtomicInteger()
+                val most = java.util.concurrent.atomic.AtomicInteger()
+                val listings = java.util.concurrent.atomic.AtomicInteger()
+                server.dispatcher = object : mockwebserver3.Dispatcher() {
+                    override fun dispatch(request: mockwebserver3.RecordedRequest): MockResponse {
+                        if (request.url.encodedPath.trimEnd('/').endsWith("/files/me")) return multistatus("""
+                            <d:response><d:href>/remote.php/dav/files/me/</d:href>
+                            <d:propstat><d:prop><d:resourcetype><d:collection/></d:resourcetype>
+                            <d:getcontenttype>httpd/unix-directory</d:getcontenttype></d:prop>
+                            <d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>
+                        """)
+                        listings.incrementAndGet()
+                        most.accumulateAndGet(inFlight.incrementAndGet(), ::maxOf)
+                        try { Thread.sleep(150) } finally { inFlight.decrementAndGet() }
+                        // A full listing (PROPFIND) answers the folder itself first; a SEARCH finds nothing.
+                        val folder = request.url.encodedPath.trimEnd('/').substringAfterLast('/')
+                        return multistatus(if (request.method == "PROPFIND") fileResponse("$folder/", "Tue, 02 Jan 2024 03:04:05 GMT", folder = true) else "")
+                    }
+                }
+                server.start()
+                val adapter = NextCloudAdapter(server.url("/").toString(), "me", "pw", httpsOnly = false)
+                assertTrue(awaitOperation { adapter.signIn() })
+                val bound = 1_704_164_645_000L
+                val queries = (1..10).map { PatchFolderQuery("/sync-documents/a$it", bound) } +
+                    (1..8).map { PatchFolderQuery("/sync-documents/b$it", bound - 60_000L) } +
+                    (1..6).map { PatchFolderQuery("/sync-documents/c$it", null) }
+                // Two calls (two categories of one pass) share one set of slots: an override that ignored them and
+                // made its own would keep 6 in flight per call, 12 together.
+                val slots = net.bible.service.cloudsync.newFolderListingSlots()
+                awaitOperation {
+                    kotlinx.coroutines.coroutineScope {
+                        queries.chunked(queries.size / 2 + 1).map { part ->
+                            async(kotlinx.coroutines.Dispatchers.IO) { adapter.listPatchFolders(part, slots) }
+                        }.awaitAll()
+                    }
+                }
+                assertEquals("one request per folder", queries.size, listings.get())
+                assertTrue("at most 6 requests in flight over both calls, was ${most.get()}", most.get() in 2..6)
+            }
+        } finally {
+            host.pause().stop().destroy()
         }
     }
 

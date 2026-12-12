@@ -3,6 +3,8 @@ package net.bible.service.cloudsync.webdav
 import okio.use
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import net.bible.android.database.SyncConfiguration
 import net.bible.service.cloudsync.CloudAdapter
@@ -62,6 +64,16 @@ class WebDavCloudAdapter(
 
     override val signedIn: Boolean get() = _client != null
 
+    /** Every time this adapter hands out is converted from the server's clock with this offset. */
+    override val listingClockOffsetMs: Long get() = _client?.serverClockOffsetMs ?: 0L
+
+    /**
+     * The server's own `getlastmodified`, as listed. A file without one (a server that reports only a creation date)
+     * falls back to [CloudFile.createdTime] converted back with the current offset: the bound never leaves such a file
+     * out (see [listPatchFolders]), and a server without modification times gives no folder mtime to skip by either.
+     */
+    override fun listingClockTime(file: CloudFile): Long = file.serverModifiedTime ?: (file.createdTime + listingClockOffsetMs)
+
     override suspend fun signIn(): Boolean = withContext(Dispatchers.IO) { signInLoop() }
 
     private suspend fun signInLoop(): Boolean {
@@ -117,42 +129,55 @@ class WebDavCloudAdapter(
     }
 
     /**
-     * Lists each device folder from its own bound, at most [MAX_PARALLEL_LISTINGS] folders at once. A folder whose
+     * Lists each device folder from its own bound, each folder's requests holding one of [slots]. A folder whose
      * mtime and etag (server clock; from the sync folder's listing at the start of the pass, or a Depth-0 PROPFIND
      * when that is older than [CACHE_TTL_MS]) still equal its [PatchFolderQuery.unchangedToken] is left out: no
-     * request. A folder's listing returns a token only when the server propagates child changes into the folder mtime
-     * and that mtime lies more than [CLOCK_MARGIN_MS] before the server's now: a file written later moves the mtime to
+     * request. So is a folder whose mtime lies below its bound (nothing newer can be inside). A folder returns a token
+     * (from its listing, or from the mtime that left it out) only when the server propagates child changes into the
+     * folder mtime and that mtime lies more than [CLOCK_MARGIN_MS] before the server's now: a file written later moves the mtime to
      * its own time or later, so past the token's, whole seconds and the estimated server clock included. The etag
      * (Nextcloud changes a folder's etag on every change below it) also catches a change the mtime does not show: a
      * server clock stepped back, or a storage clock behind the `Date` clock by more than the margin. #4299: the bound
      * alone (the folder's newest file time less 17 minutes) lies below a quiet folder's mtime, which cost every quiet
      * folder a PROPFIND on every pass.
      */
-    override suspend fun listPatchFolders(folders: List<PatchFolderQuery>): PatchFolderListing = dav {
-        val listed = folders.asyncMap(MAX_PARALLEL_LISTINGS) { listPatchFolder(it) }
+    override suspend fun listPatchFolders(folders: List<PatchFolderQuery>, slots: Semaphore): PatchFolderListing = dav {
+        // Every bound is converted back with the offset CloudSync converted it with ([PatchFolderQuery.listingClockOffsetMs];
+        // else the one this call starts with): each response's `Date` moves the client's, and one from a node whose clock
+        // differs would shift the folders listed after it (#4299 follow-up review).
+        val offset = client.serverClockOffsetMs
+        val listed = folders.asyncMap { slots.withPermit { listPatchFolder(it, it.listingClockOffsetMs ?: offset) } }
         PatchFolderListing(listed.flatMap { it.first }, listed.mapNotNull { it.second }.toMap())
     }
 
-    private suspend fun listPatchFolder(q: PatchFolderQuery): Pair<List<CloudFile>, Pair<String, String>?> {
-        val sinceServer = q.createdTimeAtLeast?.let { it + client.serverClockOffsetMs - CLOCK_MARGIN_MS }
+    private suspend fun listPatchFolder(q: PatchFolderQuery, offset: Long): Pair<List<CloudFile>, Pair<String, String>?> {
+        val sinceServer = q.createdTimeAtLeast?.let { it + offset - CLOCK_MARGIN_MS }
         if (state.propagation == Propagation.YES && (q.unchangedToken != null || sinceServer != null)) {
             val folder = freshFolder(q.folderId)
             val m = folder?.serverMtime
             if (m != null && q.unchangedToken == folderToken(m, folder.etag)) {
                 return emptyList<CloudFile>() to (q.folderId to q.unchangedToken)
             }
-            if (m != null && sinceServer != null && m < sinceServer) return emptyList<CloudFile>() to null
+            // Unchanged as surely as by a matching token: it returns one by the same rules as a listing's. That only
+            // keeps the folder's token: CloudSync replaces a listed folder's stored token with what this pass returns,
+            // so without one it would drop it. The next pass's bound leaves the folder out the same way either way.
+            if (m != null && sinceServer != null && m < sinceServer) {
+                return emptyList<CloudFile>() to m.takeIf(::tokenSafe)?.let { q.folderId to folderToken(it, folder.etag) }
+            }
         }
         val listed = client.propfind(q.folderId, 1).also(::remember)
         val self = listed.firstOrNull { it.path == q.folderId }
         val token = self?.lastModified
-            ?.takeIf { state.propagation == Propagation.YES && it < nowMs() + client.serverClockOffsetMs - CLOCK_MARGIN_MS }
+            ?.takeIf { state.propagation == Propagation.YES && tokenSafe(it) }
             ?.let { q.folderId to folderToken(it, self.etag) }
         val files = listed
             .filter { it.path != q.folderId && (sinceServer == null || (it.lastModified ?: Long.MAX_VALUE) >= sinceServer) }
             .map { it.toCloudFile() }
         return files to token
     }
+
+    /** A folder mtime (server clock) safe for a token: more than [CLOCK_MARGIN_MS] before the server's now. */
+    private fun tokenSafe(serverMtime: Long) = serverMtime < nowMs() + client.serverClockOffsetMs - CLOCK_MARGIN_MS
 
     private fun folderToken(serverMtime: Long, etag: String?) = "mtime:$serverMtime" + (etag?.let { " etag:$it" } ?: "")
 
@@ -326,7 +351,10 @@ class WebDavCloudAdapter(
     companion object {
         const val CLOCK_MARGIN_MS = 120_000L
         const val CACHE_TTL_MS = 60_000L
-        /** Concurrent folder listings (PROPFINDs) of one [listFiles]. */
+        /**
+         * Concurrent folder PROPFINDs of one [listFiles] (the sync folder list, documents). [listPatchFolders] is bounded
+         * by the caller's slots instead, which CloudSync shares over every category of a pass.
+         */
         const val MAX_PARALLEL_LISTINGS = MAX_PARALLEL_FOLDER_LISTINGS
         /** Answers to a conditional PUT that may mean the server does not support `If-None-Match: *` (or 412: taken). */
         private val CONDITIONAL_PUT_REFUSALS = setOf(400, 405, 412, 417, 501)

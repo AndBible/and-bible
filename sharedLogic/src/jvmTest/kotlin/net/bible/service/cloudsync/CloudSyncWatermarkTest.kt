@@ -1,6 +1,7 @@
 package net.bible.service.cloudsync
 
 import net.bible.sharedcore.settings.SkipGapResult
+import io.ktor.client.engine.mock.respond
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
@@ -92,21 +93,29 @@ class CloudSyncWatermarkTest {
         override val signedIn = true
         override suspend fun signIn() = true
         override suspend fun signOut() {}
+        /** How long each listing takes (real time); with [mostListingsAtOnce] it shows how many run at once. */
+        @Volatile var listDelayMs = 0L
+        private val listingsNow = java.util.concurrent.atomic.AtomicInteger()
+        val mostListingsAtOnce = java.util.concurrent.atomic.AtomicInteger()
         override suspend fun listFiles(parentsIds: List<String>?, name: String?, mimeType: String?, createdTimeAtLeast: Long?): List<CloudFile> {
             val snapshot = files
             listings += (parentsIds.orEmpty().toSet()) to createdTimeAtLeast
             onList()
+            if (listDelayMs > 0) {
+                mostListingsAtOnce.accumulateAndGet(listingsNow.incrementAndGet(), ::maxOf)
+                try { kotlinx.coroutines.delay(listDelayMs) } finally { listingsNow.decrementAndGet() }
+            }
             // Strictly after the bound, as Nextcloud's `d:gt` and Google Drive's `createdTime >` (#4299).
             val found = snapshot.filter { (createdTimeAtLeast == null || it.createdTime > createdTimeAtLeast) && (parentsIds == null || it.parentId in parentsIds) }
             val cap = incrementalCap
             return (if (createdTimeAtLeast == null || cap == null) found else found.sortedBy { it.createdTime }.take(cap))
                 .also { listingSizes += it.size }
         }
-        override suspend fun listPatchFolders(folders: List<PatchFolderQuery>): PatchFolderListing {
+        override suspend fun listPatchFolders(folders: List<PatchFolderQuery>, slots: kotlinx.coroutines.sync.Semaphore): PatchFolderListing {
             patchQueries += folders
             val tokens = folderTokens.toMap()
             val listed = folders.filter { it.unchangedToken == null || it.unchangedToken != tokens[it.folderId] }
-            return PatchFolderListing(super.listPatchFolders(listed).files,
+            return PatchFolderListing(super.listPatchFolders(listed, slots).files,
                 folders.mapNotNull { q -> tokens[q.folderId]?.let { q.folderId to it } }.toMap())
         }
         override suspend fun getFolders(parentId: String) = folders
@@ -136,6 +145,9 @@ class CloudSyncWatermarkTest {
         val env: AppEnvironment,
         /** A new [CloudSync] on the same databases and adapter, as after an app restart. */
         val restart: suspend () -> CloudSync,
+        /** Makes [restart] create its [CloudSync] on this adapter instead of the fake [adapter]. */
+        val useAdapter: (CloudAdapter) -> Unit,
+        val settings: DatabaseAppSettings,
     )
 
     // Reuse the real-container setup and exact global restoration from CloudSyncSignOutTest.
@@ -165,6 +177,7 @@ class CloudSyncWatermarkTest {
                 override fun stop() {}
             }
             val adapter = Adapter()
+            var current: CloudAdapter = adapter
             val documentSyncCalls = java.util.concurrent.atomic.AtomicInteger()
             suspend fun newCloud(): CloudSync {
                 lateinit var documents: DocumentSync
@@ -172,7 +185,7 @@ class CloudSyncWatermarkTest {
                 val cloud = CloudSync(AppDialogController(), StubCoreStrings(), env, settings, object : CloudAdapterFactory {
                     override val available = listOf("test")
                     override fun displayName(id: String) = id
-                    override fun create(id: String) = adapter
+                    override fun create(id: String) = current
                 }, SyncScheduler { error("not scheduled") }, starter, provider, docSettings)
                 val watcher = BookInstallWatcher(launcher, starter, provider, docSettings, object : AddonCatalog {
                     override fun clearCaches() {}
@@ -193,6 +206,10 @@ class CloudSyncWatermarkTest {
             // A device that has synced since the per-folder watermarks came (#4294): without them the first pass lists
             // every folder in full (#4299).
             db.dao.setConfig(PATCH_WATERMARKS_KEY, formatPatchWatermarks(mapOf("remote-folder" to 100L)))
+            // Listed in full just now: no daily full listing is due (#4299 follow-up) for the folders the tests use.
+            db.dao.setConfig(PATCH_FULL_LISTINGS_KEY, formatPatchWatermarks(
+                listOf("remote-folder", "other-folder", "third-folder", "fourth-folder", "device-folder")
+                    .associateWith { System.currentTimeMillis() }))
 
             // Build a genuine remote patch, then leave the local database without its row or upload log.
             val label = BookmarkEntities.Label(name = "missed patch")
@@ -201,7 +218,7 @@ class CloudSyncWatermarkTest {
             container.bookmarkDb.bookmarkDao().delete(label)
             db.dao.clearLog()
             adapter.files = listOf(CloudFile("pending", "1.${db.version()}.sqlite3.gz", 1L, 200L, "remote-folder"))
-            block(Fixture(cloud, adapter, db, container, documentSyncCalls, env, ::newCloud))
+            block(Fixture(cloud, adapter, db, container, documentSyncCalls, env, ::newCloud, { current = it }, settings))
         } finally {
             try {
                 DatabaseContainer.detachInstanceForTest()
@@ -1492,6 +1509,51 @@ class CloudSyncWatermarkTest {
         assertEquals(setOf(setOf("remote-folder") to 300L, setOf("third-folder") to 100L), f.adapter.listings.toSet())
     }
 
+    /**
+     * #4299 follow-up review B6: the listing state of a folder that is gone is pruned, but only once that costs nothing: a
+     * folder missing from a pass's folder list whose daily full listing is overdue (it would be listed in full on its
+     * return anyway) loses its watermarks, token and full-listing time. One missing for less than a day keeps them all,
+     * so a folder a file-tree store delivers late is still listed incrementally.
+     */
+    @Test fun listingStateOfAFolderGoneForADayIsPruned() = withFixture { f ->
+        val now = System.currentTimeMillis()
+        val ids = listOf("remote-folder", "late-folder", "gone-folder")
+        f.db.dao.setConfig(PATCH_WATERMARKS_KEY, formatPatchWatermarks(ids.associateWith { 100L }))
+        f.db.dao.setConfig(PATCH_DEVICE_WATERMARKS_KEY, formatPatchWatermarks(ids.associateWith { 100L }))
+        f.db.dao.setConfig(PATCH_LISTING_TOKENS_KEY, formatPatchListingTokens(ids.associateWith { "t-$it" }))
+        f.db.dao.setConfig(PATCH_FULL_LISTINGS_KEY, formatPatchWatermarks(mapOf("remote-folder" to now, "late-folder" to now - 60_000L,
+            "gone-folder" to now - PATCH_FULL_LISTING_INTERVAL_MS - 60_000L)))
+        f.cloud.synchronize()
+        assertEquals(1L, f.db.dao.lastPatchNum("remote-device"), "sanity: an applied pass")
+        for (key in listOf(PATCH_WATERMARKS_KEY, PATCH_DEVICE_WATERMARKS_KEY, PATCH_FULL_LISTINGS_KEY)) {
+            assertEquals(setOf("remote-folder", "late-folder"), parsePatchWatermarks(checkNotNull(f.db.dao.getString(key))).keys, key)
+        }
+        assertEquals(setOf("late-folder"), parsePatchListingTokens(checkNotNull(f.db.dao.getString(PATCH_LISTING_TOKENS_KEY))).keys,
+            "the listed folder's token is replaced by the pass's (none here)")
+    }
+
+    /**
+     * #4299 follow-up review B8: a folder's full-listing time says "listed in full and everything found applied", so only
+     * a pass that applied everything writes it: neither a failed pass nor a holding one, though both listed in full.
+     */
+    @Test fun fullListingTimesAreWrittenOnlyByAPassThatAppliedEverything() = withFixture { f ->
+        val stored = checkNotNull(f.db.dao.getString(PATCH_FULL_LISTINGS_KEY))
+        f.cloud.listingClockForTest = { System.currentTimeMillis() + 60 * 60_000L }
+        f.db.dao.removeConfig(PATCH_WATERMARKS_KEY) // every folder is listed in full
+
+        f.adapter.failDownload = true
+        runCatching { f.cloud.synchronize() }
+        assertNull(f.db.dao.lastPatchNum("remote-device"), "sanity: the pass failed")
+        assertTrue(f.adapter.listings.isNotEmpty() && f.adapter.listings.all { it.second == null }, "sanity: in full: ${f.adapter.listings}")
+        assertEquals(stored, f.db.dao.getString(PATCH_FULL_LISTINGS_KEY), "a failed pass")
+
+        f.adapter.failDownload = false
+        f.adapter.listings.clear()
+        f.holdOnOtherDevice()
+        assertTrue(f.adapter.listings.isNotEmpty() && f.adapter.listings.all { it.second == null }, "sanity: in full: ${f.adapter.listings}")
+        assertEquals(stored, f.db.dao.getString(PATCH_FULL_LISTINGS_KEY), "a holding pass")
+    }
+
     /** A reset that removed the single watermark lists every folder in full, whatever per-folder watermarks are left. */
     @Test fun removedSingleWatermarkListsEveryFolderInFull() = withFixture { f ->
         f.cloud.synchronize()
@@ -1867,8 +1929,443 @@ class CloudSyncWatermarkTest {
             "neither the listed folder's old token nor the unlisted untrusted one is kept")
     }
 
+    /**
+     * #4299 follow-up review: a holding pass keeps the stored tokens, but not that of a folder whose watermark it drops as
+     * later than the pass: the next pass would no longer see that folder as untrusted and would hand its token back.
+     */
+    @Test fun holdingPassDropsTheTokenOfAFolderWithAWatermarkInTheFuture() = withFixture { f ->
+        val future = System.currentTimeMillis() + 24 * 60 * 60_000L
+        f.db.dao.setConfig(PATCH_WATERMARKS_KEY, formatPatchWatermarks(mapOf("remote-folder" to future)))
+        f.db.dao.setConfig(PATCH_LISTING_TOKENS_KEY, "remote-folder\tv1")
+        f.holdOnOtherDevice()
+        assertEquals(null, f.db.dao.getString(PATCH_LISTING_TOKENS_KEY)?.takeIf { it.isNotEmpty() })
+    }
+
     /** #4299 rework: a stored watermark at or below 0 is not a bound (it would list from the epoch): listed in full. */
     @Test fun nonPositiveStoredWatermarksAreIgnored() {
         assertEquals(mapOf("a" to 5L), parsePatchWatermarks("a\t5\nb\t0\nc\t-3\nd\tx"))
+    }
+
+    // ---- #4299 follow-up: watermarks in the listing's clock, the daily full listing, WebDAV end to end ----
+
+    /**
+     * A WebDAV server with one sync folder `sync` of device folders. It propagates every change below a folder into the
+     * folder's mtime and etag; [nowMs] is its clock (the `Date` header, and an upload's mtime in whole seconds). Every
+     * file serves [patch].
+     */
+    private class DavServer(private val patch: () -> ByteArray) {
+        @Volatile var nowMs = 0L
+        @Volatile var failGets = false
+        /** Paths answered without a `Date` header: the client's offset stays as the last response with one set it. */
+        val noDate: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
+        /** Added to the `Date` header of the sync folder's listing: a proxy or node whose clock differs. */
+        @Volatile var syncFolderDateSkewMs = 0L
+        /** Device folder name to its files (name to mtime millis). */
+        val folders = java.util.concurrent.ConcurrentHashMap<String, java.util.concurrent.ConcurrentHashMap<String, Long>>()
+        private val folderMtimes = java.util.concurrent.ConcurrentHashMap<String, Long>()
+        /** Every request: `PROPFIND <depth> <path>` or `GET <path>`. */
+        val requests = java.util.concurrent.CopyOnWriteArrayList<String>()
+
+        fun folder(name: String) {
+            folders.getOrPut(name) { java.util.concurrent.ConcurrentHashMap() }
+            folderMtimes.putIfAbsent(name, nowMs / 1000 * 1000)
+        }
+        fun upload(folder: String, name: String) {
+            folder(folder)
+            val t = nowMs / 1000 * 1000
+            folders.getValue(folder)[name] = t
+            folderMtimes[folder] = t
+        }
+        fun mtime(folder: String) = folderMtimes.getValue(folder)
+        fun etag(folder: String) = "\"${folders.getValue(folder).size}-${mtime(folder)}\""
+
+        private fun date(ms: Long) = java.time.format.DateTimeFormatter.RFC_1123_DATE_TIME
+            .format(java.time.Instant.ofEpochMilli(ms).atZone(java.time.ZoneOffset.UTC))
+        private fun entry(href: String, mtime: Long, collection: Boolean, etag: String? = null) = """
+            <d:response><d:href>$href</d:href><d:propstat><d:prop>
+            <d:resourcetype>${if (collection) "<d:collection/>" else ""}</d:resourcetype>
+            ${etag?.let { "<d:getetag>$it</d:getetag>" } ?: ""}
+            ${if (collection) "" else "<d:getcontentlength>10</d:getcontentlength>"}
+            <d:getlastmodified>${date(mtime)}</d:getlastmodified>
+            </d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>"""
+
+        val engine = io.ktor.client.engine.mock.MockEngine { request ->
+            val path = request.url.encodedPath.trimEnd('/')
+            val dateHeader = io.ktor.http.HttpHeaders.Date to
+                (if (path in noDate) emptyList() else listOf(date(nowMs + if (path == "/dav/sync") syncFolderDateSkewMs else 0L)))
+            if (request.method.value == "GET") {
+                requests += "GET $path"
+                return@MockEngine if (failGets) respond("oops", io.ktor.http.HttpStatusCode.InternalServerError, io.ktor.http.headersOf(dateHeader))
+                else respond(patch(), io.ktor.http.HttpStatusCode.OK, io.ktor.http.headersOf(dateHeader))
+            }
+            val depth = request.headers["Depth"]
+            requests += "PROPFIND $depth $path"
+            val children = depth != "0"
+            val body = when (path) {
+                "/dav" -> entry("/dav/", 1_000L, true)
+                "/dav/sync" -> entry("/dav/sync/", 1_000L, true) + (if (!children) "" else
+                    folders.keys.joinToString("") { entry("/dav/sync/$it/", mtime(it), true, etag(it)) })
+                // The secret file that makes the sync folder known to this device (isSyncFolderKnown).
+                "/dav/sync/secret" -> entry(path, 1_000L, false)
+                else -> {
+                    val name = path.removePrefix("/dav/sync/")
+                    val files = folders[name] ?: return@MockEngine respond("", io.ktor.http.HttpStatusCode.NotFound, io.ktor.http.headersOf(dateHeader))
+                    entry("$path/", mtime(name), true, etag(name)) + (if (!children) "" else
+                        files.entries.joinToString("") { (n, t) -> entry("$path/$n", t, false) })
+                }
+            }
+            respond("""<?xml version="1.0" encoding="utf-8"?><d:multistatus xmlns:d="DAV:">$body</d:multistatus>""",
+                io.ktor.http.HttpStatusCode.MultiStatus,
+                io.ktor.http.headersOf(io.ktor.http.HttpHeaders.ContentType to listOf("application/xml; charset=utf-8"), dateHeader))
+        }
+    }
+
+    /**
+     * Moves this fixture onto the real [net.bible.service.cloudsync.webdav.WebDavCloudAdapter] over [server], with
+     * [deviceNow] as this device's clock (CloudSync's pass time, the WebDAV client's and the adapter's). The device
+     * folders are `sync/remote-device` and this device's own `sync/test-device`; nothing is stored yet, so the first pass
+     * lists everything.
+     */
+    private suspend fun Fixture.onWebDav(server: DavServer, deviceNow: () -> Long): CloudSync {
+        server.folder("remote-device")
+        server.folder("test-device")
+        val state = object : net.bible.service.cloudsync.webdav.WebDavStateStore {
+            override var propagation = net.bible.service.cloudsync.webdav.Propagation.YES
+            override var certPin: net.bible.service.cloudsync.webdav.CertPin? = null
+        }
+        val ui = object : net.bible.service.cloudsync.webdav.WebDavSignInUi {
+            override suspend fun confirmCertificate(info: net.bible.sharedcore.webdav.DavCertificateInfo) = true
+            override fun message(kind: net.bible.service.cloudsync.webdav.WebDavMessage) = kind.name
+        }
+        useAdapter(net.bible.service.cloudsync.webdav.WebDavCloudAdapter(
+            net.bible.service.cloudsync.webdav.WebDavConfig("https://h/dav/", "me", "pw", ""), state, ui, "test-device", { c, _ ->
+                net.bible.sharedcore.webdav.WebDavClient(net.bible.sharedcore.webdav.createWebDavHttpClient(server.engine, c.username, c.password),
+                    c.serverUrl, c.username, c.password, deviceNow)
+            }, nowMs = deviceNow))
+        db.dao.setConfig(SYNC_FOLDER_FILE_ID_KEY, "sync")
+        db.dao.setConfig(net.bible.service.cloudsync.webdav.WEBDAV_SECRET_FILE_NAME_KEY, "secret")
+        db.dao.setConfig(SYNC_DEVICE_FOLDER_FILE_ID_KEY, "sync/test-device")
+        db.dao.removeConfig(PATCH_WATERMARKS_KEY)
+        db.dao.removeConfig(PATCH_FULL_LISTINGS_KEY)
+        return restart().also {
+            it.patchListingOverlapMs = PATCH_LISTING_OVERLAP_MS
+            it.listingClockForTest = deviceNow
+        }
+    }
+
+    private fun Fixture.patchBytes() = FileSystem.SYSTEM.read(checkNotNull(adapter.patch)) { readByteArray() }
+
+    /**
+     * #4299 follow-up (data loss): this device's clock runs an hour ahead of the WebDAV server, and the first pass stores
+     * the watermark of another device's patch. That device uploads again; then this device's clock is corrected. A
+     * watermark kept in this device's clock (the server time plus the hour) is still not later than the next pass, so it
+     * was trusted and listed from 17 minutes below it: from 38 minutes after the patch, which hid it (it is that device's
+     * last patch, so no gap shows it). Kept in the server's clock, it lists the patch.
+     */
+    @Test fun deviceClockCorrectionBetweenPassesDoesNotHideAWebDavPatch() = withFixture { f ->
+        val version = f.db.version()
+        val server = DavServer { f.patchBytes() }
+        val t = 1_790_000_000_000L
+        var device = t + 60 * 60_000L
+        server.nowMs = t - 5 * 60_000L
+        server.upload("remote-device", "1.$version.sqlite3.gz")
+        server.nowMs = t
+        val cloud = f.onWebDav(server) { device }
+        cloud.synchronize()
+        assertEquals(1L, f.db.dao.lastPatchNum("remote-device"), "sanity: the first patch applies")
+
+        server.nowMs = t + 20 * 60_000L
+        device = server.nowMs + 60 * 60_000L
+        server.upload("remote-device", "2.$version.sqlite3.gz")
+
+        server.nowMs = t + 150 * 60_000L
+        device = server.nowMs // corrected
+        cloud.synchronize()
+        assertEquals(2L, f.db.dao.lastPatchNum("remote-device"), "requests: ${server.requests}")
+    }
+
+    /**
+     * #4299 follow-up review B9: a pass reads the listing clock's offset after the folder list has refreshed it. Here no
+     * response before the folder list carries a `Date` (the sync folder's secret file is checked first), so an offset
+     * read before it is the last pass's, from before this device's clock was corrected: the watermark converted with it
+     * lies an hour past the second patch, as in [deviceClockCorrectionBetweenPassesDoesNotHideAWebDavPatch].
+     */
+    @Test fun listingClockOffsetIsReadAfterTheFolderListRefreshedIt() = withFixture { f ->
+        val version = f.db.version()
+        val server = DavServer { f.patchBytes() }
+        server.noDate += "/dav/sync/secret"
+        val t = 1_790_000_000_000L
+        var device = t + 60 * 60_000L
+        server.nowMs = t - 5 * 60_000L
+        server.upload("remote-device", "1.$version.sqlite3.gz")
+        server.nowMs = t
+        val cloud = f.onWebDav(server) { device }
+        cloud.synchronize()
+        assertEquals(1L, f.db.dao.lastPatchNum("remote-device"), "sanity: the first patch applies")
+
+        server.nowMs = t + 20 * 60_000L
+        server.upload("remote-device", "2.$version.sqlite3.gz")
+
+        server.nowMs = t + 150 * 60_000L
+        device = server.nowMs // corrected
+        cloud.synchronize()
+        assertEquals(2L, f.db.dao.lastPatchNum("remote-device"), "requests: ${server.requests}")
+    }
+
+    /**
+     * #4299 follow-up review F1 (data loss), the mirror of [deviceClockCorrectionBetweenPassesDoesNotHideAWebDavPatch]:
+     * the WebDAV server's clock runs an hour ahead and is then corrected. The first patch is stamped an hour late, so a
+     * watermark kept only in the server's clock lies past the second patch, uploaded after the correction; that patch
+     * (its device's last) was hidden by the bound, and its folder was left out by its mtime. The watermark also kept in
+     * this device's clock, whose clock did not move, lists it.
+     */
+    @Test fun serverClockCorrectionBetweenPassesDoesNotHideAWebDavPatch() = withFixture { f ->
+        val version = f.db.version()
+        val server = DavServer { f.patchBytes() }
+        val t = 1_790_000_000_000L
+        var device = t
+        server.nowMs = t + 55 * 60_000L
+        server.upload("remote-device", "1.$version.sqlite3.gz")
+        server.nowMs = t + 60 * 60_000L
+        val cloud = f.onWebDav(server) { device }
+        cloud.synchronize()
+        assertEquals(1L, f.db.dao.lastPatchNum("remote-device"), "sanity: the first patch applies")
+
+        device = t + 30 * 60_000L
+        server.nowMs = device // corrected
+        server.upload("remote-device", "2.$version.sqlite3.gz")
+
+        device = t + 150 * 60_000L
+        server.nowMs = device
+        cloud.synchronize()
+        assertEquals(2L, f.db.dao.lastPatchNum("remote-device"), "requests: ${server.requests}")
+    }
+
+    /**
+     * #4299 follow-up review F2: the watermark in the listing's clock is the server's own file time, not one converted to
+     * this device's clock with one response's offset and back with another's. Here the folder list comes from a node whose
+     * clock is an hour ahead (its `Date` sets the pass's offset) and the folder's listing from one in step: converted
+     * twice, the watermark was stored an hour past the file.
+     */
+    @Test fun listingWatermarkIsTheServersFileTimeWhateverTheOffsetsOfTheResponses() = withFixture { f ->
+        val version = f.db.version()
+        val server = DavServer { f.patchBytes() }
+        val t = 1_790_000_000_000L
+        val device = t
+        server.nowMs = t - 5 * 60_000L
+        server.upload("remote-device", "1.$version.sqlite3.gz")
+        val mtime = server.mtime("remote-device")
+        server.nowMs = t
+        server.syncFolderDateSkewMs = 60 * 60_000L
+        val cloud = f.onWebDav(server) { device }
+        cloud.synchronize()
+        assertEquals(1L, f.db.dao.lastPatchNum("remote-device"), "sanity: the first patch applies")
+        assertEquals(mtime, parsePatchWatermarks(checkNotNull(f.db.dao.getString(PATCH_WATERMARKS_KEY)))["sync/remote-device"])
+    }
+
+    /**
+     * #4299 follow-up, end to end on the real WebDAV adapter: the folder token comes from the listing's PROPFIND, is stored
+     * only by a pass that applied everything, round-trips through the stored format as the adapter wrote it, and then
+     * leaves the quiet folder out (no request for it beyond the folder list). A new patch changes the folder: listed,
+     * applied, and a new token.
+     */
+    @Test fun webDavFolderTokenIsMintedByTheListingAndStoredOnlyAfterTheFullApply() = withFixture { f ->
+        val version = f.db.version()
+        val server = DavServer { f.patchBytes() }
+        val t = 1_790_000_000_000L
+        var device = t
+        server.nowMs = t - 60 * 60_000L
+        server.upload("remote-device", "1.$version.sqlite3.gz")
+        server.nowMs = t
+        val cloud = f.onWebDav(server) { device }
+
+        server.failGets = true
+        runCatching { cloud.synchronize() }
+        assertNull(f.db.dao.lastPatchNum("remote-device"), "sanity: the pass failed")
+        assertTrue(server.requests.contains("PROPFIND 1 /dav/sync/remote-device"), "listed: ${server.requests}")
+        assertNull(f.db.dao.getString(PATCH_LISTING_TOKENS_KEY)?.takeIf { it.isNotEmpty() }, "no token stored by a failed pass")
+
+        server.failGets = false
+        device += 10 * 60_000L; server.nowMs += 10 * 60_000L
+        cloud.synchronize()
+        assertEquals(1L, f.db.dao.lastPatchNum("remote-device"))
+        val stored = checkNotNull(f.db.dao.getString(PATCH_LISTING_TOKENS_KEY))
+        val token = "mtime:${server.mtime("remote-device")} etag:${server.etag("remote-device")}"
+        assertEquals(mapOf("sync/remote-device" to token, "sync/test-device" to "mtime:${server.mtime("test-device")} etag:${server.etag("test-device")}"),
+            parsePatchListingTokens(stored))
+        assertEquals(stored, formatPatchListingTokens(parsePatchListingTokens(stored)), "the real token strings round-trip")
+
+        device += 10 * 60_000L; server.nowMs += 10 * 60_000L
+        server.requests.clear()
+        cloud.synchronize()
+        assertEquals(listOf("PROPFIND 1 /dav/sync"), server.requests.filter { "/dav/sync" in it && "secret" !in it },
+            "a quiet folder costs no request")
+
+        server.upload("remote-device", "2.$version.sqlite3.gz")
+        device += 10 * 60_000L; server.nowMs += 10 * 60_000L
+        server.requests.clear()
+        cloud.synchronize()
+        assertEquals(2L, f.db.dao.lastPatchNum("remote-device"))
+        assertTrue(server.requests.contains("PROPFIND 1 /dav/sync/remote-device"), "${server.requests}")
+        val newToken = parsePatchListingTokens(checkNotNull(f.db.dao.getString(PATCH_LISTING_TOKENS_KEY)))["sync/remote-device"]
+        assertEquals("mtime:${server.mtime("remote-device")} etag:${server.etag("remote-device")}", newToken)
+        assertTrue(newToken != token)
+    }
+
+    /**
+     * #4299 follow-up (safety net): a patch stamped below its folder's bound (here: an uploader whose clock was set back)
+     * is that device's last one, so no gap reveals it. An incremental listing hides it; the folder's daily full listing
+     * finds it.
+     */
+    @Test fun hiddenLastPatchIsFoundByTheDailyFullListing() = withFixture { f ->
+        val base = System.currentTimeMillis()
+        var now = base
+        f.cloud.listingClockForTest = { now }
+        f.cloud.synchronize()
+        assertEquals(1L, f.db.dao.lastPatchNum("remote-device"), "sanity: the first patch applies")
+        f.adapter.files += f.remoteFiles(2L, version = f.db.version(), time = { 150L })
+
+        now = base + 60 * 60_000L
+        f.adapter.listings.clear()
+        f.cloud.synchronize()
+        assertTrue(f.adapter.listings.none { it.second == null }, "not due yet: ${f.adapter.listings}")
+        assertEquals(1L, f.db.dao.lastPatchNum("remote-device"), "sanity: the incremental listing hides it")
+
+        now = base + PATCH_FULL_LISTING_INTERVAL_MS + 1_000L
+        f.adapter.listings.clear()
+        f.cloud.synchronize()
+        assertEquals(listOf(setOf("remote-folder") to null), f.adapter.listings.toList())
+        assertEquals(2L, f.db.dao.lastPatchNum("remote-device"))
+    }
+
+    /**
+     * The daily full listing happens once a day per folder, with no token, and is remembered across a restart: the
+     * passes in between list incrementally. A full-listing time later than the pass (a clock set back) is due at once.
+     */
+    @Test fun dailyFullListingHappensOnceADayAndSurvivesARestart() = withFixture { f ->
+        val base = System.currentTimeMillis()
+        var now = base
+        f.cloud.listingClockForTest = { now }
+        f.adapter.folderTokens["remote-folder"] = "v1"
+        f.cloud.synchronize()
+        assertEquals(1L, f.db.dao.lastPatchNum("remote-device"))
+
+        now = base + PATCH_FULL_LISTING_INTERVAL_MS + 1_000L
+        f.adapter.patchQueries.clear()
+        f.cloud.synchronize()
+        assertEquals(listOf(PatchFolderQuery("remote-folder", null, null)).map { it.folderId to (it.createdTimeAtLeast to it.unchangedToken) },
+            f.adapter.patchQueries.single().map { it.folderId to (it.createdTimeAtLeast to it.unchangedToken) }, "due: in full, no token")
+
+        val restarted = f.restart().also { it.listingClockForTest = { now } }
+        now += 60 * 60_000L
+        f.adapter.patchQueries.clear()
+        restarted.synchronize()
+        assertEquals(listOf("v1"), f.adapter.patchQueries.single().map { it.unchangedToken }, "not due again within the day")
+        assertTrue(f.adapter.patchQueries.single().single().createdTimeAtLeast != null)
+
+        now = base - 60 * 60_000L // set back before the stored full-listing time
+        f.adapter.patchQueries.clear()
+        restarted.synchronize()
+        assertEquals(listOf<Long?>(null), f.adapter.patchQueries.single().map { it.createdTimeAtLeast }, "a full-listing time in the future is due")
+    }
+
+    /**
+     * #4299 follow-up review B1: a hold commits no full-listing times, so once it lasted a day every folder's daily full
+     * listing was due on every pass until it ended (a WebDAV category: a Depth-1 PROPFIND per folder per pass, for weeks).
+     * While a hold lasts only the held folders are listed in full; the pass that ends it lists every folder in full and
+     * records it, so the next pass lists incrementally again.
+     */
+    @Test fun holdLongerThanADayDoesNotListTheOtherFoldersInFullOnEveryPass() = withFixture { f ->
+        val base = System.currentTimeMillis()
+        var now = base
+        f.cloud.listingClockForTest = { now }
+        f.holdOnOtherDevice()
+        for (hours in listOf(25L, 26L)) {
+            now = base + hours * 60 * 60_000L
+            f.adapter.listings.clear()
+            f.cloud.synchronize()
+            assertEquals("other-device", f.db.dao.getString(PATCH_GAP_DEVICES_KEY), "sanity: still held")
+            assertEquals(setOf(setOf("other-folder") to null, setOf("remote-folder") to 100L), f.adapter.listings.toSet(),
+                "after $hours h of the hold")
+        }
+
+        f.adapter.files += CloudFile("other-folder-1", "1.${f.db.version()}.sqlite3.gz", 1L, 140L, "other-folder")
+        now += 60_000L
+        f.adapter.listings.clear()
+        f.cloud.synchronize()
+        assertEquals("", f.db.dao.getString(PATCH_GAP_DEVICES_KEY), "sanity: the hold ends")
+        assertTrue(f.adapter.listings.containsAll(listOf(setOf("other-folder") to null, setOf("remote-folder") to null)),
+            "the pass that ends the hold lists everything in full: ${f.adapter.listings}")
+
+        now += 60 * 60_000L
+        f.adapter.listings.clear()
+        f.cloud.synchronize()
+        assertTrue(f.adapter.listings.none { it.second == null }, "listed in full by the pass that ended the hold: ${f.adapter.listings}")
+    }
+
+    /**
+     * #4299 follow-up: the per-folder watermarks of the versions before were kept in this device's clock (WebDAV times
+     * converted to it); read in the listing's clock they could hide patches. They are never read: the first pass lists
+     * in full, and they are removed.
+     */
+    @Test fun legacyDeviceClockWatermarksAreNotReadAndAreRemoved() = withFixture { f ->
+        f.db.dao.removeConfig(PATCH_WATERMARKS_KEY)
+        f.db.dao.setConfig(LEGACY_PATCH_WATERMARKS_KEY, formatPatchWatermarks(mapOf("remote-folder" to 100L)))
+        f.cloud.synchronize()
+        assertEquals(listOf(setOf("remote-folder") to null), f.adapter.listings.toList())
+        assertNull(f.db.dao.getString(LEGACY_PATCH_WATERMARKS_KEY))
+        assertEquals(1L, f.db.dao.lastPatchNum("remote-device"))
+    }
+
+    /**
+     * #4299 follow-up: the categories sync at once, and each lists its device folders with at most
+     * [MAX_PARALLEL_FOLDER_LISTINGS] listings in flight. The limit is one for the whole pass, not one per category
+     * (Google Drive used to run one query per category).
+     */
+    @Test fun folderListingsOfAllCategoriesShareOneLimit() = withFixture { f ->
+        val ids = (1..12).map { "f$it" }
+        f.adapter.folders = ids.map { CloudFile(it, "$it-device", 0L, 1L, "sync-folder") }
+        f.adapter.files = emptyList()
+        val now = System.currentTimeMillis()
+        val plans = DatabaseContainer.databaseAccessorsByCategory.getValue(SyncableDatabaseDefinition.READINGPLANS)
+        plans.category.setSyncEnabled(f.settings, true)
+        for (db in listOf(f.db, plans)) {
+            db.dao.setConfig(SYNC_FOLDER_FILE_ID_KEY, "sync-folder")
+            db.dao.setConfig(SYNC_DEVICE_FOLDER_FILE_ID_KEY, "device-folder")
+            db.dao.setConfig(LAST_SYNCHRONIZED_KEY, now - 1_000L)
+            // A bound of its own per folder: one listing each.
+            db.dao.setConfig(PATCH_WATERMARKS_KEY, formatPatchWatermarks(ids.withIndex().associate { (i, id) -> id to 1_000L + i }))
+            db.dao.setConfig(PATCH_FULL_LISTINGS_KEY, formatPatchWatermarks(ids.associateWith { now }))
+            db.dao.clearLog()
+        }
+        f.adapter.listDelayMs = 100
+        f.cloud.synchronize()
+        assertEquals(24, f.adapter.listings.size, "both categories listed every folder: ${f.adapter.listings}")
+        // At least 2: the listings do run at once (a limit of one, or listings run one by one, would also pass the cap).
+        assertTrue(f.adapter.mostListingsAtOnce.get() in 2..MAX_PARALLEL_FOLDER_LISTINGS,
+            "at most $MAX_PARALLEL_FOLDER_LISTINGS listings at once in the pass, was ${f.adapter.mostListingsAtOnce.get()}")
+    }
+
+    /**
+     * #4299 follow-up review: a folder with no watermark (no patch listed there yet) is left out by its token, not
+     * listed. That must not count as its daily full listing: otherwise each pass within the day pushed the due time on,
+     * and a folder whose token never changes (an etag that does not propagate) was never listed again.
+     */
+    @Test fun folderLeftOutByItsTokenDoesNotCountAsListedInFull() = withFixture { f ->
+        val base = System.currentTimeMillis()
+        var now = base
+        f.cloud.listingClockForTest = { now }
+        f.adapter.folders += CloudFile("third-folder", "third-device", 0L, 1L, "sync-folder")
+        f.adapter.folderTokens["third-folder"] = "t1"
+        f.cloud.synchronize()
+        now = base + 20 * 60 * 60_000L
+        f.cloud.synchronize()
+        assertEquals("t1", f.adapter.patchQueries.last().single { it.folderId == "third-folder" }.unchangedToken, "sanity: left out")
+
+        now = base + 40 * 60 * 60_000L
+        f.adapter.patchQueries.clear()
+        f.cloud.synchronize()
+        val q = f.adapter.patchQueries.first().single { it.folderId == "third-folder" }
+        assertEquals(null to null, q.createdTimeAtLeast to q.unchangedToken, "due a day after its last real full listing")
     }
 }

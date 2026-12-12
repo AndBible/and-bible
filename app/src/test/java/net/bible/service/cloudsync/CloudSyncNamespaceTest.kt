@@ -73,8 +73,9 @@ class CloudSyncNamespaceTest {
 
     /** Records folder lookups and creations; `existing` are the folder names the "cloud" already has. */
     private class FakeAdapter(private val existing: Set<String> = emptySet()) : CloudAdapter {
-        val listedNames = mutableListOf<String?>()
-        val createdFolders = mutableListOf<String>()
+        // Categories probe concurrently (asyncMap): plain lists could lose entries.
+        val listedNames = java.util.concurrent.CopyOnWriteArrayList<String?>()
+        val createdFolders = java.util.concurrent.CopyOnWriteArrayList<String>()
         var folderKnown = true
         /** Bytes served by [download] (a gzipped database), for the FETCH_INITIAL path. */
         var initialFileBytes: ByteArray? = null
@@ -91,7 +92,7 @@ class CloudSyncNamespaceTest {
             createdFolders += name
             return CloudFile("id-$name", name, 0, 0, parentId ?: "").also { folders += it }
         }
-        private val folders = mutableListOf<CloudFile>()
+        private val folders = java.util.concurrent.CopyOnWriteArrayList<CloudFile>()
         override suspend fun upload(name: String, file: Path, parentId: String) = CloudFile("up-$name", name, 1, 1, parentId)
         override suspend fun isSyncFolderKnown(dbDef: SyncableDatabaseAccessor<*>, name: String, id: String) = folderKnown
         override suspend fun makeSyncFolderKnown(dbDef: SyncableDatabaseAccessor<*>, name: String, id: String) {}

@@ -97,11 +97,12 @@ class CloudSyncRejoinTest {
         var duringUpload: (suspend () -> Unit)? = null
         var uploadFailsAfterStoring = false
         /** The parent ids of every listing of files (not folders), in order. */
-        val fileListings = mutableListOf<Pair<List<String>?, Long?>>()
+        // listPatchFolders lists folders concurrently (Dispatchers.IO): a plain list could lose entries.
+        val fileListings = java.util.concurrent.CopyOnWriteArrayList<Pair<List<String>?, Long?>>()
         /** Listings of [folderId] alone from its start (no time bound): the upload's look at its own folder. */
         fun fullListingsOf(folderId: String) = fileListings.count { it == listOf(folderId) to null }
-        val entries = mutableListOf<CloudFile>()
-        val folderIds = mutableSetOf<String>()
+        val entries = java.util.concurrent.CopyOnWriteArrayList<CloudFile>()
+        val folderIds: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
         private val contents = mutableMapOf<String, Path>()
         /** Every upload in order, with the name of its parent folder. */
         val uploads = mutableListOf<Pair<String, CloudFile>>()
@@ -339,6 +340,24 @@ class CloudSyncRejoinTest {
         previousLife(f)
         rejoinThenEditAndSync(f, CloudSync.InitialOperation.MERGE)
         assertRejoinedCleanly(f)
+    }
+
+    /**
+     * #4299 follow-up review B3: a merge join lists the device folders inside the pass, beside the other categories: its
+     * listings hold the slots [CloudSync.executeJoin] is given (synchronize passes the pass's shared ones), not a limit of
+     * their own.
+     */
+    @Test fun mergeJoinListsWithTheSlotsOfThePass() = withFixture(webDav = false) { f ->
+        previousLife(f)
+        val probe = f.cloud.probeJoin(f.db)
+        val inner = kotlinx.coroutines.sync.Semaphore(MAX_PARALLEL_FOLDER_LISTINGS)
+        val acquired = java.util.concurrent.atomic.AtomicInteger()
+        val slots = object : kotlinx.coroutines.sync.Semaphore by inner {
+            override suspend fun acquire() { acquired.incrementAndGet(); inner.acquire() }
+        }
+        f.cloud.executeJoin(f.db, probe, CloudSync.InitialOperation.MERGE, backgroundErrors = true, listingSlots = slots)
+        assertEquals("old-1", f.labels().first { it == "old-1" }, "sanity: merged")
+        assertTrue(acquired.get() > 0, "the merge's patch listing held none of the slots it was given")
     }
 
     /** Passes without the #4298 fix too; see [webDavRejoinWithMergeDoesNotReuseOldPatchNumbers]. */
@@ -1140,12 +1159,18 @@ class CloudSyncRejoinTest {
         f.db.dao.setConfig(PATCH_GAP_DEVICES_KEY, "gone-device")
         f.db.dao.setConfig(PATCH_WATERMARKS_KEY, "folder-x 123")
         f.db.dao.setConfig(PATCH_LISTING_TOKENS_KEY, "folder-x\tmtime:1")
+        f.db.dao.setConfig(PATCH_FULL_LISTINGS_KEY, "folder-x\t123")
+        f.db.dao.setConfig(PATCH_DEVICE_WATERMARKS_KEY, "folder-x\t123")
+        f.db.dao.setConfig(LEGACY_PATCH_WATERMARKS_KEY, "folder-x\t123")
         f.db.dao.setConfig(LAST_SYNCHRONIZED_KEY, 123L)
         f.cloud.uploadInitialForTest(f.db)
         val keys = downloadInitial(f, f.env.tmpDir.toPath() / "initial-listing-check.sqlite3")
         assertTrue(PATCH_GAP_DEVICES_KEY !in keys, "the uploader's held folders leak in the initial file: $keys")
         assertTrue(PATCH_WATERMARKS_KEY !in keys, "the uploader's watermarks leak in the initial file: $keys")
         assertTrue(PATCH_LISTING_TOKENS_KEY !in keys, "the uploader's listing tokens leak in the initial file: $keys")
+        assertTrue(PATCH_FULL_LISTINGS_KEY !in keys, "the uploader's full-listing times leak in the initial file: $keys")
+        assertTrue(PATCH_DEVICE_WATERMARKS_KEY !in keys, "the uploader's device-clock watermarks leak in the initial file: $keys")
+        assertTrue(LEGACY_PATCH_WATERMARKS_KEY !in keys, "the uploader's legacy watermarks leak in the initial file: $keys")
         assertTrue(LAST_SYNCHRONIZED_KEY !in keys, "the uploader's single watermark of old leaks in the initial file: $keys")
     }
 
