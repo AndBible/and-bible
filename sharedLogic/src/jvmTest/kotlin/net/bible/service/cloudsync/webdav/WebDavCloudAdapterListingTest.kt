@@ -131,6 +131,8 @@ class WebDavCloudAdapterListingTest {
         /** Device folder name to its files (name to mtime seconds) and its own mtime (seconds). */
         val folders = java.util.concurrent.ConcurrentHashMap<String, Pair<Map<String, Long>, Long>>()
         val propfinds = java.util.concurrent.CopyOnWriteArrayList<String>()
+        /** Every PROPFIND as `<depth> <path>`. */
+        val requests = java.util.concurrent.CopyOnWriteArrayList<String>()
         /** Device folder name to its etag (none: the server gives no etag). */
         val etags = java.util.concurrent.ConcurrentHashMap<String, String>()
         var propagation = Propagation.YES
@@ -148,6 +150,7 @@ class WebDavCloudAdapterListingTest {
         val engine = MockEngine { request ->
             val path = request.url.encodedPath.trimEnd('/')
             propfinds += path
+            requests += "${request.headers["Depth"]} $path"
             val body = when {
                 path == "/dav" -> entry("/dav/", 1L, true)
                 path == "/dav/sync" -> entry("/dav/sync/", 1L, true) +
@@ -163,15 +166,18 @@ class WebDavCloudAdapterListingTest {
         }
 
         /** A new adapter (one per sync run, as CloudSync makes them), on a server that propagates child mtimes. */
-        fun adapter(nowSeconds: Long): WebDavCloudAdapter {
+        fun adapter(nowSeconds: Long): WebDavCloudAdapter = adapter { nowSeconds * 1000 }
+
+        /** A new adapter whose clock (and the server's: no offset) is [nowMs]. */
+        fun adapter(nowMs: () -> Long): WebDavCloudAdapter {
             val state = object : WebDavStateStore { override var propagation = this@PatchServer.propagation; override var certPin: CertPin? = null }
             val ui = object : WebDavSignInUi {
                 override suspend fun confirmCertificate(info: DavCertificateInfo) = true
                 override fun message(kind: WebDavMessage) = kind.name
             }
             return WebDavCloudAdapter(WebDavConfig("https://h/dav/", "me", "pw", ""), state, ui, "device", { c, _ ->
-                WebDavClient(createWebDavHttpClient(engine, c.username, c.password), c.serverUrl, c.username, c.password, { nowSeconds * 1000 })
-            }, nowMs = { nowSeconds * 1000 })
+                WebDavClient(createWebDavHttpClient(engine, c.username, c.password), c.serverUrl, c.username, c.password, nowMs)
+            }, nowMs = nowMs)
         }
     }
 
@@ -296,5 +302,99 @@ class WebDavCloudAdapterListingTest {
         val files = adapter.listPatchFolders(folders.mapIndexed { i, id -> PatchFolderQuery(id, if (i % 2 == 0) null else i * 1000L) }).files
         assertEquals(folders.map { "$it/1.14.sqlite3.gz" }.toSet(), files.map { it.id }.toSet())
         assertTrue(most.get() in 2..WebDavCloudAdapter.MAX_PARALLEL_LISTINGS, "at most ${WebDavCloudAdapter.MAX_PARALLEL_LISTINGS} listings at once, was ${most.get()}")
+    }
+
+    /**
+     * #4299 follow-up: a folder left out because its mtime lies below the bound is unchanged as surely as one whose
+     * token matches. It keeps a token (when its mtime is older than the margin), so CloudSync does not drop the stored
+     * one and the next pass costs no request either.
+     */
+    @Test fun folderSkippedByItsBoundKeepsAToken() = runBlocking {
+        val server = PatchServer()
+        val t0 = 1_790_000_000L
+        server.folders["device-1"] = mapOf("1.14.sqlite3.gz" to t0) to t0
+        server.etags["device-1"] = "\"e1\""
+        val since = (t0 + 600) * 1000
+        val skipped = server.pass(t0 + 3600, "device-1", since, token = null)
+        assertEquals(emptyList(), server.propfinds.toList(), "sanity: left out by the bound")
+        assertEquals(emptyList(), skipped.files)
+        val token = skipped.tokens["sync/device-1"]
+        assertEquals("mtime:${t0 * 1000} etag:\"e1\"", token)
+
+        server.pass(t0 + 7200, "device-1", since, token)
+        assertEquals(emptyList(), server.propfinds.toList())
+    }
+
+    /** A folder left out by its bound but changed within the margin of the server's now gets no token. */
+    @Test fun recentlyChangedFolderSkippedByItsBoundGetsNoToken() = runBlocking {
+        val server = PatchServer()
+        val t0 = 1_790_000_000L
+        server.folders["device-1"] = mapOf("1.14.sqlite3.gz" to t0) to t0
+        val skipped = server.pass(t0 + 30, "device-1", (t0 + 600) * 1000, token = null)
+        assertEquals(emptyList(), skipped.files)
+        assertNull(skipped.tokens["sync/device-1"])
+    }
+
+    /**
+     * The folder mtimes of the pass-start folder list are trusted for [WebDavCloudAdapter.CACHE_TTL_MS] only. A listing
+     * later than that checks the folder with one Depth-0 PROPFIND: unchanged (the token matches), nothing more.
+     */
+    @Test fun staleFolderMtimeIsCheckedWithADepth0PropfindAndAnUnchangedFolderIsLeftOut() = runBlocking {
+        val server = PatchServer()
+        val t0 = 1_790_000_000L
+        server.folders["device-1"] = mapOf("1.14.sqlite3.gz" to t0) to t0
+        server.etags["device-1"] = "\"e1\""
+        val since = (t0 - 17 * 60) * 1000
+        val token = server.pass(t0 + 3600, "device-1", since, token = null).tokens.getValue("sync/device-1")
+
+        var now = (t0 + 7200) * 1000
+        val adapter = server.adapter { now }
+        adapter.signIn()
+        adapter.getFolders("sync")
+        now += WebDavCloudAdapter.CACHE_TTL_MS + 1_000
+        server.requests.clear()
+        val listed = adapter.listPatchFolders(listOf(PatchFolderQuery("sync/device-1", since, token)))
+        assertEquals(listOf("0 /dav/sync/device-1"), server.requests.toList())
+        assertEquals(emptyList(), listed.files)
+        assertEquals(token, listed.tokens["sync/device-1"])
+    }
+
+    /** A stale mtime whose Depth-0 check shows the folder changed (a file uploaded since the folder list) is listed. */
+    @Test fun staleFolderMtimeThatChangedIsListed() = runBlocking {
+        val server = PatchServer()
+        val t0 = 1_790_000_000L
+        server.folders["device-1"] = mapOf("1.14.sqlite3.gz" to t0) to t0
+        server.etags["device-1"] = "\"e1\""
+        val since = (t0 - 17 * 60) * 1000
+        val token = server.pass(t0 + 3600, "device-1", since, token = null).tokens.getValue("sync/device-1")
+
+        var now = (t0 + 7200) * 1000
+        val adapter = server.adapter { now }
+        adapter.signIn()
+        adapter.getFolders("sync")
+        server.folders["device-1"] = mapOf("1.14.sqlite3.gz" to t0, "2.14.sqlite3.gz" to t0 + 7230) to t0 + 7230
+        server.etags["device-1"] = "\"e2\""
+        now += WebDavCloudAdapter.CACHE_TTL_MS + 1_000
+        server.requests.clear()
+        val listed = adapter.listPatchFolders(listOf(PatchFolderQuery("sync/device-1", since, token)))
+        assertEquals(listOf("0 /dav/sync/device-1", "1 /dav/sync/device-1"), server.requests.toList())
+        assertTrue(listed.files.any { it.id == "sync/device-1/2.14.sqlite3.gz" }, "${listed.files.map { it.id }}")
+    }
+
+    /** A stale mtime whose Depth-0 check shows it below the bound skips the listing (and keeps a token). */
+    @Test fun staleFolderMtimeBelowTheBoundSkipsTheListing() = runBlocking {
+        val server = PatchServer()
+        val t0 = 1_790_000_000L
+        server.folders["device-1"] = mapOf("1.14.sqlite3.gz" to t0) to t0
+        var now = (t0 + 7200) * 1000
+        val adapter = server.adapter { now }
+        adapter.signIn()
+        adapter.getFolders("sync")
+        now += WebDavCloudAdapter.CACHE_TTL_MS + 1_000
+        server.requests.clear()
+        val listed = adapter.listPatchFolders(listOf(PatchFolderQuery("sync/device-1", (t0 + 600) * 1000, null)))
+        assertEquals(listOf("0 /dav/sync/device-1"), server.requests.toList())
+        assertEquals(emptyList(), listed.files)
+        assertEquals("mtime:${t0 * 1000}", listed.tokens["sync/device-1"])
     }
 }

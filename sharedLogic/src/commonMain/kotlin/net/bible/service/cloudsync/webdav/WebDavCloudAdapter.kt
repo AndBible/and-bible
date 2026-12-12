@@ -144,18 +144,25 @@ class WebDavCloudAdapter(
             if (m != null && q.unchangedToken == folderToken(m, folder.etag)) {
                 return emptyList<CloudFile>() to (q.folderId to q.unchangedToken)
             }
-            if (m != null && sinceServer != null && m < sinceServer) return emptyList<CloudFile>() to null
+            // Unchanged as surely as by a matching token: it keeps one (same rules as a listing's), or CloudSync would
+            // drop the stored token and the next pass would ask again.
+            if (m != null && sinceServer != null && m < sinceServer) {
+                return emptyList<CloudFile>() to m.takeIf(::tokenSafe)?.let { q.folderId to folderToken(it, folder.etag) }
+            }
         }
         val listed = client.propfind(q.folderId, 1).also(::remember)
         val self = listed.firstOrNull { it.path == q.folderId }
         val token = self?.lastModified
-            ?.takeIf { state.propagation == Propagation.YES && it < nowMs() + client.serverClockOffsetMs - CLOCK_MARGIN_MS }
+            ?.takeIf { state.propagation == Propagation.YES && tokenSafe(it) }
             ?.let { q.folderId to folderToken(it, self.etag) }
         val files = listed
             .filter { it.path != q.folderId && (sinceServer == null || (it.lastModified ?: Long.MAX_VALUE) >= sinceServer) }
             .map { it.toCloudFile() }
         return files to token
     }
+
+    /** A folder mtime (server clock) safe for a token: more than [CLOCK_MARGIN_MS] before the server's now. */
+    private fun tokenSafe(serverMtime: Long) = serverMtime < nowMs() + client.serverClockOffsetMs - CLOCK_MARGIN_MS
 
     private fun folderToken(serverMtime: Long, etag: String?) = "mtime:$serverMtime" + (etag?.let { " etag:$it" } ?: "")
 
