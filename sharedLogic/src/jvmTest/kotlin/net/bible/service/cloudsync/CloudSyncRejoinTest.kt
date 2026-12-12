@@ -152,8 +152,9 @@ class CloudSyncRejoinTest {
         override suspend fun upload(name: String, file: Path, parentId: String): CloudFile {
             duringUpload?.let { duringUpload = null; it() }
             uploadFailure?.takeIf { !uploadFailsAfterStoring }?.let { uploadFailure = null; throw it }
-            // A PUT into a deleted folder: WebDAV answers 409 Conflict, Google Drive 404.
-            if (entries.none { it.id == parentId }) throw if (webDav) okio.IOException("409 Conflict") else okio.FileNotFoundException("parent $parentId")
+            // A PUT into a deleted folder: the WebDAV adapter's PROPFIND of the folder before the PUT answers 404
+            // (FileNotFoundException), as Google Drive's upload does.
+            if (entries.none { it.id == parentId }) throw okio.FileNotFoundException("parent $parentId")
             val copy = dir / "cloud-${nextId}"
             FileSystem.SYSTEM.copy(file, copy)
             val existing = if (webDav) entries.firstOrNull { it.parentId == parentId && it.name == name } else null
@@ -888,7 +889,8 @@ class CloudSyncRejoinTest {
     @Test fun driveDeletedOwnFolderIsMadeAgain() = deletedOwnFolderIsMadeAgain(webDav = false)
 
     /**
-     * The folder deleted while this process has it checked: the upload into it fails (WebDAV 409, Drive 404) and that
+     * The folder deleted while this process has it checked: the upload into it fails (not found: WebDAV's look at
+     * the folder before the PUT, Drive 404) and that
      * pass reports it; the next pass looks the folder up again and makes a new one, carrying the whole log.
      */
     @Test fun ownFolderDeletedWithinTheProcessIsMadeAgainOnTheNextPass() = withFixture(webDav = true) { f ->
