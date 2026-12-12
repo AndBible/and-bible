@@ -375,6 +375,17 @@ class FileTreeCloudStoreTest {
         assertFailsWith<FileNotFoundException> { store.get("dev/other.gz") }
     }
 
+    /** #4300 review B-I-b: an evicted file is deleted through its placeholder, so it is no longer listed. */
+    @Test fun deleteOfAnEvictedFileDeletesItsPlaceholder() = runTest {
+        store.createNewFolder("dev")
+        placeholder("dev", "5.1.sqlite3.gz")
+        store.delete("dev/5.1.sqlite3.gz")
+        assertFalse(fs.exists(root / "dev" / ".5.1.sqlite3.gz.icloud"))
+        assertTrue(store.listFiles(listOf("dev")).isEmpty())
+        assertFailsWith<FileNotFoundException> { store.delete("dev/5.1.sqlite3.gz") }
+        assertFailsWith<FileNotFoundException> { store.delete("dev/other.gz") }
+    }
+
     @Test fun otherDotNamesAreNotPlaceholders() = runTest {
         store.createNewFolder("dev")
         fs.write(root / "dev" / ".icloud") { writeUtf8("x") }

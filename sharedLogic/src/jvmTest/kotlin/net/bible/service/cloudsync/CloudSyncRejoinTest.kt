@@ -111,6 +111,8 @@ class CloudSyncRejoinTest {
 
         fun name(id: String) = entries.first { it.id == id }.name
 
+        /** True: an iCloud-like store, whose folder delete drops files its listing has not shown yet. */
+        override var folderDeleteMayDropUnlistedFiles = false
         override val signedIn = true
         override suspend fun signIn() = true
         override suspend fun signOut() {}
@@ -1343,11 +1345,15 @@ class CloudSyncRejoinTest {
      */
     private suspend fun passSupersededGrace(f: Fixture, sync: Boolean = true) {
         val stored = f.db.dao.getString(SUPERSEDED_DEVICE_FOLDER_KEY) ?: error("nothing superseded")
+        val passes = passesAgo(f)
         f.db.dao.setConfig(SUPERSEDED_DEVICE_FOLDER_KEY, stored.split("\n").joinToString("\n") { line ->
-            (line.split("\t").take(4) + "1").joinToString("\t")
+            (line.split("\t").take(4) + "1" + "$passes").joinToString("\t")
         })
         if (sync) f.cloud.synchronize()
     }
+
+    /** A [SYNC_PASSES_KEY] count [OWN_PATCH_LOSS_PASSES] passes before now: a #4300 wait's pass count has passed. */
+    private suspend fun passesAgo(f: Fixture) = (f.db.dao.getLong(SYNC_PASSES_KEY) ?: 0L) - OWN_PATCH_LOSS_PASSES
 
     /**
      * A pass that finds own patches missing only suspects the loss (the upload waits, #4300 review A2); the grace then
@@ -1355,8 +1361,8 @@ class CloudSyncRejoinTest {
      */
     private suspend fun suspectLoss(f: Fixture) {
         f.cloud.synchronize()
-        assertNotNull(f.db.dao.getString(OWN_PATCH_SUSPECTED_LOST_KEY), "the first pass only suspects the loss")
-        f.db.localDb.useWriterConnectionMarked { it.exec("UPDATE SyncConfiguration SET longValue = 1 WHERE keyName = '$OWN_PATCH_SUSPECTED_LOST_KEY'") }
+        val folder = assertNotNull(f.db.dao.getString(OWN_PATCH_SUSPECTED_LOST_KEY), "the first pass only suspects the loss").substringBefore('\t')
+        f.db.dao.setConfig(SyncConfiguration(OWN_PATCH_SUSPECTED_LOST_KEY, stringValue = "$folder\t${passesAgo(f)}", longValue = 1L))
     }
 
     /**
@@ -1626,7 +1632,7 @@ class CloudSyncRejoinTest {
         f.adapter.entries.removeAll { it.parentId == oldFolder && patchNumber(it.name) == 3L }
         // The loss of 3 is already confirmed (a pass before the restore saw it): only the unapplied 6..10 stop the folder
         // being made again now.
-        f.db.dao.setConfig(SyncConfiguration(OWN_PATCH_SUSPECTED_LOST_KEY, stringValue = oldFolder, longValue = 1L))
+        f.db.dao.setConfig(SyncConfiguration(OWN_PATCH_SUSPECTED_LOST_KEY, stringValue = "$oldFolder\t${passesAgo(f)}", longValue = 1L))
         f.adapter.uploads.clear()
 
         f.cloud.synchronize()
@@ -1714,6 +1720,158 @@ class CloudSyncRejoinTest {
         f.cloud.synchronize()
         assertTrue(f.adapter.entries.none { it.id == oldFolder }, "deleted once the new folder carries everything")
         assertTrue(f.adapter.uploads.any { "own-4" in labelsInPatch(f, it.second) }, "own-4 sent again")
+    }
+
+    /**
+     * #4300 review A I-1, data loss: an iOS restore gives this device rows 1..5 of a folder holding 1..10, and the iCloud
+     * container fills slowly: the listings show 1, 2, 4, 5, then 1..5, and 6..10 only later. The folder was made again
+     * without 6..10 and the old directory deleted, which on iCloud deletes 6..10 too, before this device saw them. Now
+     * only the patches listed and applied here are deleted; 6..10 stay, are applied when they arrive, and go out again
+     * with the whole log.
+     */
+    @Test fun restoreWhileTheICloudContainerFillsLosesNoPatch() = withFixture(webDav = true) { f ->
+        f.adapter.folderDeleteMayDropUnlistedFiles = true
+        createNew(f)
+        (1..5).forEach { edit(f, "own-$it") }
+        val backup = snapshot(f, "backup.sqlite3")
+        (6..10).forEach { edit(f, "own-$it") }
+        val oldFolder = ownFolderId(f)
+        val oldName = ownFolderName(f)
+        restore(f, backup)
+        fun idsOf(numbers: IntRange) = f.adapter.entries.filter { it.parentId == oldFolder && patchNumber(it.name).toInt() in numbers }.map { it.id }
+        val late = idsOf(6..10).toSet()
+        f.adapter.hiddenFromListings += idsOf(3..3) + late // t0: the container lists 1, 2, 4, 5
+        suspectLoss(f)
+        f.cloud.synchronize() // t0 + 15 min: still 1, 2, 4, 5
+        assertNotEquals(oldFolder, ownFolderId(f), "sanity: the folder is made again")
+
+        f.adapter.hiddenFromListings -= idsOf(3..3).toSet() // t0 + 30 min: 1..5, not 6..10 yet
+        passSupersededGrace(f)
+        assertEquals(late, f.adapter.entries.filter { it.parentId == oldFolder }.map { it.id }.toSet(),
+            "6..10 are still in the cloud: only the applied 1..5 are deleted")
+
+        f.adapter.hiddenFromListings.clear() // the container delivers 6..10
+        f.cloud.synchronize()
+        assertTrue(f.labels().containsAll((6..10).map { "own-$it" }), "6..10 applied: ${f.labels()}")
+        edit(f, "own-11")
+        edit(f, "own-12")
+        f.cloud.synchronize()
+        assertTrue(f.adapter.entries.none { it.parentId == oldFolder }, "6..10 deleted once sent again")
+        val newFolder = ownFolderId(f)
+        val resent = f.adapter.entries.filter { it.parentId == newFolder }.flatMapTo(HashSet()) { labelsInPatch(f, it) }
+        assertTrue(resent.containsAll((1..12).map { "own-$it" }), "the new folder carries every edit: $resent")
+        val (gaps, labels) = otherDeviceView(f, mapOf(oldName to 2L))
+        assertEquals(emptyList(), gaps)
+        assertTrue(labels.containsAll((3..12).map { "own-$it" }), "another device gets every edit: $labels")
+    }
+
+    /**
+     * #4300 review A M-a: a clock set forward between two passes ended both 15-minute waits at once. Each wait now also
+     * needs a whole pass between the pass that started it and the one that ends it.
+     */
+    @Test fun clockSetForwardDoesNotShortenTheWaits() = withFixture(webDav = true) { f ->
+        createNew(f)
+        (1..3).forEach { edit(f, "own-$it") }
+        val oldFolder = ownFolderId(f)
+        f.adapter.entries.removeAll { it.parentId == oldFolder && patchNumber(it.name) == 3L }
+        f.cloud.forgetDeviceFolderChecksForTest()
+        f.cloud.synchronize()
+        assertNotNull(f.db.dao.getString(OWN_PATCH_SUSPECTED_LOST_KEY), "sanity: suspected")
+        // The clock jumps an hour ahead: the stored first sight lies past the grace.
+        f.db.localDb.useWriterConnectionMarked { it.exec("UPDATE SyncConfiguration SET longValue = 1 WHERE keyName = '$OWN_PATCH_SUSPECTED_LOST_KEY'") }
+        f.cloud.synchronize()
+        assertEquals(oldFolder, ownFolderId(f), "the next pass still waits")
+        f.cloud.synchronize()
+        assertNotEquals(oldFolder, ownFolderId(f), "made again after a whole pass between")
+
+        f.db.dao.setConfig(SUPERSEDED_DEVICE_FOLDER_KEY, checkNotNull(f.db.dao.getString(SUPERSEDED_DEVICE_FOLDER_KEY)).split("\t")
+            .mapIndexed { i, v -> if (i == 4) "1" else v }.joinToString("\t")) // the clock jumps again
+        f.cloud.synchronize()
+        assertTrue(f.adapter.entries.any { it.id == oldFolder }, "the next pass does not delete the old folder")
+        f.cloud.synchronize()
+        assertTrue(f.adapter.entries.none { it.id == oldFolder }, "deleted after a whole pass between")
+    }
+
+    /**
+     * #4300 review B M-a: a superseded entry of an early #4300 build (the folder id alone) has no row count. Read as 0,
+     * every status row of the old folder counted as applied after the replacement's log was sent: one needless upload of
+     * the whole log. An unknown count is the current one.
+     */
+    @Test fun oldFormatSupersededEntrySendsNoWholeLogAgain() = withFixture(webDav = true) { f ->
+        createNew(f)
+        (1..3).forEach { edit(f, "own-$it") }
+        val oldFolder = ownFolderId(f)
+        f.adapter.entries.removeAll { it.parentId == oldFolder && patchNumber(it.name) == 3L }
+        f.cloud.forgetDeviceFolderChecksForTest()
+        suspectLoss(f)
+        f.cloud.synchronize()
+        assertNotEquals(oldFolder, ownFolderId(f), "sanity: made again")
+        f.db.dao.setConfig(SUPERSEDED_DEVICE_FOLDER_KEY, oldFolder)
+        f.adapter.uploads.clear()
+
+        repeat(3) { f.cloud.synchronize() }
+
+        assertTrue(f.adapter.entries.none { it.id == oldFolder }, "deleted")
+        assertEquals(emptyList(), f.adapter.uploads, "no whole log sent again")
+        assertNull(f.db.dao.getString(SUPERSEDED_DEVICE_FOLDER_KEY))
+    }
+
+    /**
+     * #4300 review B M-a, second case (review M1): an old-format entry carried over to a folder made again keeps an
+     * unknown row count (it has no name to count by), so it costs no whole-log upload either.
+     */
+    @Test fun carriedOldFormatSupersededEntrySendsNoWholeLogAgain() = withFixture(webDav = true) { f ->
+        createNew(f)
+        (1..3).forEach { edit(f, "own-$it") }
+        val first = ownFolderId(f)
+        f.adapter.entries.removeAll { it.parentId == first && patchNumber(it.name) == 3L }
+        f.cloud.forgetDeviceFolderChecksForTest()
+        suspectLoss(f)
+        f.cloud.synchronize()
+        val second = ownFolderId(f)
+        assertNotEquals(first, second, "sanity: made again")
+        // As an early #4300 build left it (no name, no row count), superseded just now: kept within the grace.
+        f.db.dao.setConfig(SUPERSEDED_DEVICE_FOLDER_KEY, "$first\t\t\t0\t${System.currentTimeMillis()}")
+        edit(f, "own-4")
+        f.adapter.entries.removeAll { it.parentId == second && patchNumber(it.name) == 1L }
+        f.cloud.forgetDeviceFolderChecksForTest()
+        suspectLoss(f)
+        f.cloud.synchronize()
+        assertNotEquals(second, ownFolderId(f), "sanity: made again")
+        val carried = checkNotNull(f.db.dao.getString(SUPERSEDED_DEVICE_FOLDER_KEY)).split("\n").single { it.startsWith("$first\t") }
+        assertEquals("", carried.split("\t")[2], "the carried entry's row count stays unknown: $carried")
+
+        passSupersededGrace(f)
+
+        assertTrue(f.adapter.entries.none { it.id == first || it.id == second }, "both deleted")
+        assertNotEquals(0L, f.db.dao.getLong(LAST_PATCH_WRITTEN_KEY), "no whole log sent again")
+    }
+
+    /**
+     * #4300 review B M-c: a superseded folder kept for good (here an iCloud one, emptied of its applied patches) was
+     * listed in full on every pass. It is now listed in full once per process and hour, incrementally in between.
+     */
+    @Test fun keptSupersededFolderIsListedInFullOnceAnHour() = withFixture(webDav = true) { f ->
+        f.adapter.folderDeleteMayDropUnlistedFiles = true
+        createNew(f)
+        (1..3).forEach { edit(f, "own-$it") }
+        val oldFolder = ownFolderId(f)
+        f.adapter.entries.removeAll { it.parentId == oldFolder && patchNumber(it.name) == 3L }
+        f.cloud.forgetDeviceFolderChecksForTest()
+        suspectLoss(f)
+        f.cloud.synchronize()
+        passSupersededGrace(f)
+        assertEquals(listOf(oldFolder), supersededIds(f), "sanity: kept")
+        fun boundedListingsOfOld() = f.adapter.fileListings.count { (parents, bound) -> parents != null && oldFolder in parents && bound != null }
+
+        f.adapter.fileListings.clear()
+        f.cloud.synchronize()
+        assertTrue(boundedListingsOfOld() > 0, "listed incrementally within the hour: ${f.adapter.fileListings}")
+
+        f.cloud.ageDeviceFolderChecksForTest(OWN_FOLDER_RECHECK_MS)
+        f.adapter.fileListings.clear()
+        f.cloud.synchronize()
+        assertEquals(0, boundedListingsOfOld(), "listed in full after an hour: ${f.adapter.fileListings}")
     }
 
     /** Device X's gapped folder, held here, and X's folder made again; returns (held folder, sync folder id). */

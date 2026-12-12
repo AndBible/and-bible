@@ -29,6 +29,9 @@ class FileTreeCloudAdapter(
     private val awaitReady: suspend () -> Unit = {},
 ) : CloudAdapter, CloudFileStore by store {
 
+    /** The listing is the local replica of the iCloud container, filled by the system over time. */
+    override val folderDeleteMayDropUnlistedFiles: Boolean get() = true
+
     /**
      * Waits for [awaitReady] first: a store whose root resolves asynchronously (the iCloud container)
      * reports null until then, which would make every sign-in fail.
