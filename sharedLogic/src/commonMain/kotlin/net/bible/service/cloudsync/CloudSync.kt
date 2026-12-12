@@ -147,6 +147,10 @@ const val PATCH_DEVICE_WATERMARKS_KEY = "patchDeviceWatermarks"
  * (an uploader's clock set back by more than [PATCH_LISTING_OVERLAP_MS] between its uploads, an upload slower than the
  * overlap, a server that copies or restores file times, a folder etag that does not change) at a day: without it such
  * a patch waited until its device uploaded again, which a device that is gone never does.
+ *
+ * A folder missing from a pass's folder list keeps its entries here and in the other listing keys (a file-tree store can
+ * deliver a folder late) until its full listing is overdue; an applied pass then drops them all: on its return it is
+ * listed in full whatever is stored, so a folder that is gone for good leaves nothing behind at no cost.
  */
 const val PATCH_FULL_LISTINGS_KEY = "patchFullListings"
 
@@ -1878,14 +1882,14 @@ class CloudSync(
         // The held devices and the watermarks go with "Last updated", in one write. [moved]: the newest file time this
         // pass listed in each folder whose watermark moves (none while anything is held). [tokens]: every folder's listing
         // token after this pass (null: the stored ones stay). [fullListings]: when each folder was last listed in full
-        // (null: the stored times stay).
+        // (null: the stored times stay). [gone]: folders whose listing state is dropped from every key.
         suspend fun commitListing(
             gaps: List<PatchGap>, moved: Map<String, List<CloudFile>> = emptyMap(), tokens: Map<String, String>? = null,
-            fullListings: Map<String, Long>? = null,
+            fullListings: Map<String, Long>? = null, gone: Set<String> = emptySet(),
         ) {
             dbDef.dao.removeConfig(LEGACY_PATCH_WATERMARKS_KEY)
             // A folder keeps its stored watermarks when they are trusted and its watermark did not move.
-            val kept = watermarks.keys
+            val kept = watermarks.keys - gone
             val deviceMoved = moved.mapValues { (_, files) -> minOf(files.maxOf { it.createdTime }, synchronizedAt) }
             // In the listing's clock: the adapter's own file times, never converted to this device's clock with one
             // response's offset and back with another's (a response without a `Date` header, load-balanced nodes, a
@@ -1900,8 +1904,8 @@ class CloudSync(
                     storedListingWatermarks.orEmpty().filterKeys { it in kept } + listingMoved)),
                 SyncConfiguration(PATCH_DEVICE_WATERMARKS_KEY, stringValue = formatPatchWatermarks(
                     storedDeviceWatermarks.filterKeys { it in kept } + deviceMoved)),
-                tokens?.let { SyncConfiguration(PATCH_LISTING_TOKENS_KEY, stringValue = formatPatchListingTokens(it)) },
-                fullListings?.let { SyncConfiguration(PATCH_FULL_LISTINGS_KEY, stringValue = formatPatchWatermarks(it)) },
+                tokens?.let { SyncConfiguration(PATCH_LISTING_TOKENS_KEY, stringValue = formatPatchListingTokens(it - gone)) },
+                fullListings?.let { SyncConfiguration(PATCH_FULL_LISTINGS_KEY, stringValue = formatPatchWatermarks(it - gone)) },
                 SyncConfiguration(LAST_SYNCHRONIZED_KEY, longValue = synchronizedAt),
             ))
             publishPatchGaps(dbDef.category, gaps)
@@ -1943,8 +1947,9 @@ class CloudSync(
         // daily full listing is due ([PATCH_FULL_LISTINGS_KEY]), but not during a hold: a holding pass records no
         // full-listing times, so a hold longer than a day would list every folder in full on every pass. The pass that
         // ends the hold lists every folder in full and records it.
-        fun fullListingDue(id: String) = held.isEmpty() &&
+        fun fullListingOverdue(id: String) =
             fullListedAt[id]?.let { it <= synchronizedAt && synchronizedAt - it < PATCH_FULL_LISTING_INTERVAL_MS } != true
+        fun fullListingDue(id: String) = held.isEmpty() && fullListingOverdue(id)
         val since = devicePatchFolders.associate { f ->
             f.id to (if (f.name in held || fullListingDue(f.id)) null
                 else watermarks[f.id]?.let { it - patchListingOverlapMs }?.takeIf { it > 0 })
@@ -2116,8 +2121,12 @@ class CloudSync(
             // Each listed folder's token is the one this pass got (none: the folder is listed next time).
             commitListing(emptyList(), moved = patchResults.filter { it.parentId in listedIds }.groupBy { it.parentId },
                 tokens = (if (trusted) storedTokens - untrusted else emptyMap()) - listedIds + passTokens,
-                // A folder missing from this folder list keeps its time, as it keeps its watermark.
-                fullListings = fullListedAt + queriedInFull.associateWith { synchronizedAt })
+                // A folder missing from this folder list keeps its time, as it keeps its watermark (a file-tree store
+                // can deliver a folder late), until its daily full listing is overdue: it is then listed in full on its
+                // return whatever is stored, so its state is dropped at no cost (a folder that is gone for good).
+                fullListings = fullListedAt + queriedInFull.associateWith { synchronizedAt },
+                gone = (storedListingWatermarks.orEmpty().keys + storedDeviceWatermarks.keys + storedTokens.keys + fullListedAt.keys)
+                    .filterTo(HashSet()) { it !in listedIds && fullListingOverdue(it) })
         }
 
         if(patches.isEmpty()) {

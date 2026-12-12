@@ -1509,6 +1509,29 @@ class CloudSyncWatermarkTest {
         assertEquals(setOf(setOf("remote-folder") to 300L, setOf("third-folder") to 100L), f.adapter.listings.toSet())
     }
 
+    /**
+     * #4299 follow-up review B6: the listing state of a folder that is gone is pruned, but only once that costs nothing: a
+     * folder missing from a pass's folder list whose daily full listing is overdue (it would be listed in full on its
+     * return anyway) loses its watermarks, token and full-listing time. One missing for less than a day keeps them all,
+     * so a folder a file-tree store delivers late is still listed incrementally.
+     */
+    @Test fun listingStateOfAFolderGoneForADayIsPruned() = withFixture { f ->
+        val now = System.currentTimeMillis()
+        val ids = listOf("remote-folder", "late-folder", "gone-folder")
+        f.db.dao.setConfig(PATCH_WATERMARKS_KEY, formatPatchWatermarks(ids.associateWith { 100L }))
+        f.db.dao.setConfig(PATCH_DEVICE_WATERMARKS_KEY, formatPatchWatermarks(ids.associateWith { 100L }))
+        f.db.dao.setConfig(PATCH_LISTING_TOKENS_KEY, formatPatchListingTokens(ids.associateWith { "t-$it" }))
+        f.db.dao.setConfig(PATCH_FULL_LISTINGS_KEY, formatPatchWatermarks(mapOf("remote-folder" to now, "late-folder" to now - 60_000L,
+            "gone-folder" to now - PATCH_FULL_LISTING_INTERVAL_MS - 60_000L)))
+        f.cloud.synchronize()
+        assertEquals(1L, f.db.dao.lastPatchNum("remote-device"), "sanity: an applied pass")
+        for (key in listOf(PATCH_WATERMARKS_KEY, PATCH_DEVICE_WATERMARKS_KEY, PATCH_FULL_LISTINGS_KEY)) {
+            assertEquals(setOf("remote-folder", "late-folder"), parsePatchWatermarks(checkNotNull(f.db.dao.getString(key))).keys, key)
+        }
+        assertEquals(setOf("late-folder"), parsePatchListingTokens(checkNotNull(f.db.dao.getString(PATCH_LISTING_TOKENS_KEY))).keys,
+            "the listed folder's token is replaced by the pass's (none here)")
+    }
+
     /** A reset that removed the single watermark lists every folder in full, whatever per-folder watermarks are left. */
     @Test fun removedSingleWatermarkListsEveryFolderInFull() = withFixture { f ->
         f.cloud.synchronize()
