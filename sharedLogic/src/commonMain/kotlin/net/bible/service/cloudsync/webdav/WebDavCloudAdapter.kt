@@ -125,8 +125,9 @@ class WebDavCloudAdapter(
      * Lists each device folder from its own bound, each folder's requests holding one of [slots]. A folder whose
      * mtime and etag (server clock; from the sync folder's listing at the start of the pass, or a Depth-0 PROPFIND
      * when that is older than [CACHE_TTL_MS]) still equal its [PatchFolderQuery.unchangedToken] is left out: no
-     * request. A folder's listing returns a token only when the server propagates child changes into the folder mtime
-     * and that mtime lies more than [CLOCK_MARGIN_MS] before the server's now: a file written later moves the mtime to
+     * request. So is a folder whose mtime lies below its bound (nothing newer can be inside). A folder returns a token
+     * (from its listing, or from the mtime that left it out) only when the server propagates child changes into the
+     * folder mtime and that mtime lies more than [CLOCK_MARGIN_MS] before the server's now: a file written later moves the mtime to
      * its own time or later, so past the token's, whole seconds and the estimated server clock included. The etag
      * (Nextcloud changes a folder's etag on every change below it) also catches a change the mtime does not show: a
      * server clock stepped back, or a storage clock behind the `Date` clock by more than the margin. #4299: the bound
@@ -338,7 +339,10 @@ class WebDavCloudAdapter(
     companion object {
         const val CLOCK_MARGIN_MS = 120_000L
         const val CACHE_TTL_MS = 60_000L
-        /** Concurrent folder listings (PROPFINDs) of one [listFiles]. */
+        /**
+         * Concurrent folder PROPFINDs of one [listFiles] (the sync folder list, documents). [listPatchFolders] is bounded
+         * by the caller's slots instead, which CloudSync shares over every category of a pass.
+         */
         const val MAX_PARALLEL_LISTINGS = MAX_PARALLEL_FOLDER_LISTINGS
         /** Answers to a conditional PUT that may mean the server does not support `If-None-Match: *` (or 412: taken). */
         private val CONDITIONAL_PUT_REFUSALS = setOf(400, 405, 412, 417, 501)

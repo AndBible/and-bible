@@ -278,7 +278,14 @@ class NextCloudAdapter(
      * One request per device folder (SEARCH from its own bound, or PROPFIND in full), each holding one of [slots] (so
      * at most [MAX_PARALLEL_FOLDER_LISTINGS] in flight over all folders, and over all categories of a pass): a quiet
      * folder's bound is its newest file time less the overlap, so its SEARCH answers only the files of its last 15
-     * minutes of activity (often one). No tokens: a check of the folder would cost a request too.
+     * minutes of activity (often one).
+     *
+     * No tokens ([PatchFolderListing.tokens]), by choice: the sync folder's Depth-1 PROPFIND at the start of the pass
+     * already carries each device folder's etag, so a token would cost no request, but Nextcloud propagates an etag
+     * change up the tree only on its own storage. A folder on external storage (SMB, S3, a local mount changed outside
+     * Nextcloud) may keep its etag while files arrive, and unlike the WebDAV adapter (which calibrates mtime propagation
+     * on its own uploads) nothing here would see that. A wrong token hides a patch until the folder's daily full
+     * listing; a quiet folder's SEARCH answers about one file, so the saving is not worth that risk.
      */
     override suspend fun listPatchFolders(folders: List<PatchFolderQuery>, slots: Semaphore): PatchFolderListing = PatchFolderListing(
         folders.asyncMap { q -> slots.withPermit { listFiles(listOf(q.folderId), null, null, q.createdTimeAtLeast) } }.flatten()

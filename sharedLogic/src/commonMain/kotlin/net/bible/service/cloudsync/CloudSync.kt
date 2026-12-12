@@ -145,7 +145,7 @@ const val PATCH_FULL_LISTING_INTERVAL_MS = 24 * 60 * 60_000L
  * token says "everything this folder held then is applied": the next pass hands it back
  * ([PatchFolderQuery.unchangedToken]) and the adapter may leave the folder out while it is unchanged (a quiet folder
  * then costs no request). Not handed back for a folder that must be listed in full: a held one, one relisted to
- * confirm a gap, and every folder while the watermarks are not trusted (a reset, the first pass after the update, a
+ * confirm a gap, one whose daily full listing is due ([PATCH_FULL_LISTINGS_KEY]), and every folder while the watermarks are not trusted (a reset, the first pass after the update, a
  * watermark later than the pass).
  */
 const val PATCH_LISTING_TOKENS_KEY = "patchListingTokens"
@@ -1770,7 +1770,7 @@ class CloudSync(
      * clock set back), a held folder, a folder not listed in full for a day ([PATCH_FULL_LISTINGS_KEY]), and every folder when `LAST_SYNCHRONIZED_KEY` is unset (a fresh join or a reset)
      * or no per-folder watermarks are stored yet (the first pass after the update) are listed in full: with no lower
      * time bound, which every adapter answers completely (Nextcloud's SEARCH would stop at 100 files). Where the
-     * watermarks are trusted, each folder not held gets its listing token back ([PATCH_LISTING_TOKENS_KEY]): an
+     * watermarks are trusted, each folder not held and not due for its full listing gets its listing token back ([PATCH_LISTING_TOKENS_KEY]): an
      * adapter that sees the folder unchanged since (WebDAV) leaves it out. A device numbers its patches 1, 2, 3...,
      * so a pending number that does not continue the device's loaded ones is a gap. A gap seen in an incremental listing
      * may only be a patch whose file time lies below the watermark (a server copy or restore can change times, #4294):
