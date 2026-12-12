@@ -19,12 +19,14 @@ package net.bible.sharedui.search
 
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
@@ -101,6 +103,8 @@ import net.bible.sharedui.reading.searchResultKeyCharacter
  *   while [loading].
  * @param claimFocusAllowed asked just before the list claims focus for a new result set; false while the toolbar
  *   search field has focus (the user is typing a refinement), so late results do not replace the half-typed query.
+ * @param actionsTakeRemainingWidth the [actions] include a weighted element (the translation chip) that takes the
+ *   width left by the count and the buttons; the count then keeps only its own width.
  * @param onClose hides only the result sheet; it must not leave the toolbar's search mode.
  * @param error non-null shows a dialog **over a sheet that stays open**: unlike the old
  *   `SearchResultsComposeActivity`, which toasted and then `finish()`ed, there is nothing to finish.
@@ -123,6 +127,7 @@ fun SearchSheetContent(
     onOpenResult: (Int) -> Unit = {},
     onEditQuery: (String?) -> Unit = {},
     actions: @Composable RowScope.() -> Unit = {},
+    actionsTakeRemainingWidth: Boolean = false,
     listContent: LazyListScope.(Int) -> Unit,
 ) {
     val strings = LocalStrings.current
@@ -161,6 +166,11 @@ fun SearchSheetContent(
             } else false
         },
     ) {
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+        // [actionsTakeRemainingWidth]: one of the actions is a weighted element that wants all the space the
+        // count and the buttons leave (the translation chip, #4303), so the count keeps only its own width
+        // (at most 40 %) instead of sharing the spare space with it.
+        val countMaxWidth = maxWidth * 0.4f
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -168,7 +178,7 @@ fun SearchSheetContent(
             Text(
                 if (loading) "" else countLabel,
                 style = MaterialTheme.typography.titleSmall,
-                modifier = Modifier.weight(1f),
+                modifier = if (actionsTakeRemainingWidth) Modifier.widthIn(max = countMaxWidth) else Modifier.weight(1f),
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -176,6 +186,7 @@ fun SearchSheetContent(
             IconButton(onClick = onClose) {
                 Icon(Icons.Filled.Close, contentDescription = strings.settingsEditorClose)
             }
+        }
         }
         if (notice != null && !loading) {
             Text(

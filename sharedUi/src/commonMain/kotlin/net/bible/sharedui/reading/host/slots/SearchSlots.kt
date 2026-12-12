@@ -185,10 +185,8 @@ internal fun SearchSheetSlotContent(state: ReadingSearchSession, strings: String
         countLabel = if (nonBibleDocument != null) {
             strings.searchWithResults2(results.total.toString(), nonBibleDocument)
         } else {
-            strings.multiSearchResults(
-                strings.multiSearchVerseCount(results.total),
-                strings.multiSearchTranslationCount(selected.size),
-            )
+            // #4304: the translation count is visible on the selector chip next to the header.
+            strings.multiSearchVerseCount(results.total)
         },
         loading = loading,
         error = error,
@@ -207,11 +205,12 @@ internal fun SearchSheetSlotContent(state: ReadingSearchSession, strings: String
             rows.getOrNull(index)?.let { state.onSearchResultSelected(it.referenceName, it.matches.firstOrNull()?.translationId) }
         },
         onEditQuery = controller::editQuery,
+        actionsTakeRemainingWidth = true,
         actions = {
             BibleResultsActions(
                 candidates = candidates,
                 selectedIds = selected,
-                selectedAbbreviations = searchedDocumentsLabel(selected, candidates, abbreviationOf),
+                selectedAbbreviations = searchedDocumentAbbreviations(selected, candidates, abbreviationOf),
                 scriptureToggleVisible = scriptureToggleVisible,
                 scriptureShown = scriptureShown,
                 onToggleScripture = searchResults::toggleScripture,
@@ -290,11 +289,11 @@ fun nextSelectorIndexPrompt(
  * The searched documents' abbreviations for the selector chip. The chip's candidates are Bibles only, so a searched
  * commentary is named through [abbreviationOf] (its installed document), else by its initials (#4092: a blank chip).
  */
-internal fun searchedDocumentsLabel(
+internal fun searchedDocumentAbbreviations(
     selected: List<String>,
     candidates: List<BibleOption>,
     abbreviationOf: (String) -> String?,
-): String = selected.joinToString(", ") { id ->
+): List<String> = selected.map { id ->
     candidates.firstOrNull { it.id == id }?.abbreviation ?: abbreviationOf(id) ?: id
 }
 

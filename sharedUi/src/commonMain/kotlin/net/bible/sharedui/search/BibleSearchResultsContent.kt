@@ -20,9 +20,12 @@ package net.bible.sharedui.search
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -42,6 +45,7 @@ import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -51,8 +55,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import net.bible.sharedcore.search.BibleOption
 import net.bible.sharedcore.search.SwordResultRow
@@ -74,16 +81,16 @@ import net.bible.sharedui.strings.LocalStrings
  * The chooser's open state lives here (not in the caller) because both the affordance and the dialog
  * are part of this action set.
  *
- * @param selectedAbbreviations comma-joined abbreviations of the currently-searched translations
- *   (e.g. "KJV" or "KJV, BSB"), shown on the chip.
+ * @param selectedAbbreviations abbreviations of the currently-searched translations; the chip shows as many as
+ *   fit, then "+N".
  * @param initiallyChooserOpen open the translation chooser on first composition (deterministic
  *   golden capture; false in production, where the user taps the chip to open it).
  */
 @Composable
-fun BibleResultsActions(
+fun RowScope.BibleResultsActions(
     candidates: List<BibleOption>,
     selectedIds: List<String>,
-    selectedAbbreviations: String,
+    selectedAbbreviations: List<String>,
     scriptureToggleVisible: Boolean,
     scriptureShown: Boolean,
     onToggleScripture: () -> Unit,
@@ -97,9 +104,11 @@ fun BibleResultsActions(
     var chooserOpen by remember { mutableStateOf(initiallyChooserOpen) }
 
     if (candidates.isNotEmpty()) {
+        // The chip takes only what the Close, menu and toggle buttons leave; it never pushes them out (#4303).
+        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
         AssistChip(
             onClick = { chooserOpen = true },
-            label = { Text(selectedAbbreviations) },
+            label = { FittedAbbreviations(selectedAbbreviations) },
             leadingIcon = {
                 Icon(
                     Icons.Filled.Translate,
@@ -111,6 +120,7 @@ fun BibleResultsActions(
                 .padding(end = 4.dp)
                 .semantics { contentDescription = strings.chooseTranslations },
         )
+        }
     }
     if (scriptureToggleVisible) {
         AbActionIcon(
@@ -137,6 +147,41 @@ fun BibleResultsActions(
             )
         }
     }
+}
+
+/**
+ * [abbreviations] on one line: as many as fit the available width, then "+N" for the rest.
+ * At least the first one is always shown (ellipsized if even that does not fit).
+ */
+@Composable
+private fun FittedAbbreviations(abbreviations: List<String>) {
+    val measurer = rememberTextMeasurer()
+    val style = LocalTextStyle.current
+    val density = LocalDensity.current
+    BoxWithConstraints {
+        // The label's constraints already exclude the chip's icon and padding; keep a hair of slack for rounding.
+        val available = (maxWidth - 2.dp).coerceAtLeast(0.dp)
+        val text = fitAbbreviations(abbreviations) { candidate ->
+            with(density) { measurer.measure(candidate, style, maxLines = 1).size.width.toDp() } <= available
+        }
+        Text(text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+/**
+ * The longest "A, B, C +N" prefix of [abbreviations] that [fits]. When not even "A +N" fits, only the number of
+ * translations (the chip's translate icon says what it counts); a lone abbreviation is always shown whole.
+ * Empty input gives "".
+ */
+fun fitAbbreviations(abbreviations: List<String>, fits: (String) -> Boolean): String {
+    if (abbreviations.isEmpty()) return ""
+    if (abbreviations.size == 1) return abbreviations.first()
+    for (shown in abbreviations.size downTo 1) {
+        val label = abbreviations.take(shown).joinToString(", ") +
+            if (shown < abbreviations.size) " +${abbreviations.size - shown}" else ""
+        if (fits(label)) return label
+    }
+    return abbreviations.size.toString()
 }
 
 @Composable
