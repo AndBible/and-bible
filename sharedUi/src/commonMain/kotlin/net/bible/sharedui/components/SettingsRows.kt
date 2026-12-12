@@ -389,7 +389,9 @@ fun AbSliderRow(
         Slider(
             value = dragValue,
             onValueChange = {
-                dragValue = snapSliderValue(it, step, valueRange).toFloat()
+                // step <= 1 keeps the continuous thumb (behaviour-neutral for sliders that never
+                // asked for snapping); only the committed/previewed value is rounded below.
+                dragValue = if (step > 1) snapSliderValue(it, step, valueRange).toFloat() else it
                 onPreviewValueChange?.invoke(dragValue.roundToInt())
             },
             valueRange = valueRange,
@@ -405,6 +407,15 @@ fun AbSliderRow(
  * Snaps a raw slider position to the nearest multiple of [step] (measured from 0) inside [range].
  * Only drag positions are snapped: a persisted value that is not a multiple (e.g. 103) is shown
  * as is until the user moves the thumb, so stored values stay compatible.
+ *
+ * Rules, all deliberate:
+ * - Ties round up (Kotlin `roundToInt`, half toward +infinity): with step 5, 102.5 → 105.
+ * - The range end is always reachable: a snapped value above the end is clamped to the end, so
+ *   with range 0..303 and step 5, 303 → 303 (not 305).
+ * - Multiples are measured from 0, not from the range start. The lowest reachable value is
+ *   `max(start, round(start / step) * step)`: with range 3..103 and step 5 that is 5, not 3.
+ * - [step] <= 1 means plain rounding (no multiples): callers that do not want snapping pass 1 and
+ *   AbSliderRow then keeps the continuous thumb.
  */
 fun snapSliderValue(raw: Float, step: Int, range: ClosedFloatingPointRange<Float>): Int {
     val clamped = raw.coerceIn(range.start, range.endInclusive)
