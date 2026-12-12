@@ -1331,11 +1331,12 @@ class CloudSyncWatermarkTest {
      * #4294 review: a folder left out of the folder list of the pass that ends a hold (file-tree stores deliver folders
      * late) must keep its patches uploaded during the hold. With one watermark for all folders they fell below it for
      * good; each folder's own watermark moves only when that folder is listed, so the next pass finds them.
-     * This device's own folder is not listed in full when the hold ends.
+     * This device's own folder is not listed in full when the hold ends. The fixture stores no folder owner (a join from
+     * before #4298): the listed name decides, so the own folder carries this install's name.
      */
     @Test fun folderLeftOutOfTheHoldEndingPassKeepsItsPatches() = withFixture { f ->
         f.adapter.files = emptyList()
-        val own = CloudFile("device-folder", "own-device", 0L, 1L, "sync-folder")
+        val own = CloudFile("device-folder", f.cloud.syncDeviceName, 0L, 1L, "sync-folder")
         f.adapter.folders += own
         f.holdOnOtherDevice()
         f.adapter.files += CloudFile("remote-folder-1", "1.${f.db.version()}.sqlite3.gz", 1L, System.currentTimeMillis(), "remote-folder")
@@ -1354,6 +1355,19 @@ class CloudSyncWatermarkTest {
         f.cloud.synchronize()
 
         assertEquals(1L, f.db.dao.lastPatchNum("remote-device"))
+    }
+
+    /**
+     * #4294 + #4298: the stored device folder of a copied database (a join from before #4298, the listed folder named
+     * after another install) is that install's, not this one's: the pass that ends a hold lists it in full like any other.
+     */
+    @Test fun carriedFolderOfAnotherInstallIsListedInFullWhenTheHoldEnds() = withFixture { f ->
+        f.adapter.files = emptyList()
+        f.adapter.folders += CloudFile("device-folder", "original-install", 0L, 1L, "sync-folder")
+        f.holdOnOtherDevice()
+        f.adapter.listings.clear()
+        f.closeHeldGap(f.cloud)
+        assertTrue(f.adapter.listings.any { "device-folder" in it.first && it.second == null }, "carried folder listed in full: ${f.adapter.listings}")
     }
 
     /**

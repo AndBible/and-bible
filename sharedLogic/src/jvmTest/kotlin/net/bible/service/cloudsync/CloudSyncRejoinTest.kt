@@ -917,7 +917,9 @@ class CloudSyncRejoinTest {
         f.db.dao.setConfig(SYNC_DEVICE_FOLDER_FILE_ID_KEY, deviceFolder.id)
         f.db.dao.setConfig(SYNC_NAMESPACE_KEY, f.cloud.namespace)
         (1L..3L).forEach { f.db.dao.addStatus(SyncStatus(original, it, 1L, 1L)) }
-        f.db.dao.setConfig(LAST_PATCH_WRITTEN_KEY, System.currentTimeMillis())
+        // Earlier than the edits below: a log entry stamped in the same millisecond (SQLite's clock) is not "newer", and
+        // uploadAs would find nothing to put in a patch.
+        f.db.dao.setConfig(LAST_PATCH_WRITTEN_KEY, System.currentTimeMillis() - 1000)
         f.db.dao.setConfig(LAST_SYNCHRONIZED_KEY, System.currentTimeMillis() - 1000)
         f.env.deviceIdentifier = "device-y" // the copy; no local edit follows
         f.cloud.forgetDeviceFolderChecksForTest()
