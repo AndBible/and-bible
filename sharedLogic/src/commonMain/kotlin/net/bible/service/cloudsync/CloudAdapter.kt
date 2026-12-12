@@ -58,6 +58,14 @@ interface CloudAdapter : CloudFileStore {
     val listingClockOffsetMs: Long get() = 0L
 
     /**
+     * [file]'s time in the clock [listPatchFolders] filters by, as the server listed it: no conversion with
+     * [listingClockOffsetMs], whose readings can disagree between responses. CloudSync stores its listing-clock
+     * watermarks from it. The default is [CloudFile.createdTime] (Google Drive: the server's; Nextcloud: the uploader's
+     * clock, which its listing filters by; its [CloudFile.serverModifiedTime] is another clock).
+     */
+    fun listingClockTime(file: CloudFile): Long = file.createdTime
+
+    /**
      * Lists the patch files of several device folders, each from its own lower bound. A folder whose
      * [PatchFolderQuery.unchangedToken] the adapter recognises as unchanged may be answered with no files (nothing new
      * there). Every listing request holds one of [slots] while it runs (a caller shares them between concurrent calls

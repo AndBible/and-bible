@@ -1899,6 +1899,8 @@ class CloudSyncWatermarkTest {
     private class DavServer(private val patch: () -> ByteArray) {
         @Volatile var nowMs = 0L
         @Volatile var failGets = false
+        /** Added to the `Date` header of the sync folder's listing: a proxy or node whose clock differs. */
+        @Volatile var syncFolderDateSkewMs = 0L
         /** Device folder name to its files (name to mtime millis). */
         val folders = java.util.concurrent.ConcurrentHashMap<String, java.util.concurrent.ConcurrentHashMap<String, Long>>()
         private val folderMtimes = java.util.concurrent.ConcurrentHashMap<String, Long>()
@@ -1930,7 +1932,7 @@ class CloudSyncWatermarkTest {
 
         val engine = io.ktor.client.engine.mock.MockEngine { request ->
             val path = request.url.encodedPath.trimEnd('/')
-            val dateHeader = io.ktor.http.HttpHeaders.Date to listOf(date(nowMs))
+            val dateHeader = io.ktor.http.HttpHeaders.Date to listOf(date(nowMs + if (path == "/dav/sync") syncFolderDateSkewMs else 0L))
             if (request.method.value == "GET") {
                 requests += "GET $path"
                 return@MockEngine if (failGets) respond("oops", io.ktor.http.HttpStatusCode.InternalServerError, io.ktor.http.headersOf(dateHeader))
@@ -2049,6 +2051,28 @@ class CloudSyncWatermarkTest {
         server.nowMs = device
         cloud.synchronize()
         assertEquals(2L, f.db.dao.lastPatchNum("remote-device"), "requests: ${server.requests}")
+    }
+
+    /**
+     * #4299 follow-up review F2: the watermark in the listing's clock is the server's own file time, not one converted to
+     * this device's clock with one response's offset and back with another's. Here the folder list comes from a node whose
+     * clock is an hour ahead (its `Date` sets the pass's offset) and the folder's listing from one in step: converted
+     * twice, the watermark was stored an hour past the file.
+     */
+    @Test fun listingWatermarkIsTheServersFileTimeWhateverTheOffsetsOfTheResponses() = withFixture { f ->
+        val version = f.db.version()
+        val server = DavServer { f.patchBytes() }
+        val t = 1_790_000_000_000L
+        val device = t
+        server.nowMs = t - 5 * 60_000L
+        server.upload("remote-device", "1.$version.sqlite3.gz")
+        val mtime = server.mtime("remote-device")
+        server.nowMs = t
+        server.syncFolderDateSkewMs = 60 * 60_000L
+        val cloud = f.onWebDav(server) { device }
+        cloud.synchronize()
+        assertEquals(1L, f.db.dao.lastPatchNum("remote-device"), "sanity: the first patch applies")
+        assertEquals(mtime, parsePatchWatermarks(checkNotNull(f.db.dao.getString(PATCH_WATERMARKS_KEY)))["sync/remote-device"])
     }
 
     /**

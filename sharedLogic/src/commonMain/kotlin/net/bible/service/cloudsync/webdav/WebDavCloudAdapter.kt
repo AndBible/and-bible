@@ -67,6 +67,13 @@ class WebDavCloudAdapter(
     /** Every time this adapter hands out is converted from the server's clock with this offset. */
     override val listingClockOffsetMs: Long get() = _client?.serverClockOffsetMs ?: 0L
 
+    /**
+     * The server's own `getlastmodified`, as listed. A file without one (a server that reports only a creation date)
+     * falls back to [CloudFile.createdTime] converted back with the current offset: the bound never leaves such a file
+     * out (see [listPatchFolders]), and a server without modification times gives no folder mtime to skip by either.
+     */
+    override fun listingClockTime(file: CloudFile): Long = file.serverModifiedTime ?: (file.createdTime + listingClockOffsetMs)
+
     override suspend fun signIn(): Boolean = withContext(Dispatchers.IO) { signInLoop() }
 
     private suspend fun signInLoop(): Boolean {

@@ -1876,19 +1876,24 @@ class CloudSync(
         // token after this pass (null: the stored ones stay). [fullListings]: when each folder was last listed in full
         // (null: the stored times stay).
         suspend fun commitListing(
-            gaps: List<PatchGap>, moved: Map<String, Long> = emptyMap(), tokens: Map<String, String>? = null,
+            gaps: List<PatchGap>, moved: Map<String, List<CloudFile>> = emptyMap(), tokens: Map<String, String>? = null,
             fullListings: Map<String, Long>? = null,
         ) {
             dbDef.dao.removeConfig(LEGACY_PATCH_WATERMARKS_KEY)
             // A folder keeps its stored watermarks when they are trusted and its watermark did not move.
             val kept = watermarks.keys
-            val deviceMoved = moved.mapValues { minOf(it.value, synchronizedAt) }
+            val deviceMoved = moved.mapValues { (_, files) -> minOf(files.maxOf { it.createdTime }, synchronizedAt) }
+            // In the listing's clock: the adapter's own file times, never converted to this device's clock with one
+            // response's offset and back with another's (a response without a `Date` header, load-balanced nodes, a
+            // proxy whose clock differs from the origin's could store it past the file). The offset only places the cap.
+            val listingMoved = moved.mapValues { (_, files) ->
+                minOf(files.maxOf { adapter.listingClockTime(it) }, synchronizedAt + listingClockOffset)
+            }
             dbDef.dao.setConfig(listOfNotNull(
                 SyncConfiguration(PATCH_GAP_DEVICES_KEY, stringValue = gaps.map { it.deviceFolder }.distinct().joinToString("\n")),
                 SyncConfiguration(PATCH_WATERMARKS_KEY, stringValue = formatPatchWatermarks(
-                    // The cap also bounds the offset's drift within the pass (each response's Date header updates it): a
-                    // device clock that jumps forward mid-pass cannot store a watermark later than the pass start.
-                    storedListingWatermarks.orEmpty().filterKeys { it in kept } + deviceMoved.mapValues { it.value + listingClockOffset })),
+                    // The cap: a watermark is stored no later than the pass start (an uploader's clock ahead).
+                    storedListingWatermarks.orEmpty().filterKeys { it in kept } + listingMoved)),
                 SyncConfiguration(PATCH_DEVICE_WATERMARKS_KEY, stringValue = formatPatchWatermarks(
                     storedDeviceWatermarks.filterKeys { it in kept } + deviceMoved)),
                 tokens?.let { SyncConfiguration(PATCH_LISTING_TOKENS_KEY, stringValue = formatPatchListingTokens(it)) },
@@ -2103,8 +2108,7 @@ class CloudSync(
             // this device's clock nor another uploader's skew against it can hide a later patch of that folder: its
             // device stamps it at or after its own earlier ones. A folder that listed nothing keeps its watermark.
             // Each listed folder's token is the one this pass got (none: the folder is listed next time).
-            commitListing(emptyList(), moved = patchResults.filter { it.parentId in listedIds }
-                .groupBy { it.parentId }.mapValues { (_, files) -> files.maxOf { it.createdTime } },
+            commitListing(emptyList(), moved = patchResults.filter { it.parentId in listedIds }.groupBy { it.parentId },
                 tokens = (if (trusted) storedTokens - untrusted else emptyMap()) - listedIds + passTokens,
                 // A folder missing from this folder list keeps its time, as it keeps its watermark.
                 fullListings = fullListedAt + queriedInFull.associateWith { synchronizedAt })
