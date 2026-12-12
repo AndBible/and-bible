@@ -5,6 +5,8 @@ import com.nhaarman.mockitokotlin2.mock
 import org.crosswire.jsword.book.Book
 import org.crosswire.jsword.book.BookCategory
 import org.crosswire.jsword.book.BookMetaData
+import org.crosswire.jsword.book.sword.SwordBookMetaData
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -29,5 +31,16 @@ class AcceptableBookTypeFilterTest {
         version++
         assertTrue(filter.test(book))
         assertFalse(filter.test(addon("0", BookCategory.BIBLE)))
+    }
+
+    /** Issue #34: `Category=Images` modules (Lineage, DoreWoodcuts, DoreWoodcutsCom) pass the filter as their driver's category. */
+    @Test fun imagesCategoryModulesAreAcceptedAsTheirDriversCategory() {
+        for ((driver, expected) in listOf("RawGenBook" to BookCategory.GENERAL_BOOK, "RawCom" to BookCategory.COMMENTARY)) {
+            val conf = "[Pictures]\nDataPath=./modules/x/pictures/\nModDrv=$driver\nFeature=Images\nCategory=Images\nSourceType=ThML\nDescription=Pictures"
+            val metadata = SwordBookMetaData(conf.encodeToByteArray(), "pictures.conf")
+            val book = mock<Book> { on { bookCategory } doReturn metadata.bookCategory }
+            assertEquals(driver, expected, book.bookCategory)
+            assertTrue(driver, AcceptableBookTypeFilter().test(book))
+        }
     }
 }
