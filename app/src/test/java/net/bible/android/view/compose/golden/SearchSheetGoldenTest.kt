@@ -167,7 +167,7 @@ class SearchSheetGoldenTest {
         content = sheet(notice = strings.searchResultsTruncated),
     )
 
-    // #4303: many selected translations: the chip shortens to "A, B +N"; count, menu and Close stay on screen.
+    // #4303: many selected translations: at 320dp the chip has no room even for "A +N" and shows the bare count ("12"); count, menu and Close stay on screen.
     @Test fun resultsManyTranslations() = captureMatrix(
         "SearchSheet", "resultsManyTranslations", heightDp = 400,
         content = sheet(
