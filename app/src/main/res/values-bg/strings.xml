@@ -95,6 +95,13 @@
   <string name="do_in_background">Продължи на заден план</string>
   <string name="rebuild_index_button">Преизгради</string>
   <string name="creating_index_for">Създаване на индекс за %s…</string>
+  <!--Progress texts of JSword jobs (installing and downloading documents)-->
+  <string name="installing_book">Инсталиране на книга: %s</string>
+  <string name="downloading_job">Изтегляне: %s</string>
+  <string name="downloading_files">Изтегляне на файлове</string>
+  <string name="install_initializing">Инициализиране</string>
+  <string name="install_copying_config">Копиране на конфигурационния файл</string>
+  <string name="progress_done">Готово</string>
   <!--X results in module Y-->
   <string name="search_with_results2">%1$s резултата в %2$s</string>
   <!--Tasks-->
@@ -303,6 +310,14 @@
   <string name="global_text_options_link">Глобални текстови опции</string>
   <string name="global_text_options_link_summary">Редактирай настройките за показване на текст по подразбиране за всички работни пространства</string>
   <string name="text_options_inherited_workspace">Работно пространство</string>
+  <!--Text options of a workspace: the current window keeps its own value of this setting, so a change here does not show in it-->
+  <string name="text_options_window_override_chip">Собствена стойност в този прозорец</string>
+  <!--Confirm dialog lead (opened by tapping the "own value in this window" chip); %s is the setting's name-->
+  <string name="text_options_window_override_confirm">Да се използва ли „%s“ на работното пространство в този прозорец?</string>
+  <string name="text_options_window_override_confirm_detail">Собствената стойност на прозореца се премахва.</string>
+  <string name="text_options_window_override_note">Текущият прозорец има собствена настройка за това, затова промените, направени тук, не се виждат в него.</string>
+  <!--Button: drop the current window's own value so it follows the workspace setting-->
+  <string name="text_options_use_in_window">Използвай и за този прозорец</string>
   <string name="text_options_inherited_global">Глобално</string>
   <string name="prefs_font_and_colors_title">Шрифт и цветове</string>
   <string name="prefs_text_layout_title">Оформление на текст</string>
@@ -1332,6 +1347,7 @@
   <!--MyBible/MySword module support-->
   <string name="sqlite_cant_read">Файлът не може да бъде прочетен</string>
   <string name="sqlite_invalid_file">Невалиден файл на модул или невалидно име на файл: %s</string>
+  <string name="module_open_failed">Модулът не може да се отвори: %s</string>
   <string name="sqlite_cant_write">Файлът не може да бъде записан (или презаписан)</string>
   <string name="install_failed_reason">Инсталирането на модула не бе успешно поради следната причина: %s.</string>
   <string name="no_file_manager">Не е намерено приложение за избор на файл. Моля, инсталирайте файлов мениджър и опитайте отново.</string>
@@ -2308,6 +2324,21 @@
   <string name="cloud_join_replace">Замяна и синхронизиране</string>
   <string name="sign_in_failed_lead">Не можа да се влезе в услугата за синхронизиране.</string>
   <string name="sync_too_old_lead">Това приложение е твърде старо, за да синхронизира %s.</string>
+  <string name="sync_patch_gap">Синхронизирането на „%s“ е спряно: на сървъра липсват промени от друго устройство. Входящите промени от всички ваши устройства са спрени, докато липсващите промени пристигнат или ги пропуснете; промените от това устройство все още се качват. За да ги пропуснете, отворете настройките за синхронизиране.</string>
+  <string name="sync_upload_refused_report">Промените ви в „%s“ не можаха да бъдат качени при няколко последователни синхронизирания: сървърът отказва новия файл. Промените от другите ви устройства все още пристигат. Моля, съобщете за този проблем на разработчиците.</string>
+  <string name="sync_merge_patch_gap">„%s“ не можа да бъде слято: на сървъра липсват промени от друго устройство. Данните на това устройство са непроменени, а синхронизирането му е изключено. Включете отново синхронизирането, за да слеете без липсващите промени, или вместо това копирайте данните от облака, което замества собствените данни на това устройство.</string>
+  <string name="sync_merge_skip_gap_lead">Да се пропуснат ли липсващите промени и да се слее ли „%s“?</string>
+  <string name="sync_merge_skip_gap_detail">На сървъра липсват промени от друго устройство. Пропуснатите промени никога не пристигат на това устройство, а по-късни промени, които зависят от тях, може да бъдат отхвърлени. Ако отмените, данните на това устройство остават непроменени, а синхронизирането му е изключено; все още можете вместо това да копирате данните от облака, което замества собствените данни на това устройство.</string>
+  <string name="sync_merge_skip_gap">Пропусни и слей</string>
+  <string name="sync_fetch_skip_gap_lead">В „%s“ липсват промени. Да се пропуснат ли?</string>
+  <string name="sync_fetch_skip_gap_detail">Данните от облака бяха копирани, но на сървъра липсват промени от друго устройство, затова по-новите промени от всички ваши устройства са временно спрени, докато пристигнат. Пропуснатите промени никога не пристигат на това устройство, а по-късни промени, които зависят от тях, може да бъдат отхвърлени. Можете и да изчакате, и да ги пропуснете по-късно от настройките за синхронизиране.</string>
+  <string name="sync_skip_gap_not_now">Не сега</string>
+  <string name="sync_patch_gap_row_title">Липсващи промени: %s</string>
+  <string name="sync_patch_gap_row_summary">На сървъра липсват промени от друго устройство, затова входящите промени от всички ваши устройства са спрени. Докоснете, за да пропуснете липсващите промени на това устройство.</string>
+  <string name="sync_skip_gap_lead">Да се пропуснат ли липсващите промени в „%s“?</string>
+  <string name="sync_skip_gap_detail">Липсващите промени от онова устройство никога няма да пристигнат на това устройство, а по-късни промени, които зависят от тях, може да бъдат отхвърлени. Това засяга само това устройство: всяко от другите ви устройства трябва да реши само за себе си.</string>
+  <string name="sync_skip_gap_confirm">Пропусни</string>
+  <string name="sync_skip_gap_changed">Нищо не беше пропуснато в „%s“: липсващите промени вече не са онези, които ви бяха показани, или не можаха да бъдат изброени всички. Ако все още липсват промени, докоснете ги отново.</string>
   <string name="sync_too_old_detail">Данните в облака използват по-нова версия от поддържаната от това приложение. Синхронизирането им е изключено засега; обновете приложението, за да го включите отново.</string>
   <string name="backup_replace_lead">Да се заменят ли вашите %s с резервното копие?</string>
   <string name="backup_replace_detail">Това, което е сега на това устройство, се презаписва и не може да бъде възстановено.</string>

@@ -95,6 +95,13 @@
   <string name="do_in_background">バックグラウンドで続行</string>
   <string name="rebuild_index_button">再構築</string>
   <string name="creating_index_for">%s のインデックスを作成中…</string>
+  <!--Progress texts of JSword jobs (installing and downloading documents)-->
+  <string name="installing_book">書籍をインストールしています: %s</string>
+  <string name="downloading_job">ダウンロード中: %s</string>
+  <string name="downloading_files">ファイルをダウンロードしています</string>
+  <string name="install_initializing">初期化しています</string>
+  <string name="install_copying_config">設定ファイルをコピーしています</string>
+  <string name="progress_done">完了</string>
   <!--X results in module Y-->
   <string name="search_with_results2">%2$s で %1$s 件の結果</string>
   <!--Tasks-->
@@ -301,6 +308,14 @@
   <string name="global_text_options_link">グローバルテキストオプション</string>
   <string name="global_text_options_link_summary">すべてのワークスペースのデフォルトのテキスト表示設定を編集します</string>
   <string name="text_options_inherited_workspace">ワークスペース</string>
+  <!--Text options of a workspace: the current window keeps its own value of this setting, so a change here does not show in it-->
+  <string name="text_options_window_override_chip">このウィンドウ独自の値</string>
+  <!--Confirm dialog lead (opened by tapping the "own value in this window" chip); %s is the setting's name-->
+  <string name="text_options_window_override_confirm">このウィンドウでワークスペースの「%s」を使用しますか？</string>
+  <string name="text_options_window_override_confirm_detail">ウィンドウ独自の値は削除されます。</string>
+  <string name="text_options_window_override_note">現在のウィンドウにはこの項目の独自設定があるため、ここでの変更はそのウィンドウに反映されません。</string>
+  <!--Button: drop the current window's own value so it follows the workspace setting-->
+  <string name="text_options_use_in_window">このウィンドウでも使用する</string>
   <string name="text_options_inherited_global">全体</string>
   <string name="prefs_font_and_colors_title">フォントと色</string>
   <string name="prefs_text_layout_title">テキストレイアウト</string>
@@ -1328,6 +1343,7 @@
   <!--MyBible/MySword module support-->
   <string name="sqlite_cant_read">ファイルを読み込めません</string>
   <string name="sqlite_invalid_file">無効なモジュールファイルまたはファイル名: %s</string>
+  <string name="module_open_failed">モジュールを開けません: %s</string>
   <string name="sqlite_cant_write">ファイルへの書き込みができません</string>
   <string name="install_failed_reason">次の理由によりモジュールのインストールに失敗しました: %s。</string>
   <string name="no_file_manager">ファイルを選択するためのアプリが見つかりませんでした。ファイルマネージャーをインストールしてから、もう一度お試しください。</string>
@@ -2297,6 +2313,21 @@
   <string name="cloud_join_replace">置き換えて同期</string>
   <string name="sign_in_failed_lead">同期サービスにサインインできませんでした。</string>
   <string name="sync_too_old_lead">このアプリは古いため、%sを同期できません。</string>
+  <string name="sync_patch_gap">%s の同期は一時停止中です: 別のデバイスからの変更がサーバー上に見つかりません。見つからない変更が届くか、スキップするまで、すべてのデバイスからの受信変更は一時停止されます。このデバイスでの変更は引き続きアップロードされます。スキップするには、同期設定を開いてください。</string>
+  <string name="sync_upload_refused_report">%s への変更が、連続した複数回の同期でアップロードできませんでした: サーバーが新しいファイルを拒否しています。他のデバイスからの変更は引き続き届きます。この問題を開発者に報告してください。</string>
+  <string name="sync_merge_patch_gap">%s をマージできませんでした: 別のデバイスからの変更がサーバー上に見つかりません。このデバイスのデータは変更されず、同期はオフのままです。見つからない変更なしでマージするには同期を再度オンにするか、代わりにクラウドのデータをコピーしてください (このデバイス自身のデータは置き換えられます)。</string>
+  <string name="sync_merge_skip_gap_lead">見つからない変更をスキップして %s をマージしますか？</string>
+  <string name="sync_merge_skip_gap_detail">別のデバイスからの変更がサーバー上に見つかりません。スキップした変更はこのデバイスには届かず、それに依存する後続の変更も破棄される場合があります。キャンセルすると、このデバイスのデータは変更されず、同期はオフのままです。代わりにクラウドのデータをコピーすることもできます (このデバイス自身のデータは置き換えられます)。</string>
+  <string name="sync_merge_skip_gap">スキップしてマージ</string>
+  <string name="sync_fetch_skip_gap_lead">%s に見つからない変更があります。スキップしますか？</string>
+  <string name="sync_fetch_skip_gap_detail">クラウドのデータをコピーしましたが、別のデバイスからの変更がサーバー上に見つからないため、すべてのデバイスからの新しい変更は届くまで一時停止されます。スキップした変更はこのデバイスには届かず、それに依存する後続の変更も破棄される場合があります。待ってから、後で同期設定でスキップすることもできます。</string>
+  <string name="sync_skip_gap_not_now">今はしない</string>
+  <string name="sync_patch_gap_row_title">見つからない変更: %s</string>
+  <string name="sync_patch_gap_row_summary">別のデバイスからの変更がサーバー上に見つからないため、すべてのデバイスからの受信変更は一時停止されています。タップすると、このデバイスで見つからない変更をスキップします。</string>
+  <string name="sync_skip_gap_lead">「%s」の見つからない変更をスキップしますか？</string>
+  <string name="sync_skip_gap_detail">そのデバイスからの見つからない変更はこのデバイスには届かず、それに依存する後続の変更も破棄される場合があります。これはこのデバイスにのみ影響します。他のデバイスは、それぞれで判断する必要があります。</string>
+  <string name="sync_skip_gap_confirm">スキップ</string>
+  <string name="sync_skip_gap_changed">「%s」では何もスキップされませんでした: 見つからない変更が、表示されたものと異なるか、すべてを一覧表示できませんでした。まだ変更が見つからない場合は、もう一度タップしてください。</string>
   <string name="sync_too_old_detail">クラウドのデータは、このアプリが対応しているより新しいバージョンを使用しています。このデータの同期は現在オフになっています。再びオンにするには、アプリを更新してください。</string>
   <string name="backup_replace_lead">%sをバックアップで置き換えますか？</string>
   <string name="backup_replace_detail">この端末の現在のデータは上書きされ、復元できません。</string>

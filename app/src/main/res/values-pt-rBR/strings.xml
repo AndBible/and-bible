@@ -95,6 +95,13 @@
   <string name="do_in_background">Continuar em segundo plano</string>
   <string name="rebuild_index_button">Reconstruir</string>
   <string name="creating_index_for">Criar índice para %s…</string>
+  <!--Progress texts of JSword jobs (installing and downloading documents)-->
+  <string name="installing_book">Instalando livro: %s</string>
+  <string name="downloading_job">Baixando: %s</string>
+  <string name="downloading_files">Baixando arquivos</string>
+  <string name="install_initializing">Inicializando</string>
+  <string name="install_copying_config">Copiando arquivo de configuração</string>
+  <string name="progress_done">Concluído</string>
   <!--X results in module Y-->
   <string name="search_with_results2">%1$s resultados em %2$s</string>
   <!--Tasks-->
@@ -306,6 +313,14 @@
   <string name="global_text_options_link">Opções globais de texto</string>
   <string name="global_text_options_link_summary">Editar configurações padrão de exibição de texto para todas as áreas de trabalho</string>
   <string name="text_options_inherited_workspace">Área de trabalho</string>
+  <!--Text options of a workspace: the current window keeps its own value of this setting, so a change here does not show in it-->
+  <string name="text_options_window_override_chip">Valor próprio nesta janela</string>
+  <!--Confirm dialog lead (opened by tapping the "own value in this window" chip); %s is the setting's name-->
+  <string name="text_options_window_override_confirm">Usar o valor “%s” da área de trabalho nesta janela?</string>
+  <string name="text_options_window_override_confirm_detail">O valor próprio da janela será removido.</string>
+  <string name="text_options_window_override_note">A janela atual tem uma configuração própria para isto, então as alterações feitas aqui não aparecem nela.</string>
+  <!--Button: drop the current window's own value so it follows the workspace setting-->
+  <string name="text_options_use_in_window">Usar também nesta janela</string>
   <string name="text_options_inherited_global">Global</string>
   <string name="prefs_font_and_colors_title">Fonte &amp; Cores</string>
   <string name="prefs_text_layout_title">Layout de Texto</string>
@@ -1420,6 +1435,7 @@ versão do aplicativo, que sempre exibe a calculadora, mesmo se os dados do apli
   <!--MyBible/MySword module support-->
   <string name="sqlite_cant_read">Não foi possível ler o arquivo</string>
   <string name="sqlite_invalid_file">Arquivo inválido ou nome de arquivo: %s</string>
+  <string name="module_open_failed">Não foi possível abrir o módulo: %s</string>
   <string name="sqlite_cant_write">Não foi possível sobrescrever o arquivo</string>
   <string name="install_failed_reason">Falha na instalação do módulo devido a seguinte razão: %s</string>
   <string name="no_file_manager">Nenhum aplicativo foi encontrado para escolher um arquivo. Instale um gerenciador de arquivos e tente novamente.</string>
@@ -2405,6 +2421,21 @@ versão do aplicativo, que sempre exibe a calculadora, mesmo se os dados do apli
   <string name="cloud_join_replace">Substituir e sincronizar</string>
   <string name="sign_in_failed_lead">Não foi possível entrar no serviço de sincronização.</string>
   <string name="sync_too_old_lead">Este aplicativo é antigo demais para sincronizar %s.</string>
+  <string name="sync_patch_gap">A sincronização de %s está em pausa: faltam no servidor alterações de outro dispositivo. As alterações recebidas de todos os seus dispositivos ficam em pausa até as que faltam chegarem ou você ignorá-las; as alterações deste dispositivo continuam sendo enviadas. Para ignorá-las, abra as configurações de sincronização.</string>
+  <string name="sync_upload_refused_report">Suas alterações em %s não puderam ser enviadas em várias sincronizações seguidas: o servidor recusa o novo arquivo. As alterações dos seus outros dispositivos continuam chegando. Por favor, relate este problema aos desenvolvedores.</string>
+  <string name="sync_merge_patch_gap">Não foi possível mesclar %s: faltam no servidor alterações de outro dispositivo. Os dados deste dispositivo continuam inalterados e a sincronização dele está desativada. Ative a sincronização dele novamente para mesclar sem as alterações que faltam, ou copie os dados da nuvem, o que substitui os dados deste dispositivo.</string>
+  <string name="sync_merge_skip_gap_lead">Ignorar as alterações que faltam e mesclar %s?</string>
+  <string name="sync_merge_skip_gap_detail">Faltam no servidor alterações de outro dispositivo. As alterações ignoradas nunca chegam a este dispositivo, e alterações posteriores que dependem delas podem ser descartadas. Se você cancelar, os dados deste dispositivo permanecem inalterados e a sincronização dele fica desativada; você ainda pode copiar os dados da nuvem, o que substitui os dados deste dispositivo.</string>
+  <string name="sync_merge_skip_gap">Ignorar e mesclar</string>
+  <string name="sync_fetch_skip_gap_lead">Faltam alterações em %s. Ignorá-las?</string>
+  <string name="sync_fetch_skip_gap_detail">Os dados da nuvem foram copiados, mas faltam no servidor alterações de outro dispositivo, então as alterações mais recentes de todos os seus dispositivos ficam em pausa até chegarem. As alterações ignoradas nunca chegam a este dispositivo, e alterações posteriores que dependem delas podem ser descartadas. Você também pode esperar e ignorá-las depois, nas configurações de sincronização.</string>
+  <string name="sync_skip_gap_not_now">Agora não</string>
+  <string name="sync_patch_gap_row_title">Alterações que faltam: %s</string>
+  <string name="sync_patch_gap_row_summary">Faltam no servidor alterações de outro dispositivo, então as alterações recebidas de todos os seus dispositivos estão em pausa. Toque para ignorar as alterações que faltam neste dispositivo.</string>
+  <string name="sync_skip_gap_lead">Ignorar as alterações que faltam em “%s”?</string>
+  <string name="sync_skip_gap_detail">As alterações que faltam desse dispositivo nunca chegarão a este dispositivo, e alterações posteriores que dependem delas podem ser descartadas. Isso afeta apenas este dispositivo: cada um dos seus outros dispositivos deve decidir por si.</string>
+  <string name="sync_skip_gap_confirm">Ignorar</string>
+  <string name="sync_skip_gap_changed">Nada foi ignorado em “%s”: as alterações que faltam já não são as que foram mostradas, ou não puderam ser todas listadas. Se ainda faltarem alterações, toque nelas novamente.</string>
   <string name="sync_too_old_detail">Os dados da nuvem usam uma versão mais nova do que este aplicativo suporta. A sincronização deles está desativada por enquanto; atualize o aplicativo para ativá-la novamente.</string>
   <string name="backup_replace_lead">Substituir seus %s pelo backup?</string>
   <string name="backup_replace_detail">O que está neste dispositivo agora será sobrescrito e não poderá ser recuperado.</string>

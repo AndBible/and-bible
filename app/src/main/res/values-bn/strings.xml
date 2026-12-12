@@ -95,6 +95,13 @@
   <string name="do_in_background">পটভূমিতে চালিয়ে যান</string>
   <string name="rebuild_index_button">পুনরায় তৈরি করুন </string>
   <string name="creating_index_for">সূচক তৈরি করা হচ্ছে%s</string>
+  <!--Progress texts of JSword jobs (installing and downloading documents)-->
+  <string name="installing_book">বই ইনস্টল হচ্ছে: %s</string>
+  <string name="downloading_job">ডাউনলোড হচ্ছে: %s</string>
+  <string name="downloading_files">ফাইল ডাউনলোড হচ্ছে</string>
+  <string name="install_initializing">প্রস্তুত করা হচ্ছে</string>
+  <string name="install_copying_config">কনফিগ ফাইল কপি করা হচ্ছে</string>
+  <string name="progress_done">সম্পন্ন</string>
   <!--X results in module Y-->
   <string name="search_with_results2">%2$s-এ %1$s ফলাফল</string>
   <!--Tasks-->
@@ -304,6 +311,14 @@
   <string name="global_text_options_link">বৈশ্বিক টেক্সট বিকল্প</string>
   <string name="global_text_options_link_summary">সমস্ত ওয়ার্কস্পেসের জন্য ডিফল্ট টেক্সট প্রদর্শন সেটিংস সম্পাদনা করুন</string>
   <string name="text_options_inherited_workspace">ওয়ার্কস্পেস</string>
+  <!--Text options of a workspace: the current window keeps its own value of this setting, so a change here does not show in it-->
+  <string name="text_options_window_override_chip">এই উইন্ডোতে নিজস্ব মান</string>
+  <!--Confirm dialog lead (opened by tapping the "own value in this window" chip); %s is the setting's name-->
+  <string name="text_options_window_override_confirm">এই উইন্ডোতে ওয়ার্কস্পেসের “%s” ব্যবহার করবেন?</string>
+  <string name="text_options_window_override_confirm_detail">উইন্ডোর নিজস্ব মান সরিয়ে ফেলা হবে।</string>
+  <string name="text_options_window_override_note">বর্তমান উইন্ডোর এ বিষয়ে নিজস্ব সেটিং আছে, তাই এখানে করা পরিবর্তন তাতে দেখা যায় না।</string>
+  <!--Button: drop the current window's own value so it follows the workspace setting-->
+  <string name="text_options_use_in_window">এই উইন্ডোতেও ব্যবহার করুন</string>
   <string name="text_options_inherited_global">গ্লোবাল</string>
   <string name="prefs_font_and_colors_title">হরফ ও রং</string>
   <string name="prefs_text_layout_title">টেক্সট লেআউট</string>
@@ -1415,6 +1430,7 @@ Google ড্রাইভ ব্যবহার করার সময়, %sশ
   <!--MyBible/MySword module support-->
   <string name="sqlite_cant_read">ফাইল পড়া যাবে না</string>
   <string name="sqlite_invalid_file">অবৈধ মডিউল ফাইল বা ফাইলের নাম:%s</string>
+  <string name="module_open_failed">মডিউল খোলা যাচ্ছে না: %s</string>
   <string name="sqlite_cant_write">পারবেন না ফাইলটি (ওভাররাইট করুন)</string>
   <string name="install_failed_reason">নিম্নলিখিত কারণে মডিউল ইনস্টল করা ব্যর্থ হয়েছে:%s</string>
   <string name="no_file_manager">ফাইল নির্বাচন করার জন্য কোনো অ্যাপ পাওয়া যায়নি। অনুগ্রহ করে একটি ফাইল ম্যানেজার ইনস্টল করে আবার চেষ্টা করুন।</string>
@@ -2392,6 +2408,21 @@ Google ড্রাইভ ব্যবহার করার সময়, %sশ
   <string name="cloud_join_replace">প্রতিস্থাপন করে সিঙ্ক করুন</string>
   <string name="sign_in_failed_lead">সিঙ্ক পরিষেবায় সাইন ইন করা যায়নি।</string>
   <string name="sync_too_old_lead">%s সিঙ্ক করার জন্য এই অ্যাপটি খুব পুরনো।</string>
+  <string name="sync_patch_gap">%s-এর সিঙ্ক স্থগিত: সার্ভারে অন্য ডিভাইসের পরিবর্তন অনুপস্থিত। অনুপস্থিত পরিবর্তন না আসা বা আপনি সেগুলো এড়িয়ে না যাওয়া পর্যন্ত আপনার সব ডিভাইস থেকে আসা পরিবর্তন স্থগিত থাকবে; এই ডিভাইসে আপনার পরিবর্তন তবুও আপলোড হবে। সেগুলো এড়িয়ে যেতে সিঙ্ক সেটিংস খুলুন।</string>
+  <string name="sync_upload_refused_report">পরপর কয়েকটি সিঙ্কে %s-এ আপনার পরিবর্তন আপলোড করা যায়নি: সার্ভার নতুন ফাইলটি প্রত্যাখ্যান করছে। আপনার অন্য ডিভাইসের পরিবর্তন এখনও আসছে। অনুগ্রহ করে এই সমস্যাটি ডেভেলপারদের জানান।</string>
+  <string name="sync_merge_patch_gap">%s মার্জ করা যায়নি: সার্ভারে অন্য ডিভাইসের পরিবর্তন অনুপস্থিত। এই ডিভাইসের ডেটা অপরিবর্তিত আছে এবং এর সিঙ্ক বন্ধ। অনুপস্থিত পরিবর্তন ছাড়াই মার্জ করতে এর সিঙ্ক আবার চালু করুন, অথবা তার বদলে ক্লাউডের ডেটা কপি করুন, যা এই ডিভাইসের নিজস্ব ডেটা প্রতিস্থাপন করবে।</string>
+  <string name="sync_merge_skip_gap_lead">অনুপস্থিত পরিবর্তন এড়িয়ে গিয়ে %s মার্জ করবেন?</string>
+  <string name="sync_merge_skip_gap_detail">সার্ভারে অন্য ডিভাইসের পরিবর্তন অনুপস্থিত। এড়িয়ে যাওয়া পরিবর্তন এই ডিভাইসে কখনো আসবে না, এবং সেগুলোর উপর নির্ভরশীল পরবর্তী পরিবর্তন বাদ পড়তে পারে। আপনি বাতিল করলে এই ডিভাইসের ডেটা অপরিবর্তিত থাকবে এবং এর সিঙ্ক বন্ধ থাকবে; তার বদলে আপনি এখনও ক্লাউডের ডেটা কপি করতে পারেন, যা এই ডিভাইসের নিজস্ব ডেটা প্রতিস্থাপন করবে।</string>
+  <string name="sync_merge_skip_gap">এড়িয়ে গিয়ে মার্জ করুন</string>
+  <string name="sync_fetch_skip_gap_lead">%s-এ পরিবর্তন অনুপস্থিত। সেগুলো এড়িয়ে যাবেন?</string>
+  <string name="sync_fetch_skip_gap_detail">ক্লাউডের ডেটা কপি করা হয়েছে, কিন্তু সার্ভারে অন্য ডিভাইসের পরিবর্তন অনুপস্থিত, তাই আপনার সব ডিভাইসের নতুন পরিবর্তন সেগুলো না আসা পর্যন্ত স্থগিত আছে। এড়িয়ে যাওয়া পরিবর্তন এই ডিভাইসে কখনো আসবে না, এবং সেগুলোর উপর নির্ভরশীল পরবর্তী পরিবর্তন বাদ পড়তে পারে। আপনি অপেক্ষাও করতে পারেন এবং পরে সিঙ্ক সেটিংসে সেগুলো এড়িয়ে যেতে পারেন।</string>
+  <string name="sync_skip_gap_not_now">এখন নয়</string>
+  <string name="sync_patch_gap_row_title">অনুপস্থিত পরিবর্তন: %s</string>
+  <string name="sync_patch_gap_row_summary">সার্ভারে অন্য ডিভাইসের পরিবর্তন অনুপস্থিত, তাই আপনার সব ডিভাইস থেকে আসা পরিবর্তন স্থগিত আছে। এই ডিভাইসে অনুপস্থিত পরিবর্তন এড়িয়ে যেতে ট্যাপ করুন।</string>
+  <string name="sync_skip_gap_lead">“%s”-এর অনুপস্থিত পরিবর্তন এড়িয়ে যাবেন?</string>
+  <string name="sync_skip_gap_detail">ওই ডিভাইসের অনুপস্থিত পরিবর্তন এই ডিভাইসে কখনো আসবে না, এবং সেগুলোর উপর নির্ভরশীল পরবর্তী পরিবর্তন বাদ পড়তে পারে। এটি শুধু এই ডিভাইসকে প্রভাবিত করে: আপনার অন্য প্রতিটি ডিভাইসকে নিজে সিদ্ধান্ত নিতে হবে।</string>
+  <string name="sync_skip_gap_confirm">এড়িয়ে যান</string>
+  <string name="sync_skip_gap_changed">“%s”-এ কিছুই এড়িয়ে যাওয়া হয়নি: অনুপস্থিত পরিবর্তনগুলো আর আপনাকে দেখানো পরিবর্তনগুলো নেই, অথবা সবগুলো তালিকাভুক্ত করা যায়নি। এখনও পরিবর্তন অনুপস্থিত থাকলে সেগুলোতে আবার ট্যাপ করুন।</string>
   <string name="sync_too_old_detail">ক্লাউডের ডেটা এমন একটি নতুন সংস্করণ ব্যবহার করে যা এই অ্যাপ সমর্থন করে না। এর সিঙ্ক আপাতত বন্ধ করা হয়েছে; আবার চালু করতে অ্যাপ আপডেট করুন।</string>
   <string name="backup_replace_lead">আপনার %s ব্যাকআপ দিয়ে প্রতিস্থাপন করবেন?</string>
   <string name="backup_replace_detail">এই ডিভাইসে এখন যা আছে তা ওভাররাইট হবে এবং পুনরুদ্ধার করা যাবে না।</string>

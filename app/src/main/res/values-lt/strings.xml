@@ -95,6 +95,13 @@
   <string name="do_in_background">Tęsti fone</string>
   <string name="rebuild_index_button">Perkurti</string>
   <string name="creating_index_for">Kuriamas %s indeksas…</string>
+  <!--Progress texts of JSword jobs (installing and downloading documents)-->
+  <string name="installing_book">Diegiama knyga: %s</string>
+  <string name="downloading_job">Atsisiunčiama: %s</string>
+  <string name="downloading_files">Atsisiunčiami failai</string>
+  <string name="install_initializing">Inicijuojama</string>
+  <string name="install_copying_config">Kopijuojamas konfigūracijos failas</string>
+  <string name="progress_done">Atlikta</string>
   <!--X results in module Y-->
   <string name="search_with_results2">Rezultatų (%1$s): %2$s</string>
   <!--Tasks-->
@@ -307,6 +314,14 @@
   <string name="global_text_options_link">Globalios teksto parinktys</string>
   <string name="global_text_options_link_summary">Redaguoti numatytuosius teksto rodymo nustatymus visoms darbo sritims</string>
   <string name="text_options_inherited_workspace">Darbo sritis</string>
+  <!--Text options of a workspace: the current window keeps its own value of this setting, so a change here does not show in it-->
+  <string name="text_options_window_override_chip">Atskira reikšmė šiame lange</string>
+  <!--Confirm dialog lead (opened by tapping the "own value in this window" chip); %s is the setting's name-->
+  <string name="text_options_window_override_confirm">Naudoti darbo srities reikšmę „%s“ šiame lange?</string>
+  <string name="text_options_window_override_confirm_detail">Lango atskira reikšmė bus pašalinta.</string>
+  <string name="text_options_window_override_note">Dabartinis langas turi savo šio nustatymo reikšmę, todėl čia atlikti pakeitimai jame nerodomi.</string>
+  <!--Button: drop the current window's own value so it follows the workspace setting-->
+  <string name="text_options_use_in_window">Naudoti ir šiame lange</string>
   <string name="text_options_inherited_global">Visuotinis</string>
   <string name="prefs_font_and_colors_title">Šriftas ir spalvos</string>
   <string name="prefs_text_layout_title">Teksto išdėstymas</string>
@@ -1453,6 +1468,7 @@ Paspauskite ir palaikykite klausymo mygtuką, kad greitai pasiektumėte klausymo
   <!--MyBible/MySword module support-->
   <string name="sqlite_cant_read">Nepavyksta perskaityti failo</string>
   <string name="sqlite_invalid_file">Neteisingas modulio failas ar failo pavadinimas: %s</string>
+  <string name="module_open_failed">Nepavyksta atidaryti modulio: %s</string>
   <string name="sqlite_cant_write">Nepavyksta (per)rašyti failo</string>
   <string name="install_failed_reason">Nepavyko įdiegti modulio dėl šios priežasties: %s.</string>
   <string name="no_file_manager">Nerasta programėlė failui pasirinkti. Įdiekite failų tvarkyklę ir bandykite dar kartą.</string>
@@ -2445,6 +2461,21 @@ Paspauskite ir palaikykite klausymo mygtuką, kad greitai pasiektumėte klausymo
   <string name="cloud_join_replace">Pakeisti ir sinchronizuoti</string>
   <string name="sign_in_failed_lead">Nepavyko prisijungti prie sinchronizavimo paslaugos.</string>
   <string name="sync_too_old_lead">Ši programa per sena, kad sinchronizuotų %s.</string>
+  <string name="sync_patch_gap">%s sinchronizavimas pristabdytas: serveryje trūksta kito įrenginio pakeitimų. Gaunami pakeitimai iš visų jūsų įrenginių pristabdyti, kol atkeliaus trūkstami pakeitimai arba juos praleisite; šio įrenginio pakeitimai vis dar įkeliami. Norėdami juos praleisti, atidarykite sinchronizavimo nustatymus.</string>
+  <string name="sync_upload_refused_report">Jūsų pakeitimų (%s) nepavyko įkelti per kelis sinchronizavimus iš eilės: serveris atmeta naują failą. Kitų jūsų įrenginių pakeitimai vis dar gaunami. Prašome pranešti apie šią problemą kūrėjams.</string>
+  <string name="sync_merge_patch_gap">Nepavyko sujungti %s: serveryje trūksta kito įrenginio pakeitimų. Šio įrenginio duomenys nepakito, o jo sinchronizavimas išjungtas. Vėl įjunkite jo sinchronizavimą, kad sujungtumėte be trūkstamų pakeitimų, arba vietoj to nukopijuokite debesies duomenis, kurie pakeis šio įrenginio duomenis.</string>
+  <string name="sync_merge_skip_gap_lead">Praleisti trūkstamus pakeitimus ir sujungti %s?</string>
+  <string name="sync_merge_skip_gap_detail">Serveryje trūksta kito įrenginio pakeitimų. Praleisti pakeitimai niekada nepasieks šio įrenginio, o vėlesni nuo jų priklausantys pakeitimai gali būti atmesti. Jei atsisakysite, šio įrenginio duomenys išliks nepakeisti, o jo sinchronizavimas liks išjungtas; vis tiek galėsite vietoj to nukopijuoti debesies duomenis, kurie pakeis šio įrenginio duomenis.</string>
+  <string name="sync_merge_skip_gap">Praleisti ir sujungti</string>
+  <string name="sync_fetch_skip_gap_lead">Trūksta pakeitimų: %s. Praleisti juos?</string>
+  <string name="sync_fetch_skip_gap_detail">Debesies duomenys nukopijuoti, bet serveryje trūksta kito įrenginio pakeitimų, todėl naujesni pakeitimai iš visų jūsų įrenginių pristabdyti, kol jie atkeliaus. Praleisti pakeitimai niekada nepasieks šio įrenginio, o vėlesni nuo jų priklausantys pakeitimai gali būti atmesti. Taip pat galite palaukti ir praleisti juos vėliau sinchronizavimo nustatymuose.</string>
+  <string name="sync_skip_gap_not_now">Ne dabar</string>
+  <string name="sync_patch_gap_row_title">Trūkstami pakeitimai: %s</string>
+  <string name="sync_patch_gap_row_summary">Serveryje trūksta kito įrenginio pakeitimų, todėl gaunami pakeitimai iš visų jūsų įrenginių pristabdyti. Palieskite, kad praleistumėte trūkstamus pakeitimus šiame įrenginyje.</string>
+  <string name="sync_skip_gap_lead">Praleisti trūkstamus pakeitimus „%s“?</string>
+  <string name="sync_skip_gap_detail">Trūkstami to įrenginio pakeitimai niekada nepasieks šio įrenginio, o vėlesni nuo jų priklausantys pakeitimai gali būti atmesti. Tai paveikia tik šį įrenginį: kiekvienas kitas jūsų įrenginys turi nuspręsti pats.</string>
+  <string name="sync_skip_gap_confirm">Praleisti</string>
+  <string name="sync_skip_gap_changed">„%s“ niekas nepraleista: trūkstami pakeitimai nebėra tie, kurie jums buvo parodyti, arba jų nepavyko visų išvardyti. Jei pakeitimų vis dar trūksta, palieskite juos dar kartą.</string>
   <string name="sync_too_old_detail">Debesies duomenys naudoja naujesnę versiją, nei palaiko ši programa. Jų sinchronizavimas kol kas išjungtas; atnaujinkite programą, kad vėl jį įjungtumėte.</string>
   <string name="backup_replace_lead">Pakeisti jūsų %s atsargine kopija?</string>
   <string name="backup_replace_detail">Tai, kas dabar yra šiame įrenginyje, bus perrašyta ir jos atkurti nebus galima.</string>

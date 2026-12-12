@@ -95,6 +95,13 @@
   <string name="do_in_background">Im Hintergrund fertigstellen</string>
   <string name="rebuild_index_button">Erneut aufbauen</string>
   <string name="creating_index_for">Der Index für %s wird erstellt...</string>
+  <!--Progress texts of JSword jobs (installing and downloading documents)-->
+  <string name="installing_book">Buch wird installiert: %s</string>
+  <string name="downloading_job">Herunterladen: %s</string>
+  <string name="downloading_files">Dateien werden heruntergeladen</string>
+  <string name="install_initializing">Wird initialisiert</string>
+  <string name="install_copying_config">Konfigurationsdatei wird kopiert</string>
+  <string name="progress_done">Fertig</string>
   <!--X results in module Y-->
   <string name="search_with_results2">%1$s Ergebnisse in %2$s</string>
   <!--Tasks-->
@@ -303,6 +310,14 @@
   <string name="global_text_options_link">Globale Textoptionen</string>
   <string name="global_text_options_link_summary">Standard-Textanzeigeeinstellungen für alle Arbeitsbereiche bearbeiten</string>
   <string name="text_options_inherited_workspace">Arbeitsbereich</string>
+  <!--Text options of a workspace: the current window keeps its own value of this setting, so a change here does not show in it-->
+  <string name="text_options_window_override_chip">Eigener Wert in diesem Fenster</string>
+  <!--Confirm dialog lead (opened by tapping the "own value in this window" chip); %s is the setting's name-->
+  <string name="text_options_window_override_confirm">„%s“ des Arbeitsbereichs in diesem Fenster verwenden?</string>
+  <string name="text_options_window_override_confirm_detail">Der eigene Wert des Fensters wird entfernt.</string>
+  <string name="text_options_window_override_note">Das aktuelle Fenster hat dafür eine eigene Einstellung, daher wirken sich hier vorgenommene Änderungen nicht darauf aus.</string>
+  <!--Button: drop the current window's own value so it follows the workspace setting-->
+  <string name="text_options_use_in_window">Auch für dieses Fenster verwenden</string>
   <string name="text_options_inherited_global">Global</string>
   <string name="prefs_font_and_colors_title">Schrift &amp; Farben</string>
   <string name="prefs_text_layout_title">Textlayout</string>
@@ -1389,6 +1404,7 @@ Wenn Google Drive verwendet wird, hat %s nur Zugriff auf Dateien der Anwendung, 
   <!--MyBible/MySword module support-->
   <string name="sqlite_cant_read">Datei kann nicht gelesen werden</string>
   <string name="sqlite_invalid_file">Ungültige Moduldatei oder Dateiname: %s</string>
+  <string name="module_open_failed">Modul kann nicht geöffnet werden: %s</string>
   <string name="sqlite_cant_write">Datei konnte nicht überschrieben werden</string>
   <string name="install_failed_reason">Die Modulinstallation ist aus folgendem Grund fehlgeschlagen: %s</string>
   <string name="no_file_manager">Es wurde keine App zum Auswählen einer Datei gefunden. Bitte installiere einen Dateimanager und versuche es erneut.</string>
@@ -2366,6 +2382,21 @@ Diese Nachricht nicht mehr anzeigen</string>
   <string name="cloud_join_replace">Ersetzen und synchronisieren</string>
   <string name="sign_in_failed_lead">Anmeldung beim Synchronisierungsdienst fehlgeschlagen.</string>
   <string name="sync_too_old_lead">Diese App ist zu alt, um %s zu synchronisieren.</string>
+  <string name="sync_patch_gap">Die Synchronisierung von %s ist angehalten: Änderungen eines anderen Geräts fehlen auf dem Server. Eingehende Änderungen von allen deinen Geräten sind angehalten, bis die fehlenden Änderungen eintreffen oder du sie überspringst; deine Änderungen auf diesem Gerät werden weiterhin hochgeladen. Öffne zum Überspringen die Synchronisierungseinstellungen.</string>
+  <string name="sync_upload_refused_report">Deine Änderungen an %s konnten in mehreren Synchronisierungen hintereinander nicht hochgeladen werden: Der Server lehnt die neue Datei ab. Änderungen deiner anderen Geräte kommen weiterhin an. Bitte melde dieses Problem den Entwicklern.</string>
+  <string name="sync_merge_patch_gap">%s konnte nicht zusammengeführt werden: Änderungen eines anderen Geräts fehlen auf dem Server. Die Daten dieses Geräts sind unverändert und seine Synchronisierung ist ausgeschaltet. Schalte die Synchronisierung wieder ein, um ohne die fehlenden Änderungen zusammenzuführen, oder kopiere stattdessen die Daten aus der Cloud, wodurch die eigenen Daten dieses Geräts ersetzt werden.</string>
+  <string name="sync_merge_skip_gap_lead">Fehlende Änderungen überspringen und %s zusammenführen?</string>
+  <string name="sync_merge_skip_gap_detail">Änderungen eines anderen Geräts fehlen auf dem Server. Übersprungene Änderungen treffen nie auf diesem Gerät ein, und spätere Änderungen, die von ihnen abhängen, werden möglicherweise verworfen. Wenn du abbrichst, bleiben die Daten dieses Geräts unverändert und seine Synchronisierung bleibt ausgeschaltet; du kannst stattdessen weiterhin die Daten aus der Cloud kopieren, wodurch die eigenen Daten dieses Geräts ersetzt werden.</string>
+  <string name="sync_merge_skip_gap">Überspringen und zusammenführen</string>
+  <string name="sync_fetch_skip_gap_lead">In %s fehlen Änderungen. Überspringen?</string>
+  <string name="sync_fetch_skip_gap_detail">Die Daten aus der Cloud wurden kopiert, aber Änderungen eines anderen Geräts fehlen auf dem Server, daher sind neuere Änderungen von allen deinen Geräten angehalten, bis sie eintreffen. Übersprungene Änderungen treffen nie auf diesem Gerät ein, und spätere Änderungen, die von ihnen abhängen, werden möglicherweise verworfen. Du kannst auch warten und sie später in den Synchronisierungseinstellungen überspringen.</string>
+  <string name="sync_skip_gap_not_now">Nicht jetzt</string>
+  <string name="sync_patch_gap_row_title">Fehlende Änderungen: %s</string>
+  <string name="sync_patch_gap_row_summary">Änderungen eines anderen Geräts fehlen auf dem Server, daher sind eingehende Änderungen von allen deinen Geräten angehalten. Tippe, um die fehlenden Änderungen auf diesem Gerät zu überspringen.</string>
+  <string name="sync_skip_gap_lead">Fehlende Änderungen in „%s“ überspringen?</string>
+  <string name="sync_skip_gap_detail">Die fehlenden Änderungen von diesem Gerät treffen nie auf diesem Gerät ein, und spätere Änderungen, die von ihnen abhängen, werden möglicherweise verworfen. Das betrifft nur dieses Gerät: Jedes deiner anderen Geräte muss selbst entscheiden.</string>
+  <string name="sync_skip_gap_confirm">Überspringen</string>
+  <string name="sync_skip_gap_changed">In „%s“ wurde nichts übersprungen: Die fehlenden Änderungen sind nicht mehr die, die dir angezeigt wurden, oder konnten nicht alle aufgelistet werden. Falls weiterhin Änderungen fehlen, tippe sie erneut an.</string>
   <string name="sync_too_old_detail">Die Cloud-Daten verwenden eine neuere Version, als diese App unterstützt. Die Synchronisierung dafür ist vorerst ausgeschaltet; aktualisiere die App, um sie wieder einzuschalten.</string>
   <string name="backup_replace_lead">Deine %s durch die Sicherung ersetzen?</string>
   <string name="backup_replace_detail">Was sich jetzt auf diesem Gerät befindet, wird überschrieben und kann nicht wiederhergestellt werden.</string>

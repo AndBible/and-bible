@@ -95,6 +95,13 @@
   <string name="do_in_background">Συνέχεια στο παρασκήνιο</string>
   <string name="rebuild_index_button">Αναδόμηση</string>
   <string name="creating_index_for">Δημιουργία ευρετηρίου για %s...</string>
+  <!--Progress texts of JSword jobs (installing and downloading documents)-->
+  <string name="installing_book">Εγκατάσταση βιβλίου: %s</string>
+  <string name="downloading_job">Λήψη: %s</string>
+  <string name="downloading_files">Λήψη αρχείων</string>
+  <string name="install_initializing">Αρχικοποίηση</string>
+  <string name="install_copying_config">Αντιγραφή αρχείου ρυθμίσεων</string>
+  <string name="progress_done">Τέλος</string>
   <!--X results in module Y-->
   <string name="search_with_results2">%1$s αποτελέσματα σε %2$s</string>
   <!--Tasks-->
@@ -303,6 +310,14 @@
   <string name="global_text_options_link">Καθολικές επιλογές κειμένου</string>
   <string name="global_text_options_link_summary">Επεξεργασία προεπιλεγμένων ρυθμίσεων εμφάνισης κειμένου για όλους τους Χώρους Εργασίας</string>
   <string name="text_options_inherited_workspace">Χώρος εργασίας</string>
+  <!--Text options of a workspace: the current window keeps its own value of this setting, so a change here does not show in it-->
+  <string name="text_options_window_override_chip">Ιδιαίτερη τιμή σε αυτό το παράθυρο</string>
+  <!--Confirm dialog lead (opened by tapping the "own value in this window" chip); %s is the setting's name-->
+  <string name="text_options_window_override_confirm">Να χρησιμοποιηθεί η τιμή «%s» του Χώρου Εργασίας σε αυτό το παράθυρο;</string>
+  <string name="text_options_window_override_confirm_detail">Η ιδιαίτερη τιμή του παραθύρου θα αφαιρεθεί.</string>
+  <string name="text_options_window_override_note">Το τρέχον παράθυρο έχει δική του ρύθμιση για αυτό, γι\' αυτό οι αλλαγές που κάνετε εδώ δεν εμφανίζονται σε αυτό.</string>
+  <!--Button: drop the current window's own value so it follows the workspace setting-->
+  <string name="text_options_use_in_window">Χρήση και για αυτό το παράθυρο</string>
   <string name="text_options_inherited_global">Καθολικό</string>
   <string name="prefs_font_and_colors_title">Γραμματοσειρά &amp; Χρώματα</string>
   <string name="prefs_text_layout_title">Διάταξη κειμένου</string>
@@ -1403,6 +1418,7 @@ http://www.heartlight.org, κατόπιν άδειας</string>
   <!--MyBible/MySword module support-->
   <string name="sqlite_cant_read">Αδυναμία ανάγνωσης αρχείου</string>
   <string name="sqlite_invalid_file">Άκυρο αρχείο προσθέτου ή όνομα αρχείου: %s</string>
+  <string name="module_open_failed">Δεν είναι δυνατό το άνοιγμα της μονάδας: %s</string>
   <string name="sqlite_cant_write">Αδυναμία (επαν)εγγραφής αρχείου</string>
   <string name="install_failed_reason">Εγκατάσταση προσθέτου απέτυχε για τον ακόλουθο λόγο: %s.</string>
   <string name="no_file_manager">Δεν βρέθηκε εφαρμογή για την επιλογή αρχείου. Εγκαταστήστε έναν διαχειριστή αρχείων και δοκιμάστε ξανά.</string>
@@ -2380,6 +2396,21 @@ http://www.heartlight.org, κατόπιν άδειας</string>
   <string name="cloud_join_replace">Αντικατάσταση και συγχρονισμός</string>
   <string name="sign_in_failed_lead">Δεν ήταν δυνατή η σύνδεση στην υπηρεσία συγχρονισμού.</string>
   <string name="sync_too_old_lead">Αυτή η εφαρμογή είναι πολύ παλιά για τον συγχρονισμό: %s.</string>
+  <string name="sync_patch_gap">Ο συγχρονισμός του %s έχει τεθεί σε παύση: λείπουν από τον διακομιστή αλλαγές από άλλη συσκευή. Οι εισερχόμενες αλλαγές από όλες τις συσκευές σας είναι σε παύση μέχρι να φτάσουν οι αλλαγές που λείπουν ή να τις παραλείψετε· οι αλλαγές αυτής της συσκευής εξακολουθούν να ανεβαίνουν. Για να τις παραλείψετε, ανοίξτε τις ρυθμίσεις συγχρονισμού.</string>
+  <string name="sync_upload_refused_report">Οι αλλαγές σας στο %s δεν ανέβηκαν σε αρκετούς συγχρονισμούς στη σειρά: ο διακομιστής απορρίπτει το νέο αρχείο. Οι αλλαγές από τις άλλες συσκευές σας εξακολουθούν να φτάνουν. Παρακαλούμε αναφέρετε αυτό το πρόβλημα στους προγραμματιστές.</string>
+  <string name="sync_merge_patch_gap">Δεν ήταν δυνατή η συγχώνευση του %s: λείπουν από τον διακομιστή αλλαγές από άλλη συσκευή. Τα δεδομένα αυτής της συσκευής δεν άλλαξαν και ο συγχρονισμός της είναι ανενεργός. Ενεργοποιήστε ξανά τον συγχρονισμό της για συγχώνευση χωρίς τις αλλαγές που λείπουν, ή αντιγράψτε αντί γι\' αυτό τα δεδομένα του cloud, που αντικαθιστά τα δικά δεδομένα αυτής της συσκευής.</string>
+  <string name="sync_merge_skip_gap_lead">Παράλειψη των αλλαγών που λείπουν και συγχώνευση του %s;</string>
+  <string name="sync_merge_skip_gap_detail">Λείπουν από τον διακομιστή αλλαγές από άλλη συσκευή. Οι αλλαγές που παραλείπονται δεν θα φτάσουν ποτέ σε αυτή τη συσκευή και οι μεταγενέστερες αλλαγές που εξαρτώνται από αυτές ενδέχεται να απορριφθούν. Αν ακυρώσετε, τα δεδομένα αυτής της συσκευής παραμένουν αμετάβλητα και ο συγχρονισμός της παραμένει ανενεργός· μπορείτε ακόμη να αντιγράψετε αντί γι\' αυτό τα δεδομένα του cloud, που αντικαθιστά τα δικά δεδομένα αυτής της συσκευής.</string>
+  <string name="sync_merge_skip_gap">Παράλειψη και συγχώνευση</string>
+  <string name="sync_fetch_skip_gap_lead">Λείπουν αλλαγές στο %s. Να παραλειφθούν;</string>
+  <string name="sync_fetch_skip_gap_detail">Τα δεδομένα του cloud αντιγράφηκαν, αλλά λείπουν από τον διακομιστή αλλαγές από άλλη συσκευή, οπότε οι νεότερες αλλαγές από όλες τις συσκευές σας είναι σε παύση μέχρι να φτάσουν. Οι αλλαγές που παραλείπονται δεν θα φτάσουν ποτέ σε αυτή τη συσκευή και οι μεταγενέστερες αλλαγές που εξαρτώνται από αυτές ενδέχεται να απορριφθούν. Μπορείτε επίσης να περιμένετε και να τις παραλείψετε αργότερα από τις ρυθμίσεις συγχρονισμού.</string>
+  <string name="sync_skip_gap_not_now">Όχι τώρα</string>
+  <string name="sync_patch_gap_row_title">Αλλαγές που λείπουν: %s</string>
+  <string name="sync_patch_gap_row_summary">Λείπουν από τον διακομιστή αλλαγές από άλλη συσκευή, οπότε οι εισερχόμενες αλλαγές από όλες τις συσκευές σας είναι σε παύση. Πατήστε για να παραλείψετε τις αλλαγές που λείπουν σε αυτή τη συσκευή.</string>
+  <string name="sync_skip_gap_lead">Παράλειψη των αλλαγών που λείπουν στο «%s»;</string>
+  <string name="sync_skip_gap_detail">Οι αλλαγές που λείπουν από εκείνη τη συσκευή δεν θα φτάσουν ποτέ σε αυτή τη συσκευή και οι μεταγενέστερες αλλαγές που εξαρτώνται από αυτές ενδέχεται να απορριφθούν. Αυτό αφορά μόνο αυτή τη συσκευή: κάθε μία από τις άλλες συσκευές σας πρέπει να αποφασίσει μόνη της.</string>
+  <string name="sync_skip_gap_confirm">Παράλειψη</string>
+  <string name="sync_skip_gap_changed">Δεν παραλείφθηκε τίποτα στο «%s»: οι αλλαγές που λείπουν δεν είναι πλέον αυτές που σας εμφανίστηκαν ή δεν ήταν δυνατό να εμφανιστούν όλες. Αν εξακολουθούν να λείπουν αλλαγές, πατήστε ξανά πάνω τους.</string>
   <string name="sync_too_old_detail">Τα δεδομένα του cloud χρησιμοποιούν νεότερη έκδοση από αυτήν που υποστηρίζει η εφαρμογή. Ο συγχρονισμός τους είναι προσωρινά απενεργοποιημένος· ενημερώστε την εφαρμογή για να τον ενεργοποιήσετε ξανά.</string>
   <string name="backup_replace_lead">Αντικατάσταση των δεδομένων σας (%s) με το αντίγραφο ασφαλείας;</string>
   <string name="backup_replace_detail">Ό,τι υπάρχει τώρα σε αυτήν τη συσκευή αντικαθίσταται και δεν μπορεί να ανακτηθεί.</string>

@@ -95,6 +95,13 @@
   <string name="do_in_background">Doorgaan in de achtergrond</string>
   <string name="rebuild_index_button">Opnieuw bouwen</string>
   <string name="creating_index_for">Index maken voor %s...</string>
+  <!--Progress texts of JSword jobs (installing and downloading documents)-->
+  <string name="installing_book">Boek installeren: %s</string>
+  <string name="downloading_job">Downloaden: %s</string>
+  <string name="downloading_files">Bestanden downloaden</string>
+  <string name="install_initializing">Initialiseren</string>
+  <string name="install_copying_config">Configuratiebestand kopiëren</string>
+  <string name="progress_done">Klaar</string>
   <!--X results in module Y-->
   <string name="search_with_results2">%1$s resultaten in %2$s</string>
   <!--Tasks-->
@@ -304,6 +311,14 @@
   <string name="global_text_options_link">Algemene tekstopties</string>
   <string name="global_text_options_link_summary">Standaard tekstweergave-instellingen voor alle werkbladen bewerken</string>
   <string name="text_options_inherited_workspace">Werkblad</string>
+  <!--Text options of a workspace: the current window keeps its own value of this setting, so a change here does not show in it-->
+  <string name="text_options_window_override_chip">Eigen waarde in dit venster</string>
+  <!--Confirm dialog lead (opened by tapping the "own value in this window" chip); %s is the setting's name-->
+  <string name="text_options_window_override_confirm">De waarde “%s” van het werkblad in dit venster gebruiken?</string>
+  <string name="text_options_window_override_confirm_detail">De eigen waarde van het venster wordt verwijderd.</string>
+  <string name="text_options_window_override_note">Het huidige venster heeft hiervoor een eigen instelling, dus wijzigingen die hier worden gemaakt, zijn daarin niet zichtbaar.</string>
+  <!--Button: drop the current window's own value so it follows the workspace setting-->
+  <string name="text_options_use_in_window">Ook voor dit venster gebruiken</string>
   <string name="text_options_inherited_global">Globaal</string>
   <string name="prefs_font_and_colors_title">Lettertype &amp; kleuren</string>
   <string name="prefs_text_layout_title">Tekstopmaak</string>
@@ -1419,6 +1434,7 @@ Hiermee is het bv mogelijk de Bijbel documenten als vastgemaakt venster te gebru
   <!--MyBible/MySword module support-->
   <string name="sqlite_cant_read">Kan het bestand niet lezen</string>
   <string name="sqlite_invalid_file">Ongeldige modulebestand of bestandsnaam: %s</string>
+  <string name="module_open_failed">Kan module niet openen: %s</string>
   <string name="sqlite_cant_write">Kan het bestand niet (over)schrijven</string>
   <string name="install_failed_reason">Installeren van module is mislukt door de volgende oorzaak: %s.</string>
   <string name="no_file_manager">Er is geen app gevonden om een bestand te kiezen. Installeer een bestandsbeheerder en probeer het opnieuw.</string>
@@ -2397,6 +2413,21 @@ Hiermee is het bv mogelijk de Bijbel documenten als vastgemaakt venster te gebru
   <string name="cloud_join_replace">Vervangen en synchroniseren</string>
   <string name="sign_in_failed_lead">Kan niet inloggen bij de synchronisatieservice.</string>
   <string name="sync_too_old_lead">Deze app is te oud om %s te synchroniseren.</string>
+  <string name="sync_patch_gap">Synchronisatie van %s is gepauzeerd: wijzigingen van een ander apparaat ontbreken op de server. Inkomende wijzigingen van al je apparaten zijn gepauzeerd totdat de ontbrekende wijzigingen binnenkomen of je ze overslaat; je wijzigingen op dit apparaat worden nog steeds geüpload. Open de synchronisatie-instellingen om ze over te slaan.</string>
+  <string name="sync_upload_refused_report">Je wijzigingen in %s konden in meerdere synchronisaties achter elkaar niet worden geüpload: de server weigert het nieuwe bestand. Wijzigingen van je andere apparaten komen nog steeds binnen. Meld dit probleem aan de ontwikkelaars.</string>
+  <string name="sync_merge_patch_gap">%s kon niet worden samengevoegd: wijzigingen van een ander apparaat ontbreken op de server. De gegevens van dit apparaat zijn ongewijzigd en de synchronisatie ervan staat uit. Zet de synchronisatie weer aan om samen te voegen zonder de ontbrekende wijzigingen, of kopieer in plaats daarvan de gegevens uit de cloud, waardoor de eigen gegevens van dit apparaat worden vervangen.</string>
+  <string name="sync_merge_skip_gap_lead">De ontbrekende wijzigingen overslaan en %s samenvoegen?</string>
+  <string name="sync_merge_skip_gap_detail">Wijzigingen van een ander apparaat ontbreken op de server. Overgeslagen wijzigingen komen nooit op dit apparaat aan en latere wijzigingen die ervan afhangen kunnen worden genegeerd. Als je annuleert, blijven de gegevens van dit apparaat ongewijzigd en staat de synchronisatie ervan uit; je kunt nog steeds de gegevens uit de cloud kopiëren, waardoor de eigen gegevens van dit apparaat worden vervangen.</string>
+  <string name="sync_merge_skip_gap">Overslaan en samenvoegen</string>
+  <string name="sync_fetch_skip_gap_lead">Er ontbreken wijzigingen in %s. Overslaan?</string>
+  <string name="sync_fetch_skip_gap_detail">De gegevens uit de cloud zijn gekopieerd, maar wijzigingen van een ander apparaat ontbreken op de server, dus nieuwere wijzigingen van al je apparaten zijn gepauzeerd totdat ze binnenkomen. Overgeslagen wijzigingen komen nooit op dit apparaat aan en latere wijzigingen die ervan afhangen kunnen worden genegeerd. Je kunt ook wachten en ze later overslaan in de synchronisatie-instellingen.</string>
+  <string name="sync_skip_gap_not_now">Niet nu</string>
+  <string name="sync_patch_gap_row_title">Ontbrekende wijzigingen: %s</string>
+  <string name="sync_patch_gap_row_summary">Wijzigingen van een ander apparaat ontbreken op de server, dus inkomende wijzigingen van al je apparaten zijn gepauzeerd. Tik om de ontbrekende wijzigingen op dit apparaat over te slaan.</string>
+  <string name="sync_skip_gap_lead">De ontbrekende wijzigingen in “%s” overslaan?</string>
+  <string name="sync_skip_gap_detail">De ontbrekende wijzigingen van dat apparaat komen nooit op dit apparaat aan en latere wijzigingen die ervan afhangen kunnen worden genegeerd. Dit geldt alleen voor dit apparaat: elk van je andere apparaten moet zelf beslissen.</string>
+  <string name="sync_skip_gap_confirm">Overslaan</string>
+  <string name="sync_skip_gap_changed">Er is niets overgeslagen in “%s”: de ontbrekende wijzigingen zijn niet meer dezelfde als die je te zien kreeg, of konden niet allemaal worden getoond. Tik er opnieuw op als er nog wijzigingen ontbreken.</string>
   <string name="sync_too_old_detail">De clouddata gebruiken een nieuwere versie dan deze app ondersteunt. Synchronisatie ervan is voorlopig uitgeschakeld; werk de app bij om het weer in te schakelen.</string>
   <string name="backup_replace_lead">Je %s vervangen door de back-up?</string>
   <string name="backup_replace_detail">Wat nu op dit apparaat staat, wordt overschreven en kan niet worden hersteld.</string>

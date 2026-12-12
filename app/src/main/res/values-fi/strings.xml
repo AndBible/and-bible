@@ -95,6 +95,13 @@
   <string name="do_in_background">Jatka taustalla</string>
   <string name="rebuild_index_button">Luo indeksi</string>
   <string name="creating_index_for">Luodaan indeksiä: %s...</string>
+  <!--Progress texts of JSword jobs (installing and downloading documents)-->
+  <string name="installing_book">Asennetaan kirjaa: %s</string>
+  <string name="downloading_job">Ladataan: %s</string>
+  <string name="downloading_files">Ladataan tiedostoja</string>
+  <string name="install_initializing">Alustetaan</string>
+  <string name="install_copying_config">Kopioidaan asetustiedostoa</string>
+  <string name="progress_done">Valmis</string>
   <!--X results in module Y-->
   <string name="search_with_results2"> %2$s:  %1$s tulosta</string>
   <!--Tasks-->
@@ -303,6 +310,14 @@
   <string name="global_text_options_link">Yleiset tekstiasetukset</string>
   <string name="global_text_options_link_summary">Muokkaa oletustekstin näyttöasetuksia kaikille työtiloille</string>
   <string name="text_options_inherited_workspace">Työtila</string>
+  <!--Text options of a workspace: the current window keeps its own value of this setting, so a change here does not show in it-->
+  <string name="text_options_window_override_chip">Oma arvo tässä ikkunassa</string>
+  <!--Confirm dialog lead (opened by tapping the "own value in this window" chip); %s is the setting's name-->
+  <string name="text_options_window_override_confirm">Käytetäänkö työtilan arvoa “%s” tässä ikkunassa?</string>
+  <string name="text_options_window_override_confirm_detail">Ikkunan oma arvo poistetaan.</string>
+  <string name="text_options_window_override_note">Nykyisellä ikkunalla on tähän oma asetuksensa, joten täällä tehdyt muutokset eivät näy siinä.</string>
+  <!--Button: drop the current window's own value so it follows the workspace setting-->
+  <string name="text_options_use_in_window">Käytä myös tässä ikkunassa</string>
   <string name="text_options_inherited_global">Yleinen</string>
   <string name="prefs_font_and_colors_title">Fontti &amp; värit</string>
   <string name="prefs_text_layout_title">Tekstin asettelu</string>
@@ -1366,6 +1381,7 @@ Voit laittaa ikkunoiden kiinnityksen päälle ylävalikosta (valikko joka merkit
   <!--MyBible/MySword module support-->
   <string name="sqlite_cant_read">Ei voitu lukea tiedostoa</string>
   <string name="sqlite_invalid_file">Tiedostonimi tai tiedosto viallinen: %s</string>
+  <string name="module_open_failed">Moduulia ei voi avata: %s</string>
   <string name="sqlite_cant_write">Ei voitu (yli)kirjoittaa tiedostoa</string>
   <string name="install_failed_reason">Moduulin asentaminen epäonnistui seuraavasta syystä: %s.</string>
   <string name="no_file_manager">Tiedoston valintaan ei löytynyt sovellusta. Asenna tiedostonhallinta ja yritä uudelleen.</string>
@@ -2342,6 +2358,21 @@ Voit laittaa ikkunoiden kiinnityksen päälle ylävalikosta (valikko joka merkit
   <string name="cloud_join_replace">Korvaa ja synkronoi</string>
   <string name="sign_in_failed_lead">Kirjautuminen synkronointipalveluun epäonnistui.</string>
   <string name="sync_too_old_lead">Tämä sovellus on liian vanha synkronoimaan tiedot (%s).</string>
+  <string name="sync_patch_gap">Kohteen %s synkronointi on keskeytetty: toisen laitteen muutoksia puuttuu palvelimelta. Kaikkien laitteidesi saapuvat muutokset odottavat, kunnes puuttuvat muutokset saapuvat tai ohitat ne; tämän laitteen muutokset lähetetään edelleen. Ohita ne avaamalla synkronoinnin asetukset.</string>
+  <string name="sync_upload_refused_report">Kohteen %s muutoksia ei voitu lähettää useassa peräkkäisessä synkronoinnissa: palvelin hylkää uuden tiedoston. Muiden laitteidesi muutokset saapuvat edelleen. Ilmoita tästä ongelmasta kehittäjille.</string>
+  <string name="sync_merge_patch_gap">Kohdetta %s ei voitu yhdistää: toisen laitteen muutoksia puuttuu palvelimelta. Tämän laitteen tiedot ovat ennallaan ja sen synkronointi on pois päältä. Kytke sen synkronointi uudelleen päälle yhdistääksesi ilman puuttuvia muutoksia tai kopioi sen sijaan pilven tiedot, mikä korvaa tämän laitteen omat tiedot.</string>
+  <string name="sync_merge_skip_gap_lead">Ohitetaanko puuttuvat muutokset ja yhdistetäänkö %s?</string>
+  <string name="sync_merge_skip_gap_detail">Toisen laitteen muutoksia puuttuu palvelimelta. Ohitetut muutokset eivät koskaan saavu tälle laitteelle, ja niistä riippuvat myöhemmät muutokset voivat pudota pois. Jos peruutat, tämän laitteen tiedot pysyvät ennallaan ja sen synkronointi on pois päältä; voit silti kopioida sen sijaan pilven tiedot, mikä korvaa tämän laitteen omat tiedot.</string>
+  <string name="sync_merge_skip_gap">Ohita ja yhdistä</string>
+  <string name="sync_fetch_skip_gap_lead">Muutoksia puuttuu kohteesta %s. Ohitetaanko ne?</string>
+  <string name="sync_fetch_skip_gap_detail">Pilven tiedot kopioitiin, mutta toisen laitteen muutoksia puuttuu palvelimelta, joten kaikkien laitteidesi uudemmat muutokset odottavat, kunnes puuttuvat muutokset saapuvat. Ohitetut muutokset eivät koskaan saavu tälle laitteelle, ja niistä riippuvat myöhemmät muutokset voivat pudota pois. Voit myös odottaa ja ohittaa ne myöhemmin synkronoinnin asetuksissa.</string>
+  <string name="sync_skip_gap_not_now">Ei nyt</string>
+  <string name="sync_patch_gap_row_title">Puuttuvat muutokset: %s</string>
+  <string name="sync_patch_gap_row_summary">Toisen laitteen muutoksia puuttuu palvelimelta, joten kaikkien laitteidesi saapuvat muutokset odottavat. Napauta ohittaaksesi puuttuvat muutokset tällä laitteella.</string>
+  <string name="sync_skip_gap_lead">Ohitetaanko puuttuvat muutokset kohteessa “%s”?</string>
+  <string name="sync_skip_gap_detail">Kyseisen laitteen puuttuvat muutokset eivät koskaan saavu tälle laitteelle, ja niistä riippuvat myöhemmät muutokset voivat pudota pois. Tämä koskee vain tätä laitetta: jokaisen muun laitteesi on päätettävä itse.</string>
+  <string name="sync_skip_gap_confirm">Ohita</string>
+  <string name="sync_skip_gap_changed">Kohteessa “%s” ei ohitettu mitään: puuttuvat muutokset eivät ole enää samat kuin näytettiin, tai niitä ei voitu luetella kaikkia. Jos muutoksia puuttuu yhä, napauta niitä uudelleen.</string>
   <string name="sync_too_old_detail">Pilvitiedot käyttävät uudempaa versiota kuin tämä sovellus tukee. Niiden synkronointi on toistaiseksi pois päältä; päivitä sovellus ottaaksesi sen uudelleen käyttöön.</string>
   <string name="backup_replace_lead">Korvataanko tiedot (%s) varmuuskopiolla?</string>
   <string name="backup_replace_detail">Se, mitä tällä laitteella nyt on, korvataan eikä sitä voi palauttaa.</string>

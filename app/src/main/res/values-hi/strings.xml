@@ -95,6 +95,13 @@
   <string name="do_in_background"> बैकग्राउंड में जारी रखें </string>
   <string name="rebuild_index_button"> फ़िर से बनाए</string>
   <string name="creating_index_for">%s के लिए सूचकांक बनाया जा रहा है…</string>
+  <!--Progress texts of JSword jobs (installing and downloading documents)-->
+  <string name="installing_book">किताब इंस्टॉल हो रही है: %s</string>
+  <string name="downloading_job">डाउनलोड हो रहा है: %s</string>
+  <string name="downloading_files">फ़ाइलें डाउनलोड हो रही हैं</string>
+  <string name="install_initializing">प्रारंभ हो रहा है</string>
+  <string name="install_copying_config">कॉन्फ़िगरेशन फ़ाइल कॉपी हो रही है</string>
+  <string name="progress_done">पूर्ण</string>
   <!--X results in module Y-->
   <string name="search_with_results2">%2$s में %1$s परिणाम</string>
   <!--Tasks-->
@@ -305,6 +312,14 @@
   <string name="global_text_options_link">वैश्विक टेक्स्ट विकल्प</string>
   <string name="global_text_options_link_summary">सभी कार्यक्षेत्रों के लिए डिफ़ॉल्ट टेक्स्ट प्रदर्शन सेटिंग्स संपादित करें</string>
   <string name="text_options_inherited_workspace">कार्यक्षेत्र</string>
+  <!--Text options of a workspace: the current window keeps its own value of this setting, so a change here does not show in it-->
+  <string name="text_options_window_override_chip">इस विंडो में अपना मान</string>
+  <!--Confirm dialog lead (opened by tapping the "own value in this window" chip); %s is the setting's name-->
+  <string name="text_options_window_override_confirm">क्या इस विंडो में कार्यक्षेत्र का “%s” उपयोग करें?</string>
+  <string name="text_options_window_override_confirm_detail">विंडो का अपना मान हटा दिया जाएगा।</string>
+  <string name="text_options_window_override_note">मौजूदा विंडो में इसके लिए अपनी सेटिंग है, इसलिए यहाँ किए गए बदलाव उसमें नहीं दिखेंगे।</string>
+  <!--Button: drop the current window's own value so it follows the workspace setting-->
+  <string name="text_options_use_in_window">इस विंडो के लिए भी उपयोग करें</string>
   <string name="text_options_inherited_global">वैश्विक</string>
   <string name="prefs_font_and_colors_title">फ़ॉन्ट और रंग</string>
   <string name="prefs_text_layout_title">टेक्स्ट लेआउट</string>
@@ -1424,6 +1439,7 @@ Wholesome Words के सौजन्य से, http://www.wholesomewords.org/
   <!--MyBible/MySword module support-->
   <string name="sqlite_cant_read">फ़ाइल नहीं पढ़ी जा सकती</string>
   <string name="sqlite_invalid_file">अमान्य मॉड्यूल फ़ाइल या फ़ाइलनाम: %s</string>
+  <string name="module_open_failed">मॉड्यूल नहीं खुल सका: %s</string>
   <string name="sqlite_cant_write">फ़ाइल (ओवर)राइट नहीं की जा सकती</string>
   <string name="install_failed_reason">निम्नलिखित कारण से मॉड्यूल इंस्टॉल करना विफल रहा: %s।</string>
   <string name="no_file_manager">फ़ाइल चुनने के लिए कोई ऐप नहीं मिला। कृपया एक फ़ाइल मैनेजर इंस्टॉल करें और फिर से प्रयास करें।</string>
@@ -2400,6 +2416,21 @@ Wholesome Words के सौजन्य से, http://www.wholesomewords.org/
   <string name="cloud_join_replace">बदलें और सिंक करें</string>
   <string name="sign_in_failed_lead">सिंक सेवा में साइन इन नहीं हो सका।</string>
   <string name="sync_too_old_lead">यह ऐप %s को सिंक करने के लिए बहुत पुराना है।</string>
+  <string name="sync_patch_gap">%s का सिंक रुका हुआ है: दूसरे डिवाइस के बदलाव सर्वर पर नहीं मिल रहे हैं। आपके सभी डिवाइसों से आने वाले बदलाव तब तक रुके रहेंगे जब तक छूटे हुए बदलाव आ नहीं जाते या आप उन्हें छोड़ नहीं देते; इस डिवाइस के आपके बदलाव अब भी अपलोड हो रहे हैं। उन्हें छोड़ने के लिए सिंक सेटिंग्स खोलें।</string>
+  <string name="sync_upload_refused_report">%s में आपके बदलाव लगातार कई सिंक में अपलोड नहीं हो सके: सर्वर नई फ़ाइल को अस्वीकार कर रहा है। आपके अन्य डिवाइसों के बदलाव अब भी आ रहे हैं। कृपया इस समस्या की सूचना डेवलपरों को दें।</string>
+  <string name="sync_merge_patch_gap">%s का विलय नहीं हो सका: दूसरे डिवाइस के बदलाव सर्वर पर नहीं मिल रहे हैं। इस डिवाइस का डेटा अपरिवर्तित है और इसका सिंक बंद है। छूटे हुए बदलावों के बिना विलय करने के लिए इसका सिंक फिर चालू करें, या इसके बजाय क्लाउड का डेटा कॉपी करें, जो इस डिवाइस के अपने डेटा को बदल देता है।</string>
+  <string name="sync_merge_skip_gap_lead">छूटे हुए बदलाव छोड़कर %s का विलय करें?</string>
+  <string name="sync_merge_skip_gap_detail">दूसरे डिवाइस के बदलाव सर्वर पर नहीं मिल रहे हैं। छोड़े गए बदलाव इस डिवाइस पर कभी नहीं आते, और उन पर निर्भर बाद के बदलाव हटाए जा सकते हैं। रद्द करने पर इस डिवाइस का डेटा अपरिवर्तित रहता है और इसका सिंक बंद रहता है; आप फिर भी क्लाउड का डेटा कॉपी कर सकते हैं, जो इस डिवाइस के अपने डेटा को बदल देता है।</string>
+  <string name="sync_merge_skip_gap">छोड़ें और विलय करें</string>
+  <string name="sync_fetch_skip_gap_lead">%s में बदलाव छूटे हुए हैं। उन्हें छोड़ दें?</string>
+  <string name="sync_fetch_skip_gap_detail">क्लाउड का डेटा कॉपी हो गया, लेकिन दूसरे डिवाइस के बदलाव सर्वर पर नहीं मिल रहे हैं, इसलिए आपके सभी डिवाइसों के नए बदलाव उनके आने तक रुके हुए हैं। छोड़े गए बदलाव इस डिवाइस पर कभी नहीं आते, और उन पर निर्भर बाद के बदलाव हटाए जा सकते हैं। आप प्रतीक्षा भी कर सकते हैं और बाद में सिंक सेटिंग्स में उन्हें छोड़ सकते हैं।</string>
+  <string name="sync_skip_gap_not_now">अभी नहीं</string>
+  <string name="sync_patch_gap_row_title">छूटे हुए बदलाव: %s</string>
+  <string name="sync_patch_gap_row_summary">दूसरे डिवाइस के बदलाव सर्वर पर नहीं मिल रहे हैं, इसलिए आपके सभी डिवाइसों से आने वाले बदलाव रुके हुए हैं। इस डिवाइस पर छूटे हुए बदलाव छोड़ने के लिए टैप करें।</string>
+  <string name="sync_skip_gap_lead">“%s” में छूटे हुए बदलाव छोड़ दें?</string>
+  <string name="sync_skip_gap_detail">उस डिवाइस के छूटे हुए बदलाव इस डिवाइस पर कभी नहीं आएँगे, और उन पर निर्भर बाद के बदलाव हटाए जा सकते हैं। यह केवल इस डिवाइस पर लागू होता है: आपके हर दूसरे डिवाइस को खुद तय करना होगा।</string>
+  <string name="sync_skip_gap_confirm">छोड़ें</string>
+  <string name="sync_skip_gap_changed">“%s” में कुछ भी नहीं छोड़ा गया: छूटे हुए बदलाव अब वे नहीं हैं जो आपको दिखाए गए थे, या सभी की सूची नहीं बन सकी। अगर बदलाव अब भी छूटे हैं, तो उन पर फिर से टैप करें।</string>
   <string name="sync_too_old_detail">क्लाउड डेटा इस ऐप द्वारा समर्थित संस्करण से नए संस्करण का उपयोग करता है। उसका सिंक अभी के लिए बंद है; उसे फिर चालू करने के लिए ऐप अपडेट करें।</string>
   <string name="backup_replace_lead">अपने %s को बैकअप से बदलें?</string>
   <string name="backup_replace_detail">इस डिवाइस पर जो अभी है, वह अधिलेखित हो जाता है और पुनः प्राप्त नहीं किया जा सकता।</string>

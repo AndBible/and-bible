@@ -95,6 +95,13 @@
   <string name="do_in_background">Jätka taustal</string>
   <string name="rebuild_index_button">Loo uuesti</string>
   <string name="creating_index_for"> %s registri loomine …</string>
+  <!--Progress texts of JSword jobs (installing and downloading documents)-->
+  <string name="installing_book">Raamatu paigaldamine: %s</string>
+  <string name="downloading_job">Allalaadimine: %s</string>
+  <string name="downloading_files">Failide allalaadimine</string>
+  <string name="install_initializing">Lähtestamine</string>
+  <string name="install_copying_config">Seadistusfaili kopeerimine</string>
+  <string name="progress_done">Valmis</string>
   <!--X results in module Y-->
   <string name="search_with_results2"> %2$s sisaldab %1$s tulemust</string>
   <!--Tasks-->
@@ -303,6 +310,14 @@
   <string name="global_text_options_link">Globaalsed teksti valikud</string>
   <string name="global_text_options_link_summary">Muuda kõikide tööalade vaikimisi teksti näitamise seadeid</string>
   <string name="text_options_inherited_workspace">Tööala</string>
+  <!--Text options of a workspace: the current window keeps its own value of this setting, so a change here does not show in it-->
+  <string name="text_options_window_override_chip">Oma väärtus selles aknas</string>
+  <!--Confirm dialog lead (opened by tapping the "own value in this window" chip); %s is the setting's name-->
+  <string name="text_options_window_override_confirm">Kasuta selles aknas tööala väärtust „%s”?</string>
+  <string name="text_options_window_override_confirm_detail">Akna oma väärtus eemaldatakse.</string>
+  <string name="text_options_window_override_note">Praegusel aknal on selle jaoks oma säte, seega siin tehtud muudatused selles ei kajastu.</string>
+  <!--Button: drop the current window's own value so it follows the workspace setting-->
+  <string name="text_options_use_in_window">Kasuta ka selles aknas</string>
   <string name="text_options_inherited_global">Üldine</string>
   <string name="prefs_font_and_colors_title">Font ja värvid</string>
   <string name="prefs_text_layout_title">Teksti paigutus</string>
@@ -1384,6 +1399,7 @@ Enne rakendusse sisenemist näidatakse kalkulaatori ekraani.</string>
   <!--MyBible/MySword module support-->
   <string name="sqlite_cant_read">Faili ei saa lugeda</string>
   <string name="sqlite_invalid_file">Vigane mooduli või faili nimi: %s</string>
+  <string name="module_open_failed">Moodulit ei saa avada: %s</string>
   <string name="sqlite_cant_write">Faili ei saa (üle)kirjutada</string>
   <string name="install_failed_reason">Mooduli paigaldus ebaõnnestus: %s.</string>
   <string name="no_file_manager">Faili valimiseks ei leitud ühtegi rakendust. Palun paigaldage failihaldur ja proovige uuesti.</string>
@@ -2362,6 +2378,21 @@ Enne rakendusse sisenemist näidatakse kalkulaatori ekraani.</string>
   <string name="cloud_join_replace">Asenda ja sünkroonista</string>
   <string name="sign_in_failed_lead">Sünkroonimisteenusesse sisselogimine ebaõnnestus.</string>
   <string name="sync_too_old_lead">See rakendus on liiga vana, et sünkroonida: %s.</string>
+  <string name="sync_patch_gap">Koha %s sünkroonimine on peatatud: serverist puuduvad teise seadme muudatused. Kõigi sinu seadmete saabuvad muudatused on peatatud, kuni puuduvad muudatused kohale jõuavad või sa need vahele jätad; selle seadme muudatusi laaditakse endiselt üles. Vahele jätmiseks ava sünkroonimise seaded.</string>
+  <string name="sync_upload_refused_report">Sinu muudatusi kohas %s ei õnnestunud mitmel järjestikusel sünkroonimisel üles laadida: server keeldub uuest failist. Muude seadmete muudatused jõuavad endiselt kohale. Palun teata sellest probleemist arendajatele.</string>
+  <string name="sync_merge_patch_gap">Kohta %s ei saanud ühendada: serverist puuduvad teise seadme muudatused. Selle seadme andmed on muutmata ja selle sünkroonimine on välja lülitatud. Lülita selle sünkroonimine uuesti sisse, et ühendada ilma puuduvate muudatusteta, või kopeeri selle asemel pilve andmed, mis asendab selle seadme enda andmed.</string>
+  <string name="sync_merge_skip_gap_lead">Jäta puuduvad muudatused vahele ja ühenda %s?</string>
+  <string name="sync_merge_skip_gap_detail">Serverist puuduvad teise seadme muudatused. Vahele jäetud muudatused ei jõua sellesse seadmesse kunagi ja neist sõltuvad hilisemad muudatused võidakse kõrvale jätta. Kui loobud, jäävad selle seadme andmed muutmata ja selle sünkroonimine on välja lülitatud; saad endiselt selle asemel pilve andmed kopeerida, mis asendab selle seadme enda andmed.</string>
+  <string name="sync_merge_skip_gap">Jäta vahele ja ühenda</string>
+  <string name="sync_fetch_skip_gap_lead">Kohast %s puuduvad muudatused. Jäta need vahele?</string>
+  <string name="sync_fetch_skip_gap_detail">Pilve andmed kopeeriti, kuid serverist puuduvad teise seadme muudatused, mistõttu kõigi sinu seadmete uuemad muudatused on peatatud, kuni puuduvad muudatused kohale jõuavad. Vahele jäetud muudatused ei jõua sellesse seadmesse kunagi ja neist sõltuvad hilisemad muudatused võidakse kõrvale jätta. Võid ka oodata ja need hiljem sünkroonimise seadetes vahele jätta.</string>
+  <string name="sync_skip_gap_not_now">Mitte praegu</string>
+  <string name="sync_patch_gap_row_title">Puuduvad muudatused: %s</string>
+  <string name="sync_patch_gap_row_summary">Serverist puuduvad teise seadme muudatused, seetõttu on kõigi sinu seadmete saabuvad muudatused peatatud. Puuduvate muudatuste vahelejätmiseks selles seadmes puuduta.</string>
+  <string name="sync_skip_gap_lead">Jäta puuduvad muudatused kohas „%s” vahele?</string>
+  <string name="sync_skip_gap_detail">Selle seadme puuduvad muudatused ei jõua sellesse seadmesse kunagi ja neist sõltuvad hilisemad muudatused võidakse kõrvale jätta. See mõjutab ainult seda seadet: iga su teine seade peab ise otsustama.</string>
+  <string name="sync_skip_gap_confirm">Jäta vahele</string>
+  <string name="sync_skip_gap_changed">Kohas „%s” ei jäetud midagi vahele: puuduvad muudatused ei ole enam need, mida sulle näidati, või neid ei saanud kõiki loetleda. Kui muudatusi endiselt puudub, puuduta neid uuesti.</string>
   <string name="sync_too_old_detail">Pilveandmed kasutavad uuemat versiooni, kui see rakendus toetab. Nende sünkroonimine on praegu välja lülitatud; uuenda rakendust, et see uuesti sisse lülitada.</string>
   <string name="backup_replace_lead">Asendada sinu %s varukoopiaga?</string>
   <string name="backup_replace_detail">Praegu selles seadmes olev kirjutatakse üle ja seda ei saa taastada.</string>

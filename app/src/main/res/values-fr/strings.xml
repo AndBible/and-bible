@@ -95,6 +95,13 @@
   <string name="do_in_background">Continuer en arrière-plan</string>
   <string name="rebuild_index_button">Recréer</string>
   <string name="creating_index_for">Créer un index pour %s…</string>
+  <!--Progress texts of JSword jobs (installing and downloading documents)-->
+  <string name="installing_book">Installation du document : %s</string>
+  <string name="downloading_job">Téléchargement : %s</string>
+  <string name="downloading_files">Téléchargement des fichiers</string>
+  <string name="install_initializing">Initialisation</string>
+  <string name="install_copying_config">Copie du fichier de configuration</string>
+  <string name="progress_done">Terminé</string>
   <!--X results in module Y-->
   <string name="search_with_results2">%1$s résultats dans %2$s</string>
   <!--Tasks-->
@@ -305,6 +312,14 @@
   <string name="global_text_options_link">Options de texte globales</string>
   <string name="global_text_options_link_summary">Modifier les paramètres d\'affichage du texte par défaut pour tous les espaces de travail</string>
   <string name="text_options_inherited_workspace">Espace</string>
+  <!--Text options of a workspace: the current window keeps its own value of this setting, so a change here does not show in it-->
+  <string name="text_options_window_override_chip">Valeur propre à cette fenêtre</string>
+  <!--Confirm dialog lead (opened by tapping the "own value in this window" chip); %s is the setting's name-->
+  <string name="text_options_window_override_confirm">Utiliser la valeur « %s » de l\'espace dans cette fenêtre ?</string>
+  <string name="text_options_window_override_confirm_detail">La valeur propre à la fenêtre est supprimée.</string>
+  <string name="text_options_window_override_note">La fenêtre actuelle a son propre réglage pour cette option ; les modifications faites ici n\'y apparaissent donc pas.</string>
+  <!--Button: drop the current window's own value so it follows the workspace setting-->
+  <string name="text_options_use_in_window">Utiliser aussi pour cette fenêtre</string>
   <string name="text_options_inherited_global">Global</string>
   <string name="prefs_font_and_colors_title">Police &amp; Couleurs</string>
   <string name="prefs_text_layout_title">Mise en page du texte</string>
@@ -1428,6 +1443,7 @@ Lors de l’utilisation de Google Drive, l’accès à %s n’est accordé qu’
   <!--MyBible/MySword module support-->
   <string name="sqlite_cant_read">Ne peut pas lire ce fichier</string>
   <string name="sqlite_invalid_file">Fichier de module ou nom de fichier invalide : %s</string>
+  <string name="module_open_failed">Impossible d\'ouvrir le module : %s</string>
   <string name="sqlite_cant_write">Impossible d’écrire ou de réécrire le fichier</string>
   <string name="install_failed_reason">L’installation du module a échoué pour la raison suivante : %s.</string>
   <string name="no_file_manager">Aucune application n\'a été trouvée pour choisir un fichier. Veuillez installer un gestionnaire de fichiers et réessayer.</string>
@@ -2413,6 +2429,21 @@ Lors de l’utilisation de Google Drive, l’accès à %s n’est accordé qu’
   <string name="cloud_join_replace">Remplacer et synchroniser</string>
   <string name="sign_in_failed_lead">Impossible de se connecter au service de synchronisation.</string>
   <string name="sync_too_old_lead">Cette application est trop ancienne pour synchroniser %s.</string>
+  <string name="sync_patch_gap">La synchronisation de %s est en pause : des modifications d\'un autre appareil manquent sur le serveur. Les modifications entrantes de tous vos appareils sont suspendues jusqu\'à l\'arrivée des modifications manquantes ou jusqu\'à ce que vous les ignoriez ; vos modifications sur cet appareil sont toujours envoyées. Pour les ignorer, ouvrez les paramètres de synchronisation.</string>
+  <string name="sync_upload_refused_report">Vos modifications de %s n\'ont pas pu être envoyées lors de plusieurs synchronisations de suite : le serveur refuse le nouveau fichier. Les modifications de vos autres appareils arrivent toujours. Merci de signaler ce problème aux développeurs.</string>
+  <string name="sync_merge_patch_gap">%s n\'a pas pu être fusionné : des modifications d\'un autre appareil manquent sur le serveur. Les données de cet appareil sont inchangées et sa synchronisation est désactivée. Réactivez sa synchronisation pour fusionner sans les modifications manquantes, ou copiez plutôt les données du cloud, ce qui remplace les données propres à cet appareil.</string>
+  <string name="sync_merge_skip_gap_lead">Ignorer les modifications manquantes et fusionner %s ?</string>
+  <string name="sync_merge_skip_gap_detail">Des modifications d\'un autre appareil manquent sur le serveur. Les modifications ignorées n\'arriveront jamais sur cet appareil, et les modifications ultérieures qui en dépendent peuvent être abandonnées. Si vous annulez, les données de cet appareil restent inchangées et sa synchronisation reste désactivée ; vous pouvez toujours copier plutôt les données du cloud, ce qui remplace les données propres à cet appareil.</string>
+  <string name="sync_merge_skip_gap">Ignorer et fusionner</string>
+  <string name="sync_fetch_skip_gap_lead">Des modifications manquent dans %s. Les ignorer ?</string>
+  <string name="sync_fetch_skip_gap_detail">Les données du cloud ont été copiées, mais des modifications d\'un autre appareil manquent sur le serveur ; les modifications plus récentes de tous vos appareils sont donc suspendues jusqu\'à leur arrivée. Les modifications ignorées n\'arriveront jamais sur cet appareil, et les modifications ultérieures qui en dépendent peuvent être abandonnées. Vous pouvez aussi attendre et les ignorer plus tard dans les paramètres de synchronisation.</string>
+  <string name="sync_skip_gap_not_now">Pas maintenant</string>
+  <string name="sync_patch_gap_row_title">Modifications manquantes : %s</string>
+  <string name="sync_patch_gap_row_summary">Des modifications d\'un autre appareil manquent sur le serveur ; les modifications entrantes de tous vos appareils sont donc suspendues. Touchez pour ignorer les modifications manquantes sur cet appareil.</string>
+  <string name="sync_skip_gap_lead">Ignorer les modifications manquantes dans « %s » ?</string>
+  <string name="sync_skip_gap_detail">Les modifications manquantes de cet appareil n\'arriveront jamais sur cet appareil-ci, et les modifications ultérieures qui en dépendent peuvent être abandonnées. Cela ne concerne que cet appareil : chacun de vos autres appareils doit décider pour lui-même.</string>
+  <string name="sync_skip_gap_confirm">Ignorer</string>
+  <string name="sync_skip_gap_changed">Rien n\'a été ignoré dans « %s » : les modifications manquantes ne sont plus celles qui vous ont été montrées, ou n\'ont pas pu toutes être listées. Si des modifications manquent encore, touchez-les de nouveau.</string>
   <string name="sync_too_old_detail">Les données du cloud utilisent une version plus récente que celle prise en charge par cette application. Leur synchronisation est désactivée pour le moment ; mettez l\'application à jour pour la réactiver.</string>
   <string name="backup_replace_lead">Remplacer vos %s par la sauvegarde ?</string>
   <string name="backup_replace_detail">Ce qui se trouve actuellement sur cet appareil est écrasé et ne peut pas être récupéré.</string>

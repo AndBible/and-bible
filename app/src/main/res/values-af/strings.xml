@@ -95,6 +95,13 @@
   <string name="do_in_background">Gaan voort in die agtergrond</string>
   <string name="rebuild_index_button">Herbou</string>
   <string name="creating_index_for">Skep indeks vir %s....</string>
+  <!--Progress texts of JSword jobs (installing and downloading documents)-->
+  <string name="installing_book">Installeer tans boek: %s</string>
+  <string name="downloading_job">Laai tans af: %s</string>
+  <string name="downloading_files">Laai tans lêers af</string>
+  <string name="install_initializing">Inisialiseer tans</string>
+  <string name="install_copying_config">Kopieer tans opstellinglêer</string>
+  <string name="progress_done">Klaar</string>
   <!--X results in module Y-->
   <string name="search_with_results2">%1$s resultate in %2$s</string>
   <!--Tasks-->
@@ -304,6 +311,14 @@
   <string name="global_text_options_link">Globale teksopsies</string>
   <string name="global_text_options_link_summary">Wysig verstekteks-vertoningsinstellings vir alle werkspasies</string>
   <string name="text_options_inherited_workspace">Werkspasie</string>
+  <!--Text options of a workspace: the current window keeps its own value of this setting, so a change here does not show in it-->
+  <string name="text_options_window_override_chip">Eie waarde in hierdie venster</string>
+  <!--Confirm dialog lead (opened by tapping the "own value in this window" chip); %s is the setting's name-->
+  <string name="text_options_window_override_confirm">Gebruik die werkspasie se “%s” in hierdie venster?</string>
+  <string name="text_options_window_override_confirm_detail">Die venster se eie waarde word verwyder.</string>
+  <string name="text_options_window_override_note">Die huidige venster het sy eie instelling hiervoor, daarom word veranderinge wat hier gemaak word nie daarin gewys nie.</string>
+  <!--Button: drop the current window's own value so it follows the workspace setting-->
+  <string name="text_options_use_in_window">Gebruik ook vir hierdie venster</string>
   <string name="text_options_inherited_global">Globaal</string>
   <string name="prefs_font_and_colors_title">Lettertipe &amp; Kleure</string>
   <string name="prefs_text_layout_title">Teksuitlegging</string>
@@ -1423,6 +1438,7 @@ Wanneer Google Drive gebruik word, kry %s slegs toegang tot toepassinglêers, ni
   <!--MyBible/MySword module support-->
   <string name="sqlite_cant_read">Kan nie die lêer lees nie </string>
   <string name="sqlite_invalid_file">Ongeldige modulelêer of lêernaam: %s</string>
+  <string name="module_open_failed">Kan nie module oopmaak nie: %s</string>
   <string name="sqlite_cant_write">Kan nie die lêer (oor) skryf nie</string>
   <string name="install_failed_reason">Die installeringsmodule het om die volgende rede misluk: %s.</string>
   <string name="no_file_manager">Geen toepassing is gevind om \'n lêer te kies nie. Installeer asseblief \'n lêerbestuurder en probeer weer.</string>
@@ -2400,6 +2416,21 @@ Moenie hierdie boodskap weer wys nie</string>
   <string name="cloud_join_replace">Vervang en sinchroniseer</string>
   <string name="sign_in_failed_lead">Kon nie by die sinchronisasiediens aanmeld nie.</string>
   <string name="sync_too_old_lead">Hierdie toep is te oud om %s te sinchroniseer.</string>
+  <string name="sync_patch_gap">Sinchronisasie van %s is onderbreek: veranderinge van \'n ander toestel ontbreek op die bediener. Inkomende veranderinge van al jou toestelle is onderbreek totdat die ontbrekende veranderinge opdaag of jy dit oorslaan; jou veranderinge op hierdie toestel word steeds opgelaai. Maak die sinchronisasie-instellings oop om dit oor te slaan.</string>
+  <string name="sync_upload_refused_report">Jou veranderinge aan %s kon in verskeie sinchronisasies agtereenvolgens nie opgelaai word nie: die bediener weier die nuwe lêer. Veranderinge van jou ander toestelle kom steeds aan. Rapporteer asseblief hierdie probleem aan die ontwikkelaars.</string>
+  <string name="sync_merge_patch_gap">%s kon nie saamgevoeg word nie: veranderinge van \'n ander toestel ontbreek op die bediener. Hierdie toestel se data is onveranderd en sy sinchronisasie is af. Skakel sy sinchronisasie weer aan om saam te voeg sonder die ontbrekende veranderinge, of kopieer eerder die wolk se data, wat hierdie toestel se eie data vervang.</string>
+  <string name="sync_merge_skip_gap_lead">Slaan die ontbrekende veranderinge oor en voeg %s saam?</string>
+  <string name="sync_merge_skip_gap_detail">Veranderinge van \'n ander toestel ontbreek op die bediener. Oorgeslaande veranderinge kom nooit op hierdie toestel aan nie, en latere veranderinge wat daarvan afhang, kan weggegooi word. As jy kanselleer, bly hierdie toestel se data onveranderd en sy sinchronisasie af; jy kan steeds eerder die wolk se data kopieer, wat hierdie toestel se eie data vervang.</string>
+  <string name="sync_merge_skip_gap">Slaan oor en voeg saam</string>
+  <string name="sync_fetch_skip_gap_lead">Veranderinge ontbreek in %s. Slaan dit oor?</string>
+  <string name="sync_fetch_skip_gap_detail">Die wolk se data is gekopieer, maar veranderinge van \'n ander toestel ontbreek op die bediener, daarom is nuwer veranderinge van al jou toestelle onderbreek totdat dit opdaag. Oorgeslaande veranderinge kom nooit op hierdie toestel aan nie, en latere veranderinge wat daarvan afhang, kan weggegooi word. Jy kan ook wag en dit later in die sinchronisasie-instellings oorslaan.</string>
+  <string name="sync_skip_gap_not_now">Nie nou nie</string>
+  <string name="sync_patch_gap_row_title">Ontbrekende veranderinge: %s</string>
+  <string name="sync_patch_gap_row_summary">Veranderinge van \'n ander toestel ontbreek op die bediener, daarom is inkomende veranderinge van al jou toestelle onderbreek. Tik om die ontbrekende veranderinge op hierdie toestel oor te slaan.</string>
+  <string name="sync_skip_gap_lead">Slaan die ontbrekende veranderinge in “%s” oor?</string>
+  <string name="sync_skip_gap_detail">Die ontbrekende veranderinge van daardie toestel sal nooit op hierdie toestel aankom nie, en latere veranderinge wat daarvan afhang, kan weggegooi word. Dit raak net hierdie toestel: elkeen van jou ander toestelle moet self besluit.</string>
+  <string name="sync_skip_gap_confirm">Slaan oor</string>
+  <string name="sync_skip_gap_changed">Niks is in “%s” oorgeslaan nie: die ontbrekende veranderinge is nie meer dié wat aan jou gewys is nie, of kon nie almal gelys word nie. As veranderinge steeds ontbreek, tik weer daarop.</string>
   <string name="sync_too_old_detail">Die wolkdata gebruik \'n nuwer weergawe as wat hierdie toep ondersteun. Sinchronisasie daarvoor is vir eers afgeskakel; opdateer die toep om dit weer aan te skakel.</string>
   <string name="backup_replace_lead">Vervang jou %s met die rugsteun?</string>
   <string name="backup_replace_detail">Wat nou op hierdie toestel is, word oorskryf en kan nie herwin word nie.</string>

@@ -95,6 +95,13 @@
   <string name="do_in_background">ดำเนินการต่อในเบื้องหลัง</string>
   <string name="rebuild_index_button">สร้างใหม่</string>
   <string name="creating_index_for">กำลังสร้างดัชนีสำหรับ %s…</string>
+  <!--Progress texts of JSword jobs (installing and downloading documents)-->
+  <string name="installing_book">กำลังติดตั้งหนังสือ: %s</string>
+  <string name="downloading_job">กำลังดาวน์โหลด: %s</string>
+  <string name="downloading_files">กำลังดาวน์โหลดไฟล์</string>
+  <string name="install_initializing">กำลังเริ่มต้น</string>
+  <string name="install_copying_config">กำลังคัดลอกไฟล์การตั้งค่า</string>
+  <string name="progress_done">เสร็จสิ้น</string>
   <!--X results in module Y-->
   <string name="search_with_results2">%1$s ผลลัพธ์ใน %2$s</string>
   <!--Tasks-->
@@ -301,6 +308,14 @@
   <string name="global_text_options_link">ตัวเลือกข้อความสากล</string>
   <string name="global_text_options_link_summary">แก้ไขการตั้งค่าการแสดงข้อความเริ่มต้นสำหรับทุกพื้นที่ทำงาน</string>
   <string name="text_options_inherited_workspace">พื้นที่ทำงาน</string>
+  <!--Text options of a workspace: the current window keeps its own value of this setting, so a change here does not show in it-->
+  <string name="text_options_window_override_chip">ค่าเฉพาะของหน้าต่างนี้</string>
+  <!--Confirm dialog lead (opened by tapping the "own value in this window" chip); %s is the setting's name-->
+  <string name="text_options_window_override_confirm">ใช้ “%s” ของพื้นที่ทำงานในหน้าต่างนี้หรือไม่?</string>
+  <string name="text_options_window_override_confirm_detail">ค่าเฉพาะของหน้าต่างจะถูกลบออก</string>
+  <string name="text_options_window_override_note">หน้าต่างปัจจุบันมีการตั้งค่าของตัวเองสำหรับเรื่องนี้ ดังนั้นการเปลี่ยนแปลงที่ทำที่นี่จะไม่แสดงในหน้าต่างนั้น</string>
+  <!--Button: drop the current window's own value so it follows the workspace setting-->
+  <string name="text_options_use_in_window">ใช้กับหน้าต่างนี้ด้วย</string>
   <string name="text_options_inherited_global">ส่วนกลาง</string>
   <string name="prefs_font_and_colors_title">แบบอักษร &amp; สี</string>
   <string name="prefs_text_layout_title">การจัดวางข้อความ</string>
@@ -1328,6 +1343,7 @@
   <!--MyBible/MySword module support-->
   <string name="sqlite_cant_read">ไม่สามารถอ่านไฟล์ได้</string>
   <string name="sqlite_invalid_file">ไฟล์โมดูลหรือชื่อไฟล์ไม่ถูกต้อง: %s</string>
+  <string name="module_open_failed">ไม่สามารถเปิดโมดูล: %s</string>
   <string name="sqlite_cant_write">ไม่สามารถ(เขียนทับ)ไฟล์ได้</string>
   <string name="install_failed_reason">การติดตั้งโมดูลล้มเหลวด้วยเหตุผลต่อไปนี้: %s</string>
   <string name="no_file_manager">ไม่พบแอปสำหรับเลือกไฟล์ กรุณาติดตั้งตัวจัดการไฟล์แล้วลองใหม่อีกครั้ง</string>
@@ -2297,6 +2313,21 @@
   <string name="cloud_join_replace">แทนที่และซิงค์</string>
   <string name="sign_in_failed_lead">ไม่สามารถลงชื่อเข้าใช้บริการซิงค์ได้</string>
   <string name="sync_too_old_lead">แอปนี้เก่าเกินไปที่จะซิงค์%s</string>
+  <string name="sync_patch_gap">การซิงค์ %s หยุดชั่วคราว: การเปลี่ยนแปลงจากอุปกรณ์อื่นขาดหายไปบนเซิร์ฟเวอร์ การเปลี่ยนแปลงขาเข้าจากอุปกรณ์ทั้งหมดของคุณจะหยุดชั่วคราวจนกว่าการเปลี่ยนแปลงที่ขาดหายจะมาถึงหรือคุณข้ามไป ส่วนการเปลี่ยนแปลงบนอุปกรณ์นี้ยังคงอัปโหลดอยู่ หากต้องการข้าม ให้เปิดการตั้งค่าการซิงค์</string>
+  <string name="sync_upload_refused_report">อัปโหลดการเปลี่ยนแปลงของคุณใน %s ไม่สำเร็จติดต่อกันหลายครั้งในการซิงค์: เซิร์ฟเวอร์ปฏิเสธไฟล์ใหม่ การเปลี่ยนแปลงจากอุปกรณ์อื่นของคุณยังคงเข้ามาตามปกติ โปรดแจ้งปัญหานี้แก่นักพัฒนา</string>
+  <string name="sync_merge_patch_gap">ไม่สามารถผสาน %s ได้: การเปลี่ยนแปลงจากอุปกรณ์อื่นขาดหายไปบนเซิร์ฟเวอร์ ข้อมูลของอุปกรณ์นี้ไม่เปลี่ยนแปลงและการซิงค์ของอุปกรณ์ปิดอยู่ เปิดการซิงค์อีกครั้งเพื่อผสานโดยไม่มีการเปลี่ยนแปลงที่ขาดหาย หรือคัดลอกข้อมูลจากคลาวด์แทน ซึ่งจะแทนที่ข้อมูลของอุปกรณ์นี้</string>
+  <string name="sync_merge_skip_gap_lead">ข้ามการเปลี่ยนแปลงที่ขาดหายและผสาน %s หรือไม่?</string>
+  <string name="sync_merge_skip_gap_detail">การเปลี่ยนแปลงจากอุปกรณ์อื่นขาดหายไปบนเซิร์ฟเวอร์ การเปลี่ยนแปลงที่ข้ามจะไม่มาถึงอุปกรณ์นี้เลย และการเปลี่ยนแปลงในภายหลังที่ขึ้นอยู่กับสิ่งเหล่านั้นอาจถูกทิ้ง หากคุณยกเลิก ข้อมูลของอุปกรณ์นี้จะไม่เปลี่ยนแปลงและการซิงค์ของอุปกรณ์จะปิดอยู่ คุณยังคัดลอกข้อมูลจากคลาวด์แทนได้ ซึ่งจะแทนที่ข้อมูลของอุปกรณ์นี้</string>
+  <string name="sync_merge_skip_gap">ข้ามและผสาน</string>
+  <string name="sync_fetch_skip_gap_lead">การเปลี่ยนแปลงใน %s ขาดหายไป ข้ามหรือไม่?</string>
+  <string name="sync_fetch_skip_gap_detail">คัดลอกข้อมูลจากคลาวด์แล้ว แต่การเปลี่ยนแปลงจากอุปกรณ์อื่นขาดหายไปบนเซิร์ฟเวอร์ การเปลี่ยนแปลงที่ใหม่กว่าจากอุปกรณ์ทั้งหมดของคุณจึงหยุดชั่วคราวจนกว่าจะมาถึง การเปลี่ยนแปลงที่ข้ามจะไม่มาถึงอุปกรณ์นี้เลย และการเปลี่ยนแปลงในภายหลังที่ขึ้นอยู่กับสิ่งเหล่านั้นอาจถูกทิ้ง คุณยังรอได้ แล้วข้ามภายหลังในการตั้งค่าการซิงค์</string>
+  <string name="sync_skip_gap_not_now">ไว้ภายหลัง</string>
+  <string name="sync_patch_gap_row_title">การเปลี่ยนแปลงที่ขาดหาย: %s</string>
+  <string name="sync_patch_gap_row_summary">การเปลี่ยนแปลงจากอุปกรณ์อื่นขาดหายไปบนเซิร์ฟเวอร์ การเปลี่ยนแปลงขาเข้าจากอุปกรณ์ทั้งหมดของคุณจึงหยุดชั่วคราว แตะเพื่อข้ามการเปลี่ยนแปลงที่ขาดหายบนอุปกรณ์นี้</string>
+  <string name="sync_skip_gap_lead">ข้ามการเปลี่ยนแปลงที่ขาดหายใน “%s” หรือไม่?</string>
+  <string name="sync_skip_gap_detail">การเปลี่ยนแปลงที่ขาดหายจากอุปกรณ์นั้นจะไม่มาถึงอุปกรณ์นี้เลย และการเปลี่ยนแปลงในภายหลังที่ขึ้นอยู่กับสิ่งเหล่านั้นอาจถูกทิ้ง สิ่งนี้มีผลกับอุปกรณ์นี้เท่านั้น อุปกรณ์อื่นของคุณแต่ละเครื่องต้องตัดสินใจเอง</string>
+  <string name="sync_skip_gap_confirm">ข้าม</string>
+  <string name="sync_skip_gap_changed">ไม่มีการข้ามใน “%s”: การเปลี่ยนแปลงที่ขาดหายไม่ตรงกับที่แสดงให้คุณเห็นอีกต่อไป หรือแสดงรายการได้ไม่ครบ หากยังมีการเปลี่ยนแปลงขาดหาย ให้แตะอีกครั้ง</string>
   <string name="sync_too_old_detail">ข้อมูลในคลาวด์ใช้เวอร์ชันที่ใหม่กว่าที่แอปนี้รองรับ การซิงค์ข้อมูลนี้ถูกปิดไว้ชั่วคราว อัปเดตแอปเพื่อเปิดใหม่อีกครั้ง</string>
   <string name="backup_replace_lead">แทนที่%sของคุณด้วยข้อมูลสำรองไหม</string>
   <string name="backup_replace_detail">ข้อมูลที่อยู่ในอุปกรณ์นี้ตอนนี้จะถูกเขียนทับและไม่สามารถกู้คืนได้</string>

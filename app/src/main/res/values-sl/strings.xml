@@ -95,6 +95,13 @@
   <string name="do_in_background">Nadaljuj v ozadju</string>
   <string name="rebuild_index_button">Ponovno zgradi</string>
   <string name="creating_index_for">Izdelujem kazalo za %s…</string>
+  <!--Progress texts of JSword jobs (installing and downloading documents)-->
+  <string name="installing_book">Nameščanje knjige: %s</string>
+  <string name="downloading_job">Prenašanje: %s</string>
+  <string name="downloading_files">Prenašanje datotek</string>
+  <string name="install_initializing">Inicializacija</string>
+  <string name="install_copying_config">Kopiranje konfiguracijske datoteke</string>
+  <string name="progress_done">Končano</string>
   <!--X results in module Y-->
   <string name="search_with_results2">%1$s rezultatov v %2$s</string>
   <!--Tasks-->
@@ -309,6 +316,14 @@
   <string name="global_text_options_link">Globalne možnosti besedila</string>
   <string name="global_text_options_link_summary">Uredi privzete nastavitve prikaza besedila za vse delovne prostore</string>
   <string name="text_options_inherited_workspace">Delovni prostor</string>
+  <!--Text options of a workspace: the current window keeps its own value of this setting, so a change here does not show in it-->
+  <string name="text_options_window_override_chip">Lastna vrednost v tem oknu</string>
+  <!--Confirm dialog lead (opened by tapping the "own value in this window" chip); %s is the setting's name-->
+  <string name="text_options_window_override_confirm">Uporabim vrednost »%s« delovnega prostora v tem oknu?</string>
+  <string name="text_options_window_override_confirm_detail">Lastna vrednost okna bo odstranjena.</string>
+  <string name="text_options_window_override_note">Trenutno okno ima za to lastno nastavitev, zato spremembe, narejene tukaj, v njem niso vidne.</string>
+  <!--Button: drop the current window's own value so it follows the workspace setting-->
+  <string name="text_options_use_in_window">Uporabi tudi za to okno</string>
   <string name="text_options_inherited_global">Splošno</string>
   <string name="prefs_font_and_colors_title">Pisava in barve</string>
   <string name="prefs_text_layout_title">Postavitev besedila</string>
@@ -1446,6 +1461,7 @@ lahko.
   <!--MyBible/MySword module support-->
   <string name="sqlite_cant_read">Datoteke ni mogoče prebrati</string>
   <string name="sqlite_invalid_file">Nepravilna datoteka ali ime modula:%s</string>
+  <string name="module_open_failed">Modula ni mogoče odpreti: %s</string>
   <string name="sqlite_cant_write">Datoteke ni mogoče (pre)pisati</string>
   <string name="install_failed_reason">Namestitev modula ni uspela iz naslednjega razloga: %s.</string>
   <string name="no_file_manager">Aplikacije za izbiro datoteke ni bilo mogoče najti. Namestite upravitelja datotek in poskusite znova.</string>
@@ -2439,6 +2455,21 @@ Tega sporočila ne prikaži več
   <string name="cloud_join_replace">Zamenjaj in sinhroniziraj</string>
   <string name="sign_in_failed_lead">Prijava v storitev sinhronizacije ni uspela.</string>
   <string name="sync_too_old_lead">Ta aplikacija je prestara za sinhronizacijo: %s.</string>
+  <string name="sync_patch_gap">Sinhronizacija %s je ustavljena: na strežniku manjkajo spremembe iz druge naprave. Dohodne spremembe z vseh vaših naprav so ustavljene, dokler manjkajoče spremembe ne prispejo ali jih ne preskočite; vaše spremembe na tej napravi se še vedno nalagajo. Če jih želite preskočiti, odprite nastavitve sinhronizacije.</string>
+  <string name="sync_upload_refused_report">Vaših sprememb v %s ni bilo mogoče naložiti pri več zaporednih sinhronizacijah: strežnik zavrača novo datoteko. Spremembe z vaših drugih naprav še vedno prispejo. Prosimo, prijavite to težavo razvijalcem.</string>
+  <string name="sync_merge_patch_gap">%s ni bilo mogoče združiti: na strežniku manjkajo spremembe iz druge naprave. Podatki te naprave so nespremenjeni, njena sinhronizacija pa je izklopljena. Ponovno vklopite njeno sinhronizacijo, da združite brez manjkajočih sprememb, ali pa namesto tega kopirajte podatke iz oblaka, kar nadomesti lastne podatke te naprave.</string>
+  <string name="sync_merge_skip_gap_lead">Preskočim manjkajoče spremembe in združim %s?</string>
+  <string name="sync_merge_skip_gap_detail">Na strežniku manjkajo spremembe iz druge naprave. Preskočene spremembe na to napravo nikoli ne prispejo, poznejše spremembe, ki so odvisne od njih, pa se lahko izgubijo. Če prekličete, podatki te naprave ostanejo nespremenjeni, njena sinhronizacija pa izklopljena; namesto tega lahko še vedno kopirate podatke iz oblaka, kar nadomesti lastne podatke te naprave.</string>
+  <string name="sync_merge_skip_gap">Preskoči in združi</string>
+  <string name="sync_fetch_skip_gap_lead">V %s manjkajo spremembe. Jih preskočim?</string>
+  <string name="sync_fetch_skip_gap_detail">Podatki iz oblaka so bili kopirani, vendar na strežniku manjkajo spremembe iz druge naprave, zato so novejše spremembe z vseh vaših naprav začasno ustavljene, dokler ne prispejo. Preskočene spremembe na to napravo nikoli ne prispejo, poznejše spremembe, ki so odvisne od njih, pa se lahko izgubijo. Lahko tudi počakate in jih preskočite pozneje v nastavitvah sinhronizacije.</string>
+  <string name="sync_skip_gap_not_now">Ne zdaj</string>
+  <string name="sync_patch_gap_row_title">Manjkajoče spremembe: %s</string>
+  <string name="sync_patch_gap_row_summary">Na strežniku manjkajo spremembe iz druge naprave, zato so dohodne spremembe z vseh vaših naprav ustavljene. Tapnite, da preskočite manjkajoče spremembe na tej napravi.</string>
+  <string name="sync_skip_gap_lead">Preskočim manjkajoče spremembe v »%s«?</string>
+  <string name="sync_skip_gap_detail">Manjkajoče spremembe iz te naprave na to napravo nikoli ne prispejo, poznejše spremembe, ki so odvisne od njih, pa se lahko izgubijo. To velja le za to napravo: vsaka od vaših drugih naprav se mora odločiti sama.</string>
+  <string name="sync_skip_gap_confirm">Preskoči</string>
+  <string name="sync_skip_gap_changed">V »%s« ni bilo nič preskočeno: manjkajoče spremembe niso več tiste, ki so vam bile prikazane, ali pa jih ni bilo mogoče vseh navesti. Če spremembe še vedno manjkajo, tapnite nanje znova.</string>
   <string name="sync_too_old_detail">Podatki v oblaku uporabljajo novejšo različico, kot jo podpira ta aplikacija. Sinhronizacija zanje je za zdaj izklopljena; posodobite aplikacijo, da jo spet vklopite.</string>
   <string name="backup_replace_lead">Zamenjam vaše: %s z varnostno kopijo?</string>
   <string name="backup_replace_detail">Trenutna vsebina te naprave bo prepisana in je ni mogoče obnoviti.</string>

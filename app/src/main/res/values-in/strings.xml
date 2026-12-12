@@ -95,6 +95,13 @@
   <string name="do_in_background">Lanjutkan di latar belakang</string>
   <string name="rebuild_index_button">Bangun ulang</string>
   <string name="creating_index_for">Membuat indeks untuk %s…</string>
+  <!--Progress texts of JSword jobs (installing and downloading documents)-->
+  <string name="installing_book">Memasang buku: %s</string>
+  <string name="downloading_job">Mengunduh: %s</string>
+  <string name="downloading_files">Mengunduh file</string>
+  <string name="install_initializing">Menginisialisasi</string>
+  <string name="install_copying_config">Menyalin file konfigurasi</string>
+  <string name="progress_done">Selesai</string>
   <!--X results in module Y-->
   <string name="search_with_results2">%1$s hasil di %2$s</string>
   <!--Tasks-->
@@ -301,6 +308,14 @@
   <string name="global_text_options_link">Opsi teks global</string>
   <string name="global_text_options_link_summary">Edit pengaturan tampilan teks default untuk semua ruang kerja</string>
   <string name="text_options_inherited_workspace">Ruang kerja</string>
+  <!--Text options of a workspace: the current window keeps its own value of this setting, so a change here does not show in it-->
+  <string name="text_options_window_override_chip">Nilai sendiri di jendela ini</string>
+  <!--Confirm dialog lead (opened by tapping the "own value in this window" chip); %s is the setting's name-->
+  <string name="text_options_window_override_confirm">Gunakan “%s” milik ruang kerja di jendela ini?</string>
+  <string name="text_options_window_override_confirm_detail">Nilai milik jendela itu sendiri akan dihapus.</string>
+  <string name="text_options_window_override_note">Jendela saat ini memiliki pengaturan sendiri untuk ini, sehingga perubahan yang dibuat di sini tidak tampak di jendela tersebut.</string>
+  <!--Button: drop the current window's own value so it follows the workspace setting-->
+  <string name="text_options_use_in_window">Gunakan juga untuk jendela ini</string>
   <string name="text_options_inherited_global">Global</string>
   <string name="prefs_font_and_colors_title">Font &amp; Warna</string>
   <string name="prefs_text_layout_title">Tata Letak Teks</string>
@@ -1364,6 +1379,7 @@ Menu konteks Pengaturan Penanda Buku memungkinkan penanda buku untuk dikelompokk
   <!--MyBible/MySword module support-->
   <string name="sqlite_cant_read">Tidak dapat membaca file</string>
   <string name="sqlite_invalid_file">File atau nama file modul tidak valid: %s</string>
+  <string name="module_open_failed">Tidak dapat membuka modul: %s</string>
   <string name="sqlite_cant_write">Tidak dapat (me-overwrite) menulis file</string>
   <string name="install_failed_reason">Penginstalan modul gagal karena alasan berikut: %s.</string>
   <string name="no_file_manager">Tidak ada aplikasi yang ditemukan untuk memilih berkas. Silakan pasang pengelola berkas dan coba lagi.</string>
@@ -2333,6 +2349,21 @@ Menu konteks Pengaturan Penanda Buku memungkinkan penanda buku untuk dikelompokk
   <string name="cloud_join_replace">Ganti dan sinkronkan</string>
   <string name="sign_in_failed_lead">Tidak dapat masuk ke layanan sinkronisasi.</string>
   <string name="sync_too_old_lead">Aplikasi ini terlalu lama untuk menyinkronkan %s.</string>
+  <string name="sync_patch_gap">Sinkronisasi %s dijeda: perubahan dari perangkat lain tidak ada di server. Perubahan masuk dari semua perangkat Anda dijeda sampai perubahan yang hilang tiba atau Anda melewatinya; perubahan Anda di perangkat ini tetap diunggah. Untuk melewatinya, buka pengaturan sinkronisasi.</string>
+  <string name="sync_upload_refused_report">Perubahan Anda pada %s tidak dapat diunggah dalam beberapa sinkronisasi berturut-turut: server menolak file baru. Perubahan dari perangkat Anda yang lain tetap masuk. Mohon laporkan masalah ini kepada pengembang.</string>
+  <string name="sync_merge_patch_gap">%s tidak dapat digabungkan: perubahan dari perangkat lain tidak ada di server. Data perangkat ini tidak berubah dan sinkronisasinya nonaktif. Aktifkan kembali sinkronisasinya untuk menggabungkan tanpa perubahan yang hilang, atau salin data cloud sebagai gantinya, yang akan menggantikan data milik perangkat ini.</string>
+  <string name="sync_merge_skip_gap_lead">Lewati perubahan yang hilang dan gabungkan %s?</string>
+  <string name="sync_merge_skip_gap_detail">Perubahan dari perangkat lain tidak ada di server. Perubahan yang dilewati tidak akan pernah tiba di perangkat ini, dan perubahan berikutnya yang bergantung padanya mungkin dibuang. Jika Anda membatalkan, data perangkat ini tetap tidak berubah dan sinkronisasinya nonaktif; Anda tetap dapat menyalin data cloud sebagai gantinya, yang akan menggantikan data milik perangkat ini.</string>
+  <string name="sync_merge_skip_gap">Lewati dan gabungkan</string>
+  <string name="sync_fetch_skip_gap_lead">Perubahan hilang di %s. Lewati?</string>
+  <string name="sync_fetch_skip_gap_detail">Data cloud telah disalin, tetapi perubahan dari perangkat lain tidak ada di server, sehingga perubahan yang lebih baru dari semua perangkat Anda dijeda sampai perubahan itu tiba. Perubahan yang dilewati tidak akan pernah tiba di perangkat ini, dan perubahan berikutnya yang bergantung padanya mungkin dibuang. Anda juga dapat menunggu, lalu melewatinya nanti di pengaturan sinkronisasi.</string>
+  <string name="sync_skip_gap_not_now">Nanti saja</string>
+  <string name="sync_patch_gap_row_title">Perubahan hilang: %s</string>
+  <string name="sync_patch_gap_row_summary">Perubahan dari perangkat lain tidak ada di server, sehingga perubahan masuk dari semua perangkat Anda dijeda. Ketuk untuk melewati perubahan yang hilang di perangkat ini.</string>
+  <string name="sync_skip_gap_lead">Lewati perubahan yang hilang di “%s”?</string>
+  <string name="sync_skip_gap_detail">Perubahan yang hilang dari perangkat itu tidak akan pernah tiba di perangkat ini, dan perubahan berikutnya yang bergantung padanya mungkin dibuang. Ini hanya memengaruhi perangkat ini: setiap perangkat Anda yang lain harus memutuskan sendiri.</string>
+  <string name="sync_skip_gap_confirm">Lewati</string>
+  <string name="sync_skip_gap_changed">Tidak ada yang dilewati di “%s”: perubahan yang hilang bukan lagi yang ditampilkan kepada Anda, atau tidak semuanya dapat didaftar. Jika perubahan masih hilang, ketuk lagi.</string>
   <string name="sync_too_old_detail">Data cloud memakai versi yang lebih baru daripada yang didukung aplikasi ini. Sinkronisasinya dimatikan untuk sementara; perbarui aplikasi untuk menyalakannya kembali.</string>
   <string name="backup_replace_lead">Ganti %s Anda dengan cadangan?</string>
   <string name="backup_replace_detail">Yang ada di perangkat ini sekarang akan ditimpa dan tidak dapat dipulihkan.</string>

@@ -95,6 +95,13 @@
   <string name="do_in_background">Teruskan di latar belakang</string>
   <string name="rebuild_index_button">Bina semula</string>
   <string name="creating_index_for">Membuat indeks untuk %s…</string>
+  <!--Progress texts of JSword jobs (installing and downloading documents)-->
+  <string name="installing_book">Memasang buku: %s</string>
+  <string name="downloading_job">Memuat turun: %s</string>
+  <string name="downloading_files">Memuat turun fail</string>
+  <string name="install_initializing">Memulakan</string>
+  <string name="install_copying_config">Menyalin fail konfigurasi</string>
+  <string name="progress_done">Selesai</string>
   <!--X results in module Y-->
   <string name="search_with_results2">%1$s keputusan dalam %2$s</string>
   <!--Tasks-->
@@ -301,6 +308,14 @@
   <string name="global_text_options_link">Opsyen teks global</string>
   <string name="global_text_options_link_summary">Edit tetapan paparan teks lalai untuk semua ruang kerja</string>
   <string name="text_options_inherited_workspace">Ruang kerja</string>
+  <!--Text options of a workspace: the current window keeps its own value of this setting, so a change here does not show in it-->
+  <string name="text_options_window_override_chip">Nilai sendiri dalam tetingkap ini</string>
+  <!--Confirm dialog lead (opened by tapping the "own value in this window" chip); %s is the setting's name-->
+  <string name="text_options_window_override_confirm">Gunakan “%s” ruang kerja dalam tetingkap ini?</string>
+  <string name="text_options_window_override_confirm_detail">Nilai sendiri tetingkap akan dibuang.</string>
+  <string name="text_options_window_override_note">Tetingkap semasa mempunyai tetapan sendiri untuk ini, jadi perubahan yang dibuat di sini tidak ditunjukkan padanya.</string>
+  <!--Button: drop the current window's own value so it follows the workspace setting-->
+  <string name="text_options_use_in_window">Gunakan untuk tetingkap ini juga</string>
   <string name="text_options_inherited_global">Global</string>
   <string name="prefs_font_and_colors_title">Fon &amp; Warna</string>
   <string name="prefs_text_layout_title">Tataletak Teks</string>
@@ -1328,6 +1343,7 @@
   <!--MyBible/MySword module support-->
   <string name="sqlite_cant_read">Tidak dapat membaca fail</string>
   <string name="sqlite_invalid_file">Fail modul atau nama fail tidak sah: %s</string>
+  <string name="module_open_failed">Tidak dapat membuka modul: %s</string>
   <string name="sqlite_cant_write">Tidak dapat menulis (menimpa) fail</string>
   <string name="install_failed_reason">Pemasangan modul gagal kerana sebab berikut: %s.</string>
   <string name="no_file_manager">Tiada aplikasi ditemui untuk memilih fail. Sila pasang pengurus fail dan cuba lagi.</string>
@@ -2297,6 +2313,21 @@
   <string name="cloud_join_replace">Ganti dan segerak</string>
   <string name="sign_in_failed_lead">Tidak dapat log masuk ke perkhidmatan penyegerakan.</string>
   <string name="sync_too_old_lead">Aplikasi ini terlalu lama untuk menyegerakkan %s.</string>
+  <string name="sync_patch_gap">Penyegerakan %s dijeda: perubahan daripada peranti lain tiada di pelayan. Perubahan masuk daripada semua peranti anda dijeda sehingga perubahan yang tiada itu tiba atau anda melangkaunya; perubahan anda pada peranti ini masih dimuat naik. Untuk melangkaunya, buka tetapan penyegerakan.</string>
+  <string name="sync_upload_refused_report">Perubahan anda pada %s tidak dapat dimuat naik dalam beberapa penyegerakan berturut-turut: pelayan menolak fail baharu itu. Perubahan daripada peranti anda yang lain masih tiba. Sila laporkan masalah ini kepada pembangun.</string>
+  <string name="sync_merge_patch_gap">%s tidak dapat digabungkan: perubahan daripada peranti lain tiada di pelayan. Data peranti ini tidak berubah dan penyegerakannya dimatikan. Hidupkan semula penyegerakannya untuk menggabungkan tanpa perubahan yang tiada, atau salin data awan sebaliknya, yang menggantikan data sendiri peranti ini.</string>
+  <string name="sync_merge_skip_gap_lead">Langkau perubahan yang tiada dan gabungkan %s?</string>
+  <string name="sync_merge_skip_gap_detail">Perubahan daripada peranti lain tiada di pelayan. Perubahan yang dilangkau tidak akan tiba di peranti ini, dan perubahan kemudian yang bergantung padanya mungkin digugurkan. Jika anda membatalkan, data peranti ini kekal tidak berubah dan penyegerakannya dimatikan; anda masih boleh menyalin data awan sebaliknya, yang menggantikan data sendiri peranti ini.</string>
+  <string name="sync_merge_skip_gap">Langkau dan gabung</string>
+  <string name="sync_fetch_skip_gap_lead">Perubahan tiada dalam %s. Langkau?</string>
+  <string name="sync_fetch_skip_gap_detail">Data awan telah disalin, tetapi perubahan daripada peranti lain tiada di pelayan, jadi perubahan yang lebih baharu daripada semua peranti anda dijeda sehingga ia tiba. Perubahan yang dilangkau tidak akan tiba di peranti ini, dan perubahan kemudian yang bergantung padanya mungkin digugurkan. Anda juga boleh menunggu dan melangkaunya kemudian dalam tetapan penyegerakan.</string>
+  <string name="sync_skip_gap_not_now">Bukan sekarang</string>
+  <string name="sync_patch_gap_row_title">Perubahan tiada: %s</string>
+  <string name="sync_patch_gap_row_summary">Perubahan daripada peranti lain tiada di pelayan, jadi perubahan masuk daripada semua peranti anda dijeda. Ketik untuk melangkau perubahan yang tiada pada peranti ini.</string>
+  <string name="sync_skip_gap_lead">Langkau perubahan yang tiada dalam “%s”?</string>
+  <string name="sync_skip_gap_detail">Perubahan yang tiada daripada peranti itu tidak akan tiba di peranti ini, dan perubahan kemudian yang bergantung padanya mungkin digugurkan. Ini hanya menjejaskan peranti ini: setiap peranti anda yang lain mesti membuat keputusan sendiri.</string>
+  <string name="sync_skip_gap_confirm">Langkau</string>
+  <string name="sync_skip_gap_changed">Tiada apa-apa yang dilangkau dalam “%s”: perubahan yang tiada itu bukan lagi yang ditunjukkan kepada anda, atau tidak semuanya dapat disenaraikan. Jika perubahan masih tiada, ketik padanya sekali lagi.</string>
   <string name="sync_too_old_detail">Data awan menggunakan versi yang lebih baharu daripada yang disokong aplikasi ini. Penyegerakannya dimatikan buat sementara; kemas kini aplikasi untuk menghidupkannya semula.</string>
   <string name="backup_replace_lead">Gantikan %s anda dengan sandaran?</string>
   <string name="backup_replace_detail">Apa yang ada pada peranti ini sekarang akan ditimpa dan tidak boleh dipulihkan.</string>

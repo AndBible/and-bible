@@ -95,6 +95,13 @@
   <string name="do_in_background">Fortsett i bakgrunnen</string>
   <string name="rebuild_index_button">Bygg på nytt</string>
   <string name="creating_index_for">Oppretter indeks for %s…</string>
+  <!--Progress texts of JSword jobs (installing and downloading documents)-->
+  <string name="installing_book">Installerer bok: %s</string>
+  <string name="downloading_job">Laster ned: %s</string>
+  <string name="downloading_files">Laster ned filer</string>
+  <string name="install_initializing">Initialiserer</string>
+  <string name="install_copying_config">Kopierer konfigurasjonsfil</string>
+  <string name="progress_done">Ferdig</string>
   <!--X results in module Y-->
   <string name="search_with_results2">%1$s resultater i %2$s</string>
   <!--Tasks-->
@@ -303,6 +310,14 @@
   <string name="global_text_options_link">Globale tekstinnstillinger</string>
   <string name="global_text_options_link_summary">Rediger standard tekstvisningsinnstillinger for alle arbeidsområder</string>
   <string name="text_options_inherited_workspace">Arbeidsområde</string>
+  <!--Text options of a workspace: the current window keeps its own value of this setting, so a change here does not show in it-->
+  <string name="text_options_window_override_chip">Egen verdi i dette vinduet</string>
+  <!--Confirm dialog lead (opened by tapping the "own value in this window" chip); %s is the setting's name-->
+  <string name="text_options_window_override_confirm">Bruke arbeidsområdets «%s» i dette vinduet?</string>
+  <string name="text_options_window_override_confirm_detail">Vinduets egen verdi fjernes.</string>
+  <string name="text_options_window_override_note">Det gjeldende vinduet har sin egen innstilling for dette, så endringer som gjøres her vises ikke i det.</string>
+  <!--Button: drop the current window's own value so it follows the workspace setting-->
+  <string name="text_options_use_in_window">Bruk også i dette vinduet</string>
   <string name="text_options_inherited_global">Globalt</string>
   <string name="prefs_font_and_colors_title">Skrift og farger</string>
   <string name="prefs_text_layout_title">Tekstoppsett</string>
@@ -1368,6 +1383,7 @@ Courtesy of Wholesome Words, http://www.wholesomewords.org/, permission granted
   <!--MyBible/MySword module support-->
   <string name="sqlite_cant_read">Kan ikke lese filen</string>
   <string name="sqlite_invalid_file">Ugyldig modulfil eller filnavn: %s</string>
+  <string name="module_open_failed">Kan ikke åpne modulen: %s</string>
   <string name="sqlite_cant_write">Kan ikke (over)skrive filen</string>
   <string name="install_failed_reason">Installasjon av modul mislyktes av følgende årsak: %s.</string>
   <string name="no_file_manager">Fant ingen app for å velge en fil. Installer en filbehandler og prøv igjen.</string>
@@ -2344,6 +2360,21 @@ Courtesy of Wholesome Words, http://www.wholesomewords.org/, permission granted
   <string name="cloud_join_replace">Erstatt og synkroniser</string>
   <string name="sign_in_failed_lead">Kunne ikke logge på synkroniseringstjenesten.</string>
   <string name="sync_too_old_lead">Denne appen er for gammel til å synkronisere %s.</string>
+  <string name="sync_patch_gap">Synkroniseringen av %s er satt på pause: endringer fra en annen enhet mangler på serveren. Innkommende endringer fra alle enhetene dine er satt på pause til de manglende endringene kommer eller du hopper over dem; endringene dine på denne enheten lastes fortsatt opp. Åpne synkroniseringsinnstillingene for å hoppe over dem.</string>
+  <string name="sync_upload_refused_report">Endringene dine i %s kunne ikke lastes opp i flere synkroniseringer på rad: serveren avviser den nye filen. Endringer fra de andre enhetene dine kommer fortsatt. Rapporter dette problemet til utviklerne.</string>
+  <string name="sync_merge_patch_gap">%s kunne ikke slås sammen: endringer fra en annen enhet mangler på serveren. Denne enhetens data er uendret og synkroniseringen er av. Slå på synkroniseringen igjen for å slå sammen uten de manglende endringene, eller kopier heller skyens data, som erstatter denne enhetens egne data.</string>
+  <string name="sync_merge_skip_gap_lead">Hoppe over de manglende endringene og slå sammen %s?</string>
+  <string name="sync_merge_skip_gap_detail">Endringer fra en annen enhet mangler på serveren. Hoppede over endringer kommer aldri til denne enheten, og senere endringer som avhenger av dem kan bli forkastet. Hvis du avbryter, forblir denne enhetens data uendret og synkroniseringen er av; du kan fortsatt kopiere skyens data i stedet, som erstatter denne enhetens egne data.</string>
+  <string name="sync_merge_skip_gap">Hopp over og slå sammen</string>
+  <string name="sync_fetch_skip_gap_lead">Endringer mangler i %s. Hoppe over dem?</string>
+  <string name="sync_fetch_skip_gap_detail">Skyens data ble kopiert, men endringer fra en annen enhet mangler på serveren, så nyere endringer fra alle enhetene dine er satt på pause til de kommer. Hoppede over endringer kommer aldri til denne enheten, og senere endringer som avhenger av dem kan bli forkastet. Du kan også vente og hoppe over dem senere i synkroniseringsinnstillingene.</string>
+  <string name="sync_skip_gap_not_now">Ikke nå</string>
+  <string name="sync_patch_gap_row_title">Manglende endringer: %s</string>
+  <string name="sync_patch_gap_row_summary">Endringer fra en annen enhet mangler på serveren, så innkommende endringer fra alle enhetene dine er satt på pause. Trykk for å hoppe over de manglende endringene på denne enheten.</string>
+  <string name="sync_skip_gap_lead">Hoppe over de manglende endringene i «%s»?</string>
+  <string name="sync_skip_gap_detail">De manglende endringene fra den enheten kommer aldri til denne enheten, og senere endringer som avhenger av dem kan bli forkastet. Dette gjelder bare denne enheten: hver av de andre enhetene dine må avgjøre selv.</string>
+  <string name="sync_skip_gap_confirm">Hopp over</string>
+  <string name="sync_skip_gap_changed">Ingenting ble hoppet over i «%s»: de manglende endringene er ikke lenger de du ble vist, eller kunne ikke alle listes opp. Hvis endringer fortsatt mangler, trykk på dem igjen.</string>
   <string name="sync_too_old_detail">Skydataene bruker en nyere versjon enn denne appen støtter. Synkroniseringen for dem er slått av for nå; oppdater appen for å slå den på igjen.</string>
   <string name="backup_replace_lead">Erstatte %s med sikkerhetskopien?</string>
   <string name="backup_replace_detail">Det som er på denne enheten nå, overskrives og kan ikke gjenopprettes.</string>
