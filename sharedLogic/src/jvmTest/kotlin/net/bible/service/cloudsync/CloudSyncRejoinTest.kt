@@ -1541,4 +1541,40 @@ class CloudSyncRejoinTest {
         assertFalse(isReplacementDeviceFolder("dev", "device-22222222"))
         assertFalse(isReplacementDeviceFolder("dev", "dev-copy"))
     }
+
+    /**
+     * #4300 review A1: this device uploaded 6..10, then the OS restored an older snapshot of its database (status rows
+     * 1..5), and the server lost patch 3. A folder made again in the upload step, before the download, lacked 6..10, and
+     * the old folder, their only copy, was deleted after it. The download applies 6..10 first; the folder is made again
+     * on a later pass, its patch 1 carrying them too, and only then is the old folder deleted.
+     */
+    @Test fun restoredSnapshotWithALostPatchKeepsTheUnappliedOnes() = withFixture(webDav = true) { f ->
+        createNew(f)
+        (1..5).forEach { edit(f, "own-$it") }
+        val backup = snapshot(f, "backup.sqlite3")
+        (6..10).forEach { edit(f, "own-$it") }
+        val oldFolder = ownFolderId(f)
+        val oldName = ownFolderName(f)
+        restore(f, backup)
+        f.adapter.entries.removeAll { it.parentId == oldFolder && patchNumber(it.name) == 3L }
+        ageStatusRows(f)
+        f.adapter.uploads.clear()
+
+        f.cloud.synchronize()
+
+        assertTrue(f.adapter.entries.any { it.id == oldFolder }, "the old folder is kept")
+        assertEquals(oldFolder, ownFolderId(f), "no folder made again before 6..10 are applied")
+        assertTrue(f.labels().containsAll((6..10).map { "own-$it" }), "6..10 are applied: ${f.labels()}")
+        assertEquals(emptyList(), f.adapter.uploads)
+
+        ageStatusRows(f)
+        f.cloud.synchronize()
+        val (_, file) = f.adapter.uploads.single()
+        assertEquals("1.${f.db.version()}.sqlite3.gz", file.name)
+        assertEquals((1..10).map { "own-$it" }.toSet(), labelsInPatch(f, file), "the first patch carries the whole log")
+        assertTrue(f.adapter.entries.none { it.id == oldFolder }, "the old folder is deleted once nothing is only there")
+        val (gaps, labels) = otherDeviceView(f, mapOf(oldName to 2L))
+        assertEquals(emptyList(), gaps)
+        assertTrue(labels.containsAll((3..10).map { "own-$it" }), "another device gets every edit: $labels")
+    }
 }
