@@ -1602,4 +1602,44 @@ class CloudSyncRejoinTest {
         val (gaps, labels) = otherDeviceView(f, mapOf(oldName to 2L))
         assertEquals(emptyList(), gaps)
         assertTrue(labels.containsAll((3..10).map { "own-$it" }), "another device gets every edit: $labels")
-    }}
+    }
+    /**
+     * #4300 review A1, second guard: the old folder holds an own patch that no listing showed when the folder was made
+     * again (a listing missing it), so the new folder's patch 1 lacks it. The old folder is not deleted while it holds a
+     * patch not applied here; once the download has applied it, the whole log goes again (now with it), and only then is
+     * the old folder deleted.
+     */
+    @Test fun supersededFolderHoldingAnUnappliedPatchIsKept() = withFixture(webDav = true) { f ->
+        createNew(f)
+        (1..3).forEach { edit(f, "own-$it") }
+        val oldFolder = ownFolderId(f)
+        val oldName = ownFolderName(f)
+        f.adapter.entries.removeAll { it.parentId == oldFolder && patchNumber(it.name) == 3L }
+        uploadAs(f, oldFolder, 4, "own-4") // uploaded before an OS restore; no row here
+        val four = f.adapter.entries.single { it.parentId == oldFolder && patchNumber(it.name) == 4L }
+        f.adapter.hiddenFromListings += four.id
+        f.cloud.forgetDeviceFolderChecksForTest()
+        suspectLoss(f)
+        f.adapter.uploads.clear()
+        f.adapter.duringUpload = { f.adapter.hiddenFromListings.clear() }
+
+        edit(f, "own-5")
+
+        val (_, first) = f.adapter.uploads.single()
+        assertNotEquals(oldFolder, first.parentId)
+        assertTrue("own-4" !in labelsInPatch(f, first), "sanity: the new folder's patch 1 lacks own-4")
+        assertTrue(f.adapter.entries.any { it.id == oldFolder }, "the old folder is kept: it holds own-4 alone")
+        assertTrue("own-4" in f.labels(), "the download applied own-4")
+
+        f.adapter.uploads.clear()
+        f.cloud.synchronize()
+        val (_, second) = f.adapter.uploads.single()
+        assertEquals("2.${f.db.version()}.sqlite3.gz", second.name)
+        assertTrue(labelsInPatch(f, second).containsAll(setOf("own-1", "own-2", "own-4", "own-5")), "the whole log again")
+        assertTrue(f.adapter.entries.none { it.id == oldFolder }, "deleted once the new folder carries everything")
+        assertEquals(emptyList(), supersededIds(f))
+        val (gaps, labels) = otherDeviceView(f, mapOf(oldName to 2L))
+        assertEquals(emptyList(), gaps)
+        assertTrue("own-4" in labels)
+    }
+}
