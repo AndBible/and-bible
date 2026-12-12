@@ -998,7 +998,7 @@ class CloudSync(
         supersededDeviceFolders(dbDef).map { it.copy(rows = it.name?.let { n -> statusRowCount(dbDef, n) } ?: it.rows, after = 0L) } + listOfNotNull(added)
 
     private suspend fun statusRowCount(dbDef: SyncableDatabaseAccessor<*>, name: String) =
-        dbDef.dao.allSyncStatus().count { it.sourceDevice == name }
+        dbDef.dao.syncStatusOfDevice(name).size
 
     /**
      * Deletes this install's previous device folders ([SUPERSEDED_DEVICE_FOLDER_KEY]) once their replacement's patch that
@@ -1043,7 +1043,7 @@ class CloudSync(
                 val name = adapter.get(folder.id).name.let { folder.name ?: it } // none stored: an entry of an early #4300 build
                 val listedFiles = adapter.listFiles(parentsIds = listOf(folder.id)).filter { patchNumberOrNull(it.name) != null }
                 val listed = listedFiles.map { patchNumber(it.name) }
-                val rows = dbDef.dao.allSyncStatus().filter { it.sourceDevice == name }
+                val rows = dbDef.dao.syncStatusOfDevice(name)
                 val applied = rows.mapTo(HashSet()) { it.patchNumber }
                 val unapplied = listed.filter { it > 0 && it !in applied }.sorted()
                 when {
