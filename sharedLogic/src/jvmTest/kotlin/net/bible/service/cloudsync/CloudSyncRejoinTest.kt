@@ -1332,7 +1332,7 @@ class CloudSyncRejoinTest {
      * lost ones, for good. The folder is made again, its patch 1 carrying the whole log, and the old folder is deleted:
      * another device that had loaded 1..3 sees no gap and gets every edit.
      */
-    private fun lostOwnPatchesAreSentAgain(webDav: Boolean, lost: Set<Long>) = withFixture(webDav) { f ->
+    private fun lostOwnPatchesAreSentAgain(webDav: Boolean, lost: Set<Long>, otherLoaded: Long) = withFixture(webDav) { f ->
         createNew(f)
         (1..5).forEach { edit(f, "own-$it") }
         val oldFolder = ownFolderId(f)
@@ -1350,7 +1350,7 @@ class CloudSyncRejoinTest {
         assertEquals((1..6).map { "own-$it" }.toSet(), labelsInPatch(f, file), "the first patch carries the whole log")
         assertTrue(f.adapter.entries.none { it.id == oldFolder || it.parentId == oldFolder }, "the old folder is deleted")
         assertNull(f.db.dao.getString(SUPERSEDED_DEVICE_FOLDER_KEY))
-        val (gaps, labels) = otherDeviceView(f, mapOf(oldName to 3L))
+        val (gaps, labels) = otherDeviceView(f, mapOf(oldName to otherLoaded))
         assertEquals(emptyList(), gaps, "another device sees no gap")
         assertTrue(labels.containsAll(setOf("own-4", "own-5", "own-6")), "another device gets every edit: $labels")
 
@@ -1359,9 +1359,67 @@ class CloudSyncRejoinTest {
         assertEquals("2.${f.db.version()}.sqlite3.gz", f.adapter.uploads.single().second.name)
     }
 
-    @Test fun webDavLostLastOwnPatchesAreSentAgain() = lostOwnPatchesAreSentAgain(webDav = true, lost = setOf(4L, 5L))
-    @Test fun driveLostLastOwnPatchesAreSentAgain() = lostOwnPatchesAreSentAgain(webDav = false, lost = setOf(4L, 5L))
-    @Test fun webDavLostMiddleOwnPatchesAreSentAgain() = lostOwnPatchesAreSentAgain(webDav = true, lost = setOf(2L, 3L))
+    @Test fun webDavLostLastOwnPatchesAreSentAgain() = lostOwnPatchesAreSentAgain(webDav = true, lost = setOf(4L, 5L), otherLoaded = 3L)
+    @Test fun driveLostLastOwnPatchesAreSentAgain() = lostOwnPatchesAreSentAgain(webDav = false, lost = setOf(4L, 5L), otherLoaded = 3L)
+    @Test fun webDavLostMiddleOwnPatchesAreSentAgain() = lostOwnPatchesAreSentAgain(webDav = true, lost = setOf(2L, 3L), otherLoaded = 1L)
+
+    /** #4300: the loss is found, and the whole log sent again, also on a pass with no new edit. */
+    @Test fun lostOwnPatchesAreSentAgainWithoutANewEdit() = withFixture(webDav = true) { f ->
+        createNew(f)
+        (1..3).forEach { edit(f, "own-$it") }
+        val oldFolder = ownFolderId(f)
+        f.adapter.entries.removeAll { it.parentId == oldFolder && patchNumber(it.name) == 3L }
+        ageStatusRows(f)
+        f.cloud.forgetDeviceFolderChecksForTest()
+        f.adapter.uploads.clear()
+
+        f.cloud.synchronize()
+
+        val (_, file) = f.adapter.uploads.single()
+        assertEquals("1.${f.db.version()}.sqlite3.gz", file.name)
+        assertEquals(setOf("own-1", "own-2", "own-3"), labelsInPatch(f, file))
+        assertTrue(f.adapter.entries.none { it.id == oldFolder }, "the old folder is deleted")
+    }
+
+    /**
+     * #4300: an upload time far ahead of this device's clock (a clock hours behind the server's) cannot be told from a
+     * lag by time: the patch counts as lost, instead of stopping the uploads until the clock catches up.
+     */
+    @Test fun missingOwnPatchFarInTheFutureCountsAsLost() = withFixture(webDav = false) { f ->
+        createNew(f)
+        (1..2).forEach { edit(f, "own-$it") }
+        val oldFolder = ownFolderId(f)
+        f.adapter.entries.removeAll { it.parentId == oldFolder && patchNumber(it.name) == 2L }
+        val dayAhead = System.currentTimeMillis() + 24 * 3600_000L
+        f.db.localDb.useWriterConnectionMarked { it.exec("UPDATE SyncStatus SET appliedDate = $dayAhead") }
+        f.cloud.forgetDeviceFolderChecksForTest()
+        f.adapter.uploads.clear()
+
+        edit(f, "own-3")
+
+        val (_, file) = f.adapter.uploads.single()
+        assertNotEquals(oldFolder, file.parentId)
+        assertEquals(setOf("own-1", "own-2", "own-3"), labelsInPatch(f, file))
+    }
+
+    /**
+     * A copy of this database on another install carries the superseded folder id: the copy makes a folder of its own,
+     * forgets the id and deletes nothing (the original deletes it).
+     */
+    @Test fun copyCarryingASupersededFolderDeletesNothing() = withFixture(webDav = true) { f ->
+        createNew(f)
+        edit(f, "x-1")
+        val original = ownFolderId(f)
+        f.db.dao.setConfig(SUPERSEDED_DEVICE_FOLDER_KEY, original)
+        f.env.deviceIdentifier = "device-y"
+        f.cloud.forgetDeviceFolderChecksForTest()
+
+        edit(f, "y-1")
+
+        assertTrue(f.adapter.entries.any { it.id == original }, "the original's folder stays")
+        assertNotEquals(original, ownFolderId(f))
+        assertNull(f.db.dao.getString(SUPERSEDED_DEVICE_FOLDER_KEY))
+    }
 
     /**
      * #4300: an own patch that a lagging listing (Google Drive) does not show yet, uploaded within the grace period, is
@@ -1389,7 +1447,10 @@ class CloudSyncRejoinTest {
         assertEquals(setOf("own-4"), labelsInPatch(f, file))
     }
 
-    /** A process death between the folder made again and the old one's delete: a later pass deletes it. */
+    /**
+     * The old folder's delete fails after the folder made again got its first patch (as after a process death between
+     * the two): a later pass, with nothing to upload, deletes it.
+     */
     @Test fun supersededFolderIsDeletedOnALaterPass() = withFixture(webDav = true) { f ->
         createNew(f)
         (1..3).forEach { edit(f, "own-$it") }
@@ -1446,6 +1507,29 @@ class CloudSyncRejoinTest {
     }
 
     @Test fun deletedGappedFolderReleasesTheHold() = deletedGappedFolderReleasesTheHold("device-x-11111111")
+
+    /**
+     * An earlier join's folder of the same owner, already applied here, is no replacement: the held folder missing from
+     * the listing (a server hiccup, or a delete before the owner made its folder again) stays held.
+     */
+    @Test fun earlierFolderOfTheSameOwnerDoesNotReleaseTheHold() = withFixture(webDav = true) { f ->
+        createNew(f)
+        val syncFolder = checkNotNull(f.db.dao.getString(SYNC_FOLDER_FILE_ID_KEY))
+        val earlier = f.adapter.createNewFolder("device-x-33333333", syncFolder)
+        uploadAs(f, earlier.id, 1, "earlier-1")
+        f.cloud.synchronize()
+        assertEquals(1L, f.db.dao.lastPatchNum("device-x-33333333"))
+        val x = f.adapter.createNewFolder("device-x-11111111", syncFolder)
+        uploadAs(f, x.id, 1, "x-1")
+        uploadAs(f, x.id, 3, "x-3")
+        f.cloud.synchronize()
+        assertEquals("device-x-11111111", f.db.dao.getString(PATCH_GAP_DEVICES_KEY), "sanity: held")
+
+        f.adapter.delete(x.id)
+        f.cloud.synchronize()
+
+        assertEquals("device-x-11111111", f.db.dao.getString(PATCH_GAP_DEVICES_KEY), "still held")
+    }
     @Test fun deletedGappedLegacyFolderReleasesTheHold() = deletedGappedFolderReleasesTheHold("device-x")
 
     @Test fun replacementDeviceFolderNames() {

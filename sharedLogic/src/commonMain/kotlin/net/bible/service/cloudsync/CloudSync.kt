@@ -138,11 +138,12 @@ const val PATCH_LISTING_TOKENS_KEY = "patchListingTokens"
 const val PATCH_LISTING_OVERLAP_MS = 15 * 60_000L
 
 /**
- * Per-category config: the id of this install's previous device folder, which lost patch files on the server (#4300: a
- * server restored from an older backup, files deleted by hand) and was replaced by a folder made again, whose first patch
- * carries the whole log. Once that patch is recorded the old folder is deleted, so the other devices stop holding at
- * its hole (they release a held folder that is gone once its replacement is listed, see [isReplacementDeviceFolder]).
- * Kept until the delete succeeds: a process death between the upload and the delete deletes it on a later pass.
+ * Per-category config: the ids of this install's previous device folders, one per line, which lost patch files on the
+ * server (#4300: a server restored from an older backup, files deleted by hand) and were replaced by a folder made again,
+ * whose first patch carries the whole log. Once that patch is recorded the old folders are deleted, so the other devices
+ * stop holding at their holes (they release a held folder that is gone once its replacement is listed, see
+ * [isReplacementDeviceFolder]). Kept until the delete succeeds: a process death between the upload and the delete, or a
+ * failed delete, deletes them on a later pass; a folder made again meanwhile adds to the list.
  */
 const val SUPERSEDED_DEVICE_FOLDER_KEY = "supersededDeviceFolder"
 
@@ -726,7 +727,8 @@ class CloudSync(
             adapter.get(folderId).name
         } catch (e: FileNotFoundException) {
             Log.w(TAG, "Device folder of ${dbDef.categoryName} is gone from the cloud: making it again, its first patch carrying the whole log", e)
-            val created = createOwnDeviceFolder(dbDef, requireSyncFolderId(dbDef), SyncConfiguration(LAST_PATCH_WRITTEN_KEY, longValue = 0L))
+            val created = createOwnDeviceFolder(dbDef, requireSyncFolderId(dbDef), SyncConfiguration(LAST_PATCH_WRITTEN_KEY, longValue = 0L),
+                superseded = supersededDeviceFolders(dbDef))
             rememberDeviceFolder(created, 0)
             return DeviceFolder(created, 0, madeAgain = true)
         }
@@ -747,15 +749,18 @@ class CloudSync(
         val highest = listed.maxOrNull() ?: 0L
         val missing = dbDef.dao.allSyncStatus().filter { it.sourceDevice == actual && it.patchNumber > 0 && it.patchNumber !in listed }
         if (missing.isNotEmpty()) {
-            val lostBefore = Clock.System.now().toEpochMilliseconds() - OWN_PATCH_LISTING_GRACE_MS
-            val lost = missing.filter { it.appliedDate < lostBefore }.map { it.patchNumber }.sorted()
+            // appliedDate is the server's upload time. One later than the grace ahead of this device's clock (a clock far
+            // behind Google's) cannot be told from a lost patch by time; waiting would stop the uploads for as long.
+            val now = Clock.System.now().toEpochMilliseconds()
+            val lost = missing.filter { it.appliedDate !in now - OWN_PATCH_LISTING_GRACE_MS..now + OWN_PATCH_LISTING_GRACE_MS }
+                .map { it.patchNumber }.sorted()
             if (lost.isEmpty()) {
                 Log.w(TAG, "Own patches ${missing.map { it.patchNumber }.sorted()} of ${dbDef.categoryName} are not listed in $actual yet: the upload waits")
                 return DeviceFolder(folderId, highest, listingLags = true)
             }
             Log.w(TAG, "Own patches $lost of ${dbDef.categoryName} are gone from $actual: making the folder again, its first patch carrying the whole log")
             val created = createOwnDeviceFolder(dbDef, requireSyncFolderId(dbDef), SyncConfiguration(LAST_PATCH_WRITTEN_KEY, longValue = 0L),
-                supersedes = folderId)
+                superseded = supersededDeviceFolders(dbDef) + folderId)
             rememberDeviceFolder(created, 0)
             return DeviceFolder(created, 0, madeAgain = true)
         }
@@ -798,11 +803,11 @@ class CloudSync(
 
     /**
      * Creates a device folder of this install's own in the sync folder [syncFolderId] and stores its name, owner and id
-     * in one write (a folder id makes the join look complete, [probeJoin]), with [alsoSet] and the folder it [supersedes]
-     * ([SUPERSEDED_DEVICE_FOLDER_KEY]; null clears one that a copied database carried). Returns its id.
+     * in one write (a folder id makes the join look complete, [probeJoin]), with [alsoSet] and the folders still to delete
+     * ([SUPERSEDED_DEVICE_FOLDER_KEY]; empty clears those a copied database carried). Returns its id.
      */
     private suspend fun createOwnDeviceFolder(
-        dbDef: SyncableDatabaseAccessor<*>, syncFolderId: String?, vararg alsoSet: SyncConfiguration, supersedes: String? = null,
+        dbDef: SyncableDatabaseAccessor<*>, syncFolderId: String?, vararg alsoSet: SyncConfiguration, superseded: List<String> = emptyList(),
     ): String {
         val deviceName = newJoinDeviceFolderName()
         Log.i(TAG, "Creating new device sync folder ${syncFolderName(dbDef.categoryName)}/$deviceName")
@@ -812,7 +817,7 @@ class CloudSync(
             SyncConfiguration(SYNC_DEVICE_FOLDER_NAME_KEY, stringValue = deviceName),
             SyncConfiguration(SYNC_DEVICE_FOLDER_OWNER_KEY, stringValue = syncDeviceName),
             SyncConfiguration(SYNC_DEVICE_FOLDER_FILE_ID_KEY, stringValue = id),
-            SyncConfiguration(SUPERSEDED_DEVICE_FOLDER_KEY, stringValue = supersedes),
+            SyncConfiguration(SUPERSEDED_DEVICE_FOLDER_KEY, stringValue = superseded.distinct().joinToString("\n").ifEmpty { null }),
         ) + alsoSet)
         return id
     }
@@ -823,21 +828,29 @@ class CloudSync(
      * own: a copied database carries the original's key.
      */
     private suspend fun deleteSupersededDeviceFolder(dbDef: SyncableDatabaseAccessor<*>) {
-        val superseded = dbDef.dao.getString(SUPERSEDED_DEVICE_FOLDER_KEY) ?: return
-        if (!deviceFolderIsOwn(dbDef) || (dbDef.dao.lastPatchNum(deviceFolderName(dbDef)) ?: 0L) < 1L) return
-        try {
-            adapter.delete(superseded)
-        } catch (e: FileNotFoundException) {
-            Log.i(TAG, "Superseded device folder of ${dbDef.categoryName} is already gone", e)
-        } catch (e: kotlinx.coroutines.CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Log.w(TAG, "Deleting the superseded device folder of ${dbDef.categoryName} failed: retried on a later pass", e)
-            return
+        val superseded = supersededDeviceFolders(dbDef)
+        if (superseded.isEmpty() || !deviceFolderIsOwn(dbDef) || (dbDef.dao.lastPatchNum(deviceFolderName(dbDef)) ?: 0L) < 1L) return
+        val left = superseded.filter { id ->
+            try {
+                adapter.delete(id)
+                Log.i(TAG, "Deleted the superseded device folder $id of ${dbDef.categoryName}")
+                false
+            } catch (e: FileNotFoundException) {
+                Log.i(TAG, "Superseded device folder $id of ${dbDef.categoryName} is already gone", e)
+                false
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "Deleting the superseded device folder $id of ${dbDef.categoryName} failed: retried on a later pass", e)
+                true
+            }
         }
-        Log.i(TAG, "Deleted the superseded device folder $superseded of ${dbDef.categoryName}")
-        dbDef.dao.removeConfig(SUPERSEDED_DEVICE_FOLDER_KEY)
+        if (left.isEmpty()) dbDef.dao.removeConfig(SUPERSEDED_DEVICE_FOLDER_KEY)
+        else dbDef.dao.setConfig(SUPERSEDED_DEVICE_FOLDER_KEY, left.joinToString("\n"))
     }
+
+    private suspend fun supersededDeviceFolders(dbDef: SyncableDatabaseAccessor<*>): List<String> =
+        dbDef.dao.getString(SUPERSEDED_DEVICE_FOLDER_KEY).orEmpty().split("\n").filter { it.isNotEmpty() }
 
     /**
      * A device folder name for a new join: [syncDeviceName] with a random suffix (#4298). [syncDeviceName] is stable
@@ -1122,7 +1135,7 @@ class CloudSync(
                 ) + adapterConfigs)
                 // The file is the uploader's database: its listing state is not this device's. The first pass lists
                 // every folder in full.
-                for (key in listOf(LAST_SYNCHRONIZED_KEY, PATCH_WATERMARKS_KEY, PATCH_LISTING_TOKENS_KEY, PATCH_GAP_DEVICES_KEY)) dbDef.dao.removeConfig(key)
+                for (key in listOf(LAST_SYNCHRONIZED_KEY, PATCH_WATERMARKS_KEY, PATCH_LISTING_TOKENS_KEY, PATCH_GAP_DEVICES_KEY, SUPERSEDED_DEVICE_FOLDER_KEY)) dbDef.dao.removeConfig(key)
                 dropTriggers(dbDef)
                 createTriggers(dbDef)
                 dbDef.dao.addStatus(
@@ -1251,7 +1264,7 @@ class CloudSync(
      *
      * **Failure** (any [Throwable] in steps 1-4, [CancelStartedSync] and cancellation included): the pristine copy is
      * swapped back in through [swapInInitialDb], and in the same reset the stored folder ids, `LAST_SYNCHRONIZED_KEY`,
-     * `LAST_PATCH_WRITTEN_KEY`, `PATCH_GAP_DEVICES_KEY`, `PATCH_WATERMARKS_KEY`, `PATCH_LISTING_TOKENS_KEY` and the
+     * `LAST_PATCH_WRITTEN_KEY`, `PATCH_GAP_DEVICES_KEY`, `PATCH_WATERMARKS_KEY`, `PATCH_LISTING_TOKENS_KEY`, `SUPERSEDED_DEVICE_FOLDER_KEY` and the
      * adapter's own keys (`adapter.getConfigs`) are removed, so no sync state survives and the device keeps exactly its earlier rows, change log and configuration. Category sync is switched off. The
      * device folder created on the server may remain (an empty folder, or with the secret file); it is harmless and
      * is reused or ignored by the next join. After the replace has ended the failure is reported: a newer schema
@@ -1890,7 +1903,10 @@ class CloudSync(
         val listedIds = devicePatchFolders.mapTo(HashSet()) { it.id }
         // A held folder that is gone, while a folder its owner made again is listed (#4300: the owner, or the user to
         // un-stick sync, deleted the gapped folder; the owner's folder made again carries its whole log), is released.
-        val replacedHeld = held.filter { h -> h !in listedNames && listedNames.any { isReplacementDeviceFolder(h, it) } }
+        // Only a folder this device has applied nothing from: an earlier join's folder of the same owner is no replacement.
+        val replacedHeld = held.filter { h ->
+            h !in listedNames && listedNames.any { isReplacementDeviceFolder(h, it) && dbDef.dao.lastPatchNum(it) == null }
+        }
         for (h in replacedHeld) Log.w(TAG, "Held device folder $h of ${dbDef.categoryName} is gone and its owner made it again: no longer waited for")
         val unlistedHeld = held.filter { it !in listedNames && it !in replacedHeld }
         val releasable = unlistedHeld.filterTo(HashSet()) { d -> skip.any { it.deviceFolder == d && it.missing.isEmpty() } }
@@ -2137,6 +2153,11 @@ class CloudSync(
         Log.i(TAG, "Uploading new patches ${dbDef.categoryName}")
         startIdAliasResendOnce(dbDef)
         deleteSupersededDeviceFolder(dbDef)
+        // The own folder is checked also when there is nothing new to send (#4300): lost patches there hold every other
+        // device. A folder made again lowers LAST_PATCH_WRITTEN_KEY to 0, so the patch below carries the whole log. A
+        // folder of another install's, or one whose owner was never stored (a join from before #4298, whose owner only
+        // the listed name tells), is left to the upload: a copy that never edits makes no folder of its own.
+        if (dbDef.dao.getString(SYNC_DEVICE_FOLDER_OWNER_KEY) == syncDeviceName && prepareDeviceFolder(dbDef).listingLags) return@withContext
         var lastWritten = patchClockNow()
         var file = createPatchForDatabase(dbDef, env, false)?: return@withContext
         // The highest number refused, and the folder it was refused in: a folder made again starts from 1.
