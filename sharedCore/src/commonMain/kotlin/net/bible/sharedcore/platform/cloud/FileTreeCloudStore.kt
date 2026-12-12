@@ -63,10 +63,32 @@ class FileTreeCloudStore(
 
     private fun describe(base: Path, id: String): CloudFile {
         val path = resolve(base, id)
-        val metadata = fs.metadataOrNull(path) ?: throw FileNotFoundException(id)
+        val metadata = fs.metadataOrNull(path)
+            ?: return describePlaceholder(base, id) ?: throw FileNotFoundException(id)
         return CloudFile(id, path.name, if (metadata.isDirectory) 0 else metadata.size ?: 0,
             metadata.createdAtMillis ?: metadata.lastModifiedAtMillis ?: 0, id.substringBeforeLast('/', ""))
     }
+
+    /**
+     * Before iOS 17 (the app supports iOS 16) an evicted, not yet downloaded iCloud file `X` exists in the container
+     * only as a placeholder named `.X.icloud` in the same directory, so a raw listing would show the file as missing
+     * and sync would send it again in a loop. This returns the file as [id] (the real id, name `X`) described from
+     * its placeholder, or null when [id] has no placeholder. The size is 0 (unknown until downloaded);
+     * `download` asks the coordinator to materialise the real path.
+     */
+    private fun describePlaceholder(base: Path, id: String): CloudFile? {
+        val name = id.substringAfterLast('/')
+        val parent = id.substringBeforeLast('/', "")
+        val placeholderId = childId(parent, ".$name.icloud")
+        if (!isPlaceholderName(".$name.icloud")) return null
+        val metadata = fs.metadataOrNull(resolve(base, placeholderId))?.takeIf { !it.isDirectory } ?: return null
+        return CloudFile(id, name, 0, metadata.createdAtMillis ?: metadata.lastModifiedAtMillis ?: 0, parent)
+    }
+
+    /** True for `.X.icloud` with a non-empty `X`; `.icloud` alone or `.foo` are ordinary names. */
+    private fun isPlaceholderName(name: String): Boolean =
+        name.length > PLACEHOLDER_PREFIX.length + PLACEHOLDER_SUFFIX.length &&
+            name.startsWith(PLACEHOLDER_PREFIX) && name.endsWith(PLACEHOLDER_SUFFIX)
 
     override suspend fun get(id: String): CloudFile = describe(currentRoot(), id)
 
@@ -86,6 +108,11 @@ class FileTreeCloudStore(
                 val id = path.relativeTo(base).toString()
                 if (fs.metadata(path).isDirectory) {
                     if (recursive) visit(id, true)
+                } else if (isPlaceholderName(path.name)) {
+                    val realName = path.name.removePrefix(PLACEHOLDER_PREFIX).removeSuffix(PLACEHOLDER_SUFFIX)
+                    val realId = childId(parent, realName)
+                    // When the real file is present it is listed by its own entry, so the placeholder adds nothing.
+                    if (!fs.exists(resolve(base, realId))) describePlaceholder(base, realId)?.let { files += it }
                 } else {
                     files += describe(base, id)
                 }
@@ -203,3 +230,6 @@ class FileTreeCloudStore(
         }
     }
 }
+
+private const val PLACEHOLDER_PREFIX = "."
+private const val PLACEHOLDER_SUFFIX = ".icloud"
