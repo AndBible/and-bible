@@ -1717,4 +1717,33 @@ class CloudSyncRejoinTest {
         assertNotNull(f.db.dao.getString(OWN_PATCH_SUSPECTED_LOST_KEY), "listed again after an hour")
     }
 
+    /**
+     * #4300 review B4: what a pass with nothing to upload costs in its own folder: one lookup and one full listing in
+     * a new process, none in a warm one.
+     */
+    @Test fun noEditPassLooksAtTheOwnFolderOncePerProcess() = withFixture(webDav = true) { f ->
+        createNew(f)
+        edit(f, "own-1")
+        val folder = ownFolderId(f)
+        f.cloud.forgetDeviceFolderChecksForTest()
+        val gets = f.adapter.gets.size
+        val full = f.adapter.fullListingsOf(folder)
+        f.cloud.synchronize()
+        assertEquals(1, f.adapter.gets.drop(gets).count { it == folder }, "cold: one lookup")
+        assertEquals(1, f.adapter.fullListingsOf(folder) - full, "cold: one full listing")
+
+        f.cloud.synchronize()
+        assertEquals(1, f.adapter.gets.drop(gets).count { it == folder }, "warm: no lookup")
+        assertEquals(1, f.adapter.fullListingsOf(folder) - full, "warm: no full listing")
+    }
+
+    /** #4300 review B4: a failed look at the own folder on a pass with nothing to upload is not reported. */
+    @Test fun noEditOwnFolderCheckFailureIsSilent() = withFixture(webDav = true) { f ->
+        createNew(f)
+        edit(f, "own-1")
+        f.cloud.forgetDeviceFolderChecksForTest()
+        f.adapter.getFailure = okio.IOException("offline")
+        val errors = reportedErrors { f.cloud.synchronize(allowInteraction = true) }
+        assertEquals(emptyList(), errors)
+    }
 }

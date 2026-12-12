@@ -2266,17 +2266,36 @@ class CloudSync(
      * folder is looked up or the patch uploaded is newer, and goes with the next patch. The `- 1` means an entry stamped in
      * the read's own millisecond is sent once more by the next patch, where it applies as a no-op.
      */
+    /**
+     * [prepareDeviceFolder] on a pass with nothing to upload: whether the own folder was made again (its whole log is to
+     * be sent). A failure is only logged, retried on the next pass (#4300 review B4): before the own folder was checked on
+     * such a pass, nothing on it reached the network, and a transport error there must not report this pass's upload.
+     */
+    private suspend fun ownFolderMadeAgainWithoutEdit(dbDef: SyncableDatabaseAccessor<*>): Boolean = try {
+        prepareDeviceFolder(dbDef).madeAgain
+    } catch (e: kotlinx.coroutines.CancellationException) {
+        throw e
+    } catch (e: MissingSyncFolderIds) {
+        throw e
+    } catch (e: Exception) {
+        Log.w(TAG, "Checking the own device folder of ${dbDef.categoryName} failed: retried on the next pass", e)
+        false
+    }
+
     private suspend fun createAndUploadNewPatch(dbDef: SyncableDatabaseAccessor<*>) = withContext(Dispatchers.IO) {
         Log.i(TAG, "Uploading new patches ${dbDef.categoryName}")
         startIdAliasResendOnce(dbDef)
         deleteSupersededDeviceFolder(dbDef)
-        // The own folder is checked also when there is nothing new to send (#4300): lost patches there hold every other
-        // device. A folder made again lowers LAST_PATCH_WRITTEN_KEY to 0, so the patch below carries the whole log. A
-        // folder of another install's, or one whose owner was never stored (a join from before #4298, whose owner only
-        // the listed name tells), is left to the upload: a copy that never edits makes no folder of its own.
-        if (dbDef.dao.getString(SYNC_DEVICE_FOLDER_OWNER_KEY) == syncDeviceName && prepareDeviceFolder(dbDef).uploadWaits) return@withContext
         var lastWritten = patchClockNow()
-        var file = createPatchForDatabase(dbDef, env, false)?: return@withContext
+        var file = createPatchForDatabase(dbDef, env, false) ?: run {
+            // The own folder is checked also when there is nothing new to send (#4300): lost patches there hold every
+            // other device. A folder made again lowers LAST_PATCH_WRITTEN_KEY to 0, so a patch carries the whole log. A
+            // folder of another install's, or one whose owner was never stored (a join from before #4298, whose owner
+            // only the listed name tells), is left to the upload: a copy that never edits makes no folder of its own.
+            if (dbDef.dao.getString(SYNC_DEVICE_FOLDER_OWNER_KEY) != syncDeviceName || !ownFolderMadeAgainWithoutEdit(dbDef)) return@withContext
+            lastWritten = patchClockNow()
+            createPatchForDatabase(dbDef, env, false) ?: return@withContext
+        }
         // The highest number refused, and the folder it was refused in: a folder made again starts from 1.
         var refused = 0L
         var refusedIn: String? = null
