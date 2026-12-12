@@ -174,6 +174,51 @@ class NextCloudListingWatermarkTest {
         }
     }
 
+    /**
+     * #4299 follow-up: many device folders, several sharing a bound. The default would list each bound's folders in one
+     * listFiles call, which runs its own 6 requests at once per bound; the Nextcloud override sends one request per
+     * folder and keeps at most [net.bible.service.cloudsync.MAX_PARALLEL_FOLDER_LISTINGS] in flight over all of them.
+     */
+    @Test
+    fun manyPatchFoldersSharingBoundsKeepAtMostSixRequestsInFlight() {
+        val host = Robolectric.buildActivity(SignInActivity::class.java).setup()
+        try {
+            MockWebServer().use { server ->
+                val inFlight = java.util.concurrent.atomic.AtomicInteger()
+                val most = java.util.concurrent.atomic.AtomicInteger()
+                val listings = java.util.concurrent.atomic.AtomicInteger()
+                server.dispatcher = object : mockwebserver3.Dispatcher() {
+                    override fun dispatch(request: mockwebserver3.RecordedRequest): MockResponse {
+                        if (request.url.encodedPath.trimEnd('/').endsWith("/files/me")) return multistatus("""
+                            <d:response><d:href>/remote.php/dav/files/me/</d:href>
+                            <d:propstat><d:prop><d:resourcetype><d:collection/></d:resourcetype>
+                            <d:getcontenttype>httpd/unix-directory</d:getcontenttype></d:prop>
+                            <d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>
+                        """)
+                        listings.incrementAndGet()
+                        most.accumulateAndGet(inFlight.incrementAndGet(), ::maxOf)
+                        try { Thread.sleep(150) } finally { inFlight.decrementAndGet() }
+                        // A full listing (PROPFIND) answers the folder itself first; a SEARCH finds nothing.
+                        val folder = request.url.encodedPath.trimEnd('/').substringAfterLast('/')
+                        return multistatus(if (request.method == "PROPFIND") fileResponse("$folder/", "Tue, 02 Jan 2024 03:04:05 GMT", folder = true) else "")
+                    }
+                }
+                server.start()
+                val adapter = NextCloudAdapter(server.url("/").toString(), "me", "pw", httpsOnly = false)
+                assertTrue(awaitOperation { adapter.signIn() })
+                val bound = 1_704_164_645_000L
+                val queries = (1..10).map { PatchFolderQuery("/sync-documents/a$it", bound) } +
+                    (1..8).map { PatchFolderQuery("/sync-documents/b$it", bound - 60_000L) } +
+                    (1..6).map { PatchFolderQuery("/sync-documents/c$it", null) }
+                awaitOperation { adapter.listPatchFolders(queries) }
+                assertEquals("one request per folder", queries.size, listings.get())
+                assertTrue("at most 6 requests in flight, was ${most.get()}", most.get() in 2..6)
+            }
+        } finally {
+            host.pause().stop().destroy()
+        }
+    }
+
     /** A full listing (no lower time bound) is a PROPFIND of the folder: complete, whatever its size. */
     @Test
     fun fullListingListsTheFolder() {
