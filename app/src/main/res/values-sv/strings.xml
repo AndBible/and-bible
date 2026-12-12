@@ -95,6 +95,13 @@
   <string name="do_in_background">Fortsätt i bakgrunden</string>
   <string name="rebuild_index_button">Återuppbygg</string>
   <string name="creating_index_for">Skapar register för%s...</string>
+  <!--Progress texts of JSword jobs (installing and downloading documents)-->
+  <string name="installing_book">Installerar bok: %s</string>
+  <string name="downloading_job">Laddar ner: %s</string>
+  <string name="downloading_files">Laddar ner filer</string>
+  <string name="install_initializing">Initierar</string>
+  <string name="install_copying_config">Kopierar konfigurationsfil</string>
+  <string name="progress_done">Klart</string>
   <!--X results in module Y-->
   <string name="search_with_results2">%1$s resultat i %2$s</string>
   <!--Tasks-->
@@ -305,6 +312,14 @@
   <string name="global_text_options_link">Globala textalternativ</string>
   <string name="global_text_options_link_summary">Redigera standardinställningar för textvisning för alla arbetsytor</string>
   <string name="text_options_inherited_workspace">Arbetsyta</string>
+  <!--Text options of a workspace: the current window keeps its own value of this setting, so a change here does not show in it-->
+  <string name="text_options_window_override_chip">Eget värde i det här fönstret</string>
+  <!--Confirm dialog lead (opened by tapping the "own value in this window" chip); %s is the setting's name-->
+  <string name="text_options_window_override_confirm">Använda arbetsytans ”%s” i det här fönstret?</string>
+  <string name="text_options_window_override_confirm_detail">Fönstrets eget värde tas bort.</string>
+  <string name="text_options_window_override_note">Det aktuella fönstret har en egen inställning för detta, så ändringar som görs här syns inte i det.</string>
+  <!--Button: drop the current window's own value so it follows the workspace setting-->
+  <string name="text_options_use_in_window">Använd även i det här fönstret</string>
   <string name="text_options_inherited_global">Globalt</string>
   <string name="prefs_font_and_colors_title">Teckensnitt &amp; Färger</string>
   <string name="prefs_text_layout_title">Textlayout</string>
@@ -1454,6 +1469,7 @@ vänligen rapportera problemen till dem som underhåller texten
   <!--MyBible/MySword module support-->
   <string name="sqlite_cant_read">Kan inte läsa filen</string>
   <string name="sqlite_invalid_file">Ogiltig modulfil eller ogiltigt filnamn: %s</string>
+  <string name="module_open_failed">Det går inte att öppna modulen: %s</string>
   <string name="sqlite_cant_write">Kan inte skriva (över) filen</string>
   <string name="install_failed_reason">Installation av modulen misslyckades av följande orsak: %s</string>
   <string name="no_file_manager">Ingen app hittades för att välja en fil. Installera en filhanterare och försök igen.</string>
@@ -2432,6 +2448,21 @@ vänligen rapportera problemen till dem som underhåller texten
   <string name="cloud_join_replace">Ersätt och synkronisera</string>
   <string name="sign_in_failed_lead">Det gick inte att logga in på synkroniseringstjänsten.</string>
   <string name="sync_too_old_lead">Den här appen är för gammal för att synkronisera %s.</string>
+  <string name="sync_patch_gap">Synkroniseringen av %s är pausad: ändringar från en annan enhet saknas på servern. Inkommande ändringar från alla dina enheter är pausade tills de saknade ändringarna kommer fram eller du hoppar över dem; dina ändringar på den här enheten laddas fortfarande upp. Öppna synkroniseringsinställningarna för att hoppa över dem.</string>
+  <string name="sync_upload_refused_report">Dina ändringar i %s kunde inte laddas upp vid flera synkroniseringar i rad: servern vägrar den nya filen. Ändringar från dina andra enheter kommer fortfarande fram. Rapportera det här problemet till utvecklarna.</string>
+  <string name="sync_merge_patch_gap">%s kunde inte slås ihop: ändringar från en annan enhet saknas på servern. Den här enhetens data är oförändrade och dess synkronisering är avstängd. Slå på dess synkronisering igen för att slå ihop utan de saknade ändringarna, eller kopiera molnets data i stället, vilket ersätter den här enhetens egna data.</string>
+  <string name="sync_merge_skip_gap_lead">Hoppa över de saknade ändringarna och slå ihop %s?</string>
+  <string name="sync_merge_skip_gap_detail">Ändringar från en annan enhet saknas på servern. Överhoppade ändringar kommer aldrig fram till den här enheten, och senare ändringar som beror på dem kan tas bort. Om du avbryter förblir den här enhetens data oförändrade och dess synkronisering avstängd; du kan fortfarande kopiera molnets data i stället, vilket ersätter den här enhetens egna data.</string>
+  <string name="sync_merge_skip_gap">Hoppa över och slå ihop</string>
+  <string name="sync_fetch_skip_gap_lead">Ändringar saknas i %s. Hoppa över dem?</string>
+  <string name="sync_fetch_skip_gap_detail">Molnets data kopierades, men ändringar från en annan enhet saknas på servern, så nyare ändringar från alla dina enheter är pausade tills de kommer fram. Överhoppade ändringar kommer aldrig fram till den här enheten, och senare ändringar som beror på dem kan tas bort. Du kan också vänta och hoppa över dem senare i synkroniseringsinställningarna.</string>
+  <string name="sync_skip_gap_not_now">Inte nu</string>
+  <string name="sync_patch_gap_row_title">Saknade ändringar: %s</string>
+  <string name="sync_patch_gap_row_summary">Ändringar från en annan enhet saknas på servern, så inkommande ändringar från alla dina enheter är pausade. Tryck för att hoppa över de saknade ändringarna på den här enheten.</string>
+  <string name="sync_skip_gap_lead">Hoppa över de saknade ändringarna i ”%s”?</string>
+  <string name="sync_skip_gap_detail">De saknade ändringarna från den enheten kommer aldrig fram till den här enheten, och senare ändringar som beror på dem kan tas bort. Det gäller bara den här enheten: var och en av dina andra enheter måste avgöra det själv.</string>
+  <string name="sync_skip_gap_confirm">Hoppa över</string>
+  <string name="sync_skip_gap_changed">Inget hoppades över i ”%s”: de saknade ändringarna är inte längre de som visades för dig, eller så gick det inte att lista alla. Om ändringar fortfarande saknas, tryck på dem igen.</string>
   <string name="sync_too_old_detail">Molndata använder en nyare version än appen stöder. Synkroniseringen för dem är avstängd tills vidare; uppdatera appen för att slå på den igen.</string>
   <string name="backup_replace_lead">Ersätta dina %s med säkerhetskopian?</string>
   <string name="backup_replace_detail">Det som finns på den här enheten nu skrivs över och kan inte återskapas.</string>

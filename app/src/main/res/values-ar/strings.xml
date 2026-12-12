@@ -95,6 +95,13 @@
   <string name="do_in_background">استكمال في الخلفية</string>
   <string name="rebuild_index_button">اعادة بناء</string>
   <string name="creating_index_for">إنشاء فهرس لـ %s...</string>
+  <!--Progress texts of JSword jobs (installing and downloading documents)-->
+  <string name="installing_book">جارٍ تثبيت الكتاب: %s</string>
+  <string name="downloading_job">جارٍ التحميل: %s</string>
+  <string name="downloading_files">جارٍ تحميل الملفات</string>
+  <string name="install_initializing">جارٍ التهيئة</string>
+  <string name="install_copying_config">جارٍ نسخ ملف الإعدادات</string>
+  <string name="progress_done">تم</string>
   <!--X results in module Y-->
   <string name="search_with_results2">%1$s نتيجة في %2$s</string>
   <!--Tasks-->
@@ -312,6 +319,14 @@
   <string name="global_text_options_link">خيارات النص العامة</string>
   <string name="global_text_options_link_summary">تعديل إعدادات عرض النص الافتراضية لجميع مساحات العمل</string>
   <string name="text_options_inherited_workspace">مساحة العمل</string>
+  <!--Text options of a workspace: the current window keeps its own value of this setting, so a change here does not show in it-->
+  <string name="text_options_window_override_chip">قيمة خاصة بهذه النافذة</string>
+  <!--Confirm dialog lead (opened by tapping the "own value in this window" chip); %s is the setting's name-->
+  <string name="text_options_window_override_confirm">هل تريد استخدام قيمة “%s” الخاصة بمساحة العمل في هذه النافذة؟</string>
+  <string name="text_options_window_override_confirm_detail">ستتم إزالة القيمة الخاصة بالنافذة.</string>
+  <string name="text_options_window_override_note">للنافذة الحالية إعداد خاص بها لهذا الخيار، لذلك لا تظهر فيها التغييرات التي تجريها هنا.</string>
+  <!--Button: drop the current window's own value so it follows the workspace setting-->
+  <string name="text_options_use_in_window">استخدمه لهذه النافذة أيضًا</string>
   <string name="text_options_inherited_global">عام</string>
   <string name="prefs_font_and_colors_title">الخط والألوان</string>
   <string name="prefs_text_layout_title">تخطيط النص</string>
@@ -1401,6 +1416,7 @@
   <!--MyBible/MySword module support-->
   <string name="sqlite_cant_read">لا يمكن قراءة الملف</string>
   <string name="sqlite_invalid_file">ملف الوحدة أو اسم الملف غير صالح: %s</string>
+  <string name="module_open_failed">تعذر فتح الوحدة: %s</string>
   <string name="sqlite_cant_write">لا يمكن (الكتابة فوق) الملف</string>
   <string name="install_failed_reason">فشل تثبيت الوحدة للسبب التالي: %s.</string>
   <string name="no_file_manager">لم يتم العثور على تطبيق لاختيار ملف. يرجى تثبيت مدير ملفات والمحاولة مرة أخرى.</string>
@@ -2405,6 +2421,21 @@
   <string name="cloud_join_replace">استبدال ومزامنة</string>
   <string name="sign_in_failed_lead">تعذّر تسجيل الدخول إلى خدمة المزامنة.</string>
   <string name="sync_too_old_lead">هذا التطبيق قديم جدًا لمزامنة %s.</string>
+  <string name="sync_patch_gap">تم إيقاف مزامنة %s مؤقتًا: هناك تغييرات من جهاز آخر مفقودة على الخادم. تم إيقاف استقبال التغييرات من جميع أجهزتك مؤقتًا إلى أن تصل التغييرات المفقودة أو تتخطاها؛ أما تغييرات هذا الجهاز فما زالت تُرفع. لتخطيها، افتح إعدادات المزامنة.</string>
+  <string name="sync_upload_refused_report">تعذر رفع تغييراتك في %s خلال عدة عمليات مزامنة متتالية: الخادم يرفض الملف الجديد. التغييرات من أجهزتك الأخرى ما زالت تصل. يرجى إبلاغ المطورين بهذه المشكلة.</string>
+  <string name="sync_merge_patch_gap">تعذر دمج %s: هناك تغييرات من جهاز آخر مفقودة على الخادم. بيانات هذا الجهاز لم تتغير ومزامنته متوقفة. شغّل مزامنته من جديد للدمج بدون التغييرات المفقودة، أو انسخ بيانات السحابة بدلًا من ذلك، وسيحل ذلك محل بيانات هذا الجهاز.</string>
+  <string name="sync_merge_skip_gap_lead">هل تريد تخطي التغييرات المفقودة ودمج %s؟</string>
+  <string name="sync_merge_skip_gap_detail">هناك تغييرات من جهاز آخر مفقودة على الخادم. التغييرات المتخطاة لن تصل أبدًا إلى هذا الجهاز، وقد تُهمَل التغييرات اللاحقة التي تعتمد عليها. إذا ألغيت، فستبقى بيانات هذا الجهاز دون تغيير وتبقى مزامنته متوقفة؛ ويمكنك مع ذلك نسخ بيانات السحابة بدلًا من ذلك، وسيحل ذلك محل بيانات هذا الجهاز.</string>
+  <string name="sync_merge_skip_gap">تخطَّ وادمج</string>
+  <string name="sync_fetch_skip_gap_lead">هناك تغييرات مفقودة في %s. هل تريد تخطيها؟</string>
+  <string name="sync_fetch_skip_gap_detail">تم نسخ بيانات السحابة، لكن هناك تغييرات من جهاز آخر مفقودة على الخادم، لذلك أُوقف استقبال التغييرات الأحدث من جميع أجهزتك إلى أن تصل. التغييرات المتخطاة لن تصل أبدًا إلى هذا الجهاز، وقد تُهمَل التغييرات اللاحقة التي تعتمد عليها. يمكنك أيضًا الانتظار وتخطيها لاحقًا من إعدادات المزامنة.</string>
+  <string name="sync_skip_gap_not_now">ليس الآن</string>
+  <string name="sync_patch_gap_row_title">تغييرات مفقودة: %s</string>
+  <string name="sync_patch_gap_row_summary">هناك تغييرات من جهاز آخر مفقودة على الخادم، لذلك أُوقف استقبال التغييرات من جميع أجهزتك. اضغط لتخطي التغييرات المفقودة على هذا الجهاز.</string>
+  <string name="sync_skip_gap_lead">هل تريد تخطي التغييرات المفقودة في “%s”؟</string>
+  <string name="sync_skip_gap_detail">التغييرات المفقودة من ذلك الجهاز لن تصل أبدًا إلى هذا الجهاز، وقد تُهمَل التغييرات اللاحقة التي تعتمد عليها. يؤثر ذلك على هذا الجهاز فقط: على كل جهاز من أجهزتك الأخرى أن يقرر بنفسه.</string>
+  <string name="sync_skip_gap_confirm">تخطَّ</string>
+  <string name="sync_skip_gap_changed">لم يتم تخطي شيء في “%s”: لم تعد التغييرات المفقودة هي نفسها التي عُرضت عليك، أو تعذر سرد جميعها. إذا كانت هناك تغييرات ما زالت مفقودة، فاضغط عليها مرة أخرى.</string>
   <string name="sync_too_old_detail">تستخدم بيانات السحابة إصدارًا أحدث مما يدعمه هذا التطبيق. أُوقفت مزامنتها مؤقتًا؛ حدّث التطبيق لتشغيلها مرة أخرى.</string>
   <string name="backup_replace_lead">استبدال %s الخاصة بك بالنسخة الاحتياطية؟</string>
   <string name="backup_replace_detail">ما هو موجود على هذا الجهاز الآن سيُستبدل ولا يمكن استرجاعه.</string>

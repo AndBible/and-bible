@@ -95,6 +95,13 @@
   <string name="do_in_background">Pluigi fone</string>
   <string name="rebuild_index_button">Rekrei</string>
   <string name="creating_index_for">Kreado de indekso por %s…</string>
+  <!--Progress texts of JSword jobs (installing and downloading documents)-->
+  <string name="installing_book">Instalado de libro: %s</string>
+  <string name="downloading_job">Elŝutado: %s</string>
+  <string name="downloading_files">Elŝutado de dosieroj</string>
+  <string name="install_initializing">Pravalorizado</string>
+  <string name="install_copying_config">Kopiado de agorda dosiero</string>
+  <string name="progress_done">Farita</string>
   <!--X results in module Y-->
   <string name="search_with_results2">%1$s rezultoj en %2$s</string>
   <!--Tasks-->
@@ -303,6 +310,14 @@
   <string name="global_text_options_link">Ĝeneralaj tekstaj agordoj</string>
   <string name="global_text_options_link_summary">Redakti implicitajn agordojn pri vidigi tekston por ĉiuj laborspacoj</string>
   <string name="text_options_inherited_workspace">Laborspaco</string>
+  <!--Text options of a workspace: the current window keeps its own value of this setting, so a change here does not show in it-->
+  <string name="text_options_window_override_chip">Propra valoro en tiu ĉi fenestro</string>
+  <!--Confirm dialog lead (opened by tapping the "own value in this window" chip); %s is the setting's name-->
+  <string name="text_options_window_override_confirm">Ĉu uzi la valoron “%s” de la laborspaco en tiu ĉi fenestro?</string>
+  <string name="text_options_window_override_confirm_detail">La propra valoro de la fenestro estos forigita.</string>
+  <string name="text_options_window_override_note">La nuna fenestro havas propran agordon pri tio, do ŝanĝoj faritaj ĉi tie ne videblas en ĝi.</string>
+  <!--Button: drop the current window's own value so it follows the workspace setting-->
+  <string name="text_options_use_in_window">Uzi ankaŭ por tiu ĉi fenestro</string>
   <string name="text_options_inherited_global">Ĝenerala</string>
   <string name="prefs_font_and_colors_title">Tiparo kaj koloroj</string>
   <string name="prefs_text_layout_title">Teksta aranĝo</string>
@@ -1384,6 +1399,7 @@ Dum uzi Google Drive, %s akiros aliron nur al aplikaĵaj datumoj, al neniu priva
   <!--MyBible/MySword module support-->
   <string name="sqlite_cant_read">Ne povas enlegi la dosieron</string>
   <string name="sqlite_invalid_file">Malĝusta dosiero de modulo aŭ dosiernomo: %s</string>
+  <string name="module_open_failed">Ne eblas malfermi modulon: %s</string>
   <string name="sqlite_cant_write">Ne povas (super)skribi la dosieron</string>
   <string name="install_failed_reason">Instalado de modulo malsukcesis pro la jena kialo: %s.</string>
   <string name="no_file_manager">Neniu aplikaĵo troviĝis por elekti dosieron. Instalu dosieradministrilon kaj reprovu.</string>
@@ -2361,6 +2377,21 @@ Ne montri tion ĉi denove</string>
   <string name="cloud_join_replace">Anstataŭigi kaj sinkronigi</string>
   <string name="sign_in_failed_lead">Ne eblis ensaluti al la sinkroniga servo.</string>
   <string name="sync_too_old_lead">Ĉi tiu aplikaĵo estas tro malnova por sinkronigi %s.</string>
+  <string name="sync_patch_gap">Samtempigo de %s estas paŭzigita: ŝanĝoj de alia aparato mankas en la servilo. Envenantaj ŝanĝoj de ĉiuj viaj aparatoj estas paŭzigitaj ĝis alvenos la mankantaj ŝanĝoj aŭ vi preterlasos ilin; viaj ŝanĝoj en tiu ĉi aparato ankoraŭ estas alŝutataj. Por preterlasi ilin, malfermu la agordojn pri samtempigo.</string>
+  <string name="sync_upload_refused_report">Viaj ŝanĝoj en %s ne povis esti alŝutitaj dum pluraj samtempigoj sinsekve: la servilo rifuzas la novan dosieron. Ŝanĝoj de viaj aliaj aparatoj ankoraŭ alvenas. Bonvolu raporti tiun problemon al la programistoj.</string>
+  <string name="sync_merge_patch_gap">%s ne povis esti kunfandita: ŝanĝoj de alia aparato mankas en la servilo. La datumoj de tiu ĉi aparato ne ŝanĝiĝis kaj ĝia samtempigo estas malŝaltita. Ŝaltu ĝian samtempigon denove por kunfandi sen la mankantaj ŝanĝoj, aŭ kopiu anstataŭe la datumojn de la nubo, kio anstataŭigas la proprajn datumojn de tiu ĉi aparato.</string>
+  <string name="sync_merge_skip_gap_lead">Ĉu preterlasi la mankantajn ŝanĝojn kaj kunfandi %s?</string>
+  <string name="sync_merge_skip_gap_detail">Ŝanĝoj de alia aparato mankas en la servilo. Preterlasitaj ŝanĝoj neniam alvenas en tiu ĉi aparato, kaj postaj ŝanĝoj, kiuj dependas de ili, povas esti forĵetitaj. Se vi nuligas, la datumoj de tiu ĉi aparato restas neŝanĝitaj kaj ĝia samtempigo restas malŝaltita; vi ankoraŭ povas kopii anstataŭe la datumojn de la nubo, kio anstataŭigas la proprajn datumojn de tiu ĉi aparato.</string>
+  <string name="sync_merge_skip_gap">Preterlasi kaj kunfandi</string>
+  <string name="sync_fetch_skip_gap_lead">Ŝanĝoj mankas en %s. Ĉu preterlasi ilin?</string>
+  <string name="sync_fetch_skip_gap_detail">La datumoj de la nubo estis kopiitaj, sed ŝanĝoj de alia aparato mankas en la servilo, tial pli novaj ŝanĝoj de ĉiuj viaj aparatoj estas paŭzigitaj ĝis ili alvenos. Preterlasitaj ŝanĝoj neniam alvenas en tiu ĉi aparato, kaj postaj ŝanĝoj, kiuj dependas de ili, povas esti forĵetitaj. Vi ankaŭ povas atendi kaj preterlasi ilin poste en la agordoj pri samtempigo.</string>
+  <string name="sync_skip_gap_not_now">Ne nun</string>
+  <string name="sync_patch_gap_row_title">Mankantaj ŝanĝoj: %s</string>
+  <string name="sync_patch_gap_row_summary">Ŝanĝoj de alia aparato mankas en la servilo, tial envenantaj ŝanĝoj de ĉiuj viaj aparatoj estas paŭzigitaj. Tuŝetu por preterlasi la mankantajn ŝanĝojn en tiu ĉi aparato.</string>
+  <string name="sync_skip_gap_lead">Ĉu preterlasi la mankantajn ŝanĝojn en “%s”?</string>
+  <string name="sync_skip_gap_detail">La mankantaj ŝanĝoj de tiu aparato neniam alvenos en tiun ĉi aparaton, kaj postaj ŝanĝoj, kiuj dependas de ili, povas esti forĵetitaj. Tio koncernas nur tiun ĉi aparaton: ĉiu el viaj aliaj aparatoj devas decidi por si mem.</string>
+  <string name="sync_skip_gap_confirm">Preterlasi</string>
+  <string name="sync_skip_gap_changed">Nenio estis preterlasita en “%s”: la mankantaj ŝanĝoj ne plu estas tiuj, kiujn oni montris al vi, aŭ ne eblis listigi ĉiujn. Se ankoraŭ mankas ŝanĝoj, tuŝetu ilin denove.</string>
   <string name="sync_too_old_detail">La nubaj datumoj uzas pli novan version ol ĉi tiu aplikaĵo subtenas. Sinkronigo por ili estas malŝaltita nuntempe; ĝisdatigu la aplikaĵon por ŝalti ĝin denove.</string>
   <string name="backup_replace_lead">Ĉu anstataŭigi viajn %s per la savkopio?</string>
   <string name="backup_replace_detail">Kio nun estas en ĉi tiu aparato, estas surskribita kaj ne povas esti reakirita.</string>

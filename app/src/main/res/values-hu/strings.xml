@@ -95,6 +95,13 @@
   <string name="do_in_background">Folytassa a háttérben</string>
   <string name="rebuild_index_button">Adatbázis újraépítése</string>
   <string name="creating_index_for">Index létrehozása: %s…</string>
+  <!--Progress texts of JSword jobs (installing and downloading documents)-->
+  <string name="installing_book">Könyv telepítése: %s</string>
+  <string name="downloading_job">Letöltés: %s</string>
+  <string name="downloading_files">Fájlok letöltése</string>
+  <string name="install_initializing">Előkészítés</string>
+  <string name="install_copying_config">Konfigurációs fájl másolása</string>
+  <string name="progress_done">Kész</string>
   <!--X results in module Y-->
   <string name="search_with_results2">%1$s találat a %2$s-ból</string>
   <!--Tasks-->
@@ -303,6 +310,14 @@
   <string name="global_text_options_link">Általános szövegbeállítások</string>
   <string name="global_text_options_link_summary">Az összes munkamenet alapértelmezett szövegmegjelenítési beállításainak szerkesztése</string>
   <string name="text_options_inherited_workspace">Munkaterület</string>
+  <!--Text options of a workspace: the current window keeps its own value of this setting, so a change here does not show in it-->
+  <string name="text_options_window_override_chip">Saját érték ebben az ablakban</string>
+  <!--Confirm dialog lead (opened by tapping the "own value in this window" chip); %s is the setting's name-->
+  <string name="text_options_window_override_confirm">A munkamenet „%s” értékét használod ebben az ablakban?</string>
+  <string name="text_options_window_override_confirm_detail">Az ablak saját értéke el lesz távolítva.</string>
+  <string name="text_options_window_override_note">Az aktuális ablaknak saját beállítása van ehhez, ezért az itt végzett módosítások nem jelennek meg benne.</string>
+  <!--Button: drop the current window's own value so it follows the workspace setting-->
+  <string name="text_options_use_in_window">Használd ebben az ablakban is</string>
   <string name="text_options_inherited_global">Általános</string>
   <string name="prefs_font_and_colors_title">Betűtípus &amp; Színek</string>
   <string name="prefs_text_layout_title">Szövegelrendezés</string>
@@ -1415,6 +1430,7 @@ jelentse be az észlelt problémát</string>
   <!--MyBible/MySword module support-->
   <string name="sqlite_cant_read">A fájl nem olvasható</string>
   <string name="sqlite_invalid_file">Érvénytelen modul fájl vagy fájlnév: %s</string>
+  <string name="module_open_failed">A modul nem nyitható meg: %s</string>
   <string name="sqlite_cant_write">A fájl (felül)írása nem sikerült</string>
   <string name="install_failed_reason">A modul telepítése nem sikerült: %s</string>
   <string name="no_file_manager">Nem található alkalmazás a fájl kiválasztásához. Telepítsen egy fájlkezelőt, és próbálja újra.</string>
@@ -2393,6 +2409,21 @@ jelentse be az észlelt problémát</string>
   <string name="cloud_join_replace">Felülírás és szinkronizálás</string>
   <string name="sign_in_failed_lead">Nem sikerült bejelentkezni a szinkronizálási szolgáltatásba.</string>
   <string name="sync_too_old_lead">Ez az alkalmazás túl régi a(z) %s szinkronizálásához.</string>
+  <string name="sync_patch_gap">A(z) %s szinkronizálása szünetel: a kiszolgálón hiányoznak egy másik eszköz módosításai. Az összes eszközöd beérkező módosításai szünetelnek, amíg a hiányzó módosítások meg nem érkeznek, vagy ki nem hagyod őket; az ezen az eszközön végzett módosítások továbbra is feltöltődnek. A kihagyáshoz nyisd meg a szinkronizálási beállításokat.</string>
+  <string name="sync_upload_refused_report">A(z) %s módosításaidat több szinkronizálás után sem sikerült feltölteni: a kiszolgáló elutasítja az új fájlt. A többi eszközöd módosításai továbbra is megérkeznek. Kérjük, jelezd a problémát a fejlesztőknek.</string>
+  <string name="sync_merge_patch_gap">A(z) %s nem egyesíthető: a kiszolgálón hiányoznak egy másik eszköz módosításai. Ennek az eszköznek az adatai változatlanok, a szinkronizálása ki van kapcsolva. Kapcsold be újra a szinkronizálását, hogy a hiányzó módosítások nélkül egyesíthess, vagy másold inkább a felhő adatait, ami felülírja az eszköz saját adatait.</string>
+  <string name="sync_merge_skip_gap_lead">Kihagyod a hiányzó módosításokat, és egyesíted: %s?</string>
+  <string name="sync_merge_skip_gap_detail">A kiszolgálón hiányoznak egy másik eszköz módosításai. A kihagyott módosítások soha nem érkeznek meg erre az eszközre, és a rájuk épülő későbbi módosítások elveszhetnek. Ha megszakítod, az eszköz adatai változatlanok maradnak, a szinkronizálása pedig kikapcsolva; továbbra is másolhatod inkább a felhő adatait, ami felülírja az eszköz saját adatait.</string>
+  <string name="sync_merge_skip_gap">Kihagyás és egyesítés</string>
+  <string name="sync_fetch_skip_gap_lead">Módosítások hiányoznak itt: %s. Kihagyod őket?</string>
+  <string name="sync_fetch_skip_gap_detail">A felhő adatai át lettek másolva, de a kiszolgálón hiányoznak egy másik eszköz módosításai, ezért az összes eszközöd újabb módosításai szünetelnek, amíg meg nem érkeznek. A kihagyott módosítások soha nem érkeznek meg erre az eszközre, és a rájuk épülő későbbi módosítások elveszhetnek. Várhatsz is, és később kihagyhatod őket a szinkronizálási beállításokban.</string>
+  <string name="sync_skip_gap_not_now">Most nem</string>
+  <string name="sync_patch_gap_row_title">Hiányzó módosítások: %s</string>
+  <string name="sync_patch_gap_row_summary">A kiszolgálón hiányoznak egy másik eszköz módosításai, ezért az összes eszközöd beérkező módosításai szünetelnek. Koppints a hiányzó módosítások kihagyásához ezen az eszközön.</string>
+  <string name="sync_skip_gap_lead">Kihagyod a hiányzó módosításokat itt: „%s”?</string>
+  <string name="sync_skip_gap_detail">Az adott eszköz hiányzó módosításai soha nem érkeznek meg erre az eszközre, és a rájuk épülő későbbi módosítások elveszhetnek. Ez csak erre az eszközre vonatkozik: a többi eszközödnek magának kell döntenie.</string>
+  <string name="sync_skip_gap_confirm">Kihagyás</string>
+  <string name="sync_skip_gap_changed">Semmi sem lett kihagyva itt: „%s”: a hiányzó módosítások már nem azok, amelyeket láttál, vagy nem lehetett mindet felsorolni. Ha még mindig hiányoznak módosítások, koppints rájuk újra.</string>
   <string name="sync_too_old_detail">A felhőbeli adatok újabb verziót használnak, mint amelyet ez az alkalmazás támogat. A szinkronizálás egyelőre ki van kapcsolva; frissítse az alkalmazást a visszakapcsoláshoz.</string>
   <string name="backup_replace_lead">Lecseréli a(z) %s adatait a biztonsági mentésre?</string>
   <string name="backup_replace_detail">Ami most az eszközön van, felülíródik, és nem állítható helyre.</string>

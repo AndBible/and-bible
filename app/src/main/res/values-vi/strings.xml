@@ -95,6 +95,13 @@
   <string name="do_in_background">Tiếp tục trong nền</string>
   <string name="rebuild_index_button">Tạo lại</string>
   <string name="creating_index_for">Đang tạo chỉ mục cho %s…</string>
+  <!--Progress texts of JSword jobs (installing and downloading documents)-->
+  <string name="installing_book">Đang cài đặt sách: %s</string>
+  <string name="downloading_job">Đang tải xuống: %s</string>
+  <string name="downloading_files">Đang tải xuống tệp</string>
+  <string name="install_initializing">Đang khởi tạo</string>
+  <string name="install_copying_config">Đang sao chép tệp cấu hình</string>
+  <string name="progress_done">Hoàn thành</string>
   <!--X results in module Y-->
   <string name="search_with_results2">%1$s kết quả trong %2$s</string>
   <!--Tasks-->
@@ -301,6 +308,14 @@
   <string name="global_text_options_link">Tùy chọn văn bản toàn cục</string>
   <string name="global_text_options_link_summary">Chỉnh sửa cài đặt hiển thị văn bản mặc định cho tất cả không gian làm việc</string>
   <string name="text_options_inherited_workspace">Không gian làm việc</string>
+  <!--Text options of a workspace: the current window keeps its own value of this setting, so a change here does not show in it-->
+  <string name="text_options_window_override_chip">Giá trị riêng trong cửa sổ này</string>
+  <!--Confirm dialog lead (opened by tapping the "own value in this window" chip); %s is the setting's name-->
+  <string name="text_options_window_override_confirm">Dùng giá trị “%s” của không gian làm việc trong cửa sổ này?</string>
+  <string name="text_options_window_override_confirm_detail">Giá trị riêng của cửa sổ sẽ bị xóa.</string>
+  <string name="text_options_window_override_note">Cửa sổ hiện tại có cài đặt riêng cho mục này, nên các thay đổi thực hiện ở đây sẽ không hiển thị trong cửa sổ đó.</string>
+  <!--Button: drop the current window's own value so it follows the workspace setting-->
+  <string name="text_options_use_in_window">Dùng cho cả cửa sổ này</string>
   <string name="text_options_inherited_global">Toàn cục</string>
   <string name="prefs_font_and_colors_title">Phông chữ &amp; Màu sắc</string>
   <string name="prefs_text_layout_title">Bố cục văn bản</string>
@@ -1328,6 +1343,7 @@
   <!--MyBible/MySword module support-->
   <string name="sqlite_cant_read">Không thể đọc tệp</string>
   <string name="sqlite_invalid_file">Tệp module hoặc tên tệp không hợp lệ: %s</string>
+  <string name="module_open_failed">Không thể mở mô-đun: %s</string>
   <string name="sqlite_cant_write">Không thể ghi (hoặc ghi đè) tệp</string>
   <string name="install_failed_reason">Cài đặt module thất bại vì lý do sau: %s.</string>
   <string name="no_file_manager">Không tìm thấy ứng dụng nào để chọn tệp. Vui lòng cài đặt trình quản lý tệp rồi thử lại.</string>
@@ -2297,6 +2313,21 @@
   <string name="cloud_join_replace">Thay thế và đồng bộ</string>
   <string name="sign_in_failed_lead">Không thể đăng nhập vào dịch vụ đồng bộ.</string>
   <string name="sync_too_old_lead">Ứng dụng này quá cũ để đồng bộ %s.</string>
+  <string name="sync_patch_gap">Việc đồng bộ %s đã bị tạm dừng: trên máy chủ thiếu các thay đổi từ thiết bị khác. Các thay đổi đến từ tất cả thiết bị của bạn bị tạm dừng cho đến khi các thay đổi còn thiếu được gửi đến hoặc bạn bỏ qua chúng; các thay đổi của bạn trên thiết bị này vẫn được tải lên. Để bỏ qua, hãy mở cài đặt đồng bộ.</string>
+  <string name="sync_upload_refused_report">Các thay đổi của bạn đối với %s không thể tải lên trong nhiều lần đồng bộ liên tiếp: máy chủ từ chối tệp mới. Các thay đổi từ thiết bị khác của bạn vẫn được nhận. Vui lòng báo cáo sự cố này cho các nhà phát triển.</string>
+  <string name="sync_merge_patch_gap">Không thể hợp nhất %s: trên máy chủ thiếu các thay đổi từ thiết bị khác. Dữ liệu của thiết bị này không thay đổi và tính năng đồng bộ của nó đang tắt. Hãy bật lại đồng bộ để hợp nhất mà không có các thay đổi còn thiếu, hoặc thay vào đó sao chép dữ liệu từ đám mây, việc này sẽ thay thế dữ liệu riêng của thiết bị này.</string>
+  <string name="sync_merge_skip_gap_lead">Bỏ qua các thay đổi còn thiếu và hợp nhất %s?</string>
+  <string name="sync_merge_skip_gap_detail">Trên máy chủ thiếu các thay đổi từ thiết bị khác. Các thay đổi bị bỏ qua sẽ không bao giờ đến thiết bị này, và các thay đổi sau đó phụ thuộc vào chúng có thể bị loại bỏ. Nếu bạn hủy, dữ liệu của thiết bị này sẽ không thay đổi và tính năng đồng bộ của nó vẫn tắt; bạn vẫn có thể sao chép dữ liệu từ đám mây thay thế, việc này sẽ thay thế dữ liệu riêng của thiết bị này.</string>
+  <string name="sync_merge_skip_gap">Bỏ qua và hợp nhất</string>
+  <string name="sync_fetch_skip_gap_lead">Thiếu các thay đổi trong %s. Bỏ qua chúng?</string>
+  <string name="sync_fetch_skip_gap_detail">Dữ liệu từ đám mây đã được sao chép, nhưng trên máy chủ thiếu các thay đổi từ thiết bị khác, nên các thay đổi mới hơn từ tất cả thiết bị của bạn bị tạm dừng cho đến khi chúng được gửi đến. Các thay đổi bị bỏ qua sẽ không bao giờ đến thiết bị này, và các thay đổi sau đó phụ thuộc vào chúng có thể bị loại bỏ. Bạn cũng có thể chờ và bỏ qua chúng sau trong cài đặt đồng bộ.</string>
+  <string name="sync_skip_gap_not_now">Không phải bây giờ</string>
+  <string name="sync_patch_gap_row_title">Thay đổi còn thiếu: %s</string>
+  <string name="sync_patch_gap_row_summary">Trên máy chủ thiếu các thay đổi từ thiết bị khác, nên các thay đổi đến từ tất cả thiết bị của bạn bị tạm dừng. Nhấn để bỏ qua các thay đổi còn thiếu trên thiết bị này.</string>
+  <string name="sync_skip_gap_lead">Bỏ qua các thay đổi còn thiếu trong “%s”?</string>
+  <string name="sync_skip_gap_detail">Các thay đổi còn thiếu từ thiết bị đó sẽ không bao giờ đến thiết bị này, và các thay đổi sau đó phụ thuộc vào chúng có thể bị loại bỏ. Việc này chỉ ảnh hưởng đến thiết bị này: mỗi thiết bị khác của bạn phải tự quyết định.</string>
+  <string name="sync_skip_gap_confirm">Bỏ qua</string>
+  <string name="sync_skip_gap_changed">Không có gì bị bỏ qua trong “%s”: các thay đổi còn thiếu không còn là những thay đổi đã hiển thị cho bạn, hoặc không thể liệt kê hết. Nếu vẫn còn thiếu thay đổi, hãy nhấn lại vào chúng.</string>
   <string name="sync_too_old_detail">Dữ liệu trên đám mây dùng phiên bản mới hơn mức ứng dụng này hỗ trợ. Đồng bộ cho dữ liệu này tạm thời bị tắt; hãy cập nhật ứng dụng để bật lại.</string>
   <string name="backup_replace_lead">Thay %s của bạn bằng bản sao lưu?</string>
   <string name="backup_replace_detail">Nội dung hiện có trên thiết bị này sẽ bị ghi đè và không thể khôi phục.</string>

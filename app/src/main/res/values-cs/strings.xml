@@ -95,6 +95,13 @@
   <string name="do_in_background">Pokračovat na pozadí</string>
   <string name="rebuild_index_button">Znovu vytvořit</string>
   <string name="creating_index_for">Vytváří se index pro %s…</string>
+  <!--Progress texts of JSword jobs (installing and downloading documents)-->
+  <string name="installing_book">Instalace knihy: %s</string>
+  <string name="downloading_job">Stahování: %s</string>
+  <string name="downloading_files">Stahování souborů</string>
+  <string name="install_initializing">Inicializace</string>
+  <string name="install_copying_config">Kopírování konfiguračního souboru</string>
+  <string name="progress_done">Hotovo</string>
   <!--X results in module Y-->
   <string name="search_with_results2">%1$s výsledků v %2$s</string>
   <!--Tasks-->
@@ -307,6 +314,14 @@
   <string name="global_text_options_link">Globální možnosti textu</string>
   <string name="global_text_options_link_summary">Upravit výchozí nastavení zobrazení textu pro všechny pracovní plochy</string>
   <string name="text_options_inherited_workspace">Pracovní plocha</string>
+  <!--Text options of a workspace: the current window keeps its own value of this setting, so a change here does not show in it-->
+  <string name="text_options_window_override_chip">Vlastní hodnota v tomto okně</string>
+  <!--Confirm dialog lead (opened by tapping the "own value in this window" chip); %s is the setting's name-->
+  <string name="text_options_window_override_confirm">Použít v tomto okně hodnotu „%s“ z pracovní plochy?</string>
+  <string name="text_options_window_override_confirm_detail">Vlastní hodnota okna bude odstraněna.</string>
+  <string name="text_options_window_override_note">Aktuální okno má pro toto nastavení vlastní hodnotu, takže se tu provedené změny v něm neprojeví.</string>
+  <!--Button: drop the current window's own value so it follows the workspace setting-->
+  <string name="text_options_use_in_window">Použít i pro toto okno</string>
   <string name="text_options_inherited_global">Globální</string>
   <string name="prefs_font_and_colors_title">Písmo a barvy</string>
   <string name="prefs_text_layout_title">Rozvržení textu</string>
@@ -1457,6 +1472,7 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <!--MyBible/MySword module support-->
   <string name="sqlite_cant_read">Soubor nelze číst</string>
   <string name="sqlite_invalid_file">Neplatný modul nebo jméno souboru: %s</string>
+  <string name="module_open_failed">Modul se nepodařilo otevřít: %s</string>
   <string name="sqlite_cant_write">Soubor nelze zapsat (přepsat)</string>
   <string name="install_failed_reason">Instalace modulu selhala; důvod: %s.</string>
   <string name="no_file_manager">Nebyla nalezena žádná aplikace pro výběr souboru. Nainstalujte prosím správce souborů a zkuste to znovu.</string>
@@ -2449,6 +2465,21 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <string name="cloud_join_replace">Nahradit a synchronizovat</string>
   <string name="sign_in_failed_lead">Přihlášení ke službě synchronizace se nezdařilo.</string>
   <string name="sync_too_old_lead">Tato aplikace je příliš stará na synchronizaci: %s.</string>
+  <string name="sync_patch_gap">Synchronizace %s je pozastavena: na serveru chybí změny z jiného zařízení. Příchozí změny ze všech vašich zařízení jsou pozastaveny, dokud chybějící změny nedorazí nebo je nepřeskočíte; změny z tohoto zařízení se nadále nahrávají. Chcete-li je přeskočit, otevřete nastavení synchronizace.</string>
+  <string name="sync_upload_refused_report">Vaše změny v %s se nepodařilo nahrát při několika synchronizacích po sobě: server nový soubor odmítá. Změny z vašich ostatních zařízení stále přicházejí. Nahlaste prosím tento problém vývojářům.</string>
+  <string name="sync_merge_patch_gap">%s se nepodařilo sloučit: na serveru chybí změny z jiného zařízení. Data tohoto zařízení zůstala beze změny a jeho synchronizace je vypnutá. Zapněte jeho synchronizaci znovu, aby se sloučilo bez chybějících změn, nebo místo toho zkopírujte data z cloudu, čímž se data tohoto zařízení nahradí.</string>
+  <string name="sync_merge_skip_gap_lead">Přeskočit chybějící změny a sloučit %s?</string>
+  <string name="sync_merge_skip_gap_detail">Na serveru chybí změny z jiného zařízení. Přeskočené změny na toto zařízení nikdy nedorazí a pozdější změny, které na nich závisejí, mohou být zahozeny. Pokud akci zrušíte, data tohoto zařízení zůstanou beze změny a jeho synchronizace zůstane vypnutá; stále můžete místo toho zkopírovat data z cloudu, čímž se data tohoto zařízení nahradí.</string>
+  <string name="sync_merge_skip_gap">Přeskočit a sloučit</string>
+  <string name="sync_fetch_skip_gap_lead">V %s chybí změny. Přeskočit je?</string>
+  <string name="sync_fetch_skip_gap_detail">Data z cloudu byla zkopírována, ale na serveru chybí změny z jiného zařízení, takže novější změny ze všech vašich zařízení jsou pozastaveny, dokud nedorazí. Přeskočené změny na toto zařízení nikdy nedorazí a pozdější změny, které na nich závisejí, mohou být zahozeny. Můžete také počkat a přeskočit je později v nastavení synchronizace.</string>
+  <string name="sync_skip_gap_not_now">Teď ne</string>
+  <string name="sync_patch_gap_row_title">Chybějící změny: %s</string>
+  <string name="sync_patch_gap_row_summary">Na serveru chybí změny z jiného zařízení, proto jsou příchozí změny ze všech vašich zařízení pozastaveny. Klepnutím přeskočíte chybějící změny na tomto zařízení.</string>
+  <string name="sync_skip_gap_lead">Přeskočit chybějící změny v „%s“?</string>
+  <string name="sync_skip_gap_detail">Chybějící změny z onoho zařízení na toto zařízení nikdy nedorazí a pozdější změny, které na nich závisejí, mohou být zahozeny. Týká se to jen tohoto zařízení: každé z vašich dalších zařízení se musí rozhodnout samo.</string>
+  <string name="sync_skip_gap_confirm">Přeskočit</string>
+  <string name="sync_skip_gap_changed">V „%s“ nebylo nic přeskočeno: chybějící změny už nejsou ty, které jste viděli, nebo je nešlo všechny vypsat. Pokud změny stále chybí, klepněte na ně znovu.</string>
   <string name="sync_too_old_detail">Data v cloudu používají novější verzi, než tato aplikace podporuje. Synchronizace je prozatím vypnuta; pro její opětovné zapnutí aplikaci aktualizujte.</string>
   <string name="backup_replace_lead">Nahradit %s zálohou?</string>
   <string name="backup_replace_detail">Co je nyní v tomto zařízení, bude přepsáno a nelze to obnovit.</string>

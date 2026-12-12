@@ -95,6 +95,13 @@
   <string name="do_in_background">Продовжити у фоновому режимі</string>
   <string name="rebuild_index_button">Відновити</string>
   <string name="creating_index_for">Створення індексу для %s…</string>
+  <!--Progress texts of JSword jobs (installing and downloading documents)-->
+  <string name="installing_book">Встановлення ресурсу: %s</string>
+  <string name="downloading_job">Завантаження: %s</string>
+  <string name="downloading_files">Завантаження файлів</string>
+  <string name="install_initializing">Ініціалізація</string>
+  <string name="install_copying_config">Копіювання файлу конфігурації</string>
+  <string name="progress_done">Готово</string>
   <!--X results in module Y-->
   <string name="search_with_results2">%1$s результати у %2$s</string>
   <!--Tasks-->
@@ -308,6 +315,14 @@
   <string name="global_text_options_link">Глобальні параметри тексту</string>
   <string name="global_text_options_link_summary">Змінити стандартні налаштування відображення тексту для всіх робочих областей</string>
   <string name="text_options_inherited_workspace">Робоча область</string>
+  <!--Text options of a workspace: the current window keeps its own value of this setting, so a change here does not show in it-->
+  <string name="text_options_window_override_chip">Власне значення в цьому вікні</string>
+  <!--Confirm dialog lead (opened by tapping the "own value in this window" chip); %s is the setting's name-->
+  <string name="text_options_window_override_confirm">Використати в цьому вікні значення «%s» робочої області?</string>
+  <string name="text_options_window_override_confirm_detail">Власне значення вікна буде видалено.</string>
+  <string name="text_options_window_override_note">Поточне вікно має власне налаштування для цього параметра, тому змінені тут значення в ньому не відображаються.</string>
+  <!--Button: drop the current window's own value so it follows the workspace setting-->
+  <string name="text_options_use_in_window">Використати також для цього вікна</string>
   <string name="text_options_inherited_global">Глобально</string>
   <string name="prefs_font_and_colors_title">Шрифт і кольори</string>
   <string name="prefs_text_layout_title">Макет тексту</string>
@@ -1447,6 +1462,7 @@
   <!--MyBible/MySword module support-->
   <string name="sqlite_cant_read">Неможливо прочитати файл</string>
   <string name="sqlite_invalid_file">Недійсний файл модуля або назва файлу: %s</string>
+  <string name="module_open_failed">Не вдалося відкрити модуль: %s</string>
   <string name="sqlite_cant_write">Неможливо (пере)записати файл</string>
   <string name="install_failed_reason">Не вдалося встановити модуль з наступної причини: %s.</string>
   <string name="no_file_manager">Не знайдено застосунку для вибору файлу. Будь ласка, встановіть файловий менеджер і спробуйте ще раз.</string>
@@ -2439,6 +2455,21 @@
   <string name="cloud_join_replace">Замінити і синхронізувати</string>
   <string name="sign_in_failed_lead">Не вдалося увійти до служби синхронізації.</string>
   <string name="sync_too_old_lead">Цей додаток надто старий для синхронізації %s.</string>
+  <string name="sync_patch_gap">Синхронізацію %s призупинено: на сервері бракує змін з іншого пристрою. Вхідні зміни з усіх ваших пристроїв призупинено, доки не надійдуть відсутні зміни або доки ви їх не пропустите; зміни з цього пристрою й надалі вивантажуються. Щоб пропустити їх, відкрийте налаштування синхронізації.</string>
+  <string name="sync_upload_refused_report">Ваші зміни в %s не вдалося вивантажити під час кількох синхронізацій поспіль: сервер відхиляє новий файл. Зміни з ваших інших пристроїв усе ще надходять. Повідомте, будь ласка, про цю проблему розробникам.</string>
+  <string name="sync_merge_patch_gap">Не вдалося об\'єднати %s: на сервері бракує змін з іншого пристрою. Дані цього пристрою не змінено, а його синхронізацію вимкнено. Увімкніть його синхронізацію знову, щоб об\'єднати без відсутніх змін, або натомість скопіюйте дані з хмари, які замінять власні дані цього пристрою.</string>
+  <string name="sync_merge_skip_gap_lead">Пропустити відсутні зміни й об\'єднати %s?</string>
+  <string name="sync_merge_skip_gap_detail">На сервері бракує змін з іншого пристрою. Пропущені зміни ніколи не надійдуть на цей пристрій, а пізніші зміни, що від них залежать, можуть бути відкинуті. Якщо скасувати, дані цього пристрою залишаться без змін, а його синхронізація буде вимкнена; ви все одно можете натомість скопіювати дані з хмари, які замінять власні дані цього пристрою.</string>
+  <string name="sync_merge_skip_gap">Пропустити й об\'єднати</string>
+  <string name="sync_fetch_skip_gap_lead">У %s бракує змін. Пропустити їх?</string>
+  <string name="sync_fetch_skip_gap_detail">Дані з хмари скопійовано, але на сервері бракує змін з іншого пристрою, тому новіші зміни з усіх ваших пристроїв призупинено, доки вони не надійдуть. Пропущені зміни ніколи не надійдуть на цей пристрій, а пізніші зміни, що від них залежать, можуть бути відкинуті. Ви також можете зачекати й пропустити їх пізніше в налаштуваннях синхронізації.</string>
+  <string name="sync_skip_gap_not_now">Не зараз</string>
+  <string name="sync_patch_gap_row_title">Відсутні зміни: %s</string>
+  <string name="sync_patch_gap_row_summary">На сервері бракує змін з іншого пристрою, тому вхідні зміни з усіх ваших пристроїв призупинено. Торкніться, щоб пропустити відсутні зміни на цьому пристрої.</string>
+  <string name="sync_skip_gap_lead">Пропустити відсутні зміни в «%s»?</string>
+  <string name="sync_skip_gap_detail">Відсутні зміни з того пристрою ніколи не надійдуть на цей пристрій, а пізніші зміни, що від них залежать, можуть бути відкинуті. Це стосується лише цього пристрою: кожен з ваших інших пристроїв має вирішити самостійно.</string>
+  <string name="sync_skip_gap_confirm">Пропустити</string>
+  <string name="sync_skip_gap_changed">У «%s» нічого не пропущено: відсутні зміни вже не ті, що вам показували, або їх не вдалося перелічити всі. Якщо зміни все ще відсутні, торкніться їх знову.</string>
   <string name="sync_too_old_detail">Дані в хмарі використовують новішу версію, ніж підтримує цей додаток. Синхронізацію для них поки що вимкнено; оновіть додаток, щоб увімкнути її знову.</string>
   <string name="backup_replace_lead">Замінити ваші %s резервною копією?</string>
   <string name="backup_replace_detail">Те, що зараз на цьому пристрої, буде перезаписано й не підлягатиме відновленню.</string>

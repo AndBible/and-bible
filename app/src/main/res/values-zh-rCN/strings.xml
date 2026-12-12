@@ -95,6 +95,13 @@
   <string name="do_in_background">在后台运行</string>
   <string name="rebuild_index_button">重建</string>
   <string name="creating_index_for">为%s建立索引</string>
+  <!--Progress texts of JSword jobs (installing and downloading documents)-->
+  <string name="installing_book">正在安装书籍：%s</string>
+  <string name="downloading_job">正在下载：%s</string>
+  <string name="downloading_files">正在下载文件</string>
+  <string name="install_initializing">正在初始化</string>
+  <string name="install_copying_config">正在复制配置文件</string>
+  <string name="progress_done">完成</string>
   <!--X results in module Y-->
   <string name="search_with_results2">在 %2$s 中找到 %1$s 个结果</string>
   <!--Tasks-->
@@ -303,6 +310,14 @@
   <string name="global_text_options_link">全局文本选项</string>
   <string name="global_text_options_link_summary">编辑所有工作区的默认文本显示设置</string>
   <string name="text_options_inherited_workspace">工作区</string>
+  <!--Text options of a workspace: the current window keeps its own value of this setting, so a change here does not show in it-->
+  <string name="text_options_window_override_chip">此窗口使用自己的值</string>
+  <!--Confirm dialog lead (opened by tapping the "own value in this window" chip); %s is the setting's name-->
+  <string name="text_options_window_override_confirm">在此窗口中使用工作区的“%s”？</string>
+  <string name="text_options_window_override_confirm_detail">窗口自己的值将被移除。</string>
+  <string name="text_options_window_override_note">当前窗口对此有自己的设置，因此在此处所做的更改不会在其中显示。</string>
+  <!--Button: drop the current window's own value so it follows the workspace setting-->
+  <string name="text_options_use_in_window">同时用于此窗口</string>
   <string name="text_options_inherited_global">全局</string>
   <string name="prefs_font_and_colors_title">字体与颜色</string>
   <string name="prefs_text_layout_title">文本布局</string>
@@ -1423,6 +1438,7 @@ http://www.heartlight.org 准予使用
   <!--MyBible/MySword module support-->
   <string name="sqlite_cant_read">无法读取文件</string>
   <string name="sqlite_invalid_file">模块名称或文件名无效：%s</string>
+  <string name="module_open_failed">无法打开模块：%s</string>
   <string name="sqlite_cant_write">无法写入（覆盖）该文件</string>
   <string name="install_failed_reason">无法安装模块，因为%s。</string>
   <string name="no_file_manager">未找到可用于选择文件的应用。请安装一个文件管理器后重试。</string>
@@ -2393,6 +2409,21 @@ http://www.heartlight.org 准予使用
   <string name="cloud_join_replace">替换并同步</string>
   <string name="sign_in_failed_lead">无法登录同步服务。</string>
   <string name="sync_too_old_lead">此应用版本过旧，无法同步%s。</string>
+  <string name="sync_patch_gap">%s的同步已暂停：服务器上缺少来自另一台设备的更改。来自所有设备的传入更改会暂停，直到缺失的更改到达或你选择跳过；此设备上的更改仍会继续上传。要跳过它们，请打开同步设置。</string>
+  <string name="sync_upload_refused_report">连续多次同步中，你对%s的更改都无法上传：服务器拒绝新文件。来自其他设备的更改仍会到达。请向开发者报告此问题。</string>
+  <string name="sync_merge_patch_gap">无法合并%s：服务器上缺少来自另一台设备的更改。此设备的数据未更改，其同步已关闭。重新开启其同步即可在没有缺失更改的情况下合并，或者改为复制云端数据（这会替换此设备自己的数据）。</string>
+  <string name="sync_merge_skip_gap_lead">跳过缺失的更改并合并%s？</string>
+  <string name="sync_merge_skip_gap_detail">服务器上缺少来自另一台设备的更改。被跳过的更改永远不会到达此设备，依赖于它们的后续更改可能会被丢弃。如果取消，此设备的数据将保持不变，其同步保持关闭；你仍可以改为复制云端数据，这会替换此设备自己的数据。</string>
+  <string name="sync_merge_skip_gap">跳过并合并</string>
+  <string name="sync_fetch_skip_gap_lead">%s中缺少更改。要跳过吗？</string>
+  <string name="sync_fetch_skip_gap_detail">云端数据已复制，但服务器上缺少来自另一台设备的更改，因此所有设备的较新更改都已暂停，直到缺失的更改到达。被跳过的更改永远不会到达此设备，依赖于它们的后续更改可能会被丢弃。你也可以先等待，之后在同步设置中再跳过它们。</string>
+  <string name="sync_skip_gap_not_now">暂不</string>
+  <string name="sync_patch_gap_row_title">缺失的更改：%s</string>
+  <string name="sync_patch_gap_row_summary">服务器上缺少来自另一台设备的更改，因此来自所有设备的传入更改已暂停。点按可在此设备上跳过缺失的更改。</string>
+  <string name="sync_skip_gap_lead">跳过“%s”中缺失的更改？</string>
+  <string name="sync_skip_gap_detail">来自该设备的缺失更改永远不会到达此设备，依赖于它们的后续更改可能会被丢弃。这只影响此设备：你的其他每台设备必须各自决定。</string>
+  <string name="sync_skip_gap_confirm">跳过</string>
+  <string name="sync_skip_gap_changed">“%s”中没有任何内容被跳过：缺失的更改已不是你看到的那些，或无法全部列出。如果仍有更改缺失，请再次点按它们。</string>
   <string name="sync_too_old_detail">云端数据使用的版本高于此应用所支持的版本。其同步已暂时关闭；请更新应用以重新开启。</string>
   <string name="backup_replace_lead">用备份替换您的%s？</string>
   <string name="backup_replace_detail">此设备上现有的内容将被覆盖且无法恢复。</string>

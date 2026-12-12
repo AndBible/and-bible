@@ -95,6 +95,13 @@
   <string name="do_in_background">Continua en segon pla</string>
   <string name="rebuild_index_button">Reconstrueix</string>
   <string name="creating_index_for">S\'està creant l\'índex per a %s…</string>
+  <!--Progress texts of JSword jobs (installing and downloading documents)-->
+  <string name="installing_book">Instal·lant el llibre: %s</string>
+  <string name="downloading_job">Baixant: %s</string>
+  <string name="downloading_files">Baixant fitxers</string>
+  <string name="install_initializing">Inicialitzant</string>
+  <string name="install_copying_config">Copiant el fitxer de configuració</string>
+  <string name="progress_done">Fet</string>
   <!--X results in module Y-->
   <string name="search_with_results2">%1$s resultats a %2$s</string>
   <!--Tasks-->
@@ -305,6 +312,14 @@
   <string name="global_text_options_link">Opcions de text globals</string>
   <string name="global_text_options_link_summary">Edita la configuració de visualització del text per defecte per a tots els espais de treball</string>
   <string name="text_options_inherited_workspace">Espai de treball</string>
+  <!--Text options of a workspace: the current window keeps its own value of this setting, so a change here does not show in it-->
+  <string name="text_options_window_override_chip">Valor propi en aquesta finestra</string>
+  <!--Confirm dialog lead (opened by tapping the "own value in this window" chip); %s is the setting's name-->
+  <string name="text_options_window_override_confirm">Vols usar «%s» de l\'espai de treball en aquesta finestra?</string>
+  <string name="text_options_window_override_confirm_detail">El valor propi de la finestra se suprimeix.</string>
+  <string name="text_options_window_override_note">La finestra actual té una configuració pròpia per a això, de manera que els canvis fets aquí no s\'hi veuen.</string>
+  <!--Button: drop the current window's own value so it follows the workspace setting-->
+  <string name="text_options_use_in_window">Usa-ho també per a aquesta finestra</string>
   <string name="text_options_inherited_global">Global</string>
   <string name="prefs_font_and_colors_title">Tipus de lletra i colors</string>
   <string name="prefs_text_layout_title">Disseny del text</string>
@@ -1336,6 +1351,7 @@
   <!--MyBible/MySword module support-->
   <string name="sqlite_cant_read">No es pot llegir el fitxer</string>
   <string name="sqlite_invalid_file">Fitxer o nom de fitxer del mòdul no vàlid: %s</string>
+  <string name="module_open_failed">No es pot obrir el mòdul: %s</string>
   <string name="sqlite_cant_write">No es pot (sobre)escriure el fitxer</string>
   <string name="install_failed_reason">La instal·lació del mòdul ha fallat pel motiu següent: %s.</string>
   <string name="no_file_manager">No s\'ha trobat cap aplicació per triar un fitxer. Instal·leu un gestor de fitxers i torneu-ho a provar.</string>
@@ -2319,6 +2335,21 @@
   <string name="cloud_join_replace">Substitueix i sincronitza</string>
   <string name="sign_in_failed_lead">No s\'ha pogut iniciar la sessió al servei de sincronització.</string>
   <string name="sync_too_old_lead">Aquesta aplicació és massa antiga per sincronitzar %s.</string>
+  <string name="sync_patch_gap">La sincronització de %s està en pausa: falten al servidor canvis d\'un altre dispositiu. Els canvis entrants de tots els teus dispositius estan en pausa fins que arribin els canvis que falten o els ometis; els canvis d\'aquest dispositiu continuen pujant-se. Per ometre\'ls, obre la configuració de sincronització.</string>
+  <string name="sync_upload_refused_report">Els teus canvis a %s no s\'han pogut pujar en diverses sincronitzacions seguides: el servidor rebutja el fitxer nou. Els canvis dels altres dispositius continuen arribant. Informa d\'aquest problema als desenvolupadors.</string>
+  <string name="sync_merge_patch_gap">No s\'ha pogut fusionar %s: falten al servidor canvis d\'un altre dispositiu. Les dades d\'aquest dispositiu no han canviat i la seva sincronització està desactivada. Torna a activar-la per fusionar sense els canvis que falten, o copia les dades del núvol, cosa que substitueix les dades pròpies d\'aquest dispositiu.</string>
+  <string name="sync_merge_skip_gap_lead">Vols ometre els canvis que falten i fusionar %s?</string>
+  <string name="sync_merge_skip_gap_detail">Falten al servidor canvis d\'un altre dispositiu. Els canvis omesos no arriben mai a aquest dispositiu, i els canvis posteriors que en depenguin es poden descartar. Si cancel·les, les dades d\'aquest dispositiu no canvien i la seva sincronització queda desactivada; encara pots copiar les dades del núvol, cosa que substitueix les dades pròpies d\'aquest dispositiu.</string>
+  <string name="sync_merge_skip_gap">Omet i fusiona</string>
+  <string name="sync_fetch_skip_gap_lead">Falten canvis a %s. Vols ometre\'ls?</string>
+  <string name="sync_fetch_skip_gap_detail">S\'han copiat les dades del núvol, però falten al servidor canvis d\'un altre dispositiu, de manera que els canvis més nous de tots els teus dispositius estan en pausa fins que arribin. Els canvis omesos no arriben mai a aquest dispositiu, i els canvis posteriors que en depenguin es poden descartar. També pots esperar i ometre\'ls més tard a la configuració de sincronització.</string>
+  <string name="sync_skip_gap_not_now">Ara no</string>
+  <string name="sync_patch_gap_row_title">Canvis que falten: %s</string>
+  <string name="sync_patch_gap_row_summary">Falten al servidor canvis d\'un altre dispositiu, de manera que els canvis entrants de tots els teus dispositius estan en pausa. Toca per ometre els canvis que falten en aquest dispositiu.</string>
+  <string name="sync_skip_gap_lead">Vols ometre els canvis que falten a «%s»?</string>
+  <string name="sync_skip_gap_detail">Els canvis que falten d\'aquell dispositiu no arribaran mai a aquest dispositiu, i els canvis posteriors que en depenguin es poden descartar. Això només afecta aquest dispositiu: cadascun dels teus altres dispositius ha de decidir per si mateix.</string>
+  <string name="sync_skip_gap_confirm">Omet</string>
+  <string name="sync_skip_gap_changed">No s\'ha omès res a «%s»: els canvis que falten ja no són els que se t\'han mostrat, o no s\'han pogut llistar tots. Si encara en falten, toca\'ls de nou.</string>
   <string name="sync_too_old_detail">Les dades del núvol usen una versió més nova de la que admet aquesta aplicació. La sincronització per a aquestes dades està desactivada de moment; actualitza l\'aplicació per tornar-la a activar.</string>
   <string name="backup_replace_lead">Vols substituir els teus %s per la còpia de seguretat?</string>
   <string name="backup_replace_detail">El que hi ha ara en aquest dispositiu se sobreescriu i no es pot recuperar.</string>

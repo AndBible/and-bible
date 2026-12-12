@@ -97,6 +97,13 @@
   <string name="do_in_background">המשך ברקע</string>
   <string name="rebuild_index_button">בנייה-מחדש</string>
   <string name="creating_index_for">יוצר אינדקס עבור %s…</string>
+  <!--Progress texts of JSword jobs (installing and downloading documents)-->
+  <string name="installing_book">מתקין ספר: %s</string>
+  <string name="downloading_job">מוריד: %s</string>
+  <string name="downloading_files">מוריד קבצים</string>
+  <string name="install_initializing">מאתחל</string>
+  <string name="install_copying_config">מעתיק קובץ תצורה</string>
+  <string name="progress_done">הושלם</string>
   <!--X results in module Y-->
   <string name="search_with_results2">%1$s תוצאות ב %2$s</string>
   <!--Tasks-->
@@ -311,6 +318,14 @@
   <string name="global_text_options_link">אפשרויות טקסט כלליות</string>
   <string name="global_text_options_link_summary">ערוך הגדרות תצוגת טקסט ברירת מחדל לכל סביבות העבודה</string>
   <string name="text_options_inherited_workspace">סביבת עבודה</string>
+  <!--Text options of a workspace: the current window keeps its own value of this setting, so a change here does not show in it-->
+  <string name="text_options_window_override_chip">ערך משלו בחלון זה</string>
+  <!--Confirm dialog lead (opened by tapping the "own value in this window" chip); %s is the setting's name-->
+  <string name="text_options_window_override_confirm">להשתמש בחלון זה ב-“%s” של סביבת העבודה?</string>
+  <string name="text_options_window_override_confirm_detail">הערך של החלון עצמו יוסר.</string>
+  <string name="text_options_window_override_note">לחלון הנוכחי יש הגדרה משלו לכך, ולכן שינויים שנעשים כאן אינם מופיעים בו.</string>
+  <!--Button: drop the current window's own value so it follows the workspace setting-->
+  <string name="text_options_use_in_window">השתמש גם בחלון זה</string>
   <string name="text_options_inherited_global">גלובלי</string>
   <string name="prefs_font_and_colors_title">גופן וצבעים</string>
   <string name="prefs_text_layout_title">פריסת טקסט</string>
@@ -1388,6 +1403,7 @@
   <!--MyBible/MySword module support-->
   <string name="sqlite_cant_read">לא ניתן לקרוא את הקובץ</string>
   <string name="sqlite_invalid_file">קובץ מודול או שם קובץ לא תקין: %s</string>
+  <string name="module_open_failed">לא ניתן לפתוח את המודול: %s</string>
   <string name="sqlite_cant_write">לא ניתן לשמור את הקובץ</string>
   <string name="install_failed_reason">התקנת המודול נכשלה מהסיבה הבאה: %s.</string>
   <string name="no_file_manager">לא נמצא יישום לבחירת קובץ. נא להתקין מנהל קבצים ולנסות שוב.</string>
@@ -2380,6 +2396,21 @@
   <string name="cloud_join_replace">החלפה וסנכרון</string>
   <string name="sign_in_failed_lead">לא ניתן היה להתחבר לשירות הסנכרון.</string>
   <string name="sync_too_old_lead">היישום ישן מדי לסנכרון %s.</string>
+  <string name="sync_patch_gap">הסנכרון של %s מושהה: חסרים בשרת שינויים ממכשיר אחר. שינויים נכנסים מכל המכשירים שלך מושהים עד שהשינויים החסרים יגיעו או שתדלג עליהם; השינויים שלך במכשיר זה עדיין מועלים. כדי לדלג עליהם, פתח את הגדרות הסנכרון.</string>
+  <string name="sync_upload_refused_report">לא ניתן היה להעלות את השינויים שלך ב-%s במספר סנכרונים ברצף: השרת מסרב לקובץ החדש. שינויים מהמכשירים האחרים שלך עדיין מגיעים. נא דווח על בעיה זו למפתחים.</string>
+  <string name="sync_merge_patch_gap">לא ניתן היה למזג את %s: חסרים בשרת שינויים ממכשיר אחר. הנתונים במכשיר זה לא שונו והסנכרון שלו כבוי. הפעל את הסנכרון שלו שוב כדי למזג בלי השינויים החסרים, או העתק במקום זאת את נתוני הענן, מה שמחליף את הנתונים של מכשיר זה.</string>
+  <string name="sync_merge_skip_gap_lead">לדלג על השינויים החסרים ולמזג את %s?</string>
+  <string name="sync_merge_skip_gap_detail">חסרים בשרת שינויים ממכשיר אחר. שינויים שדולגו לעולם לא יגיעו למכשיר זה, ושינויים מאוחרים יותר שתלויים בהם עלולים להימחק. אם תבטל, הנתונים במכשיר זה יישארו ללא שינוי והסנכרון שלו יהיה כבוי; עדיין אפשר להעתיק במקום זאת את נתוני הענן, מה שמחליף את הנתונים של מכשיר זה.</string>
+  <string name="sync_merge_skip_gap">דלג ומזג</string>
+  <string name="sync_fetch_skip_gap_lead">חסרים שינויים ב-%s. לדלג עליהם?</string>
+  <string name="sync_fetch_skip_gap_detail">נתוני הענן הועתקו, אך חסרים בשרת שינויים ממכשיר אחר, ולכן שינויים חדשים יותר מכל המכשירים שלך מושהים עד שיגיעו. שינויים שדולגו לעולם לא יגיעו למכשיר זה, ושינויים מאוחרים יותר שתלויים בהם עלולים להימחק. אפשר גם להמתין ולדלג עליהם מאוחר יותר בהגדרות הסנכרון.</string>
+  <string name="sync_skip_gap_not_now">לא עכשיו</string>
+  <string name="sync_patch_gap_row_title">שינויים חסרים: %s</string>
+  <string name="sync_patch_gap_row_summary">חסרים בשרת שינויים ממכשיר אחר, ולכן שינויים נכנסים מכל המכשירים שלך מושהים. הקש כדי לדלג על השינויים החסרים במכשיר זה.</string>
+  <string name="sync_skip_gap_lead">לדלג על השינויים החסרים ב-“%s”?</string>
+  <string name="sync_skip_gap_detail">השינויים החסרים מאותו מכשיר לעולם לא יגיעו למכשיר זה, ושינויים מאוחרים יותר שתלויים בהם עלולים להימחק. הדבר משפיע רק על מכשיר זה: כל אחד מהמכשירים האחרים שלך צריך להחליט בעצמו.</string>
+  <string name="sync_skip_gap_confirm">דלג</string>
+  <string name="sync_skip_gap_changed">לא דילגנו על דבר ב-“%s”: השינויים החסרים אינם עוד אלה שהוצגו לך, או שלא ניתן היה להציג את כולם. אם עדיין חסרים שינויים, הקש עליהם שוב.</string>
   <string name="sync_too_old_detail">נתוני הענן משתמשים בגרסה חדשה יותר ממה שהיישום תומך בו. הסנכרון שלהם כבוי לעת עתה; עדכן את היישום כדי להפעיל אותו שוב.</string>
   <string name="backup_replace_lead">להחליף את %s שלך בגיבוי?</string>
   <string name="backup_replace_detail">מה שנמצא כעת במכשיר זה יידרס ולא ניתן יהיה לשחזר אותו.</string>

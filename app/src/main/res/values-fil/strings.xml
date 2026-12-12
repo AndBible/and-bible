@@ -95,6 +95,13 @@
   <string name="do_in_background">Magpatuloy sa background</string>
   <string name="rebuild_index_button">Itayo muli</string>
   <string name="creating_index_for">Gumagawa ng index para sa %s…</string>
+  <!--Progress texts of JSword jobs (installing and downloading documents)-->
+  <string name="installing_book">Ini-install ang dokumento: %s</string>
+  <string name="downloading_job">Dina-download: %s</string>
+  <string name="downloading_files">Dina-download ang mga file</string>
+  <string name="install_initializing">Sinisimulan</string>
+  <string name="install_copying_config">Kinokopya ang config file</string>
+  <string name="progress_done">Tapos na</string>
   <!--X results in module Y-->
   <string name="search_with_results2">%1$s mga resulta sa %2$s</string>
   <!--Tasks-->
@@ -303,6 +310,14 @@
   <string name="global_text_options_link">Mga global na opsyon sa teksto</string>
   <string name="global_text_options_link_summary">I-edit ang mga default na setting sa pagpapakita ng teksto para sa lahat ng workspace</string>
   <string name="text_options_inherited_workspace">Workspace</string>
+  <!--Text options of a workspace: the current window keeps its own value of this setting, so a change here does not show in it-->
+  <string name="text_options_window_override_chip">Sariling halaga sa window na ito</string>
+  <!--Confirm dialog lead (opened by tapping the "own value in this window" chip); %s is the setting's name-->
+  <string name="text_options_window_override_confirm">Gamitin ang “%s” ng workspace sa window na ito?</string>
+  <string name="text_options_window_override_confirm_detail">Aalisin ang sariling halaga ng window.</string>
+  <string name="text_options_window_override_note">May sariling setting dito ang kasalukuyang window, kaya hindi lumalabas doon ang mga pagbabagong gagawin dito.</string>
+  <!--Button: drop the current window's own value so it follows the workspace setting-->
+  <string name="text_options_use_in_window">Gamitin din para sa window na ito</string>
   <string name="text_options_inherited_global">Global</string>
   <string name="prefs_font_and_colors_title">Font at Mga Kulay</string>
   <string name="prefs_text_layout_title">Layout ng Teksto</string>
@@ -1332,6 +1347,7 @@
   <!--MyBible/MySword module support-->
   <string name="sqlite_cant_read">Hindi mabasa ang file</string>
   <string name="sqlite_invalid_file">Di-wastong module file o filename: %s</string>
+  <string name="module_open_failed">Hindi mabuksan ang module: %s</string>
   <string name="sqlite_cant_write">Hindi ma-(over)write ang file</string>
   <string name="install_failed_reason">Nabigo ang pag-install ng module dahil sa sumusunod na dahilan: %s.</string>
   <string name="no_file_manager">Walang nahanap na app para pumili ng file. Mangyaring mag-install ng file manager at subukang muli.</string>
@@ -2308,6 +2324,21 @@
   <string name="cloud_join_replace">Palitan at i-sync</string>
   <string name="sign_in_failed_lead">Hindi makapag-sign in sa serbisyo ng sync.</string>
   <string name="sync_too_old_lead">Masyadong luma ang app na ito para mag-sync ng %s.</string>
+  <string name="sync_patch_gap">Naka-pause ang sync ng %s: may mga nawawalang pagbabago mula sa ibang device sa server. Naka-pause ang mga papasok na pagbabago mula sa lahat ng device mo hanggang dumating ang mga nawawalang pagbabago o laktawan mo ang mga ito; patuloy pa ring ina-upload ang mga pagbabago mo sa device na ito. Para laktawan ang mga ito, buksan ang mga setting ng sync.</string>
+  <string name="sync_upload_refused_report">Hindi na-upload ang mga pagbabago mo sa %s sa ilang magkakasunod na sync: tinatanggihan ng server ang bagong file. Patuloy pa ring dumarating ang mga pagbabago mula sa iba mong device. Pakiulat ang problemang ito sa mga developer.</string>
+  <string name="sync_merge_patch_gap">Hindi na-merge ang %s: may mga nawawalang pagbabago mula sa ibang device sa server. Hindi nagbago ang data ng device na ito at naka-off ang sync nito. I-on muli ang sync nito para mag-merge nang wala ang mga nawawalang pagbabago, o kopyahin na lang ang data ng cloud, na papalit sa sariling data ng device na ito.</string>
+  <string name="sync_merge_skip_gap_lead">Laktawan ang mga nawawalang pagbabago at i-merge ang %s?</string>
+  <string name="sync_merge_skip_gap_detail">May mga nawawalang pagbabago mula sa ibang device sa server. Hindi kailanman darating sa device na ito ang mga nilaktawang pagbabago, at maaaring maalis ang mga susunod na pagbabagong nakadepende sa mga ito. Kung kakanselahin mo, mananatiling hindi nagbabago ang data ng device na ito at mananatiling naka-off ang sync nito; maaari mo pa ring kopyahin na lang ang data ng cloud, na papalit sa sariling data ng device na ito.</string>
+  <string name="sync_merge_skip_gap">Laktawan at i-merge</string>
+  <string name="sync_fetch_skip_gap_lead">May mga nawawalang pagbabago sa %s. Laktawan ang mga ito?</string>
+  <string name="sync_fetch_skip_gap_detail">Nakopya na ang data ng cloud, pero may mga nawawalang pagbabago mula sa ibang device sa server, kaya naka-pause ang mas bagong mga pagbabago mula sa lahat ng device mo hanggang dumating ang mga ito. Hindi kailanman darating sa device na ito ang mga nilaktawang pagbabago, at maaaring maalis ang mga susunod na pagbabagong nakadepende sa mga ito. Maaari ka ring maghintay at laktawan ang mga ito mamaya sa mga setting ng sync.</string>
+  <string name="sync_skip_gap_not_now">Huwag muna</string>
+  <string name="sync_patch_gap_row_title">Mga nawawalang pagbabago: %s</string>
+  <string name="sync_patch_gap_row_summary">May mga nawawalang pagbabago mula sa ibang device sa server, kaya naka-pause ang mga papasok na pagbabago mula sa lahat ng device mo. I-tap para laktawan ang mga nawawalang pagbabago sa device na ito.</string>
+  <string name="sync_skip_gap_lead">Laktawan ang mga nawawalang pagbabago sa “%s”?</string>
+  <string name="sync_skip_gap_detail">Hindi kailanman darating sa device na ito ang mga nawawalang pagbabago mula sa device na iyon, at maaaring maalis ang mga susunod na pagbabagong nakadepende sa mga ito. Ang device na ito lang ang apektado: kailangang magpasya ang bawat isa sa iba mong device para sa sarili nito.</string>
+  <string name="sync_skip_gap_confirm">Laktawan</string>
+  <string name="sync_skip_gap_changed">Walang nilaktawan sa “%s”: hindi na ang mga nawawalang pagbabago ang mga ipinakita sa iyo, o hindi lahat ay nailista. Kung may nawawala pa ring pagbabago, i-tap muli ang mga ito.</string>
   <string name="sync_too_old_detail">Gumagamit ang data sa cloud ng mas bagong bersyon kaysa sa sinusuportahan ng app na ito. Naka-off muna ang sync para dito; i-update ang app para i-on itong muli.</string>
   <string name="backup_replace_lead">Palitan ang iyong %s ng backup?</string>
   <string name="backup_replace_detail">Ang kasalukuyang nasa device na ito ay mapapalitan at hindi na mababawi.</string>

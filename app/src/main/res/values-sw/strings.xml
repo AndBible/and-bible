@@ -95,6 +95,13 @@
   <string name="do_in_background">Endelea mandharinyuma</string>
   <string name="rebuild_index_button">Jenga upya</string>
   <string name="creating_index_for">Kuunda faharasa kwa %s…</string>
+  <!--Progress texts of JSword jobs (installing and downloading documents)-->
+  <string name="installing_book">Inasakinisha kitabu: %s</string>
+  <string name="downloading_job">Inapakua: %s</string>
+  <string name="downloading_files">Inapakua faili</string>
+  <string name="install_initializing">Inaanza</string>
+  <string name="install_copying_config">Inanakili faili ya usanidi</string>
+  <string name="progress_done">Imekamilika</string>
   <!--X results in module Y-->
   <string name="search_with_results2">Matokeo %1$s katika %2$s</string>
   <!--Tasks-->
@@ -303,6 +310,14 @@
   <string name="global_text_options_link">Chaguo za maandishi za kimataifa</string>
   <string name="global_text_options_link_summary">Hariri mipangilio ya chaguo-msingi ya onyesho la maandishi kwa maeneo yote ya kazi</string>
   <string name="text_options_inherited_workspace">Nafasi ya kazi</string>
+  <!--Text options of a workspace: the current window keeps its own value of this setting, so a change here does not show in it-->
+  <string name="text_options_window_override_chip">Thamani yake yenyewe katika dirisha hili</string>
+  <!--Confirm dialog lead (opened by tapping the "own value in this window" chip); %s is the setting's name-->
+  <string name="text_options_window_override_confirm">Tumia “%s” ya eneo la kazi katika dirisha hili?</string>
+  <string name="text_options_window_override_confirm_detail">Thamani ya dirisha yenyewe itaondolewa.</string>
+  <string name="text_options_window_override_note">Dirisha la sasa lina mpangilio wake lenyewe kwa hili, kwa hivyo mabadiliko yanayofanywa hapa hayaonekani humo.</string>
+  <!--Button: drop the current window's own value so it follows the workspace setting-->
+  <string name="text_options_use_in_window">Tumia pia kwa dirisha hili</string>
   <string name="text_options_inherited_global">Ulimwengu mzima</string>
   <string name="prefs_font_and_colors_title">Fonti na Rangi</string>
   <string name="prefs_text_layout_title">Mpangilio wa Maandishi</string>
@@ -1367,6 +1382,7 @@ Unapotumia Google Drive, %s inapewa ufikiaji wa faili za programu tu, si faili z
   <!--MyBible/MySword module support-->
   <string name="sqlite_cant_read">Haiwezi kusoma faili</string>
   <string name="sqlite_invalid_file">Faili la moduli au jina la faili si sahihi: %s</string>
+  <string name="module_open_failed">Imeshindwa kufungua moduli: %s</string>
   <string name="sqlite_cant_write">Haiwezi kuandika (juu ya) faili</string>
   <string name="install_failed_reason">Kusanikisha moduli kumeshindwa kwa sababu ifuatayo: %s.</string>
   <string name="no_file_manager">Hakuna programu iliyopatikana ya kuchagua faili. Tafadhali sakinisha kidhibiti faili kisha ujaribu tena.</string>
@@ -2344,6 +2360,21 @@ Usionyeshe ujumbe huu tena</string>
   <string name="cloud_join_replace">Badilisha na landanisha</string>
   <string name="sign_in_failed_lead">Imeshindwa kuingia kwenye huduma ya usawazishaji.</string>
   <string name="sync_too_old_lead">Programu hii ni ya zamani mno kusawazisha %s.</string>
+  <string name="sync_patch_gap">Usawazishaji wa %s umesimamishwa: mabadiliko kutoka kifaa kingine hayapo kwenye seva. Mabadiliko yanayoingia kutoka vifaa vyako vyote yamesimamishwa hadi mabadiliko yanayokosekana yafike au uyaruke; mabadiliko yako kwenye kifaa hiki bado yanapakiwa. Ili kuyaruka, fungua mipangilio ya usawazishaji.</string>
+  <string name="sync_upload_refused_report">Mabadiliko yako kwenye %s hayakuweza kupakiwa katika usawazishaji kadhaa mfululizo: seva inakataa faili jipya. Mabadiliko kutoka vifaa vyako vingine bado yanafika. Tafadhali ripoti tatizo hili kwa wasanidi.</string>
+  <string name="sync_merge_patch_gap">%s haikuweza kuunganishwa: mabadiliko kutoka kifaa kingine hayapo kwenye seva. Data ya kifaa hiki haijabadilika na usawazishaji wake umezimwa. Washa tena usawazishaji wake ili kuunganisha bila mabadiliko yanayokosekana, au nakili data ya wingu badala yake, jambo linalobadilisha data ya kifaa hiki yenyewe.</string>
+  <string name="sync_merge_skip_gap_lead">Ruka mabadiliko yanayokosekana na uunganishe %s?</string>
+  <string name="sync_merge_skip_gap_detail">Mabadiliko kutoka kifaa kingine hayapo kwenye seva. Mabadiliko yaliyorukwa hayafiki kamwe kwenye kifaa hiki, na mabadiliko ya baadaye yanayoyategemea yanaweza kutupwa. Ukighairi, data ya kifaa hiki inabaki bila kubadilika na usawazishaji wake unabaki umezimwa; bado unaweza kunakili data ya wingu badala yake, jambo linalobadilisha data ya kifaa hiki yenyewe.</string>
+  <string name="sync_merge_skip_gap">Ruka na uunganishe</string>
+  <string name="sync_fetch_skip_gap_lead">Mabadiliko yanakosekana katika %s. Yaruke?</string>
+  <string name="sync_fetch_skip_gap_detail">Data ya wingu imenakiliwa, lakini mabadiliko kutoka kifaa kingine hayapo kwenye seva, kwa hivyo mabadiliko mapya zaidi kutoka vifaa vyako vyote yamesimamishwa hadi yafike. Mabadiliko yaliyorukwa hayafiki kamwe kwenye kifaa hiki, na mabadiliko ya baadaye yanayoyategemea yanaweza kutupwa. Unaweza pia kusubiri na kuyaruka baadaye katika mipangilio ya usawazishaji.</string>
+  <string name="sync_skip_gap_not_now">Si sasa</string>
+  <string name="sync_patch_gap_row_title">Mabadiliko yanayokosekana: %s</string>
+  <string name="sync_patch_gap_row_summary">Mabadiliko kutoka kifaa kingine hayapo kwenye seva, kwa hivyo mabadiliko yanayoingia kutoka vifaa vyako vyote yamesimamishwa. Gusa ili kuruka mabadiliko yanayokosekana kwenye kifaa hiki.</string>
+  <string name="sync_skip_gap_lead">Ruka mabadiliko yanayokosekana katika “%s”?</string>
+  <string name="sync_skip_gap_detail">Mabadiliko yanayokosekana kutoka kifaa hicho hayatafika kamwe kwenye kifaa hiki, na mabadiliko ya baadaye yanayoyategemea yanaweza kutupwa. Hii inaathiri kifaa hiki pekee: kila kimoja cha vifaa vyako vingine lazima kiamue chenyewe.</string>
+  <string name="sync_skip_gap_confirm">Ruka</string>
+  <string name="sync_skip_gap_changed">Hakuna kilichorukwa katika “%s”: mabadiliko yanayokosekana si yale uliyoonyeshwa tena, au hayakuweza kuorodheshwa yote. Ikiwa mabadiliko bado yanakosekana, yagonge tena.</string>
   <string name="sync_too_old_detail">Data ya wingu inatumia toleo jipya zaidi kuliko programu hii inavyoweza kuunga mkono. Usawazishaji wake umezimwa kwa sasa; sasisha programu ili kuuwasha tena.</string>
   <string name="backup_replace_lead">Badilisha %s yako na hifadhi?</string>
   <string name="backup_replace_detail">Kilichopo kwenye kifaa hiki sasa kinaandikwa juu na hakiwezi kurejeshwa.</string>

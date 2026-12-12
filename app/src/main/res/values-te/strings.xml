@@ -95,6 +95,13 @@
   <string name="do_in_background">నేపథ్యంలో కొనసాగించండి</string>
   <string name="rebuild_index_button">పునర్నిర్మించండి</string>
   <string name="creating_index_for">%s కోసం సూచికను సృష్టిస్తోంది</string>
+  <!--Progress texts of JSword jobs (installing and downloading documents)-->
+  <string name="installing_book">పత్రాన్ని ఇన్‌స్టాల్ చేస్తోంది: %s</string>
+  <string name="downloading_job">డౌన్‌లోడ్ చేస్తోంది: %s</string>
+  <string name="downloading_files">ఫైళ్లను డౌన్‌లోడ్ చేస్తోంది</string>
+  <string name="install_initializing">ప్రారంభిస్తోంది</string>
+  <string name="install_copying_config">కాన్ఫిగ్ ఫైల్‌ను కాపీ చేస్తోంది</string>
+  <string name="progress_done">పూర్తయింది</string>
   <!--X results in module Y-->
   <string name="search_with_results2">%2$sలో %1$s ఫలితాలు</string>
   <!--Tasks-->
@@ -304,6 +311,14 @@
   <string name="global_text_options_link">గ్లోబల్ వచన ఎంపికలు</string>
   <string name="global_text_options_link_summary">అన్ని వర్క్‌స్పేస్‌ల కోసం డిఫాల్ట్ వచన ప్రదర్శన సెట్టింగులు సవరించండి</string>
   <string name="text_options_inherited_workspace">కార్యస్థలం</string>
+  <!--Text options of a workspace: the current window keeps its own value of this setting, so a change here does not show in it-->
+  <string name="text_options_window_override_chip">ఈ విండోలో సొంత విలువ</string>
+  <!--Confirm dialog lead (opened by tapping the "own value in this window" chip); %s is the setting's name-->
+  <string name="text_options_window_override_confirm">ఈ విండోలో వర్క్‌స్పేస్ యొక్క “%s” ను ఉపయోగించాలా?</string>
+  <string name="text_options_window_override_confirm_detail">విండో యొక్క సొంత విలువ తొలగించబడుతుంది.</string>
+  <string name="text_options_window_override_note">ప్రస్తుత విండోకు దీని కోసం సొంత సెట్టింగ్ ఉంది, కాబట్టి ఇక్కడ చేసిన మార్పులు అందులో కనిపించవు.</string>
+  <!--Button: drop the current window's own value so it follows the workspace setting-->
+  <string name="text_options_use_in_window">ఈ విండోకు కూడా ఉపయోగించండి</string>
   <string name="text_options_inherited_global">సార్వత్రికం</string>
   <string name="prefs_font_and_colors_title">ఫాంట్ &amp; రంగులు</string>
   <string name="prefs_text_layout_title">వచన లేఔట్</string>
@@ -1427,6 +1442,7 @@ Google డ్రైవ్ ని ఉపయోగిస్తున్నప�
   <!--MyBible/MySword module support-->
   <string name="sqlite_cant_read">ఫైల్‌ని చదవలేరు</string>
   <string name="sqlite_invalid_file">%s: చెల్లని మాడ్యూల్ ఫైల్ లేదా ఫైల్ పేరు</string>
+  <string name="module_open_failed">మాడ్యూల్‌ను తెరవలేకపోయింది: %s</string>
   <string name="sqlite_cant_write">(ఫైల్‌ను ఓవర్‌రైట్ చేయడం) సాధ్యం కాదు</string>
   <string name="install_failed_reason">కింది కారణాల వల్ల మాడ్యూల్‌ని ఇన్‌స్టాల్ చేయడం విఫలమైంది: %s.</string>
   <string name="no_file_manager">ఫైల్‌ను ఎంచుకోవడానికి ఏ యాప్ కనుగొనబడలేదు. దయచేసి ఒక ఫైల్ మేనేజర్‌ను ఇన్‌స్టాల్ చేసి మళ్లీ ప్రయత్నించండి.</string>
@@ -2405,6 +2421,21 @@ Don\'t show this message again
   <string name="cloud_join_replace">భర్తీ చేసి సమకాలీకరించు</string>
   <string name="sign_in_failed_lead">సింక్ సేవకు సైన్ ఇన్ చేయలేకపోయాము.</string>
   <string name="sync_too_old_lead">%sను సింక్ చేయడానికి ఈ యాప్ చాలా పాతది.</string>
+  <string name="sync_patch_gap">%s సమకాలీకరణ నిలిపివేయబడింది: మరొక పరికరం నుండి మార్పులు సర్వర్‌లో లేవు. లేని మార్పులు వచ్చే వరకు లేదా మీరు వాటిని దాటవేసే వరకు మీ అన్ని పరికరాల నుండి వచ్చే మార్పులు నిలిపివేయబడతాయి; ఈ పరికరంలోని మీ మార్పులు ఇప్పటికీ అప్‌లోడ్ అవుతాయి. వాటిని దాటవేయడానికి, సమకాలీకరణ సెట్టింగ్‌లను తెరవండి.</string>
+  <string name="sync_upload_refused_report">%s లోని మీ మార్పులు వరుసగా అనేక సమకాలీకరణలలో అప్‌లోడ్ కాలేదు: సర్వర్ కొత్త ఫైల్‌ను తిరస్కరిస్తోంది. మీ ఇతర పరికరాల నుండి మార్పులు ఇప్పటికీ వస్తున్నాయి. దయచేసి ఈ సమస్యను డెవలపర్‌లకు నివేదించండి.</string>
+  <string name="sync_merge_patch_gap">%s ను విలీనం చేయలేకపోయింది: మరొక పరికరం నుండి మార్పులు సర్వర్‌లో లేవు. ఈ పరికరం డేటా మారలేదు మరియు దాని సమకాలీకరణ ఆఫ్‌లో ఉంది. లేని మార్పులు లేకుండా విలీనం చేయడానికి దాని సమకాలీకరణను మళ్లీ ఆన్ చేయండి, లేదా బదులుగా క్లౌడ్ డేటాను కాపీ చేయండి, ఇది ఈ పరికరం సొంత డేటాను భర్తీ చేస్తుంది.</string>
+  <string name="sync_merge_skip_gap_lead">లేని మార్పులను దాటవేసి %s ను విలీనం చేయాలా?</string>
+  <string name="sync_merge_skip_gap_detail">మరొక పరికరం నుండి మార్పులు సర్వర్‌లో లేవు. దాటవేసిన మార్పులు ఈ పరికరానికి ఎప్పటికీ రావు, వాటిపై ఆధారపడిన తదుపరి మార్పులు వదిలివేయబడవచ్చు. మీరు రద్దు చేస్తే, ఈ పరికరం డేటా మారకుండా ఉంటుంది మరియు దాని సమకాలీకరణ ఆఫ్‌లోనే ఉంటుంది; మీరు ఇప్పటికీ బదులుగా క్లౌడ్ డేటాను కాపీ చేయవచ్చు, ఇది ఈ పరికరం సొంత డేటాను భర్తీ చేస్తుంది.</string>
+  <string name="sync_merge_skip_gap">దాటవేసి విలీనం చేయండి</string>
+  <string name="sync_fetch_skip_gap_lead">%s లో మార్పులు లేవు. వాటిని దాటవేయాలా?</string>
+  <string name="sync_fetch_skip_gap_detail">క్లౌడ్ డేటా కాపీ చేయబడింది, కానీ మరొక పరికరం నుండి మార్పులు సర్వర్‌లో లేవు, కాబట్టి అవి వచ్చే వరకు మీ అన్ని పరికరాల నుండి కొత్త మార్పులు నిలిపివేయబడ్డాయి. దాటవేసిన మార్పులు ఈ పరికరానికి ఎప్పటికీ రావు, వాటిపై ఆధారపడిన తదుపరి మార్పులు వదిలివేయబడవచ్చు. మీరు వేచి ఉండి, తర్వాత సమకాలీకరణ సెట్టింగ్‌లలో వాటిని దాటవేయవచ్చు.</string>
+  <string name="sync_skip_gap_not_now">ఇప్పుడు కాదు</string>
+  <string name="sync_patch_gap_row_title">లేని మార్పులు: %s</string>
+  <string name="sync_patch_gap_row_summary">మరొక పరికరం నుండి మార్పులు సర్వర్‌లో లేవు, కాబట్టి మీ అన్ని పరికరాల నుండి వచ్చే మార్పులు నిలిపివేయబడ్డాయి. ఈ పరికరంలో లేని మార్పులను దాటవేయడానికి నొక్కండి.</string>
+  <string name="sync_skip_gap_lead">“%s” లో లేని మార్పులను దాటవేయాలా?</string>
+  <string name="sync_skip_gap_detail">ఆ పరికరం నుండి లేని మార్పులు ఈ పరికరానికి ఎప్పటికీ రావు, వాటిపై ఆధారపడిన తదుపరి మార్పులు వదిలివేయబడవచ్చు. ఇది ఈ పరికరానికి మాత్రమే వర్తిస్తుంది: మీ ఇతర పరికరాలు ప్రతిదీ తమ కోసం తామే నిర్ణయించుకోవాలి.</string>
+  <string name="sync_skip_gap_confirm">దాటవేయండి</string>
+  <string name="sync_skip_gap_changed">“%s” లో ఏదీ దాటవేయబడలేదు: లేని మార్పులు మీకు చూపినవి కావు, లేదా అన్నింటినీ జాబితా చేయడం సాధ్యం కాలేదు. ఇంకా మార్పులు లేకపోతే, వాటిని మళ్లీ నొక్కండి.</string>
   <string name="sync_too_old_detail">క్లౌడ్ డేటా ఈ యాప్ మద్దతిచ్చే దానికంటే కొత్త వెర్షన్‌ను ఉపయోగిస్తోంది. దాని సింక్ ప్రస్తుతానికి ఆఫ్ చేయబడింది; మళ్లీ ఆన్ చేయడానికి యాప్‌ను అప్‌డేట్ చేయండి.</string>
   <string name="backup_replace_lead">మీ %sను బ్యాకప్‌తో భర్తీ చేయాలా?</string>
   <string name="backup_replace_detail">ఈ పరికరంలో ఇప్పుడు ఉన్నది ఓవర్‌రైట్ చేయబడుతుంది మరియు తిరిగి పొందలేరు.</string>

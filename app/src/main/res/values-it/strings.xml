@@ -95,6 +95,13 @@
   <string name="do_in_background">Continua in sottofondo</string>
   <string name="rebuild_index_button">Ricostruisci</string>
   <string name="creating_index_for">Creazione indice per %s…</string>
+  <!--Progress texts of JSword jobs (installing and downloading documents)-->
+  <string name="installing_book">Installazione del documento: %s</string>
+  <string name="downloading_job">Scaricamento: %s</string>
+  <string name="downloading_files">Scaricamento dei file</string>
+  <string name="install_initializing">Inizializzazione</string>
+  <string name="install_copying_config">Copia del file di configurazione</string>
+  <string name="progress_done">Fatto</string>
   <!--X results in module Y-->
   <string name="search_with_results2">%1$s risultati in %2$s</string>
   <!--Tasks-->
@@ -305,6 +312,14 @@
   <string name="global_text_options_link">Opzioni di testo globali</string>
   <string name="global_text_options_link_summary">Modifica le impostazioni di visualizzazione testo predefinite per tutti gli spazi di lavoro</string>
   <string name="text_options_inherited_workspace">Spazio di lavoro</string>
+  <!--Text options of a workspace: the current window keeps its own value of this setting, so a change here does not show in it-->
+  <string name="text_options_window_override_chip">Valore proprio in questa finestra</string>
+  <!--Confirm dialog lead (opened by tapping the "own value in this window" chip); %s is the setting's name-->
+  <string name="text_options_window_override_confirm">Usare «%s» dello spazio di lavoro in questa finestra?</string>
+  <string name="text_options_window_override_confirm_detail">Il valore proprio della finestra viene rimosso.</string>
+  <string name="text_options_window_override_note">La finestra corrente ha un\'impostazione propria per questa opzione, quindi le modifiche fatte qui non vi compaiono.</string>
+  <!--Button: drop the current window's own value so it follows the workspace setting-->
+  <string name="text_options_use_in_window">Usa anche per questa finestra</string>
   <string name="text_options_inherited_global">Globale</string>
   <string name="prefs_font_and_colors_title">Carattere &amp; Colori</string>
   <string name="prefs_text_layout_title">Layout testo</string>
@@ -1415,6 +1430,7 @@ Quando questa funzione è attiva, puoi mostrare diverse finestre fisse nella vis
   <!--MyBible/MySword module support-->
   <string name="sqlite_cant_read">Impossibile leggere il file</string>
   <string name="sqlite_invalid_file">File o nome modulo non valido: %s</string>
+  <string name="module_open_failed">Impossibile aprire il modulo: %s</string>
   <string name="sqlite_cant_write">Impossibile (sovra)scrivere file</string>
   <string name="install_failed_reason">L\'installazione del modulo non è riuscita per il seguente motivo: %s.</string>
   <string name="no_file_manager">Nessuna app trovata per scegliere un file. Installa un file manager e riprova.</string>
@@ -2400,6 +2416,21 @@ Quando questa funzione è attiva, puoi mostrare diverse finestre fisse nella vis
   <string name="cloud_join_replace">Sostituisci e sincronizza</string>
   <string name="sign_in_failed_lead">Impossibile accedere al servizio di sincronizzazione.</string>
   <string name="sync_too_old_lead">Questa app è troppo vecchia per sincronizzare %s.</string>
+  <string name="sync_patch_gap">La sincronizzazione di %s è in pausa: sul server mancano modifiche di un altro dispositivo. Le modifiche in arrivo da tutti i tuoi dispositivi sono in pausa finché le modifiche mancanti non arrivano o le salti; le modifiche di questo dispositivo vengono comunque caricate. Per saltarle, apri le impostazioni di sincronizzazione.</string>
+  <string name="sync_upload_refused_report">Non è stato possibile caricare le tue modifiche a %s in diverse sincronizzazioni consecutive: il server rifiuta il nuovo file. Le modifiche degli altri dispositivi continuano ad arrivare. Segnala questo problema agli sviluppatori.</string>
+  <string name="sync_merge_patch_gap">Impossibile unire %s: sul server mancano modifiche di un altro dispositivo. I dati di questo dispositivo sono invariati e la sua sincronizzazione è disattivata. Riattiva la sincronizzazione per unire senza le modifiche mancanti, oppure copia invece i dati del cloud, che sostituiscono i dati propri di questo dispositivo.</string>
+  <string name="sync_merge_skip_gap_lead">Saltare le modifiche mancanti e unire %s?</string>
+  <string name="sync_merge_skip_gap_detail">Sul server mancano modifiche di un altro dispositivo. Le modifiche saltate non arriveranno mai su questo dispositivo e le modifiche successive che ne dipendono potrebbero essere scartate. Se annulli, i dati di questo dispositivo restano invariati e la sua sincronizzazione resta disattivata; puoi comunque copiare invece i dati del cloud, che sostituiscono i dati propri di questo dispositivo.</string>
+  <string name="sync_merge_skip_gap">Salta e unisci</string>
+  <string name="sync_fetch_skip_gap_lead">Mancano modifiche in %s. Saltarle?</string>
+  <string name="sync_fetch_skip_gap_detail">I dati del cloud sono stati copiati, ma sul server mancano modifiche di un altro dispositivo, quindi le modifiche più recenti di tutti i tuoi dispositivi sono in pausa finché non arrivano. Le modifiche saltate non arriveranno mai su questo dispositivo e le modifiche successive che ne dipendono potrebbero essere scartate. Puoi anche aspettare e saltarle più tardi nelle impostazioni di sincronizzazione.</string>
+  <string name="sync_skip_gap_not_now">Non ora</string>
+  <string name="sync_patch_gap_row_title">Modifiche mancanti: %s</string>
+  <string name="sync_patch_gap_row_summary">Sul server mancano modifiche di un altro dispositivo, quindi le modifiche in arrivo da tutti i tuoi dispositivi sono in pausa. Tocca per saltare le modifiche mancanti su questo dispositivo.</string>
+  <string name="sync_skip_gap_lead">Saltare le modifiche mancanti in «%s»?</string>
+  <string name="sync_skip_gap_detail">Le modifiche mancanti di quel dispositivo non arriveranno mai su questo dispositivo e le modifiche successive che ne dipendono potrebbero essere scartate. Questo riguarda solo questo dispositivo: ognuno degli altri tuoi dispositivi deve decidere per conto suo.</string>
+  <string name="sync_skip_gap_confirm">Salta</string>
+  <string name="sync_skip_gap_changed">Non è stato saltato nulla in «%s»: le modifiche mancanti non sono più quelle che ti sono state mostrate, oppure non è stato possibile elencarle tutte. Se mancano ancora modifiche, toccale di nuovo.</string>
   <string name="sync_too_old_detail">I dati nel cloud usano una versione più recente di quella supportata da questa app. La sincronizzazione è per ora disattivata; aggiorna l\'app per riattivarla.</string>
   <string name="backup_replace_lead">Sostituire i tuoi %s con il backup?</string>
   <string name="backup_replace_detail">Ciò che è ora su questo dispositivo viene sovrascritto e non può essere recuperato.</string>

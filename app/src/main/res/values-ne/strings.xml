@@ -95,6 +95,13 @@
   <string name="do_in_background">पृष्ठभूमिमा जारी राख्नुहोस्</string>
   <string name="rebuild_index_button">पुनर्निर्माण</string>
   <string name="creating_index_for">%s को लागि अनुक्रमणिका बनाउँदैछ…</string>
+  <!--Progress texts of JSword jobs (installing and downloading documents)-->
+  <string name="installing_book">पुस्तक स्थापना हुँदैछ: %s</string>
+  <string name="downloading_job">डाउनलोड हुँदैछ: %s</string>
+  <string name="downloading_files">फाइलहरू डाउनलोड हुँदैछन्</string>
+  <string name="install_initializing">सुरु हुँदैछ</string>
+  <string name="install_copying_config">कन्फिगरेसन फाइल प्रतिलिपि हुँदैछ</string>
+  <string name="progress_done">सम्पन्न</string>
   <!--X results in module Y-->
   <string name="search_with_results2">%2$s मा %1$s परिणामहरू</string>
   <!--Tasks-->
@@ -303,6 +310,14 @@
   <string name="global_text_options_link">विश्वव्यापी पाठ विकल्पहरू</string>
   <string name="global_text_options_link_summary">सबै कार्यक्षेत्रहरूको लागि पूर्वनिर्धारित पाठ प्रदर्शन सेटिङहरू सम्पादन गर्नुहोस्</string>
   <string name="text_options_inherited_workspace">कार्यक्षेत्र</string>
+  <!--Text options of a workspace: the current window keeps its own value of this setting, so a change here does not show in it-->
+  <string name="text_options_window_override_chip">यस विन्डोमा आफ्नै मान</string>
+  <!--Confirm dialog lead (opened by tapping the "own value in this window" chip); %s is the setting's name-->
+  <string name="text_options_window_override_confirm">कार्यक्षेत्रको “%s” यस विन्डोमा प्रयोग गर्ने?</string>
+  <string name="text_options_window_override_confirm_detail">विन्डोको आफ्नै मान हटाइनेछ।</string>
+  <string name="text_options_window_override_note">हालको विन्डोमा यसका लागि आफ्नै सेटिङ छ, त्यसैले यहाँ गरिएका परिवर्तनहरू त्यसमा देखिँदैनन्।</string>
+  <!--Button: drop the current window's own value so it follows the workspace setting-->
+  <string name="text_options_use_in_window">यो विन्डोका लागि पनि प्रयोग गर्नुहोस्</string>
   <string name="text_options_inherited_global">विश्वव्यापी</string>
   <string name="prefs_font_and_colors_title">फन्ट र रंगहरू</string>
   <string name="prefs_text_layout_title">पाठ लेआउट</string>
@@ -1332,6 +1347,7 @@
   <!--MyBible/MySword module support-->
   <string name="sqlite_cant_read">फाइल पढ्न सकिँदैन</string>
   <string name="sqlite_invalid_file">अवैध module फाइल वा फाइलनाम: %s</string>
+  <string name="module_open_failed">मोड्युल खोल्न सकिएन: %s</string>
   <string name="sqlite_cant_write">फाइल लेख्न (वा ओभरराइट गर्न) सकिँदैन</string>
   <string name="install_failed_reason">निम्न कारणले module स्थापना असफल भयो: %s।</string>
   <string name="no_file_manager">फाइल छनोट गर्नका लागि कुनै अनुप्रयोग फेला परेन। कृपया फाइल प्रबन्धक स्थापना गरी पुनः प्रयास गर्नुहोस्।</string>
@@ -2308,6 +2324,21 @@
   <string name="cloud_join_replace">बदल्नुहोस् र सिंक गर्नुहोस्</string>
   <string name="sign_in_failed_lead">सिङ्क सेवामा साइन इन गर्न सकिएन।</string>
   <string name="sync_too_old_lead">%s सिङ्क गर्न यो अनुप्रयोग धेरै पुरानो छ।</string>
+  <string name="sync_patch_gap">%s को समन्वय रोकिएको छ: अर्को उपकरणका परिवर्तनहरू सर्भरमा छैनन्। तपाईंका सबै उपकरणबाट आउने परिवर्तनहरू छुटेका परिवर्तनहरू नआउञ्जेल वा तपाईंले तिनलाई छोड्नुहुन्जेल रोकिएका छन्; यो उपकरणका तपाईंका परिवर्तनहरू अझै अपलोड हुन्छन्। तिनलाई छोड्न समन्वय सेटिङहरू खोल्नुहोस्।</string>
+  <string name="sync_upload_refused_report">%s मा तपाईंका परिवर्तनहरू लगातार धेरै समन्वयमा अपलोड हुन सकेनन्: सर्भरले नयाँ फाइल अस्वीकार गर्छ। तपाईंका अन्य उपकरणका परिवर्तनहरू अझै आइरहेका छन्। कृपया यो समस्या विकासकर्ताहरूलाई रिपोर्ट गर्नुहोस्।</string>
+  <string name="sync_merge_patch_gap">%s गाभ्न सकिएन: अर्को उपकरणका परिवर्तनहरू सर्भरमा छैनन्। यो उपकरणको डेटा अपरिवर्तित छ र यसको समन्वय बन्द छ। छुटेका परिवर्तनहरू बिना गाभ्न यसको समन्वय फेरि खोल्नुहोस्, वा बरु क्लाउडको डेटा प्रतिलिपि गर्नुहोस्, जसले यो उपकरणको आफ्नै डेटा प्रतिस्थापन गर्छ।</string>
+  <string name="sync_merge_skip_gap_lead">छुटेका परिवर्तनहरू छोडेर %s गाभ्ने?</string>
+  <string name="sync_merge_skip_gap_detail">अर्को उपकरणका परिवर्तनहरू सर्भरमा छैनन्। छोडिएका परिवर्तनहरू यो उपकरणमा कहिल्यै आउँदैनन्, र तिनमा निर्भर पछिका परिवर्तनहरू हटाइन सक्छन्। रद्द गर्नुभयो भने यो उपकरणको डेटा अपरिवर्तित रहन्छ र यसको समन्वय बन्द रहन्छ; तपाईं अझै क्लाउडको डेटा प्रतिलिपि गर्न सक्नुहुन्छ, जसले यो उपकरणको आफ्नै डेटा प्रतिस्थापन गर्छ।</string>
+  <string name="sync_merge_skip_gap">छोड्नुहोस् र गाभ्नुहोस्</string>
+  <string name="sync_fetch_skip_gap_lead">%s मा परिवर्तनहरू छुटेका छन्। तिनलाई छोड्ने?</string>
+  <string name="sync_fetch_skip_gap_detail">क्लाउडको डेटा प्रतिलिपि गरियो, तर अर्को उपकरणका परिवर्तनहरू सर्भरमा छैनन्, त्यसैले तपाईंका सबै उपकरणका नयाँ परिवर्तनहरू तिनी नआउञ्जेल रोकिएका छन्। छोडिएका परिवर्तनहरू यो उपकरणमा कहिल्यै आउँदैनन्, र तिनमा निर्भर पछिका परिवर्तनहरू हटाइन सक्छन्। तपाईं प्रतीक्षा पनि गर्न सक्नुहुन्छ र पछि समन्वय सेटिङहरूमा तिनलाई छोड्न सक्नुहुन्छ।</string>
+  <string name="sync_skip_gap_not_now">अहिले होइन</string>
+  <string name="sync_patch_gap_row_title">छुटेका परिवर्तनहरू: %s</string>
+  <string name="sync_patch_gap_row_summary">अर्को उपकरणका परिवर्तनहरू सर्भरमा छैनन्, त्यसैले तपाईंका सबै उपकरणबाट आउने परिवर्तनहरू रोकिएका छन्। यो उपकरणमा छुटेका परिवर्तनहरू छोड्न ट्याप गर्नुहोस्।</string>
+  <string name="sync_skip_gap_lead">“%s” मा छुटेका परिवर्तनहरू छोड्ने?</string>
+  <string name="sync_skip_gap_detail">त्यो उपकरणका छुटेका परिवर्तनहरू यो उपकरणमा कहिल्यै आउने छैनन्, र तिनमा निर्भर पछिका परिवर्तनहरू हटाइन सक्छन्। यसले यो उपकरणलाई मात्र असर गर्छ: तपाईंका अन्य प्रत्येक उपकरणले आफैँ निर्णय गर्नुपर्छ।</string>
+  <string name="sync_skip_gap_confirm">छोड्नुहोस्</string>
+  <string name="sync_skip_gap_changed">“%s” मा केही छोडिएन: छुटेका परिवर्तनहरू अब तपाईंलाई देखाइएकै छैनन्, वा सबै सूचीबद्ध गर्न सकिएन। परिवर्तनहरू अझै छुटेका छन् भने तिनमा फेरि ट्याप गर्नुहोस्।</string>
   <string name="sync_too_old_detail">क्लाउड डेटाले यो अनुप्रयोगले समर्थन गर्ने भन्दा नयाँ संस्करण प्रयोग गर्छ। यसको सिङ्क अहिलेका लागि बन्द गरिएको छ; फेरि चालु गर्न अनुप्रयोग अद्यावधिक गर्नुहोस्।</string>
   <string name="backup_replace_lead">तपाईंको %s लाई ब्याकअपले बदल्ने?</string>
   <string name="backup_replace_detail">यो उपकरणमा अहिले भएको कुरा ओभरराइट हुन्छ र पुनःप्राप्त गर्न सकिँदैन।</string>

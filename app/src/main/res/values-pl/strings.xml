@@ -95,6 +95,13 @@
   <string name="do_in_background">Kontynuuj w tle</string>
   <string name="rebuild_index_button">Utwórz ponownie</string>
   <string name="creating_index_for">Indeksowanie: %s…</string>
+  <!--Progress texts of JSword jobs (installing and downloading documents)-->
+  <string name="installing_book">Instalowanie książki: %s</string>
+  <string name="downloading_job">Pobieranie: %s</string>
+  <string name="downloading_files">Pobieranie plików</string>
+  <string name="install_initializing">Inicjowanie</string>
+  <string name="install_copying_config">Kopiowanie pliku konfiguracji</string>
+  <string name="progress_done">Gotowe</string>
   <!--X results in module Y-->
   <string name="search_with_results2">%1$s wyników w %2$s</string>
   <!--Tasks-->
@@ -307,6 +314,14 @@
   <string name="global_text_options_link">Globalne opcje tekstu</string>
   <string name="global_text_options_link_summary">Edytuj domyślne ustawienia wyświetlania tekstu dla wszystkich obszarów roboczych</string>
   <string name="text_options_inherited_workspace">Obszar roboczy</string>
+  <!--Text options of a workspace: the current window keeps its own value of this setting, so a change here does not show in it-->
+  <string name="text_options_window_override_chip">Własna wartość w tym oknie</string>
+  <!--Confirm dialog lead (opened by tapping the "own value in this window" chip); %s is the setting's name-->
+  <string name="text_options_window_override_confirm">Użyć w tym oknie wartości „%s” z obszaru roboczego?</string>
+  <string name="text_options_window_override_confirm_detail">Własna wartość okna zostanie usunięta.</string>
+  <string name="text_options_window_override_note">Bieżące okno ma własne ustawienie w tym zakresie, więc zmiany wprowadzone tutaj nie są w nim widoczne.</string>
+  <!--Button: drop the current window's own value so it follows the workspace setting-->
+  <string name="text_options_use_in_window">Użyj także w tym oknie</string>
   <string name="text_options_inherited_global">Globalne</string>
   <string name="prefs_font_and_colors_title">Czcionka &amp; Kolory</string>
   <string name="prefs_text_layout_title">Układ tekstu</string>
@@ -1384,6 +1399,7 @@ Podczas korzystania z Dysku Google, aplikacja %s otrzymuje uprawnienie na dostę
   <!--MyBible/MySword module support-->
   <string name="sqlite_cant_read">Nie można wczytać pliku</string>
   <string name="sqlite_invalid_file">Nieprawidłowy plik modułu lub nazwa pliku: %s</string>
+  <string name="module_open_failed">Nie można otworzyć modułu: %s</string>
   <string name="sqlite_cant_write">Nie można zapisać pliku</string>
   <string name="install_failed_reason">Instalacja modułu nie powiodła się z następującego powodu: %s.</string>
   <string name="no_file_manager">Nie znaleziono aplikacji do wyboru pliku. Zainstaluj menedżera plików i spróbuj ponownie.</string>
@@ -2375,6 +2391,21 @@ Nie wyświetlaj tego ponownie</string>
   <string name="cloud_join_replace">Zastąp i synchronizuj</string>
   <string name="sign_in_failed_lead">Nie udało się zalogować do usługi synchronizacji.</string>
   <string name="sync_too_old_lead">Ta aplikacja jest zbyt stara, aby synchronizować dane: %s.</string>
+  <string name="sync_patch_gap">Synchronizacja %s jest wstrzymana: na serwerze brakuje zmian z innego urządzenia. Zmiany przychodzące ze wszystkich Twoich urządzeń są wstrzymane do czasu nadejścia brakujących zmian lub ich pominięcia; Twoje zmiany na tym urządzeniu są nadal przesyłane. Aby je pominąć, otwórz ustawienia synchronizacji.</string>
+  <string name="sync_upload_refused_report">Nie udało się przesłać Twoich zmian w %s podczas kilku kolejnych synchronizacji: serwer odrzuca nowy plik. Zmiany z Twoich pozostałych urządzeń nadal docierają. Zgłoś ten problem twórcom aplikacji.</string>
+  <string name="sync_merge_patch_gap">Nie udało się scalić %s: na serwerze brakuje zmian z innego urządzenia. Dane tego urządzenia pozostały bez zmian, a jego synchronizacja jest wyłączona. Włącz ją ponownie, aby scalić bez brakujących zmian, albo skopiuj zamiast tego dane z chmury, co zastąpi dane tego urządzenia.</string>
+  <string name="sync_merge_skip_gap_lead">Pominąć brakujące zmiany i scalić %s?</string>
+  <string name="sync_merge_skip_gap_detail">Na serwerze brakuje zmian z innego urządzenia. Pominięte zmiany nigdy nie dotrą na to urządzenie, a późniejsze zmiany, które od nich zależą, mogą zostać odrzucone. Jeśli anulujesz, dane tego urządzenia pozostaną bez zmian, a jego synchronizacja będzie wyłączona; nadal możesz zamiast tego skopiować dane z chmury, co zastąpi dane tego urządzenia.</string>
+  <string name="sync_merge_skip_gap">Pomiń i scal</string>
+  <string name="sync_fetch_skip_gap_lead">W %s brakuje zmian. Pominąć je?</string>
+  <string name="sync_fetch_skip_gap_detail">Dane z chmury zostały skopiowane, ale na serwerze brakuje zmian z innego urządzenia, więc nowsze zmiany ze wszystkich Twoich urządzeń są wstrzymane do czasu ich nadejścia. Pominięte zmiany nigdy nie dotrą na to urządzenie, a późniejsze zmiany, które od nich zależą, mogą zostać odrzucone. Możesz też poczekać i pominąć je później w ustawieniach synchronizacji.</string>
+  <string name="sync_skip_gap_not_now">Nie teraz</string>
+  <string name="sync_patch_gap_row_title">Brakujące zmiany: %s</string>
+  <string name="sync_patch_gap_row_summary">Na serwerze brakuje zmian z innego urządzenia, więc zmiany przychodzące ze wszystkich Twoich urządzeń są wstrzymane. Dotknij, aby pominąć brakujące zmiany na tym urządzeniu.</string>
+  <string name="sync_skip_gap_lead">Pominąć brakujące zmiany w „%s”?</string>
+  <string name="sync_skip_gap_detail">Brakujące zmiany z tego urządzenia nigdy nie dotrą na to urządzenie, a późniejsze zmiany, które od nich zależą, mogą zostać odrzucone. Dotyczy to tylko tego urządzenia: każde z Twoich pozostałych urządzeń musi zdecydować samo.</string>
+  <string name="sync_skip_gap_confirm">Pomiń</string>
+  <string name="sync_skip_gap_changed">Nic nie zostało pominięte w „%s”: brakujące zmiany nie są już tymi, które Ci pokazano, lub nie wszystkie dało się wyświetlić. Jeśli nadal brakuje zmian, dotknij ich ponownie.</string>
   <string name="sync_too_old_detail">Dane w chmurze używają nowszej wersji, niż obsługuje ta aplikacja. Synchronizacja tych danych jest na razie wyłączona; zaktualizuj aplikację, aby włączyć ją ponownie.</string>
   <string name="backup_replace_lead">Zastąpić dane (%s) kopią zapasową?</string>
   <string name="backup_replace_detail">To, co jest teraz na tym urządzeniu, zostanie nadpisane i nie będzie można tego odzyskać.</string>

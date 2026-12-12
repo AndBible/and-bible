@@ -95,6 +95,13 @@
   <string name="do_in_background">Continuă în ascuns</string>
   <string name="rebuild_index_button">Refă</string>
   <string name="creating_index_for">Se creează indexul pentru %s…</string>
+  <!--Progress texts of JSword jobs (installing and downloading documents)-->
+  <string name="installing_book">Se instalează documentul: %s</string>
+  <string name="downloading_job">Se descarcă: %s</string>
+  <string name="downloading_files">Se descarcă fișierele</string>
+  <string name="install_initializing">Se inițializează</string>
+  <string name="install_copying_config">Se copiază fișierul de configurare</string>
+  <string name="progress_done">Gata</string>
   <!--X results in module Y-->
   <string name="search_with_results2">%1$s rezultate în %2$s</string>
   <!--Tasks-->
@@ -307,6 +314,14 @@
   <string name="global_text_options_link">Opțiuni globale de text</string>
   <string name="global_text_options_link_summary">Modifică reglările prestabilite de afișare a textului pentru toate spațiile de studiu</string>
   <string name="text_options_inherited_workspace">Spațiu de studiu</string>
+  <!--Text options of a workspace: the current window keeps its own value of this setting, so a change here does not show in it-->
+  <string name="text_options_window_override_chip">Valoare proprie în această fereastră</string>
+  <!--Confirm dialog lead (opened by tapping the "own value in this window" chip); %s is the setting's name-->
+  <string name="text_options_window_override_confirm">Folosești „%s” din spațiul de studiu în această fereastră?</string>
+  <string name="text_options_window_override_confirm_detail">Valoarea proprie a ferestrei este eliminată.</string>
+  <string name="text_options_window_override_note">Fereastra curentă are propria setare pentru aceasta, așa că modificările făcute aici nu se văd în ea.</string>
+  <!--Button: drop the current window's own value so it follows the workspace setting-->
+  <string name="text_options_use_in_window">Folosește și pentru această fereastră</string>
   <string name="text_options_inherited_global">Global</string>
   <string name="prefs_font_and_colors_title">Litere și Culori</string>
   <string name="prefs_text_layout_title">Aspect text</string>
@@ -1460,6 +1475,7 @@
   <!--MyBible/MySword module support-->
   <string name="sqlite_cant_read">Nu se poate citi fișierul</string>
   <string name="sqlite_invalid_file">Fișier sau nume de fișier incorect: %s</string>
+  <string name="module_open_failed">Modulul nu poate fi deschis: %s</string>
   <string name="sqlite_cant_write">Nu se poate (supra)scrie fișierul</string>
   <string name="install_failed_reason">Instalarea modulului a eșuat din următorul motiv: %s.</string>
   <string name="no_file_manager">Nu a fost găsită nicio aplicație pentru alegerea unui fișier. Te rugăm să instalezi un manager de fișiere și să încerci din nou.</string>
@@ -2445,6 +2461,21 @@
   <string name="cloud_join_replace">Înlocuiește și sincronizează</string>
   <string name="sign_in_failed_lead">Autentificarea la serviciul de sincronizare nu a reușit.</string>
   <string name="sync_too_old_lead">Această aplicație este prea veche pentru a sincroniza %s.</string>
+  <string name="sync_patch_gap">Sincronizarea pentru %s este în pauză: pe server lipsesc modificări de la un alt dispozitiv. Modificările primite de la toate dispozitivele tale sunt în pauză până sosesc modificările lipsă sau până le omiți; modificările de pe acest dispozitiv se încarcă în continuare. Pentru a le omite, deschide setările de sincronizare.</string>
+  <string name="sync_upload_refused_report">Modificările tale la %s nu au putut fi încărcate în mai multe sincronizări la rând: serverul refuză fișierul nou. Modificările de la celelalte dispozitive continuă să sosească. Te rugăm să raportezi această problemă dezvoltatorilor.</string>
+  <string name="sync_merge_patch_gap">%s nu a putut fi îmbinat: pe server lipsesc modificări de la un alt dispozitiv. Datele acestui dispozitiv sunt neschimbate, iar sincronizarea lui este oprită. Pornește din nou sincronizarea pentru a îmbina fără modificările lipsă sau copiază în schimb datele din cloud, care le înlocuiesc pe cele proprii ale acestui dispozitiv.</string>
+  <string name="sync_merge_skip_gap_lead">Omiți modificările lipsă și îmbini %s?</string>
+  <string name="sync_merge_skip_gap_detail">Pe server lipsesc modificări de la un alt dispozitiv. Modificările omise nu vor ajunge niciodată pe acest dispozitiv, iar modificările ulterioare care depind de ele pot fi ignorate. Dacă renunți, datele acestui dispozitiv rămân neschimbate, iar sincronizarea lui rămâne oprită; poți totuși să copiezi în schimb datele din cloud, care le înlocuiesc pe cele proprii ale acestui dispozitiv.</string>
+  <string name="sync_merge_skip_gap">Omite și îmbină</string>
+  <string name="sync_fetch_skip_gap_lead">Lipsesc modificări în %s. Le omiți?</string>
+  <string name="sync_fetch_skip_gap_detail">Datele din cloud au fost copiate, dar pe server lipsesc modificări de la un alt dispozitiv, așa că modificările mai noi de la toate dispozitivele tale sunt în pauză până sosesc. Modificările omise nu vor ajunge niciodată pe acest dispozitiv, iar modificările ulterioare care depind de ele pot fi ignorate. Poți și să aștepți și să le omiți mai târziu, în setările de sincronizare.</string>
+  <string name="sync_skip_gap_not_now">Nu acum</string>
+  <string name="sync_patch_gap_row_title">Modificări lipsă: %s</string>
+  <string name="sync_patch_gap_row_summary">Pe server lipsesc modificări de la un alt dispozitiv, așa că modificările primite de la toate dispozitivele tale sunt în pauză. Atinge pentru a omite modificările lipsă pe acest dispozitiv.</string>
+  <string name="sync_skip_gap_lead">Omiți modificările lipsă din „%s”?</string>
+  <string name="sync_skip_gap_detail">Modificările lipsă de la acel dispozitiv nu vor ajunge niciodată pe acest dispozitiv, iar modificările ulterioare care depind de ele pot fi ignorate. Aceasta afectează doar acest dispozitiv: fiecare dintre celelalte dispozitive trebuie să decidă singur.</string>
+  <string name="sync_skip_gap_confirm">Omite</string>
+  <string name="sync_skip_gap_changed">Nu s-a omis nimic în „%s”: modificările lipsă nu mai sunt cele care ți-au fost afișate sau nu au putut fi listate toate. Dacă mai lipsesc modificări, atinge-le din nou.</string>
   <string name="sync_too_old_detail">Datele din cloud folosesc o versiune mai nouă decât cea acceptată de această aplicație. Sincronizarea lor este oprită deocamdată; actualizează aplicația ca să o pornești din nou.</string>
   <string name="backup_replace_lead">Înlocuiești %s cu copia de rezervă?</string>
   <string name="backup_replace_detail">Ce este acum pe acest dispozitiv este suprascris și nu poate fi recuperat.</string>

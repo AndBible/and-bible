@@ -95,6 +95,13 @@
   <string name="do_in_background">背景中繼續</string>
   <string name="rebuild_index_button">重建</string>
   <string name="creating_index_for">正在為 %s 建立索引…</string>
+  <!--Progress texts of JSword jobs (installing and downloading documents)-->
+  <string name="installing_book">正在安裝文件：%s</string>
+  <string name="downloading_job">正在下載：%s</string>
+  <string name="downloading_files">正在下載檔案</string>
+  <string name="install_initializing">正在初始化</string>
+  <string name="install_copying_config">正在複製設定檔</string>
+  <string name="progress_done">完成</string>
   <!--X results in module Y-->
   <string name="search_with_results2">在 %2$s 中找到 %1$s 個結果</string>
   <!--Tasks-->
@@ -301,6 +308,14 @@
   <string name="global_text_options_link">全域文字選項</string>
   <string name="global_text_options_link_summary">編輯所有工作區的預設文字顯示設定</string>
   <string name="text_options_inherited_workspace">工作區</string>
+  <!--Text options of a workspace: the current window keeps its own value of this setting, so a change here does not show in it-->
+  <string name="text_options_window_override_chip">此視窗使用自己的值</string>
+  <!--Confirm dialog lead (opened by tapping the "own value in this window" chip); %s is the setting's name-->
+  <string name="text_options_window_override_confirm">在此視窗中使用工作區的「%s」？</string>
+  <string name="text_options_window_override_confirm_detail">將移除此視窗自己的值。</string>
+  <string name="text_options_window_override_note">目前視窗對此項目有自己的設定，因此在此所做的變更不會顯示在該視窗中。</string>
+  <!--Button: drop the current window's own value so it follows the workspace setting-->
+  <string name="text_options_use_in_window">也用於此視窗</string>
   <string name="text_options_inherited_global">全域</string>
   <string name="prefs_font_and_colors_title">字型與色彩</string>
   <string name="prefs_text_layout_title">文字排版</string>
@@ -1427,6 +1442,7 @@ http://www.heartlight.org 准予使用
   <!--MyBible/MySword module support-->
   <string name="sqlite_cant_read">無法讀取文件</string>
   <string name="sqlite_invalid_file">無效的模組檔案或檔案名稱：%s</string>
+  <string name="module_open_failed">無法開啟文件：%s</string>
   <string name="sqlite_cant_write">無法寫入文件</string>
   <string name="install_failed_reason">無法安裝模組。原因：%s</string>
   <string name="no_file_manager">找不到可用於選擇檔案的應用程式。請安裝檔案管理員後再試一次。</string>
@@ -2398,6 +2414,21 @@ http://www.heartlight.org 准予使用
   <string name="cloud_join_replace">取代並同步</string>
   <string name="sign_in_failed_lead">無法登入同步服務。</string>
   <string name="sync_too_old_lead">此應用程式版本過舊，無法同步%s。</string>
+  <string name="sync_patch_gap">%s 的同步已暫停：伺服器上缺少來自其他裝置的變更。在缺少的變更送達或您略過它們之前，來自您所有裝置的傳入變更都會暫停；此裝置上的變更仍會繼續上傳。若要略過，請開啟同步設定。</string>
+  <string name="sync_upload_refused_report">您對 %s 的變更在連續多次同步中都無法上傳：伺服器拒絕了新檔案。來自其他裝置的變更仍會送達。請將此問題回報給開發人員。</string>
+  <string name="sync_merge_patch_gap">無法合併 %s：伺服器上缺少來自其他裝置的變更。此裝置的資料未變動，且其同步已關閉。您可以重新開啟其同步，在不含缺少變更的情況下合併，或改為複製雲端的資料（這會取代此裝置本身的資料）。</string>
+  <string name="sync_merge_skip_gap_lead">要略過缺少的變更並合併 %s 嗎？</string>
+  <string name="sync_merge_skip_gap_detail">伺服器上缺少來自其他裝置的變更。略過的變更永遠不會送達此裝置，且之後依賴它們的變更可能會被捨棄。若您取消，此裝置的資料會維持不變且其同步會保持關閉；您仍可改為複製雲端的資料，這會取代此裝置本身的資料。</string>
+  <string name="sync_merge_skip_gap">略過並合併</string>
+  <string name="sync_fetch_skip_gap_lead">%s 中缺少變更。要略過嗎？</string>
+  <string name="sync_fetch_skip_gap_detail">已複製雲端的資料，但伺服器上缺少來自其他裝置的變更，因此來自您所有裝置的較新變更都已暫停，直到缺少的變更送達為止。略過的變更永遠不會送達此裝置，且之後依賴它們的變更可能會被捨棄。您也可以先等待，稍後再到同步設定中略過。</string>
+  <string name="sync_skip_gap_not_now">暫不</string>
+  <string name="sync_patch_gap_row_title">缺少的變更：%s</string>
+  <string name="sync_patch_gap_row_summary">伺服器上缺少來自其他裝置的變更，因此來自您所有裝置的傳入變更都已暫停。輕觸即可在此裝置上略過缺少的變更。</string>
+  <string name="sync_skip_gap_lead">要略過「%s」中缺少的變更嗎？</string>
+  <string name="sync_skip_gap_detail">來自該裝置的缺少變更永遠不會送達此裝置，且之後依賴它們的變更可能會被捨棄。這只會影響此裝置：您的其他裝置必須各自決定。</string>
+  <string name="sync_skip_gap_confirm">略過</string>
+  <string name="sync_skip_gap_changed">「%s」中未略過任何變更：缺少的變更已不是您先前看到的那些，或無法全部列出。若仍有變更缺少，請再次輕觸它們。</string>
   <string name="sync_too_old_detail">雲端資料使用的版本比此應用程式支援的更新。其同步功能暫時已關閉；請更新應用程式以重新開啟。</string>
   <string name="backup_replace_lead">以備份取代您的%s？</string>
   <string name="backup_replace_detail">此裝置上現有的內容會被覆寫，且無法回復。</string>

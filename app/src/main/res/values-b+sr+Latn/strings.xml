@@ -95,6 +95,13 @@
   <string name="do_in_background">Nastavi u pozadini</string>
   <string name="rebuild_index_button">Ponovo izgradi</string>
   <string name="creating_index_for">Kreiranje indeksa za %s…</string>
+  <!--Progress texts of JSword jobs (installing and downloading documents)-->
+  <string name="installing_book">Instaliranje knjige: %s</string>
+  <string name="downloading_job">Preuzimanje: %s</string>
+  <string name="downloading_files">Preuzimanje datoteka</string>
+  <string name="install_initializing">Pokretanje</string>
+  <string name="install_copying_config">Kopiranje konfiguracione datoteke</string>
+  <string name="progress_done">Gotovo</string>
   <!--X results in module Y-->
   <string name="search_with_results2">%1$s rezultata u %2$s</string>
   <!--Tasks-->
@@ -307,6 +314,14 @@
   <string name="global_text_options_link">Globalne opcije teksta</string>
   <string name="global_text_options_link_summary">Uređivanje podrazumevanih podešavanja prikaza teksta za sve radne površi</string>
   <string name="text_options_inherited_workspace">Radna površ</string>
+  <!--Text options of a workspace: the current window keeps its own value of this setting, so a change here does not show in it-->
+  <string name="text_options_window_override_chip">Sopstvena vrednost u ovom prozoru</string>
+  <!--Confirm dialog lead (opened by tapping the "own value in this window" chip); %s is the setting's name-->
+  <string name="text_options_window_override_confirm">Koristiti vrednost radne površi „%s“ u ovom prozoru?</string>
+  <string name="text_options_window_override_confirm_detail">Sopstvena vrednost prozora biće uklonjena.</string>
+  <string name="text_options_window_override_note">Trenutni prozor ima sopstveno podešavanje za ovo, pa se promene napravljene ovde u njemu ne vide.</string>
+  <!--Button: drop the current window's own value so it follows the workspace setting-->
+  <string name="text_options_use_in_window">Koristi i za ovaj prozor</string>
   <string name="text_options_inherited_global">Globalno</string>
   <string name="prefs_font_and_colors_title">Fontovi i boje</string>
   <string name="prefs_text_layout_title">Raspored teksta</string>
@@ -1435,6 +1450,7 @@ Kada koristite Google Drive, %s dat je pristup samo fajlovima aplikacije, ne li�
   <!--MyBible/MySword module support-->
   <string name="sqlite_cant_read">Fajl se ne može učitati</string>
   <string name="sqlite_invalid_file">Neispravan modul fajla ili naziv fajla: %s</string>
+  <string name="module_open_failed">Nije moguće otvoriti modul: %s</string>
   <string name="sqlite_cant_write">Ne možete (pre)praviti fajl</string>
   <string name="install_failed_reason">Instalacija modula bezuspeđna usled sledećih razloga: %s.</string>
   <string name="no_file_manager">Nije pronađena nijedna aplikacija za izbor datoteke. Instalirajte upravljač datotekama i pokušajte ponovo.</string>
@@ -2419,6 +2435,21 @@ Nemojte više prikazivati ovu poruku ponovo</string>
   <string name="cloud_join_replace">Zameni i sinhronizuj</string>
   <string name="sign_in_failed_lead">Prijava na uslugu sinhronizacije nije uspela.</string>
   <string name="sync_too_old_lead">Ova aplikacija je prestara za sinhronizaciju: %s.</string>
+  <string name="sync_patch_gap">Sinhronizacija za %s je pauzirana: na serveru nedostaju promene sa drugog uređaja. Dolazne promene sa svih vaših uređaja pauzirane su dok nedostajuće promene ne stignu ili ih ne preskočite; vaše promene na ovom uređaju i dalje se otpremaju. Da biste ih preskočili, otvorite podešavanja sinhronizacije.</string>
+  <string name="sync_upload_refused_report">Vaše promene za %s nije bilo moguće otpremiti u nekoliko uzastopnih sinhronizacija: server odbija novu datoteku. Promene sa vaših drugih uređaja i dalje stižu. Prijavite ovaj problem programerima.</string>
+  <string name="sync_merge_patch_gap">%s nije moguće spojiti: na serveru nedostaju promene sa drugog uređaja. Podaci na ovom uređaju nisu promenjeni, a njegova sinhronizacija je isključena. Ponovo uključite sinhronizaciju da biste spojili bez nedostajućih promena ili umesto toga kopirajte podatke iz oblaka, čime se zamenjuju sopstveni podaci ovog uređaja.</string>
+  <string name="sync_merge_skip_gap_lead">Preskočiti nedostajuće promene i spojiti %s?</string>
+  <string name="sync_merge_skip_gap_detail">Na serveru nedostaju promene sa drugog uređaja. Preskočene promene nikada neće stići na ovaj uređaj, a kasnije promene koje zavise od njih mogu biti odbačene. Ako otkažete, podaci na ovom uređaju ostaju nepromenjeni, a njegova sinhronizacija je isključena; i dalje možete umesto toga kopirati podatke iz oblaka, čime se zamenjuju sopstveni podaci ovog uređaja.</string>
+  <string name="sync_merge_skip_gap">Preskoči i spoji</string>
+  <string name="sync_fetch_skip_gap_lead">U %s nedostaju promene. Preskočiti ih?</string>
+  <string name="sync_fetch_skip_gap_detail">Podaci iz oblaka su kopirani, ali na serveru nedostaju promene sa drugog uređaja, pa su novije promene sa svih vaših uređaja pauzirane dok ne stignu. Preskočene promene nikada neće stići na ovaj uređaj, a kasnije promene koje zavise od njih mogu biti odbačene. Možete i sačekati pa ih kasnije preskočiti u podešavanjima sinhronizacije.</string>
+  <string name="sync_skip_gap_not_now">Ne sada</string>
+  <string name="sync_patch_gap_row_title">Nedostajuće promene: %s</string>
+  <string name="sync_patch_gap_row_summary">Na serveru nedostaju promene sa drugog uređaja, pa su dolazne promene sa svih vaših uređaja pauzirane. Dodirnite da biste preskočili nedostajuće promene na ovom uređaju.</string>
+  <string name="sync_skip_gap_lead">Preskočiti nedostajuće promene u „%s“?</string>
+  <string name="sync_skip_gap_detail">Nedostajuće promene sa tog uređaja nikada neće stići na ovaj uređaj, a kasnije promene koje zavise od njih mogu biti odbačene. Ovo se odnosi samo na ovaj uređaj: svaki od vaših drugih uređaja mora odlučiti za sebe.</string>
+  <string name="sync_skip_gap_confirm">Preskoči</string>
+  <string name="sync_skip_gap_changed">U „%s“ ništa nije preskočeno: nedostajuće promene više nisu one koje su vam prikazane ili nisu mogle sve biti navedene. Ako promene i dalje nedostaju, dodirnite ih ponovo.</string>
   <string name="sync_too_old_detail">Podaci u oblaku koriste noviju verziju od one koju ova aplikacija podržava. Sinhronizacija za njih je za sada isključena; ažurirajte aplikaciju da biste je ponovo uključili.</string>
   <string name="backup_replace_lead">Zameniti vaše: %s rezervnom kopijom?</string>
   <string name="backup_replace_detail">Ono što je sada na ovom uređaju se prepisuje i ne može se povratiti.</string>

@@ -95,6 +95,13 @@
   <string name="do_in_background">Arka planda devam et</string>
   <string name="rebuild_index_button">Yeniden oluştur</string>
   <string name="creating_index_for">%s için dizin yeniden oluşturuluyor…</string>
+  <!--Progress texts of JSword jobs (installing and downloading documents)-->
+  <string name="installing_book">Kitap yükleniyor: %s</string>
+  <string name="downloading_job">İndiriliyor: %s</string>
+  <string name="downloading_files">Dosyalar indiriliyor</string>
+  <string name="install_initializing">Başlatılıyor</string>
+  <string name="install_copying_config">Yapılandırma dosyası kopyalanıyor</string>
+  <string name="progress_done">Bitti</string>
   <!--X results in module Y-->
   <string name="search_with_results2">%2$s içinde %1$s sonuç</string>
   <!--Tasks-->
@@ -305,6 +312,14 @@
   <string name="global_text_options_link">Genel metin seçenekleri</string>
   <string name="global_text_options_link_summary">Tüm çalışma alanları için varsayılan metin görüntüleme ayarlarını düzenle</string>
   <string name="text_options_inherited_workspace">Çalışma alanı</string>
+  <!--Text options of a workspace: the current window keeps its own value of this setting, so a change here does not show in it-->
+  <string name="text_options_window_override_chip">Bu pencerede kendi değeri var</string>
+  <!--Confirm dialog lead (opened by tapping the "own value in this window" chip); %s is the setting's name-->
+  <string name="text_options_window_override_confirm">Çalışma alanının “%s” değeri bu pencerede kullanılsın mı?</string>
+  <string name="text_options_window_override_confirm_detail">Pencerenin kendi değeri kaldırılır.</string>
+  <string name="text_options_window_override_note">Geçerli pencerenin bunun için kendi ayarı var, bu yüzden burada yapılan değişiklikler onda görünmez.</string>
+  <!--Button: drop the current window's own value so it follows the workspace setting-->
+  <string name="text_options_use_in_window">Bu pencerede de kullan</string>
   <string name="text_options_inherited_global">Genel</string>
   <string name="prefs_font_and_colors_title">Yazı Tipi ve Renkler</string>
   <string name="prefs_text_layout_title">Metin Düzeni</string>
@@ -1456,6 +1471,7 @@
   <!--MyBible/MySword module support-->
   <string name="sqlite_cant_read">Dosya okunamıyor</string>
   <string name="sqlite_invalid_file">Geçersiz modül dosyası veya dosya adı: %s</string>
+  <string name="module_open_failed">Modül açılamıyor: %s</string>
   <string name="sqlite_cant_write">Dosya (üzerine) yazılamıyor</string>
   <string name="install_failed_reason">Modülün yüklenmesi aşağıdaki nedenden dolayı başarısız oldu: %s.</string>
   <string name="no_file_manager">Dosya seçmek için bir uygulama bulunamadı. Lütfen bir dosya yöneticisi yükleyip tekrar deneyin.</string>
@@ -2434,6 +2450,21 @@
   <string name="cloud_join_replace">Değiştir ve eşitle</string>
   <string name="sign_in_failed_lead">Eşitleme hizmetinde oturum açılamadı.</string>
   <string name="sync_too_old_lead">Bu uygulama %s verilerini eşitlemek için çok eski.</string>
+  <string name="sync_patch_gap">%s senkronizasyonu duraklatıldı: sunucuda başka bir cihazdan gelen değişiklikler eksik. Tüm cihazlarınızdan gelen değişiklikler, eksikler gelene veya siz onları atlayana kadar duraklatılır; bu cihazdaki değişiklikleriniz yüklenmeye devam eder. Atlamak için senkronizasyon ayarlarını açın.</string>
+  <string name="sync_upload_refused_report">%s için yaptığınız değişiklikler art arda birkaç senkronizasyonda yüklenemedi: sunucu yeni dosyayı reddediyor. Diğer cihazlarınızdan gelen değişiklikler yine de ulaşıyor. Lütfen bu sorunu geliştiricilere bildirin.</string>
+  <string name="sync_merge_patch_gap">%s birleştirilemedi: sunucuda başka bir cihazdan gelen değişiklikler eksik. Bu cihazın verileri değişmedi ve senkronizasyonu kapalı. Eksik değişiklikler olmadan birleştirmek için senkronizasyonunu yeniden açın ya da bunun yerine bulut verilerini kopyalayın; bu, bu cihazın kendi verilerinin yerine geçer.</string>
+  <string name="sync_merge_skip_gap_lead">Eksik değişiklikler atlanıp %s birleştirilsin mi?</string>
+  <string name="sync_merge_skip_gap_detail">Sunucuda başka bir cihazdan gelen değişiklikler eksik. Atlanan değişiklikler bu cihaza hiç ulaşmaz ve bunlara bağlı sonraki değişiklikler atılabilir. İptal ederseniz bu cihazın verileri değişmeden kalır ve senkronizasyonu kapalı olur; yine de bunun yerine bulut verilerini kopyalayabilirsiniz, bu da bu cihazın kendi verilerinin yerine geçer.</string>
+  <string name="sync_merge_skip_gap">Atla ve birleştir</string>
+  <string name="sync_fetch_skip_gap_lead">%s içinde değişiklikler eksik. Atlansın mı?</string>
+  <string name="sync_fetch_skip_gap_detail">Bulut verileri kopyalandı, ancak sunucuda başka bir cihazdan gelen değişiklikler eksik; bu yüzden tüm cihazlarınızdaki daha yeni değişiklikler, eksikler gelene kadar duraklatıldı. Atlanan değişiklikler bu cihaza hiç ulaşmaz ve bunlara bağlı sonraki değişiklikler atılabilir. Ayrıca bekleyip bunları daha sonra senkronizasyon ayarlarından atlayabilirsiniz.</string>
+  <string name="sync_skip_gap_not_now">Şimdi değil</string>
+  <string name="sync_patch_gap_row_title">Eksik değişiklikler: %s</string>
+  <string name="sync_patch_gap_row_summary">Sunucuda başka bir cihazdan gelen değişiklikler eksik, bu yüzden tüm cihazlarınızdan gelen değişiklikler duraklatıldı. Bu cihazda eksik değişiklikleri atlamak için dokunun.</string>
+  <string name="sync_skip_gap_lead">“%s” içindeki eksik değişiklikler atlansın mı?</string>
+  <string name="sync_skip_gap_detail">O cihazdan gelen eksik değişiklikler bu cihaza hiç ulaşmaz ve bunlara bağlı sonraki değişiklikler atılabilir. Bu yalnızca bu cihazı etkiler: diğer cihazlarınızın her biri kendi kararını vermelidir.</string>
+  <string name="sync_skip_gap_confirm">Atla</string>
+  <string name="sync_skip_gap_changed">“%s” içinde hiçbir şey atlanmadı: eksik değişiklikler artık size gösterilenler değil ya da hepsi listelenemedi. Hâlâ eksik değişiklik varsa tekrar dokunun.</string>
   <string name="sync_too_old_detail">Bulut verileri, bu uygulamanın desteklediğinden daha yeni bir sürüm kullanıyor. Bunun eşitlemesi şimdilik kapalı; yeniden açmak için uygulamayı güncelleyin.</string>
   <string name="backup_replace_lead">%s verileriniz yedekle değiştirilsin mi?</string>
   <string name="backup_replace_detail">Bu cihazdaki mevcut veriler üzerine yazılır ve kurtarılamaz.</string>

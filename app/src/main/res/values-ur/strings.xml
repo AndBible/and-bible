@@ -95,6 +95,13 @@
   <string name="do_in_background">پس منظر میں جاری رکھیں</string>
   <string name="rebuild_index_button">دوبارہ بنائیں</string>
   <string name="creating_index_for">%s کے لیے انڈیکس بنایا جا رہا ہے…</string>
+  <!--Progress texts of JSword jobs (installing and downloading documents)-->
+  <string name="installing_book">کتاب انسٹال ہو رہی ہے: %s</string>
+  <string name="downloading_job">ڈاؤنلوڈ ہو رہا ہے: %s</string>
+  <string name="downloading_files">فائلیں ڈاؤنلوڈ ہو رہی ہیں</string>
+  <string name="install_initializing">ابتدا کی جا رہی ہے</string>
+  <string name="install_copying_config">ترتیبی فائل کاپی ہو رہی ہے</string>
+  <string name="progress_done">مکمل</string>
   <!--X results in module Y-->
   <string name="search_with_results2">%2$s میں %1$s نتائج</string>
   <!--Tasks-->
@@ -303,6 +310,14 @@
   <string name="global_text_options_link">عالمی متن کے اختیارات</string>
   <string name="global_text_options_link_summary">تمام ورک اسپیسز کے لیے ڈیفالٹ متن ڈسپلے ترتیبات ترمیم کریں</string>
   <string name="text_options_inherited_workspace">ورک اسپیس</string>
+  <!--Text options of a workspace: the current window keeps its own value of this setting, so a change here does not show in it-->
+  <string name="text_options_window_override_chip">اس ونڈو میں اپنی قدر</string>
+  <!--Confirm dialog lead (opened by tapping the "own value in this window" chip); %s is the setting's name-->
+  <string name="text_options_window_override_confirm">اس ونڈو میں ورک اسپیس کی “%s” استعمال کریں؟</string>
+  <string name="text_options_window_override_confirm_detail">ونڈو کی اپنی قدر ہٹا دی جائے گی۔</string>
+  <string name="text_options_window_override_note">موجودہ ونڈو کی اس کے لیے اپنی ترتیب ہے، اس لیے یہاں کی گئی تبدیلیاں اس میں نظر نہیں آتیں۔</string>
+  <!--Button: drop the current window's own value so it follows the workspace setting-->
+  <string name="text_options_use_in_window">اس ونڈو کے لیے بھی استعمال کریں</string>
   <string name="text_options_inherited_global">عمومی</string>
   <string name="prefs_font_and_colors_title">فونٹ اور رنگ</string>
   <string name="prefs_text_layout_title">متن لے آؤٹ</string>
@@ -1332,6 +1347,7 @@
   <!--MyBible/MySword module support-->
   <string name="sqlite_cant_read">فائل نہیں پڑھ سکتے</string>
   <string name="sqlite_invalid_file">غلط ماڈیول فائل یا فائل نام: %s</string>
+  <string name="module_open_failed">ماڈیول کھولا نہیں جا سکا: %s</string>
   <string name="sqlite_cant_write">فائل لکھ/اوور رائٹ نہیں کر سکتے</string>
   <string name="install_failed_reason">ماڈیول انسٹال مندرجہ ذیل وجہ سے ناکام ہوئی: %s۔</string>
   <string name="no_file_manager">فائل منتخب کرنے کے لیے کوئی ایپ نہیں ملی۔ براہ کرم فائل مینیجر انسٹال کریں اور دوبارہ کوشش کریں۔</string>
@@ -2308,6 +2324,21 @@
   <string name="cloud_join_replace">تبدیل کریں اور سنک کریں</string>
   <string name="sign_in_failed_lead">سنک سروس میں سائن ان نہیں ہو سکا۔</string>
   <string name="sync_too_old_lead">یہ ایپ %s کو سنک کرنے کے لیے بہت پرانی ہے۔</string>
+  <string name="sync_patch_gap">%s کی سنک روک دی گئی ہے: سرور پر دوسرے ڈیوائس کی تبدیلیاں غائب ہیں۔ آپ کے تمام ڈیوائسز سے آنے والی تبدیلیاں اس وقت تک رکی رہیں گی جب تک غائب تبدیلیاں پہنچ نہ جائیں یا آپ انہیں چھوڑ نہ دیں؛ اس ڈیوائس پر آپ کی تبدیلیاں اب بھی اپ لوڈ ہوتی ہیں۔ انہیں چھوڑنے کے لیے سنک کی ترتیبات کھولیں۔</string>
+  <string name="sync_upload_refused_report">%s میں آپ کی تبدیلیاں لگاتار کئی سنک میں اپ لوڈ نہیں ہو سکیں: سرور نئی فائل قبول نہیں کر رہا۔ آپ کے دوسرے ڈیوائسز کی تبدیلیاں اب بھی آ رہی ہیں۔ براہ کرم اس مسئلے کی اطلاع ڈیولپرز کو دیں۔</string>
+  <string name="sync_merge_patch_gap">%s کو ضم نہیں کیا جا سکا: سرور پر دوسرے ڈیوائس کی تبدیلیاں غائب ہیں۔ اس ڈیوائس کا ڈیٹا بدلا نہیں ہے اور اس کی سنک بند ہے۔ غائب تبدیلیوں کے بغیر ضم کرنے کے لیے اس کی سنک دوبارہ آن کریں، یا اس کے بجائے کلاؤڈ کا ڈیٹا کاپی کریں، جو اس ڈیوائس کے اپنے ڈیٹا کو بدل دے گا۔</string>
+  <string name="sync_merge_skip_gap_lead">غائب تبدیلیاں چھوڑ کر %s کو ضم کریں؟</string>
+  <string name="sync_merge_skip_gap_detail">سرور پر دوسرے ڈیوائس کی تبدیلیاں غائب ہیں۔ چھوڑی گئی تبدیلیاں اس ڈیوائس پر کبھی نہیں پہنچیں گی، اور ان پر منحصر بعد کی تبدیلیاں رد ہو سکتی ہیں۔ اگر آپ منسوخ کریں تو اس ڈیوائس کا ڈیٹا نہیں بدلے گا اور اس کی سنک بند رہے گی؛ آپ اس کے بجائے کلاؤڈ کا ڈیٹا کاپی کر سکتے ہیں، جو اس ڈیوائس کے اپنے ڈیٹا کو بدل دے گا۔</string>
+  <string name="sync_merge_skip_gap">چھوڑیں اور ضم کریں</string>
+  <string name="sync_fetch_skip_gap_lead">%s میں تبدیلیاں غائب ہیں۔ انہیں چھوڑ دیں؟</string>
+  <string name="sync_fetch_skip_gap_detail">کلاؤڈ کا ڈیٹا کاپی ہو گیا، لیکن سرور پر دوسرے ڈیوائس کی تبدیلیاں غائب ہیں، اس لیے آپ کے تمام ڈیوائسز کی نئی تبدیلیاں ان کے پہنچنے تک رکی ہوئی ہیں۔ چھوڑی گئی تبدیلیاں اس ڈیوائس پر کبھی نہیں پہنچیں گی، اور ان پر منحصر بعد کی تبدیلیاں رد ہو سکتی ہیں۔ آپ انتظار بھی کر سکتے ہیں اور بعد میں سنک کی ترتیبات میں انہیں چھوڑ سکتے ہیں۔</string>
+  <string name="sync_skip_gap_not_now">ابھی نہیں</string>
+  <string name="sync_patch_gap_row_title">غائب تبدیلیاں: %s</string>
+  <string name="sync_patch_gap_row_summary">سرور پر دوسرے ڈیوائس کی تبدیلیاں غائب ہیں، اس لیے آپ کے تمام ڈیوائسز سے آنے والی تبدیلیاں رکی ہوئی ہیں۔ اس ڈیوائس پر غائب تبدیلیاں چھوڑنے کے لیے تھپتھپائیں۔</string>
+  <string name="sync_skip_gap_lead">“%s” میں غائب تبدیلیاں چھوڑ دیں؟</string>
+  <string name="sync_skip_gap_detail">اس ڈیوائس کی غائب تبدیلیاں اس ڈیوائس پر کبھی نہیں پہنچیں گی، اور ان پر منحصر بعد کی تبدیلیاں رد ہو سکتی ہیں۔ یہ صرف اس ڈیوائس پر اثر انداز ہوتا ہے: آپ کے باقی ہر ڈیوائس کو خود فیصلہ کرنا ہوگا۔</string>
+  <string name="sync_skip_gap_confirm">چھوڑیں</string>
+  <string name="sync_skip_gap_changed">“%s” میں کچھ نہیں چھوڑا گیا: غائب تبدیلیاں اب وہ نہیں رہیں جو آپ کو دکھائی گئی تھیں، یا سب کی فہرست نہیں بن سکی۔ اگر تبدیلیاں اب بھی غائب ہیں تو انہیں دوبارہ تھپتھپائیں۔</string>
   <string name="sync_too_old_detail">کلاؤڈ ڈیٹا اس ایپ کے معاون ورژن سے نیا ورژن استعمال کرتا ہے۔ اس کا سنک فی الحال بند کر دیا گیا ہے؛ اسے دوبارہ چالو کرنے کے لیے ایپ اپ ڈیٹ کریں۔</string>
   <string name="backup_replace_lead">اپنے %s کو بیک اپ سے بدل دیں؟</string>
   <string name="backup_replace_detail">اس ڈیوائس پر جو کچھ ابھی موجود ہے وہ اوور رائٹ ہو جائے گا اور بحال نہیں کیا جا سکے گا۔</string>

@@ -95,6 +95,13 @@
   <string name="do_in_background">Настави у позадини</string>
   <string name="rebuild_index_button">Поново изгради</string>
   <string name="creating_index_for">Креирање индекса за %s…</string>
+  <!--Progress texts of JSword jobs (installing and downloading documents)-->
+  <string name="installing_book">Уградња документа: %s</string>
+  <string name="downloading_job">Преузимање: %s</string>
+  <string name="downloading_files">Преузимање фајлова</string>
+  <string name="install_initializing">Покретање</string>
+  <string name="install_copying_config">Копирање конфигурационог фајла</string>
+  <string name="progress_done">Готово</string>
   <!--X results in module Y-->
   <string name="search_with_results2">%1$s резултата у %2$s</string>
   <!--Tasks-->
@@ -307,6 +314,14 @@
   <string name="global_text_options_link">Глобалне опције текста</string>
   <string name="global_text_options_link_summary">Уреди подразумевана подешавања приказа текста за све радне површи</string>
   <string name="text_options_inherited_workspace">Радна површ</string>
+  <!--Text options of a workspace: the current window keeps its own value of this setting, so a change here does not show in it-->
+  <string name="text_options_window_override_chip">Сопствена вредност у овом прозору</string>
+  <!--Confirm dialog lead (opened by tapping the "own value in this window" chip); %s is the setting's name-->
+  <string name="text_options_window_override_confirm">Користити „%s“ радне површи у овом прозору?</string>
+  <string name="text_options_window_override_confirm_detail">Сопствена вредност прозора се уклања.</string>
+  <string name="text_options_window_override_note">Тренутни прозор има сопствену поставку за ово, па се промене направљене овде не виде у њему.</string>
+  <!--Button: drop the current window's own value so it follows the workspace setting-->
+  <string name="text_options_use_in_window">Користи и за овај прозор</string>
   <string name="text_options_inherited_global">Глобално</string>
   <string name="prefs_font_and_colors_title">Слова и боје</string>
   <string name="prefs_text_layout_title">Распоред текста</string>
@@ -1436,6 +1451,7 @@
   <!--MyBible/MySword module support-->
   <string name="sqlite_cant_read">Фајл се не може учитати</string>
   <string name="sqlite_invalid_file">Неисправан модул фајла или назив фајла: %s</string>
+  <string name="module_open_failed">Није могуће отворити модул: %s</string>
   <string name="sqlite_cant_write">Не можете (пре)правити фајл</string>
   <string name="install_failed_reason">Инсталација модула безуспешна услед следећих разлога: %s.</string>
   <string name="no_file_manager">Није пронађена ниједна апликација за избор датотеке. Инсталирајте менаџер датотека и покушајте поново.</string>
@@ -2420,6 +2436,21 @@
   <string name="cloud_join_replace">Замени и синхронизуј</string>
   <string name="sign_in_failed_lead">Пријава на сервис за синхронизацију није успела.</string>
   <string name="sync_too_old_lead">Ова апликација је превише стара за синхронизацију: %s.</string>
+  <string name="sync_patch_gap">Синхронизација за %s је паузирана: на серверу недостају промене са другог уређаја. Долазне промене са свих ваших уређаја су паузиране док не стигну недостајуће промене или док их не прескочите; промене са овог уређаја се и даље отпремају. Да бисте их прескочили, отворите подешавања синхронизације.</string>
+  <string name="sync_upload_refused_report">Ваше промене у %s није било могуће отпремити у неколико узастопних синхронизација: сервер одбија нови фајл. Промене са ваших осталих уређаја и даље стижу. Пријавите овај проблем програмерима.</string>
+  <string name="sync_merge_patch_gap">%s није могло бити спојено: на серверу недостају промене са другог уређаја. Подаци овог уређаја су непромењени, а његова синхронизација је искључена. Поново укључите његову синхронизацију да бисте спојили без недостајућих промена или уместо тога копирајте податке из облака, који замењују сопствене податке овог уређаја.</string>
+  <string name="sync_merge_skip_gap_lead">Прескочити недостајуће промене и спојити %s?</string>
+  <string name="sync_merge_skip_gap_detail">На серверу недостају промене са другог уређаја. Прескочене промене никада неће стићи на овај уређај, а касније промене које зависе од њих могу бити одбачене. Ако откажете, подаци овог уређаја остају непромењени, а његова синхронизација остаје искључена; и даље можете уместо тога копирати податке из облака, који замењују сопствене податке овог уређаја.</string>
+  <string name="sync_merge_skip_gap">Прескочи и споји</string>
+  <string name="sync_fetch_skip_gap_lead">У %s недостају промене. Прескочити их?</string>
+  <string name="sync_fetch_skip_gap_detail">Подаци из облака су копирани, али на серверу недостају промене са другог уређаја, па су новије промене са свих ваших уређаја паузиране док не стигну. Прескочене промене никада неће стићи на овај уређај, а касније промене које зависе од њих могу бити одбачене. Можете и да сачекате и прескочите их касније у подешавањима синхронизације.</string>
+  <string name="sync_skip_gap_not_now">Не сада</string>
+  <string name="sync_patch_gap_row_title">Недостајуће промене: %s</string>
+  <string name="sync_patch_gap_row_summary">На серверу недостају промене са другог уређаја, па су долазне промене са свих ваших уређаја паузиране. Додирните да бисте прескочили недостајуће промене на овом уређају.</string>
+  <string name="sync_skip_gap_lead">Прескочити недостајуће промене у „%s“?</string>
+  <string name="sync_skip_gap_detail">Недостајуће промене са тог уређаја никада неће стићи на овај уређај, а касније промене које зависе од њих могу бити одбачене. Ово утиче само на овај уређај: сваки ваш други уређај мора да одлучи за себе.</string>
+  <string name="sync_skip_gap_confirm">Прескочи</string>
+  <string name="sync_skip_gap_changed">У „%s“ ништа није прескочено: недостајуће промене више нису оне које су вам приказане или није било могуће навести све. Ако промене и даље недостају, додирните их поново.</string>
   <string name="sync_too_old_detail">Подаци у облаку користе новију верзију него што ова апликација подржава. Синхронизација за њих је засад искључена; ажурирајте апликацију да бисте је поново укључили.</string>
   <string name="backup_replace_lead">Заменити ваше: %s резервном копијом?</string>
   <string name="backup_replace_detail">Оно што је сада на овом уређају биће преписано и не може се повратити.</string>
