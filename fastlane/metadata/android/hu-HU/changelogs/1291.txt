@@ -1,0 +1,8 @@
+AndBible 6.0: bibliatanulmányozás telefonon, táblagépen és számítógépen.
+
+• Megújult, minden platformon azonos felület
+• Könyvjelzők, jegyzetek, StudyPadek és olvasási tervek szinkronja az eszközök között
+• Keresés a címsorból; az eredmények a szöveg fölött nyílnak meg
+• Kezdőképernyő-widgetek: napi igevers és Felolvasás
+• Kereshető beállítások és tevékenységlista
+• Új oktatóvideók és útmutató

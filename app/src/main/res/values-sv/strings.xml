@@ -1432,6 +1432,7 @@ vänligen rapportera problemen till dem som underhåller texten
   <string name="adapters_webdav">WebDAV</string>
   <string name="sync_server_url_hint">Adressen till din server, t.ex. https://cloud.example.com (https:// läggs till om du utelämnar det)</string>
   <string name="webdav_server_url_hint">Adress till WebDAV-mappen, t.ex. https://nas.local/dav/ eller https://cloud.example.com/remote.php/dav/files/USERNAME/</string>
+  <string name="sync_server_url_missing">Serveradressen saknas. Ange adressen till din synkroniseringsserver.</string>
   <string name="webdav_https_required">Synkronisering kräver en säker https://-adress.</string>
   <string name="sync_waiting_for_pass">Väntar på att den pågående synkroniseringen ska bli klar…</string>
   <string name="sync_pending_on">Kommer att slås på</string>
@@ -1564,6 +1565,7 @@ vänligen rapportera problemen till dem som underhåller texten
   <string name="llm_parse_error_no_choices">Inga val i OpenAI-svar</string>
   <string name="llm_parse_error_openai">Det gick inte att tolka OpenAI-svar: %1$s</string>
   <string name="llm_parse_error_anthropic">Det gick inte att tolka Anthropic-svar: %1$s</string>
+  <string name="llm_error_empty_response">Modellen returnerade ett tomt svar.</string>
   <string name="llm_error_unknown">Okänt fel</string>
   <string name="llm_error_max_iterations">Maximalt antal iterationer (%1$d) uppnått utan slutförande</string>
   <string name="agent_max_iterations_title">Max iterationer för AI</string>

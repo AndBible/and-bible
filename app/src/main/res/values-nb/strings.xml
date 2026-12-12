@@ -1346,6 +1346,7 @@ Courtesy of Wholesome Words, http://www.wholesomewords.org/, permission granted
   <string name="adapters_webdav">WebDAV</string>
   <string name="sync_server_url_hint">Adressen til serveren din, f.eks. https://cloud.example.com (https:// legges til hvis du utelater det)</string>
   <string name="webdav_server_url_hint">Adressen til WebDAV-mappen, f.eks. https://nas.local/dav/ eller https://cloud.example.com/remote.php/dav/files/USERNAME/</string>
+  <string name="sync_server_url_missing">Serveradressen mangler. Skriv inn adressen til synkroniseringsserveren din.</string>
   <string name="webdav_https_required">Synkronisering krever en sikker https://-adresse.</string>
   <string name="sync_waiting_for_pass">Venter på at den pågående synkroniseringen blir ferdig…</string>
   <string name="sync_pending_on">Blir slått på</string>
@@ -1476,6 +1477,7 @@ Courtesy of Wholesome Words, http://www.wholesomewords.org/, permission granted
   <string name="llm_parse_error_no_choices">Ingen valg i OpenAI-svar</string>
   <string name="llm_parse_error_openai">Kunne ikke analysere OpenAI-svar: %1$s</string>
   <string name="llm_parse_error_anthropic">Kunne ikke analysere Anthropic-svar: %1$s</string>
+  <string name="llm_error_empty_response">Modellen returnerte et tomt svar.</string>
   <string name="llm_error_unknown">Ukjent feil</string>
   <string name="llm_error_max_iterations">Maksimalt antall iterasjoner (%1$d) nådd uten fullføring</string>
   <string name="agent_max_iterations_title">Maks agentiterasjoner</string>

@@ -1406,6 +1406,7 @@ http://www.heartlight.org 准予使用
   <string name="adapters_webdav">WebDAV</string>
   <string name="sync_server_url_hint">您的伺服器位址，例如 https://cloud.example.com（若省略 https:// 會自動加上）</string>
   <string name="webdav_server_url_hint">WebDAV 資料夾的位址，例如 https://nas.local/dav/ 或 https://cloud.example.com/remote.php/dav/files/USERNAME/</string>
+  <string name="sync_server_url_missing">缺少伺服器位址。請輸入您的同步伺服器位址。</string>
   <string name="webdav_https_required">同步需要安全的 https:// 位址。</string>
   <string name="sync_waiting_for_pass">正在等待目前的同步完成…</string>
   <string name="sync_pending_on">將會開啟</string>
@@ -1537,6 +1538,7 @@ http://www.heartlight.org 准予使用
   <string name="llm_parse_error_no_choices">OpenAI回應中沒有候選項</string>
   <string name="llm_parse_error_openai">解析OpenAI回應失敗：%1$s</string>
   <string name="llm_parse_error_anthropic">解析Anthropic回應失敗：%1$s</string>
+  <string name="llm_error_empty_response">模型傳回了空白回應。</string>
   <string name="llm_error_unknown">未知錯誤</string>
   <string name="llm_error_max_iterations">已達最大迭代次數（%1$d），未能完成</string>
   <string name="agent_max_iterations_title">最大代理迭代次數</string>

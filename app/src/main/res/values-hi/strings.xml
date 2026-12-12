@@ -1402,6 +1402,7 @@ Wholesome Words के सौजन्य से, http://www.wholesomewords.org/
   <string name="adapters_webdav">WebDAV</string>
   <string name="sync_server_url_hint">आपके सर्वर का पता, जैसे https://cloud.example.com (छोड़ने पर https:// अपने आप जोड़ दिया जाता है)</string>
   <string name="webdav_server_url_hint">WebDAV फ़ोल्डर का पता, जैसे https://nas.local/dav/ या https://cloud.example.com/remote.php/dav/files/USERNAME/</string>
+  <string name="sync_server_url_missing">सर्वर का पता नहीं दिया गया है। अपने सिंक सर्वर का पता दर्ज करें।</string>
   <string name="webdav_https_required">सिंक के लिए सुरक्षित https:// पता आवश्यक है।</string>
   <string name="sync_waiting_for_pass">वर्तमान सिंक्रनाइज़ेशन पूरा होने की प्रतीक्षा है…</string>
   <string name="sync_pending_on">चालू किया जाएगा</string>
@@ -1532,6 +1533,7 @@ Wholesome Words के सौजन्य से, http://www.wholesomewords.org/
   <string name="llm_parse_error_no_choices">OpenAI प्रतिक्रिया में कोई choices नहीं</string>
   <string name="llm_parse_error_openai">OpenAI प्रतिक्रिया पार्स करने में विफल: %1$s</string>
   <string name="llm_parse_error_anthropic">Anthropic प्रतिक्रिया पार्स करने में विफल: %1$s</string>
+  <string name="llm_error_empty_response">मॉडल ने खाली उत्तर लौटाया।</string>
   <string name="llm_error_unknown">अज्ञात त्रुटि</string>
   <string name="llm_error_max_iterations">बिना पूर्ण हुए अधिकतम पुनरावृत्तियां (%1$d) पहुँच गईं</string>
   <string name="agent_max_iterations_title">अधिकतम एजेंट पुनरावृत्तियां</string>

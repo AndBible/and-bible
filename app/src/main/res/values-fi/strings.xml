@@ -1344,6 +1344,7 @@ Voit laittaa ikkunoiden kiinnityksen päälle ylävalikosta (valikko joka merkit
   <string name="adapters_webdav">WebDAV</string>
   <string name="sync_server_url_hint">Palvelimesi osoite, esim. https://cloud.example.com (https:// lisätään, jos jätät sen pois)</string>
   <string name="webdav_server_url_hint">WebDAV-kansion osoite, esim. https://nas.local/dav/ tai https://cloud.example.com/remote.php/dav/files/USERNAME/</string>
+  <string name="sync_server_url_missing">Palvelimen osoite puuttuu. Anna synkronointipalvelimesi osoite.</string>
   <string name="webdav_https_required">Synkronointi vaatii suojatun https://-osoitteen.</string>
   <string name="sync_waiting_for_pass">Odotetaan nykyisen synkronoinnin valmistumista…</string>
   <string name="sync_pending_on">Otetaan käyttöön</string>
@@ -1474,6 +1475,7 @@ Voit laittaa ikkunoiden kiinnityksen päälle ylävalikosta (valikko joka merkit
   <string name="llm_parse_error_no_choices">OpenAI-vastauksessa ei ole vaihtoehtoja</string>
   <string name="llm_parse_error_openai">OpenAI-vastauksen jäsennys epäonnistui: %1$s</string>
   <string name="llm_parse_error_anthropic">Anthropic-vastauksen jäsennys epäonnistui: %1$s</string>
+  <string name="llm_error_empty_response">Malli palautti tyhjän vastauksen.</string>
   <string name="llm_error_unknown">Tuntematon virhe</string>
   <string name="llm_error_max_iterations">Enimmäisiteraatiot (%1$d) saavutettu ilman valmistumista</string>
   <string name="agent_max_iterations_title">Agentin iteraatioiden enimmäismäärä</string>

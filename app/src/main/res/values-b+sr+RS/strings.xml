@@ -1413,6 +1413,7 @@
   <string name="adapters_webdav">WebDAV</string>
   <string name="sync_server_url_hint">Адреса вашег сервера, нпр. https://cloud.example.com (https:// се додаје ако га изоставите)</string>
   <string name="webdav_server_url_hint">Адреса WebDAV фасцикле, нпр. https://nas.local/dav/ или https://cloud.example.com/remote.php/dav/files/USERNAME/</string>
+  <string name="sync_server_url_missing">Адреса сервера недостаје. Унесите адресу вашег сервера за синхронизацију.</string>
   <string name="webdav_https_required">Синхронизација захтева безбедну https:// адресу.</string>
   <string name="sync_waiting_for_pass">Чека се да се текућа синхронизација заврши…</string>
   <string name="sync_pending_on">Биће укључено</string>
@@ -1545,6 +1546,7 @@
   <string name="llm_parse_error_no_choices">Нема избора у OpenAI одговору</string>
   <string name="llm_parse_error_openai">Грешка при обради OpenAI одговора: %1$s</string>
   <string name="llm_parse_error_anthropic">Грешка при обради Anthropic одговора: %1$s</string>
+  <string name="llm_error_empty_response">Модел је вратио празан одговор.</string>
   <string name="llm_error_unknown">Непозната грешка</string>
   <string name="llm_error_max_iterations">Достигнут максималан број итерација (%1$d) без завршетка</string>
   <string name="agent_max_iterations_title">Максималан број итерација агента</string>

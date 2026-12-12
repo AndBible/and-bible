@@ -1437,6 +1437,7 @@
   <string name="adapters_webdav">WebDAV</string>
   <string name="sync_server_url_hint">Adresa serverului tău, de ex. https://cloud.example.com (https:// se adaugă dacă îl omiți)</string>
   <string name="webdav_server_url_hint">Adresa dosarului WebDAV, de exemplu https://nas.local/dav/ sau https://cloud.example.com/remote.php/dav/files/USERNAME/</string>
+  <string name="sync_server_url_missing">Lipsește adresa serverului. Introdu adresa serverului tău de sincronizare.</string>
   <string name="webdav_https_required">Sincronizarea necesită o adresă securizată https://.</string>
   <string name="sync_waiting_for_pass">Se așteaptă încheierea sincronizării curente…</string>
   <string name="sync_pending_on">Va fi activată</string>
@@ -1570,6 +1571,7 @@
   <string name="llm_parse_error_no_choices">Nicio opțiune în răspunsul OpenAI</string>
   <string name="llm_parse_error_openai">Eroare la procesarea răspunsului OpenAI: %1$s</string>
   <string name="llm_parse_error_anthropic">Eroare la procesarea răspunsului Anthropic: %1$s</string>
+  <string name="llm_error_empty_response">Modelul a returnat un răspuns gol.</string>
   <string name="llm_error_unknown">Eroare necunoscută</string>
   <string name="llm_error_max_iterations">Numărul maxim de iterații (%1$d) atins fără finalizare</string>
   <string name="agent_max_iterations_title">Număr maxim de iterații agent</string>

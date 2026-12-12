@@ -1,7 +1,7 @@
 <!-- if beta -->
 # Release 6.0 (beta) {#release-6-0}
 
-Public beta since **7 November 2026**. Release date of the final version: **to be announced**.
+Public beta since **7 November 2026**. Release date of the final version: **19 December 2026**.
 
 !!! note "Public beta"
     AndBible 6.0 is in public beta: it is ready for everyday use, but expect some rough edges.
@@ -9,16 +9,12 @@ Public beta since **7 November 2026**. Release date of the final version: **to b
 <!-- else -->
 # Release 6.0 {#release-6-0}
 
-Release Date: **to be announced**
+Release Date: **19 December 2026**
 <!-- end -->
 
 AndBible 6.0 is one app for six kinds of device: Android phones and tablets, iPhone, iPad, Mac,
 Windows and Linux. It has a new interface, written once and shared by all of them. Your Bible
 text, bookmarks, notes and StudyPads work the same way everywhere.
-
-<!-- if stable -->
-*This page is a draft and is not final.*
-<!-- end -->
 
 ## Where to get it
 
@@ -70,3 +66,19 @@ See [Platform differences](../platform_differences.md).
     and installs from the Microsoft Store, as an MSI, `.deb` or AppImage. See [Windows and Linux](../desktop.md).
 
 Many more bug fixes, features and improvements.
+
+## Upgrading on iPhone, iPad and Mac
+
+AndBible 6.0 replaces the earlier iOS app in place, so your Bible modules, bookmarks, notes, StudyPads, workspaces and
+settings come with you. Two things differ from the previous app.
+
+- **Sync moves from CloudKit to iCloud Drive.** Data stored in CloudKit is **not migrated**. If iCloud sync was on, the
+    first start shows a one-time notice: turn sync on again in Settings → Sync. The device keeps what it had;
+    changes from your other devices arrive once sync is set up again. Before updating, let your devices finish
+    syncing, or make a backup, so that no change is left only in CloudKit. To free the old iCloud data afterwards, use
+    Settings → your name → iCloud → Manage Storage → AndBible. See [Cloud synchronization](../cloud_sync.md).
+- **Some features of the previous app are not available yet:**
+    [Cmd keyboard shortcuts](https://github.com/AndBible/and-bible/issues/3989),
+    [links that open the Bible in AndBible and multiple windows on iPad](https://github.com/AndBible/and-bible/issues/3990),
+    and [verified installation of MySword, MyBible and e-Sword modules](https://github.com/AndBible/and-bible/issues/3991).
+    They are planned for later updates.

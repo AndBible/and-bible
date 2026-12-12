@@ -1422,6 +1422,7 @@ lahko.
   <string name="adapters_webdav">WebDAV</string>
   <string name="sync_server_url_hint">Naslov vašega strežnika, npr. https://cloud.example.com (https:// se doda, če ga izpustite)</string>
   <string name="webdav_server_url_hint">Naslov mape WebDAV, npr. https://nas.local/dav/ ali https://cloud.example.com/remote.php/dav/files/USERNAME/</string>
+  <string name="sync_server_url_missing">Naslov strežnika manjka. Vnesite naslov vašega strežnika za sinhronizacijo.</string>
   <string name="webdav_https_required">Sinhronizacija zahteva varen naslov https://.</string>
   <string name="sync_waiting_for_pass">Čakanje na dokončanje trenutne sinhronizacije …</string>
   <string name="sync_pending_on">Bo vklopljeno</string>
@@ -1557,6 +1558,7 @@ Tega sporočila ne prikaži več
   <string name="llm_parse_error_no_choices">Ni možnosti v odgovoru OpenAI</string>
   <string name="llm_parse_error_openai">Napaka pri razčlenjevanju odgovora OpenAI: %1$s</string>
   <string name="llm_parse_error_anthropic">Napaka pri razčlenjevanju odgovora Anthropic: %1$s</string>
+  <string name="llm_error_empty_response">Model je vrnil prazen odgovor.</string>
   <string name="llm_error_unknown">Neznana napaka</string>
   <string name="llm_error_max_iterations">Doseženo največje število ponovitev (%1$d) brez dokončanja</string>
   <string name="agent_max_iterations_title">Največje število ponovitev agenta</string>

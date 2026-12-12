@@ -7,4 +7,8 @@ AndBible 6.0: én bibelstudieapp for iPhone, iPad og Mac, nå også på Windows 
 • Søkbare innstillinger og en aktivitetsliste som viser synkroniseringer, nedlastinger og søkeindeksering
 • Nye opplæringsvideoer og en omskrevet brukerveiledning, under Hjelp og tips
 
+Før du oppdaterer: iCloud-synkronisering bruker nå iCloud Drive i stedet for CloudKit. Dataene dine på denne enheten beholdes, men data som er lagret i CloudKit, flyttes ikke over. Etter oppdateringen slår du på synkronisering igjen under Innstillinger → Enhetssynkronisering. For sikkerhets skyld bør du la enhetene dine bli ferdig med å synkronisere eller ta en sikkerhetskopi først, siden endringer som ikke har nådd de andre enhetene dine, ikke flyttes over av seg selv.
+
+Ikke i denne versjonen ennå, sammenlignet med den forrige appen: Cmd-hurtigtaster, lenker som åpner Bibelen i AndBible, flere vinduer på iPad og verifisert installasjon av MySword-, MyBible- og e-Sword-moduler. Vi planlegger å legge dem til i senere oppdateringer.
+
 Feil eller ideer: Meny → Tilbakemelding/feilrapport.

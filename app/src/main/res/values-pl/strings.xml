@@ -1360,6 +1360,7 @@ Podczas korzystania z Dysku Google, aplikacja %s otrzymuje uprawnienie na dostę
   <string name="adapters_webdav">WebDAV</string>
   <string name="sync_server_url_hint">Adres Twojego serwera, np. https://cloud.example.com (https:// zostanie dodane, jeśli go pominiesz)</string>
   <string name="webdav_server_url_hint">Adres folderu WebDAV, np. https://nas.local/dav/ lub https://cloud.example.com/remote.php/dav/files/USERNAME/</string>
+  <string name="sync_server_url_missing">Brak adresu serwera. Wpisz adres swojego serwera synchronizacji.</string>
   <string name="webdav_https_required">Synchronizacja wymaga bezpiecznego adresu https://.</string>
   <string name="sync_waiting_for_pass">Oczekiwanie na zakończenie bieżącej synchronizacji…</string>
   <string name="sync_pending_on">Zostanie włączone</string>
@@ -1493,6 +1494,7 @@ Nie wyświetlaj tego ponownie</string>
   <string name="llm_parse_error_no_choices">Brak opcji w odpowiedzi OpenAI</string>
   <string name="llm_parse_error_openai">Nie udało się przetworzyć odpowiedzi OpenAI: %1$s</string>
   <string name="llm_parse_error_anthropic">Nie udało się przetworzyć odpowiedzi Anthropic: %1$s</string>
+  <string name="llm_error_empty_response">Model zwrócił pustą odpowiedź.</string>
   <string name="llm_error_unknown">Nieznany błąd</string>
   <string name="llm_error_max_iterations">Osiągnięto maksymalną liczbę iteracji (%1$d) bez ukończenia</string>
   <string name="agent_max_iterations_title">Maks. iteracji agenta</string>

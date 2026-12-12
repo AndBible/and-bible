@@ -1,0 +1,8 @@
+AndBible 6.0: telefon, planşet və kompüter üçün vahid Müqəddəs Kitab tədqiqi proqramı.
+
+• Bütün platformalarda eyni olan yenilənmiş interfeys
+• Əlfəcinləri, qeydləri, StudyPad-ləri və oxu planlarını cihazlar arasında sinxronlaşdırın
+• Başlıq panelindən axtarış; nəticələr mətnin üzərində açılır
+• Əsas ekran vidceti: günün ayəsi və Speak
+• Axtarış olunan parametrlər və fəaliyyət siyahısı
+• Yeni təlim videoları və istifadəçi bələdçisi

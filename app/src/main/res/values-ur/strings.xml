@@ -1310,6 +1310,7 @@
   <string name="adapters_webdav">WebDAV</string>
   <string name="sync_server_url_hint">آپ کے سرور کا پتہ، مثلاً https://cloud.example.com (اگر آپ https:// نہ لکھیں تو شامل کر دیا جاتا ہے)</string>
   <string name="webdav_server_url_hint">WebDAV فولڈر کا پتہ، مثلاً https://nas.local/dav/ یا https://cloud.example.com/remote.php/dav/files/USERNAME/</string>
+  <string name="sync_server_url_missing">سرور کا پتہ موجود نہیں ہے۔ اپنے سنک سرور کا پتہ درج کریں۔</string>
   <string name="webdav_https_required">مطابقت پذیری کے لیے محفوظ https:// پتہ درکار ہے۔</string>
   <string name="sync_waiting_for_pass">موجودہ سنکرونائزیشن مکمل ہونے کا انتظار ہے…</string>
   <string name="sync_pending_on">آن کر دیا جائے گا</string>
@@ -1440,6 +1441,7 @@
   <string name="llm_parse_error_no_choices">OpenAI جواب میں کوئی انتخاب نہیں</string>
   <string name="llm_parse_error_openai">OpenAI جواب پارس کرنے میں ناکامی: %1$s</string>
   <string name="llm_parse_error_anthropic">Anthropic جواب پارس کرنے میں ناکامی: %1$s</string>
+  <string name="llm_error_empty_response">ماڈل نے خالی جواب دیا۔</string>
   <string name="llm_error_unknown">نامعلوم خرابی</string>
   <string name="llm_error_max_iterations">زیادہ سے زیادہ تکرار (%1$d) مکمل ہونے کے بغیر پہنچ گئی</string>
   <string name="agent_max_iterations_title">ایجنٹ کی زیادہ سے زیادہ تکرار</string>

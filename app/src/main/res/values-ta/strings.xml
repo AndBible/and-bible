@@ -1430,6 +1430,7 @@
   <string name="adapters_webdav">WebDAV</string>
   <string name="sync_server_url_hint">உங்கள் சேவையகத்தின் முகவரி, எ.கா. https://cloud.example.com (விட்டுவிட்டால் https:// சேர்க்கப்படும்)</string>
   <string name="webdav_server_url_hint">WebDAV கோப்புறையின் முகவரி, எ.கா. https://nas.local/dav/ அல்லது https://cloud.example.com/remote.php/dav/files/USERNAME/</string>
+  <string name="sync_server_url_missing">சேவையகத்தின் முகவரி இல்லை. உங்கள் ஒத்திசைவு சேவையகத்தின் முகவரியை உள்ளிடுங்கள்.</string>
   <string name="webdav_https_required">ஒத்திசைவுக்குப் பாதுகாப்பான https:// முகவரி தேவை.</string>
   <string name="sync_waiting_for_pass">நடப்பு ஒத்திசைவு முடியும் வரை காத்திருக்கிறது…</string>
   <string name="sync_pending_on">இயக்கப்படும்</string>
@@ -1562,6 +1563,7 @@
   <string name="llm_parse_error_no_choices">OpenAI பதிலில் தேர்வுகள் இல்லை</string>
   <string name="llm_parse_error_openai">OpenAI பதிலை பகுக்க தோல்வி: %1$s</string>
   <string name="llm_parse_error_anthropic">Anthropic பதிலை பகுக்க தோல்வி: %1$s</string>
+  <string name="llm_error_empty_response">மாதிரி வெற்று பதிலை அளித்தது.</string>
   <string name="llm_error_unknown">அறியப்படாத பிழை</string>
   <string name="llm_error_max_iterations">முடிவடையாமல் அதிகபட்ச மறுசெய்கைகள் (%1$d) எட்டப்பட்டன</string>
   <string name="agent_max_iterations_title">முகவரின் அதிகபட்ச மறுசெய்கைகள்</string>

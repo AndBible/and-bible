@@ -1,0 +1,8 @@
+AndBible 6.0: isang app sa pag-aaral ng Bibliya para sa telepono, tablet at computer.
+
+• Bagong itsura na pareho sa lahat ng platform
+• I-sync ang mga bookmark, tala, Study Pad at reading plan sa pagitan ng mga device
+• Maghanap mula sa title bar; bubukas ang mga resulta sa ibabaw ng teksto
+• Mga widget sa home screen: talata ng araw at Magsalita
+• Mga setting na mahahanap at listahan ng aktibidad
+• Mga bagong tutorial video at gabay sa gumagamit

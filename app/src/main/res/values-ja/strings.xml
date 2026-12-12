@@ -1307,6 +1307,7 @@
   <string name="adapters_webdav">WebDAV</string>
   <string name="sync_server_url_hint">サーバーのアドレス（例: https://cloud.example.com）。https:// は省略すると自動的に補われます</string>
   <string name="webdav_server_url_hint">WebDAVフォルダーのアドレス。例: https://nas.local/dav/ または https://cloud.example.com/remote.php/dav/files/USERNAME/</string>
+  <string name="sync_server_url_missing">サーバーのアドレスがありません。同期サーバーのアドレスを入力してください。</string>
   <string name="webdav_https_required">同期には安全なhttps://アドレスが必要です。</string>
   <string name="sync_waiting_for_pass">現在の同期が終了するのを待っています…</string>
   <string name="sync_pending_on">オンになります</string>
@@ -1436,6 +1437,7 @@
   <string name="llm_parse_error_no_choices">OpenAI応答に選択肢がありません</string>
   <string name="llm_parse_error_openai">OpenAI応答の解析に失敗しました: %1$s</string>
   <string name="llm_parse_error_anthropic">Anthropic応答の解析に失敗しました: %1$s</string>
+  <string name="llm_error_empty_response">モデルから空の応答が返されました。</string>
   <string name="llm_error_unknown">不明なエラー</string>
   <string name="llm_error_max_iterations">完了せずに最大反復回数（%1$d回）に達しました</string>
   <string name="agent_max_iterations_title">エージェントの最大反復回数</string>

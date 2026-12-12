@@ -1307,6 +1307,7 @@
   <string name="adapters_webdav">WebDAV</string>
   <string name="sync_server_url_hint">Alamat pelayan anda, cth. https://cloud.example.com (https:// ditambah jika anda tinggalkan)</string>
   <string name="webdav_server_url_hint">Alamat folder WebDAV, cth. https://nas.local/dav/ atau https://cloud.example.com/remote.php/dav/files/USERNAME/</string>
+  <string name="sync_server_url_missing">Alamat pelayan tiada. Masukkan alamat pelayan penyegerakan anda.</string>
   <string name="webdav_https_required">Penyegerakan memerlukan alamat https:// yang selamat.</string>
   <string name="sync_waiting_for_pass">Menunggu penyegerakan semasa selesai…</string>
   <string name="sync_pending_on">Akan dihidupkan</string>
@@ -1436,6 +1437,7 @@
   <string name="llm_parse_error_no_choices">Tiada pilihan dalam respons OpenAI</string>
   <string name="llm_parse_error_openai">Gagal menghurai respons OpenAI: %1$s</string>
   <string name="llm_parse_error_anthropic">Gagal menghurai respons Anthropic: %1$s</string>
+  <string name="llm_error_empty_response">Model mengembalikan respons kosong.</string>
   <string name="llm_error_unknown">Ralat tidak diketahui</string>
   <string name="llm_error_max_iterations">Lelaran maksimum (%1$d) dicapai tanpa penyiapan</string>
   <string name="agent_max_iterations_title">Lelaran ejen maksimum</string>

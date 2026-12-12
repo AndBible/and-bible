@@ -1310,6 +1310,7 @@
   <string name="adapters_webdav">WebDAV</string>
   <string name="sync_server_url_hint">Address ng iyong server, hal. https://cloud.example.com (idinaragdag ang https:// kung hindi mo ito inilagay)</string>
   <string name="webdav_server_url_hint">Address ng WebDAV folder, hal. https://nas.local/dav/ o https://cloud.example.com/remote.php/dav/files/USERNAME/</string>
+  <string name="sync_server_url_missing">Walang address ng server. Ilagay ang address ng iyong sync server.</string>
   <string name="webdav_https_required">Nangangailangan ang sync ng ligtas na https:// address.</string>
   <string name="sync_waiting_for_pass">Hinihintay na matapos ang kasalukuyang pag-synchronize…</string>
   <string name="sync_pending_on">I-o-on</string>
@@ -1440,6 +1441,7 @@
   <string name="llm_parse_error_no_choices">Walang mga pagpipilian sa tugon ng OpenAI</string>
   <string name="llm_parse_error_openai">Nabigo ang pag-parse ng tugon ng OpenAI: %1$s</string>
   <string name="llm_parse_error_anthropic">Nabigo ang pag-parse ng tugon ng Anthropic: %1$s</string>
+  <string name="llm_error_empty_response">Walang laman ang naibalik na tugon ng model.</string>
   <string name="llm_error_unknown">Hindi kilalang error</string>
   <string name="llm_error_max_iterations">Naabot na ang maximum na iterasyon (%1$d) nang hindi natatapos</string>
   <string name="agent_max_iterations_title">Max na iterasyon ng agent</string>

@@ -1362,6 +1362,7 @@ Dum uzi Google Drive, %s akiros aliron nur al aplikaĵaj datumoj, al neniu priva
   <string name="adapters_webdav">WebDAV</string>
   <string name="sync_server_url_hint">Adreso de via servilo, ekz. https://cloud.example.com (https:// estas aldonita, se vi ne skribas ĝin)</string>
   <string name="webdav_server_url_hint">Adreso de la WebDAV-dosierujo, ekz. https://nas.local/dav/ aŭ https://cloud.example.com/remote.php/dav/files/USERNAME/</string>
+  <string name="sync_server_url_missing">La adreso de la servilo mankas. Enmetu la adreson de via sinkroniga servilo.</string>
   <string name="webdav_https_required">Sinkronigo postulas sekuran https:// adreson.</string>
   <string name="sync_waiting_for_pass">Atendas, ke la nuna sinkronigo finiĝu…</string>
   <string name="sync_pending_on">Estos ŝaltita</string>
@@ -1493,6 +1494,7 @@ Ne montri tion ĉi denove</string>
   <string name="llm_parse_error_no_choices">Neniu elekto en respondo de OpenAI</string>
   <string name="llm_parse_error_openai">Malsukcesis pritrakti respondon de OpenAI: %1$s</string>
   <string name="llm_parse_error_anthropic">Malsukcesis pritrakti respondon de Anthropic: %1$s</string>
+  <string name="llm_error_empty_response">La modelo liveris malplenan respondon.</string>
   <string name="llm_error_unknown">Nekonata eraro</string>
   <string name="llm_error_max_iterations">Maksimuma ripetkvanto (%1$d) atingita sen kompletigo</string>
   <string name="agent_max_iterations_title">Maksimuma ripetkvanto</string>

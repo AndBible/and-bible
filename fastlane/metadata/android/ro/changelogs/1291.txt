@@ -1,0 +1,8 @@
+AndBible 6.0: o singură aplicație de studiu biblic pentru telefon, tabletă și computer.
+
+• Interfață nouă, comună tuturor platformelor
+• Sincronizează semne de carte, notițe, notițe de studiu și planuri de citire între dispozitive
+• Caută din bara de titlu; rezultatele se deschid peste text
+• Widgeturi pe ecranul principal: versetul zilei și Audio
+• Reglări căutabile și o listă de activități
+• Tutoriale video noi și ghid de utilizare

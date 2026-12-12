@@ -1434,6 +1434,7 @@
   <string name="adapters_webdav">WebDAV</string>
   <string name="sync_server_url_hint">Sunucunuzun adresi, örn. https://cloud.example.com (belirtmezseniz https:// eklenir)</string>
   <string name="webdav_server_url_hint">WebDAV klasörünün adresi, örn. https://nas.local/dav/ veya https://cloud.example.com/remote.php/dav/files/USERNAME/</string>
+  <string name="sync_server_url_missing">Sunucu adresi eksik. Senkronizasyon sunucunuzun adresini girin.</string>
   <string name="webdav_https_required">Eşitleme için güvenli bir https:// adresi gerekir.</string>
   <string name="sync_waiting_for_pass">Geçerli eşitlemenin bitmesi bekleniyor…</string>
   <string name="sync_pending_on">Açılacak</string>
@@ -1566,6 +1567,7 @@
   <string name="llm_parse_error_no_choices">OpenAI yanıtında seçenek yok</string>
   <string name="llm_parse_error_openai">OpenAI yanıtı ayrıştırılamadı: %1$s</string>
   <string name="llm_parse_error_anthropic">Anthropic yanıtı ayrıştırılamadı: %1$s</string>
+  <string name="llm_error_empty_response">Model boş bir yanıt döndürdü.</string>
   <string name="llm_error_unknown">Bilinmeyen hata</string>
   <string name="llm_error_max_iterations">Tamamlanmadan maksimum yineleme sayısına (%1$d) ulaşıldı</string>
   <string name="agent_max_iterations_title">Maks. ajan yinelemesi</string>

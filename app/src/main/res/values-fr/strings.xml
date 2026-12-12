@@ -1405,6 +1405,7 @@ Lors de l’utilisation de Google Drive, l’accès à %s n’est accordé qu’
   <string name="adapters_webdav">WebDAV</string>
   <string name="sync_server_url_hint">Adresse de votre serveur, par ex. https://cloud.example.com (https:// est ajouté si vous l\'omettez)</string>
   <string name="webdav_server_url_hint">Adresse du dossier WebDAV, par exemple https://nas.local/dav/ ou https://cloud.example.com/remote.php/dav/files/USERNAME/</string>
+  <string name="sync_server_url_missing">L’adresse du serveur est manquante. Saisissez l’adresse de votre serveur de synchronisation.</string>
   <string name="webdav_https_required">La synchronisation nécessite une adresse sécurisée https://.</string>
   <string name="sync_waiting_for_pass">En attente de la fin de la synchronisation en cours…</string>
   <string name="sync_pending_on">Sera activée</string>
@@ -1538,6 +1539,7 @@ Lors de l’utilisation de Google Drive, l’accès à %s n’est accordé qu’
   <string name="llm_parse_error_no_choices">Aucun choix dans la réponse OpenAI</string>
   <string name="llm_parse_error_openai">Échec de l\'analyse de la réponse OpenAI : %1$s</string>
   <string name="llm_parse_error_anthropic">Échec de l\'analyse de la réponse Anthropic : %1$s</string>
+  <string name="llm_error_empty_response">Le modèle a renvoyé une réponse vide.</string>
   <string name="llm_error_unknown">Erreur inconnue</string>
   <string name="llm_error_max_iterations">Nombre maximum d\'itérations (%1$d) atteint sans complétion</string>
   <string name="agent_max_iterations_title">Nombre max d\'itérations de l\'agent</string>

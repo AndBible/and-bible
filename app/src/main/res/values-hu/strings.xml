@@ -1393,6 +1393,7 @@ jelentse be az észlelt problémát</string>
   <string name="adapters_webdav">WebDAV</string>
   <string name="sync_server_url_hint">A kiszolgáló címe, pl. https://cloud.example.com (a https:// automatikusan hozzáadódik, ha kihagyja)</string>
   <string name="webdav_server_url_hint">A WebDAV-mappa címe, pl. https://nas.local/dav/ vagy https://cloud.example.com/remote.php/dav/files/USERNAME/</string>
+  <string name="sync_server_url_missing">Hiányzik a szerver címe. Adja meg a szinkronizálási szerver címét.</string>
   <string name="webdav_https_required">A szinkronizáláshoz biztonságos https:// cím szükséges.</string>
   <string name="sync_waiting_for_pass">Várakozás az aktuális szinkronizálás befejezésére…</string>
   <string name="sync_pending_on">Be lesz kapcsolva</string>
@@ -1525,6 +1526,7 @@ jelentse be az észlelt problémát</string>
   <string name="llm_parse_error_no_choices">Nincs választható lehetőség az OpenAI válaszban</string>
   <string name="llm_parse_error_openai">Nem sikerült feldolgozni az OpenAI választ: %1$s</string>
   <string name="llm_parse_error_anthropic">Nem sikerült feldolgozni az Anthropic választ: %1$s</string>
+  <string name="llm_error_empty_response">A modell üres választ adott.</string>
   <string name="llm_error_unknown">Ismeretlen hiba</string>
   <string name="llm_error_max_iterations">Elérte a maximális iterációszámot (%1$d) befejezés nélkül</string>
   <string name="agent_max_iterations_title">Max. ügynök iteráció</string>

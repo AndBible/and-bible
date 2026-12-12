@@ -1375,6 +1375,7 @@
   <string name="adapters_webdav">WebDAV</string>
   <string name="sync_server_url_hint">عنوان الخادم، مثل https://cloud.example.com (تتم إضافة https:// إذا تركتها)</string>
   <string name="webdav_server_url_hint">عنوان مجلد WebDAV، مثل https://nas.local/dav/ أو https://cloud.example.com/remote.php/dav/files/USERNAME/</string>
+  <string name="sync_server_url_missing">عنوان الخادم مفقود. أدخل عنوان خادم المزامنة.</string>
   <string name="webdav_https_required">تتطلب المزامنة عنوان https:// آمنًا.</string>
   <string name="sync_waiting_for_pass">في انتظار انتهاء المزامنة الحالية…</string>
   <string name="sync_pending_on">سيتم تشغيله</string>
@@ -1509,6 +1510,7 @@
   <string name="llm_parse_error_no_choices">لا توجد خيارات في رد OpenAI</string>
   <string name="llm_parse_error_openai">فشل تحليل رد OpenAI: %1$s</string>
   <string name="llm_parse_error_anthropic">فشل تحليل رد Anthropic: %1$s</string>
+  <string name="llm_error_empty_response">أعاد النموذج ردًا فارغًا.</string>
   <string name="llm_error_unknown">خطأ غير معروف</string>
   <string name="llm_error_max_iterations">تم الوصول إلى الحد الأقصى من التكرارات (%1$d) دون إتمام</string>
   <string name="agent_max_iterations_title">الحد الأقصى لتكرارات الوكيل</string>

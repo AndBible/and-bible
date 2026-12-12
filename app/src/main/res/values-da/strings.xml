@@ -1310,6 +1310,7 @@
   <string name="adapters_webdav">WebDAV</string>
   <string name="sync_server_url_hint">Adressen på din server, f.eks. https://cloud.example.com (https:// tilføjes, hvis du udelader det)</string>
   <string name="webdav_server_url_hint">Adressen på WebDAV-mappen, f.eks. https://nas.local/dav/ eller https://cloud.example.com/remote.php/dav/files/USERNAME/</string>
+  <string name="sync_server_url_missing">Serveradressen mangler. Indtast adressen på din synkroniseringsserver.</string>
   <string name="webdav_https_required">Synkronisering kræver en sikker https://-adresse.</string>
   <string name="sync_waiting_for_pass">Venter på, at den igangværende synkronisering bliver færdig…</string>
   <string name="sync_pending_on">Bliver slået til</string>
@@ -1440,6 +1441,7 @@
   <string name="llm_parse_error_no_choices">Ingen valgmuligheder i OpenAI-svar</string>
   <string name="llm_parse_error_openai">Kunne ikke fortolke OpenAI-svar: %1$s</string>
   <string name="llm_parse_error_anthropic">Kunne ikke fortolke Anthropic-svar: %1$s</string>
+  <string name="llm_error_empty_response">Modellen returnerede et tomt svar.</string>
   <string name="llm_error_unknown">Ukendt fejl</string>
   <string name="llm_error_max_iterations">Maksimalt antal iterationer (%1$d) nået uden fuldførelse</string>
   <string name="agent_max_iterations_title">Maks. agentiterationer</string>

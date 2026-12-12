@@ -1393,6 +1393,7 @@ Google ড্রাইভ ব্যবহার করার সময়, %sশ
   <string name="adapters_webdav">WebDAV</string>
   <string name="sync_server_url_hint">আপনার সার্ভারের ঠিকানা, যেমন https://cloud.example.com (বাদ দিলে https:// যোগ করা হয়)</string>
   <string name="webdav_server_url_hint">WebDAV ফোল্ডারের ঠিকানা, যেমন https://nas.local/dav/ বা https://cloud.example.com/remote.php/dav/files/USERNAME/</string>
+  <string name="sync_server_url_missing">সার্ভারের ঠিকানা নেই। আপনার সিঙ্ক সার্ভারের ঠিকানা লিখুন।</string>
   <string name="webdav_https_required">সিঙ্কের জন্য নিরাপদ https:// ঠিকানা প্রয়োজন।</string>
   <string name="sync_waiting_for_pass">বর্তমান সিঙ্ক্রোনাইজেশন শেষ হওয়ার অপেক্ষায়…</string>
   <string name="sync_pending_on">চালু করা হবে</string>
@@ -1524,6 +1525,7 @@ Google ড্রাইভ ব্যবহার করার সময়, %sশ
   <string name="llm_parse_error_no_choices">OpenAI প্রতিক্রিয়ায় কোনো পছন্দ নেই</string>
   <string name="llm_parse_error_openai">OpenAI প্রতিক্রিয়া পার্স করতে ব্যর্থ: %1$s</string>
   <string name="llm_parse_error_anthropic">Anthropic প্রতিক্রিয়া পার্স করতে ব্যর্থ: %1$s</string>
+  <string name="llm_error_empty_response">মডেলটি একটি খালি উত্তর ফেরত দিয়েছে।</string>
   <string name="llm_error_unknown">অজানা ত্রুটি</string>
   <string name="llm_error_max_iterations">সম্পন্ন না করেই সর্বোচ্চ পুনরাবৃত্তি (%1$d) পৌঁছে গেছে</string>
   <string name="agent_max_iterations_title">সর্বোচ্চ এজেন্ট পুনরাবৃত্তি</string>

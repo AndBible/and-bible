@@ -1367,6 +1367,7 @@ Wenn Google Drive verwendet wird, hat %s nur Zugriff auf Dateien der Anwendung, 
   <string name="adapters_webdav">WebDAV</string>
   <string name="sync_server_url_hint">Adresse deines Servers, z. B. https://cloud.example.com (https:// wird ergänzt, wenn du es weglässt)</string>
   <string name="webdav_server_url_hint">Adresse des WebDAV-Ordners, z. B. https://nas.local/dav/ oder https://cloud.example.com/remote.php/dav/files/USERNAME/</string>
+  <string name="sync_server_url_missing">Die Serveradresse fehlt. Gib die Adresse deines Synchronisierungsservers ein.</string>
   <string name="webdav_https_required">Die Synchronisierung erfordert eine sichere https://-Adresse.</string>
   <string name="sync_waiting_for_pass">Warten, bis die aktuelle Synchronisierung abgeschlossen ist…</string>
   <string name="sync_pending_on">Wird aktiviert</string>
@@ -1498,6 +1499,7 @@ Diese Nachricht nicht mehr anzeigen</string>
   <string name="llm_parse_error_no_choices">Keine Auswahlmöglichkeiten in der OpenAI-Antwort</string>
   <string name="llm_parse_error_openai">OpenAI-Antwort konnte nicht verarbeitet werden: %1$s</string>
   <string name="llm_parse_error_anthropic">Anthropic-Antwort konnte nicht verarbeitet werden: %1$s</string>
+  <string name="llm_error_empty_response">Das Modell hat eine leere Antwort zurückgegeben.</string>
   <string name="llm_error_unknown">Unbekannter Fehler</string>
   <string name="llm_error_max_iterations">Maximale Iterationsanzahl (%1$d) ohne Abschluss erreicht</string>
   <string name="agent_max_iterations_title">Max. KI-Assistent-Iterationen</string>
