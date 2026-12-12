@@ -1936,8 +1936,10 @@ class CloudSync(
         val ownFolder = deviceSyncFolder.takeIf { deviceFolderIsOwnAsListed(dbDef, devicePatchFolders.firstOrNull { it.id == deviceSyncFolder }) }
 
         // A held device's waiting patches may lie below its watermark: its folder is listed in full. So is a folder whose
-        // daily full listing is due ([PATCH_FULL_LISTINGS_KEY]).
-        fun fullListingDue(id: String) =
+        // daily full listing is due ([PATCH_FULL_LISTINGS_KEY]), but not during a hold: a holding pass records no
+        // full-listing times, so a hold longer than a day would list every folder in full on every pass. The pass that
+        // ends the hold lists every folder in full and records it.
+        fun fullListingDue(id: String) = held.isEmpty() &&
             fullListedAt[id]?.let { it <= synchronizedAt && synchronizedAt - it < PATCH_FULL_LISTING_INTERVAL_MS } != true
         val since = devicePatchFolders.associate { f ->
             f.id to (if (f.name in held || fullListingDue(f.id)) null

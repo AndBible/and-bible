@@ -2182,6 +2182,40 @@ class CloudSyncWatermarkTest {
     }
 
     /**
+     * #4299 follow-up review B1: a hold commits no full-listing times, so once it lasted a day every folder's daily full
+     * listing was due on every pass until it ended (a WebDAV category: a Depth-1 PROPFIND per folder per pass, for weeks).
+     * While a hold lasts only the held folders are listed in full; the pass that ends it lists every folder in full and
+     * records it, so the next pass lists incrementally again.
+     */
+    @Test fun holdLongerThanADayDoesNotListTheOtherFoldersInFullOnEveryPass() = withFixture { f ->
+        val base = System.currentTimeMillis()
+        var now = base
+        f.cloud.listingClockForTest = { now }
+        f.holdOnOtherDevice()
+        for (hours in listOf(25L, 26L)) {
+            now = base + hours * 60 * 60_000L
+            f.adapter.listings.clear()
+            f.cloud.synchronize()
+            assertEquals("other-device", f.db.dao.getString(PATCH_GAP_DEVICES_KEY), "sanity: still held")
+            assertEquals(setOf(setOf("other-folder") to null, setOf("remote-folder") to 100L), f.adapter.listings.toSet(),
+                "after $hours h of the hold")
+        }
+
+        f.adapter.files += CloudFile("other-folder-1", "1.${f.db.version()}.sqlite3.gz", 1L, 140L, "other-folder")
+        now += 60_000L
+        f.adapter.listings.clear()
+        f.cloud.synchronize()
+        assertEquals("", f.db.dao.getString(PATCH_GAP_DEVICES_KEY), "sanity: the hold ends")
+        assertTrue(f.adapter.listings.containsAll(listOf(setOf("other-folder") to null, setOf("remote-folder") to null)),
+            "the pass that ends the hold lists everything in full: ${f.adapter.listings}")
+
+        now += 60 * 60_000L
+        f.adapter.listings.clear()
+        f.cloud.synchronize()
+        assertTrue(f.adapter.listings.none { it.second == null }, "listed in full by the pass that ended the hold: ${f.adapter.listings}")
+    }
+
+    /**
      * #4299 follow-up: the per-folder watermarks of the versions before were kept in this device's clock (WebDAV times
      * converted to it); read in the listing's clock they could hide patches. They are never read: the first pass lists
      * in full, and they are removed.
