@@ -1906,7 +1906,9 @@ class CloudSync(
                     storedListingWatermarks.orEmpty().filterKeys { it in kept } + listingMoved)),
                 SyncConfiguration(PATCH_DEVICE_WATERMARKS_KEY, stringValue = formatPatchWatermarks(
                     storedDeviceWatermarks.filterKeys { it in kept } + deviceMoved)),
-                tokens?.let { SyncConfiguration(PATCH_LISTING_TOKENS_KEY, stringValue = formatPatchListingTokens(it - gone)) },
+                // Without new tokens the stored ones stay, but not an untrusted folder's: its watermark is dropped now, so
+                // the next pass would no longer know not to trust its token.
+                SyncConfiguration(PATCH_LISTING_TOKENS_KEY, stringValue = formatPatchListingTokens((tokens ?: (storedTokens - untrusted)) - gone)),
                 fullListings?.let { SyncConfiguration(PATCH_FULL_LISTINGS_KEY, stringValue = formatPatchWatermarks(it - gone)) },
                 SyncConfiguration(LAST_SYNCHRONIZED_KEY, longValue = synchronizedAt),
             ))

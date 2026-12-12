@@ -1929,6 +1929,18 @@ class CloudSyncWatermarkTest {
             "neither the listed folder's old token nor the unlisted untrusted one is kept")
     }
 
+    /**
+     * #4299 follow-up review: a holding pass keeps the stored tokens, but not that of a folder whose watermark it drops as
+     * later than the pass: the next pass would no longer see that folder as untrusted and would hand its token back.
+     */
+    @Test fun holdingPassDropsTheTokenOfAFolderWithAWatermarkInTheFuture() = withFixture { f ->
+        val future = System.currentTimeMillis() + 24 * 60 * 60_000L
+        f.db.dao.setConfig(PATCH_WATERMARKS_KEY, formatPatchWatermarks(mapOf("remote-folder" to future)))
+        f.db.dao.setConfig(PATCH_LISTING_TOKENS_KEY, "remote-folder\tv1")
+        f.holdOnOtherDevice()
+        assertEquals(null, f.db.dao.getString(PATCH_LISTING_TOKENS_KEY)?.takeIf { it.isNotEmpty() })
+    }
+
     /** #4299 rework: a stored watermark at or below 0 is not a bound (it would list from the epoch): listed in full. */
     @Test fun nonPositiveStoredWatermarksAreIgnored() {
         assertEquals(mapOf("a" to 5L), parsePatchWatermarks("a\t5\nb\t0\nc\t-3\nd\tx"))
