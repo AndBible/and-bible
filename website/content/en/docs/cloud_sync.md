@@ -254,7 +254,13 @@ If another device replaces the cloud data (**Copy to cloud**), each of your
 other devices asks what to do the next time it syncs while the app is open:
 **Merge**, **Copy from cloud**, **Copy to cloud** or **Don’t sync**. Until you
 answer, the data on that device is left as it is. Sync that runs in the
-background never answers this question for you.
+background never answers this question for you. If you tap outside the
+question, nothing is decided and it is asked again at the next sync; only
+**Don’t sync** turns sync off for a category.
+
+If a device finds the cloud data half-written (another device is still
+copying its data to the cloud, or that copy was interrupted), it waits and
+looks again at the next sync.
 
 ## Sharing Data Between Android and iOS
 
