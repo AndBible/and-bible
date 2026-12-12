@@ -41,6 +41,15 @@ class PatchFolderListing(val files: List<CloudFile>, val tokens: Map<String, Str
 
 interface CloudAdapter : CloudFileStore {
     /**
+     * How far the clock that [listPatchFolders] filters by runs ahead of this device's clock, as last seen. The file
+     * times and lower bounds this adapter exchanges are in this device's clock; an adapter that converts them from
+     * another clock (WebDAV: the server's, by the `Date` header) returns that offset, so CloudSync can store its patch
+     * listing watermarks in the listing's own clock, where a correction of this device's clock does not move them
+     * (#4299 follow-up). 0: the times are not converted (Google Drive: the server's; Nextcloud: the uploader's).
+     */
+    val listingClockOffsetMs: Long get() = 0L
+
+    /**
      * Lists the patch files of several device folders, each from its own lower bound. A folder whose
      * [PatchFolderQuery.unchangedToken] the adapter recognises as unchanged may be answered with no files (nothing new
      * there). The default lists folders that share a bound together and runs at most [MAX_PARALLEL_FOLDER_LISTINGS]

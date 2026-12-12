@@ -62,6 +62,9 @@ class WebDavCloudAdapter(
 
     override val signedIn: Boolean get() = _client != null
 
+    /** Every time this adapter hands out is converted from the server's clock with this offset. */
+    override val listingClockOffsetMs: Long get() = _client?.serverClockOffsetMs ?: 0L
+
     override suspend fun signIn(): Boolean = withContext(Dispatchers.IO) { signInLoop() }
 
     private suspend fun signInLoop(): Boolean {
