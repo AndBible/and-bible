@@ -82,3 +82,11 @@ settings come with you. Two things differ from the previous app.
     [links that open the Bible in AndBible and multiple windows on iPad](https://github.com/AndBible/and-bible/issues/3990),
     and [verified installation of MySword, MyBible and e-Sword modules](https://github.com/AndBible/and-bible/issues/3991).
     They are planned for later updates.
+
+## Updating from 5.x
+
+Make a [backup](../backup_restore.md) before you update.
+
+- **Discrete, Accrescent and iOS versions:** sync moves to the shared folder once after the update.
+    See [Cloud synchronization](../cloud_sync.md).
+- **iPhone, iPad and Mac:** see [Upgrading on iPhone, iPad and Mac](#upgrading-on-iphone-ipad-and-mac) above.
