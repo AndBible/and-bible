@@ -174,10 +174,10 @@ class NextCloudAdapter(
      * Runs the operation, throwing only on a transport-level failure (the library populated
      * `result.exception`). A result that merely carries an unsuccessful *status* is returned as-is.
      *
-     * Several callers rely on that leniency: [getBaseFolderId] and [createNewFolder] issue a
-     * `CreateFolderRemoteOperation` for a folder that usually already exists, and [delete] may
-     * target something already gone. Those "failures" are the normal steady state and have always
-     * been ignored here — turning them into exceptions would break folder setup outright.
+     * Several callers rely on that leniency: [getBaseFolderId] issues a `CreateFolderRemoteOperation`
+     * for a folder that usually already exists, and [delete] may target something already gone. Those
+     * "failures" are the normal steady state and are ignored here. [createNewFolder] checks the result
+     * itself: only "already exists" passes.
      *
      * Callers that go on to read `result.data` must use [executeForData] instead.
      */
@@ -381,7 +381,13 @@ class NextCloudAdapter(
         // Use base folder as default parent if none specified
         val parentPath = parentId ?: getBaseFolderId() ?: ""
         val folderPath = "$parentPath/$name"
-        CreateFolderRemoteOperation(folderPath, true).execute()
+        // A folder already there (405) is made; any other failure throws (#4294): a device folder made again used to
+        // store the id of a folder the server had refused, and every pass made another under a new name.
+        val result = CreateFolderRemoteOperation(folderPath, true).execute()
+        if (!result.isSuccess && result.code != RemoteOperationResult.ResultCode.FOLDER_ALREADY_EXISTS) {
+            if (result.httpCode == HTTP_INSUFFICIENT_STORAGE) throw CloudSyncUserFacingException(storageFullMessage, requiresReconnect = false)
+            throw result.asIOException()
+        }
         return CloudFile(
             id = folderPath,
             name = name,

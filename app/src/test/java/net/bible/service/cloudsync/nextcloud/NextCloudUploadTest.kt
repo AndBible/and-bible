@@ -79,6 +79,40 @@ class NextCloudUploadTest {
         assertFalse(e.requiresReconnect)
     }
 
+    /**
+     * #4294 follow-up: a failed MKCOL passed as a made folder, so a device folder made again stored the id of a folder
+     * that was never there, and every pass made another under a new name. Only "already there" (405) is a made folder.
+     */
+    @Test fun refusedFolderCreationThrows() = withAdapter { dav, adapter, _ ->
+        dav.mkcolCode = 500
+        val e = assertThrows(IOException::class.java) {
+            awaitOperation { adapter.createNewFolder("device-2", "/sync-bookmarks") }
+        }
+        assertFalse(e is java.io.FileNotFoundException)
+        assertEquals(listOf("/sync-bookmarks/device-2"), dav.mkcols.toList())
+    }
+
+    @Test fun fullServerRefusingAFolderIsTheStorageFullError() = withAdapter { dav, adapter, _ ->
+        dav.mkcolCode = 507
+        val e = assertThrows(CloudSyncUserFacingException::class.java) {
+            awaitOperation { adapter.createNewFolder("device-2", "/sync-bookmarks") }
+        }
+        assertEquals(STORAGE_FULL, e.message)
+    }
+
+    @Test fun existingFolderIsMade() = withAdapter { dav, adapter, _ ->
+        dav.mkcolCode = 405
+        val folder = awaitOperation { adapter.createNewFolder("device-2", "/sync-bookmarks") }
+        assertEquals("/sync-bookmarks/device-2", folder.id)
+        assertEquals("/sync-bookmarks", folder.parentId)
+    }
+
+    @Test fun newFolderIsMade() = withAdapter { dav, adapter, _ ->
+        dav.mkcolCode = 201
+        val folder = awaitOperation { adapter.createNewFolder("device-2", "/sync-bookmarks") }
+        assertEquals("/sync-bookmarks/device-2", folder.id)
+    }
+
     private inner class Dav : Dispatcher() {
         val puts = CopyOnWriteArrayList<String>()
         val mkcols = CopyOnWriteArrayList<String>()
