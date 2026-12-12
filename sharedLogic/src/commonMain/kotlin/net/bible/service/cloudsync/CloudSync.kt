@@ -97,21 +97,43 @@ const val PATCH_GAP_DEVICES_KEY = "patchGapDevices"
 
 /**
  * Per-category config: each device folder's patch listing watermark (#4294), one `folder id<TAB>epoch millis` per line
- * (by id: two device folders of a legacy Drive sync folder can share a name). A
- * folder's files are listed from its watermark on (less [PATCH_LISTING_OVERLAP_MS]); a folder without one is listed in
- * full. A watermark moves only on a pass that listed its folder and applied every pending patch there, never during a
- * hold. Absent (a version from before it): every folder starts from `LAST_SYNCHRONIZED_KEY`, the single watermark of
- * old, which is now only the "Last updated" time and the base of [SyncableDatabaseAccessor.hasChanges].
+ * (by id: two device folders of a legacy Drive sync folder can share a name). A folder's files are listed from its
+ * watermark on (less [PATCH_LISTING_OVERLAP_MS]); a folder without one is listed in full. A watermark moves only on a pass that listed its folder and applied every pending patch there, never
+ * during a hold, and it moves to the newest file time listed in that folder, never to this device's clock (#4299): the
+ * listing filters by the server's times (Nextcloud: the uploader's clock), so a steady clock skew between this device
+ * and the server or between devices can no longer hide a later patch (for a clock that jumps, see
+ * [PATCH_LISTING_OVERLAP_MS]). A watermark is stored no later than the pass that stores it (an uploader's clock ahead);
+ * one read later than the pass that reads it (this device's clock once set ahead, then corrected) is dropped, and its
+ * folder is listed in full. Absent (a version from before it): every folder is listed in full until a pass applies
+ * everything (one pass unless held), since `LAST_SYNCHRONIZED_KEY`, the single watermark of old, came from this device's
+ * clock and may have hidden a patch; it is now only the "Last updated" time and the base of
+ * [SyncableDatabaseAccessor.hasChanges].
  */
 const val PATCH_WATERMARKS_KEY = "patchWatermarks"
+
+/**
+ * Per-category config: each device folder's listing token ([PatchFolderListing.tokens]; WebDAV: the folder's mtime), one
+ * `folder id<TAB>token` per line. Stored, like the watermarks, only by a pass that applied every pending patch, so a
+ * token says "everything this folder held then is applied": the next pass hands it back
+ * ([PatchFolderQuery.unchangedToken]) and the adapter may leave the folder out while it is unchanged (a quiet folder
+ * then costs no request). Not handed back for a folder that must be listed in full: a held one, one relisted to
+ * confirm a gap, and every folder while the watermarks are not trusted (a reset, the first pass after the update, a
+ * watermark later than the pass).
+ */
+const val PATCH_LISTING_TOKENS_KEY = "patchListingTokens"
 
 /**
  * A folder's patches are listed from this much below its watermark. A patch file's time may lie below the time the pass
  * that should have seen it started: Nextcloud stores the uploader's clock in whole seconds, taken before an upload
  * that may end after that pass listed the folder. Files listed twice cost nothing (a number at or below the loaded
  * count is dropped without a query). A patch hidden below the overlap (an upload slower than it, or clock skew larger
- * than it) is found only when its device uploads a later one; if it is that device's last patch, a later patch of
- * another device that references rows it created can be applied first, and the foreign key clean-up deletes those rows.
+ * than it between the uploads of one device folder) is found only when its device uploads a later one; if it is that
+ * device's last patch, a later patch of another device that references rows it created can be applied first, and the
+ * foreign key clean-up deletes those rows. The same holds for an uploader whose clock is set back between its uploads
+ * by more than the overlap (also after its earlier file times were capped at a pass, see [PATCH_WATERMARKS_KEY]), and
+ * on WebDAV when this device's clock is set back between two passes by more than the overlap plus the adapter's
+ * 2-minute margin, unless the next pass comes before the clock reaches the stored watermark again (WebDAV file times
+ * are converted to this device's clock).
  */
 const val PATCH_LISTING_OVERLAP_MS = 15 * 60_000L
 
@@ -799,6 +821,7 @@ class CloudSync(
         dbDef.dao.removeConfig(LAST_PATCH_WRITTEN_KEY)
         dbDef.dao.removeConfig(PATCH_GAP_DEVICES_KEY)
         dbDef.dao.removeConfig(PATCH_WATERMARKS_KEY)
+        dbDef.dao.removeConfig(PATCH_LISTING_TOKENS_KEY)
         publishPatchGaps(dbDef.category, emptyList())
         refusedUploadPasses.reset(dbDef.category)
     }
@@ -1033,7 +1056,7 @@ class CloudSync(
                 ) + adapterConfigs)
                 // The file is the uploader's database: its listing state is not this device's. The first pass lists
                 // every folder in full.
-                for (key in listOf(LAST_SYNCHRONIZED_KEY, PATCH_WATERMARKS_KEY, PATCH_GAP_DEVICES_KEY)) dbDef.dao.removeConfig(key)
+                for (key in listOf(LAST_SYNCHRONIZED_KEY, PATCH_WATERMARKS_KEY, PATCH_LISTING_TOKENS_KEY, PATCH_GAP_DEVICES_KEY)) dbDef.dao.removeConfig(key)
                 dropTriggers(dbDef)
                 createTriggers(dbDef)
                 dbDef.dao.addStatus(
@@ -1104,11 +1127,12 @@ class CloudSync(
     private fun stripDeviceFolderKeysFromFile(file: Path) {
         openSqlite(file.toString()).use { conn ->
             if (conn.queryLong("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'SyncConfiguration'") == 0L) return
-            // The listing state too (held folders, per-folder watermarks, the single watermark of old): it is the
-            // uploader's, never the joiner's. A version whose fetch kept LAST_SYNCHRONIZED_KEY would list from the
-            // uploader's time and miss older patches.
-            conn.exec("DELETE FROM SyncConfiguration WHERE keyName IN (?, ?, ?, ?, ?, ?)", SYNC_DEVICE_FOLDER_NAME_KEY, SYNC_DEVICE_FOLDER_OWNER_KEY,
-                SYNC_DEVICE_FOLDER_FILE_ID_KEY, PATCH_GAP_DEVICES_KEY, PATCH_WATERMARKS_KEY, LAST_SYNCHRONIZED_KEY)
+            // The listing state too (held folders, per-folder watermarks and listing tokens, the single watermark of
+            // old): it is the uploader's, never the joiner's. A version whose fetch kept LAST_SYNCHRONIZED_KEY would
+            // list from the uploader's time and miss older patches.
+            conn.exec("DELETE FROM SyncConfiguration WHERE keyName IN (?, ?, ?, ?, ?, ?, ?)", SYNC_DEVICE_FOLDER_NAME_KEY, SYNC_DEVICE_FOLDER_OWNER_KEY,
+                SYNC_DEVICE_FOLDER_FILE_ID_KEY, PATCH_GAP_DEVICES_KEY, PATCH_WATERMARKS_KEY, PATCH_LISTING_TOKENS_KEY,
+                LAST_SYNCHRONIZED_KEY)
         }
     }
 
@@ -1161,8 +1185,8 @@ class CloudSync(
      *
      * **Failure** (any [Throwable] in steps 1-4, [CancelStartedSync] and cancellation included): the pristine copy is
      * swapped back in through [swapInInitialDb], and in the same reset the stored folder ids, `LAST_SYNCHRONIZED_KEY`,
-     * `LAST_PATCH_WRITTEN_KEY`, `PATCH_GAP_DEVICES_KEY`, `PATCH_WATERMARKS_KEY` and the adapter's own keys (`adapter.getConfigs`) are removed, so no sync state survives
-     * and the device keeps exactly its earlier rows, change log and configuration. Category sync is switched off. The
+     * `LAST_PATCH_WRITTEN_KEY`, `PATCH_GAP_DEVICES_KEY`, `PATCH_WATERMARKS_KEY`, `PATCH_LISTING_TOKENS_KEY` and the
+     * adapter's own keys (`adapter.getConfigs`) are removed, so no sync state survives and the device keeps exactly its earlier rows, change log and configuration. Category sync is switched off. The
      * device folder created on the server may remain (an empty folder, or with the secret file); it is harmless and
      * is reused or ignored by the next join. After the replace has ended the failure is reported: a newer schema
      * (the cloud's initial file or a cloud patch) shows the "update the app" message and ends in
@@ -1252,7 +1276,8 @@ class CloudSync(
 
     /** Removes every sync key a join writes (folder ids, watermarks, the adapter's keys); exact because a join runs only when no folder is known. */
     private suspend fun removeSyncState(dbDef: SyncableDatabaseAccessor<*>) {
-        for (key in listOf(SYNC_FOLDER_FILE_ID_KEY, SYNC_DEVICE_FOLDER_FILE_ID_KEY, SYNC_DEVICE_FOLDER_NAME_KEY, SYNC_DEVICE_FOLDER_OWNER_KEY, LAST_SYNCHRONIZED_KEY, LAST_PATCH_WRITTEN_KEY, PATCH_GAP_DEVICES_KEY, PATCH_WATERMARKS_KEY)) {
+        for (key in listOf(SYNC_FOLDER_FILE_ID_KEY, SYNC_DEVICE_FOLDER_FILE_ID_KEY, SYNC_DEVICE_FOLDER_NAME_KEY, SYNC_DEVICE_FOLDER_OWNER_KEY, LAST_SYNCHRONIZED_KEY, LAST_PATCH_WRITTEN_KEY, PATCH_GAP_DEVICES_KEY, PATCH_WATERMARKS_KEY,
+            PATCH_LISTING_TOKENS_KEY)) {
             dbDef.dao.removeConfig(key)
         }
         adapter.getConfigs(dbDef).forEach { dbDef.dao.removeConfig(it.keyName) }
@@ -1701,10 +1726,15 @@ class CloudSync(
      * Downloads and applies the patches other devices uploaded since the last sync. Returns the gaps that hold the
      * category back (empty when none).
      *
-     * **Listing.** Each device folder has its own watermark ([PATCH_WATERMARKS_KEY]); its files are listed from that
-     * watermark on, less [patchListingOverlapMs]. A folder without one, a held folder, and every folder when
-     * `LAST_SYNCHRONIZED_KEY` is unset (a fresh join or a reset) are listed in full: with no lower time bound, which every
-     * adapter answers completely (Nextcloud's SEARCH would stop at 100 files). A device numbers its patches 1, 2, 3...,
+     * **Listing.** Each device folder has its own watermark ([PATCH_WATERMARKS_KEY]): the newest file time listed
+     * there, stored no later than the pass that stored it; its files are listed from that watermark on, less
+     * [patchListingOverlapMs] (each folder from exactly its own bound: on Google Drive, folders with different bounds
+     * cost a query each, run a few at once). A folder without one, a folder whose watermark is later than this pass (a
+     * clock set back), a held folder, and every folder when `LAST_SYNCHRONIZED_KEY` is unset (a fresh join or a reset)
+     * or no per-folder watermarks are stored yet (the first pass after the update) are listed in full: with no lower
+     * time bound, which every adapter answers completely (Nextcloud's SEARCH would stop at 100 files). Where the
+     * watermarks are trusted, each folder not held gets its listing token back ([PATCH_LISTING_TOKENS_KEY]): an
+     * adapter that sees the folder unchanged since (WebDAV) leaves it out. A device numbers its patches 1, 2, 3...,
      * so a pending number that does not continue the device's loaded ones is a gap. A gap seen in an incremental listing
      * may only be a patch whose file time lies below the watermark (a server copy or restore can change times, #4294):
      * that folder is listed again in full before anything is downloaded. Such a hidden patch is found only when its
@@ -1720,15 +1750,16 @@ class CloudSync(
      * whole remaining gap, as a pass without the skip sees it, is offered again. Once a pass has confirmed a hold, an
      * apparent gap of another device in an incremental listing is neither listed again nor stored: nothing applies anyway.
      *
-     * **No patch is lost by a hold or by a folder a listing leaves out.** No folder watermark moves during a hold, so the
-     * incremental listing of a non-held folder still covers everything uploaded since before the hold (a device that
-     * uploads twice meanwhile does not look gapped). A watermark moves only for a folder this pass listed, and only when
-     * the pass applied everything (nothing held): a folder missing from the folder list (file-tree stores deliver folders
+     * **No patch is lost by a hold or by a folder a listing leaves out.** No folder watermark moves during a hold (one
+     * later than the pass is only dropped, which lists more), so the incremental listing of a non-held folder still
+     * covers everything uploaded since before the hold (a device that uploads twice meanwhile does not look gapped). A
+     * watermark (and a listing token) moves only for a folder this pass listed, and only when the pass applied
+     * everything (nothing held): a folder missing from the folder list (file-tree stores deliver folders
      * late) is listed from its old watermark on the next pass. The held devices are stored in [PATCH_GAP_DEVICES_KEY],
      * and their folders are listed in full on every pass; a pass that starts with a stored held device and finds no gap
-     * left (the hold ends here, by itself or by a skip) lists every other folder in full too, except this device's own
-     * (this also covers a watermark seeded from the single old one during a hold). `LAST_SYNCHRONIZED_KEY` moves on every
-     * pass that read a folder list (it is the "Last updated" time and the base of [SyncableDatabaseAccessor.hasChanges]).
+     * left (the hold ends here, by itself or by a skip) lists every other folder in full too, except this device's own.
+     * `LAST_SYNCHRONIZED_KEY` moves on every pass that read a folder list (it is the "Last updated" time and the base of
+     * [SyncableDatabaseAccessor.hasChanges]).
      * A held device whose folder the folder list does not show stays held, and is published as a gap without numbers,
      * so the user can still skip it; skipping it releases it. An empty folder list on a device that has joined (it has
      * sync status rows) is a server failure: nothing is committed, the held devices are returned as gaps without numbers
@@ -1760,19 +1791,25 @@ class CloudSync(
         val devicePatchFolders = adapter.getFolders(syncFolder)
 
         // The watermarks this pass starts from. Unset single watermark: a fresh join or a reset, list everything. No
-        // per-folder ones yet (the first pass after the update): each listed folder starts from the single one.
-        val watermarks: Map<String, Long> = when {
-            lastSynchronized <= 0 -> emptyMap()
-            storedWatermarks == null -> devicePatchFolders.associate { it.id to lastSynchronized }
-            else -> storedWatermarks
-        }
+        // per-folder ones yet (the first pass after the update): list everything once too, since the single one came
+        // from this device's clock and may have hidden a patch for good (#4299). A watermark later than this pass (a
+        // clock once set ahead, then corrected, #4299) is not trusted at all: its folder is listed in full. Read as this
+        // pass, it would still hide a patch uploaded between that bad pass's true time and the overlap below now.
+        val trusted = lastSynchronized > 0 && storedWatermarks != null
+        val watermarks: Map<String, Long> =
+            if (!trusted) emptyMap() else storedWatermarks.orEmpty().filterValues { it <= synchronizedAt }
+        // A folder whose watermark was dropped as later than this pass gets no token either: its listing is not trusted.
+        val untrusted = storedWatermarks.orEmpty().keys - watermarks.keys
+        val storedTokens = dbDef.dao.getString(PATCH_LISTING_TOKENS_KEY)?.let(::parsePatchListingTokens).orEmpty()
 
-        // The held devices and the watermarks go with "Last updated", in one write. [moved]: the ids of the folders
-        // whose watermark moves to this pass (none while anything is held).
-        suspend fun commitListing(gaps: List<PatchGap>, moved: Collection<String> = emptyList()) {
-            dbDef.dao.setConfig(listOf(
+        // The held devices and the watermarks go with "Last updated", in one write. [moved]: the newest file time this
+        // pass listed in each folder whose watermark moves (none while anything is held). [tokens]: every folder's listing
+        // token after this pass (null: the stored ones stay).
+        suspend fun commitListing(gaps: List<PatchGap>, moved: Map<String, Long> = emptyMap(), tokens: Map<String, String>? = null) {
+            dbDef.dao.setConfig(listOfNotNull(
                 SyncConfiguration(PATCH_GAP_DEVICES_KEY, stringValue = gaps.map { it.deviceFolder }.distinct().joinToString("\n")),
-                SyncConfiguration(PATCH_WATERMARKS_KEY, stringValue = formatPatchWatermarks(watermarks + moved.associateWith { synchronizedAt })),
+                SyncConfiguration(PATCH_WATERMARKS_KEY, stringValue = formatPatchWatermarks(watermarks + moved.mapValues { minOf(it.value, synchronizedAt) })),
+                tokens?.let { SyncConfiguration(PATCH_LISTING_TOKENS_KEY, stringValue = formatPatchListingTokens(it)) },
                 SyncConfiguration(LAST_SYNCHRONIZED_KEY, longValue = synchronizedAt),
             ))
             publishPatchGaps(dbDef.category, gaps)
@@ -1815,10 +1852,19 @@ class CloudSync(
             f.id to (if (f.name in held) null else watermarks[f.id]?.let { it - patchListingOverlapMs }?.takeIf { it > 0 })
         }
         val listedInFull = devicePatchFolders.filter { since[it.id] == null }.mapTo(HashSet()) { it.id }
-        suspend fun list(folders: List<CloudFile>): List<CloudFile> =
-            folders.groupBy { if (it.id in listedInFull) null else since[it.id] }.flatMap { (from, group) ->
-                adapter.listFiles(parentsIds = group.map { it.id }, createdTimeAtLeast = from)
-            }
+        // The listing tokens this pass got, by folder id ([PATCH_LISTING_TOKENS_KEY]).
+        val passTokens = HashMap<String, String>()
+        // [relisting]: a folder listed again in full (a gap to confirm, a hold that ends) must be listed: no token.
+        suspend fun list(folders: List<CloudFile>, relisting: Boolean = false): List<CloudFile> {
+            val listing = adapter.listPatchFolders(folders.map { f ->
+                val token = if (relisting || !trusted || f.name in held || f.id in untrusted) null else storedTokens[f.id]
+                PatchFolderQuery(f.id, if (f.id in listedInFull) null else since[f.id], token)
+            })
+            val ids = folders.mapTo(HashSet()) { it.id }
+            passTokens.keys.removeAll(ids)
+            passTokens += listing.tokens.filterKeys { it in ids }
+            return listing.files
+        }
         var patchResults = list(devicePatchFolders)
 
         class FolderWithMeta(val folder: CloudFile, val loadedCount: Long)
@@ -1890,7 +1936,7 @@ class CloudSync(
         suspend fun relistInFull(relisted: List<CloudFile>) {
             val ids = relisted.mapTo(HashSet()) { it.id }
             listedInFull += ids
-            patchResults = patchResults.filter { it.parentId !in ids } + list(relisted)
+            patchResults = patchResults.filter { it.parentId !in ids } + list(relisted, relisting = true)
             listing = analyse(patchResults, skip)
         }
         // A gap is confirmed when its folder was listed in full in this pass (legacy Drive folders can share a name).
@@ -1935,7 +1981,7 @@ class CloudSync(
             val watermark = watermarks[f.folder.id] ?: continue
             val num = patchNumber(file.name)
             if (file.parentId == ownFolder && num in ownUnrecorded) continue
-            if (file.createdTime >= watermark && num <= f.loadedCount && dbDef.dao.syncStatus(f.folder.name, num) == null) {
+            if (file.createdTime > watermark && num <= f.loadedCount && dbDef.dao.syncStatus(f.folder.name, num) == null) {
                 Log.i(TAG, "Not applying patch $num of ${f.folder.name} in ${dbDef.categoryName}: it turned up after the device's sequence went on past it (skipped)")
             }
         }
@@ -1958,8 +2004,14 @@ class CloudSync(
             for (device in releasable) {
                 Log.w(TAG, "Patch gap skipped at the user's request in ${dbDef.categoryName}: device folder $device was not listed; it is no longer waited for")
             }
-            // Every listed folder's pending patches are applied now: each listed folder's watermark moves to this pass.
-            commitListing(emptyList(), moved = listedIds)
+            // Every listed folder's pending patches are applied now: each listed folder's watermark moves to the newest
+            // file time listed there (#4299). Those are the server's times (Nextcloud: the uploader's clock), so neither
+            // this device's clock nor another uploader's skew against it can hide a later patch of that folder: its
+            // device stamps it at or after its own earlier ones. A folder that listed nothing keeps its watermark.
+            // Each listed folder's token is the one this pass got (none: the folder is listed next time).
+            commitListing(emptyList(), moved = patchResults.filter { it.parentId in listedIds }
+                .groupBy { it.parentId }.mapValues { (_, files) -> files.maxOf { it.createdTime } },
+                tokens = (if (trusted) storedTokens - untrusted else emptyMap()) - listedIds + passTokens)
         }
 
         if(patches.isEmpty()) {
@@ -2156,11 +2208,25 @@ internal fun splitAtPatchGap(deviceFolder: String, loaded: Long, pending: Collec
     return PatchSequenceSplit(applicable, PatchGap(deviceFolder, reached, missing))
 }
 
-/** Reads [PATCH_WATERMARKS_KEY]: device folder id to watermark; a damaged line is left out (that folder is listed in full). */
+/**
+ * Reads [PATCH_WATERMARKS_KEY]: device folder id to watermark; a damaged line, or a watermark at or below 0 (no bound), is
+ * left out (that folder is listed in full).
+ */
 internal fun parsePatchWatermarks(text: String): Map<String, Long> = text.split("\n").mapNotNull { line ->
     val tab = line.lastIndexOf('\t')
-    if (tab <= 0) null else line.substring(tab + 1).toLongOrNull()?.let { line.substring(0, tab) to it }
+    if (tab <= 0) null else line.substring(tab + 1).toLongOrNull()?.takeIf { it > 0 }?.let { line.substring(0, tab) to it }
 }.toMap()
+
+/** Reads [PATCH_LISTING_TOKENS_KEY]: device folder id to listing token; a damaged line is left out (no token). */
+internal fun parsePatchListingTokens(text: String): Map<String, String> = text.split("\n").mapNotNull { line ->
+    val tab = line.lastIndexOf('\t')
+    if (tab <= 0 || tab == line.length - 1) null else line.substring(0, tab) to line.substring(tab + 1)
+}.toMap()
+
+/** Writes [PATCH_LISTING_TOKENS_KEY] (see [parsePatchListingTokens]); a token the format cannot hold is left out. */
+internal fun formatPatchListingTokens(tokens: Map<String, String>): String =
+    tokens.entries.filter { '\t' !in it.value && '\n' !in it.value && '\n' !in it.key }.sortedBy { it.key }
+        .joinToString("\n") { "${it.key}\t${it.value}" }
 
 /** Writes [PATCH_WATERMARKS_KEY] (see [parsePatchWatermarks]). */
 internal fun formatPatchWatermarks(watermarks: Map<String, Long>): String =

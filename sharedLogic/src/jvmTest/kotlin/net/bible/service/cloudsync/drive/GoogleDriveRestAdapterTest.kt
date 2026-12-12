@@ -83,6 +83,41 @@ class GoogleDriveRestAdapterTest {
         assertTrue(queries.all { q -> Regex("in parents").findAll(q).count() <= DRIVE_MAX_PARENTS_PER_QUERY })
     }
 
+    /**
+     * #4299 rework: each device folder is listed from its own watermark, so folders with different bounds need a query
+     * each. They run at most [net.bible.service.cloudsync.MAX_PARALLEL_FOLDER_LISTINGS] at once.
+     */
+    @Test
+    fun patchFoldersWithDistinctBoundsAreQueriedConcurrentlyWithinTheLimit() = runBlocking {
+        val inFlight = java.util.concurrent.atomic.AtomicInteger()
+        val most = java.util.concurrent.atomic.AtomicInteger()
+        val queries = java.util.concurrent.CopyOnWriteArrayList<String>()
+        val engine = io.ktor.client.engine.mock.MockEngine { request ->
+            queries += request.url.parameters["q"]!!
+            most.accumulateAndGet(inFlight.incrementAndGet(), ::maxOf)
+            kotlinx.coroutines.delay(20)
+            inFlight.decrementAndGet()
+            respond("""{"files":[]}""", io.ktor.http.HttpStatusCode.OK,
+                io.ktor.http.headersOf(io.ktor.http.HttpHeaders.ContentType, "application/json"))
+        }
+        val a = GoogleDriveRestAdapter(auth, createGoogleDriveHttpClient(engine))
+        a.listPatchFolders((1..20).map { net.bible.service.cloudsync.PatchFolderQuery("f$it", 1000L * it) })
+        assertEquals(20, queries.size, "$queries")
+        assertTrue(queries.all { Regex("in parents").findAll(it).count() == 1 }, "$queries")
+        assertTrue(most.get() in 2..net.bible.service.cloudsync.MAX_PARALLEL_FOLDER_LISTINGS, "at most the limit at once, was ${most.get()}")
+    }
+
+    /** Folders that share a bound share one query (up to [DRIVE_MAX_PARENTS_PER_QUERY] parents each). */
+    @Test
+    fun patchFoldersSharingABoundShareOneQuery() = runBlocking {
+        val parents = (1..10).map { adapter.createNewFolder("device-$it", root).id }
+        parents.forEach { server.putFile("1.14.sqlite3.gz", it, byteArrayOf(1), 10L) }
+        val before = server.requests.size
+        val files = adapter.listPatchFolders(parents.map { net.bible.service.cloudsync.PatchFolderQuery(it, 5L) }).files
+        assertEquals(1, server.requests.size - before)
+        assertEquals(parents.toSet(), files.map { it.parentId }.toSet())
+    }
+
     /** A chunk of parents larger than one page is followed through all its pages, every chunk on its own. */
     @Test
     fun listFilesFollowsThePagesOfEveryChunk() = runBlocking {

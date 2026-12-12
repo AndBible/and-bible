@@ -42,6 +42,9 @@ import net.bible.service.cloudsync.SyncableDatabaseAccessor
 import net.bible.service.cloudsync.TAG
 import net.bible.service.cloudsync.normalizeSyncServerUrl
 import net.bible.service.cloudsync.CloudFileExistsException
+import net.bible.service.cloudsync.MAX_PARALLEL_FOLDER_LISTINGS
+import net.bible.service.cloudsync.PatchFolderListing
+import net.bible.service.cloudsync.PatchFolderQuery
 import net.bible.service.common.CommonUtils
 import net.bible.service.common.asyncMap
 import java.io.File
@@ -238,7 +241,7 @@ class NextCloudAdapter(
         // Use base folder as default search location if none specified
         val defaultParent = getBaseFolderId() ?: "/"
         // Bounded like listChangedFilesInFolders: one request per device folder, and every join adds a folder.
-        val results = (parentsIds ?: listOf(defaultParent)).asyncMap(6) { parentFolder ->
+        val results = (parentsIds ?: listOf(defaultParent)).asyncMap(MAX_PARALLEL_FOLDER_LISTINGS) { parentFolder ->
             // NextCloudSearchMethod method is used for searching recently modified
             // patch files (more efficient than listing them all).
             // Method search scope, however, is infinitely deep (NextCloud server, as
@@ -268,6 +271,15 @@ class NextCloudAdapter(
         }
         return filtered.map { it.toSyncFile() }
     }
+
+    /**
+     * One request per device folder (SEARCH from its own bound, or PROPFIND in full), at most
+     * [MAX_PARALLEL_FOLDER_LISTINGS] at once over all folders: a quiet folder's bound is its newest file time less the
+     * overlap, so its SEARCH answers only the files of its last 15 minutes of activity (often one). No tokens: a check of the folder would cost a request too.
+     */
+    override suspend fun listPatchFolders(folders: List<PatchFolderQuery>): PatchFolderListing = PatchFolderListing(
+        folders.asyncMap(MAX_PARALLEL_FOLDER_LISTINGS) { listFiles(listOf(it.folderId), null, null, it.createdTimeAtLeast) }.flatten()
+    )
 
     private var changedSearchRefused = false
 
@@ -329,7 +341,7 @@ class NextCloudAdapter(
                 // A full/partial page is never safe input for a saved change watermark.
             }
         }
-        val results = parents.toList().asyncMap(6) { parent ->
+        val results = parents.toList().asyncMap(MAX_PARALLEL_FOLDER_LISTINGS) { parent ->
             val operation = GenericRemoteOperation(
                 object : org.apache.jackrabbit.webdav.client.methods.PropFindMethod(
                     client.getFilesDavUri(parent),

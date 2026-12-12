@@ -71,6 +71,15 @@ class CloudSyncWatermarkTest {
         var onList: () -> Unit = {}
         /** Each listing's folders and lower time bound (null: a full listing), in call order. */
         val listings = java.util.concurrent.CopyOnWriteArrayList<Pair<Set<String>, Long?>>()
+        /** The number of files each listing returned, in call order. */
+        val listingSizes = java.util.concurrent.CopyOnWriteArrayList<Int>()
+        /** Every [listPatchFolders] call's folders. */
+        val patchQueries = java.util.concurrent.CopyOnWriteArrayList<List<PatchFolderQuery>>()
+        /**
+         * The token each folder has now ([CloudAdapter.listPatchFolders]): a query carrying it is left out. Empty: no
+         * tokens, as Google Drive and Nextcloud.
+         */
+        val folderTokens = java.util.concurrent.ConcurrentHashMap<String, String>()
         /**
          * Like Nextcloud's SEARCH without a limit (#4294 review): a listing with a lower time bound returns only the
          * oldest [incrementalCap] matches, also from time 0. A full listing (no bound) is complete.
@@ -87,9 +96,18 @@ class CloudSyncWatermarkTest {
             val snapshot = files
             listings += (parentsIds.orEmpty().toSet()) to createdTimeAtLeast
             onList()
-            val found = snapshot.filter { it.createdTime >= (createdTimeAtLeast ?: 0L) && (parentsIds == null || it.parentId in parentsIds) }
+            // Strictly after the bound, as Nextcloud's `d:gt` and Google Drive's `createdTime >` (#4299).
+            val found = snapshot.filter { (createdTimeAtLeast == null || it.createdTime > createdTimeAtLeast) && (parentsIds == null || it.parentId in parentsIds) }
             val cap = incrementalCap
-            return if (createdTimeAtLeast == null || cap == null) found else found.sortedBy { it.createdTime }.take(cap)
+            return (if (createdTimeAtLeast == null || cap == null) found else found.sortedBy { it.createdTime }.take(cap))
+                .also { listingSizes += it.size }
+        }
+        override suspend fun listPatchFolders(folders: List<PatchFolderQuery>): PatchFolderListing {
+            patchQueries += folders
+            val tokens = folderTokens.toMap()
+            val listed = folders.filter { it.unchangedToken == null || it.unchangedToken != tokens[it.folderId] }
+            return PatchFolderListing(super.listPatchFolders(listed).files,
+                folders.mapNotNull { q -> tokens[q.folderId]?.let { q.folderId to it } }.toMap())
         }
         override suspend fun getFolders(parentId: String) = folders
         override suspend fun download(id: String, sink: Sink, onProgress: DownloadProgressListener?) {
@@ -172,6 +190,9 @@ class CloudSyncWatermarkTest {
             db.dao.setConfig(SYNC_FOLDER_FILE_ID_KEY, "sync-folder")
             db.dao.setConfig(SYNC_DEVICE_FOLDER_FILE_ID_KEY, "device-folder")
             db.dao.setConfig(LAST_SYNCHRONIZED_KEY, 100L)
+            // A device that has synced since the per-folder watermarks came (#4294): without them the first pass lists
+            // every folder in full (#4299).
+            db.dao.setConfig(PATCH_WATERMARKS_KEY, formatPatchWatermarks(mapOf("remote-folder" to 100L)))
 
             // Build a genuine remote patch, then leave the local database without its row or upload log.
             val label = BookmarkEntities.Label(name = "missed patch")
@@ -1353,6 +1374,7 @@ class CloudSyncWatermarkTest {
         f.adapter.files = emptyList()
         val own = CloudFile("device-folder", f.cloud.syncDeviceName, 0L, 1L, "sync-folder")
         f.adapter.folders += own
+        f.db.dao.setConfig(PATCH_WATERMARKS_KEY, formatPatchWatermarks(mapOf("remote-folder" to 100L, "device-folder" to 100L)))
         f.holdOnOtherDevice()
         f.adapter.files += CloudFile("remote-folder-1", "1.${f.db.version()}.sqlite3.gz", 1L, System.currentTimeMillis(), "remote-folder")
         Thread.sleep(5)
@@ -1443,32 +1465,31 @@ class CloudSyncWatermarkTest {
         f.adapter.folders = emptyList()
         f.cloud.synchronize()
         assertEquals(100L, f.db.dao.getLong(LAST_SYNCHRONIZED_KEY))
-        assertNull(f.db.dao.getString(PATCH_WATERMARKS_KEY))
+        assertEquals(formatPatchWatermarks(mapOf("remote-folder" to 100L)), f.db.dao.getString(PATCH_WATERMARKS_KEY))
     }
 
     /**
-     * The first pass after the update seeds each folder's watermark from the single one; afterwards a folder's watermark
-     * moves only when it is listed, also across a restart.
+     * A folder's watermark moves only when it is listed (to the newest file time listed there, #4299), also across a
+     * restart.
      */
-    @Test fun perFolderWatermarksMigrateFromTheSingleOneAndSurviveARestart() = withFixture { f ->
+    @Test fun perFolderWatermarksMoveOnlyWhenListedAndSurviveARestart() = withFixture { f ->
         f.adapter.files = emptyList()
         f.adapter.folders += CloudFile("third-folder", "third-device", 0L, 1L, "sync-folder")
+        f.db.dao.setConfig(PATCH_WATERMARKS_KEY, formatPatchWatermarks(mapOf("remote-folder" to 100L, "third-folder" to 100L)))
         f.cloud.synchronize()
-        assertEquals(listOf(setOf("remote-folder", "third-folder") to 100L), f.adapter.listings.toList(), "seeded from the single watermark")
-        val first = checkNotNull(f.db.dao.getLong(LAST_SYNCHRONIZED_KEY))
+        assertEquals(listOf(setOf("remote-folder", "third-folder") to 100L), f.adapter.listings.toList(), "one query for one bound")
 
         val folders = f.adapter.folders
         f.adapter.folders = folders.filter { it.id != "third-folder" }
-        Thread.sleep(5)
+        f.adapter.files = f.remoteFiles(1L, version = f.db.version(), time = { 300L })
         f.cloud.synchronize()
-        val second = checkNotNull(f.db.dao.getLong(LAST_SYNCHRONIZED_KEY))
-        assertTrue(second > first)
+        assertEquals(1L, f.db.dao.lastPatchNum("remote-device"))
 
         val restarted = f.restart()
         f.adapter.folders = folders
         f.adapter.listings.clear()
         restarted.synchronize()
-        assertEquals(setOf(setOf("remote-folder") to second, setOf("third-folder") to first), f.adapter.listings.toSet())
+        assertEquals(setOf(setOf("remote-folder") to 300L, setOf("third-folder") to 100L), f.adapter.listings.toSet())
     }
 
     /** A reset that removed the single watermark lists every folder in full, whatever per-folder watermarks are left. */
@@ -1573,18 +1594,281 @@ class CloudSyncWatermarkTest {
     }
 
     /**
-     * An upload stamped just before the previous pass started (Nextcloud keeps the uploader's clock, in whole seconds,
-     * and the upload may end after that pass listed) is found: a folder is listed from a margin below its watermark.
+     * An upload stamped just before the newest one listed (Nextcloud keeps the uploader's clock, in whole seconds, taken
+     * before an upload that may end after the pass listed the folder) is found: a folder is listed from a margin below
+     * its watermark.
      */
     @Test fun folderIsListedFromAMarginBelowItsWatermark() = withFixture { f ->
         f.cloud.patchListingOverlapMs = PATCH_LISTING_OVERLAP_MS
-        f.adapter.files = emptyList()
+        val watermark = System.currentTimeMillis()
+        f.adapter.files = f.remoteFiles(1L, version = f.db.version(), time = { watermark })
         f.cloud.synchronize()
-        val watermark = checkNotNull(f.db.dao.getLong(LAST_SYNCHRONIZED_KEY))
-        f.adapter.files = listOf(CloudFile("late", "1.${f.db.version()}.sqlite3.gz", 1L, watermark - 1_000L, "remote-folder"))
+        f.adapter.files += f.remoteFiles(2L, version = f.db.version(), time = { watermark - 1_000L })
         f.adapter.listings.clear()
         f.cloud.synchronize()
         assertEquals(listOf(setOf("remote-folder") to watermark - PATCH_LISTING_OVERLAP_MS), f.adapter.listings.toList())
+        assertEquals(2L, f.db.dao.lastPatchNum("remote-device"))
+    }
+
+    /**
+     * #4299: this device's clock runs an hour ahead of the server. Another device uploads a patch after this device's
+     * pass, at a server time still below this device's clock less the overlap. A watermark taken from this device's
+     * clock hid it for good (it is that device's last patch, so no gap reveals it); the folder's own listed times do not.
+     */
+    @Test fun deviceClockAheadOfTheServerDoesNotHideALaterUpload() = withFixture { f ->
+        f.cloud.patchListingOverlapMs = PATCH_LISTING_OVERLAP_MS
+        val server = System.currentTimeMillis() - 60 * 60_000L
+        f.adapter.files = f.remoteFiles(1L, version = f.db.version(), time = { server })
+        f.cloud.synchronize()
+        assertEquals(1L, f.db.dao.lastPatchNum("remote-device"), "sanity: the first patch applies")
+
+        f.adapter.files += f.remoteFiles(2L, version = f.db.version(), time = { server + 1_000L })
+        f.cloud.synchronize()
+        assertEquals(2L, f.db.dao.lastPatchNum("remote-device"))
+    }
+
+    /**
+     * #4299: Nextcloud stamps a file with the uploader's clock. An uploader running more than the overlap behind this
+     * device (whose clock is right) uploads its next patch after this device's pass: it is still found, because that
+     * folder's watermark comes from that uploader's own earlier stamps.
+     */
+    @Test fun uploaderClockBehindByMoreThanTheOverlapStillFindsItsPatch() = withFixture { f ->
+        f.cloud.patchListingOverlapMs = PATCH_LISTING_OVERLAP_MS
+        val now = System.currentTimeMillis()
+        val behind = now - 2 * PATCH_LISTING_OVERLAP_MS
+        f.adapter.folders += CloudFile("other-folder", "other-device", 0L, 1L, "sync-folder")
+        val version = f.db.version()
+        f.adapter.files = f.remoteFiles(1L, version = version, time = { now }) +
+            CloudFile("other-1", "1.$version.sqlite3.gz", 1L, behind, "other-folder")
+        f.cloud.synchronize()
+        assertEquals(1L, f.db.dao.lastPatchNum("other-device"), "sanity: the first patch applies")
+
+        f.adapter.files += CloudFile("other-2", "2.$version.sqlite3.gz", 1L, behind + 5_000L, "other-folder")
+        f.cloud.synchronize()
+        assertEquals(2L, f.db.dao.lastPatchNum("other-device"))
+        assertTrue(f.db.dao.getString(PATCH_GAP_DEVICES_KEY).isNullOrEmpty())
+    }
+
+    /**
+     * #4299: a watermark stored while the clock was set a day ahead (then corrected) no longer hides every later patch
+     * until the clock catches up: it is read as no later than the pass, and the next stored one comes from listed times.
+     */
+    @Test fun watermarkInTheFutureRecoversOnceTheClockIsCorrected() = withFixture { f ->
+        f.cloud.patchListingOverlapMs = PATCH_LISTING_OVERLAP_MS
+        val now = System.currentTimeMillis()
+        val future = now + 24 * 60 * 60_000L
+        f.db.dao.setConfig(LAST_SYNCHRONIZED_KEY, future)
+        f.db.dao.setConfig(PATCH_WATERMARKS_KEY, formatPatchWatermarks(mapOf("remote-folder" to future)))
+        f.adapter.files = f.remoteFiles(1L, version = f.db.version(), time = { now - 1_000L })
+        f.cloud.synchronize()
         assertEquals(1L, f.db.dao.lastPatchNum("remote-device"))
+        val stored = parsePatchWatermarks(checkNotNull(f.db.dao.getString(PATCH_WATERMARKS_KEY))).getValue("remote-folder")
+        assertTrue(stored <= System.currentTimeMillis(), "stored watermark $stored is not in the future")
+
+        f.adapter.files += f.remoteFiles(2L, version = f.db.version(), time = { now })
+        f.cloud.synchronize()
+        assertEquals(2L, f.db.dao.lastPatchNum("remote-device"))
+    }
+
+    /**
+     * #4299 review F1: a watermark later than the pass (stored while the clock was set a day ahead) is not trusted at
+     * all: its folder is listed in full. Read as the pass's start, it hid a patch uploaded between the bad pass and
+     * the overlap below now, for good.
+     */
+    @Test fun watermarkInTheFutureListsItsFolderInFull() = withFixture { f ->
+        f.cloud.patchListingOverlapMs = PATCH_LISTING_OVERLAP_MS
+        val now = System.currentTimeMillis()
+        val future = now + 24 * 60 * 60_000L
+        f.db.dao.setConfig(LAST_SYNCHRONIZED_KEY, now - 2 * 60 * 60_000L)
+        f.db.dao.setConfig(PATCH_WATERMARKS_KEY, formatPatchWatermarks(mapOf("remote-folder" to future)))
+        f.adapter.files = f.remoteFiles(1L, version = f.db.version(), time = { now - 60 * 60_000L })
+        f.cloud.synchronize()
+        assertEquals(listOf(setOf("remote-folder") to null), f.adapter.listings.toList())
+        assertEquals(1L, f.db.dao.lastPatchNum("remote-device"))
+    }
+
+    /**
+     * #4299 review: an uploader whose clock runs ahead stamps files later than this pass (Nextcloud keeps the uploader's
+     * clock). The stored watermark is capped at the pass, so the next pass still lists that folder incrementally (a
+     * watermark later than the pass would be listed in full on every pass) and finds the uploader's next patch once its
+     * clock is corrected.
+     */
+    @Test fun watermarkFromAnUploaderClockAheadIsStoredCappedAtThePass() = withFixture { f ->
+        f.cloud.patchListingOverlapMs = PATCH_LISTING_OVERLAP_MS
+        val now = System.currentTimeMillis()
+        f.adapter.files = f.remoteFiles(1L, version = f.db.version(), time = { now + 2 * 60 * 60_000L })
+        f.cloud.synchronize()
+        assertEquals(1L, f.db.dao.lastPatchNum("remote-device"), "sanity: the first patch applies")
+        val stored = parsePatchWatermarks(checkNotNull(f.db.dao.getString(PATCH_WATERMARKS_KEY))).getValue("remote-folder")
+        val synchronizedAt = checkNotNull(f.db.dao.getLong(LAST_SYNCHRONIZED_KEY))
+        assertEquals(synchronizedAt, stored, "capped at the pass")
+
+        f.adapter.files += f.remoteFiles(2L, version = f.db.version(), time = { System.currentTimeMillis() })
+        f.adapter.listings.clear()
+        f.cloud.synchronize()
+        assertTrue(f.adapter.listings.none { it.second == null }, "listed incrementally: ${f.adapter.listings}")
+        assertEquals(2L, f.db.dao.lastPatchNum("remote-device"))
+    }
+
+    /**
+     * #4299 review F3: the first pass after the update (only the single watermark of old, taken from this device's
+     * clock, is stored) lists every folder in full once, so a patch the old watermark hid is applied now.
+     */
+    @Test fun firstPassAfterTheUpdateListsEveryFolderInFullOnce() = withFixture { f ->
+        f.db.dao.removeConfig(PATCH_WATERMARKS_KEY)
+        f.adapter.folders += CloudFile("third-folder", "third-device", 0L, 1L, "sync-folder")
+        f.adapter.files = f.remoteFiles(1L, version = f.db.version(), time = { 50L })
+        f.cloud.synchronize()
+        assertEquals(listOf(setOf("remote-folder", "third-folder") to null), f.adapter.listings.toList())
+        assertEquals(1L, f.db.dao.lastPatchNum("remote-device"))
+
+        f.adapter.listings.clear()
+        f.cloud.synchronize()
+        assertEquals(setOf(setOf("remote-folder") to 50L, setOf("third-folder") to null), f.adapter.listings.toSet(),
+            "afterwards incremental where a file was listed")
+    }
+
+    /**
+     * #4299 rework: each folder is listed from exactly its own watermark less the overlap (no grid: a grid made quiet
+     * folders list older files, and Nextcloud's SEARCH then fell back to a full listing). Folders with different bounds
+     * are separate listings; folders sharing one share a listing.
+     */
+    @Test fun eachFolderIsListedFromExactlyItsOwnBound() = withFixture { f ->
+        f.cloud.patchListingOverlapMs = PATCH_LISTING_OVERLAP_MS
+        val now = System.currentTimeMillis()
+        f.adapter.folders += listOf("third-folder", "fourth-folder").map { CloudFile(it, "$it-device", 0L, 1L, "sync-folder") }
+        val a = now - 60 * 60_000L + 7_001L
+        val b = now - 30 * 60_000L + 3_003L
+        f.db.dao.setConfig(LAST_SYNCHRONIZED_KEY, now - 1_000L)
+        f.db.dao.setConfig(PATCH_WATERMARKS_KEY, formatPatchWatermarks(mapOf("remote-folder" to a, "third-folder" to b, "fourth-folder" to b)))
+        f.adapter.files = emptyList()
+        f.cloud.synchronize()
+        assertEquals(setOf(
+            setOf("remote-folder") to a - PATCH_LISTING_OVERLAP_MS,
+            setOf("third-folder", "fourth-folder") to b - PATCH_LISTING_OVERLAP_MS,
+        ), f.adapter.listings.toSet())
+        assertEquals(2, f.adapter.listings.size)
+    }
+
+    /**
+     * #4299 rework (Nextcloud cost): a quiet folder's listing returns only its newest patch (the one its watermark came
+     * from), not its history, so Nextcloud's SEARCH stays one small request (no fallback at 100 results). An active
+     * folder returns the new patch besides.
+     */
+    @Test fun quietFolderListsOnlyItsNewestPatch() = withFixture { f ->
+        f.cloud.patchListingOverlapMs = PATCH_LISTING_OVERLAP_MS
+        val now = System.currentTimeMillis()
+        val step = 20 * 60_000L
+        f.adapter.files = f.filesOf("remote-folder", 1L..150L) { now - (151 - it) * step }
+        f.db.dao.removeConfig(PATCH_WATERMARKS_KEY)
+        f.cloud.synchronize()
+        assertEquals(150L, f.db.dao.lastPatchNum("remote-device"), "sanity: listed in full once")
+
+        f.adapter.listings.clear()
+        f.adapter.listingSizes.clear()
+        f.cloud.synchronize()
+        assertEquals(1, f.adapter.listings.size, "${f.adapter.listings}")
+        assertEquals(listOf(1), f.adapter.listingSizes.toList(), "a quiet folder lists only its newest patch")
+
+        f.adapter.files += f.filesOf("remote-folder", 151L..151L) { now }
+        f.adapter.listingSizes.clear()
+        f.cloud.synchronize()
+        assertEquals(listOf(2), f.adapter.listingSizes.toList(), "an active folder lists the new patch and its newest")
+        assertEquals(151L, f.db.dao.lastPatchNum("remote-device"))
+    }
+
+    /**
+     * #4299 rework (WebDAV cost): an adapter that can tell a folder has not changed since a listing whose patches were
+     * all applied gets that listing's token back and lists nothing there; the token survives a restart. A change (a new
+     * token) is listed and applied.
+     */
+    @Test fun unchangedFolderIsLeftOutOnceItsListingIsApplied() = withFixture { f ->
+        f.adapter.folderTokens["remote-folder"] = "v1"
+        f.cloud.synchronize()
+        assertEquals(1L, f.db.dao.lastPatchNum("remote-device"))
+        assertNull(f.adapter.patchQueries.last().single().unchangedToken, "no token stored yet")
+
+        val restarted = f.restart()
+        f.adapter.listings.clear()
+        restarted.synchronize()
+        assertEquals("v1", f.adapter.patchQueries.last().single().unchangedToken)
+        assertEquals(emptyList(), f.adapter.listings.toList(), "an unchanged folder is not listed")
+
+        f.adapter.files += f.remoteFiles(2L, version = f.db.version(), time = { 300L })
+        f.adapter.folderTokens["remote-folder"] = "v2"
+        restarted.synchronize()
+        assertEquals(2L, f.db.dao.lastPatchNum("remote-device"))
+        restarted.synchronize()
+        assertEquals("v2", f.adapter.patchQueries.last().single().unchangedToken)
+    }
+
+    /** A token is stored only by a pass that applied everything: a failed pass leaves the folder to be listed again. */
+    @Test fun folderTokenIsStoredOnlyWhenThePassAppliesEverything() = withFixture { f ->
+        f.adapter.folderTokens["remote-folder"] = "v1"
+        f.adapter.failDownload = true
+        runCatching { f.cloud.synchronize() }
+        assertNull(f.db.dao.lastPatchNum("remote-device"), "sanity: the pass failed")
+        f.adapter.failDownload = false
+        f.cloud.synchronize()
+        assertNull(f.adapter.patchQueries.last().single().unchangedToken, "nothing stored by the failed pass")
+        assertEquals(1L, f.db.dao.lastPatchNum("remote-device"))
+    }
+
+    /** A token is not passed for a folder that must be listed in full: held, or the first pass after the update. */
+    @Test fun folderTokenIsNotPassedWhenTheFolderMustBeListedInFull() = withFixture { f ->
+        f.db.dao.setConfig(PATCH_LISTING_TOKENS_KEY, "remote-folder\tv1")
+        f.adapter.folderTokens["remote-folder"] = "v1"
+        f.db.dao.setConfig(PATCH_GAP_DEVICES_KEY, "remote-device")
+        f.cloud.synchronize()
+        assertEquals(listOf(null), f.adapter.patchQueries.first().map { it.unchangedToken }, "held")
+        assertEquals(1L, f.db.dao.lastPatchNum("remote-device"))
+
+        f.db.dao.removeConfig(PATCH_WATERMARKS_KEY)
+        f.adapter.patchQueries.clear()
+        f.cloud.synchronize()
+        assertEquals(listOf(null), f.adapter.patchQueries.first().map { it.unchangedToken }, "first pass after the update")
+    }
+
+    /** A held pass stores no tokens: the other folders keep the ones stored before the hold. */
+    @Test fun heldPassKeepsTheStoredTokens() = withFixture { f ->
+        f.adapter.folderTokens["remote-folder"] = "v1"
+        f.cloud.synchronize()
+        assertEquals("remote-folder\tv1", f.db.dao.getString(PATCH_LISTING_TOKENS_KEY), "sanity: stored")
+        f.adapter.folderTokens["remote-folder"] = "v2"
+        f.adapter.folderTokens["other-folder"] = "o1"
+        f.holdOnOtherDevice()
+        assertEquals("remote-folder\tv1", f.db.dao.getString(PATCH_LISTING_TOKENS_KEY))
+    }
+
+    /** A folder listed again in full to confirm a gap is listed whatever its token: a hidden patch must show. */
+    @Test fun gapConfirmationRelistsWithoutAToken() = withFixture { f ->
+        f.db.dao.addStatus(SyncStatus("remote-device", 3L, 1L, 90L))
+        f.db.dao.setConfig(PATCH_LISTING_TOKENS_KEY, "remote-folder\tv0")
+        f.adapter.folderTokens["remote-folder"] = "v1"
+        val version = f.db.version()
+        f.adapter.files = listOf(
+            CloudFile("p4", "4.$version.sqlite3.gz", 1L, 50L, "remote-folder"),
+            CloudFile("p5", "5.$version.sqlite3.gz", 1L, 200L, "remote-folder"),
+        )
+        f.cloud.synchronize()
+        assertEquals(listOf("v0", null), f.adapter.patchQueries.map { it.single().unchangedToken })
+        assertEquals(listOf(100L, null), f.adapter.patchQueries.map { it.single().createdTimeAtLeast })
+        assertEquals(5L, f.db.dao.lastPatchNum("remote-device"))
+    }
+
+    /** A folder whose watermark is later than the pass is not trusted: its token is neither passed nor kept. */
+    @Test fun folderWithAWatermarkInTheFutureGetsNoToken() = withFixture { f ->
+        val future = System.currentTimeMillis() + 24 * 60 * 60_000L
+        f.db.dao.setConfig(PATCH_WATERMARKS_KEY, formatPatchWatermarks(mapOf("remote-folder" to future, "gone-folder" to future)))
+        f.db.dao.setConfig(PATCH_LISTING_TOKENS_KEY, "gone-folder\tg1\nremote-folder\tv1")
+        f.cloud.synchronize()
+        assertEquals(listOf<String?>(null), f.adapter.patchQueries.single().map { it.unchangedToken })
+        assertEquals(null, f.db.dao.getString(PATCH_LISTING_TOKENS_KEY)?.takeIf { it.isNotEmpty() },
+            "neither the listed folder's old token nor the unlisted untrusted one is kept")
+    }
+
+    /** #4299 rework: a stored watermark at or below 0 is not a bound (it would list from the epoch): listed in full. */
+    @Test fun nonPositiveStoredWatermarksAreIgnored() {
+        assertEquals(mapOf("a" to 5L), parsePatchWatermarks("a\t5\nb\t0\nc\t-3\nd\tx"))
     }
 }
