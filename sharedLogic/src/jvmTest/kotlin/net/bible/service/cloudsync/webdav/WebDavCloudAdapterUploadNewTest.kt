@@ -14,6 +14,7 @@ import okio.FileSystem
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFails
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
@@ -38,6 +39,8 @@ class WebDavCloudAdapterUploadNewTest {
         val conditionalStatus: HttpStatusCode? = null,
         /** The href base of a file's PROPFIND answer: a proxy that rewrites paths answers with another one. */
         val fileHrefBase: String = "/dav/",
+        /** Answers for the next plain PUTs, in order (then 201). */
+        val plainStatuses: MutableList<HttpStatusCode> = mutableListOf(),
     ) {
         val puts = mutableListOf<Put>()
         val engine = MockEngine { request ->
@@ -54,6 +57,7 @@ class WebDavCloudAdapterUploadNewTest {
                     when {
                         conditional && conditionalStatus != null -> respond("", conditionalStatus)
                         conditional && p in existing -> respond("", HttpStatusCode.PreconditionFailed)
+                        !conditional && plainStatuses.isNotEmpty() -> respond("", plainStatuses.removeAt(0))
                         else -> { existing += p; respond("", HttpStatusCode.Created) }
                     }
                 }
@@ -145,5 +149,30 @@ class WebDavCloudAdapterUploadNewTest {
         val server = Server(existing = mutableSetOf(path))
         server.adapter().upload(name, localFile(), folder)
         assertEquals(listOf(false), server.puts.map { it.conditional })
+    }
+
+    /** A 503 to the conditional PUT is the server failing, not refusing the header: no plain PUT follows. */
+    @Test fun serviceUnavailableToTheConditionalPutSendsNoPlainPut() = runBlocking {
+        val server = Server(conditionalStatus = HttpStatusCode.ServiceUnavailable)
+        val adapter = server.adapter()
+        val e = assertFails { adapter.uploadNew(name, localFile(), folder) }
+        assertTrue(e !is CloudFileExistsException, "$e")
+        assertEquals(listOf(true), server.puts.map { it.conditional })
+        assertTrue(path !in server.existing)
+    }
+
+    /**
+     * The plain PUT after a refused header fails: the refusal may have been a passing failure of the server, so the
+     * header is not marked unsupported and the next upload sends it again.
+     */
+    @Test fun failedPlainPutAfterARefusalLeavesTheHeaderSupported() = runBlocking {
+        val server = Server(conditionalStatus = HttpStatusCode.BadRequest, plainStatuses = mutableListOf(HttpStatusCode.ServiceUnavailable))
+        val adapter = server.adapter()
+        assertFails { adapter.uploadNew(name, localFile(), folder) }
+        assertEquals(listOf(true, false), server.puts.map { it.conditional })
+
+        adapter.uploadNew(name, localFile(), folder)
+        assertEquals(listOf(true, false, true, false), server.puts.map { it.conditional }, "the header is sent again")
+        assertTrue(path in server.existing)
     }
 }
