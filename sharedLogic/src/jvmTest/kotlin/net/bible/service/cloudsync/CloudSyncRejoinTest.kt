@@ -1642,4 +1642,61 @@ class CloudSyncRejoinTest {
         assertEquals(emptyList(), gaps)
         assertTrue("own-4" in labels)
     }
+
+    /** Device X's gapped folder, held here, and X's folder made again; returns (held folder, sync folder id). */
+    private suspend fun heldAtX(f: Fixture, heldName: String = "device-x-11111111"): Pair<CloudFile, String> {
+        createNew(f)
+        val syncFolder = checkNotNull(f.db.dao.getString(SYNC_FOLDER_FILE_ID_KEY))
+        val x = f.adapter.createNewFolder(heldName, syncFolder)
+        uploadAs(f, x.id, 1, "x-1")
+        uploadAs(f, x.id, 3, "x-3")
+        f.cloud.synchronize()
+        assertEquals(heldName, f.db.dao.getString(PATCH_GAP_DEVICES_KEY), "sanity: held at X's gap")
+        return x to syncFolder
+    }
+
+    /** #4300 review A4: X's folder made again but still empty (X's re-send not uploaded yet) releases nothing. */
+    @Test fun emptyReplacementDoesNotReleaseTheHold() = withFixture(webDav = true) { f ->
+        val (x, syncFolder) = heldAtX(f)
+        f.adapter.createNewFolder("device-x-22222222", syncFolder)
+        f.adapter.delete(x.id)
+        f.cloud.synchronize()
+        assertEquals("device-x-11111111", f.db.dao.getString(PATCH_GAP_DEVICES_KEY), "still held")
+    }
+
+    /** The hold stays while X's folder made again is listed but its gapped old folder is still there. */
+    @Test fun holdStaysWhileTheOldFolderIsListed() = withFixture(webDav = true) { f ->
+        val (_, syncFolder) = heldAtX(f)
+        val again = f.adapter.createNewFolder("device-x-22222222", syncFolder)
+        uploadAs(f, again.id, 1, "x-again")
+        f.cloud.synchronize()
+        assertEquals("device-x-11111111", f.db.dao.getString(PATCH_GAP_DEVICES_KEY), "still held")
+        assertTrue("x-again" !in f.labels(), "nothing applied while held")
+    }
+
+    /**
+     * #4300 review B5: this device applied X's folder made again before it held at X's old folder (its patch 1 was
+     * applied while the old folder's gap was not seen yet). The old folder's delete still releases the hold: the
+     * replacement's patch 1 is newer than every patch applied here from the old folder.
+     */
+    @Test fun replacementAppliedBeforeTheHoldReleasesIt() = withFixture(webDav = true) { f ->
+        createNew(f)
+        f.cloud.patchListingOverlapMs = 0L
+        val syncFolder = checkNotNull(f.db.dao.getString(SYNC_FOLDER_FILE_ID_KEY))
+        val x = f.adapter.createNewFolder("device-x-11111111", syncFolder)
+        uploadAs(f, x.id, 1, "x-1")
+        f.cloud.synchronize()
+        val again = f.adapter.createNewFolder("device-x-22222222", syncFolder)
+        uploadAs(f, again.id, 1, "x-again")
+        f.cloud.synchronize()
+        assertEquals(1L, f.db.dao.lastPatchNum("device-x-22222222"))
+        uploadAs(f, x.id, 3, "x-3")
+        f.cloud.synchronize()
+        assertEquals("device-x-11111111", f.db.dao.getString(PATCH_GAP_DEVICES_KEY), "sanity: held")
+
+        f.adapter.delete(x.id)
+        f.cloud.synchronize()
+
+        assertTrue(f.db.dao.getString(PATCH_GAP_DEVICES_KEY).isNullOrEmpty(), "released: ${f.db.dao.getString(PATCH_GAP_DEVICES_KEY)}")
+    }
 }

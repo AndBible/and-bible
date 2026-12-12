@@ -1985,15 +1985,11 @@ class CloudSync(
         // that device's waiting patches, which this pass could not even see.
         val listedNames = devicePatchFolders.mapTo(HashSet()) { it.name }
         val listedIds = devicePatchFolders.mapTo(HashSet()) { it.id }
-        // A held folder that is gone, while a folder its owner made again is listed (#4300: the owner, or the user to
-        // un-stick sync, deleted the gapped folder; the owner's folder made again carries its whole log), is released.
-        // Only a folder this device has applied nothing from: an earlier join's folder of the same owner is no replacement.
-        val replacedHeld = held.filter { h ->
-            h !in listedNames && listedNames.any { isReplacementDeviceFolder(h, it) && dbDef.dao.lastPatchNum(it) == null }
-        }
-        for (h in replacedHeld) Log.w(TAG, "Held device folder $h of ${dbDef.categoryName} is gone and its owner made it again: no longer waited for")
-        val unlistedHeld = held.filter { it !in listedNames && it !in replacedHeld }
-        val releasable = unlistedHeld.filterTo(HashSet()) { d -> skip.any { it.deviceFolder == d && it.missing.isEmpty() } }
+        // Narrowed after the listing: a held folder that its owner made again is released (see below).
+        var unlistedHeld = held.filter { it !in listedNames }
+        var releasable = unlistedHeld.filterTo(HashSet()) { d -> skip.any { it.deviceFolder == d && it.missing.isEmpty() } }
+        // The folders that may be a gone held folder's owner's folder made again: listed in full, so their patch 1 shows.
+        val replacementCandidates = devicePatchFolders.filter { f -> unlistedHeld.any { isReplacementDeviceFolder(it, f.name) } }.mapTo(HashSet()) { it.id }
         suspend fun unlistedGaps() = unlistedHeld.map { PatchGap(it, dbDef.dao.lastPatchNum(it) ?: 0L, emptyList()) }
 
         if (devicePatchFolders.isEmpty()) {
@@ -2021,7 +2017,7 @@ class CloudSync(
         // whose patches the upload found not applied here (prepareDeviceFolder).
         val fullOwn = synchronized(deviceFolderCheckLock) { ownFoldersToListInFull.toSet() } // L1-common-ok: atomicfu lock
         val since = devicePatchFolders.associate { f ->
-            f.id to (if (f.name in held || f.id in fullOwn) null else watermarks[f.id]?.let { it - patchListingOverlapMs }?.takeIf { it > 0 })
+            f.id to (if (f.name in held || f.id in fullOwn || f.id in replacementCandidates) null else watermarks[f.id]?.let { it - patchListingOverlapMs }?.takeIf { it > 0 })
         }
         val listedInFull = devicePatchFolders.filter { since[it.id] == null }.mapTo(HashSet()) { it.id }
         // The listing tokens this pass got, by folder id ([PATCH_LISTING_TOKENS_KEY]).
@@ -2029,7 +2025,7 @@ class CloudSync(
         // [relisting]: a folder listed again in full (a gap to confirm, a hold that ends) must be listed: no token.
         suspend fun list(folders: List<CloudFile>, relisting: Boolean = false): List<CloudFile> {
             val listing = adapter.listPatchFolders(folders.map { f ->
-                val token = if (relisting || !trusted || f.name in held || f.id in untrusted || f.id in fullOwn) null else storedTokens[f.id]
+                val token = if (relisting || !trusted || f.name in held || f.id in untrusted || f.id in fullOwn || f.id in replacementCandidates) null else storedTokens[f.id]
                 PatchFolderQuery(f.id, if (f.id in listedInFull) null else since[f.id], token)
             })
             val ids = folders.mapTo(HashSet()) { it.id }
@@ -2039,6 +2035,24 @@ class CloudSync(
         }
         var patchResults = list(devicePatchFolders)
         synchronized(deviceFolderCheckLock) { ownFoldersToListInFull -= fullOwn } // L1-common-ok: atomicfu lock
+
+        // A held folder that is gone, while its owner's folder made again lists its patch 1 (#4300: the owner, or the
+        // user to un-stick sync, deleted the gapped folder; the owner's folder made again carries its whole log), is
+        // released. Not before patch 1 is there: an empty replacement carries nothing yet. An earlier join's folder of
+        // the same owner is no replacement: the replacement's patch 1 is newer than every patch applied here from the
+        // held folder (both uploaded by the one owner). With none applied from it, only a folder this device has
+        // applied nothing from counts.
+        val replacedHeld = unlistedHeld.filter { h ->
+            val newestApplied = dbDef.dao.allSyncStatus().filter { it.sourceDevice == h }.maxOfOrNull { it.appliedDate }
+            devicePatchFolders.any { r ->
+                val first = patchResults.firstOrNull { it.parentId == r.id && patchNumberOrNull(it.name) == 1L }
+                first != null && isReplacementDeviceFolder(h, r.name) &&
+                    (if (newestApplied == null) dbDef.dao.lastPatchNum(r.name) == null else first.createdTime > newestApplied)
+            }
+        }
+        for (h in replacedHeld) Log.w(TAG, "Held device folder $h of ${dbDef.categoryName} is gone and its owner made it again: no longer waited for")
+        unlistedHeld = unlistedHeld - replacedHeld.toSet()
+        releasable = releasable.filterTo(HashSet()) { it in unlistedHeld }
 
         class FolderWithMeta(val folder: CloudFile, val loadedCount: Long)
 
