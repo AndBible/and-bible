@@ -217,7 +217,7 @@ class DocumentStore(
     private suspend fun writeMeta(folderId: String, meta: DocumentSyncMeta) {
         // delete existing meta.json then upload fresh (acts as the atomic commit point)
         adapter.listFiles(parentsIds = listOf(folderId), name = DOCUMENT_META_FILENAME)
-            .forEach { adapter.delete(it.id) }
+            .forEach { deleteOrLog(it, "the previous meta") }
         val tmp = createTempFile(env.tmpDir.toPath(), "andbible-", ".tmp")
         try {
             FileSystem.SYSTEM.write(tmp) { writeUtf8(meta.toJson()) }
@@ -233,7 +233,7 @@ class DocumentStore(
         // remove older archives (keep only newest version)
         adapter.listFiles(parentsIds = listOf(folderId))
             .filter { it.name.endsWith(".abmd.zip") && it.name != archiveName }
-            .forEach { adapter.delete(it.id) }
+            .forEach { deleteOrLog(it, "an older archive") }
         writeMeta(folderId, meta)
     }
 
@@ -268,7 +268,27 @@ class DocumentStore(
         writeMeta(folderId, meta.copy(deleted = true))
         adapter.listFiles(parentsIds = listOf(folderId))
             .filter { it.name.endsWith(".abmd.zip") }
-            .forEach { adapter.delete(it.id) }
+            .forEach { deleteOrLog(it, "an archive under a tombstone") }
+    }
+
+    /**
+     * Deletes [file], a clean-up whose failure loses nothing: logged, not thrown (#4300 review B-I-a). Nextcloud and
+     * WebDAV deletes throw on a refusal (a 403 or 423 of a locked or read-only file, a 207 partial failure); thrown
+     * here, it failed the upload around it after the archive was sent, and the next pass sent the archive again, every
+     * pass. A leftover older archive, or one under a tombstone, is ignored by every reader; a meta.json the delete left
+     * is replaced by the upload that follows (WebDAV's PUT). On Google Drive (names repeat) it stays beside the new one:
+     * older, so an incremental listing no longer shows it, but a full listing reads both, in no set order. Drive's delete
+     * threw before #4300 too, and refuses rarely; accepted. [deleteDocument] keeps throwing: the user asked for that
+     * removal and is told it failed.
+     */
+    private suspend fun deleteOrLog(file: CloudFile, what: String) {
+        try {
+            adapter.delete(file.id)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "Deleting $what (${file.name}, ${file.id}) failed: left in place", e)
+        }
     }
 
     /**
