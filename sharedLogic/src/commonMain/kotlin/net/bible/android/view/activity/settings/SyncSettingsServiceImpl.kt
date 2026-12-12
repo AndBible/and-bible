@@ -299,9 +299,10 @@ class SyncSettingsServiceImpl(
         }
         cloudSync.pinAdapterOnEnable()
         notificationPermission?.let { permission -> writeScope.launchSettings { permission.ensureAsked() } }
+        var later = false
         val planned = try {
             // Enables the categories itself (after marking them awaiting), and turns them off again on cancel.
-            cloudSync.planJoins(ons, onProbed, enable = true)
+            cloudSync.planJoins(ons, onProbed, enable = true, onLater = { later = true })
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -312,7 +313,8 @@ class SyncSettingsServiceImpl(
         } finally {
             refresh()
         }
-        if (planned) {
+        // A tap outside the plan decided nothing: the categories stay on, and a pass started now would only ask again.
+        if (planned && !later) {
             // Only the decisions this Apply stored are ours to drop afterwards (a racing second Apply may replace them).
             val tokens = ons.associateWith { cloudSync.storedJoinToken(it) }
             // A stored decision does not run by itself: wait for any running pass, then start a fresh one that takes

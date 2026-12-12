@@ -172,6 +172,14 @@ class CloudSyncJoinProbeTest {
         assertEquals(JoinState.NeedsDecision("cloud-old"), f.cloud.probeJoin(f.db).state)
     }
 
+    /** An oldest folder without its initial file (an abandoned create) does not win over a complete one. */
+    @Test fun probePrefersACompleteCloudFolderOverAnOlderIncompleteOne() = withFixture { f ->
+        val name = f.cloud.syncFolderName(f.db.categoryName)
+        f.adapter.cloudFolders = listOf(CloudFile("cloud-old", name, 0L, 100L, "root"), CloudFile("cloud-new", name, 0L, 200L, "root"))
+        f.adapter.withoutInitial += "cloud-old"
+        assertEquals(JoinState.NeedsDecision("cloud-new"), f.cloud.probeJoin(f.db).state)
+    }
+
     @Test fun probeOfACloudFolderWithoutItsInitialFileIsNotReady() = withFixture { f ->
         f.adapter.cloudFolders = listOf(CloudFile("cloud-1", f.cloud.syncFolderName(f.db.categoryName), 0L, 1L, "root"))
         f.adapter.withoutInitial += "cloud-1"

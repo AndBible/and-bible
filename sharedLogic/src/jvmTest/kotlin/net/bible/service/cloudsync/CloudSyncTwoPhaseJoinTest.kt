@@ -76,6 +76,7 @@ class CloudSyncTwoPhaseJoinTest {
 
     private class Adapter : CloudAdapter {
         val cloudFolderNames = mutableSetOf<String>()
+        val withoutInitial = java.util.Collections.synchronizedSet(mutableSetOf<String>())
         var folderKnown = true
         val listedNames = mutableListOf<String?>()
         val getFoldersCalls = mutableListOf<String>()
@@ -98,8 +99,9 @@ class CloudSyncTwoPhaseJoinTest {
         override suspend fun listFiles(parentsIds: List<String>?, name: String?, mimeType: String?, createdTimeAtLeast: Long?): List<CloudFile> {
             synchronized(listedNames) { listedNames += name }
             if (name != null && name.contains("-sync-")) listGate?.let { listEntered.complete(Unit); it.await() }
-            // Every cloud folder of the stub holds its initial file (a finished "Copy to cloud").
-            if (name == INITIAL_BACKUP_FILENAME && parentsIds != null) return parentsIds.map { CloudFile("initial-in-$it", name, 1L, 1L, it) }
+            // Every cloud folder of the stub holds its initial file (a finished "Copy to cloud"), unless in [withoutInitial].
+            if (name == INITIAL_BACKUP_FILENAME && parentsIds != null)
+                return parentsIds.filter { it !in withoutInitial }.map { CloudFile("initial-in-$it", name, 1L, 1L, it) }
             return if (name != null && name in cloudFolderNames) listOf(CloudFile("cloud-$name$folderIdSuffix", name, 0L, 1L, "root")) else emptyList()
         }
         override suspend fun createNewFolder(name: String, parentId: String?): CloudFile = also { createdFolders += name }.let { CloudFile("new-$name", name, 0L, 1L, parentId ?: "root") }
@@ -315,10 +317,10 @@ class CloudSyncTwoPhaseJoinTest {
         replacedCloud(f, *three)
         val pass = f.scope.async { f.cloud.synchronize(allowInteraction = false, askJoins = true) }
         f.awaitPending()
-        assertTrue(f.cloud.passAwaitsJoinPlan, "the desktop close sees the pass waiting on the plan")
+        assertTrue(f.cloud.passAwaitsAnswer.value, "the desktop close sees the pass waiting on the plan")
         pass.cancel()
         withContext(D.Default) { withTimeout(30_000) { pass.join() } }
-        assertFalse(f.cloud.passAwaitsJoinPlan)
+        assertFalse(f.cloud.passAwaitsAnswer.value)
         assertNull(f.dialogs.pending.value, "the plan dialog is withdrawn")
         three.forEach {
             assertTrue(f.enabled(it), "$it stays enabled")
@@ -383,12 +385,37 @@ class CloudSyncTwoPhaseJoinTest {
         assertEquals(2, f.planRequests().size, "the next pass asks again")
     }
 
+    /**
+     * #4075 review: a cloud folder without its initial file is skipped by automatic passes, but a pass the user started
+     * offers it, so that an abandoned "Copy to cloud" can be replaced. A fetch or merge from it fails before anything is
+     * written (no merge undone with sync turned off); Copy to cloud replaces it.
+     */
+    @Test fun aPassTheUserStartedOffersAnIncompleteCloudFolder() = withFixture { f ->
+        val c = SyncableDatabaseDefinition.WORKSPACES
+        f.enable(c); f.cloudHas(c)
+        f.adapter.withoutInitial += "cloud-${f.folderName(c)}"
+        f.cloud.synchronize(allowInteraction = false, askJoins = true)
+        assertEquals(0, f.planRequests().size, "an automatic pass leaves it")
+        all(f, "merge")
+        f.cloud.synchronize()
+        assertEquals(1, f.planRequests().size, "a pass the user started asks")
+        assertTrue(f.enabled(c), "the impossible merge left the category on")
+        assertNull(f.db(c).dao.getString(SYNC_FOLDER_FILE_ID_KEY), "and stored nothing")
+        assertTrue(f.adapter.createdFolders.isEmpty())
+        all(f, "create")
+        f.cloud.synchronize()
+        assertEquals(listOf("cloud-${f.folderName(c)}"), f.adapter.deleted.toList(), "Copy to cloud replaces the abandoned folder")
+        assertTrue(f.adapter.createdFolders.contains(f.folderName(c)))
+    }
+
     /** The same for the plan the sync settings open when a category is turned on: it stays on, undecided. */
     @Test fun tapOutsideThePlanFromTheSettingsKeepsTheCategoryOnUndecided() = withFixture { f ->
         val c = SyncableDatabaseDefinition.BOOKMARKS
         f.cloudHas(c)
         f.answer = { AppDialogResult.Neutral }
-        assertTrue(f.cloud.planJoins(setOf(c), enable = true), "not a cancel")
+        var later = false
+        assertTrue(f.cloud.planJoins(setOf(c), enable = true, onLater = { later = true }), "not a cancel")
+        assertTrue(later, "the caller learns nothing was decided (it starts no pass that would ask again at once)")
         assertTrue(f.enabled(c))
         assertTrue(f.cloud.queuedJoins.value.isEmpty(), "nothing decided")
     }

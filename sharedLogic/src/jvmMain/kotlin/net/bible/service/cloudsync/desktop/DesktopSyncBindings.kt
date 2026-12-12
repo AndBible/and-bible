@@ -69,6 +69,7 @@ import net.bible.sharedcore.ui.dialog.AppDialogController
 import okio.Path.Companion.toPath
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.emitAll
 import org.koin.core.module.Module
 import org.koin.dsl.module
 import org.koin.dsl.onClose
@@ -256,7 +257,7 @@ fun desktopSyncModule(
             awaitReady = { awaitDatabasesOpen(::appReady, { DatabaseContainer.instance }) },
             databasesReady = ::closeReady,
             externalPass = { scheduler.runningPass },
-            passAwaitsJoinPlan = { get<CloudSync>().passAwaitsJoinPlan },
+            passAwaitsAnswer = kotlinx.coroutines.flow.flow { emitAll(get<CloudSync>().passAwaitsAnswer) },
         )
     }
     single(createdAtStart = true) {

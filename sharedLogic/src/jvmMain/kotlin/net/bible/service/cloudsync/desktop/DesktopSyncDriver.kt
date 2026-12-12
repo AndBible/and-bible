@@ -28,6 +28,13 @@ import kotlinx.coroutines.withTimeoutOrNull
 import java.util.concurrent.atomic.AtomicBoolean
 import net.bible.service.cloudsync.BackgroundSyncPolicy
 import net.bible.service.cloudsync.SyncTriggerDriver
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.selects.select
 import net.bible.sharedcore.log.Log
 import net.bible.sharedcore.platform.desktop.ExitTaskScope
 import net.bible.sharedcore.platform.desktop.DesktopExitTasks
@@ -55,8 +62,9 @@ import net.bible.sharedcore.platform.desktop.DesktopLifecycleEvents
  * @param databasesReady false when the databases are closed or being replaced; the exit task then returns at once.
  * @param externalPass a database pass started outside the driver (for example from the settings screen) that is still
  *   running; the exit task waits for it within the same bound.
- * @param passAwaitsJoinPlan true while a pass waits on the user's join-plan answer ([net.bible.service.cloudsync.CloudSync.passAwaitsJoinPlan]):
- *   the exit task cancels that pass instead of waiting for it, then runs [closePass].
+ * @param passAwaitsAnswer true while a pass waits on the user's answer ([net.bible.service.cloudsync.CloudSync.passAwaitsAnswer]):
+ *   the exit task cancels that pass instead of waiting for it (also when the question opens while it waits), then runs
+ *   [closePass].
  */
 class DesktopSyncDriver(
     policy: BackgroundSyncPolicy,
@@ -68,7 +76,7 @@ class DesktopSyncDriver(
     private val closeWaitMs: Long = DEFAULT_CLOSE_WAIT_MS,
     private val databasesReady: () -> Boolean = { true },
     private val externalPass: () -> Job? = { null },
-    private val passAwaitsJoinPlan: () -> Boolean = { false },
+    private val passAwaitsAnswer: Flow<Boolean> = flowOf(false),
 ) {
     /** Held for the whole of a pass: a second pass (periodic or on-close) waits for it instead of overlapping. */
     internal val passLock = Mutex()
@@ -125,11 +133,18 @@ class DesktopSyncDriver(
             val pass = current
             if (pass != null && !pass.job.isCompleted) { // also a pass that is still Starting or being cancelled
                 task.beginVisibleWork()
-                if (passAwaitsJoinPlan()) {
+                // The pass ends, or it starts waiting on a question (also one that opens while the close waits).
+                val waitsForAnswer = coroutineScope {
+                    // A flow that ends without asking (none given) never answers: only the pass's end then counts.
+                    val asks = async { if (passAwaitsAnswer.firstOrNull { it } == true) true else awaitCancellation() }
+                    val ends = async { pass.job.join(); false }
+                    select { asks.onAwait { it }; ends.onAwait { it } }.also { asks.cancel(); ends.cancel() }
+                }
+                if (waitsForAnswer) {
                     // Its join-plan dialog waits for an answer that will not come now: cancel the pass (a cancellation,
                     // not the dialog's Cancel: nothing is decided or turned off, the next start asks again), wait until
                     // its sync has let go of the lock, and push this session's changes below.
-                    Log.i(TAG, "Closing while the join plan waits for an answer: cancelling that pass, then pushing")
+                    Log.i(TAG, "Closing while a sync question waits for an answer: cancelling that pass, then pushing")
                     val sync = externalPass()
                     pass.job.cancel()
                     pass.job.join()

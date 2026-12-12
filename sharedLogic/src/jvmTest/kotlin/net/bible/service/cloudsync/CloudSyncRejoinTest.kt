@@ -1379,7 +1379,7 @@ class CloudSyncRejoinTest {
         val probe = f.cloud.probeJoin(f.db)
         assertEquals(JoinState.CloudIncomplete(incomplete.id), probe.state)
 
-        val errors = reportedErrors { f.cloud.synchronize() }
+        val errors = reportedErrors { f.cloud.synchronize(allowInteraction = false, askJoins = true) }
         assertEquals(emptyList(), errors.map { it.text })
         assertTrue(f.db.category.isSyncEnabled(f.settings), "nothing is turned off")
         assertEquals("old-folder", f.db.dao.getString(SYNC_FOLDER_FILE_ID_KEY), "nothing is changed before the cloud is ready")

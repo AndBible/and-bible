@@ -419,13 +419,20 @@ class CloudSync(
 
     enum class InitialOperation {MERGE, FETCH_INITIAL, CREATE_NEW}
 
-    private val passPlanWaits = atomic(0)
+    private val passAnswerWaits = atomic(0)
+    private val passAwaitsAnswerMutable = MutableStateFlow(false)
 
     /**
-     * True while a pass ([synchronize]) waits on the user's answer to its join plan. The desktop's window close cancels
-     * such a pass rather than waiting for it (the answer will not come), so its final push still runs.
+     * True while a pass ([synchronize]) waits on the user's answer: its join plan, or a join's follow-up question (a
+     * merge's or fetch's patch gap). The desktop's window close cancels such a pass rather than waiting for it (the answer
+     * will not come), so its final push still runs.
      */
-    val passAwaitsJoinPlan: Boolean get() = passPlanWaits.value > 0
+    val passAwaitsAnswer: StateFlow<Boolean> get() = passAwaitsAnswerMutable
+
+    private suspend fun <T> awaitingAnswer(block: suspend () -> T): T {
+        passAwaitsAnswerMutable.value = passAnswerWaits.incrementAndGet() > 0
+        try { return block() } finally { passAwaitsAnswerMutable.value = passAnswerWaits.decrementAndGet() > 0 }
+    }
     private val planMutex = Mutex()
 
     /**
@@ -571,13 +578,16 @@ class CloudSync(
      * With [enable] the categories are turned on after the awaiting mark is set, so no pass can see them enabled but not
      * awaiting; every failure path reverts that together with the cancel handling.
      *
-     * Returns false when the user cancelled: exactly [categories] are then turned off. Any cancellation of the caller
+     * Returns false when the user cancelled: exactly [categories] are then turned off. A tap outside the dialog decides
+     * nothing: true, after [onLater] (the caller then starts no pass, which would only ask again at once). Any cancellation of the caller
      * (also during the probe or [onProbed]) turns them off too and is rethrown. The awaiting marks are always cleared.
      * A category whose probe fails is reported as a sync error and left as it is (the next pass joins it). The caller
      * signs in first. A [CloudSyncUserFacingException.requiresReconnect] is not acted on here (dropping the adapter
      * would break a running pass); the next pass's own handling does.
      */
-    suspend fun planJoins(categories: Set<SyncableDatabaseDefinition>, onProbed: () -> Unit = {}, enable: Boolean = false): Boolean {
+    suspend fun planJoins(
+        categories: Set<SyncableDatabaseDefinition>, onProbed: () -> Unit = {}, enable: Boolean = false, onLater: () -> Unit = {},
+    ): Boolean {
         synchronized(joinStateLock) { // L1-common-ok: atomicfu lock
             categories.forEach { awaitingJoins[it] = (awaitingJoins[it] ?: 0) + 1; storedJoins.remove(it) }
             queuedJoinsMutable.value = storedJoins.keys.toSet()
@@ -589,7 +599,7 @@ class CloudSync(
                 .filter { it.dao.getLong("disabledForVersion") != it.version().toLong() }
             val probes = accessors.asyncMap { dbDef ->
                 try {
-                    probeJoin(dbDef)
+                    probeJoin(dbDef, offerIncomplete = true)
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
@@ -604,7 +614,7 @@ class CloudSync(
                 is JoinPlanAnswer.Chosen -> answer.operations
                 JoinPlanAnswer.Cancelled -> { disableJoining(categories); return false }
                 // Nothing decided: the categories stay as they are (on, unjoined) and the next pass asks again.
-                JoinPlanAnswer.Later -> return true
+                JoinPlanAnswer.Later -> { onLater(); return true }
             }
             synchronized(joinStateLock) { // L1-common-ok: atomicfu lock
                 for (probe in asked) {
@@ -870,7 +880,7 @@ class CloudSync(
      * With [listCloud] false (a pass that may not ask the user) the cloud folder is not listed: an unjoined category
      * then reports [JoinState.NeedsCreate] as a placeholder, because the caller only cancels it.
      */
-    internal suspend fun probeJoin(dbDef: SyncableDatabaseAccessor<*>, listCloud: Boolean = true): JoinProbe {
+    internal suspend fun probeJoin(dbDef: SyncableDatabaseAccessor<*>, listCloud: Boolean = true, offerIncomplete: Boolean = false): JoinProbe {
         val resetNamespace = namespaceChanged(dbDef)
         fun probe(state: JoinState, dropStaleState: Boolean = false, cloudListed: Boolean = true) =
             JoinProbe(dbDef.category, state, resetNamespace, dropStaleState, cloudListed)
@@ -885,24 +895,32 @@ class CloudSync(
             dropStaleState = true
         }
         if (!listCloud) return probe(JoinState.NeedsCreate, dropStaleState, cloudListed = false)
-        val cloudFolder = pickCloudFolder(dbDef, adapter.listFiles(name = syncFolderName(dbDef.categoryName)))
-            ?: return probe(JoinState.NeedsCreate, dropStaleState)
-        if (adapter.listFiles(parentsIds = listOf(cloudFolder.id), name = INITIAL_BACKUP_FILENAME).isEmpty()) {
-            // This device's own "Copy to cloud", cut off before its initial file was in place (its device folder is
-            // recorded only after the upload): asked again, and Copy to cloud finishes it. Anyone else's: not ready yet.
+        val listed = adapter.listFiles(name = syncFolderName(dbDef.categoryName))
+        if (listed.isEmpty()) return probe(JoinState.NeedsCreate, dropStaleState)
+        val complete = listed.filter { hasInitialFile(it.id) }
+        val cloudFolder = pickCloudFolder(dbDef, complete.ifEmpty { listed })
+        if (complete.isEmpty()) {
+            // A folder without its initial file: a "Copy to cloud" not finished yet, or cut off. This device's own (its
+            // device folder is recorded only after the upload) is asked again, and Copy to cloud finishes it. Anyone
+            // else's is not ready, except where the user may decide now ([offerIncomplete]: a pass or plan the user
+            // started): left alone, an abandoned one would never be replaced.
             val ownUnfinishedCreate = syncFolderId == cloudFolder.id && dbDef.dao.getString(SYNC_DEVICE_FOLDER_FILE_ID_KEY) == null
-            if (!ownUnfinishedCreate) return probe(JoinState.CloudIncomplete(cloudFolder.id), dropStaleState)
+            if (!ownUnfinishedCreate && !offerIncomplete) return probe(JoinState.CloudIncomplete(cloudFolder.id), dropStaleState)
         }
         return probe(JoinState.NeedsDecision(cloudFolder.id), dropStaleState)
     }
 
+    private suspend fun hasInitialFile(folderId: String) =
+        adapter.listFiles(parentsIds = listOf(folderId), name = INITIAL_BACKUP_FILENAME).isNotEmpty()
+
     /**
-     * The category's cloud folder among [listed]. Two of the same name come from a race of two creates (Google Drive
-     * allows them): every device takes the oldest, whatever order the listing has, so that the devices do not split.
+     * The category's cloud folder among [candidates] (the complete ones when there are any). Two of the same name come
+     * from a race of two creates (Google Drive allows them): every device takes the oldest, whatever order the listing
+     * has, so that the devices do not split.
      */
-    private fun pickCloudFolder(dbDef: SyncableDatabaseAccessor<*>, listed: List<CloudFile>): CloudFile? {
-        val picked = listed.minWithOrNull(compareBy<CloudFile>({ it.createdTime }, { it.id })) ?: return null
-        if (listed.size > 1) Log.w(TAG, "${listed.size} cloud folders for ${dbDef.categoryName}: ${listed.map { "${it.id}@${it.createdTime}" }}, using the oldest ${picked.id}")
+    private fun pickCloudFolder(dbDef: SyncableDatabaseAccessor<*>, candidates: List<CloudFile>): CloudFile {
+        val picked = candidates.minWith(compareBy<CloudFile>({ it.createdTime }, { it.id }))
+        if (candidates.size > 1) Log.w(TAG, "${candidates.size} cloud folders for ${dbDef.categoryName}: ${candidates.map { "${it.id}@${it.createdTime}" }}, using the oldest ${picked.id}")
         return picked
     }
 
@@ -954,6 +972,9 @@ class CloudSync(
                     dbDef.category.setSyncEnabled(settings, false)
                     throw CancelStartedSync()
                 }
+                // A fetch or merge needs the cloud's initial file: without it (a "Copy to cloud" not finished) fail before
+                // anything is written, so that a merge is not undone with the category turned off, and nothing is stored.
+                if (operation != InitialOperation.CREATE_NEW && !hasInitialFile(state.preliminaryFolderId)) throw MissingInitialFile(dbDef.categoryName)
                 preliminarySyncFolderId = state.preliminaryFolderId
                 initialOperation = operation
                 dbDef.dao.setConfig(SYNC_FOLDER_FILE_ID_KEY, state.preliminaryFolderId)
@@ -1006,10 +1027,10 @@ class CloudSync(
                         throw CancelStartedSync()
                     }
                     val answer = try {
-                        dialogs.await(AppDialogRequest.Confirm(
+                        awaitingAnswer { dialogs.await(AppDialogRequest.Confirm(
                             title = null, message = strings.syncMergeSkipGapLead(contents), detail = strings.syncMergeSkipGapDetail,
                             confirmText = strings.syncMergeSkipGap, dismissText = strings.cancel, destructive = true,
-                        ))
+                        )) }
                     } catch (e: CancellationException) {
                         // The pass ended before the answer (the user left the iOS app, the desktop window closed): the merge
                         // is undone and the category is off, so say so in the background rather than silently. Directly,
@@ -1521,7 +1542,7 @@ class CloudSync(
                     var probe: JoinProbe? = null
                     // A confirmed decision needs the cloud folder id, so its category is listed even in a background pass.
                     val listCloud = askJoins || peekStoredJoin(dbDef.category) != null
-                    if (!guardInit(dbDef, "initialize") { probe = probeJoin(dbDef, listCloud) }) {
+                    if (!guardInit(dbDef, "initialize") { probe = probeJoin(dbDef, listCloud, offerIncomplete = allowInteraction) }) {
                         // A failed probe cannot confirm what the decision was made against: it must not linger and run later.
                         takeStoredJoin(dbDef.category)
                         return@asyncMap null
@@ -1586,8 +1607,7 @@ class CloudSync(
                 toAsk.removeAll { isAwaitingJoin(it.category) }
                 if (toAsk.isNotEmpty()) {
                     val plan = try {
-                        passPlanWaits.incrementAndGet()
-                        try { askJoinPlanAnswer(toAsk) } finally { passPlanWaits.decrementAndGet() }
+                        awaitingAnswer { askJoinPlanAnswer(toAsk) }
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {
@@ -1656,13 +1676,13 @@ class CloudSync(
                         // A fetch join that ends in a hold shows only the cloud's initial file until the gap closes:
                         // offer the skip at once (#4294), as the sync settings would.
                         val fetched = operation == InitialOperation.FETCH_INITIAL && probe.state is JoinState.NeedsDecision
-                        if (gaps.isNotEmpty() && fetched && !joinBackground && dialogs.await(AppDialogRequest.Confirm(
+                        if (gaps.isNotEmpty() && fetched && !joinBackground && awaitingAnswer { dialogs.await(AppDialogRequest.Confirm(
                                 title = null, message = strings.syncFetchSkipGapLead(strings.syncCategoryContents(dbDef.category.name)),
                                 detail = strings.syncFetchSkipGapDetail, confirmText = strings.syncSkipGapConfirm,
                                 // Nothing is cancelled: the fetch is done, and the skip waits in the sync settings.
                                 dismissText = strings.syncSkipGapNotNow,
                                 destructive = true,
-                            )) == AppDialogResult.Ok) {
+                            )) } == AppDialogResult.Ok) {
                             gaps = downloadAndApplyNewPatches(dbDef, skip = gaps)
                         }
                         if (gaps.isNotEmpty()) {
