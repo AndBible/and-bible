@@ -1550,7 +1550,7 @@ class CloudSyncWatermarkTest {
         f.adapter.failDownload = false
         f.adapter.listings.clear()
         f.holdOnOtherDevice()
-        assertTrue(f.adapter.listings.all { it.second == null }, "sanity: in full: ${f.adapter.listings}")
+        assertTrue(f.adapter.listings.isNotEmpty() && f.adapter.listings.all { it.second == null }, "sanity: in full: ${f.adapter.listings}")
         assertEquals(stored, f.db.dao.getString(PATCH_FULL_LISTINGS_KEY), "a holding pass")
     }
 

@@ -344,7 +344,8 @@ class CloudSyncRejoinTest {
 
     /**
      * #4299 follow-up review B3: a merge join lists the device folders inside the pass, beside the other categories: its
-     * listings hold the pass's shared slots, not a limit of their own.
+     * listings hold the slots [CloudSync.executeJoin] is given (synchronize passes the pass's shared ones), not a limit of
+     * their own.
      */
     @Test fun mergeJoinListsWithTheSlotsOfThePass() = withFixture(webDav = false) { f ->
         previousLife(f)

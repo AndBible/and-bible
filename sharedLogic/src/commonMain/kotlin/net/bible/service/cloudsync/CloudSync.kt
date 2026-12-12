@@ -1795,7 +1795,8 @@ class CloudSync(
      * there, stored no later than the pass that stored it; its files are listed from that watermark on, less
      * [patchListingOverlapMs] (each folder from exactly its own bound: on Google Drive, folders with different bounds
      * cost a query each, run a few at once). A folder without one, a folder whose watermark is later than this pass (a
-     * clock set back), a held folder, a folder not listed in full for a day ([PATCH_FULL_LISTINGS_KEY]), and every folder when `LAST_SYNCHRONIZED_KEY` is unset (a fresh join or a reset)
+     * clock set back), a held folder, a folder not listed in full for a day ([PATCH_FULL_LISTINGS_KEY]; not due during a
+     * hold, whose ending pass lists every folder in full), and every folder when `LAST_SYNCHRONIZED_KEY` is unset (a fresh join or a reset)
      * or no per-folder watermarks are stored yet (the first pass after the update) are listed in full: with no lower
      * time bound, which every adapter answers completely (Nextcloud's SEARCH would stop at 100 files). Where the
      * watermarks are trusted, each folder not held and not due for its full listing gets its listing token back ([PATCH_LISTING_TOKENS_KEY]): an
