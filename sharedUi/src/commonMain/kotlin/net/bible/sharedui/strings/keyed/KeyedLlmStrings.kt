@@ -125,6 +125,7 @@ class KeyedLlmStrings(private val table: () -> StringTable) : LlmStrings {
     override val llmDefaultDocumentTitle: String get() = t.text("llm_default_document_title")
     override val llmDefaultStudypadOpened: String get() = t.text("llm_default_studypad_opened")
     override val llmDefaultTaskCompleted: String get() = t.text("llm_default_task_completed")
+    override val llmErrorEmptyResponse: String get() = t.text("llm_error_empty_response")
     override fun llmErrorMaxIterations(a1: Int): String = t.fmt("llm_error_max_iterations", a1)
     override val llmErrorUnknown: String get() = t.text("llm_error_unknown")
     override val llmNoDocumentCreationIntercepted: String get() = t.text("llm_no_document_creation_intercepted")

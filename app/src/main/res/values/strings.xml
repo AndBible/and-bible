@@ -1708,6 +1708,7 @@
     <string name="llm_parse_error_no_choices">No choices in OpenAI response</string>
     <string name="llm_parse_error_openai">Failed to parse OpenAI response: %1$s</string>
     <string name="llm_parse_error_anthropic">Failed to parse Anthropic response: %1$s</string>
+    <string name="llm_error_empty_response">The model returned an empty response.</string>
     <string name="llm_error_unknown">Unknown error</string>
     <string name="llm_error_max_iterations">Maximum iterations (%1$d) reached without completion</string>
     <string name="agent_max_iterations_title">Max agent iterations</string>

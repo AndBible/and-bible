@@ -106,6 +106,7 @@ class AndroidLlmStrings(private val context: Context) : LlmStrings {
     override val llmDefaultDocumentTitle: String get() = context.getString(R.string.llm_default_document_title)
     override val llmDefaultStudypadOpened: String get() = context.getString(R.string.llm_default_studypad_opened)
     override val llmDefaultTaskCompleted: String get() = context.getString(R.string.llm_default_task_completed)
+    override val llmErrorEmptyResponse: String get() = context.getString(R.string.llm_error_empty_response)
     override fun llmErrorMaxIterations(a1: Int): String = context.getString(R.string.llm_error_max_iterations, a1)
     override val llmErrorUnknown: String get() = context.getString(R.string.llm_error_unknown)
     override val llmNoDocumentCreationIntercepted: String get() = context.getString(R.string.llm_no_document_creation_intercepted)

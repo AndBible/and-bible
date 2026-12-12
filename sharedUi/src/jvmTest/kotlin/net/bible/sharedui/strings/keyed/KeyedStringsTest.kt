@@ -473,6 +473,7 @@ class KeyedStringsTest {
         assertText("llmDefaultDocumentTitle", llm.llmDefaultDocumentTitle, filled = false)
         assertText("llmDefaultStudypadOpened", llm.llmDefaultStudypadOpened, filled = false)
         assertText("llmDefaultTaskCompleted", llm.llmDefaultTaskCompleted, filled = false)
+        assertText("llmErrorEmptyResponse", llm.llmErrorEmptyResponse, filled = false)
         assertText("llmErrorMaxIterations", llm.llmErrorMaxIterations(3))
         assertText("llmErrorUnknown", llm.llmErrorUnknown, filled = false)
         assertText("llmNoDocumentCreationIntercepted", llm.llmNoDocumentCreationIntercepted, filled = false)
