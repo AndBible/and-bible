@@ -107,7 +107,9 @@ const val PATCH_WATERMARKS_KEY = "patchWatermarks"
  * A folder's patches are listed from this much below its watermark. A patch file's time may lie below the time the pass
  * that should have seen it started: Nextcloud stores the uploader's clock in whole seconds, taken before an upload
  * that may end after that pass listed the folder. Files listed twice cost nothing (a number at or below the loaded
- * count is dropped without a query).
+ * count is dropped without a query). A patch hidden below the overlap (an upload slower than it, or clock skew larger
+ * than it) is found only when its device uploads a later one; if it is that device's last patch, a later patch of
+ * another device that references rows it created can be applied first, and the foreign key clean-up deletes those rows.
  */
 const val PATCH_LISTING_OVERLAP_MS = 15 * 60_000L
 
