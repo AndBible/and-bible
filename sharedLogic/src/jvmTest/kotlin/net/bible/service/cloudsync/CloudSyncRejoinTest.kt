@@ -37,6 +37,7 @@ import okio.Sink
 import okio.buffer
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -1125,6 +1126,10 @@ class CloudSyncRejoinTest {
 
     @Test fun storageFullUploadIsShownAndStillDownloadsInTheBackground() =
         failedUploadStillDownloads(CloudSyncUserFacingException("Storage full", requiresReconnect = false), background = true, "Storage full")
+    @Test fun storageFullUploadIsShownAndStillDownloadsInAForegroundPass() =
+        failedUploadStillDownloads(CloudSyncUserFacingException("Storage full", requiresReconnect = false), background = false, "Storage full")
+    @Test fun brokenUploadStillDownloadsInAForegroundPass() =
+        failedUploadStillDownloads(okio.IOException("connection reset"), background = false, "syncError")
     @Test fun brokenUploadStillDownloads() =
         failedUploadStillDownloads(okio.IOException("connection reset"), background = true, null)
 
@@ -1167,6 +1172,69 @@ class CloudSyncRejoinTest {
             reportedErrors { f.cloud.synchronize(allowInteraction = false) }.map { it.text }
         }
         assertEquals(listOf(text), again.flatten(), "counted again from the upload that worked")
+    }
+
+    /** The refusal is an error the user can report (cause attached), also in a foreground pass, which then shows no generic one beside it. */
+    @Test fun uploadRefusalHasTheReportButtonAndNoGenericErrorBesideIt() = withFixture(webDav = true) { f ->
+        createNew(f)
+        f.adapter.refuseEveryName = true
+        f.dao.insert(BookmarkEntities.Label(name = "own-1"))
+        val shown = (1..UPLOAD_REFUSED_PASSES_BEFORE_REPORT).map { reportedErrors { f.cloud.synchronize(allowInteraction = true) } }
+        val text = StubCoreStrings().syncUploadRefused(StubCoreStrings().syncCategoryContents("BOOKMARKS"))
+        val last = shown.last()
+        assertEquals(listOf(text), last.map { it.text }, "only the refusal, no generic network error")
+        assertTrue(last.single().showReportButton, "the user can report it")
+        assertTrue(last.single().cause is CloudFileExistsException, "the cause travels with the report: ${last.single().cause}")
+        assertTrue(shown.dropLast(1).all { e -> e.none { it.text == text } })
+    }
+
+    /** A failed download of the same pass (a generic error first) does not hide the refusal. */
+    @Test fun uploadRefusalIsNotHiddenByAnotherErrorOfThePass() {
+        val reporter = SyncErrorReporter(emit = { shownByReporter += it })
+        val run = reporter.beginRun()
+        run.report("generic", background = false)
+        run.reportAlso("refused", background = false, cause = IllegalStateException("x"))
+        run.end()
+        assertEquals(listOf("generic", "refused"), shownByReporter.map { it.text })
+        assertTrue(shownByReporter[1].showReportButton)
+    }
+    private val shownByReporter = mutableListOf<net.bible.android.control.event.UserMessage.ErrorNotification>()
+
+    /** Shown at the 3rd refused pass and again at the 23rd, 43rd... */
+    @Test fun uploadRefusalIsShownAgainEveryTwentiethPass() = withFixture(webDav = true) { f ->
+        createNew(f)
+        f.adapter.refuseEveryName = true
+        f.dao.insert(BookmarkEntities.Label(name = "own-1"))
+        val passes = UPLOAD_REFUSED_PASSES_BEFORE_REPORT + UPLOAD_REFUSED_PASSES_BETWEEN_REPORTS
+        val shownAt = (1..passes).filter { reportedErrors { f.cloud.synchronize(allowInteraction = false) }.isNotEmpty() }
+        assertEquals(listOf(UPLOAD_REFUSED_PASSES_BEFORE_REPORT, passes), shownAt)
+    }
+
+    /** The count of a category is gone with its sync state, and with a sign-out. */
+    @Test fun signOutClearsTheRefusalCount() = withFixture(webDav = true) { f ->
+        createNew(f)
+        f.adapter.refuseEveryName = true
+        f.dao.insert(BookmarkEntities.Label(name = "own-1"))
+        repeat(UPLOAD_REFUSED_PASSES_BEFORE_REPORT - 1) { f.cloud.synchronize(allowInteraction = false) }
+        f.cloud.signOut()
+        assertEquals(emptyList(), reportedErrors { f.cloud.synchronize(allowInteraction = false) }.map { it.text }, "signed out: nothing runs")
+        // The counter itself: a fresh count after clear() needs the full number of passes again.
+        val counter = UploadRefusalCounter<String>()
+        repeat(UPLOAD_REFUSED_PASSES_BEFORE_REPORT - 1) { assertFalse(counter.countRefused("a")) }
+        counter.clear()
+        repeat(UPLOAD_REFUSED_PASSES_BEFORE_REPORT - 1) { assertFalse(counter.countRefused("a")) }
+        assertTrue(counter.countRefused("a"))
+    }
+
+    @Test fun refusalCountsAreIndependentPerCategoryAndOtherFailuresLeaveThemAlone() {
+        val counter = UploadRefusalCounter<String>()
+        assertFalse(counter.countRefused("a")); assertFalse(counter.countRefused("a"))
+        assertFalse(counter.countRefused("b"))
+        // "a" is at 2; a pass of another kind of failure never touches the counter, so the next refusal is the 3rd.
+        assertTrue(counter.countRefused("a"))
+        assertFalse(counter.countRefused("b")); assertTrue(counter.countRefused("b"))
+        counter.reset("a")
+        assertFalse(counter.countRefused("a"))
     }
 
     /**

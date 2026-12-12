@@ -234,7 +234,7 @@ independently.
 - See [Platform differences](platform_differences.md#sync) for the differences between platforms.
 - Only changes since the last sync are uploaded — not the entire database each time.
 - If this device's changes cannot be uploaded (for example, when the WebDAV or
-    Nextcloud server is out of storage space, which a sync error says), the sync
+    Nextcloud server is out of storage space; an error message tells you so), the sync
     still fetches the changes made on your other devices; your changes stay on
     this device and are uploaded by a later sync. If the server keeps refusing
     the upload for another reason, a sync error says so after a few syncs.

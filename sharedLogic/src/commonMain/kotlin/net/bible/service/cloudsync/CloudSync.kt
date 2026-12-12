@@ -106,12 +106,6 @@ const val PATCH_GAP_DEVICES_KEY = "patchGapDevices"
 const val PATCH_WATERMARKS_KEY = "patchWatermarks"
 
 /**
- * Passes in a row whose upload the server refused at every number ([CloudFileExistsException] after every attempt) before
- * it is shown to the user, once (#4294 follow-up): a fail-closed refusal would otherwise stop the uploads silently.
- */
-internal const val UPLOAD_REFUSED_PASSES_BEFORE_REPORT = 3
-
-/**
  * A folder's patches are listed from this much below its watermark. A patch file's time may lie below the time the pass
  * that should have seen it started: Nextcloud stores the uploader's clock in whole seconds, taken before an upload
  * that may end after that pass listed the folder. Files listed twice cost nothing (a number at or below the loaded
@@ -361,6 +355,7 @@ class CloudSync(
             // running drain would no-op anyway, but cancelling it promptly avoids a needless drain.
             clearStoredJoins()
             patchGapsMutable.value = emptyMap()
+            refusedUploadPasses.clear()
             // The folders belong to the account just disconnected; a later sign-in must look them up again.
             synchronized(deviceFolderCheckLock) { checkedDeviceFolders.clear() } // L1-common-ok: atomicfu lock
             documentSyncStarter.stop()
@@ -1031,7 +1026,9 @@ class CloudSync(
                     SyncConfiguration(SYNC_DEVICE_FOLDER_NAME_KEY, stringValue = deviceFolderName),
                     SyncConfiguration(SYNC_DEVICE_FOLDER_OWNER_KEY, stringValue = deviceFolderOwner),
                     SyncConfiguration(SYNC_DEVICE_FOLDER_FILE_ID_KEY, stringValue = deviceFolderId),
-                    SyncConfiguration(LAST_PATCH_WRITTEN_KEY, longValue = Clock.System.now().toEpochMilliseconds()),
+                    // 1 ms below now, as after a patch ([createAndUploadNewPatch]): an edit stamped in this very
+                    // millisecond goes out with the first patch (a no-op resend at worst) instead of being skipped.
+                    SyncConfiguration(LAST_PATCH_WRITTEN_KEY, longValue = Clock.System.now().toEpochMilliseconds() - 1),
                 ) + adapterConfigs)
                 // The file is the uploader's database: its listing state is not this device's. The first pass lists
                 // every folder in full.
@@ -1118,16 +1115,8 @@ class CloudSync(
     @VisibleForTesting
     var patchListingOverlapMs = PATCH_LISTING_OVERLAP_MS
 
-    /**
-     * Passes, per category, whose upload the server refused at every number, since its last upload that worked (or had
-     * nothing to send) and since its sync state was last removed. Other failed passes neither count nor reset it. Per
-     * process: a fail-closed refusal that lasts is met again by the passes of a new process.
-     */
-    private val refusedUploadPasses = MutableStateFlow<Map<SyncableDatabaseDefinition, Int>>(emptyMap())
-
-    /** Counts a refused pass of [category]; true for the one pass that shows it ([UPLOAD_REFUSED_PASSES_BEFORE_REPORT]). */
-    private fun countRefusedUploadPass(category: SyncableDatabaseDefinition): Boolean =
-        refusedUploadPasses.updateAndGet { it + (category to (it[category] ?: 0) + 1) }[category] == UPLOAD_REFUSED_PASSES_BEFORE_REPORT
+    /** Refused upload passes per category ([UploadRefusalCounter]); per process. */
+    private val refusedUploadPasses = UploadRefusalCounter<SyncableDatabaseDefinition>()
 
     /** Test seam: the clock [createAndUploadNewPatch] reads its watermark time from; null is the system clock. */
     @VisibleForTesting
@@ -1267,7 +1256,7 @@ class CloudSync(
         }
         adapter.getConfigs(dbDef).forEach { dbDef.dao.removeConfig(it.keyName) }
         publishPatchGaps(dbDef.category, emptyList())
-        refusedUploadPasses.update { it - dbDef.category }
+        refusedUploadPasses.reset(dbDef.category)
     }
 
     private fun hasInterruptedMerge(dbDef: SyncableDatabaseAccessor<*>): Boolean {
@@ -1517,13 +1506,13 @@ class CloudSync(
                     // ends the pass, as the download would fail the same way.
                     try {
                         createAndUploadNewPatch(dbDef)
-                        refusedUploadPasses.update { it - category }
+                        refusedUploadPasses.reset(category)
                     } catch (e: CloudFileExistsException) {
                         logSyncFailure(dbDef, "upload", e, "every patch number refused")
-                        // A notice: the run's one error (another category's, or this pass's download's) must not hide
-                        // it, as it is shown once.
-                        if (countRefusedUploadPass(category)) run.notice(strings.syncUploadRefused(strings.syncCategoryContents(category.name)), background = background)
-                        reportTransportFailure(e)
+                        // Beside the run's one error (another category's, or this pass's download's), which must not
+                        // hide it; it has the report button, and replaces this failure's generic network error.
+                        if (refusedUploadPasses.countRefused(category)) run.reportAlso(strings.syncUploadRefused(strings.syncCategoryContents(category.name)), background = background, cause = e)
+                        else reportTransportFailure(e)
                     } catch (e: IOException) {
                         logSyncFailure(dbDef, "upload", e, "probably network down")
                         reportTransportFailure(e)
@@ -2018,7 +2007,8 @@ class CloudSync(
      * really there: a server that mishandles the conditional upload is dealt with inside it (WebDAV, #4298 review).
      *
      * `LAST_PATCH_WRITTEN_KEY` moves to 1 ms below the time taken before the patch's entries were read: an edit made while the
-     * folder is looked up or the patch uploaded is newer, and goes with the next patch.
+     * folder is looked up or the patch uploaded is newer, and goes with the next patch. The `- 1` means an entry stamped in
+     * the read's own millisecond is sent once more by the next patch, where it applies as a no-op.
      */
     private suspend fun createAndUploadNewPatch(dbDef: SyncableDatabaseAccessor<*>) = withContext(Dispatchers.IO) {
         Log.i(TAG, "Uploading new patches ${dbDef.categoryName}")
