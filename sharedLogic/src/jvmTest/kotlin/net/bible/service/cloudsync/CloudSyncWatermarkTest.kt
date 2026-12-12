@@ -1944,6 +1944,8 @@ class CloudSyncWatermarkTest {
     private class DavServer(private val patch: () -> ByteArray) {
         @Volatile var nowMs = 0L
         @Volatile var failGets = false
+        /** Paths answered without a `Date` header: the client's offset stays as the last response with one set it. */
+        val noDate: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
         /** Added to the `Date` header of the sync folder's listing: a proxy or node whose clock differs. */
         @Volatile var syncFolderDateSkewMs = 0L
         /** Device folder name to its files (name to mtime millis). */
@@ -1977,7 +1979,8 @@ class CloudSyncWatermarkTest {
 
         val engine = io.ktor.client.engine.mock.MockEngine { request ->
             val path = request.url.encodedPath.trimEnd('/')
-            val dateHeader = io.ktor.http.HttpHeaders.Date to listOf(date(nowMs + if (path == "/dav/sync") syncFolderDateSkewMs else 0L))
+            val dateHeader = io.ktor.http.HttpHeaders.Date to
+                (if (path in noDate) emptyList() else listOf(date(nowMs + if (path == "/dav/sync") syncFolderDateSkewMs else 0L)))
             if (request.method.value == "GET") {
                 requests += "GET $path"
                 return@MockEngine if (failGets) respond("oops", io.ktor.http.HttpStatusCode.InternalServerError, io.ktor.http.headersOf(dateHeader))
@@ -2061,6 +2064,34 @@ class CloudSyncWatermarkTest {
 
         server.nowMs = t + 20 * 60_000L
         device = server.nowMs + 60 * 60_000L
+        server.upload("remote-device", "2.$version.sqlite3.gz")
+
+        server.nowMs = t + 150 * 60_000L
+        device = server.nowMs // corrected
+        cloud.synchronize()
+        assertEquals(2L, f.db.dao.lastPatchNum("remote-device"), "requests: ${server.requests}")
+    }
+
+    /**
+     * #4299 follow-up review B9: a pass reads the listing clock's offset after the folder list has refreshed it. Here no
+     * response before the folder list carries a `Date` (the sync folder's secret file is checked first), so an offset
+     * read before it is the last pass's, from before this device's clock was corrected: the watermark converted with it
+     * lies an hour past the second patch, as in [deviceClockCorrectionBetweenPassesDoesNotHideAWebDavPatch].
+     */
+    @Test fun listingClockOffsetIsReadAfterTheFolderListRefreshedIt() = withFixture { f ->
+        val version = f.db.version()
+        val server = DavServer { f.patchBytes() }
+        server.noDate += "/dav/sync/secret"
+        val t = 1_790_000_000_000L
+        var device = t + 60 * 60_000L
+        server.nowMs = t - 5 * 60_000L
+        server.upload("remote-device", "1.$version.sqlite3.gz")
+        server.nowMs = t
+        val cloud = f.onWebDav(server) { device }
+        cloud.synchronize()
+        assertEquals(1L, f.db.dao.lastPatchNum("remote-device"), "sanity: the first patch applies")
+
+        server.nowMs = t + 20 * 60_000L
         server.upload("remote-device", "2.$version.sqlite3.gz")
 
         server.nowMs = t + 150 * 60_000L
