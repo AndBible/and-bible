@@ -1,5 +1,6 @@
 package net.bible.service.cloudsync
 
+import net.bible.sharedcore.settings.SkipGapResult
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
@@ -823,7 +824,7 @@ class CloudSyncRejoinTest {
         assertEquals(listOf(PatchGap(f.env.deviceIdentifier, 2L, listOf(3L))), shown, "B's 3 does not fill A's gap")
         assertTrue("a-4" !in f.labels() && "b-3" !in f.labels(), "everything waits while the gap holds: ${f.labels()}")
 
-        assertTrue(f.cloud.skipPatchGaps(f.db.category, shown))
+        assertEquals(SkipGapResult.SKIPPED, f.cloud.skipPatchGaps(f.db.category, shown))
         assertTrue(f.labels().containsAll(setOf("a-4", "b-3")), "${f.labels()}")
     }
 

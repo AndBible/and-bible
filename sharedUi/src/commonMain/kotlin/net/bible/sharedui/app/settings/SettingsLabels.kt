@@ -198,7 +198,7 @@ fun Strings.syncSettingsLabels() = SyncSettingsLabels(
     patchGapTitle = ::syncPatchGapRowTitle,
     patchGapSummary = syncPatchGapRowSummary,
     skipGapLead = ::syncSkipGapLead,
-    skipGapNotDone = ::syncSkipGapNotDone,
+    skipGapChanged = ::syncSkipGapChanged,
 )
 
 /** The reading-progress settings screen's labels. */

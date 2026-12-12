@@ -16,6 +16,7 @@
  */
 package net.bible.android.view.activity.settings
 
+import net.bible.sharedcore.settings.SkipGapResult
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -423,9 +424,9 @@ class SyncSettingsServiceImpl(
         cloudSync.signOut()
     }
 
-    override suspend fun skipPatchGap(categoryKey: String, shown: Any): Boolean {
-        val category = SyncableDatabaseDefinition.nameToCategory[categoryKey.removePrefix("sync_enable_").uppercase()] ?: return false
-        val gaps = (shown as? List<*>)?.filterIsInstance<net.bible.service.cloudsync.PatchGap>() ?: return false
+    override suspend fun skipPatchGap(categoryKey: String, shown: Any): SkipGapResult {
+        val category = SyncableDatabaseDefinition.nameToCategory[categoryKey.removePrefix("sync_enable_").uppercase()] ?: return SkipGapResult.FAILED
+        val gaps = (shown as? List<*>)?.filterIsInstance<net.bible.service.cloudsync.PatchGap>() ?: return SkipGapResult.FAILED
         // The applied patches reach the open views through the same listeners as in any pass.
         return cloudSync.skipPatchGaps(category, gaps)
     }

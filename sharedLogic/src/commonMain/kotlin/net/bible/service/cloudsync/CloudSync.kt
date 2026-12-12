@@ -17,6 +17,7 @@
 
 package net.bible.service.cloudsync
 
+import net.bible.sharedcore.settings.SkipGapResult
 import kotlinx.coroutines.IO
 import net.bible.sharedcore.ui.dialog.DialogAnswer
 import okio.Path.Companion.toPath
@@ -920,7 +921,7 @@ class CloudSync(
                         throw CancelStartedSync()
                     }
                     val answer = dialogs.await(AppDialogRequest.Confirm(
-                        title = null, message = strings.syncMergePatchGapQuestion(contents), detail = strings.syncSkipGapDetail,
+                        title = null, message = strings.syncMergeSkipGapLead(contents), detail = strings.syncMergeSkipGapDetail,
                         confirmText = strings.syncMergeSkipGap, dismissText = strings.cancel, destructive = true,
                     ))
                     if (answer != AppDialogResult.Ok) throw CancelStartedSync()
@@ -1502,8 +1503,10 @@ class CloudSync(
                         // offer the skip at once (#4294), as the sync settings would.
                         val fetched = operation == InitialOperation.FETCH_INITIAL && probe.state is JoinState.NeedsDecision
                         if (gaps.isNotEmpty() && fetched && !backgroundErrors && dialogs.await(AppDialogRequest.Confirm(
-                                title = null, message = strings.syncFetchPatchGapQuestion(strings.syncCategoryContents(dbDef.category.name)),
-                                detail = strings.syncSkipGapDetail, confirmText = strings.syncSkipGapConfirm, dismissText = strings.cancel,
+                                title = null, message = strings.syncSkipGapLead(strings.syncCategoryContents(dbDef.category.name)),
+                                detail = strings.syncFetchSkipGapDetail, confirmText = strings.syncSkipGapConfirm,
+                                // Nothing is cancelled: the fetch is done, and the skip waits in the sync settings.
+                                dismissText = strings.syncSkipGapNotNow,
                                 destructive = true,
                             )) == AppDialogResult.Ok) {
                             gaps = downloadAndApplyNewPatches(dbDef, skip = gaps)
@@ -1614,45 +1617,48 @@ class CloudSync(
      * sequences continue after their gaps; the missing patches are never applied on this device afterwards. Only the
      * numbers in [shown] (the gaps the user confirmed, as [patchGaps] gave them when the dialog opened) are skipped: if
      * any gap is left (a hole that a pass found meanwhile), nothing is skipped or applied and the whole remaining gap is
-     * offered again and this returns false. A held device whose folder was not listed (a gap shown without numbers) is
-     * released by a skip of it; a numbered gap whose folder this pass could not list skips nothing. Returns false also
-     * when there was nothing to skip or the apply failed (the failure is reported). A category that waits for a join, or whose folder ids are gone (it rejoins on the next pass), is left
-     * alone. A patch from a newer app version disables the category with the "update the app" message, as in a pass.
+     * offered again: [SkipGapResult.GAP_CHANGED], as when the gap closed meanwhile. A held device whose folder was not
+     * listed (a gap shown without numbers) is released by a skip of it; a numbered gap whose folder this pass could not
+     * list skips nothing. [SkipGapResult.FAILED]: the apply failed (the failure is reported here), or the category waits
+     * for a join, its folder ids are gone (it rejoins on the next pass), it is not synced or this install is signed out,
+     * all left alone. A patch from a newer app version disables the category with the "update the app" message, as in a
+     * pass.
      * A [synchronize] called meanwhile waits for the skip and then runs its pass.
      */
-    suspend fun skipPatchGaps(category: SyncableDatabaseDefinition, shown: List<PatchGap>): Boolean = withContext(Dispatchers.IO) {
+    suspend fun skipPatchGaps(category: SyncableDatabaseDefinition, shown: List<PatchGap>): SkipGapResult = withContext(Dispatchers.IO) {
         skipsRunning.incrementAndGet()
         try { syncMutex.withLock {
-            if (patchGapsMutable.value[category].isNullOrEmpty() || shown.isEmpty()) return@withContext false
+            if (shown.isEmpty()) return@withContext SkipGapResult.FAILED
+            if (patchGapsMutable.value[category].isNullOrEmpty()) return@withContext SkipGapResult.GAP_CHANGED
             val confirmed = shown
-            val dbDef = DatabaseContainer.databaseAccessorsByCategory[category] ?: return@withContext false
-            if (!signedIn || !category.isSyncEnabled(settings)) return@withContext false
+            val dbDef = DatabaseContainer.databaseAccessorsByCategory[category] ?: return@withContext SkipGapResult.FAILED
+            if (!signedIn || !category.isSyncEnabled(settings)) return@withContext SkipGapResult.FAILED
             if (isAwaitingJoin(category) || peekStoredJoin(category) != null) {
                 Log.i(TAG, "Not skipping the patch gap of ${dbDef.categoryName}: a join is pending")
-                return@withContext false
+                return@withContext SkipGapResult.FAILED
             }
             try {
                 // Empty: the skip took effect. A gap left (a hole found meanwhile, or the held folder not listed)
                 // skipped nothing.
-                downloadAndApplyNewPatches(dbDef, skip = confirmed).isEmpty()
+                if (downloadAndApplyNewPatches(dbDef, skip = confirmed).isEmpty()) SkipGapResult.SKIPPED else SkipGapResult.GAP_CHANGED
             } catch (e: CancellationException) {
                 throw e
             } catch (e: MissingSyncFolderIds) {
                 Log.w(TAG, "Not skipping the patch gap of ${dbDef.categoryName}: it rejoins on the next sync", e)
-                false
+                SkipGapResult.FAILED
             } catch (e: IncompatiblePatchVersion) {
                 disableForNewerPatch(dbDef, "skip-gap", e) { text ->
                     UserMessages.errorNotification(text, showReportButton = false, kind = ActivityKind.SYNC, cause = e)
                 }
-                false
+                SkipGapResult.FAILED
             } catch (e: IOException) {
                 logSyncFailure(dbDef, "skip-gap", e, "probably network down")
                 UserMessages.errorNotification(strings.syncError, kind = ActivityKind.SYNC, cause = e)
-                false
+                SkipGapResult.FAILED
             } catch (e: Exception) {
                 logSyncFailure(dbDef, "skip-gap", e)
                 UserMessages.errorNotification(strings.syncError, kind = ActivityKind.SYNC, cause = e)
-                false
+                SkipGapResult.FAILED
             }
         } } finally {
             skipsRunning.decrementAndGet()

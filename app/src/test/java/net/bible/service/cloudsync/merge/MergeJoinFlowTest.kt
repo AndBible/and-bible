@@ -17,6 +17,7 @@
 
 package net.bible.service.cloudsync.merge
 
+import net.bible.sharedcore.settings.SkipGapResult
 import androidx.room3.Room
 import androidx.room3.RoomDatabase
 import net.bible.service.db.sqliteDriverFactory
@@ -294,12 +295,13 @@ class MergeJoinFlowTest {
         val before = dump(b)
 
         val strings = net.bible.test.testCoreStrings()
-        val question = strings.syncMergePatchGapQuestion(strings.syncCategoryContents(category.name))
+        val question = strings.syncMergeSkipGapLead(strings.syncCategoryContents(category.name))
         val errors = syncCollectingErrors(choice = "merge") { r ->
             if (r is AppDialogRequest.Confirm && r.message == question) AppDialogResult.Cancel else AppDialogResult.Ok
         }
 
         assertTrue("the skip-and-merge question was asked: $seenDialogs", seenDialogs.any { it is AppDialogRequest.Confirm && it.message == question })
+        assertEquals(strings.syncMergeSkipGapDetail, seenDialogs.filterIsInstance<AppDialogRequest.Confirm>().single { it.message == question }.detail)
         assertEquals("rows, LogEntry, SyncConfiguration and SyncStatus equal to before", before, dump(b))
         assertFalse("category sync is off", category.isSyncEnabled(settings))
         assertNull(config(SYNC_FOLDER_FILE_ID_KEY))
@@ -354,8 +356,12 @@ class MergeJoinFlowTest {
         syncAnswering(choice = "fetch")
 
         val strings = net.bible.test.testCoreStrings()
-        val question = strings.syncFetchPatchGapQuestion(strings.syncCategoryContents(category.name))
+        val question = strings.syncSkipGapLead(strings.syncCategoryContents(category.name))
         assertTrue("asked: $seenDialogs", seenDialogs.any { it is AppDialogRequest.Confirm && it.message == question })
+        // #4294 review: a short lead, the consequences in the detail, and no "Cancel": nothing is cancelled.
+        val asked = seenDialogs.filterIsInstance<AppDialogRequest.Confirm>().single { it.message == question }
+        assertEquals(strings.syncFetchSkipGapDetail, asked.detail)
+        assertEquals(strings.syncSkipGapNotNow, asked.dismissText)
         assertEquals(setOf("t-from-a", "t-a-patch-1", "t-a-patch-3"), labelNames())
         assertNull(cloud.patchGaps.value[category])
     }
@@ -385,7 +391,7 @@ class MergeJoinFlowTest {
         val shown = cloud.patchGaps.value.getValue(category)
         assertEquals(listOf(net.bible.service.cloudsync.PatchGap("device-A", 1L, listOf(2L))), shown)
 
-        assertTrue(withContext(Dispatchers.IO) { cloud.skipPatchGaps(category, shown) })
+        assertEquals(SkipGapResult.SKIPPED, withContext(Dispatchers.IO) { cloud.skipPatchGaps(category, shown) })
         assertEquals(setOf("t-from-a", "t-a-patch-1", "t-a-patch-3"), labelNames())
         assertEquals(3L, b.dao.lastPatchNum("device-A"))
         assertNull(cloud.patchGaps.value[category])

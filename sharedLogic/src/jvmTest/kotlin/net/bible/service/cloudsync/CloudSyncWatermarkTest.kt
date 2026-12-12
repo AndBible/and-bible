@@ -1,5 +1,6 @@
 package net.bible.service.cloudsync
 
+import net.bible.sharedcore.settings.SkipGapResult
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
@@ -418,7 +419,7 @@ class CloudSyncWatermarkTest {
 
     @Test fun nonHeldPatchUploadedDuringAHoldAppliesAfterASkip() = withFixture { f ->
         nonHeldPatchUploadedDuringAHold(f, restartDuringTheHold = false) { cloud ->
-            assertTrue(cloud.skipPatchGaps(SyncableDatabaseDefinition.BOOKMARKS, cloud.patchGaps.value.getValue(SyncableDatabaseDefinition.BOOKMARKS)))
+            assertEquals(SkipGapResult.SKIPPED, cloud.skipPatchGaps(SyncableDatabaseDefinition.BOOKMARKS, cloud.patchGaps.value.getValue(SyncableDatabaseDefinition.BOOKMARKS)))
             assertEquals(2L, f.db.dao.lastPatchNum("other-device"))
         }
     }
@@ -519,7 +520,7 @@ class CloudSyncWatermarkTest {
 
     @Test fun childOfAHeldParentSurvivesASkip() = withFixture { f ->
         childOfAHeldParentSurvives(f) {
-            assertTrue(it.cloud.skipPatchGaps(SyncableDatabaseDefinition.BOOKMARKS, it.cloud.patchGaps.value.getValue(SyncableDatabaseDefinition.BOOKMARKS)))
+            assertEquals(SkipGapResult.SKIPPED, it.cloud.skipPatchGaps(SyncableDatabaseDefinition.BOOKMARKS, it.cloud.patchGaps.value.getValue(SyncableDatabaseDefinition.BOOKMARKS)))
             assertEquals(listOf("b8 parent"), it.container.bookmarkDb.bookmarkDao().allLabelsSortedByName().map { l -> l.name })
         }
     }
@@ -563,7 +564,7 @@ class CloudSyncWatermarkTest {
         val shown = f.cloud.patchGaps.value.getValue(SyncableDatabaseDefinition.BOOKMARKS)
         val skipped = try { f.cloud.skipPatchGaps(SyncableDatabaseDefinition.BOOKMARKS, shown) } finally { net.bible.sharedcore.log.Log.sinkOverride = null }
 
-        assertTrue(skipped)
+        assertEquals(SkipGapResult.SKIPPED, skipped)
         assertTrue(logged.any { "skipped" in it && "remote-device" in it && "[3]" in it }, "the skip must be logged: $logged")
         assertEquals(listOf(1L, 2L, 4L), f.db.dao.allSyncStatus().map { it.patchNumber }.sorted())
         assertEquals(4L, f.db.dao.lastPatchNum("remote-device"))
@@ -573,7 +574,7 @@ class CloudSyncWatermarkTest {
         f.adapter.files += CloudFile("p5", "5.$version.sqlite3.gz", 1L, Long.MAX_VALUE / 2, "remote-folder")
         f.cloud.synchronize()
         assertEquals(5L, f.db.dao.lastPatchNum("remote-device"))
-        assertFalse(f.cloud.skipPatchGaps(SyncableDatabaseDefinition.BOOKMARKS, shown), "no gap left to skip")
+        assertEquals(SkipGapResult.GAP_CHANGED, f.cloud.skipPatchGaps(SyncableDatabaseDefinition.BOOKMARKS, shown), "no gap left to skip")
     }
 
     /**
@@ -590,7 +591,7 @@ class CloudSyncWatermarkTest {
         f.cloud.synchronize()
         assertEquals(listOf(PatchGap("remote-device", 2L, listOf(3L, 5L))), f.cloud.patchGaps.value[SyncableDatabaseDefinition.BOOKMARKS])
 
-        val (_, logged) = logsDuring { assertFalse(f.cloud.skipPatchGaps(SyncableDatabaseDefinition.BOOKMARKS, shown), "nothing was skipped") }
+        val (_, logged) = logsDuring { assertEquals(SkipGapResult.GAP_CHANGED, f.cloud.skipPatchGaps(SyncableDatabaseDefinition.BOOKMARKS, shown), "nothing was skipped") }
 
         assertEquals(emptyList(), f.db.dao.allSyncStatus().map { it.patchNumber }.sorted())
         assertEquals(listOf(PatchGap("remote-device", 2L, listOf(3L, 5L))), f.cloud.patchGaps.value[SyncableDatabaseDefinition.BOOKMARKS])
@@ -598,7 +599,7 @@ class CloudSyncWatermarkTest {
         assertTrue(logged.none { "skipped at the user's request" in it }, "no skip took effect: $logged")
 
         // The user skips the whole gap now offered: everything after it applies.
-        assertTrue(f.cloud.skipPatchGaps(SyncableDatabaseDefinition.BOOKMARKS, f.cloud.patchGaps.value.getValue(SyncableDatabaseDefinition.BOOKMARKS)))
+        assertEquals(SkipGapResult.SKIPPED, f.cloud.skipPatchGaps(SyncableDatabaseDefinition.BOOKMARKS, f.cloud.patchGaps.value.getValue(SyncableDatabaseDefinition.BOOKMARKS)))
         assertEquals(listOf(1L, 2L, 4L, 6L), f.db.dao.allSyncStatus().map { it.patchNumber }.sorted())
         assertEquals(emptyMap(), f.cloud.patchGaps.value)
     }
@@ -613,7 +614,7 @@ class CloudSyncWatermarkTest {
         val logged = java.util.concurrent.CopyOnWriteArrayList<String>()
         net.bible.sharedcore.log.Log.sinkOverride = { _, _, msg, _ -> logged += msg }
         val errors = try {
-            errorsDuring { assertFalse(f.cloud.skipPatchGaps(SyncableDatabaseDefinition.BOOKMARKS, shown)) }
+            errorsDuring { assertEquals(SkipGapResult.FAILED, f.cloud.skipPatchGaps(SyncableDatabaseDefinition.BOOKMARKS, shown)) }
         } finally { net.bible.sharedcore.log.Log.sinkOverride = null }
         assertTrue(logged.none { "skipped at the user's request" in it }, "$logged")
         assertEquals(1, errors.size, "the failure is reported")
@@ -739,7 +740,7 @@ class CloudSyncWatermarkTest {
         assertEquals(listOf(PatchGap("other-device", 0L, emptyList())), shown)
         assertNull(f.db.dao.lastPatchNum("remote-device"), "still held")
 
-        assertTrue(f.cloud.skipPatchGaps(SyncableDatabaseDefinition.BOOKMARKS, shown))
+        assertEquals(SkipGapResult.SKIPPED, f.cloud.skipPatchGaps(SyncableDatabaseDefinition.BOOKMARKS, shown))
 
         assertEquals(1L, f.db.dao.lastPatchNum("remote-device"))
         assertEquals(emptyMap(), f.cloud.patchGaps.value)
@@ -750,7 +751,7 @@ class CloudSyncWatermarkTest {
     @Test fun restartAfterASkipNeitherOffersTheGapAgainNorReapplies() = withFixture { f ->
         f.adapter.files = f.remoteFiles(1L, 2L, 4L, version = f.db.version())
         f.cloud.synchronize()
-        assertTrue(f.cloud.skipPatchGaps(SyncableDatabaseDefinition.BOOKMARKS, f.cloud.patchGaps.value.getValue(SyncableDatabaseDefinition.BOOKMARKS)))
+        assertEquals(SkipGapResult.SKIPPED, f.cloud.skipPatchGaps(SyncableDatabaseDefinition.BOOKMARKS, f.cloud.patchGaps.value.getValue(SyncableDatabaseDefinition.BOOKMARKS)))
         val downloads = f.adapter.downloads.toList()
 
         val restarted = f.restart()
@@ -766,7 +767,7 @@ class CloudSyncWatermarkTest {
         val version = f.db.version()
         f.adapter.files = f.remoteFiles(1L, 3L, version = version)
         f.cloud.synchronize()
-        assertTrue(f.cloud.skipPatchGaps(SyncableDatabaseDefinition.BOOKMARKS, f.cloud.patchGaps.value.getValue(SyncableDatabaseDefinition.BOOKMARKS)))
+        assertEquals(SkipGapResult.SKIPPED, f.cloud.skipPatchGaps(SyncableDatabaseDefinition.BOOKMARKS, f.cloud.patchGaps.value.getValue(SyncableDatabaseDefinition.BOOKMARKS)))
 
         f.adapter.files += f.remoteFiles(2L, version = version, time = { Long.MAX_VALUE / 2 })
         val (_, logged) = logsDuring { f.cloud.synchronize() }
@@ -801,12 +802,26 @@ class CloudSyncWatermarkTest {
         val shown = f.cloud.patchGaps.value.getValue(SyncableDatabaseDefinition.BOOKMARKS)
         f.adapter.files += CloudFile("future", "4.${version + 1}.sqlite3.gz", 1L, 300L, "remote-folder")
 
-        val errors = errorsDuring { assertFalse(f.cloud.skipPatchGaps(SyncableDatabaseDefinition.BOOKMARKS, shown)) }
+        val errors = errorsDuring { assertEquals(SkipGapResult.FAILED, f.cloud.skipPatchGaps(SyncableDatabaseDefinition.BOOKMARKS, shown)) }
 
         val strings = StubCoreStrings()
         assertEquals(listOf("${strings.syncTooOldLead(strings.syncCategoryContents("BOOKMARKS"))} ${strings.syncTooOldDetail}"), errors.map { it.text })
         assertEquals(false, errors.single().showReportButton)
         assertEquals(version.toLong(), f.db.dao.getLong("disabledForVersion"))
+    }
+
+    /**
+     * #4294 review: a skip that cannot run now (the category's sync was turned off meanwhile) is FAILED, not GAP_CHANGED:
+     * the sync settings must not tell the user that the gap changed. Nothing is skipped.
+     */
+    @Test fun skipWithTheCategorySyncOffFailsWithoutClaimingTheGapChanged() = withFixture { f ->
+        f.adapter.files = f.remoteFiles(1L, 3L, version = f.db.version())
+        f.cloud.synchronize()
+        val shown = f.cloud.patchGaps.value.getValue(SyncableDatabaseDefinition.BOOKMARKS)
+        f.db.category.setSyncEnabled(DatabaseAppSettings({ f.container.settingsStore }, { true }), false)
+
+        assertEquals(SkipGapResult.FAILED, f.cloud.skipPatchGaps(SyncableDatabaseDefinition.BOOKMARKS, shown))
+        assertNull(f.db.dao.lastPatchNum("remote-device"))
     }
 
     /** A category whose folder ids went missing (it rejoins on the next pass) is not skipped and shows no crash report. */
@@ -816,7 +831,7 @@ class CloudSyncWatermarkTest {
         val shown = f.cloud.patchGaps.value.getValue(SyncableDatabaseDefinition.BOOKMARKS)
         f.db.dao.removeConfig(SYNC_DEVICE_FOLDER_FILE_ID_KEY)
 
-        val errors = errorsDuring { assertFalse(f.cloud.skipPatchGaps(SyncableDatabaseDefinition.BOOKMARKS, shown)) }
+        val errors = errorsDuring { assertEquals(SkipGapResult.FAILED, f.cloud.skipPatchGaps(SyncableDatabaseDefinition.BOOKMARKS, shown)) }
 
         assertEquals(emptyList(), errors)
         assertNull(f.db.dao.lastPatchNum("remote-device"))
@@ -844,7 +859,7 @@ class CloudSyncWatermarkTest {
                     }
                 }
                 f.adapter.listings.clear()
-                assertTrue(f.cloud.skipPatchGaps(SyncableDatabaseDefinition.BOOKMARKS, shown))
+                assertEquals(SkipGapResult.SKIPPED, f.cloud.skipPatchGaps(SyncableDatabaseDefinition.BOOKMARKS, shown))
                 f.adapter.onList = {}
                 assertTrue(checkNotNull(during).await())
             } finally { net.bible.sharedcore.log.Log.sinkOverride = null }
@@ -1383,7 +1398,7 @@ class CloudSyncWatermarkTest {
         val folders = f.adapter.folders
         f.adapter.folders = emptyList()
 
-        assertFalse(f.cloud.skipPatchGaps(SyncableDatabaseDefinition.BOOKMARKS, shown), "nothing was skipped")
+        assertEquals(SkipGapResult.GAP_CHANGED, f.cloud.skipPatchGaps(SyncableDatabaseDefinition.BOOKMARKS, shown), "nothing was skipped")
 
         assertEquals("remote-device", f.db.dao.getString(PATCH_GAP_DEVICES_KEY), "still held")
         assertEquals(lastUpdated, f.db.dao.getLong(LAST_SYNCHRONIZED_KEY), "nothing committed")
@@ -1391,7 +1406,7 @@ class CloudSyncWatermarkTest {
         f.adapter.folders = folders
         f.cloud.synchronize()
         assertEquals(shown, f.cloud.patchGaps.value[SyncableDatabaseDefinition.BOOKMARKS], "the gap is still there")
-        assertTrue(f.cloud.skipPatchGaps(SyncableDatabaseDefinition.BOOKMARKS, shown))
+        assertEquals(SkipGapResult.SKIPPED, f.cloud.skipPatchGaps(SyncableDatabaseDefinition.BOOKMARKS, shown))
         assertEquals(3L, f.db.dao.lastPatchNum("remote-device"))
     }
 
@@ -1410,14 +1425,14 @@ class CloudSyncWatermarkTest {
         val allFolders = f.adapter.folders
         f.adapter.folders = allFolders.filter { it.id != "other-folder" }
 
-        assertFalse(f.cloud.skipPatchGaps(SyncableDatabaseDefinition.BOOKMARKS, shown), "nothing was skipped")
+        assertEquals(SkipGapResult.GAP_CHANGED, f.cloud.skipPatchGaps(SyncableDatabaseDefinition.BOOKMARKS, shown), "nothing was skipped")
 
         assertEquals("other-device", f.db.dao.getString(PATCH_GAP_DEVICES_KEY), "still held")
         assertNull(f.db.dao.lastPatchNum("remote-device"), "nothing applied ahead of the held device")
 
         f.adapter.folders = allFolders
         f.cloud.synchronize()
-        assertTrue(f.cloud.skipPatchGaps(SyncableDatabaseDefinition.BOOKMARKS, f.cloud.patchGaps.value.getValue(SyncableDatabaseDefinition.BOOKMARKS)))
+        assertEquals(SkipGapResult.SKIPPED, f.cloud.skipPatchGaps(SyncableDatabaseDefinition.BOOKMARKS, f.cloud.patchGaps.value.getValue(SyncableDatabaseDefinition.BOOKMARKS)))
         assertEquals(2L, f.db.dao.lastPatchNum("other-device"))
         assertEquals(1L, f.db.dao.lastPatchNum("remote-device"))
     }
@@ -1542,7 +1557,7 @@ class CloudSyncWatermarkTest {
         f.adapter.files = f.remoteFiles(1L, 3L, 4L, version = f.db.version())
         f.cloud.synchronize()
         f.adapter.corruptIds += "p4"
-        assertFalse(f.cloud.skipPatchGaps(SyncableDatabaseDefinition.BOOKMARKS, f.cloud.patchGaps.value.getValue(SyncableDatabaseDefinition.BOOKMARKS)))
+        assertEquals(SkipGapResult.FAILED, f.cloud.skipPatchGaps(SyncableDatabaseDefinition.BOOKMARKS, f.cloud.patchGaps.value.getValue(SyncableDatabaseDefinition.BOOKMARKS)))
         assertEquals(3L, f.db.dao.lastPatchNum("remote-device"), "patch 3 is committed with its status")
 
         f.adapter.corruptIds.clear()

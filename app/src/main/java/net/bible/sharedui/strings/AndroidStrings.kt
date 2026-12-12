@@ -1420,7 +1420,7 @@ class AndroidStrings(private val context: Context) : Strings {
     override fun syncSkipGapLead(category: String): String = context.getString(R.string.sync_skip_gap_lead, category)
     override val syncSkipGapDetail: String get() = context.getString(R.string.sync_skip_gap_detail)
     override val syncSkipGapConfirm: String get() = context.getString(R.string.sync_skip_gap_confirm)
-    override fun syncSkipGapNotDone(category: String): String = context.getString(R.string.sync_skip_gap_not_done, category)
+    override fun syncSkipGapChanged(category: String): String = context.getString(R.string.sync_skip_gap_changed, category)
     override fun cloudDocRemoveAllLead(name: String): String = context.getString(R.string.cloud_doc_remove_all_lead, name)
     override fun cloudDocRemoveCloudLead(name: String): String = context.getString(R.string.cloud_doc_remove_cloud_lead, name)
     override fun cloudDocPurgeLead(name: String): String = context.getString(R.string.cloud_doc_purge_lead, name)
