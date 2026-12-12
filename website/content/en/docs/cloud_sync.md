@@ -250,6 +250,12 @@ Each device is identified separately. When multiple devices are synced:
     the last change (by timestamp) takes precedence.
 - There is no manual conflict resolution — the process is fully automatic.
 
+If another device replaces the cloud data (**Copy to cloud**), each of your
+other devices asks what to do the next time it syncs while the app is open:
+**Merge**, **Copy from cloud**, **Copy to cloud** or **Don’t sync**. Until you
+answer, the data on that device is left as it is. Sync that runs in the
+background never answers this question for you.
+
 ## Sharing Data Between Android and iOS
 
 All release versions of *AndBible* use the same synced data: the Android app
