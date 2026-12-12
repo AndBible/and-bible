@@ -100,7 +100,10 @@ const val PATCH_GAP_DEVICES_KEY = "patchGapDevices"
  * (by id: two device folders of a legacy Drive sync folder can share a name). A
  * folder's files are listed from its watermark on (less [PATCH_LISTING_OVERLAP_MS]); a folder without one is listed in
  * full. A watermark moves only on a pass that listed its folder and applied every pending patch there, never during a
- * hold. Absent (a version from before it): every folder starts from `LAST_SYNCHRONIZED_KEY`, the single watermark of
+ * hold, and it moves to the newest file time listed in that folder, never to this device's clock (#4299): the listing
+ * filters by the server's times (Nextcloud: the uploader's clock), so a clock skew between this device and the server
+ * or between devices can no longer hide a later patch. A watermark is never later than the pass that reads or stores it
+ * (a clock once set ahead, then corrected). Absent (a version from before it): every folder starts from `LAST_SYNCHRONIZED_KEY`, the single watermark of
  * old, which is now only the "Last updated" time and the base of [SyncableDatabaseAccessor.hasChanges].
  */
 const val PATCH_WATERMARKS_KEY = "patchWatermarks"
@@ -110,7 +113,7 @@ const val PATCH_WATERMARKS_KEY = "patchWatermarks"
  * that should have seen it started: Nextcloud stores the uploader's clock in whole seconds, taken before an upload
  * that may end after that pass listed the folder. Files listed twice cost nothing (a number at or below the loaded
  * count is dropped without a query). A patch hidden below the overlap (an upload slower than it, or clock skew larger
- * than it) is found only when its device uploads a later one; if it is that device's last patch, a later patch of
+ * than it between the uploads of one device folder) is found only when its device uploads a later one; if it is that device's last patch, a later patch of
  * another device that references rows it created can be applied first, and the foreign key clean-up deletes those rows.
  */
 const val PATCH_LISTING_OVERLAP_MS = 15 * 60_000L
@@ -1701,8 +1704,8 @@ class CloudSync(
      * Downloads and applies the patches other devices uploaded since the last sync. Returns the gaps that hold the
      * category back (empty when none).
      *
-     * **Listing.** Each device folder has its own watermark ([PATCH_WATERMARKS_KEY]); its files are listed from that
-     * watermark on, less [patchListingOverlapMs]. A folder without one, a held folder, and every folder when
+     * **Listing.** Each device folder has its own watermark ([PATCH_WATERMARKS_KEY]): the newest file time listed
+     * there, capped at this pass's start; its files are listed from that watermark on, less [patchListingOverlapMs]. A folder without one, a held folder, and every folder when
      * `LAST_SYNCHRONIZED_KEY` is unset (a fresh join or a reset) are listed in full: with no lower time bound, which every
      * adapter answers completely (Nextcloud's SEARCH would stop at 100 files). A device numbers its patches 1, 2, 3...,
      * so a pending number that does not continue the device's loaded ones is a gap. A gap seen in an incremental listing
@@ -1761,18 +1764,20 @@ class CloudSync(
 
         // The watermarks this pass starts from. Unset single watermark: a fresh join or a reset, list everything. No
         // per-folder ones yet (the first pass after the update): each listed folder starts from the single one.
+        // A watermark later than this pass (a clock once set ahead, then corrected, #4299) is read as this pass: lower
+        // only lists more, and a file listed twice is dropped by its number.
         val watermarks: Map<String, Long> = when {
             lastSynchronized <= 0 -> emptyMap()
             storedWatermarks == null -> devicePatchFolders.associate { it.id to lastSynchronized }
             else -> storedWatermarks
-        }
+        }.mapValues { minOf(it.value, synchronizedAt) }
 
-        // The held devices and the watermarks go with "Last updated", in one write. [moved]: the ids of the folders
-        // whose watermark moves to this pass (none while anything is held).
-        suspend fun commitListing(gaps: List<PatchGap>, moved: Collection<String> = emptyList()) {
+        // The held devices and the watermarks go with "Last updated", in one write. [moved]: the newest file time this
+        // pass listed in each folder whose watermark moves (none while anything is held).
+        suspend fun commitListing(gaps: List<PatchGap>, moved: Map<String, Long> = emptyMap()) {
             dbDef.dao.setConfig(listOf(
                 SyncConfiguration(PATCH_GAP_DEVICES_KEY, stringValue = gaps.map { it.deviceFolder }.distinct().joinToString("\n")),
-                SyncConfiguration(PATCH_WATERMARKS_KEY, stringValue = formatPatchWatermarks(watermarks + moved.associateWith { synchronizedAt })),
+                SyncConfiguration(PATCH_WATERMARKS_KEY, stringValue = formatPatchWatermarks(watermarks + moved.mapValues { minOf(it.value, synchronizedAt) })),
                 SyncConfiguration(LAST_SYNCHRONIZED_KEY, longValue = synchronizedAt),
             ))
             publishPatchGaps(dbDef.category, gaps)
@@ -1958,8 +1963,12 @@ class CloudSync(
             for (device in releasable) {
                 Log.w(TAG, "Patch gap skipped at the user's request in ${dbDef.categoryName}: device folder $device was not listed; it is no longer waited for")
             }
-            // Every listed folder's pending patches are applied now: each listed folder's watermark moves to this pass.
-            commitListing(emptyList(), moved = listedIds)
+            // Every listed folder's pending patches are applied now: each listed folder's watermark moves to the newest
+            // file time listed there (#4299). Those are the server's times (Nextcloud: the uploader's clock), so neither
+            // this device's clock nor another uploader's skew against it can hide a later patch of that folder: its
+            // device stamps it at or after its own earlier ones. A folder that listed nothing keeps its watermark.
+            commitListing(emptyList(), moved = patchResults.filter { it.parentId in listedIds }
+                .groupBy { it.parentId }.mapValues { (_, files) -> files.maxOf { it.createdTime } })
         }
 
         if(patches.isEmpty()) {
