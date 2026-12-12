@@ -27,6 +27,9 @@ rules; never restate the base here. Bug rounds additionally use `fixing-bug-back
   Why: 2026-11-18, the orchestrator reviewed and fixed #4146 inline and spent its context, so reviews moved to
   subagents (opus for every child). 2026-11-19 the maintainer made the model a judgement call: video round 3 ran
   ~35 opus reviews of mostly narration edits.
+  A reviewer runs with `isolation: "worktree"`, or its prompt says "read with `git show <sha>:<path>`; never
+  `git checkout`/`switch` in this tree". Why: 2026-12-12, a translations reviewer without a worktree checked out
+  the child's commit in the orchestrator tree while the batch verify ran.
 - **Reviewers that need submodule content** (moved goldens, a jsword bump): a worktree reviewer cannot read
   the main clone's submodules; tell it to load the `worktree-submodules` skill and run its script first (1 s, no
   network, local-only child commits included). Never let anyone `git submodule deinit` in a worktree (it
