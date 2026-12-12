@@ -1134,10 +1134,12 @@ class CloudSyncRejoinTest {
         // Uploaded again with listing state in the local database (a pass of a device that has been syncing).
         f.db.dao.setConfig(PATCH_GAP_DEVICES_KEY, "gone-device")
         f.db.dao.setConfig(PATCH_WATERMARKS_KEY, "folder-x 123")
+        f.db.dao.setConfig(LAST_SYNCHRONIZED_KEY, 123L)
         f.cloud.uploadInitialForTest(f.db)
         val keys = downloadInitial(f, f.env.tmpDir.toPath() / "initial-listing-check.sqlite3")
         assertTrue(PATCH_GAP_DEVICES_KEY !in keys, "the uploader's held folders leak in the initial file: $keys")
         assertTrue(PATCH_WATERMARKS_KEY !in keys, "the uploader's watermarks leak in the initial file: $keys")
+        assertTrue(LAST_SYNCHRONIZED_KEY !in keys, "the uploader's single watermark of old leaks in the initial file: $keys")
     }
 
     /**
