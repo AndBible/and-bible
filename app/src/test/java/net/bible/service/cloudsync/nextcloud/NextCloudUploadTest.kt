@@ -7,6 +7,7 @@ import mockwebserver3.RecordedRequest
 import net.bible.android.TestBibleApplication
 import net.bible.android.view.activity.base.ActivityBase
 import net.bible.service.cloudsync.CloudFileExistsException
+import net.bible.service.cloudsync.CloudSyncUserFacingException
 import net.bible.test.DatabaseResetter
 import okio.Path.Companion.toOkioPath
 import org.junit.After
@@ -65,9 +66,58 @@ class NextCloudUploadTest {
         assertEquals(parent, uploaded.parentId)
     }
 
+    /**
+     * #4294 follow-up: a full server (507) was a plain IOException, retried silently in background passes and shown as
+     * the generic error in the foreground. It is the storage-full error WebDAV shows.
+     */
+    @Test fun fullServerIsTheStorageFullError() = withAdapter { dav, adapter, file ->
+        dav.putCode = 507
+        val e = assertThrows(CloudSyncUserFacingException::class.java) {
+            awaitOperation { adapter.upload("1.1.sqlite3.gz", file, parent) }
+        }
+        assertEquals(STORAGE_FULL, e.message)
+        assertFalse(e.requiresReconnect)
+    }
+
+    /**
+     * #4294 follow-up: a failed MKCOL passed as a made folder, so a device folder made again stored the id of a folder
+     * that was never there, and every pass made another under a new name. Only "already there" (405) is a made folder.
+     */
+    @Test fun refusedFolderCreationThrows() = withAdapter { dav, adapter, _ ->
+        dav.mkcolCode = 500
+        val e = assertThrows(IOException::class.java) {
+            awaitOperation { adapter.createNewFolder("device-2", "/sync-bookmarks") }
+        }
+        assertFalse(e is java.io.FileNotFoundException)
+        assertEquals(listOf("/sync-bookmarks/device-2"), dav.mkcols.toList())
+    }
+
+    @Test fun fullServerRefusingAFolderIsTheStorageFullError() = withAdapter { dav, adapter, _ ->
+        dav.mkcolCode = 507
+        val e = assertThrows(CloudSyncUserFacingException::class.java) {
+            awaitOperation { adapter.createNewFolder("device-2", "/sync-bookmarks") }
+        }
+        assertEquals(STORAGE_FULL, e.message)
+    }
+
+    @Test fun existingFolderIsMade() = withAdapter { dav, adapter, _ ->
+        dav.mkcolCode = 405
+        val folder = awaitOperation { adapter.createNewFolder("device-2", "/sync-bookmarks") }
+        assertEquals("/sync-bookmarks/device-2", folder.id)
+        assertEquals("/sync-bookmarks", folder.parentId)
+    }
+
+    @Test fun newFolderIsMade() = withAdapter { dav, adapter, _ ->
+        dav.mkcolCode = 201
+        val folder = awaitOperation { adapter.createNewFolder("device-2", "/sync-bookmarks") }
+        assertEquals("/sync-bookmarks/device-2", folder.id)
+    }
+
     private inner class Dav : Dispatcher() {
         val puts = CopyOnWriteArrayList<String>()
+        val mkcols = CopyOnWriteArrayList<String>()
         @Volatile var putCode = 201
+        @Volatile var mkcolCode = 201
         @Volatile var targetExists = false
 
         override fun dispatch(request: RecordedRequest): MockResponse {
@@ -78,6 +128,10 @@ class NextCloudUploadTest {
                 request.method == "PROPFIND" ->
                     if (targetExists && davPath == target) multistatus(entry(target, folder = false))
                     else MockResponse.Builder().code(404).build()
+                request.method == "MKCOL" -> {
+                    mkcols += davPath
+                    MockResponse.Builder().code(mkcolCode).build()
+                }
                 request.method == "PUT" -> {
                     puts += davPath
                     MockResponse.Builder().code(putCode).build()
@@ -106,7 +160,7 @@ class NextCloudUploadTest {
         try {
             MockWebServer().use { server ->
                 val dav = Dav(); server.dispatcher = dav; server.start()
-                val adapter = NextCloudAdapter(server.url("/").toString(), "me", "pw", httpsOnly = false)
+                val adapter = NextCloudAdapter(server.url("/").toString(), "me", "pw", httpsOnly = false, storageFullMessage = STORAGE_FULL)
                 assertTrue(awaitOperation { adapter.signIn() })
                 block(dav, adapter, file.toOkioPath())
             }
@@ -114,5 +168,9 @@ class NextCloudUploadTest {
             file.delete()
             host.pause().stop().destroy()
         }
+    }
+
+    private companion object {
+        const val STORAGE_FULL = "The server is full (test)"
     }
 }

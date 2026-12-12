@@ -62,6 +62,7 @@ const val NEXTCLOUD_SECRET_FILE_NAME_KEY = "nextCloudSecretFile"
 
 private const val HTTP_NOT_FOUND = 404
 private const val HTTP_UNAUTHORIZED = 401
+private const val HTTP_INSUFFICIENT_STORAGE = 507
 private const val DOCUMENT_SEARCH_LIMIT = 512
 /** The SEARCH limit of an incremental listing (d:nresults). */
 private const val CHANGED_SEARCH_LIMIT = 512
@@ -83,6 +84,8 @@ class NextCloudAdapter(
     private val httpsRequiredMessage: String = "Sync requires a secure https:// address.",
     /** Shown to the user when the server refuses the saved user name or password (the factory passes the localized text). */
     private val wrongCredentialsMessage: String = "Wrong username or password.",
+    /** Shown to the user when the server is full (HTTP 507; the factory passes the localized text, as WebDAV's). */
+    private val storageFullMessage: String = "The sync server is out of storage space.",
     /** Test seam only: lets a plain-http mock server be reached. Production always leaves it true. */
     private val httpsOnly: Boolean = true,
 ) : CloudAdapter {
@@ -171,10 +174,10 @@ class NextCloudAdapter(
      * Runs the operation, throwing only on a transport-level failure (the library populated
      * `result.exception`). A result that merely carries an unsuccessful *status* is returned as-is.
      *
-     * Several callers rely on that leniency: [getBaseFolderId] and [createNewFolder] issue a
-     * `CreateFolderRemoteOperation` for a folder that usually already exists, and [delete] may
-     * target something already gone. Those "failures" are the normal steady state and have always
-     * been ignored here — turning them into exceptions would break folder setup outright.
+     * Several callers rely on that leniency: [getBaseFolderId] issues a `CreateFolderRemoteOperation`
+     * for a folder that usually already exists, and [delete] may target something already gone. Those
+     * "failures" are the normal steady state and are ignored here. [createNewFolder] checks the result
+     * itself: only "already exists" passes.
      *
      * Callers that go on to read `result.data` must use [executeForData] instead.
      */
@@ -201,6 +204,17 @@ class NextCloudAdapter(
         val result = execute()
         if (!result.isSuccess) throw result.asIOException()
         return result
+    }
+
+    /**
+     * Like [executeForData] for a write: a full server (HTTP 507) is the storage-full error the user must see, as
+     * WebDAV's, not a plain IOException retried silently on every background pass (#4294).
+     */
+    private suspend fun <T> RemoteOperation<T>.executeWrite(): RemoteOperationResult<T> {
+        val result = execute()
+        if (result.isSuccess) return result
+        if (result.httpCode == HTTP_INSUFFICIENT_STORAGE) throw CloudSyncUserFacingException(storageFullMessage, requiresReconnect = false)
+        throw result.asIOException()
     }
 
     override suspend fun get(id: String): CloudFile {
@@ -367,7 +381,13 @@ class NextCloudAdapter(
         // Use base folder as default parent if none specified
         val parentPath = parentId ?: getBaseFolderId() ?: ""
         val folderPath = "$parentPath/$name"
-        CreateFolderRemoteOperation(folderPath, true).execute()
+        // A folder already there (405) is made; any other failure throws (#4294): a device folder made again used to
+        // store the id of a folder the server had refused, and every pass made another under a new name.
+        val result = CreateFolderRemoteOperation(folderPath, true).execute()
+        if (!result.isSuccess && result.code != RemoteOperationResult.ResultCode.FOLDER_ALREADY_EXISTS) {
+            if (result.httpCode == HTTP_INSUFFICIENT_STORAGE) throw CloudSyncUserFacingException(storageFullMessage, requiresReconnect = false)
+            throw result.asIOException()
+        }
         return CloudFile(
             id = folderPath,
             name = name,
@@ -390,7 +410,7 @@ class NextCloudAdapter(
             remotePath,
             GZIP_MIMETYPE,
             createdTimeSeconds,
-        ).executeForData()
+        ).executeWrite()
         return CloudFile(
             id = remotePath,
             name = name,

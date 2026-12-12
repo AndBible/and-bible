@@ -40,6 +40,7 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Mutex
@@ -103,6 +104,12 @@ const val PATCH_GAP_DEVICES_KEY = "patchGapDevices"
  * old, which is now only the "Last updated" time and the base of [SyncableDatabaseAccessor.hasChanges].
  */
 const val PATCH_WATERMARKS_KEY = "patchWatermarks"
+
+/**
+ * Passes in a row whose upload the server refused at every number ([CloudFileExistsException] after every attempt) before
+ * it is shown to the user, once (#4294 follow-up): a fail-closed refusal would otherwise stop the uploads silently.
+ */
+internal const val UPLOAD_REFUSED_PASSES_BEFORE_REPORT = 3
 
 /**
  * A folder's patches are listed from this much below its watermark. A patch file's time may lie below the time the pass
@@ -948,6 +955,8 @@ class CloudSync(
     private suspend fun requireDeviceFolderId(dbDef: SyncableDatabaseAccessor<*>): String =
         dbDef.dao.getString(SYNC_DEVICE_FOLDER_FILE_ID_KEY) ?: throw MissingSyncFolderIds(dbDef.categoryName)
 
+    @VisibleForTesting internal suspend fun uploadInitialForTest(dbDef: SyncableDatabaseAccessor<*>) = createAndUploadInitial(dbDef)
+
     private suspend fun createAndUploadInitial(dbDef: SyncableDatabaseAccessor<*>) {
         dbDef.dao.clearLog()
         dbDef.dao.clearSyncStatus()
@@ -1097,13 +1106,33 @@ class CloudSync(
     private fun stripDeviceFolderKeysFromFile(file: Path) {
         openSqlite(file.toString()).use { conn ->
             if (conn.queryLong("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'SyncConfiguration'") == 0L) return
-            conn.exec("DELETE FROM SyncConfiguration WHERE keyName IN (?, ?, ?)", SYNC_DEVICE_FOLDER_NAME_KEY, SYNC_DEVICE_FOLDER_OWNER_KEY, SYNC_DEVICE_FOLDER_FILE_ID_KEY)
+            // The listing state too (held folders, per-folder watermarks, the single watermark of old): it is the
+            // uploader's, never the joiner's. A version whose fetch kept LAST_SYNCHRONIZED_KEY would list from the
+            // uploader's time and miss older patches.
+            conn.exec("DELETE FROM SyncConfiguration WHERE keyName IN (?, ?, ?, ?, ?, ?)", SYNC_DEVICE_FOLDER_NAME_KEY, SYNC_DEVICE_FOLDER_OWNER_KEY,
+                SYNC_DEVICE_FOLDER_FILE_ID_KEY, PATCH_GAP_DEVICES_KEY, PATCH_WATERMARKS_KEY, LAST_SYNCHRONIZED_KEY)
         }
     }
 
     /** How far below a folder's watermark its patches are listed ([PATCH_LISTING_OVERLAP_MS]; tests with tiny file times use 0). */
     @VisibleForTesting
     var patchListingOverlapMs = PATCH_LISTING_OVERLAP_MS
+
+    /**
+     * Passes, per category, whose upload the server refused at every number, since its last upload that worked (or had
+     * nothing to send) and since its sync state was last removed. Other failed passes neither count nor reset it. Per
+     * process: a fail-closed refusal that lasts is met again by the passes of a new process.
+     */
+    private val refusedUploadPasses = MutableStateFlow<Map<SyncableDatabaseDefinition, Int>>(emptyMap())
+
+    /** Counts a refused pass of [category]; true for the one pass that shows it ([UPLOAD_REFUSED_PASSES_BEFORE_REPORT]). */
+    private fun countRefusedUploadPass(category: SyncableDatabaseDefinition): Boolean =
+        refusedUploadPasses.updateAndGet { it + (category to (it[category] ?: 0) + 1) }[category] == UPLOAD_REFUSED_PASSES_BEFORE_REPORT
+
+    /** Test seam: the clock [createAndUploadNewPatch] reads its watermark time from; null is the system clock. */
+    @VisibleForTesting
+    var patchClockForTest: (() -> Long)? = null
+    private fun patchClockNow() = patchClockForTest?.invoke() ?: Clock.System.now().toEpochMilliseconds()
 
     /** Test seam: called with "afterPatches" and "afterMerge" during a merge; a throw there is a failed merge. */
     @VisibleForTesting
@@ -1238,6 +1267,7 @@ class CloudSync(
         }
         adapter.getConfigs(dbDef).forEach { dbDef.dao.removeConfig(it.keyName) }
         publishPatchGaps(dbDef.category, emptyList())
+        refusedUploadPasses.update { it - dbDef.category }
     }
 
     private fun hasInterruptedMerge(dbDef: SyncableDatabaseAccessor<*>): Boolean {
@@ -1480,19 +1510,30 @@ class CloudSync(
                     if (!category.isSyncEnabled(settings)) return@asyncMap
                     if (fromStored != null && taken !== fromStored) return@asyncMap
                     if (!guardInit(dbDef, "initialize") { executeJoin(dbDef, probe, operation, backgroundErrors) }) return@asyncMap
+                    // A failed upload does not stop the download (a full server used to stop this device receiving
+                    // too): nothing was recorded as uploaded, so the local log and its watermark are intact and the next
+                    // pass uploads the change; a patch that was stored all the same (the answer lost) is listed in this
+                    // device's own folder and applied as a no-op. Only a failure that needs the user to sign in again
+                    // ends the pass, as the download would fail the same way.
                     try {
                         createAndUploadNewPatch(dbDef)
+                        refusedUploadPasses.update { it - category }
+                    } catch (e: CloudFileExistsException) {
+                        logSyncFailure(dbDef, "upload", e, "every patch number refused")
+                        // A notice: the run's one error (another category's, or this pass's download's) must not hide
+                        // it, as it is shown once.
+                        if (countRefusedUploadPass(category)) run.notice(strings.syncUploadRefused(strings.syncCategoryContents(category.name)), background = background)
+                        reportTransportFailure(e)
                     } catch (e: IOException) {
                         logSyncFailure(dbDef, "upload", e, "probably network down")
                         reportTransportFailure(e)
-                        return@asyncMap
                     } catch (e: MissingSyncFolderIds) {
                         Log.w(TAG, "Skipping upload, will rejoin on the next sync", e)
                         return@asyncMap
                     } catch (e: CloudSyncUserFacingException) {
                         logSyncFailure(dbDef, "upload", e)
                         reportUserFacing(e)
-                        return@asyncMap
+                        if (e.requiresReconnect) return@asyncMap
                     } catch (e: Exception) {
                         logSyncFailure(dbDef, "upload", e)
                         run.report(strings.syncError, background = background, cause = e)
@@ -1952,12 +1993,16 @@ class CloudSync(
 
         // Reported once for all patches, also those committed before a failing one: the retry re-applies them as no-ops
         // and would never report them (#4151). For the same reason a listener's failure must not fail the sync.
+        // Replacing, as the release before did (addStatuses): two legacy Drive folders of one name (or two installs
+        // with one identifier writing one folder) can each hold a patch of the same number. Both are applied when both
+        // are pending in one pass (a copy turning up after the name's loaded count went past it is not, as before); a
+        // plain insert of the second row broke the primary key and rolled its patch back, failing the pass every time.
         try {
             applyPatchesForDatabase(dbDef, env, *downloadedFiles.toTypedArray(), onApplied = {
                 try { dbDef.reactToUpdates(it) }
                 catch (e: kotlinx.coroutines.CancellationException) { throw e }
                 catch (e: Exception) { Log.e(TAG, "Reacting to synced ${dbDef.categoryName} changes failed", e) }
-            }, inPatchTransaction = { index -> dbDef.dao.addStatus(syncStatuses[index]) })
+            }, inPatchTransaction = { index -> dbDef.dao.addStatuses(listOf(syncStatuses[index])) })
         } finally {
             downloadedFiles.forEach { runCatching { FileSystem.SYSTEM.delete(it) } }
         }
@@ -1972,13 +2017,13 @@ class CloudSync(
      * behind the other writer's upload), at most [PATCH_NUMBER_ATTEMPTS] times. The adapter refuses only a name that is
      * really there: a server that mishandles the conditional upload is dealt with inside it (WebDAV, #4298 review).
      *
-     * `LAST_PATCH_WRITTEN_KEY` moves to the time taken before the patch's entries were read: an edit made while the
+     * `LAST_PATCH_WRITTEN_KEY` moves to 1 ms below the time taken before the patch's entries were read: an edit made while the
      * folder is looked up or the patch uploaded is newer, and goes with the next patch.
      */
     private suspend fun createAndUploadNewPatch(dbDef: SyncableDatabaseAccessor<*>) = withContext(Dispatchers.IO) {
         Log.i(TAG, "Uploading new patches ${dbDef.categoryName}")
         startIdAliasResendOnce(dbDef)
-        var lastWritten = Clock.System.now().toEpochMilliseconds()
+        var lastWritten = patchClockNow()
         var file = createPatchForDatabase(dbDef, env, false)?: return@withContext
         // The highest number refused, and the folder it was refused in: a folder made again starts from 1.
         var refused = 0L
@@ -1989,7 +2034,7 @@ class CloudSync(
                 if (folder.madeAgain) {
                     // The watermark is 0 now: the patch made before the folder was found gone lacks the earlier entries.
                     runCatching { FileSystem.SYSTEM.delete(file) }
-                    lastWritten = Clock.System.now().toEpochMilliseconds()
+                    lastWritten = patchClockNow()
                     file = createPatchForDatabase(dbDef, env, false) ?: return@withContext
                 }
                 val syncDeviceFolderId = folder.id
@@ -2017,7 +2062,10 @@ class CloudSync(
                 }
                 rememberDeviceFolder(syncDeviceFolderId, count)
                 Log.i(TAG, "Uploaded ${dbDef.categoryName} $fileName, ${file.size()} bytes, ${result.createdTime}")
-                dbDef.dao.setConfig(LAST_PATCH_WRITTEN_KEY, lastWritten)
+                // One millisecond below the read: an entry stamped in the read's millisecond after the read (an edit
+                // during the upload) goes with the next patch. An entry of that millisecond already in this patch is
+                // sent twice at most, which applies as a no-op.
+                dbDef.dao.setConfig(LAST_PATCH_WRITTEN_KEY, lastWritten - 1)
                 dbDef.dao.addStatus(SyncStatus(deviceFolderName, count, file.size(), result.createdTime))
                 return@withContext
             }

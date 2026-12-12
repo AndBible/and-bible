@@ -141,12 +141,14 @@ class CloudSyncRejoinTest {
         }
         /** The stored bytes of the file [id]. */
         fun content(id: String): Path = checkNotNull(contents[id])
+        /** The WebDAV adapter's fail-closed refusal: a server whose every look at a path answers "there". */
+        var refuseEveryName = false
         /** Names refused by [uploadNew] because a file of that name was there. */
         val refused = mutableListOf<String>()
         override suspend fun uploadNew(name: String, file: Path, parentId: String): CloudFile {
             // WebDAV's If-None-Match: *; Google Drive has no such check (names repeat, nothing is replaced). The adapter
             // throws only for a file that is really there (WebDavCloudAdapter checks a refusal against the path).
-            if (webDav && entries.any { it.parentId == parentId && it.name == name }) {
+            if (refuseEveryName || webDav && entries.any { it.parentId == parentId && it.name == name }) {
                 refused += "${name(parentId)}/$name"
                 onRefusal?.let { onRefusal = null; it() }
                 throw CloudFileExistsException("exists: $name")
@@ -1058,5 +1060,154 @@ class CloudSyncRejoinTest {
         assertNotEquals(oldFolder, file.parentId)
         assertEquals("1.${f.db.version()}.sqlite3.gz", file.name)
         assertEquals(setOf("own-1", "own-2", "own-3"), labelsInPatch(f, file))
+    }
+
+    // ---- Follow-ups of the round's combined review (#4294, #4298) ----
+
+    /**
+     * Legacy Google Drive state (the pre-#4298 rejoin bug, or two installs with one identifier): two device folders of
+     * the same name whose numbers overlap, each with its own patch 1. The status row is written in each patch's
+     * transaction; a plain insert of the second (name, 1) row broke the primary key and rolled the patch back: a fetch
+     * ended in a sync error with the second copy never applied, and a merge failed every time. Both copies pending in
+     * one pass are applied, as the release before did.
+     */
+    private fun sameNamedFoldersWithOverlappingNumbersApplyBoth(operation: CloudSync.InitialOperation) = withFixture(webDav = false) { f ->
+        val syncFolder = previousLife(f, patches = 0)
+        val a = f.adapter.createNewFolder("twin-device", syncFolder)
+        val b = f.adapter.createNewFolder("twin-device", syncFolder)
+        assertNotEquals(a.id, b.id)
+        uploadAs(f, a.id, 1, "a-1")
+        uploadAs(f, b.id, 1, "b-1")
+        uploadAs(f, a.id, 2, "a-2")
+
+        val errors = reportedErrors {
+            rejoin(f, operation)
+            f.cloud.synchronize()
+        }
+
+        assertEquals(emptyList(), errors.map { it.cause }, "no error")
+        assertTrue(f.labels().containsAll(setOf("a-1", "b-1", "a-2")), "both copies are applied: ${f.labels()}")
+        assertEquals(2L, f.db.dao.lastPatchNum("twin-device"))
+        assertEquals(null, f.cloud.patchGaps.value[f.db.category]?.takeIf { it.isNotEmpty() }, "no gap")
+    }
+
+    @Test fun sameNamedFoldersWithOverlappingNumbersApplyBothOnFetch() =
+        sameNamedFoldersWithOverlappingNumbersApplyBoth(CloudSync.InitialOperation.FETCH_INITIAL)
+    @Test fun sameNamedFoldersWithOverlappingNumbersApplyBothOnMerge() =
+        sameNamedFoldersWithOverlappingNumbersApplyBoth(CloudSync.InitialOperation.MERGE)
+
+    /**
+     * A failed upload (the server is full, or the connection broke during the PUT) used to end the category's pass before
+     * its download: a device with a full server stopped receiving too. The patch was not uploaded and the local log is
+     * intact, so the download still runs; the next pass uploads the change.
+     */
+    private fun failedUploadStillDownloads(failure: Exception, background: Boolean, expectedError: String?) = withFixture(webDav = true) { f ->
+        createNew(f)
+        val other = f.adapter.createNewFolder("other-device", checkNotNull(f.db.dao.getString(SYNC_FOLDER_FILE_ID_KEY)))
+        uploadAs(f, other.id, 1, "other-1")
+        f.adapter.uploads.clear()
+        f.adapter.uploadFailure = failure
+
+        val errors = reportedErrors {
+            f.dao.insert(BookmarkEntities.Label(name = "own-1"))
+            f.cloud.synchronize(allowInteraction = !background)
+        }
+
+        assertEquals(emptyList(), f.adapter.uploads)
+        assertTrue("other-1" in f.labels(), "the pass downloads after the failed upload: ${f.labels()}")
+        assertEquals(listOfNotNull(expectedError), errors.map { it.text })
+        f.cloud.synchronize()
+        val (_, file) = f.adapter.uploads.single()
+        // The patch carries every log entry above the watermark, the applied other-1 too (as any pass after a download
+        // does): a resend the other devices apply as a no-op.
+        assertTrue("own-1" in labelsInPatch(f, file), "the change goes with the next pass")
+    }
+
+    @Test fun storageFullUploadIsShownAndStillDownloadsInTheBackground() =
+        failedUploadStillDownloads(CloudSyncUserFacingException("Storage full", requiresReconnect = false), background = true, "Storage full")
+    @Test fun brokenUploadStillDownloads() =
+        failedUploadStillDownloads(okio.IOException("connection reset"), background = true, null)
+
+    /** Item 4: the listing state of the uploader travels in no initial file either, like its device folder keys. */
+    @Test fun createNewInitialFileCarriesNoListingState() = withFixture(webDav = true) { f ->
+        f.cloud.executeJoin(f.db, f.cloud.probeJoin(f.db), CloudSync.InitialOperation.CREATE_NEW, backgroundErrors = true)
+        // Uploaded again with listing state in the local database (a pass of a device that has been syncing).
+        f.db.dao.setConfig(PATCH_GAP_DEVICES_KEY, "gone-device")
+        f.db.dao.setConfig(PATCH_WATERMARKS_KEY, "folder-x 123")
+        f.db.dao.setConfig(LAST_SYNCHRONIZED_KEY, 123L)
+        f.cloud.uploadInitialForTest(f.db)
+        val keys = downloadInitial(f, f.env.tmpDir.toPath() / "initial-listing-check.sqlite3")
+        assertTrue(PATCH_GAP_DEVICES_KEY !in keys, "the uploader's held folders leak in the initial file: $keys")
+        assertTrue(PATCH_WATERMARKS_KEY !in keys, "the uploader's watermarks leak in the initial file: $keys")
+        assertTrue(LAST_SYNCHRONIZED_KEY !in keys, "the uploader's single watermark of old leaks in the initial file: $keys")
+    }
+
+    /**
+     * Item 5: a server whose every look at a patch's path answers "there" (the WebDAV adapter's fail-closed refusal)
+     * stops this device's uploads in every pass. Silent in background passes for ever before; after
+     * [UPLOAD_REFUSED_PASSES_BEFORE_REPORT] such passes in a row it is shown once, and once more only after an upload
+     * worked in between.
+     */
+    @Test fun uploadRefusedPassAfterPassIsShownOnce() = withFixture(webDav = true) { f ->
+        createNew(f)
+        f.adapter.refuseEveryName = true
+        f.dao.insert(BookmarkEntities.Label(name = "own-1"))
+        val shown = (1..UPLOAD_REFUSED_PASSES_BEFORE_REPORT + 2).map {
+            reportedErrors { f.cloud.synchronize(allowInteraction = false) }.map { it.text }
+        }
+        val text = StubCoreStrings().syncUploadRefused(StubCoreStrings().syncCategoryContents("BOOKMARKS"))
+        assertEquals(List(UPLOAD_REFUSED_PASSES_BEFORE_REPORT - 1) { emptyList<String>() } + listOf(listOf(text)) + listOf(emptyList(), emptyList()), shown)
+
+        f.adapter.refuseEveryName = false
+        f.cloud.synchronize(allowInteraction = false)
+        assertTrue(f.adapter.uploads.isNotEmpty(), "the upload works again")
+        f.adapter.refuseEveryName = true
+        f.dao.insert(BookmarkEntities.Label(name = "own-2"))
+        val again = (1..UPLOAD_REFUSED_PASSES_BEFORE_REPORT).map {
+            reportedErrors { f.cloud.synchronize(allowInteraction = false) }.map { it.text }
+        }
+        assertEquals(listOf(text), again.flatten(), "counted again from the upload that worked")
+    }
+
+    /**
+     * Item 6: `LAST_PATCH_WRITTEN_KEY` is stored one millisecond below the time taken before the patch's entries were
+     * read. An entry stamped in that same millisecond after the read (an edit during the upload) is then not left out
+     * of every patch; at most an entry is sent twice, which applies as a no-op.
+     */
+    @Test fun entryStampedInTheMillisecondOfThePatchReadIsNotLost() = withFixture(webDav = true) { f ->
+        createNew(f)
+        edit(f, "own-1")
+        f.adapter.uploads.clear()
+        val frozen = System.currentTimeMillis() + 10_000
+        f.cloud.patchClockForTest = { frozen }
+        f.adapter.duringUpload = {
+            f.dao.insert(BookmarkEntities.Label(name = "same-millisecond"))
+            f.db.localDb.useWriterConnectionMarked { it.exec("UPDATE LogEntry SET lastUpdated = $frozen WHERE rowid = (SELECT MAX(rowid) FROM LogEntry)") }
+        }
+        edit(f, "own-2")
+        f.cloud.patchClockForTest = null
+        f.cloud.synchronize()
+
+        assertEquals(2, f.adapter.uploads.size, "the entry of the read's millisecond goes with the next patch: ${f.adapter.uploads}")
+        assertTrue("same-millisecond" in labelsInPatch(f, f.adapter.uploads[1].second))
+    }
+
+    /** A failed upload that needs the user to sign in again still ends the pass: the download would fail the same way. */
+    @Test fun uploadNeedingANewSignInSkipsTheDownload() = withFixture(webDav = true) { f ->
+        createNew(f)
+        val other = f.adapter.createNewFolder("other-device", checkNotNull(f.db.dao.getString(SYNC_FOLDER_FILE_ID_KEY)))
+        uploadAs(f, other.id, 1, "other-1")
+        f.adapter.uploadFailure = CloudSyncUserFacingException("Sign in again", requiresReconnect = true)
+        val fileListingsBefore = f.adapter.fileListings.size
+
+        val errors = reportedErrors {
+            f.dao.insert(BookmarkEntities.Label(name = "own-1"))
+            f.cloud.synchronize(allowInteraction = false)
+        }
+
+        assertEquals(listOf("Sign in again"), errors.map { it.text })
+        assertTrue("other-1" !in f.labels(), "no download after a failure that needs a new sign-in: ${f.labels()}")
+        assertTrue(f.adapter.fileListings.drop(fileListingsBefore).none { it.first?.contains(other.id) == true },
+            "the other device's folder is not listed")
     }
 }

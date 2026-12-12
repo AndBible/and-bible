@@ -226,6 +226,8 @@ interface CoreStrings {
     val syncTooOldDetail: String
     /** A persistent patch gap holds back another device's changes to [contents] (#4294). */
     fun syncPatchGap(contents: String): String
+    /** The server refused this device's patch upload of [contents] in several passes in a row (#4294 follow-up). */
+    fun syncUploadRefused(contents: String): String
     fun syncMergePatchGap(contents: String): String
     /** A merge met a patch gap (#4294): skip the missing changes and merge, or cancel (the device's data is unchanged). */
     fun syncMergeSkipGapLead(contents: String): String

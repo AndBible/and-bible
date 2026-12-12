@@ -275,6 +275,7 @@ class AndroidCoreStrings(private val context: Context) : CoreStrings {
     override fun syncTooOldLead(contents: String): String = context.getString(R.string.sync_too_old_lead, contents)
     override val syncTooOldDetail: String get() = context.getString(R.string.sync_too_old_detail)
     override fun syncPatchGap(contents: String): String = context.getString(R.string.sync_patch_gap, contents)
+    override fun syncUploadRefused(contents: String): String = context.getString(R.string.sync_upload_refused, contents)
     override fun syncMergePatchGap(contents: String): String = context.getString(R.string.sync_merge_patch_gap, contents)
     override fun syncMergeSkipGapLead(contents: String): String = context.getString(R.string.sync_merge_skip_gap_lead, contents)
     override val syncMergeSkipGapDetail: String get() = context.getString(R.string.sync_merge_skip_gap_detail)
