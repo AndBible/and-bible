@@ -98,15 +98,17 @@ const val PATCH_GAP_DEVICES_KEY = "patchGapDevices"
 /**
  * Per-category config: each device folder's patch listing watermark (#4294), one `folder id<TAB>epoch millis` per line
  * (by id: two device folders of a legacy Drive sync folder can share a name). A folder's files are listed from its
- * watermark on (less [PATCH_LISTING_OVERLAP_MS], rounded down to [PATCH_LISTING_GRID_MS]); a folder without one is
+ * watermark on (less [PATCH_LISTING_OVERLAP_MS], rounded down to [patchListingGridMs]); a folder without one is
  * listed in full. A watermark moves only on a pass that listed its folder and applied every pending patch there, never
  * during a hold, and it moves to the newest file time listed in that folder, never to this device's clock (#4299): the
- * listing filters by the server's times (Nextcloud: the uploader's clock), so a clock skew between this device and the
- * server or between devices can no longer hide a later patch. A watermark is stored no later than the pass that stores
- * it (an uploader's clock ahead); one read later than the pass that reads it (this device's clock once set ahead, then
- * corrected) is dropped, and its folder is listed in full. Absent (a version from before it): every folder is listed in
- * full once, since `LAST_SYNCHRONIZED_KEY`, the single watermark of old, came from this device's clock and may have
- * hidden a patch; it is now only the "Last updated" time and the base of [SyncableDatabaseAccessor.hasChanges].
+ * listing filters by the server's times (Nextcloud: the uploader's clock), so a steady clock skew between this device
+ * and the server or between devices can no longer hide a later patch (for a clock that jumps, see
+ * [PATCH_LISTING_OVERLAP_MS]). A watermark is stored no later than the pass that stores it (an uploader's clock ahead);
+ * one read later than the pass that reads it (this device's clock once set ahead, then corrected) is dropped, and its
+ * folder is listed in full. Absent (a version from before it): every folder is listed in full until a pass applies
+ * everything (one pass unless held), since `LAST_SYNCHRONIZED_KEY`, the single watermark of old, came from this device's
+ * clock and may have hidden a patch; it is now only the "Last updated" time and the base of
+ * [SyncableDatabaseAccessor.hasChanges].
  */
 const val PATCH_WATERMARKS_KEY = "patchWatermarks"
 
@@ -117,18 +119,31 @@ const val PATCH_WATERMARKS_KEY = "patchWatermarks"
  * count is dropped without a query). A patch hidden below the overlap (an upload slower than it, or clock skew larger
  * than it between the uploads of one device folder) is found only when its device uploads a later one; if it is that
  * device's last patch, a later patch of another device that references rows it created can be applied first, and the
- * foreign key clean-up deletes those rows. The same holds on WebDAV when this device's clock is set back between two
- * passes by more than the overlap plus the adapter's 2-minute margin (file times are converted to this device's clock).
+ * foreign key clean-up deletes those rows. The same holds for an uploader whose clock is set back between its uploads
+ * by more than the overlap (also after its earlier file times were capped at a pass, see [PATCH_WATERMARKS_KEY]), and
+ * on WebDAV when this device's clock is set back between two passes by more than the overlap plus the adapter's
+ * 2-minute margin, unless the next pass comes before the clock reaches the stored watermark again (WebDAV file times
+ * are converted to this device's clock).
  */
 const val PATCH_LISTING_OVERLAP_MS = 15 * 60_000L
 
 /**
- * A folder's lower listing bound (its watermark less [PATCH_LISTING_OVERLAP_MS]) is rounded down to a multiple of this,
- * so folders with nearby watermarks share one bound: Google Drive lists up to
- * [net.bible.service.cloudsync.drive.DRIVE_MAX_PARENTS_PER_QUERY] folders in
- * one query only when they share it. Rounding down only lists more.
+ * The grid a folder's lower listing bound (its watermark less [PATCH_LISTING_OVERLAP_MS]) is rounded down to, by the
+ * bound's age: an hour for a bound under a day old, a day under 30 days, 30 days under a year, a year beyond. Google
+ * Drive lists up to [net.bible.service.cloudsync.drive.DRIVE_MAX_PARENTS_PER_QUERY] folders in one query only when they
+ * share a bound, and each folder's watermark is its own newest file time: without the grid every folder would cost a
+ * query of its own. With it, folders whose bounds fall in one grid cell share one, and the folders of devices gone quiet
+ * long ago fall into a few coarse cells. Rounding down only lists more: a quiet folder's own older patches, dropped by
+ * their numbers without a query.
  */
-const val PATCH_LISTING_GRID_MS = 60 * 60_000L
+internal fun patchListingGridMs(ageMs: Long): Long = when {
+    ageMs < DAY_MS -> 60 * 60_000L
+    ageMs < 30 * DAY_MS -> DAY_MS
+    ageMs < 365 * DAY_MS -> 30 * DAY_MS
+    else -> 365 * DAY_MS
+}
+
+private const val DAY_MS = 24 * 60 * 60_000L
 
 /** Per-category config: the [SyncNamespace] this category's stored sync folder was settled under. */
 const val SYNC_NAMESPACE_KEY = "syncNamespace"
@@ -1131,9 +1146,12 @@ class CloudSync(
     @VisibleForTesting
     var patchListingOverlapMs = PATCH_LISTING_OVERLAP_MS
 
-    /** The grid a folder's listing bound is rounded down to ([PATCH_LISTING_GRID_MS]; tests with tiny file times use 1). */
+    /**
+     * The grid a folder's listing bound is rounded down to, by the bound's age ([patchListingGridMs]; tests with tiny file
+     * times use 1).
+     */
     @VisibleForTesting
-    var patchListingGridMs = PATCH_LISTING_GRID_MS
+    var patchListingGrid: (ageMs: Long) -> Long = ::patchListingGridMs
 
     /** Refused upload passes per category ([UploadRefusalCounter]); per process. */
     @VisibleForTesting internal val refusedUploadPasses = UploadRefusalCounter<SyncableDatabaseDefinition>()
@@ -1722,7 +1740,7 @@ class CloudSync(
      *
      * **Listing.** Each device folder has its own watermark ([PATCH_WATERMARKS_KEY]): the newest file time listed
      * there, stored no later than the pass that stored it; its files are listed from that watermark on, less
-     * [patchListingOverlapMs], rounded down to [patchListingGridMs] (so nearby folders share one Drive query). A folder
+     * [patchListingOverlapMs], rounded down to [patchListingGrid] (so folders share Drive queries). A folder
      * without one, a folder whose watermark is later than this pass (a clock set back), a held folder, and every folder
      * when `LAST_SYNCHRONIZED_KEY` is unset (a fresh join or a reset) or no per-folder watermarks are stored yet (the
      * first pass after the update) are listed in full: with no lower time bound, which every
@@ -1742,9 +1760,9 @@ class CloudSync(
      * whole remaining gap, as a pass without the skip sees it, is offered again. Once a pass has confirmed a hold, an
      * apparent gap of another device in an incremental listing is neither listed again nor stored: nothing applies anyway.
      *
-     * **No patch is lost by a hold or by a folder a listing leaves out.** No folder watermark moves during a hold, so the
-     * incremental listing of a non-held folder still covers everything uploaded since before the hold (a device that
-     * uploads twice meanwhile does not look gapped). A watermark moves only for a folder this pass listed, and only when
+     * **No patch is lost by a hold or by a folder a listing leaves out.** No folder watermark moves during a hold (one later
+     * than the pass is only dropped, which lists more), so the incremental listing of a non-held folder still covers
+     * everything uploaded since before the hold (a device that uploads twice meanwhile does not look gapped). A watermark moves only for a folder this pass listed, and only when
      * the pass applied everything (nothing held): a folder missing from the folder list (file-tree stores deliver folders
      * late) is listed from its old watermark on the next pass. The held devices are stored in [PATCH_GAP_DEVICES_KEY],
      * and their folders are listed in full on every pass; a pass that starts with a stored held device and finds no gap
@@ -1834,10 +1852,10 @@ class CloudSync(
         val ownFolder = deviceSyncFolder.takeIf { deviceFolderIsOwnAsListed(dbDef, devicePatchFolders.firstOrNull { it.id == deviceSyncFolder }) }
 
         // A held device's waiting patches may lie below its watermark: its folder is listed in full.
-        // Rounded down to the grid, so folders with nearby watermarks share one bound (one Drive query for many).
+        // Rounded down to the grid, so folders whose bounds fall in one grid cell share one Drive query.
         val since = devicePatchFolders.associate { f ->
             f.id to (if (f.name in held) null else watermarks[f.id]?.let { it - patchListingOverlapMs }
-                ?.let { it - it.mod(patchListingGridMs) }?.takeIf { it > 0 })
+                ?.let { it - it.mod(patchListingGrid(synchronizedAt - it)) }?.takeIf { it > 0 })
         }
         val listedInFull = devicePatchFolders.filter { since[it.id] == null }.mapTo(HashSet()) { it.id }
         suspend fun list(folders: List<CloudFile>): List<CloudFile> =

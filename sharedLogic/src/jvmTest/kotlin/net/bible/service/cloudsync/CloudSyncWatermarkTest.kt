@@ -164,7 +164,7 @@ class CloudSyncWatermarkTest {
                 documents = DocumentSync(env, CloudSyncProvider { cloud }, starter, watcher, docSettings, { error("no backup") })
                 // The fixture's file times are tiny: no overlap below a folder's watermark, so a time below it is hidden.
                 cloud.patchListingOverlapMs = 0L
-                cloud.patchListingGridMs = 1L
+                cloud.patchListingGrid = { 1L }
                 assertEquals(true, cloud.signIn())
                 return cloud
             }
@@ -1714,15 +1714,16 @@ class CloudSyncWatermarkTest {
 
     /**
      * #4299 review F2: folders no longer share one watermark, but Drive lists many folders in one query only when they
-     * share a lower bound. Each bound is rounded down to [PATCH_LISTING_GRID_MS], so folders with nearby watermarks are
+     * share a lower bound. Each bound is rounded down to a grid ([patchListingGridMs]), so folders with nearby watermarks are
      * listed in one query again (rounding down only lists more).
      */
     @Test fun foldersWithNearbyWatermarksAreListedInOneQuery() = withFixture { f ->
         f.cloud.patchListingOverlapMs = PATCH_LISTING_OVERLAP_MS
-        f.cloud.patchListingGridMs = PATCH_LISTING_GRID_MS
+        f.cloud.patchListingGrid = ::patchListingGridMs
         val now = System.currentTimeMillis()
         f.adapter.folders += CloudFile("third-folder", "third-device", 0L, 1L, "sync-folder")
-        val hourStart = now - now % PATCH_LISTING_GRID_MS - PATCH_LISTING_GRID_MS
+        val hour = 60 * 60_000L
+        val hourStart = now - now % hour - hour
         // Both bounds (watermark less the overlap) lie in the same grid cell.
         val a = hourStart + PATCH_LISTING_OVERLAP_MS + 60_000L
         val b = hourStart + PATCH_LISTING_OVERLAP_MS + 20 * 60_000L
@@ -1732,5 +1733,37 @@ class CloudSyncWatermarkTest {
         f.cloud.synchronize()
         assertEquals(listOf(setOf("remote-folder", "third-folder") to hourStart), f.adapter.listings.toList())
         assertEquals(1L, f.db.dao.lastPatchNum("remote-device"), "a patch between the grid line and the bound is listed")
+    }
+
+    /**
+     * #4299 review: a device gone quiet keeps the watermark of its last patch. With an hour grid alone each such folder
+     * cost a Drive query of its own on every pass; the grid coarsens with the bound's age, so ten folders quiet for
+     * 400 to 700 days share at most two.
+     */
+    @Test fun foldersOfDevicesGoneQuietShareFewQueries() = withFixture { f ->
+        f.cloud.patchListingOverlapMs = PATCH_LISTING_OVERLAP_MS
+        f.cloud.patchListingGrid = ::patchListingGridMs
+        val now = System.currentTimeMillis()
+        val day = 24 * 60 * 60_000L
+        val quiet = (0 until 10).associate { i -> "quiet-$i" to now - (400 + 30 * i) * day }
+        f.adapter.folders += quiet.keys.map { CloudFile(it, "$it-device", 0L, 1L, "sync-folder") }
+        f.db.dao.setConfig(LAST_SYNCHRONIZED_KEY, now - 1_000L)
+        f.db.dao.setConfig(PATCH_WATERMARKS_KEY, formatPatchWatermarks(quiet + ("remote-folder" to now - 1_000L)))
+        f.adapter.files = emptyList()
+        f.cloud.synchronize()
+        assertTrue(f.adapter.listings.size <= 3, "one query for the active folder, at most two for the quiet ones: ${f.adapter.listings}")
+        assertTrue(f.adapter.listings.all { it.second != null }, "${f.adapter.listings}")
+        assertEquals(quiet.keys + "remote-folder", f.adapter.listings.flatMap { it.first }.toSet())
+    }
+
+    /** The grid only rounds down, and coarsens with the bound's age. */
+    @Test fun listingGridCoarsensWithAge() {
+        val hour = 60 * 60_000L
+        val day = 24 * hour
+        assertEquals(hour, patchListingGridMs(0L))
+        assertEquals(hour, patchListingGridMs(day - 1))
+        assertEquals(day, patchListingGridMs(day))
+        assertEquals(30 * day, patchListingGridMs(30 * day))
+        assertEquals(365 * day, patchListingGridMs(365 * day))
     }
 }
