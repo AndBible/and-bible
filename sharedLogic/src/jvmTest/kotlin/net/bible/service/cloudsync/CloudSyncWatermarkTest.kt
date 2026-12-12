@@ -1532,6 +1532,28 @@ class CloudSyncWatermarkTest {
             "the listed folder's token is replaced by the pass's (none here)")
     }
 
+    /**
+     * #4299 follow-up review B8: a folder's full-listing time says "listed in full and everything found applied", so only
+     * a pass that applied everything writes it: neither a failed pass nor a holding one, though both listed in full.
+     */
+    @Test fun fullListingTimesAreWrittenOnlyByAPassThatAppliedEverything() = withFixture { f ->
+        val stored = checkNotNull(f.db.dao.getString(PATCH_FULL_LISTINGS_KEY))
+        f.cloud.listingClockForTest = { System.currentTimeMillis() + 60 * 60_000L }
+        f.db.dao.removeConfig(PATCH_WATERMARKS_KEY) // every folder is listed in full
+
+        f.adapter.failDownload = true
+        runCatching { f.cloud.synchronize() }
+        assertNull(f.db.dao.lastPatchNum("remote-device"), "sanity: the pass failed")
+        assertTrue(f.adapter.listings.isNotEmpty() && f.adapter.listings.all { it.second == null }, "sanity: in full: ${f.adapter.listings}")
+        assertEquals(stored, f.db.dao.getString(PATCH_FULL_LISTINGS_KEY), "a failed pass")
+
+        f.adapter.failDownload = false
+        f.adapter.listings.clear()
+        f.holdOnOtherDevice()
+        assertTrue(f.adapter.listings.all { it.second == null }, "sanity: in full: ${f.adapter.listings}")
+        assertEquals(stored, f.db.dao.getString(PATCH_FULL_LISTINGS_KEY), "a holding pass")
+    }
+
     /** A reset that removed the single watermark lists every folder in full, whatever per-folder watermarks are left. */
     @Test fun removedSingleWatermarkListsEveryFolderInFull() = withFixture { f ->
         f.cloud.synchronize()

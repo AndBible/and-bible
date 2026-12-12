@@ -1158,12 +1158,18 @@ class CloudSyncRejoinTest {
         f.db.dao.setConfig(PATCH_GAP_DEVICES_KEY, "gone-device")
         f.db.dao.setConfig(PATCH_WATERMARKS_KEY, "folder-x 123")
         f.db.dao.setConfig(PATCH_LISTING_TOKENS_KEY, "folder-x\tmtime:1")
+        f.db.dao.setConfig(PATCH_FULL_LISTINGS_KEY, "folder-x\t123")
+        f.db.dao.setConfig(PATCH_DEVICE_WATERMARKS_KEY, "folder-x\t123")
+        f.db.dao.setConfig(LEGACY_PATCH_WATERMARKS_KEY, "folder-x\t123")
         f.db.dao.setConfig(LAST_SYNCHRONIZED_KEY, 123L)
         f.cloud.uploadInitialForTest(f.db)
         val keys = downloadInitial(f, f.env.tmpDir.toPath() / "initial-listing-check.sqlite3")
         assertTrue(PATCH_GAP_DEVICES_KEY !in keys, "the uploader's held folders leak in the initial file: $keys")
         assertTrue(PATCH_WATERMARKS_KEY !in keys, "the uploader's watermarks leak in the initial file: $keys")
         assertTrue(PATCH_LISTING_TOKENS_KEY !in keys, "the uploader's listing tokens leak in the initial file: $keys")
+        assertTrue(PATCH_FULL_LISTINGS_KEY !in keys, "the uploader's full-listing times leak in the initial file: $keys")
+        assertTrue(PATCH_DEVICE_WATERMARKS_KEY !in keys, "the uploader's device-clock watermarks leak in the initial file: $keys")
+        assertTrue(LEGACY_PATCH_WATERMARKS_KEY !in keys, "the uploader's legacy watermarks leak in the initial file: $keys")
         assertTrue(LAST_SYNCHRONIZED_KEY !in keys, "the uploader's single watermark of old leaks in the initial file: $keys")
     }
 
