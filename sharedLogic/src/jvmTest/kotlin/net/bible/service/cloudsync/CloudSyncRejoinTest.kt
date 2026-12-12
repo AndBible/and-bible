@@ -37,6 +37,7 @@ import okio.Sink
 import okio.buffer
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -184,7 +185,7 @@ class CloudSyncRejoinTest {
         override suspend fun getConfigs(dbDef: SyncableDatabaseAccessor<*>) = emptyList<SyncConfiguration>()
     }
 
-    private class Fixture(val cloud: CloudSync, val adapter: Cloud, val db: SyncableDatabaseAccessor<*>, val container: DatabaseContainer, val env: Environment) {
+    private class Fixture(val cloud: CloudSync, val adapter: Cloud, val db: SyncableDatabaseAccessor<*>, val container: DatabaseContainer, val env: Environment, val settings: DatabaseAppSettings) {
         val dao get() = container.bookmarkDb.bookmarkDao()
         suspend fun labels() = dao.allLabelsSortedByName().map { it.name }.filter { !it.startsWith("__") }.toSet()
     }
@@ -230,7 +231,7 @@ class CloudSyncRejoinTest {
             assertEquals(true, cloud.signIn())
             val db = DatabaseContainer.databaseAccessorsByCategory.getValue(SyncableDatabaseDefinition.BOOKMARKS)
             db.category.setSyncEnabled(settings, true)
-            block(Fixture(cloud, adapter, db, container, env))
+            block(Fixture(cloud, adapter, db, container, env, settings))
         } finally {
             try {
                 DatabaseContainer.detachInstanceForTest()
@@ -1125,6 +1126,10 @@ class CloudSyncRejoinTest {
 
     @Test fun storageFullUploadIsShownAndStillDownloadsInTheBackground() =
         failedUploadStillDownloads(CloudSyncUserFacingException("Storage full", requiresReconnect = false), background = true, "Storage full")
+    @Test fun storageFullUploadIsShownAndStillDownloadsInAForegroundPass() =
+        failedUploadStillDownloads(CloudSyncUserFacingException("Storage full", requiresReconnect = false), background = false, "Storage full")
+    @Test fun brokenUploadStillDownloadsInAForegroundPass() =
+        failedUploadStillDownloads(okio.IOException("connection reset"), background = false, "syncError")
     @Test fun brokenUploadStillDownloads() =
         failedUploadStillDownloads(okio.IOException("connection reset"), background = true, null)
 
@@ -1169,6 +1174,94 @@ class CloudSyncRejoinTest {
         assertEquals(listOf(text), again.flatten(), "counted again from the upload that worked")
     }
 
+    /** The refusal is an error the user can report (cause attached), also in a foreground pass, which then shows no generic one beside it. */
+    @Test fun uploadRefusalHasTheReportButtonAndNoGenericErrorBesideIt() = withFixture(webDav = true) { f ->
+        createNew(f)
+        f.adapter.refuseEveryName = true
+        f.dao.insert(BookmarkEntities.Label(name = "own-1"))
+        val shown = (1..UPLOAD_REFUSED_PASSES_BEFORE_REPORT).map { reportedErrors { f.cloud.synchronize(allowInteraction = true) } }
+        val text = StubCoreStrings().syncUploadRefused(StubCoreStrings().syncCategoryContents("BOOKMARKS"))
+        val last = shown.last()
+        assertEquals(listOf(text), last.map { it.text }, "only the refusal, no generic network error")
+        assertTrue(last.single().showReportButton, "the user can report it")
+        assertTrue(last.single().cause is CloudFileExistsException, "the cause travels with the report: ${last.single().cause}")
+        assertTrue(shown.dropLast(1).all { e -> e.none { it.text == text } })
+    }
+
+    /** A failed download of the same pass (a generic error first) does not hide the refusal. */
+    @Test fun uploadRefusalIsNotHiddenByAnotherErrorOfThePass() {
+        val reporter = SyncErrorReporter(emit = { shownByReporter += it })
+        val run = reporter.beginRun()
+        run.report("generic", background = false)
+        run.reportAlso("refused", background = false, cause = IllegalStateException("x"))
+        run.end()
+        assertEquals(listOf("generic", "refused"), shownByReporter.map { it.text })
+        assertTrue(shownByReporter[1].showReportButton)
+    }
+    private val shownByReporter = mutableListOf<net.bible.android.control.event.UserMessage.ErrorNotification>()
+
+    /** Shown at the 3rd refused pass and again every [UPLOAD_REFUSED_PASSES_BETWEEN_REPORTS]th refused pass after it, with the refusal's own text. */
+    @Test fun uploadRefusalIsShownAgainEveryFiftiethPass() = withFixture(webDav = true) { f ->
+        createNew(f)
+        f.adapter.refuseEveryName = true
+        f.dao.insert(BookmarkEntities.Label(name = "own-1"))
+        val text = StubCoreStrings().syncUploadRefused(StubCoreStrings().syncCategoryContents("BOOKMARKS"))
+        val passes = UPLOAD_REFUSED_PASSES_BEFORE_REPORT + UPLOAD_REFUSED_PASSES_BETWEEN_REPORTS
+        val shownAt = (1..passes).filter { pass ->
+            val errors = reportedErrors { f.cloud.synchronize(allowInteraction = false) }
+            errors.isNotEmpty().also { if (it) assertEquals(listOf(text), errors.map { e -> e.text }, "pass $pass") }
+        }
+        assertEquals(listOf(UPLOAD_REFUSED_PASSES_BEFORE_REPORT, passes), shownAt)
+    }
+
+    @Test fun refusalCounterShowsTheThirdPassThenEveryIntervalAfterIt() {
+        val counter = UploadRefusalCounter<String>()
+        val shownAt = (1..UPLOAD_REFUSED_PASSES_BEFORE_REPORT + 2 * UPLOAD_REFUSED_PASSES_BETWEEN_REPORTS + 1).filter { counter.countRefused("a") }
+        assertEquals(listOf(UPLOAD_REFUSED_PASSES_BEFORE_REPORT, UPLOAD_REFUSED_PASSES_BEFORE_REPORT + UPLOAD_REFUSED_PASSES_BETWEEN_REPORTS,
+            UPLOAD_REFUSED_PASSES_BEFORE_REPORT + 2 * UPLOAD_REFUSED_PASSES_BETWEEN_REPORTS), shownAt)
+        assertEquals(50, UPLOAD_REFUSED_PASSES_BETWEEN_REPORTS, "Android shows the repeat as a notification with sound")
+    }
+
+    /** A sign-out forgets the count: after signing in again the refusal needs its full number of passes. */
+    @Test fun signOutClearsTheRefusalCount() = withFixture(webDav = true) { f ->
+        createNew(f)
+        f.adapter.refuseEveryName = true
+        f.dao.insert(BookmarkEntities.Label(name = "own-1"))
+        repeat(UPLOAD_REFUSED_PASSES_BEFORE_REPORT - 1) { f.cloud.synchronize(allowInteraction = false) }
+        f.cloud.signOut()
+        assertEquals(true, f.cloud.signIn())
+        f.db.category.setSyncEnabled(f.settings, true)
+        createNew(f)
+        f.dao.insert(BookmarkEntities.Label(name = "own-2"))
+        val text = StubCoreStrings().syncUploadRefused(StubCoreStrings().syncCategoryContents("BOOKMARKS"))
+        val shown = (1..UPLOAD_REFUSED_PASSES_BEFORE_REPORT).map { reportedErrors { f.cloud.synchronize(allowInteraction = false) }.map { it.text } }
+        assertEquals(List(UPLOAD_REFUSED_PASSES_BEFORE_REPORT - 1) { emptyList<String>() } + listOf(listOf(text)), shown,
+            "not shown before the 3rd refused pass after the sign-in")
+    }
+
+    /** A namespace reset drops the category's sync state, the refusal count with it. */
+    @Test fun namespaceResetClearsTheRefusalCount() = withFixture(webDav = true) { f ->
+        createNew(f)
+        f.adapter.refuseEveryName = true
+        f.dao.insert(BookmarkEntities.Label(name = "own-1"))
+        repeat(UPLOAD_REFUSED_PASSES_BEFORE_REPORT - 1) { f.cloud.synchronize(allowInteraction = false) }
+        val counter = f.cloud.refusedUploadPasses
+        f.cloud.applyNamespaceReset(f.db)
+        repeat(UPLOAD_REFUSED_PASSES_BEFORE_REPORT - 1) { assertFalse(counter.countRefused(f.db.category), "the count started again after the reset") }
+        assertTrue(counter.countRefused(f.db.category))
+    }
+
+    @Test fun refusalCountsAreIndependentPerCategoryAndOtherFailuresLeaveThemAlone() {
+        val counter = UploadRefusalCounter<String>()
+        assertFalse(counter.countRefused("a")); assertFalse(counter.countRefused("a"))
+        assertFalse(counter.countRefused("b"))
+        // "a" is at 2; a pass of another kind of failure never touches the counter, so the next refusal is the 3rd.
+        assertTrue(counter.countRefused("a"))
+        assertFalse(counter.countRefused("b")); assertTrue(counter.countRefused("b"))
+        counter.reset("a")
+        assertFalse(counter.countRefused("a"))
+    }
+
     /**
      * Item 6: `LAST_PATCH_WRITTEN_KEY` is stored one millisecond below the time taken before the patch's entries were
      * read. An entry stamped in that same millisecond after the read (an edit during the upload) is then not left out
@@ -1190,6 +1283,19 @@ class CloudSyncRejoinTest {
 
         assertEquals(2, f.adapter.uploads.size, "the entry of the read's millisecond goes with the next patch: ${f.adapter.uploads}")
         assertTrue("same-millisecond" in labelsInPatch(f, f.adapter.uploads[1].second))
+    }
+
+    /** The fetch's initial file leaves `LAST_PATCH_WRITTEN_KEY` 1 ms below the time of the fetch (as after a patch). */
+    @Test fun fetchedInitialFileStoresTheWatermarkOneMillisecondBelowNow() = withFixture(webDav = true) { f ->
+        previousLife(f)
+        val frozen = System.currentTimeMillis() + 10_000
+        f.cloud.patchClockForTest = { frozen }
+        try {
+            rejoin(f, CloudSync.InitialOperation.FETCH_INITIAL)
+        } finally {
+            f.cloud.patchClockForTest = null
+        }
+        assertEquals(frozen - 1, f.db.dao.getLong(LAST_PATCH_WRITTEN_KEY))
     }
 
     /** A failed upload that needs the user to sign in again still ends the pass: the download would fail the same way. */

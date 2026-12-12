@@ -2621,7 +2621,7 @@
     <string name="sign_in_failed_lead">Could not sign in to the sync service.</string>
     <string name="sync_too_old_lead">This app is too old to sync %s.</string>
     <string name="sync_patch_gap">Sync of %s is paused: changes from another device are missing on the server. Incoming changes from all your devices are paused until the missing changes arrive or you skip them; your changes on this device are still uploaded. To skip them, open the sync settings.</string>
-    <string name="sync_upload_refused">Your changes to %s could not be uploaded in several syncs in a row: the server says their file already exists. Changes from your other devices still arrive. Please report this problem.</string>
+    <string name="sync_upload_refused_report">Your changes to %s could not be uploaded in several syncs in a row: the server says their file already exists. Changes from your other devices still arrive. Please report this problem to the developers.</string>
     <string name="sync_merge_patch_gap">%s could not be merged: changes from another device are missing on the server. This device’s data is unchanged and its sync is off. Turn its sync on again to merge without the missing changes, or copy the cloud’s data instead, which replaces this device’s own data.</string>
     <string name="sync_merge_skip_gap_lead">Skip the missing changes and merge %s?</string>
     <string name="sync_merge_skip_gap_detail">Changes from another device are missing on the server. Skipped changes never arrive on this device, and later changes that depend on them may be dropped. If you cancel, this device’s data stays unchanged and its sync is off; you can still copy the cloud’s data instead, which replaces this device’s own data.</string>

@@ -54,6 +54,7 @@ class SyncErrorReporter(private val emit: (UserMessage.ErrorNotification) -> Uni
     inner class Run internal constructor(private val repeat: Boolean, private val repeatedNotices: Set<String>) {
         private val specific = atomic<UserMessage.ErrorNotification?>(null)
         private val generic = atomic<UserMessage.ErrorNotification?>(null)
+        private val alsoReported = atomic<List<UserMessage.ErrorNotification>>(emptyList())
         private val notices = atomic<List<UserMessage.ErrorNotification>>(emptyList())
         private val silentFailure = atomic(false)
         private val ended = atomic(false)
@@ -80,6 +81,18 @@ class SyncErrorReporter(private val emit: (UserMessage.ErrorNotification) -> Uni
             notices.update { if (it.any { n -> n.text == text }) it else it + message }
         }
 
+        /**
+         * Records [text] as an error shown beside the run's one error, with the report button and [cause]: it is not
+         * hidden by an error that came first (the single slot of [report]). Once per text. It leaves the failing streak
+         * alone, as a [notice] does (a later, different error is not demoted by it), and is never marked repeated: its
+         * caller decides how seldom it is raised.
+         */
+        fun reportAlso(text: String, background: Boolean, cause: Throwable? = null) {
+            val message = UserMessage.ErrorNotification(text, null, showReportButton = true, background = background,
+                kind = ActivityKind.SYNC, cause = cause)
+            alsoReported.update { if (it.any { m -> m.text == text }) it else it + message }
+        }
+
         /** A failure that shows nothing by design: it must not end a failing streak. */
         fun noteSilentFailure() { silentFailure.value = true }
 
@@ -99,13 +112,14 @@ class SyncErrorReporter(private val emit: (UserMessage.ErrorNotification) -> Uni
         internal fun prepareEnd(completed: Boolean = true): (() -> Unit)? {
             if (!ended.compareAndSet(false, true)) return null
             val shown = specific.value ?: generic.value
+            val also = alsoReported.value
             val notices = notices.value
             if (completed) {
                 if (shown != null) previousRunFailed.value = true
                 else if (!silentFailure.value) previousRunFailed.value = false
                 previousNotices.value = notices.mapTo(HashSet()) { it.text!! }
             }
-            val all = listOfNotNull(shown) + notices
+            val all = listOfNotNull(shown) + also + notices
             return if (all.isEmpty()) null else { { all.forEach(emit) } }
         }
     }

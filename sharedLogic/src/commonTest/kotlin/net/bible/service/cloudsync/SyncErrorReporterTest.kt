@@ -96,6 +96,24 @@ class SyncErrorReporterTest {
         assertFalse(shown.last().repeated)
     }
 
+    /**
+     * #4294 review: [SyncErrorReporter.Run.reportAlso] (the refused-upload error) is throttled by its own counter and
+     * leaves the streak alone: a different error in a later automatic pass is not demoted to a background toast.
+     */
+    @Test fun anAlsoReportedErrorDoesNotMakeTheNextDifferentErrorRepeated() {
+        reporter.beginRun().apply { reportAlso("upload refused", background = false); end() }
+        reporter.beginRun().apply { report("wrong password", showReportButton = false, background = false); end() }
+        assertEquals(listOf("upload refused", "wrong password"), shown.map { it.text })
+        assertFalse(shown.last().repeated, "the first real error after the refusal keeps its dialog")
+        assertFalse(shown.last().background)
+    }
+
+    @Test fun anAlsoReportedErrorBesideARealOneStillContinuesTheStreakOfThatOne() {
+        reporter.beginRun().apply { report("sync error", background = false); reportAlso("upload refused", background = false); end() }
+        reporter.beginRun().apply { report("sync error", background = false); end() }
+        assertTrue(shown.last().repeated)
+    }
+
     /** #4294 review: a notice (a held-back patch gap) is shown beside the run's error, not instead of it. */
     @Test fun aNoticeIsShownBesideTheRunsError() {
         val run = reporter.beginRun()
