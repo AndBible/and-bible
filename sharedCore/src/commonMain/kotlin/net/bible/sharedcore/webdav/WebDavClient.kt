@@ -120,7 +120,17 @@ class WebDavClient(
         for (i in segments.indices) mkcol(segments.subList(0, i + 1).joinToString("/"))
     }
 
-    suspend fun delete(path: String) = call(path) { send(path, HttpMethod.Delete, collectionUrl = false, okStatuses = setOf(404)); Unit }
+    /**
+     * Deletes [path]; a missing one (404) is fine. A 207 Multi-Status answer means some members of a collection were
+     * not deleted (RFC 4918 9.6.1; a full success is 200 or 204), so it throws a transient failure, retried next pass.
+     */
+    suspend fun delete(path: String) = call(path) {
+        val resp = send(path, HttpMethod.Delete, collectionUrl = false, okStatuses = setOf(404))
+        if (resp.status.value == 207) {
+            throw DavTransientException("HTTP 207 for $path: some members were not deleted", status = 207)
+        }
+        Unit
+    }
 
     // ---- internals ----
 

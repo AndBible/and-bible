@@ -326,4 +326,60 @@ class FileTreeCloudStoreTest {
         FileTreeCloudStore(fs, { root }, coordination, now = { clock++ }).download("remote", sink)
         assertEquals("arrived", sink.readUtf8())
     }
+
+    // ---- iOS 16 evicted-file placeholders (".X.icloud") ----
+
+    private fun placeholder(dir: String, realName: String) {
+        fs.createDirectories((root / dir).also { })
+        fs.write(root / dir / ".$realName.icloud") { writeUtf8("plist") }
+    }
+
+    @Test fun evictedPlaceholderIsListedUnderItsRealName() = runTest {
+        store.createNewFolder("dev")
+        placeholder("dev", "5.1.sqlite3.gz")
+        val files = store.listFiles(listOf("dev"))
+        assertEquals(1, files.size)
+        val file = files.single()
+        assertEquals("dev/5.1.sqlite3.gz", file.id)
+        assertEquals("5.1.sqlite3.gz", file.name)
+        assertEquals("dev", file.parentId)
+        assertEquals(0L, file.size)
+        assertEquals(listOf(file), store.listFiles())
+    }
+
+    @Test fun realFileAndPlaceholderAreListedOnce() = runTest {
+        store.createNewFolder("dev")
+        store.upload("5.1.sqlite3.gz", source("content"), "dev")
+        placeholder("dev", "5.1.sqlite3.gz")
+        val files = store.listFiles(listOf("dev"))
+        assertEquals(1, files.size)
+        assertEquals(7L, files.single().size)
+    }
+
+    @Test fun nameAndMimeFiltersApplyToTheRealName() = runTest {
+        store.createNewFolder("dev")
+        placeholder("dev", "5.1.sqlite3.gz")
+        assertEquals(1, store.listFiles(name = "5.1.sqlite3.gz").size)
+        assertEquals(1, store.listFiles(mimeType = "application/gzip").size)
+        assertTrue(store.listFiles(name = ".5.1.sqlite3.gz.icloud").isEmpty())
+        assertTrue(store.listFiles(mimeType = "application/zip").isEmpty())
+    }
+
+    @Test fun getOfRealIdFindsAnEvictedFile() = runTest {
+        store.createNewFolder("dev")
+        placeholder("dev", "5.1.sqlite3.gz")
+        val file = store.get("dev/5.1.sqlite3.gz")
+        assertEquals("dev/5.1.sqlite3.gz", file.id)
+        assertEquals("5.1.sqlite3.gz", file.name)
+        assertEquals("dev", file.parentId)
+        assertFailsWith<FileNotFoundException> { store.get("dev/other.gz") }
+    }
+
+    @Test fun otherDotNamesAreNotPlaceholders() = runTest {
+        store.createNewFolder("dev")
+        fs.write(root / "dev" / ".icloud") { writeUtf8("x") }
+        fs.write(root / "dev" / ".foo") { writeUtf8("x") }
+        fs.write(root / "dev" / "x.icloud") { writeUtf8("x") }
+        assertEquals(listOf(".foo", ".icloud", "x.icloud"), store.listFiles(listOf("dev")).map { it.name }.sorted())
+    }
 }

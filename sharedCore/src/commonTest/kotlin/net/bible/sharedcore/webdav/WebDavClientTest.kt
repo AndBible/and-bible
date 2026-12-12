@@ -212,6 +212,20 @@ class WebDavClientTest {
         c.delete("gone")
     }
 
+    /** RFC 4918 9.6.1: a 207 answer to a collection DELETE means some members were not deleted. */
+    @Test fun delete_207_isTransientFailure() = runTest {
+        val body = "<d:multistatus xmlns:d=\"DAV:\"><d:response><d:href>/dav/folder/member</d:href>" +
+            "<d:status>HTTP/1.1 423 Locked</d:status></d:response></d:multistatus>"
+        val c = client { multistatus(body) }
+        val e = assertFailsWith<DavTransientException> { c.delete("folder") }
+        assertEquals(207, e.status)
+    }
+
+    @Test fun delete_204_isOk() = runTest {
+        val c = client { respond("", HttpStatusCode.NoContent) }
+        c.delete("folder")
+    }
+
     @Test fun get_streamsChunks() = runTest {
         val payload = ByteArray(200_000) { it.toByte() }
         val c = client { respond(ByteReadChannel(payload), HttpStatusCode.OK) }
