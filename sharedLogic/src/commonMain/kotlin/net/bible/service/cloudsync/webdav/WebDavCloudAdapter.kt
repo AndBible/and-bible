@@ -154,8 +154,9 @@ class WebDavCloudAdapter(
             if (m != null && q.unchangedToken == folderToken(m, folder.etag)) {
                 return emptyList<CloudFile>() to (q.folderId to q.unchangedToken)
             }
-            // Unchanged as surely as by a matching token: it keeps one (same rules as a listing's), or CloudSync would
-            // drop the stored token and the next pass would ask again.
+            // Unchanged as surely as by a matching token: it returns one by the same rules as a listing's. That only
+            // keeps the folder's token: CloudSync replaces a listed folder's stored token with what this pass returns,
+            // so without one it would drop it. The next pass's bound leaves the folder out the same way either way.
             if (m != null && sinceServer != null && m < sinceServer) {
                 return emptyList<CloudFile>() to m.takeIf(::tokenSafe)?.let { q.folderId to folderToken(it, folder.etag) }
             }
