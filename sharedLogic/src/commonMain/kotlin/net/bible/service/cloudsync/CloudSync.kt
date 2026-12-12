@@ -1057,7 +1057,9 @@ class CloudSync(
                         folder.copy(name = name, rows = rows.size, after = recorded)
                     }
                     adapter.folderDeleteMayDropUnlistedFiles -> {
-                        for (file in listedFiles) {
+                        // Highest number first: another device that loaded the folder part-way sees the files above
+                        // its count go first, never a hole below them (a held gap until the rest is gone).
+                        for (file in listedFiles.sortedByDescending { patchNumber(it.name) }) {
                             try {
                                 adapter.delete(file.id)
                             } catch (e: FileNotFoundException) {
