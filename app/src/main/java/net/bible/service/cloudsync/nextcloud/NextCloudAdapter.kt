@@ -47,6 +47,8 @@ import net.bible.service.cloudsync.PatchFolderListing
 import net.bible.service.cloudsync.PatchFolderQuery
 import net.bible.service.common.CommonUtils
 import net.bible.service.common.asyncMap
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import java.io.File
 import java.io.FileNotFoundException
 import java.io.IOException
@@ -273,12 +275,13 @@ class NextCloudAdapter(
     }
 
     /**
-     * One request per device folder (SEARCH from its own bound, or PROPFIND in full), at most
-     * [MAX_PARALLEL_FOLDER_LISTINGS] at once over all folders: a quiet folder's bound is its newest file time less the
-     * overlap, so its SEARCH answers only the files of its last 15 minutes of activity (often one). No tokens: a check of the folder would cost a request too.
+     * One request per device folder (SEARCH from its own bound, or PROPFIND in full), each holding one of [slots] (so
+     * at most [MAX_PARALLEL_FOLDER_LISTINGS] in flight over all folders, and over all categories of a pass): a quiet
+     * folder's bound is its newest file time less the overlap, so its SEARCH answers only the files of its last 15
+     * minutes of activity (often one). No tokens: a check of the folder would cost a request too.
      */
-    override suspend fun listPatchFolders(folders: List<PatchFolderQuery>): PatchFolderListing = PatchFolderListing(
-        folders.asyncMap(MAX_PARALLEL_FOLDER_LISTINGS) { listFiles(listOf(it.folderId), null, null, it.createdTimeAtLeast) }.flatten()
+    override suspend fun listPatchFolders(folders: List<PatchFolderQuery>, slots: Semaphore): PatchFolderListing = PatchFolderListing(
+        folders.asyncMap { q -> slots.withPermit { listFiles(listOf(q.folderId), null, null, q.createdTimeAtLeast) } }.flatten()
     )
 
     private var changedSearchRefused = false

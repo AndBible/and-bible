@@ -3,6 +3,8 @@ package net.bible.service.cloudsync.webdav
 import okio.use
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import net.bible.android.database.SyncConfiguration
 import net.bible.service.cloudsync.CloudAdapter
@@ -120,7 +122,7 @@ class WebDavCloudAdapter(
     }
 
     /**
-     * Lists each device folder from its own bound, at most [MAX_PARALLEL_LISTINGS] folders at once. A folder whose
+     * Lists each device folder from its own bound, each folder's requests holding one of [slots]. A folder whose
      * mtime and etag (server clock; from the sync folder's listing at the start of the pass, or a Depth-0 PROPFIND
      * when that is older than [CACHE_TTL_MS]) still equal its [PatchFolderQuery.unchangedToken] is left out: no
      * request. A folder's listing returns a token only when the server propagates child changes into the folder mtime
@@ -131,8 +133,8 @@ class WebDavCloudAdapter(
      * alone (the folder's newest file time less 17 minutes) lies below a quiet folder's mtime, which cost every quiet
      * folder a PROPFIND on every pass.
      */
-    override suspend fun listPatchFolders(folders: List<PatchFolderQuery>): PatchFolderListing = dav {
-        val listed = folders.asyncMap(MAX_PARALLEL_LISTINGS) { listPatchFolder(it) }
+    override suspend fun listPatchFolders(folders: List<PatchFolderQuery>, slots: Semaphore): PatchFolderListing = dav {
+        val listed = folders.asyncMap { slots.withPermit { listPatchFolder(it) } }
         PatchFolderListing(listed.flatMap { it.first }, listed.mapNotNull { it.second }.toMap())
     }
 

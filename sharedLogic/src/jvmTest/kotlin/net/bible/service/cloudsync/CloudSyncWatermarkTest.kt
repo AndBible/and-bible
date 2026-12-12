@@ -93,21 +93,29 @@ class CloudSyncWatermarkTest {
         override val signedIn = true
         override suspend fun signIn() = true
         override suspend fun signOut() {}
+        /** How long each listing takes (real time); with [mostListingsAtOnce] it shows how many run at once. */
+        @Volatile var listDelayMs = 0L
+        private val listingsNow = java.util.concurrent.atomic.AtomicInteger()
+        val mostListingsAtOnce = java.util.concurrent.atomic.AtomicInteger()
         override suspend fun listFiles(parentsIds: List<String>?, name: String?, mimeType: String?, createdTimeAtLeast: Long?): List<CloudFile> {
             val snapshot = files
             listings += (parentsIds.orEmpty().toSet()) to createdTimeAtLeast
             onList()
+            if (listDelayMs > 0) {
+                mostListingsAtOnce.accumulateAndGet(listingsNow.incrementAndGet(), ::maxOf)
+                try { kotlinx.coroutines.delay(listDelayMs) } finally { listingsNow.decrementAndGet() }
+            }
             // Strictly after the bound, as Nextcloud's `d:gt` and Google Drive's `createdTime >` (#4299).
             val found = snapshot.filter { (createdTimeAtLeast == null || it.createdTime > createdTimeAtLeast) && (parentsIds == null || it.parentId in parentsIds) }
             val cap = incrementalCap
             return (if (createdTimeAtLeast == null || cap == null) found else found.sortedBy { it.createdTime }.take(cap))
                 .also { listingSizes += it.size }
         }
-        override suspend fun listPatchFolders(folders: List<PatchFolderQuery>): PatchFolderListing {
+        override suspend fun listPatchFolders(folders: List<PatchFolderQuery>, slots: kotlinx.coroutines.sync.Semaphore): PatchFolderListing {
             patchQueries += folders
             val tokens = folderTokens.toMap()
             val listed = folders.filter { it.unchangedToken == null || it.unchangedToken != tokens[it.folderId] }
-            return PatchFolderListing(super.listPatchFolders(listed).files,
+            return PatchFolderListing(super.listPatchFolders(listed, slots).files,
                 folders.mapNotNull { q -> tokens[q.folderId]?.let { q.folderId to it } }.toMap())
         }
         override suspend fun getFolders(parentId: String) = folders
@@ -139,6 +147,7 @@ class CloudSyncWatermarkTest {
         val restart: suspend () -> CloudSync,
         /** Makes [restart] create its [CloudSync] on this adapter instead of the fake [adapter]. */
         val useAdapter: (CloudAdapter) -> Unit,
+        val settings: DatabaseAppSettings,
     )
 
     // Reuse the real-container setup and exact global restoration from CloudSyncSignOutTest.
@@ -209,7 +218,7 @@ class CloudSyncWatermarkTest {
             container.bookmarkDb.bookmarkDao().delete(label)
             db.dao.clearLog()
             adapter.files = listOf(CloudFile("pending", "1.${db.version()}.sqlite3.gz", 1L, 200L, "remote-folder"))
-            block(Fixture(cloud, adapter, db, container, documentSyncCalls, env, ::newCloud) { current = it })
+            block(Fixture(cloud, adapter, db, container, documentSyncCalls, env, ::newCloud, { current = it }, settings))
         } finally {
             try {
                 DatabaseContainer.detachInstanceForTest()
@@ -2131,5 +2140,33 @@ class CloudSyncWatermarkTest {
         assertEquals(listOf(setOf("remote-folder") to null), f.adapter.listings.toList())
         assertNull(f.db.dao.getString(LEGACY_PATCH_WATERMARKS_KEY))
         assertEquals(1L, f.db.dao.lastPatchNum("remote-device"))
+    }
+
+    /**
+     * #4299 follow-up: the categories sync at once, and each lists its device folders with at most
+     * [MAX_PARALLEL_FOLDER_LISTINGS] listings in flight. The limit is one for the whole pass, not one per category
+     * (Google Drive used to run one query per category).
+     */
+    @Test fun folderListingsOfAllCategoriesShareOneLimit() = withFixture { f ->
+        val ids = (1..12).map { "f$it" }
+        f.adapter.folders = ids.map { CloudFile(it, "$it-device", 0L, 1L, "sync-folder") }
+        f.adapter.files = emptyList()
+        val now = System.currentTimeMillis()
+        val plans = DatabaseContainer.databaseAccessorsByCategory.getValue(SyncableDatabaseDefinition.READINGPLANS)
+        plans.category.setSyncEnabled(f.settings, true)
+        for (db in listOf(f.db, plans)) {
+            db.dao.setConfig(SYNC_FOLDER_FILE_ID_KEY, "sync-folder")
+            db.dao.setConfig(SYNC_DEVICE_FOLDER_FILE_ID_KEY, "device-folder")
+            db.dao.setConfig(LAST_SYNCHRONIZED_KEY, now - 1_000L)
+            // A bound of its own per folder: one listing each.
+            db.dao.setConfig(PATCH_WATERMARKS_KEY, formatPatchWatermarks(ids.withIndex().associate { (i, id) -> id to 1_000L + i }))
+            db.dao.setConfig(PATCH_FULL_LISTINGS_KEY, formatPatchWatermarks(ids.associateWith { now }))
+            db.dao.clearLog()
+        }
+        f.adapter.listDelayMs = 100
+        f.cloud.synchronize()
+        assertEquals(24, f.adapter.listings.size, "both categories listed every folder: ${f.adapter.listings}")
+        assertTrue(f.adapter.mostListingsAtOnce.get() <= MAX_PARALLEL_FOLDER_LISTINGS,
+            "at most $MAX_PARALLEL_FOLDER_LISTINGS listings at once in the pass, was ${f.adapter.mostListingsAtOnce.get()}")
     }
 }

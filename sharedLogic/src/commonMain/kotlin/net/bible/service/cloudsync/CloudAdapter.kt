@@ -18,13 +18,21 @@
 package net.bible.service.cloudsync
 
 import net.bible.android.database.SyncConfiguration
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import net.bible.service.common.asyncMap
 import net.bible.sharedcore.platform.cloud.CloudFile
 import net.bible.sharedcore.platform.cloud.CloudFileStore
 import okio.Path
 
-/** Folder listings (one request each, or more) one listing call runs at once: every join adds a device folder. */
+/**
+ * Folder listings (one request each, or more) that run at once: every join adds a device folder. CloudSync shares one
+ * limit ([newFolderListingSlots]) over every category of a sync pass, which lists the categories concurrently.
+ */
 const val MAX_PARALLEL_FOLDER_LISTINGS = 6
+
+/** A limit of [MAX_PARALLEL_FOLDER_LISTINGS] concurrent folder listings, for [CloudAdapter.listPatchFolders]. */
+fun newFolderListingSlots() = Semaphore(MAX_PARALLEL_FOLDER_LISTINGS)
 
 /**
  * One device folder of [CloudAdapter.listPatchFolders]: its files are listed from [createdTimeAtLeast] on (null: in
@@ -52,12 +60,15 @@ interface CloudAdapter : CloudFileStore {
     /**
      * Lists the patch files of several device folders, each from its own lower bound. A folder whose
      * [PatchFolderQuery.unchangedToken] the adapter recognises as unchanged may be answered with no files (nothing new
-     * there). The default lists folders that share a bound together and runs at most [MAX_PARALLEL_FOLDER_LISTINGS]
-     * listings at once (Google Drive: one query per bound, up to its parents limit per query).
+     * there). Every listing request holds one of [slots] while it runs (a caller shares them between concurrent calls
+     * to bound the requests in flight over all of them). The default lists folders that share a bound together (Google
+     * Drive: one query per bound, up to its parents limit per query; the chunks of one bound run one after another).
      */
-    suspend fun listPatchFolders(folders: List<PatchFolderQuery>): PatchFolderListing = PatchFolderListing(
+    suspend fun listPatchFolders(
+        folders: List<PatchFolderQuery>, slots: Semaphore = newFolderListingSlots(),
+    ): PatchFolderListing = PatchFolderListing(
         folders.groupBy({ it.createdTimeAtLeast }, { it.folderId }).entries.toList()
-            .asyncMap(MAX_PARALLEL_FOLDER_LISTINGS) { (from, ids) -> listFiles(parentsIds = ids, createdTimeAtLeast = from) }
+            .asyncMap { (from, ids) -> slots.withPermit { listFiles(parentsIds = ids, createdTimeAtLeast = from) } }
             .flatten()
     )
 

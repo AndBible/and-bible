@@ -51,6 +51,7 @@ import net.bible.android.control.event.UserMessages
 import net.bible.android.database.SyncConfiguration
 import net.bible.android.database.SyncStatus
 import net.bible.service.cloudsync.documents.DocumentSyncSettings
+import kotlinx.coroutines.sync.Semaphore
 import net.bible.service.common.asyncMap
 import net.bible.service.common.createTempFile
 import net.bible.service.cloudsync.merge.mergeSnapshotIntoLocal
@@ -1543,6 +1544,8 @@ class CloudSync(
                     } else operations.putAll(plan)
                 }
 
+                // The categories run at once: their folder listings share one limit (#4299 follow-up).
+                val listingSlots = newFolderListingSlots()
                 probed.asyncMap { (dbDef, probe) ->
                     val category = dbDef.category
                     if (category in skipped || isAwaitingJoin(category)) return@asyncMap
@@ -1588,7 +1591,7 @@ class CloudSync(
                         run.report(strings.syncError, background = background, cause = e)
                     }
                     try {
-                        var gaps = downloadAndApplyNewPatches(dbDef)
+                        var gaps = downloadAndApplyNewPatches(dbDef, listingSlots = listingSlots)
                         // A fetch join that ends in a hold shows only the cloud's initial file until the gap closes:
                         // offer the skip at once (#4294), as the sync settings would.
                         val fetched = operation == InitialOperation.FETCH_INITIAL && probe.state is JoinState.NeedsDecision
@@ -1599,7 +1602,7 @@ class CloudSync(
                                 dismissText = strings.syncSkipGapNotNow,
                                 destructive = true,
                             )) == AppDialogResult.Ok) {
-                            gaps = downloadAndApplyNewPatches(dbDef, skip = gaps)
+                            gaps = downloadAndApplyNewPatches(dbDef, skip = gaps, listingSlots = listingSlots)
                         }
                         if (gaps.isNotEmpty()) {
                             // Persistent (the full listing still shows it): name the category and the way out.
@@ -1810,6 +1813,7 @@ class CloudSync(
      */
     private suspend fun downloadAndApplyNewPatches(
         dbDef: SyncableDatabaseAccessor<*>, skip: List<PatchGap> = emptyList(), emptyFolderListFails: Boolean = false,
+        listingSlots: Semaphore = newFolderListingSlots(),
     ): List<PatchGap> = withContext(Dispatchers.IO) {
         val lastSynchronized = dbDef.dao.getLong(LAST_SYNCHRONIZED_KEY)?: 0
         val held = dbDef.dao.getString(PATCH_GAP_DEVICES_KEY).orEmpty().split("\n").filterTo(HashSet()) { it.isNotEmpty() }
@@ -1908,7 +1912,7 @@ class CloudSync(
         // may a held one or one whose daily full listing is due. A folder without a watermark (it never had a file) keeps
         // its token: the token alone says nothing arrived since a listing that was applied.
         suspend fun list(folders: List<CloudFile>, relisting: Boolean = false): List<CloudFile> {
-            val listing = adapter.listPatchFolders(folders.map { f ->
+            val listing = adapter.listPatchFolders(slots = listingSlots, folders = folders.map { f ->
                 val mustList = relisting || !trusted || f.name in held || f.id in untrusted || fullListingDue(f.id)
                 val token = if (mustList) null else storedTokens[f.id]
                 PatchFolderQuery(f.id, if (f.id in listedInFull) null else since[f.id], token)
