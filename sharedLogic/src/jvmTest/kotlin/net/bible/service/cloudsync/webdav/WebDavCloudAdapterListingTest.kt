@@ -5,6 +5,8 @@ import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import net.bible.sharedcore.webdav.DavCertificateInfo
@@ -305,9 +307,39 @@ class WebDavCloudAdapterListingTest {
     }
 
     /**
+     * #4299 follow-up review B7: the PROPFINDs hold the caller's slots, so two calls sharing them (two categories of one
+     * pass) keep at most [WebDavCloudAdapter.MAX_PARALLEL_LISTINGS] in flight together, not that many each.
+     */
+    @Test fun patchFolderListingsOfTwoCallsShareTheCallersSlots() = runBlocking {
+        val inFlight = AtomicInteger()
+        val most = AtomicInteger()
+        val engine = MockEngine { request ->
+            val path = request.url.encodedPath.trimEnd('/')
+            if (path != "/dav") {
+                most.accumulateAndGet(inFlight.incrementAndGet(), ::maxOf)
+                delay(20)
+                inFlight.decrementAndGet()
+            }
+            respond(listing(path), HttpStatusCode.MultiStatus, headersOf(HttpHeaders.ContentType, "application/xml; charset=utf-8"))
+        }
+        val adapter = adapter(engine)
+        adapter.signIn()
+        val slots = net.bible.service.cloudsync.newFolderListingSlots()
+        val listed = kotlinx.coroutines.coroutineScope {
+            listOf("a", "b").map { c ->
+                async(kotlinx.coroutines.Dispatchers.Default) {
+                    adapter.listPatchFolders((1..15).map { PatchFolderQuery("sync/$c-$it", null) }, slots).files
+                }
+            }.awaitAll().flatten()
+        }
+        assertEquals(30, listed.size)
+        assertTrue(most.get() in 2..WebDavCloudAdapter.MAX_PARALLEL_LISTINGS, "at most ${WebDavCloudAdapter.MAX_PARALLEL_LISTINGS} listings at once over both calls, was ${most.get()}")
+    }
+
+    /**
      * #4299 follow-up: a folder left out because its mtime lies below the bound is unchanged as surely as one whose
      * token matches. It keeps a token (when its mtime is older than the margin), so CloudSync does not drop the stored
-     * one and the next pass costs no request either.
+     * one (the next pass's bound would leave it out without one too).
      */
     @Test fun folderSkippedByItsBoundKeepsAToken() = runBlocking {
         val server = PatchServer()

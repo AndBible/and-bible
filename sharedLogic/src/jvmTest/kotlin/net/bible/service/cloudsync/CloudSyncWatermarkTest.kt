@@ -2276,7 +2276,8 @@ class CloudSyncWatermarkTest {
         f.adapter.listDelayMs = 100
         f.cloud.synchronize()
         assertEquals(24, f.adapter.listings.size, "both categories listed every folder: ${f.adapter.listings}")
-        assertTrue(f.adapter.mostListingsAtOnce.get() <= MAX_PARALLEL_FOLDER_LISTINGS,
+        // At least 2: the listings do run at once (a limit of one, or listings run one by one, would also pass the cap).
+        assertTrue(f.adapter.mostListingsAtOnce.get() in 2..MAX_PARALLEL_FOLDER_LISTINGS,
             "at most $MAX_PARALLEL_FOLDER_LISTINGS listings at once in the pass, was ${f.adapter.mostListingsAtOnce.get()}")
     }
 

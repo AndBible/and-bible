@@ -1,5 +1,7 @@
 package net.bible.service.cloudsync.nextcloud
 
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import net.bible.android.TestBibleApplication
@@ -177,7 +179,8 @@ class NextCloudListingWatermarkTest {
     /**
      * #4299 follow-up: many device folders, several sharing a bound. The default would list each bound's folders in one
      * listFiles call, which runs its own 6 requests at once per bound; the Nextcloud override sends one request per
-     * folder and keeps at most [net.bible.service.cloudsync.MAX_PARALLEL_FOLDER_LISTINGS] in flight over all of them.
+     * folder and keeps at most [net.bible.service.cloudsync.MAX_PARALLEL_FOLDER_LISTINGS] in flight over all of them,
+     * also over two calls sharing the caller's slots (review B7).
      */
     @Test
     fun manyPatchFoldersSharingBoundsKeepAtMostSixRequestsInFlight() {
@@ -210,9 +213,18 @@ class NextCloudListingWatermarkTest {
                 val queries = (1..10).map { PatchFolderQuery("/sync-documents/a$it", bound) } +
                     (1..8).map { PatchFolderQuery("/sync-documents/b$it", bound - 60_000L) } +
                     (1..6).map { PatchFolderQuery("/sync-documents/c$it", null) }
-                awaitOperation { adapter.listPatchFolders(queries) }
+                // Two calls (two categories of one pass) share one set of slots: an override that ignored them and
+                // made its own would keep 6 in flight per call, 12 together.
+                val slots = net.bible.service.cloudsync.newFolderListingSlots()
+                awaitOperation {
+                    kotlinx.coroutines.coroutineScope {
+                        queries.chunked(queries.size / 2 + 1).map { part ->
+                            async(kotlinx.coroutines.Dispatchers.IO) { adapter.listPatchFolders(part, slots) }
+                        }.awaitAll()
+                    }
+                }
                 assertEquals("one request per folder", queries.size, listings.get())
-                assertTrue("at most 6 requests in flight, was ${most.get()}", most.get() in 2..6)
+                assertTrue("at most 6 requests in flight over both calls, was ${most.get()}", most.get() in 2..6)
             }
         } finally {
             host.pause().stop().destroy()
