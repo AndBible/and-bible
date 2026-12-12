@@ -1746,4 +1746,31 @@ class CloudSyncRejoinTest {
         val errors = reportedErrors { f.cloud.synchronize(allowInteraction = true) }
         assertEquals(emptyList(), errors)
     }
+
+    /**
+     * #4300 review B7: legacy Drive folders sharing this device's folder name (joins from before #4298) keep their
+     * status rows under the one name. Rows of the other folder's numbers are not missing from this one: no re-send.
+     */
+    @Test fun rowsOfASameNamedFolderAreNotLost() = withFixture(webDav = false) { f ->
+        createNew(f)
+        (1..3).forEach { edit(f, "own-$it") }
+        val folder = ownFolderId(f)
+        val name = ownFolderName(f)
+        val syncFolder = checkNotNull(f.db.dao.getString(SYNC_FOLDER_FILE_ID_KEY))
+        val twin = f.adapter.createNewFolder(name, syncFolder)
+        uploadAs(f, twin.id, 4, "twin-4")
+        f.db.dao.addStatus(SyncStatus(name, 4, 1, 1))
+        ageStatusRows(f)
+        f.cloud.forgetDeviceFolderChecksForTest()
+        f.adapter.uploads.clear()
+
+        f.cloud.synchronize()
+        f.db.localDb.useWriterConnectionMarked { it.exec("UPDATE SyncConfiguration SET longValue = 1 WHERE keyName = '$OWN_PATCH_SUSPECTED_LOST_KEY'") }
+        f.cloud.forgetDeviceFolderChecksForTest()
+        edit(f, "own-5")
+
+        assertEquals(folder, ownFolderId(f), "no folder made again")
+        assertEquals(folder, f.adapter.uploads.single().second.parentId)
+        assertNull(f.db.dao.getString(OWN_PATCH_SUSPECTED_LOST_KEY))
+    }
 }

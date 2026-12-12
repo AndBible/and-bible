@@ -782,7 +782,16 @@ class CloudSync(
         val listed = adapter.listFiles(parentsIds = listOf(folderId)).mapTo(HashSet()) { patchNumberOrNull(it.name) ?: 0L }
         val highest = listed.maxOrNull() ?: 0L
         val rows = dbDef.dao.allSyncStatus().filter { it.sourceDevice == actual && it.patchNumber > 0 }
-        val missing = rows.filter { it.patchNumber !in listed }
+        var missing = rows.filter { it.patchNumber !in listed }
+        if (missing.isNotEmpty()) {
+            // Legacy Google Drive folders sharing this folder's name (joins from before #4298) keep their status rows
+            // under the one name: a row of a number listed in such a folder is not missing from this one.
+            val twins = adapter.getFolders(requireSyncFolderId(dbDef)).filter { it.name == actual && it.id != folderId }
+            if (twins.isNotEmpty()) {
+                val inTwins = adapter.listFiles(parentsIds = twins.map { it.id }).mapNotNullTo(HashSet()) { patchNumberOrNull(it.name) }
+                missing = missing.filter { it.patchNumber !in inTwins }
+            }
+        }
         if (missing.isNotEmpty()) {
             // Patches of this folder not applied here (an OS restore of an older snapshot of this device) exist only in
             // this folder: a folder made again now would lack them, and the old one is deleted after it. The download
