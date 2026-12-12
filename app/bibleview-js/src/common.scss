@@ -92,6 +92,15 @@
   top: -0.3em;
 }
 
+// iOS app running on a Mac (#3988): the pointer is always an arrow, never the page's I-beam/hand/grab. The native side
+// adds `mac-host` to <html> (a document-start user script, only when IosAppOnMac.isMac). No user-select here:
+// selection must keep working.
+.mac-host *,
+.mac-host *::before,
+.mac-host *::after {
+  cursor: default !important;
+}
+
 // Desktop app only: thin overlay-like document scrollbar, as on Android.
 // Grey with alpha works in day, night and monochrome (theme classes sit below <html>). Only the
 // ::-webkit-scrollbar pseudo-elements: scrollbar-width/-color would disable them in Chromium 121+.

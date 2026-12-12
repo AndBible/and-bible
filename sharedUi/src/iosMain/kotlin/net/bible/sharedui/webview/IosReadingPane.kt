@@ -436,16 +436,6 @@ object IosReadingWebViews {
             )
             webView.configuration.userContentController.addScriptMessageHandler(sharedReadingEscapeHandler, READING_ESCAPE_HANDLER_NAME)
             webView.startMacTweaks()
-            // #3988 fallback (off unless launched with `-macWebKitCssCursor YES` on a Mac): arrow cursor through CSS.
-            if (IosMacWebViewTweaks.cssCursorFallback) {
-                webView.configuration.userContentController.addUserScript(
-                    WKUserScript(
-                        source = IosMacWebViewTweaks.CURSOR_DEFAULT_SCRIPT,
-                        injectionTime = WKUserScriptInjectionTime.WKUserScriptInjectionTimeAtDocumentEnd,
-                        forMainFrameOnly = true,
-                    ),
-                )
-            }
             ReadingEntry(webView, navDelegate).also {
                 val identity = it.diagnosticIdentity
                 // Do not capture the entry/view strongly in a callback retained by the view itself.

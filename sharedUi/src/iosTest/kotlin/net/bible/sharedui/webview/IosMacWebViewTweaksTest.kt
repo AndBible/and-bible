@@ -1,6 +1,7 @@
 package net.bible.sharedui.webview
 
 import kotlin.test.Test
+import net.bible.sharedui.components.IosAppOnMac
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
@@ -130,7 +131,23 @@ class IosMacWebViewTweaksTest {
     }
 
     @Test
-    fun cursorScriptForcesDefaultCursor() {
-        assertTrue("cursor:default!important" in IosMacWebViewTweaks.CURSOR_DEFAULT_SCRIPT)
+    fun macHostScriptAddsTheClassOnlyOnAMac() {
+        assertTrue("classList.add('mac-host')" in IosMacWebViewTweaks.MAC_HOST_SCRIPT)
+        assertEquals(if (IosAppOnMac.isMac) IosMacWebViewTweaks.MAC_HOST_SCRIPT else null, IosMacWebViewTweaks.macHostScript())
+    }
+
+    @Test
+    fun cssCursorFlagDefaultsOnAndCanBeSwitchedOff() {
+        val defaults = platform.Foundation.NSUserDefaults(suiteName = "cssCursorFlagTest")
+        try {
+            defaults.removeObjectForKey("macWebKitCssCursor")
+            assertTrue(IosMacWebViewTweaks.cssCursorEnabled(defaults))
+            defaults.setBool(false, forKey = "macWebKitCssCursor")
+            assertEquals(false, IosMacWebViewTweaks.cssCursorEnabled(defaults))
+            defaults.setBool(true, forKey = "macWebKitCssCursor")
+            assertTrue(IosMacWebViewTweaks.cssCursorEnabled(defaults))
+        } finally {
+            defaults.removePersistentDomainForName("cssCursorFlagTest")
+        }
     }
 }
