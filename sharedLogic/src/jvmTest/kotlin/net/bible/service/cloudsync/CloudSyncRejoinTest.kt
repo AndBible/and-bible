@@ -91,6 +91,8 @@ class CloudSyncRejoinTest {
         var getFailure: Throwable? = null
         /** Thrown (once) by the next [upload], after the file is stored when [uploadFailsAfterStoring]. */
         var uploadFailure: Throwable? = null
+        /** Runs once at the start of the next upload, before anything is stored: a local edit made meanwhile. */
+        var duringUpload: (suspend () -> Unit)? = null
         var uploadFailsAfterStoring = false
         /** The parent ids of every listing of files (not folders), in order. */
         val fileListings = mutableListOf<Pair<List<String>?, Long?>>()
@@ -148,6 +150,7 @@ class CloudSyncRejoinTest {
             return upload(name, file, parentId)
         }
         override suspend fun upload(name: String, file: Path, parentId: String): CloudFile {
+            duringUpload?.let { duringUpload = null; it() }
             uploadFailure?.takeIf { !uploadFailsAfterStoring }?.let { uploadFailure = null; throw it }
             // A PUT into a deleted folder: WebDAV answers 409 Conflict, Google Drive 404.
             if (entries.none { it.id == parentId }) throw if (webDav) okio.IOException("409 Conflict") else okio.FileNotFoundException("parent $parentId")
@@ -959,6 +962,29 @@ class CloudSyncRejoinTest {
         assertEquals(setOf("own-2"), labelsInPatch(f, file))
         assertEquals(listOf(1L, 2L, 3L), numbersIn(f, folder))
         assertTrue("twin-2" in f.labels(), "the other writer's patch is applied: ${f.labels()}")
+    }
+
+    /**
+     * #4298 review: `LAST_PATCH_WRITTEN_KEY` moves to the time taken before the patch's entries were read. An edit made
+     * while the patch uploads is newer than that and goes with the next patch; a watermark taken after the upload would
+     * leave it out of every patch.
+     */
+    @Test fun editDuringTheUploadGoesWithTheNextPatch() = withFixture(webDav = true) { f ->
+        createNew(f)
+        edit(f, "own-1")
+        f.adapter.uploads.clear()
+        f.adapter.duringUpload = {
+            Thread.sleep(2) // a later millisecond than the patch's read, as any real upload takes
+            f.dao.insert(BookmarkEntities.Label(name = "during-upload"))
+        }
+
+        edit(f, "own-2")
+        f.cloud.synchronize()
+
+        assertEquals(2, f.adapter.uploads.size, "the edit made during the upload is not lost: ${f.adapter.uploads}")
+        val (first, second) = f.adapter.uploads.map { it.second }
+        assertEquals(setOf("own-2"), labelsInPatch(f, first))
+        assertEquals(setOf("during-upload"), labelsInPatch(f, second), "the edit made during the upload is not lost")
     }
 
     /**
