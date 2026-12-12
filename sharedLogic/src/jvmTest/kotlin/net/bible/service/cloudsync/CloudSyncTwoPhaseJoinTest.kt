@@ -265,12 +265,13 @@ class CloudSyncTwoPhaseJoinTest {
     @Test fun foregroundAutomaticPassFetchesAReplacedCloudOnlyAfterTheAnswer() = withFixture { f ->
         val c = SyncableDatabaseDefinition.WORKSPACES
         replacedCloud(f, c)
-        val downloadsWhenAsked = java.util.concurrent.atomic.AtomicInteger(-1)
-        f.answer = { r -> downloadsWhenAsked.set(f.adapter.downloads.get()); AppDialogResult.SyncJoinChoices(r.rows.associate { it.key to "fetch" }) }
+        val joinedWhenAsked = java.util.concurrent.atomic.AtomicInteger(-1)
+        f.answer = { r -> joinedWhenAsked.set(f.adapter.createdFolders.size); AppDialogResult.SyncJoinChoices(r.rows.associate { it.key to "fetch" }) }
         f.cloud.synchronize(allowInteraction = false, askJoins = true)
         assertEquals(1, f.planRequests().size)
-        assertEquals(0, downloadsWhenAsked.get(), "nothing was fetched before the user answered")
-        assertTrue(f.adapter.downloads.get() > 0, "the chosen fetch then runs (the stub download fails)")
+        assertEquals(0, joinedWhenAsked.get(), "nothing was joined before the user answered")
+        // The stub cloud has no initial file, so the fetch stops after joining with its own device folder.
+        assertEquals(1, f.adapter.createdFolders.size, "the chosen fetch then joins")
     }
 
     @Test fun osBackgroundPassNeverJoinsAReplacedCloud() = withFixture { f ->
