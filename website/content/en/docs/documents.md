@@ -207,6 +207,13 @@ number with the verse text.
 
 Map modules are installed like other documents.
 
+### Picture modules
+
+Some modules consist of pictures, such as *Lineage* (genealogy charts of the patriarchs) or
+Gustave Doré's Bible woodcuts. A picture module that is organised by Bible verse (for example the
+commentary form of the Doré woodcuts) is listed and opened as a commentary, so its pictures follow
+the verse you read. Other picture modules are listed and opened as books.
+
 ## Download Documents
 
 Thousands of different documents can be downloaded from the provided module

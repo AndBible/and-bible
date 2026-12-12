@@ -42,7 +42,8 @@ fun docCategoryOf(category: BookCategory): DocCategory = when (category) {
     BookCategory.MAPS -> DocCategory.MAPS
     BookCategory.GENERAL_BOOK -> DocCategory.GENERAL_BOOK
     BookCategory.AND_BIBLE -> DocCategory.AND_BIBLE
-    // DAILY_DEVOTIONS, GLOSSARY, QUESTIONABLE, ESSAYS, IMAGES have no DocCategory of their own —
-    // genuinely unmapped, not a null-substitute.
+    // DAILY_DEVOTIONS, GLOSSARY, QUESTIONABLE, ESSAYS have no DocCategory of their own —
+    // genuinely unmapped, not a null-substitute. IMAGES never gets here: jsword gives such a book
+    // its driver's category (#34).
     else -> DocCategory.OTHER
 }
