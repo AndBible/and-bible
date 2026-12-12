@@ -232,7 +232,7 @@ interface CoreStrings {
     val syncMergeSkipGapDetail: String
     val syncMergeSkipGap: String
     /** A fetch join ended in a patch gap (#4294): skip the missing changes now, or not now? */
-    fun syncSkipGapLead(contents: String): String
+    fun syncFetchSkipGapLead(contents: String): String
     val syncFetchSkipGapDetail: String
     val syncSkipGapConfirm: String
     val syncSkipGapNotNow: String

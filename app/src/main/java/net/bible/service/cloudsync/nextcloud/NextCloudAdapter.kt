@@ -68,7 +68,8 @@ private const val CHANGED_SEARCH_LIMIT = 512
 /**
  * A SEARCH answer with this many results or more is not trusted (#4294 review): Nextcloud caps a SEARCH at 100 results by
  * default, oldest first, with no error element (seen on Nextcloud 35 without d:nresults), and a server that ignores or
- * clamps d:nresults would cut the newest files silently. Such a listing falls back to PROPFIND.
+ * clamps d:nresults would cut the newest files silently. Such a listing falls back to PROPFIND (for documents, one per
+ * folder): a large first listing costs more, but is never cut. The explicit limits sent stay, for servers that honour them.
  */
 private const val SEARCH_TRUSTED_BELOW = 100
 private val DOCUMENT_SEARCH_REFUSALS = setOf(400, 403, 405, 413, 422, 501, 507)

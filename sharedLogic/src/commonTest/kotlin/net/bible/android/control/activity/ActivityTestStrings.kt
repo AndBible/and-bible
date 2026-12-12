@@ -221,7 +221,7 @@ internal class ActivityTestStrings : CoreStrings {
     override fun syncMergeSkipGapLead(contents: String): String = "syncMergeSkipGapLead $contents"
     override val syncMergeSkipGapDetail: String = "syncMergeSkipGapDetail"
     override val syncMergeSkipGap: String = "syncMergeSkipGap"
-    override fun syncSkipGapLead(contents: String): String = "syncSkipGapLead $contents"
+    override fun syncFetchSkipGapLead(contents: String): String = "syncFetchSkipGapLead $contents"
     override val syncFetchSkipGapDetail: String = "syncFetchSkipGapDetail"
     override val syncSkipGapConfirm: String = "syncSkipGapConfirm"
     override val syncSkipGapNotNow: String = "syncSkipGapNotNow"

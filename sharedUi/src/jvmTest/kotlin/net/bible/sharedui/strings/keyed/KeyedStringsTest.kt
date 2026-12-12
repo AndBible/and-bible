@@ -288,7 +288,7 @@ class KeyedStringsTest {
         assertText("syncMergeSkipGapLead", core.syncMergeSkipGapLead("x"))
         assertText("syncMergeSkipGapDetail", core.syncMergeSkipGapDetail, filled = false)
         assertText("syncMergeSkipGap", core.syncMergeSkipGap, filled = false)
-        assertText("syncSkipGapLead", core.syncSkipGapLead("x"))
+        assertText("syncFetchSkipGapLead", core.syncFetchSkipGapLead("x"))
         assertText("syncFetchSkipGapDetail", core.syncFetchSkipGapDetail, filled = false)
         assertText("syncSkipGapConfirm", core.syncSkipGapConfirm, filled = false)
         assertText("syncSkipGapNotNow", core.syncSkipGapNotNow, filled = false)

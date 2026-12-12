@@ -122,6 +122,8 @@ class CloudSyncRejoinTest {
             }
         }
         override suspend fun getFolders(parentId: String) = entries.filter { it.parentId == parentId && it.id in folderIds }
+        /** Runs once after the next refusal of [uploadNew], before it throws. */
+        var onRefusal: (suspend () -> Unit)? = null
         /** Files the listings do not show yet (a server whose listing lags behind its writes). */
         val hiddenFromListings = mutableSetOf<String>()
         override suspend fun download(id: String, sink: Sink, onProgress: DownloadProgressListener?) {
@@ -146,6 +148,7 @@ class CloudSyncRejoinTest {
             // throws only for a file that is really there (WebDavCloudAdapter checks a refusal against the path).
             if (webDav && entries.any { it.parentId == parentId && it.name == name }) {
                 refused += "${name(parentId)}/$name"
+                onRefusal?.let { onRefusal = null; it() }
                 throw CloudFileExistsException("exists: $name")
             }
             return upload(name, file, parentId)
@@ -965,6 +968,27 @@ class CloudSyncRejoinTest {
         assertEquals(setOf("own-2"), labelsInPatch(f, file))
         assertEquals(listOf(1L, 2L, 3L), numbersIn(f, folder))
         assertTrue("twin-2" in f.labels(), "the other writer's patch is applied: ${f.labels()}")
+    }
+
+    /**
+     * Branch review: a number refused in one folder says nothing about another. The folder is deleted after the refusal,
+     * so the next attempt makes a new one: its first patch must be 1, or every other device would hold the category at a
+     * gap of 1..N that can never close.
+     */
+    @Test fun refusalInAFolderThatIsThenMadeAgainDoesNotNumberTheNewFolder() = withFixture(webDav = true) { f ->
+        createNew(f)
+        edit(f, "own-1")
+        val folder = ownFolderId(f)
+        uploadAs(f, folder, 2, "twin-2")
+        f.adapter.onRefusal = { f.adapter.delete(folder) }
+        f.adapter.uploads.clear()
+
+        val errors = reportedErrors { edit(f, "own-2") }
+
+        assertEquals(emptyList(), errors.map { it.cause }, "no error")
+        val (_, file) = f.adapter.uploads.single()
+        assertNotEquals(folder, file.parentId)
+        assertEquals("1.${f.db.version()}.sqlite3.gz", file.name)
     }
 
     /**

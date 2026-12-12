@@ -180,10 +180,13 @@ class WebDavCloudAdapter(
     override suspend fun uploadNew(name: String, file: Path, parentId: String): CloudFile =
         upload(name, file, parentId, FileSystem.SYSTEM, onlyIfAbsent = true)
 
-    /** Throws [CloudFileExistsException] when [path] is there; a not-found answer means it is free. */
+    /**
+     * Throws [CloudFileExistsException] unless [path] is free: only a not-found answer means free. Any other successful
+     * answer counts as there, even one whose href this client cannot map back to [path] (a proxy rewriting paths).
+     */
     private suspend fun requireAbsent(path: String, cause: Throwable? = null) {
-        val there = try { client.propfind(path, 0).any { it.path == path } } catch (_: DavNotFoundException) { false }
-        if (there) throw CloudFileExistsException("WebDAV: $path exists", cause)
+        try { client.propfind(path, 0) } catch (_: DavNotFoundException) { return }
+        throw CloudFileExistsException("WebDAV: $path exists", cause)
     }
 
     private suspend fun upload(name: String, file: Path, parentId: String, fs: FileSystem, onlyIfAbsent: Boolean = false): CloudFile = dav {
@@ -204,8 +207,9 @@ class WebDavCloudAdapter(
             // lagging listing does not show.
             requireAbsent(path, e)
             Log.w(TAG, "WebDAV server refused If-None-Match: * (HTTP $status) for a free name: uploading without it", e)
-            conditionalPutUnsupported = true
             putFile(path, file, fs, onlyIfAbsent = false)
+            // Only once the plain PUT worked: the refusal was the header's, not a passing failure of the server.
+            conditionalPutUnsupported = true
         }
         // The PUT succeeded; calibration is best effort and must never fail the upload.
         var uploaded: DavResource? = null

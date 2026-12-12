@@ -1503,7 +1503,7 @@ class CloudSync(
                         // offer the skip at once (#4294), as the sync settings would.
                         val fetched = operation == InitialOperation.FETCH_INITIAL && probe.state is JoinState.NeedsDecision
                         if (gaps.isNotEmpty() && fetched && !backgroundErrors && dialogs.await(AppDialogRequest.Confirm(
-                                title = null, message = strings.syncSkipGapLead(strings.syncCategoryContents(dbDef.category.name)),
+                                title = null, message = strings.syncFetchSkipGapLead(strings.syncCategoryContents(dbDef.category.name)),
                                 detail = strings.syncFetchSkipGapDetail, confirmText = strings.syncSkipGapConfirm,
                                 // Nothing is cancelled: the fetch is done, and the skip waits in the sync settings.
                                 dismissText = strings.syncSkipGapNotNow,
@@ -1628,15 +1628,16 @@ class CloudSync(
     suspend fun skipPatchGaps(category: SyncableDatabaseDefinition, shown: List<PatchGap>): SkipGapResult = withContext(Dispatchers.IO) {
         skipsRunning.incrementAndGet()
         try { syncMutex.withLock {
+            // Why the skip cannot run now comes first: a sign-out or sync-off also clears the published gaps.
             if (shown.isEmpty()) return@withContext SkipGapResult.FAILED
-            if (patchGapsMutable.value[category].isNullOrEmpty()) return@withContext SkipGapResult.GAP_CHANGED
-            val confirmed = shown
             val dbDef = DatabaseContainer.databaseAccessorsByCategory[category] ?: return@withContext SkipGapResult.FAILED
             if (!signedIn || !category.isSyncEnabled(settings)) return@withContext SkipGapResult.FAILED
             if (isAwaitingJoin(category) || peekStoredJoin(category) != null) {
                 Log.i(TAG, "Not skipping the patch gap of ${dbDef.categoryName}: a join is pending")
                 return@withContext SkipGapResult.FAILED
             }
+            if (patchGapsMutable.value[category].isNullOrEmpty()) return@withContext SkipGapResult.GAP_CHANGED
+            val confirmed = shown
             try {
                 // Empty: the skip took effect. A gap left (a hole found meanwhile, or the held folder not listed)
                 // skipped nothing.
@@ -1979,7 +1980,9 @@ class CloudSync(
         startIdAliasResendOnce(dbDef)
         var lastWritten = Clock.System.now().toEpochMilliseconds()
         var file = createPatchForDatabase(dbDef, env, false)?: return@withContext
+        // The highest number refused, and the folder it was refused in: a folder made again starts from 1.
         var refused = 0L
+        var refusedIn: String? = null
         try {
             for (attempt in 1..PATCH_NUMBER_ATTEMPTS) {
                 val folder = prepareDeviceFolder(dbDef)
@@ -1993,7 +1996,8 @@ class CloudSync(
                 val deviceFolderName = deviceFolderName(dbDef)
                 // After the folder's highest too, not only the status rows: see prepareDeviceFolder. After a refused
                 // number too: it is there, even when the listing does not show it yet.
-                val count = maxOf(dbDef.dao.lastPatchNum(deviceFolderName) ?: 0, folder.highestPatch, refused) + 1
+                val count = maxOf(dbDef.dao.lastPatchNum(deviceFolderName) ?: 0, folder.highestPatch,
+                    if (refusedIn == syncDeviceFolderId) refused else 0L) + 1
                 val fileName = "$count.${dbDef.version()}.sqlite3.gz"
 
                 val result = try {
@@ -2003,6 +2007,7 @@ class CloudSync(
                     Log.w(TAG, "Patch $fileName of ${dbDef.categoryName} is taken in $deviceFolderName: listing the folder again", e)
                     if (attempt == PATCH_NUMBER_ATTEMPTS) throw e
                     refused = count
+                    refusedIn = syncDeviceFolderId
                     continue
                 } catch (e: Throwable) {
                     // The file may have been stored all the same (the answer lost): list the folder again before the next number.

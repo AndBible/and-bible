@@ -356,7 +356,7 @@ class MergeJoinFlowTest {
         syncAnswering(choice = "fetch")
 
         val strings = net.bible.test.testCoreStrings()
-        val question = strings.syncSkipGapLead(strings.syncCategoryContents(category.name))
+        val question = strings.syncFetchSkipGapLead(strings.syncCategoryContents(category.name))
         assertTrue("asked: $seenDialogs", seenDialogs.any { it is AppDialogRequest.Confirm && it.message == question })
         // #4294 review: a short lead, the consequences in the detail, and no "Cancel": nothing is cancelled.
         val asked = seenDialogs.filterIsInstance<AppDialogRequest.Confirm>().single { it.message == question }

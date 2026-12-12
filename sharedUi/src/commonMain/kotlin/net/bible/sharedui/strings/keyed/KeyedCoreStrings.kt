@@ -274,7 +274,7 @@ class KeyedCoreStrings(private val table: () -> StringTable) : CoreStrings {
     override fun syncMergeSkipGapLead(contents: String): String = t.fmt("sync_merge_skip_gap_lead", contents)
     override val syncMergeSkipGapDetail: String get() = t.text("sync_merge_skip_gap_detail")
     override val syncMergeSkipGap: String get() = t.text("sync_merge_skip_gap")
-    override fun syncSkipGapLead(contents: String): String = t.fmt("sync_skip_gap_lead", contents)
+    override fun syncFetchSkipGapLead(contents: String): String = t.fmt("sync_fetch_skip_gap_lead", contents)
     override val syncFetchSkipGapDetail: String get() = t.text("sync_fetch_skip_gap_detail")
     override val syncSkipGapNotNow: String get() = t.text("sync_skip_gap_not_now")
     override val syncSkipGapConfirm: String get() = t.text("sync_skip_gap_confirm")

@@ -33,7 +33,12 @@ class WebDavCloudAdapterUploadNewTest {
     private class Put(val path: String, val conditional: Boolean)
 
     /** A server holding the files in [existing] (paths below /dav/), answering a conditional PUT with [conditionalStatus]. */
-    private inner class Server(val existing: MutableSet<String> = mutableSetOf(), val conditionalStatus: HttpStatusCode? = null) {
+    private inner class Server(
+        val existing: MutableSet<String> = mutableSetOf(),
+        val conditionalStatus: HttpStatusCode? = null,
+        /** The href base of a file's PROPFIND answer: a proxy that rewrites paths answers with another one. */
+        val fileHrefBase: String = "/dav/",
+    ) {
         val puts = mutableListOf<Put>()
         val engine = MockEngine { request ->
             val p = request.url.encodedPath.removePrefix("/dav/").trimEnd('/')
@@ -57,7 +62,7 @@ class WebDavCloudAdapterUploadNewTest {
         }
         private val xml = headersOf(HttpHeaders.ContentType, "application/xml; charset=utf-8")
         private fun collection(p: String) = multistatus("/dav/$p/".replace("//", "/"), "<d:resourcetype><d:collection/></d:resourcetype>")
-        private fun file(p: String) = multistatus("/dav/$p", "<d:resourcetype/><d:getcontentlength>3</d:getcontentlength>")
+        private fun file(p: String) = multistatus("$fileHrefBase$p", "<d:resourcetype/><d:getcontentlength>3</d:getcontentlength>")
         private fun multistatus(href: String, props: String) = """
             <?xml version="1.0" encoding="utf-8"?>
             <d:multistatus xmlns:d="DAV:"><d:response><d:href>$href</d:href><d:propstat><d:prop>$props
@@ -123,6 +128,17 @@ class WebDavCloudAdapterUploadNewTest {
     @Test fun methodNotAllowedMeansConditionalPutUnsupported() = conditionalPutUnsupported(HttpStatusCode.MethodNotAllowed)
     @Test fun expectationFailedMeansConditionalPutUnsupported() = conditionalPutUnsupported(HttpStatusCode.ExpectationFailed)
     @Test fun notImplementedMeansConditionalPutUnsupported() = conditionalPutUnsupported(HttpStatusCode.NotImplemented)
+
+    /**
+     * Branch review: a server without the header whose PROPFIND answers with hrefs this client cannot map to the path (a
+     * proxy rewriting them) still has the file: any answer but not-found counts as there.
+     */
+    @Test fun unmappableHrefStillCountsAsThere() = runBlocking {
+        val server = Server(existing = mutableSetOf(path), conditionalStatus = HttpStatusCode.BadRequest, fileHrefBase = "/proxied/")
+        val adapter = server.adapter()
+        assertFailsWith<CloudFileExistsException> { adapter.uploadNew(name, localFile(), folder) }
+        assertEquals(listOf(true), server.puts.map { it.conditional }, "no plain PUT over the file")
+    }
 
     /** A plain upload is untouched by any of this: no header, no check. */
     @Test fun plainUploadSendsNoHeader() = runBlocking {
