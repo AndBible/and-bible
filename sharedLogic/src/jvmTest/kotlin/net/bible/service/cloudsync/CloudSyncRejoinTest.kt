@@ -1014,7 +1014,11 @@ class CloudSyncRejoinTest {
             f.dao.insert(BookmarkEntities.Label(name = "during-upload"))
         }
 
-        edit(f, "own-2")
+        f.dao.insert(BookmarkEntities.Label(name = "own-2"))
+        // A later millisecond than the edit: an edit stamped in the millisecond the patch is read is sent again with the
+        // next patch on purpose (a no-op resend), which made this test fail now and then.
+        Thread.sleep(2)
+        f.cloud.synchronize()
         f.cloud.synchronize()
 
         assertEquals(2, f.adapter.uploads.size, "the edit made during the upload is not lost: ${f.adapter.uploads}")
