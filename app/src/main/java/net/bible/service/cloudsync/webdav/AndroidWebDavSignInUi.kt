@@ -37,5 +37,6 @@ class AndroidWebDavSignInUi(private val app: Context) : WebDavSignInUi {
         WebDavMessage.CERTIFICATE_CHANGED -> R.string.webdav_certificate_changed
         WebDavMessage.STORAGE_FULL -> R.string.webdav_storage_full
         WebDavMessage.HTTPS_REQUIRED -> R.string.webdav_https_required
+        WebDavMessage.URL_MISSING -> R.string.sync_server_url_missing
     })
 }

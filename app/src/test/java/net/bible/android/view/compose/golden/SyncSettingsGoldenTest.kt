@@ -193,6 +193,13 @@ class SyncSettingsGoldenTest {
     @Test fun webdav_signedout_matrix() =
         captureMatrix("SyncSettings", "webdav_signedout", heightDp = 2400, content = screen(uiStateFor(webDavSnap())))
 
+    /** #4227: the long Nextcloud hint must wrap, not end in an ellipsis before the "https:// is added" note. */
+    @Test fun nextcloud_longUrlHint_matrix() = captureMatrix("SyncSettings", "nextcloud_urlhint", heightDp = 2400,
+        content = screen(uiStateFor(snap(
+            serverUrl = "", username = "", password = "", folderPath = "", httpsOnly = true,
+            serverUrlHint = "Address of your server, e.g. https://cloud.example.com (https:// is added if you leave it out)",
+        ))))
+
     @Test fun webdav_forgetCertificate_dialog() =
         captureGolden("SyncSettings", "webdav_forgetCertificate", EDGE_MODE, heightDp = 2400,
             content = screen(uiStateFor(webDavSnap()).copy(dialog = SyncDialog.ForgetCertificate("Forget certificate?"))))

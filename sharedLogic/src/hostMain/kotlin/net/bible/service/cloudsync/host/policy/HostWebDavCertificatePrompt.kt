@@ -35,5 +35,6 @@ internal class HostWebDavCertificatePrompt(
         WebDavMessage.CERTIFICATE_CHANGED -> strings.webDavCertificateChanged
         WebDavMessage.STORAGE_FULL -> strings.webDavStorageFull
         WebDavMessage.HTTPS_REQUIRED -> strings.webDavHttpsRequired
+        WebDavMessage.URL_MISSING -> strings.webDavUrlMissing
     }
 }

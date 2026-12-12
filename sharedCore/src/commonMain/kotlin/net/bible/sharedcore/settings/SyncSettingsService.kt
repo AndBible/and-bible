@@ -183,6 +183,8 @@ data class SyncSettingsLabels(
     val certificateTitle: String,
     val forgetCertificateMessage: String,
     val httpsRequiredMessage: String,
+    /** Shown when the Server URL field is saved empty (#4228); distinct from [httpsRequiredMessage]. */
+    val urlMissingMessage: String,
     // pending category switches (Apply bar, leave and checking dialogs)
     val pendingOn: String,
     val pendingOff: String,
@@ -221,6 +223,7 @@ data class SyncSettingsLabels(
             documentsEnableDialogTitle = "Enable document sync",
             certificateTitle = "Server certificate", forgetCertificateMessage = "Forget certificate?",
             httpsRequiredMessage = "HTTPS required",
+            urlMissingMessage = "URL missing",
             pendingOn = "Will be turned on", pendingOff = "Will be turned off",
             pendingChanges = { n -> if (n == 1) "1 change" else "$n changes" },
             applyLabel = "Apply", discardLabel = "Discard", cancelLabel = "Cancel",
@@ -240,7 +243,7 @@ sealed interface SyncDialog {
     data object None : SyncDialog
     data class EnableDocuments(val summary: DocSyncSummaryData, val message: String, val title: String) : SyncDialog
     data class ResetConfirm(val message: String) : SyncDialog
-    data class UrlError(val message: String, val httpsRequired: Boolean = false) : SyncDialog
+    data class UrlError(val message: String, val httpsRequired: Boolean = false, val urlMissing: Boolean = false) : SyncDialog
     data class ForgetCertificate(val message: String) : SyncDialog
     /**
      * Confirms skipping the missing patches of [categoryKey] (`sync_enable_*`); [message] is the lead line and [shown]

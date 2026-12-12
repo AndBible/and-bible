@@ -188,6 +188,7 @@ interface Strings {
     val documentSyncWifiOnlyTitle: String
     val documentSyncAutoDeleteTitle: String
     val webdavHttpsRequired: String
+    val webdavUrlMissing: String
     val syncPendingOn: String                              // R.string.sync_pending_on
     val syncPendingOff: String                             // R.string.sync_pending_off
     fun syncPendingChanges(count: Int): String             // R.plurals.sync_pending_changes

@@ -96,6 +96,7 @@ internal class ActivityTestStrings : CoreStrings {
     override val webDavCertificateChanged = "webDavCertificateChanged"
     override val webDavStorageFull = "webDavStorageFull"
     override val webDavHttpsRequired = "webDavHttpsRequired"
+    override val webDavUrlMissing = "webDavUrlMissing"
     override val iCloudDrive = "iCloudDrive"
     override fun webDavUntrustedCertificateMessage(host: String, subject: String, issuer: String, from: String, until: String, fingerprint: String) = "$host|$subject|$issuer|$from|$until|$fingerprint"
     // Mirrors the English resource webdav_untrusted_certificate_message_device (KeyedStringsTest checks the resource itself).

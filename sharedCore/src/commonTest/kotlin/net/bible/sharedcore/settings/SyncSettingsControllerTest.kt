@@ -190,6 +190,15 @@ class SyncSettingsControllerTest {
         assertEquals(SyncSettingsLabels.forTest().httpsRequiredMessage, (c.state.value.dialog as SyncDialog.UrlError).message)
     }
 
+    @Test fun blankUrl_showsUrlMissingMessageNotHttpsMessage() {
+        val svc = FakeSyncSettingsService(syncSnap(httpsOnly = true)).apply { textResult = false }
+        val c = controller(svc)
+        c.onTextInput("cloud_sync_server_url", "   ")
+        val dialog = c.state.value.dialog as SyncDialog.UrlError
+        assertEquals(SyncSettingsLabels.forTest().urlMissingMessage, dialog.message)
+        assertFalse(dialog.httpsRequired)
+    }
+
     @Test fun invalidUrl_notWebDav_showsGenericMessage() {
         val svc = FakeSyncSettingsService(syncSnap()).apply { textResult = false }
         val c = controller(svc)
@@ -215,6 +224,12 @@ class SyncSettingsControllerTest {
         val translated = SyncSettingsLabels.forTest().copy(invalidUrlMessage = "Translated invalid URL")
         c.updateLabels(translated)
         assertEquals(translated.invalidUrlMessage, (c.state.value.dialog as SyncDialog.UrlError).message)
+    }
+
+    @Test fun serverUrlRow_allowsSeveralSummaryLinesSoTheHintIsNotCutOff() {
+        val c = controller(FakeSyncSettingsService(syncSnap(serverUrl = "", serverUrlHint = "a long hint")))
+        val row = c.state.value.screen.items.first { it.key == "cloud_sync_server_url" } as SettingsItem.TextInputRow
+        assertTrue(row.summaryMaxLines > 1)
     }
 
     @Test fun serverUrlHint_shownOnlyWhenUrlBlank() {

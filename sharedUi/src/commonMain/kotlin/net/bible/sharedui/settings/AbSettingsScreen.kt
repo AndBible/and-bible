@@ -332,6 +332,7 @@ private fun RenderSettingsItem(
             badge = badge,
             onBadgeClick = onBadgeClick,
             modifier = rowModifier,
+            summaryMaxLines = item.summaryMaxLines,
         )
 
         is SettingsItem.SliderRow -> AbSliderRow(

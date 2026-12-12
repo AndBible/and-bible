@@ -186,6 +186,7 @@ fun Strings.syncSettingsLabels() = SyncSettingsLabels(
     certificateTitle = webdavCertificateTitle,
     forgetCertificateMessage = webdavForgetCertificateLead,
     httpsRequiredMessage = webdavHttpsRequired,
+    urlMissingMessage = webdavUrlMissing,
     pendingOn = syncPendingOn,
     pendingOff = syncPendingOff,
     pendingChanges = ::syncPendingChanges,

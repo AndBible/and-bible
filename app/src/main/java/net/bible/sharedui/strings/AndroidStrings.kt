@@ -183,6 +183,7 @@ class AndroidStrings(private val context: Context) : Strings {
     override val documentSyncWifiOnlyTitle: String get() = context.getString(R.string.document_sync_wifi_only_title)
     override val documentSyncAutoDeleteTitle: String get() = context.getString(R.string.document_sync_auto_delete_title)
     override val webdavHttpsRequired: String get() = context.getString(R.string.webdav_https_required)
+    override val webdavUrlMissing: String get() = context.getString(R.string.sync_server_url_missing)
     override val syncPendingOn: String get() = context.getString(R.string.sync_pending_on)
     override val syncPendingOff: String get() = context.getString(R.string.sync_pending_off)
     override fun syncPendingChanges(count: Int): String =

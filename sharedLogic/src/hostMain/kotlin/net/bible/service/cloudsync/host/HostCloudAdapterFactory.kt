@@ -66,6 +66,11 @@ class HostCloudAdapterFactory(
                     platform.credential("cloud_sync_folder_path"),
                 ), ui,
                 beforeClient = {
+                    if (serverUrl.isBlank()) {
+                        throw net.bible.service.cloudsync.CloudSyncUserFacingException(
+                            ui.message(net.bible.service.cloudsync.webdav.WebDavMessage.URL_MISSING), true,
+                        )
+                    }
                     if (!serverUrl.startsWith("https://", ignoreCase = true)) {
                         val refusal = PlainHttpRefusedException(serverUrl)
                         throw net.bible.service.cloudsync.CloudSyncUserFacingException(
