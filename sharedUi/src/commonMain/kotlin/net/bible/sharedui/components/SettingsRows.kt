@@ -364,6 +364,7 @@ fun AbSliderRow(
     onPreviewValueChange: ((Int) -> Unit)? = null,
     iconKey: String? = null,
     leadingIcon: (@Composable () -> Unit)? = null,
+    step: Int = 1,
 ) {
     val iconPainter = iconKey?.let { LocalSettingsIcon.current(it) }
     // Re-seed the local drag position whenever the persisted [value] changes (e.g. after a release
@@ -387,7 +388,10 @@ fun AbSliderRow(
         }
         Slider(
             value = dragValue,
-            onValueChange = { dragValue = it; onPreviewValueChange?.invoke(it.roundToInt()) },
+            onValueChange = {
+                dragValue = snapSliderValue(it, step, valueRange).toFloat()
+                onPreviewValueChange?.invoke(dragValue.roundToInt())
+            },
             valueRange = valueRange,
             onValueChangeFinished = {
                 onValueChange(dragValue.roundToInt())
@@ -395,4 +399,16 @@ fun AbSliderRow(
             },
         )
     }
+}
+
+/**
+ * Snaps a raw slider position to the nearest multiple of [step] (measured from 0) inside [range].
+ * Only drag positions are snapped: a persisted value that is not a multiple (e.g. 103) is shown
+ * as is until the user moves the thumb, so stored values stay compatible.
+ */
+fun snapSliderValue(raw: Float, step: Int, range: ClosedFloatingPointRange<Float>): Int {
+    val clamped = raw.coerceIn(range.start, range.endInclusive)
+    if (step <= 1) return clamped.roundToInt()
+    val snapped = (clamped / step).roundToInt() * step
+    return snapped.coerceIn(range.start.roundToInt(), range.endInclusive.roundToInt())
 }
