@@ -262,6 +262,17 @@ class CloudSyncTwoPhaseJoinTest {
         assertFalse(f.enabled(c))
     }
 
+    @Test fun foregroundAutomaticPassFetchesAReplacedCloudOnlyAfterTheAnswer() = withFixture { f ->
+        val c = SyncableDatabaseDefinition.WORKSPACES
+        replacedCloud(f, c)
+        val downloadsWhenAsked = java.util.concurrent.atomic.AtomicInteger(-1)
+        f.answer = { r -> downloadsWhenAsked.set(f.adapter.downloads.get()); AppDialogResult.SyncJoinChoices(r.rows.associate { it.key to "fetch" }) }
+        f.cloud.synchronize(allowInteraction = false, askJoins = true)
+        assertEquals(1, f.planRequests().size)
+        assertEquals(0, downloadsWhenAsked.get(), "nothing was fetched before the user answered")
+        assertTrue(f.adapter.downloads.get() > 0, "the chosen fetch then runs (the stub download fails)")
+    }
+
     @Test fun osBackgroundPassNeverJoinsAReplacedCloud() = withFixture { f ->
         replacedCloud(f, *three)
         f.cloud.synchronize(allowInteraction = false)

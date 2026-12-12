@@ -110,6 +110,18 @@ class SyncTriggerDriverTest {
         assertEquals(listOf("plain"), f.kinds, "the OS refresh")
     }
 
+    /** Android gives no foreground start: its one start already asks in the foreground, so it serves every pass. */
+    @Test fun withoutAForegroundStartEveryPassUsesThePlainStart() = runTest {
+        var starts = 0
+        val policy = BackgroundSyncPolicy(
+            syncEnabled = { true }, replacing = { false }, intervalSeconds = { interval }, lastSynchronizedMs = { 0L },
+            nowMs = { currentTime }, signedIn = { true }, signIn = { true },
+            startSync = { starts++; CompletableDeferred(true) },
+        )
+        assertTrue(policy.runOnce(force = true, foreground = true))
+        assertEquals(1, starts)
+    }
+
     @Test fun timerPullsEveryIntervalWithoutLocalChanges() = runTest {
         val f = Fixture(this)
         f.driver().onForeground()

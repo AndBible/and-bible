@@ -1464,6 +1464,9 @@ class CloudSync(
                 val operations = HashMap<SyncableDatabaseDefinition, InitialOperation?>()
                 val skipped = HashSet<SyncableDatabaseDefinition>()
                 val usedStored = HashMap<SyncableDatabaseDefinition, Any>() // the stored decisions the operations came from
+                // Categories the user answered in this pass's plan dialog: the user is present, so their join's follow-up
+                // questions (merge or fetch with a patch gap) are asked even in an automatic pass (#4075).
+                val answeredHere = HashSet<SyncableDatabaseDefinition>()
                 val toAsk = ArrayList<JoinProbe>()
                 for ((dbDef, probe) in probed) {
                     val category = dbDef.category
@@ -1511,7 +1514,7 @@ class CloudSync(
                     if (plan == null) {
                         // Cancel: the categories being joined go off, the Ready ones keep syncing.
                         toAsk.forEach { if (it.category !in skipped) { disableJoining(listOf(it.category)); skipped += it.category } }
-                    } else operations.putAll(plan)
+                    } else { operations.putAll(plan); answeredHere += toAsk.map { it.category } }
                 }
 
                 probed.asyncMap { (dbDef, probe) ->
@@ -1529,7 +1532,8 @@ class CloudSync(
                     val taken = if (fromStored != null) takeStoredJoinIfSame(category, fromStored) else takeStoredJoin(category)
                     if (!category.isSyncEnabled(settings)) return@asyncMap
                     if (fromStored != null && taken !== fromStored) return@asyncMap
-                    if (!guardInit(dbDef, "initialize") { executeJoin(dbDef, probe, operation, backgroundErrors) }) return@asyncMap
+                    val joinBackground = backgroundErrors && category !in answeredHere
+                    if (!guardInit(dbDef, "initialize") { executeJoin(dbDef, probe, operation, joinBackground) }) return@asyncMap
                     // A failed upload does not stop the download (a full server used to stop this device receiving
                     // too): nothing was recorded as uploaded, so the local log and its watermark are intact and the next
                     // pass uploads the change; a patch that was stored all the same (the answer lost) is listed in this
@@ -1563,7 +1567,7 @@ class CloudSync(
                         // A fetch join that ends in a hold shows only the cloud's initial file until the gap closes:
                         // offer the skip at once (#4294), as the sync settings would.
                         val fetched = operation == InitialOperation.FETCH_INITIAL && probe.state is JoinState.NeedsDecision
-                        if (gaps.isNotEmpty() && fetched && !backgroundErrors && dialogs.await(AppDialogRequest.Confirm(
+                        if (gaps.isNotEmpty() && fetched && !joinBackground && dialogs.await(AppDialogRequest.Confirm(
                                 title = null, message = strings.syncFetchSkipGapLead(strings.syncCategoryContents(dbDef.category.name)),
                                 detail = strings.syncFetchSkipGapDetail, confirmText = strings.syncSkipGapConfirm,
                                 // Nothing is cancelled: the fetch is done, and the skip waits in the sync settings.
