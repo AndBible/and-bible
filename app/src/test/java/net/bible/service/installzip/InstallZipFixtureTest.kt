@@ -6,6 +6,7 @@ import net.bible.android.TEST_SDK
 import net.bible.android.TestBibleApplication
 import net.bible.service.common.CommonUtils
 import net.bible.service.db.DatabaseContainer
+import net.bible.service.db.exec
 import net.bible.sharedcore.platform.files.BackupFileType
 import net.bible.test.DatabaseResetter
 import net.bible.test.testBackupControl
@@ -231,15 +232,65 @@ class InstallZipFixtureTest {
         }
     }
 
-    @Test fun validSqliteCopyIsExactAndBadHeaderLeavesNoClear() = runBlocking {
+    private fun mybibleLeftovers(stem: String) =
+        File(SharedConstants.modulesDir, "mybible").list()!!.filter { it.startsWith(stem) }.sorted()
+
+    /** #4293: a replacement whose module cannot be opened fails, and the file it would have replaced comes back byte-exact. */
+    @Test fun unopenableSqliteReplacementFailsAndKeepsTheOldFileExact() = runBlocking {
         val calls = mutableListOf<String>()
         val c = recordingCommitter(calls)
-        val bytes = "SQLite format 3\u0000".toByteArray() + ByteArray(400) { it.toByte() }
+        val bytes = "SQLite format 3\u0000".toByteArray() + ByteArray(400) { it.toByte() } // valid header, no database
         val out = target("mybible", "g2-copy.sqlite3")
         out.parentFile!!.mkdirs()
-        out.writeBytes(ByteArray(5000) { 7 })
-        runCatching { c.commitSqlite(source(bytes), SqliteBookType.MYBIBLE, "g2-copy.sqlite3") } // registering a fake db may fail; the copy comes first
-        assertEquals(sha256(bytes), sha256(out.readBytes()))
+        val old = ByteArray(5000) { 7 }
+        out.writeBytes(old)
+        val thrown = runCatching { c.commitSqlite(source(bytes), SqliteBookType.MYBIBLE, "g2-copy.sqlite3") }.exceptionOrNull()
+        assertTrue("an unopenable module must fail: $thrown", thrown is InvalidInstallFile)
+        assertEquals(sha256(old), sha256(out.readBytes()))
+        assertEquals("no aside or scratch leftovers", listOf("g2-copy.sqlite3"), mybibleLeftovers("g2-copy"))
+        assertEquals(emptyList<String>(), calls)
+    }
+
+    /** A replacement that opens takes the target's place byte-exact, also over a larger existing file. */
+    @Test fun openableSqliteReplacementIsExactAndTruncatesALargerTarget() = runBlocking {
+        val calls = mutableListOf<String>()
+        val c = recordingCommitter(calls)
+        val db = File(tmpDir(), "g2good.sqlite3")
+        net.bible.service.db.openSqlite(db.path).use { d ->
+            d.exec("CREATE TABLE info (name TEXT, value TEXT)")
+            d.exec("CREATE TABLE verses (book_number INTEGER, chapter INTEGER, verse INTEGER, text TEXT)")
+            d.exec("INSERT INTO verses VALUES (10, 1, 1, 'In the beginning')")
+        }
+        val bytes = db.readBytes()
+        val out = target("mybible", "g2good.sqlite3")
+        out.parentFile!!.mkdirs()
+        out.writeBytes(ByteArray(bytes.size + 5000) { 7 })
+        try {
+            c.commitSqlite(db.toOkioPath(), SqliteBookType.MYBIBLE, "g2good.sqlite3")
+            assertNotNull(Books.installed().getBook("MyBible-g2good"))
+            assertEquals(sha256(bytes), sha256(out.readBytes()))
+            assertEquals("no aside or scratch leftovers", listOf("g2good.sqlite3"), mybibleLeftovers("g2good"))
+            assertEquals(emptyList<String>(), calls)
+        } finally {
+            Books.installed().getBook("MyBible-g2good")?.let { book ->
+                org.crosswire.common.activate.Activator.deactivate(book)
+                ((book as org.crosswire.jsword.book.sword.SwordBook).backend as net.bible.service.sword.mybible.SqliteBackend).state.close()
+                Books.installed().removeBook(book)
+            }
+        }
+    }
+
+    @Test fun badSqliteHeaderLeavesTheTargetAndNoClear() = runBlocking {
+        val calls = mutableListOf<String>()
+        val c = recordingCommitter(calls)
+        val out = target("mybible", "g2-bad.sqlite3")
+        out.parentFile!!.mkdirs()
+        val old = ByteArray(5000) { 7 }
+        out.writeBytes(old)
+        val thrown = runCatching { c.commitSqlite(source(ByteArray(400) { 1 }), SqliteBookType.MYBIBLE, "g2-bad.sqlite3") }.exceptionOrNull()
+        assertTrue("$thrown", thrown is InvalidInstallFile)
+        assertEquals(sha256(old), sha256(out.readBytes()))
+        assertEquals(listOf("g2-bad.sqlite3"), mybibleLeftovers("g2-bad"))
         assertEquals(emptyList<String>(), calls)
     }
 
