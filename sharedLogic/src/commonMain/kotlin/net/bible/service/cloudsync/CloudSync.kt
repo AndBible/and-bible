@@ -148,11 +148,20 @@ const val PATCH_LISTING_OVERLAP_MS = 15 * 60_000L
 const val SUPERSEDED_DEVICE_FOLDER_KEY = "supersededDeviceFolder"
 
 /**
- * How long a patch of this install's own may be missing from its folder's listing before it counts as lost (#4300):
- * Google Drive's listing can lag behind its writes. While a missing patch is younger, the upload waits (numbering past it
- * would leave a gap for the other devices if it is really lost).
+ * How long a patch of this install's own must stay missing from its folder's listing before it counts as lost (#4300),
+ * from the pass that first missed it ([OWN_PATCH_SUSPECTED_LOST_KEY]): a listing can miss files that are there. Meanwhile
+ * the upload waits (numbering past it would leave a gap for the other devices if it is really lost).
  */
 const val OWN_PATCH_LISTING_GRACE_MS = 15 * 60_000L
+
+/**
+ * Per-category config: own patches of this install were missing from its device folder's listing (#4300). The folder id
+ * (string value) and when it was first seen, by this device's clock (long value). The folder is made again only when a
+ * later pass, at least [OWN_PATCH_LISTING_GRACE_MS] later, still misses them: one listing can miss files that are
+ * there (iCloud's container still filling, a listing that lags behind its writes on Google Drive). Removed when a pass
+ * lists them all, and by a folder made again.
+ */
+const val OWN_PATCH_SUSPECTED_LOST_KEY = "ownPatchSuspectedLost"
 
 /** Per-category config: the [SyncNamespace] this category's stored sync folder was settled under. */
 const val SYNC_NAMESPACE_KEY = "syncNamespace"
@@ -719,12 +728,13 @@ class CloudSync(
      *    nothing new to send has nothing to put in it.
      * 5. Patches of this install's own (its status rows) are missing from the folder's listing (#4300: a server restored
      *    from an older backup, files deleted by hand). Numbering on after them left a gap that held every other device
-     *    that had not loaded them, for good. A missing patch older than [OWN_PATCH_LISTING_GRACE_MS] counts as lost: the
-     *    folder is made again as in 4, and the old one is recorded ([SUPERSEDED_DEVICE_FOLDER_KEY]) and deleted once the
-     *    new folder's first patch, carrying the whole log, is recorded ([deleteSupersededDeviceFolder]). The devices
-     *    holding at its hole then release it ([isReplacementDeviceFolder]). A younger missing patch may be a listing
-     *    that lags (Google Drive): [DeviceFolder.uploadWaits], the upload waits for a later pass, and the folder is
-     *    listed again then.
+     *    that had not loaded them, for good. They count as lost only when a later pass, at least
+     *    [OWN_PATCH_LISTING_GRACE_MS] after the first that missed them, still misses them ([OWN_PATCH_SUSPECTED_LOST_KEY]):
+     *    one listing can miss files that are there. Meanwhile [DeviceFolder.uploadWaits]. Nor while the folder lists
+     *    patches not applied here (an OS restore of an older snapshot): they are only there, and the download applies
+     *    them first. Then the folder is made again as in 4, and the old one is recorded ([SUPERSEDED_DEVICE_FOLDER_KEY])
+     *    and deleted once nothing is only there ([deleteSupersededDeviceFolder]). The devices holding at its hole then
+     *    release it ([isReplacementDeviceFolder]).
      */
     private suspend fun prepareDeviceFolder(dbDef: SyncableDatabaseAccessor<*>): DeviceFolder {
         val folderId = requireDeviceFolderId(dbDef)
@@ -767,13 +777,16 @@ class CloudSync(
                 synchronized(deviceFolderCheckLock) { ownFoldersToListInFull += folderId } // L1-common-ok: atomicfu lock
                 return DeviceFolder(folderId, highest, uploadWaits = true)
             }
-            // appliedDate is the server's upload time. One later than the grace ahead of this device's clock (a clock far
-            // behind Google's) cannot be told from a lost patch by time; waiting would stop the uploads for as long.
+            // Confirmed by a later pass, by this device's clock alone (an upload time is the server's): one listing can
+            // miss files that are there. A clock set back since the first sight starts the wait again.
+            val lost = missing.map { it.patchNumber }.sorted()
             val now = Clock.System.now().toEpochMilliseconds()
-            val lost = missing.filter { it.appliedDate !in now - OWN_PATCH_LISTING_GRACE_MS..now + OWN_PATCH_LISTING_GRACE_MS }
-                .map { it.patchNumber }.sorted()
-            if (lost.isEmpty()) {
-                Log.w(TAG, "Own patches ${missing.map { it.patchNumber }.sorted()} of ${dbDef.categoryName} are not listed in $actual yet: the upload waits")
+            val suspected = dbDef.dao.getConfig(OWN_PATCH_SUSPECTED_LOST_KEY)?.takeIf { it.stringValue == folderId }?.longValue
+            if (suspected == null || suspected > now || now - suspected < OWN_PATCH_LISTING_GRACE_MS) {
+                if (suspected == null || suspected > now) {
+                    dbDef.dao.setConfig(SyncConfiguration(OWN_PATCH_SUSPECTED_LOST_KEY, stringValue = folderId, longValue = now))
+                }
+                Log.w(TAG, "Own patches $lost of ${dbDef.categoryName} are not listed in $actual: the upload waits until a later pass confirms the loss")
                 return DeviceFolder(folderId, highest, uploadWaits = true)
             }
             Log.w(TAG, "Own patches $lost of ${dbDef.categoryName} are gone from $actual: making the folder again, its first patch carrying the whole log")
@@ -781,6 +794,10 @@ class CloudSync(
                 superseded = supersededDeviceFolders(dbDef) + folderId)
             rememberDeviceFolder(created, 0)
             return DeviceFolder(created, 0, madeAgain = true)
+        }
+        if (dbDef.dao.getString(OWN_PATCH_SUSPECTED_LOST_KEY) != null) {
+            Log.i(TAG, "Own patches of ${dbDef.categoryName} are all listed in $actual again: not lost")
+            dbDef.dao.removeConfig(OWN_PATCH_SUSPECTED_LOST_KEY)
         }
         rememberDeviceFolder(folderId, highest)
         return DeviceFolder(folderId, highest)
@@ -836,6 +853,7 @@ class CloudSync(
             SyncConfiguration(SYNC_DEVICE_FOLDER_OWNER_KEY, stringValue = syncDeviceName),
             SyncConfiguration(SYNC_DEVICE_FOLDER_FILE_ID_KEY, stringValue = id),
             SyncConfiguration(SUPERSEDED_DEVICE_FOLDER_KEY, stringValue = superseded.distinct().joinToString("\n").ifEmpty { null }),
+            SyncConfiguration(OWN_PATCH_SUSPECTED_LOST_KEY),
         ) + alsoSet)
         return id
     }
@@ -919,6 +937,7 @@ class CloudSync(
         dbDef.dao.removeConfig(PATCH_WATERMARKS_KEY)
         dbDef.dao.removeConfig(PATCH_LISTING_TOKENS_KEY)
         dbDef.dao.removeConfig(SUPERSEDED_DEVICE_FOLDER_KEY)
+        dbDef.dao.removeConfig(OWN_PATCH_SUSPECTED_LOST_KEY)
         publishPatchGaps(dbDef.category, emptyList())
         refusedUploadPasses.reset(dbDef.category)
     }
@@ -1153,7 +1172,8 @@ class CloudSync(
                 ) + adapterConfigs)
                 // The file is the uploader's database: its listing state is not this device's. The first pass lists
                 // every folder in full.
-                for (key in listOf(LAST_SYNCHRONIZED_KEY, PATCH_WATERMARKS_KEY, PATCH_LISTING_TOKENS_KEY, PATCH_GAP_DEVICES_KEY, SUPERSEDED_DEVICE_FOLDER_KEY)) dbDef.dao.removeConfig(key)
+                for (key in listOf(LAST_SYNCHRONIZED_KEY, PATCH_WATERMARKS_KEY, PATCH_LISTING_TOKENS_KEY, PATCH_GAP_DEVICES_KEY, SUPERSEDED_DEVICE_FOLDER_KEY,
+                    OWN_PATCH_SUSPECTED_LOST_KEY)) dbDef.dao.removeConfig(key)
                 dropTriggers(dbDef)
                 createTriggers(dbDef)
                 dbDef.dao.addStatus(
@@ -1227,9 +1247,9 @@ class CloudSync(
             // The listing state too (held folders, per-folder watermarks and listing tokens, the single watermark of
             // old): it is the uploader's, never the joiner's. A version whose fetch kept LAST_SYNCHRONIZED_KEY would
             // list from the uploader's time and miss older patches.
-            conn.exec("DELETE FROM SyncConfiguration WHERE keyName IN (?, ?, ?, ?, ?, ?, ?, ?)", SYNC_DEVICE_FOLDER_NAME_KEY, SYNC_DEVICE_FOLDER_OWNER_KEY,
+            conn.exec("DELETE FROM SyncConfiguration WHERE keyName IN (?, ?, ?, ?, ?, ?, ?, ?, ?)", SYNC_DEVICE_FOLDER_NAME_KEY, SYNC_DEVICE_FOLDER_OWNER_KEY,
                 SYNC_DEVICE_FOLDER_FILE_ID_KEY, PATCH_GAP_DEVICES_KEY, PATCH_WATERMARKS_KEY, PATCH_LISTING_TOKENS_KEY,
-                LAST_SYNCHRONIZED_KEY, SUPERSEDED_DEVICE_FOLDER_KEY)
+                LAST_SYNCHRONIZED_KEY, SUPERSEDED_DEVICE_FOLDER_KEY, OWN_PATCH_SUSPECTED_LOST_KEY)
         }
     }
 
@@ -1282,7 +1302,7 @@ class CloudSync(
      *
      * **Failure** (any [Throwable] in steps 1-4, [CancelStartedSync] and cancellation included): the pristine copy is
      * swapped back in through [swapInInitialDb], and in the same reset the stored folder ids, `LAST_SYNCHRONIZED_KEY`,
-     * `LAST_PATCH_WRITTEN_KEY`, `PATCH_GAP_DEVICES_KEY`, `PATCH_WATERMARKS_KEY`, `PATCH_LISTING_TOKENS_KEY`, `SUPERSEDED_DEVICE_FOLDER_KEY` and the
+     * `LAST_PATCH_WRITTEN_KEY`, `PATCH_GAP_DEVICES_KEY`, `PATCH_WATERMARKS_KEY`, `PATCH_LISTING_TOKENS_KEY`, `SUPERSEDED_DEVICE_FOLDER_KEY`, `OWN_PATCH_SUSPECTED_LOST_KEY` and the
      * adapter's own keys (`adapter.getConfigs`) are removed, so no sync state survives and the device keeps exactly its earlier rows, change log and configuration. Category sync is switched off. The
      * device folder created on the server may remain (an empty folder, or with the secret file); it is harmless and
      * is reused or ignored by the next join. After the replace has ended the failure is reported: a newer schema
@@ -1374,7 +1394,7 @@ class CloudSync(
     /** Removes every sync key a join writes (folder ids, watermarks, the adapter's keys); exact because a join runs only when no folder is known. */
     private suspend fun removeSyncState(dbDef: SyncableDatabaseAccessor<*>) {
         for (key in listOf(SYNC_FOLDER_FILE_ID_KEY, SYNC_DEVICE_FOLDER_FILE_ID_KEY, SYNC_DEVICE_FOLDER_NAME_KEY, SYNC_DEVICE_FOLDER_OWNER_KEY, LAST_SYNCHRONIZED_KEY, LAST_PATCH_WRITTEN_KEY, PATCH_GAP_DEVICES_KEY, PATCH_WATERMARKS_KEY,
-            PATCH_LISTING_TOKENS_KEY, SUPERSEDED_DEVICE_FOLDER_KEY)) {
+            PATCH_LISTING_TOKENS_KEY, SUPERSEDED_DEVICE_FOLDER_KEY, OWN_PATCH_SUSPECTED_LOST_KEY)) {
             dbDef.dao.removeConfig(key)
         }
         adapter.getConfigs(dbDef).forEach { dbDef.dao.removeConfig(it.keyName) }

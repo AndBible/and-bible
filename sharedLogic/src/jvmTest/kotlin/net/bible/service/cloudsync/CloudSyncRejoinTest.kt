@@ -1308,6 +1308,20 @@ class CloudSyncRejoinTest {
     private suspend fun ageStatusRows(f: Fixture) =
         f.db.localDb.useWriterConnectionMarked { it.exec("UPDATE SyncStatus SET appliedDate = 1") }
 
+    /** The ids of the superseded folders still to delete. */
+    private suspend fun supersededIds(f: Fixture) =
+        f.db.dao.getString(SUPERSEDED_DEVICE_FOLDER_KEY).orEmpty().split("\n").filter { it.isNotEmpty() }.map { it.substringBefore('\t') }
+
+    /**
+     * A pass that finds own patches missing only suspects the loss (the upload waits, #4300 review A2); the grace then
+     * passes. The next pass that finds them still missing makes the folder again.
+     */
+    private suspend fun suspectLoss(f: Fixture) {
+        f.cloud.synchronize()
+        assertNotNull(f.db.dao.getString(OWN_PATCH_SUSPECTED_LOST_KEY), "the first pass only suspects the loss")
+        f.db.localDb.useWriterConnectionMarked { it.exec("UPDATE SyncConfiguration SET longValue = 1 WHERE keyName = '$OWN_PATCH_SUSPECTED_LOST_KEY'") }
+    }
+
     /**
      * What another device sees that had loaded [loaded] (per folder name): no gap in any folder now on the server, and
      * the labels of every patch it applies next.
@@ -1341,6 +1355,9 @@ class CloudSyncRejoinTest {
         ageStatusRows(f)
         f.cloud.forgetDeviceFolderChecksForTest() // a new process
         f.adapter.uploads.clear()
+        suspectLoss(f)
+        assertEquals(emptyList(), f.adapter.uploads)
+        assertEquals(oldFolder, ownFolderId(f))
 
         edit(f, "own-6")
 
@@ -1372,6 +1389,7 @@ class CloudSyncRejoinTest {
         ageStatusRows(f)
         f.cloud.forgetDeviceFolderChecksForTest()
         f.adapter.uploads.clear()
+        suspectLoss(f)
 
         f.cloud.synchronize()
 
@@ -1382,24 +1400,31 @@ class CloudSyncRejoinTest {
     }
 
     /**
-     * #4300: an upload time far ahead of this device's clock (a clock hours behind the server's) cannot be told from a
-     * lag by time: the patch counts as lost, instead of stopping the uploads until the clock catches up.
+     * #4300 review A2: one listing that misses an own patch (iCloud's container still filling, a listing that lags) is
+     * no loss, whatever the upload times say (a device clock far behind the server's made the old time check count it
+     * lost at once). The upload waits; the next pass lists the patch and goes on in the same folder.
      */
-    @Test fun missingOwnPatchFarInTheFutureCountsAsLost() = withFixture(webDav = false) { f ->
+    @Test fun aSinglePartialListingDoesNotMakeTheFolderAgain() = withFixture(webDav = false) { f ->
         createNew(f)
         (1..2).forEach { edit(f, "own-$it") }
-        val oldFolder = ownFolderId(f)
-        f.adapter.entries.removeAll { it.parentId == oldFolder && patchNumber(it.name) == 2L }
+        val folder = ownFolderId(f)
+        f.adapter.hiddenFromListings += f.adapter.entries.single { it.parentId == folder && patchNumber(it.name) == 2L }.id
         val dayAhead = System.currentTimeMillis() + 24 * 3600_000L
         f.db.localDb.useWriterConnectionMarked { it.exec("UPDATE SyncStatus SET appliedDate = $dayAhead") }
         f.cloud.forgetDeviceFolderChecksForTest()
         f.adapter.uploads.clear()
 
         edit(f, "own-3")
+        assertEquals(emptyList(), f.adapter.uploads, "the upload waits")
+        assertEquals(folder, ownFolderId(f), "no folder made again")
+        assertNotNull(f.db.dao.getString(OWN_PATCH_SUSPECTED_LOST_KEY))
 
+        f.adapter.hiddenFromListings.clear()
+        f.cloud.synchronize()
         val (_, file) = f.adapter.uploads.single()
-        assertNotEquals(oldFolder, file.parentId)
-        assertEquals(setOf("own-1", "own-2", "own-3"), labelsInPatch(f, file))
+        assertEquals(folder, file.parentId)
+        assertEquals("3.${f.db.version()}.sqlite3.gz", file.name)
+        assertNull(f.db.dao.getString(OWN_PATCH_SUSPECTED_LOST_KEY), "the suspicion is dropped")
     }
 
     /**
@@ -1458,9 +1483,10 @@ class CloudSyncRejoinTest {
         f.adapter.entries.removeAll { it.parentId == oldFolder && patchNumber(it.name) == 3L }
         ageStatusRows(f)
         f.cloud.forgetDeviceFolderChecksForTest()
+        suspectLoss(f)
         f.adapter.deleteFailure = okio.IOException("offline")
         edit(f, "own-4")
-        assertEquals(oldFolder, f.db.dao.getString(SUPERSEDED_DEVICE_FOLDER_KEY))
+        assertEquals(listOf(oldFolder), supersededIds(f))
         assertTrue(f.adapter.entries.any { it.id == oldFolder }, "sanity: the delete failed")
 
         f.cloud.synchronize() // nothing to upload
@@ -1567,7 +1593,7 @@ class CloudSyncRejoinTest {
         assertTrue(f.labels().containsAll((6..10).map { "own-$it" }), "6..10 are applied: ${f.labels()}")
         assertEquals(emptyList(), f.adapter.uploads)
 
-        ageStatusRows(f)
+        suspectLoss(f)
         f.cloud.synchronize()
         val (_, file) = f.adapter.uploads.single()
         assertEquals("1.${f.db.version()}.sqlite3.gz", file.name)
@@ -1576,5 +1602,4 @@ class CloudSyncRejoinTest {
         val (gaps, labels) = otherDeviceView(f, mapOf(oldName to 2L))
         assertEquals(emptyList(), gaps)
         assertTrue(labels.containsAll((3..10).map { "own-$it" }), "another device gets every edit: $labels")
-    }
-}
+    }}
