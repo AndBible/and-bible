@@ -133,6 +133,7 @@ class AndroidLlmStringsTest {
             "llmDefaultDocumentTitle" to R.string.llm_default_document_title,
             "llmDefaultStudypadOpened" to R.string.llm_default_studypad_opened,
             "llmDefaultTaskCompleted" to R.string.llm_default_task_completed,
+            "llmErrorEmptyResponse" to R.string.llm_error_empty_response,
             "llmErrorMaxIterations" to R.string.llm_error_max_iterations,
             "llmErrorUnknown" to R.string.llm_error_unknown,
             "llmNoDocumentCreationIntercepted" to R.string.llm_no_document_creation_intercepted,

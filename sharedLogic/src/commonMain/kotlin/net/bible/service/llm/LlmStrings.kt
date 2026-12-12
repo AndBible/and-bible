@@ -102,6 +102,7 @@ interface LlmStrings {
     val llmDefaultStudypadOpened: String
     val llmDefaultTaskCompleted: String
     fun llmErrorMaxIterations(a1: Int): String
+    val llmErrorEmptyResponse: String
     val llmErrorUnknown: String
     val llmNoDocumentCreationIntercepted: String
     val llmNoteUpdated: String

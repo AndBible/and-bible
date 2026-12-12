@@ -204,7 +204,8 @@ class AgentExecutor(
         }
     }
 
-    private suspend fun FlowCollector<AgentEvent>.runAgentLoop(
+    @VisibleForTesting
+    internal suspend fun FlowCollector<AgentEvent>.runAgentLoop(
         prompt: AgentPrompt,
         messages: MutableList<ChatMessage>,
         tools: List<ToolDefinition>,
@@ -212,13 +213,15 @@ class AgentExecutor(
         context: AgentContext,
         llmConfig: LlmModelConfig? = null,
         rawLlmLog: RawLlmLog? = null,
-        preResolved: LlmProcessingService.ResolvedProvider? = null
+        preResolved: LlmProcessingService.ResolvedProvider? = null,
+        initialPendingDocumentTitle: String? = null
     ) {
         var iteration = 0
+        var emptyReplyRetried = false
         var iterationLimit = if (maxIterations > 0) maxIterations else Int.MAX_VALUE
         var currentContext = context  // Mutable context for session permission tracking
         var totalUsage = LlmUsage()
-        var pendingDocumentTitle: String? = null
+        var pendingDocumentTitle: String? = initialPendingDocumentTitle
         val toolCallHistory = mutableListOf<ToolCallSignature>()
         val resolved = preResolved ?: LlmProcessingService.resolveFromConfig(llmConfig)
         val loopHeaders = LlmProcessingService.buildProviderExtraHeaders(resolved.providerConfig)
@@ -314,7 +317,19 @@ class AgentExecutor(
                     is ParsedResponse.TextResponse -> {
                         val normalizedContent = normalizeLlmText(parsed.content)
                         val title = pendingDocumentTitle
-                        if (prompt.isTextTransformation && currentContext.noteEditorEntityType != null && normalizedContent.isNotBlank()) {
+                        if (normalizedContent.isBlank()) {
+                            // No text and no tool call: not a valid final answer. Retry the same request once
+                            // (nothing was appended to the conversation), then report an error instead of
+                            // completing silently or creating an empty document (#4314).
+                            if (!emptyReplyRetried) {
+                                emptyReplyRetried = true
+                                Log.w(TAG, "LLM returned an empty reply at iteration $iteration; retrying once")
+                                continue
+                            }
+                            emit(AgentEvent.Error(strings.llmErrorEmptyResponse))
+                            return
+                        }
+                        if (prompt.isTextTransformation && currentContext.noteEditorEntityType != null) {
                             // Text transformation in note editor: route content back to the note
                             saveNoteContent(currentContext, normalizedContent)
                             Log.d(TAG, "Text transformation (text response) saved to note: ${currentContext.noteEditorEntityType}/${currentContext.noteEditorEntityId}")
