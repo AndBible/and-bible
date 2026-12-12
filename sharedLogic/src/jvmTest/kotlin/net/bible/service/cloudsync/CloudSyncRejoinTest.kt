@@ -141,12 +141,14 @@ class CloudSyncRejoinTest {
         }
         /** The stored bytes of the file [id]. */
         fun content(id: String): Path = checkNotNull(contents[id])
+        /** The WebDAV adapter's fail-closed refusal: a server whose every look at a path answers "there". */
+        var refuseEveryName = false
         /** Names refused by [uploadNew] because a file of that name was there. */
         val refused = mutableListOf<String>()
         override suspend fun uploadNew(name: String, file: Path, parentId: String): CloudFile {
             // WebDAV's If-None-Match: *; Google Drive has no such check (names repeat, nothing is replaced). The adapter
             // throws only for a file that is really there (WebDavCloudAdapter checks a refusal against the path).
-            if (webDav && entries.any { it.parentId == parentId && it.name == name }) {
+            if (refuseEveryName || webDav && entries.any { it.parentId == parentId && it.name == name }) {
                 refused += "${name(parentId)}/$name"
                 onRefusal?.let { onRefusal = null; it() }
                 throw CloudFileExistsException("exists: $name")
@@ -1136,6 +1138,33 @@ class CloudSyncRejoinTest {
         val keys = downloadInitial(f, f.env.tmpDir.toPath() / "initial-listing-check.sqlite3")
         assertTrue(PATCH_GAP_DEVICES_KEY !in keys, "the uploader's held folders leak in the initial file: $keys")
         assertTrue(PATCH_WATERMARKS_KEY !in keys, "the uploader's watermarks leak in the initial file: $keys")
+    }
+
+    /**
+     * Item 5: a server whose every look at a patch's path answers "there" (the WebDAV adapter's fail-closed refusal)
+     * stops this device's uploads in every pass. Silent in background passes for ever before; after
+     * [UPLOAD_REFUSED_PASSES_BEFORE_REPORT] such passes in a row it is shown once, and once more only after an upload
+     * worked in between.
+     */
+    @Test fun uploadRefusedPassAfterPassIsShownOnce() = withFixture(webDav = true) { f ->
+        createNew(f)
+        f.adapter.refuseEveryName = true
+        f.dao.insert(BookmarkEntities.Label(name = "own-1"))
+        val shown = (1..UPLOAD_REFUSED_PASSES_BEFORE_REPORT + 2).map {
+            reportedErrors { f.cloud.synchronize(allowInteraction = false) }.map { it.text }
+        }
+        val text = StubCoreStrings().syncUploadRefused(StubCoreStrings().syncCategoryContents("BOOKMARKS"))
+        assertEquals(List(UPLOAD_REFUSED_PASSES_BEFORE_REPORT - 1) { emptyList<String>() } + listOf(listOf(text)) + listOf(emptyList(), emptyList()), shown)
+
+        f.adapter.refuseEveryName = false
+        f.cloud.synchronize(allowInteraction = false)
+        assertTrue(f.adapter.uploads.isNotEmpty(), "the upload works again")
+        f.adapter.refuseEveryName = true
+        f.dao.insert(BookmarkEntities.Label(name = "own-2"))
+        val again = (1..UPLOAD_REFUSED_PASSES_BEFORE_REPORT).map {
+            reportedErrors { f.cloud.synchronize(allowInteraction = false) }.map { it.text }
+        }
+        assertEquals(listOf(text), again.flatten(), "counted again from the upload that worked")
     }
 
     /**

@@ -284,6 +284,7 @@ class KeyedStringsTest {
         assertText("syncTooOldLead", core.syncTooOldLead("x"))
         assertText("syncTooOldDetail", core.syncTooOldDetail, filled = false)
         assertText("syncPatchGap", core.syncPatchGap("x"))
+        assertText("syncUploadRefused", core.syncUploadRefused("x"))
         assertText("syncMergePatchGap", core.syncMergePatchGap("x"))
         assertText("syncMergeSkipGapLead", core.syncMergeSkipGapLead("x"))
         assertText("syncMergeSkipGapDetail", core.syncMergeSkipGapDetail, filled = false)

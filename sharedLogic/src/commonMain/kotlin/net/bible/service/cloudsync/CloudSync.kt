@@ -40,6 +40,7 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Mutex
@@ -103,6 +104,12 @@ const val PATCH_GAP_DEVICES_KEY = "patchGapDevices"
  * old, which is now only the "Last updated" time and the base of [SyncableDatabaseAccessor.hasChanges].
  */
 const val PATCH_WATERMARKS_KEY = "patchWatermarks"
+
+/**
+ * Passes in a row whose upload the server refused at every number ([CloudFileExistsException] after every attempt) before
+ * it is shown to the user, once (#4294 follow-up): a fail-closed refusal would otherwise stop the uploads silently.
+ */
+internal const val UPLOAD_REFUSED_PASSES_BEFORE_REPORT = 3
 
 /**
  * A folder's patches are listed from this much below its watermark. A patch file's time may lie below the time the pass
@@ -1109,6 +1116,16 @@ class CloudSync(
     @VisibleForTesting
     var patchListingOverlapMs = PATCH_LISTING_OVERLAP_MS
 
+    /**
+     * Passes in a row, per category, whose upload the server refused at every number. Per process: a fail-closed refusal
+     * that lasts is met again by the passes of a new process.
+     */
+    private val refusedUploadPasses = MutableStateFlow<Map<SyncableDatabaseDefinition, Int>>(emptyMap())
+
+    /** Counts a refused pass of [category]; true for the one pass that shows it ([UPLOAD_REFUSED_PASSES_BEFORE_REPORT]). */
+    private fun countRefusedUploadPass(category: SyncableDatabaseDefinition): Boolean =
+        refusedUploadPasses.updateAndGet { it + (category to (it[category] ?: 0) + 1) }[category] == UPLOAD_REFUSED_PASSES_BEFORE_REPORT
+
     /** Test seam: the clock [createAndUploadNewPatch] reads its watermark time from; null is the system clock. */
     @VisibleForTesting
     var patchClockForTest: (() -> Long)? = null
@@ -1496,6 +1513,12 @@ class CloudSync(
                     // ends the pass, as the download would fail the same way.
                     try {
                         createAndUploadNewPatch(dbDef)
+                        refusedUploadPasses.update { it - category }
+                    } catch (e: CloudFileExistsException) {
+                        logSyncFailure(dbDef, "upload", e, "every patch number refused")
+                        if (countRefusedUploadPass(category)) {
+                            run.report(strings.syncUploadRefused(strings.syncCategoryContents(category.name)), background = background, cause = e)
+                        } else reportTransportFailure(e)
                     } catch (e: IOException) {
                         logSyncFailure(dbDef, "upload", e, "probably network down")
                         reportTransportFailure(e)
