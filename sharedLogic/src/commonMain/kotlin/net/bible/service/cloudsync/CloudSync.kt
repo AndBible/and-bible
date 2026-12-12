@@ -156,6 +156,12 @@ class CancelStartedSync: Exception()
  */
 class MissingSyncFolderIds(category: String): Exception("Sync folder ids missing for $category")
 
+/**
+ * The cloud folder a join fetches from has no initial file (another device's "Copy to cloud" that has not finished, or
+ * was cut off). A failed join like a network failure: nothing is recorded, the next pass looks again.
+ */
+class MissingInitialFile(category: String): IOException("The cloud folder of $category has no initial file")
+
 class CloudSync(
     private val dialogs: AppDialogController,
     private val strings: CoreStrings,
@@ -774,6 +780,22 @@ class CloudSync(
         return id
     }
 
+    /** A device folder a join made in the cloud, recorded ([configs]) only once the join has its data. */
+    private inner class JoinDeviceFolder(val id: String, val name: String) {
+        fun configs() = listOf(
+            SyncConfiguration(SYNC_DEVICE_FOLDER_NAME_KEY, stringValue = name),
+            SyncConfiguration(SYNC_DEVICE_FOLDER_OWNER_KEY, stringValue = syncDeviceName),
+            SyncConfiguration(SYNC_DEVICE_FOLDER_FILE_ID_KEY, stringValue = id),
+        )
+    }
+
+    /** Makes a join's device folder in the sync folder [syncFolderId] without recording it (see [JoinDeviceFolder]). */
+    private suspend fun createJoinDeviceFolder(dbDef: SyncableDatabaseAccessor<*>, syncFolderId: String?): JoinDeviceFolder {
+        val name = newJoinDeviceFolderName()
+        Log.i(TAG, "Creating new device sync folder ${syncFolderName(dbDef.categoryName)}/$name")
+        return JoinDeviceFolder(adapter.createNewFolder(name = name, parentId = syncFolderId).id, name)
+    }
+
     /**
      * A device folder name for a new join: [syncDeviceName] with a random suffix (#4298). [syncDeviceName] is stable
      * across sign-out and reinstall, so a device that joined again used to find its earlier folder, with its earlier
@@ -849,7 +871,14 @@ class CloudSync(
         }
         if (!listCloud) return probe(JoinState.NeedsCreate, dropStaleState, cloudListed = false)
         val cloudFolder = adapter.listFiles(name = syncFolderName(dbDef.categoryName)).firstOrNull()
-        return probe(if (cloudFolder != null) JoinState.NeedsDecision(cloudFolder.id) else JoinState.NeedsCreate, dropStaleState)
+            ?: return probe(JoinState.NeedsCreate, dropStaleState)
+        if (adapter.listFiles(parentsIds = listOf(cloudFolder.id), name = INITIAL_BACKUP_FILENAME).isEmpty()) {
+            // This device's own "Copy to cloud", cut off before its initial file was in place (its device folder is
+            // recorded only after the upload): asked again, and Copy to cloud finishes it. Anyone else's: not ready yet.
+            val ownUnfinishedCreate = syncFolderId == cloudFolder.id && dbDef.dao.getString(SYNC_DEVICE_FOLDER_FILE_ID_KEY) == null
+            if (!ownUnfinishedCreate) return probe(JoinState.CloudIncomplete(cloudFolder.id), dropStaleState)
+        }
+        return probe(JoinState.NeedsDecision(cloudFolder.id), dropStaleState)
     }
 
     /** Applies the probe's clean-ups (namespace reset, stale-state removal), the only writes before the join acts. */
@@ -865,6 +894,7 @@ class CloudSync(
         var operation: InitialOperation? = null
         when (probe.state) {
             JoinState.Ready, JoinState.NeedsRecovery -> {}
+            is JoinState.CloudIncomplete -> throw CancelStartedSync()
             JoinState.NeedsCreate, is JoinState.NeedsDecision -> {
                 // An OS refresh must not decide whether to fetch, create, or disable a category.
                 if (!allowInteraction) {
@@ -883,13 +913,15 @@ class CloudSync(
      * category.
      */
     internal suspend fun executeJoin(dbDef: SyncableDatabaseAccessor<*>, probe: JoinProbe, operation: InitialOperation?, backgroundErrors: Boolean) {
+        // Not ready to join: nothing is changed, the next pass looks again.
+        if (probe.state is JoinState.CloudIncomplete) throw CancelStartedSync()
         val syncFolderName = syncFolderName(dbDef.categoryName)
         applyProbeCleanups(dbDef, probe)
         var initialOperation: InitialOperation? = null
         var syncFolderId: String? = null
         var preliminarySyncFolderId: String? = null
         when (val state = probe.state) {
-            JoinState.Ready -> {}
+            JoinState.Ready, is JoinState.CloudIncomplete -> {}
             JoinState.NeedsRecovery -> recoverInterruptedMerge(dbDef, background = backgroundErrors)
             JoinState.NeedsCreate -> initialOperation = InitialOperation.CREATE_NEW
             is JoinState.NeedsDecision -> {
@@ -922,19 +954,21 @@ class CloudSync(
             }
         }
 
-        suspend fun createNewDeviceSyncFolder() {
-            createOwnDeviceFolder(dbDef, syncFolderId)
-        }
+        // The device folder is made now but recorded only once the join has its data (a fetch's swap, a create's
+        // upload): a device folder id makes the join look complete ([probeJoin]). A join cut off before that (a network
+        // failure, a cancelled pass) looks unjoined and is asked again; recorded early, it looked Ready, never fetched
+        // the cloud's data and uploaded its whole local log into the new cloud.
+        suspend fun createNewDeviceSyncFolder() = createJoinDeviceFolder(dbDef, syncFolderId)
 
         when(initialOperation) {
             InitialOperation.CREATE_NEW -> {
                 createNewSyncFolder()
-                createNewDeviceSyncFolder()
-                createAndUploadInitial(dbDef)
+                val deviceFolder = createNewDeviceSyncFolder()
+                createAndUploadInitial(dbDef, deviceFolder.name)
+                dbDef.dao.setConfig(deviceFolder.configs())
             }
             InitialOperation.FETCH_INITIAL -> {
-                createNewDeviceSyncFolder()
-                fetchAndRestoreInitial(dbDef)
+                fetchAndRestoreInitial(dbDef, createNewDeviceSyncFolder())
             }
             InitialOperation.MERGE -> {
                 var skip = emptyList<PatchGap>()
@@ -976,7 +1010,8 @@ class CloudSync(
 
     @VisibleForTesting internal suspend fun uploadInitialForTest(dbDef: SyncableDatabaseAccessor<*>) = createAndUploadInitial(dbDef)
 
-    private suspend fun createAndUploadInitial(dbDef: SyncableDatabaseAccessor<*>) {
+    /** Uploads this database as the cloud's initial file; its status row goes under [deviceFolderName] (default: the stored one). */
+    private suspend fun createAndUploadInitial(dbDef: SyncableDatabaseAccessor<*>, deviceFolderName: String? = null) {
         dbDef.dao.clearLog()
         dbDef.dao.clearSyncStatus()
         dbDef.localDb.useWriterConnectionMarked { it.exec("VACUUM;") }
@@ -1001,26 +1036,29 @@ class CloudSync(
             file = gzippedTmpFile,
             parentId = requireSyncFolderId(dbDef)
         )
-        dbDef.dao.addStatus(SyncStatus(deviceFolderName(dbDef), 0, result.size, result.createdTime))
+        dbDef.dao.addStatus(SyncStatus(deviceFolderName ?: deviceFolderName(dbDef), 0, result.size, result.createdTime))
         FileSystem.SYSTEM.delete(gzippedTmpFile)
     }
 
+    /**
+     * Downloads the cloud's initial file and swaps it in; [deviceFolder] (the join's new folder) is recorded only in the
+     * swap, so a fetch cut off before it leaves the category unjoined.
+     */
     private suspend fun fetchAndRestoreInitial(
         dbDef: SyncableDatabaseAccessor<*>,
+        deviceFolder: JoinDeviceFolder,
         replacement: AiDatabaseLifetime.Replacement? = null,
         failWithoutMessage: Boolean = false,
     ) {
         val syncFolderId = requireSyncFolderId(dbDef)
-        val deviceFolderId = requireDeviceFolderId(dbDef)
-        val deviceFolderName = deviceFolderName(dbDef)
-        val deviceFolderOwner = dbDef.dao.getString(SYNC_DEVICE_FOLDER_OWNER_KEY) ?: syncDeviceName
         val adapterConfigs = adapter.getConfigs(dbDef)
         val initialFile = adapter
             .listFiles(
-                parentsIds = listOf(requireSyncFolderId(dbDef)),
+                parentsIds = listOf(syncFolderId),
                 name = INITIAL_BACKUP_FILENAME
             )
-            .first()
+            .firstOrNull() ?: throw MissingInitialFile(dbDef.categoryName)
+        val deviceFolderName = deviceFolder.name
         val gzippedTmpFile = createTempFile(env.tmpDir.toPath(), "andbible-", ".tmp")
         adapter.download(initialFile.id, FileSystem.SYSTEM.sink(gzippedTmpFile))
         Log.i(TAG, "Downloaded initial db for ${dbDef.categoryName}, ${gzippedTmpFile.size()}")
@@ -1047,9 +1085,7 @@ class CloudSync(
                 // One write: a folder id makes the join look complete ([probeJoin]).
                 dbDef.dao.setConfig(listOf(
                     SyncConfiguration(SYNC_FOLDER_FILE_ID_KEY, stringValue = syncFolderId),
-                    SyncConfiguration(SYNC_DEVICE_FOLDER_NAME_KEY, stringValue = deviceFolderName),
-                    SyncConfiguration(SYNC_DEVICE_FOLDER_OWNER_KEY, stringValue = deviceFolderOwner),
-                    SyncConfiguration(SYNC_DEVICE_FOLDER_FILE_ID_KEY, stringValue = deviceFolderId),
+                ) + deviceFolder.configs() + listOf(
                     // 1 ms below now, as after a patch ([createAndUploadNewPatch]): an edit stamped in this very
                     // millisecond goes out with the first patch (a no-op resend at worst) instead of being skipped.
                     SyncConfiguration(LAST_PATCH_WRITTEN_KEY, longValue = patchClockNow() - 1),
@@ -1194,7 +1230,7 @@ class CloudSync(
      * exceptions propagate to [synchronize]'s own handling.
      */
     private suspend fun mergeIntoCloudFolder(
-        dbDef: SyncableDatabaseAccessor<*>, createDeviceFolder: suspend () -> Unit, backgroundErrors: Boolean, skip: List<PatchGap> = emptyList(),
+        dbDef: SyncableDatabaseAccessor<*>, createDeviceFolder: suspend () -> JoinDeviceFolder, backgroundErrors: Boolean, skip: List<PatchGap> = emptyList(),
     ): List<PatchGap>? {
         // The pristine copy is DURABLE, next to the database (the temp dir is wiped at every app start, and a process
         // death after the swap-in would otherwise lose the device's data). It is written as `.partial` and renamed
@@ -1217,8 +1253,7 @@ class CloudSync(
                     pristineReady = true
                     mergeStageHookForTest?.invoke("afterPristine")
                     prepareMergeSnapshot(dbDef, snapshot, source = original)
-                    createDeviceFolder()
-                    fetchAndRestoreInitial(dbDef, token, failWithoutMessage = true)
+                    fetchAndRestoreInitial(dbDef, createDeviceFolder(), token, failWithoutMessage = true)
                     // A patch gap fails the merge (#4294): while a gap holds, no patch is applied, so the visible state
                     // is older than the cloud's. A snapshot row older than a held edit would then win, get stamped with
                     // the merge time and be uploaded, overwriting that edit (or resurrecting its delete) everywhere.
@@ -1472,6 +1507,11 @@ class CloudSync(
                     val category = dbDef.category
                     when (probe.state) {
                         JoinState.Ready, JoinState.NeedsRecovery -> takeStoredJoin(category)
+                        is JoinState.CloudIncomplete -> {
+                            // Another device's "Copy to cloud" has not finished: nothing to join yet, nothing to ask.
+                            Log.i(TAG, "Cloud folder of ${dbDef.categoryName} has no initial file yet: not joining it in this pass")
+                            skipped += category
+                        }
                         is JoinState.NeedsDecision, JoinState.NeedsCreate -> {
                             val stored = peekStoredJoin(category)
                             if (stored != null && !probe.cloudListed) {

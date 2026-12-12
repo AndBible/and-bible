@@ -98,6 +98,8 @@ class CloudSyncTwoPhaseJoinTest {
         override suspend fun listFiles(parentsIds: List<String>?, name: String?, mimeType: String?, createdTimeAtLeast: Long?): List<CloudFile> {
             synchronized(listedNames) { listedNames += name }
             if (name != null && name.contains("-sync-")) listGate?.let { listEntered.complete(Unit); it.await() }
+            // Every cloud folder of the stub holds its initial file (a finished "Copy to cloud").
+            if (name == INITIAL_BACKUP_FILENAME && parentsIds != null) return parentsIds.map { CloudFile("initial-in-$it", name, 1L, 1L, it) }
             return if (name != null && name in cloudFolderNames) listOf(CloudFile("cloud-$name$folderIdSuffix", name, 0L, 1L, "root")) else emptyList()
         }
         override suspend fun createNewFolder(name: String, parentId: String?): CloudFile = also { createdFolders += name }.let { CloudFile("new-$name", name, 0L, 1L, parentId ?: "root") }
@@ -108,7 +110,8 @@ class CloudSyncTwoPhaseJoinTest {
             return emptyList()
         }
         val downloads = java.util.concurrent.atomic.AtomicInteger()
-        override suspend fun download(id: String, sink: Sink, onProgress: DownloadProgressListener?) { downloads.incrementAndGet(); error("unused") }
+        /** The stub holds no file contents: a download fails as a network failure would. */
+        override suspend fun download(id: String, sink: Sink, onProgress: DownloadProgressListener?) { downloads.incrementAndGet(); throw okio.IOException("the stub cloud has no contents") }
         override suspend fun upload(name: String, file: Path, parentId: String): CloudFile = CloudFile("up-$name", name, 1L, 1L, parentId)
         override suspend fun delete(id: String) { deleted += id }
         override suspend fun isSyncFolderKnown(dbDef: SyncableDatabaseAccessor<*>, name: String, id: String): Boolean {
@@ -270,8 +273,11 @@ class CloudSyncTwoPhaseJoinTest {
         f.cloud.synchronize(allowInteraction = false, askJoins = true)
         assertEquals(1, f.planRequests().size)
         assertEquals(0, joinedWhenAsked.get(), "nothing was joined before the user answered")
-        // The stub cloud has no initial file, so the fetch stops after joining with its own device folder.
-        assertEquals(1, f.adapter.createdFolders.size, "the chosen fetch then joins")
+        assertEquals(1, f.adapter.downloads.get(), "the chosen fetch then downloads the cloud's initial file")
+        // The stub's download fails: the join is cut off before the swap, so it must not look done. The next pass asks
+        // again instead of uploading the local log into the replaced cloud.
+        assertNull(f.db(c).dao.getString(SYNC_DEVICE_FOLDER_FILE_ID_KEY), "no device folder recorded before the swap")
+        assertTrue(f.cloud.probeJoin(f.db(c)).state is JoinState.NeedsDecision, "the next pass asks again")
     }
 
     @Test fun osBackgroundPassNeverJoinsAReplacedCloud() = withFixture { f ->
@@ -384,7 +390,7 @@ class CloudSyncTwoPhaseJoinTest {
         assertEquals(1, f.planRequests().size, "the stored decision needs no second dialog")
         assertTrue(f.cloud.queuedJoins.value.isEmpty(), "the pass consumed it")
         assertEquals("cloud-${f.folderName(c)}", f.db(c).dao.getString(SYNC_FOLDER_FILE_ID_KEY), "the fetch join was executed")
-        assertTrue(synchronized(f.adapter.listedNames) { INITIAL_BACKUP_FILENAME in f.adapter.listedNames }, "FETCH_INITIAL looked for the initial file")
+        assertTrue((f.adapter.downloads.get() > 0), "FETCH_INITIAL looked for the initial file")
         assertTrue(f.enabled(c))
     }
 
@@ -415,7 +421,7 @@ class CloudSyncTwoPhaseJoinTest {
         f.enable(c)
         f.cloud.synchronize()
         assertEquals(3, f.planRequests().size, "the pass asks again instead of running the old FETCH")
-        assertFalse(synchronized(f.adapter.listedNames) { INITIAL_BACKUP_FILENAME in f.adapter.listedNames })
+        assertFalse((f.adapter.downloads.get() > 0))
         assertNull(f.db(c).dao.getString(SYNC_FOLDER_FILE_ID_KEY))
     }
 
@@ -446,12 +452,12 @@ class CloudSyncTwoPhaseJoinTest {
         gate.complete(Unit)
         withContext(D.Default) { withTimeout(30_000) { pass.await() } }
         assertEquals(setOf(c), f.cloud.queuedJoins.value, "the placeholder probe left the decision queued")
-        assertFalse(synchronized(f.adapter.listedNames) { INITIAL_BACKUP_FILENAME in f.adapter.listedNames }, "nothing was created or fetched")
+        assertFalse((f.adapter.downloads.get() > 0), "nothing was created or fetched")
         assertTrue(f.enabled(c))
         // The next pass that lists the cloud runs the confirmed FETCH.
         f.cloud.synchronize()
         assertTrue(f.cloud.queuedJoins.value.isEmpty())
-        assertTrue(synchronized(f.adapter.listedNames) { INITIAL_BACKUP_FILENAME in f.adapter.listedNames })
+        assertTrue((f.adapter.downloads.get() > 0))
     }
 
     @Test fun planJoinsEnableMarksAwaitingBeforeEnabling() = withFixture(autoAnswer = false) { f ->
@@ -499,7 +505,7 @@ class CloudSyncTwoPhaseJoinTest {
         f.answer = { r -> a.setSyncEnabled(f.settings, false); AppDialogResult.SyncJoinChoices(r.rows.associate { it.key to "disable" }) }
         f.cloud.synchronize()
         assertNull(f.db(a).dao.getString(SYNC_FOLDER_FILE_ID_KEY), "the stale FETCH did not run")
-        assertFalse(synchronized(f.adapter.listedNames) { INITIAL_BACKUP_FILENAME in f.adapter.listedNames })
+        assertFalse((f.adapter.downloads.get() > 0))
         assertFalse(f.enabled(a))
         assertTrue(f.cloud.queuedJoins.value.isEmpty())
     }
@@ -512,7 +518,7 @@ class CloudSyncTwoPhaseJoinTest {
         f.answer = { r -> f.cloud.dropStoredJoin(a); AppDialogResult.SyncJoinChoices(r.rows.associate { it.key to "disable" }) }
         f.cloud.synchronize()
         assertNull(f.db(a).dao.getString(SYNC_FOLDER_FILE_ID_KEY), "a decision that is gone is not executed from the stale peek")
-        assertFalse(synchronized(f.adapter.listedNames) { INITIAL_BACKUP_FILENAME in f.adapter.listedNames })
+        assertFalse((f.adapter.downloads.get() > 0))
     }
 
     @Test fun createDecisionIsNotReusedWhenACloudFolderAppearsMeanwhile() = withFixture { f ->
@@ -552,7 +558,7 @@ class CloudSyncTwoPhaseJoinTest {
         f.cloud.synchronize()
         assertEquals(2, f.planRequests().size, "asked again about the new folder")
         assertNull(f.db(c).dao.getString(SYNC_FOLDER_FILE_ID_KEY))
-        assertFalse(synchronized(f.adapter.listedNames) { INITIAL_BACKUP_FILENAME in f.adapter.listedNames })
+        assertFalse((f.adapter.downloads.get() > 0))
     }
 
     @Test fun storedCreateDecisionIsExecutedByNextPass() = withFixture { f ->
@@ -601,7 +607,7 @@ class CloudSyncTwoPhaseJoinTest {
         f.cloud.synchronize()
         // A missing folder is planned afresh (a create needs no question), never run from the fetch answer.
         assertEquals("new-${f.folderName(c)}", f.db(c).dao.getString(SYNC_FOLDER_FILE_ID_KEY), "created, not fetched")
-        assertFalse(synchronized(f.adapter.listedNames) { INITIAL_BACKUP_FILENAME in f.adapter.listedNames }, "no fetch ran")
+        assertFalse((f.adapter.downloads.get() > 0), "no fetch ran")
     }
 
     @Test fun dropStoredJoinIfSameLeavesAReplacementDecision() = withFixture { f ->

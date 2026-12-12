@@ -64,6 +64,7 @@ class CloudSyncJoinProbeTest {
 
     private class Adapter : CloudAdapter {
         var cloudFolders: List<CloudFile> = emptyList()
+        val withoutInitial = mutableSetOf<String>()
         var folderKnown = true
         var writes = 0
         var listings = 0
@@ -72,6 +73,9 @@ class CloudSyncJoinProbeTest {
         override suspend fun signOut() {}
         override suspend fun listFiles(parentsIds: List<String>?, name: String?, mimeType: String?, createdTimeAtLeast: Long?): List<CloudFile> {
             listings++
+            // Every cloud folder holds its initial file unless listed in [withoutInitial].
+            if (name == INITIAL_BACKUP_FILENAME && parentsIds != null)
+                return parentsIds.filter { it !in withoutInitial }.map { CloudFile("initial-in-$it", name, 1L, 1L, it) }
             return cloudFolders.filter { name == null || it.name == name }
         }
         override suspend fun createNewFolder(name: String, parentId: String?): CloudFile { writes++; error("probe must not write") }

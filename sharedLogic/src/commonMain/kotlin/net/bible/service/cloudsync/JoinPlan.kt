@@ -10,6 +10,11 @@ sealed interface JoinState {
     data object NeedsCreate : JoinState
     /** A cloud folder exists but this device has not joined it: the user decides (fetch, merge or create anew). */
     data class NeedsDecision(val preliminaryFolderId: String) : JoinState
+    /**
+     * A cloud folder without its initial file: another device's "Copy to cloud" that has not finished (or was cut off).
+     * Not ready to join: the pass leaves the category as it is, asks nothing, and the next pass looks again.
+     */
+    data class CloudIncomplete(val folderId: String) : JoinState
 }
 
 /**
