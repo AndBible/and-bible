@@ -2,13 +2,10 @@ package net.bible.service.cloudsync.ios
 
 import kotlinx.cinterop.ExperimentalForeignApi
 import net.bible.android.control.backup.BackupHost
-import net.bible.service.cloudsync.BackgroundSyncPolicy
+import net.bible.service.cloudsync.automaticSyncPolicy
 import net.bible.service.cloudsync.CloudAdapterFactory
 import net.bible.service.cloudsync.CloudSync
-import net.bible.service.cloudsync.SyncableDatabaseDefinition
-import net.bible.service.cloudsync.isAvailable
 import net.bible.service.cloudsync.CloudSyncProvider
-import net.bible.service.cloudsync.DEFAULT_CLOUD_SYNC_INTERVAL_SECONDS
 import net.bible.service.cloudsync.DocumentSyncProvider
 import net.bible.service.cloudsync.SyncSettingsPlatform
 import net.bible.service.cloudsync.NetworkRestoreEdge
@@ -17,7 +14,6 @@ import net.bible.service.cloudsync.SyncTriggerDriver
 import org.koin.core.scope.Scope
 import net.bible.service.cloudsync.runDatabaseSyncJob
 import net.bible.service.cloudsync.webdav.WebDavMessage
-import net.bible.service.db.DatabaseContainer
 import net.bible.sharedcore.cloud.DocumentSyncStarter
 import net.bible.sharedcore.platform.AppCoroutineScope
 import net.bible.sharedcore.platform.AppEnvironment
@@ -155,32 +151,12 @@ fun buildIosSyncBindings(
     single { IosSyncTriggers(get(), get()) }
 }
 
-/**
- * The sync policy of every iOS pass (the BGTask refresh and the [SyncTriggerDriver]). Every pass is non-interactive
- * (errors stay quiet), but one made while the app is in the foreground asks the join plan when a category needs a
- * decision, for example a cloud another device replaced (#4075, as Android's foreground passes do). The BGTask refresh
- * and the leave pass never ask: such a category waits, its local data untouched.
- */
-private fun Scope.iosSyncPolicy() = BackgroundSyncPolicy(
-    syncEnabled = {
-        get<CloudAdapterFactory>().isAvailable(get<AppSettings>()) &&
-            SyncableDatabaseDefinition.ALL.any { it.isSyncEnabled(get<AppSettings>()) }
-    },
-    replacing = { DatabaseContainer.replacing },
-    intervalSeconds = { get<AppSettings>().getLong("cloud_sync_interval", DEFAULT_CLOUD_SYNC_INTERVAL_SECONDS) },
-    lastSynchronizedMs = { get<AppSettings>().getLong("globalLastSynchronized", 0L) },
+/** The sync policy of every iOS pass (the BGTask refresh and the [SyncTriggerDriver]): see [automaticSyncPolicy]. */
+private fun Scope.iosSyncPolicy() = automaticSyncPolicy(
+    cloudSync = { get<CloudSync>() },
+    settings = { get<AppSettings>() },
+    adapters = { get<CloudAdapterFactory>() },
     nowMs = ::nowMs,
-    signedIn = { get<CloudSync>().signedIn },
-    signIn = { get<CloudSync>().signIn(background = true) },
-    startSync = {
-        (get<SyncScheduler>() as IosSyncScheduler).startBackgroundDatabaseSync {
-            runDatabaseSyncJob(get<CloudSync>(), get<AppSettings>(), allowInteraction = false)
-        }
-    },
-    startForegroundSync = {
-        (get<SyncScheduler>() as IosSyncScheduler).startBackgroundDatabaseSync {
-            runDatabaseSyncJob(get<CloudSync>(), get<AppSettings>(), allowInteraction = false, askJoins = true)
-        }
-    },
-    stopSync = { result -> (get<SyncScheduler>() as IosSyncScheduler).stop(result) },
+    start = { job -> (get<SyncScheduler>() as IosSyncScheduler).startBackgroundDatabaseSync(job) },
+    stop = { result -> (get<SyncScheduler>() as IosSyncScheduler).stop(result) },
 )

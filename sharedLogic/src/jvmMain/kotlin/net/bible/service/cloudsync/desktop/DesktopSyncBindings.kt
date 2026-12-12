@@ -17,7 +17,7 @@
 package net.bible.service.cloudsync.desktop
 
 import net.bible.android.control.backup.BackupHost
-import net.bible.service.cloudsync.BackgroundSyncPolicy
+import net.bible.service.cloudsync.automaticSyncPolicy
 import net.bible.service.cloudsync.CloudAdapterFactory
 import net.bible.service.cloudsync.CloudSync
 import net.bible.service.cloudsync.SyncableDatabaseDefinition
@@ -25,7 +25,6 @@ import net.bible.service.cloudsync.isAvailable
 import net.bible.service.cloudsync.CloudSyncNamespace
 import net.bible.service.cloudsync.CloudSyncProvider
 import net.bible.service.cloudsync.SyncNamespace
-import net.bible.service.cloudsync.DEFAULT_CLOUD_SYNC_INTERVAL_SECONDS
 import net.bible.service.cloudsync.DocumentSyncProvider
 import net.bible.service.cloudsync.SyncSettingsPlatform
 import io.ktor.client.HttpClient
@@ -228,24 +227,14 @@ fun desktopSyncModule(
         fun syncEnabled() = get<CloudAdapterFactory>().isAvailable(get<AppSettings>()) &&
             SyncableDatabaseDefinition.ALL.any { it.isSyncEnabled(get<AppSettings>()) }
         DesktopSyncDriver(
-            policy = BackgroundSyncPolicy(
-                syncEnabled = ::syncEnabled,
-                replacing = { DatabaseContainer.replacing },
-                intervalSeconds = { get<AppSettings>().getLong("cloud_sync_interval", DEFAULT_CLOUD_SYNC_INTERVAL_SECONDS) },
-                lastSynchronizedMs = { get<AppSettings>().getLong("globalLastSynchronized", 0L) },
+            // Every pass is non-interactive; one while the window is open asks the join plan (#4075).
+            policy = automaticSyncPolicy(
+                cloudSync = { get<CloudSync>() },
+                settings = { get<AppSettings>() },
+                adapters = { get<CloudAdapterFactory>() },
                 nowMs = System::currentTimeMillis,
-                signedIn = { get<CloudSync>().signedIn },
-                signIn = { get<CloudSync>().signIn(background = true) },
-                startSync = {
-                    scheduler.startBackgroundDatabaseSync { runDatabaseSyncJob(get<CloudSync>(), get<AppSettings>(), allowInteraction = false) }
-                },
-                // A pass while the window is open asks the join plan, e.g. for a cloud another device replaced (#4075).
-                startForegroundSync = {
-                    scheduler.startBackgroundDatabaseSync {
-                        runDatabaseSyncJob(get<CloudSync>(), get<AppSettings>(), allowInteraction = false, askJoins = true)
-                    }
-                },
-                stopSync = { result -> scheduler.stop(result) },
+                start = { job -> scheduler.startBackgroundDatabaseSync(job) },
+                stop = { result -> scheduler.stop(result) },
             ),
             closePass = { onVisibleWork ->
                 runClosePass(

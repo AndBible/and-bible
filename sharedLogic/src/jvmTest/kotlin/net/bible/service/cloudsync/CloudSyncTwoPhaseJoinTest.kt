@@ -280,6 +280,54 @@ class CloudSyncTwoPhaseJoinTest {
         assertTrue(f.cloud.probeJoin(f.db(c)).state is JoinState.NeedsDecision, "the next pass asks again")
     }
 
+    /** The policy every iOS and desktop pass is built from ([automaticSyncPolicy]), on this fixture's cloud. */
+    private fun automaticPolicy(f: Fixture): BackgroundSyncPolicy {
+        f.settings.setString("sync_adapter", "test")
+        val adapters = object : CloudAdapterFactory {
+            override val available = listOf("test")
+            override fun displayName(id: String) = id
+            override fun create(id: String): CloudAdapter = f.adapter
+        }
+        return automaticSyncPolicy(
+            cloudSync = { f.cloud }, settings = { f.settings }, adapters = { adapters }, nowMs = { 0L },
+            start = { job -> f.scope.async { job() } }, stop = { it.cancel() },
+        )
+    }
+
+    @Test fun automaticPolicyAsksTheJoinPlanOnlyInAForegroundPass() = withFixture { f ->
+        val c = SyncableDatabaseDefinition.WORKSPACES
+        replacedCloud(f, c)
+        val policy = automaticPolicy(f)
+        policy.runOnce(force = true, foreground = false)
+        assertEquals(0, f.planRequests().size, "a pass in the background (the iOS BGTask, the leave pass) never asks")
+        assertTrue(f.enabled(c), "and leaves the category waiting")
+        all(f, "disable")
+        policy.runOnce(force = true, foreground = true)
+        assertEquals(1, f.planRequests().size, "a pass while the app is in the foreground asks")
+        assertFalse(f.enabled(c), "and acts on the answer")
+    }
+
+    /**
+     * The pass is cancelled while its plan dialog waits (the UIKit allowance expires, the desktop window closes): nothing
+     * was decided, so the categories stay enabled and untouched, and the dialog is withdrawn. The next pass asks again.
+     */
+    @Test fun passCancelledWhileThePlanWaitsLeavesTheCategoriesUntouched() = withFixture(autoAnswer = false) { f ->
+        replacedCloud(f, *three)
+        val pass = f.scope.async { f.cloud.synchronize(allowInteraction = false, askJoins = true) }
+        f.awaitPending()
+        pass.cancel()
+        withContext(D.Default) { withTimeout(30_000) { pass.join() } }
+        assertNull(f.dialogs.pending.value, "the plan dialog is withdrawn")
+        three.forEach {
+            assertTrue(f.enabled(it), "$it stays enabled")
+            assertEquals("sync-${it.name}", f.db(it).dao.getString(SYNC_FOLDER_FILE_ID_KEY), "$it keeps its sync state")
+            assertEquals("device-${it.name}", f.db(it).dao.getString(SYNC_DEVICE_FOLDER_FILE_ID_KEY))
+        }
+        assertTrue(f.adapter.createdFolders.isEmpty(), "nothing joined")
+        assertTrue(f.adapter.deleted.isEmpty(), "nothing deleted")
+        assertEquals(0, f.adapter.downloads.get(), "nothing fetched")
+    }
+
     @Test fun osBackgroundPassNeverJoinsAReplacedCloud() = withFixture { f ->
         replacedCloud(f, *three)
         f.cloud.synchronize(allowInteraction = false)

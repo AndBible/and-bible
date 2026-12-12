@@ -190,9 +190,10 @@ class MergeJoinFlowTest {
      */
     private suspend fun kotlinx.coroutines.test.TestScope.syncAnswering(
         choice: String,
+        pass: suspend () -> Boolean = { cloud.synchronize() },
         answer: (AppDialogRequest) -> AppDialogResult = { AppDialogResult.Ok },
     ) {
-        val run = async(Dispatchers.IO) { cloud.synchronize() }
+        val run = async(Dispatchers.IO) { pass() }
         val deadline = System.currentTimeMillis() + 60_000
         while (!run.isCompleted) {
             advanceUntilIdle()
@@ -266,7 +267,7 @@ class MergeJoinFlowTest {
     ): List<net.bible.android.control.event.UserMessage.ErrorNotification> {
         val messages = java.util.concurrent.CopyOnWriteArrayList<net.bible.android.control.event.UserMessage>()
         val subscription = net.bible.android.control.event.UserMessages.messages.subscribe { messages.add(it) }
-        try { syncAnswering(choice, answer) } finally { subscription.cancel() }
+        try { syncAnswering(choice, answer = answer) } finally { subscription.cancel() }
         return messages.filterIsInstance<net.bible.android.control.event.UserMessage.ErrorNotification>()
     }
 
@@ -313,6 +314,29 @@ class MergeJoinFlowTest {
         val bPatches = bFolders.flatMap { f -> adapterA.listFiles(parentsIds = listOf(f.id)).filter { it.name.endsWith(".sqlite3.gz") } }
         assertEquals(emptyList<String>(), bPatches.map { it.name })
         assertEquals("t-x-from-a", a.localDb.bookmarkDao().labelById(shared.id)?.name)
+    }
+
+    /**
+     * #4075: iOS and desktop run their foreground passes without interaction (errors stay quiet) but ask the join plan.
+     * A merge the user chose in that dialog is present to answer its patch-gap question too, instead of getting a quiet
+     * background error with the category turned off.
+     */
+    @Test fun mergeChosenInAnAutomaticForegroundPassAsksTheGapQuestion() = runTest(testDispatcher, timeout = 120.seconds) {
+        val a = deviceA()
+        val shared = a.addLabel("t-x-initial")
+        val (_, adapterA) = signedInAdapters()
+        val folder = publishFromA(a, adapterA)
+        a.localDb.bookmarkDao().update(shared.copy(name = "t-x-from-a"))
+        uploadPatchFromA(a, adapterA, folder, 2)
+
+        val strings = net.bible.test.testCoreStrings()
+        val question = strings.syncMergeSkipGapLead(strings.syncCategoryContents(category.name))
+        syncAnswering(choice = "merge", pass = { cloud.synchronize(allowInteraction = false, askJoins = true) }) { r ->
+            if (r is AppDialogRequest.Confirm && r.message == question) AppDialogResult.Cancel else AppDialogResult.Ok
+        }
+
+        assertTrue("the join plan was asked: $seenDialogs", seenDialogs.any { it is AppDialogRequest.SyncJoinPlan })
+        assertTrue("the skip-and-merge question was asked: $seenDialogs", seenDialogs.any { it is AppDialogRequest.Confirm && it.message == question })
     }
 
     /**
