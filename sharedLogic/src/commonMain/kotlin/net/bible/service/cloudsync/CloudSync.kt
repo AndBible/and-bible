@@ -998,10 +998,19 @@ class CloudSync(
                         reportSyncError(strings.syncMergePatchGap(contents), background = true, PatchGapDuringMerge(gaps), showReportButton = false)
                         throw CancelStartedSync()
                     }
-                    val answer = dialogs.await(AppDialogRequest.Confirm(
-                        title = null, message = strings.syncMergeSkipGapLead(contents), detail = strings.syncMergeSkipGapDetail,
-                        confirmText = strings.syncMergeSkipGap, dismissText = strings.cancel, destructive = true,
-                    ))
+                    val answer = try {
+                        dialogs.await(AppDialogRequest.Confirm(
+                            title = null, message = strings.syncMergeSkipGapLead(contents), detail = strings.syncMergeSkipGapDetail,
+                            confirmText = strings.syncMergeSkipGap, dismissText = strings.cancel, destructive = true,
+                        ))
+                    } catch (e: CancellationException) {
+                        // The pass ended before the answer (the user left the iOS app, the desktop window closed): the merge
+                        // is undone and the category is off, so say so in the background rather than silently. Directly,
+                        // not through the cancelled pass's run.
+                        UserMessages.errorNotification(strings.syncMergePatchGap(contents), showReportButton = false, background = true,
+                            kind = ActivityKind.SYNC, cause = PatchGapDuringMerge(gaps))
+                        throw e
+                    }
                     if (answer != AppDialogResult.Ok) throw CancelStartedSync()
                     // The user skips these gaps (only these: a gap found meanwhile undoes the merge again) and merges:
                     // join the folder again as the decision did.

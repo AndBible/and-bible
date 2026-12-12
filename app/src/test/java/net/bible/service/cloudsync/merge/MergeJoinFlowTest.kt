@@ -340,6 +340,47 @@ class MergeJoinFlowTest {
     }
 
     /**
+     * #4075 review: the user leaves the iOS app while the merge's patch-gap question waits; the pass is cancelled. The
+     * merge is undone and the category is off, so that is reported in the background instead of happening silently.
+     */
+    @Test fun leavingDuringTheGapQuestionReportsItInTheBackground() = runTest(testDispatcher, timeout = 120.seconds) {
+        val a = deviceA()
+        val shared = a.addLabel("t-x-initial")
+        val (_, adapterA) = signedInAdapters()
+        val folder = publishFromA(a, adapterA)
+        a.localDb.bookmarkDao().update(shared.copy(name = "t-x-from-a"))
+        uploadPatchFromA(a, adapterA, folder, 2)
+        val strings = net.bible.test.testCoreStrings()
+        val contents = strings.syncCategoryContents(category.name)
+        val question = strings.syncMergeSkipGapLead(contents)
+
+        val messages = java.util.concurrent.CopyOnWriteArrayList<net.bible.android.control.event.UserMessage>()
+        val subscription = net.bible.android.control.event.UserMessages.messages.subscribe { messages.add(it) }
+        try {
+            val run = async(Dispatchers.IO) { cloud.synchronize(allowInteraction = false, askJoins = true) }
+            val deadline = System.currentTimeMillis() + 60_000
+            while (!run.isCompleted) {
+                advanceUntilIdle()
+                dialogs.pending.value?.let { shown ->
+                    seenDialogs += shown.request
+                    val r = shown.request
+                    if (r is AppDialogRequest.SyncJoinPlan) dialogs.respond(shown.id, answerJoinPlan(r, "merge"))
+                    else if (r is AppDialogRequest.Confirm && r.message == question) run.cancel() // the user left the app
+                    else dialogs.respond(shown.id, AppDialogResult.Ok)
+                }
+                check(System.currentTimeMillis() < deadline) { "sync did not finish; dialogs seen: $seenDialogs" }
+                withContext(Dispatchers.Default) { delay(10) }
+            }
+        } finally { subscription.cancel() }
+
+        assertTrue("the question was shown: $seenDialogs", seenDialogs.any { it is AppDialogRequest.Confirm && it.message == question })
+        assertFalse("the merge was undone and the category is off", category.isSyncEnabled(settings))
+        val notices = messages.filterIsInstance<net.bible.android.control.event.UserMessage.ErrorNotification>()
+        assertEquals(listOf(strings.syncMergePatchGap(contents)), notices.map { it.text })
+        assertTrue("reported in the background", notices.single().background)
+    }
+
+    /**
      * #4294 rework: a gap that will never close must not make Merge impossible. The user confirms the skip: the merge
      * runs again without the missing patch, every later patch applies (A's patch 3 too), B's own rows are kept and
      * uploaded, and the category syncs.
