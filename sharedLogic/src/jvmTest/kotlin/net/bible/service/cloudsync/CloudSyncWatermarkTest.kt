@@ -2023,6 +2023,35 @@ class CloudSyncWatermarkTest {
     }
 
     /**
+     * #4299 follow-up review F1 (data loss), the mirror of [deviceClockCorrectionBetweenPassesDoesNotHideAWebDavPatch]:
+     * the WebDAV server's clock runs an hour ahead and is then corrected. The first patch is stamped an hour late, so a
+     * watermark kept only in the server's clock lies past the second patch, uploaded after the correction; that patch
+     * (its device's last) was hidden by the bound, and its folder was left out by its mtime. The watermark also kept in
+     * this device's clock, whose clock did not move, lists it.
+     */
+    @Test fun serverClockCorrectionBetweenPassesDoesNotHideAWebDavPatch() = withFixture { f ->
+        val version = f.db.version()
+        val server = DavServer { f.patchBytes() }
+        val t = 1_790_000_000_000L
+        var device = t
+        server.nowMs = t + 55 * 60_000L
+        server.upload("remote-device", "1.$version.sqlite3.gz")
+        server.nowMs = t + 60 * 60_000L
+        val cloud = f.onWebDav(server) { device }
+        cloud.synchronize()
+        assertEquals(1L, f.db.dao.lastPatchNum("remote-device"), "sanity: the first patch applies")
+
+        device = t + 30 * 60_000L
+        server.nowMs = device // corrected
+        server.upload("remote-device", "2.$version.sqlite3.gz")
+
+        device = t + 150 * 60_000L
+        server.nowMs = device
+        cloud.synchronize()
+        assertEquals(2L, f.db.dao.lastPatchNum("remote-device"), "requests: ${server.requests}")
+    }
+
+    /**
      * #4299 follow-up, end to end on the real WebDAV adapter: the folder token comes from the listing's PROPFIND, is stored
      * only by a pass that applied everything, round-trips through the stored format as the adapter wrote it, and then
      * leaves the quiet folder out (no request for it beyond the folder list). A new patch changes the folder: listed,
