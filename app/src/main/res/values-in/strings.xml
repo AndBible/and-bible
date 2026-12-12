@@ -1343,6 +1343,7 @@ Menu konteks Pengaturan Penanda Buku memungkinkan penanda buku untuk dikelompokk
   <string name="adapters_webdav">WebDAV</string>
   <string name="sync_server_url_hint">Alamat server Anda, mis. https://cloud.example.com (https:// ditambahkan jika Anda tidak menyertakannya)</string>
   <string name="webdav_server_url_hint">Alamat folder WebDAV, mis. https://nas.local/dav/ atau https://cloud.example.com/remote.php/dav/files/USERNAME/</string>
+  <string name="sync_server_url_missing">Alamat server belum diisi. Masukkan alamat server sinkronisasi Anda.</string>
   <string name="webdav_https_required">Sinkronisasi memerlukan alamat https:// yang aman.</string>
   <string name="sync_waiting_for_pass">Menunggu sinkronisasi saat ini selesai…</string>
   <string name="sync_pending_on">Akan diaktifkan</string>
@@ -1472,6 +1473,7 @@ Menu konteks Pengaturan Penanda Buku memungkinkan penanda buku untuk dikelompokk
   <string name="llm_parse_error_no_choices">Tidak ada pilihan dalam respons OpenAI</string>
   <string name="llm_parse_error_openai">Gagal mengurai respons OpenAI: %1$s</string>
   <string name="llm_parse_error_anthropic">Gagal mengurai respons Anthropic: %1$s</string>
+  <string name="llm_error_empty_response">Model mengembalikan respons kosong.</string>
   <string name="llm_error_unknown">Kesalahan tidak dikenal</string>
   <string name="llm_error_max_iterations">Iterasi maksimum (%1$d) tercapai tanpa penyelesaian</string>
   <string name="agent_max_iterations_title">Iterasi agen maksimum</string>

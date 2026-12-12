@@ -1345,6 +1345,7 @@ Unapotumia Google Drive, %s inapewa ufikiaji wa faili za programu tu, si faili z
   <string name="adapters_webdav">WebDAV</string>
   <string name="sync_server_url_hint">Anwani ya seva yako, mfano https://cloud.example.com (https:// huongezwa ukiiacha)</string>
   <string name="webdav_server_url_hint">Anwani ya folda ya WebDAV, k.m. https://nas.local/dav/ au https://cloud.example.com/remote.php/dav/files/USERNAME/</string>
+  <string name="sync_server_url_missing">Anwani ya seva haipo. Weka anwani ya seva yako ya kusawazisha.</string>
   <string name="webdav_https_required">Usawazishaji unahitaji anwani salama ya https://.</string>
   <string name="sync_waiting_for_pass">Inasubiri ulandanishi wa sasa ukamilike…</string>
   <string name="sync_pending_on">Itawashwa</string>
@@ -1476,6 +1477,7 @@ Usionyeshe ujumbe huu tena</string>
   <string name="llm_parse_error_no_choices">Hakuna chaguo katika jibu la OpenAI</string>
   <string name="llm_parse_error_openai">Kushindwa kusindika jibu la OpenAI: %1$s</string>
   <string name="llm_parse_error_anthropic">Kushindwa kusindika jibu la Anthropic: %1$s</string>
+  <string name="llm_error_empty_response">Modeli imerudisha jibu tupu.</string>
   <string name="llm_error_unknown">Hitilafu isiyojulikana</string>
   <string name="llm_error_max_iterations">Marudio ya juu zaidi (%1$d) yamefikiwa bila kukamilika</string>
   <string name="agent_max_iterations_title">Marudio ya juu zaidi ya wakala</string>

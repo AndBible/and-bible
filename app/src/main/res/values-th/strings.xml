@@ -1307,6 +1307,7 @@
   <string name="adapters_webdav">WebDAV</string>
   <string name="sync_server_url_hint">ที่อยู่เซิร์ฟเวอร์ของคุณ เช่น https://cloud.example.com (ระบบจะเติม https:// ให้หากคุณไม่ได้ใส่)</string>
   <string name="webdav_server_url_hint">ที่อยู่ของโฟลเดอร์ WebDAV เช่น https://nas.local/dav/ หรือ https://cloud.example.com/remote.php/dav/files/USERNAME/</string>
+  <string name="sync_server_url_missing">ไม่มีที่อยู่เซิร์ฟเวอร์ โปรดป้อนที่อยู่ของเซิร์ฟเวอร์ซิงค์ของคุณ</string>
   <string name="webdav_https_required">การซิงค์ต้องใช้ที่อยู่ https:// ที่ปลอดภัย</string>
   <string name="sync_waiting_for_pass">กำลังรอให้การซิงโครไนซ์ปัจจุบันเสร็จสิ้น…</string>
   <string name="sync_pending_on">จะถูกเปิด</string>
@@ -1436,6 +1437,7 @@
   <string name="llm_parse_error_no_choices">ไม่มีตัวเลือกในการตอบสนอง OpenAI</string>
   <string name="llm_parse_error_openai">ไม่สามารถแยกวิเคราะห์การตอบสนอง OpenAI: %1$s</string>
   <string name="llm_parse_error_anthropic">ไม่สามารถแยกวิเคราะห์การตอบสนอง Anthropic: %1$s</string>
+  <string name="llm_error_empty_response">โมเดลส่งคืนการตอบกลับที่ว่างเปล่า</string>
   <string name="llm_error_unknown">ข้อผิดพลาดที่ไม่ทราบสาเหตุ</string>
   <string name="llm_error_max_iterations">ถึงจำนวนการทำซ้ำสูงสุด (%1$d) โดยไม่เสร็จสมบูรณ์</string>
   <string name="agent_max_iterations_title">การทำซ้ำสูงสุดของ Agent</string>

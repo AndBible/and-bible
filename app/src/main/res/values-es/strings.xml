@@ -1430,6 +1430,7 @@ informe los problemas a los mantenedores de texto
   <string name="adapters_webdav">WebDAV</string>
   <string name="sync_server_url_hint">Dirección de tu servidor, p. ej. https://cloud.example.com (se añade https:// si lo omites)</string>
   <string name="webdav_server_url_hint">Dirección de la carpeta WebDAV, p. ej. https://nas.local/dav/ o https://cloud.example.com/remote.php/dav/files/USERNAME/</string>
+  <string name="sync_server_url_missing">Falta la dirección del servidor. Introduce la dirección de tu servidor de sincronización.</string>
   <string name="webdav_https_required">La sincronización requiere una dirección segura https://.</string>
   <string name="sync_waiting_for_pass">Esperando a que termine la sincronización actual…</string>
   <string name="sync_pending_on">Se activará</string>
@@ -1563,6 +1564,7 @@ informe los problemas a los mantenedores de texto
   <string name="llm_parse_error_no_choices">Sin opciones en la respuesta de OpenAI</string>
   <string name="llm_parse_error_openai">Error al analizar la respuesta de OpenAI: %1$s</string>
   <string name="llm_parse_error_anthropic">Error al analizar la respuesta de Anthropic: %1$s</string>
+  <string name="llm_error_empty_response">El modelo devolvió una respuesta vacía.</string>
   <string name="llm_error_unknown">Error desconocido</string>
   <string name="llm_error_max_iterations">Se alcanzó el máximo de iteraciones (%1$d) sin completar</string>
   <string name="agent_max_iterations_title">Máximo de iteraciones del agente</string>

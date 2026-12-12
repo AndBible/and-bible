@@ -1430,6 +1430,7 @@ http://www.heartlight.org, разрешение предоставлено
   <string name="adapters_webdav">WebDAV</string>
   <string name="sync_server_url_hint">Адрес вашего сервера, например https://cloud.example.com (https:// добавляется, если вы его опустите)</string>
   <string name="webdav_server_url_hint">Адрес папки WebDAV, например https://nas.local/dav/ или https://cloud.example.com/remote.php/dav/files/USERNAME/</string>
+  <string name="sync_server_url_missing">Не указан адрес сервера. Введите адрес вашего сервера синхронизации.</string>
   <string name="webdav_https_required">Для синхронизации требуется защищённый адрес https://.</string>
   <string name="sync_waiting_for_pass">Ожидание завершения текущей синхронизации…</string>
   <string name="sync_pending_on">Будет включено</string>
@@ -1564,6 +1565,7 @@ http://www.heartlight.org, разрешение предоставлено
   <string name="llm_parse_error_no_choices">Нет вариантов в ответе OpenAI</string>
   <string name="llm_parse_error_openai">Не удалось разобрать ответ OpenAI: %1$s</string>
   <string name="llm_parse_error_anthropic">Не удалось разобрать ответ Anthropic: %1$s</string>
+  <string name="llm_error_empty_response">Модель вернула пустой ответ.</string>
   <string name="llm_error_unknown">Неизвестная ошибка</string>
   <string name="llm_error_max_iterations">Достигнуто максимальное количество итераций (%1$d) без завершения</string>
   <string name="agent_max_iterations_title">Макс. итераций агента</string>

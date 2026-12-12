@@ -1364,6 +1364,7 @@
   <string name="adapters_webdav">WebDAV</string>
   <string name="sync_server_url_hint">כתובת השרת שלכם, למשל https://cloud.example.com (‏https:// יתווסף אם תשמיטו אותו)</string>
   <string name="webdav_server_url_hint">כתובת תיקיית ה-WebDAV, למשל https://nas.local/dav/ או https://cloud.example.com/remote.php/dav/files/USERNAME/</string>
+  <string name="sync_server_url_missing">כתובת השרת חסרה. הזינו את כתובת שרת הסנכרון שלכם.</string>
   <string name="webdav_https_required">הסנכרון דורש כתובת מאובטחת מסוג https://.</string>
   <string name="sync_waiting_for_pass">ממתין לסיום הסנכרון הנוכחי…</string>
   <string name="sync_pending_on">יופעל</string>
@@ -1498,6 +1499,7 @@
   <string name="llm_parse_error_no_choices">אין בחירות בתגובת OpenAI</string>
   <string name="llm_parse_error_openai">נכשל בניתוח תגובת OpenAI: %1$s</string>
   <string name="llm_parse_error_anthropic">נכשל בניתוח תגובת Anthropic: %1$s</string>
+  <string name="llm_error_empty_response">המודל החזיר תשובה ריקה.</string>
   <string name="llm_error_unknown">שגיאה לא ידועה</string>
   <string name="llm_error_max_iterations">הגיע למקסימום איטרציות (%1$d) ללא השלמה</string>
   <string name="agent_max_iterations_title">מקסימום איטרציות לסוכן</string>

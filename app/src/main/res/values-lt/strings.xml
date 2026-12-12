@@ -1429,6 +1429,7 @@ Paspauskite ir palaikykite klausymo mygtuką, kad greitai pasiektumėte klausymo
   <string name="adapters_webdav">WebDAV</string>
   <string name="sync_server_url_hint">Jūsų serverio adresas, pvz., https://cloud.example.com (https:// pridedama, jei jo neįvesite)</string>
   <string name="webdav_server_url_hint">WebDAV aplanko adresas, pvz., https://nas.local/dav/ arba https://cloud.example.com/remote.php/dav/files/USERNAME/</string>
+  <string name="sync_server_url_missing">Trūksta serverio adreso. Įveskite savo sinchronizavimo serverio adresą.</string>
   <string name="webdav_https_required">Sinchronizavimui reikalingas saugus https:// adresas.</string>
   <string name="sync_waiting_for_pass">Laukiama, kol baigsis dabartinė sinchronizacija…</string>
   <string name="sync_pending_on">Bus įjungta</string>
@@ -1563,6 +1564,7 @@ Paspauskite ir palaikykite klausymo mygtuką, kad greitai pasiektumėte klausymo
   <string name="llm_parse_error_no_choices">Nėra pasirinkimų OpenAI atsakyme</string>
   <string name="llm_parse_error_openai">Nepavyko analizuoti OpenAI atsakymo: %1$s</string>
   <string name="llm_parse_error_anthropic">Nepavyko analizuoti Anthropic atsakymo: %1$s</string>
+  <string name="llm_error_empty_response">Modelis grąžino tuščią atsakymą.</string>
   <string name="llm_error_unknown">Nežinoma klaida</string>
   <string name="llm_error_max_iterations">Pasiektas maksimalus iteracijų skaičius (%1$d) nebaigus</string>
   <string name="agent_max_iterations_title">Maks. agento iteracijos</string>

@@ -1,0 +1,8 @@
+AndBible 6.0: raamatuntutkimus puhelimessa, tabletissa ja tietokoneella.
+
+• Uudistettu käyttöliittymä, yhteinen kaikille alustoille
+• Synkronoi kirjanmerkit, muistiinpanot, opintoalustat ja lukusuunnitelmat laitteiden välillä
+• Haku otsikkopalkista; tulokset avautuvat tekstin päälle
+• Aloitusnäytön widgetit: päivän jae ja Puhe
+• Haettavat asetukset ja toimintaluettelo
+• Uudet opetusvideot ja käyttöopas

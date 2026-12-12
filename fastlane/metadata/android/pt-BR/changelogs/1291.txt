@@ -1,0 +1,8 @@
+AndBible 6.0: um só aplicativo de estudo bíblico para celular, tablet e computador.
+
+• Uma interface renovada, compartilhada por todas as plataformas
+• Sincronize marcadores, notas, blocos de estudo e planos de leitura entre dispositivos
+• Pesquise pela barra de título; os resultados abrem sobre o texto
+• Widgets na tela inicial: versículo diário e Escutar
+• Configurações com busca e uma lista de atividades
+• Novos vídeos tutoriais e guia do usuário

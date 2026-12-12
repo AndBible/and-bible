@@ -1310,6 +1310,7 @@
   <string name="adapters_webdav">WebDAV</string>
   <string name="sync_server_url_hint">तपाईंको सर्भरको ठेगाना, जस्तै https://cloud.example.com (छोडेमा https:// थपिन्छ)</string>
   <string name="webdav_server_url_hint">WebDAV फोल्डरको ठेगाना, जस्तै https://nas.local/dav/ वा https://cloud.example.com/remote.php/dav/files/USERNAME/</string>
+  <string name="sync_server_url_missing">सर्भरको ठेगाना छुटेको छ। आफ्नो सिंक सर्भरको ठेगाना प्रविष्ट गर्नुहोस्।</string>
   <string name="webdav_https_required">सिंकका लागि सुरक्षित https:// ठेगाना आवश्यक छ।</string>
   <string name="sync_waiting_for_pass">हालको सिंक्रोनाइजेसन सकिनुको प्रतीक्षा गर्दै…</string>
   <string name="sync_pending_on">खोलिनेछ</string>
@@ -1440,6 +1441,7 @@
   <string name="llm_parse_error_no_choices">OpenAI प्रतिक्रियामा कुनै छनोटहरू छैनन्</string>
   <string name="llm_parse_error_openai">OpenAI प्रतिक्रिया पार्स गर्न असफल भयो: %1$s</string>
   <string name="llm_parse_error_anthropic">Anthropic प्रतिक्रिया पार्स गर्न असफल भयो: %1$s</string>
+  <string name="llm_error_empty_response">मोडेलले खाली प्रतिक्रिया फर्काएको छ।</string>
   <string name="llm_error_unknown">अज्ञात त्रुटि</string>
   <string name="llm_error_max_iterations">सम्पन्न नगरी अधिकतम पुनरावृत्ति (%1$d) पुगियो</string>
   <string name="agent_max_iterations_title">अधिकतम एजेन्ट पुनरावृत्तिहरू</string>

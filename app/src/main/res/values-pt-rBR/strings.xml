@@ -1397,6 +1397,7 @@ versão do aplicativo, que sempre exibe a calculadora, mesmo se os dados do apli
   <string name="adapters_webdav">WebDAV</string>
   <string name="sync_server_url_hint">Endereço do seu servidor, por exemplo https://cloud.example.com (https:// é adicionado se você o omitir)</string>
   <string name="webdav_server_url_hint">Endereço da pasta WebDAV, por exemplo https://nas.local/dav/ ou https://cloud.example.com/remote.php/dav/files/USERNAME/</string>
+  <string name="sync_server_url_missing">O endereço do servidor está ausente. Digite o endereço do seu servidor de sincronização.</string>
   <string name="webdav_https_required">A sincronização requer um endereço seguro https://.</string>
   <string name="sync_waiting_for_pass">Aguardando a sincronização atual terminar…</string>
   <string name="sync_pending_on">Será ativado</string>
@@ -1530,6 +1531,7 @@ versão do aplicativo, que sempre exibe a calculadora, mesmo se os dados do apli
   <string name="llm_parse_error_no_choices">Nenhuma opção na resposta OpenAI</string>
   <string name="llm_parse_error_openai">Falha ao analisar resposta OpenAI: %1$s</string>
   <string name="llm_parse_error_anthropic">Falha ao analisar resposta Anthropic: %1$s</string>
+  <string name="llm_error_empty_response">O modelo retornou uma resposta vazia.</string>
   <string name="llm_error_unknown">Erro desconhecido</string>
   <string name="llm_error_max_iterations">Número máximo de iterações (%1$d) atingido sem conclusão</string>
   <string name="agent_max_iterations_title">Máximo de iterações do agente</string>

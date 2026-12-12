@@ -1313,6 +1313,7 @@
   <string name="adapters_webdav">WebDAV</string>
   <string name="sync_server_url_hint">Adreça del vostre servidor, p. ex. https://cloud.example.com (s\'afegeix https:// si l\'ometeu)</string>
   <string name="webdav_server_url_hint">Adreça de la carpeta WebDAV, p. ex. https://nas.local/dav/ o https://cloud.example.com/remote.php/dav/files/USERNAME/</string>
+  <string name="sync_server_url_missing">Falta l\'adreça del servidor. Introduïu l\'adreça del vostre servidor de sincronització.</string>
   <string name="webdav_https_required">La sincronització requereix una adreça segura https://.</string>
   <string name="sync_waiting_for_pass">S\'està esperant que acabi la sincronització actual…</string>
   <string name="sync_pending_on">S\'activarà</string>
@@ -1444,6 +1445,7 @@
   <string name="llm_parse_error_no_choices">Cap opció a la resposta d\'OpenAI</string>
   <string name="llm_parse_error_openai">Error en analitzar la resposta d\'OpenAI: %1$s</string>
   <string name="llm_parse_error_anthropic">Error en analitzar la resposta d\'Anthropic: %1$s</string>
+  <string name="llm_error_empty_response">El model ha retornat una resposta buida.</string>
   <string name="llm_error_unknown">Error desconegut</string>
   <string name="llm_error_max_iterations">S\'ha assolit el màxim d\'iteracions (%1$d) sense completar</string>
   <string name="agent_max_iterations_title">Màxim d\'iteracions de l\'agent</string>

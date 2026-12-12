@@ -1435,6 +1435,7 @@ Režim opakovania bol vypnutý, pretože
   <string name="adapters_webdav">WebDAV</string>
   <string name="sync_server_url_hint">Adresa vášho servera, napr. https://cloud.example.com (https:// sa doplní, ak ho vynecháte)</string>
   <string name="webdav_server_url_hint">Adresa priečinka WebDAV, napr. https://nas.local/dav/ alebo https://cloud.example.com/remote.php/dav/files/USERNAME/</string>
+  <string name="sync_server_url_missing">Chýba adresa servera. Zadajte adresu vášho synchronizačného servera.</string>
   <string name="webdav_https_required">Synchronizácia vyžaduje zabezpečenú adresu https://.</string>
   <string name="sync_waiting_for_pass">Čaká sa na dokončenie prebiehajúcej synchronizácie…</string>
   <string name="sync_pending_on">Zapne sa</string>
@@ -1569,6 +1570,7 @@ Režim opakovania bol vypnutý, pretože
   <string name="llm_parse_error_no_choices">V odpovedi OpenAI nie sú žiadne možnosti</string>
   <string name="llm_parse_error_openai">Nepodarilo sa analyzovať odpoveď OpenAI: %1$s</string>
   <string name="llm_parse_error_anthropic">Nepodarilo sa spracovať odpoveď Anthropic: %1$s</string>
+  <string name="llm_error_empty_response">Model vrátil prázdnu odpoveď.</string>
   <string name="llm_error_unknown">Neznáma chyba</string>
   <string name="llm_error_max_iterations">Dosiahnutý maximálny počet iterácií (%1$d) bez dokončenia</string>
   <string name="agent_max_iterations_title">Max. iterácií agenta</string>

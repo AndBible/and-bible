@@ -1401,6 +1401,7 @@ Wanneer Google Drive gebruik word, kry %s slegs toegang tot toepassinglêers, ni
   <string name="adapters_webdav">WebDAV</string>
   <string name="sync_server_url_hint">Adres van jou bediener, bv. https://cloud.example.com (https:// word bygevoeg as jy dit weglaat)</string>
   <string name="webdav_server_url_hint">Adres van die WebDAV-gids, bv. https://nas.local/dav/ of https://cloud.example.com/remote.php/dav/files/USERNAME/</string>
+  <string name="sync_server_url_missing">Die bedieneradres ontbreek. Voer die adres van jou sinkronisasiebediener in.</string>
   <string name="webdav_https_required">Sinchronisasie vereis \'n veilige https://-adres.</string>
   <string name="sync_waiting_for_pass">Wag vir die huidige sinchronisasie om klaar te maak…</string>
   <string name="sync_pending_on">Sal aangeskakel word</string>
@@ -1532,6 +1533,7 @@ Moenie hierdie boodskap weer wys nie</string>
   <string name="llm_parse_error_no_choices">Geen keuses in OpenAI-antwoord nie</string>
   <string name="llm_parse_error_openai">Kon nie OpenAI-antwoord ontleed nie: %1$s</string>
   <string name="llm_parse_error_anthropic">Kon nie Anthropic-antwoord ontleed nie: %1$s</string>
+  <string name="llm_error_empty_response">Die model het \'n leë antwoord teruggegee.</string>
   <string name="llm_error_unknown">Onbekende fout</string>
   <string name="llm_error_max_iterations">Maksimum herhalings (%1$d) bereik sonder voltooiing</string>
   <string name="agent_max_iterations_title">Maks. agent-herhalings</string>

@@ -1392,6 +1392,7 @@ Quando questa funzione è attiva, puoi mostrare diverse finestre fisse nella vis
   <string name="adapters_webdav">WebDAV</string>
   <string name="sync_server_url_hint">Indirizzo del tuo server, ad es. https://cloud.example.com (https:// viene aggiunto se lo ometti)</string>
   <string name="webdav_server_url_hint">Indirizzo della cartella WebDAV, ad es. https://nas.local/dav/ o https://cloud.example.com/remote.php/dav/files/USERNAME/</string>
+  <string name="sync_server_url_missing">Manca l\'indirizzo del server. Inserisci l\'indirizzo del tuo server di sincronizzazione.</string>
   <string name="webdav_https_required">La sincronizzazione richiede un indirizzo https:// sicuro.</string>
   <string name="sync_waiting_for_pass">In attesa che la sincronizzazione in corso termini…</string>
   <string name="sync_pending_on">Verrà attivata</string>
@@ -1525,6 +1526,7 @@ Quando questa funzione è attiva, puoi mostrare diverse finestre fisse nella vis
   <string name="llm_parse_error_no_choices">Nessuna scelta nella risposta OpenAI</string>
   <string name="llm_parse_error_openai">Impossibile analizzare la risposta OpenAI: %1$s</string>
   <string name="llm_parse_error_anthropic">Impossibile analizzare la risposta Anthropic: %1$s</string>
+  <string name="llm_error_empty_response">Il modello ha restituito una risposta vuota.</string>
   <string name="llm_error_unknown">Errore sconosciuto</string>
   <string name="llm_error_max_iterations">Numero massimo di iterazioni (%1$d) raggiunto senza completamento</string>
   <string name="agent_max_iterations_title">Numero massimo di iterazioni agente</string>

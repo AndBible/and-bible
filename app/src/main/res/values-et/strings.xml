@@ -1362,6 +1362,7 @@ Enne rakendusse sisenemist näidatakse kalkulaatori ekraani.</string>
   <string name="adapters_webdav">WebDAV</string>
   <string name="sync_server_url_hint">Sinu serveri aadress, nt https://cloud.example.com (https:// lisatakse, kui jätad selle ära)</string>
   <string name="webdav_server_url_hint">WebDAV-kausta aadress, nt https://nas.local/dav/ või https://cloud.example.com/remote.php/dav/files/USERNAME/</string>
+  <string name="sync_server_url_missing">Serveri aadress puudub. Sisesta oma sünkroonimisserveri aadress.</string>
   <string name="webdav_https_required">Sünkroonimine nõuab turvalist https:// aadressi.</string>
   <string name="sync_waiting_for_pass">Ootan praeguse sünkroonimise lõppu…</string>
   <string name="sync_pending_on">Lülitatakse sisse</string>
@@ -1494,6 +1495,7 @@ Enne rakendusse sisenemist näidatakse kalkulaatori ekraani.</string>
   <string name="llm_parse_error_no_choices">OpenAI vastuses pole valikuid</string>
   <string name="llm_parse_error_openai">OpenAI vastuse töötlemine ebaõnnestus: %1$s</string>
   <string name="llm_parse_error_anthropic">Anthropic vastuse töötlemine ebaõnnestus: %1$s</string>
+  <string name="llm_error_empty_response">Mudel tagastas tühja vastuse.</string>
   <string name="llm_error_unknown">Tundmatu viga</string>
   <string name="llm_error_max_iterations">Maksimaalne iteratsioonide arv (%1$d) saavutati lõpetamiseta</string>
   <string name="agent_max_iterations_title">Agendi maksimaalsed iteratsioonid</string>

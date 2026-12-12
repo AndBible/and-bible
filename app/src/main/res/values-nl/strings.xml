@@ -1397,6 +1397,7 @@ Hiermee is het bv mogelijk de Bijbel documenten als vastgemaakt venster te gebru
   <string name="adapters_webdav">WebDAV</string>
   <string name="sync_server_url_hint">Adres van je server, bijv. https://cloud.example.com (https:// wordt toegevoegd als je het weglaat)</string>
   <string name="webdav_server_url_hint">Adres van de WebDAV-map, bijv. https://nas.local/dav/ of https://cloud.example.com/remote.php/dav/files/USERNAME/</string>
+  <string name="sync_server_url_missing">Het serveradres ontbreekt. Voer het adres van je synchronisatieserver in.</string>
   <string name="webdav_https_required">Synchronisatie vereist een beveiligd https://-adres.</string>
   <string name="sync_waiting_for_pass">Wachten tot de huidige synchronisatie klaar is…</string>
   <string name="sync_pending_on">Wordt ingeschakeld</string>
@@ -1529,6 +1530,7 @@ Hiermee is het bv mogelijk de Bijbel documenten als vastgemaakt venster te gebru
   <string name="llm_parse_error_no_choices">Geen keuzes in OpenAI-antwoord</string>
   <string name="llm_parse_error_openai">Verwerken van OpenAI-antwoord mislukt: %1$s</string>
   <string name="llm_parse_error_anthropic">Verwerken van Anthropic-antwoord mislukt: %1$s</string>
+  <string name="llm_error_empty_response">Het model gaf een leeg antwoord terug.</string>
   <string name="llm_error_unknown">Onbekende fout</string>
   <string name="llm_error_max_iterations">Maximum aantal iteraties (%1$d) bereikt zonder voltooiing</string>
   <string name="agent_max_iterations_title">Max. agent-iteraties</string>

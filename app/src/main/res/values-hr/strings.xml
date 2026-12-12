@@ -1398,6 +1398,7 @@ Kada koristite Google Drive, %s dozvoljen je pristup samo datotekama aplikacije,
   <string name="adapters_webdav">WebDAV</string>
   <string name="sync_server_url_hint">Adresa vašeg poslužitelja, npr. https://cloud.example.com (https:// se dodaje ako ga izostavite)</string>
   <string name="webdav_server_url_hint">Adresa WebDAV mape, npr. https://nas.local/dav/ ili https://cloud.example.com/remote.php/dav/files/USERNAME/</string>
+  <string name="sync_server_url_missing">Nedostaje adresa poslužitelja. Unesite adresu vašeg poslužitelja za sinkronizaciju.</string>
   <string name="webdav_https_required">Sinkronizacija zahtijeva sigurnu https:// adresu.</string>
   <string name="sync_waiting_for_pass">Čekanje da završi trenutačna sinkronizacija…</string>
   <string name="sync_pending_on">Bit će uključeno</string>
@@ -1531,6 +1532,7 @@ Ne prikazuj ovu poruku ponovno.
   <string name="llm_parse_error_no_choices">Nema izbora u OpenAI odgovoru</string>
   <string name="llm_parse_error_openai">Neuspjelo raščlanjivanje OpenAI odgovora: %1$s</string>
   <string name="llm_parse_error_anthropic">Neuspjelo raščlanjivanje Anthropic odgovora: %1$s</string>
+  <string name="llm_error_empty_response">Model je vratio prazan odgovor.</string>
   <string name="llm_error_unknown">Nepoznata pogreška</string>
   <string name="llm_error_max_iterations">Dosegnut maksimalni broj ponavljanja (%1$d) bez dovršetka</string>
   <string name="agent_max_iterations_title">Maksimalan broj iteracija agenta</string>

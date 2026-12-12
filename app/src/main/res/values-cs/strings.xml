@@ -1433,6 +1433,7 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <string name="adapters_webdav">WebDAV</string>
   <string name="sync_server_url_hint">Adresa vašeho serveru, např. https://cloud.example.com (https:// se doplní, pokud ji vynecháte)</string>
   <string name="webdav_server_url_hint">Adresa složky WebDAV, např. https://nas.local/dav/ nebo https://cloud.example.com/remote.php/dav/files/USERNAME/</string>
+  <string name="sync_server_url_missing">Chybí adresa serveru. Zadejte adresu vašeho synchronizačního serveru.</string>
   <string name="webdav_https_required">Synchronizace vyžaduje zabezpečenou adresu https://.</string>
   <string name="sync_waiting_for_pass">Čekání na dokončení probíhající synchronizace…</string>
   <string name="sync_pending_on">Bude zapnuto</string>
@@ -1567,6 +1568,7 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <string name="llm_parse_error_no_choices">V odpovědi OpenAI nejsou žádné volby</string>
   <string name="llm_parse_error_openai">Nepodařilo se zpracovat odpověď OpenAI: %1$s</string>
   <string name="llm_parse_error_anthropic">Nepodařilo se zpracovat odpověď Anthropic: %1$s</string>
+  <string name="llm_error_empty_response">Model vrátil prázdnou odpověď.</string>
   <string name="llm_error_unknown">Neznámá chyba</string>
   <string name="llm_error_max_iterations">Bylo dosaženo maximálního počtu iterací (%1$d) bez dokončení</string>
   <string name="agent_max_iterations_title">Maximální počet iterací agenta</string>

@@ -1,30 +1,8 @@
-- Sync can hold back a device with a missing patch and offer a confirmed skip, instead of failing the whole sync. Merge and join ask the same question ([#4294](https://github.com/AndBible/and-bible/issues/4294))
-- Text settings the current window overrides now show a note, and long-pressing a badged setting offers "Use for this window too" or reset ([#4296](https://github.com/AndBible/and-bible/issues/4296))
-- Module install and download progress texts can be translated ([#4280](https://github.com/AndBible/and-bible/issues/4280))
-- Sync keeps a separate watermark per device folder, so a failed upload no longer stops the download ([#4294](https://github.com/AndBible/and-bible/issues/4294))
-- A full Nextcloud server reports a storage-full error instead of a generic one ([#4294](https://github.com/AndBible/and-bible/issues/4294))
-- A refused sync upload is reported once with its own message, not silently repeated ([#4294](https://github.com/AndBible/and-bible/issues/4294), [#4298](https://github.com/AndBible/and-bible/issues/4298))
-- A failed module reinstall keeps the old module, and failed modules are summarised once per rescan ([#4293](https://github.com/AndBible/and-bible/issues/4293))
-- Esc closes dialogs and bottom sheets on Android, including after tapping the Bible text and with held Esc ([#4202](https://github.com/AndBible/and-bible/issues/4202), [#4203](https://github.com/AndBible/and-bible/issues/4203))
-- Arrow cursor everywhere over the reading view on Mac ([#3988](https://github.com/AndBible/and-bible/issues/3988))
-- Desktop: scrollbars of side-by-side windows are draggable again, including in RTL layouts ([#4291](https://github.com/AndBible/and-bible/issues/4291))
-- Japanese Bibles are searchable again ([#4292](https://github.com/AndBible/and-bible/issues/4292))
-- Windows: MyBible, MySword, EPUB and backup book locations open correctly ([#4226](https://github.com/AndBible/and-bible/issues/4226))
-- Backup and restore skip unusable book locations instead of aborting ([#4226](https://github.com/AndBible/and-bible/issues/4226))
-- Read-only WAL-mode MyBible and MySword modules no longer vanish, and iOS and desktop read WAL modules with a pending log ([#4293](https://github.com/AndBible/and-bible/issues/4293))
-- MyBible modules with Russian numbering (e.g. NRT'23) are detected with the right Psalm numbering ([#4238](https://github.com/AndBible/and-bible/issues/4238))
-- Sync: a re-joined device no longer overwrites its old patches by restarting numbering ([#4298](https://github.com/AndBible/and-bible/issues/4298))
-- Sync: patches with out-of-order times no longer fail every pass with PatchFilesSkipped ([#4294](https://github.com/AndBible/and-bible/issues/4294))
-- Sync: Nextcloud no longer loses the newest patches in folders with more than 100 new entries ([#4294](https://github.com/AndBible/and-bible/issues/4294))
-- Sync: a deleted own device folder is created again instead of failing every pass ([#4298](https://github.com/AndBible/and-bible/issues/4298))
-
-AndBible 6.0: one Bible study app for phone, tablet and computer, now also on Windows and Linux.
+AndBible 6.0: one Bible study app for phone, tablet and computer.
 
 • A renewed interface, shared by every platform
-• Sync bookmarks, notes, StudyPads and reading plans via Google Drive, Nextcloud, WebDAV or iCloud Drive
+• Sync bookmarks, notes, StudyPads and reading plans between devices
 • Search from the title bar; results open over the text
-• Home-screen widgets: a daily verse and Speak controls
+• Home-screen widgets: daily verse and Speak
 • Searchable settings and an activity list
 • New tutorial videos and user guide
-
-Bugs or ideas: Menu → Feedback / bug report.

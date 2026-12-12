@@ -1405,6 +1405,7 @@ Google డ్రైవ్ ని ఉపయోగిస్తున్నప�
   <string name="adapters_webdav">WebDAV</string>
   <string name="sync_server_url_hint">మీ సర్వర్ చిరునామా, ఉదా. https://cloud.example.com (వదిలేస్తే https:// జోడించబడుతుంది)</string>
   <string name="webdav_server_url_hint">WebDAV ఫోల్డర్ చిరునామా, ఉదా. https://nas.local/dav/ లేదా https://cloud.example.com/remote.php/dav/files/USERNAME/</string>
+  <string name="sync_server_url_missing">సర్వర్ చిరునామా లేదు. మీ సింక్ సర్వర్ చిరునామాను నమోదు చేయండి.</string>
   <string name="webdav_https_required">సింక్ కోసం సురక్షితమైన https:// చిరునామా అవసరం.</string>
   <string name="sync_waiting_for_pass">ప్రస్తుత సమకాలీకరణ పూర్తయ్యే వరకు వేచి ఉంది…</string>
   <string name="sync_pending_on">ఆన్ చేయబడుతుంది</string>
@@ -1537,6 +1538,7 @@ Don\'t show this message again
   <string name="llm_parse_error_no_choices">OpenAI రెస్పాన్స్‌లో ఎంపికలు లేవు</string>
   <string name="llm_parse_error_openai">OpenAI రెస్పాన్స్ పార్స్ విఫలమైంది: %1$s</string>
   <string name="llm_parse_error_anthropic">Anthropic రెస్పాన్స్ పార్స్ విఫలమైంది: %1$s</string>
+  <string name="llm_error_empty_response">మోడల్ ఖాళీ ప్రతిస్పందనను ఇచ్చింది.</string>
   <string name="llm_error_unknown">తెలియని లోపం</string>
   <string name="llm_error_max_iterations">పూర్తి కాకుండా గరిష్ట ఇటరేషన్లు (%1$d) చేరుకున్నాయి</string>
   <string name="agent_max_iterations_title">గరిష్ట ఏజెంట్ ఇటరేషన్లు</string>
