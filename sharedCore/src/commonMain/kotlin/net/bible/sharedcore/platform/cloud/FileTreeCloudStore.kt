@@ -214,10 +214,22 @@ class FileTreeCloudStore(
         return describe(base, id)
     }
 
+    /**
+     * Deletes [id] and everything under it. A file listed through its `.X.icloud` placeholder (see
+     * [describePlaceholder]) is deleted by deleting the placeholder (#4300 review B-I-b): iCloud deletes the evicted
+     * file with it. Without that, such a file could never be deleted ([FileNotFoundException], read by callers as
+     * "already gone") and stayed listed.
+     */
     override suspend fun delete(id: String) {
         val base = currentRoot()
-        val path = resolve(base, id)
-        if (!fs.exists(path)) throw FileNotFoundException(id)
+        val path = resolve(base, id).let { real ->
+            if (fs.exists(real)) return@let real
+            val name = id.substringAfterLast('/')
+            val placeholder = ".$name$PLACEHOLDER_SUFFIX"
+            if (!isPlaceholderName(placeholder)) throw FileNotFoundException(id)
+            resolve(base, childId(id.substringBeforeLast('/', ""), placeholder))
+                .takeIf { fs.metadataOrNull(it)?.isDirectory == false } ?: throw FileNotFoundException(id)
+        }
         // Preflight the whole subtree: recursive deletion must not escape through a link either.
         fun checkTree(path: Path) {
             rejectSymlinks(path)
