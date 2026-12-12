@@ -20,8 +20,8 @@ package net.bible.sharedui.search
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -106,20 +106,20 @@ fun RowScope.BibleResultsActions(
     if (candidates.isNotEmpty()) {
         // The chip takes only what the Close, menu and toggle buttons leave; it never pushes them out (#4303).
         Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
-        AssistChip(
-            onClick = { chooserOpen = true },
-            label = { FittedAbbreviations(selectedAbbreviations) },
-            leadingIcon = {
-                Icon(
-                    Icons.Filled.Translate,
-                    contentDescription = null,
-                    modifier = Modifier.size(AssistChipDefaults.IconSize),
-                )
-            },
-            modifier = Modifier
-                .padding(end = 4.dp)
-                .semantics { contentDescription = strings.chooseTranslations },
-        )
+            AssistChip(
+                onClick = { chooserOpen = true },
+                label = { FittedAbbreviations(selectedAbbreviations) },
+                leadingIcon = {
+                    Icon(
+                        Icons.Filled.Translate,
+                        contentDescription = null,
+                        modifier = Modifier.size(AssistChipDefaults.IconSize),
+                    )
+                },
+                modifier = Modifier
+                    .padding(end = 4.dp)
+                    .semantics { contentDescription = strings.chooseTranslations },
+            )
         }
     }
     if (scriptureToggleVisible) {

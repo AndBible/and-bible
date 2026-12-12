@@ -167,26 +167,26 @@ fun SearchSheetContent(
         },
     ) {
         BoxWithConstraints(Modifier.fillMaxWidth()) {
-        // [actionsTakeRemainingWidth]: one of the actions is a weighted element that wants all the space the
-        // count and the buttons leave (the translation chip, #4303), so the count keeps only its own width
-        // (at most 40 %) instead of sharing the spare space with it.
-        val countMaxWidth = maxWidth * 0.4f
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                if (loading) "" else countLabel,
-                style = MaterialTheme.typography.titleSmall,
-                modifier = if (actionsTakeRemainingWidth) Modifier.widthIn(max = countMaxWidth) else Modifier.weight(1f),
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            actions()
-            IconButton(onClick = onClose) {
-                Icon(Icons.Filled.Close, contentDescription = strings.settingsEditorClose)
+            // [actionsTakeRemainingWidth]: one of the actions is a weighted element that wants all the space the
+            // count and the buttons leave (the translation chip, #4303), so the count keeps only its own width
+            // (at most 40 %) instead of sharing the spare space with it.
+            val countMaxWidth = maxWidth * 0.4f
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    if (loading) "" else countLabel,
+                    style = MaterialTheme.typography.titleSmall,
+                    modifier = if (actionsTakeRemainingWidth) Modifier.widthIn(max = countMaxWidth) else Modifier.weight(1f),
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                actions()
+                IconButton(onClick = onClose) {
+                    Icon(Icons.Filled.Close, contentDescription = strings.settingsEditorClose)
+                }
             }
-        }
         }
         if (notice != null && !loading) {
             Text(
