@@ -18,7 +18,7 @@ placeholder_subtitles: [af, ar, bg, bn, ca, cs, da, de, el, eo, es, et, fi, fil,
 playlist: null
 episodes:
   - {slug: whats-new-6-0, number: null, title: "What's new in AndBible 6.0", docs: releases/release_6_0, anchor: null, youtube: t-6xwtEcnTE, subtitles: []}
-  - {slug: tutorial-01-getting-started, number: 1, title: "Getting started: install and your first Bibles", docs: getting_started, anchor: null, youtube: q3Y9xBvHcWU, subtitles: []}
+  - {slug: tutorial-01-getting-started, number: 1, title: "Getting started: install and your first Bibles", docs: getting_started, anchor: null, youtube: TZJHpm-yGZA, subtitles: []}
   - {slug: tutorial-02-finding-your-way, number: 2, title: "Finding your way", docs: navigation, anchor: null, youtube: FESfauIvIBE, subtitles: []}
   - {slug: tutorial-03-verse-menu, number: 3, title: "The verse menu", docs: verse_action_dialog, anchor: null, youtube: bY8UqgwriT0, subtitles: []}
   - {slug: tutorial-04-strongs-dictionaries-crossrefs, number: 4, title: "Strong's numbers, dictionaries and cross-references", docs: documents, anchor: cross-references, youtube: rCDFxUC4cBM, subtitles: []}
@@ -29,7 +29,7 @@ episodes:
   - {slug: tutorial-09-labels-and-highlights, number: 9, title: "Labels and highlights", docs: labels, anchor: null, youtube: 2aZ3l7jhzRk, subtitles: []}
   - {slug: tutorial-10-notes, number: 10, title: "Notes", docs: notes, anchor: null, youtube: Y5DDgOSTu8c, subtitles: []}
   - {slug: tutorial-11-study-pads, number: 11, title: "Study pads", docs: study_pads, anchor: null, youtube: s3-h9R0K9A8, subtitles: []}
-  - {slug: tutorial-12-search-1-basics, number: 12, title: "Search, part 1: the basics", docs: search, anchor: null, youtube: vaOeTlxLHf4, subtitles: []}
+  - {slug: tutorial-12-search-1-basics, number: 12, title: "Search, part 1: the basics", docs: search, anchor: null, youtube: QM0GqrgMqC8, subtitles: []}
   - {slug: tutorial-13-search-2-advanced, number: 13, title: "Search, part 2: phrases, wildcards and AND/OR", docs: search, anchor: advanced-search, youtube: EK0qDJKwAm0, subtitles: []}
   - {slug: tutorial-14-speak, number: 14, title: "Speak: listen to the Bible", docs: speak, anchor: null, youtube: L3YK8g1XaOY, subtitles: []}
   - {slug: tutorial-15-reading-plans-and-progress, number: 15, title: "Reading plans and reading progress", docs: reading_plans, anchor: null, youtube: 4g8Didk4uBs, subtitles: []}
