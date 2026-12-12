@@ -1940,7 +1940,7 @@ class CloudSync(
             val watermark = watermarks[f.folder.id] ?: continue
             val num = patchNumber(file.name)
             if (file.parentId == ownFolder && num in ownUnrecorded) continue
-            if (file.createdTime >= watermark && num <= f.loadedCount && dbDef.dao.syncStatus(f.folder.name, num) == null) {
+            if (file.createdTime > watermark && num <= f.loadedCount && dbDef.dao.syncStatus(f.folder.name, num) == null) {
                 Log.i(TAG, "Not applying patch $num of ${f.folder.name} in ${dbDef.categoryName}: it turned up after the device's sequence went on past it (skipped)")
             }
         }

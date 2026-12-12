@@ -1614,14 +1614,13 @@ class CloudSyncWatermarkTest {
         f.cloud.patchListingOverlapMs = PATCH_LISTING_OVERLAP_MS
         val now = System.currentTimeMillis()
         val behind = now - 2 * PATCH_LISTING_OVERLAP_MS
-        f.adapter.folders += heldFolder
+        f.adapter.folders += CloudFile("other-folder", "other-device", 0L, 1L, "sync-folder")
         val version = f.db.version()
         f.adapter.files = f.remoteFiles(1L, version = version, time = { now }) +
             CloudFile("other-1", "1.$version.sqlite3.gz", 1L, behind, "other-folder")
         f.cloud.synchronize()
         assertEquals(1L, f.db.dao.lastPatchNum("other-device"), "sanity: the first patch applies")
 
-        Thread.sleep(5)
         f.adapter.files += CloudFile("other-2", "2.$version.sqlite3.gz", 1L, behind + 5_000L, "other-folder")
         f.cloud.synchronize()
         assertEquals(2L, f.db.dao.lastPatchNum("other-device"))
