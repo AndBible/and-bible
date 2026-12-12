@@ -82,6 +82,7 @@ fun SpeakSettingsContent(
             label = strings.speakSpeedTitle,
             value = playback.speedPercent,
             onValueChange = onSpeedChange,
+            step = SPEAK_SPEED_STEP_PERCENT,
             valueRange = 0f..300f,   // mirrors classic SeekBar android:max="300"
             valueLabel = "${playback.speedPercent} %",
             // The whole point of this argument: without it AbSliderRow falls back to the static
@@ -147,3 +148,6 @@ fun SpeakSettingsContent(
         )
     }
 }
+
+/** Granularity of the speak speed slider, in percent (#4312). */
+private const val SPEAK_SPEED_STEP_PERCENT = 5
