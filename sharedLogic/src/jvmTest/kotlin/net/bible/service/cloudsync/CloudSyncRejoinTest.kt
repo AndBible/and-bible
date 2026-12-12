@@ -1137,4 +1137,27 @@ class CloudSyncRejoinTest {
         assertTrue(PATCH_GAP_DEVICES_KEY !in keys, "the uploader's held folders leak in the initial file: $keys")
         assertTrue(PATCH_WATERMARKS_KEY !in keys, "the uploader's watermarks leak in the initial file: $keys")
     }
+
+    /**
+     * Item 6: `LAST_PATCH_WRITTEN_KEY` is stored one millisecond below the time taken before the patch's entries were
+     * read. An entry stamped in that same millisecond after the read (an edit during the upload) is then not left out
+     * of every patch; at most an entry is sent twice, which applies as a no-op.
+     */
+    @Test fun entryStampedInTheMillisecondOfThePatchReadIsNotLost() = withFixture(webDav = true) { f ->
+        createNew(f)
+        edit(f, "own-1")
+        f.adapter.uploads.clear()
+        val frozen = System.currentTimeMillis() + 10_000
+        f.cloud.patchClockForTest = { frozen }
+        f.adapter.duringUpload = {
+            f.dao.insert(BookmarkEntities.Label(name = "same-millisecond"))
+            f.db.localDb.useWriterConnectionMarked { it.exec("UPDATE LogEntry SET lastUpdated = $frozen WHERE rowid = (SELECT MAX(rowid) FROM LogEntry)") }
+        }
+        edit(f, "own-2")
+        f.cloud.patchClockForTest = null
+        f.cloud.synchronize()
+
+        assertEquals(2, f.adapter.uploads.size, "the entry of the read's millisecond goes with the next patch: ${f.adapter.uploads}")
+        assertTrue("same-millisecond" in labelsInPatch(f, f.adapter.uploads[1].second))
+    }
 }

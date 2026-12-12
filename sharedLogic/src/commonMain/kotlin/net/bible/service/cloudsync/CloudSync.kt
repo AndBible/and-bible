@@ -1109,6 +1109,11 @@ class CloudSync(
     @VisibleForTesting
     var patchListingOverlapMs = PATCH_LISTING_OVERLAP_MS
 
+    /** Test seam: the clock [createAndUploadNewPatch] reads its watermark time from; null is the system clock. */
+    @VisibleForTesting
+    var patchClockForTest: (() -> Long)? = null
+    private fun patchClockNow() = patchClockForTest?.invoke() ?: Clock.System.now().toEpochMilliseconds()
+
     /** Test seam: called with "afterPatches" and "afterMerge" during a merge; a throw there is a failed merge. */
     @VisibleForTesting
     var mergeStageHookForTest: (suspend (stage: String) -> Unit)? = null
@@ -1983,13 +1988,13 @@ class CloudSync(
      * behind the other writer's upload), at most [PATCH_NUMBER_ATTEMPTS] times. The adapter refuses only a name that is
      * really there: a server that mishandles the conditional upload is dealt with inside it (WebDAV, #4298 review).
      *
-     * `LAST_PATCH_WRITTEN_KEY` moves to the time taken before the patch's entries were read: an edit made while the
+     * `LAST_PATCH_WRITTEN_KEY` moves to 1 ms below the time taken before the patch's entries were read: an edit made while the
      * folder is looked up or the patch uploaded is newer, and goes with the next patch.
      */
     private suspend fun createAndUploadNewPatch(dbDef: SyncableDatabaseAccessor<*>) = withContext(Dispatchers.IO) {
         Log.i(TAG, "Uploading new patches ${dbDef.categoryName}")
         startIdAliasResendOnce(dbDef)
-        var lastWritten = Clock.System.now().toEpochMilliseconds()
+        var lastWritten = patchClockNow()
         var file = createPatchForDatabase(dbDef, env, false)?: return@withContext
         // The highest number refused, and the folder it was refused in: a folder made again starts from 1.
         var refused = 0L
@@ -2000,7 +2005,7 @@ class CloudSync(
                 if (folder.madeAgain) {
                     // The watermark is 0 now: the patch made before the folder was found gone lacks the earlier entries.
                     runCatching { FileSystem.SYSTEM.delete(file) }
-                    lastWritten = Clock.System.now().toEpochMilliseconds()
+                    lastWritten = patchClockNow()
                     file = createPatchForDatabase(dbDef, env, false) ?: return@withContext
                 }
                 val syncDeviceFolderId = folder.id
@@ -2028,7 +2033,10 @@ class CloudSync(
                 }
                 rememberDeviceFolder(syncDeviceFolderId, count)
                 Log.i(TAG, "Uploaded ${dbDef.categoryName} $fileName, ${file.size()} bytes, ${result.createdTime}")
-                dbDef.dao.setConfig(LAST_PATCH_WRITTEN_KEY, lastWritten)
+                // One millisecond below the read: an entry stamped in the read's millisecond after the read (an edit
+                // during the upload) goes with the next patch. An entry of that millisecond already in this patch is
+                // sent twice at most, which applies as a no-op.
+                dbDef.dao.setConfig(LAST_PATCH_WRITTEN_KEY, lastWritten - 1)
                 dbDef.dao.addStatus(SyncStatus(deviceFolderName, count, file.size(), result.createdTime))
                 return@withContext
             }
