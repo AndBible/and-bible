@@ -71,6 +71,15 @@ class CloudSyncWatermarkTest {
         var onList: () -> Unit = {}
         /** Each listing's folders and lower time bound (null: a full listing), in call order. */
         val listings = java.util.concurrent.CopyOnWriteArrayList<Pair<Set<String>, Long?>>()
+        /** The number of files each listing returned, in call order. */
+        val listingSizes = java.util.concurrent.CopyOnWriteArrayList<Int>()
+        /** Every [listPatchFolders] call's folders. */
+        val patchQueries = java.util.concurrent.CopyOnWriteArrayList<List<PatchFolderQuery>>()
+        /**
+         * The token each folder has now ([CloudAdapter.listPatchFolders]): a query carrying it is left out. Empty: no
+         * tokens, as Google Drive and Nextcloud.
+         */
+        val folderTokens = java.util.concurrent.ConcurrentHashMap<String, String>()
         /**
          * Like Nextcloud's SEARCH without a limit (#4294 review): a listing with a lower time bound returns only the
          * oldest [incrementalCap] matches, also from time 0. A full listing (no bound) is complete.
@@ -90,7 +99,15 @@ class CloudSyncWatermarkTest {
             // Strictly after the bound, as Nextcloud's `d:gt` and Google Drive's `createdTime >` (#4299).
             val found = snapshot.filter { (createdTimeAtLeast == null || it.createdTime > createdTimeAtLeast) && (parentsIds == null || it.parentId in parentsIds) }
             val cap = incrementalCap
-            return if (createdTimeAtLeast == null || cap == null) found else found.sortedBy { it.createdTime }.take(cap)
+            return (if (createdTimeAtLeast == null || cap == null) found else found.sortedBy { it.createdTime }.take(cap))
+                .also { listingSizes += it.size }
+        }
+        override suspend fun listPatchFolders(folders: List<PatchFolderQuery>): PatchFolderListing {
+            patchQueries += folders
+            val tokens = folderTokens.toMap()
+            val listed = folders.filter { it.unchangedToken == null || it.unchangedToken != tokens[it.folderId] }
+            return PatchFolderListing(super.listPatchFolders(listed).files,
+                folders.mapNotNull { q -> tokens[q.folderId]?.let { q.folderId to it } }.toMap())
         }
         override suspend fun getFolders(parentId: String) = folders
         override suspend fun download(id: String, sink: Sink, onProgress: DownloadProgressListener?) {
@@ -164,7 +181,6 @@ class CloudSyncWatermarkTest {
                 documents = DocumentSync(env, CloudSyncProvider { cloud }, starter, watcher, docSettings, { error("no backup") })
                 // The fixture's file times are tiny: no overlap below a folder's watermark, so a time below it is hidden.
                 cloud.patchListingOverlapMs = 0L
-                cloud.patchListingGrid = { 1L }
                 assertEquals(true, cloud.signIn())
                 return cloud
             }
@@ -1708,62 +1724,113 @@ class CloudSyncWatermarkTest {
 
         f.adapter.listings.clear()
         f.cloud.synchronize()
-        assertEquals(listOf(setOf("remote-folder") to 50L, setOf("third-folder") to null), f.adapter.listings.toList(),
+        assertEquals(setOf(setOf("remote-folder") to 50L, setOf("third-folder") to null), f.adapter.listings.toSet(),
             "afterwards incremental where a file was listed")
     }
 
     /**
-     * #4299 review F2: folders no longer share one watermark, but Drive lists many folders in one query only when they
-     * share a lower bound. Each bound is rounded down to a grid ([patchListingGridMs]), so folders with nearby watermarks are
-     * listed in one query again (rounding down only lists more).
+     * #4299 rework: each folder is listed from exactly its own watermark less the overlap (no grid: a grid made quiet
+     * folders list older files, and Nextcloud's SEARCH then fell back to a full listing). Folders with different bounds
+     * are separate listings; folders sharing one share a listing.
      */
-    @Test fun foldersWithNearbyWatermarksAreListedInOneQuery() = withFixture { f ->
+    @Test fun eachFolderIsListedFromExactlyItsOwnBound() = withFixture { f ->
         f.cloud.patchListingOverlapMs = PATCH_LISTING_OVERLAP_MS
-        f.cloud.patchListingGrid = ::patchListingGridMs
         val now = System.currentTimeMillis()
-        f.adapter.folders += CloudFile("third-folder", "third-device", 0L, 1L, "sync-folder")
-        val hour = 60 * 60_000L
-        val hourStart = now - now % hour - hour
-        // Both bounds (watermark less the overlap) lie in the same grid cell.
-        val a = hourStart + PATCH_LISTING_OVERLAP_MS + 60_000L
-        val b = hourStart + PATCH_LISTING_OVERLAP_MS + 20 * 60_000L
+        f.adapter.folders += listOf("third-folder", "fourth-folder").map { CloudFile(it, "$it-device", 0L, 1L, "sync-folder") }
+        val a = now - 60 * 60_000L + 7_001L
+        val b = now - 30 * 60_000L + 3_003L
         f.db.dao.setConfig(LAST_SYNCHRONIZED_KEY, now - 1_000L)
-        f.db.dao.setConfig(PATCH_WATERMARKS_KEY, formatPatchWatermarks(mapOf("remote-folder" to a, "third-folder" to b)))
-        f.adapter.files = f.remoteFiles(1L, version = f.db.version(), time = { hourStart + 30_000L })
+        f.db.dao.setConfig(PATCH_WATERMARKS_KEY, formatPatchWatermarks(mapOf("remote-folder" to a, "third-folder" to b, "fourth-folder" to b)))
+        f.adapter.files = emptyList()
         f.cloud.synchronize()
-        assertEquals(listOf(setOf("remote-folder", "third-folder") to hourStart), f.adapter.listings.toList())
-        assertEquals(1L, f.db.dao.lastPatchNum("remote-device"), "a patch between the grid line and the bound is listed")
+        assertEquals(setOf(
+            setOf("remote-folder") to a - PATCH_LISTING_OVERLAP_MS,
+            setOf("third-folder", "fourth-folder") to b - PATCH_LISTING_OVERLAP_MS,
+        ), f.adapter.listings.toSet())
+        assertEquals(2, f.adapter.listings.size)
     }
 
     /**
-     * #4299 review: a device gone quiet keeps the watermark of its last patch. With an hour grid alone each such folder
-     * cost a Drive query of its own on every pass; the grid coarsens with the bound's age, so ten folders quiet for
-     * 400 to 700 days share at most two.
+     * #4299 rework (Nextcloud cost): a quiet folder's listing returns only its newest patch (the one its watermark came
+     * from), not its history, so Nextcloud's SEARCH stays one small request (no fallback at 100 results). An active
+     * folder returns the new patch besides.
      */
-    @Test fun foldersOfDevicesGoneQuietShareFewQueries() = withFixture { f ->
+    @Test fun quietFolderListsOnlyItsNewestPatch() = withFixture { f ->
         f.cloud.patchListingOverlapMs = PATCH_LISTING_OVERLAP_MS
-        f.cloud.patchListingGrid = ::patchListingGridMs
         val now = System.currentTimeMillis()
-        val day = 24 * 60 * 60_000L
-        val quiet = (0 until 10).associate { i -> "quiet-$i" to now - (400 + 30 * i) * day }
-        f.adapter.folders += quiet.keys.map { CloudFile(it, "$it-device", 0L, 1L, "sync-folder") }
-        f.db.dao.setConfig(LAST_SYNCHRONIZED_KEY, now - 1_000L)
-        f.db.dao.setConfig(PATCH_WATERMARKS_KEY, formatPatchWatermarks(quiet + ("remote-folder" to now - 1_000L)))
-        f.adapter.files = emptyList()
+        val step = 20 * 60_000L
+        f.adapter.files = f.filesOf("remote-folder", 1L..150L) { now - (151 - it) * step }
+        f.db.dao.removeConfig(PATCH_WATERMARKS_KEY)
         f.cloud.synchronize()
-        assertTrue(f.adapter.listings.size <= 3, "one query for the active folder, at most two for the quiet ones: ${f.adapter.listings}")
-        assertTrue(f.adapter.listings.all { it.second != null }, "${f.adapter.listings}")
-        assertEquals(quiet.keys + "remote-folder", f.adapter.listings.flatMap { it.first }.toSet())
+        assertEquals(150L, f.db.dao.lastPatchNum("remote-device"), "sanity: listed in full once")
+
+        f.adapter.listings.clear()
+        f.adapter.listingSizes.clear()
+        f.cloud.synchronize()
+        assertEquals(1, f.adapter.listings.size, "${f.adapter.listings}")
+        assertEquals(listOf(1), f.adapter.listingSizes.toList(), "a quiet folder lists only its newest patch")
+
+        f.adapter.files += f.filesOf("remote-folder", 151L..151L) { now }
+        f.adapter.listingSizes.clear()
+        f.cloud.synchronize()
+        assertEquals(listOf(2), f.adapter.listingSizes.toList(), "an active folder lists the new patch and its newest")
+        assertEquals(151L, f.db.dao.lastPatchNum("remote-device"))
     }
 
-    /** The grid only rounds down, and coarsens with the bound's age. */
-    @Test fun listingGridCoarsensWithAge() {
-        val hour = 60 * 60_000L
-        val day = 24 * hour
-        assertEquals(hour, patchListingGridMs(0L))
-        assertEquals(hour, patchListingGridMs(day - 1))
-        assertEquals(day, patchListingGridMs(day))
-        assertEquals(30 * day, patchListingGridMs(30 * day))
-        assertEquals(365 * day, patchListingGridMs(365 * day))
+    /**
+     * #4299 rework (WebDAV cost): an adapter that can tell a folder has not changed since a listing whose patches were
+     * all applied gets that listing's token back and lists nothing there; the token survives a restart. A change (a new
+     * token) is listed and applied.
+     */
+    @Test fun unchangedFolderIsLeftOutOnceItsListingIsApplied() = withFixture { f ->
+        f.adapter.folderTokens["remote-folder"] = "v1"
+        f.cloud.synchronize()
+        assertEquals(1L, f.db.dao.lastPatchNum("remote-device"))
+        assertNull(f.adapter.patchQueries.last().single().unchangedToken, "no token stored yet")
+
+        val restarted = f.restart()
+        f.adapter.listings.clear()
+        restarted.synchronize()
+        assertEquals("v1", f.adapter.patchQueries.last().single().unchangedToken)
+        assertEquals(emptyList(), f.adapter.listings.toList(), "an unchanged folder is not listed")
+
+        f.adapter.files += f.remoteFiles(2L, version = f.db.version(), time = { 300L })
+        f.adapter.folderTokens["remote-folder"] = "v2"
+        restarted.synchronize()
+        assertEquals(2L, f.db.dao.lastPatchNum("remote-device"))
+        restarted.synchronize()
+        assertEquals("v2", f.adapter.patchQueries.last().single().unchangedToken)
+    }
+
+    /** A token is stored only by a pass that applied everything: a failed pass leaves the folder to be listed again. */
+    @Test fun folderTokenIsStoredOnlyWhenThePassAppliesEverything() = withFixture { f ->
+        f.adapter.folderTokens["remote-folder"] = "v1"
+        f.adapter.failDownload = true
+        runCatching { f.cloud.synchronize() }
+        assertNull(f.db.dao.lastPatchNum("remote-device"), "sanity: the pass failed")
+        f.adapter.failDownload = false
+        f.cloud.synchronize()
+        assertNull(f.adapter.patchQueries.last().single().unchangedToken, "nothing stored by the failed pass")
+        assertEquals(1L, f.db.dao.lastPatchNum("remote-device"))
+    }
+
+    /** A token is not passed for a folder that must be listed in full: held, or the first pass after the update. */
+    @Test fun folderTokenIsNotPassedWhenTheFolderMustBeListedInFull() = withFixture { f ->
+        f.db.dao.setConfig(PATCH_LISTING_TOKENS_KEY, "remote-folder\tv1")
+        f.adapter.folderTokens["remote-folder"] = "v1"
+        f.db.dao.setConfig(PATCH_GAP_DEVICES_KEY, "remote-device")
+        f.cloud.synchronize()
+        assertEquals(listOf(null), f.adapter.patchQueries.first().map { it.unchangedToken }, "held")
+        assertEquals(1L, f.db.dao.lastPatchNum("remote-device"))
+
+        f.db.dao.removeConfig(PATCH_WATERMARKS_KEY)
+        f.adapter.patchQueries.clear()
+        f.cloud.synchronize()
+        assertEquals(listOf(null), f.adapter.patchQueries.first().map { it.unchangedToken }, "first pass after the update")
+    }
+
+    /** #4299 rework: a stored watermark at or below 0 is not a bound (it would list from the epoch): listed in full. */
+    @Test fun nonPositiveStoredWatermarksAreIgnored() {
+        assertEquals(mapOf("a" to 5L), parsePatchWatermarks("a\t5\nb\t0\nc\t-3\nd\tx"))
     }
 }

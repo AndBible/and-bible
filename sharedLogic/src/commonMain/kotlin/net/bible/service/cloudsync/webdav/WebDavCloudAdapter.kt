@@ -7,6 +7,9 @@ import kotlinx.coroutines.withContext
 import net.bible.android.database.SyncConfiguration
 import net.bible.service.cloudsync.CloudAdapter
 import net.bible.service.cloudsync.CloudFileExistsException
+import net.bible.service.cloudsync.MAX_PARALLEL_FOLDER_LISTINGS
+import net.bible.service.cloudsync.PatchFolderListing
+import net.bible.service.cloudsync.PatchFolderQuery
 import net.bible.sharedcore.platform.cloud.CloudFile
 import net.bible.sharedcore.platform.cloud.DownloadProgressListener
 import net.bible.service.cloudsync.CloudSyncUserCancelledException
@@ -112,6 +115,39 @@ class WebDavCloudAdapter(
             .map { it.toCloudFile() }
             .toList()
     }
+
+    /**
+     * Lists each device folder from its own bound, at most [MAX_PARALLEL_LISTINGS] folders at once. A folder whose
+     * mtime (server clock, from the sync folder's listing) still equals its [PatchFolderQuery.unchangedToken] is left
+     * out: no request. A folder's listing returns a token only when the server propagates child changes into the
+     * folder mtime and that mtime lies more than [CLOCK_MARGIN_MS] before the server's now: a file written later moves
+     * the mtime to its own time or later, so past the token's, whole seconds and the estimated server clock included
+     * (#4299: the bound alone, the folder's newest file time less 17 minutes, lies below a quiet folder's mtime, which
+     * cost every quiet folder a PROPFIND on every pass).
+     */
+    override suspend fun listPatchFolders(folders: List<PatchFolderQuery>): PatchFolderListing = dav {
+        val listed = folders.asyncMap(MAX_PARALLEL_LISTINGS) { listPatchFolder(it) }
+        PatchFolderListing(listed.flatMap { it.first }, listed.mapNotNull { it.second }.toMap())
+    }
+
+    private suspend fun listPatchFolder(q: PatchFolderQuery): Pair<List<CloudFile>, Pair<String, String>?> {
+        val sinceServer = q.createdTimeAtLeast?.let { it + client.serverClockOffsetMs - CLOCK_MARGIN_MS }
+        if (state.propagation == Propagation.YES && (q.unchangedToken != null || sinceServer != null)) {
+            val m = freshFolderMtime(q.folderId)
+            if (m != null && q.unchangedToken == folderToken(m)) return emptyList<CloudFile>() to (q.folderId to q.unchangedToken)
+            if (m != null && sinceServer != null && m < sinceServer) return emptyList<CloudFile>() to null
+        }
+        val listed = client.propfind(q.folderId, 1).also(::remember)
+        val token = listed.firstOrNull { it.path == q.folderId }?.lastModified
+            ?.takeIf { state.propagation == Propagation.YES && it < nowMs() + client.serverClockOffsetMs - CLOCK_MARGIN_MS }
+            ?.let { q.folderId to folderToken(it) }
+        val files = listed
+            .filter { it.path != q.folderId && (sinceServer == null || (it.lastModified ?: Long.MAX_VALUE) >= sinceServer) }
+            .map { it.toCloudFile() }
+        return files to token
+    }
+
+    private fun folderToken(serverMtime: Long) = "mtime:$serverMtime"
 
     private class CachedMtime(val serverMtime: Long?, val fetchedAt: Long)
 
@@ -281,7 +317,7 @@ class WebDavCloudAdapter(
         const val CLOCK_MARGIN_MS = 120_000L
         const val CACHE_TTL_MS = 60_000L
         /** Concurrent folder listings (PROPFINDs) of one [listFiles]. */
-        const val MAX_PARALLEL_LISTINGS = 6
+        const val MAX_PARALLEL_LISTINGS = MAX_PARALLEL_FOLDER_LISTINGS
         /** Answers to a conditional PUT that may mean the server does not support `If-None-Match: *` (or 412: taken). */
         private val CONDITIONAL_PUT_REFUSALS = setOf(400, 405, 412, 417, 501)
         private const val TAG = "WebDavCloudAdapter"

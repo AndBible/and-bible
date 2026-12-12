@@ -18,11 +18,40 @@
 package net.bible.service.cloudsync
 
 import net.bible.android.database.SyncConfiguration
+import net.bible.service.common.asyncMap
 import net.bible.sharedcore.platform.cloud.CloudFile
 import net.bible.sharedcore.platform.cloud.CloudFileStore
 import okio.Path
 
+/** Folder listings (one request each, or more) one listing call runs at once: every join adds a device folder. */
+const val MAX_PARALLEL_FOLDER_LISTINGS = 6
+
+/**
+ * One device folder of [CloudAdapter.listPatchFolders]: its files are listed from [createdTimeAtLeast] on (null: in
+ * full). [unchangedToken] is what an earlier listing of this folder returned in [PatchFolderListing.tokens]; the caller
+ * passes it only when everything that listing found has been applied, and when the folder may be left out if unchanged.
+ */
+class PatchFolderQuery(val folderId: String, val createdTimeAtLeast: Long?, val unchangedToken: String? = null)
+
+/**
+ * The files of a [CloudAdapter.listPatchFolders] call, and per folder an opaque token that says what the folder held
+ * when it was listed (see [PatchFolderQuery.unchangedToken]); an adapter that cannot tell returns none.
+ */
+class PatchFolderListing(val files: List<CloudFile>, val tokens: Map<String, String> = emptyMap())
+
 interface CloudAdapter : CloudFileStore {
+    /**
+     * Lists the patch files of several device folders, each from its own lower bound. A folder whose
+     * [PatchFolderQuery.unchangedToken] the adapter recognises as unchanged may be answered with no files (nothing new
+     * there). The default lists folders that share a bound together and runs at most [MAX_PARALLEL_FOLDER_LISTINGS]
+     * listings at once (Google Drive: one query per bound, up to its parents limit per query).
+     */
+    suspend fun listPatchFolders(folders: List<PatchFolderQuery>): PatchFolderListing = PatchFolderListing(
+        folders.groupBy({ it.createdTimeAtLeast }, { it.folderId }).entries.toList()
+            .asyncMap(MAX_PARALLEL_FOLDER_LISTINGS) { (from, ids) -> listFiles(parentsIds = ids, createdTimeAtLeast = from) }
+            .flatten()
+    )
+
     /**
      * Lists changed named files directly inside [folderIds], all immediate folders of [rootFolderId].
      * Providers may query the root once, but must return a complete result with exact parent matching.

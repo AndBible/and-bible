@@ -15,6 +15,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import net.bible.service.cloudsync.CloudFileExistsException
+import net.bible.service.cloudsync.PatchFolderQuery
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /** #4298 follow-up: every join adds a device folder, so a listing of all of them must not open one PROPFIND per folder at once. */
@@ -122,5 +124,137 @@ class WebDavCloudAdapterListingTest {
             "/dav/sync/device-1/3.14.sqlite3.gz" to "*",
             "/dav/sync/device-1/2.14.sqlite3.gz" to null,
         ), puts)
+    }
+
+    /** A fake WebDAV server with one sync folder of device folders; times are epoch seconds, whole as getlastmodified. */
+    private class PatchServer {
+        /** Device folder name to its files (name to mtime seconds) and its own mtime (seconds). */
+        val folders = java.util.concurrent.ConcurrentHashMap<String, Pair<Map<String, Long>, Long>>()
+        val propfinds = java.util.concurrent.CopyOnWriteArrayList<String>()
+
+        private fun date(s: Long) = java.time.format.DateTimeFormatter.RFC_1123_DATE_TIME
+            .format(java.time.Instant.ofEpochSecond(s).atZone(java.time.ZoneOffset.UTC))
+        private fun entry(href: String, mtime: Long, collection: Boolean) = """
+            <d:response><d:href>$href</d:href><d:propstat><d:prop>
+            <d:resourcetype>${if (collection) "<d:collection/>" else ""}</d:resourcetype>
+            ${if (collection) "" else "<d:getcontentlength>10</d:getcontentlength>"}
+            <d:getlastmodified>${date(mtime)}</d:getlastmodified>
+            </d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>"""
+
+        val engine = MockEngine { request ->
+            val path = request.url.encodedPath.trimEnd('/')
+            propfinds += path
+            val body = when {
+                path == "/dav" -> entry("/dav/", 1L, true)
+                path == "/dav/sync" -> entry("/dav/sync/", 1L, true) +
+                    folders.entries.joinToString("") { (name, f) -> entry("/dav/sync/$name/", f.second, true) }
+                else -> {
+                    val (files, mtime) = folders.getValue(path.substringAfterLast('/'))
+                    entry("$path/", mtime, true) + files.entries.joinToString("") { (n, t) -> entry("$path/$n", t, false) }
+                }
+            }
+            respond("""<?xml version="1.0" encoding="utf-8"?><d:multistatus xmlns:d="DAV:">$body</d:multistatus>""",
+                HttpStatusCode.MultiStatus, headersOf(HttpHeaders.ContentType, "application/xml; charset=utf-8"))
+        }
+
+        /** A new adapter (one per sync run, as CloudSync makes them), on a server that propagates child mtimes. */
+        fun adapter(nowSeconds: Long): WebDavCloudAdapter {
+            val state = object : WebDavStateStore { override var propagation = Propagation.YES; override var certPin: CertPin? = null }
+            val ui = object : WebDavSignInUi {
+                override suspend fun confirmCertificate(info: DavCertificateInfo) = true
+                override fun message(kind: WebDavMessage) = kind.name
+            }
+            return WebDavCloudAdapter(WebDavConfig("https://h/dav/", "me", "pw", ""), state, ui, "device", { c, _ ->
+                WebDavClient(createWebDavHttpClient(engine, c.username, c.password), c.serverUrl, c.username, c.password, { nowSeconds * 1000 })
+            }, nowMs = { nowSeconds * 1000 })
+        }
+    }
+
+    /** One sync run: sign in, list the device folders, list [folder]'s patches with [token]. */
+    private suspend fun PatchServer.pass(nowSeconds: Long, folder: String, since: Long?, token: String?) =
+        adapter(nowSeconds).run {
+            signIn()
+            getFolders("sync")
+            propfinds.clear()
+            listPatchFolders(listOf(PatchFolderQuery("sync/$folder", since, token)))
+        }
+
+    /**
+     * #4299 rework: a folder's bound is its watermark (its newest file time) less 17 minutes, so the folder mtime is
+     * always above it and the mtime check alone listed every quiet folder on every pass. The token of a listing (the
+     * folder's mtime) lets the next run leave an unchanged folder out: no PROPFIND. A new file moves the folder mtime
+     * and is listed.
+     */
+    @Test fun quietFolderCostsNoPropfindOnceListed() = runBlocking {
+        val server = PatchServer()
+        val t0 = 1_790_000_000L
+        server.folders["device-1"] = mapOf("1.14.sqlite3.gz" to t0) to t0
+        val since = (t0 - 17 * 60) * 1000
+
+        val first = server.pass(t0 + 3600, "device-1", since, token = null)
+        assertEquals(listOf("/dav/sync/device-1"), server.propfinds.toList())
+        assertEquals(listOf("sync/device-1/1.14.sqlite3.gz"), first.files.map { it.id })
+        val token = first.tokens.getValue("sync/device-1")
+
+        val quiet = server.pass(t0 + 7200, "device-1", since, token)
+        assertEquals(emptyList(), server.propfinds.toList(), "a quiet folder costs no request")
+        assertEquals(emptyList(), quiet.files)
+        assertEquals(token, quiet.tokens["sync/device-1"], "the token stays")
+
+        server.folders["device-1"] = mapOf("1.14.sqlite3.gz" to t0, "2.14.sqlite3.gz" to t0 + 7300) to t0 + 7300
+        val active = server.pass(t0 + 9000, "device-1", since, token)
+        assertEquals(listOf("/dav/sync/device-1"), server.propfinds.toList())
+        assertEquals(setOf("sync/device-1/1.14.sqlite3.gz", "sync/device-1/2.14.sqlite3.gz"), active.files.map { it.id }.toSet())
+        assertTrue(active.tokens.getValue("sync/device-1") != token, "a new token")
+    }
+
+    /**
+     * Whole-second mtimes: a file written in the same second as the listing leaves the folder mtime unchanged. A
+     * listing of a folder changed within [WebDavCloudAdapter.CLOCK_MARGIN_MS] of the server's now gives no token, so
+     * the next run lists it again.
+     */
+    @Test fun recentlyChangedFolderGetsNoToken() = runBlocking {
+        val server = PatchServer()
+        val t0 = 1_790_000_000L
+        server.folders["device-1"] = mapOf("1.14.sqlite3.gz" to t0) to t0
+        val listed = server.pass(t0 + 30, "device-1", (t0 - 17 * 60) * 1000, token = null)
+        assertEquals(listOf("sync/device-1/1.14.sqlite3.gz"), listed.files.map { it.id })
+        assertNull(listed.tokens["sync/device-1"])
+    }
+
+    /**
+     * A folder without a watermark (it never had a file) has no bound, but its token still leaves it out while unchanged;
+     * a query without a token (CloudSync's full listings: held, a gap to confirm) lists it.
+     */
+    @Test fun tokenLeavesOutAnUnchangedFolderWithoutABound() = runBlocking {
+        val server = PatchServer()
+        val t0 = 1_790_000_000L
+        server.folders["device-1"] = emptyMap<String, Long>() to t0
+        val token = server.pass(t0 + 3600, "device-1", since = null, token = null).tokens.getValue("sync/device-1")
+        server.pass(t0 + 7200, "device-1", since = null, token = token)
+        assertEquals(emptyList(), server.propfinds.toList())
+        server.pass(t0 + 7200, "device-1", since = null, token = null)
+        assertEquals(listOf("/dav/sync/device-1"), server.propfinds.toList())
+    }
+
+    /** Folders listed with their own bounds run at most [WebDavCloudAdapter.MAX_PARALLEL_LISTINGS] PROPFINDs at once. */
+    @Test fun patchFoldersAreListedWithBoundedConcurrency() = runBlocking {
+        val inFlight = AtomicInteger()
+        val most = AtomicInteger()
+        val engine = MockEngine { request ->
+            val path = request.url.encodedPath.trimEnd('/')
+            if (path != "/dav") {
+                most.accumulateAndGet(inFlight.incrementAndGet(), ::maxOf)
+                delay(20)
+                inFlight.decrementAndGet()
+            }
+            respond(listing(path), HttpStatusCode.MultiStatus, headersOf(HttpHeaders.ContentType, "application/xml; charset=utf-8"))
+        }
+        val adapter = adapter(engine)
+        adapter.signIn()
+        val folders = (1..30).map { "sync/device-$it" }
+        val files = adapter.listPatchFolders(folders.mapIndexed { i, id -> PatchFolderQuery(id, if (i % 2 == 0) null else i * 1000L) }).files
+        assertEquals(folders.map { "$it/1.14.sqlite3.gz" }.toSet(), files.map { it.id }.toSet())
+        assertTrue(most.get() in 2..WebDavCloudAdapter.MAX_PARALLEL_LISTINGS, "at most ${WebDavCloudAdapter.MAX_PARALLEL_LISTINGS} listings at once, was ${most.get()}")
     }
 }

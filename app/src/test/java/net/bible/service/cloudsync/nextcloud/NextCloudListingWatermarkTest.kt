@@ -4,6 +4,7 @@ import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import net.bible.android.TestBibleApplication
 import net.bible.android.view.activity.base.ActivityBase
+import net.bible.service.cloudsync.PatchFolderQuery
 import net.bible.service.cloudsync.documents.mergeCloudListing
 import net.bible.test.DatabaseResetter
 import org.junit.After
@@ -149,6 +150,27 @@ class NextCloudListingWatermarkTest {
             assertEquals("SEARCH", server.takeRequest(5, TimeUnit.SECONDS)!!.method)
             assertEquals("PROPFIND", server.takeRequest(5, TimeUnit.SECONDS)!!.method)
             assertEquals(130, files.size)
+        }
+    }
+
+    /**
+     * #4299 rework: each device folder is listed from its own bound (its newest file time less the overlap), so a quiet
+     * folder costs one SEARCH answering about one file: no PROPFIND fallback (that comes at 100 results).
+     */
+    @Test
+    fun quietPatchFoldersCostOneSearchEach() {
+        val newest = 1_704_164_645_000L
+        val one = patchResponses(7..7) { httpDate(newest / 1000) }
+        withListingServer(listOf(one, one)) { adapter, server ->
+            val listing = awaitOperation {
+                adapter.listPatchFolders(listOf(
+                    PatchFolderQuery("/sync-documents/dev", newest - 15 * 60_000L),
+                    PatchFolderQuery("/sync-documents/dev2", newest - 16 * 60_000L),
+                ))
+            }
+            assertEquals(listOf("SEARCH", "SEARCH"), (1..2).map { server.takeRequest(5, TimeUnit.SECONDS)!!.method })
+            assertEquals("no further request", 3, server.requestCount)
+            assertEquals(2, listing.files.size)
         }
     }
 
