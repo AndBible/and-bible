@@ -83,30 +83,36 @@ import platform.posix.free
  *   re-creation after a web-process relaunch no longer matter, because the content view is always its delegate.
  *   Diagnostics with `macWebKitPointerLog`: the content view's interactions at attach and on every
  *   keyboard-will-show, and a rate-limited line saying what WebKit's own style would have been (nil, a beam or another
- *   style; WebKit's regions are kept while logging so that answer is real). Fallback, off by default
- *   ([cssCursorFallback]): a Mac-only injected `*{cursor:default!important}` user script ([CURSOR_DEFAULT_SCRIPT],
- *   added in `IosReadingWebViews.entry()`).
+ *   style; WebKit's regions are kept while logging so that answer is real). Second layer, always on
+ *   a Mac: the `mac-host` class ([macHostScript], added in `createBibleWkWebView`) and its CSS rule in bibleview-js.
  *
- * The switches `macWebKitNilInputAccessory`, `macWebKitCssCursor` and `macWebKitPointerLog` are NSUserDefaults
+ * The switches `macWebKitNilInputAccessory`, `macWebKitCssCursor` (default ON; NO = swizzle only) and `macWebKitPointerLog` are NSUserDefaults
  * booleans, no rebuild: a launch argument (`-macWebKitPointerLog YES`) or, for a TestFlight build, `defaults write`
  * from Terminal: `defaults write org.andbible.ios macWebKitPointerLog -bool YES`, or with the sandbox container's
  * plist path (`~/Library/Containers/<UUID>/Data/Library/Preferences/org.andbible.ios.plist`) in place of the domain.
- * They are read once per launch (the CSS one per new pane).
+ * They are read once per launch.
  *
  * The `MAC-WEBKIT` [nsLog] lines are for the Mac checks only (they never run off the Mac; the app's log sink writes
  * them `.public`, so a release build shows them in Console.app); remove them once the maintainer has verified the
  * behaviour on a Mac.
  */
 internal object IosMacWebViewTweaks {
-    /** #3988 fallback: hides every page cursor through CSS instead of replacing WebKit's pointer style. */
-    const val CURSOR_DEFAULT_SCRIPT =
-        "(function(){var s=document.createElement('style');s.textContent='*{cursor:default!important}';" +
-            "(document.head||document.documentElement).appendChild(s);})();"
+    /**
+     * #3988: on a Mac the page gets the `mac-host` class on `<html>` (document start, every navigation); bibleview-js's
+     * `common.scss` then forces `cursor: default !important` on every element. iPad and iPhone never get it.
+     */
+    const val MAC_HOST_SCRIPT = "document.documentElement.classList.add('mac-host');"
+
+    /** The user script source for [MAC_HOST_SCRIPT] on a Mac, null elsewhere. */
+    fun macHostScript(): String? = if (IosAppOnMac.isMac && cssCursorEnabled()) MAC_HOST_SCRIPT else null
+
+    /** `macWebKitCssCursor`: on by default; `defaults write org.andbible.ios macWebKitCssCursor -bool NO` leaves only the pointer-style swizzle. */
+    fun cssCursorEnabled(defaults: NSUserDefaults = NSUserDefaults.standardUserDefaults): Boolean =
+        defaults.objectForKey("macWebKitCssCursor") == null || defaults.boolForKey("macWebKitCssCursor")
 
     private fun flag(name: String) = NSUserDefaults.standardUserDefaults.boolForKey(name)
 
     val nilInputAccessoryFallback: Boolean get() = IosAppOnMac.isMac && flag("macWebKitNilInputAccessory")
-    val cssCursorFallback: Boolean get() = IosAppOnMac.isMac && flag("macWebKitCssCursor")
 
     /** WebKit's private content view under [webView]'s scroll view, found by class (survives KVO isa-swizzling). */
     fun contentViewOf(webView: WKWebView): UIView? {

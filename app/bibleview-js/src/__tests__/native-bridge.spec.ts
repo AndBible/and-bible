@@ -13,7 +13,7 @@ function reset() {
     delete w.androidBridge;
     delete w.webkit;
     delete w.__activeLanguages__;
-    document.documentElement.classList.remove("desktop-host", "ios-host");
+    document.documentElement.classList.remove("desktop-host", "ios-host", "mac-host");
 }
 
 describe("native bridge", () => {
@@ -232,5 +232,34 @@ describe("native bridge document generation (#3975)", () => {
         await adopted;
         w.android.scrolledToOrdinal("", 2);
         expect(android.map(m => JSON.parse(m).documentGeneration)).toEqual([4, 5]);
+    });
+    describe("mac-host (#3988)", () => {
+        it("is set by the native Mac user script only, never by the bridge for any host", () => {
+            const root = document.documentElement;
+            w.webkit = {messageHandlers: {bridge: {postMessage: () => {}}}};
+            installNativeBridge(w);
+            expect(root.classList.contains("mac-host")).toBe(false);
+            reset();
+            w.androidBridge = {postMessage: () => {}, getActiveLanguages: () => '["en"]'};
+            installNativeBridge(w);
+            expect(root.classList.contains("mac-host")).toBe(false);
+        });
+
+        it("keeps a native-set mac-host class through installNativeBridge", () => {
+            const root = document.documentElement;
+            root.classList.add("mac-host");
+            w.webkit = {messageHandlers: {bridge: {postMessage: () => {}}}};
+            installNativeBridge(w);
+            expect(root.classList.contains("mac-host")).toBe(true);
+            expect(root.classList.contains("ios-host")).toBe(true);
+        });
+
+        it("common.scss forces the arrow cursor on every element and pseudo-element under mac-host", () => {
+            const scss = readFileSync(resolve(__dirname, "../common.scss"), "utf8");
+            const m = scss.match(/\.mac-host\s+\*,\s*\.mac-host\s+\*::before,\s*\.mac-host\s+\*::after\s*\{([^}]*)\}/);
+            expect(m).not.toBeNull();
+            expect(m![1].replace(/\s+/g, " ")).toContain("cursor: default !important");
+            expect(m![1]).not.toContain("user-select");
+        });
     });
 });

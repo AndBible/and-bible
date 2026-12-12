@@ -143,6 +143,10 @@ internal fun createBibleWkWebView(
                 forMainFrameOnly = true,
             ),
         )
+        // #3988: Mac only, arrow cursor everywhere through bibleview-js's `.mac-host` rule (reading pane and PoC pane alike).
+        IosMacWebViewTweaks.macHostScript()?.let {
+            addUserScript(WKUserScript(source = it, injectionTime = WKUserScriptInjectionTime.WKUserScriptInjectionTimeAtDocumentStart, forMainFrameOnly = true))
+        }
         // Debug binaries only: console output and page errors carry Bible text and notes, so release builds neither
         // inject the forwarder nor register its handler.
         if (Platform.isDebugBinary) {
