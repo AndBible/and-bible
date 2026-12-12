@@ -448,8 +448,15 @@ class NextCloudAdapter(
         return upload(name, file, parentId)
     }
 
+    /**
+     * A refused DELETE throws (#4300): the caller forgets a deleted device folder, so a 503 or a 423 passing as a
+     * success would leave other devices held for good. A missing target is already deleted and is fine.
+     */
     override suspend fun delete(id: String) {
-        RemoveFileRemoteOperation(id).execute()
+        val result = RemoveFileRemoteOperation(id).execute()
+        if (result.isSuccess) return
+        if (result.httpCode == HTTP_NOT_FOUND || result.code == RemoteOperationResult.ResultCode.FILE_NOT_FOUND) return
+        throw result.asIOException()
     }
 
     override suspend fun isSyncFolderKnown(dbDef: SyncableDatabaseAccessor<*>, name: String, id: String): Boolean {
