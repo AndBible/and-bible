@@ -97,11 +97,12 @@ class CloudSyncRejoinTest {
         var duringUpload: (suspend () -> Unit)? = null
         var uploadFailsAfterStoring = false
         /** The parent ids of every listing of files (not folders), in order. */
-        val fileListings = mutableListOf<Pair<List<String>?, Long?>>()
+        // listPatchFolders lists folders concurrently (Dispatchers.IO): a plain list could lose entries.
+        val fileListings = java.util.concurrent.CopyOnWriteArrayList<Pair<List<String>?, Long?>>()
         /** Listings of [folderId] alone from its start (no time bound): the upload's look at its own folder. */
         fun fullListingsOf(folderId: String) = fileListings.count { it == listOf(folderId) to null }
-        val entries = mutableListOf<CloudFile>()
-        val folderIds = mutableSetOf<String>()
+        val entries = java.util.concurrent.CopyOnWriteArrayList<CloudFile>()
+        val folderIds: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
         private val contents = mutableMapOf<String, Path>()
         /** Every upload in order, with the name of its parent folder. */
         val uploads = mutableListOf<Pair<String, CloudFile>>()
