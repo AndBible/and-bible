@@ -1117,8 +1117,9 @@ class CloudSync(
     var patchListingOverlapMs = PATCH_LISTING_OVERLAP_MS
 
     /**
-     * Passes in a row, per category, whose upload the server refused at every number. Per process: a fail-closed refusal
-     * that lasts is met again by the passes of a new process.
+     * Passes, per category, whose upload the server refused at every number, since its last upload that worked (or had
+     * nothing to send) and since its sync state was last removed. Other failed passes neither count nor reset it. Per
+     * process: a fail-closed refusal that lasts is met again by the passes of a new process.
      */
     private val refusedUploadPasses = MutableStateFlow<Map<SyncableDatabaseDefinition, Int>>(emptyMap())
 
@@ -1264,6 +1265,7 @@ class CloudSync(
         }
         adapter.getConfigs(dbDef).forEach { dbDef.dao.removeConfig(it.keyName) }
         publishPatchGaps(dbDef.category, emptyList())
+        refusedUploadPasses.update { it - dbDef.category }
     }
 
     private fun hasInterruptedMerge(dbDef: SyncableDatabaseAccessor<*>): Boolean {
@@ -1516,9 +1518,10 @@ class CloudSync(
                         refusedUploadPasses.update { it - category }
                     } catch (e: CloudFileExistsException) {
                         logSyncFailure(dbDef, "upload", e, "every patch number refused")
-                        if (countRefusedUploadPass(category)) {
-                            run.report(strings.syncUploadRefused(strings.syncCategoryContents(category.name)), background = background, cause = e)
-                        } else reportTransportFailure(e)
+                        // A notice: the run's one error (another category's, or this pass's download's) must not hide
+                        // it, as it is shown once.
+                        if (countRefusedUploadPass(category)) run.notice(strings.syncUploadRefused(strings.syncCategoryContents(category.name)), background = background)
+                        reportTransportFailure(e)
                     } catch (e: IOException) {
                         logSyncFailure(dbDef, "upload", e, "probably network down")
                         reportTransportFailure(e)
@@ -1989,8 +1992,9 @@ class CloudSync(
         // Reported once for all patches, also those committed before a failing one: the retry re-applies them as no-ops
         // and would never report them (#4151). For the same reason a listener's failure must not fail the sync.
         // Replacing, as the release before did (addStatuses): two legacy Drive folders of one name (or two installs
-        // with one identifier writing one folder) can each hold a patch of the same number. Both are applied; a plain
-        // insert of the second row broke the primary key and rolled its patch back, failing the pass every time.
+        // with one identifier writing one folder) can each hold a patch of the same number. Both are applied when both
+        // are pending in one pass (a copy turning up after the name's loaded count went past it is not, as before); a
+        // plain insert of the second row broke the primary key and rolled its patch back, failing the pass every time.
         try {
             applyPatchesForDatabase(dbDef, env, *downloadedFiles.toTypedArray(), onApplied = {
                 try { dbDef.reactToUpdates(it) }

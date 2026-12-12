@@ -1068,8 +1068,8 @@ class CloudSyncRejoinTest {
      * Legacy Google Drive state (the pre-#4298 rejoin bug, or two installs with one identifier): two device folders of
      * the same name whose numbers overlap, each with its own patch 1. The status row is written in each patch's
      * transaction; a plain insert of the second (name, 1) row broke the primary key and rolled the patch back: a fetch
-     * ended in a sync error with the second copy never applied, and a merge failed every time. Both copies are applied,
-     * as the release before did.
+     * ended in a sync error with the second copy never applied, and a merge failed every time. Both copies pending in
+     * one pass are applied, as the release before did.
      */
     private fun sameNamedFoldersWithOverlappingNumbersApplyBoth(operation: CloudSync.InitialOperation) = withFixture(webDav = false) { f ->
         val syncFolder = previousLife(f, patches = 0)
@@ -1188,5 +1188,24 @@ class CloudSyncRejoinTest {
 
         assertEquals(2, f.adapter.uploads.size, "the entry of the read's millisecond goes with the next patch: ${f.adapter.uploads}")
         assertTrue("same-millisecond" in labelsInPatch(f, f.adapter.uploads[1].second))
+    }
+
+    /** A failed upload that needs the user to sign in again still ends the pass: the download would fail the same way. */
+    @Test fun uploadNeedingANewSignInSkipsTheDownload() = withFixture(webDav = true) { f ->
+        createNew(f)
+        val other = f.adapter.createNewFolder("other-device", checkNotNull(f.db.dao.getString(SYNC_FOLDER_FILE_ID_KEY)))
+        uploadAs(f, other.id, 1, "other-1")
+        f.adapter.uploadFailure = CloudSyncUserFacingException("Sign in again", requiresReconnect = true)
+        val fileListingsBefore = f.adapter.fileListings.size
+
+        val errors = reportedErrors {
+            f.dao.insert(BookmarkEntities.Label(name = "own-1"))
+            f.cloud.synchronize(allowInteraction = false)
+        }
+
+        assertEquals(listOf("Sign in again"), errors.map { it.text })
+        assertTrue("other-1" !in f.labels(), "no download after a failure that needs a new sign-in: ${f.labels()}")
+        assertTrue(f.adapter.fileListings.drop(fileListingsBefore).none { it.first?.contains(other.id) == true },
+            "the other device's folder is not listed")
     }
 }
