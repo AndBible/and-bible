@@ -70,3 +70,14 @@ See [Platform differences](../platform_differences.md).
     and installs from the Microsoft Store, as an MSI, `.deb` or AppImage. See [Windows and Linux](../desktop.md).
 
 Many more bug fixes, features and improvements.
+
+## Updating from 5.x
+
+Make a [backup](../backup_restore.md) before you update.
+
+- **iPhone, iPad and Mac:** iCloud sync now stores its data as files in iCloud Drive instead of in CloudKit.
+    The data in CloudKit is not migrated: after the update a one-time notice asks you to switch sync on again.
+    See [Cloud synchronization](../cloud_sync.md).
+- **Discrete, Accrescent and iOS versions:** sync moves to the shared folder once after the update.
+    See [Cloud synchronization](../cloud_sync.md).
+
