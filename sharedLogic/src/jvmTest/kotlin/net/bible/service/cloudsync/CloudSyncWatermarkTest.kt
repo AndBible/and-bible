@@ -1829,6 +1829,44 @@ class CloudSyncWatermarkTest {
         assertEquals(listOf(null), f.adapter.patchQueries.first().map { it.unchangedToken }, "first pass after the update")
     }
 
+    /** A held pass stores no tokens: the other folders keep the ones stored before the hold. */
+    @Test fun heldPassKeepsTheStoredTokens() = withFixture { f ->
+        f.adapter.folderTokens["remote-folder"] = "v1"
+        f.cloud.synchronize()
+        assertEquals("remote-folder\tv1", f.db.dao.getString(PATCH_LISTING_TOKENS_KEY), "sanity: stored")
+        f.adapter.folderTokens["remote-folder"] = "v2"
+        f.adapter.folderTokens["other-folder"] = "o1"
+        f.holdOnOtherDevice()
+        assertEquals("remote-folder\tv1", f.db.dao.getString(PATCH_LISTING_TOKENS_KEY))
+    }
+
+    /** A folder listed again in full to confirm a gap is listed whatever its token: a hidden patch must show. */
+    @Test fun gapConfirmationRelistsWithoutAToken() = withFixture { f ->
+        f.db.dao.addStatus(SyncStatus("remote-device", 3L, 1L, 90L))
+        f.db.dao.setConfig(PATCH_LISTING_TOKENS_KEY, "remote-folder\tv0")
+        f.adapter.folderTokens["remote-folder"] = "v1"
+        val version = f.db.version()
+        f.adapter.files = listOf(
+            CloudFile("p4", "4.$version.sqlite3.gz", 1L, 50L, "remote-folder"),
+            CloudFile("p5", "5.$version.sqlite3.gz", 1L, 200L, "remote-folder"),
+        )
+        f.cloud.synchronize()
+        assertEquals(listOf("v0", null), f.adapter.patchQueries.map { it.single().unchangedToken })
+        assertEquals(listOf(100L, null), f.adapter.patchQueries.map { it.single().createdTimeAtLeast })
+        assertEquals(5L, f.db.dao.lastPatchNum("remote-device"))
+    }
+
+    /** A folder whose watermark is later than the pass is not trusted: its token is neither passed nor kept. */
+    @Test fun folderWithAWatermarkInTheFutureGetsNoToken() = withFixture { f ->
+        val future = System.currentTimeMillis() + 24 * 60 * 60_000L
+        f.db.dao.setConfig(PATCH_WATERMARKS_KEY, formatPatchWatermarks(mapOf("remote-folder" to future, "gone-folder" to future)))
+        f.db.dao.setConfig(PATCH_LISTING_TOKENS_KEY, "gone-folder\tg1\nremote-folder\tv1")
+        f.cloud.synchronize()
+        assertEquals(listOf<String?>(null), f.adapter.patchQueries.single().map { it.unchangedToken })
+        assertEquals(null, f.db.dao.getString(PATCH_LISTING_TOKENS_KEY)?.takeIf { it.isNotEmpty() },
+            "neither the listed folder's old token nor the unlisted untrusted one is kept")
+    }
+
     /** #4299 rework: a stored watermark at or below 0 is not a bound (it would list from the epoch): listed in full. */
     @Test fun nonPositiveStoredWatermarksAreIgnored() {
         assertEquals(mapOf("a" to 5L), parsePatchWatermarks("a\t5\nb\t0\nc\t-3\nd\tx"))

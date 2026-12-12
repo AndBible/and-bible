@@ -131,12 +131,16 @@ class WebDavCloudAdapterListingTest {
         /** Device folder name to its files (name to mtime seconds) and its own mtime (seconds). */
         val folders = java.util.concurrent.ConcurrentHashMap<String, Pair<Map<String, Long>, Long>>()
         val propfinds = java.util.concurrent.CopyOnWriteArrayList<String>()
+        /** Device folder name to its etag (none: the server gives no etag). */
+        val etags = java.util.concurrent.ConcurrentHashMap<String, String>()
+        var propagation = Propagation.YES
 
         private fun date(s: Long) = java.time.format.DateTimeFormatter.RFC_1123_DATE_TIME
             .format(java.time.Instant.ofEpochSecond(s).atZone(java.time.ZoneOffset.UTC))
-        private fun entry(href: String, mtime: Long, collection: Boolean) = """
+        private fun entry(href: String, mtime: Long, collection: Boolean, etag: String? = null) = """
             <d:response><d:href>$href</d:href><d:propstat><d:prop>
             <d:resourcetype>${if (collection) "<d:collection/>" else ""}</d:resourcetype>
+            ${etag?.let { "<d:getetag>$it</d:getetag>" } ?: ""}
             ${if (collection) "" else "<d:getcontentlength>10</d:getcontentlength>"}
             <d:getlastmodified>${date(mtime)}</d:getlastmodified>
             </d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>"""
@@ -147,10 +151,11 @@ class WebDavCloudAdapterListingTest {
             val body = when {
                 path == "/dav" -> entry("/dav/", 1L, true)
                 path == "/dav/sync" -> entry("/dav/sync/", 1L, true) +
-                    folders.entries.joinToString("") { (name, f) -> entry("/dav/sync/$name/", f.second, true) }
+                    folders.entries.joinToString("") { (name, f) -> entry("/dav/sync/$name/", f.second, true, etags[name]) }
                 else -> {
-                    val (files, mtime) = folders.getValue(path.substringAfterLast('/'))
-                    entry("$path/", mtime, true) + files.entries.joinToString("") { (n, t) -> entry("$path/$n", t, false) }
+                    val name = path.substringAfterLast('/')
+                    val (files, mtime) = folders.getValue(name)
+                    entry("$path/", mtime, true, etags[name]) + files.entries.joinToString("") { (n, t) -> entry("$path/$n", t, false) }
                 }
             }
             respond("""<?xml version="1.0" encoding="utf-8"?><d:multistatus xmlns:d="DAV:">$body</d:multistatus>""",
@@ -159,7 +164,7 @@ class WebDavCloudAdapterListingTest {
 
         /** A new adapter (one per sync run, as CloudSync makes them), on a server that propagates child mtimes. */
         fun adapter(nowSeconds: Long): WebDavCloudAdapter {
-            val state = object : WebDavStateStore { override var propagation = Propagation.YES; override var certPin: CertPin? = null }
+            val state = object : WebDavStateStore { override var propagation = this@PatchServer.propagation; override var certPin: CertPin? = null }
             val ui = object : WebDavSignInUi {
                 override suspend fun confirmCertificate(info: DavCertificateInfo) = true
                 override fun message(kind: WebDavMessage) = kind.name
@@ -235,6 +240,41 @@ class WebDavCloudAdapterListingTest {
         assertEquals(emptyList(), server.propfinds.toList())
         server.pass(t0 + 7200, "device-1", since = null, token = null)
         assertEquals(listOf("/dav/sync/device-1"), server.propfinds.toList())
+    }
+
+    /**
+     * #4299 review: a server clock stepped back (or a storage clock behind the `Date` clock) can leave a folder's mtime
+     * unchanged by a new file. Nextcloud changes the folder's etag on every change below it: the token holds the etag
+     * too, so the folder is listed.
+     */
+    @Test fun etagChangeUnderAnUnchangedMtimeIsListed() = runBlocking {
+        val server = PatchServer()
+        val t0 = 1_790_000_000L
+        server.folders["device-1"] = mapOf("1.14.sqlite3.gz" to t0) to t0
+        server.etags["device-1"] = "\"e1\""
+        val since = (t0 - 17 * 60) * 1000
+        val token = server.pass(t0 + 3600, "device-1", since, token = null).tokens.getValue("sync/device-1")
+        server.pass(t0 + 7200, "device-1", since, token)
+        assertEquals(emptyList(), server.propfinds.toList(), "sanity: unchanged, left out")
+
+        server.folders["device-1"] = mapOf("1.14.sqlite3.gz" to t0, "2.14.sqlite3.gz" to t0) to t0
+        server.etags["device-1"] = "\"e2\""
+        val changed = server.pass(t0 + 7300, "device-1", since, token)
+        assertEquals(listOf("/dav/sync/device-1"), server.propfinds.toList())
+        assertTrue(changed.files.any { it.id == "sync/device-1/2.14.sqlite3.gz" })
+    }
+
+    /** Without mtime propagation a folder's mtime says nothing about its files: no token, and a stored one is ignored. */
+    @Test fun noTokenWithoutPropagation() = runBlocking {
+        val server = PatchServer()
+        val t0 = 1_790_000_000L
+        server.folders["device-1"] = mapOf("1.14.sqlite3.gz" to t0) to t0
+        val since = (t0 - 17 * 60) * 1000
+        val token = server.pass(t0 + 3600, "device-1", since, token = null).tokens.getValue("sync/device-1")
+        server.propagation = Propagation.NO
+        val listed = server.pass(t0 + 7200, "device-1", since, token)
+        assertEquals(listOf("/dav/sync/device-1"), server.propfinds.toList())
+        assertTrue(listed.tokens.isEmpty())
     }
 
     /** Folders listed with their own bounds run at most [WebDavCloudAdapter.MAX_PARALLEL_LISTINGS] PROPFINDs at once. */

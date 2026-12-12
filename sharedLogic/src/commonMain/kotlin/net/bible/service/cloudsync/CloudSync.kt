@@ -1185,8 +1185,8 @@ class CloudSync(
      *
      * **Failure** (any [Throwable] in steps 1-4, [CancelStartedSync] and cancellation included): the pristine copy is
      * swapped back in through [swapInInitialDb], and in the same reset the stored folder ids, `LAST_SYNCHRONIZED_KEY`,
-     * `LAST_PATCH_WRITTEN_KEY`, `PATCH_GAP_DEVICES_KEY`, `PATCH_WATERMARKS_KEY` and the adapter's own keys (`adapter.getConfigs`) are removed, so no sync state survives
-     * and the device keeps exactly its earlier rows, change log and configuration. Category sync is switched off. The
+     * `LAST_PATCH_WRITTEN_KEY`, `PATCH_GAP_DEVICES_KEY`, `PATCH_WATERMARKS_KEY`, `PATCH_LISTING_TOKENS_KEY` and the
+     * adapter's own keys (`adapter.getConfigs`) are removed, so no sync state survives and the device keeps exactly its earlier rows, change log and configuration. Category sync is switched off. The
      * device folder created on the server may remain (an empty folder, or with the secret file); it is harmless and
      * is reused or ignored by the next join. After the replace has ended the failure is reported: a newer schema
      * (the cloud's initial file or a cloud patch) shows the "update the app" message and ends in
@@ -2011,7 +2011,7 @@ class CloudSync(
             // Each listed folder's token is the one this pass got (none: the folder is listed next time).
             commitListing(emptyList(), moved = patchResults.filter { it.parentId in listedIds }
                 .groupBy { it.parentId }.mapValues { (_, files) -> files.maxOf { it.createdTime } },
-                tokens = storedTokens - listedIds + passTokens)
+                tokens = (if (trusted) storedTokens - untrusted else emptyMap()) - listedIds + passTokens)
         }
 
         if(patches.isEmpty()) {

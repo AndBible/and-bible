@@ -118,12 +118,15 @@ class WebDavCloudAdapter(
 
     /**
      * Lists each device folder from its own bound, at most [MAX_PARALLEL_LISTINGS] folders at once. A folder whose
-     * mtime (server clock, from the sync folder's listing) still equals its [PatchFolderQuery.unchangedToken] is left
-     * out: no request. A folder's listing returns a token only when the server propagates child changes into the
-     * folder mtime and that mtime lies more than [CLOCK_MARGIN_MS] before the server's now: a file written later moves
-     * the mtime to its own time or later, so past the token's, whole seconds and the estimated server clock included
-     * (#4299: the bound alone, the folder's newest file time less 17 minutes, lies below a quiet folder's mtime, which
-     * cost every quiet folder a PROPFIND on every pass).
+     * mtime and etag (server clock; from the sync folder's listing at the start of the pass, or a Depth-0 PROPFIND
+     * when that is older than [CACHE_TTL_MS]) still equal its [PatchFolderQuery.unchangedToken] is left out: no
+     * request. A folder's listing returns a token only when the server propagates child changes into the folder mtime
+     * and that mtime lies more than [CLOCK_MARGIN_MS] before the server's now: a file written later moves the mtime to
+     * its own time or later, so past the token's, whole seconds and the estimated server clock included. The etag
+     * (Nextcloud changes a folder's etag on every change below it) also catches a change the mtime does not show: a
+     * server clock stepped back, or a storage clock behind the `Date` clock by more than the margin. #4299: the bound
+     * alone (the folder's newest file time less 17 minutes) lies below a quiet folder's mtime, which cost every quiet
+     * folder a PROPFIND on every pass.
      */
     override suspend fun listPatchFolders(folders: List<PatchFolderQuery>): PatchFolderListing = dav {
         val listed = folders.asyncMap(MAX_PARALLEL_LISTINGS) { listPatchFolder(it) }
@@ -133,23 +136,27 @@ class WebDavCloudAdapter(
     private suspend fun listPatchFolder(q: PatchFolderQuery): Pair<List<CloudFile>, Pair<String, String>?> {
         val sinceServer = q.createdTimeAtLeast?.let { it + client.serverClockOffsetMs - CLOCK_MARGIN_MS }
         if (state.propagation == Propagation.YES && (q.unchangedToken != null || sinceServer != null)) {
-            val m = freshFolderMtime(q.folderId)
-            if (m != null && q.unchangedToken == folderToken(m)) return emptyList<CloudFile>() to (q.folderId to q.unchangedToken)
+            val folder = freshFolder(q.folderId)
+            val m = folder?.serverMtime
+            if (m != null && q.unchangedToken == folderToken(m, folder.etag)) {
+                return emptyList<CloudFile>() to (q.folderId to q.unchangedToken)
+            }
             if (m != null && sinceServer != null && m < sinceServer) return emptyList<CloudFile>() to null
         }
         val listed = client.propfind(q.folderId, 1).also(::remember)
-        val token = listed.firstOrNull { it.path == q.folderId }?.lastModified
+        val self = listed.firstOrNull { it.path == q.folderId }
+        val token = self?.lastModified
             ?.takeIf { state.propagation == Propagation.YES && it < nowMs() + client.serverClockOffsetMs - CLOCK_MARGIN_MS }
-            ?.let { q.folderId to folderToken(it) }
+            ?.let { q.folderId to folderToken(it, self.etag) }
         val files = listed
             .filter { it.path != q.folderId && (sinceServer == null || (it.lastModified ?: Long.MAX_VALUE) >= sinceServer) }
             .map { it.toCloudFile() }
         return files to token
     }
 
-    private fun folderToken(serverMtime: Long) = "mtime:$serverMtime"
+    private fun folderToken(serverMtime: Long, etag: String?) = "mtime:$serverMtime" + (etag?.let { " etag:$it" } ?: "")
 
-    private class CachedMtime(val serverMtime: Long?, val fetchedAt: Long)
+    private class CachedMtime(val serverMtime: Long?, val fetchedAt: Long, val etag: String? = null)
 
     /** Collection mtimes (server clock) seen in recent PROPFINDs; trusted for [CACHE_TTL_MS] only. */
     private val folderMtimes = HashMap<String, CachedMtime>()
@@ -158,14 +165,17 @@ class WebDavCloudAdapter(
     private fun remember(resources: List<DavResource>) {
         val at = nowMs()
         synchronized(folderMtimesLock) { // L1-common-ok: atomicfu lock
-            resources.filter { it.isCollection }.forEach { folderMtimes[it.path] = CachedMtime(it.lastModified, at) }
+            resources.filter { it.isCollection }.forEach { folderMtimes[it.path] = CachedMtime(it.lastModified, at, it.etag) }
         }
     }
 
-    private suspend fun freshFolderMtime(path: String): Long? {
+    private suspend fun freshFolderMtime(path: String): Long? = freshFolder(path)?.serverMtime
+
+    private suspend fun freshFolder(path: String): CachedMtime? {
         val cached = synchronized(folderMtimesLock) { folderMtimes[path] } // L1-common-ok: atomicfu lock
-        cached?.takeIf { nowMs() - it.fetchedAt <= CACHE_TTL_MS }?.let { return it.serverMtime }
-        return client.propfind(path, 0).also(::remember).firstOrNull { it.path == path }?.lastModified
+        cached?.takeIf { nowMs() - it.fetchedAt <= CACHE_TTL_MS }?.let { return it }
+        return client.propfind(path, 0).also(::remember).firstOrNull { it.path == path }
+            ?.let { CachedMtime(it.lastModified, nowMs(), it.etag) }
     }
 
     /**
