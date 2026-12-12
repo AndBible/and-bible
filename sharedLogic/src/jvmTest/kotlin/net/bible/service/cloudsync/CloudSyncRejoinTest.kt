@@ -342,6 +342,23 @@ class CloudSyncRejoinTest {
         assertRejoinedCleanly(f)
     }
 
+    /**
+     * #4299 follow-up review B3: a merge join lists the device folders inside the pass, beside the other categories: its
+     * listings hold the pass's shared slots, not a limit of their own.
+     */
+    @Test fun mergeJoinListsWithTheSlotsOfThePass() = withFixture(webDav = false) { f ->
+        previousLife(f)
+        val probe = f.cloud.probeJoin(f.db)
+        val inner = kotlinx.coroutines.sync.Semaphore(MAX_PARALLEL_FOLDER_LISTINGS)
+        val acquired = java.util.concurrent.atomic.AtomicInteger()
+        val slots = object : kotlinx.coroutines.sync.Semaphore by inner {
+            override suspend fun acquire() { acquired.incrementAndGet(); inner.acquire() }
+        }
+        f.cloud.executeJoin(f.db, probe, CloudSync.InitialOperation.MERGE, backgroundErrors = true, listingSlots = slots)
+        assertEquals("old-1", f.labels().first { it == "old-1" }, "sanity: merged")
+        assertTrue(acquired.get() > 0, "the merge's patch listing held none of the slots it was given")
+    }
+
     /** Passes without the #4298 fix too; see [webDavRejoinWithMergeDoesNotReuseOldPatchNumbers]. */
     @Test fun driveRejoinWithMergeDoesNotReuseOldPatchNumbers() = withFixture(webDav = false) { f ->
         previousLife(f)

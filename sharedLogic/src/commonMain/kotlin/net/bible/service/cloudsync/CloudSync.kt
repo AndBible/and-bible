@@ -925,9 +925,12 @@ class CloudSync(
     /**
      * Carries out the join [probe] described: the clean-ups, then recovery, the chosen [operation] and the folder
      * bookkeeping. [operation] is only read for [JoinState.NeedsDecision]; null there means the user disabled the
-     * category.
+     * category. A merge's patch listings hold [listingSlots], the pass's limit shared with the other categories.
      */
-    internal suspend fun executeJoin(dbDef: SyncableDatabaseAccessor<*>, probe: JoinProbe, operation: InitialOperation?, backgroundErrors: Boolean) {
+    internal suspend fun executeJoin(
+        dbDef: SyncableDatabaseAccessor<*>, probe: JoinProbe, operation: InitialOperation?, backgroundErrors: Boolean,
+        listingSlots: Semaphore = newFolderListingSlots(),
+    ) {
         val syncFolderName = syncFolderName(dbDef.categoryName)
         applyProbeCleanups(dbDef, probe)
         var initialOperation: InitialOperation? = null
@@ -985,7 +988,7 @@ class CloudSync(
                 var skip = emptyList<PatchGap>()
                 while (true) {
                     // Undone by a patch gap (#4294): the device's data is restored, its sync is off and its join keys gone.
-                    val gaps = mergeIntoCloudFolder(dbDef, ::createNewDeviceSyncFolder, backgroundErrors, skip) ?: break
+                    val gaps = mergeIntoCloudFolder(dbDef, ::createNewDeviceSyncFolder, backgroundErrors, skip, listingSlots) ?: break
                     val contents = strings.syncCategoryContents(dbDef.category.name)
                     if (backgroundErrors) {
                         reportSyncError(strings.syncMergePatchGap(contents), background = true, PatchGapDuringMerge(gaps), showReportButton = false)
@@ -1248,6 +1251,7 @@ class CloudSync(
      */
     private suspend fun mergeIntoCloudFolder(
         dbDef: SyncableDatabaseAccessor<*>, createDeviceFolder: suspend () -> Unit, backgroundErrors: Boolean, skip: List<PatchGap> = emptyList(),
+        listingSlots: Semaphore = newFolderListingSlots(),
     ): List<PatchGap>? {
         // The pristine copy is DURABLE, next to the database (the temp dir is wiped at every app start, and a process
         // death after the swap-in would otherwise lose the device's data). It is written as `.partial` and renamed
@@ -1275,7 +1279,7 @@ class CloudSync(
                     // A patch gap fails the merge (#4294): while a gap holds, no patch is applied, so the visible state
                     // is older than the cloud's. A snapshot row older than a held edit would then win, get stamped with
                     // the merge time and be uploaded, overwriting that edit (or resurrecting its delete) everywhere.
-                    val gaps = downloadAndApplyNewPatches(dbDef, skip, emptyFolderListFails = true)
+                    val gaps = downloadAndApplyNewPatches(dbDef, skip, emptyFolderListFails = true, listingSlots = listingSlots)
                     if (gaps.isNotEmpty()) throw PatchGapDuringMerge(gaps)
                     mergeStageHookForTest?.invoke("afterPatches")
                     val watermark = dbDef.dao.getLong(LAST_PATCH_WRITTEN_KEY) ?: 0L
@@ -1580,7 +1584,7 @@ class CloudSync(
                     val taken = if (fromStored != null) takeStoredJoinIfSame(category, fromStored) else takeStoredJoin(category)
                     if (!category.isSyncEnabled(settings)) return@asyncMap
                     if (fromStored != null && taken !== fromStored) return@asyncMap
-                    if (!guardInit(dbDef, "initialize") { executeJoin(dbDef, probe, operation, backgroundErrors) }) return@asyncMap
+                    if (!guardInit(dbDef, "initialize") { executeJoin(dbDef, probe, operation, backgroundErrors, listingSlots) }) return@asyncMap
                     // A failed upload does not stop the download (a full server used to stop this device receiving
                     // too): nothing was recorded as uploaded, so the local log and its watermark are intact and the next
                     // pass uploads the change; a patch that was stored all the same (the answer lost) is listed in this
