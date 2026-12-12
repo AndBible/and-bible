@@ -239,6 +239,12 @@ fun desktopSyncModule(
                 startSync = {
                     scheduler.startBackgroundDatabaseSync { runDatabaseSyncJob(get<CloudSync>(), get<AppSettings>(), allowInteraction = false) }
                 },
+                // A pass while the window is open asks the join plan, e.g. for a cloud another device replaced (#4075).
+                startForegroundSync = {
+                    scheduler.startBackgroundDatabaseSync {
+                        runDatabaseSyncJob(get<CloudSync>(), get<AppSettings>(), allowInteraction = false, askJoins = true)
+                    }
+                },
                 stopSync = { result -> scheduler.stop(result) },
             ),
             closePass = { onVisibleWork ->

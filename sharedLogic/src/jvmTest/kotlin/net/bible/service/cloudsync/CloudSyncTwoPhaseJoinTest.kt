@@ -107,7 +107,8 @@ class CloudSyncTwoPhaseJoinTest {
             gate?.let { entered.complete(Unit); it.await() }
             return emptyList()
         }
-        override suspend fun download(id: String, sink: Sink, onProgress: DownloadProgressListener?) = error("unused")
+        val downloads = java.util.concurrent.atomic.AtomicInteger()
+        override suspend fun download(id: String, sink: Sink, onProgress: DownloadProgressListener?) { downloads.incrementAndGet(); error("unused") }
         override suspend fun upload(name: String, file: Path, parentId: String): CloudFile = CloudFile("up-$name", name, 1L, 1L, parentId)
         override suspend fun delete(id: String) { deleted += id }
         override suspend fun isSyncFolderKnown(dbDef: SyncableDatabaseAccessor<*>, name: String, id: String): Boolean {
@@ -226,6 +227,48 @@ class CloudSyncTwoPhaseJoinTest {
             assertTrue(f.enabled(it), "$it stays enabled")
             assertNull(f.db(it).dao.getString(SYNC_FOLDER_FILE_ID_KEY), "no folder id written for $it")
         }
+    }
+
+    /**
+     * #4075: another device replaced the cloud (its old folder is gone, a new one of the same name exists). This device
+     * joined the old folder. An automatic pass while the app is in the foreground (iOS and desktop run these without
+     * allowInteraction) must ask the join plan, as Android does, and touch nothing before the answer.
+     */
+    private suspend fun replacedCloud(f: Fixture, vararg c: SyncableDatabaseDefinition) {
+        f.enable(*c); c.forEach { f.join(it) }; f.cloudHas(*c)
+        f.adapter.folderKnown = false // the folder this device joined was deleted by the replacing device
+    }
+
+    @Test fun foregroundAutomaticPassAsksBeforeJoiningAReplacedCloud() = withFixture { f ->
+        replacedCloud(f, *three)
+        f.answer = { AppDialogResult.Cancel }
+        f.cloud.synchronize(allowInteraction = false, askJoins = true)
+        val plan = f.planRequests().singleOrNull()
+        assertTrue(plan != null, "the replaced cloud is surfaced as the join plan, not joined silently")
+        assertEquals(three.map { it.name }.toSet(), plan.rows.map { it.key }.toSet())
+        assertEquals(0, f.adapter.downloads.get(), "nothing fetched from the replaced cloud")
+        assertTrue(f.adapter.createdFolders.isEmpty(), "no device folder joined")
+        assertTrue(f.adapter.deleted.isEmpty(), "nothing deleted in the cloud")
+        three.forEach { assertFalse(f.enabled(it), "cancel turns $it off, as on Android") }
+    }
+
+    @Test fun foregroundAutomaticPassJoinsAReplacedCloudOnlyAsChosen() = withFixture { f ->
+        val c = SyncableDatabaseDefinition.WORKSPACES
+        replacedCloud(f, c)
+        all(f, "disable")
+        f.cloud.synchronize(allowInteraction = false, askJoins = true)
+        assertEquals(1, f.planRequests().size)
+        assertEquals(0, f.adapter.downloads.get(), "the user chose not to sync: nothing fetched")
+        assertFalse(f.enabled(c))
+    }
+
+    @Test fun osBackgroundPassNeverJoinsAReplacedCloud() = withFixture { f ->
+        replacedCloud(f, *three)
+        f.cloud.synchronize(allowInteraction = false)
+        assertEquals(0, f.requests.size, "an OS background pass raises no dialog")
+        assertEquals(0, f.adapter.downloads.get(), "and fetches nothing: local data stays")
+        assertTrue(f.adapter.createdFolders.isEmpty())
+        three.forEach { assertTrue(f.enabled(it), "$it waits, enabled, for a pass that may ask") }
     }
 
     @Test fun cancelDisablesOnlyJoiningCategories() = withFixture { f ->

@@ -155,7 +155,12 @@ fun buildIosSyncBindings(
     single { IosSyncTriggers(get(), get()) }
 }
 
-/** The sync policy of every iOS pass (the BGTask refresh and the [SyncTriggerDriver]): non-interactive, never prompts. */
+/**
+ * The sync policy of every iOS pass (the BGTask refresh and the [SyncTriggerDriver]). Every pass is non-interactive
+ * (errors stay quiet), but one made while the app is in the foreground asks the join plan when a category needs a
+ * decision, for example a cloud another device replaced (#4075, as Android's foreground passes do). The BGTask refresh
+ * and the leave pass never ask: such a category waits, its local data untouched.
+ */
 private fun Scope.iosSyncPolicy() = BackgroundSyncPolicy(
     syncEnabled = {
         get<CloudAdapterFactory>().isAvailable(get<AppSettings>()) &&
@@ -170,6 +175,11 @@ private fun Scope.iosSyncPolicy() = BackgroundSyncPolicy(
     startSync = {
         (get<SyncScheduler>() as IosSyncScheduler).startBackgroundDatabaseSync {
             runDatabaseSyncJob(get<CloudSync>(), get<AppSettings>(), allowInteraction = false)
+        }
+    },
+    startForegroundSync = {
+        (get<SyncScheduler>() as IosSyncScheduler).startBackgroundDatabaseSync {
+            runDatabaseSyncJob(get<CloudSync>(), get<AppSettings>(), allowInteraction = false, askJoins = true)
         }
     },
     stopSync = { result -> (get<SyncScheduler>() as IosSyncScheduler).stop(result) },

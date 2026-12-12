@@ -66,11 +66,11 @@ suspend fun runDatabaseSyncJob(
 suspend fun runDatabaseSyncJob(
     cloudSync: CloudSync, settings: AppSettings, allowInteraction: Boolean = true,
     backgroundErrors: Boolean = !allowInteraction, reportTransportErrors: Boolean = allowInteraction,
-    includeDocuments: Boolean = true,
+    includeDocuments: Boolean = true, askJoins: Boolean = allowInteraction,
 ): Boolean =
     runDatabaseSyncJob(
         notifyRunning = { cloudSync.notifySyncRunning(it) },
-        synchronize = { cloudSync.synchronize(allowInteraction, backgroundErrors, reportTransportErrors, includeDocuments) },
+        synchronize = { cloudSync.synchronize(allowInteraction, backgroundErrors, reportTransportErrors, includeDocuments, askJoins) },
         waitUntilFinished = { cloudSync.waitUntilFinished(true) },
         recordFinished = { recordSyncFinished(settings, cloudSync) },
     )

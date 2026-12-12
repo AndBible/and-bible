@@ -1366,6 +1366,10 @@ class CloudSync(
 
     /**
      * Interaction controls initialization prompts independently of error presentation.
+     * [askJoins] says whether a category that needs a join decision (its cloud folder is new to this device, also one
+     * another device replaced) lists the cloud and asks the join plan; it follows [allowInteraction] unless set. An
+     * automatic pass while the app is in the foreground asks (#4075); one the OS runs in the background never does, and
+     * leaves the category untouched until a pass that may ask.
      * [includeDocuments] false skips the document step (the desktop exit pass syncs databases only,
      * because a first document sync can be long).
      *
@@ -1377,6 +1381,7 @@ class CloudSync(
         backgroundErrors: Boolean = !allowInteraction,
         reportTransportErrors: Boolean = allowInteraction,
         includeDocuments: Boolean = true,
+        askJoins: Boolean = allowInteraction,
     ): Boolean = withContext(Dispatchers.IO) {
         if (!adapterAvailable) {
             // Nothing runs: the caller must not count it as a finished sync.
@@ -1446,7 +1451,7 @@ class CloudSync(
                     if (isAwaitingJoin(dbDef.category)) return@asyncMap null
                     var probe: JoinProbe? = null
                     // A confirmed decision needs the cloud folder id, so its category is listed even in a background pass.
-                    val listCloud = allowInteraction || peekStoredJoin(dbDef.category) != null
+                    val listCloud = askJoins || peekStoredJoin(dbDef.category) != null
                     if (!guardInit(dbDef, "initialize") { probe = probeJoin(dbDef, listCloud) }) {
                         // A failed probe cannot confirm what the decision was made against: it must not linger and run later.
                         takeStoredJoin(dbDef.category)
@@ -1480,7 +1485,7 @@ class CloudSync(
                             val createOk = state !is JoinState.NeedsCreate || stored == null || !stored.fromDecision || stored.folderId == null
                             val usable = usable0 && createOk
                             if (usable) { operations[category] = stored!!.operation; usedStored[category] = stored }
-                            else if (allowInteraction) toAsk += probe
+                            else if (askJoins) toAsk += probe
                             else {
                                 // An OS refresh must not decide whether to fetch, create, or disable a category.
                                 guardInit(dbDef, "initialize") { applyProbeCleanups(dbDef, probe); throw CancelStartedSync() }

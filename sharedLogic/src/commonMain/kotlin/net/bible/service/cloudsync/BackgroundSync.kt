@@ -45,19 +45,26 @@ class BackgroundSyncPolicy(
     private val signIn: suspend () -> Boolean?,
     private val startSync: () -> Deferred<Boolean>,
     private val stopSync: ((Deferred<Boolean>) -> Unit)? = null,
+    /**
+     * Starts the sync of a pass made while the app is in the foreground ([runOnce] with `foreground`); null: [startSync]
+     * serves both. A platform whose [startSync] never asks the user (iOS, desktop) gives one that may ask the join plan,
+     * so that a cloud replaced by another device is decided by the user, as on Android (#4075).
+     */
+    private val startForegroundSync: (() -> Deferred<Boolean>)? = null,
 ) {
     /**
-     * Runs a sync if one is due; [force] skips only the interval check.
+     * Runs a sync if one is due; [force] skips only the interval check. [foreground]: the app is in the foreground, so
+     * the sync may ask the user ([startForegroundSync]).
      *
      * Cancelling the caller (for example a BGTask expiry) also cancels the started sync.
      *
      * @return true when nothing needed doing or the sync succeeded; false when sign-in failed or the sync failed
      */
-    suspend fun runOnce(force: Boolean = false): Boolean {
+    suspend fun runOnce(force: Boolean = false, foreground: Boolean = false): Boolean {
         if (!canRun()) return true
         if (!force && nowMs() - lastSynchronizedMs() < intervalSeconds() * 1000) return true
         if (!signedIn() && signIn() != true) return false
-        val sync = startSync()
+        val sync = (if (foreground) startForegroundSync else null)?.invoke() ?: startSync()
         return try {
             sync.await()
         } catch (e: CancellationException) {
