@@ -125,14 +125,30 @@ class NextCloudListingWatermarkTest {
         }
     }
 
-    /** A SEARCH answer below the limit is complete and used as it is. */
+    /** A SEARCH answer below Nextcloud's default cap of 100 is complete and used as it is. */
     @Test
     fun incrementalListingBelowTheSearchLimitUsesTheSearchAnswer() {
-        withListingServer(listOf(patchResponses(1..150) { "Tue, 02 Jan 2024 03:04:05 GMT" })) { adapter, server ->
+        withListingServer(listOf(patchResponses(1..99) { "Tue, 02 Jan 2024 03:04:05 GMT" })) { adapter, server ->
             val files = awaitOperation { adapter.listFiles(listOf("/sync-documents/dev"), null, null, 0L) }
             assertEquals("SEARCH", server.takeRequest(5, TimeUnit.SECONDS)!!.method)
-            assertEquals(150, files.size)
+            assertEquals(99, files.size)
             assertEquals("no further request", 2, server.requestCount)
+        }
+    }
+
+    /**
+     * #4294 review: a server that ignores or clamps d:nresults to Nextcloud's default 100 answers 100 results, oldest
+     * first, with no error element: the newest patches would be cut silently. A page of 100 or more lists the folder.
+     */
+    @Test
+    fun incrementalListingAtTheServerDefaultCapListsTheFolderInstead() {
+        val folder = fileResponse("dev/", "Tue, 02 Jan 2024 03:04:05 GMT", folder = true) +
+            patchResponses(1..130) { "Tue, 02 Jan 2024 03:04:05 GMT" }
+        withListingServer(listOf(patchResponses(1..100) { "Tue, 02 Jan 2024 03:04:05 GMT" }, folder)) { adapter, server ->
+            val files = awaitOperation { adapter.listFiles(listOf("/sync-documents/dev"), null, null, 0L) }
+            assertEquals("SEARCH", server.takeRequest(5, TimeUnit.SECONDS)!!.method)
+            assertEquals("PROPFIND", server.takeRequest(5, TimeUnit.SECONDS)!!.method)
+            assertEquals(130, files.size)
         }
     }
 

@@ -63,8 +63,14 @@ const val NEXTCLOUD_SECRET_FILE_NAME_KEY = "nextCloudSecretFile"
 private const val HTTP_NOT_FOUND = 404
 private const val HTTP_UNAUTHORIZED = 401
 private const val DOCUMENT_SEARCH_LIMIT = 512
-/** The SEARCH limit of an incremental listing; a response this long is listed again with PROPFIND. */
+/** The SEARCH limit of an incremental listing (d:nresults). */
 private const val CHANGED_SEARCH_LIMIT = 512
+/**
+ * A SEARCH answer with this many results or more is not trusted (#4294 review): Nextcloud caps a SEARCH at 100 results by
+ * default, oldest first, with no error element (seen on Nextcloud 35 without d:nresults), and a server that ignores or
+ * clamps d:nresults would cut the newest files silently. Such a listing falls back to PROPFIND.
+ */
+private const val SEARCH_TRUSTED_BELOW = 100
 private val DOCUMENT_SEARCH_REFUSALS = setOf(400, 403, 405, 413, 422, 501, 507)
 
 class NextCloudAdapter(
@@ -250,7 +256,8 @@ class NextCloudAdapter(
     /**
      * The files in [folder] modified after [since] (whole seconds, as SEARCH compares them). SEARCH sends an explicit
      * limit: without one Nextcloud returns at most 100 results, oldest first, and the rest would be lost silently
-     * (#4294). A response that reaches the limit, or is otherwise incomplete, and a server that refuses SEARCH fall back to
+     * (#4294). A response of [SEARCH_TRUSTED_BELOW] results or more (a server may ignore or clamp the limit), or one that
+     * is otherwise incomplete, and a server that refuses SEARCH fall back to
      * listing the folder (PROPFIND, complete) and filtering it here. A file with an unknown modification time is kept,
      * so that the caller's check refuses it.
      */
@@ -260,7 +267,7 @@ class NextCloudAdapter(
                 val result = GenericRemoteOperation(
                     NextCloudSearchMethod(client, folder, since, resultLimit = CHANGED_SEARCH_LIMIT),
                     requireCompleteResponse = true,
-                    resultLimit = CHANGED_SEARCH_LIMIT,
+                    resultLimit = SEARCH_TRUSTED_BELOW,
                 ).execute()
                 if (result.isSuccess) return result.data as List<RemoteFile>
                 if (result.httpCode !in DOCUMENT_SEARCH_REFUSALS) throw result.asIOException()
@@ -293,7 +300,7 @@ class NextCloudAdapter(
                 val result = GenericRemoteOperation(
                     NextCloudSearchMethod(client, rootFolderId, createdTimeAtLeast, name, DOCUMENT_SEARCH_LIMIT),
                     requireCompleteResponse = true,
-                    resultLimit = DOCUMENT_SEARCH_LIMIT,
+                    resultLimit = SEARCH_TRUSTED_BELOW,
                 ).execute()
                 if (result.isSuccess) {
                     return filterChangedDocumentFiles(result.data as List<RemoteFile>, parents, name, createdTimeAtLeast)
