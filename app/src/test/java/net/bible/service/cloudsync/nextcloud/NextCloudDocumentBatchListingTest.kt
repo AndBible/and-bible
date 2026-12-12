@@ -104,6 +104,20 @@ class NextCloudDocumentBatchListingTest {
         assertTrue(dav.queries.single().contains("512"))
     }
 
+    /**
+     * #4294 review: a server that ignores or clamps d:nresults answers at most Nextcloud's default 100 results, oldest
+     * first, without an error element. A page of 100 is not trusted either.
+     */
+    @Test fun pageOfTheServerDefaultLimitFallsBack() = withServer { dav, adapter ->
+        val folderCount = 8
+        // 100 distinct paths (the library's multistatus keeps one response per href); 8 of them are in requested folders.
+        dav.searchBody = (0 until 100).joinToString("") { file("$root/DOC$it/meta.json") }
+        dav.generateFolderMeta = true
+        val files = awaitOperation { adapter.listChangedFilesInFolders(root, (0 until folderCount).map { "$root/DOC$it" }, "meta.json", 0) }
+        assertEquals(folderCount, files.size)
+        assertEquals(folderCount, dav.methods.count { it == "PROPFIND" })
+    }
+
     @Test fun optionalMissingPropertiesInPropfindAreNotPartialFileListings() = withServer { dav, adapter ->
         dav.searchCode = 405
         dav.folderBody = file("$root/A/meta.json").replace("</d:response>", """<d:propstat><d:prop><oc:optional/></d:prop><d:status>HTTP/1.1 404 Not Found</d:status></d:propstat></d:response>""")

@@ -35,7 +35,9 @@ class FakeSyncSettingsService(initial: SyncSettingsSnapshot) : SyncSettingsServi
     override fun setAdapter(value: String) { calls += "adapter=$value" }
     var resetFailure: Throwable? = null
     override suspend fun resetSync() { calls += "reset"; resetFailure?.let { throw it } }
-    override suspend fun skipPatchGap(categoryKey: String, shown: Any) { calls += "skipGap:$categoryKey:$shown" }
+    /** What [skipPatchGap] answers: whether the skip took effect. */
+    var skipResult = SkipGapResult.SKIPPED
+    override suspend fun skipPatchGap(categoryKey: String, shown: Any): SkipGapResult { calls += "skipGap:$categoryKey:$shown"; return skipResult }
     override fun formatEnableDocumentsMessage(summary: DocSyncSummaryData) = "docs-msg"
 
     var applyResult = ApplyResult.Applied
@@ -837,5 +839,32 @@ class SyncSettingsControllerTest {
 
         c.confirmSkipPatchGap()
         assertEquals(1, svc.calls.count { it.startsWith("skipGap") }, "no second skip without a dialog")
+    }
+
+    /** #4294 rework: a confirmed skip that skipped nothing because the gap changed meanwhile says so instead of closing silently. */
+    @Test fun skipThatFoundTheGapChangedSaysSo() {
+        val svc = FakeSyncSettingsService(syncSnap())
+        val c = controller(svc)
+        svc._snap.value = svc._snap.value.copy(patchGaps = mapOf("sync_enable_workspaces" to "gap-3"))
+        svc.skipResult = SkipGapResult.GAP_CHANGED
+        c.onNavigate(PATCH_GAP_ROW_PREFIX + "sync_enable_workspaces")
+        c.confirmSkipPatchGap()
+        assertEquals(SyncDialog.SkipPatchGapChanged("sync_enable_workspaces", "Nothing was skipped in “Workspaces”: the missing changes changed."), c.state.value.dialog)
+        assertEquals(false, c.state.value.loading)
+    }
+
+    /**
+     * #4294 review: a skip that failed (a network error or "update the app" already shown, or sync off, not signed in, a
+     * join pending) adds no second message over the one already given.
+     */
+    @Test fun failedSkipShowsNoSecondMessage() {
+        val svc = FakeSyncSettingsService(syncSnap())
+        val c = controller(svc)
+        svc._snap.value = svc._snap.value.copy(patchGaps = mapOf("sync_enable_workspaces" to "gap-3"))
+        svc.skipResult = SkipGapResult.FAILED
+        c.onNavigate(PATCH_GAP_ROW_PREFIX + "sync_enable_workspaces")
+        c.confirmSkipPatchGap()
+        assertEquals(SyncDialog.None, c.state.value.dialog)
+        assertEquals(false, c.state.value.loading)
     }
 }

@@ -1,5 +1,6 @@
 package net.bible.service.cloudsync
 
+import net.bible.sharedcore.settings.SkipGapResult
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
@@ -91,6 +92,8 @@ class CloudSyncRejoinTest {
         var getFailure: Throwable? = null
         /** Thrown (once) by the next [upload], after the file is stored when [uploadFailsAfterStoring]. */
         var uploadFailure: Throwable? = null
+        /** Runs once at the start of the next upload, before anything is stored: a local edit made meanwhile. */
+        var duringUpload: (suspend () -> Unit)? = null
         var uploadFailsAfterStoring = false
         /** The parent ids of every listing of files (not folders), in order. */
         val fileListings = mutableListOf<Pair<List<String>?, Long?>>()
@@ -113,12 +116,16 @@ class CloudSyncRejoinTest {
         override suspend fun listFiles(parentsIds: List<String>?, name: String?, mimeType: String?, createdTimeAtLeast: Long?): List<CloudFile> {
             if (mimeType == null) fileListings += parentsIds to createdTimeAtLeast
             return entries.filter { e ->
-                (parentsIds == null || e.parentId in parentsIds) && (name == null || e.name == name) &&
+                e.id !in hiddenFromListings && (parentsIds == null || e.parentId in parentsIds) && (name == null || e.name == name) &&
                     (mimeType == null || e.id in folderIds) && (createdTimeAtLeast == null || e.createdTime > createdTimeAtLeast) &&
                     (parentsIds == null || mimeType != null || e.id !in folderIds)
             }
         }
         override suspend fun getFolders(parentId: String) = entries.filter { it.parentId == parentId && it.id in folderIds }
+        /** Runs once after the next refusal of [uploadNew], before it throws. */
+        var onRefusal: (suspend () -> Unit)? = null
+        /** Files the listings do not show yet (a server whose listing lags behind its writes). */
+        val hiddenFromListings = mutableSetOf<String>()
         override suspend fun download(id: String, sink: Sink, onProgress: DownloadProgressListener?) {
             sink.buffer().use { out -> FileSystem.SYSTEM.source(checkNotNull(contents[id])).use { out.writeAll(it) } }
         }
@@ -136,20 +143,22 @@ class CloudSyncRejoinTest {
         fun content(id: String): Path = checkNotNull(contents[id])
         /** Names refused by [uploadNew] because a file of that name was there. */
         val refused = mutableListOf<String>()
-        /** A server (or proxy) that answers every `If-None-Match: *` with 412, whatever is there. */
-        var refusesEveryConditionalPut = false
         override suspend fun uploadNew(name: String, file: Path, parentId: String): CloudFile {
-            // WebDAV's If-None-Match: *; Google Drive has no such check (names repeat, nothing is replaced).
-            if (webDav && (refusesEveryConditionalPut || entries.any { it.parentId == parentId && it.name == name })) {
+            // WebDAV's If-None-Match: *; Google Drive has no such check (names repeat, nothing is replaced). The adapter
+            // throws only for a file that is really there (WebDavCloudAdapter checks a refusal against the path).
+            if (webDav && entries.any { it.parentId == parentId && it.name == name }) {
                 refused += "${name(parentId)}/$name"
+                onRefusal?.let { onRefusal = null; it() }
                 throw CloudFileExistsException("exists: $name")
             }
             return upload(name, file, parentId)
         }
         override suspend fun upload(name: String, file: Path, parentId: String): CloudFile {
+            duringUpload?.let { duringUpload = null; it() }
             uploadFailure?.takeIf { !uploadFailsAfterStoring }?.let { uploadFailure = null; throw it }
-            // A PUT into a deleted folder: WebDAV answers 409 Conflict, Google Drive 404.
-            if (entries.none { it.id == parentId }) throw if (webDav) okio.IOException("409 Conflict") else okio.FileNotFoundException("parent $parentId")
+            // A PUT into a deleted folder: the WebDAV adapter's PROPFIND of the folder before the PUT answers 404
+            // (FileNotFoundException), as Google Drive's upload does.
+            if (entries.none { it.id == parentId }) throw okio.FileNotFoundException("parent $parentId")
             val copy = dir / "cloud-${nextId}"
             FileSystem.SYSTEM.copy(file, copy)
             val existing = if (webDav) entries.firstOrNull { it.parentId == parentId && it.name == name } else null
@@ -737,7 +746,8 @@ class CloudSyncRejoinTest {
         edit(f, "own-3")
         val folder = ownFolderId(f)
         assertEquals(1, f.adapter.gets.count { it == folder }, "${f.adapter.gets}")
-        assertEquals(1, f.adapter.fullListingsOf(folder))
+        // One lookup by the upload, and the first pass after the join, which lists every folder in full (#4294).
+        assertEquals(2, f.adapter.fullListingsOf(folder), "${f.adapter.fileListings}")
 
         f.adapter.uploadFailure = okio.IOException("connection reset")
         f.adapter.uploadFailsAfterStoring = true // stored, the answer lost
@@ -745,7 +755,7 @@ class CloudSyncRejoinTest {
         f.adapter.uploadFailsAfterStoring = false
         edit(f, "own-5")
 
-        assertEquals(2, f.adapter.fullListingsOf(folder))
+        assertEquals(3, f.adapter.fullListingsOf(folder), "${f.adapter.fileListings}")
         assertEquals(emptyList(), f.adapter.overwritten)
         assertEquals(listOf(1L, 2L, 3L, 4L, 5L), numbersIn(f, folder))
         assertNotNull(f.db.dao.syncStatus(ownFolderName(f), 4), "the stored patch is recorded by the download")
@@ -795,7 +805,8 @@ class CloudSyncRejoinTest {
     /**
      * Legacy Google Drive state: a join from before #4298 left two device folders of the same name, the earlier one A
      * (its patch 3 missing, 4 there) and the current one B (patch 3, its status row lost). A's gap must hold back A's 4
-     * whichever folder comes first: B's 3 does not fill A's gap.
+     * whichever folder comes first: B's 3 does not fill A's gap. While the gap holds nothing applies (Q39 a), B's 3
+     * included; a skip of A's 3 applies both.
      */
     @Test fun sameNamedEarlierFolderKeepsItsGap() = withFixture(webDav = false) { f ->
         val syncFolder = previousLife(f, patches = 0)
@@ -812,8 +823,12 @@ class CloudSyncRejoinTest {
         f.db.dao.setConfig(LAST_PATCH_WRITTEN_KEY, Long.MAX_VALUE - 1)
         f.cloud.synchronize()
 
-        assertTrue("b-3" in f.labels(), "the current folder's patch is applied: ${f.labels()}")
-        assertTrue("a-4" !in f.labels(), "A's patch after its gap is held back: ${f.labels()}")
+        val shown = checkNotNull(f.cloud.patchGaps.value[f.db.category])
+        assertEquals(listOf(PatchGap(f.env.deviceIdentifier, 2L, listOf(3L))), shown, "B's 3 does not fill A's gap")
+        assertTrue("a-4" !in f.labels() && "b-3" !in f.labels(), "everything waits while the gap holds: ${f.labels()}")
+
+        assertEquals(SkipGapResult.SKIPPED, f.cloud.skipPatchGaps(f.db.category, shown))
+        assertTrue(f.labels().containsAll(setOf("a-4", "b-3")), "${f.labels()}")
     }
 
     // ---- Follow-ups of the second #4298 review ----
@@ -878,7 +893,8 @@ class CloudSyncRejoinTest {
     @Test fun driveDeletedOwnFolderIsMadeAgain() = deletedOwnFolderIsMadeAgain(webDav = false)
 
     /**
-     * The folder deleted while this process has it checked: the upload into it fails (WebDAV 409, Drive 404) and that
+     * The folder deleted while this process has it checked: the upload into it fails (not found: WebDAV's look at
+     * the folder before the PUT, Drive 404) and that
      * pass reports it; the next pass looks the folder up again and makes a new one, carrying the whole log.
      */
     @Test fun ownFolderDeletedWithinTheProcessIsMadeAgainOnTheNextPass() = withFixture(webDav = true) { f ->
@@ -911,7 +927,9 @@ class CloudSyncRejoinTest {
         f.db.dao.setConfig(SYNC_DEVICE_FOLDER_FILE_ID_KEY, deviceFolder.id)
         f.db.dao.setConfig(SYNC_NAMESPACE_KEY, f.cloud.namespace)
         (1L..3L).forEach { f.db.dao.addStatus(SyncStatus(original, it, 1L, 1L)) }
-        f.db.dao.setConfig(LAST_PATCH_WRITTEN_KEY, System.currentTimeMillis())
+        // Earlier than the edits below: a log entry stamped in the same millisecond (SQLite's clock) is not "newer", and
+        // uploadAs would find nothing to put in a patch.
+        f.db.dao.setConfig(LAST_PATCH_WRITTEN_KEY, System.currentTimeMillis() - 1000)
         f.db.dao.setConfig(LAST_SYNCHRONIZED_KEY, System.currentTimeMillis() - 1000)
         f.env.deviceIdentifier = "device-y" // the copy; no local edit follows
         f.cloud.forgetDeviceFolderChecksForTest()
@@ -953,21 +971,69 @@ class CloudSyncRejoinTest {
     }
 
     /**
-     * A server that refuses every conditional PUT (412 whatever is there) must not stop the uploads: a refused number
-     * that the listing then does not show is uploaded without the check.
+     * Branch review: a number refused in one folder says nothing about another. The folder is deleted after the refusal,
+     * so the next attempt makes a new one: its first patch must be 1, or every other device would hold the category at a
+     * gap of 1..N that can never close.
      */
-    @Test fun serverRefusingEveryConditionalPutStillGetsThePatch() = withFixture(webDav = true) { f ->
+    @Test fun refusalInAFolderThatIsThenMadeAgainDoesNotNumberTheNewFolder() = withFixture(webDav = true) { f ->
         createNew(f)
         edit(f, "own-1")
-        f.adapter.refusesEveryConditionalPut = true
+        val folder = ownFolderId(f)
+        uploadAs(f, folder, 2, "twin-2")
+        f.adapter.onRefusal = { f.adapter.delete(folder) }
         f.adapter.uploads.clear()
 
         val errors = reportedErrors { edit(f, "own-2") }
 
         assertEquals(emptyList(), errors.map { it.cause }, "no error")
         val (_, file) = f.adapter.uploads.single()
-        assertEquals("2.${f.db.version()}.sqlite3.gz", file.name)
+        assertNotEquals(folder, file.parentId)
+        assertEquals("1.${f.db.version()}.sqlite3.gz", file.name)
+    }
+
+    /**
+     * #4298 review: `LAST_PATCH_WRITTEN_KEY` moves to the time taken before the patch's entries were read. An edit made
+     * while the patch uploads is newer than that and goes with the next patch; a watermark taken after the upload would
+     * leave it out of every patch.
+     */
+    @Test fun editDuringTheUploadGoesWithTheNextPatch() = withFixture(webDav = true) { f ->
+        createNew(f)
+        edit(f, "own-1")
+        f.adapter.uploads.clear()
+        f.adapter.duringUpload = {
+            Thread.sleep(2) // a later millisecond than the patch's read, as any real upload takes
+            f.dao.insert(BookmarkEntities.Label(name = "during-upload"))
+        }
+
+        edit(f, "own-2")
+        f.cloud.synchronize()
+
+        assertEquals(2, f.adapter.uploads.size, "the edit made during the upload is not lost: ${f.adapter.uploads}")
+        val (first, second) = f.adapter.uploads.map { it.second }
+        assertEquals(setOf("own-2"), labelsInPatch(f, first))
+        assertEquals(setOf("during-upload"), labelsInPatch(f, second), "the edit made during the upload is not lost")
+    }
+
+    /**
+     * #4298 review: another writer's patch 2 that the folder's listing does not show yet (the listing lags behind the
+     * write). The refusal is real (the adapter checked the path): 2 must not be overwritten by a plain upload because
+     * the listing ends below it. The patch is numbered after the refused number instead.
+     */
+    @Test fun refusedNumberHiddenByALaggingListingIsNotOverwritten() = withFixture(webDav = true) { f ->
+        createNew(f)
+        edit(f, "own-1")
+        val folder = ownFolderId(f)
+        uploadAs(f, folder, 2, "twin-2")
+        f.adapter.hiddenFromListings += f.adapter.entries.single { it.parentId == folder && patchNumber(it.name) == 2L }.id
+        f.adapter.uploads.clear()
+
+        val errors = reportedErrors { edit(f, "own-2") }
+
+        assertEquals(emptyList(), errors.map { it.cause }, "no error")
         assertEquals(emptyList(), f.adapter.overwritten)
+        val (_, file) = f.adapter.uploads.single()
+        assertEquals("3.${f.db.version()}.sqlite3.gz", file.name)
+        assertEquals(setOf("own-2"), labelsInPatch(f, file))
     }
 
     /**

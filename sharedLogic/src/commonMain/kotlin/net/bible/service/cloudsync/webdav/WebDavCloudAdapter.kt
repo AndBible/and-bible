@@ -165,20 +165,51 @@ class WebDavCloudAdapter(
     /** Uploads, and calibrates from this write whether the server propagates child changes to the folder mtime. */
     override suspend fun upload(name: String, file: Path, parentId: String): CloudFile = upload(name, file, parentId, FileSystem.SYSTEM)
 
-    /** With `If-None-Match: *`: an existing file of that name is never replaced; the server's 412 is [CloudFileExistsException]. */
+    /**
+     * Whether this server failed to honour `If-None-Match: *` on a PUT, once in this adapter's life: it refused the
+     * conditional PUT as unsupported (400, 405, 417, 501), or answered 412 for a name that is not there. [uploadNew] then
+     * checks the name itself before a plain PUT (not atomic, but never replacing a file it sees).
+     */
+    @kotlin.concurrent.Volatile private var conditionalPutUnsupported = false
+
+    /**
+     * Never replaces an existing file of that name: [CloudFileExistsException] only when one is really there. With
+     * `If-None-Match: *`; a server that refuses the header (#4298 review: 400/405/417/501, or 412 for a name it does not
+     * have) gets a plain PUT after a look at the exact path, and so does every later upload of this adapter.
+     */
     override suspend fun uploadNew(name: String, file: Path, parentId: String): CloudFile =
         upload(name, file, parentId, FileSystem.SYSTEM, onlyIfAbsent = true)
+
+    /**
+     * Throws [CloudFileExistsException] unless [path] is free: only a not-found answer means free. Any other successful
+     * answer counts as there, even one whose href this client cannot map back to [path] (a proxy rewriting paths).
+     */
+    private suspend fun requireAbsent(path: String, cause: Throwable? = null) {
+        try { client.propfind(path, 0) } catch (_: DavNotFoundException) { return }
+        throw CloudFileExistsException("WebDAV: $path exists", cause)
+    }
 
     private suspend fun upload(name: String, file: Path, parentId: String, fs: FileSystem, onlyIfAbsent: Boolean = false): CloudFile = dav {
         val path = joinDavPath(parentId, name)
         // Always a fresh baseline: a cached value from before an earlier delete would let that delete's
         // mtime bump be credited to this PUT.
         val m0 = client.propfind(parentId, 0).also(::remember).firstOrNull { it.path == parentId }?.lastModified
-        try {
+        if (onlyIfAbsent && conditionalPutUnsupported) {
+            requireAbsent(path)
+            putFile(path, file, fs, onlyIfAbsent = false)
+        } else try {
             putFile(path, file, fs, onlyIfAbsent)
-        } catch (e: DavProtocolException) {
-            if (onlyIfAbsent && e.status == 412) throw CloudFileExistsException("WebDAV: $path exists", e)
-            throw e
+        } catch (e: Exception) {
+            val status = (e as? DavProtocolException)?.status ?: (e as? DavTransientException)?.status
+            if (!onlyIfAbsent || status !in CONDITIONAL_PUT_REFUSALS) throw e
+            // 412 normally means the name is taken. Only a file really there is refused: a server that answers 412
+            // whatever is there (or rejects the header) must not stall the uploads, nor overwrite a patch that a
+            // lagging listing does not show.
+            requireAbsent(path, e)
+            Log.w(TAG, "WebDAV server refused If-None-Match: * (HTTP $status) for a free name: uploading without it", e)
+            putFile(path, file, fs, onlyIfAbsent = false)
+            // Only once the plain PUT worked: the refusal was the header's, not a passing failure of the server.
+            conditionalPutUnsupported = true
         }
         // The PUT succeeded; calibration is best effort and must never fail the upload.
         var uploaded: DavResource? = null
@@ -251,6 +282,8 @@ class WebDavCloudAdapter(
         const val CACHE_TTL_MS = 60_000L
         /** Concurrent folder listings (PROPFINDs) of one [listFiles]. */
         const val MAX_PARALLEL_LISTINGS = 6
+        /** Answers to a conditional PUT that may mean the server does not support `If-None-Match: *` (or 412: taken). */
+        private val CONDITIONAL_PUT_REFUSALS = setOf(400, 405, 412, 417, 501)
         private const val TAG = "WebDavCloudAdapter"
     }
 }

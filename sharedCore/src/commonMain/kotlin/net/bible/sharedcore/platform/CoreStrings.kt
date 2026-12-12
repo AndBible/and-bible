@@ -226,6 +226,16 @@ interface CoreStrings {
     val syncTooOldDetail: String
     /** A persistent patch gap holds back another device's changes to [contents] (#4294). */
     fun syncPatchGap(contents: String): String
+    fun syncMergePatchGap(contents: String): String
+    /** A merge met a patch gap (#4294): skip the missing changes and merge, or cancel (the device's data is unchanged). */
+    fun syncMergeSkipGapLead(contents: String): String
+    val syncMergeSkipGapDetail: String
+    val syncMergeSkipGap: String
+    /** A fetch join ended in a patch gap (#4294): skip the missing changes now, or not now? */
+    fun syncFetchSkipGapLead(contents: String): String
+    val syncFetchSkipGapDetail: String
+    val syncSkipGapConfirm: String
+    val syncSkipGapNotNow: String
     fun backupReplaceLead(contents: String): String
     val backupReplaceDetail: String
     fun resetDatabaseLead(name: String): String

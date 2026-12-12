@@ -95,6 +95,75 @@ class NextCloudListingWatermarkTest {
         }
     }
 
+    private fun patchResponses(numbers: IntRange, modified: (Int) -> String) =
+        numbers.joinToString("") { fileResponse("dev/$it.1.sqlite3.gz", modified(it), mimeType = "application/gzip") }
+
+    private fun httpDate(epochSeconds: Long): String =
+        java.time.format.DateTimeFormatter.RFC_1123_DATE_TIME.format(java.time.Instant.ofEpochSecond(epochSeconds).atZone(java.time.ZoneOffset.UTC))
+
+    /**
+     * #4294 review (critical): Nextcloud caps a SEARCH without a limit at 100 results. An incremental listing sends an
+     * explicit limit; a response that reaches it is not trusted: the folder is listed with PROPFIND (complete) and
+     * filtered by modification time here, with SEARCH's one-second resolution.
+     */
+    @Test
+    fun incrementalListingThatReachesTheSearchLimitListsTheFolderInstead() {
+        val since = 1_704_164_645_000L + 500 // 2024-01-02 03:04:05.500
+        val sinceSeconds = since / 1000
+        val search = patchResponses(1..512) { httpDate(sinceSeconds + it) }
+        // Patches 1..3 are at or below the bound (in whole seconds), 4..600 above it.
+        val folder = fileResponse("dev/", "Tue, 02 Jan 2024 03:04:05 GMT", folder = true) +
+            patchResponses(1..600) { httpDate(sinceSeconds - 3 + it) }
+        withListingServer(listOf(search, folder)) { adapter, server ->
+            val files = awaitOperation { adapter.listFiles(listOf("/sync-documents/dev"), null, null, since) }
+            val first = server.takeRequest(5, TimeUnit.SECONDS)!!
+            assertEquals("SEARCH", first.method)
+            assertTrue(first.body!!.utf8().contains("<d:nresults>512</d:nresults>"))
+            assertEquals("PROPFIND", server.takeRequest(5, TimeUnit.SECONDS)!!.method)
+            assertEquals((4..600).map { "$it.1.sqlite3.gz" }.toSet(), files.map { it.name }.toSet())
+            assertEquals(597, files.size)
+        }
+    }
+
+    /** A SEARCH answer below Nextcloud's default cap of 100 is complete and used as it is. */
+    @Test
+    fun incrementalListingBelowTheSearchLimitUsesTheSearchAnswer() {
+        withListingServer(listOf(patchResponses(1..99) { "Tue, 02 Jan 2024 03:04:05 GMT" })) { adapter, server ->
+            val files = awaitOperation { adapter.listFiles(listOf("/sync-documents/dev"), null, null, 0L) }
+            assertEquals("SEARCH", server.takeRequest(5, TimeUnit.SECONDS)!!.method)
+            assertEquals(99, files.size)
+            assertEquals("no further request", 2, server.requestCount)
+        }
+    }
+
+    /**
+     * #4294 review: a server that ignores or clamps d:nresults to Nextcloud's default 100 answers 100 results, oldest
+     * first, with no error element: the newest patches would be cut silently. A page of 100 or more lists the folder.
+     */
+    @Test
+    fun incrementalListingAtTheServerDefaultCapListsTheFolderInstead() {
+        val folder = fileResponse("dev/", "Tue, 02 Jan 2024 03:04:05 GMT", folder = true) +
+            patchResponses(1..130) { "Tue, 02 Jan 2024 03:04:05 GMT" }
+        withListingServer(listOf(patchResponses(1..100) { "Tue, 02 Jan 2024 03:04:05 GMT" }, folder)) { adapter, server ->
+            val files = awaitOperation { adapter.listFiles(listOf("/sync-documents/dev"), null, null, 0L) }
+            assertEquals("SEARCH", server.takeRequest(5, TimeUnit.SECONDS)!!.method)
+            assertEquals("PROPFIND", server.takeRequest(5, TimeUnit.SECONDS)!!.method)
+            assertEquals(130, files.size)
+        }
+    }
+
+    /** A full listing (no lower time bound) is a PROPFIND of the folder: complete, whatever its size. */
+    @Test
+    fun fullListingListsTheFolder() {
+        val folder = fileResponse("dev/", "Tue, 02 Jan 2024 03:04:05 GMT", folder = true) +
+            patchResponses(1..150) { "Tue, 02 Jan 2024 03:04:05 GMT" }
+        withListingServer(listOf(folder)) { adapter, server ->
+            val files = awaitOperation { adapter.listFiles(listOf("/sync-documents/dev"), null, null, null) }
+            assertEquals("PROPFIND", server.takeRequest(5, TimeUnit.SECONDS)!!.method)
+            assertEquals((1..150).map { "$it.1.sqlite3.gz" }.toSet(), files.map { it.name }.toSet())
+        }
+    }
+
     private fun fileResponse(path: String, modified: String, folder: Boolean = false, mimeType: String = "application/json", creation: String = "1577836800"): String = """
         <d:response><d:href>/remote.php/dav/files/me/sync-documents/$path</d:href>
           <d:propstat><d:prop><oc:fileid>42</oc:fileid>
@@ -107,7 +176,11 @@ class NextCloudListingWatermarkTest {
         </d:response>
     """
 
-    private fun withListingServer(responses: String, block: (NextCloudAdapter) -> Unit) {
+    private fun withListingServer(responses: String, block: (NextCloudAdapter) -> Unit) =
+        withListingServer(listOf(responses)) { adapter, _ -> block(adapter) }
+
+    /** Signs in against a fake server, then answers the listing requests with [responses] in turn. */
+    private fun withListingServer(responses: List<String>, block: (NextCloudAdapter, MockWebServer) -> Unit) {
         val host = Robolectric.buildActivity(SignInActivity::class.java).setup()
         try {
             MockWebServer().use { server ->
@@ -118,10 +191,11 @@ class NextCloudListingWatermarkTest {
                     <d:getcontenttype>httpd/unix-directory</d:getcontenttype></d:prop>
                     <d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>
                 """))
-                server.enqueue(multistatus(responses))
+                responses.forEach { server.enqueue(multistatus(it)) }
                 val adapter = NextCloudAdapter(server.url("/").toString(), "me", "pw", httpsOnly = false)
                 assertTrue(awaitOperation { adapter.signIn() })
-                block(adapter)
+                server.takeRequest(5, TimeUnit.SECONDS) // the sign-in
+                block(adapter, server)
             }
         } finally {
             host.pause().stop().destroy()

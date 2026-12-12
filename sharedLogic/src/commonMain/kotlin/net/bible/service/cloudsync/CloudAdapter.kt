@@ -38,7 +38,8 @@ interface CloudAdapter : CloudFileStore {
 
     /**
      * Uploads [file] as [name] into [parentId] only when no file of that name is there yet: throws
-     * [CloudFileExistsException] when one is, where the provider can tell (WebDAV: `If-None-Match: *`). Patches use it,
+     * [CloudFileExistsException] when one is really there, where the provider can tell (WebDAV: `If-None-Match: *`, a
+     * refusal checked against the path). Patches use it,
      * so a number already taken is never replaced (#4298). The default is [upload]: on Google Drive names may repeat
      * and an upload never replaces a file.
      */

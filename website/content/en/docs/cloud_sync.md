@@ -52,7 +52,8 @@ When you tap **Apply**, a *Checking the cloud…* dialog looks for data that you
         same item was changed on both sides, the newer change is kept. This
         device’s data is also sent to your other devices. If anything goes wrong,
         this device’s data is restored as it was and sync stays off for that
-        category.
+        category. If changes from another device are missing on the server, see
+        [Missing Changes from Another Device](#missing-changes-from-another-device).
     - **Copy from cloud** — replaces this device’s data with the cloud data.
     - **Copy to cloud** — replaces the cloud’s data with this device’s data.
     - **Don’t sync** — leaves the category off.
@@ -297,12 +298,14 @@ partly copied). Then the changes in the missing file, and the later ones from
 the same device, cannot be applied safely, because later changes can build on
 earlier ones.
 
-*AndBible* keeps syncing everything else: the other devices' changes still
-arrive, and only that one device's later changes wait. A sync message names the
-data category, for example *Sync of Workspaces and Windows is incomplete:
-changes from another device are missing on the server.* If the missing file
-shows up again (for example, because the other device was still uploading),
-the waiting changes are applied by themselves.
+While a file is missing, *AndBible* pauses all incoming changes of that data
+category, from all your devices: a change from another device may build on one
+in the missing file, and applied too early it could be lost. Your changes on
+this device are still uploaded. A sync message names the data category, for
+example *Sync of Workspaces and Windows is paused: changes from another device
+are missing on the server.* If the missing file shows up again (for example,
+because the other device was still uploading), the gap closes by itself and
+everything that waited is applied.
 
 If the file will not come back, you can go on without it:
 
@@ -313,9 +316,23 @@ If the file will not come back, you can go on without it:
 The missing changes from that device then never arrive on this device, and
 later changes from that device that depend on them may be dropped (for
 example, a bookmark's label that was created in the missing file). Everything
-the device uploaded after the gap is applied. The choice affects only this
+that waited, from all devices, is then applied. The choice affects only this
 device: each of your other devices shows the same row and must decide for
-itself. *AndBible* never skips missing changes without your confirmation.
+itself. *AndBible* never skips missing changes without your confirmation. If
+the missing changes have changed in the meantime (for example, another file
+went missing), nothing is skipped and you are told so; look at the row again.
+
+When you set up sync on a device with **Copy from cloud** and changes are
+missing, *AndBible* asks right away whether to skip them; otherwise the device
+shows the cloud's data without any of the waiting changes until the gap closes
+or you skip it.
+
+**Merge** cannot use the cloud's data while changes are missing: this device's
+older data could otherwise overwrite newer changes on all your devices.
+*AndBible* puts this device's data back as it was and asks whether to skip
+the missing changes and merge. If you cancel, sync stays off for that
+category; you can turn it on again later and merge, or choose **Copy from
+cloud** instead, which replaces this device's own data with the cloud's.
 
 ## Resetting Sync
 
