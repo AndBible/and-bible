@@ -67,9 +67,18 @@ interface CloudAdapter : CloudFileStore {
      * [file]'s time in the clock [listPatchFolders] filters by, as the server listed it: no conversion with
      * [listingClockOffsetMs], whose readings can disagree between responses. CloudSync stores its listing-clock
      * watermarks from it. The default is [CloudFile.createdTime] (Google Drive: the server's; Nextcloud: the uploader's
-     * clock, which its listing filters by; its [CloudFile.serverModifiedTime] is another clock).
+     * clock, the `modifiedTimestamp` its listing filters by, which it also hands out as [CloudFile.serverModifiedTime]).
      */
     fun listingClockTime(file: CloudFile): Long = file.createdTime
+
+    /**
+     * True when deleting a folder can delete files in it that a listing of it has not shown yet: a file-tree store whose
+     * listing is a local replica that a sync daemon fills over time (iCloud Drive: deleting the directory deletes it in
+     * the cloud with every file the device has not received yet). CloudSync then never deletes a superseded device
+     * folder as a whole, only the patch files it listed and applied, one by one (#4300 review A I-1). False (the default)
+     * for a server whose listing is the server's own (Google Drive, Nextcloud, WebDAV).
+     */
+    val folderDeleteMayDropUnlistedFiles: Boolean get() = false
 
     /**
      * Lists the patch files of several device folders, each from its own lower bound. A folder whose
