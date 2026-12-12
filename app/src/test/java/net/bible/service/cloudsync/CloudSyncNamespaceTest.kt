@@ -89,8 +89,9 @@ class CloudSyncNamespaceTest {
         }
         override suspend fun createNewFolder(name: String, parentId: String?): CloudFile {
             createdFolders += name
-            return CloudFile("id-$name", name, 0, 0, parentId ?: "")
+            return CloudFile("id-$name", name, 0, 0, parentId ?: "").also { folders += it }
         }
+        private val folders = mutableListOf<CloudFile>()
         override suspend fun upload(name: String, file: Path, parentId: String) = CloudFile("up-$name", name, 1, 1, parentId)
         override suspend fun isSyncFolderKnown(dbDef: SyncableDatabaseAccessor<*>, name: String, id: String) = folderKnown
         override suspend fun makeSyncFolderKnown(dbDef: SyncableDatabaseAccessor<*>, name: String, id: String) {}
@@ -99,7 +100,8 @@ class CloudSyncNamespaceTest {
         override suspend fun signIn() = true
         override suspend fun signOut() {}
         override suspend fun get(id: String): CloudFile = CloudFile(id, id.removePrefix("id-").removePrefix("existing-"), 0, 0, "")
-        override suspend fun getFolders(parentId: String): List<CloudFile> = emptyList()
+        // Like a server: the folders created under it (a merge creates its device folder before it lists them, #4294).
+        override suspend fun getFolders(parentId: String): List<CloudFile> = folders.filter { it.parentId == parentId }
         override suspend fun download(id: String, sink: Sink, onProgress: DownloadProgressListener?) {
             sink.write(okio.Buffer().write(initialFileBytes!!), initialFileBytes!!.size.toLong())
             sink.flush(); sink.close()

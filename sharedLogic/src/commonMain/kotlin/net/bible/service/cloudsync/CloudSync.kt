@@ -1121,7 +1121,7 @@ class CloudSync(
         val snapshot = createTempFile(env.tmpDir.toPath(), "andbible-merge-snapshot-", ".tmp")
         var restoreFailed = false
         try {
-            DatabaseContainer.replacingDatabases { token ->
+            return DatabaseContainer.replacingDatabases { token ->
                 var pristineReady = false
                 try {
                     mergeStageHookForTest?.invoke("beforePristine")
@@ -1146,6 +1146,7 @@ class CloudSync(
                     val mergeTime = maxOf(Clock.System.now().toEpochMilliseconds(), watermark + 1)
                     mergeSnapshotIntoLocal(dbDef, env, snapshot, mergeTime)
                     mergeStageHookForTest?.invoke("afterMerge")
+                    null
                 } catch (t: Throwable) {
                     Log.e(TAG, "Merge failed for ${dbDef.categoryName}, restoring the device's database", t)
                     try {
@@ -1158,6 +1159,12 @@ class CloudSync(
                         t.addSuppressed(restoreFailure)
                     }
                     dbDef.category.setSyncEnabled(settings, false)
+                    // A gap with the device's data put back ends the replace normally: a throw out of it drops the
+                    // database instance, and the caller's retry (skip and merge) goes on with this accessor.
+                    if (t is PatchGapDuringMerge && !restoreFailed) {
+                        logSyncFailure(dbDef, "merge", t, "patch gap; the device's data is restored")
+                        return@replacingDatabases t.gaps
+                    }
                     throw t
                 }
             }
@@ -1165,14 +1172,10 @@ class CloudSync(
             dialogs.await(tooOldMessage(dbDef))
             throw CancelStartedSync()
         } catch (e: PatchGapDuringMerge) {
-            if (restoreFailed) {
-                // Not "unchanged": the next start's recovery puts the device's data back.
-                logSyncFailure(dbDef, "merge", e, "patch gap; restoring the device's data failed")
-                reportSyncError(strings.syncError, backgroundErrors, e)
-                throw CancelStartedSync()
-            }
-            logSyncFailure(dbDef, "merge", e, "patch gap; the device's data is restored")
-            return e.gaps
+            // Only when restoring failed (see above). Not "unchanged": the next start's recovery puts the data back.
+            logSyncFailure(dbDef, "merge", e, "patch gap; restoring the device's data failed")
+            reportSyncError(strings.syncError, backgroundErrors, e)
+            throw CancelStartedSync()
         } catch (e: IOException) {
             logSyncFailure(dbDef, "merge", e, "probably network down")
             reportSyncError(strings.syncError, backgroundErrors, e)
@@ -1184,7 +1187,6 @@ class CloudSync(
             runCatching { FileSystem.SYSTEM.delete(snapshot) }
             if (!DatabaseContainer.replacing) notifyWorkspaceRefreshRequired()
         }
-        return null
     }
 
     private fun mergeOriginalPath(dbDef: SyncableDatabaseAccessor<*>): Path = "${dbDef.localDbPath}.merge-original".toPath()
