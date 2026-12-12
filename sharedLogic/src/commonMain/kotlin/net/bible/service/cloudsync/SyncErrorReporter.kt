@@ -84,8 +84,8 @@ class SyncErrorReporter(private val emit: (UserMessage.ErrorNotification) -> Uni
         /**
          * Records [text] as an error shown beside the run's one error, with the report button and [cause]: it is not
          * hidden by an error that came first (the single slot of [report]). Once per text. It leaves the failing streak
-         * alone, as a [notice] does (a later, different error is not demoted by it), and is never marked repeated: its
-         * caller decides how seldom it is raised.
+         * alone: a run whose only message is this one neither continues nor ends the streak (a [notice], in contrast,
+         * ends it), and it is never marked repeated: its caller decides how seldom it is raised.
          */
         fun reportAlso(text: String, background: Boolean, cause: Throwable? = null) {
             val message = UserMessage.ErrorNotification(text, null, showReportButton = true, background = background,
@@ -116,7 +116,7 @@ class SyncErrorReporter(private val emit: (UserMessage.ErrorNotification) -> Uni
             val notices = notices.value
             if (completed) {
                 if (shown != null) previousRunFailed.value = true
-                else if (!silentFailure.value) previousRunFailed.value = false
+                else if (!silentFailure.value && also.isEmpty()) previousRunFailed.value = false
                 previousNotices.value = notices.mapTo(HashSet()) { it.text!! }
             }
             val all = listOfNotNull(shown) + also + notices

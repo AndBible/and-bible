@@ -114,6 +114,24 @@ class SyncErrorReporterTest {
         assertTrue(shown.last().repeated)
     }
 
+    /** A failed download of the same pass (a generic error first) does not hide the refusal. */
+    @Test fun anAlsoReportedErrorIsNotHiddenByAnotherErrorOfTheRun() {
+        val run = reporter.beginRun()
+        run.report("generic", background = false)
+        run.reportAlso("refused", background = false, cause = IllegalStateException("x"))
+        run.end()
+        assertEquals(listOf("generic", "refused"), shown.map { it.text })
+        assertTrue(shown[1].showReportButton)
+    }
+
+    /** A pass whose only message is the refusal does not end the failing streak of an earlier error. */
+    @Test fun aRunWithOnlyAnAlsoReportedErrorKeepsTheFailingStreak() {
+        failingRun()
+        reporter.beginRun().apply { reportAlso("upload refused", background = false); end() }
+        failingRun()
+        assertTrue(shown.last().repeated, "the same error after the refusal-only pass is still a repeat")
+    }
+
     /** #4294 review: a notice (a held-back patch gap) is shown beside the run's error, not instead of it. */
     @Test fun aNoticeIsShownBesideTheRunsError() {
         val run = reporter.beginRun()

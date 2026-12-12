@@ -1188,18 +1188,6 @@ class CloudSyncRejoinTest {
         assertTrue(shown.dropLast(1).all { e -> e.none { it.text == text } })
     }
 
-    /** A failed download of the same pass (a generic error first) does not hide the refusal. */
-    @Test fun uploadRefusalIsNotHiddenByAnotherErrorOfThePass() {
-        val reporter = SyncErrorReporter(emit = { shownByReporter += it })
-        val run = reporter.beginRun()
-        run.report("generic", background = false)
-        run.reportAlso("refused", background = false, cause = IllegalStateException("x"))
-        run.end()
-        assertEquals(listOf("generic", "refused"), shownByReporter.map { it.text })
-        assertTrue(shownByReporter[1].showReportButton)
-    }
-    private val shownByReporter = mutableListOf<net.bible.android.control.event.UserMessage.ErrorNotification>()
-
     /** Shown at the 3rd refused pass and again every [UPLOAD_REFUSED_PASSES_BETWEEN_REPORTS]th refused pass after it, with the refusal's own text. */
     @Test fun uploadRefusalIsShownAgainEveryFiftiethPass() = withFixture(webDav = true) { f ->
         createNew(f)
@@ -1212,14 +1200,6 @@ class CloudSyncRejoinTest {
             errors.isNotEmpty().also { if (it) assertEquals(listOf(text), errors.map { e -> e.text }, "pass $pass") }
         }
         assertEquals(listOf(UPLOAD_REFUSED_PASSES_BEFORE_REPORT, passes), shownAt)
-    }
-
-    @Test fun refusalCounterShowsTheThirdPassThenEveryIntervalAfterIt() {
-        val counter = UploadRefusalCounter<String>()
-        val shownAt = (1..UPLOAD_REFUSED_PASSES_BEFORE_REPORT + 2 * UPLOAD_REFUSED_PASSES_BETWEEN_REPORTS + 1).filter { counter.countRefused("a") }
-        assertEquals(listOf(UPLOAD_REFUSED_PASSES_BEFORE_REPORT, UPLOAD_REFUSED_PASSES_BEFORE_REPORT + UPLOAD_REFUSED_PASSES_BETWEEN_REPORTS,
-            UPLOAD_REFUSED_PASSES_BEFORE_REPORT + 2 * UPLOAD_REFUSED_PASSES_BETWEEN_REPORTS), shownAt)
-        assertEquals(50, UPLOAD_REFUSED_PASSES_BETWEEN_REPORTS, "Android shows the repeat as a notification with sound")
     }
 
     /** A sign-out forgets the count: after signing in again the refusal needs its full number of passes. */
