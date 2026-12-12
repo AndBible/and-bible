@@ -38,8 +38,14 @@ fun newFolderListingSlots() = Semaphore(MAX_PARALLEL_FOLDER_LISTINGS)
  * One device folder of [CloudAdapter.listPatchFolders]: its files are listed from [createdTimeAtLeast] on (null: in
  * full). [unchangedToken] is what an earlier listing of this folder returned in [PatchFolderListing.tokens]; the caller
  * passes it only when everything that listing found has been applied, and when the folder may be left out if unchanged.
+ * [listingClockOffsetMs] is the [CloudAdapter.listingClockOffsetMs] the caller converted [createdTimeAtLeast] to this
+ * device's clock with: an adapter that converts it back uses the same one (null: its current one), so a response that
+ * moved the offset since (a node or proxy whose clock differs) cannot shift the bound (#4299 follow-up review).
  */
-class PatchFolderQuery(val folderId: String, val createdTimeAtLeast: Long?, val unchangedToken: String? = null)
+class PatchFolderQuery(
+    val folderId: String, val createdTimeAtLeast: Long?, val unchangedToken: String? = null,
+    val listingClockOffsetMs: Long? = null,
+)
 
 /**
  * The files of a [CloudAdapter.listPatchFolders] call, and per folder an opaque token that says what the folder held

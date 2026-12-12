@@ -337,6 +337,41 @@ class WebDavCloudAdapterListingTest {
     }
 
     /**
+     * #4299 follow-up review (F2's other half): a bound is converted back to the server's clock with the offset CloudSync
+     * converted it with ([PatchFolderQuery.listingClockOffsetMs]), not the client's live one. Here a response from a node
+     * whose clock is an hour ahead moved the client's offset since: read live, it put the bound an hour late and hid
+     * that hour's patches.
+     */
+    @Test fun boundIsConvertedBackWithTheOffsetItWasConvertedWith() = runBlocking {
+        val bound = 1_790_000_000_000L
+        fun date(ms: Long) = java.time.format.DateTimeFormatter.RFC_1123_DATE_TIME
+            .format(java.time.Instant.ofEpochMilli(ms).atZone(java.time.ZoneOffset.UTC))
+        val engine = MockEngine { request ->
+            val path = request.url.encodedPath.trimEnd('/')
+            val body = """<?xml version="1.0" encoding="utf-8"?><d:multistatus xmlns:d="DAV:">
+                <d:response><d:href>$path/</d:href><d:propstat><d:prop><d:resourcetype><d:collection/></d:resourcetype>
+                </d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>
+                <d:response><d:href>$path/1.14.sqlite3.gz</d:href><d:propstat><d:prop><d:resourcetype/>
+                <d:getcontentlength>10</d:getcontentlength><d:getlastmodified>${date(bound + 10 * 60_000L)}</d:getlastmodified>
+                </d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response></d:multistatus>"""
+            respond(body, HttpStatusCode.MultiStatus, headersOf(HttpHeaders.ContentType to listOf("application/xml; charset=utf-8"),
+                HttpHeaders.Date to listOf(date(bound + 60 * 60_000L))))
+        }
+        val state = object : WebDavStateStore { override var propagation = Propagation.UNKNOWN; override var certPin: CertPin? = null }
+        val ui = object : WebDavSignInUi {
+            override suspend fun confirmCertificate(info: DavCertificateInfo) = true
+            override fun message(kind: WebDavMessage) = kind.name
+        }
+        val adapter = WebDavCloudAdapter(WebDavConfig("https://h/dav/", "me", "pw", ""), state, ui, "device", { c, _ ->
+            WebDavClient(createWebDavHttpClient(engine, c.username, c.password), c.serverUrl, c.username, c.password, { bound })
+        }, nowMs = { bound })
+        adapter.signIn()
+        assertEquals(60 * 60_000L, adapter.listingClockOffsetMs, "sanity: a response moved the offset")
+        val files = adapter.listPatchFolders(listOf(PatchFolderQuery("sync/b", bound, listingClockOffsetMs = 0L))).files
+        assertEquals(listOf("sync/b/1.14.sqlite3.gz"), files.map { it.id })
+    }
+
+    /**
      * #4299 follow-up: a folder left out because its mtime lies below the bound is unchanged as surely as one whose
      * token matches. It keeps a token (when its mtime is older than the margin), so CloudSync does not drop the stored
      * one (the next pass's bound would leave it out without one too).

@@ -142,12 +142,16 @@ class WebDavCloudAdapter(
      * folder a PROPFIND on every pass.
      */
     override suspend fun listPatchFolders(folders: List<PatchFolderQuery>, slots: Semaphore): PatchFolderListing = dav {
-        val listed = folders.asyncMap { slots.withPermit { listPatchFolder(it) } }
+        // Every bound is converted back with the offset CloudSync converted it with ([PatchFolderQuery.listingClockOffsetMs];
+        // else the one this call starts with): each response's `Date` moves the client's, and one from a node whose clock
+        // differs would shift the folders listed after it (#4299 follow-up review).
+        val offset = client.serverClockOffsetMs
+        val listed = folders.asyncMap { slots.withPermit { listPatchFolder(it, it.listingClockOffsetMs ?: offset) } }
         PatchFolderListing(listed.flatMap { it.first }, listed.mapNotNull { it.second }.toMap())
     }
 
-    private suspend fun listPatchFolder(q: PatchFolderQuery): Pair<List<CloudFile>, Pair<String, String>?> {
-        val sinceServer = q.createdTimeAtLeast?.let { it + client.serverClockOffsetMs - CLOCK_MARGIN_MS }
+    private suspend fun listPatchFolder(q: PatchFolderQuery, offset: Long): Pair<List<CloudFile>, Pair<String, String>?> {
+        val sinceServer = q.createdTimeAtLeast?.let { it + offset - CLOCK_MARGIN_MS }
         if (state.propagation == Propagation.YES && (q.unchangedToken != null || sinceServer != null)) {
             val folder = freshFolder(q.folderId)
             val m = folder?.serverMtime

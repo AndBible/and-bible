@@ -105,8 +105,9 @@ const val PATCH_GAP_DEVICES_KEY = "patchGapDevices"
  * (Nextcloud: the uploader's clock), so a steady clock skew between this device and the server or between devices can
  * no longer hide a later patch (for a clock that jumps, see [PATCH_LISTING_OVERLAP_MS]).
  *
- * Stored in the clock the adapter filters by ([CloudAdapter.listingClockOffsetMs]; WebDAV: the server's), converted to
- * and from this device's clock with the offset of the pass that reads or writes it. A watermark kept in this device's
+ * Stored in the clock the adapter filters by ([CloudAdapter.listingClockOffsetMs]; WebDAV: the server's), as the
+ * adapter listed the file ([CloudAdapter.listingClockTime]; capped with the pass's offset), and converted to this
+ * device's clock with the offset of the pass that reads it. A watermark kept in this device's
  * clock moved with every correction of that clock: a WebDAV device whose clock ran an hour ahead and was then
  * corrected listed from an hour too late and hid the patches of that hour (#4299 follow-up); one kept only in the
  * listing's clock does the same when the server's clock is corrected, so the watermarks are also kept in this
@@ -1856,8 +1857,9 @@ class CloudSync(
         val synchronizedAt = listingClockForTest?.invoke() ?: Clock.System.now().toEpochMilliseconds()
 
         val devicePatchFolders = adapter.getFolders(syncFolder)
-        // The stored watermarks are in the listing's clock: this pass reads and writes them with one offset, taken after
-        // the folder list has refreshed it (#4299 follow-up: a correction of this device's clock no longer moves them).
+        // The stored watermarks are in the listing's clock: this pass converts them to this device's clock (and caps the
+        // new ones) with one offset, taken after the folder list has refreshed it (#4299 follow-up: a correction of this
+        // device's clock no longer moves them).
         val listingClockOffset = adapter.listingClockOffsetMs
 
         // Both watermarks of a folder in this device's clock ([PATCH_DEVICE_WATERMARKS_KEY]): the listing's converted
@@ -1967,7 +1969,7 @@ class CloudSync(
             val listing = adapter.listPatchFolders(slots = listingSlots, folders = folders.map { f ->
                 val mustList = relisting || !trusted || f.name in held || f.id in untrusted || fullListingDue(f.id)
                 val token = if (mustList) null else storedTokens[f.id]
-                PatchFolderQuery(f.id, if (f.id in listedInFull) null else since[f.id], token)
+                PatchFolderQuery(f.id, if (f.id in listedInFull) null else since[f.id], token, listingClockOffset)
                     .also { if (it.createdTimeAtLeast == null && token == null) queriedInFull += f.id }
             })
             val ids = folders.mapTo(HashSet()) { it.id }
