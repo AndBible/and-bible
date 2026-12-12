@@ -1857,6 +1857,8 @@ class CloudSync(
             dbDef.dao.setConfig(listOfNotNull(
                 SyncConfiguration(PATCH_GAP_DEVICES_KEY, stringValue = gaps.map { it.deviceFolder }.distinct().joinToString("\n")),
                 SyncConfiguration(PATCH_WATERMARKS_KEY, stringValue = formatPatchWatermarks(
+                    // The cap also bounds the offset's drift within the pass (each response's Date header updates it): a
+                    // device clock that jumps forward mid-pass cannot store a watermark later than the pass start.
                     (watermarks + moved.mapValues { minOf(it.value, synchronizedAt) }).mapValues { it.value + listingClockOffset })),
                 tokens?.let { SyncConfiguration(PATCH_LISTING_TOKENS_KEY, stringValue = formatPatchListingTokens(it)) },
                 fullListings?.let { SyncConfiguration(PATCH_FULL_LISTINGS_KEY, stringValue = formatPatchWatermarks(it)) },
@@ -1908,6 +1910,9 @@ class CloudSync(
         val listedInFull = devicePatchFolders.filter { since[it.id] == null }.mapTo(HashSet()) { it.id }
         // The listing tokens this pass got, by folder id ([PATCH_LISTING_TOKENS_KEY]).
         val passTokens = HashMap<String, String>()
+        // The folders this pass really listed in full: no bound and no token. Only these count as a daily full listing; a
+        // folder without a watermark is in [listedInFull] but may still be left out by its token.
+        val queriedInFull = HashSet<String>()
         // [relisting]: a folder listed again in full (a gap to confirm, a hold that ends) must be listed: no token; nor
         // may a held one or one whose daily full listing is due. A folder without a watermark (it never had a file) keeps
         // its token: the token alone says nothing arrived since a listing that was applied.
@@ -1916,6 +1921,7 @@ class CloudSync(
                 val mustList = relisting || !trusted || f.name in held || f.id in untrusted || fullListingDue(f.id)
                 val token = if (mustList) null else storedTokens[f.id]
                 PatchFolderQuery(f.id, if (f.id in listedInFull) null else since[f.id], token)
+                    .also { if (it.createdTimeAtLeast == null && token == null) queriedInFull += f.id }
             })
             val ids = folders.mapTo(HashSet()) { it.id }
             passTokens.keys.removeAll(ids)
@@ -2070,7 +2076,7 @@ class CloudSync(
                 .groupBy { it.parentId }.mapValues { (_, files) -> files.maxOf { it.createdTime } },
                 tokens = (if (trusted) storedTokens - untrusted else emptyMap()) - listedIds + passTokens,
                 // A folder missing from this folder list keeps its time, as it keeps its watermark.
-                fullListings = fullListedAt + listedInFull.associateWith { synchronizedAt })
+                fullListings = fullListedAt + queriedInFull.associateWith { synchronizedAt })
         }
 
         if(patches.isEmpty()) {

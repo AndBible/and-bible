@@ -2169,4 +2169,27 @@ class CloudSyncWatermarkTest {
         assertTrue(f.adapter.mostListingsAtOnce.get() <= MAX_PARALLEL_FOLDER_LISTINGS,
             "at most $MAX_PARALLEL_FOLDER_LISTINGS listings at once in the pass, was ${f.adapter.mostListingsAtOnce.get()}")
     }
+
+    /**
+     * #4299 follow-up review: a folder with no watermark (no patch listed there yet) is left out by its token, not
+     * listed. That must not count as its daily full listing: otherwise each pass within the day pushed the due time on,
+     * and a folder whose token never changes (an etag that does not propagate) was never listed again.
+     */
+    @Test fun folderLeftOutByItsTokenDoesNotCountAsListedInFull() = withFixture { f ->
+        val base = System.currentTimeMillis()
+        var now = base
+        f.cloud.listingClockForTest = { now }
+        f.adapter.folders += CloudFile("third-folder", "third-device", 0L, 1L, "sync-folder")
+        f.adapter.folderTokens["third-folder"] = "t1"
+        f.cloud.synchronize()
+        now = base + 20 * 60 * 60_000L
+        f.cloud.synchronize()
+        assertEquals("t1", f.adapter.patchQueries.last().single { it.folderId == "third-folder" }.unchangedToken, "sanity: left out")
+
+        now = base + 40 * 60 * 60_000L
+        f.adapter.patchQueries.clear()
+        f.cloud.synchronize()
+        val q = f.adapter.patchQueries.first().single { it.folderId == "third-folder" }
+        assertEquals(null to null, q.createdTimeAtLeast to q.unchangedToken, "due a day after its last real full listing")
+    }
 }
