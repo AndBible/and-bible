@@ -161,6 +161,23 @@ class CloudSyncJoinProbeTest {
         assertFalse(probe.dropStaleState)
     }
 
+    /** Two same-named cloud folders (a race of two creates): every device picks the oldest, whatever the listing order. */
+    @Test fun probePicksTheOldestOfSameNamedCloudFolders() = withFixture { f ->
+        val name = f.cloud.syncFolderName(f.db.categoryName)
+        val older = CloudFile("cloud-old", name, 0L, 100L, "root")
+        val newer = CloudFile("cloud-new", name, 0L, 200L, "root")
+        f.adapter.cloudFolders = listOf(newer, older)
+        assertEquals(JoinState.NeedsDecision("cloud-old"), f.cloud.probeJoin(f.db).state)
+        f.adapter.cloudFolders = listOf(older, newer)
+        assertEquals(JoinState.NeedsDecision("cloud-old"), f.cloud.probeJoin(f.db).state)
+    }
+
+    @Test fun probeOfACloudFolderWithoutItsInitialFileIsNotReady() = withFixture { f ->
+        f.adapter.cloudFolders = listOf(CloudFile("cloud-1", f.cloud.syncFolderName(f.db.categoryName), 0L, 1L, "root"))
+        f.adapter.withoutInitial += "cloud-1"
+        assertEquals(JoinState.CloudIncomplete("cloud-1"), f.cloud.probeJoin(f.db).state)
+    }
+
     @Test fun probeWithoutCloudFolderNeedsCreate() = withFixture { f ->
         assertEquals(JoinState.NeedsCreate, f.cloud.probeJoin(f.db).state)
     }

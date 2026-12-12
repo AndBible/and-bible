@@ -870,7 +870,7 @@ class CloudSync(
             dropStaleState = true
         }
         if (!listCloud) return probe(JoinState.NeedsCreate, dropStaleState, cloudListed = false)
-        val cloudFolder = adapter.listFiles(name = syncFolderName(dbDef.categoryName)).firstOrNull()
+        val cloudFolder = pickCloudFolder(dbDef, adapter.listFiles(name = syncFolderName(dbDef.categoryName)))
             ?: return probe(JoinState.NeedsCreate, dropStaleState)
         if (adapter.listFiles(parentsIds = listOf(cloudFolder.id), name = INITIAL_BACKUP_FILENAME).isEmpty()) {
             // This device's own "Copy to cloud", cut off before its initial file was in place (its device folder is
@@ -879,6 +879,16 @@ class CloudSync(
             if (!ownUnfinishedCreate) return probe(JoinState.CloudIncomplete(cloudFolder.id), dropStaleState)
         }
         return probe(JoinState.NeedsDecision(cloudFolder.id), dropStaleState)
+    }
+
+    /**
+     * The category's cloud folder among [listed]. Two of the same name come from a race of two creates (Google Drive
+     * allows them): every device takes the oldest, whatever order the listing has, so that the devices do not split.
+     */
+    private fun pickCloudFolder(dbDef: SyncableDatabaseAccessor<*>, listed: List<CloudFile>): CloudFile? {
+        val picked = listed.minWithOrNull(compareBy<CloudFile>({ it.createdTime }, { it.id })) ?: return null
+        if (listed.size > 1) Log.w(TAG, "${listed.size} cloud folders for ${dbDef.categoryName}: ${listed.map { "${it.id}@${it.createdTime}" }}, using the oldest ${picked.id}")
+        return picked
     }
 
     /** Applies the probe's clean-ups (namespace reset, stale-state removal), the only writes before the join acts. */
@@ -1527,11 +1537,21 @@ class CloudSync(
                             // A create answer holds when the folder is missing; a fetch/merge bound to folder X does not.
                             val createOk = state !is JoinState.NeedsCreate || stored == null || !stored.fromDecision || stored.folderId == null
                             val usable = usable0 && createOk
+                            // This device was joined and its cloud folder is gone, with no other listed: perhaps another
+                            // device's "Copy to cloud" whose new folder Drive does not list yet. Creating one here could
+                            // split the devices over two same-named folders: an automatic pass leaves it to a pass the user
+                            // started. Nothing is cleaned up, so that pass still sees the device was joined.
+                            val vanished = state is JoinState.NeedsCreate && probe.cloudListed && probe.dropStaleState
                             if (usable) { operations[category] = stored!!.operation; usedStored[category] = stored }
+                            else if (vanished && !allowInteraction) {
+                                Log.i(TAG, "Cloud folder of ${dbDef.categoryName} is gone: not making a new one in an automatic pass")
+                                skipped += category
+                            }
                             else if (askJoins) toAsk += probe
                             else {
-                                // An OS refresh must not decide whether to fetch, create, or disable a category.
-                                guardInit(dbDef, "initialize") { applyProbeCleanups(dbDef, probe); throw CancelStartedSync() }
+                                // An OS refresh must not decide whether to fetch, create, or disable a category. Its
+                                // clean-ups wait for the join too: the stale folder id is what tells a later pass that
+                                // this device was joined (see above).
                                 skipped += category
                             }
                             if (stored != null && !usable) takeStoredJoin(category)

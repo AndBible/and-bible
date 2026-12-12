@@ -328,6 +328,33 @@ class CloudSyncTwoPhaseJoinTest {
         assertEquals(0, f.adapter.downloads.get(), "nothing fetched")
     }
 
+    /**
+     * #4075 review: this device was joined, and its cloud folder is gone with no new one listed (another device's "Copy
+     * to cloud" in progress, its new folder not yet in Drive's listing). An automatic pass used to create a new folder
+     * silently, which could split the devices over two same-named folders. It now leaves the category for a pass the
+     * user started, also after an OS background pass ran first; that one creates the folder as before.
+     */
+    @Test fun automaticPassDoesNotRecreateAVanishedCloudFolder() = withFixture { f ->
+        val c = SyncableDatabaseDefinition.WORKSPACES
+        f.enable(c); f.join(c)
+        f.adapter.folderKnown = false // the folder this device joined is gone, and no other is listed
+        f.cloud.synchronize(allowInteraction = false) // an OS background pass first
+        f.cloud.synchronize(allowInteraction = false, askJoins = true)
+        assertTrue(f.adapter.createdFolders.isEmpty(), "no folder made by an automatic pass: ${f.adapter.createdFolders}")
+        assertEquals(0, f.requests.size, "and no dialog")
+        assertTrue(f.enabled(c))
+        f.cloud.synchronize()
+        assertTrue(f.adapter.createdFolders.contains(f.folderName(c)), "a pass the user started creates it, as before")
+    }
+
+    /** A category never joined on this device still gets its cloud folder from an automatic pass (unchanged). */
+    @Test fun automaticPassStillCreatesTheFolderOfANewCategory() = withFixture { f ->
+        val c = SyncableDatabaseDefinition.WORKSPACES
+        f.enable(c)
+        f.cloud.synchronize(allowInteraction = false, askJoins = true)
+        assertTrue(f.adapter.createdFolders.contains(f.folderName(c)), "${f.adapter.createdFolders}")
+    }
+
     @Test fun osBackgroundPassNeverJoinsAReplacedCloud() = withFixture { f ->
         replacedCloud(f, *three)
         f.cloud.synchronize(allowInteraction = false)
