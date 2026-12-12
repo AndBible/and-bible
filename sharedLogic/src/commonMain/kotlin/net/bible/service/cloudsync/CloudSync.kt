@@ -433,13 +433,18 @@ class CloudSync(
      * and a note per [JoinState.NeedsCreate] one, confirmed once. Returns the operation per category (null for a
      * category the user left off), or null when the user cancelled: nothing may then be executed. With no
      * [JoinState.NeedsDecision] probe nothing is asked and every [JoinState.NeedsCreate] one gets
-     * [InitialOperation.CREATE_NEW]. One plan dialog at a time ([planMutex]).
+     * [InitialOperation.CREATE_NEW]. One plan dialog at a time ([planMutex]). A tap outside the dialog ("ask later")
+     * is null too here; [askJoinPlanAnswer] tells it apart.
      */
-    @VisibleForTesting suspend fun askJoinPlan(probes: List<JoinProbe>): Map<SyncableDatabaseDefinition, InitialOperation?>? {
+    @VisibleForTesting suspend fun askJoinPlan(probes: List<JoinProbe>): Map<SyncableDatabaseDefinition, InitialOperation?>? =
+        (askJoinPlanAnswer(probes) as? JoinPlanAnswer.Chosen)?.operations
+
+    /** [askJoinPlan] with the three answers apart: chosen, Cancel, or a tap outside ("ask later", nothing decided). */
+    internal suspend fun askJoinPlanAnswer(probes: List<JoinProbe>): JoinPlanAnswer {
         val decisions = probes.filter { it.state is JoinState.NeedsDecision }
         val creates = probes.filter { it.state is JoinState.NeedsCreate }
         val createOps: Map<SyncableDatabaseDefinition, InitialOperation?> = creates.associate { it.category to InitialOperation.CREATE_NEW }
-        if (decisions.isEmpty()) return createOps
+        if (decisions.isEmpty()) return JoinPlanAnswer.Chosen(createOps)
         val name = { c: SyncableDatabaseDefinition -> strings.syncCategoryContents(c.name) }
         val request = AppDialogRequest.SyncJoinPlan(
             title = strings.cloudJoinPlanTitle,
@@ -477,12 +482,13 @@ class CloudSync(
             Log.i(TAG, "... got through planMutex!")
             withContext(Dispatchers.Main) { dialogs.await(request) }
         }
-        val chosen = (result as? AppDialogResult.SyncJoinChoices)?.choices ?: return null // Cancel, back or scrim.
-        return decisions.associate {
+        if (result == AppDialogResult.Neutral) return JoinPlanAnswer.Later // a tap outside: ask again later
+        val chosen = (result as? AppDialogResult.SyncJoinChoices)?.choices ?: return JoinPlanAnswer.Cancelled // Cancel, or dropped
+        return JoinPlanAnswer.Chosen(decisions.associate {
             val choice = JoinChoice.fromValue(chosen[it.category.name])
             if (choice == null) Log.w(TAG, "No valid join choice for ${it.category}: '${chosen[it.category.name]}', not syncing it")
             it.category to choice?.toOperation()
-        } + createOps
+        } + createOps)
     }
 
     /**
@@ -594,10 +600,11 @@ class CloudSync(
             onProbed()
             val asked = probes.filter { it.state is JoinState.NeedsDecision || it.state is JoinState.NeedsCreate }
             if (asked.isEmpty()) return true
-            val plan = askJoinPlan(asked)
-            if (plan == null) {
-                disableJoining(categories)
-                return false
+            val plan = when (val answer = askJoinPlanAnswer(asked)) {
+                is JoinPlanAnswer.Chosen -> answer.operations
+                JoinPlanAnswer.Cancelled -> { disableJoining(categories); return false }
+                // Nothing decided: the categories stay as they are (on, unjoined) and the next pass asks again.
+                JoinPlanAnswer.Later -> return true
             }
             synchronized(joinStateLock) { // L1-common-ok: atomicfu lock
                 for (probe in asked) {
@@ -1580,7 +1587,7 @@ class CloudSync(
                 if (toAsk.isNotEmpty()) {
                     val plan = try {
                         passPlanWaits.incrementAndGet()
-                        try { askJoinPlan(toAsk) } finally { passPlanWaits.decrementAndGet() }
+                        try { askJoinPlanAnswer(toAsk) } finally { passPlanWaits.decrementAndGet() }
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {
@@ -1589,10 +1596,14 @@ class CloudSync(
                         toAsk.forEach { skipped += it.category }
                         null
                     }
-                    if (plan == null) {
+                    when (plan) {
+                        null -> {} // the dialog failed: reported, its categories skipped
                         // Cancel: the categories being joined go off, the Ready ones keep syncing.
-                        toAsk.forEach { if (it.category !in skipped) { disableJoining(listOf(it.category)); skipped += it.category } }
-                    } else { operations.putAll(plan); answeredHere += toAsk.map { it.category } }
+                        JoinPlanAnswer.Cancelled -> toAsk.forEach { if (it.category !in skipped) { disableJoining(listOf(it.category)); skipped += it.category } }
+                        // A tap outside: nothing decided, nothing turned off; the next pass asks again.
+                        JoinPlanAnswer.Later -> toAsk.forEach { skipped += it.category }
+                        is JoinPlanAnswer.Chosen -> { operations.putAll(plan.operations); answeredHere += toAsk.map { it.category } }
+                    }
                 }
 
                 probed.asyncMap { (dbDef, probe) ->

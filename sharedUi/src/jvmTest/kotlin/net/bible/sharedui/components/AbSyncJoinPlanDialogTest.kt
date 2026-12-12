@@ -6,6 +6,9 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.click
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.v2.runComposeUiTest
 import net.bible.sharedcore.ui.dialog.AppDialogRequest
 import net.bible.sharedcore.ui.dialog.AppDialogResult
@@ -86,6 +89,12 @@ class AbSyncJoinPlanDialogTest {
 
     @Test fun cancelReturnsCancel() {
         assertEquals(listOf<AppDialogResult>(AppDialogResult.Cancel), run(plan()) { onNodeWithText("Cancel").performClick() })
+    }
+
+    /** #4075 review: a tap outside the dialog decides nothing; it answers Neutral ("ask later"), not Cancel. */
+    @Test fun tapOutsideAsksLater() {
+        val results = run(plan()) { onNodeWithTag("dialog-scrim").performTouchInput { click(Offset(2f, 2f)) } }
+        assertEquals(listOf<AppDialogResult>(AppDialogResult.Neutral), results)
     }
 
     @Test fun backWithoutRowsCancels() {

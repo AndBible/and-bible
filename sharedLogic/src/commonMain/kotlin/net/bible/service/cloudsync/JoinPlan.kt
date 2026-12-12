@@ -46,3 +46,13 @@ enum class JoinChoice(val value: String) {
         fun fromValue(value: String?): JoinChoice? = entries.firstOrNull { it.value == value }
     }
 }
+
+/** The user's answer to the join plan dialog ([CloudSync.askJoinPlanAnswer]). */
+sealed interface JoinPlanAnswer {
+    /** The operation per category; null for a category the user left off ("Don't sync"). */
+    class Chosen(val operations: Map<SyncableDatabaseDefinition, CloudSync.InitialOperation?>) : JoinPlanAnswer
+    /** The Cancel button (or the dialog dropped): the categories being joined go off. */
+    data object Cancelled : JoinPlanAnswer
+    /** A tap outside the dialog: nothing decided, nothing turned off; the next pass asks again (#4075). */
+    data object Later : JoinPlanAnswer
+}

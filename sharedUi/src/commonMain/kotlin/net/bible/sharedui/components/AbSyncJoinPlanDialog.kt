@@ -71,8 +71,9 @@ import net.bible.sharedui.theme.monoInk
  * Step 0 asks one question per category: a label and a full-width dropdown showing the chosen answer, whose menu lists
  * each answer's label and consequence. Step 1 confirms everything that will happen, one line per category; when any
  * chosen answer is destructive the line is marked and the confirm button reads `replaceText` with the warning box
- * above it. All text comes from [request]. Neither the scrim nor back dismisses either step: only Cancel/Back leave
- * (a request without rows has nothing to go back to, so Back is Cancel). [initialStep] and [initialChoices] are the golden seam.
+ * above it. All text comes from [request]. A tap outside the dialog decides nothing: it answers [AppDialogResult.Neutral]
+ * ("ask later", #4075), never Cancel. Back does not dismiss either step: only Cancel/Back leave (a request without rows has
+ * nothing to go back to, so Back is Cancel). [initialStep] and [initialChoices] are the golden seam.
  *
  * A destructive answer is never told apart by hue alone: it carries a warning icon and bold weight, and in pure
  * monochrome the ink colour.
@@ -91,8 +92,8 @@ fun AbSyncJoinPlanDialog(
     val cancel = { onResult(AppDialogResult.Cancel) }
 
     AbDialogShell(
-        onDismissRequest = {},
-        properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false),
+        onDismissRequest = { onResult(AppDialogResult.Neutral) },
+        properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = true),
         lead = (if (step == 0) request.title else request.confirmTitle)?.let { t -> { Text(t) } },
         content = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {

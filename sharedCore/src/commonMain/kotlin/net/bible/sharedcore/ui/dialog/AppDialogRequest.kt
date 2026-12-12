@@ -241,7 +241,10 @@ sealed interface AppDialogResult {
     data class Selected(val value: String) : AppDialogResult
     data class SelectedWithCheckbox(val value: String, val checked: Boolean) : AppDialogResult
     data class SelectedMany(val ids: List<String>) : AppDialogResult
-    /** The [AppDialogRequest.SyncJoinPlan] answer: each row key mapped to its chosen [DialogAnswer.value]. */
+    /**
+     * The [AppDialogRequest.SyncJoinPlan] answer: each row key mapped to its chosen [DialogAnswer.value]. That request
+     * answers [Neutral] for a tap outside it ("ask later": nothing decided) and [Cancel] for its Cancel button.
+     */
     data class SyncJoinChoices(val choices: Map<String, String>) : AppDialogResult
     /**
      * The [AppDialogRequest.ReleaseNotice] answer: the chosen [action] (null = Close, back or scrim) and the checkbox

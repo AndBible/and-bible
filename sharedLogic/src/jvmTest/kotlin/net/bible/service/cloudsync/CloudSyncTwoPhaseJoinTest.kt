@@ -366,6 +366,33 @@ class CloudSyncTwoPhaseJoinTest {
         three.forEach { assertTrue(f.enabled(it), "$it waits, enabled, for a pass that may ask") }
     }
 
+    /**
+     * #4075 review: a tap outside the plan dialog (Neutral) decides nothing. The categories stay on and untouched and the
+     * next pass asks again; only "Don't sync" (or the Cancel button) turns a category off.
+     */
+    @Test fun tapOutsideThePlanAsksLaterAndTurnsNothingOff() = withFixture { f ->
+        f.enable(*three); f.cloudHas(*three)
+        f.answer = { AppDialogResult.Neutral }
+        f.cloud.synchronize(allowInteraction = false, askJoins = true)
+        three.forEach {
+            assertTrue(f.enabled(it), "$it stays on")
+            assertNull(f.db(it).dao.getString(SYNC_FOLDER_FILE_ID_KEY), "$it is not joined")
+        }
+        assertTrue(f.adapter.createdFolders.isEmpty())
+        f.cloud.synchronize()
+        assertEquals(2, f.planRequests().size, "the next pass asks again")
+    }
+
+    /** The same for the plan the sync settings open when a category is turned on: it stays on, undecided. */
+    @Test fun tapOutsideThePlanFromTheSettingsKeepsTheCategoryOnUndecided() = withFixture { f ->
+        val c = SyncableDatabaseDefinition.BOOKMARKS
+        f.cloudHas(c)
+        f.answer = { AppDialogResult.Neutral }
+        assertTrue(f.cloud.planJoins(setOf(c), enable = true), "not a cancel")
+        assertTrue(f.enabled(c))
+        assertTrue(f.cloud.queuedJoins.value.isEmpty(), "nothing decided")
+    }
+
     @Test fun cancelDisablesOnlyJoiningCategories() = withFixture { f ->
         val ready = SyncableDatabaseDefinition.BOOKMARKS
         val joining = SyncableDatabaseDefinition.WORKSPACES
