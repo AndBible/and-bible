@@ -1699,4 +1699,22 @@ class CloudSyncRejoinTest {
 
         assertTrue(f.db.dao.getString(PATCH_GAP_DEVICES_KEY).isNullOrEmpty(), "released: ${f.db.dao.getString(PATCH_GAP_DEVICES_KEY)}")
     }
+
+    /**
+     * #4300 review B3: a long-running process (desktop) checks its own folder again after an hour, not only once per
+     * process: an OS or server restore meanwhile is found without a restart.
+     */
+    @Test fun ownFolderIsCheckedAgainAfterAnHour() = withFixture(webDav = true) { f ->
+        createNew(f)
+        (1..3).forEach { edit(f, "own-$it") }
+        val folder = ownFolderId(f)
+        f.adapter.entries.removeAll { it.parentId == folder && patchNumber(it.name) == 3L }
+        f.cloud.synchronize()
+        assertNull(f.db.dao.getString(OWN_PATCH_SUSPECTED_LOST_KEY), "checked within the hour: not listed again")
+
+        f.cloud.ageDeviceFolderChecksForTest(OWN_FOLDER_RECHECK_MS)
+        f.cloud.synchronize()
+        assertNotNull(f.db.dao.getString(OWN_PATCH_SUSPECTED_LOST_KEY), "listed again after an hour")
+    }
+
 }

@@ -164,6 +164,13 @@ const val OWN_PATCH_LISTING_GRACE_MS = 15 * 60_000L
  */
 const val OWN_PATCH_SUSPECTED_LOST_KEY = "ownPatchSuspectedLost"
 
+/**
+ * How long [CloudSync]'s look at its own device folder holds in one process before the folder is looked up and listed
+ * again (#4300 review B3): a long-running process (a desktop left open) finds a server or OS restore meanwhile without a
+ * restart, at the cost of one lookup and one listing of its own folder an hour.
+ */
+const val OWN_FOLDER_RECHECK_MS = 60 * 60_000L
+
 /** Per-category config: the [SyncNamespace] this category's stored sync folder was settled under. */
 const val SYNC_NAMESPACE_KEY = "syncNamespace"
 const val INITIAL_BACKUP_FILENAME = "initial.sqlite3.gz"
@@ -672,14 +679,22 @@ class CloudSync(
         dbDef.dao.getString(SYNC_DEVICE_FOLDER_NAME_KEY) ?: syncDeviceName
 
     private val deviceFolderCheckLock = SynchronizedObject()
-    /** Device folder ids [prepareDeviceFolder] has checked in this process, to the highest patch number known in each. */
-    private val checkedDeviceFolders = HashMap<String, Long>()
+    /**
+     * Device folder ids [prepareDeviceFolder] has checked in this process, to the highest patch number known in each and
+     * when it was checked (this device's clock; checked again after [OWN_FOLDER_RECHECK_MS]).
+     */
+    private val checkedDeviceFolders = HashMap<String, Pair<Long, Long>>()
 
     /** Test-only: forgets what [prepareDeviceFolder] learnt in this process, as a new process would. */
     @VisibleForTesting fun forgetDeviceFolderChecksForTest() = synchronized(deviceFolderCheckLock) { checkedDeviceFolders.clear(); ownFoldersToListInFull.clear() } // L1-common-ok: atomicfu lock
 
+    /** Test-only: moves this process's device folder checks [ms] into the past. */
+    @VisibleForTesting fun ageDeviceFolderChecksForTest(ms: Long) = synchronized(deviceFolderCheckLock) { // L1-common-ok: atomicfu lock
+        for ((id, check) in checkedDeviceFolders.entries.toList()) checkedDeviceFolders[id] = check.first to check.second - ms
+    }
+
     private fun rememberDeviceFolder(folderId: String, highest: Long) =
-        synchronized(deviceFolderCheckLock) { checkedDeviceFolders[folderId] = highest } // L1-common-ok: atomicfu lock
+        synchronized(deviceFolderCheckLock) { checkedDeviceFolders[folderId] = highest to Clock.System.now().toEpochMilliseconds() } // L1-common-ok: atomicfu lock
 
     /**
      * Own device folders whose patches the upload found not applied here while some of its own were missing
@@ -698,9 +713,9 @@ class CloudSync(
     private class DeviceFolder(val id: String, val highestPatch: Long, val madeAgain: Boolean = false, val uploadWaits: Boolean = false)
 
     /**
-     * Settles the device folder this install uploads to, before a patch is numbered in it: once per folder id and process
-     * (and again after an upload whose outcome is unknown, see [createAndUploadNewPatch]), the folder is looked up and
-     * listed. A failed lookup or listing propagates: no patch is numbered without them, the pass retries.
+     * Settles the device folder this install uploads to, before a patch is numbered in it: once per folder id and process,
+     * again after [OWN_FOLDER_RECHECK_MS] and after an upload whose outcome is unknown (see [createAndUploadNewPatch]),
+     * the folder is looked up and listed. A failed lookup or listing propagates: no patch is numbered without them, the pass retries.
      *
      * 1. The stored name becomes the folder's own. They can disagree: an initial file uploaded before the creator's keys
      *    were stripped from it ([createAndUploadInitial]), swapped in by a fetch of a version from before #4298 (which
@@ -739,7 +754,9 @@ class CloudSync(
      */
     private suspend fun prepareDeviceFolder(dbDef: SyncableDatabaseAccessor<*>): DeviceFolder {
         val folderId = requireDeviceFolderId(dbDef)
-        synchronized(deviceFolderCheckLock) { checkedDeviceFolders[folderId] }?.let { return DeviceFolder(folderId, it) } // L1-common-ok: atomicfu lock
+        val now = Clock.System.now().toEpochMilliseconds()
+        synchronized(deviceFolderCheckLock) { checkedDeviceFolders[folderId] } // L1-common-ok: atomicfu lock
+            ?.takeIf { (_, at) -> at <= now && now - at < OWN_FOLDER_RECHECK_MS }?.let { return DeviceFolder(folderId, it.first) }
         val actual = try {
             adapter.get(folderId).name
         } catch (e: FileNotFoundException) {
@@ -781,7 +798,6 @@ class CloudSync(
             // Confirmed by a later pass, by this device's clock alone (an upload time is the server's): one listing can
             // miss files that are there. A clock set back since the first sight starts the wait again.
             val lost = missing.map { it.patchNumber }.sorted()
-            val now = Clock.System.now().toEpochMilliseconds()
             val suspected = dbDef.dao.getConfig(OWN_PATCH_SUSPECTED_LOST_KEY)?.takeIf { it.stringValue == folderId }?.longValue
             if (suspected == null || suspected > now || now - suspected < OWN_PATCH_LISTING_GRACE_MS) {
                 if (suspected == null || suspected > now) {
