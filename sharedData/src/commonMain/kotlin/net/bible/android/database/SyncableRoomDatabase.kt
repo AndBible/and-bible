@@ -85,6 +85,10 @@ interface SyncDao {
     @Query("SELECT * FROM SyncStatus")
     suspend fun allSyncStatus(): List<SyncStatus>
 
+    /** The status rows of one device's folder only; cheaper than [allSyncStatus] filtered in memory. */
+    @Query("SELECT * FROM SyncStatus WHERE sourceDevice=:deviceId")
+    suspend fun syncStatusOfDevice(deviceId: String): List<SyncStatus>
+
     @Insert
     suspend fun addStatus(status: SyncStatus)
 

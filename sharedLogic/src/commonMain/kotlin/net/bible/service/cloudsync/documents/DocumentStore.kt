@@ -217,7 +217,9 @@ class DocumentStore(
     private suspend fun writeMeta(folderId: String, meta: DocumentSyncMeta) {
         // delete existing meta.json then upload fresh (acts as the atomic commit point)
         adapter.listFiles(parentsIds = listOf(folderId), name = DOCUMENT_META_FILENAME)
-            .forEach { deleteOrLog(it, "the previous meta") }
+            // Must throw (not deleteOrLog): on Google Drive a surviving old live meta.json next to the tombstone
+            // that follows would outlive the archive clean-up and bring a deleted document back for good.
+            .forEach { adapter.delete(it.id) }
         val tmp = createTempFile(env.tmpDir.toPath(), "andbible-", ".tmp")
         try {
             FileSystem.SYSTEM.write(tmp) { writeUtf8(meta.toJson()) }
@@ -275,10 +277,9 @@ class DocumentStore(
      * Deletes [file], a clean-up whose failure loses nothing: logged, not thrown (#4300 review B-I-a). Nextcloud and
      * WebDAV deletes throw on a refusal (a 403 or 423 of a locked or read-only file, a 207 partial failure); thrown
      * here, it failed the upload around it after the archive was sent, and the next pass sent the archive again, every
-     * pass. A leftover older archive, or one under a tombstone, is ignored by every reader; a meta.json the delete left
-     * is replaced by the upload that follows (WebDAV's PUT). On Google Drive (names repeat) it stays beside the new one:
-     * older, so an incremental listing no longer shows it, but a full listing reads both, in no set order. Drive's delete
-     * threw before #4300 too, and refuses rarely; accepted. [deleteDocument] keeps throwing: the user asked for that
+     * pass. A leftover older archive, or one under a tombstone, is ignored by every reader; the previous meta.json is NOT such a
+     * clean-up: [writeMeta] lets its delete throw (on Google Drive a surviving live meta beside a tombstone, whose
+     * archives are then removed, resurrects a deleted document with no archive). [deleteDocument] keeps throwing: the user asked for that
      * removal and is told it failed.
      */
     private suspend fun deleteOrLog(file: CloudFile, what: String) {

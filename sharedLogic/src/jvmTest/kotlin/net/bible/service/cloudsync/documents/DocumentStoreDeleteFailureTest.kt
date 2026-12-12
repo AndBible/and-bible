@@ -55,6 +55,7 @@ class DocumentStoreDeleteFailureTest {
         val folders = mutableListOf<CloudFile>()
         val uploads = mutableListOf<String>()
         val deleteAttempts = mutableListOf<String>()
+        var refuseMetaDeletes = true
         private var next = 0
         override val signedIn = true
         override suspend fun signIn() = true
@@ -72,6 +73,10 @@ class DocumentStoreDeleteFailureTest {
         }
         override suspend fun delete(id: String) {
             deleteAttempts += id
+            if (!refuseMetaDeletes && files.any { it.id == id && it.name == DOCUMENT_META_FILENAME }) {
+                files.removeAll { it.id == id }
+                return
+            }
             throw okio.IOException("423 Locked")
         }
         override suspend fun get(id: String): CloudFile = (files + folders).first { it.id == id }
@@ -90,6 +95,7 @@ class DocumentStoreDeleteFailureTest {
         val adapter = Adapter()
         val store = DocumentStore(adapter, "root", Env(dir))
         store.uploadDocument(meta("1.0"), archive())
+        adapter.refuseMetaDeletes = false
         adapter.uploads.clear()
 
         store.uploadDocument(meta("2.0"), archive()) // the 1.0 archive's delete is refused
@@ -104,12 +110,25 @@ class DocumentStoreDeleteFailureTest {
         val adapter = Adapter()
         val store = DocumentStore(adapter, "root", Env(dir))
         store.uploadDocument(meta("1.0"), archive())
+        adapter.refuseMetaDeletes = false
         adapter.uploads.clear()
 
         store.writeTombstone(meta("1.0"))
 
         assertEquals(listOf(DOCUMENT_META_FILENAME), adapter.uploads)
         assertTrue(adapter.deleteAttempts.size >= 2, "the meta's and the archive's deletes were both tried: ${adapter.deleteAttempts}")
+    }
+
+    @Test fun refusedMetaDeleteFailsTheTombstoneAndKeepsTheArchive() = runBlocking {
+        val adapter = Adapter()
+        val store = DocumentStore(adapter, "root", Env(dir))
+        store.uploadDocument(meta("1.0"), archive())
+        adapter.uploads.clear()
+
+        assertFailsWith<okio.IOException> { store.writeTombstone(meta("1.0")) }
+
+        assertTrue(adapter.uploads.isEmpty(), "no tombstone is written beside the live meta: ${adapter.uploads}")
+        assertTrue(adapter.files.any { it.name == "1.0.abmd.zip" }, "the archive stays under the live meta")
     }
 
     @Test fun purgeStillReportsARefusedDelete() = runBlocking {
