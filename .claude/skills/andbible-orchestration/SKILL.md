@@ -27,6 +27,10 @@ rules; never restate the base here. Bug rounds additionally use `fixing-bug-back
   Why: 2026-11-18, the orchestrator reviewed and fixed #4146 inline and spent its context, so reviews moved to
   subagents (opus for every child). 2026-11-19 the maintainer made the model a judgement call: video round 3 ran
   ~35 opus reviews of mostly narration edits.
+- **Reviewers that need submodule content** (moved goldens, a jsword bump): a worktree reviewer cannot read
+  the main clone's submodules; tell it to load the `worktree-submodules` skill and run its script first (1 s, no
+  network, local-only child commits included). Never let anyone `git submodule deinit` in a worktree (it
+  deletes the main clone's submodule URLs). Why: 2026-12-11, two goldens reviews could not see the PNGs.
 - **CloudSync changes get the most careful review** (`sharedLogic/.../cloudsync/`, sync adapters, join/merge,
   patch numbering, watermarks): always opus, prompted to hunt data-loss paths (missed or re-applied patches,
   overwritten files, cross-version devices sharing one sync folder, crash between writes, clock skew), and a
@@ -35,6 +39,11 @@ rules; never restate the base here. Bug rounds additionally use `fixing-bug-back
   opus review of everything the round merged under `cloudsync/` together (`git diff <BASE>..HEAD -- <paths>`): the
   pieces interact. Why: 2026-12-11 (maintainer): "sync on erityisen tärkeä mennä oikein"; in that round each sync
   review still found an Important data-loss path (#4294, #4298).
+  Judging findings: sync robustness and test coverage are worth the extra rounds, since a sync bug can mean lost user
+  data and is hard to repair later. But ask each reviewer to rate how likely the timeline is in real use (which
+  adapters, which user actions, how often); fix data-loss paths that real usage can reach, and file the far-fetched ones
+  as issues instead of spending a child on them. Real sync data-loss reports have been rare over the years.
+  (maintainer, 2026-12-11)
 - **Video children: review before the final render.** A video child asks for review after TTS and preview frames
   ("ready for review" with the diff range and preview still paths); dispatch the reviewer then, on the diff, narration,
   claims and previews. Answer with the findings or "render". The child's `done` after the render only needs the

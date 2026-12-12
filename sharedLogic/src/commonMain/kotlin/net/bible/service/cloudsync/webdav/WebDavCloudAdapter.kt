@@ -6,6 +6,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import net.bible.android.database.SyncConfiguration
 import net.bible.service.cloudsync.CloudAdapter
+import net.bible.service.cloudsync.CloudFileExistsException
 import net.bible.sharedcore.platform.cloud.CloudFile
 import net.bible.sharedcore.platform.cloud.DownloadProgressListener
 import net.bible.service.cloudsync.CloudSyncUserCancelledException
@@ -164,12 +165,21 @@ class WebDavCloudAdapter(
     /** Uploads, and calibrates from this write whether the server propagates child changes to the folder mtime. */
     override suspend fun upload(name: String, file: Path, parentId: String): CloudFile = upload(name, file, parentId, FileSystem.SYSTEM)
 
-    private suspend fun upload(name: String, file: Path, parentId: String, fs: FileSystem): CloudFile = dav {
+    /** With `If-None-Match: *`: an existing file of that name is never replaced; the server's 412 is [CloudFileExistsException]. */
+    override suspend fun uploadNew(name: String, file: Path, parentId: String): CloudFile =
+        upload(name, file, parentId, FileSystem.SYSTEM, onlyIfAbsent = true)
+
+    private suspend fun upload(name: String, file: Path, parentId: String, fs: FileSystem, onlyIfAbsent: Boolean = false): CloudFile = dav {
         val path = joinDavPath(parentId, name)
         // Always a fresh baseline: a cached value from before an earlier delete would let that delete's
         // mtime bump be credited to this PUT.
         val m0 = client.propfind(parentId, 0).also(::remember).firstOrNull { it.path == parentId }?.lastModified
-        putFile(path, file, fs)
+        try {
+            putFile(path, file, fs, onlyIfAbsent)
+        } catch (e: DavProtocolException) {
+            if (onlyIfAbsent && e.status == 412) throw CloudFileExistsException("WebDAV: $path exists", e)
+            throw e
+        }
         // The PUT succeeded; calibration is best effort and must never fail the upload.
         var uploaded: DavResource? = null
         try {
@@ -187,8 +197,8 @@ class WebDavCloudAdapter(
         uploaded?.toCloudFile() ?: CloudFile(path, name, fs.metadata(file).size ?: 0L, nowMs(), parentId)
     }
 
-    private suspend fun putFile(path: String, file: Path, fs: FileSystem) =
-        client.put(path, fs.metadata(file).size ?: 0L, GZIP_MIMETYPE) { ch ->
+    private suspend fun putFile(path: String, file: Path, fs: FileSystem, onlyIfAbsent: Boolean) =
+        client.put(path, fs.metadata(file).size ?: 0L, GZIP_MIMETYPE, onlyIfAbsent) { ch ->
             fs.source(file).buffer().use { input ->
                 val buf = ByteArray(64 * 1024)
                 while (true) { val n = input.read(buf); if (n < 0) break; ch.writeFully(buf, 0, n) }
