@@ -47,7 +47,7 @@ import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.automirrored.filled.FormatListBulleted
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
@@ -147,9 +147,9 @@ class LabelAssignSheetActions(
 
 /**
  * "Assign labels" as a bottom sheet (issue #4201), on the reading view's quick-sheet shell like the
- * workspace switcher: a header with the New (+) and Edit labels (pencil) actions, the search field and filter chips, the SAME
+ * workspace switcher: a header with the New (+) and Edit labels (list icon) actions, the search field and filter chips, the SAME
  * label list the full-screen [ManageLabelsScreen] draws ([ManageLabelsList] in [ManageLabelsMode.ASSIGN]).
- * The pencil opens that full-screen list; there is no footer (#4207: the sheet is capped at half the window).
+ * The list icon opens that full-screen list; there is no footer (#4207: the sheet is capped at half the window).
  *
  * A row tap ticks the label (in the full screen it opens the editor). A long press, and New (+), open the
  * full-screen label editor: on a phone the rows have no toggles ([manageLabelsRowTogglesShown]), so the editor is
@@ -179,13 +179,13 @@ fun LabelAssignSheet(state: LabelAssignSheetState, actions: LabelAssignSheetActi
     }
 }
 
-/** The header's actions: New (+), then Edit labels (the pencil, which [LabelAssignSheet] shows instead of a footer). */
+/** The header's actions: New (+), then Edit labels (the list icon, which [LabelAssignSheet] shows instead of a footer). */
 @Composable
 private fun RowScope.HeaderActions(actions: LabelAssignSheetActions) {
     val onClick = hideSheetThen(actions.onNewLabel)
     actions.newLabelIcon(this, onClick)
     IconButton(onClick = hideSheetThen(actions.onEditLabels), modifier = Modifier.testTag(LABEL_ASSIGN_EDIT_LABELS_TAG)) {
-        Icon(Icons.Outlined.Edit, contentDescription = LocalStrings.current.labelAssignEditLabels)
+        Icon(Icons.AutoMirrored.Filled.FormatListBulleted, contentDescription = LocalStrings.current.labelAssignEditLabels)
     }
 }
 
