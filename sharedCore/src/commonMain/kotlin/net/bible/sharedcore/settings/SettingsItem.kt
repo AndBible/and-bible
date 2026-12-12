@@ -54,6 +54,8 @@ sealed interface SettingsItem {
         val iconKey: String? = null,
         override val visible: Boolean = true,
         val enabled: Boolean = true,
+        /** Lines of [summary]/[value] shown in the row; a long hint needs more than the default one (#4227). */
+        val summaryMaxLines: Int = 1,
     ) : SettingsItem
 
     /** Integer slider (SeekBar analogue). [valueLabel] is the pre-formatted readout (e.g. "150 %").

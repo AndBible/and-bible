@@ -94,6 +94,7 @@ interface CoreStrings {
     val webDavCertificateChanged: String
     val webDavStorageFull: String
     val webDavHttpsRequired: String
+    val webDavUrlMissing: String
     val iCloudDrive: String
     fun webDavUntrustedCertificateMessage(host: String, subject: String, issuer: String, from: String, until: String, fingerprint: String): String
     /** H2: device-neutral wording of [webDavUntrustedCertificateMessage] for iOS ("this device" instead of "Android"). */

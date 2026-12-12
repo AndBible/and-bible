@@ -86,6 +86,8 @@ class NextCloudAdapter(
     private val wrongCredentialsMessage: String = "Wrong username or password.",
     /** Shown to the user when the server is full (HTTP 507; the factory passes the localized text, as WebDAV's). */
     private val storageFullMessage: String = "The sync server is out of storage space.",
+    /** Shown to the user when no server address is saved (#4228; the factory passes the localized text). */
+    private val urlMissingMessage: String = "The server address is missing.",
     /** Test seam only: lets a plain-http mock server be reached. Production always leaves it true. */
     private val httpsOnly: Boolean = true,
 ) : CloudAdapter {
@@ -117,7 +119,8 @@ class NextCloudAdapter(
     override suspend fun signIn(): Boolean {
         // Plain http is refused everywhere, also for a saved address and on the local network. The saved address is
         // kept so the user can correct it; nothing is sent before this check.
-        if (httpsOnly && serverUrl?.trim()?.startsWith("https://", ignoreCase = true) != true) {
+        if (serverUrl.isNullOrBlank()) throw CloudSyncUserFacingException(urlMissingMessage, true)
+        if (httpsOnly && serverUrl.trim().startsWith("https://", ignoreCase = true) != true) {
             throw CloudSyncUserFacingException(httpsRequiredMessage, true)
         }
         return signInOverHttps()

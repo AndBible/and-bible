@@ -43,6 +43,15 @@ class NextCloudHttpsOnlyTest {
         }
     }
 
+    @Test fun blankAddressSaysTheUrlIsMissing() {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        listOf("", "   ").forEach { url ->
+            val failure = signInWithSaved(url)
+            assertTrue("[$url]: $failure", failure is CloudSyncUserFacingException)
+            assertEquals(context.getString(net.bible.android.activity.R.string.sync_server_url_missing), failure!!.message)
+        }
+    }
+
     @Test fun savedAddressIsKeptWhenRefused() {
         signInWithSaved("http://example.org/nc")
         assertEquals("http://example.org/nc", CommonUtils.realSharedPreferences.getString("cloud_sync_server_url", null))

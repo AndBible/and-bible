@@ -41,10 +41,10 @@ class WebDavBlankUrlSignInTest {
         assertEquals(emptyList(), signInWith("   "))
     }
 
-    @Test fun blankUrlReportsTheAddressMessage() = runTest {
+    @Test fun blankUrlReportsTheUrlMissingMessage() = runTest {
         val adapter = WebDavCloudAdapter(WebDavConfig("", "u", "p", ""), state, ui, "dev", { _, _ -> error("no") })
         val e = assertFailsWith<Exception> { adapter.signIn() }
-        assertEquals(WebDavMessage.HTTPS_REQUIRED.name, e.message)
+        assertEquals(WebDavMessage.URL_MISSING.name, e.message)
         assertFalse(adapter.signedIn)
     }
 }

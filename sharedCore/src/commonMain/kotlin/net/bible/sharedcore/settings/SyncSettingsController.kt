@@ -66,7 +66,11 @@ class SyncSettingsController(
             is SyncDialog.ForgetCertificate -> d.copy(message = labels.forgetCertificateMessage)
             is SyncDialog.SkipPatchGap -> d.copy(message = labels.skipGapLead(categoryTitle(d.categoryKey)))
             is SyncDialog.SkipPatchGapChanged -> d.copy(message = labels.skipGapChanged(categoryTitle(d.categoryKey)))
-            is SyncDialog.UrlError -> d.copy(message = if (d.httpsRequired) labels.httpsRequiredMessage else labels.invalidUrlMessage)
+            is SyncDialog.UrlError -> d.copy(message = when {
+                d.urlMissing -> labels.urlMissingMessage
+                d.httpsRequired -> labels.httpsRequiredMessage
+                else -> labels.invalidUrlMessage
+            })
             SyncDialog.CheckingCloud, SyncDialog.LeaveWithPending -> d
             is SyncDialog.EnableDocuments -> d.copy(title = labels.documentsEnableDialogTitle, message = service.formatEnableDocumentsMessage(d.summary))
         }
@@ -110,6 +114,7 @@ class SyncSettingsController(
                 key = "cloud_sync_server_url", title = labels.serverUrlTitle, value = s.serverUrl,
                 summary = s.serverUrlHint?.takeIf { s.serverUrl.isBlank() },
                 visible = s.credsVisible, enabled = s.credsEnabled, iconKey = "cloud_sync_server_url",
+                summaryMaxLines = SERVER_URL_HINT_MAX_LINES,
             ))
             add(SettingsItem.TextInputRow(
                 key = "cloud_sync_username", title = labels.usernameTitle, value = s.username,
@@ -346,6 +351,10 @@ class SyncSettingsController(
     fun onTextInput(key: String, value: String) {
         val ok = service.setText(key, value)
         if (!ok) {
+            if (key == "cloud_sync_server_url" && value.isBlank()) {
+                setDialog(SyncDialog.UrlError(labels.urlMissingMessage, false, urlMissing = true))
+                return
+            }
             val httpsRequired = key == "cloud_sync_server_url" &&
                 (service.snapshot.value.httpsOnly ||
                     value.trim().startsWith("http://", ignoreCase = true) && service.plainHttpRefused(value))
@@ -428,3 +437,6 @@ class SyncSettingsController(
         _state.value = _state.value.copy(dialog = d)
     }
 }
+
+/** The Server URL hint is long ("https:// is added if you leave it out…"); one line cut it off on phones (#4227). */
+internal const val SERVER_URL_HINT_MAX_LINES = 4

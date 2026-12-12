@@ -45,6 +45,7 @@ internal fun hostSyncStrings(strings: StringTable): HostSyncStrings = HostSyncSt
                 WebDavMessage.CERTIFICATE_CHANGED -> "webdav_certificate_changed"
                 WebDavMessage.STORAGE_FULL -> "webdav_storage_full"
                 WebDavMessage.HTTPS_REQUIRED -> "webdav_https_required"
+                WebDavMessage.URL_MISSING -> "sync_server_url_missing"
             },
         )
     },

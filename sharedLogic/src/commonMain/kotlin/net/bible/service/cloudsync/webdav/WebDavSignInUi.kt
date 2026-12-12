@@ -2,7 +2,7 @@ package net.bible.service.cloudsync.webdav
 
 import net.bible.sharedcore.webdav.DavCertificateInfo
 
-enum class WebDavMessage { WRONG_CREDENTIALS, NOT_A_FOLDER, CERTIFICATE_CHANGED, STORAGE_FULL, HTTPS_REQUIRED }
+enum class WebDavMessage { WRONG_CREDENTIALS, NOT_A_FOLDER, CERTIFICATE_CHANGED, STORAGE_FULL, HTTPS_REQUIRED, URL_MISSING }
 
 /** What sign-in needs from the UI: the trust prompt and localized messages. */
 interface WebDavSignInUi {
