@@ -27,7 +27,7 @@ import kotlinx.atomicfu.update
  * leave the user unaware for ever.
  */
 internal const val UPLOAD_REFUSED_PASSES_BEFORE_REPORT = 3
-internal const val UPLOAD_REFUSED_PASSES_BETWEEN_REPORTS = 20
+internal const val UPLOAD_REFUSED_PASSES_BETWEEN_REPORTS = 50
 
 /**
  * Counts, per key (a sync category), the passes whose upload the server refused at every number, since its last upload

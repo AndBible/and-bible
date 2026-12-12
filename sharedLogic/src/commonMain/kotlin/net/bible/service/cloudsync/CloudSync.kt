@@ -787,7 +787,7 @@ class CloudSync(
      * The namespace key itself is stored by [executeJoin] once the folder is settled, every time: a first-join fetch
      * swaps the whole database file, config table included, and the uploader's file may lack the key.
      */
-    private suspend fun applyNamespaceReset(dbDef: SyncableDatabaseAccessor<*>) {
+    @VisibleForTesting internal suspend fun applyNamespaceReset(dbDef: SyncableDatabaseAccessor<*>) {
         // The adapter knows which configs prove a folder known (its secret marker); removing them via
         // getConfigs keeps adapter-specific keys out of this common code.
         adapter.getConfigs(dbDef).forEach { dbDef.dao.removeConfig(it.keyName) }
@@ -800,6 +800,7 @@ class CloudSync(
         dbDef.dao.removeConfig(PATCH_GAP_DEVICES_KEY)
         dbDef.dao.removeConfig(PATCH_WATERMARKS_KEY)
         publishPatchGaps(dbDef.category, emptyList())
+        refusedUploadPasses.reset(dbDef.category)
     }
 
     /**
@@ -1028,7 +1029,7 @@ class CloudSync(
                     SyncConfiguration(SYNC_DEVICE_FOLDER_FILE_ID_KEY, stringValue = deviceFolderId),
                     // 1 ms below now, as after a patch ([createAndUploadNewPatch]): an edit stamped in this very
                     // millisecond goes out with the first patch (a no-op resend at worst) instead of being skipped.
-                    SyncConfiguration(LAST_PATCH_WRITTEN_KEY, longValue = Clock.System.now().toEpochMilliseconds() - 1),
+                    SyncConfiguration(LAST_PATCH_WRITTEN_KEY, longValue = patchClockNow() - 1),
                 ) + adapterConfigs)
                 // The file is the uploader's database: its listing state is not this device's. The first pass lists
                 // every folder in full.
@@ -1116,7 +1117,7 @@ class CloudSync(
     var patchListingOverlapMs = PATCH_LISTING_OVERLAP_MS
 
     /** Refused upload passes per category ([UploadRefusalCounter]); per process. */
-    private val refusedUploadPasses = UploadRefusalCounter<SyncableDatabaseDefinition>()
+    @VisibleForTesting internal val refusedUploadPasses = UploadRefusalCounter<SyncableDatabaseDefinition>()
 
     /** Test seam: the clock [createAndUploadNewPatch] reads its watermark time from; null is the system clock. */
     @VisibleForTesting
@@ -1142,7 +1143,7 @@ class CloudSync(
      *    gap fails the merge ([PatchGapDuringMerge]: restored as below, and the gaps are returned without a message, so
      *    that [executeJoin] can offer to merge without them; the user can also fetch instead);
      * 4. [mergeSnapshotIntoLocal] with a merge time that is strictly above `LAST_PATCH_WRITTEN_KEY` (the fetch stored
-     *    "now"; the larger of now and that value plus one is used, so a fast merge in the same millisecond still
+     *    1 ms below "now"; the larger of now and that value plus one is used, so a fast merge in the same millisecond still
      *    sits above it and the next patch carries the device's winning rows).
      * The snapshot is deleted at the end, also on failure; the durable copy after success and after every restore.
      *
