@@ -1952,12 +1952,15 @@ class CloudSync(
 
         // Reported once for all patches, also those committed before a failing one: the retry re-applies them as no-ops
         // and would never report them (#4151). For the same reason a listener's failure must not fail the sync.
+        // Replacing, as the release before did (addStatuses): two legacy Drive folders of one name (or two installs
+        // with one identifier writing one folder) can each hold a patch of the same number. Both are applied; a plain
+        // insert of the second row broke the primary key and rolled its patch back, failing the pass every time.
         try {
             applyPatchesForDatabase(dbDef, env, *downloadedFiles.toTypedArray(), onApplied = {
                 try { dbDef.reactToUpdates(it) }
                 catch (e: kotlinx.coroutines.CancellationException) { throw e }
                 catch (e: Exception) { Log.e(TAG, "Reacting to synced ${dbDef.categoryName} changes failed", e) }
-            }, inPatchTransaction = { index -> dbDef.dao.addStatus(syncStatuses[index]) })
+            }, inPatchTransaction = { index -> dbDef.dao.addStatuses(listOf(syncStatuses[index])) })
         } finally {
             downloadedFiles.forEach { runCatching { FileSystem.SYSTEM.delete(it) } }
         }

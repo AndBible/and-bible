@@ -1059,4 +1059,38 @@ class CloudSyncRejoinTest {
         assertEquals("1.${f.db.version()}.sqlite3.gz", file.name)
         assertEquals(setOf("own-1", "own-2", "own-3"), labelsInPatch(f, file))
     }
+
+    // ---- Follow-ups of the round's combined review (#4294, #4298) ----
+
+    /**
+     * Legacy Google Drive state (the pre-#4298 rejoin bug, or two installs with one identifier): two device folders of
+     * the same name whose numbers overlap, each with its own patch 1. The status row is written in each patch's
+     * transaction; a plain insert of the second (name, 1) row broke the primary key and rolled the patch back: a fetch
+     * ended in a sync error with the second copy never applied, and a merge failed every time. Both copies are applied,
+     * as the release before did.
+     */
+    private fun sameNamedFoldersWithOverlappingNumbersApplyBoth(operation: CloudSync.InitialOperation) = withFixture(webDav = false) { f ->
+        val syncFolder = previousLife(f, patches = 0)
+        val a = f.adapter.createNewFolder("twin-device", syncFolder)
+        val b = f.adapter.createNewFolder("twin-device", syncFolder)
+        assertNotEquals(a.id, b.id)
+        uploadAs(f, a.id, 1, "a-1")
+        uploadAs(f, b.id, 1, "b-1")
+        uploadAs(f, a.id, 2, "a-2")
+
+        val errors = reportedErrors {
+            rejoin(f, operation)
+            f.cloud.synchronize()
+        }
+
+        assertEquals(emptyList(), errors.map { it.cause }, "no error")
+        assertTrue(f.labels().containsAll(setOf("a-1", "b-1", "a-2")), "both copies are applied: ${f.labels()}")
+        assertEquals(2L, f.db.dao.lastPatchNum("twin-device"))
+        assertEquals(null, f.cloud.patchGaps.value[f.db.category]?.takeIf { it.isNotEmpty() }, "no gap")
+    }
+
+    @Test fun sameNamedFoldersWithOverlappingNumbersApplyBothOnFetch() =
+        sameNamedFoldersWithOverlappingNumbersApplyBoth(CloudSync.InitialOperation.FETCH_INITIAL)
+    @Test fun sameNamedFoldersWithOverlappingNumbersApplyBothOnMerge() =
+        sameNamedFoldersWithOverlappingNumbersApplyBoth(CloudSync.InitialOperation.MERGE)
 }
