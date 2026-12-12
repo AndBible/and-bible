@@ -55,6 +55,8 @@ import net.bible.sharedcore.platform.desktop.DesktopLifecycleEvents
  * @param databasesReady false when the databases are closed or being replaced; the exit task then returns at once.
  * @param externalPass a database pass started outside the driver (for example from the settings screen) that is still
  *   running; the exit task waits for it within the same bound.
+ * @param passAwaitsJoinPlan true while a pass waits on the user's join-plan answer ([net.bible.service.cloudsync.CloudSync.passAwaitsJoinPlan]):
+ *   the exit task cancels that pass instead of waiting for it, then runs [closePass].
  */
 class DesktopSyncDriver(
     policy: BackgroundSyncPolicy,
@@ -66,6 +68,7 @@ class DesktopSyncDriver(
     private val closeWaitMs: Long = DEFAULT_CLOSE_WAIT_MS,
     private val databasesReady: () -> Boolean = { true },
     private val externalPass: () -> Job? = { null },
+    private val passAwaitsJoinPlan: () -> Boolean = { false },
 ) {
     /** Held for the whole of a pass: a second pass (periodic or on-close) waits for it instead of overlapping. */
     internal val passLock = Mutex()
@@ -122,9 +125,20 @@ class DesktopSyncDriver(
             val pass = current
             if (pass != null && !pass.job.isCompleted) { // also a pass that is still Starting or being cancelled
                 task.beginVisibleWork()
-                pass.job.join()
-                if (pass.ran) { externalPass()?.takeUnless { it.isCompleted }?.join(); return@withTimeoutOrNull true }
-                // It saw the stop before it began: it did nothing, so the close pass is still owed.
+                if (passAwaitsJoinPlan()) {
+                    // Its join-plan dialog waits for an answer that will not come now: cancel the pass (a cancellation,
+                    // not the dialog's Cancel: nothing is decided or turned off, the next start asks again), wait until
+                    // its sync has let go of the lock, and push this session's changes below.
+                    Log.i(TAG, "Closing while the join plan waits for an answer: cancelling that pass, then pushing")
+                    val sync = externalPass()
+                    pass.job.cancel()
+                    pass.job.join()
+                    sync?.join()
+                } else {
+                    pass.job.join()
+                    if (pass.ran) { externalPass()?.takeUnless { it.isCompleted }?.join(); return@withTimeoutOrNull true }
+                    // It saw the stop before it began: it did nothing, so the close pass is still owed.
+                }
             }
             externalPass()?.takeUnless { it.isCompleted }?.let {
                 task.beginVisibleWork()

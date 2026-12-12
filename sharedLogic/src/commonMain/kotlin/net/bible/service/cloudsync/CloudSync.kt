@@ -418,6 +418,14 @@ class CloudSync(
     }
 
     enum class InitialOperation {MERGE, FETCH_INITIAL, CREATE_NEW}
+
+    private val passPlanWaits = atomic(0)
+
+    /**
+     * True while a pass ([synchronize]) waits on the user's answer to its join plan. The desktop's window close cancels
+     * such a pass rather than waiting for it (the answer will not come), so its final push still runs.
+     */
+    val passAwaitsJoinPlan: Boolean get() = passPlanWaits.value > 0
     private val planMutex = Mutex()
 
     /**
@@ -1562,7 +1570,8 @@ class CloudSync(
                 toAsk.removeAll { isAwaitingJoin(it.category) }
                 if (toAsk.isNotEmpty()) {
                     val plan = try {
-                        askJoinPlan(toAsk)
+                        passPlanWaits.incrementAndGet()
+                        try { askJoinPlan(toAsk) } finally { passPlanWaits.decrementAndGet() }
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {

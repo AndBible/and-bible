@@ -156,10 +156,12 @@ class DesktopSyncDriverTest {
         startSync = { f.startedPasses++; f.startSync() },
     )
 
-    private fun driver(f: Fixture, closeWaitMs: Long = 9_000, external: () -> kotlinx.coroutines.Job? = { null }) = DesktopSyncDriver(
+    private fun driver(
+        f: Fixture, closeWaitMs: Long = 9_000, external: () -> kotlinx.coroutines.Job? = { null }, awaitsPlan: () -> Boolean = { false },
+    ) = DesktopSyncDriver(
         policy = policy(f), closePass = { f.closePasses++; f.closeResult }, exitTasks = f.exitTasks, events = f.events,
         scope = f.scope.backgroundScope, awaitReady = { f.ready.await() }, closeWaitMs = closeWaitMs,
-        databasesReady = { f.databasesReady }, externalPass = external,
+        databasesReady = { f.databasesReady }, externalPass = external, passAwaitsJoinPlan = awaitsPlan,
     ).also { f.driver = it }
 
     private suspend fun runClose(driver: DesktopSyncDriver) {
@@ -219,6 +221,35 @@ class DesktopSyncDriverTest {
         advanceTimeBy(intervalSeconds * 1000 * 3); runCurrent()
         assertEquals(0, f.closePasses, "a close pass must not queue behind the timed-out pass")
         assertEquals(1, f.startedPasses, "no fresh pass after the exit began")
+    }
+
+    /**
+     * #4075 review: the window closes while a pass waits on the user's join-plan answer, which will not come now. The
+     * close used to wait out its whole bound and skip the final push. The pass is cancelled instead (cancellation, not
+     * the dialog's Cancel: nothing is decided or turned off) and the close push runs.
+     */
+    @Test fun closeCancelsAPassWaitingOnTheJoinPlanAndStillPushes() = runTest {
+        val pass = CompletableDeferred<Boolean>() // its plan dialog is open: it never ends by itself
+        val f = fixture { pass }
+        driver(f, awaitsPlan = { pass.isActive }); f.ready.complete(Unit)
+        runCurrent()
+        val before = currentTime
+        runClose(f.driver)
+        assertTrue(pass.isCancelled, "the waiting pass is cancelled")
+        assertEquals(1, f.closePasses, "and the close push still runs")
+        assertEquals(0L, currentTime - before, "without waiting out the bound")
+    }
+
+    /** A running pass that does not wait on the join plan is still only waited for, never cancelled. */
+    @Test fun closeDoesNotCancelARunningPassThatIsNotWaitingOnThePlan() = runTest {
+        val pass = CompletableDeferred<Boolean>()
+        val f = fixture { pass }
+        driver(f, awaitsPlan = { false }); f.ready.complete(Unit)
+        runCurrent()
+        backgroundScope.launch { delay(1_000); pass.complete(true) }
+        runClose(f.driver)
+        assertFalse(pass.isCancelled)
+        assertEquals(0, f.closePasses, "the pass did the sync work")
     }
 
     @Test fun closeReturnsAsSoonAsTheRunningPassEnds() = runTest {

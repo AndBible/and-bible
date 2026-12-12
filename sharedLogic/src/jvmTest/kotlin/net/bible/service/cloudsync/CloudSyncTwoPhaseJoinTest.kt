@@ -315,8 +315,10 @@ class CloudSyncTwoPhaseJoinTest {
         replacedCloud(f, *three)
         val pass = f.scope.async { f.cloud.synchronize(allowInteraction = false, askJoins = true) }
         f.awaitPending()
+        assertTrue(f.cloud.passAwaitsJoinPlan, "the desktop close sees the pass waiting on the plan")
         pass.cancel()
         withContext(D.Default) { withTimeout(30_000) { pass.join() } }
+        assertFalse(f.cloud.passAwaitsJoinPlan)
         assertNull(f.dialogs.pending.value, "the plan dialog is withdrawn")
         three.forEach {
             assertTrue(f.enabled(it), "$it stays enabled")

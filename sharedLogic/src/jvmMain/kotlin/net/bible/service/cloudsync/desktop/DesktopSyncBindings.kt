@@ -256,6 +256,7 @@ fun desktopSyncModule(
             awaitReady = { awaitDatabasesOpen(::appReady, { DatabaseContainer.instance }) },
             databasesReady = ::closeReady,
             externalPass = { scheduler.runningPass },
+            passAwaitsJoinPlan = { get<CloudSync>().passAwaitsJoinPlan },
         )
     }
     single(createdAtStart = true) {
