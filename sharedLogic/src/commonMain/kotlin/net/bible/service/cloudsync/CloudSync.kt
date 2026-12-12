@@ -1480,19 +1480,23 @@ class CloudSync(
                     if (!category.isSyncEnabled(settings)) return@asyncMap
                     if (fromStored != null && taken !== fromStored) return@asyncMap
                     if (!guardInit(dbDef, "initialize") { executeJoin(dbDef, probe, operation, backgroundErrors) }) return@asyncMap
+                    // A failed upload does not stop the download (a full server used to stop this device receiving
+                    // too): nothing was recorded as uploaded, so the local log and its watermark are intact and the next
+                    // pass uploads the change; a patch that was stored all the same (the answer lost) is listed in this
+                    // device's own folder and applied as a no-op. Only a failure that needs the user to sign in again
+                    // ends the pass, as the download would fail the same way.
                     try {
                         createAndUploadNewPatch(dbDef)
                     } catch (e: IOException) {
                         logSyncFailure(dbDef, "upload", e, "probably network down")
                         reportTransportFailure(e)
-                        return@asyncMap
                     } catch (e: MissingSyncFolderIds) {
                         Log.w(TAG, "Skipping upload, will rejoin on the next sync", e)
                         return@asyncMap
                     } catch (e: CloudSyncUserFacingException) {
                         logSyncFailure(dbDef, "upload", e)
                         reportUserFacing(e)
-                        return@asyncMap
+                        if (e.requiresReconnect) return@asyncMap
                     } catch (e: Exception) {
                         logSyncFailure(dbDef, "upload", e)
                         run.report(strings.syncError, background = background, cause = e)

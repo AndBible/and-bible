@@ -1093,4 +1093,36 @@ class CloudSyncRejoinTest {
         sameNamedFoldersWithOverlappingNumbersApplyBoth(CloudSync.InitialOperation.FETCH_INITIAL)
     @Test fun sameNamedFoldersWithOverlappingNumbersApplyBothOnMerge() =
         sameNamedFoldersWithOverlappingNumbersApplyBoth(CloudSync.InitialOperation.MERGE)
+
+    /**
+     * A failed upload (the server is full, or the connection broke during the PUT) used to end the category's pass before
+     * its download: a device with a full server stopped receiving too. The patch was not uploaded and the local log is
+     * intact, so the download still runs; the next pass uploads the change.
+     */
+    private fun failedUploadStillDownloads(failure: Exception, background: Boolean, expectedError: String?) = withFixture(webDav = true) { f ->
+        createNew(f)
+        val other = f.adapter.createNewFolder("other-device", checkNotNull(f.db.dao.getString(SYNC_FOLDER_FILE_ID_KEY)))
+        uploadAs(f, other.id, 1, "other-1")
+        f.adapter.uploads.clear()
+        f.adapter.uploadFailure = failure
+
+        val errors = reportedErrors {
+            f.dao.insert(BookmarkEntities.Label(name = "own-1"))
+            f.cloud.synchronize(allowInteraction = !background)
+        }
+
+        assertEquals(emptyList(), f.adapter.uploads)
+        assertTrue("other-1" in f.labels(), "the pass downloads after the failed upload: ${f.labels()}")
+        assertEquals(listOfNotNull(expectedError), errors.map { it.text })
+        f.cloud.synchronize()
+        val (_, file) = f.adapter.uploads.single()
+        // The patch carries every log entry above the watermark, the applied other-1 too (as any pass after a download
+        // does): a resend the other devices apply as a no-op.
+        assertTrue("own-1" in labelsInPatch(f, file), "the change goes with the next pass")
+    }
+
+    @Test fun storageFullUploadIsShownAndStillDownloadsInTheBackground() =
+        failedUploadStillDownloads(CloudSyncUserFacingException("Storage full", requiresReconnect = false), background = true, "Storage full")
+    @Test fun brokenUploadStillDownloads() =
+        failedUploadStillDownloads(okio.IOException("connection reset"), background = true, null)
 }
