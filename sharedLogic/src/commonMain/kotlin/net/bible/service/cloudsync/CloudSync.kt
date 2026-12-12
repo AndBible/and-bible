@@ -948,6 +948,8 @@ class CloudSync(
     private suspend fun requireDeviceFolderId(dbDef: SyncableDatabaseAccessor<*>): String =
         dbDef.dao.getString(SYNC_DEVICE_FOLDER_FILE_ID_KEY) ?: throw MissingSyncFolderIds(dbDef.categoryName)
 
+    @VisibleForTesting internal suspend fun uploadInitialForTest(dbDef: SyncableDatabaseAccessor<*>) = createAndUploadInitial(dbDef)
+
     private suspend fun createAndUploadInitial(dbDef: SyncableDatabaseAccessor<*>) {
         dbDef.dao.clearLog()
         dbDef.dao.clearSyncStatus()
@@ -1097,7 +1099,9 @@ class CloudSync(
     private fun stripDeviceFolderKeysFromFile(file: Path) {
         openSqlite(file.toString()).use { conn ->
             if (conn.queryLong("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'SyncConfiguration'") == 0L) return
-            conn.exec("DELETE FROM SyncConfiguration WHERE keyName IN (?, ?, ?)", SYNC_DEVICE_FOLDER_NAME_KEY, SYNC_DEVICE_FOLDER_OWNER_KEY, SYNC_DEVICE_FOLDER_FILE_ID_KEY)
+            // The listing state too (held folders, per-folder watermarks): it is the uploader's, never the joiner's.
+            conn.exec("DELETE FROM SyncConfiguration WHERE keyName IN (?, ?, ?, ?, ?)", SYNC_DEVICE_FOLDER_NAME_KEY, SYNC_DEVICE_FOLDER_OWNER_KEY,
+                SYNC_DEVICE_FOLDER_FILE_ID_KEY, PATCH_GAP_DEVICES_KEY, PATCH_WATERMARKS_KEY)
         }
     }
 

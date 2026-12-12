@@ -1125,4 +1125,16 @@ class CloudSyncRejoinTest {
         failedUploadStillDownloads(CloudSyncUserFacingException("Storage full", requiresReconnect = false), background = true, "Storage full")
     @Test fun brokenUploadStillDownloads() =
         failedUploadStillDownloads(okio.IOException("connection reset"), background = true, null)
+
+    /** Item 4: the listing state of the uploader travels in no initial file either, like its device folder keys. */
+    @Test fun createNewInitialFileCarriesNoListingState() = withFixture(webDav = true) { f ->
+        f.cloud.executeJoin(f.db, f.cloud.probeJoin(f.db), CloudSync.InitialOperation.CREATE_NEW, backgroundErrors = true)
+        // Uploaded again with listing state in the local database (a pass of a device that has been syncing).
+        f.db.dao.setConfig(PATCH_GAP_DEVICES_KEY, "gone-device")
+        f.db.dao.setConfig(PATCH_WATERMARKS_KEY, "folder-x 123")
+        f.cloud.uploadInitialForTest(f.db)
+        val keys = downloadInitial(f, f.env.tmpDir.toPath() / "initial-listing-check.sqlite3")
+        assertTrue(PATCH_GAP_DEVICES_KEY !in keys, "the uploader's held folders leak in the initial file: $keys")
+        assertTrue(PATCH_WATERMARKS_KEY !in keys, "the uploader's watermarks leak in the initial file: $keys")
+    }
 }
