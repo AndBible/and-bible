@@ -110,7 +110,8 @@ class NextCloudDocumentBatchListingTest {
      */
     @Test fun pageOfTheServerDefaultLimitFallsBack() = withServer { dav, adapter ->
         val folderCount = 8
-        dav.searchBody = (0 until 100).joinToString("") { file("$root/DOC${it % folderCount}/meta.json") }
+        // 100 distinct paths (the library's multistatus keeps one response per href); 8 of them are in requested folders.
+        dav.searchBody = (0 until 100).joinToString("") { file("$root/DOC$it/meta.json") }
         dav.generateFolderMeta = true
         val files = awaitOperation { adapter.listChangedFilesInFolders(root, (0 until folderCount).map { "$root/DOC$it" }, "meta.json", 0) }
         assertEquals(folderCount, files.size)
