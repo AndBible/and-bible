@@ -1,0 +1,8 @@
+AndBible 6.0: üks Piibliuurimise rakendus telefonile, tahvelarvutile ja arvutile.
+
+• Uuendatud kasutajaliides, mis on kõigil platvormidel ühine
+• Sünkrooni järjehoidjaid, märkmeid, õppetükke ja lugemiskavasid seadmete vahel
+• Otsing tiitliribalt; tulemused avanevad teksti kohal
+• Avaekraani vidinad: päeva salm ja Loe ette
+• Otsitavad seaded ja tegevuste loend
+• Uued õppevideod ja kasutusjuhend

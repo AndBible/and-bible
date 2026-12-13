@@ -1,6 +1,3 @@
-- Welcome screen and link-error message are now translated into all supported languages, including the Finnish welcome tabs (5943660, aa2228f)
-- Fixed wrong-language and corrupted strings in several translations, including Turkish, Chinese, Ukrainian, Tamil, Danish, Hungarian and Esperanto (88b5829)
-
 AndBible 6.0: one Bible study app for phone, tablet and computer.
 
 • A renewed interface, shared by every platform
