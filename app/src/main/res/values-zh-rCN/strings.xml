@@ -2413,6 +2413,7 @@ http://www.heartlight.org 准予使用
   <string name="sync_too_old_lead">此应用版本过旧，无法同步%s。</string>
   <string name="sync_patch_gap">%s的同步已暂停：服务器上缺少来自另一台设备的更改。来自所有设备的传入更改会暂停，直到缺失的更改到达或你选择跳过；此设备上的更改仍会继续上传。要跳过它们，请打开同步设置。</string>
   <string name="sync_upload_refused_report">连续多次同步中，你对%s的更改都无法上传：服务器拒绝新文件。来自其他设备的更改仍会到达。请向开发者报告此问题。</string>
+  <string name="sync_join_waits">%s 的同步正在等待：其云端数据缺失或不完整（可能有其他设备仍在向云端复制数据）。此设备上没有任何更改。要决定如何处理，请打开同步设置。</string>
   <string name="sync_merge_patch_gap">无法合并%s：服务器上缺少来自另一台设备的更改。此设备的数据未更改，其同步已关闭。重新开启其同步即可在没有缺失更改的情况下合并，或者改为复制云端数据（这会替换此设备自己的数据）。</string>
   <string name="sync_merge_skip_gap_lead">跳过缺失的更改并合并%s？</string>
   <string name="sync_merge_skip_gap_detail">服务器上缺少来自另一台设备的更改。被跳过的更改永远不会到达此设备，依赖于它们的后续更改可能会被丢弃。如果取消，此设备的数据将保持不变，其同步保持关闭；你仍可以改为复制云端数据，这会替换此设备自己的数据。</string>
@@ -2464,4 +2465,13 @@ http://www.heartlight.org 准予使用
   <string name="new_sync_targets_lead">现在可以同步更多数据</string>
   <string name="new_sync_targets_detail">我的文档、AI 设置和阅读进度也可以同步。请在“设备同步”设置中开启。</string>
   <!--end dialog copy: B3b-->
+  <!--welcome screen and link errors-->
+  <string name="welcome_tab_easy">简易</string>
+  <string name="welcome_tab_advanced">高级</string>
+  <string name="welcome_quick_start_title">快速入门</string>
+  <string name="welcome_quick_start_message">下载推荐的圣经、词典和交叉引用，以便开始使用。</string>
+  <string name="welcome_quick_start_button">下载并开始</string>
+  <string name="welcome_redownload_hint">发现以前的文档</string>
+  <string name="welcome_redownload_hint_action">重新下载</string>
+  <string name="error_opening_link">无法打开链接。未找到可处理以下内容的应用：%s</string>
 </resources>

@@ -2425,6 +2425,7 @@
   <string name="sync_too_old_lead">هذا التطبيق قديم جدًا لمزامنة %s.</string>
   <string name="sync_patch_gap">تم إيقاف مزامنة %s مؤقتًا: هناك تغييرات من جهاز آخر مفقودة على الخادم. تم إيقاف استقبال التغييرات من جميع أجهزتك مؤقتًا إلى أن تصل التغييرات المفقودة أو تتخطاها؛ أما تغييرات هذا الجهاز فما زالت تُرفع. لتخطيها، افتح إعدادات المزامنة.</string>
   <string name="sync_upload_refused_report">تعذر رفع تغييراتك في %s خلال عدة عمليات مزامنة متتالية: الخادم يرفض الملف الجديد. التغييرات من أجهزتك الأخرى ما زالت تصل. يرجى إبلاغ المطورين بهذه المشكلة.</string>
+  <string name="sync_join_waits">مزامنة %s في الانتظار: بياناتها في السحابة مفقودة أو غير مكتملة (قد يكون جهاز آخر لا يزال ينسخ بياناته إلى السحابة). لم يتغير شيء على هذا الجهاز. لتحديد ما يجب فعله، افتح إعدادات المزامنة.</string>
   <string name="sync_merge_patch_gap">تعذر دمج %s: هناك تغييرات من جهاز آخر مفقودة على الخادم. بيانات هذا الجهاز لم تتغير ومزامنته متوقفة. شغّل مزامنته من جديد للدمج بدون التغييرات المفقودة، أو انسخ بيانات السحابة بدلًا من ذلك، وسيحل ذلك محل بيانات هذا الجهاز.</string>
   <string name="sync_merge_skip_gap_lead">هل تريد تخطي التغييرات المفقودة ودمج %s؟</string>
   <string name="sync_merge_skip_gap_detail">هناك تغييرات من جهاز آخر مفقودة على الخادم. التغييرات المتخطاة لن تصل أبدًا إلى هذا الجهاز، وقد تُهمَل التغييرات اللاحقة التي تعتمد عليها. إذا ألغيت، فستبقى بيانات هذا الجهاز دون تغيير وتبقى مزامنته متوقفة؛ ويمكنك مع ذلك نسخ بيانات السحابة بدلًا من ذلك، وسيحل ذلك محل بيانات هذا الجهاز.</string>
@@ -2496,4 +2497,13 @@
   <string name="new_sync_targets_lead">يمكن الآن مزامنة المزيد من بياناتك</string>
   <string name="new_sync_targets_detail">يمكن مزامنة مستنداتي وإعدادات الذكاء الاصطناعي وتقدم القراءة أيضًا. فعّلها في إعدادات مزامنة الأجهزة.</string>
   <!--end dialog copy: B3b-->
+  <!--welcome screen and link errors-->
+  <string name="welcome_tab_easy">سهل</string>
+  <string name="welcome_tab_advanced">متقدم</string>
+  <string name="welcome_quick_start_title">بداية سريعة</string>
+  <string name="welcome_quick_start_message">نزّل الكتب المقدسة والقواميس والمراجع المتقاطعة الموصى بها للبدء.</string>
+  <string name="welcome_quick_start_button">نزّل وابدأ</string>
+  <string name="welcome_redownload_hint">تم العثور على مستندات سابقة</string>
+  <string name="welcome_redownload_hint_action">إعادة التنزيل</string>
+  <string name="error_opening_link">تعذّر فتح الرابط. لم يتم العثور على تطبيق للتعامل مع: %s</string>
 </resources>

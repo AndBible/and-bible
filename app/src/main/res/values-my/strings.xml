@@ -40,6 +40,7 @@
   <string name="rebuild_index">အညွှန်း ပြန်လည်တည်ဆောက်ပါ။</string>
   <string name="do_in_background">နောက်ခံတွင် ဆက်အသုံးပြုပါ</string>
   <string name="rebuild_index_button">ပြန်လည်တည်ဆောက်ပါ</string>
+  <!--Progress texts of JSword jobs (installing and downloading documents)-->
   <!--X results in module Y-->
   <!--Tasks-->
   <string name="progress_status">လုပ်ငန်းစဉ် </string>
@@ -137,6 +138,9 @@
   <string name="text_display_settings_activity_title">စာသား ပေါ်လွင်ပုံ ဆက်တင်များ</string>
   <string name="workspace_text_display_settings_title">စာသား ရွေးချယ်စရာများ %s</string>
   <string name="window_text_display_settings_title">စာသား ရွေးချယ်စရာများ - ဝင်းဒိုး %d</string>
+  <!--Text options of a workspace: the current window keeps its own value of this setting, so a change here does not show in it-->
+  <!--Confirm dialog lead (opened by tapping the "own value in this window" chip); %s is the setting's name-->
+  <!--Button: drop the current window's own value so it follows the workspace setting-->
   <string name="prefs_justify_title">စာသားအစွန်းကို ညီအောင်ထားပါ</string>
   <string name="prefs_justify_summary">စာကြောင်းညီအောင်ထားသည့်ပုံစံဆိုရာတွင် စာသားများ၏ ဘယ်နှင့်ညာဘက်မာဂျင်များ ညီနေသည်ကို ဆိုလိုသည်</string>
   <string name="pref_left_margin_label_mm">ဘယ်မာဂျင် (%d mm)</string>
@@ -356,6 +360,7 @@
   <string name="speak_next"> နောက်တစ်ခု</string>
   <string name="speak_previous">ယခင်</string>
   <string name="widget_toggle_sleep_timer">Toggle အိပ်ချိန်သတ်မှတ်ချက်</string>
+  <!--Home-screen widgets (#184)-->
   <string name="speak_status_stopped">ရပ်တန့်နေပါပြီ</string>
   <string name="speak_autobookmarking_disabled">အလိုအလျောက် စာညှပ်ခြင်းကို ပိတ်လိုက်ပါပြီ</string>
   <string name="system_speak_settings">Open system TTS ဆက်တင်များ</string>
@@ -451,6 +456,15 @@
   <string name="send_backup_file">အရန်ဖိုင်တစ်ခုကို ပို့ပါ</string>
   <string name="backup_modules_title">အရန်ဖိုင်လုပ်မည့် သင်ခန်းစာများကို ရွေးချယ်ပါ</string>
   <string name="install_zip_canceled">သင်ခန်းစာ ထည့်သွင်းခြင်းအား ပယ်ဖျက်လိုက်ပါပြီ</string>
+  <!--Name of the user's own copy of an add-on collection label when its name is taken. %1$s: the original name.-->
+  <!--Add-on bookmark collections (read-only labels installed as add-on modules)-->
+  <!--Label name followed by the add-on module it comes from, e.g. "Comfort · Memory verses". %1$s: label, %2$s: module name.-->
+  <!--Info line in the label editor of a read-only add-on label. %1$s: the module name.-->
+  <!--%1$s: name of the new, editable label.-->
+  <!--Toast when a change to add-on collection content is refused. %1$s: the module name or initials.-->
+  <!--Same as addon_read_only when the add-on that owns the content is unknown.-->
+  <!--Toast when "Copy to my labels" fails.-->
+  <!--After a backup restore or StudyPad import. %1$d: the number of skipped items.-->
   <!--First argument is the name of first label, second and third are the counts of labels & bookmarks, respectively-->
   <!--About-->
   <string name="module_about_copyright">မူပိုင်ခွင့်: %s</string>
@@ -478,6 +492,7 @@
   <string name="doc_type_all">အမျိုးအစားအားလုံး</string>
   <string name="doc_type_bible">သမ္မာကျမ်းစာ</string>
   <string name="doc_type_commentary">အနက်ဖွင့်ကျမ်း</string>
+  <!--Title of the second reading-toolbar button's quick sheet: commentaries, dictionaries, books and maps-->
   <string name="doc_type_dictionary">အဘိဓာန်များ</string>
   <string name="doc_type_book">စာအုပ်</string>
   <string name="doc_type_map">မြေပုံ</string>
@@ -502,6 +517,7 @@
   <!--Errors-->
   <string name="report_error">သတင်းပို့ပါ</string>
   <string name="error_occurred">မှားယွင်းမှုတစ်ခု ဖြစ်ပေါ်သည်</string>
+  <!--#4176: the crash safe mode, shown after the app crashed while starting-->
   <string name="error_occurred_crash_last_time">ဤအက်ပ်ကို နောက်ဆုံး သင်သုံးခဲ့စဉ်တွင် ပျက်သွားပါသည်။ ချို့ယွင်းမှုကိုပြုပြင်ရန် ချို့ယွင်းမှုသတင်းပို့ပေးနိုင်ပါက ကျွန်တော်တို့ကျေးဇူးတင်ရှိပါမည်။ </string>
   <string name="error_occurred_with_link">မှားယွင်းမှုတစ်ခု ဖြစ်ပေါ်သည်။ %s</string>
   <string name="error_no_content">ရွေးထားသည့် အခန်းငယ်အတွက် မည်သည့်အကြောင်းအရာမှ မရှိပါ</string>
@@ -827,5 +843,15 @@ open context menu သို့မဟုတ် action mode ကိုကြာက�
   <!--dialog copy: B2b-->
   <!--/dialog copy: B2b-->
   <!--dialog copy: B3b-->
+  <string name="sync_join_waits">%s ၏ ထပ်တူကူးခြင်းမှာ စောင့်ဆိုင်းနေသည်- ၎င်း၏ဒေတာသည် cloud တွင် မရှိသေးပါ သို့မဟုတ် မပြည့်စုံသေးပါ (အခြားစက်တစ်ခုက ၎င်း၏ဒေတာကို cloud သို့ ကူးယူနေဆဲ ဖြစ်နိုင်ပါသည်)။ ဤစက်ပေါ်တွင် ဘာမျှ မပြောင်းလဲသေးပါ။ ဆက်လုပ်ရန် ဆုံးဖြတ်ရန်အတွက် ထပ်တူကူးခြင်းဆက်တင်များကို ဖွင့်ပါ။</string>
   <!--end dialog copy: B3b-->
+  <!--welcome screen and link errors-->
+  <string name="welcome_tab_easy">လွယ်ကူ</string>
+  <string name="welcome_tab_advanced">အဆင့်မြင့်</string>
+  <string name="welcome_quick_start_title">အမြန်စတင်ရန်</string>
+  <string name="welcome_quick_start_message">စတင်ရန်အတွက် အကြံပြုထားသော သမ္မာကျမ်းစာများ၊ အဘိဓာန်များနှင့် ကိုးကားချက်များကို ဒေါင်းလုပ်ဆွဲပါ။</string>
+  <string name="welcome_quick_start_button">ဒေါင်းလုပ်ဆွဲပြီး စတင်ပါ</string>
+  <string name="welcome_redownload_hint">ယခင်မှတ်တမ်းများ တွေ့ရှိသည်</string>
+  <string name="welcome_redownload_hint_action">ထပ်မံဒေါင်းလုပ်ဆွဲပါ</string>
+  <string name="error_opening_link">လင့်ခ်ကို ဖွင့်၍မရပါ။ ၎င်းကို ကိုင်တွယ်နိုင်သော အက်ပ် မတွေ့ပါ- %s</string>
 </resources>

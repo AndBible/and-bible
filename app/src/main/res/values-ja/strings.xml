@@ -2317,6 +2317,7 @@
   <string name="sync_too_old_lead">このアプリは古いため、%sを同期できません。</string>
   <string name="sync_patch_gap">%s の同期は一時停止中です: 別のデバイスからの変更がサーバー上に見つかりません。見つからない変更が届くか、スキップするまで、すべてのデバイスからの受信変更は一時停止されます。このデバイスでの変更は引き続きアップロードされます。スキップするには、同期設定を開いてください。</string>
   <string name="sync_upload_refused_report">%s への変更が、連続した複数回の同期でアップロードできませんでした: サーバーが新しいファイルを拒否しています。他のデバイスからの変更は引き続き届きます。この問題を開発者に報告してください。</string>
+  <string name="sync_join_waits">%sの同期は待機中です。クラウド上のデータが見つからないか不完全です（別のデバイスがまだクラウドへデータをコピーしている可能性があります）。このデバイスでは何も変更されていません。対処を決めるには、同期設定を開いてください。</string>
   <string name="sync_merge_patch_gap">%s をマージできませんでした: 別のデバイスからの変更がサーバー上に見つかりません。このデバイスのデータは変更されず、同期はオフのままです。見つからない変更なしでマージするには同期を再度オンにするか、代わりにクラウドのデータをコピーしてください (このデバイス自身のデータは置き換えられます)。</string>
   <string name="sync_merge_skip_gap_lead">見つからない変更をスキップして %s をマージしますか？</string>
   <string name="sync_merge_skip_gap_detail">別のデバイスからの変更がサーバー上に見つかりません。スキップした変更はこのデバイスには届かず、それに依存する後続の変更も破棄される場合があります。キャンセルすると、このデバイスのデータは変更されず、同期はオフのままです。代わりにクラウドのデータをコピーすることもできます (このデバイス自身のデータは置き換えられます)。</string>
@@ -2368,4 +2369,13 @@
   <string name="new_sync_targets_lead">さらに多くのデータを同期できるようになりました</string>
   <string name="new_sync_targets_detail">マイドキュメント、ai設定、読書の進捗も同期できます。端末間の同期の設定でオンにしてください。</string>
   <!--end dialog copy: B3b-->
+  <!--welcome screen and link errors-->
+  <string name="welcome_tab_easy">かんたん</string>
+  <string name="welcome_tab_advanced">詳細</string>
+  <string name="welcome_quick_start_title">クイックスタート</string>
+  <string name="welcome_quick_start_message">おすすめの聖書、辞書、相互参照をダウンロードして始めましょう。</string>
+  <string name="welcome_quick_start_button">ダウンロードして開始</string>
+  <string name="welcome_redownload_hint">以前の文書が見つかりました</string>
+  <string name="welcome_redownload_hint_action">再ダウンロード</string>
+  <string name="error_opening_link">リンクを開けません。次を処理できるアプリが見つかりません: %s</string>
 </resources>

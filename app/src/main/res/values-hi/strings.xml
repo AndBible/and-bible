@@ -2420,6 +2420,7 @@ Wholesome Words के सौजन्य से, http://www.wholesomewords.org/
   <string name="sync_too_old_lead">यह ऐप %s को सिंक करने के लिए बहुत पुराना है।</string>
   <string name="sync_patch_gap">%s का सिंक रुका हुआ है: दूसरे डिवाइस के बदलाव सर्वर पर नहीं मिल रहे हैं। आपके सभी डिवाइसों से आने वाले बदलाव तब तक रुके रहेंगे जब तक छूटे हुए बदलाव आ नहीं जाते या आप उन्हें छोड़ नहीं देते; इस डिवाइस के आपके बदलाव अब भी अपलोड हो रहे हैं। उन्हें छोड़ने के लिए सिंक सेटिंग्स खोलें।</string>
   <string name="sync_upload_refused_report">%s में आपके बदलाव लगातार कई सिंक में अपलोड नहीं हो सके: सर्वर नई फ़ाइल को अस्वीकार कर रहा है। आपके अन्य डिवाइसों के बदलाव अब भी आ रहे हैं। कृपया इस समस्या की सूचना डेवलपरों को दें।</string>
+  <string name="sync_join_waits">%s का सिंक इंतज़ार कर रहा है: क्लाउड में उसका डेटा गायब है या अधूरा है (हो सकता है कोई दूसरा डिवाइस अभी अपना डेटा क्लाउड में कॉपी कर रहा हो)। इस डिवाइस पर कुछ भी नहीं बदला है। आगे क्या करना है, यह तय करने के लिए सिंक सेटिंग खोलें।</string>
   <string name="sync_merge_patch_gap">%s का विलय नहीं हो सका: दूसरे डिवाइस के बदलाव सर्वर पर नहीं मिल रहे हैं। इस डिवाइस का डेटा अपरिवर्तित है और इसका सिंक बंद है। छूटे हुए बदलावों के बिना विलय करने के लिए इसका सिंक फिर चालू करें, या इसके बजाय क्लाउड का डेटा कॉपी करें, जो इस डिवाइस के अपने डेटा को बदल देता है।</string>
   <string name="sync_merge_skip_gap_lead">छूटे हुए बदलाव छोड़कर %s का विलय करें?</string>
   <string name="sync_merge_skip_gap_detail">दूसरे डिवाइस के बदलाव सर्वर पर नहीं मिल रहे हैं। छोड़े गए बदलाव इस डिवाइस पर कभी नहीं आते, और उन पर निर्भर बाद के बदलाव हटाए जा सकते हैं। रद्द करने पर इस डिवाइस का डेटा अपरिवर्तित रहता है और इसका सिंक बंद रहता है; आप फिर भी क्लाउड का डेटा कॉपी कर सकते हैं, जो इस डिवाइस के अपने डेटा को बदल देता है।</string>
@@ -2475,4 +2476,13 @@ Wholesome Words के सौजन्य से, http://www.wholesomewords.org/
   <string name="new_sync_targets_lead">आपका और डेटा अब सिंक हो सकता है</string>
   <string name="new_sync_targets_detail">मेरे दस्तावेज़, AI सेटिंग और पठन प्रगति भी सिंक हो सकती हैं। उन्हें डिवाइस सिंक्रनाइज़ेशन सेटिंग में चालू करें।</string>
   <!--end dialog copy: B3b-->
+  <!--welcome screen and link errors-->
+  <string name="welcome_tab_easy">आसान</string>
+  <string name="welcome_tab_advanced">एडवांस</string>
+  <string name="welcome_quick_start_title">जल्दी शुरू करें</string>
+  <string name="welcome_quick_start_message">शुरुआत के लिए सुझाई गई बाइबल, शब्दकोश और संदर्भ डाउनलोड करें।</string>
+  <string name="welcome_quick_start_button">डाउनलोड करें और शुरू करें</string>
+  <string name="welcome_redownload_hint">पहले के दस्तावेज़ मिले</string>
+  <string name="welcome_redownload_hint_action">दोबारा डाउनलोड करें</string>
+  <string name="error_opening_link">लिंक नहीं खुल सका। इसे संभालने के लिए कोई ऐप नहीं मिला: %s</string>
 </resources>

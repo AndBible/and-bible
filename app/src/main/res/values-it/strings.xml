@@ -2420,6 +2420,7 @@ Quando questa funzione è attiva, puoi mostrare diverse finestre fisse nella vis
   <string name="sync_too_old_lead">Questa app è troppo vecchia per sincronizzare %s.</string>
   <string name="sync_patch_gap">La sincronizzazione di %s è in pausa: sul server mancano modifiche di un altro dispositivo. Le modifiche in arrivo da tutti i tuoi dispositivi sono in pausa finché le modifiche mancanti non arrivano o le salti; le modifiche di questo dispositivo vengono comunque caricate. Per saltarle, apri le impostazioni di sincronizzazione.</string>
   <string name="sync_upload_refused_report">Non è stato possibile caricare le tue modifiche a %s in diverse sincronizzazioni consecutive: il server rifiuta il nuovo file. Le modifiche degli altri dispositivi continuano ad arrivare. Segnala questo problema agli sviluppatori.</string>
+  <string name="sync_join_waits">La sincronizzazione di %s è in attesa: i suoi dati nel cloud mancano o sono incompleti (un altro dispositivo potrebbe ancora star copiando i propri dati nel cloud). Su questo dispositivo non è cambiato nulla. Per decidere cosa fare, apri le impostazioni di sincronizzazione.</string>
   <string name="sync_merge_patch_gap">Impossibile unire %s: sul server mancano modifiche di un altro dispositivo. I dati di questo dispositivo sono invariati e la sua sincronizzazione è disattivata. Riattiva la sincronizzazione per unire senza le modifiche mancanti, oppure copia invece i dati del cloud, che sostituiscono i dati propri di questo dispositivo.</string>
   <string name="sync_merge_skip_gap_lead">Saltare le modifiche mancanti e unire %s?</string>
   <string name="sync_merge_skip_gap_detail">Sul server mancano modifiche di un altro dispositivo. Le modifiche saltate non arriveranno mai su questo dispositivo e le modifiche successive che ne dipendono potrebbero essere scartate. Se annulli, i dati di questo dispositivo restano invariati e la sua sincronizzazione resta disattivata; puoi comunque copiare invece i dati del cloud, che sostituiscono i dati propri di questo dispositivo.</string>
@@ -2479,4 +2480,13 @@ Quando questa funzione è attiva, puoi mostrare diverse finestre fisse nella vis
   <string name="new_sync_targets_lead">Ora puoi sincronizzare più dati</string>
   <string name="new_sync_targets_detail">Anche i Miei documenti, le impostazioni AI e il progresso di lettura possono essere sincronizzati. Attivali nelle impostazioni di sincronizzazione del dispositivo.</string>
   <!--end dialog copy: B3b-->
+  <!--welcome screen and link errors-->
+  <string name="welcome_tab_easy">Facile</string>
+  <string name="welcome_tab_advanced">Avanzate</string>
+  <string name="welcome_quick_start_title">Avvio rapido</string>
+  <string name="welcome_quick_start_message">Scarica le Bibbie, i dizionari e i riferimenti incrociati consigliati per iniziare.</string>
+  <string name="welcome_quick_start_button">Scarica e inizia</string>
+  <string name="welcome_redownload_hint">Trovati documenti precedenti</string>
+  <string name="welcome_redownload_hint_action">Scarica di nuovo</string>
+  <string name="error_opening_link">Impossibile aprire il link. Nessuna app trovata per gestire: %s</string>
 </resources>

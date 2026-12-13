@@ -42,6 +42,7 @@
   <string name="rebuild_index">Индексті қайта құру</string>
   <string name="do_in_background">Артқы аясында жалғастыру</string>
   <string name="rebuild_index_button">Қайта құру</string>
+  <!--Progress texts of JSword jobs (installing and downloading documents)-->
   <!--X results in module Y-->
   <string name="search_with_results2">%2$s ішінде %1$s нәтиже</string>
   <!--Tasks-->
@@ -147,6 +148,9 @@
   <string name="text_display_settings_activity_title">Мәтінді көрсету параметрлері</string>
   <string name="workspace_text_display_settings_title">Текст опциялары - %s</string>
   <string name="window_text_display_settings_title">Текст опциялары - Терезе %d</string>
+  <!--Text options of a workspace: the current window keeps its own value of this setting, so a change here does not show in it-->
+  <!--Confirm dialog lead (opened by tapping the "own value in this window" chip); %s is the setting's name-->
+  <!--Button: drop the current window's own value so it follows the workspace setting-->
   <string name="prefs_justify_title">Тексті теңестіріп түзеу</string>
   <string name="prefs_justify_summary">\'Теңестіру\' стилінде тексті түзету мәнісі, мәтінің сол жақ пен оң жақ шекараларын сәйкес келтіру</string>
   <string name="pref_left_margin_label_mm">Сол жақ шекарасы (%dмм)</string>
@@ -384,6 +388,7 @@ Wholesome Words әдептілігі, http://www.wholesomewords.org/, рұқса
   <string name="speak_next">Келесі</string>
   <string name="speak_previous">Алдыңғы</string>
   <string name="widget_toggle_sleep_timer">Ұйқы таймерін ауыстырыңыз</string>
+  <!--Home-screen widgets (#184)-->
   <string name="speak_status_stopped">Тоқтатылған</string>
   <string name="speak_autobookmarking_disabled">Автоматты кітап белгілеу өшірілген!</string>
   <string name="system_speak_settings">TTS жүйесінің ашық параметрлері</string>
@@ -489,6 +494,15 @@ Wholesome Words әдептілігі, http://www.wholesomewords.org/, рұқса
   <string name="backup_modules_title"> Модульдердің қайсысын сақтық көшіруге жіберетінін таңдау</string>
   <string name="install_zip_canceled">Модульді орнату тоқтатылды</string>
   <string name="restore">Қалпына келтіру</string>
+  <!--Name of the user's own copy of an add-on collection label when its name is taken. %1$s: the original name.-->
+  <!--Add-on bookmark collections (read-only labels installed as add-on modules)-->
+  <!--Label name followed by the add-on module it comes from, e.g. "Comfort · Memory verses". %1$s: label, %2$s: module name.-->
+  <!--Info line in the label editor of a read-only add-on label. %1$s: the module name.-->
+  <!--%1$s: name of the new, editable label.-->
+  <!--Toast when a change to add-on collection content is refused. %1$s: the module name or initials.-->
+  <!--Same as addon_read_only when the add-on that owns the content is unknown.-->
+  <!--Toast when "Copy to my labels" fails.-->
+  <!--After a backup restore or StudyPad import. %1$d: the number of skipped items.-->
   <!--First argument is the name of first label, second and third are the counts of labels & bookmarks, respectively-->
   <!--About-->
   <string name="module_about_copyright">Авторлық құқық:%s</string>
@@ -519,6 +533,7 @@ Wholesome Words әдептілігі, http://www.wholesomewords.org/, рұқса
   <string name="doc_type_all">Барлық түрлері</string>
   <string name="doc_type_bible">Киелі Кітап</string>
   <string name="doc_type_commentary">Пікір Түсініктеме</string>
+  <!--Title of the second reading-toolbar button's quick sheet: commentaries, dictionaries, books and maps-->
   <string name="doc_type_dictionary">Сөздік</string>
   <string name="doc_type_book">Кітап</string>
   <string name="doc_type_map">Карта</string>
@@ -539,10 +554,11 @@ Wholesome Words әдептілігі, http://www.wholesomewords.org/, рұқса
   <string name="all">Бәрі</string>
   <string name="reset_generic">Қайта бастау</string>
   <string name="watch_tutorial_video_plain">Үйрету видеосын көріңіз</string>
-<string name="verse_not_found">Аят табылмады</string>
+  <string name="verse_not_found">Аят табылмады</string>
   <!--Errors-->
   <string name="report_error">Есеп Жіберу</string>
   <string name="error_occurred">Қате пайда болды</string>
+  <!--#4176: the crash safe mode, shown after the app crashed while starting-->
   <string name="error_occurred_crash_last_time">Сіз қолданбаны соңғы рет қолданғанда, ол қиратылған. Бізге қатені түзетуге көмектесіңіз, қате туралы есеп жіберсеңіз, риза боламыз.</string>
   <string name="error_occurred_with_link">Қате пайда болды. %s</string>
   <string name="error_no_content">Таңдалған аятқа мазмұн жоқ</string>
@@ -989,5 +1005,15 @@ Google Drive пайдаланған кезде, %s кез келген жеке 
   <!--dialog copy: B2b-->
   <!--/dialog copy: B2b-->
   <!--dialog copy: B3b-->
+  <string name="sync_join_waits">%s синхрондауы күтіп тұр: оның бұлттағы деректері жоқ немесе толық емес (басқа құрылғы деректерін әлі бұлтқа көшіріп жатқан болуы мүмкін). Бұл құрылғыда ештеңе өзгерген жоқ. Не істеу керектігін шешу үшін синхрондау параметрлерін ашыңыз.</string>
   <!--end dialog copy: B3b-->
+  <!--welcome screen and link errors-->
+  <string name="welcome_tab_easy">Оңай</string>
+  <string name="welcome_tab_advanced">Кеңейтілген</string>
+  <string name="welcome_quick_start_title">Жылдам бастау</string>
+  <string name="welcome_quick_start_message">Бастау үшін ұсынылған Киелі кітаптарды, сөздіктерді және айқас сілтемелерді жүктеп алыңыз.</string>
+  <string name="welcome_quick_start_button">Жүктеп алып бастау</string>
+  <string name="welcome_redownload_hint">Бұрынғы құжаттар табылды</string>
+  <string name="welcome_redownload_hint_action">Қайта жүктеу</string>
+  <string name="error_opening_link">Сілтемені ашу мүмкін болмады. Мұны өңдейтін қолданба табылмады: %s</string>
 </resources>

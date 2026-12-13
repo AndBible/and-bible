@@ -42,6 +42,7 @@
   <string name="rebuild_index">重建索引</string>
   <string name="do_in_background">背景中繼續</string>
   <string name="rebuild_index_button">重建</string>
+  <!--Progress texts of JSword jobs (installing and downloading documents)-->
   <!--X results in module Y-->
   <string name="search_with_results2">在 %2$s 中找到 %1$s 個結果</string>
   <!--Tasks-->
@@ -146,6 +147,9 @@
   <string name="text_display_settings_activity_title">文字顯示設定</string>
   <string name="workspace_text_display_settings_title">文字選項 - %s</string>
   <string name="window_text_display_settings_title">文字選項 - 視窗 %d</string>
+  <!--Text options of a workspace: the current window keeps its own value of this setting, so a change here does not show in it-->
+  <!--Confirm dialog lead (opened by tapping the "own value in this window" chip); %s is the setting's name-->
+  <!--Button: drop the current window's own value so it follows the workspace setting-->
   <string name="prefs_justify_title">左右對齊</string>
   <string name="prefs_justify_summary">左右對齊。將文字平均分配在二個邊界之間</string>
   <string name="pref_left_margin_label_mm">左邊界 (%dmm)</string>
@@ -391,6 +395,7 @@ http://www.heartlight.org 准予使用
   <string name="speak_next">下一個</string>
   <string name="speak_previous">上一個</string>
   <string name="widget_toggle_sleep_timer">切換睡眠計時器</string>
+  <!--Home-screen widgets (#184)-->
   <string name="speak_status_stopped">已停止</string>
   <string name="speak_autobookmarking_disabled">自動書籤已停用！</string>
   <string name="system_speak_settings">開啟系統文字轉語音(TTS)設定</string>
@@ -506,6 +511,15 @@ http://www.heartlight.org 准予使用
   <string name="backup_modules_title">選擇備份模組</string>
   <string name="install_zip_canceled">模組安裝已取消</string>
   <string name="restore">回復</string>
+  <!--Name of the user's own copy of an add-on collection label when its name is taken. %1$s: the original name.-->
+  <!--Add-on bookmark collections (read-only labels installed as add-on modules)-->
+  <!--Label name followed by the add-on module it comes from, e.g. "Comfort · Memory verses". %1$s: label, %2$s: module name.-->
+  <!--Info line in the label editor of a read-only add-on label. %1$s: the module name.-->
+  <!--%1$s: name of the new, editable label.-->
+  <!--Toast when a change to add-on collection content is refused. %1$s: the module name or initials.-->
+  <!--Same as addon_read_only when the add-on that owns the content is unknown.-->
+  <!--Toast when "Copy to my labels" fails.-->
+  <!--After a backup restore or StudyPad import. %1$d: the number of skipped items.-->
   <!--First argument is the name of first label, second and third are the counts of labels & bookmarks, respectively-->
   <!--About-->
   <string name="module_about_copyright">版權: %s</string>
@@ -536,6 +550,7 @@ http://www.heartlight.org 准予使用
   <string name="doc_type_all">所有類型</string>
   <string name="doc_type_bible">聖經</string>
   <string name="doc_type_commentary">註釋</string>
+  <!--Title of the second reading-toolbar button's quick sheet: commentaries, dictionaries, books and maps-->
   <string name="doc_type_dictionary">字典</string>
   <string name="doc_type_book">書卷</string>
   <string name="doc_type_map">地圖</string>
@@ -560,6 +575,7 @@ http://www.heartlight.org 准予使用
   <!--Errors-->
   <string name="report_error">發送報告</string>
   <string name="error_occurred">發生錯誤</string>
+  <!--#4176: the crash safe mode, shown after the app crashed while starting-->
   <string name="error_occurred_crash_last_time">你上一次使用程式時不幸意外地結束了。請回報錯誤以協助我們修正。謝謝。</string>
   <string name="error_occurred_with_link">發生錯誤。%s</string>
   <string name="error_no_content">選定經節沒有內容</string>
@@ -1022,5 +1038,15 @@ http://www.heartlight.org 准予使用
   <!--dialog copy: B2b-->
   <!--/dialog copy: B2b-->
   <!--dialog copy: B3b-->
+  <string name="sync_join_waits">%s 嘅同步正在等待：雲端入面嘅資料唔見咗或者唔齊全（可能另一部裝置仲喺度將資料複製去雲端）。呢部裝置上面冇任何改動。如要決定點做，請打開同步設定。</string>
   <!--end dialog copy: B3b-->
+  <!--welcome screen and link errors-->
+  <string name="welcome_tab_easy">簡易</string>
+  <string name="welcome_tab_advanced">進階</string>
+  <string name="welcome_quick_start_title">快速開始</string>
+  <string name="welcome_quick_start_message">下載建議嘅聖經、字典同串珠，方便你開始使用。</string>
+  <string name="welcome_quick_start_button">下載並開始</string>
+  <string name="welcome_redownload_hint">搵到之前嘅文件</string>
+  <string name="welcome_redownload_hint_action">重新下載</string>
+  <string name="error_opening_link">打唔開連結。搵唔到可以處理呢個連結嘅應用程式：%s</string>
 </resources>

@@ -2418,6 +2418,7 @@ http://www.heartlight.org 准予使用
   <string name="sync_too_old_lead">此應用程式版本過舊，無法同步%s。</string>
   <string name="sync_patch_gap">%s 的同步已暫停：伺服器上缺少來自其他裝置的變更。在缺少的變更送達或您略過它們之前，來自您所有裝置的傳入變更都會暫停；此裝置上的變更仍會繼續上傳。若要略過，請開啟同步設定。</string>
   <string name="sync_upload_refused_report">您對 %s 的變更在連續多次同步中都無法上傳：伺服器拒絕了新檔案。來自其他裝置的變更仍會送達。請將此問題回報給開發人員。</string>
+  <string name="sync_join_waits">%s 的同步正在等待：其雲端資料遺失或不完整（可能有其他裝置仍在將資料複製到雲端）。此裝置上沒有任何變更。若要決定如何處理，請開啟同步設定。</string>
   <string name="sync_merge_patch_gap">無法合併 %s：伺服器上缺少來自其他裝置的變更。此裝置的資料未變動，且其同步已關閉。您可以重新開啟其同步，在不含缺少變更的情況下合併，或改為複製雲端的資料（這會取代此裝置本身的資料）。</string>
   <string name="sync_merge_skip_gap_lead">要略過缺少的變更並合併 %s 嗎？</string>
   <string name="sync_merge_skip_gap_detail">伺服器上缺少來自其他裝置的變更。略過的變更永遠不會送達此裝置，且之後依賴它們的變更可能會被捨棄。若您取消，此裝置的資料會維持不變且其同步會保持關閉；您仍可改為複製雲端的資料，這會取代此裝置本身的資料。</string>
@@ -2469,4 +2470,13 @@ http://www.heartlight.org 准予使用
   <string name="new_sync_targets_lead">更多資料現在可以同步</string>
   <string name="new_sync_targets_detail">我的文件、AI 設定和讀經進度也可以同步。請在「裝置同步功能」設定中開啟。</string>
   <!--end dialog copy: B3b-->
+  <!--welcome screen and link errors-->
+  <string name="welcome_tab_easy">簡易</string>
+  <string name="welcome_tab_advanced">進階</string>
+  <string name="welcome_quick_start_title">快速入門</string>
+  <string name="welcome_quick_start_message">下載建議的聖經、字典和交叉引用，以便開始使用。</string>
+  <string name="welcome_quick_start_button">下載並開始</string>
+  <string name="welcome_redownload_hint">發現先前的文件</string>
+  <string name="welcome_redownload_hint_action">重新下載</string>
+  <string name="error_opening_link">無法開啟連結。找不到可處理以下內容的應用程式：%s</string>
 </resources>

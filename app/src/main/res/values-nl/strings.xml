@@ -2417,6 +2417,7 @@ Hiermee is het bv mogelijk de Bijbel documenten als vastgemaakt venster te gebru
   <string name="sync_too_old_lead">Deze app is te oud om %s te synchroniseren.</string>
   <string name="sync_patch_gap">Synchronisatie van %s is gepauzeerd: wijzigingen van een ander apparaat ontbreken op de server. Inkomende wijzigingen van al je apparaten zijn gepauzeerd totdat de ontbrekende wijzigingen binnenkomen of je ze overslaat; je wijzigingen op dit apparaat worden nog steeds geüpload. Open de synchronisatie-instellingen om ze over te slaan.</string>
   <string name="sync_upload_refused_report">Je wijzigingen in %s konden in meerdere synchronisaties achter elkaar niet worden geüpload: de server weigert het nieuwe bestand. Wijzigingen van je andere apparaten komen nog steeds binnen. Meld dit probleem aan de ontwikkelaars.</string>
+  <string name="sync_join_waits">Synchronisatie van %s wacht: de gegevens in de cloud ontbreken of zijn onvolledig (mogelijk kopieert een ander apparaat zijn gegevens nog naar de cloud). Er is niets gewijzigd op dit apparaat. Open de synchronisatie-instellingen om te beslissen wat u wilt doen.</string>
   <string name="sync_merge_patch_gap">%s kon niet worden samengevoegd: wijzigingen van een ander apparaat ontbreken op de server. De gegevens van dit apparaat zijn ongewijzigd en de synchronisatie ervan staat uit. Zet de synchronisatie weer aan om samen te voegen zonder de ontbrekende wijzigingen, of kopieer in plaats daarvan de gegevens uit de cloud, waardoor de eigen gegevens van dit apparaat worden vervangen.</string>
   <string name="sync_merge_skip_gap_lead">De ontbrekende wijzigingen overslaan en %s samenvoegen?</string>
   <string name="sync_merge_skip_gap_detail">Wijzigingen van een ander apparaat ontbreken op de server. Overgeslagen wijzigingen komen nooit op dit apparaat aan en latere wijzigingen die ervan afhangen kunnen worden genegeerd. Als je annuleert, blijven de gegevens van dit apparaat ongewijzigd en staat de synchronisatie ervan uit; je kunt nog steeds de gegevens uit de cloud kopiëren, waardoor de eigen gegevens van dit apparaat worden vervangen.</string>
@@ -2472,4 +2473,13 @@ Hiermee is het bv mogelijk de Bijbel documenten als vastgemaakt venster te gebru
   <string name="new_sync_targets_lead">Meer van je gegevens kunnen nu synchroniseren</string>
   <string name="new_sync_targets_detail">Mijn documenten, AI-instellingen en leesvoortgang kunnen ook synchroniseren. Schakel ze in bij de instellingen voor apparaatsynchronisatie.</string>
   <!--end dialog copy: B3b-->
+  <!--welcome screen and link errors-->
+  <string name="welcome_tab_easy">Eenvoudig</string>
+  <string name="welcome_tab_advanced">Geavanceerd</string>
+  <string name="welcome_quick_start_title">Snelstart</string>
+  <string name="welcome_quick_start_message">Download aanbevolen bijbels, woordenboeken en kruisverwijzingen om te beginnen.</string>
+  <string name="welcome_quick_start_button">Downloaden en starten</string>
+  <string name="welcome_redownload_hint">Eerdere documenten gevonden</string>
+  <string name="welcome_redownload_hint_action">Opnieuw downloaden</string>
+  <string name="error_opening_link">Kan de link niet openen. Geen app gevonden die dit kan afhandelen: %s</string>
 </resources>

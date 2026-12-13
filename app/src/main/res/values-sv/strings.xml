@@ -2452,6 +2452,7 @@ vänligen rapportera problemen till dem som underhåller texten
   <string name="sync_too_old_lead">Den här appen är för gammal för att synkronisera %s.</string>
   <string name="sync_patch_gap">Synkroniseringen av %s är pausad: ändringar från en annan enhet saknas på servern. Inkommande ändringar från alla dina enheter är pausade tills de saknade ändringarna kommer fram eller du hoppar över dem; dina ändringar på den här enheten laddas fortfarande upp. Öppna synkroniseringsinställningarna för att hoppa över dem.</string>
   <string name="sync_upload_refused_report">Dina ändringar i %s kunde inte laddas upp vid flera synkroniseringar i rad: servern vägrar den nya filen. Ändringar från dina andra enheter kommer fortfarande fram. Rapportera det här problemet till utvecklarna.</string>
+  <string name="sync_join_waits">Synkroniseringen av %s väntar: dess data i molnet saknas eller är ofullständig (en annan enhet kanske fortfarande kopierar sina data till molnet). Ingenting på den här enheten har ändrats. Öppna synkroniseringsinställningarna för att bestämma vad du vill göra.</string>
   <string name="sync_merge_patch_gap">%s kunde inte slås ihop: ändringar från en annan enhet saknas på servern. Den här enhetens data är oförändrade och dess synkronisering är avstängd. Slå på dess synkronisering igen för att slå ihop utan de saknade ändringarna, eller kopiera molnets data i stället, vilket ersätter den här enhetens egna data.</string>
   <string name="sync_merge_skip_gap_lead">Hoppa över de saknade ändringarna och slå ihop %s?</string>
   <string name="sync_merge_skip_gap_detail">Ändringar från en annan enhet saknas på servern. Överhoppade ändringar kommer aldrig fram till den här enheten, och senare ändringar som beror på dem kan tas bort. Om du avbryter förblir den här enhetens data oförändrade och dess synkronisering avstängd; du kan fortfarande kopiera molnets data i stället, vilket ersätter den här enhetens egna data.</string>
@@ -2507,4 +2508,13 @@ vänligen rapportera problemen till dem som underhåller texten
   <string name="new_sync_targets_lead">Fler av dina data kan nu synkroniseras</string>
   <string name="new_sync_targets_detail">Mina dokument, AI-inställningar och läsframsteg kan också synkroniseras. Slå på dem i inställningarna för enhetssynkronisering.</string>
   <!--end dialog copy: B3b-->
+  <!--welcome screen and link errors-->
+  <string name="welcome_tab_easy">Enkelt</string>
+  <string name="welcome_tab_advanced">Avancerat</string>
+  <string name="welcome_quick_start_title">Snabbstart</string>
+  <string name="welcome_quick_start_message">Ladda ner rekommenderade biblar, ordböcker och korsreferenser för att komma igång.</string>
+  <string name="welcome_quick_start_button">Ladda ner och starta</string>
+  <string name="welcome_redownload_hint">Tidigare dokument hittades</string>
+  <string name="welcome_redownload_hint_action">Ladda ner igen</string>
+  <string name="error_opening_link">Det gick inte att öppna länken. Ingen app hittades som kan hantera: %s</string>
 </resources>

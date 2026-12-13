@@ -26,6 +26,7 @@
   <string name="indexing_wait_msg">Indekslash tugagach, qidiruv bo\'limi ochiladi</string>
   <string name="index_create">Yarating</string>
   <string name="rebuild_index">Indeksni qayta yaratish</string>
+  <!--Progress texts of JSword jobs (installing and downloading documents)-->
   <!--X results in module Y-->
   <!--Tasks-->
   <string name="progress_status">Jarayon</string>
@@ -83,6 +84,9 @@
   <string name="prefs_interface_locale_summary">Applikatsiya tilini tanglang</string>
   <string name="reset_fontsize">Ilk holatga qaytarish</string>
   <string name="prefs_request_sdcard_permission_title">O\'zingiz yuklab olgan fayllar mavjud</string>
+  <!--Text options of a workspace: the current window keeps its own value of this setting, so a change here does not show in it-->
+  <!--Confirm dialog lead (opened by tapping the "own value in this window" chip); %s is the setting's name-->
+  <!--Button: drop the current window's own value so it follows the workspace setting-->
   <!--Colors preferences-->
   <!--Screen-reader state of the workspace colour swatch when the workspace has no colour of its own and follows the theme-->
   <string name="colors_night_mode_title">Tungi ko\'rinish</string>
@@ -188,6 +192,7 @@
   <string name="speak_next">Keyingi</string>
   <string name="speak_previous">Oldingi</string>
   <string name="widget_toggle_sleep_timer">Uxlash taymerini o\'zgartirish</string>
+  <!--Home-screen widgets (#184)-->
   <string name="speak_status_stopped">to\'xtatilgan</string>
   <string name="speak_autobookmarking_disabled">Avtomatik xatcho\'p qo\'yish bekor qilindi!</string>
   <string name="system_speak_settings">Sistema TSS sozlamalarini ochish</string>
@@ -240,6 +245,15 @@ gapirish oyatlar chegarasidan tashqarida boshlandi.
   <!--Restore = overwrite existing. Import = merge into existing-->
   <!--What items (study pads, bookmarks etc) user wants to restore from app db backup file?-->
   <!--One of the two books in backup_modules_conflict: book name, its module version, the folder it is installed in.-->
+  <!--Name of the user's own copy of an add-on collection label when its name is taken. %1$s: the original name.-->
+  <!--Add-on bookmark collections (read-only labels installed as add-on modules)-->
+  <!--Label name followed by the add-on module it comes from, e.g. "Comfort · Memory verses". %1$s: label, %2$s: module name.-->
+  <!--Info line in the label editor of a read-only add-on label. %1$s: the module name.-->
+  <!--%1$s: name of the new, editable label.-->
+  <!--Toast when a change to add-on collection content is refused. %1$s: the module name or initials.-->
+  <!--Same as addon_read_only when the add-on that owns the content is unknown.-->
+  <!--Toast when "Copy to my labels" fails.-->
+  <!--After a backup restore or StudyPad import. %1$d: the number of skipped items.-->
   <!--First argument is the name of first label, second and third are the counts of labels & bookmarks, respectively-->
   <!--About-->
   <string name="module_about_copyright">%sMualliflik Huquqi</string>
@@ -248,6 +262,7 @@ gapirish oyatlar chegarasidan tashqarida boshlandi.
   <!--Document types-->
   <string name="doc_type_bible">Muqaddas Kitob</string>
   <string name="doc_type_commentary">Sharh</string>
+  <!--Title of the second reading-toolbar button's quick sheet: commentaries, dictionaries, books and maps-->
   <string name="doc_type_dictionary">Lug\'at</string>
   <string name="doc_type_book">Kitob</string>
   <string name="doc_type_map">Xarita</string>
@@ -269,6 +284,7 @@ gapirish oyatlar chegarasidan tashqarida boshlandi.
   <!--Errors-->
   <string name="report_error">Ma\'lumot Yuborish</string>
   <string name="error_occurred">Xato ro\'y berdi</string>
+  <!--#4176: the crash safe mode, shown after the app crashed while starting-->
   <string name="error_no_content">Belgilangan oyat mavjud emas</string>
   <string name="error_page_too_large">Bu sahifani kattaligi uchun yulab bo\'lmadi</string>
   <string name="error_key_not_in_document">Hech qanday fayl topilmadi</string>
@@ -447,5 +463,15 @@ gapirish oyatlar chegarasidan tashqarida boshlandi.
   <!--dialog copy: B2b-->
   <!--/dialog copy: B2b-->
   <!--dialog copy: B3b-->
+  <string name="sync_join_waits">%s sinxronizatsiyasi kutmoqda: uning bulutdagi ma\'lumotlari yo\'q yoki to\'liq emas (boshqa qurilma ma\'lumotlarini hali bulutga nusxalayotgan bo\'lishi mumkin). Bu qurilmada hech narsa o\'zgarmadi. Nima qilishni hal qilish uchun sinxronizatsiya sozlamalarini oching.</string>
   <!--end dialog copy: B3b-->
+  <!--welcome screen and link errors-->
+  <string name="welcome_tab_easy">Oson</string>
+  <string name="welcome_tab_advanced">Kengaytirilgan</string>
+  <string name="welcome_quick_start_title">Tezkor boshlash</string>
+  <string name="welcome_quick_start_message">Boshlash uchun tavsiya etilgan Muqaddas Kitoblar, lug\'atlar va o\'zaro havolalarni yuklab oling.</string>
+  <string name="welcome_quick_start_button">Yuklab olib boshlash</string>
+  <string name="welcome_redownload_hint">Avvalgi hujjatlar topildi</string>
+  <string name="welcome_redownload_hint_action">Qayta yuklab olish</string>
+  <string name="error_opening_link">Havolani ochib bo\'lmadi. Buni ochadigan ilova topilmadi: %s</string>
 </resources>

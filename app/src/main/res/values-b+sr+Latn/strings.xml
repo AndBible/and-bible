@@ -2439,6 +2439,7 @@ Nemojte više prikazivati ovu poruku ponovo</string>
   <string name="sync_too_old_lead">Ova aplikacija je prestara za sinhronizaciju: %s.</string>
   <string name="sync_patch_gap">Sinhronizacija za %s je pauzirana: na serveru nedostaju promene sa drugog uređaja. Dolazne promene sa svih vaših uređaja pauzirane su dok nedostajuće promene ne stignu ili ih ne preskočite; vaše promene na ovom uređaju i dalje se otpremaju. Da biste ih preskočili, otvorite podešavanja sinhronizacije.</string>
   <string name="sync_upload_refused_report">Vaše promene za %s nije bilo moguće otpremiti u nekoliko uzastopnih sinhronizacija: server odbija novu datoteku. Promene sa vaših drugih uređaja i dalje stižu. Prijavite ovaj problem programerima.</string>
+  <string name="sync_join_waits">Sinhronizacija za %s čeka: njeni podaci u oblaku nedostaju ili nisu potpuni (drugi uređaj možda još kopira svoje podatke u oblak). Ništa se nije promenilo na ovom uređaju. Da biste odlučili šta da radite, otvorite podešavanja sinhronizacije.</string>
   <string name="sync_merge_patch_gap">%s nije moguće spojiti: na serveru nedostaju promene sa drugog uređaja. Podaci na ovom uređaju nisu promenjeni, a njegova sinhronizacija je isključena. Ponovo uključite sinhronizaciju da biste spojili bez nedostajućih promena ili umesto toga kopirajte podatke iz oblaka, čime se zamenjuju sopstveni podaci ovog uređaja.</string>
   <string name="sync_merge_skip_gap_lead">Preskočiti nedostajuće promene i spojiti %s?</string>
   <string name="sync_merge_skip_gap_detail">Na serveru nedostaju promene sa drugog uređaja. Preskočene promene nikada neće stići na ovaj uređaj, a kasnije promene koje zavise od njih mogu biti odbačene. Ako otkažete, podaci na ovom uređaju ostaju nepromenjeni, a njegova sinhronizacija je isključena; i dalje možete umesto toga kopirati podatke iz oblaka, čime se zamenjuju sopstveni podaci ovog uređaja.</string>
@@ -2498,4 +2499,13 @@ Nemojte više prikazivati ovu poruku ponovo</string>
   <string name="new_sync_targets_lead">Više vaših podataka sada može da se sinhronizuje</string>
   <string name="new_sync_targets_detail">Moji dokumenti, VI podešavanja i napredak čitanja se takođe mogu sinhronizovati. Uključite ih u postavkama sinhronizacije uređaja.</string>
   <!--end dialog copy: B3b-->
+  <!--welcome screen and link errors-->
+  <string name="welcome_tab_easy">Lako</string>
+  <string name="welcome_tab_advanced">Napredno</string>
+  <string name="welcome_quick_start_title">Brzi početak</string>
+  <string name="welcome_quick_start_message">Preuzmite preporučene Biblije, rečnike i unakrsne reference za početak.</string>
+  <string name="welcome_quick_start_button">Preuzmi i počni</string>
+  <string name="welcome_redownload_hint">Pronađeni su prethodni dokumenti</string>
+  <string name="welcome_redownload_hint_action">Preuzmi ponovo</string>
+  <string name="error_opening_link">Nije moguće otvoriti vezu. Nije pronađena aplikacija koja može da obradi: %s</string>
 </resources>

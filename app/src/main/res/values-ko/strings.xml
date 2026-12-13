@@ -2440,6 +2440,7 @@
   <string name="sync_too_old_lead">이 앱은 %s을(를) 동기화하기에는 너무 오래되었습니다.</string>
   <string name="sync_patch_gap">%s 동기화가 일시 중지되었습니다. 다른 기기의 변경 사항이 서버에 없습니다. 누락된 변경 사항이 도착하거나 건너뛸 때까지 모든 기기에서 들어오는 변경 사항이 일시 중지됩니다. 이 기기의 변경 사항은 계속 업로드됩니다. 건너뛰려면 동기화 설정을 여세요.</string>
   <string name="sync_upload_refused_report">%s의 변경 사항이 여러 번 연속으로 업로드되지 못했습니다. 서버가 새 파일을 거부하고 있습니다. 다른 기기의 변경 사항은 계속 도착합니다. 이 문제를 개발자에게 알려 주세요.</string>
+  <string name="sync_join_waits">%s 동기화가 대기 중입니다. 클라우드에 있는 데이터가 없거나 완전하지 않습니다(다른 기기가 아직 데이터를 클라우드에 복사하는 중일 수 있습니다). 이 기기에서는 아무것도 변경되지 않았습니다. 어떻게 할지 결정하려면 동기화 설정을 여세요.</string>
   <string name="sync_merge_patch_gap">%s을(를) 병합할 수 없습니다. 다른 기기의 변경 사항이 서버에 없습니다. 이 기기의 데이터는 그대로이며 동기화는 꺼져 있습니다. 동기화를 다시 켜면 누락된 변경 사항 없이 병합하거나, 대신 클라우드 데이터를 복사할 수 있으며 이 경우 이 기기의 데이터가 대체됩니다.</string>
   <string name="sync_merge_skip_gap_lead">누락된 변경 사항을 건너뛰고 %s을(를) 병합할까요?</string>
   <string name="sync_merge_skip_gap_detail">다른 기기의 변경 사항이 서버에 없습니다. 건너뛴 변경 사항은 이 기기에 도착하지 않으며, 그에 의존하는 이후 변경 사항은 버려질 수 있습니다. 취소하면 이 기기의 데이터는 그대로 유지되고 동기화는 꺼진 상태로 남습니다. 대신 클라우드 데이터를 복사할 수도 있으며, 이 경우 이 기기의 데이터가 대체됩니다.</string>
@@ -2491,4 +2492,13 @@
   <string name="new_sync_targets_lead">더 많은 데이터를 동기화할 수 있습니다</string>
   <string name="new_sync_targets_detail">내 문서, AI 설정, 읽기 진행 상황도 동기화할 수 있습니다. 기기 동기화 설정에서 켜세요.</string>
   <!--end dialog copy: B3b-->
+  <!--welcome screen and link errors-->
+  <string name="welcome_tab_easy">쉬움</string>
+  <string name="welcome_tab_advanced">고급</string>
+  <string name="welcome_quick_start_title">빠른 시작</string>
+  <string name="welcome_quick_start_message">시작에 필요한 추천 성경, 사전, 상호 참조를 다운로드하세요.</string>
+  <string name="welcome_quick_start_button">다운로드하고 시작</string>
+  <string name="welcome_redownload_hint">이전 문서를 찾았습니다</string>
+  <string name="welcome_redownload_hint_action">다시 다운로드</string>
+  <string name="error_opening_link">링크를 열 수 없습니다. 다음을 처리할 앱이 없습니다: %s</string>
 </resources>

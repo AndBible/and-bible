@@ -2386,6 +2386,7 @@ Diese Nachricht nicht mehr anzeigen</string>
   <string name="sync_too_old_lead">Diese App ist zu alt, um %s zu synchronisieren.</string>
   <string name="sync_patch_gap">Die Synchronisierung von %s ist angehalten: Änderungen eines anderen Geräts fehlen auf dem Server. Eingehende Änderungen von allen deinen Geräten sind angehalten, bis die fehlenden Änderungen eintreffen oder du sie überspringst; deine Änderungen auf diesem Gerät werden weiterhin hochgeladen. Öffne zum Überspringen die Synchronisierungseinstellungen.</string>
   <string name="sync_upload_refused_report">Deine Änderungen an %s konnten in mehreren Synchronisierungen hintereinander nicht hochgeladen werden: Der Server lehnt die neue Datei ab. Änderungen deiner anderen Geräte kommen weiterhin an. Bitte melde dieses Problem den Entwicklern.</string>
+  <string name="sync_join_waits">Die Synchronisierung von %s wartet: Die Daten in der Cloud fehlen oder sind unvollständig (möglicherweise kopiert ein anderes Gerät seine Daten noch in die Cloud). Auf diesem Gerät wurde nichts geändert. Öffnen Sie die Synchronisierungseinstellungen, um zu entscheiden, was zu tun ist.</string>
   <string name="sync_merge_patch_gap">%s konnte nicht zusammengeführt werden: Änderungen eines anderen Geräts fehlen auf dem Server. Die Daten dieses Geräts sind unverändert und seine Synchronisierung ist ausgeschaltet. Schalte die Synchronisierung wieder ein, um ohne die fehlenden Änderungen zusammenzuführen, oder kopiere stattdessen die Daten aus der Cloud, wodurch die eigenen Daten dieses Geräts ersetzt werden.</string>
   <string name="sync_merge_skip_gap_lead">Fehlende Änderungen überspringen und %s zusammenführen?</string>
   <string name="sync_merge_skip_gap_detail">Änderungen eines anderen Geräts fehlen auf dem Server. Übersprungene Änderungen treffen nie auf diesem Gerät ein, und spätere Änderungen, die von ihnen abhängen, werden möglicherweise verworfen. Wenn du abbrichst, bleiben die Daten dieses Geräts unverändert und seine Synchronisierung bleibt ausgeschaltet; du kannst stattdessen weiterhin die Daten aus der Cloud kopieren, wodurch die eigenen Daten dieses Geräts ersetzt werden.</string>
@@ -2441,4 +2442,13 @@ Diese Nachricht nicht mehr anzeigen</string>
   <string name="new_sync_targets_lead">Mehr deiner Daten können jetzt synchronisiert werden</string>
   <string name="new_sync_targets_detail">Auch Meine Dokumente, KI-Einstellungen und Lesefortschritt können synchronisiert werden. Schalte sie in den Einstellungen der Gerätesynchronisierung ein.</string>
   <!--end dialog copy: B3b-->
+  <!--welcome screen and link errors-->
+  <string name="welcome_tab_easy">Einfach</string>
+  <string name="welcome_tab_advanced">Erweitert</string>
+  <string name="welcome_quick_start_title">Schnellstart</string>
+  <string name="welcome_quick_start_message">Empfohlene Bibeln, Wörterbücher und Querverweise für den Einstieg herunterladen.</string>
+  <string name="welcome_quick_start_button">Herunterladen und starten</string>
+  <string name="welcome_redownload_hint">Frühere Dokumente gefunden</string>
+  <string name="welcome_redownload_hint_action">Erneut herunterladen</string>
+  <string name="error_opening_link">Der Link kann nicht geöffnet werden. Keine App gefunden, die dies verarbeiten kann: %s</string>
 </resources>

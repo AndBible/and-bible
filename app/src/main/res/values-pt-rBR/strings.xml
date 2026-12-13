@@ -2425,6 +2425,7 @@ versão do aplicativo, que sempre exibe a calculadora, mesmo se os dados do apli
   <string name="sync_too_old_lead">Este aplicativo é antigo demais para sincronizar %s.</string>
   <string name="sync_patch_gap">A sincronização de %s está em pausa: faltam no servidor alterações de outro dispositivo. As alterações recebidas de todos os seus dispositivos ficam em pausa até as que faltam chegarem ou você ignorá-las; as alterações deste dispositivo continuam sendo enviadas. Para ignorá-las, abra as configurações de sincronização.</string>
   <string name="sync_upload_refused_report">Suas alterações em %s não puderam ser enviadas em várias sincronizações seguidas: o servidor recusa o novo arquivo. As alterações dos seus outros dispositivos continuam chegando. Por favor, relate este problema aos desenvolvedores.</string>
+  <string name="sync_join_waits">A sincronização de %s está em espera: os dados dela na nuvem estão ausentes ou incompletos (outro dispositivo pode ainda estar copiando os dados para a nuvem). Nada neste dispositivo foi alterado. Para decidir o que fazer, abra as configurações de sincronização.</string>
   <string name="sync_merge_patch_gap">Não foi possível mesclar %s: faltam no servidor alterações de outro dispositivo. Os dados deste dispositivo continuam inalterados e a sincronização dele está desativada. Ative a sincronização dele novamente para mesclar sem as alterações que faltam, ou copie os dados da nuvem, o que substitui os dados deste dispositivo.</string>
   <string name="sync_merge_skip_gap_lead">Ignorar as alterações que faltam e mesclar %s?</string>
   <string name="sync_merge_skip_gap_detail">Faltam no servidor alterações de outro dispositivo. As alterações ignoradas nunca chegam a este dispositivo, e alterações posteriores que dependem delas podem ser descartadas. Se você cancelar, os dados deste dispositivo permanecem inalterados e a sincronização dele fica desativada; você ainda pode copiar os dados da nuvem, o que substitui os dados deste dispositivo.</string>
@@ -2484,4 +2485,13 @@ versão do aplicativo, que sempre exibe a calculadora, mesmo se os dados do apli
   <string name="new_sync_targets_lead">Mais dos seus dados agora podem ser sincronizados</string>
   <string name="new_sync_targets_detail">Meus documentos, configurações de IA e progresso de leitura também podem ser sincronizados. Ative-os nas configurações de sincronização do dispositivo.</string>
   <!--end dialog copy: B3b-->
+  <!--welcome screen and link errors-->
+  <string name="welcome_tab_easy">Fácil</string>
+  <string name="welcome_tab_advanced">Avançado</string>
+  <string name="welcome_quick_start_title">Início rápido</string>
+  <string name="welcome_quick_start_message">Baixe Bíblias, dicionários e referências cruzadas recomendados para começar.</string>
+  <string name="welcome_quick_start_button">Baixar e começar</string>
+  <string name="welcome_redownload_hint">Documentos anteriores encontrados</string>
+  <string name="welcome_redownload_hint_action">Baixar novamente</string>
+  <string name="error_opening_link">Não foi possível abrir o link. Nenhum app encontrado para tratar: %s</string>
 </resources>

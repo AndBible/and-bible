@@ -2420,6 +2420,7 @@ Moenie hierdie boodskap weer wys nie</string>
   <string name="sync_too_old_lead">Hierdie toep is te oud om %s te sinchroniseer.</string>
   <string name="sync_patch_gap">Sinchronisasie van %s is onderbreek: veranderinge van \'n ander toestel ontbreek op die bediener. Inkomende veranderinge van al jou toestelle is onderbreek totdat die ontbrekende veranderinge opdaag of jy dit oorslaan; jou veranderinge op hierdie toestel word steeds opgelaai. Maak die sinchronisasie-instellings oop om dit oor te slaan.</string>
   <string name="sync_upload_refused_report">Jou veranderinge aan %s kon in verskeie sinchronisasies agtereenvolgens nie opgelaai word nie: die bediener weier die nuwe lêer. Veranderinge van jou ander toestelle kom steeds aan. Rapporteer asseblief hierdie probleem aan die ontwikkelaars.</string>
+  <string name="sync_join_waits">Sinkronisering van %s wag: sy data in die wolk ontbreek of is onvolledig (dalk kopieer \'n ander toestel nog sy data na die wolk). Niks op hierdie toestel het verander nie. Maak die sinkroniseringsinstellings oop om te besluit wat om te doen.</string>
   <string name="sync_merge_patch_gap">%s kon nie saamgevoeg word nie: veranderinge van \'n ander toestel ontbreek op die bediener. Hierdie toestel se data is onveranderd en sy sinchronisasie is af. Skakel sy sinchronisasie weer aan om saam te voeg sonder die ontbrekende veranderinge, of kopieer eerder die wolk se data, wat hierdie toestel se eie data vervang.</string>
   <string name="sync_merge_skip_gap_lead">Slaan die ontbrekende veranderinge oor en voeg %s saam?</string>
   <string name="sync_merge_skip_gap_detail">Veranderinge van \'n ander toestel ontbreek op die bediener. Oorgeslaande veranderinge kom nooit op hierdie toestel aan nie, en latere veranderinge wat daarvan afhang, kan weggegooi word. As jy kanselleer, bly hierdie toestel se data onveranderd en sy sinchronisasie af; jy kan steeds eerder die wolk se data kopieer, wat hierdie toestel se eie data vervang.</string>
@@ -2475,4 +2476,13 @@ Moenie hierdie boodskap weer wys nie</string>
   <string name="new_sync_targets_lead">Meer van jou data kan nou sinchroniseer</string>
   <string name="new_sync_targets_detail">My dokumente, KI-instellings en leesvordering kan ook sinchroniseer. Skakel hulle aan in die Toestelsinchronisasie-instellings.</string>
   <!--end dialog copy: B3b-->
+  <!--welcome screen and link errors-->
+  <string name="welcome_tab_easy">Maklik</string>
+  <string name="welcome_tab_advanced">Gevorderd</string>
+  <string name="welcome_quick_start_title">Vinnige begin</string>
+  <string name="welcome_quick_start_message">Laai aanbevole Bybels, woordeboeke en kruisverwysings af om mee te begin.</string>
+  <string name="welcome_quick_start_button">Laai af en begin</string>
+  <string name="welcome_redownload_hint">Vorige dokumente gevind</string>
+  <string name="welcome_redownload_hint_action">Laai weer af</string>
+  <string name="error_opening_link">Kan nie skakel oopmaak nie. Geen program gevind om dit te hanteer nie: %s</string>
 </resources>

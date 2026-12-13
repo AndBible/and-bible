@@ -2471,6 +2471,7 @@ Režim opakovania bol vypnutý, pretože
   <string name="sync_too_old_lead">Táto aplikácia je príliš stará na synchronizáciu %s.</string>
   <string name="sync_patch_gap">Synchronizácia %s je pozastavená: na serveri chýbajú zmeny z iného zariadenia. Prichádzajúce zmeny zo všetkých vašich zariadení sú pozastavené, kým chýbajúce zmeny nedorazia alebo ich nepreskočíte; zmeny z tohto zariadenia sa naďalej nahrávajú. Ak ich chcete preskočiť, otvorte nastavenia synchronizácie.</string>
   <string name="sync_upload_refused_report">Vaše zmeny v %s sa nepodarilo nahrať pri viacerých synchronizáciách po sebe: server nový súbor odmieta. Zmeny z vašich ostatných zariadení stále prichádzajú. Nahláste, prosím, tento problém vývojárom.</string>
+  <string name="sync_join_waits">Synchronizácia %s čaká: jej dáta v cloude chýbajú alebo nie sú úplné (iné zariadenie možno ešte kopíruje svoje dáta do cloudu). Na tomto zariadení sa nič nezmenilo. Ak sa chcete rozhodnúť, čo robiť, otvorte nastavenia synchronizácie.</string>
   <string name="sync_merge_patch_gap">%s sa nepodarilo zlúčiť: na serveri chýbajú zmeny z iného zariadenia. Údaje tohto zariadenia ostali nezmenené a jeho synchronizácia je vypnutá. Znova zapnite jeho synchronizáciu, aby sa zlúčilo bez chýbajúcich zmien, alebo namiesto toho skopírujte údaje z cloudu, čím sa nahradia údaje tohto zariadenia.</string>
   <string name="sync_merge_skip_gap_lead">Preskočiť chýbajúce zmeny a zlúčiť %s?</string>
   <string name="sync_merge_skip_gap_detail">Na serveri chýbajú zmeny z iného zariadenia. Preskočené zmeny na toto zariadenie nikdy nedorazia a neskoršie zmeny, ktoré od nich závisia, sa môžu zahodiť. Ak akciu zrušíte, údaje tohto zariadenia ostanú nezmenené a jeho synchronizácia ostane vypnutá; stále môžete namiesto toho skopírovať údaje z cloudu, čím sa nahradia údaje tohto zariadenia.</string>
@@ -2534,4 +2535,13 @@ Režim opakovania bol vypnutý, pretože
   <string name="new_sync_targets_lead">Viac vašich údajov sa teraz môže synchronizovať</string>
   <string name="new_sync_targets_detail">Synchronizovať sa dajú aj Moje dokumenty, nastavenia ai a pokrok v čítaní. Zapnite to v nastaveniach synchronizácie zariadení.</string>
   <!--end dialog copy: B3b-->
+  <!--welcome screen and link errors-->
+  <string name="welcome_tab_easy">Jednoduché</string>
+  <string name="welcome_tab_advanced">Rozšírené</string>
+  <string name="welcome_quick_start_title">Rýchly štart</string>
+  <string name="welcome_quick_start_message">Stiahnite si odporúčané Biblie, slovníky a krížové odkazy na začatie.</string>
+  <string name="welcome_quick_start_button">Stiahnuť a začať</string>
+  <string name="welcome_redownload_hint">Nájdené predchádzajúce dokumenty</string>
+  <string name="welcome_redownload_hint_action">Stiahnuť znova</string>
+  <string name="error_opening_link">Odkaz sa nepodarilo otvoriť. Nenašla sa aplikácia, ktorá by dokázala spracovať: %s</string>
 </resources>

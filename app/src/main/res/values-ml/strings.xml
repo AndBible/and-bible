@@ -26,6 +26,7 @@
   <string name="indexing_wait_msg">പട്ടികക്രമീകരണം ചെയ്താലുടനെ തിരെച്ചിൽ സ്ക്രീൻ തുറക്കും</string>
   <string name="index_create">ഉണ്ടാക്കുക</string>
   <string name="rebuild_index">സൂചിക വീണ്ടും ഉണ്ടാക്കുക</string>
+  <!--Progress texts of JSword jobs (installing and downloading documents)-->
   <!--X results in module Y-->
   <!--Tasks-->
   <string name="progress_status">പുരോഗതി</string>
@@ -79,6 +80,9 @@
   <string name="prefs_interface_locale_title">ഉപയോഗ ഭാഷ</string>
   <string name="prefs_interface_locale_summary">ഉപയോഗ ഭാഷ തിരഞ്ഞെടുക്കുക</string>
   <string name="reset_fontsize">പുനഃരാരംഭിക്കൂ</string>
+  <!--Text options of a workspace: the current window keeps its own value of this setting, so a change here does not show in it-->
+  <!--Confirm dialog lead (opened by tapping the "own value in this window" chip); %s is the setting's name-->
+  <!--Button: drop the current window's own value so it follows the workspace setting-->
   <!--Colors preferences-->
   <!--Screen-reader state of the workspace colour swatch when the workspace has no colour of its own and follows the theme-->
   <string name="colors_night_mode_title">രാത്രി രീതി</string>
@@ -163,6 +167,7 @@
   <string name="speak_next">അടുത്തത്</string>
   <string name="speak_previous">പുറകോട്ട്</string>
   <string name="widget_toggle_sleep_timer">മയക്ക സമയം മാറ്റുക</string>
+  <!--Home-screen widgets (#184)-->
   <string name="speak_status_stopped">നിന്നു</string>
   <string name="speak_autobookmarking_disabled">തനിയേയുള്ള അടയാളങ്ങൾ നിർത്തിവെച്ചിരിക്കുന്നു</string>
   <string name="system_speak_settings">ഓപ്പൺ സിസ്റ്റം TTS സെറ്റിങ്ങ്സ്</string>
@@ -203,6 +208,15 @@
   <!--Restore = overwrite existing. Import = merge into existing-->
   <!--What items (study pads, bookmarks etc) user wants to restore from app db backup file?-->
   <!--One of the two books in backup_modules_conflict: book name, its module version, the folder it is installed in.-->
+  <!--Name of the user's own copy of an add-on collection label when its name is taken. %1$s: the original name.-->
+  <!--Add-on bookmark collections (read-only labels installed as add-on modules)-->
+  <!--Label name followed by the add-on module it comes from, e.g. "Comfort · Memory verses". %1$s: label, %2$s: module name.-->
+  <!--Info line in the label editor of a read-only add-on label. %1$s: the module name.-->
+  <!--%1$s: name of the new, editable label.-->
+  <!--Toast when a change to add-on collection content is refused. %1$s: the module name or initials.-->
+  <!--Same as addon_read_only when the add-on that owns the content is unknown.-->
+  <!--Toast when "Copy to my labels" fails.-->
+  <!--After a backup restore or StudyPad import. %1$d: the number of skipped items.-->
   <!--First argument is the name of first label, second and third are the counts of labels & bookmarks, respectively-->
   <!--About-->
   <string name="module_about_copyright">പകർപ്പവകാശ %s</string>
@@ -211,6 +225,7 @@
   <!--Document types-->
   <string name="doc_type_bible">വേദപുസ്തകം </string>
   <string name="doc_type_commentary">പാഠ്യപുസ്തകം </string>
+  <!--Title of the second reading-toolbar button's quick sheet: commentaries, dictionaries, books and maps-->
   <string name="doc_type_dictionary">നിഘണ്ഡു</string>
   <string name="doc_type_book">പുസ്തകം </string>
   <string name="doc_type_map">ഭൂപടം</string>
@@ -229,9 +244,10 @@
   <string name="all">എല്ലാം</string>
   <string name="reset_generic">പുനഃരാരംഭിക്കൂ</string>
   <string name="watch_tutorial_video_plain">ടൂട്ടോറിയൽ വീഡിയോ കാണുക</string>
-<!--Errors-->
+  <!--Errors-->
   <string name="report_error">റിപ്പോർട്ട് അയയ്ക്കുക</string>
   <string name="error_occurred">ഒരു തെറ്റ് പറ്റിയിരിക്കുന്നു</string>
+  <!--#4176: the crash safe mode, shown after the app crashed while starting-->
   <string name="error_no_content">തിരഞ്ഞ ഈ വാക്യം ശുന്യമാണു</string>
   <string name="error_page_too_large">ഉൾക്കൊള്ളിക്കാൻ കഴിയുന്നതിലും വളരെ വലിയതാണ്‌</string>
   <string name="error_key_not_in_document">ഡോക്കുമെന്റിൽ കാണുന്നില്ല</string>
@@ -406,5 +422,15 @@
   <!--dialog copy: B2b-->
   <!--/dialog copy: B2b-->
   <!--dialog copy: B3b-->
+  <string name="sync_join_waits">%s സമന്വയം കാത്തിരിക്കുകയാണ്: ക്ലൗഡിൽ അതിന്റെ ഡാറ്റ ഇല്ല അല്ലെങ്കിൽ പൂർണ്ണമല്ല (മറ്റൊരു ഉപകരണം ഇപ്പോഴും അതിന്റെ ഡാറ്റ ക്ലൗഡിലേക്ക് പകർത്തുന്നുണ്ടാകാം). ഈ ഉപകരണത്തിൽ ഒന്നും മാറിയിട്ടില്ല. എന്തു ചെയ്യണമെന്ന് തീരുമാനിക്കാൻ സമന്വയ ക്രമീകരണങ്ങൾ തുറക്കുക.</string>
   <!--end dialog copy: B3b-->
+  <!--welcome screen and link errors-->
+  <string name="welcome_tab_easy">എളുപ്പം</string>
+  <string name="welcome_tab_advanced">വിപുലം</string>
+  <string name="welcome_quick_start_title">അതിവേഗ തുടക്കം</string>
+  <string name="welcome_quick_start_message">തുടങ്ങാൻ ശുപാർശ ചെയ്യുന്ന ബൈബിളുകളും നിഘണ്ടുക്കളും അനുബന്ധ വാക്യസൂചനകളും ഡൗൺലോഡ് ചെയ്യുക.</string>
+  <string name="welcome_quick_start_button">ഡൗൺലോഡ് ചെയ്ത് തുടങ്ങുക</string>
+  <string name="welcome_redownload_hint">മുൻപുണ്ടായിരുന്ന ഡോക്കുമെന്റുകൾ കണ്ടെത്തി</string>
+  <string name="welcome_redownload_hint_action">വീണ്ടും ഡൗൺലോഡ് ചെയ്യുക</string>
+  <string name="error_opening_link">ലിങ്ക് തുറക്കാൻ കഴിഞ്ഞില്ല. ഇത് കൈകാര്യം ചെയ്യാൻ ആപ്പ് ഒന്നും കണ്ടെത്തിയില്ല: %s</string>
 </resources>

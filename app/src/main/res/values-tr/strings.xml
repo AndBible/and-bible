@@ -2454,6 +2454,7 @@
   <string name="sync_too_old_lead">Bu uygulama %s verilerini eşitlemek için çok eski.</string>
   <string name="sync_patch_gap">%s senkronizasyonu duraklatıldı: sunucuda başka bir cihazdan gelen değişiklikler eksik. Tüm cihazlarınızdan gelen değişiklikler, eksikler gelene veya siz onları atlayana kadar duraklatılır; bu cihazdaki değişiklikleriniz yüklenmeye devam eder. Atlamak için senkronizasyon ayarlarını açın.</string>
   <string name="sync_upload_refused_report">%s için yaptığınız değişiklikler art arda birkaç senkronizasyonda yüklenemedi: sunucu yeni dosyayı reddediyor. Diğer cihazlarınızdan gelen değişiklikler yine de ulaşıyor. Lütfen bu sorunu geliştiricilere bildirin.</string>
+  <string name="sync_join_waits">%s eşitlemesi bekliyor: buluttaki verileri eksik veya tamamlanmamış (başka bir cihaz verilerini hâlâ buluta kopyalıyor olabilir). Bu cihazda hiçbir şey değişmedi. Ne yapılacağına karar vermek için eşitleme ayarlarını açın.</string>
   <string name="sync_merge_patch_gap">%s birleştirilemedi: sunucuda başka bir cihazdan gelen değişiklikler eksik. Bu cihazın verileri değişmedi ve senkronizasyonu kapalı. Eksik değişiklikler olmadan birleştirmek için senkronizasyonunu yeniden açın ya da bunun yerine bulut verilerini kopyalayın; bu, bu cihazın kendi verilerinin yerine geçer.</string>
   <string name="sync_merge_skip_gap_lead">Eksik değişiklikler atlanıp %s birleştirilsin mi?</string>
   <string name="sync_merge_skip_gap_detail">Sunucuda başka bir cihazdan gelen değişiklikler eksik. Atlanan değişiklikler bu cihaza hiç ulaşmaz ve bunlara bağlı sonraki değişiklikler atılabilir. İptal ederseniz bu cihazın verileri değişmeden kalır ve senkronizasyonu kapalı olur; yine de bunun yerine bulut verilerini kopyalayabilirsiniz, bu da bu cihazın kendi verilerinin yerine geçer.</string>
@@ -2509,4 +2510,13 @@
   <string name="new_sync_targets_lead">Verilerinizin daha fazlası artık eşitlenebilir</string>
   <string name="new_sync_targets_detail">Belgelerim, yapay zeka ayarları ve okuma ilerlemesi de eşitlenebilir. Bunları Cihaz eşitleme ayarlarından açın.</string>
   <!--end dialog copy: B3b-->
+  <!--welcome screen and link errors-->
+  <string name="welcome_tab_easy">Kolay</string>
+  <string name="welcome_tab_advanced">Gelişmiş</string>
+  <string name="welcome_quick_start_title">Hızlı başlangıç</string>
+  <string name="welcome_quick_start_message">Başlamak için önerilen Kutsal Kitap çevirilerini, sözlükleri ve çapraz başvuruları indirin.</string>
+  <string name="welcome_quick_start_button">İndir ve başla</string>
+  <string name="welcome_redownload_hint">Önceki belgeler bulundu</string>
+  <string name="welcome_redownload_hint_action">Yeniden indir</string>
+  <string name="error_opening_link">Bağlantı açılamadı. Şunu işleyecek uygulama bulunamadı: %s</string>
 </resources>

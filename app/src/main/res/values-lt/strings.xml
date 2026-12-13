@@ -2465,6 +2465,7 @@ Paspauskite ir palaikykite klausymo mygtuką, kad greitai pasiektumėte klausymo
   <string name="sync_too_old_lead">Ši programa per sena, kad sinchronizuotų %s.</string>
   <string name="sync_patch_gap">%s sinchronizavimas pristabdytas: serveryje trūksta kito įrenginio pakeitimų. Gaunami pakeitimai iš visų jūsų įrenginių pristabdyti, kol atkeliaus trūkstami pakeitimai arba juos praleisite; šio įrenginio pakeitimai vis dar įkeliami. Norėdami juos praleisti, atidarykite sinchronizavimo nustatymus.</string>
   <string name="sync_upload_refused_report">Jūsų pakeitimų (%s) nepavyko įkelti per kelis sinchronizavimus iš eilės: serveris atmeta naują failą. Kitų jūsų įrenginių pakeitimai vis dar gaunami. Prašome pranešti apie šią problemą kūrėjams.</string>
+  <string name="sync_join_waits">%s sinchronizavimas laukia: jo duomenų debesyje trūksta arba jie nepilni (kitas įrenginys gali vis dar kopijuoti savo duomenis į debesį). Šiame įrenginyje niekas nepasikeitė. Norėdami nuspręsti, ką daryti, atidarykite sinchronizavimo nustatymus.</string>
   <string name="sync_merge_patch_gap">Nepavyko sujungti %s: serveryje trūksta kito įrenginio pakeitimų. Šio įrenginio duomenys nepakito, o jo sinchronizavimas išjungtas. Vėl įjunkite jo sinchronizavimą, kad sujungtumėte be trūkstamų pakeitimų, arba vietoj to nukopijuokite debesies duomenis, kurie pakeis šio įrenginio duomenis.</string>
   <string name="sync_merge_skip_gap_lead">Praleisti trūkstamus pakeitimus ir sujungti %s?</string>
   <string name="sync_merge_skip_gap_detail">Serveryje trūksta kito įrenginio pakeitimų. Praleisti pakeitimai niekada nepasieks šio įrenginio, o vėlesni nuo jų priklausantys pakeitimai gali būti atmesti. Jei atsisakysite, šio įrenginio duomenys išliks nepakeisti, o jo sinchronizavimas liks išjungtas; vis tiek galėsite vietoj to nukopijuoti debesies duomenis, kurie pakeis šio įrenginio duomenis.</string>
@@ -2528,4 +2529,13 @@ Paspauskite ir palaikykite klausymo mygtuką, kad greitai pasiektumėte klausymo
   <string name="new_sync_targets_lead">Dabar galima sinchronizuoti daugiau jūsų duomenų</string>
   <string name="new_sync_targets_detail">Mano dokumentus, DI nustatymus ir skaitymo pažangą taip pat galima sinchronizuoti. Įjunkite juos įrenginio sinchronizavimo nustatymuose.</string>
   <!--end dialog copy: B3b-->
+  <!--welcome screen and link errors-->
+  <string name="welcome_tab_easy">Paprastas</string>
+  <string name="welcome_tab_advanced">Išplėstinis</string>
+  <string name="welcome_quick_start_title">Greita pradžia</string>
+  <string name="welcome_quick_start_message">Atsisiųskite rekomenduojamas Biblijas, žodynus ir kryžmines nuorodas, kad galėtumėte pradėti.</string>
+  <string name="welcome_quick_start_button">Atsisiųsti ir pradėti</string>
+  <string name="welcome_redownload_hint">Rasti ankstesni dokumentai</string>
+  <string name="welcome_redownload_hint_action">Atsisiųsti iš naujo</string>
+  <string name="error_opening_link">Nepavyko atidaryti nuorodos. Nerasta programos, galinčios apdoroti: %s</string>
 </resources>

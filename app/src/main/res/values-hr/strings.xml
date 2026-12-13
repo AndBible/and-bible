@@ -2426,6 +2426,7 @@ Ne prikazuj ovu poruku ponovno.
   <string name="sync_too_old_lead">Ova aplikacija je prestara za usklađivanje %s.</string>
   <string name="sync_patch_gap">Sinkronizacija za %s je pauzirana: na poslužitelju nedostaju promjene s drugog uređaja. Dolazne promjene sa svih vaših uređaja pauzirane su dok nedostajuće promjene ne stignu ili ih ne preskočite; vaše promjene na ovom uređaju i dalje se šalju. Za preskakanje otvorite postavke sinkronizacije.</string>
   <string name="sync_upload_refused_report">Vaše promjene za %s nije bilo moguće poslati u nekoliko uzastopnih sinkronizacija: poslužitelj odbija novu datoteku. Promjene s vaših drugih uređaja i dalje stižu. Prijavite ovaj problem razvojnom timu.</string>
+  <string name="sync_join_waits">Sinkronizacija za %s čeka: njezini podaci u oblaku nedostaju ili nisu potpuni (možda ih drugi uređaj još kopira u oblak). Ništa na ovom uređaju nije promijenjeno. Za odluku o daljnjem postupku otvorite postavke sinkronizacije.</string>
   <string name="sync_merge_patch_gap">%s nije moguće spojiti: na poslužitelju nedostaju promjene s drugog uređaja. Podaci na ovom uređaju nisu promijenjeni, a njegova sinkronizacija je isključena. Ponovno uključite sinkronizaciju da biste spojili bez nedostajućih promjena ili umjesto toga kopirajte podatke iz oblaka, čime se zamjenjuju podaci na ovom uređaju.</string>
   <string name="sync_merge_skip_gap_lead">Preskočiti nedostajuće promjene i spojiti %s?</string>
   <string name="sync_merge_skip_gap_detail">Na poslužitelju nedostaju promjene s drugog uređaja. Preskočene promjene nikada neće stići na ovaj uređaj, a kasnije promjene koje ovise o njima mogu biti odbačene. Ako odustanete, podaci na ovom uređaju ostaju nepromijenjeni, a njegova sinkronizacija je isključena; i dalje možete umjesto toga kopirati podatke iz oblaka, čime se zamjenjuju podaci na ovom uređaju.</string>
@@ -2485,4 +2486,13 @@ Ne prikazuj ovu poruku ponovno.
   <string name="new_sync_targets_lead">Sada se može usklađivati više vaših podataka</string>
   <string name="new_sync_targets_detail">Usklađivati se mogu i Moji dokumenti, AI postavke i napredak čitanja. Uključite ih u postavkama Usklađivanja uređaja.</string>
   <!--end dialog copy: B3b-->
+  <!--welcome screen and link errors-->
+  <string name="welcome_tab_easy">Jednostavno</string>
+  <string name="welcome_tab_advanced">Napredno</string>
+  <string name="welcome_quick_start_title">Brzi početak</string>
+  <string name="welcome_quick_start_message">Preuzmite preporučene Biblije, rječnike i unakrsne reference za početak.</string>
+  <string name="welcome_quick_start_button">Preuzmi i počni</string>
+  <string name="welcome_redownload_hint">Pronađeni su prethodni dokumenti</string>
+  <string name="welcome_redownload_hint_action">Ponovno preuzmi</string>
+  <string name="error_opening_link">Nije moguće otvoriti poveznicu. Nije pronađena aplikacija za: %s</string>
 </resources>

@@ -2465,6 +2465,7 @@
   <string name="sync_too_old_lead">Această aplicație este prea veche pentru a sincroniza %s.</string>
   <string name="sync_patch_gap">Sincronizarea pentru %s este în pauză: pe server lipsesc modificări de la un alt dispozitiv. Modificările primite de la toate dispozitivele tale sunt în pauză până sosesc modificările lipsă sau până le omiți; modificările de pe acest dispozitiv se încarcă în continuare. Pentru a le omite, deschide setările de sincronizare.</string>
   <string name="sync_upload_refused_report">Modificările tale la %s nu au putut fi încărcate în mai multe sincronizări la rând: serverul refuză fișierul nou. Modificările de la celelalte dispozitive continuă să sosească. Te rugăm să raportezi această problemă dezvoltatorilor.</string>
+  <string name="sync_join_waits">Sincronizarea pentru %s este în așteptare: datele ei din cloud lipsesc sau sunt incomplete (este posibil ca un alt dispozitiv să încă își copieze datele în cloud). Nimic nu s-a schimbat pe acest dispozitiv. Pentru a decide ce să faci, deschide setările de sincronizare.</string>
   <string name="sync_merge_patch_gap">%s nu a putut fi îmbinat: pe server lipsesc modificări de la un alt dispozitiv. Datele acestui dispozitiv sunt neschimbate, iar sincronizarea lui este oprită. Pornește din nou sincronizarea pentru a îmbina fără modificările lipsă sau copiază în schimb datele din cloud, care le înlocuiesc pe cele proprii ale acestui dispozitiv.</string>
   <string name="sync_merge_skip_gap_lead">Omiți modificările lipsă și îmbini %s?</string>
   <string name="sync_merge_skip_gap_detail">Pe server lipsesc modificări de la un alt dispozitiv. Modificările omise nu vor ajunge niciodată pe acest dispozitiv, iar modificările ulterioare care depind de ele pot fi ignorate. Dacă renunți, datele acestui dispozitiv rămân neschimbate, iar sincronizarea lui rămâne oprită; poți totuși să copiezi în schimb datele din cloud, care le înlocuiesc pe cele proprii ale acestui dispozitiv.</string>
@@ -2524,4 +2525,13 @@
   <string name="new_sync_targets_lead">Mai multe dintre datele tale se pot sincroniza acum</string>
   <string name="new_sync_targets_detail">Documentele mele, reglările AI și progresul de citire se pot sincroniza și ele. Activează-le în reglările de sincronizare a dispozitivelor.</string>
   <!--end dialog copy: B3b-->
+  <!--welcome screen and link errors-->
+  <string name="welcome_tab_easy">Simplu</string>
+  <string name="welcome_tab_advanced">Avansat</string>
+  <string name="welcome_quick_start_title">Pornire rapidă</string>
+  <string name="welcome_quick_start_message">Descarcă Biblii, dicționare și trimiteri recomandate pentru a începe.</string>
+  <string name="welcome_quick_start_button">Descarcă și începe</string>
+  <string name="welcome_redownload_hint">Au fost găsite documente anterioare</string>
+  <string name="welcome_redownload_hint_action">Descarcă din nou</string>
+  <string name="error_opening_link">Linkul nu poate fi deschis. Nu s-a găsit nicio aplicație care să gestioneze: %s</string>
 </resources>
