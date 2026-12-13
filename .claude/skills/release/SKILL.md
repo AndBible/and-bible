@@ -9,7 +9,8 @@ description: >
   "julkaise molempiin kauppoihin", "tee testflight-build", "testflight", "uusi testflight", "tee uusi testflight",
   "upload to TestFlight", "make testflight", "make release-internal", "nosta versio", "bump version", "make bump-version",
   "github release", "make github-release", "julkaise tuotantoon", "nosta betaan", "julkaise beta", "promote",
-  "production release", "publish", "julkaisun tila", "flathub".
+  "production release", "publish", "julkaisun tila", "flathub", "uusi stable-release", "stable-build",
+  "tee stable-julkaisu", "tee tuotantoversio", "new stable release".
 ---
 
 # Release: what the maintainer wants
@@ -18,8 +19,16 @@ Decide the sequence from the request. Commands and their flags are in the Makefi
 `references/stores.md`, the first-launch checklist in `references/production-checklist.md`. Each store step is one run of
 one command with one YubiKey touch (approval: section 2 of the internal release, below).
 
+**Before every version bump, read `versionNameSuffix` in `version.properties`.** Android decides beta at build time
+from the version name (`-beta`/`-test`/`-alpha` = beta notice, beta features), so a `-beta` build stays beta on every
+track, production included, and cannot be fixed later. iOS decides at run time (TestFlight receipt) and the desktop at
+packaging time (the git tag's kind), so the suffix matters only for Android. If the suffix is `-beta` and the goal is a
+stable or production release (or the request does not say which), ask before bumping. Why: 2026-12-13, internal
+6.0.1292 went out as `-beta` when the maintainer meant the stable build.
+
 | The maintainer asks for | Sequence (container unless marked host) |
 |---|---|
+| New stable release ("uusi stable-release", "stable-build", "tee tuotantoversio") | `make bump-version SUFFIX=` (empties the suffix; a new versionCode) -> copy the changelogs to the new `<versionCode>.txt` and store texts (below) -> `make release-internal` -> maintainer tests -> then the stable-cycle beta (`make release-promote TO=beta`) or, with the maintainer's explicit confirmation, production. |
 | Internal only ("tee release", "julkaise internal") | `make bump-version` if the version is new; `make release-internal`. Host `make github-release-test` or `github-release-beta` only when they say so. |
 | Stable-cycle beta ("nosta betaan", "julkaise beta") | `make bump-version` (with `SUFFIX=` only when the cycle switches back from `-beta`; the bump keeps the current suffix otherwise) -> store texts (below; **fix the changelog first**: platform-neutral, 500 characters, no "iPhone"/"Android"; `release-promote` refuses a changelog that breaks either store's rules) -> `make release-internal` -> maintainer tests -> host `make github-release-beta COMMIT=<sha>` -> `make release-promote TO=beta` (before it: fix the changelog if the preflight lists it). |
 | Production ("julkaise tuotantoon", "promote") | `make release-promote TO=production` (the build is on the beta track). Its store texts were committed before the beta; rerun `make release-texts` (and the texts step) only if HEAD changed since. After both stores approve, host `make github-release COMMIT=<sha>`. |
