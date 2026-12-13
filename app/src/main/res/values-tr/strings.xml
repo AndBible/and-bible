@@ -299,7 +299,7 @@
   <string name="prefs_margin_size_summary">Metin görünümünün sol ve sağ kenar boşluklarını ayarlayın.
     Ayrıca metnin maksimum genişliğini de ayarlayabilirsiniz.
   </string>
-  <string name="prefs_margin_size_summary_2">Tip: Ťuknutím na okraj môžete preskočiť o jednu stranu nahor/nadol.</string>
+  <string name="prefs_margin_size_summary_2">İpucu: Bir sayfa yukarı / aşağı atlamak için kenar boşluğu alanına dokunabilirsiniz.</string>
   <string name="prefs_text_colors_summary">Metin ve arka plan renklerini ve parazit efektini ayarla</string>
   <string name="text_display_settings_activity_title">Metin görüntüleme ayarları</string>
   <string name="workspace_text_display_settings_title">Metin ayarları - %s</string>
@@ -535,7 +535,7 @@
   <string name="add_bookmark_whole_verse">Ayeti İşaretle</string>
   <string name="add_bookmark_whole_verse1">Ayetler</string>
   <string name="add_whole_page_bookmark">Tüm sayfa için yer imi ekle</string>
-  <string name="add_paragraph_break">Odsek</string>
+  <string name="add_paragraph_break">Paragraf sonu</string>
   <string name="ai_label">AI</string>
   <string name="bookmark_settings_hide_labels_title">Belirtilen etiketleri gizle</string>
   <string name="bookmark_settings_hide_labels_summary">Belirtilen etiket(ler)le işaretlenmiş yer imlerini gizle</string>
@@ -1260,17 +1260,17 @@
   <string name="import_error">Uygulama Veritabanından içe aktarma başarısız oldu. Veritabanı dosyası yanlış biçimde olabilir veya %suygulamasının çok eski sürümüyle yapılmış olabilir.</string>
   <string name="export_bookmarks_csv">Yer İmlerini %s olarak dışa aktar</string>
   <!--OSIS reference is the Bible reference in OSIS standard format, e.g. "Gen.1.1-Gen.1.3"-->
-  <string name="osis_reference">Odkaz OSIS</string>
+  <string name="osis_reference">OSIS Referansı</string>
   <!--Bible reference is the Bible reference in human readable format, e.g. "Genesis 1:1-3"-->
-  <string name="bible_reference">Odkaz na bibliu</string>
+  <string name="bible_reference">Kutsal Kitap Referansı</string>
   <string name="document">Belge</string>
-  <string name="book">Kniha</string>
+  <string name="book">Kitap</string>
   <!--Chapter is the chapter number in the book, starting from 1-->
-  <string name="chapter_start">Začiatok kapitoly</string>
+  <string name="chapter_start">Bölüm Başlangıcı</string>
   <!--Verse is the verse number in the chapter, starting from 1-->
-  <string name="verse_start">Začiatok verša</string>
-  <string name="chapter_end">Koniec kapitoly</string>
-  <string name="verse_end">Koniec verša</string>
+  <string name="verse_start">Ayet Başlangıcı</string>
+  <string name="chapter_end">Bölüm Sonu</string>
+  <string name="verse_end">Ayet Sonu</string>
   <string name="id">Tanımlayıcı</string>
   <!--Ordinals are running index of Bible verses in a bible document, starting from 0.-->
   <string name="ordinal_start">Başlangıç Sırası</string>
@@ -1279,7 +1279,7 @@
   <!--Offsets are used to indicate from which character a bookmark starts.-->
   <string name="start_offset">Başlangıç Kayması</string>
   <string name="end_offset">Bitiş Kayması</string>
-  <string name="custom_icon">Vlastná ikona</string>
+  <string name="custom_icon">Özel Simge</string>
   <string name="last_updated_at">Son güncelleme tarihi</string>
   <string name="bookmark_notes">Yer imi notları</string>
   <!--First param is language name, second is app name (app_name_long), third is "instruction for translators" which will be marked as a hyperlink in dialog. I hope we will never need this string, but nobody knows if some translators will drop us one day ...-->
@@ -1455,7 +1455,7 @@
   <string name="webdav_not_a_folder">Adres bir WebDAV klasörü değil.</string>
   <string name="webdav_certificate_changed">Sunucu sertifikası değişti. Yeni sertifikayı onaylayana kadar eşitleme duraklatıldı; AndBible bunu bir sonraki açılışında veya ön planda eşitleme yaptığında soracaktır.</string>
   <string name="webdav_storage_full">Sunucu depolama alanı dolu.</string>
-  <string name="auth_server_uri">URL servera</string>
+  <string name="auth_server_uri">Sunucu URL\'si</string>
   <string name="auth_username">Kullanıcı adı</string>
   <string name="auth_password">Şifre</string>
   <string name="auth_folder_path">Eşitleme klasörü yolu</string>
@@ -1495,19 +1495,19 @@
   <string name="pref_font_size_multiplier_summary_2">Daha büyük yazı tipiyle kullanılan eşitlenmiş bir cihazınız varsa kullanışlıdır.</string>
   <string name="pref_font_size_multiplier_percent_format">%% %d</string>
   <string name="current_value">Mevcut değer: %s</string>
-  <string name="prefs_bible_view_swipe_mode_title">Akcia pre gesto potiahnutia doľava/doprava</string>
-  <string name="prefs_bible_view_swipe_mode_summary">Gesto potiahnutia doľava/doprava možno použiť na prechod na ďalšiu stranu/kapitolu.</string>
+  <string name="prefs_bible_view_swipe_mode_title">Sola / sağa kaydırma hareketi için eylem</string>
+  <string name="prefs_bible_view_swipe_mode_summary">Sola / sağa kaydırma hareketi, sonraki sayfaya / bölüme geçmek için kullanılabilir.</string>
   <string name="prefs_swipe_mode_chapter">Bölüm</string>
-  <string name="prefs_swipe_mode_page">Strana</string>
-  <string name="prefs_swipe_mode_none">Vypnuté</string>
+  <string name="prefs_swipe_mode_page">Sayfa</string>
+  <string name="prefs_swipe_mode_none">Devre dışı</string>
   <string name="prefs_volume_keys_scroll_title">Ses tuşlarıyla kaydır</string>
   <string name="prefs_volume_keys_scroll_summary">Kutsal Kitap metnini kaydırmak için ses açma/kısma tuşlarını kullan</string>
-  <string name="page_number_title">Relatívne číslo strany</string>
-  <string name="page_number_summary">Zobrazí prekrytie s číslom strany. Číslo strany je relatívne k počiatočnej polohe.</string>
+  <string name="page_number_title">Göreli sayfa numarası</string>
+  <string name="page_number_summary">Sayfa numarası katmanını geçerli/toplam olarak göster. İkisi de yüklenen metnin başlangıcına göredir.</string>
   <string name="select_custom_icon">Özel işaretleyici simgesi seçin</string>
   <string name="invalid_url_message">Girdiğiniz URL geçersiz. Lütfen geçerli bir URL girin (örn. https://nextcloud.example.com)</string>
-  <string name="memorize_description">Zapamätajte si verše Biblie</string>
-  <string name="memorize_abbreviation">Memorovať</string>
+  <string name="memorize_description">Kutsal Kitap ayetlerini ezberleyin</string>
+  <string name="memorize_abbreviation">Ezberle</string>
   <string name="memorize_memorized_passages">Ezberlenen pasajlar</string>
   <string name="memorize_no_memorized_passages">Henüz ezberlenen pasaj yok</string>
   <string name="memorize_targets">Ezberleme hedefleri</string>

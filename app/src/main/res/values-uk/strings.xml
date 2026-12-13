@@ -590,7 +590,7 @@
   <string name="speak_bookmarking_settings_title">Налаштування створення закладок</string>
   <string name="speak_bookmarks_menu_title">Прослухати із закладки</string>
   <string name="speak_advanced_settings">Розширене налаштування</string>
-  <string name="speak_sleep_timer_title">Таймер снy</string>
+  <string name="speak_sleep_timer_title">Таймер сну</string>
   <string name="speak_sleep_timer_minutes">%d хв</string>
   <string name="speak_sleep_timer_custom">Власний…</string>
   <string name="speak_sleep_timer_off">Вимкнено</string>
@@ -822,7 +822,7 @@
   <!--First argument is the name of first label, second and third are the counts of labels & bookmarks, respectively-->
   <string name="bookmarks_db_stats">«%1$s» та %2$s інша(-их) мітка(-ок) / блокнот(-ів) та %3$s закладок</string>
   <!--About-->
-  <string name="module_about_copyright">Aвторські права: %s</string>
+  <string name="module_about_copyright">Авторські права: %s</string>
   <string name="module_about_installed_version">Встановлена версія: %1$s (%2$s)</string>
   <string name="module_about_latest_version">Остання версія: %1$s (%2$s)</string>
   <string name="module_about_versification">Версія: %s</string>
@@ -1481,7 +1481,7 @@
   <string name="dont_show">
         Більше не показувати це повідомлення
     </string>
-  <string name="pref_font_size_multiplier_title">Multiplicateur de taille de police</string>
+  <string name="pref_font_size_multiplier_title">Множник розміру шрифту</string>
   <string name="pref_font_size_multiplier_summary_1">Помножити розмір шрифту на це число.</string>
   <string name="pref_font_size_multiplier_summary_2">Корисно, якщо у вас є синхронізований пристрій, що використовується з більшим шрифтом.</string>
   <string name="pref_font_size_multiplier_percent_format">%d %%</string>

@@ -885,7 +885,7 @@ http://www.heartlight.org, అనుమతి మంజూరు చేయబడ
   <string name="startup_crash_detail">సమస్యను సరిచేయడానికి దయచేసి మాకు ఎర్రర్ నివేదికను పంపండి. అందులో ఎర్రర్ వివరాలు, మీ పరికరం, యాప్ వెర్షన్ గురించిన సమాచారం ఉంటాయి.</string>
   <string name="startup_crash_try_again">మళ్లీ ప్రయత్నించు</string>
   <string name="error_occurred_crash_last_time">చివరిసారి మీరు అప్లికేషన్‌ను ఉపయోగించినప్పుడు, అది క్రాష్ అయింది. బగ్‌ని పరిష్కరించడంలో మాకు సహాయం చేయడానికి, మీరు మాకు బగ్ నివేదికను పంపితే మేము అభినందిస్తాము.</string>
-  <string name="error_occurred_with_link">An error has occurred.  %s</string>
+  <string name="error_occurred_with_link">ఒక తప్పు జరిగింది. %s</string>
   <string name="error_no_content">ఎంపిక చేసిన వచనానికి కాంటెంట్ లేదు</string>
   <string name="error_page_too_large">లోడ్ చేయలేనంత పెద్ద పేజి</string>
   <string name="error_key_not_in_document">డాక్యుమెంటులో లేదు</string>

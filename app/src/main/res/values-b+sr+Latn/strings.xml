@@ -1746,7 +1746,7 @@ Nemojte više prikazivati ovu poruku ponovo</string>
   <string name="ai_regenerate_title">Regeneriši</string>
   <string name="ai_regenerate_instructions_hint">Dodatne instrukcije (opcionalno)</string>
   <string name="ai_regenerate_keep_previous">Čuvaj prethodnu verziju</string>
-  <string name="ai_regenerate_fresh_run">Svеže pokretanje (ignoriši prethodni rezultat)</string>
+  <string name="ai_regenerate_fresh_run">Sveže pokretanje (ignoriši prethodni rezultat)</string>
   <string name="ai_unknown_prompt">VI</string>
   <!--Default prompts-->
   <string name="default_prompt_translate_to_language">Prevedi na %s</string>

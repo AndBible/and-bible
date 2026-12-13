@@ -1508,7 +1508,7 @@
   <string name="memorize_no_memorized_passages">இன்னும் மனனம் செய்யப்பட்ட பகுதிகள் இல்லை</string>
   <string name="memorize_targets">மனன இலக்குகள்</string>
   <string name="memorize_no_targets">மனன இலக்குகள் அமைக்கப்படவில்லை</string>
-  <string name="memorize_auto_mark">தானாக மননம் செய்யப்பட்டதாக குறி</string>
+  <string name="memorize_auto_mark">தானாக மனனம் செய்யப்பட்டதாகக் குறி</string>
   <string name="memorize_auto_mark_summary">பயிற்சி முடிந்தவுடன் வசனங்களை தானாக மனனம் செய்யப்பட்டதாக குறி</string>
   <string name="memorize_type_full_words">முழு சொற்களை தட்டச்சு செய்</string>
   <string name="memorize_type_full_words_summary">முதல் எழுத்து மட்டுமல்ல, முழு சொல்லையும் தட்டச்சு செய்ய வேண்டும்</string>

@@ -989,14 +989,14 @@
   <string name="format_epub">EPUB-dokumenter (*.epub)</string>
   <string name="format_ttf">TTF-skrifttyper (*.ttf)</string>
   <string name="format_csv_prompts">AI-prompt-tilføjelser (*.csv)</string>
-  <string name="format_studypads">Studieblokkе fra AndBible-databaser (*.abdb)</string>
+  <string name="format_studypads">Studieblokke fra AndBible-databaser (*.abdb)</string>
   <!--Uncategorized-->
   <string name="close">Luk</string>
   <string name="reading_toolbar_options">Flere muligheder</string>
   <string name="something_with_parenthesis">%1$s (%2$s)</string>
   <string name="strongs_mode_title">Vælg Strongs-tilstand</string>
   <string name="download_dialog_message">Følgende bøger kunne ikke hentes:</string>
-  <string name="journal_description">Brugerredigerbare studieblokkе med brugerdefineret tekst og bogmærker</string>
+  <string name="journal_description">Brugerredigerbare studieblokke med brugerdefineret tekst og bogmærker</string>
   <string name="my_notes_description">Brugerredigerbare noter knyttet til bogmærker</string>
   <string name="my_notes_abbreviation">Mine noter</string>
   <string name="studypad">Studieblok</string>
@@ -1278,7 +1278,7 @@
   <string name="ai_settings_sync_title">AI-indstillinger</string>
   <string name="ai_settings_sync_contents">AI-prompter og udbyderkonfigurationer</string>
   <string name="progress_sync_title">Læsefremskridt</string>
-  <string name="progress_sync_contents">Memorerede vers og kapitelläseregistreringer</string>
+  <string name="progress_sync_contents">Memorerede vers og registreringer af læste kapitler</string>
   <!--Reading Progress Activity-->
   <string name="reading_progress_title">Læse-/memoreringsfremdrift</string>
   <string name="reading_progress_chapters_read">kapitler læst</string>
@@ -1776,7 +1776,7 @@
   <string name="tool_log_commentary_count">%d kommentarer</string>
   <string name="tool_log_label_count">%d etiketter</string>
   <string name="tool_log_document_count">%d dokumenter</string>
-  <string name="tool_log_study_pad_count">%d studieblokkе</string>
+  <string name="tool_log_study_pad_count">%d studieblokke</string>
   <string name="tool_log_search_results">%1$d/%2$d resultater</string>
   <string name="tool_log_bookmark_count">%d bogmærker</string>
   <string name="tool_log_my_document_count">%d dokumenter</string>
@@ -1807,7 +1807,7 @@
   <string name="tool_category_bible_search">Bibel &amp; Søgning</string>
   <string name="tool_category_bookmarks">Bogmærker</string>
   <string name="tool_category_labels">Etiketter</string>
-  <string name="tool_category_study_pads">Studieblokkе</string>
+  <string name="tool_category_study_pads">Studieblokke</string>
   <string name="tool_category_my_documents">Mine dokumenter</string>
   <string name="tool_category_general_books">Generelle bøger</string>
   <string name="tool_category_windows">Vinduer</string>
