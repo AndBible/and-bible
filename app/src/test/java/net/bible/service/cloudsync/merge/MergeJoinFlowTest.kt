@@ -340,10 +340,11 @@ class MergeJoinFlowTest {
     }
 
     /**
-     * #4075 review: the user leaves the iOS app while the merge's patch-gap question waits; the pass is cancelled. The
-     * merge is undone and the category is off, so that is reported in the background instead of happening silently.
+     * #4075 review: the user leaves the iOS app (or closes the desktop window) while the merge's patch-gap question waits;
+     * the pass is cancelled. Nothing was decided: the merge is undone and the category stays on and undecided (asked
+     * again by the next pass that may ask), without a message about sync being off.
      */
-    @Test fun leavingDuringTheGapQuestionReportsItInTheBackground() = runTest(testDispatcher, timeout = 120.seconds) {
+    @Test fun leavingDuringTheGapQuestionKeepsTheCategoryOnAndUndecided() = runTest(testDispatcher, timeout = 120.seconds) {
         val a = deviceA()
         val shared = a.addLabel("t-x-initial")
         val (_, adapterA) = signedInAdapters()
@@ -374,10 +375,11 @@ class MergeJoinFlowTest {
         } finally { subscription.cancel() }
 
         assertTrue("the question was shown: $seenDialogs", seenDialogs.any { it is AppDialogRequest.Confirm && it.message == question })
-        assertFalse("the merge was undone and the category is off", category.isSyncEnabled(settings))
+        assertTrue("the category stays on", category.isSyncEnabled(settings))
+        assertNull("the merge was undone: not joined", config(SYNC_FOLDER_FILE_ID_KEY))
+        assertNull(config(SYNC_DEVICE_FOLDER_FILE_ID_KEY))
         val notices = messages.filterIsInstance<net.bible.android.control.event.UserMessage.ErrorNotification>()
-        assertEquals(listOf(strings.syncMergePatchGap(contents)), notices.map { it.text })
-        assertTrue("reported in the background", notices.single().background)
+        assertEquals("nothing is reported: nothing was decided", emptyList<String>(), notices.map { it.text })
     }
 
     /**

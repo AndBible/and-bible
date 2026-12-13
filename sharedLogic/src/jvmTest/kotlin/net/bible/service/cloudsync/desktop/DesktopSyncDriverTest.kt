@@ -264,6 +264,21 @@ class DesktopSyncDriverTest {
         assertEquals(0L, currentTime - before, "without waiting out the bound")
     }
 
+    /** The same with no pass of the driver's running at all: only Settings' "Sync now" asks when the window closes. */
+    @Test fun closeCancelsALoneExternalPassThatAsksAndStillPushes() = runTest {
+        val external = CompletableDeferred<Boolean>()
+        val f = fixture { CompletableDeferred(true) }
+        driver(f, external = { external.takeIf { it.isActive } }, awaitsAnswer = kotlinx.coroutines.flow.MutableStateFlow(true),
+            cancelAsking = { external.cancel(); true })
+        // Never ready: the driver starts no pass of its own.
+        val before = currentTime
+        runClose(f.driver)
+        assertTrue(external.isCancelled, "the asking pass is cancelled")
+        assertEquals(1, f.closePasses, "and the close push still runs")
+        assertEquals(0L, currentTime - before, "without waiting out the bound")
+        assertEquals(0, f.startedPasses)
+    }
+
     /** The close began while the pass was still probing; its question opens later: the pass is cancelled then. */
     @Test fun closeCancelsAPassWhoseQuestionOpensWhileTheCloseWaits() = runTest {
         val pass = CompletableDeferred<Boolean>()

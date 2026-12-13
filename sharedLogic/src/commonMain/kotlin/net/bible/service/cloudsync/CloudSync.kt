@@ -206,7 +206,7 @@ const val SUPERSEDED_DEVICE_FOLDER_KEY = "supersededDeviceFolder"
 /**
  * The incident an automatic pass last told the user about when it left the category unjoined (#4075): `incomplete:` or
  * `vanished:` and the cloud folder id. The notice ([CoreStrings.syncJoinWaits]) is shown once per value; the key is
- * removed as soon as a pass sees the category in any other state (joined, asked, a new category).
+ * removed once the category is joined (also by a join that ran a decision), so a later incident is told again.
  */
 const val JOIN_WAIT_NOTIFIED_KEY = "joinWaitNotified"
 
@@ -553,7 +553,8 @@ class CloudSync(
      * Cancels the pass that waits on the user's answer ([passAwaitsAnswer]), whoever started it (the desktop driver's
      * timer, Settings' "Sync now"): passes never overlap, so it is the running one. A cancellation, not the dialog's
      * Cancel: nothing is decided or turned off, and the next pass that may ask asks again. Returns false (and cancels
-     * nothing) when no pass is waiting on an answer.
+     * nothing) when no pass is waiting on an answer. An answer given just before the cancel may be cut off with the pass:
+     * a fetch then looks unjoined and a merge puts the device's data back, both asked again.
      */
     fun cancelPassAwaitingAnswer(): Boolean {
         if (!isPassAwaitingAnswer) return false
@@ -1409,11 +1410,11 @@ class CloudSync(
                             confirmText = strings.syncMergeSkipGap, dismissText = strings.cancel, destructive = true,
                         )) }
                     } catch (e: CancellationException) {
-                        // The pass ended before the answer (the user left the iOS app, the desktop window closed): the merge
-                        // is undone and the category is off, so say so in the background rather than silently. Directly,
-                        // not through the cancelled pass's run.
-                        UserMessages.errorNotification(strings.syncMergePatchGap(contents), showReportButton = false, background = true,
-                            kind = ActivityKind.SYNC, cause = PatchGapDuringMerge(gaps))
+                        // The pass ended before the answer (the user left the iOS app, the desktop window closed): nothing
+                        // was decided. The merge is undone (the device's data is back), so the category stays on and
+                        // undecided, as after any cancelled merge: the next pass that may ask asks again.
+                        Log.i(TAG, "Pass cancelled during the merge gap question of ${dbDef.categoryName}: asked again later")
+                        dbDef.category.setSyncEnabled(settings, true)
                         throw e
                     }
                     if (answer != AppDialogResult.Ok) throw CancelStartedSync()
@@ -1432,6 +1433,8 @@ class CloudSync(
         // Only now, and always (a fetch swap may have dropped it): a cancelled first join leaves the key unset,
         // so the next attempt re-runs the reset harmlessly.
         dbDef.dao.setConfig(SYNC_NAMESPACE_KEY, namespace)
+        // Joined: a later incident is told again ([JOIN_WAIT_NOTIFIED_KEY]).
+        if (dbDef.dao.getString(JOIN_WAIT_NOTIFIED_KEY) != null) dbDef.dao.removeConfig(JOIN_WAIT_NOTIFIED_KEY)
     }
 
     private suspend fun requireSyncFolderId(dbDef: SyncableDatabaseAccessor<*>): String =
@@ -1601,10 +1604,10 @@ class CloudSync(
             // The listing state too (held folders, per-folder watermarks and listing tokens, the single watermark of
             // old): it is the uploader's, never the joiner's. A version whose fetch kept LAST_SYNCHRONIZED_KEY would
             // list from the uploader's time and miss older patches.
-            conn.exec("DELETE FROM SyncConfiguration WHERE keyName IN (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", SYNC_DEVICE_FOLDER_NAME_KEY, SYNC_DEVICE_FOLDER_OWNER_KEY,
+            conn.exec("DELETE FROM SyncConfiguration WHERE keyName IN (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", SYNC_DEVICE_FOLDER_NAME_KEY, SYNC_DEVICE_FOLDER_OWNER_KEY,
                 SYNC_DEVICE_FOLDER_FILE_ID_KEY, PATCH_GAP_DEVICES_KEY, PATCH_WATERMARKS_KEY, LEGACY_PATCH_WATERMARKS_KEY,
                 PATCH_LISTING_TOKENS_KEY, PATCH_FULL_LISTINGS_KEY, LAST_SYNCHRONIZED_KEY,
-                PATCH_DEVICE_WATERMARKS_KEY, SUPERSEDED_DEVICE_FOLDER_KEY, OWN_PATCH_SUSPECTED_LOST_KEY)
+                PATCH_DEVICE_WATERMARKS_KEY, SUPERSEDED_DEVICE_FOLDER_KEY, OWN_PATCH_SUSPECTED_LOST_KEY, JOIN_WAIT_NOTIFIED_KEY)
         }
     }
 
@@ -1761,7 +1764,7 @@ class CloudSync(
     private suspend fun removeSyncState(dbDef: SyncableDatabaseAccessor<*>) {
         for (key in listOf(SYNC_FOLDER_FILE_ID_KEY, SYNC_DEVICE_FOLDER_FILE_ID_KEY, SYNC_DEVICE_FOLDER_NAME_KEY, SYNC_DEVICE_FOLDER_OWNER_KEY, LAST_SYNCHRONIZED_KEY, LAST_PATCH_WRITTEN_KEY, PATCH_GAP_DEVICES_KEY, PATCH_WATERMARKS_KEY,
             LEGACY_PATCH_WATERMARKS_KEY, PATCH_LISTING_TOKENS_KEY, PATCH_FULL_LISTINGS_KEY,
-            PATCH_DEVICE_WATERMARKS_KEY, SUPERSEDED_DEVICE_FOLDER_KEY, OWN_PATCH_SUSPECTED_LOST_KEY)) {
+            PATCH_DEVICE_WATERMARKS_KEY, SUPERSEDED_DEVICE_FOLDER_KEY, OWN_PATCH_SUSPECTED_LOST_KEY, JOIN_WAIT_NOTIFIED_KEY)) {
             dbDef.dao.removeConfig(key)
         }
         adapter.getConfigs(dbDef).forEach { dbDef.dao.removeConfig(it.keyName) }
@@ -2010,9 +2013,9 @@ class CloudSync(
                             if (stored != null && !usable) takeStoredJoin(category)
                         }
                     }
-                    // A placeholder probe (the cloud not listed) says nothing about an incident: the mark stays.
+                    // The incident ends when the category is joined ([executeJoin] removes the mark); a question answered
+                    // "Later" leaves it, so the same incident is not told again.
                     if (waitIncident != null) noteJoinWait(dbDef, waitIncident, run)
-                    else if (probe.cloudListed && dbDef.dao.getString(JOIN_WAIT_NOTIFIED_KEY) != null) dbDef.dao.removeConfig(JOIN_WAIT_NOTIFIED_KEY)
                 }
                 // A plan dialog opened meanwhile (planJoins) owns its categories: never ask twice.
                 toAsk.removeAll { isAwaitingJoin(it.category) }
