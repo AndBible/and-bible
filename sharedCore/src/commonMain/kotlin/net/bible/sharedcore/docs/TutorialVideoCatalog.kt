@@ -8,7 +8,7 @@ internal object TutorialVideoCatalog {
     val playlistId: String? = null
     val episodes: Map<String, Video> = mapOf(
         "whats-new-6-0" to Video("t-6xwtEcnTE", setOf()),
-        "tutorial-01-getting-started" to Video("TZJHpm-yGZA", setOf()),
+        "tutorial-01-getting-started" to Video("TZJHpm-yGZA", setOf("fi")),
         "tutorial-02-finding-your-way" to Video("FESfauIvIBE", setOf()),
         "tutorial-03-verse-menu" to Video("bY8UqgwriT0", setOf()),
         "tutorial-04-strongs-dictionaries-crossrefs" to Video("rCDFxUC4cBM", setOf()),
