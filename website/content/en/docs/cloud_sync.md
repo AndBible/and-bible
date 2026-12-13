@@ -259,8 +259,11 @@ question, nothing is decided and it is asked again at the next sync; only
 **Don’t sync** turns sync off for a category.
 
 If a device finds the cloud data half-written (another device is still
-copying its data to the cloud, or that copy was interrupted), it waits and
-looks again at the next sync.
+copying its data to the cloud, or that copy was interrupted), or finds that
+the cloud data it synced with is gone, it waits and looks again at the next
+sync. It tells you once, in the background, that sync of that data is
+waiting. To decide what to do yourself (for example, to replace an
+interrupted copy with **Copy to cloud**), choose **Sync now**.
 
 ## Sharing Data Between Android and iOS
 
