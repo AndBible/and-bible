@@ -55,8 +55,11 @@ class SyncTriggerDriverTest {
         val policy = BackgroundSyncPolicy(
             syncEnabled = { enabled }, replacing = { false }, intervalSeconds = { interval },
             lastSynchronizedMs = { lastSync }, nowMs = { test.currentTime },
-            signedIn = { true }, signIn = { true }, startSync = ::startSync,
+            signedIn = { true }, signIn = { true }, startSync = { kinds += "plain"; startSync() },
+            startForegroundSync = { kinds += "foreground"; startSync() },
         )
+        /** Which start each sync used: "foreground" may ask the join plan (#4075), "plain" never does. */
+        val kinds = mutableListOf<String>()
 
         private fun startSync(): Deferred<Boolean> {
             if (failNext) { failNext = false; error("boom") }
@@ -90,6 +93,33 @@ class SyncTriggerDriverTest {
         runCurrent()
         assertEquals(1, f.syncs)
         assertEquals(1, f.prepares, "the workspace flush runs before the sync")
+    }
+
+    /** #4075: passes made while the app is in the foreground may ask the join plan; the leave pass and the OS refresh never. */
+    @Test fun foregroundPassesMayAskButLeaveAndOsRefreshDoNot() = runTest {
+        val f = Fixture(this)
+        val d = f.driver()
+        d.onForeground(); runCurrent()
+        assertEquals(listOf("foreground"), f.kinds, "open")
+        advanceTimeBy(intervalMs + 1)
+        assertEquals(listOf("foreground", "foreground"), f.kinds, "timer")
+        d.onBackground(); runCurrent()
+        assertEquals("plain", f.kinds.last(), "leaving the app")
+        f.kinds.clear()
+        f.policy.runOnce(force = true)
+        assertEquals(listOf("plain"), f.kinds, "the OS refresh")
+    }
+
+    /** Android gives no foreground start: its one start already asks in the foreground, so it serves every pass. */
+    @Test fun withoutAForegroundStartEveryPassUsesThePlainStart() = runTest {
+        var starts = 0
+        val policy = BackgroundSyncPolicy(
+            syncEnabled = { true }, replacing = { false }, intervalSeconds = { interval }, lastSynchronizedMs = { 0L },
+            nowMs = { currentTime }, signedIn = { true }, signIn = { true },
+            startSync = { starts++; CompletableDeferred(true) },
+        )
+        assertTrue(policy.runOnce(force = true, foreground = true))
+        assertEquals(1, starts)
     }
 
     @Test fun timerPullsEveryIntervalWithoutLocalChanges() = runTest {

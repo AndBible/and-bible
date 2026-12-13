@@ -76,6 +76,7 @@ class CloudSyncTwoPhaseJoinTest {
 
     private class Adapter : CloudAdapter {
         val cloudFolderNames = mutableSetOf<String>()
+        val withoutInitial = java.util.Collections.synchronizedSet(mutableSetOf<String>())
         var folderKnown = true
         val listedNames = mutableListOf<String?>()
         val getFoldersCalls = mutableListOf<String>()
@@ -98,6 +99,9 @@ class CloudSyncTwoPhaseJoinTest {
         override suspend fun listFiles(parentsIds: List<String>?, name: String?, mimeType: String?, createdTimeAtLeast: Long?): List<CloudFile> {
             synchronized(listedNames) { listedNames += name }
             if (name != null && name.contains("-sync-")) listGate?.let { listEntered.complete(Unit); it.await() }
+            // Every cloud folder of the stub holds its initial file (a finished "Copy to cloud"), unless in [withoutInitial].
+            if (name == INITIAL_BACKUP_FILENAME && parentsIds != null)
+                return parentsIds.filter { it !in withoutInitial }.map { CloudFile("initial-in-$it", name, 1L, 1L, it) }
             return if (name != null && name in cloudFolderNames) listOf(CloudFile("cloud-$name$folderIdSuffix", name, 0L, 1L, "root")) else emptyList()
         }
         override suspend fun createNewFolder(name: String, parentId: String?): CloudFile = also { createdFolders += name }.let { CloudFile("new-$name", name, 0L, 1L, parentId ?: "root") }
@@ -107,7 +111,9 @@ class CloudSyncTwoPhaseJoinTest {
             gate?.let { entered.complete(Unit); it.await() }
             return emptyList()
         }
-        override suspend fun download(id: String, sink: Sink, onProgress: DownloadProgressListener?) = error("unused")
+        val downloads = java.util.concurrent.atomic.AtomicInteger()
+        /** The stub holds no file contents: a download fails as a network failure would. */
+        override suspend fun download(id: String, sink: Sink, onProgress: DownloadProgressListener?) { downloads.incrementAndGet(); throw okio.IOException("the stub cloud has no contents") }
         override suspend fun upload(name: String, file: Path, parentId: String): CloudFile = CloudFile("up-$name", name, 1L, 1L, parentId)
         override suspend fun delete(id: String) { deleted += id }
         override suspend fun isSyncFolderKnown(dbDef: SyncableDatabaseAccessor<*>, name: String, id: String): Boolean {
@@ -228,6 +234,192 @@ class CloudSyncTwoPhaseJoinTest {
         }
     }
 
+    /**
+     * #4075: another device replaced the cloud (its old folder is gone, a new one of the same name exists). This device
+     * joined the old folder. An automatic pass while the app is in the foreground (iOS and desktop run these without
+     * allowInteraction) must ask the join plan, as Android does, and touch nothing before the answer.
+     */
+    private suspend fun replacedCloud(f: Fixture, vararg c: SyncableDatabaseDefinition) {
+        f.enable(*c); c.forEach { f.join(it) }; f.cloudHas(*c)
+        f.adapter.folderKnown = false // the folder this device joined was deleted by the replacing device
+    }
+
+    @Test fun foregroundAutomaticPassAsksBeforeJoiningAReplacedCloud() = withFixture { f ->
+        replacedCloud(f, *three)
+        f.answer = { AppDialogResult.Cancel }
+        f.cloud.synchronize(allowInteraction = false, askJoins = true)
+        val plan = f.planRequests().singleOrNull()
+        assertTrue(plan != null, "the replaced cloud is surfaced as the join plan, not joined silently")
+        assertEquals(three.map { it.name }.toSet(), plan.rows.map { it.key }.toSet())
+        assertEquals(0, f.adapter.downloads.get(), "nothing fetched from the replaced cloud")
+        assertTrue(f.adapter.createdFolders.isEmpty(), "no device folder joined")
+        assertTrue(f.adapter.deleted.isEmpty(), "nothing deleted in the cloud")
+        three.forEach { assertFalse(f.enabled(it), "cancel turns $it off, as on Android") }
+    }
+
+    @Test fun foregroundAutomaticPassJoinsAReplacedCloudOnlyAsChosen() = withFixture { f ->
+        val c = SyncableDatabaseDefinition.WORKSPACES
+        replacedCloud(f, c)
+        all(f, "disable")
+        f.cloud.synchronize(allowInteraction = false, askJoins = true)
+        assertEquals(1, f.planRequests().size)
+        assertEquals(0, f.adapter.downloads.get(), "the user chose not to sync: nothing fetched")
+        assertFalse(f.enabled(c))
+    }
+
+    @Test fun foregroundAutomaticPassFetchesAReplacedCloudOnlyAfterTheAnswer() = withFixture { f ->
+        val c = SyncableDatabaseDefinition.WORKSPACES
+        replacedCloud(f, c)
+        val joinedWhenAsked = java.util.concurrent.atomic.AtomicInteger(-1)
+        f.answer = { r -> joinedWhenAsked.set(f.adapter.createdFolders.size); AppDialogResult.SyncJoinChoices(r.rows.associate { it.key to "fetch" }) }
+        f.cloud.synchronize(allowInteraction = false, askJoins = true)
+        assertEquals(1, f.planRequests().size)
+        assertEquals(0, joinedWhenAsked.get(), "nothing was joined before the user answered")
+        assertEquals(1, f.adapter.downloads.get(), "the chosen fetch then downloads the cloud's initial file")
+        // The stub's download fails: the join is cut off before the swap, so it must not look done. The next pass asks
+        // again instead of uploading the local log into the replaced cloud.
+        assertNull(f.db(c).dao.getString(SYNC_DEVICE_FOLDER_FILE_ID_KEY), "no device folder recorded before the swap")
+        assertTrue(f.cloud.probeJoin(f.db(c)).state is JoinState.NeedsDecision, "the next pass asks again")
+    }
+
+    /** The policy every iOS and desktop pass is built from ([automaticSyncPolicy]), on this fixture's cloud. */
+    private fun automaticPolicy(f: Fixture): BackgroundSyncPolicy {
+        f.settings.setString("sync_adapter", "test")
+        val adapters = object : CloudAdapterFactory {
+            override val available = listOf("test")
+            override fun displayName(id: String) = id
+            override fun create(id: String): CloudAdapter = f.adapter
+        }
+        return automaticSyncPolicy(
+            cloudSync = { f.cloud }, settings = { f.settings }, adapters = { adapters }, nowMs = { 0L },
+            start = { job -> f.scope.async { job() } }, stop = { it.cancel() },
+        )
+    }
+
+    @Test fun automaticPolicyAsksTheJoinPlanOnlyInAForegroundPass() = withFixture { f ->
+        val c = SyncableDatabaseDefinition.WORKSPACES
+        replacedCloud(f, c)
+        val policy = automaticPolicy(f)
+        policy.runOnce(force = true, foreground = false)
+        assertEquals(0, f.planRequests().size, "a pass in the background (the iOS BGTask, the leave pass) never asks")
+        assertTrue(f.enabled(c), "and leaves the category waiting")
+        all(f, "disable")
+        policy.runOnce(force = true, foreground = true)
+        assertEquals(1, f.planRequests().size, "a pass while the app is in the foreground asks")
+        assertFalse(f.enabled(c), "and acts on the answer")
+    }
+
+    /**
+     * The pass is cancelled while its plan dialog waits (the UIKit allowance expires, the desktop window closes): nothing
+     * was decided, so the categories stay enabled and untouched, and the dialog is withdrawn. The next pass asks again.
+     */
+    @Test fun passCancelledWhileThePlanWaitsLeavesTheCategoriesUntouched() = withFixture(autoAnswer = false) { f ->
+        replacedCloud(f, *three)
+        val pass = f.scope.async { f.cloud.synchronize(allowInteraction = false, askJoins = true) }
+        f.awaitPending()
+        assertTrue(f.cloud.passAwaitsAnswer.value, "the desktop close sees the pass waiting on the plan")
+        pass.cancel()
+        withContext(D.Default) { withTimeout(30_000) { pass.join() } }
+        assertFalse(f.cloud.passAwaitsAnswer.value)
+        assertNull(f.dialogs.pending.value, "the plan dialog is withdrawn")
+        three.forEach {
+            assertTrue(f.enabled(it), "$it stays enabled")
+            assertEquals("sync-${it.name}", f.db(it).dao.getString(SYNC_FOLDER_FILE_ID_KEY), "$it keeps its sync state")
+            assertEquals("device-${it.name}", f.db(it).dao.getString(SYNC_DEVICE_FOLDER_FILE_ID_KEY))
+        }
+        assertTrue(f.adapter.createdFolders.isEmpty(), "nothing joined")
+        assertTrue(f.adapter.deleted.isEmpty(), "nothing deleted")
+        assertEquals(0, f.adapter.downloads.get(), "nothing fetched")
+    }
+
+    /**
+     * #4075 review: this device was joined, and its cloud folder is gone with no new one listed (another device's "Copy
+     * to cloud" in progress, its new folder not yet in Drive's listing). An automatic pass used to create a new folder
+     * silently, which could split the devices over two same-named folders. It now leaves the category for a pass the
+     * user started, also after an OS background pass ran first; that one creates the folder as before.
+     */
+    @Test fun automaticPassDoesNotRecreateAVanishedCloudFolder() = withFixture { f ->
+        val c = SyncableDatabaseDefinition.WORKSPACES
+        f.enable(c); f.join(c)
+        f.adapter.folderKnown = false // the folder this device joined is gone, and no other is listed
+        f.cloud.synchronize(allowInteraction = false) // an OS background pass first
+        f.cloud.synchronize(allowInteraction = false, askJoins = true)
+        assertTrue(f.adapter.createdFolders.isEmpty(), "no folder made by an automatic pass: ${f.adapter.createdFolders}")
+        assertEquals(0, f.requests.size, "and no dialog")
+        assertTrue(f.enabled(c))
+        f.cloud.synchronize()
+        assertTrue(f.adapter.createdFolders.contains(f.folderName(c)), "a pass the user started creates it, as before")
+    }
+
+    /** A category never joined on this device still gets its cloud folder from an automatic pass (unchanged). */
+    @Test fun automaticPassStillCreatesTheFolderOfANewCategory() = withFixture { f ->
+        val c = SyncableDatabaseDefinition.WORKSPACES
+        f.enable(c)
+        f.cloud.synchronize(allowInteraction = false, askJoins = true)
+        assertTrue(f.adapter.createdFolders.contains(f.folderName(c)), "${f.adapter.createdFolders}")
+    }
+
+    @Test fun osBackgroundPassNeverJoinsAReplacedCloud() = withFixture { f ->
+        replacedCloud(f, *three)
+        f.cloud.synchronize(allowInteraction = false)
+        assertEquals(0, f.requests.size, "an OS background pass raises no dialog")
+        assertEquals(0, f.adapter.downloads.get(), "and fetches nothing: local data stays")
+        assertTrue(f.adapter.createdFolders.isEmpty())
+        three.forEach { assertTrue(f.enabled(it), "$it waits, enabled, for a pass that may ask") }
+    }
+
+    /**
+     * #4075 review: a tap outside the plan dialog (Neutral) decides nothing. The categories stay on and untouched and the
+     * next pass asks again; only "Don't sync" (or the Cancel button) turns a category off.
+     */
+    @Test fun tapOutsideThePlanAsksLaterAndTurnsNothingOff() = withFixture { f ->
+        f.enable(*three); f.cloudHas(*three)
+        f.answer = { AppDialogResult.Neutral }
+        f.cloud.synchronize(allowInteraction = false, askJoins = true)
+        three.forEach {
+            assertTrue(f.enabled(it), "$it stays on")
+            assertNull(f.db(it).dao.getString(SYNC_FOLDER_FILE_ID_KEY), "$it is not joined")
+        }
+        assertTrue(f.adapter.createdFolders.isEmpty())
+        f.cloud.synchronize()
+        assertEquals(2, f.planRequests().size, "the next pass asks again")
+    }
+
+    /**
+     * #4075 review: a cloud folder without its initial file is skipped by automatic passes, but a pass the user started
+     * offers it, so that an abandoned "Copy to cloud" can be replaced. A fetch or merge from it fails before anything is
+     * written (no merge undone with sync turned off); Copy to cloud replaces it.
+     */
+    @Test fun aPassTheUserStartedOffersAnIncompleteCloudFolder() = withFixture { f ->
+        val c = SyncableDatabaseDefinition.WORKSPACES
+        f.enable(c); f.cloudHas(c)
+        f.adapter.withoutInitial += "cloud-${f.folderName(c)}"
+        f.cloud.synchronize(allowInteraction = false, askJoins = true)
+        assertEquals(0, f.planRequests().size, "an automatic pass leaves it")
+        all(f, "merge")
+        f.cloud.synchronize()
+        assertEquals(1, f.planRequests().size, "a pass the user started asks")
+        assertTrue(f.enabled(c), "the impossible merge left the category on")
+        assertNull(f.db(c).dao.getString(SYNC_FOLDER_FILE_ID_KEY), "and stored nothing")
+        assertTrue(f.adapter.createdFolders.isEmpty())
+        all(f, "create")
+        f.cloud.synchronize()
+        assertEquals(listOf("cloud-${f.folderName(c)}"), f.adapter.deleted.toList(), "Copy to cloud replaces the abandoned folder")
+        assertTrue(f.adapter.createdFolders.contains(f.folderName(c)))
+    }
+
+    /** The same for the plan the sync settings open when a category is turned on: it stays on, undecided. */
+    @Test fun tapOutsideThePlanFromTheSettingsKeepsTheCategoryOnUndecided() = withFixture { f ->
+        val c = SyncableDatabaseDefinition.BOOKMARKS
+        f.cloudHas(c)
+        f.answer = { AppDialogResult.Neutral }
+        var later = false
+        assertTrue(f.cloud.planJoins(setOf(c), enable = true, onLater = { later = true }), "not a cancel")
+        assertTrue(later, "the caller learns nothing was decided (it starts no pass that would ask again at once)")
+        assertTrue(f.enabled(c))
+        assertTrue(f.cloud.queuedJoins.value.isEmpty(), "nothing decided")
+    }
+
     @Test fun cancelDisablesOnlyJoiningCategories() = withFixture { f ->
         val ready = SyncableDatabaseDefinition.BOOKMARKS
         val joining = SyncableDatabaseDefinition.WORKSPACES
@@ -329,7 +521,7 @@ class CloudSyncTwoPhaseJoinTest {
         assertEquals(1, f.planRequests().size, "the stored decision needs no second dialog")
         assertTrue(f.cloud.queuedJoins.value.isEmpty(), "the pass consumed it")
         assertEquals("cloud-${f.folderName(c)}", f.db(c).dao.getString(SYNC_FOLDER_FILE_ID_KEY), "the fetch join was executed")
-        assertTrue(synchronized(f.adapter.listedNames) { INITIAL_BACKUP_FILENAME in f.adapter.listedNames }, "FETCH_INITIAL looked for the initial file")
+        assertTrue((f.adapter.downloads.get() > 0), "FETCH_INITIAL looked for the initial file")
         assertTrue(f.enabled(c))
     }
 
@@ -360,7 +552,7 @@ class CloudSyncTwoPhaseJoinTest {
         f.enable(c)
         f.cloud.synchronize()
         assertEquals(3, f.planRequests().size, "the pass asks again instead of running the old FETCH")
-        assertFalse(synchronized(f.adapter.listedNames) { INITIAL_BACKUP_FILENAME in f.adapter.listedNames })
+        assertFalse((f.adapter.downloads.get() > 0))
         assertNull(f.db(c).dao.getString(SYNC_FOLDER_FILE_ID_KEY))
     }
 
@@ -391,12 +583,12 @@ class CloudSyncTwoPhaseJoinTest {
         gate.complete(Unit)
         withContext(D.Default) { withTimeout(30_000) { pass.await() } }
         assertEquals(setOf(c), f.cloud.queuedJoins.value, "the placeholder probe left the decision queued")
-        assertFalse(synchronized(f.adapter.listedNames) { INITIAL_BACKUP_FILENAME in f.adapter.listedNames }, "nothing was created or fetched")
+        assertFalse((f.adapter.downloads.get() > 0), "nothing was created or fetched")
         assertTrue(f.enabled(c))
         // The next pass that lists the cloud runs the confirmed FETCH.
         f.cloud.synchronize()
         assertTrue(f.cloud.queuedJoins.value.isEmpty())
-        assertTrue(synchronized(f.adapter.listedNames) { INITIAL_BACKUP_FILENAME in f.adapter.listedNames })
+        assertTrue((f.adapter.downloads.get() > 0))
     }
 
     @Test fun planJoinsEnableMarksAwaitingBeforeEnabling() = withFixture(autoAnswer = false) { f ->
@@ -444,7 +636,7 @@ class CloudSyncTwoPhaseJoinTest {
         f.answer = { r -> a.setSyncEnabled(f.settings, false); AppDialogResult.SyncJoinChoices(r.rows.associate { it.key to "disable" }) }
         f.cloud.synchronize()
         assertNull(f.db(a).dao.getString(SYNC_FOLDER_FILE_ID_KEY), "the stale FETCH did not run")
-        assertFalse(synchronized(f.adapter.listedNames) { INITIAL_BACKUP_FILENAME in f.adapter.listedNames })
+        assertFalse((f.adapter.downloads.get() > 0))
         assertFalse(f.enabled(a))
         assertTrue(f.cloud.queuedJoins.value.isEmpty())
     }
@@ -457,7 +649,7 @@ class CloudSyncTwoPhaseJoinTest {
         f.answer = { r -> f.cloud.dropStoredJoin(a); AppDialogResult.SyncJoinChoices(r.rows.associate { it.key to "disable" }) }
         f.cloud.synchronize()
         assertNull(f.db(a).dao.getString(SYNC_FOLDER_FILE_ID_KEY), "a decision that is gone is not executed from the stale peek")
-        assertFalse(synchronized(f.adapter.listedNames) { INITIAL_BACKUP_FILENAME in f.adapter.listedNames })
+        assertFalse((f.adapter.downloads.get() > 0))
     }
 
     @Test fun createDecisionIsNotReusedWhenACloudFolderAppearsMeanwhile() = withFixture { f ->
@@ -497,7 +689,7 @@ class CloudSyncTwoPhaseJoinTest {
         f.cloud.synchronize()
         assertEquals(2, f.planRequests().size, "asked again about the new folder")
         assertNull(f.db(c).dao.getString(SYNC_FOLDER_FILE_ID_KEY))
-        assertFalse(synchronized(f.adapter.listedNames) { INITIAL_BACKUP_FILENAME in f.adapter.listedNames })
+        assertFalse((f.adapter.downloads.get() > 0))
     }
 
     @Test fun storedCreateDecisionIsExecutedByNextPass() = withFixture { f ->
@@ -546,7 +738,7 @@ class CloudSyncTwoPhaseJoinTest {
         f.cloud.synchronize()
         // A missing folder is planned afresh (a create needs no question), never run from the fetch answer.
         assertEquals("new-${f.folderName(c)}", f.db(c).dao.getString(SYNC_FOLDER_FILE_ID_KEY), "created, not fetched")
-        assertFalse(synchronized(f.adapter.listedNames) { INITIAL_BACKUP_FILENAME in f.adapter.listedNames }, "no fetch ran")
+        assertFalse((f.adapter.downloads.get() > 0), "no fetch ran")
     }
 
     @Test fun dropStoredJoinIfSameLeavesAReplacementDecision() = withFixture { f ->

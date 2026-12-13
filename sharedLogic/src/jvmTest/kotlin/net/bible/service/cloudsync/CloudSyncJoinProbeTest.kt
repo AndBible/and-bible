@@ -64,6 +64,7 @@ class CloudSyncJoinProbeTest {
 
     private class Adapter : CloudAdapter {
         var cloudFolders: List<CloudFile> = emptyList()
+        val withoutInitial = mutableSetOf<String>()
         var folderKnown = true
         var writes = 0
         var listings = 0
@@ -72,6 +73,9 @@ class CloudSyncJoinProbeTest {
         override suspend fun signOut() {}
         override suspend fun listFiles(parentsIds: List<String>?, name: String?, mimeType: String?, createdTimeAtLeast: Long?): List<CloudFile> {
             listings++
+            // Every cloud folder holds its initial file unless listed in [withoutInitial].
+            if (name == INITIAL_BACKUP_FILENAME && parentsIds != null)
+                return parentsIds.filter { it !in withoutInitial }.map { CloudFile("initial-in-$it", name, 1L, 1L, it) }
             return cloudFolders.filter { name == null || it.name == name }
         }
         override suspend fun createNewFolder(name: String, parentId: String?): CloudFile { writes++; error("probe must not write") }
@@ -155,6 +159,31 @@ class CloudSyncJoinProbeTest {
         val probe = f.cloud.probeJoin(f.db)
         assertEquals(JoinState.NeedsDecision("cloud-1"), probe.state)
         assertFalse(probe.dropStaleState)
+    }
+
+    /** Two same-named cloud folders (a race of two creates): every device picks the oldest, whatever the listing order. */
+    @Test fun probePicksTheOldestOfSameNamedCloudFolders() = withFixture { f ->
+        val name = f.cloud.syncFolderName(f.db.categoryName)
+        val older = CloudFile("cloud-old", name, 0L, 100L, "root")
+        val newer = CloudFile("cloud-new", name, 0L, 200L, "root")
+        f.adapter.cloudFolders = listOf(newer, older)
+        assertEquals(JoinState.NeedsDecision("cloud-old"), f.cloud.probeJoin(f.db).state)
+        f.adapter.cloudFolders = listOf(older, newer)
+        assertEquals(JoinState.NeedsDecision("cloud-old"), f.cloud.probeJoin(f.db).state)
+    }
+
+    /** An oldest folder without its initial file (an abandoned create) does not win over a complete one. */
+    @Test fun probePrefersACompleteCloudFolderOverAnOlderIncompleteOne() = withFixture { f ->
+        val name = f.cloud.syncFolderName(f.db.categoryName)
+        f.adapter.cloudFolders = listOf(CloudFile("cloud-old", name, 0L, 100L, "root"), CloudFile("cloud-new", name, 0L, 200L, "root"))
+        f.adapter.withoutInitial += "cloud-old"
+        assertEquals(JoinState.NeedsDecision("cloud-new"), f.cloud.probeJoin(f.db).state)
+    }
+
+    @Test fun probeOfACloudFolderWithoutItsInitialFileIsNotReady() = withFixture { f ->
+        f.adapter.cloudFolders = listOf(CloudFile("cloud-1", f.cloud.syncFolderName(f.db.categoryName), 0L, 1L, "root"))
+        f.adapter.withoutInitial += "cloud-1"
+        assertEquals(JoinState.CloudIncomplete("cloud-1"), f.cloud.probeJoin(f.db).state)
     }
 
     @Test fun probeWithoutCloudFolderNeedsCreate() = withFixture { f ->

@@ -2,6 +2,7 @@ package net.bible.service.cloudsync
 
 import net.bible.sharedcore.settings.SkipGapResult
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
 import net.bible.android.control.event.UserMessage
@@ -130,7 +131,10 @@ class CloudSyncRejoinTest {
         var onRefusal: (suspend () -> Unit)? = null
         /** Files the listings do not show yet (a server whose listing lags behind its writes). */
         val hiddenFromListings = mutableSetOf<String>()
+        /** Runs at the start of every download: a throw there is a download cut off (network, cancellation). */
+        var onDownload: (suspend () -> Unit)? = null
         override suspend fun download(id: String, sink: Sink, onProgress: DownloadProgressListener?) {
+            onDownload?.invoke()
             sink.buffer().use { out -> FileSystem.SYSTEM.source(checkNotNull(contents[id])).use { out.writeAll(it) } }
         }
         override suspend fun createNewFolder(name: String, parentId: String?): CloudFile {
@@ -186,7 +190,9 @@ class CloudSyncRejoinTest {
             val gone = entries.filter { it.id == id || it.parentId == id }.map { it.id }.toSet()
             entries.removeAll { it.id in gone }
         }
-        override suspend fun isSyncFolderKnown(dbDef: SyncableDatabaseAccessor<*>, name: String, id: String) = true
+        /** Whether a stored sync folder id is still the cloud's; a replaced cloud answers false for the old id. */
+        var folderKnown: (id: String) -> Boolean = { true }
+        override suspend fun isSyncFolderKnown(dbDef: SyncableDatabaseAccessor<*>, name: String, id: String) = folderKnown(id)
         override suspend fun makeSyncFolderKnown(dbDef: SyncableDatabaseAccessor<*>, name: String, id: String) {}
         override suspend fun getConfigs(dbDef: SyncableDatabaseAccessor<*>) = emptyList<SyncConfiguration>()
     }
@@ -1032,7 +1038,11 @@ class CloudSyncRejoinTest {
             f.dao.insert(BookmarkEntities.Label(name = "during-upload"))
         }
 
-        edit(f, "own-2")
+        f.dao.insert(BookmarkEntities.Label(name = "own-2"))
+        // A later millisecond than the edit: an edit stamped in the millisecond the patch is read is sent again with the
+        // next patch on purpose (a no-op resend), which made this test fail now and then.
+        Thread.sleep(2)
+        f.cloud.synchronize()
         f.cloud.synchronize()
 
         assertEquals(2, f.adapter.uploads.size, "the edit made during the upload is not lost: ${f.adapter.uploads}")
@@ -2048,5 +2058,91 @@ class CloudSyncRejoinTest {
         assertEquals(folder, ownFolderId(f), "no folder made again")
         assertEquals(folder, f.adapter.uploads.single().second.parentId)
         assertNull(f.db.dao.getString(OWN_PATCH_SUSPECTED_LOST_KEY))
+    }
+
+    // A join cut off half-way (a network failure, a pass cancelled by the UIKit expiry or a desktop quit) must look
+    // unjoined: the next pass asks again. It used to look Ready (both folder ids stored before the initial file was in
+    // place), never fetched the cloud's data, and uploaded its whole local log into the new cloud, bringing back the data
+    // the device that replaced the cloud meant to overwrite.
+
+    private suspend fun assertLooksUnjoined(f: Fixture, why: String) {
+        val probe = f.cloud.probeJoin(f.db)
+        assertTrue(probe.state != JoinState.Ready, "$why: the next pass must not see the join as done (${probe.state})")
+        assertNull(f.db.dao.getString(SYNC_DEVICE_FOLDER_FILE_ID_KEY), "$why: no device folder recorded")
+    }
+
+    /** A local edit and a background pass after the cut-off join: nothing of the local log goes into the cloud. */
+    private suspend fun assertNextPassUploadsNothing(f: Fixture) {
+        f.adapter.uploads.clear()
+        f.dao.insert(BookmarkEntities.Label(name = "local-after-cut-off"))
+        f.cloud.synchronize(allowInteraction = false)
+        assertEquals(emptyList(), f.adapter.uploads.map { (folder, file) -> "$folder/${file.name}" }, "the local log stays out of the cloud")
+    }
+
+    @Test fun fetchJoinWhoseDownloadFailsLooksUnjoined() = withFixture(webDav = false) { f ->
+        previousLife(f)
+        f.adapter.onDownload = { throw okio.IOException("offline") }
+        kotlin.test.assertFailsWith<okio.IOException> { rejoin(f, CloudSync.InitialOperation.FETCH_INITIAL) }
+        assertLooksUnjoined(f, "download failed")
+        assertNextPassUploadsNothing(f)
+    }
+
+    @Test fun fetchJoinCancelledDuringTheDownloadLooksUnjoined() = withFixture(webDav = false) { f ->
+        previousLife(f)
+        val entered = kotlinx.coroutines.CompletableDeferred<Unit>()
+        f.adapter.onDownload = { entered.complete(Unit); kotlinx.coroutines.awaitCancellation() }
+        kotlinx.coroutines.coroutineScope {
+            val join = launch { rejoin(f, CloudSync.InitialOperation.FETCH_INITIAL) }
+            entered.await()
+            join.cancel()
+            join.join()
+        }
+        f.adapter.onDownload = null
+        assertLooksUnjoined(f, "pass cancelled")
+        assertNextPassUploadsNothing(f)
+    }
+
+    @Test fun copyToCloudWhoseInitialUploadFailsLooksUnjoinedAndIsAskedAgain() = withFixture(webDav = false) { f ->
+        previousLife(f)
+        f.adapter.uploadFailure = okio.IOException("connection reset")
+        kotlin.test.assertFailsWith<okio.IOException> { rejoin(f, CloudSync.InitialOperation.CREATE_NEW) }
+        assertLooksUnjoined(f, "initial upload failed")
+        // Its own folder, left without the initial file: the user is asked again, and Copy to cloud finishes the job.
+        val again = f.cloud.probeJoin(f.db)
+        assertTrue(again.state is JoinState.NeedsDecision, "asked again: ${again.state}")
+        f.cloud.executeJoin(f.db, again, CloudSync.InitialOperation.CREATE_NEW, backgroundErrors = true)
+        assertEquals(JoinState.Ready, f.cloud.probeJoin(f.db).state)
+        val syncFolder = checkNotNull(f.db.dao.getString(SYNC_FOLDER_FILE_ID_KEY))
+        assertEquals(listOf(INITIAL_BACKUP_FILENAME), f.adapter.entries.filter { it.parentId == syncFolder && it.id !in f.adapter.folderIds }.map { it.name })
+    }
+
+    /**
+     * Another device's "Copy to cloud" that has not uploaded its initial file yet (or never will): a device joining
+     * the new folder treats it as not ready. No question, nothing joined, no crash; the next pass looks again.
+     */
+    @Test fun cloudFolderWithoutItsInitialFileIsNotReadyForAJoiner() = withFixture(webDav = false) { f ->
+        // This device was joined to a folder that is gone; the replacing device has made the new one, still empty.
+        f.db.dao.setConfig(SYNC_FOLDER_FILE_ID_KEY, "old-folder")
+        f.db.dao.setConfig(SYNC_DEVICE_FOLDER_FILE_ID_KEY, "old-device-folder")
+        f.db.dao.setConfig(SYNC_NAMESPACE_KEY, f.cloud.namespace)
+        f.adapter.folderKnown = { id -> f.adapter.entries.any { it.id == id } }
+        val incomplete = f.adapter.createNewFolder(f.cloud.syncFolderName(f.db.categoryName))
+        val probe = f.cloud.probeJoin(f.db)
+        assertEquals(JoinState.CloudIncomplete(incomplete.id), probe.state)
+
+        val errors = reportedErrors { f.cloud.synchronize(allowInteraction = false, askJoins = true) }
+        assertEquals(emptyList(), errors.map { it.text })
+        assertTrue(f.db.category.isSyncEnabled(f.settings), "nothing is turned off")
+        assertEquals("old-folder", f.db.dao.getString(SYNC_FOLDER_FILE_ID_KEY), "nothing is changed before the cloud is ready")
+        assertEquals(listOf(incomplete.id), f.adapter.entries.map { it.id }, "nothing made in the cloud")
+    }
+
+    /** A fetch that meets a cloud folder without its initial file (gone since the probe) fails as a sync error, no crash. */
+    @Test fun fetchFromAFolderWithoutItsInitialFileFailsCleanly() = withFixture(webDav = false) { f ->
+        previousLife(f)
+        val probe = f.cloud.probeJoin(f.db)
+        f.adapter.entries.removeAll { it.name == INITIAL_BACKUP_FILENAME }
+        kotlin.test.assertFailsWith<okio.IOException> { f.cloud.executeJoin(f.db, probe, CloudSync.InitialOperation.FETCH_INITIAL, backgroundErrors = true) }
+        assertLooksUnjoined(f, "no initial file")
     }
 }

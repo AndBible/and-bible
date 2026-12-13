@@ -10,6 +10,11 @@ sealed interface JoinState {
     data object NeedsCreate : JoinState
     /** A cloud folder exists but this device has not joined it: the user decides (fetch, merge or create anew). */
     data class NeedsDecision(val preliminaryFolderId: String) : JoinState
+    /**
+     * A cloud folder without its initial file: another device's "Copy to cloud" that has not finished (or was cut off).
+     * Not ready to join: the pass leaves the category as it is, asks nothing, and the next pass looks again.
+     */
+    data class CloudIncomplete(val folderId: String) : JoinState
 }
 
 /**
@@ -40,4 +45,14 @@ enum class JoinChoice(val value: String) {
     companion object {
         fun fromValue(value: String?): JoinChoice? = entries.firstOrNull { it.value == value }
     }
+}
+
+/** The user's answer to the join plan dialog ([CloudSync.askJoinPlanAnswer]). */
+sealed interface JoinPlanAnswer {
+    /** The operation per category; null for a category the user left off ("Don't sync"). */
+    class Chosen(val operations: Map<SyncableDatabaseDefinition, CloudSync.InitialOperation?>) : JoinPlanAnswer
+    /** The Cancel button (or the dialog dropped): the categories being joined go off. */
+    data object Cancelled : JoinPlanAnswer
+    /** A tap outside the dialog: nothing decided, nothing turned off; the next pass asks again (#4075). */
+    data object Later : JoinPlanAnswer
 }

@@ -322,7 +322,9 @@ class SyncTriggerDriver(
                         leaveFallback.invoke()
                     } else {
                         prepare()
-                        if (!policy.runOnce(force = true)) {
+                        // A pass while the app is in the foreground may ask the user (the join plan, #4075); the leave pass never.
+                        val inForeground = pass.trigger != SyncTrigger.Background && isForeground
+                        if (!policy.runOnce(force = true, foreground = inForeground)) {
                             Log.i(TAG, "${pass.trigger} sync did not complete (sign-in or sync failed)")
                         }
                     }
