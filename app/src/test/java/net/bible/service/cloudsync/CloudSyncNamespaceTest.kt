@@ -227,13 +227,16 @@ class CloudSyncNamespaceTest {
     }
 
     @Test fun discreteWithOldFolderAndExistingSharedFolderAsksTheFirstJoinQuestion() = run {
-        val adapter = FakeAdapter(existing = setOf("net.bible.android.activity-sync-bookmarks"))
+        // A complete shared folder: one without its initial file is not offered to a joiner (#4075).
+        val adapter = FakeAdapter(existing = setOf("net.bible.android.activity-sync-bookmarks")).apply {
+            initialFileBytes = gzippedEmptyDb()
+        }
         val dialogs = AppDialogController()
         val db = accessor().apply { seed() }
         val cloudSync = sync("com.app.calculator", adapter, dialogs = dialogs)
         val seen = answeringDialogs(dialogs, firstAnswer = null) { cloudSync.initializeSync(db) }
         assertTrue("first-join question expected, saw $seen", seen.any { it is AppDialogRequest.SyncJoinPlan })
-        assertEquals(listOf<String?>("net.bible.android.activity-sync-bookmarks"), adapter.listedNames)
+        assertEquals(listOf<String?>("net.bible.android.activity-sync-bookmarks"), adapter.listedNames.filter { it != INITIAL_BACKUP_FILENAME })
         assertTrue(adapter.createdFolders.isEmpty())
         assertResetKeysGone(db)
         assertNull(db.dao.getString(SYNC_NAMESPACE_KEY))
