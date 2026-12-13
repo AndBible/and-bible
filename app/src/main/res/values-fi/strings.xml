@@ -2420,8 +2420,8 @@ Voit laittaa ikkunoiden kiinnityksen päälle ylävalikosta (valikko joka merkit
   <!--end dialog copy: B3b-->
   <!--welcome screen and link errors-->
   <string name="welcome_tab_easy">Helppo</string>
-  <string name="welcome_tab_advanced">Lisäasetukset</string>
-  <string name="welcome_quick_start_title">Pikaopas</string>
+  <string name="welcome_tab_advanced">Edistynyt</string>
+  <string name="welcome_quick_start_title">Pika-aloitus</string>
   <string name="welcome_quick_start_message">Lataa suositellut Raamatut, sanakirjat ja rinnakkaisviitteet alkuun pääsemiseksi.</string>
   <string name="welcome_quick_start_button">Lataa ja aloita</string>
   <string name="welcome_redownload_hint">Aiemmat teokset löytyivät</string>
