@@ -1,0 +1,26 @@
+- Sync asks before joining a cloud folder that another device replaced, on iOS and desktop (#4075)
+- Join dialog: tapping outside it asks again later instead of turning sync off (#4075)
+- Sync reports once when it waits on half-written or vanished cloud data, instead of fetching it (#4075)
+- Speak speed slider moves in 5 % steps (#4312)
+- Edit-labels action uses a list icon instead of a pencil (#4310)
+- Search header shows only the verse count, and the translation chip shows as many abbreviations as fit (#4303, #4304)
+- Sync lists cloud folders with fewer requests (#4299)
+- Sync no longer misses other devices' changes when device and server clocks disagree (#4299)
+- Sync repairs lost own patch files on the server instead of leaving a permanent gap (#4300)
+- Sync no longer re-sends iCloud files that iOS has evicted to placeholders (#4300)
+- Desktop sync still pushes changes when the window closes while the join plan is open (#4075)
+- A cut-off Copy to or from cloud no longer leaves the device looking joined (#4075)
+- Automatic sync no longer recreates a vanished cloud folder; the oldest of duplicate folders wins (#4075)
+- Upload no longer fails when a clean-up delete is refused on Nextcloud or WebDAV (#4300)
+- Empty sync server URL reports that the address is missing; the Nextcloud URL hint no longer gets cut off on phones (#4228, #4227)
+- Images modules now appear under the Images category (#34)
+- An empty model reply is retried once and then reported as an error, instead of ending the AI agent run silently (#4314)
+
+AndBible 6.0: one Bible study app for phone, tablet and computer.
+
+• A renewed interface, shared by every platform
+• Sync bookmarks, notes, StudyPads and reading plans between devices
+• Search from the title bar; results open over the text
+• Home-screen widgets: daily verse and Speak
+• Searchable settings and an activity list
+• New tutorial videos and user guide
