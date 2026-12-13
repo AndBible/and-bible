@@ -517,6 +517,57 @@ class MergeJoinFlowTest {
         assertEquals(emptyList<String>(), mergeTempFiles())
     }
 
+    /**
+     * A merge cut off by a cancelled pass AFTER the cloud's data went live (the swap is done, the device folder recorded):
+     * the device's data is restored, the category stays on and undecided, and the next pass uploads nothing. [failure] is
+     * what surfaces out of the merge: the cancellation itself, or an IO error the cancel provoked (#4075 follow-up review).
+     */
+    private suspend fun kotlinx.coroutines.test.TestScope.cancelledAfterTheSwapKeepsTheCategoryOn(failure: () -> Throwable) {
+        val a = deviceA()
+        a.addLabel("t-from-a")
+        val (_, adapterA) = signedInAdapters()
+        publishFromA(a, adapterA)
+        bDao.insert(BookmarkEntities.Label(name = "t-from-b"))
+        val before = dump(b)
+        lateinit var run: kotlinx.coroutines.Deferred<Boolean>
+        cloud.mergeStageHookForTest = { s -> if (s == "afterPatches") { run.cancel(); throw failure() } }
+
+        run = async(Dispatchers.IO) { cloud.synchronize(allowInteraction = false, askJoins = true) }
+        val deadline = System.currentTimeMillis() + 60_000
+        while (!run.isCompleted) {
+            advanceUntilIdle()
+            dialogs.pending.value?.let { shown ->
+                seenDialogs += shown.request
+                val r = shown.request
+                dialogs.respond(shown.id, if (r is AppDialogRequest.SyncJoinPlan) answerJoinPlan(r, "merge") else AppDialogResult.Ok)
+            }
+            check(System.currentTimeMillis() < deadline) { "sync did not finish; dialogs seen: $seenDialogs" }
+            withContext(Dispatchers.Default) { delay(10) }
+        }
+        cloud.mergeStageHookForTest = null
+
+        assertTrue("the merge was reached", seenDialogs.any { it is AppDialogRequest.SyncJoinPlan })
+        assertEquals("the device's data is back", before, dump(b))
+        assertTrue("the category stays on", category.isSyncEnabled(settings))
+        assertNull(config(SYNC_FOLDER_FILE_ID_KEY))
+        assertNull(config(SYNC_DEVICE_FOLDER_FILE_ID_KEY))
+        assertEquals("no merge temp file is left", emptyList<String>(), mergeTempFiles())
+        // Undecided: a pass that may not ask leaves it alone and uploads nothing.
+        withContext(Dispatchers.IO) { cloud.synchronize(allowInteraction = false, askJoins = false) }
+        assertTrue(category.isSyncEnabled(settings))
+        assertNull("nothing was joined, so nothing is uploaded", config(SYNC_DEVICE_FOLDER_FILE_ID_KEY))
+        assertEquals(before, dump(b))
+    }
+
+    @Test fun aMergeCancelledAfterTheSwapKeepsTheCategoryOnAndUndecided() = runTest(testDispatcher, timeout = 120.seconds) {
+        cancelledAfterTheSwapKeepsTheCategoryOn { kotlinx.coroutines.CancellationException("left the app") }
+    }
+
+    /** The cancel can break the merge's IO first: the exception type says "failure", the pass says "cancelled". */
+    @Test fun aCancelledMergeThatFailsWithAnIoErrorKeepsTheCategoryOn() = runTest(testDispatcher, timeout = 120.seconds) {
+        cancelledAfterTheSwapKeepsTheCategoryOn { okio.IOException("closed by the cancel") }
+    }
+
     @Test fun failureAfterPatchesRestoresDevice() = runTest(testDispatcher, timeout = 120.seconds) { failingMergeRestoresDevice("afterPatches") }
 
     @Test fun failureAfterTheMergeRestoresDevice() = runTest(testDispatcher, timeout = 120.seconds) { failingMergeRestoresDevice("afterMerge") }
