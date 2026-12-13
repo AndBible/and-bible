@@ -1191,7 +1191,7 @@
   <string name="display_mode_marker">Само маркер</string>
   <string name="display_mode_hidden">Скривено</string>
   <string name="display_mode_inherit">Исто као избор</string>
-  <string name="workspace_override_indicator">Ова ознака има начин приказа специфичан за радну površ</string>
+  <string name="workspace_override_indicator">Ова ознака има начин приказа специфичан за радну површ</string>
   <string name="primary_label">Главна ознака</string>
   <string name="favourite_label">Омиљена ознака</string>
   <string name="edit_label">Уредите ознаку</string>
@@ -1322,7 +1322,7 @@
   <string name="calc_division_by_zero">Дељење 0 није дозвољено</string>
   <!--Context: calculator. Wrong number format etc.-->
   <string name="calc_wrong_format">Погрешан формат</string>
-  <string name="calc_wrong_format_operand">Погрешан формат. Опeранд је без икаквих бројева?</string>
+  <string name="calc_wrong_format_operand">Погрешан формат. Операнд је без икаквих бројева?</string>
   <string name="prefs_persecuted_help">Прочитајте ово прво!</string>
   <!--Gives sintructions about the settings (for discrete mode) and also information about another app version that is available to be downloaded, that is better suited for persecuted.-->
   <string name="prefs_persecuted_summary">Инструкције за подешавања и информације о посебним дискретним издањима.</string>
@@ -1353,7 +1353,7 @@
   <string name="custom_repositories_create_button_label">Додај Особену Ризницу</string>
   <string name="custom_repositories_info_button_label">Информације</string>
   <string name="repository_specification">URL Ризнице</string>
-  <string name="custom_repositories_help1">Како бисте додали нову особену ризницу, укуцајте или копирајте &amp;аmp;  залепите URL особене ризнице овде.</string>
+  <string name="custom_repositories_help1">Како бисте додали нову особену ризницу, укуцајте или копирајте &amp; залепите URL особене ризнице овде.</string>
   <string name="custom_repositories_help2">Можете прочитати више о особеним ризницама на %s.</string>
   <string name="custom_repositories_help0">Можете инсталирати документа са спољашњих особених ризница инсталирањем особених ризница.</string>
   <string name="duplicate_custom_repository">Ризница под именом %s већ постоји, не можете додати још једну.</string>
@@ -1533,8 +1533,8 @@
   <string name="llm_reset_usage_title">Ресетуј податке о употреби</string>
   <string name="llm_reset_usage_summary">Обриши кумулативно праћење токена и цена</string>
   <string name="llm_reset_usage_confirm_title">Ресетовати податке о употреби?</string>
-  <string name="llm_custom_input_price_title">Цена улаза ($/Мtoken)</string>
-  <string name="llm_custom_output_price_title">Цена излаза ($/Мtoken)</string>
+  <string name="llm_custom_input_price_title">Цена улаза ($/Mtoken)</string>
+  <string name="llm_custom_output_price_title">Цена излаза ($/Mtoken)</string>
   <string name="llm_cost_total">Укупно: %1$s</string>
   <string name="llm_custom_model">Прилагођени…</string>
   <string name="llm_custom_model_dialog_message">Унеси ID модела</string>
@@ -1592,7 +1592,7 @@
   <string name="prompt_max_iterations_use_global">Користи глобалну поставку (%s)</string>
   <!--Prompt Manager-->
   <string name="manage_prompts">Управљај АИ упитима</string>
-  <string name="manage_prompts_summary">Kreирај и уређуј АИ упите</string>
+  <string name="manage_prompts_summary">Креирај и уређуј АИ упите</string>
   <string name="ai_settings">АИ подешавања</string>
   <string name="ai_connection_settings">Подешавања повезивања</string>
   <string name="ai_setup_title">Конфигуриши АИ</string>
@@ -1633,7 +1633,7 @@
   <string name="show_also_unsupported_models">Прикажи и неподржане моделе</string>
   <string name="show_also_unsupported_providers">Прикажи и неподржане провајдере</string>
   <!--Easy Setup-->
-  <string name="model_pricing_summary">%1$s улаз / %2$s излаз по Мtoken</string>
+  <string name="model_pricing_summary">%1$s улаз / %2$s излаз по Mtoken</string>
   <string name="easy_setup_free_tier">Бесплатни ниво</string>
   <string name="unknown_error">Непозната грешка</string>
   <string name="easy_setup_title">Брзо подешавање</string>
@@ -1680,7 +1680,7 @@
   <string name="prompt_context_verse_selection">Избор стиха</string>
   <string name="prompt_context_text_selection">Избор текста</string>
   <string name="prompt_context_window_menu">Мени прозора</string>
-  <string name="prompt_context_workspace_menu">Мени радне površi</string>
+  <string name="prompt_context_workspace_menu">Мени радне површи</string>
   <string name="prompt_context_note_editor">Уређивач белешки</string>
   <string name="prompt_bible_only">Само библијски документи</string>
   <string name="prompt_category_study">Учење</string>
@@ -1771,7 +1771,7 @@
   <string name="default_prompt_bookmark_annotate_desc">Прави обележивач са АИ-генерисаном белешком за проучавање</string>
   <string name="default_prompt_study_layout">Отвори распоред за проучавање</string>
   <string name="default_prompt_study_layout_desc">Отвара прозоре коментара и паралелног превода за проучавање</string>
-  <string name="default_prompt_workspace_assistant">Асистент радне površi</string>
+  <string name="default_prompt_workspace_assistant">Асистент радне површи</string>
   <string name="default_prompt_workspace_assistant_desc">Управљај прозорима: отвори, затвори, преуреди, промени документе</string>
   <string name="default_prompt_enhance_note">Побољшај белешку</string>
   <string name="default_prompt_enhance_note_desc">Побољшава граматику, јасност и читљивост белешке</string>
@@ -2440,6 +2440,7 @@
   <string name="sync_too_old_lead">Ова апликација је превише стара за синхронизацију: %s.</string>
   <string name="sync_patch_gap">Синхронизација за %s је паузирана: на серверу недостају промене са другог уређаја. Долазне промене са свих ваших уређаја су паузиране док не стигну недостајуће промене или док их не прескочите; промене са овог уређаја се и даље отпремају. Да бисте их прескочили, отворите подешавања синхронизације.</string>
   <string name="sync_upload_refused_report">Ваше промене у %s није било могуће отпремити у неколико узастопних синхронизација: сервер одбија нови фајл. Промене са ваших осталих уређаја и даље стижу. Пријавите овај проблем програмерима.</string>
+  <string name="sync_join_waits">Синхронизација за %s чека: њени подаци у облаку недостају или нису потпуни (други уређај можда још копира своје податке у облак). Ништа се није променило на овом уређају. Да бисте одлучили шта да радите, отворите подешавања синхронизације.</string>
   <string name="sync_merge_patch_gap">%s није могло бити спојено: на серверу недостају промене са другог уређаја. Подаци овог уређаја су непромењени, а његова синхронизација је искључена. Поново укључите његову синхронизацију да бисте спојили без недостајућих промена или уместо тога копирајте податке из облака, који замењују сопствене податке овог уређаја.</string>
   <string name="sync_merge_skip_gap_lead">Прескочити недостајуће промене и спојити %s?</string>
   <string name="sync_merge_skip_gap_detail">На серверу недостају промене са другог уређаја. Прескочене промене никада неће стићи на овај уређај, а касније промене које зависе од њих могу бити одбачене. Ако откажете, подаци овог уређаја остају непромењени, а његова синхронизација остаје искључена; и даље можете уместо тога копирати податке из облака, који замењују сопствене податке овог уређаја.</string>
@@ -2499,4 +2500,13 @@
   <string name="new_sync_targets_lead">Још ваших података сада може да се синхронизује</string>
   <string name="new_sync_targets_detail">Моји документи, аи поставке и напредак читања такође могу да се синхронизују. Укључите их у поставкама синхронизације уређаја.</string>
   <!--end dialog copy: B3b-->
+  <!--welcome screen and link errors-->
+  <string name="welcome_tab_easy">Лако</string>
+  <string name="welcome_tab_advanced">Напредно</string>
+  <string name="welcome_quick_start_title">Брзи почетак</string>
+  <string name="welcome_quick_start_message">Преузмите препоручене Библије, речнике и унакрсне референце за почетак.</string>
+  <string name="welcome_quick_start_button">Преузми и почни</string>
+  <string name="welcome_redownload_hint">Пронађени су претходни документи</string>
+  <string name="welcome_redownload_hint_action">Преузми поново</string>
+  <string name="error_opening_link">Није могуће отворити везу. Није пронађена апликација која може да обради: %s</string>
 </resources>

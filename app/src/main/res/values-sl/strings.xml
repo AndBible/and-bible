@@ -2459,6 +2459,7 @@ Tega sporočila ne prikaži več
   <string name="sync_too_old_lead">Ta aplikacija je prestara za sinhronizacijo: %s.</string>
   <string name="sync_patch_gap">Sinhronizacija %s je ustavljena: na strežniku manjkajo spremembe iz druge naprave. Dohodne spremembe z vseh vaših naprav so ustavljene, dokler manjkajoče spremembe ne prispejo ali jih ne preskočite; vaše spremembe na tej napravi se še vedno nalagajo. Če jih želite preskočiti, odprite nastavitve sinhronizacije.</string>
   <string name="sync_upload_refused_report">Vaših sprememb v %s ni bilo mogoče naložiti pri več zaporednih sinhronizacijah: strežnik zavrača novo datoteko. Spremembe z vaših drugih naprav še vedno prispejo. Prosimo, prijavite to težavo razvijalcem.</string>
+  <string name="sync_join_waits">Sinhronizacija %s čaka: njeni podatki v oblaku manjkajo ali niso popolni (druga naprava morda še kopira svoje podatke v oblak). Na tej napravi se ni nič spremenilo. Če se želite odločiti, kaj storiti, odprite nastavitve sinhronizacije.</string>
   <string name="sync_merge_patch_gap">%s ni bilo mogoče združiti: na strežniku manjkajo spremembe iz druge naprave. Podatki te naprave so nespremenjeni, njena sinhronizacija pa je izklopljena. Ponovno vklopite njeno sinhronizacijo, da združite brez manjkajočih sprememb, ali pa namesto tega kopirajte podatke iz oblaka, kar nadomesti lastne podatke te naprave.</string>
   <string name="sync_merge_skip_gap_lead">Preskočim manjkajoče spremembe in združim %s?</string>
   <string name="sync_merge_skip_gap_detail">Na strežniku manjkajo spremembe iz druge naprave. Preskočene spremembe na to napravo nikoli ne prispejo, poznejše spremembe, ki so odvisne od njih, pa se lahko izgubijo. Če prekličete, podatki te naprave ostanejo nespremenjeni, njena sinhronizacija pa izklopljena; namesto tega lahko še vedno kopirate podatke iz oblaka, kar nadomesti lastne podatke te naprave.</string>
@@ -2522,4 +2523,13 @@ Tega sporočila ne prikaži več
   <string name="new_sync_targets_lead">Več vaših podatkov se zdaj lahko sinhronizira</string>
   <string name="new_sync_targets_detail">Sinhronizirajo se lahko tudi Moji dokumenti, nastavitve ai in napredek branja. Vklopite jih v nastavitvah sinhronizacije naprave.</string>
   <!--end dialog copy: B3b-->
+  <!--welcome screen and link errors-->
+  <string name="welcome_tab_easy">Preprosto</string>
+  <string name="welcome_tab_advanced">Napredno</string>
+  <string name="welcome_quick_start_title">Hiter začetek</string>
+  <string name="welcome_quick_start_message">Prenesite priporočene Biblije, slovarje in navzkrižne reference za začetek.</string>
+  <string name="welcome_quick_start_button">Prenesi in začni</string>
+  <string name="welcome_redownload_hint">Najdeni so bili prejšnji dokumenti</string>
+  <string name="welcome_redownload_hint_action">Znova prenesi</string>
+  <string name="error_opening_link">Povezave ni mogoče odpreti. Ni aplikacije, ki bi lahko obravnavala: %s</string>
 </resources>

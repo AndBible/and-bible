@@ -2328,6 +2328,7 @@
   <string name="sync_too_old_lead">Masyadong luma ang app na ito para mag-sync ng %s.</string>
   <string name="sync_patch_gap">Naka-pause ang sync ng %s: may mga nawawalang pagbabago mula sa ibang device sa server. Naka-pause ang mga papasok na pagbabago mula sa lahat ng device mo hanggang dumating ang mga nawawalang pagbabago o laktawan mo ang mga ito; patuloy pa ring ina-upload ang mga pagbabago mo sa device na ito. Para laktawan ang mga ito, buksan ang mga setting ng sync.</string>
   <string name="sync_upload_refused_report">Hindi na-upload ang mga pagbabago mo sa %s sa ilang magkakasunod na sync: tinatanggihan ng server ang bagong file. Patuloy pa ring dumarating ang mga pagbabago mula sa iba mong device. Pakiulat ang problemang ito sa mga developer.</string>
+  <string name="sync_join_waits">Naghihintay ang sync ng %s: nawawala o hindi kumpleto ang data nito sa cloud (maaaring kinokopya pa ng ibang device ang data nito sa cloud). Walang nagbago sa device na ito. Para magpasya kung ano ang gagawin, buksan ang mga setting ng sync.</string>
   <string name="sync_merge_patch_gap">Hindi na-merge ang %s: may mga nawawalang pagbabago mula sa ibang device sa server. Hindi nagbago ang data ng device na ito at naka-off ang sync nito. I-on muli ang sync nito para mag-merge nang wala ang mga nawawalang pagbabago, o kopyahin na lang ang data ng cloud, na papalit sa sariling data ng device na ito.</string>
   <string name="sync_merge_skip_gap_lead">Laktawan ang mga nawawalang pagbabago at i-merge ang %s?</string>
   <string name="sync_merge_skip_gap_detail">May mga nawawalang pagbabago mula sa ibang device sa server. Hindi kailanman darating sa device na ito ang mga nilaktawang pagbabago, at maaaring maalis ang mga susunod na pagbabagong nakadepende sa mga ito. Kung kakanselahin mo, mananatiling hindi nagbabago ang data ng device na ito at mananatiling naka-off ang sync nito; maaari mo pa ring kopyahin na lang ang data ng cloud, na papalit sa sariling data ng device na ito.</string>
@@ -2383,4 +2384,13 @@
   <string name="new_sync_targets_lead">Mas marami mong data ang maaari nang i-sync</string>
   <string name="new_sync_targets_detail">Maaari na ring i-sync ang My Documents, mga setting ng AI at progreso sa pagbabasa. I-on ang mga ito sa mga setting ng Device synchronization.</string>
   <!--end dialog copy: B3b-->
+  <!--welcome screen and link errors-->
+  <string name="welcome_tab_easy">Madali</string>
+  <string name="welcome_tab_advanced">Advanced</string>
+  <string name="welcome_quick_start_title">Mabilis na simula</string>
+  <string name="welcome_quick_start_message">I-download ang mga inirerekomendang Bibliya, diksyunaryo, at cross-reference para makapagsimula.</string>
+  <string name="welcome_quick_start_button">I-download at magsimula</string>
+  <string name="welcome_redownload_hint">May nakitang mga dating dokumento</string>
+  <string name="welcome_redownload_hint_action">I-download muli</string>
+  <string name="error_opening_link">Hindi mabuksan ang link. Walang nakitang app na may kakayahang magbukas ng: %s</string>
 </resources>

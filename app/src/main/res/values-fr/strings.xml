@@ -2433,6 +2433,7 @@ Lors de l’utilisation de Google Drive, l’accès à %s n’est accordé qu’
   <string name="sync_too_old_lead">Cette application est trop ancienne pour synchroniser %s.</string>
   <string name="sync_patch_gap">La synchronisation de %s est en pause : des modifications d\'un autre appareil manquent sur le serveur. Les modifications entrantes de tous vos appareils sont suspendues jusqu\'à l\'arrivée des modifications manquantes ou jusqu\'à ce que vous les ignoriez ; vos modifications sur cet appareil sont toujours envoyées. Pour les ignorer, ouvrez les paramètres de synchronisation.</string>
   <string name="sync_upload_refused_report">Vos modifications de %s n\'ont pas pu être envoyées lors de plusieurs synchronisations de suite : le serveur refuse le nouveau fichier. Les modifications de vos autres appareils arrivent toujours. Merci de signaler ce problème aux développeurs.</string>
+  <string name="sync_join_waits">La synchronisation de %s est en attente : ses données dans le cloud sont manquantes ou incomplètes (un autre appareil est peut-être encore en train de les copier dans le cloud). Rien n\'a changé sur cet appareil. Pour décider quoi faire, ouvrez les paramètres de synchronisation.</string>
   <string name="sync_merge_patch_gap">%s n\'a pas pu être fusionné : des modifications d\'un autre appareil manquent sur le serveur. Les données de cet appareil sont inchangées et sa synchronisation est désactivée. Réactivez sa synchronisation pour fusionner sans les modifications manquantes, ou copiez plutôt les données du cloud, ce qui remplace les données propres à cet appareil.</string>
   <string name="sync_merge_skip_gap_lead">Ignorer les modifications manquantes et fusionner %s ?</string>
   <string name="sync_merge_skip_gap_detail">Des modifications d\'un autre appareil manquent sur le serveur. Les modifications ignorées n\'arriveront jamais sur cet appareil, et les modifications ultérieures qui en dépendent peuvent être abandonnées. Si vous annulez, les données de cet appareil restent inchangées et sa synchronisation reste désactivée ; vous pouvez toujours copier plutôt les données du cloud, ce qui remplace les données propres à cet appareil.</string>
@@ -2492,4 +2493,13 @@ Lors de l’utilisation de Google Drive, l’accès à %s n’est accordé qu’
   <string name="new_sync_targets_lead">Davantage de vos données peuvent désormais être synchronisées</string>
   <string name="new_sync_targets_detail">Mes documents, les paramètres IA et la progression de lecture peuvent aussi être synchronisés. Activez-les dans les paramètres de synchronisation de l\'appareil.</string>
   <!--end dialog copy: B3b-->
+  <!--welcome screen and link errors-->
+  <string name="welcome_tab_easy">Facile</string>
+  <string name="welcome_tab_advanced">Avancé</string>
+  <string name="welcome_quick_start_title">Démarrage rapide</string>
+  <string name="welcome_quick_start_message">Téléchargez les Bibles, dictionnaires et références croisées recommandés pour bien démarrer.</string>
+  <string name="welcome_quick_start_button">Télécharger et démarrer</string>
+  <string name="welcome_redownload_hint">Documents précédents trouvés</string>
+  <string name="welcome_redownload_hint_action">Télécharger à nouveau</string>
+  <string name="error_opening_link">Impossible d\'ouvrir le lien. Aucune application trouvée pour gérer : %s</string>
 </resources>

@@ -26,6 +26,7 @@
   <string name="indexing_wait_msg">İndeks yaradıldıqdan sonra axtarış səhifəsi açılacaq.</string>
   <string name="index_create">Düzəlt</string>
   <string name="rebuild_index">İndeki yenidən qur.</string>
+  <!--Progress texts of JSword jobs (installing and downloading documents)-->
   <!--X results in module Y-->
   <!--Tasks-->
   <string name="progress_status">İrəliləmə</string>
@@ -87,6 +88,9 @@
   <string name="prefs_request_sdcard_permission_title">Əllə quraşdırılmış sənədlər var</string>
   <string name="auto_fullscreen">Fırlatmaqla bütöv ekranlı rejimə keçmək</string>
   <string name="reversed_split_mode">Bölünmüşün əks rejimi</string>
+  <!--Text options of a workspace: the current window keeps its own value of this setting, so a change here does not show in it-->
+  <!--Confirm dialog lead (opened by tapping the "own value in this window" chip); %s is the setting's name-->
+  <!--Button: drop the current window's own value so it follows the workspace setting-->
   <!--Colors preferences-->
   <!--Screen-reader state of the workspace colour swatch when the workspace has no colour of its own and follows the theme-->
   <string name="colors_night_mode_title">Qaranlıq rejimi</string>
@@ -194,6 +198,7 @@
   <string name="speak_next">Növbəti</string>
   <string name="speak_previous">Əvvəlki</string>
   <string name="widget_toggle_sleep_timer">Gözləmə taymerinin bayrağı</string>
+  <!--Home-screen widgets (#184)-->
   <string name="speak_status_stopped">Dayandırılıb</string>
   <string name="speak_autobookmarking_disabled">Əlvəçinlərin avtomatik yerləşdirilməsi dayandırılıb!</string>
   <string name="system_speak_settings">Açıq sistemin TTS parametrləri</string>
@@ -245,6 +250,15 @@ Danışıq əlfəçinindən başlayaraq danışığı davam edəndə qeyd olunmu
   <!--Restore = overwrite existing. Import = merge into existing-->
   <!--What items (study pads, bookmarks etc) user wants to restore from app db backup file?-->
   <!--One of the two books in backup_modules_conflict: book name, its module version, the folder it is installed in.-->
+  <!--Name of the user's own copy of an add-on collection label when its name is taken. %1$s: the original name.-->
+  <!--Add-on bookmark collections (read-only labels installed as add-on modules)-->
+  <!--Label name followed by the add-on module it comes from, e.g. "Comfort · Memory verses". %1$s: label, %2$s: module name.-->
+  <!--Info line in the label editor of a read-only add-on label. %1$s: the module name.-->
+  <!--%1$s: name of the new, editable label.-->
+  <!--Toast when a change to add-on collection content is refused. %1$s: the module name or initials.-->
+  <!--Same as addon_read_only when the add-on that owns the content is unknown.-->
+  <!--Toast when "Copy to my labels" fails.-->
+  <!--After a backup restore or StudyPad import. %1$d: the number of skipped items.-->
   <!--First argument is the name of first label, second and third are the counts of labels & bookmarks, respectively-->
   <!--About-->
   <string name="module_about_copyright">Copyright %s</string>
@@ -253,6 +267,7 @@ Danışıq əlfəçinindən başlayaraq danışığı davam edəndə qeyd olunmu
   <!--Document types-->
   <string name="doc_type_bible">Müqəddəs Kitab</string>
   <string name="doc_type_commentary">Şərhlər</string>
+  <!--Title of the second reading-toolbar button's quick sheet: commentaries, dictionaries, books and maps-->
   <string name="doc_type_dictionary">Lüğət</string>
   <string name="doc_type_book">Kitab</string>
   <string name="doc_type_map">Xəritə</string>
@@ -271,9 +286,10 @@ Danışıq əlfəçinindən başlayaraq danışığı davam edəndə qeyd olunmu
   <string name="all">Hamısı</string>
   <string name="reset_generic">Sıfırdan başla</string>
   <string name="watch_tutorial_video_plain">Təlim videosuna baxın</string>
-<!--Errors-->
+  <!--Errors-->
   <string name="report_error">Reportu göndərin</string>
   <string name="error_occurred">Bir xəta oldu</string>
+  <!--#4176: the crash safe mode, shown after the app crashed while starting-->
   <string name="error_no_content">Seçilən ayə üçün məzmun yoxdur</string>
   <string name="error_page_too_large">Səhifə yükləmək üçün çox böyükdür</string>
   <string name="error_key_not_in_document">Sənətdə tapılmadı</string>
@@ -454,5 +470,15 @@ Danışıq əlfəçinindən başlayaraq danışığı davam edəndə qeyd olunmu
   <!--dialog copy: B2b-->
   <!--/dialog copy: B2b-->
   <!--dialog copy: B3b-->
+  <string name="sync_join_waits">%s sinxronizasiyası gözləyir: onun buluddakı məlumatları yoxdur və ya tam deyil (başqa cihaz məlumatlarını hələ buluda kopyalayır ola bilər). Bu cihazda heç nə dəyişməyib. Nə edəcəyinizə qərar vermək üçün sinxronizasiya ayarlarını açın.</string>
   <!--end dialog copy: B3b-->
+  <!--welcome screen and link errors-->
+  <string name="welcome_tab_easy">Asan</string>
+  <string name="welcome_tab_advanced">Qabaqcıl</string>
+  <string name="welcome_quick_start_title">Sürətli başlanğıc</string>
+  <string name="welcome_quick_start_message">Başlamaq üçün tövsiyə olunan Müqəddəs Kitab tərcümələrini, lüğətləri və çarpaz istinadları yükləyin.</string>
+  <string name="welcome_quick_start_button">Yüklə və başla</string>
+  <string name="welcome_redownload_hint">Əvvəlki sənədlər tapıldı</string>
+  <string name="welcome_redownload_hint_action">Yenidən yüklə</string>
+  <string name="error_opening_link">Keçid açıla bilmədi. Bunu idarə edəcək tətbiq tapılmadı: %s</string>
 </resources>

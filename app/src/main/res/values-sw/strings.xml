@@ -2364,6 +2364,7 @@ Usionyeshe ujumbe huu tena</string>
   <string name="sync_too_old_lead">Programu hii ni ya zamani mno kusawazisha %s.</string>
   <string name="sync_patch_gap">Usawazishaji wa %s umesimamishwa: mabadiliko kutoka kifaa kingine hayapo kwenye seva. Mabadiliko yanayoingia kutoka vifaa vyako vyote yamesimamishwa hadi mabadiliko yanayokosekana yafike au uyaruke; mabadiliko yako kwenye kifaa hiki bado yanapakiwa. Ili kuyaruka, fungua mipangilio ya usawazishaji.</string>
   <string name="sync_upload_refused_report">Mabadiliko yako kwenye %s hayakuweza kupakiwa katika usawazishaji kadhaa mfululizo: seva inakataa faili jipya. Mabadiliko kutoka vifaa vyako vingine bado yanafika. Tafadhali ripoti tatizo hili kwa wasanidi.</string>
+  <string name="sync_join_waits">Usawazishaji wa %s unasubiri: data yake kwenye wingu haipo au haijakamilika (kifaa kingine huenda bado kinanakili data yake kwenye wingu). Hakuna kilichobadilika kwenye kifaa hiki. Ili kuamua cha kufanya, fungua mipangilio ya usawazishaji.</string>
   <string name="sync_merge_patch_gap">%s haikuweza kuunganishwa: mabadiliko kutoka kifaa kingine hayapo kwenye seva. Data ya kifaa hiki haijabadilika na usawazishaji wake umezimwa. Washa tena usawazishaji wake ili kuunganisha bila mabadiliko yanayokosekana, au nakili data ya wingu badala yake, jambo linalobadilisha data ya kifaa hiki yenyewe.</string>
   <string name="sync_merge_skip_gap_lead">Ruka mabadiliko yanayokosekana na uunganishe %s?</string>
   <string name="sync_merge_skip_gap_detail">Mabadiliko kutoka kifaa kingine hayapo kwenye seva. Mabadiliko yaliyorukwa hayafiki kamwe kwenye kifaa hiki, na mabadiliko ya baadaye yanayoyategemea yanaweza kutupwa. Ukighairi, data ya kifaa hiki inabaki bila kubadilika na usawazishaji wake unabaki umezimwa; bado unaweza kunakili data ya wingu badala yake, jambo linalobadilisha data ya kifaa hiki yenyewe.</string>
@@ -2419,4 +2420,13 @@ Usionyeshe ujumbe huu tena</string>
   <string name="new_sync_targets_lead">Data yako zaidi sasa inaweza kusawazishwa</string>
   <string name="new_sync_targets_detail">Hati Zangu, mipangilio ya ai na maendeleo ya usomaji pia vinaweza kusawazishwa. Viwashe katika mipangilio ya Usawazishaji wa kifaa.</string>
   <!--end dialog copy: B3b-->
+  <!--welcome screen and link errors-->
+  <string name="welcome_tab_easy">Rahisi</string>
+  <string name="welcome_tab_advanced">Ya juu</string>
+  <string name="welcome_quick_start_title">Anza haraka</string>
+  <string name="welcome_quick_start_message">Pakua Biblia, kamusi na marejeleo mtambuka yanayopendekezwa ili kuanza.</string>
+  <string name="welcome_quick_start_button">Pakua na uanze</string>
+  <string name="welcome_redownload_hint">Hati za awali zimepatikana</string>
+  <string name="welcome_redownload_hint_action">Pakua tena</string>
+  <string name="error_opening_link">Imeshindwa kufungua kiungo. Hakuna programu iliyopatikana kushughulikia: %s</string>
 </resources>

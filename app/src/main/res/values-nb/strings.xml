@@ -2364,6 +2364,7 @@ Courtesy of Wholesome Words, http://www.wholesomewords.org/, permission granted
   <string name="sync_too_old_lead">Denne appen er for gammel til å synkronisere %s.</string>
   <string name="sync_patch_gap">Synkroniseringen av %s er satt på pause: endringer fra en annen enhet mangler på serveren. Innkommende endringer fra alle enhetene dine er satt på pause til de manglende endringene kommer eller du hopper over dem; endringene dine på denne enheten lastes fortsatt opp. Åpne synkroniseringsinnstillingene for å hoppe over dem.</string>
   <string name="sync_upload_refused_report">Endringene dine i %s kunne ikke lastes opp i flere synkroniseringer på rad: serveren avviser den nye filen. Endringer fra de andre enhetene dine kommer fortsatt. Rapporter dette problemet til utviklerne.</string>
+  <string name="sync_join_waits">Synkroniseringen av %s venter: dataene i skyen mangler eller er ikke komplette (en annen enhet kan fortsatt kopiere sine data til skyen). Ingenting er endret på denne enheten. Åpne synkroniseringsinnstillingene for å bestemme hva du vil gjøre.</string>
   <string name="sync_merge_patch_gap">%s kunne ikke slås sammen: endringer fra en annen enhet mangler på serveren. Denne enhetens data er uendret og synkroniseringen er av. Slå på synkroniseringen igjen for å slå sammen uten de manglende endringene, eller kopier heller skyens data, som erstatter denne enhetens egne data.</string>
   <string name="sync_merge_skip_gap_lead">Hoppe over de manglende endringene og slå sammen %s?</string>
   <string name="sync_merge_skip_gap_detail">Endringer fra en annen enhet mangler på serveren. Hoppede over endringer kommer aldri til denne enheten, og senere endringer som avhenger av dem kan bli forkastet. Hvis du avbryter, forblir denne enhetens data uendret og synkroniseringen er av; du kan fortsatt kopiere skyens data i stedet, som erstatter denne enhetens egne data.</string>
@@ -2419,4 +2420,13 @@ Courtesy of Wholesome Words, http://www.wholesomewords.org/, permission granted
   <string name="new_sync_targets_lead">Flere av dataene dine kan nå synkroniseres</string>
   <string name="new_sync_targets_detail">Mine dokumenter, KI-innstillinger og leseframdrift kan også synkroniseres. Slå dem på i innstillingene for enhetssynkronisering.</string>
   <!--end dialog copy: B3b-->
+  <!--welcome screen and link errors-->
+  <string name="welcome_tab_easy">Enkel</string>
+  <string name="welcome_tab_advanced">Avansert</string>
+  <string name="welcome_quick_start_title">Hurtigstart</string>
+  <string name="welcome_quick_start_message">Last ned anbefalte bibler, ordbøker og kryssreferanser for å komme i gang.</string>
+  <string name="welcome_quick_start_button">Last ned og start</string>
+  <string name="welcome_redownload_hint">Tidligere dokumenter funnet</string>
+  <string name="welcome_redownload_hint_action">Last ned på nytt</string>
+  <string name="error_opening_link">Kan ikke åpne lenken. Fant ingen app som kan håndtere: %s</string>
 </resources>

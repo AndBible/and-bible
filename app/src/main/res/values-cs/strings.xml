@@ -2469,6 +2469,7 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <string name="sync_too_old_lead">Tato aplikace je příliš stará na synchronizaci: %s.</string>
   <string name="sync_patch_gap">Synchronizace %s je pozastavena: na serveru chybí změny z jiného zařízení. Příchozí změny ze všech vašich zařízení jsou pozastaveny, dokud chybějící změny nedorazí nebo je nepřeskočíte; změny z tohoto zařízení se nadále nahrávají. Chcete-li je přeskočit, otevřete nastavení synchronizace.</string>
   <string name="sync_upload_refused_report">Vaše změny v %s se nepodařilo nahrát při několika synchronizacích po sobě: server nový soubor odmítá. Změny z vašich ostatních zařízení stále přicházejí. Nahlaste prosím tento problém vývojářům.</string>
+  <string name="sync_join_waits">Synchronizace %s čeká: její data v cloudu chybí nebo jsou neúplná (jiné zařízení je možná stále kopíruje do cloudu). Na tomto zařízení se nic nezměnilo. Chcete-li se rozhodnout, co dál, otevřete nastavení synchronizace.</string>
   <string name="sync_merge_patch_gap">%s se nepodařilo sloučit: na serveru chybí změny z jiného zařízení. Data tohoto zařízení zůstala beze změny a jeho synchronizace je vypnutá. Zapněte jeho synchronizaci znovu, aby se sloučilo bez chybějících změn, nebo místo toho zkopírujte data z cloudu, čímž se data tohoto zařízení nahradí.</string>
   <string name="sync_merge_skip_gap_lead">Přeskočit chybějící změny a sloučit %s?</string>
   <string name="sync_merge_skip_gap_detail">Na serveru chybí změny z jiného zařízení. Přeskočené změny na toto zařízení nikdy nedorazí a pozdější změny, které na nich závisejí, mohou být zahozeny. Pokud akci zrušíte, data tohoto zařízení zůstanou beze změny a jeho synchronizace zůstane vypnutá; stále můžete místo toho zkopírovat data z cloudu, čímž se data tohoto zařízení nahradí.</string>
@@ -2532,4 +2533,13 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <string name="new_sync_targets_lead">Nyní lze synchronizovat více vašich dat</string>
   <string name="new_sync_targets_detail">Synchronizovat lze i Moje dokumenty, nastavení ai a postup čtení. Zapněte je v nastavení synchronizace zařízení.</string>
   <!--end dialog copy: B3b-->
+  <!--welcome screen and link errors-->
+  <string name="welcome_tab_easy">Snadné</string>
+  <string name="welcome_tab_advanced">Pokročilé</string>
+  <string name="welcome_quick_start_title">Rychlý start</string>
+  <string name="welcome_quick_start_message">Stáhněte si doporučené Bible, slovníky a křížové odkazy pro začátek.</string>
+  <string name="welcome_quick_start_button">Stáhnout a začít</string>
+  <string name="welcome_redownload_hint">Nalezeny dřívější dokumenty</string>
+  <string name="welcome_redownload_hint_action">Stáhnout znovu</string>
+  <string name="error_opening_link">Odkaz nelze otevřít. Nebyla nalezena aplikace, která by zvládla: %s</string>
 </resources>

@@ -279,7 +279,7 @@
   <string name="prefs_interface_locale_summary">Felhasználói felület nyelvének kiválasztása</string>
   <string name="reset_fontsize">Alapállapotba visszaállítás</string>
   <string name="prefs_request_sdcard_permission_title">Kézzel telepített dokumentumok találhatóak</string>
-  <string name="prefs_request_sdcard_permission_summary">Kézzel telepített dokumentumok hasznälatának engedélyezése a belső tároló jsword/sword könyvtárából</string>
+  <string name="prefs_request_sdcard_permission_summary">Kézzel telepített dokumentumok használatának engedélyezése a belső tároló jsword/sword könyvtárából</string>
   <string name="prefs_expand_footnotes_title">Beillesztett kereszthivatkozások</string>
   <string name="prefs_expand_footnotes_summary">A kereszthivatkozásokat a szöveggel együtt jelennek meg, nem felugró ablakban</string>
   <string name="all_text_options_window_menutitle">Minden szövegbeállítás</string>
@@ -2413,6 +2413,7 @@ jelentse be az észlelt problémát</string>
   <string name="sync_too_old_lead">Ez az alkalmazás túl régi a(z) %s szinkronizálásához.</string>
   <string name="sync_patch_gap">A(z) %s szinkronizálása szünetel: a kiszolgálón hiányoznak egy másik eszköz módosításai. Az összes eszközöd beérkező módosításai szünetelnek, amíg a hiányzó módosítások meg nem érkeznek, vagy ki nem hagyod őket; az ezen az eszközön végzett módosítások továbbra is feltöltődnek. A kihagyáshoz nyisd meg a szinkronizálási beállításokat.</string>
   <string name="sync_upload_refused_report">A(z) %s módosításaidat több szinkronizálás után sem sikerült feltölteni: a kiszolgáló elutasítja az új fájlt. A többi eszközöd módosításai továbbra is megérkeznek. Kérjük, jelezd a problémát a fejlesztőknek.</string>
+  <string name="sync_join_waits">A(z) %s szinkronizálása várakozik: a felhőben lévő adatai hiányoznak vagy hiányosak (lehet, hogy egy másik eszköz még másolja az adatait a felhőbe). Ezen az eszközön semmi sem változott. A teendő eldöntéséhez nyissa meg a szinkronizálási beállításokat.</string>
   <string name="sync_merge_patch_gap">A(z) %s nem egyesíthető: a kiszolgálón hiányoznak egy másik eszköz módosításai. Ennek az eszköznek az adatai változatlanok, a szinkronizálása ki van kapcsolva. Kapcsold be újra a szinkronizálását, hogy a hiányzó módosítások nélkül egyesíthess, vagy másold inkább a felhő adatait, ami felülírja az eszköz saját adatait.</string>
   <string name="sync_merge_skip_gap_lead">Kihagyod a hiányzó módosításokat, és egyesíted: %s?</string>
   <string name="sync_merge_skip_gap_detail">A kiszolgálón hiányoznak egy másik eszköz módosításai. A kihagyott módosítások soha nem érkeznek meg erre az eszközre, és a rájuk épülő későbbi módosítások elveszhetnek. Ha megszakítod, az eszköz adatai változatlanok maradnak, a szinkronizálása pedig kikapcsolva; továbbra is másolhatod inkább a felhő adatait, ami felülírja az eszköz saját adatait.</string>
@@ -2468,4 +2469,13 @@ jelentse be az észlelt problémát</string>
   <string name="new_sync_targets_lead">Több adata is szinkronizálható mostantól</string>
   <string name="new_sync_targets_detail">A saját dokumentumok, az ai-beállítások és az olvasási haladás is szinkronizálható. Kapcsolja be őket az Eszközszinkronizálás beállításaiban.</string>
   <!--end dialog copy: B3b-->
+  <!--welcome screen and link errors-->
+  <string name="welcome_tab_easy">Egyszerű</string>
+  <string name="welcome_tab_advanced">Haladó</string>
+  <string name="welcome_quick_start_title">Gyors kezdés</string>
+  <string name="welcome_quick_start_message">Töltse le az ajánlott Bibliákat, szótárakat és kereszthivatkozásokat a kezdéshez.</string>
+  <string name="welcome_quick_start_button">Letöltés és indítás</string>
+  <string name="welcome_redownload_hint">Korábbi dokumentumok találhatók</string>
+  <string name="welcome_redownload_hint_action">Letöltés újra</string>
+  <string name="error_opening_link">A hivatkozás nem nyitható meg. Nem található alkalmazás, amely kezelni tudná: %s</string>
 </resources>

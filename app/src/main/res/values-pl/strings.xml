@@ -2395,6 +2395,7 @@ Nie wyświetlaj tego ponownie</string>
   <string name="sync_too_old_lead">Ta aplikacja jest zbyt stara, aby synchronizować dane: %s.</string>
   <string name="sync_patch_gap">Synchronizacja %s jest wstrzymana: na serwerze brakuje zmian z innego urządzenia. Zmiany przychodzące ze wszystkich Twoich urządzeń są wstrzymane do czasu nadejścia brakujących zmian lub ich pominięcia; Twoje zmiany na tym urządzeniu są nadal przesyłane. Aby je pominąć, otwórz ustawienia synchronizacji.</string>
   <string name="sync_upload_refused_report">Nie udało się przesłać Twoich zmian w %s podczas kilku kolejnych synchronizacji: serwer odrzuca nowy plik. Zmiany z Twoich pozostałych urządzeń nadal docierają. Zgłoś ten problem twórcom aplikacji.</string>
+  <string name="sync_join_waits">Synchronizacja „%s” oczekuje: jej dane w chmurze są niedostępne lub niekompletne (inne urządzenie może jeszcze kopiować swoje dane do chmury). Nic na tym urządzeniu nie zostało zmienione. Aby zdecydować, co zrobić, otwórz ustawienia synchronizacji.</string>
   <string name="sync_merge_patch_gap">Nie udało się scalić %s: na serwerze brakuje zmian z innego urządzenia. Dane tego urządzenia pozostały bez zmian, a jego synchronizacja jest wyłączona. Włącz ją ponownie, aby scalić bez brakujących zmian, albo skopiuj zamiast tego dane z chmury, co zastąpi dane tego urządzenia.</string>
   <string name="sync_merge_skip_gap_lead">Pominąć brakujące zmiany i scalić %s?</string>
   <string name="sync_merge_skip_gap_detail">Na serwerze brakuje zmian z innego urządzenia. Pominięte zmiany nigdy nie dotrą na to urządzenie, a późniejsze zmiany, które od nich zależą, mogą zostać odrzucone. Jeśli anulujesz, dane tego urządzenia pozostaną bez zmian, a jego synchronizacja będzie wyłączona; nadal możesz zamiast tego skopiować dane z chmury, co zastąpi dane tego urządzenia.</string>
@@ -2458,4 +2459,13 @@ Nie wyświetlaj tego ponownie</string>
   <string name="new_sync_targets_lead">Więcej Twoich danych można teraz synchronizować</string>
   <string name="new_sync_targets_detail">Moje dokumenty, ustawienia ai i postęp czytania też można synchronizować. Włącz to w ustawieniach synchronizacji urządzeń.</string>
   <!--end dialog copy: B3b-->
+  <!--welcome screen and link errors-->
+  <string name="welcome_tab_easy">Łatwy</string>
+  <string name="welcome_tab_advanced">Zaawansowany</string>
+  <string name="welcome_quick_start_title">Szybki start</string>
+  <string name="welcome_quick_start_message">Pobierz polecane Biblie, słowniki i odnośniki, aby zacząć.</string>
+  <string name="welcome_quick_start_button">Pobierz i zacznij</string>
+  <string name="welcome_redownload_hint">Znaleziono poprzednie dokumenty</string>
+  <string name="welcome_redownload_hint_action">Pobierz ponownie</string>
+  <string name="error_opening_link">Nie można otworzyć linku. Nie znaleziono aplikacji obsługującej: %s</string>
 </resources>

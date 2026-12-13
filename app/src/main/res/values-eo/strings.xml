@@ -2381,6 +2381,7 @@ Ne montri tion ĉi denove</string>
   <string name="sync_too_old_lead">Ĉi tiu aplikaĵo estas tro malnova por sinkronigi %s.</string>
   <string name="sync_patch_gap">Samtempigo de %s estas paŭzigita: ŝanĝoj de alia aparato mankas en la servilo. Envenantaj ŝanĝoj de ĉiuj viaj aparatoj estas paŭzigitaj ĝis alvenos la mankantaj ŝanĝoj aŭ vi preterlasos ilin; viaj ŝanĝoj en tiu ĉi aparato ankoraŭ estas alŝutataj. Por preterlasi ilin, malfermu la agordojn pri samtempigo.</string>
   <string name="sync_upload_refused_report">Viaj ŝanĝoj en %s ne povis esti alŝutitaj dum pluraj samtempigoj sinsekve: la servilo rifuzas la novan dosieron. Ŝanĝoj de viaj aliaj aparatoj ankoraŭ alvenas. Bonvolu raporti tiun problemon al la programistoj.</string>
+  <string name="sync_join_waits">Sinkronigo de %s atendas: ĝiaj datumoj en la nubo mankas aŭ estas nekompletaj (alia aparato eble ankoraŭ kopias siajn datumojn al la nubo). Nenio sur ĉi tiu aparato ŝanĝiĝis. Por decidi kion fari, malfermu la sinkronigajn agordojn.</string>
   <string name="sync_merge_patch_gap">%s ne povis esti kunfandita: ŝanĝoj de alia aparato mankas en la servilo. La datumoj de tiu ĉi aparato ne ŝanĝiĝis kaj ĝia samtempigo estas malŝaltita. Ŝaltu ĝian samtempigon denove por kunfandi sen la mankantaj ŝanĝoj, aŭ kopiu anstataŭe la datumojn de la nubo, kio anstataŭigas la proprajn datumojn de tiu ĉi aparato.</string>
   <string name="sync_merge_skip_gap_lead">Ĉu preterlasi la mankantajn ŝanĝojn kaj kunfandi %s?</string>
   <string name="sync_merge_skip_gap_detail">Ŝanĝoj de alia aparato mankas en la servilo. Preterlasitaj ŝanĝoj neniam alvenas en tiu ĉi aparato, kaj postaj ŝanĝoj, kiuj dependas de ili, povas esti forĵetitaj. Se vi nuligas, la datumoj de tiu ĉi aparato restas neŝanĝitaj kaj ĝia samtempigo restas malŝaltita; vi ankoraŭ povas kopii anstataŭe la datumojn de la nubo, kio anstataŭigas la proprajn datumojn de tiu ĉi aparato.</string>
@@ -2436,4 +2437,13 @@ Ne montri tion ĉi denove</string>
   <string name="new_sync_targets_lead">Pli da viaj datumoj nun povas sinkroniĝi</string>
   <string name="new_sync_targets_detail">Miaj dokumentoj, AI-agordoj kaj legprogreso ankaŭ povas sinkroniĝi. Ŝaltu ilin en la agordoj de Aparata sinkronigo.</string>
   <!--end dialog copy: B3b-->
+  <!--welcome screen and link errors-->
+  <string name="welcome_tab_easy">Facila</string>
+  <string name="welcome_tab_advanced">Altnivela</string>
+  <string name="welcome_quick_start_title">Rapida komenco</string>
+  <string name="welcome_quick_start_message">Elŝutu rekomendatajn Biblioj, vortarojn kaj kruc-referencojn por komenci.</string>
+  <string name="welcome_quick_start_button">Elŝuti kaj komenci</string>
+  <string name="welcome_redownload_hint">Trovitaj antaŭaj dokumentoj</string>
+  <string name="welcome_redownload_hint_action">Reelŝuti</string>
+  <string name="error_opening_link">Ne eblas malfermi la ligilon. Neniu aplikaĵo trovita por trakti: %s</string>
 </resources>

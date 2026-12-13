@@ -2680,4 +2680,13 @@
     <string name="new_sync_targets_lead">More of your data can now sync</string>
     <string name="new_sync_targets_detail">My Documents, AI settings and reading progress can sync too. Turn them on in the Device synchronization settings.</string>
     <!-- end dialog copy: B3b -->
+    <!-- welcome screen and link errors -->
+    <string name="welcome_tab_easy">Easy</string>
+    <string name="welcome_tab_advanced">Advanced</string>
+    <string name="welcome_quick_start_title">Quick start</string>
+    <string name="welcome_quick_start_message">Download recommended Bibles, dictionaries and cross-references for getting started.</string>
+    <string name="welcome_quick_start_button">Download and start</string>
+    <string name="welcome_redownload_hint">Previous documents found</string>
+    <string name="welcome_redownload_hint_action">Redownload</string>
+    <string name="error_opening_link">Unable to open link. No app found to handle: %s</string>
 </resources>

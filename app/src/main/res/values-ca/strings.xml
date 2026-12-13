@@ -2339,6 +2339,7 @@
   <string name="sync_too_old_lead">Aquesta aplicació és massa antiga per sincronitzar %s.</string>
   <string name="sync_patch_gap">La sincronització de %s està en pausa: falten al servidor canvis d\'un altre dispositiu. Els canvis entrants de tots els teus dispositius estan en pausa fins que arribin els canvis que falten o els ometis; els canvis d\'aquest dispositiu continuen pujant-se. Per ometre\'ls, obre la configuració de sincronització.</string>
   <string name="sync_upload_refused_report">Els teus canvis a %s no s\'han pogut pujar en diverses sincronitzacions seguides: el servidor rebutja el fitxer nou. Els canvis dels altres dispositius continuen arribant. Informa d\'aquest problema als desenvolupadors.</string>
+  <string name="sync_join_waits">La sincronització de %s està en espera: les seves dades al núvol falten o estan incompletes (potser un altre dispositiu encara hi està copiant les seves dades). No s\'ha canviat res en aquest dispositiu. Per decidir què fer, obre la configuració de sincronització.</string>
   <string name="sync_merge_patch_gap">No s\'ha pogut fusionar %s: falten al servidor canvis d\'un altre dispositiu. Les dades d\'aquest dispositiu no han canviat i la seva sincronització està desactivada. Torna a activar-la per fusionar sense els canvis que falten, o copia les dades del núvol, cosa que substitueix les dades pròpies d\'aquest dispositiu.</string>
   <string name="sync_merge_skip_gap_lead">Vols ometre els canvis que falten i fusionar %s?</string>
   <string name="sync_merge_skip_gap_detail">Falten al servidor canvis d\'un altre dispositiu. Els canvis omesos no arriben mai a aquest dispositiu, i els canvis posteriors que en depenguin es poden descartar. Si cancel·les, les dades d\'aquest dispositiu no canvien i la seva sincronització queda desactivada; encara pots copiar les dades del núvol, cosa que substitueix les dades pròpies d\'aquest dispositiu.</string>
@@ -2398,4 +2399,13 @@
   <string name="new_sync_targets_lead">Ara es poden sincronitzar més dades teves</string>
   <string name="new_sync_targets_detail">Els meus documents, la configuració de la IA i el progrés de lectura també es poden sincronitzar. Activa-ho a la configuració de sincronització del dispositiu.</string>
   <!--end dialog copy: B3b-->
+  <!--welcome screen and link errors-->
+  <string name="welcome_tab_easy">Fàcil</string>
+  <string name="welcome_tab_advanced">Avançat</string>
+  <string name="welcome_quick_start_title">Inici ràpid</string>
+  <string name="welcome_quick_start_message">Baixa les Bíblies, els diccionaris i les referències creuades recomanats per començar.</string>
+  <string name="welcome_quick_start_button">Baixa i comença</string>
+  <string name="welcome_redownload_hint">S\'han trobat documents anteriors</string>
+  <string name="welcome_redownload_hint_action">Torna a baixar</string>
+  <string name="error_opening_link">No es pot obrir l\'enllaç. No s\'ha trobat cap aplicació per gestionar: %s</string>
 </resources>

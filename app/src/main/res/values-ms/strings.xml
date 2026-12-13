@@ -2317,6 +2317,7 @@
   <string name="sync_too_old_lead">Aplikasi ini terlalu lama untuk menyegerakkan %s.</string>
   <string name="sync_patch_gap">Penyegerakan %s dijeda: perubahan daripada peranti lain tiada di pelayan. Perubahan masuk daripada semua peranti anda dijeda sehingga perubahan yang tiada itu tiba atau anda melangkaunya; perubahan anda pada peranti ini masih dimuat naik. Untuk melangkaunya, buka tetapan penyegerakan.</string>
   <string name="sync_upload_refused_report">Perubahan anda pada %s tidak dapat dimuat naik dalam beberapa penyegerakan berturut-turut: pelayan menolak fail baharu itu. Perubahan daripada peranti anda yang lain masih tiba. Sila laporkan masalah ini kepada pembangun.</string>
+  <string name="sync_join_waits">Penyegerakan %s sedang menunggu: datanya dalam awan tiada atau tidak lengkap (peranti lain mungkin masih menyalin datanya ke awan). Tiada apa-apa yang berubah pada peranti ini. Untuk membuat keputusan, buka tetapan penyegerakan.</string>
   <string name="sync_merge_patch_gap">%s tidak dapat digabungkan: perubahan daripada peranti lain tiada di pelayan. Data peranti ini tidak berubah dan penyegerakannya dimatikan. Hidupkan semula penyegerakannya untuk menggabungkan tanpa perubahan yang tiada, atau salin data awan sebaliknya, yang menggantikan data sendiri peranti ini.</string>
   <string name="sync_merge_skip_gap_lead">Langkau perubahan yang tiada dan gabungkan %s?</string>
   <string name="sync_merge_skip_gap_detail">Perubahan daripada peranti lain tiada di pelayan. Perubahan yang dilangkau tidak akan tiba di peranti ini, dan perubahan kemudian yang bergantung padanya mungkin digugurkan. Jika anda membatalkan, data peranti ini kekal tidak berubah dan penyegerakannya dimatikan; anda masih boleh menyalin data awan sebaliknya, yang menggantikan data sendiri peranti ini.</string>
@@ -2368,4 +2369,13 @@
   <string name="new_sync_targets_lead">Lebih banyak data anda kini boleh disegerakkan</string>
   <string name="new_sync_targets_detail">Dokumen Saya, tetapan AI dan kemajuan bacaan juga boleh disegerakkan. Hidupkannya dalam tetapan Penyegerakan peranti.</string>
   <!--end dialog copy: B3b-->
+  <!--welcome screen and link errors-->
+  <string name="welcome_tab_easy">Mudah</string>
+  <string name="welcome_tab_advanced">Lanjutan</string>
+  <string name="welcome_quick_start_title">Mula pantas</string>
+  <string name="welcome_quick_start_message">Muat turun Alkitab, kamus dan rujukan silang yang disyorkan untuk bermula.</string>
+  <string name="welcome_quick_start_button">Muat turun dan mula</string>
+  <string name="welcome_redownload_hint">Dokumen terdahulu ditemui</string>
+  <string name="welcome_redownload_hint_action">Muat turun semula</string>
+  <string name="error_opening_link">Tidak dapat membuka pautan. Tiada apl ditemui untuk mengendalikan: %s</string>
 </resources>

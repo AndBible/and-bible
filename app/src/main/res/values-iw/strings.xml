@@ -2400,6 +2400,7 @@
   <string name="sync_too_old_lead">היישום ישן מדי לסנכרון %s.</string>
   <string name="sync_patch_gap">הסנכרון של %s מושהה: חסרים בשרת שינויים ממכשיר אחר. שינויים נכנסים מכל המכשירים שלך מושהים עד שהשינויים החסרים יגיעו או שתדלג עליהם; השינויים שלך במכשיר זה עדיין מועלים. כדי לדלג עליהם, פתח את הגדרות הסנכרון.</string>
   <string name="sync_upload_refused_report">לא ניתן היה להעלות את השינויים שלך ב-%s במספר סנכרונים ברצף: השרת מסרב לקובץ החדש. שינויים מהמכשירים האחרים שלך עדיין מגיעים. נא דווח על בעיה זו למפתחים.</string>
+  <string name="sync_join_waits">הסנכרון של %s ממתין: הנתונים שלו בענן חסרים או לא שלמים (ייתכן שמכשיר אחר עדיין מעתיק את הנתונים שלו לענן). דבר לא השתנה במכשיר הזה. כדי להחליט מה לעשות, פתחו את הגדרות הסנכרון.</string>
   <string name="sync_merge_patch_gap">לא ניתן היה למזג את %s: חסרים בשרת שינויים ממכשיר אחר. הנתונים במכשיר זה לא שונו והסנכרון שלו כבוי. הפעל את הסנכרון שלו שוב כדי למזג בלי השינויים החסרים, או העתק במקום זאת את נתוני הענן, מה שמחליף את הנתונים של מכשיר זה.</string>
   <string name="sync_merge_skip_gap_lead">לדלג על השינויים החסרים ולמזג את %s?</string>
   <string name="sync_merge_skip_gap_detail">חסרים בשרת שינויים ממכשיר אחר. שינויים שדולגו לעולם לא יגיעו למכשיר זה, ושינויים מאוחרים יותר שתלויים בהם עלולים להימחק. אם תבטל, הנתונים במכשיר זה יישארו ללא שינוי והסנכרון שלו יהיה כבוי; עדיין אפשר להעתיק במקום זאת את נתוני הענן, מה שמחליף את הנתונים של מכשיר זה.</string>
@@ -2463,4 +2464,13 @@
   <string name="new_sync_targets_lead">ניתן כעת לסנכרן עוד מהנתונים שלך</string>
   <string name="new_sync_targets_detail">גם המסמכים שלי, הגדרות הבינה המלאכותית והתקדמות הקריאה יכולים להסתנכרן. הפעל אותם בהגדרות סנכרון המכשירים.</string>
   <!--end dialog copy: B3b-->
+  <!--welcome screen and link errors-->
+  <string name="welcome_tab_easy">קל</string>
+  <string name="welcome_tab_advanced">מתקדם</string>
+  <string name="welcome_quick_start_title">התחלה מהירה</string>
+  <string name="welcome_quick_start_message">הורדת תנ&quot;ך, מילונים והפניות צולבות מומלצים כדי להתחיל.</string>
+  <string name="welcome_quick_start_button">הורדה והתחלה</string>
+  <string name="welcome_redownload_hint">נמצאו מסמכים קודמים</string>
+  <string name="welcome_redownload_hint_action">הורדה מחדש</string>
+  <string name="error_opening_link">לא ניתן לפתוח את הקישור. לא נמצאה אפליקציה שיכולה לטפל ב: %s</string>
 </resources>

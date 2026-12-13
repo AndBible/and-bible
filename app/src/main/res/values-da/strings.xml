@@ -989,14 +989,14 @@
   <string name="format_epub">EPUB-dokumenter (*.epub)</string>
   <string name="format_ttf">TTF-skrifttyper (*.ttf)</string>
   <string name="format_csv_prompts">AI-prompt-tilføjelser (*.csv)</string>
-  <string name="format_studypads">Studieblokkе fra AndBible-databaser (*.abdb)</string>
+  <string name="format_studypads">Studieblokke fra AndBible-databaser (*.abdb)</string>
   <!--Uncategorized-->
   <string name="close">Luk</string>
   <string name="reading_toolbar_options">Flere muligheder</string>
   <string name="something_with_parenthesis">%1$s (%2$s)</string>
   <string name="strongs_mode_title">Vælg Strongs-tilstand</string>
   <string name="download_dialog_message">Følgende bøger kunne ikke hentes:</string>
-  <string name="journal_description">Brugerredigerbare studieblokkе med brugerdefineret tekst og bogmærker</string>
+  <string name="journal_description">Brugerredigerbare studieblokke med brugerdefineret tekst og bogmærker</string>
   <string name="my_notes_description">Brugerredigerbare noter knyttet til bogmærker</string>
   <string name="my_notes_abbreviation">Mine noter</string>
   <string name="studypad">Studieblok</string>
@@ -1278,7 +1278,7 @@
   <string name="ai_settings_sync_title">AI-indstillinger</string>
   <string name="ai_settings_sync_contents">AI-prompter og udbyderkonfigurationer</string>
   <string name="progress_sync_title">Læsefremskridt</string>
-  <string name="progress_sync_contents">Memorerede vers og kapitelläseregistreringer</string>
+  <string name="progress_sync_contents">Memorerede vers og registreringer af læste kapitler</string>
   <!--Reading Progress Activity-->
   <string name="reading_progress_title">Læse-/memoreringsfremdrift</string>
   <string name="reading_progress_chapters_read">kapitler læst</string>
@@ -1776,7 +1776,7 @@
   <string name="tool_log_commentary_count">%d kommentarer</string>
   <string name="tool_log_label_count">%d etiketter</string>
   <string name="tool_log_document_count">%d dokumenter</string>
-  <string name="tool_log_study_pad_count">%d studieblokkе</string>
+  <string name="tool_log_study_pad_count">%d studieblokke</string>
   <string name="tool_log_search_results">%1$d/%2$d resultater</string>
   <string name="tool_log_bookmark_count">%d bogmærker</string>
   <string name="tool_log_my_document_count">%d dokumenter</string>
@@ -1807,7 +1807,7 @@
   <string name="tool_category_bible_search">Bibel &amp; Søgning</string>
   <string name="tool_category_bookmarks">Bogmærker</string>
   <string name="tool_category_labels">Etiketter</string>
-  <string name="tool_category_study_pads">Studieblokkе</string>
+  <string name="tool_category_study_pads">Studieblokke</string>
   <string name="tool_category_my_documents">Mine dokumenter</string>
   <string name="tool_category_general_books">Generelle bøger</string>
   <string name="tool_category_windows">Vinduer</string>
@@ -2328,6 +2328,7 @@
   <string name="sync_too_old_lead">Denne app er for gammel til at synkronisere %s.</string>
   <string name="sync_patch_gap">Synkroniseringen af %s er sat på pause: ændringer fra en anden enhed mangler på serveren. Indgående ændringer fra alle dine enheder er sat på pause, indtil de manglende ændringer ankommer, eller du springer dem over; dine ændringer på denne enhed bliver stadig uploadet. Åbn synkroniseringsindstillingerne for at springe dem over.</string>
   <string name="sync_upload_refused_report">Dine ændringer i %s kunne ikke uploades ved flere synkroniseringer i træk: serveren afviser den nye fil. Ændringer fra dine andre enheder ankommer stadig. Rapportér venligst dette problem til udviklerne.</string>
+  <string name="sync_join_waits">Synkroniseringen af %s venter: dens data i skyen mangler eller er ikke komplette (en anden enhed er måske stadig i gang med at kopiere sine data til skyen). Intet på denne enhed er ændret. Åbn synkroniseringsindstillingerne for at beslutte, hvad du vil gøre.</string>
   <string name="sync_merge_patch_gap">%s kunne ikke flettes: ændringer fra en anden enhed mangler på serveren. Denne enheds data er uændrede, og dens synkronisering er slået fra. Slå dens synkronisering til igen for at flette uden de manglende ændringer, eller kopiér i stedet skyens data, hvilket erstatter denne enheds egne data.</string>
   <string name="sync_merge_skip_gap_lead">Spring de manglende ændringer over og flet %s?</string>
   <string name="sync_merge_skip_gap_detail">Ændringer fra en anden enhed mangler på serveren. Oversprungne ændringer ankommer aldrig til denne enhed, og senere ændringer, der afhænger af dem, kan blive droppet. Hvis du annullerer, forbliver denne enheds data uændrede, og dens synkronisering er slået fra; du kan stadig kopiere skyens data i stedet, hvilket erstatter denne enheds egne data.</string>
@@ -2383,4 +2384,13 @@
   <string name="new_sync_targets_lead">Flere af dine data kan nu synkroniseres</string>
   <string name="new_sync_targets_detail">Mine dokumenter, AI-indstillinger og læsefremskridt kan også synkroniseres. Slå dem til i indstillingerne for enhedssynkronisering.</string>
   <!--end dialog copy: B3b-->
+  <!--welcome screen and link errors-->
+  <string name="welcome_tab_easy">Nem</string>
+  <string name="welcome_tab_advanced">Avanceret</string>
+  <string name="welcome_quick_start_title">Hurtig start</string>
+  <string name="welcome_quick_start_message">Download anbefalede bibler, ordbøger og krydshenvisninger for at komme i gang.</string>
+  <string name="welcome_quick_start_button">Download og start</string>
+  <string name="welcome_redownload_hint">Tidligere dokumenter fundet</string>
+  <string name="welcome_redownload_hint_action">Download igen</string>
+  <string name="error_opening_link">Linket kan ikke åbnes. Der blev ikke fundet nogen app, der kan håndtere: %s</string>
 </resources>

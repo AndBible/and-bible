@@ -2458,6 +2458,7 @@ informe los problemas a los mantenedores de texto
   <string name="sync_too_old_lead">Esta aplicación es demasiado antigua para sincronizar %s.</string>
   <string name="sync_patch_gap">La sincronización de %s está en pausa: faltan en el servidor cambios de otro dispositivo. Los cambios entrantes de todos tus dispositivos están en pausa hasta que lleguen los cambios que faltan o los omitas; los cambios de este dispositivo se siguen subiendo. Para omitirlos, abre los ajustes de sincronización.</string>
   <string name="sync_upload_refused_report">No se pudieron subir tus cambios en %s durante varias sincronizaciones seguidas: el servidor rechaza el archivo nuevo. Los cambios de tus otros dispositivos siguen llegando. Informa de este problema a los desarrolladores.</string>
+  <string name="sync_join_waits">La sincronización de %s está en espera: sus datos en la nube faltan o están incompletos (puede que otro dispositivo aún esté copiando sus datos a la nube). No se ha cambiado nada en este dispositivo. Para decidir qué hacer, abre los ajustes de sincronización.</string>
   <string name="sync_merge_patch_gap">No se pudo fusionar %s: faltan en el servidor cambios de otro dispositivo. Los datos de este dispositivo no han cambiado y su sincronización está desactivada. Vuelve a activar su sincronización para fusionar sin los cambios que faltan, o copia en su lugar los datos de la nube, lo que reemplaza los datos propios de este dispositivo.</string>
   <string name="sync_merge_skip_gap_lead">¿Omitir los cambios que faltan y fusionar %s?</string>
   <string name="sync_merge_skip_gap_detail">Faltan en el servidor cambios de otro dispositivo. Los cambios omitidos nunca llegarán a este dispositivo, y los cambios posteriores que dependan de ellos pueden descartarse. Si cancelas, los datos de este dispositivo no cambian y su sincronización sigue desactivada; aún puedes copiar en su lugar los datos de la nube, lo que reemplaza los datos propios de este dispositivo.</string>
@@ -2517,4 +2518,13 @@ informe los problemas a los mantenedores de texto
   <string name="new_sync_targets_lead">Ahora se pueden sincronizar más de tus datos</string>
   <string name="new_sync_targets_detail">Mis documentos, los ajustes de IA y el progreso de lectura también se pueden sincronizar. Actívalos en los ajustes de sincronización del dispositivo.</string>
   <!--end dialog copy: B3b-->
+  <!--welcome screen and link errors-->
+  <string name="welcome_tab_easy">Fácil</string>
+  <string name="welcome_tab_advanced">Avanzado</string>
+  <string name="welcome_quick_start_title">Inicio rápido</string>
+  <string name="welcome_quick_start_message">Descarga Biblias, diccionarios y referencias cruzadas recomendados para empezar.</string>
+  <string name="welcome_quick_start_button">Descargar y empezar</string>
+  <string name="welcome_redownload_hint">Se encontraron documentos anteriores</string>
+  <string name="welcome_redownload_hint_action">Volver a descargar</string>
+  <string name="error_opening_link">No se puede abrir el enlace. No se encontró ninguna aplicación para gestionar: %s</string>
 </resources>

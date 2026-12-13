@@ -2317,6 +2317,7 @@
   <string name="sync_too_old_lead">Ứng dụng này quá cũ để đồng bộ %s.</string>
   <string name="sync_patch_gap">Việc đồng bộ %s đã bị tạm dừng: trên máy chủ thiếu các thay đổi từ thiết bị khác. Các thay đổi đến từ tất cả thiết bị của bạn bị tạm dừng cho đến khi các thay đổi còn thiếu được gửi đến hoặc bạn bỏ qua chúng; các thay đổi của bạn trên thiết bị này vẫn được tải lên. Để bỏ qua, hãy mở cài đặt đồng bộ.</string>
   <string name="sync_upload_refused_report">Các thay đổi của bạn đối với %s không thể tải lên trong nhiều lần đồng bộ liên tiếp: máy chủ từ chối tệp mới. Các thay đổi từ thiết bị khác của bạn vẫn được nhận. Vui lòng báo cáo sự cố này cho các nhà phát triển.</string>
+  <string name="sync_join_waits">Đồng bộ %s đang chờ: dữ liệu của nó trên đám mây bị thiếu hoặc chưa đầy đủ (có thể một thiết bị khác vẫn đang sao chép dữ liệu lên đám mây). Không có gì trên thiết bị này bị thay đổi. Để quyết định cách xử lý, hãy mở cài đặt đồng bộ.</string>
   <string name="sync_merge_patch_gap">Không thể hợp nhất %s: trên máy chủ thiếu các thay đổi từ thiết bị khác. Dữ liệu của thiết bị này không thay đổi và tính năng đồng bộ của nó đang tắt. Hãy bật lại đồng bộ để hợp nhất mà không có các thay đổi còn thiếu, hoặc thay vào đó sao chép dữ liệu từ đám mây, việc này sẽ thay thế dữ liệu riêng của thiết bị này.</string>
   <string name="sync_merge_skip_gap_lead">Bỏ qua các thay đổi còn thiếu và hợp nhất %s?</string>
   <string name="sync_merge_skip_gap_detail">Trên máy chủ thiếu các thay đổi từ thiết bị khác. Các thay đổi bị bỏ qua sẽ không bao giờ đến thiết bị này, và các thay đổi sau đó phụ thuộc vào chúng có thể bị loại bỏ. Nếu bạn hủy, dữ liệu của thiết bị này sẽ không thay đổi và tính năng đồng bộ của nó vẫn tắt; bạn vẫn có thể sao chép dữ liệu từ đám mây thay thế, việc này sẽ thay thế dữ liệu riêng của thiết bị này.</string>
@@ -2368,4 +2369,13 @@
   <string name="new_sync_targets_lead">Nhiều dữ liệu của bạn hơn nay có thể đồng bộ</string>
   <string name="new_sync_targets_detail">Tài liệu của tôi, cài đặt AI và tiến độ đọc cũng có thể đồng bộ. Hãy bật chúng trong cài đặt Đồng bộ hóa thiết bị.</string>
   <!--end dialog copy: B3b-->
+  <!--welcome screen and link errors-->
+  <string name="welcome_tab_easy">Dễ</string>
+  <string name="welcome_tab_advanced">Nâng cao</string>
+  <string name="welcome_quick_start_title">Bắt đầu nhanh</string>
+  <string name="welcome_quick_start_message">Tải về các bản Kinh Thánh, từ điển và tham chiếu chéo được đề xuất để bắt đầu.</string>
+  <string name="welcome_quick_start_button">Tải về và bắt đầu</string>
+  <string name="welcome_redownload_hint">Đã tìm thấy các tài liệu trước đây</string>
+  <string name="welcome_redownload_hint_action">Tải lại</string>
+  <string name="error_opening_link">Không thể mở liên kết. Không tìm thấy ứng dụng nào để xử lý: %s</string>
 </resources>
