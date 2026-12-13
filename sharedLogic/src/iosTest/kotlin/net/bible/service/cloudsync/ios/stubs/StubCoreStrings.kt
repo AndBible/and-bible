@@ -220,6 +220,7 @@ internal class StubCoreStrings : CoreStrings {
     override fun syncPatchGap(contents: String): String = "syncPatchGap ${contents}"
     override fun syncUploadRefused(contents: String): String = "syncUploadRefused ${contents}"
     override fun syncMergePatchGap(contents: String): String = "syncMergePatchGap ${contents}"
+    override fun syncJoinWaits(contents: String): String = "syncJoinWaits ${contents}"
     override fun syncMergeSkipGapLead(contents: String): String = "syncMergeSkipGapLead $contents"
     override val syncMergeSkipGapDetail: String = "syncMergeSkipGapDetail"
     override val syncMergeSkipGap: String = "syncMergeSkipGap"

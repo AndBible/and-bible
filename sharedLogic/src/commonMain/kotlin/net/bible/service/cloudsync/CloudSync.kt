@@ -38,6 +38,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.updateAndGet
@@ -198,6 +202,13 @@ const val PATCH_LISTING_OVERLAP_MS = 15 * 60_000L
  * meanwhile adds to the list.
  */
 const val SUPERSEDED_DEVICE_FOLDER_KEY = "supersededDeviceFolder"
+
+/**
+ * The incident an automatic pass last told the user about when it left the category unjoined (#4075): `incomplete:` or
+ * `vanished:` and the cloud folder id. The notice ([CoreStrings.syncJoinWaits]) is shown once per value; the key is
+ * removed once the category is joined (also by a join that ran a decision), so a later incident is told again.
+ */
+const val JOIN_WAIT_NOTIFIED_KEY = "joinWaitNotified"
 
 /**
  * How long a patch of this install's own must stay missing from its folder's listing before it counts as lost (#4300),
@@ -522,19 +533,40 @@ class CloudSync(
 
     enum class InitialOperation {MERGE, FETCH_INITIAL, CREATE_NEW}
 
-    private val passAnswerWaits = atomic(0)
-    private val passAwaitsAnswerMutable = MutableStateFlow(false)
+    /** How many questions the running pass waits on; the one state the flag below is derived from (atomic updates). */
+    private val answerWaits = MutableStateFlow(0)
+
+    /** The job of the running [synchronize] (set under its lock): the pass [cancelPassAwaitingAnswer] cancels. */
+    @kotlin.concurrent.Volatile private var passJob: Job? = null
 
     /**
      * True while a pass ([synchronize]) waits on the user's answer: its join plan, or a join's follow-up question (a
      * merge's or fetch's patch gap). The desktop's window close cancels such a pass rather than waiting for it (the answer
      * will not come), so its final push still runs.
      */
-    val passAwaitsAnswer: StateFlow<Boolean> get() = passAwaitsAnswerMutable
+    val passAwaitsAnswer: Flow<Boolean> = answerWaits.map { it > 0 }.distinctUntilChanged()
+
+    /** The current value of [passAwaitsAnswer]. */
+    val isPassAwaitingAnswer: Boolean get() = answerWaits.value > 0
+
+    /**
+     * Cancels the pass that waits on the user's answer ([passAwaitsAnswer]), whoever started it (the desktop driver's
+     * timer, Settings' "Sync now"): passes never overlap, so it is the running one. A cancellation, not the dialog's
+     * Cancel: nothing is decided or turned off, and the next pass that may ask asks again. Returns false (and cancels
+     * nothing) when no pass is waiting on an answer. An answer given just before the cancel may be cut off with the pass:
+     * a fetch then looks unjoined and a merge puts the device's data back, both asked again.
+     */
+    fun cancelPassAwaitingAnswer(): Boolean {
+        if (!isPassAwaitingAnswer) return false
+        val job = passJob ?: return false
+        Log.i(TAG, "Cancelling the sync pass that waits on an answer")
+        job.cancel(CancellationException("The pass waiting on an answer was cancelled"))
+        return true
+    }
 
     private suspend fun <T> awaitingAnswer(block: suspend () -> T): T {
-        passAwaitsAnswerMutable.value = passAnswerWaits.incrementAndGet() > 0
-        try { return block() } finally { passAwaitsAnswerMutable.value = passAnswerWaits.decrementAndGet() > 0 }
+        answerWaits.update { it + 1 }
+        try { return block() } finally { answerWaits.update { it - 1 } }
     }
     private val planMutex = Mutex()
 
@@ -1013,6 +1045,9 @@ class CloudSync(
             SyncConfiguration(SYNC_DEVICE_FOLDER_NAME_KEY, stringValue = name),
             SyncConfiguration(SYNC_DEVICE_FOLDER_OWNER_KEY, stringValue = syncDeviceName),
             SyncConfiguration(SYNC_DEVICE_FOLDER_FILE_ID_KEY, stringValue = id),
+            // A new cloud's device folder: an earlier one's bookkeeping (a copied database can carry it) is not this one's.
+            SyncConfiguration(SUPERSEDED_DEVICE_FOLDER_KEY),
+            SyncConfiguration(OWN_PATCH_SUSPECTED_LOST_KEY),
         )
     }
 
@@ -1250,8 +1285,10 @@ class CloudSync(
 
     /**
      * The category's cloud folder among [candidates] (the complete ones when there are any). Two of the same name come
-     * from a race of two creates (Google Drive allows them): every device takes the oldest, whatever order the listing
-     * has, so that the devices do not split.
+     * from a race of two creates (Google Drive allows them): the oldest is taken, whatever order the listing has. That is
+     * stable only for devices that see the same complete folders: one that looks while the older folder's initial upload
+     * is still running prefers the newer complete one, so for a while devices can still pick different folders. A device
+     * that joined the newer one stays there (a joined folder is not re-picked).
      */
     private fun pickCloudFolder(dbDef: SyncableDatabaseAccessor<*>, candidates: List<CloudFile>): CloudFile {
         val picked = candidates.minWith(compareBy<CloudFile>({ it.createdTime }, { it.id }))
@@ -1349,6 +1386,9 @@ class CloudSync(
                 createNewSyncFolder()
                 val deviceFolder = createNewDeviceSyncFolder()
                 createAndUploadInitial(dbDef, deviceFolder.name)
+                // A process death between the upload and this write leaves this device's own complete folder without its
+                // device folder recorded: the next pass asks the join question again (accepted: Copy to cloud makes it
+                // again, Copy from cloud fetches this device's own upload).
                 dbDef.dao.setConfig(deviceFolder.configs())
             }
             InitialOperation.FETCH_INITIAL -> {
@@ -1370,11 +1410,11 @@ class CloudSync(
                             confirmText = strings.syncMergeSkipGap, dismissText = strings.cancel, destructive = true,
                         )) }
                     } catch (e: CancellationException) {
-                        // The pass ended before the answer (the user left the iOS app, the desktop window closed): the merge
-                        // is undone and the category is off, so say so in the background rather than silently. Directly,
-                        // not through the cancelled pass's run.
-                        UserMessages.errorNotification(strings.syncMergePatchGap(contents), showReportButton = false, background = true,
-                            kind = ActivityKind.SYNC, cause = PatchGapDuringMerge(gaps))
+                        // The pass ended before the answer (the user left the iOS app, the desktop window closed): nothing
+                        // was decided. The merge is undone (the device's data is back), so the category stays on and
+                        // undecided, as after any cancelled merge: the next pass that may ask asks again.
+                        Log.i(TAG, "Pass cancelled during the merge gap question of ${dbDef.categoryName}: asked again later")
+                        dbDef.category.setSyncEnabled(settings, true)
                         throw e
                     }
                     if (answer != AppDialogResult.Ok) throw CancelStartedSync()
@@ -1393,6 +1433,8 @@ class CloudSync(
         // Only now, and always (a fetch swap may have dropped it): a cancelled first join leaves the key unset,
         // so the next attempt re-runs the reset harmlessly.
         dbDef.dao.setConfig(SYNC_NAMESPACE_KEY, namespace)
+        // Joined: a later incident is told again ([JOIN_WAIT_NOTIFIED_KEY]).
+        if (dbDef.dao.getString(JOIN_WAIT_NOTIFIED_KEY) != null) dbDef.dao.removeConfig(JOIN_WAIT_NOTIFIED_KEY)
     }
 
     private suspend fun requireSyncFolderId(dbDef: SyncableDatabaseAccessor<*>): String =
@@ -1562,10 +1604,10 @@ class CloudSync(
             // The listing state too (held folders, per-folder watermarks and listing tokens, the single watermark of
             // old): it is the uploader's, never the joiner's. A version whose fetch kept LAST_SYNCHRONIZED_KEY would
             // list from the uploader's time and miss older patches.
-            conn.exec("DELETE FROM SyncConfiguration WHERE keyName IN (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", SYNC_DEVICE_FOLDER_NAME_KEY, SYNC_DEVICE_FOLDER_OWNER_KEY,
+            conn.exec("DELETE FROM SyncConfiguration WHERE keyName IN (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", SYNC_DEVICE_FOLDER_NAME_KEY, SYNC_DEVICE_FOLDER_OWNER_KEY,
                 SYNC_DEVICE_FOLDER_FILE_ID_KEY, PATCH_GAP_DEVICES_KEY, PATCH_WATERMARKS_KEY, LEGACY_PATCH_WATERMARKS_KEY,
                 PATCH_LISTING_TOKENS_KEY, PATCH_FULL_LISTINGS_KEY, LAST_SYNCHRONIZED_KEY,
-                PATCH_DEVICE_WATERMARKS_KEY, SUPERSEDED_DEVICE_FOLDER_KEY, OWN_PATCH_SUSPECTED_LOST_KEY)
+                PATCH_DEVICE_WATERMARKS_KEY, SUPERSEDED_DEVICE_FOLDER_KEY, OWN_PATCH_SUSPECTED_LOST_KEY, JOIN_WAIT_NOTIFIED_KEY)
         }
     }
 
@@ -1624,7 +1666,10 @@ class CloudSync(
      * swapped back in through [swapInInitialDb], and in the same reset the stored folder ids, `LAST_SYNCHRONIZED_KEY`,
      * `LAST_PATCH_WRITTEN_KEY`, `PATCH_GAP_DEVICES_KEY`, the listing state (`PATCH_WATERMARKS_KEY`, `PATCH_DEVICE_WATERMARKS_KEY`, the legacy key,
      * `PATCH_LISTING_TOKENS_KEY`, `PATCH_FULL_LISTINGS_KEY`), `SUPERSEDED_DEVICE_FOLDER_KEY`, `OWN_PATCH_SUSPECTED_LOST_KEY` and the
-     * adapter's own keys (`adapter.getConfigs`) are removed, so no sync state survives and the device keeps exactly its earlier rows, change log and configuration. Category sync is switched off. The
+     * adapter's own keys (`adapter.getConfigs`) are removed, so no sync state survives and the device keeps exactly its earlier rows, change log and configuration. Category sync is switched off, except
+     * after a cancellation (the pass was cancelled, perhaps for another category's question, #4075): nothing was decided
+     * against this category, so it stays on and undecided and is asked again (only a failed restore still switches it
+     * off, and the next start's recovery puts the data back). The
      * device folder created on the server may remain (an empty folder, or with the secret file); it is harmless and
      * is reused or ignored by the next join. After the replace has ended the failure is reported: a newer schema
      * (the cloud's initial file or a cloud patch) shows the "update the app" message and ends in
@@ -1679,7 +1724,10 @@ class CloudSync(
                         restoreFailed = true // keep the durable copy: the next start's recovery retries
                         t.addSuppressed(restoreFailure)
                     }
-                    dbDef.category.setSyncEnabled(settings, false)
+                    // A pass cancelled meanwhile (the desktop close, for another category's question; the app left) decided
+                    // nothing about this category: with its data back, it stays on and undecided, and the next pass that
+                    // may ask asks again. Any other failure turns its sync off.
+                    if (t !is CancellationException || restoreFailed) dbDef.category.setSyncEnabled(settings, false)
                     // A gap with the device's data put back ends the replace normally: a throw out of it drops the
                     // database instance, and the caller's retry (skip and merge) goes on with this accessor.
                     if (t is PatchGapDuringMerge && !restoreFailed) {
@@ -1716,7 +1764,7 @@ class CloudSync(
     private suspend fun removeSyncState(dbDef: SyncableDatabaseAccessor<*>) {
         for (key in listOf(SYNC_FOLDER_FILE_ID_KEY, SYNC_DEVICE_FOLDER_FILE_ID_KEY, SYNC_DEVICE_FOLDER_NAME_KEY, SYNC_DEVICE_FOLDER_OWNER_KEY, LAST_SYNCHRONIZED_KEY, LAST_PATCH_WRITTEN_KEY, PATCH_GAP_DEVICES_KEY, PATCH_WATERMARKS_KEY,
             LEGACY_PATCH_WATERMARKS_KEY, PATCH_LISTING_TOKENS_KEY, PATCH_FULL_LISTINGS_KEY,
-            PATCH_DEVICE_WATERMARKS_KEY, SUPERSEDED_DEVICE_FOLDER_KEY, OWN_PATCH_SUSPECTED_LOST_KEY)) {
+            PATCH_DEVICE_WATERMARKS_KEY, SUPERSEDED_DEVICE_FOLDER_KEY, OWN_PATCH_SUSPECTED_LOST_KEY, JOIN_WAIT_NOTIFIED_KEY)) {
             dbDef.dao.removeConfig(key)
         }
         adapter.getConfigs(dbDef).forEach { dbDef.dao.removeConfig(it.keyName) }
@@ -1809,6 +1857,10 @@ class CloudSync(
      * another device replaced) lists the cloud and asks the join plan; it follows [allowInteraction] unless set. An
      * automatic pass while the app is in the foreground asks (#4075); one the OS runs in the background never does, and
      * leaves the category untouched until a pass that may ask.
+     * [userStarted] says whether the user started this pass (Sync now, the sync settings; it follows [allowInteraction]
+     * unless set: Android's automatic passes allow interaction but are not user-started). Only such a pass offers a cloud
+     * folder whose initial file is missing (another device may still be uploading it) or makes a vanished cloud folder
+     * again; an automatic pass skips such a category and tells the user once per incident ([JOIN_WAIT_NOTIFIED_KEY]).
      * [includeDocuments] false skips the document step (the desktop exit pass syncs databases only,
      * because a first document sync can be long).
      *
@@ -1821,6 +1873,7 @@ class CloudSync(
         reportTransportErrors: Boolean = allowInteraction,
         includeDocuments: Boolean = true,
         askJoins: Boolean = allowInteraction,
+        userStarted: Boolean = allowInteraction,
     ): Boolean = withContext(Dispatchers.IO) {
         if (!adapterAvailable) {
             // Nothing runs: the caller must not count it as a finished sync.
@@ -1842,6 +1895,7 @@ class CloudSync(
                 return@withContext false
             }
             Log.i(TAG, "Synchronizing starts")
+            passJob = currentCoroutineContext()[Job]
             val timerStart = Clock.System.now().toEpochMilliseconds()
 
             val needsReconnect = atomic(false)
@@ -1890,8 +1944,12 @@ class CloudSync(
                     if (isAwaitingJoin(dbDef.category)) return@asyncMap null
                     var probe: JoinProbe? = null
                     // A confirmed decision needs the cloud folder id, so its category is listed even in a background pass.
-                    val listCloud = askJoins || peekStoredJoin(dbDef.category) != null
-                    if (!guardInit(dbDef, "initialize") { probe = probeJoin(dbDef, listCloud, offerIncomplete = allowInteraction) }) {
+                    val stored = peekStoredJoin(dbDef.category)
+                    val listCloud = askJoins || stored != null
+                    // A decision the user made in the sync settings may be bound to an incomplete folder (they offer it):
+                    // the pass they start next runs it, also where that pass is not a user-started one (Android).
+                    val offerIncomplete = userStarted || stored != null
+                    if (!guardInit(dbDef, "initialize") { probe = probeJoin(dbDef, listCloud, offerIncomplete) }) {
                         // A failed probe cannot confirm what the decision was made against: it must not linger and run later.
                         takeStoredJoin(dbDef.category)
                         return@asyncMap null
@@ -1909,12 +1967,15 @@ class CloudSync(
                 val toAsk = ArrayList<JoinProbe>()
                 for ((dbDef, probe) in probed) {
                     val category = dbDef.category
-                    when (probe.state) {
+                    // The incident this pass leaves the category unjoined for (null: none), told once ([JOIN_WAIT_NOTIFIED_KEY]).
+                    var waitIncident: String? = null
+                    when (val probeState = probe.state) {
                         JoinState.Ready, JoinState.NeedsRecovery -> takeStoredJoin(category)
                         is JoinState.CloudIncomplete -> {
                             // Another device's "Copy to cloud" has not finished: nothing to join yet, nothing to ask.
                             Log.i(TAG, "Cloud folder of ${dbDef.categoryName} has no initial file yet: not joining it in this pass")
                             skipped += category
+                            waitIncident = "incomplete:${probeState.folderId}"
                         }
                         is JoinState.NeedsDecision, JoinState.NeedsCreate -> {
                             val stored = peekStoredJoin(category)
@@ -1937,9 +1998,10 @@ class CloudSync(
                             // started. Nothing is cleaned up, so that pass still sees the device was joined.
                             val vanished = state is JoinState.NeedsCreate && probe.cloudListed && probe.dropStaleState
                             if (usable) { operations[category] = stored!!.operation; usedStored[category] = stored }
-                            else if (vanished && !allowInteraction) {
+                            else if (vanished && !userStarted) {
                                 Log.i(TAG, "Cloud folder of ${dbDef.categoryName} is gone: not making a new one in an automatic pass")
                                 skipped += category
+                                waitIncident = "vanished:${dbDef.dao.getString(SYNC_FOLDER_FILE_ID_KEY)}"
                             }
                             else if (askJoins) toAsk += probe
                             else {
@@ -1951,6 +2013,9 @@ class CloudSync(
                             if (stored != null && !usable) takeStoredJoin(category)
                         }
                     }
+                    // The incident ends when the category is joined ([executeJoin] removes the mark); a question answered
+                    // "Later" leaves it, so the same incident is not told again.
+                    if (waitIncident != null) noteJoinWait(dbDef, waitIncident, run)
                 }
                 // A plan dialog opened meanwhile (planJoins) owns its categories: never ask twice.
                 toAsk.removeAll { isAwaitingJoin(it.category) }
@@ -2080,6 +2145,7 @@ class CloudSync(
                 completed = true
             } finally {
                 passRun = null
+                passJob = null
                 // The pass's one error is shown now; only a pass that ran to its end moves the failing streak.
                 run.end(completed)
                 if (needsReconnect.value) dropAdapterForReconnect()
@@ -2087,6 +2153,16 @@ class CloudSync(
             Log.i(TAG, "Synchronization complete in ${(Clock.System.now().toEpochMilliseconds() - timerStart)/1000.0} seconds.")
         }
         true
+    }
+
+    /**
+     * Tells the user, once per [incident] ([JOIN_WAIT_NOTIFIED_KEY]), that an automatic pass leaves [dbDef] unjoined
+     * until a pass they start (Sync now) decides; a background notice, as nobody may be looking.
+     */
+    private suspend fun noteJoinWait(dbDef: SyncableDatabaseAccessor<*>, incident: String, run: SyncErrorReporter.Run) {
+        if (dbDef.dao.getString(JOIN_WAIT_NOTIFIED_KEY) == incident) return
+        dbDef.dao.setConfig(JOIN_WAIT_NOTIFIED_KEY, incident)
+        run.notice(strings.syncJoinWaits(strings.syncCategoryContents(dbDef.category.name)), background = true)
     }
 
     private fun tooOldMessage(dbDef: SyncableDatabaseAccessor<*>) = AppDialogRequest.Message(

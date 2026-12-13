@@ -65,6 +65,8 @@ import net.bible.sharedcore.platform.desktop.DesktopLifecycleEvents
  * @param passAwaitsAnswer true while a pass waits on the user's answer ([net.bible.service.cloudsync.CloudSync.passAwaitsAnswer]):
  *   the exit task cancels that pass instead of waiting for it (also when the question opens while it waits), then runs
  *   [closePass].
+ * @param cancelPassAwaitingAnswer cancels the pass that waits on the answer, whoever started it (the driver's own or an
+ *   [externalPass]; [net.bible.service.cloudsync.CloudSync.cancelPassAwaitingAnswer]); false when none waits.
  */
 class DesktopSyncDriver(
     policy: BackgroundSyncPolicy,
@@ -77,6 +79,7 @@ class DesktopSyncDriver(
     private val databasesReady: () -> Boolean = { true },
     private val externalPass: () -> Job? = { null },
     private val passAwaitsAnswer: Flow<Boolean> = flowOf(false),
+    private val cancelPassAwaitingAnswer: () -> Boolean = { false },
 ) {
     /** Held for the whole of a pass: a second pass (periodic or on-close) waits for it instead of overlapping. */
     internal val passLock = Mutex()
@@ -133,31 +136,16 @@ class DesktopSyncDriver(
             val pass = current
             if (pass != null && !pass.job.isCompleted) { // also a pass that is still Starting or being cancelled
                 task.beginVisibleWork()
-                // The pass ends, or it starts waiting on a question (also one that opens while the close waits).
-                val waitsForAnswer = coroutineScope {
-                    // A flow that ends without asking (none given) never answers: only the pass's end then counts.
-                    val asks = async { if (passAwaitsAnswer.firstOrNull { it } == true) true else awaitCancellation() }
-                    val ends = async { pass.job.join(); false }
-                    select { asks.onAwait { it }; ends.onAwait { it } }.also { asks.cancel(); ends.cancel() }
-                }
-                if (waitsForAnswer) {
-                    // Its join-plan dialog waits for an answer that will not come now: cancel the pass (a cancellation,
-                    // not the dialog's Cancel: nothing is decided or turned off, the next start asks again), wait until
-                    // its sync has let go of the lock, and push this session's changes below.
-                    Log.i(TAG, "Closing while a sync question waits for an answer: cancelling that pass, then pushing")
-                    val sync = externalPass()
-                    pass.job.cancel()
-                    pass.job.join()
-                    sync?.join()
-                } else {
-                    pass.job.join()
-                    if (pass.ran) { externalPass()?.takeUnless { it.isCompleted }?.join(); return@withTimeoutOrNull true }
+                if (!joinUnlessItAsks(pass.job)) {
+                    if (pass.ran) { externalPass()?.takeUnless { it.isCompleted }?.let { joinUnlessItAsks(it) }; return@withTimeoutOrNull true }
                     // It saw the stop before it began: it did nothing, so the close pass is still owed.
                 }
             }
+            // A pass started outside the driver (Settings' "Sync now"), also one queued behind a pass cancelled above
+            // that asks in its turn.
             externalPass()?.takeUnless { it.isCompleted }?.let {
                 task.beginVisibleWork()
-                it.join()
+                joinUnlessItAsks(it)
             }
             runClosePass(task::beginVisibleWork)
             true
@@ -167,6 +155,28 @@ class DesktopSyncDriver(
             // A close pass that has not even started when the wait ends is dropped; one that is running is left alone.
             if (!closeBegan.get()) closeJob?.cancel()
         }
+    }
+
+    /**
+     * Waits for [job] (a sync pass) to end; when a pass starts waiting on a question first (also one that opens while
+     * this waits), cancels the pass that asks (whoever started it: [cancelPassAwaitingAnswer]) and [job] with it (a pass
+     * queued behind the asking one is not wanted at close either), then waits for [job] to let go. A cancellation, not
+     * the dialog's Cancel: nothing is decided or turned off, the next start asks again. Returns true when it cancelled.
+     */
+    private suspend fun joinUnlessItAsks(job: Job): Boolean {
+        if (job.isCompleted) return false
+        val asks = coroutineScope {
+            // A flow that ends without asking (none given) never answers: only the pass's end then counts.
+            val asks = async { if (passAwaitsAnswer.firstOrNull { it } == true) true else awaitCancellation() }
+            val ends = async { job.join(); false }
+            select { asks.onAwait { it }; ends.onAwait { it } }.also { asks.cancel(); ends.cancel() }
+        }
+        if (!asks) return false
+        Log.i(TAG, "Closing while a sync question waits for an answer: cancelling that pass, then pushing")
+        cancelPassAwaitingAnswer()
+        job.cancel()
+        job.join()
+        return true
     }
 
     /**

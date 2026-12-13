@@ -113,7 +113,13 @@ class CloudSyncTwoPhaseJoinTest {
         }
         val downloads = java.util.concurrent.atomic.AtomicInteger()
         /** The stub holds no file contents: a download fails as a network failure would. */
-        override suspend fun download(id: String, sink: Sink, onProgress: DownloadProgressListener?) { downloads.incrementAndGet(); throw okio.IOException("the stub cloud has no contents") }
+        /** When set, every download waits on it (a join in flight) before failing as below. */
+        @Volatile var downloadGate: CompletableDeferred<Unit>? = null
+        override suspend fun download(id: String, sink: Sink, onProgress: DownloadProgressListener?) {
+            downloads.incrementAndGet()
+            downloadGate?.await()
+            throw okio.IOException("the stub cloud has no contents")
+        }
         override suspend fun upload(name: String, file: Path, parentId: String): CloudFile = CloudFile("up-$name", name, 1L, 1L, parentId)
         override suspend fun delete(id: String) { deleted += id }
         override suspend fun isSyncFolderKnown(dbDef: SyncableDatabaseAccessor<*>, name: String, id: String): Boolean {
@@ -317,10 +323,10 @@ class CloudSyncTwoPhaseJoinTest {
         replacedCloud(f, *three)
         val pass = f.scope.async { f.cloud.synchronize(allowInteraction = false, askJoins = true) }
         f.awaitPending()
-        assertTrue(f.cloud.passAwaitsAnswer.value, "the desktop close sees the pass waiting on the plan")
+        assertTrue(f.cloud.isPassAwaitingAnswer, "the desktop close sees the pass waiting on the plan")
         pass.cancel()
         withContext(D.Default) { withTimeout(30_000) { pass.join() } }
-        assertFalse(f.cloud.passAwaitsAnswer.value)
+        assertFalse(f.cloud.isPassAwaitingAnswer)
         assertNull(f.dialogs.pending.value, "the plan dialog is withdrawn")
         three.forEach {
             assertTrue(f.enabled(it), "$it stays enabled")
@@ -357,6 +363,163 @@ class CloudSyncTwoPhaseJoinTest {
         f.enable(c)
         f.cloud.synchronize(allowInteraction = false, askJoins = true)
         assertTrue(f.adapter.createdFolders.contains(f.folderName(c)), "${f.adapter.createdFolders}")
+    }
+
+    /**
+     * #4075 follow-up review: the pass waiting on the question may be one the desktop driver did not start (Settings'
+     * "Sync now"). [CloudSync.cancelPassAwaitingAnswer] cancels the pass that asks, whoever started it; with no
+     * question open it cancels nothing.
+     */
+    @Test fun cancelPassAwaitingAnswerCancelsTheAskingPassWhoeverStartedIt() = withFixture(autoAnswer = false) { f ->
+        replacedCloud(f, *three)
+        assertFalse(f.cloud.cancelPassAwaitingAnswer(), "no pass, nothing to cancel")
+        val external = f.scope.async { f.cloud.synchronize() } // started outside the caller, as Settings does
+        f.awaitPending()
+        assertTrue(f.cloud.cancelPassAwaitingAnswer())
+        withContext(D.Default) { withTimeout(30_000) { external.join() } }
+        assertTrue(external.isCancelled, "the asking pass ended as cancelled")
+        assertFalse(f.cloud.isPassAwaitingAnswer)
+        assertNull(f.dialogs.pending.value, "its question is withdrawn")
+        three.forEach { assertTrue(f.enabled(it), "$it is untouched: nothing was answered") }
+        assertFalse(f.cloud.cancelPassAwaitingAnswer(), "a finished pass is not cancelled again")
+    }
+
+    /**
+     * #4075 follow-up review: categories join at once. A pass cancelled for one category's question (the desktop close)
+     * also cuts off another category's merge: that merge puts the device's data back as on any failure, but the category
+     * stays on and undecided (asked again by the next pass that may ask) instead of being turned off silently.
+     */
+    @Test fun aMergeCutOffByTheCancelledPassKeepsItsCategoryOnAndUndecided() = withFixture { f ->
+        val two = arrayOf(SyncableDatabaseDefinition.BOOKMARKS, SyncableDatabaseDefinition.WORKSPACES)
+        f.enable(*two); f.cloudHas(*two)
+        all(f, "merge")
+        val gate = CompletableDeferred<Unit>()
+        f.adapter.downloadGate = gate
+        val pass = f.scope.async { f.cloud.synchronize(allowInteraction = false, askJoins = true) }
+        withContext(D.Default) { withTimeout(30_000) { while (f.adapter.downloads.get() == 0) kotlinx.coroutines.delay(10) } }
+        pass.cancel()
+        withContext(D.Default) { withTimeout(30_000) { pass.join() } }
+        gate.complete(Unit)
+        two.forEach { assertTrue(f.enabled(it), "$it stays on") }
+        // The cut-off replace dropped the container; production reopens it from disk, as here.
+        val reopened: DatabaseContainer? = DatabaseContainer.create()
+        DatabaseContainer.containerFactory = { reopened!! }
+        try {
+            two.forEach {
+                // The merge that ran is reset; the one still queued for the replace may keep the folder id it stored
+                // first: without a device folder that is a half-finished join, asked again (below).
+                assertNull(f.db(it).dao.getString(SYNC_DEVICE_FOLDER_FILE_ID_KEY), "$it is not joined")
+                assertFalse(FileSystem.SYSTEM.exists("${f.db(it).localDbPath}.merge-original".toPath()), "$it: the restore is done")
+                assertTrue(f.cloud.probeJoin(f.db(it)).state is JoinState.NeedsDecision, "$it is asked again")
+            }
+        } finally {
+            reopened?.let { c ->
+                DatabaseContainer.detachInstanceForTest()
+                withContext(NonCancellable) { DatabaseContainer.aiLifetime.replace { c.closeAllOwned(it) } }
+            }
+        }
+    }
+
+    /** The pass Android's SyncService runs for a trigger the user did not start (a foreground timer, an app start). */
+    private suspend fun androidAutomaticPass(f: Fixture) = runSyncServicePass(f.cloud, f.settings, leave = false, userStarted = false)
+
+    /**
+     * #4075 follow-up review: Android's automatic passes may ask (allowInteraction), but only a pass the user started
+     * offers a cloud folder whose initial file is missing (another device still uploading it), as on iOS and desktop.
+     */
+    @Test fun androidAutomaticPassDoesNotOfferAnIncompleteCloudFolder() = withFixture { f ->
+        val c = SyncableDatabaseDefinition.WORKSPACES
+        f.enable(c); f.cloudHas(c)
+        f.adapter.withoutInitial += "cloud-${f.folderName(c)}"
+        androidAutomaticPass(f)
+        assertEquals(0, f.planRequests().size, "an automatic pass leaves it")
+        assertTrue(f.enabled(c))
+        runSyncServicePass(f.cloud, f.settings, leave = false, userStarted = true)
+        assertEquals(1, f.planRequests().size, "Sync now offers it")
+    }
+
+    /** The same for a joined category whose cloud folder vanished: Android's automatic pass does not make a new one. */
+    @Test fun androidAutomaticPassDoesNotRecreateAVanishedCloudFolder() = withFixture { f ->
+        val c = SyncableDatabaseDefinition.WORKSPACES
+        f.enable(c); f.join(c)
+        f.adapter.folderKnown = false
+        androidAutomaticPass(f)
+        assertTrue(f.adapter.createdFolders.isEmpty(), "no folder made by an automatic pass: ${f.adapter.createdFolders}")
+        assertEquals(0, f.requests.size)
+        runSyncServicePass(f.cloud, f.settings, leave = false, userStarted = true)
+        assertTrue(f.adapter.createdFolders.contains(f.folderName(c)), "Sync now creates it")
+    }
+
+    /**
+     * The sync settings offer an incomplete cloud folder (the plan the user opens there), and the pass they start next
+     * is not a user-started one on Android: the user's decision still runs in it (Copy to cloud replaces the abandoned
+     * folder), and is not dropped as skipped.
+     */
+    @Test fun aSettingsDecisionOnAnIncompleteCloudFolderRunsInTheFollowUpPass() = withFixture { f ->
+        val c = SyncableDatabaseDefinition.WORKSPACES
+        f.cloudHas(c)
+        f.adapter.withoutInitial += "cloud-${f.folderName(c)}"
+        all(f, "create")
+        assertTrue(f.cloud.planJoins(setOf(c), enable = true))
+        androidAutomaticPass(f)
+        assertEquals(listOf("cloud-${f.folderName(c)}"), f.adapter.deleted.toList(), "the decision ran: the abandoned folder is replaced")
+        assertTrue(f.adapter.createdFolders.contains(f.folderName(c)))
+    }
+
+    private suspend fun noticesDuring(block: suspend () -> Unit): List<net.bible.android.control.event.UserMessage.ErrorNotification> {
+        val messages = java.util.concurrent.CopyOnWriteArrayList<net.bible.android.control.event.UserMessage>()
+        val subscription = net.bible.android.control.event.UserMessages.messages.subscribe { messages.add(it) }
+        try { block() } finally { subscription.cancel() }
+        return messages.filterIsInstance<net.bible.android.control.event.UserMessage.ErrorNotification>()
+    }
+
+    private fun joinWaits(c: SyncableDatabaseDefinition) = StubCoreStrings().let { it.syncJoinWaits(it.syncCategoryContents(c.name)) }
+
+    /**
+     * #4075 follow-up review: an automatic pass that skips an incomplete cloud folder says so once, in the background,
+     * not at every pass; a new incident (another incomplete folder) is reported again.
+     */
+    @Test fun automaticPassReportsAnIncompleteCloudFolderOncePerIncident() = withFixture { f ->
+        val c = SyncableDatabaseDefinition.WORKSPACES
+        f.enable(c); f.cloudHas(c)
+        f.adapter.withoutInitial += "cloud-${f.folderName(c)}"
+        val first = noticesDuring { androidAutomaticPass(f) }
+        assertEquals(listOf(joinWaits(c)), first.map { it.text })
+        assertTrue(first.single().background, "a background notice")
+        assertEquals(emptyList(), noticesDuring { androidAutomaticPass(f) }.map { it.text }, "not again at the next pass")
+        f.adapter.folderIdSuffix = "-again"
+        f.adapter.withoutInitial += "cloud-${f.folderName(c)}-again"
+        assertEquals(listOf(joinWaits(c)), noticesDuring { androidAutomaticPass(f) }.map { it.text }, "another incomplete folder is a new incident")
+    }
+
+    /** The same for a vanished cloud folder on an iOS/desktop foreground pass; once joined again, the mark is gone. */
+    @Test fun automaticPassReportsAVanishedCloudFolderOnce() = withFixture { f ->
+        val c = SyncableDatabaseDefinition.WORKSPACES
+        f.enable(c); f.join(c)
+        f.adapter.folderKnown = false
+        assertEquals(listOf(joinWaits(c)), noticesDuring { f.cloud.synchronize(allowInteraction = false, askJoins = true) }.map { it.text })
+        assertEquals(emptyList(), noticesDuring { f.cloud.synchronize(allowInteraction = false, askJoins = true) }.map { it.text })
+        f.cloud.synchronize() // the user's Sync now makes the folder again
+        f.adapter.folderKnown = true
+        f.cloud.synchronize(allowInteraction = false, askJoins = true)
+        assertNull(f.db(c).dao.getString(JOIN_WAIT_NOTIFIED_KEY), "joined: the incident is over")
+    }
+
+    /**
+     * #4075 follow-up review: Copy to cloud records only the new device folder; folders this install left behind in an
+     * earlier cloud ([SUPERSEDED_DEVICE_FOLDER_KEY], [OWN_PATCH_SUSPECTED_LOST_KEY], carried by a copied database) are
+     * not this cloud's, so their bookkeeping is cleared with it.
+     */
+    @Test fun copyToCloudClearsTheEarlierDeviceFolderBookkeeping() = withFixture { f ->
+        val c = SyncableDatabaseDefinition.WORKSPACES
+        f.enable(c)
+        f.db(c).dao.setConfig(SUPERSEDED_DEVICE_FOLDER_KEY, "folder-of-another-cloud")
+        f.db(c).dao.setConfig(OWN_PATCH_SUSPECTED_LOST_KEY, "folder-of-another-cloud\t1")
+        f.cloud.synchronize()
+        assertTrue(f.adapter.createdFolders.contains(f.folderName(c)))
+        assertNull(f.db(c).dao.getString(SUPERSEDED_DEVICE_FOLDER_KEY))
+        assertNull(f.db(c).dao.getString(OWN_PATCH_SUSPECTED_LOST_KEY))
+        assertFalse("folder-of-another-cloud" in f.adapter.deleted, "nothing deleted in the new cloud on its account")
     }
 
     @Test fun osBackgroundPassNeverJoinsAReplacedCloud() = withFixture { f ->

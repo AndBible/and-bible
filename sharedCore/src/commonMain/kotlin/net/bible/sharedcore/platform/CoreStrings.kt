@@ -230,6 +230,11 @@ interface CoreStrings {
     /** The server refused this device's patch upload of [contents] in several passes in a row (#4294 follow-up). */
     fun syncUploadRefused(contents: String): String
     fun syncMergePatchGap(contents: String): String
+    /**
+     * An automatic pass leaves [contents] unjoined because its cloud folder is missing or has no initial file yet
+     * (#4075): shown once per incident; Sync now asks what to do.
+     */
+    fun syncJoinWaits(contents: String): String
     /** A merge met a patch gap (#4294): skip the missing changes and merge, or cancel (the device's data is unchanged). */
     fun syncMergeSkipGapLead(contents: String): String
     val syncMergeSkipGapDetail: String
