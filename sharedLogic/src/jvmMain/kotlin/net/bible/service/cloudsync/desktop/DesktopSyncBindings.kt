@@ -258,6 +258,7 @@ fun desktopSyncModule(
             databasesReady = ::closeReady,
             externalPass = { scheduler.runningPass },
             passAwaitsAnswer = kotlinx.coroutines.flow.flow { emitAll(get<CloudSync>().passAwaitsAnswer) },
+            cancelPassAwaitingAnswer = { get<CloudSync>().cancelPassAwaitingAnswer() },
         )
     }
     single(createdAtStart = true) {

@@ -159,10 +159,12 @@ class DesktopSyncDriverTest {
     private fun driver(
         f: Fixture, closeWaitMs: Long = 9_000, external: () -> kotlinx.coroutines.Job? = { null },
         awaitsAnswer: kotlinx.coroutines.flow.Flow<Boolean> = kotlinx.coroutines.flow.flowOf(false),
+        cancelAsking: () -> Boolean = { false },
     ) = DesktopSyncDriver(
         policy = policy(f), closePass = { f.closePasses++; f.closeResult }, exitTasks = f.exitTasks, events = f.events,
         scope = f.scope.backgroundScope, awaitReady = { f.ready.await() }, closeWaitMs = closeWaitMs,
         databasesReady = { f.databasesReady }, externalPass = external, passAwaitsAnswer = awaitsAnswer,
+        cancelPassAwaitingAnswer = cancelAsking,
     ).also { f.driver = it }
 
     private suspend fun runClose(driver: DesktopSyncDriver) {
@@ -237,6 +239,27 @@ class DesktopSyncDriverTest {
         val before = currentTime
         runClose(f.driver)
         assertTrue(pass.isCancelled, "the waiting pass is cancelled")
+        assertEquals(1, f.closePasses, "and the close push still runs")
+        assertEquals(0L, currentTime - before, "without waiting out the bound")
+    }
+
+    /**
+     * #4075 follow-up review: the pass that asks is an external one (Settings' "Sync now"); the driver's own pass only
+     * waits behind it. The close used to cancel the driver's pass and then wait for the external one, whose question is
+     * never answered: it waited out its bound and dropped the push. The asking pass is cancelled, and the push runs.
+     */
+    @Test fun closeCancelsAnExternalPassThatAsksAndStillPushes() = runTest {
+        val external = CompletableDeferred<Boolean>() // its question is open: it never ends by itself
+        val own = CompletableDeferred<Boolean>()
+        backgroundScope.launch { runCatching { external.await() }; own.complete(true) } // the driver's pass waits behind it
+        val f = fixture { own }
+        driver(f, external = { external.takeIf { it.isActive } }, awaitsAnswer = kotlinx.coroutines.flow.MutableStateFlow(true),
+            cancelAsking = { external.cancel(); true })
+        f.ready.complete(Unit)
+        runCurrent()
+        val before = currentTime
+        runClose(f.driver)
+        assertTrue(external.isCancelled, "the asking pass is cancelled")
         assertEquals(1, f.closePasses, "and the close push still runs")
         assertEquals(0L, currentTime - before, "without waiting out the bound")
     }

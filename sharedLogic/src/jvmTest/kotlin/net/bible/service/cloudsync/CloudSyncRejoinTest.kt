@@ -2131,7 +2131,10 @@ class CloudSyncRejoinTest {
         assertEquals(JoinState.CloudIncomplete(incomplete.id), probe.state)
 
         val errors = reportedErrors { f.cloud.synchronize(allowInteraction = false, askJoins = true) }
-        assertEquals(emptyList(), errors.map { it.text })
+        // #4075 follow-up review: only the one background notice that sync of the category waits, no error.
+        val strings = StubCoreStrings()
+        assertEquals(listOf(strings.syncJoinWaits(strings.syncCategoryContents(f.db.category.name))), errors.map { it.text })
+        assertTrue(errors.single().background)
         assertTrue(f.db.category.isSyncEnabled(f.settings), "nothing is turned off")
         assertEquals("old-folder", f.db.dao.getString(SYNC_FOLDER_FILE_ID_KEY), "nothing is changed before the cloud is ready")
         assertEquals(listOf(incomplete.id), f.adapter.entries.map { it.id }, "nothing made in the cloud")

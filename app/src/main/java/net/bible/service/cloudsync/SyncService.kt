@@ -237,7 +237,7 @@ class SyncService: Service() {
                             if (!isLeave || leaveReadyAfterNetworkWait(ports) { cloudSync.signedIn }) {
                                 if (!isLeave || (awaitLeaveWorkspacePersisted(ports) && leaveEligible(ports, cloudSync.signedIn, "after workspace save"))) {
                                     jobStarted = true
-                                    succeeded = runDatabaseSyncJob(cloudSync, settings, allowInteraction = !isLeave, backgroundErrors = isLeave || !interactive, reportTransportErrors = !isLeave && interactive)
+                                    succeeded = runSyncServicePass(cloudSync, settings, leave = isLeave, userStarted = interactive)
                                 }
                             }
                         }

@@ -65,6 +65,8 @@ import net.bible.sharedcore.platform.desktop.DesktopLifecycleEvents
  * @param passAwaitsAnswer true while a pass waits on the user's answer ([net.bible.service.cloudsync.CloudSync.passAwaitsAnswer]):
  *   the exit task cancels that pass instead of waiting for it (also when the question opens while it waits), then runs
  *   [closePass].
+ * @param cancelPassAwaitingAnswer cancels the pass that waits on the answer, whoever started it (the driver's own or an
+ *   [externalPass]; [net.bible.service.cloudsync.CloudSync.cancelPassAwaitingAnswer]); false when none waits.
  */
 class DesktopSyncDriver(
     policy: BackgroundSyncPolicy,
@@ -77,6 +79,7 @@ class DesktopSyncDriver(
     private val databasesReady: () -> Boolean = { true },
     private val externalPass: () -> Job? = { null },
     private val passAwaitsAnswer: Flow<Boolean> = flowOf(false),
+    private val cancelPassAwaitingAnswer: () -> Boolean = { false },
 ) {
     /** Held for the whole of a pass: a second pass (periodic or on-close) waits for it instead of overlapping. */
     internal val passLock = Mutex()
@@ -145,7 +148,10 @@ class DesktopSyncDriver(
                     // not the dialog's Cancel: nothing is decided or turned off, the next start asks again), wait until
                     // its sync has let go of the lock, and push this session's changes below.
                     Log.i(TAG, "Closing while a sync question waits for an answer: cancelling that pass, then pushing")
+                    // The asking pass may be an external one (Settings' "Sync now") with the driver's own only waiting
+                    // behind it: cancel the one that asks, whoever started it, and the driver's own as well.
                     val sync = externalPass()
+                    cancelPassAwaitingAnswer()
                     pass.job.cancel()
                     pass.job.join()
                     sync?.join()

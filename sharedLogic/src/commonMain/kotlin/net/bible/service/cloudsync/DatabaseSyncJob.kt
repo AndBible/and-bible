@@ -62,15 +62,24 @@ suspend fun runDatabaseSyncJob(
     return true
 }
 
+/**
+ * The pass of Android's sync service: every pass but the [leave] one may ask (the app is in the foreground), its errors
+ * show as dialogs only when [userStarted] (Sync now). Only a pass the user started offers an incomplete cloud folder or
+ * makes a vanished one again ([CloudSync.synchronize]'s `userStarted`); an automatic one behaves as on iOS and desktop.
+ */
+suspend fun runSyncServicePass(cloudSync: CloudSync, settings: AppSettings, leave: Boolean, userStarted: Boolean): Boolean =
+    runDatabaseSyncJob(cloudSync, settings, allowInteraction = !leave, backgroundErrors = leave || !userStarted,
+        reportTransportErrors = !leave && userStarted, userStarted = !leave && userStarted)
+
 /** Convenience overload wiring [runDatabaseSyncJob] to [cloudSync] and [recordSyncFinished]. */
 suspend fun runDatabaseSyncJob(
     cloudSync: CloudSync, settings: AppSettings, allowInteraction: Boolean = true,
     backgroundErrors: Boolean = !allowInteraction, reportTransportErrors: Boolean = allowInteraction,
-    includeDocuments: Boolean = true, askJoins: Boolean = allowInteraction,
+    includeDocuments: Boolean = true, askJoins: Boolean = allowInteraction, userStarted: Boolean = allowInteraction,
 ): Boolean =
     runDatabaseSyncJob(
         notifyRunning = { cloudSync.notifySyncRunning(it) },
-        synchronize = { cloudSync.synchronize(allowInteraction, backgroundErrors, reportTransportErrors, includeDocuments, askJoins) },
+        synchronize = { cloudSync.synchronize(allowInteraction, backgroundErrors, reportTransportErrors, includeDocuments, askJoins, userStarted) },
         waitUntilFinished = { cloudSync.waitUntilFinished(true) },
         recordFinished = { recordSyncFinished(settings, cloudSync) },
     )
