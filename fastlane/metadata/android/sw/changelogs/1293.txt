@@ -1,8 +1,9 @@
-AndBible 6.0: programu moja ya masomo ya Biblia kwa simu, kompyuta kibao na kompyuta.
+AndBible 6.0: programu moja ya masomo ya Biblia kwa kila jukwaa, sasa pia kwenye Windows, Mac na Linux, yenye kiolesura kipya.
 
-• Kiolesura kipya, kinachofanana kwenye majukwaa yote
-• Sawazisha alamisho, maelezo, Daftari za Masomo na mipango ya usomaji kati ya vifaa
+• Sawazisha alamisho, maelezo, Daftari za Masomo na mipango ya usomaji kati ya vifaa kwa Google Drive, Nextcloud au WebDAV
 • Tafuta kutoka upau wa juu; matokeo hufunguka juu ya maandishi
+• Mapendeleo yanayotafutika na orodha ya shughuli
 • Wijeti za skrini ya mwanzo: aya ya siku na Sema
-• Mapendeleo yanayoweza kutafutwa na orodha ya shughuli
-• Video mpya za mafunzo na mwongozo wa mtumiaji
+• Video mpya na mwongozo
+
+Hifadhi nakala kabla ya kusasisha. andbible.org

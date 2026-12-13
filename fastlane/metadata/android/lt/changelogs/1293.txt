@@ -1,8 +1,9 @@
-AndBible 6.0: viena Biblijos studijų programėlė telefonui, planšetei ir kompiuteriui.
+AndBible 6.0: viena Biblijos studijų programėlė visur, dabar ir Windows, Mac bei Linux, su atnaujinta sąsaja.
 
-• Atnaujinta sąsaja, bendra visoms platformoms
-• Sinchronizuokite žymes, pastabas, bloknotus ir skaitymo planus tarp įrenginių
-• Paieška iš antraštės juostos; rezultatai atsidaro virš teksto
-• Pradžios ekrano valdikliai: dienos eilutė ir Klausytis
+• Sinchronizuokite žymes, pastabas, bloknotus, skaitymo planus tarp įrenginių per Google Drive, Nextcloud ar WebDAV
+• Paieška iš antraštės juostos; rezultatai virš teksto
 • Paieškomi nustatymai ir veiklos sąrašas
-• Nauji mokomieji vaizdo įrašai ir naudotojo vadovas
+• Pradžios ekrano valdikliai: dienos eilutė ir Klausytis
+• Nauji mokomieji vaizdo įrašai ir vadovas
+
+Prieš atnaujindami padarykite kopiją. Visi pakeitimai: andbible.org

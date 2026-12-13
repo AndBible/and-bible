@@ -1,8 +1,9 @@
-AndBible 6.0: una app d'estudi bíblic per a telèfon, tauleta i ordinador.
+AndBible 6.0: una app d'estudi bíblic per a totes les plataformes, ara també a Windows, Mac i Linux.
 
-• Interfície renovada per a totes les plataformes
-• Sincronització de marcadors, notes, blocs d'estudi i plans de lectura entre dispositius
+• Sincronització de marcadors, notes, blocs d'estudi i plans de lectura amb Google Drive, Nextcloud o WebDAV
 • Cerca des de la barra de títol; els resultats s'obren sobre el text
-• Ginys a la pantalla d'inici: vers diari i Parla
 • Ajustos amb cerca i llista d'activitat
+• Ginys a la pantalla d'inici: vers diari i Parla
 • Nous vídeos tutorials i guia d'usuari
+
+Fes una còpia de seguretat abans d'actualitzar. Tots els canvis: andbible.org

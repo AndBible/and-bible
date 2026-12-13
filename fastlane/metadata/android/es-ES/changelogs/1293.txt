@@ -1,8 +1,9 @@
-AndBible 6.0: una sola aplicación de estudio bíblico para teléfono, tableta y ordenador.
+AndBible 6.0: estudio bíblico en todas las plataformas, ahora también en Windows, Mac y Linux, con interfaz renovada.
 
-• Una interfaz renovada, compartida por todas las plataformas
-• Sincroniza marcadores, notas, pizarras de estudio y planes de lectura entre tus dispositivos
+• Sincroniza marcadores, notas, pizarras de estudio y planes de lectura con Google Drive, Nextcloud o WebDAV
 • Busca desde la barra de título; los resultados se abren sobre el texto
-• Widgets de pantalla de inicio: versículo diario y Leer en voz alta
 • Ajustes con búsqueda y una lista de actividad
-• Nuevos videotutoriales y guía del usuario
+• Widgets de inicio: versículo diario y Leer en voz alta
+• Nuevos videotutoriales y guía
+
+Haz una copia antes de actualizar. Cambios: andbible.org

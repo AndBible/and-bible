@@ -1,8 +1,9 @@
-AndBible 6.0: unu Biblia studaplikaĵo por telefono, tabulo kaj komputilo.
+AndBible 6.0: Biblia studaplikaĵo sur ĉiu platformo, nun ankaŭ por Windows, Mac kaj Linux, kun renovigita fasado.
 
-• Renovigita fasado, komuna al ĉiuj platformoj
-• Sinkronigu legosignojn, notojn, Notblokojn kaj legoplanojn inter aparatoj
+• Sinkronigu legosignojn, notojn, Notblokojn kaj legoplanojn inter aparatoj per Google Drive, Nextcloud aŭ WebDAV
 • Serĉo el la titolbreto; rezultoj malfermiĝas super la teksto
-• Fenestraĵoj sur la hejma ekrano: ĉiutaga verso kaj Paroli
 • Serĉeblaj agordoj kaj aktiveclisto
+• Fenestraĵoj sur la hejma ekrano: ĉiutaga verso kaj Paroli
 • Novaj lernovidbendoj kaj uzantogvidilo
+
+Faru savkopion antaŭ ĝisdatigo. Ĉiuj ŝanĝoj: andbible.org

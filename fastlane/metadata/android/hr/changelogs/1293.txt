@@ -1,8 +1,9 @@
-AndBible 6.0: aplikacija za proučavanje Biblije za telefon, tablet i računalo.
+AndBible 6.0: proučavanje Biblije na svim platformama, sada i na Windowsu, Macu i Linuxu, s obnovljenim sučeljem.
 
-• Obnovljeno sučelje za sve platforme
-• Sinkronizacija straničnika, bilješki, radnih bilježnica i planova čitanja između uređaja
+• Sinkronizacija straničnika, bilješki, radnih bilježnica i planova čitanja putem Google Drivea, Nextclouda ili WebDAV-a
 • Pretraživanje iz naslovne trake; rezultati se otvaraju iznad teksta
-• Widgeti za početni zaslon: redak dana i Govor
 • Pretražive postavke i popis aktivnosti
-• Novi video vodiči i korisnički vodič
+• Widgeti za početni zaslon: redak dana i Govor
+• Novi video vodiči i priručnik
+
+Napravite sigurnosnu kopiju prije ažuriranja. Promjene: andbible.org

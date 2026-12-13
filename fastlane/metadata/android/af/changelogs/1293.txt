@@ -1,8 +1,9 @@
-AndBible 6.0: een Bybelstudie-toep vir foon, tablet en rekenaar.
+AndBible 6.0: een Bybelstudie-toep op elke platform, nou ook op Windows, Mac en Linux.
 
-• 'n Vernuwde koppelvlak, gedeel deur elke platform
-• Sinkroniseer boekmerke, notas, Studie Blokkies en leesplanne tussen jou toestelle
+• Sinkroniseer boekmerke, notas, Studie Blokkies en leesplanne tussen jou toestelle met Google Drive, Nextcloud of WebDAV
 • Soek vanaf die titelbalk; resultate maak oor die teks oop
-• Tuisskerm-legstukke: daaglikse vers en Praat
 • Deursoekbare instellings en 'n aktiwiteitslys
+• Tuisskerm-legstukke: daaglikse vers en Praat
 • Nuwe instruksievideo's en gebruikersgids
+
+Maak 'n rugsteun voordat jy opdateer. Alle veranderings: andbible.org
