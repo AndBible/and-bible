@@ -234,7 +234,7 @@ class DesktopSyncDriverTest {
     @Test fun closeCancelsAPassWaitingOnTheJoinPlanAndStillPushes() = runTest {
         val pass = CompletableDeferred<Boolean>() // its plan dialog is open: it never ends by itself
         val f = fixture { pass }
-        driver(f, awaitsAnswer = kotlinx.coroutines.flow.MutableStateFlow(true)); f.ready.complete(Unit)
+        driver(f, awaitsAnswer = kotlinx.coroutines.flow.MutableStateFlow(true), cancelAsking = { pass.cancel(); true }); f.ready.complete(Unit)
         runCurrent()
         val before = currentTime
         runClose(f.driver)
@@ -279,12 +279,41 @@ class DesktopSyncDriverTest {
         assertEquals(0, f.startedPasses)
     }
 
+    /** Own pass ran, then a queued external "Sync now" pass asks and is cancelled: edits after the own pass still get the close push. */
+    @Test fun closePushesWhenAQueuedExternalPassThatAsksIsCancelledAfterTheOwnPassRan() = runTest {
+        val own = CompletableDeferred<Boolean>()
+        val external = CompletableDeferred<Boolean>()
+        val asks = kotlinx.coroutines.flow.MutableStateFlow(false)
+        val f = fixture { own }
+        driver(f, external = { external.takeIf { it.isActive } }, awaitsAnswer = asks,
+            cancelAsking = { external.cancel(); true })
+        f.ready.complete(Unit)
+        runCurrent()
+        backgroundScope.launch { delay(1_000); own.complete(true); delay(1_000); asks.value = true }
+        runClose(f.driver)
+        assertTrue(external.isCancelled)
+        assertEquals(1, f.closePasses, "the close push runs after the cancelled external pass")
+    }
+
+    /** The question was answered between the first sighting and the cancel: the pass is not cancelled, only waited for. */
+    @Test fun closeDoesNotCancelAPassWhoseQuestionWasAnsweredInBetween() = runTest {
+        val pass = CompletableDeferred<Boolean>()
+        val f = fixture { pass }
+        driver(f, awaitsAnswer = kotlinx.coroutines.flow.MutableStateFlow(true), cancelAsking = { false })
+        f.ready.complete(Unit)
+        runCurrent()
+        backgroundScope.launch { delay(1_000); pass.complete(true) }
+        runClose(f.driver)
+        assertFalse(pass.isCancelled, "a pass that no longer asks is not cancelled")
+        assertEquals(0, f.closePasses, "it did the sync work")
+    }
+
     /** The close began while the pass was still probing; its question opens later: the pass is cancelled then. */
     @Test fun closeCancelsAPassWhoseQuestionOpensWhileTheCloseWaits() = runTest {
         val pass = CompletableDeferred<Boolean>()
         val asks = kotlinx.coroutines.flow.MutableStateFlow(false)
         val f = fixture { pass }
-        driver(f, awaitsAnswer = asks); f.ready.complete(Unit)
+        driver(f, awaitsAnswer = asks, cancelAsking = { pass.cancel(); true }); f.ready.complete(Unit)
         runCurrent()
         backgroundScope.launch { delay(3_000); asks.value = true }
         val before = currentTime

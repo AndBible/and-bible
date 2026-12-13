@@ -492,6 +492,14 @@ class CloudSyncTwoPhaseJoinTest {
         assertEquals(listOf(joinWaits(c)), noticesDuring { androidAutomaticPass(f) }.map { it.text }, "another incomplete folder is a new incident")
     }
 
+    /** A namespace reset forgets the join-wait mark with the other sync state: a new cloud is a new incident. */
+    @Test fun namespaceResetForgetsTheJoinWaitMark() = withFixture { f ->
+        val c = SyncableDatabaseDefinition.WORKSPACES
+        f.db(c).dao.setConfig(JOIN_WAIT_NOTIFIED_KEY, "incident")
+        f.cloud.applyNamespaceReset(f.db(c))
+        assertNull(f.db(c).dao.getString(JOIN_WAIT_NOTIFIED_KEY))
+    }
+
     /** The same for a vanished cloud folder on an iOS/desktop foreground pass; once joined again, the mark is gone. */
     @Test fun automaticPassReportsAVanishedCloudFolderOnce() = withFixture { f ->
         val c = SyncableDatabaseDefinition.WORKSPACES

@@ -47,6 +47,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -1239,6 +1240,7 @@ class CloudSync(
         dbDef.dao.removeConfig(PATCH_FULL_LISTINGS_KEY)
         dbDef.dao.removeConfig(SUPERSEDED_DEVICE_FOLDER_KEY)
         dbDef.dao.removeConfig(OWN_PATCH_SUSPECTED_LOST_KEY)
+        dbDef.dao.removeConfig(JOIN_WAIT_NOTIFIED_KEY)
         publishPatchGaps(dbDef.category, emptyList())
         refusedUploadPasses.reset(dbDef.category)
     }
@@ -1727,7 +1729,10 @@ class CloudSync(
                     // A pass cancelled meanwhile (the desktop close, for another category's question; the app left) decided
                     // nothing about this category: with its data back, it stays on and undecided, and the next pass that
                     // may ask asks again. Any other failure turns its sync off.
-                    if (t !is CancellationException || restoreFailed) dbDef.category.setSyncEnabled(settings, false)
+                    // Cancelled also when the failure that surfaced is another exception (the cancel can break the merge's IO).
+                    val cancelled = t is CancellationException || !currentCoroutineContext().isActive
+                    if (!cancelled || restoreFailed) dbDef.category.setSyncEnabled(settings, false)
+                    if (cancelled && !restoreFailed && t !is CancellationException) currentCoroutineContext().ensureActive()
                     // A gap with the device's data put back ends the replace normally: a throw out of it drops the
                     // database instance, and the caller's retry (skip and merge) goes on with this accessor.
                     if (t is PatchGapDuringMerge && !restoreFailed) {
@@ -2160,8 +2165,15 @@ class CloudSync(
      * until a pass they start (Sync now) decides; a background notice, as nobody may be looking.
      */
     private suspend fun noteJoinWait(dbDef: SyncableDatabaseAccessor<*>, incident: String, run: SyncErrorReporter.Run) {
-        if (dbDef.dao.getString(JOIN_WAIT_NOTIFIED_KEY) == incident) return
-        dbDef.dao.setConfig(JOIN_WAIT_NOTIFIED_KEY, incident)
+        try {
+            if (dbDef.dao.getString(JOIN_WAIT_NOTIFIED_KEY) == incident) return
+            dbDef.dao.setConfig(JOIN_WAIT_NOTIFIED_KEY, incident)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) { // the notice is a courtesy: a failing write must not abort the pass for every category
+            logSyncFailure(dbDef, "join wait notice", e)
+            return
+        }
         run.notice(strings.syncJoinWaits(strings.syncCategoryContents(dbDef.category.name)), background = true)
     }
 

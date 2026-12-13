@@ -137,7 +137,14 @@ class DesktopSyncDriver(
             if (pass != null && !pass.job.isCompleted) { // also a pass that is still Starting or being cancelled
                 task.beginVisibleWork()
                 if (!joinUnlessItAsks(pass.job)) {
-                    if (pass.ran) { externalPass()?.takeUnless { it.isCompleted }?.let { joinUnlessItAsks(it) }; return@withTimeoutOrNull true }
+                    if (pass.ran) {
+                        val ext = externalPass()?.takeUnless { it.isCompleted }
+                        // An external pass that asks and is cancelled did not push what changed after the own pass: the
+                        // close pass is still owed then.
+                        if (ext == null || !joinUnlessItAsks(ext)) return@withTimeoutOrNull true
+                        runClosePass(task::beginVisibleWork)
+                        return@withTimeoutOrNull true
+                    }
                     // It saw the stop before it began: it did nothing, so the close pass is still owed.
                 }
             }
@@ -172,8 +179,11 @@ class DesktopSyncDriver(
             select { asks.onAwait { it }; ends.onAwait { it } }.also { asks.cancel(); ends.cancel() }
         }
         if (!asks) return false
-        Log.i(TAG, "Closing while a sync question waits for an answer: cancelling that pass, then pushing")
-        cancelPassAwaitingAnswer()
+        if (!cancelPassAwaitingAnswer()) { // answered in between: the pass runs on, it is only waited for
+            job.join()
+            return false
+        }
+        Log.i(TAG, "Closing while a sync question waits for an answer: cancelled that pass, then pushing")
         job.cancel()
         job.join()
         return true
