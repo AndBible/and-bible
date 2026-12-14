@@ -1,0 +1,9 @@
+AndBible 6.0: estudio bíblico en todas las plataformas, ahora también en Windows, Mac y Linux, con interfaz renovada.
+
+• Sincroniza marcadores, notas, pizarras de estudio y planes de lectura con Google Drive, Nextcloud o WebDAV
+• Busca desde la barra de título; los resultados se abren sobre el texto
+• Ajustes con búsqueda y una lista de actividad
+• Widgets de inicio: versículo diario y Leer en voz alta
+• Nuevos videotutoriales y guía
+
+Haz una copia antes de actualizar. Cambios: andbible.org

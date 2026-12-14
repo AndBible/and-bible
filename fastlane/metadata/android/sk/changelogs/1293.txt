@@ -1,0 +1,9 @@
+AndBible 6.0: jedna aplikácia na štúdium Biblie teraz aj na Windows, Mac a Linux, s obnoveným rozhraním.
+
+• Synchronizácia záložiek, poznámok, študijných zložiek a plánov čítania cez Google Drive, Nextcloud alebo WebDAV
+• Vyhľadávanie z titulného panela; výsledky sa otvoria nad textom
+• Nastavenia s vyhľadávaním a zoznam aktivít
+• Widgety na domovskej obrazovke: verš dňa a Predčítanie
+• Nové videonávody a používateľská príručka
+
+Pred aktualizáciou urobte zálohu. Zmeny: andbible.org
