@@ -2203,9 +2203,9 @@ http://www.heartlight.org 准予使用
   <string name="release_notice_platform_install">開啟安裝說明</string>
   <string name="recommend_intro">我想向您推薦 AndBible。</string>
   <string name="recommend_body">這是一款免費、無廣告的聖經研讀應用程式，適用於手機、平板電腦和電腦。</string>
-  <string name="recommend_get_it">在此取得：%s</string>
+  <string name="recommend_get_it">在此下載：%s</string>
   <string name="recommend_share_link">分享連結</string>
-  <string name="recommend_qr_caption">掃描即可在您的手機、平板電腦或電腦上取得 AndBible。</string>
+  <string name="recommend_qr_caption">掃描即可在您的手機、平板電腦或電腦上下載 AndBible。</string>
   <string name="desktop_activation_failed">AndBible 已在執行，但其視窗沒有回應。請切換到執行中的實例後再試一次。任何傳入的檔案都未確認已送達。</string>
   <!--dialog copy: B3a-->
   <string name="ai_cannot_be_undone_detail">此操作無法復原。</string>

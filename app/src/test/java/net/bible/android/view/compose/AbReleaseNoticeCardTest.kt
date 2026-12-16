@@ -153,14 +153,14 @@ class AbReleaseNoticeCardTest {
 
     @Test fun desktopVariantHidesComputerAndOffersSponsor() {
         show(computerAllowed = false)
-        compose.onNodeWithText("Get AndBible on your computer").assertDoesNotExist()
+        compose.onNodeWithText("Download AndBible for your computer").assertDoesNotExist()
         compose.onNodeWithText("Sponsor development").performScrollTo().performClick()
         assertEquals(listOf<Pair<ReleaseNoticeAction?, Boolean>>(ReleaseNoticeAction.SPONSOR to false), answers)
     }
 
     @Test fun mobileVariantOffersComputerAction() {
         show()
-        compose.onNodeWithText("Get AndBible on your computer").performScrollTo().performClick()
+        compose.onNodeWithText("Download AndBible for your computer").performScrollTo().performClick()
         assertEquals(listOf<Pair<ReleaseNoticeAction?, Boolean>>(ReleaseNoticeAction.COMPUTER to false), answers)
     }
 

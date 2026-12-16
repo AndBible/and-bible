@@ -2195,7 +2195,7 @@ Don\'t show this message again
   <string name="release_notice_platform_iphone_ipad">iPhone &amp; iPad</string>
   <string name="release_notice_video_title">%s లో కొత్తగా ఏముందో చూడండి</string>
   <string name="release_notice_video_subtitle">YouTube లో వీడియో పర్యటన</string>
-  <string name="release_notice_computer_title">మీ కంప్యూటర్‌లో AndBible పొందండి</string>
+  <string name="release_notice_computer_title">మీ కంప్యూటర్‌లో AndBible డౌన్‌లోడ్ చేసుకోండి</string>
   <string name="release_notice_computer_subtitle">Windows, Mac మరియు Linux</string>
   <string name="release_notice_share_title">AndBible ను స్నేహితునితో పంచుకోండి</string>
   <string name="release_notice_share_subtitle">లింక్ లేదా QR కోడ్ · మెనూలో కూడా</string>
@@ -2206,9 +2206,9 @@ Don\'t show this message again
   <string name="release_notice_platform_install">ఇన్‌స్టాలేషన్ సూచనలను తెరవండి</string>
   <string name="recommend_intro">AndBible ను మీకు సిఫార్సు చేయాలనుకుంటున్నాను.</string>
   <string name="recommend_body">ఇది ఫోన్‌లు, టాబ్లెట్‌లు మరియు కంప్యూటర్‌ల కోసం ఉచిత, ప్రకటనలు లేని బైబిల్ అధ్యయన యాప్.</string>
-  <string name="recommend_get_it">ఇక్కడ పొందండి: %s</string>
+  <string name="recommend_get_it">ఇక్కడ డౌన్‌లోడ్ చేసుకోండి: %s</string>
   <string name="recommend_share_link">లింక్‌ను పంచుకోండి</string>
-  <string name="recommend_qr_caption">మీ ఫోన్, టాబ్లెట్ లేదా కంప్యూటర్ కోసం AndBible పొందడానికి స్కాన్ చేయండి.</string>
+  <string name="recommend_qr_caption">మీ ఫోన్, టాబ్లెట్ లేదా కంప్యూటర్ కోసం AndBible డౌన్‌లోడ్ చేసుకోవడానికి స్కాన్ చేయండి.</string>
   <string name="desktop_activation_failed">AndBible ఇప్పటికే నడుస్తోంది, కానీ దాని విండో స్పందించలేదు. నడుస్తున్న ఇన్‌స్టెన్స్‌కు మారి మళ్లీ ప్రయత్నించండి. వచ్చిన ఫైళ్లు అందజేయబడినట్లు నిర్ధారణ కాలేదు.</string>
   <!--dialog copy: B3a-->
   <string name="ai_cannot_be_undone_detail">దీన్ని రద్దు చేయలేరు.</string>

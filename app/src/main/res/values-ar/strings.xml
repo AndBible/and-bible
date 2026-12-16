@@ -2179,7 +2179,7 @@
   <string name="release_notice_platform_iphone_ipad">iPhone وiPad</string>
   <string name="release_notice_video_title">اكتشف الجديد في %s</string>
   <string name="release_notice_video_subtitle">جولة بالفيديو على YouTube</string>
-  <string name="release_notice_computer_title">احصل على AndBible على حاسوبك</string>
+  <string name="release_notice_computer_title">نزّل AndBible على حاسوبك</string>
   <string name="release_notice_computer_subtitle">Windows وMac وLinux</string>
   <string name="release_notice_share_title">شارك AndBible مع صديق</string>
   <string name="release_notice_share_subtitle">رابط أو رمز QR · متوفر أيضًا في القائمة</string>
@@ -2190,9 +2190,9 @@
   <string name="release_notice_platform_install">فتح تعليمات التثبيت</string>
   <string name="recommend_intro">أودّ أن أوصيك بتطبيق AndBible.</string>
   <string name="recommend_body">إنه تطبيق مجاني وخالٍ من الإعلانات لدراسة الكتاب المقدس للهواتف واللوحيات والحواسيب.</string>
-  <string name="recommend_get_it">احصل عليه من هنا: %s</string>
+  <string name="recommend_get_it">نزّله من هنا: %s</string>
   <string name="recommend_share_link">مشاركة رابط</string>
-  <string name="recommend_qr_caption">امسح الرمز للحصول على AndBible لهاتفك أو لوحك أو حاسوبك.</string>
+  <string name="recommend_qr_caption">امسح الرمز لتنزيل AndBible لهاتفك أو لوحك أو حاسوبك.</string>
   <string name="desktop_activation_failed">AndBible قيد التشغيل بالفعل، لكن نافذته لم تستجب. انتقل إلى النسخة العاملة وحاول مرة أخرى. لم يتم تأكيد تسليم أي ملفات واردة.</string>
   <!--dialog copy: B3a-->
   <string name="ai_cannot_be_undone_detail">لا يمكن التراجع عن هذا.</string>

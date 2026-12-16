@@ -2179,7 +2179,7 @@ versão do aplicativo, que sempre exibe a calculadora, mesmo se os dados do apli
   <string name="release_notice_platform_iphone_ipad">iPhone e iPad</string>
   <string name="release_notice_video_title">Veja as novidades da versão %s</string>
   <string name="release_notice_video_subtitle">Visita guiada em vídeo no YouTube</string>
-  <string name="release_notice_computer_title">Obtenha o AndBible no seu computador</string>
+  <string name="release_notice_computer_title">Descarregue o AndBible no seu computador</string>
   <string name="release_notice_computer_subtitle">Windows, Mac e Linux</string>
   <string name="release_notice_share_title">Partilhe o AndBible com um amigo</string>
   <string name="release_notice_share_subtitle">Ligação ou código QR · também no menu</string>
@@ -2190,9 +2190,9 @@ versão do aplicativo, que sempre exibe a calculadora, mesmo se os dados do apli
   <string name="release_notice_platform_install">Abrir instruções de instalação</string>
   <string name="recommend_intro">Gostaria de lhe recomendar o AndBible.</string>
   <string name="recommend_body">É uma aplicação de estudo da Bíblia gratuita e sem anúncios para telemóveis, tablets e computadores.</string>
-  <string name="recommend_get_it">Obtenha-a aqui: %s</string>
+  <string name="recommend_get_it">Descarregue-a aqui: %s</string>
   <string name="recommend_share_link">Partilhar uma ligação</string>
-  <string name="recommend_qr_caption">Leia o código para obter o AndBible para o seu telemóvel, tablet ou computador.</string>
+  <string name="recommend_qr_caption">Leia o código para descarregar o AndBible para o seu telemóvel, tablet ou computador.</string>
   <string name="desktop_activation_failed">O AndBible já está em execução, mas a sua janela não respondeu. Mude para a instância em execução e tente novamente. Não foi confirmado que os ficheiros recebidos tenham sido entregues.</string>
   <!--dialog copy: B3a-->
   <string name="ai_cannot_be_undone_detail">Esta ação não pode ser anulada.</string>

@@ -2233,7 +2233,7 @@ Režim opakovania bol vypnutý, pretože
   <string name="release_notice_platform_iphone_ipad">iPhone &amp; iPad</string>
   <string name="release_notice_video_title">Pozrite si, čo je nové vo verzii %s</string>
   <string name="release_notice_video_subtitle">Video prehliadka na YouTube</string>
-  <string name="release_notice_computer_title">Získajte AndBible do počítača</string>
+  <string name="release_notice_computer_title">Stiahnite si AndBible do počítača</string>
   <string name="release_notice_computer_subtitle">Windows, Mac a Linux</string>
   <string name="release_notice_share_title">Zdieľajte AndBible s priateľom</string>
   <string name="release_notice_share_subtitle">Odkaz alebo QR kód · aj v ponuke</string>
@@ -2246,7 +2246,7 @@ Režim opakovania bol vypnutý, pretože
   <string name="recommend_body">Je to bezplatná aplikácia na štúdium Biblie bez reklám pre telefóny, tablety a počítače.</string>
   <string name="recommend_get_it">Stiahni si ju tu: %s</string>
   <string name="recommend_share_link">Zdieľať odkaz</string>
-  <string name="recommend_qr_caption">Naskenujte a získajte AndBible pre telefón, tablet alebo počítač.</string>
+  <string name="recommend_qr_caption">Naskenujte a stiahnite si AndBible pre telefón, tablet alebo počítač.</string>
   <string name="desktop_activation_failed">AndBible už beží, ale jeho okno neodpovedalo. Prepnite sa na bežiacu inštanciu a skúste to znova. Prichádzajúce súbory neboli potvrdené ako doručené.</string>
   <!--dialog copy: B3a-->
   <string name="ai_cannot_be_undone_detail">Toto sa nedá vrátiť späť.</string>

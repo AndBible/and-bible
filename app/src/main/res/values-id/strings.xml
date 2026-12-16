@@ -2127,7 +2127,7 @@ Menu konteks Pengaturan Penanda Buku memungkinkan penanda buku untuk dikelompokk
   <string name="release_notice_platform_iphone_ipad">iPhone &amp; iPad</string>
   <string name="release_notice_video_title">Lihat yang baru di %s</string>
   <string name="release_notice_video_subtitle">Tur video di YouTube</string>
-  <string name="release_notice_computer_title">Dapatkan AndBible di komputer Anda</string>
+  <string name="release_notice_computer_title">Unduh AndBible di komputer Anda</string>
   <string name="release_notice_computer_subtitle">Windows, Mac, dan Linux</string>
   <string name="release_notice_share_title">Bagikan AndBible kepada teman</string>
   <string name="release_notice_share_subtitle">Tautan atau kode QR · juga ada di menu</string>
@@ -2138,9 +2138,9 @@ Menu konteks Pengaturan Penanda Buku memungkinkan penanda buku untuk dikelompokk
   <string name="release_notice_platform_install">Buka petunjuk instalasi</string>
   <string name="recommend_intro">Saya ingin merekomendasikan AndBible kepada Anda.</string>
   <string name="recommend_body">Ini adalah aplikasi studi Alkitab gratis tanpa iklan untuk ponsel, tablet, dan komputer.</string>
-  <string name="recommend_get_it">Dapatkan di sini: %s</string>
+  <string name="recommend_get_it">Unduh di sini: %s</string>
   <string name="recommend_share_link">Bagikan tautan</string>
-  <string name="recommend_qr_caption">Pindai untuk mendapatkan AndBible di ponsel, tablet, atau komputer Anda.</string>
+  <string name="recommend_qr_caption">Pindai untuk mengunduh AndBible di ponsel, tablet, atau komputer Anda.</string>
   <string name="desktop_activation_failed">AndBible sudah berjalan, tetapi jendelanya tidak merespons. Beralihlah ke instans yang sedang berjalan dan coba lagi. File yang masuk tidak terkonfirmasi telah terkirim.</string>
   <!--dialog copy: B3a-->
   <string name="ai_cannot_be_undone_detail">Tindakan ini tidak dapat dibatalkan.</string>

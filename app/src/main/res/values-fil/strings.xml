@@ -2098,7 +2098,7 @@
   <string name="release_notice_platform_iphone_ipad">iPhone &amp; iPad</string>
   <string name="release_notice_video_title">Tingnan ang bago sa %s</string>
   <string name="release_notice_video_subtitle">Video tour sa YouTube</string>
-  <string name="release_notice_computer_title">Kunin ang AndBible sa iyong computer</string>
+  <string name="release_notice_computer_title">I-download ang AndBible sa iyong computer</string>
   <string name="release_notice_computer_subtitle">Windows, Mac at Linux</string>
   <string name="release_notice_share_title">Ibahagi ang AndBible sa isang kaibigan</string>
   <string name="release_notice_share_subtitle">Link o QR code · nasa menu rin</string>
@@ -2109,9 +2109,9 @@
   <string name="release_notice_platform_install">Buksan ang mga tagubilin sa pag-install</string>
   <string name="recommend_intro">Gusto kong irekomenda sa iyo ang AndBible.</string>
   <string name="recommend_body">Isa itong libre at walang ad na app sa pag-aaral ng Bibliya para sa mga telepono, tablet at computer.</string>
-  <string name="recommend_get_it">Kunin dito: %s</string>
+  <string name="recommend_get_it">I-download dito: %s</string>
   <string name="recommend_share_link">Magbahagi ng link</string>
-  <string name="recommend_qr_caption">I-scan para makuha ang AndBible para sa iyong telepono, tablet o computer.</string>
+  <string name="recommend_qr_caption">I-scan para i-download ang AndBible para sa iyong telepono, tablet o computer.</string>
   <string name="desktop_activation_failed">Tumatakbo na ang AndBible, ngunit hindi tumugon ang window nito. Lumipat sa tumatakbong instance at subukang muli. Hindi nakumpirma na naihatid ang anumang papasok na file.</string>
   <!--dialog copy: B3a-->
   <string name="ai_cannot_be_undone_detail">Hindi na ito maibabalik.</string>

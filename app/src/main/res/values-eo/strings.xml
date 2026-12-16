@@ -2151,7 +2151,7 @@ Ne montri tion ĉi denove</string>
   <string name="release_notice_platform_iphone_ipad">iPhone &amp; iPad</string>
   <string name="release_notice_video_title">Vidu kio novas en %s</string>
   <string name="release_notice_video_subtitle">Video-turneo en YouTube</string>
-  <string name="release_notice_computer_title">Akiru AndBible por via komputilo</string>
+  <string name="release_notice_computer_title">Elŝutu AndBible por via komputilo</string>
   <string name="release_notice_computer_subtitle">Windows, Mac kaj Linux</string>
   <string name="release_notice_share_title">Kunhavigu AndBible kun amiko</string>
   <string name="release_notice_share_subtitle">Ligilo aŭ QR-kodo · ankaŭ en la menuo</string>
@@ -2162,9 +2162,9 @@ Ne montri tion ĉi denove</string>
   <string name="release_notice_platform_install">Malfermi instalajn instrukciojn</string>
   <string name="recommend_intro">Mi ŝatus rekomendi AndBible al vi.</string>
   <string name="recommend_body">Ĝi estas senpaga, senreklama aplikaĵo pri Biblia studado por telefonoj, tabulkomputiloj kaj komputiloj.</string>
-  <string name="recommend_get_it">Akiru ĝin ĉi tie: %s</string>
+  <string name="recommend_get_it">Elŝutu ĝin ĉi tie: %s</string>
   <string name="recommend_share_link">Kunhavigi ligilon</string>
-  <string name="recommend_qr_caption">Skanu por akiri AndBible por via telefono, tabulkomputilo aŭ komputilo.</string>
+  <string name="recommend_qr_caption">Skanu por elŝuti AndBible por via telefono, tabulkomputilo aŭ komputilo.</string>
   <string name="desktop_activation_failed">AndBible jam funkcias, sed ĝia fenestro ne respondis. Ŝanĝu al la funkcianta kopio kaj reprovu. Envenintaj dosieroj ne estis konfirmitaj kiel liveritaj.</string>
   <!--dialog copy: B3a-->
   <string name="ai_cannot_be_undone_detail">Tio ne povas esti malfarita.</string>

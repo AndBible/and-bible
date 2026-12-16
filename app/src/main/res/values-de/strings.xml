@@ -2167,9 +2167,9 @@ Diese Nachricht nicht mehr anzeigen</string>
   <string name="release_notice_platform_install">Installationsanleitung öffnen</string>
   <string name="recommend_intro">Ich möchte dir AndBible empfehlen.</string>
   <string name="recommend_body">Es ist eine kostenlose, werbefreie Bibelstudien-App für Smartphones, Tablets und Computer.</string>
-  <string name="recommend_get_it">Hier bekommst du sie: %s</string>
+  <string name="recommend_get_it">Hier kannst du sie herunterladen: %s</string>
   <string name="recommend_share_link">Link teilen</string>
-  <string name="recommend_qr_caption">Scannen, um AndBible für dein Smartphone, Tablet oder Computer zu erhalten.</string>
+  <string name="recommend_qr_caption">Scannen, um AndBible für dein Smartphone, Tablet oder Computer herunterzuladen.</string>
   <string name="desktop_activation_failed">AndBible läuft bereits, aber sein Fenster hat nicht reagiert. Wechseln Sie zur laufenden Instanz und versuchen Sie es erneut. Eingehende Dateien wurden möglicherweise nicht zugestellt.</string>
   <!--dialog copy: B3a-->
   <string name="ai_cannot_be_undone_detail">Dies kann nicht rückgängig gemacht werden.</string>

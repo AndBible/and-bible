@@ -2231,7 +2231,7 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <string name="release_notice_platform_iphone_ipad">iPhone a iPad</string>
   <string name="release_notice_video_title">Podívejte se, co je nového v %s</string>
   <string name="release_notice_video_subtitle">Video prohlídka na YouTube</string>
-  <string name="release_notice_computer_title">Získejte AndBible do počítače</string>
+  <string name="release_notice_computer_title">Stáhněte si AndBible do počítače</string>
   <string name="release_notice_computer_subtitle">Windows, Mac a Linux</string>
   <string name="release_notice_share_title">Sdílejte AndBible s přítelem</string>
   <string name="release_notice_share_subtitle">Odkaz nebo QR kód · také v nabídce</string>
@@ -2242,9 +2242,9 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <string name="release_notice_platform_install">Otevřít návod k instalaci</string>
   <string name="recommend_intro">Rád bych vám doporučil AndBible.</string>
   <string name="recommend_body">Je to bezplatná aplikace pro studium Bible bez reklam pro telefony, tablety a počítače.</string>
-  <string name="recommend_get_it">Získáte ji zde: %s</string>
+  <string name="recommend_get_it">Stáhnete si ji zde: %s</string>
   <string name="recommend_share_link">Sdílet odkaz</string>
-  <string name="recommend_qr_caption">Naskenujte a získejte AndBible pro telefon, tablet nebo počítač.</string>
+  <string name="recommend_qr_caption">Naskenujte a stáhněte si AndBible pro telefon, tablet nebo počítač.</string>
   <string name="desktop_activation_failed">AndBible již běží, ale jeho okno nereagovalo. Přepněte se na běžící instanci a zkuste to znovu. Příchozí soubory nebyly potvrzeny jako doručené.</string>
   <!--dialog copy: B3a-->
   <string name="ai_cannot_be_undone_detail">Toto nelze vrátit zpět.</string>

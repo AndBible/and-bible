@@ -2210,9 +2210,9 @@ Lors de l’utilisation de Google Drive, l’accès à %s n’est accordé qu’
   <string name="release_notice_platform_install">Ouvrir les instructions d\'installation</string>
   <string name="recommend_intro">J\'aimerais vous recommander AndBible.</string>
   <string name="recommend_body">C\'est une application d\'étude biblique gratuite et sans publicité pour téléphones, tablettes et ordinateurs.</string>
-  <string name="recommend_get_it">Obtenez-la ici : %s</string>
+  <string name="recommend_get_it">Téléchargez-la ici : %s</string>
   <string name="recommend_share_link">Partager un lien</string>
-  <string name="recommend_qr_caption">Scannez pour obtenir AndBible sur votre téléphone, votre tablette ou votre ordinateur.</string>
+  <string name="recommend_qr_caption">Scannez pour télécharger AndBible sur votre téléphone, votre tablette ou votre ordinateur.</string>
   <string name="desktop_activation_failed">AndBible est déjà en cours d\'exécution, mais sa fenêtre ne répond pas. Passez à l\'instance en cours et réessayez. La remise des fichiers entrants n\'a pas été confirmée.</string>
   <!--dialog copy: B3a-->
   <string name="ai_cannot_be_undone_detail">Cette action est irréversible.</string>

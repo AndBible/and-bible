@@ -2098,7 +2098,7 @@
   <string name="release_notice_platform_iphone_ipad">iPhone &amp; iPad</string>
   <string name="release_notice_video_title">Вижте какво е новото в %s</string>
   <string name="release_notice_video_subtitle">Видео обиколка в YouTube</string>
-  <string name="release_notice_computer_title">Вземете AndBible на вашия компютър</string>
+  <string name="release_notice_computer_title">Изтеглете AndBible на вашия компютър</string>
   <string name="release_notice_computer_subtitle">Windows, Mac и Linux</string>
   <string name="release_notice_share_title">Споделете AndBible с приятел</string>
   <string name="release_notice_share_subtitle">Връзка или QR код · също в менюто</string>
@@ -2111,7 +2111,7 @@
   <string name="recommend_body">Това е безплатно приложение за изучаване на Библията без реклами за телефони, таблети и компютри.</string>
   <string name="recommend_get_it">Изтеглете го оттук: %s</string>
   <string name="recommend_share_link">Сподели връзка</string>
-  <string name="recommend_qr_caption">Сканирайте, за да вземете AndBible за вашия телефон, таблет или компютър.</string>
+  <string name="recommend_qr_caption">Сканирайте, за да изтеглите AndBible за вашия телефон, таблет или компютър.</string>
   <string name="desktop_activation_failed">AndBible вече работи, но прозорецът му не отговори. Преминете към работещия екземпляр и опитайте отново. Входящите файлове не са потвърдени като доставени.</string>
   <!--dialog copy: B3a-->
   <string name="ai_cannot_be_undone_detail">Това не може да бъде отменено.</string>

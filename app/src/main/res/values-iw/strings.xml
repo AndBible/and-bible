@@ -2175,7 +2175,7 @@
   <string name="recommend_body">זוהי אפליקציה חינמית וללא פרסומות ללימוד המקרא עבור טלפונים, טאבלטים ומחשבים.</string>
   <string name="recommend_get_it">להורדה כאן: %s</string>
   <string name="recommend_share_link">שתף קישור</string>
-  <string name="recommend_qr_caption">סרוק כדי להשיג את AndBible לטלפון, לטאבלט או למחשב שלך.</string>
+  <string name="recommend_qr_caption">סרוק כדי להוריד את AndBible לטלפון, לטאבלט או למחשב שלך.</string>
   <string name="desktop_activation_failed">AndBible כבר פועל, אך החלון שלו לא הגיב. עבור למופע הפועל ונסה שוב. קבצים נכנסים לא אושרו כמסורים.</string>
   <!--dialog copy: B3a-->
   <string name="ai_cannot_be_undone_detail">לא ניתן לבטל פעולה זו.</string>

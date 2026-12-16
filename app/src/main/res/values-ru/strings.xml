@@ -2241,7 +2241,7 @@ http://www.heartlight.org, разрешение предоставлено
   <string name="recommend_body">Это бесплатное приложение для изучения Библии без рекламы для телефонов, планшетов и компьютеров.</string>
   <string name="recommend_get_it">Скачать здесь: %s</string>
   <string name="recommend_share_link">Поделиться ссылкой</string>
-  <string name="recommend_qr_caption">Отсканируйте, чтобы получить AndBible для телефона, планшета или компьютера.</string>
+  <string name="recommend_qr_caption">Отсканируйте, чтобы скачать AndBible для телефона, планшета или компьютера.</string>
   <string name="desktop_activation_failed">AndBible уже запущен, но его окно не отвечает. Переключитесь на запущенный экземпляр и повторите попытку. Входящие файлы не были подтверждены как доставленные.</string>
   <!--dialog copy: B3a-->
   <string name="ai_cannot_be_undone_detail">Это действие нельзя отменить.</string>

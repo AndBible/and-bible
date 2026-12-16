@@ -2206,7 +2206,7 @@
   <string name="release_notice_platform_iphone_ipad">iPhone и iPad</string>
   <string name="release_notice_video_title">Погледајте шта је ново у %s</string>
   <string name="release_notice_video_subtitle">Видео обилазак на YouTube-у</string>
-  <string name="release_notice_computer_title">Набавите AndBible за свој рачунар</string>
+  <string name="release_notice_computer_title">Преузмите AndBible за свој рачунар</string>
   <string name="release_notice_computer_subtitle">Windows, Mac и Linux</string>
   <string name="release_notice_share_title">Поделите AndBible са пријатељем</string>
   <string name="release_notice_share_subtitle">Веза или QR код · такође у менију</string>
@@ -2219,7 +2219,7 @@
   <string name="recommend_body">То је бесплатна апликација за проучавање Библије без реклама, за телефоне, таблете и рачунаре.</string>
   <string name="recommend_get_it">Преузмите је овде: %s</string>
   <string name="recommend_share_link">Подели везу</string>
-  <string name="recommend_qr_caption">Скенирајте да набавите AndBible за свој телефон, таблет или рачунар.</string>
+  <string name="recommend_qr_caption">Скенирајте да преузмете AndBible за свој телефон, таблет или рачунар.</string>
   <string name="desktop_activation_failed">AndBible је већ покренут, али његов прозор не одговара. Пређите на покренуту инстанцу и покушајте поново. Долазни фајлови нису потврђени као испоручени.</string>
   <!--dialog copy: B3a-->
   <string name="ai_cannot_be_undone_detail">Ово се не може опозвати.</string>

@@ -2190,7 +2190,7 @@ Moenie hierdie boodskap weer wys nie</string>
   <string name="release_notice_platform_iphone_ipad">iPhone &amp; iPad</string>
   <string name="release_notice_video_title">Sien wat nuut is in %s</string>
   <string name="release_notice_video_subtitle">Video-toer op YouTube</string>
-  <string name="release_notice_computer_title">Kry AndBible op jou rekenaar</string>
+  <string name="release_notice_computer_title">Laai AndBible op jou rekenaar af</string>
   <string name="release_notice_computer_subtitle">Windows, Mac en Linux</string>
   <string name="release_notice_share_title">Deel AndBible met \'n vriend</string>
   <string name="release_notice_share_subtitle">Skakel of QR-kode · ook in die kieslys</string>
@@ -2201,9 +2201,9 @@ Moenie hierdie boodskap weer wys nie</string>
   <string name="release_notice_platform_install">Maak installasie-instruksies oop</string>
   <string name="recommend_intro">Ek wil graag AndBible aan jou aanbeveel.</string>
   <string name="recommend_body">Dit is \'n gratis, advertensievrye Bybelstudie-toepassing vir foons, tablette en rekenaars.</string>
-  <string name="recommend_get_it">Kry dit hier: %s</string>
+  <string name="recommend_get_it">Laai dit hier af: %s</string>
   <string name="recommend_share_link">Deel \'n skakel</string>
-  <string name="recommend_qr_caption">Skandeer om AndBible vir jou foon, tablet of rekenaar te kry.</string>
+  <string name="recommend_qr_caption">Skandeer om AndBible vir jou foon, tablet of rekenaar af te laai.</string>
   <string name="desktop_activation_failed">AndBible loop reeds, maar sy venster het nie gereageer nie. Skakel oor na die lopende instansie en probeer weer. Inkomende lêers is nie as afgelewer bevestig nie.</string>
   <!--dialog copy: B3a-->
   <string name="ai_cannot_be_undone_detail">Dit kan nie ongedaan gemaak word nie.</string>

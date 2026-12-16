@@ -2199,7 +2199,7 @@ Quando questa funzione è attiva, puoi mostrare diverse finestre fisse nella vis
   <string name="recommend_body">È un\'app gratuita e senza pubblicità per lo studio della Bibbia su telefoni, tablet e computer.</string>
   <string name="recommend_get_it">Scaricala qui: %s</string>
   <string name="recommend_share_link">Condividi un link</string>
-  <string name="recommend_qr_caption">Inquadra il codice per ottenere AndBible sul tuo telefono, tablet o computer.</string>
+  <string name="recommend_qr_caption">Inquadra il codice per scaricare AndBible sul tuo telefono, tablet o computer.</string>
   <string name="desktop_activation_failed">AndBible è già in esecuzione, ma la sua finestra non ha risposto. Passa all\'istanza in esecuzione e riprova. Non è stato confermato che i file in arrivo siano stati consegnati.</string>
   <!--dialog copy: B3a-->
   <string name="ai_cannot_be_undone_detail">Questa azione non può essere annullata.</string>

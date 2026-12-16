@@ -2192,7 +2192,7 @@ Ne prikazuj ovu poruku ponovno.
   <string name="release_notice_platform_iphone_ipad">iPhone &amp; iPad</string>
   <string name="release_notice_video_title">Pogledajte što je novo u %s</string>
   <string name="release_notice_video_subtitle">Video obilazak na YouTubeu</string>
-  <string name="release_notice_computer_title">Nabavite AndBible za svoje računalo</string>
+  <string name="release_notice_computer_title">Preuzmite AndBible za svoje računalo</string>
   <string name="release_notice_computer_subtitle">Windows, Mac i Linux</string>
   <string name="release_notice_share_title">Podijelite AndBible s prijateljem</string>
   <string name="release_notice_share_subtitle">Poveznica ili QR kôd · i u izborniku</string>
@@ -2203,9 +2203,9 @@ Ne prikazuj ovu poruku ponovno.
   <string name="release_notice_platform_install">Otvori upute za instalaciju</string>
   <string name="recommend_intro">Želim ti preporučiti AndBible.</string>
   <string name="recommend_body">To je besplatna aplikacija za proučavanje Biblije bez reklama za telefone, tablete i računala.</string>
-  <string name="recommend_get_it">Nabavi ga ovdje: %s</string>
+  <string name="recommend_get_it">Preuzmi ga ovdje: %s</string>
   <string name="recommend_share_link">Podijeli poveznicu</string>
-  <string name="recommend_qr_caption">Skenirajte za AndBible na telefonu, tabletu ili računalu.</string>
+  <string name="recommend_qr_caption">Skenirajte da preuzmete AndBible na telefon, tablet ili računalo.</string>
   <string name="desktop_activation_failed">AndBible je već pokrenut, ali njegov prozor nije odgovorio. Prebacite se na pokrenutu instancu i pokušajte ponovno. Dolazne datoteke nisu potvrđene kao isporučene.</string>
   <!--dialog copy: B3a-->
   <string name="ai_cannot_be_undone_detail">Ovo se ne može poništiti.</string>
