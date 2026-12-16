@@ -2244,7 +2244,7 @@
   <string name="recommend_body">Este o aplicație gratuită, fără reclame, pentru studiul Bibliei, pe telefoane, tablete și computere.</string>
   <string name="recommend_get_it">Descarc-o de aici: %s</string>
   <string name="recommend_share_link">Distribuie un link</string>
-  <string name="recommend_qr_caption">Scanează pentru a obține AndBible pentru telefonul, tableta sau computerul tău.</string>
+  <string name="recommend_qr_caption">Scanează pentru a descărca AndBible pe telefonul, tableta sau computerul tău.</string>
   <string name="desktop_activation_failed">AndBible rulează deja, dar fereastra lui nu a răspuns. Comută la instanța care rulează și încearcă din nou. Fișierele primite nu au fost confirmate ca livrate.</string>
   <!--dialog copy: B3a-->
   <string name="ai_cannot_be_undone_detail">Această acțiune nu poate fi anulată.</string>

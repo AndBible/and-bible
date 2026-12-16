@@ -2394,7 +2394,7 @@
     <string name="release_notice_platform_iphone_ipad">iPhone &amp; iPad</string>
     <string name="release_notice_video_title">See what\'s new in %s</string>
     <string name="release_notice_video_subtitle">Video tour on YouTube</string>
-    <string name="release_notice_computer_title">Get AndBible on your computer</string>
+    <string name="release_notice_computer_title">Download AndBible for your computer</string>
     <string name="release_notice_computer_subtitle">Windows, Mac and Linux</string>
     <string name="release_notice_share_title">Share AndBible with a friend</string>
     <string name="release_notice_share_subtitle">Link or QR code · also in the menu</string>
@@ -2405,9 +2405,9 @@
     <string name="release_notice_platform_install">Open installation instructions</string>
     <string name="recommend_intro">I would like to recommend AndBible to you.</string>
     <string name="recommend_body">It is a free, ad-free Bible study app for phones, tablets and computers.</string>
-    <string name="recommend_get_it">Get it here: %s</string>
+    <string name="recommend_get_it">Download it here: %s</string>
     <string name="recommend_share_link">Share a link</string>
-    <string name="recommend_qr_caption">Scan to get AndBible for your phone, tablet or computer.</string>
+    <string name="recommend_qr_caption">Scan to download AndBible for your phone, tablet or computer.</string>
     <string name="desktop_activation_failed">AndBible is already running, but its window did not respond. Switch to the running instance and try again. Any incoming files were not confirmed as delivered.</string>
     <!-- dialog copy: B3a -->
     <string name="ai_cannot_be_undone_detail">This cannot be undone.</string>

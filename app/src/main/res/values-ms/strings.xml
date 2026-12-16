@@ -2091,7 +2091,7 @@
   <string name="release_notice_platform_iphone_ipad">iPhone &amp; iPad</string>
   <string name="release_notice_video_title">Lihat yang baharu dalam %s</string>
   <string name="release_notice_video_subtitle">Lawatan video di YouTube</string>
-  <string name="release_notice_computer_title">Dapatkan AndBible pada komputer anda</string>
+  <string name="release_notice_computer_title">Muat turun AndBible pada komputer anda</string>
   <string name="release_notice_computer_subtitle">Windows, Mac dan Linux</string>
   <string name="release_notice_share_title">Kongsi AndBible dengan rakan</string>
   <string name="release_notice_share_subtitle">Pautan atau kod QR · juga dalam menu</string>
@@ -2102,9 +2102,9 @@
   <string name="release_notice_platform_install">Buka arahan pemasangan</string>
   <string name="recommend_intro">Saya ingin mengesyorkan AndBible kepada anda.</string>
   <string name="recommend_body">Ia ialah aplikasi kajian Alkitab percuma tanpa iklan untuk telefon, tablet dan komputer.</string>
-  <string name="recommend_get_it">Dapatkan di sini: %s</string>
+  <string name="recommend_get_it">Muat turun di sini: %s</string>
   <string name="recommend_share_link">Kongsi pautan</string>
-  <string name="recommend_qr_caption">Imbas untuk mendapatkan AndBible untuk telefon, tablet atau komputer anda.</string>
+  <string name="recommend_qr_caption">Imbas untuk memuat turun AndBible untuk telefon, tablet atau komputer anda.</string>
   <string name="desktop_activation_failed">AndBible sudah berjalan, tetapi tetingkapnya tidak bertindak balas. Beralih kepada contoh yang sedang berjalan dan cuba lagi. Fail masuk tidak disahkan telah diterima.</string>
   <!--dialog copy: B3a-->
   <string name="ai_cannot_be_undone_detail">Ini tidak boleh dibuat asal.</string>

@@ -2132,7 +2132,7 @@ Voit laittaa ikkunoiden kiinnityksen päälle ylävalikosta (valikko joka merkit
   <string name="release_notice_platform_iphone_ipad">iPhone &amp; iPad</string>
   <string name="release_notice_video_title">Katso, mitä uutta versiossa %s</string>
   <string name="release_notice_video_subtitle">Videoesittely YouTubessa</string>
-  <string name="release_notice_computer_title">Hanki AndBible tietokoneellesi</string>
+  <string name="release_notice_computer_title">Lataa AndBible tietokoneellesi</string>
   <string name="release_notice_computer_subtitle">Windows, Mac ja Linux</string>
   <string name="release_notice_share_title">Jaa AndBible ystävälle</string>
   <string name="release_notice_share_subtitle">Linkki tai QR-koodi · myös valikossa</string>
@@ -2143,9 +2143,9 @@ Voit laittaa ikkunoiden kiinnityksen päälle ylävalikosta (valikko joka merkit
   <string name="release_notice_platform_install">Avaa asennusohjeet</string>
   <string name="recommend_intro">Haluaisin suositella sinulle AndBiblea.</string>
   <string name="recommend_body">Se on ilmainen, mainokseton Raamatun tutkimussovellus puhelimille, tableteille ja tietokoneille.</string>
-  <string name="recommend_get_it">Hanki se täältä: %s</string>
+  <string name="recommend_get_it">Lataa se täältä: %s</string>
   <string name="recommend_share_link">Jaa linkki</string>
-  <string name="recommend_qr_caption">Skannaa hankkiaksesi AndBiblen puhelimeesi, tablettiisi tai tietokoneellesi.</string>
+  <string name="recommend_qr_caption">Skannaa ja lataa AndBible puhelimeesi, tablettiisi tai tietokoneellesi.</string>
   <string name="desktop_activation_failed">AndBible on jo käynnissä, mutta sen ikkuna ei vastannut. Siirry käynnissä olevaan ohjelmaan ja yritä uudelleen. Saapuvien tiedostojen toimitusta ei vahvistettu.</string>
   <!--dialog copy: B3a-->
   <string name="ai_cannot_be_undone_detail">Tätä ei voi perua.</string>

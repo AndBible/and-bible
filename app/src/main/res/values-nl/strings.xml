@@ -2200,7 +2200,7 @@ Hiermee is het bv mogelijk de Bijbel documenten als vastgemaakt venster te gebru
   <string name="recommend_body">Het is een gratis Bijbelstudie-app zonder advertenties voor telefoons, tablets en computers.</string>
   <string name="recommend_get_it">Download hem hier: %s</string>
   <string name="recommend_share_link">Een link delen</string>
-  <string name="recommend_qr_caption">Scan om AndBible te krijgen voor je telefoon, tablet of computer.</string>
+  <string name="recommend_qr_caption">Scan om AndBible te downloaden voor je telefoon, tablet of computer.</string>
   <string name="desktop_activation_failed">AndBible draait al, maar het venster reageerde niet. Schakel over naar de actieve instantie en probeer het opnieuw. Binnenkomende bestanden zijn niet als afgeleverd bevestigd.</string>
   <!--dialog copy: B3a-->
   <string name="ai_cannot_be_undone_detail">Dit kan niet ongedaan worden gemaakt.</string>

@@ -2224,7 +2224,7 @@
   <string name="release_notice_platform_iphone_ipad">iPhone &amp; iPad</string>
   <string name="release_notice_video_title">%s sürümündeki yenilikleri görün</string>
   <string name="release_notice_video_subtitle">YouTube\'da video turu</string>
-  <string name="release_notice_computer_title">AndBible\'ı bilgisayarınıza edinin</string>
+  <string name="release_notice_computer_title">AndBible\'ı bilgisayarınıza indirin</string>
   <string name="release_notice_computer_subtitle">Windows, Mac ve Linux</string>
   <string name="release_notice_share_title">AndBible\'ı bir arkadaşınızla paylaşın</string>
   <string name="release_notice_share_subtitle">Bağlantı veya QR kodu · menüde de var</string>
@@ -2235,9 +2235,9 @@
   <string name="release_notice_platform_install">Kurulum talimatlarını aç</string>
   <string name="recommend_intro">Size AndBible\'ı tavsiye etmek istiyorum.</string>
   <string name="recommend_body">Telefonlar, tabletler ve bilgisayarlar için ücretsiz, reklamsız bir Kutsal Kitap çalışma uygulamasıdır.</string>
-  <string name="recommend_get_it">Buradan edinin: %s</string>
+  <string name="recommend_get_it">Buradan indirin: %s</string>
   <string name="recommend_share_link">Bağlantı paylaş</string>
-  <string name="recommend_qr_caption">AndBible\'ı telefonunuz, tabletiniz veya bilgisayarınız için edinmek üzere tarayın.</string>
+  <string name="recommend_qr_caption">AndBible\'ı telefonunuz, tabletiniz veya bilgisayarınız için indirmek üzere tarayın.</string>
   <string name="desktop_activation_failed">AndBible zaten çalışıyor, ancak penceresi yanıt vermedi. Çalışan örneğe geçip yeniden deneyin. Gelen dosyaların teslim edildiği doğrulanmadı.</string>
   <!--dialog copy: B3a-->
   <string name="ai_cannot_be_undone_detail">Bu işlem geri alınamaz.</string>

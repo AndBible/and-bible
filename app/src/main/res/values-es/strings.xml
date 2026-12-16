@@ -2224,7 +2224,7 @@ informe los problemas a los mantenedores de texto
   <string name="release_notice_platform_iphone_ipad">iPhone e iPad</string>
   <string name="release_notice_video_title">Descubre las novedades de %s</string>
   <string name="release_notice_video_subtitle">Recorrido en vídeo en YouTube</string>
-  <string name="release_notice_computer_title">Consigue AndBible en tu ordenador</string>
+  <string name="release_notice_computer_title">Descarga AndBible en tu ordenador</string>
   <string name="release_notice_computer_subtitle">Windows, Mac y Linux</string>
   <string name="release_notice_share_title">Comparte AndBible con un amigo</string>
   <string name="release_notice_share_subtitle">Enlace o código QR · también en el menú</string>
@@ -2235,9 +2235,9 @@ informe los problemas a los mantenedores de texto
   <string name="release_notice_platform_install">Abrir las instrucciones de instalación</string>
   <string name="recommend_intro">Me gustaría recomendarte AndBible.</string>
   <string name="recommend_body">Es una aplicación gratuita y sin anuncios para estudiar la Biblia en teléfonos, tabletas y ordenadores.</string>
-  <string name="recommend_get_it">Consíguela aquí: %s</string>
+  <string name="recommend_get_it">Descárgala aquí: %s</string>
   <string name="recommend_share_link">Compartir un enlace</string>
-  <string name="recommend_qr_caption">Escanea para conseguir AndBible en tu teléfono, tableta u ordenador.</string>
+  <string name="recommend_qr_caption">Escanea para descargar AndBible en tu teléfono, tableta u ordenador.</string>
   <string name="desktop_activation_failed">AndBible ya se está ejecutando, pero su ventana no respondió. Cambia a la instancia en ejecución e inténtalo de nuevo. No se confirmó la entrega de los archivos entrantes.</string>
   <!--dialog copy: B3a-->
   <string name="ai_cannot_be_undone_detail">Esto no se puede deshacer.</string>

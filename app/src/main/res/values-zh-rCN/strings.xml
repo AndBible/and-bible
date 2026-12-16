@@ -2187,7 +2187,7 @@ http://www.heartlight.org 准予使用
   <string name="release_notice_platform_iphone_ipad">iPhone 和 iPad</string>
   <string name="release_notice_video_title">了解 %s 的新功能</string>
   <string name="release_notice_video_subtitle">YouTube 视频导览</string>
-  <string name="release_notice_computer_title">在您的电脑上获取 AndBible</string>
+  <string name="release_notice_computer_title">在您的电脑上下载 AndBible</string>
   <string name="release_notice_computer_subtitle">Windows、Mac 和 Linux</string>
   <string name="release_notice_share_title">与朋友分享 AndBible</string>
   <string name="release_notice_share_subtitle">链接或二维码 · 菜单中也有</string>
@@ -2198,9 +2198,9 @@ http://www.heartlight.org 准予使用
   <string name="release_notice_platform_install">打开安装说明</string>
   <string name="recommend_intro">我想向您推荐 AndBible。</string>
   <string name="recommend_body">这是一款适用于手机、平板电脑和电脑的免费、无广告的圣经学习应用。</string>
-  <string name="recommend_get_it">在这里获取：%s</string>
+  <string name="recommend_get_it">在这里下载：%s</string>
   <string name="recommend_share_link">分享链接</string>
-  <string name="recommend_qr_caption">扫描二维码，在您的手机、平板电脑或电脑上获取 AndBible。</string>
+  <string name="recommend_qr_caption">扫描二维码，在您的手机、平板电脑或电脑上下载 AndBible。</string>
   <string name="desktop_activation_failed">AndBible 已在运行，但其窗口没有响应。请切换到正在运行的实例后重试。传入的文件未确认已送达。</string>
   <!--dialog copy: B3a-->
   <string name="ai_cannot_be_undone_detail">此操作无法撤销。</string>

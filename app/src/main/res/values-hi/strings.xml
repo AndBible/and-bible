@@ -2190,7 +2190,7 @@ Wholesome Words के सौजन्य से, http://www.wholesomewords.org/
   <string name="release_notice_platform_iphone_ipad">iPhone और iPad</string>
   <string name="release_notice_video_title">%s में नया क्या है देखें</string>
   <string name="release_notice_video_subtitle">YouTube पर वीडियो टूर</string>
-  <string name="release_notice_computer_title">AndBible अपने कंप्यूटर पर पाएँ</string>
+  <string name="release_notice_computer_title">AndBible अपने कंप्यूटर पर डाउनलोड करें</string>
   <string name="release_notice_computer_subtitle">Windows, Mac और Linux</string>
   <string name="release_notice_share_title">AndBible को किसी मित्र के साथ साझा करें</string>
   <string name="release_notice_share_subtitle">लिंक या QR कोड · मेनू में भी</string>
@@ -2201,9 +2201,9 @@ Wholesome Words के सौजन्य से, http://www.wholesomewords.org/
   <string name="release_notice_platform_install">इंस्टॉलेशन निर्देश खोलें</string>
   <string name="recommend_intro">मैं आपको AndBible की सिफ़ारिश करना चाहता हूँ।</string>
   <string name="recommend_body">यह फ़ोन, टैबलेट और कंप्यूटर के लिए एक निःशुल्क, विज्ञापन-रहित बाइबल अध्ययन ऐप है।</string>
-  <string name="recommend_get_it">इसे यहाँ से पाएँ: %s</string>
+  <string name="recommend_get_it">इसे यहाँ से डाउनलोड करें: %s</string>
   <string name="recommend_share_link">लिंक साझा करें</string>
-  <string name="recommend_qr_caption">अपने फ़ोन, टैबलेट या कंप्यूटर के लिए AndBible पाने हेतु स्कैन करें।</string>
+  <string name="recommend_qr_caption">अपने फ़ोन, टैबलेट या कंप्यूटर के लिए AndBible डाउनलोड करने हेतु स्कैन करें।</string>
   <string name="desktop_activation_failed">AndBible पहले से चल रहा है, लेकिन उसकी विंडो ने प्रतिक्रिया नहीं दी। चल रहे इंस्टेंस पर जाएँ और फिर से प्रयास करें। आने वाली फ़ाइलों की डिलीवरी की पुष्टि नहीं हुई।</string>
   <!--dialog copy: B3a-->
   <string name="ai_cannot_be_undone_detail">इसे पूर्ववत नहीं किया जा सकता।</string>

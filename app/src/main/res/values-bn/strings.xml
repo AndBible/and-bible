@@ -2182,7 +2182,7 @@ Google ড্রাইভ ব্যবহার করার সময়, %sশ
   <string name="release_notice_platform_iphone_ipad">iPhone ও iPad</string>
   <string name="release_notice_video_title">%s-এ নতুন কী আছে দেখুন</string>
   <string name="release_notice_video_subtitle">YouTube-এ ভিডিও ট্যুর</string>
-  <string name="release_notice_computer_title">আপনার কম্পিউটারে AndBible নিন</string>
+  <string name="release_notice_computer_title">আপনার কম্পিউটারে AndBible ডাউনলোড করুন</string>
   <string name="release_notice_computer_subtitle">Windows, Mac ও Linux</string>
   <string name="release_notice_share_title">বন্ধুর সঙ্গে AndBible শেয়ার করুন</string>
   <string name="release_notice_share_subtitle">লিঙ্ক বা QR কোড · মেনুতেও আছে</string>
@@ -2193,9 +2193,9 @@ Google ড্রাইভ ব্যবহার করার সময়, %sশ
   <string name="release_notice_platform_install">ইনস্টলেশন নির্দেশনা খুলুন</string>
   <string name="recommend_intro">আমি আপনাকে AndBible সুপারিশ করতে চাই।</string>
   <string name="recommend_body">এটি ফোন, ট্যাবলেট ও কম্পিউটারের জন্য একটি বিনামূল্যের, বিজ্ঞাপনমুক্ত বাইবেল অধ্যয়নের অ্যাপ।</string>
-  <string name="recommend_get_it">এখানে পান: %s</string>
+  <string name="recommend_get_it">এখান থেকে ডাউনলোড করুন: %s</string>
   <string name="recommend_share_link">একটি লিঙ্ক শেয়ার করুন</string>
-  <string name="recommend_qr_caption">আপনার ফোন, ট্যাবলেট বা কম্পিউটারের জন্য AndBible পেতে স্ক্যান করুন।</string>
+  <string name="recommend_qr_caption">আপনার ফোন, ট্যাবলেট বা কম্পিউটারের জন্য AndBible ডাউনলোড করতে স্ক্যান করুন।</string>
   <string name="desktop_activation_failed">AndBible ইতিমধ্যে চলছে, কিন্তু এর উইন্ডো সাড়া দেয়নি। চলমান অ্যাপটিতে যান এবং আবার চেষ্টা করুন। আসা ফাইলগুলো পৌঁছেছে বলে নিশ্চিত হয়নি।</string>
   <!--dialog copy: B3a-->
   <string name="ai_cannot_be_undone_detail">এটি ফেরানো যাবে না।</string>

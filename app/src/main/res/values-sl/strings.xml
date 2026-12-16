@@ -2232,9 +2232,9 @@ Tega sporočila ne prikaži več
   <string name="release_notice_platform_install">Odpri navodila za namestitev</string>
   <string name="recommend_intro">Rad bi vam priporočil AndBible.</string>
   <string name="recommend_body">To je brezplačna aplikacija za preučevanje Biblije brez oglasov za telefone, tablice in računalnike.</string>
-  <string name="recommend_get_it">Dobite jo tukaj: %s</string>
+  <string name="recommend_get_it">Prenesite jo tukaj: %s</string>
   <string name="recommend_share_link">Deli povezavo</string>
-  <string name="recommend_qr_caption">Skenirajte za AndBible na telefonu, tablici ali računalniku.</string>
+  <string name="recommend_qr_caption">Skenirajte za prenos AndBible na telefon, tablico ali računalnik.</string>
   <string name="desktop_activation_failed">AndBible že teče, vendar se njegovo okno ni odzvalo. Preklopite na zagnani primerek in poskusite znova. Prejete datoteke niso bile potrjene kot dostavljene.</string>
   <!--dialog copy: B3a-->
   <string name="ai_cannot_be_undone_detail">Tega ni mogoče razveljaviti.</string>

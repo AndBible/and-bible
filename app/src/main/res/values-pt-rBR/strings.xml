@@ -2204,7 +2204,7 @@ versão do aplicativo, que sempre exibe a calculadora, mesmo se os dados do apli
   <string name="recommend_body">É um aplicativo gratuito e sem anúncios de estudo da Bíblia para celulares, tablets e computadores.</string>
   <string name="recommend_get_it">Baixe aqui: %s</string>
   <string name="recommend_share_link">Compartilhar um link</string>
-  <string name="recommend_qr_caption">Escaneie para obter o AndBible para seu celular, tablet ou computador.</string>
+  <string name="recommend_qr_caption">Escaneie para baixar o AndBible para seu celular, tablet ou computador.</string>
   <string name="desktop_activation_failed">O AndBible já está em execução, mas a janela dele não respondeu. Alterne para a instância em execução e tente novamente. Não foi confirmado que os arquivos recebidos foram entregues.</string>
   <!--dialog copy: B3a-->
   <string name="ai_cannot_be_undone_detail">Isso não pode ser desfeito.</string>

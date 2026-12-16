@@ -2134,7 +2134,7 @@ Usionyeshe ujumbe huu tena</string>
   <string name="release_notice_platform_iphone_ipad">iPhone &amp; iPad</string>
   <string name="release_notice_video_title">Tazama kipya katika %s</string>
   <string name="release_notice_video_subtitle">Ziara ya video kwenye YouTube</string>
-  <string name="release_notice_computer_title">Pata AndBible kwenye kompyuta yako</string>
+  <string name="release_notice_computer_title">Pakua AndBible kwenye kompyuta yako</string>
   <string name="release_notice_computer_subtitle">Windows, Mac na Linux</string>
   <string name="release_notice_share_title">Mshirikishe rafiki AndBible</string>
   <string name="release_notice_share_subtitle">Kiungo au msimbo wa QR · pia kwenye menyu</string>
@@ -2145,9 +2145,9 @@ Usionyeshe ujumbe huu tena</string>
   <string name="release_notice_platform_install">Fungua maelekezo ya usakinishaji</string>
   <string name="recommend_intro">Ningependa kukupendekezea AndBible.</string>
   <string name="recommend_body">Ni programu ya bure ya kujifunza Biblia isiyo na matangazo kwa simu, kompyuta kibao na kompyuta.</string>
-  <string name="recommend_get_it">Ipate hapa: %s</string>
+  <string name="recommend_get_it">Ipakue hapa: %s</string>
   <string name="recommend_share_link">Shiriki kiungo</string>
-  <string name="recommend_qr_caption">Changanua ili kupata AndBible kwa simu, kompyuta kibao au kompyuta yako.</string>
+  <string name="recommend_qr_caption">Changanua ili kupakua AndBible kwa simu, kompyuta kibao au kompyuta yako.</string>
   <string name="desktop_activation_failed">AndBible tayari inaendeshwa, lakini dirisha lake halikujibu. Badilisha hadi kwenye nakala inayoendeshwa kisha ujaribu tena. Faili zozote zilizoingia hazikuthibitishwa kuwa zimewasilishwa.</string>
   <!--dialog copy: B3a-->
   <string name="ai_cannot_be_undone_detail">Hili haliwezi kutenduliwa.</string>

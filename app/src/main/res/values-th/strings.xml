@@ -2091,7 +2091,7 @@
   <string name="release_notice_platform_iphone_ipad">iPhone &amp; iPad</string>
   <string name="release_notice_video_title">ดูสิ่งใหม่ใน %s</string>
   <string name="release_notice_video_subtitle">ทัวร์วิดีโอบน YouTube</string>
-  <string name="release_notice_computer_title">รับ AndBible บนคอมพิวเตอร์ของคุณ</string>
+  <string name="release_notice_computer_title">ดาวน์โหลด AndBible บนคอมพิวเตอร์ของคุณ</string>
   <string name="release_notice_computer_subtitle">Windows, Mac และ Linux</string>
   <string name="release_notice_share_title">แชร์ AndBible ให้เพื่อน</string>
   <string name="release_notice_share_subtitle">ลิงก์หรือรหัส QR · มีในเมนูด้วย</string>
@@ -2102,9 +2102,9 @@
   <string name="release_notice_platform_install">เปิดคำแนะนำการติดตั้ง</string>
   <string name="recommend_intro">ฉันอยากแนะนำ AndBible ให้คุณ</string>
   <string name="recommend_body">เป็นแอปศึกษาพระคัมภีร์ฟรี ไม่มีโฆษณา สำหรับโทรศัพท์ แท็บเล็ต และคอมพิวเตอร์</string>
-  <string name="recommend_get_it">รับได้ที่นี่: %s</string>
+  <string name="recommend_get_it">ดาวน์โหลดได้ที่นี่: %s</string>
   <string name="recommend_share_link">แชร์ลิงก์</string>
-  <string name="recommend_qr_caption">สแกนเพื่อรับ AndBible สำหรับโทรศัพท์ แท็บเล็ต หรือคอมพิวเตอร์ของคุณ</string>
+  <string name="recommend_qr_caption">สแกนเพื่อดาวน์โหลด AndBible สำหรับโทรศัพท์ แท็บเล็ต หรือคอมพิวเตอร์ของคุณ</string>
   <string name="desktop_activation_failed">AndBible กำลังทำงานอยู่แล้ว แต่หน้าต่างไม่ตอบสนอง โปรดสลับไปยังอินสแตนซ์ที่กำลังทำงานอยู่แล้วลองอีกครั้ง ไฟล์ที่ส่งเข้ามาไม่ได้รับการยืนยันว่าส่งถึงแล้ว</string>
   <!--dialog copy: B3a-->
   <string name="ai_cannot_be_undone_detail">ไม่สามารถยกเลิกการกระทำนี้ได้</string>

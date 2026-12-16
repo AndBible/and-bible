@@ -2221,7 +2221,7 @@
   <string name="release_notice_platform_iphone_ipad">iPhone &amp; iPad</string>
   <string name="release_notice_video_title">Дізнайтеся, що нового в %s</string>
   <string name="release_notice_video_subtitle">Відеоогляд на YouTube</string>
-  <string name="release_notice_computer_title">Отримайте AndBible на свій комп\'ютер</string>
+  <string name="release_notice_computer_title">Завантажте AndBible на свій комп\'ютер</string>
   <string name="release_notice_computer_subtitle">Windows, Mac і Linux</string>
   <string name="release_notice_share_title">Поділіться AndBible з другом</string>
   <string name="release_notice_share_subtitle">Посилання або QR-код · також у меню</string>
@@ -2232,9 +2232,9 @@
   <string name="release_notice_platform_install">Відкрити інструкції зі встановлення</string>
   <string name="recommend_intro">Хочу порекомендувати вам AndBible.</string>
   <string name="recommend_body">Це безкоштовний застосунок для вивчення Біблії без реклами для телефонів, планшетів і комп\'ютерів.</string>
-  <string name="recommend_get_it">Отримати тут: %s</string>
+  <string name="recommend_get_it">Завантажити тут: %s</string>
   <string name="recommend_share_link">Поділитися посиланням</string>
-  <string name="recommend_qr_caption">Скануйте, щоб отримати AndBible для телефона, планшета або комп\'ютера.</string>
+  <string name="recommend_qr_caption">Скануйте, щоб завантажити AndBible для телефона, планшета або комп\'ютера.</string>
   <string name="desktop_activation_failed">AndBible уже запущено, але його вікно не відповіло. Перейдіть до запущеного екземпляра та спробуйте ще раз. Отримання вхідних файлів не підтверджено.</string>
   <!--dialog copy: B3a-->
   <string name="ai_cannot_be_undone_detail">Цю дію неможливо скасувати.</string>

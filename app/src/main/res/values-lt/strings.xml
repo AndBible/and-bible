@@ -2227,7 +2227,7 @@ Paspauskite ir palaikykite klausymo mygtuką, kad greitai pasiektumėte klausymo
   <string name="release_notice_platform_iphone_ipad">iPhone &amp; iPad</string>
   <string name="release_notice_video_title">Peržiūrėkite, kas naujo %s</string>
   <string name="release_notice_video_subtitle">Vaizdo apžvalga „YouTube“</string>
-  <string name="release_notice_computer_title">Gaukite „AndBible“ savo kompiuteriui</string>
+  <string name="release_notice_computer_title">Atsisiųskite „AndBible“ savo kompiuteriui</string>
   <string name="release_notice_computer_subtitle">„Windows“, „Mac“ ir „Linux“</string>
   <string name="release_notice_share_title">Pasidalykite „AndBible“ su draugu</string>
   <string name="release_notice_share_subtitle">Nuoroda arba QR kodas · taip pat meniu</string>
@@ -2238,9 +2238,9 @@ Paspauskite ir palaikykite klausymo mygtuką, kad greitai pasiektumėte klausymo
   <string name="release_notice_platform_install">Atidaryti įdiegimo instrukcijas</string>
   <string name="recommend_intro">Norėčiau jums rekomenduoti „AndBible“.</string>
   <string name="recommend_body">Tai nemokama Biblijos studijų programa be reklamų telefonams, planšetėms ir kompiuteriams.</string>
-  <string name="recommend_get_it">Gaukite čia: %s</string>
+  <string name="recommend_get_it">Atsisiųskite čia: %s</string>
   <string name="recommend_share_link">Bendrinti nuorodą</string>
-  <string name="recommend_qr_caption">Nuskaitykite, kad gautumėte „AndBible“ savo telefonui, planšetei ar kompiuteriui.</string>
+  <string name="recommend_qr_caption">Nuskaitykite, kad atsisiųstumėte „AndBible“ savo telefonui, planšetei ar kompiuteriui.</string>
   <string name="desktop_activation_failed">AndBible jau veikia, tačiau jos langas neatsakė. Persijunkite į veikiančią programą ir bandykite dar kartą. Gaunami failai nebuvo patvirtinti kaip pristatyti.</string>
   <!--dialog copy: B3a-->
   <string name="ai_cannot_be_undone_detail">To atšaukti negalima.</string>

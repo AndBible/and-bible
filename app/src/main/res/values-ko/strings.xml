@@ -2227,7 +2227,7 @@
   <string name="recommend_body">휴대폰, 태블릿, 컴퓨터에서 사용할 수 있는 무료 광고 없는 성경 공부 앱입니다.</string>
   <string name="recommend_get_it">여기에서 받기: %s</string>
   <string name="recommend_share_link">링크 공유</string>
-  <string name="recommend_qr_caption">스캔하여 휴대폰, 태블릿 또는 컴퓨터용 AndBible을 받으세요.</string>
+  <string name="recommend_qr_caption">스캔하여 휴대폰, 태블릿 또는 컴퓨터용 AndBible을 다운로드하세요.</string>
   <string name="desktop_activation_failed">AndBible이 이미 실행 중이지만 창이 응답하지 않았습니다. 실행 중인 인스턴스로 전환한 후 다시 시도하세요. 전달된 파일은 수신이 확인되지 않았습니다.</string>
   <!--dialog copy: B3a-->
   <string name="ai_cannot_be_undone_detail">이 작업은 되돌릴 수 없습니다.</string>

@@ -2098,7 +2098,7 @@
   <string name="release_notice_platform_iphone_ipad">iPhone اور iPad</string>
   <string name="release_notice_video_title">%s میں نیا کیا ہے دیکھیں</string>
   <string name="release_notice_video_subtitle">YouTube پر ویڈیو ٹور</string>
-  <string name="release_notice_computer_title">AndBible اپنے کمپیوٹر پر حاصل کریں</string>
+  <string name="release_notice_computer_title">AndBible اپنے کمپیوٹر پر ڈاؤن لوڈ کریں</string>
   <string name="release_notice_computer_subtitle">Windows، Mac اور Linux</string>
   <string name="release_notice_share_title">AndBible کسی دوست کے ساتھ شیئر کریں</string>
   <string name="release_notice_share_subtitle">لنک یا QR کوڈ · مینو میں بھی</string>
@@ -2109,9 +2109,9 @@
   <string name="release_notice_platform_install">انسٹالیشن کی ہدایات کھولیں</string>
   <string name="recommend_intro">میں آپ کو AndBible کی سفارش کرنا چاہوں گا۔</string>
   <string name="recommend_body">یہ فونز، ٹیبلیٹس اور کمپیوٹرز کے لیے ایک مفت، اشتہارات سے پاک بائبل مطالعہ ایپ ہے۔</string>
-  <string name="recommend_get_it">اسے یہاں سے حاصل کریں: %s</string>
+  <string name="recommend_get_it">اسے یہاں سے ڈاؤن لوڈ کریں: %s</string>
   <string name="recommend_share_link">لنک شیئر کریں</string>
-  <string name="recommend_qr_caption">اپنے فون، ٹیبلیٹ یا کمپیوٹر کے لیے AndBible حاصل کرنے کے لیے اسکین کریں۔</string>
+  <string name="recommend_qr_caption">اپنے فون، ٹیبلیٹ یا کمپیوٹر کے لیے AndBible ڈاؤن لوڈ کرنے کے لیے اسکین کریں۔</string>
   <string name="desktop_activation_failed">AndBible پہلے سے چل رہا ہے، لیکن اس کی ونڈو نے جواب نہیں دیا۔ چلتی ہوئی انسٹینس پر جائیں اور دوبارہ کوشش کریں۔ آنے والی فائلوں کی ترسیل کی تصدیق نہیں ہوئی۔</string>
   <!--dialog copy: B3a-->
   <string name="ai_cannot_be_undone_detail">اسے واپس نہیں کیا جا سکتا۔</string>

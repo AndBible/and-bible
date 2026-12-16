@@ -2183,7 +2183,7 @@ jelentse be az észlelt problémát</string>
   <string name="release_notice_platform_iphone_ipad">iPhone és iPad</string>
   <string name="release_notice_video_title">Nézd meg, mi újság a(z) %s verzióban</string>
   <string name="release_notice_video_subtitle">Videós bemutató a YouTube-on</string>
-  <string name="release_notice_computer_title">Szerezd be az AndBible alkalmazást a számítógépedre</string>
+  <string name="release_notice_computer_title">Töltsd le az AndBible alkalmazást a számítógépedre</string>
   <string name="release_notice_computer_subtitle">Windows, Mac és Linux</string>
   <string name="release_notice_share_title">Oszd meg az AndBible alkalmazást egy baráttal</string>
   <string name="release_notice_share_subtitle">Hivatkozás vagy QR-kód · a menüben is</string>
@@ -2194,9 +2194,9 @@ jelentse be az észlelt problémát</string>
   <string name="release_notice_platform_install">Telepítési útmutató megnyitása</string>
   <string name="recommend_intro">Szeretném ajánlani neked az AndBible alkalmazást.</string>
   <string name="recommend_body">Ez egy ingyenes, hirdetésmentes Bibliatanulmányozó alkalmazás telefonokhoz, táblagépekhez és számítógépekhez.</string>
-  <string name="recommend_get_it">Itt szerezheted be: %s</string>
+  <string name="recommend_get_it">Itt töltheted le: %s</string>
   <string name="recommend_share_link">Hivatkozás megosztása</string>
-  <string name="recommend_qr_caption">Olvasd be, hogy megszerezd az AndBible alkalmazást telefonodra, táblagépedre vagy számítógépedre.</string>
+  <string name="recommend_qr_caption">Olvasd be, hogy letöltsd az AndBible alkalmazást telefonodra, táblagépedre vagy számítógépedre.</string>
   <string name="desktop_activation_failed">Az AndBible már fut, de az ablaka nem válaszolt. Váltson át a futó példányra, és próbálja újra. A beérkező fájlok kézbesítése nincs megerősítve.</string>
   <!--dialog copy: B3a-->
   <string name="ai_cannot_be_undone_detail">Ez nem vonható vissza.</string>

@@ -2170,7 +2170,7 @@ http://www.heartlight.org, κατόπιν άδειας</string>
   <string name="release_notice_platform_iphone_ipad">iPhone &amp; iPad</string>
   <string name="release_notice_video_title">Δείτε τι νέο υπάρχει στο %s</string>
   <string name="release_notice_video_subtitle">Βίντεο περιήγηση στο YouTube</string>
-  <string name="release_notice_computer_title">Αποκτήστε το AndBible στον υπολογιστή σας</string>
+  <string name="release_notice_computer_title">Κατεβάστε το AndBible στον υπολογιστή σας</string>
   <string name="release_notice_computer_subtitle">Windows, Mac και Linux</string>
   <string name="release_notice_share_title">Μοιραστείτε το AndBible με έναν φίλο</string>
   <string name="release_notice_share_subtitle">Σύνδεσμος ή κωδικός QR · και στο μενού</string>
@@ -2181,9 +2181,9 @@ http://www.heartlight.org, κατόπιν άδειας</string>
   <string name="release_notice_platform_install">Άνοιγμα οδηγιών εγκατάστασης</string>
   <string name="recommend_intro">Θα ήθελα να σας προτείνω το AndBible.</string>
   <string name="recommend_body">Είναι μια δωρεάν εφαρμογή μελέτης της Βίβλου, χωρίς διαφημίσεις, για τηλέφωνα, tablet και υπολογιστές.</string>
-  <string name="recommend_get_it">Αποκτήστε το εδώ: %s</string>
+  <string name="recommend_get_it">Κατεβάστε το εδώ: %s</string>
   <string name="recommend_share_link">Κοινοποίηση συνδέσμου</string>
-  <string name="recommend_qr_caption">Σαρώστε για να αποκτήσετε το AndBible για το τηλέφωνο, το tablet ή τον υπολογιστή σας.</string>
+  <string name="recommend_qr_caption">Σαρώστε για να κατεβάσετε το AndBible για το τηλέφωνο, το tablet ή τον υπολογιστή σας.</string>
   <string name="desktop_activation_failed">Το AndBible εκτελείται ήδη, αλλά το παράθυρό του δεν ανταποκρίθηκε. Μεταβείτε στην εκτελούμενη εφαρμογή και δοκιμάστε ξανά. Δεν επιβεβαιώθηκε η παράδοση των εισερχόμενων αρχείων.</string>
   <!--dialog copy: B3a-->
   <string name="ai_cannot_be_undone_detail">Αυτή η ενέργεια δεν μπορεί να αναιρεθεί.</string>

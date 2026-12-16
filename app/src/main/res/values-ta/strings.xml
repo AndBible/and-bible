@@ -2220,7 +2220,7 @@
   <string name="release_notice_platform_iphone_ipad">iPhone &amp; iPad</string>
   <string name="release_notice_video_title">%s இல் புதியது என்ன என்பதைப் பாருங்கள்</string>
   <string name="release_notice_video_subtitle">YouTube இல் காணொளி சுற்றுலா</string>
-  <string name="release_notice_computer_title">உங்கள் கணினியில் AndBible ஐப் பெறுங்கள்</string>
+  <string name="release_notice_computer_title">உங்கள் கணினியில் AndBible ஐப் பதிவிறக்குங்கள்</string>
   <string name="release_notice_computer_subtitle">Windows, Mac மற்றும் Linux</string>
   <string name="release_notice_share_title">AndBible ஐ நண்பருடன் பகிருங்கள்</string>
   <string name="release_notice_share_subtitle">இணைப்பு அல்லது QR குறியீடு · மெனுவிலும் உள்ளது</string>
@@ -2231,9 +2231,9 @@
   <string name="release_notice_platform_install">நிறுவல் வழிமுறைகளைத் திற</string>
   <string name="recommend_intro">AndBible ஐ உங்களுக்குப் பரிந்துரைக்க விரும்புகிறேன்.</string>
   <string name="recommend_body">இது தொலைபேசிகள், டேப்லெட்டுகள் மற்றும் கணினிகளுக்கான இலவச, விளம்பரமற்ற பைபிள் படிப்பு செயலி.</string>
-  <string name="recommend_get_it">இங்கே பெறுங்கள்: %s</string>
+  <string name="recommend_get_it">இங்கே பதிவிறக்குங்கள்: %s</string>
   <string name="recommend_share_link">இணைப்பைப் பகிர்</string>
-  <string name="recommend_qr_caption">உங்கள் தொலைபேசி, டேப்லெட் அல்லது கணினிக்கு AndBible ஐப் பெற ஸ்கேன் செய்யுங்கள்.</string>
+  <string name="recommend_qr_caption">உங்கள் தொலைபேசி, டேப்லெட் அல்லது கணினிக்கு AndBible ஐப் பதிவிறக்க ஸ்கேன் செய்யுங்கள்.</string>
   <string name="desktop_activation_failed">AndBible ஏற்கனவே இயங்குகிறது, ஆனால் அதன் சாளரம் பதிலளிக்கவில்லை. இயங்கும் நிகழ்வுக்கு மாறி மீண்டும் முயலவும். உள்வரும் கோப்புகள் வழங்கப்பட்டதாக உறுதிசெய்யப்படவில்லை.</string>
   <!--dialog copy: B3a-->
   <string name="ai_cannot_be_undone_detail">இதைத் திரும்பப் பெற முடியாது.</string>

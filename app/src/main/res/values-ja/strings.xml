@@ -2102,9 +2102,9 @@
   <string name="release_notice_platform_install">インストール手順を開く</string>
   <string name="recommend_intro">AndBible をおすすめしたいと思います。</string>
   <string name="recommend_body">スマートフォン、タブレット、パソコンで使える、無料で広告のない聖書学習アプリです。</string>
-  <string name="recommend_get_it">こちらから入手できます: %s</string>
+  <string name="recommend_get_it">こちらからダウンロードできます: %s</string>
   <string name="recommend_share_link">リンクを共有</string>
-  <string name="recommend_qr_caption">スキャンして、スマートフォン、タブレット、パソコン向けの AndBible を入手できます。</string>
+  <string name="recommend_qr_caption">スキャンして、スマートフォン、タブレット、パソコン向けの AndBible をダウンロードできます。</string>
   <string name="desktop_activation_failed">AndBibleはすでに実行中ですが、そのウィンドウが応答しませんでした。実行中のインスタンスに切り替えて、もう一度お試しください。受信したファイルが配信されたかどうかは確認されていません。</string>
   <!--dialog copy: B3a-->
   <string name="ai_cannot_be_undone_detail">この操作は元に戻せません。</string>

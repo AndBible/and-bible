@@ -2105,7 +2105,7 @@
   <string name="release_notice_platform_iphone_ipad">iPhone i iPad</string>
   <string name="release_notice_video_title">Descobreix les novetats de %s</string>
   <string name="release_notice_video_subtitle">Visita en vídeo a YouTube</string>
-  <string name="release_notice_computer_title">Aconsegueix AndBible per a l\'ordinador</string>
+  <string name="release_notice_computer_title">Baixa AndBible per a l\'ordinador</string>
   <string name="release_notice_computer_subtitle">Windows, Mac i Linux</string>
   <string name="release_notice_share_title">Comparteix AndBible amb un amic</string>
   <string name="release_notice_share_subtitle">Enllaç o codi QR · també al menú</string>
@@ -2116,9 +2116,9 @@
   <string name="release_notice_platform_install">Obre les instruccions d\'instal·lació</string>
   <string name="recommend_intro">Voldria recomanar-te AndBible.</string>
   <string name="recommend_body">És una aplicació d\'estudi de la Bíblia gratuïta i sense anuncis per a mòbils, tauletes i ordinadors.</string>
-  <string name="recommend_get_it">Aconsegueix-la aquí: %s</string>
+  <string name="recommend_get_it">Baixa-la aquí: %s</string>
   <string name="recommend_share_link">Comparteix un enllaç</string>
-  <string name="recommend_qr_caption">Escaneja per aconseguir AndBible per al mòbil, la tauleta o l\'ordinador.</string>
+  <string name="recommend_qr_caption">Escaneja per baixar AndBible per al mòbil, la tauleta o l\'ordinador.</string>
   <string name="desktop_activation_failed">AndBible ja s\'està executant, però la seva finestra no ha respost. Canvieu a la instància en execució i torneu-ho a provar. No s\'ha confirmat que s\'hagin lliurat els fitxers entrants.</string>
   <!--dialog copy: B3a-->
   <string name="ai_cannot_be_undone_detail">Això no es pot desfer.</string>
