@@ -519,9 +519,8 @@ class BackupControl(
         dosDateTime(Clock.System.now().toEpochMilliseconds(), KoinPlatform.getKoin().get<DateTimeFormats>())
 
     private fun relativeFileName(rootDir: Path, file: Path): String {
-        val filePath = fileSystem.canonicalize(file).toString()
-        val dirPath = fileSystem.canonicalize(rootDir).toString()
-        return filePath.substring(dirPath.length + 1)
+        // Zip entry names always use "/", also when the JVM runs on Windows.
+        return fileSystem.canonicalize(file).relativeTo(fileSystem.canonicalize(rootDir)).segments.joinToString("/")
     }
 
     /**
@@ -600,7 +599,7 @@ class BackupControl(
     }
 
     private fun addModuleFile(outFile: ModuleZipWriter, moduleFile: Path) {
-        val fileNameInsideZip = moduleFile.relativeTo(dirs.modulesDir).toString()
+        val fileNameInsideZip = moduleFile.relativeTo(dirs.modulesDir).segments.joinToString("/")
         outFile.addFile(fileNameInsideZip, moduleFile)
     }
 
@@ -628,7 +627,7 @@ class BackupControl(
         val bmd = b.bookMetaData as SwordBookMetaData
         if (b.isManuallyInstalledMyBibleBook) {
             addModuleFile(outFile, b.dbPath)
-            val name = b.dbPath.relativeTo(dirs.modulesDir).toString() + MYBIBLE_VERSIFICATION_SUFFIX
+            val name = b.dbPath.relativeTo(dirs.modulesDir).segments.joinToString("/") + MYBIBLE_VERSIFICATION_SUFFIX
             outFile.addVersification(name, b.bookMetaData.getProperty("Versification") ?: "KJVA")
         } else if (b.isManuallyInstalledMySwordBook) {
             addModuleFile(outFile, b.dbPath)

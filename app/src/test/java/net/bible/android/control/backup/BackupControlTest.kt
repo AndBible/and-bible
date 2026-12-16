@@ -122,6 +122,8 @@ class BackupControlTest {
      */
     @Test
     fun fileProviderResolvesAllSaveOrShareDirectories() {
+        // FileProvider matches roots against POSIX canonical paths; a Windows JVM's "D:\..." paths never match.
+        org.junit.Assume.assumeTrue("FileProvider path matching needs a POSIX file system", File.separatorChar == '/')
         val context = RuntimeEnvironment.getApplication()
         val authority = "${context.packageName}.provider"
         // Rebind roots to this Robolectric application's filesDir, not a preceding test's sandbox.

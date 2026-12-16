@@ -27,12 +27,37 @@ internal object MyBibleVersificationStore {
         return record(file, dirs.modulesDir, dirs.internalFilesDir)
     }
 
-    private fun record(file: Path, modulesDir: Path, internalFilesDir: Path): Path {
+    private fun record(file: Path, modulesDir: Path, internalFilesDir: Path): Path =
+        recordFor(identity(file, modulesDir, osSeparators = false), internalFilesDir)
+
+    /**
+     * Before this fix, a Windows JVM built the identity with "\" (the OS separator), so its records hashed
+     * differently from Android's. Records written that way are still read, so existing desktop decisions survive.
+     */
+    private fun legacyRecord(file: Path): Path? {
+        if (Path.DIRECTORY_SEPARATOR != "\\") return null
+        val dirs = KoinPlatform.getKoin().get<AppDirectories>()
+        return recordFor(identity(file, dirs.modulesDir, osSeparators = true), dirs.internalFilesDir)
+    }
+
+    /** Identity inside modulesDir always uses "/", so the same installation hashes alike on every platform. */
+    private fun identity(file: Path, modulesDir: Path, osSeparators: Boolean): String {
         val path = file.normalized()
         val root = modulesDir.normalized()
         val insideModules = path.root == root.root && path.segments.take(root.segments.size) == root.segments
-        val identity = if (insideModules) "modules/${path.relativeTo(root)}" else "external/$path"
-        return internalFilesDir / "mybible-versifications" / identity.encodeUtf8().sha256().hex()
+        if (!insideModules) return "external/$path"
+        val relative = path.relativeTo(root)
+        return "modules/" + if (osSeparators) relative.toString() else relative.segments.joinToString("/")
+    }
+
+    private fun recordFor(identity: String, internalFilesDir: Path): Path =
+        internalFilesDir / "mybible-versifications" / identity.encodeUtf8().sha256().hex()
+
+    /** The record holding this installation's decision: the portable one, else a pre-fix Windows one. */
+    private fun existingRecord(file: Path): Path? {
+        val saved = record(file)
+        if (fs.exists(saved)) return saved
+        return legacyRecord(file)?.takeIf { fs.exists(it) }
     }
 
     private fun marker(): Path {
@@ -65,7 +90,7 @@ internal object MyBibleVersificationStore {
             val marker = marker()
             if (fs.exists(marker)) return@synchronized true
             files.forEach { file ->
-                if (!fs.exists(record(file))) write(record(file), "KJVA")
+                if (existingRecord(file) == null) write(record(file), "KJVA")
             }
             write(marker, "complete")
             true
@@ -77,8 +102,7 @@ internal object MyBibleVersificationStore {
 
     /** Read without creating a decision, so restore can snapshot an installation before replacing it. */
     fun readSaved(file: Path): String? = synchronized(lock) {
-        val saved = record(file)
-        if (!fs.exists(saved)) return@synchronized null
+        val saved = existingRecord(file) ?: return@synchronized null
         val value = fs.read(saved) { readUtf8() }.trim()
         if (Versifications.instance().getVersification(value) != null) value else {
             Log.w(TAG, "Unknown saved MyBible numbering '$value' for $file; using KJVA")
@@ -96,6 +120,7 @@ internal object MyBibleVersificationStore {
 
     fun remove(file: Path) = synchronized(lock) {
         fs.delete(record(file), mustExist = false)
+        legacyRecord(file)?.let { fs.delete(it, mustExist = false) }
     }
 
     /** Interrupted install recovery runs before Koin; derive only this installation's trusted record path. */

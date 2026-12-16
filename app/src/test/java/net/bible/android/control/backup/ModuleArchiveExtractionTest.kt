@@ -130,7 +130,11 @@ class ModuleArchiveExtractionTest {
         org.koin.java.KoinJavaComponent.get<net.bible.android.control.backup.BackupControl>(net.bible.android.control.backup.BackupControl::class.java).extractAndRegisterModuleArchive({ zip.source() })
 
         assertTrue(File(downloadDir, "modules/texts/win/path.dat").exists())
-        assertFalse(File(downloadDir, "modules\\texts\\win\\path.dat").exists())
+        assertArrayEquals(byteArrayOf(9), File(downloadDir, "modules/texts/win/path.dat").readBytes())
+        // Windows treats both spellings as separators, so literal-name checks apply to POSIX hosts.
+        if (File.separatorChar != '\\') {
+            assertFalse(File(downloadDir, "modules\\texts\\win\\path.dat").exists())
+        }
     }
 
     /** Deeply nested entries must have their parent directories created on demand. */
@@ -323,6 +327,19 @@ class ModuleArchiveExtractionTest {
         }
         addManuallyInstalledMyBibleBooks()
         assertEquals("KJVA", installedVersification("RollbackLegacy"))
+    }
+
+    /** Decisions saved by a Windows JVM before identities were made portable ("\" separator) must still apply. */
+    @Test
+    fun preFixWindowsDecisionRecordIsStillRead() = runBlocking {
+        org.junit.Assume.assumeTrue("Only a Windows JVM wrote '\\' identities", File.separatorChar == '\\')
+        File(downloadDir, "mybible").deleteRecursively()
+        val module = File(downloadDir, "mybible/LegacyWindowsRecord.SQLite3")
+        module.parentFile!!.mkdirs()
+        module.writeBytes(myBibleBytes())
+        decisionRecord(module.name, separator = "\\").apply { parentFile!!.mkdirs(); writeText("German") }
+        addManuallyInstalledMyBibleBooks(startupDiscovery = true)
+        assertEquals("German", installedVersification("LegacyWindowsRecord"))
     }
 
     @Test
@@ -625,8 +642,8 @@ class ModuleArchiveExtractionTest {
         assertFalse(File(downloadDir, "mybible/distinctcase.sqlite3").exists())
     }
 
-    private fun decisionRecord(moduleName: String): File {
-        val identity = "modules/mybible/$moduleName"
+    private fun decisionRecord(moduleName: String, separator: String = "/"): File {
+        val identity = "modules/mybible$separator$moduleName"
         val hash = java.security.MessageDigest.getInstance("SHA-256").digest(identity.toByteArray())
             .joinToString("") { "%02x".format(it) }
         return File(SharedConstants.internalFilesDir, "mybible-versifications/$hash")
