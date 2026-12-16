@@ -47,8 +47,30 @@ val sqliteDriverFactory: () -> SQLiteDriver = {
  */
 fun openSqlite(path: String, readOnly: Boolean = false): SQLiteConnection {
     val connection = BundledSQLiteDriver().open(
-        path, if (readOnly) SQLITE_OPEN_READONLY else SQLITE_OPEN_READWRITE or SQLITE_OPEN_CREATE,
+        nativeSqlitePath(path), if (readOnly) SQLITE_OPEN_READONLY else SQLITE_OPEN_READWRITE or SQLITE_OPEN_CREATE,
     )
     // Read-only probes never commit and must not acquire extra schema locks to configure write durability.
     return if (readOnly) connection else sqliteConnectionDecoratorForTest?.invoke(path, connection) ?: connection
 }
+/** Windows' classic path limit (MAX_PATH, 260 including the terminator). */
+private const val WINDOWS_MAX_PATH = 259
+
+/**
+ * The name to hand to native SQLite for [path]. Its Windows VFS opens files with the classic path API, which fails
+ * with error 14 (CANTOPEN) beyond MAX_PATH, while the JVM itself handles such paths. An absolute drive path that
+ * long gets the `\\?\` extended-length prefix. Every other path, including all Android and POSIX ones, is
+ * returned unchanged.
+ */
+fun nativeSqlitePath(path: String): String {
+    val isWindowsDrivePath = path.length > 2 && path[0].isLetter() && path[1] == ':' && (path[2] == '\\' || path[2] == '/')
+    if (!isWindowsDrivePath || path.length <= WINDOWS_MAX_PATH) return path
+    // The extended prefix disables "/" translation and "." / ".." resolution, so normalise those first.
+    val segments = ArrayDeque<String>()
+    for (part in path.replace('/', '\\').split('\\')) when (part) {
+        "", "." -> Unit
+        ".." -> if (segments.size > 1) segments.removeLast()
+        else -> segments.addLast(part)
+    }
+    return "\\\\?\\" + segments.joinToString("\\")
+}
+
