@@ -45,14 +45,12 @@
     <!--
       ~ android:enableOnBackInvokedCallback="false" opts out of the predictive back system
       ~ animations that became default-on for apps targeting API 36. Without it the platform
-      ~ stops calling Activity.onBackPressed() and stops dispatching KEYCODE_BACK, which would
-      ~ break back handling app-wide (see ActivityBase / MainBibleActivity) and silently drop
-      ~ the long-press-back shortcut to the History screen.
+      ~ stops dispatching KEYCODE_BACK.
       ~
-      ~ This opt-out is documented as temporary and is expected to stop working at targetSdk 37.
-      ~ The migration to OnBackPressedDispatcher is tracked as part of the Compose rewrite: the
-      ~ flag can be flipped to "true" per <activity> as screens are ported, and this line removed
-      ~ once no legacy activity relies on onBackPressed().
+      ~ Back handling uses OnBackPressedDispatcher (ActivityBase.handleBackPressed). This stays
+      ~ "false" only because MainBibleActivity's long-press-back History shortcut relies on
+      ~ KEYCODE_BACK. The opt-out is documented as temporary and is expected to stop working at
+      ~ targetSdk 37, so replace the shortcut before then and flip this to "true".
       -->
     <application
         android:name="net.bible.android.BibleApplication"

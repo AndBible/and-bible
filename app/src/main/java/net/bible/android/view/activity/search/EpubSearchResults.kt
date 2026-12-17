@@ -75,7 +75,7 @@ class EpubSearchResults : ListActivityBase(R.menu.empty_menu) {
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         return when (item.itemId) {
             android.R.id.home -> {
-                onBackPressed()
+                onBackPressedDispatcher.onBackPressed()
                 true
             }
             else -> super.onOptionsItemSelected(item)
@@ -146,7 +146,7 @@ class EpubSearchResults : ListActivityBase(R.menu.empty_menu) {
         } catch (e: Exception) {
             Log.e(TAG, "Error processing search query", e)
             isOk = false
-            Dialogs.showErrorMsg(R.string.error_executing_search) { onBackPressed() }
+            Dialogs.showErrorMsg(R.string.error_executing_search) { onBackPressedDispatcher.onBackPressed() }
         }
         return@Main isOk
     }

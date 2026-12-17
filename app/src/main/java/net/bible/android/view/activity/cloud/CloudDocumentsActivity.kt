@@ -344,9 +344,12 @@ class CloudDocumentsActivity : ActivityBase() {
         else -> super.onOptionsItemSelected(item)
     }
 
-    @Suppress("DEPRECATION")
-    override fun onBackPressed() {
-        if (adapter.isSelectionMode()) exitSelectionMode() else super.onBackPressed()
+    override fun handleBackPressed(): Boolean {
+        if (adapter.isSelectionMode()) {
+            exitSelectionMode()
+            return true
+        }
+        return super.handleBackPressed()
     }
 
     override fun onDestroy() {

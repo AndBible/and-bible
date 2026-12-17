@@ -148,8 +148,9 @@ class ManageLabels : ListActivityBase() {
         }
     }
 
-    override fun onBackPressed() {
+    override fun handleBackPressed(): Boolean {
         saveAndExit()
+        return true
     }
 
     var highlightLabel: BookmarkEntities.Label? = null

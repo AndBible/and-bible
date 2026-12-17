@@ -88,7 +88,7 @@ class BackgroundImageChooserActivity : ActivityBase() {
      */
     override fun onOptionsItemSelected(item: MenuItem): Boolean =
         if(item.itemId == android.R.id.home) {
-            onBackPressed()
+            onBackPressedDispatcher.onBackPressed()
             true
         } else super.onOptionsItemSelected(item)
 

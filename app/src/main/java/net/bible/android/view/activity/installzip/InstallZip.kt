@@ -864,7 +864,7 @@ class InstallZip : ActivityBase() {
         true
     }
 
-    override fun onBackPressed() {}
+    override fun handleBackPressed(): Boolean = true
 
     private fun updateProgress(percentValue: Int) {
         if (percentValue == 1)

@@ -181,7 +181,7 @@ class WorkspaceSelectorActivity: ActivityBase() {
         when(item.itemId){
             R.id.help -> CommonUtils.showHelp(this, listOf(R.string.help_workspaces_title))
             R.id.newItem -> createNewWorkspace()
-            android.R.id.home -> onBackPressed()
+            android.R.id.home -> onBackPressedDispatcher.onBackPressed()
             else -> isHandled = false
         }
         if (!isHandled) {
@@ -541,10 +541,10 @@ class WorkspaceSelectorActivity: ActivityBase() {
 
     private val dao get() = DatabaseContainer.instance.workspaceDb.workspaceDao()
 
-    override fun onBackPressed() {
+    override fun handleBackPressed(): Boolean {
         cancelChanges()
         finishCanceled()
-        super.onBackPressed()
+        return super.handleBackPressed()
     }
 
     override fun onDetachedFromWindow() {

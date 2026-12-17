@@ -772,28 +772,27 @@ class MainBibleActivity : CustomTitlebarActivityBase() {
 
     private var lastBackPressed: Long? = null
 
-    override fun onBackPressed() {
-        Log.i(TAG, "onBackPressed $fullScreen")
+    override fun handleBackPressed(): Boolean {
+        Log.i(TAG, "handleBackPressed $fullScreen")
         if(fullScreen) {
             toggleFullScreen()
-            return
+            return true
         }
-        val lastBackPressed = lastBackPressed
         if (binding.drawerLayout.isDrawerVisible(GravityCompat.START)) {
             binding.drawerLayout.closeDrawers()
-        } else {
-            if (!documentViewManager.documentView.backButtonPressed() && !historyTraversal.goBack()) {
-                if(lastBackPressed == null || lastBackPressed < now - 1000) {
-                    this.lastBackPressed = now
-                    Toast.makeText(this, getString(R.string.one_more_back_press), Toast.LENGTH_SHORT).show()
-                } else {
-                    this.lastBackPressed = null
-                    super.onBackPressed()
-                }
-            } else {
-                this.lastBackPressed = null
-            }
+            return true
         }
+        if (documentViewManager.documentView.backButtonPressed() || historyTraversal.goBack()) {
+            lastBackPressed = null
+            return true
+        }
+        if (!shouldFinishOnSecondBackPress(lastBackPressed, now)) {
+            lastBackPressed = now
+            Toast.makeText(this, getString(R.string.one_more_back_press), Toast.LENGTH_SHORT).show()
+            return true
+        }
+        lastBackPressed = null
+        return false
     }
 
     override fun onKeyLongPress(keyCode: Int, event: KeyEvent): Boolean {
@@ -2125,7 +2124,7 @@ class MainBibleActivity : CustomTitlebarActivityBase() {
                 }
             }
             SettingsLevel.GLOBAL -> {
-                // Global settings are saved in TextDisplaySettingsActivity.onBackPressed()
+                // Global settings are saved in TextDisplaySettingsActivity.handleBackPressed()
                 if(dirtyTypes != null) {
                     windowRepository.propagateGlobalTextDisplaySettingsChange(
                         dirtyTypes, CommonUtils.globalTextDisplaySettings

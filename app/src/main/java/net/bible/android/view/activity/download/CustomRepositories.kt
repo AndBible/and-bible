@@ -170,11 +170,6 @@ class CustomRepositories : ListActivityBase() {
         return isHandled
     }
 
-    override fun onBackPressed() {
-        Log.i(TAG, "onBackPressed")
-        finish()
-    }
-
     companion object {
         private const val TAG = "CustomRepositories"
     }

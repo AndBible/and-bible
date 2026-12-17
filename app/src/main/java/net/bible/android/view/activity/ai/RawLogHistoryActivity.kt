@@ -50,13 +50,13 @@ class RawLogHistoryActivity : ActivityBase() {
     private lateinit var adapter: RawLogHistoryAdapter
     private var actionMode: ActionMode? = null
 
-    @Suppress("DEPRECATION")
-    override fun onBackPressed() {
+    override fun handleBackPressed(): Boolean {
         if (actionMode != null) {
             actionMode?.finish()
         } else {
             finish()
         }
+        return true
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

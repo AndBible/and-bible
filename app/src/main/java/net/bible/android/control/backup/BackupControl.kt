@@ -1037,9 +1037,9 @@ class BackupActivity: ActivityBase() {
     lateinit var binding: BackupViewBinding
     override val doNotInitializeApp: Boolean = true
 
-    override fun onBackPressed() {
+    override fun handleBackPressed(): Boolean {
         updateSelectionOptions()
-        super.onBackPressed()
+        return super.handleBackPressed()
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {

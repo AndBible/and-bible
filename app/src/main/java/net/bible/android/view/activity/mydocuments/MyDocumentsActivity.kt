@@ -143,7 +143,7 @@ class MyDocumentsActivity : ActivityBase() {
         when (item.itemId) {
             R.id.newItem -> createNewDocument()
             R.id.importDocument -> importFilesLauncher.launch(arrayOf("text/*"))
-            android.R.id.home -> onBackPressed()
+            android.R.id.home -> onBackPressedDispatcher.onBackPressed()
             else -> isHandled = false
         }
         if (!isHandled) {
@@ -373,7 +373,7 @@ class MyDocumentsActivity : ActivityBase() {
         return false
     }
 
-    override fun onBackPressed() {
+    override fun handleBackPressed(): Boolean {
         if (isDirty) {
             AlertDialog.Builder(this)
                 .setMessage(R.string.my_document_save_changes)
@@ -387,10 +387,10 @@ class MyDocumentsActivity : ActivityBase() {
                 .setNeutralButton(R.string.cancel, null)
                 .create()
                 .show()
-        } else {
-            finishCanceled()
-            super.onBackPressed()
+            return true
         }
+        finishCanceled()
+        return super.handleBackPressed()
     }
 
     override fun onDetachedFromWindow() {
