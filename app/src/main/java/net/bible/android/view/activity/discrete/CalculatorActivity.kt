@@ -63,12 +63,6 @@ class CalculatorActivity : ActivityBase() {
         setOnTouchListener()
     }
 
-    override fun onBackPressed() {
-        Log.i(TAG, "Calculator: onBackPressed")
-        setResult(RESULT_CANCELED)
-        finish()
-    }
-
     private fun setOnClickListeners() = calculatorBinding.run {
         buttonNumber0.setOnClickListener { if (addNumber("0")) equalClicked = false }
         buttonNumber1.setOnClickListener { if (addNumber("1")) equalClicked = false }

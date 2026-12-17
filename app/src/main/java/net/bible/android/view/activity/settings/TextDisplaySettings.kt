@@ -311,7 +311,7 @@ class TextDisplaySettingsActivity: ActivityBase() {
         when(item.itemId) {
             R.id.reset -> reset()
             R.id.help -> help()
-            android.R.id.home -> onBackPressed()
+            android.R.id.home -> onBackPressedDispatcher.onBackPressed()
             else -> isHandled = false
         }
         if (!isHandled) {
@@ -418,7 +418,7 @@ class TextDisplaySettingsActivity: ActivityBase() {
         loadSettingsBundle(SettingsBundle.fromJson(newBundleJson))
     }
 
-    override fun onBackPressed() {
+    override fun handleBackPressed(): Boolean {
         // Commit current-level dirty changes. GLOBAL must commit even when exiting (the activity
         // may have been launched without a result handler). WORKSPACE/WINDOW commit only when
         // popping back to a stacked level; on full exit they propagate via onActivityResult.
@@ -434,9 +434,10 @@ class TextDisplaySettingsActivity: ActivityBase() {
             // the changes the user just made deeper in the stack (e.g. window-level icons/values
             // reflect workspace edits that were just committed above).
             loadSettingsBundle(refreshFromInMemoryState(previous))
-            return
+            return true
         }
         finish()
+        return true
     }
 
     /**

@@ -89,7 +89,7 @@ class ColorSettingsActivity: ActivityBase() {
         var isHandled = true
         when(item.itemId) {
             R.id.reset -> reset()
-            android.R.id.home -> onBackPressed()
+            android.R.id.home -> onBackPressedDispatcher.onBackPressed()
             else -> isHandled = false
         }
         if (!isHandled) {

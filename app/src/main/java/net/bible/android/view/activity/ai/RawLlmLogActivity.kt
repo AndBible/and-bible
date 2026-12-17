@@ -70,11 +70,6 @@ class RawLlmLogActivity : ActivityBase() {
     private var logRecord: LlmRawLogRecord? = null
     private var logRecordText: String? = null
 
-    @Suppress("DEPRECATION")
-    override fun onBackPressed() {
-        finish()
-    }
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityRawLlmLogBinding.inflate(layoutInflater)

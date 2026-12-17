@@ -259,7 +259,7 @@ class MyDocumentPagesActivity : ActivityBase() {
                 return true
             }
             android.R.id.home -> {
-                onBackPressed()
+                onBackPressedDispatcher.onBackPressed()
                 return true
             }
         }
@@ -462,7 +462,7 @@ class MyDocumentPagesActivity : ActivityBase() {
         }
     }
 
-    override fun onBackPressed() {
+    override fun handleBackPressed(): Boolean {
         if (isDirty) {
             AlertDialog.Builder(this)
                 .setMessage(R.string.my_document_save_changes)
@@ -476,10 +476,10 @@ class MyDocumentPagesActivity : ActivityBase() {
                 .setNeutralButton(R.string.cancel, null)
                 .create()
                 .show()
-        } else {
-            finishCanceled()
-            super.onBackPressed()
+            return true
         }
+        finishCanceled()
+        return super.handleBackPressed()
     }
 
     override fun onDetachedFromWindow() {

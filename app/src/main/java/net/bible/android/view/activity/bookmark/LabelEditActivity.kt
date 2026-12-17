@@ -130,9 +130,10 @@ class LabelEditActivity: ActivityBase(), ColorPickerDialogListener {
         Log.i(TAG, "onDialogDismissed")
     }
 
-    override fun onBackPressed() {
-        Log.i(TAG, "onBackPressed")
+    override fun handleBackPressed(): Boolean {
+        Log.i(TAG, "handleBackPressed")
         cancelOrConfirmDiscard()
+        return true
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {

@@ -174,8 +174,8 @@ class AiDocumentFilterActivity : ActivityBase() {
         }
     }
 
-    @Suppress("OVERRIDE_DEPRECATION")
-    override fun onBackPressed() {
+    override fun handleBackPressed(): Boolean {
         cancelOrConfirmDiscard()
+        return true
     }
 }

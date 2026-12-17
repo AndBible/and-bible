@@ -275,9 +275,10 @@ class CustomRepositoryEditor: CustomTitlebarActivityBase() {
         return isHandled
     }
 
-    override fun onBackPressed() {
-        Log.i(TAG, "onBackPressed")
+    override fun handleBackPressed(): Boolean {
+        Log.i(TAG, "handleBackPressed")
         cancelOrConfirmDiscard()
+        return true
     }
 
     private fun saveAndExit() {

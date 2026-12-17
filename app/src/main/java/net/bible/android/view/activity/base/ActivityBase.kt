@@ -31,6 +31,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.view.inputmethod.InputMethodManager
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
@@ -74,6 +75,18 @@ abstract class ActivityBase : AppCompatActivity(), AndBibleActivity {
 
     protected lateinit var historyTraversal: HistoryTraversal
 
+    private val backPressedCallback = object : OnBackPressedCallback(true) {
+        override fun handleOnBackPressed() {
+            if (handleBackPressed()) {
+                return
+            }
+            // Let the dispatcher fall through to the platform default back handling
+            isEnabled = false
+            onBackPressedDispatcher.onBackPressed()
+            isEnabled = true
+        }
+    }
+
     open val doNotInitializeApp = false
 
     private var doNotMarkPaused = false
@@ -94,6 +107,7 @@ abstract class ActivityBase : AppCompatActivity(), AndBibleActivity {
         }
 
         super.onCreate(savedInstanceState)
+        onBackPressedDispatcher.addCallback(this, backPressedCallback)
         if (!disableBaseSetupUi) {
             setupUi()
         }
@@ -217,13 +231,9 @@ abstract class ActivityBase : AppCompatActivity(), AndBibleActivity {
         super.attachBaseContext(LocaleHelper.onAttach(newBase))
     }
 
-    /**	This will be called automatically for you on 2.0 or later
-     */
-    override fun onBackPressed() {
-        if (::historyTraversal.isInitialized && historyTraversal.goBack()) {
-            return
-        }
-        super.onBackPressed()
+    /** Return true to consume back, false to fall through to the default back behaviour. */
+    protected open fun handleBackPressed(): Boolean {
+        return ::historyTraversal.isInitialized && historyTraversal.goBack()
     }
 
     /**
