@@ -79,10 +79,10 @@ getapp:
       - {name: Amazon, url: "https://www.amazon.com/Martin-Denham-And-Bible/dp/B004Z2KKYK"}
       - {name: Accrescent, url: "https://accrescent.app/app/org.andbible.andbible"}
 features:
-  - {title: Study tools, text: "Strong's numbers, morphology, cross-references and commentaries side by side."}
-  - {title: StudyPads, text: Notes and bookmarks woven into the Bible text, organised by labels.}
-  - {title: Sync, text: "Bookmarks and workspaces synced through Google Drive, Nextcloud, WebDAV or iCloud Drive."}
-  - {title: Workspaces, text: Split windows with synchronised scrolling and pinned documents.}
+  - {icon: study, title: Study tools, text: "Strong's numbers, morphology, cross-references and commentaries side by side."}
+  - {icon: studypad, title: StudyPads, text: "Notes and bookmarks woven into the Bible text, organised by labels."}
+  - {icon: sync, title: Sync, text: "Bookmarks and workspaces synced through Google Drive, Nextcloud, WebDAV or iCloud Drive."}
+  - {icon: workspaces, title: Workspaces, text: "Split windows with synchronised scrolling and pinned documents."}
 sections:
   news: Latest
   news_region: Latest news

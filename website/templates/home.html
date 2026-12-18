@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import post_card, os_icon, tutorial_teaser as render_tutorial_teaser %}
+{% from "_macros.html" import post_card, os_icon, feature_icon, tutorial_teaser as render_tutorial_teaser %}
 {% block head_extra %}<script src="{{ asset_url('js/reviews-carousel.js') }}" defer></script><script src="{{ asset_url('js/appshots.js') }}" defer></script>{% endblock %}
 {% block content %}
 <section class="hero">
@@ -44,7 +44,7 @@
 
 <section class="block">
   <ul class="features">
-    {% for f in strings.features %}<li><h3>{{ f.title }}</h3><p>{{ f.text }}</p></li>{% endfor %}
+    {% for f in strings.features %}<li>{% if f.icon %}{{ feature_icon(f.icon) }}{% endif %}<h3>{{ f.title }}</h3><p>{{ f.text }}</p></li>{% endfor %}
   </ul>
 </section>
 

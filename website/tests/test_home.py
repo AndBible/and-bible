@@ -239,6 +239,18 @@ def test_every_store_button_shows_its_platform_logo(content, tmp_path):
             assert store.get("icon") in known, store
 
 
+def test_every_feature_card_has_its_icon(content, tmp_path):
+    out = tmp_path / "out"
+    build(content, out, data=tmp_path / "data", docs=False)
+    cards = re.findall(r'<ul class="features">(.*?)</ul>', (out / "index.html").read_text(), re.S)[0].split("<li>")[1:]
+    features = strings(content, "en")["features"]
+    assert len(cards) == len(features)
+    for f in features:   # an unquoted comma in a YAML flow mapping silently cuts the text into a stray key
+        assert set(f) == {"icon", "title", "text"}, f
+    for card in cards:
+        assert re.search(r'<span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><(path|rect) ', card), card
+
+
 def test_font_licence_names_the_real_copyright_holders():
     notice = (paths.ASSETS / "fonts" / "OFL.txt").read_text(encoding="utf-8")
     serif = notice.split("== Inter ==")[0]
