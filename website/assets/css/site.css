@@ -166,8 +166,9 @@ img { max-width: 100%; height: auto; }
 .store { display: flex; flex-direction: column; align-items: center; gap: 0; padding: 8px 10px; text-align: center; line-height: 1.25; border: 1px solid var(--border);
   border-radius: 10px; background: var(--surface); color: var(--ink); text-decoration: none; font-weight: 600; }
 .store small { color: var(--muted); font-weight: 400; font-size: .78rem; }
-/* a button with a logo: the logo left of the name and note, both lines beside it */
-.store:has(.os-icon) { display: grid; grid-template-columns: auto 1fr; justify-content: start; padding: 8px 12px; align-items: center;
+/* a button with a logo: the logo left of the name and note. The text column has one fixed width, so the centred
+   content starts at the same x in every button of a column: logos and texts line up. */
+.store:has(.os-icon) { display: grid; grid-template-columns: auto minmax(0, 9.5em); justify-content: center; padding: 8px 12px; align-items: center;
   column-gap: 10px; text-align: left; }
 .os-icon { grid-row: 1 / 3; width: 26px; height: 26px; color: var(--muted); }
 .store:hover .os-icon { color: var(--accent); }
