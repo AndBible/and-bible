@@ -17,7 +17,7 @@ placeholder: RlLkpKZZwTg
 placeholder_subtitles: [af, ar, bg, bn, ca, cs, da, de, el, eo, es, et, fi, fil, fr, hi, hr, hu, id, it, iw, ja, ko, lt, ms, nb, ne, nl, pl, pt, pt-BR, ro, ru, sk, sl, sr, sr-Latn, sv, sw, ta, te, th, tr, uk, ur, vi, zh-CN, zh-TW]
 playlist: null
 episodes:
-  - {slug: whats-new-6-0, number: null, title: "What's new in AndBible 6.0", docs: releases/release_6_0, anchor: null, youtube: t-6xwtEcnTE, subtitles: []}
+  - {slug: whats-new-6-0, number: null, title: "What's new in AndBible 6.0", docs: releases/release_6_0, anchor: null, youtube: t-6xwtEcnTE, subtitles: [ar, bg, ca, cs, da, de, el, es, fi, fr, hi, hr, hu, it, iw, ja, ko, nl, pl, pt, pt-BR, ro, ru, sv]}
   - {slug: tutorial-01-getting-started, number: 1, title: "Getting started: install and your first Bibles", docs: getting_started, anchor: null, youtube: TZJHpm-yGZA, subtitles: [ar, bg, fi]}
   - {slug: tutorial-02-finding-your-way, number: 2, title: "Finding your way", docs: navigation, anchor: null, youtube: FESfauIvIBE, subtitles: [ar, bg, fi]}
   - {slug: tutorial-03-verse-menu, number: 3, title: "The verse menu", docs: verse_action_dialog, anchor: null, youtube: bY8UqgwriT0, subtitles: [ar, bg, fi]}
