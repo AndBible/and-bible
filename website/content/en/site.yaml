@@ -47,11 +47,11 @@ getapp:
   others_intro: Also on
   others_and: and
   stores:
-    - {name: Google Play, note: Android, url: "https://play.google.com/store/apps/details?id=net.bible.android.activity"}
-    - {name: F-Droid, note: "Android, FOSS store", url: "https://f-droid.org/packages/net.bible.android.activity/"}
-    - {name: App Store, note: "iPhone, iPad & Mac", url: "https://apps.apple.com/us/app/andbible-bible-study/id6774904527"}
-    - {name: Microsoft Store, note: Windows, url: "https://apps.microsoft.com/detail/9MZ52K1LQRBZ"}
-    - {name: Linux, note: ".deb, AppImage", url: "https://github.com/AndBible/and-bible/releases/latest"}
+    - {icon: android, name: Google Play, note: Android, url: "https://play.google.com/store/apps/details?id=net.bible.android.activity"}
+    - {icon: android, name: F-Droid, note: "Android, FOSS store", url: "https://f-droid.org/packages/net.bible.android.activity/"}
+    - {icon: apple, name: App Store, note: "iPhone, iPad & Mac", url: "https://apps.apple.com/us/app/andbible-bible-study/id6774904527"}
+    - {icon: windows, name: Microsoft Store, note: Windows, url: "https://apps.microsoft.com/detail/9MZ52K1LQRBZ"}
+    - {icon: linux, name: Linux, note: ".deb, AppImage", url: "https://github.com/AndBible/and-bible/releases/latest"}
   others:
     - {name: GitHub, url: "https://github.com/AndBible/and-bible/releases/latest"}
     - {name: Amazon, url: "https://www.amazon.com/Martin-Denham-And-Bible/dp/B004Z2KKYK"}
@@ -64,12 +64,12 @@ getapp:
   beta:
     banner: "**AndBible 6.0 is in public beta.** [What's new](/docs/releases/release_6_0/) · [How to join](/2026/11/07/andbible-6-0-public-beta/)"
     stores:
-      - {name: Google Play, note: "Android · join the beta", url: "{{ play_beta }}"}
-      - {name: GitHub, note: "Android APK · beta", url: "{{ beta_release }}"}
-      - {name: TestFlight, note: "iPhone, iPad & Mac · beta", url: "{{ testflight }}", when: testflight}
-      - {name: App Store, note: "iPhone, iPad & Mac · 6.0 beta soon", url: "https://apps.apple.com/us/app/andbible-bible-study/id6774904527", when: not testflight}
-      - {name: Microsoft Store, note: "Windows · beta", url: "https://apps.microsoft.com/detail/9MZ52K1LQRBZ"}
-      - {name: Linux, note: ".deb, AppImage · beta", url: "{{ beta_release }}"}
+      - {icon: android, name: Google Play, note: "Android · join the beta", url: "{{ play_beta }}"}
+      - {icon: android, name: GitHub, note: "Android APK · beta", url: "{{ beta_release }}"}
+      - {icon: apple, name: TestFlight, note: "iPhone, iPad & Mac · beta", url: "{{ testflight }}", when: testflight}
+      - {icon: apple, name: App Store, note: "iPhone, iPad & Mac · 6.0 beta soon", url: "https://apps.apple.com/us/app/andbible-bible-study/id6774904527", when: not testflight}
+      - {icon: windows, name: Microsoft Store, note: "Windows · beta", url: "https://apps.microsoft.com/detail/9MZ52K1LQRBZ"}
+      - {icon: linux, name: Linux, note: ".deb, AppImage · beta", url: "{{ beta_release }}"}
     others_intro: Stable version on
     others:
       - {name: Google Play, url: "https://play.google.com/store/apps/details?id=net.bible.android.activity"}

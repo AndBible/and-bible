@@ -225,10 +225,18 @@ def test_other_stores_each_link_to_their_own_page(content, tmp_path):
     assert hint.count("<a ") == len([s for s in strings(content, "en")["getapp"]["others"] if "url" in s])
 
 
-def test_store_entries_have_no_unused_icon_key(content):
+def test_every_store_button_shows_its_platform_logo(content, tmp_path):
+    out = tmp_path / "out"
+    build(content, out, data=tmp_path / "data", docs=False)
+    buttons = re.findall(r'<a class="store"[^>]*>(.*?)</a>', (out / "index.html").read_text(), re.S)
+    assert buttons and len(buttons) == len(strings(content, "en")["getapp"]["stores"])
+    for button in buttons:
+        assert re.search(r'<svg class="os-icon"[^>]*><path d="[^"]+"/></svg>', button), button
+    known = {"android", "apple", "windows", "linux"}   # the branches of _macros.html os_icon
     for lang in languages(content):
-        for store in strings(content, lang)["getapp"]["stores"]:
-            assert "icon" not in store, store
+        g = strings(content, lang)["getapp"]
+        for store in g["stores"] + g.get("beta", {}).get("stores", []):
+            assert store.get("icon") in known, store
 
 
 def test_font_licence_names_the_real_copyright_holders():

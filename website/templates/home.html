@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import post_card, tutorial_teaser as render_tutorial_teaser %}
+{% from "_macros.html" import post_card, os_icon, tutorial_teaser as render_tutorial_teaser %}
 {% block head_extra %}<script src="{{ asset_url('js/reviews-carousel.js') }}" defer></script><script src="{{ asset_url('js/appshots.js') }}" defer></script>{% endblock %}
 {% block content %}
 <section class="hero">
@@ -25,7 +25,7 @@
         <h2>{{ strings.getapp.title }}</h2>
         {% if strings.getapp.banner %}<p class="getapp__beta">{{ strings.getapp.banner | md_inline }}</p>{% endif %}
         {% for store in strings.getapp.stores %}
-        <a class="store" href="{{ store.url }}">{{ store.name }} <small>{{ store.note }}</small></a>
+        <a class="store" href="{{ store.url }}">{% if store.icon %}{{ os_icon(store.icon) }}{% endif %}{{ store.name }} <small>{{ store.note }}</small></a>
         {% endfor %}
         <p class="getapp__hint">{{ strings.getapp.others_intro }}
           {%- for store in strings.getapp.others %}{% if not loop.first %}{% if loop.last %} {{ strings.getapp.others_and }}{% else %},{% endif %}{% endif %}
