@@ -121,7 +121,8 @@ def test_docs_pages_apply_the_site_theme_before_first_paint(built_docs):
     assert "andbible-theme" in (built_docs / "docs" / "assets" / "andbible-docs-theme.js").read_text()
 
 
-BADGES = ("google-play", "f-droid", "amazon", "obtainium")
+# Getting started shows only the main store as a badge; F-Droid, Amazon and the APK are a text list below it.
+BADGES = ("google-play",)
 
 
 def test_install_badges_share_one_row_wrapper(built_docs):
