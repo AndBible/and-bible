@@ -2,7 +2,7 @@
 title: 'AndBible 6.0: one app for all your devices'
 date: '2026-12-19'
 slug: andbible-6-0-one-app-for-all-your-devices
-summary: AndBible 6.0 is released. One app for Android, iPhone, iPad, Mac, Windows and Linux, with a new shared interface, sync between all your devices and an AI study assistant. What is new, what to know before you update, and thank you to everyone who helped.
+summary: AndBible 6.0 is released. One app for Android, iPhone, iPad, Mac, Windows and Linux, with a new shared interface, sync between all your devices and an AI study assistant. What is new, where to get it, and thank you to everyone who helped.
 categories:
 - New features
 image: blog/2026/12/andbible-6-0-all-devices.webp
@@ -26,8 +26,8 @@ Android phones and tablets, iPhone, iPad, Mac, Windows and Linux.
   StudyPads work the same way everywhere.
 - **iPhone, iPad and Mac.** The iOS app is built on the same shared code as Android. On a Mac
   it is the iPad app, on any Mac with Apple Silicon (Intel Macs are not supported).
-- **Windows and Linux.** The desktop app installs from the Microsoft Store, as an MSI, as a
-  `.deb` package or as an AppImage. See [Windows and Linux](/docs/desktop/).
+- **Windows and Linux.** The desktop app installs from the Microsoft Store on Windows, and as a
+  `.deb` package or an AppImage on Linux. See [Windows and Linux](/docs/desktop/).
 - **Sync between your devices.** Google Drive, Nextcloud and WebDAV work on every platform,
   and iCloud Drive on iPhone, iPad and Mac. See [Cloud synchronization](/docs/cloud_sync/).
 - **AI study assistant.** Translate, explain, summarize and annotate Bible text, or do a word
@@ -38,26 +38,6 @@ Android phones and tablets, iPhone, iPad, Mac, Windows and Linux.
 
 The complete list is on the [Release 6.0](/docs/releases/release_6_0/) page.
 
-## Before you update
-
-**Back up first.** Whatever platform you are on, make a backup before updating, as described in
-[Backup and restore](/docs/backup_restore/). It takes a minute, and then you can always go back.
-
-**iPhone, iPad and Mac: iCloud sync moves from CloudKit to iCloud Drive.** If you use iCloud
-sync in the current App Store version, note that in 6.0 it stores its data as files in
-iCloud Drive instead of in CloudKit. The data in CloudKit is **not** migrated: after the update
-the app shows a one-time notice and asks you to switch sync on again. Before updating, let your
-devices finish syncing, or make a backup, so that no change is left only in CloudKit. After the
-update, set sync up again under *Administration* > *Device synchronization*. A few features of the
-previous iOS app, such as Cmd keyboard shortcuts and multiple windows on iPad, are not back yet.
-See [Cloud synchronization](/docs/cloud_sync/) and the [Release 6.0](/docs/releases/release_6_0/)
-page.
-
-**Sync on other platforms.** This concerns Google Drive, Nextcloud and WebDAV sync; iCloud is
-described above. If you already use sync on standard Android, nothing changes. If you use the discrete, Accrescent or iOS version, sync moves to the shared folder once after you
-update; the app asks what to do if that folder already has data. The details are in
-[Cloud synchronization](/docs/cloud_sync/).
-
 ## Where to get it
 
 - **Android:** [Google Play](https://play.google.com/store/apps/details?id=net.bible.android.activity),
@@ -66,8 +46,7 @@ update; the app asks what to do if that folder already has data. The details are
   [GitHub releases page](https://github.com/AndBible/and-bible/releases/latest), which
   [Obtainium](https://obtainium.imranr.dev/) can keep up to date.
 - **iPhone, iPad and Mac:** the [App Store](https://apps.apple.com/us/app/andbible-bible-study/id6774904527).
-- **Windows:** the [Microsoft Store](https://apps.microsoft.com/detail/9MZ52K1LQRBZ), or the signed
-  MSI installer from our [GitHub releases page](https://github.com/AndBible/and-bible/releases/latest).
+- **Windows:** the [Microsoft Store](https://apps.microsoft.com/detail/9MZ52K1LQRBZ).
 - **Linux:** a `.deb` package or an AppImage from the
   [GitHub releases page](https://github.com/AndBible/and-bible/releases/latest).
 
@@ -85,7 +64,9 @@ channel are in the [video catalog](/videos/).
 AndBible 6.0 would not exist without the people around it.
 
 **The beta testers**, on every platform, installed unfinished builds, reported what broke and
-tested the fixes again and again. You found problems that we never would have.
+tested the fixes again and again. Many of the problems you reported would otherwise have reached
+everyone with 6.0. Bug reports matter more than ever: with six platforms, no single developer can
+try every device and every way of using the app, so your reports are how problems get found and fixed.
 
 **Our sponsors** have kept AndBible free, open source, without ads and without tracking. In 2026
 I have been able to work on AndBible more than in any year before, and that is thanks to you. I
@@ -95,8 +76,10 @@ could be built this year.
 
 That agreement comes to an end with 2026, which leaves a gap in the funding for 2027. I look
 ahead with confidence all the same: the whole project is in the Lord's hands, as it has always
-been. If you would like to help AndBible keep going, please consider
-[sponsoring it](https://shop.andbible.org), or becoming a monthly donor on
+been. If you would like to help AndBible keep going, please consider sponsoring its development by
+purchasing development hours from our [webshop](https://shop.andbible.org): sponsored hours are what
+fund the work, and the quarterly financial reports show where each of them went. If you would rather
+give a small regular gift, you can also make a monthly donation through
 [GitHub Sponsors](https://github.com/sponsors/AndBible).
 
 If you find something that is not right, please tell us: see
