@@ -1,0 +1,9 @@
+AndBible 6.0: raamatuntutkimus kaikilla alustoilla, nyt myös Windowsilla, Macilla ja Linuxilla, uudistetulla käyttöliittymällä.
+
+• Synkronoi kirjanmerkit, muistiinpanot, opintoalustat ja lukusuunnitelmat Google Driven, Nextcloudin tai WebDAVin kautta
+• Haku otsikkopalkista; tulokset avautuvat tekstin päälle
+• Haettavat asetukset ja toimintaluettelo
+• Aloitusnäytön widgetit: päivän jae ja Puhe
+• Uudet opetusvideot ja käyttöopas
+
+Tee varmuuskopio ennen päivitystä. Muutokset: andbible.org

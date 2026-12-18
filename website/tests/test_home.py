@@ -225,10 +225,30 @@ def test_other_stores_each_link_to_their_own_page(content, tmp_path):
     assert hint.count("<a ") == len([s for s in strings(content, "en")["getapp"]["others"] if "url" in s])
 
 
-def test_store_entries_have_no_unused_icon_key(content):
+def test_every_store_button_shows_its_platform_logo(content, tmp_path):
+    out = tmp_path / "out"
+    build(content, out, data=tmp_path / "data", docs=False)
+    buttons = re.findall(r'<a class="store"[^>]*>(.*?)</a>', (out / "index.html").read_text(), re.S)
+    assert buttons and len(buttons) == len(strings(content, "en")["getapp"]["stores"])
+    for button in buttons:
+        assert re.search(r'<svg class="os-icon"[^>]*><path d="[^"]+"/></svg>', button), button
+    known = {"android", "apple", "windows", "linux"}   # the branches of _macros.html os_icon
     for lang in languages(content):
-        for store in strings(content, lang)["getapp"]["stores"]:
-            assert "icon" not in store, store
+        g = strings(content, lang)["getapp"]
+        for store in g["stores"] + g.get("beta", {}).get("stores", []):
+            assert store.get("icon") in known, store
+
+
+def test_every_feature_card_has_its_icon(content, tmp_path):
+    out = tmp_path / "out"
+    build(content, out, data=tmp_path / "data", docs=False)
+    cards = re.findall(r'<ul class="features">(.*?)</ul>', (out / "index.html").read_text(), re.S)[0].split("<li>")[1:]
+    features = strings(content, "en")["features"]
+    assert len(cards) == len(features)
+    for f in features:   # an unquoted comma in a YAML flow mapping silently cuts the text into a stray key
+        assert set(f) == {"icon", "title", "text"}, f
+    for card in cards:
+        assert re.search(r'<span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><(path|rect) ', card), card
 
 
 def test_font_licence_names_the_real_copyright_holders():
@@ -428,3 +448,43 @@ def test_meta_and_hero_name_every_platform(content):
 def test_sync_feature_is_not_android_only(content):
     text = next(f["text"] for f in strings(content, "en")["features"] if f["title"] == "Sync")
     assert "iCloud" in text, text
+
+
+def test_blog_cards_go_two_per_row_in_medium_windows():
+    """A half-screen laptop window (560-899px) shows two cards per row, not one full-width card;
+    the landing page then shows only its newest two so no third card sits alone on a row."""
+    css = (Path(__file__).resolve().parents[1] / "assets" / "css" / "site.css").read_text()
+    assert "@media (max-width: 899px) { .post-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }" in css
+    assert "@media (min-width: 560px) and (max-width: 899px) { .post-list--home > :nth-child(n+3) { display: none; } }" in css
+    assert "@media (max-width: 559px) { .post-list { grid-template-columns: minmax(0, 1fr); } }" in css
+    home = (Path(__file__).resolve().parents[1] / "templates" / "home.html").read_text()
+    assert 'class="post-list post-list--home"' in home
+
+
+def test_store_appshots_follow_the_manifest_order_and_crop_the_app(tmp_path):
+    """File NN of the Play phone set is the NN-th play-phone shot of shots.yaml; the crop drops the status bar
+    and stays inside the device screen of the framed shot."""
+    from PIL import Image
+
+    from sitegen import appshots
+
+    ids = ["bookmarks-labels", "formatted-note", "crossrefs", "strongs-parallel", "studypad", "book-chooser", "search"]
+    manifest = tmp_path / "shots.yaml"
+    manifest.write_text("shots:\n" + "".join(
+        f"  - id: {i}\n    targets: [play-phone]\n" for i in ids) + "  - id: map\n    targets: []\n")
+    source = tmp_path / "phone"
+    source.mkdir()
+    for n in range(1, len(ids) + 1):
+        Image.new("RGB", (1080, 1920), (n * 30, 0, 0)).save(source / f"{n:02d}.jpg")
+    files = appshots.store_files(source, manifest)
+    assert [f.name for f in files] == ["05.jpg", "03.jpg", "04.jpg", "01.jpg", "02.jpg", "07.jpg"]
+    left, top, right, bottom = appshots.framed_screen_rect()
+    c = appshots.STORE_CROP
+    assert left <= c[0] and c[2] <= right and top < c[1] and c[3] < bottom
+    written = appshots.build_store(source, tmp_path / "out", manifest)
+    with Image.open(written[0]) as image:
+        assert image.width == appshots.WIDTH
+    (source / "07.jpg").unlink()
+    with pytest.raises(FileNotFoundError):
+        appshots.build_store(source, tmp_path / "out", manifest)
+    assert len(list((tmp_path / "out").glob("*.webp"))) == len(appshots.STORE_SHOTS)  # nothing deleted on failure

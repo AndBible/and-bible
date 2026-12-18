@@ -1,0 +1,9 @@
+AndBible 6.0: her platformda tek Kutsal Kitap çalışma uygulaması, artık Windows, Mac ve Linux'ta da, ortak yenilenmiş arayüzle.
+
+• Yer imlerini, notları, Çalışma Defterlerini ve okuma planlarını Google Drive, Nextcloud veya WebDAV ile senkronize edin
+• Başlık çubuğundan arama; sonuçlar metnin üzerinde açılır
+• Aranabilir ayarlar ve etkinlik listesi
+• Ana Ekran widget'ları: günün ayeti ve Sesli oku
+• Yeni eğitim videoları ve kullanım kılavuzu
+
+Güncellemeden önce yedek alın. Tümü: andbible.org

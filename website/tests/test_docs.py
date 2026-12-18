@@ -121,7 +121,8 @@ def test_docs_pages_apply_the_site_theme_before_first_paint(built_docs):
     assert "andbible-theme" in (built_docs / "docs" / "assets" / "andbible-docs-theme.js").read_text()
 
 
-BADGES = ("google-play", "f-droid", "amazon", "obtainium")
+# Getting started shows only the main store as a badge; F-Droid, Amazon and the APK are a text list below it.
+BADGES = ("google-play",)
 
 
 def test_install_badges_share_one_row_wrapper(built_docs):
@@ -237,3 +238,13 @@ def test_docs_pages_load_embed_assets_with_content_hashes(built_docs):
     assert f'/assets/css/embeds.css?v={asset_hashes()["css/embeds.css"]}"' in html
     assert f'/assets/js/lite-yt.js?v={asset_hashes()["js/lite-yt.js"]}"' in html
     assert f'/assets/js/analytics.js?v={asset_hashes()["js/analytics.js"]}"' in html
+
+
+def test_install_table_rows_show_platform_logos(built_docs):
+    html = (built_docs / "docs" / "getting_started" / "index.html").read_text()
+    used = set(re.findall(r'<span class="ab-os ab-os--([a-z]+)"></span>', html))
+    assert used == {"android", "apple", "windows", "linux"}
+    css = (paths.WEBSITE / "theme" / "assets" / "andbible-docs.css").read_text()
+    for name in used:   # each mask names a file the theme ships
+        assert f'.md-typeset .ab-os--{name} {{ --ab-os: url("os/{name}.svg"); }}' in css
+        assert (paths.WEBSITE / "theme" / "assets" / "os" / f"{name}.svg").is_file()

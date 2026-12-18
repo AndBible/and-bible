@@ -1,7 +1,7 @@
 // Click-to-load YouTube: nothing is fetched from YouTube until the reader
 // presses play. Without JavaScript the thumbnail stays and the
 // "Watch on YouTube" link still works. With JavaScript the play button is enough, so the
-// js-yt class lets embeds.css hide that link on listing cards (blog embeds keep it).
+// js-yt class lets embeds.css hide that link on every embed.
 document.documentElement.classList.add("js-yt");
 document.addEventListener("click", (event) => {
   const button = event.target.closest(".yt__play");

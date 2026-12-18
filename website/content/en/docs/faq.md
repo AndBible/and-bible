@@ -129,11 +129,10 @@ the [App Store](https://apps.apple.com/us/app/andbible-bible-study/id6774904527)
 
 <!-- if beta -->
 The Windows and Linux versions are new in AndBible 6.0, which is in public beta. On Windows, install it
-from the [Microsoft Store](https://apps.microsoft.com/detail/9MZ52K1LQRBZ). The Windows MSI installer and
-the Linux packages are on the newest *Beta release* on the [GitHub releases page]({{ beta_release }}).
+from the [Microsoft Store](https://apps.microsoft.com/detail/9MZ52K1LQRBZ). The Linux packages are on the newest *Beta release* on the [GitHub releases page]({{ beta_release }}).
 <!-- else -->
 On Windows, install AndBible from the [Microsoft Store](https://apps.microsoft.com/detail/9MZ52K1LQRBZ).
-The Windows MSI installer and the Linux packages are on
+The Linux packages are on
 [GitHub Releases](https://github.com/AndBible/and-bible/releases/latest).
 <!-- end -->
 

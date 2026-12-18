@@ -15,6 +15,10 @@ website/content/
   <lang>/             translation, mirrors en/ (served at /<lang>/)
 ```
 
+`website/content-root/` (optional) is copied verbatim to the site root, dot-directories included: put
+files that must be served at a fixed path there, e.g. `.well-known/org.flathub.VerifiedApps.txt`. The build also
+writes an empty `.nojekyll` so GitHub Pages keeps `.well-known`, and refuses a file that would replace a generated one.
+
 Images and video thumbnails live in the media repo (`website/media`, a submodule), not here.
 
 ## Blog posts

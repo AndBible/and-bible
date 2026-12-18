@@ -45,6 +45,7 @@ jobs:
         if: github.event_name == 'push' && (github.ref == 'refs/heads/current-stable' || github.ref == 'refs/heads/develop')
         with:
           path: website/_site
+          include-hidden-files: true  # .well-known and .nojekyll; v4+ skips dotfiles by default
 
   deploy:
     if: github.event_name == 'push' && (github.ref == 'refs/heads/current-stable' || github.ref == 'refs/heads/develop')

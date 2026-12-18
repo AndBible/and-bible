@@ -39,6 +39,36 @@ run() {   # run <args>: stdout+stderr in $T/out, stdout alone in $T/stdout, stat
 }
 supply_line() { grep '^fastlane supply' "$STUB_DIR/calls" 2>/dev/null; }
 
+test_listing_uploads_texts_only() {   # store listing (texts, video, icon, feature graphic) without track, build, changelogs or screenshots
+    mkdir -p "$T/meta/en-US"; echo t > "$T/meta/en-US/title.txt"
+    run listing --metadata-dir "$T/meta"
+    [ "$RC" = 0 ] || return "$(fail "rc=$RC $(cat "$T/out")")"
+    [ "$(cat "$T/stdout")" = "listing uploaded" ] || return "$(fail "out: $(cat "$T/stdout")")"
+    local l; l=$(supply_line)
+    for f in "--metadata_path $T/meta" "--skip_upload_metadata false" "--skip_upload_changelogs true" \
+             "--skip_upload_images false" "--skip_upload_screenshots true" "--skip_upload_aab true" "--skip_upload_apk true"; do
+        [[ "$l" == *"$f"* ]] || return "$(fail "missing '$f' in: $l")"
+    done
+    for f in "--track_promote_to" "--version_code" "--rollout" "--release_status"; do
+        [[ "$l" != *"$f"* ]] || return "$(fail "unexpected '$f' in: $l")"
+    done
+    ! grep -q '^fastlane run' "$STUB_DIR/calls" || return "$(fail "listing must not list tracks")"
+}
+test_listing_needs_metadata_dir() {
+    run listing --metadata-dir "$T/nope"
+    [ "$RC" != 0 ] && ! supply_line >/dev/null || return "$(fail "rc=$RC $(cat "$T/out")")"
+}
+test_listing_failure_is_reported() {
+    mkdir -p "$T/meta/en-US"
+    STUB_SUPPLY_ERR="[!] yue - Invalid request" run listing --metadata-dir "$T/meta"
+    [ "$RC" != 0 ] && grep -q "supply failed" "$T/out" || return "$(fail "rc=$RC $(cat "$T/out")")"
+}
+test_listing_dry_run_hides_key() {
+    mkdir -p "$T/meta/en-US"
+    run listing --metadata-dir "$T/meta" --dry-run
+    grep -q '\[dry-run\].*--skip_upload_metadata false.*<session>/play-service-account.json' "$T/out" || return "$(fail "$(cat "$T/out")")"
+    ! grep -q "$SENTINEL" "$T/out" || return "$(fail "key leaked")"
+}
 test_tracks_lists_holders() {
     STUB_TRACK_internal="[1299, 1300]" STUB_TRACK_beta="[1300]" STUB_TRACK_production="[1200]" run tracks 1300
     [ "$RC" = 0 ] || return "$(fail "rc=$RC $(cat "$T/out")")"

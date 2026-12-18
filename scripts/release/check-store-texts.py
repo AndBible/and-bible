@@ -152,14 +152,34 @@ def check_play(rep, root, play_locales, vc, strict):
             rep.missing(cl, f"locale {loc} has no Play listing", strict)
 
 
+# App Store Connect refuses any whitespace but U+0020 in the app name and subtitle ("must not contain invalid
+# whitespace characters"), e.g. the French narrow no-break space before a colon.
+APPLE_PLAIN_SPACE_FILES = ("name", "subtitle")
+ODD_WHITESPACE = re.compile(r"[^\S\n ]|[\u200b-\u200d\u2060\ufeff]")
+
+
 def check_apple_locale(rep, d, strict):
     for name in APPLE_FILES:
         f = d / f"{name}.txt"
         if not f.exists():
             rep.missing(f, "missing", strict)
             continue
-        check_text(rep, f, APPLE_RE, APPLE_LIMITS.get(name),
-                   KEYWORDS_BYTES if name == "keywords" else None, no_donation=True)
+        text = check_text(rep, f, APPLE_RE, APPLE_LIMITS.get(name),
+                          KEYWORDS_BYTES if name == "keywords" else None, no_donation=True)
+        m = ODD_WHITESPACE.search(text.rstrip("\n")) if name in APPLE_PLAIN_SPACE_FILES else None
+        if m:
+            rep.error(f, f"whitespace U+{ord(m.group(0)):04X} is refused by App Store Connect; use a plain space")
+
+
+def check_play_folders(rep, root):
+    """Every folder supply sends must be a Play listing locale, or Play drops the whole edit."""
+    base = root / "fastlane" / "metadata" / "android"
+    if not base.is_dir():
+        return
+    for d in sorted(base.iterdir()):
+        if d.is_dir() and d.name not in store_locales.PLAY_LISTING_LOCALES:
+            rep.error(d, f"locale folder '{d.name}' is not a Play listing locale (Play refuses the whole edit); "
+                         "map it in store_locales.PLAY_LOCALE_RENAMES or list it in PLAY_UNSUPPORTED")
 
 
 def check_apple(rep, root, asc_locales, strict):
@@ -245,6 +265,7 @@ def main():
     if args.platform in ("desktop", "both"):
         check_desktop(rep, root)
     if args.platform in ("android", "both"):
+        check_play_folders(rep, root)
         check_play(rep, root, sorted(play), vc, strict)
     if args.platform in ("ios", "both"):
         check_apple(rep, root, asc, strict)

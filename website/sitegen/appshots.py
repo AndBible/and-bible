@@ -6,10 +6,14 @@ scripts/store-shots), else the old Play images (fastlane/metadata/android/en-US/
 dropped) and written to assets/img/appshots/NN.webp. Re-run after the Play screenshots change:
     cd website && uv run python -m sitegen.appshots --play
 
-Since the 6.0 beta the phone shows the unframed 6.0 store-screenshot captures instead
-(`build_raw`, 1440x3120 PNGs from the store-screenshots work, by default the shared
+Since 6.0 the phone shows the English Play phone set of the store-screenshots submodule
+(`build_store`, framed 1080x1920 JPEGs in store-screenshots/android/en-US/phone, numbered in the
+shots.yaml play-phone order), cropped to the app below the status bar. Re-run after that set changes:
+    cd website && uv run python -m sitegen.appshots
+
+The 6.0 beta used unframed captures (`build_raw`, 1440x3120 PNGs, by default the shared
 `.local/store-shots/en/raw/play-phone/`; not in git). Only the cropped WebPs are committed:
-    cd website && uv run python -m sitegen.appshots [--source DIR]
+    cd website && uv run python -m sitegen.appshots --raw [--source DIR]
 """
 
 from __future__ import annotations
@@ -46,6 +50,15 @@ RAW_SOURCE = paths.REPO / ".local/store-shots/en/raw/play-phone"
 RAW_CROP = (0, 110, 1440, 3050)
 # File stems in display order: the most representative first.
 RAW_SHOTS = ("studypad", "crossrefs", "strongs-parallel", "bookmarks-labels", "formatted-note", "map")
+
+
+STORE_SOURCE = paths.REPO / "store-screenshots/android/en-US/phone"
+STORE_MANIFEST = paths.REPO / "store-screenshots/shots.yaml"
+# Inside framed_screen_rect() (157, 241, 923, 1901): below the status bar (60 px) and above the gesture bar and most of the
+# rounded bottom corners of the device, keeping the minimized-window buttons above them.
+STORE_CROP = (157, 301, 923, 1856)
+# shots.yaml ids in display order: the most representative first.
+STORE_SHOTS = ("studypad", "crossrefs", "strongs-parallel", "bookmarks-labels", "formatted-note", "search")
 
 
 def framed_screen_rect(frames: Path = FRAMES, size: tuple[int, int] = FRAMED_SIZE) -> tuple[int, int, int, int]:
@@ -92,6 +105,29 @@ def build_raw(source: Path = RAW_SOURCE, out: Path = OUT) -> list[Path]:
     return _write([(f, RAW_CROP) for f in files], out)
 
 
+def store_files(source: Path = STORE_SOURCE, manifest: Path = STORE_MANIFEST) -> list[Path]:
+    """The Play phone files of STORE_SHOTS: file NN is the NN-th play-phone shot of the manifest."""
+    import yaml
+
+    data = yaml.safe_load(manifest.read_text())
+    entries = data["shots"] if isinstance(data, dict) else data
+    order = [e["id"] for e in entries if "play-phone" in e.get("targets", [])]
+    files = []
+    for shot in STORE_SHOTS:
+        if shot not in order:
+            raise KeyError(f"{shot}: not a play-phone shot in {manifest}")
+        files.append(source / f"{order.index(shot) + 1:02d}.jpg")
+    missing = [f.name for f in files if not f.is_file()]
+    if missing:
+        raise FileNotFoundError(f"{source}: missing {', '.join(missing)}")
+    return files
+
+
+def build_store(source: Path = STORE_SOURCE, out: Path = OUT, manifest: Path = STORE_MANIFEST) -> list[Path]:
+    """The 6.0 Play phone set, cropped to the app screen; a missing file raises before anything is deleted."""
+    return _write([(f, STORE_CROP) for f in store_files(source, manifest)], out)
+
+
 def _write(shots: list[tuple[Path, tuple[int, int, int, int]]], out: Path) -> list[Path]:
     out.mkdir(parents=True, exist_ok=True)
     for stale in out.glob("*.webp"):
@@ -112,7 +148,9 @@ if __name__ == "__main__":
 
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--play", action="store_true", help="use the old fastlane Play frames")
-    parser.add_argument("--source", type=Path, help="directory of the unframed phone PNGs")
+    parser.add_argument("--raw", action="store_true", help="use the unframed 6.0 beta captures")
+    parser.add_argument("--source", type=Path, help="directory of the unframed phone PNGs (with --raw)")
     args = parser.parse_args()
-    for path in build() if args.play else build_raw(args.source or RAW_SOURCE):
+    written = build() if args.play else build_raw(args.source or RAW_SOURCE) if args.raw else build_store()
+    for path in written:
         print(path.relative_to(paths.REPO), path.stat().st_size, "bytes")

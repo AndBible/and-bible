@@ -37,13 +37,14 @@ Do these steps on the host (a push needs the hardware key); the container cannot
 4. Commit and push the branch to your fork.
 5. Open a pull request against the flathub/flathub new-pr branch titled "Add org.andbible.AndBible".
    Mention that the app source is pinned to tag $TAG at commit $COMMIT and that only x86_64 is built.
-6. Reviewers ask for domain verification of the org.andbible id. Flathub then gives a token. Put it, as the only
-   content of the file, at website/content-root/.well-known/org.flathub.VerifiedApps.txt so that it is served at
+6. Domain verification of the org.andbible id comes after the merge: Flathub creates the app repository
+   flathub/org.andbible.AndBible and invites the submitter as a collaborator (2FA on GitHub, accept within a week). Once
+   the official build is published, log in at https://flathub.org with that GitHub account, open the Developer Portal,
+   the app, then "Verification", and choose website verification. The token it shows goes, as the only content of the
+   file, to website/content-root/.well-known/org.flathub.VerifiedApps.txt so that it is served at
      https://andbible.org/.well-known/org.flathub.VerifiedApps.txt
-   NOTE: website/sitegen/build.py does not copy a content-root or .well-known directory yet (it only writes CNAME,
-   assets and media), so the generator needs a small change first, and the deployed site must contain a .nojekyll
-   file or GitHub Pages drops dot-directories. The site is deployed from current-stable, so the change must reach
-   current-stable before the verification can pass. Ask the review to re-check once it is live.
+   (build.py copies website/content-root/ verbatim to the site root and writes .nojekyll; the deploy workflow uploads
+   dotfiles.) The site is deployed from current-stable, so deploy it, then press verify in the portal.
 7. Only after the pull request is accepted: link Flathub from website/content/en/docs/desktop.md (the page says "coming" until then).
 8. Screenshots named in the metainfo (https://andbible.org/media/desktop/d4b-{reading,workspaces,study}.png) must be live
    before the review, or the appstream check fails.

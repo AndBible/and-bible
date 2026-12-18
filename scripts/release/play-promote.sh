@@ -12,6 +12,9 @@
 #       -> "promoted <n> <from> -> <to>" | "already on <to>: <n>" (exit 0) | "not on <from>: <n>" (exit 1)
 #   play-promote.sh rollout --version-code <n> --fraction <f> [--dry-run] [--out <dir>]
 #       -> "rollout <n> production <f>"
+#   play-promote.sh listing --metadata-dir <fastlane/metadata/android> [--dry-run] [--out <dir>]
+#       -> "listing uploaded": the store listing (title, descriptions, video, icon, feature graphic) of every locale
+#          folder, nothing else (no track, build, changelogs or screenshots); with managed publishing it waits for Publish.
 # --out <dir> holds the logs (default .local/release/play-promote); --dry-run prints the supply command, runs nothing.
 # Needs RELEASE_SECRETS_DIR. Env: REPO_ROOT, FASTLANE (fastlane), PACKAGE (net.bible.android.activity).
 #
@@ -25,7 +28,7 @@ FASTLANE="${FASTLANE:-fastlane}"
 PACKAGE="${PACKAGE:-net.bible.android.activity}"
 TRACKS=(internal beta production)
 die() { echo "play-promote: $*" >&2; exit 1; }
-usage() { echo "usage: play-promote.sh tracks <vc> | promote --from F --to T --version-code N [...] | rollout --version-code N --fraction F" >&2; exit 2; }
+usage() { echo "usage: play-promote.sh tracks <vc> | promote --from F --to T --version-code N [...] | rollout --version-code N --fraction F | listing --metadata-dir D" >&2; exit 2; }
 
 # shellcheck source=lib-secrets.sh
 . "$HERE/lib-secrets.sh"
@@ -53,6 +56,14 @@ rollout_args() {
     printf '%s\n' --package_name "$PACKAGE" --track production --version_code "$vc" --rollout "$frac" \
         --skip_upload_aab true --skip_upload_apk true --skip_upload_changelogs true --skip_upload_metadata true \
         --skip_upload_images true --skip_upload_screenshots true --json_key "$json"
+}
+
+# listing_args <metadata-dir> <json>: upload the store listing: texts, video and the images (icon, feature graphic),
+# not the screenshots (supply without a track change).
+listing_args() {
+    printf '%s\n' --package_name "$PACKAGE" --metadata_path "$1" --skip_upload_aab true --skip_upload_apk true \
+        --skip_upload_changelogs true --skip_upload_metadata false --skip_upload_images false \
+        --skip_upload_screenshots true --json_key "$2"
 }
 
 # track_codes_cmd <track> <json>: the argv (one per line) listing a track's version codes.
@@ -181,6 +192,18 @@ cmd_rollout() {
     echo "rollout $vc production $frac"
 }
 
+cmd_listing() {
+    local dir="" argv=()
+    while [ $# -gt 0 ]; do
+        case "$1" in --metadata-dir) [ $# -ge 2 ] || usage; dir="$2"; shift 2 ;; *) usage ;; esac
+    done
+    [ -n "$dir" ] && [ -d "$dir" ] || die "no metadata dir '$dir'"
+    open_json
+    mapfile -t argv < <(listing_args "$dir" "$JSON")
+    run_supply "${argv[@]}" || die "fastlane supply failed (rc=$?); see $OUT/supply.log"
+    [ "$DRY" = 1 ] || echo "listing uploaded"
+}
+
 [ $# -ge 1 ] || usage
 SUB="$1"; shift
 # Pull the global flags (--out, --dry-run) out of the remaining args.
@@ -192,5 +215,6 @@ case "$SUB" in
 tracks) cmd_tracks "${rest[@]}" ;;
 promote) cmd_promote "${rest[@]}" ;;
 rollout) cmd_rollout "${rest[@]}" ;;
+listing) cmd_listing "${rest[@]}" ;;
 *) usage ;;
 esac

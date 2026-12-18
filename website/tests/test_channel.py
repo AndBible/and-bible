@@ -280,9 +280,10 @@ def test_beta_docs_send_desktop_and_android_users_to_the_beta(beta_docs):
     windows = gs.split('id="windows"')[1].split('id="linux"')[0]
     linux = gs.split('id="linux"')[1].split("<h2")[0]
     for section in (windows, linux):
-        assert f'href="{RELEASES_PAGE}"' in section and "releases/latest" not in section
+        assert "releases/latest" not in section
         assert "public beta" in section
-    assert f'href="{MS_STORE}"' in windows
+    assert f'href="{RELEASES_PAGE}"' in linux
+    assert f'href="{MS_STORE}"' in windows and ".msi" not in windows   # Store only while the MSI is unsigned
     assert "coming soon" in gs.split('id="iphone-and-ipad"')[1].split('id="mac"')[0]
     assert "testflight.apple.com" not in gs
     desktop = beta_docs("desktop")

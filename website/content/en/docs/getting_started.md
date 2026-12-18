@@ -2,8 +2,17 @@
 
 ## Installation
 
-AndBible runs on Android, iPhone, iPad, Mac, Windows and Linux. Pick your platform below.
-What differs between them is listed in [Platform differences](platform_differences.md).
+AndBible runs on Android, iPhone, iPad, Mac, Windows and Linux. Get it from the store of your device:
+
+| Your device | Get AndBible from |
+|---|---|
+| <span class="ab-os ab-os--android"></span>Android phone or tablet | [Google Play](https://play.google.com/store/apps/details?id=net.bible.android.activity) |
+| <span class="ab-os ab-os--apple"></span>iPhone, iPad or Mac | [App Store](https://apps.apple.com/us/app/andbible-bible-study/id6774904527) |
+| <span class="ab-os ab-os--windows"></span>Windows | [Microsoft Store](https://apps.microsoft.com/detail/9MZ52K1LQRBZ) |
+| <span class="ab-os ab-os--linux"></span>Linux | `.deb` or AppImage from [GitHub](https://github.com/AndBible/and-bible/releases/latest) |
+
+Detailed instructions and other ways to install are below. What differs between the platforms is listed in
+[Platform differences](platform_differences.md).
 
 <!-- if beta -->
 !!! note "AndBible 6.0 is in public beta"
@@ -16,30 +25,23 @@ What differs between them is listed in [Platform differences](platform_differenc
 
 ### Android {#android}
 
-You can install *AndBible* on an Android phone or tablet using the
-[Google Play Store](https://play.google.com/store/apps/details?id=net.bible.android.activity),
-[F-Droid](https://f-droid.org/packages/net.bible.android.activity/),
-the [Amazon App Store](http://www.amazon.com/Martin-Denham-And-Bible/dp/B004Z2KKYK),
-or directly from the [Releases section of our GitHub](https://github.com/AndBible/and-bible/releases/latest)
-source code repository.
+Install *AndBible* from [Google Play](https://play.google.com/store/apps/details?id=net.bible.android.activity).
+It updates itself through Google Play.
 
 <div class="ab-badges" markdown>
 
 [![Google play badge](images/google-play-badge.png)](https://play.google.com/store/apps/details?id=net.bible.android.activity)
 
-[![F droid badge](images/f-droid-badge.png)](https://f-droid.org/packages/net.bible.android.activity/)
-
-[![Amazon badge](images/amazon-badge.png)](http://www.amazon.com/Martin-Denham-And-Bible/dp/B004Z2KKYK)
-
-[![Obtainium badge](images/obtainium-badge.png)](https://obtainium.imranr.dev/)
-
 </div>
 
-Note: An apk downloaded directly from the “Assets” sub-menu of the Github Releases
-will not automatically update. You can use a tool like [Obtainium](https://obtainium.imranr.dev/)
-to download (and update) the apk from Github. AFTER installing Obtainium, you can click
-[this link](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22net.bible.android.activity%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FAndBible%2Fand-bible%22%2C%22author%22%3A%22AndBible%22%2C%22name%22%3A%22Bible%20Study%22%2C%22preferredApkIndex%22%3A0%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3Atrue%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Atrue%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22andbible-production%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22appName%5C%22%3A%5C%22%5C%22%2C%5C%22appAuthor%5C%22%3A%5C%22%5C%22%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22about%5C%22%3A%5C%22%5C%22%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%7D%22%2C%22overrideSource%22%3Anull%7D)
-to load the AndBible config directly into Obtainium.
+Other ways to install it on Android:
+
+- [F-Droid](https://f-droid.org/packages/net.bible.android.activity/), the store of free and open source apps.
+- The [Amazon Appstore](http://www.amazon.com/Martin-Denham-And-Bible/dp/B004Z2KKYK).
+- The APK file `andbible-<version>.apk` (not `calculator-…`) from the
+    [latest release on GitHub](https://github.com/AndBible/and-bible/releases/latest). A downloaded APK
+    does not update itself; [Obtainium](https://obtainium.imranr.dev/) can keep it up to date. After
+    installing Obtainium, open [this link](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22net.bible.android.activity%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FAndBible%2Fand-bible%22%2C%22author%22%3A%22AndBible%22%2C%22name%22%3A%22Bible%20Study%22%2C%22preferredApkIndex%22%3A0%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3Atrue%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Atrue%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22andbible-production%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22appName%5C%22%3A%5C%22%5C%22%2C%5C%22appAuthor%5C%22%3A%5C%22%5C%22%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22about%5C%22%3A%5C%22%5C%22%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%7D%22%2C%22overrideSource%22%3Anull%7D) to add AndBible to it.
 
 <!-- if beta -->
 **Try the 6.0 beta on Android:** join the
@@ -85,24 +87,13 @@ the Mac App Store and open the link there.
 <!-- if beta -->
 AndBible for Windows is new in 6.0 and is in public beta.
 
-1. Install AndBible from the [Microsoft Store](https://apps.microsoft.com/detail/9MZ52K1LQRBZ). This is
-    the recommended way: the Store version updates itself through the Store. If your PC has no
-    Microsoft Store, download the signed `.msi` installer instead
-    (`andbible-desktop-<version>-x64.msi`, for 64-bit Windows) from the newest *Beta release*
-    on the [GitHub releases page]({{ beta_release }}).
+1. Install AndBible from the [Microsoft Store](https://apps.microsoft.com/detail/9MZ52K1LQRBZ). The
+    Store version updates itself through the Store.
 <!-- else -->
-1. Install AndBible from the [Microsoft Store](https://apps.microsoft.com/detail/9MZ52K1LQRBZ). This is
-    the recommended way: the Store version updates itself through the Store. If your PC has no
-    Microsoft Store, download the signed `.msi` installer instead
-    (`andbible-desktop-<version>-x64.msi`, for 64-bit Windows) from the
-    [latest release](https://github.com/AndBible/and-bible/releases/latest).
+1. Install AndBible from the [Microsoft Store](https://apps.microsoft.com/detail/9MZ52K1LQRBZ). The
+    Store version updates itself through the Store.
 <!-- end -->
-2. If you used the MSI, open it. On an upgrade, the installer recognizes the existing installation
-   and asks to install the update; you do not need to uninstall first. It keeps the existing installation
-   folder when it can find it. If the old folder cannot be found, or on a first install, choose the
-   installation folder. See the [code signing policy](/code-signing-policy/)
-   for signature details. The MSI and the Store version keep your data in the same folder, so you can
-   move from the MSI to the Store version and keep your documents and notes.
+2. Start AndBible from the Start menu.
 
 To uninstall, open Windows *Settings → Apps → Installed apps*, choose **AndBible** and then
 **Uninstall**. Your data in `%APPDATA%\AndBible` and the cache in `%LOCALAPPDATA%\AndBible`
