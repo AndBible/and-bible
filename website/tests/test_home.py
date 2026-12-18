@@ -459,3 +459,32 @@ def test_blog_cards_go_two_per_row_in_medium_windows():
     assert "@media (max-width: 559px) { .post-list { grid-template-columns: minmax(0, 1fr); } }" in css
     home = (Path(__file__).resolve().parents[1] / "templates" / "home.html").read_text()
     assert 'class="post-list post-list--home"' in home
+
+
+def test_store_appshots_follow_the_manifest_order_and_crop_the_app(tmp_path):
+    """File NN of the Play phone set is the NN-th play-phone shot of shots.yaml; the crop drops the status bar
+    and stays inside the device screen of the framed shot."""
+    from PIL import Image
+
+    from sitegen import appshots
+
+    ids = ["bookmarks-labels", "formatted-note", "crossrefs", "strongs-parallel", "studypad", "book-chooser", "search"]
+    manifest = tmp_path / "shots.yaml"
+    manifest.write_text("shots:\n" + "".join(
+        f"  - id: {i}\n    targets: [play-phone]\n" for i in ids) + "  - id: map\n    targets: []\n")
+    source = tmp_path / "phone"
+    source.mkdir()
+    for n in range(1, len(ids) + 1):
+        Image.new("RGB", (1080, 1920), (n * 30, 0, 0)).save(source / f"{n:02d}.jpg")
+    files = appshots.store_files(source, manifest)
+    assert [f.name for f in files] == ["05.jpg", "03.jpg", "04.jpg", "01.jpg", "02.jpg", "07.jpg"]
+    left, top, right, bottom = appshots.framed_screen_rect()
+    c = appshots.STORE_CROP
+    assert left <= c[0] and c[2] <= right and top < c[1] and c[3] < bottom
+    written = appshots.build_store(source, tmp_path / "out", manifest)
+    with Image.open(written[0]) as image:
+        assert image.width == appshots.WIDTH
+    (source / "07.jpg").unlink()
+    with pytest.raises(FileNotFoundError):
+        appshots.build_store(source, tmp_path / "out", manifest)
+    assert len(list((tmp_path / "out").glob("*.webp"))) == len(appshots.STORE_SHOTS)  # nothing deleted on failure

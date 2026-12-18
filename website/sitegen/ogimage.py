@@ -113,7 +113,7 @@ def build_og(out: Path = OG) -> Path:
     bottom = _headline(draw, site["hero"]["headline"], left, 236, 66, text_width)
 
     draw.rounded_rectangle((left * s, (bottom + 28) * s, (left + 56) * s, (bottom + 34) * s), 3 * s, fill=ACCENT)
-    draw.text((left * s, (bottom + 58) * s), "Android · iPhone · iPad  —  andbible.org",
+    draw.text((left * s, (bottom + 58) * s), "Android · Apple · Windows · Linux  —  andbible.org",
               font=_font("inter-latin-400-normal.woff2", 24), fill=MUTED)
 
     image = canvas.convert("RGB").resize((WIDTH, HEIGHT), Image.LANCZOS)
