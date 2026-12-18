@@ -5,6 +5,8 @@ slug: andbible-6-0-one-app-for-all-your-devices
 summary: AndBible 6.0 is released. One app for Android, iPhone, iPad, Mac, Windows and Linux, with a new shared interface, sync between all your devices and an AI study assistant. What is new, what to know before you update, and thank you to everyone who helped.
 categories:
 - New features
+image: blog/2026/12/andbible-6-0-all-devices.webp
+image_alt: 'AndBible 6.0 on a laptop, a tablet and a phone: Bible study on all your devices'
 tags:
 - news
 - ios
