@@ -54,9 +54,9 @@ RAW_SHOTS = ("studypad", "crossrefs", "strongs-parallel", "bookmarks-labels", "f
 
 STORE_SOURCE = paths.REPO / "store-screenshots/android/en-US/phone"
 STORE_MANIFEST = paths.REPO / "store-screenshots/shots.yaml"
-# Inside framed_screen_rect() (157, 241, 923, 1901): below the status bar (60 px) and above the gesture bar and the
-# rounded bottom corners of the device.
-STORE_CROP = (157, 301, 923, 1795)
+# Inside framed_screen_rect() (157, 241, 923, 1901): below the status bar (60 px) and above the gesture bar and most of the
+# rounded bottom corners of the device, keeping the minimized-window buttons above them.
+STORE_CROP = (157, 301, 923, 1856)
 # shots.yaml ids in display order: the most representative first.
 STORE_SHOTS = ("studypad", "crossrefs", "strongs-parallel", "bookmarks-labels", "formatted-note", "search")
 
