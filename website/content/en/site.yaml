@@ -48,11 +48,11 @@ getapp:
   others_and: and
   stores:
     - {icon: android, name: Google Play, note: Android, url: "https://play.google.com/store/apps/details?id=net.bible.android.activity"}
-    - {icon: android, name: F-Droid, note: "Android, FOSS store", url: "https://f-droid.org/packages/net.bible.android.activity/"}
     - {icon: apple, name: App Store, note: "iPhone, iPad & Mac", url: "https://apps.apple.com/us/app/andbible-bible-study/id6774904527"}
     - {icon: windows, name: Microsoft Store, note: Windows, url: "https://apps.microsoft.com/detail/9MZ52K1LQRBZ"}
     - {icon: linux, name: Linux, note: ".deb, AppImage", url: "https://github.com/AndBible/and-bible/releases/latest"}
   others:
+    - {name: F-Droid, url: "https://f-droid.org/packages/net.bible.android.activity/"}
     - {name: GitHub, url: "https://github.com/AndBible/and-bible/releases/latest"}
     - {name: Amazon, url: "https://www.amazon.com/Martin-Denham-And-Bible/dp/B004Z2KKYK"}
     - {name: Samsung}
