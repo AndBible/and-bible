@@ -6,11 +6,11 @@ AndBible runs on Android, iPhone, iPad, Mac, Windows and Linux. Get it from the 
 
 | Your device | Get AndBible from | Details |
 |---|---|---|
-| Android phone or tablet | [Google Play](https://play.google.com/store/apps/details?id=net.bible.android.activity) | [Android](#android) |
-| iPhone or iPad | [App Store](https://apps.apple.com/us/app/andbible-bible-study/id6774904527) | [iPhone and iPad](#iphone-and-ipad) |
-| Mac with Apple Silicon | [App Store](https://apps.apple.com/us/app/andbible-bible-study/id6774904527) | [Mac](#mac) |
-| Windows | [Microsoft Store](https://apps.microsoft.com/detail/9MZ52K1LQRBZ) | [Windows](#windows) |
-| Linux | `.deb` or AppImage from [GitHub](https://github.com/AndBible/and-bible/releases/latest) | [Linux](#linux) |
+| <span class="ab-os ab-os--android"></span>Android phone or tablet | [Google Play](https://play.google.com/store/apps/details?id=net.bible.android.activity) | [Android](#android) |
+| <span class="ab-os ab-os--apple"></span>iPhone or iPad | [App Store](https://apps.apple.com/us/app/andbible-bible-study/id6774904527) | [iPhone and iPad](#iphone-and-ipad) |
+| <span class="ab-os ab-os--apple"></span>Mac with Apple Silicon | [App Store](https://apps.apple.com/us/app/andbible-bible-study/id6774904527) | [Mac](#mac) |
+| <span class="ab-os ab-os--windows"></span>Windows | [Microsoft Store](https://apps.microsoft.com/detail/9MZ52K1LQRBZ) | [Windows](#windows) |
+| <span class="ab-os ab-os--linux"></span>Linux | `.deb` or AppImage from [GitHub](https://github.com/AndBible/and-bible/releases/latest) | [Linux](#linux) |
 
 The app is free on every platform. What differs between the platforms is listed in
 [Platform differences](platform_differences.md).

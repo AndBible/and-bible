@@ -143,3 +143,13 @@
 .md-typeset .tutorial-note__badge { padding: 0 .6rem; border: 1px solid var(--ab-border); border-radius: 999px; background: var(--ab-surface-2);
   color: var(--ab-muted); font-size: .75rem; white-space: nowrap; }
 .tutorial-note__link { margin-left: auto; font-size: .85rem; }
+
+/* Platform logos in docs tables (getting_started: <span class="ab-os ab-os--android"></span>), the same marks as the
+   landing page's store buttons. Masks take the text colour, so they follow the light and dark schemes.
+   android, apple, linux: Simple Icons (CC0 1.0); windows: four plain panes. */
+.md-typeset .ab-os { display: inline-block; width: 1.25em; height: 1.25em; margin-right: .5em; vertical-align: -.25em;
+  background-color: currentColor; mask: var(--ab-os) center / contain no-repeat; -webkit-mask: var(--ab-os) center / contain no-repeat; }
+.md-typeset .ab-os--android { --ab-os: url("os/android.svg"); }
+.md-typeset .ab-os--apple { --ab-os: url("os/apple.svg"); }
+.md-typeset .ab-os--windows { --ab-os: url("os/windows.svg"); }
+.md-typeset .ab-os--linux { --ab-os: url("os/linux.svg"); }
