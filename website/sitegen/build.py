@@ -27,11 +27,13 @@ from sitegen.tutorials import load as load_tutorials, render_tutorials
 from sitegen.videos import load as load_videos, related, render_videos
 
 
-def build(content: Path, out: Path, data: Path = paths.DATA, docs: bool = True) -> None:
+def build(content: Path, out: Path, data: Path = paths.DATA, docs: bool = True,
+          root: Path = paths.CONTENT_ROOT) -> None:
     if out.exists():
         shutil.rmtree(out)
     out.mkdir(parents=True)
     (out / "CNAME").write_text("andbible.org\n")
+    (out / ".nojekyll").write_bytes(b"")  # else GitHub Pages (Jekyll) drops dot-directories such as .well-known
     shutil.copytree(paths.ASSETS, out / "assets")
     env = home.environment()
     release = channel.settings(strings(content, DEFAULT_LANG), f"content/{DEFAULT_LANG}/site.yaml")
@@ -63,6 +65,13 @@ def build(content: Path, out: Path, data: Path = paths.DATA, docs: bool = True) 
             stubs |= redirects.load(data / name)
     write_stubs(env, stubs, out)
     write_sitemap(sitemap, out)
+    if root.is_dir():  # optional; copied last so that it cannot silently replace a generated file
+        for src in sorted(p for p in root.rglob("*") if p.is_file()):
+            dst = out / src.relative_to(root)
+            if dst.exists():
+                raise FileExistsError(f"content-root file {dst.relative_to(out)} would replace a generated file")
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(src, dst)
 
 
 def main(argv: list[str] | None = None) -> int:
