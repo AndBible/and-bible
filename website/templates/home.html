@@ -73,7 +73,7 @@
 {% if latest %}
 <section class="block">
   <div class="block__head"><h2>{{ strings.sections.latest }}</h2><a href="/blog/">{{ strings.sections.all_posts }}</a></div>
-  <div class="post-list">
+  <div class="post-list post-list--home">
     {% for post in latest %}{{ post_card(post) }}{% endfor %}
   </div>
 </section>

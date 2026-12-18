@@ -218,7 +218,11 @@ section.block { padding: 48px 0 0; }
 @media (max-width: 539px) { .features { grid-template-columns: minmax(0, 1fr); } }
 
 .post-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
-@media (max-width: 899px) { .post-list { grid-template-columns: minmax(0, 1fr); } }
+/* Two cards side by side in a medium window (a half-screen laptop window); one column only on phones.
+   The landing page shows its newest two there, so no third card sits alone on a row. */
+@media (max-width: 899px) { .post-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 560px) and (max-width: 899px) { .post-list--home > :nth-child(n+3) { display: none; } }
+@media (max-width: 559px) { .post-list { grid-template-columns: minmax(0, 1fr); } }
 .post-card { display: flex; flex-direction: column; height: 100%; overflow: hidden; background: var(--surface);
   border: 1px solid var(--border); border-radius: var(--radius); }
 /* <div class="gallery" markdown> in a post: images side by side, each paragraph a cell. */

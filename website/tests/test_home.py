@@ -448,3 +448,14 @@ def test_meta_and_hero_name_every_platform(content):
 def test_sync_feature_is_not_android_only(content):
     text = next(f["text"] for f in strings(content, "en")["features"] if f["title"] == "Sync")
     assert "iCloud" in text, text
+
+
+def test_blog_cards_go_two_per_row_in_medium_windows():
+    """A half-screen laptop window (560-899px) shows two cards per row, not one full-width card;
+    the landing page then shows only its newest two so no third card sits alone on a row."""
+    css = (Path(__file__).resolve().parents[1] / "assets" / "css" / "site.css").read_text()
+    assert "@media (max-width: 899px) { .post-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }" in css
+    assert "@media (min-width: 560px) and (max-width: 899px) { .post-list--home > :nth-child(n+3) { display: none; } }" in css
+    assert "@media (max-width: 559px) { .post-list { grid-template-columns: minmax(0, 1fr); } }" in css
+    home = (Path(__file__).resolve().parents[1] / "templates" / "home.html").read_text()
+    assert 'class="post-list post-list--home"' in home
