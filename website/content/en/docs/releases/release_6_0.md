@@ -12,7 +12,7 @@ Public beta since **7 November 2026**. Release date of the final version: **19 D
 Release Date: **19 December 2026**
 <!-- end -->
 
-AndBible 6.0 is one app for six kinds of device: Android phones and tablets, iPhone, iPad, Mac,
+AndBible 6.0 is one app for seven kinds of device: Android phones and tablets, iPhone, iPad, Mac,
 Windows and Linux. It has a new interface, written once and shared by all of them. Your Bible
 text, bookmarks, notes and StudyPads work the same way everywhere.
 

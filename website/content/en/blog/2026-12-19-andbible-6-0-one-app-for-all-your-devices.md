@@ -18,7 +18,7 @@ glad to share it with you in time for Christmas.
 
 ## What 6.0 is
 
-AndBible started as an Android app. With 6.0 it is **one app for six kinds of device**:
+AndBible started as an Android app. With 6.0 it is **one app for seven kinds of device**:
 Android phones and tablets, iPhone, iPad, Mac, Windows and Linux.
 
 - **A new interface, written once.** Every screen has been rebuilt with Compose Multiplatform,
@@ -37,6 +37,10 @@ Android phones and tablets, iPhone, iPad, Mac, Windows and Linux.
   many bug fixes.
 
 The complete list is on the [Release 6.0](/docs/releases/release_6_0/) page.
+
+The "What's new" video gives a quick tour of 6.0:
+
+https://www.youtube.com/watch?v=t-6xwtEcnTE
 
 ## Where to get it
 
@@ -65,7 +69,7 @@ AndBible 6.0 would not exist without the people around it.
 
 **The beta testers**, on every platform, installed unfinished builds, reported what broke and
 tested the fixes again and again. Many of the problems you reported would otherwise have reached
-everyone with 6.0. Bug reports matter more than ever: with six platforms, no single developer can
+everyone with 6.0. Bug reports matter more than ever: with this many platforms and devices, no single developer can
 try every device and every way of using the app, so your reports are how problems get found and fixed.
 
 **Our sponsors** have kept AndBible free, open source, without ads and without tracking. In 2026
@@ -79,7 +83,7 @@ ahead with confidence all the same: the whole project is in the Lord's hands, as
 been. If you would like to help AndBible keep going, please consider sponsoring its development by
 purchasing development hours from our [webshop](https://shop.andbible.org): sponsored hours are what
 fund the work, and the quarterly financial reports show where each of them went. If you would rather
-give a small regular gift, you can also make a monthly donation through
+give a regular gift, you can also make a monthly donation through
 [GitHub Sponsors](https://github.com/sponsors/AndBible).
 
 If you find something that is not right, please tell us: see
