@@ -83,6 +83,9 @@ preflight and blocks production on any failure.
     rollout by itself. The run prints both possible next steps.
   - A held Play launch: the run asks whether Play Console shows the release approved and ready. After the confirmation it
     releases iOS and prints "click Publish in Play Console now". The maintainer clicks Publish within minutes.
+- `make release-listing [DRY_RUN=1]`: uploads only the Play store listing (title, descriptions, video of every locale
+  folder); no track, build, changelogs or images. For a listing fix after the promote (e.g. a new video); with managed
+  publishing it joins the held changes. Runs the Play text check first.
 - `make release-status [PLATFORM=android|ios|both]`: prints the Play tracks holding the HEAD versionCode and the App
   Store Connect state. Read-only.
 - The summary of each run has one line per branch (`PASS`, `FAIL`, `SKIPPED`), a `retry:` line for a failed branch and

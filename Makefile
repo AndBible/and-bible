@@ -39,15 +39,10 @@ tx-pull:
 	python3 app/bibleview-js/src/lang/check.py
 	python3 play/compile_description.py
 
-fastlane-supply:
-	# Remove languages unsupported by Google Play
-	mv fastlane/metadata/android/eo $(TMP)/
-	mv fastlane/metadata/android/yue $(TMP)/
-	mv fastlane/metadata/android/my-MM $(TMP)/  # description too long, update manually
-	#mv fastlane/metadata/android/uz $(TMP)/
-	fastlane supply || true
-	mv $(TMP)/* fastlane/metadata/android/
-	rmdir $(TMP)
+# Upload only the Play store listing texts and video (scripts/release/play-listing.sh; one YubiKey touch).
+release-listing:
+	@case "$(DRY_RUN)" in ""|1) ;; *) echo "release-listing: DRY_RUN must be empty or 1 (got '$(DRY_RUN)')" >&2; exit 1;; esac
+	@scripts/release/play-listing.sh $(if $(DRY_RUN),--dry-run)
 
 test:
 	ls $(TMP)
@@ -176,4 +171,4 @@ release-texts:
 	@python3 play/compile_appstore.py
 	@python3 scripts/release/check-store-texts.py --mode production
 
-.PHONY: release-texts bump-version github-release github-release-beta github-release-test tx-push tx-pull fastlane-supply test instrumented-tests install-debug install-prod fdroid-release bundle accrescent accrescent-debug site site-check site-thumbs site-serve push testflight release-internal release-promote release-publish release-status
+.PHONY: release-texts bump-version github-release github-release-beta github-release-test tx-push tx-pull release-listing test instrumented-tests install-debug install-prod fdroid-release bundle accrescent accrescent-debug site site-check site-thumbs site-serve push testflight release-internal release-promote release-publish release-status
