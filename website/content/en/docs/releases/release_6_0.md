@@ -52,8 +52,6 @@ See [Platform differences](../platform_differences.md).
 - **Sync between all your devices:** Google Drive, Nextcloud and WebDAV work on every platform, and iCloud Drive on
     iPhone, iPad and Mac. Bookmarks, notes, StudyPads, workspaces and reading plans move between your phone, tablet and
     computer. See [Cloud synchronization](../cloud_sync.md).
-- **AI study assistant:** translate, explain, summarize and annotate Bible text, or do a word study, with the AI
-    provider of your choice and your own API key. The text you select is sent to that provider. See [AI](../ai.md).
 - **Search:** start a search right from the title bar of the reading view; the results open in a
     sheet on top of the Bible text, so you keep your place. See [Search](../search.md).
 - **Settings search:** the app settings and text display settings have a search field, so the

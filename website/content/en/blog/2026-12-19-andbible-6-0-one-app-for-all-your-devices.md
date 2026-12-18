@@ -2,7 +2,7 @@
 title: 'AndBible 6.0: one app for all your devices'
 date: '2026-12-19'
 slug: andbible-6-0-one-app-for-all-your-devices
-summary: AndBible 6.0 is released. One app for Android, iPhone, iPad, Mac, Windows and Linux, with a new shared interface, sync between all your devices and an AI study assistant. What is new, where to get it, and thank you to everyone who helped.
+summary: AndBible 6.0 is released. One app for Android, iPhone, iPad, Mac, Windows and Linux, with a new shared interface and sync between all your devices. What is new, where to get it, and thank you to everyone who helped.
 categories:
 - New features
 image: blog/2026/12/andbible-6-0-all-devices.webp
@@ -30,9 +30,6 @@ Android phones and tablets, iPhone, iPad, Mac, Windows and Linux.
   `.deb` package or an AppImage on Linux. See [Windows and Linux](/docs/desktop/).
 - **Sync between your devices.** Google Drive, Nextcloud and WebDAV work on every platform,
   and iCloud Drive on iPhone, iPad and Mac. See [Cloud synchronization](/docs/cloud_sync/).
-- **AI study assistant.** Translate, explain, summarize and annotate Bible text, or do a word
-  study, with the AI provider of your choice and your own API key. The text you select is sent
-  to that provider, so please read [the AI page](/docs/ai/) first.
 - **And more:** search from the title bar, reading plans in sync, home-screen widgets and
   many bug fixes.
 
