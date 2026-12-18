@@ -1,7 +1,7 @@
 ---
-title: 'AndBible 6.0 is here'
+title: 'AndBible 6.0: one app for all your devices'
 date: '2026-12-19'
-slug: andbible-6-0-is-here
+slug: andbible-6-0-one-app-for-all-your-devices
 summary: AndBible 6.0 is released. One app for Android, iPhone, iPad, Mac, Windows and Linux, with a new shared interface, sync between all your devices and an AI study assistant. What is new, what to know before you update, and thank you to everyone who helped.
 categories:
 - New features
@@ -58,12 +58,16 @@ update; the app asks what to do if that folder already has data. The details are
 
 ## Where to get it
 
-- **Android:** Google Play, F-Droid, Amazon or Obtainium.
-- **iPhone, iPad and Mac:** the App Store.
-- **Windows:** the Microsoft Store, or the signed MSI installer from our
-  [GitHub releases page](https://github.com/AndBible/and-bible/releases).
+- **Android:** [Google Play](https://play.google.com/store/apps/details?id=net.bible.android.activity),
+  [F-Droid](https://f-droid.org/packages/net.bible.android.activity/),
+  [Amazon](https://www.amazon.com/Martin-Denham-And-Bible/dp/B004Z2KKYK), or the APK from our
+  [GitHub releases page](https://github.com/AndBible/and-bible/releases/latest), which
+  [Obtainium](https://obtainium.imranr.dev/) can keep up to date.
+- **iPhone, iPad and Mac:** the [App Store](https://apps.apple.com/us/app/andbible-bible-study/id6774904527).
+- **Windows:** the [Microsoft Store](https://apps.microsoft.com/detail/9MZ52K1LQRBZ), or the signed
+  MSI installer from our [GitHub releases page](https://github.com/AndBible/and-bible/releases/latest).
 - **Linux:** a `.deb` package or an AppImage from the
-  [GitHub releases page](https://github.com/AndBible/and-bible/releases).
+  [GitHub releases page](https://github.com/AndBible/and-bible/releases/latest).
 
 [Getting started](/docs/getting_started/) walks you through the installation on each platform.
 
@@ -76,19 +80,26 @@ channel are in the [video catalog](/videos/).
 
 ## Thank you
 
-AndBible 6.0 would not exist without the people around it:
+AndBible 6.0 would not exist without the people around it.
 
-- **The beta testers**, on every platform, who installed unfinished builds, reported what broke
-  and tested the fixes again and again. You found problems that we never would have.
-- **The translators**, who bring AndBible to readers in their own language.
-- **Everyone who supports AndBible** and has kept it free, open source, without ads and
-  without tracking.
+**The beta testers**, on every platform, installed unfinished builds, reported what broke and
+tested the fixes again and again. You found problems that we never would have.
+
+**Our sponsors** have kept AndBible free, open source, without ads and without tracking. In 2026
+I have been able to work on AndBible more than in any year before, and that is thanks to you. I
+want to thank one sponsor in particular, who committed to the whole of 2026 with a significant
+contribution: half a day of development every week. That commitment is a large part of why 6.0
+could be built this year.
+
+That agreement comes to an end with 2026, which leaves a gap in the funding for 2027. I look
+ahead with confidence all the same: the whole project is in the Lord's hands, as it has always
+been. If you would like to help AndBible keep going, please consider
+[sponsoring it](https://shop.andbible.org), or becoming a monthly donor on
+[GitHub Sponsors](https://github.com/sponsors/AndBible).
 
 If you find something that is not right, please tell us: see
 [Support](/docs/support/#reporting-issues). To talk with other users, join us on
-[Telegram](https://t.me/andbible) or [Matrix](https://matrix.to/#/#andbible:matrix.org). If you
-would like to help AndBible keep going, please consider
-[sponsoring it](https://shop.andbible.org).
+[Telegram](https://t.me/andbible) or [Matrix](https://matrix.to/#/#andbible:matrix.org).
 
 God bless, and merry Christmas,  
 Tuomas Airaksinen  
