@@ -1,7 +1,3 @@
-- Tutorial videos now have captions in 24 languages, including the 6.0 "What's new" video (c4866c2400)
-- Replaced "buy"/"acquire" wording with "download" wording in the "Get AndBible" texts in all languages (ed8cb537a6)
-- Fixed a duplicated "and" in the Bengali help and tips text (f5b71f897e)
-
 AndBible 6.0: one Bible study app on every platform, now also on Windows, Mac and Linux, with a renewed interface shared by all of them.
 
 • Sync bookmarks, notes, StudyPads and reading plans between your devices with Google Drive, Nextcloud or WebDAV

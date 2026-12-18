@@ -1,0 +1,9 @@
+AndBible 6.0: eine Bibelstudien-App für alle Plattformen, jetzt auch für Windows, Mac und Linux.
+
+• Lesezeichen, Notizen, Studienmappen und Lesepläne mit Google Drive, Nextcloud oder WebDAV synchronisieren
+• Suche über die Titelleiste; Ergebnisse öffnen sich über dem Text
+• Durchsuchbare Einstellungen und Aktivitätenliste
+• Widgets für den Home-Bildschirm: Vers des Tages und Vorlesen
+• Neue Lehrvideos und Benutzerhandbuch
+
+Vor dem Update ein Backup erstellen. Alle Änderungen: andbible.org

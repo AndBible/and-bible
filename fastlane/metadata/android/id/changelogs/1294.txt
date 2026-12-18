@@ -1,0 +1,9 @@
+AndBible 6.0: aplikasi studi Alkitab di semua platform, kini juga di Windows, Mac, dan Linux, dengan antarmuka baru.
+
+• Sinkronkan penanda buku, catatan, Lembar Studi, dan rencana baca antarperangkat dengan Google Drive, Nextcloud, atau WebDAV
+• Cari dari bilah judul; hasil terbuka di atas teks
+• Pengaturan yang bisa dicari dan daftar aktivitas
+• Widget layar utama: ayat harian dan Bicara
+• Video tutorial dan panduan pengguna baru
+
+Cadangkan sebelum memperbarui. Perubahan: andbible.org
