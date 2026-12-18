@@ -525,3 +525,37 @@ def test_treasure_of_scripture_misspelling_fails_everywhere(complete):
     make_apple(complete, "en-US")
     write(complete / "fastlane/metadata/android/en-US/full_description.txt", "See Treasure of Scripture Knowledge")
     assert run(complete, "production").returncode == 1
+
+
+@pytest.mark.parametrize("field", ["name", "subtitle"])
+@pytest.mark.parametrize("space", [" ", " ", " "])
+def test_apple_name_and_subtitle_reject_non_ascii_whitespace(complete, field, space):
+    # App Store Connect refuses these: "'name' must not contain invalid whitespace characters" (6.0.1294, fr-FR).
+    write(complete / f"fastlane/metadata/ios/en-US/{field}.txt", f"AndBible{space}: Bible Study")
+    r = run(complete, "production")
+    assert r.returncode == 1 and "whitespace" in r.stdout and f"{field}.txt" in r.stdout, r.stdout
+
+
+def test_apple_description_may_keep_narrow_no_break_space(complete):
+    write(complete / "fastlane/metadata/ios/en-US/description.txt", "AndBible : une Bible.")
+    r = run(complete, "production")
+    assert r.returncode == 0, r.stdout
+
+
+@pytest.mark.parametrize("mode", ["beta", "production"])
+@pytest.mark.parametrize("loc", ["yue", "eo"])
+def test_play_folder_with_unsupported_locale_fails(complete, mode, loc):
+    # supply sends every folder; Play answers "<loc> - Invalid request" and drops the whole edit (6.0.1294).
+    make_play(complete, loc, changelog="Fixes.")
+    r = run(complete, mode)
+    assert r.returncode == 1 and loc in r.stdout and "Play" in r.stdout, r.stdout
+
+
+def test_play_zh_hk_folder_is_accepted(complete):
+    make_play(complete, "zh-HK", changelog="Fixes.")
+    r = run(complete, "production")
+    assert r.returncode == 0, r.stdout
+
+
+def test_play_listing_locales_cover_every_play_folder_of_the_app_store_table():
+    assert set(store_locales.ASC_LOCALES.values()) <= store_locales.PLAY_LISTING_LOCALES
