@@ -7,7 +7,7 @@ internal object TutorialVideoCatalog {
     val placeholderSubtitles: Set<String> = setOf("af", "ar", "bg", "bn", "ca", "cs", "da", "de", "el", "eo", "es", "et", "fi", "fil", "fr", "hi", "hr", "hu", "id", "it", "iw", "ja", "ko", "lt", "ms", "nb", "ne", "nl", "pl", "pt", "pt-BR", "ro", "ru", "sk", "sl", "sr", "sr-Latn", "sv", "sw", "ta", "te", "th", "tr", "uk", "ur", "vi", "zh-CN", "zh-TW")
     val playlistId: String? = null
     val episodes: Map<String, Video> = mapOf(
-        "whats-new-6-0" to Video("t-6xwtEcnTE", setOf("ar", "bg", "ca", "cs", "da", "de", "el", "es", "fi", "fr", "hi", "hr", "hu", "it", "iw", "ja", "ko", "nl", "pl", "pt", "pt-BR", "ro", "ru", "sv")),
+        "whats-new-6-0" to Video("t-6xwtEcnTE", setOf("af", "ar", "bg", "bn", "ca", "cs", "da", "de", "el", "eo", "es", "et", "fi", "fil", "fr", "hi", "hr", "hu", "id", "it", "iw", "ja", "ko", "lt", "ms", "nb", "ne", "nl", "pl", "pt", "pt-BR", "ro", "ru", "sk", "sl", "sr", "sr-Latn", "sv", "sw", "ta", "te", "th", "tr", "uk", "ur", "vi", "zh-CN", "zh-TW")),
         "tutorial-01-getting-started" to Video("TZJHpm-yGZA", setOf("ar", "bg", "fi")),
         "tutorial-02-finding-your-way" to Video("FESfauIvIBE", setOf("ar", "bg", "fi")),
         "tutorial-03-verse-menu" to Video("bY8UqgwriT0", setOf("ar", "bg", "fi")),
