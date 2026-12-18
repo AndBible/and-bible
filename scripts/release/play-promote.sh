@@ -13,8 +13,8 @@
 #   play-promote.sh rollout --version-code <n> --fraction <f> [--dry-run] [--out <dir>]
 #       -> "rollout <n> production <f>"
 #   play-promote.sh listing --metadata-dir <fastlane/metadata/android> [--dry-run] [--out <dir>]
-#       -> "listing uploaded": the store listing texts (title, descriptions, video) of every locale folder, nothing else
-#          (no track, build, changelogs, images or screenshots); with managed publishing it waits for Publish.
+#       -> "listing uploaded": the store listing (title, descriptions, video, icon, feature graphic) of every locale
+#          folder, nothing else (no track, build, changelogs or screenshots); with managed publishing it waits for Publish.
 # --out <dir> holds the logs (default .local/release/play-promote); --dry-run prints the supply command, runs nothing.
 # Needs RELEASE_SECRETS_DIR. Env: REPO_ROOT, FASTLANE (fastlane), PACKAGE (net.bible.android.activity).
 #
@@ -58,10 +58,11 @@ rollout_args() {
         --skip_upload_images true --skip_upload_screenshots true --json_key "$json"
 }
 
-# listing_args <metadata-dir> <json>: upload the store listing texts only (supply without a track change).
+# listing_args <metadata-dir> <json>: upload the store listing: texts, video and the images (icon, feature graphic),
+# not the screenshots (supply without a track change).
 listing_args() {
     printf '%s\n' --package_name "$PACKAGE" --metadata_path "$1" --skip_upload_aab true --skip_upload_apk true \
-        --skip_upload_changelogs true --skip_upload_metadata false --skip_upload_images true \
+        --skip_upload_changelogs true --skip_upload_metadata false --skip_upload_images false \
         --skip_upload_screenshots true --json_key "$2"
 }
 

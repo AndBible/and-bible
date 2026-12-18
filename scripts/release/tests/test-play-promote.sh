@@ -39,14 +39,14 @@ run() {   # run <args>: stdout+stderr in $T/out, stdout alone in $T/stdout, stat
 }
 supply_line() { grep '^fastlane supply' "$STUB_DIR/calls" 2>/dev/null; }
 
-test_listing_uploads_texts_only() {   # store listing (texts + video) without track, build, changelogs or images
+test_listing_uploads_texts_only() {   # store listing (texts, video, icon, feature graphic) without track, build, changelogs or screenshots
     mkdir -p "$T/meta/en-US"; echo t > "$T/meta/en-US/title.txt"
     run listing --metadata-dir "$T/meta"
     [ "$RC" = 0 ] || return "$(fail "rc=$RC $(cat "$T/out")")"
     [ "$(cat "$T/stdout")" = "listing uploaded" ] || return "$(fail "out: $(cat "$T/stdout")")"
     local l; l=$(supply_line)
     for f in "--metadata_path $T/meta" "--skip_upload_metadata false" "--skip_upload_changelogs true" \
-             "--skip_upload_images true" "--skip_upload_screenshots true" "--skip_upload_aab true" "--skip_upload_apk true"; do
+             "--skip_upload_images false" "--skip_upload_screenshots true" "--skip_upload_aab true" "--skip_upload_apk true"; do
         [[ "$l" == *"$f"* ]] || return "$(fail "missing '$f' in: $l")"
     done
     for f in "--track_promote_to" "--version_code" "--rollout" "--release_status"; do

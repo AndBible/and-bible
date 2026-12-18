@@ -39,7 +39,7 @@ tx-pull:
 	python3 app/bibleview-js/src/lang/check.py
 	python3 play/compile_description.py
 
-# Upload only the Play store listing texts and video (scripts/release/play-listing.sh; one YubiKey touch).
+# Upload only the Play store listing (texts, video, icon, feature graphic) (scripts/release/play-listing.sh; one YubiKey touch).
 release-listing:
 	@case "$(DRY_RUN)" in ""|1) ;; *) echo "release-listing: DRY_RUN must be empty or 1 (got '$(DRY_RUN)')" >&2; exit 1;; esac
 	@scripts/release/play-listing.sh $(if $(DRY_RUN),--dry-run)

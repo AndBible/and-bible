@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Upload the Google Play store listing (title, short and full description, video of every locale folder in
-# fastlane/metadata/android/) without touching tracks, builds, changelogs, images or screenshots. With managed
+# Upload the Google Play store listing (title, short and full description, video, icon and feature graphic of every
+# locale folder in fastlane/metadata/android/) without touching tracks, builds, changelogs or screenshots. With managed
 # publishing on, the change waits in Play Console for Publish. One YubiKey touch (the release bundle).
 # Usage: play-listing.sh [--dry-run]   (make release-listing [DRY_RUN=1])
 set -uo pipefail
