@@ -53,7 +53,8 @@ After the bump, before `make release-internal`:
 3. Translate what is missing, following `.claude/skills/update-translations` (its language tiers; a locale outside the
    tiers keeps English, i.e. no file):
    - Play changelogs `fastlane/metadata/android/<locale>/changelogs/<versionCode>.txt` (500 characters maximum); Play
-     falls back to the default language when a file is missing.
+     falls back to the default language when a file is missing. The folder is the Play code
+     (`store_locales.PLAY_LOCALE_RENAMES`: Cantonese `yue` is `zh-HK`); Esperanto has no Play listing (`PLAY_UNSUPPORTED`).
    - App Store What's New `fastlane/metadata/ios/<asc-locale>/release_notes.txt` (4000 maximum).
    - App Store listing files `description`, `subtitle`, `promotional_text` for non-English locales. `compile_appstore.py`
      writes only `name`, `keywords` and the URLs for them, so these translations are this AI step's job.

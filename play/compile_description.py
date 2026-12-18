@@ -14,6 +14,7 @@
 #  If not, see http://www.gnu.org/licenses/.
 #
 import os
+import sys
 import re
 
 import yaml
@@ -84,17 +85,25 @@ with open(give_path("en-US", txt_file="short_description.txt"), "w") as f:
 #    f.write(render(os.path.join(dir_path,"playstore-description.yml"), homepage_template, skip_issues=True))
 
 
+# The Play listing folder of a translation: Play knows some languages under another code (yue -> zh-HK) and some
+# not at all (eo); one unknown folder makes Play refuse the whole supply edit (scripts/release/store_locales.py).
+sys.path.insert(0, os.path.join(dir_path, "..", "scripts", "release"))
+import store_locales  # noqa: E402
+
 matcher = re.compile(r"^([a-zA-Z-]+)\.yml$")
 for ymlfile in os.listdir(translation_folder):
-    lang = matcher.match(ymlfile).group(1)
+    yml_lang = matcher.match(ymlfile).group(1)
     yml_file = os.path.join(translation_folder, ymlfile)
+    descr = render(yml_file, full_description_template_plaintext)
+    with open(os.path.join(dir_path, f"./plaintext-descriptions/{yml_lang}.txt"), "w") as f:
+        f.write(descr)
+    if yml_lang in store_locales.PLAY_UNSUPPORTED:
+        continue
+    lang = store_locales.PLAY_LOCALE_RENAMES.get(yml_lang, yml_lang)
     descr = render(yml_file, full_description_template)
     if len(descr) > 4000:
         print("Too long full description", lang, len(descr))
     with open(give_path(lang), "w") as f:
-        f.write(descr)
-    descr = render(yml_file, full_description_template_plaintext)
-    with open(os.path.join(dir_path, f"./plaintext-descriptions/{lang}.txt"), "w") as f:
         f.write(descr)
     short = render(yml_file, short_description_template)
     if len(short) > 80:
