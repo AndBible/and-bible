@@ -43,27 +43,24 @@ See [Platform differences](../platform_differences.md).
 
 ## Major new features and improvements
 
-- **Every platform:** AndBible now runs on iPhone, iPad, Mac, Windows and Linux as well as Android.
-- **New interface:** all screens are rebuilt with Compose Multiplatform and shared between the platforms.
-- **Sync between platforms:** Nextcloud and WebDAV sync work on every platform. Google Drive works on every platform, and iCloud Drive is
-    available on iPhone, iPad and Mac.
-    See [Cloud synchronization](../cloud_sync.md).
-- **Sync now:** start a synchronization yourself from the overflow menu of the reading view.
-- **Background activity:** syncing, downloads, search indexing and AI agent runs show in an
-    activity list in the menu. See [Navigation](../navigation.md#background-activity).
-- **Notifications:** finished or failed background work is reported with a notification on iPhone,
-    iPad and Mac, Windows (toast with progress) and Linux. See [Platform differences](../platform_differences.md).
+- **One app on every platform:** AndBible now runs on Android phones and tablets, iPhone, iPad, Mac, Windows and
+    Linux, with the same features and the same screens everywhere. On a Mac it is the iPad app (Apple Silicon); on
+    Windows it installs from the Microsoft Store, on Linux as a `.deb` package or an AppImage. See
+    [Windows and Linux](../desktop.md) and [Platform differences](../platform_differences.md).
+- **New interface:** every screen has been rebuilt with Compose Multiplatform, and the same code runs on all
+    platforms.
+- **Sync between all your devices:** Google Drive, Nextcloud and WebDAV work on every platform, and iCloud Drive on
+    iPhone, iPad and Mac. Bookmarks, notes, StudyPads, workspaces and reading plans move between your phone, tablet and
+    computer. See [Cloud synchronization](../cloud_sync.md).
+- **AI study assistant:** translate, explain, summarize and annotate Bible text, or do a word study, with the AI
+    provider of your choice and your own API key. The text you select is sent to that provider. See [AI](../ai.md).
 - **Search:** start a search right from the title bar of the reading view; the results open in a
     sheet on top of the Bible text, so you keep your place. See [Search](../search.md).
 - **Settings search:** the app settings and text display settings have a search field, so the
     setting you want is easier to find.
-- **Links in the text:** on iOS and desktop, AndBible asks before opening an external link you tapped.
-- **Reading plans** are included in synchronization.
 - **Home-screen widgets:** on Android the Speak widgets are redesigned and a new Verse widget shows a verse every
     day; iPhone and iPad have the Speak, Listening list and Verse widgets, and iPhone adds Lock Screen widgets. See
     [Home-screen widgets](../platform_differences.md#speak-widgets).
-- **Windows and Linux:** the desktop app uses WebView2 on Windows and Chromium (KCEF) on Linux,
-    and installs from the Microsoft Store on Windows and as a `.deb` package or AppImage on Linux. See [Windows and Linux](../desktop.md).
 
 Many more bug fixes, features and improvements.
 
