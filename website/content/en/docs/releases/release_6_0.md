@@ -65,18 +65,13 @@ Many more bug fixes, features and improvements.
 ## Upgrading on iPhone, iPad and Mac
 
 AndBible 6.0 replaces the earlier iOS app in place, so your Bible modules, bookmarks, notes, StudyPads, workspaces and
-settings come with you. Two things differ from the previous app.
+settings come with you. One thing differs from the previous app.
 
 - **Sync moves from CloudKit to iCloud Drive.** Data stored in CloudKit is **not migrated**. If iCloud sync was on, the
     first start shows a one-time notice: turn sync on again in Settings → Sync. The device keeps what it had;
     changes from your other devices arrive once sync is set up again. Before updating, let your devices finish
     syncing, or make a backup, so that no change is left only in CloudKit. To free the old iCloud data afterwards, use
     Settings → your name → iCloud → Manage Storage → AndBible. See [Cloud synchronization](../cloud_sync.md).
-- **Some features of the previous app are not available yet:**
-    [Cmd keyboard shortcuts](https://github.com/AndBible/and-bible/issues/3989),
-    [links that open the Bible in AndBible and multiple windows on iPad](https://github.com/AndBible/and-bible/issues/3990),
-    and [verified installation of MySword, MyBible and e-Sword modules](https://github.com/AndBible/and-bible/issues/3991).
-    They are planned for later updates.
 
 ## Updating from 5.x
 
