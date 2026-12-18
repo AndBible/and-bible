@@ -260,7 +260,14 @@ def production(app, o)
   detail = review_detail(ver)
   detail ? detail.update(attributes: info) : ver.create_app_store_review_detail(attributes: info)
   # Answers: export compliance (o[:encryption]) is ITSAppUsesNonExemptEncryption in Info.plist, already false in the build.
-  app.update(attributes: { contentRightsDeclaration: o[:third_party] ? 'USES_THIRD_PARTY_CONTENT' : 'DOES_NOT_USE_THIRD_PARTY_CONTENT' })
+  # Content rights: set only when never answered. An answered declaration is kept (App Store Connect refuses the PATCH
+  # with "not acceptable for the current resource state"); a change is a manual App Store Connect edit.
+  rights = o[:third_party] ? 'USES_THIRD_PARTY_CONTENT' : 'DOES_NOT_USE_THIRD_PARTY_CONTENT'
+  if app.content_rights_declaration.nil?
+    app.update(attributes: { contentRightsDeclaration: rights })
+  else
+    warn "content rights declaration: #{app.content_rights_declaration} (kept#{app.content_rights_declaration == rights ? '' : ", the run asked for #{rights}"})"
+  end
   warn 'IDFA: none' unless o[:idfa]
   # Rerun safety: reuse the open (READY_FOR_REVIEW) submission instead of creating a second one.
   submission = app.get_ready_review_submission(platform: 'IOS') || app.create_review_submission(platform: 'IOS')

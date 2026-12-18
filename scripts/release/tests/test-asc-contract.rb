@@ -36,7 +36,7 @@ STATE = { version: 'AppStoreVersion-state' }
 # name => lambda(**kw) -> Response ; mutable scenario state in $sc
 $sc = {}
 CANNED = {
-  get_apps: ->(**) { resp([APP]) },
+  get_apps: ->(**) { resp([$sc && $sc[:rights] ? res('apps', '6774904527', 'bundleId' => 'org.andbible.ios', 'contentRightsDeclaration' => $sc[:rights]) : APP]) },
   get_builds: ->(**) { resp([res('builds', 'b1', BUILD_ATTRS), res('builds', 'b0', BUILD_ATTRS.merge('version' => '2026.1128.210141', 'expired' => true))]) },
   get_beta_groups: ->(**) { resp([res('betaGroups', 'g1', 'name' => 'Public AndBible IOS Beta')]) },
   get_builds_for_beta_group: ->(**) { resp($sc[:in_group] ? [res('builds', 'b1', BUILD_ATTRS)] : []) },
@@ -212,6 +212,12 @@ Dir.mktmpdir do |dir|
   check(called(:post_app_store_version).empty?, 'production rerun: version reused')
   check(called(:post_review_submission).empty?, 'production rerun: ready submission reused')
   check(called(:patch_app_store_review_detail).size == 1, 'production rerun: review detail updated')
+  check(called(:patch_app).size == 1, 'production rerun: unanswered content rights declaration is set')
+  # An answered declaration is kept: App Store Connect refuses the PATCH ("not acceptable for the current resource
+  # state", 6.0.1294) and the earlier answer stands.
+  $sc = { version: 'PREPARE_FOR_SUBMISSION', ready: true, detail: true, rights: 'USES_THIRD_PARTY_CONTENT' }
+  check(run(prod) == { submitted: true }, 'production with answered content rights: submitted')
+  check(called(:patch_app).empty?, 'production: answered content rights declaration is not patched')
 
   # screenshot folder names -> API display types; unknown folders fail before any write
 valid = CA::AppScreenshotSet::DisplayType.constants.map { |c| CA::AppScreenshotSet::DisplayType.const_get(c) }
