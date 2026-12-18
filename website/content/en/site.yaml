@@ -10,7 +10,7 @@ site_name: AndBible
 # pre-releases too). The repository README.md is not built from this: edit its "Get AndBible"
 # section by hand when switching (docs/superpowers/status/2026-11-07-6-0-beta-site.md).
 release:
-  channel: beta
+  channel: stable
   ios_beta_link: "https://testflight.apple.com/join/sB7guYsk"
   ios_beta_enabled: true
   beta_release_link: ""

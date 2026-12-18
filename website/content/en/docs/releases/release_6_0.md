@@ -28,13 +28,13 @@ text, bookmarks, notes and StudyPads work the same way everywhere.
 - **iPhone, iPad and Mac:** coming soon as a TestFlight public beta. Until then the App Store has
     the current version. See [iPhone and iPad](../getting_started.md#iphone-and-ipad) and [Mac](../getting_started.md#mac).
 <!-- end -->
-- **Windows:** an installer from the newest *Beta release* on the [GitHub releases page]({{ beta_release }}). See [Windows](../getting_started.md#windows).
+- **Windows:** the [Microsoft Store](https://apps.microsoft.com/detail/9MZ52K1LQRBZ). See [Windows](../getting_started.md#windows).
 - **Linux:** a `.deb` package or an AppImage from the newest *Beta release* on the [GitHub releases page]({{ beta_release }}). See [Linux](../getting_started.md#linux).
 <!-- else -->
 - **Android:** Google Play, F-Droid, Amazon or Obtainium. See [Android](../getting_started.md#android).
 - **iPhone and iPad:** the App Store. See [iPhone and iPad](../getting_started.md#iphone-and-ipad).
 - **Mac:** the same App Store listing, on a Mac with Apple Silicon. See [Mac](../getting_started.md#mac).
-- **Windows:** an installer from the GitHub releases page. See [Windows](../getting_started.md#windows).
+- **Windows:** the [Microsoft Store](https://apps.microsoft.com/detail/9MZ52K1LQRBZ). See [Windows](../getting_started.md#windows).
 - **Linux:** a `.deb` package or an AppImage from the GitHub releases page. See [Linux](../getting_started.md#linux).
 <!-- end -->
 
