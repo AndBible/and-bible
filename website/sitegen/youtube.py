@@ -1,7 +1,7 @@
 """YouTube URLs -> click-to-load embeds.
 
 A line holding only a YouTube URL becomes a thumbnail button plus a plain
-"Watch on YouTube" link. No request reaches YouTube until the reader clicks:
+"Watch on YouTube" link (the no-JS fallback; embeds.css hides it when JavaScript runs). No request reaches YouTube until the reader clicks:
 assets/js/lite-yt.js swaps the button for a youtube-nocookie iframe. The
 thumbnail is a local file (media/videos/<id>.webp), fetched by
 `sitegen.thumbnails` when the video is added.
