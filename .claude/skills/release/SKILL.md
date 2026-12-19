@@ -107,6 +107,12 @@ Give the maintainer these after each step, as the summary prints them:
 - After `release-promote TO=production` once both stores approved (or after the `release-publish` Publish click):
   `make github-release COMMIT=<sha>` (same commit as `beta-N`; it also pushes the F-Droid tag). The Windows Store
   submission is made and committed by CI (no Partner Center step), and the Flathub pull request is merged if it did not auto-merge.
+- After the Windows Store listing texts (`packaging/windows/store/translations/`) or the Windows screenshots
+  (`store-screenshots/windows/`) changed, once no Store submission is pending (a `production-*` submission is
+  published): `gh workflow run ms-store-listing.yml -R AndBible/and-bible -f mode=draft` (approve "And Bible Builds";
+  optional `-f languages=fi-FI,de-DE`), check the per-language log and the draft in Partner Center without editing it,
+  then `gh workflow run ms-store-listing.yml -R AndBible/and-bible -f mode=commit-draft -f submission_id=<id>` (the id
+  the draft run printed). Details: `docs/desktop-release.md`, "Store listing (texts and screenshots)".
 - After any store run: `jailbee unmount release-secrets <container>`, and `jailbee net egress rm <host> <container>` for
   the three Play hosts and `api.appstoreconnect.apple.com` (one line per host, as `docs/release-secrets.md` lists).
 

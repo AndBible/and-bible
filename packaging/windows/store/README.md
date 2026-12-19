@@ -1,23 +1,30 @@
-# Windows Store listing draft
+# Windows Store listing
+
+The Store listing (description, short description, release notes and desktop screenshots of every language) is updated
+by the workflow **Microsoft Store listing** (`.github/workflows/ms-store-listing.yml`) through the Partner Center
+submission API; see `docs/desktop-release.md`, "Microsoft Store" -> "Store listing (texts and screenshots)". Its sources:
+
+- `translations/<play-locale>.yaml`: `description`, `short_description`, `release_notes` (`en-US.yaml` is the English
+  source, 46 other languages);
+- `listing.csv`, English column: the fixed fields (titles, developer, copyright, license terms, search terms, the
+  English features), the same in every language;
+- `store-screenshots/windows/<lang>/NN-*.png` (submodule): a language without its own folder uses `windows/en/`.
+
+Check the sources offline with `python3 scripts/release/ms_store_listing.py build --dry-run` (writes
+`.local/store-listing/listing.json` and `images.zip`).
+
+## CSV import (fallback)
 
 `listing.csv` is derived from the Partner Center export
 `listingData-9MZ52K1LQRBZ-1152921505702421518.csv` for Store ID `9MZ52K1LQRBZ`.
-It preserves the exported rows and uses an explicit `en-us` column; `default`
-is intentionally empty. English is the only authored Store locale. Other app UI
-languages remain usable. Future translations should add locale columns based on
-the reviewed English text.
+It preserves the exported rows and uses an explicit English column; `default`
+is intentionally empty. Its Description, ShortDescription and ReleaseNotes rows are not used by the workflow (the
+YAML files are). The CSV import in Partner Center (**Store listings -> Import listings -> Import .csv**, or folder
+import with the PNGs beside the CSV) kept failing and is only a fallback for English if the API route is unavailable.
 
-This is a text draft, not a complete submission. In Partner Center, use
-**Store listings -> Import listings -> Import .csv** to import the text. Once
-screenshots exist, use folder import for the listing and its assets. A full
-listing needs at least one genuine Windows screenshot; do not substitute Android
-screenshots. First publication still takes place in Partner Center. Import and
-acceptance have not been verified.
-
-Before import, validate the CSV with a standard-library CSV reader: check the
+Before such an import, validate the CSV with a standard-library CSV reader: check the
 header and row widths, exported Field/ID/Type values and order, uniqueness of
 populated IDs, preservation of blank source rows, empty default cells, text limits,
-and intentionally empty release notes,
 asset paths and hardware fields. Check the description survives CSV roundtrip
 with its paragraphs intact.
 
@@ -34,10 +41,11 @@ rows `DesktopScreenshot1..5` name the files without a directory.
 
 Folder import layout: put `listing.csv` and the five PNGs side by side in one folder and import
 that folder (Store listings -> Import listings -> Import folder). The CSV paths are then file
-names relative to that folder. Captions are intentionally empty.
+names relative to that folder (CSV fallback only). Captions are intentionally empty.
+Localized captures go to `windows/<lang>/` (Play code, Store code or short code) and are picked up by the workflow.
 
 The release flow after the first publication (CI submits production tags, committed, to certification; beta tags go to the public submission or the Beta flight only
 when `WINDOWS_STORE_BETA_TARGET` says so, and are not submitted by default) is described in `docs/desktop-release.md`, section "Microsoft Store".
 
-The first submission (beta-1287) was made and is in certification; see
-`docs/superpowers/plans/2026-11-28-windows-store-deployment.md` and the status note next to it. Translations remain future work.
+The first submission (beta-1287) was published; history in
+`docs/superpowers/plans/2026-11-28-windows-store-deployment.md` and the status note next to it.

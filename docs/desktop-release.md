@@ -117,6 +117,69 @@ The product ID `9MZ52K1LQRBZ` is a constant of the workflow. Only the submit ste
 
 The CLI and the job have not been run against the live Store before the first `beta-*` tag after the first publication; that run (M4 of the deployment plan) is the first real test, and fixes follow as new commits.
 
+#### Store listing (texts and screenshots)
+
+The listing (description, short description, release notes and desktop screenshots of every language) is updated by the
+manually started workflow **Microsoft Store listing** (`.github/workflows/ms-store-listing.yml`, script
+`scripts/release/ms_store_listing.py`, pinned test: `MsStoreListingWorkflowTest`). It replaces the Partner Center CSV
+import, which is now only a fallback (`packaging/windows/store/README.md`).
+
+Sources:
+
+- texts: `packaging/windows/store/translations/<play-locale>.yaml` (`description`, `short_description`, `release_notes`;
+  `en-US.yaml` is the English source, 46 other languages);
+- fixed fields, the same in every language: the English column of `packaging/windows/store/listing.csv` (Title,
+  ShortTitle, SortTitle, VoiceTitle, DevStudio, CopyrightTrademarkInformation, AdditionalLicenseTerms, SearchTerm1-7 as
+  keywords). The Features rows are English and go only to the English listing;
+- screenshots: `store-screenshots/windows/<lang>/NN-*.png` (1920x1080). The folder is looked up by the Play code
+  (`fi-FI`), the Store code (`fi-fi`) or the short code (`fi`); a language without a folder gets `windows/en/`.
+
+Play codes map to Partner Center listing codes in `scripts/release/store_locales.py` (`MS_STORE_LOCALES`); all 47 are
+Store languages (`iw-IL` -> `he-il`, `no-NO` -> `nb-no`, `sr` (Cyrillic) -> `sr-cyrl-rs`, the rest lowercase with a
+region, e.g. `fi-fi`). An existing listing under another code of the same language (`en` instead of `en-us`) is updated
+in place.
+
+The workflow has two jobs. `build-listing` (no environment, no credentials) runs the unit tests and the dry run
+(`ms_store_listing.py build`: all languages present, description <= 10000, short description <= 1000, release notes
+<= 1500, no word "beta", screenshot sizes) and uploads the payload (`listing.json`, `images.zip`) as the artifact
+`store-listing`; its summary lists every language with its text lengths and screenshot folder. `update-listing` runs in
+the environment "And Bible Builds" (the same approval and credentials as `windows-store`; only its last step sees the
+secret; the seller ID and the `msstore` CLI are not needed) and calls the submission API directly:
+
+1. refuses when the product has a pending submission (one at a time, e.g. a release still in certification) or no
+   published one; it never deletes or changes a submission it did not create in the same run;
+2. creates a new submission, which the API clones from the last published one (packages, pricing, properties, age
+   rating, certification notes stay);
+3. replaces only `listings`: per language the texts and fixed fields above, old desktop screenshots `PendingDelete`,
+   new ones `PendingUpload` (logos and other image types stay; listing languages outside our 47 stay as they are);
+4. uploads `images.zip` to the submission's upload URL, reads the submission back and logs one line per language
+   (`ok`, or `MISSING`/`DIFFERS`, which fails the run);
+5. by `mode`: `draft` leaves the submission uncommitted and prints its id; `submit` commits it and waits until the Store
+   accepts it for certification (PreProcessing); `commit-draft` commits the draft named by `submission_id`, after
+   checking that it is the product's pending submission.
+
+A failure after step 2 and before a commit deletes the submission this run created.
+
+When to run it: after the listing texts or the Windows screenshots changed, and only while no submission is pending
+(after a `production-*` tag, wait until that submission is published). Host commands:
+
+```bash
+gh workflow run ms-store-listing.yml -R AndBible/and-bible -f mode=draft                  # all languages, uncommitted
+gh workflow run ms-store-listing.yml -R AndBible/and-bible -f mode=draft -f languages=fi-FI,de-DE
+gh workflow run ms-store-listing.yml -R AndBible/and-bible -f mode=commit-draft -f submission_id=<id from the draft run>
+gh workflow run ms-store-listing.yml -R AndBible/and-bible -f mode=submit                 # straight to certification
+```
+
+Approve the "And Bible Builds" deployment in the run's page (or `gh run watch`). Review a draft in Partner Center but do
+not edit it there: an edit in Partner Center ends API control of the submission (then finish or delete it by hand). The
+uploaded screenshots are processed at commit, so a draft may show the new texts before the new images. To drop a draft,
+delete the submission in Partner Center.
+
+Not verified against the live Store yet (no credentials in the container): the first draft run, after 6.0.1294 is
+certified, is the real test. Open question it answers: the MSIX declares only `en-us`, so the other 46 are "additional"
+listing languages; the documentation does not say whether the API accepts them for such a package. The per-language log
+shows it (a dropped language fails the run and deletes the draft).
+
 ### winget submission
 
 `packaging/winget/manifests/a/AndBible/Desktop/6.0.1230/` is an **unpublishable template**: its URL is a future-release placeholder and its all-zero SHA256 is not an installer hash. After publishing the actual signed MSI to a stable public release URL, copy the manifests into the target version directory, update all `PackageVersion` values, replace `InstallerUrl` with that exact release asset URL, and replace `InstallerSha256` with the SHA256 of the downloaded release MSI (`Get-FileHash -Algorithm SHA256 <file>`). Confirm publisher, identifier, license and metadata against the actual release.
