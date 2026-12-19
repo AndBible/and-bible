@@ -55,7 +55,7 @@ Current Developers:
 
 - [Tuomas Airaksinen](https://github.com/tuomas2) project lead, developer
 - [Timmy Braun](https://github.com/timbze), developer
-- [primetheus](https://github.com/primetheus), developer
+- [Jared Murrell (Primetheus)](https://github.com/primetheus), developer
 - [Ben Vahedy](https://github.com/bvahedy), QA, testing & reporting bugs
 
 Past Developers:
