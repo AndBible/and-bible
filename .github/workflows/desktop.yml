@@ -97,6 +97,8 @@ jobs:
           if-no-files-found: error
           retention-days: 14
   flatpak-sources:
+    # PARKED with Flathub: runs only when the repository variable FLATHUB_ENABLED is 'true' (see flathub-update).
+    if: vars.FLATHUB_ENABLED == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -114,6 +116,8 @@ jobs:
           python3 -I packaging/flatpak/test-source-merge.py
           bash packaging/flatpak/check-sources.sh
   flatpak:
+    # PARKED with Flathub (same gate as flatpak-sources; nothing else needs this job except flathub-update).
+    if: vars.FLATHUB_ENABLED == 'true'
     needs: flatpak-sources
     runs-on: ubuntu-24.04
     timeout-minutes: 120

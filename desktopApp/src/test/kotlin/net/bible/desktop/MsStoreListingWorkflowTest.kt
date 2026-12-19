@@ -133,7 +133,7 @@ class MsStoreListingWorkflowTest {
         val check = pythonFunction("pending_refusal")
         assertTrue(check.contains("pendingApplicationSubmission"), check)
         // The tool only ever deletes the submission it created in the same run, and never after commit.
-        val deletes = Regex("""delete_submission\((\w+)(?:, quick=True)?\)""").findAll(apply).map { it.groupValues[1] }.toList()
+        val deletes = Regex("""delete_submission\((\w+)(?:, quick=(?:True|signalled))?\)""").findAll(apply).map { it.groupValues[1] }.toList()
         assertEquals(listOf("sid"), deletes)
         // A commit call that fails may still have reached certification: the flag is set before the call.
         val flag = apply.indexOf("commit_attempted = True")
@@ -177,7 +177,9 @@ class MsStoreListingWorkflowTest {
         assertTrue(script.contains("signal.signal(signal.SIGINT, _terminate)"))
         // A second signal during the cleanup must not abort the delete.
         val apply = pythonFunction("apply_listing")
-        assertTrue(apply.indexOf("_ignore_cancel_signals()") in 0 until apply.indexOf("api.delete_submission(sid, quick=True)"), apply)
+        assertTrue(apply.indexOf("_ignore_cancel_signals()") in 0 until apply.indexOf("api.delete_submission(sid, quick=signalled)"), apply)
+        // Only a cancel signal takes the quick (unretried) path; a normal failure retries the delete.
+        assertTrue(apply.contains("signalled = isinstance(failure, (KeyboardInterrupt, SystemExit))"), apply)
     }
 
     @Test
