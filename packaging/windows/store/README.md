@@ -62,7 +62,8 @@ after a failure continues where it stopped (`--force` recaptures). `--out <dir>`
 and starts the app once per shot with a fresh profile: the demo databases with the shot's workspace current and
 `device-settings.properties` with `locale_pref` (the UI language) and manual night mode for `night-split`. The verse
 popup of `bookmarks-labels` is opened by a click on the verse's first word through WebView2's DevTools port. Each PNG
-is checked to be 1920x1080 RGB (`run.sh windows-check <dir>`); `run.sh windows-contact --left <ref dir> --right <dir>
+is checked to be 1920x1080 RGB (`run.sh windows-check <dir>`); a shot that fails at the maximise step or the verse click
+leaves the VM screen at that moment in `$STORE_SHOTS_WORK/diag/<lang>-<shot>-*.png`; `run.sh windows-contact --left <ref dir> --right <dir>
 --out <png>` makes a side-by-side review sheet.
 
 Folder import layout: put `listing.csv` and the five PNGs side by side in one folder and import
