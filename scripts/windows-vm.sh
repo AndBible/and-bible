@@ -17,7 +17,7 @@ RUNS="$VM_DIR/runs/$VM_ID"
 QEMU=${QEMU:-qemu-system-x86_64}
 
 usage() {
-  printf '%s\n' 'Usage: windows-vm.sh {install|start|stop|status|ssh [cmd]|scp-to src dst|scp-from src dst|shot name|type text|type-stdin|key combo|mouse {move|click|down|up|wheel} x y [button|notches]|dev-start|dev-reset|push-repo [--clean] [dir]|dev-provision|gui-run command|dev-gradle args...}' >&2
+  printf '%s\n' 'Usage: windows-vm.sh {install|start|stop|status|ssh [cmd]|scp-to src dst|scp-from src dst|tunnel local-port guest-port|shot name|type text|type-stdin|key combo|mouse {move|click|down|up|wheel} x y [button|notches]|dev-start|dev-reset|push-repo [--clean] [dir]|dev-provision|gui-run command|dev-gradle args...}' >&2
   exit 2
 }
 error() { printf 'windows-vm: %s\n' "$*" >&2; exit 1; }
@@ -141,6 +141,13 @@ start_vm() {
     qemu-img create -f qcow2 -F qcow2 -b "$BASE" "$disk_file" >/dev/null
   fi
   touch "$run_dir/lock"
+  # WINDOWS_VM_RESOLUTION=WxH: the display's preferred mode (EDID). OVMF starts in it and Windows' basic display
+  # driver keeps the firmware mode, so the desktop gets that size without the OVMF setup menu.
+  local display_args=()
+  if [[ -n "${WINDOWS_VM_RESOLUTION:-}" ]]; then
+    [[ "$WINDOWS_VM_RESOLUTION" =~ ^([0-9]+)x([0-9]+)$ ]] || error "WINDOWS_VM_RESOLUTION must be WxH: $WINDOWS_VM_RESOLUTION"
+    display_args=(-vga none -device "VGA,edid=on,xres=${BASH_REMATCH[1]},yres=${BASH_REMATCH[2]}")
+  fi
   create_qmp_path "$run_dir"
   local qmp_sock; qmp_sock=$(qmp_path "$run_dir")
   "$QEMU" -name windows-vm -machine q35,smm=on -cpu "$CPU_MODEL" -enable-kvm -m "$RAM" -smp "$CPUS" \
@@ -149,7 +156,7 @@ start_vm() {
     -device ahci,id=sata0 -drive "file=$disk_file,if=none,id=disk0,format=qcow2" \
     -device ide-hd,drive=disk0,bus=sata0.0 -netdev user,id=net0,hostfwd="tcp:127.0.0.1:${SSH_PORT}-:22" \
     -device e1000e,netdev=net0 -device qemu-xhci,id=xhci -device usb-tablet,bus=xhci.0 -display none -serial mon:stdio \
-    -qmp "unix:$qmp_sock,server=on,wait=off" >"$run_dir/qemu.log" 2>&1 8>&- 9>&- &
+    "${display_args[@]}" -qmp "unix:$qmp_sock,server=on,wait=off" >"$run_dir/qemu.log" 2>&1 8>&- 9>&- &
   local qpid=$!
   printf '%s\n' "$qpid" > "$STATE/qemu.pid"
   printf '%s\n' "$run_dir" > "$STATE/run-dir"
@@ -429,6 +436,9 @@ case "$cmd" in
   stop) stop_vm ;;
   status) if owned_alive "$STATE/qemu.pid" "$STATE/qemu.start"; then echo "running (PID $(<"$STATE/qemu.pid"))"; ssh_options; ssh "${SSH_OPTS[@]}" -p "$SSH_PORT" "${WINDOWS_VM_USER:-abtest}@127.0.0.1" 'cscript.exe //Nologo C:\Windows\System32\slmgr.vbs /dlv' || echo 'Evaluation status unavailable over SSH'; else echo 'stopped (evaluation status unavailable until running)'; fi ;;
   ssh) ssh_options; exec ssh "${SSH_OPTS[@]}" -p "$SSH_PORT" "${WINDOWS_VM_USER:-abtest}@127.0.0.1" "$@" ;;
+  # tunnel <local port> <guest port>: forwards 127.0.0.1:<local port> to the guest's loopback port until killed (for
+  # example WebView2's DevTools endpoint); runs in the foreground, so start it in the background and kill it after use.
+  tunnel) [[ $# == 2 && $1 =~ ^[0-9]+$ && $2 =~ ^[0-9]+$ ]] || usage; ssh_options; exec ssh "${SSH_OPTS[@]}" -p "$SSH_PORT" -N -o ExitOnForwardFailure=yes -L "127.0.0.1:$1:127.0.0.1:$2" "${WINDOWS_VM_USER:-abtest}@127.0.0.1" ;;
   scp-to) [[ $# == 2 ]] || usage; ssh_options; exec scp "${SSH_OPTS[@]}" -P "$SSH_PORT" "$1" "${WINDOWS_VM_USER:-abtest}@127.0.0.1:$2" ;;
   scp-from) [[ $# == 2 ]] || usage; ssh_options; exec scp "${SSH_OPTS[@]}" -P "$SSH_PORT" "${WINDOWS_VM_USER:-abtest}@127.0.0.1:$1" "$2" ;;
   mouse) [[ $# -ge 3 ]] || usage; run_dir=$(<"$STATE/run-dir"); qmp_sock=$(qmp_path "$run_dir"); python3 - "$qmp_sock" "${WINDOWS_VM_QMP_TIMEOUT:-3}" "${WINDOWS_VM_SCREEN:-}" "$VM_DIR" "$@" <<'PYMOUSE'
