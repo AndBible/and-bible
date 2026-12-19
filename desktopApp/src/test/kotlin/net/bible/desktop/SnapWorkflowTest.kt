@@ -110,17 +110,40 @@ class SnapWorkflowTest {
     }
 
     @Test
-    fun betaGoesToBetaAndProductionToStableWithPromotion() {
+    fun betaGoesToBetaAndProductionToStableAlwaysUploadingTheFreshSnap() {
         val step = publishStep
         assertTrue(Regex("""beta-\*\) channel=beta""").containsMatchIn(step))
         assertTrue(Regex("""production-\*\) channel=stable""").containsMatchIn(step))
         assertTrue(step.contains("*) echo \"Unexpected tag"), "any other tag is refused")
         assertTrue(step.contains("snapcraft upload --release=\"\$channel\""), "plain upload to the mapped channel")
-        assertTrue(step.contains("snapcraft release andbible \"\$rev\" stable"), "promotes an existing beta revision")
-        assertTrue(step.contains("list-revisions"), "looks the beta revision up")
-        val lookup = step.substringAfter("if [[ \"\$channel\" == stable ]]").substringBefore("fi")
-        assertTrue(lookup.contains("list-revisions") && lookup.contains("beta"), "lookup only for stable")
+        assertFalse(step.contains("list-revisions"), "no lookup of earlier revisions")
+        assertFalse(Regex("""snapcraft\s+release""").containsMatchIn(step), "no promotion of an existing revision")
         assertTrue(step.contains("Snap published:"), "prints the line github-release.sh reads")
+    }
+
+    @Test
+    fun buildStagesTheTarballOutsideTheWorkTreeWithPrepareSnap() {
+        val step = steps(build).single { it.contains("name: Build the snap") }
+        val download = steps(build).single { it.contains("download-artifact") }
+        assertTrue(download.contains("path: \${{ runner.temp }}/"), "tarball lands outside the work tree")
+        assertTrue(step.contains("packaging/snap/prepare-snap.sh \"\${tarballs[0]}\" \"\$WORKDIR\""), "staged by prepare-snap.sh")
+        assertTrue(step.indexOf("prepare-snap.sh") < step.indexOf("cd \"\$WORKDIR\""), "stages before packing")
+        assertTrue(step.indexOf("cd \"\$WORKDIR\"") < step.indexOf("snapcraft pack --destructive-mode"), "packs in the work dir")
+        assertFalse(workflow.contains("DESKTOP_RELEASE_KIND"), "the kind is baked into the tarball")
+        assertFalse(step.contains("--preserve-env"))
+        assertFalse(build.contains("packaging/snap/dist"))
+        assertFalse(workflow.contains("unsquashfs"), "no step needs squashfs-tools")
+    }
+
+    @Test
+    fun noRunBlockInterpolatesUntrustedExpressions() {
+        listOf(build, publish).forEach { job ->
+            Regex("""(?ms)^ {8}run: \|?(.*?)(?=^ {6}- |\z|^ {8}\w+:)""").findAll(job).forEach { m ->
+                assertFalse(m.groupValues[1].contains("\${{ github.ref_name"), "ref_name in run: ${m.groupValues[1]}")
+                assertFalse(m.groupValues[1].contains("\${{ inputs."), "inputs in run")
+                assertFalse(m.groupValues[1].contains("\${{"), "expression in run: pass it through env")
+            }
+        }
     }
 
     @Test

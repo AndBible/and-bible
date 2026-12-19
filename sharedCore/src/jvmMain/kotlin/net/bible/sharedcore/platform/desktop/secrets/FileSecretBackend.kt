@@ -134,11 +134,18 @@ class FileSecretBackend(file: Path) : KeyringBackend {
             } catch (e: AtomicMoveNotSupportedException) {
                 Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING)
             }
+            syncDirectory(directory)
         } catch (e: IOException) {
             throw IOException("Could not write the secrets file $file", e)
         } finally {
             Files.deleteIfExists(temp)
         }
+    }
+
+    /** Makes the rename durable by forcing the parent folder (POSIX only); a failure is ignored. */
+    private fun syncDirectory(directory: Path) {
+        if (!posix) return
+        runCatching { FileChannel.open(directory, StandardOpenOption.READ).use { it.force(true) } }
     }
 
     private fun attributes(mode: String): Array<FileAttribute<*>> =

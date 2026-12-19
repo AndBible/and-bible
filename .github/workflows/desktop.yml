@@ -579,7 +579,7 @@ jobs:
           gh pr merge "$url" --auto --squash || echo "::warning::Auto-merge was not enabled; merge $url by hand after Flathub's test build passes."
 
   # The snap for the Snap Store: built from packaging/snap/snapcraft.yaml around the jpackage app image of the
-  # linux-packages tarball (downloaded to packaging/snap/dist/, where the snapcraft.yaml part picks it up). Build only:
+  # linux-packages tarball (downloaded outside the work tree, staged by prepare-snap.sh into a fresh work folder). Build only:
   # no environment, no secret, so pull requests and test tags need no approval; the artifact is the CI result.
   snap:
     needs: linux-packages
@@ -594,32 +594,31 @@ jobs:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           name: andbible-desktop-tarball
-          path: packaging/snap/dist
+          path: ${{ runner.temp }}/tarball
       - name: Install snapcraft
         run: sudo snap install snapcraft --classic
       - name: Build the snap
         env:
-          REF_TYPE: ${{ github.ref_type }}
-          REF_NAME: ${{ github.ref_name }}
+          TARBALL_DIR: ${{ runner.temp }}/tarball
+          WORKDIR: ${{ runner.temp }}/snap-work
         run: |
           set -euo pipefail
-          kind=dev
-          if [[ "$REF_TYPE" == tag && "$REF_NAME" == test-* ]]; then kind=test; fi
-          if [[ "$REF_TYPE" == tag && "$REF_NAME" == production-* ]]; then kind=production; fi
-          if [[ "$REF_TYPE" == tag && "$REF_NAME" == beta-* ]]; then kind=beta; fi
-          export DESKTOP_RELEASE_KIND="$kind"
-          cd packaging/snap
-          sudo --preserve-env=DESKTOP_RELEASE_KIND snapcraft pack --destructive-mode --verbosity brief
+          shopt -s nullglob
+          tarballs=("$TARBALL_DIR"/*.tar.gz)
+          if (( ${#tarballs[@]} != 1 )); then echo "Expected exactly one tarball, got ${#tarballs[@]}" >&2; exit 1; fi
+          packaging/snap/prepare-snap.sh "${tarballs[0]}" "$WORKDIR"
+          cd "$WORKDIR"
+          sudo snapcraft pack --destructive-mode --verbosity brief
       # v4
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: andbible-desktop-snap
-          path: packaging/snap/*.snap
+          path: ${{ runner.temp }}/snap-work/*.snap
           if-no-files-found: error
           retention-days: 14
 
-  # Publishes the snap built above: beta-* goes to the beta channel, production-* to stable (promoting the beta revision
-  # of the same version when there is one). Never for test-* tags, pull requests or manual runs. A separate job so that
+  # Publishes the snap built above: beta-* goes to the beta channel, production-* to stable (always the freshly built
+  # snap, never a promoted older revision). Never for test-* tags, pull requests or manual runs. A separate job so that
   # only its last step sees the store credentials of the "And Bible Builds" environment, and nothing waits for it: a
   # store failure leaves the GitHub release intact. Its approval is given by scripts/github-release.sh. The job runs only
   # when the repository variable SNAP_ENABLED is 'true' (unset = skipped, not failed); see docs/desktop-release.md,
@@ -656,21 +655,10 @@ jobs:
             production-*) channel=stable ;;
             *) echo "Unexpected tag $REF_NAME" >&2; exit 1 ;;
           esac
-          version=$(unsquashfs -cat "$file" meta/snap.yaml | sed -n "s/^version: *//p" | tr -d "'\"")
-          rev=""
-          if [[ "$channel" == stable ]]; then
-            # list-revisions columns: Rev. Uploaded Arch Version Channels
-            rev=$(snapcraft list-revisions andbible --arch amd64 | awk -v v="$version" 'NR > 1 && $4 == v && $0 ~ /beta/ { print $1; exit }')
-          fi
-          if [[ -n "$rev" ]]; then
-            snapcraft release andbible "$rev" stable
-            echo "Snap published: stable revision $rev (promoted from beta, version $version)"
-          else
-            out=$(snapcraft upload --release="$channel" "$file" 2>&1) || { echo "$out" >&2; exit 1; }
-            echo "$out"
-            rev=$(grep -oE 'Revision [0-9]+' <<< "$out" | head -n 1 | grep -oE '[0-9]+' || true)
-            echo "Snap published: $channel revision ${rev:-unknown} (version $version)"
-          fi
+          out=$(snapcraft upload --release="$channel" "$file" 2>&1) || { echo "$out" >&2; exit 1; }
+          echo "$out"
+          rev=$(grep -oE 'Revision [0-9]+' <<< "$out" | head -n 1 | grep -oE '[0-9]+' || true)
+          echo "Snap published: $channel revision ${rev:-unknown}"
           echo "Snap published: $channel revision ${rev:-unknown}" >> "$GITHUB_STEP_SUMMARY"
 
   release-assets:
