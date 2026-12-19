@@ -25,15 +25,17 @@ A powerful, yet easy to use, offline Bible study application.
 
 ## 📥 Get AndBible
 
-> **AndBible 6.0 is in public beta**, the first version for Android, iPhone, iPad, Mac, Windows and Linux.
+> **AndBible 6.0 is released**: one app for Android, iPhone, iPad, Mac, Windows and Linux.
 > See [what is new](https://andbible.org/docs/releases/release_6_0/) and the
-> [beta announcement](https://andbible.org/2026/11/07/andbible-6-0-public-beta/).
+> [release announcement](https://andbible.org/2026/12/19/andbible-6-0-one-app-for-all-your-devices/).
 
-- **Android:** the badges above (Google Play, F-Droid, Accrescent, Obtainium, Amazon Appstore) have the stable version. To try 6.0, join the [beta programme on Google Play](https://play.google.com/apps/testing/net.bible.android.activity) or download the APK from the newest *Beta release* on the [releases page](https://github.com/AndBible/and-bible/releases).
-- **iPhone and iPad:** [App Store](https://apps.apple.com/us/app/andbible-bible-study/id6774904527) has the stable version. To try 6.0, install Apple's TestFlight app and join the [TestFlight public beta](https://testflight.apple.com/join/sB7guYsk).
-- **Mac:** there is no separate macOS build. Apple Silicon Macs run the iPad app from the [App Store](https://apps.apple.com/us/app/andbible-bible-study/id6774904527), and the 6.0 beta through the same [TestFlight beta](https://testflight.apple.com/join/sB7guYsk); Intel Macs are not supported.
-- **Windows (beta):** [Microsoft Store](https://apps.microsoft.com/detail/9MZ52K1LQRBZ) (recommended; it updates itself), or the MSI installer from the newest *Beta release* on the [releases page](https://github.com/AndBible/and-bible/releases).
-- **Linux (beta):** `.deb` package and AppImage from the newest *Beta release* on the [releases page](https://github.com/AndBible/and-bible/releases).
+- **Android:** the badges above (Google Play, F-Droid, Accrescent, Obtainium, Amazon Appstore), or the APK from the [latest release](https://github.com/AndBible/and-bible/releases/latest).
+- **iPhone and iPad:** [App Store](https://apps.apple.com/us/app/andbible-bible-study/id6774904527).
+- **Mac:** there is no separate macOS build. Apple Silicon Macs run the iPad app from the [App Store](https://apps.apple.com/us/app/andbible-bible-study/id6774904527); Intel Macs are not supported.
+- **Windows:** [Microsoft Store](https://apps.microsoft.com/detail/9MZ52K1LQRBZ) (recommended; it updates itself), or the MSI installer from the [latest release](https://github.com/AndBible/and-bible/releases/latest).
+- **Linux:** `.deb` package and AppImage from the [latest release](https://github.com/AndBible/and-bible/releases/latest).
+
+Want to try new features before they are released? Join the [beta programme on Google Play](https://play.google.com/apps/testing/net.bible.android.activity) or the [TestFlight public beta](https://testflight.apple.com/join/sB7guYsk), or download a *Beta release* from the [releases page](https://github.com/AndBible/and-bible/releases).
 
 ## 🎬 Promo Video
 
@@ -53,9 +55,13 @@ Current Developers:
 
 - [Tuomas Airaksinen](https://github.com/tuomas2) project lead, developer
 - [Timmy Braun](https://github.com/timbze), developer
+- [primetheus](https://github.com/primetheus), developer
+- [Ben Vahedy](https://github.com/bvahedy), QA, testing & reporting bugs
+
+Past Developers:
+
 - [Jan-Jaap Korpershoek](https://github.com/JJK96), developer
 - [Matt Schlosser](https://github.com/mattschlosser), developer
-- [Ben Vahedy](https://github.com/bvahedy), QA, testing & reporting bugs
 - [Andrew Rogers](https://github.com/agrogers), UX/UI design, project management, email support
 
 ## 💬 Translators
