@@ -59,26 +59,35 @@ AndBible for Windows is in the Microsoft Store as **AndBible: Bible Study** (Sto
 
 | Tag | Store target | Committed? |
 | --- | --- | --- |
+| `beta-*`, `WINDOWS_STORE_BETA_TARGET=none` or unset (the default) | none: the job skips with a log line and is green | no submission |
 | `beta-*`, `WINDOWS_STORE_BETA_TARGET=public` | the public (main) submission, for everyone | yes: goes live after certification, no click |
-| `beta-*`, `WINDOWS_STORE_BETA_TARGET=flight` or unset | package flight "Beta" (a known user group) | yes: goes live for the group after certification, no click |
-| `production-*` | production submission for everyone | **no**: the job leaves a draft; review and publish it in Partner Center |
+| `beta-*`, `WINDOWS_STORE_BETA_TARGET=flight` | package flight "Beta" (a known user group) | yes: goes live for the group after certification, no click |
+| `production-*` | production submission for everyone | yes: goes live after certification, no click (since 6.0 is in production, 2026-12-19; before that it was an uncommitted draft) |
 | `test-*`, pull requests, manual runs | none | no Store job |
 
-**Beta target.** `WINDOWS_STORE_BETA_TARGET` (`public` or `flight`) decides where a `beta-*` tag goes. Until Windows has enough users for a separate beta channel, it is `public`: every beta tag updates the public Store version (amendment 2026-11-29 of the deployment spec). Unset means `flight`, so a missing variable never publishes a beta to everyone; any other value fails the job. To switch to the flight later: create the known user group and the flight (below), set `WINDOWS_STORE_BETA_FLIGHT_ID`, then set `WINDOWS_STORE_BETA_TARGET=flight`; nothing else changes. A public beta is guarded like production: the job fails, and deletes nothing, when the main submission has a pending submission (for example one still in certification).
+**Beta target.** `WINDOWS_STORE_BETA_TARGET` (`public`, `flight` or `none`) decides where a `beta-*` tag goes. **Unset means `none`**, the safe default: 6.0 is in production (2026-12-19), so beta tags no longer touch the Store and only `production-*` tags are submitted. With `none` the job's first step logs `Skipping the Microsoft Store: ...`, every other step is skipped and the job is green; the beta tag still builds and attaches its release assets as before. Any other value fails the job. For a future development cycle: `public` makes every beta tag update the public Store version (the setting used from 2026-11-29 until 6.0), `flight` sends it to the Beta flight (create the known user group and the flight below, set `WINDOWS_STORE_BETA_FLIGHT_ID`, then set the variable); nothing else changes. A public beta is guarded like production: the job fails, and deletes nothing, when the main submission has a pending submission (for example one still in certification).
+
+Host command (the maintainer runs it, the container cannot write GitHub variables; the variable lives in the environment "And Bible Builds" as the Configuration table says, and `-e` selects it):
+
+```bash
+gh variable set WINDOWS_STORE_BETA_TARGET --body none -R AndBible/and-bible -e "And Bible Builds"   # or: gh variable delete WINDOWS_STORE_BETA_TARGET -R AndBible/and-bible -e "And Bible Builds"
+```
+
+If the variable was set at repository level instead, drop `-e "And Bible Builds"`. `gh variable list -R AndBible/and-bible [-e "And Bible Builds"]` shows where it is.
 
 **Beta flight group** (needed only for the `flight` target). In Partner Center: Customers -> known user groups -> "AndBible beta testers" (personal Microsoft account emails, up to 10,000; managed by hand), and the product's Package flights -> "Beta" targeting that group. A flight member receives whichever of the flight and production packages has the higher version; versionCodes only grow, so the newest tag wins.
 
-**The `windows-store` job** (`.github/workflows/desktop.yml`, after `windows`; pinned test: `WindowsStoreWorkflowTest`) runs in the environment "And Bible Builds" and only for `beta-*` and `production-*` tags:
+**The `windows-store` job** (`.github/workflows/desktop.yml`, after `windows`; pinned test: `WindowsStoreWorkflowTest`) runs in the environment "And Bible Builds" and only for `beta-*` and `production-*` tags (for a beta tag with target `none` or unset, only step 1 runs):
 
-1. checks that the variables exist (a missing one fails the job, it never skips) and that `WINDOWS_STORE_BETA_TARGET` is `public`, `flight` or unset;
+1. checks that the variables exist (a missing one fails the job, it never skips), that `WINDOWS_STORE_BETA_TARGET` is `public`, `flight`, `none` or unset, and decides whether to submit at all (a beta tag with `none` or unset: log line, output `submit=false`, all later steps skipped, job green);
 2. checks that the artifact holds exactly one MSIX whose manifest identity, publisher, `Sykerö Software`, and version `<versionMajorMinor>.<versionCode>.0` match `version.properties` at the tag, and that the tag kind matches `versionNameSuffix` (production empty; a beta tag accepts empty, because production reuses the beta's commit, or the old `-beta`);
 3. installs the Microsoft Store Developer CLI (`msstore`, pinned release `v0.4.4`, zip SHA-256 verified), configures it from the environment and then turns its telemetry off;
 4. refuses to continue if the target (the flight, or the main submission for `production-*` and a public beta) already has a pending submission (`msstore publish` would delete it), or if the product has no published submission yet;
 5. for `production-*` only, after the pending check: reads the submission (`msstore submission get`, parsed as JSON) and, when it is the last published one and an `applicationPackages` entry (not `PendingDelete`) has the MSIX version (a public beta already published this commit), skips the submission; the step `Already published by beta-<n>` then succeeds and prints `Production version already public (published by beta-<n>)`, which `scripts/github-release.sh` reports as `Store: production version already public (...)`. With the `flight` target nothing is public yet, so production submits as usual; if Partner Center refuses the duplicate version, use "move flight package to production" by hand in Partner Center; Any error or missing field means no skip: the job submits as usual;
-6. `beta-*` to the flight: `msstore publish <msix> --appId 9MZ52K1LQRBZ --flightId <flight>`; `beta-*` public: `msstore publish <msix> --appId 9MZ52K1LQRBZ` (committed); `production-*`: `msstore publish <msix> --appId 9MZ52K1LQRBZ --noCommit`. The new submission is created from the last published one (listing, screenshots, notes);
+6. `beta-*` to the flight: `msstore publish <msix> --appId 9MZ52K1LQRBZ --flightId <flight>`; `beta-*` public: `msstore publish <msix> --appId 9MZ52K1LQRBZ` (committed); `production-*`: `msstore publish <msix> --appId 9MZ52K1LQRBZ` (committed, straight to certification). The new submission is created from the last published one (listing, screenshots, notes);
 7. removes the CLI's credentials and caches (`always()`).
 
-The job is independent of `windows-sign` and `release-assets`: a Store failure never fails or delays the GitHub release. `scripts/github-release.sh` approves the environment deployment (normally one approval covers `windows-sign` and `windows-store`, which wait at the same moment; if `windows-store` stays waiting, approve it in the run's page) and prints the outcome after the signing wait: `Store: public beta submitted and committed (...)` or `Store: Beta flight submitted (...)` (the script reads `WINDOWS_STORE_BETA_TARGET` from the environment; unset means flight, an unreadable variable gives a neutral line naming both targets), `Store: production submission created, not committed; review and publish it in Partner Center: <link>`, or a warning with the run URL. It never changes the script's exit status.
+The job is independent of `windows-sign` and `release-assets`: a Store failure never fails or delays the GitHub release. `scripts/github-release.sh` approves the environment deployment (normally one approval covers `windows-sign` and `windows-store`, which wait at the same moment; if `windows-store` stays waiting, approve it in the run's page) and prints the outcome after the signing wait: `Store: beta not submitted (...)` (target `none` or unset), `Store: public beta submitted and committed (...)` or `Store: Beta flight submitted (...)` (the script reads `WINDOWS_STORE_BETA_TARGET` from the environment; unset means none; an unreadable variable, which `gh` also reports for a variable that is not set, gives a neutral line naming all three targets), `Store: production submission committed (...; status in Partner Center: <link>)`, or a warning with the run URL. It never changes the script's exit status.
 
 **Configuration** in the environment "And Bible Builds" (Settings -> Environments):
 
@@ -88,7 +97,7 @@ The job is independent of `windows-sign` and `release-assets`: a Store failure n
 | `WINDOWS_STORE_TENANT_ID` | variable | `cc795d1c-82ad-41c1-8615-b4d25bd42ec8` |
 | `WINDOWS_STORE_SELLER_ID` | variable | `97407410` |
 | `WINDOWS_STORE_CLIENT_ID` | variable | `320c931d-1f6f-4283-9fa3-aafb28f950da` |
-| `WINDOWS_STORE_BETA_TARGET` | variable | `public` or `flight` (unset = `flight`); where `beta-*` tags go |
+| `WINDOWS_STORE_BETA_TARGET` | variable | `public`, `flight` or `none` (unset = `none`); where `beta-*` tags go |
 | `WINDOWS_STORE_BETA_FLIGHT_ID` | variable | the Beta flight's ID (Partner Center, package flight page); needed for `beta-*` only while the target is `flight` |
 
 The product ID `9MZ52K1LQRBZ` is a constant of the workflow. Only the submit step receives the secret.
@@ -100,7 +109,7 @@ The product ID `9MZ52K1LQRBZ` is a constant of the workflow. Only the submit ste
 **Failures and what to do.**
 
 - *Version already uploaded* (the Store refuses a package version it already has): bump the version (`make bump-version`) and release again; a failed submission after the upload is retried with a new version, not the same tag.
-- *Pending production or public submission* (the job fails naming it; for a public beta, typically the previous one still in certification: wait, then re-run): publish or delete the draft in Partner Center, then re-run the job (Actions -> Desktop -> the tag's run -> Re-run failed jobs). The job never deletes a submission.
+- *Pending production or public submission* (the job fails naming it; typically the previous one still in certification: wait, then re-run; or a draft made by hand): publish or delete the draft in Partner Center, then re-run the job (Actions -> Desktop -> the tag's run -> Re-run failed jobs). The job never deletes a submission.
 - *Pending Beta flight submission*: wait for its certification, or delete it in Partner Center, then re-run the job.
 - *Certification pending or failed*: the job only reports that the submission was accepted for certification; read the result in Partner Center.
 - *Missing variable or secret*: add it to the environment and re-run the job.

@@ -36,8 +36,8 @@ Folder import layout: put `listing.csv` and the five PNGs side by side in one fo
 that folder (Store listings -> Import listings -> Import folder). The CSV paths are then file
 names relative to that folder. Captions are intentionally empty.
 
-The release flow after the first publication (CI submits beta tags to the public submission or the Beta flight, as
-`WINDOWS_STORE_BETA_TARGET` says, and production tags as an uncommitted submission) is described in `docs/desktop-release.md`, section "Microsoft Store".
+The release flow after the first publication (CI submits production tags, committed, to certification; beta tags go to the public submission or the Beta flight only
+when `WINDOWS_STORE_BETA_TARGET` says so, and are not submitted by default) is described in `docs/desktop-release.md`, section "Microsoft Store".
 
 The first submission (beta-1287) was made and is in certification; see
 `docs/superpowers/plans/2026-11-28-windows-store-deployment.md` and the status note next to it. Translations remain future work.

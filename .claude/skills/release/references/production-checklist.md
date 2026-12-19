@@ -50,8 +50,8 @@ or spec that owns the work.
 
 Rows already done or owned elsewhere (no checkbox here): R1-R4 are the pipeline commands and this skill (`release-promote`,
 `release-publish`, `release-status`, `release-texts`, the host script changes); R5 and R6 are Flathub (below); R7 is the
-screenshots (#4021, verify with the #4021 validator); R17 is the Windows Store (`production-*` makes an uncommitted draft,
-published by the maintainer in Partner Center); R18 (sync, #3985) is done and should be closed.
+screenshots (#4021, verify with the #4021 validator); R17 is the Windows Store (`production-*` is submitted and committed by CI;
+no Partner Center step); R18 (sync, #3985) is done and should be closed.
 
 ## Flathub (R5, R6)
 
@@ -80,7 +80,7 @@ Used once, for 6.0. The maintainer's clicks are marked M; the rest is the skill'
    live the same day.
 5. **Same day (M, host):** `make github-release COMMIT=<sha>` (tags `production-N` on the same commit as `beta-N`;
    pushes the F-Droid tag; prints the Windows Store and Flathub lines).
-6. **Same day (M):** publish the Windows Store draft in Partner Center (the script prints the link).
+6. **Same day:** the Windows Store submission is committed by CI after step 5; check its certification in Partner Center (the script prints the link). No click.
 7. **Same day (M):** merge the Flathub pull request when it is not auto-merged (the script prints its URL).
 8. **Following days (M, fdroiddata):** F-Droid builds from the `v<versionName>-fdroid` tag.
 9. **After the launch (M):** managed publishing off (R12b). Close #3985 if it is still open (R18), and update the status

@@ -174,18 +174,19 @@ report_store_result() (
                     if [[ "$kind" == production && -n "$published_by" ]]; then
                         echo "Store: production version already public (published by $published_by)"
                     elif [[ "$kind" == beta ]]; then
-                        # Unset means flight, as in the workflow; an unreadable variable keeps the neutral line.
+                        # Unset means none, as in the workflow; an unreadable variable (gh also fails for a variable that is not set) keeps the neutral line.
                         if target=$(gh variable get WINDOWS_STORE_BETA_TARGET --env "And Bible Builds" 2>/dev/null); then
-                            case "${target:-flight}" in
+                            case "${target:-none}" in
+                                none) echo "Store: beta not submitted (WINDOWS_STORE_BETA_TARGET is none or unset; only production tags go to the Store)" ;;
                                 public) echo "Store: public beta submitted and committed (live for everyone after certification; no further step)" ;;
                                 flight) echo "Store: Beta flight submitted (it goes live after certification; no further step)" ;;
                                 *) echo "Store: beta submitted and committed (WINDOWS_STORE_BETA_TARGET is '$target'; goes live after certification, no further step)" ;;
                             esac
                         else
-                            echo "Store: beta submitted and committed to the target WINDOWS_STORE_BETA_TARGET names (public: live for everyone, flight: the Beta flight; goes live after certification, no further step)"
+                            echo "Store: beta target WINDOWS_STORE_BETA_TARGET could not be read (none or unset: nothing was submitted; public: submitted and committed, live for everyone after certification; flight: the Beta flight submitted)"
                         fi
                     else
-                        echo "Store: production submission created, not committed; review and publish it in Partner Center: $partner_center"
+                        echo "Store: production submission committed (live for everyone after certification; no further step; status in Partner Center: $partner_center)"
                     fi
                     return 0 ;;
                 completed*)
