@@ -728,6 +728,56 @@ class ApplyTest(unittest.TestCase):
         self.apply(store, mode="commit-draft", submission_id="200")
         self.assertEqual(1, sum(1 for _, p, _ in store.calls if p.endswith("/commit")))
 
+    def _pending_with_cased_keys(self):
+        """A pending submission as Partner Center leaves it after 'Add language': other key casing, empty listings."""
+        store = FakeStore(pending="300")
+        sub = published_submission()
+        sub["id"] = "300"
+        sub["fileUploadUrl"] = "https://blob.example/up?sig=SIG"
+        sub["listings"]["fi-FI"] = {"baseListing": {"description": "", "images": []}, "platformOverrides": {}}
+        store.submissions["300"] = sub
+        return store
+
+    def test_fill_draft_refuses_an_id_that_is_not_the_pending_submission(self):
+        store = self._pending_with_cased_keys()
+        for sid in ("301", ""):
+            with self.assertRaises(msl.Refused):
+                self.apply(store, mode="fill-draft", submission_id=sid)
+        with self.assertRaises(msl.Refused):
+            self.apply(FakeStore(), mode="fill-draft", submission_id="300")
+        self.assertFalse(any(m in ("PUT", "POST", "DELETE") and "/applications/" in p for m, p, _ in store.calls))
+
+    def test_fill_draft_writes_into_existing_keys_uploads_and_never_commits_or_deletes(self):
+        store = self._pending_with_cased_keys()
+        result = self.apply(store, mode="fill-draft", submission_id="300")
+        self.assertEqual("300", result["submissionId"])
+        listings = store.submissions["300"]["listings"]
+        self.assertEqual("uusi", listings["fi-FI"]["baseListing"]["description"])
+        self.assertNotIn("fi-fi", listings)
+        self.assertEqual("new english", listings["en"]["baseListing"]["description"])
+        self.assertEqual((self.out / "images.zip").read_bytes(), store.blob)
+        self.assertFalse(any(p.endswith("/commit") or m == "DELETE" or p.endswith("/submissions")
+                             for m, p, _ in store.calls))
+        self.assertIn("Reload Partner Center", self.log.getvalue())
+
+    def test_fill_draft_without_upload_url_fails_clearly_and_leaves_the_submission(self):
+        store = self._pending_with_cased_keys()
+        del store.submissions["300"]["fileUploadUrl"]
+        with self.assertRaises(msl.ApiError) as ctx:
+            self.apply(store, mode="fill-draft", submission_id="300")
+        self.assertIn("fileUploadUrl", str(ctx.exception))
+        self.assertIn("300", store.submissions)
+        self.assertFalse(any(m == "DELETE" for m, _, _ in store.calls))
+
+    def test_fill_draft_failure_never_deletes(self):
+        store = self._pending_with_cased_keys()
+        store.fail_put = True
+        with self.assertRaises(msl.ApiError):
+            self.apply(store, mode="fill-draft", submission_id="300")
+        self.assertIn("300", store.submissions)
+        self.assertFalse(any(m == "DELETE" for m, _, _ in store.calls))
+        self.assertIn("left as it is", self.log.getvalue())
+
     def test_upload_url_is_masked_before_any_other_output(self):
         self.apply(FakeStore())
         first = self.log.getvalue().splitlines()[0]

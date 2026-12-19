@@ -16,12 +16,14 @@ Two steps, run by .github/workflows/ms-store-listing.yml:
           images.zip and then, by --mode:
             draft         leaves the submission uncommitted (review it in Partner Center, do not edit it there);
             submit        commits it to certification and waits until the Store accepted it (PreProcessing);
+            fill-draft    writes the listing into the EXISTING pending submission named by --submission-id (for
+                          example after languages were added to it in Partner Center), never commits or deletes it;
             commit-draft  commits an earlier draft, named by --submission-id, after checking it is the product's
                           pending submission and that its listings match listing.json (built from the same repo
                           state and languages as the draft run): a submission someone else made or edited differs
                           and is refused.
 
-            ms_store_listing.py apply --mode draft|submit|commit-draft [--submission-id ID] [--out DIR]
+            ms_store_listing.py apply --mode draft|submit|commit-draft|fill-draft [--submission-id ID] [--out DIR]
 
 API reference: learn.microsoft.com/windows/uwp/monetize/create-and-manage-submissions-using-windows-store-services.
 Design: docs/superpowers/specs/2026-12-19-ms-store-listing-api-design.md (private submodule).
@@ -529,6 +531,41 @@ def _wait_for_commit(api, sid, log, sleep, timeout=30 * 60, interval=30):
         waited += interval
 
 
+def _fill_draft(api, app, out, submission_id, log, block_size):
+    """Write the listing into the product's existing pending submission. It is not ours to delete and never committed:
+    a failure leaves it as it is."""
+    pending = (app.get("pendingApplicationSubmission") or {}).get("id")
+    if not submission_id:
+        raise Refused("mode fill-draft needs submission_id: the pending submission to fill")
+    if pending != submission_id:
+        raise Refused(f"Submission {submission_id} is not the product's pending submission "
+                      f"(pending: {pending or 'none'}); nothing written.")
+    payload = json.loads((out / "listing.json").read_text(encoding="utf-8"))
+    archive = (out / "images.zip").read_bytes()
+    try:
+        submission = api.get_submission(submission_id) or {}
+        upload_url = submission.get("fileUploadUrl")
+        if upload_url:
+            log(f"::add-mask::{upload_url}")
+        if not upload_url:
+            raise ApiError(f"submission {submission_id} has no fileUploadUrl for the images (Partner Center may have "
+                           f"closed it for uploads)")
+        # Existing keys keep their casing: merge_listings matches case-insensitively and writes into them.
+        merged = merge_listings(submission, payload)
+        merged["friendlyName"] = f"{FRIENDLY_PREFIX} {time.strftime('%Y-%m-%d %H:%M', time.gmtime())}"
+        api.update_submission(submission_id, merged)
+        api.upload(upload_url, archive, block_size=block_size)
+        log(f"Uploaded images.zip ({len(archive) // 1024} KiB)")
+        _verify(api.get_submission(submission_id) or {}, payload, log)
+    except BaseException:
+        log(f"fill-draft failed; submission {submission_id} was left as it is (not committed, not deleted).")
+        raise
+    log(f"Filled submission {submission_id}; it is NOT committed. Reload Partner Center ({PARTNER_CENTER}) to see the "
+        f"listings. Press Submit there, or run:\n"
+        f"  gh workflow run ms-store-listing.yml -f mode=commit-draft -f submission_id={submission_id}")
+    return {"submissionId": submission_id, "status": "PendingCommit"}
+
+
 def apply_listing(api, out, mode, submission_id="", log=print, sleep=time.sleep, block_size=4 * 1024 * 1024):
     """Run one listing update; returns {"submissionId", "status"}. See the module docstring for the modes."""
     if not callable(log):
@@ -556,6 +593,8 @@ def apply_listing(api, out, mode, submission_id="", log=print, sleep=time.sleep,
         state = _wait_for_commit(api, submission_id, log, sleep)
         log(f"Committed draft {submission_id}: {state}. Certification follows; see {PARTNER_CENTER}")
         return {"submissionId": submission_id, "status": state}
+    if mode == "fill-draft":
+        return _fill_draft(api, app, out, submission_id, log, block_size)
     if mode not in ("draft", "submit"):
         raise ListingError(f"unknown mode {mode}")
 
@@ -666,7 +705,7 @@ def main(argv=None):
     b.add_argument("--dry-run", action="store_true", help="accepted for clarity; build never calls the Store")
     a = sub.add_parser("apply", help="update the Store listing (needs credentials)")
     a.add_argument("--out", default=None)
-    a.add_argument("--mode", required=True, choices=["draft", "submit", "commit-draft"])
+    a.add_argument("--mode", required=True, choices=["draft", "submit", "commit-draft", "fill-draft"])
     a.add_argument("--submission-id", default="")
     a.add_argument("--log-file", default=None,
                    help="also append the output here, without ::add-mask:: lines (the SAS URL must not reach the summary)")
