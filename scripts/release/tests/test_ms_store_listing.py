@@ -193,6 +193,26 @@ class BuildTest(unittest.TestCase):
         # pt (neutral) would be European Portuguese; a pt-br folder must never feed pt-PT.
         self.assertEqual("en", payload["languages"]["pt-pt"]["screenshotFolder"])
 
+    def test_folder_lookup_accepts_the_android_code_the_capture_script_writes(self):
+        cases = {"iw-IL": ("he-il", "iw"), "pt-BR": ("pt-br", "pt-rBR"), "sr": ("sr-cyrl-rs", "b+sr+RS"),
+                 "zh-CN": ("zh-cn", "zh-rCN"), "zh-TW": ("zh-tw", "zh-rTW")}
+        for play, (key, folder) in cases.items():
+            with self.subTest(play=play):
+                root = Path(tempfile.mkdtemp(dir=self.root))
+                fx = Fixture(root)
+                fx.shots(folder, ["01-x.png"])
+                payload, _, problems = msl.build_listing(root, [play])
+                self.assertEqual([], problems)
+                self.assertEqual(folder, payload["languages"][key]["screenshotFolder"])
+                self.assertFalse(payload["languages"][key]["screenshotFallback"])
+
+    def test_two_folders_for_one_language_are_an_error(self):
+        fx = Fixture(self.root)
+        fx.shots("he", ["01-x.png"])
+        fx.shots("iw", ["01-x.png"])
+        with self.assertRaisesRegex(msl.ListingError, "he, iw"):
+            self.build()
+
     def test_only_numbered_pngs_are_screenshots(self):
         fx = Fixture(self.root)
         folder = self.root / "store-screenshots/windows/en"
