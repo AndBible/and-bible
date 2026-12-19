@@ -97,6 +97,17 @@ test_bump_refuses_bad_step() {
 }
 
 # github-release: bump, then commits after the internal release.
+# F-Droid's metadata (fdroiddata net.bible.android.activity.yml) reads the versionCode with
+# `UpdateCheckData: version.properties|versionCode=(\d+)||^v([\d.]+)-fdroid$`. If the line changes shape, F-Droid
+# skips new tags silently (#4325: 6.0 stalled on 5.1.1117 when versionCode left AndroidManifest.xml).
+test_fdroid_update_check_reads_version_properties() {
+    local real="$REAL_REPO/version.properties"
+    [ "$(grep -cE '^versionCode=[0-9]+$' "$real")" = 1 ] || return "$(fail "real version.properties: no single versionCode=<digits> line")"
+    [ "$(grep -oE 'versionCode=[0-9]+' "$real" | wc -l)" = 1 ] || return "$(fail "F-Droid's regex matches more than once")"
+    setup; bump > /dev/null 2>&1 || return "$(fail "bump failed")"
+    [ "$(grep -oE 'versionCode=[0-9]+' "$R/version.properties")" = "versionCode=101" ] \
+        || return "$(fail "after bump: $(cat "$R/version.properties")")"
+}
 released_setup() {
     setup; bump > /dev/null 2>&1; commit_change fix.txt "Fix after bump"
     TESTED=$(cd "$R" && git rev-parse HEAD)
