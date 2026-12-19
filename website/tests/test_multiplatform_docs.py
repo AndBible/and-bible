@@ -109,3 +109,12 @@ def test_release_6_0_page(built_docs):
     assert links[0] == "release_6_0.md"
     nav = (paths.WEBSITE / "zensical.toml").read_text()
     assert nav.index("release_6_0.md") < nav.index("release_5_0.md")
+
+
+def test_linux_install_offers_the_snap_first(built_docs):
+    for name in ("getting_started", "desktop", "faq"):
+        html = _page(built_docs, name)
+        assert "https://snapcraft.io/andbible" in html, name
+    assert "sudo snap install andbible" in _page(built_docs, "getting_started")
+    desktop = _page(built_docs, "desktop")
+    assert "~/snap/andbible/common" in desktop and "snap connect andbible:removable-media" in desktop

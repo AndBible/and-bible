@@ -428,7 +428,8 @@ def test_getapp_offers_every_platform(content, tmp_path):
     stores = {s["name"]: s for s in strings(content, "en")["getapp"]["stores"]}
     assert "Mac" in stores["App Store"]["note"]
     release = "https://github.com/AndBible/and-bible/releases/latest"
-    assert stores["Linux"]["url"] == release
+    assert stores["Snap Store"]["url"] == "https://snapcraft.io/andbible"
+    assert "Linux" in stores["Snap Store"]["note"]
     assert stores["Microsoft Store"]["url"] == "https://apps.microsoft.com/detail/9MZ52K1LQRBZ"
     assert stores["Microsoft Store"]["note"] == "Windows"
     out = tmp_path / "out"
