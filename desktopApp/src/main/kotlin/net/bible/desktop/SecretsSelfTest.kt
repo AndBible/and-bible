@@ -20,9 +20,12 @@ import net.bible.sharedcore.platform.desktop.secrets.DesktopSecretStore
 import net.bible.sharedcore.platform.desktop.secrets.JavaKeyringBackend
 import net.bible.sharedcore.platform.desktop.secrets.KeyringBackend
 import java.io.File
+import net.bible.sharedcore.platform.desktop.DesktopPaths
+import net.bible.sharedui.desktop.update.currentDistribution
+import net.bible.sharedui.desktop.update.desktopSecretBackend
 
 /**
- * Developer self-test of the OS credential store: `--selftest-secrets <save|read|delete> [value]` as the first program
+ * Developer self-test of the credential store (the OS keyring, or the secrets file in a snap): `--selftest-secrets <save|read|delete> [value]` as the first program
  * argument, honoured only when system property `andbible.selftest` is `true` (the packaged app never sets it).
  * Talks to the raw backend (not the degrading store) so a failure is visible. Account `selftest`, service `AndBible`.
  */
@@ -54,7 +57,11 @@ object SecretsSelfTest {
     }
 
     /** Entry used by `main()`: prints to stdout and appends to the file named by `andbible.selftest.out`. */
-    fun runFromMain(args: Array<String>): Int? = run(args.toList(), System.getProperty("andbible.selftest") == "true") { line ->
+    fun runFromMain(args: Array<String>): Int? = run(
+        args.toList(), System.getProperty("andbible.selftest") == "true",
+        // The backend the app itself would use: the secrets file in a snap, the OS keyring elsewhere.
+        backend = { desktopSecretBackend(currentDistribution(), DesktopPaths.system())() },
+    ) { line ->
         println(line)
         System.getProperty("andbible.selftest.out")?.let { File(it).appendText(line + "\n") }
     }

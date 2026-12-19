@@ -61,7 +61,7 @@ class DesktopAppEnvironment(
     override val cacheDir: String get() = ensured(paths.cache)
     override val dbBackupPath: String get() = ensured(paths.data.resolve("backup"))
 
-    override fun databasePath(name: String): String = ensured(paths.data.resolve("databases")) + "/" + name
+    override fun databasePath(name: String): String = ensured(paths.databases) + "/" + name
 
     override fun deleteDatabase(name: String): Boolean {
         val path = Path.of(databasePath(name))
