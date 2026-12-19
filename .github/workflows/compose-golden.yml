@@ -58,6 +58,15 @@ jobs:
         key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*') }}
         restore-keys: ${{ runner.os }}-gradle-
 
+    # Robolectric downloads its android-all-instrumented jars at test time into ~/.m2 (outside the Gradle cache);
+    # without this cache every run fetches ~7 SDK jars from Maven Central, which answers HTTP 429 under load.
+    - name: Cache Robolectric SDK jars
+      uses: actions/cache@v4
+      with:
+        path: ~/.m2/repository/org/robolectric
+        key: ${{ runner.os }}-robolectric-${{ hashFiles('gradle/libs.versions.toml') }}
+        restore-keys: ${{ runner.os }}-robolectric-
+
     # Scope to the golden test package: the Roborazzi verify task runs the variant's whole unit-test
     # suite, which includes an unrelated pre-existing failure (EpubBackendStateTest, needs specific
     # SWORD modules). We deliberately skip the Sword download above, so scope the run to the golden
