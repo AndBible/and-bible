@@ -77,6 +77,19 @@ class FlathubWorkflowTest {
     }
 
     @Test
+    fun flatpakBuildJobsAreParkedToo() {
+        // Parked Flathub must not spend CI on the flatpak build (up to two hours) for every run and tag.
+        for (name in listOf("flatpak-sources", "flatpak")) {
+            assertEquals("vars.FLATHUB_ENABLED == 'true'", jobLine(job(name), "if"), name)
+        }
+        // Only flathub-update (itself gated) may depend on them: skipping them must not skip a release job.
+        val dependents = Regex("""(?m)^  ([a-z-]+):\n(?:(?!^  [a-z-]+:\n).*\n)*?    needs:\s*(.*)$""").findAll(workflow)
+            .filter { Regex("""\bflatpak(-sources)?\b""").containsMatchIn(it.groupValues[2]) }.map { it.groupValues[1] }.toSet()
+        assertEquals(setOf("flatpak", "flathub-update"), dependents)
+        assertFalse(job("release-assets").contains("flatpak"), "the GitHub release carries no flatpak bundle")
+    }
+
+    @Test
     fun releaseScriptSkipsFlathubUnlessEnabled() {
         val script = File("../scripts/github-release.sh").readText()
         assertTrue(script.contains("variable get FLATHUB_ENABLED"), "reads the repository variable")
