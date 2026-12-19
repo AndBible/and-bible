@@ -32,7 +32,7 @@ stable or production release (or the request does not say which), ask before bum
 | Internal only ("tee release", "julkaise internal") | `make bump-version` if the version is new; `make release-internal`. Host `make github-release-test` or `github-release-beta` only when they say so. |
 | Stable-cycle beta ("nosta betaan", "julkaise beta") | `make bump-version` (with `SUFFIX=` only when the cycle switches back from `-beta`; the bump keeps the current suffix otherwise) -> store texts (below; **fix the changelog first**: platform-neutral, 500 characters, no "iPhone"/"Android"; `release-promote` refuses a changelog that breaks either store's rules) -> `make release-internal` -> maintainer tests -> host `make github-release-beta COMMIT=<sha>` -> `make release-promote TO=beta` (before it: fix the changelog if the preflight lists it). |
 | Production ("julkaise tuotantoon", "promote") | `make release-promote TO=production` (the build is on the beta track). Its store texts were committed before the beta; rerun `make release-texts` (and the texts step) only if HEAD changed since. After both stores approve, host `make github-release COMMIT=<sha>`. |
-| First 6.0 launch (both stores at once) | Checklist first (`references/production-checklist.md`). `make release-promote TO=production HOLD=1` -> both reviews approved -> `make release-publish`: it asks whether Play Console shows the release approved and ready; after the confirmation it releases iOS and prints "click Publish in Play Console now" -> the maintainer clicks Publish within minutes -> host `make github-release COMMIT=<sha>`, Windows Store draft, Flathub merge. Managed publishing off afterwards. |
+| First 6.0 launch (both stores at once) | Checklist first (`references/production-checklist.md`). `make release-promote TO=production HOLD=1` -> both reviews approved -> `make release-publish`: it asks whether Play Console shows the release approved and ready; after the confirmation it releases iOS and prints "click Publish in Play Console now" -> the maintainer clicks Publish within minutes -> host `make github-release COMMIT=<sha>` (the Windows Store submission is committed by CI), Flathub merge. Managed publishing off afterwards. |
 | Straight to production (urgent fix, skip beta) | Store texts (below) first. The maintainer confirms the exception explicitly, then `make release-promote TO=production FROM=internal`. After approval, host `make github-release COMMIT=<sha>`. Never without that confirmation. |
 | Development cycle (preparing 6.1) | `make bump-version SUFFIX=-beta`, with `STEP=100` at the start of the beta series so stable patches fit below it. Steps: store texts -> `make release-internal` -> host `make github-release-beta` -> `make release-promote TO=beta`. Never `TO=production` (refused). |
 | Hotfix during a development beta (6.0.x while 6.1 beta runs) | Fix on the stable line; `make bump-version` in its versionCode gap (empty suffix); store texts -> `make release-internal` -> `make release-promote TO=production FROM=internal` after the maintainer's explicit confirmation -> after approval, host `make github-release COMMIT=<sha>`. The beta channels stay with the development line. |
@@ -105,8 +105,8 @@ Give the maintainer these after each step, as the summary prints them:
   is the maintainer's, from the host, after they tested). The host script also submits the Windows Store package and
   starts the Flathub job for the tag.
 - After `release-promote TO=production` once both stores approved (or after the `release-publish` Publish click):
-  `make github-release COMMIT=<sha>` (same commit as `beta-N`; it also pushes the F-Droid tag). Then the Windows Store
-  draft is published in Partner Center, and the Flathub pull request is merged if it did not auto-merge.
+  `make github-release COMMIT=<sha>` (same commit as `beta-N`; it also pushes the F-Droid tag). The Windows Store
+  submission is made and committed by CI (no Partner Center step), and the Flathub pull request is merged if it did not auto-merge.
 - After any store run: `jailbee unmount release-secrets <container>`, and `jailbee net egress rm <host> <container>` for
   the three Play hosts and `api.appstoreconnect.apple.com` (one line per host, as `docs/release-secrets.md` lists).
 
@@ -131,9 +131,8 @@ Every release goes through the internal tracks first; GitHub comes only after th
    exactly the tested commit (`beta-N` / `production-N` / `test-N`, version and changelog read at that commit, so later
    commits change nothing), pushes the branch and the tag, approves the CI deployments and waits for the SignPath
    signing. The Desktop run's `windows-store` job also submits the MSIX to the Microsoft Store: a `beta-N` tag goes, as the
-   variable `WINDOWS_STORE_BETA_TARGET` says, to the public submission (`public`, set on 2026-11-29) or the Beta flight
-   (`flight`, also when unset; switching: `docs/desktop-release.md`, "Microsoft Store") and is committed; a `production-N` tag becomes an **uncommitted** production submission, which the
-   maintainer reviews and publishes in Partner Center (the script prints the link and a `Store:` line; details:
+   variable `WINDOWS_STORE_BETA_TARGET` says, to the public submission (`public`), the Beta flight
+   (`flight`) or nowhere (`none`, also when unset: the default since 6.0 is in production; switching: `docs/desktop-release.md`, "Microsoft Store"); a `production-N` tag is submitted and **committed** straight to certification (the script prints a `Store:` line; details:
    `docs/desktop-release.md`, "Microsoft Store"). It refuses a commit that is not an ancestor of HEAD, a suffix that does not fit the kind, a missing
    changelog and a tag that already exists. Never run it from a container (it pushes).
 
