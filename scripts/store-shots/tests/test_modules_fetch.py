@@ -176,3 +176,15 @@ def test_real_partial_bible_languages_install_nasb():
         pytest.skip("store-screenshots submodule not checked out")
     for lang in ("et", "in", "ms", "sk"):
         assert ("NASB", "Lockman (CrossWire)") in modules_for(my, lang), lang
+
+
+def test_modules_for_english_books_errors(tmp_path):
+    y = tmp_path / "modules.yaml"
+    y.write_text("en:\n  - {initials: KJV, repo: CrossWire}\n"
+                 "et:\n  english_books: [Jer]\n  slots: {NASB: Est}\n  modules:\n  - {initials: Est, repo: CrossWire}\n")
+    with pytest.raises(Exception, match="content.yaml"):
+        modules_for(y, "et")
+    (tmp_path / "et").mkdir()
+    (tmp_path / "et/content.yaml").write_text("workspaces:\n- name: W\n  windows:\n  - {document: NASB, key: Jer.9.23}\n")
+    with pytest.raises(Exception, match="NASB"):
+        modules_for(y, "et")

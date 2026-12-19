@@ -44,10 +44,15 @@ def modules_for(path: Path, lang: str) -> list[tuple[str, str]]:
     entry = language_entry(table, lang if lang in table else "en")
     modules = list(entry["modules"])
     if entry["english_books"]:   # partial Bible: its english_books windows keep the English module (NASB)
-        content = yaml.safe_load((Path(path).parent / lang / "content.yaml").read_text())
+        content_path = Path(path).parent / lang / "content.yaml"
+        if not content_path.exists():
+            raise ShotError(lang, f"english_books needs {content_path}")
+        wanted = english_documents(yaml.safe_load(content_path.read_text()), entry)
+        english = dict(language_entry(table, "en")["modules"])
+        if missing := wanted - set(english):
+            raise ShotError(lang, f"english_books windows use {sorted(missing)}, not in the en module list")
         have = {initials for initials, _ in modules}
-        modules += [m for m in language_entry(table, "en")["modules"]
-                    if m[0] in english_documents(content, entry) and m[0] not in have]
+        modules += [(m, english[m]) for m in sorted(wanted - have)]
     return modules
 
 
