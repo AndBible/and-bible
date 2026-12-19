@@ -227,7 +227,7 @@ def test_other_stores_each_link_to_their_own_page(content, tmp_path):
 def test_every_store_button_shows_its_platform_logo(content, tmp_path):
     out = tmp_path / "out"
     build(content, out, data=tmp_path / "data", docs=False)
-    buttons = re.findall(r'<a class="store"[^>]*>(.*?)</a>', (out / "index.html").read_text(), re.S)
+    buttons = re.findall(r'<a class="store(?: store--wide)?"[^>]*>(.*?)</a>', (out / "index.html").read_text(), re.S)
     assert buttons and len(buttons) == len(strings(content, "en")["getapp"]["stores"])
     for button in buttons:
         assert re.search(r'<svg class="os-icon"[^>]*><path d="[^"]+"/></svg>', button), button
@@ -500,3 +500,13 @@ def test_store_appshots_follow_the_manifest_order_and_crop_the_app(tmp_path):
     with pytest.raises(FileNotFoundError):
         appshots.build_store(source, tmp_path / "out", manifest)
     assert len(list((tmp_path / "out").glob("*.webp"))) == len(appshots.STORE_SHOTS)  # nothing deleted on failure
+
+
+def test_the_github_button_is_the_one_wide_store_button(content, tmp_path):
+    """Its note lists every release asset: it takes a full row (CSS `.store--wide`), the other buttons stay half-width."""
+    build(content, tmp_path / "out", data=tmp_path / "data", docs=False)
+    html = (tmp_path / "out" / "index.html").read_text()
+    wide = re.findall(r'<a class="store store--wide"[^>]*>.*?</a>', html, re.S)
+    assert len(wide) == 1 and "GitHub" in wide[0]
+    css = (Path(__file__).resolve().parents[1] / "assets" / "css" / "site.css").read_text()
+    assert re.search(r"\.store--wide \{[^}]*grid-column: 1 / -1", css)
