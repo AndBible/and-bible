@@ -171,7 +171,8 @@ def install_app(vm: Vm, msix: Path, work: Path) -> str:
     cur.write_bytes(blank_cursor())
     vm.run("scp-to", str(cur), "C:/abtest/blank.cur")
     vm.run("scp-to", str(Path(__file__).resolve().parents[1] / "windows" / "guest-setup.ps1"), "C:/abtest/guest-setup.ps1")
-    vm.ps(f"Remove-Item -Force -ErrorAction SilentlyContinue {SETUP_OK}, {SETUP_ERROR}")
+    # Not `Remove-Item -ErrorAction SilentlyContinue`: a missing file still leaves $? false and powershell exits 1.
+    vm.ps(f"foreach ($f in '{SETUP_OK}', '{SETUP_ERROR}') {{ if (Test-Path $f) {{ Remove-Item -Force $f }} }}")
     vm.run("gui-run", f"powershell -NoProfile -ExecutionPolicy Bypass -File C:\\abtest\\guest-setup.ps1 -Package"
            f" {GUEST_PACKAGE} -Cursor C:\\abtest\\blank.cur")
     wait_for_setup(vm)

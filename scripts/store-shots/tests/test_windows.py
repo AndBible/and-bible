@@ -257,7 +257,10 @@ def _install(monkeypatch, tmp_path, vm):
 def test_install_app_clears_markers_before_gui_run_and_succeeds(monkeypatch, tmp_path):
     vm = FakeVm(["", "ok"], _magenta())
     assert _install(monkeypatch, tmp_path, vm) == "PFN!AndBible"
-    kinds = [c for c in vm.calls if (c[0] == "ps" and "Remove-Item -Force -ErrorAction" in c[1] and "setup-error.txt" in c[1])
+    removes = [c[1] for c in vm.calls if c[0] == "ps" and "Remove-Item" in c[1] and "setup-ok.txt" in c[1]]
+    # a missing file with -ErrorAction SilentlyContinue still makes powershell exit 1 (seen in the VM)
+    assert removes and all("SilentlyContinue" not in r and "Test-Path" in r for r in removes)
+    kinds = [c for c in vm.calls if (c[0] == "ps" and "Remove-Item" in c[1] and "setup-error.txt" in c[1])
              or (c[0] == "run" and c[1][0] == "gui-run")]
     assert kinds[0][0] == "ps" and kinds[1][1][0] == "gui-run"   # markers removed, then the script started
 
