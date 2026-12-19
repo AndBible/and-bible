@@ -227,6 +227,7 @@ class FakeVm:
     """Records calls; `ps` answers by substring of the script."""
     def __init__(self, probe_answers, screen, pfn="PFN"):
         self.calls, self.probe_answers, self.screen, self.pfn = [], list(probe_answers), screen, pfn
+        self.shell_answers = ["1"]   # explorer.exe up (and past its start) unless a test says otherwise
 
     def ps(self, script, check=True, timeout=300):
         self.calls.append(("ps", script))
@@ -234,6 +235,8 @@ class FakeVm:
             return self.probe_answers.pop(0) if len(self.probe_answers) > 1 else self.probe_answers[0]
         if "PackageFamilyName" in script:
             return self.pfn
+        if "Get-Process explorer" in script:
+            return self.shell_answers.pop(0) if len(self.shell_answers) > 1 else self.shell_answers[0]
         if "Get-AppxPackage" in script:
             return "1.0.0.0"
         return ""
@@ -285,6 +288,32 @@ def test_install_app_waits_for_the_taskbar_to_hide(monkeypatch, tmp_path):
     screens = [_magenta(strip=48)] * 3 + [_magenta()]
     vm.shot = lambda: screens.pop(0) if len(screens) > 1 else screens[0]
     assert _install(monkeypatch, tmp_path, vm) == "PFN!AndBible"
+
+
+def _counting_shots(vm, screens):
+    shown = []
+
+    def shot():
+        shown.append(screens.pop(0) if len(screens) > 1 else screens[0])
+        return shown[-1]
+    vm.shot = shot
+    return shown
+
+
+def test_install_app_does_not_take_the_gap_of_the_explorer_restart(monkeypatch, tmp_path):
+    """af/hu/ru, the first language of each group: guest-setup.ps1 kills Explorer and the screen is all magenta until
+    the shell is back, with its taskbar. A capture started in that gap had the taskbar over it and Win+Up did not
+    maximise the window. The desktop counts only with Explorer running and the magenta screen stable."""
+    vm = FakeVm(["ok"], None)
+    shown = _counting_shots(vm, [_magenta(), _magenta(strip=48), _magenta(strip=48)] + [_magenta()] * 10)
+    assert _install(monkeypatch, tmp_path, vm) == "PFN!AndBible"
+    assert len(shown) >= 3 + 3   # past the taskbar, then three prepared screens in a row
+    vm = FakeVm(["ok"], None)
+    vm.shell_answers = ["0", "0", "0", "1"]   # the shell is not back yet, although the screen is magenta
+    shown = _counting_shots(vm, [_magenta()])
+    assert _install(monkeypatch, tmp_path, vm) == "PFN!AndBible"
+    probes = [c for c in vm.calls if c[0] == "ps" and "Get-Process explorer" in c[1]]
+    assert len(probes) >= 4 + 2
 
 
 def test_install_app_rejects_an_unprepared_desktop(monkeypatch, tmp_path):
