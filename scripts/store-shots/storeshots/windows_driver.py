@@ -43,6 +43,7 @@ SETUP_TIMEOUT = 180             # guest-setup.ps1 (fire-and-forget through gui-r
 SETUP_OK = "C:\\abtest\\setup-ok.txt"
 SETUP_ERROR = "C:\\abtest\\setup-error.txt"
 SCREEN = (1920, 1080)
+DESKTOP_CHECKS = 20             # magenta-desktop checks 3 s apart after the setup
 PARK = (960, 11)                # the pointer (invisible) rests on the title bar: nothing there reacts to hover
 
 
@@ -181,11 +182,13 @@ def install_app(vm: Vm, msix: Path, work: Path) -> str:
         pfn = vm.ps("(Get-AppxPackage -Name SykerSoftware.AndBibleBibleStudy | ? InstallLocation -eq"
                     f" '{GUEST_PACKAGE}' | ? Version -eq '{ident.version}').PackageFamilyName", check=False).strip()
         if pfn:
-            time.sleep(10)   # Explorer restart
-            if not desktop_prepared(vm.shot()):
-                raise ShotError("vm", "the desktop is not prepared (taskbar, icons or pointer visible with no app"
-                                      " running); guest-setup.ps1 did not take effect (C:\\abtest\\gui\\*.log)")
-            return f"{pfn}!AndBible"
+            # Explorer restarts with the taskbar shown and hides it later; a slow guest or a toast takes a while
+            for _ in range(DESKTOP_CHECKS):
+                time.sleep(3)
+                if desktop_prepared(vm.shot()):
+                    return f"{pfn}!AndBible"
+            raise ShotError("vm", "the desktop is not prepared (not a magenta screen with no app running: taskbar"
+                                  " or a window visible); guest-setup.ps1 did not take effect (C:\\abtest\\gui\\*.log)")
         time.sleep(3)
     raise ShotError("msix", "the package did not register (C:\\abtest\\gui\\*.log in the guest)")
 

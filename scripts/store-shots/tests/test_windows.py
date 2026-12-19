@@ -230,7 +230,7 @@ class FakeVm:
 
     def ps(self, script, check=True, timeout=300):
         self.calls.append(("ps", script))
-        if "setup-ok.txt" in script and "Test-Path" in script:
+        if "setup-ok.txt" in script and "elseif" in script:   # the marker probe, not the removal
             return self.probe_answers.pop(0) if len(self.probe_answers) > 1 else self.probe_answers[0]
         if "PackageFamilyName" in script:
             return self.pfn
@@ -278,6 +278,13 @@ def test_install_app_times_out_without_marker(monkeypatch, tmp_path):
     vm = FakeVm([""], _magenta())
     with pytest.raises(ShotError, match="no marker"):
         _install(monkeypatch, tmp_path, vm)
+
+
+def test_install_app_waits_for_the_taskbar_to_hide(monkeypatch, tmp_path):
+    vm = FakeVm(["ok"], None)
+    screens = [_magenta(strip=48)] * 3 + [_magenta()]
+    vm.shot = lambda: screens.pop(0) if len(screens) > 1 else screens[0]
+    assert _install(monkeypatch, tmp_path, vm) == "PFN!AndBible"
 
 
 def test_install_app_rejects_an_unprepared_desktop(monkeypatch, tmp_path):

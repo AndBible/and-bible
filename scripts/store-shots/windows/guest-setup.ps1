@@ -38,7 +38,7 @@ public static extern bool SetSysColors(int count, int[] elements, int[] colors);
     [void][AbShots.Native]::SystemParametersInfo(0x57, 0, $null, $update)   # SPI_SETCURSORS: reload from the registry
     [void][AbShots.Native]::SystemParametersInfo(0x14, 0, '', $update)      # SPI_SETDESKWALLPAPER: none
     [void][AbShots.Native]::SetSysColors(1, @(1), @(0xFF00FF))              # COLOR_DESKTOP, 0x00BBGGRR
-    Stop-Process -Name explorer -Force   # Winlogon restarts the shell, which reads the taskbar setting
+    Stop-Process -Name explorer -Force -ErrorAction SilentlyContinue   # (may be restarting already) Winlogon restarts the shell, which reads the taskbar setting
     Set-Content -Path $ok -Value 'setup done'   # the very last step
 } catch {
     Set-Content -Path $err -Value (($_ | Out-String) + $_.ScriptStackTrace)

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import http.client
 import os
+import tempfile
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -44,9 +45,12 @@ def modules_for(path: Path, lang: str) -> list[tuple[str, str]]:
 
 def _download(initials: str, url: str, dest: Path) -> None:
     """Downloads `url` to `dest` through a temp file of this process: several containers share one cache folder, so
-    a common `<name>.part` would be truncated or renamed under another's feet. A concurrent fetch that finished first
+    a common (or pid-named) `<name>.part` would be truncated or renamed under another's feet. A concurrent fetch that finished first
     is fine (its valid zip stays, ours is dropped); the final file is verified after the atomic replace."""
-    tmp = dest.with_name(f"{dest.name}.part.{os.getpid()}")
+    # mkstemp, not the pid: every container has its own pid namespace, so two containers can share a pid.
+    fd, name = tempfile.mkstemp(dir=dest.parent, prefix=f"{dest.name}.part.")
+    os.close(fd)
+    tmp = Path(name)
     try:
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "store-shots-fetch"}), timeout=300) as r:  # ebible.org refuses the default Python agent

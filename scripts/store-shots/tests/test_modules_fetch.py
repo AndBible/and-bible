@@ -93,14 +93,15 @@ def test_fetch_rejects_corrupt_download_and_http_errors(tmp_path, monkeypatch):
         modules_fetch.fetch("en", out, root)
 
 
-def test_fetch_uses_pid_specific_temp_name(tmp_path, monkeypatch):
-    import os
+def test_fetch_temp_name_is_unique_even_with_the_same_pid(tmp_path, monkeypatch):
+    # containers have their own pid namespaces: two fetches with one pid must still not share a temp file
     from storeshots import modules_fetch
     root = _setup_root(tmp_path)
     out = tmp_path / "cache"
     def fake(url, timeout):
         return _Resp(_zip_bytes())
     monkeypatch.setattr(modules_fetch.urllib.request, "urlopen", fake)
+    monkeypatch.setattr(modules_fetch.os, "getpid", lambda: 42)
 
     orig = modules_fetch.Path.write_bytes
     names = []
@@ -110,7 +111,10 @@ def test_fetch_uses_pid_specific_temp_name(tmp_path, monkeypatch):
         return orig(self, data)
     monkeypatch.setattr(modules_fetch.Path, "write_bytes", spy)
     modules_fetch.fetch("en", out, root)
-    assert names == [f"KJV.zip.part.{os.getpid()}"]
+    (out / "KJV.zip").unlink()
+    modules_fetch.fetch("en", out, root)
+    assert len(names) == 2 and names[0] != names[1]
+    assert all(n.startswith("KJV.zip.part.") for n in names)
     assert [p.name for p in out.glob("*")] == ["KJV.zip"]
 
 
