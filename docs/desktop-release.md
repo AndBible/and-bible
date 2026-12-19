@@ -271,7 +271,7 @@ The `andbible` snap (strict confinement, `packaging/snap/snapcraft.yaml`, writte
 1. Snapcraft (Ubuntu One) account, `snapcraft register andbible` (name dispute form if reserved).
 2. `snapcraft export-login --snaps=andbible --channels=beta,stable --acls=package_access,package_push,package_release -` and store the output as the environment secret `SNAPCRAFT_STORE_CREDENTIALS` in "And Bible Builds".
 3. Store listing in the snapcraft.io dashboard (summary, description, screenshots, links, category).
-4. Set the repository variable `SNAP_ENABLED=true`; the next `beta-*`/`production-*` tag publishes.
+4. Set the repository variable `SNAP_ENABLED=true`; the next `beta-*`/`production-*` tag publishes. It must be a repository variable (Settings > Secrets and variables > Actions > Repository variables, or `gh variable set SNAP_ENABLED -R AndBible/and-bible --body true` without `--env`): a job-level `if:` is evaluated before the job's environment is applied, so an environment variable of "And Bible Builds" is invisible there and the job is skipped (this happened with production-1295; its snap was uploaded by hand). A skipped job cannot be re-run on its own; upload such a tag's snap by hand with `snapcraft upload --release=<channel>`.
 
 **Credentials expire.** Exported credentials have an expiry (default one year; `export-login --expires` sets it). Expires: **<fill in the date when exported>**. Before that, run step 2 again and replace the secret; an expired credential shows as a failed `snap-publish` step ("macaroon expired" / unauthorized). No other part of the release is affected.
 
