@@ -185,14 +185,17 @@ img { max-width: 100%; height: auto; }
 .store:hover { border-color: var(--accent); }
 .getapp__hint { margin: 0; font-size: .85rem; color: var(--faint); }
 .getapp__hint a { color: var(--muted); }
-/* Phone: a complete phone shape (8px bezel all round) sitting inside the card's padding, so it never touches the
-   card's bottom edge. The screen is 230px tall on wide layouts (246px phone, border-box); the screens inside are taller than that and
-   scroll within it. Without the script the first screen stays; appshots.js stacks the screens, crossfades them
-   and slowly scrolls each one up (it measures the screen's height at run time). */
-.phone { position: relative; width: min(240px, 70%); height: 246px; margin: 0 auto; padding: 8px; align-self: center; box-sizing: border-box;
-  background: var(--bezel); border-radius: 26px; box-shadow: 0 0 0 1px var(--border); }
+/* Phone: only the top of a phone shows. The bezel is open at the bottom and fades out into the card surface
+   (`.phone::after`), and the card keeps its normal padding below it, so the phone never touches the card's edge.
+   The screen is 230px tall on wide layouts (238px phone, border-box); the screens inside are taller and scroll
+   within it. Without the script the first screen stays; appshots.js stacks the screens, crossfades them and
+   slowly scrolls each one up (it measures the screen's height at run time). */
+.phone { position: relative; width: min(240px, 70%); height: 238px; margin: 0 auto; padding: 8px 8px 0; align-self: center; box-sizing: border-box;
+  background: var(--bezel); border-radius: 26px 26px 0 0; box-shadow: 0 0 0 1px var(--border); }
+.phone::after { content: ""; position: absolute; left: -2px; right: -2px; bottom: -2px; height: 72px; pointer-events: none; z-index: 1;
+  background: linear-gradient(to bottom, transparent, var(--surface-2) 85%); }
 .phone__screen { position: relative; height: 100%; margin: 0; padding: 0; list-style: none; overflow: hidden;
-  background: var(--surface); border-radius: 18px; }
+  background: var(--surface); border-radius: 18px 18px 0 0; }
 .phone__shot { margin: 0; }
 .phone__shot img { display: block; width: 100%; height: auto; }
 .phone:not(.is-animated) .phone__shot:not(:first-child) { display: none; }
