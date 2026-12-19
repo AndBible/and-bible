@@ -188,7 +188,7 @@ img { max-width: 100%; height: auto; }
 /* Phone: a fixed bezel with the app screens inside. Only the top of the phone shows (the card clips it and a
    fade to the card surface softens the cut). Without the script the first screen stays; appshots.js stacks
    the screens, crossfades them and slowly scrolls each one up. */
-.phone { position: relative; width: min(240px, 70%); height: 222px; margin: 0 auto; padding: 8px 8px 0; align-self: center;
+.phone { position: relative; width: min(240px, 70%); height: 270px; margin: 0 auto; padding: 8px 8px 0; align-self: center;
   background: var(--bezel); border-radius: 26px 26px 0 0; box-shadow: 0 0 0 1px var(--border); }
 .phone__screen { position: relative; height: 100%; margin: 0; padding: 0; list-style: none; overflow: hidden;
   background: var(--surface); border-radius: 18px 18px 0 0; }
@@ -201,11 +201,14 @@ img { max-width: 100%; height: auto; }
   background: linear-gradient(to bottom, transparent, var(--surface-2)); }
 @media (max-width: 359px) { .phone, .getapp::after { display: none !important; } .getapp { padding-bottom: 20px; } }
 /* Mid widths, where the card wraps below the hero text: the stores stack in a column beside the phone instead
-   of a row above it, so the card is no taller than the phone. The fade covers only the phone's column. */
+   of a row above it, so the card is no taller than the stores column. The fade covers only the phone's column. */
 @media (min-width: 560px) and (max-width: 899px) {
-  .getapp { flex-direction: row; align-items: flex-end; gap: 20px; }
+  .getapp { flex-direction: row; align-items: stretch; gap: 20px; }
   .getapp__bar { flex: 1 1 0; grid-template-columns: minmax(0, 1fr); align-self: center; padding-bottom: 16px; }
-  .phone { flex: 0 0 auto; width: clamp(180px, 45%, 240px); margin: 0; }
+  /* The phone is as tall as the stores column beside it (stretched, not a fixed height). */
+  .phone { flex: 0 0 auto; width: clamp(180px, 45%, 240px); height: auto; min-height: 270px; margin: 0; align-self: stretch;
+    display: flex; flex-direction: column; }
+  .phone__screen { flex: 1 1 0; height: auto; }
   .getapp::after { left: auto; width: calc(clamp(180px, 45%, 240px) + 20px); }
 }
 
