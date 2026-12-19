@@ -6,15 +6,16 @@
 # Run by hand (docs/desktop-release.md, "Microsoft Store"):
 #   gh workflow run ms-store-listing.yml -f mode=draft [-f languages=fi-FI,de-DE]
 #   gh workflow run ms-store-listing.yml -f mode=commit-draft -f submission_id=<id the draft run printed> [-f languages=...same as the draft]
+#   gh workflow run ms-store-listing.yml -f mode=fill-draft -f submission_id=<pending submission id>
 #   gh workflow run ms-store-listing.yml -f mode=submit
 name: Microsoft Store listing
 on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "draft: leave the new submission uncommitted for review; submit: commit it to certification; commit-draft: commit an earlier draft (needs submission_id)"
+        description: "draft: leave the new submission uncommitted for review; submit: commit it to certification; commit-draft: commit an earlier draft (needs submission_id); fill-draft: write the listing into the existing pending submission (needs submission_id), uncommitted"
         type: choice
-        options: [draft, submit, commit-draft]
+        options: [draft, submit, commit-draft, fill-draft]
         default: draft
         required: true
       languages:
@@ -23,7 +24,7 @@ on:
         default: ""
         required: false
       submission_id:
-        description: "commit-draft only: the submission id the draft run printed"
+        description: "commit-draft/fill-draft: the submission id (draft run output, or the pending submission in Partner Center)"
         type: string
         default: ""
         required: false
@@ -103,8 +104,8 @@ jobs:
             echo "::error::Microsoft Store configuration is missing: variable(s)$missing of the environment 'And Bible Builds'. See docs/desktop-release.md, 'Microsoft Store'."
             exit 1
           fi
-          if [ "$MODE" = commit-draft ] && ! [[ "$SUBMISSION_ID" =~ ^[0-9]+$ ]]; then
-            echo "::error::mode commit-draft needs submission_id (digits): the id the draft run printed."
+          if { [ "$MODE" = commit-draft ] || [ "$MODE" = fill-draft ]; } && ! [[ "$SUBMISSION_ID" =~ ^[0-9]+$ ]]; then
+            echo "::error::mode $MODE needs submission_id (digits): the id of the pending submission."
             exit 1
           fi
       - name: Update the Microsoft Store listing

@@ -159,7 +159,13 @@ secret; the seller ID and the `msstore` CLI are not needed) and calls the submis
 5. by `mode`: `draft` leaves the submission uncommitted and prints its id; `submit` commits it and waits until the Store
    accepts it for certification (PreProcessing); `commit-draft` commits the draft named by `submission_id`, after
    checking that it is the product's pending submission and that its listings (texts and screenshot counts) equal what
-   this repository builds.
+   this repository builds; `fill-draft` writes the listing into the product's *existing* pending submission named by
+`submission_id` (refused unless it is the pending one): it GETs it, merges the listing into the keys the submission
+already has (case-insensitive, no second key per language), uploads `images.zip` to the submission's own upload URL,
+PUTs and reads back. It never commits and never deletes (the submission is not ours; a failure leaves it as it is). Use
+it when languages were added by hand in Partner Center: listings the API writes for languages the last published
+submission lacks show there as "Removed" (opt-out). Reload Partner Center afterwards, then press Submit there or run
+`commit-draft`.
 
 A failure after step 2 and before the commit call deletes the submission this run created (also when the run is
 cancelled). Once the commit call was sent the submission is never deleted, even if the call failed: it may already be in
@@ -187,6 +193,7 @@ When to run it: after the listing texts or the Windows screenshots changed, and 
 gh workflow run ms-store-listing.yml -R AndBible/and-bible -f mode=draft                  # all languages, uncommitted
 gh workflow run ms-store-listing.yml -R AndBible/and-bible -f mode=draft -f languages=fi-FI,de-DE
 gh workflow run ms-store-listing.yml -R AndBible/and-bible -f mode=commit-draft -f submission_id=<id from the draft run>
+gh workflow run ms-store-listing.yml -R AndBible/and-bible -f mode=fill-draft -f submission_id=<pending id>   # fill an existing pending submission, uncommitted
 gh workflow run ms-store-listing.yml -R AndBible/and-bible -f mode=submit                 # straight to certification
 ```
 

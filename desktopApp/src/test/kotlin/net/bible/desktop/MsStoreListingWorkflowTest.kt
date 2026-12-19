@@ -73,7 +73,7 @@ class MsStoreListingWorkflowTest {
         for (trigger in listOf("push:", "pull_request", "schedule:", "workflow_run:", "release:")) {
             assertFalse(on.contains(trigger), "no $trigger trigger: $on")
         }
-        assertTrue(Regex("""(?s)mode:.*options: \[draft, submit, commit-draft]\s*\n\s*default: draft""").containsMatchIn(on),
+        assertTrue(Regex("""(?s)mode:.*options: \[draft, submit, commit-draft, fill-draft]\s*\n\s*default: draft""").containsMatchIn(on),
             "mode is a choice with draft as default: $on")
         assertTrue(workflow.contains("permissions: {contents: read}"))
     }
