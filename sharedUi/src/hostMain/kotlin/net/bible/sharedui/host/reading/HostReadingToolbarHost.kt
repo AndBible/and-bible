@@ -175,27 +175,26 @@ internal class HostReadingToolbarHost(
             return
         }
         val document = page.currentDocument
-        val chooserPage = keyChooserPageOf(page)
-        // Logged so a bug report shows whether the tap arrived and what it opened (#4324).
-        Log.i(KEY_CHOOSER_TAG, "Title tap: $chooserPage, ${document?.initials}")
         // Undispatched: the passage grid opens within the tap itself; only a list sheet suspends to resolve its keys.
         scope.launch(start = CoroutineStart.UNDISPATCHED) {
-            val opening = try {
-                resolveKeyChooserOpening(
+            try {
+                val chooserPage = keyChooserPageOf(page)
+                // Logged so a bug report shows whether the tap arrived and what it opened (#4324).
+                Log.i(KEY_CHOOSER_TAG, "Title tap: $chooserPage, ${document?.initials}")
+                val opening = resolveKeyChooserOpening(
                     page = chooserPage,
                     resolveKeys = { kind -> withContext(Dispatchers.Default) { keyChooserKeys(kind) } },
                     stillCurrent = { activePageManager.currentPage === page && page.currentDocument == document },
                 )
+                when (opening) {
+                    null -> Log.i(KEY_CHOOSER_TAG, "Title tap: not opened, the page changed while its keys were read")
+                    KeyChooserOpening.FullScreen -> navigator.startKeyChooser(page)
+                    is KeyChooserOpening.Sheet -> hostState.showKeyChooserSheet(opening.kind, opening.keys)
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 Log.e(KEY_CHOOSER_TAG, "Title tap: the key chooser could not be opened", e)
-                return@launch
-            }
-            when (opening) {
-                null -> Log.i(KEY_CHOOSER_TAG, "Title tap: not opened, the page changed while its keys were read")
-                KeyChooserOpening.FullScreen -> navigator.startKeyChooser(page)
-                is KeyChooserOpening.Sheet -> hostState.showKeyChooserSheet(opening.kind, opening.keys)
             }
         }
     }

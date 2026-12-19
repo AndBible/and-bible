@@ -41,8 +41,9 @@ sealed interface KeyChooserOpening {
  * a list sheet with no rows falls back to the full screen, as does a page nothing recognises.
  *
  * The passage grid (Bible, commentary, my notes) has no key list: it opens at once, without [resolveKeys] or
- * [stillCurrent], so it never waits on another dispatcher. #4324: on the desktop that hop went to the shared
- * `Dispatchers.Default` (also the host's blocking-I/O dispatcher), and a Bible title tap could open nothing at all.
+ * [stillCurrent], so it never waits on another dispatcher. #4324 (suspected cause, not reproduced): on the desktop
+ * that hop went to the shared `Dispatchers.Default` (also the host's blocking-I/O dispatcher), and a Bible title tap
+ * that never got past it, or failed the page check, opened nothing and logged nothing.
  *
  * Returns null when [stillCurrent] says the page changed while a list sheet's keys were being resolved: nothing is
  * opened then.
