@@ -56,6 +56,7 @@ type TranslatedStrings = {
     crossReferenceText: string
     findAllOccurrences: string
     reportError: string
+    retryLoad: string
     errorTitle: string
     warningTitle: string
     normalTitle: string
@@ -84,6 +85,7 @@ type TranslatedStrings = {
     lastUpdatedOn: string
     strongsAndMorph: string
     externalLink: string
+    internalLink: string
     referenceLink: string
     openFootnote: string
     noMyNotesTitle: string
@@ -92,6 +94,8 @@ type TranslatedStrings = {
     doYouWantToDeleteEntry: string
     removeStudyPadConfirmationTitle: string
     dragHelp: string
+    addonReadOnly: string
+    addonBookmarkThisVerse: string
     openAll: string
     editBookmarkPlaceholder: string
     onlyLabel: string
@@ -139,6 +143,7 @@ type TranslatedStrings = {
     editActionModePrepend: string
     editActionContentLabel: string
     editActionContentPlaceholder: string
+    editActionContentRequired: string
     experimentalFeatureTitle: string
     experimentalFeatureHelpTitle: string
     experimentalFeatureHelpContent: string
@@ -171,6 +176,7 @@ type TranslatedStrings = {
     llmActionLong: string
     aiDocumentRegenerate: string
     aiDocumentDelete: string
+    aiDocumentsName: string
     aiGeneratedBy: string
     aiGeneratedByWithModel: string
 }

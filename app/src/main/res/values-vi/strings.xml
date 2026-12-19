@@ -1,5 +1,37 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <resources>
+  <string name="desktop_webview2_startup_error">AndBible không thể khởi động WebView2, thành phần cần thiết để hiển thị văn bản Kinh Thánh. Hãy cài đặt hoặc sửa chữa Microsoft Edge WebView2 Evergreen Runtime tại:\n%1$s\n\nChi tiết có trong tệp nhật ký:\n%2$s</string>
+  <string name="desktop_webview2_graphics_error">AndBible cần đồ họa Direct3D để hiển thị văn bản Kinh Thánh bằng WebView2. Trình kết xuất đồ họa hiện tại là %1$s. Hãy kiểm tra trình điều khiển đồ họa và khả năng hỗ trợ Direct3D.\n\nChi tiết có trong tệp nhật ký:\n%2$s</string>
+  <string name="desktop_webview2_no_direct3d_adapter">AndBible cần đồ họa Direct3D 12 để hiển thị văn bản Kinh Thánh bằng WebView2, nhưng không bộ điều hợp đồ họa nào của máy tính này có thể dùng cho việc đó: %1$s. Trình điều khiển đồ họa mới hơn có thể giúp ích.\n\nChi tiết nằm trong tệp nhật ký:\n%2$s</string>
+  <string name="desktop_ui_scale_title">Tỷ lệ giao diện</string>
+  <string name="desktop_ui_scale_percent">%d%%</string>
+  <string name="desktop_ui_scale_current_value">Giá trị hiện tại: %s</string>
+  <string name="desktop_ui_scale_effective">%1$d%% (phiên này: %2$d%%)</string>
+  <string name="desktop_ui_scale_overridden">%d%% (được ghi đè trong phiên này)</string>
+  <string name="desktop_ui_scale_overridden_effective">%1$d%% (được ghi đè trong phiên này: %2$d%%)</string>
+  <string name="desktop_ui_scale_summary">Điều chỉnh tỷ lệ giao diện tự động. Cần khởi động lại. Cỡ chữ Kinh Thánh được đặt riêng.</string>
+  <string name="desktop_update_setting_title">Kiểm tra bản cập nhật</string>
+  <string name="desktop_update_interval_daily">Hằng ngày</string>
+  <string name="desktop_update_interval_weekly">Hằng tuần</string>
+  <string name="desktop_update_interval_monthly">Hằng tháng</string>
+  <string name="desktop_update_interval_never">Không bao giờ</string>
+  <string name="desktop_update_setting_summary">Từ github.com</string>
+  <string name="desktop_beta_update_setting_title">Đề xuất bản cập nhật beta công khai</string>
+  <string name="desktop_beta_update_setting_summary">Đề xuất cả các phiên bản beta công khai. Khi tắt, bản cài beta chỉ nhận các bản phát hành chính thức.</string>
+  <string name="desktop_update_consent_title">Kiểm tra bản cập nhật?</string>
+  <string name="desktop_update_consent_message">AndBible có thể kiểm tra github.com mỗi tuần một lần để tìm phiên bản mới hơn. GitHub sẽ thấy địa chỉ IP của bạn; không có gì khác được gửi đi. Bạn có thể thay đổi điều này sau trong Cài đặt.</string>
+  <string name="desktop_update_consent_yes">Kiểm tra bản cập nhật</string>
+  <string name="desktop_update_consent_no">Không kiểm tra</string>
+  <string name="desktop_update_available_title">Có phiên bản mới</string>
+  <string name="desktop_update_available_message">AndBible %1$s đã có. Bạn đang dùng %2$s.</string>
+  <string name="desktop_update_download">Tải xuống</string>
+  <string name="desktop_update_whats_new">Có gì mới</string>
+  <string name="desktop_update_snooze_day">Nhắc tôi vào ngày mai</string>
+  <string name="desktop_update_snooze_week">Nhắc tôi sau một tuần</string>
+  <string name="desktop_update_snooze_month">Nhắc tôi sau một tháng</string>
+  <string name="desktop_update_skip">Bỏ qua phiên bản này</string>
+  <string name="desktop_update_dont_notify">Không thông báo cho tôi về các bản cập nhật</string>
+  <string name="desktop_update_reenable">Bạn có thể bật lại việc kiểm tra cập nhật trong Cài đặt → Kiểm tra cập nhật.</string>
   <string name="app_name_andbible">AndBible</string>
   <string name="app_name_short">Học Kinh Thánh</string>
   <string name="app_name_medium">Học Kinh Thánh (AndBible)</string>
@@ -32,6 +64,17 @@
   <string name="other">Khác</string>
   <string name="contact">Liên hệ</string>
   <string name="help_and_tips">Trợ giúp &amp; mẹo</string>
+  <string name="help_tab_tips">Mẹo</string>
+  <string name="help_tab_user_guide">Hướng dẫn sử dụng</string>
+  <string name="help_user_guide_intro">Hướng dẫn sử dụng đầy đủ có trên andbible.org. Các trang sẽ mở trong trình duyệt của bạn.</string>
+  <string name="help_user_guide_home">Trang chủ hướng dẫn sử dụng</string>
+  <string name="help_read_in_user_guide">Đọc trong hướng dẫn sử dụng</string>
+  <string name="help_in_user_guide">Trợ giúp trong hướng dẫn sử dụng</string>
+  <string name="help_matching_section">Mục tương ứng</string>
+  <string name="help_read_page">Đọc trong hướng dẫn sử dụng: %1$s</string>
+  <string name="help_tutorial_videos">Video hướng dẫn</string>
+  <string name="help_watch_in_order">Xem video hướng dẫn theo thứ tự</string>
+  <string name="help_play_video">Phát video: %1$s</string>
   <string name="administration">Quản trị</string>
   <string name="rate_application">Đánh giá &amp; Nhận xét</string>
   <string name="chooce_document">Chọn tài liệu</string>
@@ -49,15 +92,20 @@
   <string name="indexing_wait_msg">Khi lập chỉ mục hoàn tất, bạn sẽ được chuyển đến màn hình tìm kiếm.</string>
   <string name="index_create">Tạo</string>
   <string name="rebuild_index">Tạo lại chỉ mục</string>
-  <string name="search_in">Tìm trong %s</string>
   <string name="do_in_background">Tiếp tục trong nền</string>
   <string name="rebuild_index_button">Tạo lại</string>
   <string name="creating_index_for">Đang tạo chỉ mục cho %s…</string>
+  <!--Progress texts of JSword jobs (installing and downloading documents)-->
+  <string name="installing_book">Đang cài đặt sách: %s</string>
+  <string name="downloading_job">Đang tải xuống: %s</string>
+  <string name="downloading_files">Đang tải xuống tệp</string>
+  <string name="install_initializing">Đang khởi tạo</string>
+  <string name="install_copying_config">Đang sao chép tệp cấu hình</string>
+  <string name="progress_done">Hoàn thành</string>
   <!--X results in module Y-->
   <string name="search_with_results2">%1$s kết quả trong %2$s</string>
   <!--Tasks-->
   <string name="progress_status">Tiến trình</string>
-  <string name="task_kill_warning">Các tác vụ đang chạy có thể bị kết thúc nếu bạn chuyển sang ứng dụng khác trước khi hoàn thành.</string>
   <string name="no_tasks_running">Hiện không có tác vụ nào đang được thực thi.</string>
   <!--Search-->
   <string name="search_words_group_prompt">Tìm câu Kinh Thánh</string>
@@ -68,6 +116,8 @@
   <string name="search_result_count">Tìm thấy %d kết quả</string>
   <string name="search_showing_first">Quá nhiều kết quả. Đang hiển thị %d kết quả đầu tiên</string>
   <string name="search_bible_section_group_prompt">Tìm kiếm ở đâu</string>
+  <string name="search_type_prompt">Kiểu tìm kiếm</string>
+  <string name="search_show_results">Hiển thị kết quả tìm kiếm</string>
   <string name="search_all_bible">Toàn bộ Kinh Thánh</string>
   <string name="search_new_testament">Tân Ước</string>
   <string name="search_old_testament">Cựu Ước</string>
@@ -80,8 +130,43 @@
   <string name="search_what">Tìm \"%s\"</string>
   <!--Multi-translation search-->
   <string name="search_translations">Bản dịch</string>
+  <string name="recent_searches">Tìm kiếm gần đây</string>
+  <!--F6: the reading toolbar's search mode. NB search_options, not search_settings: the latter
+         already exists (line ~819) as the Settings screen's "search within settings" hint, a
+         different meaning that happens to share the English wording.-->
+  <string name="search_close">Đóng tìm kiếm</string>
+  <string name="search_options">Cài đặt tìm kiếm</string>
+  <string name="search_submit">Tìm kiếm</string>
+  <string name="search_clear">Xóa văn bản tìm kiếm</string>
+  <string name="search_engine_changed_reindex">Công cụ tìm kiếm đã được cập nhật. Cần tạo lại chỉ mục tìm kiếm; việc này có thể mất một lúc.</string>
+  <string name="search_unsupported_syntax">Tìm kiếm này dùng cú pháp không được hỗ trợ: %s</string>
+  <string name="search_regex">Biểu thức chính quy (thử nghiệm)</string>
+  <string name="search_regex_summary">Regex</string>
+  <string name="search_results_truncated">Tìm kiếm mất quá nhiều thời gian nên đã bị dừng. Kết quả chưa đầy đủ; hãy thử một biểu thức đơn giản hơn.</string>
+  <string name="search_invalid_regex">Biểu thức chính quy không hợp lệ: %1$s</string>
+  <string name="search_regex_too_many_wildcards">Biểu thức chính quy này có quá nhiều ký tự đại diện không giới hạn (như .* hoặc \\w+). Hãy dùng ít hơn, hoặc thu hẹp chúng, ví dụ .{0,40}.</string>
+  <string name="search_regex_nested_repetition">Biểu thức chính quy này lặp một nhóm mà bản thân nó cũng chứa phần lặp, chẳng hạn (a+)+. Việc khớp có thể kéo dài gần như vô tận. Hãy viết lại mà không lồng các phần lặp.</string>
+  <string name="search_regex_busy">Một tìm kiếm bằng biểu thức chính quy trước đó vẫn đang chạy nền. Hãy thử lại sau giây lát; nếu vẫn chưa xong, hãy khởi động lại ứng dụng.</string>
+  <!--F6: shown while indexing runs inside the reading view's search sheet. Distinct from
+         indexing_wait_msg, which says the user will be taken to the search screen — true of the
+         classic Activity chain, false here, where the search runs in place.-->
+  <string name="search_indexing_then_search">Khi lập chỉ mục xong, tìm kiếm sẽ tự động chạy.</string>
+  <!--F6 Task 10: shown as a snackbar when the reading view's search finds the active document
+         unsearchable at all — a dictionary or SWORD general book. Replaces two prior silent
+         no-ops (a zero-result search, and an unindexed EPUB that did nothing).-->
+  <string name="search_not_available_for_document">Không thể tìm kiếm trong %1$s</string>
+  <!--Same message when the document has no name to show — reachable when the reading view has no
+         current document at all (e.g. an error page), which is itself one of the unsearchable cases.-->
+  <string name="search_not_available">Không thể tìm kiếm trong tài liệu này</string>
+  <string name="search_indexing_notification_title">Đang tạo chỉ mục tìm kiếm</string>
   <string name="choose_translations">Chọn bản dịch…</string>
-  <string name="multi_search_results">%1$d câu trong %2$d bản dịch</string>
+  <string name="multi_search_count_summary">%1$s trong %2$s</string>
+  <plurals name="multi_search_verse_count">
+    <item quantity="other">%1$d câu</item>
+  </plurals>
+  <plurals name="multi_search_translation_count">
+    <item quantity="other">%1$d bản dịch</item>
+  </plurals>
   <string name="search_index_not_created">chưa có chỉ mục</string>
   <!--Preferences-->
   <string name="prefs_show_verseno_title">Số chương &amp; câu</string>
@@ -89,15 +174,25 @@
   <string name="prefs_e_ink_mode_title">Chế độ đen &amp; trắng</string>
   <string name="prefs_eink_mode_summary">Sử dụng ứng dụng ở chế độ đơn sắc (không màu), phù hợp hơn cho các thiết bị E-ink.</string>
   <string name="prefs_display_color_mode_title">Chế độ màu</string>
-  <string name="prefs_display_color_mode_summary">Chọn cách hiển thị màu sắc. Chế độ e-ink màu giữ nền đen trắng nhưng hiển thị màu đánh dấu, chỉ báo cửa sổ đang hoạt động và các đường trợ giúp bằng màu — dành cho màn hình e-ink màu.</string>
+  <string name="prefs_display_color_mode_summary">Chọn cách hiển thị màu sắc. Đơn sắc chỉ dùng màu đen và trắng, dành cho màn hình e-ink; các dấu trang được đánh dấu sẽ hiển thị in đậm. Color e-ink trông giống Đơn sắc nhưng giữ lại màu đánh dấu và màu gạch chân của dấu trang — dành cho màn hình e-ink màu.</string>
+  <string name="prefs_use_system_colors_title">Dùng màu hệ thống (Material You)</string>
+  <string name="prefs_use_system_colors_summary">Theo màu của hình nền. Màu không gian làm việc và các chế độ màu e-ink vẫn được ưu tiên hơn.</string>
+  <string name="prefs_exact_workspace_color_title">Dùng đúng màu của không gian làm việc</string>
+  <string name="prefs_exact_workspace_color_summary">Thanh công cụ đọc và các nút của cửa sổ đang hoạt động hiển thị màu không gian làm việc của bạn đúng như đã chọn, thay vì một tông màu nhạt hơn được suy ra từ đó.</string>
   <string name="prefs_display_color_mode_normal">Bình thường</string>
   <string name="prefs_display_color_mode_bw">Đen &amp; trắng</string>
+  <string name="prefs_display_color_mode_monochrome">Đơn sắc</string>
   <string name="prefs_display_color_mode_color_eink">E-ink màu</string>
   <string name="prefs_eink_settings_cat">Cài đặt E-ink</string>
   <string name="prefs_eink_display_title">Tính năng E-ink</string>
   <string name="prefs_eink_display_summary">Bật các tính năng dành riêng cho E-ink (nút cuộn trang, đường kẻ hỗ trợ cuộn)</string>
   <string name="prefs_disable_animations_title">Tắt hoạt ảnh</string>
   <string name="prefs_disable_animations_summary">Tắt các hoạt ảnh như cuộn mượt.</string>
+  <string name="prefs_show_activity_in_menu_title">Hiện hoạt động nền trong menu</string>
+  <string name="prefs_show_activity_in_menu_summary">Tiến trình tải xuống, đồng bộ và lập chỉ mục, cùng các lỗi, trong menu ⋮</string>
+  <string name="prefs_system_notifications_title">Thông báo hệ thống</string>
+  <string name="prefs_system_notifications_denied">Đã tắt trong Cài đặt iOS</string>
+  <string name="prefs_system_notifications_summary">Thông báo về tác vụ nền bị lỗi, các lượt tải xuống lâu hoàn tất khi AndBible chạy nền, và tiến trình của chúng</string>
   <string name="prefs_disable_click_to_edit_title">Tắt chỉnh sửa bằng cách nhấn trong Sổ tay nghiên cứu</string>
   <string name="prefs_disable_click_to_edit_summary">Yêu cầu sử dụng nút chỉnh sửa để chỉnh sửa ghi chú trong Sổ tay nghiên cứu.</string>
   <string name="prefs_notes_content_type_title">Định dạng cho ghi chú đánh dấu mới</string>
@@ -138,6 +233,13 @@
   <string name="prefs_auto_track_reading_summary">Tự động đánh dấu các chương đã đọc khi bạn cuộn qua</string>
   <string name="reading_progress_read_count_scale">Số lần\nĐọc</string>
   <string name="reading_progress_percent_read_scale">Phần trăm\nĐã đọc</string>
+  <string name="monochrome_activity_count">Số hoạt động: %d</string>
+  <string name="monochrome_cell_count">%d x</string>
+  <string name="monochrome_cell_level">%d/4</string>
+  <string name="monochrome_percent">%s%%</string>
+  <string name="monochrome_count">Số lượng: %d</string>
+  <string name="monochrome_level">Mức: %d/4</string>
+  <string name="monochrome_buckets">Xám: không có; viền: một phần; đặc: đầy đủ hoặc mức cao nhất. Chọn một mục để xem giá trị chính xác.</string>
   <string name="reading_progress_percent_label">%d%%</string>
   <string name="reading_progress_history_title">Lịch sử đọc</string>
   <string name="reading_progress_history_for">Tiến độ đọc cho %1$s</string>
@@ -155,10 +257,19 @@
   <string name="prefs_night_mode_automatic">Tự động</string>
   <string name="prefs_night_mode_system">Hệ thống</string>
   <string name="options_menu_night_mode">Chế độ ban đêm</string>
+  <string name="options_menu_sync_now">Đồng bộ ngay</string>
+  <string name="exit_sync_title">Đang đồng bộ các thay đổi…</string>
+  <string name="exit_sync_body">Đang gửi các thay đổi của bạn tới các thiết bị khác. Việc này có thể mất vài giây.</string>
+  <string name="exit_sync_quit_now">Thoát ngay</string>
+  <string name="exit_sync_closing">Đang đóng…</string>
+  <string name="sync_now_no_network">Không có kết nối mạng</string>
   <string name="prefs_navigate_to_verse_title">Điều hướng đến câu</string>
   <string name="prefs_navigate_to_verse_summary">Chọn câu (và chương) khi chọn một đoạn văn</string>
   <string name="prefs_open_links_in_special_window_title">Cửa sổ liên kết</string>
   <string name="prefs_open_links_in_special_window_summary">Mở liên kết trong cửa sổ đặc biệt để hiển thị nhanh hơn các tham chiếu chéo và Strong\'s</string>
+  <string name="prefs_trusted_link_domains_title">Tên miền liên kết đáng tin cậy</string>
+  <string name="prefs_trusted_link_domains_summary">Liên kết đến các tên miền này sẽ mở mà không hỏi. Bỏ chọn một tên miền để được hỏi lại.</string>
+  <string name="prefs_trusted_link_domains_empty">Chưa có. Chọn \"Không hỏi lại\" khi mở một liên kết để thêm tên miền của nó.</string>
   <string name="prefs_text_size_sample_text">Văn bản mẫu</string>
   <string name="prefs_screen_keep_on_title">Giữ màn hình sáng</string>
   <string name="prefs_screen_keep_on_summary">Ngăn màn hình tắt khi đang sử dụng ứng dụng này</string>
@@ -196,6 +307,16 @@
   <string name="workspace_text_options_link_summary">Chỉnh sửa cài đặt hiển thị văn bản cho không gian làm việc này</string>
   <string name="global_text_options_link">Tùy chọn văn bản toàn cục</string>
   <string name="global_text_options_link_summary">Chỉnh sửa cài đặt hiển thị văn bản mặc định cho tất cả không gian làm việc</string>
+  <string name="text_options_inherited_workspace">Không gian làm việc</string>
+  <!--Text options of a workspace: the current window keeps its own value of this setting, so a change here does not show in it-->
+  <string name="text_options_window_override_chip">Giá trị riêng trong cửa sổ này</string>
+  <!--Confirm dialog lead (opened by tapping the "own value in this window" chip); %s is the setting's name-->
+  <string name="text_options_window_override_confirm">Dùng giá trị “%s” của không gian làm việc trong cửa sổ này?</string>
+  <string name="text_options_window_override_confirm_detail">Giá trị riêng của cửa sổ sẽ bị xóa.</string>
+  <string name="text_options_window_override_note">Cửa sổ hiện tại có cài đặt riêng cho mục này, nên các thay đổi thực hiện ở đây sẽ không hiển thị trong cửa sổ đó.</string>
+  <!--Button: drop the current window's own value so it follows the workspace setting-->
+  <string name="text_options_use_in_window">Dùng cho cả cửa sổ này</string>
+  <string name="text_options_inherited_global">Toàn cục</string>
   <string name="prefs_font_and_colors_title">Phông chữ &amp; Màu sắc</string>
   <string name="prefs_text_layout_title">Bố cục văn bản</string>
   <string name="prefs_strongs_and_morphology_title">Strong\'s &amp; Hình thái học</string>
@@ -217,12 +338,13 @@
   <string name="line_spacing_title">Giãn dòng</string>
   <string name="line_spacing_summary">Đặt khoảng cách giữa các dòng</string>
   <string name="select_none">Bỏ chọn tất cả</string>
-  <string name="reset_are_you_sure">Bạn có chắc muốn đặt lại tất cả các giá trị này không?</string>
   <string name="window_pinning_menutitle">Ghim cửa sổ</string>
   <string name="hide_window_buttons_title">Ẩn nút cửa sổ</string>
   <string name="hide_window_buttons_summary">Các nút cửa sổ hiển thị ở bên phải của khung xem Kinh Thánh sẽ bị ẩn. Thanh điều hướng cửa sổ ở phía dưới vẫn hiển thị và bạn có thể mở menu bật lên của cửa sổ bằng cách nhấn giữ chúng.</string>
   <string name="hide_bible_reference_overlay_title">Ẩn lớp phủ tham chiếu Kinh Thánh</string>
   <string name="hide_bible_reference_overlay_summary">Không hiển thị lớp phủ tham chiếu Kinh Thánh bán trong suốt khi ứng dụng ở chế độ toàn màn hình</string>
+  <string name="text_under_window_buttons_title">Hiện văn bản dưới các nút cửa sổ</string>
+  <string name="text_under_window_buttons_summary">Văn bản Kinh Thánh kéo dài đến cuối màn hình, bên dưới thanh nút cửa sổ. Khi tắt, một dải trống được giữ lại bên dưới thanh trong các cửa sổ phía dưới mà thanh đó trải qua.</string>
   <string name="full_screen_hide_buttons_pref_title">Ẩn thanh nút cửa sổ khi toàn màn hình</string>
   <string name="full_screen_hide_buttons_pref_summary">Khi chuyển sang chế độ toàn màn hình, tự động ẩn thanh nút cửa sổ ở phía dưới màn hình</string>
   <string name="prefs_hide_status_bar_title">Ẩn thanh trạng thái</string>
@@ -240,6 +362,8 @@
   <string name="word_not_found_in_dictionaries">Không tìm thấy từ trong bất kỳ từ điển nào</string>
   <string name="prefs_top_margin_title_mm">Lề trên (%d mm)</string>
   <string name="font_size_title">Cỡ chữ</string>
+  <string name="font_preview_verse_number">16</string>
+  <string name="font_preview_verse">Vì Đức Chúa Trời yêu thương thế gian, đến nỗi đã ban Con một của Ngài, hầu cho hễ ai tin Con ấy không bị hư mất mà được sự sống đời đời.</string>
   <string name="font_size_title_pt">Cỡ chữ (%d pt)</string>
   <string name="prefs_font_text_size_summary">Điều chỉnh cỡ chữ của văn bản chính</string>
   <string name="pref_font_family_label_name">Họ phông chữ (%s)</string>
@@ -252,9 +376,12 @@
   <string name="create_bookmark_with_a_note">Tạo đánh dấu mới kèm ghi chú</string>
   <!--Colors preferences-->
   <string name="prefs_text_colors_menutitle">Cài đặt màu sắc</string>
-  <string name="window_color_settings_title">Cài đặt màu cửa sổ</string>
-  <string name="workspace_color_settings_title">Giá trị mặc định cài đặt màu không gian làm việc</string>
+  <string name="global_color_settings_title">Cài đặt màu sắc (Toàn cục)</string>
+  <string name="window_color_settings_title">Cài đặt màu sắc (Cửa sổ)</string>
+  <string name="workspace_color_settings_title">Cài đặt màu sắc (Không gian làm việc)</string>
   <string name="color_workspace">Màu không gian làm việc</string>
+  <!--Screen-reader state of the workspace colour swatch when the workspace has no colour of its own and follows the theme-->
+  <string name="color_workspace_default">Mặc định</string>
   <string name="color_text">Màu văn bản</string>
   <string name="color_background">Màu nền</string>
   <string name="colors_day_mode_title">Chế độ ban ngày</string>
@@ -272,6 +399,9 @@
   <string name="copy_settings_to_workspace">Không gian làm việc</string>
   <string name="copy_settings_to_window">Cửa sổ %1$d (%2$s: %3$s)</string>
   <string name="copy_settings_to_global">Giá trị mặc định toàn cục</string>
+  <string name="copy_settings_to_workspaces">Sang các không gian làm việc khác…</string>
+  <string name="copy_settings_to_global_defaults">Sang mặc định toàn cục…</string>
+  <string name="menu_back">Quay lại</string>
   <string name="change_to_normal">Chuyển sang cửa sổ thông thường</string>
   <string name="window_pin_mode">Ghim</string>
   <!--Notes screen-->
@@ -285,7 +415,6 @@
   <string name="download_source_last_updated">Danh sách tài liệu được cập nhật lần cuối: %s.</string>
   <string name="download_refreshing_book_list">Đang làm mới danh sách tài liệu từ máy chủ…</string>
   <string name="download_source_message1">Tài liệu được tải xuống từ các nguồn sau:</string>
-  <string name="download_document_confirm_prefix">Tải xuống</string>
   <string name="error_downloading">Đã xảy ra lỗi khi tải xuống. Vui lòng kiểm tra kết nối internet của bạn.</string>
   <string name="error_downloading_status">Máy chủ lưu trữ %1$s đã trả về lỗi do %2$s (%3$d).</string>
   <string name="storage_space_warning">Không đủ dung lượng lưu trữ cục bộ.</string>
@@ -295,15 +424,25 @@
   <string name="chooce_language_hint">Ngôn ngữ</string>
   <string name="one_more_back_press">Nhấn Quay lại thêm một lần để đóng ứng dụng</string>
   <string name="document_filter_results">%d tài liệu</string>
-  <string name="download_question_title">Bạn có muốn tiến hành tải tài liệu không?</string>
-  <string name="download_question_message">Nếu bạn sống ở một quốc gia bị ngăn cấm, bạn có thể cần thận trọng khi tải tài liệu Kitô giáo qua Internet. Thay vào đó, bạn nên lấy các tệp zip mô-đun một cách an toàn hơn và cài đặt chúng qua \"Tải Tài Liệu Từ Tệp Zip\". Bạn có chắc muốn tiếp tục tải xuống không? Tất cả các tải xuống từ máy chủ mô-đun đều được mã hóa (HTTPS).</string>
-  <string name="do_not_ask_again">Có, đừng hỏi thêm nữa</string>
+  <string name="document_not_in_any_repository">%1$s không có trong kho nào. Có thể cần cài đặt thủ công, hoặc hãy thử đồng bộ tài liệu.</string>
+  <string name="activity_show_all">Hiện tất cả (%1$d)</string>
+  <string name="activity_failed_badge">%1$d lỗi</string>
+  <string name="activity_attention_badge">%1$d cần chú ý</string>
+  <string name="activity_combined_badge">%1$d lỗi, %2$d cần chú ý</string>
+  <string name="activity_running_description">Tác vụ nền đang chạy</string>
+  <string name="activity_running">Đang chạy</string>
+  <string name="activity_recent">Gần đây</string>
+  <string name="activity_clear_finished">Xóa mục đã xong</string>
+  <string name="activity_title">Hoạt động nền</string>
+  <string name="activity_empty">Không có gì đang chạy</string>
+  <string name="activity_failed_toast">%1$s — xem menu</string>
   <string name="recommended_document">Được khuyến nghị!</string>
   <string name="about_version_history">Lịch sử phiên bản: %s</string>
   <string name="download_errors">Lỗi tải xuống</string>
   <string name="failed_repositories_message">Không thể kết nối đến máy chủ tài liệu sau: \n\n%s\n\n</string>
   <string name="failed_downloads_message">Không thể tải xuống các tệp sau:\n\n%s\n\n</string>
   <string name="cant_delete_document">Không thể xóa tài liệu này.</string>
+  <string name="bad_document_warning">Tài liệu này có các vấn đề đã biết.</string>
   <!--Install zip file-->
   <string name="install_zip">Tải Tài Liệu Từ Tệp</string>
   <string name="install_zip_module">Cài đặt Mô-đun Kinh Thánh</string>
@@ -313,10 +452,9 @@
   <string name="checking_zip_file">Đang kiểm tra tệp đã cho…</string>
   <string name="invalid_module">Tệp không chứa mô-đun SWORD hợp lệ</string>
   <string name="install_zip_title">Vui lòng chờ. Đang tải mô-đun từ tệp.</string>
-  <string name="overwrite_files">Các tệp sau đã tồn tại: %s Ghi đè?</string>
   <string name="overwrite_files_title">Ghi đè tệp?</string>
   <string name="could_not_overwrite_files">Không thể ghi đè các tệp: %s. Ngoài ra, quá trình cài đặt đã thành công.</string>
-  <string name="install_do_you_want">Bạn có muốn cài đặt mô-đun (%s) không?</string>
+  <string name="module_backup_restore">Tệp này là bản sao lưu tài liệu AndBible. Bạn có muốn khôi phục các tài liệu của nó không?</string>
   <!--Daily Reading Plan-->
   <string name="rdg_plan_title">Kế Hoạch Đọc</string>
   <string name="reading_plans_plural">Kế Hoạch Đọc</string>
@@ -324,11 +462,8 @@
   <string name="rdg_plan_day">Ngày %s</string>
   <string name="rdg_plan_set_start_date">Đặt Ngày Bắt Đầu…</string>
   <string name="set_current_day">Đặt làm ngày hiện tại…</string>
-  <string name="msg_set_current_day_reading_plan">Thao tác này sẽ đặt hôm nay làm ngày hiện tại trong kế hoạch và đánh dấu tất cả các ngày trước là đã đọc. Tiếp tục?</string>
   <string name="done">Hoàn thành</string>
-  <string name="reset_plan_question">Bạn có chắc muốn đặt lại kế hoạch này không?</string>
   <string name="import_reading_plan">Nhập kế hoạch đọc…</string>
-  <string name="plan_duplicate_user_plan">Có một kế hoạch đọc của người dùng trên thẻ nhớ jsword/readingplan có cùng tên với một kế hoạch nội bộ. Không thể liệt kê ở đây. Vui lòng đổi tên tệp thành tên khác, giữ nguyên phần mở rộng .properties</string>
   <string name="plan_name_y1ntpspr">Tân Ước, Thi Thiên &amp; Châm Ngôn trong Một Năm</string>
   <string name="plan_description_y1ntpspr">Courtesy of HEARTLIGHT Internet Magazine, http://www.heartlight.org, permission granted</string>
   <string name="plan_name_y1ot1nt1_chronological">Biên Niên Sử 1 Năm qua Kinh Thánh</string>
@@ -348,7 +483,8 @@
   <string name="delete_index">Xóa chỉ mục tìm kiếm</string>
   <string name="about">Giới thiệu</string>
   <string name="delete_doc">Xóa %s?</string>
-  <string name="delete_search_index_doc">Xóa chỉ mục của %s?</string>
+  <string name="download_again">Tải xuống lại</string>
+  <string name="delete_docs_confirm">Xóa các tài liệu này?</string>
   <!--Verse context menu-->
   <string name="notes">Chú thích và tham chiếu</string>
   <string name="share_verse">Chia sẻ…</string>
@@ -368,6 +504,7 @@
   <string name="assign_labels">Gán nhãn</string>
   <string name="new_item">Mới</string>
   <string name="label_name_prompt">Tên</string>
+  <string name="new_label_default_name">Nhãn %d</string>
   <string name="label_unlabelled">Chưa gán nhãn</string>
   <string name="add_bookmark1">Đánh dấu</string>
   <string name="add_bookmark3">Lựa chọn</string>
@@ -383,13 +520,8 @@
   <string name="auto_assign_labels1">Tự động gán nhãn cho đánh dấu mới</string>
   <string name="auto_assign_labels_primary">Tự động gán làm nhãn chính</string>
   <!--can be removed-->
-  <string name="marker_style">Chỉ hiển thị dấu cho đánh dấu lựa chọn</string>
-  <string name="marker_style_whole_verse">Chỉ hiển thị dấu cho đánh dấu toàn câu</string>
-  <string name="hide_style">Ẩn cho đánh dấu lựa chọn</string>
-  <string name="hide_style_whole_verse">Ẩn cho đánh dấu toàn câu</string>
   <string name="bookmark_warning">Có các đánh dấu và/hoặc ghi chú cho tài liệu này.</string>
   <string name="bookmark_warning2">Nếu cấu trúc tài liệu đã thay đổi, việc cập nhật tài liệu này có thể làm vị trí của các đánh dấu/ghi chú bị di chuyển bên trong tài liệu hoặc biến mất hoàn toàn.</string>
-  <string name="bookmark_warning3">Bạn vẫn muốn cập nhật mô-đun không?</string>
   <string name="bookmark_warning4">Nên sao lưu mô-đun trước khi cập nhật.</string>
   <!--Sort orders used for Bookmarks and MyNotes-->
   <string name="sort_by_date">Thứ tự ngày</string>
@@ -419,6 +551,8 @@
   <string name="rewind">Tua lại</string>
   <string name="forward">Tiến tới</string>
   <string name="tts_lang_not_available">Ngôn ngữ không khả dụng.</string>
+  <string name="tts_engine_not_available">Chuyển văn bản thành giọng nói không hoạt động trên thiết bị này. Hãy kiểm tra xem công cụ giọng nói đã được cài đặt và bật trong cài đặt chuyển văn bản thành giọng nói của hệ thống chưa.</string>
+  <string name="tts_audio_focus_denied">Không thể bắt đầu đọc vì ứng dụng khác đang dùng âm thanh.</string>
   <!--Speak - Bible-->
   <string name="speak_speed_title">Tốc độ đọc</string>
   <string name="speak_and_play_earcons_title">Đọc và phát âm thanh earcon cho</string>
@@ -428,6 +562,10 @@
   <string name="speak_bookmarks_menu_title">Đọc từ đánh dấu</string>
   <string name="speak_advanced_settings">Cài đặt nâng cao</string>
   <string name="speak_sleep_timer_title">Hẹn giờ ngủ</string>
+  <string name="speak_sleep_timer_minutes">%d phút</string>
+  <string name="speak_sleep_timer_custom">Tùy chỉnh…</string>
+  <string name="speak_sleep_timer_off">Tắt</string>
+  <string name="speak_other_settings">Khác</string>
   <string name="speak_no_books_available">Không có sách nào để đọc</string>
   <string name="speak_general_error">Không thể bắt đầu đọc cuốn sách này</string>
   <string name="repeat_passage">Lặp lại đoạn văn</string>
@@ -443,19 +581,68 @@
   <string name="conf_change_chapter">Thay đổi chương</string>
   <string name="conf_change_title">Tiêu đề</string>
   <string name="conf_speak_footnotes">Chú thích cuối trang</string>
+  <string name="speak_links">Đọc liên kết và tham chiếu Kinh Thánh</string>
   <string name="conf_speak_sleep_timer">Đặt hẹn giờ ngủ</string>
   <string name="sleep_timer_title">Thời gian ngủ (phút)</string>
   <string name="sleep_timer_set">Đặt hẹn giờ ngủ. Đã đặt: %d phút</string>
   <string name="sleep_timer_started">Đã bắt đầu hẹn giờ ngủ, %d phút</string>
   <string name="sleep_timer_active_at">Hẹn giờ ngủ: còn %s phút.</string>
   <string name="speak_next">Tiếp theo</string>
+  <string name="speak_close_bar">Đóng thanh đọc to</string>
   <string name="speak_previous">Trước đó</string>
+  <string name="widget_play">Phát</string>
   <string name="widget_toggle_sleep_timer">Bật/tắt hẹn giờ ngủ</string>
-  <string name="widget_bookmark_helptext">Các nút tắt đánh dấu đọc sẽ xuất hiện ở đây.</string>
+  <!--Home-screen widgets (#184)-->
+  <string name="widget_speak_name">Đọc</string>
+  <string name="widget_speak_text_name">Đọc kèm văn bản</string>
+  <string name="widget_listening_list_name">Danh sách nghe</string>
+  <string name="widget_verse_name">Câu Kinh Thánh</string>
+  <string name="widget_continue_from">Tiếp tục từ %1$s · %2$s</string>
+  <string name="widget_continue_listening">Tiếp tục nghe</string>
+  <string name="widget_paused">Đã tạm dừng</string>
+  <string name="widget_percent">%d %%</string>
+  <string name="widget_status_line">%1$s · %2$d %% · %3$s</string>
+  <string name="widget_listening_list_empty_title">Chưa có dấu đọc nào</string>
+  <string name="widget_listening_list_empty_text">Các đánh dấu có nhãn Đọc sẽ xuất hiện ở đây. Hãy bật đánh dấu tự động trong cài đặt đọc, hoặc thêm nhãn vào bất kỳ đánh dấu nào.</string>
+  <string name="widget_open_app">Mở AndBible</string>
+  <string name="widget_open_app_to_load">Mở AndBible để tải các câu</string>
+  <string name="widget_verse_unavailable_no_bible">Hãy cài một bản Kinh Thánh để xem các câu ở đây</string>
+  <string name="widget_verse_unavailable_label_missing">Nhãn của tiện ích này không còn tồn tại. Chạm để chọn các câu.</string>
+  <string name="widget_verse_unavailable_label_empty">Nhãn này chưa có đánh dấu Kinh Thánh nào. Chạm để chọn các câu khác.</string>
+  <string name="widget_verse_unavailable_no_reading_plan">Không có kế hoạch đọc nào đang hoạt động. Chạm để chọn các câu khác.</string>
+  <string name="widget_verse_source_random_whole_bible">Câu ngẫu nhiên</string>
+  <string name="widget_verse_source_random_new_testament">Câu ngẫu nhiên · Tân Ước</string>
+  <string name="widget_verse_source_random_psalms_proverbs">Câu ngẫu nhiên · Thi Thiên &amp; Châm Ngôn</string>
+  <string name="widget_shuffle">Xáo trộn câu</string>
+  <string name="widget_speak_verse">Đọc câu</string>
+  <string name="widget_verse_config_title">Tiện ích câu Kinh Thánh</string>
+  <string name="widget_verse_config_source_label">Các câu từ</string>
+  <string name="widget_verse_config_source_label_option">Một nhãn</string>
+  <string name="widget_verse_config_source_random">Câu ngẫu nhiên</string>
+  <string name="widget_verse_config_random_whole">Toàn bộ Kinh Thánh</string>
+  <string name="widget_verse_config_random_nt">Tân Ước</string>
+  <string name="widget_verse_config_random_psalms_proverbs">Thi Thiên &amp; Châm Ngôn</string>
+  <string name="widget_verse_config_source_plan">Kế hoạch đọc hôm nay</string>
+  <string name="widget_verse_config_changes">Thay đổi</string>
+  <string name="widget_verse_config_daily">Hằng ngày</string>
+  <string name="widget_verse_config_every_few_hours">Vài giờ một lần</string>
+  <string name="widget_verse_config_on_shuffle">Chỉ khi tôi chạm xáo trộn</string>
+  <string name="widget_verse_config_bible">Kinh Thánh</string>
+  <string name="widget_verse_config_bible_default">Mặc định (%s)</string>
+  <string name="widget_verse_config_show_buttons">Hiện nút xáo trộn và đọc</string>
+  <string name="widget_verse_config_show_source">Hiện nguồn và ngày</string>
+  <string name="widget_verse_config_add">Thêm tiện ích</string>
+  <string name="widget_verse_config_save">Lưu</string>
+  <string name="widget_verse_source_reading_plan">Bài đọc hôm nay</string>
   <string name="speak_status_stopped">đã dừng</string>
   <string name="speak_autobookmarking_disabled">Tự động đánh dấu đã tắt!</string>
   <string name="system_speak_settings">Mở cài đặt TTS hệ thống</string>
   <string name="auto_assing_labels_help1">Tại đây bạn có thể điều chỉnh nhãn nào được tự động gán cho các đánh dấu bạn tạo.</string>
+  <!--Round 17b: WORKSPACE-only help intro, replacing the stale values-en/strings.xml copy of
+         auto_assing_labels_help1 that still described the "Selected labels" section this round
+         removed from WORKSPACE. New English string rather than editing the old one, so the ~54
+         existing translations of auto_assing_labels_help1 (still used by ASSIGN) stay intact.-->
+  <string name="auto_assign_labels_help_intro_workspace">Tại đây bạn có thể thêm, chỉnh sửa và xóa nhãn, cũng như điều chỉnh những nhãn nào được tự động gán cho các đánh dấu bạn tạo.\n\nNhãn gần đây: các nhãn vừa dùng.\nNhãn khác: tất cả các nhãn còn lại.\n\nDùng tùy chọn lọc của thanh tìm kiếm để chỉ xem các nhãn tự động gán hoặc nhãn yêu thích.</string>
   <!--parameter is ether setting_scope_window or setting_scope_workspace-->
   <string name="setting_scope">Cài đặt này áp dụng cho %s.</string>
   <string name="setting_scope_window">cửa sổ này</string>
@@ -491,11 +678,25 @@
          Please note that this is not translation but you need to think about what words need to be replaced
          in your language. These will be used if "Replace divinename with Yahweh" feature is enabled
          in speak settings.-->
+  <string-array name="speak_divinename_original">
+    <item>Đức Chúa Trời</item>
+    <item>Chúa</item>
+    <item></item>
+    <item></item>
+    <item></item>
+  </string-array>
   <!--List of (max 5) words that we will replace those words listed in divinename_original.
 
          Please note that this is not translation but you need to think about what words need to be replaced
          in your language. These will be used if "Replace divinename with Yahweh" feature is enabled
          in speak settings.-->
+  <string-array name="speak_divinename_replace">
+    <item>Giê-hô-va</item>
+    <item>Giê-hô-va</item>
+    <item></item>
+    <item></item>
+    <item></item>
+  </string-array>
   <string name="speak_book_changed">Đã thay đổi sách.</string>
   <string name="speak_chapter_changed">Chương</string>
   <string name="speak_first">Thứ nhất</string>
@@ -510,6 +711,7 @@
   <string name="backup_backup_title">Sao lưu đến đâu?</string>
   <string name="backup_backup_message">Sao lưu vào điện thoại hay nơi khác qua chức năng Chia sẻ (email, Google Drive, v.v.)?</string>
   <string name="backup_phone_storage">Bộ nhớ điện thoại</string>
+  <string name="backup_save_to_files">Lưu vào Tệp</string>
   <string name="backup_and_restore">Sao lưu &amp; Khôi phục</string>
   <string name="backup_modules2">Sao lưu tài liệu vào…</string>
   <string name="backup_app2">Sao lưu ứng dụng (tệp .apk) vào…</string>
@@ -524,15 +726,16 @@
   <!--Restore = overwrite existing. Import = merge into existing-->
   <string name="backup_restore_from2">Khôi phục hoặc nhập từ…</string>
   <string name="backup_restore2">Khôi phục hoặc nhập</string>
-  <string name="overwrite_something">Ghi đè %s?</string>
   <!--What items (study pads, bookmarks etc) user wants to restore from app db backup file?-->
   <string name="restore_database">Khôi phục tệp cơ sở dữ liệu</string>
-  <string name="restore_confirmation">Ghi đè Ghi chú của tôi, Đánh dấu, Sổ tay nghiên cứu, Kế hoạch đọc và Không gian làm việc?</string>
   <string name="restore_success">Ghi chú của tôi, Đánh dấu, Sổ tay nghiên cứu, Kế hoạch đọc và Không gian làm việc đã được khôi phục thành công</string>
   <string name="downloading_backup">Đang tải xuống tệp sao lưu…</string>
   <string name="loading_backup">Đang tải cơ sở dữ liệu từ sao lưu…</string>
   <string name="backup_success2">Ghi chú của tôi, Đánh dấu, Sổ tay nghiên cứu, Kế hoạch đọc và Không gian làm việc đã được sao lưu thành công.</string>
   <string name="backup_modules_success">Các mô-đun đã chọn được sao lưu thành công.</string>
+  <string name="backup_modules_conflict">Bản sao lưu chưa được tạo: %1$s và %2$s đều chứa tệp %3$s với nội dung khác nhau. Hãy chỉ chọn một trong hai rồi thử lại.</string>
+  <!--One of the two books in backup_modules_conflict: book name, its module version, the folder it is installed in.-->
+  <string name="backup_modules_conflict_book">%1$s (phiên bản %2$s, thư mục %3$s)</string>
   <string name="backup_modules_email_subject_2">Sao lưu mô-đun %s</string>
   <string name="backup_modules_email_message_2">Đính kèm là bản sao lưu mô-đun %1$s của bạn, chứa các mô-đun sau: %2$s</string>
   <string name="backup_email_subject_2">Sao lưu cơ sở dữ liệu %s</string>
@@ -541,11 +744,35 @@
   <string name="exported_studypads_message">Cơ sở dữ liệu %s của bạn chứa Đánh dấu và Ghi chú liên quan đến Sổ tay nghiên cứu đã chọn được đính kèm</string>
   <string name="restore_unsuccessfull">Khôi phục cơ sở dữ liệu không thành công. Có thể bạn đã cung cấp tệp cơ sở dữ liệu không hợp lệ.</string>
   <string name="send_backup_file">Gửi tệp sao lưu</string>
+  <string name="export_destination_title">Xuất đến đâu?</string>
+  <string name="export_destination_message">Lưu bản xuất vào điện thoại này, hoặc gửi đi nơi khác bằng Chia sẻ.</string>
+  <string name="send_export_file">Gửi tệp xuất</string>
   <string name="backup_modules_title">Chọn mô-đun nào để sao lưu</string>
   <string name="install_zip_canceled">Đã hủy cài đặt mô-đun</string>
-  <string name="ask_restore_or_import">Cơ sở dữ liệu cho %s có thể được khôi phục (tức là xóa cơ sở dữ liệu hiện có và tải cơ sở dữ liệu đã chọn) hoặc nhập (nhập cơ sở dữ liệu đã chọn vào cơ sở dữ liệu hiện có). Bạn muốn làm gì?</string>
   <string name="restore">Khôi phục</string>
   <string name="import2">Nhập</string>
+  <!--Name of the user's own copy of an add-on collection label when its name is taken. %1$s: the original name.-->
+  <string name="addon_label_copy_name">%1$s (bản sao)</string>
+  <!--Add-on bookmark collections (read-only labels installed as add-on modules)-->
+  <!--Label name followed by the add-on module it comes from, e.g. "Comfort · Memory verses". %1$s: label, %2$s: module name.-->
+  <string name="addon_label_with_module">%1$s · %2$s</string>
+  <!--Info line in the label editor of a read-only add-on label. %1$s: the module name.-->
+  <string name="addon_label_from_module">Từ tiện ích bổ sung %1$s</string>
+  <string name="addon_label_from_module_hint">Mở tiện ích bổ sung trong trình quản lý tài liệu</string>
+  <string name="addon_label_read_only_note">Nhãn này, các đánh dấu và StudyPad của nó thuộc về tiện ích bổ sung và không thể chỉnh sửa. Bạn có thể đánh dấu nó là yêu thích, chọn cách không gian làm việc này hiển thị nó, và đánh dấu các câu của nó cho riêng bạn.</string>
+  <string name="addon_copy_to_my_labels">Sao chép vào nhãn của tôi</string>
+  <!--%1$s: name of the new, editable label.-->
+  <string name="addon_label_copied">Đã sao chép vào nhãn \"%1$s\" của bạn</string>
+  <!--Toast when a change to add-on collection content is refused. %1$s: the module name or initials.-->
+  <string name="addon_read_only">Nội dung này đến từ tiện ích bổ sung %1$s và không thể thay đổi. Hãy dùng \"Sao chép vào nhãn của tôi\" để có một bản có thể chỉnh sửa.</string>
+  <!--Same as addon_read_only when the add-on that owns the content is unknown.-->
+  <string name="addon_read_only_unknown">Nội dung này đến từ một tiện ích bổ sung và không thể thay đổi. Hãy dùng \"Sao chép vào nhãn của tôi\" để có một bản có thể chỉnh sửa.</string>
+  <!--Toast when "Copy to my labels" fails.-->
+  <string name="addon_label_copy_failed">Không thể sao chép nhãn</string>
+  <!--After a backup restore or StudyPad import. %1$d: the number of skipped items.-->
+    <plurals name="addon_items_skipped">
+        <item quantity="other">Đã bỏ qua %1$d mục trong bộ sưu tập tiện ích bổ sung. Hãy dùng \"Sao chép vào nhãn của tôi\" trên nhãn để có bản sao của riêng bạn.</item>
+    </plurals>
   <!--First argument is the name of first label, second and third are the counts of labels & bookmarks, respectively-->
   <string name="bookmarks_db_stats">\"%1$s\" và %2$s Nhãn/Sổ tay nghiên cứu khác và %3$s Đánh dấu</string>
   <!--About-->
@@ -556,6 +783,9 @@
   <string name="module_about_repository">Máy chủ phân phối: %s</string>
   <string name="module_about_osisId">OSIS ID: %s</string>
   <!--Bug reporting-->
+  <string name="startup_log_folder">Thư mục nhật ký</string>
+  <string name="open_log_folder">Mở thư mục nhật ký</string>
+  <string name="startup_report_bug">Báo lỗi</string>
   <string name="send_bug_report_title">Phản hồi / báo cáo lỗi</string>
   <string name="report_bug_email_subject_3">[%1$s] Báo cáo lỗi cho %2$s %3$s</string>
   <string name="report_bug_big_heading">VUI LÒNG VIẾT PHẢN HỒI HOẶC BÁO CÁO LỖI Ở TRÊN DÒNG NÀY</string>
@@ -577,27 +807,46 @@
   <string name="doc_type_all">Tất cả các loại</string>
   <string name="doc_type_bible">Kinh Thánh</string>
   <string name="doc_type_commentary">Chú giải</string>
+  <!--Title of the second reading-toolbar button's quick sheet: commentaries, dictionaries, books and maps-->
+  <string name="documents_sheet_title">Tài liệu</string>
   <string name="doc_type_dictionary">Từ điển</string>
   <string name="doc_type_book">Sách</string>
   <string name="doc_type_map">Bản đồ</string>
   <string name="doc_type_addons">Tiện ích bổ sung</string>
+  <!--Round 17e-1: header for a TYPE-grouped list's category that has no dedicated bucket
+         (CrossWire DAILY_DEVOTIONS/GLOSSARY/QUESTIONABLE/ESSAYS/IMAGES etc.), distinct from "All"
+         which means "no specific value / could be any" in a filter context.-->
+  <string name="doc_type_other">Khác</string>
+  <string name="document_type_label">Loại tài liệu</string>
   <!--Languages-->
   <string name="lang_default">Mặc định</string>
   <!--General-->
   <string name="okay">OK</string>
   <string name="cancel">Hủy</string>
-  <string name="discard_changes_confirmation">Hủy bỏ các thay đổi chưa lưu?</string>
+  <!--Settings editor sheets T5 — SettingsEditorSheet header-->
+  <string name="settings_editor_back">Quay lại</string>
+  <string name="settings_editor_close">Đóng</string>
+  <string name="settings_editor_apply">Áp dụng</string>
+  <string name="discard">Bỏ đi</string>
+  <string name="remove">Gỡ bỏ</string>
+  <string name="overwrite">Ghi đè</string>
+  <string name="set_current_day_action">Đặt ngày</string>
   <string name="yes">Có</string>
   <string name="no">Không</string>
   <string name="error">Lỗi</string>
   <string name="please_wait">Vui lòng chờ…</string>
   <string name="all">Tất cả</string>
   <string name="reset_generic">Đặt lại</string>
-  <string name="watch_tutorial_video">Xem video hướng dẫn (tiếng Anh)</string>
+  <string name="watch_tutorial_video_plain">Xem video hướng dẫn</string>
   <string name="verse_not_found">Không tìm thấy câu</string>
   <!--Errors-->
+  <string name="crash_recovery_continue">Tiếp tục</string>
   <string name="report_error">Gửi báo cáo</string>
   <string name="error_occurred">Đã xảy ra lỗi</string>
+  <!--#4176: the crash safe mode, shown after the app crashed while starting-->
+  <string name="startup_crash_lead">Ứng dụng đã dừng khi khởi động</string>
+  <string name="startup_crash_detail">Vui lòng gửi cho chúng tôi báo cáo lỗi để chúng tôi khắc phục sự cố. Báo cáo chứa chi tiết lỗi cùng thông tin về thiết bị và phiên bản ứng dụng của bạn.</string>
+  <string name="startup_crash_try_again">Thử lại</string>
   <string name="error_occurred_crash_last_time">Lần trước khi bạn sử dụng ứng dụng, nó đã bị đóng đột ngột. Để giúp chúng tôi sửa lỗi, chúng tôi rất mong bạn gửi báo cáo lỗi.</string>
   <string name="error_occurred_with_link">Đã xảy ra lỗi. %s</string>
   <string name="error_no_content">Không có nội dung cho câu đã chọn</string>
@@ -606,8 +855,28 @@
   <string name="error_key_not_in_document2">%1$s không được tìm thấy trong tài liệu %2$s.</string>
   <string name="empty_list">Không có mục nào để hiển thị</string>
   <string name="error_skip">Bỏ qua</string>
+  <!--#4112: shown at startup when a database file holding the user's data is damaged. %1$s is a comma-separated list of database file names.-->
+  <string name="corrupt_database_headline">AndBible không thể mở một số dữ liệu của bạn</string>
+  <string name="corrupt_database_files_detail">Không thể mở các tệp này: %1$s. Chưa có gì bị thay đổi hay xóa. Đặt lại sẽ khởi tạo chúng ở trạng thái trống và giữ từng tệp hỏng trên thiết bị này, đổi tên thành .corrupt- kèm ngày và giờ.</string>
+  <string name="corrupt_database_reset">Đặt lại dữ liệu bị hỏng</string>
+  <!--#4112: the reset of damaged data failed. %1$s is the database file name.-->
+  <string name="corrupt_database_reset_failed">Không thể đặt lại dữ liệu bị hỏng: không thể di chuyển %1$s sang một bên. Không có gì bị thay đổi. Bạn có thể thử lại, gửi báo cáo lỗi hoặc dùng Sao lưu &amp; Khôi phục.</string>
+  <!--#4112: notification and widget text when a widget, the media button or the speak notification could not open the app's data because it is damaged.-->
+  <string name="damaged_data_needs_attention">Dữ liệu của ứng dụng cần được xử lý. Chạm để mở ứng dụng.</string>
+  <string name="debug_test_error">Lỗi thử nghiệm (bản gỡ lỗi)</string>
+  <string name="bug_report_prepare_failed">Không thể chuẩn bị hoặc chia sẻ báo cáo. Bạn có thể thử lại, hoặc dùng Sao lưu &amp; Khôi phục để lưu dữ liệu của mình.</string>
+  <string name="bug_report_desktop_text">Tiếp theo, bạn sẽ được hỏi nơi lưu tệp báo lỗi. Sau đó bạn sẽ nhận được hướng dẫn gửi tệp đó cho nhóm phát triển.</string>
   <string name="bug_report_email_title">Gửi báo cáo lỗi qua email</string>
   <string name="bug_report_email_text">Tiếp theo, vui lòng chọn ứng dụng email ưa thích của bạn (ví dụ: Gmail) để gửi báo cáo đến nhóm phát triển.</string>
+  <string name="bug_report_manual_title">Gửi báo cáo qua email</string>
+  <string name="bug_report_manual_text_saved">Báo cáo đã được lưu tại <b>%1$s</b>.\n\nVui lòng gửi email tới <b>%2$s</b> và đính kèm tệp đó; chương trình email không thể tự đính kèm giúp bạn. Tiêu đề gợi ý: <b>%3$s</b>. Trong nội dung thư, hãy cho chúng tôi biết bạn đã làm gì và điều gì đã xảy ra.</string>
+  <string name="bug_report_manual_text_unsaved">Báo cáo đã được lưu tại nơi bạn đã chọn.\n\nVui lòng gửi email tới <b>%1$s</b> và đính kèm tệp báo cáo đã lưu; chương trình email không thể tự đính kèm giúp bạn. Tiêu đề gợi ý: <b>%2$s</b>. Trong nội dung thư, hãy cho chúng tôi biết bạn đã làm gì và điều gì đã xảy ra.</string>
+  <string name="bug_report_subject_suggestion">Lỗi AndBible %1$s: &lt;mô tả ngắn&gt;</string>
+  <string name="bug_report_attach_line">Vui lòng đính kèm tệp %1$s</string>
+  <string name="bug_report_copy_subject">Sao chép tiêu đề</string>
+  <string name="bug_report_copy_path">Sao chép đường dẫn tệp</string>
+  <string name="bug_report_open_folder">Mở thư mục</string>
+  <string name="bug_report_copy_address">Sao chép địa chỉ</string>
   <!--Notifications-->
   <string name="notification_channel_tts_status">Đọc văn bản</string>
   <string name="notification_channel_progress_status">Thông báo tiến trình tải xuống tài liệu, v.v.</string>
@@ -631,19 +900,43 @@
   <string name="search_settings">Tìm kiếm cài đặt</string>
   <string name="dismiss">Bỏ qua</string>
   <string name="workspace_listing_with_current">%s (hiện tại)</string>
+  <string name="workspace_manage_workspaces">Quản lý không gian làm việc…</string>
   <!--Beta notice-->
   <string name="beta_notice_title">Đây là phiên bản beta!</string>
-  <string name="beta_notice_content_1">Trong phiên bản beta, có các tính năng mới chưa được kiểm tra đầy đủ, do đó việc sử dụng beta có thể gây ra các hành vi không mong muốn, tức là lỗi. Khuyến nghị những người dùng Kinh Thánh thông thường nên sử dụng phiên bản ổn định.</string>
-  <string name="beta_notice_content_2">Người dùng beta được khuyến khích báo cáo lỗi qua Google Play hoặc (ưu tiên) qua %s.</string>
-  <string name="beta_notice_content_3">Nếu bạn là lập trình viên, hãy cân nhắc đóng góp bản sửa lỗi qua %s. :-)</string>
-  <string name="beta_notice_github_issues">Vấn đề trên Github</string>
-  <string name="beta_notice_github">Github</string>
+  <string name="beta_notice_github_issues">Vấn đề trên GitHub</string>
+  <string name="beta_notice_github">GitHub</string>
   <string name="beta_notice_dismiss_until_update">Bỏ qua cho đến lần cập nhật tiếp theo</string>
-  <string name="stable_notice_title">Ứng dụng đã được nâng cấp!</string>
-  <string name="upgrade_video_message">Vui lòng xem video giới thiệu các tính năng mới của phiên bản này (%s).</string>
-  <string name="stable_notice_par1">Phiên bản mới %1$s của %2$s đã được cài đặt thành công!</string>
-  <string name="new_sync_targets_notice_title">Có cài đặt đồng bộ mới</string>
-  <string name="new_sync_targets_notice_message">Phiên bản AndBible này giới thiệu thêm các mục đồng bộ: Tài liệu của tôi, Cài đặt AI và Tiến độ đọc. Nếu bạn muốn bật chúng, bạn có thể thực hiện trong Cài đặt Đồng bộ Thiết bị.</string>
+  <!--The developer's special notice above the standard beta notice (BetaNotice, :sharedUi). One whole
+         paragraph, list item or link text per string; %s placeholders take links or menu item names.-->
+  <string name="beta_special_heading">THÔNG BÁO ĐẶC BIỆT CỦA NHÀ PHÁT TRIỂN DÀNH CHO NGƯỜI THỬ NGHIỆM BETA (Tháng 11 năm 2026)</string>
+  <string name="beta_special_intro_android">Chào mừng bạn đến với bản beta AndBible 6.0! Đây là thay đổi lớn nhất trong lịch sử AndBible. Toàn bộ ứng dụng đã được viết lại bằng một bộ công cụ giao diện người dùng mới, và giao diện cũng được thiết kế lại: mọi màn hình đều được rà soát, và phần lớn đã được cải thiện đáng kể về tính dễ dùng, bên cạnh diện mạo Material 3 mới mẻ.</string>
+  <string name="beta_special_intro_ios">Chào mừng bạn đến với bản beta AndBible 6.0! Nếu bạn từng dùng AndBible cho iOS 1.0, đây là một thay đổi lớn: phiên bản 6.0 thay thế nó bằng ứng dụng AndBible dùng chung, cùng một ứng dụng chạy trên Android, iPhone, iPad và máy Mac Apple Silicon, Windows và Linux. Nó được xây dựng trên mã nguồn đã phục vụ người dùng Android hơn một thập kỷ, được viết lại bằng bộ công cụ giao diện người dùng mới, và giao diện cũng được thiết kế lại: mọi màn hình đều được rà soát, và phần lớn đã được cải thiện đáng kể về tính dễ dùng.</string>
+  <string name="beta_special_intro_desktop">Chào mừng bạn đến với bản beta AndBible 6.0, và đến với AndBible trên Windows và Linux! Đây là phiên bản máy tính để bàn đầu tiên của AndBible: cùng một ứng dụng nay chạy trên Android, iPhone, iPad và máy Mac Apple Silicon, Windows và Linux. Nó được xây dựng trên mã nguồn đã phục vụ người dùng Android hơn một thập kỷ, được viết lại bằng bộ công cụ giao diện người dùng mới, và giao diện cũng được thiết kế lại: mọi màn hình đều được rà soát, và phần lớn đã được cải thiện đáng kể về tính dễ dùng.</string>
+  <string name="beta_special_redesign">Giao diện được thiết kế lại: menu, cài đặt và hộp thoại rõ ràng hơn, điều hướng nhất quán hơn, cùng nhiều cải tiến nhỏ về quy trình sử dụng trên toàn ứng dụng.</string>
+  <string name="beta_special_data_kept">Các tính năng, dữ liệu và cài đặt của bạn vẫn còn nguyên.</string>
+  <string name="beta_special_platforms">Cùng một ứng dụng nay chạy trên Android, iPhone, iPad và máy Mac Apple Silicon, Windows và Linux. Các nền tảng mới cũng đang được thử nghiệm.</string>
+  <string name="beta_special_additions_android">Hai bổ sung nhỏ hơn: đồng bộ WebDAV (máy chủ riêng của bạn, NAS hoặc bất kỳ dịch vụ WebDAV nào, bên cạnh Google Drive và Nextcloud), và một chỉ mục tìm kiếm mới sẽ được tự động xây dựng lại một lần sau khi cập nhật.</string>
+  <string name="beta_special_one_app">Một ứng dụng trên mọi thiết bị của bạn: cùng các tính năng và quy trình trên điện thoại, máy tính bảng và máy tính.</string>
+  <string name="beta_special_sync_ios">Đồng bộ giữa các thiết bị của bạn qua Nextcloud, WebDAV (máy chủ riêng của bạn, NAS hoặc bất kỳ dịch vụ WebDAV nào) hoặc iCloud Drive.</string>
+  <string name="beta_special_sync_desktop">Đồng bộ giữa các thiết bị của bạn qua Nextcloud hoặc WebDAV (máy chủ riêng của bạn, NAS hoặc bất kỳ dịch vụ WebDAV nào).</string>
+  <string name="beta_special_feedback">Nếu thiếu điều gì, điều gì hoạt động khác trước hoặc khó tìm hơn, xin hãy cho chúng tôi biết, kể cả khi đó có thể là chủ ý.</string>
+  <string name="beta_special_backup">Nên sao lưu trước khi thử nghiệm (Menu chính → %s).</string>
+  <string name="beta_special_beta_warning">Đây là phiên bản beta: không phải mọi thứ đều đã hoàn thiện hoặc được kiểm thử đầy đủ, và có thể có lỗi. Khi dùng nó, bạn là người thử nghiệm beta, và các báo cáo lỗi của bạn là điều làm nên bản phát hành cuối cùng tốt đẹp.</string>
+  <string name="beta_special_leave_beta_android">Nếu bạn không có ý định thử nghiệm, bạn có thể rời khỏi %s và quay lại phiên bản ổn định.</string>
+  <string name="beta_special_report">Vui lòng báo lỗi qua %1$s (ưu tiên) hoặc Menu chính → %2$s.</string>
+  <string name="beta_special_report_android">Vui lòng báo lỗi qua %1$s (ưu tiên), Google Play hoặc Menu chính → %2$s.</string>
+  <string name="beta_special_other_devices_title">AndBible trên các thiết bị khác của bạn</string>
+  <string name="beta_special_other_devices_intro">Cùng bản beta này có sẵn cho mọi thiết bị của bạn:</string>
+  <string name="beta_special_other_android">Android: tham gia %1$s, hoặc tải APK từ bản phát hành beta mới nhất trên %2$s.</string>
+  <string name="beta_special_play_beta_link">chương trình beta trên Google Play</string>
+  <string name="beta_special_other_apple">iPhone, iPad và máy Mac Apple Silicon: cài đặt ứng dụng TestFlight của Apple và tham gia %s.</string>
+  <string name="beta_special_testflight_link">AndBible beta công khai</string>
+  <string name="beta_special_other_desktop">Windows (.msi) và Linux (.deb hoặc AppImage): tải về từ bản phát hành beta mới nhất trên %s.</string>
+  <string name="beta_special_installation_guide">Hướng dẫn từng bước có trong %s.</string>
+  <string name="beta_special_installation_guide_link">hướng dẫn cài đặt</string>
+  <string name="beta_special_regards">Trân trọng, Tuomas</string>
+  <string name="beta_special_sponsor">T.B. Bạn có thể hỗ trợ tài chính cho việc phát triển AndBible bằng cách %s.</string>
+  <string name="beta_special_sponsor_link">tài trợ giờ phát triển</string>
   <string name="open_settings">Mở cài đặt</string>
   <!--History-->
   <string name="history_for">Lịch sử (%1$s: Cửa sổ %2$d)</string>
@@ -658,18 +951,29 @@
   <string name="help_search_title">Tìm kiếm</string>
   <!--TODO: to be removed-->
   <string name="help_search_text2">Văn bản tìm kiếm có thể bao gồm các ký tự đặc biệt như *, AND, OR, NOT</string>
+  <string name="help_search_bible">Chọn cách khớp các từ: Tất cả các từ tìm các câu chứa mọi từ, Bất kỳ từ nào tìm các câu chứa ít nhất một từ, và Cụm từ tìm các từ nằm cạnh nhau theo đúng thứ tự đó.\n\nTrong một lần tìm kiếm, bạn cũng có thể dùng * và ? làm ký tự đại diện (ví dụ bless* khớp với blessed và blessing), kết hợp các từ khóa bằng AND, OR và NOT, và tìm trực tiếp theo số Strong (ví dụ strong:h0430).</string>
+  <string name="help_search_epub">Chọn cách khớp các từ: Tất cả các từ tìm các đoạn chứa mọi từ, Bất kỳ từ nào tìm các đoạn chứa ít nhất một từ, và Cụm từ tìm các từ nằm cạnh nhau theo đúng thứ tự đó.\n\nCú pháp truy vấn thô chuyển văn bản của bạn đến công cụ tìm kiếm mà không thay đổi, nên bạn có thể tự viết truy vấn: grace AND faith, grace OR faith, grace NOT faith, \"hope of glory\" để tìm đúng cụm từ, bless* để khớp mọi từ bắt đầu bằng bless, và grace NEAR faith để tìm chúng ở gần nhau.</string>
   <string name="help_search_details">Vui lòng xem %s để biết thêm chi tiết.</string>
-  <string name="help_apache_lucene">Apache Lucene - Cú pháp trình phân tích cú pháp truy vấn</string>
+  <string name="help_search_syntax">Cú pháp tìm kiếm</string>
   <string name="help_fts5">Cú pháp truy vấn toàn văn bản FTS5</string>
   <string name="help_workspaces_title">Không gian làm việc</string>
   <string name="help_workspaces_text">Không gian làm việc cho phép có nhiều môi trường làm việc phụ thuộc vào ngữ cảnh. Các chức năng không gian làm việc có thể được truy cập qua mục Không gian làm việc trong menu tùy chọn (góc trên bên phải). Cách nhanh để truy cập không gian làm việc là vuốt xuống từ thanh công cụ. Bạn cũng có thể sử dụng thao tác vuốt trái và vuốt phải trên thanh công cụ để chuyển sang không gian làm việc trước / tiếp theo.</string>
+  <string name="help_study_tools_title">Công cụ nghiên cứu</string>
+  <string name="help_study_tools_text">Chạm vào một số Strong để tra từ Hy Lạp hoặc Hê-bơ-rơ đằng sau một câu trong từ điển. Chạm vào một tham chiếu chéo để đọc nó trong cửa sổ liên kết mà không mất vị trí đang đọc trong văn bản.</string>
+  <string name="help_look_and_feel_title">Giao diện</string>
+  <string name="help_look_and_feel_text">Chế độ ban đêm, cỡ chữ và phông chữ, màu sắc và lề nằm trong Tùy chọn văn bản trong menu tùy chọn (ba chấm, góc trên bên phải). Có thể đặt cho mọi không gian làm việc, cho một không gian làm việc hoặc cho một cửa sổ riêng.</string>
   <string name="help_hidden_features_title">Phím tắt ẩn</string>
-  <string name="help_hidden_features_text">Vuốt xuống từ thanh công cụ để hiển thị bộ chọn không gian làm việc. Nhấn giữ nút cửa sổ để thu nhỏ nhanh. Nhấn giữ nút đọc trên thanh công cụ để nhanh chóng vào cài đặt đọc. Nhấn giữ tiêu đề vị trí câu trên thanh công cụ để chuyển đến bộ chọn tài liệu. Nhấn giữ nút Quay lại để truy cập danh sách Lịch sử.</string>
+  <string name="help_hidden_features_text">Vuốt xuống từ thanh công cụ để hiển thị bộ chọn không gian làm việc. Nhấn giữ nút cửa sổ để thu nhỏ nhanh. Nhấn giữ nút đọc trên thanh công cụ để nhanh chóng vào cài đặt đọc. Nhấn giữ tiêu đề vị trí câu trên thanh công cụ để chuyển đến bộ chọn tài liệu.</string>
   <string name="help_window_pinning_title">Ghim cửa sổ</string>
   <string name="help_window_pinning_text">Bạn có thể bật ghim cửa sổ từ menu tùy chọn (ba chấm, góc trên bên phải). Nếu ghim cửa sổ được bật, bạn có thể hiển thị nhiều cửa sổ được ghim trong chế độ xem Kinh Thánh, nhưng chỉ một cửa sổ không được ghim. Các cửa sổ được ghim hiển thị trước, sau đó là các cửa sổ không được ghim. Bạn có thể muốn mở các tài liệu Kinh Thánh dưới dạng cửa sổ được ghim, và chú giải, bản đồ, v.v. dưới dạng cửa sổ không được ghim. Khi đó bạn có thể luôn mở sẵn các tài liệu Kinh Thánh, và dễ dàng chuyển đổi giữa chú giải và các tài liệu bổ sung khác khi nghiên cứu Kinh Thánh.</string>
   <!--Welcome text-->
-  <string name="redownload_documents">Tải xuống nhanh</string>
-  <string name="welcome_message">Cảm ơn bạn đã tải xuống %s. Hiện tại chưa có Kinh Thánh hoặc tài liệu nào được cài đặt. Để tiếp tục, vui lòng cài đặt ít nhất 1 tài liệu bằng cách tải xuống từ internet, hoặc tải từ tệp sao lưu tài liệu zip.</string>
+  <string name="welcome_intro">Thư viện của bạn chưa có tài liệu nào. Hãy thêm một vài tài liệu để bắt đầu.</string>
+  <string name="welcome_redownload_row_hint">Chọn từ các tài liệu đã cài đặt trước đây</string>
+  <string name="welcome_download_row_hint">Duyệt danh mục trực tuyến</string>
+  <string name="welcome_restore_row_hint">Tệp cơ sở dữ liệu chứa đánh dấu và ghi chú</string>
+  <string name="welcome_link_website">Trang web</string>
+  <string name="welcome_link_github">GitHub</string>
+  <string name="welcome_link_video">Video</string>
   <!--Supported file formats for documents-->
   <!--argument is app_name_andbible (AndBible).-->
   <string name="choose_file">Bạn phải chọn tệp muốn tải vào %s.</string>
@@ -683,12 +987,10 @@
   <string name="format_ttf">Phông chữ TTF (*.ttf)</string>
   <string name="format_csv_prompts">Tiện ích bổ sung lệnh AI (*.csv)</string>
   <string name="format_studypads">Sổ tay nghiên cứu từ cơ sở dữ liệu AndBible (*.abdb)</string>
-  <string name="redownload_message">Đã tìm thấy danh sách sách/tài liệu trước đây. Nhấn bên dưới để dễ dàng tải xuống lại chúng.</string>
   <!--Uncategorized-->
   <string name="close">Đóng</string>
+  <string name="reading_toolbar_options">Thêm tùy chọn</string>
   <string name="something_with_parenthesis">%1$s (%2$s)</string>
-  <string name="first_time_help_do_not_show_again">Tôi hiểu rồi</string>
-  <string name="first_time_help_show_next_time">Hiển thị lại lần sau</string>
   <string name="strongs_mode_title">Chọn chế độ Strong\'s</string>
   <string name="download_dialog_message">Không thể tải xuống các sách sau:</string>
   <string name="journal_description">Sổ tay nghiên cứu có thể chỉnh sửa với văn bản tùy chỉnh và đánh dấu</string>
@@ -707,7 +1009,6 @@
   <string name="give_passphrase_for_module">Tài liệu %s được mã hóa và cần mật khẩu để mở khóa</string>
   <string name="unlock_module">Đặt mật khẩu mô-đun</string>
   <string name="unlock_info">Thông tin mở khóa mô-đun được mã hóa</string>
-  <string name="try_again_passphrase">Mật khẩu không đúng, thử lại?</string>
   <string name="show_unlock_info">Mô-đun &amp; thông tin mở khóa</string>
   <string name="prefs_experimental_features_title">Tính năng thử nghiệm</string>
   <string name="prefs_experimental_features_summary">Chọn tính năng thử nghiệm nào cần bật. Các tính năng này vẫn đang được phát triển và có thể thay đổi hoặc bị xóa</string>
@@ -740,9 +1041,6 @@
   <string name="active_window_indicator_summary">Đánh dấu góc cửa sổ để nhận biết cửa sổ nào đang hoạt động</string>
   <string name="app_licence_title">Giấy phép mã nguồn mở</string>
   <string name="how_to_contribute">Cách đóng góp?</string>
-  <string name="confirm_delete_bookmarks">Bạn có muốn xóa %d đánh dấu và ghi chú của chúng không?</string>
-  <string name="confirm_delete_orphaned_bookmarks">Nhãn đã chọn được gắn với %d đánh dấu không có nhãn nào khác. Bạn có muốn xóa các đánh dấu này cùng với nhãn không?</string>
-  <string name="delete_label_and_bookmarks">Xóa nhãn và đánh dấu</string>
   <string name="delete_label_only">Chỉ xóa nhãn</string>
   <string name="module_size_megabytes">%.1f MB</string>
   <string name="tell_friend_title">Giới thiệu cho bạn bè</string>
@@ -773,8 +1071,6 @@
   <string name="old_webview">Gói Android WebView quá cũ (%1$s). Bạn cần nâng cấp gói Android WebView lên ít nhất phiên bản %2$s để sử dụng %3$s. Đối với hầu hết các thiết bị, có thể thực hiện qua %4$s.</string>
   <string name="play">Google Play</string>
   <string name="proceed_anyway">Tiếp tục dù sao</string>
-  <string name="proceed">Tiếp tục</string>
-  <string name="rate_title">Đánh giá và nhận xét ứng dụng</string>
   <string name="rate_message5">Các đánh giá tích cực và chi tiết giúp ích rất nhiều cho Dự án Mã nguồn mở AndBible. Cảm ơn bạn!</string>
   <string name="rate_message6">Trước khi viết đánh giá tiêu cực, vui lòng xem xét những điều sau:</string>
   <!--parameters are actions (file a bug, send email)-->
@@ -799,13 +1095,11 @@
   <string name="display_mode_underline">Gạch chân</string>
   <string name="display_mode_marker">Chỉ đánh dấu</string>
   <string name="display_mode_hidden">Ẩn</string>
+  <string name="display_mode_inherit">Giống lựa chọn</string>
   <string name="workspace_override_indicator">Nhãn này có chế độ hiển thị riêng cho không gian làm việc</string>
   <string name="primary_label">Nhãn chính</string>
   <string name="favourite_label">Nhãn yêu thích</string>
   <string name="edit_label">Chỉnh sửa nhãn</string>
-  <string name="delete_label_confirmation">Bạn có muốn xóa nhãn đánh dấu \"%s\"? Tất cả ghi chú Sổ tay nghiên cứu liên quan cũng sẽ bị xóa.</string>
-  <string name="bookmark_underline_style_arbitrary">Kiểu gạch chân cho đánh dấu theo vùng chọn</string>
-  <string name="bookmark_underline_style_whole_verse">Kiểu gạch chân cho đánh dấu toàn câu</string>
   <string name="active_labels">Nhãn đã chọn</string>
   <string name="recent_labels">Nhãn gần đây</string>
   <string name="other_labels">Nhãn khác</string>
@@ -814,7 +1108,7 @@
   <string name="book_menu_show_long_book_name">Hiển thị tên sách đầy đủ</string>
   <string name="book_menu_show_progress_bars">Hiển thị thanh tiến trình</string>
   <string name="reset_workspace_labels">Bạn có muốn đặt lại cài đặt tự động gán và yêu thích cho không gian làm việc này không?</string>
-  <string name="reset_hide_labels">Bạn có muốn đặt lại cài đặt ẩn các nhãn đã chỉ định không?</string>
+  <string name="clear_auto_assign_labels">Xóa nhãn tự động gán</string>
   <string name="reorder">Sắp xếp lại</string>
   <string name="system_items">Thao tác hệ thống</string>
   <string name="system_items1">Thêm</string>
@@ -824,8 +1118,10 @@
   <string name="prefs_double_tap_to_fullscreen_title">Nhấn đúp để toàn màn hình</string>
   <string name="prefs_double_tap_to_fullscreen_summary">Vào chế độ toàn màn hình bằng cách nhấn đúp vào cửa sổ</string>
   <string name="toggle_fullscreen">Toàn màn hình</string>
+  <string name="desktop_fullscreen_hint">Nhấn Esc hoặc F11 để thoát toàn màn hình</string>
+  <string name="ios_fullscreen_hint">Chạm hai lần hoặc chạm vào nút để thoát toàn màn hình.</string>
+  <string name="desktop_exit_fullscreen">Thoát toàn màn hình</string>
   <string name="exit_fullscreen">Nhấn đúp màn hình để thoát toàn màn hình</string>
-  <string name="reset_app_prefs">Bạn có muốn đặt lại tất cả tùy chọn ứng dụng toàn cục được hiển thị trên màn hình này về giá trị mặc định không?</string>
   <string name="label_red">Đỏ</string>
   <string name="label_green">Xanh lá</string>
   <string name="label_blue">Xanh dương</string>
@@ -836,7 +1132,6 @@
   <string name="reset_databases_title">Đặt lại cơ sở dữ liệu</string>
   <string name="reset_databases_description">Đặt lại từng cơ sở dữ liệu về trạng thái trống ban đầu. Không thể hoàn tác thao tác này.</string>
   <string name="last_crash_info_title">Thông tin sự cố gần nhất</string>
-  <string name="reset_database_confirm">Thao tác này sẽ xóa vĩnh viễn tất cả dữ liệu trong \"%1$s\" và đặt lại về trạng thái ban đầu. Không thể hoàn tác.\n\nBạn có chắc chắn không?</string>
   <string name="reset_database_success">Cơ sở dữ liệu đã được đặt lại thành công</string>
   <string name="reset_something">Đặt lại: %1$s</string>
   <string name="export">Xuất</string>
@@ -885,19 +1180,42 @@
   <string name="instructions_for_translators">hướng dẫn cho người dịch</string>
   <string name="questions_title">Câu hỏi?</string>
   <string name="bookmark_style">Kiểu đánh dấu</string>
+  <string name="bookmark_style_preview_sample">Vì Đức Chúa Trời yêu thương thế gian</string>
+  <string name="bookmark_style_selection">Đánh dấu vùng văn bản chọn</string>
+  <string name="bookmark_style_whole_verse">Đánh dấu cả câu</string>
+  <!--Switch in the label editor: reveals a separate style picker for whole-verse bookmarks.-->
+  <string name="bookmark_style_whole_verse_custom">Dùng kiểu khác cho đánh dấu cả câu</string>
+  <!--Round 15a: the label-list style tags name the AXIS; the decoration itself shows the style.-->
+  <string name="bookmark_style_tag_selection">Vùng chọn</string>
+  <string name="bookmark_style_tag_whole_verse">Cả câu</string>
+  <string name="bookmark_style_tag_workspace">Không gian làm việc</string>
+  <string name="show_style_examples">Hiển thị ví dụ kiểu</string>
+  <string name="labels_search_section">Tìm kiếm</string>
+  <string name="labels_filter_section">Hiển thị</string>
+  <string name="labels_filter_auto_assign">Chỉ nhãn tự động gán</string>
+  <string name="labels_filter_favourite">Chỉ nhãn yêu thích</string>
+  <!--Round 15a: the labels help legend. No %s placeholders — the icon is its own column.-->
+  <string name="manage_labels_help_checkbox">Đánh dấu chọn một nhãn để gán nó cho đánh dấu này.</string>
+  <string name="manage_labels_help_primary">Nhãn chính. Màu và kiểu của nó là những gì đánh dấu hiển thị.</string>
+  <string name="manage_labels_help_autoassign">Tự động gán nhãn này cho mọi đánh dấu mới. Tia chớp rỗng nghĩa là tắt.</string>
+  <string name="manage_labels_help_favourite">Giữ nhãn trong mục yêu thích để truy cập nhanh.</string>
+  <string name="manage_labels_help_styles">Dưới tên nhãn, một ví dụ nhỏ cho thấy diện mạo của nhãn: Vùng chọn cho đánh dấu vùng văn bản chọn, Cả câu cho đánh dấu cả câu, và thẻ Không gian làm việc cho kiểu mà không gian làm việc này ghi đè. Ví dụ màu xám không có trang trí nghĩa là các đánh dấu của nhãn không được vẽ. Ẩn các ví dụ từ menu ⋮.</string>
+  <string name="manage_labels_help_reorder">Sắp xếp lại danh sách từ menu ⋮.</string>
+  <string name="manage_labels_help_narrow_toggles">Trên màn hình hẹp, danh sách bỏ các biểu tượng chính, tự động gán và yêu thích để dành chỗ cho tên nhãn. Chạm vào một nhãn để đặt chúng trong trình chỉnh sửa của nhãn đó.</string>
   <string name="added_to_bookmark">Được gán cho đánh dấu này</string>
   <string name="strongs_links">Liên kết</string>
   <string name="strongs_text_and_links">Văn bản và Liên kết</string>
   <string name="strongs_hidden_links">Liên kết ẩn</string>
   <string name="verse_tip">Để chọn một phần hoặc nhiều câu, bạn có thể nhấn giữ vào văn bản Kinh Thánh</string>
-  <string name="permission_required">Cần cấp quyền</string>
   <string name="labels_search_hint">Tìm kiếm</string>
+  <string name="label_assign_edit_labels">Chỉnh sửa nhãn</string>
+  <string name="label_assign_filter_favourites">Yêu thích</string>
+  <string name="label_assign_filter_auto_assign">Tự động gán</string>
   <string name="search_mode_name_start">Tên (từ đầu)</string>
   <string name="search_mode_name_contains">Tên (chứa)</string>
   <string name="search_mode_content">Nội dung</string>
   <string name="search_results_matches">%d kết quả</string>
   <string name="search_results_match">1 kết quả</string>
-  <string name="progress_status_permission">Để hiển thị thông báo (trạng thái tải xuống, xử lý, trạng thái đọc), chúng tôi cần quyền của bạn.</string>
   <!--Discrete mode settings-->
   <string name="app_name_calculator">Máy tính đơn giản</string>
   <string name="prefs_persecution_cat">Cài đặt cho những người bị bức hại</string>
@@ -923,6 +1241,7 @@
   <string name="sync_group_n">Nhóm %d</string>
   <string name="disable_sync">Tắt đồng bộ hóa</string>
   <string name="open_in_window">Mở kết quả trong cửa sổ</string>
+  <string name="open_result_in_links_window">Mở kết quả trong cửa sổ liên kết</string>
   <!--Custom repositories-->
   <!--Custom document repositories that can store any AndBible-compatible documents. User can easily install documents from such repositories by adding repository url here.-->
   <string name="custom_repositories">Kho lưu trữ tùy chỉnh</string>
@@ -930,10 +1249,8 @@
   <string name="custom_repositories_create_button_label">Thêm kho lưu trữ tùy chỉnh</string>
   <string name="custom_repositories_info_button_label">Thông tin</string>
   <string name="repository_specification">URL kho lưu trữ</string>
-  <string name="delete_custom_repository">Bạn có muốn xóa kho lưu trữ tùy chỉnh %s không?</string>
   <string name="custom_repositories_help1">Để thêm kho lưu trữ tùy chỉnh mới, hãy nhập hoặc sao chép &amp; dán URL kho lưu trữ tùy chỉnh vào đây.</string>
   <string name="custom_repositories_help2">Bạn có thể đọc thêm thông tin về kho lưu trữ tùy chỉnh tại %s.</string>
-  <string name="wiki_page">Trang WIKI</string>
   <string name="custom_repositories_help0">Bạn có thể cài đặt tài liệu từ các kho lưu trữ tùy chỉnh bên ngoài bằng cách thêm kho lưu trữ tùy chỉnh.</string>
   <string name="duplicate_custom_repository">Kho lưu trữ với tên %s đã tồn tại, không thể thêm kho lưu trữ khác.</string>
   <string name="packages_dir">Thư mục gói (tệp Zip)</string>
@@ -950,7 +1267,7 @@
   <string name="db_repositories">Kho lưu trữ và các cài đặt liên quan</string>
   <string name="db_bookmarks">Đánh dấu, Ghi chú của tôi, Nhãn và Sổ tay nghiên cứu</string>
   <string name="synchronizing">Đang đồng bộ hóa…</string>
-  <string name="overrideBackup">Cơ sở dữ liệu hiện có mà thiết bị này chưa đồng bộ hóa được tìm thấy trên Cloud. Cơ sở dữ liệu chứa %s. Bạn muốn làm gì?</string>
+  <string name="notification_finished">Đã hoàn tất</string>
   <string name="reading_plans_content">Kế hoạch đọc và trạng thái của chúng</string>
   <string name="bookmarks_contents">Đánh dấu, Nhãn và Sổ tay nghiên cứu</string>
   <string name="workspaces_contents">Không gian làm việc và Cửa sổ</string>
@@ -970,22 +1287,46 @@
   <string name="reading_progress_calendar">Hoạt động đọc</string>
   <string name="reading_progress_cycle">Chu kỳ %d</string>
   <string name="reading_progress_new_cycle">Chu kỳ mới</string>
-  <string name="reading_progress_new_cycle_confirm">Bắt đầu chu kỳ đọc mới? Điều này sẽ bắt đầu theo dõi tiến độ của bạn từ đầu, trong khi vẫn giữ nguyên dữ liệu chu kỳ trước.</string>
   <string name="reading_progress_previous_cycle">Chu kỳ trước</string>
   <string name="reading_progress_next_cycle">Chu kỳ tiếp theo</string>
-  <string name="cloud_fetch_and_restore_initial">Sao chép từ Cloud sang thiết bị này</string>
-  <string name="cloud_create_new">Sao chép từ thiết bị này lên Cloud</string>
-  <string name="cloud_disable_sync">Hủy &amp; tắt đồng bộ hóa</string>
   <string name="cloud_sync_title">Đồng bộ hóa thiết bị</string>
   <string name="reset_sync">Đăng xuất</string>
   <string name="prefs_reset_sync_summary">Tắt đồng bộ hóa và đặt lại các cài đặt liên quan.</string>
-  <string name="sync_confirmation">Bạn có chắc muốn đăng xuất và đặt lại đồng bộ hóa không?</string>
   <string name="cloud_info">Thông tin Cloud</string>
   <string name="cloud_info_summary">Dữ liệu trong bộ nhớ đám mây: %s Mb</string>
   <string name="sync_adapter">Backend đồng bộ hóa</string>
   <string name="sync_adapter_summary">Hiện tại: %s</string>
+  <string name="sync_adapter_unavailable">Đồng bộ hóa bị tắt vì phần phụ trợ đã lưu không khả dụng trên thiết bị này. Hãy chọn một phần phụ trợ được hỗ trợ để thiết lập đồng bộ hóa.</string>
   <string name="adapters_google_drive">Google Drive</string>
-  <string name="adapters_next_cloud">Next Cloud</string>
+  <string name="google_drive_signin_incomplete">Đăng nhập chưa hoàn tất. Bạn có thể đóng thẻ này và quay lại AndBible.</string>
+  <string name="google_drive_signin_done">Đã đăng nhập. Bạn có thể đóng thẻ này và quay lại AndBible.</string>
+  <string name="google_drive_signin_required">Phiên đăng nhập Google Drive của bạn đã hết hạn hoặc bị thu hồi. Hãy đăng nhập lại để tiếp tục đồng bộ hóa.</string>
+  <string name="google_drive_no_account">Không thể dùng tài khoản Google cho đồng bộ Google Drive. Hãy đảm bảo đã thêm tài khoản Google trên thiết bị này (trong cài đặt thiết bị), sau đó đăng nhập lại trong cài đặt đồng bộ và chọn tài khoản đó.</string>
+  <string name="google_drive_signin_interrupted">Đăng nhập Google bị gián đoạn. Hãy thử lại.</string>
+  <string name="adapters_next_cloud">Nextcloud</string>
+  <string name="adapters_webdav">WebDAV</string>
+  <string name="sync_server_url_hint">Địa chỉ máy chủ của bạn, ví dụ https://cloud.example.com (https:// sẽ được thêm nếu bạn bỏ qua)</string>
+  <string name="webdav_server_url_hint">Địa chỉ của thư mục WebDAV, ví dụ https://nas.local/dav/ hoặc https://cloud.example.com/remote.php/dav/files/USERNAME/</string>
+  <string name="sync_server_url_missing">Thiếu địa chỉ máy chủ. Hãy nhập địa chỉ máy chủ đồng bộ của bạn.</string>
+  <string name="webdav_https_required">Đồng bộ hóa yêu cầu địa chỉ https:// an toàn.</string>
+  <string name="sync_waiting_for_pass">Đang chờ lần đồng bộ hiện tại hoàn tất…</string>
+  <string name="sync_pending_on">Sẽ được bật</string>
+  <string name="sync_pending_off">Sẽ được tắt</string>
+    <plurals name="sync_pending_changes">
+        <item quantity="other">%1$d thay đổi</item>
+    </plurals>
+  <string name="sync_pending_leave_title">Áp dụng các thay đổi đồng bộ của bạn?</string>
+  <string name="sync_checking_cloud_title">Đang kiểm tra đám mây…</string>
+  <string name="sync_checking_cloud_text">Đang tìm dữ liệu mà các thiết bị khác đã đồng bộ.</string>
+  <string name="webdav_certificate_title">Chứng chỉ máy chủ</string>
+  <string name="adapters_icloud_drive">iCloud Drive</string>
+  <string name="webdav_untrusted_certificate_title">Chứng chỉ máy chủ không đáng tin cậy</string>
+  <string name="webdav_untrusted_certificate_message">Chứng chỉ của %1$s không được Android tin cậy. Chỉ tin cậy nếu bạn nhận ra nó, ví dụ vì chính bạn đã thiết lập máy chủ này.\n\nChủ thể: %2$s\nNgười cấp: %3$s\nHiệu lực: %4$s – %5$s\nSHA-256: %6$s</string>
+  <string name="webdav_trust_certificate">Tin cậy chứng chỉ này</string>
+  <string name="webdav_wrong_credentials">Sai tên người dùng hoặc mật khẩu.</string>
+  <string name="webdav_not_a_folder">Địa chỉ này không phải là thư mục WebDAV.</string>
+  <string name="webdav_certificate_changed">Chứng chỉ máy chủ đã thay đổi. Đồng bộ hóa bị tạm dừng cho đến khi bạn xác nhận chứng chỉ mới, việc mà AndBible sẽ hỏi vào lần tiếp theo ứng dụng mở hoặc đồng bộ ở nền trước.</string>
+  <string name="webdav_storage_full">Dung lượng lưu trữ của máy chủ đã đầy.</string>
   <string name="auth_server_uri">URL máy chủ</string>
   <string name="auth_username">Tên người dùng</string>
   <string name="auth_password">Mật khẩu</string>
@@ -994,13 +1335,6 @@
   <string name="synchronization_categories">Danh mục đồng bộ hóa</string>
   <string name="sync_general_settings">Thông tin &amp; cài đặt chung</string>
   <string name="sync_introduction">Giới thiệu</string>
-  <string name="are_you_sure">Bạn có chắc không?</string>
-  <string name="are_you_sure_reset_local">Thao tác này sẽ đặt lại cơ sở dữ liệu cục bộ cho %s bằng nội dung hiện đang lưu trữ trong dịch vụ đám mây.</string>
-  <string name="are_you_sure_reset_cloud">Thao tác này sẽ đặt lại cơ sở dữ liệu đám mây cho %s bằng nội dung bạn có trên thiết bị này.</string>
-  <string name="sync_cant_fetch">Phiên bản cơ sở dữ liệu hoặc tệp vá lỗi lưu trữ trên Cloud cao hơn phiên bản được ứng dụng này hỗ trợ.</string>
-  <string name="sync_disabling">Đang tắt đồng bộ hóa cho %s trong thời gian này.</string>
-  <string name="sync_update_app">Vui lòng cập nhật ứng dụng để tiếp tục đồng bộ hóa.</string>
-  <string name="sign_in_failed">Đăng nhập vào dịch vụ backend đồng bộ hóa thất bại.</string>
   <!--... after restoring from backup file-->
   <string name="disabling_sync">Đang tắt đồng bộ hóa đám mây. Bạn phải bật lại thủ công sau khi khôi phục.</string>
   <string name="report">Báo cáo</string>
@@ -1010,25 +1344,26 @@
   <!--MyBible/MySword module support-->
   <string name="sqlite_cant_read">Không thể đọc tệp</string>
   <string name="sqlite_invalid_file">Tệp module hoặc tên tệp không hợp lệ: %s</string>
+  <string name="module_open_failed">Không thể mở mô-đun: %s</string>
   <string name="sqlite_cant_write">Không thể ghi (hoặc ghi đè) tệp</string>
   <string name="install_failed_reason">Cài đặt module thất bại vì lý do sau: %s.</string>
   <string name="no_file_manager">Không tìm thấy ứng dụng nào để chọn tệp. Vui lòng cài đặt trình quản lý tệp rồi thử lại.</string>
   <!--Other / uncategorized-->
-  <string name="app_opened_elsewhere">Ứng dụng đã mở ở nơi khác</string>
-  <string name="open_here">Mở tại đây</string>
-  <string name="external_link">Liên kết ngoài</string>
-  <string name="external_link_question">Thao tác này sẽ mở liên kết ngoài %s trong ứng dụng trình duyệt, bạn có muốn tiếp tục không?</string>
+  <string name="external_link_dont_ask_again">Không hỏi lại cho %s</string>
   <string name="nameless">Chưa xác định tiêu đề</string>
   <string name="prefs_in_window_bible_bookmark_modal_buttons_title">Hành động một chạm (Kinh Thánh)</string>
   <string name="prefs_in_window_gen_bookmark_modal_buttons_title">Hành động một chạm (Khác)</string>
   <string name="prefs_in_window_bookmark_modal_buttons_description">Khi nhấn vào văn bản, cửa sổ hành động một chạm sẽ xuất hiện. Nên hiển thị nút hành động nào?</string>
   <string name="processing_epub">Đang xử lý EPUB: %s</string>
+  <string name="epub_no_readable_chapters">Không tìm thấy chương nào đọc được trong “%s”</string>
+  <string name="epub_no_readable_chapters_help">Hãy thử nhập một bản sao khác của EPUB này, hoặc kiểm tra xem nó có chứa các chương đọc được không.</string>
   <string name="buy_development">Mua công việc phát triển</string>
   <string name="buy_development2">Ủng hộ dự án</string>
   <string name="dont_show">Đừng hiển thị thông báo này nữa</string>
   <string name="pref_font_size_multiplier_title">Hệ số cỡ chữ</string>
   <string name="pref_font_size_multiplier_summary_1">Nhân cỡ chữ văn bản với số này.</string>
   <string name="pref_font_size_multiplier_summary_2">Hữu ích nếu bạn có thiết bị được đồng bộ hóa sử dụng với cỡ chữ lớn hơn.</string>
+  <string name="pref_font_size_multiplier_percent_format">%d %%</string>
   <string name="current_value">Giá trị hiện tại: %s</string>
   <string name="prefs_bible_view_swipe_mode_title">Hành động cho cử chỉ vuốt trái/phải</string>
   <string name="prefs_bible_view_swipe_mode_summary">Cử chỉ vuốt trái/phải có thể dùng để chuyển sang trang/chương tiếp theo.</string>
@@ -1064,8 +1399,6 @@
   <string name="memorize_include_reference_summary">Thêm tham chiếu câu (ví dụ: Giăng 3:16) làm mục cuối cùng để thuộc lòng</string>
   <string name="reading_progress_settings">Tiến độ &amp; thuộc lòng</string>
   <string name="reading_progress_settings_summary">Cài đặt tự động theo dõi, thuộc lòng và luyện gõ</string>
-  <string name="memorize_confirm_unmark">Xóa trạng thái đã thuộc lòng cho %s?</string>
-  <string name="memorize_confirm_remove_target">Xóa mục tiêu thuộc lòng %s?</string>
   <string name="memorize_tab_reading">Đọc</string>
   <string name="memorize_tab_memorization">Thuộc lòng</string>
   <string name="memorize_verses_memorized">Đã thuộc lòng</string>
@@ -1091,7 +1424,6 @@
   <string name="llm_reset_usage_title">Đặt lại dữ liệu sử dụng</string>
   <string name="llm_reset_usage_summary">Xóa theo dõi tích lũy token và chi phí</string>
   <string name="llm_reset_usage_confirm_title">Đặt lại dữ liệu sử dụng?</string>
-  <string name="llm_reset_usage_confirm_message">Thao tác này sẽ xóa tất cả dữ liệu sử dụng tích lũy.</string>
   <string name="llm_custom_input_price_title">Giá đầu vào ($/Mtoken)</string>
   <string name="llm_custom_output_price_title">Giá đầu ra ($/Mtoken)</string>
   <string name="llm_cost_total">Tổng cộng: %1$s</string>
@@ -1105,10 +1437,9 @@
   <string name="llm_parse_error_no_choices">Không có lựa chọn trong phản hồi OpenAI</string>
   <string name="llm_parse_error_openai">Không thể phân tích phản hồi OpenAI: %1$s</string>
   <string name="llm_parse_error_anthropic">Không thể phân tích phản hồi Anthropic: %1$s</string>
+  <string name="llm_error_empty_response">Mô hình đã trả về phản hồi trống.</string>
   <string name="llm_error_unknown">Lỗi không xác định</string>
   <string name="llm_error_max_iterations">Đã đạt số vòng lặp tối đa (%1$d) mà chưa hoàn thành</string>
-  <string name="llm_continue_iterations_title">Tiếp tục?</string>
-  <string name="llm_continue_iterations_message">Tác nhân AI đã đạt giới hạn %1$d vòng lặp mà chưa hoàn thành. Tiếp tục thêm %2$d vòng lặp nữa?</string>
   <string name="agent_max_iterations_title">Số vòng lặp tối đa của tác nhân</string>
   <string name="agent_max_iterations_summary">Số vòng lặp tối đa trước khi hỏi để tiếp tục (0 = không giới hạn)</string>
   <string name="ask_model_before_run_title">Hỏi mô hình trước khi chạy</string>
@@ -1149,13 +1480,14 @@
   <string name="prompt_max_iterations_unlimited">Không giới hạn</string>
   <string name="prompt_max_iterations_global_default">Mặc định toàn cục (%d)</string>
   <string name="prompt_max_iterations_summary_with_value">Ghi đè số vòng lặp tối đa toàn cục cho lệnh nhắc này. 0 = không giới hạn.\nHiện tại: %s</string>
+  <string name="prompt_max_iterations_use_global">Dùng cài đặt toàn cục (%s)</string>
   <!--Prompt Manager-->
   <string name="manage_prompts">Quản lý lệnh nhắc AI</string>
   <string name="manage_prompts_summary">Tạo và chỉnh sửa lệnh nhắc AI</string>
   <string name="ai_settings">Cài đặt AI</string>
   <string name="ai_connection_settings">Cài đặt kết nối</string>
   <string name="ai_setup_title">Cấu hình AI</string>
-  <string name="ai_setup_description">AndBible có thể dùng AI để dịch văn bản Kinh Thánh, giải thích câu, tạo tóm tắt và nhiều hơn nữa. Để bắt đầu, hãy cấu hình kết nối tới nhà cung cấp API tương thích OpenAI.</string>
+  <string name="ai_setup_description">AndBible có thể dùng AI để dịch văn bản Kinh Thánh, giải thích các câu, tạo bản tóm tắt và nhiều việc khác. Để bắt đầu, hãy cấu hình kết nối tới một nhà cung cấp AI, chẳng hạn OpenAI, Anthropic hoặc Google Gemini.</string>
   <string name="ai_configure_button">Cấu hình kết nối</string>
   <string name="ai_settings_shortcut_summary">Cài đặt kết nối AI và lệnh nhắc</string>
   <string name="ai_provider_tier_recommended">Được khuyến nghị</string>
@@ -1167,7 +1499,6 @@
   <string name="ai_models_summary_none">Chưa có mô hình nào được cấu hình</string>
   <string name="ai_add_provider">Thêm nhà cung cấp</string>
   <string name="ai_provider_edit">Chỉnh sửa</string>
-  <string name="ai_provider_delete_confirm">Xóa nhà cung cấp \"%1$s\"? Các lệnh nhắc dùng nhà cung cấp này sẽ trở về mặc định.</string>
   <string name="ai_provider_api_key_not_set">Chưa đặt khóa API</string>
   <string name="ai_provider_select_type">Chọn loại nhà cung cấp</string>
   <string name="ai_provider_name">Tên nhà cung cấp</string>
@@ -1187,7 +1518,6 @@
   <string name="edit_model_title">Chỉnh sửa mô hình</string>
   <string name="model_saved">Đã lưu mô hình</string>
   <string name="model_deleted">Đã xóa mô hình</string>
-  <string name="model_delete_confirm">Xóa mô hình \"%1$s\"?</string>
   <string name="model_set_default">Đặt làm mô hình mặc định</string>
   <string name="model_select_provider">Nhà cung cấp</string>
   <string name="model_supported_badge">✓ Được hỗ trợ</string>
@@ -1227,7 +1557,6 @@
   <string name="ai_disclaimer_point8">Dữ liệu của bạn được gửi đến máy chủ của nhà cung cấp AI mà bạn chọn. Bằng cách sử dụng khóa API, bạn chấp nhận các điều khoản và chính sách bảo mật của nhà cung cấp đó. Các mô hình tự lưu trữ là khả thi nhưng đòi hỏi nhiều kiến thức kỹ thuật hơn và có thể không cho kết quả tốt như các mô hình thương mại.</string>
   <string name="ai_disclaimer_point9">Các nhà cung cấp AI tính phí sử dụng API. Ước tính chi phí hiển thị trong AndBible chỉ là xấp xỉ — hãy luôn kiểm tra hóa đơn của nhà cung cấp để biết chi phí thực tế.</string>
   <string name="ai_disclaimer_accept_title">Chấp nhận tuyên bố từ chối trách nhiệm AI</string>
-  <string name="ai_disclaimer_accept_button">Tôi chấp nhận và chịu hoàn toàn trách nhiệm</string>
   <string name="prompt_permission_mode">Chế độ quyền</string>
   <string name="prompt_permission_mode_description">Kiểm soát khi nào cần xác nhận của người dùng trước khi AI thực hiện các thao tác ghi. Cài đặt từng công cụ bên dưới có thể ghi đè điều này cho từng công cụ riêng lẻ.</string>
   <string name="agent_permission_mode_summary">Kiểm soát khi nào cần xác nhận của người dùng trước các thao tác ghi của AI</string>
@@ -1282,6 +1611,7 @@
   <string name="built_in_prompt_notice">Đây là lệnh nhắc tích hợp sẵn và không thể chỉnh sửa. Dùng \"Sao chép để tùy chỉnh\" để tạo bản sao có thể chỉnh sửa.</string>
   <string name="copy_to_customize">Sao chép để tùy chỉnh</string>
   <string name="prompt_copied">Đã sao chép lệnh nhắc</string>
+  <string name="prompt_copy_failed">Không thể sao chép lệnh nhắc. Có thể nó đã bị xóa.</string>
   <string name="delete_prompt_confirmation">Xóa lệnh nhắc \"%s\"?</string>
   <string name="prompt_name_required">Tên lệnh nhắc là bắt buộc</string>
   <string name="prompt_template_required">Mẫu lệnh nhắc là bắt buộc</string>
@@ -1342,7 +1672,6 @@
   <string name="default_prompt_custom_desc">Thực hiện tác vụ tùy chỉnh trên đoạn văn được chọn</string>
   <string name="default_prompt_custom_template">Thực hiện theo yêu cầu của người dùng cho đoạn Kinh Thánh được chọn.</string>
   <string name="copy">Sao chép</string>
-  <string name="delete_prompt_confirm_message">Bạn có chắc muốn xóa lệnh này không?</string>
   <string name="ai_hide_prompt">Ẩn</string>
   <string name="ai_restore_hidden_prompts">Khôi phục các lệnh đã ẩn</string>
   <string name="ai_prompt_hidden">Đã ẩn lệnh</string>
@@ -1427,8 +1756,6 @@
   <string name="permission_allow_all_session">Cho phép tất cả công cụ trong phiên này</string>
   <string name="permission_allow_always">Luôn cho phép \"%1$s\"</string>
   <string name="permission_deny">Từ chối</string>
-  <string name="permission_always_allow_confirm_title">Luôn cho phép?</string>
-  <string name="permission_always_allow_confirm">Bạn có chắc muốn cho phép vĩnh viễn \"%1$s\" không?</string>
   <string name="permission_always_allow_confirm_reset_hint">Bạn có thể đặt lại điều này trong Cài đặt AI.</string>
   <!--Agent Tool Permission Settings-->
   <string name="manage_tool_permissions_title">Quyền công cụ</string>
@@ -1489,6 +1816,8 @@
   <string name="tool_option_default_disabled">Mặc định (đã tắt)</string>
   <string name="tool_option_default_allowed">Mặc định (đã cho phép)</string>
   <string name="tool_option_default_denied">Mặc định (đã từ chối)</string>
+  <string name="tool_description_info">Hiển thị mô tả công cụ</string>
+  <string name="tool_permission_mixed">Hỗn hợp</string>
   <!--Per-Prompt Model Override-->
   <string name="prompt_model_override">Mô hình</string>
   <string name="prompt_model_default">Mặc định</string>
@@ -1508,6 +1837,12 @@
   <string name="agent_log_response_received">Đã nhận phản hồi</string>
   <string name="agent_log_saved">Đã lưu: %s</string>
   <string name="agent_log_done">Xong: %s</string>
+  <string name="agent_activity_title">Tác nhân AI</string>
+  <string name="agent_activity_title_in">Tác nhân AI: %s</string>
+  <string name="agent_activity_waiting">Đang chờ quyền của bạn</string>
+  <string name="agent_activity_waiting_for">Đang chờ quyền của bạn: %s</string>
+  <string name="agent_activity_failed">Tác nhân AI bị lỗi</string>
+  <string name="agent_activity_attention_needed">Tác nhân AI cần bạn chú ý</string>
   <string name="agent_log_cancelled">Đã hủy</string>
   <string name="agent_already_running">Một trợ lý AI đang chạy. Vui lòng chờ hoặc dừng nó trước.</string>
   <!--AI Agent Notifications-->
@@ -1525,18 +1860,23 @@
   <string name="my_document_new_name">Tài liệu %d</string>
   <string name="my_document_create_title">Tạo tài liệu mới</string>
   <string name="my_document_rename_title">Đổi tên tài liệu</string>
-  <string name="my_document_delete_confirmation">Xóa tài liệu \"%s\"?</string>
-  <string name="my_document_cannot_delete_ai_documents">Không thể xóa tài liệu AI khi còn chứa trang. Hãy xóa các trang trước.</string>
+  <string name="show_secret">Hiện</string>
+  <string name="hide_secret">Ẩn</string>
+  <string name="ai_documents_name">Tài liệu AI</string>
+  <string name="ai_documents_description">Tài liệu do AI tự động tạo</string>
   <string name="my_document_save_changes">Lưu thay đổi?</string>
   <string name="my_document_no_description">Không có mô tả</string>
   <string name="my_document_edit_description">Chỉnh sửa mô tả</string>
   <string name="my_document_pages_title">%s - Trang</string>
-  <string name="my_document_pages_empty">Tài liệu này chưa có trang nào.</string>
   <string name="my_document_page_rename_title">Đổi tên trang</string>
-  <string name="my_document_page_delete_confirmation">Xóa trang \"%s\"?</string>
+  <string name="my_document_pages_delete_confirmation">Xóa các trang này?</string>
+  <string name="my_documents_switch_document">Chuyển tài liệu</string>
   <string name="my_document_new_page_name">Trang %1$d</string>
   <string name="my_document_create_page_title">Trang mới</string>
   <string name="my_document_content_type_label">Loại nội dung</string>
+  <string name="my_document_content_type_markdown">Markdown</string>
+  <string name="my_document_content_type_html">HTML</string>
+  <string name="my_document_pages_empty">Tài liệu này chưa có trang nào.</string>
   <string name="my_document_import_page">Nhập Markdown/HTML</string>
   <string name="my_document_export_page">Xuất trang</string>
   <string name="my_document_imported_page_name">Đã nhập</string>
@@ -1596,7 +1936,6 @@
   <string name="cloud_doc_show_removed">Hiển thị tài liệu đã xóa</string>
   <string name="cloud_doc_status_removed">Đã xóa khỏi đám mây</string>
   <string name="cloud_doc_status_still_installed">vẫn còn cài đặt tại đây</string>
-  <string name="cloud_doc_purge_confirm">Xóa vĩnh viễn \"%1$s\" khỏi lịch sử đám mây? Nếu tài liệu vẫn được cài đặt trên một thiết bị khác, thiết bị đó có thể tải lại lên đám mây trong lần đồng bộ tiếp theo.</string>
   <string name="cloud_doc_action_download">Tải xuống</string>
   <string name="cloud_doc_action_push">Tải lên đám mây</string>
   <string name="cloud_doc_action_remove_cloud">Xóa khỏi đám mây</string>
@@ -1607,8 +1946,6 @@
   <string name="cloud_doc_action_dont_sync">Không đồng bộ lên đám mây</string>
   <string name="cloud_doc_action_allow_sync">Đồng bộ lên đám mây</string>
   <string name="cloud_doc_action_purge">Xóa khỏi lịch sử đám mây</string>
-  <string name="cloud_doc_remove_all_confirm">Xóa %1$s khỏi đám mây và khỏi tất cả thiết bị của bạn, bao gồm cả thiết bị này?</string>
-  <string name="cloud_doc_remove_cloud_confirm">Xóa %1$s khỏi đám mây? Bản sao trên thiết bị này được giữ lại; các thiết bị bật đồng bộ tài liệu cũng sẽ xóa nó.</string>
   <string name="cloud_doc_sync_now">Đồng bộ ngay</string>
   <string name="cloud_doc_rescan">Quét lại từ đám mây</string>
   <string name="cloud_doc_sync_now_download">Tải các tài liệu mới và đã cập nhật</string>
@@ -1620,6 +1957,12 @@
   <string name="cloud_doc_summary_download">Tải xuống %1$d</string>
   <string name="cloud_doc_summary_download_size">Tải xuống %1$d (%2$s)</string>
   <string name="cloud_doc_wifi_waiting">Việc tải xuống tự động sẽ bắt đầu khi có Wi-Fi.</string>
+  <plurals name="cloud_doc_sync_now_count">
+    <item quantity="other">%1$d tài liệu</item>
+  </plurals>
+  <plurals name="cloud_doc_sync_now_count_size">
+    <item quantity="other">%1$d tài liệu (%2$s)</item>
+  </plurals>
   <string name="cloud_doc_sync_now_count_none">Không có gì để chuyển</string>
   <string name="cloud_doc_selected_count">Đã chọn %1$d</string>
   <string name="cloud_doc_bulk_skipped">Đã bỏ qua %1$d không áp dụng</string>
@@ -1630,4 +1973,409 @@
   <string name="document_sync_started">Đã bắt đầu đồng bộ tài liệu</string>
   <string name="document_sync_enable_dialog_title">Bắt đầu đồng bộ tài liệu?</string>
   <string name="document_sync_enable_dialog_nothing">Chưa có tài liệu nào để truyền. Các tài liệu mới cài đặt sẽ tự động đồng bộ.</string>
+  <string name="help_document_sync_text">Đồng bộ tài liệu sao chép các bản Kinh Thánh, chú giải và tài liệu khác đã cài đặt của bạn lên đám mây và giữ chúng đồng bộ trên các thiết bị của bạn. Dùng chế độ xem này để xem những gì được lưu trên đám mây, tải xuống hoặc tải lên từng tài liệu, gỡ bỏ tài liệu và kiểm soát những gì đồng bộ về thiết bị này.</string>
+  <string name="background_image_title">Ảnh nền</string>
+  <string name="background_image_none">Không có nền</string>
+  <string name="background_image_import">Nhập từ thư viện ảnh…</string>
+  <string name="background_image_empty">Chưa có ảnh nào được nhập. Chạm vào \"Nhập từ thư viện ảnh…\" để thêm.</string>
+  <string name="background_image_importing">Đang nhập…</string>
+  <string name="background_image_day">Ảnh nền (ban ngày)</string>
+  <string name="background_image_night">Ảnh nền (ban đêm)</string>
+  <string name="background_image_opacity_day">Độ mờ đục ảnh nền (ban ngày)</string>
+  <string name="background_image_opacity_night">Độ mờ đục ảnh nền (ban đêm)</string>
+  <string name="background_image_change">Thay đổi</string>
+  <string name="color_picker_title">Chọn một màu</string>
+  <string name="color_picker_presets">Có sẵn</string>
+  <string name="color_picker_custom">Tùy chỉnh</string>
+  <string name="bookmark_expand_row">Hiển thị toàn văn</string>
+  <string name="bookmark_collapse_row">Hiển thị ít hơn</string>
+  <string name="bookmark_label_filter">Lọc theo nhãn</string>
+  <string name="document_quick_all_documents">Tất cả tài liệu…</string>
+  <string name="document_quick_tab_recent">Gần đây</string>
+  <string name="document_quick_tab_for_verse">Câu này</string>
+  <string name="document_quick_tab_last_filter">Bộ lọc gần nhất</string>
+  <string name="document_quick_tab_all">Tất cả</string>
+  <!--Round 17e: document list filter/sort/group sheet-->
+  <string name="doc_arrange_title">Lọc và sắp xếp</string>
+  <string name="doc_arrange_repository">Kho lưu trữ</string>
+  <string name="doc_arrange_all_repositories">Tất cả kho lưu trữ</string>
+  <string name="doc_arrange_sort">Thứ tự sắp xếp</string>
+  <string name="doc_arrange_group_by">Nhóm theo</string>
+  <string name="doc_arrange_remember">Ghi nhớ các cài đặt này</string>
+  <string name="doc_arrange_reset">Đặt lại về mặc định</string>
+  <string name="doc_arrange_more_filters">Thêm bộ lọc</string>
+  <string name="doc_arrange_reorder">Sắp xếp lại</string>
+  <string name="doc_sort_ascending">Tăng dần</string>
+  <string name="doc_sort_descending">Giảm dần</string>
+  <string name="doc_sort_status">Trạng thái</string>
+  <string name="doc_sort_recommended">Đề xuất trước</string>
+  <string name="doc_sort_name">Tên</string>
+  <string name="doc_sort_size">Kích thước</string>
+  <string name="doc_group_none">Không nhóm</string>
+  <!--Round 17e-1: per-value labels for a STATUS-grouped list's headers (documentGroupHeaderLabel
+         in DocumentSelectionScreen.kt), one per DocRow.sortStatusRank value. Distinct from the
+         "doc_sort_status" dimension name ("Status") used in the sort-order sheet.-->
+  <string name="doc_group_status_downloading">Đang tải xuống</string>
+  <string name="doc_group_status_update_available">Có bản cập nhật</string>
+  <string name="doc_group_status_installed">Đã cài đặt</string>
+  <string name="doc_group_status_not_installed">Chưa cài đặt</string>
+  <string name="prompt_filter_title">Lọc lệnh nhắc</string>
+  <string name="prompt_filter_type">Loại</string>
+  <string name="prompt_type_addon">Tiện ích bổ sung</string>
+  <string name="prompt_type_user">Tùy chỉnh</string>
+  <string name="prompt_filter_clear">Xóa bộ lọc</string>
+  <string name="prompt_favorite_add">Thêm vào yêu thích</string>
+  <string name="prompt_favorite_remove">Xóa khỏi yêu thích</string>
+  <string name="window_unmaximise">Khôi phục tất cả cửa sổ</string>
+  <string name="window_menu_button">Menu cửa sổ</string>
+  <string name="paste_from_clipboard">Dán</string>
+  <!--R3 (accessibility audit)-->
+  <string name="sheet_drag_handle">Tay kéo</string>
+  <!--I3b legacy migration-->
+  <string name="legacy_migration_progress">Đang cập nhật dữ liệu của bạn…</string>
+  <string name="legacy_migration_progress_neutral">Đang cập nhật…</string>
+  <string name="legacy_migration_failed_title">Không thể cập nhật dữ liệu của bạn</string>
+  <string name="legacy_migration_failed_message">Dữ liệu của bạn từ phiên bản ứng dụng trước vẫn an toàn và không thay đổi trên thiết bị này. Hãy chọn việc cần làm tiếp theo.</string>
+  <string name="legacy_migration_failed_keychain">Không thể đọc các mật khẩu đã lưu từ phiên bản trước. Hãy mở khóa thiết bị, sau đó đóng và mở lại ứng dụng.</string>
+  <string name="legacy_migration_rollback_pending">Bản cập nhật bị gián đoạn và chưa được hoàn tác hoàn toàn. Hãy đóng và mở lại ứng dụng để hoàn tất việc hoàn tác.</string>
+  <string name="legacy_migration_save_old_data">Lưu dữ liệu cũ</string>
+  <string name="legacy_migration_send_report">Gửi báo cáo lỗi</string>
+  <string name="legacy_migration_try_again">Thử lại</string>
+  <string name="legacy_migration_try_again_hint">Hãy đóng ứng dụng và mở lại để thử lại.</string>
+  <string name="legacy_migration_restore_backup">Khôi phục bản sao lưu</string>
+  <string name="legacy_migration_start_fresh">Bắt đầu mà không có dữ liệu cũ</string>
+  <string name="legacy_migration_start_fresh_confirm">Dữ liệu cũ của bạn vẫn còn trên thiết bị này. Bạn có thể nhập nó sau trong Cài đặt.</string>
+  <string name="legacy_import_title">Nhập dữ liệu từ phiên bản ứng dụng trước</string>
+  <string name="legacy_import_summary">Thay thế dữ liệu hiện tại bằng dữ liệu của phiên bản ứng dụng trước</string>
+  <string name="legacy_import_confirm">Thao tác này thay thế các không gian làm việc, đánh dấu và dữ liệu khác hiện tại của bạn bằng dữ liệu của phiên bản ứng dụng trước. Một bản sao dữ liệu hiện tại của bạn được giữ lại trên thiết bị này.</string>
+  <string name="legacy_import_reopen">Hãy đóng ứng dụng và mở lại để nhập dữ liệu của bạn.</string>
+  <string name="legacy_notice_icloud">Đồng bộ hóa giờ đây dùng iCloud Drive. Hãy bật lại trong Cài đặt → Đồng bộ hóa. Thiết bị này giữ nguyên những gì nó có; các thay đổi từ thiết bị khác của bạn sẽ đến khi đồng bộ hóa được thiết lập lại. Để giải phóng dữ liệu iCloud cũ: Cài đặt → tên của bạn → iCloud → Quản lý dung lượng → AndBible.</string>
+  <string name="legacy_notice_nextcloud">Kết nối Nextcloud của bạn đã được chuyển sang, nhưng đồng bộ hóa đang tắt. Hãy bật nó trong Cài đặt → Đồng bộ hóa và chọn tải về từ đám mây hoặc tạo mới.</string>
+  <string name="legacy_notice_nextcloud_unsent">Một số thay đổi trên thiết bị này chưa được gửi đến Nextcloud. Chúng đã không được gửi và chỉ còn trên thiết bị này.</string>
+  <plurals name="legacy_notice_bookmarks_skipped">
+    <item quantity="other">%1$d đánh dấu không thể đặt đúng vị trí một cách đáng tin cậy nên không được nhập. Chúng được giữ cùng dữ liệu cũ của bạn trên thiết bị này.</item>
+  </plurals>
+  <!--H2: platform-neutral iOS recommendation.-->
+  <string name="tell_friend_message2_device">Đây là ứng dụng học Kinh Thánh ngoại tuyến mạnh mẽ nhưng dễ sử dụng.</string>
+  <string name="webdav_untrusted_certificate_message_device">Chứng chỉ của %1$s không được thiết bị này tin cậy. Chỉ tin cậy nếu bạn nhận ra nó, ví dụ vì chính bạn đã thiết lập máy chủ này.\n\nChủ thể: %2$s\nNgười cấp: %3$s\nHiệu lực: %4$s – %5$s\nSHA-256: %6$s</string>
+  <!--I2c-B-->
+  <string name="custom_repository_https_required">Kho lưu trữ tùy chỉnh phải dùng địa chỉ https:// an toàn.</string>
+  <string name="custom_repository_https_required_refresh">%1$s dùng địa chỉ http://. Chỉ có thể dùng các kho lưu trữ https://.</string>
+  <string name="document_sync_activity_title">Đồng bộ hóa tài liệu</string>
+  <string name="document_sync_enabled">Đã bật đồng bộ hóa tài liệu</string>
+  <string name="document_sync_disabled">Đã tắt đồng bộ hóa tài liệu</string>
+  <string name="document_sync_no_transfer">không có tài liệu nào đang được truyền</string>
+  <string name="document_sync_settings_summary">%1$s; %2$s</string>
+  <string name="document_sync_transfer_running">Đang truyền tài liệu</string>
+  <string name="document_sync_counts">%1$d / %2$d thao tác</string>
+  <string name="document_sync_idle">Đồng bộ tài liệu đang nghỉ: %1$s</string>
+  <string name="document_sync_running">Đang đồng bộ hóa tài liệu: %1$s</string>
+  <string name="document_sync_finished">Hàng đợi đồng bộ tài liệu đã hoàn tất: %1$s</string>
+  <string name="document_sync_failed">Hàng đợi đồng bộ tài liệu thất bại: %1$s</string>
+  <string name="document_sync_incomplete">Đồng bộ tài liệu chưa hoàn tất: %1$s. Hãy mở AndBible và chạy đồng bộ lại.</string>
+  <string name="document_sync_cancelled">Đã hủy đồng bộ tài liệu: %1$s</string>
+  <string name="document_sync_interrupted">Đồng bộ tài liệu bị gián đoạn: %1$s. Hãy mở AndBible và chạy đồng bộ lại.</string>
+  <string name="document_sync_operation_push">Đang tải lên</string>
+  <string name="document_sync_operation_download">Đang tải xuống</string>
+  <string name="document_sync_operation_remove">Đang xóa</string>
+  <string name="document_sync_operation_purge">Đang xóa sạch</string>
+  <string name="document_sync_operation_uninstall">Đang gỡ cài đặt</string>
+  <string name="document_sync_operation_label">%1$s %2$s</string>
+  <string name="document_sync_running_detail">%1$s — %2$s</string>
+  <string name="document_sync_running_bytes">%1$s — %2$s: đã nhận %3$d byte</string>
+  <string name="document_sync_running_bytes_total">%1$s — %2$s: đã nhận %3$d / %4$d byte</string>
+  <string name="document_sync_finishing">%1$s — %2$s: đang hoàn tất thao tác</string>
+  <string name="release_notice_kicker">AndBible %s</string>
+  <string name="release_notice_headline_start">Kinh Thánh của bạn,</string>
+  <string name="release_notice_headline_accent">nay có trên mọi thiết bị</string>
+  <string name="release_notice_platform_iphone_ipad">iPhone &amp; iPad</string>
+  <string name="release_notice_video_title">Xem có gì mới trong %s</string>
+  <string name="release_notice_video_subtitle">Video giới thiệu trên YouTube</string>
+  <string name="release_notice_computer_title">Cài AndBible trên máy tính của bạn</string>
+  <string name="release_notice_computer_subtitle">Windows, Mac và Linux</string>
+  <string name="release_notice_share_title">Chia sẻ AndBible với một người bạn</string>
+  <string name="release_notice_share_subtitle">Liên kết hoặc mã QR · cũng có trong menu</string>
+  <string name="release_notice_sponsor">Tài trợ phát triển</string>
+  <string name="release_notice_website">Truy cập andbible.org</string>
+  <string name="release_notice_free_no_ads">AndBible miễn phí và không có quảng cáo</string>
+  <string name="release_notice_dont_show_again">Không hiện lại</string>
+  <string name="release_notice_platform_install">Mở hướng dẫn cài đặt</string>
+  <string name="recommend_intro">Tôi muốn giới thiệu AndBible cho bạn.</string>
+  <string name="recommend_body">Đây là ứng dụng học Kinh Thánh miễn phí, không quảng cáo cho điện thoại, máy tính bảng và máy tính.</string>
+  <string name="recommend_get_it">Tải về tại đây: %s</string>
+  <string name="recommend_share_link">Chia sẻ liên kết</string>
+  <string name="recommend_qr_caption">Quét để tải AndBible cho điện thoại, máy tính bảng hoặc máy tính của bạn.</string>
+  <string name="desktop_activation_failed">AndBible đã đang chạy, nhưng cửa sổ của nó không phản hồi. Hãy chuyển sang phiên bản đang chạy và thử lại. Các tệp được gửi đến chưa được xác nhận là đã chuyển giao.</string>
+  <!--dialog copy: B3a-->
+  <string name="ai_cannot_be_undone_detail">Không thể hoàn tác thao tác này.</string>
+  <string name="ai_raw_log_delete_lead">Xóa nhật ký này?</string>
+  <string name="ai_provider_delete_lead">Xóa nhà cung cấp “%1$s”?</string>
+  <string name="ai_provider_delete_detail">Các lời nhắc dùng nhà cung cấp này sẽ quay về nhà cung cấp mặc định.</string>
+  <string name="ai_model_delete_lead">Xóa mô hình “%1$s”?</string>
+  <string name="ai_prompt_delete_named_lead">Xóa lời nhắc “%1$s”?</string>
+  <string name="ai_prompt_delete_lead">Xóa lời nhắc này?</string>
+  <string name="ai_reset_usage_detail">Tổng số token và chi phí quay về không. Không thể hoàn tác thao tác này.</string>
+  <string name="ai_reset_usage_button">Đặt lại</string>
+  <string name="ai_disclaimer_accept">Tôi chấp nhận</string>
+  <string name="llm_continue_iterations_lead">Tiếp tục thêm %1$d lần lặp?</string>
+  <string name="llm_continue_iterations_detail">Tác nhân AI đã đạt giới hạn %1$d lần lặp mà chưa hoàn thành.</string>
+  <string name="llm_continue_button">Tiếp tục</string>
+  <string name="permission_always_allow_lead">Luôn cho phép “%1$s”?</string>
+  <string name="permission_always_allow_button">Luôn cho phép</string>
+  <string name="ai_bug_report_send_lead">Gửi báo cáo lỗi AI?</string>
+  <string name="ai_bug_report_send_button">Gửi</string>
+  <!--end dialog copy: B3a-->
+  <!--BEGIN generated by sitegen.app_toc, do not edit-->
+  <string name="user_guide_section_getting_started">Bắt đầu</string>
+  <string name="user_guide_section_reading_workspace">Đọc và không gian làm việc</string>
+  <string name="user_guide_section_bookmarks_notes">Đánh dấu &amp; Ghi chú</string>
+  <string name="user_guide_section_study_tools">Công cụ nghiên cứu</string>
+  <string name="user_guide_section_bible_documents">Tài liệu Kinh Thánh</string>
+  <string name="user_guide_section_sharing_backup_sync">Chia sẻ, Sao lưu &amp; Đồng bộ hóa</string>
+  <string name="user_guide_section_desktop_platforms">Máy tính &amp; Nền tảng</string>
+  <string name="user_guide_section_customisation_advanced">Tùy chỉnh và nâng cao</string>
+  <string name="user_guide_section_help_reference">Trợ giúp và tham khảo</string>
+  <string name="user_guide_page_getting_started">Cài đặt và khởi động lần đầu</string>
+  <string name="user_guide_page_navigation">Làm quen với ứng dụng</string>
+  <string name="user_guide_page_verse_action_dialog">Menu câu Kinh Thánh</string>
+  <string name="user_guide_page_windows">Cửa sổ</string>
+  <string name="user_guide_page_workspaces">Không gian làm việc</string>
+  <string name="user_guide_page_look_and_feel">Giao diện và cài đặt</string>
+  <string name="user_guide_page_speak">Đọc: nghe Kinh Thánh</string>
+  <string name="user_guide_page_bookmarks">Đánh dấu</string>
+  <string name="user_guide_page_labels">Nhãn và đánh dấu nổi bật</string>
+  <string name="user_guide_page_notes">Ghi chú</string>
+  <string name="user_guide_page_study_pads">Sổ tay nghiên cứu</string>
+  <string name="user_guide_page_search">Tìm kiếm</string>
+  <string name="user_guide_page_reading_plans">Kế hoạch đọc</string>
+  <string name="user_guide_page_reading_progress">Tiến độ đọc</string>
+  <string name="user_guide_page_memorize">Học thuộc lòng</string>
+  <string name="user_guide_page_ai">Trợ lý AI nghiên cứu Kinh Thánh</string>
+  <string name="user_guide_page_usage">Quy trình học Kinh Thánh</string>
+  <string name="user_guide_page_documents">Thư viện tài liệu</string>
+  <string name="user_guide_page_my_documents">Tài liệu của tôi và sách EPUB</string>
+  <string name="user_guide_page_custom_repositories">Kho tài liệu tùy chỉnh</string>
+  <string name="user_guide_page_share">Chia sẻ</string>
+  <string name="user_guide_page_bible_links">Liên kết Kinh Thánh</string>
+  <string name="user_guide_page_backup_restore">Sao lưu và khôi phục</string>
+  <string name="user_guide_page_cloud_sync">Đồng bộ đám mây</string>
+  <string name="user_guide_page_document_sync">Đồng bộ tài liệu</string>
+  <string name="user_guide_page_desktop">AndBible trên Windows và Linux</string>
+  <string name="user_guide_page_platform_differences">Khác biệt giữa các nền tảng</string>
+  <string name="user_guide_page_discrete_build">Phiên bản kín đáo</string>
+  <string name="user_guide_page_customisation">Tùy chỉnh</string>
+  <string name="user_guide_page_customisation_custom_css">CSS tùy chỉnh</string>
+  <string name="user_guide_page_customisation_module_creation">Tạo mô-đun</string>
+  <string name="user_guide_page_faq">Câu hỏi thường gặp</string>
+  <string name="user_guide_page_support">Hỗ trợ</string>
+  <string name="user_guide_page_contribute">Đóng góp</string>
+  <string name="tutorial_title_whats_new_6_0">Điểm mới trong AndBible 6.0</string>
+  <string name="tutorial_title_01_getting_started">Bắt đầu: cài đặt và những bản Kinh Thánh đầu tiên</string>
+  <string name="tutorial_title_02_finding_your_way">Làm quen với ứng dụng</string>
+  <string name="tutorial_title_03_verse_menu">Menu câu Kinh Thánh</string>
+  <string name="tutorial_title_04_strongs_dictionaries_crossrefs">Số Strong, từ điển và tham chiếu chéo</string>
+  <string name="tutorial_title_05_windows_1_open_and_arrange">Cửa sổ, phần 1: mở và sắp xếp</string>
+  <string name="tutorial_title_06_windows_2_pin_sync_links">Cửa sổ, phần 2: ghim, đồng bộ và liên kết</string>
+  <string name="tutorial_title_07_workspaces">Không gian làm việc</string>
+  <string name="tutorial_title_08_bookmarks">Đánh dấu</string>
+  <string name="tutorial_title_09_labels_and_highlights">Nhãn và đánh dấu nổi bật</string>
+  <string name="tutorial_title_10_notes">Ghi chú</string>
+  <string name="tutorial_title_11_study_pads">Sổ tay nghiên cứu</string>
+  <string name="tutorial_title_12_search_1_basics">Tìm kiếm, phần 1: cơ bản</string>
+  <string name="tutorial_title_13_search_2_advanced">Tìm kiếm, phần 2: cụm từ, ký tự đại diện và AND/OR</string>
+  <string name="tutorial_title_14_speak">Đọc thành tiếng: nghe Kinh Thánh</string>
+  <string name="tutorial_title_15_reading_plans_and_progress">Kế hoạch đọc và tiến độ đọc</string>
+  <string name="tutorial_title_16_backup_and_restore">Sao lưu và khôi phục</string>
+  <string name="tutorial_title_17_sync_1_google_drive">Đồng bộ, phần 1: Google Drive</string>
+  <string name="tutorial_title_18_sync_2_more_backends_and_documents">Đồng bộ, phần 2: Nextcloud, WebDAV và tài liệu</string>
+  <string name="tutorial_title_19_appearance_1_night_mode_fonts_colours">Giao diện, phần 1: chế độ ban đêm, phông chữ và màu sắc</string>
+  <string name="tutorial_title_20_appearance_2_global_workspace_window">Giao diện, phần 2: cài đặt chung, không gian làm việc và cửa sổ</string>
+  <string name="tutorial_title_21_document_library">Thư viện tài liệu</string>
+  <string name="tutorial_title_22_load_files_and_custom_repositories">Tệp và kho tài liệu tùy chỉnh</string>
+  <string name="tutorial_title_23_my_documents_and_epub">Tài liệu của tôi và sách EPUB</string>
+  <string name="tutorial_title_24_sharing_and_bible_links">Chia sẻ câu Kinh Thánh, sổ tay nghiên cứu và liên kết Kinh Thánh</string>
+  <string name="tutorial_title_25_memorize">Học thuộc lòng các câu Kinh Thánh</string>
+  <string name="tutorial_title_26_desktop">AndBible trên máy tính</string>
+  <string name="tutorial_title_27_study_workflows_1_topical_and_sermon">Cách nghiên cứu, phần 1: nghiên cứu theo chủ đề và ghi chú bài giảng</string>
+  <string name="tutorial_title_28_study_workflows_2_word_study_and_devotions">Cách nghiên cứu, phần 2: nghiên cứu từ ngữ và tĩnh nguyện</string>
+  <string name="tutorial_title_29_ai_1_getting_started">Trợ lý AI, phần 1: bắt đầu</string>
+  <string name="tutorial_title_30_ai_2_prompts">Trợ lý AI, phần 2: chạy lệnh nhắc</string>
+  <string name="tutorial_title_31_ai_3_tools_data_permissions">Trợ lý AI, phần 3: công cụ, dữ liệu và quyền của bạn</string>
+  <string name="tutorial_title_32_ai_4_custom_prompts_costs_sync">Trợ lý AI, phần 4: lệnh nhắc riêng, chi phí và đồng bộ</string>
+  <!--END generated by sitegen.app_toc, do not edit-->
+  <!--dialog copy: B2a-->
+  <string name="dialog_discard_changes_lead">Hủy các thay đổi?</string>
+  <string name="dialog_keep_editing">Tiếp tục chỉnh sửa</string>
+  <string name="dialog_label_delete_lead">Xóa nhãn “%1$s”?</string>
+  <string name="dialog_label_delete_detail">Các ghi chú Study Pad của nhãn cũng bị xóa. Không thể hoàn tác thao tác này.</string>
+  <plurals name="dialog_label_delete_orphans_detail">
+    <item quantity="other">%1$d đánh dấu không có nhãn nào khác.</item>
+  </plurals>
+  <plurals name="dialog_label_delete_both">
+    <item quantity="other">Xóa nhãn và %1$d đánh dấu</item>
+  </plurals>
+  <string name="dialog_label_delete_both_consequence">Các đánh dấu và ghi chú của chúng sẽ bị xóa.</string>
+  <string name="dialog_label_delete_only_consequence">Các đánh dấu được giữ lại, không có nhãn.</string>
+  <plurals name="dialog_bookmarks_remove_lead">
+    <item quantity="other">Gỡ %1$d đánh dấu?</item>
+  </plurals>
+  <plurals name="dialog_bookmarks_remove_detail">
+    <item quantity="other">Các ghi chú của chúng cũng bị gỡ.</item>
+  </plurals>
+  <string name="dialog_labels_reset_workspace_lead">Xóa tất cả nhãn tự động gán khỏi không gian làm việc này?</string>
+  <string name="dialog_labels_reset_hidden_lead">Hiện lại tất cả nhãn đã ẩn?</string>
+  <string name="dialog_labels_reset_shown_detail">Các nhãn bạn đã ẩn khỏi danh sách sẽ được hiện lại.</string>
+  <!--end dialog copy: B2a-->
+  <!--dialog copy: B3c-->
+  <string name="install_document_question">Cài đặt “%s”?</string>
+  <string name="install_action">Cài đặt</string>
+  <string name="install_from_file_question">Cài đặt tài liệu từ một tệp?</string>
+  <string name="overwrite_files_detail">Các tệp này đã tồn tại:%s</string>
+  <string name="import_studypads_question">Nhập các Study Pad này?</string>
+  <string name="import_action">Nhập</string>
+  <string name="restore_backup_question">Khôi phục các tài liệu trong bản sao lưu này?</string>
+  <string name="restore_backup_detail">Tệp này là bản sao lưu tài liệu của AndBible.</string>
+  <string name="update_document_question">Cập nhật tài liệu này?</string>
+  <string name="update_action">Cập nhật</string>
+  <string name="download_documents_question">Tải xuống tài liệu?</string>
+  <string name="download_persecution_warning">Nếu bạn sống ở một quốc gia có sự bách hại, bạn có thể cần thận trọng khi tải tài liệu Cơ Đốc qua Internet. Thay vào đó, bạn có thể muốn lấy các tệp zip tài liệu một cách an toàn hơn và cài đặt chúng qua “%1$s”. Mọi lượt tải từ máy chủ tài liệu đều được mã hóa (HTTPS).</string>
+  <string name="download_action">Tải xuống</string>
+  <string name="download_dont_ask_again">Tải xuống, không hỏi lại</string>
+  <string name="download_dont_ask_again_consequence">Từ nay các lượt tải xuống sẽ bắt đầu mà không hỏi câu này.</string>
+  <string name="passphrase_did_not_work">Cụm mật khẩu không đúng.</string>
+  <string name="try_again">Thử lại</string>
+  <string name="interrupted_downloads_lead">Tải lại các tài liệu này?</string>
+  <string name="interrupted_downloads_detail">Lượt tải của chúng bị gián đoạn nên chưa được cài đặt.</string>
+  <string name="external_link_open_question">Mở liên kết này trong trình duyệt của bạn?</string>
+  <string name="open_action">Mở</string>
+  <string name="notification_permission_question">Cho phép thông báo?</string>
+  <string name="notification_permission_detail">Thông báo hiển thị trạng thái tải xuống, xử lý và đọc thành tiếng.</string>
+  <string name="allow_action">Cho phép</string>
+  <string name="rate_question">Đánh giá và nhận xét ứng dụng?</string>
+  <string name="bug_report_email_question">Gửi báo cáo lỗi qua email?</string>
+  <string name="continue_action">Tiếp tục</string>
+  <string name="delete_search_index_question">Xóa chỉ mục tìm kiếm của “%s”?</string>
+  <string name="remove_custom_repository_question">Gỡ kho lưu trữ tùy chỉnh “%s”?</string>
+  <string name="download_document_question">Tải xuống “%s”?</string>
+  <string name="choose_file_action">Chọn tệp</string>
+  <string name="old_webview_question">Dùng ứng dụng với WebView cũ?</string>
+  <string name="incomplete_translation_question">Tiếp tục với bản dịch chưa đầy đủ?</string>
+  <string name="rate_action">Đánh giá</string>
+  <!--end dialog copy: B3c-->
+  <!--dialog copy: B2b-->
+  <string name="my_document_delete_lead">Xóa tài liệu “%s”?</string>
+  <string name="my_document_page_delete_lead">Xóa trang “%s”?</string>
+  <string name="my_document_cannot_delete_ai_lead">Không thể xóa tài liệu AI khi chúng còn chứa trang.</string>
+  <string name="my_document_cannot_delete_ai_detail">Hãy xóa các trang trước.</string>
+  <string name="reading_progress_new_cycle_lead">Bắt đầu một chu kỳ đọc mới?</string>
+  <string name="reading_progress_new_cycle_detail">Tiến độ của bạn được theo dõi lại từ đầu. Dữ liệu của chu kỳ trước được giữ lại.</string>
+  <string name="reading_progress_new_cycle_start">Bắt đầu</string>
+  <string name="reset_plan_lead">Đặt lại kế hoạch này?</string>
+  <string name="reset_plan_detail">Ngày bắt đầu và tiến độ của bạn trong kế hoạch này sẽ bị xóa.</string>
+  <string name="set_current_day_lead">Đặt %1$s làm ngày hiện tại?</string>
+  <string name="set_current_day_detail">Tất cả các ngày trước đó được đánh dấu là đã đọc.</string>
+  <string name="plan_duplicate_user_plan_lead">Một tệp kế hoạch đọc có cùng tên với một kế hoạch có sẵn.</string>
+  <string name="plan_duplicate_user_plan_detail">Không thể liệt kê tệp kế hoạch này. Hãy đổi tên tệp trong thư mục jsword/readingplan, giữ nguyên phần mở rộng .properties.</string>
+  <string name="background_image_delete_lead">Xóa ảnh nền này?</string>
+  <string name="background_image_delete_detail">Các không gian làm việc vẫn đang dùng nó sẽ quay về không có ảnh.</string>
+  <string name="reset_values_lead">Đặt lại tất cả các giá trị này?</string>
+  <string name="revert_setting_lead">Hoàn nguyên cài đặt này về giá trị kế thừa?</string>
+  <string name="revert_setting_confirm">Hoàn nguyên</string>
+  <string name="reset_settings_screen_lead">Đặt lại các cài đặt trên màn hình này?</string>
+  <string name="reset_settings_screen_detail">Chúng quay về giá trị mặc định.</string>
+  <string name="memorize_unmark_lead">Bỏ trạng thái đã ghi nhớ của “%s”?</string>
+  <string name="memorize_remove_target_lead">Gỡ mục tiêu ghi nhớ “%s”?</string>
+  <string name="dialog_apply">Áp dụng</string>
+  <string name="dialog_dont_apply">Không áp dụng</string>
+  <!--/dialog copy: B2b-->
+  <!--dialog copy: B3b-->
+  <string name="cloud_replace_confirm">Thay thế</string>
+  <string name="cloud_join_plan_title">Đám mây đã có dữ liệu</string>
+  <string name="cloud_join_plan_lead">Chọn việc cần làm cho từng danh mục.</string>
+  <string name="cloud_join_merge">Hợp nhất</string>
+  <string name="cloud_join_merge_detail">Kết hợp thiết bị này và đám mây</string>
+  <string name="cloud_join_fetch">Sao chép từ đám mây</string>
+  <string name="cloud_join_fetch_detail">Thay thế dữ liệu của thiết bị này</string>
+  <string name="cloud_join_create">Sao chép lên đám mây</string>
+  <string name="cloud_join_create_detail">Thay thế dữ liệu của đám mây</string>
+  <string name="cloud_join_disable">Không đồng bộ</string>
+  <string name="cloud_join_disable_detail">Để danh mục này tắt</string>
+  <string name="cloud_join_upload_note">%s: chưa có dữ liệu trên đám mây, dữ liệu sẽ được tải lên từ thiết bị này.</string>
+  <string name="cloud_join_confirm_title">Bắt đầu đồng bộ?</string>
+  <string name="cloud_join_confirm_lead">Điều sau sẽ xảy ra:</string>
+  <string name="cloud_join_outcome_merge">%s: được hợp nhất với đám mây. Không mất gì cả.</string>
+  <string name="cloud_join_outcome_fetch">%s: dữ liệu trên thiết bị này được thay bằng dữ liệu của đám mây.</string>
+  <string name="cloud_join_outcome_create">%s: dữ liệu trên đám mây được thay bằng dữ liệu của thiết bị này.</string>
+  <string name="cloud_join_outcome_disable">%s: vẫn tắt.</string>
+  <string name="cloud_join_outcome_upload">%s: đã được tải lên từ thiết bị này.</string>
+  <string name="cloud_join_warning">Dữ liệu bị thay thế không thể khôi phục. Hãy sao lưu trước nếu bạn không chắc.</string>
+  <string name="cloud_join_next">Tiếp theo</string>
+  <string name="cloud_join_back">Quay lại</string>
+  <string name="cloud_join_start">Bắt đầu đồng bộ</string>
+  <string name="cloud_join_replace">Thay thế và đồng bộ</string>
+  <string name="sign_in_failed_lead">Không thể đăng nhập vào dịch vụ đồng bộ.</string>
+  <string name="sync_too_old_lead">Ứng dụng này quá cũ để đồng bộ %s.</string>
+  <string name="sync_patch_gap">Việc đồng bộ %s đã bị tạm dừng: trên máy chủ thiếu các thay đổi từ thiết bị khác. Các thay đổi đến từ tất cả thiết bị của bạn bị tạm dừng cho đến khi các thay đổi còn thiếu được gửi đến hoặc bạn bỏ qua chúng; các thay đổi của bạn trên thiết bị này vẫn được tải lên. Để bỏ qua, hãy mở cài đặt đồng bộ.</string>
+  <string name="sync_upload_refused_report">Các thay đổi của bạn đối với %s không thể tải lên trong nhiều lần đồng bộ liên tiếp: máy chủ từ chối tệp mới. Các thay đổi từ thiết bị khác của bạn vẫn được nhận. Vui lòng báo cáo sự cố này cho các nhà phát triển.</string>
+  <string name="sync_join_waits">Đồng bộ %s đang chờ: dữ liệu của nó trên đám mây bị thiếu hoặc chưa đầy đủ (có thể một thiết bị khác vẫn đang sao chép dữ liệu lên đám mây). Không có gì trên thiết bị này bị thay đổi. Để quyết định cách xử lý, hãy mở cài đặt đồng bộ.</string>
+  <string name="sync_merge_patch_gap">Không thể hợp nhất %s: trên máy chủ thiếu các thay đổi từ thiết bị khác. Dữ liệu của thiết bị này không thay đổi và tính năng đồng bộ của nó đang tắt. Hãy bật lại đồng bộ để hợp nhất mà không có các thay đổi còn thiếu, hoặc thay vào đó sao chép dữ liệu từ đám mây, việc này sẽ thay thế dữ liệu riêng của thiết bị này.</string>
+  <string name="sync_merge_skip_gap_lead">Bỏ qua các thay đổi còn thiếu và hợp nhất %s?</string>
+  <string name="sync_merge_skip_gap_detail">Trên máy chủ thiếu các thay đổi từ thiết bị khác. Các thay đổi bị bỏ qua sẽ không bao giờ đến thiết bị này, và các thay đổi sau đó phụ thuộc vào chúng có thể bị loại bỏ. Nếu bạn hủy, dữ liệu của thiết bị này sẽ không thay đổi và tính năng đồng bộ của nó vẫn tắt; bạn vẫn có thể sao chép dữ liệu từ đám mây thay thế, việc này sẽ thay thế dữ liệu riêng của thiết bị này.</string>
+  <string name="sync_merge_skip_gap">Bỏ qua và hợp nhất</string>
+  <string name="sync_fetch_skip_gap_lead">Thiếu các thay đổi trong %s. Bỏ qua chúng?</string>
+  <string name="sync_fetch_skip_gap_detail">Dữ liệu từ đám mây đã được sao chép, nhưng trên máy chủ thiếu các thay đổi từ thiết bị khác, nên các thay đổi mới hơn từ tất cả thiết bị của bạn bị tạm dừng cho đến khi chúng được gửi đến. Các thay đổi bị bỏ qua sẽ không bao giờ đến thiết bị này, và các thay đổi sau đó phụ thuộc vào chúng có thể bị loại bỏ. Bạn cũng có thể chờ và bỏ qua chúng sau trong cài đặt đồng bộ.</string>
+  <string name="sync_skip_gap_not_now">Không phải bây giờ</string>
+  <string name="sync_patch_gap_row_title">Thay đổi còn thiếu: %s</string>
+  <string name="sync_patch_gap_row_summary">Trên máy chủ thiếu các thay đổi từ thiết bị khác, nên các thay đổi đến từ tất cả thiết bị của bạn bị tạm dừng. Nhấn để bỏ qua các thay đổi còn thiếu trên thiết bị này.</string>
+  <string name="sync_skip_gap_lead">Bỏ qua các thay đổi còn thiếu trong “%s”?</string>
+  <string name="sync_skip_gap_detail">Các thay đổi còn thiếu từ thiết bị đó sẽ không bao giờ đến thiết bị này, và các thay đổi sau đó phụ thuộc vào chúng có thể bị loại bỏ. Việc này chỉ ảnh hưởng đến thiết bị này: mỗi thiết bị khác của bạn phải tự quyết định.</string>
+  <string name="sync_skip_gap_confirm">Bỏ qua</string>
+  <string name="sync_skip_gap_changed">Không có gì bị bỏ qua trong “%s”: các thay đổi còn thiếu không còn là những thay đổi đã hiển thị cho bạn, hoặc không thể liệt kê hết. Nếu vẫn còn thiếu thay đổi, hãy nhấn lại vào chúng.</string>
+  <string name="sync_too_old_detail">Dữ liệu trên đám mây dùng phiên bản mới hơn mức ứng dụng này hỗ trợ. Đồng bộ cho dữ liệu này tạm thời bị tắt; hãy cập nhật ứng dụng để bật lại.</string>
+  <string name="backup_replace_lead">Thay %s của bạn bằng bản sao lưu?</string>
+  <string name="backup_replace_detail">Nội dung hiện có trên thiết bị này sẽ bị ghi đè và không thể khôi phục.</string>
+  <string name="reset_database_lead">Đặt lại “%1$s” về trạng thái ban đầu?</string>
+  <string name="reset_database_detail">Toàn bộ dữ liệu trong đó bị xóa vĩnh viễn. Không thể hoàn tác thao tác này.</string>
+  <string name="reset_database_button">Đặt lại</string>
+  <string name="restore_all_lead">Thay thế ghi chú, đánh dấu, Study Pad, kế hoạch đọc và không gian làm việc của bạn?</string>
+  <string name="restore_or_import_lead">Khôi phục hoặc nhập %s?</string>
+  <string name="restore_consequence">Thay nội dung trên thiết bị này bằng bản sao lưu.</string>
+  <string name="import_consequence">Thêm các mục của bản sao lưu vào nội dung trên thiết bị này.</string>
+  <string name="sync_start_syncing">Bắt đầu đồng bộ</string>
+  <string name="sync_reset_lead">Đăng xuất và đặt lại đồng bộ hóa?</string>
+  <string name="sync_reset_detail">Bạn sẽ cần thiết lập lại đồng bộ hóa.</string>
+  <string name="webdav_forget_certificate_lead">Quên chứng chỉ máy chủ đáng tin cậy?</string>
+  <string name="webdav_forget_certificate_detail">Bạn sẽ được yêu cầu xác nhận lại chứng chỉ ở lần kết nối tiếp theo.</string>
+  <string name="webdav_forget_certificate_confirm">Quên</string>
+  <string name="cloud_doc_remove_all_lead">Gỡ “%1$s” khỏi đám mây và tất cả thiết bị của bạn?</string>
+  <string name="cloud_doc_remove_cloud_lead">Gỡ “%1$s” khỏi đám mây?</string>
+  <string name="cloud_doc_purge_lead">Gỡ vĩnh viễn “%1$s” khỏi lịch sử đám mây?</string>
+  <string name="cloud_doc_remove_all_detail">Thao tác này cũng xóa các bản sao trên thiết bị này và trên mọi thiết bị khác đang bật đồng bộ tài liệu.</string>
+  <string name="cloud_doc_remove_cloud_detail">Các bản sao trên thiết bị này được giữ lại. Các thiết bị đang bật đồng bộ tài liệu cũng sẽ gỡ chúng.</string>
+  <string name="cloud_doc_purge_detail">Một thiết bị vẫn còn bản sao có thể tải lên lại ở lần đồng bộ tiếp theo.</string>
+  <string name="cloud_doc_block_confirm_button">Không đồng bộ</string>
+  <plurals name="cloud_doc_bulk_remove_all_lead">
+    <item quantity="other">Gỡ %1$d tài liệu khỏi đám mây và tất cả thiết bị của bạn?</item>
+  </plurals>
+  <plurals name="cloud_doc_bulk_remove_cloud_lead">
+    <item quantity="other">Gỡ %1$d tài liệu khỏi đám mây?</item>
+  </plurals>
+  <plurals name="cloud_doc_bulk_purge_lead">
+    <item quantity="other">Gỡ vĩnh viễn %1$d tài liệu khỏi lịch sử đám mây?</item>
+  </plurals>
+  <plurals name="cloud_doc_bulk_block_lead">
+    <item quantity="other">Ngừng đồng bộ %1$d tài liệu lên đám mây?</item>
+  </plurals>
+  <string name="new_sync_targets_lead">Nhiều dữ liệu của bạn hơn nay có thể đồng bộ</string>
+  <string name="new_sync_targets_detail">Tài liệu của tôi, cài đặt AI và tiến độ đọc cũng có thể đồng bộ. Hãy bật chúng trong cài đặt Đồng bộ hóa thiết bị.</string>
+  <!--end dialog copy: B3b-->
+  <!--welcome screen and link errors-->
+  <string name="welcome_tab_easy">Dễ</string>
+  <string name="welcome_tab_advanced">Nâng cao</string>
+  <string name="welcome_quick_start_title">Bắt đầu nhanh</string>
+  <string name="welcome_quick_start_message">Tải về các bản Kinh Thánh, từ điển và tham chiếu chéo được đề xuất để bắt đầu.</string>
+  <string name="welcome_quick_start_button">Tải về và bắt đầu</string>
+  <string name="welcome_redownload_hint">Đã tìm thấy các tài liệu trước đây</string>
+  <string name="welcome_redownload_hint_action">Tải lại</string>
+  <string name="error_opening_link">Không thể mở liên kết. Không tìm thấy ứng dụng nào để xử lý: %s</string>
 </resources>

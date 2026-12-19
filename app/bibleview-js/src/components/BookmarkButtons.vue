@@ -28,7 +28,7 @@
           <FontAwesomeIcon icon="info-circle"/>
         </div>
         <div
-            v-if="!inBookmarkModal"
+            v-if="!inBookmarkModal && !readOnly"
             class="bookmark-button"
             @click.stop="$emit('edit-clicked')"
             :style="buttonColor(primaryLabel.color)"
@@ -49,6 +49,15 @@
           <FontAwesomeIcon icon="share-alt"/>
         </div>
         <div
+            v-if="readOnly"
+            class="bookmark-button bookmark-this-verse"
+            @click.stop="bookmarkThisVerse"
+            :style="buttonColor(primaryLabel.color)"
+            :title="strings.addonBookmarkThisVerse">
+          <FontAwesomeIcon :icon="faBookmark"/>
+        </div>
+        <div
+            v-if="!readOnly"
             class="bookmark-button"
             @click.stop="toggleWholeVerse"
             :style="buttonColor(primaryLabel.color)"
@@ -61,6 +70,7 @@
           </template>
         </div>
         <div
+            v-if="!readOnly"
             class="bookmark-button"
             @click.stop="configureBookmarkSettings"
             :style="buttonColor(primaryLabel.color)"
@@ -80,7 +90,7 @@
         </template>
       </div>
       <div class="bookmark-buttons" style="align-self: end;">
-        <div class="bookmark-button end" @click.stop="removeBookmark">
+        <div v-if="!readOnly" class="bookmark-button end" @click.stop="removeBookmark">
           <FontAwesomeIcon icon="trash"/>
         </div>
       </div>
@@ -108,7 +118,8 @@ import {androidKey, globalBookmarksKey} from "@/types/constants";
 import {ColorParam} from "@/types/common";
 import {BaseBookmark, LabelAndStyle} from "@/types/client-objects";
 import {isBibleBookmark} from "@/composables/bookmarks";
-import {faIcons} from "@fortawesome/free-solid-svg-icons";
+import {isAddonBookmark} from "@/composables/addon";
+import {faBookmark, faIcons} from "@fortawesome/free-solid-svg-icons";
 
 const props = withDefaults(defineProps<{
     bookmark: BaseBookmark
@@ -123,7 +134,15 @@ const emit = defineEmits(["close-bookmark", "edit-clicked", 'info-clicked']);
 
 const areYouSure = ref<InstanceType<typeof AreYouSure> | null>(null);
 const bookmark = computed(() => props.bookmark);
+// Add-on collection bookmarks are read-only: no note, label, delete or row-writing settings. "Bookmark this verse"
+// makes the user's own bookmark of the same range instead (both are shown, as two bookmarks of one verse are).
+const readOnly = computed(() => isAddonBookmark(props.bookmark));
 const android = inject(androidKey)!;
+
+function bookmarkThisVerse() {
+    android.bookmarkAddonVerse(bookmark.value);
+    emit("close-bookmark");
+}
 
 function toggleWholeVerse() {
     android.setBookmarkWholeVerse(bookmark.value, !bookmark.value.wholeVerse);
@@ -136,12 +155,14 @@ function shareVerse() {
 const {bookmarkLabels} = inject(globalBookmarksKey)!;
 
 const labels = computed<LabelAndStyle[]>(() => {
-    return sortBy(bookmark.value.labels.map((id: IdType) => bookmarkLabels.get(id)!), ["name"]);
+    // A stale reference (a label that no longer exists) is skipped rather than crashing the menu.
+    return sortBy(bookmark.value.labels.map((id: IdType) => bookmarkLabels.get(id)).filter((l): l is LabelAndStyle => !!l), ["name"]);
 });
 
 const primaryLabel = computed(() => {
-    const primaryLabelId = bookmark.value.primaryLabelId || bookmark.value.labels[0];
-    return bookmarkLabels.get(primaryLabelId)!;
+    // Dev devices may carry a stale primaryLabelId (removed copy mechanism): fall back to the first known label.
+    const primaryLabelId = bookmark.value.primaryLabelId;
+    return (primaryLabelId && bookmarkLabels.get(primaryLabelId)) || labels.value[0] || ({color: "#888888"} as unknown as LabelAndStyle);
 });
 
 function openStudyPad(labelId: IdType) {
@@ -223,10 +244,17 @@ async function configureBookmarkSettings() {
   }
 }
 
+.pureMonochrome .ambiguous {
+  background-color: white;
+}
+.pureMonochrome.night .ambiguous {
+  background-color: black;
+}
+
 .bookmark-button {
   cursor: pointer;
   font-size: 25px;
-  color: $button-grey;
+  color: $icon-grey;
   .monochrome & {
     color: black;
   }

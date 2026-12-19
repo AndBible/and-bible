@@ -15,4 +15,23 @@
  * If not, see http://www.gnu.org/licenses/.
  */
 
-include(":app", ":jsword")
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+        maven { url = uri("https://jitpack.io") }
+    }
+}
+
+include(":app", ":jsword", ":sharedCore", ":sharedData", ":sharedLogic", ":strings-gen", ":sharedUi", ":desktopApp", ":desktopWebView2")
+
+// kdom (fi.sykero:kdom) is a separate repository, consumed as a composite build.
+includeBuild("kdom")

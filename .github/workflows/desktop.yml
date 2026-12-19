@@ -1,0 +1,623 @@
+name: Desktop
+on:
+  workflow_dispatch:
+  push:
+    tags: ["test-*", "beta-*", "production-*"]
+    paths:
+      - "desktopApp/**"
+      - "desktopWebView2/**"
+      - "sharedUi/**"
+      - "sharedLogic/**"
+      - "sharedCore/**"
+      - "sharedData/**"
+      - "jsword/**"
+      - "kdom/**"
+      - "packaging/flatpak/**"
+      - "app/bibleview-js/**"
+      - "version.properties"
+      - "gradle/**"
+      - ".github/workflows/desktop.yml"
+  pull_request:
+    paths:
+      - "desktopApp/**"
+      - "desktopWebView2/**"
+      - "sharedUi/**"
+      - "sharedLogic/**"
+      - "sharedCore/**"
+      - "sharedData/**"
+      - "jsword/**"
+      - "kdom/**"
+      - "packaging/flatpak/**"
+      - "app/bibleview-js/**"
+      - "version.properties"
+      - "gradle/**"
+      - ".github/workflows/desktop.yml"
+permissions: {contents: read}
+concurrency: {group: "desktop-${{ github.ref }}", cancel-in-progress: true}
+jobs:
+  linux-packages:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      # v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Initialize public submodules
+        run: git submodule update --init jsword kdom
+      # v4
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+        with: {distribution: temurin, java-version: "17"}
+      # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: app/bibleview-js/package-lock.json
+      # v4 (gradle/actions, annotated tag, commit SHA)
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a
+      # The CEF natives archive; keep the tag in step with kcefJbrTag in desktopApp/build.gradle.kts.
+      # v4
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: desktopApp/build/kcef-download
+          key: kcef-natives-jbr-release-17.0.14b1367.22
+      - name: Install Linux packaging prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y appstream desktop-file-utils file squashfs-tools
+      - name: Desktop tests and Linux packages
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          kind=dev
+          if [[ "$REF_TYPE" == tag && "$REF_NAME" == test-* ]]; then kind=test; fi
+          if [[ "$REF_TYPE" == tag && "$REF_NAME" == production-* ]]; then kind=production; fi
+          if [[ "$REF_TYPE" == tag && "$REF_NAME" == beta-* ]]; then kind=beta; fi
+          ./gradlew "-PdesktopReleaseKind=$kind" :desktopApp:test :desktopWebView2:test :desktopApp:packageDeb :desktopApp:desktopTarball :desktopApp:packageAppImage
+      # v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: andbible-desktop-deb
+          path: desktopApp/build/compose/binaries/main/deb/*.deb
+          if-no-files-found: error
+          retention-days: 14
+      # v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: andbible-desktop-tarball
+          path: desktopApp/build/compose/binaries/main/*.tar.gz
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: andbible-desktop-appimage
+          path: desktopApp/build/appimage/*.AppImage
+          if-no-files-found: error
+          retention-days: 14
+  flatpak-sources:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      # v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Initialize public submodules
+        run: git submodule update --init jsword kdom
+      # v4
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+        with: {distribution: temurin, java-version: "17"}
+      # v4 (gradle/actions, annotated tag, commit SHA)
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a
+      - name: Flatpak source list covers the Gradle dependencies
+        run: |
+          python3 -I packaging/flatpak/test-source-merge.py
+          bash packaging/flatpak/check-sources.sh
+  flatpak:
+    needs: flatpak-sources
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    container:
+      image: ghcr.io/flathub-infra/flatpak-github-actions:freedesktop-25.08
+      options: --privileged
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Pin CI manifest to this commit
+        env:
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          python3 - <<'PYCODE'
+          import os, pathlib, re
+          sha = os.environ['SOURCE_SHA']
+          assert re.fullmatch(r'[0-9a-f]{40}', sha)
+          path = pathlib.Path('packaging/flatpak/org.andbible.AndBible.yml')
+          text = path.read_text()
+          pattern = r'url: https://github\.com/AndBible/and-bible\.git\n(\s+)commit: [0-9a-f]+'
+          url = pathlib.Path(os.environ['GITHUB_WORKSPACE']).resolve().as_uri()
+          text, count = re.subn(pattern, lambda m: f'url: {url}\n{m.group(1)}commit: {sha}', text)
+          assert count == 1, 'Expected exactly one application source'
+          # The submodule sources must match this commit's gitlinks, not the commits last written for Flathub.
+          import subprocess
+          for name, repo in (('jsword', r'https://github\.com/AndBible/jsword\.git'),
+                             ('kdom', r'https://github\.com/Sykero-Software/kdom\.git')):
+              # The job container runs as another user than the checkout's owner: allow this one repository.
+              gitlink = subprocess.check_output(['git', '-c', 'safe.directory=*', 'rev-parse',
+                                                 f'{sha}:{name}'], text=True).strip()
+              assert re.fullmatch(r'[0-9a-f]{40}', gitlink), name
+              text, count = re.subn(rf'(url: {repo}\n\s+commit: )[0-9a-f]+', lambda m: m.group(1) + gitlink, text)
+              assert count == 1, f'Expected exactly one {name} source'
+          path.with_name('ci-manifest.yml').write_text(text)
+          PYCODE
+      - uses: flatpak/flatpak-github-actions/flatpak-builder@79327416609af08178ad73b352877e51450790b3
+        with:
+          manifest-path: packaging/flatpak/ci-manifest.yml
+          bundle: andbible.flatpak
+          artifact-name: andbible-flatpak
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    outputs:
+      unsigned-artifact-id: ${{ steps.upload-unsigned.outputs.artifact-id }}
+    steps:
+      # v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Initialize public submodules
+        run: git submodule update --init jsword kdom
+      # v4
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+        with: {distribution: temurin, java-version: "17"}
+      # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: app/bibleview-js/package-lock.json
+      # v4
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a
+      - name: Build BibleView
+        working-directory: app/bibleview-js
+        run: npm ci && npm run build-production
+      - name: Ensure Windows packaging tools
+        shell: pwsh
+        run: |
+          $wix = "${env:ProgramFiles(x86)}\WiX Toolset v3.14\bin"
+          if (-not ((Test-Path "$wix\candle.exe") -and (Test-Path "$wix\light.exe"))) {
+            choco install wixtoolset --version=3.14.1 --yes --no-progress
+            if ($LASTEXITCODE -ne 0) { throw "WiX installation failed" }
+          }
+          if (-not ((Test-Path "$wix\candle.exe") -and (Test-Path "$wix\light.exe"))) { throw "WiX 3.14 tools not found" }
+          $wix | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          $sdkBin = Join-Path ${env:ProgramFiles(x86)} 'Windows Kits\10\bin'
+          if (-not (Get-ChildItem "$sdkBin\*\x64\makeappx.exe" -ErrorAction SilentlyContinue)) {
+            $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+            $vs = & $vswhere -latest -products * -property installationPath
+            if (-not $vs) { throw "Visual Studio installation not found" }
+            $installer = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\setup.exe"
+            $process = Start-Process -FilePath $installer -ArgumentList @('modify', '--installPath', "`"$vs`"", '--add', 'Microsoft.VisualStudio.Component.Windows10SDK.19041', '--quiet', '--wait', '--norestart') -Wait -PassThru
+            if ($process.ExitCode -notin @(0, 3010)) { throw "Windows SDK installation failed: $($process.ExitCode)" }
+          }
+          if (-not (Get-ChildItem "$sdkBin\*\x64\makeappx.exe" -ErrorAction SilentlyContinue)) { throw "Windows SDK MakeAppx not found" }
+      - name: Build Windows packages
+        shell: pwsh
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          # Optional override of the MSIX manifest Publisher (e.g. a test-signing certificate); the default is the Store publisher.
+          MSIX_PUBLISHER: ${{ vars.WINDOWS_MSIX_PUBLISHER }}
+        run: |
+          $kind = 'dev'
+          if ($env:REF_TYPE -eq 'tag' -and $env:REF_NAME -like 'test-*') { $kind = 'test' }
+          if ($env:REF_TYPE -eq 'tag' -and $env:REF_NAME -like 'production-*') { $kind = 'production' }
+          if ($env:REF_TYPE -eq 'tag' -and $env:REF_NAME -like 'beta-*') { $kind = 'beta' }
+          $gradleArgs = @("-PdesktopReleaseKind=$kind")
+          if ($env:MSIX_PUBLISHER) { $gradleArgs += "-PwindowsPublisher=$env:MSIX_PUBLISHER" }
+          .\gradlew.bat @gradleArgs :desktopApp:packageWindowsZip :desktopApp:packageWindowsMsix :desktopApp:packageWindowsMsi
+          if ($LASTEXITCODE -ne 0) { throw "Windows packaging failed" }
+          foreach ($extension in @('zip', 'msix', 'msi')) {
+            $files = @(Get-ChildItem "desktopApp/build/compose/binaries/main/andbible-*-windows-x64.$extension")
+            if ($files.Count -ne 1) { throw "Expected exactly one Windows $extension artifact" }
+          }
+      - name: Smoke test app image
+        shell: pwsh
+        run: |
+          $zip = @(Get-ChildItem desktopApp/build/compose/binaries/main/andbible-*-windows-x64.zip)
+          if ($zip.Count -ne 1) { throw "Expected exactly one Windows zip" }
+          & ./desktopApp/scripts/smoke-windows.ps1 -Zip $zip[0].FullName
+          if ($LASTEXITCODE -ne 0) { throw "Windows smoke failed" }
+      # v4; the windows-sign job sends this artifact to SignPath (see .signpath/artifact-configuration.xml).
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        id: upload-unsigned
+        with:
+          name: andbible-desktop-windows-x64-unsigned
+          path: |
+            desktopApp/build/compose/binaries/main/andbible-*-windows-x64.zip
+            desktopApp/build/compose/binaries/main/andbible-*-windows-x64.msi
+          if-no-files-found: error
+          retention-days: 14
+      # v4; the MSIX is for the Microsoft Store, which signs it itself.
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: andbible-desktop-windows-x64-msix
+          path: desktopApp/build/compose/binaries/main/andbible-*-windows-x64.msix
+          if-no-files-found: error
+          retention-days: 14
+
+  # Signs the zip and MSI through SignPath. A separate job so that only this job, not the build and its
+  # dependencies, sees the SignPath token of the "And Bible Builds" environment. Never for pull requests.
+  windows-sign:
+    if: github.event_name != 'pull_request'
+    needs: windows
+    environment: And Bible Builds
+    runs-on: windows-latest
+    # Covers the SignPath wait below plus download and checks.
+    timeout-minutes: 200
+    steps:
+      # v3
+      - uses: signpath/github-action-submit-signing-request@f6d04783b4569d051e0c80105fe66e82819d0092
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'and-bible' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG || 'release-signing' }}
+          # Named explicitly: the project's default configuration is SignPath's placeholder.
+          artifact-configuration-slug: ${{ vars.SIGNPATH_ARTIFACT_CONFIGURATION_SLUG || 'windows-desktop' }}
+          github-artifact-id: ${{ needs.windows.outputs.unsigned-artifact-id }}
+          wait-for-completion: true
+          # Malware scan of the large packages, and for release signing the approver's manual approval in SignPath.
+          wait-for-completion-timeout-in-seconds: 10800
+          output-artifact-directory: signed
+      - name: Check signatures
+        shell: pwsh
+        run: |
+          foreach ($extension in @('zip', 'msi')) {
+            $files = @(Get-ChildItem "signed/andbible-*-windows-x64.$extension")
+            if ($files.Count -ne 1) { throw "Expected exactly one signed Windows $extension artifact" }
+          }
+          # A self-signed test certificate is untrusted on the runner, so check that a signature is present, not its trust.
+          $check = Join-Path $env:RUNNER_TEMP 'signed-zip-check'
+          Expand-Archive -LiteralPath @(Get-ChildItem signed/andbible-*-windows-x64.zip)[0].FullName -DestinationPath $check -Force
+          foreach ($file in @(@(Get-ChildItem signed/andbible-*-windows-x64.msi)[0].FullName, (Join-Path $check 'AndBible/AndBible.exe'))) {
+            $signature = Get-AuthenticodeSignature -LiteralPath $file
+            if (-not $signature.SignerCertificate) { throw "$file is not signed ($($signature.Status))" }
+            Write-Host "$file signed by $($signature.SignerCertificate.Subject) [$($signature.Status)]"
+          }
+      # v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: andbible-desktop-windows-x64
+          path: |
+            signed/andbible-*-windows-x64.zip
+            signed/andbible-*-windows-x64.msi
+          if-no-files-found: error
+          retention-days: 14
+
+  # Submits the MSIX to the Microsoft Store (product 9MZ52K1LQRBZ): a beta-* tag goes, as the variable
+  # WINDOWS_STORE_BETA_TARGET says, to the public submission ('public') or to the Beta package flight ('flight', also
+  # when unset, so a missing variable never publishes a beta to everyone), committed either way; a production-* tag
+  # becomes a production submission that is NOT committed, so the maintainer reviews and publishes it in Partner Center. Never for test-* tags, pull requests or manual runs. A separate job so that only the
+  # submit step sees the Store credentials, and independent of windows-sign and release-assets: a Store failure leaves
+  # the GitHub release intact, and release assets never wait for the Store. Docs: docs/desktop-release.md, "Microsoft Store".
+  windows-store:
+    if: github.event_name == 'push' && github.ref_type == 'tag' && (startsWith(github.ref_name, 'beta-') || startsWith(github.ref_name, 'production-'))
+    needs: windows
+    environment: And Bible Builds
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      # v4; only version.properties is needed, at the tagged commit.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          sparse-checkout: version.properties
+          sparse-checkout-cone-mode: false
+      # v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: andbible-desktop-windows-x64-msix
+          path: msix
+      - name: Check Store configuration
+        shell: pwsh
+        env:
+          REF_NAME: ${{ github.ref_name }}
+          WINDOWS_STORE_TENANT_ID: ${{ vars.WINDOWS_STORE_TENANT_ID }}
+          WINDOWS_STORE_SELLER_ID: ${{ vars.WINDOWS_STORE_SELLER_ID }}
+          WINDOWS_STORE_CLIENT_ID: ${{ vars.WINDOWS_STORE_CLIENT_ID }}
+          WINDOWS_STORE_BETA_FLIGHT_ID: ${{ vars.WINDOWS_STORE_BETA_FLIGHT_ID }}
+          WINDOWS_STORE_BETA_TARGET: ${{ vars.WINDOWS_STORE_BETA_TARGET }}
+        run: |
+          $required = @('WINDOWS_STORE_TENANT_ID', 'WINDOWS_STORE_SELLER_ID', 'WINDOWS_STORE_CLIENT_ID')
+          if ($env:REF_NAME -like 'beta-*') {
+            if ($env:WINDOWS_STORE_BETA_TARGET -and $env:WINDOWS_STORE_BETA_TARGET -cnotin @('public', 'flight')) {
+              throw "WINDOWS_STORE_BETA_TARGET is '$($env:WINDOWS_STORE_BETA_TARGET)'; allowed values are 'public' and 'flight' (unset means 'flight'). See docs/desktop-release.md, 'Microsoft Store'."
+            }
+            # Only the flight needs its ID; a public beta goes to the main submission.
+            if ($env:WINDOWS_STORE_BETA_TARGET -ne 'public') { $required += 'WINDOWS_STORE_BETA_FLIGHT_ID' }
+          }
+          $missing = @($required | Where-Object { -not [Environment]::GetEnvironmentVariable($_) })
+          if ($missing.Count -gt 0) {
+            throw "Microsoft Store configuration is missing: variable(s) $($missing -join ', ') of the environment 'And Bible Builds'. See docs/desktop-release.md, 'Microsoft Store'."
+          }
+      - name: Check the MSIX against the tag
+        id: package
+        shell: pwsh
+        env:
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          $packages = @(Get-ChildItem msix -Filter *.msix -Recurse)
+          if ($packages.Count -ne 1) { throw "Expected exactly one MSIX in the artifact, found $($packages.Count)" }
+          $props = @{}
+          foreach ($line in Get-Content version.properties) {
+            if ($line -match '^\s*([A-Za-z]+)\s*=\s*(.*?)\s*$') { $props[$Matches[1]] = $Matches[2] }
+          }
+          $expectedVersion = "$($props['versionMajorMinor']).$($props['versionCode']).0"
+          # A beta package must never reach a production submission or the other way round: the tag prefix, the version
+          # suffix of the tagged commit (scripts/github-release.sh) and the manifest have to agree.
+          if ($env:REF_NAME -notmatch '^(?:beta|production)-(\d+)$' -or $Matches[1] -ne $props['versionCode']) {
+            throw "Tag $env:REF_NAME does not name versionCode $($props['versionCode']) of version.properties at the tagged commit"
+          }
+          $suffix = if ($props.ContainsKey('versionNameSuffix')) { $props['versionNameSuffix'] } else { '' }
+          # A beta tag is cut on the commit that production reuses, so its suffix is empty (new rule) or '-beta' (old rule).
+          if ($env:REF_NAME -like 'beta-*' -and $suffix -notin @('', '-beta')) { throw "Tag $env:REF_NAME needs an empty versionNameSuffix or -beta at the tagged commit (found '$suffix')" }
+          if ($env:REF_NAME -like 'production-*' -and $suffix -ne '') { throw "Tag $env:REF_NAME needs an empty versionNameSuffix at the tagged commit (found '$suffix')" }
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $zip = [System.IO.Compression.ZipFile]::OpenRead($packages[0].FullName)
+          try {
+            $entry = $zip.GetEntry('AppxManifest.xml')
+            if (-not $entry) { throw 'AppxManifest.xml not found in the MSIX' }
+            $reader = New-Object System.IO.StreamReader($entry.Open(), [System.Text.Encoding]::UTF8)
+            try { [xml]$manifest = $reader.ReadToEnd() } finally { $reader.Dispose() }
+          } finally { $zip.Dispose() }
+          $identity = $manifest.Package.Identity
+          $publisherDisplayName = $manifest.Package.Properties.PublisherDisplayName
+          $expected = [ordered]@{
+            'Identity Name' = @($identity.Name, 'SykerSoftware.AndBibleBibleStudy')
+            'Identity Publisher' = @($identity.Publisher, 'CN=0BD0F79B-515F-4A81-8416-B8A107ED0154')
+            'Identity Version' = @($identity.Version, $expectedVersion)
+            'PublisherDisplayName' = @($publisherDisplayName, "Syker$([char]0xF6) Software")
+          }
+          foreach ($key in $expected.Keys) {
+            if ($expected[$key][0] -cne $expected[$key][1]) { throw "MSIX $key is '$($expected[$key][0])', expected '$($expected[$key][1])'" }
+          }
+          Write-Host "MSIX $($packages[0].Name): $($identity.Name) $($identity.Version)"
+          "msix=$($packages[0].FullName)" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          "version=$($identity.Version)" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          "versioncode=$($props['versionCode'])" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+      - name: Install the Microsoft Store Developer CLI
+        shell: pwsh
+        env:
+          MSSTORE_VERSION: v0.4.4
+          # SHA-256 of MSStoreCLI-win-x64.zip of that release (GitHub release digest, checked against the downloaded file).
+          MSSTORE_SHA256: d288a324541dc68244a683eb5b6445e9239bb47d1e6acf5cca4d1476017f1447
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP 'msstore.zip'
+          Invoke-WebRequest -Uri "https://github.com/microsoft/msstore-cli/releases/download/$env:MSSTORE_VERSION/MSStoreCLI-win-x64.zip" -OutFile $zip
+          $actual = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actual -ne $env:MSSTORE_SHA256) { throw "msstore $env:MSSTORE_VERSION download has SHA-256 $actual, expected $env:MSSTORE_SHA256" }
+          $dir = Join-Path $env:RUNNER_TEMP 'msstore'
+          Expand-Archive -LiteralPath $zip -DestinationPath $dir -Force
+          if (-not (Test-Path (Join-Path $dir 'msstore.exe'))) { throw 'msstore.exe not found in the download' }
+          $dir | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+      - name: Submit to the Microsoft Store
+        id: submit
+        shell: pwsh
+        env:
+          REF_NAME: ${{ github.ref_name }}
+          MSIX_PATH: ${{ steps.package.outputs.msix }}
+          MSIX_VERSION: ${{ steps.package.outputs.version }}
+          WINDOWS_STORE_TENANT_ID: ${{ vars.WINDOWS_STORE_TENANT_ID }}
+          WINDOWS_STORE_SELLER_ID: ${{ vars.WINDOWS_STORE_SELLER_ID }}
+          WINDOWS_STORE_CLIENT_ID: ${{ vars.WINDOWS_STORE_CLIENT_ID }}
+          WINDOWS_STORE_BETA_FLIGHT_ID: ${{ vars.WINDOWS_STORE_BETA_FLIGHT_ID }}
+          WINDOWS_STORE_BETA_TARGET: ${{ vars.WINDOWS_STORE_BETA_TARGET }}
+          WINDOWS_STORE_CLIENT_SECRET: ${{ secrets.WINDOWS_STORE_CLIENT_SECRET }}
+        run: |
+          $productId = '9MZ52K1LQRBZ'
+          $partnerCenter = "https://partner.microsoft.com/dashboard/products/$productId/overview"
+          if (-not $env:WINDOWS_STORE_CLIENT_SECRET) {
+            throw "Secret WINDOWS_STORE_CLIENT_SECRET is not set in the environment 'And Bible Builds'. See docs/desktop-release.md, 'Microsoft Store'."
+          }
+          $beta = $env:REF_NAME -like 'beta-*'
+          # Where a beta goes: the Beta flight (also when the variable is unset) or the public submission.
+          $betaTarget = if ($env:WINDOWS_STORE_BETA_TARGET) { $env:WINDOWS_STORE_BETA_TARGET } else { 'flight' }
+          if ($beta -and $betaTarget -cnotin @('public', 'flight')) {
+            throw "WINDOWS_STORE_BETA_TARGET is '$betaTarget'; allowed values are 'public' and 'flight' (unset means 'flight'). See docs/desktop-release.md, 'Microsoft Store'."
+          }
+          $toFlight = $beta -and $betaTarget -eq 'flight'
+          function Invoke-MsStore {
+            & msstore @args
+            if ($LASTEXITCODE -ne 0) { throw "msstore $($args[0]) failed with exit code $LASTEXITCODE" }
+          }
+          function Get-MsStoreJson {
+            # stderr (the CLI's messages and errors) goes to the job log; stdout is the clean JSON payload.
+            $text = (& msstore @args) -join "`n"
+            if ($LASTEXITCODE -ne 0) { throw "msstore $($args[0]) failed with exit code $LASTEXITCODE" }
+            $text | ConvertFrom-Json
+          }
+          Invoke-MsStore reconfigure --tenantId $env:WINDOWS_STORE_TENANT_ID --sellerId $env:WINDOWS_STORE_SELLER_ID --clientId $env:WINDOWS_STORE_CLIENT_ID --clientSecret $env:WINDOWS_STORE_CLIENT_SECRET
+          # Every command but reconfigure needs a configured CLI, so telemetry is switched off only now.
+          Invoke-MsStore settings --enableTelemetry false
+          # `msstore publish` deletes the pending submission of its target before it creates a new one. A pending
+          # submission can be the maintainer's draft or one in certification, so stop here instead and never delete it.
+          if ($toFlight) {
+            $flight = Get-MsStoreJson flights get $productId $env:WINDOWS_STORE_BETA_FLIGHT_ID
+            if ($flight.pendingFlightSubmission.id) {
+              throw "The Beta flight already has a pending submission ($($flight.pendingFlightSubmission.id)). Wait for its certification or delete it in Partner Center ($partnerCenter), then re-run this job."
+            }
+            if (-not $flight.lastPublishedFlightSubmission.id) {
+              Write-Host 'The Beta flight has no published submission yet; this is its first flight submission.'
+            }
+          } else {
+            $app = Get-MsStoreJson apps get $productId
+            if (-not $app.lastPublishedApplicationSubmission.id) {
+              throw "The product has no published submission yet. The first publication is made by hand in Partner Center ($partnerCenter)."
+            }
+            if ($app.pendingApplicationSubmission.id) {
+              $what = if ($beta) { 'public' } else { 'production' }
+              throw "The product already has a pending $what submission ($($app.pendingApplicationSubmission.id)). Publish or delete it in Partner Center ($partnerCenter), then re-run this job."
+            }
+            # A production tag reuses the commit of a beta that is already public (WINDOWS_STORE_BETA_TARGET=public): the
+            # Store holds this exact package version, and a duplicate is rejected at validation. Skip the submission only
+            # when the parsed submission is provably the last published one and holds the MSIX version; anything
+            # unexpected (error, missing field, other id) falls through to the normal production publish.
+            if (-not $beta) {
+              try {
+                $sub = Get-MsStoreJson submission get $productId
+                $publishedId = $app.lastPublishedApplicationSubmission.id
+                # A submission without an id is unknown, not published: it never skips the publish.
+                $isPublished = $sub.id -and ($sub.id -eq $publishedId)
+                $publishedVersions = @($sub.applicationPackages | Where-Object { $_.fileStatus -ne 'PendingDelete' } | ForEach-Object { $_.version })
+                if ($isPublished -and $publishedVersions -contains $env:MSIX_VERSION) {
+                  "already_public=true" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+                  Write-Host "The Store already publishes package version $env:MSIX_VERSION; nothing to submit."
+                  exit 0
+                }
+              } catch {
+                Write-Host "Could not read the published package version ($($_.Exception.Message)); submitting as usual."
+              }
+            }
+          }
+          if ($toFlight) {
+            Invoke-MsStore publish $env:MSIX_PATH --appId $productId --flightId $env:WINDOWS_STORE_BETA_FLIGHT_ID
+            Write-Host 'Beta flight submission committed; it goes live after certification.'
+          } elseif ($beta) {
+            Invoke-MsStore publish $env:MSIX_PATH --appId $productId
+            Write-Host 'Public beta submission committed; it goes live for everyone after certification.'
+          } else {
+            Invoke-MsStore publish $env:MSIX_PATH --appId $productId --noCommit
+            Write-Host "Production submission created and NOT committed. Review and publish it in Partner Center: $partnerCenter"
+          }
+      - name: Already published by beta-${{ steps.package.outputs.versioncode }}
+        if: steps.submit.outputs.already_public == 'true'
+        shell: pwsh
+        run: Write-Host "Production version already public (published by beta-${{ steps.package.outputs.versioncode }})"
+      - name: Remove Store CLI credentials
+        if: always()
+        shell: pwsh
+        env:
+          WINDOWS_STORE_CLIENT_ID: ${{ vars.WINDOWS_STORE_CLIENT_ID }}
+        run: |
+          if ($env:WINDOWS_STORE_CLIENT_ID) { cmdkey /delete:"MicrosoftStoreCli:user=$env:WINDOWS_STORE_CLIENT_ID" 2>&1 | Out-Null }
+          Remove-Item -Recurse -Force -ErrorAction SilentlyContinue (Join-Path $env:LOCALAPPDATA 'Microsoft\MSStore.CLI')
+          Remove-Item -Recurse -Force -ErrorAction SilentlyContinue (Join-Path $env:LOCALAPPDATA '.IdentityService')
+          Remove-Item -Recurse -Force -ErrorAction SilentlyContinue (Join-Path $env:TEMP 'MSStore')
+          exit 0
+
+  # Opens the update pull request in flathub/org.andbible.AndBible: the manifest and source lists of this tag, pinned to the
+  # tag and its commit (packaging/flatpak/flathub-update.sh). A beta-* tag targets Flathub's `beta` branch, a production-*
+  # tag `master`. Only after the `flatpak` job built exactly this commit offline, and only for pushed beta-*/production-*
+  # tags: never for test-* tags, pull requests or manual runs. A separate job so that only the last step sees the Flathub
+  # token of the "And Bible Builds" environment, and nothing waits for it: a Flathub failure leaves the GitHub release
+  # intact. The environment's approval is given by scripts/github-release.sh (the job asks only after the flatpak
+  # build). A missing token fails the step; it never skips. Docs: docs/desktop-release.md, "Flathub".
+  flathub-update:
+    if: github.event_name == 'push' && github.ref_type == 'tag' && (startsWith(github.ref_name, 'beta-') || startsWith(github.ref_name, 'production-'))
+    needs: flatpak
+    environment: And Bible Builds
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      # v4; the tagged commit holds the manifest, the source lists and the submodule gitlinks.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Open the Flathub update pull request
+        env:
+          REF_NAME: ${{ github.ref_name }}
+          SOURCE_SHA: ${{ github.sha }}
+          GH_TOKEN: ${{ secrets.FLATHUB_REPO_TOKEN }}
+        run: |
+          set -euo pipefail
+          : "${GH_TOKEN:?The environment secret FLATHUB_REPO_TOKEN is not set (docs/desktop-release.md, Flathub)}"
+          case "$REF_NAME" in
+            beta-*) base=beta ;;
+            production-*) base=master ;;
+            *) echo "Unexpected tag $REF_NAME" >&2; exit 1 ;;
+          esac
+          repo=flathub/org.andbible.AndBible
+          branch="update-$REF_NAME"
+          gh auth setup-git
+          gh repo clone "$repo" "$RUNNER_TEMP/flathub" -- --branch "$base"
+          bash packaging/flatpak/flathub-update.sh "$RUNNER_TEMP/flathub" "$REF_NAME" "$SOURCE_SHA"
+          cd "$RUNNER_TEMP/flathub"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$branch"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "The Flathub repository is already up to date for $REF_NAME; nothing to do."
+            exit 0
+          fi
+          git commit -m "Update to $REF_NAME"
+          # A re-run replaces its own branch.
+          git push --force origin "$branch"
+          url=$(gh pr list -R "$repo" --head "$branch" --base "$base" --state open --json url --jq '.[0].url // empty')
+          if [ -z "$url" ]; then
+            url=$(gh pr create -R "$repo" --base "$base" --head "$branch" --title "Update to $REF_NAME" \
+              --body "Automated update to AndBible tag $REF_NAME ($SOURCE_SHA), opened by https://github.com/AndBible/and-bible/actions/runs/$GITHUB_RUN_ID")
+          fi
+          echo "Flathub pull request: $url"
+          echo "Flathub pull request: $url ($base)" >> "$GITHUB_STEP_SUMMARY"
+          # Flathub's own auto-merge flag is disabled; this asks GitHub to merge once the test build passes. Without the
+          # permission the PR waits for one merge click, so the failure is only a warning.
+          gh pr merge "$url" --auto --squash || echo "::warning::Auto-merge was not enabled; merge $url by hand after Flathub's test build passes."
+
+  release-assets:
+    if: github.ref_type == 'tag' && (startsWith(github.ref_name, 'test-') || startsWith(github.ref_name, 'beta-') || startsWith(github.ref_name, 'production-'))
+    needs: [linux-packages, windows-sign]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    permissions: {contents: write, id-token: write, attestations: write}
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          path: artifacts
+      - name: Prepare release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir release
+          copy_one() {
+            local dir="$1" pattern="$2" dest="$3"
+            local -a files
+            mapfile -d '' files < <(find "artifacts/$dir" -maxdepth 1 -type f -name "$pattern" -print0)
+            if (( ${#files[@]} != 1 )); then printf 'Expected exactly one %s in %s; got %s\n' "$pattern" "$dir" "${#files[@]}" >&2; exit 1; fi
+            cp -- "${files[0]}" "release/$dest"
+          }
+          copy_one andbible-desktop-deb '*.deb' "andbible-desktop-$TAG-amd64.deb"
+          copy_one andbible-desktop-appimage '*.AppImage' "andbible-desktop-$TAG-x86_64.AppImage"
+          copy_one andbible-desktop-tarball '*.tar.gz' "andbible-desktop-$TAG-linux-x64.tar.gz"
+          copy_one andbible-desktop-windows-x64 '*.msi' "andbible-desktop-$TAG-x64.msi"
+      - name: Attest release assets
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.4.0
+        with:
+          subject-path: release/*
+      - name: Upload release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Releases are immutable: assets can be added only to a draft. The APK workflow creates the
+          # draft with the two APKs; wait for it, add the desktop packages, then publish it.
+          apks_ready() {
+            gh release view "$TAG" --json isDraft,assets \
+              --jq "select(.isDraft) | [.assets[].name] | (index(\"andbible-$TAG.apk\") != null and index(\"calculator-$TAG.apk\") != null)" \
+              2>/dev/null | grep -qx true
+          }
+          deadline=$((SECONDS + 3600))
+          until apks_ready; do
+            if (( SECONDS >= deadline )); then printf 'Draft release with both APKs did not appear within 60 minutes\n' >&2; exit 1; fi
+            sleep 60
+          done
+          gh release upload "$TAG" release/* --clobber
+          # A production release is the latest one (not a prerelease: build-apk.yml created it so); every other tag is not.
+          if [[ "$TAG" == production-* ]]; then
+            gh release edit "$TAG" --draft=false --latest
+          else
+            gh release edit "$TAG" --draft=false
+          fi

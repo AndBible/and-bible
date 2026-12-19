@@ -20,8 +20,8 @@ package net.bible.service.sword
 import net.bible.android.TEST_SDK
 import net.bible.android.TestBibleApplication
 import net.bible.android.misc.elementToString
-import net.bible.android.view.activity.page.Selection
-import net.bible.service.sword.SwordContentFacade.bibleRefSplit
+import net.bible.service.sword.SwordContentFacade.Companion.bibleRefSplit
+import net.bible.sharedcore.reading.ShareVersesOptions
 import net.bible.test.DatabaseResetter
 
 import org.crosswire.jsword.book.Book
@@ -44,6 +44,49 @@ import org.robolectric.RobolectricTestRunner
 @RunWith(RobolectricTestRunner::class)
 @Config(application = TestBibleApplication::class, sdk = [TEST_SDK])
 class SwordContentFacadeTest {
+
+    @Test
+    fun missingContentUsesExplicitLiveStrings() {
+        var message = "first no-content message"
+        val strings = object : net.bible.sharedcore.platform.CoreStrings by net.bible.test.testCoreStrings() {
+            override val errorNoContent: String get() = message
+        }
+        for (expected in listOf("first no-content message", "second no-content message")) {
+            message = expected
+            try {
+                SwordContentFacade.readOsisFragment(null, null, strings)
+                org.junit.Assert.fail("Missing content must throw")
+            } catch (error: OsisError) {
+                org.junit.Assert.assertEquals(expected, error.stringMsg)
+            }
+        }
+    }
+
+    @Test
+    fun shareInputUsesInjectedHtmlAndAdvertPortsWithoutAViewSelection() {
+        val strings = object : net.bible.sharedcore.platform.CoreStrings by net.bible.test.testCoreStrings() {
+            override val verseShareAdvertise = "injected advert"
+        }
+        val environment = object : net.bible.sharedcore.platform.AppEnvironment by
+            net.bible.android.platform.AndroidAppEnvironment(net.bible.android.BibleApplication.application) {
+            override val isDiscrete = false
+        }
+        val facade = SwordContentFacade(strings, environment, HtmlToPlainText { "converted:$it" },
+            net.bible.android.control.speak.AdvancedSpeakSettings(net.bible.test.testAppSettings()),
+            org.koin.core.context.GlobalContext.get().get(), net.bible.android.platform.androidSaxTextPolicy())
+        val selection = object : ShareSelection {
+            override val bookInitials: String? = null
+            override val verseRange: VerseRange? = null
+            override val startOffset = 1
+            override val endOffset = 3
+            override val notes = "<b>note</b>"
+        }
+        val result = facade.buildShareVersesInput(selection)
+        org.junit.Assert.assertEquals("converted:<b>note</b>", result.notesText)
+        org.junit.Assert.assertEquals("injected advert (https://andbible.org)", result.advertiseText)
+        org.junit.Assert.assertTrue(result.hasRange)
+        org.junit.Assert.assertTrue(result.verses.isEmpty())
+    }
 
     //@Before
     //@Throws(Exception::class)
@@ -77,7 +120,7 @@ class SwordContentFacadeTest {
         //val key = PassageKeyFactory.instance().getKey((esv as SwordBook).versification, "Gen 1:1")
         val key = VerseRangeFactory.fromString((esv as SwordBook).versification, "Gen 1:1")
 
-        val html = SwordContentFacade.getCanonicalText(esv, key)
+        val html = SwordContentFacade.getCanonicalText(esv, key, strings = net.bible.test.testCoreStrings(), saxTextPolicy = net.bible.android.platform.androidSaxTextPolicy())
         assertThat("Wrong canonical text", html, equalTo("In the beginning, God created the heavens and the earth. "))
     }
 
@@ -95,7 +138,7 @@ class SwordContentFacadeTest {
         val key = VerseRangeFactory.fromString((esv as SwordBook).versification, "Matt 18")
 
         val html = try {
-            SwordContentFacade.readOsisFragment(esv, key)
+            SwordContentFacade.readOsisFragment(esv, key, strings = net.bible.test.testCoreStrings())
         } catch (e: JSwordError) {
             "broken"
         }
@@ -110,7 +153,7 @@ class SwordContentFacadeTest {
         val verse = getVerse(esv, "Matt.18.11")
 
         val html = try {
-            SwordContentFacade.readOsisFragment(esv, verse)
+            SwordContentFacade.readOsisFragment(esv, verse, strings = net.bible.test.testCoreStrings())
         } catch (e: Exception) {
             if (e is OsisError) "fixed" else "broken"
         }
@@ -126,7 +169,7 @@ class SwordContentFacadeTest {
             val verse = getVerse(esv, "Matt.18.$i")
 
             val html = try {
-                SwordContentFacade.readOsisFragment(esv, verse)
+                SwordContentFacade.readOsisFragment(esv, verse, strings = net.bible.test.testCoreStrings())
             } catch (e: Exception) {
                 if (e is OsisError) "fixed" else "broken"
             }
@@ -138,7 +181,7 @@ class SwordContentFacadeTest {
     fun testReadNasbIssue2365() {
         val nasb = getBook("NASB")
         val key = VerseRangeFactory.fromString((nasb as SwordBook).versification, "Rev.3.1")
-        val text = SwordContentFacade.getCanonicalText(nasb, key, true)
+        val text = SwordContentFacade.getCanonicalText(nasb, key, true, strings = net.bible.test.testCoreStrings(), saxTextPolicy = net.bible.android.platform.androidSaxTextPolicy())
         val ref = "“To the angel of the church in Sardis write:  He who has the seven Spirits of God " +
             "and the seven stars, says this: ‘I know your deeds, that you have a name that you are alive, " +
             "but you are dead. "
@@ -147,12 +190,12 @@ class SwordContentFacadeTest {
 
     @Throws(Exception::class)
     private fun getHtml(book: Book, key: Key): String {
-        return elementToString(SwordContentFacade.readOsisFragment(book, key))
+        return elementToString(SwordContentFacade.readOsisFragment(book, key, strings = net.bible.test.testCoreStrings()))
     }
 
     private fun getBook(initials: String): Book {
         println("Looking for $initials")
-        return Books.installed().getBook(initials)
+        return Books.installed().getBook(initials)!!
     }
 }
 
@@ -386,16 +429,15 @@ class TestShare {
         val verseRange = VerseRangeFactory.fromString(v11n, verseRangeStr)
 
 
-        val sel = Selection(
-            initials,
-            verseRange.start.ordinal,
-            offsetRange.first,
-            verseRange.end.ordinal,
-            offsetRange.last,
-            emptyList()
-        )
+        val sel = object : ShareSelection {
+            override val bookInitials = initials
+            override val verseRange = verseRange
+            override val startOffset = offsetRange.first
+            override val endOffset = offsetRange.last
+            override val notes: String? = null
+        }
 
-        val text = SwordContentFacade.getSelectionText(
+        val text = net.bible.test.testSwordContentFacade().getSelectionText(
             sel,
             showVerseNumbers = showVerseNumbers,
             showSelectionOnly = !showWholeVerse,
@@ -723,4 +765,172 @@ Psa 83:1, ESV2011"""
             separateVersesWithNewlines = true,
             compareText = """“O God, do not keep silence; do not hold your peace or be still, O God!”"""
         )
+}
+
+/**
+ * Task 26 (platform-dialog removal, run 3): the share sheet's new path
+ * (`SwordContentFacade.buildShareVersesInput` + `ShareVersesOptions.buildText`, `:sharedCore`)
+ * against fixed expected strings.
+ *
+ * Step 1 wrote these cases comparing the new path's output to the classic `ShareWidget`'s
+ * text-building code (`net.bible.test.testSwordContentFacade().getSelectionText`, still exercised directly by
+ * [TestShare] above) LIVE, case by case — every one passed, and one was proven able to fail by a
+ * temporary mutation of `SwordContentFacade.buildShareVersesInput` (reverted; see that step's
+ * commit for the red output line). Step 3 deleted `ShareWidget` and froze each case's
+ * then-passing OLD-path output as the literal [equalTo] below, so this suite no longer depends on
+ * `getSelectionText` at all — only [TestShare] (covering `getSelectionText`'s one remaining
+ * caller, `Selection.copyToClipboard`) still calls it.
+ *
+ * Three distinct selections (one verse, two verses, three verses across a chapter break) times
+ * several option combinations each — chosen to also cover every `abbreviateReference`/
+ * `showReferenceAtFront`/`separateVersesWithNewlines`/`showSelectionOnly` branch
+ * [ShareVersesOptions.buildText] has, not just [TestShare]'s existing default combination.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(application = TestBibleApplication::class, sdk = [TEST_SDK])
+class ShareVersesInputCharacterizationTest {
+    private fun assertBuildTextEquals(
+        expected: String,
+        initials: String,
+        verseRangeStr: String,
+        offsetRange: IntRange,
+        showVerseNumbers: Boolean,
+        showWholeVerse: Boolean,
+        advertiseApp: Boolean = false,
+        showReference: Boolean = true,
+        showReferenceAtFront: Boolean = false,
+        abbreviateReference: Boolean = true,
+        showNotes: Boolean = true,
+        showVersion: Boolean = true,
+        showEllipsis: Boolean = true,
+        showQuotes: Boolean = true,
+        separateVersesWithNewlines: Boolean = false,
+        notes: String? = null,
+    ) {
+        val book = Books.installed().getBook(initials) as SwordBook
+        val v11n = book.versification
+        val verseRange = VerseRangeFactory.fromString(v11n, verseRangeStr)
+
+        val sel = object : ShareSelection {
+            override val bookInitials = initials
+            override val verseRange = verseRange
+            override val startOffset = offsetRange.first
+            override val endOffset = offsetRange.last
+            override val notes = notes
+        }
+
+        val input = net.bible.test.testSwordContentFacade().buildShareVersesInput(sel)
+        val options = ShareVersesOptions(
+            showVerseNumbers = showVerseNumbers,
+            advertiseApp = advertiseApp,
+            showReference = showReference,
+            abbreviateReference = abbreviateReference,
+            showVersion = showVersion,
+            showNotes = showNotes,
+            showSelectionOnly = !showWholeVerse,
+            showEllipsis = showEllipsis,
+            showReferenceAtFront = showReferenceAtFront,
+            showQuotes = showQuotes,
+            separateVersesWithNewlines = separateVersesWithNewlines,
+        )
+        val newText = options.buildText(input)
+
+        assertThat(newText, equalTo(expected))
+    }
+
+    // Input 1: a single verse (Psa 83:1), partial + whole selection (mirrors TestShare1a-4a/9-12).
+    @Test fun singleVerseDefault() = assertBuildTextEquals(
+        "“...do not keep silence; do...” (Psa 83:1, ESV2011)",
+        "ESV2011", "Ps.83.1", 7..30, true, false,
+    )
+
+    @Test fun singleVerseWholeVerse() = assertBuildTextEquals(
+        "“O God, do not keep silence; do not hold your peace or be still, O God!” (Psa 83:1, ESV2011)",
+        "ESV2011", "Ps.83.1", 7..30, true, true,
+    )
+
+    @Test fun singleVerseNoReferenceNoQuotesNoVersion() = assertBuildTextEquals(
+        "Judge me, O God, and plead my cause against an ungodly nation: O deliver me from the deceitful and unjust man.",
+        "KJV", "Ps.43.1", 0..100, showVerseNumbers = false, showWholeVerse = true,
+        showReference = false, showVersion = false, showQuotes = false,
+    )
+
+    @Test fun singleVerseReferenceAtFrontUnabbreviated() = assertBuildTextEquals(
+        "Psalms 43:1 KJV Judge",
+        "KJV", "Ps.43.1", 0..5, showVerseNumbers = false, showWholeVerse = false,
+        showReferenceAtFront = true, abbreviateReference = false, showQuotes = false, showEllipsis = false,
+    )
+
+    @Test fun singleVersePartialNoEllipsisWithNotes() = assertBuildTextEquals(
+        "Judge (Psa 43:1, KJV)\n\na note on this verse",
+        "KJV", "Ps.43.1", 0..5, showVerseNumbers = false, showWholeVerse = false,
+        showQuotes = false, showEllipsis = false, showVersion = true, notes = "a note on this verse",
+    )
+
+    // Input 2: a two-verse selection (Psa 83:1-2, mirrors TestShare1-4).
+    @Test fun twoVersesDefault() = assertBuildTextEquals(
+        "“1. ...do not keep silence; do not hold your peace or be still, O God! 2. For behold, your " +
+            "enemies make ...” (Psa 83:1-2, ESV2011)",
+        "ESV2011", "Ps.83.1-Ps.83.2", 7..30, true, false,
+    )
+
+    @Test fun twoVersesWholeVerse() = assertBuildTextEquals(
+        "“1. O God, do not keep silence; do not hold your peace or be still, O God! 2. For behold, your " +
+            "enemies make an uproar; those who hate you have raised their heads.” (Psa 83:1-2, ESV2011)",
+        "ESV2011", "Ps.83.1-Ps.83.2", 7..30, true, true,
+    )
+
+    @Test fun twoVersesNoVerseNumbers() = assertBuildTextEquals(
+        "“O God, do not keep silence; do not hold your peace or be still, O God! For behold, your " +
+            "enemies make an uproar; those who hate you have raised their heads.” (Psa 83:1-2, ESV2011)",
+        "ESV2011", "Ps.83.1-Ps.83.2", 7..30, false, true,
+    )
+
+    @Test fun twoVersesSeparateWithNewlines() = assertBuildTextEquals(
+        "“1. O God, do not keep silence; do not hold your peace or be still, O God!\n\n" +
+            "2. For behold, your enemies make an uproar; those who hate you have raised their heads.”" +
+            "\n\nPsa 83:1-2, ESV2011",
+        "ESV2011", "Ps.83.1-Ps.83.2", 7..30, showVerseNumbers = true, showWholeVerse = true,
+        separateVersesWithNewlines = true,
+    )
+
+    @Test fun singleVerseSeparateWithNewlinesReferenceAtFront() = assertBuildTextEquals(
+        "Psa 83:1 ESV2011\n\n“O God, do not keep silence; do not hold your peace or be still, O God!”",
+        "ESV2011", "Ps.83.1", 7..30, showVerseNumbers = true, showWholeVerse = true,
+        showReferenceAtFront = true, separateVersesWithNewlines = true,
+    )
+
+    // Input 3: a three-verse, cross-chapter selection (Matt 2:23-3:2, mirrors TestShare5-7 /
+    // testShareWithNewlines_ThreeVerses).
+    @Test fun threeVersesCrossChapterDefault() = assertBuildTextEquals(
+        "“23. And he went and lived in a city called Nazareth, so that what was spoken by the prophets " +
+            "might be fulfilled, that he would be called a Nazarene. 1. In those days John the Baptist came " +
+            "preaching in the wilderness of Judea, 2. “Repent, for the kingdom of heaven is at hand.”” " +
+            "(Mat 2:23-3:2, ESV2011)",
+        "ESV2011", "Matt.2.23-Matt.3.2", 7..11, true, true,
+    )
+
+    @Test fun threeVersesCrossChapterPartial() = assertBuildTextEquals(
+        "“23. ...went and lived in a city called Nazareth, so that what was spoken by the prophets might " +
+            "be fulfilled, that he would be called a Nazarene. 1. In those days John the Baptist came preaching " +
+            "in the wilderness of Judea, 2. “Repent, for...” (Mat 2:23-3:2, ESV2011)",
+        "ESV2011", "Matt.2.23-Matt.3.2", 7..12, true, false,
+    )
+
+    @Test fun threeVersesCrossChapterSeparateWithNewlines() = assertBuildTextEquals(
+        "“23. And he went and lived in a city called Nazareth, so that what was spoken by the prophets " +
+            "might be fulfilled, that he would be called a Nazarene.\n\n" +
+            "1. In those days John the Baptist came preaching in the wilderness of Judea,\n\n" +
+            "2. “Repent, for the kingdom of heaven is at hand.””\n\nMat 2:23-3:2, ESV2011",
+        "ESV2011", "Matt.2.23-Matt.3.2", 7..11, showVerseNumbers = true, showWholeVerse = true,
+        separateVersesWithNewlines = true,
+    )
+
+    @Test fun threeVerseRangeWithinOneChapter() = assertBuildTextEquals(
+        "“1. Vindicate me, O God, and defend my cause against an ungodly people, from the deceitful and " +
+            "unjust man deliver me! 2. For you are the God in whom I take refuge; why have you rejected me? " +
+            "Why do I go about mourning because of the oppression of the enemy? 3. Send out your light and " +
+            "your truth; let them lead me; let them bring me to your holy hill and to you...” (Psa 43:1-3, ESV2011)",
+        "ESV2011", "Ps.43.1-Ps.43.3", 0..100, true, false,
+    )
 }

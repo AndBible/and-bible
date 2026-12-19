@@ -1,5 +1,37 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <resources>
+  <string name="desktop_webview2_startup_error">AndBible ले WebView2 सुरु गर्न सकेन, जुन बाइबलको पाठ देखाउन आवश्यक छ। Microsoft Edge WebView2 Evergreen Runtime यहाँबाट स्थापना वा मर्मत गर्नुहोस्:\n%1$s\n\nविवरण लग फाइलमा छ:\n%2$s</string>
+  <string name="desktop_webview2_graphics_error">WebView2 सँग बाइबलको पाठ देखाउन AndBible लाई Direct3D ग्राफिक्स आवश्यक छ। हालको ग्राफिक्स रेन्डरर %1$s हो। आफ्नो ग्राफिक्स ड्राइभर र Direct3D समर्थन जाँच गर्नुहोस्।\n\nविवरण लग फाइलमा छ:\n%2$s</string>
+  <string name="desktop_webview2_no_direct3d_adapter">WebView2 सँग बाइबल पाठ देखाउन AndBible लाई Direct3D 12 ग्राफिक्स चाहिन्छ, तर यो कम्प्युटरका कुनै पनि ग्राफिक्स एडाप्टर यसका लागि प्रयोग गर्न मिल्दैन: %1$s। नयाँ ग्राफिक्स ड्राइभरले मद्दत गर्न सक्छ।\n\nविवरण लग फाइलमा छ:\n%2$s</string>
+  <string name="desktop_ui_scale_title">UI स्केल</string>
+  <string name="desktop_ui_scale_percent">%d%%</string>
+  <string name="desktop_ui_scale_current_value">हालको मान: %s</string>
+  <string name="desktop_ui_scale_effective">%1$d%% (यो सत्र: %2$d%%)</string>
+  <string name="desktop_ui_scale_overridden">%d%% (यो सत्रका लागि ओभरराइड गरिएको)</string>
+  <string name="desktop_ui_scale_overridden_effective">%1$d%% (यो सत्रका लागि ओभरराइड गरिएको: %2$d%%)</string>
+  <string name="desktop_ui_scale_summary">स्वचालित इन्टरफेस स्केल समायोजन गर्नुहोस्। पुन: सुरु गर्न आवश्यक छ। बाइबल पाठको आकार छुट्टै सेट गरिन्छ।</string>
+  <string name="desktop_update_setting_title">अद्यावधिकहरू जाँच गर्नुहोस्</string>
+  <string name="desktop_update_interval_daily">दैनिक</string>
+  <string name="desktop_update_interval_weekly">साप्ताहिक</string>
+  <string name="desktop_update_interval_monthly">मासिक</string>
+  <string name="desktop_update_interval_never">कहिल्यै होइन</string>
+  <string name="desktop_update_setting_summary">github.com बाट</string>
+  <string name="desktop_beta_update_setting_title">सार्वजनिक बिटा अद्यावधिकहरू प्रस्ताव गर्नुहोस्</string>
+  <string name="desktop_beta_update_setting_summary">सार्वजनिक बिटा संस्करणहरू पनि प्रस्ताव गर्नुहोस्। बन्द हुँदा, बिटा स्थापनाले उत्पादन संस्करणहरू मात्र पाउँछ।</string>
+  <string name="desktop_update_consent_title">अद्यावधिकहरू जाँच गर्ने?</string>
+  <string name="desktop_update_consent_message">AndBible ले नयाँ संस्करणको लागि हप्तामा एक पटक github.com जाँच गर्न सक्छ। GitHub ले तपाईंको IP ठेगाना देख्छ; अरू केही पठाइँदैन। तपाईं यसलाई पछि सेटिङमा परिवर्तन गर्न सक्नुहुन्छ।</string>
+  <string name="desktop_update_consent_yes">अद्यावधिकहरू जाँच गर्नुहोस्</string>
+  <string name="desktop_update_consent_no">जाँच नगर्नुहोस्</string>
+  <string name="desktop_update_available_title">नयाँ संस्करण उपलब्ध छ</string>
+  <string name="desktop_update_available_message">AndBible %1$s उपलब्ध छ। तपाईंसँग %2$s छ।</string>
+  <string name="desktop_update_download">डाउनलोड गर्नुहोस्</string>
+  <string name="desktop_update_whats_new">के नयाँ छ</string>
+  <string name="desktop_update_snooze_day">भोलि मलाई सम्झाउनुहोस्</string>
+  <string name="desktop_update_snooze_week">एक हप्तामा मलाई सम्झाउनुहोस्</string>
+  <string name="desktop_update_snooze_month">एक महिनामा मलाई सम्झाउनुहोस्</string>
+  <string name="desktop_update_skip">यो संस्करण छोड्नुहोस्</string>
+  <string name="desktop_update_dont_notify">अपडेटहरूबारे मलाई सूचित नगर्नुहोस्</string>
+  <string name="desktop_update_reenable">तपाईं सेटिङ → अपडेटहरू जाँच गर्नुहोस् मा अपडेट जाँच फेरि सक्रिय गर्न सक्नुहुन्छ।</string>
   <string name="app_name_andbible">AndBible</string>
   <string name="app_name_short">बाइबल अध्ययन</string>
   <string name="app_name_medium">बाइबल अध्ययन (AndBible)</string>
@@ -32,6 +64,17 @@
   <string name="other">अन्य</string>
   <string name="contact">सम्पर्क</string>
   <string name="help_and_tips">मद्दत र सुझावहरू</string>
+  <string name="help_tab_tips">सुझावहरू</string>
+  <string name="help_tab_user_guide">प्रयोगकर्ता निर्देशिका</string>
+  <string name="help_user_guide_intro">पूर्ण प्रयोगकर्ता निर्देशिका andbible.org मा छ। पृष्ठहरू तपाईंको ब्राउजरमा खुल्छन्।</string>
+  <string name="help_user_guide_home">प्रयोगकर्ता निर्देशिकाको गृहपृष्ठ</string>
+  <string name="help_read_in_user_guide">प्रयोगकर्ता मार्गदर्शिकामा पढ्नुहोस्</string>
+  <string name="help_in_user_guide">प्रयोगकर्ता निर्देशिकामा मद्दत</string>
+  <string name="help_matching_section">मिल्दो खण्ड</string>
+  <string name="help_read_page">प्रयोगकर्ता मार्गदर्शिकामा पढ्नुहोस्: %1$s</string>
+  <string name="help_tutorial_videos">ट्युटोरियल भिडियोहरू</string>
+  <string name="help_watch_in_order">ट्युटोरियल भिडियोहरू क्रमैसँग हेर्नुहोस्</string>
+  <string name="help_play_video">भिडियो चलाउनुहोस्: %1$s</string>
   <string name="administration">प्रशासन</string>
   <string name="rate_application">मूल्याङ्कन र समीक्षा</string>
   <string name="chooce_document">कागजात छान्नुहोस्</string>
@@ -49,15 +92,20 @@
   <string name="indexing_wait_msg">अनुक्रमणिका सम्पन्न भएपछि तपाईंलाई खोज स्क्रिनमा लगिनेछ।</string>
   <string name="index_create">बनाउनुहोस्</string>
   <string name="rebuild_index">अनुक्रमणिका पुनर्निर्माण गर्नुहोस्</string>
-  <string name="search_in">%s मा खोज्नुहोस्</string>
   <string name="do_in_background">पृष्ठभूमिमा जारी राख्नुहोस्</string>
   <string name="rebuild_index_button">पुनर्निर्माण</string>
   <string name="creating_index_for">%s को लागि अनुक्रमणिका बनाउँदैछ…</string>
+  <!--Progress texts of JSword jobs (installing and downloading documents)-->
+  <string name="installing_book">पुस्तक स्थापना हुँदैछ: %s</string>
+  <string name="downloading_job">डाउनलोड हुँदैछ: %s</string>
+  <string name="downloading_files">फाइलहरू डाउनलोड हुँदैछन्</string>
+  <string name="install_initializing">सुरु हुँदैछ</string>
+  <string name="install_copying_config">कन्फिगरेसन फाइल प्रतिलिपि हुँदैछ</string>
+  <string name="progress_done">सम्पन्न</string>
   <!--X results in module Y-->
   <string name="search_with_results2">%2$s मा %1$s परिणामहरू</string>
   <!--Tasks-->
   <string name="progress_status">प्रगति</string>
-  <string name="task_kill_warning">यी लामो समय चल्ने कार्यहरू सम्पन्न हुनुअघि अर्को अनुप्रयोगमा गए समाप्त हुन सक्छन्।</string>
   <string name="no_tasks_running">अहिले कुनै कार्य चलिरहेको छैन।</string>
   <!--Search-->
   <string name="search_words_group_prompt">श्लोकहरू खोज्नुहोस्</string>
@@ -68,6 +116,8 @@
   <string name="search_result_count">%d मिलानहरू फेला पर्‍यो</string>
   <string name="search_showing_first">धेरै मिलानहरू छन्। पहिला %d देखाइँदैछ</string>
   <string name="search_bible_section_group_prompt">खोज स्थान</string>
+  <string name="search_type_prompt">खोजको प्रकार</string>
+  <string name="search_show_results">खोज नतिजाहरू देखाउनुहोस्</string>
   <string name="search_all_bible">सम्पूर्ण बाइबल</string>
   <string name="search_new_testament">नयाँ नियम</string>
   <string name="search_old_testament">पुरानो नियम</string>
@@ -80,8 +130,45 @@
   <string name="search_what">\"%s\" खोज्नुहोस्</string>
   <!--Multi-translation search-->
   <string name="search_translations">अनुवादहरू</string>
+  <string name="recent_searches">हालका खोजहरू</string>
+  <!--F6: the reading toolbar's search mode. NB search_options, not search_settings: the latter
+         already exists (line ~819) as the Settings screen's "search within settings" hint, a
+         different meaning that happens to share the English wording.-->
+  <string name="search_close">खोज बन्द गर्नुहोस्</string>
+  <string name="search_options">खोज सेटिङहरू</string>
+  <string name="search_submit">खोज्नुहोस्</string>
+  <string name="search_clear">खोजको पाठ मेट्नुहोस्</string>
+  <string name="search_engine_changed_reindex">खोज इन्जिन अद्यावधिक गरिएको छ। खोज सूचकांक फेरि बनाउनुपर्छ; यसमा केही समय लाग्न सक्छ।</string>
+  <string name="search_unsupported_syntax">यो खोजले समर्थन नगरिएको सिन्ट्याक्स प्रयोग गर्छ: %s</string>
+  <string name="search_regex">नियमित अभिव्यक्ति (प्रयोगात्मक)</string>
+  <string name="search_regex_summary">रेजेक्स</string>
+  <string name="search_results_truncated">खोजीमा धेरै समय लाग्यो र रोकियो। नतिजाहरू अपूर्ण छन्; सरल अभिव्यक्ति प्रयास गर्नुहोस्।</string>
+  <string name="search_invalid_regex">अमान्य नियमित अभिव्यक्ति: %1$s</string>
+  <string name="search_regex_too_many_wildcards">यस नियमित अभिव्यक्तिमा धेरै खुला वाइल्डकार्डहरू (जस्तै .* वा \\w+) छन्। कम प्रयोग गर्नुहोस्, वा तिनलाई सीमित गर्नुहोस्, जस्तै .{0,40}।</string>
+  <string name="search_regex_nested_repetition">यस नियमित अभिव्यक्तिले आफैँमा दोहोरिने भाग भएको समूहलाई दोहोर्याउँछ, जस्तै (a+)+। यसले मिलान गर्न लगभग अनन्त समय लिन सक्छ। दोहोरिने भागहरू एकअर्कामा नराखी यसलाई पुनः लेख्नुहोस्।</string>
+  <string name="search_regex_busy">अघिल्लो नियमित अभिव्यक्ति खोजी अझै पृष्ठभूमिमा चलिरहेको छ। केही बेरपछि फेरि प्रयास गर्नुहोस्; यदि सकिएन भने एप पुनः सुरु गर्नुहोस्।</string>
+  <!--F6: shown while indexing runs inside the reading view's search sheet. Distinct from
+         indexing_wait_msg, which says the user will be taken to the search screen — true of the
+         classic Activity chain, false here, where the search runs in place.-->
+  <string name="search_indexing_then_search">सूचकांक बनाउने काम सकिएपछि खोज आफैं चल्नेछ।</string>
+  <!--F6 Task 10: shown as a snackbar when the reading view's search finds the active document
+         unsearchable at all — a dictionary or SWORD general book. Replaces two prior silent
+         no-ops (a zero-result search, and an unindexed EPUB that did nothing).-->
+  <string name="search_not_available_for_document">%1$s मा खोज्न मिल्दैन</string>
+  <!--Same message when the document has no name to show — reachable when the reading view has no
+         current document at all (e.g. an error page), which is itself one of the unsearchable cases.-->
+  <string name="search_not_available">यो कागजातमा खोज्न मिल्दैन</string>
+  <string name="search_indexing_notification_title">खोज सूचकांक बनाइँदै</string>
   <string name="choose_translations">अनुवादहरू छान्नुहोस्…</string>
-  <string name="multi_search_results">%2$d अनुवादमा %1$d श्लोकहरू</string>
+  <string name="multi_search_count_summary">%2$s मा %1$s</string>
+  <plurals name="multi_search_verse_count">
+    <item quantity="one">%1$d श्लोक</item>
+    <item quantity="other">%1$d श्लोकहरू</item>
+  </plurals>
+  <plurals name="multi_search_translation_count">
+    <item quantity="one">%1$d अनुवाद</item>
+    <item quantity="other">%1$d अनुवादहरू</item>
+  </plurals>
   <string name="search_index_not_created">कुनै अनुक्रमणिका छैन</string>
   <!--Preferences-->
   <string name="prefs_show_verseno_title">अध्याय र श्लोक नम्बरहरू</string>
@@ -89,15 +176,25 @@
   <string name="prefs_e_ink_mode_title">कालो र सेतो मोड</string>
   <string name="prefs_eink_mode_summary">अनुप्रयोग एकरंगी मोडमा (कुनै रंग नभई) प्रयोग गर्नुहोस्, जसले E-ink उपकरणहरूको लागि उपयुक्त बनाउँछ।</string>
   <string name="prefs_display_color_mode_title">रङ मोड</string>
-  <string name="prefs_display_color_mode_summary">रङहरू कसरी देखाइन्छन् भन्ने छान्नुहोस्। रङ e-ink ले कालो र सेतो आधार राख्दछ तर बुकमार्क रङहरू, सक्रिय-विन्डो सूचक र सहायक रेखाहरू रङमा देखाउँछ — रङ e-ink स्क्रिनहरूको लागि।</string>
+  <string name="prefs_display_color_mode_summary">रङहरू कसरी देखाइन्छ भनेर छान्नुहोस्। मोनोक्रोमले ई-इन्क स्क्रिनहरूका लागि केवल कालो र सेतो मात्र प्रयोग गर्छ; हाइलाइट गरिएका बुकमार्कहरू बोल्डमा देखाइन्छन्। रङ ई-इन्कले मोनोक्रोम जस्तै देखिन्छ तर बुकमार्कको हाइलाइट र रेखाङ्कन रङहरू राख्छ — रङ ई-इन्क स्क्रिनहरूका लागि।</string>
+  <string name="prefs_use_system_colors_title">प्रणालीका रङहरू प्रयोग गर्नुहोस् (Material You)</string>
+  <string name="prefs_use_system_colors_summary">तपाईंको वालपेपरका रङहरू पछ्याउनुहोस्। कार्यक्षेत्रको रङ र ई-इन्क रङ मोडहरूले अझै प्राथमिकता पाउँछन्।</string>
+  <string name="prefs_exact_workspace_color_title">कार्यक्षेत्रको ठ्याक्कै रङ प्रयोग गर्नुहोस्</string>
+  <string name="prefs_exact_workspace_color_summary">पढाइ टुलबार र सक्रिय विन्डो बटनहरूले तपाईंको कार्यक्षेत्रको रङ तपाईंले छानेकै ठ्याक्कै देखाउँछन्, त्यसबाट बनाइएको नरम रङको सट्टा।</string>
   <string name="prefs_display_color_mode_normal">सामान्य</string>
   <string name="prefs_display_color_mode_bw">कालो र सेतो</string>
+  <string name="prefs_display_color_mode_monochrome">एकवर्णीय</string>
   <string name="prefs_display_color_mode_color_eink">रङ e-ink</string>
   <string name="prefs_eink_settings_cat">E-ink सेटिङहरू</string>
   <string name="prefs_eink_display_title">E-ink सुविधाहरू</string>
   <string name="prefs_eink_display_summary">E-ink विशिष्ट सुविधाहरू सक्षम गर्नुहोस् (पृष्ठ स्क्रोल बटनहरू, स्क्रोल सहायक रेखाहरू)</string>
   <string name="prefs_disable_animations_title">एनिमेसनहरू असक्षम गर्नुहोस्</string>
   <string name="prefs_disable_animations_summary">सहज स्क्रोलिङ जस्ता विभिन्न एनिमेसनहरू असक्षम गर्नुहोस्।</string>
+  <string name="prefs_show_activity_in_menu_title">मेनुमा पृष्ठभूमि गतिविधि देखाउनुहोस्</string>
+  <string name="prefs_show_activity_in_menu_summary">डाउनलोड, सिङ्क र इन्डेक्सिङको प्रगति र विफलताहरू, ⋮ मेनुमा</string>
+  <string name="prefs_system_notifications_title">प्रणाली सूचनाहरू</string>
+  <string name="prefs_system_notifications_denied">iOS सेटिङमा बन्द गरिएको</string>
+  <string name="prefs_system_notifications_summary">विफल भएको पृष्ठभूमि कार्य, AndBible पृष्ठभूमिमा हुँदा सकिएका लामो डाउनलोडहरू र तिनको प्रगतिबारे सूचित गर्नुहोस्</string>
   <string name="prefs_disable_click_to_edit_title">अध्ययन प्याड क्लिक-गरेर-सम्पादन असक्षम गर्नुहोस्</string>
   <string name="prefs_disable_click_to_edit_summary">अध्ययन प्याडमा टिप्पणीहरू सम्पादन गर्न सम्पादन बटन प्रयोग आवश्यक छ।</string>
   <string name="prefs_notes_content_type_title">नयाँ बुकमार्क टिप्पणीहरूको ढाँचा</string>
@@ -138,6 +235,13 @@
   <string name="prefs_auto_track_reading_summary">स्क्रोल गर्दा अध्यायहरू स्वचालित रूपमा पढेको चिन्ह लगाउनुहोस्</string>
   <string name="reading_progress_read_count_scale">पढेको\nसंख्या</string>
   <string name="reading_progress_percent_read_scale">प्रतिशत\nपठन</string>
+  <string name="monochrome_activity_count">गतिविधि संख्या: %d</string>
+  <string name="monochrome_cell_count">%d x</string>
+  <string name="monochrome_cell_level">%d/4</string>
+  <string name="monochrome_percent">%s%%</string>
+  <string name="monochrome_count">संख्या: %d</string>
+  <string name="monochrome_level">स्तर: %d/4</string>
+  <string name="monochrome_buckets">खैरो: केही छैन; किनारा मात्र: आंशिक; भरिएको: पूर्ण वा उच्चतम स्तर। सही मानहरूका लागि कुनै वस्तु छान्नुहोस्।</string>
   <string name="reading_progress_percent_label">%d%%</string>
   <string name="reading_progress_history_title">पठन इतिहास</string>
   <string name="reading_progress_history_for">%1$s को पठन प्रगति</string>
@@ -155,10 +259,19 @@
   <string name="prefs_night_mode_automatic">स्वचालित</string>
   <string name="prefs_night_mode_system">सिस्टम</string>
   <string name="options_menu_night_mode">रात्रि मोड</string>
+  <string name="options_menu_sync_now">अहिले सिङ्क गर्नुहोस्</string>
+  <string name="exit_sync_title">परिवर्तनहरू सिङ्क गर्दै…</string>
+  <string name="exit_sync_body">तपाईंका परिवर्तनहरू तपाईंका अन्य उपकरणहरूमा पठाउँदै। यसमा केही सेकेन्ड लाग्न सक्छ।</string>
+  <string name="exit_sync_quit_now">अहिले बन्द गर्नुहोस्</string>
+  <string name="exit_sync_closing">बन्द गर्दै…</string>
+  <string name="sync_now_no_network">नेटवर्क जडान छैन</string>
   <string name="prefs_navigate_to_verse_title">श्लोकमा जानुहोस्</string>
   <string name="prefs_navigate_to_verse_summary">अनुच्छेद छान्दा श्लोक (र अध्याय) छान्नुहोस्</string>
   <string name="prefs_open_links_in_special_window_title">लिङ्क विन्डो</string>
   <string name="prefs_open_links_in_special_window_summary">अन्तरसन्दर्भ र Strong\'s छिटो हेर्नका लागि विशेष विन्डोमा लिङ्कहरू खोल्नुहोस्</string>
+  <string name="prefs_trusted_link_domains_title">विश्वसनीय लिङ्क डोमेनहरू</string>
+  <string name="prefs_trusted_link_domains_summary">यी डोमेनका लिङ्कहरू नसोधी खुल्छन्। फेरि सोधिन चाहनुभएमा डोमेनको चिन्ह हटाउनुहोस्।</string>
+  <string name="prefs_trusted_link_domains_empty">अहिलेसम्म कुनै छैन। लिङ्क खोल्दा यसको डोमेन थप्न \"फेरि नसोध्नुहोस्\" मा चिन्ह लगाउनुहोस्।</string>
   <string name="prefs_text_size_sample_text">नमुना पाठ</string>
   <string name="prefs_screen_keep_on_title">स्क्रिन चालु राख्नुहोस्</string>
   <string name="prefs_screen_keep_on_summary">यो अनुप्रयोग प्रयोग गर्दा स्क्रिन सुत्न नदिनुहोस्</string>
@@ -196,6 +309,16 @@
   <string name="workspace_text_options_link_summary">यस कार्यक्षेत्रको पाठ प्रदर्शन सेटिङहरू सम्पादन गर्नुहोस्</string>
   <string name="global_text_options_link">विश्वव्यापी पाठ विकल्पहरू</string>
   <string name="global_text_options_link_summary">सबै कार्यक्षेत्रहरूको लागि पूर्वनिर्धारित पाठ प्रदर्शन सेटिङहरू सम्पादन गर्नुहोस्</string>
+  <string name="text_options_inherited_workspace">कार्यक्षेत्र</string>
+  <!--Text options of a workspace: the current window keeps its own value of this setting, so a change here does not show in it-->
+  <string name="text_options_window_override_chip">यस विन्डोमा आफ्नै मान</string>
+  <!--Confirm dialog lead (opened by tapping the "own value in this window" chip); %s is the setting's name-->
+  <string name="text_options_window_override_confirm">कार्यक्षेत्रको “%s” यस विन्डोमा प्रयोग गर्ने?</string>
+  <string name="text_options_window_override_confirm_detail">विन्डोको आफ्नै मान हटाइनेछ।</string>
+  <string name="text_options_window_override_note">हालको विन्डोमा यसका लागि आफ्नै सेटिङ छ, त्यसैले यहाँ गरिएका परिवर्तनहरू त्यसमा देखिँदैनन्।</string>
+  <!--Button: drop the current window's own value so it follows the workspace setting-->
+  <string name="text_options_use_in_window">यो विन्डोका लागि पनि प्रयोग गर्नुहोस्</string>
+  <string name="text_options_inherited_global">विश्वव्यापी</string>
   <string name="prefs_font_and_colors_title">फन्ट र रंगहरू</string>
   <string name="prefs_text_layout_title">पाठ लेआउट</string>
   <string name="prefs_strongs_and_morphology_title">Strong\'s र आकारशास्त्र</string>
@@ -217,12 +340,13 @@
   <string name="line_spacing_title">रेखा अन्तर</string>
   <string name="line_spacing_summary">रेखाहरू बीचको खाली ठाउँ सेट गर्नुहोस्</string>
   <string name="select_none">कुनै पनि नछान्नुहोस्</string>
-  <string name="reset_are_you_sure">के तपाईं यी सबै मानहरू रिसेट गर्न चाहनुहुन्छ?</string>
   <string name="window_pinning_menutitle">विन्डो पिनिङ</string>
   <string name="hide_window_buttons_title">विन्डो बटनहरू लुकाउनुहोस्</string>
   <string name="hide_window_buttons_summary">बाइबल दृश्यहरूको दायाँ छेउमा देखिने विन्डो बटनहरू लुकाइन्छन्। तलको विन्डो नेभिगेसन बार अझै देखिन्छ र तिनीहरूमा लामो क्लिक गरेर विन्डो पप-अप मेनु खोल्न सकिन्छ।</string>
   <string name="hide_bible_reference_overlay_title">बाइबल सन्दर्भ ओभरले लुकाउनुहोस्</string>
   <string name="hide_bible_reference_overlay_summary">अनुप्रयोग पूर्णस्क्रिन मोडमा हुँदा अर्ध-पारदर्शी बाइबल सन्दर्भ ओभरले नदेखाउनुहोस्</string>
+  <string name="text_under_window_buttons_title">विन्डो बटनहरूमुनि पाठ देखाउनुहोस्</string>
+  <string name="text_under_window_buttons_summary">बाइबल पाठ विन्डो बटन पट्टीमुनि स्क्रिनको तल्लो भागसम्म पुग्छ। बन्द गर्दा, पट्टीले ढाकेका तल्ला विन्डोहरूमा पट्टीमुनि एउटा पट्टी खाली राखिन्छ।</string>
   <string name="full_screen_hide_buttons_pref_title">पूर्णस्क्रिनमा विन्डो बटन बार लुकाउनुहोस्</string>
   <string name="full_screen_hide_buttons_pref_summary">पूर्णस्क्रिन मोडमा स्विच गर्दा, स्क्रिनको तलमा रहेको विन्डो बटन बार स्वचालित रूपमा लुकाउनुहोस्</string>
   <string name="prefs_hide_status_bar_title">स्थिति पट्टी लुकाउनुहोस्</string>
@@ -240,6 +364,8 @@
   <string name="word_not_found_in_dictionaries">कुनै पनि शब्दकोशमा शब्द फेला परेन</string>
   <string name="prefs_top_margin_title_mm">माथिल्लो किनारा (%d मिमी)</string>
   <string name="font_size_title">फन्ट आकार</string>
+  <string name="font_preview_verse_number">16</string>
+  <string name="font_preview_verse">किनभने परमेश्वरले संसारलाई यति साह्रो प्रेम गर्नुभयो, कि उहाँले आफ्नो एकमात्र पुत्र दिनुभयो, ताकि उहाँमाथि विश्वास गर्ने कोही पनि नाश नहोस्, तर अनन्त जीवन पाओस्।</string>
   <string name="font_size_title_pt">फन्ट आकार (%d pt)</string>
   <string name="prefs_font_text_size_summary">मुख्य पाठ फन्ट आकार समायोजन गर्नुहोस्</string>
   <string name="pref_font_family_label_name">फन्ट परिवार (%s)</string>
@@ -252,9 +378,12 @@
   <string name="create_bookmark_with_a_note">टिप्पणीसहित नयाँ बुकमार्क बनाउनुहोस्</string>
   <!--Colors preferences-->
   <string name="prefs_text_colors_menutitle">रंग सेटिङहरू</string>
-  <string name="window_color_settings_title">विन्डो रंग सेटिङहरू</string>
-  <string name="workspace_color_settings_title">कार्यक्षेत्र रंग सेटिङ पूर्वनिर्धारितहरू</string>
+  <string name="global_color_settings_title">रंग सेटिङहरू (सबै)</string>
+  <string name="window_color_settings_title">रंग सेटिङहरू (विन्डो)</string>
+  <string name="workspace_color_settings_title">रंग सेटिङहरू (कार्यक्षेत्र)</string>
   <string name="color_workspace">कार्यक्षेत्र रंग</string>
+  <!--Screen-reader state of the workspace colour swatch when the workspace has no colour of its own and follows the theme-->
+  <string name="color_workspace_default">पूर्वनिर्धारित</string>
   <string name="color_text">पाठ रंग</string>
   <string name="color_background">पृष्ठभूमि रंग</string>
   <string name="colors_day_mode_title">दिन मोड</string>
@@ -272,6 +401,9 @@
   <string name="copy_settings_to_workspace">कार्यक्षेत्र</string>
   <string name="copy_settings_to_window">विन्डो %1$d (%2$s: %3$s)</string>
   <string name="copy_settings_to_global">विश्वव्यापी पूर्वनिर्धारितहरू</string>
+  <string name="copy_settings_to_workspaces">अन्य कार्यक्षेत्रहरूमा…</string>
+  <string name="copy_settings_to_global_defaults">विश्वव्यापी पूर्वनिर्धारितमा…</string>
+  <string name="menu_back">पछाडि</string>
   <string name="change_to_normal">सामान्य विन्डोमा परिवर्तन गर्नुहोस्</string>
   <string name="window_pin_mode">पिन</string>
   <!--Notes screen-->
@@ -285,7 +417,6 @@
   <string name="download_source_last_updated">कागजात सूचीहरू अन्तिम अपडेट: %s।</string>
   <string name="download_refreshing_book_list">कागजात सर्भरहरूबाट उपलब्ध कागजातहरूको सूची ताजा गर्दैछ…</string>
   <string name="download_source_message1">कागजातहरू निम्न स्रोतहरूबाट डाउनलोड गरिन्छ:</string>
-  <string name="download_document_confirm_prefix">डाउनलोड</string>
   <string name="error_downloading">डाउनलोड गर्दा त्रुटि भयो। कृपया आफ्नो इन्टरनेट जडान जाँच गर्नुहोस्।</string>
   <string name="error_downloading_status">%1$s होस्ट गर्ने सर्भरले %2$s (%3$d) कारण त्रुटि फर्काएको छ।</string>
   <string name="storage_space_warning">अपर्याप्त स्थानीय भण्डारण ठाउँ।</string>
@@ -295,15 +426,25 @@
   <string name="chooce_language_hint">भाषा</string>
   <string name="one_more_back_press">अनुप्रयोग बन्द गर्न फेरि पछाडि थिच्नुहोस्</string>
   <string name="document_filter_results">%d कागजातहरू</string>
-  <string name="download_question_title">के तपाईं कागजातहरू डाउनलोड गर्न अगाडि बढ्न चाहनुहुन्छ?</string>
-  <string name="download_question_message">यदि तपाईं उत्पीडित देशमा बस्नुहुन्छ भने, इन्टरनेट मार्फत ईसाई सामग्री डाउनलोड गर्दा सावधान हुनुपर्न सक्छ। यसको सट्टा, तपाईं module zip फाइलहरू अधिक सुरक्षित तरिकाले प्राप्त गर्न र \"Zip बाट कागजातहरू लोड गर्नुहोस्\" मार्फत स्थापना गर्न सक्नुहुन्छ। के तपाईं डाउनलोड गर्न अगाडि बढ्न चाहनुहुन्छ? Module सर्भरहरूबाट सबै डाउनलोडहरू एन्क्रिप्टेड (HTTPS) छन्।</string>
-  <string name="do_not_ask_again">हो, अब नसोध्नुहोस्</string>
+  <string name="document_not_in_any_repository">%1$s कुनै पनि रिपोजिटरीमा छैन। यसलाई म्यानुअल रूपमा स्थापना गर्नुपर्ने हुन सक्छ, वा कागजात सिंक प्रयास गर्नुहोस्।</string>
+  <string name="activity_show_all">सबै देखाउनुहोस् (%1$d)</string>
+  <string name="activity_failed_badge">%1$d विफल</string>
+  <string name="activity_attention_badge">%1$d लाई ध्यान चाहिन्छ</string>
+  <string name="activity_combined_badge">%1$d विफल, %2$d लाई ध्यान चाहिन्छ</string>
+  <string name="activity_running_description">पृष्ठभूमि कार्य चलिरहेको छ</string>
+  <string name="activity_running">चलिरहेको</string>
+  <string name="activity_recent">हालैका</string>
+  <string name="activity_clear_finished">सकिएका हटाउनुहोस्</string>
+  <string name="activity_title">पृष्ठभूमि गतिविधि</string>
+  <string name="activity_empty">केही चलिरहेको छैन</string>
+  <string name="activity_failed_toast">%1$s — मेनु हेर्नुहोस्</string>
   <string name="recommended_document">सिफारिस गरिएको!</string>
   <string name="about_version_history">संस्करण इतिहास: %s</string>
   <string name="download_errors">डाउनलोड त्रुटिहरू</string>
   <string name="failed_repositories_message">निम्न कागजात सर्भरमा जडान गर्न सकिएन: \n\n%s\n\n</string>
   <string name="failed_downloads_message">निम्न फाइलहरू डाउनलोड गर्न सकिएन:\n\n%s\n\n</string>
   <string name="cant_delete_document">यो कागजात मेट्न सकिँदैन।</string>
+  <string name="bad_document_warning">यो कागजातमा ज्ञात समस्याहरू छन्।</string>
   <!--Install zip file-->
   <string name="install_zip">फाइलहरूबाट कागजातहरू लोड गर्नुहोस्</string>
   <string name="install_zip_module">बाइबल module स्थापना गर्नुहोस्</string>
@@ -313,10 +454,9 @@
   <string name="checking_zip_file">दिइएको फाइल जाँच गर्दैछ…</string>
   <string name="invalid_module">फाइलमा वैध SWORD module छैन</string>
   <string name="install_zip_title">कृपया प्रतीक्षा गर्नुहोस्। फाइलबाट module हरू लोड गर्दैछ।</string>
-  <string name="overwrite_files">निम्न फाइलहरू पहिले नै छन्: %s ओभरराइट गर्ने?</string>
   <string name="overwrite_files_title">फाइलहरू ओभरराइट गर्ने?</string>
   <string name="could_not_overwrite_files">फाइलहरू ओभरराइट गर्न सकिएन: %s। यसबाहेक स्थापना सफल भयो।</string>
-  <string name="install_do_you_want">के तपाईं module (%s) स्थापना गर्न चाहनुहुन्छ?</string>
+  <string name="module_backup_restore">यो फाइल AndBible कागजातहरूको ब्याकअप हो। के तपाईं यसका कागजातहरू पुनर्स्थापना गर्न चाहनुहुन्छ?</string>
   <!--Daily Reading Plan-->
   <string name="rdg_plan_title">पठन योजना</string>
   <string name="reading_plans_plural">पठन योजनाहरू</string>
@@ -324,11 +464,8 @@
   <string name="rdg_plan_day">दिन %s</string>
   <string name="rdg_plan_set_start_date">सुरु मिति सेट गर्नुहोस्…</string>
   <string name="set_current_day">हालको दिनको रूपमा सेट गर्नुहोस्…</string>
-  <string name="msg_set_current_day_reading_plan">यसले आजलाई यस योजनामा हालको दिनको रूपमा सेट गर्नेछ र अघिल्ला सबै दिनहरू पढेको चिन्ह लगाउनेछ। जारी राख्ने?</string>
   <string name="done">सम्पन्न</string>
-  <string name="reset_plan_question">के तपाईं यो योजना रिसेट गर्न निश्चित हुनुहुन्छ?</string>
   <string name="import_reading_plan">पठन योजना आयात गर्नुहोस्…</string>
-  <string name="plan_duplicate_user_plan">sdcard को jsword/readingplan मा आन्तरिक योजनासँग उही नाम भएको प्रयोगकर्ता पठन योजना छ। यसलाई यहाँ सूचीबद्ध गर्न सकिँदैन। कृपया फाइलको नाम अरू केही राख्नुहोस्, फाइल एक्स्टेन्सन .properties नै राख्नुहोस्।</string>
   <string name="plan_name_y1ntpspr">एक वर्षमा NT, भजनसंग्रह र नीतिवचन</string>
   <string name="plan_description_y1ntpspr">HEARTLIGHT Internet Magazine को सौजन्यले, http://www.heartlight.org, अनुमति प्रदान गरिएको</string>
   <string name="plan_name_y1ot1nt1_chronological">कालक्रमानुसार १-वर्षमा सम्पूर्ण बाइबल</string>
@@ -348,7 +485,8 @@
   <string name="delete_index">खोज अनुक्रमणिका मेट्नुहोस्</string>
   <string name="about">बारेमा</string>
   <string name="delete_doc">%s मेट्ने?</string>
-  <string name="delete_search_index_doc">%s को अनुक्रमणिका मेट्ने?</string>
+  <string name="download_again">फेरि डाउनलोड गर्नुहोस्</string>
+  <string name="delete_docs_confirm">यी कागजातहरू मेट्ने?</string>
   <!--Verse context menu-->
   <string name="notes">पादटिप्पणी र सन्दर्भहरू</string>
   <string name="share_verse">साझा गर्नुहोस्…</string>
@@ -368,6 +506,7 @@
   <string name="assign_labels">लेबलहरू असाइन गर्नुहोस्</string>
   <string name="new_item">नयाँ</string>
   <string name="label_name_prompt">नाम</string>
+  <string name="new_label_default_name">लेबल %d</string>
   <string name="label_unlabelled">लेबल नभएको</string>
   <string name="add_bookmark1">बुकमार्क</string>
   <string name="add_bookmark3">छनोट</string>
@@ -381,15 +520,10 @@
   <string name="auto_assign_labels_title">लेबल सेटिङहरू</string>
   <string name="auto_assign_labels">स्वतः-असाइन र मनपर्ने लेबलहरू</string>
   <string name="auto_assign_labels1">नयाँ बुकमार्कहरूमा स्वतः-असाइन लेबल</string>
-  <string name="auto_assign_labels_primary">मुख्यको रूपमा स्वतः-असाइन</string>
+  <string name="auto_assign_labels_primary">मुख्य लेबलका रूपमा स्वतः-असाइन</string>
   <!--can be removed-->
-  <string name="marker_style">छनोट बुकमार्कहरूको लागि केवल मार्कर देखाउनुहोस्</string>
-  <string name="marker_style_whole_verse">पूर्ण श्लोक बुकमार्कहरूको लागि केवल मार्कर देखाउनुहोस्</string>
-  <string name="hide_style">छनोट बुकमार्कहरूको लागि लुकाउनुहोस्</string>
-  <string name="hide_style_whole_verse">पूर्ण श्लोक बुकमार्कहरूको लागि लुकाउनुहोस्</string>
   <string name="bookmark_warning">यस कागजातमा बुकमार्क र/वा टिप्पणीहरू छन्।</string>
   <string name="bookmark_warning2">यदि कागजात संरचना परिवर्तन भएको छ भने, यो कागजात अपडेट गर्दा यी बुकमार्क/टिप्पणीहरूको स्थानहरू कागजातभित्र सर्न वा पूर्ण रूपमा हराउन सक्छन्।</string>
-  <string name="bookmark_warning3">के तपाईं अझै पनि module अपडेट गर्न चाहनुहुन्छ?</string>
   <string name="bookmark_warning4">अपडेट गर्नुअघि module ब्याकअप गर्न सिफारिस गरिन्छ।</string>
   <!--Sort orders used for Bookmarks and MyNotes-->
   <string name="sort_by_date">मिति क्रम</string>
@@ -419,6 +553,8 @@
   <string name="rewind">पछाडि जानुहोस्</string>
   <string name="forward">अगाडि जानुहोस्</string>
   <string name="tts_lang_not_available">भाषा उपलब्ध छैन।</string>
+  <string name="tts_engine_not_available">यो यन्त्रमा टेक्स्ट-टु-स्पिच काम गरिरहेको छैन। प्रणालीको टेक्स्ट-टु-स्पिच सेटिङहरूमा स्पिच इन्जिन स्थापना र सक्षम गरिएको छ कि छैन जाँच गर्नुहोस्।</string>
+  <string name="tts_audio_focus_denied">अर्को एपले अडियो प्रयोग गरिरहेको हुनाले बोल्न सुरु गर्न सकिएन।</string>
   <!--Speak - Bible-->
   <string name="speak_speed_title">बोल्ने गति</string>
   <string name="speak_and_play_earcons_title">बोल्नुहोस् र यसको लागि earcon ध्वनिहरू बजाउनुहोस्</string>
@@ -428,6 +564,10 @@
   <string name="speak_bookmarks_menu_title">बुकमार्कबाट बोल्नुहोस्</string>
   <string name="speak_advanced_settings">उन्नत सेटिङहरू</string>
   <string name="speak_sleep_timer_title">स्लीप टाइमर</string>
+  <string name="speak_sleep_timer_minutes">%d मिनेट</string>
+  <string name="speak_sleep_timer_custom">अनुकूल…</string>
+  <string name="speak_sleep_timer_off">बन्द</string>
+  <string name="speak_other_settings">अन्य</string>
   <string name="speak_no_books_available">बोल्नका लागि कुनै पुस्तकहरू उपलब्ध छैनन्</string>
   <string name="speak_general_error">यस पुस्तकको लागि बोल्न सुरु गर्न सकिएन</string>
   <string name="repeat_passage">अनुच्छेद दोहोर्याउनुहोस्</string>
@@ -443,19 +583,68 @@
   <string name="conf_change_chapter">अध्याय परिवर्तनहरू</string>
   <string name="conf_change_title">शीर्षकहरू</string>
   <string name="conf_speak_footnotes">पादटिप्पणीहरू</string>
+  <string name="speak_links">लिङ्क र बाइबल सन्दर्भहरू पढ्नुहोस्</string>
   <string name="conf_speak_sleep_timer">स्लीप टाइमर सेट गर्नुहोस्</string>
   <string name="sleep_timer_title">मिनेटमा स्लीप समय</string>
   <string name="sleep_timer_set">स्लीप टाइमर सेट गर्नुहोस्। टाइमर सेट: %d मिनेट</string>
   <string name="sleep_timer_started">स्लीप टाइमर सुरु भयो, %d मिनेट</string>
   <string name="sleep_timer_active_at">स्लीप टाइमर: %s मिनेट बाँकी।</string>
   <string name="speak_next">अर्को</string>
+  <string name="speak_close_bar">बोल्ने पट्टी बन्द गर्नुहोस्</string>
   <string name="speak_previous">अघिल्लो</string>
+  <string name="widget_play">प्ले</string>
   <string name="widget_toggle_sleep_timer">स्लीप टाइमर टगल गर्नुहोस्</string>
-  <string name="widget_bookmark_helptext">बोल्ने बुकमार्क सर्टकट बटनहरू यहाँ देखिनेछन्।</string>
+  <!--Home-screen widgets (#184)-->
+  <string name="widget_speak_name">बोल्नुहोस्</string>
+  <string name="widget_speak_text_name">पाठसहित बोल्नुहोस्</string>
+  <string name="widget_listening_list_name">सुन्ने सूची</string>
+  <string name="widget_verse_name">पद</string>
+  <string name="widget_continue_from">%1$s · %2$s बाट जारी राख्नुहोस्</string>
+  <string name="widget_continue_listening">सुन्न जारी राख्नुहोस्</string>
+  <string name="widget_paused">रोकिएको</string>
+  <string name="widget_percent">%d %%</string>
+  <string name="widget_status_line">%1$s · %2$d %% · %3$s</string>
+  <string name="widget_listening_list_empty_title">अहिलेसम्म कुनै बोल्ने बुकमार्क छैन</string>
+  <string name="widget_listening_list_empty_text">बोल्नुहोस् लेबल भएका बुकमार्कहरू यहाँ देखिन्छन्। बोल्ने सेटिङमा स्वचालित बुकमार्क खोल्नुहोस्, वा कुनै पनि बुकमार्कमा लेबल थप्नुहोस्।</string>
+  <string name="widget_open_app">AndBible खोल्नुहोस्</string>
+  <string name="widget_open_app_to_load">पदहरू लोड गर्न AndBible खोल्नुहोस्</string>
+  <string name="widget_verse_unavailable_no_bible">यहाँ पदहरू हेर्न बाइबल स्थापना गर्नुहोस्</string>
+  <string name="widget_verse_unavailable_label_missing">यो विजेटको लेबल अब छैन। पदहरू छान्न ट्याप गर्नुहोस्।</string>
+  <string name="widget_verse_unavailable_label_empty">यो लेबलमा अहिलेसम्म कुनै बाइबल बुकमार्क छैन। अन्य पदहरू छान्न ट्याप गर्नुहोस्।</string>
+  <string name="widget_verse_unavailable_no_reading_plan">कुनै पठन योजना सक्रिय छैन। अन्य पदहरू छान्न ट्याप गर्नुहोस्।</string>
+  <string name="widget_verse_source_random_whole_bible">अनियमित पद</string>
+  <string name="widget_verse_source_random_new_testament">अनियमित पद · नयाँ नियम</string>
+  <string name="widget_verse_source_random_psalms_proverbs">अनियमित पद · भजनसंग्रह र हितोपदेश</string>
+  <string name="widget_shuffle">पद फेर्नुहोस्</string>
+  <string name="widget_speak_verse">पद बोल्नुहोस्</string>
+  <string name="widget_verse_config_title">पद विजेट</string>
+  <string name="widget_verse_config_source_label">पदहरूको स्रोत</string>
+  <string name="widget_verse_config_source_label_option">एउटा लेबल</string>
+  <string name="widget_verse_config_source_random">अनियमित पद</string>
+  <string name="widget_verse_config_random_whole">सम्पूर्ण बाइबल</string>
+  <string name="widget_verse_config_random_nt">नयाँ नियम</string>
+  <string name="widget_verse_config_random_psalms_proverbs">भजनसंग्रह र हितोपदेश</string>
+  <string name="widget_verse_config_source_plan">आजको पठन योजना</string>
+  <string name="widget_verse_config_changes">परिवर्तन</string>
+  <string name="widget_verse_config_daily">दैनिक</string>
+  <string name="widget_verse_config_every_few_hours">केही घण्टामा</string>
+  <string name="widget_verse_config_on_shuffle">मैले फेर्नुहोस् ट्याप गर्दा मात्र</string>
+  <string name="widget_verse_config_bible">बाइबल</string>
+  <string name="widget_verse_config_bible_default">पूर्वनिर्धारित (%s)</string>
+  <string name="widget_verse_config_show_buttons">फेर्ने र बोल्ने बटनहरू देखाउनुहोस्</string>
+  <string name="widget_verse_config_show_source">स्रोत र मिति देखाउनुहोस्</string>
+  <string name="widget_verse_config_add">विजेट थप्नुहोस्</string>
+  <string name="widget_verse_config_save">सुरक्षित गर्नुहोस्</string>
+  <string name="widget_verse_source_reading_plan">आजको पठन</string>
   <string name="speak_status_stopped">रोकिएको</string>
   <string name="speak_autobookmarking_disabled">स्वत: बुकमार्किङ असक्षम छ!</string>
   <string name="system_speak_settings">सिस्टम TTS सेटिङहरू खोल्नुहोस्</string>
   <string name="auto_assing_labels_help1">यहाँ तपाईं कुन लेबलहरू बुकमार्कहरूमा स्वचालित रूपमा असाइन हुन्छन् भनेर समायोजन गर्न सक्नुहुन्छ।</string>
+  <!--Round 17b: WORKSPACE-only help intro, replacing the stale values-en/strings.xml copy of
+         auto_assing_labels_help1 that still described the "Selected labels" section this round
+         removed from WORKSPACE. New English string rather than editing the old one, so the ~54
+         existing translations of auto_assing_labels_help1 (still used by ASSIGN) stay intact.-->
+  <string name="auto_assign_labels_help_intro_workspace">यहाँ तपाईं लेबलहरू थप्न, सम्पादन गर्न र हटाउन सक्नुहुन्छ, र तपाईंले बनाउने बुकमार्कहरूमा कुन लेबल स्वतः तोकिने भन्ने मिलाउन सक्नुहुन्छ।\n\nहालका लेबलहरू: हालै प्रयोग गरिएका लेबलहरू।\nअन्य लेबलहरू: बाँकी सबै लेबलहरू।\n\nस्वतः तोकिएका वा मनपर्ने लेबलहरू मात्र हेर्न खोज पट्टीका फिल्टर विकल्पहरू प्रयोग गर्नुहोस्।</string>
   <!--parameter is ether setting_scope_window or setting_scope_workspace-->
   <string name="setting_scope">यो सेटिङ %s मा लागू हुन्छ।</string>
   <string name="setting_scope_window">यो विन्डो</string>
@@ -491,11 +680,25 @@
          Please note that this is not translation but you need to think about what words need to be replaced
          in your language. These will be used if "Replace divinename with Yahweh" feature is enabled
          in speak settings.-->
+  <string-array name="speak_divinename_original">
+    <item>परमप्रभु</item>
+    <item>परमेश्वर</item>
+    <item></item>
+    <item></item>
+    <item></item>
+  </string-array>
   <!--List of (max 5) words that we will replace those words listed in divinename_original.
 
          Please note that this is not translation but you need to think about what words need to be replaced
          in your language. These will be used if "Replace divinename with Yahweh" feature is enabled
          in speak settings.-->
+  <string-array name="speak_divinename_replace">
+    <item>याहवेह</item>
+    <item>याहवेह</item>
+    <item></item>
+    <item></item>
+    <item></item>
+  </string-array>
   <string name="speak_book_changed">पुस्तक परिवर्तन भयो।</string>
   <string name="speak_chapter_changed">अध्याय</string>
   <string name="speak_first">पहिलो</string>
@@ -510,6 +713,7 @@
   <string name="backup_backup_title">कहाँ ब्याकअप गर्ने?</string>
   <string name="backup_backup_message">फोनमा वा साझा कार्यसम्पादन (इमेल, Google Drive आदि) मार्फत अन्यत्र ब्याकअप गर्ने?</string>
   <string name="backup_phone_storage">फोन भण्डारण</string>
+  <string name="backup_save_to_files">फाइलहरूमा सुरक्षित गर्नुहोस्</string>
   <string name="backup_and_restore">ब्याकअप र पुनर्स्थापना</string>
   <string name="backup_modules2">कागजातहरू ब्याकअप गर्नुहोस्…</string>
   <string name="backup_app2">अनुप्रयोग (.apk फाइल) ब्याकअप गर्नुहोस्…</string>
@@ -524,15 +728,16 @@
   <!--Restore = overwrite existing. Import = merge into existing-->
   <string name="backup_restore_from2">यहाँबाट पुनर्स्थापना वा आयात गर्नुहोस्…</string>
   <string name="backup_restore2">पुनर्स्थापना वा आयात</string>
-  <string name="overwrite_something">%s ओभरराइट गर्ने?</string>
   <!--What items (study pads, bookmarks etc) user wants to restore from app db backup file?-->
   <string name="restore_database">डेटाबेस फाइल पुनर्स्थापना गर्नुहोस्</string>
-  <string name="restore_confirmation">मेरा टिप्पणीहरू, बुकमार्कहरू, अध्ययन प्याडहरू, पठन योजनाहरू र कार्यक्षेत्रहरू ओभरराइट गर्ने?</string>
   <string name="restore_success">मेरा टिप्पणीहरू, बुकमार्कहरू, अध्ययन प्याडहरू, पठन योजनाहरू र कार्यक्षेत्रहरू सफलतापूर्वक पुनर्स्थापना गरियो</string>
   <string name="downloading_backup">ब्याकअप फाइल डाउनलोड गर्दैछ…</string>
   <string name="loading_backup">ब्याकअपबाट डेटाबेस लोड गर्दैछ…</string>
   <string name="backup_success2">मेरा टिप्पणीहरू, बुकमार्कहरू, अध्ययन प्याडहरू, पठन योजनाहरू र कार्यक्षेत्रहरू सफलतापूर्वक ब्याकअप गरियो।</string>
   <string name="backup_modules_success">चयनित module हरू सफलतापूर्वक ब्याकअप गरियो।</string>
+  <string name="backup_modules_conflict">ब्याकअप बनाइएन: %1$s र %2$s दुवैमा %3$s फाइल छ, तर सामग्री फरक छ। तीमध्ये एउटा मात्र छानेर फेरि प्रयास गर्नुहोस्।</string>
+  <!--One of the two books in backup_modules_conflict: book name, its module version, the folder it is installed in.-->
+  <string name="backup_modules_conflict_book">%1$s (संस्करण %2$s, फोल्डर %3$s)</string>
   <string name="backup_modules_email_subject_2">%s module हरूको ब्याकअप</string>
   <string name="backup_modules_email_message_2">संलग्न तपाईंको %1$s module हरूको ब्याकअप हो, जसमा निम्न module हरू समावेश छन्: %2$s</string>
   <string name="backup_email_subject_2">%s डेटाबेसको ब्याकअप</string>
@@ -541,11 +746,36 @@
   <string name="exported_studypads_message">तपाईंको %s डेटाबेस जसमा चयनित अध्ययन प्याडहरूसँग सम्बन्धित बुकमार्कहरू र टिप्पणीहरू छन् संलग्न छ</string>
   <string name="restore_unsuccessfull">डेटाबेस पुनर्स्थापना असफल भयो। शायद तपाईंले अवैध डेटाबेस फाइल दिनुभयो।</string>
   <string name="send_backup_file">ब्याकअप फाइल पठाउनुहोस्</string>
+  <string name="export_destination_title">कहाँ निर्यात गर्ने?</string>
+  <string name="export_destination_message">निर्यात यही फोनमा सुरक्षित गर्नुहोस्, वा साझा गर्नुहोस् प्रयोग गरेर अन्यत्र पठाउनुहोस्।</string>
+  <string name="send_export_file">निर्यात फाइल पठाउनुहोस्</string>
   <string name="backup_modules_title">कुन module हरू ब्याकअप गर्ने छान्नुहोस्</string>
   <string name="install_zip_canceled">Module स्थापना रद्द गरियो</string>
-  <string name="ask_restore_or_import">%s को डेटाबेस पुनर्स्थापना (अर्थात् अवस्थित डेटाबेस हटाइन्छ र चयनित डेटाबेस लोड गरिन्छ) वा आयात (चयनित डेटाबेस अवस्थित डेटाबेसमा आयात गरिन्छ) गर्न सकिन्छ। तपाईं के गर्न चाहनुहुन्छ?</string>
   <string name="restore">पुनर्स्थापना</string>
   <string name="import2">आयात</string>
+  <!--Name of the user's own copy of an add-on collection label when its name is taken. %1$s: the original name.-->
+  <string name="addon_label_copy_name">%1$s (प्रतिलिपि)</string>
+  <!--Add-on bookmark collections (read-only labels installed as add-on modules)-->
+  <!--Label name followed by the add-on module it comes from, e.g. "Comfort · Memory verses". %1$s: label, %2$s: module name.-->
+  <string name="addon_label_with_module">%1$s · %2$s</string>
+  <!--Info line in the label editor of a read-only add-on label. %1$s: the module name.-->
+  <string name="addon_label_from_module">एड-अन %1$s बाट</string>
+  <string name="addon_label_from_module_hint">कागजात प्रबन्धकमा एड-अन खोल्नुहोस्</string>
+  <string name="addon_label_read_only_note">यो लेबल, यसका बुकमार्कहरू र यसको स्टडीप्याड एड-अनका हुन् र सम्पादन गर्न मिल्दैन। तपाईं यसलाई मनपर्ने चिन्ह लगाउन, यस कार्यक्षेत्रले यसलाई कसरी देखाउने छान्न, र आफ्नोलागि यसका पदहरू बुकमार्क गर्न सक्नुहुन्छ।</string>
+  <string name="addon_copy_to_my_labels">मेरा लेबलहरूमा प्रतिलिपि गर्नुहोस्</string>
+  <!--%1$s: name of the new, editable label.-->
+  <string name="addon_label_copied">तपाईंको लेबल \"%1$s\" मा प्रतिलिपि गरियो</string>
+  <!--Toast when a change to add-on collection content is refused. %1$s: the module name or initials.-->
+  <string name="addon_read_only">यो सामग्री एड-अन %1$s बाट आएको हो र परिवर्तन गर्न मिल्दैन। सम्पादन गर्न मिल्ने प्रतिलिपि पाउन \"मेरा लेबलहरूमा प्रतिलिपि गर्नुहोस्\" प्रयोग गर्नुहोस्।</string>
+  <!--Same as addon_read_only when the add-on that owns the content is unknown.-->
+  <string name="addon_read_only_unknown">यो सामग्री एउटा एड-अनबाट आएको हो र परिवर्तन गर्न मिल्दैन। सम्पादन गर्न मिल्ने प्रतिलिपि पाउन \"मेरा लेबलहरूमा प्रतिलिपि गर्नुहोस्\" प्रयोग गर्नुहोस्।</string>
+  <!--Toast when "Copy to my labels" fails.-->
+  <string name="addon_label_copy_failed">लेबल प्रतिलिपि गर्न सकिएन</string>
+  <!--After a backup restore or StudyPad import. %1$d: the number of skipped items.-->
+    <plurals name="addon_items_skipped">
+        <item quantity="one">%1$d एड-अन संग्रह वस्तु छोडियो। आफ्नै प्रतिलिपि पाउन लेबलमा \"मेरा लेबलहरूमा प्रतिलिपि गर्नुहोस्\" प्रयोग गर्नुहोस्।</item>
+        <item quantity="other">%1$d एड-अन संग्रह वस्तुहरू छोडिए। आफ्नै प्रतिलिपि पाउन लेबलमा \"मेरा लेबलहरूमा प्रतिलिपि गर्नुहोस्\" प्रयोग गर्नुहोस्।</item>
+    </plurals>
   <!--First argument is the name of first label, second and third are the counts of labels & bookmarks, respectively-->
   <string name="bookmarks_db_stats">\"%1$s\" र %2$s अन्य लेबल(हरू) / अध्ययन प्याड(हरू) र %3$s बुकमार्कहरू</string>
   <!--About-->
@@ -556,6 +786,9 @@
   <string name="module_about_repository">वितरण सर्भर: %s</string>
   <string name="module_about_osisId">OSIS ID: %s</string>
   <!--Bug reporting-->
+  <string name="startup_log_folder">लग फोल्डर</string>
+  <string name="open_log_folder">लग फोल्डर खोल्नुहोस्</string>
+  <string name="startup_report_bug">बग रिपोर्ट गर्नुहोस्</string>
   <string name="send_bug_report_title">प्रतिक्रिया / बग रिपोर्ट</string>
   <string name="report_bug_email_subject_3">[%1$s] %2$s %3$s को लागि बग रिपोर्ट</string>
   <string name="report_bug_big_heading">कृपया यस रेखाभन्दा माथि आफ्नो प्रतिक्रिया वा बग रिपोर्ट लेख्नुहोस्</string>
@@ -577,27 +810,46 @@
   <string name="doc_type_all">सबै प्रकारहरू</string>
   <string name="doc_type_bible">बाइबल</string>
   <string name="doc_type_commentary">टिप्पणी</string>
+  <!--Title of the second reading-toolbar button's quick sheet: commentaries, dictionaries, books and maps-->
+  <string name="documents_sheet_title">कागजातहरू</string>
   <string name="doc_type_dictionary">शब्दकोश</string>
   <string name="doc_type_book">पुस्तक</string>
   <string name="doc_type_map">नक्सा</string>
   <string name="doc_type_addons">Add-ons</string>
+  <!--Round 17e-1: header for a TYPE-grouped list's category that has no dedicated bucket
+         (CrossWire DAILY_DEVOTIONS/GLOSSARY/QUESTIONABLE/ESSAYS/IMAGES etc.), distinct from "All"
+         which means "no specific value / could be any" in a filter context.-->
+  <string name="doc_type_other">अन्य</string>
+  <string name="document_type_label">कागजातको प्रकार</string>
   <!--Languages-->
   <string name="lang_default">पूर्वनिर्धारित</string>
   <!--General-->
   <string name="okay">ठीक छ</string>
   <string name="cancel">रद्द गर्नुहोस्</string>
-  <string name="discard_changes_confirmation">सुरक्षित नगरिएका परिवर्तनहरू त्याग्ने?</string>
+  <!--Settings editor sheets T5 — SettingsEditorSheet header-->
+  <string name="settings_editor_back">पछाडि</string>
+  <string name="settings_editor_close">बन्द गर्नुहोस्</string>
+  <string name="settings_editor_apply">लागू गर्नुहोस्</string>
+  <string name="discard">त्याग्नुहोस्</string>
+  <string name="remove">हटाउनुहोस्</string>
+  <string name="overwrite">अधिलेख्नुहोस्</string>
+  <string name="set_current_day_action">दिन तोक्नुहोस्</string>
   <string name="yes">हो</string>
   <string name="no">होइन</string>
   <string name="error">त्रुटि</string>
   <string name="please_wait">कृपया प्रतीक्षा गर्नुहोस्…</string>
   <string name="all">सबै</string>
   <string name="reset_generic">रिसेट</string>
-  <string name="watch_tutorial_video">ट्युटोरियल भिडियो हेर्नुहोस् (अंग्रेजी)</string>
+  <string name="watch_tutorial_video_plain">ट्युटोरियल भिडियो हेर्नुहोस्</string>
   <string name="verse_not_found">श्लोक फेला परेन</string>
   <!--Errors-->
+  <string name="crash_recovery_continue">जारी राख्नुहोस्</string>
   <string name="report_error">रिपोर्ट पठाउनुहोस्</string>
   <string name="error_occurred">त्रुटि भयो</string>
+  <!--#4176: the crash safe mode, shown after the app crashed while starting-->
+  <string name="startup_crash_lead">सुरु हुँदा एप रोकियो</string>
+  <string name="startup_crash_detail">कृपया हामीलाई त्रुटि प्रतिवेदन पठाउनुहोस् ताकि हामी समस्या समाधान गर्न सकौँ। यसमा त्रुटिको विवरण र तपाईंको उपकरण तथा एप संस्करणको जानकारी हुन्छ।</string>
+  <string name="startup_crash_try_again">फेरि प्रयास गर्नुहोस्</string>
   <string name="error_occurred_crash_last_time">अन्तिम पटक अनुप्रयोग प्रयोग गर्दा क्र्याश भयो। बग ठीक गर्न मद्दत गर्न, कृपया बग रिपोर्ट पठाउनुहोस्।</string>
   <string name="error_occurred_with_link">त्रुटि भयो। %s</string>
   <string name="error_no_content">चयनित श्लोकको लागि कुनै सामग्री छैन</string>
@@ -606,8 +858,28 @@
   <string name="error_key_not_in_document2">%1$s कागजात %2$s मा फेला परेन।</string>
   <string name="empty_list">देखाउनका लागि कुनै वस्तुहरू छैनन्</string>
   <string name="error_skip">छोड्नुहोस्</string>
+  <!--#4112: shown at startup when a database file holding the user's data is damaged. %1$s is a comma-separated list of database file names.-->
+  <string name="corrupt_database_headline">AndBible ले तपाईंको केही डेटा खोल्न सक्दैन</string>
+  <string name="corrupt_database_files_detail">यी फाइलहरू खोल्न सकिएन: %1$s। केही पनि परिवर्तन वा मेटिएको छैन। रिसेट गर्दा तिनीहरू खाली रूपमा सुरु हुन्छन् र प्रत्येक बिग्रेको फाइल .corrupt- र मिति तथा समय थपेर नाम बदलेर यो उपकरणमा राखिन्छ।</string>
+  <string name="corrupt_database_reset">बिग्रिएको डेटा रिसेट गर्नुहोस्</string>
+  <!--#4112: the reset of damaged data failed. %1$s is the database file name.-->
+  <string name="corrupt_database_reset_failed">बिग्रिएको डेटा रिसेट गर्न सकिएन: %1$s लाई छेउमा सार्न सकिएन। कुनै कुरा परिवर्तन गरिएको छैन। तपाईं फेरि प्रयास गर्न, त्रुटि रिपोर्ट पठाउन, वा ब्याकअप र पुनर्स्थापना प्रयोग गर्न सक्नुहुन्छ।</string>
+  <!--#4112: notification and widget text when a widget, the media button or the speak notification could not open the app's data because it is damaged.-->
+  <string name="damaged_data_needs_attention">एपको डेटामा ध्यान दिनु आवश्यक छ। एप खोल्न ट्याप गर्नुहोस्।</string>
+  <string name="debug_test_error">परीक्षण त्रुटि (डिबग बिल्ड)</string>
+  <string name="bug_report_prepare_failed">प्रतिवेदन तयार वा साझा गर्न सकिएन। तपाईं फेरि प्रयास गर्न सक्नुहुन्छ, वा आफ्नो डेटा सुरक्षित गर्न ब्याकअप र पुनर्स्थापना प्रयोग गर्नुहोस्।</string>
+  <string name="bug_report_desktop_text">अब, बग रिपोर्ट फाइल कहाँ सुरक्षित गर्ने भनी सोधिनेछ। त्यसपछि यसलाई विकासकर्ता टोलीलाई पठाउने निर्देशन पाउनुहुनेछ।</string>
   <string name="bug_report_email_title">इमेल मार्फत बग रिपोर्ट पठाउनुहोस्</string>
   <string name="bug_report_email_text">अब कृपया विकासकर्ता टिमलाई रिपोर्ट पठाउन आफ्नो मनपर्ने इमेल अनुप्रयोग (उदाहरणका लागि Gmail) चयन गर्नुहोस्।</string>
+  <string name="bug_report_manual_title">प्रतिवेदन इमेलबाट पठाउनुहोस्</string>
+  <string name="bug_report_manual_text_saved">रिपोर्ट <b>%1$s</b> मा सुरक्षित गरियो।\n\nकृपया <b>%2$s</b> मा इमेल पठाउनुहोस् र त्यो फाइल संलग्न गर्नुहोस्; इमेल प्रोग्रामले यसलाई तपाईंको लागि संलग्न गर्न सक्दैन। सुझाइएको विषय: <b>%3$s</b>। सन्देशमा, तपाईंले के गर्नुभयो र के भयो हामीलाई बताउनुहोस्।</string>
+  <string name="bug_report_manual_text_unsaved">रिपोर्ट तपाईंले रोजेको स्थानमा सुरक्षित गरियो।\n\nकृपया <b>%1$s</b> मा इमेल पठाउनुहोस् र सुरक्षित गरिएको रिपोर्ट फाइल संलग्न गर्नुहोस्; इमेल प्रोग्रामले यसलाई तपाईंको लागि संलग्न गर्न सक्दैन। सुझाइएको विषय: <b>%2$s</b>। सन्देशमा, तपाईंले के गर्नुभयो र के भयो हामीलाई बताउनुहोस्।</string>
+  <string name="bug_report_subject_suggestion">AndBible %1$s बग: &lt;छोटो विवरण&gt;</string>
+  <string name="bug_report_attach_line">कृपया फाइल %1$s संलग्न गर्नुहोस्</string>
+  <string name="bug_report_copy_subject">विषय प्रतिलिपि गर्नुहोस्</string>
+  <string name="bug_report_copy_path">फाइल पथ प्रतिलिपि गर्नुहोस्</string>
+  <string name="bug_report_open_folder">फोल्डर खोल्नुहोस्</string>
+  <string name="bug_report_copy_address">ठेगाना प्रतिलिपि गर्नुहोस्</string>
   <!--Notifications-->
   <string name="notification_channel_tts_status">पाठबाट भाषण</string>
   <string name="notification_channel_progress_status">कागजात डाउनलोड आदिको लागि प्रगति स्थिति सूचना</string>
@@ -631,19 +903,43 @@
   <string name="search_settings">सेटिङहरू खोज्नुहोस्</string>
   <string name="dismiss">खारेज गर्नुहोस्</string>
   <string name="workspace_listing_with_current">%s (हालको)</string>
+  <string name="workspace_manage_workspaces">कार्यक्षेत्रहरू व्यवस्थापन गर्नुहोस्…</string>
   <!--Beta notice-->
   <string name="beta_notice_title">यो बिटा संस्करण हो!</string>
-  <string name="beta_notice_content_1">बिटा संस्करणमा नयाँ सुविधाहरू छन् जुन अझै राम्रोसँग परीक्षण गरिएको छैन, र त्यसैले बिटा प्रयोग गर्दा अप्रत्याशित व्यवहार, अर्थात् बगहरू आउन सक्छन्। सामान्य बाइबल पाठकहरूलाई यसको सट्टा स्थिर संस्करण प्रयोग गर्न सिफारिस गरिन्छ।</string>
-  <string name="beta_notice_content_2">बिटा प्रयोगकर्ताहरूलाई Google Play वा (अधिमानतः) %s मार्फत बगहरू रिपोर्ट गर्न प्रोत्साहित गरिन्छ।</string>
-  <string name="beta_notice_content_3">यदि तपाईं प्रोग्रामर हुनुहुन्छ भने, कृपया %s मार्फत आफैं बग सुधार गर्न सोच्नुहोस्। :-)</string>
-  <string name="beta_notice_github_issues">Github समस्याहरू</string>
-  <string name="beta_notice_github">Github</string>
+  <string name="beta_notice_github_issues">GitHub समस्याहरू</string>
+  <string name="beta_notice_github">GitHub</string>
   <string name="beta_notice_dismiss_until_update">अर्को अपडेटसम्म खारेज गर्नुहोस्</string>
-  <string name="stable_notice_title">अनुप्रयोग अपग्रेड गरियो!</string>
-  <string name="upgrade_video_message">कृपया यस रिलिजका नयाँ सुविधाहरू देखाउने भिडियो हेर्नुहोस् (%s)।</string>
-  <string name="stable_notice_par1">%2$s को नयाँ संस्करण %1$s सफलतापूर्वक स्थापना गरियो!</string>
-  <string name="new_sync_targets_notice_title">नया सिङ्क सेटिङहरू उपलब्ध छन्</string>
-  <string name="new_sync_targets_notice_message">AndBible को यस संस्करणले थप सिङ्क लक्ष्यहरू प्रस्तुत गर्दछ: मेरा कागजातहरू, AI सेटिङहरू र पठन प्रगति। यदि तपाईं तिनीहरूलाई सक्षम गर्न चाहनुहुन्छ भने, उपकरण सिङ्क्रोनाइजेसन सेटिङहरूमा गएर गर्न सक्नुहुन्छ।</string>
+  <!--The developer's special notice above the standard beta notice (BetaNotice, :sharedUi). One whole
+         paragraph, list item or link text per string; %s placeholders take links or menu item names.-->
+  <string name="beta_special_heading">बिटा परीक्षकहरूका लागि विकासकर्ताको विशेष सूचना (नोभेम्बर २०२६)</string>
+  <string name="beta_special_intro_android">AndBible ६.० बिटामा स्वागत छ! यो AndBible को इतिहासकै सबैभन्दा ठूलो परिवर्तन हो। सम्पूर्ण एप नयाँ युजर इन्टरफेस टुलकिटसहित पुनः लेखिएको छ, र यसै क्रममा इन्टरफेस पुनः डिजाइन गरिएको छ: हरेक स्क्रिन समीक्षा गरियो, र अधिकांशमा नयाँ Material 3 रूपका साथै उल्लेखनीय प्रयोगयोग्यता सुधार भएका छन्।</string>
+  <string name="beta_special_intro_ios">AndBible ६.० बिटामा स्वागत छ! यदि तपाईंले iOS का लागि AndBible १.० प्रयोग गर्नुभएको छ भने, यो ठूलो परिवर्तन हो: संस्करण ६.० ले यसलाई साझा AndBible एपले प्रतिस्थापन गर्छ, जुन एप Android, iPhone, iPad र Apple Silicon Mac, Windows र Linux मा चल्छ। यो एक दशकभन्दा बढी समयदेखि Android प्रयोगकर्ताहरूलाई सेवा दिएको कोडमा आधारित छ, नयाँ युजर इन्टरफेस टुलकिटसहित पुनः लेखिएको छ, र यसै क्रममा इन्टरफेस पुनः डिजाइन गरिएको छ: हरेक स्क्रिन समीक्षा गरियो, र अधिकांशमा उल्लेखनीय प्रयोगयोग्यता सुधार भएका छन्।</string>
+  <string name="beta_special_intro_desktop">AndBible ६.० बिटामा, र Windows तथा Linux मा AndBible मा स्वागत छ! यो AndBible को पहिलो डेस्कटप संस्करण हो: उही एप अब Android, iPhone, iPad र Apple Silicon Mac, Windows र Linux मा चल्छ। यो एक दशकभन्दा बढी समयदेखि Android प्रयोगकर्ताहरूलाई सेवा दिएको कोडमा आधारित छ, नयाँ युजर इन्टरफेस टुलकिटसहित पुनः लेखिएको छ, र यसै क्रममा इन्टरफेस पुनः डिजाइन गरिएको छ: हरेक स्क्रिन समीक्षा गरियो, र अधिकांशमा उल्लेखनीय प्रयोगयोग्यता सुधार भएका छन्।</string>
+  <string name="beta_special_redesign">पुनः डिजाइन गरिएको इन्टरफेस: स्पष्ट मेनु, सेटिङ र संवादहरू, अझ एकरूप नेभिगेसन, र सम्पूर्ण एपमा धेरै साना कार्यप्रवाह सुधारहरू।</string>
+  <string name="beta_special_data_kept">तपाईंका सुविधाहरू, डाटा र सेटिङहरू सबै यथावत् छन्।</string>
+  <string name="beta_special_platforms">उही एप अब Android, iPhone, iPad र Apple Silicon Mac, Windows र Linux मा चल्छ। नयाँ प्लेटफर्महरू पनि परीक्षणमा छन्।</string>
+  <string name="beta_special_additions_android">दुई साना थपहरू: WebDAV सिङ्क्रोनाइजेसन (तपाईंको आफ्नै सर्भर, NAS वा कुनै पनि WebDAV सेवा, Google Drive र Nextcloud का अतिरिक्त), र अद्यावधिकपछि एक पटक स्वचालित रूपमा पुनर्निर्माण हुने नयाँ खोज इन्डेक्स।</string>
+  <string name="beta_special_one_app">तपाईंका सबै उपकरणहरूमा एउटै एप: फोन, ट्याब्लेट र कम्प्युटरमा उही सुविधा र कार्यप्रवाह।</string>
+  <string name="beta_special_sync_ios">Nextcloud, WebDAV (तपाईंको आफ्नै सर्भर, NAS वा कुनै पनि WebDAV सेवा) वा iCloud Drive मार्फत तपाईंका उपकरणहरूबीच सिङ्क्रोनाइजेसन।</string>
+  <string name="beta_special_sync_desktop">Nextcloud वा WebDAV (तपाईंको आफ्नै सर्भर, NAS वा कुनै पनि WebDAV सेवा) मार्फत तपाईंका उपकरणहरूबीच सिङ्क्रोनाइजेसन।</string>
+  <string name="beta_special_feedback">यदि केही हराएको छ, पहिलेभन्दा फरक तरिकाले काम गर्छ वा फेला पार्न गाह्रो भएको छ भने, कृपया हामीलाई बताउनुहोस्, जानाजानी गरिएको भए पनि।</string>
+  <string name="beta_special_backup">परीक्षण गर्नुअघि ब्याकअप लिनु राम्रो विचार हो (मुख्य मेनु → %s)।</string>
+  <string name="beta_special_beta_warning">यो बिटा संस्करण हो: सबै कुरा सकिएको वा पूर्ण रूपमा परीक्षण गरिएको छैन, र यसमा बगहरू हुन सक्छन्। यसलाई प्रयोग गरेर तपाईं बिटा परीक्षक हुनुहुन्छ, र तपाईंका बग रिपोर्टहरूले नै अन्तिम संस्करणलाई राम्रो बनाउँछ।</string>
+  <string name="beta_special_leave_beta_android">यदि तपाईंले परीक्षण गर्न चाहनुभएको थिएन भने, तपाईं %s छोडेर स्थिर संस्करणमा फर्कन सक्नुहुन्छ।</string>
+  <string name="beta_special_report">कृपया बगहरू %1$s (मनपर्ने) वा मुख्य मेनु → %2$s मार्फत रिपोर्ट गर्नुहोस्।</string>
+  <string name="beta_special_report_android">कृपया बगहरू %1$s (मनपर्ने), Google Play वा मुख्य मेनु → %2$s मार्फत रिपोर्ट गर्नुहोस्।</string>
+  <string name="beta_special_other_devices_title">तपाईंका अन्य उपकरणहरूमा AndBible</string>
+  <string name="beta_special_other_devices_intro">उही बिटा तपाईंका सबै उपकरणहरूका लागि उपलब्ध छ:</string>
+  <string name="beta_special_other_android">Android: %1$s मा सहभागी हुनुहोस्, वा %2$s मा नवीनतम बिटा रिलिजबाट APK डाउनलोड गर्नुहोस्।</string>
+  <string name="beta_special_play_beta_link">Google Play मा बिटा कार्यक्रम</string>
+  <string name="beta_special_other_apple">iPhone, iPad र Apple Silicon Mac: Apple को TestFlight एप स्थापना गर्नुहोस् र %s मा सहभागी हुनुहोस्।</string>
+  <string name="beta_special_testflight_link">AndBible सार्वजनिक बिटा</string>
+  <string name="beta_special_other_desktop">Windows (.msi) र Linux (.deb वा AppImage): %s मा नवीनतम बिटा रिलिजबाट डाउनलोड गर्नुहोस्।</string>
+  <string name="beta_special_installation_guide">चरणबद्ध निर्देशनहरू %s मा छन्।</string>
+  <string name="beta_special_installation_guide_link">स्थापना मार्गदर्शन</string>
+  <string name="beta_special_regards">शुभकामना सहित, Tuomas</string>
+  <string name="beta_special_sponsor">पुनश्च: तपाईं %s द्वारा AndBible को विकासलाई आर्थिक रूपमा सहयोग गर्न सक्नुहुन्छ।</string>
+  <string name="beta_special_sponsor_link">विकास घण्टाहरू प्रायोजन गरेर</string>
   <string name="open_settings">सेटिङहरू खोल्नुहोस्</string>
   <!--History-->
   <string name="history_for">इतिहास (%1$s: विन्डो %2$d)</string>
@@ -658,18 +954,29 @@
   <string name="help_search_title">खोज</string>
   <!--TODO: to be removed-->
   <string name="help_search_text2">खोज पाठमा *, AND, OR, NOT जस्ता विशेष वर्णहरू समावेश गर्न सकिन्छ</string>
+  <string name="help_search_bible">शब्दहरू कसरी मिलाइने भनेर छान्नुहोस्: सबै शब्द ले हरेक शब्द भएका श्लोकहरू भेट्टाउँछ, कुनै शब्द ले कम्तीमा एउटा शब्द भएका श्लोकहरू भेट्टाउँछ, र वाक्यांश ले शब्दहरू त्यही क्रममा एकअर्काको छेउमा भएका श्लोकहरू भेट्टाउँछ।\n\nखोजभित्र तपाईं वाइल्डकार्डका रूपमा * र ? पनि प्रयोग गर्न सक्नुहुन्छ (जस्तै bless* ले blessed र blessing भेट्टाउँछ), शब्दहरूलाई AND, OR र NOT ले जोड्न सक्नुहुन्छ, र Strong\'s नम्बरहरू सीधै खोज्न सक्नुहुन्छ (जस्तै strong:h0430)।</string>
+  <string name="help_search_epub">शब्दहरू कसरी मिलाइने भनेर छान्नुहोस्: सबै शब्द ले हरेक शब्द भएका खण्डहरू भेट्टाउँछ, कुनै शब्द ले कम्तीमा एउटा शब्द भएका खण्डहरू भेट्टाउँछ, र वाक्यांश ले शब्दहरू त्यही क्रममा एकअर्काको छेउमा भएका खण्डहरू भेट्टाउँछ।\n\nकच्चा क्वेरी सिन्ट्याक्सले तपाईंको पाठ खोज इन्जिनमा जस्ताको तस्तै पठाउँछ, त्यसैले तपाईं आफ्नै क्वेरी लेख्न सक्नुहुन्छ: grace AND faith, grace OR faith, grace NOT faith, ठ्याक्कै वाक्यांशका लागि \"hope of glory\", bless बाट सुरु हुने जुनसुकै शब्द भेट्टाउन bless*, र ती नजिकै भएका भेट्टाउन grace NEAR faith।</string>
   <string name="help_search_details">थप विवरणको लागि कृपया %s हेर्नुहोस्।</string>
-  <string name="help_apache_lucene">Apache Lucene - Query Parser Syntax</string>
+  <string name="help_search_syntax">खोजको सिन्ट्याक्स</string>
   <string name="help_fts5">FTS5 Full-text Query Syntax</string>
   <string name="help_workspaces_title">कार्यक्षेत्रहरू</string>
   <string name="help_workspaces_text">कार्यक्षेत्रहरूले धेरै सन्दर्भ-निर्भर कार्य वातावरणहरू राख्न दिन्छन्। कार्यक्षेत्र कार्यहरू विकल्प मेनु (माथिल्लो दायाँ कुना) मा कार्यक्षेत्र वस्तु मार्फत पहुँच गर्न सकिन्छ। कार्यक्षेत्रहरू पहुँच गर्ने छिटो तरिका टुलबारबाट तल स्वाइप गर्ने हो। अघिल्लो / अर्को कार्यक्षेत्रमा स्विच गर्न टुलबारमा बायाँ र दायाँ स्वाइप जेस्चरहरू पनि प्रयोग गर्न सकिन्छ।</string>
+  <string name="help_study_tools_title">अध्ययन उपकरणहरू</string>
+  <string name="help_study_tools_text">पदको पछाडिको ग्रीक वा हिब्रू शब्द शब्दकोशमा हेर्न स्ट्रङ नम्बरमा ट्याप गर्नुहोस्। पाठमा आफ्नो स्थान नगुमाई लिङ्क विन्डोमा पढ्न क्रस-रेफरेन्समा ट्याप गर्नुहोस्।</string>
+  <string name="help_look_and_feel_title">रूप र अनुभव</string>
+  <string name="help_look_and_feel_text">रात्रि मोड, फन्टको आकार र परिवार, रंगहरू र मार्जिनहरू विकल्प मेनु (तीन थोप्ला, माथिल्लो दायाँ कुना) मा रहेको पाठ विकल्पहरूमा छन्। यिनलाई सबै कार्यक्षेत्रका लागि, एउटा कार्यक्षेत्रका लागि वा एउटा विन्डोका लागि सेट गर्न सकिन्छ।</string>
   <string name="help_hidden_features_title">लुकेका सर्टकटहरू</string>
-  <string name="help_hidden_features_text">कार्यक्षेत्र सेलेक्टर देखाउन टुलबारबाट तल स्वाइप गर्नुहोस्। छिटो न्यूनतम गर्न विन्डो बटनमा लामो थिच्नुहोस्। छिटो बोल्ने सेटिङहरूमा जान बोल्ने टुलबार बटनमा लामो थिच्नुहोस्। कागजात सेलेक्टरमा जान टुलबारमा श्लोक स्थान शीर्षकमा लामो थिच्नुहोस्। इतिहास सूची पहुँच गर्न पछाडि बटनमा लामो थिच्नुहोस्।</string>
+  <string name="help_hidden_features_text">कार्यक्षेत्र सेलेक्टर देखाउन टुलबारबाट तल स्वाइप गर्नुहोस्। छिटो न्यूनतम गर्न विन्डो बटनमा लामो थिच्नुहोस्। छिटो बोल्ने सेटिङहरूमा जान बोल्ने टुलबार बटनमा लामो थिच्नुहोस्। कागजात सेलेक्टरमा जान टुलबारमा श्लोक स्थान शीर्षकमा लामो थिच्नुहोस्।</string>
   <string name="help_window_pinning_title">विन्डो पिनिङ</string>
   <string name="help_window_pinning_text">विकल्प मेनु (तीन बिन्दुहरू, माथिल्लो दायाँ कुना) बाट विन्डो पिनिङ सक्षम गर्न सकिन्छ। यदि विन्डो पिनिङ सक्षम छ भने, बाइबल दृश्यमा धेरै पिन गरिएका विन्डोहरू देखाउन सकिन्छ, तर केवल एउटा गैर-पिन गरिएको विन्डो। पिन गरिएका विन्डोहरू पहिले देखिन्छन्, त्यसपछि अनपिन गरिएका विन्डोहरू। बाइबल कागजातहरू पिन गरिएका विन्डोहरूको रूपमा खोल्न, र टिप्पणीहरू र नक्साहरू आदि गैर-पिन गरिएका विन्डोहरूको रूपमा खोल्न सक्नुहुन्छ। त्यसपछि बाइबल कागजातहरू सधैं खुला राख्न र बाइबल अध्ययन गर्दा टिप्पणीहरू र अन्य अतिरिक्त सामग्री बीच छिटो स्विच गर्न सक्नुहुन्छ।</string>
   <!--Welcome text-->
-  <string name="redownload_documents">छिटो पुनः डाउनलोड</string>
-  <string name="welcome_message">%s डाउनलोड गर्नुभएकोमा धन्यवाद। हाल कुनै बाइबल वा कागजातहरू स्थापित छैनन्। जारी राख्न, कृपया इन्टरनेटबाट डाउनलोड गरेर वा zip फाइल कागजात ब्याकअपबाट लोड गरेर कम्तिमा १ वटा कागजात स्थापना गर्नुहोस्।</string>
+  <string name="welcome_intro">तपाईंको पुस्तकालयमा अहिलेसम्म कुनै कागजात छैन। सुरु गर्न केही थप्नुहोस्।</string>
+  <string name="welcome_redownload_row_hint">पहिले स्थापना गरिएका कागजातहरूबाट छान्नुहोस्</string>
+  <string name="welcome_download_row_hint">अनलाइन सूची हेर्नुहोस्</string>
+  <string name="welcome_restore_row_hint">बुकमार्क र टिप्पणीहरू भएको डेटाबेस फाइल</string>
+  <string name="welcome_link_website">वेबसाइट</string>
+  <string name="welcome_link_github">GitHub</string>
+  <string name="welcome_link_video">भिडियो</string>
   <!--Supported file formats for documents-->
   <!--argument is app_name_andbible (AndBible).-->
   <string name="choose_file">तपाईंले %s मा लोड गर्न चाहनु भएको फाइल छान्नु पर्छ।</string>
@@ -683,12 +990,10 @@
   <string name="format_ttf">TTF फन्टहरू (*.ttf)</string>
   <string name="format_csv_prompts">AI prompt add-ons (*.csv)</string>
   <string name="format_studypads">AndBible डेटाबेसबाट अध्ययन प्याडहरू (*.abdb)</string>
-  <string name="redownload_message">अघिल्ला पुस्तकहरू/कागजातहरूको सूची फेला पर्‍यो। तिनीहरू सजिलै फेरि डाउनलोड गर्न तलको बटन थिच्नुहोस्।</string>
   <!--Uncategorized-->
   <string name="close">बन्द गर्नुहोस्</string>
+  <string name="reading_toolbar_options">थप विकल्पहरू</string>
   <string name="something_with_parenthesis">%1$s (%2$s)</string>
-  <string name="first_time_help_do_not_show_again">मैले बुझें</string>
-  <string name="first_time_help_show_next_time">अर्को पटक पनि देखाउनुहोस्</string>
   <string name="strongs_mode_title">Strong\'s मोड छान्नुहोस्</string>
   <string name="download_dialog_message">निम्न पुस्तकहरू डाउनलोड गर्न सकिएन:</string>
   <string name="journal_description">कस्टम पाठ र बुकमार्कहरूसहित प्रयोगकर्ता-सम्पादन योग्य अध्ययन प्याडहरू</string>
@@ -707,7 +1012,6 @@
   <string name="give_passphrase_for_module">कागजात %s एन्क्रिप्ट गरिएको छ र अनलक गर्न पासफ्रेज आवश्यक छ</string>
   <string name="unlock_module">module पासफ्रेज सेट गर्नुहोस्</string>
   <string name="unlock_info">एन्क्रिप्टेड module अनलक जानकारी</string>
-  <string name="try_again_passphrase">पासफ्रेज काम गरेन, पुनः प्रयास गर्ने?</string>
   <string name="show_unlock_info">Module र अनलक जानकारी</string>
   <string name="prefs_experimental_features_title">प्रायोगिक सुविधाहरू</string>
   <string name="prefs_experimental_features_summary">कुन प्रायोगिक सुविधाहरू सक्षम गर्ने छान्नुहोस्। यी सुविधाहरू अझै विकासाधीन छन् र परिवर्तन वा हटाउन सकिन्छ</string>
@@ -740,9 +1044,6 @@
   <string name="active_window_indicator_summary">कुन विन्डो सक्रिय छ भनेर चिन्न विन्डो कुनाहरू हाइलाइट गर्नुहोस्</string>
   <string name="app_licence_title">खुला स्रोत लाइसेन्स</string>
   <string name="how_to_contribute">कसरी योगदान गर्ने?</string>
-  <string name="confirm_delete_bookmarks">के तपाईं %d बुकमार्कहरू र तिनीहरूको टिप्पणीहरू हटाउन चाहनुहुन्छ?</string>
-  <string name="confirm_delete_orphaned_bookmarks">चयनित लेबल %d बुकमार्कहरूमा संलग्न छ जसमा अन्य कुनै लेबलहरू छैनन्। के तपाईं यी बुकमार्कहरू लेबलहरूसहित मेट्न चाहनुहुन्छ?</string>
-  <string name="delete_label_and_bookmarks">लेबल र बुकमार्कहरू मेट्नुहोस्</string>
   <string name="delete_label_only">केवल लेबल मेट्नुहोस्</string>
   <string name="module_size_megabytes">%.1f MB</string>
   <string name="tell_friend_title">साथीलाई सिफारिस गर्नुहोस्</string>
@@ -773,8 +1074,6 @@
   <string name="old_webview">Android WebView प्याकेज धेरै पुरानो छ (%1$s)। %3$s प्रयोग गर्न तपाईंको Android WebView प्याकेजलाई कम्तिमा संस्करण %2$s मा अपग्रेड गर्नु आवश्यक छ। अधिकांश उपकरणहरूको लागि यो %4$s मार्फत गर्न सकिन्छ।</string>
   <string name="play">Google Play</string>
   <string name="proceed_anyway">जे भए पनि अगाडि बढ्नुहोस्</string>
-  <string name="proceed">अगाडि बढ्नुहोस्</string>
-  <string name="rate_title">अनुप्रयोग मूल्याङ्कन र समीक्षा</string>
   <string name="rate_message5">सकारात्मक र विस्तृत समीक्षाहरूले AndBible खुला स्रोत परियोजनालाई धेरै मद्दत गर्छन्। धन्यवाद!</string>
   <string name="rate_message6">नकारात्मक समीक्षा लेख्नुअघि, कृपया निम्न कुराहरू विचार गर्नुहोस्:</string>
   <!--parameters are actions (file a bug, send email)-->
@@ -799,13 +1098,11 @@
   <string name="display_mode_underline">रेखांकन</string>
   <string name="display_mode_marker">केवल मार्कर</string>
   <string name="display_mode_hidden">लुकेको</string>
+  <string name="display_mode_inherit">चयन जस्तै</string>
   <string name="workspace_override_indicator">यो लेबलमा कार्यक्षेत्र-विशिष्ट प्रदर्शन मोड छ</string>
   <string name="primary_label">मुख्य लेबल</string>
   <string name="favourite_label">मनपर्ने लेबल</string>
   <string name="edit_label">लेबल सम्पादन गर्नुहोस्</string>
-  <string name="delete_label_confirmation">के तपाईं बुकमार्क लेबल \"%s\" हटाउन चाहनुहुन्छ? सम्बन्धित सबै अध्ययन प्याड टिप्पणीहरू पनि हटाइनेछन्।</string>
-  <string name="bookmark_underline_style_arbitrary">छनोट बुकमार्कहरूको लागि रेखांकन शैली</string>
-  <string name="bookmark_underline_style_whole_verse">पूर्ण श्लोक बुकमार्कहरूको लागि रेखांकन शैली</string>
   <string name="active_labels">चयनित लेबलहरू</string>
   <string name="recent_labels">हालका लेबलहरू</string>
   <string name="other_labels">अन्य लेबलहरू</string>
@@ -814,7 +1111,7 @@
   <string name="book_menu_show_long_book_name">पुस्तकको लामो नाम देखाउनुहोस्</string>
   <string name="book_menu_show_progress_bars">प्रगति पट्टीहरू देखाउनुहोस्</string>
   <string name="reset_workspace_labels">के तपाईं यस कार्यक्षेत्रको लागि स्वतः-असाइन र मनपर्ने सेटिङहरू रिसेट गर्न चाहनुहुन्छ?</string>
-  <string name="reset_hide_labels">के तपाईं निर्दिष्ट लेबलहरू लुकाउने सेटिङहरू रिसेट गर्न चाहनुहुन्छ?</string>
+  <string name="clear_auto_assign_labels">स्वतः तोक्ने लेबलहरू मेट्नुहोस्</string>
   <string name="reorder">पुनः क्रमबद्ध</string>
   <string name="system_items">सिस्टम कार्यहरू</string>
   <string name="system_items1">थप</string>
@@ -824,8 +1121,10 @@
   <string name="prefs_double_tap_to_fullscreen_title">पूर्णस्क्रिनको लागि दोहोरो ट्याप</string>
   <string name="prefs_double_tap_to_fullscreen_summary">विन्डोमा दोहोरो ट्याप गरेर पूर्णस्क्रिन मोड प्रवेश गर्नुहोस्</string>
   <string name="toggle_fullscreen">पूर्णस्क्रिन</string>
+  <string name="desktop_fullscreen_hint">पूर्ण स्क्रिनबाट बाहिर निस्कन Esc वा F11 थिच्नुहोस्</string>
+  <string name="ios_fullscreen_hint">पूर्ण स्क्रिनबाट बाहिर निस्कन डबल-ट्याप गर्नुहोस् वा बटनमा ट्याप गर्नुहोस्।</string>
+  <string name="desktop_exit_fullscreen">पूर्ण स्क्रिनबाट बाहिर निस्कनुहोस्</string>
   <string name="exit_fullscreen">पूर्णस्क्रिन बाहिर निस्कन स्क्रिन दोहोरो ट्याप गर्नुहोस्</string>
-  <string name="reset_app_prefs">के तपाईं यो स्क्रिनमा देखाइएका सबै विश्वव्यापी अनुप्रयोग प्राथमिकताहरू तिनीहरूको पूर्वनिर्धारित मानहरूमा रिसेट गर्न चाहनुहुन्छ?</string>
   <string name="label_red">रातो</string>
   <string name="label_green">हरियो</string>
   <string name="label_blue">नीलो</string>
@@ -836,7 +1135,6 @@
   <string name="reset_databases_title">डेटाबेसहरू रिसेट गर्नुहोस्</string>
   <string name="reset_databases_description">व्यक्तिगत डेटाबेसहरू तिनीहरूको प्रारम्भिक खाली अवस्थामा रिसेट गर्नुहोस्। यो पूर्ववत् गर्न सकिँदैन।</string>
   <string name="last_crash_info_title">अन्तिम क्र्याश जानकारी</string>
-  <string name="reset_database_confirm">यसले \"%1$s\" मा रहेका सबै डेटा स्थायी रूपमा मेट्नेछ र यसलाई प्रारम्भिक अवस्थामा रिसेट गर्नेछ। यो पूर्ववत् गर्न सकिँदैन।\n\nके तपाईं निश्चित हुनुहुन्छ?</string>
   <string name="reset_database_success">डेटाबेस सफलतापूर्वक रिसेट गरियो</string>
   <string name="reset_something">रिसेट: %1$s</string>
   <string name="export">निर्यात</string>
@@ -885,19 +1183,42 @@
   <string name="instructions_for_translators">अनुवादकहरूको लागि निर्देशनहरू</string>
   <string name="questions_title">प्रश्नहरू?</string>
   <string name="bookmark_style">बुकमार्क शैली</string>
+  <string name="bookmark_style_preview_sample">किनकि परमेश्वरले संसारलाई यति प्रेम गर्नुभयो</string>
+  <string name="bookmark_style_selection">पाठ चयन बुकमार्कहरू</string>
+  <string name="bookmark_style_whole_verse">पूरा श्लोक बुकमार्कहरू</string>
+  <!--Switch in the label editor: reveals a separate style picker for whole-verse bookmarks.-->
+  <string name="bookmark_style_whole_verse_custom">पूरा श्लोक बुकमार्कहरूका लागि फरक शैली प्रयोग गर्नुहोस्</string>
+  <!--Round 15a: the label-list style tags name the AXIS; the decoration itself shows the style.-->
+  <string name="bookmark_style_tag_selection">चयन</string>
+  <string name="bookmark_style_tag_whole_verse">पूरा श्लोक</string>
+  <string name="bookmark_style_tag_workspace">कार्यक्षेत्र</string>
+  <string name="show_style_examples">शैलीका उदाहरणहरू देखाउनुहोस्</string>
+  <string name="labels_search_section">खोज्नुहोस्</string>
+  <string name="labels_filter_section">देखाउनुहोस्</string>
+  <string name="labels_filter_auto_assign">स्वतः तोक्ने लेबलहरू मात्र</string>
+  <string name="labels_filter_favourite">मनपर्ने लेबलहरू मात्र</string>
+  <!--Round 15a: the labels help legend. No %s placeholders — the icon is its own column.-->
+  <string name="manage_labels_help_checkbox">यो बुकमार्कमा तोक्न लेबलमा टिक लगाउनुहोस्।</string>
+  <string name="manage_labels_help_primary">मुख्य लेबल। बुकमार्कले यसकै रंग र शैली देखाउँछ।</string>
+  <string name="manage_labels_help_autoassign">यो लेबल हरेक नयाँ बुकमार्कमा स्वतः तोक्नुहोस्। खाली बोल्टको अर्थ बन्द हो।</string>
+  <string name="manage_labels_help_favourite">छिटो पहुँचका लागि लेबललाई मनपर्ने सूचीमा राख्नुहोस्।</string>
+  <string name="manage_labels_help_styles">नामको मुनि सानो उदाहरणले लेबलको रूप देखाउँछ: पाठ चयन बुकमार्कका लागि चयन, पूरा श्लोक बुकमार्कका लागि पूरा श्लोक, र यो कार्यक्षेत्रले अधिलेखन गरेको शैलीका लागि कार्यक्षेत्र ट्याग। सजावट नभएको खैरो उदाहरणको अर्थ लेबलका बुकमार्कहरू देखाइँदैनन्। उदाहरणहरू ⋮ मेनुबाट लुकाउनुहोस्।</string>
+  <string name="manage_labels_help_reorder">⋮ मेनुबाट सूचीको क्रम मिलाउनुहोस्।</string>
+  <string name="manage_labels_help_narrow_toggles">साँघुरो स्क्रिनमा लेबलका नामलाई ठाउँ दिन सूचीले मुख्य, स्वतः तोक्ने र मनपर्ने आइकनहरू छोड्छ। तिनलाई सेट गर्न लेबलको सम्पादकमा गई लेबलमा ट्याप गर्नुहोस्।</string>
   <string name="added_to_bookmark">यो बुकमार्कमा असाइन गरियो</string>
   <string name="strongs_links">लिङ्कहरू</string>
   <string name="strongs_text_and_links">पाठ र लिङ्कहरू</string>
   <string name="strongs_hidden_links">लुकेका लिङ्कहरू</string>
   <string name="verse_tip">आंशिक वा धेरै श्लोकहरू चयन गर्न, बाइबल पाठमा लामो थिच्न सक्नुहुन्छ</string>
-  <string name="permission_required">अनुमति आवश्यक छ</string>
   <string name="labels_search_hint">खोज्नुहोस्</string>
+  <string name="label_assign_edit_labels">लेबलहरू सम्पादन गर्नुहोस्</string>
+  <string name="label_assign_filter_favourites">मनपर्ने</string>
+  <string name="label_assign_filter_auto_assign">स्वत: असाइन</string>
   <string name="search_mode_name_start">नाम (सुरुबाट)</string>
   <string name="search_mode_name_contains">नाम (समावेश गर्दछ)</string>
   <string name="search_mode_content">सामग्री</string>
   <string name="search_results_matches">%d मिलानहरू</string>
   <string name="search_results_match">१ मिलान</string>
-  <string name="progress_status_permission">सूचनाहरू (डाउनलोड स्थिति, प्रशोधन, बोल्ने स्थिति) देखाउन, हामीलाई तपाईंको अनुमति चाहिन्छ।</string>
   <!--Discrete mode settings-->
   <string name="app_name_calculator">साधारण क्याल्कुलेटर</string>
   <string name="prefs_persecution_cat">उत्पीडितहरूको लागि सेटिङहरू</string>
@@ -923,6 +1244,7 @@
   <string name="sync_group_n">समूह %d</string>
   <string name="disable_sync">समन्वय असक्षम गर्नुहोस्</string>
   <string name="open_in_window">विन्डोमा परिणामहरू खोल्नुहोस्</string>
+  <string name="open_result_in_links_window">नतिजा लिङ्क विन्डोमा खोल्नुहोस्</string>
   <!--Custom repositories-->
   <!--Custom document repositories that can store any AndBible-compatible documents. User can easily install documents from such repositories by adding repository url here.-->
   <string name="custom_repositories">कस्टम भण्डारहरू</string>
@@ -930,10 +1252,8 @@
   <string name="custom_repositories_create_button_label">कस्टम भण्डार थप्नुहोस्</string>
   <string name="custom_repositories_info_button_label">जानकारी</string>
   <string name="repository_specification">भण्डार URL</string>
-  <string name="delete_custom_repository">के तपाईं कस्टम भण्डार %s हटाउन चाहनुहुन्छ?</string>
   <string name="custom_repositories_help1">नयाँ कस्टम भण्डार थप्न, कस्टम भण्डार URL यहाँ टाइप गर्नुहोस् वा प्रतिलिपि गरेर टाँस्नुहोस्।</string>
   <string name="custom_repositories_help2">%s मा कस्टम भण्डारहरूको बारेमा थप जानकारी पढ्न सक्नुहुन्छ।</string>
-  <string name="wiki_page">WIKI पृष्ठ</string>
   <string name="custom_repositories_help0">कस्टम भण्डारहरू स्थापना गरेर बाह्य कस्टम भण्डारहरूबाट कागजातहरू स्थापना गर्न सक्नुहुन्छ।</string>
   <string name="duplicate_custom_repository">%s नामको भण्डार पहिले नै छ, अर्को थप्न सकिँदैन।</string>
   <string name="packages_dir">प्याकेज निर्देशिका (Zip फाइलहरू)</string>
@@ -950,7 +1270,7 @@
   <string name="db_repositories">भण्डारहरू र सम्बन्धित सेटिङहरू</string>
   <string name="db_bookmarks">बुकमार्कहरू, मेरा टिप्पणीहरू, लेबलहरू र अध्ययन प्याडहरू</string>
   <string name="synchronizing">समन्वय गर्दैछ…</string>
-  <string name="overrideBackup">क्लाउडमा यो उपकरणसँग समन्वय नभएको अवस्थित डेटाबेस फेला पर्‍यो। डेटाबेसमा %s छ। तपाईं के गर्न चाहनुहुन्छ?</string>
+  <string name="notification_finished">सकियो</string>
   <string name="reading_plans_content">पठन योजनाहरू र तिनीहरूको स्थितिहरू</string>
   <string name="bookmarks_contents">बुकमार्कहरू, लेबलहरू र अध्ययन प्याडहरू</string>
   <string name="workspaces_contents">कार्यक्षेत्रहरू र विन्डोहरू</string>
@@ -970,22 +1290,47 @@
   <string name="reading_progress_calendar">पठन गतिविधि</string>
   <string name="reading_progress_cycle">चक्र %d</string>
   <string name="reading_progress_new_cycle">नयाँ चक्र</string>
-  <string name="reading_progress_new_cycle_confirm">नयाँ पठन चक्र सुरु गर्ने? यसले पहिलेको चक्रको डेटा सुरक्षित राख्दै सुरुदेखि तपाईंको प्रगति ट्र्याक गर्न सुरु गर्नेछ।</string>
   <string name="reading_progress_previous_cycle">अघिल्लो चक्र</string>
   <string name="reading_progress_next_cycle">अर्को चक्र</string>
-  <string name="cloud_fetch_and_restore_initial">क्लाउडबाट यो उपकरणमा प्रतिलिपि गर्नुहोस्</string>
-  <string name="cloud_create_new">यो उपकरणबाट क्लाउडमा प्रतिलिपि गर्नुहोस्</string>
-  <string name="cloud_disable_sync">रद्द गर्नुहोस् र समन्वय असक्षम गर्नुहोस्</string>
   <string name="cloud_sync_title">उपकरण समन्वय</string>
   <string name="reset_sync">साइन आउट</string>
   <string name="prefs_reset_sync_summary">समन्वय असक्षम गर्नुहोस् र सम्बन्धित सेटिङहरू रिसेट गर्नुहोस्।</string>
-  <string name="sync_confirmation">के तपाईं साइन आउट गरेर समन्वय रिसेट गर्न निश्चित हुनुहुन्छ?</string>
   <string name="cloud_info">क्लाउड जानकारी</string>
   <string name="cloud_info_summary">क्लाउड भण्डारणमा डेटा: %s Mb</string>
   <string name="sync_adapter">समन्वय ब्याकएन्ड</string>
   <string name="sync_adapter_summary">हालको: %s</string>
+  <string name="sync_adapter_unavailable">सुरक्षित गरिएको ब्याकएन्ड यो उपकरणमा उपलब्ध नभएकाले सिङ्क्रोनाइजेसन असक्षम गरिएको छ। सिङ्क्रोनाइजेसन सेटअप गर्न समर्थित ब्याकएन्ड छान्नुहोस्।</string>
   <string name="adapters_google_drive">Google Drive</string>
-  <string name="adapters_next_cloud">Next Cloud</string>
+  <string name="google_drive_signin_incomplete">साइन इन पूरा भएन। तपाईं यो ट्याब बन्द गरेर AndBible मा फर्कन सक्नुहुन्छ।</string>
+  <string name="google_drive_signin_done">साइन इन भयो। तपाईं यो ट्याब बन्द गरेर AndBible मा फर्कन सक्नुहुन्छ।</string>
+  <string name="google_drive_signin_required">तपाईंको Google Drive साइन इनको म्याद सकिएको छ वा रद्द गरिएको छ। सिङ्क्रोनाइज गर्न जारी राख्न फेरि साइन इन गर्नुहोस्।</string>
+  <string name="google_drive_no_account">Google खाता Google Drive सिंकका लागि प्रयोग गर्न सकिएन। यो यन्त्रमा Google खाता थपिएको छ (यन्त्र सेटिङहरूमा) भन्ने सुनिश्चित गर्नुहोस्, त्यसपछि सिंक सेटिङहरूमा फेरि साइन इन गर्नुहोस् र त्यो खाता छान्नुहोस्।</string>
+  <string name="google_drive_signin_interrupted">Google साइन इन अवरुद्ध भयो। फेरि प्रयास गर्नुहोस्।</string>
+  <string name="adapters_next_cloud">Nextcloud</string>
+  <string name="adapters_webdav">WebDAV</string>
+  <string name="sync_server_url_hint">तपाईंको सर्भरको ठेगाना, जस्तै https://cloud.example.com (छोडेमा https:// थपिन्छ)</string>
+  <string name="webdav_server_url_hint">WebDAV फोल्डरको ठेगाना, जस्तै https://nas.local/dav/ वा https://cloud.example.com/remote.php/dav/files/USERNAME/</string>
+  <string name="sync_server_url_missing">सर्भरको ठेगाना छुटेको छ। आफ्नो सिंक सर्भरको ठेगाना प्रविष्ट गर्नुहोस्।</string>
+  <string name="webdav_https_required">सिंकका लागि सुरक्षित https:// ठेगाना आवश्यक छ।</string>
+  <string name="sync_waiting_for_pass">हालको सिंक्रोनाइजेसन सकिनुको प्रतीक्षा गर्दै…</string>
+  <string name="sync_pending_on">खोलिनेछ</string>
+  <string name="sync_pending_off">बन्द गरिनेछ</string>
+    <plurals name="sync_pending_changes">
+        <item quantity="one">%1$d परिवर्तन</item>
+        <item quantity="other">%1$d परिवर्तनहरू</item>
+    </plurals>
+  <string name="sync_pending_leave_title">आफ्ना सिंक परिवर्तनहरू लागू गर्ने?</string>
+  <string name="sync_checking_cloud_title">क्लाउड जाँच गर्दै…</string>
+  <string name="sync_checking_cloud_text">अन्य उपकरणहरूले पहिले नै सिंक्रोनाइज गरेको डेटा खोज्दै।</string>
+  <string name="webdav_certificate_title">सर्भर प्रमाणपत्र</string>
+  <string name="adapters_icloud_drive">iCloud Drive</string>
+  <string name="webdav_untrusted_certificate_title">अविश्वसनीय सर्भर प्रमाणपत्र</string>
+  <string name="webdav_untrusted_certificate_message">%1$s को प्रमाणपत्र Android ले विश्वास गर्दैन। तपाईंले चिन्नुभएमा मात्र, जस्तै यो सर्भर तपाईं आफैंले सेटअप गरेको हो भने, विश्वास गर्नुहोस्।\n\nविषय: %2$s\nजारीकर्ता: %3$s\nमान्य: %4$s – %5$s\nSHA-256: %6$s</string>
+  <string name="webdav_trust_certificate">यो प्रमाणपत्रमा विश्वास गर्नुहोस्</string>
+  <string name="webdav_wrong_credentials">प्रयोगकर्ता नाम वा पासवर्ड गलत छ।</string>
+  <string name="webdav_not_a_folder">यो ठेगाना WebDAV फोल्डर होइन।</string>
+  <string name="webdav_certificate_changed">सर्भर प्रमाणपत्र परिवर्तन भएको छ। तपाईंले नयाँ प्रमाणपत्र पुष्टि नगरेसम्म सिङ्क्रोनाइजेसन रोकिएको छ, जसबारे AndBible ले अर्को पटक खुल्दा वा अग्रभूमिमा सिङ्क गर्दा सोध्नेछ।</string>
+  <string name="webdav_storage_full">सर्भरको भण्डारण भरिएको छ।</string>
   <string name="auth_server_uri">सर्भर URL</string>
   <string name="auth_username">प्रयोगकर्ता नाम</string>
   <string name="auth_password">पासवर्ड</string>
@@ -994,13 +1339,6 @@
   <string name="synchronization_categories">समन्वय श्रेणीहरू</string>
   <string name="sync_general_settings">जानकारी र सामान्य सेटिङहरू</string>
   <string name="sync_introduction">परिचय</string>
-  <string name="are_you_sure">के तपाईं निश्चित हुनुहुन्छ?</string>
-  <string name="are_you_sure_reset_local">यसले %s को लागि तपाईंको स्थानीय डेटाबेस क्लाउड सेवामा हाल भण्डारण भएको सामग्रीसँग रिसेट गर्नेछ।</string>
-  <string name="are_you_sure_reset_cloud">यसले %s को लागि तपाईंको क्लाउड डेटाबेस यो उपकरणमा रहेको सामग्रीसँग रिसेट गर्नेछ।</string>
-  <string name="sync_cant_fetch">क्लाउडमा भण्डारित डेटाबेस वा प्याच फाइलको संस्करण यो अनुप्रयोगले समर्थन गर्नेभन्दा बढी छ।</string>
-  <string name="sync_disabling">हालको लागि %s को लागि समन्वय असक्षम गर्दैछ।</string>
-  <string name="sync_update_app">समन्वय जारी राख्न कृपया अनुप्रयोग अपडेट गर्नुहोस्।</string>
-  <string name="sign_in_failed">समन्वय ब्याकएन्ड सेवामा साइन इन असफल भयो।</string>
   <!--... after restoring from backup file-->
   <string name="disabling_sync">क्लाउड समन्वय असक्षम गर्दैछ। पुनर्स्थापना पछि म्यानुअल रूपमा पुनः सक्षम गर्नुपर्नेछ।</string>
   <string name="report">रिपोर्ट</string>
@@ -1010,25 +1348,26 @@
   <!--MyBible/MySword module support-->
   <string name="sqlite_cant_read">फाइल पढ्न सकिँदैन</string>
   <string name="sqlite_invalid_file">अवैध module फाइल वा फाइलनाम: %s</string>
+  <string name="module_open_failed">मोड्युल खोल्न सकिएन: %s</string>
   <string name="sqlite_cant_write">फाइल लेख्न (वा ओभरराइट गर्न) सकिँदैन</string>
   <string name="install_failed_reason">निम्न कारणले module स्थापना असफल भयो: %s।</string>
   <string name="no_file_manager">फाइल छनोट गर्नका लागि कुनै अनुप्रयोग फेला परेन। कृपया फाइल प्रबन्धक स्थापना गरी पुनः प्रयास गर्नुहोस्।</string>
   <!--Other / uncategorized-->
-  <string name="app_opened_elsewhere">अनुप्रयोग अन्यत्र खुलेको छ</string>
-  <string name="open_here">यहाँ खोल्नुहोस्</string>
-  <string name="external_link">बाह्य लिङ्क</string>
-  <string name="external_link_question">यसले ब्राउजर अनुप्रयोगमा बाह्य लिङ्क %s खोल्नेछ, के तपाईं जारी राख्न चाहनुहुन्छ?</string>
+  <string name="external_link_dont_ask_again">%s का लागि फेरि नसोध्नुहोस्</string>
   <string name="nameless">शीर्षक परिभाषित गरिएको छैन</string>
   <string name="prefs_in_window_bible_bookmark_modal_buttons_title">एक-ट्याप कार्यहरू (बाइबलहरू)</string>
   <string name="prefs_in_window_gen_bookmark_modal_buttons_title">एक-ट्याप कार्यहरू (अन्य)</string>
   <string name="prefs_in_window_bookmark_modal_buttons_description">पाठमा ट्याप गर्दा, एक-ट्याप कार्य विन्डो देखिन्छ। कुन कार्य बटनहरू देखाउने?</string>
   <string name="processing_epub">EPUB प्रशोधन गर्दैछ: %s</string>
+  <string name="epub_no_readable_chapters">“%s” मा पढ्न मिल्ने अध्यायहरू फेला परेनन्</string>
+  <string name="epub_no_readable_chapters_help">यो EPUB को अर्को प्रतिलिपि आयात गरेर हेर्नुहोस्, वा यसमा पढ्न मिल्ने अध्यायहरू छन् कि जाँच गर्नुहोस्।</string>
   <string name="buy_development">विकास कार्य खरिद गर्नुहोस्</string>
   <string name="buy_development2">परियोजना समर्थन गर्नुहोस्</string>
   <string name="dont_show">यो सन्देश फेरि नदेखाउनुहोस्</string>
   <string name="pref_font_size_multiplier_title">फन्ट आकार गुणक</string>
   <string name="pref_font_size_multiplier_summary_1">पाठ फन्ट आकारहरूलाई यो संख्याले गुणा गर्नुहोस्।</string>
   <string name="pref_font_size_multiplier_summary_2">ठूलो फन्टसँग प्रयोग गरिने समन्वित उपकरण भएको अवस्थामा उपयोगी।</string>
+  <string name="pref_font_size_multiplier_percent_format">%d %%</string>
   <string name="current_value">हालको मान: %s</string>
   <string name="prefs_bible_view_swipe_mode_title">बायाँ / दायाँ स्वाइप जेस्चरको लागि कार्य</string>
   <string name="prefs_bible_view_swipe_mode_summary">बायाँ / दायाँ स्वाइप जेस्चर अर्को पृष्ठ / अध्यायमा जान प्रयोग गर्न सकिन्छ।</string>
@@ -1064,8 +1403,6 @@
   <string name="memorize_include_reference_summary">कण्ठस्थ गर्नका लागि अन्तिम वस्तुको रूपमा श्लोक सन्दर्भ (जस्तै, यूहन्ना ३:१६) थप्नुहोस्</string>
   <string name="reading_progress_settings">प्रगति र कण्ठस्थ</string>
   <string name="reading_progress_settings_summary">स्वतः-ट्र्याकिङ, कण्ठस्थ, र टाइपिङ अभ्यास सेटिङहरू</string>
-  <string name="memorize_confirm_unmark">%s को कण्ठस्थ स्थिति हटाउने?</string>
-  <string name="memorize_confirm_remove_target">कण्ठस्थ लक्ष्य %s हटाउने?</string>
   <string name="memorize_tab_reading">पठन</string>
   <string name="memorize_tab_memorization">कण्ठस्थ</string>
   <string name="memorize_verses_memorized">कण्ठस्थ गरियो</string>
@@ -1091,7 +1428,6 @@
   <string name="llm_reset_usage_title">प्रयोग डेटा रिसेट गर्नुहोस्</string>
   <string name="llm_reset_usage_summary">संचित टोकन र लागत ट्र्याकिङ खाली गर्नुहोस्</string>
   <string name="llm_reset_usage_confirm_title">प्रयोग डेटा रिसेट गर्ने?</string>
-  <string name="llm_reset_usage_confirm_message">यसले सबै संचित प्रयोग डेटा खाली गर्नेछ।</string>
   <string name="llm_custom_input_price_title">इनपुट मूल्य ($/Mtoken)</string>
   <string name="llm_custom_output_price_title">आउटपुट मूल्य ($/Mtoken)</string>
   <string name="llm_cost_total">जम्मा: %1$s</string>
@@ -1105,10 +1441,9 @@
   <string name="llm_parse_error_no_choices">OpenAI प्रतिक्रियामा कुनै छनोटहरू छैनन्</string>
   <string name="llm_parse_error_openai">OpenAI प्रतिक्रिया पार्स गर्न असफल भयो: %1$s</string>
   <string name="llm_parse_error_anthropic">Anthropic प्रतिक्रिया पार्स गर्न असफल भयो: %1$s</string>
+  <string name="llm_error_empty_response">मोडेलले खाली प्रतिक्रिया फर्काएको छ।</string>
   <string name="llm_error_unknown">अज्ञात त्रुटि</string>
   <string name="llm_error_max_iterations">सम्पन्न नगरी अधिकतम पुनरावृत्ति (%1$d) पुगियो</string>
-  <string name="llm_continue_iterations_title">जारी राख्ने?</string>
-  <string name="llm_continue_iterations_message">AI एजेन्टले सम्पन्न नगरी %1$d पुनरावृत्तिको सीमा पुगेको छ। %2$d थप पुनरावृत्तिका लागि जारी राख्ने?</string>
   <string name="agent_max_iterations_title">अधिकतम एजेन्ट पुनरावृत्तिहरू</string>
   <string name="agent_max_iterations_summary">जारी राख्न सोध्नुअघि अधिकतम पुनरावृत्तिहरू (0 = असीमित)</string>
   <string name="ask_model_before_run_title">चलाउनुअघि मोडल सोध्नुहोस्</string>
@@ -1149,13 +1484,14 @@
   <string name="prompt_max_iterations_unlimited">असीमित</string>
   <string name="prompt_max_iterations_global_default">विश्वव्यापी पूर्वनिर्धारित (%d)</string>
   <string name="prompt_max_iterations_summary_with_value">यो प्रम्प्टको लागि विश्वव्यापी अधिकतम पुनरावृत्ति ओभरराइड गर्नुहोस्। 0 = असीमित।\nहालको: %s</string>
+  <string name="prompt_max_iterations_use_global">विश्वव्यापी सेटिङ प्रयोग गर्नुहोस् (%s)</string>
   <!--Prompt Manager-->
   <string name="manage_prompts">AI प्रम्प्टहरू व्यवस्थापन गर्नुहोस्</string>
   <string name="manage_prompts_summary">AI प्रम्प्टहरू बनाउनुहोस् र सम्पादन गर्नुहोस्</string>
   <string name="ai_settings">AI सेटिङहरू</string>
   <string name="ai_connection_settings">जडान सेटिङहरू</string>
   <string name="ai_setup_title">AI कन्फिगर गर्नुहोस्</string>
-  <string name="ai_setup_description">AndBible ले बाइबल पाठ अनुवाद गर्न, श्लोकहरू व्याख्या गर्न, सारांश बनाउन र थप गर्न AI प्रयोग गर्न सक्छ। सुरु गर्न, OpenAI-संगत API प्रदायकमा जडान कन्फिगर गर्नुहोस्।</string>
+  <string name="ai_setup_description">AndBible ले बाइबल पाठ अनुवाद गर्न, पदहरू व्याख्या गर्न, सारांश बनाउन र अरू धेरै कामका लागि AI प्रयोग गर्न सक्छ। सुरु गर्न, OpenAI, Anthropic वा Google Gemini जस्तो AI प्रदायकसँग जडान कन्फिगर गर्नुहोस्।</string>
   <string name="ai_configure_button">जडान कन्फिगर गर्नुहोस्</string>
   <string name="ai_settings_shortcut_summary">AI जडान र प्रम्प्ट सेटिङहरू</string>
   <string name="ai_provider_tier_recommended">सिफारिस गरिएको</string>
@@ -1167,7 +1503,6 @@
   <string name="ai_models_summary_none">कुनै मोडलहरू कन्फिगर गरिएका छैनन्</string>
   <string name="ai_add_provider">प्रदायक थप्नुहोस्</string>
   <string name="ai_provider_edit">सम्पादन</string>
-  <string name="ai_provider_delete_confirm">प्रदायक \"%1$s\" मेट्ने? यो प्रदायक प्रयोग गर्ने प्रम्प्टहरू पूर्वनिर्धारितमा फर्कनेछन्।</string>
   <string name="ai_provider_api_key_not_set">API कुञ्जी सेट गरिएको छैन</string>
   <string name="ai_provider_select_type">प्रदायक प्रकार चयन गर्नुहोस्</string>
   <string name="ai_provider_name">प्रदायकको नाम</string>
@@ -1187,7 +1522,6 @@
   <string name="edit_model_title">मोडल सम्पादन गर्नुहोस्</string>
   <string name="model_saved">मोडल सुरक्षित गरियो</string>
   <string name="model_deleted">मोडल मेटियो</string>
-  <string name="model_delete_confirm">मोडल \"%1$s\" मेट्ने?</string>
   <string name="model_set_default">पूर्वनिर्धारित मोडलको रूपमा सेट गर्नुहोस्</string>
   <string name="model_select_provider">प्रदायक</string>
   <string name="model_supported_badge">✓ समर्थित</string>
@@ -1227,7 +1561,6 @@
   <string name="ai_disclaimer_point8">तपाईंको डेटा तपाईंले छानेको AI प्रदायकका सर्भरहरूमा पठाइन्छ। API कुञ्जी प्रयोग गरेर, तपाईं त्यो प्रदायकको सर्तहरू र गोपनीयता नीति स्वीकार गर्नुहुन्छ। स्व-होस्ट गरिएका मोडलहरू सम्भव छन् तर बढी प्राविधिक विशेषज्ञता आवश्यक छ र व्यावसायिक मोडलहरूजस्तो राम्रा परिणामहरू नदिन सक्छन्।</string>
   <string name="ai_disclaimer_point9">AI प्रदायकहरूले API प्रयोगको लागि शुल्क लिन्छन्। AndBible मा देखाइएका लागत अनुमानहरू अनुमानित हुन्छन् — वास्तविक शुल्कको लागि सधैं आफ्नो प्रदायकको बिलिङ जाँच गर्नुहोस्।</string>
   <string name="ai_disclaimer_accept_title">AI अस्वीकरण स्वीकार गर्नुहोस्</string>
-  <string name="ai_disclaimer_accept_button">म स्वीकार गर्छु र पूर्ण जिम्मेवारी लिन्छु</string>
   <string name="prompt_permission_mode">अनुमति मोड</string>
   <string name="prompt_permission_mode_description">AI ले लेखन कार्यहरू गर्नुअघि प्रयोगकर्ता पुष्टि कहिले चाहिन्छ भनेर नियन्त्रण गर्छ। तलका प्रति-उपकरण सेटिङहरूले व्यक्तिगत उपकरणहरूलाई ओभरराइड गर्न सक्छन्।</string>
   <string name="agent_permission_mode_summary">AI लेखन कार्यहरूअघि प्रयोगकर्ता पुष्टि कहिले चाहिन्छ भनेर नियन्त्रण गर्छ</string>
@@ -1282,6 +1615,7 @@
   <string name="built_in_prompt_notice">यो अन्तर्निर्मित प्रम्प्ट हो र सम्पादन गर्न सकिँदैन। सम्पादन योग्य प्रतिलिपि बनाउन \"अनुकूलन गर्न प्रतिलिपि\" प्रयोग गर्नुहोस्।</string>
   <string name="copy_to_customize">अनुकूलन गर्न प्रतिलिपि</string>
   <string name="prompt_copied">प्रम्प्ट प्रतिलिपि गरियो</string>
+  <string name="prompt_copy_failed">प्रम्प्ट प्रतिलिपि गर्न सकिएन। यो मेटिएको हुन सक्छ।</string>
   <string name="delete_prompt_confirmation">प्रम्प्ट \"%s\" मेट्ने?</string>
   <string name="prompt_name_required">प्रम्प्टको नाम आवश्यक छ</string>
   <string name="prompt_template_required">प्रम्प्ट टेम्प्लेट आवश्यक छ</string>
@@ -1342,7 +1676,6 @@
   <string name="default_prompt_custom_desc">चयनित अनुच्छेदमा कस्टम कार्य चलाउनुहोस्</string>
   <string name="default_prompt_custom_template">चयनित बाइबल अनुच्छेदको लागि प्रयोगकर्ताको कार्य विनिर्देशन पछ्याउनुहोस्।</string>
   <string name="copy">प्रतिलिपि</string>
-  <string name="delete_prompt_confirm_message">के तपाईं यो प्रम्प्ट मेट्न निश्चित हुनुहुन्छ?</string>
   <string name="ai_hide_prompt">लुकाउनुहोस्</string>
   <string name="ai_restore_hidden_prompts">लुकेका प्रम्प्टहरू पुनर्स्थापना गर्नुहोस्</string>
   <string name="ai_prompt_hidden">प्रम्प्ट लुकाइयो</string>
@@ -1427,8 +1760,6 @@
   <string name="permission_allow_all_session">यस सत्रमा सबै उपकरणहरू अनुमति दिनुहोस्</string>
   <string name="permission_allow_always">सधैं \"%1$s\" अनुमति दिनुहोस्</string>
   <string name="permission_deny">अस्वीकार</string>
-  <string name="permission_always_allow_confirm_title">सधैं अनुमति दिने?</string>
-  <string name="permission_always_allow_confirm">के तपाईं स्थायी रूपमा \"%1$s\" अनुमति दिन निश्चित हुनुहुन्छ?</string>
   <string name="permission_always_allow_confirm_reset_hint">तपाईं AI सेटिङहरूमा यो रिसेट गर्न सक्नुहुन्छ।</string>
   <!--Agent Tool Permission Settings-->
   <string name="manage_tool_permissions_title">उपकरण अनुमतिहरू</string>
@@ -1489,6 +1820,8 @@
   <string name="tool_option_default_disabled">पूर्वनिर्धारित (असक्षम)</string>
   <string name="tool_option_default_allowed">पूर्वनिर्धारित (अनुमति दिइएको)</string>
   <string name="tool_option_default_denied">पूर्वनिर्धारित (अस्वीकार गरिएको)</string>
+  <string name="tool_description_info">उपकरणको विवरण देखाउनुहोस्</string>
+  <string name="tool_permission_mixed">मिश्रित</string>
   <!--Per-Prompt Model Override-->
   <string name="prompt_model_override">मोडल</string>
   <string name="prompt_model_default">पूर्वनिर्धारित</string>
@@ -1508,6 +1841,12 @@
   <string name="agent_log_response_received">प्रतिक्रिया प्राप्त भयो</string>
   <string name="agent_log_saved">सुरक्षित: %s</string>
   <string name="agent_log_done">सम्पन्न: %s</string>
+  <string name="agent_activity_title">AI एजेन्ट</string>
+  <string name="agent_activity_title_in">AI एजेन्ट: %s</string>
+  <string name="agent_activity_waiting">तपाईंको अनुमतिको प्रतीक्षामा</string>
+  <string name="agent_activity_waiting_for">तपाईंको अनुमतिको प्रतीक्षामा: %s</string>
+  <string name="agent_activity_failed">AI एजेन्ट विफल भयो</string>
+  <string name="agent_activity_attention_needed">AI एजेन्टलाई तपाईंको ध्यान चाहिन्छ</string>
   <string name="agent_log_cancelled">रद्द गरियो</string>
   <string name="agent_already_running">AI एजेन्ट पहिले नै चलिरहेको छ। कृपया प्रतीक्षा गर्नुहोस् वा पहिले रोक्नुहोस्।</string>
   <!--AI Agent Notifications-->
@@ -1525,18 +1864,23 @@
   <string name="my_document_new_name">कागजात %d</string>
   <string name="my_document_create_title">नयाँ कागजात बनाउनुहोस्</string>
   <string name="my_document_rename_title">कागजातको नाम बदल्नुहोस्</string>
-  <string name="my_document_delete_confirmation">कागजात \"%s\" मेट्ने?</string>
-  <string name="my_document_cannot_delete_ai_documents">AI कागजातहरूमा पृष्ठहरू हुँदासम्म मेट्न सकिँदैन। पहिले पृष्ठहरू मेट्नुहोस्।</string>
+  <string name="show_secret">देखाउनुहोस्</string>
+  <string name="hide_secret">लुकाउनुहोस्</string>
+  <string name="ai_documents_name">AI कागजातहरू</string>
+  <string name="ai_documents_description">AI द्वारा स्वचालित रूपमा उत्पन्न कागजातहरू</string>
   <string name="my_document_save_changes">परिवर्तनहरू सुरक्षित गर्ने?</string>
   <string name="my_document_no_description">कुनै विवरण छैन</string>
   <string name="my_document_edit_description">विवरण सम्पादन गर्नुहोस्</string>
   <string name="my_document_pages_title">%s - पृष्ठहरू</string>
-  <string name="my_document_pages_empty">यो कागजातमा कुनै पृष्ठहरू छैनन्।</string>
   <string name="my_document_page_rename_title">पृष्ठको नाम बदल्नुहोस्</string>
-  <string name="my_document_page_delete_confirmation">पृष्ठ \"%s\" मेट्ने?</string>
+  <string name="my_document_pages_delete_confirmation">यी पृष्ठहरू मेट्ने?</string>
+  <string name="my_documents_switch_document">कागजात बदल्नुहोस्</string>
   <string name="my_document_new_page_name">पृष्ठ %1$d</string>
   <string name="my_document_create_page_title">नयाँ पृष्ठ</string>
   <string name="my_document_content_type_label">सामग्री प्रकार</string>
+  <string name="my_document_content_type_markdown">Markdown</string>
+  <string name="my_document_content_type_html">HTML</string>
+  <string name="my_document_pages_empty">यो कागजातमा कुनै पृष्ठहरू छैनन्।</string>
   <string name="my_document_import_page">Markdown/HTML आयात गर्नुहोस्</string>
   <string name="my_document_export_page">पृष्ठ निर्यात गर्नुहोस्</string>
   <string name="my_document_imported_page_name">आयात गरिएको</string>
@@ -1596,7 +1940,6 @@
   <string name="cloud_doc_show_removed">हटाइएका कागजातहरू देखाउनुहोस्</string>
   <string name="cloud_doc_status_removed">बादलबाट हटाइयो</string>
   <string name="cloud_doc_status_still_installed">यहाँ अझै स्थापित</string>
-  <string name="cloud_doc_purge_confirm">बादल इतिहासबाट \"%1$s\" स्थायी रूपमा हटाउने हो? यदि यो अर्को यन्त्रमा अझै स्थापित छ भने, त्यो यन्त्रले आफ्नो अर्को सिंकमा यसलाई फेरि बादलमा अपलोड गर्न सक्छ।</string>
   <string name="cloud_doc_action_download">डाउनलोड</string>
   <string name="cloud_doc_action_push">बादलमा पठाउनुहोस्</string>
   <string name="cloud_doc_action_remove_cloud">बादलबाट हटाउनुहोस्</string>
@@ -1607,8 +1950,6 @@
   <string name="cloud_doc_action_dont_sync">क्लाउडमा समन्वय नगर्नुहोस्</string>
   <string name="cloud_doc_action_allow_sync">क्लाउडमा समन्वय गर्नुहोस्</string>
   <string name="cloud_doc_action_purge">बादल इतिहासबाट हटाउनुहोस्</string>
-  <string name="cloud_doc_remove_all_confirm">%1$s लाई बादलबाट र यो सहित तपाईंका सबै यन्त्रहरूबाट हटाउने हो?</string>
-  <string name="cloud_doc_remove_cloud_confirm">%1$s लाई बादलबाट हटाउने हो? यस यन्त्रको प्रतिलिपि राखिन्छ; कागजात सिंक सक्रिय भएका यन्त्रहरूले पनि यसलाई हटाउनेछन्।</string>
   <string name="cloud_doc_sync_now">अहिले सिंक गर्नुहोस्</string>
   <string name="cloud_doc_rescan">बादलबाट पुनः स्क्यान गर्नुहोस्</string>
   <string name="cloud_doc_sync_now_download">नयाँ र अद्यावधिक कागजातहरू डाउनलोड गर्नुहोस्</string>
@@ -1620,6 +1961,14 @@
   <string name="cloud_doc_summary_download">%1$d डाउनलोड</string>
   <string name="cloud_doc_summary_download_size">%1$d डाउनलोड (%2$s)</string>
   <string name="cloud_doc_wifi_waiting">स्वचालित डाउनलोडहरू Wi-Fi मा सुरु हुनेछन्।</string>
+    <plurals name="cloud_doc_sync_now_count">
+        <item quantity="one">%1$d कागजात</item>
+        <item quantity="other">%1$d कागजातहरू</item>
+    </plurals>
+    <plurals name="cloud_doc_sync_now_count_size">
+        <item quantity="one">%1$d कागजात (%2$s)</item>
+        <item quantity="other">%1$d कागजातहरू (%2$s)</item>
+    </plurals>
   <string name="cloud_doc_sync_now_count_none">स्थानान्तरण गर्न केही छैन</string>
   <string name="cloud_doc_selected_count">%1$d चयन गरियो</string>
   <string name="cloud_doc_bulk_skipped">%1$d लागू नहुने छोडियो</string>
@@ -1630,4 +1979,418 @@
   <string name="document_sync_started">कागजात सिंक सुरु भयो</string>
   <string name="document_sync_enable_dialog_title">कागजातहरू सिंक गर्न सुरु गर्ने हो?</string>
   <string name="document_sync_enable_dialog_nothing">अहिलेसम्म स्थानान्तरण गर्न कुनै कागजात छैन। नयाँ स्थापित कागजातहरू स्वतः सिंक हुनेछन्।</string>
+  <string name="help_document_sync_text">कागजात सिङ्कले तपाईंका स्थापित बाइबल, टिप्पणी र अन्य कागजातहरू क्लाउडमा प्रतिलिपि गर्छ र तपाईंका यन्त्रहरूमा तिनलाई सिङ्कमा राख्छ। क्लाउडमा के भण्डारण गरिएको छ हेर्न, एकएक कागजात डाउनलोड वा अपलोड गर्न, कागजातहरू हटाउन, र यो यन्त्रमा के सिङ्क हुने भन्ने नियन्त्रण गर्न यो दृश्य प्रयोग गर्नुहोस्।</string>
+  <string name="background_image_title">पृष्ठभूमि तस्बिर</string>
+  <string name="background_image_none">पृष्ठभूमि छैन</string>
+  <string name="background_image_import">ग्यालरीबाट आयात गर्नुहोस्…</string>
+  <string name="background_image_empty">अहिलेसम्म कुनै तस्बिर आयात गरिएको छैन। थप्न \"ग्यालरीबाट आयात गर्नुहोस्…\" थिच्नुहोस्।</string>
+  <string name="background_image_importing">आयात गरिँदै…</string>
+  <string name="background_image_day">पृष्ठभूमि तस्बिर (दिन)</string>
+  <string name="background_image_night">पृष्ठभूमि तस्बिर (रात)</string>
+  <string name="background_image_opacity_day">पृष्ठभूमि तस्बिरको अपारदर्शिता (दिन)</string>
+  <string name="background_image_opacity_night">पृष्ठभूमि तस्बिरको अपारदर्शिता (रात)</string>
+  <string name="background_image_change">परिवर्तन गर्नुहोस्</string>
+  <string name="color_picker_title">रंग छान्नुहोस्</string>
+  <string name="color_picker_presets">पूर्वनिर्धारित</string>
+  <string name="color_picker_custom">अनुकूल</string>
+  <string name="bookmark_expand_row">पूरा पाठ देखाउनुहोस्</string>
+  <string name="bookmark_collapse_row">कम देखाउनुहोस्</string>
+  <string name="bookmark_label_filter">लेबलबाट फिल्टर गर्नुहोस्</string>
+  <string name="document_quick_all_documents">सबै कागजातहरू…</string>
+  <string name="document_quick_tab_recent">हालका</string>
+  <string name="document_quick_tab_for_verse">यो श्लोक</string>
+  <string name="document_quick_tab_last_filter">अन्तिम फिल्टर</string>
+  <string name="document_quick_tab_all">सबै</string>
+  <!--Round 17e: document list filter/sort/group sheet-->
+  <string name="doc_arrange_title">फिल्टर र क्रमबद्ध</string>
+  <string name="doc_arrange_repository">भण्डार</string>
+  <string name="doc_arrange_all_repositories">सबै भण्डारहरू</string>
+  <string name="doc_arrange_sort">क्रमबद्ध गर्ने तरिका</string>
+  <string name="doc_arrange_group_by">समूहीकरण</string>
+  <string name="doc_arrange_remember">यी सेटिङहरू सम्झनुहोस्</string>
+  <string name="doc_arrange_reset">पूर्वनिर्धारितमा रिसेट गर्नुहोस्</string>
+  <string name="doc_arrange_more_filters">थप फिल्टरहरू</string>
+  <string name="doc_arrange_reorder">क्रम मिलाउनुहोस्</string>
+  <string name="doc_sort_ascending">आरोही</string>
+  <string name="doc_sort_descending">अवरोही</string>
+  <string name="doc_sort_status">अवस्था</string>
+  <string name="doc_sort_recommended">सिफारिस गरिएका पहिले</string>
+  <string name="doc_sort_name">नाम</string>
+  <string name="doc_sort_size">आकार</string>
+  <string name="doc_group_none">समूहीकरण छैन</string>
+  <!--Round 17e-1: per-value labels for a STATUS-grouped list's headers (documentGroupHeaderLabel
+         in DocumentSelectionScreen.kt), one per DocRow.sortStatusRank value. Distinct from the
+         "doc_sort_status" dimension name ("Status") used in the sort-order sheet.-->
+  <string name="doc_group_status_downloading">डाउनलोड हुँदै</string>
+  <string name="doc_group_status_update_available">अद्यावधिक उपलब्ध छ</string>
+  <string name="doc_group_status_installed">स्थापित</string>
+  <string name="doc_group_status_not_installed">स्थापित छैन</string>
+  <string name="prompt_filter_title">प्रम्प्टहरू फिल्टर गर्नुहोस्</string>
+  <string name="prompt_filter_type">प्रकार</string>
+  <string name="prompt_type_addon">एड-अन</string>
+  <string name="prompt_type_user">अनुकूल</string>
+  <string name="prompt_filter_clear">फिल्टरहरू हटाउनुहोस्</string>
+  <string name="prompt_favorite_add">मनपर्नेमा थप्नुहोस्</string>
+  <string name="prompt_favorite_remove">मनपर्नेबाट हटाउनुहोस्</string>
+  <string name="window_unmaximise">सबै विन्डोहरू पुनर्स्थापना गर्नुहोस्</string>
+  <string name="window_menu_button">विन्डो मेनु</string>
+  <string name="paste_from_clipboard">टाँस्नुहोस्</string>
+  <!--R3 (accessibility audit)-->
+  <string name="sheet_drag_handle">तान्ने ह्यान्डल</string>
+  <!--I3b legacy migration-->
+  <string name="legacy_migration_progress">तपाईंको डेटा अद्यावधिक गरिँदै…</string>
+  <string name="legacy_migration_progress_neutral">अद्यावधिक गरिँदै…</string>
+  <string name="legacy_migration_failed_title">तपाईंको डेटा अद्यावधिक गर्न सकिएन</string>
+  <string name="legacy_migration_failed_message">एपको अघिल्लो संस्करणको तपाईंको डेटा यो यन्त्रमा सुरक्षित र अपरिवर्तित छ। अब के गर्ने छान्नुहोस्।</string>
+  <string name="legacy_migration_failed_keychain">अघिल्लो संस्करणका सुरक्षित गरिएका पासवर्डहरू पढ्न सकिएन। आफ्नो यन्त्र अनलक गर्नुहोस्, त्यसपछि एप बन्द गरेर फेरि खोल्नुहोस्।</string>
+  <string name="legacy_migration_rollback_pending">अद्यावधिक अवरुद्ध भयो र पूर्ण रूपमा फिर्ता गरिएको छैन। यसलाई फिर्ता गर्ने काम सक्न एप बन्द गरेर फेरि खोल्नुहोस्।</string>
+  <string name="legacy_migration_save_old_data">पुरानो डेटा सुरक्षित गर्नुहोस्</string>
+  <string name="legacy_migration_send_report">त्रुटि प्रतिवेदन पठाउनुहोस्</string>
+  <string name="legacy_migration_try_again">फेरि प्रयास गर्नुहोस्</string>
+  <string name="legacy_migration_try_again_hint">फेरि प्रयास गर्न एप बन्द गरेर फेरि खोल्नुहोस्।</string>
+  <string name="legacy_migration_restore_backup">ब्याकअप पुनर्स्थापना गर्नुहोस्</string>
+  <string name="legacy_migration_start_fresh">पुरानो डेटा बिना सुरु गर्नुहोस्</string>
+  <string name="legacy_migration_start_fresh_confirm">तपाईंको पुरानो डेटा यो यन्त्रमै रहन्छ। तपाईं यसलाई पछि सेटिङहरूमा आयात गर्न सक्नुहुन्छ।</string>
+  <string name="legacy_import_title">एपको अघिल्लो संस्करणको डेटा आयात गर्नुहोस्</string>
+  <string name="legacy_import_summary">हालको डेटालाई एपको अघिल्लो संस्करणको डेटाले बदल्नुहोस्</string>
+  <string name="legacy_import_confirm">यसले तपाईंका हालका कार्यक्षेत्रहरू, बुकमार्कहरू र अन्य डेटालाई एपको अघिल्लो संस्करणको डेटाले बदल्छ। तपाईंको हालको डेटाको प्रतिलिपि यो यन्त्रमा राखिन्छ।</string>
+  <string name="legacy_import_reopen">आफ्नो डेटा आयात गर्न एप बन्द गरेर फेरि खोल्नुहोस्।</string>
+  <string name="legacy_notice_icloud">सिङ्कले अब iCloud Drive प्रयोग गर्छ। सेटिङहरू → सिङ्कमा गएर यसलाई फेरि सक्रिय गर्नुहोस्। यो यन्त्रले आफूसँग भएको डेटा राख्छ; अन्य यन्त्रहरूका परिवर्तनहरू सिङ्क फेरि सेटअप भएपछि आउनेछन्। पुरानो iCloud डेटा खाली गर्न: सेटिङहरू → तपाईंको नाम → iCloud → भण्डारण व्यवस्थापन → AndBible।</string>
+  <string name="legacy_notice_nextcloud">तपाईंको Nextcloud जडान सारिएको छ, तर सिङ्क बन्द छ। सेटिङहरू → सिङ्कमा यसलाई सक्रिय गर्नुहोस् र क्लाउडबाट ल्याउने वा नयाँ बनाउने छान्नुहोस्।</string>
+  <string name="legacy_notice_nextcloud_unsent">यो यन्त्रका केही परिवर्तनहरू अझै Nextcloud मा पठाइएका थिएनन्। ती पठाइएनन् र केवल यही यन्त्रमा रहन्छन्।</string>
+    <plurals name="legacy_notice_bookmarks_skipped">
+        <item quantity="one">%1$d बुकमार्क भरपर्दो रूपमा राख्न सकिएन र आयात गरिएन। यो यो उपकरणमा तपाईंको पुरानो डेटासँगै राखिएको छ।</item>
+        <item quantity="other">%1$d बुकमार्कहरू भरपर्दो रूपमा राख्न सकिएन र आयात गरिएन। तिनीहरू यो उपकरणमा तपाईंको पुरानो डेटासँगै राखिएका छन्।</item>
+    </plurals>
+  <!--H2: platform-neutral iOS recommendation.-->
+  <string name="tell_friend_message2_device">यो शक्तिशाली तर प्रयोग गर्न सजिलो, अफलाइन बाइबल अध्ययन एप हो।</string>
+  <string name="webdav_untrusted_certificate_message_device">%1$s को प्रमाणपत्रलाई यो यन्त्रले विश्वास गर्दैन। तपाईंले चिन्नुभएमा मात्र, जस्तै यो सर्भर तपाईं आफैंले सेटअप गरेको हो भने, विश्वास गर्नुहोस्।\n\nविषय: %2$s\nजारीकर्ता: %3$s\nमान्य: %4$s – %5$s\nSHA-256: %6$s</string>
+  <!--I2c-B-->
+  <string name="custom_repository_https_required">अनुकूल भण्डारहरूले सुरक्षित https:// ठेगाना प्रयोग गर्नुपर्छ।</string>
+  <string name="custom_repository_https_required_refresh">%1$s ले http:// ठेगाना प्रयोग गर्छ। https:// भण्डारहरू मात्र प्रयोग गर्न सकिन्छ।</string>
+  <string name="document_sync_activity_title">कागजात सिङ्क्रोनाइजेसन</string>
+  <string name="document_sync_enabled">कागजात सिङ्क्रोनाइजेसन सक्रिय छ</string>
+  <string name="document_sync_disabled">कागजात सिङ्क्रोनाइजेसन असक्रिय छ</string>
+  <string name="document_sync_no_transfer">कुनै कागजात स्थानान्तरण चलिरहेको छैन</string>
+  <string name="document_sync_settings_summary">%1$s; %2$s</string>
+  <string name="document_sync_transfer_running">कागजात स्थानान्तरण चलिरहेको छ</string>
+  <string name="document_sync_counts">%1$d / %2$d कार्यहरू</string>
+  <string name="document_sync_idle">कागजात सिङ्क निष्क्रिय: %1$s</string>
+  <string name="document_sync_running">कागजात सिङ्क्रोनाइजेसन चलिरहेको छ: %1$s</string>
+  <string name="document_sync_finished">कागजात सिङ्क पङ्क्ति सकियो: %1$s</string>
+  <string name="document_sync_failed">कागजात सिङ्क पङ्क्ति असफल भयो: %1$s</string>
+  <string name="document_sync_incomplete">कागजात सिङ्क अपूर्ण: %1$s। AndBible खोल्नुहोस् र फेरि सिङ्क चलाउनुहोस्।</string>
+  <string name="document_sync_cancelled">कागजात सिङ्क रद्द गरियो: %1$s</string>
+  <string name="document_sync_interrupted">कागजात सिङ्क अवरुद्ध भयो: %1$s। AndBible खोल्नुहोस् र फेरि सिङ्क चलाउनुहोस्।</string>
+  <string name="document_sync_operation_push">अपलोड गर्दै</string>
+  <string name="document_sync_operation_download">डाउनलोड गर्दै</string>
+  <string name="document_sync_operation_remove">हटाउँदै</string>
+  <string name="document_sync_operation_purge">पूर्ण रूपमा मेटाउँदै</string>
+  <string name="document_sync_operation_uninstall">अनइन्स्टल गर्दै</string>
+  <string name="document_sync_operation_label">%1$s %2$s</string>
+  <string name="document_sync_running_detail">%1$s — %2$s</string>
+  <string name="document_sync_running_bytes">%1$s — %2$s: %3$d बाइट प्राप्त भयो</string>
+  <string name="document_sync_running_bytes_total">%1$s — %2$s: %3$d / %4$d बाइट प्राप्त भयो</string>
+  <string name="document_sync_finishing">%1$s — %2$s: कार्य सकिँदै छ</string>
+  <string name="release_notice_kicker">AndBible %s</string>
+  <string name="release_notice_headline_start">तपाईंको बाइबल,</string>
+  <string name="release_notice_headline_accent">अब हरेक उपकरणमा</string>
+  <string name="release_notice_platform_iphone_ipad">iPhone &amp; iPad</string>
+  <string name="release_notice_video_title">%s मा के नयाँ छ हेर्नुहोस्</string>
+  <string name="release_notice_video_subtitle">YouTube मा भिडियो भ्रमण</string>
+  <string name="release_notice_computer_title">आफ्नो कम्प्युटरमा AndBible डाउनलोड गर्नुहोस्</string>
+  <string name="release_notice_computer_subtitle">Windows, Mac र Linux</string>
+  <string name="release_notice_share_title">साथीसँग AndBible बाँड्नुहोस्</string>
+  <string name="release_notice_share_subtitle">लिङ्क वा QR कोड · मेनुमा पनि</string>
+  <string name="release_notice_sponsor">विकासलाई प्रायोजन गर्नुहोस्</string>
+  <string name="release_notice_website">andbible.org मा जानुहोस्</string>
+  <string name="release_notice_free_no_ads">AndBible निःशुल्क छ र यसमा विज्ञापन छैन</string>
+  <string name="release_notice_dont_show_again">फेरि नदेखाउनुहोस्</string>
+  <string name="release_notice_platform_install">स्थापना निर्देशनहरू खोल्नुहोस्</string>
+  <string name="recommend_intro">म तपाईंलाई AndBible सिफारिस गर्न चाहन्छु।</string>
+  <string name="recommend_body">यो फोन, ट्याब्लेट र कम्प्युटरहरूका लागि निःशुल्क, विज्ञापनरहित बाइबल अध्ययन एप हो।</string>
+  <string name="recommend_get_it">यहाँबाट डाउनलोड गर्नुहोस्: %s</string>
+  <string name="recommend_share_link">लिङ्क बाँड्नुहोस्</string>
+  <string name="recommend_qr_caption">आफ्नो फोन, ट्याब्लेट वा कम्प्युटरका लागि AndBible डाउनलोड गर्न स्क्यान गर्नुहोस्।</string>
+  <string name="desktop_activation_failed">AndBible पहिले नै चलिरहेको छ, तर यसको विन्डोले प्रतिक्रिया दिएन। चलिरहेको प्रतिलिपिमा जानुहोस् र फेरि प्रयास गर्नुहोस्। आएका कुनै फाइलहरू पुग्यो भनी पुष्टि भएन।</string>
+  <!--dialog copy: B3a-->
+  <string name="ai_cannot_be_undone_detail">यो पूर्ववत् गर्न सकिँदैन।</string>
+  <string name="ai_raw_log_delete_lead">यो लग मेट्ने?</string>
+  <string name="ai_provider_delete_lead">प्रदायक “%1$s” मेट्ने?</string>
+  <string name="ai_provider_delete_detail">यसलाई प्रयोग गर्ने प्रम्प्टहरू पूर्वनिर्धारित प्रदायकमा फर्कन्छन्।</string>
+  <string name="ai_model_delete_lead">मोडल “%1$s” मेट्ने?</string>
+  <string name="ai_prompt_delete_named_lead">प्रम्प्ट “%1$s” मेट्ने?</string>
+  <string name="ai_prompt_delete_lead">यो प्रम्प्ट मेट्ने?</string>
+  <string name="ai_reset_usage_detail">टोकन र लागतको जोड शून्यमा फर्कन्छ। यो पूर्ववत् गर्न सकिँदैन।</string>
+  <string name="ai_reset_usage_button">रिसेट</string>
+  <string name="ai_disclaimer_accept">म स्वीकार गर्छु</string>
+  <string name="llm_continue_iterations_lead">थप %1$d पुनरावृत्तिसम्म जारी राख्ने?</string>
+  <string name="llm_continue_iterations_detail">ai एजेन्ट सकिनुअघि नै %1$d पुनरावृत्तिको सीमामा पुग्यो।</string>
+  <string name="llm_continue_button">जारी राख्नुहोस्</string>
+  <string name="permission_always_allow_lead">“%1$s” लाई सधैं अनुमति दिने?</string>
+  <string name="permission_always_allow_button">सधैं अनुमति दिनुहोस्</string>
+  <string name="ai_bug_report_send_lead">ai बग रिपोर्ट पठाउने?</string>
+  <string name="ai_bug_report_send_button">पठाउनुहोस्</string>
+  <!--end dialog copy: B3a-->
+  <!--BEGIN generated by sitegen.app_toc, do not edit-->
+  <string name="user_guide_section_getting_started">सुरुवात</string>
+  <string name="user_guide_section_reading_workspace">पठन र कार्यक्षेत्र</string>
+  <string name="user_guide_section_bookmarks_notes">बुकमार्क र टिप्पणीहरू</string>
+  <string name="user_guide_section_study_tools">अध्ययन उपकरणहरू</string>
+  <string name="user_guide_section_bible_documents">बाइबल कागजातहरू</string>
+  <string name="user_guide_section_sharing_backup_sync">साझेदारी, ब्याकअप र सिङ्क</string>
+  <string name="user_guide_section_desktop_platforms">डेस्कटप र प्लेटफर्महरू</string>
+  <string name="user_guide_section_customisation_advanced">अनुकूलन र उन्नत विकल्पहरू</string>
+  <string name="user_guide_section_help_reference">सहायता र सन्दर्भ</string>
+  <string name="user_guide_page_getting_started">स्थापना र पहिलो सुरुवात</string>
+  <string name="user_guide_page_navigation">एप भित्र बाटो खोज्ने</string>
+  <string name="user_guide_page_verse_action_dialog">पदको मेनु</string>
+  <string name="user_guide_page_windows">विन्डोहरू</string>
+  <string name="user_guide_page_workspaces">कार्यक्षेत्रहरू</string>
+  <string name="user_guide_page_look_and_feel">स्वरूप र सेटिङहरू</string>
+  <string name="user_guide_page_speak">बोल्नुहोस्: बाइबल सुन्नुहोस्</string>
+  <string name="user_guide_page_bookmarks">बुकमार्कहरू</string>
+  <string name="user_guide_page_labels">लेबल र हाइलाइटहरू</string>
+  <string name="user_guide_page_notes">टिप्पणीहरू</string>
+  <string name="user_guide_page_study_pads">अध्ययन प्याडहरू</string>
+  <string name="user_guide_page_search">खोज्नुहोस्</string>
+  <string name="user_guide_page_reading_plans">पठन योजनाहरू</string>
+  <string name="user_guide_page_reading_progress">पठन प्रगति</string>
+  <string name="user_guide_page_memorize">कण्ठस्थ गर्नुहोस्</string>
+  <string name="user_guide_page_ai">AI बाइबल अध्ययन सहायक</string>
+  <string name="user_guide_page_usage">अध्ययन कार्यप्रवाहहरू</string>
+  <string name="user_guide_page_documents">कागजात पुस्तकालय</string>
+  <string name="user_guide_page_my_documents">मेरा कागजातहरू र EPUB पुस्तकहरू</string>
+  <string name="user_guide_page_custom_repositories">अनुकूल भण्डारहरू</string>
+  <string name="user_guide_page_share">साझा गर्ने</string>
+  <string name="user_guide_page_bible_links">बाइबल लिङ्कहरू</string>
+  <string name="user_guide_page_backup_restore">ब्याकअप र पुनर्स्थापना</string>
+  <string name="user_guide_page_cloud_sync">क्लाउड सिङ्क</string>
+  <string name="user_guide_page_document_sync">कागजात सिङ्क</string>
+  <string name="user_guide_page_desktop">Windows र Linux मा AndBible</string>
+  <string name="user_guide_page_platform_differences">प्लेटफर्मका भिन्नताहरू</string>
+  <string name="user_guide_page_discrete_build">गोप्य संस्करण</string>
+  <string name="user_guide_page_customisation">अनुकूलन</string>
+  <string name="user_guide_page_customisation_custom_css">अनुकूल CSS</string>
+  <string name="user_guide_page_customisation_module_creation">मोड्युल सिर्जना</string>
+  <string name="user_guide_page_faq">बारम्बार सोधिने प्रश्नहरू</string>
+  <string name="user_guide_page_support">सहायता</string>
+  <string name="user_guide_page_contribute">योगदान दिनुहोस्</string>
+  <string name="tutorial_title_whats_new_6_0">AndBible 6.0 मा नयाँ के छ</string>
+  <string name="tutorial_title_01_getting_started">सुरुवात: स्थापना र तपाईँका पहिलो बाइबलहरू</string>
+  <string name="tutorial_title_02_finding_your_way">बाटो पहिल्याउने</string>
+  <string name="tutorial_title_03_verse_menu">श्लोक मेनु</string>
+  <string name="tutorial_title_04_strongs_dictionaries_crossrefs">Strong का सङ्ख्या, शब्दकोश र अन्तरसन्दर्भहरू</string>
+  <string name="tutorial_title_05_windows_1_open_and_arrange">विन्डोहरू, भाग १: खोल्ने र मिलाउने</string>
+  <string name="tutorial_title_06_windows_2_pin_sync_links">विन्डोहरू, भाग २: पिन, सिङ्क र लिङ्कहरू</string>
+  <string name="tutorial_title_07_workspaces">कार्यक्षेत्रहरू</string>
+  <string name="tutorial_title_08_bookmarks">बुकमार्कहरू</string>
+  <string name="tutorial_title_09_labels_and_highlights">लेबलहरू र हाइलाइटहरू</string>
+  <string name="tutorial_title_10_notes">टिप्पणीहरू</string>
+  <string name="tutorial_title_11_study_pads">अध्ययन प्याडहरू</string>
+  <string name="tutorial_title_12_search_1_basics">खोज, भाग १: आधारभूत कुराहरू</string>
+  <string name="tutorial_title_13_search_2_advanced">खोज, भाग २: वाक्यांश, वाइल्डकार्ड र AND/OR</string>
+  <string name="tutorial_title_14_speak">वाचन: बाइबल सुन्नुहोस्</string>
+  <string name="tutorial_title_15_reading_plans_and_progress">पठन योजनाहरू र पठन प्रगति</string>
+  <string name="tutorial_title_16_backup_and_restore">ब्याकअप र पुनर्स्थापना</string>
+  <string name="tutorial_title_17_sync_1_google_drive">सिङ्क, भाग १: Google Drive</string>
+  <string name="tutorial_title_18_sync_2_more_backends_and_documents">सिङ्क, भाग २: Nextcloud, WebDAV र कागजातहरू</string>
+  <string name="tutorial_title_19_appearance_1_night_mode_fonts_colours">रूप, भाग १: रात्रि मोड, फन्ट र रङहरू</string>
+  <string name="tutorial_title_20_appearance_2_global_workspace_window">रूप, भाग २: विश्वव्यापी, कार्यक्षेत्र र विन्डो सेटिङहरू</string>
+  <string name="tutorial_title_21_document_library">कागजात पुस्तकालय</string>
+  <string name="tutorial_title_22_load_files_and_custom_repositories">फाइलहरू र अनुकूल भण्डारहरू</string>
+  <string name="tutorial_title_23_my_documents_and_epub">मेरा कागजातहरू र EPUB पुस्तकहरू</string>
+  <string name="tutorial_title_24_sharing_and_bible_links">श्लोकहरू, अध्ययन प्याडहरू र बाइबल लिङ्क साझा गर्ने</string>
+  <string name="tutorial_title_25_memorize">कण्ठस्थ: श्लोकहरू कण्ठ गर्नुहोस्</string>
+  <string name="tutorial_title_26_desktop">डेस्कटपमा AndBible</string>
+  <string name="tutorial_title_27_study_workflows_1_topical_and_sermon">अध्ययन विधिहरू, भाग १: विषयगत अध्ययन र प्रवचन टिप्पणीहरू</string>
+  <string name="tutorial_title_28_study_workflows_2_word_study_and_devotions">अध्ययन विधिहरू, भाग २: शब्द अध्ययन र भक्तिचिन्तन</string>
+  <string name="tutorial_title_29_ai_1_getting_started">AI सहायक, भाग १: सुरुवात</string>
+  <string name="tutorial_title_30_ai_2_prompts">AI सहायक, भाग २: प्रम्प्ट चलाउने</string>
+  <string name="tutorial_title_31_ai_3_tools_data_permissions">AI सहायक, भाग ३: उपकरणहरू, तपाईँका डाटा र अनुमतिहरू</string>
+  <string name="tutorial_title_32_ai_4_custom_prompts_costs_sync">AI सहायक, भाग ४: आफ्ना प्रम्प्ट, लागत र सिङ्क</string>
+  <!--END generated by sitegen.app_toc, do not edit-->
+  <!--dialog copy: B2a-->
+  <string name="dialog_discard_changes_lead">परिवर्तनहरू त्याग्ने?</string>
+  <string name="dialog_keep_editing">सम्पादन जारी राख्नुहोस्</string>
+  <string name="dialog_label_delete_lead">लेबल “%1$s” मेट्ने?</string>
+  <string name="dialog_label_delete_detail">यसका अध्ययन प्याड टिप्पणीहरू पनि मेटिन्छन्। यो पूर्ववत् गर्न सकिँदैन।</string>
+    <plurals name="dialog_label_delete_orphans_detail">
+        <item quantity="one">%1$d बुकमार्कमा अर्को लेबल छैन।</item>
+        <item quantity="other">%1$d बुकमार्कहरूमा अर्को लेबल छैन।</item>
+    </plurals>
+    <plurals name="dialog_label_delete_both">
+        <item quantity="one">लेबल र %1$d बुकमार्क मेट्नुहोस्</item>
+        <item quantity="other">लेबल र %1$d बुकमार्कहरू मेट्नुहोस्</item>
+    </plurals>
+  <string name="dialog_label_delete_both_consequence">बुकमार्कहरू र तिनका टिप्पणीहरू मेटिन्छन्।</string>
+  <string name="dialog_label_delete_only_consequence">बुकमार्कहरू लेबल बिना रहन्छन्।</string>
+    <plurals name="dialog_bookmarks_remove_lead">
+        <item quantity="one">यो बुकमार्क हटाउने?</item>
+        <item quantity="other">%1$d बुकमार्कहरू हटाउने?</item>
+    </plurals>
+    <plurals name="dialog_bookmarks_remove_detail">
+        <item quantity="one">यसको टिप्पणी पनि हटाइन्छ।</item>
+        <item quantity="other">तिनीहरूका टिप्पणीहरू पनि हटाइन्छन्।</item>
+    </plurals>
+  <string name="dialog_labels_reset_workspace_lead">यो कार्यक्षेत्रबाट सबै स्वतः तोक्ने लेबलहरू हटाउने?</string>
+  <string name="dialog_labels_reset_hidden_lead">सबै लुकाइएका लेबलहरू फेरि देखाउने?</string>
+  <string name="dialog_labels_reset_shown_detail">सूचीबाट लुकाएका लेबलहरू फेरि देखाइन्छन्।</string>
+  <!--end dialog copy: B2a-->
+  <!--dialog copy: B3c-->
+  <string name="install_document_question">“%s” स्थापना गर्ने?</string>
+  <string name="install_action">स्थापना गर्नुहोस्</string>
+  <string name="install_from_file_question">फाइलबाट कागजातहरू स्थापना गर्ने?</string>
+  <string name="overwrite_files_detail">यी फाइलहरू पहिले नै अवस्थित छन्:%s</string>
+  <string name="import_studypads_question">यी अध्ययन प्याडहरू आयात गर्ने?</string>
+  <string name="import_action">आयात</string>
+  <string name="restore_backup_question">यो ब्याकअपका कागजातहरू पुनर्स्थापना गर्ने?</string>
+  <string name="restore_backup_detail">यो फाइल AndBible कागजातहरूको ब्याकअप हो।</string>
+  <string name="update_document_question">यो कागजात अद्यावधिक गर्ने?</string>
+  <string name="update_action">अद्यावधिक गर्नुहोस्</string>
+  <string name="download_documents_question">कागजातहरू डाउनलोड गर्ने?</string>
+  <string name="download_persecution_warning">यदि तपाईं सताइएको देशमा बस्नुहुन्छ भने, इन्टरनेटबाट क्रिश्चियन सामग्री डाउनलोड गर्दा सावधान हुनुपर्ने हुन सक्छ। बरु, कागजात zip फाइलहरू अझ सुरक्षित तरिकाले प्राप्त गरी “%1$s” मार्फत स्थापना गर्न सक्नुहुन्छ। कागजात सर्भरहरूबाट हुने सबै डाउनलोडहरू एन्क्रिप्ट गरिएका छन् (HTTPS)।</string>
+  <string name="download_action">डाउनलोड गर्नुहोस्</string>
+  <string name="download_dont_ask_again">डाउनलोड गर्नुहोस्, फेरि नसोध्नुहोस्</string>
+  <string name="download_dont_ask_again_consequence">भविष्यमा डाउनलोडहरू यो प्रश्न बिना सुरु हुन्छन्।</string>
+  <string name="passphrase_did_not_work">पासफ्रेजले काम गरेन।</string>
+  <string name="try_again">फेरि प्रयास गर्नुहोस्</string>
+  <string name="interrupted_downloads_lead">यी कागजातहरू फेरि डाउनलोड गर्ने?</string>
+  <string name="interrupted_downloads_detail">तिनीहरूको डाउनलोड अवरुद्ध भयो, त्यसैले स्थापना भएन।</string>
+  <string name="external_link_open_question">यो लिङ्क आफ्नो ब्राउजरमा खोल्ने?</string>
+  <string name="open_action">खोल्नुहोस्</string>
+  <string name="notification_permission_question">सूचनाहरूलाई अनुमति दिने?</string>
+  <string name="notification_permission_detail">सूचनाहरूले डाउनलोड स्थिति, प्रशोधन र बोल्ने स्थिति देखाउँछन्।</string>
+  <string name="allow_action">अनुमति दिनुहोस्</string>
+  <string name="rate_question">अनुप्रयोगलाई मूल्याङ्कन र समीक्षा गर्ने?</string>
+  <string name="bug_report_email_question">बग रिपोर्ट इमेलबाट पठाउने?</string>
+  <string name="continue_action">जारी राख्नुहोस्</string>
+  <string name="delete_search_index_question">“%s” को खोज सूचकाङ्क मेट्ने?</string>
+  <string name="remove_custom_repository_question">कस्टम भण्डार “%s” हटाउने?</string>
+  <string name="download_document_question">“%s” डाउनलोड गर्ने?</string>
+  <string name="choose_file_action">फाइल छनोट गर्नुहोस्</string>
+  <string name="old_webview_question">पुरानो WebView सँग अनुप्रयोग प्रयोग गर्ने?</string>
+  <string name="incomplete_translation_question">आंशिक अनुवादसँग जारी राख्ने?</string>
+  <string name="rate_action">मूल्याङ्कन गर्नुहोस्</string>
+  <!--end dialog copy: B3c-->
+  <!--dialog copy: B2b-->
+  <string name="my_document_delete_lead">कागजात “%s” मेट्ने?</string>
+  <string name="my_document_page_delete_lead">पृष्ठ “%s” मेट्ने?</string>
+  <string name="my_document_cannot_delete_ai_lead">पृष्ठहरू भएसम्म ai कागजातहरू मेट्न सकिँदैन।</string>
+  <string name="my_document_cannot_delete_ai_detail">पहिले पृष्ठहरू मेट्नुहोस्।</string>
+  <string name="reading_progress_new_cycle_lead">नयाँ पठन चक्र सुरु गर्ने?</string>
+  <string name="reading_progress_new_cycle_detail">तपाईंको प्रगति सुरुदेखि ट्र्याक गरिन्छ। तपाईंको अघिल्लो चक्रको डेटा राखिन्छ।</string>
+  <string name="reading_progress_new_cycle_start">सुरु गर्नुहोस्</string>
+  <string name="reset_plan_lead">यो योजना रिसेट गर्ने?</string>
+  <string name="reset_plan_detail">यस योजनामा तपाईंको सुरु मिति र प्रगति मेटिन्छ।</string>
+  <string name="set_current_day_lead">%1$s लाई हालको दिन बनाउने?</string>
+  <string name="set_current_day_detail">अघिल्ला सबै दिनहरू पढिसकेको भनेर चिन्ह लगाइन्छ।</string>
+  <string name="plan_duplicate_user_plan_lead">एउटा पठन योजना फाइलको नाम अन्तर्निर्मित योजनाको जस्तै छ।</string>
+  <string name="plan_duplicate_user_plan_detail">योजना फाइल सूचीबद्ध गर्न सकिँदैन। jsword/readingplan फोल्डरमा फाइलको नाम यसको .properties एक्सटेन्सन राखेर बदल्नुहोस्।</string>
+  <string name="background_image_delete_lead">यो पृष्ठभूमि छवि मेट्ने?</string>
+  <string name="background_image_delete_detail">यसलाई अझै प्रयोग गर्ने कार्यक्षेत्रहरू छवि बिनामा फर्कन्छन्।</string>
+  <string name="reset_values_lead">यी सबै मानहरू रिसेट गर्ने?</string>
+  <string name="revert_setting_lead">यो सेटिङलाई विरासतमा पाएको मानमा फर्काउने?</string>
+  <string name="revert_setting_confirm">फर्काउनुहोस्</string>
+  <string name="reset_settings_screen_lead">यो स्क्रिनका सेटिङहरू रिसेट गर्ने?</string>
+  <string name="reset_settings_screen_detail">तिनीहरू आफ्ना पूर्वनिर्धारित मानहरूमा फर्कन्छन्।</string>
+  <string name="memorize_unmark_lead">“%s” को कण्ठस्थ स्थिति हटाउने?</string>
+  <string name="memorize_remove_target_lead">कण्ठस्थ लक्ष्य “%s” हटाउने?</string>
+  <string name="dialog_apply">लागू गर्नुहोस्</string>
+  <string name="dialog_dont_apply">लागू नगर्नुहोस्</string>
+  <!--/dialog copy: B2b-->
+  <!--dialog copy: B3b-->
+  <string name="cloud_replace_confirm">बदल्नुहोस्</string>
+  <string name="cloud_join_plan_title">क्लाउडमा पहिले नै डेटा छ</string>
+  <string name="cloud_join_plan_lead">प्रत्येक वर्गका लागि के गर्ने छान्नुहोस्।</string>
+  <string name="cloud_join_merge">मर्ज गर्नुहोस्</string>
+  <string name="cloud_join_merge_detail">यो उपकरण र क्लाउडलाई संयोजन गर्नुहोस्</string>
+  <string name="cloud_join_fetch">क्लाउडबाट प्रतिलिपि गर्नुहोस्</string>
+  <string name="cloud_join_fetch_detail">यो उपकरणको डेटा बदल्नुहोस्</string>
+  <string name="cloud_join_create">क्लाउडमा प्रतिलिपि गर्नुहोस्</string>
+  <string name="cloud_join_create_detail">क्लाउडको डेटा बदल्नुहोस्</string>
+  <string name="cloud_join_disable">सिंक नगर्नुहोस्</string>
+  <string name="cloud_join_disable_detail">यो वर्ग बन्द राख्नुहोस्</string>
+  <string name="cloud_join_upload_note">%s: क्लाउडमा अहिलेसम्म डेटा छैन, यो उपकरणबाट अपलोड गरिनेछ।</string>
+  <string name="cloud_join_confirm_title">सिंक्रोनाइजेसन सुरु गर्ने?</string>
+  <string name="cloud_join_confirm_lead">यसो हुनेछ:</string>
+  <string name="cloud_join_outcome_merge">%s: क्लाउडसँग मर्ज गरियो। केही पनि गुमेन।</string>
+  <string name="cloud_join_outcome_fetch">%s: यो उपकरणको डेटा क्लाउडको डेटाले बदलिन्छ।</string>
+  <string name="cloud_join_outcome_create">%s: क्लाउडको डेटा यो उपकरणको डेटाले बदलिन्छ।</string>
+  <string name="cloud_join_outcome_disable">%s: बन्द रहन्छ।</string>
+  <string name="cloud_join_outcome_upload">%s: यो उपकरणबाट अपलोड गरियो।</string>
+  <string name="cloud_join_warning">बदलिएको डेटा पुनःप्राप्त गर्न सकिँदैन। निश्चित छैन भने पहिले ब्याकअप बनाउनुहोस्।</string>
+  <string name="cloud_join_next">अर्को</string>
+  <string name="cloud_join_back">पछाडि</string>
+  <string name="cloud_join_start">सिंक सुरु गर्नुहोस्</string>
+  <string name="cloud_join_replace">बदल्नुहोस् र सिंक गर्नुहोस्</string>
+  <string name="sign_in_failed_lead">सिङ्क सेवामा साइन इन गर्न सकिएन।</string>
+  <string name="sync_too_old_lead">%s सिङ्क गर्न यो अनुप्रयोग धेरै पुरानो छ।</string>
+  <string name="sync_patch_gap">%s को समन्वय रोकिएको छ: अर्को उपकरणका परिवर्तनहरू सर्भरमा छैनन्। तपाईंका सबै उपकरणबाट आउने परिवर्तनहरू छुटेका परिवर्तनहरू नआउञ्जेल वा तपाईंले तिनलाई छोड्नुहुन्जेल रोकिएका छन्; यो उपकरणका तपाईंका परिवर्तनहरू अझै अपलोड हुन्छन्। तिनलाई छोड्न समन्वय सेटिङहरू खोल्नुहोस्।</string>
+  <string name="sync_upload_refused_report">%s मा तपाईंका परिवर्तनहरू लगातार धेरै समन्वयमा अपलोड हुन सकेनन्: सर्भरले नयाँ फाइल अस्वीकार गर्छ। तपाईंका अन्य उपकरणका परिवर्तनहरू अझै आइरहेका छन्। कृपया यो समस्या विकासकर्ताहरूलाई रिपोर्ट गर्नुहोस्।</string>
+  <string name="sync_join_waits">%s को सिंक पर्खिरहेको छ: क्लाउडमा यसको डेटा हराइरहेको छ वा पूर्ण छैन (अर्को उपकरणले अझै आफ्नो डेटा क्लाउडमा प्रतिलिपि गरिरहेको हुन सक्छ)। यो उपकरणमा केही पनि परिवर्तन भएको छैन। के गर्ने भनी निर्णय गर्न सिंक सेटिङहरू खोल्नुहोस्।</string>
+  <string name="sync_merge_patch_gap">%s गाभ्न सकिएन: अर्को उपकरणका परिवर्तनहरू सर्भरमा छैनन्। यो उपकरणको डेटा अपरिवर्तित छ र यसको समन्वय बन्द छ। छुटेका परिवर्तनहरू बिना गाभ्न यसको समन्वय फेरि खोल्नुहोस्, वा बरु क्लाउडको डेटा प्रतिलिपि गर्नुहोस्, जसले यो उपकरणको आफ्नै डेटा प्रतिस्थापन गर्छ।</string>
+  <string name="sync_merge_skip_gap_lead">छुटेका परिवर्तनहरू छोडेर %s गाभ्ने?</string>
+  <string name="sync_merge_skip_gap_detail">अर्को उपकरणका परिवर्तनहरू सर्भरमा छैनन्। छोडिएका परिवर्तनहरू यो उपकरणमा कहिल्यै आउँदैनन्, र तिनमा निर्भर पछिका परिवर्तनहरू हटाइन सक्छन्। रद्द गर्नुभयो भने यो उपकरणको डेटा अपरिवर्तित रहन्छ र यसको समन्वय बन्द रहन्छ; तपाईं अझै क्लाउडको डेटा प्रतिलिपि गर्न सक्नुहुन्छ, जसले यो उपकरणको आफ्नै डेटा प्रतिस्थापन गर्छ।</string>
+  <string name="sync_merge_skip_gap">छोड्नुहोस् र गाभ्नुहोस्</string>
+  <string name="sync_fetch_skip_gap_lead">%s मा परिवर्तनहरू छुटेका छन्। तिनलाई छोड्ने?</string>
+  <string name="sync_fetch_skip_gap_detail">क्लाउडको डेटा प्रतिलिपि गरियो, तर अर्को उपकरणका परिवर्तनहरू सर्भरमा छैनन्, त्यसैले तपाईंका सबै उपकरणका नयाँ परिवर्तनहरू तिनी नआउञ्जेल रोकिएका छन्। छोडिएका परिवर्तनहरू यो उपकरणमा कहिल्यै आउँदैनन्, र तिनमा निर्भर पछिका परिवर्तनहरू हटाइन सक्छन्। तपाईं प्रतीक्षा पनि गर्न सक्नुहुन्छ र पछि समन्वय सेटिङहरूमा तिनलाई छोड्न सक्नुहुन्छ।</string>
+  <string name="sync_skip_gap_not_now">अहिले होइन</string>
+  <string name="sync_patch_gap_row_title">छुटेका परिवर्तनहरू: %s</string>
+  <string name="sync_patch_gap_row_summary">अर्को उपकरणका परिवर्तनहरू सर्भरमा छैनन्, त्यसैले तपाईंका सबै उपकरणबाट आउने परिवर्तनहरू रोकिएका छन्। यो उपकरणमा छुटेका परिवर्तनहरू छोड्न ट्याप गर्नुहोस्।</string>
+  <string name="sync_skip_gap_lead">“%s” मा छुटेका परिवर्तनहरू छोड्ने?</string>
+  <string name="sync_skip_gap_detail">त्यो उपकरणका छुटेका परिवर्तनहरू यो उपकरणमा कहिल्यै आउने छैनन्, र तिनमा निर्भर पछिका परिवर्तनहरू हटाइन सक्छन्। यसले यो उपकरणलाई मात्र असर गर्छ: तपाईंका अन्य प्रत्येक उपकरणले आफैँ निर्णय गर्नुपर्छ।</string>
+  <string name="sync_skip_gap_confirm">छोड्नुहोस्</string>
+  <string name="sync_skip_gap_changed">“%s” मा केही छोडिएन: छुटेका परिवर्तनहरू अब तपाईंलाई देखाइएकै छैनन्, वा सबै सूचीबद्ध गर्न सकिएन। परिवर्तनहरू अझै छुटेका छन् भने तिनमा फेरि ट्याप गर्नुहोस्।</string>
+  <string name="sync_too_old_detail">क्लाउड डेटाले यो अनुप्रयोगले समर्थन गर्ने भन्दा नयाँ संस्करण प्रयोग गर्छ। यसको सिङ्क अहिलेका लागि बन्द गरिएको छ; फेरि चालु गर्न अनुप्रयोग अद्यावधिक गर्नुहोस्।</string>
+  <string name="backup_replace_lead">तपाईंको %s लाई ब्याकअपले बदल्ने?</string>
+  <string name="backup_replace_detail">यो उपकरणमा अहिले भएको कुरा ओभरराइट हुन्छ र पुनःप्राप्त गर्न सकिँदैन।</string>
+  <string name="reset_database_lead">“%1$s” लाई यसको प्रारम्भिक अवस्थामा रिसेट गर्ने?</string>
+  <string name="reset_database_detail">यसमा भएको सबै डेटा स्थायी रूपमा मेटिन्छ। यो पूर्ववत् गर्न सकिँदैन।</string>
+  <string name="reset_database_button">रिसेट</string>
+  <string name="restore_all_lead">तपाईंका टिप्पणीहरू, बुकमार्कहरू, अध्ययन प्याडहरू, पठन योजनाहरू र कार्यक्षेत्रहरू बदल्ने?</string>
+  <string name="restore_or_import_lead">%s पुनर्स्थापना वा आयात गर्ने?</string>
+  <string name="restore_consequence">यो उपकरणमा भएकोलाई ब्याकअपले बदल्छ।</string>
+  <string name="import_consequence">ब्याकअपका वस्तुहरूलाई यो उपकरणमा भएकोमा थप्छ।</string>
+  <string name="sync_start_syncing">सिङ्क सुरु गर्नुहोस्</string>
+  <string name="sync_reset_lead">साइन आउट गरी सिङ्क्रोनाइजेसन रिसेट गर्ने?</string>
+  <string name="sync_reset_detail">तपाईंले सिङ्क्रोनाइजेसन फेरि सेटअप गर्नुपर्नेछ।</string>
+  <string name="webdav_forget_certificate_lead">विश्वसनीय सर्भर प्रमाणपत्र बिर्सने?</string>
+  <string name="webdav_forget_certificate_detail">अर्को जडानमा तपाईंलाई प्रमाणपत्र फेरि पुष्टि गर्न सोधिनेछ।</string>
+  <string name="webdav_forget_certificate_confirm">बिर्सनुहोस्</string>
+  <string name="cloud_doc_remove_all_lead">“%1$s” लाई क्लाउड र तपाईंका सबै उपकरणहरूबाट हटाउने?</string>
+  <string name="cloud_doc_remove_cloud_lead">“%1$s” लाई क्लाउडबाट हटाउने?</string>
+  <string name="cloud_doc_purge_lead">“%1$s” लाई क्लाउड इतिहासबाट स्थायी रूपमा हटाउने?</string>
+  <string name="cloud_doc_remove_all_detail">यसले यो उपकरण र कागजात सिङ्क चालु भएका अन्य हरेक उपकरणका प्रतिलिपिहरू पनि मेट्छ।</string>
+  <string name="cloud_doc_remove_cloud_detail">यो उपकरणका प्रतिलिपिहरू राखिन्छन्। कागजात सिङ्क चालु भएका उपकरणहरूले तिनलाई पनि हटाउनेछन्।</string>
+  <string name="cloud_doc_purge_detail">अझै प्रतिलिपि भएको उपकरणले अर्को सिङ्कमा यसलाई फेरि अपलोड गर्न सक्छ।</string>
+  <string name="cloud_doc_block_confirm_button">सिङ्क नगर्नुहोस्</string>
+    <plurals name="cloud_doc_bulk_remove_all_lead">
+        <item quantity="one">%1$d कागजात क्लाउड र तपाईंका सबै उपकरणहरूबाट हटाउने?</item>
+        <item quantity="other">%1$d कागजातहरू क्लाउड र तपाईंका सबै उपकरणहरूबाट हटाउने?</item>
+    </plurals>
+    <plurals name="cloud_doc_bulk_remove_cloud_lead">
+        <item quantity="one">%1$d कागजात क्लाउडबाट हटाउने?</item>
+        <item quantity="other">%1$d कागजातहरू क्लाउडबाट हटाउने?</item>
+    </plurals>
+    <plurals name="cloud_doc_bulk_purge_lead">
+        <item quantity="one">%1$d कागजात क्लाउड इतिहासबाट स्थायी रूपमा हटाउने?</item>
+        <item quantity="other">%1$d कागजातहरू क्लाउड इतिहासबाट स्थायी रूपमा हटाउने?</item>
+    </plurals>
+    <plurals name="cloud_doc_bulk_block_lead">
+        <item quantity="one">%1$d कागजात क्लाउडमा सिङ्क गर्न रोक्ने?</item>
+        <item quantity="other">%1$d कागजातहरू क्लाउडमा सिङ्क गर्न रोक्ने?</item>
+    </plurals>
+  <string name="new_sync_targets_lead">तपाईंको थप डेटा अब सिङ्क गर्न सकिन्छ</string>
+  <string name="new_sync_targets_detail">मेरा कागजातहरू, ai सेटिङहरू र पठन प्रगति पनि सिङ्क गर्न सकिन्छ। तिनलाई उपकरण सिङ्क्रोनाइजेसन सेटिङहरूमा चालु गर्नुहोस्।</string>
+  <!--end dialog copy: B3b-->
+  <!--welcome screen and link errors-->
+  <string name="welcome_tab_easy">सजिलो</string>
+  <string name="welcome_tab_advanced">उन्नत</string>
+  <string name="welcome_quick_start_title">छिटो सुरुवात</string>
+  <string name="welcome_quick_start_message">सुरु गर्नका लागि सिफारिस गरिएका बाइबल, शब्दकोश र क्रस-सन्दर्भहरू डाउनलोड गर्नुहोस्।</string>
+  <string name="welcome_quick_start_button">डाउनलोड गरी सुरु गर्नुहोस्</string>
+  <string name="welcome_redownload_hint">अघिल्ला कागजातहरू फेला परे</string>
+  <string name="welcome_redownload_hint_action">फेरि डाउनलोड गर्नुहोस्</string>
+  <string name="error_opening_link">लिङ्क खोल्न सकिएन। यो ह्यान्डल गर्ने कुनै एप फेला परेन: %s</string>
 </resources>

@@ -1,0 +1,8 @@
+AndBible 6.0: jedna aplikace pro studium Bible na telefonu, tabletu i počítači.
+
+• Nové rozhraní pro všechny platformy
+• Synchronizace záložek, poznámek, studijních složek a plánů čtení mezi zařízeními
+• Hledání z horní lišty, výsledky nad textem
+• Widgety na domovské obrazovce: verš dne a Předčítání
+• Hledání v nastavení a seznam aktivit
+• Nová výuková videa a uživatelská příručka

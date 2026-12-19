@@ -17,18 +17,20 @@
 
 package net.bible.service.common
 
+import net.bible.sharedcore.platform.files.BackupFileSniffer
+import net.bible.sharedcore.ui.dialog.toAnswers
+import okio.Path.Companion.toOkioPath
+import okio.source
 import android.Manifest
 import android.app.Activity
-import android.app.AlarmManager
-import android.app.AlertDialog
 import android.app.Application
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
-import android.app.PendingIntent
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.ComponentName
+import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
@@ -38,7 +40,6 @@ import android.content.pm.PackageManager
 import android.content.pm.PackageManager.NameNotFoundException
 import android.content.res.Configuration
 import android.content.res.Resources
-import android.database.Cursor
 import android.graphics.Color
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.LayerDrawable
@@ -50,29 +51,16 @@ import android.os.StatFs
 import android.provider.Settings
 import android.text.Html
 import android.text.SpannableString
-import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.TextUtils
-import android.text.method.LinkMovementMethod
-import android.text.style.ImageSpan
 import android.text.style.URLSpan
 import android.util.LayoutDirection
-import android.util.Log
+import net.bible.sharedcore.log.Log
 import android.view.Gravity
 import android.view.View
-import android.widget.Button
-import android.widget.EditText
-import android.widget.FrameLayout
-import android.widget.LinearLayout
-import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.res.ResourcesCompat
-import androidx.preference.Preference
-import androidx.preference.PreferenceCategory
-import androidx.preference.PreferenceFragmentCompat
-import androidx.preference.PreferenceGroup
 import androidx.preference.PreferenceManager
-import androidx.preference.PreferenceScreen
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -84,7 +72,6 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.serializer
 import net.bible.android.BibleApplication
 import net.bible.android.BibleApplication.Companion.application
@@ -98,13 +85,13 @@ import net.bible.android.activity.BuildConfig.GitHash
 import net.bible.android.activity.R
 import net.bible.android.activity.SpeakWidgetManager
 import net.bible.android.common.toV11n
-import net.bible.android.control.backup.BackupControl
-import net.bible.android.control.event.ABEventBus
-import net.bible.android.control.event.ToastEvent
+import net.bible.sharedcore.platform.files.BackupFileType
+import net.bible.android.control.event.UserMessages
 import net.bible.android.control.page.OrdinalRange
 import net.bible.android.control.page.window.WindowControl
 import net.bible.android.control.speak.SpeakControl
 import net.bible.android.control.versification.BibleTraverser
+import net.bible.android.control.versification.BookInstallWatcher
 import net.bible.android.database.GlobalTextDisplaySettings
 import net.bible.android.database.InheritedFrom
 import net.bible.android.database.SettingsLevel
@@ -115,21 +102,40 @@ import net.bible.android.database.bookmarks.BookmarkType
 import net.bible.android.database.bookmarks.KJVA
 import net.bible.android.database.bookmarks.LabelType
 import net.bible.android.database.json
-import net.bible.android.view.activity.ActivityComponent
-import net.bible.android.view.activity.DaggerActivityComponent
 import net.bible.android.view.activity.base.ActivityBase
 import net.bible.android.view.activity.base.CurrentActivityHolder
-import net.bible.android.view.activity.base.Dialogs
-import net.bible.android.view.activity.download.DownloadActivity
+import net.bible.android.view.activity.nav.ports.AndroidExternalLinks
+import net.bible.sharedcore.docs.DocsLink
+import net.bible.sharedcore.docs.TutorialVideos
+import net.bible.sharedcore.docs.TutorialVideos.Episode
+import net.bible.sharedcore.platform.AppJson
+import net.bible.sharedcore.platform.AppSettings
+import net.bible.sharedcore.platform.getEnumSet
+import net.bible.sharedcore.platform.setEnumSet
+import net.bible.sharedcore.platform.resolveDisableAnimations
+import net.bible.sharedcore.platform.resolveDisplayColorMode
+import net.bible.sharedcore.settings.SettingsItem
+import net.bible.sharedcore.ui.dialog.AppDialogController
+import net.bible.sharedcore.ui.dialog.AppDialogRequest
+import net.bible.sharedcore.ui.dialog.AppDialogResult
+import net.bible.service.cloudsync.SyncableDatabaseDefinition
+import net.bible.service.cloudsync.isAvailable
 import net.bible.android.view.activity.page.Selection
 import net.bible.android.view.activity.page.buyDevelopmentLink
 import net.bible.service.cloudsync.CloudSync
-import net.bible.service.cloudsync.SyncableDatabaseDefinition
+import net.bible.service.db.blockingAtEdge
 import net.bible.service.db.DatabaseContainer
+import net.bible.service.db.DataBaseNotReady
+import net.bible.service.db.corruptDatabasesOrNull
 import net.bible.service.device.speak.TextToSpeechNotificationManager
 import net.bible.service.download.DownloadManager
 import net.bible.service.sword.BookAndKey
 import net.bible.service.sword.SwordContentFacade
+import net.bible.service.sword.SwordEnvironmentInitialisation
+import net.bible.service.sword.persistCipherKey
+import net.bible.service.startup.ReadingAppInit
+import net.bible.service.startup.ReadingAppInitPlatform
+import net.bible.service.sword.backgroundimage.addManuallyInstalledBackgroundImageBooks
 import net.bible.service.sword.epub.addManuallyInstalledEpubBooks
 import net.bible.service.sword.esword.addManuallyInstalledESwordBooks
 import net.bible.service.sword.epub.isEpub
@@ -164,36 +170,24 @@ import org.crosswire.jsword.versification.BibleBook
 import org.crosswire.jsword.versification.BookName
 import org.crosswire.jsword.versification.Versification
 import org.crosswire.jsword.versification.system.Versifications
-import org.jdom2.input.SAXBuilder
-import org.jdom2.xpath.XPathFactory
-import org.spongycastle.util.io.pem.PemReader
+import fi.sykero.kdom.input.build
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.io.InputStream
-import java.io.InputStreamReader
 import java.lang.IndexOutOfBoundsException
-import java.math.BigInteger
-import java.security.KeyFactory
-import java.security.MessageDigest
-import java.security.Signature
 import java.util.*
-import java.security.interfaces.RSAPublicKey
-import java.security.spec.X509EncodedKeySpec
-import java.util.concurrent.ArrayBlockingQueue
-import java.util.zip.GZIPInputStream
-import java.util.zip.GZIPOutputStream
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
-import javax.inject.Inject
-import kotlin.coroutines.resume
-import kotlin.coroutines.resumeWithException
-import kotlin.coroutines.suspendCoroutine
 import kotlin.math.roundToInt
 import kotlin.system.exitProcess
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.inject
+import org.koin.java.KoinJavaComponent
+import net.bible.sharedcore.bookmark.BookmarkDisplayStyle
 
 @Suppress("DEPRECATION")
 fun htmlToSpan(html: String?): Spanned {
@@ -220,58 +214,14 @@ fun htmlToSpan(html: String?): Spanned {
     return spanned
 }
 
-fun PreferenceFragmentCompat.getPreferenceList(p_: Preference? = null, list_: ArrayList<Preference>? = null): ArrayList<Preference> {
-    val p = p_?: preferenceScreen
-    val list = list_?: ArrayList()
-    if (p is PreferenceCategory || p is PreferenceScreen) {
-        val pGroup: PreferenceGroup = p as PreferenceGroup
-        val pCount: Int = pGroup.preferenceCount
-        for (i in 0 until pCount) {
-            getPreferenceList(pGroup.getPreference(i), list) // recursive call
-        }
-    } else {
-        list.add(p)
-    }
-    return list
+open class CommonUtilsBase : KoinComponent {
+    // Resolved on every read, not cached with `by inject()`: this lives in an `object` that outlives the Koin
+    // container, and a test that stops and restarts Koin would otherwise keep handing out the first container's
+    // singletons (a stale WindowControl whose repository nothing owns). The lookup is a map hit.
+    val windowControl: WindowControl get() = getKoin().get()
+    val speakControl: SpeakControl get() = getKoin().get()
+    val bibleTraverser: BibleTraverser get() = getKoin().get()
 }
-
-const val promoAndNewFeaturesPlaylistAutostart = "https://www.youtube.com/watch?v=f2cf6-7liMo&list=PLD-W_Iw-N2MlOXgRTLQqoXZpQxkqf119a&index=1"
-// "https://www.youtube.com/playlist?list=PLD-W_Iw-N2MlOXgRTLQqoXZpQxkqf119a" // What's new 4.0 playlist
-
-const val windowsAndWorkspacesPlaylist = "https://www.youtube.com/playlist?list=PLD-W_Iw-N2Mmiq_X6G-vDhoAIq9sDnrIQ" // 4.0 (Window's and workspaces playlist)
-const val labelsAndBookmarksPlaylist = "https://www.youtube.com/playlist?list=PLD-W_Iw-N2Mnv8aYRK3QbZBjE3ZMmrJZ7" // 4.0 (Labels and Bookmarks playlist)
-const val bookmarksMyNotesPlaylist = "https://www.youtube.com/playlist?list=PLD-W_Iw-N2MlzNt0Zpna-QoTBpEpWSden" // 4.0 (playlist for bookmarking & my notes tutorials)
-const val notesAndStudyPadsPlayList= "https://www.youtube.com/playlist?list=PLD-W_Iw-N2MkMiGz7cjGASOYjElr1Q76m" // 4.0 (playlist for notes & study pads)
-const val speakPlayList = "https://www.youtube.com/playlist?list=PLD-W_Iw-N2Ml4arSb_fDBYqgiYtVPmjFo" // playlist for speak related tutorials
-
-const val textDisplaySettingsVideo = windowsAndWorkspacesPlaylist
-const val windowPinningVideo = windowsAndWorkspacesPlaylist
-const val studyPadsVideo = notesAndStudyPadsPlayList
-const val workspacesVideo = windowsAndWorkspacesPlaylist
-
-const val betaIntroVideo = "https://youtu.be/EKnyBIti9Fk" //promoAndNewFeaturesPlaylistAutostart
-const val newFeaturesIntroVideo = "https://youtu.be/Gm-JLot1uf4" // What's new in 5.1
-
-const val speakHelpVideo = speakPlayList
-const val automaticSpeakBookmarkingVideo = speakPlayList
-
-val BookmarkEntities.Label.displayName get() =
-    when {
-        isSpeakLabel -> application.getString(R.string.speak)
-        isUnlabeledLabel -> application.getString(R.string.label_unlabelled)
-        isParagraphBreakLabel -> application.getString(R.string.add_paragraph_break)
-        isAiLabel -> application.getString(R.string.ai_label)
-        else -> name
-    }
-
-
-open class CommonUtilsBase {
-    @Inject lateinit var windowControl: WindowControl
-    @Inject lateinit var speakControl: SpeakControl
-    @Inject lateinit var bibleTraverser: BibleTraverser
-}
-
-enum class BibleViewSwipeMode {CHAPTER, PAGE, NONE}
 
 class Ref<T>(var value: T? = null)
 
@@ -279,48 +229,29 @@ class Ref<T>(var value: T? = null)
  * @author Martin Denham [mjdenham at gmail dot com]
  */
 
-object AdvancedSpeakSettings {
-    var autoBookmark: Boolean
-        get() = CommonUtils.settings.getBoolean("speak_autoBookmark", false)
-        set(value) {
-            CommonUtils.settings.setBoolean("speak_autoBookmark", value)
-        }
-
-    var synchronize: Boolean
-        get() = CommonUtils.settings.getBoolean("speak_synchronize", true)
-        set(value) {
-            CommonUtils.settings.setBoolean("speak_synchronize", value)
-        }
-
-    var replaceDivineName: Boolean
-        get() = CommonUtils.settings.getBoolean("speak_replaceDivineName", false)
-        set(value) {
-            CommonUtils.settings.setBoolean("speak_replaceDivineName", value)
-        }
-
-    var restoreSettingsFromBookmarks: Boolean
-        get() = CommonUtils.settings.getBoolean("speak_restoreSettingsFromBookmarks", false)
-        set(value) {
-            CommonUtils.settings.setBoolean("speak_restoreSettingsFromBookmarks", value)
-        }
-
-    fun reset() {
-        autoBookmark = false
-        synchronize = true
-        replaceDivineName = false
-        restoreSettingsFromBookmarks = false
+/**
+ * Fix batch 1 2.5b: the explicit state [CommonUtils.changeAppIconAndName] must write for one launcher
+ * component, or null when the current state already matches. `COMPONENT_ENABLED_STATE_DEFAULT`
+ * means "whatever the manifest says" -- a fresh install reports it for both aliases, and reading it
+ * as a mismatch force-stopped every fresh install on its first Settings visit.
+ */
+internal fun componentStateToWrite(current: Int, manifestEnabled: Boolean, wantEnabled: Boolean): Int? {
+    val effective = when (current) {
+        PackageManager.COMPONENT_ENABLED_STATE_DEFAULT -> manifestEnabled
+        PackageManager.COMPONENT_ENABLED_STATE_ENABLED -> true
+        else -> false
     }
+    if (effective == wantEnabled) return null
+    return if (wantEnabled) PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+    else PackageManager.COMPONENT_ENABLED_STATE_DISABLED
 }
 
 object CommonUtils : CommonUtilsBase() {
-    private const val COLON = ":"
+    private val dialogs: AppDialogController get() = KoinJavaComponent.get(AppDialogController::class.java)
     private const val DEFAULT_MAX_TEXT_LENGTH = 250
     private const val ELLIPSIS = "..."
 
-	val json = Json {
-        ignoreUnknownKeys = true
-        encodeDefaults = true
-    }
+	val json get() = AppJson
 
     private const val TAG = "CommonUtils"
     var isAndroid = true
@@ -343,7 +274,7 @@ object CommonUtils : CommonUtilsBase() {
                 versionName = "Error"
             }
 
-            return "$versionName#$GitHash $FLAVOR_distchannel $FLAVOR_appearance $BUILD_TYPE ($CommitDate)"
+            return "$versionName#$GitHash $FLAVOR_distchannel $FLAVOR_appearance ${VideoLook.displayedBuildType(BUILD_TYPE)} ($CommitDate)"
         }
 
     val mainVersion: String get() {
@@ -361,9 +292,7 @@ object CommonUtils : CommonUtilsBase() {
     }
 
     val isBeta: Boolean get() {
-        val verFull = applicationVersionName
-        val ver = verFull.split("#")[0]
-        return ver.endsWith("-beta") || ver.endsWith("-alpha") || application.packageName.endsWith(".next") || isDebugMode
+        return VideoLook.isBeta(applicationVersionName, application.packageName, showsDebugTraits)
     }
 
     val applicationVersionNumber: Int
@@ -406,57 +335,60 @@ object CommonUtils : CommonUtilsBase() {
             return megAvailable
         }
 
-    val booleanSettings get() = DatabaseContainer.instance.settingsDb.booleanSettingDao()
-    val longSettings get() = DatabaseContainer.instance.settingsDb.longSettingDao()
-    val stringSettings get() = DatabaseContainer.instance.settingsDb.stringSettingDao()
-    val doubleSettings get() = DatabaseContainer.instance.settingsDb.doubleSettingDao()
+    private val store get() = DatabaseContainer.instance.settingsStore
 
-    class AndBibleSettings {
-        fun getString(key: String, default: String? = null) = stringSettings.get(key, default)
-        fun getLong(key: String, default: Long) = longSettings.get(key, default)
-        fun getInt(key: String, default: Int) = longSettings.get(key, default.toLong()).toInt()
-        fun getBoolean(key: String, default: Boolean) = if(initialized) booleanSettings.get(key, default) else default
-        fun getDouble(key: String, default: Double) = doubleSettings.get(key, default)
-        fun getFloat(key: String, default: Float): Float = doubleSettings.get(key, default.toDouble()).toFloat()
+    class AndBibleSettings : AppSettings {
+        override fun getString(key: String, default: String?) = orDefaultIfDbNotReady(default) { store.getString(key, default) }
+        override fun getLong(key: String, default: Long) = orDefaultIfDbNotReady(default) { store.getLong(key, default) }
+        override fun getInt(key: String, default: Int) = orDefaultIfDbNotReady(default) { store.getLong(key, default.toLong()).toInt() }
+        override fun getBoolean(key: String, default: Boolean) = if(initialized) store.getBoolean(key, default) else default
+        override fun getDouble(key: String, default: Double) = orDefaultIfDbNotReady(default) { store.getDouble(key, default) }
+        override fun getFloat(key: String, default: Float): Float = orDefaultIfDbNotReady(default) { store.getDouble(key, default.toDouble()).toFloat() }
 
-        fun setString(key: String, value: String?) = stringSettings.set(key, value)
-        fun setLong(key: String, value: Long?) = longSettings.set(key, value)
-        fun setInt(key: String, value: Int?) = longSettings.set(key, value?.toLong())
-        fun setBoolean(key: String, value: Boolean?) = booleanSettings.set(key, value)
-        fun setDouble(key: String, value: Double?) = doubleSettings.set(key, value)
-        fun setFloat(key: String, value: Float?) = doubleSettings.set(key, value?.toDouble())
+        /**
+         * Nav-graph slice 8 C3 (Review Focus #1): a read before the database exists answers [default]
+         * instead of crashing. "Backup & restore" from `ErrorReportControl.checkCrash` runs before
+         * `StartupActivity.initializeDatabase()`, and its host's theme reads `getDisplayColorMode`
+         * through [getString]; `DatabaseContainer.instance` throws [DataBaseNotReady] there.
+         *
+         * The guard is on exactly that throw, NOT on [initialized] like [getBoolean]: the database is
+         * already readable while `initialized` is still false, and those reads must keep their stored values.
+         *  - [migrateOldSettingsKeys] runs inside the first `DatabaseContainer.instance`, before
+         *    `initializeApp` sets `initialized`. Its secret migration reads [getString]; an
+         *    `initialized` guard would return null and never migrate the old cloud-sync credentials.
+         *  - `StartupActivity` sets `DatabaseContainer.ready` in `initializeDatabase()` long before
+         *    `initializeAppCoroutine()`. The calculator, Welcome and crash-check screens in between
+         *    read real settings, such as the theme's colour mode.
+         * Setters stay unguarded: writing before the database exists is still a crash.
+         */
+        private inline fun <T> orDefaultIfDbNotReady(default: T, read: () -> T): T =
+            try { read() } catch (e: DataBaseNotReady) { default }
 
-        fun getStringSet(key: String, defValues: Set<String> = emptySet()): Set<String> {
-            val s = getString(key, null) ?: return defValues
-            return try { json.decodeFromString(serializer(), s) } catch (e: SerializationException) { defValues }
+        override fun setString(key: String, value: String?) {
+            store.setString(key, value)
+            // The home-screen widgets draw in grey scale in monochrome mode; redraw them with the new mode.
+            if (key == "display_color_mode") net.bible.android.view.widget.WidgetUpdater.refreshForColorMode()
         }
-
-        fun setStringSet(key: String, values: Set<String>?) {
-            if(values == null) removeString(key)
-            else setString(key, json.encodeToString(serializer(), values))
+        override fun setLong(key: String, value: Long?) = store.setLong(key, value)
+        override fun setInt(key: String, value: Int?) = store.setLong(key, value?.toLong())
+        override fun setBoolean(key: String, value: Boolean?) {
+            store.setBoolean(key, value)
+            // The Compose motion scale is observable state; tell it so frozen infinite transitions resume (osTicket 3499).
+            if (key == "disable_animations") net.bible.android.view.compose.AppWindowRecomposer.motionDurationScale.refresh()
         }
+        override fun setDouble(key: String, value: Double?) = store.setDouble(key, value)
+        override fun setFloat(key: String, value: Float?) = store.setDouble(key, value?.toDouble())
 
-        inline fun <reified T> getEnumSet(key: String, defValues: Set<T> = emptySet()): Set<T> {
-            val s = getString(key, null) ?: return defValues
-            return try { json.decodeFromString(s) } catch (e: SerializationException) { defValues }
-        }
-
-        inline fun <reified T> setEnumSet(key: String, values: Set<T>) {
-            setString(key, json.encodeToString(values))
-        }
-
-        fun removeString(key: String) = setString(key, null)
-        fun removeDouble(key: String) = setDouble(key, null)
-        fun removeLong(key: String) = setLong(key, null)
-        fun removeBoolean(key: String) = setBoolean(key, null)
-
-        val displayColorMode: DisplayColorMode get() =
-            DisplayColorMode.fromValue(getString("display_color_mode", null))
-                ?: if (isOnyxDevice) DisplayColorMode.BW else DisplayColorMode.NORMAL
+        /** Resolved in common code: [net.bible.sharedcore.platform.resolveDisplayColorMode]. */
+        val displayColorMode: DisplayColorMode get() = resolveDisplayColorMode(isOnyxDevice)
         val monochromeMode: Boolean get() = displayColorMode != DisplayColorMode.NORMAL
         val colorEinkMode: Boolean get() = displayColorMode == DisplayColorMode.COLOR_EINK
+        /** The pure black & white ink/paper look (MONOCHROME and COLOR_EINK, #4069), stricter than
+         *  [monochromeMode]. COLOR_EINK additionally keeps bookmark highlight colours ([colorEinkMode]). */
+        val pureMonochromeMode: Boolean get() = displayColorMode.isInkBase
         val einkMode: Boolean get() = getBoolean("eink_mode", false)
-        val disableAnimations: Boolean get() = getBoolean("disable_animations", isOnyxDevice)
+        /** Resolved in common code: [net.bible.sharedcore.platform.resolveDisableAnimations]. */
+        val disableAnimations: Boolean get() = resolveDisableAnimations(isOnyxDevice)
         val disableClickToEdit: Boolean get() = getBoolean("disable_click_to_edit", false)
         val hideStatusBar: Boolean get() = getBoolean("hide_status_bar", false)
         val notesContentType: String get() = getString("notes_content_type", "HTML") ?: "HTML"
@@ -471,11 +403,13 @@ object CommonUtils : CommonUtilsBase() {
         val addParagraphBreakEnabled: Boolean get() = isExperimentalFeatureEnabled("add_paragraph_break")
 
 
-        /** Check if any LlmProviderConfig exists in the database. */
+        /**
+         * True when any LlmProviderConfig exists. Read on the UI thread, so it reads the app-wide
+         * [net.bible.sharedcore.ai.PromptService.configured] snapshot (refreshed when the AI configuration changes)
+         * instead of the database; [initializeAppCoroutine] awaits its first refresh.
+         */
         val llmConfigured: Boolean
-            get() = try {
-                DatabaseContainer.instance.aiSettingsDb.llmProviderConfigDao().getCount() > 0
-            } catch (_: Exception) { false }
+            get() = promptService.configured.value
 
     }
 
@@ -490,31 +424,70 @@ object CommonUtils : CommonUtilsBase() {
      * Global AI settings stored in the syncable AiSettingsDatabase.
      * Use this for agent permissions, excluded documents, commentary token limit, etc.
      */
-    val aiSettings: AiSettings get() = AiSettings
+    val aiSettings: net.bible.service.llm.AiSettings get() = org.koin.java.KoinJavaComponent.get(net.bible.service.llm.AiSettings::class.java)
 
-    var globalTextDisplaySettings: WorkspaceEntities.TextDisplaySettings
-        get() = DatabaseContainer.instance.workspaceDb
-            .globalTextDisplaySettingsDao().get()?.textDisplaySettings ?: WorkspaceEntities.TextDisplaySettings()
-        set(value) {
-            DatabaseContainer.instance.workspaceDb
-                .globalTextDisplaySettingsDao().set(GlobalTextDisplaySettings(textDisplaySettings = value))
+    private val promptService: net.bible.sharedcore.ai.PromptService
+        get() = org.koin.java.KoinJavaComponent.get(net.bible.sharedcore.ai.PromptService::class.java)
+
+    private val llmConfiguredSource = net.bible.sharedcore.event.EventSource<Unit>()
+    private var llmBridgeJob: kotlinx.coroutines.Job? = null
+    private var llmBridgeFor: net.bible.sharedcore.ai.PromptService? = null
+
+    /**
+     * Fires after [net.bible.sharedcore.ai.PromptService.configured] changed value, so a listener reading
+     * [AndBibleSettings.llmConfigured] sees the new value (unlike `aiSettings.configChanged`, which fires before the
+     * asynchronous refresh). Reading it starts the bridge; it restarts when the service or its scope was replaced.
+     */
+    val llmConfiguredChanges: net.bible.sharedcore.event.Events<Unit> get() {
+        val service = promptService
+        synchronized(llmConfiguredSource) {
+            if (llmBridgeJob?.isActive != true || llmBridgeFor !== service) {
+                llmBridgeJob?.cancel()
+                llmBridgeFor = service
+                var last = service.configured.value
+                val scope = org.koin.java.KoinJavaComponent.get<net.bible.sharedcore.platform.AppCoroutineScope>(net.bible.sharedcore.platform.AppCoroutineScope::class.java)
+                llmBridgeJob = scope.launch(start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) {
+                    service.configured.collect { if (it != last) { last = it; llmConfiguredSource.emit(Unit) } }
+                }
+            }
         }
+        return llmConfiguredSource
+    }
+
+    internal suspend fun runEachCatching(vararg steps: suspend () -> Unit) = ReadingAppInit.runEachCatching(*steps)
+
+    private val readingProgressSettingsStore: ReadingProgressSettingsStore
+        get() = org.koin.java.KoinJavaComponent.get(ReadingProgressSettingsStore::class.java)
+
+    /** The snapshot held by [GlobalTextDisplaySettingsStore]; loaded in [initializeAppCoroutine]. */
+    var globalTextDisplaySettings: WorkspaceEntities.TextDisplaySettings
+        get() = globalTextDisplaySettingsStore.current
+        set(value) = globalTextDisplaySettingsStore.set(value)
+
+    private val globalTextDisplaySettingsStore: GlobalTextDisplaySettingsStore
+        get() = org.koin.java.KoinJavaComponent.get(GlobalTextDisplaySettingsStore::class.java)
 
     val localePref: String?
         get() = realSharedPreferences.getString("locale_pref", null)
 
     // Note: use AndBibleSettings always if possible to save preferences. They are persisted in DB.
+    //
+    // This `PreferenceManager` call is, since the Z-late epilogue, the only androidx.preference
+    // reference left in CODE anywhere in the tree -- so it alone is what keeps the two
+    // `androidx.preference` gradle dependencies (app/build.gradle.kts) earning their place. It is
+    // not dead weight: the default SharedPreferences file it names is the one every pre-DB setting
+    // was written to.
+    //
+    // Stated as "in code" on purpose, because the wider claim is false: four res/xml files
+    // (settings, sync_settings, reading_progress_settings, prompt_advanced_settings) still use
+    // androidx.preference element names as tags -- including three `MultiSelectListPreference`
+    // tags the epilogue itself introduced, retagging the rows of the deleted
+    // `InverseMultiSelectListPreference`. They are not runtime uses: nothing inflates those files
+    // any more, and `SettingsIconParityTest` reads them with a raw `XmlResourceParser`, so no
+    // androidx.preference class is ever loaded from them (spec 10.5, S12 decision D6). Deleting the
+    // dependency would still not be safe, and not because of them -- because of the call below.
     val realSharedPreferences: SharedPreferences
         get() = PreferenceManager.getDefaultSharedPreferences(application.applicationContext)
-
-    val truncatedDate: Date
-        get() = Calendar.getInstance().let { date ->
-            date.set(Calendar.HOUR_OF_DAY, 0)
-            date.set(Calendar.MINUTE, 0)
-            date.set(Calendar.SECOND, 0)
-            date.set(Calendar.MILLISECOND, 0)
-            date.time
-        }
 
     val deviceIdentifier: String get() =
         Settings.Secure.getString(application.contentResolver, Settings.Secure.ANDROID_ID)
@@ -537,27 +510,6 @@ object CommonUtils : CommonUtilsBase() {
 
         println("isAndroid:$isAndroid")
     }
-
-    fun buildActivityComponent(): ActivityComponent {
-        return DaggerActivityComponent.builder()
-                .applicationComponent(application.applicationComponent)
-                .build()
-    }
-
-    fun getShareableDocumentText(selection: Selection): String = SwordContentFacade.getSelectionText(
-        selection,
-        showVerseNumbers = settings.getBoolean("share_verse_numbers", true),
-        advertiseApp = settings.getBoolean("share_show_add", true),
-        abbreviateReference = settings.getBoolean("share_abbreviate_reference", true),
-        showNotes = settings.getBoolean("show_notes", true),
-        showVersion = settings.getBoolean("share_show_version", true),
-        showReference = settings.getBoolean("share_show_reference", true),
-        showReferenceAtFront = settings.getBoolean("share_show_reference_at_front", true),
-        showSelectionOnly = settings.getBoolean("show_selection_only", true),
-        showEllipsis = settings.getBoolean("show_ellipsis", true),
-        showQuotes = settings.getBoolean("share_show_quotes", false),
-        separateVersesWithNewlines = settings.getBoolean("share_separate_verses_newlines", false)
-    )
 
     fun getFreeSpace(path: String): Long {
         val stat = StatFs(path)
@@ -754,92 +706,21 @@ object CommonUtils : CommonUtilsBase() {
      * @param secs duration
      * @return h:m:s
      */
-    fun getHoursMinsSecs(secs: Long): String {
-        val h = (secs / 3600).toInt()
-        val m = (secs / 60 % 60).toInt()
-        val s = (secs % 60).toInt()
+    fun getHoursMinsSecs(secs: Long): String = net.bible.sharedcore.util.formatHoursMinsSecs(secs)
 
-        val hms = StringBuilder()
-        if (h > 0) {
-            hms.append(h).append(COLON)
-        }
+    fun getKeyDescription(key: Key): String = net.bible.service.history.keyDescription(key)
 
-        // add padding for 1 digit mins
-        if (m < 10) {
-            hms.append(0)
-        }
-        hms.append(m).append(COLON)
+    fun getWholeChapter(currentVerse: Verse, showIntros: Boolean = true): VerseRange = net.bible.android.control.versification.wholeChapter(currentVerse, showIntros)
 
-        // add padding for 1 digit secs
-        if (s < 10) {
-            hms.append(0)
-        }
-        hms.append(s)
-        return hms.toString()
-    }
-
-    fun getKeyDescription(key: Key): String {
-        var name: String
-        try {
-            name = key.name
-
-            // do not show verse 0
-            if (key is Verse) {
-                if (key.verse == 0 && name.endsWith("0")) {
-                    val verse0 = "[\\W]0$"
-                    name = name.replace(verse0.toRegex(), "")
-                }
-            }
-        } catch (e: Exception) {
-            Log.e(TAG, "Error getting key name - could that Versification does not contain book")
-            // but this normally works
-            name = key.osisRef.replace('.', ' ')
-        }
-
-        return name
-    }
-
-    fun getWholeChapter(currentVerse: Verse, showIntros: Boolean = true): VerseRange {
-        Log.i(TAG, "getWholeChapter (Key) ${currentVerse.osisID}")
-        val versification = currentVerse.versification
-        val book = currentVerse.book
-        val chapter = currentVerse.chapter
-
-        val startChapter = if(showIntros && chapter == 1) 0 else chapter
-        val endChapter = if(showIntros && chapter == 0) 1 else chapter
-
-        val targetChapterFirstVerse = Verse(versification, book, startChapter, 0)
-        val targetChapterLastVerse = Verse(versification, book, endChapter, versification.getLastVerse(book, endChapter))
-
-        // convert to full chapter before returning because bible view is for a full chapter
-        return VerseRange(versification, targetChapterFirstVerse, targetChapterLastVerse)
-    }
-
-    fun getWholeChapters(v11n: Versification, book: BibleBook, chapter1: Int, chapter2: Int): VerseRange {
-        val targetChapterFirstVerse = Verse(v11n, book, chapter1, 0)
-        val targetChapterLastVerse = Verse(v11n, book, chapter2, v11n.getLastVerse(book, chapter2))
-
-        return VerseRange(v11n, targetChapterFirstVerse, targetChapterLastVerse)
-    }
+    fun getWholeChapters(v11n: Versification, book: BibleBook, chapter1: Int, chapter2: Int): VerseRange = net.bible.android.control.versification.wholeChapters(v11n, book, chapter1, chapter2)
 
     private val scope = CoroutineScope(Dispatchers.Default)
-
-    fun restartApp(callingActivity: Activity) {
-        val contentIntent = application.packageManager.getLaunchIntentForPackage(application.packageName)
-        val pendingIntent = PendingIntent.getActivity(callingActivity, 0, contentIntent, if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0)
-
-        val mgr = callingActivity.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        scope.launch {
-            CloudSync.waitUntilFinished()
-            mgr.set(AlarmManager.RTC, System.currentTimeMillis() + 1000, pendingIntent)
-            exitProcess(2)
-        }
-    }
 
     private fun forceStopApp() {
         Log.i(TAG, "forceStopApp!")
         scope.launch {
-            CloudSync.waitUntilFinished()
+            org.koin.java.KoinJavaComponent.get<CloudSync>(CloudSync::class.java).waitUntilFinished()
+            DatabaseContainer.flushSettingsBeforeExit()
             exitProcess(2)
         }
     }
@@ -869,380 +750,198 @@ object CommonUtils : CommonUtilsBase() {
         settings.setString("lastDisplaySettings", LastTypesSerializer(lastTypes).toJson())
     }
 
-    private val docDao get() = DatabaseContainer.instance.repoDb.swordDocumentInfoDao()
+    private fun documentDialogsCore(context: Context) = net.bible.sharedui.app.ports.DocumentDialogsCore(
+        dialogs,
+        { net.bible.sharedui.strings.keyed.StringTable(
+            "android", { key -> context.getString(documentDialogStringIds.getValue(key)) },
+            { key, args -> context.getString(documentDialogStringIds.getValue(key), *args) },
+            { _, _ -> error("No plurals") }, { emptyList() },
+        ) },
+    )
+    private val documentDialogStringIds = mapOf(
+        "okay" to R.string.okay,
+        "cancel" to R.string.cancel,
+        "yes" to R.string.yes,
+        "no" to R.string.no,
+        "give_passphrase_for_module" to R.string.give_passphrase_for_module,
+        "show_unlock_info" to R.string.show_unlock_info,
+        "passphrase_did_not_work" to R.string.passphrase_did_not_work,
+        "try_again" to R.string.try_again,
+        "update_document_question" to R.string.update_document_question,
+        "update_action" to R.string.update_action,
+        "warn_bad_document" to R.string.warn_bad_document,
+        "module_about_copyright" to R.string.module_about_copyright,
+        "unlock_info" to R.string.unlock_info,
+        "module_about_installed_version" to R.string.module_about_installed_version,
+        "module_about_latest_version" to R.string.module_about_latest_version,
+        "about_version_history" to R.string.about_version_history,
+        "module_about_versification" to R.string.module_about_versification,
+        "module_about_repository" to R.string.module_about_repository,
+        "module_about_osisId" to R.string.module_about_osisId,
+        "help_read_more_link" to R.string.help_read_more_link,
+        "help_in_user_guide" to R.string.help_in_user_guide,
+        "bookmark_warning" to R.string.bookmark_warning,
+        "bookmark_warning2" to R.string.bookmark_warning2,
+        "bookmark_warning4" to R.string.bookmark_warning4,
+        "buy_development" to R.string.buy_development,
+        "buy_development2" to R.string.buy_development2,
+        "watch_tutorial_video_plain" to R.string.watch_tutorial_video_plain,
+        "help_full_documentation_link" to R.string.help_full_documentation_link,
+        "help" to R.string.help,
+    )
 
     suspend fun unlockDocument(context: AppCompatActivity, book: Book): Boolean {
-        class ShowAgain: Exception()
-        var repeat = true
-        while(repeat) {
-            val passphrase: String? = try {suspendCoroutine {
-                val name = EditText(context)
-                name.text = SpannableStringBuilder(book.unlockKey ?: "")
-                name.selectAll()
-                name.requestFocus()
-                AlertDialog.Builder(context)
-                    .setCancelable(false)
-                    .setPositiveButton(R.string.okay) { d, _ ->
-                        it.resume(name.text.toString())
-                    }
-                    .setView(name)
-                    .setNegativeButton(R.string.cancel) { _, _ -> it.resume(null) }
-                    .setNeutralButton(R.string.show_unlock_info) { _, _ -> context.lifecycleScope.launch(Dispatchers.Main) {
-                        showAbout(context, book)
-                        it.resumeWithException(ShowAgain())
-                    } }
-                    .setTitle(application.getString(R.string.give_passphrase_for_module, book.initials))
-                    .create()
-                    .show()
-            } } catch (e: ShowAgain) {
-                continue
-            }
-            if (passphrase != null) {
-                val success = book.unlock(passphrase)
-                if (success) {
-                    docDao.getBook(book.initials)?.apply {
-                        cipherKey = passphrase
-                        docDao.update(this)
-                    }
-                    return true
-                }
-            }
-            repeat = suspendCoroutine {
-                AlertDialog.Builder(context)
-                    .setCancelable(false)
-                    .setPositiveButton(R.string.yes) { d, _ ->
-                        it.resume(true)
-                    }
-                    .setNegativeButton(R.string.no) { _, _ -> it.resume(false) }
-                    .setTitle(application.getString(R.string.try_again_passphrase))
-                    .create()
-                    .show()
-            }
+        return documentDialogsCore(application).unlockDocument(book) { passphrase ->
+            persistCipherKey(book, passphrase, KoinJavaComponent.get(BookInstallWatcher::class.java))
         }
-        return false
     }
 
     /** about display is generic so handle it here
      */
     suspend fun showAbout(context: Context, document: Book) {
-        var about = "<b>${document.name}</b>\n\n"
-        val badDocument = document.bookMetaData.getProperty("BadDocument")
-        if(badDocument != null) {
-            about += "<b>${application.getString(R.string.warn_bad_document)}</b>\n\n"
-        }
-        about += document.bookMetaData.getProperty("About") ?: ""
-        // either process the odd formatting chars in about
-        about = about.replace("\\pard", "")
-        about = about.replace("\\par", "\n")
-
-        val shortPromo = document.bookMetaData.getProperty(SwordBookMetaData.KEY_SHORT_PROMO)
-
-        if(shortPromo != null) {
-            about += "\n\n${shortPromo}"
-        }
-
-        // Copyright and distribution information
-        val shortCopyright = document.bookMetaData.getProperty(SwordBookMetaData.KEY_SHORT_COPYRIGHT)
-        val copyright = document.bookMetaData.getProperty(SwordBookMetaData.KEY_COPYRIGHT)
-        val distributionLicense = document.bookMetaData.getProperty(SwordBookMetaData.KEY_DISTRIBUTION_LICENSE)
-        val unlockInfo = document.bookMetaData.getProperty(SwordBookMetaData.KEY_UNLOCK_INFO)
-        var copyrightMerged = ""
-        if (StringUtils.isNotBlank(shortCopyright)) {
-            copyrightMerged += shortCopyright
-        } else if (StringUtils.isNotBlank(copyright)) {
-            copyrightMerged += "\n\n" + copyright
-        }
-        if (StringUtils.isNotBlank(distributionLicense)) {
-            copyrightMerged += "\n\n" +distributionLicense
-        }
-        if (StringUtils.isNotBlank(copyrightMerged)) {
-            val copyrightMsg = application.getString(R.string.module_about_copyright, copyrightMerged)
-            about += "\n\n" + copyrightMsg
-        }
-        if(unlockInfo != null) {
-            about += "\n\n<b>${application.getString(R.string.unlock_info)}</b>\n\n$unlockInfo"
-        }
-
-        // add version
-        val existingDocument = Books.installed().getBook(document.initials)
-        val existingVersion = existingDocument?.bookMetaData?.getProperty("Version")
-        val existingVersionDate = existingDocument?.bookMetaData?.getProperty("SwordVersionDate") ?: "-"
-
-        val inDownloadScreen = context is DownloadActivity
-
-        val versionLatest = document.bookMetaData.getProperty("Version")
-        val versionLatestDate = document.bookMetaData.getProperty("SwordVersionDate") ?: "-"
-
-        val versionMessageInstalled = if(existingVersion != null)
-            application.getString(R.string.module_about_installed_version,
-                try {
-                    Version(existingVersion).toString()
-                } catch (e: Exception) {
-                    Log.e(TAG, "Error parsing version $existingVersion", e)
-                    existingVersion
-                }, existingVersionDate)
-        else null
-
-        val versionMessageLatest = if(versionLatest != null)
-            application.getString((
-                if (existingDocument != null)
-                    R.string.module_about_latest_version
-                else
-                    R.string.module_about_installed_version),
-                try {Version(versionLatest).toString()} catch(e: Exception) {versionLatest}, versionLatestDate)
-        else null
-
-        if(versionMessageLatest != null) {
-            about += "\n\n" + versionMessageLatest
-            if(versionMessageInstalled != null && inDownloadScreen)
-                about += "\n" + versionMessageInstalled
-        }
-
-        val history = document.bookMetaData.getValues("History")
-        if(history != null) {
-            about += "\n\n" + application.getString(R.string.about_version_history, "\n" +
-                history.reversed().joinToString("\n"))
-        }
-
-        // add versification
-        if (document is SwordBook) {
-            val versification = document.versification
-            val versificationMsg = application.getString(R.string.module_about_versification, versification.name)
-            about += "\n\n" + versificationMsg
-        }
-
-        // add id
-        if (document is SwordBook) {
-            val repoName = document.getProperty(DownloadManager.REPOSITORY_KEY)
-            val repoMessage = if(repoName != null) application.getString(R.string.module_about_repository, repoName) else ""
-            val osisIdMessage = application.getString(R.string.module_about_osisId, document.initials)
-            about += """
-
-
-                $osisIdMessage
-                
-                $repoMessage
-                """.trimIndent()
-        }
-        about = about.replace("\n", "<br>")
-        val spanned = htmlToSpan(about)
-        suspendCoroutine<Any?> {
-            val d = AlertDialog.Builder(context)
-                .setMessage(spanned)
-                .setCancelable(false)
-                .setPositiveButton(R.string.okay) { dialog, buttonId ->
-                    it.resume(null)
-                }.create()
-            d.show()
-            val textView = d.findViewById<TextView>(android.R.id.message)!!
-            textView.movementMethod = LinkMovementMethod.getInstance()
-        }
-    }
-
-    fun showHelp(callingActivity: ActivityBase, filterItems: List<Int>? = null, showVersion: Boolean = false) {
-        val app = application
-        val versionMsg = app.getString(R.string.version_text, applicationVersionName)
-
-        data class HelpItem(val title: Int, val text: Int, val videoLink: String? = null, val docPath: String? = null)
-
-        val help = listOf(
-            HelpItem(R.string.help_nav_title, R.string.help_nav_text, docPath = "navigation.html"),
-            HelpItem(R.string.help_contextmenus_title, R.string.help_contextmenus_text),
-            HelpItem(R.string.help_window_pinning_title, R.string.help_window_pinning_text, windowPinningVideo, docPath = "windows.html"),
-            HelpItem(R.string.help_bookmarks_title, R.string.help_bookmarks_text, bookmarksMyNotesPlaylist, docPath = "bookmarks.html"), // beta video
-            HelpItem(R.string.studypads, R.string.help_studypads_text, studyPadsVideo, docPath = "study_pads.html"), // beta video
-            HelpItem(R.string.help_search_title, R.string.help_search_text2, docPath = "search.html"),
-            HelpItem(R.string.help_workspaces_title, R.string.help_workspaces_text, workspacesVideo, docPath = "workspaces.html"),
-            HelpItem(R.string.help_hidden_features_title, R.string.help_hidden_features_text)
-        ).run {
-            if(filterItems != null) {
-                filter { filterItems.contains(it.title) }
-            } else this
-        }
-
-        val buy = app.getString(R.string.buy_development)
-        val support = app.getString(R.string.buy_development2)
-        val heartIcon = ImageSpan(getTintedDrawable(R.drawable.baseline_attach_money_24))
-        val buyMessage = "<b>$support</b>: <a href=\"$buyDevelopmentLink\">$buy</a>"
-        val iconStr = SpannableString("* ")
-        iconStr.setSpan(heartIcon, 0, 1, SpannableString.SPAN_EXCLUSIVE_EXCLUSIVE)
-        val spannedBuy = TextUtils.concat(iconStr, htmlToSpan(buyMessage))
-
-        var htmlMessage = ""
-
-        for(helpItem in help) {
-            val helpText = app.getString(helpItem.text).replace("\n", "<br>")
-
-            val links = mutableListOf<String>()
-            if(helpItem.videoLink != null) {
-                links.add("&bull;&nbsp;<i><a href=\"${helpItem.videoLink}\">${app.getString(R.string.watch_tutorial_video)}</a></i>")
-            }
-            if(helpItem.docPath != null) {
-                links.add("&bull;&nbsp;<i><a href=\"$DOCS_URL_PREFIX${helpItem.docPath}\">${app.getString(R.string.help_read_more_link)}</a></i>")
-            }
-            val linksHtml = if(links.isNotEmpty()) "<br>${links.joinToString("<br>")}<br>" else ""
-
-            htmlMessage += "<b>${app.getString(helpItem.title)}</b><br>$helpText<br>$linksHtml<br>"
-        }
-
-        val fullDocsLink = app.getString(R.string.help_full_documentation_link)
-        val fullDocsMessage = "<a href=\"$DOCS_URL_PREFIX\">$fullDocsLink</a><br><br>"
-
-        val spanned = TextUtils.concat(htmlToSpan(htmlMessage), htmlToSpan(fullDocsMessage), spannedBuy, if(showVersion) htmlToSpan("<br><br><i>$versionMsg</i>") else "")
-
-        val d = AlertDialog.Builder(callingActivity)
-            .setTitle(R.string.help)
-            .setIcon(R.drawable.ic_logo)
-            .setMessage(spanned)
-            .setPositiveButton(android.R.string.ok) { _, _ ->  }
-            .create()
-
-        d.show()
-        d.findViewById<TextView>(android.R.id.message)!!.movementMethod = LinkMovementMethod.getInstance()
+        documentDialogsCore(application).showAbout(document)
     }
 
     /**
-     * Show a help dialog with a short blurb and a clickable "Read more in the manual" link.
-     *
-     * The link opens [helpPath] resolved against the docs.andbible.org URL prefix.
+     * Shows one shared [net.bible.sharedui.app.ports.HelpAndTips.Item] as a fire-and-forget notice (the single
+     * OK button, the full-docs link and the sponsor line). The whole tip list lives in the full-screen Help & tips
+     * screen; this is for the contextual single-tip dialogs (the workspace selector's help).
+     */
+    fun showTipDialog(item: net.bible.sharedui.app.ports.HelpAndTips.Item) {
+        val app = application
+        dialogs.post(documentDialogsCore(app).helpNotice(
+            listOf(net.bible.sharedui.app.ports.DocumentDialogsCore.HelpItem(
+                app.getString(helpTipStringIds.getValue(item.titleKey)),
+                app.getString(helpTipStringIds.getValue(item.textKey)),
+                item.docPage,
+            )),
+            okText = app.getString(android.R.string.ok),
+        ))
+    }
+
+    /** Resource lookup for the keys of [net.bible.sharedui.app.ports.HelpAndTips.items] (explicit, so resource shrinking is safe). */
+    val helpTipStringIds: Map<String, Int> = mapOf(
+        "help_nav_title" to R.string.help_nav_title, "help_nav_text" to R.string.help_nav_text,
+        "help_contextmenus_title" to R.string.help_contextmenus_title, "help_contextmenus_text" to R.string.help_contextmenus_text,
+        "help_study_tools_title" to R.string.help_study_tools_title, "help_study_tools_text" to R.string.help_study_tools_text,
+        "help_window_pinning_title" to R.string.help_window_pinning_title, "help_window_pinning_text" to R.string.help_window_pinning_text,
+        "help_bookmarks_title" to R.string.help_bookmarks_title, "help_bookmarks_text" to R.string.help_bookmarks_text,
+        "studypads" to R.string.studypads, "help_studypads_text" to R.string.help_studypads_text,
+        "help_search_title" to R.string.help_search_title, "help_search_text2" to R.string.help_search_text2,
+        "help_workspaces_title" to R.string.help_workspaces_title, "help_workspaces_text" to R.string.help_workspaces_text,
+        "help_look_and_feel_title" to R.string.help_look_and_feel_title, "help_look_and_feel_text" to R.string.help_look_and_feel_text,
+        "help_hidden_features_title" to R.string.help_hidden_features_title, "help_hidden_features_text" to R.string.help_hidden_features_text,
+    )
+
+    fun showLicence(activity: ActivityBase) {
+        val html = application.resources.openRawResource(R.raw.license).use { it.readBytes().decodeToString() }
+        dialogs.post(AppDialogRequest.Message(
+            title = activity.getString(R.string.app_licence_title),
+            message = html,
+            confirmText = activity.getString(android.R.string.ok),
+            cancellable = true,
+            presentation = net.bible.sharedcore.ui.dialog.DialogPresentation.Page,
+        ))
+    }
+
+    /**
+     * Show a help dialog with a short blurb and a "Help in the user guide" link (#4159), which opens Help & tips at
+     * [topic]'s guide page (with its tutorial videos), e.g. `DocsLink.AI_SETTING_PERMISSIONS`.
      *
      * @param activity Activity used to launch the dialog.
      * @param titleResId String resource for the dialog title.
      * @param messageResId String resource for the short blurb shown above the link.
-     * @param helpPath Path under https://docs.andbible.org/en/latest/, e.g. "ai.html#permissions".
      */
     fun showHelpDialog(
         activity: Activity,
         titleResId: Int,
         messageResId: Int,
-        helpPath: String,
+        topic: net.bible.sharedcore.docs.DocsLink,
     ) {
-        val readMore = activity.getString(R.string.help_read_more_link)
-        val messageHtml = activity.getString(messageResId) +
-            "<br><br><i><a href=\"$DOCS_URL_PREFIX$helpPath\">$readMore</a></i>"
-        val spanned = htmlToSpan(messageHtml)
-        val dialog = AlertDialog.Builder(activity)
-            .setTitle(titleResId)
-            .setMessage(spanned)
-            .setPositiveButton(R.string.okay, null)
-            .show()
-        dialog.findViewById<TextView>(android.R.id.message)?.movementMethod =
-            LinkMovementMethod.getInstance()
+        dialogs.post(documentDialogsCore(activity).helpDialog(
+            activity.getString(titleResId), activity.getString(messageResId), topic,
+        ))
     }
 
-    /** Base URL for AndBible's user documentation. Help dialog links resolve their paths against this. */
-    private const val DOCS_URL_PREFIX = "https://docs.andbible.org/en/latest/"
+    /** The BCP-47 tag of the language the app's strings resolve to (the context's first locale). */
+    fun appLanguageTag(context: Context): String =
+        context.resources.configuration.locales.get(0).toLanguageTag()
 
-    fun openLink(link: String, forceAsk: Boolean = false) {
+    /**
+     * Opens [link] in a browser immediately, no question asked -- classic `openLink`'s own `else`
+     * branch, extracted (C1 fix) so a Compose caller that has ALREADY asked its own "open external
+     * link?" question (`AbLinkRouting`, driven by [isDiscrete]) does not ask a SECOND time through
+     * [openLink]'s `AppDialogController` FIFO -- which would also queue behind, and so be hidden
+     * by, whatever dialog contains the link.
+     */
+    fun openLinkNow(link: String) {
         val activity = CurrentActivityHolder.currentActivity!!
-        if (isDiscrete || forceAsk) {
-            activity.lifecycleScope.launch(Dispatchers.Main) {
-                if(Dialogs.simpleQuestion(activity,
-                        message = net.bible.android.view.activity.page.application.getString(R.string.external_link_question, link),
-                        title = net.bible.android.view.activity.page.application.getString(R.string.external_link),
-                    )
-                ) {
-                    try {
-                        activity.startActivityForResult(Intent(Intent.ACTION_VIEW, Uri.parse(link)),
-                            ActivityBase.STD_REQUEST_CODE
-                        )
-                    } catch (e: android.content.ActivityNotFoundException) {
-                        Log.e(TAG, "No activity found to handle link: $link", e)
-                        ABEventBus.post(ToastEvent(application.getString(R.string.error_opening_link, link)))
-                    }
-                }
-            }
-        } else {
-            try {
-                activity.startActivityForResult(Intent(Intent.ACTION_VIEW, Uri.parse(link)),
-                    ActivityBase.STD_REQUEST_CODE
-                )
-            } catch (e: android.content.ActivityNotFoundException) {
-                Log.e(TAG, "No activity found to handle link: $link", e)
-                ABEventBus.post(ToastEvent(application.getString(R.string.error_opening_link, link)))
+        try {
+            activity.startActivityForResult(Intent(Intent.ACTION_VIEW, Uri.parse(link)),
+                ActivityBase.STD_REQUEST_CODE
+            )
+        } catch (e: android.content.ActivityNotFoundException) {
+            Log.e(TAG, "No activity found to handle link: $link", e)
+            UserMessages.toast(application.getString(R.string.error_opening_link, link))
+        }
+    }
+
+    /** Non-Compose callers only (a WebView link, …): asks first in discrete mode (or with [forceAsk]) through the
+     *  shared `AppDialogController` FIFO, same as before C1. A Compose dialog body's link goes through
+     *  `AbLinkRouting`/[openLinkNow] instead -- see [openLinkNow]'s kdoc for why. The question itself and the
+     *  trusted-host skip (#4155) are the shared `ExternalLinks.confirmAndOpen` ones. */
+    fun openLink(link: String, forceAsk: Boolean = false) {
+        if (!isDiscrete && !forceAsk) return openLinkNow(link)
+        val activity = CurrentActivityHolder.currentActivity!!
+        activity.lifecycleScope.launch(Dispatchers.Main) {
+            AndroidExternalLinks().confirmAndOpen(link, KoinJavaComponent.get(AppDialogController::class.java)) {
+                // The current activity's (localized) context, resolved when shown: not captured until answered.
+                net.bible.sharedui.strings.AndroidStrings(CurrentActivityHolder.currentActivity ?: application)
             }
         }
     }
 
-    fun verifySignature(file: File, signatureFile: File): Boolean {
-        // Adapted from https://stackoverflow.com/questions/34066949/verify-digital-signature-on-android
-        if(!signatureFile.canRead()) return false
-        val reader = PemReader(InputStreamReader(application.resources.openRawResource(R.raw.publickey)))
-        val data = file.inputStream()
-        val signatureData = signatureFile.inputStream()
+    /** The release-key verifier shared with desktop and iOS (SHA1withRSA, detached binary `.sign` file). */
+    private val featureSignatureVerifier by lazy { net.bible.sharedlogic.security.FeatureSignatureVerifier() }
 
-        val publicKeyPem = reader.readPemObject()
-        val publicKeyBytes: ByteArray = publicKeyPem.content
-        val keyFactory = KeyFactory.getInstance("RSA")
-        val publicKeySpec = X509EncodedKeySpec(publicKeyBytes)
-        val publicKey = keyFactory.generatePublic(publicKeySpec) as RSAPublicKey
-        val signature = Signature.getInstance("SHA1withRSA")
-        signature.initVerify(publicKey)
-        val buffy = ByteArray(16 * 1024)
-        var read = -1
-        while (data.read(buffy).also { read = it } != -1) {
-            signature.update(buffy, 0, read)
-        }
-        val signatureBytes = ByteArray(publicKey.modulus.bitLength() / 8)
-        signatureData.read(signatureBytes)
-        return signature.verify(signatureBytes)
-    }
-    
+    /** Whether [file] matches its detached [signatureFile]; use [verifyFeatureBytes] when the verified bytes are also served. */
+    fun verifySignature(file: File, signatureFile: File): Boolean =
+        featureSignatureVerifier.verify(file.toOkioPath(), signatureFile.toOkioPath())
+
+    /** Verifies already-read feature [content] against [signatureFile], so the very same bytes can then be served. */
+    fun verifyFeatureBytes(content: ByteArray, signatureFile: File): Boolean =
+        featureSignatureVerifier.verifyBytes(content, signatureFile.toOkioPath())
+
     private var ttsNotificationManager: TextToSpeechNotificationManager? = null
     private var ttsWidgetManager: SpeakWidgetManager? = null
 
-    var initialized = false
-    private var booksInitialized = false
+    internal var myDocumentRegistration: kotlinx.coroutines.Job? = null
+        private set
+
+    /** Owned by [ReadingAppInit]; kept here so every existing reader and test double keeps working. */
+    var initialized: Boolean
+        get() = ReadingAppInit.initialized
+        set(value) { if (value) ReadingAppInit.markInitialized() else ReadingAppInit.reset() }
+    private val readingAppInitPlatform: ReadingAppInitPlatform by lazy { net.bible.android.platform.AndroidReadingAppInitPlatform() }
     val isOnyxDevice get() = Build.BRAND.lowercase() == "onyx"
 
-    fun initializeApp() {
-        if(!initialized) {
-            try {
-                val pid = android.os.Process.myPid()
-                Runtime.getRuntime().exec("logcat -P '$pid'").waitFor()
-            } catch (e: Exception) {
-                Log.w(TAG, "Logcat could not be run")
-            }
-
-            DatabaseContainer.ready = true
-            DatabaseContainer.instance
-            buildActivityComponent().inject(this@CommonUtils)
-            if (ttsNotificationManager == null) {
-                ttsNotificationManager = TextToSpeechNotificationManager()
-            }
-            if(!BuildVariant.Appearance.isDiscrete && ttsWidgetManager == null) {
-                ttsWidgetManager = SpeakWidgetManager()
-            }
-
-            addManuallyInstalledMyBibleBooks()
-            addManuallyInstalledMySwordBooks()
-            addManuallyInstalledESwordBooks()
-            addManuallyInstalledEpubBooks()
-            addManuallyInstalledTtfBooks()
-            addManuallyInstalledCsvPromptBooks()
-            MyDocumentBookManager.registerAllDocuments()
-
-            // IN practice we don't need to restore this data, because it is stored by JSword in book
-            // metadata (persisted by JSWORD to files) too.
-            //docDao.getAll().forEach {
-            //    Books.installed().getBook(it.initials)?.putProperty(REPOSITORY_KEY, it.repository)
-            //}
-
-            initialized = true
+    /** Creates the TTS notification manager and the speak widget manager once; call on the main thread. */
+    internal fun startPlatformServices() {
+        if (ttsNotificationManager == null) {
+            ttsNotificationManager = TextToSpeechNotificationManager()
         }
-
-        if(!booksInitialized && Books.installed().getBooks { it.bookCategory == BookCategory.BIBLE }.isNotEmpty()) {
-            if(!application.isRunningTests) {
-                for (it in docDao.getUnlocked()) {
-                    val book = Books.installed().getBook(it.initials)
-                    book.unlock(it.cipherKey)
-                }
-            }
-            booksInitialized = true
+        if(!BuildVariant.Appearance.isDiscrete && ttsWidgetManager == null) {
+            ttsWidgetManager = SpeakWidgetManager()
         }
     }
 
-    suspend fun initializeAppCoroutine() {
+    /**
+     * @param blockOnCipherUnlock true (default) keeps the old guarantee for synchronous non-UI entry points (speak
+     * widget, TTS notification, media button): the stored cipher keys are applied before this returns, so the caller
+     * may read text at once. The Compose host passes false: the unlock then runs in the background and every reader
+     * awaits it ([ReadingAppInit.awaitCipherUnlock]), so Main never decrypts.
+     */
+    fun initializeApp(blockOnCipherUnlock: Boolean = true) {
         if(!initialized) {
             try {
                 val pid = android.os.Process.myPid()
@@ -1251,32 +950,30 @@ object CommonUtils : CommonUtilsBase() {
                 Log.w(TAG, "Logcat could not be run")
             }
 
-            DatabaseContainer.ready = true
-            DatabaseContainer.instance
-            withContext(Dispatchers.Main) {
-                buildActivityComponent().inject(this@CommonUtils)
-                if (ttsNotificationManager == null) {
-                    ttsNotificationManager = TextToSpeechNotificationManager()
-                }
-                if(!BuildVariant.Appearance.isDiscrete && ttsWidgetManager == null) {
-                    ttsWidgetManager = SpeakWidgetManager()
-                }
-            }
-            withContext(Dispatchers.IO) {
-                addManuallyInstalledMyBibleBooks()
-                addManuallyInstalledMySwordBooks()
-                addManuallyInstalledESwordBooks()
-                addManuallyInstalledEpubBooks()
-                addManuallyInstalledTtfBooks()
-                addManuallyInstalledCsvPromptBooks()
-            }
-            // Must run on the main thread — SwordGenBook and JSword's Activator
-            // are not thread-safe. Running registerAllDocuments() on a background
-            // thread races with workspace restore and can leave the new
-            // SwordGenBook's internal key map null. See MyDocumentBookManager
-            // class kdoc and commit 9d63d1e7c (sync handler fix).
-            withContext(Dispatchers.Main) {
+            // #4112: damaged user data (or any open failure) leaves the app uninitialised with the databases "not
+            // ready", so settings reads answer defaults instead of throwing the damage again. openForUse owns that
+            // transition, so a failure here never undoes an open that succeeded meanwhile on another thread.
+            DatabaseContainer.openForUse()
+            loadSnapshotStoresInBackground()
+            startPlatformServices()
+
+            addManuallyInstalledMyBibleBooks(startupDiscovery = true)
+            addManuallyInstalledMySwordBooks(startupDiscovery = true)
+            addManuallyInstalledESwordBooks(startupDiscovery = true)
+            // One background summary for every module that failed to open (#4293). This has to happen here: this
+            // call marks ReadingAppInit initialised, so ReadingAppInit's own scan-and-flush never runs on Android.
+            // BibleApplication subscribed to UserMessages in onCreate, so a headless entry gets the notification too.
+            net.bible.service.sword.flushModuleLoadFailures()
+            addManuallyInstalledEpubBooks(net.bible.android.platform.AndroidCoreStrings(application), net.bible.android.platform.AndroidAppEnvironment(application), startupDiscovery = true)
+            addManuallyInstalledTtfBooks()
+            addManuallyInstalledBackgroundImageBooks()
+            addManuallyInstalledCsvPromptBooks()
+            // Synchronous framework entry points cannot block Main on registration.
+            // Reading startup awaits this queue in initializeAppCoroutine before restoring windows.
+            myDocumentRegistration = MyDocumentBookManager.launcher.launch("mydocument-sync") {
                 MyDocumentBookManager.registerAllDocuments()
+                // every book is registered now: safe to sweep legacy search indexes of uninstalled books
+                SwordEnvironmentInitialisation.deleteOrphanLegacyIndexesInBackground()
             }
 
             // IN practice we don't need to restore this data, because it is stored by JSword in book
@@ -1285,17 +982,94 @@ object CommonUtils : CommonUtilsBase() {
             //    Books.installed().getBook(it.initials)?.putProperty(REPOSITORY_KEY, it.repository)
             //}
 
-            initialized = true
+            ReadingAppInit.markInitialized()
         }
 
-        if(!booksInitialized && Books.installed().getBooks { it.bookCategory == BookCategory.BIBLE }.isNotEmpty()) {
-            if(!application.isRunningTests) {
-                for (it in docDao.getUnlocked()) {
-                    Books.installed().getBook(it.initials)?.unlock(it.cipherKey)
-                }
-            }
-            booksInitialized = true
+        if (blockOnCipherUnlock) {
+            if (!ReadingAppInit.cipherKeysUnlocked) blockingAtEdge { ReadingAppInit.unlockStoredCipherKeys() } // L1-edge: synchronous non-UI entry (widget/media-button) reads text right after
+        } else {
+            // Never on Main: readers of enciphered books await it (ReadingAppInit.awaitCipherUnlock).
+            ReadingAppInit.unlockStoredCipherKeysInBackground()
         }
+    }
+
+    /**
+     * [initializeApp] for an entry point without a screen of its own (speak widget, TTS notification, media button):
+     * damaged user-data databases (#4112) end it quietly with false instead of crashing the process. The damage is
+     * remembered ([DatabaseContainer.forgetCorruption]), so repeated broadcasts do not check the files again. A
+     * notification tells the user that the app's data needs attention; tapping it opens the startup's recovery
+     * question. Any other failure propagates as before.
+     */
+    fun initializeAppForHeadlessEntry(): Boolean = try {
+        // #4176: a process in crash safe mode initialises nothing; the user is offered the report when the app is opened.
+        if (net.bible.android.control.report.StartupCrashGuard.safeMode) return false
+        initializeApp()
+        true
+    } catch (e: Exception) {
+        val damaged = e.corruptDatabasesOrNull() ?: throw e
+        Log.w(TAG, "Damaged data (${damaged.databases.joinToString { it.fileName }}): headless entry skipped")
+        notifyDamagedDataNeedsAttention()
+        false
+    }
+
+    /** Opens [net.bible.android.view.activity.StartupActivity] in a fresh task: its recovery question (#4112). */
+    fun damagedDataRecoveryPendingIntent(context: Context): PendingIntent = PendingIntent.getActivity(
+        context, DAMAGED_DATA_NOTIFICATION_ID,
+        Intent(context, net.bible.android.view.activity.StartupActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+    )
+
+    /**
+     * Tells the user, from a headless entry that met damaged data (#4112), that the app needs to be opened: one
+     * notification (re-posted, not stacked, by later entries) whose tap opens the startup's recovery question. A
+     * discrete build posts it on its neutral calculator channel under the calculator name. Never throws: a missing
+     * notification permission only means the user meets the question at the next app start.
+     */
+    private fun notifyDamagedDataNeedsAttention() {
+        try {
+            val text = application.getString(R.string.damaged_data_needs_attention)
+            val discrete = BuildVariant.Appearance.isDiscrete
+            val notification = androidx.core.app.NotificationCompat.Builder(
+                application, if (discrete) CALC_NOTIFICATION_CHANNEL else "generic-notifications",
+            )
+                .setSmallIcon(if (discrete) R.drawable.ic_calc_24 else R.drawable.ic_ichtys)
+                .setContentTitle(application.getString(if (discrete) R.string.app_name_calculator else R.string.app_name_medium))
+                .setContentText(text)
+                .setStyle(androidx.core.app.NotificationCompat.BigTextStyle().bigText(text))
+                .setContentIntent(damagedDataRecoveryPendingIntent(application))
+                .setAutoCancel(true)
+                .setOnlyAlertOnce(true)
+                .build()
+            val manager = application.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            manager.notify(DAMAGED_DATA_NOTIFICATION_ID, notification)
+        } catch (e: Exception) {
+            Log.w(TAG, "Damaged-data notification could not be posted", e)
+        }
+    }
+
+    /**
+     * A host recreated directly (process death) only runs [initializeApp], never [initializeAppCoroutine]. Start the
+     * snapshot loads here without blocking; writes that arrive before they finish are applied to the loaded rows.
+     * The job is owned by [DatabaseContainer.aiLifetime]: every database reset, close or restore cancels and joins it
+     * before closing (a Room 3 close under its in-flight read is a native crash). A cancelled load leaves the store
+     * unloaded (factory defaults) until a later [initializeAppCoroutine] loads it; the host bootstrap joins this job
+     * through [awaitSnapshotLoadsAtEdge].
+     */
+    @androidx.annotation.VisibleForTesting
+    internal fun loadSnapshotStoresInBackground(): kotlinx.coroutines.Job = ReadingAppInit.loadSnapshotStoresInBackground()
+
+    /**
+     * The cold-start barrier for the snapshot stores: the process-death path never runs [initializeAppCoroutine], so
+     * the host bootstrap joins the background load here before anything reads a store. See
+     * [ReadingAppInit.awaitSnapshotLoadsAtEdge].
+     */
+    internal fun awaitSnapshotLoadsAtEdge() = ReadingAppInit.awaitSnapshotLoadsAtEdge()
+
+    suspend fun initializeAppCoroutine() {
+        ReadingAppInit.initialise(readingAppInitPlatform)
+        // The settings store answers defaults until now: re-read the activity menu preference (#4007).
+        runCatching { org.koin.mp.KoinPlatform.getKoinOrNull()?.getOrNull<net.bible.android.control.activity.ActivityMenuPreference>()?.refresh() }
     }
 
     fun prepareForDestruction() {
@@ -1308,126 +1082,17 @@ object CommonUtils : CommonUtilsBase() {
         ttsWidgetManager?.destroy()
         ttsNotificationManager = null
         ttsWidgetManager = null
-        initialized = false
+        ReadingAppInit.reset()
     }
 
     fun prepareData() {
-        val dataVersionNow = 1L
-        val dataVersion = settings.getLong("data-version", 0)
-        if(dataVersion < 1) {
-            prepareExampleBookmarksAndWorkspaces()
-        }
-        if(dataVersion != dataVersionNow) {
-            settings.setLong("data-version", dataVersionNow)
-        }
+        blockingAtEdge { ReadingAppInit.prepareData(readingAppInitPlatform) } // L1-edge: synchronous first-run bootstrap (prepareData runs on the host UI thread before the window repository exists)
     }
 
-    const val lorem = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum."
+    const val lorem = ReadingAppInit.LOREM
 
-    val defaultBible get() = Books.installed().getBooks { it.bookCategory == BookCategory.BIBLE }[0] as SwordBook
-    val defaultVerse: VerseRange get() {
-        val (otVerse, ntVerse, psVerse) =
-            listOf("Gen.1.1-Gen.1.3", "Joh.3.16-Joh.3.18", "Ps.1.1-Ps.1.3")
-                .map {
-                    VerseRangeFactory.fromString(KJVA, it).toV11n(defaultBible.versification)
-                }
-        return when {
-            defaultBible.contains(ntVerse.start) -> ntVerse
-            defaultBible.contains(otVerse.start) -> otVerse
-            else -> psVerse
-        }
-    }
-
-    private fun prepareExampleBookmarksAndWorkspaces() {
-        val bookmarkDao = DatabaseContainer.instance.bookmarkDb.bookmarkDao()
-        val hasExistingBookmarks = bookmarkDao.allBookmarks(BookmarkSortOrder.ORDER_NUMBER).isNotEmpty()
-
-        val migratedNotesName = application.getString(R.string.migrated_my_notes)
-        var highlightLabels = emptyList<BookmarkEntities.Label>()
-
-        if(bookmarkDao.allLabelsSortedByName().none { !it.name.startsWith("__") && it.name != migratedNotesName }) {
-            val redLabel = BookmarkEntities.Label(name = application.getString(R.string.label_red), type = LabelType.HIGHLIGHT, color = Color.argb(255, 255, 0, 0), underlineStyleWholeVerse = false, favourite = true)
-            val greenLabel = BookmarkEntities.Label(name = application.getString(R.string.label_green), type = LabelType.HIGHLIGHT, color = Color.argb(255, 0, 255, 0), underlineStyleWholeVerse = false, favourite = true)
-            val blueLabel = BookmarkEntities.Label(name = application.getString(R.string.label_blue), type = LabelType.HIGHLIGHT, color = Color.argb(255, 0, 0, 255), underlineStyleWholeVerse = false, favourite = true)
-            val underlineLabel = BookmarkEntities.Label(name = application.getString(R.string.label_underline), type = LabelType.HIGHLIGHT, color = Color.argb(255, 255, 0, 255), underlineStyle = true, underlineStyleWholeVerse = true, favourite = true)
-
-            highlightLabels = listOf(
-                redLabel,
-                greenLabel,
-                underlineLabel,
-                blueLabel,
-            )
-
-            val salvationLabel = BookmarkEntities.Label(name = application.getString(R.string.label_salvation), type = LabelType.EXAMPLE, color = Color.argb(255,  100, 0, 150))
-            bookmarkDao.insertLabels(highlightLabels)
-
-            fun getBookmark(verseRange: VerseRange, start: Double, end: Double): BookmarkEntities.BibleBookmarkWithNotes {
-                val v1 = verseRange.toVerseArray()[start.toInt()]
-                val v2 = verseRange.toVerseArray()[end.toInt()]
-                val l1 = SwordContentFacade.getCanonicalText(defaultBible, v1, true).length
-                val l2 = SwordContentFacade.getCanonicalText(defaultBible, v2, true).length
-                val tr = BookmarkEntities.TextRange(((start - start.toInt())*l1).roundToInt(), ((end-end.toInt()) * l2).roundToInt())
-                val v = VerseRange(v1.versification, v1, v2)
-
-                return BookmarkEntities.BibleBookmarkWithNotes(v, textRange = tr, wholeVerse = false, book = defaultBible)
-            }
-
-            if(!hasExistingBookmarks) {
-                bookmarkDao.insert(salvationLabel)
-
-                // first bookmark, full verses, with underline
-                var b = BookmarkEntities.BibleBookmarkWithNotes(defaultVerse, textRange = null, wholeVerse = true, book = defaultBible).apply { primaryLabelId = underlineLabel.id }
-                bookmarkDao.insert(b.bookmarkEntity)
-                bookmarkDao.insert(BookmarkEntities.BibleBookmarkToLabel(b.id, underlineLabel.id))
-                bookmarkDao.insert(BookmarkEntities.BibleBookmarkToLabel(b.id, salvationLabel.id))
-
-                // second bookmark, red
-                b = getBookmark(defaultVerse, 1.0, 1.5).apply { primaryLabelId = redLabel.id }
-                bookmarkDao.insert(b.bookmarkEntity)
-                bookmarkDao.insert(BookmarkEntities.BibleBookmarkToLabel(b.id, redLabel.id))
-
-                // third bookmark, green
-                b = getBookmark(defaultVerse, 1.2, 1.4).apply {
-                    primaryLabelId = greenLabel.id
-                    notes = lorem
-                }
-                bookmarkDao.insert(b.bookmarkEntity)
-                bookmarkDao.insert(b.noteEntity!!)
-
-                bookmarkDao.insert(BookmarkEntities.BibleBookmarkToLabel(b.id, greenLabel.id))
-
-                val salvationVerses = listOf("Joh.3.3", "Tit.3.3-Tit.3.7", "Rom.3.23-Rom.3.24", "Rom.4.3", "1Tim.1.15", "Eph.2.8-Eph.2.9", "Isa.6.3", "Rev.4.8", "Exo.20.2-Exo.20.17")
-                    .mapNotNull { try {VerseRangeFactory.fromString(KJVA, it)} catch (e: NoSuchVerseException) {
-                        Log.e("CommonUtils", "NoSuchVerseException for ${it}??!", e)
-                        null 
-                    }}
-
-                salvationVerses
-                    .map {
-                        BookmarkEntities.BibleBookmarkWithNotes(it, textRange = null, wholeVerse = true, book = null).apply { type = BookmarkType.EXAMPLE }
-                    }.forEach {
-                        bookmarkDao.insert(it.bookmarkEntity)
-                        bookmarkDao.insert(BookmarkEntities.BibleBookmarkToLabel(it.id, salvationLabel.id))
-                    }
-            }
-        }
-        val workspaceDao = DatabaseContainer.instance.workspaceDb.workspaceDao()
-        val ws = workspaceDao.allWorkspaces()
-        if(ws.isNotEmpty()) {
-            workspaceDao.updateWorkspaces(ws)
-            settings.setBoolean("first-time", false)
-        } else {
-            val workspaceSettings = WorkspaceEntities.WorkspaceSettings()
-            val workspaceIds = listOf(
-                WorkspaceEntities.Workspace(name = application.getString(R.string.workspace_number, 1), workspaceSettings = workspaceSettings),
-                WorkspaceEntities.Workspace(name = application.getString(R.string.workspace_number, 2), workspaceSettings = workspaceSettings),
-            ).map {
-                workspaceDao.insertWorkspace(it)
-                it.id
-            }
-            settings.setString("current_workspace_id", workspaceIds[0].toString())
-        }
-    }
+    val defaultBible get() = net.bible.android.control.page.defaultBible()
+    val defaultVerse: VerseRange get() = net.bible.android.control.page.defaultVerse()
 
     fun makeLarger(icon: Drawable, sizeMultiplier: Float = 1.0f): Drawable = LayerDrawable(arrayOf(icon)).apply {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
@@ -1509,44 +1174,6 @@ object CommonUtils : CommonUtilsBase() {
         }
     }
 
-    fun fixAlertDialogButtons(dialog: AlertDialog) {
-        val positiveButton = dialog.findViewById<Button>(android.R.id.button1)
-        val negativeButton = dialog.findViewById<Button>(android.R.id.button2)
-        val neutralButton = dialog.findViewById<Button>(android.R.id.button3)
-        
-        val container = positiveButton?.parent
-        if(container is FrameLayout) {
-            container.layoutParams = FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM)
-        } else if(container is LinearLayout) {
-            // For LinearLayout (older Android versions), ensure proper orientation and layout
-            container.orientation = LinearLayout.HORIZONTAL
-            val layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.0f)
-            layoutParams.setMargins(convertDipsToPx(4), 0, convertDipsToPx(4), 0)
-            
-            // Apply equal weight to all visible buttons for even distribution
-            positiveButton.layoutParams = layoutParams
-            negativeButton?.layoutParams = layoutParams
-            neutralButton?.layoutParams = layoutParams
-        }
-        
-        // Ensure buttons have appropriate text size and padding to prevent overflow
-        listOfNotNull(positiveButton, negativeButton, neutralButton).forEach { button ->
-            button.setPadding(convertDipsToPx(8), convertDipsToPx(4), convertDipsToPx(8), convertDipsToPx(4))
-            button.minHeight = convertDipsToPx(36)
-            
-            // Ensure proper text alignment and baseline alignment
-            button.gravity = Gravity.CENTER
-            button.includeFontPadding = false
-            button.setSingleLine(false)
-            button.maxLines = 2
-            
-            // Reduce text size slightly if there are 3 buttons to ensure they fit
-            if (listOfNotNull(positiveButton, negativeButton, neutralButton).size >= 3) {
-                button.textSize = 14f
-            }
-        }
-    }
-
     suspend fun checkPoorTranslations(activity: ActivityBase): Boolean {
         val languageTag = Locale.getDefault().toLanguageTag()
         val languageCode = Locale.getDefault().language
@@ -1583,48 +1210,65 @@ object CommonUtils : CommonUtilsBase() {
             return true
         }
 
-        return suspendCoroutine {
-            val lang = Locale.getDefault().displayLanguage
-            val instr = application.getString(R.string.instructions_for_translators)
-            val instructionsUrl = "https://github.com/AndBible/and-bible/wiki/Translating-User-Interface"
-            val instructionsLink = "<a href=\"$instructionsUrl\">$instr</a>"
-            val msg = htmlToSpan(application.getString(R.string.incomplete_translation, lang, application.getString(R.string.app_name_long), instructionsLink))
-            val dlgBuilder = AlertDialog.Builder(activity)
-                .setMessage(msg)
-                .setCancelable(false)
-                .setPositiveButton(R.string.proceed_anyway) { _, _ -> it.resume(true) }
-                .setNegativeButton(R.string.beta_notice_dismiss_until_update) { _, _ ->
-                    settings.setString("poor-translations-dismissed-version", mainVersion)
-                    settings.setString("poor-translations-dismissed", languageTag)
-                    it.resume(true)
-                }
-                .setNeutralButton(R.string.close) { _, _ ->
-                    it.resume(false)
-                    activity.finish()
-                }
+        val lang = Locale.getDefault().displayLanguage
+        val instr = application.getString(R.string.instructions_for_translators)
+        val instructionsUrl = DocsLink.CONTRIBUTE_TRANSLATING.url
+        val instructionsLink = "<a href=\"$instructionsUrl\">$instr</a>"
+        val msg = application.getString(R.string.incomplete_translation, lang, application.getString(incompleteTranslationAppName(isDiscrete)), instructionsLink)
 
-            val d = dlgBuilder.show()
-            d.findViewById<TextView>(android.R.id.message)!!.movementMethod = LinkMovementMethod.getInstance()
+        val proceedValue = "proceed"
+        val dismissValue = "dismiss"
+        val closeValue = "close"
+        val result = dialogs.await(
+            AppDialogRequest.Options(
+                title = application.getString(R.string.incomplete_translation_question),
+                message = msg,
+                options = listOf(
+                    SettingsItem.Choice(proceedValue, application.getString(R.string.proceed_anyway)),
+                    SettingsItem.Choice(dismissValue, application.getString(R.string.beta_notice_dismiss_until_update)),
+                    SettingsItem.Choice(closeValue, application.getString(R.string.close)),
+                ).toAnswers(),
+                dismissText = null,
+                asActionSheet = false,
+                cancellable = false,
+            ),
+        )
+        val selected = (result as? AppDialogResult.Selected)?.value
+        return when (selected) {
+            proceedValue -> true
+            dismissValue -> {
+                settings.setString("poor-translations-dismissed-version", mainVersion)
+                settings.setString("poor-translations-dismissed", languageTag)
+                true
+            }
+            closeValue -> {
+                activity.finish()
+                false
+            }
+            else -> false
         }
     }
 
     suspend fun requestNotificationPermission(activity_: ActivityBase? = null) = withContext(Dispatchers.Main) {
-        val activity = activity_?:CurrentActivityHolder.currentActivity?: return@withContext
+        val activity = activity_ ?: CurrentActivityHolder.currentActivity ?: return@withContext
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (activity.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_DENIED) {
                 var request = true
                 if (activity.shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)) {
-                    val answer = suspendCoroutine {
-                        AlertDialog.Builder(activity)
-                            .setTitle(R.string.permission_required)
-                            .setIcon(R.drawable.ic_logo)
-                            .setMessage(R.string.progress_status_permission)
-                            .setPositiveButton(R.string.okay) { _, _ -> it.resume(true) }
-                            .setNegativeButton(R.string.cancel) { _, _ -> it.resume(false) }
-                            .setOnCancelListener { _ -> it.resume(null) }
-                            .show()
-                    }
-                    request = answer == true
+                    // dialogs.await(...) is thread-safe on its own, but this whole function runs on
+                    // Main (below) because checkSelfPermission/shouldShowRequestPermissionRationale/
+                    // requestPermissions are Activity calls that must not run off the main thread --
+                    // GlobalScope.launch(Dispatchers.Default) callers exist (SpeakControl.prepareForSpeaking).
+                    val answer = dialogs.await(
+                        AppDialogRequest.Confirm(
+                            title = activity.getString(R.string.notification_permission_question),
+                            message = null,
+                            detail = activity.getString(R.string.notification_permission_detail),
+                            confirmText = activity.getString(R.string.allow_action),
+                            dismissText = activity.getString(R.string.cancel),
+                        ),
+                    )
+                    request = answer == AppDialogResult.Ok
                 }
                 if(request) {
                     activity.requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 999)
@@ -1651,19 +1295,22 @@ object CommonUtils : CommonUtilsBase() {
             val value = name == activeName
             Log.d(TAG, "changing $name to $value")
             val component = ComponentName(packageName, name)
-            val currentSettings = application.packageManager.getComponentEnabledSetting(component)
-            val newSetting =
-                if(value) PackageManager.COMPONENT_ENABLED_STATE_ENABLED
-                else PackageManager.COMPONENT_ENABLED_STATE_DISABLED
-
-            if(currentSettings != newSetting) {
-                application.packageManager.setComponentEnabledSetting(
-                    component,
-                    newSetting,
-                    PackageManager.DONT_KILL_APP
-                )
-                settingsChanged = true
-            }
+            // minSdk is 23 (and this function returns early on <= 22), so use the API-23 flag; it has the
+            // same value (512) as MATCH_DISABLED_COMPONENTS (API 24+).
+            @Suppress("DEPRECATION")
+            val manifestEnabled = application.packageManager
+                .getActivityInfo(component, PackageManager.GET_DISABLED_COMPONENTS).enabled
+            val toWrite = componentStateToWrite(
+                current = application.packageManager.getComponentEnabledSetting(component),
+                manifestEnabled = manifestEnabled,
+                wantEnabled = value,
+            ) ?: continue
+            application.packageManager.setComponentEnabledSetting(
+                component,
+                toWrite,
+                PackageManager.DONT_KILL_APP
+            )
+            settingsChanged = true
         }
         if(settingsChanged) {
             forceStopApp()
@@ -1690,7 +1337,8 @@ object CommonUtils : CommonUtilsBase() {
     val isCloudSyncAvailable get() = Build.VERSION.SDK_INT > Build.VERSION_CODES.LOLLIPOP_MR1
     val isCloudSyncEnabled: Boolean get () =
         if(!isCloudSyncAvailable) false
-        else SyncableDatabaseDefinition.ALL.any { it.syncEnabled }
+        else KoinJavaComponent.get<net.bible.service.cloudsync.CloudAdapterFactory>(net.bible.service.cloudsync.CloudAdapterFactory::class.java)
+            .isAvailable(settings) && SyncableDatabaseDefinition.ALL.any { it.isSyncEnabled(settings) }
     val isDiscrete get() = BuildVariant.Appearance.isDiscrete || realSharedPreferences.getBoolean("discrete_mode", false)
     val showCalculator get() = BuildVariant.Appearance.isDiscrete || realSharedPreferences.getBoolean("show_calculator", false)
 
@@ -1701,12 +1349,10 @@ object CommonUtils : CommonUtilsBase() {
      */
     fun migrateOldSettingsKeys() {
         val sharedPrefs = realSharedPreferences
-        val settingsDb = settings
-        // Use DAOs directly to bypass the `initialized` guard in AndBibleSettings.getBoolean.
+        // Use the SettingsStore directly to bypass the `initialized` guard in AndBibleSettings.getBoolean.
         // This function runs during DatabaseContainer.init(), before `initialized` is set to true,
         // so AndBibleSettings.getBoolean would always return the default value, losing the old data.
-        val boolDao = booleanSettings
-        val longDao = longSettings
+        val st = store
 
         val secretMigrations = mapOf(
             "gdrive_password" to "cloud_sync_password",
@@ -1716,11 +1362,11 @@ object CommonUtils : CommonUtilsBase() {
         )
         for ((oldKey, newKey) in secretMigrations) {
             if (sharedPrefs.getString(newKey, null) != null) continue
-            val value = settingsDb.getString(oldKey) ?: sharedPrefs.getString(oldKey, null)
+            val value = st.getString(oldKey, null) ?: sharedPrefs.getString(oldKey, null)
             if (value != null) {
                 Log.i(TAG, "Migrating setting '$oldKey' → '$newKey'")
                 sharedPrefs.edit().putString(newKey, value).apply()
-                settingsDb.removeString(oldKey)
+                st.setString(oldKey, null)
                 sharedPrefs.edit().remove(oldKey).apply()
             }
         }
@@ -1742,73 +1388,49 @@ object CommonUtils : CommonUtilsBase() {
             "gdrive_llmprocessing" to "sync_enable_ai_settings",
         )
         for ((oldKey, newKey) in boolRenames) {
-            val value = boolDao.get(oldKey, false)
+            val value = st.getBoolean(oldKey, false)
             if (value) {
                 Log.i(TAG, "Renaming boolean setting '$oldKey' → '$newKey'")
-                boolDao.set(newKey, true)
+                st.setBoolean(newKey, true)
             }
-            boolDao.set(oldKey, null)
+            st.setBoolean(oldKey, null)
         }
 
-        val oldInterval = longDao.get("gdrive_sync_interval", Long.MIN_VALUE)
+        val oldInterval = st.getLong("gdrive_sync_interval", Long.MIN_VALUE)
         if (oldInterval != Long.MIN_VALUE) {
             Log.i(TAG, "Renaming long setting 'gdrive_sync_interval' → 'cloud_sync_interval'")
-            longDao.set("cloud_sync_interval", oldInterval)
-            longDao.set("gdrive_sync_interval", null)
+            st.setLong("cloud_sync_interval", oldInterval)
+            st.setLong("gdrive_sync_interval", null)
         }
 
         // Migrate boolean monochrome_mode → tri-state display_color_mode
-        val strDao = stringSettings
-        if (strDao.byKey("display_color_mode") == null) {
-            val oldMono = boolDao.byKey("monochrome_mode")
-            if (oldMono != null) {
-                val newValue = if (oldMono.value) DisplayColorMode.BW.value else DisplayColorMode.NORMAL.value
-                Log.i(TAG, "Migrating 'monochrome_mode'=${oldMono.value} → 'display_color_mode'=$newValue")
-                strDao.set("display_color_mode", newValue)
-                boolDao.set("monochrome_mode", null)
+        if (st.getString("display_color_mode", null) == null) {
+            // The store has no "contains": a key is absent iff both defaults come back.
+            val monoPresent = st.getBoolean("monochrome_mode", false) || !st.getBoolean("monochrome_mode", true)
+            if (monoPresent) {
+                val oldMono = st.getBoolean("monochrome_mode", false)
+                val newValue = if (oldMono) DisplayColorMode.BW.value else DisplayColorMode.NORMAL.value
+                Log.i(TAG, "Migrating 'monochrome_mode'=$oldMono → 'display_color_mode'=$newValue")
+                st.setString("display_color_mode", newValue)
+                st.setBoolean("monochrome_mode", null)
             }
         }
     }
 
-    fun md5Hash(str: String): String {
-        val md = MessageDigest.getInstance("MD5")
-        val bigInt = BigInteger(1, md.digest(str.toByteArray(Charsets.UTF_8)))
-        return String.format("%032x", bigInt)
-    }
+    fun md5Hash(str: String): String = ArchiveUtils.md5Hash(str)
 
-    fun appendUrl(u: String, filename: String): String =
-        if(u.endsWith("/"))
-            "$u$filename"
-        else
-            "$u/$filename"
+    fun appendUrl(u: String, filename: String): String = ArchiveUtils.appendUrl(u, filename)
 
     fun unzipFile(zipFile: File, destinationDir: File, filePrefix: String = "") =
-        unzipInputStream(zipFile.inputStream(), destinationDir, filePrefix)
+        ArchiveUtils.unzip(zipFile.toOkioPath(), destinationDir.toOkioPath(), filePrefix)
 
-    fun unzipInputStream(inputStream: InputStream, destinationDir: File, filePrefix: String = "") {
-        val buffer = ByteArray(8192)
-        ZipInputStream(inputStream).use { zIn ->
-            var zipEntry = zIn.nextEntry
-            while (zipEntry != null) {
-                if (!zipEntry.isDirectory) {
-                    val filePath = zipEntry.name.replace('\\', '/')
-                    val file = File(destinationDir, filePrefix + filePath)
-                    Log.i(TAG, "Writing $file")
-                    file.parentFile?.mkdirs()
-                    FileOutputStream(file).use { fOut ->
-                        var count = zIn.read(buffer)
-                        while (count != -1) {
-                            fOut.write(buffer, 0, count)
-                            count = zIn.read(buffer)
-                        }
-                    }
-                }
-                zipEntry = zIn.nextEntry
-            }
-        }
-    }
+    fun unzipInputStream(inputStream: InputStream, destinationDir: File, filePrefix: String = "") =
+        ArchiveUtils.unzip(inputStream.source(), destinationDir.toOkioPath(), filePrefix)
 
     val isDebugMode get() = (0 != application.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE)
+
+    /** [isDebugMode] unless the build has the video capture look ([VideoLook]), which hides debug traits. */
+    val showsDebugTraits get() = VideoLook.showsDebugTraits(isDebugMode)
 
     val tmpDir: File get() {
         val file = File(application.filesDir, "tmp")
@@ -1818,42 +1440,9 @@ object CommonUtils : CommonUtilsBase() {
 
     val tmpFile: File get() = File.createTempFile("andbible-", ".tmp", tmpDir)
 
-    fun gzipFile(sourceFile: File, destinationFile: File) {
-        destinationFile.outputStream().use {
-            GZIPOutputStream(it).use {
-                sourceFile.inputStream().use { input ->
-                    input.copyTo(it)
-                }
-            }
-        }
-    }
-
-    fun gunzipFile(sourceFile: File, destinationFile: File) {
-        sourceFile.inputStream().use {
-            GZIPInputStream(it).use {
-                destinationFile.outputStream().use { output ->
-                    it.copyTo(output)
-                }
-            }
-        }
-    }
-
-    suspend fun determineFileType(uri: Uri): BackupControl.AbDbFileType = withContext(Dispatchers.IO) {
-        try {
-            application.contentResolver.openInputStream(uri)?.use { inputStream ->
-                val header = ByteArray(16)
-                inputStream.read(header)
-                val headerString = String(header)
-                if (headerString == "SQLite format 3\u0000")
-                    BackupControl.AbDbFileType.SQLITE3
-                else if (headerString.startsWith("PK\u0003\u0004")) {
-                    BackupControl.AbDbFileType.ZIP
-                } else
-                    BackupControl.AbDbFileType.UNKNOWN
-            } ?: BackupControl.AbDbFileType.UNKNOWN
-        } catch (e: Exception) {
-            Log.e(TAG, "Unexpected exception when determining file type", e)
-            BackupControl.AbDbFileType.UNKNOWN
+    suspend fun determineFileType(uri: Uri): BackupFileType = withContext(Dispatchers.IO) {
+        BackupFileSniffer.sniff {
+            application.contentResolver.openInputStream(uri)?.source() ?: throw okio.IOException("no stream")
         }
     }
 
@@ -1862,28 +1451,12 @@ object CommonUtils : CommonUtilsBase() {
         docInitials: String? = null,
         v11n: String? = null,
         ordinal: Int? = null
-    ): String {
-        var url = "https://read.andbible.org/$keyStr"
-        val queryParameters = mutableListOf<String>()
-        if(docInitials != null) {
-            queryParameters.add("document=$docInitials")
-        }
-        if(v11n != null) {
-            queryParameters.add("v11n=$v11n")
-        }
-        if(ordinal != null) {
-            queryParameters.add("ordinal=${ordinal}")
-        }
-        if(queryParameters.isNotEmpty()) {
-            url += "?${queryParameters.joinToString("&")}"
-        }
-        return url
-    }
+    ): String = andBibleUrl(keyStr, docInitials, v11n, ordinal)
 
     fun copyToClipboard(clip: ClipData, toastMessage: Int = R.string.text_copied_to_clicpboard) {
         val clipboard = application.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         clipboard.setPrimaryClip(clip)
-        ABEventBus.post(ToastEvent(application.getString(toastMessage)))
+        UserMessages.toast(application.getString(toastMessage))
     }
 
     private val calcPinRegex = Regex("""^(0+)(\d+)$""")
@@ -1897,21 +1470,7 @@ object CommonUtils : CommonUtilsBase() {
     }
 
     suspend fun documentUpgradeConfirmation(context: Activity): Boolean = context.run {
-        val warningTitle = getString(R.string.bookmark_warning)
-        val warningMessage = getString(R.string.bookmark_warning2)
-        val warningRecommendation = getString(R.string.bookmark_warning4)
-        val warningQuestion = getString(R.string.bookmark_warning3)
-        val warningMsg = "$warningMessage\n\n$warningRecommendation\n\n$warningQuestion"
-        withContext(Dispatchers.Main) {
-            suspendCoroutine {
-                AlertDialog.Builder(this@run)
-                    .setTitle(warningTitle)
-                    .setMessage(warningMsg)
-                    .setCancelable(false)
-                    .setPositiveButton(R.string.yes) { _, _ -> it.resume(true) }
-                    .setNegativeButton(R.string.cancel) { _, _ -> it.resume(false) }.create().show()
-            }
-        }
+        documentDialogsCore(this).confirmUpgrade()
     }
     fun prependDictionaryKeyWithZeros(keyStr: String): String {
         val lengthDiff = 5 - keyStr.length
@@ -1964,6 +1523,9 @@ object CommonUtils : CommonUtilsBase() {
 
 const val CALC_NOTIFICATION_CHANNEL = "calc-notifications"
 
+/** The one "damaged data needs attention" notification (#4112); unique among the app's notification ids. */
+const val DAMAGED_DATA_NOTIFICATION_ID = 4112
+
 @Serializable
 data class LastTypesSerializer(val types: MutableList<WorkspaceEntities.TextDisplaySettings.Types>) {
     fun toJson(): String {
@@ -1977,233 +1539,7 @@ data class LastTypesSerializer(val types: MutableList<WorkspaceEntities.TextDisp
     }
 }
 
-val firstBibleDoc get() = Books.installed().books.first { it.bookCategory == BookCategory.BIBLE } as SwordBook
-
-fun <T> Cursor.map(f: (c: Cursor) -> T): Collection<T> = use {
-    val result = mutableListOf<T>()
-    if(!moveToFirst()) return@use result
-    do {
-        result.add(f.invoke(this))
-    } while(moveToNext())
-    result
-}
-
-fun <T> Cursor.forEach(f: (c: Cursor) -> T) = use {
-    if(!moveToFirst()) return
-    do {
-        f.invoke(this)
-    } while(moveToNext())
-}
-
-fun <T> Cursor.getFirst(f: (c: Cursor) -> T): T = use {
-    if(!moveToFirst()) throw RuntimeException("First item not found")
-    f.invoke(this)
-}
-
-fun <T> Cursor.getFirstOrNull(f: ((c: Cursor) -> T)? = null): T? = use {
-    if(!moveToFirst()) return@use null
-    f?.invoke(this)
-}
-
-suspend fun <T, V> Collection<T>.asyncMap(action: suspend (T) -> V): Collection<V> = withContext(Dispatchers.IO) {
-     map { async { action(it) }}.awaitAll()
-}
-
-suspend fun <T, V> Collection<T>.asyncMap(maxThreads: Int, action: suspend (T) -> V): Collection<V> = withContext(Dispatchers.IO) {
-    val semaphore = Semaphore(maxThreads)
-    map {async {semaphore.withPermit { action(it) } } }.awaitAll()
-}
-
-private val builders = ArrayBlockingQueue<SAXBuilder>(32)
-
-fun <R> useSaxBuilder(block: (it: SAXBuilder) -> R): R {
-    val builder = builders.poll()?: SAXBuilder().also {
-        it.setFeature("http://xml.org/sax/features/external-general-entities", false)
-    }
-    val rv = block(builder)
-    builders.offer(builder)
-    return rv
-}
-
-private val xPathInstances = ArrayBlockingQueue<XPathFactory>(32)
-fun <R> useXPathInstance(block: (it: XPathFactory) -> R): R {
-    val xPath = xPathInstances.poll()?: XPathFactory.instance()
-    val rv = block(xPath)
-    xPathInstances.offer(xPath)
-    return rv
-}
-
-fun Book.getBookAndKey(keyStr: String, ordinal: Int? = null): BookAndKey? {
-    val k = try {getKey(keyStr)} catch (e: NoSuchKeyException) {null} ?: return null
-    return BookAndKey(k, this, ordinal = OrdinalRange(ordinal?: ordinalRangeFor(k).first))
-}
-
-val BookAndKey.prev: BookAndKey get() {
-    val nextKey: Key = when(this.key) {
-        is VerseRange -> {
-            CommonUtils.bibleTraverser.getPrevVerse(this.document as AbstractPassageBook, this.key.end)
-
-        }
-        is Verse -> {
-            CommonUtils.bibleTraverser.getPrevVerse(this.document as AbstractPassageBook, this.key)
-        }
-        else -> {
-            val backend = when(val book = this.document!!) {
-                is SwordGenBook -> book.backend as AbstractKeyBackend
-                is SwordDictionary -> book.backend as AbstractKeyBackend
-                else -> throw RuntimeException("Unsupported")
-            }
-            val idx = backend.indexOf(this.key)
-            try {
-                backend.get(idx - 1)
-            } catch (e: IndexOutOfBoundsException) {
-                backend.last()
-            }
-        }
-    }
-    return BookAndKey(
-        nextKey,
-        this.document,
-        OrdinalRange(this.document!!.ordinalRangeFor(nextKey).last)
-    )
-}
-
-val BookAndKey.next: BookAndKey get() {
-    val nextKey: Key = when(this.key) {
-        is VerseRange -> {
-            CommonUtils.bibleTraverser.getNextVerse(this.document as AbstractPassageBook, this.key.end)
-        }
-        is Verse -> {
-            CommonUtils.bibleTraverser.getNextVerse(this.document as AbstractPassageBook, this.key)
-        }
-        else -> {
-            val backend = when(val book = this.document!!) {
-                is SwordGenBook -> {
-                    if(book.isEpub || book.isMyDocument) {
-                        book.backend as AbstractKeyBackend
-                    } else {
-                        book.backend as GenBookBackend
-                    }
-                }
-                is SwordDictionary -> book.backend as AbstractKeyBackend
-                else -> throw RuntimeException("Unsupported")
-            }
-            when (backend) {
-                is AbstractKeyBackend -> {
-                    val idx = backend.indexOf(this.key)
-                    try {
-                        backend.get(idx + 1)
-                    } catch (e: IndexOutOfBoundsException) {
-                        backend.first()
-                    }
-                }
-
-                is GenBookBackend -> {
-                    val keyList = backend.readIndex().flatten().toList()
-                    val idx = keyList.indexOf(this.key)
-                    try {
-                        keyList[idx + 1]
-                    } catch (e: IndexOutOfBoundsException) {
-                        keyList.first()
-                    }
-                }
-                else -> throw RuntimeException("Unsupported")
-            }
-
-        }
-    }
-    return BookAndKey(
-        nextKey,
-        this.document,
-        OrdinalRange(this.document!!.ordinalRangeFor(nextKey).first)
-    )
-}
-
-fun Book.ordinalRangeFor(key: Key): IntRange = SwordContentFacade.ordinalRangeFor(this, key)
-
-val Key.tinyName: String get() =
-    if(this is VerseKey<*>)
-        synchronized(BookName::class.java) {
-            val prevTruncateLength = BookName.getTruncateShortName()
-            var length = 5
-            var name: String
-            do {
-                BookName.setTruncateShortName(length--)
-                name = this.name
-            } while(length > 0 && name.length > 7)
-            BookName.setTruncateShortName(prevTruncateLength)
-            name
-        }
-    else name
-
-
-val Key.shortName: String get() =
-    if(this is VerseKey<*>)
-        synchronized(BookName::class.java) {
-            val oldValue = BookName.isFullBookName()
-            BookName.setFullBookName(false)
-            val text = name
-            BookName.setFullBookName(oldValue)
-            return text
-        }
-    else name
-
-enum class DbType {
-    BOOKMARKS, WORKSPACES, READINGPLANS, SETTINGS, REPOSITORIES, MODULES, EPUBS, MYDOCUMENTS, AI_SETTINGS
-}
-enum class BackupType {
-    // Note! We can only trust STUDYPAD_EXPORT, as manifest is not existing before AB version 822.
-    STUDYPAD_EXPORT,
-    DB_BACKUP,
-    MODULE_BACKUP
-}
-
-const val ANDBIBLE_BACKUP_MANIFEST_FILENAME = "AndBibleBackupManifest.json"
-@Serializable
-data class AndBibleBackupManifest(
-    val backupType: BackupType,
-    val contains: Set<DbType>? = null,
-    val manifestVersion: Int = 1,
-    val andBibleVersion: Int = CommonUtils.applicationVersionNumber
-) {
-    fun toJson(): String {
-        return CommonUtils.json.encodeToString(serializer(), this)
-    }
-
-    fun saveToZip(zipStream: ZipOutputStream) {
-        val content = ByteArrayInputStream(toJson().toByteArray())
-        val entry = ZipEntry(ANDBIBLE_BACKUP_MANIFEST_FILENAME)
-        zipStream.putNextEntry(entry)
-        content.copyTo(zipStream)
-    }
-    companion object {
-        private const val TAG = "ABBackupManifest"
-        fun fromJson(jsonString: String): AndBibleBackupManifest {
-            return CommonUtils.json.decodeFromString(serializer(), jsonString)
-        }
-
-        suspend fun fromUri(uri: Uri): AndBibleBackupManifest? = withContext(Dispatchers.IO) {
-            try {
-                val inputStream = application.contentResolver.openInputStream(uri) ?: return@withContext null
-                val manifest = ZipInputStream(inputStream).use {
-                    val entry = it.nextEntry
-                    if (entry?.name == ANDBIBLE_BACKUP_MANIFEST_FILENAME) {
-                        val out = ByteArrayOutputStream()
-                        val buffer = ByteArray(1024)
-                        var len: Int
-                        while (it.read(buffer).also { len = it } > 0) {
-                            out.write(buffer, 0, len)
-                        }
-                        val outString = out.toString()
-                        fromJson(outString)
-                    } else null
-                }
-                return@withContext manifest
-            } catch (e: Exception) {
-                Log.e(TAG, "Error reading backup manifest from URI", e)
-                return@withContext null
-            }
-        }
-    }
-}
-
+/** Fix batch 6 A6 (surface 8): the app name the incomplete-translation dialog uses. */
+@androidx.annotation.StringRes
+internal fun incompleteTranslationAppName(discrete: Boolean): Int =
+    if (discrete) R.string.app_name_calculator else R.string.app_name_long

@@ -1,5 +1,37 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <resources>
+  <string name="desktop_webview2_startup_error">AndBible kunne ikke starte WebView2, som er nødvendig for at vise bibeltekst. Installér eller reparér Microsoft Edge WebView2 Evergreen Runtime fra:\n%1$s\n\nDetaljer findes i logfilen:\n%2$s</string>
+  <string name="desktop_webview2_graphics_error">AndBible kræver Direct3D-grafik for at vise bibeltekst med WebView2. Den aktuelle grafikrenderer er %1$s. Kontrollér din grafikdriver og understøttelsen af Direct3D.\n\nDetaljer findes i logfilen:\n%2$s</string>
+  <string name="desktop_webview2_no_direct3d_adapter">AndBible kræver Direct3D 12-grafik for at vise bibeltekst med WebView2, men ingen af denne computers grafikadaptere kan bruges til det: %1$s. En nyere grafikdriver kan hjælpe.\n\nDetaljer findes i logfilen:\n%2$s</string>
+  <string name="desktop_ui_scale_title">UI-skalering</string>
+  <string name="desktop_ui_scale_percent">%d%%</string>
+  <string name="desktop_ui_scale_current_value">Nuværende værdi: %s</string>
+  <string name="desktop_ui_scale_effective">%1$d%% (denne session: %2$d%%)</string>
+  <string name="desktop_ui_scale_overridden">%d%% (tilsidesat i denne session)</string>
+  <string name="desktop_ui_scale_overridden_effective">%1$d%% (tilsidesat i denne session: %2$d%%)</string>
+  <string name="desktop_ui_scale_summary">Juster den automatiske grænsefladeskalering. Genstart påkrævet. Bibeltekstens størrelse indstilles separat.</string>
+  <string name="desktop_update_setting_title">Søg efter opdateringer</string>
+  <string name="desktop_update_interval_daily">Dagligt</string>
+  <string name="desktop_update_interval_weekly">Ugentligt</string>
+  <string name="desktop_update_interval_monthly">Månedligt</string>
+  <string name="desktop_update_interval_never">Aldrig</string>
+  <string name="desktop_update_setting_summary">Fra github.com</string>
+  <string name="desktop_beta_update_setting_title">Tilbyd offentlige beta-opdateringer</string>
+  <string name="desktop_beta_update_setting_summary">Tilbyd også offentlige beta-versioner. Når det er slået fra, får en beta-installation kun produktionsudgivelser.</string>
+  <string name="desktop_update_consent_title">Søg efter opdateringer?</string>
+  <string name="desktop_update_consent_message">AndBible kan tjekke github.com én gang om ugen for en nyere version. GitHub kan se din IP-adresse; intet andet sendes. Du kan ændre dette senere i Indstillinger.</string>
+  <string name="desktop_update_consent_yes">Søg efter opdateringer</string>
+  <string name="desktop_update_consent_no">Søg ikke</string>
+  <string name="desktop_update_available_title">Ny version tilgængelig</string>
+  <string name="desktop_update_available_message">AndBible %1$s er tilgængelig. Du har %2$s.</string>
+  <string name="desktop_update_download">Hent</string>
+  <string name="desktop_update_whats_new">Nyheder</string>
+  <string name="desktop_update_snooze_day">Påmind mig i morgen</string>
+  <string name="desktop_update_snooze_week">Påmind mig om en uge</string>
+  <string name="desktop_update_snooze_month">Påmind mig om en måned</string>
+  <string name="desktop_update_skip">Spring denne version over</string>
+  <string name="desktop_update_dont_notify">Giv mig ikke besked om opdateringer</string>
+  <string name="desktop_update_reenable">Du kan slå opdateringstjek til igen i Indstillinger → Søg efter opdateringer.</string>
   <string name="app_name_andbible">AndBible</string>
   <string name="app_name_short">Bibelstudie</string>
   <string name="app_name_medium">Bibelstudie (AndBible)</string>
@@ -32,6 +64,17 @@
   <string name="other">Andet</string>
   <string name="contact">Kontakt</string>
   <string name="help_and_tips">Hjælp og tips</string>
+  <string name="help_tab_tips">Tips</string>
+  <string name="help_tab_user_guide">Brugervejledning</string>
+  <string name="help_user_guide_intro">Den fulde brugervejledning findes på andbible.org. Siderne åbnes i din browser.</string>
+  <string name="help_user_guide_home">Forside for brugervejledningen</string>
+  <string name="help_read_in_user_guide">Læs i brugervejledningen</string>
+  <string name="help_in_user_guide">Hjælp i brugervejledningen</string>
+  <string name="help_matching_section">Tilhørende afsnit</string>
+  <string name="help_read_page">Læs i brugervejledningen: %1$s</string>
+  <string name="help_tutorial_videos">Instruktionsvideoer</string>
+  <string name="help_watch_in_order">Se undervisningsvideoerne i rækkefølge</string>
+  <string name="help_play_video">Afspil video: %1$s</string>
   <string name="administration">Administration</string>
   <string name="rate_application">Bedøm og anmeld</string>
   <string name="chooce_document">Vælg dokument</string>
@@ -49,15 +92,20 @@
   <string name="indexing_wait_msg">Når indekseringen er færdig, føres du til søgeskærmen.</string>
   <string name="index_create">Opret</string>
   <string name="rebuild_index">Genopbyg indeks</string>
-  <string name="search_in">Søg i %s</string>
   <string name="do_in_background">Fortsæt i baggrunden</string>
   <string name="rebuild_index_button">Genopbyg</string>
   <string name="creating_index_for">Opretter indeks for %s…</string>
+  <!--Progress texts of JSword jobs (installing and downloading documents)-->
+  <string name="installing_book">Installerer bog: %s</string>
+  <string name="downloading_job">Henter: %s</string>
+  <string name="downloading_files">Henter filer</string>
+  <string name="install_initializing">Initialiserer</string>
+  <string name="install_copying_config">Kopierer konfigurationsfil</string>
+  <string name="progress_done">Færdig</string>
   <!--X results in module Y-->
   <string name="search_with_results2">%1$s resultater i %2$s</string>
   <!--Tasks-->
   <string name="progress_status">Fremgang</string>
-  <string name="task_kill_warning">Disse langvarige opgaver kan afsluttes, hvis du skifter til et andet program, før de er færdige.</string>
   <string name="no_tasks_running">Der er ingen opgaver i gang i øjeblikket.</string>
   <!--Search-->
   <string name="search_words_group_prompt">Find vers</string>
@@ -68,6 +116,8 @@
   <string name="search_result_count">%d resultater fundet</string>
   <string name="search_showing_first">For mange resultater. Viser de første %d</string>
   <string name="search_bible_section_group_prompt">Søg hvor</string>
+  <string name="search_type_prompt">Søgetype</string>
+  <string name="search_show_results">Vis søgeresultater</string>
   <string name="search_all_bible">Hele Bibelen</string>
   <string name="search_new_testament">Det Nye Testamente</string>
   <string name="search_old_testament">Det Gamle Testamente</string>
@@ -80,8 +130,45 @@
   <string name="search_what">Søg efter \"%s\"</string>
   <!--Multi-translation search-->
   <string name="search_translations">Oversættelser</string>
+  <string name="recent_searches">Seneste søgninger</string>
+  <!--F6: the reading toolbar's search mode. NB search_options, not search_settings: the latter
+         already exists (line ~819) as the Settings screen's "search within settings" hint, a
+         different meaning that happens to share the English wording.-->
+  <string name="search_close">Luk søgning</string>
+  <string name="search_options">Søgeindstillinger</string>
+  <string name="search_submit">Søg</string>
+  <string name="search_clear">Ryd søgetekst</string>
+  <string name="search_engine_changed_reindex">Søgemotoren er blevet opdateret. Søgeindekset skal oprettes igen; det kan tage et stykke tid.</string>
+  <string name="search_unsupported_syntax">Denne søgning bruger syntaks, der ikke understøttes: %s</string>
+  <string name="search_regex">Regulært udtryk (eksperimentelt)</string>
+  <string name="search_regex_summary">Regex</string>
+  <string name="search_results_truncated">Søgningen tog for lang tid og blev stoppet. Resultaterne er ufuldstændige; prøv et enklere udtryk.</string>
+  <string name="search_invalid_regex">Ugyldigt regulært udtryk: %1$s</string>
+  <string name="search_regex_too_many_wildcards">Dette regulære udtryk har for mange åbne jokertegn (som .* eller \\w+). Brug færre af dem, eller afgræns dem, for eksempel .{0,40}.</string>
+  <string name="search_regex_nested_repetition">Dette regulære udtryk gentager en gruppe, der selv indeholder en gentagelse, som f.eks. (a+)+. Det kan tage praktisk talt uendelig lang tid at matche. Omskriv det uden indlejrede gentagelser.</string>
+  <string name="search_regex_busy">En tidligere søgning med regulært udtryk kører stadig i baggrunden. Prøv igen om lidt; hvis den ikke bliver færdig, så genstart appen.</string>
+  <!--F6: shown while indexing runs inside the reading view's search sheet. Distinct from
+         indexing_wait_msg, which says the user will be taken to the search screen — true of the
+         classic Activity chain, false here, where the search runs in place.-->
+  <string name="search_indexing_then_search">Når indekseringen er færdig, kører søgningen automatisk.</string>
+  <!--F6 Task 10: shown as a snackbar when the reading view's search finds the active document
+         unsearchable at all — a dictionary or SWORD general book. Replaces two prior silent
+         no-ops (a zero-result search, and an unindexed EPUB that did nothing).-->
+  <string name="search_not_available_for_document">%1$s kan ikke søges i</string>
+  <!--Same message when the document has no name to show — reachable when the reading view has no
+         current document at all (e.g. an error page), which is itself one of the unsearchable cases.-->
+  <string name="search_not_available">Dette dokument kan ikke søges i</string>
+  <string name="search_indexing_notification_title">Opretter søgeindeks</string>
   <string name="choose_translations">Vælg oversættelser…</string>
-  <string name="multi_search_results">%1$d vers i %2$d oversættelser</string>
+  <string name="multi_search_count_summary">%1$s i %2$s</string>
+  <plurals name="multi_search_verse_count">
+    <item quantity="one">%1$d vers</item>
+    <item quantity="other">%1$d vers</item>
+  </plurals>
+  <plurals name="multi_search_translation_count">
+    <item quantity="one">%1$d oversættelse</item>
+    <item quantity="other">%1$d oversættelser</item>
+  </plurals>
   <string name="search_index_not_created">intet indeks</string>
   <!--Preferences-->
   <string name="prefs_show_verseno_title">Kapitel- og versnumre</string>
@@ -89,15 +176,25 @@
   <string name="prefs_e_ink_mode_title">Sort/hvid-tilstand</string>
   <string name="prefs_eink_mode_summary">Brug programmet i monokrom tilstand (ingen farver), hvilket gør det mere egnet til e-ink-enheder.</string>
   <string name="prefs_display_color_mode_title">Farvetilstand</string>
-  <string name="prefs_display_color_mode_summary">Vælg hvordan farver vises. Farve-e-ink beholder en sort-hvid basis, men viser bogmærkefarver, indikatoren for det aktive vindue og hjælpelinjer i farve — til farve-e-ink-skærme.</string>
+  <string name="prefs_display_color_mode_summary">Vælg, hvordan farver vises. Monokrom bruger kun sort og hvid, til e-ink-skærme; fremhævede bogmærker vises med fed skrift. Farve-e-ink ligner Monokrom, men bevarer bogmærkers fremhævnings- og understregningsfarver — til farve-e-ink-skærme.</string>
+  <string name="prefs_use_system_colors_title">Brug systemfarver (Material You)</string>
+  <string name="prefs_use_system_colors_summary">Følg farverne i dit baggrundsbillede. En arbejdsområdefarve og e-ink-farvetilstandene har stadig forrang.</string>
+  <string name="prefs_exact_workspace_color_title">Brug den nøjagtige arbejdsområdefarve</string>
+  <string name="prefs_exact_workspace_color_summary">Læsepanelet og knapperne til det aktive vindue viser din arbejdsområdefarve præcis som valgt i stedet for en blødere tone afledt af den.</string>
   <string name="prefs_display_color_mode_normal">Normal</string>
   <string name="prefs_display_color_mode_bw">Sort-hvid</string>
+  <string name="prefs_display_color_mode_monochrome">Monokrom</string>
   <string name="prefs_display_color_mode_color_eink">Farve-e-ink</string>
   <string name="prefs_eink_settings_cat">E-ink-indstillinger</string>
   <string name="prefs_eink_display_title">E-ink-funktioner</string>
   <string name="prefs_eink_display_summary">Aktivér e-ink-specifikke funktioner (siderulle-knapper, rullehjælpelinjer)</string>
   <string name="prefs_disable_animations_title">Deaktivér animationer</string>
   <string name="prefs_disable_animations_summary">Deaktivér forskellige animationer som f.eks. glidende rulning.</string>
+  <string name="prefs_show_activity_in_menu_title">Vis baggrundsaktivitet i menuen</string>
+  <string name="prefs_show_activity_in_menu_summary">Overførsler, synkronisering, indekseringsforløb og fejl i ⋮-menuen</string>
+  <string name="prefs_system_notifications_title">Systemnotifikationer</string>
+  <string name="prefs_system_notifications_denied">Slået fra i iOS-indstillinger</string>
+  <string name="prefs_system_notifications_summary">Giv besked om mislykket baggrundsarbejde, lange overførsler, der afsluttes, mens AndBible er i baggrunden, og deres forløb</string>
   <string name="prefs_disable_click_to_edit_title">Deaktivér klik-for-at-redigere i Studieblok</string>
   <string name="prefs_disable_click_to_edit_summary">Kræver brug af redigeringsknappen for at redigere noter i Studieblokken.</string>
   <string name="prefs_notes_content_type_title">Format for nye bogmærkenoter</string>
@@ -138,6 +235,13 @@
   <string name="prefs_auto_track_reading_summary">Markér automatisk kapitler som læst, når du ruller gennem dem</string>
   <string name="reading_progress_read_count_scale">Læst Antal</string>
   <string name="reading_progress_percent_read_scale">Procent Læst</string>
+  <string name="monochrome_activity_count">Antal aktiviteter: %d</string>
+  <string name="monochrome_cell_count">%d x</string>
+  <string name="monochrome_cell_level">%d/4</string>
+  <string name="monochrome_percent">%s%%</string>
+  <string name="monochrome_count">Antal: %d</string>
+  <string name="monochrome_level">Niveau: %d/4</string>
+  <string name="monochrome_buckets">Grå: ingen; omrids: delvis; udfyldt: fuld eller højeste niveau. Vælg et element for at se de nøjagtige værdier.</string>
   <string name="reading_progress_percent_label">%d%%</string>
   <string name="reading_progress_history_title">Læsehistorik</string>
   <string name="reading_progress_history_for">Læsefremskridt for %1$s</string>
@@ -155,10 +259,19 @@
   <string name="prefs_night_mode_automatic">Automatisk</string>
   <string name="prefs_night_mode_system">System</string>
   <string name="options_menu_night_mode">Nattilstand</string>
+  <string name="options_menu_sync_now">Synkroniser nu</string>
+  <string name="exit_sync_title">Synkroniserer ændringer…</string>
+  <string name="exit_sync_body">Sender dine ændringer til dine andre enheder. Det kan tage et par sekunder.</string>
+  <string name="exit_sync_quit_now">Afslut nu</string>
+  <string name="exit_sync_closing">Lukker…</string>
+  <string name="sync_now_no_network">Ingen netforbindelse</string>
   <string name="prefs_navigate_to_verse_title">Gå til vers</string>
   <string name="prefs_navigate_to_verse_summary">Vælg vers (og kapitel) når du vælger et tekststed</string>
   <string name="prefs_open_links_in_special_window_title">Linksvindue</string>
   <string name="prefs_open_links_in_special_window_summary">Åbn links i særligt vindue for hurtigere visning af krydshenvisninger og Strongs</string>
+  <string name="prefs_trusted_link_domains_title">Betroede linkdomæner</string>
+  <string name="prefs_trusted_link_domains_summary">Links til disse domæner åbnes uden at spørge. Fjern markeringen af et domæne for at blive spurgt igen.</string>
+  <string name="prefs_trusted_link_domains_empty">Ingen endnu. Markér \"Spørg ikke igen\", når du åbner et link, for at tilføje dets domæne.</string>
   <string name="prefs_text_size_sample_text">Eksempeltekst</string>
   <string name="prefs_screen_keep_on_title">Hold skærm tændt</string>
   <string name="prefs_screen_keep_on_summary">Undgå at skærmen slukker, mens appen bruges</string>
@@ -196,6 +309,16 @@
   <string name="workspace_text_options_link_summary">Redigér tekstvisningsindstillinger for dette arbejdsområde</string>
   <string name="global_text_options_link">Globale tekstindstillinger</string>
   <string name="global_text_options_link_summary">Redigér standardindstillinger for tekstvisning i alle arbejdsområder</string>
+  <string name="text_options_inherited_workspace">Arbejdsområde</string>
+  <!--Text options of a workspace: the current window keeps its own value of this setting, so a change here does not show in it-->
+  <string name="text_options_window_override_chip">Egen værdi i dette vindue</string>
+  <!--Confirm dialog lead (opened by tapping the "own value in this window" chip); %s is the setting's name-->
+  <string name="text_options_window_override_confirm">Brug arbejdsområdets “%s” i dette vindue?</string>
+  <string name="text_options_window_override_confirm_detail">Vinduets egen værdi fjernes.</string>
+  <string name="text_options_window_override_note">Det aktuelle vindue har sin egen indstilling for dette, så ændringer herfra vises ikke i det.</string>
+  <!--Button: drop the current window's own value so it follows the workspace setting-->
+  <string name="text_options_use_in_window">Brug også til dette vindue</string>
+  <string name="text_options_inherited_global">Globalt</string>
   <string name="prefs_font_and_colors_title">Skrifttype og farver</string>
   <string name="prefs_text_layout_title">Tekstlayout</string>
   <string name="prefs_strongs_and_morphology_title">Strongs og morfologi</string>
@@ -217,12 +340,13 @@
   <string name="line_spacing_title">Linjeafstand</string>
   <string name="line_spacing_summary">Indstil afstanden mellem linjer</string>
   <string name="select_none">Vælg ingen</string>
-  <string name="reset_are_you_sure">Er du sikker på, at du vil nulstille alle disse værdier?</string>
   <string name="window_pinning_menutitle">Fastgøring af vindue</string>
   <string name="hide_window_buttons_title">Skjul vinduesknapper</string>
   <string name="hide_window_buttons_summary">Vinduesknapper, der vises i højre side af Bibelvisningerne, skjules. Vinduesnavigationslinjen i bunden vises stadig, og du kan åbne vindues-pop-up-menuen ved at trykke længe på dem.</string>
   <string name="hide_bible_reference_overlay_title">Skjul Bibel-referenceovertræk</string>
   <string name="hide_bible_reference_overlay_summary">Vis ikke det halvgennemsigtige Bibel-referenceovertræk, når appen er i fuldskærmstilstand</string>
+  <string name="text_under_window_buttons_title">Vis tekst under vinduesknapper</string>
+  <string name="text_under_window_buttons_summary">Bibelteksten løber ned til bunden af skærmen, under vinduesknaplinjen. Når den er slået fra, holdes en strimmel fri under linjen i de nederste vinduer, den dækker.</string>
   <string name="full_screen_hide_buttons_pref_title">Skjul vinduesknaplinje i fuldskærm</string>
   <string name="full_screen_hide_buttons_pref_summary">Når fuldskærmstilstand aktiveres, skjules automatisk vinduesknapplinjen i bunden af skærmen</string>
   <string name="prefs_hide_status_bar_title">Skjul statuslinje</string>
@@ -240,6 +364,8 @@
   <string name="word_not_found_in_dictionaries">Ordet blev ikke fundet i nogen ordbog</string>
   <string name="prefs_top_margin_title_mm">Øverste margen (%d mm)</string>
   <string name="font_size_title">Skriftstørrelse</string>
+  <string name="font_preview_verse_number">16</string>
+  <string name="font_preview_verse">Thi så højt har Gud elsket verden, at han gav sin enbårne Søn, for at hver den, som tror på ham, ikke skal fortabes, men have evigt liv.</string>
   <string name="font_size_title_pt">Skriftstørrelse (%d pt)</string>
   <string name="prefs_font_text_size_summary">Justér skriftstørrelsen for hovedteksten</string>
   <string name="pref_font_family_label_name">Skriftfamilie (%s)</string>
@@ -252,9 +378,12 @@
   <string name="create_bookmark_with_a_note">Opret nyt bogmærke med en note</string>
   <!--Colors preferences-->
   <string name="prefs_text_colors_menutitle">Farveindstillinger</string>
-  <string name="window_color_settings_title">Vindues-farveindstillinger</string>
-  <string name="workspace_color_settings_title">Standardfarveindstillinger for arbejdsområde</string>
+  <string name="global_color_settings_title">Farveindstillinger (globalt)</string>
+  <string name="window_color_settings_title">Farveindstillinger (vindue)</string>
+  <string name="workspace_color_settings_title">Farveindstillinger (arbejdsområde)</string>
   <string name="color_workspace">Arbejdsområdefarve</string>
+  <!--Screen-reader state of the workspace colour swatch when the workspace has no colour of its own and follows the theme-->
+  <string name="color_workspace_default">Standard</string>
   <string name="color_text">Tekstfarve</string>
   <string name="color_background">Baggrundsfarve</string>
   <string name="colors_day_mode_title">Dagstilstand</string>
@@ -272,6 +401,9 @@
   <string name="copy_settings_to_workspace">Arbejdsområde</string>
   <string name="copy_settings_to_window">Vindue %1$d (%2$s: %3$s)</string>
   <string name="copy_settings_to_global">Globale standarder</string>
+  <string name="copy_settings_to_workspaces">Til andre arbejdsområder…</string>
+  <string name="copy_settings_to_global_defaults">Til globale standarder…</string>
+  <string name="menu_back">Tilbage</string>
   <string name="change_to_normal">Skift til normalt vindue</string>
   <string name="window_pin_mode">Fastgør</string>
   <!--Notes screen-->
@@ -285,7 +417,6 @@
   <string name="download_source_last_updated">Dokumentlister sidst opdateret: %s.</string>
   <string name="download_refreshing_book_list">Opdaterer liste over tilgængelige dokumenter fra dokumentservere…</string>
   <string name="download_source_message1">Dokumenter hentes fra følgende kilder:</string>
-  <string name="download_document_confirm_prefix">Hent</string>
   <string name="error_downloading">Der opstod en fejl under hentning. Tjek venligst din internetforbindelse.</string>
   <string name="error_downloading_status">Serveren som er vært for %1$s returnerede en fejl på grund af %2$s (%3$d).</string>
   <string name="storage_space_warning">Utilstrækkelig lokal lagerplads.</string>
@@ -295,15 +426,25 @@
   <string name="chooce_language_hint">Sprog</string>
   <string name="one_more_back_press">Tryk tilbage igen for at lukke appen</string>
   <string name="document_filter_results">%d dokumenter</string>
-  <string name="download_question_title">Vil du fortsætte med at hente dokumenter?</string>
-  <string name="download_question_message">Hvis du bor i et land med religiøs forfølgelse, skal du muligvis være forsigtig med at hente kristent materiale via internettet. I stedet kan du skaffe modul-zip-filer på en mere sikker måde og installere dem via \"Indlæs dokumenter fra Zip\". Er du sikker på, at du vil fortsætte med at hente? Alle downloads fra modulservere er krypterede (HTTPS).</string>
-  <string name="do_not_ask_again">Ja, spørg ikke mere</string>
+  <string name="document_not_in_any_repository">%1$s findes ikke i noget lager. Det skal muligvis installeres manuelt, eller prøv dokumentsynkronisering.</string>
+  <string name="activity_show_all">Vis alle (%1$d)</string>
+  <string name="activity_failed_badge">%1$d mislykkedes</string>
+  <string name="activity_attention_badge">%1$d kræver opmærksomhed</string>
+  <string name="activity_combined_badge">%1$d mislykkedes, %2$d kræver opmærksomhed</string>
+  <string name="activity_running_description">Baggrundsarbejde kører</string>
+  <string name="activity_running">Kører</string>
+  <string name="activity_recent">Seneste</string>
+  <string name="activity_clear_finished">Ryd afsluttede</string>
+  <string name="activity_title">Baggrundsaktivitet</string>
+  <string name="activity_empty">Intet kører</string>
+  <string name="activity_failed_toast">%1$s — se menuen</string>
   <string name="recommended_document">Anbefalet!</string>
   <string name="about_version_history">Versionshistorik: %s</string>
   <string name="download_errors">Hentefejl</string>
   <string name="failed_repositories_message">Kunne ikke oprette forbindelse til følgende dokumentserver: \n\n%s\n\n</string>
   <string name="failed_downloads_message">Følgende filer kunne ikke hentes:\n\n%s\n\n</string>
   <string name="cant_delete_document">Dette dokument kan ikke slettes.</string>
+  <string name="bad_document_warning">Dette dokument har kendte problemer.</string>
   <!--Install zip file-->
   <string name="install_zip">Indlæs dokumenter fra filer</string>
   <string name="install_zip_module">Installér Bibelmodul</string>
@@ -313,10 +454,9 @@
   <string name="checking_zip_file">Tjekker den angivne fil…</string>
   <string name="invalid_module">Filen indeholder ikke et gyldigt SWORD-modul</string>
   <string name="install_zip_title">Vent venligst. Indlæser moduler fra en fil.</string>
-  <string name="overwrite_files">Følgende filer eksisterer allerede: %s Overskriv?</string>
   <string name="overwrite_files_title">Overskriv filer?</string>
   <string name="could_not_overwrite_files">Kunne ikke overskrive filer: %s. Bortset fra det lykkedes installationen.</string>
-  <string name="install_do_you_want">Vil du installere modulet (%s)?</string>
+  <string name="module_backup_restore">Denne fil er en sikkerhedskopi af AndBible-dokumenter. Vil du gendanne dokumenterne?</string>
   <!--Daily Reading Plan-->
   <string name="rdg_plan_title">Læseplan</string>
   <string name="reading_plans_plural">Læseplaner</string>
@@ -324,11 +464,8 @@
   <string name="rdg_plan_day">Dag %s</string>
   <string name="rdg_plan_set_start_date">Angiv startdato…</string>
   <string name="set_current_day">Sæt som aktuel dag…</string>
-  <string name="msg_set_current_day_reading_plan">Dette vil sætte i dag som den aktuelle dag i denne plan og markere alle tidligere dage som læst. Fortsæt?</string>
   <string name="done">Færdig</string>
-  <string name="reset_plan_question">Er du sikker på, at du vil nulstille denne plan?</string>
   <string name="import_reading_plan">Importér læseplan…</string>
-  <string name="plan_duplicate_user_plan">Der er en brugerdefineret læseplan på sdcard jsword/readingplan med samme navn som en intern plan. Den kan ikke vises her. Omdøb venligst filen til noget andet, og behold filendelsen .properties</string>
   <string name="plan_name_y1ntpspr">NT, Salmer og Ordsprog på et år</string>
   <string name="plan_description_y1ntpspr">Venligst stillet til rådighed af HEARTLIGHT Internet Magazine, http://www.heartlight.org, med tilladelse</string>
   <string name="plan_name_y1ot1nt1_chronological">Kronologisk gennemlæsning af Bibelen på 1 år</string>
@@ -348,7 +485,8 @@
   <string name="delete_index">Slet søgeindeks</string>
   <string name="about">Om</string>
   <string name="delete_doc">Slet %s?</string>
-  <string name="delete_search_index_doc">Slet indeks for %s?</string>
+  <string name="download_again">Hent igen</string>
+  <string name="delete_docs_confirm">Slet disse dokumenter?</string>
   <!--Verse context menu-->
   <string name="notes">Fodnoter og referencer</string>
   <string name="share_verse">Del…</string>
@@ -368,6 +506,7 @@
   <string name="assign_labels">Tildel etiketter</string>
   <string name="new_item">Ny</string>
   <string name="label_name_prompt">Navn</string>
+  <string name="new_label_default_name">Etiket %d</string>
   <string name="label_unlabelled">Uden etiket</string>
   <string name="add_bookmark1">Bogmærke</string>
   <string name="add_bookmark3">Markering</string>
@@ -381,15 +520,10 @@
   <string name="auto_assign_labels_title">Etiketindstillinger</string>
   <string name="auto_assign_labels">Automatisk tildeling og favorittetiketter</string>
   <string name="auto_assign_labels1">Tildel automatisk etiket til nye bogmærker</string>
-  <string name="auto_assign_labels_primary">Tildel automatisk som primær</string>
+  <string name="auto_assign_labels_primary">Tildel automatisk som primær etiket</string>
   <!--can be removed-->
-  <string name="marker_style">Vis kun markering for markeringsbogmærker</string>
-  <string name="marker_style_whole_verse">Vis kun markering for helvers-bogmærker</string>
-  <string name="hide_style">Skjul for markeringsbogmærker</string>
-  <string name="hide_style_whole_verse">Skjul for helvers-bogmærker</string>
   <string name="bookmark_warning">Der er bogmærker og/eller noter for dette dokument.</string>
   <string name="bookmark_warning2">Hvis dokumentstrukturen er ændret, kan en opdatering af dette dokument flytte placeringen af disse bogmærker/noter i dokumentet eller få dem til at forsvinde helt.</string>
-  <string name="bookmark_warning3">Vil du stadig opdatere modulet?</string>
   <string name="bookmark_warning4">Det anbefales, at du tager en sikkerhedskopi af modulet inden opdatering.</string>
   <!--Sort orders used for Bookmarks and MyNotes-->
   <string name="sort_by_date">Datoorden</string>
@@ -419,6 +553,8 @@
   <string name="rewind">Spol tilbage</string>
   <string name="forward">Frem</string>
   <string name="tts_lang_not_available">Sproget er ikke tilgængeligt.</string>
+  <string name="tts_engine_not_available">Tekst-til-tale virker ikke på denne enhed. Kontrollér, at en talemotor er installeret og aktiveret i systemets tekst-til-tale-indstillinger.</string>
+  <string name="tts_audio_focus_denied">Oplæsningen kunne ikke starte, fordi en anden app bruger lyden.</string>
   <!--Speak - Bible-->
   <string name="speak_speed_title">Oplæsningshastighed</string>
   <string name="speak_and_play_earcons_title">Oplæs og afspil lydsignaler for</string>
@@ -428,6 +564,10 @@
   <string name="speak_bookmarks_menu_title">Oplæs fra bogmærke</string>
   <string name="speak_advanced_settings">Avancerede indstillinger</string>
   <string name="speak_sleep_timer_title">Sove-timer</string>
+  <string name="speak_sleep_timer_minutes">%d min.</string>
+  <string name="speak_sleep_timer_custom">Tilpasset…</string>
+  <string name="speak_sleep_timer_off">Fra</string>
+  <string name="speak_other_settings">Andet</string>
   <string name="speak_no_books_available">Ingen bøger tilgængelige til oplæsning</string>
   <string name="speak_general_error">Oplæsning kunne ikke startes for denne bog</string>
   <string name="repeat_passage">Gentag tekststed</string>
@@ -443,19 +583,68 @@
   <string name="conf_change_chapter">Kapitelskift</string>
   <string name="conf_change_title">Titler</string>
   <string name="conf_speak_footnotes">Fodnoter</string>
+  <string name="speak_links">Læs links og bibelhenvisninger højt</string>
   <string name="conf_speak_sleep_timer">Angiv sove-timer</string>
   <string name="sleep_timer_title">Sovetid i minutter</string>
   <string name="sleep_timer_set">Angiv sove-timer. Timer indstillet: %d minutter</string>
   <string name="sleep_timer_started">Sove-timer startet, %d minutter</string>
   <string name="sleep_timer_active_at">Sove-timer: %s minutter tilbage.</string>
   <string name="speak_next">Næste</string>
+  <string name="speak_close_bar">Luk oplæsningslinjen</string>
   <string name="speak_previous">Forrige</string>
+  <string name="widget_play">Afspil</string>
   <string name="widget_toggle_sleep_timer">Slå sove-timer til/fra</string>
-  <string name="widget_bookmark_helptext">Genvejsknapper til oplæsningsbogmærker vises her.</string>
+  <!--Home-screen widgets (#184)-->
+  <string name="widget_speak_name">Oplæs</string>
+  <string name="widget_speak_text_name">Oplæs med tekst</string>
+  <string name="widget_listening_list_name">Lyttelisten</string>
+  <string name="widget_verse_name">Vers</string>
+  <string name="widget_continue_from">Fortsæt fra %1$s · %2$s</string>
+  <string name="widget_continue_listening">Fortsæt med at lytte</string>
+  <string name="widget_paused">På pause</string>
+  <string name="widget_percent">%d %%</string>
+  <string name="widget_status_line">%1$s · %2$d %% · %3$s</string>
+  <string name="widget_listening_list_empty_title">Ingen oplæsningsbogmærker endnu</string>
+  <string name="widget_listening_list_empty_text">Bogmærker med etiketten Oplæs vises her. Slå automatiske bogmærker til i oplæsningsindstillingerne, eller tilføj etiketten til et vilkårligt bogmærke.</string>
+  <string name="widget_open_app">Åbn AndBible</string>
+  <string name="widget_open_app_to_load">Åbn AndBible for at indlæse vers</string>
+  <string name="widget_verse_unavailable_no_bible">Installer en bibel for at se vers her</string>
+  <string name="widget_verse_unavailable_label_missing">Denne widgets etiket findes ikke længere. Tryk for at vælge vers.</string>
+  <string name="widget_verse_unavailable_label_empty">Denne etiket har endnu ingen bibelbogmærker. Tryk for at vælge andre vers.</string>
+  <string name="widget_verse_unavailable_no_reading_plan">Ingen læseplan er aktiv. Tryk for at vælge andre vers.</string>
+  <string name="widget_verse_source_random_whole_bible">Tilfældigt vers</string>
+  <string name="widget_verse_source_random_new_testament">Tilfældigt vers · Det Nye Testamente</string>
+  <string name="widget_verse_source_random_psalms_proverbs">Tilfældigt vers · Salmerne og Ordsprogene</string>
+  <string name="widget_shuffle">Bland vers</string>
+  <string name="widget_speak_verse">Oplæs vers</string>
+  <string name="widget_verse_config_title">Vers-widget</string>
+  <string name="widget_verse_config_source_label">Vers fra</string>
+  <string name="widget_verse_config_source_label_option">En etiket</string>
+  <string name="widget_verse_config_source_random">Tilfældigt vers</string>
+  <string name="widget_verse_config_random_whole">Hele Bibelen</string>
+  <string name="widget_verse_config_random_nt">Det Nye Testamente</string>
+  <string name="widget_verse_config_random_psalms_proverbs">Salmerne og Ordsprogene</string>
+  <string name="widget_verse_config_source_plan">Dagens læseplan</string>
+  <string name="widget_verse_config_changes">Skifter</string>
+  <string name="widget_verse_config_daily">Dagligt</string>
+  <string name="widget_verse_config_every_few_hours">Hver par timer</string>
+  <string name="widget_verse_config_on_shuffle">Kun når jeg trykker på bland</string>
+  <string name="widget_verse_config_bible">Bibel</string>
+  <string name="widget_verse_config_bible_default">Standard (%s)</string>
+  <string name="widget_verse_config_show_buttons">Vis knapper til at blande og oplæse</string>
+  <string name="widget_verse_config_show_source">Vis kilde og dato</string>
+  <string name="widget_verse_config_add">Tilføj widget</string>
+  <string name="widget_verse_config_save">Gem</string>
+  <string name="widget_verse_source_reading_plan">Dagens læsning</string>
   <string name="speak_status_stopped">stoppet</string>
   <string name="speak_autobookmarking_disabled">Automatisk bogmærkning deaktiveret!</string>
   <string name="system_speak_settings">Åbn systemets TTS-indstillinger</string>
   <string name="auto_assing_labels_help1">Her kan du justere, hvilke etiketter der tildeles automatisk til bogmærker, du opretter.</string>
+  <!--Round 17b: WORKSPACE-only help intro, replacing the stale values-en/strings.xml copy of
+         auto_assing_labels_help1 that still described the "Selected labels" section this round
+         removed from WORKSPACE. New English string rather than editing the old one, so the ~54
+         existing translations of auto_assing_labels_help1 (still used by ASSIGN) stay intact.-->
+  <string name="auto_assign_labels_help_intro_workspace">Her kan du tilføje, redigere og fjerne etiketter og justere, hvilke der automatisk tildeles de bogmærker, du opretter.\n\nSeneste etiketter: nyligt brugte etiketter.\nAndre etiketter: alle andre etiketter.\n\nBrug filtermulighederne i søgelinjen til kun at se automatisk tildelte eller favoritetiketter.</string>
   <!--parameter is ether setting_scope_window or setting_scope_workspace-->
   <string name="setting_scope">Denne indstilling gælder for %s.</string>
   <string name="setting_scope_window">dette vindue</string>
@@ -491,11 +680,25 @@
          Please note that this is not translation but you need to think about what words need to be replaced
          in your language. These will be used if "Replace divinename with Yahweh" feature is enabled
          in speak settings.-->
+  <string-array name="speak_divinename_original">
+    <item>Herren</item>
+    <item>Gud</item>
+    <item></item>
+    <item></item>
+    <item></item>
+  </string-array>
   <!--List of (max 5) words that we will replace those words listed in divinename_original.
 
          Please note that this is not translation but you need to think about what words need to be replaced
          in your language. These will be used if "Replace divinename with Yahweh" feature is enabled
          in speak settings.-->
+  <string-array name="speak_divinename_replace">
+    <item>Jahve</item>
+    <item>Jahve</item>
+    <item></item>
+    <item></item>
+    <item></item>
+  </string-array>
   <string name="speak_book_changed">Bog skiftet.</string>
   <string name="speak_chapter_changed">Kapitel</string>
   <string name="speak_first">Første</string>
@@ -510,6 +713,7 @@
   <string name="backup_backup_title">Sikkerhedskopier til hvor?</string>
   <string name="backup_backup_message">Sikkerhedskopier til telefon eller et andet sted via Del-funktionen (e-mail, Google Drive osv.)?</string>
   <string name="backup_phone_storage">Telefonlager</string>
+  <string name="backup_save_to_files">Gem i Filer</string>
   <string name="backup_and_restore">Sikkerhedskopi og gendannelse</string>
   <string name="backup_modules2">Sikkerhedskopier dokumenter til…</string>
   <string name="backup_app2">Sikkerhedskopier app (.apk-fil) til …</string>
@@ -524,15 +728,16 @@
   <!--Restore = overwrite existing. Import = merge into existing-->
   <string name="backup_restore_from2">Gendan eller importér fra…</string>
   <string name="backup_restore2">Gendan eller importér</string>
-  <string name="overwrite_something">Overskriv %s?</string>
   <!--What items (study pads, bookmarks etc) user wants to restore from app db backup file?-->
   <string name="restore_database">Gendan databasefil</string>
-  <string name="restore_confirmation">Overskriv Mine noter, Bogmærker, Studieblokke, Læseplaner og Arbejdsområder?</string>
   <string name="restore_success">Mine noter, Bogmærker, Studieblokke, Læseplaner og Arbejdsområder gendannet</string>
   <string name="downloading_backup">Henter sikkerhedskopifil…</string>
   <string name="loading_backup">Indlæser database fra sikkerhedskopi…</string>
   <string name="backup_success2">Mine noter, Bogmærker, Studieblokke, Læseplaner og Arbejdsområder sikkerhedskopieret.</string>
   <string name="backup_modules_success">Udvalgte moduler sikkerhedskopieret.</string>
+  <string name="backup_modules_conflict">Sikkerhedskopien blev ikke oprettet: %1$s og %2$s indeholder begge filen %3$s med forskelligt indhold. Vælg kun én af dem, og prøv igen.</string>
+  <!--One of the two books in backup_modules_conflict: book name, its module version, the folder it is installed in.-->
+  <string name="backup_modules_conflict_book">%1$s (version %2$s, mappe %3$s)</string>
   <string name="backup_modules_email_subject_2">%s-moduler sikkerhedskopi</string>
   <string name="backup_modules_email_message_2">Vedhæftet er din sikkerhedskopi af %1$s-moduler, som indeholder følgende moduler: %2$s</string>
   <string name="backup_email_subject_2">%s-database sikkerhedskopi</string>
@@ -541,11 +746,36 @@
   <string name="exported_studypads_message">Din %s-database med bogmærker og noter relateret til udvalgte studieblokke er vedhæftet</string>
   <string name="restore_unsuccessfull">Gendannelse af database mislykkedes. Du angav muligvis en ugyldig databasefil.</string>
   <string name="send_backup_file">Send en sikkerhedskopifil</string>
+  <string name="export_destination_title">Eksportér hvortil?</string>
+  <string name="export_destination_message">Gem eksporten på denne telefon, eller send den videre med Del.</string>
+  <string name="send_export_file">Send en eksportfil</string>
   <string name="backup_modules_title">Vælg hvilke moduler der skal sikkerhedskopieres</string>
   <string name="install_zip_canceled">Modulinstallation annulleret</string>
-  <string name="ask_restore_or_import">Database for %s kan enten gendannes (dvs. eksisterende database fjernes og den valgte database indlæses) eller importeres (den valgte database importeres til den eksisterende database). Hvad vil du gøre?</string>
   <string name="restore">Gendan</string>
   <string name="import2">Importér</string>
+  <!--Name of the user's own copy of an add-on collection label when its name is taken. %1$s: the original name.-->
+  <string name="addon_label_copy_name">%1$s (kopi)</string>
+  <!--Add-on bookmark collections (read-only labels installed as add-on modules)-->
+  <!--Label name followed by the add-on module it comes from, e.g. "Comfort · Memory verses". %1$s: label, %2$s: module name.-->
+  <string name="addon_label_with_module">%1$s · %2$s</string>
+  <!--Info line in the label editor of a read-only add-on label. %1$s: the module name.-->
+  <string name="addon_label_from_module">Fra tilføjelsen %1$s</string>
+  <string name="addon_label_from_module_hint">Åbn tilføjelsen i dokumenthåndteringen</string>
+  <string name="addon_label_read_only_note">Denne etiket, dens bogmærker og dens StudyPad hører til tilføjelsen og kan ikke redigeres. Du kan markere den som favorit, vælge hvordan dette arbejdsområde viser den og bogmærke dens vers for dig selv.</string>
+  <string name="addon_copy_to_my_labels">Kopiér til mine etiketter</string>
+  <!--%1$s: name of the new, editable label.-->
+  <string name="addon_label_copied">Kopieret til din etiket \"%1$s\"</string>
+  <!--Toast when a change to add-on collection content is refused. %1$s: the module name or initials.-->
+  <string name="addon_read_only">Dette indhold kommer fra tilføjelsen %1$s og kan ikke ændres. Brug \"Kopiér til mine etiketter\" for at få en redigerbar kopi.</string>
+  <!--Same as addon_read_only when the add-on that owns the content is unknown.-->
+  <string name="addon_read_only_unknown">Dette indhold kommer fra en tilføjelse og kan ikke ændres. Brug \"Kopiér til mine etiketter\" for at få en redigerbar kopi.</string>
+  <!--Toast when "Copy to my labels" fails.-->
+  <string name="addon_label_copy_failed">Etiketten kunne ikke kopieres</string>
+  <!--After a backup restore or StudyPad import. %1$d: the number of skipped items.-->
+  <plurals name="addon_items_skipped">
+    <item quantity="one">%1$d element fra tilføjelsessamlingen blev sprunget over. Brug \"Kopiér til mine etiketter\" på etiketten for at få din egen kopi.</item>
+    <item quantity="other">%1$d elementer fra tilføjelsessamlingen blev sprunget over. Brug \"Kopiér til mine etiketter\" på etiketten for at få din egen kopi.</item>
+  </plurals>
   <!--First argument is the name of first label, second and third are the counts of labels & bookmarks, respectively-->
   <string name="bookmarks_db_stats">\"%1$s\" og %2$s andre etiketter/studieblokke og %3$s bogmærker</string>
   <!--About-->
@@ -556,6 +786,9 @@
   <string name="module_about_repository">Distributionsserver: %s</string>
   <string name="module_about_osisId">OSIS-ID: %s</string>
   <!--Bug reporting-->
+  <string name="startup_log_folder">Logmappe</string>
+  <string name="open_log_folder">Åbn logmappe</string>
+  <string name="startup_report_bug">Rapportér en fejl</string>
   <string name="send_bug_report_title">Tilbagemelding / fejlrapport</string>
   <string name="report_bug_email_subject_3">[%1$s] Fejlrapport for %2$s %3$s</string>
   <string name="report_bug_big_heading">SKRIV VENLIGST DIN TILBAGEMELDING ELLER FEJLRAPPORT OVER DENNE LINJE</string>
@@ -577,27 +810,46 @@
   <string name="doc_type_all">Alle typer</string>
   <string name="doc_type_bible">Bibel</string>
   <string name="doc_type_commentary">Kommentar</string>
+  <!--Title of the second reading-toolbar button's quick sheet: commentaries, dictionaries, books and maps-->
+  <string name="documents_sheet_title">Dokumenter</string>
   <string name="doc_type_dictionary">Ordbog</string>
   <string name="doc_type_book">Bog</string>
   <string name="doc_type_map">Kort</string>
   <string name="doc_type_addons">Tilføjelser</string>
+  <!--Round 17e-1: header for a TYPE-grouped list's category that has no dedicated bucket
+         (CrossWire DAILY_DEVOTIONS/GLOSSARY/QUESTIONABLE/ESSAYS/IMAGES etc.), distinct from "All"
+         which means "no specific value / could be any" in a filter context.-->
+  <string name="doc_type_other">Andet</string>
+  <string name="document_type_label">Dokumenttype</string>
   <!--Languages-->
   <string name="lang_default">Standard</string>
   <!--General-->
   <string name="okay">OK</string>
   <string name="cancel">Annullér</string>
-  <string name="discard_changes_confirmation">Kassér ikke-gemte ændringer?</string>
+  <!--Settings editor sheets T5 — SettingsEditorSheet header-->
+  <string name="settings_editor_back">Tilbage</string>
+  <string name="settings_editor_close">Luk</string>
+  <string name="settings_editor_apply">Anvend</string>
+  <string name="discard">Kassér</string>
+  <string name="remove">Fjern</string>
+  <string name="overwrite">Overskriv</string>
+  <string name="set_current_day_action">Angiv dag</string>
   <string name="yes">Ja</string>
   <string name="no">Nej</string>
   <string name="error">Fejl</string>
   <string name="please_wait">Vent venligst…</string>
   <string name="all">Alle</string>
   <string name="reset_generic">Nulstil</string>
-  <string name="watch_tutorial_video">Se vejledningsvideo (engelsk)</string>
+  <string name="watch_tutorial_video_plain">Se instruktionsvideo</string>
   <string name="verse_not_found">Vers ikke fundet</string>
   <!--Errors-->
+  <string name="crash_recovery_continue">Fortsæt</string>
   <string name="report_error">Send rapport</string>
   <string name="error_occurred">Der er opstået en fejl</string>
+  <!--#4176: the crash safe mode, shown after the app crashed while starting-->
+  <string name="startup_crash_lead">Appen stoppede under opstart</string>
+  <string name="startup_crash_detail">Send os venligst en fejlrapport, så vi kan rette problemet. Den indeholder fejldetaljerne og oplysninger om din enhed og appversion.</string>
+  <string name="startup_crash_try_again">Prøv igen</string>
   <string name="error_occurred_crash_last_time">Sidste gang du brugte applikationen, gik den ned. For at hjælpe os med at rette fejlen sætter vi pris på, hvis du sender os en fejlrapport.</string>
   <string name="error_occurred_with_link">Der er opstået en fejl. %s</string>
   <string name="error_no_content">Intet indhold for det valgte vers</string>
@@ -606,8 +858,28 @@
   <string name="error_key_not_in_document2">%1$s blev ikke fundet i dokumentet %2$s.</string>
   <string name="empty_list">Ingen elementer at vise</string>
   <string name="error_skip">Spring over</string>
+  <!--#4112: shown at startup when a database file holding the user's data is damaged. %1$s is a comma-separated list of database file names.-->
+  <string name="corrupt_database_headline">AndBible kan ikke åbne nogle af dine data</string>
+  <string name="corrupt_database_files_detail">Disse filer kunne ikke åbnes: %1$s. Intet er blevet ændret eller slettet. Nulstilling starter dem tomme og beholder hver beskadiget fil på denne enhed, omdøbt med .corrupt- plus dato og klokkeslæt.</string>
+  <string name="corrupt_database_reset">Nulstil beskadigede data</string>
+  <!--#4112: the reset of damaged data failed. %1$s is the database file name.-->
+  <string name="corrupt_database_reset_failed">De beskadigede data kunne ikke nulstilles: %1$s kunne ikke flyttes til side. Intet er blevet ændret. Du kan prøve igen, sende en fejlrapport eller bruge Sikkerhedskopi og gendannelse.</string>
+  <!--#4112: notification and widget text when a widget, the media button or the speak notification could not open the app's data because it is damaged.-->
+  <string name="damaged_data_needs_attention">Appens data kræver opmærksomhed. Tryk for at åbne appen.</string>
+  <string name="debug_test_error">Testfejl (debug-build)</string>
+  <string name="bug_report_prepare_failed">Rapporten kunne ikke forberedes eller deles. Du kan prøve igen eller bruge Sikkerhedskopiér og gendan til at gemme dine data.</string>
+  <string name="bug_report_desktop_text">Dernæst bliver du spurgt, hvor fejlrapportfilen skal gemmes. Derefter får du instruktioner til at sende den til udviklerholdet.</string>
   <string name="bug_report_email_title">Send fejlrapport via e-mail</string>
   <string name="bug_report_email_text">Vælg venligst dit foretrukne e-mailprogram (f.eks. Gmail) for at sende rapporten til udviklerteamet.</string>
+  <string name="bug_report_manual_title">Send rapporten med e-mail</string>
+  <string name="bug_report_manual_text_saved">Rapporten blev gemt i <b>%1$s</b>.\n\nSend en e-mail til <b>%2$s</b>, og vedhæft den fil; et e-mailprogram kan ikke vedhæfte den for dig. Foreslået emne: <b>%3$s</b>. Skriv i beskeden, hvad du gjorde, og hvad der skete.</string>
+  <string name="bug_report_manual_text_unsaved">Rapporten blev gemt på det sted, du valgte.\n\nSend en e-mail til <b>%1$s</b>, og vedhæft den gemte rapportfil; et e-mailprogram kan ikke vedhæfte den for dig. Foreslået emne: <b>%2$s</b>. Skriv i beskeden, hvad du gjorde, og hvad der skete.</string>
+  <string name="bug_report_subject_suggestion">AndBible %1$s-fejl: &lt;kort beskrivelse&gt;</string>
+  <string name="bug_report_attach_line">Vedhæft filen %1$s</string>
+  <string name="bug_report_copy_subject">Kopiér emne</string>
+  <string name="bug_report_copy_path">Kopiér filsti</string>
+  <string name="bug_report_open_folder">Åbn mappe</string>
+  <string name="bug_report_copy_address">Kopiér adresse</string>
   <!--Notifications-->
   <string name="notification_channel_tts_status">Tekst til tale</string>
   <string name="notification_channel_progress_status">Statusnotifikation for dokumentdownloads m.m.</string>
@@ -631,19 +903,43 @@
   <string name="search_settings">Søg i indstillinger</string>
   <string name="dismiss">Luk</string>
   <string name="workspace_listing_with_current">%s (nuværende)</string>
+  <string name="workspace_manage_workspaces">Administrer arbejdsområder…</string>
   <!--Beta notice-->
   <string name="beta_notice_title">Dette er en betaversion!</string>
-  <string name="beta_notice_content_1">I betaversionen er der nye funktioner, der endnu ikke er ordentligt testet, og brug af beta kan derfor medføre uventet adfærd, dvs. fejl. Det anbefales, at almindelige Bibellæsere bruger den stabile version i stedet.</string>
-  <string name="beta_notice_content_2">Betabrugere opfordres til at rapportere fejl via Google Play eller (foretrukket) via %s.</string>
-  <string name="beta_notice_content_3">Hvis du er programmør, overvej venligst at bidrage med fejlrettelser via %s selv. :-)</string>
-  <string name="beta_notice_github_issues">Github-problemer</string>
-  <string name="beta_notice_github">Github</string>
+  <string name="beta_notice_github_issues">GitHub-problemer</string>
+  <string name="beta_notice_github">GitHub</string>
   <string name="beta_notice_dismiss_until_update">Luk indtil næste opdatering</string>
-  <string name="stable_notice_title">Applikationen er blevet opgraderet!</string>
-  <string name="upgrade_video_message">Se venligst video med nye funktioner i denne udgivelse (%s).</string>
-  <string name="stable_notice_par1">Ny version %1$s af %2$s er blevet installeret!</string>
-  <string name="new_sync_targets_notice_title">Nye synkroniseringsindstillinger tilgængelige</string>
-  <string name="new_sync_targets_notice_message">Denne version af AndBible introducerer yderligere synkroniseringsmål: Mine dokumenter, AI-indstillinger og læsefremskridt. Hvis du ønsker at aktivere dem, kan du gøre det i indstillingerne for enhedssynkronisering.</string>
+  <!--The developer's special notice above the standard beta notice (BetaNotice, :sharedUi). One whole
+         paragraph, list item or link text per string; %s placeholders take links or menu item names.-->
+  <string name="beta_special_heading">UDVIKLERENS SÆRLIGE MEDDELELSE TIL BETATESTERE (november 2026)</string>
+  <string name="beta_special_intro_android">Velkommen til AndBible 6.0 beta! Dette er den største ændring i AndBibles historie. Hele appen er blevet omskrevet med et nyt brugerfladeværktøj, og brugerfladen er blevet gentænkt undervejs: hver skærm er gennemgået, og de fleste har fået væsentlige brugervenlighedsforbedringer oven i det opdaterede Material 3-udseende.</string>
+  <string name="beta_special_intro_ios">Velkommen til AndBible 6.0 beta! Hvis du har brugt AndBible til iOS 1.0, er dette en stor ændring: version 6.0 erstatter den med den fælles AndBible-app, den samme app, som kører på Android, iPhone, iPad og Apple Silicon-Mac, Windows og Linux. Den bygger på den kode, der har tjent Android-brugere i over ti år, omskrevet med et nyt brugerfladeværktøj, og brugerfladen er blevet gentænkt undervejs: hver skærm er gennemgået, og de fleste har fået væsentlige brugervenlighedsforbedringer.</string>
+  <string name="beta_special_intro_desktop">Velkommen til AndBible 6.0 beta og til AndBible på Windows og Linux! Dette er den første desktopversion af AndBible: den samme app kører nu på Android, iPhone, iPad og Apple Silicon-Mac, Windows og Linux. Den bygger på den kode, der har tjent Android-brugere i over ti år, omskrevet med et nyt brugerfladeværktøj, og brugerfladen er blevet gentænkt undervejs: hver skærm er gennemgået, og de fleste har fået væsentlige brugervenlighedsforbedringer.</string>
+  <string name="beta_special_redesign">En ny brugerflade: tydeligere menuer, indstillinger og dialoger, mere ensartet navigation og mange små forbedringer af arbejdsgangene i hele appen.</string>
+  <string name="beta_special_data_kept">Dine funktioner, data og indstillinger er alle stadig til stede.</string>
+  <string name="beta_special_platforms">Den samme app kører nu på Android, iPhone, iPad og Apple Silicon-Mac, Windows og Linux. De nye platforme er også under test.</string>
+  <string name="beta_special_additions_android">To mindre tilføjelser: WebDAV-synkronisering (din egen server, en NAS eller en hvilken som helst WebDAV-tjeneste, ud over Google Drive og Nextcloud) og et nyt søgeindeks, der genopbygges én gang automatisk efter opdateringen.</string>
+  <string name="beta_special_one_app">Én app på alle dine enheder: de samme funktioner og arbejdsgange på din telefon, tablet og computer.</string>
+  <string name="beta_special_sync_ios">Synkronisering mellem dine enheder via Nextcloud, WebDAV (din egen server, en NAS eller en hvilken som helst WebDAV-tjeneste) eller iCloud Drive.</string>
+  <string name="beta_special_sync_desktop">Synkronisering mellem dine enheder via Nextcloud eller WebDAV (din egen server, en NAS eller en hvilken som helst WebDAV-tjeneste).</string>
+  <string name="beta_special_feedback">Hvis noget mangler, fungerer anderledes end før eller er blevet sværere at finde, så fortæl os det, selv om det måske er med vilje.</string>
+  <string name="beta_special_backup">Det er en god idé at tage en sikkerhedskopi, før du tester (Hovedmenu → %s).</string>
+  <string name="beta_special_beta_warning">Dette er en betaversion: ikke alt er færdigt eller fuldt testet, og den kan indeholde fejl. Ved at bruge den er du betatester, og dine fejlrapporter er det, der gør den endelige udgivelse god.</string>
+  <string name="beta_special_leave_beta_android">Hvis du ikke havde tænkt dig at teste, kan du forlade %s og vende tilbage til den stabile version.</string>
+  <string name="beta_special_report">Rapportér fejl via %1$s (foretrukket) eller Hovedmenu → %2$s.</string>
+  <string name="beta_special_report_android">Rapportér fejl via %1$s (foretrukket), Google Play eller Hovedmenu → %2$s.</string>
+  <string name="beta_special_other_devices_title">AndBible på dine andre enheder</string>
+  <string name="beta_special_other_devices_intro">Den samme beta er tilgængelig for alle dine enheder:</string>
+  <string name="beta_special_other_android">Android: deltag i %1$s, eller download APK-filen fra den nyeste betaudgivelse på %2$s.</string>
+  <string name="beta_special_play_beta_link">betaprogrammet på Google Play</string>
+  <string name="beta_special_other_apple">iPhone, iPad og Apple Silicon-Mac: installer Apples TestFlight-app og deltag i %s.</string>
+  <string name="beta_special_testflight_link">AndBible offentlig beta</string>
+  <string name="beta_special_other_desktop">Windows (.msi) og Linux (.deb eller AppImage): download dem fra den nyeste betaudgivelse på %s.</string>
+  <string name="beta_special_installation_guide">Trin-for-trin-instruktioner findes i %s.</string>
+  <string name="beta_special_installation_guide_link">installationsvejledningen</string>
+  <string name="beta_special_regards">Venlig hilsen Tuomas</string>
+  <string name="beta_special_sponsor">P.S. Du kan støtte udviklingen af AndBible økonomisk ved at %s.</string>
+  <string name="beta_special_sponsor_link">sponsorere udviklingstimer</string>
   <string name="open_settings">Åbn indstillinger</string>
   <!--History-->
   <string name="history_for">Historik (%1$s: Vindue %2$d)</string>
@@ -658,18 +954,29 @@
   <string name="help_search_title">Søg</string>
   <!--TODO: to be removed-->
   <string name="help_search_text2">Søgeteksten kan indeholde specialtegn som *, AND, OR, NOT</string>
+  <string name="help_search_bible">Vælg, hvordan ordene matches: Alle ord finder vers, der indeholder alle ordene, Et af ordene finder vers, der indeholder mindst ét, og Frase finder ordene lige efter hinanden i den rækkefølge.\n\nI en søgning kan du også bruge * og ? som jokertegn (for eksempel matcher velsign* velsignet og velsignelse), kombinere udtryk med AND, OR og NOT og søge direkte på Strongs numre (for eksempel strong:h0430).</string>
+  <string name="help_search_epub">Vælg, hvordan ordene matches: Alle ord finder passager, der indeholder alle ordene, Et af ordene finder passager, der indeholder mindst ét, og Frase finder ordene lige efter hinanden i den rækkefølge.\n\nRå forespørgselssyntaks sender din tekst uændret til søgemotoren, så du kan skrive din egen forespørgsel: grace AND faith, grace OR faith, grace NOT faith, \"hope of glory\" for en nøjagtig frase, bless* for at matche ethvert ord, der begynder med bless, og grace NEAR faith for at finde dem tæt på hinanden.</string>
   <string name="help_search_details">Se venligst %s for flere detaljer.</string>
-  <string name="help_apache_lucene">Apache Lucene - Query Parser Syntax</string>
+  <string name="help_search_syntax">Søgesyntaks</string>
   <string name="help_fts5">FTS5 fuldtekst-søgesyntaks</string>
   <string name="help_workspaces_title">Arbejdsområder</string>
   <string name="help_workspaces_text">Arbejdsområder giver mulighed for at have flere kontekstafhængige arbejdsmiljøer. Arbejdsområdefunktioner kan tilgås via punktet Arbejdsområder i indstillingsmenuen (øverste højre hjørne). En hurtig måde at tilgå arbejdsområder er ved at swipe ned fra værktøjslinjen. Du kan også bruge swipe-venstre og swipe-højre gestus over værktøjslinjen for at skifte til forrige/næste arbejdsområde.</string>
+  <string name="help_study_tools_title">Studieværktøjer</string>
+  <string name="help_study_tools_text">Tryk på et Strong\'s-nummer for at slå det græske eller hebraiske ord bag et vers op i en ordbog. Tryk på en krydshenvisning for at læse den i linksvinduet, uden at miste din plads i teksten.</string>
+  <string name="help_look_and_feel_title">Udseende</string>
+  <string name="help_look_and_feel_text">Nattilstand, skriftstørrelse og skrifttype, farver og margener findes under Tekstindstillinger i indstillingsmenuen (tre prikker, øverst til højre). De kan indstilles for alle arbejdsområder, for ét arbejdsområde eller for et enkelt vindue.</string>
   <string name="help_hidden_features_title">Skjulte genveje</string>
-  <string name="help_hidden_features_text">Swipe ned fra værktøjslinjen for at vise arbejdsområdevælgeren. Langt tryk på vinduesknappen for hurtigt at minimere. Langt tryk på oplæsningsknappen i værktøjslinjen for hurtigt at gå til oplæsningsindstillinger. Langt tryk på verspositionstitlen i værktøjslinjen for at hoppe til dokumentvælgeren. Langt tryk på Tilbage-knappen for at tilgå historiklisten.</string>
+  <string name="help_hidden_features_text">Swipe ned fra værktøjslinjen for at vise arbejdsområdevælgeren. Langt tryk på vinduesknappen for hurtigt at minimere. Langt tryk på oplæsningsknappen i værktøjslinjen for hurtigt at gå til oplæsningsindstillinger. Langt tryk på verspositionstitlen i værktøjslinjen for at hoppe til dokumentvælgeren.</string>
   <string name="help_window_pinning_title">Fastgørelse af vinduer</string>
   <string name="help_window_pinning_text">Du kan aktivere fastgørelse af vinduer fra indstillingsmenuen (tre prikker, øverste højre hjørne). Hvis fastgørelse af vinduer er aktiveret, kan du vise mange fastgjorte vinduer i Bibel-visningen, men kun ét ikke-fastgjort vindue. Fastgjorte vinduer vises først og derefter ikke-fastgjorte vinduer. Du vil måske åbne Bibeldokumenter som fastgjorte vinduer og kommentarer og kort osv. som ikke-fastgjorte vinduer. Så kan du nemt have Bibeldokumenter altid åbne og hurtigt skifte mellem kommentarer og andet ekstramateriale, når du studerer Bibelen.</string>
   <!--Welcome text-->
-  <string name="redownload_documents">Hurtig gendownload</string>
-  <string name="welcome_message">Tak for at du hentede %s. Der er i øjeblikket ingen Bibler eller dokumenter installeret. For at fortsætte skal du installere mindst ét dokument ved at hente fra internettet eller ved at indlæse fra en zip-fil-dokumentsikkerhedskopi.</string>
+  <string name="welcome_intro">Der er endnu ingen dokumenter i dit bibliotek. Tilføj nogle for at komme i gang.</string>
+  <string name="welcome_redownload_row_hint">Vælg blandt tidligere installerede dokumenter</string>
+  <string name="welcome_download_row_hint">Gennemse onlinekataloget</string>
+  <string name="welcome_restore_row_hint">Databasefil med bogmærker og noter</string>
+  <string name="welcome_link_website">Websted</string>
+  <string name="welcome_link_github">GitHub</string>
+  <string name="welcome_link_video">Video</string>
   <!--Supported file formats for documents-->
   <!--argument is app_name_andbible (AndBible).-->
   <string name="choose_file">Du skal vælge den fil, du vil indlæse til %s.</string>
@@ -682,16 +989,14 @@
   <string name="format_epub">EPUB-dokumenter (*.epub)</string>
   <string name="format_ttf">TTF-skrifttyper (*.ttf)</string>
   <string name="format_csv_prompts">AI-prompt-tilføjelser (*.csv)</string>
-  <string name="format_studypads">Studieblokkе fra AndBible-databaser (*.abdb)</string>
-  <string name="redownload_message">Der blev fundet en liste over tidligere bøger/dokumenter. Klik nedenfor for nemt at hente dem igen.</string>
+  <string name="format_studypads">Studieblokke fra AndBible-databaser (*.abdb)</string>
   <!--Uncategorized-->
   <string name="close">Luk</string>
+  <string name="reading_toolbar_options">Flere muligheder</string>
   <string name="something_with_parenthesis">%1$s (%2$s)</string>
-  <string name="first_time_help_do_not_show_again">Jeg forstår</string>
-  <string name="first_time_help_show_next_time">Vis igen næste gang</string>
   <string name="strongs_mode_title">Vælg Strongs-tilstand</string>
   <string name="download_dialog_message">Følgende bøger kunne ikke hentes:</string>
-  <string name="journal_description">Brugerredigerbare studieblokkе med brugerdefineret tekst og bogmærker</string>
+  <string name="journal_description">Brugerredigerbare studieblokke med brugerdefineret tekst og bogmærker</string>
   <string name="my_notes_description">Brugerredigerbare noter knyttet til bogmærker</string>
   <string name="my_notes_abbreviation">Mine noter</string>
   <string name="studypad">Studieblok</string>
@@ -707,7 +1012,6 @@
   <string name="give_passphrase_for_module">Dokumentet %s er krypteret og kræver adgangskode for at blive låst op</string>
   <string name="unlock_module">Angiv moduladgangskode</string>
   <string name="unlock_info">Info om oplåsning af krypteret modul</string>
-  <string name="try_again_passphrase">Adgangskoden virkede ikke, prøv igen?</string>
   <string name="show_unlock_info">Modul og oplåsningsinfo</string>
   <string name="prefs_experimental_features_title">Eksperimentelle funktioner</string>
   <string name="prefs_experimental_features_summary">Vælg hvilke eksperimentelle funktioner der skal aktiveres. Disse funktioner er stadig under udvikling og kan ændres eller fjernes</string>
@@ -740,9 +1044,6 @@
   <string name="active_window_indicator_summary">Fremhæv vindueshjørner for at hjælpe med at genkende hvilket vindue der er aktivt</string>
   <string name="app_licence_title">Open Source-licens</string>
   <string name="how_to_contribute">Hvordan bidrager man?</string>
-  <string name="confirm_delete_bookmarks">Vil du fjerne %d bogmærker og deres noter?</string>
-  <string name="confirm_delete_orphaned_bookmarks">Den valgte etiket er tilknyttet %d bogmærker der ikke har andre etiketter. Vil du slette disse bogmærker sammen med etiketterne?</string>
-  <string name="delete_label_and_bookmarks">Slet etiket og bogmærker</string>
   <string name="delete_label_only">Slet kun etiket</string>
   <string name="module_size_megabytes">%.1f MB</string>
   <string name="tell_friend_title">Anbefal til en ven</string>
@@ -773,8 +1074,6 @@
   <string name="old_webview">Android WebView-pakken er for gammel (%1$s). Du skal opgradere din Android WebView-pakke til mindst version %2$s for at bruge %3$s. For de fleste enheder kan dette gøres via %4$s.</string>
   <string name="play">Google Play</string>
   <string name="proceed_anyway">Fortsæt alligevel</string>
-  <string name="proceed">Fortsæt</string>
-  <string name="rate_title">Bedøm og anmeld appen</string>
   <string name="rate_message5">Positive og detaljerede anmeldelser hjælper AndBible Open Source-projektet meget. Tak!</string>
   <string name="rate_message6">Inden du skriver en negativ anmeldelse, bedes du overveje følgende:</string>
   <!--parameters are actions (file a bug, send email)-->
@@ -799,13 +1098,11 @@
   <string name="display_mode_underline">Understregning</string>
   <string name="display_mode_marker">Kun markering</string>
   <string name="display_mode_hidden">Skjult</string>
+  <string name="display_mode_inherit">Samme som valgt</string>
   <string name="workspace_override_indicator">Denne etiket har en arbejdsområde-specifik visningstilstand</string>
   <string name="primary_label">Primær etiket</string>
   <string name="favourite_label">Favoritetetiket</string>
   <string name="edit_label">Redigér etiket</string>
-  <string name="delete_label_confirmation">Vil du fjerne bogmærkeetiketten \"%s\"? Alle tilknyttede Studieblok-noter vil også blive fjernet.</string>
-  <string name="bookmark_underline_style_arbitrary">Understregningsstil for markeringsbogmærker</string>
-  <string name="bookmark_underline_style_whole_verse">Understregningsstil for hele-vers-bogmærker</string>
   <string name="active_labels">Valgte etiketter</string>
   <string name="recent_labels">Seneste etiketter</string>
   <string name="other_labels">Andre etiketter</string>
@@ -814,7 +1111,7 @@
   <string name="book_menu_show_long_book_name">Vis langt bognavn</string>
   <string name="book_menu_show_progress_bars">Vis fremskridtslinjer</string>
   <string name="reset_workspace_labels">Vil du nulstille automatisk tildeling og favorit-indstillinger for dette arbejdsområde?</string>
-  <string name="reset_hide_labels">Vil du nulstille indstillingen for skjulning af bestemte etiketter?</string>
+  <string name="clear_auto_assign_labels">Ryd automatisk tildelte etiketter</string>
   <string name="reorder">Sorter</string>
   <string name="system_items">Systemhandlinger</string>
   <string name="system_items1">Mere</string>
@@ -824,8 +1121,10 @@
   <string name="prefs_double_tap_to_fullscreen_title">Dobbelttryk for fuldskærm</string>
   <string name="prefs_double_tap_to_fullscreen_summary">Aktiver fuldskærmstilstand ved at dobbelttryke på vinduet</string>
   <string name="toggle_fullscreen">Fuldskærm</string>
+  <string name="desktop_fullscreen_hint">Tryk på Esc eller F11 for at forlade fuldskærm</string>
+  <string name="ios_fullscreen_hint">Dobbelttryk eller tryk på knappen for at forlade fuldskærm.</string>
+  <string name="desktop_exit_fullscreen">Forlad fuldskærm</string>
   <string name="exit_fullscreen">Dobbelttryk på skærmen for at afslutte fuldskærm</string>
-  <string name="reset_app_prefs">Vil du nulstille alle globale programindstillinger på denne skærm til deres standardværdier?</string>
   <string name="label_red">Rød</string>
   <string name="label_green">Grøn</string>
   <string name="label_blue">Blå</string>
@@ -836,7 +1135,6 @@
   <string name="reset_databases_title">Nulstil databaser</string>
   <string name="reset_databases_description">Nulstil individuelle databaser til deres oprindelige tomme tilstand. Dette kan ikke fortrydes.</string>
   <string name="last_crash_info_title">Seneste nedbrud-info</string>
-  <string name="reset_database_confirm">Dette vil permanent slette alle data i \"%1$s\" og nulstille den til den oprindelige tilstand. Dette kan ikke fortrydes.\n\nEr du sikker?</string>
   <string name="reset_database_success">Databasen er blevet nulstillet</string>
   <string name="reset_something">Nulstil: %1$s</string>
   <string name="export">Eksportér</string>
@@ -885,19 +1183,42 @@
   <string name="instructions_for_translators">vejledning for oversættere</string>
   <string name="questions_title">Spørgsmål?</string>
   <string name="bookmark_style">Bogmærkestil</string>
+  <string name="bookmark_style_preview_sample">Thi således elskede Gud verden</string>
+  <string name="bookmark_style_selection">Bogmærker for tekstmarkering</string>
+  <string name="bookmark_style_whole_verse">Bogmærker for hele vers</string>
+  <!--Switch in the label editor: reveals a separate style picker for whole-verse bookmarks.-->
+  <string name="bookmark_style_whole_verse_custom">Brug en anden stil til bogmærker for hele vers</string>
+  <!--Round 15a: the label-list style tags name the AXIS; the decoration itself shows the style.-->
+  <string name="bookmark_style_tag_selection">Markering</string>
+  <string name="bookmark_style_tag_whole_verse">Helt vers</string>
+  <string name="bookmark_style_tag_workspace">Arbejdsområde</string>
+  <string name="show_style_examples">Vis stileksempler</string>
+  <string name="labels_search_section">Søg</string>
+  <string name="labels_filter_section">Vis</string>
+  <string name="labels_filter_auto_assign">Kun automatisk tildelte etiketter</string>
+  <string name="labels_filter_favourite">Kun favoritetiketter</string>
+  <!--Round 15a: the labels help legend. No %s placeholders — the icon is its own column.-->
+  <string name="manage_labels_help_checkbox">Sæt kryds ved en etiket for at tildele den til dette bogmærke.</string>
+  <string name="manage_labels_help_primary">Den primære etiket. Dens farve og stil er det, bogmærket viser.</string>
+  <string name="manage_labels_help_autoassign">Tildel denne etiket automatisk til hvert nyt bogmærke. Et hult lyn betyder fra.</string>
+  <string name="manage_labels_help_favourite">Behold etiketten blandt dine favoritter for hurtig adgang.</string>
+  <string name="manage_labels_help_styles">Under navnet viser et lille eksempel etikettens udseende: Markering for et bogmærke for tekstmarkering, Helt vers for et bogmærke for et helt vers og et Arbejdsområde-mærke for en stil, som dette arbejdsområde tilsidesætter. Et nedtonet eksempel uden pynt betyder, at etikettens bogmærker ikke tegnes. Skjul eksemplerne fra ⋮-menuen.</string>
+  <string name="manage_labels_help_reorder">Sortér listen igen fra ⋮-menuen.</string>
+  <string name="manage_labels_help_narrow_toggles">På en smal skærm udelader listen ikonerne for primær, automatisk tildeling og favorit for at give etiketnavnene plads. Tryk på en etiket for at indstille dem i dens editor.</string>
   <string name="added_to_bookmark">Tildelt dette bogmærke</string>
   <string name="strongs_links">Links</string>
   <string name="strongs_text_and_links">Tekst og links</string>
   <string name="strongs_hidden_links">Skjulte links</string>
   <string name="verse_tip">For at vælge delvise eller mange vers kan du trykke længe på bibelteksten</string>
-  <string name="permission_required">Tilladelse nødvendig</string>
   <string name="labels_search_hint">Søg</string>
+  <string name="label_assign_edit_labels">Rediger etiketter</string>
+  <string name="label_assign_filter_favourites">Favoritter</string>
+  <string name="label_assign_filter_auto_assign">Automatisk tildeling</string>
   <string name="search_mode_name_start">Navn (fra start)</string>
   <string name="search_mode_name_contains">Navn (indeholder)</string>
   <string name="search_mode_content">Indhold</string>
   <string name="search_results_matches">%d resultater</string>
   <string name="search_results_match">1 resultat</string>
-  <string name="progress_status_permission">For at vise notifikationer (downloadstatus, behandling, oplæsningsstatus) har vi brug for din tilladelse.</string>
   <!--Discrete mode settings-->
   <string name="app_name_calculator">Simpel lommeregner</string>
   <string name="prefs_persecution_cat">Indstillinger for forfulgte</string>
@@ -923,6 +1244,7 @@
   <string name="sync_group_n">Gruppe %d</string>
   <string name="disable_sync">Deaktiver synkronisering</string>
   <string name="open_in_window">Åbn resultater i et vindue</string>
+  <string name="open_result_in_links_window">Åbn resultat i henvisningsvindue</string>
   <!--Custom repositories-->
   <!--Custom document repositories that can store any AndBible-compatible documents. User can easily install documents from such repositories by adding repository url here.-->
   <string name="custom_repositories">Tilpassede arkiver</string>
@@ -930,10 +1252,8 @@
   <string name="custom_repositories_create_button_label">Tilføj tilpasset arkiv</string>
   <string name="custom_repositories_info_button_label">Information</string>
   <string name="repository_specification">Arkiv-URL</string>
-  <string name="delete_custom_repository">Vil du fjerne det tilpassede arkiv %s?</string>
   <string name="custom_repositories_help1">For at tilføje et nyt tilpasset arkiv skal du skrive eller kopiere og indsætte den tilpassede arkiv-URL her.</string>
   <string name="custom_repositories_help2">Du kan læse mere om tilpassede arkiver på %s.</string>
-  <string name="wiki_page">WIKI-side</string>
   <string name="custom_repositories_help0">Du kan installere dokumenter fra eksterne tilpassede arkiver ved at installere tilpassede arkiver.</string>
   <string name="duplicate_custom_repository">Et arkiv med navnet %s findes allerede, kan ikke tilføje endnu et.</string>
   <string name="packages_dir">Pakkemappe (Zip-filer)</string>
@@ -950,7 +1270,7 @@
   <string name="db_repositories">Arkiver og relaterede indstillinger</string>
   <string name="db_bookmarks">Bogmærker, Mine noter, Etiketter og Studiblokke</string>
   <string name="synchronizing">Synkroniserer…</string>
-  <string name="overrideBackup">En eksisterende database, som denne enhed ikke er synkroniseret til, er fundet i Cloud. Databasen indeholder %s. Hvad vil du gøre?</string>
+  <string name="notification_finished">Færdig</string>
   <string name="reading_plans_content">Læseplaner og deres statusser</string>
   <string name="bookmarks_contents">Bogmærker, Etiketter og Studiblokke</string>
   <string name="workspaces_contents">Arbejdsområder og Vinduer</string>
@@ -958,7 +1278,7 @@
   <string name="ai_settings_sync_title">AI-indstillinger</string>
   <string name="ai_settings_sync_contents">AI-prompter og udbyderkonfigurationer</string>
   <string name="progress_sync_title">Læsefremskridt</string>
-  <string name="progress_sync_contents">Memorerede vers og kapitelläseregistreringer</string>
+  <string name="progress_sync_contents">Memorerede vers og registreringer af læste kapitler</string>
   <!--Reading Progress Activity-->
   <string name="reading_progress_title">Læse-/memoreringsfremdrift</string>
   <string name="reading_progress_chapters_read">kapitler læst</string>
@@ -970,22 +1290,47 @@
   <string name="reading_progress_calendar">Læseaktivitet</string>
   <string name="reading_progress_cycle">Cyklus %d</string>
   <string name="reading_progress_new_cycle">Ny cyklus</string>
-  <string name="reading_progress_new_cycle_confirm">Start en ny læsecyklus? Dette begynder at spore dit fremskridt fra bunden, mens dine tidligere cyklusdata bevares.</string>
   <string name="reading_progress_previous_cycle">Forrige cyklus</string>
   <string name="reading_progress_next_cycle">Næste cyklus</string>
-  <string name="cloud_fetch_and_restore_initial">Kopiér fra Cloud til denne enhed</string>
-  <string name="cloud_create_new">Kopiér fra denne enhed til Cloud</string>
-  <string name="cloud_disable_sync">Annullér og deaktivér synkronisering</string>
   <string name="cloud_sync_title">Enhedssynkronisering</string>
   <string name="reset_sync">Log ud</string>
   <string name="prefs_reset_sync_summary">Deaktivér synkronisering og nulstil relaterede indstillinger.</string>
-  <string name="sync_confirmation">Er du sikker på, at du vil logge ud og nulstille synkroniseringen?</string>
   <string name="cloud_info">Cloud-oplysninger</string>
   <string name="cloud_info_summary">Data i cloud-lagring: %s Mb</string>
   <string name="sync_adapter">Synkroniseringsbackend</string>
   <string name="sync_adapter_summary">Nuværende: %s</string>
+  <string name="sync_adapter_unavailable">Synkronisering er deaktiveret, fordi den gemte backend ikke er tilgængelig på denne enhed. Vælg en understøttet backend for at opsætte synkronisering.</string>
   <string name="adapters_google_drive">Google Drev</string>
-  <string name="adapters_next_cloud">Next Cloud</string>
+  <string name="google_drive_signin_incomplete">Login blev ikke gennemført. Du kan lukke dette faneblad og vende tilbage til AndBible.</string>
+  <string name="google_drive_signin_done">Logget ind. Du kan lukke dette faneblad og vende tilbage til AndBible.</string>
+  <string name="google_drive_signin_required">Dit Google Drive-login er udløbet eller blevet tilbagekaldt. Log ind igen for at fortsætte synkroniseringen.</string>
+  <string name="google_drive_no_account">Google-kontoen kunne ikke bruges til Google Drive-synkronisering. Sørg for, at en Google-konto er tilføjet på denne enhed (i enhedens indstillinger), log derefter ind igen i synkroniseringsindstillingerne, og vælg den konto.</string>
+  <string name="google_drive_signin_interrupted">Google-login blev afbrudt. Prøv igen.</string>
+  <string name="adapters_next_cloud">Nextcloud</string>
+  <string name="adapters_webdav">WebDAV</string>
+  <string name="sync_server_url_hint">Adressen på din server, f.eks. https://cloud.example.com (https:// tilføjes, hvis du udelader det)</string>
+  <string name="webdav_server_url_hint">Adressen på WebDAV-mappen, f.eks. https://nas.local/dav/ eller https://cloud.example.com/remote.php/dav/files/USERNAME/</string>
+  <string name="sync_server_url_missing">Serveradressen mangler. Indtast adressen på din synkroniseringsserver.</string>
+  <string name="webdav_https_required">Synkronisering kræver en sikker https://-adresse.</string>
+  <string name="sync_waiting_for_pass">Venter på, at den igangværende synkronisering bliver færdig…</string>
+  <string name="sync_pending_on">Bliver slået til</string>
+  <string name="sync_pending_off">Bliver slået fra</string>
+  <plurals name="sync_pending_changes">
+    <item quantity="one">%1$d ændring</item>
+    <item quantity="other">%1$d ændringer</item>
+  </plurals>
+  <string name="sync_pending_leave_title">Anvend dine synkroniseringsændringer?</string>
+  <string name="sync_checking_cloud_title">Tjekker skyen…</string>
+  <string name="sync_checking_cloud_text">Leder efter data, som andre enheder allerede har synkroniseret.</string>
+  <string name="webdav_certificate_title">Servercertifikat</string>
+  <string name="adapters_icloud_drive">iCloud Drive</string>
+  <string name="webdav_untrusted_certificate_title">Ikke-betroet servercertifikat</string>
+  <string name="webdav_untrusted_certificate_message">Certifikatet for %1$s er ikke betroet af Android. Betro det kun, hvis du genkender det, for eksempel fordi du selv har oprettet denne server.\n\nEmne: %2$s\nUdsteder: %3$s\nGyldigt: %4$s – %5$s\nSHA-256: %6$s</string>
+  <string name="webdav_trust_certificate">Betro dette certifikat</string>
+  <string name="webdav_wrong_credentials">Forkert brugernavn eller adgangskode.</string>
+  <string name="webdav_not_a_folder">Adressen er ikke en WebDAV-mappe.</string>
+  <string name="webdav_certificate_changed">Servercertifikatet er ændret. Synkroniseringen er sat på pause, indtil du bekræfter det nye certifikat, hvilket AndBible spørger om, næste gang den åbnes eller synkroniserer i forgrunden.</string>
+  <string name="webdav_storage_full">Serverens lager er fuldt.</string>
   <string name="auth_server_uri">Server-URL</string>
   <string name="auth_username">Brugernavn</string>
   <string name="auth_password">Adgangskode</string>
@@ -994,13 +1339,6 @@
   <string name="synchronization_categories">Synkroniseringskategorier</string>
   <string name="sync_general_settings">Info og generelle indstillinger</string>
   <string name="sync_introduction">Introduktion</string>
-  <string name="are_you_sure">Er du sikker?</string>
-  <string name="are_you_sure_reset_local">Dette vil nulstille din lokale database for %s med det indhold, der aktuelt er gemt i cloud-tjenesten.</string>
-  <string name="are_you_sure_reset_cloud">Dette vil nulstille din cloud-database for %s med det indhold, du har på denne enhed.</string>
-  <string name="sync_cant_fetch">Versionen af databasen eller patch-filen, der er gemt i Cloud, er højere end den, der understøttes af denne app.</string>
-  <string name="sync_disabling">Deaktiverer synkronisering for %s midlertidigt.</string>
-  <string name="sync_update_app">Opdatér venligst appen for at fortsætte synkroniseringen.</string>
-  <string name="sign_in_failed">Log ind på synkroniseringsbackend-tjenesten mislykkedes.</string>
   <!--... after restoring from backup file-->
   <string name="disabling_sync">Deaktiverer cloud-synkronisering. Du skal genaktivere manuelt efter gendannelse.</string>
   <string name="report">Rapport</string>
@@ -1010,25 +1348,26 @@
   <!--MyBible/MySword module support-->
   <string name="sqlite_cant_read">Kan ikke læse filen</string>
   <string name="sqlite_invalid_file">Ugyldig modulfil eller filnavn: %s</string>
+  <string name="module_open_failed">Modulet kan ikke åbnes: %s</string>
   <string name="sqlite_cant_write">Kan ikke (over)skrive filen</string>
   <string name="install_failed_reason">Installation af modul mislykkedes af følgende årsag: %s.</string>
   <string name="no_file_manager">Der blev ikke fundet nogen app til at vælge en fil. Installér venligst en filhåndtering og prøv igen.</string>
   <!--Other / uncategorized-->
-  <string name="app_opened_elsewhere">App åbnet andetsteds</string>
-  <string name="open_here">Åbn her</string>
-  <string name="external_link">Eksternt link</string>
-  <string name="external_link_question">Dette vil åbne det eksterne link %s i en browserapplikation. Vil du fortsætte?</string>
+  <string name="external_link_dont_ask_again">Spørg ikke igen for %s</string>
   <string name="nameless">Titel ikke defineret</string>
   <string name="prefs_in_window_bible_bookmark_modal_buttons_title">Enkelttrykhandlinger (Bibler)</string>
   <string name="prefs_in_window_gen_bookmark_modal_buttons_title">Enkelttrykhandlinger (Andet)</string>
   <string name="prefs_in_window_bookmark_modal_buttons_description">Når der trykkes på en tekst, vises et enkelttrykhandlingsvindue. Hvilke handlingsknapper skal vises?</string>
   <string name="processing_epub">Behandler EPUB: %s</string>
+  <string name="epub_no_readable_chapters">Ingen læsbare kapitler fundet i »%s«</string>
+  <string name="epub_no_readable_chapters_help">Prøv at importere en anden kopi af denne EPUB, eller kontrollér, at den indeholder læsbare kapitler.</string>
   <string name="buy_development">Køb udviklingsarbejde</string>
   <string name="buy_development2">Støt projektet</string>
   <string name="dont_show">Vis ikke denne besked igen</string>
   <string name="pref_font_size_multiplier_title">Skriftstørrelsesmultiplikator</string>
   <string name="pref_font_size_multiplier_summary_1">Multiplicér tekstskriftstørrelser med dette tal.</string>
   <string name="pref_font_size_multiplier_summary_2">Nyttigt hvis du har en synkroniseret enhed, der bruges med større skrifttype.</string>
+  <string name="pref_font_size_multiplier_percent_format">%d %%</string>
   <string name="current_value">Nuværende værdi: %s</string>
   <string name="prefs_bible_view_swipe_mode_title">Handling for stryg venstre/højre</string>
   <string name="prefs_bible_view_swipe_mode_summary">Stryg venstre/højre kan bruges til at gå til næste side/kapitel.</string>
@@ -1064,8 +1403,6 @@
   <string name="memorize_include_reference_summary">Tilføj versreferencen (f.eks. Joh 3:16) som det sidste element at memorére</string>
   <string name="reading_progress_settings">Fremskridt og memorering</string>
   <string name="reading_progress_settings_summary">Indstillinger for automatisk sporing, memorering og skriveøvelse</string>
-  <string name="memorize_confirm_unmark">Fjern memoreret status for %s?</string>
-  <string name="memorize_confirm_remove_target">Fjern memoreringsmål %s?</string>
   <string name="memorize_tab_reading">Læsning</string>
   <string name="memorize_tab_memorization">Memorering</string>
   <string name="memorize_verses_memorized">Memoreret</string>
@@ -1091,7 +1428,6 @@
   <string name="llm_reset_usage_title">Nulstil forbrugsdata</string>
   <string name="llm_reset_usage_summary">Ryd akkumuleret token- og prissporing</string>
   <string name="llm_reset_usage_confirm_title">Nulstil forbrugsdata?</string>
-  <string name="llm_reset_usage_confirm_message">Dette vil rydde alle akkumulerede forbrugsdata.</string>
   <string name="llm_custom_input_price_title">Inputpris ($/Mtoken)</string>
   <string name="llm_custom_output_price_title">Outputpris ($/Mtoken)</string>
   <string name="llm_cost_total">I alt: %1$s</string>
@@ -1105,10 +1441,9 @@
   <string name="llm_parse_error_no_choices">Ingen valgmuligheder i OpenAI-svar</string>
   <string name="llm_parse_error_openai">Kunne ikke fortolke OpenAI-svar: %1$s</string>
   <string name="llm_parse_error_anthropic">Kunne ikke fortolke Anthropic-svar: %1$s</string>
+  <string name="llm_error_empty_response">Modellen returnerede et tomt svar.</string>
   <string name="llm_error_unknown">Ukendt fejl</string>
   <string name="llm_error_max_iterations">Maksimalt antal iterationer (%1$d) nået uden fuldførelse</string>
-  <string name="llm_continue_iterations_title">Fortsæt?</string>
-  <string name="llm_continue_iterations_message">AI-agenten har nået sin grænse på %1$d iterationer uden at fuldføre. Fortsæt med %2$d flere iterationer?</string>
   <string name="agent_max_iterations_title">Maks. agentiterationer</string>
   <string name="agent_max_iterations_summary">Maksimalt antal iterationer før der spørges om at fortsætte (0 = ubegrænset)</string>
   <string name="ask_model_before_run_title">Spørg om model før kørsel</string>
@@ -1149,13 +1484,14 @@
   <string name="prompt_max_iterations_unlimited">Ubegrænset</string>
   <string name="prompt_max_iterations_global_default">Global standard (%d)</string>
   <string name="prompt_max_iterations_summary_with_value">Tilsidesæt det globale maks. antal iterationer for denne prompt. 0 = ubegrænset.\nAktuel: %s</string>
+  <string name="prompt_max_iterations_use_global">Brug den globale indstilling (%s)</string>
   <!--Prompt Manager-->
   <string name="manage_prompts">Administrér AI-prompts</string>
   <string name="manage_prompts_summary">Opret og redigér AI-prompts</string>
   <string name="ai_settings">AI-indstillinger</string>
   <string name="ai_connection_settings">Forbindelsesindstillinger</string>
   <string name="ai_setup_title">Konfigurér AI</string>
-  <string name="ai_setup_description">AndBible kan bruge AI til at oversætte bibeltekst, forklare vers, oprette resuméer og meget mere. For at komme i gang skal du konfigurere en forbindelse til en OpenAI-kompatibel API-udbyder.</string>
+  <string name="ai_setup_description">AndBible kan bruge AI til at oversætte bibeltekst, forklare vers, lave resuméer og meget mere. For at komme i gang skal du konfigurere en forbindelse til en AI-udbyder, f.eks. OpenAI, Anthropic eller Google Gemini.</string>
   <string name="ai_configure_button">Konfigurér forbindelse</string>
   <string name="ai_settings_shortcut_summary">AI-forbindelses- og promptindstillinger</string>
   <string name="ai_provider_tier_recommended">Anbefalet</string>
@@ -1167,7 +1503,6 @@
   <string name="ai_models_summary_none">Ingen modeller konfigureret</string>
   <string name="ai_add_provider">Tilføj udbyder</string>
   <string name="ai_provider_edit">Redigér</string>
-  <string name="ai_provider_delete_confirm">Slet udbyder \"%1$s\"? Prompts der bruger denne udbyder vender tilbage til standard.</string>
   <string name="ai_provider_api_key_not_set">API-nøgle ikke angivet</string>
   <string name="ai_provider_select_type">Vælg udbydertype</string>
   <string name="ai_provider_name">Udbyderens navn</string>
@@ -1187,7 +1522,6 @@
   <string name="edit_model_title">Redigér model</string>
   <string name="model_saved">Model gemt</string>
   <string name="model_deleted">Model slettet</string>
-  <string name="model_delete_confirm">Slet modellen \"%1$s\"?</string>
   <string name="model_set_default">Angiv som standardmodel</string>
   <string name="model_select_provider">Udbyder</string>
   <string name="model_supported_badge">✓ Understøttet</string>
@@ -1227,7 +1561,6 @@
   <string name="ai_disclaimer_point8">Dine data sendes til din valgte AI-udbyders servere. Ved at bruge en API-nøgle accepterer du den pågældende udbyders vilkår og privatlivspolitik. Selvhostede modeller er mulige, men kræver mere teknisk ekspertise og giver måske ikke lige så gode resultater som kommercielle modeller.</string>
   <string name="ai_disclaimer_point9">AI-udbydere opkræver betaling for API-brug. Omkostningsestimater vist i AndBible er omtrentlige — tjek altid din udbyders fakturering for de faktiske omkostninger.</string>
   <string name="ai_disclaimer_accept_title">Acceptér AI-ansvarsfraskrivelse</string>
-  <string name="ai_disclaimer_accept_button">Jeg accepterer og tager fuldt ansvar</string>
   <string name="prompt_permission_mode">Tilladelsestilstand</string>
   <string name="prompt_permission_mode_description">Styrer, hvornår brugerbekræftelse kræves, før AI udfører skriveoperationer. Indstillingerne pr. værktøj nedenfor kan tilsidesætte dette for individuelle værktøjer.</string>
   <string name="agent_permission_mode_summary">Styrer, hvornår brugerbekræftelse kræves før AI-skriveoperationer</string>
@@ -1282,6 +1615,7 @@
   <string name="built_in_prompt_notice">Dette er en indbygget prompt og kan ikke redigeres. Brug \"Kopiér til tilpasning\" for at oprette en redigerbar kopi.</string>
   <string name="copy_to_customize">Kopiér til tilpasning</string>
   <string name="prompt_copied">Prompt kopieret</string>
+  <string name="prompt_copy_failed">Prompten kunne ikke kopieres. Den er måske blevet slettet.</string>
   <string name="delete_prompt_confirmation">Slet prompten \"%s\"?</string>
   <string name="prompt_name_required">Promptnavn er påkrævet</string>
   <string name="prompt_template_required">Promptskabelon er påkrævet</string>
@@ -1342,7 +1676,6 @@
   <string name="default_prompt_custom_desc">Udfør en brugerdefineret opgave på det valgte tekststed</string>
   <string name="default_prompt_custom_template">Følg brugerens opgavespecifikation for det valgte bibelsted.</string>
   <string name="copy">Kopiér</string>
-  <string name="delete_prompt_confirm_message">Er du sikker på, at du vil slette denne prompt?</string>
   <string name="ai_hide_prompt">Skjul</string>
   <string name="ai_restore_hidden_prompts">Gendan skjulte prompter</string>
   <string name="ai_prompt_hidden">Prompt skjult</string>
@@ -1427,8 +1760,6 @@
   <string name="permission_allow_all_session">Tillad alle værktøjer denne session</string>
   <string name="permission_allow_always">Tillad altid \"%1$s\"</string>
   <string name="permission_deny">Afvis</string>
-  <string name="permission_always_allow_confirm_title">Tillad altid?</string>
-  <string name="permission_always_allow_confirm">Er du sikker på, at du permanent vil tillade \"%1$s\"?</string>
   <string name="permission_always_allow_confirm_reset_hint">Du kan nulstille dette i AI-indstillinger.</string>
   <!--Agent Tool Permission Settings-->
   <string name="manage_tool_permissions_title">Værktøjstilladelser</string>
@@ -1445,7 +1776,7 @@
   <string name="tool_log_commentary_count">%d kommentarer</string>
   <string name="tool_log_label_count">%d etiketter</string>
   <string name="tool_log_document_count">%d dokumenter</string>
-  <string name="tool_log_study_pad_count">%d studieblokkе</string>
+  <string name="tool_log_study_pad_count">%d studieblokke</string>
   <string name="tool_log_search_results">%1$d/%2$d resultater</string>
   <string name="tool_log_bookmark_count">%d bogmærker</string>
   <string name="tool_log_my_document_count">%d dokumenter</string>
@@ -1476,7 +1807,7 @@
   <string name="tool_category_bible_search">Bibel &amp; Søgning</string>
   <string name="tool_category_bookmarks">Bogmærker</string>
   <string name="tool_category_labels">Etiketter</string>
-  <string name="tool_category_study_pads">Studieblokkе</string>
+  <string name="tool_category_study_pads">Studieblokke</string>
   <string name="tool_category_my_documents">Mine dokumenter</string>
   <string name="tool_category_general_books">Generelle bøger</string>
   <string name="tool_category_windows">Vinduer</string>
@@ -1489,6 +1820,8 @@
   <string name="tool_option_default_disabled">Standard (deaktiveret)</string>
   <string name="tool_option_default_allowed">Standard (tilladt)</string>
   <string name="tool_option_default_denied">Standard (afvist)</string>
+  <string name="tool_description_info">Vis beskrivelse af værktøj</string>
+  <string name="tool_permission_mixed">Blandet</string>
   <!--Per-Prompt Model Override-->
   <string name="prompt_model_override">Model</string>
   <string name="prompt_model_default">Standard</string>
@@ -1508,6 +1841,12 @@
   <string name="agent_log_response_received">Svar modtaget</string>
   <string name="agent_log_saved">Gemt: %s</string>
   <string name="agent_log_done">Færdig: %s</string>
+  <string name="agent_activity_title">AI-agent</string>
+  <string name="agent_activity_title_in">AI-agent: %s</string>
+  <string name="agent_activity_waiting">Venter på din tilladelse</string>
+  <string name="agent_activity_waiting_for">Venter på din tilladelse: %s</string>
+  <string name="agent_activity_failed">AI-agenten mislykkedes</string>
+  <string name="agent_activity_attention_needed">AI-agenten kræver din opmærksomhed</string>
   <string name="agent_log_cancelled">Annulleret</string>
   <string name="agent_already_running">En AI-agent kører allerede. Vent eller stop den først.</string>
   <!--AI Agent Notifications-->
@@ -1525,18 +1864,23 @@
   <string name="my_document_new_name">Dokument %d</string>
   <string name="my_document_create_title">Opret nyt dokument</string>
   <string name="my_document_rename_title">Omdøb dokument</string>
-  <string name="my_document_delete_confirmation">Slet dokument \"%s\"?</string>
-  <string name="my_document_cannot_delete_ai_documents">AI-dokumenter kan ikke slettes, så længe de indeholder sider. Slet siderne først.</string>
+  <string name="show_secret">Vis</string>
+  <string name="hide_secret">Skjul</string>
+  <string name="ai_documents_name">AI-dokumenter</string>
+  <string name="ai_documents_description">Automatisk genererede dokumenter fra AI</string>
   <string name="my_document_save_changes">Gem ændringer?</string>
   <string name="my_document_no_description">Ingen beskrivelse</string>
   <string name="my_document_edit_description">Redigér beskrivelse</string>
   <string name="my_document_pages_title">%s - Sider</string>
-  <string name="my_document_pages_empty">Ingen sider i dette dokument.</string>
   <string name="my_document_page_rename_title">Omdøb side</string>
-  <string name="my_document_page_delete_confirmation">Slet side \"%s\"?</string>
+  <string name="my_document_pages_delete_confirmation">Slet disse sider?</string>
+  <string name="my_documents_switch_document">Skift dokument</string>
   <string name="my_document_new_page_name">Side %1$d</string>
   <string name="my_document_create_page_title">Ny side</string>
   <string name="my_document_content_type_label">Indholdstype</string>
+  <string name="my_document_content_type_markdown">Markdown</string>
+  <string name="my_document_content_type_html">HTML</string>
+  <string name="my_document_pages_empty">Ingen sider i dette dokument.</string>
   <string name="my_document_import_page">Importér Markdown/HTML</string>
   <string name="my_document_export_page">Eksportér side</string>
   <string name="my_document_imported_page_name">Importeret</string>
@@ -1596,7 +1940,6 @@
   <string name="cloud_doc_show_removed">Vis fjernede dokumenter</string>
   <string name="cloud_doc_status_removed">Fjernet fra skyen</string>
   <string name="cloud_doc_status_still_installed">stadig installeret her</string>
-  <string name="cloud_doc_purge_confirm">Fjern permanent \"%1$s\" fra skyens historik? Hvis det stadig er installeret på en anden enhed, kan den enhed uploade det tilbage til skyen ved sin næste synkronisering.</string>
   <string name="cloud_doc_action_download">Hent</string>
   <string name="cloud_doc_action_push">Upload til skyen</string>
   <string name="cloud_doc_action_remove_cloud">Fjern fra skyen</string>
@@ -1607,8 +1950,6 @@
   <string name="cloud_doc_action_dont_sync">Synkronisér ikke til skyen</string>
   <string name="cloud_doc_action_allow_sync">Synkronisér til skyen</string>
   <string name="cloud_doc_action_purge">Fjern fra skyens historik</string>
-  <string name="cloud_doc_remove_all_confirm">Fjern %1$s fra skyen og fra alle dine enheder, inklusive denne?</string>
-  <string name="cloud_doc_remove_cloud_confirm">Fjern %1$s fra skyen? Kopien på denne enhed bevares; enheder med dokumentsynkronisering slået til vil også fjerne det.</string>
   <string name="cloud_doc_sync_now">Synkronisér nu</string>
   <string name="cloud_doc_rescan">Scan igen fra skyen</string>
   <string name="cloud_doc_sync_now_download">Hent nye og opdaterede dokumenter</string>
@@ -1620,6 +1961,14 @@
   <string name="cloud_doc_summary_download">Hent %1$d</string>
   <string name="cloud_doc_summary_download_size">Hent %1$d (%2$s)</string>
   <string name="cloud_doc_wifi_waiting">Automatiske hentninger starter via Wi-Fi.</string>
+  <plurals name="cloud_doc_sync_now_count">
+    <item quantity="one">%1$d dokument</item>
+    <item quantity="other">%1$d dokumenter</item>
+  </plurals>
+  <plurals name="cloud_doc_sync_now_count_size">
+    <item quantity="one">%1$d dokument (%2$s)</item>
+    <item quantity="other">%1$d dokumenter (%2$s)</item>
+  </plurals>
   <string name="cloud_doc_sync_now_count_none">Intet at overføre</string>
   <string name="cloud_doc_selected_count">%1$d valgt</string>
   <string name="cloud_doc_bulk_skipped">Sprang %1$d ikke relevante over</string>
@@ -1630,4 +1979,418 @@
   <string name="document_sync_started">Dokumentsynkronisering startet</string>
   <string name="document_sync_enable_dialog_title">Start synkronisering af dokumenter?</string>
   <string name="document_sync_enable_dialog_nothing">Ingen dokumenter at overføre endnu. Nyligt installerede dokumenter synkroniseres automatisk.</string>
+  <string name="help_document_sync_text">Dokumentsynkronisering kopierer dine installerede bibler, kommentarer og andre dokumenter til skyen og holder dem synkroniseret på tværs af dine enheder. Brug denne visning til at se, hvad der er gemt i skyen, hente eller uploade enkelte dokumenter, fjerne dokumenter og styre, hvad der synkroniseres til denne enhed.</string>
+  <string name="background_image_title">Baggrundsbillede</string>
+  <string name="background_image_none">Ingen baggrund</string>
+  <string name="background_image_import">Importér fra galleri…</string>
+  <string name="background_image_empty">Ingen importerede billeder endnu. Tryk på \"Importér fra galleri…\" for at tilføje et.</string>
+  <string name="background_image_importing">Importerer…</string>
+  <string name="background_image_day">Baggrundsbillede (dag)</string>
+  <string name="background_image_night">Baggrundsbillede (nat)</string>
+  <string name="background_image_opacity_day">Baggrundsbilledets uigennemsigtighed (dag)</string>
+  <string name="background_image_opacity_night">Baggrundsbilledets uigennemsigtighed (nat)</string>
+  <string name="background_image_change">Skift</string>
+  <string name="color_picker_title">Vælg en farve</string>
+  <string name="color_picker_presets">Forudindstillinger</string>
+  <string name="color_picker_custom">Tilpasset</string>
+  <string name="bookmark_expand_row">Vis hele teksten</string>
+  <string name="bookmark_collapse_row">Vis mindre</string>
+  <string name="bookmark_label_filter">Filtrér efter etiket</string>
+  <string name="document_quick_all_documents">Alle dokumenter…</string>
+  <string name="document_quick_tab_recent">Seneste</string>
+  <string name="document_quick_tab_for_verse">Dette vers</string>
+  <string name="document_quick_tab_last_filter">Seneste filter</string>
+  <string name="document_quick_tab_all">Alle</string>
+  <!--Round 17e: document list filter/sort/group sheet-->
+  <string name="doc_arrange_title">Filtrér og sortér</string>
+  <string name="doc_arrange_repository">Arkiv</string>
+  <string name="doc_arrange_all_repositories">Alle arkiver</string>
+  <string name="doc_arrange_sort">Sorteringsrækkefølge</string>
+  <string name="doc_arrange_group_by">Gruppér efter</string>
+  <string name="doc_arrange_remember">Husk disse indstillinger</string>
+  <string name="doc_arrange_reset">Nulstil til standard</string>
+  <string name="doc_arrange_more_filters">Flere filtre</string>
+  <string name="doc_arrange_reorder">Omarrangér</string>
+  <string name="doc_sort_ascending">Stigende</string>
+  <string name="doc_sort_descending">Faldende</string>
+  <string name="doc_sort_status">Status</string>
+  <string name="doc_sort_recommended">Anbefalede først</string>
+  <string name="doc_sort_name">Navn</string>
+  <string name="doc_sort_size">Størrelse</string>
+  <string name="doc_group_none">Ingen gruppering</string>
+  <!--Round 17e-1: per-value labels for a STATUS-grouped list's headers (documentGroupHeaderLabel
+         in DocumentSelectionScreen.kt), one per DocRow.sortStatusRank value. Distinct from the
+         "doc_sort_status" dimension name ("Status") used in the sort-order sheet.-->
+  <string name="doc_group_status_downloading">Henter</string>
+  <string name="doc_group_status_update_available">Opdatering tilgængelig</string>
+  <string name="doc_group_status_installed">Installeret</string>
+  <string name="doc_group_status_not_installed">Ikke installeret</string>
+  <string name="prompt_filter_title">Filtrér prompts</string>
+  <string name="prompt_filter_type">Type</string>
+  <string name="prompt_type_addon">Tilføjelse</string>
+  <string name="prompt_type_user">Tilpasset</string>
+  <string name="prompt_filter_clear">Ryd filtre</string>
+  <string name="prompt_favorite_add">Føj til favoritter</string>
+  <string name="prompt_favorite_remove">Fjern fra favoritter</string>
+  <string name="window_unmaximise">Gendan alle vinduer</string>
+  <string name="window_menu_button">Vinduesmenu</string>
+  <string name="paste_from_clipboard">Indsæt</string>
+  <!--R3 (accessibility audit)-->
+  <string name="sheet_drag_handle">Trækhåndtag</string>
+  <!--I3b legacy migration-->
+  <string name="legacy_migration_progress">Opdaterer dine data…</string>
+  <string name="legacy_migration_progress_neutral">Opdaterer…</string>
+  <string name="legacy_migration_failed_title">Dine data kunne ikke opdateres</string>
+  <string name="legacy_migration_failed_message">Dine data fra den tidligere version af appen er sikre og uændrede på denne enhed. Vælg, hvad du vil gøre nu.</string>
+  <string name="legacy_migration_failed_keychain">Gemte adgangskoder fra den tidligere version kunne ikke læses. Lås din enhed op, og luk og åbn derefter appen igen.</string>
+  <string name="legacy_migration_rollback_pending">Opdateringen blev afbrudt og er endnu ikke helt fortrudt. Luk og åbn appen igen for at gøre fortrydelsen færdig.</string>
+  <string name="legacy_migration_save_old_data">Gem gamle data</string>
+  <string name="legacy_migration_send_report">Send fejlrapport</string>
+  <string name="legacy_migration_try_again">Prøv igen</string>
+  <string name="legacy_migration_try_again_hint">Luk appen, og åbn den igen for at prøve igen.</string>
+  <string name="legacy_migration_restore_backup">Gendan en sikkerhedskopi</string>
+  <string name="legacy_migration_start_fresh">Start uden gamle data</string>
+  <string name="legacy_migration_start_fresh_confirm">Dine gamle data bliver på denne enhed. Du kan importere dem senere i Indstillinger.</string>
+  <string name="legacy_import_title">Importér data fra den tidligere appversion</string>
+  <string name="legacy_import_summary">Erstat de nuværende data med dataene fra den tidligere appversion</string>
+  <string name="legacy_import_confirm">Dette erstatter dine nuværende arbejdsområder, bogmærker og andre data med dataene fra den tidligere appversion. En kopi af dine nuværende data beholdes på denne enhed.</string>
+  <string name="legacy_import_reopen">Luk appen, og åbn den igen for at importere dine data.</string>
+  <string name="legacy_notice_icloud">Synkronisering bruger nu iCloud Drive. Slå den til igen i Indstillinger → Synkronisering. Denne enhed beholder det, den havde; ændringer fra dine andre enheder ankommer, når synkroniseringen er sat op igen. Sådan frigør du de gamle iCloud-data: Indstillinger → dit navn → iCloud → Administrer lager → AndBible.</string>
+  <string name="legacy_notice_nextcloud">Din Nextcloud-forbindelse blev overført, men synkroniseringen er slået fra. Slå den til i Indstillinger → Synkronisering, og vælg at hente fra skyen eller oprette ny.</string>
+  <string name="legacy_notice_nextcloud_unsent">Nogle ændringer på denne enhed var endnu ikke sendt til Nextcloud. De blev ikke sendt og findes kun på denne enhed.</string>
+  <plurals name="legacy_notice_bookmarks_skipped">
+    <item quantity="one">%1$d bogmærke kunne ikke placeres pålideligt og blev ikke importeret. Det opbevares sammen med dine gamle data på denne enhed.</item>
+    <item quantity="other">%1$d bogmærker kunne ikke placeres pålideligt og blev ikke importeret. De opbevares sammen med dine gamle data på denne enhed.</item>
+  </plurals>
+  <!--H2: platform-neutral iOS recommendation.-->
+  <string name="tell_friend_message2_device">Det er et kraftfuldt, men alligevel let at bruge, offline bibelstudieprogram.</string>
+  <string name="webdav_untrusted_certificate_message_device">Certifikatet for %1$s er ikke betroet af denne enhed. Betro det kun, hvis du genkender det, for eksempel fordi du selv har oprettet denne server.\n\nEmne: %2$s\nUdsteder: %3$s\nGyldigt: %4$s – %5$s\nSHA-256: %6$s</string>
+  <!--I2c-B-->
+  <string name="custom_repository_https_required">Brugerdefinerede arkiver skal bruge en sikker https://-adresse.</string>
+  <string name="custom_repository_https_required_refresh">%1$s bruger en http://-adresse. Kun https://-arkiver kan bruges.</string>
+  <string name="document_sync_activity_title">Dokumentsynkronisering</string>
+  <string name="document_sync_enabled">Dokumentsynkronisering aktiveret</string>
+  <string name="document_sync_disabled">Dokumentsynkronisering deaktiveret</string>
+  <string name="document_sync_no_transfer">ingen dokumentoverførsel i gang</string>
+  <string name="document_sync_settings_summary">%1$s; %2$s</string>
+  <string name="document_sync_transfer_running">Dokumentoverførsel i gang</string>
+  <string name="document_sync_counts">%1$d / %2$d handlinger</string>
+  <string name="document_sync_idle">Dokumentsynkronisering inaktiv: %1$s</string>
+  <string name="document_sync_running">Dokumentsynkronisering kører: %1$s</string>
+  <string name="document_sync_finished">Dokumentsynkroniseringskøen er færdig: %1$s</string>
+  <string name="document_sync_failed">Dokumentsynkroniseringskøen mislykkedes: %1$s</string>
+  <string name="document_sync_incomplete">Dokumentsynkronisering ufuldstændig: %1$s. Åbn AndBible, og kør synkronisering igen.</string>
+  <string name="document_sync_cancelled">Dokumentsynkronisering annulleret: %1$s</string>
+  <string name="document_sync_interrupted">Dokumentsynkronisering afbrudt: %1$s. Åbn AndBible, og kør synkronisering igen.</string>
+  <string name="document_sync_operation_push">Uploader</string>
+  <string name="document_sync_operation_download">Downloader</string>
+  <string name="document_sync_operation_remove">Fjerner</string>
+  <string name="document_sync_operation_purge">Rydder</string>
+  <string name="document_sync_operation_uninstall">Afinstallerer</string>
+  <string name="document_sync_operation_label">%1$s %2$s</string>
+  <string name="document_sync_running_detail">%1$s — %2$s</string>
+  <string name="document_sync_running_bytes">%1$s — %2$s: %3$d bytes modtaget</string>
+  <string name="document_sync_running_bytes_total">%1$s — %2$s: %3$d / %4$d bytes modtaget</string>
+  <string name="document_sync_finishing">%1$s — %2$s: afslutter handling</string>
+  <string name="release_notice_kicker">AndBible %s</string>
+  <string name="release_notice_headline_start">Din bibel,</string>
+  <string name="release_notice_headline_accent">nu på alle enheder</string>
+  <string name="release_notice_platform_iphone_ipad">iPhone &amp; iPad</string>
+  <string name="release_notice_video_title">Se, hvad der er nyt i %s</string>
+  <string name="release_notice_video_subtitle">Videorundvisning på YouTube</string>
+  <string name="release_notice_computer_title">Hent AndBible til din computer</string>
+  <string name="release_notice_computer_subtitle">Windows, Mac og Linux</string>
+  <string name="release_notice_share_title">Del AndBible med en ven</string>
+  <string name="release_notice_share_subtitle">Link eller QR-kode · også i menuen</string>
+  <string name="release_notice_sponsor">Støt udviklingen</string>
+  <string name="release_notice_website">Besøg andbible.org</string>
+  <string name="release_notice_free_no_ads">AndBible er gratis og har ingen reklamer</string>
+  <string name="release_notice_dont_show_again">Vis ikke igen</string>
+  <string name="release_notice_platform_install">Åbn installationsvejledning</string>
+  <string name="recommend_intro">Jeg vil gerne anbefale AndBible til dig.</string>
+  <string name="recommend_body">Det er en gratis, reklamefri bibelstudie-app til telefoner, tablets og computere.</string>
+  <string name="recommend_get_it">Hent den her: %s</string>
+  <string name="recommend_share_link">Del et link</string>
+  <string name="recommend_qr_caption">Scan for at hente AndBible til din telefon, tablet eller computer.</string>
+  <string name="desktop_activation_failed">AndBible kører allerede, men vinduet svarede ikke. Skift til den kørende instans, og prøv igen. Det blev ikke bekræftet, at indkommende filer blev afleveret.</string>
+  <!--dialog copy: B3a-->
+  <string name="ai_cannot_be_undone_detail">Dette kan ikke fortrydes.</string>
+  <string name="ai_raw_log_delete_lead">Slet denne log?</string>
+  <string name="ai_provider_delete_lead">Slet udbyderen »%1$s«?</string>
+  <string name="ai_provider_delete_detail">Prompter, der bruger den, går tilbage til standardudbyderen.</string>
+  <string name="ai_model_delete_lead">Slet modellen »%1$s«?</string>
+  <string name="ai_prompt_delete_named_lead">Slet prompten »%1$s«?</string>
+  <string name="ai_prompt_delete_lead">Slet denne prompt?</string>
+  <string name="ai_reset_usage_detail">Token- og omkostningstotaler går tilbage til nul. Dette kan ikke fortrydes.</string>
+  <string name="ai_reset_usage_button">Nulstil</string>
+  <string name="ai_disclaimer_accept">Jeg accepterer</string>
+  <string name="llm_continue_iterations_lead">Fortsæt i %1$d iterationer mere?</string>
+  <string name="llm_continue_iterations_detail">AI-agenten nåede sin grænse på %1$d iterationer uden at blive færdig.</string>
+  <string name="llm_continue_button">Fortsæt</string>
+  <string name="permission_always_allow_lead">Tillad altid »%1$s«?</string>
+  <string name="permission_always_allow_button">Tillad altid</string>
+  <string name="ai_bug_report_send_lead">Send en AI-fejlrapport?</string>
+  <string name="ai_bug_report_send_button">Send</string>
+  <!--end dialog copy: B3a-->
+  <!--BEGIN generated by sitegen.app_toc, do not edit-->
+  <string name="user_guide_section_getting_started">Kom godt i gang</string>
+  <string name="user_guide_section_reading_workspace">Læsning og arbejdsområde</string>
+  <string name="user_guide_section_bookmarks_notes">Bogmærker og noter</string>
+  <string name="user_guide_section_study_tools">Studieværktøjer</string>
+  <string name="user_guide_section_bible_documents">Bibeldokumenter</string>
+  <string name="user_guide_section_sharing_backup_sync">Deling, sikkerhedskopi og synkronisering</string>
+  <string name="user_guide_section_desktop_platforms">Computer og platforme</string>
+  <string name="user_guide_section_customisation_advanced">Tilpasning og avanceret</string>
+  <string name="user_guide_section_help_reference">Hjælp og reference</string>
+  <string name="user_guide_page_getting_started">Installation og første start</string>
+  <string name="user_guide_page_navigation">Find rundt i appen</string>
+  <string name="user_guide_page_verse_action_dialog">Versmenuen</string>
+  <string name="user_guide_page_windows">Vinduer</string>
+  <string name="user_guide_page_workspaces">Arbejdsområder</string>
+  <string name="user_guide_page_look_and_feel">Udseende og indstillinger</string>
+  <string name="user_guide_page_speak">Oplæs: lyt til Bibelen</string>
+  <string name="user_guide_page_bookmarks">Bogmærker</string>
+  <string name="user_guide_page_labels">Etiketter og markeringer</string>
+  <string name="user_guide_page_notes">Noter</string>
+  <string name="user_guide_page_study_pads">Studieblokke</string>
+  <string name="user_guide_page_search">Søgning</string>
+  <string name="user_guide_page_reading_plans">Læseplaner</string>
+  <string name="user_guide_page_reading_progress">Læsefremskridt</string>
+  <string name="user_guide_page_memorize">Memorér</string>
+  <string name="user_guide_page_ai">AI-assistent til bibelstudie</string>
+  <string name="user_guide_page_usage">Arbejdsgange i bibelstudiet</string>
+  <string name="user_guide_page_documents">Dokumentbiblioteket</string>
+  <string name="user_guide_page_my_documents">Mine dokumenter og EPUB-bøger</string>
+  <string name="user_guide_page_custom_repositories">Brugerdefinerede arkiver</string>
+  <string name="user_guide_page_share">Deling</string>
+  <string name="user_guide_page_bible_links">Bibellinks</string>
+  <string name="user_guide_page_backup_restore">Sikkerhedskopiering og gendannelse</string>
+  <string name="user_guide_page_cloud_sync">Skysynkronisering</string>
+  <string name="user_guide_page_document_sync">Dokumentsynkronisering</string>
+  <string name="user_guide_page_desktop">AndBible på Windows og Linux</string>
+  <string name="user_guide_page_platform_differences">Forskelle mellem platforme</string>
+  <string name="user_guide_page_discrete_build">Diskret version</string>
+  <string name="user_guide_page_customisation">Tilpasning</string>
+  <string name="user_guide_page_customisation_custom_css">Brugerdefineret CSS</string>
+  <string name="user_guide_page_customisation_module_creation">Opret moduler</string>
+  <string name="user_guide_page_faq">Ofte stillede spørgsmål</string>
+  <string name="user_guide_page_support">Support</string>
+  <string name="user_guide_page_contribute">Bidrag</string>
+  <string name="tutorial_title_whats_new_6_0">Nyheder i AndBible 6.0</string>
+  <string name="tutorial_title_01_getting_started">Kom godt i gang: installation og dine første bibler</string>
+  <string name="tutorial_title_02_finding_your_way">Find rundt</string>
+  <string name="tutorial_title_03_verse_menu">Versmenuen</string>
+  <string name="tutorial_title_04_strongs_dictionaries_crossrefs">Strong-numre, ordbøger og krydshenvisninger</string>
+  <string name="tutorial_title_05_windows_1_open_and_arrange">Vinduer, del 1: åbn og arrangér</string>
+  <string name="tutorial_title_06_windows_2_pin_sync_links">Vinduer, del 2: fastgørelse, synkronisering og links</string>
+  <string name="tutorial_title_07_workspaces">Arbejdsområder</string>
+  <string name="tutorial_title_08_bookmarks">Bogmærker</string>
+  <string name="tutorial_title_09_labels_and_highlights">Etiketter og fremhævninger</string>
+  <string name="tutorial_title_10_notes">Noter</string>
+  <string name="tutorial_title_11_study_pads">Studieblokke</string>
+  <string name="tutorial_title_12_search_1_basics">Søgning, del 1: grundlæggende</string>
+  <string name="tutorial_title_13_search_2_advanced">Søgning, del 2: fraser, jokertegn og AND/OR</string>
+  <string name="tutorial_title_14_speak">Oplæsning: lyt til Bibelen</string>
+  <string name="tutorial_title_15_reading_plans_and_progress">Læseplaner og læsefremskridt</string>
+  <string name="tutorial_title_16_backup_and_restore">Sikkerhedskopiering og gendannelse</string>
+  <string name="tutorial_title_17_sync_1_google_drive">Synkronisering, del 1: Google Drive</string>
+  <string name="tutorial_title_18_sync_2_more_backends_and_documents">Synkronisering, del 2: Nextcloud, WebDAV og dokumenter</string>
+  <string name="tutorial_title_19_appearance_1_night_mode_fonts_colours">Udseende, del 1: nattilstand, skrifttyper og farver</string>
+  <string name="tutorial_title_20_appearance_2_global_workspace_window">Udseende, del 2: globale indstillinger, arbejdsområder og vinduer</string>
+  <string name="tutorial_title_21_document_library">Dokumentbiblioteket</string>
+  <string name="tutorial_title_22_load_files_and_custom_repositories">Filer og brugerdefinerede arkiver</string>
+  <string name="tutorial_title_23_my_documents_and_epub">Mine dokumenter og EPUB-bøger</string>
+  <string name="tutorial_title_24_sharing_and_bible_links">Deling af vers, studieblokke og bibellinks</string>
+  <string name="tutorial_title_25_memorize">Memorér: lær vers udenad</string>
+  <string name="tutorial_title_26_desktop">AndBible på computeren</string>
+  <string name="tutorial_title_27_study_workflows_1_topical_and_sermon">Studiemetoder, del 1: emnestudie og prædikennoter</string>
+  <string name="tutorial_title_28_study_workflows_2_word_study_and_devotions">Studiemetoder, del 2: ordstudie og andagter</string>
+  <string name="tutorial_title_29_ai_1_getting_started">AI-assistent, del 1: kom godt i gang</string>
+  <string name="tutorial_title_30_ai_2_prompts">AI-assistent, del 2: kør prompts</string>
+  <string name="tutorial_title_31_ai_3_tools_data_permissions">AI-assistent, del 3: værktøjer, dine data og tilladelser</string>
+  <string name="tutorial_title_32_ai_4_custom_prompts_costs_sync">AI-assistent, del 4: egne prompts, omkostninger og synkronisering</string>
+  <!--END generated by sitegen.app_toc, do not edit-->
+  <!--dialog copy: B2a-->
+  <string name="dialog_discard_changes_lead">Kassér ændringer?</string>
+  <string name="dialog_keep_editing">Fortsæt redigering</string>
+  <string name="dialog_label_delete_lead">Slet etiketten »%1$s«?</string>
+  <string name="dialog_label_delete_detail">Dens studieblok-noter slettes også. Dette kan ikke fortrydes.</string>
+  <plurals name="dialog_label_delete_orphans_detail">
+    <item quantity="one">%1$d bogmærke har ingen anden etiket.</item>
+    <item quantity="other">%1$d bogmærker har ingen anden etiket.</item>
+  </plurals>
+  <plurals name="dialog_label_delete_both">
+    <item quantity="one">Slet etiket og %1$d bogmærke</item>
+    <item quantity="other">Slet etiket og %1$d bogmærker</item>
+  </plurals>
+  <string name="dialog_label_delete_both_consequence">Bogmærkerne og deres noter slettes.</string>
+  <string name="dialog_label_delete_only_consequence">Bogmærkerne bevares, uden etiket.</string>
+  <plurals name="dialog_bookmarks_remove_lead">
+    <item quantity="one">Fjern dette bogmærke?</item>
+    <item quantity="other">Fjern %1$d bogmærker?</item>
+  </plurals>
+  <plurals name="dialog_bookmarks_remove_detail">
+    <item quantity="one">Dets note fjernes også.</item>
+    <item quantity="other">Deres noter fjernes også.</item>
+  </plurals>
+  <string name="dialog_labels_reset_workspace_lead">Fjern alle etiketter til automatisk tildeling fra dette arbejdsområde?</string>
+  <string name="dialog_labels_reset_hidden_lead">Vis alle skjulte etiketter igen?</string>
+  <string name="dialog_labels_reset_shown_detail">Etiketter, du skjulte fra listen, vises igen.</string>
+  <!--end dialog copy: B2a-->
+  <!--dialog copy: B3c-->
+  <string name="install_document_question">Installér »%s«?</string>
+  <string name="install_action">Installér</string>
+  <string name="install_from_file_question">Installér dokumenter fra en fil?</string>
+  <string name="overwrite_files_detail">Disse filer findes allerede:%s</string>
+  <string name="import_studypads_question">Importér disse studieblokke?</string>
+  <string name="import_action">Importér</string>
+  <string name="restore_backup_question">Gendan dokumenterne i denne sikkerhedskopi?</string>
+  <string name="restore_backup_detail">Denne fil er en sikkerhedskopi af AndBible-dokumenter.</string>
+  <string name="update_document_question">Opdatér dette dokument?</string>
+  <string name="update_action">Opdatér</string>
+  <string name="download_documents_question">Download dokumenter?</string>
+  <string name="download_persecution_warning">Hvis du bor i et land med forfølgelse, bør du måske være forsigtig med at downloade kristent materiale via internettet. I stedet kan du skaffe zip-filer med dokumenter på en mere sikker måde og installere dem via »%1$s«. Alle downloads fra dokumentservere er krypterede (HTTPS).</string>
+  <string name="download_action">Download</string>
+  <string name="download_dont_ask_again">Download, spørg ikke igen</string>
+  <string name="download_dont_ask_again_consequence">Downloads starter fremover uden dette spørgsmål.</string>
+  <string name="passphrase_did_not_work">Adgangssætningen virkede ikke.</string>
+  <string name="try_again">Prøv igen</string>
+  <string name="interrupted_downloads_lead">Download disse dokumenter igen?</string>
+  <string name="interrupted_downloads_detail">Deres download blev afbrudt, så de blev ikke installeret.</string>
+  <string name="external_link_open_question">Åbn dette link i din browser?</string>
+  <string name="open_action">Åbn</string>
+  <string name="notification_permission_question">Tillad notifikationer?</string>
+  <string name="notification_permission_detail">Notifikationer viser status for download, behandling og oplæsning.</string>
+  <string name="allow_action">Tillad</string>
+  <string name="rate_question">Bedøm og anmeld appen?</string>
+  <string name="bug_report_email_question">Send fejlrapporten via e-mail?</string>
+  <string name="continue_action">Fortsæt</string>
+  <string name="delete_search_index_question">Slet søgeindekset for »%s«?</string>
+  <string name="remove_custom_repository_question">Fjern det brugerdefinerede lager »%s«?</string>
+  <string name="download_document_question">Download »%s«?</string>
+  <string name="choose_file_action">Vælg fil</string>
+  <string name="old_webview_question">Brug appen med en gammel WebView?</string>
+  <string name="incomplete_translation_question">Fortsæt med en delvis oversættelse?</string>
+  <string name="rate_action">Bedøm</string>
+  <!--end dialog copy: B3c-->
+  <!--dialog copy: B2b-->
+  <string name="my_document_delete_lead">Slet dokumentet »%s«?</string>
+  <string name="my_document_page_delete_lead">Slet siden »%s«?</string>
+  <string name="my_document_cannot_delete_ai_lead">AI-dokumenter kan ikke slettes, mens de indeholder sider.</string>
+  <string name="my_document_cannot_delete_ai_detail">Slet siderne først.</string>
+  <string name="reading_progress_new_cycle_lead">Start en ny læsecyklus?</string>
+  <string name="reading_progress_new_cycle_detail">Dine fremskridt registreres forfra. Data fra din forrige cyklus bevares.</string>
+  <string name="reading_progress_new_cycle_start">Start</string>
+  <string name="reset_plan_lead">Nulstil denne plan?</string>
+  <string name="reset_plan_detail">Din startdato og dine fremskridt i denne plan ryddes.</string>
+  <string name="set_current_day_lead">Sæt %1$s som den aktuelle dag?</string>
+  <string name="set_current_day_detail">Alle tidligere dage markeres som læst.</string>
+  <string name="plan_duplicate_user_plan_lead">En læseplansfil har samme navn som en indbygget plan.</string>
+  <string name="plan_duplicate_user_plan_detail">Planfilen kan ikke vises på listen. Omdøb filen i mappen jsword/readingplan, og behold dens .properties-filendelse.</string>
+  <string name="background_image_delete_lead">Slet dette baggrundsbillede?</string>
+  <string name="background_image_delete_detail">Arbejdsområder, der stadig bruger det, falder tilbage til intet billede.</string>
+  <string name="reset_values_lead">Nulstil alle disse værdier?</string>
+  <string name="revert_setting_lead">Gendan denne indstilling til den nedarvede værdi?</string>
+  <string name="revert_setting_confirm">Gendan</string>
+  <string name="reset_settings_screen_lead">Nulstil indstillingerne på denne skærm?</string>
+  <string name="reset_settings_screen_detail">De vender tilbage til deres standardværdier.</string>
+  <string name="memorize_unmark_lead">Fjern memoreret-status for »%s«?</string>
+  <string name="memorize_remove_target_lead">Fjern memoreringsmålet »%s«?</string>
+  <string name="dialog_apply">Anvend</string>
+  <string name="dialog_dont_apply">Anvend ikke</string>
+  <!--/dialog copy: B2b-->
+  <!--dialog copy: B3b-->
+  <string name="cloud_replace_confirm">Erstat</string>
+  <string name="cloud_join_plan_title">Skyen indeholder allerede data</string>
+  <string name="cloud_join_plan_lead">Vælg, hvad der skal ske for hver kategori.</string>
+  <string name="cloud_join_merge">Flet</string>
+  <string name="cloud_join_merge_detail">Kombinér denne enhed og skyen</string>
+  <string name="cloud_join_fetch">Kopiér fra skyen</string>
+  <string name="cloud_join_fetch_detail">Erstat denne enheds data</string>
+  <string name="cloud_join_create">Kopiér til skyen</string>
+  <string name="cloud_join_create_detail">Erstat skyens data</string>
+  <string name="cloud_join_disable">Synkronisér ikke</string>
+  <string name="cloud_join_disable_detail">Lad denne kategori være slået fra</string>
+  <string name="cloud_join_upload_note">%s: ingen data i skyen endnu, de uploades fra denne enhed.</string>
+  <string name="cloud_join_confirm_title">Start synkronisering?</string>
+  <string name="cloud_join_confirm_lead">Det vil ske:</string>
+  <string name="cloud_join_outcome_merge">%s: flettet med skyen. Intet går tabt.</string>
+  <string name="cloud_join_outcome_fetch">%s: dataene på denne enhed erstattes med skyens.</string>
+  <string name="cloud_join_outcome_create">%s: dataene i skyen erstattes med denne enheds.</string>
+  <string name="cloud_join_outcome_disable">%s: forbliver slået fra.</string>
+  <string name="cloud_join_outcome_upload">%s: uploadet fra denne enhed.</string>
+  <string name="cloud_join_warning">Erstattede data kan ikke gendannes. Tag en sikkerhedskopi først, hvis du er i tvivl.</string>
+  <string name="cloud_join_next">Næste</string>
+  <string name="cloud_join_back">Tilbage</string>
+  <string name="cloud_join_start">Start synkronisering</string>
+  <string name="cloud_join_replace">Erstat og synkronisér</string>
+  <string name="sign_in_failed_lead">Kunne ikke logge ind på synkroniseringstjenesten.</string>
+  <string name="sync_too_old_lead">Denne app er for gammel til at synkronisere %s.</string>
+  <string name="sync_patch_gap">Synkroniseringen af %s er sat på pause: ændringer fra en anden enhed mangler på serveren. Indgående ændringer fra alle dine enheder er sat på pause, indtil de manglende ændringer ankommer, eller du springer dem over; dine ændringer på denne enhed bliver stadig uploadet. Åbn synkroniseringsindstillingerne for at springe dem over.</string>
+  <string name="sync_upload_refused_report">Dine ændringer i %s kunne ikke uploades ved flere synkroniseringer i træk: serveren afviser den nye fil. Ændringer fra dine andre enheder ankommer stadig. Rapportér venligst dette problem til udviklerne.</string>
+  <string name="sync_join_waits">Synkroniseringen af %s venter: dens data i skyen mangler eller er ikke komplette (en anden enhed er måske stadig i gang med at kopiere sine data til skyen). Intet på denne enhed er ændret. Åbn synkroniseringsindstillingerne for at beslutte, hvad du vil gøre.</string>
+  <string name="sync_merge_patch_gap">%s kunne ikke flettes: ændringer fra en anden enhed mangler på serveren. Denne enheds data er uændrede, og dens synkronisering er slået fra. Slå dens synkronisering til igen for at flette uden de manglende ændringer, eller kopiér i stedet skyens data, hvilket erstatter denne enheds egne data.</string>
+  <string name="sync_merge_skip_gap_lead">Spring de manglende ændringer over og flet %s?</string>
+  <string name="sync_merge_skip_gap_detail">Ændringer fra en anden enhed mangler på serveren. Oversprungne ændringer ankommer aldrig til denne enhed, og senere ændringer, der afhænger af dem, kan blive droppet. Hvis du annullerer, forbliver denne enheds data uændrede, og dens synkronisering er slået fra; du kan stadig kopiere skyens data i stedet, hvilket erstatter denne enheds egne data.</string>
+  <string name="sync_merge_skip_gap">Spring over og flet</string>
+  <string name="sync_fetch_skip_gap_lead">Der mangler ændringer i %s. Spring dem over?</string>
+  <string name="sync_fetch_skip_gap_detail">Skyens data blev kopieret, men ændringer fra en anden enhed mangler på serveren, så nyere ændringer fra alle dine enheder er sat på pause, indtil de ankommer. Oversprungne ændringer ankommer aldrig til denne enhed, og senere ændringer, der afhænger af dem, kan blive droppet. Du kan også vente og springe dem over senere i synkroniseringsindstillingerne.</string>
+  <string name="sync_skip_gap_not_now">Ikke nu</string>
+  <string name="sync_patch_gap_row_title">Manglende ændringer: %s</string>
+  <string name="sync_patch_gap_row_summary">Ændringer fra en anden enhed mangler på serveren, så indgående ændringer fra alle dine enheder er sat på pause. Tryk for at springe de manglende ændringer over på denne enhed.</string>
+  <string name="sync_skip_gap_lead">Spring de manglende ændringer i “%s” over?</string>
+  <string name="sync_skip_gap_detail">De manglende ændringer fra den enhed ankommer aldrig til denne enhed, og senere ændringer, der afhænger af dem, kan blive droppet. Det gælder kun denne enhed: hver af dine andre enheder skal selv afgøre det.</string>
+  <string name="sync_skip_gap_confirm">Spring over</string>
+  <string name="sync_skip_gap_changed">Intet blev sprunget over i “%s”: de manglende ændringer er ikke længere dem, du fik vist, eller de kunne ikke alle vises. Hvis der stadig mangler ændringer, så tryk på dem igen.</string>
+  <string name="sync_too_old_detail">Skydataene bruger en nyere version, end denne app understøtter. Synkronisering af dem er slået fra for nu; opdatér appen for at slå den til igen.</string>
+  <string name="backup_replace_lead">Erstat dine %s med sikkerhedskopien?</string>
+  <string name="backup_replace_detail">Det, der er på denne enhed nu, overskrives og kan ikke gendannes.</string>
+  <string name="reset_database_lead">Nulstil »%1$s« til dens oprindelige tilstand?</string>
+  <string name="reset_database_detail">Alle data i den slettes permanent. Dette kan ikke fortrydes.</string>
+  <string name="reset_database_button">Nulstil</string>
+  <string name="restore_all_lead">Erstat dine noter, bogmærker, studieblokke, læseplaner og arbejdsområder?</string>
+  <string name="restore_or_import_lead">Gendan eller importér %s?</string>
+  <string name="restore_consequence">Erstatter det, der er på denne enhed, med sikkerhedskopien.</string>
+  <string name="import_consequence">Føjer sikkerhedskopiens elementer til det, der er på denne enhed.</string>
+  <string name="sync_start_syncing">Start synkronisering</string>
+  <string name="sync_reset_lead">Log ud og nulstil synkronisering?</string>
+  <string name="sync_reset_detail">Du skal konfigurere synkronisering igen.</string>
+  <string name="webdav_forget_certificate_lead">Glem det betroede servercertifikat?</string>
+  <string name="webdav_forget_certificate_detail">Du bliver bedt om at bekræfte certifikatet igen ved næste forbindelse.</string>
+  <string name="webdav_forget_certificate_confirm">Glem</string>
+  <string name="cloud_doc_remove_all_lead">Fjern »%1$s« fra skyen og alle dine enheder?</string>
+  <string name="cloud_doc_remove_cloud_lead">Fjern »%1$s« fra skyen?</string>
+  <string name="cloud_doc_purge_lead">Fjern »%1$s« permanent fra skyens historik?</string>
+  <string name="cloud_doc_remove_all_detail">Dette sletter også kopierne på denne enhed og på alle andre enheder med dokumentsynkronisering slået til.</string>
+  <string name="cloud_doc_remove_cloud_detail">Kopier på denne enhed bevares. Enheder med dokumentsynkronisering slået til fjerner dem også.</string>
+  <string name="cloud_doc_purge_detail">En enhed, der stadig har en kopi, kan uploade den igen ved næste synkronisering.</string>
+  <string name="cloud_doc_block_confirm_button">Synkronisér ikke</string>
+  <plurals name="cloud_doc_bulk_remove_all_lead">
+    <item quantity="one">Fjern %1$d dokument fra skyen og alle dine enheder?</item>
+    <item quantity="other">Fjern %1$d dokumenter fra skyen og alle dine enheder?</item>
+  </plurals>
+  <plurals name="cloud_doc_bulk_remove_cloud_lead">
+    <item quantity="one">Fjern %1$d dokument fra skyen?</item>
+    <item quantity="other">Fjern %1$d dokumenter fra skyen?</item>
+  </plurals>
+  <plurals name="cloud_doc_bulk_purge_lead">
+    <item quantity="one">Fjern %1$d dokument permanent fra skyens historik?</item>
+    <item quantity="other">Fjern %1$d dokumenter permanent fra skyens historik?</item>
+  </plurals>
+  <plurals name="cloud_doc_bulk_block_lead">
+    <item quantity="one">Stop synkronisering af %1$d dokument til skyen?</item>
+    <item quantity="other">Stop synkronisering af %1$d dokumenter til skyen?</item>
+  </plurals>
+  <string name="new_sync_targets_lead">Flere af dine data kan nu synkroniseres</string>
+  <string name="new_sync_targets_detail">Mine dokumenter, AI-indstillinger og læsefremskridt kan også synkroniseres. Slå dem til i indstillingerne for enhedssynkronisering.</string>
+  <!--end dialog copy: B3b-->
+  <!--welcome screen and link errors-->
+  <string name="welcome_tab_easy">Nem</string>
+  <string name="welcome_tab_advanced">Avanceret</string>
+  <string name="welcome_quick_start_title">Hurtig start</string>
+  <string name="welcome_quick_start_message">Download anbefalede bibler, ordbøger og krydshenvisninger for at komme i gang.</string>
+  <string name="welcome_quick_start_button">Download og start</string>
+  <string name="welcome_redownload_hint">Tidligere dokumenter fundet</string>
+  <string name="welcome_redownload_hint_action">Download igen</string>
+  <string name="error_opening_link">Linket kan ikke åbnes. Der blev ikke fundet nogen app, der kan håndtere: %s</string>
 </resources>

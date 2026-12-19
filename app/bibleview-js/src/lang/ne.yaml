@@ -8,6 +8,7 @@ noteTextWithoutType: पादटिप्पणीहरू
 crossReferenceText: अन्तरसन्दर्भहरू
 findAllOccurrences: सबै उपस्थितिहरू फेला पार्नुहोस्
 reportError: त्रुटि रिपोर्ट गर्नुहोस्
+retryLoad: फेरि प्रयास गर्नुहोस्
 errorTitle: त्रुटि भयो
 warningTitle: चेतावनी
 normalTitle: कृपया ध्यान दिनुहोस्
@@ -36,6 +37,7 @@ createdAt: "बनाइयो: %s"
 lastUpdatedOn: "अन्तिम अपडेट: %s"
 strongsAndMorph: परिभाषा र आकारशास्त्र
 externalLink: बाह्य लिङ्क खोल्नुहोस्
+internalLink: आन्तरिक लिङ्क खोल्नुहोस्
 referenceLink: सन्दर्भ लिङ्क खोल्नुहोस्
 openFootnote: पादटिप्पणी खोल्नुहोस्
 noMyNotesTitle: यस अध्यायको लागि मेरा टिप्पणीहरू छैनन्।
@@ -44,6 +46,8 @@ emptyStudyPad: खाली अध्ययन प्याड। यहाँ �
 doYouWantToDeleteEntry: यो अध्ययन प्याड प्रविष्टि मेट्ने?
 removeStudyPadConfirmationTitle: अध्ययन प्याड प्रविष्टि हटाउने?
 dragHelp: पुनः क्रमबद्ध गर्न तान्नुहोस्
+addonBookmarkThisVerse: यो पद बुकमार्क गर्नुहोस्
+addonReadOnly: यो सामग्री एड-अन संग्रहबाट आएको हो र पढ्न मात्र मिल्छ। सम्पादन गर्न मिल्ने प्रतिलिपि पाउन “मेरा लेबलहरूमा प्रतिलिपि गर्नुहोस्” प्रयोग गर्नुहोस्।
 openAll: सबै सन्दर्भहरू खोल्नुहोस्
 editBookmarkPlaceholder: यो बुकमार्कको मेरा टिप्पणीहरू सम्पादन गर्न ट्याप गर्नुहोस्
 onlyLabel: केवल लेबल
@@ -92,6 +96,7 @@ editActionModeAppend: पाठ जोड्नुहोस्
 editActionModePrepend: पाठ अगाडि राख्नुहोस्
 editActionContentLabel: सामग्री
 editActionContentPlaceholder: कागजातमा थपिने पाठ प्रविष्ट गर्नुहोस्...
+editActionContentRequired: सामग्री लेख्नुहोस् वा कुनै पनि छैन चयन गर्नुहोस्।
 experimentalFeatureTitle: प्रायोगिक
 experimentalFeatureHelpTitle: प्रायोगिक सुविधाहरूको बारेमा
 experimentalFeatureHelpContent: प्रायोगिक सुविधाहरू नयाँ क्षमताहरू हुन् जुन अझै विकास र परीक्षण गरिँदैछन्। तिनीहरू पूर्ण रूपमा काम नगर्न सक्छन् र भविष्यका अनुप्रयोग संस्करणहरूमा महत्त्वपूर्ण रूपमा परिवर्तन वा हटाउन सकिन्छन्।
@@ -120,5 +125,6 @@ llmAction: AI
 llmActionLong: AI कार्य
 aiDocumentRegenerate: पुनर्उत्पादन
 aiDocumentDelete: मेट्नुहोस्
+aiDocumentsName: AI कागजातहरू
 aiGeneratedBy: "%s द्वारा उत्पन्न"
 aiGeneratedByWithModel: "%s (%s) द्वारा उत्पन्न"

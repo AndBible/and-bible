@@ -16,9 +16,14 @@
  */
 package net.bible.android.view.activity.base
 
-import net.bible.android.control.event.ABEventBus
-import net.bible.android.control.event.apptobackground.AppToBackgroundEvent
-import net.bible.android.view.activity.page.MainBibleActivity
+import androidx.annotation.VisibleForTesting
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import net.bible.sharedcore.event.EventSource
+import net.bible.sharedcore.event.Events
+
+/** Whether the app as a whole is on screen. */
+enum class AppPosition { FOREGROUND, BACKGROUND }
 
 /** Allow operations form middle tier that require a reference to the current Activity
  *
@@ -27,17 +32,70 @@ import net.bible.android.view.activity.page.MainBibleActivity
 
 object CurrentActivityHolder {
     private val activities = ArrayList<ActivityBase>()
+    private val currentActivityState = MutableStateFlow<Pair<ActivityBase?, Boolean>>(null to false)
+    val currentActivityChanges = currentActivityState.asStateFlow()
+
+    private fun publishCurrentActivity() {
+        val activity = currentActivity
+        currentActivityState.value = activity to (activity != null && !activity.isFinishing && !activity.isDestroyed)
+    }
+
+    fun activityFinishing(activity: ActivityBase) {
+        if (activity == currentActivity) currentActivityState.value = activity to false
+    }
+
+    private var positionSource = EventSource<AppPosition>()
+    /** The first activity started or the last one stopped; synchronous on the caller's thread. */
+    val appPositionChanges: Events<AppPosition> get() = positionSource
+
+    @VisibleForTesting internal fun notifyAppPosition(position: AppPosition) {
+        positionSource.emit(position)
+    }
+
+    @VisibleForTesting fun resetSubscribersForTest() { positionSource = EventSource() }
+
+    /**
+     * Test start: forgets the activities earlier tests left. Robolectric destroys a test's application but not
+     * necessarily the activities a test built and never stopped, so without this a test (any class, one JVM) can
+     * start with "an activity is already active" and never see its first activation as [AppPosition.FOREGROUND].
+     */
+    @VisibleForTesting fun forgetActivitiesForTest() {
+        activities.clear()
+        currentActivityState.value = null to false
+    }
+
+    /** Puts back activities saved with [liveActivitiesForTest] after [forgetActivitiesForTest], without activation side effects. */
+    @VisibleForTesting fun restoreActivitiesForTest(saved: List<ActivityBase>) {
+        activities.clear()
+        activities.addAll(saved)
+        publishCurrentActivity()
+    }
+
+    /** Activities a finished test left activated. Reset joins their owners before closing the database. */
+    @VisibleForTesting fun liveActivitiesForTest(): List<ActivityBase> = activities.toList()
 
     val currentActivity: ActivityBase? get() = try { activities.last() } catch (e: NoSuchElementException) {null}
 
+    /**
+     * The incoming Activity is unfrozen and every Activity underneath it is frozen — see
+     * [ActivityBase.freeze] for what that is and for why it is still here.
+     *
+     * The freeze/unfreeze hooks stay although no Activity overrides them since slice 8 deleted
+     * `MainBibleActivity`: a SECOND live `NavHostComposeActivity` is still reachable (the host is `singleTop`, so a host started
+     * from another Activity on top, such as `InstallZipComposeActivity`'s forward, stacks above the first), and whether that host needs a real `freeze()` (two instances each subscribed to
+     * the owner `Events` streams) is an open question recorded in the slice 8 plan (Correction 11) -- not decided by deleting the hook.
+     *
+     * The FOREGROUND/BACKGROUND event pair is unrelated to any of this — it is about the app as a
+     * whole.
+     */
     fun activate(activity: ActivityBase) {
         if(activity == currentActivity) return
         val wasEmpty = activities.isEmpty()
         activities.add(activity)
+        publishCurrentActivity()
         activity.unFreeze()
         if (wasEmpty) {
-            ABEventBus
-                .post(AppToBackgroundEvent(AppToBackgroundEvent.Position.FOREGROUND))
+            notifyAppPosition(AppPosition.FOREGROUND)
         } else {
             for (a in activities.filterNot { it == activity }) {
                 a.freeze()
@@ -45,13 +103,11 @@ object CurrentActivityHolder {
         }
     }
 
-    val mainBibleActivities get() = activities.filterIsInstance<MainBibleActivity>().size
-
     fun deactivate(activity: ActivityBase) {
         activities.remove(activity)
+        publishCurrentActivity()
         if (activities.isEmpty()) {
-            ABEventBus
-                .post(AppToBackgroundEvent(AppToBackgroundEvent.Position.BACKGROUND))
+            notifyAppPosition(AppPosition.BACKGROUND)
         } else {
             currentActivity!!.unFreeze()
         }

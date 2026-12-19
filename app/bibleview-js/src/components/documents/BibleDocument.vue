@@ -62,7 +62,6 @@ import {faCheck} from "@fortawesome/free-solid-svg-icons";
 
 const props = defineProps<{ document: BibleDocumentType }>();
 
-// eslint-disable-next-line no-unused-vars,vue/no-setup-props-destructure
 const {id, bibleBookName, bookInitials, bookmarks, aiDocMarkers, ordinalRange, originalOrdinalRange, v11n, osisRef} = props.document;
 
 provide(bibleDocumentInfoKey, {bibleBookName, bookInitials, ordinalRange, originalOrdinalRange, v11n})
@@ -157,12 +156,12 @@ function onCheckClick(event: Event) {
 .mark-as-read-icon {
     cursor: pointer;
     font-size: 18px;
-    color: rgba(0, 0, 0, 0.3);
+    color: rgba(var(--accent-rgb), 0.3);
     padding: 6px;
     border-radius: 50%;
 
     .night & {
-        color: rgba(255, 255, 255, 0.3);
+        color: rgba(var(--accent-rgb), 0.3);
     }
 
     .monochrome & {
@@ -214,4 +213,7 @@ function onCheckClick(event: Event) {
         color: white;
     }
 }
+
+.pureMonochrome .mark-as-read-icon { border-color: black; }
+.pureMonochrome.night .mark-as-read-icon { border-color: white; }
 </style>

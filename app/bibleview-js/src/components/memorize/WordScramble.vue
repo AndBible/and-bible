@@ -90,8 +90,9 @@ import {MemorizeTextItem} from "@/types/documents";
 import {FontAwesomeIcon} from "@fortawesome/vue-fontawesome";
 import {faEye, faGear, faSquareCheck, faUndo} from "@fortawesome/free-solid-svg-icons";
 import {faSquare} from "@fortawesome/free-regular-svg-icons";
-import {readingProgressSettingsKey} from "@/types/constants";
+import {modalKey, readingProgressSettingsKey} from "@/types/constants";
 import {useCommon} from "@/composables";
+import {isMemorizePunctuation, tokenizeMemorizeText} from "@/utils/memorize-text";
 
 interface WordObject {
     word: string;
@@ -126,6 +127,8 @@ const currentWordIndex = ref<number>(0);
 const isPeeking = ref<boolean>(false);
 const hideUsedButtons = ref(false);
 const settingsOpen = ref(false);
+// Back closes the open popup instead of leaving the window (#4118). No registry in isolated component tests.
+inject(modalKey, null)?.registerPopup(settingsOpen);
 const settingsWrapper = ref<HTMLElement | null>(null);
 
 const isCompleted = computed(() => {
@@ -183,12 +186,7 @@ function getLocalIndices(globalIndex: number): { itemIndex: number, localIndex: 
 }
 
 function getWordsFromText(text: string) {
-    // Split text into words and punctuation tokens
-    // This regex matches:
-    // 1. Punctuation: one or more punctuation characters (including quotation marks and Unicode variants)
-    // 2. Words: one or more non-whitespace, non-punctuation characters
-    const tokens = text.match(/([“”.,;:!?…"'«»„‚–—\-()[\]{}]+)|([^\s“”.,;:!?…"'«»„‚–—\-()[\]{}]+)/g) || [];
-    return tokens.filter(token => token.length > 0);
+    return tokenizeMemorizeText(text);
 }
 
 function isWordRevealed(globalWordIndex: number) {
@@ -196,7 +194,7 @@ function isWordRevealed(globalWordIndex: number) {
 }
 
 function isPunctuation(word: string): boolean {
-    return /^[“”.,;:!?…"'«»„‚–—\-()[\]{}]+$/.test(word);
+    return isMemorizePunctuation(word);
 }
 
 onMounted(() => {
@@ -363,13 +361,10 @@ function resetWords() {
   
   &.preview {
     border: 1px dashed var(--primary-color);
-    background-color: rgba(0, 0, 0, 0.03);
+    background-color: rgba(var(--accent-rgb), 0.03);
     .monochrome & {
       background-color: transparent;
       border-color: black;
-    }
-    .night & {
-      background-color: rgba(255, 255, 255, 0.03);
     }
     .monochrome.night & {
       background-color: transparent;
@@ -492,9 +487,8 @@ function resetWords() {
 .settings-trigger {
   cursor: pointer;
   padding: 6px 10px;
-  color: #666;
+  color: var(--accent-mark);
   font-size: 16px;
-  .night & { color: #999; }
   .monochrome & { color: black; }
   .monochrome.night & { color: white; }
 }
@@ -504,7 +498,7 @@ function resetWords() {
   right: 0;
   top: 100%;
   background: var(--background-color);
-  border: 1px solid rgba(0, 0, 0, 0.2);
+  border: 1px solid rgba(var(--accent-rgb), 0.2);
   border-radius: 8px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
   z-index: 100;
@@ -512,7 +506,7 @@ function resetWords() {
   padding: 8px 0;
   animation: settings-fade 0.15s ease;
   .night & {
-    border-color: rgba(255, 255, 255, 0.3);
+    border-color: rgba(var(--accent-rgb), 0.3);
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
   }
   .monochrome & {

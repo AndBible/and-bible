@@ -32,64 +32,68 @@ import android.content.res.Resources
 import android.os.Build
 import android.util.Log
 import android.widget.Toast
+import kotlinx.coroutines.launch
+import net.bible.android.view.widget.WidgetUpdater
+import net.bible.sharedcore.platform.AppCoroutineScope
 import androidx.core.app.NotificationCompat
-import io.requery.android.database.sqlite.SQLiteDatabase
+import net.bible.service.db.AndroidDatabaseHost
+import net.bible.service.db.DatabaseContainer
+import net.bible.service.db.openSqlite
+import net.bible.service.db.queryRows
 import net.bible.android.activity.R
+import net.bible.android.activity.SpeakWidgetManager
 
-import net.bible.android.control.ApplicationComponent
-import net.bible.android.control.DaggerApplicationComponent
-import net.bible.android.control.backup.BackupControl
-import net.bible.android.control.event.ABEventBus
-import net.bible.android.control.event.ToastEvent
+import net.bible.android.control.event.UserMessage
+import net.bible.android.control.event.UserMessages
+import net.bible.sharedcore.event.Subscription
 import net.bible.android.control.report.BugReport
+import net.bible.android.control.report.StartupCrashGuard
+import net.bible.android.control.speak.SpeakTransportServiceImpl
 import net.bible.android.view.activity.base.CurrentActivityHolder
 import net.bible.android.view.activity.base.ErrorActivity
 import net.bible.android.view.util.locale.LocaleHelper
 import net.bible.service.cloudsync.SYNC_NOTIFICATION_CHANNEL
 import net.bible.service.common.BuildVariant
 import net.bible.service.common.CommonUtils
+import net.bible.service.device.ScreenSettings
 import net.bible.service.device.ProgressNotificationManager
 import net.bible.service.device.ProgressNotificationManager.Companion.PROGRESS_NOTIFICATION_CHANNEL
 import net.bible.service.device.speak.SPEAK_NOTIFICATIONS_CHANNEL
+import net.bible.service.device.speak.TextToSpeechNotificationManager
 import net.bible.service.sword.SwordDocumentFacade
 import net.bible.service.sword.SwordEnvironmentInitialisation
-import net.bible.service.sword.epub.epubBookType
-import net.bible.service.sword.esword.eSwordBible
-import net.bible.service.sword.mybible.myBibleBible
-import net.bible.service.sword.mybible.myBibleCommentary
-import net.bible.service.sword.mybible.myBibleDictionary
-import net.bible.service.sword.mysword.mySwordBible
-import net.bible.service.sword.mysword.mySwordCommentary
-import net.bible.service.sword.mysword.mySwordDictionary
 
 import org.crosswire.common.util.Language
 import org.crosswire.common.util.PropertyMap
-import org.crosswire.jsword.book.install.InstallManager
-import org.crosswire.jsword.book.sword.BookType
-import org.crosswire.jsword.bridge.BookIndexer
+import org.crosswire.jsword.index.BookIndexer
+import org.crosswire.common.util.KLocale
+import org.crosswire.common.util.toKLocale
 import org.crosswire.jsword.internationalisation.LocaleProvider
-import org.crosswire.jsword.internationalisation.LocaleProviderManager
+import org.koin.android.ext.koin.androidContext
+import net.bible.sharedlogic.startup.SharedAppStartup
+import net.bible.sharedlogic.startup.StartupHooks
 import java.util.Locale
 
-object MyLocaleProvider: LocaleProvider {
+object MyLocaleProvider: net.bible.service.sword.OverridableLocaleProvider {
     /**
      * Allow hardcoding exceptions for JSword locales, as
      * it does not support all Android locale variants.
      */
-    override fun getUserLocale(): Locale {
-        this.override?.run {return this}
+    override fun getUserLocale(): KLocale {
+        this.override?.run { return this }
         val default = Locale.getDefault()
         if(default.language == "sr" && default.script == "Latn") {
-            return Locale.forLanguageTag("sr-LT")
+            return KLocale("sr", "LT")
         }
-        return default
+        return default.toKLocale()
     }
 
-    var override: Locale? = null
+    override var override: KLocale? = null
 }
 
 private const val ERROR_NOTIFICATION_CHANNEL = "generic-notifications"
 private const val GENERIC_NOTIFICATION_ID=3
+private const val SYNC_ERROR_REQUEST_CODE = 4266
 const val AI_AGENT_NOTIFICATION_CHANNEL = "ai-agent-notifications"
 
 /** Main AndBible application singleton object
@@ -101,11 +105,30 @@ open class BibleApplication : Application() {
         // save to a singleton to allow easy access from anywhere
         application = this
     }
-    lateinit var applicationComponent: ApplicationComponent
-        private set
 
-    var localeOverrideAtStartUp: String? = null
-        private set
+    /**
+     * The default theme for unset workspace colours: `BuildConfig.DEFAULT_THEME_PROPOSAL`
+     * (blank = the shipped default, INK, unless built with -PdefaultThemeProposal=...). Debug builds
+     * also honour the system property `debug.andbible.theme_proposal` (`adb shell setprop ...`, then
+     * restart the app) so one APK can be screenshotted with every proposal; a video-look build
+     * ignores that property ([net.bible.sharedui.theme.DefaultThemeProposal.resolve]).
+     */
+    private fun resolveDefaultThemeProposal(): net.bible.sharedui.theme.DefaultThemeProposal {
+        val debuggable = net.bible.android.activity.BuildConfig.DEBUG
+        val debugOverride = if (debuggable) runCatching {
+            @SuppressLint("PrivateApi")
+            val sp = Class.forName("android.os.SystemProperties")
+            sp.getMethod("get", String::class.java).invoke(null, "debug.andbible.theme_proposal") as String?
+        }.getOrNull() else null
+        return net.bible.sharedui.theme.DefaultThemeProposal.resolve(
+            buildValue = net.bible.android.activity.BuildConfig.DEFAULT_THEME_PROPOSAL,
+            debugOverride = debugOverride,
+            debuggable = debuggable,
+            videoLook = net.bible.service.common.VideoLook.enabled,
+        )
+    }
+
+    private var userMessagesSubscription: Subscription? = null
 
     open val isRunningTests: Boolean = false
 
@@ -114,53 +137,73 @@ open class BibleApplication : Application() {
 
     @SuppressLint("ApplySharedPref")
     override fun onCreate() {
+        if (StartupCrashGuard.safeMode) {
+            // #4176: the last start crashed. Initialise nothing (Koin, Sword, databases, sync): every activity hands
+            // over to CrashSafeModeActivity, which offers the report and starts a new process afterwards.
+            Log.w(TAG, "BibleApplication:onCreate in crash safe mode, AndBible version ${net.bible.android.activity.BuildConfig.VERSION_NAME}")
+            super.onCreate()
+            return
+        }
+        // #4176: a provider the crash safe mode switched off is on again, but this process started without it.
+        StartupCrashGuard.installReenabledProviders(this)
+        DatabaseContainer.installHost(AndroidDatabaseHost(this))
         Log.i(TAG, "BibleApplication:onCreate, AndBible version ${CommonUtils.applicationVersionName} running on API ${Build.VERSION.SDK_INT}")
         super.onCreate()
+        // Before any Compose host is created: every Compose root then honours "Disable animations".
+        net.bible.android.view.compose.AppWindowRecomposer.install()
+        net.bible.sharedui.theme.activeDefaultThemeProposal = resolveDefaultThemeProposal()
+        net.bible.android.view.compose.SystemDynamicColors.install(this)
         CommonUtils.tmpDir.deleteRecursively()
-        BackupControl.setupDirs(this)
         val defaultExceptionHandler = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { t, e ->
-            val crashTime = System.currentTimeMillis()
-            BugReport.saveScreenshot()
-            Log.e(TAG, "App crashed due to exception", e)
-            BugReport.saveLogcat()
-            BugReport.saveStackTrace(e)
-            BugReport.saveCrashData()
+            // #4176: whatever fails here, the crash still reaches the early handler (StartupCrashGuard) and the system.
+            try {
+                val crashTime = System.currentTimeMillis()
+                BugReport.saveScreenshot()
+                Log.e(TAG, "App crashed due to exception", e)
+                BugReport.saveLogcat()
+                BugReport.saveStackTrace(e)
+                BugReport.saveCrashData()
 
-            val numCrashed = CommonUtils.realSharedPreferences.getInt("app-crashed-count", 0)
-            CommonUtils.realSharedPreferences.edit().putInt("app-crashed-count", numCrashed + 1).commit()
+                val numCrashed = CommonUtils.realSharedPreferences.getInt("app-crashed-count", 0)
+                CommonUtils.realSharedPreferences.edit().putInt("app-crashed-count", numCrashed + 1).commit()
 
-            if(numCrashed == 0) {
-                CommonUtils.realSharedPreferences.edit().putLong("app-crashed-time", crashTime).commit()
+                if(numCrashed == 0) {
+                    CommonUtils.realSharedPreferences.edit().putLong("app-crashed-time", crashTime).commit()
+                }
+                // Settings writes still queued in the store would die with the process. Bounded: never hang a dying app.
+                DatabaseContainer.flushSettingsBeforeExit(timeoutMs = 2_000)
+            } catch (handlerError: Throwable) {
+                Log.e(TAG, "Crash handler failed", handlerError)
+            } finally {
+                defaultExceptionHandler?.uncaughtException(t, e)
             }
-            defaultExceptionHandler.uncaughtException(t, e)
         }
-        ABEventBus.register(this)
-        InstallManager.installSiteMap(
+        userMessagesSubscription = UserMessages.messages.subscribeOnMain { message ->
+            when (message) {
+                is UserMessage.Toast -> showToast(message)
+                is UserMessage.ErrorNotification -> showErrorNotification(message)
+            }
+        }
+        SharedAppStartup.installEnvironment(
             PropertyMap().apply {
-                resources.openRawResource(R.raw.repositories).use { load(it) }
-            })
-        BookType.addSupportedBookType(myBibleBible)
-        BookType.addSupportedBookType(myBibleCommentary)
-        BookType.addSupportedBookType(myBibleDictionary)
-        BookType.addSupportedBookType(mySwordBible)
-        BookType.addSupportedBookType(mySwordCommentary)
-        BookType.addSupportedBookType(mySwordDictionary)
-        BookType.addSupportedBookType(epubBookType)
-        BookType.addSupportedBookType(eSwordBible)
-
-        LocaleProviderManager.setLocaleProvider(MyLocaleProvider)
+                resources.openRawResource(R.raw.repositories).use { org.crosswire.common.util.PropertyMapJvm.load(this, it) }
+            },
+            MyLocaleProvider,
+        )
 
         logSqliteVersion()
 
-        // This must be done before accessing JSword to prevent default folders being used
-        SwordEnvironmentInitialisation.initialiseJSwordFolders()
-
-        // Initialize the Dagger injector ApplicationScope objects
-        applicationComponent = DaggerApplicationComponent.builder().build()
-
-        // ideally this would be installed before initialiseJSwordFolders but the listener depends on applicationComponent
-        SwordEnvironmentInitialisation.installJSwordErrorReportListener()
+        SharedAppStartup.start(
+            StartupHooks(
+                // This must be done before accessing JSword to prevent default folders being used
+                initialiseJSwordFolders = SwordEnvironmentInitialisation::initialiseJSwordFolders,
+                koinModules = { listOf(net.bible.android.control.coreModule) },
+                koinAppDeclaration = { androidContext(this@BibleApplication) },
+                reportJSwordError = SwordEnvironmentInitialisation::reportJSwordError,
+                isSwordLoaded = { SwordEnvironmentInitialisation.isLoaded },
+            )
+        )
 
         // some changes may be required for different versions
         upgradeSharedPreferences()
@@ -170,32 +213,196 @@ open class BibleApplication : Application() {
 
         // various initialisations required every time at app startup
 
-        localeOverrideAtStartUp = LocaleHelper.getOverrideLanguage(this)
+        CommonUtils.realSharedPreferences.registerOnSharedPreferenceChangeListener(localeListener)
+        ScreenSettings.observeNightModePreference()
         createChannels()
+        // #4176: the application's part of the start is done (the activities mark their own phases).
+        StartupCrashGuard.clearPhase()
+    }
+
+    /**
+     * Never called on a device; Robolectric calls it after each test. Cancel this application's
+     * presenter so the process-global [UserMessages] stream cannot keep it alive and presenting.
+     */
+    override fun onTerminate() {
+        userMessagesSubscription?.cancel()
+        userMessagesSubscription = null
+        ScreenSettings.stopObservingNightModePreference()
+        super.onTerminate()
+    }
+
+    private fun showToast(message: UserMessage.Toast) {
+        val duration = if (message.long) Toast.LENGTH_LONG else Toast.LENGTH_SHORT
+        val textId = message.textId
+        val text = if (textId != null) getString(textId) else message.text ?: ""
+        val context = CurrentActivityHolder.currentActivity ?: return
+        if ((context as? Activity)?.isFinishing == true) return
+        try {
+            Toast.makeText(context, text, duration).show()
+        } catch (e: Exception) {
+            Log.e(TAG, "Error in showing toast $text", e)
+        }
+    }
+
+    /**
+     * Records the error as a failed row (of the notification's kind) for the activity list (#4007), whatever the
+     * preference says, so turning the menu on later shows it. Never lets the list break error reporting.
+     */
+    private fun recordForActivityList(message: UserMessage.ErrorNotification) =
+        net.bible.android.control.activity.recordErrorNotification(
+            { org.koin.mp.KoinPlatform.getKoinOrNull()?.getOrNull<net.bible.android.control.activity.SyncActivitySource>() },
+            message,
+        ) { getString(it ?: R.string.error_occurred) }
+
+    private fun showErrorNotification(message: UserMessage.ErrorNotification) {
+        if(BuildVariant.Appearance.isDiscrete) return
+
+        recordForActivityList(message)
+
+        val current = CurrentActivityHolder.currentActivity
+        if (!message.background && message.kind == net.bible.android.control.activity.ActivityKind.SYNC &&
+            current != null && !current.isFinishing && !current.isDestroyed
+        ) {
+            val text = message.text ?: getString(message.textId ?: R.string.error_occurred)
+            if (message.showReportButton) {
+                net.bible.android.view.activity.base.Dialogs.showErrorMsg(text, null as Exception?)
+            } else {
+                net.bible.android.view.activity.base.Dialogs.showErrorMsg(text)
+            }
+            return
+        }
+
+        val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+
+        val intent = Intent(this@BibleApplication, ErrorActivity::class.java)
+        val pendingIntent = PendingIntent.getActivity(this@BibleApplication, 0, intent, if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0)
+        val action = NotificationCompat.Action.Builder(
+            android.R.drawable.ic_dialog_alert,
+            getString(R.string.report),
+            pendingIntent
+        ).build()
+
+        val builder = NotificationCompat.Builder(this@BibleApplication, ERROR_NOTIFICATION_CHANNEL)
+        builder
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setSilent(false)
+            .setContentTitle(getString(R.string.error_occurred))
+
+        if(message.showReportButton) {
+            builder.addAction(action)
+        }
+
+        if(message.text != null) {
+            builder
+                .setContentText(message.text)
+                .setStyle(NotificationCompat.BigTextStyle().bigText(message.text))
+        } else {
+            val msg = getString(message.textId?: R.string.error_occurred)
+            builder
+                .setContentText(msg)
+                .setStyle(NotificationCompat.BigTextStyle().bigText(msg))
+        }
+
+        builder.setSmallIcon(R.drawable.ic_ichtys)
+        syncErrorContentIntent(message)?.let { builder.setContentIntent(it).setAutoCancel(true) }
+
+        val notification = builder.build()
+        notificationManager.notify(GENERIC_NOTIFICATION_ID, notification)
+    }
+
+    /**
+     * A sync error notification opens the sync settings when tapped: that is where the user fixes a sign-in that needs
+     * them (#4266). Other errors keep no content intent.
+     */
+    @androidx.annotation.VisibleForTesting
+    internal fun syncErrorContentIntent(message: UserMessage.ErrorNotification): PendingIntent? {
+        if (message.kind != net.bible.android.control.activity.ActivityKind.SYNC) return null
+        // Through the calculator's PIN gate when the disguise is on, like every other notification tap.
+        val intent = net.bible.service.device.notificationActivityIntent(this,
+            net.bible.android.view.ScreenLauncher.intentFor(this, net.bible.android.view.Screen.SyncSettings))
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        return PendingIntent.getActivity(this, SYNC_ERROR_REQUEST_CODE, intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
     }
 
     var sqliteVersion = ""
 
     private fun logSqliteVersion() {
         try {
-            val db = SQLiteDatabase.openOrCreateDatabase(":memory:", null)
-            val cursor = db.rawQuery("select sqlite_version() AS sqlite_version", null)
-            while (cursor.moveToNext()) {
-                sqliteVersion += cursor.getString(0)
+            // The bundled SQLite: what openSqlite uses, and (from D1 Task 17) Room too.
+            openSqlite(":memory:").use { db ->
+                db.queryRows("select sqlite_version() AS sqlite_version") { it.getText(0) }.forEach { sqliteVersion += it }
             }
-            cursor.close()
-            db.close()
         } catch (e: Throwable) {
             Log.e(TAG, "Couldn't figure out SQLite version due to error: ", e)
         }
         Log.i(TAG, "SQLite version: $sqliteVersion")
     }
 
+    /** Fix batch 5 §1.2: the Application's own Resources follow `locale_pref` live -- no process restart. */
+    @Volatile private var uiResources: Resources? = null
+    private var lastFontScale = 1f
+
+    override fun getResources(): Resources = uiResources ?: super.getResources()
+
     /**
      * Override locale.  If user has selected a different ui language to the devices default language
      */
     override fun attachBaseContext(newBase: Context) {
-        super.attachBaseContext(LocaleHelper.onAttach(newBase))
+        super.attachBaseContext(newBase)
+        lastFontScale = newBase.resources.configuration.fontScale
+        // #4176: before the content providers (androidx.startup, WorkManager, ...) and onCreate, so that a crash there
+        // is recorded and the next start can offer the report. Tests keep the JVM's handler.
+        if (!isRunningTests) StartupCrashGuard.install(newBase)
+        // C5: application.applicationContext is not usable yet; read the preference off newBase.
+        applyUiLocale(LocaleHelper.getOverrideLanguage(newBase), refresh = false)
+    }
+
+    /**
+     * The snapshot in [uiResources] carries the configuration (orientation, density, ...) it was built
+     * from, so a system configuration change rebuilds it -- otherwise it would go stale.
+     */
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        applyUiLocale(LocaleHelper.getOverrideLanguage(baseContext), refresh = false)
+        if (newConfig.fontScale != lastFontScale) {
+            lastFontScale = newConfig.fontScale
+            // A running Glance session reads fontScale on composition, but needs an explicit redraw request.
+            org.koin.mp.KoinPlatform.getKoinOrNull()?.get<AppCoroutineScope>()?.launch {
+                runCatching { WidgetUpdater.refreshAll(this@BibleApplication) }
+            }
+        }
+    }
+
+    /** Held in a field: SharedPreferences keeps listeners weakly. */
+    private val localeListener = SharedPreferences.OnSharedPreferenceChangeListener { prefs, key ->
+        // key == null is what Editor.clear() reports on API 30+
+        if (key == "locale_pref" || key == null) applyUiLocale(prefs.getString("locale_pref", "") ?: "")
+    }
+
+    fun applyUiLocale(language: String, refresh: Boolean = true) {
+        val locale = LocaleHelper.uiLocaleFor(language)
+        Locale.setDefault(locale)
+        uiResources = if (language.isEmpty()) null else {
+            val c = Configuration(baseContext.resources.configuration).apply { setLocale(locale) }
+            val res = baseContext.createConfigurationContext(c).resources
+            // Self-heal: a cached Resources for an equal override can come back with a locale a configuration
+            // update clobbered (Robolectric does this; the platform merges overrides, so it never triggers there).
+            if (res.configuration.locales[0] != locale) {
+                @Suppress("DEPRECATION")
+                res.updateConfiguration(c, res.displayMetrics)
+            }
+            res
+        }
+        if (refresh) {
+            createChannels() // re-creating an existing channel id renames it
+            // The speak widget and the TTS notification resolve their reset title on demand (F114);
+            // re-draw what is showing.
+            SpeakWidgetManager.instance?.refreshTexts()
+            TextToSpeechNotificationManager.refreshInstanceForLocale()
+            // The in-app transport bar caches its (localized) status text; rebuild it.
+            SpeakTransportServiceImpl.instance?.refreshForLocale()
+        }
     }
 
     private fun upgradeSharedPreferences() {
@@ -265,6 +472,8 @@ open class BibleApplication : Application() {
             editor.putString("night_mode_pref3", pref3value).apply()
         }
 
+        keepNightModeOnUpgrade(prefs, newInstall)
+
         Log.i(TAG, "Finished all Upgrading")
         editor.putInt("version", CommonUtils.applicationVersionNumber).apply()
     }
@@ -275,62 +484,6 @@ open class BibleApplication : Application() {
         val newConf = Configuration(oldConf)
         newConf.setLocale(Locale(language))
         return app.createConfigurationContext(newConf).resources
-    }
-
-    fun onEventMainThread(ev: ToastEvent) {
-        val duration = ev.duration ?: Toast.LENGTH_SHORT
-        val message = if (ev.messageId != null) getString(ev.messageId) else ev.message
-        val context = ev.context ?: CurrentActivityHolder.currentActivity?: return
-        if ((context as? Activity)?.isFinishing == true) return
-        try {
-            Toast.makeText(context, message, duration).show()
-        } catch (e: Exception) {
-            Log.e(TAG, "Error in showing toast $message", e)
-        }
-    }
-
-    class ErrorNotificationEvent(val message: String? = null, val messageId: Int?= null, val showReportButton: Boolean = true) {
-        constructor(messageId: Int): this(null, messageId)
-        constructor(message: String): this(message, null)
-    }
-    fun onEventMainThread(ev: ErrorNotificationEvent) {
-        if(BuildVariant.Appearance.isDiscrete) return
-
-        val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-
-        val intent = Intent(this, ErrorActivity::class.java)
-        val pendingIntent = PendingIntent.getActivity(this, 0, intent, if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0)
-        val action = NotificationCompat.Action.Builder(
-            android.R.drawable.ic_dialog_alert,
-            getString(R.string.report),
-            pendingIntent
-        ).build()
-
-        val builder = NotificationCompat.Builder(this, ERROR_NOTIFICATION_CHANNEL)
-        builder
-            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-            .setSilent(false)
-            .setContentTitle(getString(R.string.error_occurred))
-
-        if(ev.showReportButton) {
-            builder.addAction(action)
-        }
-
-        if(ev.message != null) {
-            builder
-                .setContentText(ev.message)
-                .setStyle(NotificationCompat.BigTextStyle().bigText(ev.message))
-        } else {
-            val msg = getString(ev.messageId?: R.string.error_occurred)
-            builder
-                .setContentText(msg)
-                .setStyle(NotificationCompat.BigTextStyle().bigText(msg))
-        }
-
-        builder.setSmallIcon(R.drawable.ic_ichtys)
-
-        val notification = builder.build()
-        notificationManager.notify(GENERIC_NOTIFICATION_ID, notification)
     }
 
     private fun createChannels() {
@@ -383,7 +536,7 @@ open class BibleApplication : Application() {
     }
 
     companion object {
-        // this was moved from the MainBibleActivity and has always been called this
+        // The SharedPreferences FILE name this has always used (it was MainBibleActivity's). Renaming it would orphan every user's saved state.
         private const val saveStateTag = "MainBibleActivity"
 
         lateinit var application: BibleApplication

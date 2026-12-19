@@ -1,0 +1,10 @@
+AndBible 6.0: telefon, tablet ve bilgisayar için Kutsal Kitap çalışması, artık Windows ve Linux'ta da.
+
+• Tüm platformlar için yenilenmiş arayüz
+• Yer imleri, notlar, Çalışma Defterleri ve okuma planları Google Drive, Nextcloud, WebDAV veya iCloud Drive ile senkronize
+• Başlık çubuğundan arama; sonuçlar metnin üzerinde açılır
+• Ana ekran widget'ları: günün ayeti ve Konuş
+• Aranabilir ayarlar
+• Yeni eğitim videoları ve kılavuz
+
+Hata veya fikirler: Menü → Geri bildirim / hata raporu.

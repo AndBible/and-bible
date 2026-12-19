@@ -15,7 +15,7 @@
  * If not, see http://www.gnu.org/licenses/.
  */
 
-/* eslint-disable no-undef */
+
 import {emit} from "@/eventbus";
 import {Deferred, rangeInside, setupDocumentEventListener, sleep, stubsFor} from "@/utils";
 import {onMounted, reactive, Ref} from "vue";
@@ -51,6 +51,7 @@ export type BibleJavascriptInterface = {
     genericAssignLabels: (bookmarkId: IdType) => void,
     console: (loggerName: string, message: string) => void
     selectionCleared: () => void,
+    documentShown: (generation: number) => void,
     reportInputFocus: (newValue: boolean) => void,
     openExternalLink: (link: string) => void,
     openEpubLink: (bookInitials: string, toKey: string, toId: string) => void,
@@ -72,6 +73,7 @@ export type BibleJavascriptInterface = {
     shareVerse: (bookInitials: string, startOrdinal: number, endOrdinal: number) => void,
     copyVerse: (bookInitials: string, startOrdinal: number, endOrdinal: number) => void,
     addBookmark: (bookInitials: string, startOrdinal: number, endOrdinal: number, addNote: boolean) => void,
+    bookmarkAddonVerse: (bookmarkId: IdType) => void,
     addGenericBookmark: (bookInitials: string, osisRef: string, startOrdinal: number, endOrdinal: number, addNote: boolean) => void,
     addParagraphBreakBookmark: (bookInitials: string, startOrdinal: number, endOrdinal: number) => void,
     addGenericParagraphBreakBookmark: (bookInitials: string, osisRef: string, startOrdinal: number, endOrdinal: number) => void,
@@ -96,7 +98,6 @@ export type BibleJavascriptInterface = {
     toggleBookmarkLabel: (bookmarkId: IdType, labelId: IdType) => void,
     toggleGenericBookmarkLabel: (bookmarkId: IdType, labelId: IdType) => void,
     reportModalState: (value: boolean) => void,
-    querySelection: (bookmarkId: IdType, value: boolean) => void,
     setBookmarkWholeVerse: (bookmarkId: IdType, value: boolean) => void,
     setGenericBookmarkWholeVerse: (bookmarkId: IdType, value: boolean) => void,
     setBookmarkCustomIcon: (bookmarkId: IdType, value: Nullable<string>) => void,
@@ -108,6 +109,7 @@ export type BibleJavascriptInterface = {
     helpBookmarks: () => void,
     showHelpDialog: (scopeKey: string) => void,
     onKeyDown: (key: string) => void,
+    crash: () => void,
     saveState: (newState: string) => void,
     setReadingProgressSettings: (json: string) => void,
     goToNextChapter: () => void,
@@ -124,7 +126,6 @@ export type BibleJavascriptInterface = {
     copyMyDocumentContent: (bookInitials: string, pageKey: string) => void,
     openPromptEditor: (promptId: string) => void,
     openAiDocPage: (documentInitials: string, pageKey: string) => void,
-    openAiDocPageChooser: (markersJson: string) => void,
 }
 
 export type UseAndroid = ReturnType<typeof useAndroid>
@@ -354,6 +355,11 @@ export function useAndroid({bookmarks}: { bookmarks: Ref<BaseBookmark[]> }, conf
         window.android.setClientReady();
     }
 
+    /** The page shows the document of [generation] now (see bridge/document-generation.ts, #3975). */
+    function documentShown(generation: number) {
+        window.android.documentShown(generation);
+    }
+
     function reportInputFocus(value: boolean) {
         window.android.reportInputFocus(value);
     }
@@ -408,6 +414,11 @@ export function useAndroid({bookmarks}: { bookmarks: Ref<BaseBookmark[]> }, conf
 
     function addBookmark(bookInitials: string, startOrdinal: number, endOrdinal?: number, addNote: boolean = false) {
         window.android.addBookmark(bookInitials, startOrdinal, endOrdinal ? endOrdinal : -1, addNote);
+    }
+
+    /** "Bookmark this verse" on a read-only add-on collection bookmark: a new own bookmark of the same range. */
+    function bookmarkAddonVerse(bookmark: BaseBookmark) {
+        window.android.bookmarkAddonVerse(bookmark.id);
     }
 
     function addGenericBookmark(bookInitials: string, osisRef: string, startOrdinal: number, endOrdinal?: number, addNote: boolean = false) {
@@ -676,6 +687,7 @@ export function useAndroid({bookmarks}: { bookmarks: Ref<BaseBookmark[]> }, conf
         setLimitAmbiguousModalSize,
         setEditing,
         reportInputFocus,
+        documentShown,
         saveBookmarkNote,
         requestPreviousChapter,
         requestNextChapter,
@@ -709,6 +721,7 @@ export function useAndroid({bookmarks}: { bookmarks: Ref<BaseBookmark[]> }, conf
         shareVerse,
         copyVerse,
         addBookmark,
+        bookmarkAddonVerse,
         addGenericBookmark,
         addParagraphBreakBookmark,
         addGenericParagraphBreakBookmark,

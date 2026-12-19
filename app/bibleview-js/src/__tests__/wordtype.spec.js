@@ -21,8 +21,11 @@ import { describe, it, expect, vi } from 'vitest';
 import { nextTick, reactive } from 'vue';
 import { readingProgressSettingsKey } from "@/types/constants";
 
+const appSettings = vi.hoisted(() => ({disableAnimations: false}));
+
 vi.mock("@/composables", () => ({
     useCommon: () => ({
+        appSettings,
         strings: {
             typeEverything: "Type full words",
             reset: "Reset",
@@ -67,6 +70,66 @@ describe("WordType.vue", () => {
             }
         });
     };
+
+    it.each([[false, 'smooth'], [true, 'auto']])("uses the animation setting on advance and reset (disabled=%s)", async (disabled, behavior) => {
+        appSettings.disableAnimations = disabled;
+        const wrapper = createWrapper();
+        const words = wrapper.findAll('.type-word');
+        const scrolls = words.map(word => {
+            word.element.scrollIntoView = vi.fn();
+            return word.element.scrollIntoView;
+        });
+        try {
+            await wrapper.find('.type-hidden-input').setValue('F');
+            await nextTick();
+            expect(scrolls[1]).toHaveBeenCalledWith({behavior, block: 'nearest'});
+            await wrapper.find('.memorize-controls .icon-button').trigger('click');
+            await nextTick();
+            expect(scrolls[0]).toHaveBeenCalledWith({behavior, block: 'nearest'});
+        } finally {
+            wrapper.unmount();
+            appSettings.disableAnimations = false;
+        }
+    });
+
+    it("keeps the focused input beside the active word through restore, advance, completion, and reset", async () => {
+        const wrapper = createWrapper({
+            textItems: [{ key: "verse1", text: "For God so" }],
+            modeConfig: { typeConfig: { currentWordIndex: 1, typeEverything: false } },
+        });
+        await nextTick();
+
+        const text = wrapper.find(".type-text").element;
+        const words = wrapper.findAll(".type-word:not(.punctuation)");
+        const rect = (left, top) => ({left, top, right: left + 20, bottom: top + 12, width: 20, height: 12, x: left, y: top, toJSON() {}});
+        vi.spyOn(text, "getBoundingClientRect").mockReturnValue(rect(100, 200));
+        words.forEach((word, index) => vi.spyOn(word.element, "getBoundingClientRect").mockImplementation(() => {
+            const padding = text.classList.contains('completed') ? 16 : 0;
+            return rect(110 + index * 30 + padding, 220 + padding);
+        }));
+
+        const input = wrapper.find(".type-hidden-input").element;
+        const focus = vi.spyOn(input, "focus");
+        await wrapper.find(".type-text").trigger("click");
+        expect(focus).toHaveBeenCalledWith({preventScroll: true});
+        expect(input.style.left).toBe("40px");
+        expect(input.style.top).toBe("20px");
+
+        await wrapper.find(".type-hidden-input").setValue("G");
+        await nextTick();
+        expect(input.style.left).toBe("70px");
+
+        await wrapper.find(".type-hidden-input").setValue("S");
+        await nextTick();
+        expect(input.style.left).toBe("86px");
+        expect(input.style.top).toBe("36px");
+        expect(wrapper.emitted("memorize-completed")).toHaveLength(1);
+
+        await wrapper.find(".memorize-controls .icon-button").trigger("click");
+        await nextTick();
+        expect(input.style.left).toBe("10px");
+        wrapper.unmount();
+    });
 
     it("renders all words with type-unreached or type-current class initially", () => {
         const wrapper = createWrapper();
@@ -124,6 +187,38 @@ describe("WordType.vue", () => {
         for (const word of words) {
             expect(word.classes()).toContain("type-correct");
         }
+    });
+
+    describe.each([false, true])("OSIS markers with typeEverything=%s", (typeEverything) => {
+        it.each(['“', '”', '¶', '¶“', '*', '/', '‘'])("skips %s without requiring it to be typed", async (marker) => {
+            const wrapper = createWrapper({
+                textItems: [{ key: "verse1", text: `${marker}For God”` }],
+                modeConfig: { typeConfig: { currentWordIndex: 0, typeEverything } },
+            });
+            await nextTick();
+
+            try {
+                const input = wrapper.find(".type-hidden-input");
+                for (const ch of typeEverything ? 'For' : 'F') {
+                    await input.setValue(ch);
+                }
+                expect(wrapper.find('.type-current').text()).toBe('God');
+                expect(wrapper.findAll('.type-incorrect')).toHaveLength(0);
+                expect(wrapper.findAll('.type-word:not(.punctuation)').map(w => w.text())).toEqual(['For', 'God']);
+
+                for (const ch of typeEverything ? 'God' : 'G') {
+                    await input.setValue(ch);
+                }
+                expect(wrapper.emitted('memorize-completed')).toHaveLength(1);
+                expect(wrapper.find('.type-current').exists()).toBe(false);
+                expect(wrapper.findAll('.punctuation').map(w => w.text())).toEqual([marker, '”']);
+
+                await wrapper.find('.memorize-controls .icon-button').trigger('click');
+                expect(wrapper.find('.type-current').text()).toBe('For');
+            } finally {
+                wrapper.unmount();
+            }
+        });
     });
 
     it("emits memorize-completed when all words are typed", async () => {
@@ -467,6 +562,21 @@ describe("WordType.vue", () => {
         const words = wrapper.findAll(".type-word:not(.punctuation)");
         // "Peace" stays its own token; the closing quote is a separate punctuation token
         expect(words.map(w => w.text())).toEqual(["he", "said", "Peace", "loudly"]);
+    });
+
+    it("skips asterisks and slashes between words", async () => {
+        const wrapper = createWrapper({
+            textItems: [{ key: "verse1", text: "*For* God/Lord" }],
+        });
+        await nextTick();
+
+        const input = wrapper.find(".type-hidden-input");
+        await input.setValue('F');
+        expect(wrapper.find('.type-current').text()).toBe('God');
+        await input.setValue('G');
+        expect(wrapper.find('.type-current').text()).toBe('Lord');
+        expect(wrapper.findAll('.type-incorrect')).toHaveLength(0);
+        expect(wrapper.findAll('.punctuation').map(w => w.text())).toEqual(['*', '*', '/']);
     });
 
     it("saves wordVisibility in config", async () => {

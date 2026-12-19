@@ -76,7 +76,7 @@ function getLabel(bookmark: BaseBookmark) {
 function getColor(bookmark: BaseBookmark) {
   const label = getLabel(bookmark);
   if (!label) return "gray";
-  return adjustedColor((appSettings.monochromeMode && !appSettings.colorEinkMode) ? "black" : label.color).string();
+  return adjustedColor(appSettings.monochromeMode ? "black" : label.color).string();
 }
 
 function getIcon(bookmark: BaseBookmark) {
@@ -110,6 +110,6 @@ defineExpose({visibleBookmarks});
 }
 
 .add-bookmark-button {
-  color: rgba(128, 128, 128, 0.7);
+  color: rgba(var(--accent-rgb-mid), 0.7);
 }
 </style>

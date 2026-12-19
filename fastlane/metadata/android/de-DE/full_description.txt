@@ -1,50 +1,57 @@
-<b>Ein mächtiges Werkzeug für das Bibelstudium</b>
+<b>Ernsthaftes Bibelstudium, kostenlos und offline</b>
 
-„AndBible: Bibel+“ ist eine leistungsstarke, einfache Offline-Bibelstudium-App für Android — ein vielseitiges Toolkit für viele Studienstile, vom gelegentlichen Lesen bis zur tiefgehenden Forschung. Mehr als nur ein Lesegerät: ein Werkzeug für ernsthaftes persönliches Studium.
+Lies Bibeln nebeneinander, schlage mit den Strong-Nummern das Griechische und Hebräische hinter jedem Wort nach und folge Querverweisen und Kommentaren mit einem Tipp. AndBible ist eine kostenlose Open-Source-Bibelstudien-App ohne Werbung und ohne Tracking, die auch offline funktioniert.
 
-Entwickelt von Bibellesern für Bibelleser — ein gemeinnütziges Open-Source-Gemeinschaftsprojekt, vollständig kostenlos und werbefrei.
+Dieselbe App läuft jetzt auf deinem Android-Handy und -Tablet, auf iPhone, iPad und Mac sowie unter Windows und Linux, und deine Lesezeichen, Notizen und Studienmappen bleiben dazwischen synchron.
 
-Einige der erhältlichen beliebten Bibelversionen sind Schlachter 1955, NeUE, Luther 1912, sowie englische Kommentare wie Matthew Henry und John Gill.
+Entwickelt von Bibellesern für Bibelleser: ein gemeinnütziges Open-Source-Gemeinschaftsprojekt.
 
-<b>Umfangreiche Funktionen für das Bibelstudium</b>
+<b>Gründlich studieren</b>
 
-Das Programm hat viele originelle und aufschlussreiche Funktionen, die ein komplexes und tiefgehendes Bibelstudium einfacher als je machen. Die herausragendsten Funktionen sind:
+ * Geteilte Fenster: Übersetzungen vergleichen und einen Kommentar neben dem Text behalten, mit gemeinsamem Scrollen
+ * Strong-Nummern und Morphologie: Tippe auf ein Wort für seine griechische oder hebräische Definition und finde alle Vorkommen
+ * Querverweise, Fußnoten und Kommentare mit einem Tipp erreichbar, darunter der Treasury of Scripture Knowledge, Matthew Henry und John Gill
+ * Schnelle Volltextsuche in einer oder mehreren Bibeln; die Ergebnisse öffnen sich über dem Text, sodass du deine Stelle behältst
+ * Arbeitsbereiche: getrennte Studienumgebungen mit eigenen Fenstern und Einstellungen, zwischen denen du mit einem Tipp wechselst
 
- * Geteilte Textansicht zum Vergleichen von Übersetzungen und Anzeigen von Kommentaren
- * Arbeitsbereiche erlauben mehrere Konfigurationen für Bibelstudien mit jeweils eigenen Einstellungen
- * Die Integration der Strong-Codes erlaubt das Nachschlagen und Analysieren von griechischen und hebräischen Vokabeln
- * Tippe auf einen Link, um Querverweisen, Fußnoten und Kommentaren (Gill, Matthew Henry, etc.) oder Querverweissammlungen (Treasure of Scripture Knowledge, TSKe) zu folgen.
- * Optionaler KI-Studienassistent (Opt-in, eigener API-Schlüssel für externen Dienst nötig): erkunde Kommentare und Wörterbücher mit KI-Hilfe in deiner Sprache, plus weitere kreative Studienabläufe. Integriertes Berechtigungssystem hält dich in voller Kontrolle.
- * Flexible Volltextsuche in einer oder mehreren Bibelübersetzungen gleichzeitig
- * Fortgeschrittene Lesezeichen- & Hervorhebungsfunktionen mit persönlichen Studiennotizen
- * Studienmappen für Notizen und Querverweise während Predigten.
- * Lese- und Lernfortschritt: Leseziele setzen, Fortschritt verfolgen und Verse auswendig lernen mit interaktiven Modi wie Wortwirrwarr, Wortreihenfolge, Wortschleier und Eintippen
- * Fortgeschrittene Sprachausgabe von Text mit Lesezeichen, für ein reibungsfreies Hörerlebnis
- * Geräteübergreifende Synchronisierung: Arbeitsbereiche, Lesezeichen, Notizen und Lesefortschritt bleiben auf allen Geräten synchron
- * Große Sammlung von Dokumenten: Bibelübersetzungen, theologische Kommentare, Wörterbücher, Landkarten und christliche Bücher, insgesamt über  1500 Dokumente in über 700 Sprachen, gesetzeskonform zur Verfügung gestellt von Crosswire und anderen SWORD Quellen.
- * Dank der nativen Unterstützung für MyBible-, MySword- und EPUB-Dateien kannst du deine Bibliothek noch weiter erweitern.
+<b>Deine Notizen und Studien</b>
 
-<b>Lasst uns gemeinsam die beste Bibelleseapp entwickeln!</b>
+ * Lesezeichen und Hervorhebungen, geordnet mit Labels und Farben
+ * Notizen zu jedem Vers
+ * Studienmappen: Notizen und Bibelstellen in einem Dokument sammeln, ideal für Predigtnotizen und Themenstudien
+ * Lesepläne mit Fortschrittsanzeige
+ * Verse auswendig lernen mit den Übungen Unscharf, Durcheinander, Eintippen und Reihenfolge
+ * Lesezeichen, Notizen, Studienmappen, Arbeitsbereiche und Lesepläne über Google Drive, Nextcloud oder WebDAV (auf Apple-Geräten iCloud Drive) zwischen allen deinen Geräten synchronisieren
 
-Bibel+ (AndBibel) ist ein Opensource Gemeinschaftprojekt. Das bedeutet in der Praxis, das jeder, der die entsprechenden Fähigkeiten hat, zu diesem Projekt beitragen kann, ja dazu sogar herzlich eingeladen ist. Man kann beitragen durch:
+<b>Zuhören</b>
 
- * Entwickeln neuer Funktionen,
- * Testen noch nicht freigegebener Funktionen,
- * Aktuell Halten der Übersetzungen der Benutzeroberflächen, und
- * Hilfe beim Erweitern der Dokumentbibliothek durch das Beschaffen von Genehmigungen bei den Rechteinhabern, oder durch das Konvertieren freier Dokumente in das SWORD Format.
+ * Die Sprachausgabe liest die Bibel vor, mit Einschlaftimer und Sprech-Lesezeichen, die sich merken, wo du aufgehört hast
+ * Widgets für den Startbildschirm: Vorlesen, deine Hörliste und ein Vers des Tages
 
-Wenn du professioneller Softwareingenieur oder -tester bist, überlege dir bitte, ob du zu dem Projekt beitragen willst. Für mehr Informationen dazu, bitte lies https://git.io/JUnaj.
+<b>Eine Bibliothek in deiner Sprache</b>
 
-<b>Unterstütze uns, indem du Entwicklungszeit kaufst!</b>
+ * Lade Bibelübersetzungen, Kommentare, Wörterbücher, Karten und Bücher in vielen Sprachen herunter, kostenlos und legal verbreitet von CrossWire und anderen SWORD-Quellen. Beliebte Titel sind die Bibeln KJV, NASB und NET sowie die Kommentare von Matthew Henry und John Gill.
+ * Öffne auch deine eigenen MyBible-, MySword- und EPUB-Dateien
 
-Wenn Du keine Zeit oder Fähigkeiten für Projektbeiträge hast, kannst du das Projekt auch durch den Kauf von professioneller Entwicklerarbeitszeit unterstützen.
+<b>Mach sie zu deiner App</b>
 
-Optionen anzeigen: https://shop.andbible.org/
+ * Nachtmodus, Schriften und Farben, einstellbar für die ganze App, einen Arbeitsbereich oder ein einzelnes Fenster
+ * Anzeigemodi für E-Ink-Reader
+
+<b>Optionaler KI-Assistent</b>
+
+Standardmäßig aus. Mit deinem eigenen API-Schlüssel für einen Anbieter deiner Wahl kann er Textstellen erklären, übersetzen und zusammenfassen und deine installierten Kommentare und Wörterbücher in deiner Sprache erkunden. Ein Berechtigungssystem lässt dir die Kontrolle darüber, was er tun darf.
+
+<b>AndBible unterstützen</b>
+
+AndBible ist kostenlos, werbefrei und wächst durch die Unterstützung seiner Nutzer. Am meisten hilfst du, indem du Entwicklungsstunden sponserst: https://shop.andbible.org/
+
+Lieber eine monatliche Spende? Du kannst auch über GitHub Sponsors geben: https://github.com/sponsors/AndBible
 
 <b>Links</b>
 
- * Homepage: https://andbible.org
- * Like AndBible on Facebook: https://www.facebook.com/AndBible/
- * Unser Youtube Kanal: https://www.youtube.com/c/AndBible
- * Häufig gestellte Fragen: https://git.io/JJm8E
- * Projektseite auf Github: https://github.com/AndBible/and-bible
+ * Homepage und Benutzerhandbuch: https://andbible.org
+ * Häufig gestellte Fragen: https://andbible.org/docs/faq/
+ * Lehrvideos auf YouTube: https://www.youtube.com/c/AndBible
+ * AndBible auf Facebook liken: https://www.facebook.com/AndBible/
+ * Quellcode auf GitHub: https://github.com/AndBible/and-bible

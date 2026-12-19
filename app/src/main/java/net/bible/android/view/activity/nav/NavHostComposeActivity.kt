@@ -1,0 +1,3716 @@
+/*
+ * Copyright (c) 2026 Sykerö Software / Tuomas Airaksinen and the AndBible contributors.
+ *
+ * This file is part of AndBible: Bible Study (http://github.com/AndBible/and-bible).
+ *
+ * AndBible is free software: you can redistribute it and/or modify it under the
+ * terms of the GNU General Public License as published by the Free Software Foundation,
+ * either version 3 of the License, or (at your option) any later version.
+ *
+ * AndBible is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along with AndBible.
+ * If not, see http://www.gnu.org/licenses/.
+ */
+package net.bible.android.view.activity.nav
+
+import net.bible.sharedcore.settings.textUnderWindowButtons
+import net.bible.service.db.corruptDatabasesOrNull
+import net.bible.service.db.DamagedDataHandedOver
+import net.bible.android.view.activity.search.searchIntent
+import net.bible.android.platform.AndroidBackupHost
+
+import net.bible.android.control.document.DocumentChanges
+import android.app.Activity
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.content.res.Configuration
+import android.media.AudioManager
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import net.bible.sharedcore.log.Log
+import android.util.TypedValue
+import android.view.KeyEvent
+import android.view.WindowManager
+import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.VisibleForTesting
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.State
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.core.graphics.ColorUtils
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import androidx.lifecycle.lifecycleScope
+import androidx.navigation.NavController
+import androidx.navigation.NavHostController
+import net.bible.sharedui.app.AppResultChannels
+import net.bible.sharedui.app.AppRoot
+import androidx.navigation.compose.rememberNavController
+import kotlin.reflect.KFunction1
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlin.coroutines.EmptyCoroutineContext
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.serialization.serializer
+import net.bible.android.activity.R
+import net.bible.android.view.activity.page.bibleViewBackgroundColorFor
+import net.bible.android.control.event.UserMessages
+import net.bible.android.control.backup.BackupControl
+import net.bible.android.control.bookmark.BookmarkControl
+import net.bible.android.control.document.DocumentControl
+import net.bible.android.control.download.DownloadControl
+import net.bible.android.control.link.LinkControl
+import net.bible.android.control.page.window.WindowChange
+import net.bible.android.control.page.window.WindowControl
+import net.bible.android.control.page.window.WindowRepository
+import net.bible.android.control.page.window.WindowStateServiceImpl
+import net.bible.android.control.speak.SpeakTransportServiceImpl
+import net.bible.android.control.speak.SpeakControl
+import net.bible.android.database.WorkspaceEntities.TextDisplaySettings
+import net.bible.android.view.activity.base.ActivityBase
+import net.bible.android.view.activity.nav.ports.AndroidBookmarkHostPlatform
+import net.bible.android.view.activity.nav.ports.AndroidMyDocumentFiles
+import net.bible.android.view.activity.nav.ports.AndroidReadingPlanHostPlatform
+import net.bible.android.view.activity.nav.ports.AndroidChooserHostPlatform
+import net.bible.android.view.activity.nav.ports.AndroidLabelIcons
+import net.bible.android.view.activity.nav.ports.AndroidStudyPadExportPlatform
+import net.bible.android.view.activity.nav.ports.AndroidCloudDocumentsHostPlatform
+import net.bible.android.view.activity.nav.ports.AndroidDocumentDialogs
+import net.bible.android.view.activity.nav.ports.AndroidDownloadHostPlatform
+import net.bible.android.view.activity.nav.ports.AndroidDocumentPicker
+import net.bible.android.view.activity.nav.ports.AndroidHelpDialogs
+import net.bible.android.view.activity.nav.ports.AndroidImagePicker
+import net.bible.android.view.activity.nav.ports.AndroidNotificationPermission
+import net.bible.android.view.activity.nav.ports.AndroidSystemScreens
+import net.bible.android.view.activity.nav.ports.AndroidTextShare
+import net.bible.android.view.activity.nav.ports.AndroidAiHostPlatform
+import net.bible.android.view.activity.nav.ports.AndroidBugReportPlatform
+import net.bible.android.view.activity.nav.ports.AndroidPromptFiles
+import net.bible.sharedui.app.AppHosts
+import net.bible.sharedui.app.bookmark.LabelAssignSheetOpener
+import net.bible.sharedui.app.AppHostsState
+import net.bible.sharedui.app.HostShell
+import net.bible.sharedui.app.ports.HostPorts
+import net.bible.sharedui.app.ports.DocumentRef
+import net.bible.android.view.activity.nav.ports.AndroidOrientationLock
+import net.bible.android.view.activity.nav.ports.AndroidInstallZipHostPlatform
+import net.bible.sharedui.strings.AndroidStrings
+import net.bible.android.view.activity.base.AppDialogOverlay
+import net.bible.android.view.activity.base.FailClosedLinkRouting
+import net.bible.android.view.activity.base.applyComposeHostWindowSetup
+import net.bible.android.view.activity.base.IntentHelper
+import net.bible.android.view.activity.base.themePixelSize
+import net.bible.android.view.activity.base.AppPosition
+import net.bible.android.view.activity.base.CurrentActivityHolder
+import net.bible.sharedui.app.bookmark.BookmarkDocumentsRecreation
+import net.bible.android.view.activity.bookmark.BookmarksServiceImpl
+import net.bible.android.view.activity.page.ActivityResultKind
+import net.bible.android.view.activity.page.BibleView
+import net.bible.android.view.activity.page.androidBibleView
+import net.bible.android.view.activity.page.KeyChooserResults
+import net.bible.android.view.activity.page.ReadingAppBootstrap
+import net.bible.android.view.activity.page.ReadingHostActivity
+import net.bible.android.view.activity.page.ReadingCommands
+import net.bible.android.view.activity.page.ReadingCommandsHostCallbacks
+import net.bible.android.view.activity.page.ReadingInsets
+import net.bible.android.view.activity.page.ReadingInsetsHostCallbacks
+import net.bible.android.view.activity.page.SDCARD_READ_REQUEST
+import net.bible.android.view.activity.page.WORKSPACE_CHANGED
+import net.bible.android.view.activity.page.screen.ComposeReadingViewHost
+import net.bible.android.view.activity.page.screen.DocumentViewManager
+import net.bible.android.view.util.UiUtils
+import net.bible.service.common.CommonUtils
+import net.bible.service.device.EXTRA_OPEN_ACTIVITY_LIST
+import net.bible.service.device.ScreenSettings
+import net.bible.service.device.consumeActivityListRequest
+import net.bible.service.cloudsync.CloudSync
+import net.bible.service.cloudsync.documents.DocumentSyncSettings
+import net.bible.sharedcore.event.Subscriptions
+import net.bible.service.sword.hasUsableBible
+import net.bible.service.sword.unlockLockedBiblesIfNoneUsable
+import net.bible.service.db.DatabaseContainer
+import net.bible.service.llm.agent.AgentSessionManager
+import net.bible.service.llm.agent.PendingAgentResult
+import android.Manifest
+import androidx.core.content.ContextCompat
+import net.bible.service.installzip.InstallZipProgress
+import net.bible.sharedcore.nav.InstallZipResult
+import net.bible.android.view.activity.WelcomeFlow
+import net.bible.sharedcore.bookmark.LabelEditService
+import net.bible.sharedcore.bookmark.ManageLabelsService
+import net.bible.sharedcore.download.RepositoryResult
+import net.bible.sharedcore.nav.TextSettingsResult
+import net.bible.sharedcore.nav.WorkspaceResult
+import net.bible.sharedcore.nav.BookmarkResult
+import net.bible.sharedcore.nav.LabelEditResult as NavLabelEditResult
+import net.bible.sharedcore.nav.ManageLabelsResult
+import net.bible.sharedcore.nav.MyDocumentPagesResult
+import net.bible.sharedcore.nav.MyDocumentsResult
+import net.bible.sharedcore.nav.NavRoutes
+import net.bible.sharedui.app.isDailyReadingRoute
+import net.bible.sharedui.app.navHostStartRoute
+import net.bible.sharedui.app.routeStartsUninitialised
+import net.bible.sharedcore.reading.ReadingHostPresence
+import net.bible.sharedcore.reading.ReadingViewVisibility
+import net.bible.sharedcore.nav.ReadingProgressResult
+import net.bible.sharedcore.reading.ReadingViewHostCallbacks
+import net.bible.sharedcore.reading.ReadingViewKey
+import net.bible.sharedcore.reading.shouldClaimPaneFocusOnResume
+import net.bible.sharedcore.reading.shouldRestorePaneFocusOnDrawerClose
+import net.bible.sharedui.AbAppTheme
+import net.bible.sharedui.components.HostSystemBars
+import net.bible.sharedui.components.LocalHostSystemBars
+import net.bible.sharedui.nav.NavResultChannel
+import net.bible.sharedui.mydocuments.nav.MyDocumentPagesDeps
+import net.bible.sharedui.reading.nav.ReadingNavDeps
+import net.bible.sharedui.reading.nav.ReadingResultCollector
+import net.bible.sharedui.reading.nav.readingNavGraph
+import net.bible.sharedui.readingplan.nav.ReadingPlanNavDeps
+import net.bible.android.view.activity.base.SharedActivityState
+import net.bible.sharedcore.nav.DocumentResult
+import net.bible.sharedcore.nav.KeyChooserResult
+import org.koin.android.ext.android.inject
+import org.koin.java.KoinJavaComponent.getKoin
+
+/**
+ * The single Android host for the Compose navigation graph. Screens migrated off their own
+ * Activities become destinations inside it; `ScreenLauncher` routes to it by [EXTRA_ROUTE].
+ *
+ * It still extends [ActivityBase] on purpose: every migrated destination inherits the base's
+ * theming, locale attachment, edge-to-edge setup, `CurrentActivityHolder` registration and — the
+ * one that matters for this cluster — `awaitIntent`, which the SAF flows need.
+ */
+class NavHostComposeActivity : ActivityBase(), ReadingHostActivity, SystemBarPolicyHost, HostShell, net.bible.android.view.activity.page.EscapeBackHost {
+    // --- Shared app root (I2 Stream A) ----------------------------------------------------------
+    // Field initializer on purpose: the port implementations call `registerForActivityResult`, which must run
+    // before STARTED, exactly as the launcher fields below do.
+    internal val hostPorts: HostPorts = HostPorts(
+        documentPicker = AndroidDocumentPicker(this),
+        imagePicker = AndroidImagePicker(this),
+        textShare = AndroidTextShare(this),
+        notificationPermission = AndroidNotificationPermission(this),
+        systemScreens = AndroidSystemScreens(this),
+        documentDialogs = AndroidDocumentDialogs(this),
+        helpDialogs = AndroidHelpDialogs(this),
+        welcomePlatform = { welcomeFlow },
+        chooserPlatform = { AndroidChooserHostPlatform(this) },
+        labelIcons = AndroidLabelIcons(),
+        studyPadExport = AndroidStudyPadExportPlatform(this),
+        bookmarkPlatform = { AndroidBookmarkHostPlatform(this) },
+        readingPlanPlatform = { AndroidReadingPlanHostPlatform(this) },
+        myDocumentFiles = AndroidMyDocumentFiles(this, { backupControl }, { appHosts.bookmark.askDestination() }),
+        backupHost = AndroidBackupHost { this },
+        orientationLock = AndroidOrientationLock(this),
+        installZipPlatform = { AndroidInstallZipHostPlatform(this) },
+        downloadPlatform = { AndroidDownloadHostPlatform(this) },
+        cloudDocumentsPlatform = { AndroidCloudDocumentsHostPlatform() },
+        promptFiles = { AndroidPromptFiles(this) },
+        bugReport = { AndroidBugReportPlatform(this) },
+        aiPlatform = { AndroidAiHostPlatform(this) },
+    )
+
+    /** Created in [onCreate] after the start route is resolved and before `setContent`. */
+    internal lateinit var appHosts: AppHosts
+        private set
+
+    /** The label-assign sheet of this host's overlays (issue #4201), or null before [appHosts] exists. */
+    internal fun labelAssignSheetOpener(): LabelAssignSheetOpener? =
+        if (::appHosts.isInitialized) appHosts.bookmark::requestLabelAssign else null
+
+    override val hostScope: CoroutineScope get() = lifecycleScope
+    override fun exitHost() = finish()
+    override fun setWindowTitle(title: String) { setTitle(title) }
+    override val windowTitle: String get() = title?.toString().orEmpty()
+    override fun recreateHost() = recreate()
+    override val isHostAlive: Boolean get() = !isDestroyed && !isFinishing
+    override fun openReading() {
+        startActivity(
+            intentFor(this, NavRoutes.READING).apply {
+                flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            }
+        )
+    }
+    override fun navigate(route: String) = navigateInGraph(route)
+
+    override fun onBibleViewTouched() { composeReadingViewHost?.onBibleViewTouched() }
+
+    private val backupControl: BackupControl by inject()
+    private val speakControl: SpeakControl by inject()
+    private val speakTransportServiceImpl: SpeakTransportServiceImpl by inject()
+    private val windowStateService: WindowStateServiceImpl by inject()
+    private val windowControl: WindowControl by inject()
+    private val linkControl: LinkControl by inject()
+
+    /**
+     * The app bootstrap, extracted out of `MainBibleActivity.onCreate` by reading-host re-typing R7
+     * (design spec §3.4). This host held NONE of the eight app-startup responsibilities §2.3
+     * measured; it now calls the one shared unit, rather than carrying a second copy of them.
+     *
+     * **Gated on the READING start route, deliberately.** This Activity is the nav host for ~45
+     * routes -- Download, ManageLabels, every settings page -- and is launched afresh for those from
+     * `MainBibleActivity` and from `StartupActivity`. Bootstrapping unconditionally would have every
+     * settings screen construct a `WindowRepository` and overwrite `windowControl.windowRepository`
+     * with it, silently replacing the live workspace the reading view is showing. Nothing launches
+     * this host on [NavRoutes.READING] in production yet (nav-graph slice 7 Task 12 is what makes it
+     * the launcher), so the gate means R7 changes nothing observable here today and does the right
+     * thing the moment it does.
+     */
+    internal val readingAppBootstrap = ReadingAppBootstrap(this)
+
+    /** The label editor's orphaned-bookmark counter and save/delete writes — classic
+     *  `LabelEditComposeActivity`'s own injected service, unchanged. */
+    private val labelEditService: LabelEditService by inject()
+    private val manageLabelsService: ManageLabelsService by inject()
+    private val bookmarkControl: BookmarkControl by inject()
+
+    /**
+     * Classic `BookmarksComposeActivity.kt:66` injects the CONCRETE impl, not the portable
+     * `BookmarksService` seam, and this host must too: resolving a selected/assigned/deleted ROW back
+     * to its Room bookmark entity (`bookmarkById`/`bookmarksByIds`/`loadedBookmarks`) is what every
+     * one of the list's host-side actions needs, and none of it is on the seam.
+     */
+    private val bookmarksService: BookmarksServiceImpl by inject()
+
+    /** The custom-repository list/editor pair's Room-backed service -- see `CoreModule.kt:88`. */
+
+    /** The Download destination's two JSword controls, classic `DownloadComposeActivity.kt:135-136`. */
+    private val downloadControl: DownloadControl by inject()
+    private val documentControl: DocumentControl by inject()
+
+    /** The workspace cluster's two Koin services, classic `WorkspaceSelectorComposeActivity.kt:56`
+     *  and `TextDisplaySettingsComposeActivity.kt:102`. The text-display one is the CONCRETE impl,
+     *  not the `TextDisplaySettingsService` interface: the HIDELABELS bridge needs
+     *  `currentHideLabelsIds`, which is not part of the portable interface. */
+
+    /**
+     * The route `HistoryManager` should re-launch for whatever this host currently shows, or null
+     * when no destination wants a history entry. Set by the reading-plan destinations (and, from
+     * slice 5, the search ones) through [ReadingPlanNavDeps.setHistoryRoute] — see [setHistoryRoute].
+     */
+    private var historyRoute: String? = null
+
+    /**
+     * Which back-stack entry published [historyRoute] — an opaque per-entry token the destination
+     * `remember`s. Identity, not value: two entries for the SAME destination publish the identical
+     * route string (both read the host-global `loadedReadingDay` of `appHosts.readingPlan`), so a value comparison in
+     * [clearHistoryRoute] would let a disposing lower entry wipe the route the visible one had just
+     * published. That is reachable since [onNewIntent] can push a second `DAILY_READING_PATTERN`
+     * entry while a child destination is on top.
+     */
+    private var historyRouteOwner: Any? = null
+
+    /**
+     * This host's reading destination's toolbar paints under the status bar itself and its WebView
+     * pane extends under the navigation bar; the other 40 destinations get their insets from
+     * `AbScaffold` / `AbSelectionScaffold`. Either way, this host must not pad its content root
+     * too. See the host-inset-ownership spec, section 3.2.
+     */
+    override val disableBaseSetupUi = true
+
+    /**
+     * Classic `DailyReadingComposeActivity` mutated ITS OWN intent with `ReadingPlanKeys.PLAN`/`DAY`
+     * so `HistoryManager` could re-launch it on the right day (`HistoryManager.kt:173-175` ->
+     * `IntentHistoryItem.revertTo()`). A nav destination has no intent of its own, so the host
+     * builds one from the destination's route instead. Safe as a live getter: `HistoryManager`
+     * reads this at the moment it creates the history item, not once at `onCreate`.
+     */
+    override val intentForHistoryList: Intent
+        get() = historyRoute?.let { intentFor(this, it) } ?: super.intentForHistoryList
+
+    /**
+     * The other half of the seam, and the reason there is NO
+     * `override val integrateWithHistoryManager get() = historyRoute != null` here: that `open val`
+     * is read exactly once, by `ActivityBase.onCreate`'s `setNewHistoryTraversal(...)`
+     * (`ActivityBase.kt:89`), which passes it BY VALUE into
+     * `HistoryTraversalFactory.createHistoryTraversal(...)` (`:422`) where it is stored on the
+     * `HistoryTraversal`. `HistoryManager.kt:172` then reads
+     * `andBibleActivity.isIntegrateWithHistoryManager` — the `HistoryTraversal`-backed var exposed
+     * at `ActivityBase.kt:275-278` — never the `open val`. An overridden getter would therefore be
+     * sampled while `historyRoute` is still null and never fire again. So this drives that var
+     * directly, through the same setter classic `DailyReadingComposeActivity.kt:77` used.
+     *
+     * [owner] is the publishing back-stack entry's token — see [historyRouteOwner].
+     */
+    override fun setHistoryRoute(owner: Any, route: String) {
+        historyRouteOwner = owner
+        historyRoute = route
+        isIntegrateWithHistoryManager = true
+    }
+
+    /**
+     * The compare-and-clear half of the seam — see [ReadingPlanNavDeps.clearHistoryRoute] for the
+     * ordering hazard it exists for: navigation-compose runs the ENTERING destination's effects
+     * before disposing the exiting one, so a leaving destination that cleared unconditionally would
+     * wipe the route its successor had just published. The comparison is on the OWNER's identity
+     * rather than the route's value, which is strictly stronger — see [historyRouteOwner].
+     */
+    override fun clearHistoryRoute(owner: Any) {
+        if (historyRouteOwner !== owner) return
+        historyRouteOwner = null
+        historyRoute = null
+        isIntegrateWithHistoryManager = false
+    }
+
+    /**
+     * The graph's [NavHostController], published out of the composition so [onNewIntent] can reach
+     * it. Compose owns the instance ([rememberNavController]); this field is only a handle, bound
+     * and unbound by a `DisposableEffect` keyed on the controller inside [onCreate]'s `setContent`,
+     * so it is null exactly when there is no live composition to navigate.
+     */
+    private var navController: NavHostController? = null
+
+    /**
+     * A history entry ([intentForHistoryList]) is re-launched by `IntentHistoryItem.revertTo()`
+     * (`IntentHistoryItem.kt:59-65`) with `FLAG_ACTIVITY_REORDER_TO_FRONT`, which matches on the
+     * COMPONENT alone. One component now serves every migrated cluster, so without this override a
+     * reading-plan history entry could reorder an existing AI-cluster instance of this host to the
+     * front and simply drop the stored [EXTRA_ROUTE] — showing an unrelated screen. The manifest
+     * declares `android:launchMode="singleTop"` so the re-launch lands here instead of building a
+     * second instance, and this navigates the live graph to the requested route.
+     *
+     * It works for ANY cluster's route because every cluster's graph is registered into the one
+     * `NavHost` below, regardless of which route the host was started with.
+     */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        applyNewIntent(intent)
+    }
+
+    /** [onNewIntent]'s body, also run directly for a return-to-reading self-launch (fix batch 5 F110). */
+    private var intentArrival = 0L
+
+    private fun applyNewIntent(intent: Intent) {
+        // #4174: the progress notification asks for the background-activity list on top of reading.
+        intent.consumeActivityListRequest(getKoin().getOrNull())
+        // The route check comes FIRST: a route-less new intent must not become this Activity's
+        // intent. It no longer THROWS on the next onCreate -- T8b turned that requireNotNull into a
+        // loud default (see navHostStartRoute) -- but letting one through would still replace a
+        // meaningful intent with a meaningless one, and `savedStartRoute` only pins the START route,
+        // not `getIntent()` itself, which `bootstrapIfNeeded` reads `openLink` off.
+        val rawRoute = intent.getStringExtra(EXTRA_ROUTE) ?: return
+        val isSearchHandoff = rawRoute.substringBefore('?') == "reading/search"
+        val route = gatedReadingRoute(if (isSearchHandoff) NavRoutes.READING else rawRoute)
+        if (isSearchHandoff) pendingReadingSearchRoute = rawRoute
+        val arrival = ++intentArrival
+        setIntent(intent)
+
+        // R7 fix round 1 (review Important 3): reading is reachable HERE too, on a host that
+        // started on any other route and so never bootstrapped. This must precede the navigate --
+        // the reading destination composes against `windowControl.windowRepository`. `setIntent`
+        // above has already run, so the bootstrap reads the NEW intent's extras, as onCreate's does.
+        if (route == NavRoutes.READING && CommonUtils.myDocumentRegistration?.isCompleted == false) {
+            lifecycleScope.launch {
+                CommonUtils.myDocumentRegistration?.join()
+                if (arrival == intentArrival) applyNewIntent(intent)
+            }
+            return
+        }
+        if (route == NavRoutes.READING) bootstrapIfNeeded()
+
+        // A daily-reading route is applied HOST-SIDE, here, BEFORE the navigate — never by leaving
+        // it to the destination to notice. The destination prefers its last loaded day over its
+        // route arguments (that preference is what stops a child-pop re-entry from reverting the
+        // screen — see ReadingPlanNavGraph's initial-load effect), and the navigate below cannot be
+        // relied on to override it: `launchSingleTop` compares DESTINATIONS, so re-navigating onto
+        // an already-top daily-reading entry goes through `launchSingleTopInternal`, which rebuilds
+        // the entry from the old one — same id, same saved state — and `NavHost` keys its
+        // `AnimatedContent` on that id, so the arm is not even disposed. If the rebuilt entry's
+        // arguments happen to equal the old ones, `NavBackStackEntry.equals` holds, the back stack's
+        // StateFlow conflates the identical list and NOTHING recomposes: no effect restarts, no
+        // reload happens. That is reachable whenever the entry was stamped with (plan, day) by an
+        // earlier revert and the user has since drifted to another day via the day list, "Done" or
+        // the date picker.
+        //
+        // So the host performs the load itself. It is the same call the graph's `loadDay` dep makes,
+        // which means `loadedReadingDay` ends up SET to the requested day (never null) and the live
+        // controller — if there is one — gets the pushed snapshot immediately. Every path then
+        // converges: a composed arm is already showing the right day whether or not the navigate
+        // does anything, and a fresh composition (selector/day list on top) reads the now-correct
+        // `loaded` through its own `last != null` branch. The cost is one redundant reload when the
+        // arguments DO change and the destination reloads too; the outcome is identical either way.
+        //
+        // The load's result is deliberately ignored: NO_PLAN/FAILED are the graph's business, and
+        // whichever path follows re-runs the same load through the arm's own handling of them.
+        if (isDailyReadingRoute(route)) {
+            val (plan, day) = NavRoutes.readDailyReading(route)
+            lifecycleScope.launch {
+                appHosts.readingPlan.loadReadingPlanDay(plan, day) { arrival == intentArrival }
+                if (arrival == intentArrival) navigateNewIntentRoute(route)
+            }
+            return
+        }
+        navigateNewIntentRoute(route)
+        if (route == NavRoutes.READING) {
+            deliverPendingReadingSearch()
+            applyPendingDeepLinkIfForeground()
+        }
+    }
+
+    private fun navigateNewIntentRoute(route: String) {
+        val controller = navController
+        if (controller == null) {
+            // Reachable: a restored-then-reordered Activity can receive LaunchActivityItem and
+            // NewIntentItem in one client transaction, i.e. before setContent's first composition
+            // commits (onCreate has already captured its startRoute by then). Stash and let the
+            // composition consume it — see the LaunchedEffect next to the publishing
+            // DisposableEffect in onCreate.
+            pendingNewIntentRoute = route
+            return
+        }
+        navigateToRoute(controller, route)
+    }
+
+    /**
+     * A route delivered by [onNewIntent] that arrived before there was a graph to navigate; the
+     * composition consumes it. Null whenever nothing is pending.
+     */
+    private var pendingNewIntentRoute: String? = null
+    private var pendingReadingSearchRoute: String? = null
+    private var deliveringReadingSearch: Any? = null
+    private var deliveringReadingSearchRoute: String? = null
+    private var deliveringReadingSearchHost: ComposeReadingViewHost? = null
+    private var deliveringReadingSearchArrival = 0L
+    private var readingResumeReady = false
+
+    internal fun requestReadingSearch(request: net.bible.sharedcore.search.ReadingSearchRequest): Boolean {
+        if (!::appHosts.isInitialized) return false
+        applyNewIntent(intentFor(this, NavRoutes.readingSearch(request)))
+        return true
+    }
+
+    private fun deliverPendingReadingSearch() {
+        if (paused || !readingResumeReady || !ReadingHostPresence.isForeground(this) || navController?.currentDestination?.route != NavRoutes.READING) return
+        val route = pendingReadingSearchRoute ?: return
+        val host = composeReadingViewHost ?: return
+        if (deliveringReadingSearchRoute == route && deliveringReadingSearchHost === host &&
+            deliveringReadingSearchArrival == intentArrival) return
+        val delivery = Any()
+        val arrival = intentArrival
+        deliveringReadingSearch = delivery
+        deliveringReadingSearchRoute = route
+        deliveringReadingSearchHost = host
+        deliveringReadingSearchArrival = intentArrival
+        // Keep the saved-state route until the host has accepted it, not merely started IO validation.
+        host.openSearchRequest(NavRoutes.readReadingSearch(route)) {
+            if (deliveringReadingSearch === delivery && pendingReadingSearchRoute == route && intentArrival == arrival) {
+                pendingReadingSearchRoute = null
+                deliveringReadingSearch = null
+                deliveringReadingSearchRoute = null
+                deliveringReadingSearchHost = null
+                intent?.removeExtra(EXTRA_ROUTE)
+            }
+        }
+    }
+
+    /**
+     * `launchSingleTop`: re-delivering a route whose destination is already on top must not stack a
+     * duplicate entry. Anything already below stays put, so Back still returns where the user was —
+     * the same thing a reordered-to-front Activity would have done.
+     *
+     * Catches `IllegalArgumentException` — and ONLY that — because it is what
+     * `NavController.navigate` throws for a route no destination matches. Not externally reachable
+     * (this Activity has no intent-filter and is not exported), but turning a main-thread crash
+     * into the same silent no-op the two `?: return`s above already establish costs one line. A
+     * broader catch would also swallow the `IllegalStateException` a controller with no graph set
+     * throws, i.e. degrade a wiring bug into a logged no-op; that one must still crash.
+     */
+    private fun navigateToRoute(controller: NavHostController, route: String) {
+        recordHistoryOnLeavingReading(route)
+        try {
+            controller.navigate(route) {
+                launchSingleTop = true
+                if (controller.currentDestination?.route == NavRoutes.READING_SEARCH_PATTERN) {
+                    popUpTo(NavRoutes.READING_SEARCH_PATTERN) { inclusive = true }
+                }
+            }
+        } catch (e: IllegalArgumentException) {
+            Log.w(TAG_NAV_HOST, "Ignoring an unroutable EXTRA_ROUTE: $route", e)
+        }
+    }
+
+    // ————————————————————————————————————————————————————————————————————————————————————————
+    // The two per-destination `ActivityBase` callback families (design §4.1, nav-graph slice 7
+    // Task 6). A key event and a screen-on broadcast arrive HERE, at the one host Activity, and the
+    // screen that wants them is a destination — so the reading destination publishes its handlers
+    // in [ReadingViewHostCallbacks] while it is composed and this host consults them. See that
+    // object's kdoc for why the seam exists at all; the LOGIC below is the classic
+    // `MainBibleActivity` code, ported, because every line of it is Android or `:app`.
+    //
+    // `MainBibleActivity` keeps its own copies of all of this until Task 13 deletes the Activity:
+    // it is still the launcher, so deleting them here would take volume-key scrolling and the
+    // screen-on refresh away from the live app for the rest of the batch. That is the phase's
+    // standing "nothing is deleted before Task 13" rule, not an oversight.
+    // ————————————————————————————————————————————————————————————————————————————————————————
+
+    /**
+     * OFF exactly while a reading view is on screen, ON otherwise — the inversion of classic
+     * `MainBibleActivity.enableGenericVolumeScroll = false` (`:372`). The reading view opts OUT of
+     * `ActivityBase`'s generic `VolumeButtonScroll.findScrollableView(android.R.id.content)` and
+     * scrolls its own `BibleView` instead; every other classic Activity took the base default, and
+     * so does every other destination of this host. Derived from the published handlers rather than
+     * tracked separately, so the flag and the handler cannot disagree about which screen is up.
+     */
+    override val enableGenericVolumeScroll: Boolean
+        get() = ReadingViewHostCallbacks.current == null
+
+    /**
+     * F55: classic `MainBibleActivity.onBackPressed`'s six branches, as an enumerable list.
+     *
+     * The double-back exit warning is NOT a step -- it is what happens when no step consumed the
+     * press, and it needs `passThrough()` on its second invocation, which a step returning
+     * `Boolean` cannot express.
+     *
+     * `by lazy` for [readingCommands]' reason: these read collaborators that are themselves lazy.
+     */
+    internal val readingBackChain: List<BackStep> by lazy {
+        listOf(
+            // Classic :778. The Compose drawer is modal -- it must win.
+            BackStep("drawer", closesLayer = true) { readingCommands.composeCloseDrawerIfOpen() },
+            // Classic :797. Three stages: the results list after a result tap (F83), then the sheet, then search mode.
+            BackStep("search", closesLayer = true) { readingCommands.composeCloseSearchIfOpen() },
+            // Classic :798-801.
+            BackStep("fullscreen", closesLayer = true) {
+                if (!fullScreen) false else { toggleFullScreen(); true }
+            },
+            // Classic :806, `documentViewManager.documentView.backButtonPressed()` -- closes an open
+            // BibleView modal. Guarded on the reading view existing, because `documentView` CREATES a
+            // BibleView when absent (see the note at :1004-1013) and a back press must never do that.
+            BackStep("webViewModal", clearsExitWarning = true, closesLayer = true) {
+                composeReadingViewHost != null && documentViewManager.documentView.backButtonPressed()
+            },
+            // #4141: the links pane beside a maximised window closes once Back has walked what was opened in it since it
+            // was shown; #4118: a maximised Memorize window un-maximises (stepping its history would swap it back to the Bible).
+            BackStep("maximised", clearsExitWarning = true) { linkControl.backInMaximisedWindow() },
+            // Classic :806, `historyTraversal.goBack()` -- see goBackInReadingHistory.
+            BackStep("history", clearsExitWarning = true) { goBackInReadingHistory() },
+        )
+    }
+
+    /**
+     * The reading history's replay gate, driven by the SAME predicate as its record gate.
+     *
+     * `HistoryTraversal.goBack()` cannot be used: it short-circuits on `isIntegrateWithHistoryManager`
+     * (`HistoryTraversal.kt:40`), which this host sets only while a Search or ReadingPlan destination
+     * is composed ([setHistoryRoute]) -- i.e. never on the reading destination, which is the one screen
+     * where back must consult history. Overriding `integrateWithHistoryManager` instead is wrong for
+     * the reason [setHistoryRoute]'s kdoc gives: it is host-global and would make every destination
+     * record `IntentHistoryItem`s.
+     *
+     * `ReadingViewVisibility.isVisible` is what `HistoryManager.createHistoryItem` (`:157`) uses to
+     * decide whether to RECORD, so using it here makes the two gates one predicate. That agreement is
+     * the invariant F55 broke: the device recorded 13 items and replayed none.
+     */
+    private fun goBackInReadingHistory(): Boolean {
+        if (!ReadingViewVisibility.isVisible) return false
+        val manager = historyTraversal.historyManager
+        return manager.goBack()
+    }
+
+    /** Whether the graph is currently showing the reading destination. */
+    private fun readingDestinationIsCurrent(): Boolean =
+        navController?.currentDestination?.route?.substringBefore('?') == NavRoutes.READING
+
+    /**
+     * Slice 8 finding M3 (spec §5.1 item 1): record "where the user left the reading view from".
+     *
+     * Classic `MainBibleActivity` had `integrateWithHistoryManager = true`, so `ActivityBase`'s launch
+     * overrides made a direct `HistoryManager.recordIfCreated` call before every launch. This host's flag is false and must stay so
+     * (it is host-global; see [setHistoryRoute]'s kdoc), so the record is made at this host's own two
+     * chokepoints -- [startActivityForResult] (every `startActivity*` funnels into it) and
+     * [navigateToRoute] -- and ONLY while the reading destination is current. Never a destination
+     * listener: `openScriptureReference` (its kdoc) relies on an in-graph `navigate` not recording.
+     *
+     * A direct call rather than a bus post, so the item is built while `ReadingViewVisibility.isVisible`
+     * is still true. A duplicate (the self-launch path passes both chokepoints) is dropped by
+     * `HistoryManager.add`'s `item != stack.peek()` check.
+     */
+    private fun recordHistoryOnLeavingReading(targetRoute: String?) {
+        if (!readingDestinationIsCurrent()) return
+        if (targetRoute?.substringBefore('?') == NavRoutes.READING) return
+        historyTraversal.historyManager.addHistoryItem(null)
+    }
+
+    private var lastBackPressed: Long? = null
+
+    /**
+     * Issue #4073, system back: the graph's BACK, kept in step with the back stack synchronously.
+     *
+     * The Compose back handlers (the destination's own, the NavHost's pop) are enabled in composition, i.e. a frame
+     * after the back stack changed. A press inside that frame used to find the wrong callback or none: after a pop to
+     * `reading` the reading arm's `PassThroughBackHandler` is back only when the arm composes again and the NavHost's
+     * handler is already off (one entry left), so two quick presses from Settings closed the app; right after opening a
+     * screen the NavHost's pop is not enabled yet.
+     *
+     * This callback is added before `setContent`, so every Compose handler outranks it, and [syncHostBack] sets it from
+     * the `OnDestinationChangedListener`, which the controller calls synchronously on every navigate and pop. It acts
+     * only when no Compose handler took the press: on `reading` it runs the reading back chain ([readingBack]), on any
+     * other destination with an entry below it pops. With predictive back the callback enabled at gesture start keeps
+     * the gesture, and this one is correct from the moment the destination changed, so no window swallows a gesture.
+     */
+    private val hostBack = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() {
+            val controller = navController
+            when {
+                controller == null -> passThroughHostBack()
+                readingDestinationIsCurrent() -> {
+                    Log.i(TAG_BACK, "BACK on reading reached the host callback (reading arm not composed yet)")
+                    readingBack(::passThroughHostBack)
+                }
+                controller.previousBackStackEntry != null -> {
+                    Log.i(TAG_BACK, "BACK popped by the host callback (graph not recomposed yet)")
+                    controller.popBackStack()
+                }
+                else -> passThroughHostBack()
+            }
+        }
+    }
+
+    /** [hostBack]'s state for [controller]'s current destination; see its kdoc. */
+    private fun syncHostBack(controller: NavController?) {
+        hostBack.isEnabled = controller != null && (
+            controller.currentDestination?.route?.substringBefore('?') == NavRoutes.READING ||
+                controller.previousBackStackEntry != null
+            )
+    }
+
+    /**
+     * Hands a press on from [hostBack], as `PassThroughBackHandler`'s pass-through does: to the pop when an entry is
+     * below (the NavHost's own handler may still be off for a stack that just grew), else to the platform fallback.
+     */
+    private fun passThroughHostBack() {
+        val controller = navController
+        if (controller?.previousBackStackEntry != null) {
+            controller.popBackStack()
+            return
+        }
+        hostBack.isEnabled = false
+        try {
+            onBackPressedDispatcher.onBackPressed()
+        } finally {
+            syncHostBack(navController)
+        }
+    }
+
+    /**
+     * The reading destination's `PassThroughBackHandler` ([ReadingNavDeps.onBack]). Its pass-through skips [hostBack],
+     * which would otherwise run the same chain a second time for one press. While another destination is already
+     * current (a press in the frame after leaving `reading`, before its arm stopped), the press is not the reading
+     * view's: it goes on to the NavHost's pop or to [hostBack], which pops.
+     */
+    private fun readingArmBack(passThrough: () -> Unit) {
+        if (!readingDestinationIsCurrent()) {
+            passThrough()
+            return
+        }
+        readingBack {
+            hostBack.isEnabled = false
+            try {
+                passThrough()
+            } finally {
+                syncHostBack(navController)
+            }
+        }
+    }
+
+    /**
+     * F55 chain, the reading destination's BACK (spec 2026-10-08 API 36 §3.1). Reached through the reading
+     * destination's `PassThroughBackHandler` ([readingArmBack]) or, before that arm has composed, through [hostBack];
+     * never through `onBackPressed()`, which the platform no longer calls with predictive back on. `passThrough` hands an unconsumed press on, as `super.onBackPressed()` did.
+     */
+    internal fun readingBack(passThrough: () -> Unit) {
+        for (step in readingBackChain) {
+            if (escapeBackInProgress && !step.closesLayer) continue
+            if (step.run()) {
+                Log.i(TAG_BACK, "BACK consumed by ${step.name}")
+                if (step.clearsExitWarning) lastBackPressed = null
+                return
+            }
+        }
+        // Esc (#4196) closes layers only; the exit warning and the exit stay Back's.
+        if (escapeBackInProgress) return
+        val last = lastBackPressed
+        val now = System.currentTimeMillis()
+        if (last == null || last < now - BACK_EXIT_WINDOW_MS) {
+            lastBackPressed = now
+            Toast.makeText(this, getString(R.string.one_more_back_press), Toast.LENGTH_SHORT).show()
+            return
+        }
+        lastBackPressed = null
+        passThrough()
+    }
+
+    /**
+     * Slice 8 B1 (Review Focus #3): a history step asked for while the graph is on `reading` replays
+     * the reading history directly, as classic `MainBibleActivity` (`integrateWithHistoryManager =
+     * true`) did through [HistoryTraversal.goBack]. This host's flag is host-global and off on
+     * `reading` (see [setHistoryRoute]), so `super` would always decline there. The three callers are
+     * the chooser cancel arms: [applyPendingActivityResult]'s, [answerAbandonedReadingRequests]'s and
+     * `CurrentGeneralBookPage.awaitChosenKey`'s.
+     *
+     * Deliberately NOT gated on `ReadingViewVisibility.isVisible`, unlike [goBackInReadingHistory]:
+     * the abandonment answer runs before `reading` has recomposed, while the flag is still false.
+     * `HistoryManager.goBack()` then also calls [leaveCurrentScreen], which leaves nothing on
+     * `reading`. Off `reading`, `super` keeps its behaviour (Search/ReadingPlan history routes).
+     */
+    override fun goBackInHistory(): Boolean {
+        if (!readingDestinationIsCurrent()) return super.goBackInHistory()
+        val manager = historyTraversal.historyManager
+        return manager.goBack()
+    }
+
+    /**
+     * Slice 8 finding M4: a history step taken from a non-reading destination pops that destination
+     * rather than finishing this host. At the start destination there is nothing below to return to,
+     * so leaving the screen IS leaving the host.
+     */
+    override fun leaveCurrentScreen() {
+        val controller = navController
+        // Slice 8 B1: on `reading` there is no other screen to leave. `HistoryManager.goBack()` gets
+        // here with the reading view current whenever it runs before that destination has recomposed
+        // (`ReadingViewVisibility.isVisible` still false) -- the abandoned-chooser cancel arm of
+        // [answerAbandonedReadingRequests] and `CurrentGeneralBookPage.awaitChosenKey`. Popping there
+        // would drop the reading view, and at the start destination finish() would close the app.
+        if (readingDestinationIsCurrent()) return
+        if (controller != null && controller.previousBackStackEntry != null) {
+            controller.popBackStack()
+        } else {
+            finish()
+        }
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        // E4a RV-8: the focused BibleView (WebView) consumes SEARCH's key-up before it can bubble up to
+        // `onKeyUp`, so the key only worked on a fresh start. Answer it here, ahead of the view tree.
+        if (event.keyCode == KeyEvent.KEYCODE_SEARCH && event.action == KeyEvent.ACTION_UP && !event.isCanceled && onKeyUp(event.keyCode, event)) {
+            return true
+        }
+        return super.dispatchKeyEvent(event)
+    }
+
+    /**
+     * The device SEARCH key -- classic `MainBibleActivity.onKeyUp`, F6 Task 8b entry point 6, missed by
+     * the port and found when slice 8 F2 rehosted `ReadingSearchEntryPointsTest`: retarget into the
+     * reading view's own search when a Compose reading view is mounted, else the classic search
+     * Intent. Only on the reading destination, as classic answered it only by being the reading
+     * Activity; every other destination reaches `super` unchanged.
+     */
+    override fun onKeyUp(keyCode: Int, event: KeyEvent): Boolean {
+        if (isPlainEscape(event)) {
+            if (event.isTracking && !event.isCanceled) escapeBack()
+            return true
+        }
+        if (keyCode == KeyEvent.KEYCODE_SEARCH && !event.isCanceled && readingDestinationIsCurrent() &&
+            windowControl.activeWindowPageManager.currentPage.isSearchable
+        ) {
+            if (!readingCommands.composeSearchIfHosted()) {
+                searchIntent(windowControl.activeWindowPageManager.currentPage.currentDocument, this)?.let { intent ->
+                    startActivityForResult(intent, ActivityBase.STD_REQUEST_CODE)
+                }
+            }
+            return true
+        }
+        if (volumeKeyPagesComposeList(keyCode)) return true
+        return super.onKeyUp(keyCode, event)
+    }
+
+    override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
+        if (isPlainEscape(event)) {
+            event.startTracking()
+            return true
+        }
+        // Fix batch 5 F105: every non-reading destination's Compose list, under ActivityBase's gates.
+        if (volumeKeyPagesComposeList(keyCode)) {
+            lifecycleScope.launch { volumeScrollRegistry.scrollPage(keyCode == KeyEvent.KEYCODE_VOLUME_DOWN) }
+            return true
+        }
+        val handlers = ReadingViewHostCallbacks.current
+        if (handlers != null) {
+            val key = readingViewKeyFor(keyCode)
+            // A `false` from the destination means "not mine" — classic's gates (volume_keys_scroll
+            // off, speaking, music playing) reached `super.onKeyDown` the same way, which with
+            // `enableGenericVolumeScroll` false above is AppCompat's own handling.
+            if (key != null && handlers.onKey(key)) return true
+        }
+        return super.onKeyDown(keyCode, event)
+    }
+
+    /**
+     * Issue #4196: a hardware Esc that no view consumed is Back, as on desktop and iOS. Android 16's `Generic.kcm` maps
+     * ESCAPE to nothing (earlier releases sent a fallback BACK for an unhandled Esc; system Back is now Meta+Esc), so the
+     * host answers it itself. Only the unconsumed key gets here: a note editor or a Compose field that uses Esc keeps it,
+     * and answering the key-down also stops an older release from sending its fallback BACK as a second press. Alt+Esc
+     * and Ctrl+Esc stay the platform's HOME/MENU fallbacks.
+     */
+    private fun isPlainEscape(event: KeyEvent): Boolean =
+        event.keyCode == KeyEvent.KEYCODE_ESCAPE && event.hasNoModifiers()
+
+    /** True while [escapeBack] dispatches: such a press closes what is open but never exits or warns about exiting. */
+    private var escapeBackInProgress = false
+
+    /**
+     * The lowest back callback (registered before [hostBack]), enabled only while [escapeBack] dispatches. Esc must
+     * never fall through to the platform's default, which finishes the Activity: whatever pass-through reaches the end
+     * of the chain (the host's [passThroughHostBack], or a Compose `PassThroughBackHandler` that disabled itself and
+     * re-dispatched, e.g. on a non-reading start destination with nothing below it) ends here instead.
+     */
+    private val escapeSink = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() {
+            Log.i(TAG_BACK, "Esc: nothing to close")
+        }
+    }
+
+    /**
+     * Runs Esc through the same back dispatcher as Back (sheets, dialogs, the drawer, find mode, a pop to the previous
+     * screen), except that it never leaves the app or the page: on reading it runs only the steps that close a layer
+     * ([BackStep.closesLayer], no history step, no exit warning; [readingBack]), and a press that would fall through to
+     * the platform's finish ends in [escapeSink].
+     */
+    override fun escapeBack() {
+        escapeBackInProgress = true
+        escapeSink.isEnabled = true
+        try {
+            onBackPressedDispatcher.onBackPressed()
+        } finally {
+            escapeSink.isEnabled = false
+            escapeBackInProgress = false
+        }
+    }
+
+    /**
+     * Whether a volume key belongs to the registered Compose list: not on the reading destination
+     * (which owns the keys), pref on (default on), no music playing -- `ActivityBase.onKeyDown`'s gates --
+     * and something registered. [onKeyUp] asks the same question so a consumed down never leaks its up.
+     */
+    private fun volumeKeyPagesComposeList(keyCode: Int): Boolean =
+        (keyCode == KeyEvent.KEYCODE_VOLUME_DOWN || keyCode == KeyEvent.KEYCODE_VOLUME_UP) &&
+            !readingDestinationIsCurrent() &&
+            CommonUtils.settings.getBoolean("volume_keys_scroll", true) &&
+            (getSystemService(Context.AUDIO_SERVICE) as AudioManager?)?.isMusicActive != true &&
+            volumeScrollRegistry.hasTarget
+
+    /**
+     * Which of the reading view's keys this event is, or `null` for "not the reading view's". BACK is not
+     * one of them: with predictive back on the platform never dispatches it here (spec 2026-10-08 API 36,
+     * decisions 1 and 5), so every back, an external keyboard's included, runs the back dispatcher.
+     */
+    private fun readingViewKeyFor(keyCode: Int): ReadingViewKey? = when (keyCode) {
+        KeyEvent.KEYCODE_VOLUME_UP -> ReadingViewKey.VolumeUp
+        KeyEvent.KEYCODE_VOLUME_DOWN -> ReadingViewKey.VolumeDown
+        else -> null
+    }
+
+    /**
+     * Slice 8 §4's predicate as this host's gates read it. A seam because
+     * a Robolectric test environment always has an unlocked Bible installed, so "none usable" cannot be
+     * staged any other way.
+     */
+    @VisibleForTesting
+    internal var usableBibleGate: () -> Boolean = { hasUsableBible() }
+
+    /**
+     * Classic `MainBibleActivity.onKeyDown`'s body (`:2934-2958`), as the reading destination's
+     * handler. The gates are classic's, in classic's order, and the scroll goes to the ACTIVE
+     * window's `BibleView` — `windowControl.activeWindow.bibleView`, which is the same object
+     * classic reached and is null only before that window has ever been built.
+     */
+    private fun readingViewKeyPressed(key: ReadingViewKey): Boolean = when (key) {
+        ReadingViewKey.VolumeUp, ReadingViewKey.VolumeDown ->
+            if (readingViewOwnsVolumeKeys()) {
+                windowControl.activeWindow.androidBibleView?.let { readingViewScrollFor(key)(it) } ?: false
+            } else {
+                false
+            }
+    }
+
+    /**
+     * Classic's three volume-key gates, in classic's order: not speaking, no music playing, and the
+     * `volume_keys_scroll` preference on. Separated from [readingViewKeyPressed] so it can be tested
+     * — the call it guards needs a live `BibleView`, which a unit test has no way to produce (see
+     * [readingViewScrollFor]), so inlined here the gates would have no coverage at all.
+     */
+    private fun readingViewOwnsVolumeKeys(): Boolean {
+        val audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager?
+        val volumeKeysScroll = CommonUtils.settings.getBoolean("volume_keys_scroll", true)
+        return !speakControl.isSpeaking && audioManager?.isMusicActive != true && volumeKeysScroll
+    }
+
+    /**
+     * Which `BibleView` scroll a claimed volume key means — a method REFERENCE rather than a call,
+     * so that the mapping is assertable without a `BibleView` existing.
+     *
+     * `windowControl.activeWindow.bibleView` is null in every unit test (nothing builds a WebView)
+     * and `BibleView` is a final class this repo's Mockito cannot stub, so a plain
+     * `bibleView?.volumeDownPressed()` inside [readingViewKeyPressed] is a branch NO test in this
+     * repo can execute — which makes transposing the two calls a mutation the whole suite survives.
+     * Up/down transposition is precisely the defect a hand-port of this method is most likely to
+     * have, so the mapping is lifted out where
+     * `ReadingDestinationInGraphTest.theVolumeKeysMapToTheMatchingBibleViewScroll` can read its
+     * `name`.
+     */
+    private fun readingViewScrollFor(key: ReadingViewKey): KFunction1<BibleView, Boolean> =
+        if (key == ReadingViewKey.VolumeDown) BibleView::volumeDownPressed else BibleView::volumeUpPressed
+
+    /**
+     * Classic `MainBibleActivity.onScreenTurnedOn` (`:2693`), including its night-mode refresh.
+     *
+     * Classic forwarded to `documentViewManager.documentView`, which is
+     * `bibleViewFactory.getOrCreateBibleView(windowControl.activeWindow)` — the active window's
+     * `BibleView`, CREATED if it does not exist. This asks the window for the one it already has:
+     * building a WebView in order to tell it the screen came on would be work for nothing, and the
+     * factory itself lives on `MainBibleActivity`.
+     */
+    private fun readingViewScreenTurnedOn() {
+        ScreenSettings.refreshNightMode()
+        refreshIfNightModeChange()
+        windowControl.activeWindow.androidBibleView?.onScreenTurnedOn()
+    }
+
+    /**
+     * Classic `MainBibleActivity.refreshIfNightModeChange`, verbatim including its comments. Lifted
+     * out of [readingViewScreenTurnedOn] (which used to inline these two calls) because R4's
+     * `ScreenSettings.nightModeChanges` subscription needs exactly the same body — classic's two call sites, both
+     * present again here.
+     */
+    private fun refreshIfNightModeChange(): Boolean {
+        // colour may need to change which affects View colour and html
+        // first refresh the night mode setting using light meter if appropriate
+        ScreenSettings.checkMonitoring()
+        applyTheme()
+        return true
+    }
+
+    /** Classic `MainBibleActivity.onScreenTurnedOff` (`:2688`). */
+    private fun readingViewScreenTurnedOff() {
+        windowControl.activeWindow.androidBibleView?.onScreenTurnedOff()
+    }
+
+    // ——— The reading view's window chrome (reading-host re-typing R4) ———————————————————————————
+    // This host had NONE of it: no fullscreen bit, no system-bar calls, no nightModeChanges subscription
+    // subscription. Classic's `hideSystemUI`/`showSystemUI` were ported from `MainBibleActivity`; since
+    // fix batch 2 (§2.4) the visibility half of both is [refreshSystemBars] (one decision in
+    // `decideSystemBars`, one writer in `SystemBarController`), and [showSystemUI] keeps only the
+    // nav-bar colour work in [applyReadingNavBarColors]. The one adaptation from classic is
+    // `windowRepository` -> `windowControl.windowRepository` (twice, in [applyReadingNavBarColors]):
+    // until slice 7 Task 12 makes this host the launcher, the repository it reads is the one
+    // `MainBibleActivity` created -- which is the object classic read too.
+    //
+    // R6d fix round 1: the old wording here said this host "has no `windowRepository` field", which
+    // stopped being true at R6d -- [hostWindowRepository] below is its own, from
+    // [readingAppBootstrap]. It was deliberately NOT substituted into the ported chrome while
+    // `ReadingChromePortDriftTest` compared this region with classic's (that guard pinned the
+    // substitution at exactly two occurrences); slice 8 F3 deleted the guard with classic, so this
+    // is now the one copy -- wired, not behaviour-pinned (`ReadingHostChromeTest` only checks that
+    // its calls do not throw).
+    //
+    // R8 settled the rest of this host's `windowControl.windowRepository` reads, and the verdict is
+    // NOT "substitute them all". Only [restorePaneFocus] was re-pointed, because only it is a
+    // READING-VIEW contract member -- `ComposeReadingViewHost` calls it at runtime, on THIS host,
+    // about THIS host's active window. The remaining eight (the two in [showSystemUI] aside) all sit
+    // in NON-reading destinations of this same nav host -- the ManageLabels payload/result pairs,
+    // `buildLabelEditPayload`'s workspace id, and TextDisplaySettings' `activeWorkspaceId` and
+    // hide-labels pair -- and those screens are launched from EITHER reading host, most often from
+    // `MainBibleActivity`, to edit the workspace the app as a whole is showing. That is what
+    // `windowControl.windowRepository` MEANS, and it is what classic's own settings Activities
+    // read. Re-pointing them at [hostWindowRepository] would make every one of them throw when the
+    // host was started on their own route, which is the only way they are reached today (it
+    // bootstraps no repository off the reading route) -- a regression, not a fix.
+    // See R8's report for the per-site verdicts.
+
+    /** Whether [bootstrapIfNeeded] has already run for this Activity instance. */
+    private var readingAppBootstrapped = false
+
+    /**
+     * Classic `MainBibleActivity.onCreate`'s app-startup steps, IN ITS ORDER (reading-host re-typing
+     * R7): `setActivityVisible(true)` -> `prepareData` -> the `WindowRepository` ->
+     * `setSoftKeyboardMode` -> the first-run notices -> the `openLink` deep link -> the network
+     * callback. The only steps missing are the ones belonging to the classic view hierarchy (the
+     * `binding` inflation, `setupUi`, the toolbar), which this host does not have.
+     *
+     * **`ReadingHostPresence.setForeground(this)` + `ReadingViewVisibility.setActivityVisible(this,
+     * true)` FIRST, and that is the whole point of the ordering (R7 fix round 1, review Important 1;
+     * the presence half is R7b).** Neither can be deferred to the reading
+     * destination's `DisposableEffect`: an effect inside the graph necessarily runs AFTER
+     * `setContent`, i.e. after [ReadingAppBootstrap.openDeepLink] below has already run
+     * `windowControl.showLink` -> `setKey(addHistoryItem = true)` -> a SYNCHRONOUS
+     * direct `HistoryManager.recordIfCreated` call. With the flag false at that moment `createHistoryItem` does
+     * not merely drop the item: it falls through to the `currentActivity is AndBibleActivity` arm --
+     * this class is one -- and records a WRONG `IntentHistoryItem` carrying the deep-link intent,
+     * whose `revertTo()` re-starts it. Classic's 14-line comment in `MainBibleActivity.onCreate`
+     * states the same thing; this is that comment's prefix, not a copy of its lifecycle bookkeeping.
+     *
+     * That `setActivityVisible(this, true)` is the BOOTSTRAP BRIDGE, and it is retired again -- by
+     * the destination's own `enter(host)` when the graph composes, or by [onPause], whichever comes
+     * first. See [ReadingViewVisibility]'s kdoc: an un-retired bridge would report a reading view on
+     * screen for every other destination this host shows.
+     *
+     * **Reached from all THREE reading entry points, and idempotent (review Important 3; slice 8 E2).**
+     * [onCreate] calls it when the START route is reading; [welcomeAfterFlow] (slice 8 gate (b)) calls it
+     * when a WELCOME-started host becomes a reading host in-graph; [onNewIntent] calls it when a later
+     * `EXTRA_ROUTE` navigates the live graph onto reading, which can happen on a host that started
+     * on `download` or a settings route and therefore has no repository at all -- the composition
+     * would then read `WindowControl`'s uninitialised lazy fallback, which is this task's
+     * silent-empty-workspace symptom. The boolean is what makes the second call free:
+     * `registerNetworkCallback` in particular registers ONE callback object per bootstrap and
+     * [onDestroy] removes exactly that one (T8a item 4 gave it an unregister; it had none before),
+     * so a second run would register the same object twice against a single removal, and
+     * `showFirstRunNotices` would re-enter its own process-wide gate.
+     *
+     * Deep-link dispatch is separate from this one-shot setup: StartupActivity reuses this host on a
+     * warm start. A WELCOME-started host retains its link until gate (b) bootstraps reading.
+     *
+     * From [onCreate] it runs BEFORE `setContent`, exactly as classic runs it before the reading
+     * view is built: the composition reads `windowControl.windowRepository`.
+     */
+    private var bootstrapUiOwed = false
+
+    private fun applyBootstrapUiIfForeground() {
+        if (!bootstrapUiOwed || paused || !ReadingHostPresence.isForeground(this)) return
+        bootstrapUiOwed = false
+        lifecycleScope.launch(Dispatchers.Main) { readingAppBootstrap.showFirstRunNotices() }
+        applyPendingDeepLinkIfForeground()
+    }
+
+    private fun applyPendingDeepLinkIfForeground() {
+        if (!readingAppBootstrapped || paused || !ReadingHostPresence.isForeground(this)) return
+        if (intent.hasExtra("openLink")) {
+            val link = intent.getStringExtra("openLink")
+            intent.removeExtra("openLink")
+            if (link != null) readingAppBootstrap.openDeepLink(Uri.parse(link))
+        }
+    }
+
+    private fun bootstrapIfNeeded(beforeNotices: () -> Unit = {}) {
+        if (readingAppBootstrapped) {
+            beforeNotices()
+            return
+        }
+        readingAppBootstrapped = true
+        if (!paused) {
+            ReadingHostPresence.setForeground(this)
+            ReadingViewVisibility.setActivityVisible(this, true)
+        }
+        readingAppBootstrap.prepareData()
+        val repository = readingAppBootstrap.createWindowRepository()
+        linkTransportVisibilityToInsets(deferred = true)
+        // Bootstrapped during a restore: the repository holds provisional state. If the restore already ended, its
+        // notification may have gone out before this host listened, so reload now (else the notification does it).
+        if (repository.staleAfterRestore && !DatabaseContainer.replacing) {
+            lifecycleScope.launch { readingCommands.applyRestoredDatabase() }
+        }
+        readingAppBootstrap.setSoftKeyboardMode()
+        beforeNotices()
+        bootstrapUiOwed = true
+        applyBootstrapUiIfForeground()
+        readingAppBootstrap.registerNetworkCallback()
+        // #4025: the open trigger. The app-wide FOREGROUND event fires before this host subscribes, so the host that owns
+        // the reading workspace reports it here. The driver is process-wide: a recreation finds it in the foreground
+        // already and adds no pass. A host bootstrapped while paused waits for the FOREGROUND event instead.
+        if (!paused) readingAppBootstrap.syncTriggers.onForeground()
+    }
+
+    /** [ReadingHostActivity.hostContext] -- this Activity, as the plain Context (spec §2.1). */
+    override val hostContext: Context get() = this
+
+    private val sharedActivityState = SharedActivityState.instance
+
+    /**
+     * [ReadingHostActivity.fullScreen]. Reads `SharedActivityState` DIRECTLY instead of mirroring it
+     * into a field of its own the way classic does: `MainBibleActivity.toggleFullScreen` has always
+     * written that process-wide bit, so while both Activities are alive a second copy could only
+     * disagree with the reading view's own `fullScreenChanged` subscribers.
+     */
+    override var fullScreen: Boolean
+        get() = sharedActivityState.isFullScreen
+        set(value) {
+            if(value != sharedActivityState.isFullScreen) {
+                toggleFullScreen()
+            }
+        }
+
+    /**
+     * [ReadingHostActivity.imeBottomPaddingPx] backing state (F59). Written from the inset listener
+     * below (SDK >= R only -- see [onCreate]) via [readingInsets]' `applyImeBottomPadding` callback.
+     */
+    private val imeBottomPaddingPxState = mutableIntStateOf(0)
+    override val imeBottomPaddingPx: State<Int> get() = imeBottomPaddingPxState
+
+    /**
+     * [ReadingHostActivity.appOwnsImeInsetFromSdk] (F59 fix round 1) -- this host is the one this
+     * batch measured (spec §3.1.1), so it answers `R` (30). [windowModeFor]/[applyWindowModeFor],
+     * `ReadingAppBootstrap.setSoftKeyboardMode` and the insets-listener gate all read this SAME
+     * member, so those sites cannot drift apart. See the interface member's kdoc.
+     */
+    override val appOwnsImeInsetFromSdk: Int = Build.VERSION_CODES.R
+
+    /**
+     * Classic `MainBibleActivity.toggleFullScreen`. Its `updateToolbar()` call is [applyIdleSystemUi]
+     * here: since the Compose toolbar took over, classic's `updateToolbar` IS the system-bar
+     * hide/show and nothing else (see its comment).
+     * `SharedActivityState.toggleFullScreen` emits `fullScreenChanged`; the subscribers
+     * are BibleView, BibleGestureListener and ComposeReadingViewHost.
+     */
+    private fun toggleFullScreen() {
+        sharedActivityState.toggleFullScreen()
+        applyIdleSystemUi()
+        if(sharedActivityState.isFullScreen) {
+            UserMessages.toast(R.string.exit_fullscreen)
+        }
+    }
+
+    /** [ReadingHostActivity.showSystemUiTransient] -- classic's `STATE_SETTLING`/`STATE_DRAGGING`. */
+    override fun showSystemUiTransient() { showSystemUI(false) }
+
+    /** [ReadingHostActivity.applyIdleSystemUi] -- classic's `STATE_IDLE` at slide offset 0, and the
+     *  same pair classic's `resetSystemUi`/`updateToolbar` apply. */
+    override fun applyIdleSystemUi() {
+        if (fullScreen) refreshSystemBars() else showSystemUI()
+    }
+
+    /**
+     * [ReadingHostActivity.restorePaneFocus] -- classic's `onDrawerClosed` focus hand-back, gate
+     * included (reading-host re-typing R8).
+     *
+     * **Both halves were debts R4 recorded and R8 discharges, because R8 is what makes this member
+     * REACHABLE**: the reading view's Compose drawer -- whose `onDrawerClosed` is this function's
+     * only caller -- is composed by this host's own `content` slot now.
+     *
+     *  - The GATE is classic's, through the same `:sharedCore` predicate and the same flag:
+     *    `readingCommands.composeSearchModeActive` is `ComposeReadingViewHost`'s search-mode state,
+     *    which R6c2 re-typed onto [ReadingCommands] and this host has owned since R6d. Without it a
+     *    drawer close steals focus from an open search field.
+     *  - The REPOSITORY is [hostWindowRepository], this host's own, never
+     *    `windowControl.windowRepository` -- which is whichever reading host most recently RESUMED
+     *    and would hand the focus to the OTHER host's active window's `BibleView` (R6c1's identity
+     *    finding; classic reads its own field at `MainBibleActivity.kt:966`). Off the reading route
+     *    this host has no repository and this throws, which is the honest answer
+     *    [hostWindowRepository]'s kdoc argues for -- nothing can reach here on another route,
+     *    because nothing composes a reading view there.
+     */
+    override fun restorePaneFocus() {
+        if (!shouldRestorePaneFocusOnDrawerClose(searchBarOpen = readingCommands.composeSearchModeActive)) return
+        hostWindowRepository.activeWindow.bibleView?.requestFocus()
+    }
+
+    /**
+     * [ReadingHostActivity.toggleDrawer] -- classic's `MainBibleActivity.toggleDrawer` (`:928`),
+     * verbatim: the SAME one-line delegation to the SAME collaborator.
+     *
+     * **It was a documented no-op until R8, and R8 is why it must stop being one.** The ☰ button
+     * that calls it lives in the reading destination's content slot, which this host can now build
+     * -- so the drawer it toggles is the READING VIEW's own `ModalNavigationDrawer`, which exists
+     * here exactly as it does under `MainBibleActivity` and is reached through the same
+     * `ReadingCommands.composeToggleDrawer` seam. Leaving the no-op in place would have been a
+     * ☰ button that silently does nothing on the host this batch is building (addendum Ruling D:
+     * a silent no-op where the host DOES have the thing is worse than a crash).
+     *
+     * `composeToggleDrawer`'s native-`DrawerLayout` fallback is never taken here: it fires only
+     * when no reading view is installed, and this host's [ReadingCommandsHostCallbacks
+     * .toggleNativeDrawer] is the documented no-op for a host with no `DrawerLayout` at all.
+     *
+     * Slice 7 Task 11's business is the HOST's own chrome drawer, if it grows one -- not this.
+     */
+    override fun toggleDrawer() = readingCommands.composeToggleDrawer()
+
+    // ————————————————————————————————————————————————————————————————————————————————————————————
+    // Reading-host re-typing R6d: the five members the interface gained so `ComposeReadingViewHost`
+    // could be re-typed off `MainBibleActivity`. See `ReadingHostActivity`'s kdoc for the table of
+    // what each covers; each answer below says why it is honest for THIS host rather than a
+    // placeholder, because a member a host can only answer with a lie is a member that should have
+    // been reported blocked instead (addendum Ruling D's principle, applied to the interface).
+
+    /** [ReadingHostActivity.hostActivity] -- `this`. This host really IS an `ActivityBase`, so
+     *  nothing is cast and nothing can fail. */
+    override val hostActivity: ActivityBase get() = this
+
+    /**
+     * [ReadingHostActivity.hostWindowRepository] -- THIS host's own repository, the one
+     * [readingAppBootstrap] created for it, never `windowControl.windowRepository` (whichever host
+     * resumed last). `lateinit` inside the bootstrap and only initialised on the READING start
+     * route, which is exactly right: nothing composes the reading destination on any other route,
+     * so nothing reads this on any other route. Same shape as classic's, which is also a view onto
+     * its own bootstrap's field.
+     */
+    override val hostWindowRepository: WindowRepository get() = readingAppBootstrap.windowRepository
+
+    /**
+     * [ReadingHostActivity.readingCommands] -- this host's own command surface.
+     *
+     * **BUILT ON EVERY ROUTE, from [onCreate], and the `by lazy` no longer defers anything.** R6d
+     * made it lazy to keep the ~45 non-reading routes of this nav host from constructing a command
+     * surface they never use. R8 had to give that up: the constructor calls
+     * `registerForActivityResult` (`ReadingCommands.kt:263`), and `ActivityResultRegistry.register`
+     * THROWS once its owner is STARTED -- so a surface first touched from inside the composition
+     * (attach time, i.e. RESUMED) is a hard crash, and `onCreate` is the last legal instant.
+     * [onCreate] therefore forces this property, unconditionally; the argument for unconditional,
+     * and the measurement of what it actually costs, are at that call site. **Do not delete that
+     * line on the strength of this kdoc: nothing here and no source scan can see the crash it
+     * prevents** -- only a test that composes the reading destination can, which is
+     * `ReadingDestinationInGraphTest.theHostComposesTheRealReadingViewOnTheReadingRoute`.
+     *
+     * What the `by lazy` still buys is the OTHER guarantee: ONE surface per host. A
+     * `get() = ReadingCommands(...)` would satisfy the interface and hand out a second
+     * `BibleViewFactory` on every read -- the defect `ReadingHostChromeTest` pins with `assertSame`.
+     * And, because every collaborator below is reached through a supplier read at CALL time, the
+     * construction order between them still does not matter.
+     */
+    override val readingCommands: ReadingCommands by lazy {
+        ReadingCommands(this, readingCommandsHostCallbacks())
+    }
+
+    /**
+     * What [readingCommands] needs from this host beyond the interface. Every entry is this host's
+     * own honest answer; the ones that are `{}` are documented on
+     * [ReadingCommandsHostCallbacks] as honest no-ops for a Compose host (classic toolbar chrome
+     * this host does not draw), and the ones Ruling D forbids answering with silence --
+     * [ReadingCommandsHostCallbacks.transportBarVisible], `.updateBottomBars` and
+     * `.onToolbarStateMayHaveChanged` -- are answered with the event post or the Compose refresh
+     * that is their real content, not with nothing.
+     */
+    private fun readingCommandsHostCallbacks() = ReadingCommandsHostCallbacks(
+        hostActivity = this,
+        composeReadingViewHost = { composeReadingViewHost },
+        windowRepository = { hostWindowRepository },
+        readingInsets = { readingInsets },
+        documentViewManager = { documentViewManager },
+        currentNightMode = { currentNightMode },
+        transportBarVisible = { transportBarVisible },
+        setTransportBarVisible = { transportBarVisible = it },
+        // Classic's `updateBottomBars()` posted `UpdateRestoreWindowButtons`, which nothing subscribed to;
+        // the restore rail reads `WindowStateService.layout`, refreshed by `WindowRepository`'s notifiers.
+        // `ReadingCommandsHostDelegationGuardTest` still pins the CALL in the workspace switch, so a host
+        // that later needs a bottom-bar refresh has the seam.
+        updateBottomBars = {},
+        // Classic's `updateTitle()` writes the toolbar row's two `TextView`s. This host draws its
+        // title from Compose state; there is genuinely nothing to push.
+        updateTitle = { },
+        // NOT a no-op: classic's `updateActions()` tail is the Compose toolbar/drawer refresh, and
+        // `showSearch`/`showSpeak` are locals of that function. This host supplies that half
+        // directly -- its own chrome needs no rebuilding, because it has none.
+        onToolbarStateMayHaveChanged = { onToolbarStateMayHaveChanged() },
+        // T8d: this host's OWN bootstrap, the one that holds its window repository.
+        requestSdcardPermission = { readingAppBootstrap.requestSdcardPermission() },
+        // Classic toolbar chrome this host does not draw.
+        updateStrongsButton = { },
+        // No `DrawerLayout` on this host: the Compose drawer is a modal sheet that takes input
+        // while open, so the pre-Compose native fallbacks have nothing to fall back to.
+        toggleNativeDrawer = { },
+        openNativeDrawerAndFocusIt = { },
+    )
+
+    /**
+     * This host's half of classic's `updateActions()` (R6c2 renamed it on the collaborator side
+     * because it is NOT a no-op: the tail of classic's function is exactly this Compose refresh,
+     * and `showSearch`/`showSpeak` are locals of it).
+     *
+     * A NAMED member rather than the lambda it used to be inline, because T8a item 2's
+     * [updateDocuments] is classic's `reloadAllWindows(true) + updateActions()` pair and must reach
+     * the same path the collaborator does. A second copy of these four lines is the divergence
+     * `ReadingChromePortDriftTest` existed to catch while classic was alive (deleted in slice 8).
+     */
+    private fun onToolbarStateMayHaveChanged() {
+        composeReadingViewHost?.rebuildDrawer(
+            showSearch = documentControl.currentPage.currentPage.isSearchable,
+            showSpeak = documentControl.currentPage.currentPage.isSpeakable,
+        )
+        composeReadingViewHost?.refreshHostedState()
+    }
+
+    /**
+     * [ReadingHostActivity.readingInsets] -- this host's own inset ledger. The arithmetic is
+     * host-agnostic (R6b); what each supplier answers for THIS host is the table in
+     * [ReadingInsetsHostCallbacks]' kdoc, which R6b wrote in advance:
+     *
+     * - the two HEIGHTS are theme dimensions, host-independent, and are resolved through the ONE
+     *   shared `Activity.themePixelSize` that `MainBibleActivity.resolveVariables` also calls
+     *   (R6d fix round 1 hoisted the idiom rather than leaving a copy in each host);
+     * - the two VISIBILITY flags are this host's own state: the speak transport bar is a real flag
+     *   here (see [transportBarVisible]), and the agent-log strip is one this host does not draw
+     *   yet -- see the comment on that pair for why `false` is today's truth and what R8 owes;
+     * - `restoreButtonsVisible` is a host-independent workspace setting, read the way classic
+     *   reads it;
+     * - `composeSearchFieldFocused` is the READING VIEW's field, so it is asked of the reading-view
+     *   host, exactly as classic asks it;
+     * - `applyImeBottomPadding` (F59) publishes the ledger's shrink to [imeBottomPaddingPxState];
+     *   [ComposeReadingViewHost] reads [imeBottomPaddingPx] and applies it as a plain bottom padding
+     *   on the reading content (spec §3.3) -- NOT `Modifier.imePadding()`: that would lift the column
+     *   a second time on top of the ledger's padding, and it would consume `ime`, so the bars'
+     *   `navigationBars.exclude(ime)` could no longer see the keyboard and would pad the nav bar again.
+     *
+     * `by lazy` for [readingCommands]' reason.
+     */
+    override val readingInsets: ReadingInsets by lazy {
+        ReadingInsets(
+            ReadingInsetsHostCallbacks(
+                transportBarVisible = { transportBarVisible },
+                transportBarHeight = { themePixelSize(R.attr.transportBarHeight) },
+                // `false`/`0` is what classic answers too, and will keep answering after R8 --
+                // NOT a placeholder, and not "this host has no strip" (the strip is the READING
+                // VIEW's, via `ComposeReadingViewHost.agentLog`, so R8 would inherit it).
+                // The agent-log strip reports no height: nothing has posted its visibility since Batch Z-late's epilogue, and the event was deleted in event-bus removal phase 0.
+                agentLogVisible = { false },
+                agentLogHeight = { 0 },
+                restoreButtonsVisible = { hostWindowRepository.workspaceSettings.restoreButtonsVisible },
+                windowButtonHeight = { themePixelSize(R.attr.windowButtonHeight) },
+                composeSearchFieldFocused = { composeReadingViewHost?.searchFieldFocused?.value == true },
+                // F59: Ruling C promised "WindowInsets.ime at the content does this" and nothing ever
+                // did it -- `imePadding()` has never existed in this repository. The value the ledger
+                // computes is published here and applied as a plain bottom padding on the reading
+                // content, the Compose counterpart of classic's binding.mainBibleView.setPadding.
+                //
+                // NOT `Modifier.imePadding()` at the consumer: that would double the lift on top of
+                // this padding and consume `ime`, hiding it from the bars' `navigationBars.exclude(ime)`.
+                applyImeBottomPadding = { px -> imeBottomPaddingPxState.intValue = px },
+                textUnderWindowButtons = { CommonUtils.settings.textUnderWindowButtons() },
+            )
+        )
+    }
+
+    /**
+     * The reading view this host has built, or `null` before the reading destination first
+     * composes. Built by [readingViewHost]; null on every other route, exactly as classic's is null
+     * before `setupUi()`. Every reader above goes through a supplier read at call time, so nothing
+     * captures the null.
+     */
+    var composeReadingViewHost: ComposeReadingViewHost? = null
+
+    /**
+     * THIS host's `ComposeReadingViewHost`, built on first use and kept for the Activity's life --
+     * the counterpart of classic's `setupUi()` pair (`MainBibleActivity.kt:613-615`,
+     * `host.rebuildDrawer()` included).
+     *
+     * **Activity-scoped, not composition-scoped, and that is the whole reason this is a function
+     * rather than a `remember { ComposeReadingViewHost(this) }` in the `content` slot.** The
+     * constructor subscribes to the owner `Events` streams (its `Subscriptions`) and opens a `hostScope`, both of which are undone only
+     * by [ComposeReadingViewHost.dispose] in [onDestroy]; an instance created per composition would
+     * leak one registration every time the reading destination left and re-entered the back stack
+     * (a settings visit and back), and each leaked instance would keep answering
+     * `nightModeChanges`/`fullScreenChanged` for a reading view that no longer exists.
+     *
+     * `rebuildDrawer()` with no arguments on creation is classic's entry-time rebuild: the
+     * `showSearch`/`showSpeak` flags default to the last pushed pair (both `true` initially,
+     * mirroring the drawer menu XML), and this host pushes the real ones through
+     * [ReadingCommandsHostCallbacks.onToolbarStateMayHaveChanged] as soon as anything changes them.
+     * Without it the drawer composes from `DrawerMenuState.EMPTY` -- an empty sheet, not a crash,
+     * i.e. exactly the silent failure this batch keeps refusing.
+     *
+     * **`reloadAllWindows(true)` is classic `setupUi`'s NEXT line (`MainBibleActivity.kt:624`), and
+     * it is the INITIAL CONTENT LOAD, not chrome** -- R8 fix round 1, review Important 2. It drives
+     * `Window.updateOrScroll()` on every visible window (`WindowSync.kt:42-50`), and with `force`
+     * that means `loadText()`: without it a freshly composed reading view has `BibleView`s that were
+     * created and `initialise()`d but never handed a document, i.e. a blank screen with no error
+     * anywhere. Nothing else on this host does it -- `DocumentViewManager.buildView` does not, and
+     * `BibleViewFactory.getOrCreateBibleView` only creates and initialises the view. Measured, not
+     * assumed: with the line absent the active window's `displayedKey` is still null after a real
+     * composition (see the test named below).
+     *
+     * Read off THIS host's repository rather than `windowControl`'s. The two are the same instance
+     * on a reading-route host ([ReadingAppBootstrap.createWindowRepository] assigns
+     * `windowControl.windowRepository = windowRepository`), so this is not a behaviour change -- it
+     * is the spelling that stays correct if they ever are not, which is R6c1's whole finding.
+     *
+     * **Safe at this point in the composition**, and the reason is classic's own timing: classic
+     * runs this from `onCreate`, one line after `install()` has merely `addView`n a `ComposeView`
+     * that has not composed yet -- so classic, too, calls it while no `BibleView` exists. The body
+     * is plain-model work either way: `updateOrScroll` compares fields, `loadText` assigns two
+     * fields and hands the rest to `updateScope.launch(Dispatchers.IO)`, and its only other
+     * pre-launch branch (`scrollToText`) is a `bibleView?.` call that is null at this instant. No
+     * Compose state is written, so this cannot be a "state modified after it was read" composition
+     * failure. What it must not be is unverified:
+     * `ReadingDestinationInGraphTest.theComposedReadingViewsWindowsGetTheirInitialContentLoad`
+     * drives the real composition and asserts the active window actually reached `loadText`.
+     *
+     * Classic's `updateActions()` (`setupUi:625`) is NOT ported here -- its Compose half is
+     * `rebuildDrawer(showSearch, showSpeak)` + `refreshHostedState()`, which this host supplies
+     * through [ReadingCommandsHostCallbacks.onToolbarStateMayHaveChanged] and which the entry-time
+     * `rebuildDrawer()` above already covers with the menu XML's own initial flags. Neither is the
+     * `reloadAllWindows(true) + updateActions()` pair in `updateDocuments()`
+     * (`MainBibleActivity.kt:1702-1705`) -- see the verdict recorded above [onResume].
+     */
+    private fun readingViewHost(): ComposeReadingViewHost =
+        composeReadingViewHost ?: ComposeReadingViewHost(this).also {
+            composeReadingViewHost = it
+            it.rebuildDrawer()
+            hostWindowRepository.windowSync.reloadAllWindows(true)
+        }
+
+    /** This host's view manager, built over [readingCommands]' own `BibleViewFactory` -- the same
+     *  one-line construction classic makes in `onCreate`. */
+    private val documentViewManager: DocumentViewManager by lazy {
+        DocumentViewManager(readingCommands.bibleViewFactory) { composeReadingViewHost?.rebuild() }
+    }
+
+    // Platform-dialog removal Task 10: this host's `llmDialogHelper` (per-host, like classic's) is
+    // deleted along with `LlmDialogHelper` itself -- the pane menu's AI row's `?:` fallback to it
+    // was unreachable (this Compose host is the only reading host since slice 8).
+
+    // R6d fix round 1 (review Important): this host's own copy of classic's theme-attribute
+    // resolution is DELETED. It is `Activity.themePixelSize` in `ActivityBase.kt` now, and
+    // `MainBibleActivity.resolveVariables` calls the same one.
+
+    /** Classic's `currentNightMode` field: the theme in force when this host was created, against
+     *  which `refreshIfNightModeChange()` compares. Captured in `onCreate` for the same reason. */
+    private var currentNightMode: Boolean = false
+
+    /** The transport owns visibility, including hiding itself on Stop while already stopped. */
+    private var transportBarVisible: Boolean
+        get() = !fullScreen && speakTransportServiceImpl.state.value.visible
+        set(value) {
+            speakTransportServiceImpl.setTransportVisible(value)
+        }
+
+    // R6d fix round 1 (review Important): this host's own 11-line copy of classic's `pageTitleText`
+    // is DELETED. The body was pure `pageControl` arithmetic -- host-independent by R6d's own
+    // admission -- so it belonged where `drawerRateVisible` went: hoisted. It is
+    // `ReadingCommands.pageTitleText` now, read by both hosts through their own command surface,
+    // and `ReadingCommandsHostCallbacks.pageTitleText` went with it.
+
+    /** The last colour a top bar reported (`applySystemBarColor`); `null` until one has. */
+    private var reportedTopBarArgb: Int? = null
+
+    override fun onTopBarColourReported(argb: Int) {
+        // SyncSystemBars runs in a SideEffect on every recomposition: only a CHANGE re-decides.
+        if (reportedTopBarArgb == argb) return
+        reportedTopBarArgb = argb
+        refreshSystemBars()
+    }
+
+    /** The page under a fullscreen reading view's transient bar; `null` before the reading bootstrap. */
+    private fun pageBackgroundArgbOrNull(): Int? =
+        if (!readingAppBootstrapped) null else bibleViewBackgroundColorFor(windowControl.activeWindow)
+
+    private val systemBarController by lazy { SystemBarController(window) }
+
+    /** Fix batch 5 F106: what the host window's bars are doing, mirrored into each sheet's own dialog window. */
+    private val hostSystemBars = mutableStateOf<HostSystemBars?>(null)
+
+    /** Fix batch 5 F105: the Compose list the volume keys page on non-reading destinations. */
+    internal val volumeScrollRegistry = net.bible.sharedui.components.VolumeScrollRegistry()
+
+    @VisibleForTesting
+    internal val lastAppliedSystemBars: SystemBarState? get() = systemBarController.lastApplied
+
+    private fun currentRouteOrStart(): String? = navController?.currentDestination?.route ?: startRoute
+
+    /** Fix batch 2 §2.4: re-decide the system bars for [route]. [forceNotFullScreen] is the
+     *  drawer-in-motion / idle-show case, which shows the bars even while fullscreen is on. */
+    internal fun refreshSystemBars(route: String? = currentRouteOrStart(), forceNotFullScreen: Boolean = false) {
+        val onReading = route?.substringBefore('?') == NavRoutes.READING
+        systemBarController.apply(
+            decideSystemBars(
+                onReading = onReading,
+                hideStatusBar = CommonUtils.settings.hideStatusBar,
+                fullScreen = fullScreen && !forceNotFullScreen,
+                topBarArgb = reportedTopBarArgb,
+                pageBackgroundArgb = if (onReading && fullScreen && !forceNotFullScreen) pageBackgroundArgbOrNull() else null,
+            )
+        )
+        hostSystemBars.value = systemBarController.lastApplied?.let { HostSystemBars(it.statusVisible, it.navVisible) }
+        // Fix batch 5 F107: on `reading` the bands beside a side nav bar show the pane colour; the
+        // system's translucent contrast scrim on top made them bluish (not even grayscale in mono).
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) window.isNavigationBarContrastEnforced = !onReading && !CommonUtils.settings.pureMonochromeMode
+    }
+
+    private fun showSystemUI(setNavBarColor: Boolean = true) {
+        refreshSystemBars(forceNotFullScreen = true)
+        applyReadingNavBarColors(setNavBarColor)
+    }
+
+    /**
+     * The window-level nav-bar chrome that used to share `showSystemUI` with the visibility writes
+     * (those are [refreshSystemBars]'s now). Nothing here touches the reading toolbar: the Compose
+     * `ReadingToolbar` owns its own colours, and the status-bar icon appearance is the policy's.
+     */
+    private fun applyReadingNavBarColors(setNavBarColor: Boolean) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !ScreenSettings.nightMode) {
+            // Was part of the two visibility branches (setSystemBarsAppearance mask on 30+, the
+            // LIGHT_NAVIGATION_BAR bit in the wholesale systemUiVisibility write). Kept, now through
+            // compat so it no longer clobbers other bits. The block below still overwrites it from
+            // the pane background whenever a window is visible.
+            WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightNavigationBars = true
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            if(windowControl.windowRepository.visibleWindows.isNotEmpty()) {
+                val colors = TextDisplaySettings.actual(null, windowControl.windowRepository.textDisplaySettings, CommonUtils.globalTextDisplaySettings).colors!!
+
+                val color = if (setNavBarColor && !CommonUtils.settings.monochromeMode) {
+                    val color = if (ScreenSettings.nightMode) colors.nightBackground else colors.dayBackground
+                    color ?: UiUtils.bibleViewDefaultBackgroundColor
+                } else {
+                    val typedValue = TypedValue()
+                    theme.resolveAttribute(android.R.attr.navigationBarColor, typedValue, true)
+                    typedValue.data
+                }
+
+                // For Android 15, be more careful with status bar and navigation bar colors
+                // as some of these may be deprecated or ignored in edge-to-edge mode
+                window.run {
+                    clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS)
+                    addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
+
+                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+                        // No `statusBarColor` write: the Compose seam owns the status bar
+                        // (`LocalSystemBarSync`), same single-writer rule as the status-icon policy ([SystemBarController]).
+                        navigationBarColor = color
+                    }
+                }
+
+                // Round 12b §3: the navigation bar's ICON contrast, on ALL API levels — the colour
+                // write above is deprecated and platform-ignored from API 35, so on 35/36 nothing
+                // told the system whether it is drawing 3-button icons on a light or a dark
+                // surface, and the home/back glyphs could come out unreadable. `color` is the right
+                // source for the DOMINANT case: with no bottom bar the WebView extends under the
+                // navigation bar and `color` IS the pane background.
+                //
+                // KNOWN GAP, not a claim of correctness (whole-branch review, Important 3). The
+                // earlier comment here said that when a bottom bar covers the strip it is "a theme
+                // surface following the same day/night state, so the same value still holds". That is
+                // the very premise this round's root cause disproves: a user's Bible background can
+                // be LIGHT in dark mode. Night mode + `setNavBarColor` + a light night background +
+                // a visible bar therefore asks for dark glyphs over the bar's dark-scheme
+                // `surfaceColorAtElevation(3.dp)`, and day mode mirrors it. Not a regression (night
+                // mode previously kept whatever the last day-mode pass set, also wrong) and fine for
+                // default backgrounds. The fix is to sync from the OWNING BAR's container when a bar
+                // owns the inset — `agentLogOwnsNavBarInset` already says which — with this
+                // pane-derived value as the no-bar fallback; that hand-off is a later round.
+                // Device sub-item under checklist item 3.
+                WindowInsetsControllerCompat(window, window.decorView).let { controller ->
+                    val navBarBackgroundIsLight = ColorUtils.calculateLuminance(color) >= 0.45
+                    if (controller.isAppearanceLightNavigationBars != navBarBackgroundIsLight) {
+                        controller.isAppearanceLightNavigationBars = navBarBackgroundIsLight
+                    }
+                }
+            }
+        }
+    }
+
+
+
+    override fun onScreenTurnedOn() {
+        super.onScreenTurnedOn()
+        ReadingViewHostCallbacks.current?.onScreenTurnedOn?.invoke()
+    }
+
+    override fun onScreenTurnedOff() {
+        super.onScreenTurnedOff()
+        ReadingViewHostCallbacks.current?.onScreenTurnedOff?.invoke()
+    }
+
+    /**
+     * Classic `MainBibleActivity.paused`, the first half of the `nightModeChanges` guard below.
+     * This host had no `onPause`/`onResume` of its own; these two exist only to keep that flag, and
+     * set it on classic's side of the `super` call.
+     *
+     * R7: a view onto [ReadingAppBootstrap.hostPaused], the same one flag `MainBibleActivity.paused`
+     * is. The extracted `networkCallback` reads it to decide whether a network that just came back
+     * should start a sync; a second, host-local copy would leave that gate permanently `false` here.
+     */
+    private var paused: Boolean
+        get() = readingAppBootstrap.hostPaused
+        set(value) { readingAppBootstrap.hostPaused = value }
+
+    /**
+     * **R7b: the bootstrap bridge is retired here, and this host stops being the foreground one.**
+     *
+     * [bootstrapIfNeeded] declares `ReadingViewVisibility.setActivityVisible(this, true)` before the
+     * deep link it dispatches, because the reading destination's `DisposableEffect` cannot cover
+     * that window (an effect inside the graph runs after `setContent`). That bridge has to be
+     * retired again or this host reports a reading view on screen for the rest of its life,
+     * including on every OTHER destination it shows -- `HistoryManager` would then record a
+     * `KeyHistoryItem` on a Download screen and `goBack()` would never finish anything. The
+     * destination's own `enter(host)` retires it as soon as the graph composes; this call is the
+     * other end, for a host backgrounded before that ever happened. Both are idempotent.
+     *
+     * [ReadingHostPresence.clearForeground] and not `setForeground(null)`: a stale pause must not
+     * clear a host that resumed after it (see that object's kdoc).
+     *
+     * **The presence is retracted AFTER `super.onPause()`, and that ordering is load-bearing (fix
+     * round 1, review Important).** `ActivityBase.onPause` ends with
+     * `if (isScreenOn && !ScreenSettings.isScreenOn) onScreenTurnedOff()` — a screen that went off
+     * under a resumed Activity is dispatched from INSIDE this `super` call, and [onScreenTurnedOff]
+     * forwards it to `ReadingViewHostCallbacks.current`. Retracting first made `current` null one
+     * line too early and `BibleView.onScreenTurnedOff()` silently stopped being called on every
+     * screen-off. The gate only trips when THIS Activity's own screen went off, so the host that is
+     * still, at that instant, the one the user was looking at is the right recipient. Retracting
+     * after `super` also mirrors [onResume], which declares the presence BEFORE its `super` so that
+     * the same base class's `onScreenTurnedOn` dispatch lands — one symmetric pair rather than a
+     * re-implementation of the base class's gate here (whose `isScreenOn` half is private to it and
+     * would be a second copy free to drift).
+     *
+     * The BRIDGE is still retired before `super`, matching classic `MainBibleActivity.onPause`,
+     * whose first statement it has always been: nothing `super.onPause()` reaches reads
+     * `ReadingViewVisibility`. Classic needs no reordering of its own — its `onScreenTurnedOff`
+     * override goes straight to `documentViewManager`, not through this seam.
+     *
+     * It also saves the window repository to the DB (F93/F94), on every destination, but only while this host owns it (CR-1; see onTopResumedActivityChanged). A host that lost ownership was flushed by the one that took it.
+     */
+    override fun onPause() {
+        ReadingViewVisibility.setActivityVisible(this, false)
+        readingResumeReady = false
+        paused = true
+        // Fix batch 1 §2.1 (F93/F94): classic MainBibleActivity.onPause saved here (`47dc2f73f^`
+        // :1872). Every reload path -- a new host, process death, resume-reclaim -- reads the DB, so
+        // without this the last INCIDENTAL save (workspace switch, sync tick) is what comes back.
+        // Saved on every destination: the repository belongs to the host, not to `reading`. Only
+        // while this host OWNS it, though (CR-1): with two hosts resumed at once the other one may
+        // own it now, this host's copy may be stale, and this host already saved its own edits when
+        // it lost top-resumed (onTopResumedActivityChanged).
+        if (readingAppBootstrapped && windowControl.windowRepository === hostWindowRepository) {
+            hostWindowRepository.saveIntoDb(false)
+        }
+        super.onPause()
+        // AFTER super: see this method's kdoc -- super.onPause() dispatches onScreenTurnedOff, and
+        // that reaches the reading view only while this host is still the foreground one.
+        ReadingHostPresence.clearForeground(this)
+    }
+
+    /**
+     * CR-1: ownership of the shared `windowControl.windowRepository` follows the host the user is
+     * USING. With two hosts resumed at once (split-screen, freeform; API 29+), `onResume` does not
+     * run again when the user taps the other host, so it cannot be the only hand-over point.
+     *
+     * Losing top-resumed saves this host's edits while it still owns the repository, so they reach
+     * the DB before the other host can write newer ones. Gaining it takes the repository WITHOUT a
+     * reload: the windows this host shows must not jump to the other host's positions in front of the
+     * user, and `saveIntoDb` writes only rows that differ from this repository's own saved state, so
+     * rows this host did not touch are never written back. The net rule is that the last edit wins,
+     * row by row. Whoever takes the repository flushes the previous owner first
+     * ([net.bible.android.control.page.window.WindowControl.takeWindowRepository]), so the order of
+     * the two hosts' focus callbacks does not matter. Below API 29 this is never called, and `onPause`/`onResume` cover the single
+     * resumed host.
+     */
+    override fun onTopResumedActivityChanged(isTopResumedActivity: Boolean) {
+        super.onTopResumedActivityChanged(isTopResumedActivity)
+        if (!readingAppBootstrapped) return
+        if (isTopResumedActivity) {
+            windowControl.takeWindowRepository(hostWindowRepository)
+        } else if (windowControl.windowRepository === hostWindowRepository) {
+            hostWindowRepository.saveIntoDb(false)
+        }
+    }
+
+    /**
+     * R7b: this host is the one the user is looking at, which is what makes its reading destination
+     * -- if one is composed -- count as visible and its published handlers count as current. NOT
+     * paired with a `setActivityVisible(this, true)`: that input is the bootstrap bridge only, and
+     * re-arming it on every resume would make every non-reading destination of this host report a
+     * reading view on screen.
+     *
+     * BEFORE `super.onResume()` on purpose, and [onPause]'s retraction is after its own `super` for
+     * the mirror-image reason: `ActivityBase.onResume` dispatches `onScreenTurnedOn` when the screen
+     * came back on, and that forwards to `ReadingViewHostCallbacks.current`.
+     */
+    override fun onResume() {
+        ReadingHostPresence.setForeground(this)
+        // Back from the browser without a redirect: lets a pending Drive browser sign-in end as cancelled.
+        net.bible.service.cloudsync.drivebrowser.OAuthRedirectInbox.hostResumed()
+        rearmBootstrapBridgeIfStillOwed()
+        paused = false
+        // Classic computes its `needRefresh` BEFORE `super.onResume()` and acts on it after, and
+        // the split is kept: `super.onResume()` activates this Activity and dispatches
+        // `onScreenTurnedOn`, and anything either reaches may read `windowControl.windowRepository`.
+        val needRefresh = readingAppBootstrapped && reclaimWindowRepository()
+        super.onResume()
+        // The workspace reload suspends (its read leaves the main thread), and everything after it must still
+        // see the reloaded workspace. `lifecycleScope` starts on Main.immediate, so with no reload to wait for
+        // this runs inline exactly as before.
+        lifecycleScope.launch {
+            if (readingAppBootstrapped) reconcileReadingStateOnResume(needRefresh)
+            if (paused || !ReadingHostPresence.isForeground(this@NavHostComposeActivity)) return@launch
+            readingResumeReady = true
+            applyBootstrapUiIfForeground()
+            applyPendingDeepLinkIfForeground()
+            deliverPendingReadingSearch()
+            applyPendingActivityResult()
+        }
+    }
+
+    /**
+     * A result from a separate Activity, held until [onResume] has run.
+     *
+     * Null when there is nothing waiting. The [data] of a `STD_REQUEST_CODE` cancel is
+     * [CANCELLED_STD_RESULT], which carries no Intent of its own but still means something (see
+     * [applyPendingActivityResult]).
+     *
+     * **Keyed by request code since reading-host re-typing T8d**, which is what turned this from
+     * "the chooser answer" into "the Activity result this host is holding": classic's dispatcher
+     * answers three request codes and not one, and the two it answered that this host did not --
+     * `WORKSPACE_CHANGED` and `IntentHelper.REFRESH_DISPLAY_ON_FINISH` -- were
+     * both silently discarded by the `requestCode != STD_REQUEST_CODE` early return that used to
+     * stand in [onActivityResult].
+     */
+    private class PendingActivityResult(
+        val requestCode: Int,
+        val resultCode: Int,
+        val data: Intent?,
+    )
+
+    private var pendingActivityResult: PendingActivityResult? = null
+
+    /**
+     * **reading-host re-typing T8b: the STD_REQUEST_CODE dispatch this host did not have.**
+     *
+     * Classic `MainBibleActivity.onActivityResult` is the ONLY reader of `STD_REQUEST_CODE` in the
+     * tree, and the reading view's own entry points still use it for every chooser that is a
+     * separate Activity rather than a nav-graph destination: `ChooseDocument` (the document sheet's
+     * full-screen footer row, `AndroidReadingNavigator.openChooseDocument`,
+     * `ReadingCommands.startDocumentChooser`, `MenuCommandHandler`'s `chooseDocumentButton`),
+     * `ChooseDictionaryWord` (`KeyChooserRoute.sheetFor` deliberately returns null for the
+     * dictionary, so that chooser is ALWAYS the full screen), and, until #4172 and #4169 removed
+     * them, `ChooseMapKey`, `ChooseGeneralBookKey` and the full-screen passage grid. With this host as the launcher and nothing overriding
+     * `onActivityResult`, every one of those results fell through `ActivityBase`'s
+     * `resultByCode[requestCode - ASYNC_REQUEST_CODE_START]` miss to `super` and was discarded in
+     * silence -- the batch's Ruling D failure, and the same defect step 0 fixed one level up.
+     * Since slice 8 B3 those launches are self-launches answered in-graph by the reading destination's
+     * collectors (B1); this arm now answers only a real second Activity.
+     *
+     * **Held until after [onResume], not applied here.** `onActivityResult` runs BEFORE `onResume`,
+     * i.e. before [reclaimWindowRepository] has taken `windowControl.windowRepository` back (the
+     * applies below read `windowControl.activeWindowPageManager`), before
+     * `ReadingHostPresence.setForeground(this)` has made `ReadingViewVisibility.isVisible` true for
+     * the direct `HistoryManager.recordIfCreated` call a `setKey`/`setCurrentDocumentAndKey` makes, and before
+     * [rearmBootstrapBridgeIfStillOwed]. Classic needed `CurrentActivityHolder.activate(this)` +
+     * `ReadingHostPresence.setForeground(this)` + `ReadingViewVisibility.setActivityVisible(this,
+     * true)` inside its dispatcher for exactly that reason; on this host the last of those three
+     * would RE-ARM the bootstrap bridge and leave the flag true on the next non-reading destination
+     * (see `ReadingViewVisibility`'s kdoc). Deferring needs none of them and adds no
+     * pre-composition producer of history items, so that class's bootstrap-bridge invariant is
+     * untouched -- the same choice step 0 made by moving its three arms onto `awaitIntent`.
+     */
+    public override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode !in ANSWERED_REQUEST_CODES) return
+        if (requestCode in RETURN_TO_READING_REQUEST_CODES &&
+            resultCode == Activity.RESULT_CANCELED &&
+            requestCode in readingReturnDebts
+        ) {
+            // Fix batch 1 §2.5a: the platform's synthetic answer to the singleTop SELF-launch the
+            // debt was recorded for (F53 measured it on a device). Holding it paid the Settings
+            // return work on ENTRY -- `preferenceSettingsChanged` -> `changeAppIconAndName` ->
+            // `forceStopApp` on a fresh install (F88) -- and the debt paid it a second time on return.
+            // A genuine second-instance RESULT_CANCELED for a code that has an outstanding debt is
+            // dropped the same way (indistinguishable from the synthetic one); the debt still pays on
+            // the next return to reading. Since fix batch 5 F110 the self-launch is normally handled in
+            // the live graph ([handleSyncSelfLaunchInGraph]) and never reaches the platform, so this
+            // fires only on the no-graph fallback (a launch before the first composition).
+            Log.i(TAG_START_ROUTE, "Dropping the synthetic cancel for self-launch code $requestCode; the debt pays it on return.")
+            return
+        }
+        if (requestCode != ActivityBase.STD_REQUEST_CODE) {
+            // T8d: the codes classic answers OUTSIDE its `STD_REQUEST_CODE` arm. They are held for
+            // the same reason that one is (see this method's kdoc) -- `applyWorkspaceChangedResult`
+            // reloads the workspace into THIS host's repository, which `onResume` has not reclaimed
+            // yet, and `preferenceSettingsChanged` refreshes the reading view's composition.
+            pendingActivityResult = PendingActivityResult(requestCode, resultCode, data)
+            return
+        }
+        if (resultCode != Activity.RESULT_CANCELED) {
+            pendingActivityResult = PendingActivityResult(requestCode, resultCode, data)
+            return
+        }
+        if (!stdRequestCancelIsTheUsers) {
+            // T8b fix round 1, C2. NOT a cancel the user performed, so it must not reach the history
+            // guard -- and it must not clobber a real result that is already waiting either, which
+            // is what `ReadingHostActivityResultTest.aSyntheticCancel…` pins.
+            Log.i(
+                TAG_START_ROUTE,
+                "Ignoring a synthetic RESULT_CANCELED for STD_REQUEST_CODE -- the last such launch " +
+                    "was not one the user could cancel (see stdRequestCancelIsTheUsers)."
+            )
+            return
+        }
+        pendingActivityResult = PendingActivityResult(requestCode, resultCode, CANCELLED_STD_RESULT)
+    }
+
+    /**
+     * Slice 8, finding M2: the RESULT half of [ReadingAppBootstrap.requestSdcardPermission], moved
+     * verbatim from classic `MainBibleActivity.onRequestPermissionsResult`
+     * (`MainBibleActivity.kt:1848-1860` at spec HEAD). The request is issued from two places in
+     * `ReadingAppBootstrap` (`showFirstRunNotices` and, through `ReadingCommands.preferenceSettingsChanged`,
+     * every return from Settings); without this answer a DENY never turned the preference off, so the
+     * dialog came back every time. The ActivityResult API would be tidier; spec §5.2 chose the minimal
+     * fix. Code 999 (`CommonUtils.requestNotificationPermission`) is deliberately unanswered.
+     */
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {
+        Log.i(TAG_NAV_HOST, "onRequestPermissionResult $requestCode")
+        when (requestCode) {
+            SDCARD_READ_REQUEST -> if (grantResults.isNotEmpty()) {
+                if (grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                    documentControl.enableManualInstallFolder()
+                } else {
+                    documentControl.turnOffManualInstallFolderSetting()
+                }
+            }
+        }
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+    }
+
+    /**
+     * Whether a `RESULT_CANCELED` at `STD_REQUEST_CODE` would be one the USER performed — set by
+     * [startActivityForResult] from the intent that asked for it, because that is the only place the
+     * answer exists.
+     *
+     * False by default, which is the safe direction: the guard it protects pops a history entry, and
+     * failing to pop one is invisible while popping one the user did not ask for is the defect. A
+     * configuration change therefore disarms it rather than persisting it.
+     */
+    private var stdRequestCancelIsTheUsers = false
+
+    /**
+     * Record, at launch time, whether a `STD_REQUEST_CODE` cancel coming back from [intent] could be
+     * the user's — see [stdRequestCancelIsTheUsers] and [aCancelFromThisIntentWouldBeTheUsers].
+     *
+     * The 3-argument overload is the one to hook: `Activity.startActivityForResult(Intent, Int)`
+     * calls it virtually, so both spellings and `ActivityBase`'s two overrides all funnel here.
+     */
+    override fun startActivityForResult(intent: Intent, requestCode: Int, options: Bundle?) {
+        // M3. A null CHECK, not `intent.component?.className` -- ActivityResultDispatchGuardTest
+        // text-scans src/main for that spelling (see readingResultKindForLaunch's kdoc).
+        val component = intent.component
+        val selfRoute =
+            if (component != null && component.className == javaClass.name) intent.getStringExtra(EXTRA_ROUTE) else null
+        recordHistoryOnLeavingReading(selfRoute)
+        if (requestCode == ActivityBase.STD_REQUEST_CODE) {
+            stdRequestCancelIsTheUsers = aCancelFromThisIntentWouldBeTheUsers(intent, javaClass.name)
+        }
+        recordReadingResultRequest(intent, requestCode)
+        recordReadingReturnDebt(intent, requestCode)
+        if (handleSyncSelfLaunchInGraph(intent, requestCode)) return
+        if (navigateInsteadOfSelfLaunch(intent, requestCode)) return
+        super.startActivityForResult(intent, requestCode, options)
+    }
+
+    /**
+     * F118 (fix batch 6), generalising fix batch 5 F110. Any self-launch at a synchronous request code (below
+     * [ActivityBase.ASYNC_REQUEST_CODE_START]), including `-1` (a plain `startActivity` routes through
+     * `startActivityForResult(intent, -1)`), is handled here instead of by the platform. Plain self-launches
+     * therefore also skip the platform's pause/resume around `onNewIntent` (known, deliberate). A launch that
+     * expects a result (code >= 0) asks the platform for one. API 31+ answers with
+     * `onNewIntent` plus a synthetic cancel; API 28-30 build a SECOND host instance, because `singleTop` is not
+     * honoured for a launch that expects a result. In that second instance a chooser has no parent entry, so
+     * `NavResultChannel.deliver` reaches `exitWithResult`'s `error(...)` and the app crashes. Running the
+     * `onNewIntent` handler directly gives every API level the API 31+ path, without the platform. The result
+     * request and any return-to-reading debt were recorded just before this, and the STD collectors answer them.
+     * Async codes are [navigateInsteadOfSelfLaunch]'s; with no graph yet this returns false (platform fallback).
+     */
+    private fun handleSyncSelfLaunchInGraph(intent: Intent, requestCode: Int): Boolean {
+        if (requestCode >= ActivityBase.ASYNC_REQUEST_CODE_START) return false
+        val component = intent.component
+        if (component == null || component.className != javaClass.name) return false
+        if (navController == null) return false
+        Log.i(TAG_START_ROUTE, "Synchronous self-launch at code $requestCode: handled in the live graph.")
+        applyNewIntent(intent)
+        return true
+    }
+
+    /**
+     * F53: an `awaitIntent` aimed at THIS host navigates the live graph instead of asking the
+     * platform for a result.
+     *
+     * `android:launchMode="singleTop"` plus "already on top" means the platform answers such a
+     * `startActivityForResult` with an IMMEDIATE synthetic `RESULT_CANCELED`, and
+     * `ActivityBase.onActivityResult` completes AND REMOVES the awaiting `CompletableDeferred` with
+     * it -- so the real answer [deliverReadingResult] posts seconds later has nothing to complete.
+     * Not launching at all removes the synthetic cancel entirely; the collector then completes the
+     * same deferred through the same `onActivityResult` path it already uses.
+     *
+     * Three conditions, each load-bearing:
+     *
+     *  1. **An async code only.** Below [ActivityBase.ASYNC_REQUEST_CODE_START] there is no parked
+     *     deferred to destroy. The `RETURN_TO_READING_REQUEST_CODES` launches
+     *     (`BibleView.kt:1498`, `MenuCommandHandler.kt:280`) and every other synchronous code are
+     *     intercepted one step earlier by [handleSyncSelfLaunchInGraph] (fix batch 5 F110, generalised by
+     *     batch 6 F118), which runs the `onNewIntent` handler directly; they reach here only through the
+     *     no-graph fallback, which this returns false for.
+     *  2. **A route a collector answers.** [readingResultKindForLaunch] returns non-null only for a
+     *     self-launch (it compares `component.className` to `javaClass.name`) whose route is one of
+     *     the [ReadingResultKind]s (nine since slice 8 B1). Intercepting a route NO collector
+     *     answers would leave the deferred uncompleted forever -- a hung coroutine, which is worse
+     *     than the dropped result this fixes. `SelfLaunchRouteKindGuardTest` makes the next such
+     *     call site fail the build.
+     *  3. **A live controller.** Null only in the sliver before the graph's first composition; falling
+     *     through to the platform there is today's behaviour, not a new failure mode.
+     *
+     * Deliberately does NOT call `setIntent(intent)`. [onNewIntent] does, because the platform handed
+     * it a new intent; here the host's own intent must keep naming its start route, which
+     * `resolveStartRoute` reads on the next recreate.
+     */
+    private fun navigateInsteadOfSelfLaunch(intent: Intent, requestCode: Int): Boolean {
+        if (requestCode < ActivityBase.ASYNC_REQUEST_CODE_START) return false
+        if (readingResultKindForLaunch(intent, javaClass.name) == null) return false
+        val route = intent.getStringExtra(EXTRA_ROUTE) ?: return false
+        val controller = navController ?: return false
+        Log.i(
+            TAG_START_ROUTE,
+            "Self-launch at async code $requestCode: navigating the live graph to $route instead of " +
+                "asking the platform for a result it would answer with a synthetic cancel.",
+        )
+        navigateToRoute(controller, route)
+        return true
+    }
+
+    // ——— reading-host re-typing T8c: the results the reading view's own launches produce ————————
+    //
+    // **The defect this pays.** Before the launcher flipped, the reading view lived in
+    // `MainBibleActivity`, so `awaitIntent(NavHostComposeActivity.intentFor(…))` was an ordinary
+    // cross-Activity `startActivityForResult`: the nav host ran, set a result, finished, and the
+    // caller got its answer. With THIS host as the reading view's host the caller and the target are
+    // the same `android:launchMode="singleTop"` component sitting on top of the task, so the system
+    // answers with [onNewIntent] on the live instance ([aCancelFromThisIntentWouldBeTheUsers]'s
+    // third bullet quotes the platform javadoc) AND, on a device, with an immediate synthetic
+    // `RESULT_CANCELED` (measured 2026-09-18, T9 walk, finding F53 -- the earlier claim that "the
+    // awaited `startActivityForResult` never sees a result at all" was wrong, and that cancel is
+    // what destroyed the awaiting deferred; F53's fix, below, stops the self-launch from reaching
+    // the platform at all). The requested route is PUSHED onto the live graph above `reading`. The
+    // child then publishes into its `NavResultChannel`'s pending slot and pops back to the reading
+    // destination — which collected nothing. Assign labels, Hide labels, workspace auto-assign,
+    // StudyPads, the StudyPad and my-document key choosers, Reading progress, the bookmark list and
+    // the my-documents list: nine user-facing flows, every one of them silently discarding the
+    // user's answer. Ruling D calls a silent no-op worse than a crash, and this one looks like it
+    // worked.
+    //
+    // **The shape**, which is nav-graph slice 7 Task 5's "Hide-labels round trip" applied at the
+    // reading destination, where it was never applied: the destination composes one gated
+    // [ReadingResultCollector] per channel (see `ReadingNavDeps.results`), and each collector hands
+    // a claimed answer back to the very caller that asked — through `ActivityBase`'s own
+    // `awaitIntent` bookkeeping for an async request code, or through the shared
+    // `ReadingCommands.applyChosen*` arms for `STD_REQUEST_CODE`. Nothing at the call sites changes,
+    // and no applier is written twice: the results are packed into the byte-identical `Intent`s
+    // [NavResultIntents] already builds for the out-of-graph entry into the same destinations, so
+    // both entries into every one of these screens are read back by ONE piece of code.
+
+    /**
+     * What the reading view has asked one of this host's own destinations for — see
+     * [ReadingResultRequests], which holds both the record and the argument for why it cannot be
+     * spent twice, never, or on somebody else's answer.
+     */
+    private val readingResultRequests = ReadingResultRequests()
+
+    /**
+     * Note that a launch aimed at THIS host, on a route that produces a result, is one the reading
+     * view is waiting for. [readingResultKindForLaunch] is the whole decision, and it is a plain
+     * function so a test can reach it.
+     */
+    private fun recordReadingResultRequest(intent: Intent, requestCode: Int) {
+        val kind = readingResultKindForLaunch(intent, javaClass.name) ?: return
+        readingResultRequests.record(kind, requestCode)
+    }
+
+    /**
+     * [MyDocumentPagesDeps.beforeSwitchDocument] -- see [beforeSwitchMyDocument]'s own kdoc for the
+     * two bookkeeping steps this runs and why the switch (a plain in-graph `navigate`/`popUpTo`,
+     * never `startActivityForResult`) needs them at all: [recordReadingResultRequest] never sees
+     * this hop.
+     *
+     * Called by the arm BEFORE its own `navigate`, so `previousBackStackEntry` still names whatever
+     * `Pages` (the current top) sits on -- `reading` in F60's own motivating case, `MyDocuments` in
+     * the ordinary `MyDocuments -> open doc -> Pages` path.
+     */
+    private fun onSwitchMyDocumentFromPages() {
+        val enteredFromReading = navController?.previousBackStackEntry?.destination?.route == NavRoutes.READING
+        beforeSwitchMyDocument(readingResultRequests, enteredFromReading) { requestCode ->
+            onActivityResult(requestCode, Activity.RESULT_CANCELED, null)
+        }
+    }
+
+    private fun <T> collectorFor(
+        resultChannel: NavResultChannel<T>,
+        kind: ReadingResultKind,
+        deliver: (result: T, requestCode: Int) -> Unit,
+    ) = readingResultCollector(
+        resultChannel = resultChannel,
+        kind = kind,
+        requests = readingResultRequests,
+        log = { message -> Log.w(TAG_READING_RESULTS, message) },
+        deliver = deliver,
+    )
+
+    /**
+     * The nine channels the reading view's own launches can fill (slice 8 B1 added the key choosers,
+     * the passage grid, the document chooser and the workspace selector), each with the packing that
+     * turns its result back into the `Intent` the caller already knows how to read.
+     *
+     * `by lazy` rather than an initialised field: this list names nine channel fields declared far
+     * below it, and a field initialiser would read them before they exist.
+     */
+    private val readingResultCollectors: List<ReadingResultCollector<*>> by lazy {
+        listOf(
+            collectorFor(manageLabelsResults, ReadingResultKind.ManageLabels) { result, code ->
+                deliverReadingResult(code, RESULT_OK, NavResultIntents.forManageLabels(result))
+            },
+            collectorFor(myDocumentPagesResults, ReadingResultKind.MyDocumentPages) { result, code ->
+                val activityResult = NavResultIntents.forMyDocumentPages(result)
+                deliverReadingResult(code, activityResult.resultCode, activityResult.data)
+            },
+            collectorFor(readingProgressResults, ReadingResultKind.ReadingProgress) { result, code ->
+                deliverReadingResult(code, RESULT_OK, NavResultIntents.forReadingProgress(result))
+            },
+            collectorFor(bookmarkResults, ReadingResultKind.Bookmarks) { result, code ->
+                // The history half of classic `BookmarksComposeActivity.onSelectBookmark`
+                // (`:187-194`), which this channel's own `exitWithResult` lambda also carries and
+                // which `NavResultChannelGuardTest`'s four bookmark-exit tests pin there. It is
+                // repeated rather than shared because those four tests read that lambda's BODY by
+                // text, so factoring it out would blind them; `ReadingInGraphResultGuardTest`
+                // therefore pins the same three properties -- one Intent, aliased, history before
+                // the result -- here.
+                try {
+                    val resultIntent = NavResultIntents.forBookmarks(result)
+                    historyTraversal.historyManager.addHistoryItem(null, resultIntent)
+                    deliverReadingResult(code, RESULT_OK, resultIntent)
+                } catch (e: Exception) {
+                    Log.e(TAG_BOOKMARKS, "Error on bookmarkSelected", e)
+                    Toast.makeText(this, R.string.error_occurred, Toast.LENGTH_SHORT).show()
+                }
+            },
+            collectorFor(myDocumentsResults, ReadingResultKind.MyDocuments) { result, code ->
+                val activityResult = NavResultIntents.forMyDocuments(result)
+                deliverReadingResult(code, activityResult.resultCode, activityResult.data)
+            },
+            // slice 8 B1: slice 7's destinations, reached from the reading view since Phase B.
+            collectorFor(keyChooserResults, ReadingResultKind.KeyChooser) { result, code ->
+                deliverReadingResult(code, RESULT_OK, NavResultIntents.forKeyChooser(result))
+            },
+            collectorFor(documentResults, ReadingResultKind.ChooseDocument) { result, code ->
+                deliverReadingResult(code, RESULT_OK, NavResultIntents.forDocument(result))
+            },
+            collectorFor(workspaceResults, ReadingResultKind.Workspace) { result, code ->
+                deliverReadingResult(code, RESULT_OK, NavResultIntents.forWorkspace(result))
+            },
+        )
+    }
+
+    /**
+     * Hand a claimed in-graph answer to whatever asked for it, at the request code it asked under.
+     *
+     * Two channels, because the reading view uses two:
+     *  - **An async code** is `ActivityBase.awaitIntent`'s: it parks a `CompletableDeferred` in
+     *    `resultByCode[code - ASYNC_REQUEST_CODE_START]` and `onActivityResult` completes it. Calling
+     *    [onActivityResult] here is therefore not a fake — it IS that channel's only entry point, and
+     *    the override's own `STD_REQUEST_CODE` arm is skipped by the code being async. This carries
+     *    the five label-manager entry points and `CurrentGeneralBookPage`'s my-document chooser.
+     *  - **`STD_REQUEST_CODE`** has no continuation to resume: classic answered it in
+     *    `MainBibleActivity.onActivityResult`. [applyInGraphStdResult] runs the same arms here, and
+     *    runs them NOW rather than parking them in [pendingActivityResult] — that deferral exists
+     *    because `onActivityResult` precedes `onResume`, and an in-graph answer arrives during a
+     *    composition of an already-resumed host with its repository already reclaimed.
+     *  - **`WORKSPACE_CHANGED`** (slice 8 B1) is neither: [applyInGraphWorkspaceResult]
+     *    runs classic's arm at once, for the same reason.
+     */
+    private fun deliverReadingResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == WORKSPACE_CHANGED) {
+            // Slice 8 (plan Correction 2): neither STD nor async. Through onActivityResult it would be
+            // parked in pendingActivityResult until an onResume an in-graph pop never produces.
+            applyInGraphWorkspaceResult(resultCode, data)
+            return
+        }
+        if (requestCode != ActivityBase.STD_REQUEST_CODE) {
+            onActivityResult(requestCode, resultCode, data)
+            return
+        }
+        applyInGraphStdResult(resultCode, data)
+    }
+
+    /** Classic's `WORKSPACE_CHANGED` arm, applied NOW -- see [deliverReadingResult]. */
+    private fun applyInGraphWorkspaceResult(resultCode: Int, data: Intent?) {
+        val extras = data?.extras ?: return
+        lifecycleScope.launch {
+            if (!readingCommands.applyWorkspaceChangedResult(resultCode, extras)) {
+                Log.i(TAG_READING_RESULTS, "An in-graph workspace answer named no change; nothing applied.")
+            }
+        }
+    }
+
+    /**
+     * Classic `MainBibleActivity.onActivityResult`'s `STD_REQUEST_CODE` arms for the kinds a
+     * destination of THIS host's graph produces (slice 8 added `ChooseDocument` and `GenBookKey`),
+     * applied through the one implementation `ReadingCommands` now holds.
+     *
+     * Deliberately NOT merged with [applyPendingActivityResult]: that dispatcher handles the kinds a
+     * SEPARATE Activity can still produce, and its `else` arm's "a second host instance?" warning is
+     * still true of them. `MyDocumentPages`, `MyDocuments`, `Bookmarks` and `ReadingProgress` are the
+     * opposite case — they can only arrive here, in-graph. The three chooser kinds arrive either way
+     * while any caller still reaches a separate chooser Activity; their arms here and there are the
+     * same one-line delegations.
+     *
+     * A `RESULT_CANCELED` answer is a user who left without choosing, and nothing is applied here.
+     * Backing out of an in-graph CHOOSER never reaches this function at all (a pop publishes
+     * nothing); classic's cancel arm for that case is [answerAbandonedReadingRequests].
+     */
+    private fun applyInGraphStdResult(resultCode: Int, data: Intent?) {
+        if (resultCode != RESULT_OK) return
+        val extras = data?.extras ?: return
+        when (val kind = ActivityResultKind.fromExtra(extras.getString(ActivityResultKind.EXTRA))) {
+            ActivityResultKind.MyDocumentPages -> readingCommands.applyChosenMyDocumentPage(extras)
+            ActivityResultKind.MyDocuments -> readingCommands.applyChosenMyDocument(extras)
+            ActivityResultKind.ChooseDocument -> readingCommands.applyChosenDocument(extras.getString("book"))
+            ActivityResultKind.GenBookKey -> {
+                val (book, key) = KeyChooserResults.genBookKeyFrom(extras)
+                readingCommands.applyChosenGenBookKey(book, key)
+            }
+            ActivityResultKind.Bookmarks,
+            ActivityResultKind.ReadingProgress -> {
+                if (!readingCommands.applyChosenPassageResult(kind, extras)) {
+                    Log.w(TAG_READING_RESULTS, "A $kind answer named nothing to open; not applied.")
+                }
+            }
+            else -> Log.w(
+                TAG_READING_RESULTS,
+                "An in-graph STD_REQUEST_CODE answer of kind $kind has no arm here; not applied."
+            )
+        }
+    }
+
+    /**
+     * Apply what [onActivityResult] held, now that [onResume] has reconciled this host's reading
+     * state.
+     *
+     * **A host that owes no reading view drops it, LOUDLY, and clears the slot** (T8b fix round 1,
+     * I3). This is reachable: `CurrentPageManager.setCurrentDocument`'s auto-open calls
+     * `startKeyChooser(CurrentActivityHolder.currentActivity!!)`, which can be this host on the
+     * `download` route. Applying there would write into a reading workspace this host does not own
+     * -- classic would not have applied it either, since the result would have gone to whatever
+     * `MainBibleActivity` existed. Two things follow from clearing rather than merely skipping: the
+     * drop is visible in the log instead of silent (Ruling D), and a host that is LATER navigated
+     * onto `reading` by [onNewIntent] -- which flips [readingAppBootstrapped] -- cannot apply, on
+     * its next resume, a selection the user made minutes earlier on an unrelated screen.
+     *
+     * The kinds a SEPARATE Activity can still produce are the only ones handled: `ChooseDocument`,
+     * `GenBookKey` (general book, dictionary and map all share that shape).
+     * `MyDocumentPages`, `MyDocuments`, `Bookmarks` and `ReadingProgress` are destinations of THIS
+     * host's own graph, so their results are delivered in-graph by `NavResultChannel` and cannot
+     * arrive here; one that does means a second host instance was created, and it is logged rather
+     * than half-applied.
+     *
+     * The cancel arm is classic's first statement (`MainBibleActivity.kt:1741-1747`): a cancelled
+     * chooser that left the page with no key at all goes back in history.
+     */
+    private fun applyPendingActivityResult() {
+        val pending = pendingActivityResult ?: return
+        pendingActivityResult = null
+        if (!readingAppBootstrapped) {
+            Log.w(
+                TAG_START_ROUTE,
+                "Dropping an Activity result at request code ${pending.requestCode}: this host owes " +
+                    "no reading view, so there is no workspace of its own to apply it to. Opened on " +
+                    "a non-reading route?"
+            )
+            return
+        }
+        if (pending.requestCode != ActivityBase.STD_REQUEST_CODE) {
+            applyNonStdActivityResult(pending)
+            return
+        }
+        val result = pending.data
+        if (result === CANCELLED_STD_RESULT) {
+            // Only a cancel [onActivityResult] believed to be the user's ever gets this far.
+            if (windowControl.activeWindowPageManager.currentPage.key == null) goBackInHistory()
+            return
+        }
+        val extras = result?.extras ?: return
+        when (val kind = ActivityResultKind.fromExtra(extras.getString(ActivityResultKind.EXTRA))) {
+            null -> {}
+            ActivityResultKind.ChooseDocument -> readingCommands.applyChosenDocument(extras.getString("book"))
+            ActivityResultKind.GenBookKey -> {
+                val (book, key) = KeyChooserResults.genBookKeyFrom(extras)
+                readingCommands.applyChosenGenBookKey(book, key)
+            }
+            else -> Log.w(
+                TAG_START_ROUTE,
+                "$kind arrived through onActivityResult on a host that delivers it in-graph -- " +
+                    "a second host instance? Not applied."
+            )
+        }
+    }
+
+    // ——— reading-host re-typing T8d: the request codes classic answers OUTSIDE STD_REQUEST_CODE ——
+    //
+    // **The defect this pays, and why T8c could not see it.** T8c enumerated outward from the
+    // reading view's call sites and stopped at `NavResultChannel`. Enumerated from the ANSWERING
+    // side instead -- classic `MainBibleActivity.onActivityResult`'s own `when (requestCode)` --
+    // classic answers FOUR request codes and this host answered one. Three were falling through the
+    // `requestCode != STD_REQUEST_CODE` early return that used to be this override's second line:
+    //
+    //  - `WORKSPACE_CHANGED` (94). Since slice 8 B5 the selector is a destination
+    //    of this graph: the launch at `WORKSPACE_CHANGED` is a self-launch and its answer arrives
+    //    through the reading destination's Workspace collector (`deliverReadingResult` ->
+    //    `applyInGraphWorkspaceResult`), not through `onActivityResult`.
+    //  - `IntentHelper.REFRESH_DISPLAY_ON_FINISH` (2) and
+    //    `IntentHelper.UPDATE_SUGGESTED_DOCUMENTS_ON_FINISH` (3). `Screen.Settings` IS in
+    //    `ScreenLauncher.MIGRATED` and the Download screen is a route of this graph, so on THIS host
+    //    both launches are `singleTop` SELF-launches: the platform answers with `onNewIntent`, the
+    //    route is pushed onto the live graph above `reading`, and NO Activity result is ever
+    //    produced (`aCancelFromThisIntentWouldBeTheUsers`' third bullet quotes the platform
+    //    javadoc). So there is nothing for an `onActivityResult` arm to catch, and the answer these
+    //    two codes were asking for -- "the user has come back" -- is the graph returning to
+    //    `reading`. That is what [readingReturnDebts] records and [applyReadingReturnDebts] spends.
+    //    Both arms are answered in `onActivityResult` TOO, for the case the platform does create a
+    //    second instance (this host not being top of its task at the moment of the launch). Both CAN
+    //    arrive for one launch: the platform also delivers a synthetic RESULT_CANCELED for the
+    //    self-launch (F53). Fix batch 1 §2.5a: `onActivityResult` drops that cancel when a debt is
+    //    recorded for its code, so the return work is paid once, on return, by the debt.
+
+    /**
+     * Classic's two request-code arms that are not a chooser answer, applied on THIS host through
+     * the one implementation `ReadingCommands` holds (T8d).
+     *
+     * `WORKSPACE_CHANGED` is the real Activity result; the other two arrive here only in the
+     * second-instance case described in the block comment above -- their normal path is
+     * [applyReadingReturnDebts].
+     */
+    private fun applyNonStdActivityResult(pending: PendingActivityResult) {
+        when (pending.requestCode) {
+            WORKSPACE_CHANGED -> {
+                val extras = pending.data?.extras
+                if (extras == null) {
+                    Log.w(TAG_START_ROUTE, "A WORKSPACE_CHANGED result carried no extras; not applied.")
+                    return
+                }
+                lifecycleScope.launch {
+                    if (!readingCommands.applyWorkspaceChangedResult(pending.resultCode, extras)) {
+                        Log.i(TAG_START_ROUTE, "A WORKSPACE_CHANGED result named no change; nothing applied.")
+                    }
+                }
+            }
+            IntentHelper.REFRESH_DISPLAY_ON_FINISH,
+            IntentHelper.UPDATE_SUGGESTED_DOCUMENTS_ON_FINISH ->
+                applyReadingReturnWork(pending.requestCode)
+            else -> Log.w(
+                TAG_START_ROUTE,
+                "Request code ${pending.requestCode} reached the non-STD dispatcher with no arm; " +
+                    "not applied.",
+            )
+        }
+    }
+
+    /**
+     * What this host owes the reading view once the graph comes back to it — one entry per request
+     * code whose launch was a SELF-launch and can therefore never produce an Activity result.
+     *
+     * **Why a record at launch time rather than a hook on the destination that was opened.** It is
+     * the same answer [stdRequestCancelIsTheUsers] and [readingResultRequests] gave: the single
+     * `startActivityForResult(Intent, Int, Bundle?)` funnel is the ONE place where the request code
+     * and the target are both in hand, `awaitIntent` passes through it too, and no call site has to
+     * change. The destination itself knows neither which code opened it nor whether the reading view
+     * is what it will return to.
+     *
+     * **It cannot be spent twice**: [applyReadingReturnDebts] empties the set before applying, so a
+     * second arrival at `reading` finds nothing owed. **It cannot be spent never**: every launch at
+     * one of [RETURN_TO_READING_REQUEST_CODES] either records a debt (self-launch, answered here) or
+     * produces a real Activity result (answered by [applyPendingActivityResult]) -- and a self-launch
+     * pushes its route above `reading` on THIS graph, whose only way out is back to `reading` or out
+     * of the host entirely. **It cannot be spent on somebody else's answer**: the codes are recorded,
+     * not the screens, and both of them mean exactly "the user has been somewhere and is back".
+     *
+     * **Carried across a `recreate()`** ([onSaveInstanceState]), which is not a detail: writing
+     * `discrete_mode` in Settings calls `SettingsHost.maybeRecreateForSettingsKey`, and the alias swap that
+     * recreate does NOT perform is the very thing the debt is owed for.
+     */
+    private val readingReturnDebts = linkedSetOf<Int>()
+
+    /**
+     * Note that a self-launch at a request code whose only possible answer is "the user came back"
+     * has been made — see [readingReturnDebts]. Called from the [startActivityForResult] funnel.
+     */
+    private fun recordReadingReturnDebt(intent: Intent, requestCode: Int) {
+        if (requestCode !in RETURN_TO_READING_REQUEST_CODES) return
+        // A null CHECK rather than `intent.component?.className`, for the reason
+        // [readingResultKindForLaunch] states: `ActivityResultDispatchGuardTest` text-scans all of
+        // `src/main/java` for that spelling, and a textual guard's false positive is answered by
+        // writing the code the way its siblings do, never by weakening the guard.
+        val component = intent.component ?: return
+        if (component.className != javaClass.name) return
+        readingReturnDebts += requestCode
+    }
+
+    /**
+     * The graph has navigated; if it landed on `reading` and anything was owed, pay it.
+     *
+     * `internal` so `ReadingHostReturnDebtTest` can drive the decision without a composed graph;
+     * the WIRING (this host's `OnDestinationChangedListener`) is what
+     * `ReadingHostAnsweredRequestCodeGuardTest` pins.
+     */
+    internal fun applyReadingReturnDebts(route: String?) {
+        if (route?.substringBefore('?') != NavRoutes.READING) return
+        if (readingReturnDebts.isEmpty()) return
+        val owed = readingReturnDebts.toList()
+        readingReturnDebts.clear()
+        if (!readingAppBootstrapped) {
+            // Ruling D: loud, and cleared rather than left -- [applyPendingActivityResult]'s own
+            // non-bootstrapped arm makes the same choice for the same reason.
+            Log.w(
+                TAG_START_ROUTE,
+                "Dropping what was owed on return to the reading view ($owed): this host owes no " +
+                    "reading view at all.",
+            )
+            return
+        }
+        owed.forEach { applyReadingReturnWork(it) }
+    }
+
+    /**
+     * F57: spend [updateDocumentsPending] when the graph comes back to the reading destination.
+     *
+     * Deliberately keyed on the FLAG, not on a request code. `DocumentChanges.installedChanged` is
+     * posted from six destinations and from `doDownload`; what matters is that documents changed, not
+     * who launched. [readingReturnDebts]' request-code arms stay as they are -- they answer "what did
+     * this particular launch owe", which is a different question.
+     *
+     * Before this, the flag's only consumer was [reconcileReadingStateOnResume], reachable only from
+     * `onResume` -- which a pop inside the same Activity never produces. Measured on the device: a
+     * window stayed on its "not installed" rendering for 75 s, until an unrelated trip to another
+     * Activity finally produced an onResume.
+     *
+     * `internal` for the same reason [applyReadingReturnDebts] is: `ReadingDocumentRefreshOnReturnTest`
+     * drives it without a composed graph.
+     */
+    internal fun applyPendingDocumentUpdateOnReturnToReading(route: String?) {
+        if (route?.substringBefore('?') != NavRoutes.READING) return
+        if (!updateDocumentsPending) return
+        if (!readingAppBootstrapped) return
+        updateDocuments()
+    }
+
+    /**
+     * Slice 8 (plan Correction 3): the graph is back on `reading` and a chooser request is still open
+     * with no answer pending -- the user backed out without choosing. A real chooser Activity answered
+     * that with `RESULT_CANCELED`; this answers it the same way:
+     *  - an async code resumes its `awaitIntent` with a cancel (`CurrentGeneralBookPage.awaitChosenKey`'s
+     *    own cancel arm then runs);
+     *  - `STD_REQUEST_CODE` runs classic's cancel arm, exactly as [applyPendingActivityResult] does for a
+     *    finished chooser: a page left with no key goes back in history.
+     *
+     * The destination listener runs this synchronously on the pop; a chooser that DID answer published
+     * into its channel before popping (`deliverNavResult`), so a pending value means "answered", never
+     * "abandoned". `internal` so a test can drive it without a composed graph.
+     *
+     * Both arms' history step runs BEFORE the reading destination has recomposed, i.e. while
+     * `ReadingViewVisibility.isVisible` is still false, so `HistoryManager.goBack()` also calls
+     * [leaveCurrentScreen]. That override leaves nothing while the graph is on `reading` -- without
+     * it, backing out of a chooser would pop `reading` or, as the start destination, finish the host.
+     *
+     * The history step is this host's [goBackInHistory] override, which replays the reading history
+     * directly on `reading` -- `HistoryTraversal.goBack()` would refuse there, since this host's
+     * `isIntegrateWithHistoryManager` is off outside Search/ReadingPlan ([setHistoryRoute]).
+     */
+    internal fun answerAbandonedReadingRequests(route: String?) {
+        if (route?.substringBefore('?') != NavRoutes.READING) return
+        val abandoned = readingResultRequests.claimAbandoned { kind ->
+            readingResultChannelFor(kind).pending.value != null
+        }
+        for ((kind, code) in abandoned) {
+            Log.i(TAG_READING_RESULTS, "A $kind request at code $code was left without an answer; answering it as a cancel.")
+            when {
+                code == ActivityBase.STD_REQUEST_CODE ->
+                    if (readingAppBootstrapped && windowControl.activeWindowPageManager.currentPage.key == null) {
+                        goBackInHistory()
+                    }
+                code >= ActivityBase.ASYNC_REQUEST_CODE_START -> onActivityResult(code, RESULT_CANCELED, null)
+            }
+        }
+    }
+
+    /**
+     * Open Backup & restore in-graph and suspend until the user has left it (`BackupNavigation.backupPopup` calls
+     * this on the nav host). The in-flight request and its supersede/already-there rules live in
+     * [net.bible.sharedui.app.backup.BackupFeatureHost.awaitDestination].
+     */
+    internal suspend fun awaitBackupDestination() {
+        val controller = navController ?: run {
+            Log.w(TAG_NAV_HOST, "Backup requested before the graph composed; ignored.")
+            return
+        }
+        appHosts.backup.awaitDestination(controller.currentDestination?.route) {
+            navigateToRoute(controller, NavRoutes.BACKUP)
+        }
+    }
+
+    /** Called by the destination listener: releases a pending [awaitBackupDestination] once Backup left the stack. */
+    private fun completeBackupReturnIfLeft(controller: NavController) {
+        if (!appHosts.backup.hasPendingReturn) return
+        val stillThere = try {
+            controller.getBackStackEntry(NavRoutes.BACKUP)
+            true
+        } catch (e: IllegalArgumentException) {
+            false
+        }
+        if (!stillThere) appHosts.backup.completeReturn()
+    }
+
+    /** The channel each [ReadingResultKind]'s collector reads. Exhaustive, so a new kind cannot be forgotten. */
+    private fun readingResultChannelFor(kind: ReadingResultKind): NavResultChannel<*> = when (kind) {
+        ReadingResultKind.ManageLabels -> manageLabelsResults
+        ReadingResultKind.MyDocumentPages -> myDocumentPagesResults
+        ReadingResultKind.ReadingProgress -> readingProgressResults
+        ReadingResultKind.Bookmarks -> bookmarkResults
+        ReadingResultKind.MyDocuments -> myDocumentsResults
+        ReadingResultKind.KeyChooser -> keyChooserResults
+        ReadingResultKind.ChooseDocument -> documentResults
+        ReadingResultKind.Workspace -> workspaceResults
+    }
+
+    /** The mode [applyWindowModeFor] last applied; `null` below [appOwnsImeInsetFromSdk]. Test seam:
+     *  `setDecorFitsSystemWindows` is not observable under Robolectric. */
+    @VisibleForTesting
+    internal var lastAppliedWindowMode: WindowMode? = null
+        private set
+
+    /**
+     * Applies the window's decor-fits flag and soft-input mode for [route]. The policy itself lives
+     * in [windowModeFor] (F59 fix round 2 made it per destination; fix batch 2 F68 made reading
+     * edge-to-edge from API 30).
+     *
+     * **Two call sites, one authority.** [onCreate] calls this with the resolved start route, before
+     * `setContent` (so no frame is laid out under the wrong mode for a `reading` start). The
+     * `OnDestinationChangedListener` registered in `setContent`'s `DisposableEffect(navController)` --
+     * the SAME listener [applyReadingReturnDebts] already uses -- calls it on every subsequent
+     * navigation, forward and back, which is what keeps a `reading` -> settings -> `reading` round trip
+     * correct: `reading`'s own one-shot [bootstrapIfNeeded] does not run again on the second arrival
+     * (it is memoised), so without this listener the window would keep the previous destination's mode.
+     *
+     * [ReadingAppBootstrap.setSoftKeyboardMode] never contradicts this: it only runs from
+     * [bootstrapIfNeeded], and both of that function's call sites are gated on
+     * `route == NavRoutes.READING`.
+     */
+    private fun applyWindowModeFor(route: String?) {
+        val mode = windowModeFor(route, Build.VERSION.SDK_INT, appOwnsImeInsetFromSdk) ?: return
+        WindowCompat.setDecorFitsSystemWindows(window, mode.decorFitsSystemWindows)
+        window.setSoftInputMode(mode.softInputAdjust)
+        // A decor-fits flip changes who consumes the insets; re-dispatch so the ledger and Compose
+        // see the new values now rather than on the next unrelated inset change.
+        ViewCompat.requestApplyInsets(window.decorView)
+        lastAppliedWindowMode = mode
+    }
+
+    /**
+     * Classic `MainBibleActivity.onActivityResult`'s last two arms, in classic's own order: the
+     * `UPDATE_SUGGESTED_DOCUMENTS_ON_FINISH` refresh (`updateActions()`, which on this host is
+     * [onToolbarStateMayHaveChanged]) and the `REFRESH_DISPLAY_ON_FINISH` tail
+     * (`preferenceSettingsChanged()`; fix batch 5 §1.2 removed the locale process restart that
+     * used to precede it -- the Application now follows `locale_pref` live).
+     *
+     * **One arm per code, spelled out** (T8d fix round, review finding 1). The
+     * `UPDATE_SUGGESTED_DOCUMENTS_ON_FINISH` half used to be an early `if` and the other half the
+     * bare inner `when`, which left `REFRESH_DISPLAY_ON_FINISH` un-named in this body -- so
+     * `ReadingHostAnsweredRequestCodeGuardTest.everyReturnToReadingCodeHasItsOwnArm` had nothing to
+     * match on for it. Deleting either arm now fails that guard, and the `else` makes a code added
+     * to [RETURN_TO_READING_REQUEST_CODES] without an arm loud rather than silent (Ruling D).
+     */
+    private fun applyReadingReturnWork(requestCode: Int) {
+        onReadingReturnWorkForTest?.let { it(requestCode); return }
+        when (requestCode) {
+            IntentHelper.UPDATE_SUGGESTED_DOCUMENTS_ON_FINISH -> onToolbarStateMayHaveChanged()
+            IntentHelper.REFRESH_DISPLAY_ON_FINISH -> {
+                // In-graph Settings return never restarts the Activity to refresh this window flag.
+                refreshScreenKeepOn()
+                readingCommands.preferenceSettingsChanged()
+            }
+            else -> Log.w(
+                TAG_START_ROUTE,
+                "Request code $requestCode was owed work on return to the reading view and has no " +
+                    "arm here; nothing applied.",
+            )
+        }
+    }
+
+    /**
+     * **T8a item 3: the bootstrap bridge, re-armed for the one window it did not cover.**
+     *
+     * [bootstrapIfNeeded] adds this host to [ReadingViewVisibility]'s `activityHosts` — the bridge
+     * over the gap between bootstrap and the `reading` destination's first composition, which no
+     * effect inside the graph can cover. [onPause] retires it. Nothing re-armed it, so a host
+     * bootstrapped -> paused before composing -> resumed reported `isVisible == false`.
+     *
+     * R7b accepted that window as harmless and named its own expiry in [ReadingViewVisibility]'s
+     * kdoc: "A task that gives the host another pre-composition producer of history items has to
+     * close this." **T8a item 2 is that task.** [handlePendingAgentResult], which its
+     * reconciliation runs from inside `onResume`, reaches `LinkControl.openAIDocument`/`openStudyPad`
+     * -> `showLink` -> `setKey(addHistoryItem = true)` -> a SYNCHRONOUS direct `HistoryManager.recordIfCreated` call, and
+     * `HistoryManager.createHistoryItem` reads `isVisible` while handling it. False there records a
+     * wrong `IntentHistoryItem` carrying this host's launch Intent instead of a `KeyHistoryItem` for
+     * the verse — the identical defect [bootstrapIfNeeded]'s ordering exists to prevent, one
+     * lifecycle callback later.
+     *
+     * **Conditional, which is why it does not resurrect what made `setActivityVisible` one-shot.**
+     * The kdoc's objection is to an UNCONDITIONAL re-arm, which "would report a reading view on
+     * screen for every other destination this host shows". The condition is the bridge's own
+     * meaning: this host owes a reading view ([readingAppBootstrapped]) that has not composed yet
+     * ([composeReadingViewHost] null). That field is memoised for the host's whole life, so once the
+     * destination has composed this can never fire again and the destination's own `enter`/`exit`
+     * owns the flag from then on — pinned by
+     * `ReadingHostBridgeRearmTest.aDisposedDestinationStillTurnsTheFlagOffAfterAResume`, which an
+     * unconditional re-arm fails.
+     *
+     * Before `super.onResume()` and before the reconciliation, for [bootstrapIfNeeded]'s reason: the
+     * direct `HistoryManager.recordIfCreated` call its producers make is synchronous.
+     */
+    private fun rearmBootstrapBridgeIfStillOwed() {
+        if (readingAppBootstrapped && composeReadingViewHost == null) {
+            ReadingViewVisibility.setActivityVisible(this, true)
+        }
+    }
+
+    /**
+     * Classic `MainBibleActivity.onResume`'s first arm (`:1970-1973`): `windowControl`'s repository
+     * is whichever reading host RESUMED last, so a host coming back to the front reclaims it.
+     *
+     * Flushes the previous owner first (CR-1 I1), like every takeover.
+     *
+     * @return whether it had to be reclaimed -- classic's `needRefresh`, which decides which of the
+     * two arms in [reconcileReadingStateOnResume] runs.
+     */
+    private fun reclaimWindowRepository(): Boolean {
+        return windowControl.takeWindowRepository(hostWindowRepository)
+    }
+
+    /**
+     * Step 3 of [reconcileReadingStateOnResume]: the active pane takes the key focus. A seam so a test can see the
+     * request (Robolectric's WebView never takes focus itself).
+     */
+    @VisibleForTesting
+    internal var requestPaneFocusOnResume: () -> Unit = { documentViewManager.documentView.asView().requestFocus() }
+
+    /**
+     * **T8a item 2: the rest of classic's `onResume` reconciliation block (`:1979-1988`), ported as
+     * a block rather than as a line.**
+     *
+     * R8 recorded a VERDICT here refusing to port `updateDocuments()` alone, and the argument was
+     * right: this host NOTIFIES `DocumentChanges.installedChanged` from six of its own destinations
+     * (Download, ChooseDocument, MyDocuments, backup restore) and subscribed to none of them, so a
+     * document installed from the Download screen did not appear until the workspace was reloaded --
+     * but a host that refreshed documents while never reconciling the workspace would have been
+     * worse, because the remaining gap would have stopped being visible. All four remaining parts
+     * are here, and what each does on THIS host is stated rather than assumed:
+     *
+     *  1. the `needRefresh` arm -- [reclaimWindowRepository] above, whose answer this takes -- and
+     *     its `currentWorkspaceId = currentWorkspaceId` reload, which reaches the real workspace
+     *     switch through [ReadingCommands.currentWorkspaceId] (R6c2 moved the setter there). It
+     *     TAKES PRECEDENCE over the document refresh, `else if` included, and classic does not clear
+     *     the pending flag on this path either -- so an update that arrived is consumed by the next
+     *     resume instead of being dropped.
+     *  2. [updateDocumentsPending], set by the subscription in [subscribeReadingHost].
+     *  3. the tilt-scroll resume. Classic calls `documentViewManager.documentView.asView()
+     *     .requestFocus()` unconditionally because its reading view is built in `onCreate`; this
+     *     host's is composed by the destination, so the call is gated on the composed view existing.
+     *     Ungated it would BUILD a `BibleView` from `onResume` on a host whose destination has not
+     *     composed yet -- work classic never does, for a view nothing is about to show.
+     *  4. [handlePendingAgentResult], verbatim.
+     *
+     * **Gated on [readingAppBootstrapped] as a whole**, which is this host's "I own a reading
+     * workspace": [hostWindowRepository] deliberately throws `UninitializedPropertyAccessException`
+     * off the reading route rather than falling back to another host's repository, and ~45 of this
+     * host's routes are not reading routes.
+     */
+    private suspend fun reconcileReadingStateOnResume(needRefresh: Boolean) {
+        if (needRefresh) {
+            readingCommands.switchWorkspace(readingCommands.currentWorkspaceId) // reload from db
+        } else if (updateDocumentsPending) {
+            updateDocuments()
+        }
+        // allow webView to start monitoring tilt by setting focus which causes tilt-scroll to resume
+        // #4196: not while find is open, or the pane (a WebView) takes the keys from the field and swallows Esc.
+        if (composeReadingViewHost != null && shouldClaimPaneFocusOnResume(searchBarOpen = readingCommands.composeSearchModeActive)) {
+            requestPaneFocusOnResume()
+        }
+
+        // Check for pending AI agent results that completed while app was backgrounded
+        handlePendingAgentResult()
+    }
+
+    /**
+     * Classic's `updateDocumentsPending` (`MainBibleActivity.kt:1704`), fed by the subscription in
+     * [subscribeReadingHost] and consumed by [reconcileReadingStateOnResume].
+     *
+     * Set on EVERY route, like classic's, and read only when this host owns a reading workspace: an
+     * event that arrives while this host is showing its Download destination is exactly the event
+     * the reading view must honour when it comes back.
+     */
+    @Volatile private var updateDocumentsPending = false
+
+    /** Classic `MainBibleActivity.updateDocuments()` (`:1706-1710`). */
+    private fun updateDocuments() {
+        hostWindowRepository.windowSync.reloadAllWindows(true)
+        onToolbarStateMayHaveChanged()
+        updateDocumentsPending = false
+    }
+
+    /** Classic `MainBibleActivity.handlePendingAgentResult()` (`:1991-2003`), verbatim. */
+    private fun handlePendingAgentResult() {
+        val session = AgentSessionManager.getCurrentSession() ?: return
+        val result = session.pendingResult ?: return
+        session.pendingResult = null
+        when (result) {
+            is PendingAgentResult.OpenDocument -> {
+                linkControl.openAIDocument(result.documentInitials, result.pageKey)
+            }
+            is PendingAgentResult.OpenStudyPad -> {
+                lifecycleScope.launch { linkControl.openStudyPad(result.labelId, result.scrollToEntryId) }
+            }
+        }
+    }
+
+    // T8a item 2 PAID R8's verdict on classic's `updateDocuments()`. R8 declined to port one line of
+    // a five-part block (`MainBibleActivity.kt:1964-1989`) and recorded the whole debt here; all
+    // five parts now exist -- [reclaimWindowRepository] and [reconcileReadingStateOnResume] above,
+    // whose kdocs carry what each does on THIS host and why. The RESUME-time half is what was owed:
+    // R8's own ENTRY-time load is [readingViewHost]'s and is covered there, and must not be ported
+    // a second time. Nothing of the block is still missing; the one deliberate difference from
+    // classic -- the tilt-scroll focus is gated on the destination having composed -- is stated at
+    // its own line rather than left for the next reader to discover.
+
+    /** The Welcome screen's install-progress subscription (see [subscribeReadingHost]). */
+    private val installProgress = Subscriptions()
+
+    private val hostSubscriptions = Subscriptions()
+
+    private var transportInsetsLinked = false
+
+    /**
+     * #4048: the Speak transport owns its visibility; the inset ledger follows it. Resolving the transport builds its
+     * state from the database, so a host started uninitialised (crash dialog -> Backup) must not do it before the app
+     * is initialised: there it threw DataBaseNotReady inside lifecycleScope, an uncaught coroutine failure. Once per host.
+     * [deferred] posts the collection instead of running it inline (Main.immediate): the late link runs from inside the
+     * reading bootstrap, which may itself be running inside a navigation callback or composition.
+     */
+    private fun linkTransportVisibilityToInsets(deferred: Boolean = false) {
+        if (transportInsetsLinked) return
+        transportInsetsLinked = true
+        lifecycleScope.launch(if (deferred) Dispatchers.Main else EmptyCoroutineContext) {
+            speakTransportServiceImpl.state.map { it.visible }.distinctUntilChanged().collect {
+                readingInsets.onTransportVisibilityChanged()
+            }
+        }
+    }
+
+    /**
+     * Registers this host's owner-stream subscriptions (cancelled in onDestroy via [hostSubscriptions]);
+     * called from onCreate. Six, all classic `MainBibleActivity.eventSubscriptions` ports (the Welcome
+     * progress line lives in [installProgress]): [DocumentChanges.installedChanged] (sets
+     * [updateDocumentsPending], ungated -- [reconcileReadingStateOnResume] decides whether there is a
+     * workspace to apply it to), [ScreenSettings.nightModeChanges] (guarded, below), and the four slice
+     * 8's final review restored (the cloud-sync timestamp write moved to `SyncService`) --
+     * [CurrentActivityHolder.appPositionChanges], [DatabaseContainer.workspacesSynced],
+     * [CloudSync.workspaceRefreshRequired] and [DatabaseContainer.databaseRestored] -- each gated on
+     * [readingAppBootstrapped], because a host that has not run the reading bootstrap owns neither a
+     * window repository nor the cloud-sync loop they act on. ([SystemBarSettingChanges.changes] is a
+     * seventh, ungated, and applies on every destination.)
+     *
+     * The night-mode subscription keeps classic's guard shape. **The guard is the point.** `paused` plus
+     * the `CurrentActivityHolder.currentActivity == this` identity check is the original author
+     * defending exactly the case this batch creates: TWO live reading-capable Activities, of which at
+     * most one is on screen. Without it both refresh their theme on every night-mode change -- the
+     * background one pointlessly, and (worse) it re-applies a theme to an Activity whose window is not
+     * the one the user is looking at.
+     */
+    private fun subscribeReadingHost() {
+        // An uninitialised start (Welcome, Backup) links it when it bootstraps a reading view ([bootstrapIfNeeded]).
+        if (!doNotInitializeApp) linkTransportVisibilityToInsets()
+        // T8a item 2: classic `MainBibleActivity.kt:498-500`. This host posts
+        // `DocumentChanges.installedChanged` from six of its own destinations and, until T8a,
+        // listened to none of them. UNGUARDED, exactly like classic's: the flag records that an
+        // update arrived, and [reconcileReadingStateOnResume] decides whether this host has a
+        // reading workspace to apply it to.
+        hostSubscriptions.add(DocumentChanges.installedChanged.subscribe {
+            updateDocumentsPending = true
+        })
+        hostSubscriptions.add(ScreenSettings.nightModeChanges.subscribe {
+            if(paused) return@subscribe
+            if(CurrentActivityHolder.currentActivity == this@NavHostComposeActivity) {
+                refreshIfNightModeChange()
+                // The light-sensor night flip does not recreate (`AbAppTheme.kt`), and the fullscreen
+                // page colour changes with it.
+                refreshSystemBars()
+            }
+        })
+        // Fix batch 2 (F77): the setting applies on every destination, immediately.
+        hostSubscriptions.add(SystemBarSettingChanges.changes.subscribeOnMain { refreshSystemBars() })
+
+        // Slice 8 final review, Important 1: the rest of classic `MainBibleActivity.eventSubscriptions`
+        // (at 7ac0b64fa), lost when F4 deleted the class. Every one of them is about THIS host's reading
+        // workspace or its cloud-sync loop, so each is gated on [readingAppBootstrapped]: a host on Welcome,
+        // Backup, InstallZip or any other non-reading start owns no window repository
+        // ([hostWindowRepository] throws), and a bootstrapped host is the one that owns the sync loop
+        // ([ReadingAppBootstrap.syncTriggers]) -- so the gate is exactly "the handler has something to act on".
+        // The workspace bodies live on [ReadingCommands], next to the workspace switch they drive.
+        hostSubscriptions.add(CurrentActivityHolder.appPositionChanges.subscribe { position ->
+            if (!readingAppBootstrapped) return@subscribe
+            if (position == AppPosition.BACKGROUND) {
+                wholeAppWasInBackground = true
+                readingAppBootstrap.syncTriggers.onBackground()
+            } else {
+                onToolbarStateMayHaveChanged() // classic's updateActions()
+                readingAppBootstrap.syncTriggers.onForeground()
+            }
+        })
+        hostSubscriptions.add(DatabaseContainer.workspacesSynced.subscribeOnMain { updated ->
+            if (!readingAppBootstrapped) return@subscribeOnMain
+            lifecycleScope.launch { readingCommands.applyWorkspacesUpdatedViaSync(updated) }
+        })
+        hostSubscriptions.add(cloudSync.workspaceRefreshRequired.subscribeOnMain {
+            if (!readingAppBootstrapped) return@subscribeOnMain
+            lifecycleScope.launch { readingCommands.applyWorkspaceRefreshRequired() }
+        })
+        hostSubscriptions.add(DatabaseContainer.databaseRestored.subscribeOnMain {
+            if (!readingAppBootstrapped) return@subscribeOnMain
+            lifecycleScope.launch { readingCommands.applyRestoredDatabase() }
+        })
+    }
+
+    /**
+     * Classic `MainBibleActivity.mWholeAppWasInBackground`: set by the [CurrentActivityHolder.appPositionChanges]
+     * subscription in [subscribeReadingHost], consumed by [onRestart].
+     */
+    private var wholeAppWasInBackground = false
+
+    /**
+     * Classic `MainBibleActivity.onRestart`: coming back after the WHOLE app was in background, the
+     * light/dark state may have changed meanwhile (system dark mode, the light sensor), so re-apply it.
+     */
+    override fun onRestart() {
+        super.onRestart()
+        lifecycleScope.launch {
+            if (wholeAppWasInBackground) {
+                wholeAppWasInBackground = false
+                refreshIfNightModeChange()
+            }
+        }
+    }
+
+    /**
+     * The route [onCreate] started this host's graph on — what [onSaveInstanceState] carries
+     * across a recreate so [onNewIntent]'s `setIntent` cannot change it. See [navHostStartRoute].
+     */
+    private var startRoute: String? = null
+
+    /**
+     * reading-host re-typing T8b step 4: pin the START route against [onNewIntent]'s `setIntent`.
+     *
+     * [NavRoutes.READING] for a host that has bootstrapped, whatever it was created with: owing a
+     * reading view is irreversible for a host's life ([readingAppBootstrapped] is memoised), the
+     * `NavHost`'s own saveable back stack restores the `reading` entry regardless, and that entry
+     * reads [hostWindowRepository], which throws unless [bootstrapIfNeeded] has run — which
+     * [onCreate] only does for that route.
+     */
+    override fun onSaveInstanceState(outState: Bundle) {
+        if (::appHosts.isInitialized) {
+            runCatching { CommonUtils.json.encodeToString(AppHostsState.serializer(), appHosts.saveState()) }
+                .onSuccess { outState.putString(STATE_APP_HOSTS, it) }
+                .onFailure { Log.w("AppHosts", "Not saving app hosts state", it) }
+        }
+        val route = if (readingAppBootstrapped) NavRoutes.READING else startRoute
+        if (route != null) outState.putString(STATE_START_ROUTE, route)
+        pendingReadingSearchRoute?.let { outState.putString("pending_reading_search", it) }
+        // T8d: what the reading view is owed on its way back has to survive a recreate(), because
+        // `SettingsHost.maybeRecreateForSettingsKey` IS the recreate -- and `discrete_mode`, the key whose
+        // launcher-alias swap only `preferenceSettingsChanged` performs, is one of its four.
+        if (readingReturnDebts.isNotEmpty()) {
+            outState.putIntArray(STATE_RETURN_DEBTS, readingReturnDebts.toIntArray())
+        }
+        // E6 RP-RESET: the reset plan codes travel in [appHosts]' state (`ReadingPlanRecreationState`).
+        // Slice 8 E2 fix round 1: a WELCOME/BACKUP-started host that initialised later (a flow left Welcome,
+        // InstallZip from Backup) still has its uninitialised START route saved above, so without this a
+        // recreate -- or a process-death restore -- would bring it back uninitialised: no FLAG_SECURE in
+        // discrete mode (Correction 6) and, after process death, Download on an uninitialised app.
+        if (initialisedAfterStart) outState.putBoolean(STATE_INITIALISED_AFTER_START, true)
+        super.onSaveInstanceState(outState)
+    }
+
+    /**
+     * Which route [onCreate] starts the graph on — see [navHostStartRoute] for the rules and
+     * [isSynthesisedUpIntent] for why the two ways of arriving with no route log at different levels.
+     *
+     * Its own function rather than inline in [onCreate] so that method stays short: the reading
+     * bootstrap has to be visibly close to the top of `onCreate` and before `setContent`, which
+     * `ReadingAppBootstrapTest.theReadingBootstrapIsReachedFromAllThreeReadingEntryPoints` checks by
+     * proximity.
+     */
+    /**
+     * Slice 8 §4 gate (c): a requested READING with no usable Bible resolves to WELCOME. Applied to the
+     * start route AND to [onNewIntent]'s route (plan Correction 7) -- the two ways READING enters this host.
+     *
+     * A start diverted here still runs INITIALISED: [doNotInitializeApp] reads the RAW launch route
+     * (`initRoute`), not this gated one, and is deliberately not routed through this gate -- the
+     * usable-Bible check itself needs the Books loaded. Accepted: initialising
+     * tolerates zero Bibles, and `FLAG_SECURE` ends up applied, the safer side.
+     */
+    private fun gatedReadingRoute(route: String): String =
+        net.bible.sharedui.app.gatedReadingRoute(route, { usableBibleGate() }) { Log.w(TAG_START_ROUTE, it) }
+
+    private fun resolveStartRoute(savedInstanceState: Bundle?): String = gatedReadingRoute(navHostStartRoute(
+        savedStartRoute = savedInstanceState?.getString(STATE_START_ROUTE),
+        intentRoute = intent.getStringExtra(EXTRA_ROUTE),
+    ) {
+        // T8b fix round 2, M1 reconsidered. Fix round 1 logged both causes at WARN because it
+        // believed they could not be told apart. They can -- see [isSynthesisedUpIntent], which
+        // reads the ACTION_MAIN + CATEGORY_LAUNCHER signature `Activity.getParentActivityIntent`
+        // gives every Up/TaskStackBuilder intent aimed at a parent that has no parent of its own.
+        // So the two get the levels they deserve: an Up affordance resolving the
+        // `parentActivityName` of one of the seven Activities that name this host is routine and
+        // WARNs; an in-app caller that built the Intent by hand and forgot `intentFor()` is a real
+        // routing bug and shouts.
+        if (isSynthesisedUpIntent(intent, javaClass.name)) {
+            Log.w(
+                TAG_START_ROUTE,
+                "Up/TaskStackBuilder intent carries no $EXTRA_ROUTE — opening " +
+                    "'${NavRoutes.READING}', which is what an Up target of this host means."
+            )
+        } else {
+            Log.e(
+                TAG_START_ROUTE,
+                "Started with no $EXTRA_ROUTE extra and no saved start route — defaulting to " +
+                    "'${NavRoutes.READING}'. Launch this host via NavHostComposeActivity.intentFor()."
+            )
+        }
+    })
+
+    /**
+     * The route this instance was (re)started on, captured before `super.onCreate` so that
+     * [doNotInitializeApp] -- which `ActivityBase.onCreate` reads before this class's own `onCreate`
+     * body runs -- answers for the route the graph will actually start on (saved state first, as
+     * [navHostStartRoute] resolves it).
+     */
+    private var initRoute: String? = null
+
+    override val blockOnCipherUnlockAtStart: Boolean get() = false
+
+    /** Slice 8 §3.1 rule 2 -- see [routeStartsUninitialised]. A getter, so it is right before `onCreate` too. */
+    override val doNotInitializeApp: Boolean
+        get() = !initialisedAfterStart && routeStartsUninitialised(initRoute ?: intent?.getStringExtra(EXTRA_ROUTE))
+
+    /**
+     * Set by [initialiseIfStartedUninitialised]; from then on this host answers as an initialised one. Saved
+     * across a recreate and restored in [onCreate] BEFORE `super.onCreate` (next to [initRoute]), so that
+     * `ActivityBase.onCreate` itself initialises the app and applies the window state for the restored host.
+     */
+    private var initialisedAfterStart = false
+
+    /**
+     * Slice 8 spec §3.1 rule 2 (INSTALL_ZIP initialises "as today"). A host that STARTED
+     * uninitialised ([doNotInitializeApp], i.e. on WELCOME or BACKUP) performs, once, what
+     * `ActivityBase.onCreate` does for an initialised start: [CommonUtils.initializeApp] and
+     * [applyInitialisedWindowState]. Classic reached InstallZip as a separate Activity whose own
+     * `onCreate` did exactly that; in-graph, the destination has to ask for it. A no-op on a host that
+     * already initialised (every other start route, or a second call). After it, [doNotInitializeApp]
+     * reads false, so `ActivityBase.onRestart`'s keep-screen-on refresh runs as on any initialised host.
+     *
+     * Synchronous on the main thread, as classic's `onCreate` initialisation was. E2's Welcome gate reuses it.
+     *
+     * Returns false when the app could not be initialised because of damaged user data (#4112): the damage was handed
+     * over to the startup's recovery question and this host is finishing, so the caller must stop.
+     */
+    internal fun initialiseIfStartedUninitialised(): Boolean {
+        if (!doNotInitializeApp) return true
+        try {
+            CommonUtils.initializeApp(blockOnCipherUnlock = false)
+        } catch (e: Exception) {
+            e.corruptDatabasesOrNull() ?: throw e
+            routeToDamagedDataRecovery() // #4112
+            return false
+        }
+        applyInitialisedWindowState()
+        initialisedAfterStart = true
+        return true
+    }
+
+    /**
+     * Slice 8 E2: the first-run welcome's host-held orchestration. Built on first use -- every host's
+     * composition asks it for the destination's deps -- but cheap: its controller (a DB read) is built only
+     * by a WELCOME entry ([WelcomeFlow.controllerIfCreated]).
+     */
+    private var welcomeFlowOrNull: WelcomeFlow? = null
+
+    internal val welcomeFlow: WelcomeFlow
+        get() = welcomeFlowOrNull ?: WelcomeFlow(this).also { welcomeFlowOrNull = it }
+
+    /** Navigate the live graph with this host's single-top rule -- for collaborators such as [WelcomeFlow]. */
+    internal fun navigateInGraph(route: String) {
+        navController?.let { navigateToRoute(it, route) }
+    }
+
+    /**
+     * Fix batch 1 §2.5a test seam: when set, [applyReadingReturnWork] only reports the request code
+     * it was asked to pay, so a test can count payments without reaching `changeAppIconAndName`
+     * (whose `forceStopApp` is `exitProcess`).
+     */
+    @VisibleForTesting
+    internal var onReadingReturnWorkForTest: ((Int) -> Unit)? = null
+
+    /** Fix batch 1 §2.2 test seam: the daily reading controller the graph built. */
+    @VisibleForTesting
+    internal fun dailyReadingControllerForTest() = checkNotNull(appHosts.readingPlan.dailyReadingController)
+
+    /** Fix batch 1 test seam: the graph's current destination route (with its argument template). */
+    @VisibleForTesting
+    internal fun currentRouteForTest(): String? = navController?.currentDestination?.route
+
+    /**
+     * The last startup stage this host reached (MyDocument registration wait, content set, start-settings loads,
+     * nav controller published). Only read by test host waits: a timed-out wait reports it, so a rare suite-only
+     * stall names the stage it stopped at (#3947).
+     */
+    @VisibleForTesting
+    @Volatile internal var startStageForTest: String = "created"
+        private set
+
+    /**
+     * A WELCOME-started host (uninitialised, spec §3.1 rule 2) initialises the app AND its window when a flow
+     * leaves Welcome for Download / InstallZip: those screens were separate, initialised Activities before
+     * slice 8, so they had `FLAG_SECURE` in discrete mode (plan Correction 6) and an initialised app.
+     * Spec §3.1 rule 2: this IS [initialiseIfStartedUninitialised] (idempotent, a no-op once initialised);
+     * Welcome needs nothing beyond it on the way out -- the unlock attempt and the predicate belong to the
+     * way back, [welcomeAfterFlow].
+     */
+    internal fun initialiseLeavingWelcome() {
+        // #4112: the flow that asked must not go on (sync settings, navigation) on a host that handed over and finishes.
+        if (!initialiseIfStartedUninitialised()) throw DamagedDataHandedOver()
+    }
+
+    /**
+     * Slice 8 §4 gate (b), and `StartupComposeActivity.afterFlow`'s other half. After a welcome flow:
+     * `initializeAppCoroutine()` (unlocks books with stored keys), the shared unlock attempt
+     * (`gotoMainBibleActivity`'s), then the predicate. With a usable Bible: the initialised-window state
+     * (FLAG_SECURE, Correction 6, through [initialiseIfStartedUninitialised] so this host also answers as an
+     * initialised one from now on -- it is a reading host), the reading bootstrap, and READING replacing
+     * WELCOME. Without: stay and refresh, as `afterFlow` did. **Never writes `comingFromStartupActivity`**
+     * (Correction 5): an in-graph navigate produces no `onResume`, so the flag would outlive this transition
+     * and suppress the next real calculator prompt.
+     */
+    internal fun welcomeAfterFlow(): kotlinx.coroutines.Job {
+        val flow = welcomeFlow
+        return lifecycleScope.launch(Dispatchers.Main) {
+            try {
+                CommonUtils.initializeAppCoroutine()
+            } catch (e: Exception) {
+                // #4112: damaged user data found on the way back from a welcome flow goes to the recovery question.
+                e.corruptDatabasesOrNull() ?: throw e
+                routeToDamagedDataRecovery()
+                return@launch
+            }
+            unlockLockedBiblesIfNoneUsable(net.bible.service.sword.BookUnlocker { CommonUtils.unlockDocument(this@NavHostComposeActivity, it) }, usable = usableBibleGate)
+            if (!usableBibleGate()) {
+                flow.controller.setProgress(null)
+                flow.refreshInfo()
+                return@launch
+            }
+            // Fix round 1: not re-entrant by construction -- the unlock prompt suspends, so two overlapping
+            // calls (a Restore finishing while a flow returns) would each push a READING entry. Only the one
+            // that still finds WELCOME current transitions.
+            val controller = navController ?: return@launch
+            if (controller.currentDestination?.route != NavRoutes.WELCOME) return@launch
+            // After initializeAppCoroutine, its initializeApp() is a no-op: what it adds is the window state.
+            if (!initialiseIfStartedUninitialised()) return@launch
+            bootstrapIfNeeded {
+                // Mark only after reading preparation succeeds, before its notices can run.
+                net.bible.sharedui.app.notice.ReleaseNotice.dismissForWelcome(
+                    CommonUtils.isBeta, CommonUtils.isDiscrete, CommonUtils.mainVersion, CommonUtils.settings,
+                )
+            }
+            if (hasBackStackEntry(controller, NavRoutes.READING)) {
+                // Slice 8 final review, finding 4: gate (c) via [onNewIntent] on a live reading host pushed
+                // WELCOME over an existing READING entry. Return to it; navigating a new one would stack two.
+                controller.popBackStack(NavRoutes.READING, inclusive = false)
+            } else {
+                controller.navigate(NavRoutes.READING) { popUpTo(NavRoutes.WELCOME) { inclusive = true } }
+            }
+        }
+    }
+
+    /**
+     * The destination listener's half of spec §4's re-check -- only after a flow LEFT Welcome.
+     *
+     * Fix round 1: [WelcomeFlow.awaitingReturn] is DERIVED here from the back stack, not set by the flows and
+     * not saved: a current destination other than WELCOME with a WELCOME entry beneath it means a flow is out.
+     * The listener fires with the current destination whenever it is (re-)registered, so a back stack restored
+     * by a recreate or after process death re-arms the re-check on its own. The first arrival at WELCOME (the
+     * start destination, nothing on top) arms nothing: StartupActivity already failed the check there.
+     */
+    internal fun recheckOnReturnToWelcome(controller: NavController, route: String?) {
+        if (route?.substringBefore('?') != NavRoutes.WELCOME) {
+            if (hasBackStackEntry(controller, NavRoutes.WELCOME)) welcomeFlow.awaitingReturn = true
+            return
+        }
+        val flow = welcomeFlowOrNull ?: return
+        if (!flow.awaitingReturn) return
+        flow.awaitingReturn = false
+        welcomeAfterFlow()
+    }
+
+    private fun hasBackStackEntry(controller: NavController, route: String): Boolean = try {
+        controller.getBackStackEntry(route)
+        true
+    } catch (e: IllegalArgumentException) {
+        false
+    }
+
+    /**
+     * Fix batch 2 §2.3: this host is NOT recreated on rotation (`orientation` is in its
+     * `configChanges`, F65), so BibleView must be told -- it re-derives `isSplitVertically` and
+     * re-sends its pane offsets on `WindowChange.LayoutConfigurationChanged` (the change
+     * `SplitModePreference` already notifies for the same reason).
+     */
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+            // AndroidX enableEdgeToEdge re-enables nav contrast in a decor child's configuration
+            // callback. Restore our route policy after that dispatch, even if the bar colour stays
+            // unchanged (and onTopBarColourReported therefore does not refresh it).
+            window.decorView.post { refreshSystemBars() }
+        }
+        windowStateService.notify(WindowChange.LayoutConfigurationChanged)
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        // #4176: crash safe mode; ActivityBase hands over before anything below reads the (uninitialised) app.
+        if (net.bible.android.control.report.StartupCrashGuard.safeMode) {
+            super.onCreate(savedInstanceState)
+            return
+        }
+        // A state loss is recoverable; a launch crash loop is not.
+        // After process death the system re-delivers the ORIGINAL launch intent; its link was already applied.
+        if (savedInstanceState != null) intent.removeExtra("openLink")
+        if (savedInstanceState == null) intent.consumeActivityListRequest(getKoin().getOrNull())
+        else intent.removeExtra(EXTRA_OPEN_ACTIVITY_LIST)
+        val launchRoute = intent.getStringExtra(EXTRA_ROUTE)
+        pendingReadingSearchRoute = if (savedInstanceState != null) savedInstanceState.getString("pending_reading_search")
+            else launchRoute?.takeIf { it.substringBefore('?') == "reading/search" }
+        if (launchRoute?.substringBefore('?') == "reading/search") intent.putExtra(EXTRA_ROUTE, NavRoutes.READING)
+        initRoute = savedInstanceState?.getString(STATE_START_ROUTE) ?: intent.getStringExtra(EXTRA_ROUTE)
+        initialisedAfterStart = savedInstanceState?.getBoolean(STATE_INITIALISED_AFTER_START, false) ?: false
+        // R6d: classic's `MainBibleActivity.onCreate` captures the theme in force here, before
+        // `super.onCreate`, and `BibleView` reads it through the host bundle. Same capture, same
+        // instant.
+        currentNightMode = ScreenSettings.nightMode
+        super.onCreate(savedInstanceState)
+        // #4112: damaged user data; the startup's recovery question has taken over and this host is finishing.
+        if (routedAwayAtStart) return
+        applyComposeHostWindowSetup()
+        // F59 (T9 walk, spec §3.1.1): the manifest keeps `adjustResize` on this Activity's block
+        // (a manifest attribute cannot be per-API). F59 fix round 2 (extra adversarial
+        // review): the soft-input mode is no longer set unconditionally here for the
+        // WHOLE window's life -- see [applyWindowModeFor]'s kdoc for why (only `reading` has an
+        // IME sink; every other destination this host hosts needs the manifest's `adjustResize`, not
+        // `ADJUST_NOTHING`). The call below runs once [resolveStartRoute] is known, still before
+        // `setContent`, which keeps spec §1.3's startup gap closed for a `reading` start (no frame is
+        // laid out between `super.onCreate` and that call for the framework to resize).
+        // The reading-view inset ledger's feed. Classic does this at MainBibleActivity.kt:678,
+        // bracketed by the same guard classic's registration sits behind
+        // (`MainBibleActivity.kt:674-675`); this host had a ledger (`readingInsets`, :1338) and
+        // nothing to fill it, so `bottomOffsetForWebView` lost its navigation-bar term, `imeHeight`
+        // was permanently 0 and the offsets-changed report was never emitted -- see the
+        // host-inset-ownership spec, section 1.3.
+        //
+        // Unlike ActivityBase's listener this one pads NOTHING at the window level: the scaffolds
+        // own the system-bar insets. Classic additionally calls updateBottomBars()/updateToolbar()
+        // here; both are classic-toolbar view updates with no counterpart on this host, so they are
+        // deliberately not faked.
+        //
+        // F59: this registration used to be gated on API 35+, "because below API 35
+        // setDecorFitsSystemWindows(window, true) means the framework insets the window itself". The
+        // T9 walk measured that premise false for the IME: the app window is full-bleed on API 30
+        // too, so `adjustResize` never shrank it, and with the gate on, the ledger was never fed
+        // below 35 and the padding this host now applies would always have been zero there.
+        //
+        // The gate matches [applyWindowModeFor]'s own gate below: SDK >= appOwnsImeInsetFromSdk
+        // (R/30 for this host), not below, and the SAME member -- not a separately-spelled constant
+        // that could drift from it. This registration itself is NOT route-aware (it only forwards
+        // insets into the ledger; [applyWindowModeFor] is what decides whether the window is even
+        // in a mode where the IME reaches it). Below that threshold the framework STILL resizes the
+        // window under `adjustResize` (kept above), AND the API 28 measurement shows the listener WOULD receive the IME there
+        // (ime.bottom=685 under adjustResize, spec §3.1.1) -- turning it on would feed the sink a
+        // second shrink on top of the framework's own, the double-shrink spec §3 warns about. So below
+        // 30 the listener stays off and the ledger (and the sink it feeds, Step 4) stays permanently
+        // 0, same as today.
+        //
+        // Below 35 `ComposeHostWindowSetup` sets decor-fits as the host-creation default;
+        // `applyWindowModeFor` overrides it per destination. Reading is edge-to-edge from API 30 (fix
+        // batch 2, F68): with decor-fits the decor consumed the IME inset before this listener saw it.
+        if (Build.VERSION.SDK_INT >= appOwnsImeInsetFromSdk) {
+            ViewCompat.setOnApplyWindowInsetsListener(findViewById(android.R.id.content)) { _, windowInsets ->
+                val systemBarInsets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
+                val imeInsets = windowInsets.getInsets(WindowInsetsCompat.Type.ime())
+                readingInsets.onWindowInsetsApplied(systemBarInsets, imeInsets)
+                windowInsets
+            }
+        }
+        subscribeReadingHost()
+        // Slice 8 E2: StartupComposeActivity's progress line on its welcome card.
+        installProgress.add(InstallZipProgress.messages.subscribeOnMain { welcomeFlowOrNull?.controllerIfCreated?.setProgress(it) })
+        val startRoute = resolveStartRoute(savedInstanceState)
+        this.startRoute = startRoute
+        // F59 fix round 2: the actual mode-setting call, now route-aware -- see
+        // [applyWindowModeFor]'s kdoc. Before `setContent` (below), so a `reading` start still
+        // closes spec §1.3's startup gap; a non-reading start sets `ADJUST_RESIZE` explicitly, which
+        // is a no-op against the manifest's own value but keeps this the ONE place that decides the
+        // mode rather than leaving a non-reading start to the manifest by omission.
+        applyWindowModeFor(startRoute)
+        refreshSystemBars(startRoute)
+        appHosts = AppHosts(getKoin(), this, hostPorts, AndroidStrings(this)).also { hosts ->
+            hosts.restoreState(savedInstanceState?.getString(STATE_APP_HOSTS)?.let {
+                runCatching { CommonUtils.json.decodeFromString(AppHostsState.serializer(), it) }
+                    .onFailure { e -> Log.w("AppHosts", "Ignoring unreadable app hosts state", e) }
+                    .getOrNull()
+            })
+        }
+        // R8: build [readingCommands] NOW, while this Activity is still CREATED.
+        //
+        // Its constructor calls `registerForActivityResult` (the reading view's background-image
+        // picker, `ReadingCommands.kt:263`) and `ActivityResultRegistry.register` THROWS once the
+        // owner is STARTED. A `by lazy` first touched from inside the composition is touched at
+        // attach time, i.e. RESUMED -- so before this line the reading destination died with
+        // "LifecycleOwner ... is attempting to register while current state is RESUMED" the first
+        // time it composed. Classic never had the problem: its own `readingCommands` is an eager
+        // field, registered while the Activity is being constructed.
+        //
+        // UNCONDITIONAL, unlike `bootstrapIfNeeded` above, because [onNewIntent] can navigate a
+        // live host onto `reading` long after RESUMED and there is no later instant at which the
+        // registration is legal. The cost the lazy was protecting against does not really exist
+        // here: the seven collaborators are `by inject()` delegates, `BibleViewFactory`'s
+        // constructor only logs and `MenuCommandHandler`'s only stores its arguments. The `by lazy`
+        // stays for its OTHER guarantee -- one command surface per host, which
+        // `ReadingHostChromeTest` pins.
+        @Suppress("UNUSED_EXPRESSION")
+        readingCommands
+        // Activity-result launchers must register while CREATED; only restoration and
+        // composition wait for the application-owned registration job.
+        if (startRoute == NavRoutes.READING && CommonUtils.myDocumentRegistration?.isCompleted == false) {
+            startStageForTest = "awaiting MyDocument registration"
+            lifecycleScope.launch {
+                CommonUtils.myDocumentRegistration?.join()
+                finishHostCreation(savedInstanceState, startRoute)
+            }
+        } else {
+            finishHostCreation(savedInstanceState, startRoute)
+        }
+    }
+
+    private fun finishHostCreation(savedInstanceState: Bundle?, startRoute: String) {
+        startStageForTest = "finishing host creation"
+        if (startRoute == NavRoutes.READING) bootstrapIfNeeded()
+        savedInstanceState?.getIntArray(STATE_RETURN_DEBTS)?.let { readingReturnDebts += it.toList() }
+        startStageForTest = "content set, start settings not loaded"
+        // Below hostBack and every Compose handler: catches an Esc that nothing above consumed (see escapeSink).
+        onBackPressedDispatcher.addCallback(this, escapeSink)
+        onBackPressedDispatcher.addCallback(this, hostBack)
+        setContent {
+            // Direct settings/download entry points can precede the startup coroutine.
+            // Do not compose synchronous settings consumers until their snapshot is loaded.
+            val uninitialisedStart = doNotInitializeApp
+            val loadedForStart by androidx.compose.runtime.produceState<Boolean?>(null, uninitialisedStart) {
+                // Welcome/restore deliberately leave the DB unopened and have no sync consumers.
+                if (!uninitialisedStart) {
+                    startStageForTest = "loading document-sync settings"
+                    documentSyncSettings.ensureLoaded()
+                    startStageForTest = "loading AI settings"
+                    CommonUtils.aiSettings.ensureLoaded()
+                }
+                startStageForTest = "start settings loaded"
+                value = uninitialisedStart
+            }
+            if (loadedForStart != uninitialisedStart) return@setContent
+            AbAppTheme {
+              CompositionLocalProvider(
+                LocalHostSystemBars provides hostSystemBars.value,
+                net.bible.sharedui.components.LocalVolumeScrollRegistry provides volumeScrollRegistry,
+              ) {
+              FailClosedLinkRouting {
+                val navController = rememberNavController()
+                // Publish the controller for onNewIntent (see its kdoc); unbound with the
+                // composition, so the field is never a handle onto a dead graph.
+                DisposableEffect(navController) {
+                    this@NavHostComposeActivity.navController = navController
+                    startStageForTest = "nav controller published"
+                    // T8d: the graph coming back to `reading` IS the answer a self-launched
+                    // Settings/Download screen gives -- see [readingReturnDebts]. Registered here
+                    // rather than in a destination effect so that nothing in `:sharedUi` has to
+                    // learn about request codes; the listener fires immediately with the current
+                    // destination, which is what pays a debt restored across a recreate().
+                    //
+                    // F57: the SAME listener also spends a pending document update on return to
+                    // `reading` -- see [applyPendingDocumentUpdateOnReturnToReading]'s kdoc.
+                    //
+                    // F59 fix round 2: the SAME listener also keeps the soft-input mode current --
+                    // see [applyWindowModeFor]'s kdoc for why this is the one wiring that makes a
+                    // `reading` -> elsewhere -> `reading` round trip restore `ADJUST_NOTHING` (that
+                    // destination's own one-shot bootstrap does not run a second time).
+                    val onDestinationChanged = NavController.OnDestinationChangedListener { controller, destination, _ ->
+                        syncHostBack(controller)
+                        // A warning shown on reading does not arm an exit for a press after a round trip elsewhere.
+                        if (destination.route?.substringBefore('?') != NavRoutes.READING) lastBackPressed = null
+                        deliverPendingReadingSearch()
+                        applyReadingReturnDebts(destination.route)
+                        answerAbandonedReadingRequests(destination.route)
+                        applyPendingDocumentUpdateOnReturnToReading(destination.route)
+                        applyWindowModeFor(destination.route)
+                        refreshSystemBars(destination.route)
+                        completeBackupReturnIfLeft(controller)
+                        recheckOnReturnToWelcome(controller, destination.route)
+                    }
+                    navController.addOnDestinationChangedListener(onDestinationChanged)
+                    onDispose {
+                        navController.removeOnDestinationChangedListener(onDestinationChanged)
+                        this@NavHostComposeActivity.navController = null
+                        syncHostBack(null)
+                    }
+                }
+                // An onNewIntent route that arrived before this composition existed — see
+                // onNewIntent's null-controller branch.
+                LaunchedEffect(navController) {
+                    pendingNewIntentRoute?.let { route ->
+                        pendingNewIntentRoute = null
+                        navigateToRoute(navController, route)
+                    }
+                }
+                val graphs = remember {
+                    appHosts.graphs(
+                        navController,
+                        AppResultChannels(
+                            readingProgress = readingProgressResults,
+                            bookmark = bookmarkResults,
+                            manageLabels = manageLabelsResults,
+                            labelEdit = labelEditResults,
+                            repositoryEditor = repositoryEditorResults,
+                            myDocumentPages = myDocumentPagesResults,
+                            myDocuments = myDocumentsResults,
+                            keyChooser = keyChooserResults,
+                            document = documentResults,
+                            installZip = installZipResults,
+                            workspace = workspaceResults,
+                            textSettings = textSettingsResults,
+                            beforeSwitchMyDocument = ::onSwitchMyDocumentFromPages,
+                        ),
+                    )
+                }
+                /**
+                 * The reading destination's deps (nav-graph slice 7 Task 6; the [ReadingNavDeps.content]
+                 * slot made real by reading-host re-typing R8). All four slots are now real ports of
+                 * `MainBibleActivity` behaviour.
+                 */
+                val readingNavDeps = remember {
+                    ReadingNavDeps(
+                        // R7b: the identity the destination registers its visibility and its host
+                        // handlers under, so neither counts while this Activity is backgrounded.
+                        host = this@NavHostComposeActivity,
+                        // Classic MainBibleActivity's manifest android:label (AndroidManifest.xml:103).
+                        // This host's own block carries no label at all, so without this the reading
+                        // view's window title would become the application label instead.
+                        windowTitle = getString(R.string.app_name_short),
+                        onBack = ::readingArmBack,
+                        content = {
+                            // R8: the real reading view, composed by THIS host's own
+                            // `ComposeReadingViewHost` -- see [readingViewHost] for why the instance
+                            // is the Activity's and not this composition's.
+                            //
+                            // The ~340-line argument block lives in `ComposeReadingViewHost
+                            // .ReadingView`, NOT here: `install()` (the classic ViewGroup mount) and
+                            // this destination bind the identical arguments, and two copies of a
+                            // 71-parameter list is two things to keep true where only one would ever
+                            // be edited. R8 extracted it from `install` for exactly that reason.
+                            val host = remember { readingViewHost() }
+                            LaunchedEffect(host) { deliverPendingReadingSearch() }
+                            host.ReadingView()
+                        },
+                        onKey = { key -> readingViewKeyPressed(key) },
+                        onScreenTurnedOn = { readingViewScreenTurnedOn() },
+                        onScreenTurnedOff = { readingViewScreenTurnedOff() },
+                        setWindowTitle = { title -> setTitle(title) },
+                        // T8c: the answers this destination's own launches produce -- see
+                        // `readingResultCollectors` and the block comment above it.
+                        results = readingResultCollectors,
+                        onSearchHandoff = { request ->
+                            requestReadingSearch(request)
+                        },
+                    )
+                }
+                AppRoot(
+                    navController = navController,
+                    startRoute = startRoute,
+                    graphs = graphs,
+                    readingGraph = { readingNavGraph(navController, readingNavDeps) },
+                    overlays = {
+                    // Every host's collectors and sheets (see AppHosts.Overlays), then the Android-only overlay pieces.
+                    appHosts.Overlays()
+
+                    AppDialogOverlay(
+                        onSheetOpening = {
+                            composeReadingViewHost?.closeModalOverlays()
+                            // Plan correction 11: an app-wide sheet request pre-empts a showing
+                            // import-mode choice (two modal sheets must never stack) -- see
+                            // AiPromptsDeps.onControllerLifecycle's kdoc.
+                            appHosts.ai.dismissImportModeChoice()
+                        },
+                    )
+                    },
+                )
+              }
+              }  // CompositionLocalProvider(LocalHostSystemBars)
+            }
+        }
+    }
+
+    // --- Bookmark cluster (BookmarkHost) ---------------------------------------------------------
+    // The bookmark list's, the label manager's and the label editor's deps, sessions, controllers and overlays live in
+    // `appHosts.bookmark` (`:sharedUi`, `net.bible.sharedui.app.bookmark`). The three result channels stay declared
+    // below: the reading destination's collectors read `bookmarkResults` and `manageLabelsResults`, and the channel
+    // guards read these declarations.
+
+    /**
+     * The My Documents screens' share of the bookmark recreation snapshot. Their sessions live in
+     * `appHosts.myDocuments`; `BookmarkHost` reads them through `AndroidBookmarkHostPlatform`.
+     * Null parts mean "not on screen"; the host then keeps what the saved state carried.
+     */
+    internal fun bookmarkDocumentsRecreation() = BookmarkDocumentsRecreation(
+        documentsSearch = appHosts.myDocuments.documentsSearchValue(),
+        pages = appHosts.myDocuments.pagesValue(isOnRoute(NavRoutes.MY_DOCUMENT_PAGES_PATTERN)),
+        // The entry belongs to the screen only while it is on top; a stale entry from an earlier visit is not saved.
+        cloudFilters = appHosts.cloudDocuments.filtersValue(isOnRoute(NavRoutes.CLOUD_DOCUMENTS_PATTERN)),
+    )
+
+    private fun isOnRoute(pattern: String): Boolean =
+        navController?.currentDestination?.route?.substringBefore('?') == pattern.substringBefore('?')
+
+    // --- AI cluster (AiHost) ---------------------------------------------------------------------
+    // The ten AI destinations' deps, controllers, tool lists and host baggage (connection settings labels, raw log
+    // share/copy/report, prompts CSV import/export) live in `appHosts.ai` (`:sharedUi`, `net.bible.sharedui.app.ai`).
+
+    // The reading plan destinations' deps, state and controllers live in `appHosts.readingPlan` (`:sharedUi`,
+    // `net.bible.sharedui.app.readingplan`).
+
+    /**
+     * How the reading-progress destination delivers its result, in either of the two ways it can
+     * be entered — see [NavResultChannel]'s own kdoc. `exitWithResult` here is exactly what
+     * `finishWithChapterResult`/`finishWithMemorizeResult` did by hand before this class existed:
+     * pack the byte-identical `Intent` ([NavResultIntents.forReadingProgress]), `setResult` and
+     * `finish()`.
+     */
+    private val readingProgressResults = NavResultChannel<ReadingProgressResult> { result ->
+        setResult(RESULT_OK, NavResultIntents.forReadingProgress(result))
+        finish()
+    }
+
+    // ——— The bookmark cluster's three result channels ————————————————————————————————————————
+    // All three were created here together, and handed to `BookmarkNavDeps` together, before their
+    // destinations existed: the alternative is a deps class that every later task has to widen.
+    //
+    // Until Task 6 only the live ones had a real `exitWithResult`. Fix round 1, Finding 1: the first
+    // version of this block also ported the not-yet-reachable exits "so the later task inherits a
+    // packing that is already right" -- and the bookmark one had ALREADY lost classic's try/catch
+    // (which logs and toasts `error_occurred` around `addHistoryItem`/`setResult`), with no caller
+    // and no test able to notice. That is the cost of unreachable code, and it is why each packing
+    // landed with its own destination and its own red-then-green test in `NavResultIntentsTest`.
+
+    /**
+     * The bookmark LIST's channel. Its exit is classic `BookmarksComposeActivity.onSelectBookmark`
+     * (`BookmarksComposeActivity.kt:165-194`), itself a mirror of `Bookmarks.bookmarkSelected`. The
+     * `ActivityResultKind.Bookmarks` tag belongs in the packing rather than in [BookmarkResult], for
+     * the reason [NavResultIntents.forReadingProgress] carries its own: the tag names the Intent's
+     * SHAPE to `MainBibleActivity`'s dispatcher, and is not part of what the destination decided.
+     *
+     * The half of the port that is HERE rather than in [NavResultIntents.forBookmarks] is the
+     * aliasing: classic hands ONE Intent object to `HistoryManager` and then to `setResult`, and a
+     * pure packing function cannot express "and the same object again". So this lambda holds the
+     * single `val`, the order of the two sinks, and classic's `try`/`catch` around them.
+     *
+     * Only [NavResultChannel]'s exit branch can ever run for it: nothing in any graph navigates to
+     * `BOOKMARKS_PATTERN`, so there is never a parent entry to publish to.
+     */
+    private val bookmarkResults = NavResultChannel<BookmarkResult> { result ->
+        // Classic `BookmarksComposeActivity.kt:187-194`, and the ORDER and the OBJECT are both part
+        // of it: ONE Intent is built, stored in the history list, and only then set as the result.
+        // `HistoryManager.createHistoryItem` (`:153-155`) keeps the very object it is handed inside
+        // an `IntentHistoryItem`, so building a second, structurally-equal Intent for `setResult`
+        // would silently unpick the aliasing classic relies on. Hence one `val` handed to both.
+        //
+        // The try/catch is classic's, kept deliberately: the first, speculative version of this
+        // lambda (written before this destination existed) had already lost it, with no caller and
+        // no test able to notice.
+        try {
+            val resultIntent = NavResultIntents.forBookmarks(result)
+            historyTraversal.historyManager.addHistoryItem(null, resultIntent)
+            setResult(RESULT_OK, resultIntent)
+            finish()
+        } catch (e: Exception) {
+            Log.e(TAG_BOOKMARKS, "Error on bookmarkSelected", e)
+            Toast.makeText(this, R.string.error_occurred, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    /**
+     * The label MANAGER's channel. Both of classic's exits — `saveAndExit`
+     * (`ManageLabelsComposeActivity.kt:573-644`) and the HIDELABELS reset path (`:663-668`) — build
+     * the identical `Intent().putExtra("data", data.toJSON())`, which is why [ManageLabelsResult]
+     * carries just the one string and [NavResultIntents.forManageLabels] needs no branch.
+     *
+     * Unlike [labelEditResults] this is a bare `Intent` and an unconditional `RESULT_OK`: classic
+     * has no cancel path at all (its Back press saves, `:320-326`), so there is no result-code /
+     * Intent pairing to keep together — see that function's kdoc for why [forLabelEdit] differs.
+     */
+    private val manageLabelsResults = NavResultChannel<ManageLabelsResult> { result ->
+        setResult(RESULT_OK, NavResultIntents.forManageLabels(result))
+        finish()
+    }
+
+    /**
+     * The label EDITOR's exit — the one channel here with a live destination. The packing itself is
+     * [NavResultIntents.forLabelEdit] (classic `LabelEditComposeActivity.finishWithData`, `:249-254`,
+     * and the `Cancel` arm of its `onFinish`, `:242-245`), delegated for the same reason
+     * `readingProgressResults` three fields above delegates: a lambda in this class can only be
+     * exercised by launching the host, and the `"data"` extra plus the OK/CANCELED split IS the
+     * contract `ManageLabelsComposeActivity`'s launcher reads back. `NavResultIntentsTest` pins both
+     * cases.
+     *
+     * The three-outcomes-to-two collapse happened earlier, in `BookmarkHost.labelEditControllerFor`; by the time
+     * a result reaches here it is already one of these two.
+     */
+    private val labelEditResults = NavResultChannel<NavLabelEditResult> { result ->
+        val activityResult = NavResultIntents.forLabelEdit(result)
+        setResult(activityResult.resultCode, activityResult.data)
+        finish()
+    }
+
+    /**
+     * Deliberately unreachable, and the only channel in the tree whose exit throws. Every other
+     * channel's exit packs an Intent for an external caller; `CustomRepositoryEditor` has none --
+     * it is registered only as a child of `CustomRepositories`, is absent from
+     * `ScreenLauncher.MIGRATED`, and its route is built in exactly one place (the list arm). If
+     * this ever runs, someone gave the editor an external entry without giving it a result
+     * contract; fail loudly instead of packing an Intent nobody defined.
+     */
+    private val repositoryEditorResults = NavResultChannel<RepositoryResult> {
+        error("CustomRepositoryEditor is reachable only from CustomRepositories; it has no external entry")
+    }
+
+    // --- My Documents cluster (MyDocumentsHost) ---------------------------------------------------
+    // The document list's and the pages editor's deps, sessions, controllers and file flows live in
+    // `appHosts.myDocuments` (`:sharedUi`, `net.bible.sharedui.app.mydocuments`). The two result channels stay
+    // declared below: the reading destination's collectors read them, and the channel guards read these declarations.
+
+    /**
+     * `MyDocumentPages`'s channel -- the batch's second DUAL-ENTRY destination. Entered from
+     * outside (`CurrentGeneralBookPage`, today) this exits the host with the packed
+     * [NavResultIntents.forMyDocumentPages] result, exactly [labelEditResults]' shape three
+     * fields below; entered from inside (`MyDocuments`) it publishes to `pending` and pops instead.
+     */
+    private val myDocumentPagesResults = NavResultChannel<MyDocumentPagesResult> { result ->
+        val activityResult = NavResultIntents.forMyDocumentPages(result)
+        setResult(activityResult.resultCode, activityResult.data)
+        finish()
+    }
+
+    /**
+     * `MyDocuments`' channel. F60's `onSwitchDocument` gave this destination a SECOND, inside-graph
+     * entry mode (pushed on top of `reading` when there is no existing `MyDocuments` entry to reuse)
+     * -- see [MyDocumentsNavDeps.myDocumentsResults]' kdoc, now corrected -- so [deliver] no longer
+     * always takes this branch; `previousBackStackEntry` decides, same as every other dual-entry
+     * destination. This lambda is only the EXIT half, taken when there is no parent entry (the plain
+     * host-start-destination case): pack the result exactly as [NavResultIntents.forMyDocuments] did
+     * before this channel existed, `setResult` and `finish`. The other half -- publish to `pending`
+     * and pop -- is consumed by the `ReadingResultKind.MyDocuments` entry in
+     * [readingResultCollectors] below.
+     */
+    private val myDocumentsResults = NavResultChannel<MyDocumentsResult> { result ->
+        val activityResult = NavResultIntents.forMyDocuments(result)
+        setResult(activityResult.resultCode, activityResult.data)
+        finish()
+    }
+
+    // --- Download cluster (DownloadHost, CloudDocumentsHost) --------------------------------------
+    // The download, custom repository and cloud documents destinations' deps, sessions, controllers
+    // and menus live in `appHosts.download` and `appHosts.cloudDocuments` (`:sharedUi`,
+    // `net.bible.sharedui.app.download`). `repositoryEditorResults` stays declared above: the channel guards read it.
+
+    // --- Chooser cluster (ChooserHost) -----------------------------------------------------------
+    // The four chooser destinations' deps, sessions and controllers live in `appHosts.chooser` (`:sharedUi`,
+    // `net.bible.sharedui.app.chooser`). The two result channels stay declared here: `KeyChooserResults` is a
+    // frozen `page` contract and the reading destination's collectors read them.
+
+    // ——— The chooser cluster's two result channels ——————————————————————————————————————————————
+    // TWO channels for FOUR destinations (design §6.2; the passage grid's own went with it, #4169) -- see
+    // `ChooserNavDeps`' own kdoc: the three key choosers already produce an identical payload consumed by
+    // a single arm.
+    //
+    // Every result on these channels is delivered IN-GRAPH and, since slice 8 B1, COLLECTED by
+    // the reading destination (`readingResultCollectors`), which packs it back into the classic
+    // chooser's Intent and applies it through `deliverReadingResult`. An abandoned chooser is answered
+    // as a cancel by `answerAbandonedReadingRequests`.
+    //
+    // All three `exitWithResult` lambdas stay a hard `error(...)`, as [repositoryEditorResults]'s
+    // does: it is the watchdog for an entry with no parent. These routes are never a start
+    // destination (spec §3.1 rule 1), so slice 2's host-side `exitWithResult` shim is deliberately
+    // not used for any of them. If one of these ever runs, a destination has been given an external
+    // entry without being given a result contract; fail loudly rather than pack an Intent nobody
+    // defined.
+
+    private val keyChooserResults = NavResultChannel<KeyChooserResult> {
+        error("slice 7 destinations are only entered in-graph")
+    }
+
+    private val documentResults = NavResultChannel<DocumentResult> {
+        error("slice 7 destinations are only entered in-graph")
+    }
+
+    // ——— slice 8 D1: InstallZip ———————————————————————————————————————————————————————————————————————
+    // Spec §3.1 rule 1: INSTALL_ZIP can be this host's START destination (the external redirect), so its
+    // channel's exitWithResult is a REAL exit carrying classic's two result codes (no data, M6). The deps, the opener,
+    // the session and the answer collector live in `appHosts.installZip` (`InstallZipHost`); the channel stays here
+    // because only the Activity can `setResult`/`finish`.
+
+    private val installZipResults = NavResultChannel<InstallZipResult> { result ->
+        setResult(if (result == InstallZipResult.OK) RESULT_OK else RESULT_CANCELED)
+        finish()
+    }
+
+    /** Registered at construction, i.e. before STARTED (the rule `ReadingCommands`' own launcher taught R8). */
+    private val installZipNotificationPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { /* no-op, as classic */ }
+
+    /**
+     * Classic InstallZip's notification-permission ask, kept exactly: API 33+ and only when not granted, a plain
+     * launcher, NO in-app rationale dialog (so not the shared `NotificationPermission` port).
+     */
+    internal fun requestInstallZipNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            installZipNotificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+
+    /**
+     * Open InstallZip in-graph; [onResult] runs once with its answer. A one-line delegate to `appHosts.installZip`
+     * (`InstallZipHost.open`): the reading view's JS bridge (`page` package) reaches it through the activity.
+     */
+    internal fun openInstallZip(
+        action: String? = null,
+        uris: List<Uri> = emptyList(),
+        onResult: (InstallZipResult) -> Unit = {},
+    ): Unit = appHosts.installZip.open(action, uris.map { DocumentRef(it.toString()) }, onResult)
+
+    // --- Workspace cluster (WorkspaceHost) -------------------------------------------------------
+    // The selector's and the text display settings' deps, sessions and controllers live in `appHosts.workspace`
+    // (`:sharedUi`, `net.bible.sharedui.app.workspace`). The two result channels stay declared here: the reading
+    // destination's collector reads `workspaceResults`, and the channel guards read these declarations. Every
+    // result is delivered IN-GRAPH, so both `exitWithResult` lambdas stay a hard `error(...)` -- the watchdog for
+    // an entry with no parent (these routes are never a start destination, spec §3.1 rule 1).
+
+    private val workspaceResults = NavResultChannel<WorkspaceResult> {
+        error("slice 7 destinations are only entered in-graph")
+    }
+
+    private val textSettingsResults = NavResultChannel<TextSettingsResult> {
+        error("slice 7 destinations are only entered in-graph")
+    }
+
+    /**
+     * Drops what only lives as long as this Activity: a visit to the workspace selector that ended without a
+     * result (see `WorkspaceHost.onHostDestroy`, which discards the workspaces it cloned).
+     */
+    override fun onDestroy() {
+        if (routedAwayAtStart) {
+            super.onDestroy()
+            return
+        }
+        ReadingViewVisibility.setActivityVisible(this, false)
+        ReadingHostPresence.clearForeground(this)
+        if (::appHosts.isInitialized) appHosts.onHostDestroy()
+        // R4: the host's own subscriptions, so an Activity recreation (e.g. a
+        // config change) does not leak one registration per rotation.
+        hostSubscriptions.cancelAll()
+        installProgress.cancelAll()
+        // R8, and classic's `MainBibleActivity.onDestroy` (`:1594`) line for line: the reading view
+        // has its OWN event subscriptions and its own coroutine scope, so without this an
+        // Activity recreation leaks one of each per rotation. Null on every non-reading route,
+        // where [readingViewHost] was never called; `dispose()` does not null the field, so a
+        // second call would still find it and is harmless.
+        composeReadingViewHost?.dispose()
+        // The factory is Activity-owned, unlike a Compose destination or a workspace. Recreation
+        // must destroy both cached and parked views, or their subscriptions retain this old host.
+        readingCommands.bibleViewFactory.clear()
+        // T8a item 4: the other end of bootstrapIfNeeded()'s registerNetworkCallback(). A no-op on
+        // the ~45 routes that never bootstrap; on a reading route it removes THIS bootstrap's own
+        // callback object, so a second live host keeps its own -- see ReadingAppBootstrap's KDoc.
+        readingAppBootstrap.unregisterNetworkCallback()
+        super.onDestroy()
+    }
+
+    private val cloudSync: CloudSync get() = org.koin.java.KoinJavaComponent.get(CloudSync::class.java)
+    private val documentSyncSettings: DocumentSyncSettings get() = org.koin.java.KoinJavaComponent.get(DocumentSyncSettings::class.java)
+    companion object {
+        private const val TAG_BOOKMARKS = "BookmarksNavHost"
+
+        /** Host-wide concerns (onNewIntent routing), as opposed to one cluster's baggage. */
+        private const val TAG_NAV_HOST = "NavHostCompose"
+
+        /** Classic's 1000 ms double-back window (`MainBibleActivity.kt:807`). */
+        private const val BACK_EXIT_WINDOW_MS = 1000L
+        private const val TAG_BACK = "NavHostBack"
+
+        const val EXTRA_ROUTE: String = "nav_route"
+
+        /** Log tag for the start-route resolution in `onCreate`; see [navHostStartRoute]. */
+        private const val TAG_START_ROUTE = "NavHostStartRoute"
+
+        /** Log tag for the reading view's in-graph result collection (T8c). */
+        private const val TAG_READING_RESULTS = "ReadingNavResults"
+
+        /** [pendingActivityResult]'s "a chooser was cancelled" marker; a cancel carries no Intent. */
+        private val CANCELLED_STD_RESULT = Intent()
+
+        /**
+         * **Every request code classic `MainBibleActivity.onActivityResult` answers** (reading-host
+         * re-typing T8d). This host's [onActivityResult] takes exactly these and lets everything
+         * else fall through to `super` -- which is where `ActivityBase`'s async `resultByCode`
+         * bookkeeping (`awaitIntent`) and its `CALCULATOR_REQUEST` arm live, and neither of those is
+         * classic's to answer.
+         *
+         * Read by `ReadingHostAnsweredRequestCodeGuardTest`, which derives the list it checks from
+         * classic's own dispatcher rather than from here, so a code added to classic and not to this
+         * set fails rather than being silently dropped again.
+         */
+        private val ANSWERED_REQUEST_CODES = setOf(
+            ActivityBase.STD_REQUEST_CODE,
+            WORKSPACE_CHANGED,
+            IntentHelper.REFRESH_DISPLAY_ON_FINISH,
+            IntentHelper.UPDATE_SUGGESTED_DOCUMENTS_ON_FINISH,
+        )
+
+        /**
+         * The subset of [ANSWERED_REQUEST_CODES] whose launch, on THIS host, is normally a
+         * `singleTop` self-launch that produces no result at all — see [readingReturnDebts].
+         * `STD_REQUEST_CODE` is not one of them (its self-launches are menu rows that answer
+         * nothing, which is what `stdRequestCancelIsTheUsers` is about), and `WORKSPACE_CHANGED`
+         * is not either: its screen is a separate Activity for every host.
+         */
+        private val RETURN_TO_READING_REQUEST_CODES = setOf(
+            IntentHelper.REFRESH_DISPLAY_ON_FINISH,
+            IntentHelper.UPDATE_SUGGESTED_DOCUMENTS_ON_FINISH,
+        )
+
+        /** [onSaveInstanceState]'s key for [readingReturnDebts]. */
+        private const val STATE_RETURN_DEBTS = "nav_reading_return_debts"
+
+        /** [onSaveInstanceState]'s key for [initialisedAfterStart] (slice 8 E2 fix round 1). */
+        private const val STATE_INITIALISED_AFTER_START = "nav_initialised_after_start"
+
+        /** [onSaveInstanceState]'s key for [appHosts]' [AppHostsState] (a JSON string). */
+        private const val STATE_APP_HOSTS = "nav_app_hosts"
+
+        fun intentFor(context: Context, route: String): Intent =
+            Intent(context, NavHostComposeActivity::class.java).putExtra(EXTRA_ROUTE, route)
+    }
+}

@@ -18,7 +18,7 @@
 <template>
   <div
       @click="ambiguousSelection?.handle"
-      :class="{night: appSettings.nightMode, noAnimation: appSettings.disableAnimations, monochrome: appSettings.monochromeMode, colorEink: appSettings.colorEinkMode}"
+      :class="bibleViewRootClasses(appSettings)"
       :style="topStyle"
       :dir="direction"
   >
@@ -34,7 +34,7 @@
     <div class="window-id" v-if="appSettings.errorBox">{{appSettings.windowId}}</div>
     <DevelopmentMode :current-verse="currentVerse" v-if="config.developmentMode"/>
     <div v-if="calculatedConfig.topMargin > 0" class="top-margin" :style="`height: ${calculatedConfig.topOffset}px;`"/>
-    <div v-if="appSettings.hasActiveIndicator">
+    <div v-if="appSettings.hasActiveIndicator" :style="{'--corner-bottom-offset': cornerBottomOffset}">
       <div class="top-left-corner"/>
       <div class="top-right-corner"/>
       <div class="bottom-left-corner"/>
@@ -59,9 +59,9 @@
         <LoadingSpinner small/>
       </div>
     </div>
-    <template v-if="!modalOpen">
-      <div class="prev-page-button" @click.stop="scrollUpDown(true)" :style="{width: `${calculatedConfig.marginLeft}px`}"/>
-      <div class="next-page-button" @click.stop="scrollUpDown()" :style="{width: `${calculatedConfig.marginRight}px`}" />
+    <template v-if="!modalOpen && !isDesktopHost">
+      <div class="prev-page-button" @click.stop="tapPageTurn(true)" :style="{width: `${calculatedConfig.marginLeft}px`}"/>
+      <div class="next-page-button" @click.stop="tapPageTurn(false)" :style="{width: `${calculatedConfig.marginRight}px`}" />
     </template>
     <div class="pagenumber"
          :style="{bottom: pageNumberBottom}"
@@ -71,6 +71,7 @@
         {{ pageNumber }}/{{ pageCount }}
       </div>
     </div>
+    <OverlayScrollbar v-if="isIosHost" :top-inset="appSettings.topOffset" :bottom-inset="appSettings.bottomOffset"/>
     <ReadingProgress v-if="config.showReadingProgress" :text="progressText" :bottom="readingProgressBottom"/>
     <template v-if="appSettings.einkMode && config.scrollHelperLines && config.pageScrollAmount < 100">
       <div
@@ -82,10 +83,10 @@
       />
     </template>
     <div v-if="appSettings.einkMode && config.showPageButtons" class="page-buttons" :style="{bottom: `${(appSettings.isBottomWindow ? appSettings.bottomOffset : 0) + 12}px`}">
-      <button class="page-button" @click.stop="scrollUpDown(true)">
+      <button class="page-button" @click.stop="tapPageTurn(true)">
         <FontAwesomeIcon :icon="faChevronUp"/>
       </button>
-      <button class="page-button" @click.stop="scrollUpDown()">
+      <button class="page-button" @click.stop="tapPageTurn(false)">
         <FontAwesomeIcon :icon="faChevronDown"/>
       </button>
     </div>
@@ -122,8 +123,9 @@ import {useInfiniteScroll} from "@/composables/infinite-scroll";
 import {useGlobalBookmarks} from "@/composables/bookmarks";
 import {setupEventBusListener} from "@/eventbus";
 import {useScroll} from "@/composables/scroll";
+import {useTapPageTurns} from "@/composables/tap-page-turns";
 import {clearLog, useAndroid} from "@/composables/android";
-import {Deferred, setupWindowEventListener, waitNextAnimationFrame} from "@/utils";
+import {cssFontFamily, Deferred, setupWindowEventListener, waitNextAnimationFrame} from "@/utils";
 import ErrorBox from "@/components/ErrorBox.vue";
 import BookmarkModal from "@/components/modals/BookmarkModal.vue";
 import DevelopmentMode from "@/components/DevelopmentMode.vue";
@@ -150,8 +152,14 @@ import {useMemorization} from "@/composables/memorization";
 import {useVerseNotifier} from "@/composables/verse-notifier";
 import {useAddonFonts} from "@/composables/addon-fonts";
 import {useFontAwesome} from "@/composables/fontawesome";
-import {black, useConfig, white} from "@/composables/config";
-import {calcHelperLinePositions, calcMaxScrollY, calcPageScrollDistance, calcRelativePageNumbers} from "@/composables/page-scroll";
+import {bibleViewRootClasses, black, useConfig, white} from "@/composables/config";
+import {
+    calcActiveCornerBottomOffset,
+    calcHelperLinePositions,
+    calcMaxScrollY,
+    calcPageScrollDistance,
+    calcRelativePageNumbers,
+} from "@/composables/page-scroll";
 import {useOrdinalHighlight} from "@/composables/ordinal-highlight";
 import {useModal} from "@/composables/modal";
 import {useCustomCss} from "@/composables/custom-css";
@@ -162,9 +170,13 @@ import AmbiguousSelection from "@/components/modals/AmbiguousSelection.vue";
 import ChapterNavigationButtons from "@/components/ChapterNavigationButtons.vue";
 import LoadingSpinner from "@/components/LoadingSpinner.vue";
 import ReadingProgress from "@/components/ReadingProgress.vue";
+import OverlayScrollbar from "@/components/OverlayScrollbar.vue";
 import {ProgressDoc, useReadingProgress} from "@/composables/use-reading-progress";
 import {backgroundImageLayer} from "@/code/background-image";
+import {adoptDocumentGeneration} from "@/bridge/document-generation";
 
+const isDesktopHost = document.documentElement.classList.contains("desktop-host");
+const isIosHost = document.documentElement.classList.contains("ios-host");
 console.log("BibleView setup");
 useAddonFonts();
 useFontAwesome();
@@ -198,7 +210,7 @@ const customCss = useCustomCss();
 provide(customCssKey, customCss);
 
 const scroll = useScroll(config, appSettings, calculatedConfig, verseHighlight, documentPromise);
-const {doScrolling, scrollToId, scrollY} = scroll;
+const {doScrolling, scrollY} = scroll;
 provide(scrollKey, scroll);
 const globalBookmarks = useGlobalBookmarks(config);
 const android = useAndroid(globalBookmarks, config);
@@ -250,7 +262,7 @@ onUnmounted(() => {
     contentResizeObserver = null;
 })
 
-const {currentVerse, currentKey} = useVerseNotifier(calculatedConfig, android, scroll, lineHeight);
+const {currentVerse, currentKey, updateCurrentVerse} = useVerseNotifier(calculatedConfig, android, scroll, lineHeight);
 const {progressText} = useReadingProgress(config, documents as ProgressDoc[], currentVerse, currentKey, calculatedConfig, topElement, strings);
 
 const customFeatures = useCustomFeatures(android);
@@ -264,15 +276,18 @@ const {
     loadTextAtEnd,
     documentSupportsChapterNavigation,
     infiniteScrollIsEnabled,
-    reachedEnd
+    reachedEnd,
+    reachedStart,
 } = useInfiniteScroll(android, documents, config);
 
 const showChapterNavButtons = computed(() => {
     return documentSupportsChapterNavigation.value && !infiniteScrollIsEnabled.value;
 });
 const loadingCount = ref(0);
+let documentGeneration = 0;
 
 function addDocuments(...docs: AnyDocument[]) {
+    const generation = documentGeneration;
     async function doAddDocuments() {
         console.log("doAddDocuments, start")
         loadingCount.value++;
@@ -281,10 +296,13 @@ function addDocuments(...docs: AnyDocument[]) {
         // 2 animation frames seem to make sure that loading indicator is visible.
         await waitNextAnimationFrame();
         await waitNextAnimationFrame();
+        // A sync/navigation can clear the view while this insertion waits for fonts or frames.
+        if (generation !== documentGeneration) return;
         documents.push(...docs);
         await nextTick();
         await Promise.all(customCss.customCssPromises);
         await waitNextAnimationFrame();
+        if (generation !== documentGeneration) return;
         loadingCount.value--;
         if(loadingCount.value < 0) {
             loadingCount.value = 0;
@@ -296,12 +314,26 @@ function addDocuments(...docs: AnyDocument[]) {
 }
 
 setupEventBusListener("config_changed", async (deferred: Deferred) => {
-    const verseBeforeConfigChange = currentVerse.value;
+    // A navigation suppresses scroll notifications, so currentVerse can still name the
+    // previous viewport. Measure before reflow, including a position partway through a verse.
+    updateCurrentVerse(true);
+    const anchorId = `o-${currentVerse.value}`;
+    const anchor = document.getElementById(anchorId);
+    if (!anchor) return;
+    const top = anchor.getBoundingClientRect().top;
+    const generation = documentGeneration;
     await deferred.wait();
-    scrollToId(`o-${verseBeforeConfigChange}`, {now: true})
+    if (generation !== documentGeneration) return;
+    const reflowedAnchor = document.getElementById(anchorId);
+    if (reflowedAnchor) {
+        // Settings that do not move the text (colours) must not cause a scroll.
+        const delta = reflowedAnchor.getBoundingClientRect().top - top;
+        if (Math.abs(delta) >= 0.5) doScrolling(window.scrollY + delta, 0);
+    }
 })
 
-setupEventBusListener("clear_document", function clearDocument() {
+setupEventBusListener("clear_document", function clearDocument(nativeDocumentGeneration?: number) {
+    documentGeneration++;
     loadingCount.value = 0;
     footNoteCount = 0;
     documentsCleared();
@@ -310,6 +342,9 @@ setupEventBusListener("clear_document", function clearDocument() {
     clearLog();
     globalBookmarks.clearBookmarks();
     documents.splice(0)
+    // Calls about the old content keep its generation until it has left the DOM (#3975). Then native learns that the
+    // page shows the new document: it admits link navigations (which carry no generation) only from such a page.
+    adoptDocumentGeneration(nativeDocumentGeneration).then(() => android.documentShown(nativeDocumentGeneration ?? 0));
     scroll.scrollToId("top", {now: true});
 });
 
@@ -374,7 +409,7 @@ const contentStyle = computed(() => {
           hyphens: ${config.hyphenation ? "auto" : "none"};
           line-height: ${config.lineSpacing / 10}em;
           text-align: ${config.justifyText ? "justify" : "start"};
-          font-family: ${config.fontFamily};
+          font-family: ${cssFontFamily(config.fontFamily)};
           font-size: ${config.fontSize*appSettings.fontSizeMultiplier}px;
           --font-size: ${config.fontSize*appSettings.fontSizeMultiplier}px;
           `;
@@ -392,7 +427,7 @@ const modalStyle = computed(() => {
           --bottom-offset: ${appSettings.bottomOffset}px;
           --top-offset: ${appSettings.topOffset}px;
           --font-size:${config.fontSize*appSettings.fontSizeMultiplier}px;
-          --font-family:${config.fontFamily};`
+          --font-family:${cssFontFamily(config.fontFamily)};`
 });
 
 const topStyle = computed(() => {
@@ -459,6 +494,9 @@ function scrollUpDown(up = false) {
     doScrolling(window.scrollY + (up ? -scrollAmount.value : scrollAmount.value), 0)
 }
 
+// Taps on the margins and page buttons; a double tap (native full screen toggle) undoes them (#4083).
+const {tapPageTurn} = useTapPageTurns(scrollUpDown, y => doScrolling(y, 0));
+
 const helperLinePositions = computed(() =>
     calcHelperLinePositions(
         config.pageScrollAmount,
@@ -475,6 +513,11 @@ const helperLineClass = computed(() => {
         default: return 'helper-line-thin-dotted';
     }
 });
+
+// The bottom window's bar covers the screen edge, so its bottom corners sit on top of the bar instead.
+const cornerBottomOffset = computed(() =>
+    `${calcActiveCornerBottomOffset(appSettings.isBottomWindow, appSettings.bottomOffset)}px`
+);
 
 const pageNumberBottom = computed(() =>
     appSettings.isBottomWindow && !appSettings.bottomOffset ? '1cm' : `${appSettings.bottomOffset}px`
@@ -540,99 +583,80 @@ const direction = computed(() => appSettings.rightToLeft ? "rtl" : "ltr");
   pointer-events: none;
 }
 
-$dayAlpha: 0.07;
-$nightAlpha: 0.3;
 $borderDistance: 0;
-$colorEinkAccent: rgba(0, 0, 255, 0.6);
-$colorEinkAccentNight: rgba(196, 196, 255, 0.8);
+
+// Active-window corner: the screen corner filled up to a concave quarter circle. The curve is tangent
+// to both screen edges, so the paint thins to nothing along them and blends into the edge with no
+// angular line end. Paint goes through `color` (currentColor in the gradient) so it follows the theme.
+// Colored modes soften the inner edge (--corner-softness > 1); monochrome modes (color e-ink included)
+// keep it crisp, since gradients dither badly on e-ink, and smaller, since a hard edge reads larger.
+$cornerRadius: 32px;
+$cornerRadiusCrisp: 16px;
+// Night only (#4154): the tone-30 primary container on a dark (often coloured) workspace is barely
+// distinguishable from the page, and on a dense tablet 32 CSS px is a small share of the screen. Night
+// therefore uses the brighter primary and larger corners; the light theme keeps its size (bigger
+// would distract there).
+$cornerRadiusNight: 48px;
+$cornerSoftness: 1.4;
 
 .active-window-corner {
   position: fixed;
   z-index: -1;
-  height: 20px;
-  width: 20px;
-  border-width: 2.5px;
+  width: var(--corner-radius);
+  height: var(--corner-radius);
+  --corner-radius: #{$cornerRadius};
+  --corner-softness: #{$cornerSoftness};
 
+  // Night: the theme's primary (pale tone-80) keeps contrast against a dark or coloured workspace; the
+  // primary container (tone-30) nearly vanished there (#4154). Without theme colours (grey-base modes)
+  // the pale fallback stays. The monochrome rules below come later and win for radius and colour.
   .night & {
-    border-color: rgba(196, 196, 255, 0.8);
+    color: var(--ab-primary, rgba(196, 196, 255, 0.8));
+    --corner-radius: #{$cornerRadiusNight};
   }
 
-  border-color: rgba(0, 0, 255, 0.6);
+  color: var(--ab-primary, rgba(0, 0, 255, 0.6));
 
   .monochrome & {
-    border-color: black;
+    color: black;
+    --corner-radius: #{$cornerRadiusCrisp};
+    --corner-softness: 1;
   }
   .monochrome.night & {
-    border-color: white;
+    color: white;
   }
-  .colorEink & {
-    border-color: $colorEinkAccent;
+}
+
+// $centre: the circle's centre inside the box (the box corner farthest from the screen corner).
+@mixin active-corner($h, $v, $centre) {
+  #{$h}: $borderDistance;
+  @if $v == bottom {
+    // Lifted above the bottom window's bar (0 elsewhere or when the bar is hidden).
+    bottom: var(--corner-bottom-offset, $borderDistance);
+  } @else {
+    #{$v}: $borderDistance;
   }
-  .colorEink.night & {
-    border-color: $colorEinkAccentNight;
-  }
+  background: radial-gradient(circle at $centre, transparent calc(var(--corner-radius) - 0.5px), currentColor calc(var(--corner-radius) * var(--corner-softness)));
 }
 
 .top-left-corner {
   @extend .active-window-corner;
-  top: $borderDistance;
-  left: $borderDistance;
-  border-top-style: solid;
-  border-left-style: solid;
+  @include active-corner(left, top, 100% 100%);
 }
 
 .top-right-corner {
   @extend .active-window-corner;
-  top: $borderDistance;
-  right: $borderDistance;
-  border-top-style: solid;
-  border-right-style: solid;
-}
-
-.bottom-right-corner {
-  @extend .active-window-corner;
-  bottom: $borderDistance;
-  right: $borderDistance;
-  border-bottom-style: solid;
-  border-right-style: solid;
+  @include active-corner(right, top, 0 100%);
 }
 
 .bottom-left-corner {
   @extend .active-window-corner;
-  bottom: $borderDistance;
-  left: $borderDistance;
-  border-bottom-style: solid;
-  border-left-style: solid;
+  @include active-corner(left, bottom, 100% 0);
 }
 
-.active-window-indicator {
-  position: fixed;
-  z-index: -1;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  border-style: solid;
-  border-width: 15px;
-
-  .night & {
-    border-color: rgba(255, 255, 255, $nightAlpha);
-  }
-
-  border-color: rgba(0, 0, 0, $dayAlpha);
-
-  .monochrome & {
-    border-color: black;
-  }
-  .monochrome.night & {
-    border-color: white;
-  }
-  .colorEink & {
-    border-color: $colorEinkAccent;
-  }
-  .colorEink.night & {
-    border-color: $colorEinkAccentNight;
-  }
+.bottom-right-corner {
+  @extend .active-window-corner;
+  @include active-corner(right, bottom, 0 0);
 }
 
 .top-margin {
@@ -643,32 +667,18 @@ $colorEinkAccentNight: rgba(196, 196, 255, 0.8);
   right: 0;
 
  .night & {
-    background-color: rgba(255, 255, 255, 0.15);
+    background-color: rgba(var(--accent-rgb), 0.15);
   }
 
-  background-color: rgba(0, 0, 0, 0.15);
+  background-color: rgba(var(--accent-rgb), 0.15);
 
   .noAnimation & {
     background-color: unset;
-    border-bottom: 1px dashed rgba(0, 0, 0, 0.5);
+    border-bottom: 1px dashed rgba(var(--accent-rgb), 0.5);
     font-smooth: never;
   }
   .night.noAnimation & {
-    border-bottom: 1px dashed rgba(255, 255, 255, 0.5);
-  }
-  // Accent blue at lower alpha (cannot reuse $colorEinkAccent — different alpha)
-  .colorEink & {
-    background-color: rgba(0, 0, 255, 0.25);
-  }
-  .colorEink.night & {
-    background-color: rgba(196, 196, 255, 0.35);
-  }
-  .colorEink.noAnimation & {
-    background-color: unset;
-    border-bottom: 1px dashed $colorEinkAccent;
-  }
-  .colorEink.night.noAnimation & {
-    border-bottom: 1px dashed $colorEinkAccentNight;
+    border-bottom: 1px dashed rgba(var(--accent-rgb), 0.5);
   }
 }
 
@@ -678,15 +688,30 @@ a {
   .night & {
     color: #7b7bff;
   }
+
+  // Links can carry their own colors, including clicked references and rendered HTML.
+  .pureMonochrome & {
+    color: black !important;
+  }
+  .pureMonochrome.night & {
+    color: white !important;
+  }
 }
 
+// The marker and its note badge are inline-block on purpose. As plain inline boxes holding only an
+// SVG icon (no text), WebKit (iOS WKWebView) leaves their own line-height out of `vertical-align: top`
+// and lifts the icon to the line box top, about 0.8em above where Blink (Android WebView) draws it.
+// An inline-block's height is its line-height in both engines, so both place the icon alike; Blink's
+// icon position does not change. A marker with a "×N" count was already equal: text makes WebKit count it.
 .bookmark-marker {
   @extend .superscript;
+  display: inline-block;
   font-size: 60%;
   top: -0.8em;
   cursor: pointer;
   > .bookmark-marker-note {
     @extend .superscript;
+    display: inline-block;
     font-size: 60%;
     top: -0.5em;
     padding-left: 2px;
@@ -709,7 +734,10 @@ a {
   font-size: 120%;
   line-height: 0.5em; // make sure this does not increase modal title height
   &.toggled {
-    color: #d5d5d5;
+    color: var(--ab-on-primary-container, #d5d5d5);
+    .monochrome & {
+      color: inherit;
+    }
   }
 
   &.right {
@@ -718,7 +746,18 @@ a {
   cursor: pointer;
   background-color: inherit;
   border: none;
-  color: white;
+  // A/B batch 4b residual fix: this button renders inside .modal-header (ModalDialog's close
+  // button, plus the buttons/extra-buttons slots used by several modal components). Batch 4b
+  // themed the header's background/foreground pair (day: pale tone-90 container / matching dark
+  // on- text; night: dark container / light on- text), but this hardcoded `white` ignored that
+  // and stayed unreadable against the pale day-mode header (~1.3:1 contrast). Follow the header's
+  // foreground instead — `background-color: inherit` right above already establishes that buttons
+  // DO pick up inherited paint here, so `inherit` is the natural fix, not a new themed CSS custom
+  // property (see themeColors.spec.js EXPECTED_FALLBACKS, which enumerates every such consumer;
+  // this file does not need to join it). Night mode is unaffected in practice: modal-header's
+  // night rule resolves its themed foreground token to a #e2e2e2 fallback, effectively the same
+  // near-white this hardcoded value used to be.
+  color: inherit;
   border-radius: 5pt;
   padding: 5pt 5pt;
   margin: 2pt 2pt;
@@ -766,10 +805,11 @@ a {
   height: 0.5cm;
   font-size: 70%;
   font-weight: bold;
-  color: var(--text-color);
-  background: rgba(207, 207, 207, 0.71);
+  color: var(--chip-text, var(--text-color));
+  background: rgba(var(--chip-rgb), 0.71);
   .noAnimation & {
     background-color: var(--background-color);
+    color: var(--text-color);
     border-width: 1px;
     border-style: solid;
     border-color: var(--text-color);
@@ -804,6 +844,18 @@ a {
   width: 100%;
   background: var(--background-color);
 
+  // The transparent native window bar sits over this blocker, above the page's noise layer.
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: url("~@/assets/noise.svg");
+    // Tile from the viewport origin, like the fixed reading-area .background, so there is no seam.
+    background-attachment: fixed;
+    opacity: var(--noise-opacity);
+    pointer-events: none;
+  }
+
   .noAnimation & {
     background: var(--background-color);
     border-color: var(--text-color);
@@ -836,13 +888,6 @@ a {
     opacity: 0.3;
   }
 
-  .colorEink & {
-    border-top-color: $colorEinkAccent;
-    opacity: 1;
-  }
-  .colorEink.night & {
-    border-top-color: $colorEinkAccentNight;
-  }
 }
 
 .page-buttons {
@@ -885,6 +930,14 @@ a {
       color: black;
       opacity: 1;
     }
+  }
+}
+
+
+@each $theme, $ink, $paper in (".pureMonochrome", black, white), (".pureMonochrome.night", white, black) {
+  #{$theme} {
+    .pagenumber { background: $paper; color: $ink; border: 1px solid $ink; border-color: $ink; }
+    .scroll-helper-line { opacity: 1; border-top-color: $ink; }
   }
 }
 

@@ -25,7 +25,7 @@
       <div v-if="editText" class="notes-display" :class="[{constraintDisplayHeight}, isMarkdown ? 'markdown-notes' : '']" @click="handleClicks">
         <div v-html="displayHtml"/>
       </div>
-      <div class="placeholder" v-else-if="showPlaceholder" @click="handleClicks">
+      <div class="placeholder" v-else-if="showPlaceholder && !exportMode" @click="handleClicks">
         <slot>
           {{ strings.editTextPlaceholder }}
         </slot>
@@ -66,6 +66,8 @@ const props = withDefaults(defineProps<{
     maxEditorHeight?: string
     constraintDisplayHeight?: boolean
     disableClickToEdit?: boolean
+    /** Read-only content (add-on collections): never enters edit mode by click. */
+    readOnly?: boolean
     noteEditorContext?: NoteEditorContext | null
 }>(), {
     editDirectly: false,
@@ -75,6 +77,7 @@ const props = withDefaults(defineProps<{
     maxEditorHeight: "inherit",
     constraintDisplayHeight: false,
     disableClickToEdit: false,
+    readOnly: false,
     noteEditorContext: null
 })
 
@@ -150,7 +153,7 @@ function handleClicks(event: MouseEvent) {
         }
         return;
     }
-    if (!props.disableClickToEdit) {
+    if (!props.disableClickToEdit && !props.readOnly) {
         editMode.value = true;
     }
 }
@@ -201,6 +204,18 @@ defineExpose({editMode});
     max-height: var(--max-height);
     overflow-y: auto;
     overscroll-behavior: contain;
+
+    // Keep the editor toolbar at the bottom of the bounded container while a long note
+    // scrolls, instead of only after the end of the note (#3870).
+    // The sticky toolbar covers the bottom line of this container; scroll-padding makes the
+    // caret reveal (and scrollIntoView) stop above it.
+    scroll-padding-bottom: pell.$pell-button-height;
+
+    :deep(.pell-actionbar) {
+      position: sticky;
+      bottom: 0;
+      z-index: 2;
+    }
   }
 }
 

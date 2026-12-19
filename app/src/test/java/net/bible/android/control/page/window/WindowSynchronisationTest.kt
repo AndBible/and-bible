@@ -23,7 +23,6 @@ import net.bible.android.TEST_SDK
 import net.bible.android.TestBibleApplication
 import net.bible.android.common.resource.AndroidResourceProvider
 import net.bible.android.control.bookmark.BookmarkControl
-import net.bible.android.control.event.ABEventBus
 import net.bible.android.control.page.ChapterVerse
 import net.bible.android.control.page.CurrentPageManager
 import net.bible.android.control.versification.BibleTraverser
@@ -36,8 +35,6 @@ import net.bible.test.DatabaseResetter
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
-
-import javax.inject.Provider
 
 
 import org.hamcrest.CoreMatchers.equalTo
@@ -62,9 +59,9 @@ class WindowSynchronisationTest {
     @Throws(Exception::class)
     fun setUp() {
         windowControl = CommonUtils.windowControl
-        windowControl!!.windowRepository = WindowRepository(CoroutineScope(Dispatchers.Main))
+        windowControl!!.windowRepository = net.bible.test.testWindowRepository()
         CommonUtils.settings.setBoolean("first-time", false)
-        windowRepository.initialize()
+        windowRepository.initializeAtEdge()
     }
 
     @After

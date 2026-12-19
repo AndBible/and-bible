@@ -1,5 +1,37 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <resources>
+  <string name="desktop_webview2_startup_error">AndBible ไม่สามารถเริ่มต้น WebView2 ซึ่งจำเป็นสำหรับการแสดงข้อความพระคัมภีร์ได้ โปรดติดตั้งหรือซ่อมแซม Microsoft Edge WebView2 Evergreen Runtime จาก:\n%1$s\n\nรายละเอียดอยู่ในไฟล์บันทึก:\n%2$s</string>
+  <string name="desktop_webview2_graphics_error">AndBible ต้องใช้กราฟิก Direct3D เพื่อแสดงข้อความพระคัมภีร์ด้วย WebView2 ตัวเรนเดอร์กราฟิกปัจจุบันคือ %1$s โปรดตรวจสอบไดรเวอร์กราฟิกและการรองรับ Direct3D\n\nรายละเอียดอยู่ในไฟล์บันทึก:\n%2$s</string>
+  <string name="desktop_webview2_no_direct3d_adapter">AndBible ต้องใช้กราฟิก Direct3D 12 เพื่อแสดงข้อความพระคัมภีร์ด้วย WebView2 แต่ไม่มีอะแดปเตอร์กราฟิกใดของคอมพิวเตอร์เครื่องนี้ที่ใช้งานได้: %1$s ไดรเวอร์กราฟิกเวอร์ชันใหม่กว่าอาจช่วยได้\n\nดูรายละเอียดได้ในไฟล์บันทึก:\n%2$s</string>
+  <string name="desktop_ui_scale_title">ขนาดอินเทอร์เฟซ</string>
+  <string name="desktop_ui_scale_percent">%d%%</string>
+  <string name="desktop_ui_scale_current_value">ค่าปัจจุบัน: %s</string>
+  <string name="desktop_ui_scale_effective">%1$d%% (เซสชันนี้: %2$d%%)</string>
+  <string name="desktop_ui_scale_overridden">%d%% (ถูกแทนที่ในเซสชันนี้)</string>
+  <string name="desktop_ui_scale_overridden_effective">%1$d%% (ถูกแทนที่ในเซสชันนี้: %2$d%%)</string>
+  <string name="desktop_ui_scale_summary">ปรับขนาดอินเทอร์เฟซอัตโนมัติ ต้องรีสตาร์ท ขนาดข้อความพระคัมภีร์ตั้งค่าแยกต่างหาก</string>
+  <string name="desktop_update_setting_title">ตรวจสอบการอัปเดต</string>
+  <string name="desktop_update_interval_daily">ทุกวัน</string>
+  <string name="desktop_update_interval_weekly">ทุกสัปดาห์</string>
+  <string name="desktop_update_interval_monthly">ทุกเดือน</string>
+  <string name="desktop_update_interval_never">ไม่เลย</string>
+  <string name="desktop_update_setting_summary">จาก github.com</string>
+  <string name="desktop_beta_update_setting_title">เสนออัปเดตเบต้าสาธารณะ</string>
+  <string name="desktop_beta_update_setting_summary">เสนอเวอร์ชันเบต้าสาธารณะด้วย เมื่อปิดอยู่ การติดตั้งเบต้าจะได้รับเฉพาะรุ่นเสถียรเท่านั้น</string>
+  <string name="desktop_update_consent_title">ตรวจสอบการอัปเดตหรือไม่?</string>
+  <string name="desktop_update_consent_message">AndBible สามารถตรวจสอบ github.com สัปดาห์ละครั้งเพื่อหาเวอร์ชันใหม่ GitHub จะเห็นที่อยู่ IP ของคุณ และจะไม่มีการส่งข้อมูลอื่นใด คุณสามารถเปลี่ยนการตั้งค่านี้ภายหลังได้ในการตั้งค่า</string>
+  <string name="desktop_update_consent_yes">ตรวจสอบการอัปเดต</string>
+  <string name="desktop_update_consent_no">ไม่ต้องตรวจสอบ</string>
+  <string name="desktop_update_available_title">มีเวอร์ชันใหม่</string>
+  <string name="desktop_update_available_message">AndBible %1$s พร้อมให้ใช้งานแล้ว คุณใช้เวอร์ชัน %2$s</string>
+  <string name="desktop_update_download">ดาวน์โหลด</string>
+  <string name="desktop_update_whats_new">มีอะไรใหม่</string>
+  <string name="desktop_update_snooze_day">เตือนฉันพรุ่งนี้</string>
+  <string name="desktop_update_snooze_week">เตือนฉันในอีกหนึ่งสัปดาห์</string>
+  <string name="desktop_update_snooze_month">เตือนฉันในอีกหนึ่งเดือน</string>
+  <string name="desktop_update_skip">ข้ามเวอร์ชันนี้</string>
+  <string name="desktop_update_dont_notify">ไม่ต้องแจ้งเตือนฉันเกี่ยวกับการอัปเดต</string>
+  <string name="desktop_update_reenable">คุณสามารถเปิดการตรวจสอบการอัปเดตอีกครั้งได้ที่ การตั้งค่า → ตรวจสอบการอัปเดต</string>
   <string name="app_name_andbible">AndBible</string>
   <string name="app_name_short">การศึกษาพระคัมภีร์</string>
   <string name="app_name_medium">การศึกษาพระคัมภีร์ (AndBible)</string>
@@ -32,6 +64,17 @@
   <string name="other">อื่นๆ</string>
   <string name="contact">ติดต่อ</string>
   <string name="help_and_tips">ความช่วยเหลือและเคล็ดลับ</string>
+  <string name="help_tab_tips">เคล็ดลับ</string>
+  <string name="help_tab_user_guide">คู่มือผู้ใช้</string>
+  <string name="help_user_guide_intro">คู่มือผู้ใช้ฉบับเต็มอยู่ที่ andbible.org หน้าต่าง ๆ จะเปิดในเบราว์เซอร์ของคุณ</string>
+  <string name="help_user_guide_home">หน้าแรกของคู่มือผู้ใช้</string>
+  <string name="help_read_in_user_guide">อ่านในคู่มือผู้ใช้</string>
+  <string name="help_in_user_guide">ความช่วยเหลือในคู่มือผู้ใช้</string>
+  <string name="help_matching_section">ส่วนที่ตรงกัน</string>
+  <string name="help_read_page">อ่านในคู่มือผู้ใช้: %1$s</string>
+  <string name="help_tutorial_videos">วิดีโอสอนใช้งาน</string>
+  <string name="help_watch_in_order">ดูวิดีโอสอนใช้งานตามลำดับ</string>
+  <string name="help_play_video">เล่นวิดีโอ: %1$s</string>
   <string name="administration">การจัดการ</string>
   <string name="rate_application">ให้คะแนนและรีวิว</string>
   <string name="chooce_document">เลือกเอกสาร</string>
@@ -49,15 +92,20 @@
   <string name="indexing_wait_msg">เมื่อการสร้างดัชนีเสร็จสิ้น ระบบจะนำคุณไปยังหน้าจอค้นหา</string>
   <string name="index_create">สร้าง</string>
   <string name="rebuild_index">สร้างดัชนีใหม่</string>
-  <string name="search_in">ค้นหาใน %s</string>
   <string name="do_in_background">ดำเนินการต่อในเบื้องหลัง</string>
   <string name="rebuild_index_button">สร้างใหม่</string>
   <string name="creating_index_for">กำลังสร้างดัชนีสำหรับ %s…</string>
+  <!--Progress texts of JSword jobs (installing and downloading documents)-->
+  <string name="installing_book">กำลังติดตั้งหนังสือ: %s</string>
+  <string name="downloading_job">กำลังดาวน์โหลด: %s</string>
+  <string name="downloading_files">กำลังดาวน์โหลดไฟล์</string>
+  <string name="install_initializing">กำลังเริ่มต้น</string>
+  <string name="install_copying_config">กำลังคัดลอกไฟล์การตั้งค่า</string>
+  <string name="progress_done">เสร็จสิ้น</string>
   <!--X results in module Y-->
   <string name="search_with_results2">%1$s ผลลัพธ์ใน %2$s</string>
   <!--Tasks-->
   <string name="progress_status">ความคืบหน้า</string>
-  <string name="task_kill_warning">งานที่ใช้เวลานานเหล่านี้อาจสิ้นสุดหากคุณสลับไปใช้แอปพลิเคชันอื่นก่อนที่จะเสร็จสิ้น</string>
   <string name="no_tasks_running">ขณะนี้ไม่มีงานที่กำลังดำเนินการ</string>
   <!--Search-->
   <string name="search_words_group_prompt">ค้นหาข้อพระคัมภีร์</string>
@@ -68,6 +116,8 @@
   <string name="search_result_count">พบ %d รายการที่ตรงกัน</string>
   <string name="search_showing_first">ผลลัพธ์มากเกินไป แสดงเฉพาะ %d รายการแรก</string>
   <string name="search_bible_section_group_prompt">ค้นหาที่ไหน</string>
+  <string name="search_type_prompt">ประเภทการค้นหา</string>
+  <string name="search_show_results">แสดงผลการค้นหา</string>
   <string name="search_all_bible">พระคัมภีร์ทั้งหมด</string>
   <string name="search_new_testament">พันธสัญญาใหม่</string>
   <string name="search_old_testament">พันธสัญญาเดิม</string>
@@ -80,8 +130,43 @@
   <string name="search_what">ค้นหา \"%s\"</string>
   <!--Multi-translation search-->
   <string name="search_translations">ฉบับแปล</string>
+  <string name="recent_searches">การค้นหาล่าสุด</string>
+  <!--F6: the reading toolbar's search mode. NB search_options, not search_settings: the latter
+         already exists (line ~819) as the Settings screen's "search within settings" hint, a
+         different meaning that happens to share the English wording.-->
+  <string name="search_close">ปิดการค้นหา</string>
+  <string name="search_options">การตั้งค่าการค้นหา</string>
+  <string name="search_submit">ค้นหา</string>
+  <string name="search_clear">ล้างข้อความค้นหา</string>
+  <string name="search_engine_changed_reindex">เครื่องมือค้นหาได้รับการอัปเดตแล้ว ต้องสร้างดัชนีการค้นหาใหม่ ซึ่งอาจใช้เวลาสักครู่</string>
+  <string name="search_unsupported_syntax">การค้นหานี้ใช้ไวยากรณ์ที่ไม่รองรับ: %s</string>
+  <string name="search_regex">นิพจน์ปกติ (ทดลอง)</string>
+  <string name="search_regex_summary">Regex</string>
+  <string name="search_results_truncated">การค้นหาใช้เวลานานเกินไปและถูกหยุดไว้ ผลลัพธ์ไม่ครบถ้วน ลองใช้นิพจน์ที่ง่ายกว่านี้</string>
+  <string name="search_invalid_regex">นิพจน์ปกติไม่ถูกต้อง: %1$s</string>
+  <string name="search_regex_too_many_wildcards">นิพจน์ปกตินี้มีไวลด์การ์ดแบบไม่จำกัดขอบเขตมากเกินไป (เช่น .* หรือ \\w+) ใช้ให้น้อยลงหรือจำกัดขอบเขตให้แคบลง เช่น .{0,40}</string>
+  <string name="search_regex_nested_repetition">นิพจน์ปกตินี้ทำซ้ำกลุ่มที่มีการทำซ้ำอยู่ภายใน เช่น (a+)+ ซึ่งอาจใช้เวลาเปรียบเทียบนานมากจนแทบไม่สิ้นสุด โปรดเขียนใหม่โดยไม่ซ้อนการทำซ้ำ</string>
+  <string name="search_regex_busy">การค้นหาด้วยนิพจน์ปกติก่อนหน้ายังทำงานอยู่เบื้องหลัง โปรดลองอีกครั้งในอีกสักครู่ หากยังไม่เสร็จ ให้รีสตาร์ทแอป</string>
+  <!--F6: shown while indexing runs inside the reading view's search sheet. Distinct from
+         indexing_wait_msg, which says the user will be taken to the search screen — true of the
+         classic Activity chain, false here, where the search runs in place.-->
+  <string name="search_indexing_then_search">เมื่อการจัดทำดัชนีเสร็จสิ้น ระบบจะค้นหาโดยอัตโนมัติ</string>
+  <!--F6 Task 10: shown as a snackbar when the reading view's search finds the active document
+         unsearchable at all — a dictionary or SWORD general book. Replaces two prior silent
+         no-ops (a zero-result search, and an unindexed EPUB that did nothing).-->
+  <string name="search_not_available_for_document">ไม่สามารถค้นหา %1$s ได้</string>
+  <!--Same message when the document has no name to show — reachable when the reading view has no
+         current document at all (e.g. an error page), which is itself one of the unsearchable cases.-->
+  <string name="search_not_available">ไม่สามารถค้นหาเอกสารนี้ได้</string>
+  <string name="search_indexing_notification_title">กำลังสร้างดัชนีการค้นหา</string>
   <string name="choose_translations">เลือกฉบับแปล…</string>
-  <string name="multi_search_results">%1$d ข้อใน %2$d ฉบับแปล</string>
+  <string name="multi_search_count_summary">%1$s ใน %2$s</string>
+  <plurals name="multi_search_verse_count">
+    <item quantity="other">%1$d ข้อ</item>
+  </plurals>
+  <plurals name="multi_search_translation_count">
+    <item quantity="other">%1$d ฉบับแปล</item>
+  </plurals>
   <string name="search_index_not_created">ไม่มีดัชนี</string>
   <!--Preferences-->
   <string name="prefs_show_verseno_title">เลขบทและข้อ</string>
@@ -89,15 +174,25 @@
   <string name="prefs_e_ink_mode_title">โหมดขาวดำ</string>
   <string name="prefs_eink_mode_summary">ใช้แอปพลิเคชันในโหมดโมโนโครม (ไม่มีสี) เหมาะสำหรับอุปกรณ์ E-ink</string>
   <string name="prefs_display_color_mode_title">โหมดสี</string>
-  <string name="prefs_display_color_mode_summary">เลือกวิธีการแสดงสี โหมดอีอิงค์สีจะคงพื้นฐานสีขาวดำแต่แสดงสีของที่คั่นหน้า ตัวบ่งชี้หน้าต่างที่ใช้งานอยู่ และเส้นช่วยเป็นสี — สำหรับหน้าจออีอิงค์สี</string>
+  <string name="prefs_display_color_mode_summary">เลือกวิธีแสดงสี โหมดขาวดำใช้เฉพาะสีดำและสีขาว สำหรับหน้าจออีอิงก์ โดยบุ๊กมาร์กที่ไฮไลต์จะแสดงเป็นตัวหนา อีอิงก์สีมีลักษณะคล้ายโหมดขาวดำ แต่ยังคงสีไฮไลต์และสีขีดเส้นใต้ของบุ๊กมาร์กไว้ — สำหรับหน้าจออีอิงก์สี</string>
+  <string name="prefs_use_system_colors_title">ใช้สีของระบบ (Material You)</string>
+  <string name="prefs_use_system_colors_summary">ใช้สีตามภาพพื้นหลังของคุณ สีของพื้นที่ทำงานและโหมดสีสำหรับ e-ink ยังคงมีความสำคัญกว่า</string>
+  <string name="prefs_exact_workspace_color_title">ใช้สีพื้นที่ทำงานตามที่เลือกทุกประการ</string>
+  <string name="prefs_exact_workspace_color_summary">แถบเครื่องมือการอ่านและปุ่มของหน้าต่างที่ใช้งานอยู่จะแสดงสีพื้นที่ทำงานตามที่คุณเลือกทุกประการ แทนที่จะเป็นโทนที่อ่อนลงซึ่งได้มาจากสีนั้น</string>
   <string name="prefs_display_color_mode_normal">ปกติ</string>
   <string name="prefs_display_color_mode_bw">ขาวดำ</string>
+  <string name="prefs_display_color_mode_monochrome">โมโนโครม</string>
   <string name="prefs_display_color_mode_color_eink">อีอิงค์สี</string>
   <string name="prefs_eink_settings_cat">การตั้งค่า E-ink</string>
   <string name="prefs_eink_display_title">คุณสมบัติ E-ink</string>
   <string name="prefs_eink_display_summary">เปิดใช้งานคุณสมบัติเฉพาะ E-ink (ปุ่มเลื่อนหน้า เส้นช่วยการเลื่อน)</string>
   <string name="prefs_disable_animations_title">ปิดการใช้งานแอนิเมชัน</string>
   <string name="prefs_disable_animations_summary">ปิดการใช้งานแอนิเมชันต่างๆ เช่น การเลื่อนแบบราบรื่น</string>
+  <string name="prefs_show_activity_in_menu_title">แสดงกิจกรรมเบื้องหลังในเมนู</string>
+  <string name="prefs_show_activity_in_menu_summary">ความคืบหน้าของการดาวน์โหลด การซิงค์ และการสร้างดัชนี รวมถึงความล้มเหลว ในเมนู ⋮</string>
+  <string name="prefs_system_notifications_title">การแจ้งเตือนของระบบ</string>
+  <string name="prefs_system_notifications_denied">ปิดอยู่ในการตั้งค่า iOS</string>
+  <string name="prefs_system_notifications_summary">แจ้งเตือนเกี่ยวกับงานเบื้องหลังที่ล้มเหลว การดาวน์โหลดที่ใช้เวลานานและเสร็จสิ้นขณะ AndBible อยู่เบื้องหลัง และความคืบหน้าของงานเหล่านั้น</string>
   <string name="prefs_disable_click_to_edit_title">ปิดการแตะเพื่อแก้ไขในแผ่นบันทึกการศึกษา</string>
   <string name="prefs_disable_click_to_edit_summary">ต้องใช้ปุ่มแก้ไขเพื่อแก้ไขบันทึกในแผ่นบันทึกการศึกษา</string>
   <string name="prefs_notes_content_type_title">รูปแบบสำหรับบันทึกที่คั่นหน้าใหม่</string>
@@ -138,6 +233,13 @@
   <string name="prefs_auto_track_reading_summary">ทำเครื่องหมายบทโดยอัตโนมัติว่าอ่านแล้วเมื่อคุณเลื่อนผ่าน</string>
   <string name="reading_progress_read_count_scale">จำนวน\nที่อ่าน</string>
   <string name="reading_progress_percent_read_scale">เปอร์เซ็นต์\nที่อ่าน</string>
+  <string name="monochrome_activity_count">จำนวนกิจกรรม: %d</string>
+  <string name="monochrome_cell_count">%d x</string>
+  <string name="monochrome_cell_level">%d/4</string>
+  <string name="monochrome_percent">%s%%</string>
+  <string name="monochrome_count">จำนวน: %d</string>
+  <string name="monochrome_level">ระดับ: %d/4</string>
+  <string name="monochrome_buckets">สีเทา: ไม่มี; มีเส้นขอบ: บางส่วน; เติมสี: เต็มหรือระดับสูงสุด เลือกรายการเพื่อดูค่าที่แน่นอน</string>
   <string name="reading_progress_percent_label">%d%%</string>
   <string name="reading_progress_history_title">ประวัติการอ่าน</string>
   <string name="reading_progress_history_for">ความคืบหน้าการอ่านสำหรับ %1$s</string>
@@ -155,10 +257,19 @@
   <string name="prefs_night_mode_automatic">อัตโนมัติ</string>
   <string name="prefs_night_mode_system">ระบบ</string>
   <string name="options_menu_night_mode">โหมดกลางคืน</string>
+  <string name="options_menu_sync_now">ซิงค์ตอนนี้</string>
+  <string name="exit_sync_title">กำลังซิงโครไนซ์การเปลี่ยนแปลง…</string>
+  <string name="exit_sync_body">กำลังส่งการเปลี่ยนแปลงของคุณไปยังอุปกรณ์เครื่องอื่น อาจใช้เวลาสักครู่</string>
+  <string name="exit_sync_quit_now">ออกตอนนี้</string>
+  <string name="exit_sync_closing">กำลังปิด…</string>
+  <string name="sync_now_no_network">ไม่มีการเชื่อมต่อเครือข่าย</string>
   <string name="prefs_navigate_to_verse_title">นำทางไปยังข้อ</string>
   <string name="prefs_navigate_to_verse_summary">เลือกข้อ (และบท) เมื่อเลือกตอน</string>
   <string name="prefs_open_links_in_special_window_title">หน้าต่างลิงก์</string>
   <string name="prefs_open_links_in_special_window_summary">เปิดลิงก์ในหน้าต่างพิเศษ เพื่อแสดงการอ้างอิงข้ามและ Strongs ได้รวดเร็วขึ้น</string>
+  <string name="prefs_trusted_link_domains_title">โดเมนลิงก์ที่เชื่อถือได้</string>
+  <string name="prefs_trusted_link_domains_summary">ลิงก์ไปยังโดเมนเหล่านี้จะเปิดโดยไม่ถามก่อน ยกเลิกการเลือกโดเมนเพื่อให้ถามอีกครั้ง</string>
+  <string name="prefs_trusted_link_domains_empty">ยังไม่มี ทำเครื่องหมาย \"ไม่ต้องถามอีก\" เมื่อเปิดลิงก์เพื่อเพิ่มโดเมนของลิงก์นั้น</string>
   <string name="prefs_text_size_sample_text">ข้อความตัวอย่าง</string>
   <string name="prefs_screen_keep_on_title">เปิดหน้าจอค้างไว้</string>
   <string name="prefs_screen_keep_on_summary">ป้องกันหน้าจอดับระหว่างใช้งานแอป</string>
@@ -196,6 +307,16 @@
   <string name="workspace_text_options_link_summary">แก้ไขการตั้งค่าการแสดงข้อความสำหรับพื้นที่ทำงานนี้</string>
   <string name="global_text_options_link">ตัวเลือกข้อความสากล</string>
   <string name="global_text_options_link_summary">แก้ไขการตั้งค่าการแสดงข้อความเริ่มต้นสำหรับทุกพื้นที่ทำงาน</string>
+  <string name="text_options_inherited_workspace">พื้นที่ทำงาน</string>
+  <!--Text options of a workspace: the current window keeps its own value of this setting, so a change here does not show in it-->
+  <string name="text_options_window_override_chip">ค่าเฉพาะของหน้าต่างนี้</string>
+  <!--Confirm dialog lead (opened by tapping the "own value in this window" chip); %s is the setting's name-->
+  <string name="text_options_window_override_confirm">ใช้ “%s” ของพื้นที่ทำงานในหน้าต่างนี้หรือไม่?</string>
+  <string name="text_options_window_override_confirm_detail">ค่าเฉพาะของหน้าต่างจะถูกลบออก</string>
+  <string name="text_options_window_override_note">หน้าต่างปัจจุบันมีการตั้งค่าของตัวเองสำหรับเรื่องนี้ ดังนั้นการเปลี่ยนแปลงที่ทำที่นี่จะไม่แสดงในหน้าต่างนั้น</string>
+  <!--Button: drop the current window's own value so it follows the workspace setting-->
+  <string name="text_options_use_in_window">ใช้กับหน้าต่างนี้ด้วย</string>
+  <string name="text_options_inherited_global">ส่วนกลาง</string>
   <string name="prefs_font_and_colors_title">แบบอักษร &amp; สี</string>
   <string name="prefs_text_layout_title">การจัดวางข้อความ</string>
   <string name="prefs_strongs_and_morphology_title">Strong\'s &amp; สัณฐานวิทยา</string>
@@ -217,12 +338,13 @@
   <string name="line_spacing_title">ระยะบรรทัด</string>
   <string name="line_spacing_summary">กำหนดช่องว่างระหว่างบรรทัด</string>
   <string name="select_none">ไม่เลือกทั้งหมด</string>
-  <string name="reset_are_you_sure">คุณแน่ใจหรือไม่ว่าต้องการรีเซ็ตค่าทั้งหมดเหล่านี้?</string>
   <string name="window_pinning_menutitle">การปักหมุดหน้าต่าง</string>
   <string name="hide_window_buttons_title">ซ่อนปุ่มหน้าต่าง</string>
   <string name="hide_window_buttons_summary">ปุ่มหน้าต่างที่แสดงทางด้านขวาของมุมมองพระคัมภีร์จะถูกซ่อน แถบนำทางหน้าต่างที่ด้านล่างยังคงแสดงอยู่ และคุณสามารถเปิดเมนูป็อปอัปหน้าต่างได้โดยกดค้าง</string>
   <string name="hide_bible_reference_overlay_title">ซ่อนการอ้างอิงพระคัมภีร์แบบโปร่งแสง</string>
   <string name="hide_bible_reference_overlay_summary">ไม่แสดงการอ้างอิงพระคัมภีร์แบบกึ่งโปร่งแสงเมื่อแอปอยู่ในโหมดเต็มหน้าจอ</string>
+  <string name="text_under_window_buttons_title">แสดงข้อความใต้ปุ่มหน้าต่าง</string>
+  <string name="text_under_window_buttons_summary">ข้อความพระคัมภีร์จะแสดงจนถึงด้านล่างของหน้าจอ ใต้แถบปุ่มหน้าต่าง เมื่อปิด จะเว้นพื้นที่ว่างไว้ใต้แถบในหน้าต่างด้านล่างที่แถบนั้นครอบคลุม</string>
   <string name="full_screen_hide_buttons_pref_title">ซ่อนแถบปุ่มหน้าต่างในโหมดเต็มหน้าจอ</string>
   <string name="full_screen_hide_buttons_pref_summary">เมื่อสลับไปยังโหมดเต็มหน้าจอ ซ่อนแถบปุ่มหน้าต่างที่ด้านล่างของหน้าจออัตโนมัติ</string>
   <string name="prefs_hide_status_bar_title">ซ่อนแถบสถานะ</string>
@@ -240,6 +362,8 @@
   <string name="word_not_found_in_dictionaries">ไม่พบคำในพจนานุกรมใดๆ</string>
   <string name="prefs_top_margin_title_mm">ขอบบน (%d มม.)</string>
   <string name="font_size_title">ขนาดตัวอักษร</string>
+  <string name="font_preview_verse_number">16</string>
+  <string name="font_preview_verse">เพราะว่าพระเจ้าทรงรักโลก จนได้ทรงประทานพระบุตรองค์เดียวของพระองค์ เพื่อทุกคนที่เชื่อในพระบุตรนั้นจะไม่พินาศ แต่มีชีวิตนิรันดร์</string>
   <string name="font_size_title_pt">ขนาดตัวอักษร (%d pt)</string>
   <string name="prefs_font_text_size_summary">ปรับขนาดตัวอักษรของข้อความหลัก</string>
   <string name="pref_font_family_label_name">ตระกูลแบบอักษร (%s)</string>
@@ -252,9 +376,12 @@
   <string name="create_bookmark_with_a_note">สร้างที่คั่นหน้าใหม่พร้อมบันทึก</string>
   <!--Colors preferences-->
   <string name="prefs_text_colors_menutitle">การตั้งค่าสี</string>
-  <string name="window_color_settings_title">การตั้งค่าสีหน้าต่าง</string>
-  <string name="workspace_color_settings_title">ค่าเริ่มต้นการตั้งค่าสีพื้นที่ทำงาน</string>
+  <string name="global_color_settings_title">การตั้งค่าสี (ทั่วโลก)</string>
+  <string name="window_color_settings_title">การตั้งค่าสี (หน้าต่าง)</string>
+  <string name="workspace_color_settings_title">การตั้งค่าสี (พื้นที่ทำงาน)</string>
   <string name="color_workspace">สีพื้นที่ทำงาน</string>
+  <!--Screen-reader state of the workspace colour swatch when the workspace has no colour of its own and follows the theme-->
+  <string name="color_workspace_default">ค่าเริ่มต้น</string>
   <string name="color_text">สีข้อความ</string>
   <string name="color_background">สีพื้นหลัง</string>
   <string name="colors_day_mode_title">โหมดกลางวัน</string>
@@ -272,6 +399,9 @@
   <string name="copy_settings_to_workspace">พื้นที่ทำงาน</string>
   <string name="copy_settings_to_window">หน้าต่าง %1$d (%2$s: %3$s)</string>
   <string name="copy_settings_to_global">ค่าเริ่มต้นสากล</string>
+  <string name="copy_settings_to_workspaces">ไปยังพื้นที่ทำงานอื่น…</string>
+  <string name="copy_settings_to_global_defaults">ไปยังค่าเริ่มต้นส่วนกลาง…</string>
+  <string name="menu_back">กลับ</string>
   <string name="change_to_normal">เปลี่ยนเป็นหน้าต่างปกติ</string>
   <string name="window_pin_mode">ปักหมุด</string>
   <!--Notes screen-->
@@ -285,7 +415,6 @@
   <string name="download_source_last_updated">อัปเดตรายการเอกสารล่าสุด: %s</string>
   <string name="download_refreshing_book_list">กำลังรีเฟรชรายการเอกสารจากเซิร์ฟเวอร์…</string>
   <string name="download_source_message1">เอกสารดาวน์โหลดจากแหล่งต่อไปนี้:</string>
-  <string name="download_document_confirm_prefix">ดาวน์โหลด</string>
   <string name="error_downloading">เกิดข้อผิดพลาดขณะดาวน์โหลด กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ต</string>
   <string name="error_downloading_status">เซิร์ฟเวอร์ที่ให้บริการ %1$s ส่งคืนข้อผิดพลาดเนื่องจาก %2$s (%3$d)</string>
   <string name="storage_space_warning">พื้นที่จัดเก็บในเครื่องไม่เพียงพอ</string>
@@ -295,15 +424,25 @@
   <string name="chooce_language_hint">ภาษา</string>
   <string name="one_more_back_press">กดย้อนกลับอีกครั้งเพื่อปิดแอป</string>
   <string name="document_filter_results">%d เอกสาร</string>
-  <string name="download_question_title">ต้องการดาวน์โหลดเอกสารหรือไม่?</string>
-  <string name="download_question_message">หากคุณอาศัยอยู่ในประเทศที่มีการข่มเหงทางศาสนา คุณอาจต้องระมัดระวังในการดาวน์โหลดสื่อคริสเตียนผ่านอินเทอร์เน็ต แต่ควรหาไฟล์ zip ของโมดูลในวิธีที่ปลอดภัยกว่าแล้วติดตั้งผ่าน \"โหลดเอกสารจาก Zip\" คุณแน่ใจว่าต้องการดาวน์โหลดหรือไม่? การดาวน์โหลดทั้งหมดจากเซิร์ฟเวอร์โมดูลนั้นเข้ารหัส (HTTPS)</string>
-  <string name="do_not_ask_again">ใช่ ไม่ต้องถามอีก</string>
+  <string name="document_not_in_any_repository">%1$s ไม่อยู่ในคลังใด ๆ อาจต้องติดตั้งด้วยตนเอง หรือลองซิงค์เอกสาร</string>
+  <string name="activity_show_all">แสดงทั้งหมด (%1$d)</string>
+  <string name="activity_failed_badge">ล้มเหลว %1$d</string>
+  <string name="activity_attention_badge">ต้องการความสนใจ %1$d</string>
+  <string name="activity_combined_badge">ล้มเหลว %1$d, ต้องการความสนใจ %2$d</string>
+  <string name="activity_running_description">งานเบื้องหลังกำลังทำงาน</string>
+  <string name="activity_running">กำลังทำงาน</string>
+  <string name="activity_recent">ล่าสุด</string>
+  <string name="activity_clear_finished">ล้างรายการที่เสร็จสิ้น</string>
+  <string name="activity_title">กิจกรรมเบื้องหลัง</string>
+  <string name="activity_empty">ไม่มีงานที่กำลังทำงาน</string>
+  <string name="activity_failed_toast">%1$s — ดูในเมนู</string>
   <string name="recommended_document">แนะนำ!</string>
   <string name="about_version_history">ประวัติเวอร์ชัน: %s</string>
   <string name="download_errors">ข้อผิดพลาดในการดาวน์โหลด</string>
   <string name="failed_repositories_message">ไม่สามารถเชื่อมต่อกับเซิร์ฟเวอร์เอกสารต่อไปนี้: \n\n%s\n\n</string>
   <string name="failed_downloads_message">ไม่สามารถดาวน์โหลดไฟล์ต่อไปนี้:\n\n%s\n\n</string>
   <string name="cant_delete_document">ไม่สามารถลบเอกสารนี้ได้</string>
+  <string name="bad_document_warning">เอกสารนี้มีปัญหาที่ทราบอยู่แล้ว</string>
   <!--Install zip file-->
   <string name="install_zip">โหลดเอกสารจากไฟล์</string>
   <string name="install_zip_module">ติดตั้งโมดูลพระคัมภีร์</string>
@@ -313,10 +452,9 @@
   <string name="checking_zip_file">กำลังตรวจสอบไฟล์ที่ระบุ…</string>
   <string name="invalid_module">ไฟล์ไม่มีโมดูล SWORD ที่ถูกต้อง</string>
   <string name="install_zip_title">กรุณารอ กำลังโหลดโมดูลจากไฟล์</string>
-  <string name="overwrite_files">ไฟล์ต่อไปนี้มีอยู่แล้ว: %s เขียนทับ?</string>
   <string name="overwrite_files_title">เขียนทับไฟล์?</string>
   <string name="could_not_overwrite_files">ไม่สามารถเขียนทับไฟล์: %s นอกจากนั้นการติดตั้งสำเร็จแล้ว</string>
-  <string name="install_do_you_want">ต้องการติดตั้งโมดูล (%s) หรือไม่?</string>
+  <string name="module_backup_restore">ไฟล์นี้คือข้อมูลสำรองเอกสารของ AndBible คุณต้องการกู้คืนเอกสารในไฟล์นี้หรือไม่?</string>
   <!--Daily Reading Plan-->
   <string name="rdg_plan_title">แผนการอ่าน</string>
   <string name="reading_plans_plural">แผนการอ่าน</string>
@@ -324,11 +462,8 @@
   <string name="rdg_plan_day">วันที่ %s</string>
   <string name="rdg_plan_set_start_date">ตั้งวันเริ่มต้น…</string>
   <string name="set_current_day">ตั้งเป็นวันปัจจุบัน…</string>
-  <string name="msg_set_current_day_reading_plan">การดำเนินการนี้จะตั้งให้วันนี้เป็นวันปัจจุบันในแผน และทำเครื่องหมายว่าอ่านแล้วสำหรับทุกวันก่อนหน้า ดำเนินการต่อ?</string>
   <string name="done">เสร็จสิ้น</string>
-  <string name="reset_plan_question">คุณแน่ใจว่าต้องการรีเซ็ตแผนนี้?</string>
   <string name="import_reading_plan">นำเข้าแผนการอ่าน…</string>
-  <string name="plan_duplicate_user_plan">มีแผนการอ่านของผู้ใช้ใน sdcard jsword/readingplan ที่มีชื่อเดียวกับแผนภายใน จึงไม่สามารถแสดงที่นี่ กรุณาเปลี่ยนชื่อไฟล์เป็นชื่ออื่น โดยคงนามสกุลไฟล์เป็น .properties</string>
   <string name="plan_name_y1ntpspr">NT สดุดี &amp; สุภาษิต ใน 1 ปี</string>
   <string name="plan_description_y1ntpspr">ได้รับความอนุเคราะห์จาก HEARTLIGHT Internet Magazine, http://www.heartlight.org, ได้รับอนุญาต</string>
   <string name="plan_name_y1ot1nt1_chronological">อ่านพระคัมภีร์ตามลำดับเหตุการณ์ใน 1 ปี</string>
@@ -348,7 +483,8 @@
   <string name="delete_index">ลบดัชนีค้นหา</string>
   <string name="about">เกี่ยวกับ</string>
   <string name="delete_doc">ลบ %s?</string>
-  <string name="delete_search_index_doc">ลบดัชนีของ %s?</string>
+  <string name="download_again">ดาวน์โหลดอีกครั้ง</string>
+  <string name="delete_docs_confirm">ลบเอกสารเหล่านี้หรือไม่?</string>
   <!--Verse context menu-->
   <string name="notes">เชิงอรรถและอ้างอิง</string>
   <string name="share_verse">แชร์…</string>
@@ -368,6 +504,7 @@
   <string name="assign_labels">กำหนดป้ายกำกับ</string>
   <string name="new_item">ใหม่</string>
   <string name="label_name_prompt">ชื่อ</string>
+  <string name="new_label_default_name">ป้ายกำกับ %d</string>
   <string name="label_unlabelled">ไม่มีป้ายกำกับ</string>
   <string name="add_bookmark1">ที่คั่นหน้า</string>
   <string name="add_bookmark3">ส่วนที่เลือก</string>
@@ -381,15 +518,10 @@
   <string name="auto_assign_labels_title">การตั้งค่าป้ายกำกับ</string>
   <string name="auto_assign_labels">กำหนดอัตโนมัติ &amp; ป้ายกำกับโปรด</string>
   <string name="auto_assign_labels1">กำหนดป้ายกำกับอัตโนมัติสำหรับที่คั่นหน้าใหม่</string>
-  <string name="auto_assign_labels_primary">กำหนดเป็นหลักอัตโนมัติ</string>
+  <string name="auto_assign_labels_primary">กำหนดเป็นป้ายกำกับหลักอัตโนมัติ</string>
   <!--can be removed-->
-  <string name="marker_style">แสดงเฉพาะเครื่องหมายสำหรับที่คั่นหน้าส่วนที่เลือก</string>
-  <string name="marker_style_whole_verse">แสดงเฉพาะเครื่องหมายสำหรับที่คั่นหน้าข้อพระคัมภีร์ทั้งหมด</string>
-  <string name="hide_style">ซ่อนสำหรับที่คั่นหน้าส่วนที่เลือก</string>
-  <string name="hide_style_whole_verse">ซ่อนสำหรับที่คั่นหน้าข้อพระคัมภีร์ทั้งหมด</string>
   <string name="bookmark_warning">มีที่คั่นหน้าและ/หรือบันทึกสำหรับเอกสารนี้</string>
   <string name="bookmark_warning2">หากโครงสร้างเอกสารมีการเปลี่ยนแปลง การอัปเดตเอกสารนี้อาจทำให้ ตำแหน่งของที่คั่นหน้า/บันทึกเหล่านี้เคลื่อนไปในเอกสาร หรือหายไปโดยสิ้นเชิง</string>
-  <string name="bookmark_warning3">คุณยังต้องการอัปเดตโมดูลอยู่หรือไม่?</string>
   <string name="bookmark_warning4">แนะนำให้สำรองข้อมูลโมดูลก่อนอัปเดต</string>
   <!--Sort orders used for Bookmarks and MyNotes-->
   <string name="sort_by_date">เรียงตามวันที่</string>
@@ -419,6 +551,8 @@
   <string name="rewind">ย้อนกลับ</string>
   <string name="forward">ไปข้างหน้า</string>
   <string name="tts_lang_not_available">ไม่รองรับภาษานี้</string>
+  <string name="tts_engine_not_available">การอ่านออกเสียงไม่ทำงานบนอุปกรณ์นี้ โปรดตรวจสอบว่าติดตั้งและเปิดใช้งานเอนจินเสียงพูดในการตั้งค่าการอ่านออกเสียงของระบบแล้ว</string>
+  <string name="tts_audio_focus_denied">ไม่สามารถเริ่มอ่านออกเสียงได้เพราะแอปอื่นกำลังใช้เสียงอยู่</string>
   <!--Speak - Bible-->
   <string name="speak_speed_title">ความเร็วในการอ่าน</string>
   <string name="speak_and_play_earcons_title">อ่านและเล่นเสียงสัญลักษณ์สำหรับ</string>
@@ -428,6 +562,10 @@
   <string name="speak_bookmarks_menu_title">อ่านจากที่คั่นหน้า</string>
   <string name="speak_advanced_settings">การตั้งค่าขั้นสูง</string>
   <string name="speak_sleep_timer_title">ตั้งเวลาหยุดอัตโนมัติ</string>
+  <string name="speak_sleep_timer_minutes">%d นาที</string>
+  <string name="speak_sleep_timer_custom">กำหนดเอง…</string>
+  <string name="speak_sleep_timer_off">ปิด</string>
+  <string name="speak_other_settings">อื่นๆ</string>
   <string name="speak_no_books_available">ไม่มีหนังสือที่สามารถอ่านได้</string>
   <string name="speak_general_error">ไม่สามารถเริ่มอ่านหนังสือเล่มนี้ได้</string>
   <string name="repeat_passage">ทำซ้ำตอน</string>
@@ -443,19 +581,68 @@
   <string name="conf_change_chapter">การเปลี่ยนบท</string>
   <string name="conf_change_title">หัวเรื่อง</string>
   <string name="conf_speak_footnotes">เชิงอรรถ</string>
+  <string name="speak_links">อ่านลิงก์และการอ้างอิงพระคัมภีร์</string>
   <string name="conf_speak_sleep_timer">ตั้งเวลาหยุดอัตโนมัติ</string>
   <string name="sleep_timer_title">เวลาหยุด (นาที)</string>
   <string name="sleep_timer_set">ตั้งเวลาหยุดอัตโนมัติ ตั้งไว้: %d นาที</string>
   <string name="sleep_timer_started">เริ่มตั้งเวลาหยุดอัตโนมัติ %d นาที</string>
   <string name="sleep_timer_active_at">ตัวจับเวลาหยุด: เหลือ %s นาที</string>
   <string name="speak_next">ถัดไป</string>
+  <string name="speak_close_bar">ปิดแถบการอ่านออกเสียง</string>
   <string name="speak_previous">ก่อนหน้า</string>
+  <string name="widget_play">เล่น</string>
   <string name="widget_toggle_sleep_timer">เปิด/ปิดตัวจับเวลาหยุด</string>
-  <string name="widget_bookmark_helptext">ปุ่มลัดที่คั่นหน้าการอ่านจะปรากฏที่นี่</string>
+  <!--Home-screen widgets (#184)-->
+  <string name="widget_speak_name">อ่านออกเสียง</string>
+  <string name="widget_speak_text_name">อ่านออกเสียงพร้อมข้อความ</string>
+  <string name="widget_listening_list_name">รายการฟัง</string>
+  <string name="widget_verse_name">ข้อพระคัมภีร์</string>
+  <string name="widget_continue_from">ฟังต่อจาก %1$s · %2$s</string>
+  <string name="widget_continue_listening">ฟังต่อ</string>
+  <string name="widget_paused">หยุดชั่วคราว</string>
+  <string name="widget_percent">%d %%</string>
+  <string name="widget_status_line">%1$s · %2$d %% · %3$s</string>
+  <string name="widget_listening_list_empty_title">ยังไม่มีบุ๊กมาร์กการอ่านออกเสียง</string>
+  <string name="widget_listening_list_empty_text">บุ๊กมาร์กที่มีป้ายกำกับอ่านออกเสียงจะแสดงที่นี่ เปิดบุ๊กมาร์กอัตโนมัติในการตั้งค่าการอ่านออกเสียง หรือเพิ่มป้ายกำกับนี้ให้บุ๊กมาร์กใดก็ได้</string>
+  <string name="widget_open_app">เปิด AndBible</string>
+  <string name="widget_open_app_to_load">เปิด AndBible เพื่อโหลดข้อพระคัมภีร์</string>
+  <string name="widget_verse_unavailable_no_bible">ติดตั้งพระคัมภีร์เพื่อดูข้อพระคัมภีร์ที่นี่</string>
+  <string name="widget_verse_unavailable_label_missing">ป้ายกำกับของวิดเจ็ตนี้ไม่มีอยู่แล้ว แตะเพื่อเลือกข้อพระคัมภีร์</string>
+  <string name="widget_verse_unavailable_label_empty">ป้ายกำกับนี้ยังไม่มีบุ๊กมาร์กพระคัมภีร์ แตะเพื่อเลือกข้ออื่น</string>
+  <string name="widget_verse_unavailable_no_reading_plan">ไม่มีแผนการอ่านที่ใช้งานอยู่ แตะเพื่อเลือกข้ออื่น</string>
+  <string name="widget_verse_source_random_whole_bible">ข้อสุ่ม</string>
+  <string name="widget_verse_source_random_new_testament">ข้อสุ่ม · พันธสัญญาใหม่</string>
+  <string name="widget_verse_source_random_psalms_proverbs">ข้อสุ่ม · สดุดีและสุภาษิต</string>
+  <string name="widget_shuffle">สุ่มข้อใหม่</string>
+  <string name="widget_speak_verse">อ่านข้อนี้ออกเสียง</string>
+  <string name="widget_verse_config_title">วิดเจ็ตข้อพระคัมภีร์</string>
+  <string name="widget_verse_config_source_label">ข้อพระคัมภีร์จาก</string>
+  <string name="widget_verse_config_source_label_option">ป้ายกำกับ</string>
+  <string name="widget_verse_config_source_random">ข้อสุ่ม</string>
+  <string name="widget_verse_config_random_whole">พระคัมภีร์ทั้งเล่ม</string>
+  <string name="widget_verse_config_random_nt">พันธสัญญาใหม่</string>
+  <string name="widget_verse_config_random_psalms_proverbs">สดุดีและสุภาษิต</string>
+  <string name="widget_verse_config_source_plan">แผนการอ่านของวันนี้</string>
+  <string name="widget_verse_config_changes">เปลี่ยนข้อ</string>
+  <string name="widget_verse_config_daily">ทุกวัน</string>
+  <string name="widget_verse_config_every_few_hours">ทุกๆ สองสามชั่วโมง</string>
+  <string name="widget_verse_config_on_shuffle">เฉพาะเมื่อฉันแตะสุ่มข้อ</string>
+  <string name="widget_verse_config_bible">พระคัมภีร์</string>
+  <string name="widget_verse_config_bible_default">ค่าเริ่มต้น (%s)</string>
+  <string name="widget_verse_config_show_buttons">แสดงปุ่มสุ่มข้อและอ่านออกเสียง</string>
+  <string name="widget_verse_config_show_source">แสดงแหล่งที่มาและวันที่</string>
+  <string name="widget_verse_config_add">เพิ่มวิดเจ็ต</string>
+  <string name="widget_verse_config_save">บันทึก</string>
+  <string name="widget_verse_source_reading_plan">การอ่านของวันนี้</string>
   <string name="speak_status_stopped">หยุดแล้ว</string>
   <string name="speak_autobookmarking_disabled">ที่คั่นหน้าอัตโนมัติถูกปิดใช้งาน!</string>
   <string name="system_speak_settings">เปิดการตั้งค่า TTS ของระบบ</string>
   <string name="auto_assing_labels_help1">ที่นี่คุณสามารถปรับป้ายกำกับที่จะถูกกำหนดโดยอัตโนมัติให้กับที่คั่นหน้าที่คุณสร้าง</string>
+  <!--Round 17b: WORKSPACE-only help intro, replacing the stale values-en/strings.xml copy of
+         auto_assing_labels_help1 that still described the "Selected labels" section this round
+         removed from WORKSPACE. New English string rather than editing the old one, so the ~54
+         existing translations of auto_assing_labels_help1 (still used by ASSIGN) stay intact.-->
+  <string name="auto_assign_labels_help_intro_workspace">ที่นี่คุณสามารถเพิ่ม แก้ไข และลบป้ายกำกับ และปรับว่าป้ายกำกับใดจะถูกกำหนดให้กับที่คั่นหน้าที่คุณสร้างโดยอัตโนมัติ\n\nป้ายกำกับล่าสุด: ป้ายกำกับที่ใช้ล่าสุด\nป้ายกำกับอื่นๆ: ป้ายกำกับอื่นทั้งหมด\n\nใช้ตัวเลือกตัวกรองของแถบค้นหาเพื่อดูเฉพาะป้ายกำกับที่กำหนดอัตโนมัติหรือป้ายกำกับโปรด</string>
   <!--parameter is ether setting_scope_window or setting_scope_workspace-->
   <string name="setting_scope">การตั้งค่านี้ใช้กับ %s</string>
   <string name="setting_scope_window">หน้าต่างนี้</string>
@@ -491,11 +678,25 @@
          Please note that this is not translation but you need to think about what words need to be replaced
          in your language. These will be used if "Replace divinename with Yahweh" feature is enabled
          in speak settings.-->
+  <string-array name="speak_divinename_original">
+    <item>องค์พระผู้เป็นเจ้า</item>
+    <item>พระเจ้า</item>
+    <item></item>
+    <item></item>
+    <item></item>
+  </string-array>
   <!--List of (max 5) words that we will replace those words listed in divinename_original.
 
          Please note that this is not translation but you need to think about what words need to be replaced
          in your language. These will be used if "Replace divinename with Yahweh" feature is enabled
          in speak settings.-->
+  <string-array name="speak_divinename_replace">
+    <item>พระยาห์เวห์</item>
+    <item>พระยาห์เวห์</item>
+    <item></item>
+    <item></item>
+    <item></item>
+  </string-array>
   <string name="speak_book_changed">เปลี่ยนหนังสือแล้ว</string>
   <string name="speak_chapter_changed">บท</string>
   <string name="speak_first">ที่หนึ่ง</string>
@@ -510,6 +711,7 @@
   <string name="backup_backup_title">สำรองข้อมูลไปที่ไหน?</string>
   <string name="backup_backup_message">สำรองข้อมูลไปยังโทรศัพท์หรือที่อื่นผ่านฟังก์ชันแชร์ (อีเมล, Google Drive เป็นต้น)?</string>
   <string name="backup_phone_storage">ที่เก็บข้อมูลโทรศัพท์</string>
+  <string name="backup_save_to_files">บันทึกลงในไฟล์</string>
   <string name="backup_and_restore">สำรองและกู้คืน</string>
   <string name="backup_modules2">สำรองเอกสารไปยัง…</string>
   <string name="backup_app2">สำรองแอป (ไฟล์ .apk) ไปยัง…</string>
@@ -524,15 +726,16 @@
   <!--Restore = overwrite existing. Import = merge into existing-->
   <string name="backup_restore_from2">กู้คืนหรือนำเข้าจาก…</string>
   <string name="backup_restore2">กู้คืนหรือนำเข้า</string>
-  <string name="overwrite_something">เขียนทับ %s?</string>
   <!--What items (study pads, bookmarks etc) user wants to restore from app db backup file?-->
   <string name="restore_database">กู้คืนไฟล์ฐานข้อมูล</string>
-  <string name="restore_confirmation">เขียนทับบันทึกของฉัน ที่คั่นหน้า แผ่นบันทึกการศึกษา แผนการอ่าน และพื้นที่ทำงาน?</string>
   <string name="restore_success">กู้คืนบันทึกของฉัน ที่คั่นหน้า แผ่นบันทึกการศึกษา แผนการอ่าน และพื้นที่ทำงานสำเร็จ</string>
   <string name="downloading_backup">กำลังดาวน์โหลดไฟล์สำรองข้อมูล…</string>
   <string name="loading_backup">กำลังโหลดฐานข้อมูลจากข้อมูลสำรอง…</string>
   <string name="backup_success2">สำรองบันทึกของฉัน ที่คั่นหน้า แผ่นบันทึกการศึกษา แผนการอ่าน และพื้นที่ทำงานสำเร็จ</string>
   <string name="backup_modules_success">สำรองโมดูลที่เลือกสำเร็จ</string>
+  <string name="backup_modules_conflict">ไม่ได้สร้างข้อมูลสำรอง: %1$s และ %2$s ต่างมีไฟล์ %3$s ซึ่งมีเนื้อหาต่างกัน โปรดเลือกเพียงอย่างใดอย่างหนึ่งแล้วลองอีกครั้ง</string>
+  <!--One of the two books in backup_modules_conflict: book name, its module version, the folder it is installed in.-->
+  <string name="backup_modules_conflict_book">%1$s (เวอร์ชัน %2$s โฟลเดอร์ %3$s)</string>
   <string name="backup_modules_email_subject_2">สำรองโมดูล %s</string>
   <string name="backup_modules_email_message_2">แนบมาคือข้อมูลสำรองโมดูล %1$s ของคุณ ซึ่งประกอบด้วยโมดูลต่อไปนี้: %2$s</string>
   <string name="backup_email_subject_2">สำรองฐานข้อมูล %s</string>
@@ -541,11 +744,35 @@
   <string name="exported_studypads_message">ฐานข้อมูล %s ของคุณที่มีที่คั่นหน้าและบันทึกที่เกี่ยวข้องกับแผ่นบันทึกการศึกษาที่เลือกแนบมาด้วย</string>
   <string name="restore_unsuccessfull">การกู้คืนฐานข้อมูลล้มเหลว อาจเป็นเพราะคุณระบุไฟล์ฐานข้อมูลที่ไม่ถูกต้อง</string>
   <string name="send_backup_file">ส่งไฟล์สำรองข้อมูล</string>
+  <string name="export_destination_title">ส่งออกไปที่ไหน?</string>
+  <string name="export_destination_message">บันทึกไฟล์ส่งออกลงในโทรศัพท์เครื่องนี้ หรือส่งไปที่อื่นด้วยการแชร์</string>
+  <string name="send_export_file">ส่งไฟล์ส่งออก</string>
   <string name="backup_modules_title">เลือกโมดูลที่ต้องการสำรอง</string>
   <string name="install_zip_canceled">ยกเลิกการติดตั้งโมดูลแล้ว</string>
-  <string name="ask_restore_or_import">ฐานข้อมูลสำหรับ %s สามารถกู้คืน (ลบฐานข้อมูลที่มีอยู่และโหลดฐานข้อมูลที่เลือก) หรือนำเข้า (นำเข้าฐานข้อมูลที่เลือกเข้าสู่ฐานข้อมูลที่มีอยู่) คุณต้องการทำอะไร?</string>
   <string name="restore">กู้คืน</string>
   <string name="import2">นำเข้า</string>
+  <!--Name of the user's own copy of an add-on collection label when its name is taken. %1$s: the original name.-->
+  <string name="addon_label_copy_name">%1$s (สำเนา)</string>
+  <!--Add-on bookmark collections (read-only labels installed as add-on modules)-->
+  <!--Label name followed by the add-on module it comes from, e.g. "Comfort · Memory verses". %1$s: label, %2$s: module name.-->
+  <string name="addon_label_with_module">%1$s · %2$s</string>
+  <!--Info line in the label editor of a read-only add-on label. %1$s: the module name.-->
+  <string name="addon_label_from_module">จากส่วนเสริม %1$s</string>
+  <string name="addon_label_from_module_hint">เปิดส่วนเสริมในตัวจัดการเอกสาร</string>
+  <string name="addon_label_read_only_note">ป้ายกำกับนี้ บุ๊กมาร์ก และ StudyPad ของป้ายกำกับเป็นของส่วนเสริมและแก้ไขไม่ได้ คุณสามารถทำเครื่องหมายเป็นรายการโปรด เลือกวิธีที่เวิร์กสเปซนี้แสดงป้ายกำกับ และสร้างบุ๊กมาร์กข้อพระคัมภีร์ของป้ายกำกับนี้สำหรับตัวคุณเองได้</string>
+  <string name="addon_copy_to_my_labels">คัดลอกไปยังป้ายกำกับของฉัน</string>
+  <!--%1$s: name of the new, editable label.-->
+  <string name="addon_label_copied">คัดลอกไปยังป้ายกำกับ \"%1$s\" ของคุณแล้ว</string>
+  <!--Toast when a change to add-on collection content is refused. %1$s: the module name or initials.-->
+  <string name="addon_read_only">เนื้อหานี้มาจากส่วนเสริม %1$s และแก้ไขไม่ได้ ใช้ \"คัดลอกไปยังป้ายกำกับของฉัน\" เพื่อรับสำเนาที่แก้ไขได้</string>
+  <!--Same as addon_read_only when the add-on that owns the content is unknown.-->
+  <string name="addon_read_only_unknown">เนื้อหานี้มาจากส่วนเสริมและแก้ไขไม่ได้ ใช้ \"คัดลอกไปยังป้ายกำกับของฉัน\" เพื่อรับสำเนาที่แก้ไขได้</string>
+  <!--Toast when "Copy to my labels" fails.-->
+  <string name="addon_label_copy_failed">ไม่สามารถคัดลอกป้ายกำกับได้</string>
+  <!--After a backup restore or StudyPad import. %1$d: the number of skipped items.-->
+    <plurals name="addon_items_skipped">
+        <item quantity="other">ข้ามรายการชุดส่วนเสริม %1$d รายการ ใช้ \"คัดลอกไปยังป้ายกำกับของฉัน\" ที่ป้ายกำกับเพื่อรับสำเนาของคุณเอง</item>
+    </plurals>
   <!--First argument is the name of first label, second and third are the counts of labels & bookmarks, respectively-->
   <string name="bookmarks_db_stats">\"%1$s\" และ %2$s ป้ายกำกับ/แผ่นบันทึกการศึกษาอื่นๆ และ %3$s ที่คั่นหน้า</string>
   <!--About-->
@@ -556,6 +783,9 @@
   <string name="module_about_repository">เซิร์ฟเวอร์จัดจำหน่าย: %s</string>
   <string name="module_about_osisId">OSIS ID: %s</string>
   <!--Bug reporting-->
+  <string name="startup_log_folder">โฟลเดอร์บันทึก</string>
+  <string name="open_log_folder">เปิดโฟลเดอร์บันทึก</string>
+  <string name="startup_report_bug">รายงานข้อบกพร่อง</string>
   <string name="send_bug_report_title">ข้อเสนอแนะ / รายงานข้อผิดพลาด</string>
   <string name="report_bug_email_subject_3">[%1$s] รายงานข้อผิดพลาดสำหรับ %2$s %3$s</string>
   <string name="report_bug_big_heading">กรุณาเขียนข้อเสนอแนะหรือรายงานข้อผิดพลาดเหนือบรรทัดนี้</string>
@@ -577,27 +807,46 @@
   <string name="doc_type_all">ทุกประเภท</string>
   <string name="doc_type_bible">พระคัมภีร์</string>
   <string name="doc_type_commentary">คำอธิบาย</string>
+  <!--Title of the second reading-toolbar button's quick sheet: commentaries, dictionaries, books and maps-->
+  <string name="documents_sheet_title">เอกสาร</string>
   <string name="doc_type_dictionary">พจนานุกรม</string>
   <string name="doc_type_book">หนังสือ</string>
   <string name="doc_type_map">แผนที่</string>
   <string name="doc_type_addons">ส่วนเสริม</string>
+  <!--Round 17e-1: header for a TYPE-grouped list's category that has no dedicated bucket
+         (CrossWire DAILY_DEVOTIONS/GLOSSARY/QUESTIONABLE/ESSAYS/IMAGES etc.), distinct from "All"
+         which means "no specific value / could be any" in a filter context.-->
+  <string name="doc_type_other">อื่นๆ</string>
+  <string name="document_type_label">ประเภทเอกสาร</string>
   <!--Languages-->
   <string name="lang_default">ค่าเริ่มต้น</string>
   <!--General-->
   <string name="okay">ตกลง</string>
   <string name="cancel">ยกเลิก</string>
-  <string name="discard_changes_confirmation">ยกเลิกการเปลี่ยนแปลงที่ยังไม่ได้บันทึก?</string>
+  <!--Settings editor sheets T5 — SettingsEditorSheet header-->
+  <string name="settings_editor_back">กลับ</string>
+  <string name="settings_editor_close">ปิด</string>
+  <string name="settings_editor_apply">นำไปใช้</string>
+  <string name="discard">ละทิ้ง</string>
+  <string name="remove">นำออก</string>
+  <string name="overwrite">เขียนทับ</string>
+  <string name="set_current_day_action">ตั้งวัน</string>
   <string name="yes">ใช่</string>
   <string name="no">ไม่</string>
   <string name="error">ข้อผิดพลาด</string>
   <string name="please_wait">กรุณารอ…</string>
   <string name="all">ทั้งหมด</string>
   <string name="reset_generic">รีเซ็ต</string>
-  <string name="watch_tutorial_video">ดูวิดีโอสอนการใช้งาน (ภาษาอังกฤษ)</string>
+  <string name="watch_tutorial_video_plain">ดูวิดีโอสอนใช้งาน</string>
   <string name="verse_not_found">ไม่พบข้อพระคัมภีร์</string>
   <!--Errors-->
+  <string name="crash_recovery_continue">ดำเนินการต่อ</string>
   <string name="report_error">ส่งรายงาน</string>
   <string name="error_occurred">เกิดข้อผิดพลาด</string>
+  <!--#4176: the crash safe mode, shown after the app crashed while starting-->
+  <string name="startup_crash_lead">แอปหยุดทำงานขณะเริ่มต้น</string>
+  <string name="startup_crash_detail">โปรดส่งรายงานข้อผิดพลาดให้เรา เพื่อที่เราจะได้แก้ไขปัญหา รายงานประกอบด้วยรายละเอียดข้อผิดพลาดและข้อมูลเกี่ยวกับอุปกรณ์และเวอร์ชันแอปของคุณ</string>
+  <string name="startup_crash_try_again">ลองอีกครั้ง</string>
   <string name="error_occurred_crash_last_time">ครั้งที่แล้วที่คุณใช้แอปพลิเคชัน แอปขัดข้อง หากคุณส่งรายงานข้อผิดพลาดมาให้เรา จะช่วยให้เราแก้ไขปัญหาได้</string>
   <string name="error_occurred_with_link">เกิดข้อผิดพลาด %s</string>
   <string name="error_no_content">ไม่มีเนื้อหาสำหรับข้อพระคัมภีร์ที่เลือก</string>
@@ -606,8 +855,28 @@
   <string name="error_key_not_in_document2">ไม่พบ %1$s ในเอกสาร %2$s</string>
   <string name="empty_list">ไม่มีรายการที่จะแสดง</string>
   <string name="error_skip">ข้าม</string>
+  <!--#4112: shown at startup when a database file holding the user's data is damaged. %1$s is a comma-separated list of database file names.-->
+  <string name="corrupt_database_headline">AndBible ไม่สามารถเปิดข้อมูลบางส่วนของคุณได้</string>
+  <string name="corrupt_database_files_detail">ไม่สามารถเปิดไฟล์เหล่านี้ได้: %1$s ยังไม่มีการเปลี่ยนแปลงหรือลบสิ่งใด การรีเซ็ตจะเริ่มไฟล์เหล่านั้นใหม่เป็นไฟล์ว่าง และเก็บไฟล์ที่เสียหายแต่ละไฟล์ไว้บนอุปกรณ์นี้ โดยเปลี่ยนชื่อเป็น .corrupt- ตามด้วยวันที่และเวลา</string>
+  <string name="corrupt_database_reset">รีเซ็ตข้อมูลที่เสียหาย</string>
+  <!--#4112: the reset of damaged data failed. %1$s is the database file name.-->
+  <string name="corrupt_database_reset_failed">ไม่สามารถรีเซ็ตข้อมูลที่เสียหายได้: ไม่สามารถย้าย %1$s ออกไปได้ ยังไม่มีการเปลี่ยนแปลงใดๆ คุณสามารถลองอีกครั้ง ส่งรายงานข้อผิดพลาด หรือใช้สำรองและกู้คืน</string>
+  <!--#4112: notification and widget text when a widget, the media button or the speak notification could not open the app's data because it is damaged.-->
+  <string name="damaged_data_needs_attention">ข้อมูลของแอปต้องได้รับการตรวจสอบ แตะเพื่อเปิดแอป</string>
+  <string name="debug_test_error">ข้อผิดพลาดทดสอบ (บิลด์ดีบัก)</string>
+  <string name="bug_report_prepare_failed">ไม่สามารถเตรียมหรือแชร์รายงานได้ คุณสามารถลองอีกครั้ง หรือใช้การสำรองและกู้คืนเพื่อบันทึกข้อมูลของคุณ</string>
+  <string name="bug_report_desktop_text">ถัดไป ระบบจะถามว่าจะบันทึกไฟล์รายงานข้อบกพร่องไว้ที่ใด จากนั้นคุณจะได้รับคำแนะนำในการส่งไฟล์ให้ทีมนักพัฒนา</string>
   <string name="bug_report_email_title">ส่งรายงานข้อผิดพลาดทางอีเมล</string>
   <string name="bug_report_email_text">ถัดไป กรุณาเลือกแอปอีเมลที่คุณต้องการ (เช่น Gmail) เพื่อส่งรายงานให้ทีมนักพัฒนา</string>
+  <string name="bug_report_manual_title">ส่งรายงานทางอีเมล</string>
+  <string name="bug_report_manual_text_saved">บันทึกรายงานไว้ที่ <b>%1$s</b> แล้ว\n\nโปรดส่งอีเมลถึง <b>%2$s</b> และแนบไฟล์นั้นมาด้วย โปรแกรมอีเมลไม่สามารถแนบไฟล์ให้คุณได้ หัวข้อที่แนะนำ: <b>%3$s</b> ในข้อความ โปรดบอกเราว่าคุณทำอะไรและเกิดอะไรขึ้น</string>
+  <string name="bug_report_manual_text_unsaved">บันทึกรายงานไว้ที่ตำแหน่งที่คุณเลือกแล้ว\n\nโปรดส่งอีเมลถึง <b>%1$s</b> และแนบไฟล์รายงานที่บันทึกไว้มาด้วย โปรแกรมอีเมลไม่สามารถแนบไฟล์ให้คุณได้ หัวข้อที่แนะนำ: <b>%2$s</b> ในข้อความ โปรดบอกเราว่าคุณทำอะไรและเกิดอะไรขึ้น</string>
+  <string name="bug_report_subject_suggestion">AndBible %1$s ข้อบกพร่อง: &lt;คำอธิบายสั้น ๆ&gt;</string>
+  <string name="bug_report_attach_line">โปรดแนบไฟล์ %1$s</string>
+  <string name="bug_report_copy_subject">คัดลอกหัวข้อ</string>
+  <string name="bug_report_copy_path">คัดลอกเส้นทางไฟล์</string>
+  <string name="bug_report_open_folder">เปิดโฟลเดอร์</string>
+  <string name="bug_report_copy_address">คัดลอกที่อยู่</string>
   <!--Notifications-->
   <string name="notification_channel_tts_status">การอ่านข้อความเป็นเสียง</string>
   <string name="notification_channel_progress_status">การแจ้งเตือนความคืบหน้าสำหรับการดาวน์โหลดเอกสาร ฯลฯ</string>
@@ -631,19 +900,43 @@
   <string name="search_settings">ค้นหาการตั้งค่า</string>
   <string name="dismiss">ปิด</string>
   <string name="workspace_listing_with_current">%s (ปัจจุบัน)</string>
+  <string name="workspace_manage_workspaces">จัดการพื้นที่ทำงาน…</string>
   <!--Beta notice-->
   <string name="beta_notice_title">นี่คือเวอร์ชันทดสอบ!</string>
-  <string name="beta_notice_content_1">ในเวอร์ชันทดสอบ มีฟีเจอร์ใหม่ที่ยังไม่ได้ทดสอบอย่างครบถ้วน การใช้เวอร์ชันทดสอบอาจทำให้เกิดพฤติกรรมที่ไม่คาดคิด เช่น ข้อผิดพลาด แนะนำให้ผู้อ่านพระคัมภีร์ทั่วไปใช้เวอร์ชันเสถียรแทน</string>
-  <string name="beta_notice_content_2">ผู้ใช้เวอร์ชันทดสอบควรรายงานข้อผิดพลาดผ่าน Google Play หรือ (ควรทำ) ผ่าน %s</string>
-  <string name="beta_notice_content_3">หากคุณเป็นนักพัฒนา กรุณาช่วยส่ง การแก้ไขข้อผิดพลาดผ่าน %s ด้วยตนเอง :-)</string>
-  <string name="beta_notice_github_issues">Github issues</string>
-  <string name="beta_notice_github">Github</string>
+  <string name="beta_notice_github_issues">GitHub issues</string>
+  <string name="beta_notice_github">GitHub</string>
   <string name="beta_notice_dismiss_until_update">ปิดจนกว่าจะอัปเดตครั้งถัดไป</string>
-  <string name="stable_notice_title">แอปพลิเคชันได้รับการอัปเกรดแล้ว!</string>
-  <string name="upgrade_video_message">กรุณาดูวิดีโอแนะนำฟีเจอร์ใหม่ของเวอร์ชันนี้ (%s)</string>
-  <string name="stable_notice_par1">ติดตั้งเวอร์ชันใหม่ %1$s ของ %2$s สำเร็จแล้ว!</string>
-  <string name="new_sync_targets_notice_title">มีการตั้งค่าการซิงค์ใหม่</string>
-  <string name="new_sync_targets_notice_message">AndBible เวอร์ชันนี้รองรับเป้าหมายการซิงค์เพิ่มเติม ได้แก่ เอกสารของฉัน การตั้งค่า AI และความคืบหน้าการอ่าน หากต้องการเปิดใช้งาน สามารถทำได้ในการตั้งค่าการซิงค์อุปกรณ์</string>
+  <!--The developer's special notice above the standard beta notice (BetaNotice, :sharedUi). One whole
+         paragraph, list item or link text per string; %s placeholders take links or menu item names.-->
+  <string name="beta_special_heading">ประกาศพิเศษจากนักพัฒนาสำหรับผู้ทดสอบเบต้า (พฤศจิกายน 2026)</string>
+  <string name="beta_special_intro_android">ยินดีต้อนรับสู่ AndBible 6.0 เบต้า! นี่คือการเปลี่ยนแปลงครั้งใหญ่ที่สุดในประวัติศาสตร์ของ AndBible แอปทั้งหมดถูกเขียนขึ้นใหม่ด้วยชุดเครื่องมือส่วนติดต่อผู้ใช้แบบใหม่ และส่วนติดต่อผู้ใช้ก็ได้รับการออกแบบใหม่ไปพร้อมกัน: ทุกหน้าจอได้รับการตรวจสอบ และส่วนใหญ่ได้รับการปรับปรุงด้านการใช้งานอย่างมาก นอกเหนือจากรูปลักษณ์ Material 3 แบบใหม่</string>
+  <string name="beta_special_intro_ios">ยินดีต้อนรับสู่ AndBible 6.0 เบต้า! หากคุณเคยใช้ AndBible สำหรับ iOS 1.0 นี่คือการเปลี่ยนแปลงครั้งใหญ่: เวอร์ชัน 6.0 มาแทนที่แอปเดิมด้วยแอป AndBible ที่ใช้ร่วมกัน ซึ่งเป็นแอปเดียวกับที่ทำงานบน Android, iPhone, iPad และ Mac แบบ Apple Silicon, Windows และ Linux สร้างขึ้นบนโค้ดที่รับใช้ผู้ใช้ Android มากว่าสิบปี เขียนขึ้นใหม่ด้วยชุดเครื่องมือส่วนติดต่อผู้ใช้แบบใหม่ และส่วนติดต่อผู้ใช้ก็ได้รับการออกแบบใหม่ไปพร้อมกัน: ทุกหน้าจอได้รับการตรวจสอบ และส่วนใหญ่ได้รับการปรับปรุงด้านการใช้งานอย่างมาก</string>
+  <string name="beta_special_intro_desktop">ยินดีต้อนรับสู่ AndBible 6.0 เบต้า และสู่ AndBible บน Windows และ Linux! นี่คือ AndBible เวอร์ชันเดสก์ท็อปแรก: แอปเดียวกันนี้ทำงานบน Android, iPhone, iPad และ Mac แบบ Apple Silicon, Windows และ Linux สร้างขึ้นบนโค้ดที่รับใช้ผู้ใช้ Android มากว่าสิบปี เขียนขึ้นใหม่ด้วยชุดเครื่องมือส่วนติดต่อผู้ใช้แบบใหม่ และส่วนติดต่อผู้ใช้ก็ได้รับการออกแบบใหม่ไปพร้อมกัน: ทุกหน้าจอได้รับการตรวจสอบ และส่วนใหญ่ได้รับการปรับปรุงด้านการใช้งานอย่างมาก</string>
+  <string name="beta_special_redesign">ส่วนติดต่อผู้ใช้ที่ออกแบบใหม่: เมนู การตั้งค่า และกล่องโต้ตอบที่ชัดเจนขึ้น การนำทางที่สอดคล้องกันมากขึ้น และการปรับปรุงขั้นตอนการใช้งานเล็ก ๆ น้อย ๆ มากมายทั่วทั้งแอป</string>
+  <string name="beta_special_data_kept">ฟีเจอร์ ข้อมูล และการตั้งค่าของคุณยังอยู่ครบถ้วน</string>
+  <string name="beta_special_platforms">แอปเดียวกันนี้ทำงานบน Android, iPhone, iPad และ Mac แบบ Apple Silicon, Windows และ Linux แพลตฟอร์มใหม่เหล่านี้อยู่ระหว่างการทดสอบเช่นกัน</string>
+  <string name="beta_special_additions_android">ส่วนเพิ่มเติมเล็ก ๆ สองอย่าง: การซิงโครไนซ์ WebDAV (เซิร์ฟเวอร์ของคุณเอง NAS หรือบริการ WebDAV ใด ๆ นอกจาก Google Drive และ Nextcloud) และดัชนีการค้นหาใหม่ที่จะถูกสร้างขึ้นใหม่หนึ่งครั้งโดยอัตโนมัติหลังการอัปเดต</string>
+  <string name="beta_special_one_app">แอปเดียวบนอุปกรณ์ทุกเครื่องของคุณ: ฟีเจอร์และขั้นตอนการใช้งานเหมือนกันบนโทรศัพท์ แท็บเล็ต และคอมพิวเตอร์</string>
+  <string name="beta_special_sync_ios">การซิงโครไนซ์ระหว่างอุปกรณ์ของคุณผ่าน Nextcloud, WebDAV (เซิร์ฟเวอร์ของคุณเอง NAS หรือบริการ WebDAV ใด ๆ) หรือ iCloud Drive</string>
+  <string name="beta_special_sync_desktop">การซิงโครไนซ์ระหว่างอุปกรณ์ของคุณผ่าน Nextcloud หรือ WebDAV (เซิร์ฟเวอร์ของคุณเอง NAS หรือบริการ WebDAV ใด ๆ)</string>
+  <string name="beta_special_feedback">หากมีสิ่งใดขาดหายไป ทำงานต่างจากเดิม หรือหายากขึ้น โปรดแจ้งให้เราทราบ แม้ว่าอาจเป็นการเปลี่ยนแปลงที่ตั้งใจก็ตาม</string>
+  <string name="beta_special_backup">ควรสำรองข้อมูลก่อนทดสอบ (เมนูหลัก → %s)</string>
+  <string name="beta_special_beta_warning">นี่คือเวอร์ชันเบต้า: ยังไม่ได้ทำเสร็จหรือทดสอบอย่างสมบูรณ์ทั้งหมด และอาจมีข้อบกพร่อง การใช้งานเวอร์ชันนี้ทำให้คุณเป็นผู้ทดสอบเบต้า และรายงานข้อบกพร่องของคุณคือสิ่งที่ทำให้รุ่นสุดท้ายดี</string>
+  <string name="beta_special_leave_beta_android">หากคุณไม่ได้ตั้งใจจะทดสอบ คุณสามารถออกจาก%sและกลับไปใช้เวอร์ชันเสถียรได้</string>
+  <string name="beta_special_report">โปรดรายงานข้อบกพร่องผ่าน %1$s (แนะนำ) หรือเมนูหลัก → %2$s</string>
+  <string name="beta_special_report_android">โปรดรายงานข้อบกพร่องผ่าน %1$s (แนะนำ), Google Play หรือเมนูหลัก → %2$s</string>
+  <string name="beta_special_other_devices_title">AndBible บนอุปกรณ์เครื่องอื่นของคุณ</string>
+  <string name="beta_special_other_devices_intro">เบต้าเดียวกันนี้มีให้ใช้งานสำหรับอุปกรณ์ทุกเครื่องของคุณ:</string>
+  <string name="beta_special_other_android">Android: เข้าร่วม%1$s หรือดาวน์โหลด APK จากรุ่นเบต้าล่าสุดบน %2$s</string>
+  <string name="beta_special_play_beta_link">โปรแกรมเบต้าบน Google Play</string>
+  <string name="beta_special_other_apple">iPhone, iPad และ Mac แบบ Apple Silicon: ติดตั้งแอป TestFlight ของ Apple แล้วเข้าร่วม%s</string>
+  <string name="beta_special_testflight_link">AndBible เบต้าสาธารณะ</string>
+  <string name="beta_special_other_desktop">Windows (.msi) และ Linux (.deb หรือ AppImage): ดาวน์โหลดได้จากรุ่นเบต้าล่าสุดบน %s</string>
+  <string name="beta_special_installation_guide">คำแนะนำทีละขั้นตอนอยู่ใน%s</string>
+  <string name="beta_special_installation_guide_link">คู่มือการติดตั้ง</string>
+  <string name="beta_special_regards">ด้วยความปรารถนาดี Tuomas</string>
+  <string name="beta_special_sponsor">ป.ล. คุณสามารถสนับสนุนการพัฒนา AndBible ทางการเงินได้โดย%s</string>
+  <string name="beta_special_sponsor_link">สนับสนุนชั่วโมงการพัฒนา</string>
   <string name="open_settings">เปิดการตั้งค่า</string>
   <!--History-->
   <string name="history_for">ประวัติ (%1$s: หน้าต่าง %2$d)</string>
@@ -658,18 +951,29 @@
   <string name="help_search_title">ค้นหา</string>
   <!--TODO: to be removed-->
   <string name="help_search_text2">ข้อความค้นหาสามารถใช้อักขระพิเศษเช่น *, AND, OR, NOT</string>
+  <string name="help_search_bible">เลือกวิธีจับคู่คำ: คำทั้งหมด จะค้นหาข้อที่มีทุกคำ คำใดคำหนึ่ง จะค้นหาข้อที่มีอย่างน้อยหนึ่งคำ และ วลี จะค้นหาคำที่อยู่ติดกันตามลำดับนั้น\n\nในการค้นหา คุณยังใช้ * และ ? เป็นอักขระตัวแทนได้ (เช่น bless* ตรงกับ blessed และ blessing) รวมคำด้วย AND, OR และ NOT และค้นหาหมายเลขสตรองโดยตรงได้ (เช่น strong:h0430)</string>
+  <string name="help_search_epub">เลือกวิธีจับคู่คำ: คำทั้งหมด จะค้นหาตอนที่มีทุกคำ คำใดคำหนึ่ง จะค้นหาตอนที่มีอย่างน้อยหนึ่งคำ และ วลี จะค้นหาคำที่อยู่ติดกันตามลำดับนั้น\n\nไวยากรณ์คิวรีดิบ จะส่งข้อความของคุณไปยังเครื่องมือค้นหาโดยไม่เปลี่ยนแปลง คุณจึงเขียนคิวรีเองได้: grace AND faith, grace OR faith, grace NOT faith, \"hope of glory\" สำหรับวลีที่ตรงทุกคำ, bless* เพื่อจับคู่คำที่ขึ้นต้นด้วย bless และ grace NEAR faith เพื่อค้นหาคำที่อยู่ใกล้กัน</string>
   <string name="help_search_details">กรุณาดู %s สำหรับรายละเอียดเพิ่มเติม</string>
-  <string name="help_apache_lucene">Apache Lucene - Query Parser Syntax</string>
+  <string name="help_search_syntax">ไวยากรณ์การค้นหา</string>
   <string name="help_fts5">FTS5 Full-text Query Syntax</string>
   <string name="help_workspaces_title">พื้นที่ทำงาน</string>
   <string name="help_workspaces_text">พื้นที่ทำงานช่วยให้มีสภาพแวดล้อมการทำงานหลายอย่างที่ขึ้นอยู่กับบริบท ฟังก์ชันพื้นที่ทำงาน สามารถเข้าถึงได้ผ่านรายการพื้นที่ทำงานในเมนูตัวเลือก (มุมขวาบน) วิธีลัดในการเข้าถึงพื้นที่ทำงานคือ การปัดลงจากแถบเครื่องมือ คุณยังสามารถใช้การปัดซ้ายและปัดขวาบนแถบเครื่องมือเพื่อ สลับไปยังพื้นที่ทำงานก่อนหน้า / ถัดไป</string>
+  <string name="help_study_tools_title">เครื่องมือศึกษา</string>
+  <string name="help_study_tools_text">แตะหมายเลข Strong เพื่อค้นหาคำภาษากรีกหรือฮีบรูที่อยู่เบื้องหลังข้อพระคัมภีร์ในพจนานุกรม แตะการอ้างอิงโยงเพื่ออ่านในหน้าต่างลิงก์ โดยไม่เสียตำแหน่งที่อ่านอยู่ในข้อความ</string>
+  <string name="help_look_and_feel_title">รูปลักษณ์และการใช้งาน</string>
+  <string name="help_look_and_feel_text">โหมดกลางคืน ขนาดและตระกูลแบบอักษร สี และระยะขอบ อยู่ในตัวเลือกข้อความในเมนูตัวเลือก (จุดสามจุด มุมขวาบน) ตั้งค่าได้สำหรับทุกพื้นที่ทำงาน สำหรับพื้นที่ทำงานเดียว หรือสำหรับหน้าต่างเดียว</string>
   <string name="help_hidden_features_title">ทางลัดที่ซ่อนอยู่</string>
-  <string name="help_hidden_features_text">ปัดลงจากแถบเครื่องมือเพื่อแสดงตัวเลือกพื้นที่ทำงาน กดค้างที่ปุ่มหน้าต่างเพื่อย่อขนาดอย่างรวดเร็ว กดค้างที่ปุ่มแถบเครื่องมืออ่านออกเสียงเพื่อไปยังการตั้งค่าการอ่านออกเสียงอย่างรวดเร็ว กดค้างที่หัวข้อตำแหน่งข้อในแถบเครื่องมือเพื่อไปยังตัวเลือกเอกสาร กดค้างที่ปุ่มย้อนกลับเพื่อเข้าถึงรายการประวัติ</string>
+  <string name="help_hidden_features_text">ปัดลงจากแถบเครื่องมือเพื่อแสดงตัวเลือกพื้นที่ทำงาน กดค้างที่ปุ่มหน้าต่างเพื่อย่อขนาดอย่างรวดเร็ว กดค้างที่ปุ่มแถบเครื่องมืออ่านออกเสียงเพื่อไปยังการตั้งค่าการอ่านออกเสียงอย่างรวดเร็ว กดค้างที่หัวข้อตำแหน่งข้อในแถบเครื่องมือเพื่อไปยังตัวเลือกเอกสาร</string>
   <string name="help_window_pinning_title">การตรึงหน้าต่าง</string>
   <string name="help_window_pinning_text">คุณสามารถเปิดใช้การตรึงหน้าต่างจากเมนูตัวเลือก (สามจุด มุมขวาบน) หากเปิดใช้การตรึงหน้าต่าง คุณสามารถแสดงหน้าต่างที่ตรึงหลายหน้าต่างในมุมมองพระคัมภีร์ได้ แต่มีเพียงหน้าต่างที่ไม่ตรึงเพียงหน้าต่างเดียว หน้าต่างที่ตรึงจะแสดงก่อน จากนั้น หน้าต่างที่ไม่ตรึง คุณอาจต้องการเปิดเอกสารพระคัมภีร์เป็นหน้าต่างที่ตรึง และ คำอธิบายและแผนที่ ฯลฯ เป็นหน้าต่างที่ไม่ตรึง จากนั้นคุณสามารถ เปิดเอกสารพระคัมภีร์ไว้เสมอ และสลับระหว่างคำอธิบายและ เนื้อหาเสริมอื่นๆ ได้อย่างรวดเร็วเมื่อศึกษาพระคัมภีร์</string>
   <!--Welcome text-->
-  <string name="redownload_documents">ดาวน์โหลดซ้ำอย่างรวดเร็ว</string>
-  <string name="welcome_message">ขอบคุณที่ดาวน์โหลด %s ขณะนี้ยังไม่ได้ติดตั้งพระคัมภีร์หรือเอกสารใด หากต้องการดำเนินการต่อ กรุณาติดตั้ง อย่างน้อย 1 เอกสารโดยการดาวน์โหลดจากอินเทอร์เน็ต หรือโหลดจากไฟล์สำรองข้อมูลเอกสารแบบ zip</string>
+  <string name="welcome_intro">ยังไม่มีเอกสารในคลังของคุณ เพิ่มเอกสารเพื่อเริ่มต้นใช้งาน</string>
+  <string name="welcome_redownload_row_hint">เลือกจากเอกสารที่เคยติดตั้งไว้</string>
+  <string name="welcome_download_row_hint">เรียกดูแคตตาล็อกออนไลน์</string>
+  <string name="welcome_restore_row_hint">ไฟล์ฐานข้อมูลที่มีที่คั่นหน้าและบันทึก</string>
+  <string name="welcome_link_website">เว็บไซต์</string>
+  <string name="welcome_link_github">GitHub</string>
+  <string name="welcome_link_video">วิดีโอ</string>
   <!--Supported file formats for documents-->
   <!--argument is app_name_andbible (AndBible).-->
   <string name="choose_file">คุณต้องเลือกไฟล์ที่ต้องการโหลดไปยัง %s</string>
@@ -683,12 +987,10 @@
   <string name="format_ttf">แบบอักษร TTF (*.ttf)</string>
   <string name="format_csv_prompts">ส่วนเสริมคำสั่ง AI (*.csv)</string>
   <string name="format_studypads">แผ่นบันทึกการศึกษาจากฐานข้อมูล AndBible (*.abdb)</string>
-  <string name="redownload_message">พบรายการหนังสือ/เอกสารก่อนหน้า คลิกด้านล่างเพื่อดาวน์โหลดอีกครั้งได้ง่ายๆ</string>
   <!--Uncategorized-->
   <string name="close">ปิด</string>
+  <string name="reading_toolbar_options">ตัวเลือกเพิ่มเติม</string>
   <string name="something_with_parenthesis">%1$s (%2$s)</string>
-  <string name="first_time_help_do_not_show_again">เข้าใจแล้ว</string>
-  <string name="first_time_help_show_next_time">แสดงอีกครั้งในครั้งถัดไป</string>
   <string name="strongs_mode_title">เลือกโหมด Strong\'s</string>
   <string name="download_dialog_message">ไม่สามารถดาวน์โหลดหนังสือต่อไปนี้:</string>
   <string name="journal_description">แผ่นบันทึกการศึกษาที่ผู้ใช้แก้ไขได้ พร้อมข้อความและที่คั่นหน้าแบบกำหนดเอง</string>
@@ -707,7 +1009,6 @@
   <string name="give_passphrase_for_module">เอกสาร %s ถูกเข้ารหัสและต้องใช้รหัสผ่านเพื่อปลดล็อก</string>
   <string name="unlock_module">ตั้งรหัสผ่านโมดูล</string>
   <string name="unlock_info">ข้อมูลการปลดล็อกโมดูลที่เข้ารหัส</string>
-  <string name="try_again_passphrase">รหัสผ่านไม่ถูกต้อง ลองอีกครั้งหรือไม่?</string>
   <string name="show_unlock_info">ข้อมูลโมดูลและการปลดล็อก</string>
   <string name="prefs_experimental_features_title">คุณสมบัติทดลอง</string>
   <string name="prefs_experimental_features_summary">เลือกคุณสมบัติทดลองที่ต้องการเปิดใช้งาน คุณสมบัติเหล่านี้ยังอยู่ในระหว่างพัฒนาและอาจมีการเปลี่ยนแปลงหรือถูกลบออก</string>
@@ -740,9 +1041,6 @@
   <string name="active_window_indicator_summary">เน้นมุมหน้าต่างเพื่อช่วยระบุว่าหน้าต่างใดกำลังใช้งานอยู่</string>
   <string name="app_licence_title">สัญญาอนุญาตโอเพนซอร์ส</string>
   <string name="how_to_contribute">วิธีมีส่วนร่วม?</string>
-  <string name="confirm_delete_bookmarks">ต้องการลบที่คั่นหน้า %d รายการและบันทึกที่เกี่ยวข้องหรือไม่?</string>
-  <string name="confirm_delete_orphaned_bookmarks">ป้ายกำกับที่เลือกแนบกับที่คั่นหน้า %d รายการที่ไม่มีป้ายกำกับอื่น ต้องการลบที่คั่นหน้าเหล่านี้พร้อมกับป้ายกำกับหรือไม่?</string>
-  <string name="delete_label_and_bookmarks">ลบป้ายกำกับและที่คั่นหน้า</string>
   <string name="delete_label_only">ลบเฉพาะป้ายกำกับ</string>
   <string name="module_size_megabytes">%.1f MB</string>
   <string name="tell_friend_title">แนะนำให้เพื่อน</string>
@@ -773,8 +1071,6 @@
   <string name="old_webview">แพ็กเกจ Android WebView เก่าเกินไป (%1$s) คุณต้องอัปเกรดแพ็กเกจ Android WebView เป็นอย่างน้อยเวอร์ชัน %2$s เพื่อใช้ %3$s สำหรับอุปกรณ์ส่วนใหญ่สามารถทำได้ผ่าน %4$s</string>
   <string name="play">Google Play</string>
   <string name="proceed_anyway">ดำเนินการต่อไป</string>
-  <string name="proceed">ดำเนินการ</string>
-  <string name="rate_title">การให้คะแนนและรีวิวแอป</string>
   <string name="rate_message5">รีวิวเชิงบวกและละเอียดช่วยโครงการโอเพนซอร์ส AndBible ได้มาก ขอบคุณ!</string>
   <string name="rate_message6">ก่อนเขียนรีวิวเชิงลบ โปรดพิจารณาสิ่งต่อไปนี้:</string>
   <!--parameters are actions (file a bug, send email)-->
@@ -799,13 +1095,11 @@
   <string name="display_mode_underline">ขีดเส้นใต้</string>
   <string name="display_mode_marker">เฉพาะเครื่องหมาย</string>
   <string name="display_mode_hidden">ซ่อน</string>
+  <string name="display_mode_inherit">เหมือนกับที่เลือก</string>
   <string name="workspace_override_indicator">ป้ายกำกับนี้มีโหมดการแสดงผลเฉพาะพื้นที่ทำงาน</string>
   <string name="primary_label">ป้ายกำกับหลัก</string>
   <string name="favourite_label">ป้ายกำกับโปรด</string>
   <string name="edit_label">แก้ไขป้ายกำกับ</string>
-  <string name="delete_label_confirmation">ต้องการลบป้ายกำกับที่คั่นหน้า \"%s\" หรือไม่? บันทึกแผ่นบันทึกการศึกษาที่เกี่ยวข้องทั้งหมดจะถูกลบด้วย</string>
-  <string name="bookmark_underline_style_arbitrary">รูปแบบขีดเส้นใต้สำหรับที่คั่นหน้าจากการเลือก</string>
-  <string name="bookmark_underline_style_whole_verse">รูปแบบขีดเส้นใต้สำหรับที่คั่นหน้าทั้งข้อ</string>
   <string name="active_labels">ป้ายกำกับที่เลือก</string>
   <string name="recent_labels">ป้ายกำกับล่าสุด</string>
   <string name="other_labels">ป้ายกำกับอื่น</string>
@@ -814,7 +1108,7 @@
   <string name="book_menu_show_long_book_name">แสดงชื่อหนังสือแบบเต็ม</string>
   <string name="book_menu_show_progress_bars">แสดงแถบความคืบหน้า</string>
   <string name="reset_workspace_labels">ต้องการรีเซ็ตการตั้งค่ากำหนดอัตโนมัติและรายการโปรดสำหรับพื้นที่ทำงานนี้หรือไม่?</string>
-  <string name="reset_hide_labels">ต้องการรีเซ็ตการตั้งค่าการซ่อนป้ายกำกับที่ระบุหรือไม่?</string>
+  <string name="clear_auto_assign_labels">ล้างป้ายกำกับที่กำหนดอัตโนมัติ</string>
   <string name="reorder">จัดเรียงใหม่</string>
   <string name="system_items">การดำเนินการระบบ</string>
   <string name="system_items1">เพิ่มเติม</string>
@@ -824,8 +1118,10 @@
   <string name="prefs_double_tap_to_fullscreen_title">แตะสองครั้งเพื่อเต็มหน้าจอ</string>
   <string name="prefs_double_tap_to_fullscreen_summary">เข้าสู่โหมดเต็มหน้าจอโดยแตะสองครั้งที่หน้าต่าง</string>
   <string name="toggle_fullscreen">เต็มหน้าจอ</string>
+  <string name="desktop_fullscreen_hint">กด Esc หรือ F11 เพื่อออกจากโหมดเต็มหน้าจอ</string>
+  <string name="ios_fullscreen_hint">แตะสองครั้งหรือแตะปุ่มเพื่อออกจากโหมดเต็มหน้าจอ</string>
+  <string name="desktop_exit_fullscreen">ออกจากโหมดเต็มหน้าจอ</string>
   <string name="exit_fullscreen">แตะหน้าจอสองครั้งเพื่อออกจากโหมดเต็มหน้าจอ</string>
-  <string name="reset_app_prefs">คุณต้องการรีเซ็ตการตั้งค่าแอปพลิเคชันส่วนกลางทั้งหมดที่แสดงในหน้าจอนี้ให้เป็นค่าเริ่มต้นหรือไม่?</string>
   <string name="label_red">แดง</string>
   <string name="label_green">เขียว</string>
   <string name="label_blue">น้ำเงิน</string>
@@ -836,7 +1132,6 @@
   <string name="reset_databases_title">รีเซ็ตฐานข้อมูล</string>
   <string name="reset_databases_description">รีเซ็ตฐานข้อมูลแต่ละรายการให้กลับสู่สถานะว่างเปล่าเริ่มต้น การดำเนินการนี้ไม่สามารถยกเลิกได้</string>
   <string name="last_crash_info_title">ข้อมูลการขัดข้องครั้งล่าสุด</string>
-  <string name="reset_database_confirm">การดำเนินการนี้จะลบข้อมูลทั้งหมดใน \"%1$s\" อย่างถาวรและรีเซ็ตให้กลับสู่สถานะเริ่มต้น การดำเนินการนี้ไม่สามารถยกเลิกได้\n\nคุณแน่ใจหรือไม่?</string>
   <string name="reset_database_success">รีเซ็ตฐานข้อมูลสำเร็จแล้ว</string>
   <string name="reset_something">รีเซ็ต: %1$s</string>
   <string name="export">ส่งออก</string>
@@ -885,19 +1180,42 @@
   <string name="instructions_for_translators">คำแนะนำสำหรับผู้แปล</string>
   <string name="questions_title">มีคำถามหรือไม่?</string>
   <string name="bookmark_style">รูปแบบที่คั่นหน้า</string>
+  <string name="bookmark_style_preview_sample">เพราะว่าพระเจ้าทรงรักโลก</string>
+  <string name="bookmark_style_selection">ที่คั่นหน้าแบบเลือกข้อความ</string>
+  <string name="bookmark_style_whole_verse">ที่คั่นหน้าทั้งข้อ</string>
+  <!--Switch in the label editor: reveals a separate style picker for whole-verse bookmarks.-->
+  <string name="bookmark_style_whole_verse_custom">ใช้สไตล์ต่างหากสำหรับที่คั่นหน้าทั้งข้อ</string>
+  <!--Round 15a: the label-list style tags name the AXIS; the decoration itself shows the style.-->
+  <string name="bookmark_style_tag_selection">ส่วนที่เลือก</string>
+  <string name="bookmark_style_tag_whole_verse">ทั้งข้อ</string>
+  <string name="bookmark_style_tag_workspace">พื้นที่ทำงาน</string>
+  <string name="show_style_examples">แสดงตัวอย่างสไตล์</string>
+  <string name="labels_search_section">ค้นหา</string>
+  <string name="labels_filter_section">แสดง</string>
+  <string name="labels_filter_auto_assign">เฉพาะป้ายกำกับที่กำหนดอัตโนมัติ</string>
+  <string name="labels_filter_favourite">เฉพาะป้ายกำกับโปรด</string>
+  <!--Round 15a: the labels help legend. No %s placeholders — the icon is its own column.-->
+  <string name="manage_labels_help_checkbox">ติ๊กป้ายกำกับเพื่อกำหนดให้กับที่คั่นหน้านี้</string>
+  <string name="manage_labels_help_primary">ป้ายกำกับหลัก สีและสไตล์ของป้ายกำกับนี้คือสิ่งที่ที่คั่นหน้าแสดง</string>
+  <string name="manage_labels_help_autoassign">กำหนดป้ายกำกับนี้ให้กับที่คั่นหน้าใหม่ทุกอันโดยอัตโนมัติ สายฟ้าแบบกลวงหมายถึงปิด</string>
+  <string name="manage_labels_help_favourite">เก็บป้ายกำกับไว้ในรายการโปรดเพื่อเข้าถึงได้อย่างรวดเร็ว</string>
+  <string name="manage_labels_help_styles">ใต้ชื่อมีตัวอย่างเล็กๆ แสดงลักษณะของป้ายกำกับ: ส่วนที่เลือก สำหรับที่คั่นหน้าแบบเลือกข้อความ ทั้งข้อ สำหรับที่คั่นหน้าทั้งข้อ และแท็ก พื้นที่ทำงาน สำหรับสไตล์ที่พื้นที่ทำงานนี้เขียนทับ ตัวอย่างสีเทาที่ไม่มีการตกแต่งหมายความว่าจะไม่วาดที่คั่นหน้าของป้ายกำกับนั้น ซ่อนตัวอย่างได้จากเมนู ⋮</string>
+  <string name="manage_labels_help_reorder">จัดเรียงรายการใหม่ได้จากเมนู ⋮</string>
+  <string name="manage_labels_help_narrow_toggles">บนหน้าจอแคบ รายการจะไม่แสดงไอคอนหลัก กำหนดอัตโนมัติ และรายการโปรด เพื่อให้มีที่ว่างสำหรับชื่อป้ายกำกับ แตะป้ายกำกับเพื่อตั้งค่าในตัวแก้ไข</string>
   <string name="added_to_bookmark">กำหนดให้ที่คั่นหน้านี้แล้ว</string>
   <string name="strongs_links">ลิงก์</string>
   <string name="strongs_text_and_links">ข้อความและลิงก์</string>
   <string name="strongs_hidden_links">ลิงก์ที่ซ่อนอยู่</string>
   <string name="verse_tip">หากต้องการเลือกข้อบางส่วนหรือหลายข้อ คุณสามารถกดค้างที่ข้อความพระคัมภีร์</string>
-  <string name="permission_required">ต้องการสิทธิ์</string>
   <string name="labels_search_hint">ค้นหา</string>
+  <string name="label_assign_edit_labels">แก้ไขป้ายกำกับ</string>
+  <string name="label_assign_filter_favourites">รายการโปรด</string>
+  <string name="label_assign_filter_auto_assign">กำหนดอัตโนมัติ</string>
   <string name="search_mode_name_start">ชื่อ (จากต้น)</string>
   <string name="search_mode_name_contains">ชื่อ (มีคำที่ค้นหา)</string>
   <string name="search_mode_content">เนื้อหา</string>
   <string name="search_results_matches">%d รายการที่ตรงกัน</string>
   <string name="search_results_match">1 รายการที่ตรงกัน</string>
-  <string name="progress_status_permission">เพื่อแสดงการแจ้งเตือน (สถานะการดาวน์โหลด, การประมวลผล, สถานะการพูด) เราต้องการสิทธิ์ของคุณ</string>
   <!--Discrete mode settings-->
   <string name="app_name_calculator">เครื่องคิดเลขอย่างง่าย</string>
   <string name="prefs_persecution_cat">การตั้งค่าสำหรับผู้ถูกข่มเหง</string>
@@ -923,6 +1241,7 @@
   <string name="sync_group_n">กลุ่ม %d</string>
   <string name="disable_sync">ปิดการซิงโครไนซ์</string>
   <string name="open_in_window">เปิดผลลัพธ์ในหน้าต่าง</string>
+  <string name="open_result_in_links_window">เปิดผลลัพธ์ในหน้าต่างลิงก์</string>
   <!--Custom repositories-->
   <!--Custom document repositories that can store any AndBible-compatible documents. User can easily install documents from such repositories by adding repository url here.-->
   <string name="custom_repositories">ที่เก็บข้อมูลกำหนดเอง</string>
@@ -930,10 +1249,8 @@
   <string name="custom_repositories_create_button_label">เพิ่มที่เก็บข้อมูลกำหนดเอง</string>
   <string name="custom_repositories_info_button_label">ข้อมูล</string>
   <string name="repository_specification">URL ของที่เก็บข้อมูล</string>
-  <string name="delete_custom_repository">คุณต้องการลบที่เก็บข้อมูลกำหนดเอง %s หรือไม่?</string>
   <string name="custom_repositories_help1">หากต้องการเพิ่มที่เก็บข้อมูลกำหนดเองใหม่ พิมพ์หรือคัดลอก &amp; วาง URL ของที่เก็บข้อมูลกำหนดเองที่นี่</string>
   <string name="custom_repositories_help2">คุณสามารถอ่านข้อมูลเพิ่มเติมเกี่ยวกับที่เก็บข้อมูลกำหนดเองได้ใน %s</string>
-  <string name="wiki_page">หน้า WIKI</string>
   <string name="custom_repositories_help0">คุณสามารถติดตั้งเอกสารจากที่เก็บข้อมูลกำหนดเองภายนอกโดยการติดตั้งที่เก็บข้อมูลกำหนดเอง</string>
   <string name="duplicate_custom_repository">ที่เก็บข้อมูลชื่อ %s มีอยู่แล้ว ไม่สามารถเพิ่มอีกรายการได้</string>
   <string name="packages_dir">ไดเรกทอรีแพ็กเกจ (ไฟล์ Zip)</string>
@@ -950,7 +1267,7 @@
   <string name="db_repositories">ที่เก็บข้อมูลและการตั้งค่าที่เกี่ยวข้อง</string>
   <string name="db_bookmarks">ที่คั่นหน้า บันทึกของฉัน ป้ายกำกับ และแผ่นบันทึกการศึกษา</string>
   <string name="synchronizing">กำลังซิงโครไนซ์…</string>
-  <string name="overrideBackup">พบฐานข้อมูลที่อุปกรณ์นี้ยังไม่ได้ซิงโครไนซ์อยู่ในคลาวด์ ฐานข้อมูลมี %s คุณต้องการทำอะไร?</string>
+  <string name="notification_finished">เสร็จสิ้น</string>
   <string name="reading_plans_content">แผนการอ่านและสถานะของแผน</string>
   <string name="bookmarks_contents">ที่คั่นหน้า ป้ายกำกับ และแผ่นบันทึกการศึกษา</string>
   <string name="workspaces_contents">พื้นที่ทำงานและหน้าต่าง</string>
@@ -970,22 +1287,46 @@
   <string name="reading_progress_calendar">กิจกรรมการอ่าน</string>
   <string name="reading_progress_cycle">รอบที่ %d</string>
   <string name="reading_progress_new_cycle">รอบใหม่</string>
-  <string name="reading_progress_new_cycle_confirm">เริ่มรอบการอ่านใหม่? ระบบจะเริ่มติดตามความก้าวหน้าจากต้นใหม่ โดยยังคงข้อมูลรอบก่อนหน้าไว้</string>
   <string name="reading_progress_previous_cycle">รอบก่อนหน้า</string>
   <string name="reading_progress_next_cycle">รอบถัดไป</string>
-  <string name="cloud_fetch_and_restore_initial">คัดลอกจากคลาวด์มายังอุปกรณ์นี้</string>
-  <string name="cloud_create_new">คัดลอกจากอุปกรณ์นี้ไปยังคลาวด์</string>
-  <string name="cloud_disable_sync">ยกเลิกและปิดใช้งานการซิงโครไนซ์</string>
   <string name="cloud_sync_title">การซิงโครไนซ์อุปกรณ์</string>
   <string name="reset_sync">ออกจากระบบ</string>
   <string name="prefs_reset_sync_summary">ปิดใช้งานการซิงโครไนซ์และรีเซ็ตการตั้งค่าที่เกี่ยวข้อง</string>
-  <string name="sync_confirmation">คุณแน่ใจหรือไม่ว่าต้องการออกจากระบบและรีเซ็ตการซิงโครไนซ์?</string>
   <string name="cloud_info">ข้อมูลคลาวด์</string>
   <string name="cloud_info_summary">ข้อมูลในที่จัดเก็บคลาวด์: %s Mb</string>
   <string name="sync_adapter">แบ็กเอนด์การซิงโครไนซ์</string>
   <string name="sync_adapter_summary">ปัจจุบัน: %s</string>
+  <string name="sync_adapter_unavailable">การซิงโครไนซ์ถูกปิดใช้งาน เนื่องจากแบ็กเอนด์ที่บันทึกไว้ไม่พร้อมใช้งานบนอุปกรณ์นี้ เลือกแบ็กเอนด์ที่รองรับเพื่อตั้งค่าการซิงโครไนซ์</string>
   <string name="adapters_google_drive">Google Drive</string>
-  <string name="adapters_next_cloud">Next Cloud</string>
+  <string name="google_drive_signin_incomplete">การลงชื่อเข้าใช้ไม่สมบูรณ์ คุณสามารถปิดแท็บนี้และกลับไปที่ AndBible ได้</string>
+  <string name="google_drive_signin_done">ลงชื่อเข้าใช้แล้ว คุณสามารถปิดแท็บนี้และกลับไปที่ AndBible ได้</string>
+  <string name="google_drive_signin_required">การลงชื่อเข้าใช้ Google Drive ของคุณหมดอายุหรือถูกเพิกถอน ลงชื่อเข้าใช้อีกครั้งเพื่อซิงโครไนซ์ต่อ</string>
+  <string name="google_drive_no_account">ไม่สามารถใช้บัญชี Google สำหรับการซิงค์ Google Drive ได้ โปรดตรวจสอบว่าได้เพิ่มบัญชี Google ในอุปกรณ์นี้แล้ว (ในการตั้งค่าอุปกรณ์) จากนั้นลงชื่อเข้าใช้อีกครั้งในการตั้งค่าการซิงค์ แล้วเลือกบัญชีนั้น</string>
+  <string name="google_drive_signin_interrupted">การลงชื่อเข้าใช้ Google ถูกขัดจังหวะ ลองอีกครั้ง</string>
+  <string name="adapters_next_cloud">Nextcloud</string>
+  <string name="adapters_webdav">WebDAV</string>
+  <string name="sync_server_url_hint">ที่อยู่เซิร์ฟเวอร์ของคุณ เช่น https://cloud.example.com (ระบบจะเติม https:// ให้หากคุณไม่ได้ใส่)</string>
+  <string name="webdav_server_url_hint">ที่อยู่ของโฟลเดอร์ WebDAV เช่น https://nas.local/dav/ หรือ https://cloud.example.com/remote.php/dav/files/USERNAME/</string>
+  <string name="sync_server_url_missing">ไม่มีที่อยู่เซิร์ฟเวอร์ โปรดป้อนที่อยู่ของเซิร์ฟเวอร์ซิงค์ของคุณ</string>
+  <string name="webdav_https_required">การซิงค์ต้องใช้ที่อยู่ https:// ที่ปลอดภัย</string>
+  <string name="sync_waiting_for_pass">กำลังรอให้การซิงโครไนซ์ปัจจุบันเสร็จสิ้น…</string>
+  <string name="sync_pending_on">จะถูกเปิด</string>
+  <string name="sync_pending_off">จะถูกปิด</string>
+    <plurals name="sync_pending_changes">
+        <item quantity="other">%1$d การเปลี่ยนแปลง</item>
+    </plurals>
+  <string name="sync_pending_leave_title">นำการเปลี่ยนแปลงการซิงค์ไปใช้หรือไม่?</string>
+  <string name="sync_checking_cloud_title">กำลังตรวจสอบคลาวด์…</string>
+  <string name="sync_checking_cloud_text">กำลังค้นหาข้อมูลที่อุปกรณ์อื่นซิงโครไนซ์ไว้แล้ว</string>
+  <string name="webdav_certificate_title">ใบรับรองของเซิร์ฟเวอร์</string>
+  <string name="adapters_icloud_drive">iCloud Drive</string>
+  <string name="webdav_untrusted_certificate_title">ใบรับรองเซิร์ฟเวอร์ที่ไม่น่าเชื่อถือ</string>
+  <string name="webdav_untrusted_certificate_message">Android ไม่เชื่อถือใบรับรองของ %1$s เชื่อถือเฉพาะเมื่อคุณรู้จักใบรับรองนั้น เช่น เพราะคุณตั้งค่าเซิร์ฟเวอร์นี้เอง\n\nหัวเรื่อง: %2$s\nผู้ออก: %3$s\nมีผล: %4$s – %5$s\nSHA-256: %6$s</string>
+  <string name="webdav_trust_certificate">เชื่อถือใบรับรองนี้</string>
+  <string name="webdav_wrong_credentials">ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง</string>
+  <string name="webdav_not_a_folder">ที่อยู่นี้ไม่ใช่โฟลเดอร์ WebDAV</string>
+  <string name="webdav_certificate_changed">ใบรับรองของเซิร์ฟเวอร์มีการเปลี่ยนแปลง การซิงค์หยุดชั่วคราวจนกว่าคุณจะยืนยันใบรับรองใหม่ ซึ่ง AndBible จะถามเมื่อเปิดแอปหรือซิงค์เบื้องหน้าในครั้งถัดไป</string>
+  <string name="webdav_storage_full">พื้นที่จัดเก็บของเซิร์ฟเวอร์เต็ม</string>
   <string name="auth_server_uri">URL เซิร์ฟเวอร์</string>
   <string name="auth_username">ชื่อผู้ใช้</string>
   <string name="auth_password">รหัสผ่าน</string>
@@ -994,13 +1335,6 @@
   <string name="synchronization_categories">หมวดหมู่การซิงโครไนซ์</string>
   <string name="sync_general_settings">ข้อมูลและการตั้งค่าทั่วไป</string>
   <string name="sync_introduction">บทนำ</string>
-  <string name="are_you_sure">คุณแน่ใจหรือไม่?</string>
-  <string name="are_you_sure_reset_local">การดำเนินการนี้จะรีเซ็ตฐานข้อมูลในเครื่องสำหรับ %s ด้วยเนื้อหาที่จัดเก็บอยู่ในบริการคลาวด์ปัจจุบัน</string>
-  <string name="are_you_sure_reset_cloud">การดำเนินการนี้จะรีเซ็ตฐานข้อมูลคลาวด์สำหรับ %s ด้วยเนื้อหาที่มีในอุปกรณ์นี้</string>
-  <string name="sync_cant_fetch">เวอร์ชันของฐานข้อมูลหรือไฟล์แพตช์ที่จัดเก็บในคลาวด์สูงกว่าที่แอปนี้รองรับ</string>
-  <string name="sync_disabling">ปิดใช้งานการซิงโครไนซ์สำหรับ %s ชั่วคราว</string>
-  <string name="sync_update_app">กรุณาอัปเดตแอปเพื่อดำเนินการซิงโครไนซ์ต่อ</string>
-  <string name="sign_in_failed">การเข้าสู่ระบบบริการแบ็กเอนด์การซิงโครไนซ์ล้มเหลว</string>
   <!--... after restoring from backup file-->
   <string name="disabling_sync">ปิดใช้งานการซิงโครไนซ์คลาวด์ คุณต้องเปิดใช้งานใหม่ด้วยตนเองหลังจากกู้คืนข้อมูล</string>
   <string name="report">รายงาน</string>
@@ -1010,25 +1344,26 @@
   <!--MyBible/MySword module support-->
   <string name="sqlite_cant_read">ไม่สามารถอ่านไฟล์ได้</string>
   <string name="sqlite_invalid_file">ไฟล์โมดูลหรือชื่อไฟล์ไม่ถูกต้อง: %s</string>
+  <string name="module_open_failed">ไม่สามารถเปิดโมดูล: %s</string>
   <string name="sqlite_cant_write">ไม่สามารถ(เขียนทับ)ไฟล์ได้</string>
   <string name="install_failed_reason">การติดตั้งโมดูลล้มเหลวด้วยเหตุผลต่อไปนี้: %s</string>
   <string name="no_file_manager">ไม่พบแอปสำหรับเลือกไฟล์ กรุณาติดตั้งตัวจัดการไฟล์แล้วลองใหม่อีกครั้ง</string>
   <!--Other / uncategorized-->
-  <string name="app_opened_elsewhere">แอปเปิดอยู่ที่อื่น</string>
-  <string name="open_here">เปิดที่นี่</string>
-  <string name="external_link">ลิงก์ภายนอก</string>
-  <string name="external_link_question">การดำเนินการนี้จะเปิดลิงก์ภายนอก %s ในแอปเบราว์เซอร์ คุณต้องการดำเนินการต่อหรือไม่?</string>
+  <string name="external_link_dont_ask_again">ไม่ต้องถามอีกสำหรับ %s</string>
   <string name="nameless">ไม่ได้กำหนดชื่อ</string>
   <string name="prefs_in_window_bible_bookmark_modal_buttons_title">การกระทำแบบแตะครั้งเดียว (พระคัมภีร์)</string>
   <string name="prefs_in_window_gen_bookmark_modal_buttons_title">การกระทำแบบแตะครั้งเดียว (อื่นๆ)</string>
   <string name="prefs_in_window_bookmark_modal_buttons_description">เมื่อแตะข้อความ หน้าต่างการกระทำแบบแตะครั้งเดียวจะแสดงขึ้น ควรแสดงปุ่มการกระทำใดบ้าง?</string>
   <string name="processing_epub">กำลังประมวลผล EPUB: %s</string>
+  <string name="epub_no_readable_chapters">ไม่พบบทที่อ่านได้ใน “%s”</string>
+  <string name="epub_no_readable_chapters_help">ลองนำเข้าสำเนาอื่นของ EPUB นี้ หรือตรวจสอบว่ามีบทที่อ่านได้อยู่</string>
   <string name="buy_development">ซื้องานพัฒนา</string>
   <string name="buy_development2">สนับสนุนโครงการ</string>
   <string name="dont_show">ไม่ต้องแสดงข้อความนี้อีก</string>
   <string name="pref_font_size_multiplier_title">ตัวคูณขนาดแบบอักษร</string>
   <string name="pref_font_size_multiplier_summary_1">คูณขนาดแบบอักษรของข้อความด้วยตัวเลขนี้</string>
   <string name="pref_font_size_multiplier_summary_2">มีประโยชน์หากคุณมีอุปกรณ์ที่ซิงโครไนซ์ซึ่งใช้แบบอักษรขนาดใหญ่กว่า</string>
+  <string name="pref_font_size_multiplier_percent_format">%d %%</string>
   <string name="current_value">ค่าปัจจุบัน: %s</string>
   <string name="prefs_bible_view_swipe_mode_title">การกระทำสำหรับท่าทางปัดซ้าย/ขวา</string>
   <string name="prefs_bible_view_swipe_mode_summary">ท่าทางปัดซ้าย/ขวาสามารถใช้ไปยังหน้าถัดไป/บทถัดไป</string>
@@ -1064,8 +1399,6 @@
   <string name="memorize_include_reference_summary">เพิ่มอ้างอิงข้อพระคัมภีร์ (เช่น ยอห์น 3:16) เป็นรายการสุดท้ายที่ต้องจำ</string>
   <string name="reading_progress_settings">ความก้าวหน้าและการจดจำ</string>
   <string name="reading_progress_settings_summary">การติดตามอัตโนมัติ การจดจำ และการตั้งค่าการฝึกพิมพ์</string>
-  <string name="memorize_confirm_unmark">ลบสถานะ \"จดจำแล้ว\" สำหรับ %s?</string>
-  <string name="memorize_confirm_remove_target">ลบเป้าหมายการจดจำ %s?</string>
   <string name="memorize_tab_reading">การอ่าน</string>
   <string name="memorize_tab_memorization">การจดจำ</string>
   <string name="memorize_verses_memorized">จดจำแล้ว</string>
@@ -1091,7 +1424,6 @@
   <string name="llm_reset_usage_title">รีเซ็ตข้อมูลการใช้งาน</string>
   <string name="llm_reset_usage_summary">ล้างการติดตามโทเคนและค่าใช้จ่ายสะสม</string>
   <string name="llm_reset_usage_confirm_title">รีเซ็ตข้อมูลการใช้งาน?</string>
-  <string name="llm_reset_usage_confirm_message">การดำเนินการนี้จะล้างข้อมูลการใช้งานสะสมทั้งหมด</string>
   <string name="llm_custom_input_price_title">ราคาอินพุต ($/Mtoken)</string>
   <string name="llm_custom_output_price_title">ราคาเอาต์พุต ($/Mtoken)</string>
   <string name="llm_cost_total">รวม: %1$s</string>
@@ -1105,10 +1437,9 @@
   <string name="llm_parse_error_no_choices">ไม่มีตัวเลือกในการตอบสนอง OpenAI</string>
   <string name="llm_parse_error_openai">ไม่สามารถแยกวิเคราะห์การตอบสนอง OpenAI: %1$s</string>
   <string name="llm_parse_error_anthropic">ไม่สามารถแยกวิเคราะห์การตอบสนอง Anthropic: %1$s</string>
+  <string name="llm_error_empty_response">โมเดลส่งคืนการตอบกลับที่ว่างเปล่า</string>
   <string name="llm_error_unknown">ข้อผิดพลาดที่ไม่ทราบสาเหตุ</string>
   <string name="llm_error_max_iterations">ถึงจำนวนการทำซ้ำสูงสุด (%1$d) โดยไม่เสร็จสมบูรณ์</string>
-  <string name="llm_continue_iterations_title">ดำเนินการต่อ?</string>
-  <string name="llm_continue_iterations_message">AI ถึงขีดจำกัด %1$d การทำซ้ำโดยไม่เสร็จสมบูรณ์ ดำเนินการต่ออีก %2$d การทำซ้ำ?</string>
   <string name="agent_max_iterations_title">การทำซ้ำสูงสุดของ Agent</string>
   <string name="agent_max_iterations_summary">จำนวนการทำซ้ำสูงสุดก่อนถามว่าจะดำเนินการต่อหรือไม่ (0 = ไม่จำกัด)</string>
   <string name="ask_model_before_run_title">ถามโมเดลก่อนเรียกใช้</string>
@@ -1149,13 +1480,14 @@
   <string name="prompt_max_iterations_unlimited">ไม่จำกัด</string>
   <string name="prompt_max_iterations_global_default">ค่าเริ่มต้นส่วนกลาง (%d)</string>
   <string name="prompt_max_iterations_summary_with_value">แทนที่จำนวนการทำซ้ำสูงสุดส่วนกลางสำหรับพรอมต์นี้ 0 = ไม่จำกัด\nปัจจุบัน: %s</string>
+  <string name="prompt_max_iterations_use_global">ใช้การตั้งค่าส่วนกลาง (%s)</string>
   <!--Prompt Manager-->
   <string name="manage_prompts">จัดการพรอมต์ AI</string>
   <string name="manage_prompts_summary">สร้างและแก้ไขพรอมต์ AI</string>
   <string name="ai_settings">การตั้งค่า AI</string>
   <string name="ai_connection_settings">การตั้งค่าการเชื่อมต่อ</string>
   <string name="ai_setup_title">กำหนดค่า AI</string>
-  <string name="ai_setup_description">AndBible สามารถใช้ AI เพื่อแปลข้อพระคัมภีร์ อธิบายข้อความ สร้างบทสรุป และอื่นๆ หากต้องการเริ่มต้น โปรดกำหนดค่าการเชื่อมต่อกับผู้ให้บริการ API ที่รองรับ OpenAI</string>
+  <string name="ai_setup_description">AndBible สามารถใช้ AI เพื่อแปลข้อความพระคัมภีร์ อธิบายข้อพระคัมภีร์ สร้างสรุป และอื่น ๆ หากต้องการเริ่มต้น ให้ตั้งค่าการเชื่อมต่อกับผู้ให้บริการ AI เช่น OpenAI, Anthropic หรือ Google Gemini</string>
   <string name="ai_configure_button">กำหนดค่าการเชื่อมต่อ</string>
   <string name="ai_settings_shortcut_summary">การตั้งค่าการเชื่อมต่อ AI และพรอมต์</string>
   <string name="ai_provider_tier_recommended">แนะนำ</string>
@@ -1167,7 +1499,6 @@
   <string name="ai_models_summary_none">ไม่มีโมเดลที่กำหนดค่า</string>
   <string name="ai_add_provider">เพิ่มผู้ให้บริการ</string>
   <string name="ai_provider_edit">แก้ไข</string>
-  <string name="ai_provider_delete_confirm">ลบผู้ให้บริการ \"%1$s\"? พรอมต์ที่ใช้ผู้ให้บริการนี้จะกลับไปใช้ค่าเริ่มต้น</string>
   <string name="ai_provider_api_key_not_set">ยังไม่ได้ตั้งค่าคีย์ API</string>
   <string name="ai_provider_select_type">เลือกประเภทผู้ให้บริการ</string>
   <string name="ai_provider_name">ชื่อผู้ให้บริการ</string>
@@ -1187,7 +1518,6 @@
   <string name="edit_model_title">แก้ไขโมเดล</string>
   <string name="model_saved">บันทึกโมเดลแล้ว</string>
   <string name="model_deleted">ลบโมเดลแล้ว</string>
-  <string name="model_delete_confirm">ลบโมเดล \"%1$s\"?</string>
   <string name="model_set_default">ตั้งเป็นโมเดลเริ่มต้น</string>
   <string name="model_select_provider">ผู้ให้บริการ</string>
   <string name="model_supported_badge">✓ รองรับแล้ว</string>
@@ -1227,7 +1557,6 @@
   <string name="ai_disclaimer_point8">ข้อมูลของคุณจะถูกส่งไปยังเซิร์ฟเวอร์ของผู้ให้บริการ AI ที่คุณเลือก การใช้ API key หมายความว่าคุณยอมรับข้อกำหนดและนโยบายความเป็นส่วนตัวของผู้ให้บริการนั้น โมเดลที่โฮสต์เองเป็นไปได้แต่ต้องใช้ความเชี่ยวชาญทางเทคนิคมากกว่า และอาจให้ผลลัพธ์ที่ไม่ดีเท่าโมเดลเชิงพาณิชย์</string>
   <string name="ai_disclaimer_point9">ผู้ให้บริการ AI คิดค่าใช้จ่ายสำหรับการใช้งาน API การประมาณค่าใช้จ่ายที่แสดงใน AndBible เป็นเพียงค่าประมาณ โปรดตรวจสอบการเรียกเก็บเงินจากผู้ให้บริการของคุณสำหรับค่าใช้จ่ายจริง</string>
   <string name="ai_disclaimer_accept_title">ยอมรับข้อกำหนด AI</string>
-  <string name="ai_disclaimer_accept_button">ฉันยอมรับและรับผิดชอบอย่างเต็มที่</string>
   <string name="prompt_permission_mode">โหมดสิทธิ์</string>
   <string name="prompt_permission_mode_description">ควบคุมเมื่อใดที่ต้องการการยืนยันจากผู้ใช้ก่อน AI ดำเนินการเขียน การตั้งค่าต่อเครื่องมือด้านล่างสามารถแทนที่สิ่งนี้สำหรับแต่ละเครื่องมือได้</string>
   <string name="agent_permission_mode_summary">ควบคุมเมื่อใดที่ต้องการการยืนยันก่อนการดำเนินการเขียนของ AI</string>
@@ -1282,6 +1611,7 @@
   <string name="built_in_prompt_notice">นี่คือพรอมต์ในตัวและไม่สามารถแก้ไขได้ ใช้ \"คัดลอกเพื่อปรับแต่ง\" เพื่อสร้างสำเนาที่แก้ไขได้</string>
   <string name="copy_to_customize">คัดลอกเพื่อปรับแต่ง</string>
   <string name="prompt_copied">คัดลอกพรอมต์แล้ว</string>
+  <string name="prompt_copy_failed">ไม่สามารถคัดลอกพรอมต์ได้ อาจถูกลบไปแล้ว</string>
   <string name="delete_prompt_confirmation">ลบพรอมต์ \"%s\"?</string>
   <string name="prompt_name_required">จำเป็นต้องมีชื่อพรอมต์</string>
   <string name="prompt_template_required">จำเป็นต้องมีเทมเพลตพรอมต์</string>
@@ -1342,7 +1672,6 @@
   <string name="default_prompt_custom_desc">เรียกใช้งานกำหนดเองกับข้อพระคัมภีร์ที่เลือก</string>
   <string name="default_prompt_custom_template">ปฏิบัติตามคำสั่งของผู้ใช้สำหรับข้อพระคัมภีร์ที่เลือก</string>
   <string name="copy">คัดลอก</string>
-  <string name="delete_prompt_confirm_message">คุณต้องการลบคำสั่งนี้ใช่หรือไม่?</string>
   <string name="ai_hide_prompt">ซ่อน</string>
   <string name="ai_restore_hidden_prompts">คืนค่าคำสั่งที่ซ่อนไว้</string>
   <string name="ai_prompt_hidden">ซ่อนคำสั่งแล้ว</string>
@@ -1427,8 +1756,6 @@
   <string name="permission_allow_all_session">อนุญาตทุกเครื่องมือในเซสชันนี้</string>
   <string name="permission_allow_always">อนุญาตเสมอ \"%1$s\"</string>
   <string name="permission_deny">ปฏิเสธ</string>
-  <string name="permission_always_allow_confirm_title">อนุญาตเสมอ?</string>
-  <string name="permission_always_allow_confirm">คุณต้องการอนุญาต \"%1$s\" อย่างถาวรใช่หรือไม่?</string>
   <string name="permission_always_allow_confirm_reset_hint">คุณสามารถรีเซ็ตค่านี้ได้ในการตั้งค่า AI</string>
   <!--Agent Tool Permission Settings-->
   <string name="manage_tool_permissions_title">สิทธิ์การใช้เครื่องมือ</string>
@@ -1489,6 +1816,8 @@
   <string name="tool_option_default_disabled">ค่าเริ่มต้น (ปิดใช้งาน)</string>
   <string name="tool_option_default_allowed">ค่าเริ่มต้น (อนุญาต)</string>
   <string name="tool_option_default_denied">ค่าเริ่มต้น (ปฏิเสธ)</string>
+  <string name="tool_description_info">แสดงคำอธิบายเครื่องมือ</string>
+  <string name="tool_permission_mixed">ผสม</string>
   <!--Per-Prompt Model Override-->
   <string name="prompt_model_override">โมเดล</string>
   <string name="prompt_model_default">ค่าเริ่มต้น</string>
@@ -1508,6 +1837,12 @@
   <string name="agent_log_response_received">ได้รับการตอบสนองแล้ว</string>
   <string name="agent_log_saved">บันทึกแล้ว: %s</string>
   <string name="agent_log_done">เสร็จ: %s</string>
+  <string name="agent_activity_title">เอเจนต์ AI</string>
+  <string name="agent_activity_title_in">เอเจนต์ AI: %s</string>
+  <string name="agent_activity_waiting">กำลังรอสิทธิ์จากคุณ</string>
+  <string name="agent_activity_waiting_for">กำลังรอสิทธิ์จากคุณ: %s</string>
+  <string name="agent_activity_failed">เอเจนต์ AI ล้มเหลว</string>
+  <string name="agent_activity_attention_needed">เอเจนต์ AI ต้องการความสนใจจากคุณ</string>
   <string name="agent_log_cancelled">ยกเลิกแล้ว</string>
   <string name="agent_already_running">AI agent กำลังทำงานอยู่แล้ว กรุณารอหรือหยุดก่อน</string>
   <!--AI Agent Notifications-->
@@ -1525,18 +1860,23 @@
   <string name="my_document_new_name">เอกสาร %d</string>
   <string name="my_document_create_title">สร้างเอกสารใหม่</string>
   <string name="my_document_rename_title">เปลี่ยนชื่อเอกสาร</string>
-  <string name="my_document_delete_confirmation">ลบเอกสาร \"%s\"?</string>
-  <string name="my_document_cannot_delete_ai_documents">ไม่สามารถลบเอกสาร AI ได้ในขณะที่มีหน้าอยู่ กรุณาลบหน้าก่อน</string>
+  <string name="show_secret">แสดง</string>
+  <string name="hide_secret">ซ่อน</string>
+  <string name="ai_documents_name">เอกสาร AI</string>
+  <string name="ai_documents_description">เอกสารที่สร้างโดย AI โดยอัตโนมัติ</string>
   <string name="my_document_save_changes">บันทึกการเปลี่ยนแปลง?</string>
   <string name="my_document_no_description">ไม่มีคำอธิบาย</string>
   <string name="my_document_edit_description">แก้ไขคำอธิบาย</string>
   <string name="my_document_pages_title">%s - หน้า</string>
-  <string name="my_document_pages_empty">ไม่มีหน้าในเอกสารนี้</string>
   <string name="my_document_page_rename_title">เปลี่ยนชื่อหน้า</string>
-  <string name="my_document_page_delete_confirmation">ลบหน้า \"%s\"?</string>
+  <string name="my_document_pages_delete_confirmation">ลบหน้าเหล่านี้หรือไม่?</string>
+  <string name="my_documents_switch_document">สลับเอกสาร</string>
   <string name="my_document_new_page_name">หน้า %1$d</string>
   <string name="my_document_create_page_title">หน้าใหม่</string>
   <string name="my_document_content_type_label">ประเภทเนื้อหา</string>
+  <string name="my_document_content_type_markdown">Markdown</string>
+  <string name="my_document_content_type_html">HTML</string>
+  <string name="my_document_pages_empty">ไม่มีหน้าในเอกสารนี้</string>
   <string name="my_document_import_page">นำเข้า Markdown/HTML</string>
   <string name="my_document_export_page">ส่งออกหน้า</string>
   <string name="my_document_imported_page_name">นำเข้าแล้ว</string>
@@ -1596,7 +1936,6 @@
   <string name="cloud_doc_show_removed">แสดงเอกสารที่ถูกลบ</string>
   <string name="cloud_doc_status_removed">ลบออกจากคลาวด์แล้ว</string>
   <string name="cloud_doc_status_still_installed">ยังคงติดตั้งอยู่ที่นี่</string>
-  <string name="cloud_doc_purge_confirm">ลบ \"%1$s\" ออกจากประวัติคลาวด์อย่างถาวรหรือไม่? หากยังคงติดตั้งอยู่บนอุปกรณ์อื่น อุปกรณ์นั้นอาจอัปโหลดกลับขึ้นคลาวด์ในการซิงค์ครั้งถัดไป</string>
   <string name="cloud_doc_action_download">ดาวน์โหลด</string>
   <string name="cloud_doc_action_push">อัปโหลดขึ้นคลาวด์</string>
   <string name="cloud_doc_action_remove_cloud">ลบออกจากคลาวด์</string>
@@ -1607,8 +1946,6 @@
   <string name="cloud_doc_action_dont_sync">ไม่ซิงค์ไปยังคลาวด์</string>
   <string name="cloud_doc_action_allow_sync">ซิงค์ไปยังคลาวด์</string>
   <string name="cloud_doc_action_purge">ลบออกจากประวัติคลาวด์</string>
-  <string name="cloud_doc_remove_all_confirm">ลบ %1$s ออกจากคลาวด์และจากทุกอุปกรณ์ของคุณ รวมถึงอุปกรณ์นี้หรือไม่?</string>
-  <string name="cloud_doc_remove_cloud_confirm">ลบ %1$s ออกจากคลาวด์หรือไม่? สำเนาบนอุปกรณ์นี้จะถูกเก็บไว้ อุปกรณ์ที่เปิดการซิงค์เอกสารจะลบออกด้วยเช่นกัน</string>
   <string name="cloud_doc_sync_now">ซิงค์ตอนนี้</string>
   <string name="cloud_doc_rescan">สแกนจากคลาวด์อีกครั้ง</string>
   <string name="cloud_doc_sync_now_download">ดาวน์โหลดเอกสารใหม่และที่อัปเดต</string>
@@ -1620,6 +1957,12 @@
   <string name="cloud_doc_summary_download">ดาวน์โหลด %1$d</string>
   <string name="cloud_doc_summary_download_size">ดาวน์โหลด %1$d (%2$s)</string>
   <string name="cloud_doc_wifi_waiting">การดาวน์โหลดอัตโนมัติจะเริ่มเมื่อใช้ Wi-Fi</string>
+    <plurals name="cloud_doc_sync_now_count">
+        <item quantity="other">เอกสาร %1$d รายการ</item>
+    </plurals>
+    <plurals name="cloud_doc_sync_now_count_size">
+        <item quantity="other">เอกสาร %1$d รายการ (%2$s)</item>
+    </plurals>
   <string name="cloud_doc_sync_now_count_none">ไม่มีอะไรต้องถ่ายโอน</string>
   <string name="cloud_doc_selected_count">เลือกแล้ว %1$d รายการ</string>
   <string name="cloud_doc_bulk_skipped">ข้าม %1$d รายการที่ไม่เกี่ยวข้อง</string>
@@ -1630,4 +1973,409 @@
   <string name="document_sync_started">เริ่มการซิงค์เอกสารแล้ว</string>
   <string name="document_sync_enable_dialog_title">เริ่มการซิงค์เอกสารหรือไม่?</string>
   <string name="document_sync_enable_dialog_nothing">ยังไม่มีเอกสารที่จะถ่ายโอน เอกสารที่ติดตั้งใหม่จะซิงค์โดยอัตโนมัติ</string>
+  <string name="help_document_sync_text">การซิงค์เอกสารจะคัดลอกพระคัมภีร์ คำอธิบาย และเอกสารอื่นๆ ที่คุณติดตั้งไว้ไปยังคลาวด์ และคงให้ตรงกันในทุกอุปกรณ์ของคุณ ใช้มุมมองนี้เพื่อดูสิ่งที่จัดเก็บในคลาวด์ ดาวน์โหลดหรืออัปโหลดเอกสารทีละรายการ ลบเอกสาร และควบคุมสิ่งที่ซิงค์มายังอุปกรณ์นี้</string>
+  <string name="background_image_title">ภาพพื้นหลัง</string>
+  <string name="background_image_none">ไม่มีพื้นหลัง</string>
+  <string name="background_image_import">นำเข้าจากแกลเลอรี…</string>
+  <string name="background_image_empty">ยังไม่มีภาพที่นำเข้า แตะ \"นำเข้าจากแกลเลอรี…\" เพื่อเพิ่ม</string>
+  <string name="background_image_importing">กำลังนำเข้า…</string>
+  <string name="background_image_day">ภาพพื้นหลัง (กลางวัน)</string>
+  <string name="background_image_night">ภาพพื้นหลัง (กลางคืน)</string>
+  <string name="background_image_opacity_day">ความทึบของภาพพื้นหลัง (กลางวัน)</string>
+  <string name="background_image_opacity_night">ความทึบของภาพพื้นหลัง (กลางคืน)</string>
+  <string name="background_image_change">เปลี่ยน</string>
+  <string name="color_picker_title">เลือกสี</string>
+  <string name="color_picker_presets">ค่าที่ตั้งไว้ล่วงหน้า</string>
+  <string name="color_picker_custom">กำหนดเอง</string>
+  <string name="bookmark_expand_row">แสดงข้อความเต็ม</string>
+  <string name="bookmark_collapse_row">แสดงน้อยลง</string>
+  <string name="bookmark_label_filter">กรองตามป้ายกำกับ</string>
+  <string name="document_quick_all_documents">เอกสารทั้งหมด…</string>
+  <string name="document_quick_tab_recent">ล่าสุด</string>
+  <string name="document_quick_tab_for_verse">ข้อนี้</string>
+  <string name="document_quick_tab_last_filter">ตัวกรองล่าสุด</string>
+  <string name="document_quick_tab_all">ทั้งหมด</string>
+  <!--Round 17e: document list filter/sort/group sheet-->
+  <string name="doc_arrange_title">กรองและเรียงลำดับ</string>
+  <string name="doc_arrange_repository">ที่เก็บ</string>
+  <string name="doc_arrange_all_repositories">ที่เก็บทั้งหมด</string>
+  <string name="doc_arrange_sort">ลำดับการเรียง</string>
+  <string name="doc_arrange_group_by">จัดกลุ่มตาม</string>
+  <string name="doc_arrange_remember">จดจำการตั้งค่าเหล่านี้</string>
+  <string name="doc_arrange_reset">รีเซ็ตเป็นค่าเริ่มต้น</string>
+  <string name="doc_arrange_more_filters">ตัวกรองเพิ่มเติม</string>
+  <string name="doc_arrange_reorder">จัดลำดับใหม่</string>
+  <string name="doc_sort_ascending">น้อยไปมาก</string>
+  <string name="doc_sort_descending">มากไปน้อย</string>
+  <string name="doc_sort_status">สถานะ</string>
+  <string name="doc_sort_recommended">แนะนำก่อน</string>
+  <string name="doc_sort_name">ชื่อ</string>
+  <string name="doc_sort_size">ขนาด</string>
+  <string name="doc_group_none">ไม่จัดกลุ่ม</string>
+  <!--Round 17e-1: per-value labels for a STATUS-grouped list's headers (documentGroupHeaderLabel
+         in DocumentSelectionScreen.kt), one per DocRow.sortStatusRank value. Distinct from the
+         "doc_sort_status" dimension name ("Status") used in the sort-order sheet.-->
+  <string name="doc_group_status_downloading">กำลังดาวน์โหลด</string>
+  <string name="doc_group_status_update_available">มีการอัปเดต</string>
+  <string name="doc_group_status_installed">ติดตั้งแล้ว</string>
+  <string name="doc_group_status_not_installed">ยังไม่ได้ติดตั้ง</string>
+  <string name="prompt_filter_title">กรองพรอมต์</string>
+  <string name="prompt_filter_type">ประเภท</string>
+  <string name="prompt_type_addon">ส่วนเสริม</string>
+  <string name="prompt_type_user">กำหนดเอง</string>
+  <string name="prompt_filter_clear">ล้างตัวกรอง</string>
+  <string name="prompt_favorite_add">เพิ่มในรายการโปรด</string>
+  <string name="prompt_favorite_remove">นำออกจากรายการโปรด</string>
+  <string name="window_unmaximise">คืนค่าทุกหน้าต่าง</string>
+  <string name="window_menu_button">เมนูหน้าต่าง</string>
+  <string name="paste_from_clipboard">วาง</string>
+  <!--R3 (accessibility audit)-->
+  <string name="sheet_drag_handle">ที่จับสำหรับลาก</string>
+  <!--I3b legacy migration-->
+  <string name="legacy_migration_progress">กำลังอัปเดตข้อมูลของคุณ…</string>
+  <string name="legacy_migration_progress_neutral">กำลังอัปเดต…</string>
+  <string name="legacy_migration_failed_title">ไม่สามารถอัปเดตข้อมูลของคุณได้</string>
+  <string name="legacy_migration_failed_message">ข้อมูลของคุณจากแอปเวอร์ชันก่อนหน้าปลอดภัยและไม่เปลี่ยนแปลงบนอุปกรณ์นี้ เลือกสิ่งที่จะทำต่อไป</string>
+  <string name="legacy_migration_failed_keychain">ไม่สามารถอ่านรหัสผ่านที่บันทึกไว้จากเวอร์ชันก่อนหน้าได้ ปลดล็อกอุปกรณ์ของคุณ แล้วปิดและเปิดแอปอีกครั้ง</string>
+  <string name="legacy_migration_rollback_pending">การอัปเดตถูกขัดจังหวะและยังย้อนกลับไม่สมบูรณ์ ปิดและเปิดแอปอีกครั้งเพื่อย้อนกลับให้เสร็จสิ้น</string>
+  <string name="legacy_migration_save_old_data">บันทึกข้อมูลเก่า</string>
+  <string name="legacy_migration_send_report">ส่งรายงานข้อผิดพลาด</string>
+  <string name="legacy_migration_try_again">ลองอีกครั้ง</string>
+  <string name="legacy_migration_try_again_hint">ปิดแอปแล้วเปิดใหม่เพื่อลองอีกครั้ง</string>
+  <string name="legacy_migration_restore_backup">กู้คืนข้อมูลสำรอง</string>
+  <string name="legacy_migration_start_fresh">เริ่มโดยไม่ใช้ข้อมูลเก่า</string>
+  <string name="legacy_migration_start_fresh_confirm">ข้อมูลเก่าของคุณจะยังอยู่บนอุปกรณ์นี้ คุณสามารถนำเข้าภายหลังได้ในการตั้งค่า</string>
+  <string name="legacy_import_title">นำเข้าข้อมูลจากแอปเวอร์ชันก่อนหน้า</string>
+  <string name="legacy_import_summary">แทนที่ข้อมูลปัจจุบันด้วยข้อมูลของแอปเวอร์ชันก่อนหน้า</string>
+  <string name="legacy_import_confirm">การดำเนินการนี้จะแทนที่พื้นที่ทำงาน ที่คั่นหน้า และข้อมูลอื่นๆ ปัจจุบันของคุณด้วยข้อมูลของแอปเวอร์ชันก่อนหน้า สำเนาของข้อมูลปัจจุบันจะถูกเก็บไว้บนอุปกรณ์นี้</string>
+  <string name="legacy_import_reopen">ปิดแอปแล้วเปิดใหม่เพื่อนำเข้าข้อมูลของคุณ</string>
+  <string name="legacy_notice_icloud">ขณะนี้การซิงค์ใช้ iCloud Drive เปิดใช้งานอีกครั้งใน การตั้งค่า → ซิงค์ อุปกรณ์นี้เก็บข้อมูลที่มีอยู่ไว้ การเปลี่ยนแปลงจากอุปกรณ์อื่นของคุณจะมาถึงเมื่อตั้งค่าการซิงค์อีกครั้ง หากต้องการเพิ่มพื้นที่จากข้อมูล iCloud เก่า: การตั้งค่า → ชื่อของคุณ → iCloud → จัดการพื้นที่เก็บข้อมูล → AndBible</string>
+  <string name="legacy_notice_nextcloud">การเชื่อมต่อ Nextcloud ของคุณถูกนำมาด้วย แต่การซิงค์ปิดอยู่ เปิดใช้งานใน การตั้งค่า → ซิงค์ แล้วเลือกดึงจากคลาวด์หรือสร้างใหม่</string>
+  <string name="legacy_notice_nextcloud_unsent">การเปลี่ยนแปลงบางอย่างบนอุปกรณ์นี้ยังไม่ได้ส่งไปยัง Nextcloud การเปลี่ยนแปลงเหล่านั้นไม่ได้ถูกส่งและจะอยู่เฉพาะบนอุปกรณ์นี้</string>
+    <plurals name="legacy_notice_bookmarks_skipped">
+        <item quantity="other">ที่คั่นหน้า %1$d รายการไม่สามารถวางตำแหน่งได้อย่างเชื่อถือได้จึงไม่ได้นำเข้า ที่คั่นหน้าเหล่านี้ถูกเก็บไว้กับข้อมูลเก่าของคุณในอุปกรณ์นี้</item>
+    </plurals>
+  <!--H2: platform-neutral iOS recommendation.-->
+  <string name="tell_friend_message2_device">เป็นแอปศึกษาพระคัมภีร์แบบออฟไลน์ที่ทรงพลังแต่ใช้งานง่าย</string>
+  <string name="webdav_untrusted_certificate_message_device">อุปกรณ์นี้ไม่เชื่อถือใบรับรองของ %1$s เชื่อถือเฉพาะเมื่อคุณรู้จักใบรับรองนั้น เช่น เพราะคุณตั้งค่าเซิร์ฟเวอร์นี้เอง\n\nหัวเรื่อง: %2$s\nผู้ออก: %3$s\nมีผล: %4$s – %5$s\nSHA-256: %6$s</string>
+  <!--I2c-B-->
+  <string name="custom_repository_https_required">ที่เก็บแบบกำหนดเองต้องใช้ที่อยู่ https:// ที่ปลอดภัย</string>
+  <string name="custom_repository_https_required_refresh">%1$s ใช้ที่อยู่ http:// ใช้ได้เฉพาะที่เก็บแบบ https:// เท่านั้น</string>
+  <string name="document_sync_activity_title">การซิงโครไนซ์เอกสาร</string>
+  <string name="document_sync_enabled">เปิดใช้งานการซิงโครไนซ์เอกสารแล้ว</string>
+  <string name="document_sync_disabled">ปิดใช้งานการซิงโครไนซ์เอกสารแล้ว</string>
+  <string name="document_sync_no_transfer">ไม่มีการถ่ายโอนเอกสารที่กำลังทำงาน</string>
+  <string name="document_sync_settings_summary">%1$s; %2$s</string>
+  <string name="document_sync_transfer_running">กำลังถ่ายโอนเอกสาร</string>
+  <string name="document_sync_counts">%1$d / %2$d การดำเนินการ</string>
+  <string name="document_sync_idle">การซิงค์เอกสารว่าง: %1$s</string>
+  <string name="document_sync_running">กำลังซิงโครไนซ์เอกสาร: %1$s</string>
+  <string name="document_sync_finished">คิวการซิงค์เอกสารเสร็จสิ้น: %1$s</string>
+  <string name="document_sync_failed">คิวการซิงค์เอกสารล้มเหลว: %1$s</string>
+  <string name="document_sync_incomplete">การซิงค์เอกสารไม่สมบูรณ์: %1$s เปิด AndBible แล้วเรียกใช้การซิงค์อีกครั้ง</string>
+  <string name="document_sync_cancelled">ยกเลิกการซิงค์เอกสารแล้ว: %1$s</string>
+  <string name="document_sync_interrupted">การซิงค์เอกสารถูกขัดจังหวะ: %1$s เปิด AndBible แล้วเรียกใช้การซิงค์อีกครั้ง</string>
+  <string name="document_sync_operation_push">กำลังอัปโหลด</string>
+  <string name="document_sync_operation_download">กำลังดาวน์โหลด</string>
+  <string name="document_sync_operation_remove">กำลังนำออก</string>
+  <string name="document_sync_operation_purge">กำลังล้างข้อมูล</string>
+  <string name="document_sync_operation_uninstall">กำลังถอนการติดตั้ง</string>
+  <string name="document_sync_operation_label">%1$s %2$s</string>
+  <string name="document_sync_running_detail">%1$s — %2$s</string>
+  <string name="document_sync_running_bytes">%1$s — %2$s: ได้รับแล้ว %3$d ไบต์</string>
+  <string name="document_sync_running_bytes_total">%1$s — %2$s: ได้รับแล้ว %3$d / %4$d ไบต์</string>
+  <string name="document_sync_finishing">%1$s — %2$s: กำลังเสร็จสิ้นการดำเนินการ</string>
+  <string name="release_notice_kicker">AndBible %s</string>
+  <string name="release_notice_headline_start">พระคัมภีร์ของคุณ</string>
+  <string name="release_notice_headline_accent">ตอนนี้อยู่บนทุกอุปกรณ์</string>
+  <string name="release_notice_platform_iphone_ipad">iPhone &amp; iPad</string>
+  <string name="release_notice_video_title">ดูสิ่งใหม่ใน %s</string>
+  <string name="release_notice_video_subtitle">ทัวร์วิดีโอบน YouTube</string>
+  <string name="release_notice_computer_title">ดาวน์โหลด AndBible บนคอมพิวเตอร์ของคุณ</string>
+  <string name="release_notice_computer_subtitle">Windows, Mac และ Linux</string>
+  <string name="release_notice_share_title">แชร์ AndBible ให้เพื่อน</string>
+  <string name="release_notice_share_subtitle">ลิงก์หรือรหัส QR · มีในเมนูด้วย</string>
+  <string name="release_notice_sponsor">สนับสนุนการพัฒนา</string>
+  <string name="release_notice_website">เยี่ยมชม andbible.org</string>
+  <string name="release_notice_free_no_ads">AndBible ใช้งานฟรีและไม่มีโฆษณา</string>
+  <string name="release_notice_dont_show_again">ไม่ต้องแสดงอีก</string>
+  <string name="release_notice_platform_install">เปิดคำแนะนำการติดตั้ง</string>
+  <string name="recommend_intro">ฉันอยากแนะนำ AndBible ให้คุณ</string>
+  <string name="recommend_body">เป็นแอปศึกษาพระคัมภีร์ฟรี ไม่มีโฆษณา สำหรับโทรศัพท์ แท็บเล็ต และคอมพิวเตอร์</string>
+  <string name="recommend_get_it">ดาวน์โหลดได้ที่นี่: %s</string>
+  <string name="recommend_share_link">แชร์ลิงก์</string>
+  <string name="recommend_qr_caption">สแกนเพื่อดาวน์โหลด AndBible สำหรับโทรศัพท์ แท็บเล็ต หรือคอมพิวเตอร์ของคุณ</string>
+  <string name="desktop_activation_failed">AndBible กำลังทำงานอยู่แล้ว แต่หน้าต่างไม่ตอบสนอง โปรดสลับไปยังอินสแตนซ์ที่กำลังทำงานอยู่แล้วลองอีกครั้ง ไฟล์ที่ส่งเข้ามาไม่ได้รับการยืนยันว่าส่งถึงแล้ว</string>
+  <!--dialog copy: B3a-->
+  <string name="ai_cannot_be_undone_detail">ไม่สามารถยกเลิกการกระทำนี้ได้</string>
+  <string name="ai_raw_log_delete_lead">ลบบันทึกนี้ไหม</string>
+  <string name="ai_provider_delete_lead">ลบผู้ให้บริการ “%1$s” ไหม</string>
+  <string name="ai_provider_delete_detail">พรอมต์ที่ใช้ผู้ให้บริการนี้จะกลับไปใช้ผู้ให้บริการเริ่มต้น</string>
+  <string name="ai_model_delete_lead">ลบโมเดล “%1$s” ไหม</string>
+  <string name="ai_prompt_delete_named_lead">ลบพรอมต์ “%1$s” ไหม</string>
+  <string name="ai_prompt_delete_lead">ลบพรอมต์นี้ไหม</string>
+  <string name="ai_reset_usage_detail">ยอดรวมโทเคนและค่าใช้จ่ายจะกลับเป็นศูนย์ ไม่สามารถยกเลิกการกระทำนี้ได้</string>
+  <string name="ai_reset_usage_button">รีเซ็ต</string>
+  <string name="ai_disclaimer_accept">ฉันยอมรับ</string>
+  <string name="llm_continue_iterations_lead">ดำเนินการต่ออีก %1$d รอบไหม</string>
+  <string name="llm_continue_iterations_detail">เอเจนต์ AI ถึงขีดจำกัด %1$d รอบแล้วโดยยังทำไม่เสร็จ</string>
+  <string name="llm_continue_button">ดำเนินการต่อ</string>
+  <string name="permission_always_allow_lead">อนุญาต “%1$s” เสมอไหม</string>
+  <string name="permission_always_allow_button">อนุญาตเสมอ</string>
+  <string name="ai_bug_report_send_lead">ส่งรายงานข้อบกพร่องของ AI ไหม</string>
+  <string name="ai_bug_report_send_button">ส่ง</string>
+  <!--end dialog copy: B3a-->
+  <!--BEGIN generated by sitegen.app_toc, do not edit-->
+  <string name="user_guide_section_getting_started">เริ่มต้นใช้งาน</string>
+  <string name="user_guide_section_reading_workspace">การอ่านและพื้นที่ทำงาน</string>
+  <string name="user_guide_section_bookmarks_notes">ที่คั่นหน้าและบันทึก</string>
+  <string name="user_guide_section_study_tools">เครื่องมือศึกษา</string>
+  <string name="user_guide_section_bible_documents">เอกสารพระคัมภีร์</string>
+  <string name="user_guide_section_sharing_backup_sync">การแชร์ สำรองข้อมูล และซิงค์</string>
+  <string name="user_guide_section_desktop_platforms">เดสก์ท็อปและแพลตฟอร์ม</string>
+  <string name="user_guide_section_customisation_advanced">ปรับแต่งและตั้งค่าขั้นสูง</string>
+  <string name="user_guide_section_help_reference">ความช่วยเหลือและข้อมูลอ้างอิง</string>
+  <string name="user_guide_page_getting_started">การติดตั้งและการเริ่มใช้งานครั้งแรก</string>
+  <string name="user_guide_page_navigation">การนำทางในแอป</string>
+  <string name="user_guide_page_verse_action_dialog">เมนูข้อพระคัมภีร์</string>
+  <string name="user_guide_page_windows">หน้าต่าง</string>
+  <string name="user_guide_page_workspaces">พื้นที่ทำงาน</string>
+  <string name="user_guide_page_look_and_feel">รูปลักษณ์และการตั้งค่า</string>
+  <string name="user_guide_page_speak">อ่านออกเสียง: ฟังพระคัมภีร์</string>
+  <string name="user_guide_page_bookmarks">ที่คั่นหน้า</string>
+  <string name="user_guide_page_labels">ป้ายกำกับและไฮไลต์</string>
+  <string name="user_guide_page_notes">บันทึก</string>
+  <string name="user_guide_page_study_pads">แผ่นบันทึกการศึกษา</string>
+  <string name="user_guide_page_search">ค้นหา</string>
+  <string name="user_guide_page_reading_plans">แผนการอ่าน</string>
+  <string name="user_guide_page_reading_progress">ความคืบหน้าการอ่าน</string>
+  <string name="user_guide_page_memorize">จดจำ</string>
+  <string name="user_guide_page_ai">ผู้ช่วยศึกษาพระคัมภีร์ AI</string>
+  <string name="user_guide_page_usage">ขั้นตอนการศึกษา</string>
+  <string name="user_guide_page_documents">คลังเอกสาร</string>
+  <string name="user_guide_page_my_documents">เอกสารของฉันและหนังสือ EPUB</string>
+  <string name="user_guide_page_custom_repositories">คลังข้อมูลที่กำหนดเอง</string>
+  <string name="user_guide_page_share">การแชร์</string>
+  <string name="user_guide_page_bible_links">ลิงก์พระคัมภีร์</string>
+  <string name="user_guide_page_backup_restore">สำรองข้อมูลและกู้คืน</string>
+  <string name="user_guide_page_cloud_sync">ซิงค์กับคลาวด์</string>
+  <string name="user_guide_page_document_sync">ซิงค์เอกสาร</string>
+  <string name="user_guide_page_desktop">AndBible บน Windows และ Linux</string>
+  <string name="user_guide_page_platform_differences">ความแตกต่างระหว่างแพลตฟอร์ม</string>
+  <string name="user_guide_page_discrete_build">รุ่นแบบปกปิด</string>
+  <string name="user_guide_page_customisation">การปรับแต่ง</string>
+  <string name="user_guide_page_customisation_custom_css">CSS ที่กำหนดเอง</string>
+  <string name="user_guide_page_customisation_module_creation">การสร้างโมดูล</string>
+  <string name="user_guide_page_faq">คำถามที่พบบ่อย</string>
+  <string name="user_guide_page_support">ความช่วยเหลือ</string>
+  <string name="user_guide_page_contribute">มีส่วนร่วม</string>
+  <string name="tutorial_title_whats_new_6_0">มีอะไรใหม่ใน AndBible 6.0</string>
+  <string name="tutorial_title_01_getting_started">เริ่มต้นใช้งาน: ติดตั้งและรับพระคัมภีร์เล่มแรก</string>
+  <string name="tutorial_title_02_finding_your_way">ทำความรู้จักการใช้งาน</string>
+  <string name="tutorial_title_03_verse_menu">เมนูข้อพระคัมภีร์</string>
+  <string name="tutorial_title_04_strongs_dictionaries_crossrefs">หมายเลข Strong พจนานุกรม และข้อพระคัมภีร์อ้างอิง</string>
+  <string name="tutorial_title_05_windows_1_open_and_arrange">หน้าต่าง ตอนที่ 1: เปิดและจัดเรียง</string>
+  <string name="tutorial_title_06_windows_2_pin_sync_links">หน้าต่าง ตอนที่ 2: ปักหมุด ซิงค์ และลิงก์</string>
+  <string name="tutorial_title_07_workspaces">พื้นที่ทำงาน</string>
+  <string name="tutorial_title_08_bookmarks">ที่คั่นหน้า</string>
+  <string name="tutorial_title_09_labels_and_highlights">ป้ายกำกับและการเน้นข้อความ</string>
+  <string name="tutorial_title_10_notes">บันทึก</string>
+  <string name="tutorial_title_11_study_pads">แผ่นบันทึกการศึกษา</string>
+  <string name="tutorial_title_12_search_1_basics">ค้นหา ตอนที่ 1: พื้นฐาน</string>
+  <string name="tutorial_title_13_search_2_advanced">ค้นหา ตอนที่ 2: วลี อักขระแทน และ AND/OR</string>
+  <string name="tutorial_title_14_speak">อ่านออกเสียง: ฟังพระคัมภีร์</string>
+  <string name="tutorial_title_15_reading_plans_and_progress">แผนการอ่านและความคืบหน้าการอ่าน</string>
+  <string name="tutorial_title_16_backup_and_restore">สำรองข้อมูลและกู้คืน</string>
+  <string name="tutorial_title_17_sync_1_google_drive">ซิงค์ ตอนที่ 1: Google Drive</string>
+  <string name="tutorial_title_18_sync_2_more_backends_and_documents">ซิงค์ ตอนที่ 2: Nextcloud, WebDAV และเอกสาร</string>
+  <string name="tutorial_title_19_appearance_1_night_mode_fonts_colours">รูปลักษณ์ ตอนที่ 1: โหมดกลางคืน แบบอักษร และสี</string>
+  <string name="tutorial_title_20_appearance_2_global_workspace_window">รูปลักษณ์ ตอนที่ 2: การตั้งค่าส่วนกลาง พื้นที่ทำงาน และหน้าต่าง</string>
+  <string name="tutorial_title_21_document_library">คลังเอกสาร</string>
+  <string name="tutorial_title_22_load_files_and_custom_repositories">ไฟล์และคลังข้อมูลที่กำหนดเอง</string>
+  <string name="tutorial_title_23_my_documents_and_epub">เอกสารของฉันและหนังสือ EPUB</string>
+  <string name="tutorial_title_24_sharing_and_bible_links">แชร์ข้อพระคัมภีร์ แผ่นบันทึกการศึกษา และลิงก์พระคัมภีร์</string>
+  <string name="tutorial_title_25_memorize">จดจำ: ท่องข้อพระคัมภีร์ให้ขึ้นใจ</string>
+  <string name="tutorial_title_26_desktop">AndBible บนเดสก์ท็อป</string>
+  <string name="tutorial_title_27_study_workflows_1_topical_and_sermon">แนวทางการศึกษา ตอนที่ 1: ศึกษาตามหัวข้อและบันทึกคำเทศนา</string>
+  <string name="tutorial_title_28_study_workflows_2_word_study_and_devotions">แนวทางการศึกษา ตอนที่ 2: ศึกษาคำศัพท์และเฝ้าเดี่ยว</string>
+  <string name="tutorial_title_29_ai_1_getting_started">ผู้ช่วย AI ตอนที่ 1: เริ่มต้นใช้งาน</string>
+  <string name="tutorial_title_30_ai_2_prompts">ผู้ช่วย AI ตอนที่ 2: ใช้พรอมต์</string>
+  <string name="tutorial_title_31_ai_3_tools_data_permissions">ผู้ช่วย AI ตอนที่ 3: เครื่องมือ ข้อมูลของคุณ และสิทธิ์</string>
+  <string name="tutorial_title_32_ai_4_custom_prompts_costs_sync">ผู้ช่วย AI ตอนที่ 4: พรอมต์ของคุณ ค่าใช้จ่าย และการซิงค์</string>
+  <!--END generated by sitegen.app_toc, do not edit-->
+  <!--dialog copy: B2a-->
+  <string name="dialog_discard_changes_lead">ละทิ้งการเปลี่ยนแปลงไหม</string>
+  <string name="dialog_keep_editing">แก้ไขต่อ</string>
+  <string name="dialog_label_delete_lead">ลบป้ายกำกับ “%1$s” ไหม</string>
+  <string name="dialog_label_delete_detail">บันทึกแผ่นบันทึกการศึกษาของป้ายกำกับนี้จะถูกลบไปด้วย ไม่สามารถยกเลิกการกระทำนี้ได้</string>
+    <plurals name="dialog_label_delete_orphans_detail">
+        <item quantity="other">ที่คั่นหน้า %1$d รายการไม่มีป้ายกำกับอื่น</item>
+    </plurals>
+    <plurals name="dialog_label_delete_both">
+        <item quantity="other">ลบป้ายกำกับและที่คั่นหน้า %1$d รายการ</item>
+    </plurals>
+  <string name="dialog_label_delete_both_consequence">ที่คั่นหน้าและบันทึกของที่คั่นหน้าจะถูกลบ</string>
+  <string name="dialog_label_delete_only_consequence">ที่คั่นหน้าจะยังคงอยู่ โดยไม่มีป้ายกำกับ</string>
+    <plurals name="dialog_bookmarks_remove_lead">
+        <item quantity="other">ลบที่คั่นหน้า %1$d รายการไหม</item>
+    </plurals>
+    <plurals name="dialog_bookmarks_remove_detail">
+        <item quantity="other">บันทึกของที่คั่นหน้าจะถูกลบไปด้วย</item>
+    </plurals>
+  <string name="dialog_labels_reset_workspace_lead">ลบป้ายกำกับที่กำหนดอัตโนมัติทั้งหมดออกจากพื้นที่ทำงานนี้ไหม</string>
+  <string name="dialog_labels_reset_hidden_lead">แสดงป้ายกำกับที่ซ่อนไว้ทั้งหมดอีกครั้งไหม</string>
+  <string name="dialog_labels_reset_shown_detail">ป้ายกำกับที่คุณซ่อนจากรายการจะแสดงอีกครั้ง</string>
+  <!--end dialog copy: B2a-->
+  <!--dialog copy: B3c-->
+  <string name="install_document_question">ติดตั้ง “%s” ไหม</string>
+  <string name="install_action">ติดตั้ง</string>
+  <string name="install_from_file_question">ติดตั้งเอกสารจากไฟล์ไหม</string>
+  <string name="overwrite_files_detail">ไฟล์เหล่านี้มีอยู่แล้ว:%s</string>
+  <string name="import_studypads_question">นำเข้าแผ่นบันทึกการศึกษาเหล่านี้ไหม</string>
+  <string name="import_action">นำเข้า</string>
+  <string name="restore_backup_question">กู้คืนเอกสารในข้อมูลสำรองนี้ไหม</string>
+  <string name="restore_backup_detail">ไฟล์นี้เป็นข้อมูลสำรองเอกสารของ AndBible</string>
+  <string name="update_document_question">อัปเดตเอกสารนี้ไหม</string>
+  <string name="update_action">อัปเดต</string>
+  <string name="download_documents_question">ดาวน์โหลดเอกสารไหม</string>
+  <string name="download_persecution_warning">หากคุณอาศัยอยู่ในประเทศที่มีการข่มเหง คุณอาจต้องระมัดระวังในการดาวน์โหลดสื่อคริสเตียนผ่านอินเทอร์เน็ต คุณอาจเลือกรับไฟล์ zip ของเอกสารด้วยวิธีที่ปลอดภัยกว่า แล้วติดตั้งผ่าน “%1$s” การดาวน์โหลดทั้งหมดจากเซิร์ฟเวอร์เอกสารถูกเข้ารหัส (HTTPS)</string>
+  <string name="download_action">ดาวน์โหลด</string>
+  <string name="download_dont_ask_again">ดาวน์โหลดและไม่ต้องถามอีก</string>
+  <string name="download_dont_ask_again_consequence">ต่อไปการดาวน์โหลดจะเริ่มโดยไม่ถามคำถามนี้</string>
+  <string name="passphrase_did_not_work">วลีรหัสผ่านไม่ถูกต้อง</string>
+  <string name="try_again">ลองอีกครั้ง</string>
+  <string name="interrupted_downloads_lead">ดาวน์โหลดเอกสารเหล่านี้อีกครั้งไหม</string>
+  <string name="interrupted_downloads_detail">การดาวน์โหลดถูกขัดจังหวะ จึงยังไม่ได้ติดตั้ง</string>
+  <string name="external_link_open_question">เปิดลิงก์นี้ในเบราว์เซอร์ของคุณไหม</string>
+  <string name="open_action">เปิด</string>
+  <string name="notification_permission_question">อนุญาตการแจ้งเตือนไหม</string>
+  <string name="notification_permission_detail">การแจ้งเตือนจะแสดงสถานะการดาวน์โหลด การประมวลผล และสถานะการอ่านออกเสียง</string>
+  <string name="allow_action">อนุญาต</string>
+  <string name="rate_question">ให้คะแนนและรีวิวแอปไหม</string>
+  <string name="bug_report_email_question">ส่งรายงานข้อบกพร่องทางอีเมลไหม</string>
+  <string name="continue_action">ดำเนินการต่อ</string>
+  <string name="delete_search_index_question">ลบดัชนีการค้นหาของ “%s” ไหม</string>
+  <string name="remove_custom_repository_question">ลบที่เก็บข้อมูลกำหนดเอง “%s” ไหม</string>
+  <string name="download_document_question">ดาวน์โหลด “%s” ไหม</string>
+  <string name="choose_file_action">เลือกไฟล์</string>
+  <string name="old_webview_question">ใช้แอปกับ WebView เวอร์ชันเก่าไหม</string>
+  <string name="incomplete_translation_question">ดำเนินการต่อด้วยคำแปลที่ไม่สมบูรณ์ไหม</string>
+  <string name="rate_action">ให้คะแนน</string>
+  <!--end dialog copy: B3c-->
+  <!--dialog copy: B2b-->
+  <string name="my_document_delete_lead">ลบเอกสาร “%s” ไหม</string>
+  <string name="my_document_page_delete_lead">ลบหน้า “%s” ไหม</string>
+  <string name="my_document_cannot_delete_ai_lead">ไม่สามารถลบเอกสาร AI ได้ขณะที่ยังมีหน้าอยู่</string>
+  <string name="my_document_cannot_delete_ai_detail">ลบหน้าต่าง ๆ ก่อน</string>
+  <string name="reading_progress_new_cycle_lead">เริ่มรอบการอ่านใหม่ไหม</string>
+  <string name="reading_progress_new_cycle_detail">ความคืบหน้าของคุณจะถูกติดตามใหม่ตั้งแต่ต้น ข้อมูลของรอบก่อนหน้าจะยังคงอยู่</string>
+  <string name="reading_progress_new_cycle_start">เริ่ม</string>
+  <string name="reset_plan_lead">รีเซ็ตแผนนี้ไหม</string>
+  <string name="reset_plan_detail">วันที่เริ่มและความคืบหน้าของคุณในแผนนี้จะถูกล้าง</string>
+  <string name="set_current_day_lead">ตั้ง %1$s เป็นวันปัจจุบันไหม</string>
+  <string name="set_current_day_detail">วันก่อนหน้าทั้งหมดจะถูกทำเครื่องหมายว่าอ่านแล้ว</string>
+  <string name="plan_duplicate_user_plan_lead">ไฟล์แผนการอ่านมีชื่อซ้ำกับแผนที่มีมาในตัว</string>
+  <string name="plan_duplicate_user_plan_detail">ไม่สามารถแสดงไฟล์แผนนี้ในรายการได้ ให้เปลี่ยนชื่อไฟล์ในโฟลเดอร์ jsword/readingplan โดยคงนามสกุล .properties ไว้</string>
+  <string name="background_image_delete_lead">ลบภาพพื้นหลังนี้ไหม</string>
+  <string name="background_image_delete_detail">พื้นที่ทำงานที่ยังใช้ภาพนี้อยู่จะกลับไปไม่มีภาพ</string>
+  <string name="reset_values_lead">รีเซ็ตค่าเหล่านี้ทั้งหมดไหม</string>
+  <string name="revert_setting_lead">คืนการตั้งค่านี้เป็นค่าที่สืบทอดมาไหม</string>
+  <string name="revert_setting_confirm">คืนค่า</string>
+  <string name="reset_settings_screen_lead">รีเซ็ตการตั้งค่าในหน้าจอนี้ไหม</string>
+  <string name="reset_settings_screen_detail">การตั้งค่าจะกลับเป็นค่าเริ่มต้น</string>
+  <string name="memorize_unmark_lead">ลบสถานะจดจำของ “%s” ไหม</string>
+  <string name="memorize_remove_target_lead">ลบเป้าหมายการจดจำ “%s” ไหม</string>
+  <string name="dialog_apply">นำไปใช้</string>
+  <string name="dialog_dont_apply">ไม่นำไปใช้</string>
+  <!--/dialog copy: B2b-->
+  <!--dialog copy: B3b-->
+  <string name="cloud_replace_confirm">แทนที่</string>
+  <string name="cloud_join_plan_title">คลาวด์มีข้อมูลอยู่แล้ว</string>
+  <string name="cloud_join_plan_lead">เลือกสิ่งที่จะทำสำหรับแต่ละหมวดหมู่</string>
+  <string name="cloud_join_merge">รวม</string>
+  <string name="cloud_join_merge_detail">รวมอุปกรณ์นี้และคลาวด์เข้าด้วยกัน</string>
+  <string name="cloud_join_fetch">คัดลอกจากคลาวด์</string>
+  <string name="cloud_join_fetch_detail">แทนที่ข้อมูลของอุปกรณ์นี้</string>
+  <string name="cloud_join_create">คัดลอกไปยังคลาวด์</string>
+  <string name="cloud_join_create_detail">แทนที่ข้อมูลของคลาวด์</string>
+  <string name="cloud_join_disable">ไม่ซิงค์</string>
+  <string name="cloud_join_disable_detail">ปิดหมวดหมู่นี้ไว้</string>
+  <string name="cloud_join_upload_note">%s: ยังไม่มีข้อมูลในคลาวด์ ระบบจะอัปโหลดจากอุปกรณ์นี้</string>
+  <string name="cloud_join_confirm_title">เริ่มการซิงโครไนซ์หรือไม่?</string>
+  <string name="cloud_join_confirm_lead">สิ่งที่จะเกิดขึ้น:</string>
+  <string name="cloud_join_outcome_merge">%s: รวมกับคลาวด์แล้ว ไม่มีอะไรสูญหาย</string>
+  <string name="cloud_join_outcome_fetch">%s: ข้อมูลในอุปกรณ์นี้ถูกแทนที่ด้วยข้อมูลจากคลาวด์</string>
+  <string name="cloud_join_outcome_create">%s: ข้อมูลในคลาวด์ถูกแทนที่ด้วยข้อมูลจากอุปกรณ์นี้</string>
+  <string name="cloud_join_outcome_disable">%s: ยังคงปิดอยู่</string>
+  <string name="cloud_join_outcome_upload">%s: อัปโหลดจากอุปกรณ์นี้แล้ว</string>
+  <string name="cloud_join_warning">ข้อมูลที่ถูกแทนที่จะกู้คืนไม่ได้ หากไม่แน่ใจ ให้สำรองข้อมูลก่อน</string>
+  <string name="cloud_join_next">ถัดไป</string>
+  <string name="cloud_join_back">ย้อนกลับ</string>
+  <string name="cloud_join_start">เริ่มซิงค์</string>
+  <string name="cloud_join_replace">แทนที่และซิงค์</string>
+  <string name="sign_in_failed_lead">ไม่สามารถลงชื่อเข้าใช้บริการซิงค์ได้</string>
+  <string name="sync_too_old_lead">แอปนี้เก่าเกินไปที่จะซิงค์%s</string>
+  <string name="sync_patch_gap">การซิงค์ %s หยุดชั่วคราว: การเปลี่ยนแปลงจากอุปกรณ์อื่นขาดหายไปบนเซิร์ฟเวอร์ การเปลี่ยนแปลงขาเข้าจากอุปกรณ์ทั้งหมดของคุณจะหยุดชั่วคราวจนกว่าการเปลี่ยนแปลงที่ขาดหายจะมาถึงหรือคุณข้ามไป ส่วนการเปลี่ยนแปลงบนอุปกรณ์นี้ยังคงอัปโหลดอยู่ หากต้องการข้าม ให้เปิดการตั้งค่าการซิงค์</string>
+  <string name="sync_upload_refused_report">อัปโหลดการเปลี่ยนแปลงของคุณใน %s ไม่สำเร็จติดต่อกันหลายครั้งในการซิงค์: เซิร์ฟเวอร์ปฏิเสธไฟล์ใหม่ การเปลี่ยนแปลงจากอุปกรณ์อื่นของคุณยังคงเข้ามาตามปกติ โปรดแจ้งปัญหานี้แก่นักพัฒนา</string>
+  <string name="sync_join_waits">การซิงค์ของ %s กำลังรออยู่ เพราะข้อมูลบนคลาวด์ไม่มีหรือไม่ครบถ้วน (อุปกรณ์เครื่องอื่นอาจยังคัดลอกข้อมูลขึ้นคลาวด์ไม่เสร็จ) ไม่มีสิ่งใดบนอุปกรณ์นี้ถูกเปลี่ยนแปลง หากต้องการตัดสินใจว่าจะทำอย่างไร ให้เปิดการตั้งค่าการซิงค์</string>
+  <string name="sync_merge_patch_gap">ไม่สามารถผสาน %s ได้: การเปลี่ยนแปลงจากอุปกรณ์อื่นขาดหายไปบนเซิร์ฟเวอร์ ข้อมูลของอุปกรณ์นี้ไม่เปลี่ยนแปลงและการซิงค์ของอุปกรณ์ปิดอยู่ เปิดการซิงค์อีกครั้งเพื่อผสานโดยไม่มีการเปลี่ยนแปลงที่ขาดหาย หรือคัดลอกข้อมูลจากคลาวด์แทน ซึ่งจะแทนที่ข้อมูลของอุปกรณ์นี้</string>
+  <string name="sync_merge_skip_gap_lead">ข้ามการเปลี่ยนแปลงที่ขาดหายและผสาน %s หรือไม่?</string>
+  <string name="sync_merge_skip_gap_detail">การเปลี่ยนแปลงจากอุปกรณ์อื่นขาดหายไปบนเซิร์ฟเวอร์ การเปลี่ยนแปลงที่ข้ามจะไม่มาถึงอุปกรณ์นี้เลย และการเปลี่ยนแปลงในภายหลังที่ขึ้นอยู่กับสิ่งเหล่านั้นอาจถูกทิ้ง หากคุณยกเลิก ข้อมูลของอุปกรณ์นี้จะไม่เปลี่ยนแปลงและการซิงค์ของอุปกรณ์จะปิดอยู่ คุณยังคัดลอกข้อมูลจากคลาวด์แทนได้ ซึ่งจะแทนที่ข้อมูลของอุปกรณ์นี้</string>
+  <string name="sync_merge_skip_gap">ข้ามและผสาน</string>
+  <string name="sync_fetch_skip_gap_lead">การเปลี่ยนแปลงใน %s ขาดหายไป ข้ามหรือไม่?</string>
+  <string name="sync_fetch_skip_gap_detail">คัดลอกข้อมูลจากคลาวด์แล้ว แต่การเปลี่ยนแปลงจากอุปกรณ์อื่นขาดหายไปบนเซิร์ฟเวอร์ การเปลี่ยนแปลงที่ใหม่กว่าจากอุปกรณ์ทั้งหมดของคุณจึงหยุดชั่วคราวจนกว่าจะมาถึง การเปลี่ยนแปลงที่ข้ามจะไม่มาถึงอุปกรณ์นี้เลย และการเปลี่ยนแปลงในภายหลังที่ขึ้นอยู่กับสิ่งเหล่านั้นอาจถูกทิ้ง คุณยังรอได้ แล้วข้ามภายหลังในการตั้งค่าการซิงค์</string>
+  <string name="sync_skip_gap_not_now">ไว้ภายหลัง</string>
+  <string name="sync_patch_gap_row_title">การเปลี่ยนแปลงที่ขาดหาย: %s</string>
+  <string name="sync_patch_gap_row_summary">การเปลี่ยนแปลงจากอุปกรณ์อื่นขาดหายไปบนเซิร์ฟเวอร์ การเปลี่ยนแปลงขาเข้าจากอุปกรณ์ทั้งหมดของคุณจึงหยุดชั่วคราว แตะเพื่อข้ามการเปลี่ยนแปลงที่ขาดหายบนอุปกรณ์นี้</string>
+  <string name="sync_skip_gap_lead">ข้ามการเปลี่ยนแปลงที่ขาดหายใน “%s” หรือไม่?</string>
+  <string name="sync_skip_gap_detail">การเปลี่ยนแปลงที่ขาดหายจากอุปกรณ์นั้นจะไม่มาถึงอุปกรณ์นี้เลย และการเปลี่ยนแปลงในภายหลังที่ขึ้นอยู่กับสิ่งเหล่านั้นอาจถูกทิ้ง สิ่งนี้มีผลกับอุปกรณ์นี้เท่านั้น อุปกรณ์อื่นของคุณแต่ละเครื่องต้องตัดสินใจเอง</string>
+  <string name="sync_skip_gap_confirm">ข้าม</string>
+  <string name="sync_skip_gap_changed">ไม่มีการข้ามใน “%s”: การเปลี่ยนแปลงที่ขาดหายไม่ตรงกับที่แสดงให้คุณเห็นอีกต่อไป หรือแสดงรายการได้ไม่ครบ หากยังมีการเปลี่ยนแปลงขาดหาย ให้แตะอีกครั้ง</string>
+  <string name="sync_too_old_detail">ข้อมูลในคลาวด์ใช้เวอร์ชันที่ใหม่กว่าที่แอปนี้รองรับ การซิงค์ข้อมูลนี้ถูกปิดไว้ชั่วคราว อัปเดตแอปเพื่อเปิดใหม่อีกครั้ง</string>
+  <string name="backup_replace_lead">แทนที่%sของคุณด้วยข้อมูลสำรองไหม</string>
+  <string name="backup_replace_detail">ข้อมูลที่อยู่ในอุปกรณ์นี้ตอนนี้จะถูกเขียนทับและไม่สามารถกู้คืนได้</string>
+  <string name="reset_database_lead">รีเซ็ต “%1$s” กลับสู่สถานะเริ่มต้นไหม</string>
+  <string name="reset_database_detail">ข้อมูลทั้งหมดในนั้นจะถูกลบอย่างถาวร ไม่สามารถยกเลิกการกระทำนี้ได้</string>
+  <string name="reset_database_button">รีเซ็ต</string>
+  <string name="restore_all_lead">แทนที่บันทึก ที่คั่นหน้า แผ่นบันทึกการศึกษา แผนการอ่าน และพื้นที่ทำงานของคุณไหม</string>
+  <string name="restore_or_import_lead">กู้คืนหรือนำเข้า%sไหม</string>
+  <string name="restore_consequence">แทนที่ข้อมูลในอุปกรณ์นี้ด้วยข้อมูลสำรอง</string>
+  <string name="import_consequence">เพิ่มรายการจากข้อมูลสำรองเข้ากับข้อมูลในอุปกรณ์นี้</string>
+  <string name="sync_start_syncing">เริ่มซิงค์</string>
+  <string name="sync_reset_lead">ออกจากระบบและรีเซ็ตการซิงโครไนซ์ไหม</string>
+  <string name="sync_reset_detail">คุณจะต้องตั้งค่าการซิงโครไนซ์ใหม่อีกครั้ง</string>
+  <string name="webdav_forget_certificate_lead">ลืมใบรับรองเซิร์ฟเวอร์ที่เชื่อถือไหม</string>
+  <string name="webdav_forget_certificate_detail">คุณจะถูกขอให้ยืนยันใบรับรองอีกครั้งในการเชื่อมต่อครั้งถัดไป</string>
+  <string name="webdav_forget_certificate_confirm">ลืม</string>
+  <string name="cloud_doc_remove_all_lead">ลบ “%1$s” ออกจากคลาวด์และอุปกรณ์ทั้งหมดของคุณไหม</string>
+  <string name="cloud_doc_remove_cloud_lead">ลบ “%1$s” ออกจากคลาวด์ไหม</string>
+  <string name="cloud_doc_purge_lead">ลบ “%1$s” ออกจากประวัติบนคลาวด์อย่างถาวรไหม</string>
+  <string name="cloud_doc_remove_all_detail">การกระทำนี้จะลบสำเนาในอุปกรณ์นี้และในอุปกรณ์อื่นทุกเครื่องที่เปิดการซิงค์เอกสารด้วย</string>
+  <string name="cloud_doc_remove_cloud_detail">สำเนาในอุปกรณ์นี้จะยังคงอยู่ อุปกรณ์ที่เปิดการซิงค์เอกสารจะลบสำเนาเหล่านั้นด้วย</string>
+  <string name="cloud_doc_purge_detail">อุปกรณ์ที่ยังมีสำเนาอาจอัปโหลดซ้ำในการซิงค์ครั้งถัดไป</string>
+  <string name="cloud_doc_block_confirm_button">ไม่ต้องซิงค์</string>
+    <plurals name="cloud_doc_bulk_remove_all_lead">
+        <item quantity="other">ลบเอกสาร %1$d รายการออกจากคลาวด์และอุปกรณ์ทั้งหมดของคุณไหม</item>
+    </plurals>
+    <plurals name="cloud_doc_bulk_remove_cloud_lead">
+        <item quantity="other">ลบเอกสาร %1$d รายการออกจากคลาวด์ไหม</item>
+    </plurals>
+    <plurals name="cloud_doc_bulk_purge_lead">
+        <item quantity="other">ลบเอกสาร %1$d รายการออกจากประวัติบนคลาวด์อย่างถาวรไหม</item>
+    </plurals>
+    <plurals name="cloud_doc_bulk_block_lead">
+        <item quantity="other">หยุดซิงค์เอกสาร %1$d รายการไปยังคลาวด์ไหม</item>
+    </plurals>
+  <string name="new_sync_targets_lead">ข้อมูลของคุณซิงค์ได้มากขึ้นแล้ว</string>
+  <string name="new_sync_targets_detail">เอกสารของฉัน การตั้งค่า AI และความคืบหน้าการอ่านก็ซิงค์ได้เช่นกัน เปิดใช้งานได้ในการตั้งค่าการซิงโครไนซ์อุปกรณ์</string>
+  <!--end dialog copy: B3b-->
+  <!--welcome screen and link errors-->
+  <string name="welcome_tab_easy">ง่าย</string>
+  <string name="welcome_tab_advanced">ขั้นสูง</string>
+  <string name="welcome_quick_start_title">เริ่มต้นอย่างรวดเร็ว</string>
+  <string name="welcome_quick_start_message">ดาวน์โหลดพระคัมภีร์ พจนานุกรม และการอ้างอิงโยงที่แนะนำเพื่อเริ่มต้นใช้งาน</string>
+  <string name="welcome_quick_start_button">ดาวน์โหลดและเริ่มต้น</string>
+  <string name="welcome_redownload_hint">พบเอกสารก่อนหน้า</string>
+  <string name="welcome_redownload_hint_action">ดาวน์โหลดอีกครั้ง</string>
+  <string name="error_opening_link">ไม่สามารถเปิดลิงก์ได้ ไม่พบแอปที่รองรับ: %s</string>
 </resources>

@@ -7,17 +7,17 @@
 # For more details, see
 #   http://developer.android.com/guide/developing/tools/proguard.html
 
-# used during initial config debug
--dontobfuscate
+# Obfuscation is on (#4160; Play Console requires >= 25 % obfuscated DEX code). Scope, measurement and the keep
+# rules it needs: docs/r8-obfuscation.md. Crash stack traces need the build's mapping.txt to be readable.
+
+# JSword (org.crosswire.**, in-tree Kotlin) still derives names from classes (MsgBase resource bundles named after
+# this::class.simpleName, ResourceUtil/CallContext lookups, Convert/ReflectionUtil): keep all its names.
+# Members may still be shrunk away when unused.
+-keepnames class org.crosswire.** { *; }
 
 # Add any project specific keep options here:
 
-# do not use mmseg4j SOLR integration
--dontwarn org.apache.solr.**
--dontwarn com.chenlb.mmseg4j.solr.*
 
-# we use mmseg4j instead of jsword's default SmartChineseAnalyzer
--dontwarn org.apache.lucene.analysis.cn.smart.SmartChineseAnalyzer
 -dontwarn java.lang.management.ManagementFactory
 
 # do not use JDOM2 jaxen xpath facility
@@ -43,9 +43,6 @@
    public *;
 }
 
--keepclassmembers class org.apache.lucene.index.IndexReader {
-   public *;
-}
 
 
 # Keep all the GreenRobot event handling onEvent functions
@@ -65,40 +62,12 @@
 # keep dynamically loaded Jsword classes (loaded via .plugin files using reflection)
 -keep class org.crosswire.jsword.book.install.sword.HttpsSwordInstallerFactory { *; }
 -keep class org.crosswire.jsword.book.install.sword.HttpSwordInstallerFactory { *; }
--keep class org.crosswire.jsword.index.lucene.analysis.** { *; }
 -keep class org.crosswire.jsword.book.sword.SwordBookDriver { *; }
--keep class org.crosswire.jsword.index.lucene.LuceneIndexManager { *; }
--keep class org.crosswire.jsword.index.lucene.LuceneQueryBuilder { *; }
--keep class org.crosswire.jsword.index.lucene.LuceneQueryDecorator { *; }
--keep class org.crosswire.jsword.index.lucene.LuceneSearcher { *; }
 -keep class org.crosswire.jsword.book.filter.** { *; }
 -keep class org.crosswire.jsword.book.basic.DefaultBookmark { *; }
 -keep class org.crosswire.common.config.** { *; }
--keep class org.crosswire.jsword.xml.ConfigurableConverter { *; }
 
-# This class has a number of dynamic invocation so let's not
-# touch it
-# DO WE NEED THESE 2 LINES
--keep class org.apache.lucene.util.Attribute* { *; }
--keep class org.apache.lucene.analysis.tokenattributes.TermAttribute { *; }
-# Keep all Lucene classes - uses heavy reflection (VirtualMethod, codecs, analyzers)
--keep class org.apache.lucene.** { *; }
-# Lucene classes
--keep class org.apache.lucene.codecs.Codec { *; }
--keep class * extends org.apache.lucene.codecs.Codec { *; }
--keep class org.apache.lucene.codecs.PostingsFormat { *; }
--keep class * extends org.apache.lucene.codecs.PostingsFormat { *; }
--keep class org.apache.lucene.codecs.DocValuesFormat { *; }
--keep class * extends org.apache.lucene.codecs.DocValuesFormat { *; }
--keep class org.apache.lucene.analysis.tokenattributes.** { *; }
--keep class org.apache.lucene.**Attribute { *; }
--keep class * implements org.apache.lucene.**Attribute { *; }
-# required for non-English searches
--keep class * extends org.tartarus.snowball.SnowballProgram { *; }
 
--keepclassmembers class * extends org.tartarus.snowball.SnowballProgram {
-    *;
-}
 
 -dontwarn javax.management.MBeanServerConnection
 -dontwarn javax.management.MBeanServer
@@ -132,14 +101,11 @@
 
 -keep class net.bible.android.database.bookmarks.VerseRangeSerializer { *; }
 
-# Google Drive
+# Google Drive: AndroidCloudAdapterFactory loads the provider by name (googledrive/ is absent from F-Droid builds).
+-keep class net.bible.service.cloudsync.googledrive.GoogleDriveAdapterProvider { <init>(); }
+
 -keepattributes *Annotation*,InnerClasses,Signature,SourceFile,LineNumberTable
 #,RuntimeVisibleAnnotations,AnnotationDefault
--keep class * extends com.google.api.client.json.GenericJson { *; }
--keep class com.google.api.services.drive.** { *; }
--keepclassmembers class * {
-  @com.google.api.client.util.Key <fields>;
-}
 
 -dontwarn java.lang.invoke.StringConcatFactory
 
@@ -196,3 +162,28 @@
 -dontwarn java.beans.IntrospectionException
 -dontwarn java.beans.Introspector
 -dontwarn java.beans.PropertyDescriptor
+
+# Classes that libraries create by name with a no-argument constructor (#4175). R8 full mode (the AGP 8 default)
+# keeps only the class, not its default constructor, for a member-less `-keep class * extends Base` rule, and such
+# old consumer rules are still around: Glance 1.1.1 pulls in WorkManager 2.7.1, which brings Room 2.2.5
+# (`-keep class * extends androidx.room.RoomDatabase`) and its own `-keep class * extends androidx.work.InputMerger`.
+# Without the constructor `WorkDatabase_Impl` cannot be created and the app crash-loops at startup (6.0.1279), and
+# WorkManager cannot run a OneTimeWorkRequest (Glance widget sessions). Glance's own
+# `-keep public class * extends androidx.glance.appwidget.action.ActionCallback` has the same gap: every widget button
+# (actionRunCallback<T>()) fails with NoSuchMethodException. scripts/check-r8-reflective-constructors.py checks every
+# minified build for this (task checkR8ReflectiveConstructors<Variant>).
+-keep class * extends androidx.room.RoomDatabase { <init>(); }
+-keep class * extends androidx.work.InputMerger { <init>(); }
+-keep class * implements androidx.glance.appwidget.action.ActionCallback { <init>(); }
+
+# Glance stores which widget ids belong to a widget under the GlanceAppWidget class name
+# (GlanceAppWidgetManager: "provider:" + Class.getCanonicalName()) in a DataStore that survives an app update.
+# R8 renames the class differently in every build, so after an update updateAll() found no widget ids and the old
+# widgets showed "Can't show content". Keep the names stable (#4175).
+-keepnames class * extends androidx.glance.appwidget.GlanceAppWidget
+-keepnames class * extends androidx.glance.appwidget.GlanceAppWidgetReceiver
+
+# Koin keys definitions by KClass. R8 vertical class merging folds a single-implementer interface into its
+# implementation, so an interface key and its implementation (or two interfaces of one class) become the same
+# key and an alias definition like `single<Port> { get<Impl>() }` resolves itself (StackOverflowError at startup).
+-keep,allowshrinking,allowobfuscation interface net.bible.**

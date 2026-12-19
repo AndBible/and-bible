@@ -38,7 +38,6 @@
   <!--Bookmarks-->
   <!--Bookmark / note labels-->
   <string name="label_unlabelled">Unlabeled</string>
-  <string name="auto_assign_labels_primary">Set as the main label</string>
   <!--can be removed-->
   <!--Sort orders used for Bookmarks and MyNotes-->
   <!--notes = user notes ("My Notes") that are attached to bookmark-->
@@ -119,12 +118,6 @@ Other labels: all other labels.</string>
   <string name="give_name_workspace">New workspace name</string>
   <!--Beta notice-->
   <string name="beta_notice_title">This is the beta version!</string>
-  <string name="beta_notice_content_1">
-        In the beta version, there are new features that are not yet properly tested,
-        and thus using the beta version might result in unexpected behavior, i.e. bugs.
-        It is recommended that ordinary Bible readers use stable versions instead.
-    </string>
-  <string name="upgrade_video_message">Please see the video highlighting new features of this release (%s).</string>
   <!--History-->
   <!--Help-->
   <string name="help_nav_text">Go to the next or previous chapter by swiping left or right..
@@ -146,13 +139,8 @@ Workspaces allow having multiple working environments. Workspace functions can b
         Long press the window button to quickly minimize.
         Long press the Speak toolbar button to quickly go to speak settings.
         Long press the verse location title in toolbar to jump to document selector.
-        Long press the Back button to access the History list.
     </string>
   <!--Welcome text-->
-  <string name="welcome_message">Thank you for downloading %s. There are currently no Bibles installed. To continue, please install
-        at least 1 Bible document by downloading from the internet, or by loading from a zip file document
-        backup.
-    </string>
   <!--Supported file formats for documents-->
   <!--argument is app_name_andbible (AndBible).-->
   <!--argument is app_name_andbible (AndBible).-->
@@ -167,8 +155,6 @@ Workspaces allow having multiple working environments. Workspace functions can b
 The developers of this app are not responsible for maintaining documents (Bibles, commentaries, books etc).</string>
   <string name="primary_label">Main label</string>
   <string name="delete_label_confirmation">Do you want to remove the bookmark label \"%s\"? ALL associated Study Pad notes will also be removed.</string>
-  <string name="bookmark_underline_style_arbitrary">Use underline style for selection bookmarks</string>
-  <string name="bookmark_underline_style_whole_verse">Use underline style for whole verse bookmarks</string>
   <string name="reset_workspace_labels">Do you want to reset the label auto-assign and favorite settings for this workspace?</string>
   <string name="reset_hide_labels">Do you want to reset the hidden label settings?</string>
   <!--OSIS reference is the Bible reference in OSIS standard format, e.g. "Gen.1.1-Gen.1.3"-->
@@ -188,7 +174,7 @@ The developers of this app are not responsible for maintaining documents (Bibles
   <!--Open links in AndBible (Deep linking)-->
   <!--Device cloud synchronization-->
   <!--Reading Progress Activity-->
-  <string name="adapters_next_cloud">NextCloud</string>
+  <string name="adapters_next_cloud">Nextcloud</string>
   <!--... after restoring from backup file-->
   <!--MyBible/MySword module support-->
   <!--Other / uncategorized-->

@@ -14,7 +14,7 @@
  * You should have received a copy of the GNU General Public License along with AndBible.
  * If not, see http://www.gnu.org/licenses/.
  */
-import {ComputedRef, ref, watch} from "vue";
+import {ComputedRef, onUnmounted, ref, watch} from "vue";
 import {setupWindowEventListener} from "@/utils";
 import {throttle} from "lodash";
 import {CalculatedConfig} from "@/composables/config";
@@ -63,8 +63,8 @@ export function useVerseNotifier(
 
     // Throttle is preferred over debounce because do not want that bible ref display is
     // totally frozen during scrolling
-    const onScroll = throttle(() => {
-        if (isScrolling.value) {
+    function updateCurrentVerse(force = false) {
+        if (isScrolling.value && !force) {
             // Programmatic scrolling (scrollToId, toolbar offset compensation) moves scrollY
             // without the user scrolling, and a config change reflows the document underneath
             // it. Re-anchor rather than leaving the anchor in the pre-jump coordinate system.
@@ -84,7 +84,10 @@ export function useVerseNotifier(
                 for (const x of iterate(lastDirection)) {
                     element = document.elementFromPoint(x, y) as Nullable<HTMLElement>
                     if (element) {
-                        element = element.closest(".ordinal") as Nullable<HTMLElement>;
+                        // Raised note handles and bookmark markers can reach the next verse's first line at
+                        // wide line spacing (RSP, #4219). Sync to the text, not the previous verse's annotation.
+                        if (element.closest(".noteHandle, .bookmark-marker")) continue;
+                        element = element.closest("[data-scroll-ordinal], .ordinal") as Nullable<HTMLElement>;
                         if (element) {
                             const direction = window.getComputedStyle(element).getPropertyValue("direction");
                             if (direction !== lastDirection) {
@@ -92,14 +95,14 @@ export function useVerseNotifier(
                                 lastDirection = direction;
                                 break;
                             }
-                            const newVerse = parseInt(element.dataset.ordinal!)
+                            const newVerse = parseInt(element.dataset.scrollOrdinal ?? element.dataset.ordinal!)
                             const doc = element.closest(".document") as Nullable<HTMLElement>
                             const newKey = doc?.dataset.osisRef || ""
                             // While scrolling up, the detected verse must never advance past the
                             // previously confirmed one within the same document - a superscript verse
                             // number can visually bleed into the line above (negative top offset) and
                             // make the elementFromPoint probe hit the next verse too early (#3865).
-                            if (scrollingUp && currentVerse.value !== null && newKey === currentKey.value
+                            if (!force && scrollingUp && currentVerse.value !== null && newKey === currentKey.value
                                 && newVerse > currentVerse.value) {
                                 return;
                             }
@@ -118,8 +121,11 @@ export function useVerseNotifier(
                 y += lineHeight.value * 0.6;
             }
         }
-    }, 50);
+    }
+    const onScroll = throttle(() => updateCurrentVerse(), 50);
 
     setupWindowEventListener('scroll', onScroll)
-    return {currentVerse, currentKey}
+    // A pending trailing call must not run after the view is gone (e.g. a test environment torn down).
+    onUnmounted(() => onScroll.cancel())
+    return {currentVerse, currentKey, updateCurrentVerse}
 }

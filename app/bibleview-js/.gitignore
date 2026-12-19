@@ -2,6 +2,8 @@
 node_modules
 dist
 build
+coverage
+test-results
 
 # local env files
 .env.local
@@ -21,3 +23,4 @@ pnpm-debug.log*
 *.njsproj
 *.sln
 *.sw?
+ios/webkit/last-run.png

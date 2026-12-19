@@ -1,50 +1,57 @@
-<b>Powerful Bible Study tool</b>
+<b>Serious Bible study, free and offline</b>
 
-"AndBible: Bible Study" is a powerful, easy-to-use, offline Bible study app for Android — a versatile toolkit of high-quality features serving many study styles, from casual reading to in-depth research. More than a reader, it's a tool for serious personal study.
+Read Bibles side by side, look up the Greek and Hebrew behind every word with Strong's numbers, and follow cross-references and commentaries with one tap. AndBible is a free, open-source Bible study app with no ads and no tracking, and it works offline.
 
-Developed by Bible readers, for Bible readers — a non-profit, open-source community project that is completely free and contains no ads.
+The same app now runs on your Android phone and tablet, on iPhone, iPad and Mac, and on Windows and Linux, with your bookmarks, notes and StudyPads in sync between them.
 
-Many popular Bible versions are available including KJV, NASB, NET, and others. Popular commentaries like Matthew Henry and John Gill are also available.
+Developed by Bible readers, for Bible readers: a non-profit, open-source community project.
 
-<b>Powerful Bible Study features</b>
+<b>Study in depth</b>
 
-The application has many insightful and original features that makes a complex and deep Bible study experience smoother than ever. The most notable features are:
+ * Split windows: compare translations and keep a commentary beside the text, scrolling together
+ * Strong's numbers and morphology: tap a word for its Greek or Hebrew definition and find every occurrence
+ * Cross-references, footnotes and commentaries one tap away, including the Treasury of Scripture Knowledge, Matthew Henry and John Gill
+ * Fast full-text search across one or many Bibles; results open over the text, so you keep your place
+ * Workspaces: keep separate study setups, each with its own windows and settings, and switch between them in a tap
 
- * Split text views that enable comparing translations and consulting commentaries
- * Workspaces allow multiple Bible study setups with their own settings
- * Strong's integration allows Greek and Hebrew word analysis
- * Tap any link to follow hyperlinked cross-references, footnotes, and commentaries (Gill, Matthew Henry etc.) or cross-reference collections (Treasure of Scripture Knowledge, TSKe).
- * Optional AI study agent (opt-in only — requires your own API key for an external service): explore your installed commentaries and dictionaries with AI assistance in your chosen language, plus other creative study workflows. A built-in permission system keeps you in full control of what the agent can do.
- * Flexible full-text search across one or many Bible translations simultaneously
- * Advanced bookmarking & highlighting features with personal study notes
- * Study Pads for adding notes and Bible references while listening to sermons
- * Reading and memorization tracking: set reading goals, track progress, and memorize verses with interactive Word Scramble, Word Order, Word Blur, and Type It modes
- * Advanced text to speech with speak bookmarks, enabling a smooth Bible listening experience
- * Cross-device sync: keep your workspaces, bookmarks, notes, and reading progress in sync across all your devices
- * Vast library of documents: Bible translations, theological commentaries, dictionaries, maps, and christian books, totaling over 1500 documents in over 700 languages, legally distributed by Crosswire and other SWORD repositories
- * Native support for MyBible, MySword and EPUB files enables you to extend your library even more
+<b>Your notes and studies</b>
 
-<b>Let’s make the best Bible app together!</b>
+ * Bookmarks and highlights, organized with labels and colors
+ * Notes on any verse
+ * StudyPads: gather notes and Bible references in one document, ideal for sermon notes and topical studies
+ * Reading plans with progress tracking
+ * Memorize verses with Blur, Scramble, Type and Order exercises
+ * Sync bookmarks, notes, StudyPads, workspaces and reading plans between all your devices through Google Drive, Nextcloud or WebDAV (iCloud Drive on Apple devices)
 
-AndBible is an open-source community project. In practice, this means that anyone with suitable skills can, and is encouraged to, contribute to the project by:
+<b>Listen</b>
 
- * developing new features,
- * testing not-yet-released features,
- * keeping user interface translations up-to-date, and
- * helping to extend the module library by obtaining permissions from copyright holders, or by converting documents to SWORD format.
+ * Text to speech reads the Bible aloud, with a sleep timer and speak bookmarks that remember where you stopped
+ * Home-screen widgets for Speak, your listening list and a daily verse
 
-If you are a professional software engineer or tester, please consider contributing to the project. For more information on how to contribute, please see https://git.io/JUnaj.
+<b>A library in your language</b>
 
-<b>Support by sponsoring development time!</b>
+ * Download Bible translations, commentaries, dictionaries, maps and books in many languages, free and legally distributed by CrossWire and other SWORD repositories. Popular titles include the KJV, NASB and NET Bibles and the Matthew Henry and John Gill commentaries.
+ * Open your own MyBible, MySword and EPUB files too
 
-If you don't have time or skills for code contribution, you can support AndBible by sponsoring development time.
+<b>Make it yours</b>
 
-See sponsorship options here:: https://shop.andbible.org/
+ * Night mode, fonts and colors, set for the whole app, a workspace or a single window
+ * Display modes for e-ink readers
+
+<b>Optional AI assistant</b>
+
+Off unless you turn it on. With your own API key for a provider you choose, it can explain, translate and summarize passages and explore your installed commentaries and dictionaries in your language. A permission system keeps you in control of what it can do.
+
+<b>Support AndBible</b>
+
+AndBible is free, has no ads and grows through the support of its users. The best way to help is to sponsor development hours: https://shop.andbible.org/
+
+Prefer a monthly donation? You can also give through GitHub Sponsors: https://github.com/sponsors/AndBible
 
 <b>Links</b>
 
- * Homepage: https://andbible.org
+ * Homepage and user guide: https://andbible.org
+ * Frequently Asked Questions: https://andbible.org/docs/faq/
+ * Tutorial videos on YouTube: https://www.youtube.com/c/AndBible
  * Like AndBible on Facebook: https://www.facebook.com/AndBible/
- * Our Youtube Channel: https://www.youtube.com/c/AndBible
- * Frequently Asked Questions: https://git.io/JJm8E
- * Project page on Github: https://github.com/AndBible/and-bible
+ * Source code on GitHub: https://github.com/AndBible/and-bible

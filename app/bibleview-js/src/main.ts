@@ -15,6 +15,9 @@
  * If not, see http://www.gnu.org/licenses/.
  */
 
+import "@/bridge/native-bridge";
+import {installReadingEscape} from "@/bridge/reading-escape";
+
 console.log("main.ts begin");
 
 // We will inject here callbacks / stuff that is manipulated by Android Javascript interface
@@ -22,6 +25,7 @@ import {BibleJavascriptInterface, patchAndroidConsole} from "@/composables/andro
 import {createApp} from 'vue'
 
 import BibleView from "@/components/BibleView.vue";
+import {installVueWarningFilter} from "@/composables/vue-warnings";
 import AmbiguousSelection from "@/components/modals/AmbiguousSelection.vue";
 import LabelList from "@/components/LabelList.vue";
 import BookmarkLabelActions from "@/components/modals/BookmarkLabelActions.vue";
@@ -42,12 +46,14 @@ window.bibleView = {};
 window.bibleViewDebug = {};
 
 patchAndroidConsole();
+installReadingEscape();
 
 console.log("main.ts after patching console");
 
 console.log("main.ts After imports");
 
 const app = createApp(BibleView);
+installVueWarningFilter(app);
 app.component("AmbiguousSelection", AmbiguousSelection);
 app.component("LabelList", LabelList);
 app.component("BookmarkLabelActions", BookmarkLabelActions);

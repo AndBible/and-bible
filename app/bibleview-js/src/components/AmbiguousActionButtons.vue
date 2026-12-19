@@ -29,7 +29,7 @@
     </template>
 
     <!-- More options button -->
-    <div v-if="secondaryButtons.length > 0" class="large-action" @click.stop="showMoreMenu = true" @touchstart.stop>
+    <div v-if="secondaryButtons.length > 0" class="large-action more-action" @click.stop="showMoreMenu = true" @touchstart.stop>
       <FontAwesomeIcon :icon="faEllipsisV"/>
       <div class="title">{{ strings.more }}</div>
     </div>
@@ -48,7 +48,7 @@
 </template>
 
 <script lang="ts" setup>
-import {computed, inject, nextTick, onMounted, ref} from "vue";
+import {computed, inject, nextTick, onBeforeUnmount, onMounted, ref, watch} from "vue";
 import {FontAwesomeIcon} from "@fortawesome/vue-fontawesome";
 import {useCommon} from "@/composables";
 import {androidKey, keyboardKey, locateTopKey, memorizationKey, modalKey} from "@/types/constants";
@@ -91,9 +91,9 @@ const visibleButtonCount = ref(4);
 const modalButtons = computed<ModalButtonId[]>(() => {
     let allButtons: ModalButtonId[]
     if(verseInfo.value) {
-         allButtons = ["BOOKMARK", "BOOKMARK_NOTES", "MY_NOTES", "SHARE", "COMPARE", "SPEAK", "MEMORIZE", "REMOVE_MEMORIZATION_TARGET", "ADD_PARAGRAPH_BREAK", "LLM_ACTION"];
+         allButtons = ["BOOKMARK", "BOOKMARK_NOTES", "LLM_ACTION", "MEMORIZE", "SHARE", "COMPARE", "MY_NOTES", "SPEAK", "ADD_PARAGRAPH_BREAK", "REMOVE_MEMORIZATION_TARGET"];
     } else {
-         allButtons = ["BOOKMARK", "BOOKMARK_NOTES", "SPEAK", "ADD_PARAGRAPH_BREAK", "LLM_ACTION"];
+         allButtons = ["BOOKMARK", "BOOKMARK_NOTES", "LLM_ACTION", "SPEAK", "ADD_PARAGRAPH_BREAK"];
     }
     if (!isExperimentalFeatureEnabled("add_paragraph_break")) {
         allButtons = allButtons.filter(b => b !== "ADD_PARAGRAPH_BREAK");
@@ -160,29 +160,38 @@ async function recalculateVisibleButtons() {
     }
 }
 
-// Primary buttons are shown directly
+// Reserve the last measured slot for Goal -, keeping the other actions in base order.
 const primaryButtons = computed<ModalButtonId[]>(() => {
-    if (modalButtons.value.length <= visibleButtonCount.value) {
-        return modalButtons.value;
-    } else {
-        return modalButtons.value.slice(0, visibleButtonCount.value);
+    const buttons = modalButtons.value;
+    const count = visibleButtonCount.value;
+    if (buttons.length <= count) return buttons;
+    if (!buttons.includes("REMOVE_MEMORIZATION_TARGET")) return buttons.slice(0, count);
+
+    const baseButtons = buttons.filter(button => button !== "REMOVE_MEMORIZATION_TARGET");
+    const primary = baseButtons.slice(0, Math.max(0, count - 1));
+    // Protect Memorize whenever two actions fit; preserve Bookmark as well when three fit.
+    if (primary.length > 0 && baseButtons.includes("MEMORIZE") && !primary.includes("MEMORIZE")) {
+        // A loop instead of findLastIndex (ES2023), which older Android WebViews lack.
+        let earlierAction = primary.length - 1;
+        while (earlierAction >= 0 && primary[earlierAction] === "BOOKMARK") earlierAction--;
+        primary.splice(earlierAction >= 0 ? earlierAction : 0, 1, "MEMORIZE");
     }
+    return [...primary, "REMOVE_MEMORIZATION_TARGET"];
 });
 
-// Secondary buttons are shown in the dropdown
-const secondaryButtons = computed(() => {
-    if (modalButtons.value.length <= visibleButtonCount.value) {
-        return [];
-    } else {
-        return modalButtons.value.slice(visibleButtonCount.value);
-    }
-});
+// Filtering preserves base order, including the displaced action at the front of More.
+const secondaryButtons = computed(() => modalButtons.value.filter(button => !primaryButtons.value.includes(button)));
 
 // Recalculate visible buttons when component mounts and whenever the window resizes
 onMounted(() => {
     recalculateVisibleButtons();
     window.addEventListener('resize', recalculateVisibleButtons);
 });
+onBeforeUnmount(() => window.removeEventListener('resize', recalculateVisibleButtons));
+
+// The button set can change while the menu is open (e.g. "Goal -" appears once the verse becomes a goal).
+// Without re-fitting, a row that was exactly full gains a More button that wraps alone onto a second row (#4106).
+watch(() => modalButtons.value.join(","), () => recalculateVisibleButtons());
 
 function hasButton(buttonId: ModalButtonId) {
     return modalButtons.value.includes(buttonId);
@@ -241,16 +250,20 @@ function addBookmark() {
     emit("close");
 }
 
+// Compare, Memorize and My Notes open another view, usually in the links window, which leaves this page and its
+// verse menu in place: close the menu as Bookmark and Note do (#4123).
 function compare() {
     if(verseInfo.value) {
         android.compare(verseInfo.value.bookInitials, startOrdinal.value, endOrdinal.value);
     }
+    emit("close");
 }
 
 function memorize() {
     if(verseInfo.value) {
         android.memorize(verseInfo.value.bookInitials, startOrdinal.value, endOrdinal.value);
     }
+    emit("close");
 }
 
 function removeMemorizationTarget() {
@@ -273,6 +286,7 @@ function openMyNotes() {
     if(verseInfo.value) {
         android.openMyNotes(verseInfo.value.v11n!, startOrdinal.value);
     }
+    emit("close");
 }
 
 function speak() {
@@ -374,10 +388,10 @@ setupKeyboardListener((e: KeyboardEvent) => {
     border-radius: 4px;
     
     &:hover {
-      background-color: rgba(0, 0, 0, 0.05);
+      background-color: rgba(var(--accent-rgb), 0.05);
       
       .night & {
-        background-color: rgba(255, 255, 255, 0.1);
+        background-color: rgba(var(--accent-rgb), 0.1);
       }
     }
   }

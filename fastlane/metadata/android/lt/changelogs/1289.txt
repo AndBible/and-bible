@@ -1,0 +1,10 @@
+AndBible 6.0: Biblijos studijos telefone, planšetėje ir kompiuteryje, dabar ir Windows bei Linux.
+
+• Nauja sąsaja visose platformose
+• Sinchronizavimas per Google Drive, Nextcloud, WebDAV ar iCloud Drive
+• Paieška iš antraštės juostos
+• Valdikliai: dienos eilutė ir Klausytis
+• Ieškomi nustatymai, veiklos sąrašas
+• Nauji vaizdo įrašai ir vadovas
+
+Klaidos ar idėjos: Meniu → Atsiliepimas / pranešimas apie klaidą.

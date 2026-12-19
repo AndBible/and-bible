@@ -1,0 +1,49 @@
+Ozbiljno proučavanje Biblije, besplatno i izvanmrežno
+
+Čitajte Biblije jednu uz drugu, uz Strongove brojeve doznajte grčki i hebrejski izvornik svake riječi te jednim dodirom pratite unakrsne reference i tumačenja. AndBible je besplatna aplikacija otvorenog koda za proučavanje Biblije, bez oglasa i bez praćenja, a radi i izvanmrežno.
+
+Ista aplikacija radi na vašem iPhoneu, iPadu i Macu s Apple Silicon čipom te na Windows i Linux računalima, a vaši straničnici, bilješke i radne bilježnice ostaju sinkronizirani među njima.
+
+Razvijaju je čitatelji Biblije za čitatelje Biblije: neprofitan projekt zajednice otvorenog koda.
+
+Proučavajte dubinski
+
+ * Podijeljeni prozori: usporedite prijevode i držite tumačenje uz tekst, uz zajedničko pomicanje
+ * Strongovi brojevi i morfologija: dodirnite riječ za njezinu grčku ili hebrejsku definiciju i pronađite sva pojavljivanja
+ * Unakrsne reference, fusnote i tumačenja na jedan dodir, uključujući Treasury of Scripture Knowledge, Matthew Henry i John Gill
+ * Brzo pretraživanje cijelog teksta u jednoj ili više Biblija; rezultati se otvaraju iznad teksta pa ne gubite mjesto
+ * Radne površine: zasebne postavke za proučavanje, svaka sa svojim prozorima i postavkama, između kojih prelazite jednim dodirom
+
+Vaše bilješke i studiji
+
+ * Straničnici i isticanja, organizirani oznakama i bojama
+ * Bilješke uz bilo koji redak
+ * Radne bilježnice: skupite bilješke i biblijske reference u jedan dokument, idealno za bilješke uz propovijedi i tematska proučavanja
+ * Planovi čitanja s praćenjem napretka
+ * Učite retke napamet vježbama Zamućenje, Miješanje, Upisivanje i Redoslijed
+ * Sinkronizirajte straničnike, bilješke, radne bilježnice, radne površine i planove čitanja između svojih uređaja putem iCloud Drivea, Google Drivea, Nextclouda ili WebDAV-a
+
+Slušajte
+
+ * Tekst u govor čita Bibliju naglas, uz mjerač vremena za spavanje i govorne straničnike koji pamte gdje ste stali
+ * Widgeti za početni zaslon: Govor, vaš popis za slušanje i redak dana, a na iPhoneu i widgeti za zaključani zaslon
+
+Biblioteka na vašem jeziku
+
+ * Preuzmite biblijske prijevode, tumačenja, rječnike, karte i knjige na mnogim jezicima, besplatno i legalno distribuirane od CrossWirea i drugih SWORD repozitorija. Popularni naslovi uključuju Biblije KJV, NASB i NET te tumačenja Matthewa Henryja i Johna Gilla.
+ * Otvorite i vlastite datoteke MyBible, MySword i EPUB
+
+Prilagodite po svome
+
+ * Noćni način, fontovi i boje, podesivi za cijelu aplikaciju, radnu površinu ili pojedini prozor
+ * Načini prikaza za e-ink čitače
+
+Neobavezni AI pomoćnik
+
+Isključen je dok ga ne uključite. Uz vlastiti API ključ davatelja po vašem izboru može objašnjavati, prevoditi i sažimati odlomke te istraživati vaša instalirana tumačenja i rječnike na vašem jeziku. Sustav dopuštenja drži vas pod kontrolom nad onime što smije činiti.
+
+Poveznice
+
+ * Početna stranica i korisnički vodič: https://andbible.org
+ * Često postavljena pitanja: https://andbible.org/docs/faq/
+ * Video upute na YouTubeu: https://www.youtube.com/c/AndBible

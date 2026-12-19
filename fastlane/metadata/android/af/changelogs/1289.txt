@@ -1,0 +1,10 @@
+AndBible 6.0: een Bybeltoep vir foon, tablet en rekenaar, nou ook op Windows en Linux.
+
+• 'n Vernuwde koppelvlak, gedeel deur elke platform
+• Sinkroniseer boekmerke, notas, StudyPads en leesplanne: Google Drive, Nextcloud, WebDAV, iCloud Drive
+• Soek vanaf die titelbalk; resultate open bo-oor die teks
+• Tuisskerm-legstukke: daaglikse vers, Praat
+• Deursoekbare instellings en 'n aktiwiteitslys
+• Nuwe videos en gebruikersgids
+
+Foute of idees: Kieslys → Terugvoer / fout verslag.

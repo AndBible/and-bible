@@ -1,13 +1,14 @@
 # Open in "My Notes" title. (just demonstrating developer note)
 bookmarks: Kirjanmerkit
-bookmarksAndNotes: Kirjanmerkit & Omat Merkinnät
+bookmarksAndNotes: "Kirjanmerkit & Omat Merkinnät"
 openMyNotes: Avaa Omissa Merkinnöissä
-openStudyPad: Avaa Opintoalustassa (%s)
-noteText: Alaviitteet (%s)
+openStudyPad: "Avaa Opintoalustassa (%s)"
+noteText: "Alaviitteet (%s)"
 noteTextWithoutType: Alaviitteet
 crossReferenceText: Ristiviitteet
 findAllOccurrences: Etsi kaikki esiintymät
 reportError: Raportoi virheestä
+retryLoad: Yritä uudelleen
 errorTitle: Tapahtui virhe
 warningTitle: Varoitus
 normalTitle: Huomaa
@@ -23,29 +24,30 @@ myDocumentEmptyPlaceholder: Aloita muokkaamalla tätä sivua napsauttamalla
 inputPlaceholder: Kirjoita tähän
 inputReference: Anna raamattuviite
 invalidReference: Jaetta ei löytynyt
-bookmarkAccurate: Kirjanmerkki luotiin dokumentissa %s
+bookmarkAccurate: "Kirjanmerkki luotiin dokumentissa %s"
 bookmarkInaccurate: "Kirjanmerkin kirjatietoa ei ole tallennettu, sisältö näytetään dokumentissa %s."
 defaultBook: oletusraamattudokumentti
 ok: Ok
 yes: "Kyllä"
-ambiguousSelection: "Minkä toiminteen haluat tehdä?"
+ambiguousSelection: Minkä toiminteen haluat tehdä?
 cancel: Peruuta
-removeBookmarkConfirmationTitle: "Poista kirjanmerkki?"
-removeBookmarkConfirmation: "Oletko varma että haluat poistaa tämän kirjanmerkin?"
+removeBookmarkConfirmationTitle: Poista kirjanmerkki?
+removeBookmarkConfirmation: Oletko varma että haluat poistaa tämän kirjanmerkin?
 createdAt: "Luotu: %s"
 lastUpdatedOn: "Viimeksi päivitetty: %s"
-strongsAndMorph: Määritelmä & Morfologia
+strongsAndMorph: "Määritelmä & Morfologia"
 externalLink: Avaa ulkoinen linkki
+internalLink: Avaa sisäinen linkki
 referenceLink: Avaa viittaus
 openFootnote: Avaa alaviite
 noMyNotesTitle: Ei merkintöjä tälle luvulle.
-noMyNotesDescription: >-
-  Pääset alkuun luomalla kirjanmerkkejä raamattudokumentissa. Kirjanmerkit näkyvät täällä ja voit lisätä omia merkintöjäsi niihin.
-emptyStudyPad: >-
-  Tyhjä opintoalusta. Aloita lisäämällä opintoalustaan tekstimerkintöjä tästä tai tekemällä kirjanmerkkejä tätä opintoalustaa vastaavaan kirjanmerkkiryhmään.
-doYouWantToDeleteEntry: "Poista opintoalustan merkintä?"
-removeStudyPadConfirmationTitle: "Poista opintoalustan merkintä?"
+noMyNotesDescription: Pääset alkuun luomalla kirjanmerkkejä raamattudokumentissa. Kirjanmerkit näkyvät täällä ja voit lisätä omia merkintöjäsi niihin.
+emptyStudyPad: Tyhjä opintoalusta. Aloita lisäämällä opintoalustaan tekstimerkintöjä tästä tai tekemällä kirjanmerkkejä tätä opintoalustaa vastaavaan kirjanmerkkiryhmään.
+doYouWantToDeleteEntry: Poista opintoalustan merkintä?
+removeStudyPadConfirmationTitle: Poista opintoalustan merkintä?
 dragHelp: Raahaa järjestääksesi uudelleen
+addonBookmarkThisVerse: Lisää kirjanmerkki tälle jakeelle
+addonReadOnly: Tämä sisältö tulee lisäosakokoelmasta ja on vain luku -tilassa. Käytä toimintoa “Kopioi omiin kirjanmerkkiryhmiini” saadaksesi muokattavan kopion.
 openAll: Avaa kaikki viittaukset
 editBookmarkPlaceholder: Napsauta muokataksesi tähän kirjanmerkkiin liittyviä merkintöjä
 onlyLabel: Vain ryhmämerkintä
@@ -54,7 +56,7 @@ assignLabelsMenuEntry1: Valitse tai muokkaa kirjanmerkkiryhmiä...
 favouriteLabels: Suosikkiryhmät
 recentLabels: Viimeaikaiset ryhmät
 bookmarkLabels: Kirjanmerkkiryhmät
-refParserHelp: Asenna moduuli %s tehdäksesi viittauksia muilla kuin englannin kielellä.
+refParserHelp: "Asenna moduuli %s tehdäksesi viittauksia muilla kuin englannin kielellä."
 openDownloads: Siirry lisäosien latauksiin
 verseShare: Jaa
 verseSpeak: Puhe
@@ -94,9 +96,10 @@ editActionModeAppend: Lisää loppuun
 editActionModePrepend: Lisää alkuun
 editActionContentLabel: Sisältö
 editActionContentPlaceholder: Kirjoita dokumenttiin lisättävä teksti...
+editActionContentRequired: Kirjoita sisältö tai valitse Ei mitään.
 experimentalFeatureTitle: Kokeellinen
 experimentalFeatureHelpTitle: Tietoa kokeellisista ominaisuuksista
-experimentalFeatureHelpContent: "Kokeelliset ominaisuudet ovat uusia toimintoja, joita kehitetään ja testataan edelleen. Ne eivät välttämättä toimi täydellisesti ja voivat muuttua merkittävästi tai poistua tulevissa sovellusversioissa."
+experimentalFeatureHelpContent: Kokeelliset ominaisuudet ovat uusia toimintoja, joita kehitetään ja testataan edelleen. Ne eivät välttämättä toimi täydellisesti ja voivat muuttua merkittävästi tai poistua tulevissa sovellusversioissa.
 insertParagraphBreak: Lisää kappalejako
 insertSubtitle: Lisää alaotsikko
 xmlParseError: XML-jäsennysvirhe
@@ -105,9 +108,9 @@ invalidClosingTag: Virheellinen sulkeva elementti
 unmatchedClosingTag: Pariton sulkeva elementti
 unclosedTag: Sulkematon elementti
 unknownError: Tuntematon virhe
-wordBlur: Sanan sumennus
-wordScramble: Sanojen sekoitus
-wordType: Kirjoittaminen
+wordBlur: Sumennus
+wordScramble: Sekoitus
+wordType: Kirjoitus
 wordOrder: Järjestys
 typeEverything: Kirjoita kokonaiset sanat
 tapToStartTyping: Napsauta aloittaaksesi kirjoittamisen
@@ -122,5 +125,6 @@ llmAction: Tekoäly
 llmActionLong: Tekoälytoiminto
 aiDocumentRegenerate: Generoi uudelleen
 aiDocumentDelete: Poista
+aiDocumentsName: Tekoälydokumentit
 aiGeneratedBy: "Luonut %s"
 aiGeneratedByWithModel: "Luonut %s (%s)"

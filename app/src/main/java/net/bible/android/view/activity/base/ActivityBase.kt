@@ -18,7 +18,6 @@
 package net.bible.android.view.activity.base
 
 import android.annotation.SuppressLint
-import android.app.Activity
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
@@ -26,12 +25,14 @@ import android.media.AudioManager
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
+import android.util.TypedValue
 import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.view.inputmethod.InputMethodManager
 import androidx.activity.enableEdgeToEdge
+import androidx.annotation.AttrRes
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -42,21 +43,27 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import net.bible.android.view.activity.StartupActivity
+import net.bible.service.db.corruptDatabasesOrNull
 import net.bible.android.view.activity.comingFromStartupActivity
-import net.bible.android.view.activity.discrete.CalculatorActivity
+import net.bible.android.view.Screen
+import net.bible.android.view.ScreenLauncher
+import net.bible.android.view.activity.discrete.CalculatorComposeActivity
 import net.bible.android.view.util.UiUtils.setActionBarColor
 import net.bible.android.view.util.VolumeButtonScroll
 import net.bible.android.view.util.locale.LocaleHelper
 import net.bible.service.common.CommonUtils
+import net.bible.service.device.EXTRA_FROM_NOTIFICATION
 import net.bible.service.device.ScreenSettings
 import net.bible.service.history.HistoryTraversal
 import net.bible.service.history.HistoryTraversalFactory
-import javax.inject.Inject
+import org.koin.android.ext.android.inject
 
 var firstTime = true
 
@@ -76,17 +83,75 @@ abstract class ActivityBase : AppCompatActivity(), AndBibleActivity {
 
     open val doNotInitializeApp = false
 
+    /** False on the Compose reading host: its readers await the stored-cipher-key unlock instead of Main blocking on it. */
+    open val blockOnCipherUnlockAtStart = true
+
     private var doNotMarkPaused = false
     private var wasPaused = false
     private var returningFromCalculator = false
 
+    /**
+     * True when [onCreate] found damaged user-data databases (#4112) and handed over to [StartupActivity]'s recovery
+     * question: the activity is finishing and nothing of it was set up, so a subclass's own `onCreate`/`onDestroy`
+     * returns at once.
+     */
+    protected var routedToDamagedDataRecovery = false
+        private set
+
+    /** #4176: [onCreate] found the process in crash safe mode and handed over to [CrashSafeModeActivity]. */
+    protected var routedToCrashSafeMode = false
+        private set
+
+    /**
+     * True when [onCreate] handed this screen over ([routedToDamagedDataRecovery], [routedToCrashSafeMode]): it is
+     * finishing and nothing of it was set up, so a subclass's own `onCreate`/`onDestroy` returns at once.
+     */
+    protected val routedAwayAtStart: Boolean get() = routedToDamagedDataRecovery || routedToCrashSafeMode
+
+    /**
+     * Shows the damaged-data question (#4112) by restarting the app at [StartupActivity] in a fresh task, and finishes
+     * this screen. What this screen was started with ([damagedDataRecoveryIntent]) goes along, so a link that opened it
+     * is opened after the recovery as from the launcher.
+     */
+    fun routeToDamagedDataRecovery() {
+        startActivity(damagedDataRecoveryIntent(this, intent))
+        finish()
+    }
+
     /** Called when the activity is first created.  */
     @SuppressLint("MissingSuperCall")
     public override fun onCreate(savedInstanceState: Bundle?) {
+        // #4176: the last start crashed; nothing of the app is initialised in this process (no Koin). Any screen,
+        // also one Android restores straight into, hands over to the crash report before touching the app.
+        if (net.bible.android.control.report.StartupCrashGuard.safeMode) {
+            routedToCrashSafeMode = true
+            // Not the saved state: restoring it (fragments, Compose savers) could touch the uninitialised app.
+            super.onCreate(null)
+            CrashSafeModeActivity.routeIfSafeMode(this)
+            return
+        }
         CurrentActivityHolder.activate(this)
+        setNewHistoryTraversal(historyTraversalFactory)
 
         if(!doNotInitializeApp) {
-            CommonUtils.initializeApp()
+            try {
+                if (CommonUtils.initialized) {
+                    CommonUtils.initializeApp(blockOnCipherUnlock = blockOnCipherUnlockAtStart)
+                } else {
+                    // #4176: a crash (or a native death) here is a startup crash: the next start offers the report.
+                    net.bible.android.control.report.StartupCrashGuard.phase(net.bible.android.control.report.StartupCrashGuard.PHASE_INITIALIZE_APP) {
+                        CommonUtils.initializeApp(blockOnCipherUnlock = blockOnCipherUnlockAtStart)
+                    }
+                }
+            } catch (e: Exception) {
+                e.corruptDatabasesOrNull() ?: throw e
+                // #4112: a screen started directly (restored after process death, a link, a notification) found
+                // damaged user data. Hand over to the startup's recovery question instead of crashing.
+                routedToDamagedDataRecovery = true
+                super.onCreate(savedInstanceState)
+                routeToDamagedDataRecovery()
+                return
+            }
         }
 
         if (allowThemeChange) {
@@ -99,10 +164,7 @@ abstract class ActivityBase : AppCompatActivity(), AndBibleActivity {
         }
 
         if(!doNotInitializeApp) {
-            if(CommonUtils.showCalculator) {
-                window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-            }
-            refreshScreenKeepOn()
+            applyInitialisedWindowState()
         }
 
         Log.i(TAG, "onCreate")
@@ -118,7 +180,26 @@ abstract class ActivityBase : AppCompatActivity(), AndBibleActivity {
             wasPaused = savedInstanceState.getBoolean("wasPaused", false)
             returningFromCalculator = savedInstanceState.getBoolean("returningFromCalculator", false)
         }
+        if (intent.getBooleanExtra(EXTRA_FROM_NOTIFICATION, false) && CommonUtils.showCalculator) {
+            wasPaused = true
+            returningFromCalculator = false
+            // Consume the frozen PendingIntent marker so a later configuration recreation stays unlocked.
+            intent.removeExtra(EXTRA_FROM_NOTIFICATION)
+        }
         fixNightMode()
+    }
+
+    /**
+     * The window state an initialised app applies: FLAG_SECURE while the calculator disguise is on (Recents
+     * must not show content) and the keep-screen-on preference. Extracted in slice 8 (plan Correction 6) so a
+     * host that STARTED uninitialised -- `NavHostComposeActivity` on WELCOME or BACKUP -- can apply it when
+     * it initialises later (D1: entering InstallZip; E2: Welcome's gate (b)).
+     */
+    protected fun applyInitialisedWindowState() {
+        if(CommonUtils.showCalculator) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        }
+        refreshScreenKeepOn()
     }
 
     private fun setupUi() {
@@ -183,8 +264,6 @@ abstract class ActivityBase : AppCompatActivity(), AndBibleActivity {
         AppCompatDelegate.setDefaultNightMode(newNightMode)
     }
 
-    protected fun buildActivityComponent() = CommonUtils.buildActivityComponent()
-
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putBoolean("doNotMarkPaused", doNotMarkPaused)
         outState.putBoolean("wasPaused", wasPaused)
@@ -214,21 +293,37 @@ abstract class ActivityBase : AppCompatActivity(), AndBibleActivity {
      * Override locale.  If user has selected a different ui language to the devices default language
      */
     override fun attachBaseContext(newBase: Context) {
-        super.attachBaseContext(LocaleHelper.onAttach(newBase))
+        super.attachBaseContext(LocaleHelper.localized(newBase))
     }
 
-    /**	This will be called automatically for you on 2.0 or later
+    /**
+     * Step one entry back in the reading history, if there is one.
+     *
+     * Called by the history-route destinations' back handlers and the chooser cancel arms: reading-host
+     * re-typing T8b moved `CurrentGeneralBookPage`'s three key-chooser arms onto [awaitIntent], and its
+     * `STD_REQUEST_CODE` + `RESULT_CANCELED` guard goes back when a cancelled chooser has left the page with
+     * no key at all.
+     *
+     * `open` since slice 8 B1: `NavHostComposeActivity` replays the reading history directly while
+     * its graph is on `reading`, because its host-global `isIntegrateWithHistoryManager` is off there
+     * and [HistoryTraversal.goBack] would refuse (classic `MainBibleActivity` had it on).
      */
-    override fun onBackPressed() {
-        if (::historyTraversal.isInitialized && historyTraversal.goBack()) {
-            return
-        }
-        super.onBackPressed()
+    open fun goBackInHistory(): Boolean =
+        ::historyTraversal.isInitialized && historyTraversal.goBack()
+
+    /**
+     * Leave the screen the user is looking at (slice 8 spec §5.1 item 2). For a classic one-screen
+     * Activity that is finishing it; `NavHostComposeActivity` overrides it to pop its back stack, because
+     * there the "screen" is a destination and finishing would take every other destination -- the
+     * reading view included -- with it. `HistoryManager.goBack()` is the caller.
+     */
+    open fun leaveCurrentScreen() {
+        finish()
     }
 
     /**
      * Whether this activity should let the base class handle volume-key page scrolling.
-     * Screens that own the volume keys themselves (e.g. MainBibleActivity) override to false.
+     * Screens that own the volume keys themselves (e.g. the reading destination) override to false.
      */
     protected open val enableGenericVolumeScroll: Boolean get() = true
 
@@ -258,17 +353,8 @@ abstract class ActivityBase : AppCompatActivity(), AndBibleActivity {
      */
     override fun onKeyLongPress(keyCode: Int, event: KeyEvent): Boolean {
         // ignore long press on search because it causes errors
-        if (keyCode == KeyEvent.KEYCODE_SEARCH) {
-            // ignore
-            return true
-        }
-
-        //TODO make Long press back - currently the History screen does not show the correct screen after item selection if not called from main window
-        return if (keyCode == KeyEvent.KEYCODE_BACK) {
-            // ignore
-            true
-        } else super.onKeyLongPress(keyCode, event)
-
+        if (keyCode == KeyEvent.KEYCODE_SEARCH) return true
+        return super.onKeyLongPress(keyCode, event)
     }
 
     override var isIntegrateWithHistoryManager: Boolean
@@ -280,31 +366,6 @@ abstract class ActivityBase : AppCompatActivity(), AndBibleActivity {
     /** allow activity to enhance intent to correctly restore state  */
     override val intentForHistoryList: Intent get() = intent
 
-    fun showErrorMsg(msgResId: Int) {
-        Dialogs.showErrorMsg(msgResId)
-    }
-
-    protected fun returnErrorToPreviousScreen() {
-        // just pass control back to the previous screen
-        val resultIntent = Intent(this, this.javaClass)
-        setResult(Activity.RESULT_CANCELED, resultIntent)
-        finish()
-    }
-
-    protected fun returnToPreviousScreen() {
-        // just pass control back to the previous screen
-        val resultIntent = Intent(this, this.javaClass)
-        setResult(Activity.RESULT_OK, resultIntent)
-        finish()
-    }
-
-    protected fun returnToTop() {
-        // just pass control back to the previous screen
-        val resultIntent = Intent(this, this.javaClass)
-        setResult(RESULT_RETURN_TO_TOP, resultIntent)
-        finish()
-    }
-
     override fun onResume() {
         CurrentActivityHolder.activate(this)
         super.onResume()
@@ -312,14 +373,14 @@ abstract class ActivityBase : AppCompatActivity(), AndBibleActivity {
         val fromStartupActivity = comingFromStartupActivity
         comingFromStartupActivity = false
         if (
-            this !is CalculatorActivity
+            this !is CalculatorComposeActivity
             && !fromStartupActivity
             && this !is StartupActivity
             && CommonUtils.showCalculator
             && wasPaused
             && !returningFromCalculator
         ) {
-            val handlerIntent = Intent(this@ActivityBase, CalculatorActivity::class.java)
+            val handlerIntent = ScreenLauncher.intentFor(this@ActivityBase, Screen.Calculator)
             startActivityForResult(handlerIntent, CALCULATOR_REQUEST)
             returningFromCalculator = true
         } else {
@@ -333,19 +394,16 @@ abstract class ActivityBase : AppCompatActivity(), AndBibleActivity {
         }
     }
 
-    override fun startActivity(intent: Intent?, options: Bundle?) {
-        doNotMarkPaused = true
-        super.startActivity(intent, options)
-    }
-
     override fun startActivityForResult(intent: Intent, requestCode: Int, options: Bundle?) {
-        doNotMarkPaused = true
+        // A result from another app cannot tell us whether the user visited Home while away.
+        // Only transitions within our package may bypass the calculator on return.
+        doNotMarkPaused = intent.resolveActivity(packageManager)?.packageName == packageName
         super.startActivityForResult(intent, requestCode, options)
     }
 
     override fun onPause() {
         super.onPause()
-        if(!doNotMarkPaused) {
+        if(!doNotMarkPaused && !isChangingConfigurations) {
             wasPaused = true
         }
         doNotMarkPaused = false
@@ -380,6 +438,11 @@ abstract class ActivityBase : AppCompatActivity(), AndBibleActivity {
         isScreenOn = true
     }
 
+    override fun finish() {
+        super.finish()
+        CurrentActivityHolder.activityFinishing(this)
+    }
+
     override fun onDestroy() {
         super.onDestroy()
         Log.i(TAG, "onDestroy")
@@ -398,9 +461,16 @@ abstract class ActivityBase : AppCompatActivity(), AndBibleActivity {
         Log.i(TAG, "onStart")
     }
 
-    override fun onNewIntent(intent: Intent?) {
+    override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        Log.i(TAG, "onNewIntent $this ${intent?.action}")
+        Log.i(TAG, "onNewIntent $this ${intent.action}")
+        if (intent.getBooleanExtra(EXTRA_FROM_NOTIFICATION, false) && CommonUtils.showCalculator) {
+            // An old notification (posted while the calculator was off) reached a live host. wasPaused can be
+            // false after leaving via a host-started activity, so force the resume guard to ask the PIN.
+            wasPaused = true
+            returningFromCalculator = false
+            intent.removeExtra(EXTRA_FROM_NOTIFICATION)
+        }
     }
 
     override fun onStop() {
@@ -413,7 +483,8 @@ abstract class ActivityBase : AppCompatActivity(), AndBibleActivity {
      * Each activity instance needs its own HistoryTraversal object
      * @param historyTraversalFactory
      */
-    @Inject
+    private val historyTraversalFactory: HistoryTraversalFactory by inject()
+
     fun setNewHistoryTraversal(historyTraversalFactory: HistoryTraversalFactory) {
         // Ensure we don't end up overwriting the initialised class
         if (!::historyTraversal.isInitialized) {
@@ -440,16 +511,21 @@ abstract class ActivityBase : AppCompatActivity(), AndBibleActivity {
         }
     }
 
-    suspend fun awaitIntent(intent: Intent) : ActivityResult
-    {
+    /**
+     * Fix batch 1 §2.3 (F99): always on Main. Callers await from any dispatcher (BibleView's
+     * assignLabels ran on IO), but everything below is main-thread state: `resultByCode` and
+     * `currentCode` are plain fields, and since F53 (`aca478714`) a self-launch here is a
+     * `NavController.navigate`, which asserts the main thread.
+     */
+    suspend fun awaitIntent(intent: Intent): ActivityResult = withContext(Dispatchers.Main.immediate) {
         val activityResult = CompletableDeferred<ActivityResult>()
         val resultCode = currentCode++
         resultByCode[resultCode] = activityResult
         startActivityForResult(intent, resultCode + ASYNC_REQUEST_CODE_START)
-        return activityResult.await()
+        activityResult.await()
     }
 
-    val preferences get() = CommonUtils.settings
+    protected val preferences get() = CommonUtils.settings
 
     private var deferredActivityResult = CompletableDeferred<ActivityResult>()
     private val deferredActivityResultMutex = Mutex()
@@ -468,7 +544,7 @@ abstract class ActivityBase : AppCompatActivity(), AndBibleActivity {
     }
 
 
-    private fun refreshScreenKeepOn() {
+    protected fun refreshScreenKeepOn() {
         val keepOn = preferences.getBoolean(SCREEN_KEEP_ON_PREF, false)
         if (keepOn) {
             window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -477,8 +553,16 @@ abstract class ActivityBase : AppCompatActivity(), AndBibleActivity {
         }
     }
 
+    /**
+     * Swap this Activity's content view (and its owner-stream subscriptions) out while ANOTHER Activity is on top,
+     * and back when it returns; [CurrentActivityHolder.activate]/[CurrentActivityHolder.deactivate] are the only
+     * callers. `MainBibleActivity` was the only override and was deleted in slice 8; the hooks are kept because a
+     * second live `NavHostComposeActivity` is still reachable through `StartupActivity`'s `ACTION_VIEW` handoff --
+     * see `CurrentActivityHolder.activate`. Pinned by `ReadingDestinationInGraphTest.freezeAndUnFreezeStayWhileASecondHostIsReachable`.
+     */
     open fun freeze() {}
 
+    /** @see freeze */
     open fun unFreeze() {}
 
     val TAG get() = "Base-${this::class.java.simpleName}"
@@ -490,9 +574,45 @@ abstract class ActivityBase : AppCompatActivity(), AndBibleActivity {
         const val STD_REQUEST_CODE = 1
         const val CALCULATOR_REQUEST = 6000
         const val ASYNC_REQUEST_CODE_START = 1900
-
-        // Special result that requests all activities to exit until the main/top Activity is reached
-        const val RESULT_RETURN_TO_TOP = 900
-
     }
 }
+
+/**
+ * The pixel size of a dimension attribute on this Activity's theme, or `0` when the theme does not
+ * define it.
+ *
+ * Reading-host re-typing R6d fix round 1 (review Important). `MainBibleActivity.resolveVariables`
+ * spelled this out three times inline, and R6d then spelled a fourth copy into
+ * `NavHostComposeActivity` so its inset ledger could answer `transportBarHeight`/
+ * `windowButtonHeight`. Both hosts are live at once until slice 7 Task 13, so a copy in each is
+ * the divergence `ReadingChromePortDriftTest` was built for -- and this one is pure Android with
+ * no host state in it, so the honest fix is one implementation rather than a guard over four.
+ *
+ * `0` on an unresolved attribute is exactly what classic's `if (theme.resolveAttribute(...))`
+ * left behind: its three fields are initialised to `0` and `resolveVariables()` runs once, from
+ * `onCreate`.
+ */
+fun android.app.Activity.themePixelSize(@AttrRes attr: Int): Int {
+    val tv = TypedValue()
+    return if (theme.resolveAttribute(attr, tv, true)) {
+        TypedValue.complexToDimensionPixelSize(tv.data, resources.displayMetrics)
+    } else 0
+}
+
+/**
+ * The [StartupActivity] start that hands damaged user data (#4112) to the startup's recovery question: a fresh task,
+ * carrying [launching]'s action, data, type, extras, clip data and URI grants, so a VIEW link, a share or a search that
+ * opened the screen is not lost (StartupActivity hands it on after the recovery, see `bootHandoffIntent`).
+ */
+internal fun damagedDataRecoveryIntent(context: android.content.Context, launching: Intent?): Intent =
+    Intent(context, StartupActivity::class.java).apply {
+        if (launching != null) {
+            action = launching.action
+            setDataAndType(launching.data, launching.type)
+            launching.extras?.let { putExtras(it) }
+            clipData = launching.clipData
+            addFlags(launching.flags and (Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION))
+        }
+        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+    }
+

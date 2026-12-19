@@ -1,5 +1,37 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <resources>
+  <string name="desktop_webview2_startup_error">AndBible ei saanud WebView2 käivitada, mida on vaja piiblitekstide kuvamiseks. Paigalda või paranda Microsoft Edge WebView2 Evergreen Runtime siit:\n%1$s\n\nÜksikasjad on logifailis:\n%2$s</string>
+  <string name="desktop_webview2_graphics_error">AndBible vajab piiblitekstide kuvamiseks WebView2-ga Direct3D graafikat. Praegune graafikarenderdaja on %1$s. Kontrolli graafikadraiverit ja Direct3D tuge.\n\nÜksikasjad on logifailis:\n%2$s</string>
+  <string name="desktop_webview2_no_direct3d_adapter">AndBible vajab Piibli teksti kuvamiseks WebView2 abil Direct3D 12 graafikat, kuid ükski selle arvuti graafikaadapter ei sobi selleks: %1$s. Uuem graafikadraiver võib aidata.\n\nTäpsem teave on logifailis:\n%2$s</string>
+  <string name="desktop_ui_scale_title">Kasutajaliidese mõõtkava</string>
+  <string name="desktop_ui_scale_percent">%d%%</string>
+  <string name="desktop_ui_scale_current_value">Praegune väärtus: %s</string>
+  <string name="desktop_ui_scale_effective">%1$d%% (see seanss: %2$d%%)</string>
+  <string name="desktop_ui_scale_overridden">%d%% (selles seansis kirjutatud üle)</string>
+  <string name="desktop_ui_scale_overridden_effective">%1$d%% (selles seansis kirjutatud üle: %2$d%%)</string>
+  <string name="desktop_ui_scale_summary">Kohanda kasutajaliidese automaatset mõõtkava. Vajalik on taaskäivitus. Piibli teksti suurust seadistatakse eraldi.</string>
+  <string name="desktop_update_setting_title">Otsi uuendusi</string>
+  <string name="desktop_update_interval_daily">Iga päev</string>
+  <string name="desktop_update_interval_weekly">Iga nädal</string>
+  <string name="desktop_update_interval_monthly">Iga kuu</string>
+  <string name="desktop_update_interval_never">Mitte kunagi</string>
+  <string name="desktop_update_setting_summary">Aadressilt github.com</string>
+  <string name="desktop_beta_update_setting_title">Paku avalikke beetauuendusi</string>
+  <string name="desktop_beta_update_setting_summary">Paku ka avalikke beetaversioone. Kui see on väljas, saab beetainstall ainult tootmisversioone.</string>
+  <string name="desktop_update_consent_title">Kas otsida uuendusi?</string>
+  <string name="desktop_update_consent_message">AndBible saab kord nädalas kontrollida aadressilt github.com, kas uuem versioon on saadaval. GitHub näeb sinu IP-aadressi; midagi muud ei saadeta. Seda saad hiljem seadetes muuta.</string>
+  <string name="desktop_update_consent_yes">Otsi uuendusi</string>
+  <string name="desktop_update_consent_no">Ära otsi</string>
+  <string name="desktop_update_available_title">Saadaval on uus versioon</string>
+  <string name="desktop_update_available_message">Saadaval on AndBible %1$s. Sul on %2$s.</string>
+  <string name="desktop_update_download">Lae alla</string>
+  <string name="desktop_update_whats_new">Mis on uut</string>
+  <string name="desktop_update_snooze_day">Tuleta meelde homme</string>
+  <string name="desktop_update_snooze_week">Tuleta meelde nädala pärast</string>
+  <string name="desktop_update_snooze_month">Tuleta meelde kuu aja pärast</string>
+  <string name="desktop_update_skip">Jäta see versioon vahele</string>
+  <string name="desktop_update_dont_notify">Ära teavita mind uuendustest</string>
+  <string name="desktop_update_reenable">Uuenduste kontrolli saad uuesti sisse lülitada valikust Seaded → Otsi uuendusi.</string>
   <string name="app_name_andbible">AndBible</string>
   <string name="app_name_short">Piibliuurimine</string>
   <string name="app_name_medium">Piibliuurimine (AndBible)</string>
@@ -32,6 +64,17 @@
   <string name="other">Muu</string>
   <string name="contact">Kontakt</string>
   <string name="help_and_tips">Abiinfo ja vihjed</string>
+  <string name="help_tab_tips">Näpunäited</string>
+  <string name="help_tab_user_guide">Kasutusjuhend</string>
+  <string name="help_user_guide_intro">Täielik kasutusjuhend on saidil andbible.org. Lehed avanevad sinu brauseris.</string>
+  <string name="help_user_guide_home">Kasutusjuhendi avaleht</string>
+  <string name="help_read_in_user_guide">Loe kasutusjuhendist</string>
+  <string name="help_in_user_guide">Abi kasutusjuhendis</string>
+  <string name="help_matching_section">Vastav jaotis</string>
+  <string name="help_read_page">Loe kasutusjuhendist: %1$s</string>
+  <string name="help_tutorial_videos">Õppevideod</string>
+  <string name="help_watch_in_order">Vaata õppevideoid järjekorras</string>
+  <string name="help_play_video">Esita video: %1$s</string>
   <string name="administration">Haldamine</string>
   <string name="rate_application">Hinda ja arvusta</string>
   <string name="chooce_document">Vali dokument</string>
@@ -49,15 +92,20 @@
   <string name="indexing_wait_msg">Kui indekseerimine lõpetatakse, siis viiakse sind tagasi avaekraanile.</string>
   <string name="index_create">Loo</string>
   <string name="rebuild_index">Loo indeks uuesti</string>
-  <string name="search_in">Otsi %s seest</string>
   <string name="do_in_background">Jätka taustal</string>
   <string name="rebuild_index_button">Loo uuesti</string>
   <string name="creating_index_for"> %s registri loomine …</string>
+  <!--Progress texts of JSword jobs (installing and downloading documents)-->
+  <string name="installing_book">Raamatu paigaldamine: %s</string>
+  <string name="downloading_job">Allalaadimine: %s</string>
+  <string name="downloading_files">Failide allalaadimine</string>
+  <string name="install_initializing">Lähtestamine</string>
+  <string name="install_copying_config">Seadistusfaili kopeerimine</string>
+  <string name="progress_done">Valmis</string>
   <!--X results in module Y-->
   <string name="search_with_results2"> %2$s sisaldab %1$s tulemust</string>
   <!--Tasks-->
   <string name="progress_status">Edenemine</string>
-  <string name="task_kill_warning">Need kaua töötavad toimingud võivad katkeda, kui sa lülitud enne nende lõpetamist mõnele teisele rakendusele.</string>
   <string name="no_tasks_running">Ühtegi ülesannet pole momendil täitmisel.</string>
   <!--Search-->
   <string name="search_words_group_prompt">Leia salmid</string>
@@ -68,6 +116,8 @@
   <string name="search_result_count">Leiti %d tulemust</string>
   <string name="search_showing_first">Liiga palju tulemusi. Näidatakse esimest %d tulemust</string>
   <string name="search_bible_section_group_prompt">Kust otsida</string>
+  <string name="search_type_prompt">Otsingu tüüp</string>
+  <string name="search_show_results">Näita otsingutulemusi</string>
   <string name="search_all_bible">Tervest Piiblist</string>
   <string name="search_new_testament">Uus Testament</string>
   <string name="search_old_testament">Vana Testament</string>
@@ -80,8 +130,45 @@
   <string name="search_what">Otsi \"%s\"</string>
   <!--Multi-translation search-->
   <string name="search_translations">Tõlked</string>
+  <string name="recent_searches">Hiljutised otsingud</string>
+  <!--F6: the reading toolbar's search mode. NB search_options, not search_settings: the latter
+         already exists (line ~819) as the Settings screen's "search within settings" hint, a
+         different meaning that happens to share the English wording.-->
+  <string name="search_close">Sulge otsing</string>
+  <string name="search_options">Otsinguseaded</string>
+  <string name="search_submit">Otsi</string>
+  <string name="search_clear">Tühjenda otsingutekst</string>
+  <string name="search_engine_changed_reindex">Otsingumootorit on uuendatud. Otsinguindeks tuleb uuesti luua; see võib võtta aega.</string>
+  <string name="search_unsupported_syntax">See otsing kasutab süntaksit, mida ei toetata: %s</string>
+  <string name="search_regex">Regulaaravaldis (katseline)</string>
+  <string name="search_regex_summary">Regulaaravaldis</string>
+  <string name="search_results_truncated">Otsing kestis liiga kaua ja peatati. Tulemused on puudulikud; proovi lihtsamat avaldist.</string>
+  <string name="search_invalid_regex">Vigane regulaaravaldis: %1$s</string>
+  <string name="search_regex_too_many_wildcards">Selles regulaaravaldises on liiga palju piiramata metamärke (nt .* või \\w+). Kasuta neid vähem või piira neid, näiteks .{0,40}.</string>
+  <string name="search_regex_nested_repetition">See regulaaravaldis kordab rühma, mis ise sisaldab kordust, näiteks (a+)+. Selle võrdlemine võib kesta praktiliselt lõputult. Kirjuta see ümber ilma pesastatud kordusteta.</string>
+  <string name="search_regex_busy">Eelmine regulaaravaldise otsing töötab taustal veel. Proovi hetke pärast uuesti; kui see ei lõpe, taaskäivita rakendus.</string>
+  <!--F6: shown while indexing runs inside the reading view's search sheet. Distinct from
+         indexing_wait_msg, which says the user will be taken to the search screen — true of the
+         classic Activity chain, false here, where the search runs in place.-->
+  <string name="search_indexing_then_search">Kui indekseerimine on lõppenud, käivitub otsing automaatselt.</string>
+  <!--F6 Task 10: shown as a snackbar when the reading view's search finds the active document
+         unsearchable at all — a dictionary or SWORD general book. Replaces two prior silent
+         no-ops (a zero-result search, and an unindexed EPUB that did nothing).-->
+  <string name="search_not_available_for_document">Dokumendist %1$s ei saa otsida</string>
+  <!--Same message when the document has no name to show — reachable when the reading view has no
+         current document at all (e.g. an error page), which is itself one of the unsearchable cases.-->
+  <string name="search_not_available">Sellest dokumendist ei saa otsida</string>
+  <string name="search_indexing_notification_title">Otsinguindeksi loomine</string>
   <string name="choose_translations">Vali tõlked…</string>
-  <string name="multi_search_results">%1$d salmi %2$d tõlkes</string>
+  <string name="multi_search_count_summary">%1$s, %2$s</string>
+  <plurals name="multi_search_verse_count">
+    <item quantity="one">%1$d salm</item>
+    <item quantity="other">%1$d salmi</item>
+  </plurals>
+  <plurals name="multi_search_translation_count">
+    <item quantity="one">%1$d tõlge</item>
+    <item quantity="other">%1$d tõlget</item>
+  </plurals>
   <string name="search_index_not_created">indeks puudub</string>
   <!--Preferences-->
   <string name="prefs_show_verseno_title">Peatüki ja salmi numbrid</string>
@@ -89,15 +176,25 @@
   <string name="prefs_e_ink_mode_title">Mustvalge režiim</string>
   <string name="prefs_eink_mode_summary">Kasuta mustvalget režiimi, mis teeb selle sobivamaks e-lugeritele.</string>
   <string name="prefs_display_color_mode_title">Värvirežiim</string>
-  <string name="prefs_display_color_mode_summary">Vali, kuidas värve kuvatakse. Värviline e-tint hoiab must-valge põhja, kuid näitab järjehoidjate värve, aktiivse akna indikaatorit ja abijooni värvilisena — värvilise e-tindiga ekraanide jaoks.</string>
+  <string name="prefs_display_color_mode_summary">Vali, kuidas värve kuvatakse. Monokroomne režiim kasutab ainult musta ja valget, e-tindi ekraanidele; esiletõstetud järjehoidjad kuvatakse paksus kirjas. Värviline e-tint näeb välja nagu Monokroomne, kuid säilitab järjehoidjate esiletõstu- ja allajoonimisvärvid — värvilistele e-tindi ekraanidele.</string>
+  <string name="prefs_use_system_colors_title">Kasuta süsteemivärve (Material You)</string>
+  <string name="prefs_use_system_colors_summary">Järgi taustapildi värve. Tööruumi värv ja e-tindi värvirežiimid on endiselt ülimuslikud.</string>
+  <string name="prefs_exact_workspace_color_title">Kasuta töölaua täpset värvi</string>
+  <string name="prefs_exact_workspace_color_summary">Lugemise tööriistariba ja aktiivse akna nupud näitavad sinu töölaua värvi täpselt nii, nagu valisid, mitte sellest tuletatud pehmemat tooni.</string>
   <string name="prefs_display_color_mode_normal">Tavaline</string>
   <string name="prefs_display_color_mode_bw">Must-valge</string>
+  <string name="prefs_display_color_mode_monochrome">Ühevärviline</string>
   <string name="prefs_display_color_mode_color_eink">Värviline e-tint</string>
   <string name="prefs_eink_settings_cat">E-tindi seaded</string>
   <string name="prefs_eink_display_title">E-tindi funktsioonid</string>
   <string name="prefs_eink_display_summary">Luba e-tindile omased funktsioonid (lehekülje kerimise nupud, kerimise abijooned)</string>
   <string name="prefs_disable_animations_title">Keela animatsioonid</string>
   <string name="prefs_disable_animations_summary">Keela erinevad animatsioonid, näiteks sujuv kerimine.</string>
+  <string name="prefs_show_activity_in_menu_title">Näita taustategevust menüüs</string>
+  <string name="prefs_show_activity_in_menu_summary">Allalaadimiste, sünkroonimise ja indekseerimise edenemine ning tõrked ⋮ menüüs</string>
+  <string name="prefs_system_notifications_title">Süsteemi teavitused</string>
+  <string name="prefs_system_notifications_denied">Välja lülitatud iOS-i seadetes</string>
+  <string name="prefs_system_notifications_summary">Teavita ebaõnnestunud taustatööst, pikkadest allalaadimistest, mis lõpevad siis, kui AndBible on taustal, ning nende edenemisest</string>
   <string name="prefs_disable_click_to_edit_title">Keela uurimismärkmiku klõpsuga muutmine</string>
   <string name="prefs_disable_click_to_edit_summary">Märkmiku muutmiseks uurimismärkmikus on vaja kasutada muutmisnuppu.</string>
   <string name="prefs_notes_content_type_title">Uute järjehoidja märkmete vorming</string>
@@ -138,6 +235,13 @@
   <string name="prefs_auto_track_reading_summary">Märgi peatükid automaatselt loetuks, kui kerid nende läbi</string>
   <string name="reading_progress_read_count_scale">Loetud\nArv</string>
   <string name="reading_progress_percent_read_scale">Protsent\nLoetud</string>
+  <string name="monochrome_activity_count">Tegevuste arv: %d</string>
+  <string name="monochrome_cell_count">%d x</string>
+  <string name="monochrome_cell_level">%d/4</string>
+  <string name="monochrome_percent">%s%%</string>
+  <string name="monochrome_count">Arv: %d</string>
+  <string name="monochrome_level">Tase: %d/4</string>
+  <string name="monochrome_buckets">Hall: puudub; piirjoonega: osaline; täidetud: täielik või kõrgeim tase. Täpsete väärtuste nägemiseks vali üksus.</string>
   <string name="reading_progress_percent_label">%d%%</string>
   <string name="reading_progress_history_title">Lugemise ajalugu</string>
   <string name="reading_progress_history_for">Lugemise edenemine: %1$s</string>
@@ -155,10 +259,19 @@
   <string name="prefs_night_mode_automatic">Automaatne</string>
   <string name="prefs_night_mode_system">Süsteem</string>
   <string name="options_menu_night_mode">Öörežiim</string>
+  <string name="options_menu_sync_now">Sünkrooni kohe</string>
+  <string name="exit_sync_title">Muudatuste sünkroonimine…</string>
+  <string name="exit_sync_body">Muudatuste saatmine teistesse seadmetesse. See võib võtta mõne sekundi.</string>
+  <string name="exit_sync_quit_now">Välju kohe</string>
+  <string name="exit_sync_closing">Sulgemine…</string>
+  <string name="sync_now_no_network">Võrguühendus puudub</string>
   <string name="prefs_navigate_to_verse_title">Salmi juurde liikumine</string>
   <string name="prefs_navigate_to_verse_summary">Tekstiosa valides vali salm (ja peatükk)</string>
   <string name="prefs_open_links_in_special_window_title">Linkide aken</string>
   <string name="prefs_open_links_in_special_window_summary">Ava lingid eriaknasse, ristviidete ja Strongi kiirema kuvamise jaoks</string>
+  <string name="prefs_trusted_link_domains_title">Usaldusväärsed linkide domeenid</string>
+  <string name="prefs_trusted_link_domains_summary">Nende domeenide lingid avatakse küsimata. Eemalda domeenilt märge, et sinult uuesti küsitaks.</string>
+  <string name="prefs_trusted_link_domains_empty">Veel pole ühtegi. Linki avades märgi \"Ära küsi uuesti\", et selle domeen siia lisada.</string>
   <string name="prefs_text_size_sample_text">Näidistekst</string>
   <string name="prefs_screen_keep_on_title">Hoia ekraan sees</string>
   <string name="prefs_screen_keep_on_summary">Väldi ekraani kinni minemist selle rakenduse kasutamise ajal</string>
@@ -196,6 +309,16 @@
   <string name="workspace_text_options_link_summary">Muuda selle tööala teksti näitamise seadeid</string>
   <string name="global_text_options_link">Globaalsed teksti valikud</string>
   <string name="global_text_options_link_summary">Muuda kõikide tööalade vaikimisi teksti näitamise seadeid</string>
+  <string name="text_options_inherited_workspace">Tööala</string>
+  <!--Text options of a workspace: the current window keeps its own value of this setting, so a change here does not show in it-->
+  <string name="text_options_window_override_chip">Oma väärtus selles aknas</string>
+  <!--Confirm dialog lead (opened by tapping the "own value in this window" chip); %s is the setting's name-->
+  <string name="text_options_window_override_confirm">Kasuta selles aknas tööala väärtust „%s”?</string>
+  <string name="text_options_window_override_confirm_detail">Akna oma väärtus eemaldatakse.</string>
+  <string name="text_options_window_override_note">Praegusel aknal on selle jaoks oma säte, seega siin tehtud muudatused selles ei kajastu.</string>
+  <!--Button: drop the current window's own value so it follows the workspace setting-->
+  <string name="text_options_use_in_window">Kasuta ka selles aknas</string>
+  <string name="text_options_inherited_global">Üldine</string>
   <string name="prefs_font_and_colors_title">Font ja värvid</string>
   <string name="prefs_text_layout_title">Teksti paigutus</string>
   <string name="prefs_strongs_and_morphology_title">Strongi numbrid ja morfoloogia</string>
@@ -217,12 +340,13 @@
   <string name="line_spacing_title">Reavahed</string>
   <string name="line_spacing_summary">Määra ridade vahe</string>
   <string name="select_none">Ära vali midagi</string>
-  <string name="reset_are_you_sure">Kas oled kindel, et soovid taastada vaikimisi väärtused?</string>
   <string name="window_pinning_menutitle">Akna kinnitamine</string>
   <string name="hide_window_buttons_title">Peida akna nupud</string>
   <string name="hide_window_buttons_summary">Piiblvaadete paremal küljel kuvatavad akna nupud on peidetud. Alumine akna navigeerimisriba on endiselt nähtav ja akna hüpikmenüü avamiseks võid neile pikalt vajutada.</string>
   <string name="hide_bible_reference_overlay_title">Peida piibli viite ülekate</string>
   <string name="hide_bible_reference_overlay_summary">Ära näita poolläbipaistvat piibli viite ülekattet, kui rakendus on täisekraanil</string>
+  <string name="text_under_window_buttons_title">Näita teksti akna nuppude all</string>
+  <string name="text_under_window_buttons_summary">Piibli tekst ulatub ekraani põhjani, akna nuppude riba alla. Kui see on välja lülitatud, jäetakse riba all olevates alumistes akendes, mida see katab, vaba riba.</string>
   <string name="full_screen_hide_buttons_pref_title">Peida täisekraani akna nupud</string>
   <string name="full_screen_hide_buttons_pref_summary">Lülitudes täisekraanile, peida automaatselt ekraani allosas olev akna ikooni riba.</string>
   <string name="prefs_hide_status_bar_title">Peida olekurida</string>
@@ -240,6 +364,8 @@
   <string name="word_not_found_in_dictionaries">Sõna ei leitud ühestki sõnaraamatust</string>
   <string name="prefs_top_margin_title_mm">Ülemine veeris (%d mm)</string>
   <string name="font_size_title">Teksti suurus</string>
+  <string name="font_preview_verse_number">16</string>
+  <string name="font_preview_verse">Sest nõnda on Jumal maailma armastanud, et ta andis oma ainusündinud Poja, et iga, kes temasse usub, ei hukkuks, vaid et temal oleks igavene elu.</string>
   <string name="font_size_title_pt">Teksti suurus (%d punkti)</string>
   <string name="prefs_font_text_size_summary">Määra teksti suurus</string>
   <string name="pref_font_family_label_name">Tekstifondi perekond (%s)</string>
@@ -252,9 +378,12 @@
   <string name="create_bookmark_with_a_note">Uus järjehoidja märkmega</string>
   <!--Colors preferences-->
   <string name="prefs_text_colors_menutitle">Värvi seaded</string>
-  <string name="window_color_settings_title">Akna värvi seaded</string>
-  <string name="workspace_color_settings_title">Tööala värviseadete vaikeväärtused</string>
+  <string name="global_color_settings_title">Värviseaded (üldine)</string>
+  <string name="window_color_settings_title">Värviseaded (aken)</string>
+  <string name="workspace_color_settings_title">Värviseaded (tööala)</string>
   <string name="color_workspace">Tööala värv</string>
+  <!--Screen-reader state of the workspace colour swatch when the workspace has no colour of its own and follows the theme-->
+  <string name="color_workspace_default">Vaikimisi</string>
   <string name="color_text">Tekstivärv</string>
   <string name="color_background">Taustavärv</string>
   <string name="colors_day_mode_title">Päevarežiim</string>
@@ -272,6 +401,9 @@
   <string name="copy_settings_to_workspace">Tööala</string>
   <string name="copy_settings_to_window">Aken %1$d (%2$s: %3$s)</string>
   <string name="copy_settings_to_global">Globaalsed vaikeväärtused</string>
+  <string name="copy_settings_to_workspaces">Teistele tööaladele…</string>
+  <string name="copy_settings_to_global_defaults">Üldistesse vaikeseadetesse…</string>
+  <string name="menu_back">Tagasi</string>
   <string name="change_to_normal">Muuda  tavaaknaks</string>
   <string name="window_pin_mode">Kinnita</string>
   <!--Notes screen-->
@@ -285,7 +417,6 @@
   <string name="download_source_last_updated">Dokumentide nimekirja uuendati viimati: %s.</string>
   <string name="download_refreshing_book_list">Värskendan saadaval dokumentide nimekirja...</string>
   <string name="download_source_message1">Dokumente laetakse alla järgmistelt aadressidelt:</string>
-  <string name="download_document_confirm_prefix">Lae alla </string>
   <string name="error_downloading">Allalaadimine ebaõnnestus. Palun kontrolli internetiühendust.</string>
   <string name="error_downloading_status">Server, mis majutab %1$s, tagastas vea: %2$s (%3$d).</string>
   <string name="storage_space_warning">Pole piisavalt ruumi.</string>
@@ -295,19 +426,25 @@
   <string name="chooce_language_hint">Keel</string>
   <string name="one_more_back_press">Vajuta veel tagasi et rakendus sulgeda</string>
   <string name="document_filter_results">%d dokumenti</string>
-  <string name="download_question_title">Kas soovid jätkata dokumentide allalaadimisega?</string>
-  <string name="download_question_message">Kui sa elad riigis, kus kiusatakse kristlasi taga,
-peaksid olema ettevaatlik internetist kristliku materjali alla laadides.
-Selle asemel võiksid hankida ohutumalt zip mooduleid installides neid läbi
-\"Lae dokumente failidest\". Oled kindel, et soovid jätkata allalaadimisega?
-Kõik allalaadimised moodulite serveritest on krüpteeritud (HTTPS).</string>
-  <string name="do_not_ask_again">Jah, ära enam küsi</string>
+  <string name="document_not_in_any_repository">%1$s ei ole üheski hoidlas. Seda tuleb ehk käsitsi paigaldada või proovi dokumentide sünkroonimist.</string>
+  <string name="activity_show_all">Näita kõiki (%1$d)</string>
+  <string name="activity_failed_badge">%1$d ebaõnnestus</string>
+  <string name="activity_attention_badge">%1$d vajab tähelepanu</string>
+  <string name="activity_combined_badge">%1$d ebaõnnestus, %2$d vajab tähelepanu</string>
+  <string name="activity_running_description">Taustatöö käib</string>
+  <string name="activity_running">Käimas</string>
+  <string name="activity_recent">Hiljutised</string>
+  <string name="activity_clear_finished">Tühjenda lõpetatud</string>
+  <string name="activity_title">Taustategevus</string>
+  <string name="activity_empty">Midagi ei ole käimas</string>
+  <string name="activity_failed_toast">%1$s — vaata menüüd</string>
   <string name="recommended_document">Soovitatud!</string>
   <string name="about_version_history">Versiooni ajalugu: %s</string>
   <string name="download_errors">Allalaadimise vead</string>
   <string name="failed_repositories_message">Järgmiste serveritega ei saanud ühendust: \n\n%s\n\n</string>
   <string name="failed_downloads_message">Järgnevaid faile ei õnnestunud alla laadida:\n\n%s\n\n</string>
   <string name="cant_delete_document">Seda dokumenti ei saa kustutada.</string>
+  <string name="bad_document_warning">Sellel dokumendil on teadaolevaid probleeme.</string>
   <!--Install zip file-->
   <string name="install_zip">Lae dokumente failidest</string>
   <string name="install_zip_module">Paigalda Piibli moodul</string>
@@ -317,10 +454,9 @@ Kõik allalaadimised moodulite serveritest on krüpteeritud (HTTPS).</string>
   <string name="checking_zip_file">Antud faili kontrollimine</string>
   <string name="invalid_module">Failis pole korrektset SWORD moodulit</string>
   <string name="install_zip_title">Palun oota, laadin mooduleid failist.</string>
-  <string name="overwrite_files">Järgmised failid on juba olemas: %s Kas asendame?</string>
   <string name="overwrite_files_title">Kirjutada failid üle?</string>
   <string name="could_not_overwrite_files">Järgnevaid faile ei õnnestunud üle kirjutada: %s. Sellele vaatamata oli installimine edukas.</string>
-  <string name="install_do_you_want">Kas soovid paigaldada moodulit (%s)?</string>
+  <string name="module_backup_restore">See fail on AndBible\'i dokumentide varukoopia. Kas soovid selle dokumendid taastada?</string>
   <!--Daily Reading Plan-->
   <string name="rdg_plan_title">Lugemiskava</string>
   <string name="reading_plans_plural">Lugemiskavad</string>
@@ -328,16 +464,8 @@ Kõik allalaadimised moodulite serveritest on krüpteeritud (HTTPS).</string>
   <string name="rdg_plan_day">Päev %s</string>
   <string name="rdg_plan_set_start_date">Määra alguskuupäev...</string>
   <string name="set_current_day">Tõsta järg käeolevale päevale...</string>
-  <string name="msg_set_current_day_reading_plan">Tänane kuupäev määratakse käesolevaks lugemiskava päevaks. Kõik eelnevad päevad märgitakse tehtuks.
-Kas jätkame?</string>
   <string name="done">Valmis</string>
-  <string name="reset_plan_question">Oled sa kindel, et soovid selle kava nullida?</string>
   <string name="import_reading_plan">Impordi lugemiskava...</string>
-  <string name="plan_duplicate_user_plan">
-SD-kaardi peale on kasutaja lugemisplaan,
-mis on kaustas jsword/readingplan sama nimega kui rakendusesisene plaan. Seda pole võimalik siin näidata.
-Palun nimeta fail millekski muuks ümber, jättes faili laienduseks .properties
-</string>
   <string name="plan_name_y1ntpspr">Uus testament, Psalmid ja Õpetussõnad ühe aastaga</string>
   <string name="plan_description_y1ntpspr">
 Veebiajalehe HEARTLIGHT, http://www.heartlight.org, juurdepääsuluba antud</string>
@@ -369,7 +497,8 @@ Wholesome Words\'i (http://www.wholesomewords.org) lahkusest juurdepääsuluba t
   <string name="delete_index">Kustuta otsinguindeks</string>
   <string name="about">Rakendusest</string>
   <string name="delete_doc">Kustutada %s?</string>
-  <string name="delete_search_index_doc">Kustutada %s indeks?</string>
+  <string name="download_again">Lae uuesti alla</string>
+  <string name="delete_docs_confirm">Kas kustutada need dokumendid?</string>
   <!--Verse context menu-->
   <string name="notes">Allmärkused ja viited</string>
   <string name="share_verse">Jaga...</string>
@@ -389,6 +518,7 @@ Wholesome Words\'i (http://www.wholesomewords.org) lahkusest juurdepääsuluba t
   <string name="assign_labels">Määra sildid</string>
   <string name="new_item">Uus</string>
   <string name="label_name_prompt">Nimi</string>
+  <string name="new_label_default_name">Silt %d</string>
   <string name="label_unlabelled">Sildistamata</string>
   <string name="add_bookmark1">Järjehoidja</string>
   <string name="add_bookmark3">Valitu</string>
@@ -402,15 +532,10 @@ Wholesome Words\'i (http://www.wholesomewords.org) lahkusest juurdepääsuluba t
   <string name="auto_assign_labels_title">Sildi seaded</string>
   <string name="auto_assign_labels">Automaatne määramine ja lemmik sildid</string>
   <string name="auto_assign_labels1">Määra automaatselt uutele järjehoidjatele</string>
-  <string name="auto_assign_labels_primary">Määra automaatselt peamise sildina</string>
+  <string name="auto_assign_labels_primary">Määra automaatselt peamiseks sildiks</string>
   <!--can be removed-->
-  <string name="marker_style">Näita ainult markerit valikujärjehoidjatele</string>
-  <string name="marker_style_whole_verse">Näita ainult markerit terve salmi järjehoidjatele</string>
-  <string name="hide_style">Peida valikujärjehoidjad</string>
-  <string name="hide_style_whole_verse">Peida kogu salmi järjehoidjad</string>
   <string name="bookmark_warning">Dokumendi järjehoidjad ja märkmed.</string>
   <string name="bookmark_warning2">Kui dokumendi struktuur on muutunud, võib selle dokumendi uuendamine põhjustada järjehoidjate/märkmete asukohtade nihkumise dokumendis või nende kadumise.</string>
-  <string name="bookmark_warning3">Kas soovid uuendada moodulit?</string>
   <string name="bookmark_warning4">Soovitatav on moodul varundada enne uuendamist.</string>
   <!--Sort orders used for Bookmarks and MyNotes-->
   <string name="sort_by_date">Kuupäeva järgi</string>
@@ -440,6 +565,8 @@ Wholesome Words\'i (http://www.wholesomewords.org) lahkusest juurdepääsuluba t
   <string name="rewind">Tagasi</string>
   <string name="forward">Edasi</string>
   <string name="tts_lang_not_available">Keel pole saadaval.</string>
+  <string name="tts_engine_not_available">Tekstilugemine ei tööta sellel seadmel. Kontrolli, et kõnemootor on paigaldatud ja süsteemi tekstilugemise seadetes lubatud.</string>
+  <string name="tts_audio_focus_denied">Lugemist ei saanud alustada, sest heli kasutab mõni muu rakendus.</string>
   <!--Speak - Bible-->
   <string name="speak_speed_title">Kõnelemise kiirus</string>
   <string name="speak_and_play_earcons_title">Kõnele ja teavita (nt. peatüki vahetumisest)</string>
@@ -449,6 +576,10 @@ Wholesome Words\'i (http://www.wholesomewords.org) lahkusest juurdepääsuluba t
   <string name="speak_bookmarks_menu_title">Kuula alates järjehoidjast</string>
   <string name="speak_advanced_settings">Lisaseaded</string>
   <string name="speak_sleep_timer_title">Unetaimer</string>
+  <string name="speak_sleep_timer_minutes">%d min</string>
+  <string name="speak_sleep_timer_custom">Kohandatud…</string>
+  <string name="speak_sleep_timer_off">Väljas</string>
+  <string name="speak_other_settings">Muu</string>
   <string name="speak_no_books_available">Pole ühtegi raamatut, millest lugeda</string>
   <string name="speak_general_error">Kõnelemist ei saanud selle raamatu jaoks käivitada</string>
   <string name="repeat_passage">Korda piiblikohta</string>
@@ -464,19 +595,68 @@ Wholesome Words\'i (http://www.wholesomewords.org) lahkusest juurdepääsuluba t
   <string name="conf_change_chapter">Peatüki muudatused</string>
   <string name="conf_change_title">Pealkirjad</string>
   <string name="conf_speak_footnotes">Allmärkused</string>
+  <string name="speak_links">Loe ette lingid ja Piibli viited</string>
   <string name="conf_speak_sleep_timer">Määra unetaimer</string>
   <string name="sleep_timer_title">Unetaimer minutites</string>
   <string name="sleep_timer_set">Määra unetaimer. Taimer on määratud %d minuti peale</string>
   <string name="sleep_timer_started">Unetaimer on käivitatud - %d minutit</string>
   <string name="sleep_timer_active_at">Unetaimer: %s minutit järgi.</string>
   <string name="speak_next">Järgmine</string>
+  <string name="speak_close_bar">Sulge kõneriba</string>
   <string name="speak_previous">Eelmine</string>
+  <string name="widget_play">Esita</string>
   <string name="widget_toggle_sleep_timer">Unetaimeri lülitamine</string>
-  <string name="widget_bookmark_helptext">Kõnelemise järjehoidjate otsetee nupud ilmuvad siia.</string>
+  <!--Home-screen widgets (#184)-->
+  <string name="widget_speak_name">Loe ette</string>
+  <string name="widget_speak_text_name">Loe ette tekstiga</string>
+  <string name="widget_listening_list_name">Kuulamisloend</string>
+  <string name="widget_verse_name">Salm</string>
+  <string name="widget_continue_from">Jätka kohast %1$s · %2$s</string>
+  <string name="widget_continue_listening">Jätka kuulamist</string>
+  <string name="widget_paused">Peatatud</string>
+  <string name="widget_percent">%d %%</string>
+  <string name="widget_status_line">%1$s · %2$d %% · %3$s</string>
+  <string name="widget_listening_list_empty_title">Ettelugemise järjehoidjaid pole veel</string>
+  <string name="widget_listening_list_empty_text">Siia ilmuvad järjehoidjad sildiga Ettelugemine. Lülita ettelugemise seadetes sisse automaatsed järjehoidjad või lisa silt mis tahes järjehoidjale.</string>
+  <string name="widget_open_app">Ava AndBible</string>
+  <string name="widget_open_app_to_load">Salmide laadimiseks ava AndBible</string>
+  <string name="widget_verse_unavailable_no_bible">Salmide nägemiseks installi Piibel</string>
+  <string name="widget_verse_unavailable_label_missing">Selle vidina silti enam pole. Puuduta salmide valimiseks.</string>
+  <string name="widget_verse_unavailable_label_empty">Sellel sildil pole veel Piibli järjehoidjaid. Puuduta teiste salmide valimiseks.</string>
+  <string name="widget_verse_unavailable_no_reading_plan">Ükski lugemiskava pole aktiivne. Puuduta teiste salmide valimiseks.</string>
+  <string name="widget_verse_source_random_whole_bible">Juhuslik salm</string>
+  <string name="widget_verse_source_random_new_testament">Juhuslik salm · Uus Testament</string>
+  <string name="widget_verse_source_random_psalms_proverbs">Juhuslik salm · Laulud ja Õpetussõnad</string>
+  <string name="widget_shuffle">Sega salmi</string>
+  <string name="widget_speak_verse">Loe salm ette</string>
+  <string name="widget_verse_config_title">Salmi vidin</string>
+  <string name="widget_verse_config_source_label">Salmid allikast</string>
+  <string name="widget_verse_config_source_label_option">Silt</string>
+  <string name="widget_verse_config_source_random">Juhuslik salm</string>
+  <string name="widget_verse_config_random_whole">Kogu Piibel</string>
+  <string name="widget_verse_config_random_nt">Uus Testament</string>
+  <string name="widget_verse_config_random_psalms_proverbs">Laulud ja Õpetussõnad</string>
+  <string name="widget_verse_config_source_plan">Tänane lugemiskava</string>
+  <string name="widget_verse_config_changes">Muutub</string>
+  <string name="widget_verse_config_daily">Iga päev</string>
+  <string name="widget_verse_config_every_few_hours">Iga mõne tunni järel</string>
+  <string name="widget_verse_config_on_shuffle">Ainult siis, kui puudutan segamist</string>
+  <string name="widget_verse_config_bible">Piibel</string>
+  <string name="widget_verse_config_bible_default">Vaikimisi (%s)</string>
+  <string name="widget_verse_config_show_buttons">Näita segamise ja ettelugemise nuppe</string>
+  <string name="widget_verse_config_show_source">Näita allikat ja kuupäeva</string>
+  <string name="widget_verse_config_add">Lisa vidin</string>
+  <string name="widget_verse_config_save">Salvesta</string>
+  <string name="widget_verse_source_reading_plan">Tänane lugemine</string>
   <string name="speak_status_stopped">peatatud</string>
   <string name="speak_autobookmarking_disabled">Automaatne järjehoidjate lidamine on keelatud!</string>
   <string name="system_speak_settings">Ava süsteemi TTS seaded</string>
   <string name="auto_assing_labels_help1">Siin saad kohandada, millised sildid määratakse automaatselt loodavatele järjehoidjatele.</string>
+  <!--Round 17b: WORKSPACE-only help intro, replacing the stale values-en/strings.xml copy of
+         auto_assing_labels_help1 that still described the "Selected labels" section this round
+         removed from WORKSPACE. New English string rather than editing the old one, so the ~54
+         existing translations of auto_assing_labels_help1 (still used by ASSIGN) stay intact.-->
+  <string name="auto_assign_labels_help_intro_workspace">Siin saad lisada, muuta ja eemaldada silte ning kohandada, millised neist määratakse automaatselt sinu loodud järjehoidjatele.\n\nHiljutised sildid: hiljuti kasutatud sildid.\nMuud sildid: kõik ülejäänud sildid.\n\nVaid automaatselt määratavate või lemmiksiltide nägemiseks kasuta otsinguriba filtrisuvandeid.</string>
   <!--parameter is ether setting_scope_window or setting_scope_workspace-->
   <string name="setting_scope">See seadistus rakendub aknale %s.</string>
   <string name="setting_scope_window">see aken</string>
@@ -565,6 +745,7 @@ Wholesome Words\'i (http://www.wholesomewords.org) lahkusest juurdepääsuluba t
   <string name="backup_backup_title">Kuhu varundada?</string>
   <string name="backup_backup_message">Kas soovid salvestada varukoopia telefoni või jagada (e-post, Google Drive jne)?</string>
   <string name="backup_phone_storage">Telefoni mälu</string>
+  <string name="backup_save_to_files">Salvesta rakendusse Failid</string>
   <string name="backup_and_restore">Varundamine ja taastamine</string>
   <string name="backup_modules2">Varunda dokumendid kohta...</string>
   <string name="backup_app2">Varunda rakendus (.apk fail) kohta...</string>
@@ -579,15 +760,16 @@ Wholesome Words\'i (http://www.wholesomewords.org) lahkusest juurdepääsuluba t
   <!--Restore = overwrite existing. Import = merge into existing-->
   <string name="backup_restore_from2">Taasta või impordi failist...</string>
   <string name="backup_restore2">Taasta või impordi</string>
-  <string name="overwrite_something">Kas kirjutada %s üle?</string>
   <!--What items (study pads, bookmarks etc) user wants to restore from app db backup file?-->
   <string name="restore_database">Taasta andmebaasifail</string>
-  <string name="restore_confirmation">Kas soovid Minu märkmed, järjehoidjad, õppetükid, lugemiskavad ja tööalad üle kirjutada?</string>
   <string name="restore_success">Minu märkmed, järjehoidjad, õppetükid, lugemiskavad ja tööalad on edukalt taastatud</string>
   <string name="downloading_backup">Laadi varukoopia fail alla...</string>
   <string name="loading_backup">Andmebaasi laadimine varukoopiast...</string>
   <string name="backup_success2">Minu märkmed, järjehoidjad, õppetükid, lugemiskavad ja tööalad on edukalt varundatud.</string>
   <string name="backup_modules_success">Valitud moodulid on edukalt varundatud.</string>
+  <string name="backup_modules_conflict">Varukoopiat ei tehtud: %1$s ja %2$s sisaldavad mõlemad faili %3$s, kuid erineva sisuga. Vali neist ainult üks ja proovi uuesti.</string>
+  <!--One of the two books in backup_modules_conflict: book name, its module version, the folder it is installed in.-->
+  <string name="backup_modules_conflict_book">%1$s (versioon %2$s, kaust %3$s)</string>
   <string name="backup_modules_email_subject_2">%s mooduli varundamine</string>
   <string name="backup_modules_email_message_2">Lisatud on sinu %1$s moodulite varukoopia, mis sisaldab järgmisi mooduleid: %2$s</string>
   <string name="backup_email_subject_2">%s andmebaasi varundamine</string>
@@ -596,11 +778,36 @@ Wholesome Words\'i (http://www.wholesomewords.org) lahkusest juurdepääsuluba t
   <string name="exported_studypads_message">Lisatud on sinu %s andmebaas, mis sisaldab valitud uurimismärkmikutega seotud järjehoidjaid ja märkmeid</string>
   <string name="restore_unsuccessfull">Andmebaasi taastamine ebaõnnestus. Võib-olla andsid vale andmebaasifaili.</string>
   <string name="send_backup_file">Saada varukoopia fail</string>
+  <string name="export_destination_title">Kuhu eksportida?</string>
+  <string name="export_destination_message">Salvesta eksport sellesse telefoni või saada see mujale funktsiooniga Jaga.</string>
+  <string name="send_export_file">Saada eksportfail</string>
   <string name="backup_modules_title">Vali varundatavad moodulid</string>
   <string name="install_zip_canceled">Mooduli paigaldus katkestatud</string>
-  <string name="ask_restore_or_import">%s andmebaasi saab kas taastada (st olemasolev andmebaas eemaldatakse ja laetakse valitud andmebaas) või importida (valitud andmebaas imporditakse olemasolevasse andmebaasi). Mida soovid teha?</string>
   <string name="restore">Taasta</string>
   <string name="import2">Impordi</string>
+  <!--Name of the user's own copy of an add-on collection label when its name is taken. %1$s: the original name.-->
+  <string name="addon_label_copy_name">%1$s (koopia)</string>
+  <!--Add-on bookmark collections (read-only labels installed as add-on modules)-->
+  <!--Label name followed by the add-on module it comes from, e.g. "Comfort · Memory verses". %1$s: label, %2$s: module name.-->
+  <string name="addon_label_with_module">%1$s · %2$s</string>
+  <!--Info line in the label editor of a read-only add-on label. %1$s: the module name.-->
+  <string name="addon_label_from_module">Lisamoodulist %1$s</string>
+  <string name="addon_label_from_module_hint">Ava lisamoodul dokumendihalduris</string>
+  <string name="addon_label_read_only_note">See silt, selle järjehoidjad ja selle StudyPad kuuluvad lisamoodulile ning neid ei saa muuta. Saad selle märkida lemmikuks, valida, kuidas see töölaud seda näitab, ja lisada selle salmidele enda järjehoidjaid.</string>
+  <string name="addon_copy_to_my_labels">Kopeeri minu siltidesse</string>
+  <!--%1$s: name of the new, editable label.-->
+  <string name="addon_label_copied">Kopeeritud sinu silti \"%1$s\"</string>
+  <!--Toast when a change to add-on collection content is refused. %1$s: the module name or initials.-->
+  <string name="addon_read_only">See sisu pärineb lisamoodulist %1$s ja seda ei saa muuta. Redigeeritava koopia saamiseks kasuta valikut \"Kopeeri minu siltidesse\".</string>
+  <!--Same as addon_read_only when the add-on that owns the content is unknown.-->
+  <string name="addon_read_only_unknown">See sisu pärineb lisamoodulist ja seda ei saa muuta. Redigeeritava koopia saamiseks kasuta valikut \"Kopeeri minu siltidesse\".</string>
+  <!--Toast when "Copy to my labels" fails.-->
+  <string name="addon_label_copy_failed">Sildi kopeerimine ebaõnnestus</string>
+  <!--After a backup restore or StudyPad import. %1$d: the number of skipped items.-->
+  <plurals name="addon_items_skipped">
+    <item quantity="one">%1$d lisamoodulite kogu element jäeti vahele. Oma koopia saamiseks kasuta sildil valikut \"Kopeeri minu siltidesse\".</item>
+    <item quantity="other">%1$d lisamoodulite kogu elementi jäeti vahele. Oma koopia saamiseks kasuta sildil valikut \"Kopeeri minu siltidesse\".</item>
+  </plurals>
   <!--First argument is the name of first label, second and third are the counts of labels & bookmarks, respectively-->
   <string name="bookmarks_db_stats">\"%1$s\" ja %2$s muud Silti/Uurimismärkmikku ning %3$s Järjehoidjat</string>
   <!--About-->
@@ -611,6 +818,9 @@ Wholesome Words\'i (http://www.wholesomewords.org) lahkusest juurdepääsuluba t
   <string name="module_about_repository">Jaotusserver: %s</string>
   <string name="module_about_osisId">OSIS ID: %s</string>
   <!--Bug reporting-->
+  <string name="startup_log_folder">Logikaust</string>
+  <string name="open_log_folder">Ava logikaust</string>
+  <string name="startup_report_bug">Teata veast</string>
   <string name="send_bug_report_title">Tagasiside / teata veast</string>
   <string name="report_bug_email_subject_3">[%1$s] Veateade rakendusele %2$s %3$s</string>
   <string name="report_bug_big_heading">PALUN KIRJUTAGE OMA TAGASISIDE VÕI VEAKIRJELDUS SIIT ÜLES POOLE</string>
@@ -632,27 +842,46 @@ Wholesome Words\'i (http://www.wholesomewords.org) lahkusest juurdepääsuluba t
   <string name="doc_type_all">Kõik liigid</string>
   <string name="doc_type_bible">Piibel</string>
   <string name="doc_type_commentary">Kommentaar</string>
+  <!--Title of the second reading-toolbar button's quick sheet: commentaries, dictionaries, books and maps-->
+  <string name="documents_sheet_title">Dokumendid</string>
   <string name="doc_type_dictionary">Sõnaraamat</string>
   <string name="doc_type_book">Raamat</string>
   <string name="doc_type_map">Kaart</string>
   <string name="doc_type_addons">Lisamoodulid</string>
+  <!--Round 17e-1: header for a TYPE-grouped list's category that has no dedicated bucket
+         (CrossWire DAILY_DEVOTIONS/GLOSSARY/QUESTIONABLE/ESSAYS/IMAGES etc.), distinct from "All"
+         which means "no specific value / could be any" in a filter context.-->
+  <string name="doc_type_other">Muu</string>
+  <string name="document_type_label">Dokumendi tüüp</string>
   <!--Languages-->
   <string name="lang_default">Vaikeväärtus</string>
   <!--General-->
   <string name="okay">OK</string>
   <string name="cancel">Loobu</string>
-  <string name="discard_changes_confirmation">Loobuda salvestamata muudatustest?</string>
+  <!--Settings editor sheets T5 — SettingsEditorSheet header-->
+  <string name="settings_editor_back">Tagasi</string>
+  <string name="settings_editor_close">Sulge</string>
+  <string name="settings_editor_apply">Rakenda</string>
+  <string name="discard">Loobu muudatustest</string>
+  <string name="remove">Eemalda</string>
+  <string name="overwrite">Kirjuta üle</string>
+  <string name="set_current_day_action">Määra päev</string>
   <string name="yes">Jah</string>
   <string name="no">Ei</string>
   <string name="error">Viga </string>
   <string name="please_wait">Palun oota...</string>
   <string name="all">Kõik</string>
   <string name="reset_generic">Nulli</string>
-  <string name="watch_tutorial_video">Vaata videoõpetust (inglise keeles)</string>
+  <string name="watch_tutorial_video_plain">Vaata õppevideot</string>
   <string name="verse_not_found">Salmi ei leitud</string>
   <!--Errors-->
+  <string name="crash_recovery_continue">Jätka</string>
   <string name="report_error">Saada veaaruanne</string>
   <string name="error_occurred">Tekkis viga</string>
+  <!--#4176: the crash safe mode, shown after the app crashed while starting-->
+  <string name="startup_crash_lead">Rakendus peatus käivitumisel</string>
+  <string name="startup_crash_detail">Palun saada meile veateade, et saaksime probleemi parandada. See sisaldab vea üksikasju ning teavet sinu seadme ja rakenduse versiooni kohta.</string>
+  <string name="startup_crash_try_again">Proovi uuesti</string>
   <string name="error_occurred_crash_last_time">See rakendus sulges eelmine kord ootamatult. Et aidata meil see viga parandada, oleksime väga tänulikud, kui sa saadaksid meile veateate.</string>
   <string name="error_occurred_with_link">Tekkis viga. %s</string>
   <string name="error_no_content">Valitud salmi jaoks sisu pole</string>
@@ -661,8 +890,28 @@ Wholesome Words\'i (http://www.wholesomewords.org) lahkusest juurdepääsuluba t
   <string name="error_key_not_in_document2">%1$s ei leitud dokumendist %2$s.</string>
   <string name="empty_list">Pole ühtegi kirjet, mida näidata</string>
   <string name="error_skip">Jäta vahele</string>
+  <!--#4112: shown at startup when a database file holding the user's data is damaged. %1$s is a comma-separated list of database file names.-->
+  <string name="corrupt_database_headline">AndBible ei saa mõnda sinu andmetest avada</string>
+  <string name="corrupt_database_files_detail">Neid faile ei õnnestunud avada: %1$s. Midagi pole muudetud ega kustutatud. Lähtestamine alustab neid tühjalt ja jätab iga kahjustatud faili sellesse seadmesse, nimetades selle ümber lisandiga .corrupt- ning kuupäeva ja kellaajaga.</string>
+  <string name="corrupt_database_reset">Lähtesta rikutud andmed</string>
+  <!--#4112: the reset of damaged data failed. %1$s is the database file name.-->
+  <string name="corrupt_database_reset_failed">Rikutud andmeid ei õnnestunud lähtestada: faili %1$s ei saanud kõrvale tõsta. Midagi ei muudetud. Võid proovida uuesti, saata veaaruande või kasutada Varundamine ja taastamine.</string>
+  <!--#4112: notification and widget text when a widget, the media button or the speak notification could not open the app's data because it is damaged.-->
+  <string name="damaged_data_needs_attention">Rakenduse andmed vajavad tähelepanu. Puuduta rakenduse avamiseks.</string>
+  <string name="debug_test_error">Testviga (silumisversioon)</string>
+  <string name="bug_report_prepare_failed">Aruannet ei õnnestunud ette valmistada ega jagada. Võid uuesti proovida või kasutada andmete salvestamiseks varundust ja taastamist.</string>
+  <string name="bug_report_desktop_text">Järgmiseks küsitakse, kuhu veateate fail salvestada. Seejärel saad juhised, kuidas see arendusmeeskonnale saata.</string>
   <string name="bug_report_email_title">Saada vearaport e-postiga</string>
   <string name="bug_report_email_text">Järgmise sammuna vali oma eelistatud emaili rakendus (näiteks Gmail), et saata arendustiimile teade.</string>
+  <string name="bug_report_manual_title">Saada aruanne e-postiga</string>
+  <string name="bug_report_manual_text_saved">Aruanne salvestati asukohta <b>%1$s</b>.\n\nPalun saada e-kiri aadressile <b>%2$s</b> ja lisa see fail manusena; e-posti programm ei saa seda sinu eest lisada. Soovituslik teema: <b>%3$s</b>. Kirjuta sõnumis, mida tegid ja mis juhtus.</string>
+  <string name="bug_report_manual_text_unsaved">Aruanne salvestati sinu valitud kohta.\n\nPalun saada e-kiri aadressile <b>%1$s</b> ja lisa salvestatud aruande fail manusena; e-posti programm ei saa seda sinu eest lisada. Soovituslik teema: <b>%2$s</b>. Kirjuta sõnumis, mida tegid ja mis juhtus.</string>
+  <string name="bug_report_subject_suggestion">AndBible %1$s viga: &lt;lühikirjeldus&gt;</string>
+  <string name="bug_report_attach_line">Palun lisa fail %1$s</string>
+  <string name="bug_report_copy_subject">Kopeeri teema</string>
+  <string name="bug_report_copy_path">Kopeeri faili tee</string>
+  <string name="bug_report_open_folder">Ava kaust</string>
+  <string name="bug_report_copy_address">Kopeeri aadress</string>
   <!--Notifications-->
   <string name="notification_channel_tts_status">Tekst kõneks</string>
   <string name="notification_channel_progress_status">Edenemise teavitus näiteks dokumentide allalaadimisel jms.</string>
@@ -686,23 +935,43 @@ Wholesome Words\'i (http://www.wholesomewords.org) lahkusest juurdepääsuluba t
   <string name="search_settings">Otsingu seaded</string>
   <string name="dismiss">Eira</string>
   <string name="workspace_listing_with_current">%s (praegune)</string>
+  <string name="workspace_manage_workspaces">Halda tööalasid…</string>
   <!--Beta notice-->
   <string name="beta_notice_title">See on beeta versioon!</string>
-  <string name="beta_notice_content_1">
-Beta versioonis on mõned uued funktsioonid, mida ei ole veel põhjalikult testitud,
-mistõttu võib beta rakenduse kasutamisel esineda ootamatut käitumist, näiteks tarkvaravigu.
-Tavalistel piiblilugejatel on selle asemel soovitatav kasutada stabiilset versiooni.</string>
-  <string name="beta_notice_content_2">
-Beta kasutajatel on soovituslik esitada veateateid läbi Google Play või (eelistatult) kasutades veebilehte %s.</string>
-  <string name="beta_notice_content_3">Kui sa oled programmeerija, siis kaalu kaasa aidata parandades tarkvaravigu ise läbi veebilehe %s. :-)</string>
-  <string name="beta_notice_github_issues">Githubi probleemid</string>
-  <string name="beta_notice_github">Github</string>
+  <string name="beta_notice_github_issues">GitHubi probleemid</string>
+  <string name="beta_notice_github">GitHub</string>
   <string name="beta_notice_dismiss_until_update">Unusta kuni uue versioonini</string>
-  <string name="stable_notice_title">Rakendus on uuendatud!</string>
-  <string name="upgrade_video_message">Vaata videot uutest võimalustest selles versioonis (%s).</string>
-  <string name="stable_notice_par1">%2$s uus versioon %1$s on edukalt paigaldatud!</string>
-  <string name="new_sync_targets_notice_title">Saadaval on uued sünkroonimisseaded</string>
-  <string name="new_sync_targets_notice_message">See AndBible versioon lisab uued sünkroonimise sihtmärgid: Minu dokumendid, AI seaded ja lugemise edenemine. Kui soovite need lubada, saate seda teha seadme sünkroonimise seadetes.</string>
+  <!--The developer's special notice above the standard beta notice (BetaNotice, :sharedUi). One whole
+         paragraph, list item or link text per string; %s placeholders take links or menu item names.-->
+  <string name="beta_special_heading">ARENDAJA ERITEADE BEETATESTIJATELE (november 2026)</string>
+  <string name="beta_special_intro_android">Tere tulemast AndBible 6.0 beetasse! See on AndBible\'i ajaloo suurim muutus. Kogu rakendus on uuesti kirjutatud uue kasutajaliidese tööriistakomplektiga ja liides on selle käigus ümber kujundatud: iga ekraan vaadati üle ja enamik neist sai värskendatud Material 3 ilme kõrvale märkimisväärseid kasutatavuse parandusi.</string>
+  <string name="beta_special_intro_ios">Tere tulemast AndBible 6.0 beetasse! Kui oled kasutanud AndBible\'i iOS-i versiooni 1.0, on see suur muutus: versioon 6.0 asendab selle ühise AndBible rakendusega, mis töötab Androidis, iPhone\'is, iPadis ja Apple Silicon Macides, Windowsis ja Linuxis. See põhineb koodil, mis on teeninud Androidi kasutajaid üle kümne aasta, on uuesti kirjutatud uue kasutajaliidese tööriistakomplektiga ja liides on selle käigus ümber kujundatud: iga ekraan vaadati üle ja enamik neist sai märkimisväärseid kasutatavuse parandusi.</string>
+  <string name="beta_special_intro_desktop">Tere tulemast AndBible 6.0 beetasse ja AndBible\'i Windowsis ja Linuxis! See on AndBible\'i esimene töölauaversioon: sama rakendus töötab nüüd Androidis, iPhone\'is, iPadis ja Apple Silicon Macides, Windowsis ja Linuxis. See põhineb koodil, mis on teeninud Androidi kasutajaid üle kümne aasta, on uuesti kirjutatud uue kasutajaliidese tööriistakomplektiga ja liides on selle käigus ümber kujundatud: iga ekraan vaadati üle ja enamik neist sai märkimisväärseid kasutatavuse parandusi.</string>
+  <string name="beta_special_redesign">Ümberkujundatud liides: selgemad menüüd, seaded ja dialoogid, järjepidevam navigeerimine ning palju väikeseid töövoo parandusi kogu rakenduses.</string>
+  <string name="beta_special_data_kept">Sinu funktsioonid, andmed ja seaded on kõik alles.</string>
+  <string name="beta_special_platforms">Sama rakendus töötab nüüd Androidis, iPhone\'is, iPadis ja Apple Silicon Macides, Windowsis ja Linuxis. Ka uusi platvorme testitakse.</string>
+  <string name="beta_special_additions_android">Kaks väiksemat täiendust: WebDAV-i sünkroonimine (sinu oma server, NAS või mis tahes WebDAV-teenus, lisaks Google Drive\'ile ja Nextcloudile) ning uus otsinguindeks, mis ehitatakse pärast uuendust üks kord automaatselt uuesti üles.</string>
+  <string name="beta_special_one_app">Üks rakendus kõigis sinu seadmetes: samad funktsioonid ja töövood telefonis, tahvelarvutis ja arvutis.</string>
+  <string name="beta_special_sync_ios">Seadmete vaheline sünkroonimine Nextcloudi, WebDAV-i (sinu oma server, NAS või mis tahes WebDAV-teenus) või iCloud Drive\'i kaudu.</string>
+  <string name="beta_special_sync_desktop">Seadmete vaheline sünkroonimine Nextcloudi või WebDAV-i (sinu oma server, NAS või mis tahes WebDAV-teenus) kaudu.</string>
+  <string name="beta_special_feedback">Kui midagi puudub, töötab varasemast erinevalt või on muutunud raskemini leitavaks, anna meile palun teada, isegi kui see võib olla tahtlik.</string>
+  <string name="beta_special_backup">Enne testimist on hea mõte teha varukoopia (Peamenüü → %s).</string>
+  <string name="beta_special_beta_warning">See on beetaversioon: kõik ei ole valmis ega täielikult testitud ning selles võib olla vigu. Kasutades seda oled beetatestija ja sinu veateated teevad lõppversiooni heaks.</string>
+  <string name="beta_special_leave_beta_android">Kui sa ei soovinud testida, võid lahkuda: %s ja naasta stabiilse versiooni juurde.</string>
+  <string name="beta_special_report">Palun teata vigadest: %1$s (eelistatud) või Peamenüü → %2$s.</string>
+  <string name="beta_special_report_android">Palun teata vigadest: %1$s (eelistatud), Google Play või Peamenüü → %2$s.</string>
+  <string name="beta_special_other_devices_title">AndBible sinu teistes seadmetes</string>
+  <string name="beta_special_other_devices_intro">Sama beeta on saadaval kõigile sinu seadmetele:</string>
+  <string name="beta_special_other_android">Android: liitu: %1$s, või laadi APK alla uusimast beetaväljalaskest: %2$s.</string>
+  <string name="beta_special_play_beta_link">Google Play beetaprogramm</string>
+  <string name="beta_special_other_apple">iPhone, iPad ja Apple Silicon Mac: paigalda Apple\'i TestFlighti rakendus ja liitu: %s.</string>
+  <string name="beta_special_testflight_link">AndBible avalik beeta</string>
+  <string name="beta_special_other_desktop">Windows (.msi) ja Linux (.deb või AppImage): laadi need alla uusimast beetaväljalaskest: %s.</string>
+  <string name="beta_special_installation_guide">Samm-sammulised juhised on siin: %s.</string>
+  <string name="beta_special_installation_guide_link">paigaldusjuhend</string>
+  <string name="beta_special_regards">Parimate soovidega, Tuomas</string>
+  <string name="beta_special_sponsor">PS. Sa saad AndBible\'i arendust rahaliselt toetada: %s.</string>
+  <string name="beta_special_sponsor_link">toetades arendustunde</string>
   <string name="open_settings">Ava seaded</string>
   <!--History-->
   <string name="history_for">Ajalugu (%1$s: Aken %2$d)</string>
@@ -717,18 +986,29 @@ Beta kasutajatel on soovituslik esitada veateateid läbi Google Play või (eelis
   <string name="help_search_title">Otsing</string>
   <!--TODO: to be removed-->
   <string name="help_search_text2">Otsingutekstis võib olla ka erimärke nagu *, AND, OR, NOT</string>
+  <string name="help_search_bible">Vali, kuidas sõnu sobitatakse: Kõik sõnad leiab salmid, mis sisaldavad iga sõna, Mõni sõna leiab salmid, mis sisaldavad vähemalt ühte, ja Fraas leiab sõnad üksteise kõrval just selles järjekorras.\n\nOtsingus saad kasutada ka * ja ? metamärkidena (näiteks õnnis* sobib sõnadega õnnis ja õnnistatud), ühendada termineid operaatoritega AND, OR ja NOT ning otsida otse Strongi numbreid (näiteks strong:h0430).</string>
+  <string name="help_search_epub">Vali, kuidas sõnu sobitatakse: Kõik sõnad leiab lõigud, mis sisaldavad iga sõna, Mõni sõna leiab lõigud, mis sisaldavad vähemalt ühte, ja Fraas leiab sõnad üksteise kõrval just selles järjekorras.\n\nToorpäringu süntaks annab sinu teksti otsingumootorile muutmata kujul, nii et saad kirjutada oma päringu: grace AND faith, grace OR faith, grace NOT faith, \"hope of glory\" täpse fraasi jaoks, bless* mis tahes sõna jaoks, mis algab sõnaga bless, ning grace NEAR faith, et leida need üksteise lähedalt.</string>
   <string name="help_search_details">Vaata lisainfoks %s.</string>
-  <string name="help_apache_lucene">Apache Lucene - päringu parseri süntaks</string>
+  <string name="help_search_syntax">Otsingusüntaks</string>
   <string name="help_fts5">FTS5 täistekst päringu süntaks</string>
   <string name="help_workspaces_title">Tööalad</string>
   <string name="help_workspaces_text">Tööalad võimaldavad omada mitut kontekstist sõltuvat töökeskkonda. Tööala funktsioonidele pääseb ligi valikumenüü (üleval paremal nurgas) tööalade kaudu. Kiire viis tööaladele ligipääsemiseks on libistada alla tööriistaribalt. Samuti võid kasutada vasakule ja paremale libistamist tööriistariba kohal, et lülituda eelmisele/järgmisele tööalale.</string>
+  <string name="help_study_tools_title">Uurimistööriistad</string>
+  <string name="help_study_tools_text">Puuduta Strongi numbrit, et sõnaraamatust vaadata salmi taga olevat kreeka või heebrea sõna. Puuduta ristviidet, et lugeda seda linkide aknas, kaotamata oma kohta tekstis.</string>
+  <string name="help_look_and_feel_title">Välimus ja tunnetus</string>
+  <string name="help_look_and_feel_text">Öörežiim, fondi suurus ja kirjastiil, värvid ja veerised asuvad suvandimenüü (kolm punkti paremas ülanurgas) jaotises Teksti suvandid. Neid saab seadistada kõigile tööaladele, ühele tööalale või ühele aknale.</string>
   <string name="help_hidden_features_title">Peidetud otseteed</string>
-  <string name="help_hidden_features_text">Libista alla tööriistaribalt, et kuvada tööala valija. Pikalt vajuta akna nuppu kiireks minimeerimiseks. Pikalt vajuta kõnelemise tööriistariba nuppu kiiremaks kõnelemise seadetesse minemiseks. Pikalt vajuta tööriistariba asukohapealkirja, et hüpata dokumendi valijasse. Pikalt vajuta Tagasi nuppu ajaloenimekirjale ligipääsemiseks.</string>
+  <string name="help_hidden_features_text">Libista alla tööriistaribalt, et kuvada tööala valija. Pikalt vajuta akna nuppu kiireks minimeerimiseks. Pikalt vajuta kõnelemise tööriistariba nuppu kiiremaks kõnelemise seadetesse minemiseks. Pikalt vajuta tööriistariba asukohapealkirja, et hüpata dokumendi valijasse.</string>
   <string name="help_window_pinning_title">Akna kinnitamine</string>
   <string name="help_window_pinning_text">Akna kinnitamise saad lubada valikumenüüst (kolm punkti, paremal ülanurgas). Kui akna kinnitamine on lubatud, võid piiblivaates kuvada mitu kinnitatud akent, kuid ainult ühe kinnitamata akna. Kinnitatud aknad kuvatakse esmalt ja seejärel kinnitamata aknad. Soovitav on avada piiblidokumendid kinnitatud akendena ja kommentaarid ning kaardid jne. kinnitamata akendena. Siis saad piiblidokumendid alati avatuna hoida ja kiiresti kommentaaride ja muu lisamaterjali vahel lülituda piibli uurimisel.</string>
   <!--Welcome text-->
-  <string name="redownload_documents">Kiire uuesti allalaadimine</string>
-  <string name="welcome_message">Täname, et laadisite alla %s. Praegu ei ole paigaldatud ühtegi piiblit ega dokumenti. Jätkamiseks palun paigalda vähemalt 1 dokument, laadides selle internetist alla või laadides zip-faili dokumendi varukoopia.</string>
+  <string name="welcome_intro">Sinu teegis pole veel ühtegi dokumenti. Alustamiseks lisa mõni.</string>
+  <string name="welcome_redownload_row_hint">Vali varem paigaldatud dokumentide hulgast</string>
+  <string name="welcome_download_row_hint">Sirvi veebikataloogi</string>
+  <string name="welcome_restore_row_hint">Andmebaasifail järjehoidjate ja märkmetega</string>
+  <string name="welcome_link_website">Veebisait</string>
+  <string name="welcome_link_github">GitHub</string>
+  <string name="welcome_link_video">Video</string>
   <!--Supported file formats for documents-->
   <!--argument is app_name_andbible (AndBible).-->
   <string name="choose_file">Vali fail mida soovid laadida rakendusse %s. </string>
@@ -742,12 +1022,10 @@ Beta kasutajatel on soovituslik esitada veateateid läbi Google Play või (eelis
   <string name="format_ttf">TTF fondid (*.ttf)</string>
   <string name="format_csv_prompts">AI käskude lisandmoodulid (*.csv)</string>
   <string name="format_studypads">Uurimismärkmikud AndBible andmebaasidest (*.abdb)</string>
-  <string name="redownload_message">Leiti eelnevate raamatute/dokumentide nimekiri. Klõpsa allpool nende uuesti allalaadimiseks.</string>
   <!--Uncategorized-->
   <string name="close">Sulge</string>
+  <string name="reading_toolbar_options">Rohkem valikuid</string>
   <string name="something_with_parenthesis">%1$s (%2$s)</string>
-  <string name="first_time_help_do_not_show_again">Mõistan</string>
-  <string name="first_time_help_show_next_time">Näita järgmisel korral uuesti</string>
   <string name="strongs_mode_title">Vali Strongi režiim</string>
   <string name="download_dialog_message">Järgnevaid raamatuid ei õnnestunud alla laadida:</string>
   <string name="journal_description">Kasutaja muudetavad uurimismärkmikud kohandatud teksti ja järjehoidjatega</string>
@@ -766,7 +1044,6 @@ Beta kasutajatel on soovituslik esitada veateateid läbi Google Play või (eelis
   <string name="give_passphrase_for_module">Dokument %s on krüpteeritud ja selle avamiseks on vaja parooli</string>
   <string name="unlock_module">Määra mooduli salasõna</string>
   <string name="unlock_info">Krüpteeritud mooduli avamise info</string>
-  <string name="try_again_passphrase">Salasõna ei sobinud, proovi uuesti?</string>
   <string name="show_unlock_info">Moodul ja avamise info</string>
   <string name="prefs_experimental_features_title">Eksperimentaalsed funktsioonid</string>
   <string name="prefs_experimental_features_summary">Vali, milliseid eksperimentaalseid funktsioone lubada. Need funktsioonid on veel arendamisel ja võivad muutuda või eemaldatakse</string>
@@ -799,9 +1076,6 @@ Beta kasutajatel on soovituslik esitada veateateid läbi Google Play või (eelis
   <string name="active_window_indicator_summary">Tõsta esile akna nurgad, et aidata ära tunda, milline aken on aktiivne</string>
   <string name="app_licence_title">Avatud lähtekoodiga litsents</string>
   <string name="how_to_contribute">Kuidas kaasa aidata?</string>
-  <string name="confirm_delete_bookmarks">Kas soovid eemaldada %d järjehoidjat ja nende märkmed?</string>
-  <string name="confirm_delete_orphaned_bookmarks">%d järjehoidjal on see ainuke silt. Kas tahad kustutada ka need järjehoidjad?</string>
-  <string name="delete_label_and_bookmarks">Kustuta silt ja järjehoidjad</string>
   <string name="delete_label_only">Kustuta ainult silt</string>
   <string name="module_size_megabytes">%.1f MB</string>
   <string name="tell_friend_title">Soovita sõbrale</string>
@@ -832,8 +1106,6 @@ Beta kasutajatel on soovituslik esitada veateateid läbi Google Play või (eelis
   <string name="old_webview">Androidi WebView pakett on liiga vana (%1$s). Pead uuendama oma Androidi WebView paketi vähemalt versioonini %2$s, et kasutada rakendust %3$s. Enamiku seadmete puhul saab seda teha %4$s kaudu.</string>
   <string name="play">Google Play</string>
   <string name="proceed_anyway">Jätka</string>
-  <string name="proceed">Jätka</string>
-  <string name="rate_title">Rakenduse hindamine ja arvustamine</string>
   <string name="rate_message5">
 Positiivsed ja põhjalikud arvustused aitavad väga palju AndBibel\'i avatud lähtekoodiga projekti. Suur tänu!</string>
   <string name="rate_message6">
@@ -877,13 +1149,11 @@ Positiivsed ja põhjalikud arvustused aitavad väga palju AndBibel\'i avatud lä
   <string name="display_mode_underline">Allajoonimine</string>
   <string name="display_mode_marker">Ainult marker</string>
   <string name="display_mode_hidden">Peidetud</string>
+  <string name="display_mode_inherit">Sama mis valik</string>
   <string name="workspace_override_indicator">Sellel sildil on tööala-spetsiifiline kuvamisrežiim</string>
   <string name="primary_label">Peamine silt</string>
   <string name="favourite_label">Lemmik silt</string>
   <string name="edit_label">Muuda silti</string>
-  <string name="delete_label_confirmation">Kas sa soovid kustutada järjehoidja silti \"%s\"? Sellega seotud õppetüki sissekanded kustutatakse samuti.</string>
-  <string name="bookmark_underline_style_arbitrary">Jooni alla valitud teksti järjehoidja</string>
-  <string name="bookmark_underline_style_whole_verse">Jooni alla terve salmi järjehoidja</string>
   <string name="active_labels">Valitud sildid</string>
   <string name="recent_labels">Hiljutised sildid</string>
   <string name="other_labels">Ülejäänud sildid</string>
@@ -892,7 +1162,7 @@ Positiivsed ja põhjalikud arvustused aitavad väga palju AndBibel\'i avatud lä
   <string name="book_menu_show_long_book_name">Näita täisnimesid</string>
   <string name="book_menu_show_progress_bars">Näita edenemisribasid</string>
   <string name="reset_workspace_labels">Kas soovid lähtestada selle tööala automaatse määramise ja lemmik seaded?</string>
-  <string name="reset_hide_labels">Kas soovid lähtestada valitud siltide peitmise seaded?</string>
+  <string name="clear_auto_assign_labels">Tühjenda automaatselt määratavad sildid</string>
   <string name="reorder">Värskenda järjestust</string>
   <string name="system_items">Süsteemitoimingud</string>
   <string name="system_items1">Veel</string>
@@ -902,8 +1172,10 @@ Positiivsed ja põhjalikud arvustused aitavad väga palju AndBibel\'i avatud lä
   <string name="prefs_double_tap_to_fullscreen_title">Topeltpuudutus täisekraani avamiseks</string>
   <string name="prefs_double_tap_to_fullscreen_summary">Mine kaks korda ekraanile vajutades täisekraani režiimi</string>
   <string name="toggle_fullscreen">Täisekraan</string>
+  <string name="desktop_fullscreen_hint">Täisekraanist väljumiseks vajuta Esc või F11</string>
+  <string name="ios_fullscreen_hint">Täisekraanist väljumiseks topeltpuuduta või puuduta nuppu.</string>
+  <string name="desktop_exit_fullscreen">Välju täisekraanist</string>
   <string name="exit_fullscreen">Topeltpuudutus täisekraani sulgemiseks</string>
-  <string name="reset_app_prefs">Kas soovid lähtestada kõik globaalsed rakenduse eelistused, mis kuvatakse sellel ekraanil, nende vaikeväärtustele?</string>
   <string name="label_red">Punane</string>
   <string name="label_green">Roheline</string>
   <string name="label_blue">Sinine</string>
@@ -914,7 +1186,6 @@ Positiivsed ja põhjalikud arvustused aitavad väga palju AndBibel\'i avatud lä
   <string name="reset_databases_title">Lähtesta andmebaasid</string>
   <string name="reset_databases_description">Lähtesta üksikud andmebaasid nende algse tühja olekuni. Seda ei saa tagasi võtta.</string>
   <string name="last_crash_info_title">Viimane krahhi teave</string>
-  <string name="reset_database_confirm">See kustutab jäädavalt kõik andmed \"%1$s\" andmebaasist ja lähtestab selle algsesse olekusse. Seda ei saa tagasi võtta.\n\nOled kindel?</string>
   <string name="reset_database_success">Andmebaas on edukalt lähtestatud</string>
   <string name="reset_something">Lähtesta: %1$s</string>
   <string name="export">Ekspordi</string>
@@ -963,19 +1234,42 @@ Positiivsed ja põhjalikud arvustused aitavad väga palju AndBibel\'i avatud lä
   <string name="instructions_for_translators">juhised tõlkijatele</string>
   <string name="questions_title">Küsimus arendajatele</string>
   <string name="bookmark_style">Järjehoidja kujundus</string>
+  <string name="bookmark_style_preview_sample">Sest nõnda on Jumal maailma armastanud</string>
+  <string name="bookmark_style_selection">Tekstivaliku järjehoidjad</string>
+  <string name="bookmark_style_whole_verse">Terve salmi järjehoidjad</string>
+  <!--Switch in the label editor: reveals a separate style picker for whole-verse bookmarks.-->
+  <string name="bookmark_style_whole_verse_custom">Kasuta terve salmi järjehoidjate jaoks teistsugust stiili</string>
+  <!--Round 15a: the label-list style tags name the AXIS; the decoration itself shows the style.-->
+  <string name="bookmark_style_tag_selection">Valik</string>
+  <string name="bookmark_style_tag_whole_verse">Terve salm</string>
+  <string name="bookmark_style_tag_workspace">Tööala</string>
+  <string name="show_style_examples">Näita stiilinäiteid</string>
+  <string name="labels_search_section">Otsing</string>
+  <string name="labels_filter_section">Näita</string>
+  <string name="labels_filter_auto_assign">Ainult automaatselt määratavad sildid</string>
+  <string name="labels_filter_favourite">Ainult lemmiksildid</string>
+  <!--Round 15a: the labels help legend. No %s placeholders — the icon is its own column.-->
+  <string name="manage_labels_help_checkbox">Märgi silt, et see sellele järjehoidjale määrata.</string>
+  <string name="manage_labels_help_primary">Peamine silt. Järjehoidja kuvab selle värvi ja stiili.</string>
+  <string name="manage_labels_help_autoassign">Määra see silt automaatselt igale uuele järjehoidjale. Õõnes välk tähendab, et see on väljas.</string>
+  <string name="manage_labels_help_favourite">Hoia silti kiireks juurdepääsuks lemmikute hulgas.</string>
+  <string name="manage_labels_help_styles">Nime all näitab väike näide sildi välimust: Valik tekstivaliku järjehoidja jaoks, Terve salm terve salmi järjehoidja jaoks ja Tööala silt stiili jaoks, mille see tööala üle kirjutab. Hallis näide ilma kaunistuseta tähendab, et sildi järjehoidjaid ei joonistata. Näited saad peita menüüst ⋮.</string>
+  <string name="manage_labels_help_reorder">Järjesta loend ümber menüüst ⋮.</string>
+  <string name="manage_labels_help_narrow_toggles">Kitsal ekraanil jätab loend esmase, automaatse määramise ja lemmiku ikoonid välja, et siltide nimedele ruumi anda. Puuduta silti, et neid selle redaktoris seadistada.</string>
   <string name="added_to_bookmark">Määratud käesolevale järjehoidjale</string>
   <string name="strongs_links">Lingid</string>
   <string name="strongs_text_and_links">Tekst ja lingid</string>
   <string name="strongs_hidden_links">Peidetud lingid</string>
   <string name="verse_tip">Osalise värsi või mitme värsi valimiseks kasuta pikka vajutust</string>
-  <string name="permission_required">Vajatakse luba</string>
   <string name="labels_search_hint">Otsing</string>
+  <string name="label_assign_edit_labels">Muuda silte</string>
+  <string name="label_assign_filter_favourites">Lemmikud</string>
+  <string name="label_assign_filter_auto_assign">Automaatne määramine</string>
   <string name="search_mode_name_start">Nimi (algusest)</string>
   <string name="search_mode_name_contains">Nimi (sisaldab)</string>
   <string name="search_mode_content">Sisu</string>
   <string name="search_results_matches">%d vastet</string>
   <string name="search_results_match">1 vaste</string>
-  <string name="progress_status_permission">Teavituste näitamiseks (allalaadimise olek, töötlemine, kõnelemise olek) vajame sinu luba.</string>
   <!--Discrete mode settings-->
   <string name="app_name_calculator">Lihtne kalkulaator</string>
   <string name="prefs_persecution_cat">Seaded tagakiusatuile</string>
@@ -1002,6 +1296,7 @@ Enne rakendusse sisenemist näidatakse kalkulaatori ekraani.</string>
   <string name="sync_group_n">Gropp %d</string>
   <string name="disable_sync">Keela sünkroonimine</string>
   <string name="open_in_window">Ava tulemused aknas</string>
+  <string name="open_result_in_links_window">Ava tulemus linkide aknas</string>
   <!--Custom repositories-->
   <!--Custom document repositories that can store any AndBible-compatible documents. User can easily install documents from such repositories by adding repository url here.-->
   <string name="custom_repositories">Kohandatud hoidlad</string>
@@ -1009,10 +1304,8 @@ Enne rakendusse sisenemist näidatakse kalkulaatori ekraani.</string>
   <string name="custom_repositories_create_button_label">Lisa kohandatud hoidla</string>
   <string name="custom_repositories_info_button_label">Info</string>
   <string name="repository_specification">Hoidla URL</string>
-  <string name="delete_custom_repository">Kas soovid eemaldada kohandatud hoidlat %s?</string>
   <string name="custom_repositories_help1">Uue kohandatud hoidla lisamiseks sisesta või kopeeri ja kleebi siia kohandatud hoidla URL.</string>
   <string name="custom_repositories_help2">Rohkem infot kohandatud hoidla kohta %s.</string>
-  <string name="wiki_page">WIKI leht</string>
   <string name="custom_repositories_help0">Saad paigaldada dokumente välistest kohandatud hoidlatest, installides kohandatud hoidlad.</string>
   <string name="duplicate_custom_repository">Hoidla nimega %s on juba olemas.</string>
   <string name="packages_dir">Pakettide kataloog (Zip-failid)</string>
@@ -1029,7 +1322,7 @@ Enne rakendusse sisenemist näidatakse kalkulaatori ekraani.</string>
   <string name="db_repositories">Hoidlatega seotud seaded</string>
   <string name="db_bookmarks">Järjehoidjad, minu märkmed, sildid ja õppemärkmikud</string>
   <string name="synchronizing">Sünkroonimine...</string>
-  <string name="overrideBackup">Pilves on leitud andmebaas, millega see seade pole sünkroonitud. Andmebaas sisaldab %s. Mida soovid teha?</string>
+  <string name="notification_finished">Lõpetatud</string>
   <string name="reading_plans_content">Lugemiskavad ja nende olekud</string>
   <string name="bookmarks_contents">Järjehoidjad, sildid ja õppemärkmikud</string>
   <string name="workspaces_contents">Tööalad ja Aknad</string>
@@ -1049,22 +1342,47 @@ Enne rakendusse sisenemist näidatakse kalkulaatori ekraani.</string>
   <string name="reading_progress_calendar">Lugemise aktiivsus</string>
   <string name="reading_progress_cycle">Tsükkel %d</string>
   <string name="reading_progress_new_cycle">Uus tsükkel</string>
-  <string name="reading_progress_new_cycle_confirm">Alustada uut lugemistsüklit? See alustab edenemise jälgimist otsast, säilitades eelmise tsükli andmed.</string>
   <string name="reading_progress_previous_cycle">Eelmine tsükkel</string>
   <string name="reading_progress_next_cycle">Järgmine tsükkel</string>
-  <string name="cloud_fetch_and_restore_initial">Kopeeri pilvest siia seadmesse</string>
-  <string name="cloud_create_new">Kopeeri siit seadmest pilve</string>
-  <string name="cloud_disable_sync">Tühista ja keela sünkroonimine</string>
   <string name="cloud_sync_title">Andmete sünkroniseerimine</string>
   <string name="reset_sync">Logi välja</string>
   <string name="prefs_reset_sync_summary">Keela sünkroonimine ja lähtesta sellega seotud seaded.</string>
-  <string name="sync_confirmation">Oled kindel, et soovid välja logida ja sünkroonimise lähtestada?</string>
   <string name="cloud_info">Pilve info</string>
   <string name="cloud_info_summary">Andmeid pilvehoidlas: %s Mb</string>
   <string name="sync_adapter">Sünkroonimise taustaprogramm</string>
   <string name="sync_adapter_summary">Praegune: %s</string>
+  <string name="sync_adapter_unavailable">Sünkroonimine on keelatud, sest salvestatud taustateenus pole selles seadmes saadaval. Sünkroonimise seadistamiseks vali toetatud taustateenus.</string>
   <string name="adapters_google_drive">Google Drive</string>
-  <string name="adapters_next_cloud">Next Cloud</string>
+  <string name="google_drive_signin_incomplete">Sisselogimist ei lõpetatud. Võid selle vahelehe sulgeda ja AndBiblesse naasta.</string>
+  <string name="google_drive_signin_done">Sisse logitud. Võid selle vahelehe sulgeda ja AndBiblesse naasta.</string>
+  <string name="google_drive_signin_required">Sinu Google Drive\'i sisselogimine on aegunud või tühistatud. Sünkroonimise jätkamiseks logi uuesti sisse.</string>
+  <string name="google_drive_no_account">Google\'i kontot ei saanud Google Drive\'i sünkroonimiseks kasutada. Veendu, et selles seadmes on Google\'i konto lisatud (seadme seadetes), seejärel logi sünkroonimise seadetes uuesti sisse ja vali see konto.</string>
+  <string name="google_drive_signin_interrupted">Google\'i sisselogimine katkes. Proovi uuesti.</string>
+  <string name="adapters_next_cloud">Nextcloud</string>
+  <string name="adapters_webdav">WebDAV</string>
+  <string name="sync_server_url_hint">Sinu serveri aadress, nt https://cloud.example.com (https:// lisatakse, kui jätad selle ära)</string>
+  <string name="webdav_server_url_hint">WebDAV-kausta aadress, nt https://nas.local/dav/ või https://cloud.example.com/remote.php/dav/files/USERNAME/</string>
+  <string name="sync_server_url_missing">Serveri aadress puudub. Sisesta oma sünkroonimisserveri aadress.</string>
+  <string name="webdav_https_required">Sünkroonimine nõuab turvalist https:// aadressi.</string>
+  <string name="sync_waiting_for_pass">Ootan praeguse sünkroonimise lõppu…</string>
+  <string name="sync_pending_on">Lülitatakse sisse</string>
+  <string name="sync_pending_off">Lülitatakse välja</string>
+  <plurals name="sync_pending_changes">
+    <item quantity="one">%1$d muudatus</item>
+    <item quantity="other">%1$d muudatust</item>
+  </plurals>
+  <string name="sync_pending_leave_title">Kas rakendada sünkroonimise muudatused?</string>
+  <string name="sync_checking_cloud_title">Kontrollin pilve…</string>
+  <string name="sync_checking_cloud_text">Otsin andmeid, mida teised seadmed on juba sünkroonistanud.</string>
+  <string name="webdav_certificate_title">Serveri sertifikaat</string>
+  <string name="adapters_icloud_drive">iCloud Drive</string>
+  <string name="webdav_untrusted_certificate_title">Mitteusaldatud serveri sertifikaat</string>
+  <string name="webdav_untrusted_certificate_message">Android ei usalda serveri %1$s sertifikaati. Usalda seda ainult siis, kui tunned selle ära, näiteks seetõttu, et seadistasid selle serveri ise.\n\nSubjekt: %2$s\nVäljaandja: %3$s\nKehtib: %4$s – %5$s\nSHA-256: %6$s</string>
+  <string name="webdav_trust_certificate">Usalda seda sertifikaati</string>
+  <string name="webdav_wrong_credentials">Vale kasutajanimi või parool.</string>
+  <string name="webdav_not_a_folder">See aadress ei ole WebDAV-kaust.</string>
+  <string name="webdav_certificate_changed">Serveri sertifikaat on muutunud. Sünkroonimine on peatatud, kuni uue sertifikaadi kinnitad; AndBible küsib seda järgmisel avamisel või esiplaanil sünkroonimisel.</string>
+  <string name="webdav_storage_full">Serveri salvestusruum on täis.</string>
   <string name="auth_server_uri">Serveri URL</string>
   <string name="auth_username">Kasutajanimi</string>
   <string name="auth_password">Parool</string>
@@ -1073,13 +1391,6 @@ Enne rakendusse sisenemist näidatakse kalkulaatori ekraani.</string>
   <string name="synchronization_categories">Sünkroonimise kategooriad</string>
   <string name="sync_general_settings">Info &amp; üldised seaded</string>
   <string name="sync_introduction">Tutvustus</string>
-  <string name="are_you_sure">Oled sa kindel?</string>
-  <string name="are_you_sure_reset_local">See lähtestab sinu kohaliku andmebaasi %s jaoks pilveteenuses salvestatud sisuga.</string>
-  <string name="are_you_sure_reset_cloud">See lähtestab sinu pilve andmebaasi %s jaoks selle seadme sisuga.</string>
-  <string name="sync_cant_fetch">Pilves salvestatud andmebaasi või paigafaili versioon on kõrgem kui see rakendus toetab.</string>
-  <string name="sync_disabling">Keelas ajutiselt sünkroonimise %s jaoks.</string>
-  <string name="sync_update_app">Palun uuenda rakendust sünkroonimise jätkamiseks.</string>
-  <string name="sign_in_failed">Sünkroonimise taustaprogrammi sisselogimine ebaõnnestus.</string>
   <!--... after restoring from backup file-->
   <string name="disabling_sync">Keelatud pilve sünkroonimine. Pärast taastamist pead selle käsitsi uuesti lubama.</string>
   <string name="report">Teavita</string>
@@ -1089,19 +1400,19 @@ Enne rakendusse sisenemist näidatakse kalkulaatori ekraani.</string>
   <!--MyBible/MySword module support-->
   <string name="sqlite_cant_read">Faili ei saa lugeda</string>
   <string name="sqlite_invalid_file">Vigane mooduli või faili nimi: %s</string>
+  <string name="module_open_failed">Moodulit ei saa avada: %s</string>
   <string name="sqlite_cant_write">Faili ei saa (üle)kirjutada</string>
   <string name="install_failed_reason">Mooduli paigaldus ebaõnnestus: %s.</string>
   <string name="no_file_manager">Faili valimiseks ei leitud ühtegi rakendust. Palun paigaldage failihaldur ja proovige uuesti.</string>
   <!--Other / uncategorized-->
-  <string name="app_opened_elsewhere">Rakendus avatud mujal</string>
-  <string name="open_here">Ava siin</string>
-  <string name="external_link">Väline link</string>
-  <string name="external_link_question">See avab välise lingi %s brauseris, kas soovid jätkata?</string>
+  <string name="external_link_dont_ask_again">Ära küsi uuesti: %s</string>
   <string name="nameless">Pealkiri on määramata</string>
   <string name="prefs_in_window_bible_bookmark_modal_buttons_title">Ühe puudutuse toimingud (piibel)</string>
   <string name="prefs_in_window_gen_bookmark_modal_buttons_title">Ühe puudutuse toimingud (muu)</string>
   <string name="prefs_in_window_bookmark_modal_buttons_description">Kui teksti puudutatakse, kuvatakse ühe puudutuse toimingute aken. Milliseid toimingusnuppe peaks näitama?</string>
   <string name="processing_epub">Töötlen EPUB faili: %s</string>
+  <string name="epub_no_readable_chapters">Failis “%s” ei leitud loetavaid peatükke</string>
+  <string name="epub_no_readable_chapters_help">Proovi importida selle EPUB-i mõni teine koopia või kontrolli, kas see sisaldab loetavaid peatükke.</string>
   <string name="buy_development">Aita rahastada arendust</string>
   <string name="buy_development2">Toeta projekti</string>
   <string name="dont_show">
@@ -1110,6 +1421,7 @@ Enne rakendusse sisenemist näidatakse kalkulaatori ekraani.</string>
   <string name="pref_font_size_multiplier_title">Fondi suuruse kordaja</string>
   <string name="pref_font_size_multiplier_summary_1">Korruta teksti fondi suurust selle numbriga.</string>
   <string name="pref_font_size_multiplier_summary_2">Kasulik, kui sul on sünkroonitud seade, mida kasutatakse suurema kirjasuurusega.</string>
+  <string name="pref_font_size_multiplier_percent_format">%d %%</string>
   <string name="current_value">Praegune väärtus: %s</string>
   <string name="prefs_bible_view_swipe_mode_title">Toiming vasakule/paremale libistamise žesti jaoks</string>
   <string name="prefs_bible_view_swipe_mode_summary">Vasakule/paremale libistamise žesti saab kasutada järgmisele/eelmisele leheküljele/peatükile minemiseks.</string>
@@ -1145,8 +1457,6 @@ Enne rakendusse sisenemist näidatakse kalkulaatori ekraani.</string>
   <string name="memorize_include_reference_summary">Lisa salmi viide (nt Jh 3:16) päheõppimise viimase elemendina</string>
   <string name="reading_progress_settings">Edenemine ja päheõppimine</string>
   <string name="reading_progress_settings_summary">Automaatne jälgimine, päheõppimine ja kirjutamise harjutuse seaded</string>
-  <string name="memorize_confirm_unmark">Eemaldada %s päheõpitud olek?</string>
-  <string name="memorize_confirm_remove_target">Eemaldada päheõppimise eesmärk %s?</string>
   <string name="memorize_tab_reading">Lugemine</string>
   <string name="memorize_tab_memorization">Päheõppimine</string>
   <string name="memorize_verses_memorized">Päheõpitud</string>
@@ -1172,7 +1482,6 @@ Enne rakendusse sisenemist näidatakse kalkulaatori ekraani.</string>
   <string name="llm_reset_usage_title">Lähtesta kasutuse andmed</string>
   <string name="llm_reset_usage_summary">Kustuta kumulatiivne märkide ja kulude jälgimine</string>
   <string name="llm_reset_usage_confirm_title">Lähtesta kasutuse andmed?</string>
-  <string name="llm_reset_usage_confirm_message">See kustutab kõik kumulatiivsed kasutuse andmed.</string>
   <string name="llm_custom_input_price_title">Sisendi hind ($/Mmärki)</string>
   <string name="llm_custom_output_price_title">Väljundi hind ($/Mmärki)</string>
   <string name="llm_cost_total">Kokku: %1$s</string>
@@ -1186,10 +1495,9 @@ Enne rakendusse sisenemist näidatakse kalkulaatori ekraani.</string>
   <string name="llm_parse_error_no_choices">OpenAI vastuses pole valikuid</string>
   <string name="llm_parse_error_openai">OpenAI vastuse töötlemine ebaõnnestus: %1$s</string>
   <string name="llm_parse_error_anthropic">Anthropic vastuse töötlemine ebaõnnestus: %1$s</string>
+  <string name="llm_error_empty_response">Mudel tagastas tühja vastuse.</string>
   <string name="llm_error_unknown">Tundmatu viga</string>
   <string name="llm_error_max_iterations">Maksimaalne iteratsioonide arv (%1$d) saavutati lõpetamiseta</string>
-  <string name="llm_continue_iterations_title">Jätkata?</string>
-  <string name="llm_continue_iterations_message">AI agent on saavutanud oma %1$d iteratsiooni limiidi lõpetamiseta. Jätkata %2$d iteratsiooni võrra?</string>
   <string name="agent_max_iterations_title">Agendi maksimaalsed iteratsioonid</string>
   <string name="agent_max_iterations_summary">Maksimaalsed iteratsioonid enne jätkamise küsimist (0 = piiramatu)</string>
   <string name="ask_model_before_run_title">Küsi mudel enne käivitamist</string>
@@ -1230,13 +1538,14 @@ Enne rakendusse sisenemist näidatakse kalkulaatori ekraani.</string>
   <string name="prompt_max_iterations_unlimited">Piiramatu</string>
   <string name="prompt_max_iterations_global_default">Globaalne vaikeväärtus (%d)</string>
   <string name="prompt_max_iterations_summary_with_value">Alista globaalsed maksimaalsed iteratsioonid selle käsu jaoks. 0 = piiramatu.\nPraegune: %s</string>
+  <string name="prompt_max_iterations_use_global">Kasuta üldist seadet (%s)</string>
   <!--Prompt Manager-->
   <string name="manage_prompts">Halda AI käske</string>
   <string name="manage_prompts_summary">Loo ja muuda AI käske</string>
   <string name="ai_settings">AI seaded</string>
   <string name="ai_connection_settings">Ühenduse seaded</string>
   <string name="ai_setup_title">Seadista AI</string>
-  <string name="ai_setup_description">AndBible saab kasutada AI-d piibli teksti tõlkimiseks, salmide selgitamiseks, kokkuvõtete loomiseks jne. Alustamiseks seadista ühendus OpenAI-ühilduva API teenusepakkujaga.</string>
+  <string name="ai_setup_description">AndBible oskab tehisintellekti abil tõlkida Piibli teksti, selgitada salme, koostada kokkuvõtteid ja palju muud. Alustamiseks seadista ühendus tehisintellekti pakkujaga, näiteks OpenAI, Anthropic või Google Gemini.</string>
   <string name="ai_configure_button">Seadista ühendus</string>
   <string name="ai_settings_shortcut_summary">AI ühenduse ja käskude seaded</string>
   <string name="ai_provider_tier_recommended">Soovitatud</string>
@@ -1248,7 +1557,6 @@ Enne rakendusse sisenemist näidatakse kalkulaatori ekraani.</string>
   <string name="ai_models_summary_none">Mudeleid pole seadistatud</string>
   <string name="ai_add_provider">Lisa teenusepakkuja</string>
   <string name="ai_provider_edit">Muuda</string>
-  <string name="ai_provider_delete_confirm">Kustuta teenusepakkuja \"%1$s\"? Seda teenusepakkujat kasutavad käsud lähevad tagasi vaikimisi.</string>
   <string name="ai_provider_api_key_not_set">API võti on seadmata</string>
   <string name="ai_provider_select_type">Vali teenusepakkuja tüüp</string>
   <string name="ai_provider_name">Teenusepakkuja nimi</string>
@@ -1268,7 +1576,6 @@ Enne rakendusse sisenemist näidatakse kalkulaatori ekraani.</string>
   <string name="edit_model_title">Muuda mudelit</string>
   <string name="model_saved">Mudel salvestatud</string>
   <string name="model_deleted">Mudel kustutatud</string>
-  <string name="model_delete_confirm">Kustutada mudel \"%1$s\"?</string>
   <string name="model_set_default">Sea vaikemudel</string>
   <string name="model_select_provider">Teenusepakkuja</string>
   <string name="model_supported_badge">✓ Toetatud</string>
@@ -1308,7 +1615,6 @@ Enne rakendusse sisenemist näidatakse kalkulaatori ekraani.</string>
   <string name="ai_disclaimer_point8">Sinu andmed saadetakse valitud AI teenusepakkuja serveritesse. API võtit kasutades nõustud selle teenusepakkuja tingimuste ja privaatsuspoliitikaga. Ise hostitatavad mudelid on võimalikud, kuid nõuavad rohkem tehnilist teadlikkust ega pruugi anda sama häid tulemusi kui ärilised mudelid.</string>
   <string name="ai_disclaimer_point9">AI teenusepakkujad küsivad API kasutuse eest tasu. AndBiblis kuvatavad kuluarvestused on ligikaudsed — kontrolli tegelikke tasusid alati oma teenusepakkuja arveldusest.</string>
   <string name="ai_disclaimer_accept_title">Nõustu AI lahtiütlusega</string>
-  <string name="ai_disclaimer_accept_button">Nõustun ja võtan täieliku vastutuse</string>
   <string name="prompt_permission_mode">Lubade režiim</string>
   <string name="prompt_permission_mode_description">Juhib, millal on nõutav kasutaja kinnitus enne AI kirjutamistoiminguid. Allpool olevad tööriista seaded võivad seda üksikute tööriistade puhul alistada.</string>
   <string name="agent_permission_mode_summary">Juhib, millal on nõutav kasutaja kinnitus enne AI kirjutamistoiminguid</string>
@@ -1363,6 +1669,7 @@ Enne rakendusse sisenemist näidatakse kalkulaatori ekraani.</string>
   <string name="built_in_prompt_notice">See on sisseehitatud käsk, mida ei saa muuta. Kasuta \"Kopeeri kohandamiseks\", et luua muudetav koopia.</string>
   <string name="copy_to_customize">Kopeeri kohandamiseks</string>
   <string name="prompt_copied">Käsk kopeeritud</string>
+  <string name="prompt_copy_failed">Käsku ei õnnestunud kopeerida. See võib olla kustutatud.</string>
   <string name="delete_prompt_confirmation">Kustutada käsk \"%s\"?</string>
   <string name="prompt_name_required">Käsu nimi on nõutav</string>
   <string name="prompt_template_required">Käsu mall on nõutav</string>
@@ -1423,7 +1730,6 @@ Enne rakendusse sisenemist näidatakse kalkulaatori ekraani.</string>
   <string name="default_prompt_custom_desc">Käivita kohandatud ülesanne valitud tekstikohal</string>
   <string name="default_prompt_custom_template">Järgi kasutaja ülesande kirjeldust valitud piiblikoha jaoks.</string>
   <string name="copy">Kopeeri</string>
-  <string name="delete_prompt_confirm_message">Oled kindel, et soovid selle käsu kustutada?</string>
   <string name="ai_hide_prompt">Peida</string>
   <string name="ai_restore_hidden_prompts">Taasta peidetud käsud</string>
   <string name="ai_prompt_hidden">Käsk peidetud</string>
@@ -1508,8 +1814,6 @@ Enne rakendusse sisenemist näidatakse kalkulaatori ekraani.</string>
   <string name="permission_allow_all_session">Luba kõik tööriistad sel seansil</string>
   <string name="permission_allow_always">Luba alati \"%1$s\"</string>
   <string name="permission_deny">Keeldu</string>
-  <string name="permission_always_allow_confirm_title">Lubada alati?</string>
-  <string name="permission_always_allow_confirm">Oled kindel, et soovid alati lubada \"%1$s\"?</string>
   <string name="permission_always_allow_confirm_reset_hint">Seda saab AI seadetes lähtestada.</string>
   <!--Agent Tool Permission Settings-->
   <string name="manage_tool_permissions_title">Tööriista load</string>
@@ -1570,6 +1874,8 @@ Enne rakendusse sisenemist näidatakse kalkulaatori ekraani.</string>
   <string name="tool_option_default_disabled">Vaikimisi (keelatud)</string>
   <string name="tool_option_default_allowed">Vaikimisi (lubatud)</string>
   <string name="tool_option_default_denied">Vaikimisi (keelatud)</string>
+  <string name="tool_description_info">Näita tööriista kirjeldust</string>
+  <string name="tool_permission_mixed">Segatud</string>
   <!--Per-Prompt Model Override-->
   <string name="prompt_model_override">Mudel</string>
   <string name="prompt_model_default">Vaikimisi</string>
@@ -1589,6 +1895,12 @@ Enne rakendusse sisenemist näidatakse kalkulaatori ekraani.</string>
   <string name="agent_log_response_received">Vastus saadud</string>
   <string name="agent_log_saved">Salvestatud: %s</string>
   <string name="agent_log_done">Valmis: %s</string>
+  <string name="agent_activity_title">AI-agent</string>
+  <string name="agent_activity_title_in">AI-agent: %s</string>
+  <string name="agent_activity_waiting">Ootab sinu luba</string>
+  <string name="agent_activity_waiting_for">Ootab sinu luba: %s</string>
+  <string name="agent_activity_failed">AI-agent ebaõnnestus</string>
+  <string name="agent_activity_attention_needed">AI-agent vajab sinu tähelepanu</string>
   <string name="agent_log_cancelled">Tühistatud</string>
   <string name="agent_already_running">AI agent on juba töötamas. Palun oota või peata see esmalt.</string>
   <!--AI Agent Notifications-->
@@ -1606,18 +1918,23 @@ Enne rakendusse sisenemist näidatakse kalkulaatori ekraani.</string>
   <string name="my_document_new_name">Dokument %d</string>
   <string name="my_document_create_title">Loo uus dokument</string>
   <string name="my_document_rename_title">Nimeta dokument ümber</string>
-  <string name="my_document_delete_confirmation">Kustutada dokument \"%s\"?</string>
-  <string name="my_document_cannot_delete_ai_documents">AI dokumente ei saa kustutada, kui need sisaldavad lehti. Kustuta esmalt lehed.</string>
+  <string name="show_secret">Näita</string>
+  <string name="hide_secret">Peida</string>
+  <string name="ai_documents_name">AI dokumendid</string>
+  <string name="ai_documents_description">AI poolt automaatselt loodud dokumendid</string>
   <string name="my_document_save_changes">Salvestada muudatused?</string>
   <string name="my_document_no_description">Kirjeldus puudub</string>
   <string name="my_document_edit_description">Muuda kirjeldust</string>
   <string name="my_document_pages_title">%s - Lehed</string>
-  <string name="my_document_pages_empty">Selles dokumendis pole lehti.</string>
   <string name="my_document_page_rename_title">Nimeta leht ümber</string>
-  <string name="my_document_page_delete_confirmation">Kustutada leht \"%s\"?</string>
+  <string name="my_document_pages_delete_confirmation">Kas kustutada need lehed?</string>
+  <string name="my_documents_switch_document">Vaheta dokumenti</string>
   <string name="my_document_new_page_name">Leht %1$d</string>
   <string name="my_document_create_page_title">Uus leht</string>
   <string name="my_document_content_type_label">Sisu tüüp</string>
+  <string name="my_document_content_type_markdown">Markdown</string>
+  <string name="my_document_content_type_html">HTML</string>
+  <string name="my_document_pages_empty">Selles dokumendis pole lehti.</string>
   <string name="my_document_import_page">Impordi Markdown/HTML</string>
   <string name="my_document_export_page">Ekspordi leht</string>
   <string name="my_document_imported_page_name">Imporditud</string>
@@ -1677,7 +1994,6 @@ Enne rakendusse sisenemist näidatakse kalkulaatori ekraani.</string>
   <string name="cloud_doc_show_removed">Näita eemaldatud dokumente</string>
   <string name="cloud_doc_status_removed">Pilvest eemaldatud</string>
   <string name="cloud_doc_status_still_installed">on siin endiselt paigaldatud</string>
-  <string name="cloud_doc_purge_confirm">Kas eemaldada \"%1$s\" pilve ajaloost jäädavalt? Kui see on endiselt paigaldatud teises seadmes, võib see seade selle järgmisel sünkroonimisel pilve tagasi laadida.</string>
   <string name="cloud_doc_action_download">Lae alla</string>
   <string name="cloud_doc_action_push">Lae pilve</string>
   <string name="cloud_doc_action_remove_cloud">Eemalda pilvest</string>
@@ -1688,8 +2004,6 @@ Enne rakendusse sisenemist näidatakse kalkulaatori ekraani.</string>
   <string name="cloud_doc_action_dont_sync">Ära sünkrooni pilve</string>
   <string name="cloud_doc_action_allow_sync">Sünkrooni pilve</string>
   <string name="cloud_doc_action_purge">Eemalda pilve ajaloost</string>
-  <string name="cloud_doc_remove_all_confirm">Kas eemaldada %1$s pilvest ja kõigist teie seadmetest, kaasa arvatud sellest?</string>
-  <string name="cloud_doc_remove_cloud_confirm">Kas eemaldada %1$s pilvest? Selles seadmes olev koopia säilitatakse; sisselülitatud dokumentide sünkroonimisega seadmed eemaldavad selle samuti.</string>
   <string name="cloud_doc_sync_now">Sünkrooni kohe</string>
   <string name="cloud_doc_rescan">Skanni pilvest uuesti</string>
   <string name="cloud_doc_sync_now_download">Lae alla uued ja uuendatud dokumendid</string>
@@ -1701,6 +2015,14 @@ Enne rakendusse sisenemist näidatakse kalkulaatori ekraani.</string>
   <string name="cloud_doc_summary_download">Lae alla %1$d</string>
   <string name="cloud_doc_summary_download_size">Lae alla %1$d (%2$s)</string>
   <string name="cloud_doc_wifi_waiting">Automaatsed allalaadimised algavad Wi-Fi võrgus.</string>
+    <plurals name="cloud_doc_sync_now_count">
+        <item quantity="one">%1$d dokument</item>
+        <item quantity="other">%1$d dokumenti</item>
+    </plurals>
+    <plurals name="cloud_doc_sync_now_count_size">
+        <item quantity="one">%1$d dokument (%2$s)</item>
+        <item quantity="other">%1$d dokumenti (%2$s)</item>
+    </plurals>
   <string name="cloud_doc_sync_now_count_none">Pole midagi üle kanda</string>
   <string name="cloud_doc_selected_count">%1$d valitud</string>
   <string name="cloud_doc_bulk_skipped">Jäeti vahele %1$d mitterakenduvat</string>
@@ -1711,4 +2033,418 @@ Enne rakendusse sisenemist näidatakse kalkulaatori ekraani.</string>
   <string name="document_sync_started">Dokumentide sünkroonimine alustatud</string>
   <string name="document_sync_enable_dialog_title">Kas alustada dokumentide sünkroonimist?</string>
   <string name="document_sync_enable_dialog_nothing">Ülekandmiseks pole veel dokumente. Äsja paigaldatud dokumendid sünkroonitakse automaatselt.</string>
+  <string name="help_document_sync_text">Dokumentide sünkroonimine kopeerib sinu paigaldatud piiblid, kommentaarid ja muud dokumendid pilve ning hoiab need sinu seadmete vahel sünkroonis. Selle vaate abil näed, mis on pilves salvestatud, saad üksikuid dokumente alla laadida või üles laadida, dokumente eemaldada ning juhtida, mis sellesse seadmesse sünkroonitakse.</string>
+  <string name="background_image_title">Taustapilt</string>
+  <string name="background_image_none">Taust puudub</string>
+  <string name="background_image_import">Impordi galeriist…</string>
+  <string name="background_image_empty">Imporditud pilte pole veel. Lisamiseks puuduta \"Impordi galeriist…\".</string>
+  <string name="background_image_importing">Importimine…</string>
+  <string name="background_image_day">Taustapilt (päev)</string>
+  <string name="background_image_night">Taustapilt (öö)</string>
+  <string name="background_image_opacity_day">Taustapildi läbipaistmatus (päev)</string>
+  <string name="background_image_opacity_night">Taustapildi läbipaistmatus (öö)</string>
+  <string name="background_image_change">Muuda</string>
+  <string name="color_picker_title">Vali värv</string>
+  <string name="color_picker_presets">Eelseadistused</string>
+  <string name="color_picker_custom">Kohandatud</string>
+  <string name="bookmark_expand_row">Näita kogu teksti</string>
+  <string name="bookmark_collapse_row">Näita vähem</string>
+  <string name="bookmark_label_filter">Filtreeri sildi järgi</string>
+  <string name="document_quick_all_documents">Kõik dokumendid…</string>
+  <string name="document_quick_tab_recent">Hiljutised</string>
+  <string name="document_quick_tab_for_verse">See salm</string>
+  <string name="document_quick_tab_last_filter">Viimane filter</string>
+  <string name="document_quick_tab_all">Kõik</string>
+  <!--Round 17e: document list filter/sort/group sheet-->
+  <string name="doc_arrange_title">Filtreeri ja sorteeri</string>
+  <string name="doc_arrange_repository">Hoidla</string>
+  <string name="doc_arrange_all_repositories">Kõik hoidlad</string>
+  <string name="doc_arrange_sort">Sortimisjärjekord</string>
+  <string name="doc_arrange_group_by">Rühmita</string>
+  <string name="doc_arrange_remember">Jäta need seaded meelde</string>
+  <string name="doc_arrange_reset">Lähtesta vaikeseadetele</string>
+  <string name="doc_arrange_more_filters">Rohkem filtreid</string>
+  <string name="doc_arrange_reorder">Järjesta ümber</string>
+  <string name="doc_sort_ascending">Kasvav</string>
+  <string name="doc_sort_descending">Kahanev</string>
+  <string name="doc_sort_status">Olek</string>
+  <string name="doc_sort_recommended">Soovitatud esimesena</string>
+  <string name="doc_sort_name">Nimi</string>
+  <string name="doc_sort_size">Suurus</string>
+  <string name="doc_group_none">Rühmitamata</string>
+  <!--Round 17e-1: per-value labels for a STATUS-grouped list's headers (documentGroupHeaderLabel
+         in DocumentSelectionScreen.kt), one per DocRow.sortStatusRank value. Distinct from the
+         "doc_sort_status" dimension name ("Status") used in the sort-order sheet.-->
+  <string name="doc_group_status_downloading">Allalaadimisel</string>
+  <string name="doc_group_status_update_available">Uuendus saadaval</string>
+  <string name="doc_group_status_installed">Paigaldatud</string>
+  <string name="doc_group_status_not_installed">Paigaldamata</string>
+  <string name="prompt_filter_title">Filtreeri käske</string>
+  <string name="prompt_filter_type">Tüüp</string>
+  <string name="prompt_type_addon">Lisandmoodul</string>
+  <string name="prompt_type_user">Kohandatud</string>
+  <string name="prompt_filter_clear">Tühjenda filtrid</string>
+  <string name="prompt_favorite_add">Lisa lemmikutesse</string>
+  <string name="prompt_favorite_remove">Eemalda lemmikutest</string>
+  <string name="window_unmaximise">Taasta kõik aknad</string>
+  <string name="window_menu_button">Akna menüü</string>
+  <string name="paste_from_clipboard">Kleebi</string>
+  <!--R3 (accessibility audit)-->
+  <string name="sheet_drag_handle">Lohistamispide</string>
+  <!--I3b legacy migration-->
+  <string name="legacy_migration_progress">Andmete uuendamine…</string>
+  <string name="legacy_migration_progress_neutral">Uuendamine…</string>
+  <string name="legacy_migration_failed_title">Sinu andmeid ei õnnestunud uuendada</string>
+  <string name="legacy_migration_failed_message">Sinu andmed rakenduse eelmisest versioonist on sellel seadmel turvaliselt alles ja muutmata. Vali, mida edasi teha.</string>
+  <string name="legacy_migration_failed_keychain">Eelmise versiooni salvestatud paroole ei õnnestunud lugeda. Ava seadme lukk, seejärel sulge rakendus ja ava see uuesti.</string>
+  <string name="legacy_migration_rollback_pending">Uuendamine katkes ja pole veel täielikult tagasi võetud. Tagasivõtmise lõpetamiseks sulge rakendus ja ava see uuesti.</string>
+  <string name="legacy_migration_save_old_data">Salvesta vanad andmed</string>
+  <string name="legacy_migration_send_report">Saada veateade</string>
+  <string name="legacy_migration_try_again">Proovi uuesti</string>
+  <string name="legacy_migration_try_again_hint">Uuesti proovimiseks sulge rakendus ja ava see uuesti.</string>
+  <string name="legacy_migration_restore_backup">Taasta varukoopia</string>
+  <string name="legacy_migration_start_fresh">Alusta ilma vanade andmeteta</string>
+  <string name="legacy_migration_start_fresh_confirm">Sinu vanad andmed jäävad sellesse seadmesse. Saad need hiljem seadetes importida.</string>
+  <string name="legacy_import_title">Impordi andmed rakenduse eelmisest versioonist</string>
+  <string name="legacy_import_summary">Asenda praegused andmed rakenduse eelmise versiooni andmetega</string>
+  <string name="legacy_import_confirm">See asendab sinu praegused tööalad, järjehoidjad ja muud andmed rakenduse eelmise versiooni andmetega. Praeguste andmete koopia jääb sellesse seadmesse alles.</string>
+  <string name="legacy_import_reopen">Andmete importimiseks sulge rakendus ja ava see uuesti.</string>
+  <string name="legacy_notice_icloud">Sünkroonimine kasutab nüüd iCloud Drive\'i. Lülita see uuesti sisse menüüs Seaded → Sünkroonimine. See seade säilitab, mis tal oli; muudatused sinu teistest seadmetest saabuvad, kui sünkroonimine on uuesti seadistatud. Vanade iCloudi andmete vabastamiseks: Seaded → sinu nimi → iCloud → Halda salvestusruumi → AndBible.</string>
+  <string name="legacy_notice_nextcloud">Sinu Nextcloudi ühendus võeti üle, kuid sünkroonimine on väljas. Lülita see sisse menüüs Seaded → Sünkroonimine ning vali, kas tuua pilvest või luua uus.</string>
+  <string name="legacy_notice_nextcloud_unsent">Mõned selle seadme muudatused polnud veel Nextcloudi saadetud. Neid ei saadetud ja need jäävad ainult sellesse seadmesse.</string>
+    <plurals name="legacy_notice_bookmarks_skipped">
+        <item quantity="one">%1$d järjehoidjat ei õnnestunud usaldusväärselt paigutada ja seda ei imporditud. See on säilitatud sinu vanade andmetega selles seadmes.</item>
+        <item quantity="other">%1$d järjehoidjat ei õnnestunud usaldusväärselt paigutada ja neid ei imporditud. Need on säilitatud sinu vanade andmetega selles seadmes.</item>
+    </plurals>
+  <!--H2: platform-neutral iOS recommendation.-->
+  <string name="tell_friend_message2_device">See on võimas, kuid lihtsasti kasutatav võrguühenduseta piibliuurimise rakendus.</string>
+  <string name="webdav_untrusted_certificate_message_device">See seade ei usalda serveri %1$s sertifikaati. Usalda seda ainult siis, kui tunned selle ära, näiteks seetõttu, et seadistasid selle serveri ise.\n\nSubjekt: %2$s\nVäljaandja: %3$s\nKehtib: %4$s – %5$s\nSHA-256: %6$s</string>
+  <!--I2c-B-->
+  <string name="custom_repository_https_required">Kohandatud hoidlad peavad kasutama turvalist https:// aadressi.</string>
+  <string name="custom_repository_https_required_refresh">%1$s kasutab http:// aadressi. Kasutada saab ainult https:// hoidlaid.</string>
+  <string name="document_sync_activity_title">Dokumentide sünkroonimine</string>
+  <string name="document_sync_enabled">Dokumentide sünkroonimine on lubatud</string>
+  <string name="document_sync_disabled">Dokumentide sünkroonimine on keelatud</string>
+  <string name="document_sync_no_transfer">dokumentide ülekannet ei toimu</string>
+  <string name="document_sync_settings_summary">%1$s; %2$s</string>
+  <string name="document_sync_transfer_running">Dokumentide ülekanne käib</string>
+  <string name="document_sync_counts">%1$d / %2$d toimingut</string>
+  <string name="document_sync_idle">Dokumentide sünkroonimine on jõude: %1$s</string>
+  <string name="document_sync_running">Dokumentide sünkroonimine käib: %1$s</string>
+  <string name="document_sync_finished">Dokumentide sünkroonimise järjekord on lõppenud: %1$s</string>
+  <string name="document_sync_failed">Dokumentide sünkroonimise järjekord ebaõnnestus: %1$s</string>
+  <string name="document_sync_incomplete">Dokumentide sünkroonimine on pooleli jäänud: %1$s. Ava AndBible ja käivita sünkroonimine uuesti.</string>
+  <string name="document_sync_cancelled">Dokumentide sünkroonimine tühistati: %1$s</string>
+  <string name="document_sync_interrupted">Dokumentide sünkroonimine katkes: %1$s. Ava AndBible ja käivita sünkroonimine uuesti.</string>
+  <string name="document_sync_operation_push">Üleslaadimine</string>
+  <string name="document_sync_operation_download">Allalaadimine</string>
+  <string name="document_sync_operation_remove">Eemaldamine</string>
+  <string name="document_sync_operation_purge">Tühjendamine</string>
+  <string name="document_sync_operation_uninstall">Desinstallimine</string>
+  <string name="document_sync_operation_label">%1$s %2$s</string>
+  <string name="document_sync_running_detail">%1$s — %2$s</string>
+  <string name="document_sync_running_bytes">%1$s — %2$s: %3$d baiti vastu võetud</string>
+  <string name="document_sync_running_bytes_total">%1$s — %2$s: %3$d / %4$d baiti vastu võetud</string>
+  <string name="document_sync_finishing">%1$s — %2$s: toimingu lõpetamine</string>
+  <string name="release_notice_kicker">AndBible %s</string>
+  <string name="release_notice_headline_start">Sinu Piibel,</string>
+  <string name="release_notice_headline_accent">nüüd igas seadmes</string>
+  <string name="release_notice_platform_iphone_ipad">iPhone &amp; iPad</string>
+  <string name="release_notice_video_title">Vaata, mis on versioonis %s uut</string>
+  <string name="release_notice_video_subtitle">Videotuur YouTube\'is</string>
+  <string name="release_notice_computer_title">Laadi AndBible oma arvutisse alla</string>
+  <string name="release_notice_computer_subtitle">Windows, Mac ja Linux</string>
+  <string name="release_notice_share_title">Jaga AndBible\'it sõbraga</string>
+  <string name="release_notice_share_subtitle">Link või QR-kood · ka menüüs</string>
+  <string name="release_notice_sponsor">Toeta arendust</string>
+  <string name="release_notice_website">Külasta andbible.org</string>
+  <string name="release_notice_free_no_ads">AndBible on tasuta ja reklaamivaba</string>
+  <string name="release_notice_dont_show_again">Ära näita enam</string>
+  <string name="release_notice_platform_install">Ava paigaldusjuhised</string>
+  <string name="recommend_intro">Tahaksin sulle soovitada AndBible\'it.</string>
+  <string name="recommend_body">See on tasuta ja reklaamivaba Piibliuurimise rakendus telefonidele, tahvelarvutitele ja arvutitele.</string>
+  <string name="recommend_get_it">Laadi see siit alla: %s</string>
+  <string name="recommend_share_link">Jaga linki</string>
+  <string name="recommend_qr_caption">Skänneeri, et laadida AndBible alla oma telefoni, tahvelarvutisse või arvutisse.</string>
+  <string name="desktop_activation_failed">AndBible juba töötab, kuid selle aken ei reageerinud. Lülitu töötavale aknale ja proovi uuesti. Sissetulevate failide kohaletoimetamist ei kinnitatud.</string>
+  <!--dialog copy: B3a-->
+  <string name="ai_cannot_be_undone_detail">Seda ei saa tagasi võtta.</string>
+  <string name="ai_raw_log_delete_lead">Kustutada see logi?</string>
+  <string name="ai_provider_delete_lead">Kustutada teenusepakkuja „%1$s”?</string>
+  <string name="ai_provider_delete_detail">Käsud, mis seda kasutavad, lähevad tagasi vaiketeenusepakkuja juurde.</string>
+  <string name="ai_model_delete_lead">Kustutada mudel „%1$s”?</string>
+  <string name="ai_prompt_delete_named_lead">Kustutada käsk „%1$s”?</string>
+  <string name="ai_prompt_delete_lead">Kustutada see käsk?</string>
+  <string name="ai_reset_usage_detail">Märkide ja kulu kogusummad lähevad nulli. Seda ei saa tagasi võtta.</string>
+  <string name="ai_reset_usage_button">Nulli</string>
+  <string name="ai_disclaimer_accept">Nõustun</string>
+  <string name="llm_continue_iterations_lead">Jätkata veel %1$d iteratsiooniga?</string>
+  <string name="llm_continue_iterations_detail">AI-agent jõudis %1$d iteratsiooni piirini ilma lõpetamata.</string>
+  <string name="llm_continue_button">Jätka</string>
+  <string name="permission_always_allow_lead">Lubada alati „%1$s”?</string>
+  <string name="permission_always_allow_button">Luba alati</string>
+  <string name="ai_bug_report_send_lead">Saata AI veaaruanne?</string>
+  <string name="ai_bug_report_send_button">Saada</string>
+  <!--end dialog copy: B3a-->
+  <!--BEGIN generated by sitegen.app_toc, do not edit-->
+  <string name="user_guide_section_getting_started">Alustamine</string>
+  <string name="user_guide_section_reading_workspace">Lugemine ja tööruum</string>
+  <string name="user_guide_section_bookmarks_notes">Järjehoidjad ja märkmed</string>
+  <string name="user_guide_section_study_tools">Uurimistööriistad</string>
+  <string name="user_guide_section_bible_documents">Piiblidokumendid</string>
+  <string name="user_guide_section_sharing_backup_sync">Jagamine, varundamine ja sünkroonimine</string>
+  <string name="user_guide_section_desktop_platforms">Töölaud ja platvormid</string>
+  <string name="user_guide_section_customisation_advanced">Kohandamine ja täpsemad võimalused</string>
+  <string name="user_guide_section_help_reference">Abi ja teatmeteave</string>
+  <string name="user_guide_page_getting_started">Paigaldamine ja esmakordne käivitamine</string>
+  <string name="user_guide_page_navigation">Rakenduses orienteerumine</string>
+  <string name="user_guide_page_verse_action_dialog">Salmimenüü</string>
+  <string name="user_guide_page_windows">Aknad</string>
+  <string name="user_guide_page_workspaces">Tööruumid</string>
+  <string name="user_guide_page_look_and_feel">Välimus ja seaded</string>
+  <string name="user_guide_page_speak">Loe ette: kuula Piiblit</string>
+  <string name="user_guide_page_bookmarks">Järjehoidjad</string>
+  <string name="user_guide_page_labels">Sildid ja esiletõstud</string>
+  <string name="user_guide_page_notes">Märkmed</string>
+  <string name="user_guide_page_study_pads">Uurimise märkmikud</string>
+  <string name="user_guide_page_search">Otsing</string>
+  <string name="user_guide_page_reading_plans">Lugemiskavad</string>
+  <string name="user_guide_page_reading_progress">Lugemise edenemine</string>
+  <string name="user_guide_page_memorize">Päheõppimine</string>
+  <string name="user_guide_page_ai">AI piibliuurimise abiline</string>
+  <string name="user_guide_page_usage">Uurimise töövood</string>
+  <string name="user_guide_page_documents">Dokumendikogu</string>
+  <string name="user_guide_page_my_documents">Minu dokumendid ja EPUB-raamatud</string>
+  <string name="user_guide_page_custom_repositories">Kohandatud hoidlad</string>
+  <string name="user_guide_page_share">Jagamine</string>
+  <string name="user_guide_page_bible_links">Piiblilingid</string>
+  <string name="user_guide_page_backup_restore">Varundamine ja taastamine</string>
+  <string name="user_guide_page_cloud_sync">Pilvesünkroonimine</string>
+  <string name="user_guide_page_document_sync">Dokumentide sünkroonimine</string>
+  <string name="user_guide_page_desktop">AndBible Windowsis ja Linuxis</string>
+  <string name="user_guide_page_platform_differences">Platvormide erinevused</string>
+  <string name="user_guide_page_discrete_build">Diskreetne versioon</string>
+  <string name="user_guide_page_customisation">Kohandamine</string>
+  <string name="user_guide_page_customisation_custom_css">Kohandatud CSS</string>
+  <string name="user_guide_page_customisation_module_creation">Moodulite loomine</string>
+  <string name="user_guide_page_faq">Korduma kippuvad küsimused</string>
+  <string name="user_guide_page_support">Tugi</string>
+  <string name="user_guide_page_contribute">Anna oma panus</string>
+  <string name="tutorial_title_whats_new_6_0">AndBible 6.0 uuendused</string>
+  <string name="tutorial_title_01_getting_started">Alustamine: paigaldamine ja esimesed piiblid</string>
+  <string name="tutorial_title_02_finding_your_way">Rakendusega tutvumine</string>
+  <string name="tutorial_title_03_verse_menu">Salmi menüü</string>
+  <string name="tutorial_title_04_strongs_dictionaries_crossrefs">Strongi numbrid, sõnaraamatud ja ristviited</string>
+  <string name="tutorial_title_05_windows_1_open_and_arrange">Aknad, 1. osa: avamine ja korraldamine</string>
+  <string name="tutorial_title_06_windows_2_pin_sync_links">Aknad, 2. osa: kinnitamine, sünkroonimine ja lingid</string>
+  <string name="tutorial_title_07_workspaces">Tööruumid</string>
+  <string name="tutorial_title_08_bookmarks">Järjehoidjad</string>
+  <string name="tutorial_title_09_labels_and_highlights">Sildid ja esiletõstmised</string>
+  <string name="tutorial_title_10_notes">Märkmed</string>
+  <string name="tutorial_title_11_study_pads">Uurimise märkmikud</string>
+  <string name="tutorial_title_12_search_1_basics">Otsing, 1. osa: põhitõed</string>
+  <string name="tutorial_title_13_search_2_advanced">Otsing, 2. osa: fraasid, metamärgid ja AND/OR</string>
+  <string name="tutorial_title_14_speak">Ettelugemine: kuula Piiblit</string>
+  <string name="tutorial_title_15_reading_plans_and_progress">Lugemiskavad ja lugemise edenemine</string>
+  <string name="tutorial_title_16_backup_and_restore">Varundamine ja taastamine</string>
+  <string name="tutorial_title_17_sync_1_google_drive">Sünkroonimine, 1. osa: Google Drive</string>
+  <string name="tutorial_title_18_sync_2_more_backends_and_documents">Sünkroonimine, 2. osa: Nextcloud, WebDAV ja dokumendid</string>
+  <string name="tutorial_title_19_appearance_1_night_mode_fonts_colours">Välimus, 1. osa: öörežiim, fondid ja värvid</string>
+  <string name="tutorial_title_20_appearance_2_global_workspace_window">Välimus, 2. osa: üldised, tööruumi ja akna seaded</string>
+  <string name="tutorial_title_21_document_library">Dokumentide kogu</string>
+  <string name="tutorial_title_22_load_files_and_custom_repositories">Failid ja kohandatud hoidlad</string>
+  <string name="tutorial_title_23_my_documents_and_epub">Minu dokumendid ja EPUB-raamatud</string>
+  <string name="tutorial_title_24_sharing_and_bible_links">Salmide ja uurimise märkmike jagamine ning piiblilingid</string>
+  <string name="tutorial_title_25_memorize">Päheõppimine: õpi salmid pähe</string>
+  <string name="tutorial_title_26_desktop">AndBible arvutis</string>
+  <string name="tutorial_title_27_study_workflows_1_topical_and_sermon">Uurimisviisid, 1. osa: teemauuring ja jutluse märkmed</string>
+  <string name="tutorial_title_28_study_workflows_2_word_study_and_devotions">Uurimisviisid, 2. osa: sõnauuring ja palvused</string>
+  <string name="tutorial_title_29_ai_1_getting_started">AI abiline, 1. osa: alustamine</string>
+  <string name="tutorial_title_30_ai_2_prompts">AI abiline, 2. osa: käskude käivitamine</string>
+  <string name="tutorial_title_31_ai_3_tools_data_permissions">AI abiline, 3. osa: tööriistad, sinu andmed ja load</string>
+  <string name="tutorial_title_32_ai_4_custom_prompts_costs_sync">AI abiline, 4. osa: oma käsud, kulud ja sünkroonimine</string>
+  <!--END generated by sitegen.app_toc, do not edit-->
+  <!--dialog copy: B2a-->
+  <string name="dialog_discard_changes_lead">Loobuda muudatustest?</string>
+  <string name="dialog_keep_editing">Jätka muutmist</string>
+  <string name="dialog_label_delete_lead">Kustutada silt “%1$s”?</string>
+  <string name="dialog_label_delete_detail">Selle uurimise märkmiku märkmed kustutatakse samuti. Seda ei saa tagasi võtta.</string>
+    <plurals name="dialog_label_delete_orphans_detail">
+        <item quantity="one">%1$d järjehoidjal pole muud silti.</item>
+        <item quantity="other">%1$d järjehoidjal pole muud silti.</item>
+    </plurals>
+    <plurals name="dialog_label_delete_both">
+        <item quantity="one">Kustuta silt ja %1$d järjehoidja</item>
+        <item quantity="other">Kustuta silt ja %1$d järjehoidjat</item>
+    </plurals>
+  <string name="dialog_label_delete_both_consequence">Järjehoidjad ja nende märkmed kustutatakse.</string>
+  <string name="dialog_label_delete_only_consequence">Järjehoidjad jäävad alles, ilma sildita.</string>
+    <plurals name="dialog_bookmarks_remove_lead">
+        <item quantity="one">Eemaldada see järjehoidja?</item>
+        <item quantity="other">Eemaldada %1$d järjehoidjat?</item>
+    </plurals>
+    <plurals name="dialog_bookmarks_remove_detail">
+        <item quantity="one">Selle märge eemaldatakse samuti.</item>
+        <item quantity="other">Nende märkmed eemaldatakse samuti.</item>
+    </plurals>
+  <string name="dialog_labels_reset_workspace_lead">Eemaldada sellest tööalast kõik automaatselt määratavad sildid?</string>
+  <string name="dialog_labels_reset_hidden_lead">Näidata kõiki peidetud silte uuesti?</string>
+  <string name="dialog_labels_reset_shown_detail">Sildid, mille loendist peitsid, näidatakse uuesti.</string>
+  <!--end dialog copy: B2a-->
+  <!--dialog copy: B3c-->
+  <string name="install_document_question">Paigaldada „%s”?</string>
+  <string name="install_action">Paigalda</string>
+  <string name="install_from_file_question">Paigaldada dokumendid failist?</string>
+  <string name="overwrite_files_detail">Need failid on juba olemas:%s</string>
+  <string name="import_studypads_question">Importida need uurimise märkmikud?</string>
+  <string name="import_action">Impordi</string>
+  <string name="restore_backup_question">Taastada selle varukoopia dokumendid?</string>
+  <string name="restore_backup_detail">See fail on AndBible\'i dokumentide varukoopia.</string>
+  <string name="update_document_question">Uuendada see dokument?</string>
+  <string name="update_action">Uuenda</string>
+  <string name="download_documents_question">Laadida dokumendid alla?</string>
+  <string name="download_persecution_warning">Kui elad riigis, kus kristlasi taga kiusatakse, võib olla vaja olla ettevaatlik kristliku materjali allalaadimisel internetist. Selle asemel võiksid dokumentide zip-faile hankida turvalisemalt ja paigaldada need valikuga „%1$s”. Kõik allalaadimised dokumendiserveritest on krüptitud (HTTPS).</string>
+  <string name="download_action">Lae alla</string>
+  <string name="download_dont_ask_again">Lae alla, ära küsi uuesti</string>
+  <string name="download_dont_ask_again_consequence">Allalaadimised algavad edaspidi ilma selle küsimuseta.</string>
+  <string name="passphrase_did_not_work">Parool ei toiminud.</string>
+  <string name="try_again">Proovi uuesti</string>
+  <string name="interrupted_downloads_lead">Laadida need dokumendid uuesti alla?</string>
+  <string name="interrupted_downloads_detail">Nende allalaadimine katkestati, seega neid ei paigaldatud.</string>
+  <string name="external_link_open_question">Avada see link sinu brauseris?</string>
+  <string name="open_action">Ava</string>
+  <string name="notification_permission_question">Lubada teavitused?</string>
+  <string name="notification_permission_detail">Teavitused näitavad allalaadimise olekut, töötlemist ja ettelugemise olekut.</string>
+  <string name="allow_action">Luba</string>
+  <string name="rate_question">Hinnata rakendust ja jätta arvustus?</string>
+  <string name="bug_report_email_question">Saata veaaruanne e-kirjaga?</string>
+  <string name="continue_action">Jätka</string>
+  <string name="delete_search_index_question">Kustutada dokumendi „%s” otsinguindeks?</string>
+  <string name="remove_custom_repository_question">Eemaldada kohandatud hoidla „%s”?</string>
+  <string name="download_document_question">Laadida alla „%s”?</string>
+  <string name="choose_file_action">Vali fail</string>
+  <string name="old_webview_question">Kasutada rakendust vana WebView\'ga?</string>
+  <string name="incomplete_translation_question">Jätkata osalise tõlkega?</string>
+  <string name="rate_action">Hinda</string>
+  <!--end dialog copy: B3c-->
+  <!--dialog copy: B2b-->
+  <string name="my_document_delete_lead">Kustutada dokument „%s”?</string>
+  <string name="my_document_page_delete_lead">Kustutada lehekülg „%s”?</string>
+  <string name="my_document_cannot_delete_ai_lead">AI dokumente ei saa kustutada, kuni neis on leheküljed.</string>
+  <string name="my_document_cannot_delete_ai_detail">Kustuta kõigepealt leheküljed.</string>
+  <string name="reading_progress_new_cycle_lead">Alustada uut lugemistsüklit?</string>
+  <string name="reading_progress_new_cycle_detail">Sinu edasijõudmist jälgitakse otsast peale. Eelmise tsükli andmed jäävad alles.</string>
+  <string name="reading_progress_new_cycle_start">Alusta</string>
+  <string name="reset_plan_lead">Nullida see kava?</string>
+  <string name="reset_plan_detail">Sinu alguskuupäev ja edasijõudmine selles kavas tühjendatakse.</string>
+  <string name="set_current_day_lead">Määrata %1$s praeguseks päevaks?</string>
+  <string name="set_current_day_detail">Kõik eelmised päevad märgitakse loetuks.</string>
+  <string name="plan_duplicate_user_plan_lead">Lugemiskava failil on sama nimi kui sisseehitatud kaval.</string>
+  <string name="plan_duplicate_user_plan_detail">Kavafaili ei saa loendisse lisada. Nimeta fail kaustas jsword/readingplan ümber, säilitades selle laiendi .properties.</string>
+  <string name="background_image_delete_lead">Kustutada see taustapilt?</string>
+  <string name="background_image_delete_detail">Tööalad, mis seda veel kasutavad, jäävad ilma pildita.</string>
+  <string name="reset_values_lead">Nullida kõik need väärtused?</string>
+  <string name="revert_setting_lead">Taastada see säte päritud väärtusele?</string>
+  <string name="revert_setting_confirm">Taasta</string>
+  <string name="reset_settings_screen_lead">Nullida sellel ekraanil olevad seaded?</string>
+  <string name="reset_settings_screen_detail">Need naasevad vaikeväärtustele.</string>
+  <string name="memorize_unmark_lead">Eemaldada „%s” päheõpitud olek?</string>
+  <string name="memorize_remove_target_lead">Eemaldada päheõppimise eesmärk „%s”?</string>
+  <string name="dialog_apply">Rakenda</string>
+  <string name="dialog_dont_apply">Ära rakenda</string>
+  <!--/dialog copy: B2b-->
+  <!--dialog copy: B3b-->
+  <string name="cloud_replace_confirm">Asenda</string>
+  <string name="cloud_join_plan_title">Pilves on juba andmeid</string>
+  <string name="cloud_join_plan_lead">Vali iga kategooria jaoks, mida teha.</string>
+  <string name="cloud_join_merge">Liida</string>
+  <string name="cloud_join_merge_detail">Ühenda see seade ja pilv</string>
+  <string name="cloud_join_fetch">Kopeeri pilvest</string>
+  <string name="cloud_join_fetch_detail">Asenda selle seadme andmed</string>
+  <string name="cloud_join_create">Kopeeri pilve</string>
+  <string name="cloud_join_create_detail">Asenda pilve andmed</string>
+  <string name="cloud_join_disable">Ära sünkroonista</string>
+  <string name="cloud_join_disable_detail">Jäta see kategooria välja lülitatuks</string>
+  <string name="cloud_join_upload_note">%s: pilves pole veel andmeid, need laaditakse üles sellest seadmest.</string>
+  <string name="cloud_join_confirm_title">Kas alustada sünkroonimist?</string>
+  <string name="cloud_join_confirm_lead">Juhtub järgmine:</string>
+  <string name="cloud_join_outcome_merge">%s: liidetakse pilvega. Midagi ei lähe kaotsi.</string>
+  <string name="cloud_join_outcome_fetch">%s: selle seadme andmed asendatakse pilve andmetega.</string>
+  <string name="cloud_join_outcome_create">%s: pilve andmed asendatakse selle seadme andmetega.</string>
+  <string name="cloud_join_outcome_disable">%s: jääb välja lülitatuks.</string>
+  <string name="cloud_join_outcome_upload">%s: laaditud üles sellest seadmest.</string>
+  <string name="cloud_join_warning">Asendatud andmeid ei saa taastada. Kui sa pole kindel, tee esmalt varukoopia.</string>
+  <string name="cloud_join_next">Edasi</string>
+  <string name="cloud_join_back">Tagasi</string>
+  <string name="cloud_join_start">Alusta sünkroonimist</string>
+  <string name="cloud_join_replace">Asenda ja sünkroonista</string>
+  <string name="sign_in_failed_lead">Sünkroonimisteenusesse sisselogimine ebaõnnestus.</string>
+  <string name="sync_too_old_lead">See rakendus on liiga vana, et sünkroonida: %s.</string>
+  <string name="sync_patch_gap">Koha %s sünkroonimine on peatatud: serverist puuduvad teise seadme muudatused. Kõigi sinu seadmete saabuvad muudatused on peatatud, kuni puuduvad muudatused kohale jõuavad või sa need vahele jätad; selle seadme muudatusi laaditakse endiselt üles. Vahele jätmiseks ava sünkroonimise seaded.</string>
+  <string name="sync_upload_refused_report">Sinu muudatusi kohas %s ei õnnestunud mitmel järjestikusel sünkroonimisel üles laadida: server keeldub uuest failist. Muude seadmete muudatused jõuavad endiselt kohale. Palun teata sellest probleemist arendajatele.</string>
+  <string name="sync_join_waits">Sünkroonimine „%s“ ootab: selle andmed pilves puuduvad või on poolikud (võib-olla kopeerib mõni teine seade oma andmeid alles pilve). Selles seadmes ei ole midagi muutunud. Otsustamiseks, mida teha, avage sünkroonimise seaded.</string>
+  <string name="sync_merge_patch_gap">Kohta %s ei saanud ühendada: serverist puuduvad teise seadme muudatused. Selle seadme andmed on muutmata ja selle sünkroonimine on välja lülitatud. Lülita selle sünkroonimine uuesti sisse, et ühendada ilma puuduvate muudatusteta, või kopeeri selle asemel pilve andmed, mis asendab selle seadme enda andmed.</string>
+  <string name="sync_merge_skip_gap_lead">Jäta puuduvad muudatused vahele ja ühenda %s?</string>
+  <string name="sync_merge_skip_gap_detail">Serverist puuduvad teise seadme muudatused. Vahele jäetud muudatused ei jõua sellesse seadmesse kunagi ja neist sõltuvad hilisemad muudatused võidakse kõrvale jätta. Kui loobud, jäävad selle seadme andmed muutmata ja selle sünkroonimine on välja lülitatud; saad endiselt selle asemel pilve andmed kopeerida, mis asendab selle seadme enda andmed.</string>
+  <string name="sync_merge_skip_gap">Jäta vahele ja ühenda</string>
+  <string name="sync_fetch_skip_gap_lead">Kohast %s puuduvad muudatused. Jäta need vahele?</string>
+  <string name="sync_fetch_skip_gap_detail">Pilve andmed kopeeriti, kuid serverist puuduvad teise seadme muudatused, mistõttu kõigi sinu seadmete uuemad muudatused on peatatud, kuni puuduvad muudatused kohale jõuavad. Vahele jäetud muudatused ei jõua sellesse seadmesse kunagi ja neist sõltuvad hilisemad muudatused võidakse kõrvale jätta. Võid ka oodata ja need hiljem sünkroonimise seadetes vahele jätta.</string>
+  <string name="sync_skip_gap_not_now">Mitte praegu</string>
+  <string name="sync_patch_gap_row_title">Puuduvad muudatused: %s</string>
+  <string name="sync_patch_gap_row_summary">Serverist puuduvad teise seadme muudatused, seetõttu on kõigi sinu seadmete saabuvad muudatused peatatud. Puuduvate muudatuste vahelejätmiseks selles seadmes puuduta.</string>
+  <string name="sync_skip_gap_lead">Jäta puuduvad muudatused kohas „%s” vahele?</string>
+  <string name="sync_skip_gap_detail">Selle seadme puuduvad muudatused ei jõua sellesse seadmesse kunagi ja neist sõltuvad hilisemad muudatused võidakse kõrvale jätta. See mõjutab ainult seda seadet: iga su teine seade peab ise otsustama.</string>
+  <string name="sync_skip_gap_confirm">Jäta vahele</string>
+  <string name="sync_skip_gap_changed">Kohas „%s” ei jäetud midagi vahele: puuduvad muudatused ei ole enam need, mida sulle näidati, või neid ei saanud kõiki loetleda. Kui muudatusi endiselt puudub, puuduta neid uuesti.</string>
+  <string name="sync_too_old_detail">Pilveandmed kasutavad uuemat versiooni, kui see rakendus toetab. Nende sünkroonimine on praegu välja lülitatud; uuenda rakendust, et see uuesti sisse lülitada.</string>
+  <string name="backup_replace_lead">Asendada sinu %s varukoopiaga?</string>
+  <string name="backup_replace_detail">Praegu selles seadmes olev kirjutatakse üle ja seda ei saa taastada.</string>
+  <string name="reset_database_lead">Nullida „%1$s” algolekusse?</string>
+  <string name="reset_database_detail">Kõik selle andmed kustutatakse jäädavalt. Seda ei saa tagasi võtta.</string>
+  <string name="reset_database_button">Nulli</string>
+  <string name="restore_all_lead">Asendada sinu märkmed, järjehoidjad, uurimise märkmikud, lugemiskavad ja tööalad?</string>
+  <string name="restore_or_import_lead">Taastada või importida: %s?</string>
+  <string name="restore_consequence">Asendab selle seadme andmed varukoopiaga.</string>
+  <string name="import_consequence">Lisab varukoopia üksused selle seadme andmetele.</string>
+  <string name="sync_start_syncing">Alusta sünkroonimist</string>
+  <string name="sync_reset_lead">Logida välja ja nullida sünkroonimine?</string>
+  <string name="sync_reset_detail">Pead sünkroonimise uuesti seadistama.</string>
+  <string name="webdav_forget_certificate_lead">Unustada usaldusväärne serverisertifikaat?</string>
+  <string name="webdav_forget_certificate_detail">Järgmisel ühendumisel palutakse sul sertifikaat uuesti kinnitada.</string>
+  <string name="webdav_forget_certificate_confirm">Unusta</string>
+  <string name="cloud_doc_remove_all_lead">Eemaldada „%1$s” pilvest ja kõigist sinu seadmetest?</string>
+  <string name="cloud_doc_remove_cloud_lead">Eemaldada „%1$s” pilvest?</string>
+  <string name="cloud_doc_purge_lead">Eemaldada „%1$s” jäädavalt pilve ajaloost?</string>
+  <string name="cloud_doc_remove_all_detail">See kustutab ka koopiad selles seadmes ja igas teises seadmes, kus dokumentide sünkroonimine on sisse lülitatud.</string>
+  <string name="cloud_doc_remove_cloud_detail">Koopiad selles seadmes jäävad alles. Seadmed, kus dokumentide sünkroonimine on sisse lülitatud, eemaldavad need samuti.</string>
+  <string name="cloud_doc_purge_detail">Seade, millel on veel koopia, võib selle oma järgmisel sünkroonimisel uuesti üles laadida.</string>
+  <string name="cloud_doc_block_confirm_button">Ära sünkrooni</string>
+    <plurals name="cloud_doc_bulk_remove_all_lead">
+        <item quantity="one">Eemaldada %1$d dokument pilvest ja kõigist sinu seadmetest?</item>
+        <item quantity="other">Eemaldada %1$d dokumenti pilvest ja kõigist sinu seadmetest?</item>
+    </plurals>
+    <plurals name="cloud_doc_bulk_remove_cloud_lead">
+        <item quantity="one">Eemaldada %1$d dokument pilvest?</item>
+        <item quantity="other">Eemaldada %1$d dokumenti pilvest?</item>
+    </plurals>
+    <plurals name="cloud_doc_bulk_purge_lead">
+        <item quantity="one">Eemaldada %1$d dokument jäädavalt pilve ajaloost?</item>
+        <item quantity="other">Eemaldada %1$d dokumenti jäädavalt pilve ajaloost?</item>
+    </plurals>
+    <plurals name="cloud_doc_bulk_block_lead">
+        <item quantity="one">Lõpetada %1$d dokumendi sünkroonimine pilvega?</item>
+        <item quantity="other">Lõpetada %1$d dokumendi sünkroonimine pilvega?</item>
+    </plurals>
+  <string name="new_sync_targets_lead">Rohkem sinu andmeid saab nüüd sünkroonida</string>
+  <string name="new_sync_targets_detail">Minu dokumendid, AI seaded ja lugemisedenemine saavad samuti sünkroonida. Lülita need sisse seadmete sünkroonimise seadetes.</string>
+  <!--end dialog copy: B3b-->
+  <!--welcome screen and link errors-->
+  <string name="welcome_tab_easy">Lihtne</string>
+  <string name="welcome_tab_advanced">Täpsemad</string>
+  <string name="welcome_quick_start_title">Kiirstart</string>
+  <string name="welcome_quick_start_message">Alustamiseks laadige alla soovitatud Piiblid, sõnaraamatud ja ristviited.</string>
+  <string name="welcome_quick_start_button">Laadi alla ja alusta</string>
+  <string name="welcome_redownload_hint">Leiti varasemad dokumendid</string>
+  <string name="welcome_redownload_hint_action">Laadi uuesti alla</string>
+  <string name="error_opening_link">Linki ei saa avada. Ei leitud rakendust, mis sellega hakkama saaks: %s</string>
 </resources>

@@ -1,0 +1,49 @@
+Estudio bíblico serio, gratuito y sin conexión
+
+Lee Biblias en paralelo, consulta el griego y el hebreo detrás de cada palabra con los números de Strong y sigue referencias cruzadas y comentarios con un solo toque. AndBible es una aplicación de estudio bíblico gratuita y de código abierto, sin anuncios ni rastreo, que funciona sin conexión.
+
+La misma aplicación funciona en tu iPhone, iPad y Mac con Apple Silicon, y en ordenadores con Windows y Linux, con tus marcadores, notas y pizarras de estudio sincronizados entre todos ellos.
+
+Desarrollada por lectores de la Biblia, para lectores de la Biblia: un proyecto comunitario de código abierto y sin fines de lucro.
+
+Estudia a fondo
+
+ * Ventanas divididas: compara traducciones y mantén un comentario junto al texto, con desplazamiento sincronizado
+ * Números de Strong y morfología: toca una palabra para ver su definición en griego o hebreo y encuentra todas sus apariciones
+ * Referencias cruzadas, notas al pie y comentarios a un toque, entre ellos el Treasury of Scripture Knowledge, Matthew Henry y John Gill
+ * Búsqueda rápida de texto completo en una o varias Biblias; los resultados se abren sobre el texto, así no pierdes tu lugar
+ * Espacios de trabajo: guarda configuraciones de estudio separadas, cada una con sus propias ventanas y ajustes, y cambia entre ellas con un toque
+
+Tus notas y estudios
+
+ * Marcadores y resaltados, organizados con etiquetas y colores
+ * Notas en cualquier versículo
+ * Pizarras de estudio: reúne notas y referencias bíblicas en un solo documento, ideal para notas de sermones y estudios temáticos
+ * Planes de lectura con seguimiento del progreso
+ * Memoriza versículos con los ejercicios Borroso, Revuelto, Escribir y Orden
+ * Sincroniza marcadores, notas, pizarras de estudio, espacios de trabajo y planes de lectura entre tus dispositivos con iCloud Drive, Google Drive, Nextcloud o WebDAV
+
+Escucha
+
+ * La síntesis de voz lee la Biblia en voz alta, con temporizador de apagado y marcadores de voz que recuerdan dónde lo dejaste
+ * Widgets de pantalla de inicio para Voz, tu lista de escucha y un versículo diario, y widgets de pantalla de bloqueo en iPhone
+
+Una biblioteca en tu idioma
+
+ * Descarga traducciones de la Biblia, comentarios, diccionarios, mapas y libros en muchos idiomas, distribuidos gratis y legalmente por CrossWire y otros repositorios SWORD. Entre los títulos populares están las Biblias KJV, NASB y NET y los comentarios de Matthew Henry y John Gill.
+ * Abre también tus propios archivos de MyBible, MySword y EPUB
+
+Hazla tuya
+
+ * Modo nocturno, fuentes y colores, para toda la aplicación, un espacio de trabajo o una sola ventana
+ * Modos de pantalla para lectores de tinta electrónica
+
+Asistente de IA opcional
+
+Desactivado salvo que lo actives. Con tu propia clave de API de un proveedor que elijas, puede explicar, traducir y resumir pasajes y explorar tus comentarios y diccionarios instalados en tu idioma. Un sistema de permisos te mantiene en control de lo que puede hacer.
+
+Enlaces
+
+ * Página de inicio y guía del usuario: https://andbible.org
+ * Preguntas frecuentes: https://andbible.org/docs/faq/
+ * Videotutoriales en YouTube: https://www.youtube.com/c/AndBible

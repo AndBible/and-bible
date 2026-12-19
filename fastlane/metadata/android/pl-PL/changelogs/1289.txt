@@ -1,0 +1,10 @@
+AndBible 6.0: studium Biblii na telefonie, tablecie i komputerze, teraz także w Windows i Linuksie.
+
+• Odnowiony interfejs na wszystkich platformach
+• Synchronizacja przez Google Drive, Nextcloud, WebDAV lub iCloud Drive
+• Wyszukiwanie z paska tytułu; wyniki otwierają się nad tekstem
+• Widżety ekranu głównego: werset dnia i sterowanie Speak
+• Przeszukiwalne ustawienia i lista aktywności
+• Nowe filmy instruktażowe i podręcznik użytkownika
+
+Błędy lub pomysły: Menu → Zgłoś błąd / wyślij opinię.

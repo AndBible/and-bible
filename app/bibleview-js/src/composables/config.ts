@@ -22,6 +22,7 @@ import {isEqual} from "lodash";
 import {Deferred, setupWindowEventListener} from "@/utils";
 import {BibleViewDocumentType} from "@/types/documents";
 import {TextContentType} from "@/types/client-objects";
+import Color from "color";
 
 export type StrongsMode = 0 | 1 | 2
 export const strongsModes: Record<string, StrongsMode> = {hidden: 0, inline: 1, links: 2}
@@ -113,6 +114,76 @@ export type ModalButtonId = BibleModalButtonId | GenericModalButtonId
 
 export type Feature = "add_paragraph_break" | "bookmark_edit_actions"
 
+export type ThemeColors = {
+    primary: string,
+    onPrimary: string,
+    primaryContainer: string,
+    onPrimaryContainer: string,
+    secondaryContainer: string,
+    onSecondaryContainer: string,
+};
+
+const THEME_COLOR_PROPERTIES: [keyof ThemeColors, string][] = [
+    ["primary", "--ab-primary"],
+    ["onPrimary", "--ab-on-primary"],
+    ["primaryContainer", "--ab-primary-container"],
+    ["onPrimaryContainer", "--ab-on-primary-container"],
+    ["secondaryContainer", "--ab-secondary-container"],
+    ["onSecondaryContainer", "--ab-on-secondary-container"],
+];
+
+/**
+ * Theme channels, published as `--ab-primary-rgb` and `--ab-secondary-container-rgb` alongside the hex roles so that
+ * common.scss's `--accent-rgb` token can forward them to any rule that needs a TINTED TRANSLUCENT
+ * value — such a rule wraps the token in an `rgba(…)` call with the alpha it already had. See
+ * common.scss's token block. `color-mix()` would be the modern way to do this and is unavailable:
+ * StartupActivity enforces a Chromium 83 floor and `color-mix()` needs 111.
+ */
+const ACCENT_CHANNELS_PROPERTY = "--ab-primary-rgb";
+
+function colorChannels(color: string): string | null {
+    // Runtime bridge payloads can violate the TS contract; Color(null) means black.
+    if (typeof color !== "string") return null;
+    try {
+        return Color(color).rgb().round().array().join(", ");
+    } catch {
+        // An unparseable value must leave the property UNSET rather than set to junk: an invalid
+        // custom property makes every declaration substituting it invalid at computed-value time,
+        // which paints nothing at all instead of falling back to the grey.
+        return null;
+    }
+}
+
+/**
+ * Applies the workspace theme (A/B batch 4b) as CSS custom properties on the document root.
+ * Removing them — which is what a null payload does — restores today's appearance, because every
+ * consumer declares `var(--ab-…, <the previous literal>)`.
+ */
+export function applyThemeColors(colors: ThemeColors | null): void {
+    const style = document.documentElement.style;
+    for (const [key, property] of THEME_COLOR_PROPERTIES) {
+        if (colors) style.setProperty(property, colors[key]);
+        else style.removeProperty(property);
+    }
+    for (const [key, property] of [["primary", ACCENT_CHANNELS_PROPERTY], ["secondaryContainer", "--ab-secondary-container-rgb"]] as const) {
+        const channels = colors && colorChannels(colors[key]);
+        if (channels) style.setProperty(property, channels);
+        else style.removeProperty(property);
+    }
+}
+
+/** The CSS classes of the BibleView root element (display modes the stylesheets key on). */
+export function bibleViewRootClasses(appSettings: AppSettings): Record<string, boolean> {
+    return {
+        night: appSettings.nightMode,
+        noAnimation: appSettings.disableAnimations,
+        monochrome: appSettings.monochromeMode,
+        colorEink: appSettings.colorEinkMode,
+        pureMonochrome: appSettings.pureMonochromeMode,
+        strongHighlights: appSettings.strongHighlights,
+    };
+}
+
 export type AppSettings = {
     isBottomWindow: boolean,
     topOffset: number,
@@ -135,8 +206,12 @@ export type AppSettings = {
     windowId: IdType,
     disableBibleModalButtons: BibleModalButtonId[],
     disableGenericModalButtons: GenericModalButtonId[],
+    /** Any non-NORMAL display colour mode (BW, COLOR_EINK, MONOCHROME). */
     monochromeMode: boolean,
+    /** COLOR_EINK: the pure ink/paper look, but bookmark highlights and underlines keep label colours. */
     colorEinkMode: boolean,
+    /** Pure ink/paper look: MONOCHROME and COLOR_EINK (#4069). */
+    pureMonochromeMode: boolean,
     einkMode: boolean,
     disableAnimations: boolean,
     disableClickToEdit: boolean,
@@ -144,6 +219,15 @@ export type AppSettings = {
     enabledExperimentalFeatures: Feature[],
     llmConfigured: boolean,
     notesContentType: TextContentType,
+    /** False where the platform cannot speak (no TTS): hides speech-only features such as Listen in Loop. */
+    speakSupported: boolean,
+    fontModuleNames: string[] | null,
+    themeColors: ThemeColors | null,
+    /**
+     * Stronger selection and bookmark highlights for tutorial video captures (Android `-PvideoLook=true`);
+     * false keeps the normal look.
+     */
+    strongHighlights: boolean,
 }
 
 export type CalculatedConfig = Ref<{
@@ -247,6 +331,7 @@ export function useConfig(documentType: Ref<BibleViewDocumentType>) {
         disableGenericModalButtons: [],
         monochromeMode: false,
         colorEinkMode: false,
+        pureMonochromeMode: false,
         einkMode: false,
         disableAnimations: false,
         disableClickToEdit: false,
@@ -254,6 +339,10 @@ export function useConfig(documentType: Ref<BibleViewDocumentType>) {
         enabledExperimentalFeatures: [],
         llmConfigured: false,
         notesContentType: "HTML",
+        speakSupported: true,
+        fontModuleNames: null,
+        themeColors: null,
+        strongHighlights: false,
     });
 
     function calcMmInPx() {
@@ -331,18 +420,6 @@ export function useConfig(documentType: Ref<BibleViewDocumentType>) {
         return compareConfig(newConfig, keys);
     }
 
-    function getNeedRefreshLocation(newConfig: Config) {
-        // Anything that changes location of text in a significant way, needs location refresh
-        const keys: (keyof Config)[] = [
-            "showAnnotations", "showChapterNumbers", "showVerseNumbers", "strongsMode", "showMorphology",
-            "showRedLetters", "showVersePerLine", "showNonCanonical", "showSectionTitles",
-            "showStrongsSeparately", "showFootNotes", "showFootNotesInline", "showXrefs", "showBookmarks", "showMyNotes", "showAiDocMarkers", "showOrdinals",
-            "fontSize", "fontFamily", "hyphenation", "justifyText", "marginSize", "topMargin",
-            "showTitleScrollButton"
-        ];
-        return compareConfig(newConfig, keys);
-    }
-
     setupEventBusListener("set_config",
         async function setConfig(
             {
@@ -357,7 +434,9 @@ export function useConfig(documentType: Ref<BibleViewDocumentType>) {
         ) {
             const defer = new Deferred();
             const isBible = documentType.value === "bible"
-            const needsRefreshLocation = !initial && (isBible || documentType.value === "osis") && getNeedRefreshLocation(newConfig);
+            // Any non-initial change may reflow text (a hand-kept key list kept going stale), so the
+            // listener measures the reading position before the change and restores it only if it moved.
+            const needsRefreshLocation = !initial && (isBible || documentType.value === "osis");
             const needBookmarkRefresh = getNeedBookmarkRefresh(newConfig);
 
             if (needsRefreshLocation) emit("config_changed", defer)
@@ -391,6 +470,7 @@ export function useConfig(documentType: Ref<BibleViewDocumentType>) {
                     console.error("Unknown setting", j, appSettings[j]);
                 }
             }
+            if ("themeColors" in newAppSettings) applyThemeColors(newAppSettings.themeColors ?? null);
 
             errorBox = appSettings.errorBox;
             if (isBible && needBookmarkRefresh) {

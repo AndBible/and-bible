@@ -1,0 +1,10 @@
+AndBible 6.0: một ứng dụng học Kinh Thánh cho điện thoại, máy tính bảng và máy tính, nay có cả trên Windows và Linux.
+
+• Giao diện mới cho mọi nền tảng
+• Đồng bộ đánh dấu, ghi chú, sổ tay nghiên cứu và kế hoạch đọc qua Google Drive, Nextcloud, WebDAV hoặc iCloud Drive
+• Tìm kiếm từ thanh tiêu đề
+• Tiện ích: câu Kinh Thánh mỗi ngày, điều khiển Speak
+• Cài đặt có thể tìm kiếm, danh sách hoạt động
+• Video và hướng dẫn sử dụng mới
+
+Lỗi hoặc ý tưởng: Menu → Phản hồi / báo cáo lỗi.

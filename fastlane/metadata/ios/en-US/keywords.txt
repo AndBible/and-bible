@@ -1,0 +1,1 @@
+offline,strongs,greek,hebrew,kjv,concordance,lexicon,parallel,scripture,verse,memorize,sync

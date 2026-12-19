@@ -1,0 +1,49 @@
+Estudi bíblic seriós, gratuït i fora de línia
+
+Llegiu les Bíblies una al costat de l'altra, consulteu el grec i l'hebreu que hi ha darrere de cada paraula amb els números de Strong's i seguiu les referències creuades i els comentaris amb un sol toc. AndBible és una aplicació d'estudi bíblic gratuïta i de codi obert, sense anuncis ni seguiment, i funciona fora de línia.
+
+La mateixa aplicació funciona a l'iPhone, a l'iPad i al Mac amb Apple Silicon, i en ordinadors Windows i Linux, amb els vostres marcadors, notes i blocs d'estudi sincronitzats entre tots.
+
+Desenvolupada per lectors de la Bíblia, per a lectors de la Bíblia: un projecte comunitari de codi obert i sense ànim de lucre.
+
+Estudieu a fons
+
+ * Finestres dividides: compareu traduccions i tingueu un comentari al costat del text, amb desplaçament conjunt
+ * Números de Strong's i morfologia: toqueu una paraula per veure'n la definició grega o hebrea i trobar-ne totes les aparicions
+ * Referències creuades, notes a peu de pàgina i comentaris a un toc, com el Treasury of Scripture Knowledge, Matthew Henry i John Gill
+ * Cerca ràpida de text complet en una o diverses Bíblies; els resultats s'obren sobre el text, de manera que no perdeu el lloc
+ * Espais de treball: manteniu configuracions d'estudi separades, cadascuna amb les seves finestres i ajustos, i canvieu-ne amb un toc
+
+Les vostres notes i estudis
+
+ * Marcadors i ressaltats, organitzats amb etiquetes i colors
+ * Notes a qualsevol vers
+ * Blocs d'estudi: reuniu notes i referències bíbliques en un sol document, ideal per a notes de sermons i estudis temàtics
+ * Plans de lectura amb seguiment del progrés
+ * Memoritzeu versets amb els exercicis Difumina, Barreja, Escriu i Ordena
+ * Sincronitzeu marcadors, notes, blocs d'estudi, espais de treball i plans de lectura entre els dispositius mitjançant iCloud Drive, Google Drive, Nextcloud o WebDAV
+
+Escolteu
+
+ * El text a veu llegeix la Bíblia en veu alta, amb temporitzador de son i marcadors de lectura que recorden on us heu aturat
+ * Ginys a la pantalla d'inici per a Parla, la llista d'escolta i un vers diari, i ginys a la pantalla de bloqueig de l'iPhone
+
+Una biblioteca en el vostre idioma
+
+ * Baixeu traduccions de la Bíblia, comentaris, diccionaris, mapes i llibres en molts idiomes, distribuïts de manera gratuïta i legal per CrossWire i altres repositoris SWORD. Entre els títols populars hi ha les Bíblies KJV, NASB i NET i els comentaris de Matthew Henry i John Gill.
+ * Obriu també els vostres propis fitxers MyBible, MySword i EPUB
+
+Feu-la vostra
+
+ * Mode nocturn, tipus de lletra i colors, per a tota l'aplicació, un espai de treball o una sola finestra
+ * Modes de visualització per a lectors de tinta electrònica
+
+Assistent d'IA opcional
+
+Desactivat si no l'activeu. Amb la vostra pròpia clau d'API d'un proveïdor que trieu, pot explicar, traduir i resumir passatges i explorar els comentaris i diccionaris instal·lats en el vostre idioma. Un sistema de permisos us manté el control del que pot fer.
+
+Enllaços
+
+ * Pàgina web i guia d'usuari: https://andbible.org
+ * Preguntes freqüents: https://andbible.org/docs/faq/
+ * Vídeos tutorials a YouTube: https://www.youtube.com/c/AndBible

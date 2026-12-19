@@ -16,7 +16,7 @@
   -->
 
 <template>
-  <ModalDialog v-if="showBookmark && bookmark" @close="closeBookmark" wide :locate-top="locateTop" :edit="!infoShown">
+  <ModalDialog v-if="showBookmark && bookmark" @close="closeBookmark" wide :locate-top="locateTop" :edit="!infoShown && !readOnly">
     <template #title-div>
       <div class="bookmark-title" style="width: calc(100% - 80px);">
         <div class="overlay"/>
@@ -34,7 +34,7 @@
     </template>
 
     <template #extra-buttons>
-      <div class="modal-action-button" @click="toggleInfo" @mousedown="toggleInfo" @touchstart="toggleInfo">
+      <div v-if="!readOnly || bookmarkNotes" class="modal-action-button" @click="toggleInfo" @mousedown="toggleInfo" @touchstart="toggleInfo">
         <template v-if="infoShown">
           <FontAwesomeIcon icon="edit"/>
         </template>
@@ -51,7 +51,8 @@
         :content-type="bookmark?.notesContentType"
         :note-editor-context="bookmark ? { entityType: 'BOOKMARK_NOTE', entityId: bookmark.id } : null"
         @save="changeNote"
-        show-placeholder
+        :show-placeholder="!readOnly"
+        :read-only="readOnly"
         :edit-directly="editDirectly"
     >
       {{ strings.editBookmarkPlaceholder }}
@@ -60,7 +61,7 @@
       <BookmarkButtons
           :bookmark="bookmark"
           in-bookmark-modal
-          @close-bookmark="showBookmark = false"
+          @close-bookmark="cancelPendingOpen(); showBookmark = false"
       />
       <div class="bible-text">
         <BookmarkText expanded :bookmark="bookmark"/>
@@ -77,7 +78,7 @@
         </div>
         <div v-for="label in labels.filter(l => l.isRealLabel)" :key="`label-${bookmark.id}-${label.id}`"
              class="link-line">
-          <span class="link-icon" :style="`color: ${adjustedColor(label.color).string()};`"><FontAwesomeIcon
+          <span class="link-icon" :style="appSettings.pureMonochromeMode ? undefined : `color: ${adjustedColor(label.color).string()};`"><FontAwesomeIcon
               icon="file-alt"/></span>
           <a :href="`journal://?id=${label.id}&entryId=${bookmark.id}`">{{
               sprintf(strings.openStudyPad, label.name)
@@ -104,7 +105,7 @@
 <script lang="ts" setup>
 import ModalDialog from "@/components/modals/ModalDialog.vue";
 import {setupEventBusListener} from "@/eventbus";
-import {computed, inject, nextTick, provide, ref} from "vue";
+import {computed, inject, nextTick, onBeforeUnmount, provide, ref, shallowRef, watch} from "vue";
 import {useCommon} from "@/composables";
 import {FontAwesomeIcon} from "@fortawesome/vue-fontawesome";
 import EditableText from "@/components/EditableText.vue";
@@ -116,6 +117,7 @@ import {sortBy} from "lodash";
 import {androidKey, globalBookmarksKey, locateTopKey} from "@/types/constants";
 import {BaseBookmark} from "@/types/client-objects";
 import {isAiDocMarker, isBibleBookmark, isGenericBookmark, resolveIcon} from "@/composables/bookmarks";
+import {isAddonBookmark} from "@/composables/addon";
 
 const showBookmark = ref(false);
 const android = inject(androidKey)!;
@@ -148,38 +150,69 @@ const customIcon = computed(() => {
     return resolveIcon(bookmark.value, primaryLabel.value);
 });
 
-const bookmarkNotes = computed(() => bookmark.value!.notes);
+const bookmarkNotes = computed(() => bookmark.value?.notes ?? null);
+// An add-on collection bookmark is read-only: its note is shown, never edited, and its labels do not change.
+const readOnly = computed(() => isAddonBookmark(bookmark.value));
 let originalNotes: string | null = null;
 
-setupEventBusListener("bookmark_clicked",
-    async (
-        bookmarkId_: IdType,
-        {
-            locateTop: _locateTop = false,
-            openLabels = false,
-            openInfo = false,
-            openNotes = false
-        } = {}) => {
-        // AI doc markers open the document directly instead of showing bookmark modal
-        const bm = bookmarkMap.get(bookmarkId_);
-        if (bm && isAiDocMarker(bm)) {
-            window.android.openAiDocPage(bm.documentInitials, bm.pageKey);
-            return;
-        }
-        bookmarkId.value = bookmarkId_;
-        originalNotes = bookmarkNotes.value;
-        infoShown.value = !openNotes && (openInfo || !bookmarkNotes.value);
-        editDirectly.value = !infoShown.value && !bookmarkNotes.value;
-        locateTop.value = _locateTop;
-        showBookmark.value = true;
-        if (openLabels && !openNotes) {
-            await nextTick();
-            labelList.value!.openActions();
-        }
+type BookmarkOpenIntent = {
+    id: IdType;
+    locateTop: boolean;
+    openLabels: boolean;
+    openInfo: boolean;
+    openNotes: boolean;
+};
+
+// Native creation can publish the click before the bookmark. Keep only the latest intent.
+const pendingOpen = shallowRef<BookmarkOpenIntent | null>(null);
+let openGeneration = 0;
+
+function cancelPendingOpen() {
+    pendingOpen.value = null;
+    openGeneration++;
+}
+
+function openPendingBookmark() {
+    const intent = pendingOpen.value;
+    if (!intent) return;
+    const bm = bookmarkMap.get(intent.id);
+    if (!bm) return;
+    pendingOpen.value = null;
+    if (isAiDocMarker(bm)) {
+        window.android.openAiDocPage(bm.documentInitials, bm.pageKey);
+        return;
     }
-);
+    bookmarkId.value = intent.id;
+    originalNotes = bm.notes;
+    const addon = isAddonBookmark(bm);
+    infoShown.value = addon ? (intent.openInfo || !bm.notes) : !intent.openNotes && (intent.openInfo || !bm.notes);
+    editDirectly.value = !addon && !infoShown.value && !bm.notes;
+    locateTop.value = intent.locateTop;
+    showBookmark.value = true;
+    if (intent.openLabels && !intent.openNotes && !addon) {
+        const generation = openGeneration;
+        void nextTick(() => {
+            if (generation === openGeneration && showBookmark.value) {
+                labelList.value?.openActions();
+            }
+        });
+    }
+}
+
+watch(() => pendingOpen.value && bookmarkMap.get(pendingOpen.value.id), openPendingBookmark);
+onBeforeUnmount(cancelPendingOpen);
+setupEventBusListener("close_modals", cancelPendingOpen);
+setupEventBusListener("bookmark_clicked", (
+    id: IdType,
+    {locateTop = false, openLabels = false, openInfo = false, openNotes = false} = {}
+) => {
+    cancelPendingOpen();
+    pendingOpen.value = {id, locateTop, openLabels, openInfo, openNotes};
+    openPendingBookmark();
+});
 
 function closeBookmark() {
+    cancelPendingOpen();
     showBookmark.value = false;
     if (originalNotes !== bookmarkNotes.value) {
         android.saveBookmarkNote(bookmark.value!, bookmarkNotes.value);
@@ -188,7 +221,7 @@ function closeBookmark() {
     originalNotes = null;
 }
 
-const {adjustedColor, strings, sprintf, formatTimestamp} = useCommon();
+const {adjustedColor, strings, sprintf, formatTimestamp, appSettings} = useCommon();
 
 const changeNote = (text: string) => {
     if (bookmark.value) {
@@ -218,7 +251,7 @@ const {waitForClick} = clickWaiter();
 async function toggleInfo(event: MouseEvent | TouchEvent) {
     if (!await waitForClick(event)) return;
     infoShown.value = !infoShown.value
-    editDirectly.value = !infoShown.value && !bookmarkNotes.value;
+    editDirectly.value = !readOnly.value && !infoShown.value && !bookmarkNotes.value;
 }
 </script>
 
@@ -244,7 +277,7 @@ async function toggleInfo(event: MouseEvent | TouchEvent) {
 .link-icon {
   padding: 2px;
   padding-inline-end: 4px;
-  color: $button-grey;
+  color: $icon-grey;
 }
 
 .info-text {
@@ -292,5 +325,23 @@ async function toggleInfo(event: MouseEvent | TouchEvent) {
   top: 0;
   width: 20px;
   height: 2em;
+}
+
+// Include the document link rendered with v-html outside .links as well as StudyPad links.
+.pureMonochrome .info :deep(a),
+.pureMonochrome .info .link-icon {
+  color: black;
+}
+.pureMonochrome.night .info :deep(a),
+.pureMonochrome.night .info .link-icon {
+  color: white;
+}
+
+// The title's edge cover must match ModalDialog's paper, not the legacy header fade.
+.pureMonochrome .bookmark-title .overlay {
+  background: white;
+}
+.pureMonochrome.night .bookmark-title .overlay {
+  background: black;
 }
 </style>

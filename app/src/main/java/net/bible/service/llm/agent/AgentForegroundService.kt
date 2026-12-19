@@ -17,6 +17,9 @@
 
 package net.bible.service.llm.agent
 
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.inject
+import net.bible.service.llm.LlmStrings
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
@@ -25,25 +28,27 @@ import android.content.Intent
 import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
-import android.util.Log
+import net.bible.sharedcore.log.Log
 import androidx.core.app.NotificationCompat
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import net.bible.android.AI_AGENT_NOTIFICATION_CHANNEL
-import net.bible.android.BibleApplication
 import net.bible.android.activity.R
-import net.bible.android.control.event.ABEventBus
+import net.bible.sharedcore.event.Subscriptions
 import net.bible.android.database.IdType
 import net.bible.android.view.activity.base.CurrentActivityHolder
-import net.bible.android.view.activity.page.MainBibleActivity
+import net.bible.android.view.activity.nav.NavHostComposeActivity
+import net.bible.sharedcore.nav.NavRoutes
+import net.bible.service.device.notificationActivityIntent
 import net.bible.android.view.activity.page.Selection
 import net.bible.service.common.BuildVariant
 import net.bible.service.common.CALC_NOTIFICATION_CHANNEL
-import net.bible.service.common.CommonUtils
 import net.bible.service.llm.PromptRepository
 
 private const val TAG = "AgentForegroundService"
@@ -56,7 +61,9 @@ private const val WAKELOCK_TIMEOUT_MS = 15L * 60 * 1000 // 15 minutes
  * when the user leaves the app. Shows an ongoing notification with progress
  * and a cancel button.
  */
-class AgentForegroundService : Service() {
+class AgentForegroundService : Service(), KoinComponent {
+    private val strings: LlmStrings by inject()
+    private val environment: net.bible.sharedcore.platform.AppEnvironment by inject()
 
     companion object {
         const val START_AGENT = "action_start_agent"
@@ -123,7 +130,9 @@ class AgentForegroundService : Service() {
         }
     }
 
+    private val subscriptions = Subscriptions()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val liveRuns = LiveRuns()
     private val notificationManager get() = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
     private val powerManager get() = getSystemService(Context.POWER_SERVICE) as PowerManager
     private var wakeLock: PowerManager.WakeLock? = null
@@ -133,11 +142,40 @@ class AgentForegroundService : Service() {
 
     override fun onCreate() {
         super.onCreate()
-        ABEventBus.register(this)
+        // `subscribe`, not `subscribeOnMain`: these reactions run synchronously on the emitter's
+        // thread, as the bus's `on` did. A log renew must not land after a waiting=true release from the same thread
+        // (a main-thread hop could re-acquire the wakelock the agent just released). Event-bus removal phase 4.
+        subscriptions.add(AgentSessionManager.changes.subscribe { change ->
+            if (change.workspaceId != currentWorkspaceId) return@subscribe
+            when (change) {
+                is AgentSessionChange.LogUpdated -> {
+                    updateProgressNotification(change.entry.message)
+                    // Renew WakeLock on activity (progress means active processing)
+                    renewWakeLock()
+                }
+                is AgentSessionChange.PermissionWaiting -> {
+                    if (change.waiting) {
+                        // Release WakeLock while waiting — agent can sleep
+                        releaseWakeLock()
+                        showPermissionNeededNotification(change.toolName)
+                    } else {
+                        restoreProgressNotification()
+                        acquireWakeLock()
+                    }
+                }
+                // F134: deliberately no stop here. StatusChanged(!isRunning) fires when the winning run ends, but
+                // another run this service launched may still be live (it has not yet won tryStart, or it is in
+                // another workspace), and stopping runs onDestroy -> scope.cancel(). Only LiveRuns (a run's
+                // finally) and an explicit cancel stop the service. A stop() cancels the winning run's job, whose
+                // finally then stops the service once no run is left.
+                is AgentSessionChange.StatusChanged, is AgentSessionChange.UserDecisionPending,
+                is AgentSessionChange.SessionCleared -> Unit
+            }
+        })
     }
 
     override fun onDestroy() {
-        ABEventBus.unregister(this)
+        subscriptions.cancelAll()
         releaseWakeLock()
         scope.cancel()
         super.onDestroy()
@@ -187,12 +225,13 @@ class AgentForegroundService : Service() {
         startForegroundWithNotification()
         acquireWakeLock()
 
-        scope.launch {
+        // F123: LAZY so the run is registered before it can end; the session binds its own job in tryStart.
+        val run = scope.launch(start = CoroutineStart.LAZY) {
+            val self = coroutineContext[Job]!!
             try {
                 val prompt = PromptRepository.promptById(promptId)
                 if (prompt == null) {
                     Log.e(TAG, "Prompt not found: $promptId")
-                    stopSelfSafe()
                     return@launch
                 }
                 AgentSessionManager.executePrompt(
@@ -203,12 +242,14 @@ class AgentForegroundService : Service() {
             } catch (e: Exception) {
                 Log.e(TAG, "Agent execution failed", e)
             } finally {
-                showCompletionNotification()
-                stopSelfSafe()
+                if (liveRuns.finish(self)) {
+                    showCompletionNotification()
+                    stopSelfSafe()
+                }
             }
-        }.also { job ->
-            AgentSessionManager.getOrCreateSession(workspaceId).job = job
         }
+        liveRuns.add(run)
+        run.start()
     }
 
     private fun handleStartRegenerate(intent: Intent) {
@@ -228,7 +269,8 @@ class AgentForegroundService : Service() {
         startForegroundWithNotification()
         acquireWakeLock()
 
-        scope.launch {
+        val run = scope.launch(start = CoroutineStart.LAZY) {
+            val self = coroutineContext[Job]!!
             try {
                 AgentSessionManager.regenerateAIDocument(
                     pageId,
@@ -241,12 +283,14 @@ class AgentForegroundService : Service() {
             } catch (e: Exception) {
                 Log.e(TAG, "Regeneration failed", e)
             } finally {
-                showCompletionNotification()
-                stopSelfSafe()
+                if (liveRuns.finish(self)) {
+                    showCompletionNotification()
+                    stopSelfSafe()
+                }
             }
-        }.also { job ->
-            AgentSessionManager.getOrCreateSession(workspaceId).job = job
         }
+        liveRuns.add(run)
+        run.start()
     }
 
     private fun handleCancel() {
@@ -260,12 +304,13 @@ class AgentForegroundService : Service() {
         if (BuildVariant.Appearance.isDiscrete) CALC_NOTIFICATION_CHANNEL else AI_AGENT_NOTIFICATION_CHANNEL
 
     private fun notificationIcon(): Int =
-        if (CommonUtils.isDiscrete) R.drawable.ic_calc_24 else R.drawable.ic_ichtys
+        if (environment.isDiscrete) R.drawable.ic_calc_24 else R.drawable.ic_ichtys
 
     private fun buildMainActivityIntent(): PendingIntent {
-        val intent = Intent(this, MainBibleActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
-        }
+        val intent = notificationActivityIntent(this,
+            NavHostComposeActivity.intentFor(this, NavRoutes.READING).apply {
+                flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            })
         return PendingIntent.getActivity(
             this, 0, intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
@@ -282,12 +327,13 @@ class AgentForegroundService : Service() {
         )
     }
 
+    /** Notification builders in this service: Text from the Application, whose Resources follow `locale_pref` live (F114); the Service's own context does not. */
     private fun startForegroundWithNotification() {
         val notification = NotificationCompat.Builder(this, notificationChannel())
             .setSmallIcon(notificationIcon())
-            .setContentTitle(getString(R.string.ai_agent_notification_running))
+            .setContentTitle(strings.aiAgentNotificationRunning)
             .setContentIntent(buildMainActivityIntent())
-            .addAction(0, getString(R.string.ai_agent_notification_cancel), buildCancelIntent())
+            .addAction(0, strings.aiAgentNotificationCancel, buildCancelIntent())
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setSilent(true)
             .setOngoing(true)
@@ -299,10 +345,10 @@ class AgentForegroundService : Service() {
     private fun updateProgressNotification(text: String) {
         val notification = NotificationCompat.Builder(this, notificationChannel())
             .setSmallIcon(notificationIcon())
-            .setContentTitle(getString(R.string.ai_agent_notification_running))
+            .setContentTitle(strings.aiAgentNotificationRunning)
             .setContentText(text.take(100))
             .setContentIntent(buildMainActivityIntent())
-            .addAction(0, getString(R.string.ai_agent_notification_cancel), buildCancelIntent())
+            .addAction(0, strings.aiAgentNotificationCancel, buildCancelIntent())
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setSilent(true)
             .setOngoing(true)
@@ -316,15 +362,15 @@ class AgentForegroundService : Service() {
         if (BuildVariant.Appearance.isDiscrete) CALC_NOTIFICATION_CHANNEL else "generic-notifications"
 
     private fun showPermissionNeededNotification(toolName: String?) {
-        val text = toolName?.let { "$it — ${getString(R.string.ai_agent_notification_permission_tap)}" }
-            ?: getString(R.string.ai_agent_notification_permission_tap)
+        val text = toolName?.let { "$it — ${strings.aiAgentNotificationPermissionTap}" }
+            ?: strings.aiAgentNotificationPermissionTap
 
         val notification = NotificationCompat.Builder(this, permissionNotificationChannel())
             .setSmallIcon(notificationIcon())
-            .setContentTitle(getString(R.string.ai_agent_notification_permission_needed))
+            .setContentTitle(strings.aiAgentNotificationPermissionNeeded)
             .setContentText(text)
             .setContentIntent(buildMainActivityIntent())
-            .addAction(0, getString(R.string.ai_agent_notification_cancel), buildCancelIntent())
+            .addAction(0, strings.aiAgentNotificationCancel, buildCancelIntent())
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setOngoing(true)
             .build()
@@ -334,7 +380,7 @@ class AgentForegroundService : Service() {
     }
 
     private fun restoreProgressNotification() {
-        updateProgressNotification(getString(R.string.ai_agent_notification_running))
+        updateProgressNotification(strings.aiAgentNotificationRunning)
     }
 
     private fun showCompletionNotification() {
@@ -345,15 +391,15 @@ class AgentForegroundService : Service() {
         val hasError = session?.logEntries?.any { it.type == LogEntryType.ERROR } == true
 
         val title = if (hasError) {
-            getString(R.string.ai_agent_notification_error)
+            strings.aiAgentNotificationError
         } else {
-            getString(R.string.ai_agent_notification_completed)
+            strings.aiAgentNotificationCompleted
         }
 
         val notification = NotificationCompat.Builder(this, permissionNotificationChannel())
             .setSmallIcon(notificationIcon())
             .setContentTitle(title)
-            .setContentText(getString(R.string.ai_agent_notification_completed_tap))
+            .setContentText(strings.aiAgentNotificationCompletedTap)
             .setContentIntent(buildMainActivityIntent())
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
@@ -364,51 +410,32 @@ class AgentForegroundService : Service() {
 
     // --- WakeLock management ---
 
+    // The wakelock is touched from the main thread, run coroutines and the change subscription (which runs
+    // on the emitter's thread). isHeld + release() is check-then-act, so unsynchronised callers could both
+    // release one lock ("WakeLock under-locked") or leave `wakeLock` replaced under another caller.
+    @Synchronized
+    private fun renewWakeLock() {
+        wakeLock?.let {
+            if (it.isHeld) it.release()
+            it.acquire(WAKELOCK_TIMEOUT_MS)
+        }
+    }
+
+    @Synchronized
     private fun acquireWakeLock() {
+        // Not idempotent otherwise: replacing a held lock would leak it until its timeout.
+        releaseWakeLock()
         wakeLock = powerManager.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, WAKELOCK_TAG).apply {
             acquire(WAKELOCK_TIMEOUT_MS)
         }
     }
 
+    @Synchronized
     private fun releaseWakeLock() {
         wakeLock?.let {
             if (it.isHeld) it.release()
         }
         wakeLock = null
-    }
-
-    // --- EventBus subscribers ---
-
-    fun onEvent(event: AgentLogUpdatedEvent) {
-        if (event.workspaceId != currentWorkspaceId) return
-        updateProgressNotification(event.entry.message)
-        // Renew WakeLock on activity (progress means active processing)
-        wakeLock?.let {
-            if (it.isHeld) {
-                it.release()
-            }
-            it.acquire(WAKELOCK_TIMEOUT_MS)
-        }
-    }
-
-    fun onEvent(event: AgentPermissionWaitingEvent) {
-        if (event.workspaceId != currentWorkspaceId) return
-        if (event.waiting) {
-            // Release WakeLock while waiting — agent can sleep
-            releaseWakeLock()
-            showPermissionNeededNotification(event.toolName)
-        } else {
-            restoreProgressNotification()
-            acquireWakeLock()
-        }
-    }
-
-    fun onEvent(event: AgentSessionStatusChangedEvent) {
-        if (event.workspaceId != currentWorkspaceId) return
-        if (!event.isRunning) {
-            // Agent finished — stop service
-            stopSelfSafe()
-        }
     }
 
     private fun stopSelfSafe() {

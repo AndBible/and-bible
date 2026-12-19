@@ -17,14 +17,14 @@
 package net.bible.android.control.report
 
 import android.app.Activity
-import android.app.AlertDialog
+import net.bible.sharedcore.ui.dialog.toAnswers
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.os.Build
-import android.util.Log
+import net.bible.sharedcore.log.Log
 import androidx.core.content.FileProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.webkit.WebViewCompat
@@ -41,10 +41,14 @@ import net.bible.android.control.backup.BackupControl
 import net.bible.android.view.activity.base.ActivityBase
 import net.bible.android.view.activity.base.CurrentActivityHolder
 import net.bible.android.view.activity.base.Dialogs
-import net.bible.android.view.util.Hourglass
 import net.bible.service.common.CommonUtils
 import net.bible.service.common.CommonUtils.applicationVersionName
 import net.bible.service.common.CommonUtils.megabytesFree
+import net.bible.sharedcore.settings.SettingsItem
+import net.bible.sharedcore.ui.dialog.AppDialogController
+import net.bible.sharedcore.ui.dialog.AppDialogRequest
+import net.bible.sharedcore.ui.dialog.AppDialogResult
+import org.koin.java.KoinJavaComponent
 import java.io.BufferedOutputStream
 import java.io.File
 import java.io.FileInputStream
@@ -55,8 +59,9 @@ import java.io.StringWriter
 import java.util.zip.GZIPOutputStream
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
-import kotlin.coroutines.resume
-import kotlin.coroutines.suspendCoroutine
+import net.bible.service.db.CorruptDatabaseChoice
+import net.bible.service.db.CorruptDatabasesException
+import net.bible.sharedcore.ui.dialog.plainTextToHtml
 import androidx.core.content.edit
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -65,7 +70,6 @@ import java.util.Locale
 const val ONE_HOUR = 1000L * 60L * 60L
 
 // Crash data file constants
-const val LAST_CRASH_STACKTRACE_FILE = "last_crash_stacktrace.txt"
 const val LAST_CRASH_LOGCAT_FILE = "last_crash_logcat.txt.gz"
 const val LAST_CRASH_SCREENSHOT_FILE = "last_crash_screenshot.webp"
 const val STACKTRACE_FILE = "stacktrace.txt"
@@ -80,43 +84,111 @@ object ErrorReportControl {
     }
 
 
-    enum class ErrorDialogResult {CANCEL, OKAY, REPORT, BACKUP}
-    suspend fun showErrorDialog(context: ActivityBase, msg: String, isCancelable: Boolean = false, report: Boolean = true, exception: Throwable? = null) {
+    private val dialogs: AppDialogController get() = KoinJavaComponent.get(AppDialogController::class.java)
+
+    // AppDialogRequest.Options ids for showErrorDialog's action sheet (Task 24 Step 4).
+    private const val REPORT_VALUE = "report"
+    private const val BACKUP_VALUE = "backup"
+
+    enum class ErrorDialogResult {CANCEL, REPORT, BACKUP}
+
+    /**
+     * The old `AlertDialog` always overrode its own `R.string.okay` positive button with
+     * `R.string.report_error` (two `setPositiveButton` calls on the same builder -- the second one
+     * wins), and its `isCancelable && !report` arm was dead: no caller ever passed `report = false`
+     * (re-grepped for Task 24 Step 4). So in practice this always showed exactly two actions --
+     * "Send Report" and "Backup & Restore" -- plus an isCancelable-gated cancel; the now-removed
+     * `report` parameter and `ErrorDialogResult.OKAY` never did anything a real caller could reach.
+     */
+    suspend fun showErrorDialog(context: ActivityBase, msg: String, isCancelable: Boolean = false, exception: Throwable? = null) {
         Log.i(TAG, "showErrorMesage message:$msg")
         withContext(Dispatchers.Main) {
             var askAgain = true
             while(askAgain) {
                 askAgain = false
-                val result = suspendCoroutine {
-                    val dlgBuilder = AlertDialog.Builder(context)
-                        .setMessage(msg)
-                        .setCancelable(isCancelable)
-                        .setOnCancelListener { _ -> it.resume(ErrorDialogResult.CANCEL) }
-                        .setPositiveButton(R.string.okay) { _, _ -> it.resume(ErrorDialogResult.OKAY) }
-
-                    if (isCancelable && !report) {
-                        dlgBuilder.setNegativeButton(R.string.cancel) { _, _ ->
-                            it.resume(ErrorDialogResult.CANCEL)
-                        }
-                    }
-                    if (report) {
-                        dlgBuilder.setNegativeButton(R.string.backup_and_restore) { _, _ -> it.resume(ErrorDialogResult.BACKUP) }
-                        dlgBuilder.setPositiveButton(R.string.report_error) { _, _ -> it.resume(ErrorDialogResult.REPORT) }
-                        dlgBuilder.setNeutralButton(R.string.error_skip) { _, _ -> it.resume(ErrorDialogResult.CANCEL) }
-                    }
-                    dlgBuilder.show()
+                val dialogResult = dialogs.await(
+                    AppDialogRequest.Options(
+                        title = null,
+                        message = plainTextToHtml(msg), // msg is plain text; Options.message is HTML
+                        options = listOf(
+                            SettingsItem.Choice(REPORT_VALUE, context.getString(R.string.report_error)),
+                            SettingsItem.Choice(BACKUP_VALUE, context.getString(R.string.backup_and_restore)),
+                        ).toAnswers(),
+                        dismissText = context.getString(R.string.error_skip),
+                        asActionSheet = true,
+                        cancellable = isCancelable,
+                    ),
+                )
+                val result = when ((dialogResult as? AppDialogResult.Selected)?.value) {
+                    REPORT_VALUE -> ErrorDialogResult.REPORT
+                    BACKUP_VALUE -> ErrorDialogResult.BACKUP
+                    else -> ErrorDialogResult.CANCEL // Skip, back, or scrim.
                 }
                 when(result) {
-                    ErrorDialogResult.OKAY -> null
                     ErrorDialogResult.REPORT -> BugReport.reportBug(context, exception=exception, useSaved = true, source = "after crash")
                     ErrorDialogResult.CANCEL -> null
                     ErrorDialogResult.BACKUP -> {
-                        BackupControl.backupPopup(context)
+                        net.bible.android.view.activity.backup.BackupNavigation.backupPopup(context)
                         askAgain = true
                     }
                 }
             }
         }
+    }
+
+    private const val RESET_VALUE = "reset"
+
+    /**
+     * #4112: damaged user-data database files at startup. Shown before the databases are open, so the
+     * report and Backup & Restore choices work as in [checkCrash] (Backup opens uninitialised, where the user
+     * can back up the files as they are or restore an earlier backup). Returns [CorruptDatabaseChoice.RESET] for "reset
+     * damaged data", [CorruptDatabaseChoice.RETRY] when the user comes back from Backup & Restore (the caller opens the
+     * databases again: a restored backup then opens normally, damage still there brings this question back), and
+     * [CorruptDatabaseChoice.CLOSE] for "close". Nothing is moved or emptied here.
+     */
+    suspend fun showCorruptDatabaseDialog(context: ActivityBase, error: CorruptDatabasesException): CorruptDatabaseChoice =
+        withContext(Dispatchers.Main) {
+            val names = error.databases.joinToString { it.fileName }
+            var choice: CorruptDatabaseChoice? = null
+            while (choice == null) {
+                val dialogResult = dialogs.await(
+                    AppDialogRequest.Options(
+                        title = context.getString(R.string.corrupt_database_headline),
+                        message = plainTextToHtml(context.getString(R.string.corrupt_database_files_detail, names)),
+                        options = listOf(
+                            SettingsItem.Choice(REPORT_VALUE, context.getString(R.string.report_error)),
+                            SettingsItem.Choice(BACKUP_VALUE, context.getString(R.string.backup_and_restore)),
+                            SettingsItem.Choice(RESET_VALUE, context.getString(R.string.corrupt_database_reset)),
+                        ).toAnswers(),
+                        dismissText = context.getString(R.string.close),
+                        asActionSheet = true,
+                        cancellable = false,
+                    ),
+                )
+                when ((dialogResult as? AppDialogResult.Selected)?.value) {
+                    REPORT_VALUE -> BugReport.reportBug(context, exception = error, source = "damaged database")
+                    BACKUP_VALUE -> {
+                        net.bible.android.view.activity.backup.BackupNavigation.backupPopup(context)
+                        choice = CorruptDatabaseChoice.RETRY
+                    }
+                    RESET_VALUE -> choice = CorruptDatabaseChoice.RESET
+                    else -> choice = CorruptDatabaseChoice.CLOSE
+                }
+            }
+            choice
+        }
+
+    /** #4112: the user's reset of damaged data failed ([error]); nothing was emptied. The question comes back after it. */
+    suspend fun showCorruptDatabaseResetFailed(context: ActivityBase, error: Throwable) = withContext(Dispatchers.Main) {
+        val name = (error as? net.bible.service.db.CorruptDatabaseResetException)?.database?.fileName ?: error.message.orEmpty()
+        dialogs.await(
+            AppDialogRequest.Message(
+                title = context.getString(R.string.corrupt_database_headline),
+                message = plainTextToHtml(context.getString(R.string.corrupt_database_reset_failed, name)),
+                confirmText = context.getString(R.string.okay),
+                cancellable = false,
+            ),
+        )
     }
 
     private fun resetCrashCounts() {
@@ -126,19 +198,27 @@ object ErrorReportControl {
         }
     }
 
+    /**
+     * Offers a crash report when the app crashed more than once within an hour, or (#4176) when the early startup
+     * handler has records the crash safe mode did not show (the discrete flavour and the calculator disguise never use
+     * the safe mode). The counters are reset only after the user has answered: a crash while the question is open
+     * must bring it back.
+     */
     suspend fun checkCrash(activity: ActivityBase) {
         val crashedCount = CommonUtils.realSharedPreferences.getInt("app-crashed-count", 0)
         val crashedTime = CommonUtils.realSharedPreferences.getLong("app-crashed-time", 0L)
+        val startupCrash = StartupCrashGuard.needsReport()
 
-        // If crash happened more than one hour ago, forget about it
-        if (crashedTime != 0L && System.currentTimeMillis() - crashedTime > ONE_HOUR) {
-            resetCrashCounts()
-        }
         // If more than 1 crash happened within 1 hour, then let user report it (and do db backup)
-        else if (crashedCount > 1 && crashedTime != 0L && System.currentTimeMillis() - crashedTime < ONE_HOUR) {
-            resetCrashCounts()
+        if (startupCrash || (crashedCount > 1 && crashedTime != 0L && System.currentTimeMillis() - crashedTime < ONE_HOUR)) {
             val msg = activity.getString(R.string.error_occurred_crash_last_time)
             showErrorDialog(activity, msg)
+            resetCrashCounts()
+            if (startupCrash) StartupCrashGuard.resolve(activity)
+        }
+        // If crash happened more than one hour ago, forget about it
+        else if (crashedTime != 0L && System.currentTimeMillis() - crashedTime > ONE_HOUR) {
+            resetCrashCounts()
         }
     }
 }
@@ -146,6 +226,8 @@ object ErrorReportControl {
 const val SCREENSHOT_FILE = "screenshot.webp"
 
 object BugReport {
+    private val dialogs: AppDialogController get() = KoinJavaComponent.get(AppDialogController::class.java)
+
     private fun createErrorText(exception: Throwable? = null, stackTrace: String? = null) = try {
         StringBuilder().run {
             append("App id: ").append(BibleApplication.application.packageName).append("\n")
@@ -187,6 +269,14 @@ object BugReport {
                 }
             }
             
+            // #4176: crashes of the early start that no report has carried yet.
+            StartupCrashGuard.store?.pendingFile?.takeIf { it.exists() }?.let { pending ->
+                append("=== STARTUP CRASH RECORDS ===\n")
+                append(StartupCrashGuard.reportDetails(BibleApplication.application)).append("\n")
+                append(pending.readText()).append("\n")
+                append("=== END STARTUP CRASH RECORDS ===\n\n")
+            }
+
             if (exception != null) {
                 val errors = StringWriter()
                 exception.printStackTrace(PrintWriter(errors))
@@ -201,18 +291,7 @@ object BugReport {
         "Exception occurred preparing error text:" + e.message
     }
 
-    private fun getSubject(e: Throwable?): String? {
-        if (e == null || e.stackTrace.isEmpty()) {
-            return applicationVersionName
-        }
-        val stack = e.stackTrace
-        for (elt in stack) {
-            if (elt.className.contains("net.bible")) {
-                return "$applicationVersionName ${e.message}:${elt.className}.${elt.methodName}:${elt.lineNumber}"
-            }
-        }
-        return e.message
-    }
+    private fun getSubject(e: Throwable?): String = errorReportSubject(applicationVersionName, e)
 
     private fun getScreenShot(activity: Activity?): Bitmap? {
         val view = activity?.window?.decorView?.rootView?: return null
@@ -388,23 +467,25 @@ $crashAttachments
         }
         val stackTrace = if(stackTraceFile.canRead()) String(stackTraceFile.readBytes()) else null
 
-        val hourglass = Hourglass(activity)
-        hourglass.show()
-        withContext(Dispatchers.IO) {
-            if(!useSaved) {
-                delay(1000)
-                saveLogcat()
-                saveScreenshot()
+        val progressId = dialogs.show(AppDialogRequest.Progress(title = null, message = BibleApplication.application.getString(R.string.please_wait)))
+        try {
+            withContext(Dispatchers.IO) {
+                if(!useSaved) {
+                    delay(1000)
+                    saveLogcat()
+                    saveScreenshot()
+                }
             }
+        } finally {
+            dialogs.dismiss(progressId)
         }
-
-        hourglass.dismiss()
 
         withContext(Dispatchers.Main) {
             val result = Dialogs.simpleQuestion(
                 activity,
-                message = activity.getString(R.string.bug_report_email_text),
-                title = activity.getString(R.string.bug_report_email_title),
+                title = activity.getString(R.string.bug_report_email_question),
+                detail = activity.getString(R.string.bug_report_email_text),
+                confirmText = activity.getString(R.string.continue_action),
             )
             if(!result) return@withContext
             val subject = activity.getString(
@@ -451,3 +532,18 @@ $crashAttachments
 }
 
 const val TAG = "ErrorReportControl"
+
+/**
+ * The bug report subject: the version, the exception message and the crash location. The location is the first
+ * AndBible frame: `net.bible...` (unobfuscated build) or an obfuscated frame (its file is R8's `r8-map-id-...`,
+ * which `scripts/retrace-crash.sh` maps back with the build's mapping), whichever comes first. Release builds are
+ * R8-obfuscated (#4160) but some classes keep their name (activities, `$$serializer`, Parcelables) and can sit
+ * further down the stack than the real crash frame, so `net.bible` alone is not enough. Failing both, the top frame.
+ */
+internal fun errorReportSubject(versionName: String, e: Throwable?): String {
+    val stack = e?.stackTrace
+    if (stack.isNullOrEmpty()) return versionName
+    val frame = stack.firstOrNull { it.className.contains("net.bible") || it.fileName?.startsWith("r8-map-id-") == true }
+        ?: stack.first()
+    return "$versionName ${e.message ?: e.javaClass.name}:${frame.className}.${frame.methodName}:${frame.lineNumber}"
+}

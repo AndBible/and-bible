@@ -17,33 +17,42 @@
 
 package net.bible.service.device.speak
 
+import java.util.Locale
+import net.bible.test.testAppSettings
+import net.bible.test.testCoreStrings
+
+import net.bible.test.testOrderedLauncher
+import kotlinx.coroutines.runBlocking
+import androidx.test.core.app.ApplicationProvider
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import net.bible.android.BibleApplication
 import net.bible.android.TEST_SDK
 import net.bible.android.TestBibleApplication
-import net.bible.android.common.resource.AndroidResourceProvider
 import net.bible.android.control.bookmark.BookmarkControl
-import net.bible.android.control.event.ABEventBus
 import net.bible.android.control.navigation.DocumentBibleBooksFactory
 import net.bible.android.control.page.window.WindowControl
 import net.bible.android.control.page.window.WindowRepository
+import net.bible.android.control.page.CurrentBibleVerse
+import net.bible.android.control.speak.SpeakChange
+import net.bible.android.control.speak.SpeakChanges
 import net.bible.android.control.speak.SpeakControl
-import net.bible.android.control.speak.SpeakSettingsChangedEvent
 import net.bible.android.control.speak.load
 import net.bible.android.control.speak.save
 import net.bible.android.control.versification.BibleTraverser
 import net.bible.android.database.bookmarks.PlaybackSettings
 import net.bible.android.database.bookmarks.SpeakSettings
-import net.bible.android.view.activity.page.MainBibleActivity
-import net.bible.android.view.activity.speak.BibleSpeakActivity
-import net.bible.android.view.activity.speak.SpeakSettingsActivity
+import net.bible.android.view.activity.nav.NavHostComposeActivity
 import net.bible.service.common.CommonUtils
+import net.bible.sharedcore.nav.NavRoutes
+import net.bible.sharedcore.speak.SpeakSettingsService
 import net.bible.android.database.bookmarks.BookmarkEntities.BibleBookmarkWithNotes
 import net.bible.android.database.bookmarks.BookmarkEntities.Label
-import net.bible.service.common.AdvancedSpeakSettings
+import net.bible.android.control.speak.AdvancedSpeakSettings
 import net.bible.service.sword.SwordContentFacade
 import net.bible.test.DatabaseResetter
+import org.koin.core.context.GlobalContext
+import org.koin.core.context.stopKoin
 import org.crosswire.jsword.book.Books
 import org.crosswire.jsword.book.sword.SwordBook
 import org.crosswire.jsword.passage.RangedPassage
@@ -62,80 +71,149 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.android.controller.ActivityController
 import org.robolectric.shadows.ShadowLog
 
+private val advancedSpeakSettings: AdvancedSpeakSettings get() = GlobalContext.get().get()
+
+private fun captureAdvancedSettings(): () -> Unit {
+    val settings = advancedSpeakSettings
+    val autoBookmark = settings.autoBookmark
+    val synchronize = settings.synchronize
+    val replaceDivineName = settings.replaceDivineName
+    val restoreSettingsFromBookmarks = settings.restoreSettingsFromBookmarks
+    return {
+        settings.autoBookmark = autoBookmark
+        settings.synchronize = synchronize
+        settings.replaceDivineName = replaceDivineName
+        settings.restoreSettingsFromBookmarks = restoreSettingsFromBookmarks
+    }
+}
+
+
 @Config(qualifiers="fi", application = TestBibleApplication::class, sdk=[TEST_SDK])
 open class SpeakIntegrationTestBase {
+    private lateinit var restoreAdvancedSettings: () -> Unit
+    lateinit var fakePlatform: FakeSpeakPlatform
     lateinit var app: TestBibleApplication
     lateinit var bookmarkControl: BookmarkControl
     lateinit var speakControl: SpeakControl
     lateinit var book: SwordBook
     lateinit var windowControl: WindowControl
 
-    lateinit var bibleSpeakActivityController: ActivityController<BibleSpeakActivity>
-    lateinit var bibleSpeakSettingsActivityController: ActivityController<SpeakSettingsActivity>
+    lateinit var speakSettingsService: SpeakSettingsService
 
     @Before
     fun setUp() {
         ShadowLog.stream = System.out
+        restoreAdvancedSettings = captureAdvancedSettings()
         app = BibleApplication.application as TestBibleApplication
-        val appComponent = app.applicationComponent
-        bookmarkControl = appComponent.bookmarkControl()
-        speakControl = appComponent.speakControl()
-        windowControl = appComponent.windowControl()
-        windowControl.windowRepository = WindowRepository(CoroutineScope(Dispatchers.Main))
-        windowControl.windowRepository.initialize()
-        speakControl.setupMockedTts()
+        // Resolve from Koin, matching production: after the Dagger->Koin field-injection
+        // flip (Phase 0, B.2) every production SpeakControl consumer uses `by inject()`
+        // (Koin), so production has a single Koin SpeakControl. Fetching the Dagger
+        // instance here (appComponent.speakControl()) created a SECOND SpeakControl that
+        // co-existed with the Koin one (created via TextToSpeechNotificationManager) —
+        // both register on the shared ABEventBus and double-handle speak events, which
+        // corrupted the autobookmark playback-settings assertions. Driving the same single
+        // Koin instance production uses restores correct behaviour.
+        val koin = GlobalContext.get()
+        bookmarkControl = koin.get()
+        val fakeEngine = FakeSpeakEngine(mapOf(Locale("fi", "FI") to net.bible.sharedcore.platform.speak.SpeakLanguageResult.AVAILABLE,
+            Locale("fi") to net.bible.sharedcore.platform.speak.SpeakLanguageResult.AVAILABLE,
+            Locale.UK to net.bible.sharedcore.platform.speak.SpeakLanguageResult.AVAILABLE,
+            Locale.ENGLISH to net.bible.sharedcore.platform.speak.SpeakLanguageResult.AVAILABLE))
+        fakePlatform = FakeSpeakPlatform(fakeEngine, autoInit = true)
+        org.koin.core.context.loadKoinModules(org.koin.dsl.module {
+            single<net.bible.android.control.speak.SpeakPlatform> { fakePlatform }
+        })
+        org.koin.core.context.loadKoinModules(org.koin.dsl.module {
+            single { TextToSpeechServiceManager(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), { net.bible.service.db.DatabaseContainer.instance.myDocumentDb.myDocumentDao() }, net.bible.test.testSwordContentFacade(), Dispatchers.Unconfined) }
+        })
+        configureSpeakPlatform()
+        speakControl = koin.get()
+        windowControl = koin.get()
+        speakSettingsService = koin.get()
+        windowControl.windowRepository = net.bible.test.testWindowRepository()
+        windowControl.windowRepository.initializeAtEdge()
         book = Books.installed().getBook("FinRK") as SwordBook
-        bibleSpeakActivityController = Robolectric.buildActivity(BibleSpeakActivity::class.java)
-        bibleSpeakSettingsActivityController = Robolectric.buildActivity(SpeakSettingsActivity::class.java)
     }
+
+    protected open fun configureSpeakPlatform() {}
 
     @After
     fun tearDown() {
+        // The repository setUp installed runs its windows' loadText on a scope only this can cancel: the fixture's
+        // own retirement looks the WindowControl up in Koin, which is stopped below.
+        windowControl.retireWindowRepositoryForTest()
+        restoreAdvancedSettings()
         DatabaseResetter.resetDatabase()
+        // Stop the Koin container so the next test method starts fresh. Koin's global
+        // container is started once (guarded on GlobalContext.getOrNull() in
+        // BibleApplication.onCreate) and reused across Robolectric test methods, so its
+        // singletons (e.g. SpeakControl._speakPageManager / ABEventBus registration)
+        // would otherwise leak state between tests. The old Dagger appComponent was
+        // re-created per app instance, so per-test freshness matches previous behaviour.
+        if (GlobalContext.getOrNull() != null) {
+            stopKoin()
+        }
     }
 }
 
 @RunWith(RobolectricTestRunner::class)
 class SpeakActivityTests : SpeakIntegrationTestBase() {
     @Test
-    fun testSpeakActivityIsUpdatedWhenSettingsAreChanged() {
-        AdvancedSpeakSettings.synchronize = true
-        val settingsActivity = bibleSpeakSettingsActivityController.create().visible().get()
-        assertThat(settingsActivity.binding.synchronize.isChecked, equalTo(true))
-        AdvancedSpeakSettings.synchronize = false
-        ABEventBus.post(SpeakSettingsChangedEvent(SpeakSettings.load()))
-        assertThat(settingsActivity.binding.synchronize.isChecked, equalTo(false))
+    fun testPlaybackSettingsAreRefreshedWhenSettingsChangeExternally() {
+        // Was testSpeakActivityIsUpdatedWhenSettingsAreChanged, which asserted that the classic
+        // Activity's view refreshed when settings changed behind its back.
+        // The observable state that carries that contract now is SpeakSettingsService.playback,
+        // which re-reads on SpeakSettingsChanges notifications.
+        val before = speakSettingsService.playback.value.speedPercent
+        val s = SpeakSettings.load()
+        s.playbackSettings = s.playbackSettings.copy(speed = before + 10)
+        // save() itself emits through SpeakSettingsChanges whenever the settings differ from
+        // currentSettings, which they do here (speed changed by 10) — no
+        // extra emit needed; this line still exercises the owner-to-listener path this test is for.
+        s.save()
+        assertThat(speakSettingsService.playback.value.speedPercent, equalTo(before + 10))
     }
 
     @Test
-    fun testSpeakActivityUpdatesSettings() {
-        AdvancedSpeakSettings.synchronize = true
-        val settingsActivity = bibleSpeakSettingsActivityController.create().visible().get()
-        assertThat(settingsActivity.binding.synchronize.isChecked, equalTo(true))
-        settingsActivity.binding.synchronize.performClick()
-
-        assertThat(settingsActivity.binding.synchronize.isChecked, equalTo(false))
-        assertThat(AdvancedSpeakSettings.synchronize, equalTo(false))
+    fun testTogglingSynchronizeWritesTheSetting() {
+        // Was testSpeakActivityUpdatesSettings: the checkbox click wrote AdvancedSpeakSettings and
+        // the view reflected it. The service's setter is what the Compose Advanced page calls.
+        advancedSpeakSettings.synchronize = true
+        speakSettingsService.setSynchronize(false)
+        assertThat(advancedSpeakSettings.synchronize, equalTo(false))
+        assertThat(speakSettingsService.advanced.value.synchronize, equalTo(false))
     }
 }
 
 @RunWith(RobolectricTestRunner::class)
 class SpeakIntegrationTests : SpeakIntegrationTestBase() {
-    lateinit var mainActivityController: ActivityController<MainBibleActivity>
+    lateinit var mainActivityController: ActivityController<NavHostComposeActivity>
 
 
     @Before
     fun setup() {
-        mainActivityController = Robolectric.buildActivity(MainBibleActivity::class.java)
-        bookmarkControl.speakLabel
-        AdvancedSpeakSettings.reset()
-        AdvancedSpeakSettings.autoBookmark = true
-        AdvancedSpeakSettings.synchronize = true
-        AdvancedSpeakSettings.restoreSettingsFromBookmarks = true
+        mainActivityController = Robolectric.buildActivity(
+            NavHostComposeActivity::class.java,
+            NavHostComposeActivity.intentFor(ApplicationProvider.getApplicationContext(), NavRoutes.READING),
+        )
+        runBlocking { bookmarkControl.speakLabel() }
+        advancedSpeakSettings.reset()
+        advancedSpeakSettings.autoBookmark = true
+        advancedSpeakSettings.synchronize = true
+        advancedSpeakSettings.restoreSettingsFromBookmarks = true
         SpeakSettings().save()
 
-        bibleSpeakActivityController.create()
         mainActivityController.create()
+    }
+
+    /**
+     * Before the base tearDown stops Koin (subclass @After runs first): a host left created keeps its
+     * lifecycleScope work (the reading bootstrap UI) queued, and it ran in a later test's teardown against a
+     * stopped Koin (UncaughtExceptionsBeforeTest there).
+     */
+    @After
+    fun destroyHost() {
+        mainActivityController.destroy()
     }
 
     private fun getVerse(verseStr: String): Verse {
@@ -146,19 +224,61 @@ class SpeakIntegrationTests : SpeakIntegrationTestBase() {
     @Test
     fun testSleeptimer() {
         speakControl.speakBible(book, getVerse("Rom.1.1"))
-        assertThat(bookmarkControl.bibleBookmarkStartingAtVerse(getVerse("Rom.1.1")).firstOrNull(), nullValue())
+        runBlocking { GlobalContext.get().get<net.bible.sharedcore.platform.OrderedLauncher>().join(net.bible.android.control.speak.SPEAK_KEY) }
+        assertThat(runBlocking { bookmarkControl.bibleBookmarkStartingAtVerse(getVerse("Rom.1.1")) }.firstOrNull(), nullValue())
         assertThat(speakControl.sleepTimerActive(), equalTo(false))
         setSleepTimer(5)
-        assertThat(bookmarkControl.bibleBookmarkStartingAtVerse(getVerse("Rom.1.1")).firstOrNull(), notNullValue())
+        runBlocking { GlobalContext.get().get<net.bible.sharedcore.platform.OrderedLauncher>().join(net.bible.android.control.speak.SPEAK_KEY) }
+        assertThat(runBlocking { bookmarkControl.bibleBookmarkStartingAtVerse(getVerse("Rom.1.1")) }.firstOrNull(), notNullValue())
         assertThat(speakControl.sleepTimerActive(), equalTo(true))
         setSleepTimer(0)
+        runBlocking { GlobalContext.get().get<net.bible.sharedcore.platform.OrderedLauncher>().join(net.bible.android.control.speak.SPEAK_KEY) }
         assertThat(speakControl.sleepTimerActive(), equalTo(false))
     }
 
+    /**
+     * Removes [toRemove] through the real installed-books path (the one the module delete UI ends in) and lets
+     * the Main-posted listener work run. The book is put back afterwards so later tests still find it.
+     */
+    private fun removeInstalled(toRemove: org.crosswire.jsword.book.Book, block: () -> Unit) {
+        try {
+            Books.installed().removeBook(toRemove)
+            org.robolectric.shadows.ShadowLooper.idleMainLooper()
+            block()
+        } finally {
+            Books.installed().addBook(toRemove)
+        }
+    }
+
+    @Test
+    fun removingTheSpokenBookStops() {
+        speakControl.speakBible(book, getVerse("Rom.1.1"))
+        runBlocking { GlobalContext.get().get<net.bible.sharedcore.platform.OrderedLauncher>().join(net.bible.android.control.speak.SPEAK_KEY) }
+        assertThat(speakControl.isSpeaking, equalTo(true))
+        removeInstalled(book) { assertThat(speakControl.isStopped, equalTo(true)) }
+    }
+
+    @Test
+    fun removingTheSpokenBookWhilePausedStops() {
+        speakControl.speakBible(book, getVerse("Rom.1.1"))
+        runBlocking { GlobalContext.get().get<net.bible.sharedcore.platform.OrderedLauncher>().join(net.bible.android.control.speak.SPEAK_KEY) }
+        speakControl.pause()
+        runBlocking { GlobalContext.get().get<net.bible.sharedcore.platform.OrderedLauncher>().join(net.bible.android.control.speak.SPEAK_KEY) }
+        assertThat(speakControl.isPaused, equalTo(true))
+        removeInstalled(book) { assertThat(speakControl.isStopped, equalTo(true)) }
+    }
+
+    @Test
+    fun removingAnotherBookKeepsSpeaking() {
+        val other = Books.installed().getBooks().first { it.initials != book.initials }
+        speakControl.speakBible(book, getVerse("Rom.1.1"))
+        runBlocking { GlobalContext.get().get<net.bible.sharedcore.platform.OrderedLauncher>().join(net.bible.android.control.speak.SPEAK_KEY) }
+        assertThat(speakControl.isSpeaking, equalTo(true))
+        removeInstalled(other) { assertThat(speakControl.isSpeaking, equalTo(true)) }
+    }
+
     private fun changeSpeed(speed: Int) {
-        val settingsActivity = bibleSpeakActivityController.visible().get()
-        settingsActivity.binding.speakSpeed.setProgress(speed)
-        settingsActivity.updateSettings()
+        speakSettingsService.setSpeed(speed)
     }
 
     private fun setSleepTimer(time: Int) {
@@ -170,31 +290,40 @@ class SpeakIntegrationTests : SpeakIntegrationTestBase() {
     @Test
     fun testAutobookmark() {
         speakControl.speakBible(book, getVerse("Rom.1.1"))
+        runBlocking { GlobalContext.get().get<net.bible.sharedcore.platform.OrderedLauncher>().join(net.bible.android.control.speak.SPEAK_KEY) }
         speakControl.forward(SpeakSettings.RewindAmount.ONE_VERSE) // to Rom.1.2
+        runBlocking { GlobalContext.get().get<net.bible.sharedcore.platform.OrderedLauncher>().join(net.bible.android.control.speak.SPEAK_KEY) }
         speakControl.pause()
-        assertThat(bookmarkControl.bibleBookmarkStartingAtVerse(getVerse("Rom.1.1")).firstOrNull(), nullValue())
-        assertThat(bookmarkControl.bibleBookmarkStartingAtVerse(getVerse("Rom.1.2")).firstOrNull(), notNullValue())
+        runBlocking { GlobalContext.get().get<net.bible.sharedcore.platform.OrderedLauncher>().join(net.bible.android.control.speak.SPEAK_KEY) }
+        assertThat(runBlocking { bookmarkControl.bibleBookmarkStartingAtVerse(getVerse("Rom.1.1")) }.firstOrNull(), nullValue())
+        assertThat(runBlocking { bookmarkControl.bibleBookmarkStartingAtVerse(getVerse("Rom.1.2")) }.firstOrNull(), notNullValue())
 
         speakControl.continueAfterPause()
+        runBlocking { GlobalContext.get().get<net.bible.sharedcore.platform.OrderedLauncher>().join(net.bible.android.control.speak.SPEAK_KEY) }
         speakControl.forward(SpeakSettings.RewindAmount.ONE_VERSE) // to Rom.1.3
-        assertThat(bookmarkControl.bibleBookmarkStartingAtVerse(getVerse("Rom.1.2")).firstOrNull(), notNullValue())
-        assertThat(bookmarkControl.bibleBookmarkStartingAtVerse(getVerse("Rom.1.3")).firstOrNull(), nullValue())
+        runBlocking { GlobalContext.get().get<net.bible.sharedcore.platform.OrderedLauncher>().join(net.bible.android.control.speak.SPEAK_KEY) }
+        assertThat(runBlocking { bookmarkControl.bibleBookmarkStartingAtVerse(getVerse("Rom.1.2")) }.firstOrNull(), notNullValue())
+        assertThat(runBlocking { bookmarkControl.bibleBookmarkStartingAtVerse(getVerse("Rom.1.3")) }.firstOrNull(), nullValue())
 
         // Check that altering playback settigns are saved also to bookmark (bookmark is also moved when saving)
         changeSpeed(201)
-        assertThat(bookmarkControl.bibleBookmarkStartingAtVerse(getVerse("Rom.1.2")).firstOrNull(), nullValue())
-        var b = bookmarkControl.bibleBookmarkStartingAtVerse((getVerse("Rom.1.3")))[0]
+        runBlocking { GlobalContext.get().get<net.bible.sharedcore.platform.OrderedLauncher>().join(net.bible.android.control.speak.SPEAK_KEY) }
+        assertThat(runBlocking { bookmarkControl.bibleBookmarkStartingAtVerse(getVerse("Rom.1.2")) }.firstOrNull(), nullValue())
+        var b = runBlocking { bookmarkControl.bibleBookmarkStartingAtVerse((getVerse("Rom.1.3"))) }[0]
         assertThat(b!!.playbackSettings!!.speed, equalTo(201))
 
         // Test that bookmark is moved properly when paused / stopped
         speakControl.forward(SpeakSettings.RewindAmount.ONE_VERSE) // to Rom.1.4
+        runBlocking { GlobalContext.get().get<net.bible.sharedcore.platform.OrderedLauncher>().join(net.bible.android.control.speak.SPEAK_KEY) }
         speakControl.pause()
-        assertThat(bookmarkControl.bibleBookmarkStartingAtVerse(getVerse("Rom.1.3")).firstOrNull(), nullValue())
-        assertThat(bookmarkControl.bibleBookmarkStartingAtVerse(getVerse("Rom.1.4")).firstOrNull(), notNullValue())
+        runBlocking { GlobalContext.get().get<net.bible.sharedcore.platform.OrderedLauncher>().join(net.bible.android.control.speak.SPEAK_KEY) }
+        assertThat(runBlocking { bookmarkControl.bibleBookmarkStartingAtVerse(getVerse("Rom.1.3")) }.firstOrNull(), nullValue())
+        assertThat(runBlocking { bookmarkControl.bibleBookmarkStartingAtVerse(getVerse("Rom.1.4")) }.firstOrNull(), notNullValue())
 
         // Check that altering playback settigns are saved to bookmark when paused
         changeSpeed(202)
-        b = bookmarkControl.bibleBookmarkStartingAtVerse((getVerse("Rom.1.4")))[0]
+        runBlocking { GlobalContext.get().get<net.bible.sharedcore.platform.OrderedLauncher>().join(net.bible.android.control.speak.SPEAK_KEY) }
+        b = runBlocking { bookmarkControl.bibleBookmarkStartingAtVerse((getVerse("Rom.1.4"))) }[0]
         assertThat(b!!.playbackSettings!!.speed, equalTo(202))
 
 
@@ -202,27 +331,35 @@ class SpeakIntegrationTests : SpeakIntegrationTestBase() {
         windowControl.windowRepository.firstVisibleWindow!!.pageManager.setCurrentDocumentAndKey(book, getVerse("Rom.2.1"))
 
         changeSpeed(206)
-        b = bookmarkControl.bibleBookmarkStartingAtVerse((getVerse("Rom.1.4")))[0]
+        runBlocking { GlobalContext.get().get<net.bible.sharedcore.platform.OrderedLauncher>().join(net.bible.android.control.speak.SPEAK_KEY) }
+        b = runBlocking { bookmarkControl.bibleBookmarkStartingAtVerse((getVerse("Rom.1.4"))) }[0]
         assertThat(b!!.playbackSettings!!.speed, equalTo(206))
 
 
         // continue...
         speakControl.continueAfterPause()
+        runBlocking { GlobalContext.get().get<net.bible.sharedcore.platform.OrderedLauncher>().join(net.bible.android.control.speak.SPEAK_KEY) }
         speakControl.forward(SpeakSettings.RewindAmount.ONE_VERSE) // to Rom.1.5
+        runBlocking { GlobalContext.get().get<net.bible.sharedcore.platform.OrderedLauncher>().join(net.bible.android.control.speak.SPEAK_KEY) }
+        // Movement now publishes from the ordered worker; drain its Main following-page event.
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
         speakControl.stop()
-        assertThat(bookmarkControl.bibleBookmarkStartingAtVerse(getVerse("Rom.1.4")).firstOrNull(), nullValue())
-        assertThat(bookmarkControl.bibleBookmarkStartingAtVerse(getVerse("Rom.1.5")).firstOrNull(), notNullValue())
+        runBlocking { GlobalContext.get().get<net.bible.sharedcore.platform.OrderedLauncher>().join(net.bible.android.control.speak.SPEAK_KEY) }
+        assertThat(runBlocking { bookmarkControl.bibleBookmarkStartingAtVerse(getVerse("Rom.1.4")) }.firstOrNull(), nullValue())
+        assertThat(runBlocking { bookmarkControl.bibleBookmarkStartingAtVerse(getVerse("Rom.1.5")) }.firstOrNull(), notNullValue())
 
         // Check that altering playback settigns are saved to bookmark when stopped
         changeSpeed(203)
-        b = bookmarkControl.bibleBookmarkStartingAtVerse((getVerse("Rom.1.5")))[0]
+        runBlocking { GlobalContext.get().get<net.bible.sharedcore.platform.OrderedLauncher>().join(net.bible.android.control.speak.SPEAK_KEY) }
+        b = runBlocking { bookmarkControl.bibleBookmarkStartingAtVerse((getVerse("Rom.1.5"))) }[0]
         assertThat(b!!.playbackSettings!!.speed, equalTo(203))
 
         // Check that altering playback settigns are not saved to bookmark when stopped and we have moved away
         windowControl.windowRepository.firstVisibleWindow!!.pageManager.setCurrentDocumentAndKey(book, getVerse("Rom.2.1"))
 
         changeSpeed(204)
-        b = bookmarkControl.bibleBookmarkStartingAtVerse((getVerse("Rom.1.5")))[0]
+        runBlocking { GlobalContext.get().get<net.bible.sharedcore.platform.OrderedLauncher>().join(net.bible.android.control.speak.SPEAK_KEY) }
+        b = runBlocking { bookmarkControl.bibleBookmarkStartingAtVerse((getVerse("Rom.1.5"))) }[0]
         assertThat(b!!.playbackSettings!!.speed, equalTo(203))
     }
 }
@@ -230,19 +367,22 @@ class SpeakIntegrationTests : SpeakIntegrationTestBase() {
 
 @Config(qualifiers = "fi", application = TestBibleApplication::class, sdk=[TEST_SDK])
 open class AbstractSpeakTests {
+    private lateinit var restoreAdvancedSettings: () -> Unit
     lateinit var provider: BibleSpeakTextProvider
     internal var text: String = ""
     lateinit var book: SwordBook
 
     @Before
     open fun setup() {
-        AdvancedSpeakSettings.reset()
+        restoreAdvancedSettings = captureAdvancedSettings()
+        advancedSpeakSettings.reset()
         ShadowLog.stream = System.out
         book = Books.installed().getBook("FinRK") as SwordBook
     }
 
     @After
     fun tearDown() {
+        restoreAdvancedSettings()
         DatabaseResetter.resetDatabase()
     }
 
@@ -252,14 +392,14 @@ open class AbstractSpeakTests {
     }
 
     protected fun range(): String? {
-        return provider.verseRange.osisRef
+        return provider.verseRange.getOsisRef()
     }
 
     protected fun nextText(): String {
         var cmd: SpeakCommand
         do {
             val utteranceId = "id-${idCount++}"
-            cmd = provider.getNextSpeakCommand(utteranceId)
+            cmd = kotlinx.coroutines.runBlocking { provider.getNextSpeakCommand(utteranceId) }
             provider.startUtterance(utteranceId)
         } while (!(cmd is TextCommand))
 
@@ -272,7 +412,7 @@ open class AbstractSpeakTests {
         val windowControl = mock(WindowControl::class.java)
         val windowRepository = mock(WindowRepository::class.java)
         val bibleTraverser = BibleTraverser(documentBibleBooksFactory)
-        val bookmarkControl = BookmarkControl(windowControl, mock(AndroidResourceProvider::class.java))
+        val bookmarkControl = BookmarkControl(windowControl, testAppSettings(), testCoreStrings(), testOrderedLauncher(), net.bible.android.platform.androidSaxTextPolicy())
     }
 }
 
@@ -287,12 +427,12 @@ open class OsisToBibleSpeakTests : AbstractSpeakTests() {
 
     @Test
     fun testSentenceBreak() {
-        val cmds = SpeakCommandArray()
+        val cmds = SpeakCommandArray(4000)
         cmds.add(TextCommand("test 1 test 2"))
         cmds.add(TextCommand("test 3. test 4"))
         cmds.add(TextCommand("test 5"))
-        val cmds2 = SpeakCommandArray()
-        val rest = SpeakCommandArray()
+        val cmds2 = SpeakCommandArray(4000)
+        val rest = SpeakCommandArray(4000)
         cmds2.addUntilSentenceBreak(cmds, rest)
         assertThat((cmds2[0] as TextCommand).text, equalTo("test 1 test 2 test 3."))
         assertThat((rest[0] as TextCommand).text, equalTo("test 4 test 5"))
@@ -303,7 +443,7 @@ open class OsisToBibleSpeakTests : AbstractSpeakTests() {
 
     @Test
     fun testAdd() {
-        val cmds = SpeakCommandArray()
+        val cmds = SpeakCommandArray(4000)
         cmds.add(TextCommand("test 1"))
         cmds.add(0, TextCommand("test 2"))
         assertThat((cmds[0] as TextCommand).text, equalTo("test 2 test 1"))
@@ -311,7 +451,7 @@ open class OsisToBibleSpeakTests : AbstractSpeakTests() {
 
     @Test
     fun testAddAll() {
-        val cmds = SpeakCommandArray()
+        val cmds = SpeakCommandArray(4000)
         val cmds2 = arrayListOf(TextCommand("test 1"), TextCommand("test 2"), TextCommand("test 3"))
         cmds.addAll(cmds2)
         assertThat((cmds[0] as TextCommand).text, equalTo("test 1 test 2 test 3"))
@@ -323,7 +463,7 @@ open class OsisToBibleSpeakTests : AbstractSpeakTests() {
         cmds.add(TextCommand("test 1 test 2"))
         cmds.add(TextCommand("test 3. test 4"))
         cmds.add(TextCommand("test 5"))
-        val cmds2 = SpeakCommandArray()
+        val cmds2 = SpeakCommandArray(4000)
         val rest = ArrayList<SpeakCommand>()
         cmds2.addUntilSentenceBreak(cmds, rest)
         assertThat((cmds2[0] as TextCommand).text, equalTo("test 1 test 2 test 3."))
@@ -336,9 +476,9 @@ open class OsisToBibleSpeakTests : AbstractSpeakTests() {
 
     @Test
     fun testTitleFinRK() {
-        val cmds = SpeakCommandArray()
-        cmds.addAll(SwordContentFacade.getBibleSpeakCommands(s, book, getVerse("Rom.1.1")))
-        cmds.addAll(SwordContentFacade.getBibleSpeakCommands(s, book, getVerse("Rom.1.2")))
+        val cmds = SpeakCommandArray(4000)
+        cmds.addAll(net.bible.test.testSwordContentFacade().getBibleSpeakCommands(s, book, getVerse("Rom.1.1")))
+        cmds.addAll(net.bible.test.testSwordContentFacade().getBibleSpeakCommands(s, book, getVerse("Rom.1.2")))
         assertThat("Command is of correct type", cmds[0] is PreTitleCommand)
         assertThat("Command is of correct type", cmds[1] is TextCommand)
         assertThat("Command is of correct type", cmds[2] is SilenceCommand)
@@ -348,10 +488,10 @@ open class OsisToBibleSpeakTests : AbstractSpeakTests() {
 
     @Test
     fun testFootnoteFinRK() {
-        val cmds = SpeakCommandArray()
+        val cmds = SpeakCommandArray(4000)
         val s = SpeakSettings(playbackSettings = PlaybackSettings(speakTitles = true, speakFootnotes = true))
 
-        cmds.addAll(SwordContentFacade.getBibleSpeakCommands(s, book, getVerse("Gen.1.1")))
+        cmds.addAll(net.bible.test.testSwordContentFacade().getBibleSpeakCommands(s, book, getVerse("Gen.1.1")))
         assertThat("Command is of correct type", cmds[0] is PreTitleCommand)
         assertThat("Command is of correct type", cmds[1] is TextCommand)
         assertThat("Command is of correct type", cmds[2] is SilenceCommand)
@@ -370,9 +510,9 @@ open class OsisToBibleSpeakTests : AbstractSpeakTests() {
     @Test
     fun testTitleEsv() {
         book = Books.installed().getBook("ESV2011") as SwordBook
-        val cmds = SpeakCommandArray()
-        cmds.addAll(SwordContentFacade.getBibleSpeakCommands(s, book, getVerse("Rom.1.1")))
-        cmds.addAll(SwordContentFacade.getBibleSpeakCommands(s, book, getVerse("Rom.1.2")))
+        val cmds = SpeakCommandArray(4000)
+        cmds.addAll(net.bible.test.testSwordContentFacade().getBibleSpeakCommands(s, book, getVerse("Rom.1.1")))
+        cmds.addAll(net.bible.test.testSwordContentFacade().getBibleSpeakCommands(s, book, getVerse("Rom.1.2")))
         assertThat("Command is of correct type", cmds[0] is PreTitleCommand)
         assertThat("Command is of correct type", cmds[1] is TextCommand)
         assertThat("Command is of correct type", cmds[2] is SilenceCommand)
@@ -383,8 +523,8 @@ open class OsisToBibleSpeakTests : AbstractSpeakTests() {
     @Test
     fun testTitle2STLK() {
         book = Books.installed().getBook("FinSTLK2017") as SwordBook
-        val cmds = SpeakCommandArray()
-        cmds.addAll(SwordContentFacade.getBibleSpeakCommands(s, book, getVerse("Jer.11.1")))
+        val cmds = SpeakCommandArray(4000)
+        cmds.addAll(net.bible.test.testSwordContentFacade().getBibleSpeakCommands(s, book, getVerse("Jer.11.1")))
         assertThat("Command is of correct type", cmds[0] is PreTitleCommand)
         assertThat("Command is of correct type", cmds[1] is TextCommand)
         assertThat((cmds[1] as TextCommand).type, equalTo(TextCommand.TextType.TITLE))
@@ -396,9 +536,9 @@ open class OsisToBibleSpeakTests : AbstractSpeakTests() {
     @Test
     fun testTitleSTLK() {
         book = Books.installed().getBook("FinSTLK2017") as SwordBook
-        val cmds = SpeakCommandArray()
-        cmds.addAll(SwordContentFacade.getBibleSpeakCommands(s, book, getVerse("Rom.1.1")))
-        cmds.addAll(SwordContentFacade.getBibleSpeakCommands(s, book, getVerse("Rom.1.2")))
+        val cmds = SpeakCommandArray(4000)
+        cmds.addAll(net.bible.test.testSwordContentFacade().getBibleSpeakCommands(s, book, getVerse("Rom.1.1")))
+        cmds.addAll(net.bible.test.testSwordContentFacade().getBibleSpeakCommands(s, book, getVerse("Rom.1.2")))
         assertThat("Command is of correct type", cmds[0] is PreTitleCommand)
         assertThat("Command is of correct type", cmds[1] is TextCommand)
         assertThat("Command is of correct type", cmds[2] is SilenceCommand)
@@ -408,9 +548,9 @@ open class OsisToBibleSpeakTests : AbstractSpeakTests() {
 
     @Test
     fun testParagraphChangeRK() {
-        val cmds = SpeakCommandArray()
-        cmds.addAll(SwordContentFacade.getBibleSpeakCommands(s, book, getVerse("Rom.1.23")))
-        cmds.addAll(SwordContentFacade.getBibleSpeakCommands(s, book, getVerse("Rom.1.24")))
+        val cmds = SpeakCommandArray(4000)
+        cmds.addAll(net.bible.test.testSwordContentFacade().getBibleSpeakCommands(s, book, getVerse("Rom.1.23")))
+        cmds.addAll(net.bible.test.testSwordContentFacade().getBibleSpeakCommands(s, book, getVerse("Rom.1.24")))
         assertThat("Command is of correct type", cmds[0] is TextCommand)
         assertThat("Command is of correct type", cmds[1] is ParagraphChangeCommand)
         assertThat("Command is of correct type", cmds[2] is TextCommand)
@@ -421,10 +561,10 @@ open class OsisToBibleSpeakTests : AbstractSpeakTests() {
     @Test
     fun testParagraphChangeESV() {
         book = Books.installed().getBook("ESV2011") as SwordBook
-        val cmds = SpeakCommandArray()
+        val cmds = SpeakCommandArray(4000)
         cmds.clear();
-        cmds.addAll(SwordContentFacade.getBibleSpeakCommands(s, book, getVerse("Rom.1.23")))
-        cmds.addAll(SwordContentFacade.getBibleSpeakCommands(s, book, getVerse("Rom.1.24")))
+        cmds.addAll(net.bible.test.testSwordContentFacade().getBibleSpeakCommands(s, book, getVerse("Rom.1.23")))
+        cmds.addAll(net.bible.test.testSwordContentFacade().getBibleSpeakCommands(s, book, getVerse("Rom.1.24")))
         assertThat("Command is of correct type", cmds[0] is TextCommand)
         assertThat("Command is of correct type", cmds[1] is ParagraphChangeCommand)
         assertThat("Command is of correct type", cmds[2] is TextCommand)
@@ -434,9 +574,9 @@ open class OsisToBibleSpeakTests : AbstractSpeakTests() {
     @Test
     fun testParagraphChangeSTLK() {
         book = Books.installed().getBook("FinSTLK2017") as SwordBook
-        val cmds = SpeakCommandArray()
-        cmds.addAll(SwordContentFacade.getBibleSpeakCommands(s, book, getVerse("Rom.1.25")))
-        cmds.addAll(SwordContentFacade.getBibleSpeakCommands(s, book, getVerse("Rom.1.26")))
+        val cmds = SpeakCommandArray(4000)
+        cmds.addAll(net.bible.test.testSwordContentFacade().getBibleSpeakCommands(s, book, getVerse("Rom.1.25")))
+        cmds.addAll(net.bible.test.testSwordContentFacade().getBibleSpeakCommands(s, book, getVerse("Rom.1.26")))
         assertThat("Command is of correct type", cmds[0] is TextCommand)
         assertThat("Command is of correct type", cmds[1] is ParagraphChangeCommand)
         assertThat("Command is of correct type", cmds[2] is TextCommand)
@@ -446,27 +586,27 @@ open class OsisToBibleSpeakTests : AbstractSpeakTests() {
     @Test
     fun testQuotationMarkAnomalySTLK() {
         book = Books.installed().getBook("FinSTLK2017") as SwordBook
-        provider = BibleSpeakTextProvider(bibleTraverser, bookmarkControl, book)
+        provider = BibleSpeakTextProvider(bibleTraverser, bookmarkControl, book, GlobalContext.get().get(), testAppSettings(), advancedSpeakSettings, GlobalContext.get().get(), swordContentFacade = net.bible.test.testSwordContentFacade())
         provider.setupReading(book, getVerse("Exod.31.8"))
-        val cmd = provider.getNextSpeakCommand("id-1") as TextCommand
+        val cmd = kotlinx.coroutines.runBlocking { provider.getNextSpeakCommand("id-1") } as TextCommand
         assertThat(cmd.text, startsWith("pöydän varusteineen"))
         assertThat(cmd.text, endsWith("heitä tekemään.\""))
-        assertThat("", provider.getNextSpeakCommand("id-1") is ParagraphChangeCommand)
-        assertThat("", provider.getNextSpeakCommand("id-1") is PreTitleCommand)
-        assertThat((provider.getNextSpeakCommand("id-1") as TextCommand).text, equalTo("Sapatti"))
-        assertThat("", provider.getNextSpeakCommand("id-1") is SilenceCommand)
-        val cmd2 = provider.getNextSpeakCommand("id-1") as TextCommand
+        assertThat("", kotlinx.coroutines.runBlocking { provider.getNextSpeakCommand("id-1") } is ParagraphChangeCommand)
+        assertThat("", kotlinx.coroutines.runBlocking { provider.getNextSpeakCommand("id-1") } is PreTitleCommand)
+        assertThat((kotlinx.coroutines.runBlocking { provider.getNextSpeakCommand("id-1") } as TextCommand).text, equalTo("Sapatti"))
+        assertThat("", kotlinx.coroutines.runBlocking { provider.getNextSpeakCommand("id-1") } is SilenceCommand)
+        val cmd2 = kotlinx.coroutines.runBlocking { provider.getNextSpeakCommand("id-1") } as TextCommand
         assertThat(cmd2.text, startsWith("Herra puhui"))
         assertThat(cmd2.text, endsWith("pyhitän teidät."))
     }
 
     @Test
     fun testDivinenameInTitle() {
-        AdvancedSpeakSettings.replaceDivineName = true
+        advancedSpeakSettings.replaceDivineName = true
         val s = SpeakSettings(playbackSettings = PlaybackSettings(speakChapterChanges = true, speakTitles = true))
         book = Books.installed().getBook("FinSTLK2017") as SwordBook
-        val cmds = SpeakCommandArray()
-        cmds.addAll(SwordContentFacade.getBibleSpeakCommands(s, book, getVerse("Exod.19.1")))
+        val cmds = SpeakCommandArray(4000)
+        cmds.addAll(net.bible.test.testSwordContentFacade().getBibleSpeakCommands(s, book, getVerse("Exod.19.1")))
         assertThat("Command is of correct type", cmds[0] is PreTitleCommand)
         assertThat("Command is of correct type", cmds[1] is TextCommand)
         assertThat((cmds[1] as TextCommand).text, equalTo("Saapuminen Siinaille. Jahve ilmestyy"))
@@ -476,11 +616,11 @@ open class OsisToBibleSpeakTests : AbstractSpeakTests() {
 
     @Test
     fun testDivinenameInText() {
-        AdvancedSpeakSettings.replaceDivineName = true
+        advancedSpeakSettings.replaceDivineName = true
         val s = SpeakSettings(playbackSettings = PlaybackSettings(speakChapterChanges = true, speakTitles = true))
         book = Books.installed().getBook("FinSTLK2017") as SwordBook
 
-        val cmds = SwordContentFacade.getBibleSpeakCommands(s, book, getVerse("Exod.19.3"))
+        val cmds = net.bible.test.testSwordContentFacade().getBibleSpeakCommands(s, book, getVerse("Exod.19.3"))
         assertThat((cmds[0] as TextCommand).text, containsString("ja Jahve huusi"))
     }
 }
@@ -490,7 +630,7 @@ class TestPersistence : AbstractSpeakTests() {
     @Before
     override fun setup() {
         super.setup()
-        provider = BibleSpeakTextProvider(bibleTraverser, bookmarkControl, book)
+        provider = BibleSpeakTextProvider(bibleTraverser, bookmarkControl, book, GlobalContext.get().get(), testAppSettings(), advancedSpeakSettings, GlobalContext.get().get(), swordContentFacade = net.bible.test.testSwordContentFacade())
         provider.settings = SpeakSettings(playbackSettings = PlaybackSettings(speakChapterChanges = true, speakTitles = false))
     }
 
@@ -525,9 +665,9 @@ class AutoBookmarkTests : AbstractSpeakTests() {
     @Before
     override fun setup() {
         super.setup()
-        provider = BibleSpeakTextProvider(bibleTraverser, bookmarkControl, book)
-        bookmarkControl.speakLabel
-        AdvancedSpeakSettings.autoBookmark = true
+        provider = BibleSpeakTextProvider(bibleTraverser, bookmarkControl, book, GlobalContext.get().get(), testAppSettings(), advancedSpeakSettings, GlobalContext.get().get(), swordContentFacade = net.bible.test.testSwordContentFacade())
+        runBlocking { bookmarkControl.speakLabel() }
+        advancedSpeakSettings.autoBookmark = true
     }
 
     @After
@@ -538,11 +678,12 @@ class AutoBookmarkTests : AbstractSpeakTests() {
 
     @Test
     fun autoBookmarkDisabled() {
-        AdvancedSpeakSettings.autoBookmark = false
+        advancedSpeakSettings.autoBookmark = false
         provider.setupReading(book, getVerse("Ps.14.1"))
         text = nextText()
         provider.pause()
-        assertThat(bookmarkControl.allBibleBookmarks.size, equalTo(0))
+        runBlocking { GlobalContext.get().get<net.bible.sharedcore.platform.OrderedLauncher>().join(net.bible.android.control.speak.SPEAK_KEY) }
+        assertThat(runBlocking { bookmarkControl.allBibleBookmarks() }.size, equalTo(0))
     }
 
     @Test
@@ -550,19 +691,21 @@ class AutoBookmarkTests : AbstractSpeakTests() {
         val verse = getVerse("Ps.14.1")
         val verseRange = VerseRange(verse.versification, verse)
         var dto = BibleBookmarkWithNotes(verseRange, null, true, null)
-        dto = bookmarkControl.addOrUpdateBibleBookmark(dto)
+        dto = runBlocking { bookmarkControl.addOrUpdateBibleBookmark(dto) }
         var label = Label(new = true)
         label.name = "Another"
-        label = bookmarkControl.insertOrUpdateLabel(label)
-        bookmarkControl.setLabelsForBookmark(dto, listOf(label))
+        label = runBlocking { bookmarkControl.insertOrUpdateLabel(label) }
+        runBlocking { bookmarkControl.setLabelsForBookmark(dto, listOf(label)) }
 
         provider.setupReading(book, verse)
         text = nextText()
         provider.pause();
-        dto = bookmarkControl.bibleBookmarkStartingAtVerse(verse)[1]
-        assertThat(bookmarkControl.labelsForBookmark(dto).size, equalTo(1))
+        runBlocking { GlobalContext.get().get<net.bible.sharedcore.platform.OrderedLauncher>().join(net.bible.android.control.speak.SPEAK_KEY) }
+        dto = runBlocking { bookmarkControl.bibleBookmarkStartingAtVerse(verse) }[1]
+        assertThat(runBlocking { bookmarkControl.labelsForBookmark(dto) }.size, equalTo(1))
         provider.pause()
-        assertThat(bookmarkControl.bibleBookmarkById(dto.id), nullValue())
+        runBlocking { GlobalContext.get().get<net.bible.sharedcore.platform.OrderedLauncher>().join(net.bible.android.control.speak.SPEAK_KEY) }
+        assertThat(runBlocking { bookmarkControl.bibleBookmarkById(dto.id) }, nullValue())
     }
 
     @Test
@@ -570,20 +713,26 @@ class AutoBookmarkTests : AbstractSpeakTests() {
         val verse = getVerse("Ps.14.1")
         val verseRange = VerseRange(verse.versification, verse)
         var dto = BibleBookmarkWithNotes(verseRange, null, true, null)
-        dto = bookmarkControl.addOrUpdateBibleBookmark(dto)
+        dto = runBlocking { bookmarkControl.addOrUpdateBibleBookmark(dto) }
 
-        assertThat(bookmarkControl.bibleBookmarkStartingAtVerse(verse)[0], notNullValue())
+        assertThat(runBlocking { bookmarkControl.bibleBookmarkStartingAtVerse(verse) }[0], notNullValue())
         provider.setupReading(book, verse)
         text = nextText()
-        assertThat(bookmarkControl.labelsForBookmark(dto).size, equalTo(0))
+        assertThat(runBlocking { bookmarkControl.labelsForBookmark(dto) }.size, equalTo(0))
         provider.pause();
-        dto = bookmarkControl.bibleBookmarkStartingAtVerse(verse)[1]
-        assertThat(bookmarkControl.labelsForBookmark(dto).size, equalTo(1))
+        runBlocking { GlobalContext.get().get<net.bible.sharedcore.platform.OrderedLauncher>().join(net.bible.android.control.speak.SPEAK_KEY) }
+        dto = runBlocking { bookmarkControl.bibleBookmarkStartingAtVerse(verse) }[1]
+        assertThat(runBlocking { bookmarkControl.labelsForBookmark(dto) }.size, equalTo(1))
         provider.pause()
+        runBlocking { GlobalContext.get().get<net.bible.sharedcore.platform.OrderedLauncher>().join(net.bible.android.control.speak.SPEAK_KEY) }
+        runBlocking { GlobalContext.get().get<net.bible.sharedcore.platform.OrderedLauncher>().join(net.bible.android.control.speak.SPEAK_KEY); provider.loadBookmarkState() }
         provider.prepareForStartSpeaking()
         provider.pause()
-        assertThat(bookmarkControl.bibleBookmarkById(dto.id), nullValue())
+        runBlocking { GlobalContext.get().get<net.bible.sharedcore.platform.OrderedLauncher>().join(net.bible.android.control.speak.SPEAK_KEY) }
+        assertThat(runBlocking { bookmarkControl.bibleBookmarkById(dto.id) }, nullValue())
         provider.pause() // does not remove bookmark as it was already there
+        runBlocking { GlobalContext.get().get<net.bible.sharedcore.platform.OrderedLauncher>().join(net.bible.android.control.speak.SPEAK_KEY) }
+        runBlocking { GlobalContext.get().get<net.bible.sharedcore.platform.OrderedLauncher>().join(net.bible.android.control.speak.SPEAK_KEY); provider.loadBookmarkState() }
         provider.prepareForStartSpeaking()
     }
 
@@ -593,31 +742,36 @@ class AutoBookmarkTests : AbstractSpeakTests() {
         val verse = getVerse("Ps.14.1")
         val verseRange = VerseRange(verse.versification, verse)
         var dto = BibleBookmarkWithNotes(verseRange, null, true, null)
-        dto = bookmarkControl.addOrUpdateBibleBookmark(dto)
+        dto = runBlocking { bookmarkControl.addOrUpdateBibleBookmark(dto) }
 
-        assertThat(bookmarkControl.bibleBookmarkStartingAtVerse(verse), notNullValue())
+        assertThat(runBlocking { bookmarkControl.bibleBookmarkStartingAtVerse(verse) }, notNullValue())
 
         provider.setupReading(book, verse)
         text = nextText()
-        assertThat(bookmarkControl.bibleBookmarkStartingAtVerse(verse), notNullValue())
-        assertThat(bookmarkControl.labelsForBookmark(dto).size, equalTo(0))
+        assertThat(runBlocking { bookmarkControl.bibleBookmarkStartingAtVerse(verse) }, notNullValue())
+        assertThat(runBlocking { bookmarkControl.labelsForBookmark(dto) }.size, equalTo(0))
         provider.pause();
-        dto = bookmarkControl.bibleBookmarkStartingAtVerse(verse)[1]
+        runBlocking { GlobalContext.get().get<net.bible.sharedcore.platform.OrderedLauncher>().join(net.bible.android.control.speak.SPEAK_KEY) }
+        dto = runBlocking { bookmarkControl.bibleBookmarkStartingAtVerse(verse) }[1]
         assertThat(dto, notNullValue())
-        assertThat(bookmarkControl.labelsForBookmark(dto).size, equalTo(1))
+        assertThat(runBlocking { bookmarkControl.labelsForBookmark(dto) }.size, equalTo(1))
         provider.pause()
-        dto = bookmarkControl.bibleBookmarkStartingAtVerse(verse)[1]
-        assertThat(bookmarkControl.labelsForBookmark(dto).size, equalTo(1))
+        runBlocking { GlobalContext.get().get<net.bible.sharedcore.platform.OrderedLauncher>().join(net.bible.android.control.speak.SPEAK_KEY) }
+        dto = runBlocking { bookmarkControl.bibleBookmarkStartingAtVerse(verse) }[1]
+        assertThat(runBlocking { bookmarkControl.labelsForBookmark(dto) }.size, equalTo(1))
         assertThat(range(), equalTo("Ps.14.1"))
+        runBlocking { GlobalContext.get().get<net.bible.sharedcore.platform.OrderedLauncher>().join(net.bible.android.control.speak.SPEAK_KEY); provider.loadBookmarkState() }
         provider.prepareForStartSpeaking()
 
-        assertThat(bookmarkControl.labelsForBookmark(dto).size, equalTo(1))
+        assertThat(runBlocking { bookmarkControl.labelsForBookmark(dto) }.size, equalTo(1))
         provider.pause()
-        dto = bookmarkControl.bibleBookmarkStartingAtVerse(verse)[1]
-        assertThat(bookmarkControl.labelsForBookmark(dto).size, equalTo(1))
+        runBlocking { GlobalContext.get().get<net.bible.sharedcore.platform.OrderedLauncher>().join(net.bible.android.control.speak.SPEAK_KEY) }
+        dto = runBlocking { bookmarkControl.bibleBookmarkStartingAtVerse(verse) }[1]
+        assertThat(runBlocking { bookmarkControl.labelsForBookmark(dto) }.size, equalTo(1))
         assertThat(range(), equalTo("Ps.14.1"))
+        runBlocking { GlobalContext.get().get<net.bible.sharedcore.platform.OrderedLauncher>().join(net.bible.android.control.speak.SPEAK_KEY); provider.loadBookmarkState() }
         provider.prepareForStartSpeaking()
-        assertThat(bookmarkControl.labelsForBookmark(dto).size, equalTo(1))
+        assertThat(runBlocking { bookmarkControl.labelsForBookmark(dto) }.size, equalTo(1))
 
 
         text = nextText()
@@ -627,36 +781,39 @@ class AutoBookmarkTests : AbstractSpeakTests() {
 
 
         provider.pause()
+        runBlocking { GlobalContext.get().get<net.bible.sharedcore.platform.OrderedLauncher>().join(net.bible.android.control.speak.SPEAK_KEY) }
         assertThat(range(), equalTo("Ps.14.2"))
-        assertThat(bookmarkControl.bibleBookmarkStartingAtVerse(verse), notNullValue())
-        assertThat(bookmarkControl.labelsForBookmark( bookmarkControl.bibleBookmarkStartingAtVerse(verse)[0]).size, equalTo(0))
-        assertThat(bookmarkControl.bibleBookmarkStartingAtVerse(getVerse("Ps.14.2")), notNullValue())
+        assertThat(runBlocking { bookmarkControl.bibleBookmarkStartingAtVerse(verse) }, notNullValue())
+        assertThat(runBlocking { bookmarkControl.labelsForBookmark( bookmarkControl.bibleBookmarkStartingAtVerse(verse)[0]) }.size, equalTo(0))
+        assertThat(runBlocking { bookmarkControl.bibleBookmarkStartingAtVerse(getVerse("Ps.14.2")) }, notNullValue())
     }
 
 
     @Test
     fun autoBookmarkWhenThereIsAnotherSpeakBookmark() {
-        val speakLabel = bookmarkControl.speakLabel
+        val speakLabel = runBlocking { bookmarkControl.speakLabel() }
 
         val verseRange = VerseRange(book.versification, getVerse("Ps.14.2"))
         var dto = BibleBookmarkWithNotes(verseRange, null, true, null)
         dto.playbackSettings = PlaybackSettings(bookmarkWasCreated = true)
-        dto = bookmarkControl.addOrUpdateBibleBookmark(dto)
-        bookmarkControl.setLabelsForBookmark(dto, mutableListOf(speakLabel))
+        dto = runBlocking { bookmarkControl.addOrUpdateBibleBookmark(dto) }
+        runBlocking { bookmarkControl.setLabelsForBookmark(dto, mutableListOf(speakLabel)) }
 
         var verse = getVerse("Ps.14.1")
 
-        assertThat(bookmarkControl.bibleBookmarkStartingAtVerse(verse).size, equalTo(0))
+        assertThat(runBlocking { bookmarkControl.bibleBookmarkStartingAtVerse(verse) }.size, equalTo(0))
 
         provider.setupReading(book, verse)
         text = nextText()
         provider.pause();
+        runBlocking { GlobalContext.get().get<net.bible.sharedcore.platform.OrderedLauncher>().join(net.bible.android.control.speak.SPEAK_KEY) }
 
-        assertThat(bookmarkControl.bibleBookmarkStartingAtVerse(verse)[0], notNullValue())
-        dto = bookmarkControl.bibleBookmarkStartingAtVerse(verse)[0]
-        assertThat(bookmarkControl.labelsForBookmark(dto).size, equalTo(1))
+        assertThat(runBlocking { bookmarkControl.bibleBookmarkStartingAtVerse(verse) }[0], notNullValue())
+        dto = runBlocking { bookmarkControl.bibleBookmarkStartingAtVerse(verse) }[0]
+        assertThat(runBlocking { bookmarkControl.labelsForBookmark(dto) }.size, equalTo(1))
 
         verse = getVerse("Ps.14.2")
+        runBlocking { GlobalContext.get().get<net.bible.sharedcore.platform.OrderedLauncher>().join(net.bible.android.control.speak.SPEAK_KEY); provider.loadBookmarkState() }
         provider.prepareForStartSpeaking()
         text = nextText()
         text = nextText()
@@ -665,53 +822,61 @@ class AutoBookmarkTests : AbstractSpeakTests() {
 
         // now we save speak bookmark above speak bookmark
         provider.pause()
-        assertThat(bookmarkControl.bibleBookmarkStartingAtVerse(verse)[1], notNullValue())
-        dto = bookmarkControl.bibleBookmarkStartingAtVerse(verse)[1]
+        runBlocking { GlobalContext.get().get<net.bible.sharedcore.platform.OrderedLauncher>().join(net.bible.android.control.speak.SPEAK_KEY) }
+        assertThat(runBlocking { bookmarkControl.bibleBookmarkStartingAtVerse(verse) }[1], notNullValue())
+        dto = runBlocking { bookmarkControl.bibleBookmarkStartingAtVerse(verse) }[1]
         assertThat(dto.playbackSettings!!.bookmarkWasCreated, equalTo(true))
-        assertThat(bookmarkControl.labelsForBookmark(dto).size, equalTo(1))
+        assertThat(runBlocking { bookmarkControl.labelsForBookmark(dto) }.size, equalTo(1))
 
+        runBlocking { GlobalContext.get().get<net.bible.sharedcore.platform.OrderedLauncher>().join(net.bible.android.control.speak.SPEAK_KEY); provider.loadBookmarkState() }
         provider.prepareForStartSpeaking()
         text = nextText()
         text = nextText()
         assertThat(range(), equalTo("Ps.14.3"))
 
         provider.pause()
+        runBlocking { GlobalContext.get().get<net.bible.sharedcore.platform.OrderedLauncher>().join(net.bible.android.control.speak.SPEAK_KEY) }
 
         verse = getVerse("Ps.14.3")
-        assertThat(bookmarkControl.bibleBookmarkStartingAtVerse(verse)[0], notNullValue())
-        dto = bookmarkControl.bibleBookmarkStartingAtVerse(verse)[0]
-        assertThat(bookmarkControl.labelsForBookmark(dto).size, equalTo(1))
+        assertThat(runBlocking { bookmarkControl.bibleBookmarkStartingAtVerse(verse) }[0], notNullValue())
+        dto = runBlocking { bookmarkControl.bibleBookmarkStartingAtVerse(verse) }[0]
+        assertThat(runBlocking { bookmarkControl.labelsForBookmark(dto) }.size, equalTo(1))
 
         // As we are not merging speak bookmarks any more, there should be 1 speak bookmark still in this verse
-        assertThat(bookmarkControl.bibleBookmarkStartingAtVerse(getVerse("Ps.14.2")).size, equalTo(1))
+        assertThat(runBlocking { bookmarkControl.bibleBookmarkStartingAtVerse(getVerse("Ps.14.2")) }.size, equalTo(1))
     }
 
 
     @Test
     fun autoBookmarkWhenThereIsNoBookmark() {
         val verse = getVerse("Ps.14.1")
-        assertThat(bookmarkControl.bibleBookmarkStartingAtVerse(verse).size, equalTo(0))
+        assertThat(runBlocking { bookmarkControl.bibleBookmarkStartingAtVerse(verse) }.size, equalTo(0))
 
         provider.setupReading(book, verse)
         text = nextText()
-        assertThat(bookmarkControl.bibleBookmarkStartingAtVerse(verse).size, equalTo(0))
+        assertThat(runBlocking { bookmarkControl.bibleBookmarkStartingAtVerse(verse) }.size, equalTo(0))
         provider.pause();
-        var dto = bookmarkControl.bibleBookmarkStartingAtVerse(verse)[0]
+        runBlocking { GlobalContext.get().get<net.bible.sharedcore.platform.OrderedLauncher>().join(net.bible.android.control.speak.SPEAK_KEY) }
+        var dto = runBlocking { bookmarkControl.bibleBookmarkStartingAtVerse(verse) }[0]
         assertThat(dto, notNullValue())
-        assertThat(bookmarkControl.labelsForBookmark(dto).size, equalTo(1))
+        assertThat(runBlocking { bookmarkControl.labelsForBookmark(dto) }.size, equalTo(1))
         provider.pause()
-        dto = bookmarkControl.bibleBookmarkStartingAtVerse(verse)[0]
-        assertThat(bookmarkControl.labelsForBookmark(dto).size, equalTo(1))
+        runBlocking { GlobalContext.get().get<net.bible.sharedcore.platform.OrderedLauncher>().join(net.bible.android.control.speak.SPEAK_KEY) }
+        dto = runBlocking { bookmarkControl.bibleBookmarkStartingAtVerse(verse) }[0]
+        assertThat(runBlocking { bookmarkControl.labelsForBookmark(dto) }.size, equalTo(1))
         assertThat(range(), equalTo("Ps.14.1"))
+        runBlocking { GlobalContext.get().get<net.bible.sharedcore.platform.OrderedLauncher>().join(net.bible.android.control.speak.SPEAK_KEY); provider.loadBookmarkState() }
         provider.prepareForStartSpeaking()
 
-        assertThat(bookmarkControl.labelsForBookmark(dto).size, equalTo(1))
+        assertThat(runBlocking { bookmarkControl.labelsForBookmark(dto) }.size, equalTo(1))
         provider.pause()
-        dto = bookmarkControl.bibleBookmarkStartingAtVerse(verse)[0]
-        assertThat(bookmarkControl.labelsForBookmark(dto).size, equalTo(1))
+        runBlocking { GlobalContext.get().get<net.bible.sharedcore.platform.OrderedLauncher>().join(net.bible.android.control.speak.SPEAK_KEY) }
+        dto = runBlocking { bookmarkControl.bibleBookmarkStartingAtVerse(verse) }[0]
+        assertThat(runBlocking { bookmarkControl.labelsForBookmark(dto) }.size, equalTo(1))
         assertThat(range(), equalTo("Ps.14.1"))
+        runBlocking { GlobalContext.get().get<net.bible.sharedcore.platform.OrderedLauncher>().join(net.bible.android.control.speak.SPEAK_KEY); provider.loadBookmarkState() }
         provider.prepareForStartSpeaking()
-        assertThat(bookmarkControl.labelsForBookmark(dto).size, equalTo(1))
+        assertThat(runBlocking { bookmarkControl.labelsForBookmark(dto) }.size, equalTo(1))
 
 
         text = nextText()
@@ -721,32 +886,36 @@ class AutoBookmarkTests : AbstractSpeakTests() {
 
 
         provider.pause()
+        runBlocking { GlobalContext.get().get<net.bible.sharedcore.platform.OrderedLauncher>().join(net.bible.android.control.speak.SPEAK_KEY) }
         assertThat(range(), equalTo("Ps.14.2"))
-        assertThat(bookmarkControl.bibleBookmarkStartingAtVerse(verse).size, equalTo(0))
-        assertThat(bookmarkControl.bibleBookmarkStartingAtVerse(getVerse("Ps.14.2")), notNullValue())
+        assertThat(runBlocking { bookmarkControl.bibleBookmarkStartingAtVerse(verse) }.size, equalTo(0))
+        assertThat(runBlocking { bookmarkControl.bibleBookmarkStartingAtVerse(getVerse("Ps.14.2")) }, notNullValue())
     }
 
     @Test
     fun autoBookmarkOnPauseAddLabelAndSettings() {
-        AdvancedSpeakSettings.restoreSettingsFromBookmarks = true
-        AdvancedSpeakSettings.autoBookmark = true
+        advancedSpeakSettings.restoreSettingsFromBookmarks = true
+        advancedSpeakSettings.autoBookmark = true
         val verse = getVerse("Ps.14.1")
         val verseRange = VerseRange(verse.versification, verse)
         var dto = BibleBookmarkWithNotes(verseRange, null, true, null)
-        dto = bookmarkControl.addOrUpdateBibleBookmark(dto)
+        dto = runBlocking { bookmarkControl.addOrUpdateBibleBookmark(dto) }
         var label = Label(new = true)
         label.name = "Another"
-        label = bookmarkControl.insertOrUpdateLabel(label)
-        bookmarkControl.setLabelsForBookmark(dto, listOf(label))
+        label = runBlocking { bookmarkControl.insertOrUpdateLabel(label) }
+        runBlocking { bookmarkControl.setLabelsForBookmark(dto, listOf(label)) }
 
         provider.setupReading(book, verse)
         text = nextText()
         provider.pause();
-        dto = bookmarkControl.bibleBookmarkStartingAtVerse(verse)[1]
+        runBlocking { GlobalContext.get().get<net.bible.sharedcore.platform.OrderedLauncher>().join(net.bible.android.control.speak.SPEAK_KEY) }
+        dto = runBlocking { bookmarkControl.bibleBookmarkStartingAtVerse(verse) }[1]
         assertThat(dto.playbackSettings, notNullValue())
-        assertThat(bookmarkControl.labelsForBookmark(dto).size, equalTo(1))
+        assertThat(runBlocking { bookmarkControl.labelsForBookmark(dto) }.size, equalTo(1))
         provider.pause()
-        assertThat(bookmarkControl.bibleBookmarkById(dto.id), nullValue())
+        runBlocking { GlobalContext.get().get<net.bible.sharedcore.platform.OrderedLauncher>().join(net.bible.android.control.speak.SPEAK_KEY) }
+        assertThat(runBlocking { bookmarkControl.bibleBookmarkById(dto.id) }, nullValue())
+        runBlocking { GlobalContext.get().get<net.bible.sharedcore.platform.OrderedLauncher>().join(net.bible.android.control.speak.SPEAK_KEY); provider.loadBookmarkState() }
         provider.prepareForStartSpeaking()
         text = nextText()
         text = nextText()
@@ -755,27 +924,31 @@ class AutoBookmarkTests : AbstractSpeakTests() {
         text = nextText()
         text = nextText()
         provider.stop()
-        dto = bookmarkControl.bibleBookmarkStartingAtVerse(verse)[0]
+        runBlocking { GlobalContext.get().get<net.bible.sharedcore.platform.OrderedLauncher>().join(net.bible.android.control.speak.SPEAK_KEY) }
+        dto = runBlocking { bookmarkControl.bibleBookmarkStartingAtVerse(verse) }[0]
         assertThat(dto.playbackSettings, nullValue())
-        assertThat(bookmarkControl.labelsForBookmark(dto).size, equalTo(1))
+        assertThat(runBlocking { bookmarkControl.labelsForBookmark(dto) }.size, equalTo(1))
     }
 
     @Test
     fun autoBookmarkOnPauseCreateNewSaveSettings() {
-        AdvancedSpeakSettings.restoreSettingsFromBookmarks = true
-        AdvancedSpeakSettings.autoBookmark = true
+        advancedSpeakSettings.restoreSettingsFromBookmarks = true
+        advancedSpeakSettings.autoBookmark = true
         provider.setupReading(book, getVerse("Ps.14.1"))
         text = nextText()
         provider.pause();
-        val label = bookmarkControl.speakLabel
-        val bookmark = bookmarkControl.getBibleBookmarksWithLabel(label).get(0)
+        runBlocking { GlobalContext.get().get<net.bible.sharedcore.platform.OrderedLauncher>().join(net.bible.android.control.speak.SPEAK_KEY) }
+        val label = runBlocking { bookmarkControl.speakLabel() }
+        val bookmark = runBlocking { bookmarkControl.getBibleBookmarksWithLabel(label) }.get(0)
         assertThat(bookmark.playbackSettings, notNullValue())
-        assertThat(bookmark.verseRange.start.osisID, equalTo("Ps.14.1"))
+        assertThat(bookmark.verseRange.start.getOsisID(), equalTo("Ps.14.1"))
 
-        assertThat(bookmarkControl.getBibleBookmarksWithLabel(label).size, equalTo(1))
+        assertThat(runBlocking { bookmarkControl.getBibleBookmarksWithLabel(label) }.size, equalTo(1))
         // test that it does not add another bookmark if there's already one with same key
         provider.pause();
-        assertThat(bookmarkControl.getBibleBookmarksWithLabel(label).size, equalTo(1))
+        runBlocking { GlobalContext.get().get<net.bible.sharedcore.platform.OrderedLauncher>().join(net.bible.android.control.speak.SPEAK_KEY) }
+        assertThat(runBlocking { bookmarkControl.getBibleBookmarksWithLabel(label) }.size, equalTo(1))
+        runBlocking { GlobalContext.get().get<net.bible.sharedcore.platform.OrderedLauncher>().join(net.bible.android.control.speak.SPEAK_KEY); provider.loadBookmarkState() }
         provider.prepareForStartSpeaking()
         text = nextText()
         text = nextText()
@@ -784,7 +957,8 @@ class AutoBookmarkTests : AbstractSpeakTests() {
         text = nextText()
         text = nextText()
         provider.stop()
-        assertThat(bookmarkControl.getBibleBookmarksWithLabel(label).size, equalTo(1)) // new bookmark with same label has been created
+        runBlocking { GlobalContext.get().get<net.bible.sharedcore.platform.OrderedLauncher>().join(net.bible.android.control.speak.SPEAK_KEY) }
+        assertThat(runBlocking { bookmarkControl.getBibleBookmarksWithLabel(label) }.size, equalTo(1)) // new bookmark with same label has been created
     }
 
     @Test
@@ -792,41 +966,49 @@ class AutoBookmarkTests : AbstractSpeakTests() {
         provider.setupReading(book, getVerse("Ps.14.1"))
         text = nextText()
         provider.pause();
-        val label = bookmarkControl.speakLabel
-        val bookmark = bookmarkControl.getBibleBookmarksWithLabel(label).get(0)
+        runBlocking { GlobalContext.get().get<net.bible.sharedcore.platform.OrderedLauncher>().join(net.bible.android.control.speak.SPEAK_KEY) }
+        val label = runBlocking { bookmarkControl.speakLabel() }
+        val bookmark = runBlocking { bookmarkControl.getBibleBookmarksWithLabel(label) }.get(0)
         //assertThat(bookmark.playbackSettings, notNullValue())
-        assertThat(bookmark.verseRange.start.osisID, equalTo("Ps.14.1"))
+        assertThat(bookmark.verseRange.start.getOsisID(), equalTo("Ps.14.1"))
 
-        assertThat(bookmarkControl.getBibleBookmarksWithLabel(label).size, equalTo(1))
+        assertThat(runBlocking { bookmarkControl.getBibleBookmarksWithLabel(label) }.size, equalTo(1))
         // test that it does not add another bookmark if there's already one with same key
         provider.pause();
-        assertThat(bookmarkControl.getBibleBookmarksWithLabel(label).size, equalTo(1))
+        runBlocking { GlobalContext.get().get<net.bible.sharedcore.platform.OrderedLauncher>().join(net.bible.android.control.speak.SPEAK_KEY) }
+        assertThat(runBlocking { bookmarkControl.getBibleBookmarksWithLabel(label) }.size, equalTo(1))
+        runBlocking { GlobalContext.get().get<net.bible.sharedcore.platform.OrderedLauncher>().join(net.bible.android.control.speak.SPEAK_KEY); provider.loadBookmarkState() }
         provider.prepareForStartSpeaking()
-        assertThat(bookmarkControl.getBibleBookmarksWithLabel(label).size, equalTo(1))
+        assertThat(runBlocking { bookmarkControl.getBibleBookmarksWithLabel(label) }.size, equalTo(1))
 
         // Test that if stopping when paused, bookmark is not created.
         provider.pause()
-        assertThat(bookmarkControl.getBibleBookmarksWithLabel(label).size, equalTo(1))
-        val bmark = bookmarkControl.getBibleBookmarksWithLabel(label).first()
-        bookmarkControl.deleteBookmark(bmark);
-        assertThat(bookmarkControl.getBibleBookmarksWithLabel(label).size, equalTo(0))
+        runBlocking { GlobalContext.get().get<net.bible.sharedcore.platform.OrderedLauncher>().join(net.bible.android.control.speak.SPEAK_KEY) }
+        assertThat(runBlocking { bookmarkControl.getBibleBookmarksWithLabel(label) }.size, equalTo(1))
+        val bmark = runBlocking { bookmarkControl.getBibleBookmarksWithLabel(label) }.first()
+        runBlocking { bookmarkControl.deleteBookmark(bmark) };
+        assertThat(runBlocking { bookmarkControl.getBibleBookmarksWithLabel(label) }.size, equalTo(0))
         provider.stop()
-        assertThat(bookmarkControl.getBibleBookmarksWithLabel(label).size, equalTo(0))
+        runBlocking { GlobalContext.get().get<net.bible.sharedcore.platform.OrderedLauncher>().join(net.bible.android.control.speak.SPEAK_KEY) }
+        assertThat(runBlocking { bookmarkControl.getBibleBookmarksWithLabel(label) }.size, equalTo(0))
     }
 
     @Test
     fun autoBookmarkOnStop() {
         provider.setupReading(book, getVerse("Ps.14.2"))
+        runBlocking { GlobalContext.get().get<net.bible.sharedcore.platform.OrderedLauncher>().join(net.bible.android.control.speak.SPEAK_KEY); provider.loadBookmarkState() }
         provider.prepareForStartSpeaking()
         text = nextText()
         provider.stop();
-        val label = bookmarkControl.speakLabel
-        val bookmark = bookmarkControl.getBibleBookmarksWithLabel(label).get(0)
-        assertThat(bookmark.verseRange.start.osisID, equalTo("Ps.14.2"))
-        assertThat(bookmarkControl.getBibleBookmarksWithLabel(label).size, equalTo(1))
+        runBlocking { GlobalContext.get().get<net.bible.sharedcore.platform.OrderedLauncher>().join(net.bible.android.control.speak.SPEAK_KEY) }
+        val label = runBlocking { bookmarkControl.speakLabel() }
+        val bookmark = runBlocking { bookmarkControl.getBibleBookmarksWithLabel(label) }.get(0)
+        assertThat(bookmark.verseRange.start.getOsisID(), equalTo("Ps.14.2"))
+        assertThat(runBlocking { bookmarkControl.getBibleBookmarksWithLabel(label) }.size, equalTo(1))
         provider.setupReading(book, getVerse("Ps.14.2"))
+        runBlocking { GlobalContext.get().get<net.bible.sharedcore.platform.OrderedLauncher>().join(net.bible.android.control.speak.SPEAK_KEY); provider.loadBookmarkState() }
         provider.prepareForStartSpeaking()
-        assertThat(bookmarkControl.getBibleBookmarksWithLabel(label).size, equalTo(1))
+        assertThat(runBlocking { bookmarkControl.getBibleBookmarksWithLabel(label) }.size, equalTo(1))
     }
 }
 
@@ -836,7 +1018,7 @@ class SpeakWithContinueSentences : AbstractSpeakTests() {
     @Before
     override fun setup() {
         super.setup()
-        provider = BibleSpeakTextProvider(bibleTraverser, bookmarkControl, book)
+        provider = BibleSpeakTextProvider(bibleTraverser, bookmarkControl, book, GlobalContext.get().get(), testAppSettings(), advancedSpeakSettings, GlobalContext.get().get(), swordContentFacade = net.bible.test.testSwordContentFacade())
         provider.settings = SpeakSettings(playbackSettings = PlaybackSettings(speakChapterChanges = true, speakTitles = false))
     }
 
@@ -846,6 +1028,51 @@ class SpeakWithContinueSentences : AbstractSpeakTests() {
         assertThat(text, startsWith("Paavali, "))
         assertThat(text, endsWith("meidän Herrastamme."))
         assertThat(range(), equalTo("Rom.1.1-Rom.1.3"))
+    }
+
+    @Test
+    fun missingVerseDoesNotBecomeSpeechSynchronizationKey() {
+        book = Books.installed().getBook("ESV2011") as SwordBook
+        val missingVerse = getVerse("Mark.7.16")
+        val facade = net.bible.test.testSwordContentFacade()
+        assertThat(facade.getBibleSpeakCommands(provider.settings, book, missingVerse).isEmpty(), equalTo(true))
+        provider.setupReading(book, getVerse("Mark.7.15"))
+
+        nextText()
+        assertThat(range(), equalTo("Mark.7.15"))
+        val progresses = mutableListOf<SpeakChange.Progress>()
+        val subscription = SpeakChanges.changes.subscribe { change ->
+            if (change is SpeakChange.Progress) progresses.add(change)
+        }
+        try {
+            nextText()
+            assertThat(progresses.isNotEmpty(), equalTo(true))
+            val synchronizedVerse = CurrentBibleVerse()
+            val targetV11n = (Books.installed().getBook("KJV") as SwordBook).versification
+            progresses.forEach { progress ->
+                val key = progress.key as VerseRange
+                assertThat(key.start.verse, greaterThan(0))
+                assertThat(key.start.getOsisID(), equalTo("Mark.7.17"))
+                synchronizedVerse.setVerseSelected(targetV11n, key.start, notify = false)
+                val synchronizedKey = synchronizedVerse.getVerseSelected(targetV11n)
+                assertThat(synchronizedKey.verse, greaterThan(0))
+                assertThat(synchronizedKey.getOsisID(), equalTo("Mark.7.17"))
+            }
+        } finally {
+            subscription.cancel()
+        }
+    }
+
+    @Test
+    fun startingAtMissingVerseFollowsFirstSpokenVerse() {
+        book = Books.installed().getBook("ESV2011") as SwordBook
+        provider.setupReading(book, getVerse("Mark.7.16"))
+
+        val spoken = nextText()
+
+        assertThat(spoken, startsWith("And when he had entered"))
+        assertThat(range(), equalTo("Mark.7.17"))
+        assertThat(provider.getCurrentlyPlayingKey().getOsisID(), equalTo("Mark.7.17"))
     }
 
     @Test
@@ -896,7 +1123,7 @@ class SpeakWithContinueSentences : AbstractSpeakTests() {
     @Test
     fun textProgression3STLK() {
         book = Books.installed().getBook("FinSTLK2017") as SwordBook
-        AdvancedSpeakSettings.replaceDivineName = true
+        advancedSpeakSettings.replaceDivineName = true
         provider.setupReading(book, getVerse("Ezek.34.27"))
 
         val text1 = nextText()
@@ -910,7 +1137,7 @@ class SpeakWithContinueSentences : AbstractSpeakTests() {
     @Test
     fun textProgression4STLK() {
         book = Books.installed().getBook("FinSTLK2017") as SwordBook
-        AdvancedSpeakSettings.replaceDivineName = true
+        advancedSpeakSettings.replaceDivineName = true
         provider.settings = SpeakSettings()
         provider.setupReading(book, getVerse("Ezek.35.1"))
         nextText() // title
@@ -922,7 +1149,7 @@ class SpeakWithContinueSentences : AbstractSpeakTests() {
     @Test
     fun textProgression5STLK() {
         book = Books.installed().getBook("FinSTLK2017") as SwordBook
-        AdvancedSpeakSettings.replaceDivineName = true
+        advancedSpeakSettings.replaceDivineName = true
         provider.settings = SpeakSettings()
         provider.setupReading(book, getVerse("Ezek.35.4"))
         val text1 = nextText()
@@ -934,7 +1161,7 @@ class SpeakWithContinueSentences : AbstractSpeakTests() {
     @Test
     fun textProgressionESV() {
         book = Books.installed().getBook("ESV2011") as SwordBook
-        AdvancedSpeakSettings.replaceDivineName = true
+        advancedSpeakSettings.replaceDivineName = true
         provider.settings = SpeakSettings()
         provider.setupReading(book, getVerse("Ezek.34.27"))
 
@@ -951,7 +1178,7 @@ class SpeakWithContinueSentences : AbstractSpeakTests() {
     @Test
     fun textProgression2ESV() {
         book = Books.installed().getBook("ESV2011") as SwordBook
-        AdvancedSpeakSettings.replaceDivineName = true
+        advancedSpeakSettings.replaceDivineName = true
         provider.settings = SpeakSettings()
         provider.setupReading(book, getVerse("Ezek.36.2"))
 
@@ -964,7 +1191,7 @@ class SpeakWithContinueSentences : AbstractSpeakTests() {
     @Test
     fun textProgression3ESV() {
         book = Books.installed().getBook("ESV2011") as SwordBook
-        AdvancedSpeakSettings.replaceDivineName = true
+        advancedSpeakSettings.replaceDivineName = true
         provider.settings = SpeakSettings()
         provider.setupReading(book, getVerse("Ezek.36.16"))
 
@@ -978,7 +1205,7 @@ class SpeakWithContinueSentences : AbstractSpeakTests() {
     fun textProgressionAndRepeatPassageESV() {
         // related to issue #314
         book = Books.installed().getBook("ESV2011") as SwordBook
-        AdvancedSpeakSettings.replaceDivineName = true
+        advancedSpeakSettings.replaceDivineName = true
         provider.settings = SpeakSettings()
         provider.settings.playbackSettings = PlaybackSettings(verseRange = VerseRange(book.versification, getVerse("Rev.1.2"), getVerse("Rev.1.5")))
         provider.setupReading(book, getVerse("Rev.1.5"))
@@ -1013,7 +1240,7 @@ class SpeakWithContinueSentences : AbstractSpeakTests() {
     @Test
     fun textProgressionFinPR() {
         book = Books.installed().getBook("FinPR") as SwordBook
-        AdvancedSpeakSettings.replaceDivineName = true
+        advancedSpeakSettings.replaceDivineName = true
         provider.settings = SpeakSettings(playbackSettings = PlaybackSettings(speakChapterChanges = false))
         provider.setupReading(book, getVerse("Ezek.36.38"))
 
@@ -1032,7 +1259,7 @@ class SpeakWithContinueSentences : AbstractSpeakTests() {
         assertThat(range(), equalTo("Rev.22.21"))
         assertThat(text, startsWith("May the grace of"))
         text = nextText()
-        assertThat(range(), equalTo("Gen-Matt.1.1"))
+        assertThat(range(), equalTo("Matt.1.1"))
         assertThat(text, equalTo("Book changed. Matthew Chapter 1."))
         text = nextText()
         assertThat(text, startsWith("The Gospel According"))
@@ -1103,26 +1330,28 @@ class SpeakWithContinueSentences : AbstractSpeakTests() {
         assertThat(text, endsWith("meidän Herramme, kautta."))
 
         provider.pause()
+        runBlocking { GlobalContext.get().get<net.bible.sharedcore.platform.OrderedLauncher>().join(net.bible.android.control.speak.SPEAK_KEY) }
         assertThat(range(), equalTo("Rom.5.20"))
         text = nextText()
         assertThat(range(), equalTo("Rom.5.20-Rom.5.21"))
         assertThat(text, startsWith("Laki kuitenkin"))
         assertThat(text, endsWith("meidän Herramme, kautta."))
 
-        provider.rewind(SpeakSettings.RewindAmount.ONE_VERSE)
+        kotlinx.coroutines.runBlocking { provider.rewind(SpeakSettings.RewindAmount.ONE_VERSE) }
         assertThat(range(), equalTo("Rom.5.19"))
         text = nextText()
         assertThat(range(), equalTo("Rom.5.19"))
         assertThat(text, startsWith("Niin kuin"))
         assertThat(text, endsWith("vanhurskaiksi."))
         provider.pause()
+        runBlocking { GlobalContext.get().get<net.bible.sharedcore.platform.OrderedLauncher>().join(net.bible.android.control.speak.SPEAK_KEY) }
         assertThat(range(), equalTo("Rom.5.19"))
         text = nextText()
         assertThat(range(), equalTo("Rom.5.19"))
         assertThat(text, startsWith("Niin kuin"))
         assertThat(text, endsWith("vanhurskaiksi."))
 
-        provider.forward(SpeakSettings.RewindAmount.ONE_VERSE)
+        kotlinx.coroutines.runBlocking { provider.forward(SpeakSettings.RewindAmount.ONE_VERSE) }
         assertThat(range(), equalTo("Rom.5.20"))
         text = nextText()
         assertThat(range(), equalTo("Rom.5.20-Rom.5.21"))
@@ -1139,18 +1368,19 @@ class SpeakWithContinueSentences : AbstractSpeakTests() {
         assertThat(text, endsWith("meidän Herramme, kautta."))
 
         provider.pause()
+        runBlocking { GlobalContext.get().get<net.bible.sharedcore.platform.OrderedLauncher>().join(net.bible.android.control.speak.SPEAK_KEY) }
         assertThat(range(), equalTo("Rom.5.20"))
         text = nextText()
         assertThat(range(), equalTo("Rom.5.20-Rom.5.21"))
         assertThat(text, startsWith("Laki kuitenkin"))
         assertThat(text, endsWith("meidän Herramme, kautta."))
 
-        provider.rewind(null)
+        kotlinx.coroutines.runBlocking { provider.rewind(null) }
         assertThat(range(), equalTo("Rom.5.1"))
         text = nextText()
         assertThat(range(), equalTo("Rom.5.1"))
 
-        provider.forward(null)
+        kotlinx.coroutines.runBlocking { provider.forward(null) }
         assertThat(range(), equalTo("Rom.6.1"))
         text = nextText()
         assertThat(range(), equalTo("Rom.6.1"))
@@ -1170,16 +1400,16 @@ class SpeakWithContinueSentences : AbstractSpeakTests() {
         text = nextText()
         assertThat(range(), equalTo("Rom.5.13"))
 
-        provider.rewind(null)
+        kotlinx.coroutines.runBlocking { provider.rewind(null) }
         assertThat(range(), equalTo("Rom.5.12"))
-        provider.rewind(null)
+        kotlinx.coroutines.runBlocking { provider.rewind(null) }
         assertThat(range(), equalTo("Rom.5.1"))
-        provider.rewind(null)
+        kotlinx.coroutines.runBlocking { provider.rewind(null) }
         assertThat(range(), equalTo("Rom.4.1"))
 
-        provider.forward(null)
+        kotlinx.coroutines.runBlocking { provider.forward(null) }
         assertThat(range(), equalTo("Rom.5.1"))
-        provider.forward(null)
+        kotlinx.coroutines.runBlocking { provider.forward(null) }
         assertThat(range(), equalTo("Rom.6.1"))
     }
 
@@ -1197,20 +1427,20 @@ class SpeakWithContinueSentences : AbstractSpeakTests() {
         text = nextText()
         assertThat(range(), equalTo("Rom.5.13"))
 
-        provider.rewind(null)
+        kotlinx.coroutines.runBlocking { provider.rewind(null) }
         text = nextText()
         assertThat(range(), equalTo("Rom.5.12"))
-        provider.rewind(null)
+        kotlinx.coroutines.runBlocking { provider.rewind(null) }
         text = nextText()
         assertThat(range(), equalTo("Rom.5.1"))
-        provider.rewind(null)
+        kotlinx.coroutines.runBlocking { provider.rewind(null) }
         text = nextText()
         assertThat(range(), equalTo("Rom.4.1"))
 
-        provider.forward(null)
+        kotlinx.coroutines.runBlocking { provider.forward(null) }
         text = nextText()
         assertThat(range(), equalTo("Rom.5.1"))
-        provider.forward(null)
+        kotlinx.coroutines.runBlocking { provider.forward(null) }
         text = nextText()
         assertThat(range(), equalTo("Rom.6.1"))
     }
@@ -1222,9 +1452,9 @@ class SpeakWithContinueSentences : AbstractSpeakTests() {
         provider.setupReading(book, getVerse("Rom.5.11"))
         text = nextText()
         assertThat(range(), equalTo("Rom.5.11"))
-        provider.forward(null)
+        kotlinx.coroutines.runBlocking { provider.forward(null) }
         assertThat(range(), equalTo("Rom.6.1"))
-        provider.forward(null)
+        kotlinx.coroutines.runBlocking { provider.forward(null) }
         assertThat(range(), equalTo("Rom.7.1"))
     }
 }

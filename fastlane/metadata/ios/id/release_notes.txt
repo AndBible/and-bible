@@ -1,0 +1,14 @@
+AndBible 6.0: satu aplikasi studi Alkitab untuk iPhone, iPad, dan Mac Anda, kini juga di Windows dan Linux.
+
+• Antarmuka baru yang sama di semua platform, dengan menu dan dialog yang lebih jelas
+• Sinkronkan penanda buku, catatan, label, Lembar Studi, ruang kerja, dan rencana baca di semua perangkat Anda dengan iCloud Drive, Google Drive, Nextcloud, atau WebDAV
+• Widget Layar Utama untuk Speak, daftar dengar Anda, dan ayat harian, serta widget Layar Kunci di iPhone
+• Cari langsung dari bilah judul; hasil terbuka di atas teks, jadi posisi baca Anda tidak hilang
+• Pengaturan yang bisa dicari, dan daftar aktivitas yang menampilkan sinkronisasi, unduhan, dan pengindeksan pencarian
+• Video tutorial baru dan panduan pengguna yang ditulis ulang, di Bantuan & tips
+
+Sebelum memperbarui: sinkronisasi iCloud kini memakai iCloud Drive, bukan CloudKit. Data Anda di perangkat ini tetap tersimpan, tetapi data yang tersimpan di CloudKit tidak dipindahkan. Setelah pembaruan, aktifkan sinkronisasi lagi di Pengaturan → Sinkronisasi perangkat. Agar aman, biarkan perangkat Anda selesai menyinkronkan atau buat cadangan terlebih dahulu, karena perubahan yang belum sampai ke perangkat lain tidak akan berpindah dengan sendirinya.
+
+Belum ada di versi ini, dibandingkan dengan aplikasi sebelumnya: pintasan keyboard Cmd, tautan yang membuka Alkitab di AndBible, beberapa jendela di iPad, serta pemasangan modul MySword, MyBible, dan e-Sword yang terverifikasi. Kami berencana menambahkannya di pembaruan berikutnya.
+
+Bug atau ide: Menu → Masukan / laporan bug.

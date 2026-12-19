@@ -21,9 +21,13 @@ import net.bible.android.BibleApplication
 import net.bible.service.common.CommonUtils
 
 import android.content.Context
+import android.content.SharedPreferences
 import android.content.res.Configuration
 import android.os.PowerManager
-import net.bible.android.control.event.ABEventBus
+import androidx.annotation.VisibleForTesting
+import net.bible.sharedcore.event.EventSource
+import net.bible.sharedcore.event.Events
+import net.bible.sharedlogic.platform.resolveNightMode
 
 /** Manage screen related functions
  *
@@ -39,16 +43,25 @@ object ScreenSettings {
                 lastNightMode = false
             }
             if(oldValue != lastNightMode) {
-                ABEventBus.post(NightModeChanged())
+                notifyNightModeChanged()
             }
         }
     }
 
-    class NightModeChanged()
+    private var nightModeSource = EventSource<Unit>()
+    /** The light sensor flipped night mode; subscribers re-read [nightMode]. */
+    val nightModeChanges: Events<Unit> get() = nightModeSource
+
+    @VisibleForTesting internal fun notifyNightModeChanged() {
+        nightModeSource.emit(Unit)
+    }
+
+    @VisibleForTesting fun resetSubscribersForTest() { nightModeSource = EventSource() }
 
     private const val MAX_DARK_READING = 5
     private const val DARK_READING_THRESHOLD = 15
     private const val MIN_LIGHT_READING = 50
+    private const val NIGHT_MODE_PREF = "night_mode_pref3"
 
 	val preferences get() = CommonUtils.realSharedPreferences
 
@@ -59,16 +72,49 @@ object ScreenSettings {
         }
 
     private val autoNightMode get() =
-        autoModeAvailable && preferences.getString("night_mode_pref3", "manual") == "automatic"
-    val manualMode: Boolean get() = preferences.getString("night_mode_pref3", "manual") == "manual"
-    val systemMode: Boolean get() = preferences.getString("night_mode_pref3", "manual") == "system"
+        autoModeAvailable && preferences.getString(NIGHT_MODE_PREF, "system") == "automatic"
+    val manualMode: Boolean get() = preferences.getString(NIGHT_MODE_PREF, "system") == "manual"
+    val systemMode: Boolean get() = preferences.getString(NIGHT_MODE_PREF, "system") == "system"
 
     val autoModeAvailable = lightSensor.isLightSensor
 
     fun checkMonitoring() {
         if(autoNightMode) {
-            lightSensor.reading
+            lightSensor.ensureMonitoring()
         }
+    }
+
+    /**
+     * Starts light-sensor monitoring while the stored mode is automatic and stops it otherwise, as the setting
+     * changes (#1976: switching to automatic applies at once). Held strongly here: SharedPreferences keeps its
+     * listeners only weakly.
+     */
+    private val nightModePreferenceListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        // A null key is SharedPreferences.Editor.clear() (API 30+).
+        if (key == null || key == NIGHT_MODE_PREF) updateMonitoring()
+    }
+    private var observedPreferences: SharedPreferences? = null
+
+    /** Called at application start: monitor now if the mode is already automatic, and follow later changes. */
+    fun observeNightModePreference() {
+        val prefs = preferences
+        if (observedPreferences !== prefs) {
+            observedPreferences?.unregisterOnSharedPreferenceChangeListener(nightModePreferenceListener)
+            prefs.registerOnSharedPreferenceChangeListener(nightModePreferenceListener)
+            observedPreferences = prefs
+        }
+        updateMonitoring()
+    }
+
+    /** Called when the application terminates (Robolectric creates one per test): stop observing and monitoring. */
+    fun stopObservingNightModePreference() {
+        observedPreferences?.unregisterOnSharedPreferenceChangeListener(nightModePreferenceListener)
+        observedPreferences = null
+        lightSensor.stopMonitoring()
+    }
+
+    private fun updateMonitoring() {
+        if(autoNightMode) lightSensor.ensureMonitoring() else lightSensor.stopMonitoring()
     }
 
     fun refreshNightMode(): Boolean {
@@ -81,17 +127,20 @@ object ScreenSettings {
 
     private var lastNightMode: Boolean = refreshNightMode()
 
-	val nightMode: Boolean get() =
-        when {
-            autoNightMode -> lastNightMode
-            systemMode -> when(config.uiMode and Configuration.UI_MODE_NIGHT_MASK) {
-                Configuration.UI_MODE_NIGHT_YES -> true
-                Configuration.UI_MODE_NIGHT_NO -> false
-                else -> false
-            }
-            else // manual mode
-            -> preferences.getBoolean("night_mode_pref", false)
+	val nightMode: Boolean get() {
+        // "automatic" only counts with a light sensor; without one the stored value falls through to the manual branch.
+        val mode = when {
+            autoNightMode -> "automatic"
+            systemMode -> "system"
+            else -> "manual"
         }
+        return resolveNightMode(
+            mode,
+            manualNight = if(mode == "manual") preferences.getBoolean("night_mode_pref", false) else false,
+            systemDark = if(mode == "system") (config.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES else false,
+            autoReading = if(mode == "automatic") lastNightMode else null,
+        )
+    }
 
     fun setLastNightMode(value: Boolean) {
         if(autoNightMode)

@@ -1,5 +1,37 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <resources>
+  <string name="desktop_webview2_startup_error">AndBible ei voinut käynnistää WebView2:ta, jota tarvitaan Raamatun tekstin näyttämiseen. Asenna tai korjaa Microsoft Edge WebView2 Evergreen Runtime osoitteesta:\n%1$s\n\nLisätiedot ovat lokitiedostossa:\n%2$s</string>
+  <string name="desktop_webview2_graphics_error">AndBible tarvitsee Direct3D-grafiikkaa näyttääkseen Raamatun tekstin WebView2:n avulla. Nykyinen grafiikkarenderöijä on %1$s. Tarkista grafiikkaohjain ja Direct3D-tuki.\n\nLisätiedot ovat lokitiedostossa:\n%2$s</string>
+  <string name="desktop_webview2_no_direct3d_adapter">AndBible tarvitsee Direct3D 12 -grafiikkaa näyttääkseen Raamatun tekstin WebView2:lla, mutta mitään tämän tietokoneen näytönohjaimista ei voi käyttää siihen: %1$s. Uudempi näytönohjaimen ajuri voi auttaa.\n\nLisätiedot ovat lokitiedostossa:\n%2$s</string>
+  <string name="desktop_ui_scale_title">Käyttöliittymän skaalaus</string>
+  <string name="desktop_ui_scale_percent">%d %%</string>
+  <string name="desktop_ui_scale_current_value">Nykyinen arvo: %s</string>
+  <string name="desktop_ui_scale_effective">%1$d %% (tämä istunto: %2$d %%)</string>
+  <string name="desktop_ui_scale_overridden">%d %% (ohitettu tässä istunnossa)</string>
+  <string name="desktop_ui_scale_overridden_effective">%1$d %% (ohitettu tässä istunnossa: %2$d %%)</string>
+  <string name="desktop_ui_scale_summary">Säädä käyttöliittymän automaattista skaalausta. Vaatii uudelleenkäynnistyksen. Raamatun tekstin koko asetetaan erikseen.</string>
+  <string name="desktop_update_setting_title">Tarkista päivitykset</string>
+  <string name="desktop_update_interval_daily">Päivittäin</string>
+  <string name="desktop_update_interval_weekly">Viikoittain</string>
+  <string name="desktop_update_interval_monthly">Kuukausittain</string>
+  <string name="desktop_update_interval_never">Ei koskaan</string>
+  <string name="desktop_update_setting_summary">Osoitteesta github.com</string>
+  <string name="desktop_beta_update_setting_title">Tarjoa julkisia beta-päivityksiä</string>
+  <string name="desktop_beta_update_setting_summary">Tarjoa myös julkisia beta-versioita. Kun asetus on pois päältä, beta-asennus saa vain tuotantoversiot.</string>
+  <string name="desktop_update_consent_title">Tarkistetaanko päivitykset?</string>
+  <string name="desktop_update_consent_message">AndBible voi tarkistaa github.comista kerran viikossa, onko uudempi versio saatavilla. GitHub näkee IP-osoitteesi; mitään muuta ei lähetetä. Voit muuttaa tätä myöhemmin asetuksista.</string>
+  <string name="desktop_update_consent_yes">Tarkista päivitykset</string>
+  <string name="desktop_update_consent_no">Älä tarkista</string>
+  <string name="desktop_update_available_title">Uusi versio saatavilla</string>
+  <string name="desktop_update_available_message">AndBible %1$s on saatavilla. Sinulla on versio %2$s.</string>
+  <string name="desktop_update_download">Lataa</string>
+  <string name="desktop_update_whats_new">Uutta</string>
+  <string name="desktop_update_snooze_day">Muistuta huomenna</string>
+  <string name="desktop_update_snooze_week">Muistuta viikon kuluttua</string>
+  <string name="desktop_update_snooze_month">Muistuta kuukauden kuluttua</string>
+  <string name="desktop_update_skip">Ohita tämä versio</string>
+  <string name="desktop_update_dont_notify">Älä ilmoita minulle päivityksistä</string>
+  <string name="desktop_update_reenable">Voit ottaa päivitystarkistukset takaisin käyttöön kohdassa Asetukset → Tarkista päivitykset.</string>
   <string name="app_name_andbible">AndBible</string>
   <string name="app_name_short">Raamattu</string>
   <string name="app_name_medium">Raamattu (AndBible)</string>
@@ -32,6 +64,17 @@
   <string name="other">Muita</string>
   <string name="contact">Ota yhteyttä</string>
   <string name="help_and_tips">Ohjeita &amp; vinkkejä</string>
+  <string name="help_tab_tips">Vinkit</string>
+  <string name="help_tab_user_guide">Käyttöopas</string>
+  <string name="help_user_guide_intro">Täydellinen käyttöopas on osoitteessa andbible.org. Sivut avautuvat selaimessasi.</string>
+  <string name="help_user_guide_home">Käyttöoppaan etusivu</string>
+  <string name="help_read_in_user_guide">Lue käyttöoppaasta</string>
+  <string name="help_in_user_guide">Ohje käyttöoppaassa</string>
+  <string name="help_matching_section">Vastaava osio</string>
+  <string name="help_read_page">Lue käyttöoppaasta: %1$s</string>
+  <string name="help_tutorial_videos">Opetusvideot</string>
+  <string name="help_watch_in_order">Katso opetusvideot järjestyksessä</string>
+  <string name="help_play_video">Toista video: %1$s</string>
   <string name="administration">Ylläpito</string>
   <string name="rate_application">Arvioi &amp; arvostele</string>
   <string name="chooce_document">Valitse teos</string>
@@ -49,15 +92,20 @@
   <string name="indexing_wait_msg">Kun indeksointi on valmis, ohjelma siirtyy välittömästi etsi-toimintoon.</string>
   <string name="index_create">Luo uusi</string>
   <string name="rebuild_index">Tee hakuindeksi uudelleen</string>
-  <string name="search_in">Etsi dokumentissa %s</string>
   <string name="do_in_background">Jatka taustalla</string>
   <string name="rebuild_index_button">Luo indeksi</string>
   <string name="creating_index_for">Luodaan indeksiä: %s...</string>
+  <!--Progress texts of JSword jobs (installing and downloading documents)-->
+  <string name="installing_book">Asennetaan kirjaa: %s</string>
+  <string name="downloading_job">Ladataan: %s</string>
+  <string name="downloading_files">Ladataan tiedostoja</string>
+  <string name="install_initializing">Alustetaan</string>
+  <string name="install_copying_config">Kopioidaan asetustiedostoa</string>
+  <string name="progress_done">Valmis</string>
   <!--X results in module Y-->
   <string name="search_with_results2"> %2$s:  %1$s tulosta</string>
   <!--Tasks-->
   <string name="progress_status">Edistyminen</string>
-  <string name="task_kill_warning">Pitkäkestoiset tehtävät voivat keskeytyä, jos siirryt toiseen sovellukseen ennen kuin ne on suoritettu loppuun.</string>
   <string name="no_tasks_running">Tehtäviä ei ole tällä hetkellä suoritettavana.</string>
   <!--Search-->
   <string name="search_words_group_prompt">Etsi jakeista</string>
@@ -68,6 +116,8 @@
   <string name="search_result_count">%d jaetta löytyi</string>
   <string name="search_showing_first">Liian monta hakutulosta. Näytetään ensimmäiset %d</string>
   <string name="search_bible_section_group_prompt">Kohdista haku</string>
+  <string name="search_type_prompt">Haun tyyppi</string>
+  <string name="search_show_results">Näytä hakutulokset</string>
   <string name="search_all_bible">Koko Raamattuun</string>
   <string name="search_new_testament">Uuteen testamenttiin</string>
   <string name="search_old_testament">Vanhaan testamenttiin</string>
@@ -80,8 +130,45 @@
   <string name="search_what">Etsi \"%s\"</string>
   <!--Multi-translation search-->
   <string name="search_translations">Käännökset</string>
+  <string name="recent_searches">Viimeisimmät haut</string>
+  <!--F6: the reading toolbar's search mode. NB search_options, not search_settings: the latter
+         already exists (line ~819) as the Settings screen's "search within settings" hint, a
+         different meaning that happens to share the English wording.-->
+  <string name="search_close">Sulje haku</string>
+  <string name="search_options">Hakuasetukset</string>
+  <string name="search_submit">Etsi</string>
+  <string name="search_clear">Tyhjennä hakuteksti</string>
+  <string name="search_engine_changed_reindex">Hakumoottori on päivitetty. Hakuhakemisto on luotava uudelleen; se voi kestää hetken.</string>
+  <string name="search_unsupported_syntax">Tämä haku käyttää syntaksia, jota ei tueta: %s</string>
+  <string name="search_regex">Säännöllinen lauseke (kokeellinen)</string>
+  <string name="search_regex_summary">Regex</string>
+  <string name="search_results_truncated">Haku kesti liian kauan ja keskeytettiin. Tulokset ovat vajaat; kokeile yksinkertaisempaa lauseketta.</string>
+  <string name="search_invalid_regex">Virheellinen säännöllinen lauseke: %1$s</string>
+  <string name="search_regex_too_many_wildcards">Tässä säännöllisessä lausekkeessa on liian monta avointa jokerimerkkiä (kuten .* tai \\w+). Käytä niitä vähemmän tai rajaa niitä, esimerkiksi .{0,40}.</string>
+  <string name="search_regex_nested_repetition">Tämä säännöllinen lauseke toistaa ryhmän, joka itsekin sisältää toiston, kuten (a+)+. Sen täsmäys voi kestää käytännössä ikuisuuden. Kirjoita se uudelleen ilman sisäkkäisiä toistoja.</string>
+  <string name="search_regex_busy">Aiempi säännöllisen lausekkeen haku on yhä käynnissä taustalla. Yritä hetken kuluttua uudelleen; jos se ei valmistu, käynnistä sovellus uudelleen.</string>
+  <!--F6: shown while indexing runs inside the reading view's search sheet. Distinct from
+         indexing_wait_msg, which says the user will be taken to the search screen — true of the
+         classic Activity chain, false here, where the search runs in place.-->
+  <string name="search_indexing_then_search">Haku suoritetaan automaattisesti, kun indeksointi on valmis.</string>
+  <!--F6 Task 10: shown as a snackbar when the reading view's search finds the active document
+         unsearchable at all — a dictionary or SWORD general book. Replaces two prior silent
+         no-ops (a zero-result search, and an unindexed EPUB that did nothing).-->
+  <string name="search_not_available_for_document">Teoksesta %1$s ei voi etsiä</string>
+  <!--Same message when the document has no name to show — reachable when the reading view has no
+         current document at all (e.g. an error page), which is itself one of the unsearchable cases.-->
+  <string name="search_not_available">Tästä teoksesta ei voi etsiä</string>
+  <string name="search_indexing_notification_title">Luodaan hakuhakemistoa</string>
   <string name="choose_translations">Valitse käännökset…</string>
-  <string name="multi_search_results">%1$d jaetta %2$d käännöksessä</string>
+  <string name="multi_search_count_summary">%1$s, %2$s</string>
+  <plurals name="multi_search_verse_count">
+    <item quantity="one">%1$d jae</item>
+    <item quantity="other">%1$d jaetta</item>
+  </plurals>
+  <plurals name="multi_search_translation_count">
+    <item quantity="one">%1$d käännös</item>
+    <item quantity="other">%1$d käännöstä</item>
+  </plurals>
   <string name="search_index_not_created">ei indeksiä</string>
   <!--Preferences-->
   <string name="prefs_show_verseno_title">Luku- ja jaenumerot</string>
@@ -89,15 +176,25 @@
   <string name="prefs_e_ink_mode_title">Mustavalkoinen tila</string>
   <string name="prefs_eink_mode_summary">Käytä sovellusta kaksivärisessä tilassa, joka soveltuu paremmin E-ink-näytöllä varustettuihin laitteisiin.</string>
   <string name="prefs_display_color_mode_title">Värien tila</string>
-  <string name="prefs_display_color_mode_summary">Valitse, miten värit näytetään. Värillinen e-ink-tila pitää mustavalkoisen perustan, mutta näyttää kirjanmerkkien värit, aktiivisen ikkunan merkin ja apuviivat värillisinä — värillisille e-ink-näytöille.</string>
+  <string name="prefs_display_color_mode_summary">Valitse, miten värit näytetään. Yksivärinen käyttää vain mustaa ja valkoista e-ink-näytöille; korostetut kirjanmerkit näytetään lihavoituina. Väri-e-ink näyttää Yksiväriseltä, mutta säilyttää kirjanmerkkien korostus- ja alleviivausvärit — värillisille e-ink-näytöille.</string>
+  <string name="prefs_use_system_colors_title">Käytä järjestelmän värejä (Material You)</string>
+  <string name="prefs_use_system_colors_summary">Seuraa taustakuvasi värejä. Työtilan väri ja e-ink-värimuodot ovat edelleen etusijalla.</string>
+  <string name="prefs_exact_workspace_color_title">Käytä työtilan väriä sellaisenaan</string>
+  <string name="prefs_exact_workspace_color_summary">Lukemisen työkalupalkki ja aktiivisen ikkunan painikkeet näyttävät työtilan värin täsmälleen valitsemasi, eikä siitä johdettua pehmeämpää sävyä.</string>
   <string name="prefs_display_color_mode_normal">Normaali</string>
   <string name="prefs_display_color_mode_bw">Mustavalkoinen</string>
+  <string name="prefs_display_color_mode_monochrome">Yksivärinen</string>
   <string name="prefs_display_color_mode_color_eink">Värillinen e-ink</string>
   <string name="prefs_eink_settings_cat">E-ink-asetukset</string>
   <string name="prefs_eink_display_title">E-ink-ominaisuudet</string>
   <string name="prefs_eink_display_summary">Ota käyttöön e-ink-erityisominaisuudet (sivunvaihtopainikkeet, vierityksen apuviivat)</string>
   <string name="prefs_disable_animations_title">Kytke animaatiot pois</string>
   <string name="prefs_disable_animations_summary">Kytke erilaiset animaatio pois, kuten pehmeä tekstin vieritys</string>
+  <string name="prefs_show_activity_in_menu_title">Näytä taustatoiminta valikossa</string>
+  <string name="prefs_show_activity_in_menu_summary">Lataukset, synkronoinnin ja indeksoinnin eteneminen sekä virheet ⋮-valikossa</string>
+  <string name="prefs_system_notifications_title">Järjestelmäilmoitukset</string>
+  <string name="prefs_system_notifications_denied">Poistettu käytöstä iOS:n asetuksissa</string>
+  <string name="prefs_system_notifications_summary">Ilmoita epäonnistuneesta taustatyöstä, taustalla valmistuvista pitkistä latauksista, kun AndBible on taustalla, sekä niiden etenemisestä</string>
   <string name="prefs_disable_click_to_edit_title">Poista opintoalustan napsautusmuokkaus käytöstä</string>
   <string name="prefs_disable_click_to_edit_summary">Edellyttää muokkauspainikkeen käyttöä muistiinpanojen muokkaamiseen opintoalustassa.</string>
   <string name="prefs_notes_content_type_title">Uusien kirjanmerkkimerkintöjen muoto</string>
@@ -138,6 +235,13 @@
   <string name="prefs_auto_track_reading_summary">Merkitse luvut automaattisesti luetuiksi kun selaat niitä</string>
   <string name="reading_progress_read_count_scale">Luettu\nkpl</string>
   <string name="reading_progress_percent_read_scale">Luettu\n%</string>
+  <string name="monochrome_activity_count">Toimintojen määrä: %d</string>
+  <string name="monochrome_cell_count">%d x</string>
+  <string name="monochrome_cell_level">%d/4</string>
+  <string name="monochrome_percent">%s%%</string>
+  <string name="monochrome_count">Määrä: %d</string>
+  <string name="monochrome_level">Taso: %d/4</string>
+  <string name="monochrome_buckets">Harmaa: ei mitään; ääriviivat: osittain; täytetty: täysi tai korkein taso. Valitse kohde nähdäksesi tarkat arvot.</string>
   <string name="reading_progress_percent_label">%d%%</string>
   <string name="reading_progress_history_title">Lukuhistoria</string>
   <string name="reading_progress_history_for">Lukuhistoria: %1$s</string>
@@ -155,10 +259,19 @@
   <string name="prefs_night_mode_automatic">Automaattinen</string>
   <string name="prefs_night_mode_system">Järjestelmä</string>
   <string name="options_menu_night_mode">Yötila</string>
+  <string name="options_menu_sync_now">Synkronoi nyt</string>
+  <string name="exit_sync_title">Synkronoidaan muutoksia…</string>
+  <string name="exit_sync_body">Muutoksiasi lähetetään muille laitteillesi. Tämä voi kestää muutaman sekunnin.</string>
+  <string name="exit_sync_quit_now">Lopeta nyt</string>
+  <string name="exit_sync_closing">Suljetaan…</string>
+  <string name="sync_now_no_network">Ei verkkoyhteyttä</string>
   <string name="prefs_navigate_to_verse_title">Navigoi jakeeseen</string>
   <string name="prefs_navigate_to_verse_summary">Valitse jae (ja luku) kohtaa valitsessa</string>
   <string name="prefs_open_links_in_special_window_title">Linkki-ikkuna</string>
   <string name="prefs_open_links_in_special_window_summary">Avaa linkit erityisessä linkki-ikkunassa. Tämä nopeuttaa rinnakkaispaikkojen ja Strongin sanakirjan tarkastelua.</string>
+  <string name="prefs_trusted_link_domains_title">Luotetut linkkien verkkotunnukset</string>
+  <string name="prefs_trusted_link_domains_summary">Näiden verkkotunnusten linkit avautuvat kysymättä. Poista verkkotunnuksen valinta, jos haluat, että sitä kysytään uudelleen.</string>
+  <string name="prefs_trusted_link_domains_empty">Ei vielä yhtään. Valitse ”Älä kysy uudelleen” avatessasi linkin, niin sen verkkotunnus lisätään.</string>
   <string name="prefs_text_size_sample_text">Esimerkkiteksti</string>
   <string name="prefs_screen_keep_on_title">Pidä näyttö päällä</string>
   <string name="prefs_screen_keep_on_summary">Estä näyttöä menemästä pois päällä ohjelmaa käytettäessä</string>
@@ -196,6 +309,16 @@
   <string name="workspace_text_options_link_summary">Muokkaa tämän työtilan tekstin näyttöasetuksia</string>
   <string name="global_text_options_link">Yleiset tekstiasetukset</string>
   <string name="global_text_options_link_summary">Muokkaa oletustekstin näyttöasetuksia kaikille työtiloille</string>
+  <string name="text_options_inherited_workspace">Työtila</string>
+  <!--Text options of a workspace: the current window keeps its own value of this setting, so a change here does not show in it-->
+  <string name="text_options_window_override_chip">Oma arvo tässä ikkunassa</string>
+  <!--Confirm dialog lead (opened by tapping the "own value in this window" chip); %s is the setting's name-->
+  <string name="text_options_window_override_confirm">Käytetäänkö työtilan arvoa “%s” tässä ikkunassa?</string>
+  <string name="text_options_window_override_confirm_detail">Ikkunan oma arvo poistetaan.</string>
+  <string name="text_options_window_override_note">Nykyisellä ikkunalla on tähän oma asetuksensa, joten täällä tehdyt muutokset eivät näy siinä.</string>
+  <!--Button: drop the current window's own value so it follows the workspace setting-->
+  <string name="text_options_use_in_window">Käytä myös tässä ikkunassa</string>
+  <string name="text_options_inherited_global">Yleinen</string>
   <string name="prefs_font_and_colors_title">Fontti &amp; värit</string>
   <string name="prefs_text_layout_title">Tekstin asettelu</string>
   <string name="prefs_strongs_and_morphology_title">Strongin numerot &amp; morfologia</string>
@@ -217,12 +340,13 @@
   <string name="line_spacing_title">Rivin väli</string>
   <string name="line_spacing_summary">Aseta rivien välin koko</string>
   <string name="select_none">Poista valinta</string>
-  <string name="reset_are_you_sure">Oletko varma että haluat tyhjätä kaikki nämä valinnat?</string>
   <string name="window_pinning_menutitle">Ikkunan kiinnitys</string>
   <string name="hide_window_buttons_title">Piilota ikkunoiden painikkeet</string>
   <string name="hide_window_buttons_summary">Piilota ikkunoiden painikkeet, jotka näytetään tavallisesti kunkin raamattunäkymän oikealla puolella. Ikkunan navigointipaneeli ruudun alakulmassa näytetään edelleen, ja voit avata ikkunan ponnahdusvalikon napsauttamalla pitkään näitä painikkeita.</string>
   <string name="hide_bible_reference_overlay_title">Piilota Raamattuviitteen näyttö</string>
   <string name="hide_bible_reference_overlay_summary">Älä näytä puoliksi läpinäkyvää raamattuviitteen näyttöä kun sovellus on kokoruudun tilassa</string>
+  <string name="text_under_window_buttons_title">Näytä teksti ikkunapainikkeiden alla</string>
+  <string name="text_under_window_buttons_summary">Raamatun teksti ulottuu näytön alareunaan ikkunapainikepalkin alle. Kun asetus on pois päältä, palkin alle jätetään vapaa kaista niissä alaikkunoissa, joihin palkki ulottuu.</string>
   <string name="full_screen_hide_buttons_pref_title">Piilota ikkunoiden painikepaneeli kokoruututilassa</string>
   <string name="full_screen_hide_buttons_pref_summary">Kun vaihdat kokoruututilaan, piilota automaattisesti ikkunoiden painikepaneeli, joka sijaitsee ruudun alalaidassa.</string>
   <string name="prefs_hide_status_bar_title">Piilota tilarivi</string>
@@ -240,6 +364,8 @@
   <string name="word_not_found_in_dictionaries">Sanaa ei löytynyt sanakirjoista</string>
   <string name="prefs_top_margin_title_mm">Ylämarginaali (%d mm)</string>
   <string name="font_size_title">Kirjaisimen koko</string>
+  <string name="font_preview_verse_number">16</string>
+  <string name="font_preview_verse">Sillä niin on Jumala maailmaa rakastanut, että hän antoi ainokaisen Poikansa, ettei yksikään, joka häneen uskoo, huku, vaan hänellä olisi iankaikkinen elämä.</string>
   <string name="font_size_title_pt">Kirjaisimen koko (%d pt)</string>
   <string name="prefs_font_text_size_summary">Muuta kirjaisimen kokoa</string>
   <string name="pref_font_family_label_name">Kirjasimen tyyppi (%s)</string>
@@ -252,9 +378,12 @@
   <string name="create_bookmark_with_a_note">Luo uusi kirjanmerkki huomion kanssa</string>
   <!--Colors preferences-->
   <string name="prefs_text_colors_menutitle">Värien asetukset</string>
-  <string name="window_color_settings_title">Ikkunan värien asetukset</string>
-  <string name="workspace_color_settings_title">Työtilan väriasetusten oletusarvot</string>
+  <string name="global_color_settings_title">Värien asetukset (yleinen)</string>
+  <string name="window_color_settings_title">Värien asetukset (ikkuna)</string>
+  <string name="workspace_color_settings_title">Värien asetukset (työtila)</string>
   <string name="color_workspace">Työtilan väri</string>
+  <!--Screen-reader state of the workspace colour swatch when the workspace has no colour of its own and follows the theme-->
+  <string name="color_workspace_default">Oletus</string>
   <string name="color_text">Tekstin väri</string>
   <string name="color_background">Taustaväri</string>
   <string name="colors_day_mode_title">Päivätila</string>
@@ -272,6 +401,9 @@
   <string name="copy_settings_to_workspace">Työtilaan</string>
   <string name="copy_settings_to_window">Ikkunaan %1$d (%2$s: %3$s)</string>
   <string name="copy_settings_to_global">Yleiset oletusasetukset</string>
+  <string name="copy_settings_to_workspaces">Muihin työtiloihin…</string>
+  <string name="copy_settings_to_global_defaults">Yleisiin oletuksiin…</string>
+  <string name="menu_back">Takaisin</string>
   <string name="change_to_normal">Muuta tavalliseksi ikkunaksi</string>
   <string name="window_pin_mode">Kiinnitys</string>
   <!--Notes screen-->
@@ -285,7 +417,6 @@
   <string name="download_source_last_updated">Dokumenttilista viimeksi päivitetty: %s.</string>
   <string name="download_refreshing_book_list">Päivitetään luettelot käytettävistä teoksista dokumenttipalvelimilta…</string>
   <string name="download_source_message1">Teoksia ladataan seuraavista lähteistä:</string>
-  <string name="download_document_confirm_prefix">Lataa</string>
   <string name="error_downloading">Lataamisen aikana tapahtui virhe. Ole hyvä ja tarkista internetyhteytesi toimivuus.</string>
   <string name="error_downloading_status">Palvelin, joka tarjoaa moduulin %1$s, palautti virheen %2$s (%3$d).</string>
   <string name="storage_space_warning">Liian vähän tallennustilaa teoksen tallentamiseen.</string>
@@ -295,15 +426,25 @@
   <string name="chooce_language_hint">Kieli</string>
   <string name="one_more_back_press">Paina uudestaan taakse-painiketta sulkeaksesi sovelluksen</string>
   <string name="document_filter_results">%d teosta</string>
-  <string name="download_question_title">Haluatko jatkaa dokumenttien lataukseen?</string>
-  <string name="download_question_message">Jos elät vainotussa valtiossa, sinun voi olla syytä olla varovainen kristillisen materiaalin lataamisessa Internetistä. Sen sijaan saattaa olla viisasta siirtää moduulien zip-tiedostot turvallisemmin ja asentaa ne \"Asenna dokumentteja Zip-tiedostosta\"-toimintoa käyttäen. Oletko varma että haluat jatkaa lataamaan? Kaikki dokumenttien lataukset palvelimilta on salattuja (HTTPS).</string>
-  <string name="do_not_ask_again">Kyllä, äläkä kysy enää uudestaan</string>
+  <string name="document_not_in_any_repository">%1$s ei ole missään tietovarastossa. Se on ehkä asennettava käsin, tai kokeile asiakirjojen synkronointia.</string>
+  <string name="activity_show_all">Näytä kaikki (%1$d)</string>
+  <string name="activity_failed_badge">%1$d epäonnistui</string>
+  <string name="activity_attention_badge">%1$d vaatii huomiota</string>
+  <string name="activity_combined_badge">%1$d epäonnistui, %2$d vaatii huomiota</string>
+  <string name="activity_running_description">Taustatyö käynnissä</string>
+  <string name="activity_running">Käynnissä</string>
+  <string name="activity_recent">Viimeaikaiset</string>
+  <string name="activity_clear_finished">Tyhjennä valmistuneet</string>
+  <string name="activity_title">Taustatoiminta</string>
+  <string name="activity_empty">Ei käynnissä olevia toimintoja</string>
+  <string name="activity_failed_toast">%1$s — katso valikko</string>
   <string name="recommended_document">Suositeltu!</string>
   <string name="about_version_history">Versiohistoria: %s</string>
   <string name="download_errors">Virheet latauksessa</string>
   <string name="failed_repositories_message">Yhteyden otto seuraaviin dokumenttipalvelimiin epäonnistui: \n\n%s\n\n</string>
   <string name="failed_downloads_message">Seuraavia tiedostoja ei voitu ladata\n\n%s\n\n</string>
   <string name="cant_delete_document">Tätä dokumenttia ei voi poistaa.</string>
+  <string name="bad_document_warning">Tässä teoksessa on tunnettuja ongelmia.</string>
   <!--Install zip file-->
   <string name="install_zip">Lataa dokumentteja tiedostoista</string>
   <string name="install_zip_module">Asenna raamattumoduuli</string>
@@ -313,10 +454,9 @@
   <string name="checking_zip_file">Tarkastetaan annettua tiedostoa…</string>
   <string name="invalid_module">Tiedostossa ei ole kelvollista SWORD moduulia</string>
   <string name="install_zip_title">Odota hetki. Lataan moduuleja tiedostosta. </string>
-  <string name="overwrite_files">Seuraavat tiedosto ovat jo olemassa: %s Ylikirjoitetaanko?</string>
   <string name="overwrite_files_title">Ylikirjoitetaanko tiedostot?</string>
   <string name="could_not_overwrite_files">Ei voitu ylikirjoittaa tiedostoja: %s. Tätä lukuunottamatta asennus onnistui.</string>
-  <string name="install_do_you_want">Haluatko asentaa moduulin (%s)?</string>
+  <string name="module_backup_restore">Tämä tiedosto on AndBiblen dokumenttien varmuuskopio. Haluatko palauttaa sen dokumentit?</string>
   <!--Daily Reading Plan-->
   <string name="rdg_plan_title">Lukusuunnitelma</string>
   <string name="reading_plans_plural">Lukusuunnitelmat</string>
@@ -324,14 +464,8 @@
   <string name="rdg_plan_day">Päivä %s</string>
   <string name="rdg_plan_set_start_date">Aseta alkupäivämäärä…</string>
   <string name="set_current_day">Aseta nykyiseksi päiväksi…</string>
-  <string name="msg_set_current_day_reading_plan">Tämä asettaa tämän päivän nykyiseksi päiväksi lukusuunnitelmassa ja merkitsee edeltävät päivät luetuksi. Jatketaanko?</string>
   <string name="done">Valmis</string>
-  <string name="reset_plan_question">Oletko varma että haluat alustaa tämän lukusuunnitelman?</string>
   <string name="import_reading_plan">Tuo lukusuunnitelma…</string>
-  <string name="plan_duplicate_user_plan">
-SD-kortilla on käyttäjän lukusuunnitelma 
-jsword/readingplan joka on saman niminen kuin sisäänrakennettu lukusuunnitelma. Sitä ei voida näyttää tässä. 
-Nimeä tiedosto uudelleen siten että sen tiedostotunniste on .properties.</string>
   <string name="plan_name_y1ntpspr">UT, Psalmit &amp; Sananlaskut vuodessa</string>
   <string name="plan_description_y1ntpspr">
 HEARTLIGHT Internet Magazinen luvalla
@@ -363,7 +497,8 @@ Wholesome Words:n luvalla,  http://www.wholesomewords.org/, lupa myönnetty.</st
   <string name="delete_index">Poista hakuindeksi</string>
   <string name="about">Tietoja</string>
   <string name="delete_doc">Poista %s?</string>
-  <string name="delete_search_index_doc">Poista %s indeksi?</string>
+  <string name="download_again">Lataa uudelleen</string>
+  <string name="delete_docs_confirm">Poistetaanko nämä teokset?</string>
   <!--Verse context menu-->
   <string name="notes">Alaviitteet ja rinnakkaisviitteet</string>
   <string name="share_verse">Jaa…</string>
@@ -383,6 +518,7 @@ Wholesome Words:n luvalla,  http://www.wholesomewords.org/, lupa myönnetty.</st
   <string name="assign_labels">Sijoita ryhmään</string>
   <string name="new_item">Uusi</string>
   <string name="label_name_prompt">Nimi</string>
+  <string name="new_label_default_name">Ryhmä %d</string>
   <string name="label_unlabelled">Ei kirjanmerkkiryhmää</string>
   <string name="add_bookmark1">Kirjanmerkki</string>
   <string name="add_bookmark3">Valinta</string>
@@ -396,16 +532,11 @@ Wholesome Words:n luvalla,  http://www.wholesomewords.org/, lupa myönnetty.</st
   <string name="auto_assign_labels_title">Kirjanmerkkiryhmien asetukset</string>
   <string name="auto_assign_labels">Automaattiset ja suosikkikirjanmerkkiryhmät</string>
   <string name="auto_assign_labels1">Lisää kirjanmerkkiryhmä automaattisesti uusiin kirjanmerkkeihin</string>
-  <string name="auto_assign_labels_primary">Lisää automaattisesti pääasiallisena</string>
+  <string name="auto_assign_labels_primary">Lisää automaattisesti pääkirjanmerkkiryhmäksi</string>
   <!--can be removed-->
-  <string name="marker_style">Näytä vain merkki tekstivalinnan sisältäville kirjanmerkeille</string>
-  <string name="marker_style_whole_verse">Näytä vain merkki koko jakeen kirjanmerkeille</string>
-  <string name="hide_style">Piilota tekstivalinnan sisältävät kirjanmerkit</string>
-  <string name="hide_style_whole_verse">Piilota koko jakeen kirjanmerkit</string>
   <string name="bookmark_warning">Tässä dokumentissa on kirjanmerkkejä ja/tai merkintöjä.</string>
   <string name="bookmark_warning2">
 Jos dokumentin rakenne on muuttunut, dokumentin päivittäminen voi saada aikaan sen, että näiden kirjanmerkkit / merkinnöt siirtyvät dokumentin sisällä tai katoavat kokonaan.</string>
-  <string name="bookmark_warning3">Haluatko silti päivittää moduulin?</string>
   <string name="bookmark_warning4">On suositeltavaa että varmuuskopioit moduulin ennen päivitystä.</string>
   <!--Sort orders used for Bookmarks and MyNotes-->
   <string name="sort_by_date">Aikajärjestys</string>
@@ -435,6 +566,8 @@ Jos dokumentin rakenne on muuttunut, dokumentin päivittäminen voi saada aikaan
   <string name="rewind">Taakse</string>
   <string name="forward">Eteen</string>
   <string name="tts_lang_not_available">Tätä kieltä ei voi käyttää.</string>
+  <string name="tts_engine_not_available">Tekstistä puheeksi ei toimi tällä laitteella. Tarkista, että puhemoottori on asennettu ja otettu käyttöön järjestelmän tekstistä puheeksi -asetuksissa.</string>
+  <string name="tts_audio_focus_denied">Puhetta ei voitu aloittaa, koska toinen sovellus käyttää ääntä.</string>
   <!--Speak - Bible-->
   <string name="speak_speed_title">Puhenopeus</string>
   <string name="speak_and_play_earcons_title">Puhu ja soita äänimerkit</string>
@@ -444,6 +577,10 @@ Jos dokumentin rakenne on muuttunut, dokumentin päivittäminen voi saada aikaan
   <string name="speak_bookmarks_menu_title">Aloita puhe kirjanmerkistä</string>
   <string name="speak_advanced_settings">Lisäasetukset</string>
   <string name="speak_sleep_timer_title">Uniajastin</string>
+  <string name="speak_sleep_timer_minutes">%d min</string>
+  <string name="speak_sleep_timer_custom">Mukautettu…</string>
+  <string name="speak_sleep_timer_off">Pois</string>
+  <string name="speak_other_settings">Muut</string>
   <string name="speak_no_books_available">Ei ole kirjoja joita voisi puhua</string>
   <string name="speak_general_error">Puhetta ei voinut aloittaa tälle kirjalle</string>
   <string name="repeat_passage">Toista raamatunpaikkaa</string>
@@ -459,19 +596,68 @@ Jos dokumentin rakenne on muuttunut, dokumentin päivittäminen voi saada aikaan
   <string name="conf_change_chapter">Luvun vaihdokset</string>
   <string name="conf_change_title">Otsikot</string>
   <string name="conf_speak_footnotes">Alaviitteet</string>
+  <string name="speak_links">Lue linkit ja Raamatun viittaukset</string>
   <string name="conf_speak_sleep_timer">Aseta uniajastin</string>
   <string name="sleep_timer_title">Uniajastimen ajastus minuuteissa</string>
   <string name="sleep_timer_set">Aseta uniajastin. Ajastin asetettu: %d minuuttia</string>
   <string name="sleep_timer_started">Uniajastus aloitettu, %d minuuttia</string>
   <string name="sleep_timer_active_at">Uniajastin: %s minuuttia jäljellä.</string>
   <string name="speak_next">Seuraava</string>
+  <string name="speak_close_bar">Sulje puhepalkki</string>
   <string name="speak_previous">Edellinen</string>
+  <string name="widget_play">Toista</string>
   <string name="widget_toggle_sleep_timer">Kytke uniajastin päälle</string>
-  <string name="widget_bookmark_helptext">Puheen kirjanmerkkien pikapainikkeet tulevat tähän.</string>
+  <!--Home-screen widgets (#184)-->
+  <string name="widget_speak_name">Puhe</string>
+  <string name="widget_speak_text_name">Puhe tekstillä</string>
+  <string name="widget_listening_list_name">Kuuntelulista</string>
+  <string name="widget_verse_name">Jae</string>
+  <string name="widget_continue_from">Jatka kohdasta %1$s · %2$s</string>
+  <string name="widget_continue_listening">Jatka kuuntelua</string>
+  <string name="widget_paused">Tauolla</string>
+  <string name="widget_percent">%d %%</string>
+  <string name="widget_status_line">%1$s · %2$d %% · %3$s</string>
+  <string name="widget_listening_list_empty_title">Ei vielä puhekirjanmerkkejä</string>
+  <string name="widget_listening_list_empty_text">Kirjanmerkit, joilla on Puhe-kirjanmerkkiryhmä, näkyvät tässä. Ota automaattiset kirjanmerkit käyttöön puheen asetuksissa tai lisää kirjanmerkkiryhmä mihin tahansa kirjanmerkkiin.</string>
+  <string name="widget_open_app">Avaa AndBible</string>
+  <string name="widget_open_app_to_load">Avaa AndBible ladataksesi jakeet</string>
+  <string name="widget_verse_unavailable_no_bible">Asenna Raamattu nähdäksesi jakeet tässä</string>
+  <string name="widget_verse_unavailable_label_missing">Tämän widgetin kirjanmerkkiryhmää ei enää ole. Valitse jakeet napauttamalla.</string>
+  <string name="widget_verse_unavailable_label_empty">Tässä kirjanmerkkiryhmässä ei ole vielä Raamattu-kirjanmerkkejä. Valitse muut jakeet napauttamalla.</string>
+  <string name="widget_verse_unavailable_no_reading_plan">Mikään lukusuunnitelma ei ole käytössä. Valitse muut jakeet napauttamalla.</string>
+  <string name="widget_verse_source_random_whole_bible">Satunnainen jae</string>
+  <string name="widget_verse_source_random_new_testament">Satunnainen jae · Uusi testamentti</string>
+  <string name="widget_verse_source_random_psalms_proverbs">Satunnainen jae · Psalmit &amp; Sananlaskut</string>
+  <string name="widget_shuffle">Vaihda jae</string>
+  <string name="widget_speak_verse">Puhu jae</string>
+  <string name="widget_verse_config_title">Jae-widget</string>
+  <string name="widget_verse_config_source_label">Jakeet lähteestä</string>
+  <string name="widget_verse_config_source_label_option">Kirjanmerkkiryhmä</string>
+  <string name="widget_verse_config_source_random">Satunnainen jae</string>
+  <string name="widget_verse_config_random_whole">Koko Raamattu</string>
+  <string name="widget_verse_config_random_nt">Uusi testamentti</string>
+  <string name="widget_verse_config_random_psalms_proverbs">Psalmit &amp; Sananlaskut</string>
+  <string name="widget_verse_config_source_plan">Tämän päivän lukusuunnitelma</string>
+  <string name="widget_verse_config_changes">Vaihtuu</string>
+  <string name="widget_verse_config_daily">Päivittäin</string>
+  <string name="widget_verse_config_every_few_hours">Muutaman tunnin välein</string>
+  <string name="widget_verse_config_on_shuffle">Vain kun napautan vaihtopainiketta</string>
+  <string name="widget_verse_config_bible">Raamattu</string>
+  <string name="widget_verse_config_bible_default">Oletus (%s)</string>
+  <string name="widget_verse_config_show_buttons">Näytä vaihto- ja puhepainikkeet</string>
+  <string name="widget_verse_config_show_source">Näytä lähde ja päivämäärä</string>
+  <string name="widget_verse_config_add">Lisää widget</string>
+  <string name="widget_verse_config_save">Tallenna</string>
+  <string name="widget_verse_source_reading_plan">Tämän päivän lukema</string>
   <string name="speak_status_stopped">pysäytetty</string>
   <string name="speak_autobookmarking_disabled">Automaattiset kirjanmerkit poissa päältä!</string>
   <string name="system_speak_settings">Avaa järjestelmän puheasetukset</string>
   <string name="auto_assing_labels_help1">Tästä voit määrittää mitkä kirjanmerkkiryhmät asetetaan automaattisesti luomiisi kirjanmerkkeihin.</string>
+  <!--Round 17b: WORKSPACE-only help intro, replacing the stale values-en/strings.xml copy of
+         auto_assing_labels_help1 that still described the "Selected labels" section this round
+         removed from WORKSPACE. New English string rather than editing the old one, so the ~54
+         existing translations of auto_assing_labels_help1 (still used by ASSIGN) stay intact.-->
+  <string name="auto_assign_labels_help_intro_workspace">Täällä voit lisätä, muokata ja poistaa ryhmiä sekä säätää, mitkä niistä liitetään automaattisesti luomiisi kirjanmerkkeihin.\n\nViimeisimmät ryhmät: äskettäin käytetyt ryhmät.\nMuut ryhmät: kaikki muut ryhmät.\n\nHakupalkin suodatinvaihtoehdoilla näet vain automaattisesti liitettävät tai suosikkiryhmät.</string>
   <!--parameter is ether setting_scope_window or setting_scope_workspace-->
   <string name="setting_scope">Tämä asetus on voimassa %s.</string>
   <string name="setting_scope_window">tässä ikkunassa</string>
@@ -554,6 +740,7 @@ puhe aloitettiin määrätyn jaejakson ulkopuolelta.</string>
   <string name="backup_backup_title">Mihin varmuuskopioidaan?</string>
   <string name="backup_backup_message">Varmuuskopioidaanko puhelimen muistiin vai muualle Jaa -toimintoa käyttäen (sähköposti, Google Drive jne.)?</string>
   <string name="backup_phone_storage">Puhelimen muisti</string>
+  <string name="backup_save_to_files">Tallenna Tiedostoihin</string>
   <string name="backup_and_restore">Varmuuskopioi &amp; palauta</string>
   <string name="backup_modules2">Varmuuskopioi dokumentit…</string>
   <string name="backup_app2">Varmuuskopioi sovellus (.apk -tiedosto) …</string>
@@ -568,15 +755,16 @@ puhe aloitettiin määrätyn jaejakson ulkopuolelta.</string>
   <!--Restore = overwrite existing. Import = merge into existing-->
   <string name="backup_restore_from2">Palauta tai tuo ...</string>
   <string name="backup_restore2">Palauta tai tuo</string>
-  <string name="overwrite_something">Ylikirjoita %s?</string>
   <!--What items (study pads, bookmarks etc) user wants to restore from app db backup file?-->
   <string name="restore_database">Palauta tietokantatiedosto</string>
-  <string name="restore_confirmation">Palauta omat merkinnät, kirjanmerkit, opintoalustat, lukusuunnitelmat ja työtilat nykyisten päälle?</string>
   <string name="restore_success">Omat merkinnät, kirjanmerkit, opintoalustat, lukusuunnitelmat ja työtilat on palautettu onnistuneesti</string>
   <string name="downloading_backup">Lataa varmuuskopiotiedosto…</string>
   <string name="loading_backup">Lataan tietokantaa varmuuskopiosta…</string>
   <string name="backup_success2">Omat merkinnät, kirjanmerkit, opintoalustat, lukusuunnitelmat ja työtilat on varmuuskopioitu onnistuneesti.</string>
   <string name="backup_modules_success">Valitut moduulit varmuuskopioitu onnistuneesti.</string>
+  <string name="backup_modules_conflict">Varmuuskopiota ei tehty: %1$s ja %2$s sisältävät molemmat tiedoston %3$s eri sisällöllä. Valitse vain toinen niistä ja yritä uudelleen.</string>
+  <!--One of the two books in backup_modules_conflict: book name, its module version, the folder it is installed in.-->
+  <string name="backup_modules_conflict_book">%1$s (versio %2$s, kansio %3$s)</string>
   <string name="backup_modules_email_subject_2">%s dokumenttien varmuuskopiointi</string>
   <string name="backup_modules_email_message_2">Liitteenä on sovelluksen %1$s dokumenttien varmuuskopio, joka sisältää seuraavat moduulit: %2$s</string>
   <string name="backup_email_subject_2">Sovelluksen %s tietokannan varmuuskopio</string>
@@ -585,11 +773,36 @@ puhe aloitettiin määrätyn jaejakson ulkopuolelta.</string>
   <string name="exported_studypads_message">Liitetiedostona on %s tietokanta joka sisältää kirjanmerkit ja muistiinpanot valittuun opintoalustaan liittyen.</string>
   <string name="restore_unsuccessfull">Tietokannan palauttaminen varmuuskopiosta epäonnistui. Annoit ehkä virheellisen tietokantatiedoston.</string>
   <string name="send_backup_file">Lähetä varmuuskopiotiedosto</string>
+  <string name="export_destination_title">Minne viedään?</string>
+  <string name="export_destination_message">Tallenna vienti tähän puhelimeen tai lähetä se muualle Jaa-toiminnolla.</string>
+  <string name="send_export_file">Lähetä vientitiedosto</string>
   <string name="backup_modules_title">Valitse mitkä moduulit varmuuskopioidaan</string>
   <string name="install_zip_canceled">Moduulin asennus peruuntui</string>
-  <string name="ask_restore_or_import">%s voidaan joko palauttaa (ts. tietokanta tyhjennetään ja valittu tietokanta ladataan tilalle) tai tuoda (valittu tietokanta tuodaan entiseen tietokantaan). Mitä haluat tehdä?</string>
   <string name="restore">Palauta</string>
   <string name="import2">Tuo</string>
+  <!--Name of the user's own copy of an add-on collection label when its name is taken. %1$s: the original name.-->
+  <string name="addon_label_copy_name">%1$s (kopio)</string>
+  <!--Add-on bookmark collections (read-only labels installed as add-on modules)-->
+  <!--Label name followed by the add-on module it comes from, e.g. "Comfort · Memory verses". %1$s: label, %2$s: module name.-->
+  <string name="addon_label_with_module">%1$s · %2$s</string>
+  <!--Info line in the label editor of a read-only add-on label. %1$s: the module name.-->
+  <string name="addon_label_from_module">Lisäosasta %1$s</string>
+  <string name="addon_label_from_module_hint">Avaa lisäosa dokumenttienhallinnassa</string>
+  <string name="addon_label_read_only_note">Tämä kirjanmerkkiryhmä, sen kirjanmerkit ja sen opintoalusta kuuluvat lisäosalle, eikä niitä voi muokata. Voit merkitä sen suosikiksi, valita miten tämä työtila näyttää sen ja lisätä sen jakeille omia kirjanmerkkejä.</string>
+  <string name="addon_copy_to_my_labels">Kopioi omiin kirjanmerkkiryhmiini</string>
+  <!--%1$s: name of the new, editable label.-->
+  <string name="addon_label_copied">Kopioitu kirjanmerkkiryhmääsi \"%1$s\"</string>
+  <!--Toast when a change to add-on collection content is refused. %1$s: the module name or initials.-->
+  <string name="addon_read_only">Tämä sisältö tulee lisäosasta %1$s, eikä sitä voi muuttaa. Käytä toimintoa \"Kopioi omiin kirjanmerkkiryhmiini\" saadaksesi muokattavan kopion.</string>
+  <!--Same as addon_read_only when the add-on that owns the content is unknown.-->
+  <string name="addon_read_only_unknown">Tämä sisältö tulee lisäosasta, eikä sitä voi muuttaa. Käytä toimintoa \"Kopioi omiin kirjanmerkkiryhmiini\" saadaksesi muokattavan kopion.</string>
+  <!--Toast when "Copy to my labels" fails.-->
+  <string name="addon_label_copy_failed">Kirjanmerkkiryhmän kopiointi epäonnistui</string>
+  <!--After a backup restore or StudyPad import. %1$d: the number of skipped items.-->
+  <plurals name="addon_items_skipped">
+    <item quantity="one">%1$d lisäosakokoelman kohde ohitettiin. Käytä kirjanmerkkiryhmällä toimintoa \"Kopioi omiin kirjanmerkkiryhmiini\" saadaksesi oman kopion.</item>
+    <item quantity="other">%1$d lisäosakokoelman kohdetta ohitettiin. Käytä kirjanmerkkiryhmällä toimintoa \"Kopioi omiin kirjanmerkkiryhmiini\" saadaksesi oman kopion.</item>
+  </plurals>
   <!--First argument is the name of first label, second and third are the counts of labels & bookmarks, respectively-->
   <string name="bookmarks_db_stats">\"%1$s\" ja %2$s muuta kirjanmerkkiryhmää / opintoalustaa ja %3$s kirjanmerkkiä</string>
   <!--About-->
@@ -600,6 +813,9 @@ puhe aloitettiin määrätyn jaejakson ulkopuolelta.</string>
   <string name="module_about_repository">Jakelupalvelin: %s</string>
   <string name="module_about_osisId">OSIS ID: %s</string>
   <!--Bug reporting-->
+  <string name="startup_log_folder">Lokikansio</string>
+  <string name="open_log_folder">Avaa lokikansio</string>
+  <string name="startup_report_bug">Ilmoita virheestä</string>
   <string name="send_bug_report_title">Palaute / bugiraportti</string>
   <string name="report_bug_email_subject_3">[%1$s] Bugiraportti sovellukselle %2$s %3$s </string>
   <string name="report_bug_big_heading">KIRJOITA PALAUTE TAI BUGIRAPORTTI TÄMÄN RIVIN YLÄPUOLELLE</string>
@@ -621,27 +837,46 @@ puhe aloitettiin määrätyn jaejakson ulkopuolelta.</string>
   <string name="doc_type_all">Kaikki</string>
   <string name="doc_type_bible">Raamattu</string>
   <string name="doc_type_commentary">Kommentaari</string>
+  <!--Title of the second reading-toolbar button's quick sheet: commentaries, dictionaries, books and maps-->
+  <string name="documents_sheet_title">Dokumentit</string>
   <string name="doc_type_dictionary">Sanakirja</string>
   <string name="doc_type_book">Kirja</string>
   <string name="doc_type_map">Kartta</string>
   <string name="doc_type_addons">Lisäosat</string>
+  <!--Round 17e-1: header for a TYPE-grouped list's category that has no dedicated bucket
+         (CrossWire DAILY_DEVOTIONS/GLOSSARY/QUESTIONABLE/ESSAYS/IMAGES etc.), distinct from "All"
+         which means "no specific value / could be any" in a filter context.-->
+  <string name="doc_type_other">Muu</string>
+  <string name="document_type_label">Teoksen tyyppi</string>
   <!--Languages-->
   <string name="lang_default">Oletus</string>
   <!--General-->
   <string name="okay">OK</string>
   <string name="cancel">Peruuta</string>
-  <string name="discard_changes_confirmation">Hylätäänkö tallentamattomat muutokset?</string>
+  <!--Settings editor sheets T5 — SettingsEditorSheet header-->
+  <string name="settings_editor_back">Takaisin</string>
+  <string name="settings_editor_close">Sulje</string>
+  <string name="settings_editor_apply">Käytä</string>
+  <string name="discard">Hylkää</string>
+  <string name="remove">Poista</string>
+  <string name="overwrite">Korvaa</string>
+  <string name="set_current_day_action">Aseta päivä</string>
   <string name="yes">Kyllä</string>
   <string name="no">Ei</string>
   <string name="error">Virhe</string>
   <string name="please_wait">Odota…</string>
   <string name="all">Kaikki</string>
   <string name="reset_generic">Tyhjennä</string>
-  <string name="watch_tutorial_video">Katso ohjevideo (englanninkielinen)</string>
+  <string name="watch_tutorial_video_plain">Katso opetusvideo</string>
   <string name="verse_not_found">Jaetta ei löytynyt</string>
   <!--Errors-->
+  <string name="crash_recovery_continue">Jatka</string>
   <string name="report_error">Raportoi virheestä</string>
   <string name="error_occurred">Tapahtui virhe</string>
+  <!--#4176: the crash safe mode, shown after the app crashed while starting-->
+  <string name="startup_crash_lead">Sovellus pysähtyi käynnistyessään</string>
+  <string name="startup_crash_detail">Lähetä meille virheraportti, jotta voimme korjata ongelman. Se sisältää virheen tiedot sekä tietoja laitteestasi ja sovellusversiostasi.</string>
+  <string name="startup_crash_try_again">Yritä uudelleen</string>
   <string name="error_occurred_crash_last_time">Sovellus kaatui viimeksi kun käytit sitä. Auttaaksesi meitä bugin korjaamisessa, arvostaisimme jos kirjoittaisit meille bugiraportin.</string>
   <string name="error_occurred_with_link">Virhe on tapahtunut. %s</string>
   <string name="error_no_content">Ei sisältöä valitulle jakeelle</string>
@@ -650,8 +885,28 @@ puhe aloitettiin määrätyn jaejakson ulkopuolelta.</string>
   <string name="error_key_not_in_document2">%1$s ei löytynyt teoksesta %2$s.</string>
   <string name="empty_list">Ei näytettävää</string>
   <string name="error_skip">Ohita</string>
+  <!--#4112: shown at startup when a database file holding the user's data is damaged. %1$s is a comma-separated list of database file names.-->
+  <string name="corrupt_database_headline">AndBible ei voi avata joitakin tietojasi</string>
+  <string name="corrupt_database_files_detail">Näitä tiedostoja ei voitu avata: %1$s. Mitään ei ole muutettu tai poistettu. Nollaus aloittaa ne tyhjinä ja säilyttää jokaisen vahingoittuneen tiedoston tällä laitteella uudelleennimettynä tunnisteella .corrupt- sekä päivämäärällä ja kellonajalla.</string>
+  <string name="corrupt_database_reset">Nollaa vioittuneet tiedot</string>
+  <!--#4112: the reset of damaged data failed. %1$s is the database file name.-->
+  <string name="corrupt_database_reset_failed">Vioittuneita tietoja ei voitu nollata: tiedostoa %1$s ei voitu siirtää sivuun. Mitään ei muutettu. Voit yrittää uudelleen, lähettää virheraportin tai käyttää Varmuuskopioi &amp; palauta -toimintoa.</string>
+  <!--#4112: notification and widget text when a widget, the media button or the speak notification could not open the app's data because it is damaged.-->
+  <string name="damaged_data_needs_attention">Sovelluksen tiedot vaativat huomiota. Avaa sovellus napauttamalla.</string>
+  <string name="debug_test_error">Testivirhe (debug-versio)</string>
+  <string name="bug_report_prepare_failed">Raporttia ei voitu valmistella tai jakaa. Voit yrittää uudelleen tai tallentaa tietosi Varmuuskopioinnin ja palautuksen avulla.</string>
+  <string name="bug_report_desktop_text">Seuraavaksi sinulta kysytään, minne virheraporttitiedosto tallennetaan. Sen jälkeen saat ohjeet sen lähettämiseen kehittäjätiimille.</string>
   <string name="bug_report_email_title">Lähetä bugiraportti sähköpostilla</string>
   <string name="bug_report_email_text">Valitse seuraavaksi haluamasi sähköpostisovellus (GMail esimerkiksi) lähettääksi raportin kehittäjätiimille.</string>
+  <string name="bug_report_manual_title">Lähetä raportti sähköpostilla</string>
+  <string name="bug_report_manual_text_saved">Raportti tallennettiin kohteeseen <b>%1$s</b>.\n\nLähetä sähköpostia osoitteeseen <b>%2$s</b> ja liitä siihen kyseinen tiedosto; sähköpostiohjelma ei voi liittää sitä puolestasi. Ehdotettu aihe: <b>%3$s</b>. Kerro viestissä, mitä teit ja mitä tapahtui.</string>
+  <string name="bug_report_manual_text_unsaved">Raportti tallennettiin valitsemaasi paikkaan.\n\nLähetä sähköpostia osoitteeseen <b>%1$s</b> ja liitä siihen tallennettu raporttitiedosto; sähköpostiohjelma ei voi liittää sitä puolestasi. Ehdotettu aihe: <b>%2$s</b>. Kerro viestissä, mitä teit ja mitä tapahtui.</string>
+  <string name="bug_report_subject_suggestion">AndBible %1$s -virhe: &lt;lyhyt kuvaus&gt;</string>
+  <string name="bug_report_attach_line">Liitä tiedosto %1$s</string>
+  <string name="bug_report_copy_subject">Kopioi aihe</string>
+  <string name="bug_report_copy_path">Kopioi tiedostopolku</string>
+  <string name="bug_report_open_folder">Avaa kansio</string>
+  <string name="bug_report_copy_address">Kopioi osoite</string>
   <!--Notifications-->
   <string name="notification_channel_tts_status">Teksti puheeksi</string>
   <string name="notification_channel_progress_status">Taustaprosessien tilan ilmoitukset dokumenttien latauksille jne.</string>
@@ -675,23 +930,43 @@ puhe aloitettiin määrätyn jaejakson ulkopuolelta.</string>
   <string name="search_settings">Hakuasetukset</string>
   <string name="dismiss">Hylkää</string>
   <string name="workspace_listing_with_current">%s (nykyinen)</string>
+  <string name="workspace_manage_workspaces">Hallitse työtiloja…</string>
   <!--Beta notice-->
   <string name="beta_notice_title">Tämä on betaversio!</string>
-  <string name="beta_notice_content_1">
-Betaversiossa on uusia ominaisuuksia joita ei ole vielä kunnolla testattu,
-ja siksi betaversion käyttö voi tuoda mukanaan odotamatonta käyttäytymistä, eli bugeja. 
-On suositeltavaa että tavalliset Raamatun lukijat käyttävät vakaata versiota tämän sijaan.</string>
-  <string name="beta_notice_content_2">
-Beta-käyttäjiä rohkaistaan raportoimaan bugeja joko Google Playn tai (mieluummin) Githubin kautta: %s.</string>
-  <string name="beta_notice_content_3">Jos olet ohjelmoija, voisitko harkita bugien korjaamista itse Githubissa: %s. :-) </string>
-  <string name="beta_notice_github_issues">Github tiketit</string>
-  <string name="beta_notice_github">Github</string>
+  <string name="beta_notice_github_issues">GitHub-tiketit</string>
+  <string name="beta_notice_github">GitHub</string>
   <string name="beta_notice_dismiss_until_update">Piilota seuraavaan päivitykseen asti</string>
-  <string name="stable_notice_title">Sovellus on päivitetty!</string>
-  <string name="upgrade_video_message">Katso video jolla esitellään tämän julkaisun uudet ominaisuudet (%s).</string>
-  <string name="stable_notice_par1">Uusi versio %1$s sovelluksesta %2$s on asennettu onnistuneesti!</string>
-  <string name="new_sync_targets_notice_title">Uusia synkronointiasetuksia saatavilla</string>
-  <string name="new_sync_targets_notice_message">Tämä AndBiblen versio lisää uusia synkronointikohteita: Omat dokumentit, tekoälyasetukset ja lukuhistoria. Voit ottaa ne käyttöön Laitteen synkronointi -asetuksista.</string>
+  <!--The developer's special notice above the standard beta notice (BetaNotice, :sharedUi). One whole
+         paragraph, list item or link text per string; %s placeholders take links or menu item names.-->
+  <string name="beta_special_heading">KEHITTÄJÄN ERITYISILMOITUS BETATESTAAJILLE (marraskuu 2026)</string>
+  <string name="beta_special_intro_android">Tervetuloa AndBiblen 6.0-betaan! Tämä on AndBiblen historian suurin muutos. Koko sovellus on kirjoitettu uudelleen uudella käyttöliittymätyökalupakilla, ja käyttöliittymä on suunniteltu uudelleen samalla: jokainen näkymä on käyty läpi, ja useimpiin tuli merkittäviä käytettävyysparannuksia uudistetun Material 3 -ulkoasun lisäksi.</string>
+  <string name="beta_special_intro_ios">Tervetuloa AndBiblen 6.0-betaan! Jos olet käyttänyt AndBible for iOS 1.0:aa, tämä on suuri muutos: versio 6.0 korvaa sen yhteisellä AndBible-sovelluksella, joka toimii Androidilla, iPhonella, iPadilla ja Apple Silicon -Maceilla, Windowsissa ja Linuxissa. Se perustuu koodiin, joka on palvellut Android-käyttäjiä yli vuosikymmenen, kirjoitettuna uudelleen uudella käyttöliittymätyökalupakilla, ja käyttöliittymä on suunniteltu uudelleen samalla: jokainen näkymä on käyty läpi, ja useimpiin tuli merkittäviä käytettävyysparannuksia.</string>
+  <string name="beta_special_intro_desktop">Tervetuloa AndBiblen 6.0-betaan ja AndBibleen Windowsissa ja Linuxissa! Tämä on AndBiblen ensimmäinen työpöytäversio: sama sovellus toimii nyt Androidilla, iPhonella, iPadilla ja Apple Silicon -Maceilla, Windowsissa ja Linuxissa. Se perustuu koodiin, joka on palvellut Android-käyttäjiä yli vuosikymmenen, kirjoitettuna uudelleen uudella käyttöliittymätyökalupakilla, ja käyttöliittymä on suunniteltu uudelleen samalla: jokainen näkymä on käyty läpi, ja useimpiin tuli merkittäviä käytettävyysparannuksia.</string>
+  <string name="beta_special_redesign">Uudistettu käyttöliittymä: selkeämmät valikot, asetukset ja valintaikkunat, yhtenäisempi navigointi ja monia pieniä työnkulun parannuksia kaikkialla sovelluksessa.</string>
+  <string name="beta_special_data_kept">Toiminnot, tiedot ja asetukset ovat edelleen tallessa.</string>
+  <string name="beta_special_platforms">Sama sovellus toimii nyt Androidilla, iPhonella, iPadilla ja Apple Silicon -Maceilla, Windowsissa ja Linuxissa. Uudet alustat ovat myös testauksessa.</string>
+  <string name="beta_special_additions_android">Kaksi pienempää uudistusta: WebDAV-synkronointi (oma palvelin, NAS tai mikä tahansa WebDAV-palvelu Google Driven ja Nextcloudin lisäksi) sekä uusi hakuindeksi, joka rakennetaan kerran automaattisesti päivityksen jälkeen.</string>
+  <string name="beta_special_one_app">Yksi sovellus kaikilla laitteillasi: samat toiminnot ja työnkulut puhelimessa, tabletissa ja tietokoneessa.</string>
+  <string name="beta_special_sync_ios">Laitteidesi välinen synkronointi Nextcloudin, WebDAVin (oma palvelin, NAS tai mikä tahansa WebDAV-palvelu) tai iCloud Driven kautta.</string>
+  <string name="beta_special_sync_desktop">Laitteidesi välinen synkronointi Nextcloudin tai WebDAVin (oma palvelin, NAS tai mikä tahansa WebDAV-palvelu) kautta.</string>
+  <string name="beta_special_feedback">Jos jotain puuttuu, toimii eri tavalla kuin ennen tai on vaikeampi löytää, kerro meille, vaikka se olisikin tarkoituksellista.</string>
+  <string name="beta_special_backup">Varmuuskopion tekeminen ennen testaamista on hyvä idea (päävalikko → %s).</string>
+  <string name="beta_special_beta_warning">Tämä on betaversio: kaikki ei ole vielä valmista tai täysin testattua, ja siinä voi olla virheitä. Käyttämällä sitä olet betatestaaja, ja virheilmoituksesi tekevät lopullisesta versiosta hyvän.</string>
+  <string name="beta_special_leave_beta_android">Jos et halunnut testata, voit erota betaohjelmasta (%s) ja palata vakaaseen versioon.</string>
+  <string name="beta_special_report">Ilmoita virheistä mieluiten: %1$s, tai päävalikosta → %2$s.</string>
+  <string name="beta_special_report_android">Ilmoita virheistä mieluiten: %1$s, tai Google Playssa tai päävalikosta → %2$s.</string>
+  <string name="beta_special_other_devices_title">AndBible muilla laitteillasi</string>
+  <string name="beta_special_other_devices_intro">Sama beta on saatavilla kaikille laitteillesi:</string>
+  <string name="beta_special_other_android">Android: liity betaohjelmaan (%1$s) tai lataa APK uusimmasta betajulkaisusta: %2$s.</string>
+  <string name="beta_special_play_beta_link">Google Playn betaohjelma</string>
+  <string name="beta_special_other_apple">iPhone, iPad ja Apple Silicon -Mac: asenna Applen TestFlight-sovellus ja liity betaan: %s.</string>
+  <string name="beta_special_testflight_link">AndBiblen julkinen beta</string>
+  <string name="beta_special_other_desktop">Windows (.msi) ja Linux (.deb tai AppImage): lataa ne uusimmasta beta-julkaisusta kohteessa %s.</string>
+  <string name="beta_special_installation_guide">Vaiheittaiset ohjeet löytyvät kohteesta %s.</string>
+  <string name="beta_special_installation_guide_link">asennusopas</string>
+  <string name="beta_special_regards">Terveisin, Tuomas</string>
+  <string name="beta_special_sponsor">PS. Voit tukea AndBiblen kehitystä rahallisesti: %s.</string>
+  <string name="beta_special_sponsor_link">sponsoroimalla kehitystunteja</string>
   <string name="open_settings">Avaa asetukset</string>
   <!--History-->
   <string name="history_for">Historia (%1$s: Ikkuna %2$d)</string>
@@ -707,25 +982,35 @@ Pitkä painallus avaa kontekstivalikon tai toimintotilan useissa näkymissä. Pi
   <string name="help_search_title">Etsi</string>
   <!--TODO: to be removed-->
   <string name="help_search_text2">Etsittävä teksti voi sisältää erikoismerkkejä kuten *, AND, OR, NOT</string>
+  <string name="help_search_bible">Valitse, miten sanat yhdistetään: Kaikki sanat etsii jakeita, jotka sisältävät jokaisen sanan, Mikä tahansa sana etsii jakeita, jotka sisältävät vähintään yhden, ja Fraasi etsii sanat peräkkäin tässä järjestyksessä.\n\nHaussa voit käyttää myös jokerimerkkejä * ja ? (esimerkiksi siuna* löytää sanat siunattu ja siunaus), yhdistää hakusanoja operaattoreilla AND, OR ja NOT sekä etsiä Strongin numeroita suoraan (esimerkiksi strong:h0430).</string>
+  <string name="help_search_epub">Valitse, miten sanat yhdistetään: Kaikki sanat etsii kohtia, jotka sisältävät jokaisen sanan, Mikä tahansa sana etsii kohtia, jotka sisältävät vähintään yhden, ja Fraasi etsii sanat peräkkäin tässä järjestyksessä.\n\nRaakakyselysyntaksi välittää tekstisi hakumoottorille muuttamattomana, joten voit kirjoittaa oman kyselyn: grace AND faith, grace OR faith, grace NOT faith, \"hope of glory\" tarkalle fraasille, bless* kaikille sanoille, jotka alkavat sanalla bless, ja grace NEAR faith löytääksesi ne läheltä toisiaan.</string>
   <string name="help_search_details">Katso lisätietoja: %s</string>
-  <string name="help_apache_lucene">Apache Lucene kyselysyntaksi</string>
+  <string name="help_search_syntax">Hakusyntaksi</string>
   <string name="help_fts5">FTS5 kyselykieli</string>
   <string name="help_workspaces_title">Työtilat</string>
   <string name="help_workspaces_text">
 Työtilat mahdollistaa usean eri työympäristön eri asiayhteyksiin. Työtilaan liittyvät toiminnot ovat käytettävissä oikealla yläkulmassa löytyvästä valikosta. Nopea tapa käsitellä työtiloja on pyyhkäistä alaspäin työkalupalkista. Voit myös pyykäistä vasemmalle ja oikealle työkalupalkista päästäksesi edelliseen / seuraavaan työtilaan. </string>
+  <string name="help_study_tools_title">Tutkimistyökalut</string>
+  <string name="help_study_tools_text">Napauta Strongin numeroa hakeaksesi sanakirjasta jakeen taustalla olevan kreikan- tai heprean sanan. Napauta ristiviittausta lukeaksesi sen linkki-ikkunassa menettämättä paikkaasi tekstissä.</string>
+  <string name="help_look_and_feel_title">Ulkoasu</string>
+  <string name="help_look_and_feel_text">Yötila, fonttikoko ja -perhe, värit ja marginaalit löytyvät Tekstiasetuksista asetusvalikosta (kolme pistettä oikeassa yläkulmassa). Ne voi asettaa kaikille työtiloille, yhdelle työtilalle tai yksittäiselle ikkunalle.</string>
   <string name="help_hidden_features_title">Piilossa olevat oikotiet</string>
   <string name="help_hidden_features_text">
 Pyyhkäise alas työkalupalkista näyttääksesi työtilavalitsimen.
 Pitkä napsautus ikkunapainikkeesta pienentää ikkunan.
 Pitkä napsautus työkalupalkin puhepainikkeesta vie puheen asetuksiin.
-Pitkä napsautus jakeen sijainnin otsikosta työkalupalkissa vie dokumentinvalitsimeen.
-Pitkä napsautus järjestelmän takaisin -painikkeesta vie sinut selaushistorialistaukseen.</string>
+Pitkä napsautus jakeen sijainnin otsikosta työkalupalkissa vie dokumentinvalitsimeen.</string>
   <string name="help_window_pinning_title">Ikkunan kiinnitys</string>
   <string name="help_window_pinning_text">
 Voit laittaa ikkunoiden kiinnityksen päälle ylävalikosta (valikko joka merkitään 3 pisteellä, oikea yläkulma). Jos ikkunoiden kiinnitys on päällä, voit näyttää yhtäaikaa useita kiinnitettyjä ikkunoita raamattunäkymässä, mutta vain yhden kiinnittämättömän ikkunan. Kiinnitetyt ikkunat näytetään ensimmäisenä, ja sen jälkeen kiinnittämättömät ikkunat. Voit haluta pitää avoimet raamattudokumentit kiinnitettyinä ikkunoina ja kommentaarit ja kartat yms. kiinnittämättöminä ikkunoina. Näin voit helposti tutkiessasi Raamattua pitää raamattudokumentit aina auki ja nopeasti vaihtaa kommentaarien ja muun ylimääräisen materiaalin välillä.</string>
   <!--Welcome text-->
-  <string name="redownload_documents">Nopea uudelleenlataus</string>
-  <string name="welcome_message">Kiitos kun latasit sovelluksen %s. Tällä hetkellä yhtään Raamattua tai muuta dokumenttia ei ole asennettu. Jatkaaksesi asenna vähintään yksi dokumentti joko lataamalla internetistä tai lataamalla zip-tiedostostossa olevasta varmuuskopiosta.     </string>
+  <string name="welcome_intro">Kirjastossasi ei ole vielä teoksia. Lisää niitä päästäksesi alkuun.</string>
+  <string name="welcome_redownload_row_hint">Valitse aiemmin asennetuista teoksista</string>
+  <string name="welcome_download_row_hint">Selaa verkkokatalogia</string>
+  <string name="welcome_restore_row_hint">Tietokantatiedosto, jossa on kirjanmerkit ja merkinnät</string>
+  <string name="welcome_link_website">Verkkosivusto</string>
+  <string name="welcome_link_github">GitHub</string>
+  <string name="welcome_link_video">Video</string>
   <!--Supported file formats for documents-->
   <!--argument is app_name_andbible (AndBible).-->
   <string name="choose_file">Sinun pitää valita tiedosto jonka haluat ladata %sen.</string>
@@ -739,12 +1024,10 @@ Voit laittaa ikkunoiden kiinnityksen päälle ylävalikosta (valikko joka merkit
   <string name="format_ttf">TTF-fontit (*.ttf)</string>
   <string name="format_csv_prompts">Tekoälykehotteiden lisäosat (*.csv)</string>
   <string name="format_studypads">Opintoalustat AndBible tietokannasta (*.abdb)</string>
-  <string name="redownload_message">Lista aiemmin asennetuista dokumenteista löytyi. Napsauta alta asentaaksesi ne uudelleen helposti. </string>
   <!--Uncategorized-->
   <string name="close">Sulje</string>
+  <string name="reading_toolbar_options">Lisää vaihtoehtoja</string>
   <string name="something_with_parenthesis">%1$s (%2$s)</string>
-  <string name="first_time_help_do_not_show_again">Ymmärrän</string>
-  <string name="first_time_help_show_next_time">Näytä seuraavalla kerralla uudestaan</string>
   <string name="strongs_mode_title">Valitse Strongs tila</string>
   <string name="download_dialog_message">Seuraavia kirjoja ei voitu ladata:</string>
   <string name="journal_description">Opintoalustat joihin käyttäjä voi lisätä tekstiä ja kirjanmerkkejä</string>
@@ -763,7 +1046,6 @@ Voit laittaa ikkunoiden kiinnityksen päälle ylävalikosta (valikko joka merkit
   <string name="give_passphrase_for_module">Dokumentti %s on salattu ja tarvitset salasanan avataksesi sen</string>
   <string name="unlock_module">Aseta moduulin salasana</string>
   <string name="unlock_info">Salatun moduulin avaustiedot</string>
-  <string name="try_again_passphrase">Salasana ei toiminut, yritä uudelleen?</string>
   <string name="show_unlock_info">Moduulin tiedot &amp; ohjeet salasanan hankkimiseksi</string>
   <string name="prefs_experimental_features_title">Kokeelliset ominaisuudet</string>
   <string name="prefs_experimental_features_summary">Valitse käyttöön otettavat kokeelliset ominaisuudet. Nämä ominaisuudet ovat vielä kehitteillä ja voivat muuttua tai poistua</string>
@@ -796,9 +1078,6 @@ Voit laittaa ikkunoiden kiinnityksen päälle ylävalikosta (valikko joka merkit
   <string name="active_window_indicator_summary">Korosta ikkunan nurkkia siten että aktiivinen ikkuna erottuu paremmin</string>
   <string name="app_licence_title">Avoimen lähdekoodin lisenssi</string>
   <string name="how_to_contribute">Kuinka voin auttaa?</string>
-  <string name="confirm_delete_bookmarks">Haluatko poistaa %d kirjanmerkkiä merkintöineen?</string>
-  <string name="confirm_delete_orphaned_bookmarks">Valittuun kirjanmerkkiryhmään on liitetty %d kirjanmerkkiä, joilla ei ole muita kirjanmerkkiryhmiä. Haluatko poistaa nämä kirjanmerkit kirjanmerkkiryhmän mukana?</string>
-  <string name="delete_label_and_bookmarks">Poista kirjanmerkkiryhmä ja kirjanmerkit</string>
   <string name="delete_label_only">Poista vain kirjanmerkkiryhmä</string>
   <string name="module_size_megabytes">%.1f MB</string>
   <string name="tell_friend_title">Suosittele ystävälle</string>
@@ -829,8 +1108,6 @@ Voit laittaa ikkunoiden kiinnityksen päälle ylävalikosta (valikko joka merkit
   <string name="old_webview">Androidin WebView-paketti on liian vanha (%1$s). Sinun pitää päivittää Android WebView-paketti vähintään versioon %2$s käyttääksesi sovellusta %3$s. Useimpiin laitteisiin sen voi tehdä: %4$s.</string>
   <string name="play">Google Play</string>
   <string name="proceed_anyway">Jatka joka tapauksessa</string>
-  <string name="proceed">Jatka</string>
-  <string name="rate_title">Sovelluksen arviointi</string>
   <string name="rate_message5">Positiiviset ja yksityiskohtaiset arviot auttavat AndBible avoimen lähdekoodin projektia paljon. Kiitos!</string>
   <string name="rate_message6">Ennen kuin annat negatiivisen arvion, huomioithan seuraavat:</string>
   <!--parameters are actions (file a bug, send email)-->
@@ -855,13 +1132,11 @@ Voit laittaa ikkunoiden kiinnityksen päälle ylävalikosta (valikko joka merkit
   <string name="display_mode_underline">Alleviivaus</string>
   <string name="display_mode_marker">Vain merkki</string>
   <string name="display_mode_hidden">Piilotettu</string>
+  <string name="display_mode_inherit">Sama kuin valinta</string>
   <string name="workspace_override_indicator">Tällä kirjanmerkkiryhmällä on työtilan kohtainen näyttötila</string>
-  <string name="primary_label">Pääasiallinen kirjanmerkkiryhmä</string>
+  <string name="primary_label">Pääkirjanmerkkiryhmä</string>
   <string name="favourite_label">Suosikkikirjanmerkkiryhmä</string>
   <string name="edit_label">Muokkaa kirjanmerkkiryhmää</string>
-  <string name="delete_label_confirmation">Haluatko poistaa kirjanmerkkiryhmän \"%s\"? Myös kaikki liitännäiset opintoalustan merkinnät poistetaan.</string>
-  <string name="bookmark_underline_style_arbitrary">Alleviivaustyyli tekstivalinnan sisältäville kirjanmerkeille</string>
-  <string name="bookmark_underline_style_whole_verse">Alleviivaustyyli koko jakeen kirjanmerkeille</string>
   <string name="active_labels">Valitut kirjanmerkkiryhmät</string>
   <string name="recent_labels">Viimeaikaiset kirjanmerkkiryhmät</string>
   <string name="other_labels">Muut kirjanmerkkiryhmät</string>
@@ -870,7 +1145,7 @@ Voit laittaa ikkunoiden kiinnityksen päälle ylävalikosta (valikko joka merkit
   <string name="book_menu_show_long_book_name">Näytä kirjan pitkä nimi</string>
   <string name="book_menu_show_progress_bars">Näytä edistymispalkit</string>
   <string name="reset_workspace_labels">Haluatko alustaa työtilaan liittyvät kirjanmerkkiryhmien asetukset? Tämä koskee suosikkikirjamerkkiryhmiä ja automaattisesti uusiin kirjanmerkkehin lisättäviä kirjanmerkkiryhmiä. </string>
-  <string name="reset_hide_labels">Haluatko tyhjätä tiettyjen kirjanmerkkiryhmien piilotuksen asetuksen?</string>
+  <string name="clear_auto_assign_labels">Tyhjennä automaattisesti liitettävät ryhmät</string>
   <string name="reorder">Järjestä uudelleen</string>
   <string name="system_items">Järestelmän toiminnot</string>
   <string name="system_items1">Lisää</string>
@@ -880,8 +1155,10 @@ Voit laittaa ikkunoiden kiinnityksen päälle ylävalikosta (valikko joka merkit
   <string name="prefs_double_tap_to_fullscreen_title">Kaksoisnapautuksella kokoruututilaan</string>
   <string name="prefs_double_tap_to_fullscreen_summary">Siirry kokoruututilaan kaksoisnapauttamalla teksti-ikkunaa</string>
   <string name="toggle_fullscreen">Kokoruututila</string>
+  <string name="desktop_fullscreen_hint">Poistu koko näytön tilasta painamalla Esc tai F11</string>
+  <string name="ios_fullscreen_hint">Poistu koko näytön tilasta kaksoisnapauttamalla tai napauttamalla painiketta.</string>
+  <string name="desktop_exit_fullscreen">Poistu koko näytön tilasta</string>
   <string name="exit_fullscreen">Tupla-napauta ruutua sulkeaksesi kokoruututilan</string>
-  <string name="reset_app_prefs">Haluatko alustaa kaikki tässä ruudussa näkyvät sovelluksen yleiset asetukset oletusarvoihin?</string>
   <string name="label_red">Punainen</string>
   <string name="label_green">Vihreä</string>
   <string name="label_blue">Sininen</string>
@@ -892,7 +1169,6 @@ Voit laittaa ikkunoiden kiinnityksen päälle ylävalikosta (valikko joka merkit
   <string name="reset_databases_title">Nollaa tietokannat</string>
   <string name="reset_databases_description">Nollaa yksittäisiä tietokantoja niiden alkutilaan. Tätä ei voi perua.</string>
   <string name="last_crash_info_title">Viimeisimmän kaatumisen tiedot</string>
-  <string name="reset_database_confirm">Tämä poistaa pysyvästi kaikki tiedot tietokannasta \"%1$s\" ja palauttaa sen alkutilaan. Tätä ei voi perua.\n\nOletko varma?</string>
   <string name="reset_database_success">Tietokanta on nollattu onnistuneesti</string>
   <string name="reset_something">Nollaa: %1$s</string>
   <string name="export">Vie</string>
@@ -941,19 +1217,42 @@ Voit laittaa ikkunoiden kiinnityksen päälle ylävalikosta (valikko joka merkit
   <string name="instructions_for_translators">ohjeet kääntäjille</string>
   <string name="questions_title">Kysymyksiä?</string>
   <string name="bookmark_style">Kirjanmerkin tyyli</string>
+  <string name="bookmark_style_preview_sample">Sillä niin on Jumala maailmaa rakastanut</string>
+  <string name="bookmark_style_selection">Tekstivalinnan kirjanmerkit</string>
+  <string name="bookmark_style_whole_verse">Koko jakeen kirjanmerkit</string>
+  <!--Switch in the label editor: reveals a separate style picker for whole-verse bookmarks.-->
+  <string name="bookmark_style_whole_verse_custom">Käytä koko jakeen kirjanmerkeille eri tyyliä</string>
+  <!--Round 15a: the label-list style tags name the AXIS; the decoration itself shows the style.-->
+  <string name="bookmark_style_tag_selection">Valinta</string>
+  <string name="bookmark_style_tag_whole_verse">Koko jae</string>
+  <string name="bookmark_style_tag_workspace">Työtila</string>
+  <string name="show_style_examples">Näytä tyyliesimerkit</string>
+  <string name="labels_search_section">Etsi</string>
+  <string name="labels_filter_section">Näytä</string>
+  <string name="labels_filter_auto_assign">Vain automaattisesti liitettävät ryhmät</string>
+  <string name="labels_filter_favourite">Vain suosikkiryhmät</string>
+  <!--Round 15a: the labels help legend. No %s placeholders — the icon is its own column.-->
+  <string name="manage_labels_help_checkbox">Valitse ryhmä liittääksesi sen tähän kirjanmerkkiin.</string>
+  <string name="manage_labels_help_primary">Pääkirjanmerkkiryhmä. Sen väri ja tyyli näkyvät kirjanmerkissä.</string>
+  <string name="manage_labels_help_autoassign">Liitä tämä ryhmä automaattisesti jokaiseen uuteen kirjanmerkkiin. Onton salaman kuva tarkoittaa, että toiminto on pois päältä.</string>
+  <string name="manage_labels_help_favourite">Pidä ryhmä suosikeissasi nopeaa käyttöä varten.</string>
+  <string name="manage_labels_help_styles">Nimen alla oleva pieni esimerkki näyttää ryhmän ulkoasun: Valinta tekstivalinnan kirjanmerkille, Koko jae koko jakeen kirjanmerkille ja Työtila-tunniste tyylille, jonka tämä työtila ohittaa. Harmaa esimerkki ilman koristeita tarkoittaa, että ryhmän kirjanmerkkejä ei piirretä. Voit piilottaa esimerkit ⋮-valikosta.</string>
+  <string name="manage_labels_help_reorder">Muuta luettelon järjestystä ⋮-valikosta.</string>
+  <string name="manage_labels_help_narrow_toggles">Kapealla näytöllä luettelosta jätetään pois ensisijaisen, automaattisen annon ja suosikin kuvakkeet, jotta ryhmien nimille jää tilaa. Napauta ryhmää asettaaksesi ne sen muokkausnäkymässä.</string>
   <string name="added_to_bookmark">Sijoitettu tähän kirjanmerkkiin</string>
   <string name="strongs_links">Linkkejä</string>
   <string name="strongs_text_and_links">Teksti ja linkit</string>
   <string name="strongs_hidden_links">Piilotetut linkit</string>
   <string name="verse_tip">Valitaksesi osittaisia tai useita jakeita, napauta pitkään Raamatun tekstiä</string>
-  <string name="permission_required">Lupa tarvitaan</string>
   <string name="labels_search_hint">Etsi</string>
+  <string name="label_assign_edit_labels">Muokkaa kirjanmerkkiryhmiä</string>
+  <string name="label_assign_filter_favourites">Suosikit</string>
+  <string name="label_assign_filter_auto_assign">Automaattinen lisäys</string>
   <string name="search_mode_name_start">Nimi (alusta)</string>
   <string name="search_mode_name_contains">Nimi (sisältää)</string>
   <string name="search_mode_content">Sisältö</string>
   <string name="search_results_matches">%d osumaa</string>
   <string name="search_results_match">1 osuma</string>
-  <string name="progress_status_permission">Jotta järjestelmän huomioita (notifications) voidaan näyttää (latauksen, prosessoinnin, tai puheen tila), tarvitsemme siihen sinulta luvan.</string>
   <!--Discrete mode settings-->
   <string name="app_name_calculator">Laskin</string>
   <string name="prefs_persecution_cat">Asetuksia vainotuille</string>
@@ -979,6 +1278,7 @@ Voit laittaa ikkunoiden kiinnityksen päälle ylävalikosta (valikko joka merkit
   <string name="sync_group_n">Ryhmä %d</string>
   <string name="disable_sync">Kytke pois synkronointi</string>
   <string name="open_in_window">Avaa tulokset ikkunassa</string>
+  <string name="open_result_in_links_window">Avaa tulos linkki-ikkunassa</string>
   <!--Custom repositories-->
   <!--Custom document repositories that can store any AndBible-compatible documents. User can easily install documents from such repositories by adding repository url here.-->
   <string name="custom_repositories">Omat dokumenttirepositoriot</string>
@@ -986,10 +1286,8 @@ Voit laittaa ikkunoiden kiinnityksen päälle ylävalikosta (valikko joka merkit
   <string name="custom_repositories_create_button_label">Lisää oma dokumenttirepositorio</string>
   <string name="custom_repositories_info_button_label">Tietoja</string>
   <string name="repository_specification">Repositorion URL</string>
-  <string name="delete_custom_repository">Haluatko poistaa oman dokumenttirepositorion %s?</string>
   <string name="custom_repositories_help1">Lisätäksesi uuden dokumenttirepositorion, näppäile tai kopioi &amp; liitä oman dokumenttirepositorion URL tähän.</string>
   <string name="custom_repositories_help2">Voit lukea lisää tietoja omista dokumenttirepositorioista: %s.</string>
-  <string name="wiki_page">WIKI-sivu</string>
   <string name="custom_repositories_help0">Voit asentaa dokumentteja ulkoisesta omasta dokumenttirepositoriosta asentamalla omia dokumenttirepositorioita.</string>
   <string name="duplicate_custom_repository">Repositori nimeltä %s löytyy ennestään, ei voida lisätä uudestaan.</string>
   <string name="packages_dir">Pakettien hakemisto (Zip-tiedostot)</string>
@@ -1006,7 +1304,7 @@ Voit laittaa ikkunoiden kiinnityksen päälle ylävalikosta (valikko joka merkit
   <string name="db_repositories">Dokumenttirepositoriot ja liitännäiset asetukset</string>
   <string name="db_bookmarks">Kirjanmerkit, omat merkinnät, kirjanmerkkiryhmät ja opintoalustat</string>
   <string name="synchronizing">Synkronoidaan…</string>
-  <string name="overrideBackup">Aikaisempi tietokanta johon tätä laitetta ei ole synkronoitu löytyi pilvipalvelusta. Tietokanta sisältää: %s. Mitä haluat tehdä?</string>
+  <string name="notification_finished">Valmis</string>
   <string name="reading_plans_content">Lukusuunnitelmat ja niiden tila</string>
   <string name="bookmarks_contents">Kirjanmerkit, kirjanmerkkiryhmät ja opintoalustat</string>
   <string name="workspaces_contents">Työtilat ja ikkunat</string>
@@ -1026,22 +1324,47 @@ Voit laittaa ikkunoiden kiinnityksen päälle ylävalikosta (valikko joka merkit
   <string name="reading_progress_calendar">Lukutoiminta</string>
   <string name="reading_progress_cycle">Kierros %d</string>
   <string name="reading_progress_new_cycle">Uusi kierros</string>
-  <string name="reading_progress_new_cycle_confirm">Aloitetaanko uusi lukukierros? Edistymistä aletaan seurata alusta, mutta edellisen kierroksen tiedot säilytetään.</string>
   <string name="reading_progress_previous_cycle">Edellinen kierros</string>
   <string name="reading_progress_next_cycle">Seuraava kierros</string>
-  <string name="cloud_fetch_and_restore_initial">Kopioi pilvestä tähän laitteeseen</string>
-  <string name="cloud_create_new">Kopioi tästä laitteesta pilveen</string>
-  <string name="cloud_disable_sync">Peruuta &amp; kytke synkronointi pois</string>
   <string name="cloud_sync_title">Laitteiden synkronointi</string>
   <string name="reset_sync">Kirjaudu ulos</string>
   <string name="prefs_reset_sync_summary">Kytke synkronointi pois ja alusta siihen liittyvät asetukset.</string>
-  <string name="sync_confirmation">Oletko varma että haluat kirjautua ulos ja alustaa synkronoinnin asetukset?</string>
   <string name="cloud_info">Pilven tietoja</string>
   <string name="cloud_info_summary">Tilankäyttö pilvipalvelussa: %s Mb</string>
   <string name="sync_adapter">Synkronoinnin taustapalvelu</string>
   <string name="sync_adapter_summary">Nykyinen: %s</string>
+  <string name="sync_adapter_unavailable">Synkronointi on poistettu käytöstä, koska tallennettu taustajärjestelmä ei ole saatavilla tällä laitteella. Valitse tuettu taustajärjestelmä synkronoinnin käyttöönottoa varten.</string>
   <string name="adapters_google_drive">Google Drive</string>
-  <string name="adapters_next_cloud">Next Cloud</string>
+  <string name="google_drive_signin_incomplete">Kirjautumista ei suoritettu loppuun. Voit sulkea tämän välilehden ja palata AndBibleen.</string>
+  <string name="google_drive_signin_done">Kirjautuminen onnistui. Voit sulkea tämän välilehden ja palata AndBibleen.</string>
+  <string name="google_drive_signin_required">Google Drive -kirjautumisesi on vanhentunut tai peruutettu. Kirjaudu uudelleen jatkaaksesi synkronointia.</string>
+  <string name="google_drive_no_account">Google-tiliä ei voitu käyttää Google Drive -synkronointiin. Varmista, että laitteeseen on lisätty Google-tili (laitteen asetuksissa), kirjaudu sitten uudelleen synkronointiasetuksissa ja valitse kyseinen tili.</string>
+  <string name="google_drive_signin_interrupted">Google-kirjautuminen keskeytyi. Yritä uudelleen.</string>
+  <string name="adapters_next_cloud">Nextcloud</string>
+  <string name="adapters_webdav">WebDAV</string>
+  <string name="sync_server_url_hint">Palvelimesi osoite, esim. https://cloud.example.com (https:// lisätään, jos jätät sen pois)</string>
+  <string name="webdav_server_url_hint">WebDAV-kansion osoite, esim. https://nas.local/dav/ tai https://cloud.example.com/remote.php/dav/files/USERNAME/</string>
+  <string name="sync_server_url_missing">Palvelimen osoite puuttuu. Anna synkronointipalvelimesi osoite.</string>
+  <string name="webdav_https_required">Synkronointi vaatii suojatun https://-osoitteen.</string>
+  <string name="sync_waiting_for_pass">Odotetaan nykyisen synkronoinnin valmistumista…</string>
+  <string name="sync_pending_on">Otetaan käyttöön</string>
+  <string name="sync_pending_off">Poistetaan käytöstä</string>
+  <plurals name="sync_pending_changes">
+    <item quantity="one">%1$d muutos</item>
+    <item quantity="other">%1$d muutosta</item>
+  </plurals>
+  <string name="sync_pending_leave_title">Otetaanko synkronoinnin muutokset käyttöön?</string>
+  <string name="sync_checking_cloud_title">Tarkistetaan pilveä…</string>
+  <string name="sync_checking_cloud_text">Etsitään tietoja, jotka muut laitteet ovat jo synkronoineet.</string>
+  <string name="webdav_certificate_title">Palvelimen varmenne</string>
+  <string name="adapters_icloud_drive">iCloud Drive</string>
+  <string name="webdav_untrusted_certificate_title">Ei-luotettu palvelinvarmenne</string>
+  <string name="webdav_untrusted_certificate_message">Android ei luota palvelimen %1$s varmenteeseen. Luota siihen vain, jos tunnistat sen, esimerkiksi koska olet itse perustanut tämän palvelimen.\n\nKohde: %2$s\nMyöntäjä: %3$s\nVoimassa: %4$s – %5$s\nSHA-256: %6$s</string>
+  <string name="webdav_trust_certificate">Luota tähän varmenteeseen</string>
+  <string name="webdav_wrong_credentials">Väärä käyttäjätunnus tai salasana.</string>
+  <string name="webdav_not_a_folder">Osoite ei ole WebDAV-kansio.</string>
+  <string name="webdav_certificate_changed">Palvelimen varmenne on muuttunut. Synkronointi on keskeytetty, kunnes vahvistat uuden varmenteen, jota AndBible kysyy seuraavan kerran avautuessaan tai synkronoidessaan etualalla.</string>
+  <string name="webdav_storage_full">Palvelimen tallennustila on täynnä.</string>
   <string name="auth_server_uri">Palvelimen URL</string>
   <string name="auth_username">Käyttäjätunnus</string>
   <string name="auth_password">Salasana</string>
@@ -1050,13 +1373,6 @@ Voit laittaa ikkunoiden kiinnityksen päälle ylävalikosta (valikko joka merkit
   <string name="synchronization_categories">Synkronoinnin kategoriat</string>
   <string name="sync_general_settings">Tietoa &amp; yleisiä asetuksia</string>
   <string name="sync_introduction">Johdanto</string>
-  <string name="are_you_sure">Oletko varma?</string>
-  <string name="are_you_sure_reset_local">Tämä alustaa laitteellasi olevan tietokannan näille: %s sillä sisällöllä joka on nyt talletettuna pilvipalveluun.</string>
-  <string name="are_you_sure_reset_cloud">Tämä alustaa pilvipalvelussa olevan tietokannan näille: %s sillä sisällöllä joka on nyt tässä laitteessa.</string>
-  <string name="sync_cant_fetch">Pilvipalvelussa olevan tietokannan tai patch-tiedoston versio on uudempi kuin se mitä tämä sovellus tukee.</string>
-  <string name="sync_disabling">Kytketään synkronointi pois %s toistaiseksi.</string>
-  <string name="sync_update_app">Päivitä sovellus jatkaaksesi synkronointia.</string>
-  <string name="sign_in_failed">Kirjatuminen synkronoinnin taustapalveluun epäonnistui.</string>
   <!--... after restoring from backup file-->
   <string name="disabling_sync">Kytketään pois synkronointi. Sinun pitää laittaa se itse päälle varmuuskopion palautuksen jälkeen.</string>
   <string name="report">Raportoi</string>
@@ -1066,25 +1382,26 @@ Voit laittaa ikkunoiden kiinnityksen päälle ylävalikosta (valikko joka merkit
   <!--MyBible/MySword module support-->
   <string name="sqlite_cant_read">Ei voitu lukea tiedostoa</string>
   <string name="sqlite_invalid_file">Tiedostonimi tai tiedosto viallinen: %s</string>
+  <string name="module_open_failed">Moduulia ei voi avata: %s</string>
   <string name="sqlite_cant_write">Ei voitu (yli)kirjoittaa tiedostoa</string>
   <string name="install_failed_reason">Moduulin asentaminen epäonnistui seuraavasta syystä: %s.</string>
   <string name="no_file_manager">Tiedoston valintaan ei löytynyt sovellusta. Asenna tiedostonhallinta ja yritä uudelleen.</string>
   <!--Other / uncategorized-->
-  <string name="app_opened_elsewhere">Sovellus avattu muualla</string>
-  <string name="open_here">Avaa täällä</string>
-  <string name="external_link">Ulkoinen linkki</string>
-  <string name="external_link_question">Tämä avaa ulkoisen linkin %s selainsovelluksessa. Haluatko jatkaa?</string>
+  <string name="external_link_dont_ask_again">Älä kysy uudelleen: %s</string>
   <string name="nameless">Otsikkoa ei määritelty</string>
   <string name="prefs_in_window_bible_bookmark_modal_buttons_title">Yhden napsautuksen toiminnot (Raamatut)</string>
   <string name="prefs_in_window_gen_bookmark_modal_buttons_title">Yhden napsautuksen toiminnot (Muut)</string>
   <string name="prefs_in_window_bookmark_modal_buttons_description">Kun napsautat tekstiä, yhden napsautuksen toimintojen ikkuna näytetään. Mitä toimintapainikkeita haluat näytettävän?</string>
   <string name="processing_epub">Prosessoidaan EPUB-tiedostoa: %s</string>
+  <string name="epub_no_readable_chapters">Kohteesta ”%s” ei löytynyt luettavia lukuja</string>
+  <string name="epub_no_readable_chapters_help">Kokeile tuoda toinen kopio tästä EPUBista tai tarkista, että se sisältää luettavia lukuja.</string>
   <string name="buy_development">Osta kehitystyötä</string>
   <string name="buy_development2">Tue projektia</string>
   <string name="dont_show">Älä näytä tää viestiä uudelleen</string>
   <string name="pref_font_size_multiplier_title">Fontin koon kerroin</string>
   <string name="pref_font_size_multiplier_summary_1">Muuta fontin kokoa tällä kertoimella.</string>
   <string name="pref_font_size_multiplier_summary_2">Kätevä jos käytössäsi on synkronoitu laite jolla haluat käyttää suurempaa fonttia.</string>
+  <string name="pref_font_size_multiplier_percent_format">%d %%</string>
   <string name="current_value">Nykyinen arvo: %s</string>
   <string name="prefs_bible_view_swipe_mode_title">Toiminne pyyhkäisyeleelle (oikea / vasen)</string>
   <string name="prefs_bible_view_swipe_mode_summary">Pyyhkäisyelettä vasemmalle / oikealle voidaan käyttää seuraavaan sivuun / lukuun siirtymiseen.</string>
@@ -1120,8 +1437,6 @@ Voit laittaa ikkunoiden kiinnityksen päälle ylävalikosta (valikko joka merkit
   <string name="memorize_include_reference_summary">Lisää jakeviittaus (esim. Joh. 3:16) viimeisenä opeteltavana kohteena</string>
   <string name="reading_progress_settings">Edistyminen &amp; opettelu</string>
   <string name="reading_progress_settings_summary">Automaattisen seurannan, opettelun ja kirjoitusharjoittelun asetukset</string>
-  <string name="memorize_confirm_unmark">Poistetaanko opittu-merkintä jakeelta %s?</string>
-  <string name="memorize_confirm_remove_target">Poistetaanko opettelutavoite %s?</string>
   <string name="memorize_tab_reading">Lukeminen</string>
   <string name="memorize_tab_memorization">Opettelu</string>
   <string name="memorize_verses_memorized">Opittu</string>
@@ -1147,7 +1462,6 @@ Voit laittaa ikkunoiden kiinnityksen päälle ylävalikosta (valikko joka merkit
   <string name="llm_reset_usage_title">Nollaa käyttötiedot</string>
   <string name="llm_reset_usage_summary">Tyhjennä kertyneet token- ja kustannustiedot</string>
   <string name="llm_reset_usage_confirm_title">Nollataanko käyttötiedot?</string>
-  <string name="llm_reset_usage_confirm_message">Tämä tyhjentää kaikki kertyneet käyttötiedot.</string>
   <string name="llm_custom_input_price_title">Syötehinta ($/Mtoken)</string>
   <string name="llm_custom_output_price_title">Tulostehinta ($/Mtoken)</string>
   <string name="llm_cost_total">Yhteensä: %1$s</string>
@@ -1161,10 +1475,9 @@ Voit laittaa ikkunoiden kiinnityksen päälle ylävalikosta (valikko joka merkit
   <string name="llm_parse_error_no_choices">OpenAI-vastauksessa ei ole vaihtoehtoja</string>
   <string name="llm_parse_error_openai">OpenAI-vastauksen jäsennys epäonnistui: %1$s</string>
   <string name="llm_parse_error_anthropic">Anthropic-vastauksen jäsennys epäonnistui: %1$s</string>
+  <string name="llm_error_empty_response">Malli palautti tyhjän vastauksen.</string>
   <string name="llm_error_unknown">Tuntematon virhe</string>
   <string name="llm_error_max_iterations">Enimmäisiteraatiot (%1$d) saavutettu ilman valmistumista</string>
-  <string name="llm_continue_iterations_title">Jatketaanko?</string>
-  <string name="llm_continue_iterations_message">Tekoälyagentti on saavuttanut %1$d iteraation rajan eikä ole valmis. Jatketaanko vielä %2$d iteraatiota?</string>
   <string name="agent_max_iterations_title">Agentin iteraatioiden enimmäismäärä</string>
   <string name="agent_max_iterations_summary">Iteraatioiden enimmäismäärä ennen jatkamisen kysymistä (0 = rajoittamaton)</string>
   <string name="ask_model_before_run_title">Kysy malli ennen suoritusta</string>
@@ -1205,13 +1518,14 @@ Voit laittaa ikkunoiden kiinnityksen päälle ylävalikosta (valikko joka merkit
   <string name="prompt_max_iterations_unlimited">Rajoittamaton</string>
   <string name="prompt_max_iterations_global_default">Yleinen oletus (%d)</string>
   <string name="prompt_max_iterations_summary_with_value">Ohita yleinen enimmäiskierrosmäärä tämän kehotteen osalta. 0 = rajoittamaton.\nNykyinen: %s</string>
+  <string name="prompt_max_iterations_use_global">Käytä yleistä asetusta (%s)</string>
   <!--Prompt Manager-->
   <string name="manage_prompts">Hallitse tekoälykehotteita</string>
   <string name="manage_prompts_summary">Luo ja muokkaa tekoälykehotteita</string>
   <string name="ai_settings">Tekoälyn asetukset</string>
   <string name="ai_connection_settings">Yhteysasetukset</string>
   <string name="ai_setup_title">Määritä tekoäly</string>
-  <string name="ai_setup_description">AndBible voi käyttää tekoälyä Raamatun tekstin kääntämiseen, jakeiden selittämiseen, tiivistelmien luomiseen ja muuhun. Aloita määrittämällä yhteys OpenAI-yhteensopivaan API-palveluntarjoajaan.</string>
+  <string name="ai_setup_description">AndBible voi käyttää tekoälyä Raamatun tekstin kääntämiseen, jakeiden selittämiseen, tiivistelmien luomiseen ja muuhun. Aloittaaksesi määritä yhteys tekoälyn palveluntarjoajaan, kuten OpenAI, Anthropic tai Google Gemini.</string>
   <string name="ai_configure_button">Määritä yhteys</string>
   <string name="ai_settings_shortcut_summary">Tekoälyn yhteys- ja kehoteasetukset</string>
   <string name="ai_provider_tier_recommended">Suositeltu</string>
@@ -1223,7 +1537,6 @@ Voit laittaa ikkunoiden kiinnityksen päälle ylävalikosta (valikko joka merkit
   <string name="ai_models_summary_none">Malleja ei ole määritetty</string>
   <string name="ai_add_provider">Lisää palveluntarjoaja</string>
   <string name="ai_provider_edit">Muokkaa</string>
-  <string name="ai_provider_delete_confirm">Poistetaanko palveluntarjoaja \"%1$s\"? Tätä palveluntarjoajaa käyttävät kehotteet palautuvat oletusasetuksiin.</string>
   <string name="ai_provider_api_key_not_set">API-avainta ei ole asetettu</string>
   <string name="ai_provider_select_type">Valitse palveluntarjoajan tyyppi</string>
   <string name="ai_provider_name">Palveluntarjoajan nimi</string>
@@ -1243,7 +1556,6 @@ Voit laittaa ikkunoiden kiinnityksen päälle ylävalikosta (valikko joka merkit
   <string name="edit_model_title">Muokkaa mallia</string>
   <string name="model_saved">Malli tallennettu</string>
   <string name="model_deleted">Malli poistettu</string>
-  <string name="model_delete_confirm">Poistetaanko malli \"%1$s\"?</string>
   <string name="model_set_default">Aseta oletusmalliks</string>
   <string name="model_select_provider">Palveluntarjoaja</string>
   <string name="model_supported_badge">✓ Tuettu</string>
@@ -1283,7 +1595,6 @@ Voit laittaa ikkunoiden kiinnityksen päälle ylävalikosta (valikko joka merkit
   <string name="ai_disclaimer_point8">Tietosi lähetetään valitsemasi tekoälypalveluntarjoajan palvelimille. Käyttämällä API-avainta hyväksyt kyseisen palveluntarjoajan ehdot ja tietosuojakäytännön. Itse isännöidyt mallit ovat mahdollisia, mutta vaativat enemmän teknistä osaamista, eivätkä tulokset välttämättä ole yhtä hyviä kuin kaupallisilla malleilla.</string>
   <string name="ai_disclaimer_point9">Tekoälypalveluntarjoajat veloittavat API-käytöstä. AndBiblessä näytetyt kustannusarviot ovat likimääräisiä — tarkista todelliset kulut aina palveluntarjoajasi laskutuksesta.</string>
   <string name="ai_disclaimer_accept_title">Hyväksy tekoälyä koskeva vastuuvapauslauseke</string>
-  <string name="ai_disclaimer_accept_button">Hyväksyn ja otan täyden vastuun</string>
   <string name="prompt_permission_mode">Käyttöoikeustila</string>
   <string name="prompt_permission_mode_description">Hallitsee milloin käyttäjän vahvistus vaaditaan ennen tekoälyn kirjoitustoimintoja. Alla olevat työkalukohtaiset asetukset voivat ohittaa tämän yksittäisille työkaluille.</string>
   <string name="agent_permission_mode_summary">Määrittää, milloin käyttäjän vahvistus vaaditaan ennen tekoälyn kirjoitustoimintoja</string>
@@ -1338,6 +1649,7 @@ Voit laittaa ikkunoiden kiinnityksen päälle ylävalikosta (valikko joka merkit
   <string name="built_in_prompt_notice">Tämä on sisäänrakennettu kehote, jota ei voi muokata. Luo muokattava kopio valitsemalla \"Kopioi muokattavaksi\".</string>
   <string name="copy_to_customize">Kopioi muokattavaksi</string>
   <string name="prompt_copied">Kehote kopioitu</string>
+  <string name="prompt_copy_failed">Kehotetta ei voitu kopioida. Se on voitu poistaa.</string>
   <string name="delete_prompt_confirmation">Poistetaanko kehote \"%s\"?</string>
   <string name="prompt_name_required">Kehotteen nimi on pakollinen</string>
   <string name="prompt_template_required">Kehotepohja on pakollinen</string>
@@ -1398,7 +1710,6 @@ Voit laittaa ikkunoiden kiinnityksen päälle ylävalikosta (valikko joka merkit
   <string name="default_prompt_custom_desc">Suorita mukautettu tehtävä valitulle tekstijaksolle</string>
   <string name="default_prompt_custom_template">Noudata käyttäjän tehtävämääritystä valitulle Raamatun tekstijaksolle.</string>
   <string name="copy">Kopioi</string>
-  <string name="delete_prompt_confirm_message">Haluatko varmasti poistaa tämän kehotteen?</string>
   <string name="ai_hide_prompt">Piilota</string>
   <string name="ai_restore_hidden_prompts">Palauta piilotetut kehotteet</string>
   <string name="ai_prompt_hidden">Kehote piilotettu</string>
@@ -1483,8 +1794,6 @@ Voit laittaa ikkunoiden kiinnityksen päälle ylävalikosta (valikko joka merkit
   <string name="permission_allow_all_session">Salli kaikki työkalut tälle istunnolle</string>
   <string name="permission_allow_always">Salli aina \"%1$s\"</string>
   <string name="permission_deny">Estä</string>
-  <string name="permission_always_allow_confirm_title">Salli aina?</string>
-  <string name="permission_always_allow_confirm">Haluatko varmasti sallia pysyvästi \"%1$s\"?</string>
   <string name="permission_always_allow_confirm_reset_hint">Voit nollata tämän tekoälyn asetuksista.</string>
   <!--Agent Tool Permission Settings-->
   <string name="manage_tool_permissions_title">Työkalujen käyttöoikeudet</string>
@@ -1545,6 +1854,8 @@ Voit laittaa ikkunoiden kiinnityksen päälle ylävalikosta (valikko joka merkit
   <string name="tool_option_default_disabled">Oletus (pois käytöstä)</string>
   <string name="tool_option_default_allowed">Oletus (sallittu)</string>
   <string name="tool_option_default_denied">Oletus (estetty)</string>
+  <string name="tool_description_info">Näytä työkalun kuvaus</string>
+  <string name="tool_permission_mixed">Sekalainen</string>
   <!--Per-Prompt Model Override-->
   <string name="prompt_model_override">Malli</string>
   <string name="prompt_model_default">Oletus</string>
@@ -1564,6 +1875,12 @@ Voit laittaa ikkunoiden kiinnityksen päälle ylävalikosta (valikko joka merkit
   <string name="agent_log_response_received">Vastaus vastaanotettu</string>
   <string name="agent_log_saved">Tallennettu: %s</string>
   <string name="agent_log_done">Valmis: %s</string>
+  <string name="agent_activity_title">Tekoälyagentti</string>
+  <string name="agent_activity_title_in">Tekoälyagentti: %s</string>
+  <string name="agent_activity_waiting">Odottaa lupaasi</string>
+  <string name="agent_activity_waiting_for">Odottaa lupaasi: %s</string>
+  <string name="agent_activity_failed">Tekoälyagentti epäonnistui</string>
+  <string name="agent_activity_attention_needed">Tekoälyagentti tarvitsee huomiotasi</string>
   <string name="agent_log_cancelled">Peruutettu</string>
   <string name="agent_already_running">Tekoälyagentti on jo käynnissä. Odota tai pysäytä se ensin.</string>
   <!--AI Agent Notifications-->
@@ -1581,18 +1898,23 @@ Voit laittaa ikkunoiden kiinnityksen päälle ylävalikosta (valikko joka merkit
   <string name="my_document_new_name">Dokumentti %d</string>
   <string name="my_document_create_title">Luo uusi dokumentti</string>
   <string name="my_document_rename_title">Nimeä dokumentti uudelleen</string>
-  <string name="my_document_delete_confirmation">Poistetaanko dokumentti \"%s\"?</string>
-  <string name="my_document_cannot_delete_ai_documents">Tekoälydokumenttia ei voi poistaa, kun se sisältää sivuja. Poista ensin sivut.</string>
+  <string name="show_secret">Näytä</string>
+  <string name="hide_secret">Piilota</string>
+  <string name="ai_documents_name">Tekoälydokumentit</string>
+  <string name="ai_documents_description">Tekoälyn automaattisesti luomat dokumentit</string>
   <string name="my_document_save_changes">Tallennetaanko muutokset?</string>
   <string name="my_document_no_description">Ei kuvausta</string>
   <string name="my_document_edit_description">Muokkaa kuvausta</string>
   <string name="my_document_pages_title">%s - Sivut</string>
-  <string name="my_document_pages_empty">Tässä dokumentissa ei ole sivuja.</string>
   <string name="my_document_page_rename_title">Nimeä sivu uudelleen</string>
-  <string name="my_document_page_delete_confirmation">Poistetaanko sivu \"%s\"?</string>
+  <string name="my_document_pages_delete_confirmation">Poistetaanko nämä sivut?</string>
+  <string name="my_documents_switch_document">Vaihda teosta</string>
   <string name="my_document_new_page_name">Sivu %1$d</string>
   <string name="my_document_create_page_title">Uusi sivu</string>
   <string name="my_document_content_type_label">Sisältötyyppi</string>
+  <string name="my_document_content_type_markdown">Markdown</string>
+  <string name="my_document_content_type_html">HTML</string>
+  <string name="my_document_pages_empty">Tässä dokumentissa ei ole sivuja.</string>
   <string name="my_document_import_page">Tuo Markdown/HTML</string>
   <string name="my_document_export_page">Vie sivu</string>
   <string name="my_document_imported_page_name">Tuotu</string>
@@ -1652,7 +1974,6 @@ Voit laittaa ikkunoiden kiinnityksen päälle ylävalikosta (valikko joka merkit
   <string name="cloud_doc_show_removed">Näytä poistetut dokumentit</string>
   <string name="cloud_doc_status_removed">Poistettu pilvestä</string>
   <string name="cloud_doc_status_still_installed">edelleen asennettu tähän</string>
-  <string name="cloud_doc_purge_confirm">Poistetaanko \"%1$s\" pysyvästi pilvihistoriasta? Jos se on edelleen asennettuna toisella laitteella, kyseinen laite voi lähettää sen takaisin pilveen seuraavalla synkronoinnilla.</string>
   <string name="cloud_doc_action_download">Lataa</string>
   <string name="cloud_doc_action_push">Lähetä pilveen</string>
   <string name="cloud_doc_action_remove_cloud">Poista pilvestä</string>
@@ -1663,8 +1984,6 @@ Voit laittaa ikkunoiden kiinnityksen päälle ylävalikosta (valikko joka merkit
   <string name="cloud_doc_action_dont_sync">Älä synkronoi pilveen</string>
   <string name="cloud_doc_action_allow_sync">Synkronoi pilveen</string>
   <string name="cloud_doc_action_purge">Poista pilvihistoriasta</string>
-  <string name="cloud_doc_remove_all_confirm">Poistetaanko %1$s pilvestä ja kaikilta laitteiltasi, mukaan lukien tämä laite?</string>
-  <string name="cloud_doc_remove_cloud_confirm">Poistetaanko %1$s pilvestä? Tämän laitteen kopio säilytetään; laitteet, joissa dokumenttien synkronointi on käytössä, poistavat sen myös.</string>
   <string name="cloud_doc_sync_now">Synkronoi nyt</string>
   <string name="cloud_doc_rescan">Hae uudelleen pilvestä</string>
   <string name="cloud_doc_sync_now_download">Lataa uudet ja päivitetyt dokumentit</string>
@@ -1676,6 +1995,14 @@ Voit laittaa ikkunoiden kiinnityksen päälle ylävalikosta (valikko joka merkit
   <string name="cloud_doc_summary_download">Lataa %1$d</string>
   <string name="cloud_doc_summary_download_size">Lataa %1$d (%2$s)</string>
   <string name="cloud_doc_wifi_waiting">Automaattiset lataukset alkavat Wi-Fi-yhteydellä.</string>
+    <plurals name="cloud_doc_sync_now_count">
+        <item quantity="one">%1$d dokumentti</item>
+        <item quantity="other">%1$d dokumenttia</item>
+    </plurals>
+    <plurals name="cloud_doc_sync_now_count_size">
+        <item quantity="one">%1$d dokumentti (%2$s)</item>
+        <item quantity="other">%1$d dokumenttia (%2$s)</item>
+    </plurals>
   <string name="cloud_doc_sync_now_count_none">Ei siirrettävää</string>
   <string name="cloud_doc_selected_count">%1$d valittu</string>
   <string name="cloud_doc_bulk_skipped">Ohitettiin %1$d, ei koske niitä</string>
@@ -1686,4 +2013,418 @@ Voit laittaa ikkunoiden kiinnityksen päälle ylävalikosta (valikko joka merkit
   <string name="document_sync_started">Dokumenttien synkronointi aloitettu</string>
   <string name="document_sync_enable_dialog_title">Aloitetaanko dokumenttien synkronointi?</string>
   <string name="document_sync_enable_dialog_nothing">Ei vielä siirrettäviä dokumentteja. Uudet asennetut dokumentit synkronoidaan automaattisesti.</string>
+  <string name="help_document_sync_text">Teosten synkronointi kopioi asentamasi raamatunkäännökset, kommentaarit ja muut teokset pilveen ja pitää ne synkronoituina laitteidesi välillä. Tässä näkymässä näet, mitä pilvessä on tallennettuna, voit ladata tai lähettää yksittäisiä teoksia, poistaa teoksia ja hallita, mitä synkronoidaan tähän laitteeseen.</string>
+  <string name="background_image_title">Taustakuva</string>
+  <string name="background_image_none">Ei taustaa</string>
+  <string name="background_image_import">Tuo galleriasta…</string>
+  <string name="background_image_empty">Ei vielä tuotuja kuvia. Lisää kuva napauttamalla \"Tuo galleriasta…\".</string>
+  <string name="background_image_importing">Tuodaan…</string>
+  <string name="background_image_day">Taustakuva (päivä)</string>
+  <string name="background_image_night">Taustakuva (yö)</string>
+  <string name="background_image_opacity_day">Taustakuvan läpinäkyvyys (päivä)</string>
+  <string name="background_image_opacity_night">Taustakuvan läpinäkyvyys (yö)</string>
+  <string name="background_image_change">Vaihda</string>
+  <string name="color_picker_title">Valitse väri</string>
+  <string name="color_picker_presets">Esiasetukset</string>
+  <string name="color_picker_custom">Mukautettu</string>
+  <string name="bookmark_expand_row">Näytä koko teksti</string>
+  <string name="bookmark_collapse_row">Näytä vähemmän</string>
+  <string name="bookmark_label_filter">Suodata ryhmän mukaan</string>
+  <string name="document_quick_all_documents">Kaikki teokset…</string>
+  <string name="document_quick_tab_recent">Viimeisimmät</string>
+  <string name="document_quick_tab_for_verse">Tämä jae</string>
+  <string name="document_quick_tab_last_filter">Viimeisin suodatin</string>
+  <string name="document_quick_tab_all">Kaikki</string>
+  <!--Round 17e: document list filter/sort/group sheet-->
+  <string name="doc_arrange_title">Suodata ja lajittele</string>
+  <string name="doc_arrange_repository">Repositorio</string>
+  <string name="doc_arrange_all_repositories">Kaikki repositoriot</string>
+  <string name="doc_arrange_sort">Lajittelujärjestys</string>
+  <string name="doc_arrange_group_by">Ryhmittele</string>
+  <string name="doc_arrange_remember">Muista nämä asetukset</string>
+  <string name="doc_arrange_reset">Palauta oletukset</string>
+  <string name="doc_arrange_more_filters">Lisää suodattimia</string>
+  <string name="doc_arrange_reorder">Järjestä uudelleen</string>
+  <string name="doc_sort_ascending">Nouseva</string>
+  <string name="doc_sort_descending">Laskeva</string>
+  <string name="doc_sort_status">Tila</string>
+  <string name="doc_sort_recommended">Suositellut ensin</string>
+  <string name="doc_sort_name">Nimi</string>
+  <string name="doc_sort_size">Koko</string>
+  <string name="doc_group_none">Ei ryhmittelyä</string>
+  <!--Round 17e-1: per-value labels for a STATUS-grouped list's headers (documentGroupHeaderLabel
+         in DocumentSelectionScreen.kt), one per DocRow.sortStatusRank value. Distinct from the
+         "doc_sort_status" dimension name ("Status") used in the sort-order sheet.-->
+  <string name="doc_group_status_downloading">Ladataan</string>
+  <string name="doc_group_status_update_available">Päivitys saatavilla</string>
+  <string name="doc_group_status_installed">Asennettu</string>
+  <string name="doc_group_status_not_installed">Ei asennettu</string>
+  <string name="prompt_filter_title">Suodata kehotteita</string>
+  <string name="prompt_filter_type">Tyyppi</string>
+  <string name="prompt_type_addon">Lisäosa</string>
+  <string name="prompt_type_user">Mukautettu</string>
+  <string name="prompt_filter_clear">Tyhjennä suodattimet</string>
+  <string name="prompt_favorite_add">Lisää suosikkeihin</string>
+  <string name="prompt_favorite_remove">Poista suosikeista</string>
+  <string name="window_unmaximise">Palauta kaikki ikkunat</string>
+  <string name="window_menu_button">Ikkunavalikko</string>
+  <string name="paste_from_clipboard">Liitä</string>
+  <!--R3 (accessibility audit)-->
+  <string name="sheet_drag_handle">Vetokahva</string>
+  <!--I3b legacy migration-->
+  <string name="legacy_migration_progress">Päivitetään tietojasi…</string>
+  <string name="legacy_migration_progress_neutral">Päivitetään…</string>
+  <string name="legacy_migration_failed_title">Tietojasi ei voitu päivittää</string>
+  <string name="legacy_migration_failed_message">Sovelluksen edellisen version tiedot ovat turvassa ja muuttumattomina tällä laitteella. Valitse, mitä tehdään seuraavaksi.</string>
+  <string name="legacy_migration_failed_keychain">Edellisen version tallennettuja salasanoja ei voitu lukea. Avaa laitteen lukitus ja sulje sovellus ja avaa se uudelleen.</string>
+  <string name="legacy_migration_rollback_pending">Päivitys keskeytyi, eikä sitä ole vielä kumottu kokonaan. Sulje sovellus ja avaa se uudelleen kumoamisen viimeistelemiseksi.</string>
+  <string name="legacy_migration_save_old_data">Tallenna vanhat tiedot</string>
+  <string name="legacy_migration_send_report">Lähetä virheraportti</string>
+  <string name="legacy_migration_try_again">Yritä uudelleen</string>
+  <string name="legacy_migration_try_again_hint">Yritä uudelleen sulkemalla sovellus ja avaamalla se uudelleen.</string>
+  <string name="legacy_migration_restore_backup">Palauta varmuuskopio</string>
+  <string name="legacy_migration_start_fresh">Aloita ilman vanhoja tietoja</string>
+  <string name="legacy_migration_start_fresh_confirm">Vanhat tietosi säilyvät tällä laitteella. Voit tuoda ne myöhemmin asetuksissa.</string>
+  <string name="legacy_import_title">Tuo tiedot sovelluksen edellisestä versiosta</string>
+  <string name="legacy_import_summary">Korvaa nykyiset tiedot sovelluksen edellisen version tiedoilla</string>
+  <string name="legacy_import_confirm">Tämä korvaa nykyiset työtilasi, kirjanmerkkisi ja muut tietosi sovelluksen edellisen version tiedoilla. Kopio nykyisistä tiedoistasi säilytetään tällä laitteella.</string>
+  <string name="legacy_import_reopen">Tuo tietosi sulkemalla sovellus ja avaamalla se uudelleen.</string>
+  <string name="legacy_notice_icloud">Synkronointi käyttää nyt iCloud Drivea. Ota se uudelleen käyttöön kohdassa Asetukset → Synkronointi. Tämä laite säilyttää omat tietonsa; muutokset muilta laitteiltasi saapuvat, kun synkronointi on otettu uudelleen käyttöön. Vapauta vanhat iCloud-tiedot: Asetukset → nimesi → iCloud → Hallitse tallennustilaa → AndBible.</string>
+  <string name="legacy_notice_nextcloud">Nextcloud-yhteytesi siirrettiin mukaan, mutta synkronointi on pois päältä. Ota se käyttöön kohdassa Asetukset → Synkronointi ja valitse, haetaanko pilvestä vai luodaanko uusi.</string>
+  <string name="legacy_notice_nextcloud_unsent">Joitakin tämän laitteen muutoksia ei ollut vielä lähetetty Nextcloudiin. Niitä ei lähetetty, ja ne säilyvät vain tällä laitteella.</string>
+    <plurals name="legacy_notice_bookmarks_skipped">
+        <item quantity="one">%1$d kirjanmerkkiä ei voitu sijoittaa luotettavasti, eikä sitä tuotu. Se säilytetään vanhojen tietojesi mukana tällä laitteella.</item>
+        <item quantity="other">%1$d kirjanmerkkiä ei voitu sijoittaa luotettavasti, eikä niitä tuotu. Ne säilytetään vanhojen tietojesi mukana tällä laitteella.</item>
+    </plurals>
+  <!--H2: platform-neutral iOS recommendation.-->
+  <string name="tell_friend_message2_device">Se on tehokas mutta helppokäyttöinen offline-raamattusovellus.</string>
+  <string name="webdav_untrusted_certificate_message_device">Tämä laite ei luota palvelimen %1$s varmenteeseen. Luota siihen vain, jos tunnistat sen, esimerkiksi koska olet itse perustanut tämän palvelimen.\n\nKohde: %2$s\nMyöntäjä: %3$s\nVoimassa: %4$s – %5$s\nSHA-256: %6$s</string>
+  <!--I2c-B-->
+  <string name="custom_repository_https_required">Omien repositorioiden on käytettävä suojattua https://-osoitetta.</string>
+  <string name="custom_repository_https_required_refresh">%1$s käyttää http://-osoitetta. Vain https://-repositorioita voi käyttää.</string>
+  <string name="document_sync_activity_title">Asiakirjojen synkronointi</string>
+  <string name="document_sync_enabled">Asiakirjojen synkronointi käytössä</string>
+  <string name="document_sync_disabled">Asiakirjojen synkronointi pois käytöstä</string>
+  <string name="document_sync_no_transfer">asiakirjasiirtoa ei ole käynnissä</string>
+  <string name="document_sync_settings_summary">%1$s; %2$s</string>
+  <string name="document_sync_transfer_running">Asiakirjasiirto käynnissä</string>
+  <string name="document_sync_counts">%1$d / %2$d toimintoa</string>
+  <string name="document_sync_idle">Asiakirjojen synkronointi lepotilassa: %1$s</string>
+  <string name="document_sync_running">Asiakirjojen synkronointi käynnissä: %1$s</string>
+  <string name="document_sync_finished">Asiakirjojen synkronointijono valmistui: %1$s</string>
+  <string name="document_sync_failed">Asiakirjojen synkronointijono epäonnistui: %1$s</string>
+  <string name="document_sync_incomplete">Asiakirjojen synkronointi on kesken: %1$s. Avaa AndBible ja suorita synkronointi uudelleen.</string>
+  <string name="document_sync_cancelled">Asiakirjojen synkronointi peruttu: %1$s</string>
+  <string name="document_sync_interrupted">Asiakirjojen synkronointi keskeytyi: %1$s. Avaa AndBible ja suorita synkronointi uudelleen.</string>
+  <string name="document_sync_operation_push">Lähetetään</string>
+  <string name="document_sync_operation_download">Ladataan</string>
+  <string name="document_sync_operation_remove">Poistetaan</string>
+  <string name="document_sync_operation_purge">Tyhjennetään</string>
+  <string name="document_sync_operation_uninstall">Poistetaan asennus</string>
+  <string name="document_sync_operation_label">%1$s %2$s</string>
+  <string name="document_sync_running_detail">%1$s — %2$s</string>
+  <string name="document_sync_running_bytes">%1$s — %2$s: %3$d tavua vastaanotettu</string>
+  <string name="document_sync_running_bytes_total">%1$s — %2$s: %3$d / %4$d tavua vastaanotettu</string>
+  <string name="document_sync_finishing">%1$s — %2$s: toimintoa viimeistellään</string>
+  <string name="release_notice_kicker">AndBible %s</string>
+  <string name="release_notice_headline_start">Raamattusi,</string>
+  <string name="release_notice_headline_accent">nyt jokaisella laitteella</string>
+  <string name="release_notice_platform_iphone_ipad">iPhone &amp; iPad</string>
+  <string name="release_notice_video_title">Katso, mitä uutta versiossa %s</string>
+  <string name="release_notice_video_subtitle">Videoesittely YouTubessa</string>
+  <string name="release_notice_computer_title">Lataa AndBible tietokoneellesi</string>
+  <string name="release_notice_computer_subtitle">Windows, Mac ja Linux</string>
+  <string name="release_notice_share_title">Jaa AndBible ystävälle</string>
+  <string name="release_notice_share_subtitle">Linkki tai QR-koodi · myös valikossa</string>
+  <string name="release_notice_sponsor">Tue kehitystä</string>
+  <string name="release_notice_website">Käy osoitteessa andbible.org</string>
+  <string name="release_notice_free_no_ads">AndBible on ilmainen eikä sisällä mainoksia</string>
+  <string name="release_notice_dont_show_again">Älä näytä uudelleen</string>
+  <string name="release_notice_platform_install">Avaa asennusohjeet</string>
+  <string name="recommend_intro">Haluaisin suositella sinulle AndBiblea.</string>
+  <string name="recommend_body">Se on ilmainen, mainokseton Raamatun tutkimussovellus puhelimille, tableteille ja tietokoneille.</string>
+  <string name="recommend_get_it">Lataa se täältä: %s</string>
+  <string name="recommend_share_link">Jaa linkki</string>
+  <string name="recommend_qr_caption">Skannaa ja lataa AndBible puhelimeesi, tablettiisi tai tietokoneellesi.</string>
+  <string name="desktop_activation_failed">AndBible on jo käynnissä, mutta sen ikkuna ei vastannut. Siirry käynnissä olevaan ohjelmaan ja yritä uudelleen. Saapuvien tiedostojen toimitusta ei vahvistettu.</string>
+  <!--dialog copy: B3a-->
+  <string name="ai_cannot_be_undone_detail">Tätä ei voi perua.</string>
+  <string name="ai_raw_log_delete_lead">Poistetaanko tämä loki?</string>
+  <string name="ai_provider_delete_lead">Poistetaanko palveluntarjoaja ”%1$s”?</string>
+  <string name="ai_provider_delete_detail">Sitä käyttävät kehotteet palaavat käyttämään oletuspalveluntarjoajaa.</string>
+  <string name="ai_model_delete_lead">Poistetaanko malli ”%1$s”?</string>
+  <string name="ai_prompt_delete_named_lead">Poistetaanko kehote ”%1$s”?</string>
+  <string name="ai_prompt_delete_lead">Poistetaanko tämä kehote?</string>
+  <string name="ai_reset_usage_detail">Token- ja kustannuskertymät nollataan. Tätä ei voi perua.</string>
+  <string name="ai_reset_usage_button">Nollaa</string>
+  <string name="ai_disclaimer_accept">Hyväksyn</string>
+  <string name="llm_continue_iterations_lead">Jatketaanko vielä %1$d iteraatiota?</string>
+  <string name="llm_continue_iterations_detail">Tekoälyagentti saavutti %1$d iteraation rajan keskeyttämättä työtään valmiiksi.</string>
+  <string name="llm_continue_button">Jatka</string>
+  <string name="permission_always_allow_lead">Sallitaanko ”%1$s” aina?</string>
+  <string name="permission_always_allow_button">Salli aina</string>
+  <string name="ai_bug_report_send_lead">Lähetetäänkö tekoälyn virheraportti?</string>
+  <string name="ai_bug_report_send_button">Lähetä</string>
+  <!--end dialog copy: B3a-->
+  <!--BEGIN generated by sitegen.app_toc, do not edit-->
+  <string name="user_guide_section_getting_started">Aloittaminen</string>
+  <string name="user_guide_section_reading_workspace">Lukeminen ja työtila</string>
+  <string name="user_guide_section_bookmarks_notes">Kirjanmerkit ja muistiinpanot</string>
+  <string name="user_guide_section_study_tools">Tutkimistyökalut</string>
+  <string name="user_guide_section_bible_documents">Raamattuteokset</string>
+  <string name="user_guide_section_sharing_backup_sync">Jakaminen, varmuuskopiointi ja synkronointi</string>
+  <string name="user_guide_section_desktop_platforms">Työpöytä ja alustat</string>
+  <string name="user_guide_section_customisation_advanced">Mukauttaminen ja lisäasetukset</string>
+  <string name="user_guide_section_help_reference">Ohjeet ja hakuteokset</string>
+  <string name="user_guide_page_getting_started">Asennus ja ensimmäinen käynnistys</string>
+  <string name="user_guide_page_navigation">Sovelluksessa liikkuminen</string>
+  <string name="user_guide_page_verse_action_dialog">Jaevalikko</string>
+  <string name="user_guide_page_windows">Ikkunat</string>
+  <string name="user_guide_page_workspaces">Työtilat</string>
+  <string name="user_guide_page_look_and_feel">Ulkoasu ja asetukset</string>
+  <string name="user_guide_page_speak">Puhe: kuuntele Raamattua</string>
+  <string name="user_guide_page_bookmarks">Kirjanmerkit</string>
+  <string name="user_guide_page_labels">Ryhmät ja korostukset</string>
+  <string name="user_guide_page_notes">Muistiinpanot</string>
+  <string name="user_guide_page_study_pads">Opintoalustat</string>
+  <string name="user_guide_page_search">Haku</string>
+  <string name="user_guide_page_reading_plans">Lukusuunnitelmat</string>
+  <string name="user_guide_page_reading_progress">Lukuedistyminen</string>
+  <string name="user_guide_page_memorize">Opettelu</string>
+  <string name="user_guide_page_ai">Tekoälyavustaja raamatuntutkimukseen</string>
+  <string name="user_guide_page_usage">Tutkimustyönkulut</string>
+  <string name="user_guide_page_documents">Dokumenttikirjasto</string>
+  <string name="user_guide_page_my_documents">Omat dokumentit ja EPUB-kirjat</string>
+  <string name="user_guide_page_custom_repositories">Omat dokumenttirepositoriot</string>
+  <string name="user_guide_page_share">Jakaminen</string>
+  <string name="user_guide_page_bible_links">Raamattulinkit</string>
+  <string name="user_guide_page_backup_restore">Varmuuskopiointi ja palautus</string>
+  <string name="user_guide_page_cloud_sync">Pilvisynkronointi</string>
+  <string name="user_guide_page_document_sync">Dokumenttien synkronointi</string>
+  <string name="user_guide_page_desktop">AndBible Windowsissa ja Linuxissa</string>
+  <string name="user_guide_page_platform_differences">Alustojen väliset erot</string>
+  <string name="user_guide_page_discrete_build">Huomaamaton versio</string>
+  <string name="user_guide_page_customisation">Mukauttaminen</string>
+  <string name="user_guide_page_customisation_custom_css">Mukautettu CSS</string>
+  <string name="user_guide_page_customisation_module_creation">Moduulin luominen</string>
+  <string name="user_guide_page_faq">Usein kysytyt kysymykset</string>
+  <string name="user_guide_page_support">Tuki</string>
+  <string name="user_guide_page_contribute">Osallistu</string>
+  <string name="tutorial_title_whats_new_6_0">Mitä uutta AndBible 6.0:ssa</string>
+  <string name="tutorial_title_01_getting_started">Aloittaminen: asennus ja ensimmäiset Raamatut</string>
+  <string name="tutorial_title_02_finding_your_way">Sovellukseen tutustuminen</string>
+  <string name="tutorial_title_03_verse_menu">Jakeen valikko</string>
+  <string name="tutorial_title_04_strongs_dictionaries_crossrefs">Strongin numerot, sanakirjat ja ristiviitteet</string>
+  <string name="tutorial_title_05_windows_1_open_and_arrange">Ikkunat, osa 1: avaaminen ja järjestäminen</string>
+  <string name="tutorial_title_06_windows_2_pin_sync_links">Ikkunat, osa 2: kiinnitys, synkronointi ja linkit</string>
+  <string name="tutorial_title_07_workspaces">Työtilat</string>
+  <string name="tutorial_title_08_bookmarks">Kirjanmerkit</string>
+  <string name="tutorial_title_09_labels_and_highlights">Ryhmät ja korostukset</string>
+  <string name="tutorial_title_10_notes">Muistiinpanot</string>
+  <string name="tutorial_title_11_study_pads">Opintoalustat</string>
+  <string name="tutorial_title_12_search_1_basics">Haku, osa 1: perusteet</string>
+  <string name="tutorial_title_13_search_2_advanced">Haku, osa 2: lausekkeet, jokerimerkit ja AND/OR</string>
+  <string name="tutorial_title_14_speak">Puhe: kuuntele Raamattua</string>
+  <string name="tutorial_title_15_reading_plans_and_progress">Lukusuunnitelmat ja lukuedistyminen</string>
+  <string name="tutorial_title_16_backup_and_restore">Varmuuskopiointi ja palautus</string>
+  <string name="tutorial_title_17_sync_1_google_drive">Synkronointi, osa 1: Google Drive</string>
+  <string name="tutorial_title_18_sync_2_more_backends_and_documents">Synkronointi, osa 2: Nextcloud, WebDAV ja dokumentit</string>
+  <string name="tutorial_title_19_appearance_1_night_mode_fonts_colours">Ulkoasu, osa 1: yötila, fontit ja värit</string>
+  <string name="tutorial_title_20_appearance_2_global_workspace_window">Ulkoasu, osa 2: yleiset, työtilan ja ikkunan asetukset</string>
+  <string name="tutorial_title_21_document_library">Teoskirjasto</string>
+  <string name="tutorial_title_22_load_files_and_custom_repositories">Tiedostot ja omat dokumenttirepositoriot</string>
+  <string name="tutorial_title_23_my_documents_and_epub">Omat dokumentit ja EPUB-kirjat</string>
+  <string name="tutorial_title_24_sharing_and_bible_links">Jakeiden ja opintoalustojen jakaminen sekä raamattulinkit</string>
+  <string name="tutorial_title_25_memorize">Opettelu: opi jakeita ulkoa</string>
+  <string name="tutorial_title_26_desktop">AndBible työpöydällä</string>
+  <string name="tutorial_title_27_study_workflows_1_topical_and_sermon">Tutkimustavat, osa 1: temaattinen tutkimus ja saarnamuistiinpanot</string>
+  <string name="tutorial_title_28_study_workflows_2_word_study_and_devotions">Tutkimustavat, osa 2: sanatutkimus ja hartaushetket</string>
+  <string name="tutorial_title_29_ai_1_getting_started">Tekoälyavustaja, osa 1: aloittaminen</string>
+  <string name="tutorial_title_30_ai_2_prompts">Tekoälyavustaja, osa 2: kehotteiden suorittaminen</string>
+  <string name="tutorial_title_31_ai_3_tools_data_permissions">Tekoälyavustaja, osa 3: työkalut, tietosi ja käyttöoikeudet</string>
+  <string name="tutorial_title_32_ai_4_custom_prompts_costs_sync">Tekoälyavustaja, osa 4: omat kehotteet, kustannukset ja synkronointi</string>
+  <!--END generated by sitegen.app_toc, do not edit-->
+  <!--dialog copy: B2a-->
+  <string name="dialog_discard_changes_lead">Hylätäänkö muutokset?</string>
+  <string name="dialog_keep_editing">Jatka muokkausta</string>
+  <string name="dialog_label_delete_lead">Poistetaanko ryhmä ”%1$s”?</string>
+  <string name="dialog_label_delete_detail">Sen opintoalustan muistiinpanot poistetaan myös. Tätä ei voi perua.</string>
+    <plurals name="dialog_label_delete_orphans_detail">
+        <item quantity="one">%1$d kirjanmerkillä ei ole muuta ryhmää.</item>
+        <item quantity="other">%1$d kirjanmerkillä ei ole muuta ryhmää.</item>
+    </plurals>
+    <plurals name="dialog_label_delete_both">
+        <item quantity="one">Poista ryhmä ja %1$d kirjanmerkki</item>
+        <item quantity="other">Poista ryhmä ja %1$d kirjanmerkkiä</item>
+    </plurals>
+  <string name="dialog_label_delete_both_consequence">Kirjanmerkit ja niiden muistiinpanot poistetaan.</string>
+  <string name="dialog_label_delete_only_consequence">Kirjanmerkit säilyvät ilman ryhmää.</string>
+    <plurals name="dialog_bookmarks_remove_lead">
+        <item quantity="one">Poistetaanko tämä kirjanmerkki?</item>
+        <item quantity="other">Poistetaanko %1$d kirjanmerkkiä?</item>
+    </plurals>
+    <plurals name="dialog_bookmarks_remove_detail">
+        <item quantity="one">Sen muistiinpano poistetaan myös.</item>
+        <item quantity="other">Niiden muistiinpanot poistetaan myös.</item>
+    </plurals>
+  <string name="dialog_labels_reset_workspace_lead">Poistetaanko kaikki automaattisesti annettavat ryhmät tästä työtilasta?</string>
+  <string name="dialog_labels_reset_hidden_lead">Näytetäänkö kaikki piilotetut ryhmät uudelleen?</string>
+  <string name="dialog_labels_reset_shown_detail">Luettelosta piilottamasi ryhmät näytetään jälleen.</string>
+  <!--end dialog copy: B2a-->
+  <!--dialog copy: B3c-->
+  <string name="install_document_question">Asennetaanko ”%s”?</string>
+  <string name="install_action">Asenna</string>
+  <string name="install_from_file_question">Asennetaanko dokumentit tiedostosta?</string>
+  <string name="overwrite_files_detail">Nämä tiedostot ovat jo olemassa:%s</string>
+  <string name="import_studypads_question">Tuodaanko nämä opintoalustat?</string>
+  <string name="import_action">Tuo</string>
+  <string name="restore_backup_question">Palautetaanko tämän varmuuskopion dokumentit?</string>
+  <string name="restore_backup_detail">Tämä tiedosto on AndBiblen dokumenttien varmuuskopio.</string>
+  <string name="update_document_question">Päivitetäänkö tämä dokumentti?</string>
+  <string name="update_action">Päivitä</string>
+  <string name="download_documents_question">Ladataanko dokumentit?</string>
+  <string name="download_persecution_warning">Jos asut maassa, jossa kristittyjä vainotaan, kristillisen aineiston lataamisessa internetin kautta kannattaa olla varovainen. Voit sen sijaan hankkia dokumenttien zip-tiedostot turvallisemmin ja asentaa ne kohdasta ”%1$s”. Kaikki lataukset dokumenttipalvelimilta salataan (HTTPS).</string>
+  <string name="download_action">Lataa</string>
+  <string name="download_dont_ask_again">Lataa, älä kysy uudelleen</string>
+  <string name="download_dont_ask_again_consequence">Lataukset alkavat jatkossa ilman tätä kysymystä.</string>
+  <string name="passphrase_did_not_work">Salalause ei toiminut.</string>
+  <string name="try_again">Yritä uudelleen</string>
+  <string name="interrupted_downloads_lead">Ladataanko nämä dokumentit uudelleen?</string>
+  <string name="interrupted_downloads_detail">Niiden lataus keskeytyi, joten niitä ei asennettu.</string>
+  <string name="external_link_open_question">Avataanko tämä linkki selaimessa?</string>
+  <string name="open_action">Avaa</string>
+  <string name="notification_permission_question">Sallitaanko ilmoitukset?</string>
+  <string name="notification_permission_detail">Ilmoitukset näyttävät latauksen, käsittelyn ja puheen tilan.</string>
+  <string name="allow_action">Salli</string>
+  <string name="rate_question">Arvostellaanko sovellus?</string>
+  <string name="bug_report_email_question">Lähetetäänkö virheraportti sähköpostilla?</string>
+  <string name="continue_action">Jatka</string>
+  <string name="delete_search_index_question">Poistetaanko ”%s”-hakemisto?</string>
+  <string name="remove_custom_repository_question">Poistetaanko oma tietovarasto ”%s”?</string>
+  <string name="download_document_question">Ladataanko ”%s”?</string>
+  <string name="choose_file_action">Valitse tiedosto</string>
+  <string name="old_webview_question">Käytetäänkö sovellusta vanhalla WebView-komponentilla?</string>
+  <string name="incomplete_translation_question">Jatketaanko osittaisella käännöksellä?</string>
+  <string name="rate_action">Arvostele</string>
+  <!--end dialog copy: B3c-->
+  <!--dialog copy: B2b-->
+  <string name="my_document_delete_lead">Poistetaanko dokumentti ”%s”?</string>
+  <string name="my_document_page_delete_lead">Poistetaanko sivu ”%s”?</string>
+  <string name="my_document_cannot_delete_ai_lead">Tekoälydokumentteja ei voi poistaa, kun niissä on sivuja.</string>
+  <string name="my_document_cannot_delete_ai_detail">Poista ensin sivut.</string>
+  <string name="reading_progress_new_cycle_lead">Aloitetaanko uusi lukukierros?</string>
+  <string name="reading_progress_new_cycle_detail">Edistymistäsi seurataan alusta. Edellisen kierroksen tiedot säilyvät.</string>
+  <string name="reading_progress_new_cycle_start">Aloita</string>
+  <string name="reset_plan_lead">Nollataanko tämä suunnitelma?</string>
+  <string name="reset_plan_detail">Tämän suunnitelman aloituspäivä ja edistyminen tyhjennetään.</string>
+  <string name="set_current_day_lead">Asetetaanko %1$s nykyiseksi päiväksi?</string>
+  <string name="set_current_day_detail">Kaikki aiemmat päivät merkitään luetuiksi.</string>
+  <string name="plan_duplicate_user_plan_lead">Lukusuunnitelmatiedostolla on sama nimi kuin sisäänrakennetulla suunnitelmalla.</string>
+  <string name="plan_duplicate_user_plan_detail">Suunnitelmatiedostoa ei voi näyttää luettelossa. Nimeä tiedosto uudelleen jsword/readingplan-kansiossa ja säilytä sen .properties-pääte.</string>
+  <string name="background_image_delete_lead">Poistetaanko tämä taustakuva?</string>
+  <string name="background_image_delete_detail">Työtilat, jotka vielä käyttävät sitä, palaavat ilman kuvaa.</string>
+  <string name="reset_values_lead">Nollataanko kaikki nämä arvot?</string>
+  <string name="revert_setting_lead">Palautetaanko tämä asetus peritylle arvolle?</string>
+  <string name="revert_setting_confirm">Palauta</string>
+  <string name="reset_settings_screen_lead">Nollataanko tämän näytön asetukset?</string>
+  <string name="reset_settings_screen_detail">Ne palaavat oletusarvoihinsa.</string>
+  <string name="memorize_unmark_lead">Poistetaanko ”%s” muistettujen merkintä?</string>
+  <string name="memorize_remove_target_lead">Poistetaanko ulkoa opettelun tavoite ”%s”?</string>
+  <string name="dialog_apply">Ota käyttöön</string>
+  <string name="dialog_dont_apply">Älä ota käyttöön</string>
+  <!--/dialog copy: B2b-->
+  <!--dialog copy: B3b-->
+  <string name="cloud_replace_confirm">Korvaa</string>
+  <string name="cloud_join_plan_title">Pilvessä on jo tietoja</string>
+  <string name="cloud_join_plan_lead">Valitse, mitä tehdään kullekin luokalle.</string>
+  <string name="cloud_join_merge">Yhdistä</string>
+  <string name="cloud_join_merge_detail">Yhdistä tämä laite ja pilvi</string>
+  <string name="cloud_join_fetch">Kopioi pilvestä</string>
+  <string name="cloud_join_fetch_detail">Korvaa tämän laitteen tiedot</string>
+  <string name="cloud_join_create">Kopioi pilveen</string>
+  <string name="cloud_join_create_detail">Korvaa pilven tiedot</string>
+  <string name="cloud_join_disable">Älä synkronoi</string>
+  <string name="cloud_join_disable_detail">Jätä tämä luokka pois käytöstä</string>
+  <string name="cloud_join_upload_note">%s: pilvessä ei ole vielä tietoja, ne ladataan tältä laitteelta.</string>
+  <string name="cloud_join_confirm_title">Aloitetaanko synkronointi?</string>
+  <string name="cloud_join_confirm_lead">Näin tulee tapahtumaan:</string>
+  <string name="cloud_join_outcome_merge">%s: yhdistetään pilven kanssa. Mitään ei menetetä.</string>
+  <string name="cloud_join_outcome_fetch">%s: tämän laitteen tiedot korvataan pilven tiedoilla.</string>
+  <string name="cloud_join_outcome_create">%s: pilven tiedot korvataan tämän laitteen tiedoilla.</string>
+  <string name="cloud_join_outcome_disable">%s: pysyy pois käytöstä.</string>
+  <string name="cloud_join_outcome_upload">%s: ladataan tältä laitteelta.</string>
+  <string name="cloud_join_warning">Korvattuja tietoja ei voi palauttaa. Tee ensin varmuuskopio, jos olet epävarma.</string>
+  <string name="cloud_join_next">Seuraava</string>
+  <string name="cloud_join_back">Takaisin</string>
+  <string name="cloud_join_start">Aloita synkronointi</string>
+  <string name="cloud_join_replace">Korvaa ja synkronoi</string>
+  <string name="sign_in_failed_lead">Kirjautuminen synkronointipalveluun epäonnistui.</string>
+  <string name="sync_too_old_lead">Tämä sovellus on liian vanha synkronoimaan tiedot (%s).</string>
+  <string name="sync_patch_gap">Kohteen %s synkronointi on keskeytetty: toisen laitteen muutoksia puuttuu palvelimelta. Kaikkien laitteidesi saapuvat muutokset odottavat, kunnes puuttuvat muutokset saapuvat tai ohitat ne; tämän laitteen muutokset lähetetään edelleen. Ohita ne avaamalla synkronoinnin asetukset.</string>
+  <string name="sync_upload_refused_report">Kohteen %s muutoksia ei voitu lähettää useassa peräkkäisessä synkronoinnissa: palvelin hylkää uuden tiedoston. Muiden laitteidesi muutokset saapuvat edelleen. Ilmoita tästä ongelmasta kehittäjille.</string>
+  <string name="sync_join_waits">Kohteen %s synkronointi odottaa: sen tiedot pilvessä puuttuvat tai ovat vielä keskeneräiset (toinen laite voi yhä kopioida tietojaan pilveen). Tämän laitteen tietoihin ei ole tehty muutoksia. Voit päättää jatkotoimista synkronointiasetuksissa.</string>
+  <string name="sync_merge_patch_gap">Kohdetta %s ei voitu yhdistää: toisen laitteen muutoksia puuttuu palvelimelta. Tämän laitteen tiedot ovat ennallaan ja sen synkronointi on pois päältä. Kytke sen synkronointi uudelleen päälle yhdistääksesi ilman puuttuvia muutoksia tai kopioi sen sijaan pilven tiedot, mikä korvaa tämän laitteen omat tiedot.</string>
+  <string name="sync_merge_skip_gap_lead">Ohitetaanko puuttuvat muutokset ja yhdistetäänkö %s?</string>
+  <string name="sync_merge_skip_gap_detail">Toisen laitteen muutoksia puuttuu palvelimelta. Ohitetut muutokset eivät koskaan saavu tälle laitteelle, ja niistä riippuvat myöhemmät muutokset voivat pudota pois. Jos peruutat, tämän laitteen tiedot pysyvät ennallaan ja sen synkronointi on pois päältä; voit silti kopioida sen sijaan pilven tiedot, mikä korvaa tämän laitteen omat tiedot.</string>
+  <string name="sync_merge_skip_gap">Ohita ja yhdistä</string>
+  <string name="sync_fetch_skip_gap_lead">Muutoksia puuttuu kohteesta %s. Ohitetaanko ne?</string>
+  <string name="sync_fetch_skip_gap_detail">Pilven tiedot kopioitiin, mutta toisen laitteen muutoksia puuttuu palvelimelta, joten kaikkien laitteidesi uudemmat muutokset odottavat, kunnes puuttuvat muutokset saapuvat. Ohitetut muutokset eivät koskaan saavu tälle laitteelle, ja niistä riippuvat myöhemmät muutokset voivat pudota pois. Voit myös odottaa ja ohittaa ne myöhemmin synkronoinnin asetuksissa.</string>
+  <string name="sync_skip_gap_not_now">Ei nyt</string>
+  <string name="sync_patch_gap_row_title">Puuttuvat muutokset: %s</string>
+  <string name="sync_patch_gap_row_summary">Toisen laitteen muutoksia puuttuu palvelimelta, joten kaikkien laitteidesi saapuvat muutokset odottavat. Napauta ohittaaksesi puuttuvat muutokset tällä laitteella.</string>
+  <string name="sync_skip_gap_lead">Ohitetaanko puuttuvat muutokset kohteessa “%s”?</string>
+  <string name="sync_skip_gap_detail">Kyseisen laitteen puuttuvat muutokset eivät koskaan saavu tälle laitteelle, ja niistä riippuvat myöhemmät muutokset voivat pudota pois. Tämä koskee vain tätä laitetta: jokaisen muun laitteesi on päätettävä itse.</string>
+  <string name="sync_skip_gap_confirm">Ohita</string>
+  <string name="sync_skip_gap_changed">Kohteessa “%s” ei ohitettu mitään: puuttuvat muutokset eivät ole enää samat kuin näytettiin, tai niitä ei voitu luetella kaikkia. Jos muutoksia puuttuu yhä, napauta niitä uudelleen.</string>
+  <string name="sync_too_old_detail">Pilvitiedot käyttävät uudempaa versiota kuin tämä sovellus tukee. Niiden synkronointi on toistaiseksi pois päältä; päivitä sovellus ottaaksesi sen uudelleen käyttöön.</string>
+  <string name="backup_replace_lead">Korvataanko tiedot (%s) varmuuskopiolla?</string>
+  <string name="backup_replace_detail">Se, mitä tällä laitteella nyt on, korvataan eikä sitä voi palauttaa.</string>
+  <string name="reset_database_lead">Nollataanko ”%1$s” alkutilaan?</string>
+  <string name="reset_database_detail">Kaikki sen tiedot poistetaan pysyvästi. Tätä ei voi perua.</string>
+  <string name="reset_database_button">Nollaa</string>
+  <string name="restore_all_lead">Korvataanko muistiinpanosi, kirjanmerkkisi, opintoalustasi, lukusuunnitelmasi ja työtilasi?</string>
+  <string name="restore_or_import_lead">Palautetaanko vai tuodaanko tiedot (%s)?</string>
+  <string name="restore_consequence">Korvaa tämän laitteen tiedot varmuuskopiolla.</string>
+  <string name="import_consequence">Lisää varmuuskopion kohteet tämän laitteen tietoihin.</string>
+  <string name="sync_start_syncing">Aloita synkronointi</string>
+  <string name="sync_reset_lead">Kirjaudutaanko ulos ja nollataanko synkronointi?</string>
+  <string name="sync_reset_detail">Synkronointi täytyy määrittää uudelleen.</string>
+  <string name="webdav_forget_certificate_lead">Unohdetaanko luotettu palvelinvarmenne?</string>
+  <string name="webdav_forget_certificate_detail">Varmenne pyydetään vahvistamaan uudelleen seuraavan yhteyden yhteydessä.</string>
+  <string name="webdav_forget_certificate_confirm">Unohda</string>
+  <string name="cloud_doc_remove_all_lead">Poistetaanko ”%1$s” pilvestä ja kaikilta laitteiltasi?</string>
+  <string name="cloud_doc_remove_cloud_lead">Poistetaanko ”%1$s” pilvestä?</string>
+  <string name="cloud_doc_purge_lead">Poistetaanko ”%1$s” pysyvästi pilven historiasta?</string>
+  <string name="cloud_doc_remove_all_detail">Tämä poistaa myös kopiot tältä laitteelta ja jokaiselta muulta laitteelta, jolla dokumenttien synkronointi on käytössä.</string>
+  <string name="cloud_doc_remove_cloud_detail">Tämän laitteen kopiot säilyvät. Laitteet, joilla dokumenttien synkronointi on käytössä, poistavat ne myös.</string>
+  <string name="cloud_doc_purge_detail">Laite, jolla on vielä kopio, voi ladata sen uudelleen seuraavassa synkronoinnissaan.</string>
+  <string name="cloud_doc_block_confirm_button">Älä synkronoi</string>
+    <plurals name="cloud_doc_bulk_remove_all_lead">
+        <item quantity="one">Poistetaanko %1$d dokumentti pilvestä ja kaikilta laitteiltasi?</item>
+        <item quantity="other">Poistetaanko %1$d dokumenttia pilvestä ja kaikilta laitteiltasi?</item>
+    </plurals>
+    <plurals name="cloud_doc_bulk_remove_cloud_lead">
+        <item quantity="one">Poistetaanko %1$d dokumentti pilvestä?</item>
+        <item quantity="other">Poistetaanko %1$d dokumenttia pilvestä?</item>
+    </plurals>
+    <plurals name="cloud_doc_bulk_purge_lead">
+        <item quantity="one">Poistetaanko %1$d dokumentti pysyvästi pilven historiasta?</item>
+        <item quantity="other">Poistetaanko %1$d dokumenttia pysyvästi pilven historiasta?</item>
+    </plurals>
+    <plurals name="cloud_doc_bulk_block_lead">
+        <item quantity="one">Lopetetaanko %1$d dokumentin synkronointi pilveen?</item>
+        <item quantity="other">Lopetetaanko %1$d dokumentin synkronointi pilveen?</item>
+    </plurals>
+  <string name="new_sync_targets_lead">Yhä useampi tietosi voi nyt synkronoitua</string>
+  <string name="new_sync_targets_detail">Myös Omat dokumentit, tekoälyasetukset ja lukuedistyminen voivat synkronoitua. Ota ne käyttöön Laitteiden synkronointi -asetuksissa.</string>
+  <!--end dialog copy: B3b-->
+  <!--welcome screen and link errors-->
+  <string name="welcome_tab_easy">Helppo</string>
+  <string name="welcome_tab_advanced">Edistynyt</string>
+  <string name="welcome_quick_start_title">Pika-aloitus</string>
+  <string name="welcome_quick_start_message">Lataa suositellut Raamatut, sanakirjat ja rinnakkaisviitteet alkuun pääsemiseksi.</string>
+  <string name="welcome_quick_start_button">Lataa ja aloita</string>
+  <string name="welcome_redownload_hint">Aiemmat teokset löytyivät</string>
+  <string name="welcome_redownload_hint_action">Lataa uudelleen</string>
+  <string name="error_opening_link">Linkkiä ei voi avata. Mikään sovellus ei osaa käsitellä osoitetta: %s</string>
 </resources>

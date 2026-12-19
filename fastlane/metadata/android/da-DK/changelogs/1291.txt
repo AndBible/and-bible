@@ -1,0 +1,8 @@
+AndBible 6.0: én bibelstudieapp til telefon, tablet og computer.
+
+• En fornyet brugerflade, fælles for alle platforme
+• Synkronisér bogmærker, noter, studieblokke og læseplaner mellem enheder
+• Søg fra titellinjen; resultaterne åbner oven på teksten
+• Widgets på startskærmen: dagligt vers og Oplæs
+• Søgbare indstillinger og aktivitetsliste
+• Nye videoguider og brugervejledning

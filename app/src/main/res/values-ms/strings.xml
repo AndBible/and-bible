@@ -1,5 +1,37 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <resources>
+  <string name="desktop_webview2_startup_error">AndBible tidak dapat memulakan WebView2, yang diperlukan untuk memaparkan teks Alkitab. Pasang atau baiki Microsoft Edge WebView2 Evergreen Runtime dari:\n%1$s\n\nButiran terdapat dalam fail log:\n%2$s</string>
+  <string name="desktop_webview2_graphics_error">AndBible memerlukan grafik Direct3D untuk memaparkan teks Alkitab dengan WebView2. Pemapar grafik semasa ialah %1$s. Semak pemacu grafik dan sokongan Direct3D anda.\n\nButiran terdapat dalam fail log:\n%2$s</string>
+  <string name="desktop_webview2_no_direct3d_adapter">AndBible memerlukan grafik Direct3D 12 untuk memaparkan teks Alkitab dengan WebView2, tetapi tiada penyesuai grafik komputer ini yang boleh digunakan untuknya: %1$s. Pemacu grafik yang lebih baharu mungkin membantu.\n\nButiran terdapat dalam fail log:\n%2$s</string>
+  <string name="desktop_ui_scale_title">Skala UI</string>
+  <string name="desktop_ui_scale_percent">%d%%</string>
+  <string name="desktop_ui_scale_current_value">Nilai semasa: %s</string>
+  <string name="desktop_ui_scale_effective">%1$d%% (sesi ini: %2$d%%)</string>
+  <string name="desktop_ui_scale_overridden">%d%% (diatasi untuk sesi ini)</string>
+  <string name="desktop_ui_scale_overridden_effective">%1$d%% (diatasi untuk sesi ini: %2$d%%)</string>
+  <string name="desktop_ui_scale_summary">Laraskan skala antara muka automatik. Mulakan semula diperlukan. Saiz teks Alkitab ditetapkan secara berasingan.</string>
+  <string name="desktop_update_setting_title">Semak kemas kini</string>
+  <string name="desktop_update_interval_daily">Setiap hari</string>
+  <string name="desktop_update_interval_weekly">Setiap minggu</string>
+  <string name="desktop_update_interval_monthly">Setiap bulan</string>
+  <string name="desktop_update_interval_never">Tidak pernah</string>
+  <string name="desktop_update_setting_summary">Dari github.com</string>
+  <string name="desktop_beta_update_setting_title">Tawarkan kemas kini beta awam</string>
+  <string name="desktop_beta_update_setting_summary">Tawarkan juga versi beta awam. Apabila dimatikan, pemasangan beta hanya menerima keluaran pengeluaran.</string>
+  <string name="desktop_update_consent_title">Semak kemas kini?</string>
+  <string name="desktop_update_consent_message">AndBible boleh menyemak github.com sekali seminggu untuk versi yang lebih baharu. GitHub dapat melihat alamat IP anda; tiada apa-apa lagi dihantar. Anda boleh menukarnya kemudian dalam Tetapan.</string>
+  <string name="desktop_update_consent_yes">Semak kemas kini</string>
+  <string name="desktop_update_consent_no">Jangan semak</string>
+  <string name="desktop_update_available_title">Versi baharu tersedia</string>
+  <string name="desktop_update_available_message">AndBible %1$s tersedia. Anda menggunakan %2$s.</string>
+  <string name="desktop_update_download">Muat turun</string>
+  <string name="desktop_update_whats_new">Apa yang baharu</string>
+  <string name="desktop_update_snooze_day">Ingatkan saya esok</string>
+  <string name="desktop_update_snooze_week">Ingatkan saya dalam seminggu</string>
+  <string name="desktop_update_snooze_month">Ingatkan saya dalam sebulan</string>
+  <string name="desktop_update_skip">Langkau versi ini</string>
+  <string name="desktop_update_dont_notify">Jangan beritahu saya tentang kemas kini</string>
+  <string name="desktop_update_reenable">Anda boleh menghidupkan semula semakan kemas kini dalam Tetapan → Semak kemas kini.</string>
   <string name="app_name_andbible">AndBible</string>
   <string name="app_name_short">Kajian Alkitab</string>
   <string name="app_name_medium">Kajian Alkitab (AndBible)</string>
@@ -32,6 +64,17 @@
   <string name="other">Lain-lain</string>
   <string name="contact">Hubungi</string>
   <string name="help_and_tips">Bantuan &amp; petua</string>
+  <string name="help_tab_tips">Petua</string>
+  <string name="help_tab_user_guide">Panduan pengguna</string>
+  <string name="help_user_guide_intro">Panduan pengguna penuh terdapat di andbible.org. Halaman dibuka dalam pelayar anda.</string>
+  <string name="help_user_guide_home">Laman utama panduan pengguna</string>
+  <string name="help_read_in_user_guide">Baca dalam panduan pengguna</string>
+  <string name="help_in_user_guide">Bantuan dalam panduan pengguna</string>
+  <string name="help_matching_section">Bahagian yang sepadan</string>
+  <string name="help_read_page">Baca dalam panduan pengguna: %1$s</string>
+  <string name="help_tutorial_videos">Video tutorial</string>
+  <string name="help_watch_in_order">Tonton video tutorial mengikut urutan</string>
+  <string name="help_play_video">Main video: %1$s</string>
   <string name="administration">Pentadbiran</string>
   <string name="rate_application">Nilaikan &amp; Ulas</string>
   <string name="chooce_document">Pilih Dokumen</string>
@@ -49,15 +92,20 @@
   <string name="indexing_wait_msg">Apabila pengindeksan selesai, anda akan dibawa ke skrin carian.</string>
   <string name="index_create">Buat</string>
   <string name="rebuild_index">Bina semula indeks</string>
-  <string name="search_in">Cari dalam %s</string>
   <string name="do_in_background">Teruskan di latar belakang</string>
   <string name="rebuild_index_button">Bina semula</string>
   <string name="creating_index_for">Membuat indeks untuk %s…</string>
+  <!--Progress texts of JSword jobs (installing and downloading documents)-->
+  <string name="installing_book">Memasang buku: %s</string>
+  <string name="downloading_job">Memuat turun: %s</string>
+  <string name="downloading_files">Memuat turun fail</string>
+  <string name="install_initializing">Memulakan</string>
+  <string name="install_copying_config">Menyalin fail konfigurasi</string>
+  <string name="progress_done">Selesai</string>
   <!--X results in module Y-->
   <string name="search_with_results2">%1$s keputusan dalam %2$s</string>
   <!--Tasks-->
   <string name="progress_status">Kemajuan</string>
-  <string name="task_kill_warning">Tugasan yang berjalan lama ini mungkin tamat jika anda beralih ke aplikasi lain sebelum ia selesai.</string>
   <string name="no_tasks_running">Tiada tugasan yang sedang dilaksanakan.</string>
   <!--Search-->
   <string name="search_words_group_prompt">Cari ayat</string>
@@ -68,6 +116,8 @@
   <string name="search_result_count">%d padanan ditemui</string>
   <string name="search_showing_first">Terlalu banyak padanan. Menunjukkan %d pertama</string>
   <string name="search_bible_section_group_prompt">Cari Di</string>
+  <string name="search_type_prompt">Jenis carian</string>
+  <string name="search_show_results">Tunjukkan hasil carian</string>
   <string name="search_all_bible">Seluruh Alkitab</string>
   <string name="search_new_testament">Perjanjian Baharu</string>
   <string name="search_old_testament">Perjanjian Lama</string>
@@ -80,8 +130,43 @@
   <string name="search_what">Cari \"%s\"</string>
   <!--Multi-translation search-->
   <string name="search_translations">Terjemahan</string>
+  <string name="recent_searches">Carian terkini</string>
+  <!--F6: the reading toolbar's search mode. NB search_options, not search_settings: the latter
+         already exists (line ~819) as the Settings screen's "search within settings" hint, a
+         different meaning that happens to share the English wording.-->
+  <string name="search_close">Tutup carian</string>
+  <string name="search_options">Tetapan carian</string>
+  <string name="search_submit">Cari</string>
+  <string name="search_clear">Kosongkan teks carian</string>
+  <string name="search_engine_changed_reindex">Enjin carian telah dikemas kini. Indeks carian perlu dibuat semula; ini mungkin mengambil sedikit masa.</string>
+  <string name="search_unsupported_syntax">Carian ini menggunakan sintaks yang tidak disokong: %s</string>
+  <string name="search_regex">Ungkapan nalar (eksperimen)</string>
+  <string name="search_regex_summary">Regex</string>
+  <string name="search_results_truncated">Carian mengambil masa terlalu lama dan dihentikan. Hasil tidak lengkap; cuba ungkapan yang lebih ringkas.</string>
+  <string name="search_invalid_regex">Ungkapan nalar tidak sah: %1$s</string>
+  <string name="search_regex_too_many_wildcards">Ungkapan nalar ini mempunyai terlalu banyak kad liar terbuka (seperti .* atau \\w+). Gunakan lebih sedikit, atau hadkan, contohnya .{0,40}.</string>
+  <string name="search_regex_nested_repetition">Ungkapan nalar ini mengulang satu kumpulan yang sendirinya mengandungi ulangan, seperti (a+)+. Itu boleh mengambil masa yang hampir tidak berkesudahan untuk dipadankan. Tulis semula tanpa ulangan bersarang.</string>
+  <string name="search_regex_busy">Carian ungkapan nalar sebelumnya masih berjalan di latar belakang. Cuba lagi sebentar lagi; jika masih tidak selesai, mulakan semula apl.</string>
+  <!--F6: shown while indexing runs inside the reading view's search sheet. Distinct from
+         indexing_wait_msg, which says the user will be taken to the search screen — true of the
+         classic Activity chain, false here, where the search runs in place.-->
+  <string name="search_indexing_then_search">Apabila pengindeksan selesai, carian akan dijalankan secara automatik.</string>
+  <!--F6 Task 10: shown as a snackbar when the reading view's search finds the active document
+         unsearchable at all — a dictionary or SWORD general book. Replaces two prior silent
+         no-ops (a zero-result search, and an unindexed EPUB that did nothing).-->
+  <string name="search_not_available_for_document">%1$s tidak boleh dicari</string>
+  <!--Same message when the document has no name to show — reachable when the reading view has no
+         current document at all (e.g. an error page), which is itself one of the unsearchable cases.-->
+  <string name="search_not_available">Dokumen ini tidak boleh dicari</string>
+  <string name="search_indexing_notification_title">Membuat indeks carian</string>
   <string name="choose_translations">Pilih terjemahan…</string>
-  <string name="multi_search_results">%1$d ayat dalam %2$d terjemahan</string>
+  <string name="multi_search_count_summary">%1$s dalam %2$s</string>
+  <plurals name="multi_search_verse_count">
+    <item quantity="other">%1$d ayat</item>
+  </plurals>
+  <plurals name="multi_search_translation_count">
+    <item quantity="other">%1$d terjemahan</item>
+  </plurals>
   <string name="search_index_not_created">tiada indeks</string>
   <!--Preferences-->
   <string name="prefs_show_verseno_title">Nombor bab &amp; ayat</string>
@@ -89,15 +174,25 @@
   <string name="prefs_e_ink_mode_title">Mod hitam &amp; putih</string>
   <string name="prefs_eink_mode_summary">Gunakan aplikasi dalam mod monokrom (tanpa warna), menjadikannya lebih sesuai untuk peranti E-ink.</string>
   <string name="prefs_display_color_mode_title">Mod warna</string>
-  <string name="prefs_display_color_mode_summary">Pilih bagaimana warna dipaparkan. E-ink warna mengekalkan asas hitam &amp; putih tetapi menunjukkan warna penanda buku, penunjuk tetingkap aktif dan garis bantuan dalam warna — untuk skrin e-ink warna.</string>
+  <string name="prefs_display_color_mode_summary">Pilih cara warna dipaparkan. Monokrom hanya menggunakan hitam dan putih, untuk skrin e-ink; penanda buku yang diserlahkan dipaparkan dengan tebal. Warna e-ink kelihatan seperti Monokrom tetapi mengekalkan warna serlahan dan garis bawah penanda buku — untuk skrin e-ink berwarna.</string>
+  <string name="prefs_use_system_colors_title">Guna warna sistem (Material You)</string>
+  <string name="prefs_use_system_colors_summary">Ikut warna kertas dinding anda. Warna ruang kerja dan mod warna e-ink masih diutamakan.</string>
+  <string name="prefs_exact_workspace_color_title">Gunakan warna ruang kerja yang tepat</string>
+  <string name="prefs_exact_workspace_color_summary">Bar alat bacaan dan butang tetingkap aktif menunjukkan warna ruang kerja anda tepat seperti yang dipilih, bukannya warna yang lebih lembut yang diterbitkan daripadanya.</string>
   <string name="prefs_display_color_mode_normal">Biasa</string>
   <string name="prefs_display_color_mode_bw">Hitam &amp; putih</string>
+  <string name="prefs_display_color_mode_monochrome">Monokrom</string>
   <string name="prefs_display_color_mode_color_eink">E-ink warna</string>
   <string name="prefs_eink_settings_cat">Tetapan E-ink</string>
   <string name="prefs_eink_display_title">Ciri E-ink</string>
   <string name="prefs_eink_display_summary">Aktifkan ciri khusus e-ink (butang tatal halaman, garisan pembantu tatal)</string>
   <string name="prefs_disable_animations_title">Nyahdayakan animasi</string>
   <string name="prefs_disable_animations_summary">Nyahdayakan pelbagai animasi seperti tatal lancar.</string>
+  <string name="prefs_show_activity_in_menu_title">Papar aktiviti latar belakang dalam menu</string>
+  <string name="prefs_show_activity_in_menu_summary">Kemajuan muat turun, penyegerakan dan pengindeksan, serta kegagalan, dalam menu ⋮</string>
+  <string name="prefs_system_notifications_title">Pemberitahuan sistem</string>
+  <string name="prefs_system_notifications_denied">Dimatikan dalam Tetapan iOS</string>
+  <string name="prefs_system_notifications_summary">Beritahu tentang kerja latar belakang yang gagal, muat turun panjang yang selesai semasa AndBible berada di latar belakang, dan kemajuannya</string>
   <string name="prefs_disable_click_to_edit_title">Nyahdayakan klik-untuk-edit Pad Kajian</string>
   <string name="prefs_disable_click_to_edit_summary">Memerlukan penggunaan butang edit untuk mengedit nota dalam Pad Kajian.</string>
   <string name="prefs_notes_content_type_title">Format untuk nota penanda buku baharu</string>
@@ -138,6 +233,13 @@
   <string name="prefs_auto_track_reading_summary">Tandakan bab sebagai dibaca secara automatik apabila anda menatal melaluinya</string>
   <string name="reading_progress_read_count_scale">Bilangan\nBacaan</string>
   <string name="reading_progress_percent_read_scale">Peratus\nDibaca</string>
+  <string name="monochrome_activity_count">Bilangan aktiviti: %d</string>
+  <string name="monochrome_cell_count">%d x</string>
+  <string name="monochrome_cell_level">%d/4</string>
+  <string name="monochrome_percent">%s%%</string>
+  <string name="monochrome_count">Bilangan: %d</string>
+  <string name="monochrome_level">Tahap: %d/4</string>
+  <string name="monochrome_buckets">Kelabu: tiada; bergaris: separa; berisi: penuh atau tahap tertinggi. Pilih item untuk nilai tepat.</string>
   <string name="reading_progress_percent_label">%d%%</string>
   <string name="reading_progress_history_title">Sejarah Bacaan</string>
   <string name="reading_progress_history_for">Kemajuan bacaan untuk %1$s</string>
@@ -155,10 +257,19 @@
   <string name="prefs_night_mode_automatic">Automatik</string>
   <string name="prefs_night_mode_system">Sistem</string>
   <string name="options_menu_night_mode">Mod malam</string>
+  <string name="options_menu_sync_now">Segerak sekarang</string>
+  <string name="exit_sync_title">Menyegerakkan perubahan…</string>
+  <string name="exit_sync_body">Menghantar perubahan anda ke peranti anda yang lain. Ini mungkin mengambil masa beberapa saat.</string>
+  <string name="exit_sync_quit_now">Keluar sekarang</string>
+  <string name="exit_sync_closing">Menutup…</string>
+  <string name="sync_now_no_network">Tiada sambungan rangkaian</string>
   <string name="prefs_navigate_to_verse_title">Navigasi ke ayat</string>
   <string name="prefs_navigate_to_verse_summary">Pilih ayat (dan bab) semasa memilih petikan</string>
   <string name="prefs_open_links_in_special_window_title">Tetingkap pautan</string>
   <string name="prefs_open_links_in_special_window_summary">Buka pautan dalam tetingkap khas, untuk paparan rujukan silang dan Strong\'s yang lebih pantas</string>
+  <string name="prefs_trusted_link_domains_title">Domain pautan dipercayai</string>
+  <string name="prefs_trusted_link_domains_summary">Pautan ke domain ini dibuka tanpa bertanya. Nyahtanda sesuatu domain untuk ditanya semula.</string>
+  <string name="prefs_trusted_link_domains_empty">Belum ada. Tandakan \"Jangan tanya lagi\" semasa membuka pautan untuk menambah domainnya.</string>
   <string name="prefs_text_size_sample_text">Teks contoh</string>
   <string name="prefs_screen_keep_on_title">Kekalkan skrin hidup</string>
   <string name="prefs_screen_keep_on_summary">Elakkan skrin tidur semasa menggunakan aplikasi ini</string>
@@ -196,6 +307,16 @@
   <string name="workspace_text_options_link_summary">Edit tetapan paparan teks untuk ruang kerja ini</string>
   <string name="global_text_options_link">Opsyen teks global</string>
   <string name="global_text_options_link_summary">Edit tetapan paparan teks lalai untuk semua ruang kerja</string>
+  <string name="text_options_inherited_workspace">Ruang kerja</string>
+  <!--Text options of a workspace: the current window keeps its own value of this setting, so a change here does not show in it-->
+  <string name="text_options_window_override_chip">Nilai sendiri dalam tetingkap ini</string>
+  <!--Confirm dialog lead (opened by tapping the "own value in this window" chip); %s is the setting's name-->
+  <string name="text_options_window_override_confirm">Gunakan “%s” ruang kerja dalam tetingkap ini?</string>
+  <string name="text_options_window_override_confirm_detail">Nilai sendiri tetingkap akan dibuang.</string>
+  <string name="text_options_window_override_note">Tetingkap semasa mempunyai tetapan sendiri untuk ini, jadi perubahan yang dibuat di sini tidak ditunjukkan padanya.</string>
+  <!--Button: drop the current window's own value so it follows the workspace setting-->
+  <string name="text_options_use_in_window">Gunakan untuk tetingkap ini juga</string>
+  <string name="text_options_inherited_global">Global</string>
   <string name="prefs_font_and_colors_title">Fon &amp; Warna</string>
   <string name="prefs_text_layout_title">Tataletak Teks</string>
   <string name="prefs_strongs_and_morphology_title">Strong\'s &amp; Morfologi</string>
@@ -217,12 +338,13 @@
   <string name="line_spacing_title">Jarak baris</string>
   <string name="line_spacing_summary">Tetapkan ruang antara baris</string>
   <string name="select_none">Pilih tiada</string>
-  <string name="reset_are_you_sure">Adakah anda pasti ingin menetapkan semula semua nilai ini?</string>
   <string name="window_pinning_menutitle">Penepatan tetingkap</string>
   <string name="hide_window_buttons_title">Sembunyikan butang tetingkap</string>
   <string name="hide_window_buttons_summary">Butang tetingkap yang dipaparkan di sebelah kanan paparan Alkitab disembunyikan. Bar navigasi tetingkap di bahagian bawah masih dipaparkan dan anda boleh membuka menu pop timbul tetingkap dengan mengetuk lama.</string>
   <string name="hide_bible_reference_overlay_title">Sembunyikan hamparan rujukan Alkitab</string>
   <string name="hide_bible_reference_overlay_summary">Jangan tunjukkan hamparan rujukan Alkitab separa telus apabila aplikasi dalam mod skrin penuh</string>
+  <string name="text_under_window_buttons_title">Tunjuk teks di bawah butang tetingkap</string>
+  <string name="text_under_window_buttons_summary">Teks Alkitab sampai ke bahagian bawah skrin, di bawah bar butang tetingkap. Apabila dimatikan, satu jalur dikosongkan di bawah bar dalam tetingkap bawah yang dilaluinya.</string>
   <string name="full_screen_hide_buttons_pref_title">Sembunyikan bar butang tetingkap dalam skrin penuh</string>
   <string name="full_screen_hide_buttons_pref_summary">Apabila beralih ke mod skrin penuh, sembunyikan secara automatik bar butang tetingkap yang berada di bahagian bawah skrin</string>
   <string name="prefs_hide_status_bar_title">Sembunyikan bar status</string>
@@ -240,6 +362,8 @@
   <string name="word_not_found_in_dictionaries">Perkataan tidak ditemui dalam mana-mana kamus</string>
   <string name="prefs_top_margin_title_mm">Jidar atas (%d mm)</string>
   <string name="font_size_title">Saiz fon</string>
+  <string name="font_preview_verse_number">16</string>
+  <string name="font_preview_verse">Kerana demikianlah kasih Allah akan dunia ini, sehingga dikaruniakan-Nya Anak-Nya yang tunggal, supaya setiap orang yang percaya kepada-Nya jangan binasa, melainkan beroleh hidup yang kekal.</string>
   <string name="font_size_title_pt">Saiz fon (%d pt)</string>
   <string name="prefs_font_text_size_summary">Laraskan saiz fon teks utama</string>
   <string name="pref_font_family_label_name">Keluarga fon (%s)</string>
@@ -252,9 +376,12 @@
   <string name="create_bookmark_with_a_note">Buat Penanda Buku baharu dengan nota</string>
   <!--Colors preferences-->
   <string name="prefs_text_colors_menutitle">Tetapan warna</string>
-  <string name="window_color_settings_title">Tetapan warna tetingkap</string>
-  <string name="workspace_color_settings_title">Lalai tetapan warna ruang kerja</string>
+  <string name="global_color_settings_title">Tetapan warna (Global)</string>
+  <string name="window_color_settings_title">Tetapan warna (Tetingkap)</string>
+  <string name="workspace_color_settings_title">Tetapan warna (Ruang kerja)</string>
   <string name="color_workspace">Warna ruang kerja</string>
+  <!--Screen-reader state of the workspace colour swatch when the workspace has no colour of its own and follows the theme-->
+  <string name="color_workspace_default">Lalai</string>
   <string name="color_text">Warna teks</string>
   <string name="color_background">Warna latar belakang</string>
   <string name="colors_day_mode_title">Mod siang</string>
@@ -272,6 +399,9 @@
   <string name="copy_settings_to_workspace">Ruang kerja</string>
   <string name="copy_settings_to_window">Tetingkap %1$d (%2$s: %3$s)</string>
   <string name="copy_settings_to_global">Lalai global</string>
+  <string name="copy_settings_to_workspaces">Ke ruang kerja lain…</string>
+  <string name="copy_settings_to_global_defaults">Ke lalai global…</string>
+  <string name="menu_back">Kembali</string>
   <string name="change_to_normal">Tukar ke tetingkap biasa</string>
   <string name="window_pin_mode">Tetap</string>
   <!--Notes screen-->
@@ -285,7 +415,6 @@
   <string name="download_source_last_updated">Senarai dokumen dikemas kini terakhir: %s.</string>
   <string name="download_refreshing_book_list">Menyegarkan senarai dokumen yang tersedia dari pelayan dokumen…</string>
   <string name="download_source_message1">Dokumen dimuat turun dari sumber-sumber berikut:</string>
-  <string name="download_document_confirm_prefix">Muat turun</string>
   <string name="error_downloading">Ralat berlaku semasa memuat turun. Sila semak sambungan internet anda.</string>
   <string name="error_downloading_status">Pelayan yang mengehoskan %1$s mengembalikan ralat kerana %2$s (%3$d).</string>
   <string name="storage_space_warning">Ruang storan tempatan tidak mencukupi.</string>
@@ -295,15 +424,25 @@
   <string name="chooce_language_hint">Bahasa</string>
   <string name="one_more_back_press">Tekan balik sekali lagi untuk menutup aplikasi</string>
   <string name="document_filter_results">%d dokumen</string>
-  <string name="download_question_title">Adakah anda ingin meneruskan untuk memuat turun dokumen?</string>
-  <string name="download_question_message">Jika anda tinggal di negara yang menganiaya, anda mungkin perlu berhati-hati tentang memuat turun bahan kristian melalui Internet. Sebaliknya, anda mungkin ingin mendapatkan fail zip modul dengan lebih selamat dan memasangnya melalui \"Muat Dokumen Dari Zip\". Adakah anda pasti ingin meneruskan dengan memuat turun? Semua muat turun dari pelayan modul disulitkan (HTTPS).</string>
-  <string name="do_not_ask_again">Ya, jangan tanya lagi</string>
+  <string name="document_not_in_any_repository">%1$s tiada dalam mana-mana repositori. Ia mungkin perlu dipasang secara manual, atau cuba Penyegerakan dokumen.</string>
+  <string name="activity_show_all">Papar semua (%1$d)</string>
+  <string name="activity_failed_badge">%1$d gagal</string>
+  <string name="activity_attention_badge">%1$d memerlukan perhatian</string>
+  <string name="activity_combined_badge">%1$d gagal, %2$d memerlukan perhatian</string>
+  <string name="activity_running_description">Kerja latar belakang sedang berjalan</string>
+  <string name="activity_running">Sedang berjalan</string>
+  <string name="activity_recent">Terkini</string>
+  <string name="activity_clear_finished">Kosongkan yang selesai</string>
+  <string name="activity_title">Aktiviti latar belakang</string>
+  <string name="activity_empty">Tiada yang sedang berjalan</string>
+  <string name="activity_failed_toast">%1$s — lihat menu</string>
   <string name="recommended_document">Disyorkan!</string>
   <string name="about_version_history">Sejarah versi: %s</string>
   <string name="download_errors">Ralat muat turun</string>
   <string name="failed_repositories_message">Tidak dapat berhubung dengan pelayan dokumen berikut: \n\n%s\n\n</string>
   <string name="failed_downloads_message">Fail-fail berikut tidak dapat dimuat turun:\n\n%s\n\n</string>
   <string name="cant_delete_document">Dokumen ini tidak boleh dipadam.</string>
+  <string name="bad_document_warning">Dokumen ini mempunyai masalah yang diketahui.</string>
   <!--Install zip file-->
   <string name="install_zip">Muat Dokumen Dari Fail</string>
   <string name="install_zip_module">Pasang Modul Alkitab</string>
@@ -313,10 +452,9 @@
   <string name="checking_zip_file">Memeriksa fail yang diberikan…</string>
   <string name="invalid_module">Fail tidak mengandungi modul SWORD yang sah</string>
   <string name="install_zip_title">Sila tunggu. Memuatkan modul dari fail.</string>
-  <string name="overwrite_files">Fail berikut sudah wujud: %s Timpa?</string>
   <string name="overwrite_files_title">Timpa fail?</string>
   <string name="could_not_overwrite_files">Tidak dapat menimpa fail: %s. Selain itu pemasangan berjaya.</string>
-  <string name="install_do_you_want">Adakah anda ingin memasang modul (%s)?</string>
+  <string name="module_backup_restore">Fail ini ialah sandaran dokumen AndBible. Adakah anda mahu memulihkan dokumennya?</string>
   <!--Daily Reading Plan-->
   <string name="rdg_plan_title">Rancangan Bacaan</string>
   <string name="reading_plans_plural">Rancangan Bacaan</string>
@@ -324,11 +462,8 @@
   <string name="rdg_plan_day">Hari %s</string>
   <string name="rdg_plan_set_start_date">Tetapkan Tarikh Mula…</string>
   <string name="set_current_day">Tetapkan sebagai hari semasa…</string>
-  <string name="msg_set_current_day_reading_plan">Ini akan menetapkan hari ini sebagai hari semasa dalam rancangan ini dan menandakan semua hari sebelumnya sebagai dibaca. Teruskan?</string>
   <string name="done">Selesai</string>
-  <string name="reset_plan_question">Adakah anda pasti ingin menetapkan semula rancangan ini?</string>
   <string name="import_reading_plan">Import rancangan bacaan…</string>
-  <string name="plan_duplicate_user_plan">Terdapat rancangan bacaan pengguna dalam sdcard jsword/readingplan dengan nama yang sama seperti rancangan dalaman. Ia tidak dapat disenaraikan di sini. Sila namakan semula fail tersebut kepada nama lain, dengan mengekalkan sambungan fail sebagai .properties</string>
   <string name="plan_name_y1ntpspr">PB, Mazmur &amp; Amsal Dalam Setahun</string>
   <string name="plan_description_y1ntpspr">Ihsan HEARTLIGHT Internet Magazine, http://www.heartlight.org, kebenaran diberikan</string>
   <string name="plan_name_y1ot1nt1_chronological">Kronologi 1 Tahun Melalui Alkitab</string>
@@ -348,7 +483,8 @@
   <string name="delete_index">Padamkan indeks carian</string>
   <string name="about">Tentang</string>
   <string name="delete_doc">Padamkan %s?</string>
-  <string name="delete_search_index_doc">Padamkan indeks %s?</string>
+  <string name="download_again">Muat turun semula</string>
+  <string name="delete_docs_confirm">Padamkan dokumen ini?</string>
   <!--Verse context menu-->
   <string name="notes">Nota kaki dan rujukan</string>
   <string name="share_verse">Kongsi…</string>
@@ -368,6 +504,7 @@
   <string name="assign_labels">Tugaskan label</string>
   <string name="new_item">Baharu</string>
   <string name="label_name_prompt">Nama</string>
+  <string name="new_label_default_name">Label %d</string>
   <string name="label_unlabelled">Tanpa label</string>
   <string name="add_bookmark1">Penanda Buku</string>
   <string name="add_bookmark3">Pilihan</string>
@@ -381,15 +518,10 @@
   <string name="auto_assign_labels_title">Tetapan label</string>
   <string name="auto_assign_labels">Label auto-tugasan &amp; Kegemaran</string>
   <string name="auto_assign_labels1">Auto-tugaskan label kepada penanda buku baharu</string>
-  <string name="auto_assign_labels_primary">Auto-tugaskan sebagai utama</string>
+  <string name="auto_assign_labels_primary">Auto-tugaskan sebagai label utama</string>
   <!--can be removed-->
-  <string name="marker_style">Tunjukkan hanya penanda untuk penanda buku pilihan</string>
-  <string name="marker_style_whole_verse">Tunjukkan hanya penanda untuk penanda buku keseluruhan ayat</string>
-  <string name="hide_style">Sembunyikan untuk penanda buku pilihan</string>
-  <string name="hide_style_whole_verse">Sembunyikan untuk penanda buku keseluruhan ayat</string>
   <string name="bookmark_warning">Terdapat penanda buku dan/atau nota untuk dokumen ini.</string>
   <string name="bookmark_warning2">Jika struktur dokumen telah berubah, mengemas kini dokumen ini boleh menyebabkan lokasi penanda buku/nota ini berpindah dalam dokumen atau hilang sepenuhnya.</string>
-  <string name="bookmark_warning3">Adakah anda masih ingin mengemas kini modul?</string>
   <string name="bookmark_warning4">Adalah disyorkan agar anda membuat sandaran modul sebelum mengemas kini.</string>
   <!--Sort orders used for Bookmarks and MyNotes-->
   <string name="sort_by_date">Susunan tarikh</string>
@@ -419,6 +551,8 @@
   <string name="rewind">Gulung balik</string>
   <string name="forward">Maju ke hadapan</string>
   <string name="tts_lang_not_available">Bahasa tidak tersedia.</string>
+  <string name="tts_engine_not_available">Teks-ke-pertuturan tidak berfungsi pada peranti ini. Semak bahawa enjin pertuturan telah dipasang dan didayakan dalam tetapan teks-ke-pertuturan sistem.</string>
+  <string name="tts_audio_focus_denied">Pertuturan tidak dapat dimulakan kerana aplikasi lain sedang menggunakan audio.</string>
   <!--Speak - Bible-->
   <string name="speak_speed_title">Kelajuan baca</string>
   <string name="speak_and_play_earcons_title">Baca dan mainkan bunyi earcon untuk</string>
@@ -428,6 +562,10 @@
   <string name="speak_bookmarks_menu_title">Baca dari penanda buku</string>
   <string name="speak_advanced_settings">Tetapan Lanjutan</string>
   <string name="speak_sleep_timer_title">Pemasa tidur</string>
+  <string name="speak_sleep_timer_minutes">%d min</string>
+  <string name="speak_sleep_timer_custom">Tersuai…</string>
+  <string name="speak_sleep_timer_off">Mati</string>
+  <string name="speak_other_settings">Lain-lain</string>
   <string name="speak_no_books_available">Tiada buku tersedia untuk dibaca</string>
   <string name="speak_general_error">Pembacaan tidak dapat dimulakan untuk buku ini</string>
   <string name="repeat_passage">Ulang petikan</string>
@@ -443,19 +581,68 @@
   <string name="conf_change_chapter">Perubahan bab</string>
   <string name="conf_change_title">Tajuk</string>
   <string name="conf_speak_footnotes">Nota kaki</string>
+  <string name="speak_links">Baca pautan dan rujukan Alkitab</string>
   <string name="conf_speak_sleep_timer">Tetapkan pemasa tidur</string>
   <string name="sleep_timer_title">Masa tidur dalam minit</string>
   <string name="sleep_timer_set">Tetapkan pemasa tidur. Pemasa ditetapkan: %d minit</string>
   <string name="sleep_timer_started">Pemasa tidur dimulakan, %d minit</string>
   <string name="sleep_timer_active_at">Pemasa tidur: %s minit lagi.</string>
   <string name="speak_next">Seterusnya</string>
+  <string name="speak_close_bar">Tutup bar Baca</string>
   <string name="speak_previous">Sebelumnya</string>
+  <string name="widget_play">Main</string>
   <string name="widget_toggle_sleep_timer">Togol pemasa tidur</string>
-  <string name="widget_bookmark_helptext">Butang pintasan penanda buku baca akan muncul di sini.</string>
+  <!--Home-screen widgets (#184)-->
+  <string name="widget_speak_name">Bacakan</string>
+  <string name="widget_speak_text_name">Bacakan dengan teks</string>
+  <string name="widget_listening_list_name">Senarai dengar</string>
+  <string name="widget_verse_name">Ayat</string>
+  <string name="widget_continue_from">Sambung dari %1$s · %2$s</string>
+  <string name="widget_continue_listening">Sambung mendengar</string>
+  <string name="widget_paused">Dijeda</string>
+  <string name="widget_percent">%d %%</string>
+  <string name="widget_status_line">%1$s · %2$d %% · %3$s</string>
+  <string name="widget_listening_list_empty_title">Belum ada penanda buku bacaan</string>
+  <string name="widget_listening_list_empty_text">Penanda buku dengan label Bacakan muncul di sini. Hidupkan penanda buku automatik dalam tetapan bacaan, atau tambah label itu pada mana-mana penanda buku.</string>
+  <string name="widget_open_app">Buka AndBible</string>
+  <string name="widget_open_app_to_load">Buka AndBible untuk memuatkan ayat</string>
+  <string name="widget_verse_unavailable_no_bible">Pasang Alkitab untuk melihat ayat di sini</string>
+  <string name="widget_verse_unavailable_label_missing">Label widget ini sudah tiada. Ketik untuk memilih ayat.</string>
+  <string name="widget_verse_unavailable_label_empty">Label ini belum mempunyai penanda buku Alkitab. Ketik untuk memilih ayat lain.</string>
+  <string name="widget_verse_unavailable_no_reading_plan">Tiada pelan bacaan aktif. Ketik untuk memilih ayat lain.</string>
+  <string name="widget_verse_source_random_whole_bible">Ayat rawak</string>
+  <string name="widget_verse_source_random_new_testament">Ayat rawak · Perjanjian Baru</string>
+  <string name="widget_verse_source_random_psalms_proverbs">Ayat rawak · Mazmur &amp; Amsal</string>
+  <string name="widget_shuffle">Kocok ayat</string>
+  <string name="widget_speak_verse">Bacakan ayat</string>
+  <string name="widget_verse_config_title">Widget ayat</string>
+  <string name="widget_verse_config_source_label">Ayat dari</string>
+  <string name="widget_verse_config_source_label_option">Satu label</string>
+  <string name="widget_verse_config_source_random">Ayat rawak</string>
+  <string name="widget_verse_config_random_whole">Seluruh Alkitab</string>
+  <string name="widget_verse_config_random_nt">Perjanjian Baru</string>
+  <string name="widget_verse_config_random_psalms_proverbs">Mazmur &amp; Amsal</string>
+  <string name="widget_verse_config_source_plan">Pelan bacaan hari ini</string>
+  <string name="widget_verse_config_changes">Bertukar</string>
+  <string name="widget_verse_config_daily">Setiap hari</string>
+  <string name="widget_verse_config_every_few_hours">Setiap beberapa jam</string>
+  <string name="widget_verse_config_on_shuffle">Hanya apabila saya ketik kocok</string>
+  <string name="widget_verse_config_bible">Alkitab</string>
+  <string name="widget_verse_config_bible_default">Lalai (%s)</string>
+  <string name="widget_verse_config_show_buttons">Tunjuk butang kocok dan bacakan</string>
+  <string name="widget_verse_config_show_source">Tunjuk sumber dan tarikh</string>
+  <string name="widget_verse_config_add">Tambah widget</string>
+  <string name="widget_verse_config_save">Simpan</string>
+  <string name="widget_verse_source_reading_plan">Bacaan hari ini</string>
   <string name="speak_status_stopped">dihentikan</string>
   <string name="speak_autobookmarking_disabled">Penanda buku automatik dinyahdayakan!</string>
   <string name="system_speak_settings">Buka tetapan TTS sistem</string>
   <string name="auto_assing_labels_help1">Di sini anda boleh melaraskan label mana yang ditugas secara automatik kepada penanda buku yang anda buat.</string>
+  <!--Round 17b: WORKSPACE-only help intro, replacing the stale values-en/strings.xml copy of
+         auto_assing_labels_help1 that still described the "Selected labels" section this round
+         removed from WORKSPACE. New English string rather than editing the old one, so the ~54
+         existing translations of auto_assing_labels_help1 (still used by ASSIGN) stay intact.-->
+  <string name="auto_assign_labels_help_intro_workspace">Di sini anda boleh menambah, mengedit dan membuang label, serta melaraskan label yang ditetapkan secara automatik kepada penanda buku yang anda buat.\n\nLabel terkini: label yang baru digunakan.\nLabel lain: semua label lain.\n\nGunakan pilihan penapis bar carian untuk melihat hanya label yang ditetapkan secara automatik atau label kegemaran.</string>
   <!--parameter is ether setting_scope_window or setting_scope_workspace-->
   <string name="setting_scope">Tetapan ini terpakai untuk %s.</string>
   <string name="setting_scope_window">tetingkap ini</string>
@@ -491,11 +678,25 @@
          Please note that this is not translation but you need to think about what words need to be replaced
          in your language. These will be used if "Replace divinename with Yahweh" feature is enabled
          in speak settings.-->
+  <string-array name="speak_divinename_original">
+    <item>Tuhan</item>
+    <item>Allah</item>
+    <item></item>
+    <item></item>
+    <item></item>
+  </string-array>
   <!--List of (max 5) words that we will replace those words listed in divinename_original.
 
          Please note that this is not translation but you need to think about what words need to be replaced
          in your language. These will be used if "Replace divinename with Yahweh" feature is enabled
          in speak settings.-->
+  <string-array name="speak_divinename_replace">
+    <item>Yahweh</item>
+    <item>Yahweh</item>
+    <item></item>
+    <item></item>
+    <item></item>
+  </string-array>
   <string name="speak_book_changed">Buku berubah.</string>
   <string name="speak_chapter_changed">Bab</string>
   <string name="speak_first">Pertama</string>
@@ -510,6 +711,7 @@
   <string name="backup_backup_title">Sandaran ke mana?</string>
   <string name="backup_backup_message">Sandaran ke telefon atau tempat lain melalui fungsi Kongsi (e-mel, Google Drive dll)?</string>
   <string name="backup_phone_storage">Storan telefon</string>
+  <string name="backup_save_to_files">Simpan ke Fail</string>
   <string name="backup_and_restore">Sandaran &amp; Pulih</string>
   <string name="backup_modules2">Sandaran Dokumen ke…</string>
   <string name="backup_app2">Sandaran aplikasi (fail .apk) ke …</string>
@@ -524,15 +726,16 @@
   <!--Restore = overwrite existing. Import = merge into existing-->
   <string name="backup_restore_from2">Pulih atau Import dari…</string>
   <string name="backup_restore2">Pulih atau Import</string>
-  <string name="overwrite_something">Timpa %s?</string>
   <!--What items (study pads, bookmarks etc) user wants to restore from app db backup file?-->
   <string name="restore_database">Pulih Fail Pangkalan Data</string>
-  <string name="restore_confirmation">Timpa Nota Saya, Penanda Buku, Pad Kajian, Rancangan Bacaan dan Ruang Kerja?</string>
   <string name="restore_success">Nota Saya, Penanda Buku, Pad Kajian, Rancangan Bacaan dan Ruang Kerja berjaya dipulihkan</string>
   <string name="downloading_backup">Memuat turun fail sandaran…</string>
   <string name="loading_backup">Memuatkan pangkalan data dari sandaran…</string>
   <string name="backup_success2">Nota Saya, Penanda Buku, Pad Kajian, Rancangan Bacaan dan Ruang Kerja berjaya disandarkan.</string>
   <string name="backup_modules_success">Modul yang dipilih berjaya disandarkan.</string>
+  <string name="backup_modules_conflict">Sandaran tidak dibuat: %1$s dan %2$s kedua-duanya mengandungi fail %3$s, dengan kandungan yang berbeza. Pilih salah satu sahaja dan cuba lagi.</string>
+  <!--One of the two books in backup_modules_conflict: book name, its module version, the folder it is installed in.-->
+  <string name="backup_modules_conflict_book">%1$s (versi %2$s, folder %3$s)</string>
   <string name="backup_modules_email_subject_2">Sandaran modul %s</string>
   <string name="backup_modules_email_message_2">Terlampir adalah sandaran modul %1$s anda, yang mengandungi modul-modul berikut: %2$s</string>
   <string name="backup_email_subject_2">Sandaran pangkalan data %s</string>
@@ -541,11 +744,35 @@
   <string name="exported_studypads_message">Pangkalan data %s anda yang mengandungi Penanda Buku dan Nota berkaitan Pad Kajian yang dipilih dilampirkan</string>
   <string name="restore_unsuccessfull">Pemulihan pangkalan data tidak berjaya. Mungkin anda memberikan fail pangkalan data yang tidak sah.</string>
   <string name="send_backup_file">Hantar fail sandaran</string>
+  <string name="export_destination_title">Eksport ke mana?</string>
+  <string name="export_destination_message">Simpan eksport ke telefon ini, atau hantar ke tempat lain dengan Kongsi.</string>
+  <string name="send_export_file">Hantar fail eksport</string>
   <string name="backup_modules_title">Pilih modul mana untuk disandarkan</string>
   <string name="install_zip_canceled">Pemasangan modul dibatalkan</string>
-  <string name="ask_restore_or_import">Pangkalan data untuk %s boleh sama ada dipulihkan (iaitu pangkalan data sedia ada dibuang dan pangkalan data yang dipilih dimuatkan) atau diimport (pangkalan data yang dipilih diimport ke dalam pangkalan data sedia ada). Apa yang anda ingin lakukan?</string>
   <string name="restore">Pulih</string>
   <string name="import2">Import</string>
+  <!--Name of the user's own copy of an add-on collection label when its name is taken. %1$s: the original name.-->
+  <string name="addon_label_copy_name">%1$s (salinan)</string>
+  <!--Add-on bookmark collections (read-only labels installed as add-on modules)-->
+  <!--Label name followed by the add-on module it comes from, e.g. "Comfort · Memory verses". %1$s: label, %2$s: module name.-->
+  <string name="addon_label_with_module">%1$s · %2$s</string>
+  <!--Info line in the label editor of a read-only add-on label. %1$s: the module name.-->
+  <string name="addon_label_from_module">Daripada add-on %1$s</string>
+  <string name="addon_label_from_module_hint">Buka add-on dalam pengurus dokumen</string>
+  <string name="addon_label_read_only_note">Label ini, penanda bukunya dan StudyPadnya milik add-on dan tidak boleh disunting. Anda boleh menandakannya sebagai kegemaran, memilih cara ruang kerja ini memaparkannya, dan menanda buku ayatnya untuk diri sendiri.</string>
+  <string name="addon_copy_to_my_labels">Salin ke label saya</string>
+  <!--%1$s: name of the new, editable label.-->
+  <string name="addon_label_copied">Disalin ke label anda \"%1$s\"</string>
+  <!--Toast when a change to add-on collection content is refused. %1$s: the module name or initials.-->
+  <string name="addon_read_only">Kandungan ini datang daripada add-on %1$s dan tidak boleh diubah. Gunakan \"Salin ke label saya\" untuk mendapatkan salinan yang boleh disunting.</string>
+  <!--Same as addon_read_only when the add-on that owns the content is unknown.-->
+  <string name="addon_read_only_unknown">Kandungan ini datang daripada add-on dan tidak boleh diubah. Gunakan \"Salin ke label saya\" untuk mendapatkan salinan yang boleh disunting.</string>
+  <!--Toast when "Copy to my labels" fails.-->
+  <string name="addon_label_copy_failed">Tidak dapat menyalin label</string>
+  <!--After a backup restore or StudyPad import. %1$d: the number of skipped items.-->
+  <plurals name="addon_items_skipped">
+    <item quantity="other">%1$d item koleksi add-on dilangkau. Gunakan \"Salin ke label saya\" pada label untuk mendapatkan salinan anda sendiri.</item>
+  </plurals>
   <!--First argument is the name of first label, second and third are the counts of labels & bookmarks, respectively-->
   <string name="bookmarks_db_stats">\"%1$s\" dan %2$s Label/StudyPad lain dan %3$s Penanda Buku</string>
   <!--About-->
@@ -556,6 +783,9 @@
   <string name="module_about_repository">Pelayan pengedaran: %s</string>
   <string name="module_about_osisId">ID OSIS: %s</string>
   <!--Bug reporting-->
+  <string name="startup_log_folder">Folder log</string>
+  <string name="open_log_folder">Buka folder log</string>
+  <string name="startup_report_bug">Laporkan pepijat</string>
   <string name="send_bug_report_title">Maklum balas / laporan pepijat</string>
   <string name="report_bug_email_subject_3">[%1$s] Laporan pepijat untuk %2$s %3$s</string>
   <string name="report_bug_big_heading">SILA TULIS MAKLUM BALAS ATAU LAPORAN PEPIJAT ANDA DI ATAS BARIS INI</string>
@@ -577,27 +807,46 @@
   <string name="doc_type_all">Semua jenis</string>
   <string name="doc_type_bible">Alkitab</string>
   <string name="doc_type_commentary">Ulasan</string>
+  <!--Title of the second reading-toolbar button's quick sheet: commentaries, dictionaries, books and maps-->
+  <string name="documents_sheet_title">Dokumen</string>
   <string name="doc_type_dictionary">Kamus</string>
   <string name="doc_type_book">Buku</string>
   <string name="doc_type_map">Peta</string>
   <string name="doc_type_addons">Add-on</string>
+  <!--Round 17e-1: header for a TYPE-grouped list's category that has no dedicated bucket
+         (CrossWire DAILY_DEVOTIONS/GLOSSARY/QUESTIONABLE/ESSAYS/IMAGES etc.), distinct from "All"
+         which means "no specific value / could be any" in a filter context.-->
+  <string name="doc_type_other">Lain-lain</string>
+  <string name="document_type_label">Jenis dokumen</string>
   <!--Languages-->
   <string name="lang_default">Lalai</string>
   <!--General-->
   <string name="okay">OK</string>
   <string name="cancel">Batal</string>
-  <string name="discard_changes_confirmation">Buang perubahan yang belum disimpan?</string>
+  <!--Settings editor sheets T5 — SettingsEditorSheet header-->
+  <string name="settings_editor_back">Kembali</string>
+  <string name="settings_editor_close">Tutup</string>
+  <string name="settings_editor_apply">Gunakan</string>
+  <string name="discard">Buang</string>
+  <string name="remove">Alih keluar</string>
+  <string name="overwrite">Timpa</string>
+  <string name="set_current_day_action">Tetapkan hari</string>
   <string name="yes">Ya</string>
   <string name="no">Tidak</string>
   <string name="error">Ralat</string>
   <string name="please_wait">Sila tunggu…</string>
   <string name="all">Semua</string>
   <string name="reset_generic">Set semula</string>
-  <string name="watch_tutorial_video">Tonton video tutorial (Bahasa Inggeris)</string>
+  <string name="watch_tutorial_video_plain">Tonton video tutorial</string>
   <string name="verse_not_found">Ayat tidak ditemui</string>
   <!--Errors-->
+  <string name="crash_recovery_continue">Teruskan</string>
   <string name="report_error">Hantar Laporan</string>
   <string name="error_occurred">Ralat telah berlaku</string>
+  <!--#4176: the crash safe mode, shown after the app crashed while starting-->
+  <string name="startup_crash_lead">Apl berhenti semasa dimulakan</string>
+  <string name="startup_crash_detail">Sila hantar laporan ralat kepada kami supaya kami dapat membetulkan masalah ini. Ia mengandungi butiran ralat dan maklumat tentang peranti dan versi apl anda.</string>
+  <string name="startup_crash_try_again">Cuba lagi</string>
   <string name="error_occurred_crash_last_time">Kali terakhir anda menggunakan aplikasi, ia ranap. Untuk membantu kami memperbaiki pepijat, kami amat menghargai jika anda menghantar laporan pepijat.</string>
   <string name="error_occurred_with_link">Ralat telah berlaku. %s</string>
   <string name="error_no_content">Tiada kandungan untuk ayat yang dipilih</string>
@@ -606,8 +855,28 @@
   <string name="error_key_not_in_document2">%1$s tidak ditemui dalam dokumen %2$s.</string>
   <string name="empty_list">Tiada item untuk dipaparkan</string>
   <string name="error_skip">Langkau</string>
+  <!--#4112: shown at startup when a database file holding the user's data is damaged. %1$s is a comma-separated list of database file names.-->
+  <string name="corrupt_database_headline">AndBible tidak dapat membuka sebahagian data anda</string>
+  <string name="corrupt_database_files_detail">Fail ini tidak dapat dibuka: %1$s. Tiada apa-apa yang diubah atau dipadamkan. Menetapkan semula akan memulakannya dalam keadaan kosong dan menyimpan setiap fail yang rosak pada peranti ini, dinamakan semula dengan .corrupt- serta tarikh dan masa.</string>
+  <string name="corrupt_database_reset">Tetapkan semula data yang rosak</string>
+  <!--#4112: the reset of damaged data failed. %1$s is the database file name.-->
+  <string name="corrupt_database_reset_failed">Data yang rosak tidak dapat ditetapkan semula: %1$s tidak dapat dialihkan ke tepi. Tiada apa-apa yang diubah. Anda boleh mencuba lagi, menghantar laporan ralat, atau menggunakan Sandaran &amp; Pulih.</string>
+  <!--#4112: notification and widget text when a widget, the media button or the speak notification could not open the app's data because it is damaged.-->
+  <string name="damaged_data_needs_attention">Data aplikasi memerlukan perhatian. Ketuk untuk membuka aplikasi.</string>
+  <string name="debug_test_error">Ralat ujian (binaan nyahpepijat)</string>
+  <string name="bug_report_prepare_failed">Laporan tidak dapat disediakan atau dikongsi. Anda boleh mencuba lagi, atau gunakan Sandaran &amp; Pulih untuk menyimpan data anda.</string>
+  <string name="bug_report_desktop_text">Seterusnya, anda akan ditanya di mana hendak menyimpan fail laporan pepijat. Kemudian anda akan mendapat arahan untuk menghantarnya kepada pasukan pembangun.</string>
   <string name="bug_report_email_title">Hantar laporan pepijat melalui e-mel</string>
   <string name="bug_report_email_text">Seterusnya, sila pilih aplikasi e-mel pilihan anda (Gmail contohnya) untuk menghantar laporan kepada pasukan pembangun.</string>
+  <string name="bug_report_manual_title">Hantar laporan melalui e-mel</string>
+  <string name="bug_report_manual_text_saved">Laporan telah disimpan ke <b>%1$s</b>.\n\nSila hantar e-mel kepada <b>%2$s</b> dan lampirkan fail itu; program e-mel tidak dapat melampirkannya untuk anda. Subjek yang dicadangkan: <b>%3$s</b>. Dalam mesej itu, beritahu kami apa yang anda lakukan dan apa yang berlaku.</string>
+  <string name="bug_report_manual_text_unsaved">Laporan telah disimpan ke tempat yang anda pilih.\n\nSila hantar e-mel kepada <b>%1$s</b> dan lampirkan fail laporan yang disimpan; program e-mel tidak dapat melampirkannya untuk anda. Subjek yang dicadangkan: <b>%2$s</b>. Dalam mesej itu, beritahu kami apa yang anda lakukan dan apa yang berlaku.</string>
+  <string name="bug_report_subject_suggestion">Pepijat AndBible %1$s: &lt;penerangan ringkas&gt;</string>
+  <string name="bug_report_attach_line">Sila lampirkan fail %1$s</string>
+  <string name="bug_report_copy_subject">Salin subjek</string>
+  <string name="bug_report_copy_path">Salin laluan fail</string>
+  <string name="bug_report_open_folder">Buka folder</string>
+  <string name="bug_report_copy_address">Salin alamat</string>
   <!--Notifications-->
   <string name="notification_channel_tts_status">Teks ke pertuturan</string>
   <string name="notification_channel_progress_status">Pemberitahuan status kemajuan untuk muat turun dokumen dll.</string>
@@ -631,19 +900,43 @@
   <string name="search_settings">Cari tetapan</string>
   <string name="dismiss">Tutup</string>
   <string name="workspace_listing_with_current">%s (semasa)</string>
+  <string name="workspace_manage_workspaces">Urus ruang kerja…</string>
   <!--Beta notice-->
   <string name="beta_notice_title">Ini adalah versi beta!</string>
-  <string name="beta_notice_content_1">Dalam versi beta, terdapat ciri baharu yang belum diuji dengan betul, dan oleh itu menggunakan beta mungkin memperkenalkan gelagat yang tidak dijangka, iaitu pepijat. Adalah disyorkan bahawa pembaca Alkitab biasa menggunakan versi stabil sebaliknya.</string>
-  <string name="beta_notice_content_2">Pengguna beta digalakkan untuk melaporkan pepijat melalui Google Play atau (lebih baik) melalui %s.</string>
-  <string name="beta_notice_content_3">Jika anda pengaturcara, sila pertimbangkan untuk menyumbang pembaikan pepijat melalui %s sendiri. :-)</string>
-  <string name="beta_notice_github_issues">Isu Github</string>
-  <string name="beta_notice_github">Github</string>
+  <string name="beta_notice_github_issues">Isu GitHub</string>
+  <string name="beta_notice_github">GitHub</string>
   <string name="beta_notice_dismiss_until_update">Tutup sehingga kemas kini berikutnya</string>
-  <string name="stable_notice_title">Aplikasi telah dinaik taraf!</string>
-  <string name="upgrade_video_message">Sila lihat video yang menampilkan ciri baharu keluaran ini (%s).</string>
-  <string name="stable_notice_par1">Versi baharu %1$s dari %2$s telah berjaya dipasang!</string>
-  <string name="new_sync_targets_notice_title">Tetapan segerak baharu tersedia</string>
-  <string name="new_sync_targets_notice_message">Versi AndBible ini memperkenalkan sasaran segerak tambahan: Dokumen Saya, tetapan AI dan kemajuan bacaan. Jika anda ingin mengaktifkannya, anda boleh berbuat demikian dalam tetapan Penyegerakan Peranti.</string>
+  <!--The developer's special notice above the standard beta notice (BetaNotice, :sharedUi). One whole
+         paragraph, list item or link text per string; %s placeholders take links or menu item names.-->
+  <string name="beta_special_heading">NOTIS KHAS PEMBANGUN UNTUK PENGUJI BETA (November 2026)</string>
+  <string name="beta_special_intro_android">Selamat datang ke beta AndBible 6.0! Ini ialah perubahan terbesar dalam sejarah AndBible. Seluruh aplikasi telah ditulis semula dengan perkakasan antara muka pengguna yang baharu, dan antara muka telah direka bentuk semula: setiap skrin telah disemak, dan kebanyakannya mendapat peningkatan kebolehgunaan yang ketara di samping rupa Material 3 yang diperbaharui.</string>
+  <string name="beta_special_intro_ios">Selamat datang ke beta AndBible 6.0! Jika anda pernah menggunakan AndBible untuk iOS 1.0, ini ialah perubahan besar: versi 6.0 menggantikannya dengan aplikasi AndBible yang dikongsi, aplikasi yang sama yang berjalan pada Android, iPhone, iPad dan Mac Apple Silicon, Windows dan Linux. Ia dibina atas kod yang telah berkhidmat kepada pengguna Android selama lebih sedekad, ditulis semula dengan perkakasan antara muka pengguna yang baharu, dan antara muka telah direka bentuk semula: setiap skrin telah disemak, dan kebanyakannya mendapat peningkatan kebolehgunaan yang ketara.</string>
+  <string name="beta_special_intro_desktop">Selamat datang ke beta AndBible 6.0, dan ke AndBible pada Windows dan Linux! Ini ialah versi desktop pertama AndBible: aplikasi yang sama kini berjalan pada Android, iPhone, iPad dan Mac Apple Silicon, Windows dan Linux. Ia dibina atas kod yang telah berkhidmat kepada pengguna Android selama lebih sedekad, ditulis semula dengan perkakasan antara muka pengguna yang baharu, dan antara muka telah direka bentuk semula: setiap skrin telah disemak, dan kebanyakannya mendapat peningkatan kebolehgunaan yang ketara.</string>
+  <string name="beta_special_redesign">Antara muka yang direka bentuk semula: menu, tetapan dan dialog yang lebih jelas, navigasi yang lebih konsisten, dan banyak penambahbaikan kecil pada aliran kerja di seluruh aplikasi.</string>
+  <string name="beta_special_data_kept">Ciri, data dan tetapan anda semuanya masih ada.</string>
+  <string name="beta_special_platforms">Aplikasi yang sama kini berjalan pada Android, iPhone, iPad dan Mac Apple Silicon, Windows dan Linux. Platform baharu juga sedang diuji.</string>
+  <string name="beta_special_additions_android">Dua tambahan yang lebih kecil: penyegerakan WebDAV (pelayan anda sendiri, NAS atau mana-mana perkhidmatan WebDAV, selain Google Drive dan Nextcloud), dan indeks carian baharu yang dibina semula sekali, secara automatik, selepas kemas kini.</string>
+  <string name="beta_special_one_app">Satu aplikasi pada semua peranti anda: ciri dan aliran kerja yang sama pada telefon, tablet dan komputer anda.</string>
+  <string name="beta_special_sync_ios">Penyegerakan antara peranti anda melalui Nextcloud, WebDAV (pelayan anda sendiri, NAS atau mana-mana perkhidmatan WebDAV) atau iCloud Drive.</string>
+  <string name="beta_special_sync_desktop">Penyegerakan antara peranti anda melalui Nextcloud atau WebDAV (pelayan anda sendiri, NAS atau mana-mana perkhidmatan WebDAV).</string>
+  <string name="beta_special_feedback">Jika sesuatu tiada, berfungsi secara berbeza daripada sebelumnya atau menjadi lebih sukar dicari, sila beritahu kami, walaupun ia mungkin disengajakan.</string>
+  <string name="beta_special_backup">Membuat sandaran sebelum menguji adalah idea yang baik (Menu utama → %s).</string>
+  <string name="beta_special_beta_warning">Ini ialah versi beta: tidak semuanya siap atau diuji sepenuhnya, dan ia mungkin mengandungi pepijat. Dengan menggunakannya anda menjadi penguji beta, dan laporan pepijat andalah yang menjadikan keluaran akhir baik.</string>
+  <string name="beta_special_leave_beta_android">Jika anda tidak berniat untuk menguji, anda boleh meninggalkan %s dan kembali ke versi stabil.</string>
+  <string name="beta_special_report">Sila laporkan pepijat melalui %1$s (diutamakan) atau Menu utama → %2$s.</string>
+  <string name="beta_special_report_android">Sila laporkan pepijat melalui %1$s (diutamakan), Google Play atau Menu utama → %2$s.</string>
+  <string name="beta_special_other_devices_title">AndBible pada peranti anda yang lain</string>
+  <string name="beta_special_other_devices_intro">Beta yang sama tersedia untuk semua peranti anda:</string>
+  <string name="beta_special_other_android">Android: sertai %1$s, atau muat turun APK daripada keluaran beta terbaharu di %2$s.</string>
+  <string name="beta_special_play_beta_link">program beta di Google Play</string>
+  <string name="beta_special_other_apple">iPhone, iPad dan Mac Apple Silicon: pasang aplikasi TestFlight Apple dan sertai %s.</string>
+  <string name="beta_special_testflight_link">beta awam AndBible</string>
+  <string name="beta_special_other_desktop">Windows (.msi) dan Linux (.deb atau AppImage): muat turunnya daripada keluaran beta terbaharu di %s.</string>
+  <string name="beta_special_installation_guide">Arahan langkah demi langkah terdapat dalam %s.</string>
+  <string name="beta_special_installation_guide_link">panduan pemasangan</string>
+  <string name="beta_special_regards">Salam hormat, Tuomas</string>
+  <string name="beta_special_sponsor">P.S. Anda boleh menyokong pembangunan AndBible secara kewangan dengan %s.</string>
+  <string name="beta_special_sponsor_link">menaja jam pembangunan</string>
   <string name="open_settings">Buka tetapan</string>
   <!--History-->
   <string name="history_for">Sejarah (%1$s: Tetingkap %2$d)</string>
@@ -658,18 +951,29 @@
   <string name="help_search_title">Carian</string>
   <!--TODO: to be removed-->
   <string name="help_search_text2">Teks carian boleh merangkumi aksara khas seperti *, AND, OR, NOT</string>
+  <string name="help_search_bible">Pilih cara perkataan dipadankan: Semua perkataan mencari ayat yang mengandungi setiap perkataan, Mana-mana perkataan mencari ayat yang mengandungi sekurang-kurangnya satu, dan Frasa mencari perkataan bersebelahan mengikut susunan itu.\n\nDalam carian anda juga boleh menggunakan * dan ? sebagai kad liar (contohnya bless* memadankan blessed dan blessing), menggabungkan istilah dengan AND, OR dan NOT, serta mencari nombor Strong terus (contohnya strong:h0430).</string>
+  <string name="help_search_epub">Pilih cara perkataan dipadankan: Semua perkataan mencari petikan yang mengandungi setiap perkataan, Mana-mana perkataan mencari petikan yang mengandungi sekurang-kurangnya satu, dan Frasa mencari perkataan bersebelahan mengikut susunan itu.\n\nSintaks pertanyaan mentah menghantar teks anda kepada enjin carian tanpa perubahan, supaya anda boleh menulis pertanyaan anda sendiri: grace AND faith, grace OR faith, grace NOT faith, \"hope of glory\" untuk frasa tepat, bless* untuk memadankan sebarang perkataan yang bermula dengan bless, dan grace NEAR faith untuk mencari kedua-duanya berdekatan.</string>
   <string name="help_search_details">Sila lihat %s untuk maklumat lanjut.</string>
-  <string name="help_apache_lucene">Apache Lucene - Sintaks Parser Pertanyaan</string>
+  <string name="help_search_syntax">Sintaks carian</string>
   <string name="help_fts5">Sintaks Pertanyaan Teks Penuh FTS5</string>
   <string name="help_workspaces_title">Ruang Kerja</string>
   <string name="help_workspaces_text">Ruang kerja membolehkan mempunyai pelbagai persekitaran kerja bergantung konteks. Fungsi ruang kerja boleh diakses melalui item Ruang Kerja dalam menu opsyen (sudut kanan atas). Cara pantas untuk mengakses ruang kerja adalah dengan isyarat leret bawah dari bar alat. Anda juga boleh menggunakan isyarat leret-kiri dan leret-kanan di atas bar alat untuk beralih ke ruang kerja sebelumnya / berikutnya.</string>
+  <string name="help_study_tools_title">Alat kajian</string>
+  <string name="help_study_tools_text">Ketuk nombor Strong untuk mencari perkataan Yunani atau Ibrani di sebalik sesuatu ayat dalam kamus. Ketuk rujukan silang untuk membacanya dalam tetingkap pautan, tanpa kehilangan kedudukan anda dalam teks.</string>
+  <string name="help_look_and_feel_title">Rupa dan nuansa</string>
+  <string name="help_look_and_feel_text">Mod malam, saiz dan jenis huruf, warna dan margin terdapat dalam Pilihan teks pada menu pilihan (tiga titik, penjuru kanan atas). Semuanya boleh ditetapkan untuk setiap ruang kerja, untuk satu ruang kerja atau untuk satu tetingkap.</string>
   <string name="help_hidden_features_title">Pintasan tersembunyi</string>
-  <string name="help_hidden_features_text">Leret bawah dari bar alat untuk menunjukkan pemilih ruang kerja. Tekan lama butang tetingkap untuk minimumkan dengan cepat. Tekan lama butang bar alat baca untuk pergi ke tetapan baca dengan cepat. Tekan lama tajuk lokasi ayat dalam bar alat untuk melompat ke pemilih dokumen. Tekan lama butang Balik untuk mengakses senarai Sejarah.</string>
+  <string name="help_hidden_features_text">Leret bawah dari bar alat untuk menunjukkan pemilih ruang kerja. Tekan lama butang tetingkap untuk minimumkan dengan cepat. Tekan lama butang bar alat baca untuk pergi ke tetapan baca dengan cepat. Tekan lama tajuk lokasi ayat dalam bar alat untuk melompat ke pemilih dokumen.</string>
   <string name="help_window_pinning_title">Penepatan tetingkap</string>
   <string name="help_window_pinning_text">Anda boleh mengaktifkan penepatan tetingkap dari menu opsyen (tiga titik, sudut kanan atas). Jika penepatan tetingkap diaktifkan, anda boleh menunjukkan banyak tetingkap tetap pada paparan Alkitab, tetapi hanya satu tetingkap tidak tetap. Tetingkap tetap dipaparkan dahulu, kemudian tetingkap tidak tetap. Anda mungkin ingin membuka dokumen Alkitab sebagai tetingkap tetap, dan ulasan dan peta dll. sebagai tetingkap tidak tetap. Kemudian anda boleh dengan mudah sentiasa membuka dokumen Alkitab, dan beralih dengan cepat antara ulasan dan bahan tambahan lain semasa anda mengkaji Alkitab.</string>
   <!--Welcome text-->
-  <string name="redownload_documents">Muat Turun Semula Pantas</string>
-  <string name="welcome_message">Terima kasih kerana memuat turun %s. Kini tiada Alkitab atau dokumen yang dipasang. Untuk meneruskan, sila pasang sekurang-kurangnya 1 dokumen dengan memuat turun dari internet, atau dengan memuatkan dari fail zip sandaran dokumen.</string>
+  <string name="welcome_intro">Belum ada dokumen dalam perpustakaan anda. Tambahkan beberapa dokumen untuk bermula.</string>
+  <string name="welcome_redownload_row_hint">Pilih daripada dokumen yang dipasang sebelum ini</string>
+  <string name="welcome_download_row_hint">Layari katalog dalam talian</string>
+  <string name="welcome_restore_row_hint">Fail pangkalan data dengan penanda buku dan nota</string>
+  <string name="welcome_link_website">Laman web</string>
+  <string name="welcome_link_github">GitHub</string>
+  <string name="welcome_link_video">Video</string>
   <!--Supported file formats for documents-->
   <!--argument is app_name_andbible (AndBible).-->
   <string name="choose_file">Anda perlu memilih fail yang ingin anda muatkan ke %s.</string>
@@ -683,12 +987,10 @@
   <string name="format_ttf">Fon TTF (*.ttf)</string>
   <string name="format_csv_prompts">Add-on prompt AI (*.csv)</string>
   <string name="format_studypads">Pad Kajian dari pangkalan data AndBible (*.abdb)</string>
-  <string name="redownload_message">Senarai buku/dokumen sebelumnya ditemui. Klik di bawah untuk memuat turunnya semula dengan mudah.</string>
   <!--Uncategorized-->
   <string name="close">Tutup</string>
+  <string name="reading_toolbar_options">Lebih banyak pilihan</string>
   <string name="something_with_parenthesis">%1$s (%2$s)</string>
-  <string name="first_time_help_do_not_show_again">Saya faham</string>
-  <string name="first_time_help_show_next_time">Tunjukkan lagi kali depan</string>
   <string name="strongs_mode_title">Pilih mod Strong\'s</string>
   <string name="download_dialog_message">Buku-buku berikut tidak dapat dimuat turun:</string>
   <string name="journal_description">Pad kajian boleh diedit pengguna dengan teks tersuai dan penanda buku</string>
@@ -707,7 +1009,6 @@
   <string name="give_passphrase_for_module">Dokumen %s disulitkan dan memerlukan kata laluan untuk dibuka</string>
   <string name="unlock_module">Tetapkan kata laluan modul</string>
   <string name="unlock_info">Maklumat pembukaan kunci modul yang disulitkan</string>
-  <string name="try_again_passphrase">Kata laluan tidak berfungsi, cuba lagi?</string>
   <string name="show_unlock_info">Modul &amp; maklumat pembukaan kunci</string>
   <string name="prefs_experimental_features_title">Ciri eksperimental</string>
   <string name="prefs_experimental_features_summary">Pilih ciri eksperimental mana yang hendak diaktifkan. Ciri-ciri ini masih dalam pembangunan dan mungkin berubah atau dibuang</string>
@@ -740,9 +1041,6 @@
   <string name="active_window_indicator_summary">Serlahkan sudut tetingkap untuk membantu mengenali tetingkap mana yang aktif</string>
   <string name="app_licence_title">Lesen Sumber Terbuka</string>
   <string name="how_to_contribute">Bagaimana untuk menyumbang?</string>
-  <string name="confirm_delete_bookmarks">Adakah anda ingin membuang %d penanda buku dan notanya?</string>
-  <string name="confirm_delete_orphaned_bookmarks">Label yang dipilih dilampirkan pada %d penanda buku yang tidak mempunyai label lain. Adakah anda ingin memadamkan penanda buku ini bersama label?</string>
-  <string name="delete_label_and_bookmarks">Padamkan label dan penanda buku</string>
   <string name="delete_label_only">Padamkan label sahaja</string>
   <string name="module_size_megabytes">%.1f MB</string>
   <string name="tell_friend_title">Cadangkan kepada rakan</string>
@@ -773,8 +1071,6 @@
   <string name="old_webview">Pakej Android WebView terlalu lama (%1$s). Anda perlu menaik taraf pakej Android WebView anda ke sekurang-kurangnya versi %2$s untuk menggunakan %3$s. Untuk kebanyakan peranti ini boleh dilakukan melalui %4$s.</string>
   <string name="play">Google Play</string>
   <string name="proceed_anyway">Teruskan juga</string>
-  <string name="proceed">Teruskan</string>
-  <string name="rate_title">Menilai dan mengulas aplikasi</string>
   <string name="rate_message5">Ulasan positif dan terperinci sangat membantu Projek Sumber Terbuka AndBible. Terima kasih!</string>
   <string name="rate_message6">Sebelum menulis ulasan negatif, sila pertimbangkan perkara berikut:</string>
   <!--parameters are actions (file a bug, send email)-->
@@ -799,13 +1095,11 @@
   <string name="display_mode_underline">Garis bawah</string>
   <string name="display_mode_marker">Penanda sahaja</string>
   <string name="display_mode_hidden">Tersembunyi</string>
+  <string name="display_mode_inherit">Sama seperti pilihan</string>
   <string name="workspace_override_indicator">Label ini mempunyai mod paparan khusus ruang kerja</string>
   <string name="primary_label">Label utama</string>
   <string name="favourite_label">Label kegemaran</string>
   <string name="edit_label">Edit label</string>
-  <string name="delete_label_confirmation">Adakah anda ingin membuang label penanda buku \"%s\"? Juga semua nota Pad Kajian yang berkaitan akan dibuang.</string>
-  <string name="bookmark_underline_style_arbitrary">Gaya garis bawah untuk penanda buku pilihan</string>
-  <string name="bookmark_underline_style_whole_verse">Gaya garis bawah untuk penanda buku keseluruhan ayat</string>
   <string name="active_labels">Label yang dipilih</string>
   <string name="recent_labels">Label terkini</string>
   <string name="other_labels">Label lain</string>
@@ -814,7 +1108,7 @@
   <string name="book_menu_show_long_book_name">Tunjukkan nama buku panjang</string>
   <string name="book_menu_show_progress_bars">Tunjukkan bar kemajuan</string>
   <string name="reset_workspace_labels">Adakah anda ingin menetapkan semula tetapan auto-tugasan dan kegemaran untuk ruang kerja ini?</string>
-  <string name="reset_hide_labels">Adakah anda ingin menetapkan semula tetapan untuk menyembunyikan label yang ditentukan?</string>
+  <string name="clear_auto_assign_labels">Kosongkan label tetapan automatik</string>
   <string name="reorder">Susun semula</string>
   <string name="system_items">Tindakan sistem</string>
   <string name="system_items1">Lagi</string>
@@ -824,8 +1118,10 @@
   <string name="prefs_double_tap_to_fullscreen_title">Ketuk dua kali untuk Skrin Penuh</string>
   <string name="prefs_double_tap_to_fullscreen_summary">Masuk mod skrin penuh dengan mengetuk dua kali tetingkap</string>
   <string name="toggle_fullscreen">Skrin penuh</string>
+  <string name="desktop_fullscreen_hint">Tekan Esc atau F11 untuk keluar daripada skrin penuh</string>
+  <string name="ios_fullscreen_hint">Ketik dua kali atau ketik butang untuk keluar daripada skrin penuh.</string>
+  <string name="desktop_exit_fullscreen">Keluar daripada skrin penuh</string>
   <string name="exit_fullscreen">Ketuk dua kali skrin untuk keluar skrin penuh</string>
-  <string name="reset_app_prefs">Adakah anda ingin menetapkan semula semua keutamaan aplikasi global yang dipaparkan pada skrin ini ke nilai lalainya?</string>
   <string name="label_red">Merah</string>
   <string name="label_green">Hijau</string>
   <string name="label_blue">Biru</string>
@@ -836,7 +1132,6 @@
   <string name="reset_databases_title">Set Semula Pangkalan Data</string>
   <string name="reset_databases_description">Set semula pangkalan data individu ke keadaan kosong awalnya. Ini tidak boleh dibuat asal.</string>
   <string name="last_crash_info_title">Maklumat ranap terakhir</string>
-  <string name="reset_database_confirm">Ini akan memadamkan secara kekal semua data dalam \"%1$s\" dan menetapkan semulanya ke keadaan awal. Ini tidak boleh dibuat asal.\n\nAdakah anda pasti?</string>
   <string name="reset_database_success">Pangkalan data telah berjaya ditetapkan semula</string>
   <string name="reset_something">Set semula: %1$s</string>
   <string name="export">Eksport</string>
@@ -885,19 +1180,42 @@
   <string name="instructions_for_translators">arahan untuk penterjemah</string>
   <string name="questions_title">Soalan?</string>
   <string name="bookmark_style">Gaya penanda buku</string>
+  <string name="bookmark_style_preview_sample">Kerana begitu besar kasih Allah akan dunia ini</string>
+  <string name="bookmark_style_selection">Penanda buku pemilihan teks</string>
+  <string name="bookmark_style_whole_verse">Penanda buku keseluruhan ayat</string>
+  <!--Switch in the label editor: reveals a separate style picker for whole-verse bookmarks.-->
+  <string name="bookmark_style_whole_verse_custom">Gunakan gaya berbeza untuk penanda buku keseluruhan ayat</string>
+  <!--Round 15a: the label-list style tags name the AXIS; the decoration itself shows the style.-->
+  <string name="bookmark_style_tag_selection">Pemilihan</string>
+  <string name="bookmark_style_tag_whole_verse">Keseluruhan ayat</string>
+  <string name="bookmark_style_tag_workspace">Ruang kerja</string>
+  <string name="show_style_examples">Tunjukkan contoh gaya</string>
+  <string name="labels_search_section">Cari</string>
+  <string name="labels_filter_section">Tunjukkan</string>
+  <string name="labels_filter_auto_assign">Label tetapan automatik sahaja</string>
+  <string name="labels_filter_favourite">Label kegemaran sahaja</string>
+  <!--Round 15a: the labels help legend. No %s placeholders — the icon is its own column.-->
+  <string name="manage_labels_help_checkbox">Tandakan label untuk menetapkannya kepada penanda buku ini.</string>
+  <string name="manage_labels_help_primary">Label utama. Warna dan gayanya ialah yang dipaparkan oleh penanda buku.</string>
+  <string name="manage_labels_help_autoassign">Tetapkan label ini secara automatik kepada setiap penanda buku baharu. Kilat berongga bermaksud mati.</string>
+  <string name="manage_labels_help_favourite">Kekalkan label dalam kegemaran anda untuk akses pantas.</string>
+  <string name="manage_labels_help_styles">Di bawah nama, satu contoh kecil menunjukkan rupa label: Pemilihan untuk penanda buku pemilihan teks, Keseluruhan ayat untuk penanda buku keseluruhan ayat, dan tag Ruang kerja untuk gaya yang diatasi oleh ruang kerja ini. Contoh yang dikelabukan tanpa hiasan bermaksud penanda buku label itu tidak dilukis. Sembunyikan contoh daripada menu ⋮.</string>
+  <string name="manage_labels_help_reorder">Susun semula senarai daripada menu ⋮.</string>
+  <string name="manage_labels_help_narrow_toggles">Pada skrin sempit, senarai tidak memaparkan ikon utama, tugas automatik dan kegemaran supaya nama label mempunyai ruang. Ketik label untuk menetapkannya dalam penyunting label.</string>
   <string name="added_to_bookmark">Diberikan kepada penanda buku ini</string>
   <string name="strongs_links">Pautan</string>
   <string name="strongs_text_and_links">Teks dan Pautan</string>
   <string name="strongs_hidden_links">Pautan Tersembunyi</string>
   <string name="verse_tip">Untuk memilih sebahagian atau banyak ayat, anda boleh menekan lama teks Alkitab</string>
-  <string name="permission_required">Kebenaran diperlukan</string>
   <string name="labels_search_hint">Cari</string>
+  <string name="label_assign_edit_labels">Edit label</string>
+  <string name="label_assign_filter_favourites">Kegemaran</string>
+  <string name="label_assign_filter_auto_assign">Umpuk automatik</string>
   <string name="search_mode_name_start">Nama (dari permulaan)</string>
   <string name="search_mode_name_contains">Nama (mengandungi)</string>
   <string name="search_mode_content">Kandungan</string>
   <string name="search_results_matches">%d padanan</string>
   <string name="search_results_match">1 padanan</string>
-  <string name="progress_status_permission">Untuk menunjukkan pemberitahuan (status muat turun, pemprosesan, status baca), kami memerlukan kebenaran anda.</string>
   <!--Discrete mode settings-->
   <string name="app_name_calculator">Kalkulator Mudah</string>
   <string name="prefs_persecution_cat">Tetapan untuk mereka yang dianiaya</string>
@@ -923,6 +1241,7 @@
   <string name="sync_group_n">Kumpulan %d</string>
   <string name="disable_sync">Nyahdayakan penyegerakan</string>
   <string name="open_in_window">Buka keputusan dalam tetingkap</string>
+  <string name="open_result_in_links_window">Buka hasil dalam tetingkap pautan</string>
   <!--Custom repositories-->
   <!--Custom document repositories that can store any AndBible-compatible documents. User can easily install documents from such repositories by adding repository url here.-->
   <string name="custom_repositories">Repositori tersuai</string>
@@ -930,10 +1249,8 @@
   <string name="custom_repositories_create_button_label">Tambah Repositori Tersuai</string>
   <string name="custom_repositories_info_button_label">Maklumat</string>
   <string name="repository_specification">URL repositori</string>
-  <string name="delete_custom_repository">Adakah anda ingin membuang repositori tersuai %s?</string>
   <string name="custom_repositories_help1">Untuk menambah repositori tersuai baharu, taip atau salin &amp; tampal URL repositori tersuai di sini.</string>
   <string name="custom_repositories_help2">Anda boleh membaca lebih banyak maklumat tentang repositori tersuai dalam %s.</string>
-  <string name="wiki_page">halaman WIKI</string>
   <string name="custom_repositories_help0">Anda boleh memasang dokumen dari repositori tersuai luaran dengan memasang repositori tersuai.</string>
   <string name="duplicate_custom_repository">Repositori dengan nama %s sudah wujud, tidak dapat menambah yang lain.</string>
   <string name="packages_dir">Direktori pakej (fail Zip)</string>
@@ -950,7 +1267,7 @@
   <string name="db_repositories">Repositori dan tetapan berkaitan</string>
   <string name="db_bookmarks">Penanda Buku, Nota Saya, Label dan Pad Kajian</string>
   <string name="synchronizing">Menyegerakkan…</string>
-  <string name="overrideBackup">Pangkalan data sedia ada yang tidak disegerakkan dengan peranti ini ditemui dalam Awan. Pangkalan data mengandungi %s. Apa yang anda ingin lakukan?</string>
+  <string name="notification_finished">Selesai</string>
   <string name="reading_plans_content">Rancangan bacaan dan statusnya</string>
   <string name="bookmarks_contents">Penanda Buku, Label dan Pad Kajian</string>
   <string name="workspaces_contents">Ruang Kerja dan Tetingkap</string>
@@ -970,22 +1287,46 @@
   <string name="reading_progress_calendar">Aktiviti Bacaan</string>
   <string name="reading_progress_cycle">Kitaran %d</string>
   <string name="reading_progress_new_cycle">Kitaran Baharu</string>
-  <string name="reading_progress_new_cycle_confirm">Mulakan kitaran bacaan baharu? Ini akan mula menjejaki kemajuan anda dari awal, sambil mengekalkan data kitaran sebelumnya.</string>
   <string name="reading_progress_previous_cycle">Kitaran sebelumnya</string>
   <string name="reading_progress_next_cycle">Kitaran seterusnya</string>
-  <string name="cloud_fetch_and_restore_initial">Salin dari Awan ke peranti ini</string>
-  <string name="cloud_create_new">Salin dari peranti ini ke Awan</string>
-  <string name="cloud_disable_sync">Batal &amp; nyahdayakan penyegerakan</string>
   <string name="cloud_sync_title">Penyegerakan peranti</string>
   <string name="reset_sync">Log Keluar</string>
   <string name="prefs_reset_sync_summary">Nyahdayakan penyegerakan dan tetapkan semula tetapan berkaitan.</string>
-  <string name="sync_confirmation">Adakah anda pasti ingin log keluar dan tetapkan semula penyegerakan?</string>
   <string name="cloud_info">Maklumat awan</string>
   <string name="cloud_info_summary">Data dalam storan awan: %s Mb</string>
   <string name="sync_adapter">Bahagian Belakang Penyegerakan</string>
   <string name="sync_adapter_summary">Semasa: %s</string>
+  <string name="sync_adapter_unavailable">Penyegerakan dilumpuhkan kerana bahagian belakang yang disimpan tidak tersedia pada peranti ini. Pilih bahagian belakang yang disokong untuk menyediakan penyegerakan.</string>
   <string name="adapters_google_drive">Google Drive</string>
-  <string name="adapters_next_cloud">Next Cloud</string>
+  <string name="google_drive_signin_incomplete">Log masuk tidak diselesaikan. Anda boleh menutup tab ini dan kembali ke AndBible.</string>
+  <string name="google_drive_signin_done">Telah log masuk. Anda boleh menutup tab ini dan kembali ke AndBible.</string>
+  <string name="google_drive_signin_required">Log masuk Google Drive anda telah tamat tempoh atau dibatalkan. Log masuk semula untuk terus menyegerak.</string>
+  <string name="google_drive_no_account">Akaun Google tidak dapat digunakan untuk penyegerakan Google Drive. Pastikan akaun Google telah ditambah pada peranti ini (dalam tetapan peranti), kemudian log masuk semula dalam tetapan penyegerakan dan pilih akaun tersebut.</string>
+  <string name="google_drive_signin_interrupted">Log masuk Google terganggu. Cuba lagi.</string>
+  <string name="adapters_next_cloud">Nextcloud</string>
+  <string name="adapters_webdav">WebDAV</string>
+  <string name="sync_server_url_hint">Alamat pelayan anda, cth. https://cloud.example.com (https:// ditambah jika anda tinggalkan)</string>
+  <string name="webdav_server_url_hint">Alamat folder WebDAV, cth. https://nas.local/dav/ atau https://cloud.example.com/remote.php/dav/files/USERNAME/</string>
+  <string name="sync_server_url_missing">Alamat pelayan tiada. Masukkan alamat pelayan penyegerakan anda.</string>
+  <string name="webdav_https_required">Penyegerakan memerlukan alamat https:// yang selamat.</string>
+  <string name="sync_waiting_for_pass">Menunggu penyegerakan semasa selesai…</string>
+  <string name="sync_pending_on">Akan dihidupkan</string>
+  <string name="sync_pending_off">Akan dimatikan</string>
+  <plurals name="sync_pending_changes">
+    <item quantity="other">%1$d perubahan</item>
+  </plurals>
+  <string name="sync_pending_leave_title">Gunakan perubahan penyegerakan anda?</string>
+  <string name="sync_checking_cloud_title">Menyemak awan…</string>
+  <string name="sync_checking_cloud_text">Mencari data yang telah disegerakkan oleh peranti lain.</string>
+  <string name="webdav_certificate_title">Sijil pelayan</string>
+  <string name="adapters_icloud_drive">iCloud Drive</string>
+  <string name="webdav_untrusted_certificate_title">Sijil pelayan tidak dipercayai</string>
+  <string name="webdav_untrusted_certificate_message">Sijil %1$s tidak dipercayai oleh Android. Percayai hanya jika anda mengenalinya, contohnya kerana anda sendiri yang menyediakan pelayan ini.\n\nSubjek: %2$s\nPenerbit: %3$s\nSah: %4$s – %5$s\nSHA-256: %6$s</string>
+  <string name="webdav_trust_certificate">Percayai sijil ini</string>
+  <string name="webdav_wrong_credentials">Nama pengguna atau kata laluan salah.</string>
+  <string name="webdav_not_a_folder">Alamat itu bukan folder WebDAV.</string>
+  <string name="webdav_certificate_changed">Sijil pelayan telah berubah. Penyegerakan dijeda sehingga anda mengesahkan sijil baharu, yang akan ditanyakan oleh AndBible apabila ia dibuka atau menyegerak di latar depan seterusnya.</string>
+  <string name="webdav_storage_full">Storan pelayan penuh.</string>
   <string name="auth_server_uri">URL pelayan</string>
   <string name="auth_username">Nama pengguna</string>
   <string name="auth_password">Kata laluan</string>
@@ -994,13 +1335,6 @@
   <string name="synchronization_categories">Kategori penyegerakan</string>
   <string name="sync_general_settings">Maklumat &amp; tetapan umum</string>
   <string name="sync_introduction">Pengenalan</string>
-  <string name="are_you_sure">Adakah anda pasti?</string>
-  <string name="are_you_sure_reset_local">Ini akan menetapkan semula pangkalan data tempatan anda untuk %s dengan kandungan yang kini disimpan dalam perkhidmatan awan.</string>
-  <string name="are_you_sure_reset_cloud">Ini akan menetapkan semula pangkalan data awan anda untuk %s dengan kandungan yang anda miliki dalam peranti ini.</string>
-  <string name="sync_cant_fetch">Versi pangkalan data atau fail tampalan yang disimpan dalam Awan lebih tinggi daripada yang disokong oleh aplikasi ini.</string>
-  <string name="sync_disabling">Menyahdayakan penyegerakan untuk %s buat masa ini.</string>
-  <string name="sync_update_app">Sila kemas kini aplikasi untuk meneruskan penyegerakan.</string>
-  <string name="sign_in_failed">Log masuk ke perkhidmatan bahagian belakang penyegerakan gagal.</string>
   <!--... after restoring from backup file-->
   <string name="disabling_sync">Menyahdayakan penyegerakan awan. Anda perlu mengaktifkan semula secara manual selepas pemulihan.</string>
   <string name="report">Lapor</string>
@@ -1010,25 +1344,26 @@
   <!--MyBible/MySword module support-->
   <string name="sqlite_cant_read">Tidak dapat membaca fail</string>
   <string name="sqlite_invalid_file">Fail modul atau nama fail tidak sah: %s</string>
+  <string name="module_open_failed">Tidak dapat membuka modul: %s</string>
   <string name="sqlite_cant_write">Tidak dapat menulis (menimpa) fail</string>
   <string name="install_failed_reason">Pemasangan modul gagal kerana sebab berikut: %s.</string>
   <string name="no_file_manager">Tiada aplikasi ditemui untuk memilih fail. Sila pasang pengurus fail dan cuba lagi.</string>
   <!--Other / uncategorized-->
-  <string name="app_opened_elsewhere">Aplikasi dibuka di tempat lain</string>
-  <string name="open_here">Buka di sini</string>
-  <string name="external_link">Pautan luaran</string>
-  <string name="external_link_question">Ini akan membuka pautan luaran %s dalam aplikasi penyemak imbas, adakah anda ingin meneruskan?</string>
+  <string name="external_link_dont_ask_again">Jangan tanya lagi untuk %s</string>
   <string name="nameless">Tajuk tidak ditakrifkan</string>
   <string name="prefs_in_window_bible_bookmark_modal_buttons_title">Tindakan satu ketukan (Alkitab)</string>
   <string name="prefs_in_window_gen_bookmark_modal_buttons_title">Tindakan satu ketukan (Lain-lain)</string>
   <string name="prefs_in_window_bookmark_modal_buttons_description">Apabila teks diketuk, tetingkap tindakan satu ketukan dipaparkan. Butang tindakan mana yang perlu ditunjukkan?</string>
   <string name="processing_epub">Memproses EPUB: %s</string>
+  <string name="epub_no_readable_chapters">Tiada bab yang boleh dibaca ditemui dalam “%s”</string>
+  <string name="epub_no_readable_chapters_help">Cuba import salinan EPUB ini yang lain, atau semak bahawa ia mengandungi bab yang boleh dibaca.</string>
   <string name="buy_development">Beli masa pembangunan</string>
   <string name="buy_development2">Sokong projek</string>
   <string name="dont_show">Jangan tunjukkan mesej ini lagi</string>
   <string name="pref_font_size_multiplier_title">Pendarab saiz fon</string>
   <string name="pref_font_size_multiplier_summary_1">Gandakan saiz fon teks dengan nombor ini.</string>
   <string name="pref_font_size_multiplier_summary_2">Berguna jika anda mempunyai peranti yang disegerakkan yang digunakan dengan fon yang lebih besar.</string>
+  <string name="pref_font_size_multiplier_percent_format">%d %%</string>
   <string name="current_value">Nilai semasa: %s</string>
   <string name="prefs_bible_view_swipe_mode_title">Tindakan untuk isyarat leret kiri / kanan</string>
   <string name="prefs_bible_view_swipe_mode_summary">Isyarat leret kiri / kanan boleh digunakan untuk pergi ke halaman / bab seterusnya.</string>
@@ -1064,8 +1399,6 @@
   <string name="memorize_include_reference_summary">Tambah rujukan ayat (cth. Yohanes 3:16) sebagai item terakhir untuk dihafal</string>
   <string name="reading_progress_settings">Kemajuan &amp; hafalan</string>
   <string name="reading_progress_settings_summary">Tetapan penjejakan automatik, hafalan, dan latihan menaip</string>
-  <string name="memorize_confirm_unmark">Buang status dihafal untuk %s?</string>
-  <string name="memorize_confirm_remove_target">Buang matlamat hafalan %s?</string>
   <string name="memorize_tab_reading">Bacaan</string>
   <string name="memorize_tab_memorization">Hafalan</string>
   <string name="memorize_verses_memorized">Dihafal</string>
@@ -1091,7 +1424,6 @@
   <string name="llm_reset_usage_title">Set semula data penggunaan</string>
   <string name="llm_reset_usage_summary">Kosongkan penjejakan token dan kos kumulatif</string>
   <string name="llm_reset_usage_confirm_title">Set semula data penggunaan?</string>
-  <string name="llm_reset_usage_confirm_message">Ini akan mengosongkan semua data penggunaan kumulatif.</string>
   <string name="llm_custom_input_price_title">Harga input ($/Mtoken)</string>
   <string name="llm_custom_output_price_title">Harga output ($/Mtoken)</string>
   <string name="llm_cost_total">Jumlah: %1$s</string>
@@ -1105,10 +1437,9 @@
   <string name="llm_parse_error_no_choices">Tiada pilihan dalam respons OpenAI</string>
   <string name="llm_parse_error_openai">Gagal menghurai respons OpenAI: %1$s</string>
   <string name="llm_parse_error_anthropic">Gagal menghurai respons Anthropic: %1$s</string>
+  <string name="llm_error_empty_response">Model mengembalikan respons kosong.</string>
   <string name="llm_error_unknown">Ralat tidak diketahui</string>
   <string name="llm_error_max_iterations">Lelaran maksimum (%1$d) dicapai tanpa penyiapan</string>
-  <string name="llm_continue_iterations_title">Teruskan?</string>
-  <string name="llm_continue_iterations_message">Ejen AI telah mencapai had %1$d lelaran tanpa menyiapkan. Teruskan untuk %2$d lelaran lagi?</string>
   <string name="agent_max_iterations_title">Lelaran ejen maksimum</string>
   <string name="agent_max_iterations_summary">Lelaran maksimum sebelum meminta untuk meneruskan (0 = tanpa had)</string>
   <string name="ask_model_before_run_title">Tanya model sebelum jalankan</string>
@@ -1149,13 +1480,14 @@
   <string name="prompt_max_iterations_unlimited">Tanpa had</string>
   <string name="prompt_max_iterations_global_default">Lalai global (%d)</string>
   <string name="prompt_max_iterations_summary_with_value">Gantikan lelaran maksimum global untuk prompt ini. 0 = tanpa had.\nSemasa: %s</string>
+  <string name="prompt_max_iterations_use_global">Gunakan tetapan global (%s)</string>
   <!--Prompt Manager-->
   <string name="manage_prompts">Urus Prompt AI</string>
   <string name="manage_prompts_summary">Buat dan edit prompt AI</string>
   <string name="ai_settings">Tetapan AI</string>
   <string name="ai_connection_settings">Tetapan sambungan</string>
   <string name="ai_setup_title">Konfigurasi AI</string>
-  <string name="ai_setup_description">AndBible boleh menggunakan AI untuk menterjemah teks Alkitab, menerangkan ayat, membuat ringkasan, dan banyak lagi. Untuk bermula, konfigurasikan sambungan ke penyedia API yang serasi dengan OpenAI.</string>
+  <string name="ai_setup_description">AndBible boleh menggunakan AI untuk menterjemah teks Alkitab, menerangkan ayat, membuat ringkasan dan banyak lagi. Untuk bermula, konfigurasikan sambungan kepada pembekal AI, seperti OpenAI, Anthropic atau Google Gemini.</string>
   <string name="ai_configure_button">Konfigurasi Sambungan</string>
   <string name="ai_settings_shortcut_summary">Tetapan sambungan AI dan prompt</string>
   <string name="ai_provider_tier_recommended">Disyorkan</string>
@@ -1167,7 +1499,6 @@
   <string name="ai_models_summary_none">Tiada model dikonfigurasi</string>
   <string name="ai_add_provider">Tambah penyedia</string>
   <string name="ai_provider_edit">Edit</string>
-  <string name="ai_provider_delete_confirm">Padamkan penyedia \"%1$s\"? Prompt yang menggunakan penyedia ini akan kembali ke lalai.</string>
   <string name="ai_provider_api_key_not_set">Kunci API tidak ditetapkan</string>
   <string name="ai_provider_select_type">Pilih jenis penyedia</string>
   <string name="ai_provider_name">Nama penyedia</string>
@@ -1187,7 +1518,6 @@
   <string name="edit_model_title">Edit model</string>
   <string name="model_saved">Model disimpan</string>
   <string name="model_deleted">Model dipadamkan</string>
-  <string name="model_delete_confirm">Padamkan model \"%1$s\"?</string>
   <string name="model_set_default">Tetapkan sebagai model lalai</string>
   <string name="model_select_provider">Penyedia</string>
   <string name="model_supported_badge">✓ Disokong</string>
@@ -1227,7 +1557,6 @@
   <string name="ai_disclaimer_point8">Data anda dihantar ke pelayan penyedia AI yang anda pilih. Dengan menggunakan kunci API, anda menerima syarat dan dasar privasi penyedia tersebut. Model yang di-hos sendiri adalah mungkin tetapi memerlukan kepakaran teknikal yang lebih, dan mungkin tidak menghasilkan keputusan sebaik model komersial.</string>
   <string name="ai_disclaimer_point9">Penyedia AI mengenakan bayaran untuk penggunaan API. Anggaran kos yang ditunjukkan dalam AndBible adalah anggaran — sentiasa semak pengebilan penyedia anda untuk caj sebenar.</string>
   <string name="ai_disclaimer_accept_title">Terima Penafian AI</string>
-  <string name="ai_disclaimer_accept_button">Saya menerima dan mengambil tanggungjawab penuh</string>
   <string name="prompt_permission_mode">Mod kebenaran</string>
   <string name="prompt_permission_mode_description">Mengawal bila pengesahan pengguna diperlukan sebelum AI melakukan operasi tulis. Tetapan setiap alat di bawah boleh mengatasi ini untuk alat individu.</string>
   <string name="agent_permission_mode_summary">Mengawal bila pengesahan pengguna diperlukan sebelum operasi tulis AI</string>
@@ -1282,6 +1611,7 @@
   <string name="built_in_prompt_notice">Ini adalah prompt terbina dalam dan tidak boleh diedit. Gunakan \"Salin untuk disesuaikan\" untuk membuat salinan yang boleh diedit.</string>
   <string name="copy_to_customize">Salin untuk disesuaikan</string>
   <string name="prompt_copied">Prompt disalin</string>
+  <string name="prompt_copy_failed">Prompt tidak dapat disalin. Ia mungkin telah dipadamkan.</string>
   <string name="delete_prompt_confirmation">Padamkan prompt \"%s\"?</string>
   <string name="prompt_name_required">Nama prompt diperlukan</string>
   <string name="prompt_template_required">Templat prompt diperlukan</string>
@@ -1342,7 +1672,6 @@
   <string name="default_prompt_custom_desc">Jalankan tugasan tersuai pada petikan yang dipilih</string>
   <string name="default_prompt_custom_template">Ikut spesifikasi tugasan pengguna untuk petikan Alkitab yang dipilih.</string>
   <string name="copy">Salin</string>
-  <string name="delete_prompt_confirm_message">Adakah anda pasti ingin memadamkan prompt ini?</string>
   <string name="ai_hide_prompt">Sembunyikan</string>
   <string name="ai_restore_hidden_prompts">Pulihkan prompt yang disembunyikan</string>
   <string name="ai_prompt_hidden">Prompt disembunyikan</string>
@@ -1427,8 +1756,6 @@
   <string name="permission_allow_all_session">Benarkan semua alat sesi ini</string>
   <string name="permission_allow_always">Sentiasa benarkan \"%1$s\"</string>
   <string name="permission_deny">Tolak</string>
-  <string name="permission_always_allow_confirm_title">Sentiasa benarkan?</string>
-  <string name="permission_always_allow_confirm">Adakah anda pasti ingin sentiasa membenarkan \"%1$s\" secara kekal?</string>
   <string name="permission_always_allow_confirm_reset_hint">Anda boleh menetapkan semula ini dalam Tetapan AI.</string>
   <!--Agent Tool Permission Settings-->
   <string name="manage_tool_permissions_title">Kebenaran alat</string>
@@ -1489,6 +1816,8 @@
   <string name="tool_option_default_disabled">Lalai (dinyahdayakan)</string>
   <string name="tool_option_default_allowed">Lalai (dibenarkan)</string>
   <string name="tool_option_default_denied">Lalai (ditolak)</string>
+  <string name="tool_description_info">Tunjukkan perihalan alat</string>
+  <string name="tool_permission_mixed">Campuran</string>
   <!--Per-Prompt Model Override-->
   <string name="prompt_model_override">Model</string>
   <string name="prompt_model_default">Lalai</string>
@@ -1508,6 +1837,12 @@
   <string name="agent_log_response_received">Respons diterima</string>
   <string name="agent_log_saved">Disimpan: %s</string>
   <string name="agent_log_done">Selesai: %s</string>
+  <string name="agent_activity_title">Ejen AI</string>
+  <string name="agent_activity_title_in">Ejen AI: %s</string>
+  <string name="agent_activity_waiting">Menunggu kebenaran anda</string>
+  <string name="agent_activity_waiting_for">Menunggu kebenaran anda: %s</string>
+  <string name="agent_activity_failed">Ejen AI gagal</string>
+  <string name="agent_activity_attention_needed">Ejen AI memerlukan perhatian anda</string>
   <string name="agent_log_cancelled">Dibatalkan</string>
   <string name="agent_already_running">Ejen AI sudah berjalan. Sila tunggu atau hentikannya dahulu.</string>
   <!--AI Agent Notifications-->
@@ -1525,18 +1860,23 @@
   <string name="my_document_new_name">Dokumen %d</string>
   <string name="my_document_create_title">Buat dokumen baharu</string>
   <string name="my_document_rename_title">Namakan semula dokumen</string>
-  <string name="my_document_delete_confirmation">Padamkan dokumen \"%s\"?</string>
-  <string name="my_document_cannot_delete_ai_documents">Dokumen AI tidak boleh dipadamkan semasa ia mengandungi halaman. Padamkan halaman dahulu.</string>
+  <string name="show_secret">Tunjukkan</string>
+  <string name="hide_secret">Sembunyikan</string>
+  <string name="ai_documents_name">Dokumen AI</string>
+  <string name="ai_documents_description">Dokumen yang dijana secara automatik oleh AI</string>
   <string name="my_document_save_changes">Simpan perubahan?</string>
   <string name="my_document_no_description">Tiada penerangan</string>
   <string name="my_document_edit_description">Edit penerangan</string>
   <string name="my_document_pages_title">%s - Halaman</string>
-  <string name="my_document_pages_empty">Tiada halaman dalam dokumen ini.</string>
   <string name="my_document_page_rename_title">Namakan semula halaman</string>
-  <string name="my_document_page_delete_confirmation">Padamkan halaman \"%s\"?</string>
+  <string name="my_document_pages_delete_confirmation">Padamkan halaman ini?</string>
+  <string name="my_documents_switch_document">Tukar dokumen</string>
   <string name="my_document_new_page_name">Halaman %1$d</string>
   <string name="my_document_create_page_title">Halaman baharu</string>
   <string name="my_document_content_type_label">Jenis kandungan</string>
+  <string name="my_document_content_type_markdown">Markdown</string>
+  <string name="my_document_content_type_html">HTML</string>
+  <string name="my_document_pages_empty">Tiada halaman dalam dokumen ini.</string>
   <string name="my_document_import_page">Import Markdown/HTML</string>
   <string name="my_document_export_page">Eksport halaman</string>
   <string name="my_document_imported_page_name">Diimport</string>
@@ -1596,7 +1936,6 @@
   <string name="cloud_doc_show_removed">Tunjukkan dokumen yang dibuang</string>
   <string name="cloud_doc_status_removed">Dibuang daripada awan</string>
   <string name="cloud_doc_status_still_installed">masih dipasang di sini</string>
-  <string name="cloud_doc_purge_confirm">Buang \"%1$s\" daripada sejarah awan secara kekal? Jika ia masih dipasang pada peranti lain, peranti itu mungkin memuat naiknya semula ke awan pada penyegerakan seterusnya.</string>
   <string name="cloud_doc_action_download">Muat turun</string>
   <string name="cloud_doc_action_push">Muat naik ke awan</string>
   <string name="cloud_doc_action_remove_cloud">Buang daripada awan</string>
@@ -1607,8 +1946,6 @@
   <string name="cloud_doc_action_dont_sync">Jangan segerakkan ke awan</string>
   <string name="cloud_doc_action_allow_sync">Segerakkan ke awan</string>
   <string name="cloud_doc_action_purge">Buang daripada sejarah awan</string>
-  <string name="cloud_doc_remove_all_confirm">Buang %1$s daripada awan dan daripada semua peranti anda, termasuk peranti ini?</string>
-  <string name="cloud_doc_remove_cloud_confirm">Buang %1$s daripada awan? Salinan pada peranti ini dikekalkan; peranti yang mempunyai penyegerakan dokumen dihidupkan juga akan membuangnya.</string>
   <string name="cloud_doc_sync_now">Segerakkan sekarang</string>
   <string name="cloud_doc_rescan">Imbas semula daripada awan</string>
   <string name="cloud_doc_sync_now_download">Muat turun dokumen baharu dan dikemas kini</string>
@@ -1620,6 +1957,12 @@
   <string name="cloud_doc_summary_download">Muat turun %1$d</string>
   <string name="cloud_doc_summary_download_size">Muat turun %1$d (%2$s)</string>
   <string name="cloud_doc_wifi_waiting">Muat turun automatik akan bermula pada Wi-Fi.</string>
+    <plurals name="cloud_doc_sync_now_count">
+        <item quantity="other">%1$d dokumen</item>
+    </plurals>
+    <plurals name="cloud_doc_sync_now_count_size">
+        <item quantity="other">%1$d dokumen (%2$s)</item>
+    </plurals>
   <string name="cloud_doc_sync_now_count_none">Tiada apa-apa untuk dipindahkan</string>
   <string name="cloud_doc_selected_count">%1$d dipilih</string>
   <string name="cloud_doc_bulk_skipped">%1$d dilangkau, tidak berkenaan</string>
@@ -1630,4 +1973,409 @@
   <string name="document_sync_started">Penyegerakan dokumen bermula</string>
   <string name="document_sync_enable_dialog_title">Mula menyegerakkan dokumen?</string>
   <string name="document_sync_enable_dialog_nothing">Tiada dokumen untuk dipindahkan lagi. Dokumen yang baharu dipasang akan disegerakkan secara automatik.</string>
+  <string name="help_document_sync_text">Penyegerakan dokumen menyalin Alkitab, ulasan dan dokumen lain yang anda pasang ke awan dan memastikannya disegerakkan merentas peranti anda. Gunakan paparan ini untuk melihat apa yang disimpan di awan, memuat turun atau memuat naik dokumen individu, mengalih keluar dokumen, dan mengawal apa yang disegerakkan ke peranti ini.</string>
+  <string name="background_image_title">Imej latar belakang</string>
+  <string name="background_image_none">Tiada latar belakang</string>
+  <string name="background_image_import">Import dari galeri…</string>
+  <string name="background_image_empty">Belum ada imej diimport. Ketik \"Import dari galeri…\" untuk menambah satu.</string>
+  <string name="background_image_importing">Mengimport…</string>
+  <string name="background_image_day">Imej latar belakang (siang)</string>
+  <string name="background_image_night">Imej latar belakang (malam)</string>
+  <string name="background_image_opacity_day">Kelegapan imej latar belakang (siang)</string>
+  <string name="background_image_opacity_night">Kelegapan imej latar belakang (malam)</string>
+  <string name="background_image_change">Tukar</string>
+  <string name="color_picker_title">Pilih Warna</string>
+  <string name="color_picker_presets">Pratetap</string>
+  <string name="color_picker_custom">Tersuai</string>
+  <string name="bookmark_expand_row">Tunjukkan teks penuh</string>
+  <string name="bookmark_collapse_row">Tunjukkan kurang</string>
+  <string name="bookmark_label_filter">Tapis mengikut label</string>
+  <string name="document_quick_all_documents">Semua dokumen…</string>
+  <string name="document_quick_tab_recent">Terkini</string>
+  <string name="document_quick_tab_for_verse">Ayat ini</string>
+  <string name="document_quick_tab_last_filter">Penapis terakhir</string>
+  <string name="document_quick_tab_all">Semua</string>
+  <!--Round 17e: document list filter/sort/group sheet-->
+  <string name="doc_arrange_title">Tapis dan isih</string>
+  <string name="doc_arrange_repository">Repositori</string>
+  <string name="doc_arrange_all_repositories">Semua repositori</string>
+  <string name="doc_arrange_sort">Susunan isihan</string>
+  <string name="doc_arrange_group_by">Kumpulkan mengikut</string>
+  <string name="doc_arrange_remember">Ingat tetapan ini</string>
+  <string name="doc_arrange_reset">Set semula kepada lalai</string>
+  <string name="doc_arrange_more_filters">Lebih banyak penapis</string>
+  <string name="doc_arrange_reorder">Susun semula</string>
+  <string name="doc_sort_ascending">Menaik</string>
+  <string name="doc_sort_descending">Menurun</string>
+  <string name="doc_sort_status">Status</string>
+  <string name="doc_sort_recommended">Disyorkan dahulu</string>
+  <string name="doc_sort_name">Nama</string>
+  <string name="doc_sort_size">Saiz</string>
+  <string name="doc_group_none">Tiada pengumpulan</string>
+  <!--Round 17e-1: per-value labels for a STATUS-grouped list's headers (documentGroupHeaderLabel
+         in DocumentSelectionScreen.kt), one per DocRow.sortStatusRank value. Distinct from the
+         "doc_sort_status" dimension name ("Status") used in the sort-order sheet.-->
+  <string name="doc_group_status_downloading">Sedang dimuat turun</string>
+  <string name="doc_group_status_update_available">Kemas kini tersedia</string>
+  <string name="doc_group_status_installed">Dipasang</string>
+  <string name="doc_group_status_not_installed">Tidak dipasang</string>
+  <string name="prompt_filter_title">Tapis prompt</string>
+  <string name="prompt_filter_type">Jenis</string>
+  <string name="prompt_type_addon">Tambahan</string>
+  <string name="prompt_type_user">Tersuai</string>
+  <string name="prompt_filter_clear">Kosongkan penapis</string>
+  <string name="prompt_favorite_add">Tambah ke kegemaran</string>
+  <string name="prompt_favorite_remove">Alih keluar daripada kegemaran</string>
+  <string name="window_unmaximise">Pulihkan semua tetingkap</string>
+  <string name="window_menu_button">Menu tetingkap</string>
+  <string name="paste_from_clipboard">Tampal</string>
+  <!--R3 (accessibility audit)-->
+  <string name="sheet_drag_handle">Pemegang seret</string>
+  <!--I3b legacy migration-->
+  <string name="legacy_migration_progress">Mengemas kini data anda…</string>
+  <string name="legacy_migration_progress_neutral">Mengemas kini…</string>
+  <string name="legacy_migration_failed_title">Data anda tidak dapat dikemas kini</string>
+  <string name="legacy_migration_failed_message">Data anda daripada versi aplikasi sebelumnya selamat dan tidak berubah pada peranti ini. Pilih apa yang hendak dilakukan seterusnya.</string>
+  <string name="legacy_migration_failed_keychain">Kata laluan tersimpan daripada versi sebelumnya tidak dapat dibaca. Buka kunci peranti anda, kemudian tutup dan buka semula aplikasi.</string>
+  <string name="legacy_migration_rollback_pending">Kemas kini terganggu dan belum dibatalkan sepenuhnya. Tutup dan buka semula aplikasi untuk menyelesaikan pembatalan.</string>
+  <string name="legacy_migration_save_old_data">Simpan data lama</string>
+  <string name="legacy_migration_send_report">Hantar laporan ralat</string>
+  <string name="legacy_migration_try_again">Cuba lagi</string>
+  <string name="legacy_migration_try_again_hint">Tutup aplikasi dan buka semula untuk mencuba lagi.</string>
+  <string name="legacy_migration_restore_backup">Pulihkan sandaran</string>
+  <string name="legacy_migration_start_fresh">Mula tanpa data lama</string>
+  <string name="legacy_migration_start_fresh_confirm">Data lama anda kekal pada peranti ini. Anda boleh mengimportnya kemudian dalam Tetapan.</string>
+  <string name="legacy_import_title">Import data daripada versi aplikasi sebelumnya</string>
+  <string name="legacy_import_summary">Gantikan data semasa dengan data versi aplikasi sebelumnya</string>
+  <string name="legacy_import_confirm">Ini menggantikan ruang kerja, penanda buku dan data lain anda yang sedia ada dengan data versi aplikasi sebelumnya. Satu salinan data semasa anda disimpan pada peranti ini.</string>
+  <string name="legacy_import_reopen">Tutup aplikasi dan buka semula untuk mengimport data anda.</string>
+  <string name="legacy_notice_icloud">Penyegerakan kini menggunakan iCloud Drive. Hidupkan semula dalam Tetapan → Segerak. Peranti ini mengekalkan apa yang ada padanya; perubahan daripada peranti anda yang lain tiba selepas penyegerakan disediakan semula. Untuk mengosongkan data iCloud lama: Tetapan → nama anda → iCloud → Urus Storan → AndBible.</string>
+  <string name="legacy_notice_nextcloud">Sambungan Nextcloud anda telah dibawa bersama, tetapi penyegerakan dimatikan. Hidupkan dalam Tetapan → Segerak dan pilih untuk mengambil daripada awan atau membuat yang baharu.</string>
+  <string name="legacy_notice_nextcloud_unsent">Sesetengah perubahan pada peranti ini belum dihantar ke Nextcloud. Ia tidak dihantar dan kekal hanya pada peranti ini.</string>
+    <plurals name="legacy_notice_bookmarks_skipped">
+        <item quantity="other">%1$d penanda buku tidak dapat diletakkan dengan tepat dan tidak diimport. Ia disimpan bersama data lama anda pada peranti ini.</item>
+    </plurals>
+  <!--H2: platform-neutral iOS recommendation.-->
+  <string name="tell_friend_message2_device">Ia ialah aplikasi kajian Alkitab luar talian yang berkuasa, namun mudah digunakan.</string>
+  <string name="webdav_untrusted_certificate_message_device">Sijil %1$s tidak dipercayai oleh peranti ini. Percayai hanya jika anda mengenalinya, contohnya kerana anda sendiri yang menyediakan pelayan ini.\n\nSubjek: %2$s\nPenerbit: %3$s\nSah: %4$s – %5$s\nSHA-256: %6$s</string>
+  <!--I2c-B-->
+  <string name="custom_repository_https_required">Repositori tersuai mesti menggunakan alamat https:// yang selamat.</string>
+  <string name="custom_repository_https_required_refresh">%1$s menggunakan alamat http://. Hanya repositori https:// boleh digunakan.</string>
+  <string name="document_sync_activity_title">Penyegerakan dokumen</string>
+  <string name="document_sync_enabled">Penyegerakan dokumen dihidupkan</string>
+  <string name="document_sync_disabled">Penyegerakan dokumen dimatikan</string>
+  <string name="document_sync_no_transfer">tiada pemindahan dokumen sedang berjalan</string>
+  <string name="document_sync_settings_summary">%1$s; %2$s</string>
+  <string name="document_sync_transfer_running">Pemindahan dokumen sedang berjalan</string>
+  <string name="document_sync_counts">%1$d / %2$d operasi</string>
+  <string name="document_sync_idle">Penyegerakan dokumen melahu: %1$s</string>
+  <string name="document_sync_running">Penyegerakan dokumen sedang berjalan: %1$s</string>
+  <string name="document_sync_finished">Baris gilir penyegerakan dokumen selesai: %1$s</string>
+  <string name="document_sync_failed">Baris gilir penyegerakan dokumen gagal: %1$s</string>
+  <string name="document_sync_incomplete">Penyegerakan dokumen tidak lengkap: %1$s. Buka AndBible dan jalankan penyegerakan semula.</string>
+  <string name="document_sync_cancelled">Penyegerakan dokumen dibatalkan: %1$s</string>
+  <string name="document_sync_interrupted">Penyegerakan dokumen terganggu: %1$s. Buka AndBible dan jalankan penyegerakan semula.</string>
+  <string name="document_sync_operation_push">Memuat naik</string>
+  <string name="document_sync_operation_download">Memuat turun</string>
+  <string name="document_sync_operation_remove">Mengalih keluar</string>
+  <string name="document_sync_operation_purge">Membersihkan</string>
+  <string name="document_sync_operation_uninstall">Menyahpasang</string>
+  <string name="document_sync_operation_label">%1$s %2$s</string>
+  <string name="document_sync_running_detail">%1$s — %2$s</string>
+  <string name="document_sync_running_bytes">%1$s — %2$s: %3$d bait diterima</string>
+  <string name="document_sync_running_bytes_total">%1$s — %2$s: %3$d / %4$d bait diterima</string>
+  <string name="document_sync_finishing">%1$s — %2$s: menyelesaikan operasi</string>
+  <string name="release_notice_kicker">AndBible %s</string>
+  <string name="release_notice_headline_start">Alkitab anda,</string>
+  <string name="release_notice_headline_accent">kini pada setiap peranti</string>
+  <string name="release_notice_platform_iphone_ipad">iPhone &amp; iPad</string>
+  <string name="release_notice_video_title">Lihat yang baharu dalam %s</string>
+  <string name="release_notice_video_subtitle">Lawatan video di YouTube</string>
+  <string name="release_notice_computer_title">Muat turun AndBible pada komputer anda</string>
+  <string name="release_notice_computer_subtitle">Windows, Mac dan Linux</string>
+  <string name="release_notice_share_title">Kongsi AndBible dengan rakan</string>
+  <string name="release_notice_share_subtitle">Pautan atau kod QR · juga dalam menu</string>
+  <string name="release_notice_sponsor">Taja pembangunan</string>
+  <string name="release_notice_website">Lawati andbible.org</string>
+  <string name="release_notice_free_no_ads">AndBible percuma dan tiada iklan</string>
+  <string name="release_notice_dont_show_again">Jangan tunjuk lagi</string>
+  <string name="release_notice_platform_install">Buka arahan pemasangan</string>
+  <string name="recommend_intro">Saya ingin mengesyorkan AndBible kepada anda.</string>
+  <string name="recommend_body">Ia ialah aplikasi kajian Alkitab percuma tanpa iklan untuk telefon, tablet dan komputer.</string>
+  <string name="recommend_get_it">Muat turun di sini: %s</string>
+  <string name="recommend_share_link">Kongsi pautan</string>
+  <string name="recommend_qr_caption">Imbas untuk memuat turun AndBible untuk telefon, tablet atau komputer anda.</string>
+  <string name="desktop_activation_failed">AndBible sudah berjalan, tetapi tetingkapnya tidak bertindak balas. Beralih kepada contoh yang sedang berjalan dan cuba lagi. Fail masuk tidak disahkan telah diterima.</string>
+  <!--dialog copy: B3a-->
+  <string name="ai_cannot_be_undone_detail">Ini tidak boleh dibuat asal.</string>
+  <string name="ai_raw_log_delete_lead">Padamkan log ini?</string>
+  <string name="ai_provider_delete_lead">Padamkan penyedia “%1$s”?</string>
+  <string name="ai_provider_delete_detail">Prompt yang menggunakannya kembali kepada penyedia lalai.</string>
+  <string name="ai_model_delete_lead">Padamkan model “%1$s”?</string>
+  <string name="ai_prompt_delete_named_lead">Padamkan prompt “%1$s”?</string>
+  <string name="ai_prompt_delete_lead">Padamkan prompt ini?</string>
+  <string name="ai_reset_usage_detail">Jumlah token dan kos kembali kepada sifar. Ini tidak boleh dibuat asal.</string>
+  <string name="ai_reset_usage_button">Set semula</string>
+  <string name="ai_disclaimer_accept">Saya terima</string>
+  <string name="llm_continue_iterations_lead">Teruskan untuk %1$d lelaran lagi?</string>
+  <string name="llm_continue_iterations_detail">Ejen AI mencapai had %1$d lelaran tanpa selesai.</string>
+  <string name="llm_continue_button">Teruskan</string>
+  <string name="permission_always_allow_lead">Sentiasa benarkan “%1$s”?</string>
+  <string name="permission_always_allow_button">Sentiasa benarkan</string>
+  <string name="ai_bug_report_send_lead">Hantar laporan pepijat AI?</string>
+  <string name="ai_bug_report_send_button">Hantar</string>
+  <!--end dialog copy: B3a-->
+  <!--BEGIN generated by sitegen.app_toc, do not edit-->
+  <string name="user_guide_section_getting_started">Mula menggunakan</string>
+  <string name="user_guide_section_reading_workspace">Bacaan dan ruang kerja</string>
+  <string name="user_guide_section_bookmarks_notes">Penanda buku dan nota</string>
+  <string name="user_guide_section_study_tools">Alat kajian</string>
+  <string name="user_guide_section_bible_documents">Dokumen Alkitab</string>
+  <string name="user_guide_section_sharing_backup_sync">Perkongsian, sandaran dan penyegerakan</string>
+  <string name="user_guide_section_desktop_platforms">Desktop dan platform</string>
+  <string name="user_guide_section_customisation_advanced">Penyesuaian dan lanjutan</string>
+  <string name="user_guide_section_help_reference">Bantuan dan rujukan</string>
+  <string name="user_guide_page_getting_started">Pemasangan dan permulaan pertama</string>
+  <string name="user_guide_page_navigation">Mengenali selok-belok aplikasi</string>
+  <string name="user_guide_page_verse_action_dialog">Menu ayat</string>
+  <string name="user_guide_page_windows">Tetingkap</string>
+  <string name="user_guide_page_workspaces">Ruang kerja</string>
+  <string name="user_guide_page_look_and_feel">Penampilan dan tetapan</string>
+  <string name="user_guide_page_speak">Baca: dengar Alkitab</string>
+  <string name="user_guide_page_bookmarks">Penanda buku</string>
+  <string name="user_guide_page_labels">Label dan penyerlahan</string>
+  <string name="user_guide_page_notes">Nota</string>
+  <string name="user_guide_page_study_pads">Pad kajian</string>
+  <string name="user_guide_page_search">Carian</string>
+  <string name="user_guide_page_reading_plans">Rancangan bacaan</string>
+  <string name="user_guide_page_reading_progress">Kemajuan bacaan</string>
+  <string name="user_guide_page_memorize">Hafal</string>
+  <string name="user_guide_page_ai">Pembantu kajian Alkitab AI</string>
+  <string name="user_guide_page_usage">Aliran kerja kajian</string>
+  <string name="user_guide_page_documents">Pustaka dokumen</string>
+  <string name="user_guide_page_my_documents">Dokumen saya dan buku EPUB</string>
+  <string name="user_guide_page_custom_repositories">Repositori tersuai</string>
+  <string name="user_guide_page_share">Perkongsian</string>
+  <string name="user_guide_page_bible_links">Pautan Alkitab</string>
+  <string name="user_guide_page_backup_restore">Sandaran dan pemulihan</string>
+  <string name="user_guide_page_cloud_sync">Penyegerakan awan</string>
+  <string name="user_guide_page_document_sync">Penyegerakan dokumen</string>
+  <string name="user_guide_page_desktop">AndBible pada Windows dan Linux</string>
+  <string name="user_guide_page_platform_differences">Perbezaan platform</string>
+  <string name="user_guide_page_discrete_build">Versi tersembunyi</string>
+  <string name="user_guide_page_customisation">Penyesuaian</string>
+  <string name="user_guide_page_customisation_custom_css">CSS tersuai</string>
+  <string name="user_guide_page_customisation_module_creation">Penciptaan modul</string>
+  <string name="user_guide_page_faq">Soalan lazim</string>
+  <string name="user_guide_page_support">Sokongan</string>
+  <string name="user_guide_page_contribute">Sumbang</string>
+  <string name="tutorial_title_whats_new_6_0">Ciri baharu AndBible 6.0</string>
+  <string name="tutorial_title_01_getting_started">Mula menggunakan: pemasangan dan Alkitab pertama anda</string>
+  <string name="tutorial_title_02_finding_your_way">Mengenali aplikasi</string>
+  <string name="tutorial_title_03_verse_menu">Menu ayat</string>
+  <string name="tutorial_title_04_strongs_dictionaries_crossrefs">Nombor Strong, kamus dan rujukan silang</string>
+  <string name="tutorial_title_05_windows_1_open_and_arrange">Tetingkap, bahagian 1: buka dan susun</string>
+  <string name="tutorial_title_06_windows_2_pin_sync_links">Tetingkap, bahagian 2: semat, segerak dan pautan</string>
+  <string name="tutorial_title_07_workspaces">Ruang kerja</string>
+  <string name="tutorial_title_08_bookmarks">Penanda buku</string>
+  <string name="tutorial_title_09_labels_and_highlights">Label dan sorotan</string>
+  <string name="tutorial_title_10_notes">Nota</string>
+  <string name="tutorial_title_11_study_pads">Pad kajian</string>
+  <string name="tutorial_title_12_search_1_basics">Carian, bahagian 1: asas</string>
+  <string name="tutorial_title_13_search_2_advanced">Carian, bahagian 2: frasa, kad bebas dan AND/OR</string>
+  <string name="tutorial_title_14_speak">Baca dengan suara: dengar Alkitab</string>
+  <string name="tutorial_title_15_reading_plans_and_progress">Rancangan dan kemajuan bacaan</string>
+  <string name="tutorial_title_16_backup_and_restore">Sandaran dan pemulihan</string>
+  <string name="tutorial_title_17_sync_1_google_drive">Penyegerakan, bahagian 1: Google Drive</string>
+  <string name="tutorial_title_18_sync_2_more_backends_and_documents">Penyegerakan, bahagian 2: Nextcloud, WebDAV dan dokumen</string>
+  <string name="tutorial_title_19_appearance_1_night_mode_fonts_colours">Penampilan, bahagian 1: mod malam, fon dan warna</string>
+  <string name="tutorial_title_20_appearance_2_global_workspace_window">Penampilan, bahagian 2: tetapan global, ruang kerja dan tetingkap</string>
+  <string name="tutorial_title_21_document_library">Perpustakaan dokumen</string>
+  <string name="tutorial_title_22_load_files_and_custom_repositories">Fail dan repositori tersuai</string>
+  <string name="tutorial_title_23_my_documents_and_epub">Dokumen saya dan buku EPUB</string>
+  <string name="tutorial_title_24_sharing_and_bible_links">Kongsi ayat, pad kajian dan pautan Alkitab</string>
+  <string name="tutorial_title_25_memorize">Hafal: pelajari ayat dengan hati</string>
+  <string name="tutorial_title_26_desktop">AndBible pada desktop</string>
+  <string name="tutorial_title_27_study_workflows_1_topical_and_sermon">Aliran kerja kajian, bahagian 1: kajian topik dan nota khotbah</string>
+  <string name="tutorial_title_28_study_workflows_2_word_study_and_devotions">Aliran kerja kajian, bahagian 2: kajian kata dan renungan</string>
+  <string name="tutorial_title_29_ai_1_getting_started">Pembantu AI, bahagian 1: mula menggunakan</string>
+  <string name="tutorial_title_30_ai_2_prompts">Pembantu AI, bahagian 2: menjalankan prompt</string>
+  <string name="tutorial_title_31_ai_3_tools_data_permissions">Pembantu AI, bahagian 3: alat, data dan kebenaran anda</string>
+  <string name="tutorial_title_32_ai_4_custom_prompts_costs_sync">Pembantu AI, bahagian 4: prompt sendiri, kos dan penyegerakan</string>
+  <!--END generated by sitegen.app_toc, do not edit-->
+  <!--dialog copy: B2a-->
+  <string name="dialog_discard_changes_lead">Buang perubahan?</string>
+  <string name="dialog_keep_editing">Teruskan mengedit</string>
+  <string name="dialog_label_delete_lead">Padamkan label “%1$s”?</string>
+  <string name="dialog_label_delete_detail">Nota Pad Kajiannya turut dipadamkan. Ini tidak boleh dibuat asal.</string>
+    <plurals name="dialog_label_delete_orphans_detail">
+        <item quantity="other">%1$d penanda buku tidak mempunyai label lain.</item>
+    </plurals>
+    <plurals name="dialog_label_delete_both">
+        <item quantity="other">Padamkan label dan %1$d penanda buku</item>
+    </plurals>
+  <string name="dialog_label_delete_both_consequence">Penanda buku dan notanya dipadamkan.</string>
+  <string name="dialog_label_delete_only_consequence">Penanda buku kekal, tanpa label.</string>
+    <plurals name="dialog_bookmarks_remove_lead">
+        <item quantity="other">Buang %1$d penanda buku?</item>
+    </plurals>
+    <plurals name="dialog_bookmarks_remove_detail">
+        <item quantity="other">Notanya turut dibuang.</item>
+    </plurals>
+  <string name="dialog_labels_reset_workspace_lead">Buang semua label tugas automatik daripada ruang kerja ini?</string>
+  <string name="dialog_labels_reset_hidden_lead">Tunjukkan semula semua label tersembunyi?</string>
+  <string name="dialog_labels_reset_shown_detail">Label yang anda sembunyikan daripada senarai dipaparkan semula.</string>
+  <!--end dialog copy: B2a-->
+  <!--dialog copy: B3c-->
+  <string name="install_document_question">Pasang “%s”?</string>
+  <string name="install_action">Pasang</string>
+  <string name="install_from_file_question">Pasang dokumen daripada fail?</string>
+  <string name="overwrite_files_detail">Fail ini sudah wujud:%s</string>
+  <string name="import_studypads_question">Import Pad Kajian ini?</string>
+  <string name="import_action">Import</string>
+  <string name="restore_backup_question">Pulihkan dokumen dalam sandaran ini?</string>
+  <string name="restore_backup_detail">Fail ini ialah sandaran dokumen AndBible.</string>
+  <string name="update_document_question">Kemas kini dokumen ini?</string>
+  <string name="update_action">Kemas kini</string>
+  <string name="download_documents_question">Muat turun dokumen?</string>
+  <string name="download_persecution_warning">Jika anda tinggal di negara yang menganiaya, anda mungkin perlu berhati-hati semasa memuat turun bahan Kristian melalui Internet. Sebaliknya, anda mungkin mahu mendapatkan fail zip dokumen dengan lebih selamat dan memasangnya melalui “%1$s”. Semua muat turun daripada pelayan dokumen disulitkan (HTTPS).</string>
+  <string name="download_action">Muat turun</string>
+  <string name="download_dont_ask_again">Muat turun, jangan tanya lagi</string>
+  <string name="download_dont_ask_again_consequence">Muat turun bermula tanpa soalan ini pada masa hadapan.</string>
+  <string name="passphrase_did_not_work">Frasa laluan tidak berfungsi.</string>
+  <string name="try_again">Cuba lagi</string>
+  <string name="interrupted_downloads_lead">Muat turun dokumen ini semula?</string>
+  <string name="interrupted_downloads_detail">Muat turun mereka terganggu, jadi tidak dipasang.</string>
+  <string name="external_link_open_question">Buka pautan ini dalam pelayar anda?</string>
+  <string name="open_action">Buka</string>
+  <string name="notification_permission_question">Benarkan pemberitahuan?</string>
+  <string name="notification_permission_detail">Pemberitahuan memaparkan status muat turun, pemprosesan dan status pertuturan.</string>
+  <string name="allow_action">Benarkan</string>
+  <string name="rate_question">Nilai dan ulas aplikasi?</string>
+  <string name="bug_report_email_question">Hantar laporan pepijat melalui e-mel?</string>
+  <string name="continue_action">Teruskan</string>
+  <string name="delete_search_index_question">Padamkan indeks carian “%s”?</string>
+  <string name="remove_custom_repository_question">Buang repositori tersuai “%s”?</string>
+  <string name="download_document_question">Muat turun “%s”?</string>
+  <string name="choose_file_action">Pilih fail</string>
+  <string name="old_webview_question">Guna aplikasi dengan WebView lama?</string>
+  <string name="incomplete_translation_question">Teruskan dengan terjemahan separa?</string>
+  <string name="rate_action">Nilai</string>
+  <!--end dialog copy: B3c-->
+  <!--dialog copy: B2b-->
+  <string name="my_document_delete_lead">Padamkan dokumen “%s”?</string>
+  <string name="my_document_page_delete_lead">Padamkan halaman “%s”?</string>
+  <string name="my_document_cannot_delete_ai_lead">Dokumen AI tidak boleh dipadamkan selagi mengandungi halaman.</string>
+  <string name="my_document_cannot_delete_ai_detail">Padamkan halaman dahulu.</string>
+  <string name="reading_progress_new_cycle_lead">Mulakan kitaran bacaan baharu?</string>
+  <string name="reading_progress_new_cycle_detail">Kemajuan anda dijejak dari awal. Data kitaran sebelumnya disimpan.</string>
+  <string name="reading_progress_new_cycle_start">Mula</string>
+  <string name="reset_plan_lead">Set semula rancangan ini?</string>
+  <string name="reset_plan_detail">Tarikh mula dan kemajuan anda dalam rancangan ini dikosongkan.</string>
+  <string name="set_current_day_lead">Tetapkan %1$s sebagai hari semasa?</string>
+  <string name="set_current_day_detail">Semua hari sebelumnya ditandakan sebagai telah dibaca.</string>
+  <string name="plan_duplicate_user_plan_lead">Sebuah fail rancangan bacaan mempunyai nama yang sama dengan rancangan terbina dalam.</string>
+  <string name="plan_duplicate_user_plan_detail">Fail rancangan tidak boleh disenaraikan. Namakan semula fail dalam folder jsword/readingplan, dengan mengekalkan sambungan .properties.</string>
+  <string name="background_image_delete_lead">Padamkan imej latar belakang ini?</string>
+  <string name="background_image_delete_detail">Ruang kerja yang masih menggunakannya akan kembali kepada tiada imej.</string>
+  <string name="reset_values_lead">Set semula semua nilai ini?</string>
+  <string name="revert_setting_lead">Kembalikan tetapan ini kepada nilai yang diwarisi?</string>
+  <string name="revert_setting_confirm">Kembalikan</string>
+  <string name="reset_settings_screen_lead">Set semula tetapan pada skrin ini?</string>
+  <string name="reset_settings_screen_detail">Ia kembali kepada nilai lalai.</string>
+  <string name="memorize_unmark_lead">Buang status dihafal untuk “%s”?</string>
+  <string name="memorize_remove_target_lead">Buang sasaran hafalan “%s”?</string>
+  <string name="dialog_apply">Gunakan</string>
+  <string name="dialog_dont_apply">Jangan gunakan</string>
+  <!--/dialog copy: B2b-->
+  <!--dialog copy: B3b-->
+  <string name="cloud_replace_confirm">Ganti</string>
+  <string name="cloud_join_plan_title">Awan sudah mempunyai data</string>
+  <string name="cloud_join_plan_lead">Pilih tindakan untuk setiap kategori.</string>
+  <string name="cloud_join_merge">Gabung</string>
+  <string name="cloud_join_merge_detail">Gabungkan peranti ini dan awan</string>
+  <string name="cloud_join_fetch">Salin dari awan</string>
+  <string name="cloud_join_fetch_detail">Ganti data peranti ini</string>
+  <string name="cloud_join_create">Salin ke awan</string>
+  <string name="cloud_join_create_detail">Ganti data awan</string>
+  <string name="cloud_join_disable">Jangan segerak</string>
+  <string name="cloud_join_disable_detail">Biarkan kategori ini mati</string>
+  <string name="cloud_join_upload_note">%s: belum ada data di awan, ia akan dimuat naik dari peranti ini.</string>
+  <string name="cloud_join_confirm_title">Mulakan penyegerakan?</string>
+  <string name="cloud_join_confirm_lead">Inilah yang akan berlaku:</string>
+  <string name="cloud_join_outcome_merge">%s: digabungkan dengan awan. Tiada yang hilang.</string>
+  <string name="cloud_join_outcome_fetch">%s: data pada peranti ini diganti dengan data awan.</string>
+  <string name="cloud_join_outcome_create">%s: data di awan diganti dengan data peranti ini.</string>
+  <string name="cloud_join_outcome_disable">%s: kekal mati.</string>
+  <string name="cloud_join_outcome_upload">%s: dimuat naik dari peranti ini.</string>
+  <string name="cloud_join_warning">Data yang diganti tidak dapat dipulihkan. Buat sandaran dahulu jika ragu-ragu.</string>
+  <string name="cloud_join_next">Seterusnya</string>
+  <string name="cloud_join_back">Kembali</string>
+  <string name="cloud_join_start">Mulakan segerak</string>
+  <string name="cloud_join_replace">Ganti dan segerak</string>
+  <string name="sign_in_failed_lead">Tidak dapat log masuk ke perkhidmatan penyegerakan.</string>
+  <string name="sync_too_old_lead">Aplikasi ini terlalu lama untuk menyegerakkan %s.</string>
+  <string name="sync_patch_gap">Penyegerakan %s dijeda: perubahan daripada peranti lain tiada di pelayan. Perubahan masuk daripada semua peranti anda dijeda sehingga perubahan yang tiada itu tiba atau anda melangkaunya; perubahan anda pada peranti ini masih dimuat naik. Untuk melangkaunya, buka tetapan penyegerakan.</string>
+  <string name="sync_upload_refused_report">Perubahan anda pada %s tidak dapat dimuat naik dalam beberapa penyegerakan berturut-turut: pelayan menolak fail baharu itu. Perubahan daripada peranti anda yang lain masih tiba. Sila laporkan masalah ini kepada pembangun.</string>
+  <string name="sync_join_waits">Penyegerakan %s sedang menunggu: datanya dalam awan tiada atau tidak lengkap (peranti lain mungkin masih menyalin datanya ke awan). Tiada apa-apa yang berubah pada peranti ini. Untuk membuat keputusan, buka tetapan penyegerakan.</string>
+  <string name="sync_merge_patch_gap">%s tidak dapat digabungkan: perubahan daripada peranti lain tiada di pelayan. Data peranti ini tidak berubah dan penyegerakannya dimatikan. Hidupkan semula penyegerakannya untuk menggabungkan tanpa perubahan yang tiada, atau salin data awan sebaliknya, yang menggantikan data sendiri peranti ini.</string>
+  <string name="sync_merge_skip_gap_lead">Langkau perubahan yang tiada dan gabungkan %s?</string>
+  <string name="sync_merge_skip_gap_detail">Perubahan daripada peranti lain tiada di pelayan. Perubahan yang dilangkau tidak akan tiba di peranti ini, dan perubahan kemudian yang bergantung padanya mungkin digugurkan. Jika anda membatalkan, data peranti ini kekal tidak berubah dan penyegerakannya dimatikan; anda masih boleh menyalin data awan sebaliknya, yang menggantikan data sendiri peranti ini.</string>
+  <string name="sync_merge_skip_gap">Langkau dan gabung</string>
+  <string name="sync_fetch_skip_gap_lead">Perubahan tiada dalam %s. Langkau?</string>
+  <string name="sync_fetch_skip_gap_detail">Data awan telah disalin, tetapi perubahan daripada peranti lain tiada di pelayan, jadi perubahan yang lebih baharu daripada semua peranti anda dijeda sehingga ia tiba. Perubahan yang dilangkau tidak akan tiba di peranti ini, dan perubahan kemudian yang bergantung padanya mungkin digugurkan. Anda juga boleh menunggu dan melangkaunya kemudian dalam tetapan penyegerakan.</string>
+  <string name="sync_skip_gap_not_now">Bukan sekarang</string>
+  <string name="sync_patch_gap_row_title">Perubahan tiada: %s</string>
+  <string name="sync_patch_gap_row_summary">Perubahan daripada peranti lain tiada di pelayan, jadi perubahan masuk daripada semua peranti anda dijeda. Ketik untuk melangkau perubahan yang tiada pada peranti ini.</string>
+  <string name="sync_skip_gap_lead">Langkau perubahan yang tiada dalam “%s”?</string>
+  <string name="sync_skip_gap_detail">Perubahan yang tiada daripada peranti itu tidak akan tiba di peranti ini, dan perubahan kemudian yang bergantung padanya mungkin digugurkan. Ini hanya menjejaskan peranti ini: setiap peranti anda yang lain mesti membuat keputusan sendiri.</string>
+  <string name="sync_skip_gap_confirm">Langkau</string>
+  <string name="sync_skip_gap_changed">Tiada apa-apa yang dilangkau dalam “%s”: perubahan yang tiada itu bukan lagi yang ditunjukkan kepada anda, atau tidak semuanya dapat disenaraikan. Jika perubahan masih tiada, ketik padanya sekali lagi.</string>
+  <string name="sync_too_old_detail">Data awan menggunakan versi yang lebih baharu daripada yang disokong aplikasi ini. Penyegerakannya dimatikan buat sementara; kemas kini aplikasi untuk menghidupkannya semula.</string>
+  <string name="backup_replace_lead">Gantikan %s anda dengan sandaran?</string>
+  <string name="backup_replace_detail">Apa yang ada pada peranti ini sekarang akan ditimpa dan tidak boleh dipulihkan.</string>
+  <string name="reset_database_lead">Set semula “%1$s” kepada keadaan awalnya?</string>
+  <string name="reset_database_detail">Semua data di dalamnya dipadamkan secara kekal. Ini tidak boleh dibuat asal.</string>
+  <string name="reset_database_button">Set semula</string>
+  <string name="restore_all_lead">Gantikan nota, penanda buku, Pad Kajian, rancangan bacaan dan ruang kerja anda?</string>
+  <string name="restore_or_import_lead">Pulihkan atau import %s?</string>
+  <string name="restore_consequence">Menggantikan apa yang ada pada peranti ini dengan sandaran.</string>
+  <string name="import_consequence">Menambah item sandaran kepada apa yang ada pada peranti ini.</string>
+  <string name="sync_start_syncing">Mula menyegerak</string>
+  <string name="sync_reset_lead">Log keluar dan set semula penyegerakan?</string>
+  <string name="sync_reset_detail">Anda perlu menyediakan penyegerakan semula.</string>
+  <string name="webdav_forget_certificate_lead">Lupakan sijil pelayan yang dipercayai?</string>
+  <string name="webdav_forget_certificate_detail">Anda akan diminta mengesahkan sijil semula pada sambungan seterusnya.</string>
+  <string name="webdav_forget_certificate_confirm">Lupakan</string>
+  <string name="cloud_doc_remove_all_lead">Buang “%1$s” daripada awan dan semua peranti anda?</string>
+  <string name="cloud_doc_remove_cloud_lead">Buang “%1$s” daripada awan?</string>
+  <string name="cloud_doc_purge_lead">Buang “%1$s” secara kekal daripada sejarah awan?</string>
+  <string name="cloud_doc_remove_all_detail">Ini juga memadamkan salinan pada peranti ini dan pada setiap peranti lain yang menghidupkan penyegerakan dokumen.</string>
+  <string name="cloud_doc_remove_cloud_detail">Salinan pada peranti ini dikekalkan. Peranti yang menghidupkan penyegerakan dokumen akan membuangnya juga.</string>
+  <string name="cloud_doc_purge_detail">Peranti yang masih mempunyai salinan mungkin memuat naiknya semula pada penyegerakan seterusnya.</string>
+  <string name="cloud_doc_block_confirm_button">Jangan segerak</string>
+    <plurals name="cloud_doc_bulk_remove_all_lead">
+        <item quantity="other">Buang %1$d dokumen daripada awan dan semua peranti anda?</item>
+    </plurals>
+    <plurals name="cloud_doc_bulk_remove_cloud_lead">
+        <item quantity="other">Buang %1$d dokumen daripada awan?</item>
+    </plurals>
+    <plurals name="cloud_doc_bulk_purge_lead">
+        <item quantity="other">Buang %1$d dokumen secara kekal daripada sejarah awan?</item>
+    </plurals>
+    <plurals name="cloud_doc_bulk_block_lead">
+        <item quantity="other">Berhenti menyegerakkan %1$d dokumen ke awan?</item>
+    </plurals>
+  <string name="new_sync_targets_lead">Lebih banyak data anda kini boleh disegerakkan</string>
+  <string name="new_sync_targets_detail">Dokumen Saya, tetapan AI dan kemajuan bacaan juga boleh disegerakkan. Hidupkannya dalam tetapan Penyegerakan peranti.</string>
+  <!--end dialog copy: B3b-->
+  <!--welcome screen and link errors-->
+  <string name="welcome_tab_easy">Mudah</string>
+  <string name="welcome_tab_advanced">Lanjutan</string>
+  <string name="welcome_quick_start_title">Mula pantas</string>
+  <string name="welcome_quick_start_message">Muat turun Alkitab, kamus dan rujukan silang yang disyorkan untuk bermula.</string>
+  <string name="welcome_quick_start_button">Muat turun dan mula</string>
+  <string name="welcome_redownload_hint">Dokumen terdahulu ditemui</string>
+  <string name="welcome_redownload_hint_action">Muat turun semula</string>
+  <string name="error_opening_link">Tidak dapat membuka pautan. Tiada apl ditemui untuk mengendalikan: %s</string>
 </resources>

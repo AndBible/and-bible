@@ -26,6 +26,7 @@ import {
     rangesOverlap
 } from "@/utils";
 import {setupEventBusListener} from "@/eventbus";
+import {useStrings} from "@/composables/strings";
 import {highlightRange} from "@/lib/highlight-range";
 import {Icon} from "@fortawesome/fontawesome-svg-core";
 import {AppSettings, Config, testMode} from "@/composables/config";
@@ -33,6 +34,7 @@ import {
     AiDocMarker,
     BaseBookmark,
     BibleBookmark,
+    BookmarkDisplayStyle,
     BookmarkOrdinalKey,
     CombinedRange,
     GenericBookmark,
@@ -45,7 +47,7 @@ import {
     OrdinalRange,
 } from "@/types/client-objects";
 import {ColorParam} from "@/types/common";
-import Color from "color";
+import Color, {type ColorInstance} from "color";
 import {bookmarkIcon, customIconMap, editIcon, speakIcon} from "@/composables/fontawesome";
 import {EditActionMode} from "@/types/client-objects";
 
@@ -62,6 +64,15 @@ type StyleRange = {
     underlineLabelIds: IdType[],
     hiddenLabelIds: IdType[],
     bookmarks: IdType[],
+}
+
+/**
+ * MONOCHROME (pure black-and-white e-ink) draws a highlight-style label as bold text instead of a
+ * background band (#4069). COLOR_EINK shares the pure ink base (`pureMonochromeMode`) but keeps the
+ * coloured band, so it is excluded here.
+ */
+export function highlightsAsBold(appSettings: AppSettings): boolean {
+    return appSettings.pureMonochromeMode && !appSettings.colorEinkMode;
 }
 
 type LabelAndId = { id: IdType, label: LabelAndStyle }
@@ -126,7 +137,7 @@ export function verseHighlighting(
         highlightLabelCount: LabelCountMap,
         underlineLabels: LabelAndId[],
         underlineLabelCount: LabelCountMap,
-        highlightColorFn: (label: LabelAndStyle, count: number) => Color,
+        highlightColorFn: (label: LabelAndStyle, count: number) => ColorInstance,
         appSettings: AppSettings,
     }): string
 {
@@ -143,7 +154,7 @@ export function verseHighlighting(
         // Generate background gradients
         const highlightColors = [];
         let span = 0;
-        for (const {label: s, id} of highlightLabels) {
+        for (const {label: s, id} of highlightsAsBold(appSettings) ? [] : highlightLabels) {
             highlightColors.push(highlightColorFn(s, highlightLabelCount.get(id)!).hsl().string());
         }
         if (highlightColors.length !== 0) {
@@ -190,12 +201,16 @@ export function verseHighlighting(
     return `linear-gradient(to bottom, ${gradientCSS})`;
 }
 
-export function bookmarkHighlightColor(label: LabelAndStyle, count: number, appSettings: AppSettings): Color {
+export function bookmarkHighlightColor(label: LabelAndStyle, count: number, appSettings: AppSettings): ColorInstance {
+    if (highlightsAsBold(appSettings)) return Color.rgb(0, 0, 0).alpha(0);
     if (appSettings.monochromeMode && !appSettings.colorEinkMode) {
         return appSettings.nightMode ? Color.rgb(180, 180, 180) : Color.rgb(210, 210, 210);
     }
     let c = new Color(label.color);
-    c = c.alpha(appSettings.nightMode ? 0.4 : 0.3);
+    // Strong highlights (video look): the pale default alphas barely show on a video frame.
+    c = appSettings.strongHighlights
+        ? c.alpha(appSettings.nightMode ? 0.5 : 0.55)
+        : c.alpha(appSettings.nightMode ? 0.4 : 0.3);
     for (let i = 0; i < count - 1; i++) {
         c = c.opaquer(0.3).darken(0.2);
     }
@@ -210,30 +225,23 @@ export const AI_DOC_COLOR = 0xFF6464FF;
 
 const AI_DOC_LABEL_STYLE: LabelAndStyle = {
     id: AI_DOC_LABEL_ID,
-    name: "AI Documents",
+    // Getter: the translated name is only known once the language file has loaded.
+    get name() { return useStrings().aiDocumentsName },
     isRealLabel: false,
     style: {
         color: AI_DOC_COLOR,
         isSpeak: false,
         isParagraphBreak: false,
-        underline: false,
-        underlineWholeVerse: false,
-        markerStyle: true,
-        markerStyleWholeVerse: true,
-        hideStyle: false,
-        hideStyleWholeVerse: false,
+        displayStyle: "MARKER",
+        displayStyleWholeVerse: "MARKER",
         customIcon: "robot",
     },
     // Flatten style fields into LabelAndStyle (Label & BookmarkStyle)
     color: AI_DOC_COLOR,
     isSpeak: false,
     isParagraphBreak: false,
-    underline: false,
-    underlineWholeVerse: false,
-    markerStyle: true,
-    markerStyleWholeVerse: true,
-    hideStyle: false,
-    hideStyleWholeVerse: false,
+    displayStyle: "MARKER",
+    displayStyleWholeVerse: "MARKER",
     customIcon: "robot",
 };
 
@@ -382,7 +390,7 @@ export function useBookmarks(
     key: string|null,
     isBibleDocument: boolean,
     documentReady: Ref<boolean>,
-    {adjustedColor}: { adjustedColor: (color: ColorParam) => Color },
+    {adjustedColor}: { adjustedColor: (color: ColorParam) => ColorInstance },
     config: Config,
     appSettings: AppSettings)
 {
@@ -519,12 +527,9 @@ export function useBookmarks(
             return point;
     }
 
-    function isHiddenBookmark(b: BaseBookmark, label = getBookmarkStyleLabel(b)) {
-        return (b.wholeVerse && label.hideStyleWholeVerse) || (!b.wholeVerse && label.hideStyle);
-    }
-
-    function isMarkerBookmark(b: BaseBookmark, label = getBookmarkStyleLabel(b)) {
-        return (b.wholeVerse && label.markerStyleWholeVerse) || (!b.wholeVerse && label.markerStyle);
+    /** The one style that is actually drawn for this bookmark: the label's axis for its kind. */
+    function styleFor(b: BaseBookmark, label: LabelAndStyle): BookmarkDisplayStyle {
+        return b.wholeVerse ? label.displayStyleWholeVerse : label.displayStyle;
     }
 
     function showHighlight(b: BaseBookmark) {
@@ -585,11 +590,15 @@ export function useBookmarks(
             filteredBookmarks.forEach(b => {
                 const label = getBookmarkStyleLabel(b);
                 const labelId = label.id;
+                const style = styleFor(b, label);
+                const forcedHidden = hideLabels.size > 0 && intersection(new Set(b.labels), hideLabels).size > 0;
 
-                if (isHiddenBookmark(b, label) || isMarkerBookmark(b, label) || intersection(new Set(b.labels), hideLabels).size > 0) {
+                // MARKER shares the hidden bucket on purpose: a marker draws an icon (see the icon
+                // pass below) and no text decoration at all.
+                if (forcedHidden || style === "HIDDEN" || style === "MARKER") {
                     hiddenLabels.add(labelId);
                     hiddenLabelCount.set(labelId, (hiddenLabelCount.get(labelId) || 0) + 1);
-                } else if ((b.wholeVerse && label.underlineWholeVerse) || (!b.wholeVerse && label.underline)) {
+                } else if (style === "UNDERLINE") {
                     underlineLabels.add(labelId);
                     underlineLabelCount.set(labelId, (underlineLabelCount.get(labelId) || 0) + 1);
                     highlightedBookmarkIds.add(b.id);
@@ -642,7 +651,7 @@ export function useBookmarks(
         });
     }
 
-    function highlightColor(label: LabelAndStyle, count: number): Color {
+    function highlightColor(label: LabelAndStyle, count: number): ColorInstance {
         return bookmarkHighlightColor(label, count, appSettings);
     }
 
@@ -699,11 +708,10 @@ export function useBookmarks(
         return fragment;
     }
 
-    function createEditActionElement(bookmark: BaseBookmark): HTMLElement {
+    function createEditActionElement(bookmark: BaseBookmark): HTMLElement | null {
         const editAction = bookmark.editAction;
-        if (!editAction.mode || !editAction.content) {
-            throw new Error("Edit action is missing mode or content");
-        }
+        // Older bookmarks can have an insertion mode saved without any content.
+        if (!editAction.mode || !editAction.content?.trim()) return null;
 
         const container = document.createElement("span");
         container.classList.add("bookmark-edit-action", "skip-offset");
@@ -716,9 +724,16 @@ export function useBookmarks(
 
     function highlightStyleRange(styleRange: StyleRange) {
         const [[startOrdinal, startOff], [endOrdinal, endOff]] = styleRange.ordinalAndOffsetRange;
-        let firstElement: Element, lastElement: Element;
+        let firstElement: Element | null = null, lastElement: Element | null = null;
         const style = config.showBookmarks ? styleForStyleRange(styleRange) : "";
         const bookmarks = styleRange.bookmarks.map(bId => bookmarkMap.get(bId)!);
+        // Only a class: the text nodes stay as they are, so ordinal offsets are unaffected.
+        function boldElement(elem: Element) {
+            if (!config.showBookmarks || !highlightsAsBold(appSettings) ||
+                !styleRange.highlightLabelIds.some(id => !bookmarkLabels.get(id)!.isSpeak)) return;
+            elem.classList.add("mono-bold");
+            undoHighlights.push(() => elem.classList.remove("mono-bold"));
+        }
 
         function addBookmarkEventFunctions(event: MouseEvent) {
             for (const b of bookmarks) {
@@ -730,7 +745,6 @@ export function useBookmarks(
 
         // Handle whole verse spanning styling
         if (!startOff && !endOff) {
-            firstElement = document.querySelector(`#doc-${documentId} #o-${startOrdinal}`) as HTMLElement;
             const lastOrdinal = (endOff === null ? endOrdinal : endOrdinal - 1)
             for (let ord = startOrdinal; ord <= lastOrdinal; ord++) {
                 const elem = document.querySelector(`#doc-${documentId} #o-${ord}`) as HTMLElement;
@@ -738,10 +752,12 @@ export function useBookmarks(
                     console.error("Element is not found!", documentId, ord);
                     continue;
                 }
+                firstElement ??= elem;
                 lastElement = elem;
                 const oldStyle = elem.style.backgroundImage;
                 elem.classList.add("bookmarked")
                 elem.style.backgroundImage = style;
+                boldElement(elem);
                 elem.addEventListener("click", addBookmarkEventFunctions)
                 undoHighlights.push(() => {
                     elem.style.backgroundImage = oldStyle;
@@ -773,6 +789,7 @@ export function useBookmarks(
                     firstElement = highlightElements[0];
                     lastElement = highlightElements[highlightElements.length - 1];
                     highlightElements.forEach(elem => elem.addEventListener("click", (event: MouseEvent) => addBookmarkEventFunctions(event)));
+                    highlightElements.forEach(elem => boldElement(elem));
                     undoHighlights.push(undo);
                 } else {
                     console.error("Highlight range failed!", {
@@ -791,12 +808,17 @@ export function useBookmarks(
                 lastElement = secondElem;
             }
         }
+        // A bookmark (e.g. a note) on verses that this module does not contain (#3515) has
+        // nothing to attach its icons to; inserting them would throw and abort highlighting
+        // of the remaining style ranges.
+        if (firstElement === null || lastElement === null) return;
         // Add speak labels to the beginning of verse
         if (config.showBookmarks) {
             for (const b of bookmarks.filter(b => arrayEq(combinedRange(b)[0], [startOrdinal, startOff]))) {
                 if (hasSpeakLabel(b)) {
                     const label = getBookmarkStyleLabel(b);
-                    const color = adjustedColor((appSettings.monochromeMode && !appSettings.colorEinkMode) ? "black" : "red").string();
+                    const color = appSettings.pureMonochromeMode ? (appSettings.nightMode ? "white" : "black")
+                        : adjustedColor(appSettings.monochromeMode ? "black" : "red").string();
                     const resolvedIcon = resolveIcon(b, label) ?? speakIcon;
                     const iconElement = getIconElement(resolvedIcon, color, false);
                     iconElement.addEventListener("click", event => addEventFunction(event,
@@ -813,8 +835,9 @@ export function useBookmarks(
 
             for (const b of bookmarks.filter(b => arrayEq(combinedRange(b)[1], [endOrdinal, endOff]))) {
                 const bookmarkLabel = getBookmarkStyleLabel(b);
-                if (!isHiddenBookmark(b, bookmarkLabel)) {
-                    if ((config.showBookmarks && (isMarkerBookmark(b, bookmarkLabel) || resolveIcon(b, bookmarkLabel) !== null))
+                const style = styleFor(b, bookmarkLabel);
+                if (style !== "HIDDEN") {
+                    if ((config.showBookmarks && (style === "MARKER" || resolveIcon(b, bookmarkLabel) !== null))
                         || (config.showMyNotes && b.hasNote)) {
                         bookmarkList.push(b)
                         if (b.hasNote) {
@@ -827,7 +850,8 @@ export function useBookmarks(
             const bookmark = bookmarkList[0];
             if (bookmark) {
                 const bookmarkLabel = getBookmarkStyleLabel(bookmark);
-                const color = adjustedColor((appSettings.monochromeMode && !appSettings.colorEinkMode) ? "black" : bookmarkLabel.color).string();
+                const color = appSettings.pureMonochromeMode ? (appSettings.nightMode ? "white" : "black")
+                    : adjustedColor(appSettings.monochromeMode ? "black" : bookmarkLabel.color).string();
                 const defaultIcon = hasNote ? editIcon : bookmarkIcon;
                 const resolvedIcon = resolveIcon(bookmark, bookmarkLabel);
                 const iconElement = getIconElement(resolvedIcon ?? defaultIcon, color, resolvedIcon !== null && hasNote);
@@ -852,17 +876,21 @@ export function useBookmarks(
                 if (b.editAction.mode === EditActionMode.PREPEND && arrayEq(bookmarkRange[0], [startOrdinal, startOff])) {
                     // PREPEND: Add content before the bookmark start
                     const editElement = createEditActionElement(b);
-                    editElement.addEventListener("click", event => addEventFunction(event,
-                        null, {bookmarkId: b.id, priority: EventPriorities.BOOKMARK_MARKER}));
-                    firstElement.parentElement!.insertBefore(editElement, firstElement);
-                    undoHighlights.push(() => editElement.remove());
+                    if (editElement) {
+                        editElement.addEventListener("click", event => addEventFunction(event,
+                            null, {bookmarkId: b.id, priority: EventPriorities.BOOKMARK_MARKER}));
+                        firstElement.parentElement!.insertBefore(editElement, firstElement);
+                        undoHighlights.push(() => editElement.remove());
+                    }
                 } else if (b.editAction.mode === EditActionMode.APPEND && arrayEq(bookmarkRange[1], [endOrdinal, endOff])) {
                     // APPEND: Add content after the bookmark end
                     const editElement = createEditActionElement(b);
-                    editElement.addEventListener("click", event => addEventFunction(event,
-                        null, {bookmarkId: b.id, priority: EventPriorities.BOOKMARK_MARKER}));
-                    lastElement!.parentNode!.insertBefore(editElement, lastElement!.nextSibling);
-                    undoHighlights.push(() => editElement.remove());
+                    if (editElement) {
+                        editElement.addEventListener("click", event => addEventFunction(event,
+                            null, {bookmarkId: b.id, priority: EventPriorities.BOOKMARK_MARKER}));
+                        lastElement!.parentNode!.insertBefore(editElement, lastElement!.nextSibling);
+                        undoHighlights.push(() => editElement.remove());
+                    }
                 }
 
                 // Handle paragraph breaks by special label
@@ -908,17 +936,19 @@ export function useBookmarks(
             // so the end ordinal is always present on this page.
             const key = b.ordinalRange[1];
             const bookmarkLabel = getBookmarkStyleLabel(b);
-            if (!isHiddenBookmark(b, bookmarkLabel) && intersection(new Set(b.labels), hideLabels).size === 0) {
+            if (styleFor(b, bookmarkLabel) !== "HIDDEN" && intersection(new Set(b.labels), hideLabels).size === 0) {
                 const value = bookmarkMap.get(key) || [];
                 value.push(b);
                 bookmarkMap.set(key, value);
             }
         }
         for (const [lastOrdinal, bookmarkList] of bookmarkMap) {
-            const lastElement = document.querySelector(`#doc-${documentId} #o-${lastOrdinal}`) as HTMLElement;
+            const lastElement = document.querySelector(`#doc-${documentId} #o-${lastOrdinal}`) as HTMLElement | null;
+            if (!lastElement) continue; // verse missing from this module (#3515)
             const b = bookmarkList[0];
             const bookmarkLabel = getBookmarkStyleLabel(b);
-            const color = adjustedColor((appSettings.monochromeMode && !appSettings.colorEinkMode) ? "black" : bookmarkLabel.color).string();
+            const color = appSettings.pureMonochromeMode ? (appSettings.nightMode ? "white" : "black")
+                : adjustedColor(appSettings.monochromeMode ? "black" : bookmarkLabel.color).string();
             const defaultIcon = b.hasNote ? editIcon : bookmarkIcon;
             const resolvedIcon = resolveIcon(b, bookmarkLabel);
             const iconElement = getIconElement(resolvedIcon ?? defaultIcon, color, resolvedIcon != null && b.hasNote);
@@ -947,20 +977,28 @@ export function useBookmarks(
 
     function addHighLights() {
         for (const s of styleRanges.value) {
-            highlightStyleRange(s);
+            try {
+                highlightStyleRange(s);
+            } catch (error) {
+                console.error("Bookmark highlight range failed", {
+                    documentId, bookmarks: s.bookmarks, ordinalAndOffsetRange: s.ordinalAndOffsetRange,
+                }, error);
+            }
         }
     }
 
     window.bibleViewDebug.removeHighLights = removeHighLights;
     window.bibleViewDebug.addHighLights = addHighLights;
 
-    watch(styleRanges, () => {
+    watch([styleRanges, () => [config.showBookmarks, appSettings.monochromeMode,
+        appSettings.colorEinkMode, appSettings.pureMonochromeMode, appSettings.nightMode]], () => {
         if (!isMounted.value) return;
         removeHighLights();
         addHighLights();
     }, {flush: 'post'});
 
-    watch(markerBookmarks, () => {
+    watch([markerBookmarks, () => [appSettings.monochromeMode, appSettings.colorEinkMode,
+        appSettings.pureMonochromeMode, appSettings.nightMode]], () => {
         if (!isMounted.value) return;
         removeMarkers();
         addMarkers();

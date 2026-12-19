@@ -1,0 +1,25 @@
+- Automatic sync now reports sign-in problems once per failure streak, such as a wrong Nextcloud password or a Google account that needs attention, instead of failing silently ([#4266](https://github.com/AndBible/and-bible/issues/4266), [#4267](https://github.com/AndBible/and-bible/issues/4267))
+- The reading toolbar always uses the theme-derived tone of the workspace colour; the experimental literal toolbar colour option was removed ([#4260](https://github.com/AndBible/and-bible/issues/4260))
+- Slovenian translations added for missing strings
+- Windows: the web view no longer goes blank on hybrid-GPU laptops when graphics fall back to OpenGL; the engine picks a usable GPU and logs adapter details ([#4276](https://github.com/AndBible/and-bible/issues/4276))
+- Windows: the graphics engine failure dialog wraps its text so the advice stays on screen ([#4276](https://github.com/AndBible/and-bible/issues/4276))
+- Screen-off sync no longer skips silently; it waits briefly for the network and logs the reason when it skips ([#4272](https://github.com/AndBible/and-bible/issues/4272))
+- Google Drive "no account" errors ask you to reconnect instead of reporting a network problem ([#4267](https://github.com/AndBible/and-bible/issues/4267))
+- App-open sync no longer shows "Could not sign in" during activity re-creation ([#4266](https://github.com/AndBible/and-bible/issues/4266))
+- Synchronised windows no longer show an error document when the synced Bible lacks the target book ([#4274](https://github.com/AndBible/and-bible/issues/4274))
+- Scrolling a chapter-level commentary no longer resets the synced Bible to a stale verse ([#4270](https://github.com/AndBible/and-bible/issues/4270))
+- Scroll freeze that grew with the number of open windows is fixed ([#4265](https://github.com/AndBible/and-bible/issues/4265))
+- StudyPad no longer scrolls to the end of a note when another window is selected during editing ([#4269](https://github.com/AndBible/and-bible/issues/4269))
+- A renamed My Document now shows its new name in Choose Document and the page title ([#4258](https://github.com/AndBible/and-bible/issues/4258))
+- Strong's and Robinson lookups work again after the only selected dictionary is deleted ([#4253](https://github.com/AndBible/and-bible/issues/4253))
+- Adding an AI model that is already configured no longer crashes ([#4273](https://github.com/AndBible/and-bible/issues/4273))
+- The toolbar Bible button works for a document that is not installed, and the download link explains when no repository has it ([#4271](https://github.com/AndBible/and-bible/issues/4271))
+- "Order books horizontally" now applies in landscape, e.g. on desktop ([#4263](https://github.com/AndBible/and-bible/issues/4263))
+- Exported HTML files start with `<!DOCTYPE html>`, so strict browsers and editors open them ([#4268](https://github.com/AndBible/and-bible/issues/4268))
+- Search index progress text is translatable ([#4277](https://github.com/AndBible/and-bible/issues/4277))
+
+AndBible 6.0 public beta! One app for Android, iPhone, iPad, Mac, Windows and Linux.
+
+Please report bugs via Menu → Feedback / bug report.
+
+More: https://andbible.org/2026/11/07/andbible-6-0-public-beta/

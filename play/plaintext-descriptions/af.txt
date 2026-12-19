@@ -1,50 +1,49 @@
-Kragtige Bybelstudie instrument
+Ernstige Bybelstudie, gratis en vanlyn
 
-"AndBible: Bybel Studie" is 'n kragtige, maklik om te gebruik, vanlyn Bybelstudie-toep vir Android — 'n veelsydige instrumentestel met hoë gehalte kenmerke wat baie studiestyle bedien, van ontspanne lees tot diepgaande navorsing. Meer as net 'n leser, dit is 'n instrument vir ernstige persoonlike studie.
+Lees Bybels langs mekaar, slaan die Grieks en Hebreeus agter elke woord op met Strong's-nommers, en volg kruisverwysings en kommentare met een tik. AndBible is 'n gratis, oopbron Bybelstudie-toep sonder advertensies en sonder naspeuring, en dit werk vanlyn.
 
-Ontwikkel deur Bybellesers, vir Bybellesers — 'n nie-winsgewende, oopbron gemeenskapsprojek wat heeltemal gratis is en geen advertensies bevat nie.
+Dieselfde toep werk nou op jou Android-foon en -tablet, op iPhone, iPad en Mac, en op Windows en Linux, met jou boekmerke, notas en StudyPads gesinkroniseer tussen hulle.
 
-'n Paar gewilde Bybelweergawes (van die vele beskikbaar) is KJV, NASB, NET, en ook gewilde kommentare soos Matthew Henry en John Gill.
+Ontwikkel deur Bybellesers, vir Bybellesers: 'n nie-winsgewende, oopbron gemeenskapsprojek.
 
-Kragtige Bybelstudie-kenmerke
+Bestudeer in diepte
 
-Die toepassing het baie insiggewende, oorspronklike kenmerke, wat 'n komplekse en diep Bybelstudie-ervaring gladder as ooit maak. Die mees opvallende kenmerke is soos volg:
+ * Verdeelde vensters: vergelyk vertalings en hou 'n kommentaar langs die teks, wat saam rol
+ * Strong's-nommers en morfologie: tik op 'n woord vir sy Griekse of Hebreeuse definisie en vind elke voorkoms
+ * Kruisverwysings, voetnotas en kommentare een tik weg, insluitend die Treasury of Scripture Knowledge, Matthew Henry en John Gill
+ * Vinnige volteks-soektog in een of baie Bybels; resultate open bo-oor die teks, so jy behou jou plek
+ * Werkspasies: hou aparte studie-opstellings, elk met sy eie vensters en instellings, en wissel tussen hulle met 'n tik
 
- * Verdeel teksaansigte wat vergelykende vertalings en konsultasiekommentare moontlik maak
- * Werkruimtes laat verskeie Bybelstudie-opstellings toe met hul eie instellings
- * Stong's integrasie laat Griekse en Hebreeuse woord analise toe
- * Tik op enige skakel om gekoppelde kruisverwysings, voetnotas en kommentare (Gill, Matthew Henry ens. ...) of versamelings van kruisverwysings (Skat van Skrif kennis, TSKe) te volg.
- * Opsionele KI-studie-agent (slegs op aanvraag — vereis jou eie API-sleutel vir 'n eksterne diens): verken jou geïnstalleerde kommentare en woordeboeke met KI-bystand in jou gekose taal, plus ander kreatiewe studie-werkvloeie. 'n Ingeboude toestemmingstelsel hou jou in volle beheer van wat die agent kan doen.
- * Buigsame volteks-soektog oor een of meer Bybelvertalings tegelyk
- * Gevorderde boekmerk & beklemtoon funksies met persoonlike studie notas
- * Bestudeer blokke vir die toevoeging van notas en Bybel verwysings terwyl jy na preke luister.
- * Lees- en memoriseringsbestuur: stel leesdoelwitte, hou vordering by, en memoriseer verse met interaktiewe Woordwarboel-, Woordorde-, Woordwasem- en Tik-Dit-modusse
- * Gevorderde teks-na-spraak-spraak-boekmerke, wat 'n gladde Bybel beluister ervaring moontlik maak
- * Sinkronisering oor toestelle: hou jou werkspasies, boekmerke, notas en leesvordering op datum oor al jou toestelle
- * Groot biblioteek van dokumente: Bybelvertalings, teologiese kommentare, woordeboeke, kaarte en christelike boeke, wat meer as 1500 dokumente in meer as 700 tale beloop, wettig versprei deur Crosswire en ander SWAARDbewaarplekke.
- * Inheemse ondersteuning vir MyBible, MySword en EPUB-lêers stel jou in staat om jou biblioteek selfs meer uit te brei.
+Jou notas en studies
 
-Kom ons maak die beste Bybel toep saam!
+ * Boekmerke en uitligtings, georganiseer met etikette en kleure
+ * Notas by enige vers
+ * StudyPads: versamel notas en Bybelverwysings in een dokument, ideaal vir preeknotas en onderwerpstudies
+ * Leesplanne met vorderingopsporing
+ * Memoriseer verse met die oefeninge Vervaag, Skommel, Tik en Volgorde
+ * Sinkroniseer boekmerke, notas, StudyPads, werkspasies en leesplanne tussen al jou toestelle deur Google Drive, Nextcloud of WebDAV (iCloud Drive op Apple-toestelle)
 
-AndBible is 'n oopbron gemeenskapsprojek. In die praktyk beteken dit dat enigiemand met geskikte vaardighede kan, en aangemoedig word om, by te dra tot die projek deur:
+Luister
 
- * ontwikkeling van nuwe kenmerke,
- * toets nog nie vrygestelde kenmerke nie,
- * hou gebruiker skoppelvlak vertalings op datum, en
- * help om die module biblioteek uit te brei deur toestemmings van kopiereg houers te verkry, of deur dokumente na SWORD-formaat om te skakel.
+ * Teks-na-spraak lees die Bybel hardop, met 'n slaaptydhouer en praat-boekmerke wat onthou waar jy opgehou het
+ * Tuisskerm-legstukke vir Praat, jou luisterlys en 'n daaglikse vers
 
-As jy 'n professionele sagteware-ingenieur of toetser is, oorweeg dit asseblief om by te dra tot die projek. Vir meer inligting oor hoe om by te dra, sien asseblief https://git.io/JUnaj.
+'n Biblioteek in jou taal
 
-Ondersteuning deur ontwikkelings tyd te koop!
+ * Laai Bybelvertalings, kommentare, woordeboeke, kaarte en boeke in baie tale af, gratis en wettig versprei deur CrossWire en ander SWORD-bewaarplekke. Gewilde titels sluit die KJV-, NASB- en NET-Bybels en die Matthew Henry- en John Gill-kommentare in.
+ * Maak ook jou eie MyBible-, MySword- en EPUB-lêers oop
 
-As jy nie tyd of vaardighede vir projekbydraes het nie, kan jy ook projek ondersteun deur professionele ontwikkelaar se werk tyd te koop.
+Maak dit joune
 
-Sien opsies: https://shop.andbible.org/
+ * Nagmodus, fonte en kleure, ingestel vir die hele toep, 'n werkspasie of 'n enkele venster
+ * Vertoonmodusse vir e-ink-leesers
+
+Opsionele KI-assistent
+
+Af tensy jy dit aanskakel. Met jou eie API-sleutel vir 'n verskaffer wat jy kies, kan dit gedeeltes verduidelik, vertaal en opsom en jou geïnstalleerde kommentare en woordeboeke in jou taal verken. 'n Toestemmingstelsel hou jou in beheer van wat dit mag doen.
 
 Skakels
 
- * Tuisblad: https://andbible.org
- * Hou van AndBible op Facebook: https://www.facebook.com/AndBible/
- * Ons Youtube kanaal: https://www.youtube.com/c/AndBible
- * Algemene vrae: https://git.io/JJm8E
- * Projekbladsy op Github: https://github.com/AndBible/and-bible
+ * Tuisblad en gebruikersgids: https://andbible.org
+ * Algemene vrae: https://andbible.org/docs/faq/
+ * Handleidingvideo's op YouTube: https://www.youtube.com/c/AndBible

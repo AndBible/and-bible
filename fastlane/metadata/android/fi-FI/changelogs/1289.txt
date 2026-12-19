@@ -1,0 +1,10 @@
+AndBible 6.0: raamatuntutkimus puhelimessa, tabletissa ja tietokoneella, nyt myös Windowsissa ja Linuxissa.
+
+• Uudistettu käyttöliittymä kaikilla alustoilla
+• Synkronointi: Google Drive, Nextcloud, WebDAV tai iCloud Drive
+• Haku otsikkopalkista; tulokset avautuvat tekstin päälle
+• Aloitusnäytön widgetit: päivän jae ja Puhe-ohjaimet
+• Haettavat asetukset ja toimintaluettelo
+• Uudet opetusvideot ja käyttöopas
+
+Bugeja tai ideoita: Valikko → Palaute / bugiraportti.

@@ -1,50 +1,57 @@
-<b>Rozsáhlý nástroj pro studium Bible</b>
+<b>Vážné studium Bible, zdarma a offline</b>
 
-„AndBible: Studium Bible" je výkonná, snadno použitelná offline aplikace pro studium Bible v Androidu — všestranný nástroj s kvalitními funkcemi pro různé způsoby studia, od příležitostné četby až po hloubkový výzkum. Není to jen čtečka, ale nástroj pro skutečně vážné osobní studium.
+Čtěte Bibli ve více překladech vedle sebe, zjistěte pomocí Strongových čísel řecký a hebrejský základ každého slova a jedním klepnutím sledujte křížové odkazy a komentáře. AndBible je bezplatná aplikace pro studium Bible s otevřeným kódem, bez reklam a bez sledování. Funguje offline.
 
-Vyvinuto čtenáři Bible pro čtenáře Bible — neziskový komunitní projekt s otevřeným kódem, který je zcela zdarma a neobsahuje žádné reklamy.
+Stejná aplikace nyní běží na telefonu a tabletu s Androidem, na iPhonu, iPadu a Macu i na Windows a Linuxu. Vaše záložky, poznámky a studijní složky se mezi nimi synchronizují.
 
-Příklady rozšířených překladů Bible (z mnoha dostupných) jsou ekumenický překlad, studijní překlad, Bible Kralická, aplikace obsahuje i desítky dalších světových jazyků.
+Vyvinuto čtenáři Bible pro čtenáře Bible: neziskový komunitní projekt s otevřeným kódem.
 
-<b>Obsáhlé funkce ke studiu Bible</b>
+<b>Hloubkové studium</b>
 
-Aplikace obsahuje mnohé podnětné, originální funkce, které složitý a hluboký prožitek z četby Bible co nejvíc usnadní. Nejvýznamnější funkce jsou:
+ * Rozdělená okna: porovnávejte překlady a mějte komentář vedle textu, oba se posouvají společně
+ * Strongova čísla a morfologie: klepnutím na slovo zobrazíte řeckou či hebrejskou definici a najdete všechny jeho výskyty
+ * Křížové odkazy, poznámky pod čarou a komentáře na jedno klepnutí, včetně Treasury of Scripture Knowledge, Matthewa Henryho a Johna Gilla
+ * Rychlé fulltextové vyhledávání v jedné či více Biblích; výsledky se otevřou přes text, takže neztratíte své místo
+ * Pracovní plochy: mějte oddělené studijní sestavy, každou s vlastními okny a nastavením, a přepínejte mezi nimi jedním klepnutím
 
- * Oddělené zobrazení textu umožňující porovnávat překlady a nahlížet do komentářů
- * Pracovní plochy, ve kterých si můžete vytvořit vlastní sady nastavení
- * Integrace Strongových čísel umožňuje rozbor řeckých a hebrejských slov
- * Klepnutím na libovolný odkaz zobrazíte propojené křížové odkazy, poznámky pod čarou a komentáře (Gill, Matthew Henry a další.) nebo sbírky křížových odkazů (Konkordance Treasure of Scripture Knowledge, TSKe).
- * Volitelný AI studijní asistent (pouze po vlastní aktivaci — vyžaduje váš vlastní API klíč k externí službě): zkoumejte své nainstalované komentáře a slovníky s pomocí AI ve zvoleném jazyce a využívejte další tvůrčí postupy pro studium. Vestavěný systém oprávnění vám ponechává plnou kontrolu nad tím, co může asistent dělat.
- * Flexibilní fulltextové vyhledávání v jednom či více překladech Bible současně
- * Pokročilý systém záložek a zvýraznění textu s osobními poznámkami
- * Studijní složky pro psaní poznámek a biblických odkazů při poslechu kázání.
- * Sledování čtení a memorování: nastavte si cíle čtení, sledujte postup a zapamatujte si verše s interaktivními režimy Zpřeházená slova, Pořadí slov, Rozmazaná slova a Napiš to
- * Pokročilé předčítání se záložkami poskytující snadný poslech Bible
- * Synchronizace mezi zařízeními: udržujte své pracovní plochy, záložky, poznámky a postup čtení synchronizované na všech vašich zařízeních
- * Obsáhlá knihovna dokumentů: biblické překlady, teologické komentáře, slovníky, mapy, křesťanská literatura čítající přes 1500 dokumentů ve více než 700 jazycích, poskytovaných legálně Crosswire a dalšími repozitáři SWORD.
- * Nativní podpora souborů MyBible, MySword a EPUB Vám umožní rozšířit Vaši knihovnu ještě více.
+<b>Vaše poznámky a studia</b>
 
-<b>Pojďme tvořit nejlepší aplikaci Bible společně!</b>
+ * Záložky a zvýraznění uspořádané pomocí štítků a barev
+ * Poznámky ke kterémukoli verši
+ * Studijní složky: shromážděte poznámky a biblické odkazy v jednom dokumentu, ideální pro poznámky ke kázání a tematická studia
+ * Plány čtení se sledováním postupu
+ * Memorování veršů pomocí cvičení Rozmazání, Zpřeházení, Psaní a Pořadí
+ * Synchronizujte záložky, poznámky, studijní složky, pracovní plochy a plány čtení mezi všemi zařízeními přes Google Drive, Nextcloud nebo WebDAV (na zařízeních Apple iCloud Drive)
 
-Projekt And Bible je komunitní otevřený software. V praxi to znamená, že kdokoli s potřebnými schopnostmi může, a k tomu povzbuzujeme, přispět  projektu:
+<b>Poslech</b>
 
- * vývojem nových funkcí,
- * testováním nezveřejněných funkcí,
- * aktualizací překladu uživatelského rozhraní a
- * rozšiřováním modulové knihovny získáváním svolení od vlastníků autorských práv nebo převodem dokumentů do formátu SWORD.
+ * Předčítání textu čte Bibli nahlas, s časovačem spánku a hlasovými záložkami, které si pamatují, kde jste skončili
+ * Widgety na domovské obrazovce pro Předčítání, seznam k poslechu a verš dne
 
-Pokud jste profesionální vývojář softwaru nebo tester, zvažte prosím, zda můžete k projektu přispět. Více informací najdete na https://git.io/JUnaj.
+<b>Knihovna ve vašem jazyce</b>
 
-<b>Podpořte nákupem času pro vývoj!</b>
+ * Stahujte překlady Bible, komentáře, slovníky, mapy a knihy v mnoha jazycích, zdarma a legálně šířené organizací CrossWire a dalšími repozitáři SWORD. Mezi oblíbené tituly patří Bible KJV, NASB a NET a komentáře Matthewa Henryho a Johna Gilla.
+ * Otevřete také vlastní soubory MyBible, MySword a EPUB
 
-Jestliže nemáte čas nebo dovednosti pro přispění do projektu, pak můžete také podpořit vývoj nákupem času profesionálního vývojáře.
+<b>Přizpůsobte si ji</b>
 
-Podívejte se na možnosti: https://shop.andbible.org/
+ * Noční režim, písma a barvy, nastavené pro celou aplikaci, pracovní plochu nebo jediné okno
+ * Zobrazovací režimy pro čtečky s e-inkoustem
+
+<b>Volitelný AI asistent</b>
+
+Je vypnutý, dokud jej nezapnete. S vaším vlastním API klíčem k poskytovateli podle vašeho výběru dokáže vysvětlovat, překládat a shrnovat pasáže a zkoumat vaše nainstalované komentáře a slovníky ve vašem jazyce. Systém oprávnění vám ponechává kontrolu nad tím, co smí dělat.
+
+<b>Podpořte AndBible</b>
+
+AndBible je zdarma, bez reklam a rozvíjí se díky podpoře svých uživatelů. Nejlépe pomůžete tím, že sponzorujete hodiny vývoje: https://shop.andbible.org/
+
+Dáváte přednost měsíčnímu daru? Přispět můžete také přes GitHub Sponsors: https://github.com/sponsors/AndBible
 
 <b>Odkazy</b>
 
- * Domovská stránka: https://andbible.org
+ * Domovská stránka a uživatelská příručka: https://andbible.org
+ * Často kladené otázky: https://andbible.org/docs/faq/
+ * Výuková videa na YouTube: https://www.youtube.com/c/AndBible
  * Sledujte AndBible na Facebooku: https://www.facebook.com/AndBible/
- * Náš kanál Youtube: https://www.youtube.com/c/AndBible
- * Často kladené otázky: https://git.io/JJm8E
- * Stránka projektu na Githubu: https://github.com/AndBible/and-bible
+ * Zdrojový kód na GitHubu: https://github.com/AndBible/and-bible

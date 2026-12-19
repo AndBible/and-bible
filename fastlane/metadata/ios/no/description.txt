@@ -1,0 +1,49 @@
+Seriøst bibelstudium, gratis og uten nett
+
+Les bibler side om side, slå opp det greske og hebraiske bak hvert ord med Strong's-numre, og følg kryssreferanser og kommentarer med ett trykk. AndBible er en gratis bibelstudieapp med åpen kildekode, uten reklame og uten sporing, og den fungerer uten nett.
+
+Den samme appen kjører på iPhone, iPad og Mac med Apple Silicon, og på Windows- og Linux-datamaskiner, med bokmerker, notater og studiebrett synkronisert mellom dem.
+
+Utviklet av bibellesere, for bibellesere: et ideelt prosjekt med åpen kildekode, drevet av et fellesskap.
+
+Studer i dybden
+
+ * Delte vinduer: sammenlign oversettelser og ha en kommentar ved siden av teksten, med felles rulling
+ * Strong's-numre og morfologi: trykk på et ord for å se den greske eller hebraiske definisjonen og finn alle forekomster
+ * Kryssreferanser, fotnoter og kommentarer ett trykk unna, blant annet Treasury of Scripture Knowledge, Matthew Henry og John Gill
+ * Raskt fulltekstsøk i én eller flere bibler; resultatene åpnes over teksten, så du beholder plassen din
+ * Arbeidsområder: ha separate studieoppsett, hvert med egne vinduer og innstillinger, og bytt mellom dem med ett trykk
+
+Notatene og studiene dine
+
+ * Bokmerker og markeringer, organisert med etiketter og farger
+ * Notater til alle vers
+ * Studiebrett: samle notater og bibelreferanser i ett dokument, perfekt for prekennotater og tematiske studier
+ * Leseplaner med fremdriftssporing
+ * Memorer vers med øvelsene Uskarp, Bland, Skriv og Rekkefølge
+ * Synkroniser bokmerker, notater, studiebrett, arbeidsområder og leseplaner mellom enhetene dine via iCloud Drive, Google Drive, Nextcloud eller WebDAV
+
+Lytt
+
+ * Tekst til tale leser Bibelen høyt, med søvntimer og lydbokmerker som husker hvor du sluttet
+ * Hjemskjermmoduler for Høytlesing, lyttelisten din og et daglig vers, og låseskjermmoduler på iPhone
+
+Et bibliotek på ditt språk
+
+ * Last ned bibeloversettelser, kommentarer, ordbøker, kart og bøker på mange språk, gratis og lovlig distribuert av CrossWire og andre SWORD-arkiver. Populære titler er blant annet KJV, NASB og NET og kommentarene til Matthew Henry og John Gill.
+ * Åpne også dine egne MyBible-, MySword- og EPUB-filer
+
+Gjør den til din
+
+ * Nattmodus, skrifttyper og farger, satt for hele appen, et arbeidsområde eller ett enkelt vindu
+ * Visningsmodi for e-blekk-lesere
+
+Valgfri KI-assistent
+
+Av til du slår den på. Med din egen API-nøkkel hos en leverandør du velger, kan den forklare, oversette og oppsummere tekstavsnitt og utforske de installerte kommentarene og ordbøkene dine på ditt språk. Et tillatelsessystem lar deg bestemme hva den kan gjøre.
+
+Lenker
+
+ * Hjemmeside og brukerveiledning: https://andbible.org
+ * Ofte stilte spørsmål: https://andbible.org/docs/faq/
+ * Opplæringsvideoer på YouTube: https://www.youtube.com/c/AndBible

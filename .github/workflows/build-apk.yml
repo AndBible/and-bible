@@ -16,6 +16,7 @@ jobs:
   build:
     environment: And Bible Builds
     runs-on: ubuntu-24.04
+    permissions: {contents: write, id-token: write, attestations: write}
     steps:
     - uses: actions/checkout@v3
       with:
@@ -47,31 +48,43 @@ jobs:
         key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*') }}
         restore-keys: ${{ runner.os }}-gradle-
 
+    # The suffix is a Gradle property (-PversionNameSuffix), see version.properties and app/build.gradle.kts.
+    # GRADLE_VERSION_ARGS reaches the build step, VERSION_SUFFIX the VNAME file below.
     - name: Check/set alpha version suffix
       if: contains(github.ref, 'refs/tags/alpha-')
       run: |
-        sed -i 's/\(android:versionName="[0-9]*.[0-9]*.[0-9]*\)/\1-alpha/' ./app/src/main/AndroidManifest.xml
+        echo "VERSION_SUFFIX=-alpha" >> $GITHUB_ENV
+        echo "GRADLE_VERSION_ARGS=-PversionNameSuffix=-alpha" >> $GITHUB_ENV
+
+    # Test builds (developer-only) say -test, not the file's -beta, so they cannot be mistaken for a beta.
+    - name: Set test version suffix
+      if: contains(github.ref, 'refs/tags/test-')
+      run: |
+        echo "VERSION_SUFFIX=-test" >> $GITHUB_ENV
+        echo "GRADLE_VERSION_ARGS=-PversionNameSuffix=-test" >> $GITHUB_ENV
 
 #    - name: Check/set beta version suffix
 #      if: contains(github.ref, 'refs/tags/beta-')
 #      run: |
-#        sed -i 's/\(android:versionName="[0-9]*.[0-9]*.[0-9]*\)/\1-beta/' ./app/src/main/AndroidManifest.xml
+#        echo "VERSION_SUFFIX=-beta" >> $GITHUB_ENV
+#        echo "GRADLE_VERSION_ARGS=-PversionNameSuffix=-beta" >> $GITHUB_ENV
 
     - name: Get variables
       id: tag_name
       run: |
+        . scripts/lib-version.sh
         echo TAG=${GITHUB_REF#refs/tags/} >> $GITHUB_OUTPUT
-        grep versionName ./app/src/main/AndroidManifest.xml | cut -d\" -f2 > VNAME
+        if [[ -n "$VERSION_SUFFIX" ]]; then version_name "$VERSION_SUFFIX" > VNAME; else version_name > VNAME; fi
         echo VERSION_NAME=$(cat VNAME) >> $GITHUB_OUTPUT
-        echo RELEASE_TITLE=$( if [[ $GITHUB_REF =~ test- ]]; then echo "Test release $(cat VNAME)"; else echo "Release $(cat VNAME)"; fi ) >> $GITHUB_OUTPUT
+        echo RELEASE_TITLE=$( if [[ $GITHUB_REF =~ test- ]]; then echo "Test release $(cat VNAME)"; elif [[ $GITHUB_REF =~ beta- ]]; then echo "Beta release $(cat VNAME)"; else echo "Release $(cat VNAME)"; fi ) >> $GITHUB_OUTPUT
         # Changelog filenames use the versionCode (fastlane/F-Droid convention),
         # e.g. 1099.txt, not the versionName 5.1.1099.txt.
-        VCODE=$(grep versionCode ./app/src/main/AndroidManifest.xml | grep -o '[0-9]*')
+        VCODE=$(version_code)
         echo "./fastlane/metadata/android/en-US/changelogs/${VCODE}.txt" > CLPATH
         if [[ -f $(cat CLPATH) ]]; then cp $(cat CLPATH) RELEASENOTES.txt; else cat > ./RELEASENOTES.txt; fi
 
     - name: Build with Gradle
-      run: ./gradlew --console plain assembleStandardGithubRelease assembleDiscreteGithubRelease
+      run: ./gradlew --console plain $GRADLE_VERSION_ARGS assembleStandardGithubRelease assembleDiscreteGithubRelease
 
     - name: Sign apks
       if: contains(github.ref, 'refs/tags/')
@@ -80,45 +93,54 @@ jobs:
       run: |
         echo ${{ secrets.KEYSTORE_BASE64 }} | base64 --decode > keystore.jks
         $ANDROID_SDK_ROOT/build-tools/34.0.0/apksigner sign --ks keystore.jks --ks-pass 'pass:${{ secrets.KEYSTORE_PASSPHRASE }}' --key-pass 'pass:${{ secrets.KEY_PASSPHRASE }}' --out $GITHUB_WORKSPACE/andbible-$TAG_NAME.apk app/build/outputs/apk/standardGithub/release/*-unsigned.apk
-        $ANDROID_SDK_ROOT/build-tools/34.0.0/apksigner sign --ks keystore.jks --ks-pass 'pass:${{ secrets.KEYSTORE_PASSPHRASE }}' --key-pass 'pass:${{ secrets.KEY_PASSPHRASE }}' --out $GITHUB_WORKSPACE/calc-$TAG_NAME.apk app/build/outputs/apk/discreteGithub/release/*-unsigned.apk
+        $ANDROID_SDK_ROOT/build-tools/34.0.0/apksigner sign --ks keystore.jks --ks-pass 'pass:${{ secrets.KEYSTORE_PASSPHRASE }}' --key-pass 'pass:${{ secrets.KEY_PASSPHRASE }}' --out $GITHUB_WORKSPACE/calculator-$TAG_NAME.apk app/build/outputs/apk/discreteGithub/release/*-unsigned.apk
         rm -f keystore.jks
-    - name: Create release
+    # Release builds are obfuscated (#4160): the R8 mapping of each APK is needed to read its stack traces
+    # (retrace). Keep it with the release; docs/r8-obfuscation.md.
+    - name: Collect R8 mapping files
       if: contains(github.ref, 'refs/tags/')
-      id: create_release
-      uses: actions/create-release@v1
       env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         TAG_NAME: ${{ steps.tag_name.outputs.TAG }}
-        VERSION_NAME: ${{ steps.tag_name.outputs.VERSION_NAME }}
+      run: |
+        gzip -9 -c app/build/outputs/mapping/standardGithubRelease/mapping.txt > $GITHUB_WORKSPACE/mapping-andbible-$TAG_NAME.txt.gz
+        gzip -9 -c app/build/outputs/mapping/discreteGithubRelease/mapping.txt > $GITHUB_WORKSPACE/mapping-calculator-$TAG_NAME.txt.gz
+    - name: Attest signed release APKs
+      uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.4.0
+      with:
+        subject-path: |
+          ./andbible-${{ steps.tag_name.outputs.TAG }}.apk
+          ./calculator-${{ steps.tag_name.outputs.TAG }}.apk
+    # Releases are immutable: assets can only be added while the release is a draft. Always create a
+    # draft. test-/beta-/production- tags also get desktop packages: the Desktop workflow's release-assets
+    # job uploads them and publishes the draft. Other tags (alpha-) are published right here.
+    - name: Create draft release
+      if: contains(github.ref, 'refs/tags/')
+      uses: softprops/action-gh-release@v3
+      env:
+        TAG_NAME: ${{ steps.tag_name.outputs.TAG }}
         RELEASE_TITLE: ${{ steps.tag_name.outputs.RELEASE_TITLE }}
       with:
         tag_name: ${{ env.TAG_NAME }}
-        release_name: ${{ env.RELEASE_TITLE }}
+        name: ${{ env.RELEASE_TITLE }}
         body_path: ./RELEASENOTES.txt
-        prerelease: true
+        # production-* is a normal release marked latest (spec 7.5); beta-, test- and alpha- tags stay prereleases.
+        prerelease: ${{ !startsWith(github.ref_name, 'production-') }}
+        make_latest: ${{ startsWith(github.ref_name, 'production-') && 'true' || 'false' }}
+        draft: true
+        fail_on_unmatched_files: true
+        files: |
+          ./andbible-${{ env.TAG_NAME }}.apk
+          ./calculator-${{ env.TAG_NAME }}.apk
+          ./mapping-andbible-${{ env.TAG_NAME }}.txt.gz
+          ./mapping-calculator-${{ env.TAG_NAME }}.txt.gz
 
-    - name: Upload Standard release Apk
-      if: contains(github.ref, 'refs/tags/')
-      uses: actions/upload-release-asset@v1
+    - name: Publish release (tags without desktop packages)
+      if: startsWith(github.ref, 'refs/tags/') && !startsWith(github.ref_name, 'test-') && !startsWith(github.ref_name, 'beta-') && !startsWith(github.ref_name, 'production-')
       env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        GH_TOKEN: ${{ github.token }}
+        GH_REPO: ${{ github.repository }}
         TAG_NAME: ${{ steps.tag_name.outputs.TAG }}
-      with:
-        upload_url: ${{ steps.create_release.outputs.upload_url }}
-        asset_path: ./andbible-${{ env.TAG_NAME }}.apk
-        asset_name: andbible-${{ env.TAG_NAME }}.apk
-        asset_content_type: application/vnd.android.package-archive
-    - name: Upload Discrete release Apk
-      if: contains(github.ref, 'refs/tags/')
-      uses: actions/upload-release-asset@v1
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        TAG_NAME: ${{ steps.tag_name.outputs.TAG }}
-      with:
-        upload_url: ${{ steps.create_release.outputs.upload_url }}
-        asset_path: ./calc-${{ env.TAG_NAME }}.apk
-        asset_name: calculator-${{ env.TAG_NAME }}.apk
-        asset_content_type: application/vnd.android.package-archive
+      run: gh release edit "$TAG_NAME" --draft=false
 
     - name: Before saving cache
       run: |

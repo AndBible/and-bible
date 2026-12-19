@@ -17,34 +17,45 @@
 
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
+import java.io.File
 import java.io.FileInputStream
 import java.util.Locale
 import java.util.Properties
 
 plugins {
-    id("com.android.application")
-    id("org.jetbrains.kotlin.plugin.serialization")
-    id("com.google.devtools.ksp")
-    id("app.accrescent.tools.bundletool")
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.accrescent.bundletool)
+    alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.roborazzi)
 }
 
 val jsDir = "bibleview-js"
 
-// Release signing secrets live ONLY inside keystore.properties.gpg, which is committed
-// (encrypted to the developer's GPG key). We decrypt inline into an in-memory [Properties]
-// object; the plaintext never touches disk. Decryption is skipped unless a task that
-// actually needs release signing has been requested — this avoids spurious YubiKey prompts
-// on routine debug builds. F-Droid builds are also skipped because the F-Droid server
-// signs its own releases.
+// Signing is explicit: use ANDBIBLE_SIGNING_PROPERTIES from the release pipeline, or
+// -Pandbible.sign=true to decrypt the committed keystore.properties.gpg in memory.
+// Task names never trigger decryption: desktop/iOS release tasks and unsigned Android
+// release checks must not prompt for the maintainer's YubiKey.
 val keystoreGpgFile = rootProject.file("keystore.properties.gpg")
+val wantsReleaseSigning: Boolean = providers.gradleProperty("andbible.sign").orNull == "true"
 
-val wantsReleaseSigning: Boolean = gradle.startParameter.taskNames.any { name ->
-    val n = name.lowercase()
-    n.contains("release") && !n.contains("unittest") && !n.contains("fdroid")
-}
+// A release run (`scripts/release/release-internal.sh`) decrypts all release secrets once, into a RAM dir, and points
+// ANDBIBLE_SIGNING_PROPERTIES at the plaintext keystore.properties there: Gradle then loads that file and never runs gpg,
+// so the run needs one YubiKey touch in total (spec docs/superpowers/specs/2026-11-10-release-internal-one-touch-design.md
+// §5.1). The variable holds a path, not a secret, and wins over ANDBIBLE_RELEASE_KEYSTORE and keystore.properties.gpg.
+val signingPropertiesFile: File? = System.getenv("ANDBIBLE_SIGNING_PROPERTIES")?.takeIf { it.isNotBlank() }?.let { File(it) }
 
 val keystoreProperties: Properties = Properties().apply {
-    if (wantsReleaseSigning && keystoreGpgFile.exists()) {
+    val sessionProperties = signingPropertiesFile
+    if (sessionProperties != null) {
+        if (!sessionProperties.isFile || !sessionProperties.canRead()) {
+            throw GradleException("ANDBIBLE_SIGNING_PROPERTIES points to a missing or unreadable file")
+        }
+        sessionProperties.inputStream().use { load(it) }
+    } else if (wantsReleaseSigning) {
+        if (!keystoreGpgFile.isFile) {
+            throw GradleException("andbible.sign=true requires keystore.properties.gpg at the repository root")
+        }
         val process = ProcessBuilder(
             "gpg", "--decrypt", "--quiet", keystoreGpgFile.absolutePath
         ).redirectErrorStream(false).start()
@@ -53,10 +64,8 @@ val keystoreProperties: Properties = Properties().apply {
         if (exitCode == 0) {
             load(ByteArrayInputStream(decrypted))
         } else {
-            // GPG failure is expected on CI (no secret key available). Leave
-            // [keystoreProperties] empty so signingConfig stays unset and the
-            // build produces *-unsigned.apk to be signed externally (apksigner
-            // with GitHub Secrets in build-apk.yml).
+            // Preserve the unsigned fallback after a failed explicit decrypt.
+            // CI does not opt in and signs externally with apksigner instead.
             val stderr = process.errorStream.bufferedReader().readText()
             logger.warn("gpg --decrypt of keystore.properties.gpg failed (exit $exitCode): $stderr")
             logger.warn("Release signing will be skipped; APKs will be produced unsigned.")
@@ -64,8 +73,44 @@ val keystoreProperties: Properties = Properties().apply {
     }
 }
 
+/**
+ * The "fake production" look for tutorial video captures: `-PvideoLook=true`, or `VIDEO_LOOK=true`
+ * in local.properties (like APP_SUFFIX). Debug builds only. It changes appearance alone: the
+ * release app name and icon (the src/debug resources and the generated "*Debug*" names are left
+ * out), no `-beta` version suffix (unless -PversionNameSuffix is given), and BuildConfig.VIDEO_LOOK,
+ * which hides the runtime debug traits (net.bible.service.common.VideoLook). The build stays
+ * debuggable (adb, WebView CDP) and keeps its applicationIdSuffix. Off by default.
+ */
+val videoLook: Boolean = run {
+    val explicit = providers.gradleProperty("videoLook").orNull
+    val fromLocal = rootProject.file("local.properties").takeIf { it.exists() }?.let { f ->
+        Properties().apply { f.inputStream().use { load(it) } }.getProperty("VIDEO_LOOK")
+    }
+    (explicit ?: fromLocal)?.trim()?.toBoolean() ?: false
+}
+if (videoLook) println("Video look: debug builds get the release name, icon and version string")
+
 fun expandUserHome(path: String): String =
     if (path.startsWith("~/")) System.getProperty("user.home") + path.substring(1) else path
+
+/**
+ * The release keystore: `ANDBIBLE_RELEASE_KEYSTORE` if set; else the `storeFile` path from keystore.properties.gpg
+ * (a host path); else, when that is missing, the same file name in `~/.release-secrets/` (the JailBee
+ * `release-secrets` mount), so a container can sign with the mounted key. With ANDBIBLE_SIGNING_PROPERTIES set, only
+ * that file's directory is used (see above).
+ */
+fun releaseKeystorePath(storeFilePath: String): String {
+    // ANDBIBLE_SIGNING_PROPERTIES: a relative storeFile sits next to that properties file (the RAM dir).
+    signingPropertiesFile?.let { props ->
+        val f = File(expandUserHome(storeFilePath))
+        return (if (f.isAbsolute) f else File(props.absoluteFile.parentFile, storeFilePath)).path
+    }
+    System.getenv("ANDBIBLE_RELEASE_KEYSTORE")?.takeIf { it.isNotBlank() }?.let { return expandUserHome(it) }
+    val configured = expandUserHome(storeFilePath)
+    if (File(configured).exists()) return configured
+    val mounted = File(System.getProperty("user.home"), ".release-secrets/" + File(configured).name)
+    return if (mounted.exists()) mounted.path else configured
+}
 
 // The flavor dimension for the appearance of the app
 val dimAppearanceName = "appearance"
@@ -98,9 +143,10 @@ fun getGitCommitDate(): String =
         commandLine("git", "log", "-1", "--format=%ad", "--date=format:%d/%m/%y %H:%M:%S")
     }.standardOutput.asText.get().trim()
 
-val npmVersion = "11"
+val npmVersion = "12"
 val npmUpgrade by tasks.registering(Exec::class) {
     inputs.file("$jsDir/package.json")
+    inputs.file("$jsDir/package-lock.json")
     outputs.file("$jsDir/node_modules/.bin/npm")
     workingDir = file(jsDir)
     // Workaround for F-droid, which has buggy npm version 5.8, that always fails when installing packages.
@@ -115,6 +161,7 @@ val npmUpgrade by tasks.registering(Exec::class) {
 val npmInstall by tasks.registering(Exec::class) {
     dependsOn(npmUpgrade)
     inputs.file("$jsDir/package.json")
+    inputs.file("$jsDir/package-lock.json")
     outputs.dir("$jsDir/node_modules")
 
     workingDir = file(jsDir)
@@ -126,40 +173,66 @@ val npmInstall by tasks.registering(Exec::class) {
     }
 }
 
-val jsBuild by tasks.registering(Exec::class) {
+abstract class BibleViewJsBuild : Exec() {
+    @get:OutputDirectory
+    abstract val assetDirectory: DirectoryProperty
+}
+
+// Each build type owns its output, including when debug and release are requested together.
+val jsBuilds = listOf("debug", "release").associateWith { buildType ->
+    tasks.register<BibleViewJsBuild>("jsBuild${buildType.replaceFirstChar { it.uppercaseChar() }}") {
+        dependsOn(npmInstall)
+        inputs.file("$jsDir/package.json")
+        inputs.file("$jsDir/package-lock.json")
+        inputs.file("$jsDir/vite.config.mts")
+        inputs.file("$jsDir/index.html")
+        inputs.file("$jsDir/tsconfig.json")
+        inputs.dir("$jsDir/src")
+        assetDirectory.set(layout.buildDirectory.dir("generated/bibleview-assets/$buildType"))
+        val buildCmd = if (buildType == "debug") "build-debug" else "build-production"
+        val npm = if (System.getProperty("os.name").lowercase(Locale.ROOT).contains("windows")) {
+            "$rootDir/app/$jsDir/node_modules/.bin/npm.cmd"
+        } else {
+            "node_modules/.bin/npm"
+        }
+        workingDir = file(jsDir)
+        commandLine(npm, "run", buildCmd, "--", "--outDir",
+            assetDirectory.dir("bibleview-js").get().asFile.absolutePath, "--emptyOutDir")
+    }
+}
+
+abstract class MainAssetsWithoutBibleView : Sync() {
+    @get:OutputDirectory
+    abstract val assetDirectory: DirectoryProperty
+}
+
+// Old checkouts may retain an ignored bundle here. Never let it compete with variant assets.
+val mainAssetsWithoutBibleView by tasks.registering(MainAssetsWithoutBibleView::class) {
+    from("src/main/assets") { exclude("bibleview-js/**") }
+    assetDirectory.set(layout.buildDirectory.dir("generated/main-assets"))
+    into(assetDirectory)
+}
+
+// Explicit JS consumers still prepare dist; Android variants never depend on this shared output.
+val jsBuildProductionDist by tasks.registering(Exec::class) {
     dependsOn(npmInstall)
     inputs.file("$jsDir/package.json")
+    inputs.file("$jsDir/package-lock.json")
     inputs.file("$jsDir/vite.config.mts")
     inputs.file("$jsDir/index.html")
     inputs.file("$jsDir/tsconfig.json")
     inputs.dir("$jsDir/src")
     outputs.dir("$jsDir/dist")
-    println("Task names "+gradle.startParameter.taskNames)
-    val taskNames = gradle.startParameter.taskNames
-    println(taskNames)
-    val isDebug = taskNames.any { it.endsWith("Debug") }
-
-    val buildCmd: String = if(!isDebug) {
-        println("Building js for production")
-        "build-production"
-    } else {
-        println("Building js for debug")
-        "build-debug"
-    }
     workingDir = file(jsDir)
-    if (System.getProperty("os.name").lowercase(Locale.ROOT).contains("windows")) {
-        commandLine("$rootDir/app/$jsDir/node_modules/.bin/npm.cmd", "run", buildCmd)
+    val npm = if (System.getProperty("os.name").lowercase(Locale.ROOT).contains("windows")) {
+        "$rootDir/app/$jsDir/node_modules/.bin/npm.cmd"
+    } else {
+        "node_modules/.bin/npm"
     }
-    else {
-        commandLine("node_modules/.bin/npm", "run", buildCmd)
-    }
+    commandLine(npm, "run", "build-production", "--", "--outDir", "dist", "--emptyOutDir")
 }
-
-val buildLoaderJs by tasks.registering(Sync::class) {
-    dependsOn(jsBuild)
-    from("$jsDir/dist")
-    into("src/main/assets/bibleview-js")
-}
+val jsBuild by tasks.registering { dependsOn(jsBuildProductionDist) }
+val buildLoaderJs by tasks.registering { dependsOn(jsBuildProductionDist) }
 
 val jsTests by tasks.registering(Exec::class) {
     dependsOn(npmInstall)
@@ -167,14 +240,32 @@ val jsTests by tasks.registering(Exec::class) {
     commandLine("node_modules/.bin/npm", "run", "test:unit")
 }
 
-tasks.named("preBuild").configure { dependsOn(buildLoaderJs) }
 tasks.named("check").configure { dependsOn(jsTests) }
 
 android {
+    sourceSets.getByName("main").assets.setSrcDirs(emptyList<String>())
+    sourceSets.getByName("test").kotlin.srcDir(project(":sharedData").file("src/jvmTestFixtures/kotlin"))
+    sourceSets.getByName("test").kotlin.srcDir(project(":sharedLogic").file("src/jvmTestFixtures/kotlin"))
     compileSdk = 36
 
-    /** these config values override those in AndroidManifest.xml.  Can also set versionCode and versionName */
+    // version.properties (repo root) is the one version source for Android and iOS.
+    val versionProps = Properties().apply {
+        val f = rootProject.file("version.properties")
+        if (!f.exists()) throw GradleException("version.properties is missing at ${f.absolutePath}")
+        f.inputStream().use { load(it) }
+    }
+    fun requiredVersionProp(key: String): String =
+        versionProps.getProperty(key)?.trim()
+            ?: throw GradleException("version.properties has no '$key' key")
+    val appVersionCode = requiredVersionProp("versionCode").toIntOrNull()
+        ?: throw GradleException("version.properties: versionCode must be an integer")
+    val appVersionNameSuffix = (project.findProperty("versionNameSuffix") as String?)
+        ?: requiredVersionProp("versionNameSuffix")
+
+    /** these config values override those in AndroidManifest.xml (which no longer declares a version) */
     defaultConfig {
+        versionCode = appVersionCode
+        versionName = "${requiredVersionProp("versionMajorMinor")}.$appVersionCode$appVersionNameSuffix"
         applicationId = applicationIdStandard
         minSdk = 23
         targetSdk = 36
@@ -182,18 +273,21 @@ android {
         buildConfigField("String", "GitHash", "\"${getGitHash()}\"")
         buildConfigField("String", "GitDescribe", "\"${getGitDescribe()}\"")
         buildConfigField("String", "CommitDate", "\"${getGitCommitDate()}\"")
+        // Default theme (net.bible.sharedui.theme.DefaultThemeProposal). Blank = the shipped default
+        // (INK, "Ink on paper"); compare another with -PdefaultThemeProposal=VIOLET (old stock), AMBER, ...
+        buildConfigField("String", "DEFAULT_THEME_PROPOSAL",
+            "\"${project.findProperty("defaultThemeProposal") as String? ?: ""}\"")
+        // VideoLook (net.bible.service.common): only the debug buildType can switch it on.
+        buildConfigField("boolean", "VIDEO_LOOK", "false")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         testApplicationId = "org.andbible.tests"
-        ksp {
-            arg("room.schemaLocation", "$projectDir/schemas")
-        }
     }
 
     signingConfigs {
         create("release") {
             val storeFilePath = keystoreProperties.getProperty("storeFile")
             if (storeFilePath != null) {
-                storeFile = file(expandUserHome(storeFilePath))
+                storeFile = file(releaseKeystorePath(storeFilePath))
                 storePassword = keystoreProperties.getProperty("storePassword")
                 keyAlias = keystoreProperties.getProperty("keyAlias")
                 keyPassword = keystoreProperties.getProperty("keyPassword")
@@ -236,6 +330,26 @@ android {
             }
             println("App suffix: $appSuffix")
             applicationIdSuffix = appSuffix
+
+            // The debug source set used to hard-code "*Debug*" into these three names. That made
+            // every debug build installed side by side look identical — same label, same icon —
+            // in the launcher and, worse, in the system "open with" chooser, which is how a
+            // module/StudyPad file reaches the app. Derive the marker from applicationIdSuffix
+            // instead: a ".debug" build reads *Debug*, an APP_SUFFIX=".foo" one reads *Foo*, so
+            // the label always names the applicationId that actually got installed. The matching
+            // icon override is src/debug/res/drawable/ic_launcher_background.xml.
+            val appLabelMarker = appSuffix.removePrefix(".")
+                .ifEmpty { "debug" }
+                .replaceFirstChar { it.uppercase() }
+            if (videoLook) {
+                // Release name and icon: no generated "*Debug*" names, and the src/debug resources
+                // (violet icon background, wrench logo, "*Debug*" strings) are dropped below.
+                buildConfigField("boolean", "VIDEO_LOOK", "true")
+            } else {
+                resValue("string", "app_name_short", "Bible Study *$appLabelMarker*")
+                resValue("string", "app_name_medium", "Bible Study (AndBible) *$appLabelMarker*")
+                resValue("string", "app_name_long", "AndBible: Bible Study *$appLabelMarker*")
+            }
 //			minifyEnabled true
 //			useProguard true
 //			proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
@@ -262,6 +376,10 @@ android {
 
         create("fdroid") {
             dimension = dimDistributionChannelName
+            // F-Droid builds the release from source on its own build server, so its R8 mapping never reaches us and
+            // obfuscated crash reports from F-Droid users could not be retraced: keep this flavour unobfuscated (#4160,
+            // docs/r8-obfuscation.md). Play's obfuscation threshold does not apply here.
+            proguardFile("proguard-fdroid.pro")
         }
 
         create("samsung") {
@@ -278,7 +396,10 @@ android {
 
         create("github") {
             dimension = dimDistributionChannelName
-            minSdk = 21
+            // Room 2.8.x requires minSdkVersion 23 (2.7.x allowed 21). Since the app uses
+            // Room pervasively, API 21-22 could not run it anyway; align github with the
+            // app default (23) rather than force the merge with tools:overrideLibrary.
+            minSdk = 23
         }
 
         create("accrescent") {
@@ -293,11 +414,8 @@ android {
     }
 
     compileOptions {
-        val sourceCompatibilityVersion: JavaVersion by rootProject.extra
-        val targetCompatibilityVersion: JavaVersion by rootProject.extra
-
-        sourceCompatibility = sourceCompatibilityVersion
-        targetCompatibility = targetCompatibilityVersion
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
 
     testOptions {
@@ -307,6 +425,22 @@ android {
             isIncludeAndroidResources = true
             all {
                 test ->
+                  // The forked unit-test JVM has no explicit heap by default (independent of the
+                  // Gradle daemon's -Xmx and of container RAM). Running the whole Roborazzi golden
+                  // suite (hundreds of bitmaps loaded/compared) together with the full :app unit suite
+                  // in one fork can OOM near the edge. The default heap is 4g; -PtestHeap=<size> (e.g. 2g)
+                  // overrides it. A fork's RSS is about heap + 2.7 GiB (metaspace, JVM overhead, native;
+                  // spec "Where the memory goes").
+                  test.maxHeapSize = (findProperty("testHeap") as String?) ?: "4g"
+                  // The suite runs in N JVMs: -PtestForks=N, default min(4, cores / 2) (each fork gets the heap above).
+                  // -PtestForks=1 restores the old single-JVM run, e.g. to tell a global-state leak from a race.
+                  test.maxParallelForks = (findProperty("testForks") as String?)?.toInt()?.coerceAtLeast(1)
+                      ?: (Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 4)
+                  test.systemProperty("mono.audit.report", System.getProperty("mono.audit.report") ?: "")
+                  test.systemProperty("k5.project.root", rootProject.projectDir.absolutePath)
+                  for (flag in listOf("k5.oracle.write", "k5.oracle.check", "k5.timing.out", "k5.timing.label")) {
+                      System.getProperty(flag)?.let { test.systemProperty(flag, it) }
+                  }
                   test.testLogging {
                     events("passed", "skipped", "failed")
                     setExceptionFormat("full")
@@ -346,15 +480,22 @@ android {
     buildFeatures {
         viewBinding = true
         buildConfig = true
+        compose = true
+        // Needed by the debug buildType's resValue() calls, which derive the app's display name
+        // from applicationIdSuffix so two debug builds installed side by side are tellable apart.
+        resValues = true
     }
 
     namespace = "net.bible.android.activity"
+
+    if (videoLook) {
+        // The debug source set's res only carries the debug icon, logo and "*Debug*" strings.
+        sourceSets.getByName("debug").res.setSrcDirs(emptyList<String>())
+    }
 }
 
-val jvmToolChainVersion: Int by rootProject.extra
-
 kotlin {
-    jvmToolchain(jvmToolChainVersion)
+    jvmToolchain(17)
     compilerOptions {
         jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
     }
@@ -369,6 +510,50 @@ if(gradle.startParameter.taskNames.any { it.contains("Fdroid") }) {
 }
 
 androidComponents {
+    onVariants(selector().all()) { variant ->
+        variant.sources.assets?.apply {
+            addGeneratedSourceDirectory(mainAssetsWithoutBibleView) { it.assetDirectory }
+            addGeneratedSourceDirectory(jsBuilds.getValue(variant.buildType!!)) { it.assetDirectory }
+        }
+    }
+    if (videoLook && project.findProperty("versionNameSuffix") == null) {
+        // A production release has no "-beta" suffix (scripts/increment-version.sh); without it
+        // the debug build also stops counting as beta (no beta notice, no beta-only settings).
+        val versionProps = Properties().apply {
+            rootProject.file("version.properties").inputStream().use { load(it) }
+        }
+        val productionVersionName =
+            "${versionProps.getProperty("versionMajorMinor").trim()}.${versionProps.getProperty("versionCode").trim()}"
+        onVariants(selector().withBuildType("debug")) { variant ->
+            variant.outputs.forEach { it.versionName.set(productionVersionName) }
+        }
+    }
+    // Every minified build checks that R8 kept the no-argument constructors libraries call by reflection (Room
+    // *_Impl, WorkManager InputMerger, androidx.startup Initializer). A missing one crash-looped 6.0.1279 at
+    // startup (#4175); see app/proguard-rules.pro and docs/r8-obfuscation.md.
+    onVariants(selector().all()) { variant ->
+        if (!variant.isMinifyEnabled) return@onVariants
+        val cap = variant.name.replaceFirstChar { it.uppercase() }
+        val minifyTask = "minify${cap}WithR8"
+        val mapping = variant.artifacts.get(com.android.build.api.artifact.SingleArtifact.OBFUSCATION_MAPPING_FILE)
+        // R8's DEX output (shared by the APK and the AAB). An internal AGP path: if AGP moves it, the script finds no
+        // DEX and exits 2, so the build fails loudly instead of passing unchecked.
+        val dexDir = layout.buildDirectory.dir("intermediates/dex/${variant.name}/$minifyTask")
+        val check = tasks.register<Exec>("checkR8ReflectiveConstructors$cap") {
+            group = "verification"
+            description = "Fails when R8 removed a constructor that a library calls by reflection (#4175)."
+            val script = rootProject.file("scripts/check-r8-reflective-constructors.py")
+            inputs.file(script)
+            inputs.file(mapping)
+            inputs.dir(dexDir)
+            dependsOn(minifyTask) // dexDir has no producer wiring of its own
+            commandLine("python3", "-I", script.absolutePath, mapping.get().asFile.absolutePath,
+                "--dex-dir", dexDir.get().asFile.absolutePath)
+        }
+        tasks.matching { it.name == minifyTask }.configureEach { finalizedBy(check) }
+        // A failing check must not leave a fresh APK/AAB in the outputs folders.
+        tasks.matching { it.name == "package$cap" || it.name == "package${cap}Bundle" || it.name == "bundle$cap" }.configureEach { dependsOn(check) }
+    }
     val discreteSelector = selector().withFlavor(dimAppearanceName to discreteFlavorName )
     // Set the applicationId to a more discrete alternative.
     // Replace only the "standard" prefix, in order to preserve any
@@ -402,81 +587,88 @@ androidComponents {
 
 
 dependencies {
-    val commonsTextVersion: String by rootProject.extra
-    val jdomVersion: String by rootProject.extra
-    val kotlinVersion: String by rootProject.extra
-    val coroutinesVersion: String by rootProject.extra
-    val kotlinxSerializationVersion: String by rootProject.extra
-    val roomVersion: String by rootProject.extra
-    val coreKtxVersion: String by rootProject.extra
-    val sqliteAndroidVersion: String by rootProject.extra
-
-    ksp("androidx.room:room-compiler:$roomVersion")
-
-    implementation("androidx.appcompat:appcompat:1.7.1")
-    implementation("androidx.room:room-ktx:$roomVersion")
-    implementation("androidx.core:core-ktx:$coreKtxVersion")
+    // Room 3 is processed (KSP, schema export) only in :sharedData; :app uses its generated databases.
+    implementation(libs.androidx.appcompat)
+    implementation(libs.androidx.core.ktx)
     implementation("androidx.drawerlayout:drawerlayout:1.2.0")
     implementation("androidx.media:media:1.7.0")
     implementation("androidx.constraintlayout:constraintlayout:2.2.1")
-    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.9.1")
+    implementation(libs.androidx.lifecycle.runtime.ktx)
+    // Kept deliberately: after the Z-late epilogue the whole tree's only androidx.preference use in
+    // CODE is CommonUtils.realSharedPreferences' PreferenceManager.getDefaultSharedPreferences.
+    // (Four res/xml files still carry androidx.preference element tags, but nothing inflates them --
+    // they are SettingsIconParityTest fixtures, parsed as raw XML. See that call site's comment.)
     implementation("androidx.preference:preference:1.2.1")
     implementation("androidx.preference:preference-ktx:1.2.1")
     implementation("androidx.recyclerview:recyclerview:1.4.0")
     implementation("androidx.swiperefreshlayout:swiperefreshlayout:1.1.0")
     implementation("androidx.webkit:webkit:1.14.0")
     implementation("net.objecthunter:exp4j:0.4.8")
-    implementation("com.github.requery:sqlite-android:$sqliteAndroidVersion")
-    implementation("org.yaml:snakeyaml:2.2")
+    implementation(libs.kaml)
 
     for(variantImplementation in listOf("googleplay", "github", "amazon", "samsung", "huawei", "accrescent").map { "${it}Implementation" }) {
-        // Google Drive API
-        variantImplementation("com.google.android.gms:play-services-auth:20.7.0")
-        variantImplementation("com.google.apis:google-api-services-drive:v3-rev20230212-2.0.0") {
-            exclude("org.apache.httpcomponents")
-            exclude("com.google.guava.guava")
-        }
-        variantImplementation("com.google.guava:guava:32.0.1-android")
-        variantImplementation("com.google.api-client:google-api-client-android:2.2.0") {
-            exclude("org.apache.httpcomponents")
-        }
+        // Google Drive authorization (AuthorizationClient); Drive itself is the shared Ktor adapter.
+        variantImplementation("com.google.android.gms:play-services-auth:21.6.0")
+    }
+    // The Java Drive client only for the frozen old-app fixture (LegacyDriveAdapter) in the compatibility tests.
+    testImplementation("com.google.apis:google-api-services-drive:v3-rev20230212-2.0.0") {
+        exclude("org.apache.httpcomponents")
+        exclude("com.google.guava.guava")
+    }
+    testImplementation("com.google.guava:guava:32.0.1-android")
+    testImplementation("com.google.api-client:google-api-client-android:2.2.0") {
+        exclude("org.apache.httpcomponents")
     }
     //implementation("androidx.recyclerview:recyclerview-selection:1.0.0")
 
-    //implementation("com.jaredrummler:colorpicker:1.1.0")
-    implementation("com.github.AndBible:ColorPicker:ab-fix-1")
-
     implementation("com.google.android.material:material:1.12.0")
 
-    implementation("androidx.room:room-runtime:$roomVersion")
+    implementation(libs.androidx.room3.runtime)
+    implementation(libs.androidx.sqlite.bundled)
 
-    implementation("org.jetbrains.kotlin:kotlin-stdlib:$kotlinVersion")
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:$kotlinxSerializationVersion")
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:${coroutinesVersion}")
+    implementation(libs.kotlinx.serialization.json)
+    implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.kotlinx.atomicfu)
+    implementation(libs.ktor.client.okhttp)
 
     implementation("com.madgag.spongycastle:core:1.58.0.0")
     //implementation("com.madgag.spongycastle:prov:1.58.0.0")
     //implementation("com.madgag.spongycastle:pkix:1.58.0.0")
     //implementation("com.madgag.spongycastle:pg:1.58.0.0")
 
-    val daggerVersion = "2.56.2"
-    implementation("com.google.dagger:dagger:$daggerVersion")
-    annotationProcessor("com.google.dagger:dagger-compiler:$daggerVersion")
-    ksp("com.google.dagger:dagger-compiler:$daggerVersion")
-
-    implementation("de.greenrobot:eventbus:2.4.1")
+    implementation(libs.koin.core)
+    implementation(libs.koin.android)
 
     implementation("org.apache.commons:commons-lang3:3.12.0") // make sure this is the same version that commons-text depends on
-    implementation("org.apache.commons:commons-text:$commonsTextVersion")
+    implementation("org.apache.commons:commons-text:1.9")
 
     implementation(project(":jsword")) {
         exclude("org.apache.httpcomponents")
     }
 
+    implementation(project(":sharedCore"))
+    implementation(project(":sharedData"))
+    implementation(project(":sharedLogic"))
+
+    implementation(project(":sharedUi"))
+    implementation(platform(libs.androidx.compose.bom))
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.compose.ui.tooling.preview)
+    implementation(libs.androidx.compose.material.icons.extended)  // Icons.Filled, Icons.AutoMirrored etc.
+    debugImplementation(libs.androidx.compose.ui.tooling)
+    // Glance 1.1.1 pulls WorkManager 2.7.1 (and room-runtime 2.2.5) from 2021; declare a maintained one (#4175).
+    implementation(libs.androidx.work.runtime.ktx)
+    implementation(libs.androidx.glance.appwidget)
+    implementation(libs.androidx.glance.material3)
+    testImplementation(libs.androidx.glance.appwidget.testing)
+
     implementation("de.psdev.slf4j-android-logger:slf4j-android-logger:1.0.5")
 
-    implementation("org.jdom:jdom2:$jdomVersion")
-    implementation("jaxen:jaxen:2.0.0")
+    testImplementation(libs.snakeyaml) // oracle for YamlToJsonParityTest
+    testImplementation(libs.materialkolor) // Hct/Contrast oracle for AbColorSchemeTest (exact workspace colour)
+    testImplementation("org.jdom:jdom2:2.0.6.1")
+    testImplementation("jaxen:jaxen:2.0.0")
 
     implementation("org.commonmark:commonmark:0.24.0")
     implementation("org.commonmark:commonmark-ext-gfm-tables:0.24.0")
@@ -493,12 +685,24 @@ dependencies {
 
     // TESTS
     //testImplementation("com.github.AndBible:robolectric:4.3.1-andbible3")
-    testImplementation("org.robolectric:robolectric:4.9")
+    testImplementation(libs.robolectric)
+    testImplementation(libs.ktor.client.mock)
+    testImplementation("com.squareup.okhttp3:okhttp-tls:5.2.1")
+    testImplementation("com.squareup.okhttp3:mockwebserver3:5.2.1")
     //testImplementation("org.robolectric:shadows-multidex:4.3.1")
+    testImplementation(libs.roborazzi)
+    testImplementation(libs.roborazzi.compose)
+    testImplementation(libs.roborazzi.junit.rule)
+    testImplementation(libs.androidx.compose.material.icons.extended)  // DragHandle etc. in golden tests
+    testImplementation("androidx.compose.ui:ui-test-junit4")  // createComposeRule, for AbSearchableOptionSheetContentTest
+    debugImplementation("androidx.compose.ui:ui-test-manifest")  // registers the ComponentActivity createComposeRule() launches
     testImplementation("com.nhaarman.mockitokotlin2:mockito-kotlin:2.2.0")
     testImplementation("org.hamcrest:hamcrest-library:2.2")
     testImplementation("org.mockito:mockito-core:3.12.4")
     testImplementation("junit:junit:4.13.2")
+    testImplementation(libs.koin.test)
+    testImplementation(libs.koin.test.junit4)
+    testImplementation(libs.kotlinx.coroutines.test)  // runTest, for InstallServiceController's async facade
 
     // Android instrumentation testing
 
@@ -542,22 +746,33 @@ bundletool {
     val storeFilePath = keystoreProperties.getProperty("storeFile")
     if (storeFilePath != null) {
         signingConfig {
-            storeFile.set(file(expandUserHome(storeFilePath)))
+            storeFile.set(file(releaseKeystorePath(storeFilePath)))
             storePassword.set(keystoreProperties.getProperty("storePassword"))
             keyAlias.set(keystoreProperties.getProperty("keyAlias"))
             keyPassword.set(keystoreProperties.getProperty("keyPassword"))
         }
         println("✓ Accrescent signing configuration loaded from keystore.properties.gpg")
     } else if (wantsReleaseSigning) {
-        // No local keystore.properties.gpg — e.g. CI builds that sign externally
-        // (GitHub Actions uses apksigner with GitHub Secrets on *-unsigned.apk).
-        println("ℹ keystore.properties.gpg not found — release artifacts will be unsigned (expected on CI)")
+        println("ℹ Release signing credentials unavailable — release artifacts will be unsigned")
     }
 }
 
-configurations {
-    testImplementation {
-        exclude(group = "com.github.requery", module = "sqlite-android")
+// Nextcloud's android-library 2.20.0 brings bcpkix-jdk18on 1.80, whose POM asks for bcutil-jdk18on by the range
+// [1.80,1.81). Resolving a range lists the module's versions from the repositories, and that lookup failed in CI
+// ("Could not find any matches for org.bouncycastle:bcutil-jdk18on:[1.80,1.81)" in the Compose golden screenshots job)
+// while the unit test job of the same workflow run resolved it. Replace every Bouncy Castle range by the version it
+// resolved to (1.80.2), so no listing is needed. Revisit this pin when the Nextcloud library is bumped.
+val bouncyCastleVersion = "1.80.2"
+configurations.configureEach {
+    resolutionStrategy.eachDependency {
+        val version = requested.version
+        if (requested.group == "org.bouncycastle" && version != null && (version.startsWith("[") || version.startsWith("("))) {
+            useVersion(bouncyCastleVersion)
+            because("pin Bouncy Castle ranges: the CI range lookup is fragile")
+        }
     }
 }
 
+// Unit tests (Robolectric, on the JVM) need the bundled SQLite's JVM natives instead of the Android ones.
+configurations.matching { it.name.endsWith("UnitTestRuntimeClasspath") }.configureEach { exclude(group = "androidx.sqlite", module = "sqlite-bundled-android") }
+dependencies { testImplementation(libs.androidx.sqlite.bundled.jvm) }

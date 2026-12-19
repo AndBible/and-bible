@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Discrete flavour: the media notification artwork is the calculator icon on white, never the Bible image.
+     The standard flavour's PNG of the same name lives in src/standard/res/drawable-nodpi. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/white" />
+    <item android:drawable="@drawable/ic_calculator_with_padding" />
+</layer-list>

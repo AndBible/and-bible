@@ -59,7 +59,7 @@ export function useInfiniteScroll(
     let touchDown = false;
     let textToBeInsertedAtTop: Nullable<AnyDocument[]> = null;
     let isProcessing = false;
-    let reachedStart = false;
+    const reachedStart = ref(false);
     const addChaptersToTop: Promise<Nullable<AnyDocument>>[] = [];
     const addChaptersToEnd: Promise<Nullable<AnyDocument>>[] = [];
     const reachedEnd = ref(false);
@@ -69,13 +69,21 @@ export function useInfiniteScroll(
 
     let clearDocumentCount = 0;
 
+    /**
+     * The page's document was replaced (clear_document). Everything still pending for the previous document is
+     * dropped: queued chapter requests, a chapter buffered while the finger was down, a load-more-at-top waiting for
+     * touchend. Content of the previous document inserted into the next one would report its verses with the next
+     * document's generation, which native cannot tell from a genuine report (#3975).
+     */
     function documentsCleared() {
+        textToBeInsertedAtTop = null;
+        addMoreAtTopOnTouchUp = false;
         addChaptersToTop.splice(0);
         addChaptersToEnd.splice(0);
         clearDocumentCount++;
         reachedEnd.value = false;
         consecutiveEmptyLoads = 0;
-        reachedStart = false;
+        reachedStart.value = false;
     }
 
     function needsMoreContent(): boolean {
@@ -125,6 +133,8 @@ export function useInfiniteScroll(
                         console.log("inf: Reached end of content")
                     }
                 }
+                // The end insert awaited a tick: the document may have been replaced meanwhile.
+                if(clearCountStart !== clearDocumentCount) return;
                 if(topChaps.length > 0) {
                     const validTopChaps = filterNotNull(topChaps);
                     if(validTopChaps.length > 0) {
@@ -133,7 +143,7 @@ export function useInfiniteScroll(
                         contentAdded = true;
                         await nextTick();
                     } else {
-                        reachedStart = true;
+                        reachedStart.value = true;
                         console.log("inf: Reached start of content")
                     }
                 }
@@ -196,7 +206,7 @@ export function useInfiniteScroll(
             loadTextAtEnd();
         },
         addMoreAtTop = () => {
-            if (!isEnabled.value || isProcessing || reachedStart) return;
+            if (!isEnabled.value || isProcessing || reachedStart.value) return;
             if (touchDown) {
                 // adding at top is tricky and if the user is still holding there seems no way to set the scroll position after insert
                 addMoreAtTopOnTouchUp = true;
@@ -205,13 +215,36 @@ export function useInfiniteScroll(
             }
         },
 
-        touchstartListener = () => touchDown = true;
+        // Minimum downward finger travel (px) at the top of the page that counts as an attempt to scroll further up.
+        TOUCH_PULL_THRESHOLD = 8;
+
+    let touchStartY: Nullable<number> = null;
+
+    function touchstartListener(event: Event) {
+        touchDown = true;
+        touchStartY = (event as TouchEvent).touches?.[0]?.clientY ?? null;
+    }
+
+    // At scrollY 0 the browser fires no scroll event on an upward gesture (there is nothing to scroll),
+    // so scrollHandler alone can never load content above a document that starts at the very top.
+    // Detect the gesture itself: a finger dragged downwards or a wheel turned up while at the top.
+    function touchmoveListener(event: Event) {
+        const y = (event as TouchEvent).touches?.[0]?.clientY;
+        if (touchStartY == null || y == null) return;
+        if (scrollPosition() < UP_MARGIN && y - touchStartY > TOUCH_PULL_THRESHOLD) addMoreAtTop();
+    }
+
+    function wheelListener(event: Event) {
+        if ((event as WheelEvent).deltaY < 0 && scrollPosition() < UP_MARGIN) addMoreAtTop();
+    }
 
     function touchendListener() {
         touchDown = false;
+        touchStartY = null;
         if (textToBeInsertedAtTop) {
-            insertThisTextAtTop(textToBeInsertedAtTop);
+            const docs = textToBeInsertedAtTop;
             textToBeInsertedAtTop = null;
+            insertThisTextAtTop(docs);
         }
         if (addMoreAtTopOnTouchUp) {
             addMoreAtTopOnTouchUp = false;
@@ -225,12 +258,15 @@ export function useInfiniteScroll(
         } else {
             const priorHeight = bodyHeight();
             const origPosition = scrollPosition();
+            const clearCountStart = clearDocumentCount;
 
             if (docs) {
                 docs.reverse();
                 bibleViewDocuments.unshift(...docs);
             }
             await nextTick();
+            // The document was replaced while the chapter rendered: the position belongs to the next one (#3975).
+            if (clearCountStart !== clearDocumentCount) return;
 
             // do no try to get scrollPosition here because it has not settled
             const adjustedTop = origPosition - priorHeight + bodyHeight();
@@ -260,6 +296,8 @@ export function useInfiniteScroll(
         if(enabled) scrollHandler();
     })
     setupWindowEventListener('touchstart', touchstartListener, false);
+    setupWindowEventListener('touchmove', touchmoveListener, {passive: true});
+    setupWindowEventListener('wheel', wheelListener, {passive: true});
     setupWindowEventListener('touchend', touchendListener, false);
     setupWindowEventListener("touchcancel", touchendListener, false);
 
@@ -277,5 +315,6 @@ export function useInfiniteScroll(
         documentSupportsChapterNavigation,
         infiniteScrollIsEnabled: isEnabled,
         reachedEnd,
+        reachedStart,
     };
 }

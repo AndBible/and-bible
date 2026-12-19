@@ -1,0 +1,249 @@
+name: iosApp
+options:
+  bundleIdPrefix: org.andbible
+  createIntermediateGroups: true
+  deploymentTarget:
+    iOS: "16.0"
+settings:
+  base:
+    ENABLE_USER_SCRIPT_SANDBOXING: "NO"
+  configs:
+    # Product name of the app per configuration, for the unit-test TEST_HOST (PRODUCT_NAME there would be
+    # the test bundle's own name).
+    Debug:
+      APP_PRODUCT_NAME: AndBibleDev
+    Release:
+      APP_PRODUCT_NAME: AndBible
+targets:
+  iosApp:
+    type: application
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      # The privacy manifest is routed explicitly into Copy Bundle Resources (and excluded from the generic
+      # entry so it is not listed twice).
+      - path: iosApp
+        excludes:
+          - PrivacyInfo.xcprivacy
+      - path: iosApp/PrivacyInfo.xcprivacy
+        buildPhase: resources
+      # The widget App Intents run in the app process (AudioPlaybackIntent), so their types are compiled into the app too
+      # (the extension supplies the button, the app the behaviour); SnapshotStore is what WidgetIntents.swift uses.
+      - path: AndBibleWidgets/WidgetIntents.swift
+      - path: AndBibleWidgets/SnapshotStore.swift
+      # Pure widget logic the unit tests reach through `@testable import iosApp`.
+      - path: AndBibleWidgets/Snapshot.swift
+      - path: AndBibleWidgets/VerseTimeline.swift
+    # MARKETING_VERSION / CURRENT_PROJECT_VERSION / DEVELOPMENT_TEAM come from this xcconfig (it includes the
+    # generated Version.xcconfig and the untracked Secrets.xcconfig.local). Do not set them in project.yml:
+    # project.yml settings override xcconfig values.
+    configFiles:
+      Debug: Config/Base.xcconfig
+      Release: Config/Base.xcconfig
+    settings:
+      # Identity per configuration (spec docs/superpowers/specs/2026-10-24-i4-release-design.md 5.7):
+      # Debug keeps the dev identity (I2: org.andbible.ios.dev, own iCloud container) so it installs beside
+      # the store app; Release is the store identity (org.andbible.ios).
+      configs:
+        Debug:
+          PRODUCT_BUNDLE_IDENTIFIER: org.andbible.ios.dev
+          PRODUCT_NAME: AndBibleDev
+          APP_DISPLAY_NAME: AndBible Dev
+          ICLOUD_CONTAINER: iCloud.org.andbible.ios.dev
+          # App Group shared with the widget extension (snapshot file). The dev group needs no portal registration:
+          # Debug builds run on the simulator, which is signed ad hoc without a team.
+          APP_GROUP: group.org.andbible.ios.dev
+        Release:
+          PRODUCT_BUNDLE_IDENTIFIER: org.andbible.ios
+          PRODUCT_NAME: AndBible
+          APP_DISPLAY_NAME: AndBible
+          ICLOUD_CONTAINER: iCloud.org.andbible.ios
+          APP_GROUP: group.org.andbible.ios
+      base:
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        # The product name differs per configuration (AndBibleDev / AndBible); the unit tests `@testable import iosApp`.
+        PRODUCT_MODULE_NAME: iosApp
+        INFOPLIST_FILE: iosApp/Info.plist
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        # Only the arm64 simulator is a KMP target (no iosX64()), so exclude x86_64 on the
+        # simulator SDK, else embedAndSignAppleFrameworkForXcode fails on "Unknown arch x86_64".
+        "EXCLUDED_ARCHS[sdk=iphonesimulator*]": x86_64
+        # The Kotlin framework is produced here by embedAndSignAppleFrameworkForXcode,
+        # keyed on the active configuration + sdk.
+        FRAMEWORK_SEARCH_PATHS:
+          - $(inherited)
+          - $(SRCROOT)/../sharedUi/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)
+        OTHER_LDFLAGS:
+          - $(inherited)
+          - -framework
+          - SharedUi
+        # Xcode 26 sandboxes run-script phases by default; gradle needs to write outside DerivedData.
+        ENABLE_USER_SCRIPT_SANDBOXING: "NO"
+        CODE_SIGN_STYLE: Automatic
+        "CODE_SIGN_ENTITLEMENTS[sdk=iphoneos*]": iosApp/iosApp.entitlements
+        # Simulator builds are signed ad hoc ("Sign to Run Locally", identity "-", no team): an unsigned simulator
+        # app has no keychain entitlement and every Keychain call fails with -34018 (errSecMissingEntitlement), which
+        # the startup reads (device_identifier). The simulator entitlements file only carries keychain-access-groups;
+        # with no team, $(AppIdentifierPrefix) expands to nothing and the group is the bundle id. If the app still
+        # gets -34018, look for the "CodeSign" / "Entitlements" lines of the xcodebuild log.
+        "CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]": iosApp/iosApp-simulator.entitlements
+        "CODE_SIGNING_REQUIRED[sdk=iphonesimulator*]": "NO"
+        "CODE_SIGNING_ALLOWED[sdk=iphonesimulator*]": "YES"
+        "CODE_SIGN_IDENTITY[sdk=iphonesimulator*]": "-"
+        "DEVELOPMENT_TEAM[sdk=iphonesimulator*]": ""
+    dependencies:
+      # Embeds AndBibleWidgets.appex into PlugIns/ (home-screen widgets).
+      - target: AndBibleWidgets
+        embed: true
+    preBuildScripts:
+      - name: "Require a generated version for Release"
+        basedOnDependencyAnalysis: false
+        script: |
+          # Base.xcconfig falls back to MARKETING_VERSION = 0.0.0 when Version.xcconfig is missing.
+          if [ "$CONFIGURATION" = "Release" ] && [ "$MARKETING_VERSION" = "0.0.0" ]; then
+            echo "error: MARKETING_VERSION is the 0.0.0 fallback; run scripts/ios-version-xcconfig.sh before xcodegen generate"
+            exit 1
+          fi
+      - name: "Generate debug files-port asset"
+        basedOnDependencyAnalysis: false
+        script: |
+          set -eu
+          DEST="$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/files-port-fixtures"
+          if [ "$CONFIGURATION" = "Debug" ]; then
+            python3 -I "$SRCROOT/scripts/generate-files-test-fixtures.py" --output-dir "$DEST"
+          else
+            rm -rf "$DEST"
+          fi
+      - name: "Compile & embed SharedUi Kotlin framework"
+        basedOnDependencyAnalysis: false
+        script: |
+          if [ -z "$JAVA_HOME" ]; then export JAVA_HOME="$(/usr/libexec/java_home -v 17)"; fi
+          cd "$SRCROOT/.."
+          # Release links run out of the shared daemon's 4g heap (OutOfMemoryError in
+          # linkReleaseFrameworkIosSimulatorArm64). Run the K/N compiler in its own process with a larger heap
+          # for Release only (6g, then 8g, stopped being enough in Nov 2026: OOM in DevirtualizationAnalysis; 12g since the 1281 release);
+          # the daemon's jvmargs stay unchanged.
+          EXTRA=""
+          if [ "$CONFIGURATION" = "Release" ]; then
+            EXTRA="-Pkotlin.native.disableCompilerDaemon=true -Pkotlin.native.jvmArgs=-Xmx12g"
+          fi
+          ./gradlew -Dorg.gradle.native=false $EXTRA :sharedUi:embedAndSignAppleFrameworkForXcode
+      - name: "Copy app resources"
+        basedOnDependencyAnalysis: false
+        script: |
+          set -eu
+          RES="$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH"
+          RAW="$SRCROOT/../app/src/main/res/raw"
+          # repositories.txt: IosAppStartup reads it from the bundle root.
+          cp "$RAW/repositories.txt" "$RES/repositories.txt"
+          cp "$RAW/license.html" "$RES/license.html"
+          # The two LLM system prompts (KeyedLlmStrings, IosPlatformParts.bundleRawResource).
+          cp "$RAW/llm_agent_system_prompt.md" "$RAW/llm_text_transformation_system_prompt.md" "$RES/"
+          # Reading plans: IosReadingPlanSource reads <bundle>/readingplan/*.properties.
+          mkdir -p "$RES/readingplan"
+          cp "$SRCROOT"/../app/src/main/assets/readingplan/*.properties "$RES/readingplan/"
+      - name: "Copy earcons"
+        basedOnDependencyAnalysis: false
+        script: |
+          set -eu
+          DEST="$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/earcons"
+          mkdir -p "$DEST"
+          for name in short_pling short_pling_reverse pageflip medium_pling long_pling; do
+            cp "$SRCROOT/../app/src/main/res/raw/$name.wav" "$DEST/$name.wav"
+          done
+      - name: "Copy bibleview-js bundle"
+        basedOnDependencyAnalysis: false
+        script: '"$SRCROOT/scripts/copy-bibleview.sh"'
+    postBuildScripts:
+      - name: "Record source commit"
+        basedOnDependencyAnalysis: false
+        inputFiles:
+          - $(TARGET_BUILD_DIR)/$(INFOPLIST_PATH)
+        script: "$SRCROOT/scripts/write-commit-info.sh"
+  AndBibleWidgets:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: AndBibleWidgets
+        excludes:
+          - Info.plist
+          - AndBibleWidgets.entitlements
+    # Same version numbers as the app (Base.xcconfig); an extension whose version differs from its host is rejected.
+    configFiles:
+      Debug: Config/Base.xcconfig
+      Release: Config/Base.xcconfig
+    settings:
+      configs:
+        Debug:
+          PRODUCT_BUNDLE_IDENTIFIER: org.andbible.ios.dev.widgets
+          APP_GROUP: group.org.andbible.ios.dev
+        Release:
+          PRODUCT_BUNDLE_IDENTIFIER: org.andbible.ios.widgets
+          APP_GROUP: group.org.andbible.ios
+      base:
+        # One name for every configuration: xcodegen derives the embed phase's product reference from the first
+        # configuration (Debug), so a per-config name made the Release archive look for AndBibleWidgetsDev.appex.
+        PRODUCT_NAME: AndBibleWidgets
+        INFOPLIST_FILE: AndBibleWidgets/Info.plist
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SKIP_INSTALL: "YES"
+        CODE_SIGN_STYLE: Automatic
+        CODE_SIGN_ENTITLEMENTS: AndBibleWidgets/AndBibleWidgets.entitlements
+        "EXCLUDED_ARCHS[sdk=iphonesimulator*]": x86_64
+        "CODE_SIGNING_REQUIRED[sdk=iphonesimulator*]": "NO"
+        "CODE_SIGNING_ALLOWED[sdk=iphonesimulator*]": "YES"
+        "CODE_SIGN_IDENTITY[sdk=iphonesimulator*]": "-"
+        "DEVELOPMENT_TEAM[sdk=iphonesimulator*]": ""
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks"
+  iosAppUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [iosAppUITests]
+    dependencies: [{target: iosApp}]
+    settings:
+      configs:
+        Debug:
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) DEBUG"
+      base:
+        TEST_TARGET_NAME: iosApp
+        PRODUCT_BUNDLE_IDENTIFIER: org.andbible.ios.dev.uitests
+        "CODE_SIGNING_ALLOWED[sdk=iphonesimulator*]": "NO"
+  iosAppUnitTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - iosAppUnitTests
+      # Kotlin's VerseSelector vectors (VerseSelectorVectorsTest): the Swift port must agree.
+      - path: test-fixtures/verse-selector-vectors.json
+        buildPhase: resources
+    dependencies: [{target: iosApp}]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.andbible.ios.dev.unittests
+        # Hosted by the app: Kotlin symbols come from the app binary, never a second copy of SharedUi.
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/$(APP_PRODUCT_NAME).app/$(APP_PRODUCT_NAME)
+        BUNDLE_LOADER: $(TEST_HOST)
+        FRAMEWORK_SEARCH_PATHS:
+          - $(inherited)
+          - $(SRCROOT)/../sharedUi/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)
+        "EXCLUDED_ARCHS[sdk=iphonesimulator*]": x86_64
+        # Unsigned (the bundle has no Info.plist, so it cannot be signed): the tests run inside the signed host app's
+        # process and use ITS keychain entitlement.
+        "CODE_SIGNING_ALLOWED[sdk=iphonesimulator*]": "NO"
+schemes:
+  iosApp:
+    build:
+      targets:
+        iosApp: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets: [iosAppUITests, iosAppUnitTests]
+    profile:
+      config: Release
+    archive:
+      config: Release

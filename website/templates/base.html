@@ -1,0 +1,77 @@
+{% from "_macros.html" import nav_icon %}<!doctype html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }}</title>
+  <meta name="description" content="{{ description }}">
+  <link rel="canonical" href="{{ canonical }}">
+  <meta property="og:site_name" content="{{ strings.site_name }}">
+  <meta property="og:type" content="{{ og_type }}">
+  <meta property="og:title" content="{{ title }}">
+  <meta property="og:description" content="{{ description }}">
+  <meta property="og:url" content="{{ canonical }}">
+  {%- if og_image %}
+  <meta property="og:image" content="{{ og_image }}">
+  {%- else %}
+  <meta property="og:image" content="{{ base_url }}/assets/img/og-default.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="{{ strings.meta.image_alt }}">
+  <meta name="twitter:image:alt" content="{{ strings.meta.image_alt }}">
+  {%- endif %}
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" type="application/rss+xml" title="{{ strings.site_name }}" href="/feed/">
+  <link rel="icon" type="image/svg+xml" href="/assets/img/logo.svg">
+  <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="{{ asset_url('css/site.css') }}">
+  <link rel="stylesheet" href="{{ asset_url('css/embeds.css') }}">
+  <script src="{{ asset_url('js/theme.js') }}"></script>
+  <script src="{{ asset_url('js/lite-yt.js') }}" defer></script>
+  <script src="{{ asset_url('js/analytics.js') }}" data-text="{{ strings.consent.text }}" data-accept="{{ strings.consent.accept }}" data-decline="{{ strings.consent.decline }}"></script>
+  {% block head_extra %}{% endblock %}
+</head>
+<body class="{{ body_class }}">
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="{{ prefix }}/"><img src="/assets/img/logo.svg" alt="" width="32" height="32"><span>{{ strings.site_name }}</span></a>
+    <nav id="site-nav" aria-label="Main">
+      <a href="/blog/">{{ nav_icon("blog") }}{{ strings.nav.blog }}</a>
+      <a href="{{ prefix }}/docs/">{{ nav_icon("docs") }}{{ strings.nav.docs }}</a>
+      <a href="/videos/">{{ nav_icon("videos") }}{{ strings.nav.videos }}</a>
+      <a href="{{ strings.sections.support_url }}">{{ nav_icon("support") }}{{ strings.nav.support }}</a>
+      <a class="nav-github" href="{{ strings.footer.source_url }}">{{ nav_icon("github") }}{{ strings.nav.github }}
+        {%- if github %}<span class="nav-github__facts">
+          <span class="nav-github__fact" title="{{ strings.nav.github_stars }}">{{ nav_icon("star") }}{{ github.stars }}</span>
+          <span class="nav-github__fact" title="{{ strings.nav.github_license }}">{{ nav_icon("license") }}{{ github.license }}</span>
+        </span>{% endif -%}
+      </a>
+    </nav>
+    <button class="icon-button" type="button" data-theme-toggle aria-label="{{ strings.nav.theme_toggle }}">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>
+    </button>
+    <button class="icon-button" type="button" data-menu-toggle aria-expanded="false" aria-controls="site-nav" aria-label="{{ strings.nav.menu }}">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+  </div>
+</header>
+<main class="wrap">
+{% block content %}{% endblock %}
+</main>
+<footer class="footer">
+  <div class="wrap">
+    <ul>
+      <li><a href="{{ strings.footer.source_url }}">{{ strings.footer.source }}</a></li>
+      <li><a href="{{ strings.footer.issues_url }}">{{ strings.footer.issues }}</a></li>
+      <li><a href="/privacy/">{{ strings.footer.privacy }}</a></li>
+      <li><a href="/terms/">{{ strings.footer.terms }}</a></li>
+      <li><a href="/gpl/">{{ strings.footer.gpl }}</a></li>
+      <li><a href="/code-signing-policy/">{{ strings.footer.code_signing }}</a></li>
+      <li><a href="/flyers/">{{ strings.footer.flyers }}</a></li>
+      <li><a href="/feed/">{{ strings.footer.rss }}</a></li>
+    </ul>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,14 @@
+AndBible 6.0: jedna aplikácia na štúdium Biblie pre váš iPhone, iPad a Mac, teraz aj vo Windows a Linuxe.
+
+• Obnovené rozhranie spoločné pre všetky platformy, s prehľadnejšími ponukami a dialógmi
+• Synchronizácia záložiek, poznámok, štítkov, StudyPads, pracovných plôch a plánov čítania medzi vašimi zariadeniami cez iCloud Drive, Google Drive, Nextcloud alebo WebDAV
+• Widgety na domovskej obrazovke pre Predčítanie, váš zoznam na počúvanie a verš dňa, a widgety na zamknutej obrazovke na iPhone
+• Vyhľadávanie priamo z titulného panela; výsledky sa otvoria nad textom, takže nestratíte svoje miesto
+• Vyhľadávanie v nastaveniach, zoznam aktivít, ktorý zobrazuje synchronizácie, sťahovania a indexovanie vyhľadávania
+• Nové videonávody a prepísaná používateľská príručka, v časti Pomoc a tipy
+
+Pred aktualizáciou: synchronizácia iCloud teraz používa iCloud Drive namiesto CloudKit. Vaše údaje v tomto zariadení zostanú zachované, ale údaje uložené v CloudKit sa nepremigrujú. Po aktualizácii synchronizáciu znova zapnite v Nastaveniach → Synchronizácia zariadenia. Pre istotu nechajte svoje zariadenia dokončiť synchronizáciu alebo si vytvorte zálohu, pretože zmeny, ktoré sa ešte nedostali do vašich ostatných zariadení, sa samy neprenesú.
+
+Zatiaľ nie je v tejto verzii, v porovnaní s predchádzajúcou aplikáciou: klávesové skratky Cmd, odkazy, ktoré otvoria Bibliu v AndBible, viac okien na iPade a overená inštalácia modulov MySword, MyBible a e-Sword. Plánujeme ich pridať v neskorších aktualizáciách.
+
+Chyby alebo nápady: Menu → Spätná väzba / nahlásenie chyby.

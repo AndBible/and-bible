@@ -66,6 +66,17 @@ Some languages must write to **more than one Android directory** to stay synchro
 |------|----------------|--------|-----|
 | `zh-rTW` | `values-zh-rTW/strings.xml` | `values-zh/strings.xml` | Transifex `zh_TW` → `values-zh/`; Makefile then `cp` → `values-zh-rTW/`. Both must stay in sync so `tx push`/`tx pull` don't destroy new translations. |
 
+### Locale alias directories
+
+`values-id` is an alias of `values-in` (Indonesian) and `values-b+sr` an alias of `values-b+sr+RS`
+(Serbian Cyrillic; `b+sr+Latn` is Latin), because a device may resolve to either directory. The alias
+directories are **byte-for-byte copies** of the full source directories, never edited by hand.
+`locale_aliases.py` (`LOCALE_ALIASES`) does the copy and removes alias files the source no longer has;
+`restructure.py` runs it automatically after writing `values-in` or `values-b+sr+RS`. After a `tx-pull`
+or any manual edit of a source directory, run `python3 $SKILL/locale_aliases.py` (`--check` only
+reports). `validate.py` fails when an alias differs from its source. Tests:
+`python3 -m unittest discover -s $SKILL/tests`.
+
 When adding new translations to a mirror-target language, **also push to Transifex** (`tx push -t -l <transifex-code> -f -r andbible.and-bible-stringsxml`), otherwise the next `make tx-pull` will overwrite the mirror with stale Transifex content.
 
 Some languages may not yet have a Vue.js translation file. The `restructure_yaml.py` script creates new files automatically when needed.
@@ -454,3 +465,34 @@ SKILL=.claude/skills/update-translations
 3. Batch 5-8 agents at a time, wait between batches
 4. Final validation sweep
 ```
+
+## Video subtitles
+
+Use this mode when a video episode's English SRT exists (`render.py render` copies it to
+`MEDIA_DIR/<episode>/subs/<format>-<voice>.en.srt`; `MEDIA_DIR` is `.local/video-media/`).
+Pipeline background: `website/video/README.md`.
+
+**Only after the maintainer has approved the rendered video.** The narration (and so the English SRT) is final
+only then; translating earlier wastes the work on the next text change.
+
+**Languages:** the tiers this skill already uses, Tier 1 + 2 by default (see `lang_codes.py`;
+`get_translatable_languages(tiers=[1, 2])`). Use the canonical code from `lang_codes.py` in file names.
+
+**UI terms** (menu, setting and button names) must come from the language's glossary, so the subtitles
+match the translated app. `srt_prepare.py` embeds `extract_glossary.py`'s output in the work file.
+
+Steps per language (run from the repo root, `SKILL=.claude/skills/update-translations`):
+
+1. `python3 $SKILL/srt_prepare.py MEDIA_DIR/<episode>/subs <format>-<voice> LANG` writes
+   `tmp/translate-srt/<episode>-<format>-<voice>.LANG.yaml`: glossary plus numbered cue texts, no timings.
+2. Translate the cue texts. The agent writes a cues YAML with the Write tool, for example
+   `tmp/translate-srt/<episode>-<format>-<voice>.LANG.cues.yaml`, as `cues: [{n: 1, text: "..."}, ...]`
+   with exactly the same numbers and count (multi-line cue texts stay multi-line). Double-quote every cue text: unquoted `No`, `Yes`, `On`, `~` or a bare number is not a string in YAML and `srt_merge.py` rejects it. Never touch timings.
+3. `python3 $SKILL/srt_merge.py MEDIA_DIR/<episode>/subs/<format>-<voice>.en.srt <cues.yaml> MEDIA_DIR/<episode>/subs/<format>-<voice>.LANG.srt`
+   copies the English timing lines byte-identically; it fails on a cue count mismatch.
+4. `python3 $SKILL/srt_validate.py <english.srt> <translated.srt>` must exit 0 for every file (cue count,
+   identical timing lines, no empty text); on failure fix the cues YAML and merge again.
+
+Translated files live at `MEDIA_DIR/<episode>/subs/<format>-<voice>.LANG.srt`. Uploading is manual: in
+YouTube Studio, Subtitles, add the language, *Upload file, With timing*. Clean `tmp/translate-srt/` when done.
+Tests: `uv run --with pyyaml --with pytest pytest .claude/skills/update-translations/tests -q`.

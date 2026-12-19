@@ -1,0 +1,9 @@
+AndBible 6.0: én bibelstudieapp på alle plattformer, nå også for Windows, Mac og Linux, med nytt grensesnitt.
+
+• Synkroniser bokmerker, notater, studiebrett og leseplaner med Google Drive, Nextcloud eller WebDAV
+• Søk fra tittellinjen; resultatene åpnes over teksten
+• Søkbare innstillinger og en aktivitetsliste
+• Hjemskjermmoduler: daglig vers og Høytlesing
+• Nye opplæringsvideoer og brukerveiledning
+
+Ta sikkerhetskopi før du oppdaterer. Alle endringer: andbible.org

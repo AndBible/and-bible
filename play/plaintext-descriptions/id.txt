@@ -1,50 +1,49 @@
-Alat Studi Alkitab yang Canggih
+Studi Alkitab yang serius, gratis dan offline
 
-"AndBible: Studi Alkitab" adalah aplikasi studi Alkitab offline untuk Android yang canggih dan mudah digunakan — toolkit serbaguna dengan fitur-fitur berkualitas tinggi yang melayani berbagai gaya studi, mulai dari pembacaan santai hingga riset mendalam. Lebih dari sekadar pembaca, aplikasi ini adalah alat untuk studi pribadi yang serius.
+Baca Alkitab berdampingan, telusuri kata Yunani dan Ibrani di balik setiap kata lewat nomor Strong's, dan ikuti referensi silang serta tafsiran hanya dengan satu ketukan. AndBible adalah aplikasi studi Alkitab open-source yang gratis, tanpa iklan dan tanpa pelacakan, serta bisa dipakai offline.
 
-Dikembangkan oleh pembaca Alkitab, untuk pembaca Alkitab — proyek komunitas open-source nirlaba yang sepenuhnya gratis dan tanpa iklan.
+Aplikasi yang sama kini berjalan di ponsel dan tablet Android, di iPhone, iPad, dan Mac, serta di Windows dan Linux, dengan penanda buku, catatan, dan Lembar Studi Anda yang tersinkron di semuanya.
 
-Beberapa versi alkitab populer (dari banyak yang tersedia) adalah KJV, NASB, NET, serta tafsiran populer seperti Matthew Henry dan John Gill.
+Dikembangkan oleh pembaca Alkitab, untuk pembaca Alkitab: proyek komunitas open-source nirlaba.
 
-Fitur Studi Alkitab yang Canggih
+Studi mendalam
 
-Aplikasi ini memiliki banyak fitur orisinal yang berwawasan luas, membuat pengalaman studi alkitab yang kompleks dan mendalam menjadi lebih mudah dari sebelumnya. Fitur-fitur yang paling menonjol adalah sebagai berikut:
+ * Jendela terpisah: bandingkan terjemahan dan letakkan tafsiran di samping teks, dengan pengguliran bersamaan
+ * Nomor Strong's dan morfologi: ketuk sebuah kata untuk melihat definisinya dalam bahasa Yunani atau Ibrani dan temukan semua kemunculannya
+ * Referensi silang, catatan kaki, dan tafsiran hanya sejauh satu ketukan, termasuk Treasury of Scripture Knowledge, Matthew Henry, dan John Gill
+ * Pencarian teks lengkap yang cepat di satu atau banyak Alkitab; hasilnya terbuka di atas teks, sehingga posisi baca Anda tidak hilang
+ * Ruang kerja: simpan pengaturan studi yang terpisah, masing-masing dengan jendela dan pengaturannya sendiri, dan beralih di antaranya dengan satu ketukan
 
- * Tampilan teks terpisah yang memungkinkan perbandingan terjemahan dan konsultasi tafsiran
- * Ruang kerja memungkinkan beberapa pengaturan studi alkitab dengan pengaturan masing-masing
- * Integrasi Strong memungkinkan analisis kata bahasa Yunani dan Ibrani
- * Ketuk tautan apa pun untuk mengikuti referensi silang, catatan kaki, dan tafsiran (Gill, Matthew Henry, dll.) atau koleksi referensi silang (Treasure of Scripture Knowledge, TSKe) yang terhubung.
- * Agen studi AI opsional (hanya jika diaktifkan — perlu kunci API Anda sendiri untuk layanan eksternal): jelajahi tafsiran dan kamus Anda dengan bantuan AI dalam bahasa pilihan Anda, plus alur studi kreatif lainnya. Sistem izin bawaan menjaga Anda tetap mengendalikan apa yang dapat dilakukan agen.
- * Pencarian teks lengkap yang fleksibel pada satu atau beberapa terjemahan Alkitab sekaligus
- * Fitur penanda buku & penyorotan canggih dengan catatan studi pribadi
- * Lembar studi untuk menambahkan catatan dan referensi alkitab saat mendengarkan khotbah.
- * Pelacakan bacaan dan hafalan: tetapkan target bacaan, pantau kemajuan, dan hafalkan ayat dengan mode interaktif Acak Kata, Urutan Kata, Kata Buram, dan Ketik Sendiri
- * Teks ke ucapan canggih dengan penanda buku berbicara, menghadirkan pengalaman mendengarkan alkitab yang nyaman
- * Sinkronisasi antar perangkat: jaga ruang kerja, penanda buku, catatan, dan kemajuan bacaan Anda tetap selaras di semua perangkat
- * Perpustakaan dokumen yang luas: terjemahan alkitab, tafsiran teologi, kamus, peta, dan buku-buku Kristen, dengan total lebih dari 1500 dokumen dalam lebih dari 700 bahasa, didistribusikan secara legal oleh Crosswire dan repositori SWORD lainnya.
- * Dukungan asli untuk file MyBible, MySword, dan EPUB memungkinkan Anda memperluas perpustakaan lebih jauh.
+Catatan dan studi Anda
 
-Mari buat aplikasi alkitab terbaik bersama-sama!
+ * Penanda buku dan sorotan, diatur dengan label dan warna
+ * Catatan pada ayat mana pun
+ * Lembar Studi: kumpulkan catatan dan referensi Alkitab dalam satu dokumen, ideal untuk catatan khotbah dan studi topikal
+ * Rencana baca dengan pelacakan kemajuan
+ * Hafalkan ayat dengan latihan Buram, Acak, Ketik, dan Urutan
+ * Sinkronkan penanda buku, catatan, Lembar Studi, ruang kerja, dan rencana baca di semua perangkat Anda lewat Google Drive, Nextcloud, atau WebDAV (iCloud Drive di perangkat Apple)
 
-AndBible adalah proyek komunitas open-source. Dalam praktiknya, ini berarti siapa saja dengan keahlian yang sesuai dapat, dan didorong untuk, berkontribusi pada proyek dengan cara:
+Dengarkan
 
- * mengembangkan fitur baru,
- * menguji fitur yang belum dirilis,
- * menjaga terjemahan antarmuka pengguna tetap terkini, dan
- * membantu memperluas perpustakaan modul dengan memperoleh izin dari pemegang hak cipta, atau dengan mengonversi dokumen ke format SWORD.
+ * Teks ke ucapan membacakan Alkitab dengan suara, dilengkapi pengatur waktu tidur dan penanda buku suara yang mengingat tempat Anda berhenti
+ * Widget layar utama untuk Speak, daftar dengar Anda, dan ayat harian
 
-Jika Anda adalah insinyur perangkat lunak atau penguji profesional, pertimbangkanlah untuk berkontribusi pada proyek ini. Untuk informasi lebih lanjut tentang cara berkontribusi, silakan lihat https://git.io/JUnaj.
+Perpustakaan dalam bahasa Anda
 
-Dukung dengan membeli waktu pengembangan!
+ * Unduh terjemahan Alkitab, tafsiran, kamus, peta, dan buku dalam banyak bahasa, gratis dan didistribusikan secara legal oleh CrossWire dan repositori SWORD lainnya. Judul populer termasuk Alkitab KJV, NASB, dan NET serta tafsiran Matthew Henry dan John Gill.
+ * Buka juga file MyBible, MySword, dan EPUB milik Anda
 
-Jika Anda tidak memiliki waktu atau keahlian untuk kontribusi proyek, Anda juga dapat mendukung proyek dengan membeli waktu kerja pengembang profesional.
+Sesuaikan dengan selera Anda
 
-Lihat pilihan: https://shop.andbible.org/
+ * Mode malam, font, dan warna, diatur untuk seluruh aplikasi, satu ruang kerja, atau satu jendela
+ * Mode tampilan untuk pembaca e-ink
+
+Asisten AI opsional
+
+Nonaktif kecuali Anda mengaktifkannya. Dengan kunci API Anda sendiri untuk penyedia pilihan Anda, asisten ini dapat menjelaskan, menerjemahkan, dan merangkum bacaan serta menelusuri tafsiran dan kamus yang Anda pasang dalam bahasa Anda. Sistem izin membuat Anda tetap mengendalikan apa yang boleh dilakukannya.
 
 Tautan
 
- * Beranda: https://andbible.org
- * Sukai AndBible di Facebook: https://www.facebook.com/AndBible/
- * Saluran Youtube Kami: https://www.youtube.com/c/AndBible
- * Pertanyaan yang Sering Diajukan: https://git.io/JJm8E
- * Halaman proyek di Github: https://github.com/AndBible/and-bible
+ * Beranda dan panduan pengguna: https://andbible.org
+ * Pertanyaan yang Sering Diajukan: https://andbible.org/docs/faq/
+ * Video tutorial di YouTube: https://www.youtube.com/c/AndBible

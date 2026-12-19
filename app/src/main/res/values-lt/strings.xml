@@ -1,5 +1,37 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <resources>
+  <string name="desktop_webview2_startup_error">AndBible nepavyko paleisti „WebView2“, kurios reikia Biblijos tekstui rodyti. Įdiekite arba pataisykite „Microsoft Edge WebView2 Evergreen Runtime“ iš:\n%1$s\n\nIšsamesnė informacija žurnalo faile:\n%2$s</string>
+  <string name="desktop_webview2_graphics_error">AndBible reikia „Direct3D“ grafikos, kad galėtų rodyti Biblijos tekstą naudodama „WebView2“. Dabartinė grafikos vaizdavimo priemonė yra %1$s. Patikrinkite grafikos tvarkyklę ir „Direct3D“ palaikymą.\n\nIšsamesnė informacija žurnalo faile:\n%2$s</string>
+  <string name="desktop_webview2_no_direct3d_adapter">AndBible reikalinga „Direct3D 12“ grafika, kad su „WebView2“ galėtų rodyti Biblijos tekstą, tačiau nė vienas šio kompiuterio grafikos adapteris to padaryti negali: %1$s. Gali padėti naujesnė grafikos tvarkyklė.\n\nDaugiau informacijos žurnalo faile:\n%2$s</string>
+  <string name="desktop_ui_scale_title">Sąsajos mastelis</string>
+  <string name="desktop_ui_scale_percent">%d%%</string>
+  <string name="desktop_ui_scale_current_value">Dabartinė reikšmė: %s</string>
+  <string name="desktop_ui_scale_effective">%1$d%% (šiame seanse: %2$d%%)</string>
+  <string name="desktop_ui_scale_overridden">%d%% (pakeista šiam seansui)</string>
+  <string name="desktop_ui_scale_overridden_effective">%1$d%% (pakeista šiam seansui: %2$d%%)</string>
+  <string name="desktop_ui_scale_summary">Pakoreguokite automatinį sąsajos mastelį. Reikia paleisti iš naujo. Biblijos teksto dydis nustatomas atskirai.</string>
+  <string name="desktop_update_setting_title">Tikrinti, ar yra naujinimų</string>
+  <string name="desktop_update_interval_daily">Kasdien</string>
+  <string name="desktop_update_interval_weekly">Kas savaitę</string>
+  <string name="desktop_update_interval_monthly">Kas mėnesį</string>
+  <string name="desktop_update_interval_never">Niekada</string>
+  <string name="desktop_update_setting_summary">Iš github.com</string>
+  <string name="desktop_beta_update_setting_title">Siūlyti viešų beta versijų naujinimus</string>
+  <string name="desktop_beta_update_setting_summary">Siūlyti ir viešas beta versijas. Kai išjungta, beta versija gauna tik gamybines laidas.</string>
+  <string name="desktop_update_consent_title">Tikrinti, ar yra naujinimų?</string>
+  <string name="desktop_update_consent_message">„AndBible“ gali kartą per savaitę patikrinti github.com, ar nėra naujesnės versijos. „GitHub“ mato jūsų IP adresą; daugiau nieko nesiunčiama. Vėliau tai galėsite pakeisti nustatymuose.</string>
+  <string name="desktop_update_consent_yes">Tikrinti, ar yra naujinimų</string>
+  <string name="desktop_update_consent_no">Netikrinti</string>
+  <string name="desktop_update_available_title">Yra nauja versija</string>
+  <string name="desktop_update_available_message">Yra AndBible %1$s. Jūsų versija: %2$s.</string>
+  <string name="desktop_update_download">Atsisiųsti</string>
+  <string name="desktop_update_whats_new">Kas naujo</string>
+  <string name="desktop_update_snooze_day">Priminti rytoj</string>
+  <string name="desktop_update_snooze_week">Priminti po savaitės</string>
+  <string name="desktop_update_snooze_month">Priminti po mėnesio</string>
+  <string name="desktop_update_skip">Praleisti šią versiją</string>
+  <string name="desktop_update_dont_notify">Nepranešti man apie naujinimus</string>
+  <string name="desktop_update_reenable">Naujinimų tikrinimą galite vėl įjungti nustatymuose: Tikrinti, ar yra naujinimų.</string>
   <string name="app_name_andbible">AndBible</string>
   <string name="app_name_short">Biblijos studijos</string>
   <string name="app_name_medium">Biblijos studijos (AndBible)</string>
@@ -32,6 +64,17 @@
   <string name="other">Kita</string>
   <string name="contact">Kontaktas</string>
   <string name="help_and_tips">Pagalba ir patarimai</string>
+  <string name="help_tab_tips">Patarimai</string>
+  <string name="help_tab_user_guide">Vartotojo vadovas</string>
+  <string name="help_user_guide_intro">Visas vartotojo vadovas yra svetainėje andbible.org. Puslapiai atidaromi naršyklėje.</string>
+  <string name="help_user_guide_home">Vartotojo vadovo pradžia</string>
+  <string name="help_read_in_user_guide">Skaityti naudotojo vadove</string>
+  <string name="help_in_user_guide">Pagalba naudotojo vadove</string>
+  <string name="help_matching_section">Atitinkantis skyrius</string>
+  <string name="help_read_page">Skaityti naudotojo vadove: %1$s</string>
+  <string name="help_tutorial_videos">Mokomieji vaizdo įrašai</string>
+  <string name="help_watch_in_order">Žiūrėkite mokomuosius vaizdo įrašus iš eilės</string>
+  <string name="help_play_video">Leisti vaizdo įrašą: %1$s</string>
   <string name="administration">Valdymas</string>
   <string name="rate_application">Įvertinti ir apžvelgti</string>
   <string name="chooce_document">Pasirinkti dokumentą</string>
@@ -49,15 +92,20 @@
   <string name="indexing_wait_msg">Kai indeksavimas bus užbaigtas, jūs atsirasite paieškos lange.</string>
   <string name="index_create">Sukurti</string>
   <string name="rebuild_index">Perkurti indeksą</string>
-  <string name="search_in">Ieškoti čia: %s</string>
   <string name="do_in_background">Tęsti fone</string>
   <string name="rebuild_index_button">Perkurti</string>
   <string name="creating_index_for">Kuriamas %s indeksas…</string>
+  <!--Progress texts of JSword jobs (installing and downloading documents)-->
+  <string name="installing_book">Diegiama knyga: %s</string>
+  <string name="downloading_job">Atsisiunčiama: %s</string>
+  <string name="downloading_files">Atsisiunčiami failai</string>
+  <string name="install_initializing">Inicijuojama</string>
+  <string name="install_copying_config">Kopijuojamas konfigūracijos failas</string>
+  <string name="progress_done">Atlikta</string>
   <!--X results in module Y-->
   <string name="search_with_results2">Rezultatų (%1$s): %2$s</string>
   <!--Tasks-->
   <string name="progress_status">Pažanga</string>
-  <string name="task_kill_warning">Šie ilgai trunkantys darbai gali sustoti, jei jiems nepabaigus persijungsite į kitą programą.</string>
   <string name="no_tasks_running">Šiuo metu nevykdomi jokie darbai.</string>
   <!--Search-->
   <string name="search_words_group_prompt">Ieškoti eilučių</string>
@@ -68,6 +116,8 @@
   <string name="search_result_count">Surasta atitikčių: %d</string>
   <string name="search_showing_first">Per daug atitikčių. Rodomos pirmos %d</string>
   <string name="search_bible_section_group_prompt">Kur ieškoti</string>
+  <string name="search_type_prompt">Paieškos tipas</string>
+  <string name="search_show_results">Rodyti paieškos rezultatus</string>
   <string name="search_all_bible">Visoje Biblijoje</string>
   <string name="search_new_testament">Naujajame Testamente</string>
   <string name="search_old_testament">Senajame Testamente</string>
@@ -80,8 +130,49 @@
   <string name="search_what">Ieškoti „%s“</string>
   <!--Multi-translation search-->
   <string name="search_translations">Vertimai</string>
+  <string name="recent_searches">Naujausios paieškos</string>
+  <!--F6: the reading toolbar's search mode. NB search_options, not search_settings: the latter
+         already exists (line ~819) as the Settings screen's "search within settings" hint, a
+         different meaning that happens to share the English wording.-->
+  <string name="search_close">Užverti paiešką</string>
+  <string name="search_options">Paieškos nustatymai</string>
+  <string name="search_submit">Ieškoti</string>
+  <string name="search_clear">Išvalyti paieškos tekstą</string>
+  <string name="search_engine_changed_reindex">Paieškos variklis atnaujintas. Paieškos indeksą reikia sukurti iš naujo; tai gali užtrukti.</string>
+  <string name="search_unsupported_syntax">Šioje paieškoje naudojama nepalaikoma sintaksė: %s</string>
+  <string name="search_regex">Reguliarioji išraiška (eksperimentinė)</string>
+  <string name="search_regex_summary">Reguliarioji išraiška</string>
+  <string name="search_results_truncated">Paieška užtruko per ilgai ir buvo sustabdyta. Rezultatai neišsamūs; pabandykite paprastesnę išraišką.</string>
+  <string name="search_invalid_regex">Netinkama reguliarioji išraiška: %1$s</string>
+  <string name="search_regex_too_many_wildcards">Šioje reguliariojoje išraiškoje per daug neapribotų pakaitos simbolių (pvz., .* arba \\w+). Naudokite jų mažiau arba apribokite, pavyzdžiui, .{0,40}.</string>
+  <string name="search_regex_nested_repetition">Ši reguliarioji išraiška kartoja grupę, kurioje pačioje yra pasikartojimas, pavyzdžiui, (a+)+. Tokios išraiškos tikrinimas gali trukti begalę laiko. Perrašykite ją be įdėtų pasikartojimų.</string>
+  <string name="search_regex_busy">Ankstesnė paieška reguliariąja išraiška vis dar vykdoma fone. Pabandykite dar kartą po akimirkos; jei ji nesibaigia, paleiskite programą iš naujo.</string>
+  <!--F6: shown while indexing runs inside the reading view's search sheet. Distinct from
+         indexing_wait_msg, which says the user will be taken to the search screen — true of the
+         classic Activity chain, false here, where the search runs in place.-->
+  <string name="search_indexing_then_search">Kai indeksavimas baigsis, paieška bus paleista automatiškai.</string>
+  <!--F6 Task 10: shown as a snackbar when the reading view's search finds the active document
+         unsearchable at all — a dictionary or SWORD general book. Replaces two prior silent
+         no-ops (a zero-result search, and an unindexed EPUB that did nothing).-->
+  <string name="search_not_available_for_document">„%1$s“ neįmanoma ieškoti</string>
+  <!--Same message when the document has no name to show — reachable when the reading view has no
+         current document at all (e.g. an error page), which is itself one of the unsearchable cases.-->
+  <string name="search_not_available">Šiame dokumente ieškoti neįmanoma</string>
+  <string name="search_indexing_notification_title">Kuriamas paieškos indeksas</string>
   <string name="choose_translations">Pasirinkti vertimus…</string>
-  <string name="multi_search_results">%1$d eilutės %2$d vertimuose</string>
+  <string name="multi_search_count_summary">%1$s, %2$s</string>
+  <plurals name="multi_search_verse_count">
+    <item quantity="one">%1$d eilutė</item>
+    <item quantity="few">%1$d eilutės</item>
+    <item quantity="many">%1$d eilutės</item>
+    <item quantity="other">%1$d eilučių</item>
+  </plurals>
+  <plurals name="multi_search_translation_count">
+    <item quantity="one">%1$d vertimas</item>
+    <item quantity="few">%1$d vertimai</item>
+    <item quantity="many">%1$d vertimo</item>
+    <item quantity="other">%1$d vertimų</item>
+  </plurals>
   <string name="search_index_not_created">indeksas nesukurtas</string>
   <!--Preferences-->
   <string name="prefs_show_verseno_title">Skyrių &amp; eilučių numeriai</string>
@@ -89,15 +180,25 @@
   <string name="prefs_e_ink_mode_title">Nespalvotasis režimas</string>
   <string name="prefs_eink_mode_summary">Naudoti programėlę nespalvotame režime (be spalvų), taip paverčiant ją labiau tinkama elektroninio popieriaus įrenginiams.</string>
   <string name="prefs_display_color_mode_title">Spalvų režimas</string>
-  <string name="prefs_display_color_mode_summary">Pasirinkite, kaip rodomos spalvos. Spalvotas el. rašalas išlaiko juodai baltą pagrindą, tačiau rodo žymių spalvas, aktyvaus lango indikatorių ir pagalbines linijas spalvotai — skirta spalvotiems el. rašalo ekranams.</string>
+  <string name="prefs_display_color_mode_summary">Pasirinkite, kaip rodomos spalvos. Vienspalvis režimas naudoja tik juodą ir baltą spalvas, skirtas e-rašalo ekranams; paryškinti žymekliai rodomi pusjuodžiu šriftu. Spalvotas e-rašalas atrodo kaip vienspalvis režimas, bet išsaugo žymeklių paryškinimo ir pabraukimo spalvas – skirta spalvotiems e-rašalo ekranams.</string>
+  <string name="prefs_use_system_colors_title">Naudoti sistemos spalvas (Material You)</string>
+  <string name="prefs_use_system_colors_summary">Sekti darbalaukio fono spalvas. Darbo srities spalva ir e-ink spalvų režimai vis tiek turi pirmenybę.</string>
+  <string name="prefs_exact_workspace_color_title">Naudoti tikslią darbo srities spalvą</string>
+  <string name="prefs_exact_workspace_color_summary">Skaitymo įrankių juosta ir aktyvaus lango mygtukai rodo jūsų pasirinktą darbo srities spalvą tiksliai, o ne švelnesnį iš jos išvestą atspalvį.</string>
   <string name="prefs_display_color_mode_normal">Normalus</string>
   <string name="prefs_display_color_mode_bw">Juoda ir balta</string>
+  <string name="prefs_display_color_mode_monochrome">Vienspalvis</string>
   <string name="prefs_display_color_mode_color_eink">Spalvotas el. rašalas</string>
   <string name="prefs_eink_settings_cat">El. rašalo nustatymai</string>
   <string name="prefs_eink_display_title">El. rašalo funkcijos</string>
   <string name="prefs_eink_display_summary">Įjungti el. rašalui skirtas funkcijas (puslapio slinkimo mygtukai, slinkimo pagalbinės linijos)</string>
   <string name="prefs_disable_animations_title">Išjungti animacijas</string>
   <string name="prefs_disable_animations_summary">Išjungti įvairias animacijas, tokias kaip, glotnus slinkimas.</string>
+  <string name="prefs_show_activity_in_menu_title">Rodyti foninę veiklą meniu</string>
+  <string name="prefs_show_activity_in_menu_summary">Atsisiuntimų, sinchronizavimo ir indeksavimo eiga bei nesėkmės meniu ⋮</string>
+  <string name="prefs_system_notifications_title">Sistemos pranešimai</string>
+  <string name="prefs_system_notifications_denied">Išjungta iOS nustatymuose</string>
+  <string name="prefs_system_notifications_summary">Pranešti apie nepavykusius foninius darbus, ilgus atsisiuntimus, pasibaigusius, kai AndBible veikia fone, ir jų eigą</string>
   <string name="prefs_disable_click_to_edit_title">Išjungti spustelėjimą redaguoti užrašų knygelėje</string>
   <string name="prefs_disable_click_to_edit_summary">Norint redaguoti pastabas užrašų knygelėje, reikia naudoti redagavimo mygtuką.</string>
   <string name="prefs_notes_content_type_title">Naujų žymių pastabų formatas</string>
@@ -138,6 +239,13 @@
   <string name="prefs_auto_track_reading_summary">Automatiškai žymėti skyrius kaip skaitytus, kai per juos slenkate</string>
   <string name="reading_progress_read_count_scale">Skaitymo\nSkaičius</string>
   <string name="reading_progress_percent_read_scale">Procentas\nPerskaitytas</string>
+  <string name="monochrome_activity_count">Veiklų skaičius: %d</string>
+  <string name="monochrome_cell_count">%d x</string>
+  <string name="monochrome_cell_level">%d/4</string>
+  <string name="monochrome_percent">%s%%</string>
+  <string name="monochrome_count">Skaičius: %d</string>
+  <string name="monochrome_level">Lygis: %d/4</string>
+  <string name="monochrome_buckets">Pilka: nieko; kontūras: dalinai; užpildyta: visiškai arba aukščiausias lygis. Pasirinkite elementą, kad pamatytumėte tikslias reikšmes.</string>
   <string name="reading_progress_percent_label">%d%%</string>
   <string name="reading_progress_history_title">Skaitymo istorija</string>
   <string name="reading_progress_history_for">Skaitymo pažanga %1$s</string>
@@ -155,10 +263,19 @@
   <string name="prefs_night_mode_automatic">Automatinis</string>
   <string name="prefs_night_mode_system">Sistema</string>
   <string name="options_menu_night_mode">Nakties režimas</string>
+  <string name="options_menu_sync_now">Sinchronizuoti dabar</string>
+  <string name="exit_sync_title">Sinchronizuojami pakeitimai…</string>
+  <string name="exit_sync_body">Siunčiami jūsų pakeitimai į kitus įrenginius. Tai gali užtrukti kelias sekundes.</string>
+  <string name="exit_sync_quit_now">Išeiti dabar</string>
+  <string name="exit_sync_closing">Užveriama…</string>
+  <string name="sync_now_no_network">Nėra tinklo ryšio</string>
   <string name="prefs_navigate_to_verse_title">Nukreipti į eilutę</string>
   <string name="prefs_navigate_to_verse_summary">Renkantis ištrauką, pasirinkti eilutę (ir skyrių)</string>
   <string name="prefs_open_links_in_special_window_title">Nuorodų langas</string>
   <string name="prefs_open_links_in_special_window_summary">Atverti nuorodas specialiame lange greitesniai kryžminių nuorodų ir Strongo peržiūrai</string>
+  <string name="prefs_trusted_link_domains_title">Patikimi nuorodų domenai</string>
+  <string name="prefs_trusted_link_domains_summary">Nuorodos į šiuos domenus atveriamos nieko neklausiant. Panaikinkite domeno žymėjimą, kad vėl būtumėte klausiami.</string>
+  <string name="prefs_trusted_link_domains_empty">Kol kas nėra. Atverdami nuorodą pažymėkite „Daugiau neklausti“, kad pridėtumėte jos domeną.</string>
   <string name="prefs_text_size_sample_text">Pavyzdys</string>
   <string name="prefs_screen_keep_on_title">Laikyti ekraną įjungtą</string>
   <string name="prefs_screen_keep_on_summary">Neleidžia ekranui išsijungti tol, kol naudojatės šia programėle</string>
@@ -196,6 +313,16 @@
   <string name="workspace_text_options_link_summary">Redaguoti teksto rodymo nustatymus šiai darbo sričiai</string>
   <string name="global_text_options_link">Globalios teksto parinktys</string>
   <string name="global_text_options_link_summary">Redaguoti numatytuosius teksto rodymo nustatymus visoms darbo sritims</string>
+  <string name="text_options_inherited_workspace">Darbo sritis</string>
+  <!--Text options of a workspace: the current window keeps its own value of this setting, so a change here does not show in it-->
+  <string name="text_options_window_override_chip">Atskira reikšmė šiame lange</string>
+  <!--Confirm dialog lead (opened by tapping the "own value in this window" chip); %s is the setting's name-->
+  <string name="text_options_window_override_confirm">Naudoti darbo srities reikšmę „%s“ šiame lange?</string>
+  <string name="text_options_window_override_confirm_detail">Lango atskira reikšmė bus pašalinta.</string>
+  <string name="text_options_window_override_note">Dabartinis langas turi savo šio nustatymo reikšmę, todėl čia atlikti pakeitimai jame nerodomi.</string>
+  <!--Button: drop the current window's own value so it follows the workspace setting-->
+  <string name="text_options_use_in_window">Naudoti ir šiame lange</string>
+  <string name="text_options_inherited_global">Visuotinis</string>
   <string name="prefs_font_and_colors_title">Šriftas ir spalvos</string>
   <string name="prefs_text_layout_title">Teksto išdėstymas</string>
   <string name="prefs_strongs_and_morphology_title">Strong\'o skaičiai ir morfologija</string>
@@ -217,12 +344,13 @@
   <string name="line_spacing_title">Atstumai tarp eilučių</string>
   <string name="line_spacing_summary">Nustatyti atstumą tarp eilučių</string>
   <string name="select_none">Pasirinkti nieko</string>
-  <string name="reset_are_you_sure">Ar tikrai norite atstatyti visas šias reikšmes?</string>
   <string name="window_pinning_menutitle">Lango prisegimas</string>
   <string name="hide_window_buttons_title">Paslėpti lango mygtukus</string>
   <string name="hide_window_buttons_summary">Biblijos rodinio dešinėje pusėje esantys mygtukai yra paslėpti. Apačioje esanti naršymo juosta yra vis dar rodoma ir jūs galite atverti iškylantįjį langą ant jos paspaudę ir palaikę.</string>
   <string name="hide_bible_reference_overlay_title">Paslėpti Biblijos nuorodų sluoksnį</string>
   <string name="hide_bible_reference_overlay_summary">Nerodyti pusiau permatomo Biblijos nuorodų sluoksnio, kai programėlė yra atidaryta visame ekrane</string>
+  <string name="text_under_window_buttons_title">Rodyti tekstą po langų mygtukais</string>
+  <string name="text_under_window_buttons_summary">Biblijos tekstas tęsiasi iki ekrano apačios, po langų mygtukų juosta. Kai išjungta, apatiniuose languose, kuriuos juosta apima, po ja paliekama laisva juosta.</string>
   <string name="full_screen_hide_buttons_pref_title">Viso ekrano režime slėpti lango mygtukų juostą</string>
   <string name="full_screen_hide_buttons_pref_summary">Perjungiant į viso ekrano režimą, automatiškai paslėpti ekrano apačioje esančią lango mygtukų juostą</string>
   <string name="prefs_hide_status_bar_title">Slėpti būsenos juostą</string>
@@ -240,6 +368,8 @@
   <string name="word_not_found_in_dictionaries">Žodis nerastas nei viename žodyne</string>
   <string name="prefs_top_margin_title_mm">Viršutinė paraštė (%d mm)</string>
   <string name="font_size_title">Šrifto dydis</string>
+  <string name="font_preview_verse_number">16</string>
+  <string name="font_preview_verse">Nes Dievas taip pamilo pasaulį, kad atidavė savo viengimį Sūnų, jog kiekvienas, kuris Jį tiki, nebūtų pražuvęs, bet turėtų amžinąjį gyvenimą.</string>
   <string name="font_size_title_pt">Šrifto dydis (%d tšk.)</string>
   <string name="prefs_font_text_size_summary">Reguliuoti pagrindinio teksto šrifto dydį</string>
   <string name="pref_font_family_label_name">Šriftas (%s)</string>
@@ -252,9 +382,12 @@
   <string name="create_bookmark_with_a_note">Sukurti naują žymę su pastaba</string>
   <!--Colors preferences-->
   <string name="prefs_text_colors_menutitle">Spalvos nustatymai</string>
-  <string name="window_color_settings_title">Lango spalvų nustatymai</string>
-  <string name="workspace_color_settings_title">Numatytieji darbo srities spalvų nustatymai</string>
+  <string name="global_color_settings_title">Spalvų nustatymai (visuotiniai)</string>
+  <string name="window_color_settings_title">Spalvų nustatymai (langas)</string>
+  <string name="workspace_color_settings_title">Spalvų nustatymai (darbo sritis)</string>
   <string name="color_workspace">Darbo srities spalva</string>
+  <!--Screen-reader state of the workspace colour swatch when the workspace has no colour of its own and follows the theme-->
+  <string name="color_workspace_default">Numatytoji</string>
   <string name="color_text">Teksto spalva</string>
   <string name="color_background">Fono spalva</string>
   <string name="colors_day_mode_title">Dienos režimas</string>
@@ -272,6 +405,9 @@
   <string name="copy_settings_to_workspace">Darbo sritis</string>
   <string name="copy_settings_to_window">Langas %1$d (%2$s: %3$s)</string>
   <string name="copy_settings_to_global">Globalūs numatytieji</string>
+  <string name="copy_settings_to_workspaces">Į kitas darbo sritis…</string>
+  <string name="copy_settings_to_global_defaults">Į visuotines numatytąsias reikšmes…</string>
+  <string name="menu_back">Atgal</string>
   <string name="change_to_normal">Keisti į normalų</string>
   <string name="window_pin_mode">Prisegti</string>
   <!--Notes screen-->
@@ -285,7 +421,6 @@
   <string name="download_source_last_updated">Dokumentų sąrašas paskutinį kartą atnaujintas: %s.</string>
   <string name="download_refreshing_book_list">Atnaujinamas pasiekiamų dokumentų sąrašas iš dokumentų serverių...</string>
   <string name="download_source_message1">Dokumentai yra atsiunčiami iš šių šaltinių:</string>
-  <string name="download_document_confirm_prefix">Atsisiųsti</string>
   <string name="error_downloading">Atsiunčiant įvyko klaida. Patikrinkite interneto ryšį.</string>
   <string name="error_downloading_status">Serveris, kuriame yra %1$s, grąžino klaidą dėl %2$s (%3$d).</string>
   <string name="storage_space_warning">Nepakanka vietos vietinėje saugykloje.</string>
@@ -295,18 +430,25 @@
   <string name="chooce_language_hint">Kalba</string>
   <string name="one_more_back_press">Norėdami užverti programėlę, dar kartą paspauskite atgal</string>
   <string name="document_filter_results">%d dokumentai</string>
-  <string name="download_question_title">Ar norite tęsti dokumentų atsisiuntimą?</string>
-  <string name="download_question_message">Jei gyvenate šalyje, kurioje persekioja už tikėjimą,
-     jums reikėtų gerai pagalvoti prieš bandant atsisiųsti krikščionišką medžiagą per internetą.
-     Vietoje to, geriau saugiai atsisiųskite modulių zip failus ir įdiekite juos naudodami „Įkelti dokumentą iš Zip failo“. Ar tikrai norite atsisiųsti?
-     Visi atsiuntimai iš modulių saugyklos yra šifruoti (HTTPS).</string>
-  <string name="do_not_ask_again">Taip, daugiau nebeklausti</string>
+  <string name="document_not_in_any_repository">%1$s nėra jokioje saugykloje. Gali tekti įdiegti rankiniu būdu arba išbandykite dokumentų sinchronizavimą.</string>
+  <string name="activity_show_all">Rodyti viską (%1$d)</string>
+  <string name="activity_failed_badge">%1$d nepavyko</string>
+  <string name="activity_attention_badge">%1$d reikia dėmesio</string>
+  <string name="activity_combined_badge">%1$d nepavyko, %2$d reikia dėmesio</string>
+  <string name="activity_running_description">Veikia foninis darbas</string>
+  <string name="activity_running">Vykdoma</string>
+  <string name="activity_recent">Naujausia</string>
+  <string name="activity_clear_finished">Išvalyti baigtus</string>
+  <string name="activity_title">Foninė veikla</string>
+  <string name="activity_empty">Nieko nevykdoma</string>
+  <string name="activity_failed_toast">%1$s — žr. meniu</string>
   <string name="recommended_document">Rekomenduojama!</string>
   <string name="about_version_history">Versijų istorija: %s</string>
   <string name="download_errors">Atsiuntimo klaidos</string>
   <string name="failed_repositories_message">Nepavyko prisijungti prie šių dokumentų saugyklų: \n\n%s\n\n</string>
   <string name="failed_downloads_message">Nepavyko atsisiųsti šių failų:\n\n%s\n\n</string>
   <string name="cant_delete_document">Šis dokumentas negali būti ištrintas.</string>
+  <string name="bad_document_warning">Šiame dokumente yra žinomų problemų.</string>
   <!--Install zip file-->
   <string name="install_zip">Įkelti dokumentus iš failų</string>
   <string name="install_zip_module">Įdiegti Biblijos modulį</string>
@@ -316,10 +458,9 @@
   <string name="checking_zip_file">Tikrinamas pateiktas failas...</string>
   <string name="invalid_module">Faile nėra SWORD modulio</string>
   <string name="install_zip_title">Prašome palaukti. Iš failo įkeliami moduliai.</string>
-  <string name="overwrite_files">Šie failai jau yra: %s Perrašyti?</string>
   <string name="overwrite_files_title">Perrašyti failus?</string>
   <string name="could_not_overwrite_files">Nepavyko ant viršaus užrašyti failų: %s. Visas kitas diegimas buvo sėkmingas.</string>
-  <string name="install_do_you_want">Ar norite įdiegti modulį (%s)?</string>
+  <string name="module_backup_restore">Šis failas yra AndBible dokumentų atsarginė kopija. Ar norite atkurti jos dokumentus?</string>
   <!--Daily Reading Plan-->
   <string name="rdg_plan_title">Skaitymo planas</string>
   <string name="reading_plans_plural">Skaitymo planai</string>
@@ -327,15 +468,8 @@
   <string name="rdg_plan_day">Diena %s</string>
   <string name="rdg_plan_set_start_date">Nustatyti pradžios datą</string>
   <string name="set_current_day">Nustatyti kaip šią dieną...</string>
-  <string name="msg_set_current_day_reading_plan">Tai nustatys šiandieną šiame plane kaip dabartinę dieną ir pažymės visas ankstesnes dienas kaip skaitytas. Tęsti?</string>
   <string name="done">Atlikta</string>
-  <string name="reset_plan_question">Ar tikrai norite atstatyti šį planą?</string>
   <string name="import_reading_plan">Importuoti skaitymo planą…</string>
-  <string name="plan_duplicate_user_plan">
-        Yra skaitymo planas, esantis sdcard
-        jsword/readingplan tokiu pačiu pavadinimu kaip ir vidinis planas. Jis negali būti čia išvardytas.
-        Pervadinkite failą kitaip, palikdami jo failo prievardį kaip .properties
-    </string>
   <string name="plan_name_y1ntpspr">NT, Psalmės ir Patarlės per metus</string>
   <string name="plan_description_y1ntpspr">
         HEARTLIGHT internetiniam žurnalui leidus,
@@ -377,7 +511,8 @@
   <string name="delete_index">Ištrinti paieškos indeksą</string>
   <string name="about">Apie</string>
   <string name="delete_doc">Ištrinti %s?</string>
-  <string name="delete_search_index_doc">Ištrinti %s indeksą?</string>
+  <string name="download_again">Atsisiųsti iš naujo</string>
+  <string name="delete_docs_confirm">Ištrinti šiuos dokumentus?</string>
   <!--Verse context menu-->
   <string name="notes">Išnašos ir nuorodos</string>
   <string name="share_verse">Bendrinti…</string>
@@ -397,6 +532,7 @@
   <string name="assign_labels">Priskirti etiketes</string>
   <string name="new_item">Naujas</string>
   <string name="label_name_prompt">Pavadinimas</string>
+  <string name="new_label_default_name">Etiketė %d</string>
   <string name="label_unlabelled">Nėra etiketės</string>
   <string name="add_bookmark1">Žymė</string>
   <string name="add_bookmark3">Pridėti žymę</string>
@@ -410,18 +546,13 @@
   <string name="auto_assign_labels_title">Etikečių nustatymai</string>
   <string name="auto_assign_labels">Automatinis priskyrimas ir mėgstamos etiketės</string>
   <string name="auto_assign_labels1">Automatiškai priskirti etiketę naujoms žymėms</string>
-  <string name="auto_assign_labels_primary">Automatiškai priskirti kaip pirminę</string>
+  <string name="auto_assign_labels_primary">Automatiškai priskirti kaip pagrindinę etiketę</string>
   <!--can be removed-->
-  <string name="marker_style">Rodyti tik žymeklį pažymimoms nuorodoms</string>
-  <string name="marker_style_whole_verse">Rodyti tik žymeklį visos eilutės žymėms</string>
-  <string name="hide_style">Paslėpti pažymimoms žymėms</string>
-  <string name="hide_style_whole_verse">Paslėpti visų eilučių žymėms</string>
   <string name="bookmark_warning">Šis dokumentas turi žymių ir/arba pastabų</string>
   <string name="bookmark_warning2">
         Jei dokumento struktūra pasikeitė, dokumento atnaujinimas gali
         žymių/pastabų vietą perkelti dokumento viduje arba  jos išvis gali pradingti.
     </string>
-  <string name="bookmark_warning3">Ar vis dar norite atnaujinti pmodulį?</string>
   <string name="bookmark_warning4">Rekomenduojama prieš atnaujinant padaryti modulio atsarginę kopiją.</string>
   <!--Sort orders used for Bookmarks and MyNotes-->
   <string name="sort_by_date">Rikiavimas pagal datą</string>
@@ -451,6 +582,8 @@
   <string name="rewind">Persukti</string>
   <string name="forward">Į priekį</string>
   <string name="tts_lang_not_available">Nėra kalbos.</string>
+  <string name="tts_engine_not_available">Teksto vertimas į kalbą šiame įrenginyje neveikia. Patikrinkite, ar sistemos teksto vertimo į kalbą nustatymuose įdiegtas ir įjungtas kalbos variklis.</string>
+  <string name="tts_audio_focus_denied">Kalbos paleisti nepavyko, nes garsą naudoja kita programa.</string>
   <!--Speak - Bible-->
   <string name="speak_speed_title">Kalbėjimo greitis</string>
   <string name="speak_and_play_earcons_title">Kalbėti ir atkurti garsinį ženklelį</string>
@@ -460,6 +593,10 @@
   <string name="speak_bookmarks_menu_title">Kalbėti nuo žymės</string>
   <string name="speak_advanced_settings">Išplėstiniai nustatymai</string>
   <string name="speak_sleep_timer_title">Miego laikrodis</string>
+  <string name="speak_sleep_timer_minutes">%d min.</string>
+  <string name="speak_sleep_timer_custom">Pasirinktinis…</string>
+  <string name="speak_sleep_timer_off">Išjungta</string>
+  <string name="speak_other_settings">Kita</string>
   <string name="speak_no_books_available">Nėra knygų, skirtų įgarsinimui</string>
   <string name="speak_general_error">Šiai knygai nepavyko paleisti kalbėjimo</string>
   <string name="repeat_passage">Kartoti ištrauką</string>
@@ -475,19 +612,68 @@
   <string name="conf_change_chapter">Keičiant skyrių</string>
   <string name="conf_change_title">Antraštei</string>
   <string name="conf_speak_footnotes">Išnašoms</string>
+  <string name="speak_links">Skaityti nuorodas ir Biblijos nuorodas</string>
   <string name="conf_speak_sleep_timer">Nustatyti miego laikrodį</string>
   <string name="sleep_timer_title">Miegojimo laikas minutėmis</string>
   <string name="sleep_timer_set">Nustatyti miego laikrodį. Laikrodis nustatytas: %d minučių</string>
   <string name="sleep_timer_started">Miego laikas prasidėjo, %d minučių</string>
   <string name="sleep_timer_active_at">Miego laikas: liko %s minučių</string>
   <string name="speak_next">Kitas</string>
+  <string name="speak_close_bar">Užverti skaitymo balsu juostą</string>
   <string name="speak_previous">Anstesnis</string>
+  <string name="widget_play">Groti</string>
   <string name="widget_toggle_sleep_timer">Perjungti miego laikrodį</string>
-  <string name="widget_bookmark_helptext">Čia atsiras kalbos žymių greito pasiekimo mygtukai</string>
+  <!--Home-screen widgets (#184)-->
+  <string name="widget_speak_name">Garsinis skaitymas</string>
+  <string name="widget_speak_text_name">Garsinis skaitymas su tekstu</string>
+  <string name="widget_listening_list_name">Klausymo sąrašas</string>
+  <string name="widget_verse_name">Eilutė</string>
+  <string name="widget_continue_from">Tęsti nuo %1$s · %2$s</string>
+  <string name="widget_continue_listening">Tęsti klausymą</string>
+  <string name="widget_paused">Pristabdyta</string>
+  <string name="widget_percent">%d %%</string>
+  <string name="widget_status_line">%1$s · %2$d %% · %3$s</string>
+  <string name="widget_listening_list_empty_title">Garsinio skaitymo žymių dar nėra</string>
+  <string name="widget_listening_list_empty_text">Čia rodomos žymės su etikete „Garsinis skaitymas“. Įjunkite automatines žymes garsinio skaitymo nustatymuose arba pridėkite etiketę prie bet kurios žymės.</string>
+  <string name="widget_open_app">Atidaryti AndBible</string>
+  <string name="widget_open_app_to_load">Atidarykite AndBible, kad įkeltumėte eilutes</string>
+  <string name="widget_verse_unavailable_no_bible">Įdiekite Bibliją, kad čia matytumėte eilutes</string>
+  <string name="widget_verse_unavailable_label_missing">Šio valdiklio etiketės nebėra. Palieskite, kad pasirinktumėte eilutes.</string>
+  <string name="widget_verse_unavailable_label_empty">Ši etiketė dar neturi Biblijos žymių. Palieskite, kad pasirinktumėte kitas eilutes.</string>
+  <string name="widget_verse_unavailable_no_reading_plan">Nėra aktyvaus skaitymo plano. Palieskite, kad pasirinktumėte kitas eilutes.</string>
+  <string name="widget_verse_source_random_whole_bible">Atsitiktinė eilutė</string>
+  <string name="widget_verse_source_random_new_testament">Atsitiktinė eilutė · Naujasis Testamentas</string>
+  <string name="widget_verse_source_random_psalms_proverbs">Atsitiktinė eilutė · Psalmės ir Patarlės</string>
+  <string name="widget_shuffle">Maišyti eilutę</string>
+  <string name="widget_speak_verse">Skaityti eilutę garsiai</string>
+  <string name="widget_verse_config_title">Eilutės valdiklis</string>
+  <string name="widget_verse_config_source_label">Eilutės iš</string>
+  <string name="widget_verse_config_source_label_option">Etiketės</string>
+  <string name="widget_verse_config_source_random">Atsitiktinė eilutė</string>
+  <string name="widget_verse_config_random_whole">Visa Biblija</string>
+  <string name="widget_verse_config_random_nt">Naujasis Testamentas</string>
+  <string name="widget_verse_config_random_psalms_proverbs">Psalmės ir Patarlės</string>
+  <string name="widget_verse_config_source_plan">Šiandienos skaitymo planas</string>
+  <string name="widget_verse_config_changes">Keitimas</string>
+  <string name="widget_verse_config_daily">Kasdien</string>
+  <string name="widget_verse_config_every_few_hours">Kas kelias valandas</string>
+  <string name="widget_verse_config_on_shuffle">Tik kai paliečiu maišymo mygtuką</string>
+  <string name="widget_verse_config_bible">Biblija</string>
+  <string name="widget_verse_config_bible_default">Numatytoji (%s)</string>
+  <string name="widget_verse_config_show_buttons">Rodyti maišymo ir garsinio skaitymo mygtukus</string>
+  <string name="widget_verse_config_show_source">Rodyti šaltinį ir datą</string>
+  <string name="widget_verse_config_add">Pridėti valdiklį</string>
+  <string name="widget_verse_config_save">Išsaugoti</string>
+  <string name="widget_verse_source_reading_plan">Šiandienos skaitymas</string>
   <string name="speak_status_stopped">sustabdyta</string>
   <string name="speak_autobookmarking_disabled">Automatinis žymių dėjimas išjungtas!</string>
   <string name="system_speak_settings">Atverti sistemos TTS nustatymus</string>
   <string name="auto_assing_labels_help1">Čia galite reguliuoti, kurios etiketės bus automatiškai priskiriamos jūsų kuriamoms žymėms.</string>
+  <!--Round 17b: WORKSPACE-only help intro, replacing the stale values-en/strings.xml copy of
+         auto_assing_labels_help1 that still described the "Selected labels" section this round
+         removed from WORKSPACE. New English string rather than editing the old one, so the ~54
+         existing translations of auto_assing_labels_help1 (still used by ASSIGN) stay intact.-->
+  <string name="auto_assign_labels_help_intro_workspace">Čia galite pridėti, redaguoti ir šalinti etiketes bei nustatyti, kurios iš jų automatiškai priskiriamos jūsų kuriamoms žymėms.\n\nNaujausios etiketės: neseniai naudotos etiketės.\nKitos etiketės: visos likusios etiketės.\n\nNaudokite paieškos juostos filtro parinktis, kad matytumėte tik automatiškai priskiriamas arba mėgstamas etiketes.</string>
   <!--parameter is ether setting_scope_window or setting_scope_workspace-->
   <string name="setting_scope">Šis nustatymas taikomas %s.</string>
   <string name="setting_scope_window">šiam langui</string>
@@ -569,6 +755,7 @@ galite šioms knygoms turėti skirtingus garsinio atkūrimo nustatymus.</string>
   <string name="backup_backup_title">Kur išsaugoti atsarginę kopiją?</string>
   <string name="backup_backup_message">Išsaugoti atsarginę kopiją telefone arba kitur naudojant bendrinimo funkciją (el. paštas, „Google“ Diskas ir kt.)?</string>
   <string name="backup_phone_storage">Telefono saugykla</string>
+  <string name="backup_save_to_files">Išsaugoti į Failus</string>
   <string name="backup_and_restore">Saugoti ir atkurti atsargines kopijas</string>
   <string name="backup_modules2">Saugoti dokumentų atsargines kopijas į...</string>
   <string name="backup_app2">Saugoti apl. (.apk failą) į …</string>
@@ -583,15 +770,16 @@ galite šioms knygoms turėti skirtingus garsinio atkūrimo nustatymus.</string>
   <!--Restore = overwrite existing. Import = merge into existing-->
   <string name="backup_restore_from2">Atkurti arba importuoti iš...</string>
   <string name="backup_restore2">Atkurti arba importuoti</string>
-  <string name="overwrite_something">Perrašyti %s?</string>
   <!--What items (study pads, bookmarks etc) user wants to restore from app db backup file?-->
   <string name="restore_database">Atkurti duomenų bazės failą</string>
-  <string name="restore_confirmation">Perrašyti mano pastabas, žymes, bloknotus, skaitymo planus ir darbo sritis?</string>
   <string name="restore_success">Mano pastabos, žymės, bloknotai, skaitymo planai ir darbo sritys sėkmingai atkurtos</string>
   <string name="downloading_backup">Atsisiunčiamas atsarginės kopijos failas…</string>
   <string name="loading_backup">Įkeliama duomenų bazė iš atsarginės kopijos…</string>
   <string name="backup_success2">Sėkmingai padaryta mano pastabų, žymių, bloknotų, skaitymo planų ir darbo sričių atsarginė kopija.</string>
   <string name="backup_modules_success">Sėkmingai padaryta pasirinktų modulių atsarginė kopija.</string>
+  <string name="backup_modules_conflict">Atsarginė kopija nesukurta: %1$s ir %2$s abu turi failą %3$s su skirtingu turiniu. Pasirinkite tik vieną iš jų ir bandykite dar kartą.</string>
+  <!--One of the two books in backup_modules_conflict: book name, its module version, the folder it is installed in.-->
+  <string name="backup_modules_conflict_book">%1$s (versija %2$s, aplankas %3$s)</string>
   <string name="backup_modules_email_subject_2">%s modulių atsarginės kopijos</string>
   <string name="backup_modules_email_message_2">Priede yra jūsų %1$s modulių atsarginė kopija, kurioje yra šie moduliai: %2$s</string>
   <string name="backup_email_subject_2">%s duomenų bazės atsarginė kopija</string>
@@ -600,11 +788,38 @@ galite šioms knygoms turėti skirtingus garsinio atkūrimo nustatymus.</string>
   <string name="exported_studypads_message">Jūsų %s duomenų bazė su Žymėmis ir Pastabomis, susijusiomis su pažymėtais bloknotais, yra prisegta</string>
   <string name="restore_unsuccessfull">Duomenų bazės atkūrimas buvo nesėkmingas. Galbūt, pateikėte neteisingą duomenų bazės failą.</string>
   <string name="send_backup_file">Siųsti atsarginės kopijos failą</string>
+  <string name="export_destination_title">Eksportuoti kur?</string>
+  <string name="export_destination_message">Išsaugokite eksportą šiame telefone arba išsiųskite kitur naudodami Bendrinti.</string>
+  <string name="send_export_file">Siųsti eksporto failą</string>
   <string name="backup_modules_title">Pasirinkite kurių modulių atsargines kopijas darysite</string>
   <string name="install_zip_canceled">Modulio diegimo atsisakyta</string>
-  <string name="ask_restore_or_import">%s duomenų bazė gali būti atkurta (t. y. esama duomenų bazė pašalinta, o pasirinkta duomenų bazė įkelta) arba importuota (pasirinkta duomenų bazė importuota į esamą). Ką norite atlikti?</string>
   <string name="restore">Atkurti</string>
   <string name="import2">Importuoti</string>
+  <!--Name of the user's own copy of an add-on collection label when its name is taken. %1$s: the original name.-->
+  <string name="addon_label_copy_name">%1$s (kopija)</string>
+  <!--Add-on bookmark collections (read-only labels installed as add-on modules)-->
+  <!--Label name followed by the add-on module it comes from, e.g. "Comfort · Memory verses". %1$s: label, %2$s: module name.-->
+  <string name="addon_label_with_module">%1$s · %2$s</string>
+  <!--Info line in the label editor of a read-only add-on label. %1$s: the module name.-->
+  <string name="addon_label_from_module">Iš priedo %1$s</string>
+  <string name="addon_label_from_module_hint">Atidaryti priedą dokumentų tvarkyklėje</string>
+  <string name="addon_label_read_only_note">Ši etiketė, jos žymės ir jos StudyPad priklauso priedui ir negali būti redaguojami. Galite pažymėti ją kaip mėgstamą, pasirinkti, kaip ją rodo ši darbo sritis, ir pasižymėti jos eilutes sau.</string>
+  <string name="addon_copy_to_my_labels">Kopijuoti į mano etiketes</string>
+  <!--%1$s: name of the new, editable label.-->
+  <string name="addon_label_copied">Nukopijuota į jūsų etiketę „%1$s“</string>
+  <!--Toast when a change to add-on collection content is refused. %1$s: the module name or initials.-->
+  <string name="addon_read_only">Šis turinys yra iš priedo %1$s ir negali būti keičiamas. Naudokite „Kopijuoti į mano etiketes“, kad gautumėte redaguojamą kopiją.</string>
+  <!--Same as addon_read_only when the add-on that owns the content is unknown.-->
+  <string name="addon_read_only_unknown">Šis turinys yra iš priedo ir negali būti keičiamas. Naudokite „Kopijuoti į mano etiketes“, kad gautumėte redaguojamą kopiją.</string>
+  <!--Toast when "Copy to my labels" fails.-->
+  <string name="addon_label_copy_failed">Nepavyko nukopijuoti etiketės</string>
+  <!--After a backup restore or StudyPad import. %1$d: the number of skipped items.-->
+  <plurals name="addon_items_skipped">
+    <item quantity="one">Praleistas %1$d priedų rinkinio elementas. Naudokite etiketėje „Kopijuoti į mano etiketes“, kad gautumėte savo kopiją.</item>
+    <item quantity="few">Praleisti %1$d priedų rinkinio elementai. Naudokite etiketėje „Kopijuoti į mano etiketes“, kad gautumėte savo kopiją.</item>
+    <item quantity="many">Praleisto %1$d priedų rinkinio elemento. Naudokite etiketėje „Kopijuoti į mano etiketes“, kad gautumėte savo kopiją.</item>
+    <item quantity="other">Praleista %1$d priedų rinkinio elementų. Naudokite etiketėje „Kopijuoti į mano etiketes“, kad gautumėte savo kopiją.</item>
+  </plurals>
   <!--First argument is the name of first label, second and third are the counts of labels & bookmarks, respectively-->
   <string name="bookmarks_db_stats">„%1$s“ ir %2$s kitos etiketės / bloknotai ir %3$s žymės</string>
   <!--About-->
@@ -615,6 +830,9 @@ galite šioms knygoms turėti skirtingus garsinio atkūrimo nustatymus.</string>
   <string name="module_about_repository">Platinimo serveris: %s</string>
   <string name="module_about_osisId">OSIS ID: %s</string>
   <!--Bug reporting-->
+  <string name="startup_log_folder">Žurnalo aplankas</string>
+  <string name="open_log_folder">Atverti žurnalo aplanką</string>
+  <string name="startup_report_bug">Pranešti apie klaidą</string>
   <string name="send_bug_report_title">Atsiliepimas / pranešimas apie klaidą</string>
   <string name="report_bug_email_subject_3">[%1$s] Pranešimas apie klaidą %2$s %3$s</string>
   <string name="report_bug_big_heading">RAŠYKITE ATSILIEPIMĄ AR PRANEŠIMĄ APIE KLAIDĄ VIRŠ ŠIOS LINIJOS</string>
@@ -637,27 +855,46 @@ galite šioms knygoms turėti skirtingus garsinio atkūrimo nustatymus.</string>
   <string name="doc_type_all">Visi tipai</string>
   <string name="doc_type_bible">Biblija</string>
   <string name="doc_type_commentary">Komentarai</string>
+  <!--Title of the second reading-toolbar button's quick sheet: commentaries, dictionaries, books and maps-->
+  <string name="documents_sheet_title">Dokumentai</string>
   <string name="doc_type_dictionary">Žodynas</string>
   <string name="doc_type_book">Knyga</string>
   <string name="doc_type_map">Žemėlapis</string>
   <string name="doc_type_addons">Papildiniai</string>
+  <!--Round 17e-1: header for a TYPE-grouped list's category that has no dedicated bucket
+         (CrossWire DAILY_DEVOTIONS/GLOSSARY/QUESTIONABLE/ESSAYS/IMAGES etc.), distinct from "All"
+         which means "no specific value / could be any" in a filter context.-->
+  <string name="doc_type_other">Kita</string>
+  <string name="document_type_label">Dokumento tipas</string>
   <!--Languages-->
   <string name="lang_default">Įprastinė</string>
   <!--General-->
   <string name="okay">Gerai</string>
   <string name="cancel">Atsisakyti</string>
-  <string name="discard_changes_confirmation">Atmesti neišsaugotus pakeitimus?</string>
+  <!--Settings editor sheets T5 — SettingsEditorSheet header-->
+  <string name="settings_editor_back">Atgal</string>
+  <string name="settings_editor_close">Užverti</string>
+  <string name="settings_editor_apply">Taikyti</string>
+  <string name="discard">Atmesti</string>
+  <string name="remove">Pašalinti</string>
+  <string name="overwrite">Perrašyti</string>
+  <string name="set_current_day_action">Nustatyti dieną</string>
   <string name="yes">Taip</string>
   <string name="no">Ne</string>
   <string name="error">Klaida</string>
   <string name="please_wait">Palaukite…</string>
   <string name="all">Visos</string>
   <string name="reset_generic">Atstatyti</string>
-  <string name="watch_tutorial_video">Žiūrėti mokymo vaizdo įrašą (anglų kalba)</string>
+  <string name="watch_tutorial_video_plain">Žiūrėti mokomąjį vaizdo įrašą</string>
   <string name="verse_not_found">Eilutė nerasta</string>
   <!--Errors-->
+  <string name="crash_recovery_continue">Tęsti</string>
   <string name="report_error">Siųsti ataskaitą</string>
   <string name="error_occurred">Įvyko klaida</string>
+  <!--#4176: the crash safe mode, shown after the app crashed while starting-->
+  <string name="startup_crash_lead">Programa sustojo paleidimo metu</string>
+  <string name="startup_crash_detail">Atsiųskite mums pranešimą apie klaidą, kad galėtume ištaisyti problemą. Jame yra klaidos informacija ir duomenys apie jūsų įrenginį bei programos versiją.</string>
+  <string name="startup_crash_try_again">Bandyti dar kartą</string>
   <string name="error_occurred_crash_last_time">Kai paskutinį kartą naudojote programėlę, ji užstrigo. Jūs mums pagelbėtumėte ištaisyti šią klaidą, jei išsiųstumėte pranešimą apie klaidą.</string>
   <string name="error_occurred_with_link">Įvyko klaida. %s</string>
   <string name="error_no_content">Šiai eilutei nėra teksto</string>
@@ -666,8 +903,28 @@ galite šioms knygoms turėti skirtingus garsinio atkūrimo nustatymus.</string>
   <string name="error_key_not_in_document2">%1$s buvo nerastas dokumente %2$s.</string>
   <string name="empty_list">Nėra ko rodyti</string>
   <string name="error_skip">Praleisti</string>
+  <!--#4112: shown at startup when a database file holding the user's data is damaged. %1$s is a comma-separated list of database file names.-->
+  <string name="corrupt_database_headline">„AndBible“ negali atverti dalies jūsų duomenų</string>
+  <string name="corrupt_database_files_detail">Šių failų nepavyko atverti: %1$s. Niekas nebuvo pakeista ar ištrinta. Atstačius jie pradedami tušti, o kiekvienas pažeistas failas paliekamas šiame įrenginyje, pervardytas pridedant .corrupt- ir datą bei laiką.</string>
+  <string name="corrupt_database_reset">Atstatyti pažeistus duomenis</string>
+  <!--#4112: the reset of damaged data failed. %1$s is the database file name.-->
+  <string name="corrupt_database_reset_failed">Pažeistų duomenų atstatyti nepavyko: %1$s nepavyko perkelti į šalį. Nieko nepakeista. Galite bandyti dar kartą, išsiųsti klaidos ataskaitą arba naudoti Atsarginės kopijos ir atkūrimas.</string>
+  <!--#4112: notification and widget text when a widget, the media button or the speak notification could not open the app's data because it is damaged.-->
+  <string name="damaged_data_needs_attention">Programėlės duomenims reikia dėmesio. Bakstelėkite, kad atidarytumėte programėlę.</string>
+  <string name="debug_test_error">Bandomoji klaida (derinimo versija)</string>
+  <string name="bug_report_prepare_failed">Nepavyko parengti ar bendrinti ataskaitos. Galite bandyti dar kartą arba naudoti Atsarginės kopijos kūrimą ir atkūrimą, kad išsaugotumėte duomenis.</string>
+  <string name="bug_report_desktop_text">Toliau būsite paklausti, kur išsaugoti pranešimo apie klaidą failą. Tada gausite nurodymus, kaip jį išsiųsti kūrėjų komandai.</string>
   <string name="bug_report_email_title">Siųsti pranešimą apie klaidą el. paštu</string>
   <string name="bug_report_email_text">Toliau, pasirinkite pageidaujamą el. pašto kliento programėlę (pvz., Gmail), kad išsiųstumėte plėtotojų komandai pranešimą apie klaidą.</string>
+  <string name="bug_report_manual_title">Siųsti ataskaitą el. paštu</string>
+  <string name="bug_report_manual_text_saved">Pranešimas buvo išsaugotas čia: <b>%1$s</b>.\n\nSiųskite el. laišką adresu <b>%2$s</b> ir pridėkite tą failą; el. pašto programa negali jo pridėti už jus. Siūloma tema: <b>%3$s</b>. Laiške papasakokite, ką darėte ir kas įvyko.</string>
+  <string name="bug_report_manual_text_unsaved">Pranešimas buvo išsaugotas jūsų pasirinktoje vietoje.\n\nSiųskite el. laišką adresu <b>%1$s</b> ir pridėkite išsaugotą pranešimo failą; el. pašto programa negali jo pridėti už jus. Siūloma tema: <b>%2$s</b>. Laiške papasakokite, ką darėte ir kas įvyko.</string>
+  <string name="bug_report_subject_suggestion">AndBible %1$s klaida: &lt;trumpas aprašas&gt;</string>
+  <string name="bug_report_attach_line">Pridėkite failą %1$s</string>
+  <string name="bug_report_copy_subject">Kopijuoti temą</string>
+  <string name="bug_report_copy_path">Kopijuoti failo kelią</string>
+  <string name="bug_report_open_folder">Atverti aplanką</string>
+  <string name="bug_report_copy_address">Kopijuoti adresą</string>
   <!--Notifications-->
   <string name="notification_channel_tts_status">Tekstas į kalbą</string>
   <string name="notification_channel_progress_status">Pranešimas apie dokumentų atsiuntimo ir t.t. eigos būseną</string>
@@ -691,28 +948,43 @@ galite šioms knygoms turėti skirtingus garsinio atkūrimo nustatymus.</string>
   <string name="search_settings">Paieškos nustatymai</string>
   <string name="dismiss">Atšaukti</string>
   <string name="workspace_listing_with_current">%s (dabartinė)</string>
+  <string name="workspace_manage_workspaces">Tvarkyti darbo sritis…</string>
   <!--Beta notice-->
   <string name="beta_notice_title">Tai yra beta versija!</string>
-  <string name="beta_notice_content_1">
-        Beta versijoje yra naujų ypatybių, kurios dar nebuvo tinkamai išbandytos
-        ir todėl, naudojantis beta versija, gali atsirasti netikėtos elgsenos, t. y. programėlės klaidų.
-        Yra rekomenduojama, kad vietoj šios versijos, įprasti Biblijos skaitytojai naudotų stabilią versiją.
-    </string>
-  <string name="beta_notice_content_2">
-        Beta versija besinaudojantys žmonės yra skatinami pranešti
-        apie programėlės klaidas per „Google Play“ arba (labiau pageidautina)
-        per %s.
-    </string>
-  <string name="beta_notice_content_3">Jei esate programuotojas, apsvarstykite galimybę asmeniškai
-        pateikti klaidų pataisymus per %s. :-)</string>
-  <string name="beta_notice_github_issues">Github klaidų pranešimus</string>
-  <string name="beta_notice_github">Github</string>
+  <string name="beta_notice_github_issues">GitHub klaidų pranešimus</string>
+  <string name="beta_notice_github">GitHub</string>
   <string name="beta_notice_dismiss_until_update">Atmesti iki kito atnaujinimo</string>
-  <string name="stable_notice_title">Programėlė atnaujinta!</string>
-  <string name="upgrade_video_message">Žiūrėkite vaizdo įrašą, kuriame demonstruojamos naujos programėlės ypatybės (%s).</string>
-  <string name="stable_notice_par1">Nauja %2$s versija %1$s sėkmingai įdiegta!</string>
-  <string name="new_sync_targets_notice_title">Galimi nauji sinchronizavimo nustatymai</string>
-  <string name="new_sync_targets_notice_message">Šioje AndBible versijoje pridėti papildomi sinchronizavimo objektai: Mano dokumentai, DI nustatymai ir skaitymo pažanga. Jei norite juos įjungti, tai galite padaryti įrenginio sinchronizavimo nustatymuose.</string>
+  <!--The developer's special notice above the standard beta notice (BetaNotice, :sharedUi). One whole
+         paragraph, list item or link text per string; %s placeholders take links or menu item names.-->
+  <string name="beta_special_heading">YPATINGAS KŪRĖJO PRANEŠIMAS BETA BANDYTOJAMS (2026 m. lapkritis)</string>
+  <string name="beta_special_intro_android">Sveiki atvykę į AndBible 6.0 beta! Tai didžiausias pokytis AndBible istorijoje. Visa programa perrašyta naudojant naują sąsajos įrankių rinkinį, o sąsaja pakeista: peržiūrėtas kiekvienas ekranas, o daugelis jų, be atnaujinto Material 3 stiliaus, gerokai patogesni naudoti.</string>
+  <string name="beta_special_intro_ios">Sveiki atvykę į AndBible 6.0 beta! Jei naudojote AndBible iOS 1.0, tai didelis pokytis: 6.0 versija ją pakeičia bendra AndBible programa, ta pačia, kuri veikia Android, iPhone, iPad ir Apple Silicon Mac kompiuteriuose, Windows ir Linux. Ji sukurta ant kodo, daugiau nei dešimtmetį tarnavusio Android naudotojams, perrašyto naudojant naują sąsajos įrankių rinkinį, o sąsaja pakeista: peržiūrėtas kiekvienas ekranas, o daugelis jų gerokai patogesni naudoti.</string>
+  <string name="beta_special_intro_desktop">Sveiki atvykę į AndBible 6.0 beta ir į AndBible sistemose Windows ir Linux! Tai pirmoji AndBible darbalaukio versija: ta pati programa dabar veikia Android, iPhone, iPad ir Apple Silicon Mac kompiuteriuose, Windows ir Linux. Ji sukurta ant kodo, daugiau nei dešimtmetį tarnavusio Android naudotojams, perrašyto naudojant naują sąsajos įrankių rinkinį, o sąsaja pakeista: peržiūrėtas kiekvienas ekranas, o daugelis jų gerokai patogesni naudoti.</string>
+  <string name="beta_special_redesign">Pertvarkyta sąsaja: aiškesni meniu, nustatymai ir dialogai, nuoseklesnė naršymo tvarka ir daug smulkių darbo eigos patobulinimų visoje programoje.</string>
+  <string name="beta_special_data_kept">Visos jūsų funkcijos, duomenys ir nustatymai išlieka.</string>
+  <string name="beta_special_platforms">Ta pati programa dabar veikia Android, iPhone, iPad ir Apple Silicon Mac kompiuteriuose, Windows ir Linux. Naujosios platformos taip pat yra bandomos.</string>
+  <string name="beta_special_additions_android">Du smulkesni papildymai: WebDAV sinchronizavimas (jūsų pačių serveris, NAS ar bet kuri WebDAV paslauga, be Google Drive ir Nextcloud) ir nauja paieškos rodyklė, kuri po naujinimo vieną kartą bus automatiškai perkurta.</string>
+  <string name="beta_special_one_app">Viena programa visuose jūsų įrenginiuose: tos pačios funkcijos ir darbo eiga telefone, planšetėje ir kompiuteryje.</string>
+  <string name="beta_special_sync_ios">Sinchronizavimas tarp jūsų įrenginių per Nextcloud, WebDAV (jūsų pačių serveris, NAS ar bet kuri WebDAV paslauga) arba iCloud Drive.</string>
+  <string name="beta_special_sync_desktop">Sinchronizavimas tarp jūsų įrenginių per Nextcloud arba WebDAV (jūsų pačių serveris, NAS ar bet kuri WebDAV paslauga).</string>
+  <string name="beta_special_feedback">Jei kažko trūksta, veikia kitaip nei anksčiau ar tapo sunkiau randama, pasakykite mums, net jei tai gali būti sąmoninga.</string>
+  <string name="beta_special_backup">Prieš bandant verta pasidaryti atsarginę kopiją (Pagrindinis meniu → %s).</string>
+  <string name="beta_special_beta_warning">Tai beta versija: ne viskas baigta ar visiškai ištirta, joje gali būti klaidų. Ją naudodami tampate beta bandytoju, o jūsų pranešimai apie klaidas padeda padaryti galutinę laidą gerą.</string>
+  <string name="beta_special_leave_beta_android">Jei nenorėjote bandyti, galite palikti %s ir grįžti į stabilią versiją.</string>
+  <string name="beta_special_report">Apie klaidas praneškite per %1$s (pageidautina) arba Pagrindinis meniu → %2$s.</string>
+  <string name="beta_special_report_android">Apie klaidas praneškite per %1$s (pageidautina), Google Play arba Pagrindinis meniu → %2$s.</string>
+  <string name="beta_special_other_devices_title">AndBible kituose jūsų įrenginiuose</string>
+  <string name="beta_special_other_devices_intro">Ta pati beta prieinama visiems jūsų įrenginiams:</string>
+  <string name="beta_special_other_android">Android: prisijunkite prie %1$s arba atsisiųskite APK iš naujausios beta laidos %2$s.</string>
+  <string name="beta_special_play_beta_link">beta programos Google Play</string>
+  <string name="beta_special_other_apple">iPhone, iPad ir Apple Silicon Mac: įdiekite Apple programą TestFlight ir prisijunkite prie %s.</string>
+  <string name="beta_special_testflight_link">AndBible viešosios beta</string>
+  <string name="beta_special_other_desktop">Windows (.msi) ir Linux (.deb arba AppImage): atsisiųskite iš naujausios beta laidos %s.</string>
+  <string name="beta_special_installation_guide">Nuoseklūs nurodymai pateikti: %s.</string>
+  <string name="beta_special_installation_guide_link">diegimo vadove</string>
+  <string name="beta_special_regards">Geriausi linkėjimai, Tuomas</string>
+  <string name="beta_special_sponsor">P.S. Galite finansiškai paremti AndBible kūrimą: %s.</string>
+  <string name="beta_special_sponsor_link">remdami kūrėjo darbo valandas</string>
   <string name="open_settings">Atidaryti nustatymus</string>
   <!--History-->
   <string name="history_for">Istorija (%1$s: Langas %2$d)</string>
@@ -744,8 +1016,10 @@ Naujai žymei pridėti pastabas galite Biblijos rodinyje paspaudę ant paryškin
   <string name="help_search_title">Paieška</string>
   <!--TODO: to be removed-->
   <string name="help_search_text2">Ieškomame tekste gali būti ypatingi simboliai, pvz.: *, AND, OR, NOT</string>
+  <string name="help_search_bible">Pasirinkite, kaip atitinkami žodžiai: Visi žodžiai randa eilutes, kuriose yra kiekvienas žodis, Bet kuris žodis randa eilutes, kuriose yra bent vienas, o Frazė randa žodžius, einančius vienas po kito ta tvarka.\n\nPaieškoje taip pat galite naudoti * ir ? kaip pakaitos simbolius (pavyzdžiui, bless* atitinka blessed ir blessing), jungti sąlygas naudodami AND, OR ir NOT bei tiesiogiai ieškoti Strongo numerių (pavyzdžiui, strong:h0430).</string>
+  <string name="help_search_epub">Pasirinkite, kaip atitinkami žodžiai: Visi žodžiai randa ištraukas, kuriose yra kiekvienas žodis, Bet kuris žodis randa ištraukas, kuriose yra bent vienas, o Frazė randa žodžius, einančius vienas po kito ta tvarka.\n\nTiesioginė užklausos sintaksė perduoda jūsų tekstą paieškos varikliui nepakeistą, todėl galite rašyti savo užklausą: grace AND faith, grace OR faith, grace NOT faith, \"hope of glory\" tiksliai frazei, bless* kad atitiktų bet kurį žodį, prasidedantį bless, ir grace NEAR faith, kad rastumėte juos šalia vienas kito.</string>
   <string name="help_search_details">Išsamesnei informacijai, žiūrėkite %s.</string>
-  <string name="help_apache_lucene">Apache Lucene - Užklausų analizatoriaus sintaksė</string>
+  <string name="help_search_syntax">Paieškos sintaksė</string>
   <string name="help_fts5">FTS5 absoliučiųjų užklausų sintaksė</string>
   <string name="help_workspaces_title">Darbo sritys</string>
   <string name="help_workspaces_text">
@@ -754,11 +1028,14 @@ Naujai žymei pridėti pastabas galite Biblijos rodinyje paspaudę ant paryškin
         perbraukę nuo įrankių juostos žemyn. Be to, perbraukę ant įrankių juostos kairėn ar dešinėn,
         galite perjungti į ankstesnę / kitą darbo sritį.
     </string>
+  <string name="help_study_tools_title">Studijų įrankiai</string>
+  <string name="help_study_tools_text">Bakstelėkite Strongo numerį, kad žodyne rastumėte graikišką ar hebrajišką žodį, slypintį už eilutės. Bakstelėkite kryžminę nuorodą, kad perskaitytumėte ją nuorodų lange, neprarasdami vietos tekste.</string>
+  <string name="help_look_and_feel_title">Išvaizda</string>
+  <string name="help_look_and_feel_text">Naktinis režimas, šrifto dydis ir šeima, spalvos ir paraštės yra Teksto parinktyse parinkčių meniu (trys taškai, viršutinis dešinysis kampas). Jas galima nustatyti visoms darbo sritims, vienai darbo sričiai arba vienam langui.</string>
   <string name="help_hidden_features_title">Paslėpti trumpiniai</string>
   <string name="help_hidden_features_text">Perbraukite nuo įrankių juostos žemyn, norėdami pasiekti darbo sričių pasirinkimo meniu.
 Paspauskite ir palaikykite lango mygtuką, norėdami greitai suskleisti.
 Paspauskite ir palaikykite klausymo mygtuką, kad greitai pasiektumėte klausymo nustatymus.
-Paspauskite ir palaikykite mygtuką „Atgal“, kad pasiektumėte istorijos sąrašą.
 </string>
   <string name="help_window_pinning_title">Lango pritvirtinimas</string>
   <string name="help_window_pinning_text">
@@ -770,10 +1047,13 @@ Paspauskite ir palaikykite mygtuką „Atgal“, kad pasiektumėte istorijos są
      lengvai persijungsite prie komentarų ir kitos papildomos medžiagos.
 </string>
   <!--Welcome text-->
-  <string name="redownload_documents">Greitas atsisiuntimas iš naujo</string>
-  <string name="welcome_message">Dėkojame, kad atsisiuntėte %s. Šiuo metu nėra įdiegta jokių dokumentų ar Biblijų. Norėdami tęsti, įsidiekite
-        bent 1 dokumentą, atsisiųsdami jį iš interneto arba įkeldami iš zip failo dokumento atsarginės kopijos.
-    </string>
+  <string name="welcome_intro">Jūsų bibliotekoje dar nėra dokumentų. Pridėkite jų, kad pradėtumėte.</string>
+  <string name="welcome_redownload_row_hint">Pasirinkite iš anksčiau įdiegtų dokumentų</string>
+  <string name="welcome_download_row_hint">Naršyti internetinį katalogą</string>
+  <string name="welcome_restore_row_hint">Duomenų bazės failas su žymėmis ir pastabomis</string>
+  <string name="welcome_link_website">Svetainė</string>
+  <string name="welcome_link_github">GitHub</string>
+  <string name="welcome_link_video">Vaizdo įrašas</string>
   <!--Supported file formats for documents-->
   <!--argument is app_name_andbible (AndBible).-->
   <string name="choose_file">Turite pasirinkti failą, kurį norite įkelti į %s.</string>
@@ -787,14 +1067,10 @@ Paspauskite ir palaikykite mygtuką „Atgal“, kad pasiektumėte istorijos są
   <string name="format_ttf">TTF šriftai (*.ttf)</string>
   <string name="format_csv_prompts">DI užklausų priedai (*.csv)</string>
   <string name="format_studypads">Bloknotai iš AndBible duomenų bazių (*.abdb)</string>
-  <string name="redownload_message">
-        Buvo rastas ankstesnių knygų/dokumentų sąrašas. Spustelėkite žemiau, norėdami vėl juos lengvai atsisiųsti.
-    </string>
   <!--Uncategorized-->
   <string name="close">Užverti</string>
+  <string name="reading_toolbar_options">Daugiau parinkčių</string>
   <string name="something_with_parenthesis">%1$s (%2$s)</string>
-  <string name="first_time_help_do_not_show_again">Aš suprantu</string>
-  <string name="first_time_help_show_next_time">Rodyti ir kitą kartą</string>
   <string name="strongs_mode_title">Pasirinkite Strongo režimą</string>
   <string name="download_dialog_message">Nepavyko atsisiųsti šių knygų:</string>
   <string name="journal_description">Naudotojo redaguojami bloknotai su įterpiamu tekstu ir žymėmis</string>
@@ -813,7 +1089,6 @@ Paspauskite ir palaikykite mygtuką „Atgal“, kad pasiektumėte istorijos są
   <string name="give_passphrase_for_module">Dokumentas %s yra šifruotas ir tam, kad būtų atrakintas, reikalauja slaptafrazės</string>
   <string name="unlock_module">Nustatyti modulio slaptafrazę</string>
   <string name="unlock_info">Informacija apie šifruoto modulio atrakinimą</string>
-  <string name="try_again_passphrase">Slaptafrazė nesuveikė, bandyti dar kartą?</string>
   <string name="show_unlock_info">Modulis ir informacija apie atrakinimą</string>
   <string name="prefs_experimental_features_title">Eksperimentinės ypatybės</string>
   <string name="prefs_experimental_features_summary">Pažymėkite, kurias eksperimentines ypatybes norite įjungti. Šios ypatybės yra vis dar plėtojamos ir gali būti pakeistos ar pašalintos</string>
@@ -846,9 +1121,6 @@ Paspauskite ir palaikykite mygtuką „Atgal“, kad pasiektumėte istorijos są
   <string name="active_window_indicator_summary">Paryškinti lango kampus, kad būtų lengviau atpažinti aktyvų langą</string>
   <string name="app_licence_title">Atvirojo kodo licencija</string>
   <string name="how_to_contribute">Kaip talkinti?</string>
-  <string name="confirm_delete_bookmarks">Ar norite pašalinti %d žymes(-ių) ir jų pastabas?</string>
-  <string name="confirm_delete_orphaned_bookmarks">Pasirinkta etiketė priskirta %d žymėms, kurios neturi kitų etikečių. Ar norite ištrinti šias žymes kartu su etiketėmis?</string>
-  <string name="delete_label_and_bookmarks">Ištrinti etiketę ir žymes</string>
   <string name="delete_label_only">Ištrinti tik etiketę</string>
   <string name="module_size_megabytes">%.1f MB</string>
   <string name="tell_friend_title">Rekomenduoti draugui</string>
@@ -879,8 +1151,6 @@ Paspauskite ir palaikykite mygtuką „Atgal“, kad pasiektumėte istorijos są
   <string name="old_webview">„Android WebView“ paketas yra per senas (%1$s). Turite atnaujinti „Android WebView“ paketą bent iki versijos %2$s, kad galėtumėte naudoti %3$s. Daugumoje įrenginių, tai galima atlikti per %4$s.</string>
   <string name="play">„Google Play“</string>
   <string name="proceed_anyway">Vis tiek tęsti</string>
-  <string name="proceed">Tęsti</string>
-  <string name="rate_title">Programėlės įvertinimas ir apžvalga</string>
   <string name="rate_message5">
         Teigiamos ir išsamios apžvalgos labai padeda AndBible atvirojo kodo projektui. Dėkojame!
     </string>
@@ -927,13 +1197,11 @@ Paspauskite ir palaikykite mygtuką „Atgal“, kad pasiektumėte istorijos są
   <string name="display_mode_underline">Pabraukimas</string>
   <string name="display_mode_marker">Tik žymeklis</string>
   <string name="display_mode_hidden">Paslėpta</string>
+  <string name="display_mode_inherit">Kaip pasirinkimas</string>
   <string name="workspace_override_indicator">Ši etiketė turi darbo sričiai būdingą rodymo režimą</string>
-  <string name="primary_label">Pirminė etiketė</string>
+  <string name="primary_label">Pagrindinė etiketė</string>
   <string name="favourite_label">Mėgstama etiketė</string>
   <string name="edit_label">Taisyti etiketę</string>
-  <string name="delete_label_confirmation">Ar norite pašalinti žymės etiketę „%s“? Tuo pačiu bus pašalintos ir visos susietos bloknoto pastabos.</string>
-  <string name="bookmark_underline_style_arbitrary">Žymėjimo žymių pabraukimo stilius</string>
-  <string name="bookmark_underline_style_whole_verse">Visos eilutės žymių pabraukimo stilius</string>
   <string name="active_labels">Pasirinktos etiketės</string>
   <string name="recent_labels">Paskiausios etiketės</string>
   <string name="other_labels">Kitos etiketės</string>
@@ -942,7 +1210,7 @@ Paspauskite ir palaikykite mygtuką „Atgal“, kad pasiektumėte istorijos są
   <string name="book_menu_show_long_book_name">Rodyti ilguosius knygų pavadinimus</string>
   <string name="book_menu_show_progress_bars">Rodyti eigos juostas</string>
   <string name="reset_workspace_labels">Ar norite atstatyti šios darbo srities automatinio priskyrimo ir mėgstamų nustatymus?</string>
-  <string name="reset_hide_labels">Ar norite atstatyti tam tikrų etikečių nustatymų slėpimo nustatymą?</string>
+  <string name="clear_auto_assign_labels">Išvalyti automatiškai priskiriamas etiketes</string>
   <string name="reorder">Pertvarkyti</string>
   <string name="system_items">Sistemos veiksmai</string>
   <string name="system_items1">Daugiau</string>
@@ -952,8 +1220,10 @@ Paspauskite ir palaikykite mygtuką „Atgal“, kad pasiektumėte istorijos są
   <string name="prefs_double_tap_to_fullscreen_title">Bakstelėjus du kartus, perjungti į visą ekraną</string>
   <string name="prefs_double_tap_to_fullscreen_summary">Bakstelėjus du kartus ant lango, įjungti viso ekrano režimą</string>
   <string name="toggle_fullscreen">Visas ekranas</string>
+  <string name="desktop_fullscreen_hint">Paspauskite Esc arba F11, kad išeitumėte iš viso ekrano režimo</string>
+  <string name="ios_fullscreen_hint">Dukart bakstelėkite arba bakstelėkite mygtuką, kad išeitumėte iš viso ekrano režimo.</string>
+  <string name="desktop_exit_fullscreen">Išeiti iš viso ekrano režimo</string>
   <string name="exit_fullscreen">Bakstelėkite du kartus, kad išeitumėte iš viso ekrano</string>
-  <string name="reset_app_prefs">Ar norite atstatyti visas šiame ekrane rodomas visuotines programėlės nuostatas į jų numatytąsias reikšmes?</string>
   <string name="label_red">Raudona</string>
   <string name="label_green">Žalia</string>
   <string name="label_blue">Mėlyna</string>
@@ -964,7 +1234,6 @@ Paspauskite ir palaikykite mygtuką „Atgal“, kad pasiektumėte istorijos są
   <string name="reset_databases_title">Atstatyti duomenų bazes</string>
   <string name="reset_databases_description">Atstatyti atskiras duomenų bazes į pradinę tuščią būseną. Šio veiksmo negalima atšaukti.</string>
   <string name="last_crash_info_title">Paskutinės avarijos informacija</string>
-  <string name="reset_database_confirm">Tai visam laikui ištrins visus duomenis iš \"%1$s\" ir atstatys į pradinę būseną. Šio veiksmo negalima atšaukti.\n\nAr tikrai?</string>
   <string name="reset_database_success">Duomenų bazė sėkmingai atstatyta</string>
   <string name="reset_something">Atstatyta: %1$s</string>
   <string name="export">Eksportuoti</string>
@@ -1013,19 +1282,42 @@ Paspauskite ir palaikykite mygtuką „Atgal“, kad pasiektumėte istorijos są
   <string name="instructions_for_translators">instrukciją vertėjams</string>
   <string name="questions_title">Turite klausimų?</string>
   <string name="bookmark_style">Žymės stilius</string>
+  <string name="bookmark_style_preview_sample">Nes Dievas taip pamilo pasaulį</string>
+  <string name="bookmark_style_selection">Teksto žymėjimo žymės</string>
+  <string name="bookmark_style_whole_verse">Visos eilutės žymės</string>
+  <!--Switch in the label editor: reveals a separate style picker for whole-verse bookmarks.-->
+  <string name="bookmark_style_whole_verse_custom">Visos eilutės žymėms naudoti kitą stilių</string>
+  <!--Round 15a: the label-list style tags name the AXIS; the decoration itself shows the style.-->
+  <string name="bookmark_style_tag_selection">Žymėjimas</string>
+  <string name="bookmark_style_tag_whole_verse">Visa eilutė</string>
+  <string name="bookmark_style_tag_workspace">Darbo sritis</string>
+  <string name="show_style_examples">Rodyti stilių pavyzdžius</string>
+  <string name="labels_search_section">Paieška</string>
+  <string name="labels_filter_section">Rodyti</string>
+  <string name="labels_filter_auto_assign">Tik automatiškai priskiriamos etiketės</string>
+  <string name="labels_filter_favourite">Tik mėgstamos etiketės</string>
+  <!--Round 15a: the labels help legend. No %s placeholders — the icon is its own column.-->
+  <string name="manage_labels_help_checkbox">Pažymėkite etiketę, kad ją priskirtumėte šiai žymei.</string>
+  <string name="manage_labels_help_primary">Pagrindinė etiketė. Jos spalva ir stilius rodomi žymėje.</string>
+  <string name="manage_labels_help_autoassign">Automatiškai priskirti šią etiketę kiekvienai naujai žymei. Tuščia žaibo piktograma reiškia, kad išjungta.</string>
+  <string name="manage_labels_help_favourite">Laikyti etiketę mėgstamose, kad ją greitai pasiektumėte.</string>
+  <string name="manage_labels_help_styles">Po pavadinimu nedidelis pavyzdys rodo etiketės išvaizdą: Žymėjimas – teksto žymėjimo žymei, Visa eilutė – visos eilutės žymei, o Darbo srities žyma – stiliui, kurį ši darbo sritis perrašo. Pilkas pavyzdys be dekoracijų reiškia, kad etiketės žymės nebraižomos. Pavyzdžius galite paslėpti meniu ⋮.</string>
+  <string name="manage_labels_help_reorder">Pakeiskite sąrašo tvarką meniu ⋮.</string>
+  <string name="manage_labels_help_narrow_toggles">Siaurame ekrane sąraše nerodomos pagrindinės, automatiškai priskiriamos ir mėgstamos piktogramos, kad etikečių pavadinimams liktų vietos. Palieskite etiketę, kad nustatytumėte jas jos redaktoriuje.</string>
   <string name="added_to_bookmark">Priskirta šiai žymei</string>
   <string name="strongs_links">Nuorodos</string>
   <string name="strongs_text_and_links">Tekstas ir nuorodos</string>
   <string name="strongs_hidden_links">Paslėptos nuorodos</string>
   <string name="verse_tip">Norėdami žymėti kelias eilutes ar eilutės dalį, paspauskite ir palaikykite ant Biblijos teksto</string>
-  <string name="permission_required">Reikalingas leidimas</string>
   <string name="labels_search_hint">Ieškoti</string>
+  <string name="label_assign_edit_labels">Redaguoti etiketes</string>
+  <string name="label_assign_filter_favourites">Mėgstamiausios</string>
+  <string name="label_assign_filter_auto_assign">Automatinis priskyrimas</string>
   <string name="search_mode_name_start">Pavadinimas (nuo pradžios)</string>
   <string name="search_mode_name_contains">Pavadinimas (yra)</string>
   <string name="search_mode_content">Turinys</string>
   <string name="search_results_matches">%d atitikmenų</string>
   <string name="search_results_match">1 atitikmuo</string>
-  <string name="progress_status_permission">Reikia jūsų leidimo, kad galima būtų rodyti pranešimus (atsiuntimo būseną, apdorojimą, kalbėjimo būseną).</string>
   <!--Discrete mode settings-->
   <string name="app_name_calculator">Paprastas skaičiuotuvas</string>
   <string name="prefs_persecution_cat">Nustatymai persekiojamiems</string>
@@ -1067,6 +1359,7 @@ Paspauskite ir palaikykite mygtuką „Atgal“, kad pasiektumėte istorijos są
   <string name="sync_group_n">Grupė %d</string>
   <string name="disable_sync">Išjungti sinchronizavimą</string>
   <string name="open_in_window">Atverti rezultatus lange</string>
+  <string name="open_result_in_links_window">Atidaryti rezultatą nuorodų lange</string>
   <!--Custom repositories-->
   <!--Custom document repositories that can store any AndBible-compatible documents. User can easily install documents from such repositories by adding repository url here.-->
   <string name="custom_repositories">Tinkintos saugyklos</string>
@@ -1074,10 +1367,8 @@ Paspauskite ir palaikykite mygtuką „Atgal“, kad pasiektumėte istorijos są
   <string name="custom_repositories_create_button_label">Pridėti tinkintą saugyklą</string>
   <string name="custom_repositories_info_button_label">Informacija</string>
   <string name="repository_specification">Saugyklos URL adresas</string>
-  <string name="delete_custom_repository">Ar norite šalinti tinkintą saugyklą „%s“?</string>
   <string name="custom_repositories_help1">Norėdami pridėti naują tinkinta saugyklą, įrašykite arba nukopijuokite ir įdėkite čia tinkintos saugyklos URL adresą.</string>
   <string name="custom_repositories_help2">Daugiau informacijos apie tinkintas saugyklas galite rasti %s.</string>
-  <string name="wiki_page">Vikio puslapis</string>
   <string name="custom_repositories_help0">Įdiegdami tinkintas saugyklas, galite diegti dokumentus iš išorinių tinkintų saugyklų.</string>
   <string name="duplicate_custom_repository">Saugykla, pavadinimu „%s“, jau yra. Negalima pridėti dar vienos.</string>
   <string name="packages_dir">Paketų katalogas (Zip failai)</string>
@@ -1098,10 +1389,7 @@ Paspauskite ir palaikykite mygtuką „Atgal“, kad pasiektumėte istorijos są
   <string name="db_repositories">Saugyklos ir susiję nustatymai</string>
   <string name="db_bookmarks">Žymės, mano pastabos, etiketės ir bloknotai</string>
   <string name="synchronizing">Sinchronizuojama…</string>
-  <string name="overrideBackup">
-        Debesijoje yra rasta duomenų bazė su kuria šis įrenginys nėra sinchronizuotas.
-        Duomenų bazėje yra %s. Ką norėtumėte daryti?
-    </string>
+  <string name="notification_finished">Baigta</string>
   <string name="reading_plans_content">Skaitymo planai ir jų būsena</string>
   <string name="bookmarks_contents">Žymės, etiketės ir bloknotai</string>
   <string name="workspaces_contents">Darbo sritys ir langai</string>
@@ -1121,22 +1409,49 @@ Paspauskite ir palaikykite mygtuką „Atgal“, kad pasiektumėte istorijos są
   <string name="reading_progress_calendar">Skaitymo veikla</string>
   <string name="reading_progress_cycle">Ciklas %d</string>
   <string name="reading_progress_new_cycle">Naujas ciklas</string>
-  <string name="reading_progress_new_cycle_confirm">Pradėti naują skaitymo ciklą? Bus pradedamas naujas progreso sekimas nuo nulio, išsaugant ankstesnio ciklo duomenis.</string>
   <string name="reading_progress_previous_cycle">Ankstesnis ciklas</string>
   <string name="reading_progress_next_cycle">Kitas ciklas</string>
-  <string name="cloud_fetch_and_restore_initial">Kopijuoti iš debesijos į šį įrenginį</string>
-  <string name="cloud_create_new">Kopijuoti iš šio įrenginio į debesiją</string>
-  <string name="cloud_disable_sync">Atsisakyti ir išjungti sinchronizavimą</string>
   <string name="cloud_sync_title">Įrenginio sinchronizavimas</string>
   <string name="reset_sync">Atsijungti</string>
   <string name="prefs_reset_sync_summary">Išjungti sinchronizavimą ir atstatyti susijusius nustatymus.</string>
-  <string name="sync_confirmation">Ar tikrai norite atsijungti ir atstatyti sinchronizavimą?</string>
   <string name="cloud_info">Informacija apie debesiją</string>
   <string name="cloud_info_summary">Duomenų debesijos saugykloje: %s Mb</string>
   <string name="sync_adapter">Sinchronizavimo vidinė sąsaja</string>
   <string name="sync_adapter_summary">Dabartinis: %s</string>
+  <string name="sync_adapter_unavailable">Sinchronizavimas išjungtas, nes išsaugota sistema šiame įrenginyje nepasiekiama. Pasirinkite palaikomą sistemą, kad nustatytumėte sinchronizavimą.</string>
   <string name="adapters_google_drive">„Google“ diskas</string>
+  <string name="google_drive_signin_incomplete">Prisijungimas nebuvo baigtas. Galite uždaryti šį skirtuką ir grįžti į „AndBible“.</string>
+  <string name="google_drive_signin_done">Prisijungta. Galite uždaryti šį skirtuką ir grįžti į „AndBible“.</string>
+  <string name="google_drive_signin_required">Jūsų prisijungimas prie „Google Drive“ nebegalioja arba buvo atšauktas. Prisijunkite iš naujo, kad galėtumėte tęsti sinchronizavimą.</string>
+  <string name="google_drive_no_account">Šios „Google“ paskyros nepavyko naudoti „Google Drive“ sinchronizavimui. Įsitikinkite, kad šiame įrenginyje (įrenginio nustatymuose) pridėta „Google“ paskyra, tada sinchronizavimo nustatymuose prisijunkite iš naujo ir pasirinkite tą paskyrą.</string>
+  <string name="google_drive_signin_interrupted">Prisijungimas prie „Google“ buvo nutrauktas. Bandykite dar kartą.</string>
   <string name="adapters_next_cloud">Nextcloud</string>
+  <string name="adapters_webdav">WebDAV</string>
+  <string name="sync_server_url_hint">Jūsų serverio adresas, pvz., https://cloud.example.com (https:// pridedama, jei jo neįvesite)</string>
+  <string name="webdav_server_url_hint">WebDAV aplanko adresas, pvz., https://nas.local/dav/ arba https://cloud.example.com/remote.php/dav/files/USERNAME/</string>
+  <string name="sync_server_url_missing">Trūksta serverio adreso. Įveskite savo sinchronizavimo serverio adresą.</string>
+  <string name="webdav_https_required">Sinchronizavimui reikalingas saugus https:// adresas.</string>
+  <string name="sync_waiting_for_pass">Laukiama, kol baigsis dabartinė sinchronizacija…</string>
+  <string name="sync_pending_on">Bus įjungta</string>
+  <string name="sync_pending_off">Bus išjungta</string>
+  <plurals name="sync_pending_changes">
+    <item quantity="one">%1$d pakeitimas</item>
+    <item quantity="few">%1$d pakeitimai</item>
+    <item quantity="many">%1$d pakeitimo</item>
+    <item quantity="other">%1$d pakeitimų</item>
+  </plurals>
+  <string name="sync_pending_leave_title">Taikyti sinchronizacijos pakeitimus?</string>
+  <string name="sync_checking_cloud_title">Tikrinamas debesis…</string>
+  <string name="sync_checking_cloud_text">Ieškoma duomenų, kuriuos kiti įrenginiai jau sinchronizavo.</string>
+  <string name="webdav_certificate_title">Serverio sertifikatas</string>
+  <string name="adapters_icloud_drive">iCloud Drive</string>
+  <string name="webdav_untrusted_certificate_title">Nepatikimas serverio sertifikatas</string>
+  <string name="webdav_untrusted_certificate_message">„Android“ nepasitiki %1$s sertifikatu. Juo pasitikėkite tik jei jį atpažįstate, pavyzdžiui, nes patys sukūrėte šį serverį.\n\nSubjektas: %2$s\nIšdavėjas: %3$s\nGalioja: %4$s – %5$s\nSHA-256: %6$s</string>
+  <string name="webdav_trust_certificate">Pasitikėti šiuo sertifikatu</string>
+  <string name="webdav_wrong_credentials">Neteisingas naudotojo vardas arba slaptažodis.</string>
+  <string name="webdav_not_a_folder">Šis adresas nėra WebDAV aplankas.</string>
+  <string name="webdav_certificate_changed">Serverio sertifikatas pasikeitė. Sinchronizavimas pristabdytas, kol patvirtinsite naująjį sertifikatą; AndBible apie tai paklaus kitą kartą, kai bus atidaryta arba sinchronizuos priekiniame plane.</string>
+  <string name="webdav_storage_full">Serverio saugykla pilna.</string>
   <string name="auth_server_uri">Serverio URL</string>
   <string name="auth_username">Naudotojo vardas</string>
   <string name="auth_password">Slaptažodis</string>
@@ -1145,13 +1460,6 @@ Paspauskite ir palaikykite mygtuką „Atgal“, kad pasiektumėte istorijos są
   <string name="synchronization_categories">Sinchronizavimo kategorijos</string>
   <string name="sync_general_settings">Informacija ir bendri nustatymai</string>
   <string name="sync_introduction">Įžanga</string>
-  <string name="are_you_sure">Ar tikrai?</string>
-  <string name="are_you_sure_reset_local">Tai atstatys jūsų vietinę %s duomenų bazę ir pakeis joje esantį turinį tuo, kuris šiuo metu yra saugomas debesijos paslaugoje.</string>
-  <string name="are_you_sure_reset_cloud">Tai atstatys jūsų %s debesijos duomenų bazę ir pakeis joje esantį turinį tuo, kuris yra šiame įrenginyje.</string>
-  <string name="sync_cant_fetch">Debesijoje saugomo duomenų bazės ar pataisos failo versija yra didesnė, nei palaiko ši programėlė.</string>
-  <string name="sync_disabling">Kol kas išjungiamas %s sinchronizavimas.</string>
-  <string name="sync_update_app">Norėdami tęsti sinchronizavimą, atnaujinkite programėlę.</string>
-  <string name="sign_in_failed">Nepavyko prisijungti prie sinchronizavimo vidinės sąsajos paslaugų.</string>
   <!--... after restoring from backup file-->
   <string name="disabling_sync">Išjungiamas debesijos sinchronizavimas. Atkūrus, privalėsite rankiniu būdu įjungti iš naujo.</string>
   <string name="report">Siųsti pranešimą</string>
@@ -1161,19 +1469,19 @@ Paspauskite ir palaikykite mygtuką „Atgal“, kad pasiektumėte istorijos są
   <!--MyBible/MySword module support-->
   <string name="sqlite_cant_read">Nepavyksta perskaityti failo</string>
   <string name="sqlite_invalid_file">Neteisingas modulio failas ar failo pavadinimas: %s</string>
+  <string name="module_open_failed">Nepavyksta atidaryti modulio: %s</string>
   <string name="sqlite_cant_write">Nepavyksta (per)rašyti failo</string>
   <string name="install_failed_reason">Nepavyko įdiegti modulio dėl šios priežasties: %s.</string>
   <string name="no_file_manager">Nerasta programėlė failui pasirinkti. Įdiekite failų tvarkyklę ir bandykite dar kartą.</string>
   <!--Other / uncategorized-->
-  <string name="app_opened_elsewhere">Programėlė atverta kitur</string>
-  <string name="open_here">Atverti čia</string>
-  <string name="external_link">Išorinė nuoroda</string>
-  <string name="external_link_question">Tai naršyklės programėlėje atvers išorinę nuorodą %s. Ar norite tęsti?</string>
+  <string name="external_link_dont_ask_again">Daugiau neklausti dėl %s</string>
   <string name="nameless">Nėra pavadinimo</string>
   <string name="prefs_in_window_bible_bookmark_modal_buttons_title">Vieno bakstelėjimo veiksmai (Biblijos)</string>
   <string name="prefs_in_window_gen_bookmark_modal_buttons_title">Vieno bakstelėjimo veiksmai (Kita)</string>
   <string name="prefs_in_window_bookmark_modal_buttons_description">Bakstelėjus ant teksto, yra rodomas vieno bakstelėjimo langas. Kurie veiksmo mygtukai turėtų būti rodomi?</string>
   <string name="processing_epub">Apdorojama EPUB: %s</string>
+  <string name="epub_no_readable_chapters">„%s“ nerasta skaitomų skyrių</string>
+  <string name="epub_no_readable_chapters_help">Pabandykite importuoti kitą šio EPUB egzempliorių arba patikrinkite, ar jame yra skaitomų skyrių.</string>
   <string name="buy_development">Apmokėkite plėtojimo valandas</string>
   <string name="buy_development2">Palaikykite projektą</string>
   <string name="dont_show">
@@ -1182,6 +1490,7 @@ Paspauskite ir palaikykite mygtuką „Atgal“, kad pasiektumėte istorijos są
   <string name="pref_font_size_multiplier_title">Šrifto dydžio daugiklis</string>
   <string name="pref_font_size_multiplier_summary_1">Dauginti teksto šrifto dydžius iš šio skaičiaus.</string>
   <string name="pref_font_size_multiplier_summary_2">Naudinga, jei turite sinchronizuojamą įrenginį, kuriame naudojamas didesnis šriftas.</string>
+  <string name="pref_font_size_multiplier_percent_format">%d %%</string>
   <string name="current_value">Dabartinė reikšmė: %s</string>
   <string name="prefs_bible_view_swipe_mode_title">Perbraukimo kairėn / dešinėn gesto veiksmas</string>
   <string name="prefs_bible_view_swipe_mode_summary">Perbraukimo kairėn / dešinėn gestas gali būti naudojamas perėjimui į kitą puslapį / skyrių.</string>
@@ -1217,8 +1526,6 @@ Paspauskite ir palaikykite mygtuką „Atgal“, kad pasiektumėte istorijos są
   <string name="memorize_include_reference_summary">Pridėti eilutės nuorodą (pvz. Jn 3:16) kaip paskutinį elementą įsiminimui</string>
   <string name="reading_progress_settings">Progresas ir įsiminimas</string>
   <string name="reading_progress_settings_summary">Automatinio sekimo, įsiminimo ir rašymo praktikos nustatymai</string>
-  <string name="memorize_confirm_unmark">Pašalinti įsiminto statusą eilutei %s?</string>
-  <string name="memorize_confirm_remove_target">Pašalinti įsiminimo tikslą %s?</string>
   <string name="memorize_tab_reading">Skaitymas</string>
   <string name="memorize_tab_memorization">Įsiminimas</string>
   <string name="memorize_verses_memorized">Įsiminta</string>
@@ -1244,7 +1551,6 @@ Paspauskite ir palaikykite mygtuką „Atgal“, kad pasiektumėte istorijos są
   <string name="llm_reset_usage_title">Atstatyti naudojimo duomenis</string>
   <string name="llm_reset_usage_summary">Išvalyti sukauptų žetonų ir kainos stebėjimą</string>
   <string name="llm_reset_usage_confirm_title">Atstatyti naudojimo duomenis?</string>
-  <string name="llm_reset_usage_confirm_message">Tai išvalys visus sukauptus naudojimo duomenis.</string>
   <string name="llm_custom_input_price_title">Įvesties kaina ($/Mžetonas)</string>
   <string name="llm_custom_output_price_title">Išvesties kaina ($/Mžetonas)</string>
   <string name="llm_cost_total">Iš viso: %1$s</string>
@@ -1258,10 +1564,9 @@ Paspauskite ir palaikykite mygtuką „Atgal“, kad pasiektumėte istorijos są
   <string name="llm_parse_error_no_choices">Nėra pasirinkimų OpenAI atsakyme</string>
   <string name="llm_parse_error_openai">Nepavyko analizuoti OpenAI atsakymo: %1$s</string>
   <string name="llm_parse_error_anthropic">Nepavyko analizuoti Anthropic atsakymo: %1$s</string>
+  <string name="llm_error_empty_response">Modelis grąžino tuščią atsakymą.</string>
   <string name="llm_error_unknown">Nežinoma klaida</string>
   <string name="llm_error_max_iterations">Pasiektas maksimalus iteracijų skaičius (%1$d) nebaigus</string>
-  <string name="llm_continue_iterations_title">Tęsti?</string>
-  <string name="llm_continue_iterations_message">DI agentas pasiekė %1$d iteracijų limitą nebaigęs. Tęsti dar %2$d iteracijų?</string>
   <string name="agent_max_iterations_title">Maks. agento iteracijos</string>
   <string name="agent_max_iterations_summary">Maksimalus iteracijų skaičius prieš paklausiant tęsti (0 = neribota)</string>
   <string name="ask_model_before_run_title">Klausti modelio prieš vykdymą</string>
@@ -1302,13 +1607,14 @@ Paspauskite ir palaikykite mygtuką „Atgal“, kad pasiektumėte istorijos są
   <string name="prompt_max_iterations_unlimited">Neribota</string>
   <string name="prompt_max_iterations_global_default">Globalus numatytasis (%d)</string>
   <string name="prompt_max_iterations_summary_with_value">Perrašyti globalų maks. iteracijų skaičių šiai užklausai. 0 = neribota.\nDabartinis: %s</string>
+  <string name="prompt_max_iterations_use_global">Naudoti visuotinį nustatymą (%s)</string>
   <!--Prompt Manager-->
   <string name="manage_prompts">Valdyti DI užklausas</string>
   <string name="manage_prompts_summary">Kurti ir redaguoti DI užklausas</string>
   <string name="ai_settings">DI nustatymai</string>
   <string name="ai_connection_settings">Ryšio nustatymai</string>
   <string name="ai_setup_title">Konfigūruoti DI</string>
-  <string name="ai_setup_description">AndBible gali naudoti DI Biblijos teksto vertimui, eilučių aiškinimui, santraukų kūrimui ir kt. Norėdami pradėti, sukonfigūruokite ryšį su OpenAI suderinamu API tiekėju.</string>
+  <string name="ai_setup_description">AndBible gali naudoti DI Biblijos tekstui versti, eilutėms aiškinti, santraukoms kurti ir kitkam. Norėdami pradėti, sukonfigūruokite ryšį su DI tiekėju, pavyzdžiui, OpenAI, Anthropic arba Google Gemini.</string>
   <string name="ai_configure_button">Konfigūruoti ryšį</string>
   <string name="ai_settings_shortcut_summary">DI ryšio ir užklausų nustatymai</string>
   <string name="ai_provider_tier_recommended">Rekomenduojama</string>
@@ -1320,7 +1626,6 @@ Paspauskite ir palaikykite mygtuką „Atgal“, kad pasiektumėte istorijos są
   <string name="ai_models_summary_none">Modeliai nesukonfigūruoti</string>
   <string name="ai_add_provider">Pridėti tiekėją</string>
   <string name="ai_provider_edit">Redaguoti</string>
-  <string name="ai_provider_delete_confirm">Ištrinti tiekėją „%1$s\"? Užklausos, naudojančios šį tiekėją, grįš prie numatytojo.</string>
   <string name="ai_provider_api_key_not_set">API raktas nenustatytas</string>
   <string name="ai_provider_select_type">Pasirinkti tiekėjo tipą</string>
   <string name="ai_provider_name">Tiekėjo pavadinimas</string>
@@ -1340,7 +1645,6 @@ Paspauskite ir palaikykite mygtuką „Atgal“, kad pasiektumėte istorijos są
   <string name="edit_model_title">Taisyti modelį</string>
   <string name="model_saved">Modelis išsaugotas</string>
   <string name="model_deleted">Modelis ištrintas</string>
-  <string name="model_delete_confirm">Ištrinti modelį \"%1$s\"?</string>
   <string name="model_set_default">Nustatyti kaip numatytąjį modelį</string>
   <string name="model_select_provider">Tiekėjas</string>
   <string name="model_supported_badge">✓ Palaikoma</string>
@@ -1380,7 +1684,6 @@ Paspauskite ir palaikykite mygtuką „Atgal“, kad pasiektumėte istorijos są
   <string name="ai_disclaimer_point8">Jūsų duomenys siunčiami į jūsų pasirinkto DI tiekėjo serverius. Naudodami API raktą, sutinkate su to tiekėjo sąlygomis ir privatumo politika. Vietoje talpinami modeliai yra įmanomi, tačiau reikalauja daugiau techninių žinių ir gali duoti ne tokius gerus rezultatus kaip komerciniai modeliai.</string>
   <string name="ai_disclaimer_point9">DI tiekėjai ima mokestį už API naudojimą. AndBible rodomos sąnaudų apytikslės — visada tikrinkite savo tiekėjo sąskaitą dėl faktinių mokesčių.</string>
   <string name="ai_disclaimer_accept_title">Priimti DI atsakomybės atsisakymą</string>
-  <string name="ai_disclaimer_accept_button">Sutinku ir priimu visą atsakomybę</string>
   <string name="prompt_permission_mode">Leidimų režimas</string>
   <string name="prompt_permission_mode_description">Kontroliuoja, kada reikalingas naudotojo patvirtinimas prieš DI atliekant rašymo operacijas. Toliau pateikti atskirų įrankių nustatymai gali tai nepaisyti konkretiems įrankiams.</string>
   <string name="agent_permission_mode_summary">Kontroliuoja, kada reikalingas naudotojo patvirtinimas prieš DI rašymo operacijas</string>
@@ -1435,6 +1738,7 @@ Paspauskite ir palaikykite mygtuką „Atgal“, kad pasiektumėte istorijos są
   <string name="built_in_prompt_notice">Tai yra įtaisytasis raginimas ir negali būti taisomas. Naudokite „Kopijuoti ir tinkinti\" norėdami sukurti taisomą kopiją.</string>
   <string name="copy_to_customize">Kopijuoti ir tinkinti</string>
   <string name="prompt_copied">Raginimas nukopijuotas</string>
+  <string name="prompt_copy_failed">Nepavyko nukopijuoti raginimo. Gali būti, kad jis ištrintas.</string>
   <string name="delete_prompt_confirmation">Ištrinti raginimą \"%s\"?</string>
   <string name="prompt_name_required">Raginimo pavadinimas yra privalomas</string>
   <string name="prompt_template_required">Raginimo šablonas yra privalomas</string>
@@ -1495,7 +1799,6 @@ Paspauskite ir palaikykite mygtuką „Atgal“, kad pasiektumėte istorijos są
   <string name="default_prompt_custom_desc">Vykdyti pasirinktinę užduotį su pasirinkta ištrauka</string>
   <string name="default_prompt_custom_template">Vykdykite vartotojo užduoties specifikaciją pasirinktai Biblijos ištraukai.</string>
   <string name="copy">Kopijuoti</string>
-  <string name="delete_prompt_confirm_message">Ar tikrai norite ištrinti šį raginimą?</string>
   <string name="ai_hide_prompt">Slėpti</string>
   <string name="ai_restore_hidden_prompts">Atkurti paslėptus raginimus</string>
   <string name="ai_prompt_hidden">Raginimas paslėptas</string>
@@ -1580,8 +1883,6 @@ Paspauskite ir palaikykite mygtuką „Atgal“, kad pasiektumėte istorijos są
   <string name="permission_allow_all_session">Leisti visus įrankius šiai sesijai</string>
   <string name="permission_allow_always">Visada leisti „%1$s\"</string>
   <string name="permission_deny">Atmesti</string>
-  <string name="permission_always_allow_confirm_title">Visada leisti?</string>
-  <string name="permission_always_allow_confirm">Ar tikrai norite visam laikui leisti „%1$s\"?</string>
   <string name="permission_always_allow_confirm_reset_hint">Tai galite nustatyti iš naujo DI nustatymuose.</string>
   <!--Agent Tool Permission Settings-->
   <string name="manage_tool_permissions_title">Įrankių leidimai</string>
@@ -1642,6 +1943,8 @@ Paspauskite ir palaikykite mygtuką „Atgal“, kad pasiektumėte istorijos są
   <string name="tool_option_default_disabled">Numatyta (išjungta)</string>
   <string name="tool_option_default_allowed">Numatyta (leidžiama)</string>
   <string name="tool_option_default_denied">Numatyta (draudžiama)</string>
+  <string name="tool_description_info">Rodyti įrankio aprašą</string>
+  <string name="tool_permission_mixed">Mišrus</string>
   <!--Per-Prompt Model Override-->
   <string name="prompt_model_override">Modelis</string>
   <string name="prompt_model_default">Numatytasis</string>
@@ -1661,6 +1964,12 @@ Paspauskite ir palaikykite mygtuką „Atgal“, kad pasiektumėte istorijos są
   <string name="agent_log_response_received">Gautas atsakymas</string>
   <string name="agent_log_saved">Išsaugota: %s</string>
   <string name="agent_log_done">Atlikta: %s</string>
+  <string name="agent_activity_title">DI agentas</string>
+  <string name="agent_activity_title_in">DI agentas: %s</string>
+  <string name="agent_activity_waiting">Laukiama jūsų leidimo</string>
+  <string name="agent_activity_waiting_for">Laukiama jūsų leidimo: %s</string>
+  <string name="agent_activity_failed">DI agentas nepavyko</string>
+  <string name="agent_activity_attention_needed">DI agentui reikia jūsų dėmesio</string>
   <string name="agent_log_cancelled">Atšaukta</string>
   <string name="agent_already_running">DI agentas jau veikia. Palaukite arba pirmiausia jį sustabdykite.</string>
   <!--AI Agent Notifications-->
@@ -1678,18 +1987,23 @@ Paspauskite ir palaikykite mygtuką „Atgal“, kad pasiektumėte istorijos są
   <string name="my_document_new_name">Dokumentas %d</string>
   <string name="my_document_create_title">Kurti naują dokumentą</string>
   <string name="my_document_rename_title">Pervadinti dokumentą</string>
-  <string name="my_document_delete_confirmation">Ištrinti dokumentą \"%s\"?</string>
-  <string name="my_document_cannot_delete_ai_documents">DI dokumentų negalima ištrinti, kol juose yra puslapių. Pirmiausia ištrinkite puslapius.</string>
+  <string name="show_secret">Rodyti</string>
+  <string name="hide_secret">Slėpti</string>
+  <string name="ai_documents_name">DI dokumentai</string>
+  <string name="ai_documents_description">Automatiškai DI sukurti dokumentai</string>
   <string name="my_document_save_changes">Išsaugoti pakeitimus?</string>
   <string name="my_document_no_description">Nėra aprašymo</string>
   <string name="my_document_edit_description">Redaguoti aprašymą</string>
   <string name="my_document_pages_title">%s – puslapiai</string>
-  <string name="my_document_pages_empty">Šiame dokumente nėra puslapių.</string>
   <string name="my_document_page_rename_title">Pervadinti puslapį</string>
-  <string name="my_document_page_delete_confirmation">Ištrinti puslapį \"%s\"?</string>
+  <string name="my_document_pages_delete_confirmation">Ištrinti šiuos puslapius?</string>
+  <string name="my_documents_switch_document">Perjungti dokumentą</string>
   <string name="my_document_new_page_name">Puslapis %1$d</string>
   <string name="my_document_create_page_title">Naujas puslapis</string>
   <string name="my_document_content_type_label">Turinio tipas</string>
+  <string name="my_document_content_type_markdown">Markdown</string>
+  <string name="my_document_content_type_html">HTML</string>
+  <string name="my_document_pages_empty">Šiame dokumente nėra puslapių.</string>
   <string name="my_document_import_page">Importuoti Markdown / HTML</string>
   <string name="my_document_export_page">Eksportuoti puslapį</string>
   <string name="my_document_imported_page_name">Importuota</string>
@@ -1749,7 +2063,6 @@ Paspauskite ir palaikykite mygtuką „Atgal“, kad pasiektumėte istorijos są
   <string name="cloud_doc_show_removed">Rodyti pašalintus dokumentus</string>
   <string name="cloud_doc_status_removed">Pašalinta iš debesies</string>
   <string name="cloud_doc_status_still_installed">vis dar įdiegta čia</string>
-  <string name="cloud_doc_purge_confirm">Visam laikui pašalinti \"%1$s\" iš debesies istorijos? Jei jis vis dar įdiegtas kitame įrenginyje, tas įrenginys gali jį vėl įkelti į debesį per kitą sinchronizavimą.</string>
   <string name="cloud_doc_action_download">Atsisiųsti</string>
   <string name="cloud_doc_action_push">Įkelti į debesį</string>
   <string name="cloud_doc_action_remove_cloud">Pašalinti iš debesies</string>
@@ -1760,8 +2073,6 @@ Paspauskite ir palaikykite mygtuką „Atgal“, kad pasiektumėte istorijos są
   <string name="cloud_doc_action_dont_sync">Nesinchronizuoti su debesiu</string>
   <string name="cloud_doc_action_allow_sync">Sinchronizuoti su debesiu</string>
   <string name="cloud_doc_action_purge">Pašalinti iš debesies istorijos</string>
-  <string name="cloud_doc_remove_all_confirm">Pašalinti %1$s iš debesies ir iš visų jūsų įrenginių, įskaitant šį?</string>
-  <string name="cloud_doc_remove_cloud_confirm">Pašalinti %1$s iš debesies? Kopija šiame įrenginyje išsaugoma; įrenginiai, kuriuose įjungtas dokumentų sinchronizavimas, taip pat ją pašalins.</string>
   <string name="cloud_doc_sync_now">Sinchronizuoti dabar</string>
   <string name="cloud_doc_rescan">Iš naujo nuskaityti iš debesies</string>
   <string name="cloud_doc_sync_now_download">Atsisiųsti naujus ir atnaujintus dokumentus</string>
@@ -1773,6 +2084,18 @@ Paspauskite ir palaikykite mygtuką „Atgal“, kad pasiektumėte istorijos są
   <string name="cloud_doc_summary_download">Atsisiųsti %1$d</string>
   <string name="cloud_doc_summary_download_size">Atsisiųsti %1$d (%2$s)</string>
   <string name="cloud_doc_wifi_waiting">Automatinis atsisiuntimas prasidės per Wi-Fi.</string>
+    <plurals name="cloud_doc_sync_now_count">
+        <item quantity="one">%1$d dokumentas</item>
+        <item quantity="few">%1$d dokumentai</item>
+        <item quantity="many">%1$d dokumento</item>
+        <item quantity="other">%1$d dokumentų</item>
+    </plurals>
+    <plurals name="cloud_doc_sync_now_count_size">
+        <item quantity="one">%1$d dokumentas (%2$s)</item>
+        <item quantity="few">%1$d dokumentai (%2$s)</item>
+        <item quantity="many">%1$d dokumento (%2$s)</item>
+        <item quantity="other">%1$d dokumentų (%2$s)</item>
+    </plurals>
   <string name="cloud_doc_sync_now_count_none">Nėra ką perkelti</string>
   <string name="cloud_doc_selected_count">Pasirinkta %1$d</string>
   <string name="cloud_doc_bulk_skipped">Praleista %1$d netaikoma</string>
@@ -1783,4 +2106,436 @@ Paspauskite ir palaikykite mygtuką „Atgal“, kad pasiektumėte istorijos są
   <string name="document_sync_started">Dokumentų sinchronizavimas pradėtas</string>
   <string name="document_sync_enable_dialog_title">Pradėti sinchronizuoti dokumentus?</string>
   <string name="document_sync_enable_dialog_nothing">Kol kas nėra dokumentų perkelti. Naujai įdiegti dokumentai bus sinchronizuojami automatiškai.</string>
+  <string name="help_document_sync_text">Dokumentų sinchronizavimas nukopijuoja jūsų įdiegtas Biblijas, komentarus ir kitus dokumentus į debesį ir išlaiko juos sinchronizuotus visuose jūsų įrenginiuose. Šiame rodinyje galite matyti, kas saugoma debesyje, atsisiųsti ar įkelti atskirus dokumentus, šalinti dokumentus ir valdyti, kas sinchronizuojama į šį įrenginį.</string>
+  <string name="background_image_title">Fono paveikslėlis</string>
+  <string name="background_image_none">Be fono</string>
+  <string name="background_image_import">Importuoti iš galerijos…</string>
+  <string name="background_image_empty">Dar nėra importuotų paveikslėlių. Bakstelėkite „Importuoti iš galerijos…“, kad pridėtumėte.</string>
+  <string name="background_image_importing">Importuojama…</string>
+  <string name="background_image_day">Fono paveikslėlis (diena)</string>
+  <string name="background_image_night">Fono paveikslėlis (naktis)</string>
+  <string name="background_image_opacity_day">Fono paveikslėlio nepermatomumas (diena)</string>
+  <string name="background_image_opacity_night">Fono paveikslėlio nepermatomumas (naktis)</string>
+  <string name="background_image_change">Keisti</string>
+  <string name="color_picker_title">Pasirinkite spalvą</string>
+  <string name="color_picker_presets">Parengtys</string>
+  <string name="color_picker_custom">Pasirinktinė</string>
+  <string name="bookmark_expand_row">Rodyti visą tekstą</string>
+  <string name="bookmark_collapse_row">Rodyti mažiau</string>
+  <string name="bookmark_label_filter">Filtruoti pagal etiketę</string>
+  <string name="document_quick_all_documents">Visi dokumentai…</string>
+  <string name="document_quick_tab_recent">Naujausi</string>
+  <string name="document_quick_tab_for_verse">Ši eilutė</string>
+  <string name="document_quick_tab_last_filter">Paskutinis filtras</string>
+  <string name="document_quick_tab_all">Visi</string>
+  <!--Round 17e: document list filter/sort/group sheet-->
+  <string name="doc_arrange_title">Filtruoti ir rikiuoti</string>
+  <string name="doc_arrange_repository">Saugykla</string>
+  <string name="doc_arrange_all_repositories">Visos saugyklos</string>
+  <string name="doc_arrange_sort">Rikiavimo tvarka</string>
+  <string name="doc_arrange_group_by">Grupuoti pagal</string>
+  <string name="doc_arrange_remember">Įsiminti šiuos nustatymus</string>
+  <string name="doc_arrange_reset">Atstatyti numatytuosius</string>
+  <string name="doc_arrange_more_filters">Daugiau filtrų</string>
+  <string name="doc_arrange_reorder">Pertvarkyti</string>
+  <string name="doc_sort_ascending">Didėjimo tvarka</string>
+  <string name="doc_sort_descending">Mažėjimo tvarka</string>
+  <string name="doc_sort_status">Būsena</string>
+  <string name="doc_sort_recommended">Pirma rekomenduojami</string>
+  <string name="doc_sort_name">Pavadinimas</string>
+  <string name="doc_sort_size">Dydis</string>
+  <string name="doc_group_none">Negrupuoti</string>
+  <!--Round 17e-1: per-value labels for a STATUS-grouped list's headers (documentGroupHeaderLabel
+         in DocumentSelectionScreen.kt), one per DocRow.sortStatusRank value. Distinct from the
+         "doc_sort_status" dimension name ("Status") used in the sort-order sheet.-->
+  <string name="doc_group_status_downloading">Atsisiunčiama</string>
+  <string name="doc_group_status_update_available">Yra naujinimas</string>
+  <string name="doc_group_status_installed">Įdiegta</string>
+  <string name="doc_group_status_not_installed">Neįdiegta</string>
+  <string name="prompt_filter_title">Filtruoti raginimus</string>
+  <string name="prompt_filter_type">Tipas</string>
+  <string name="prompt_type_addon">Priedas</string>
+  <string name="prompt_type_user">Pasirinktinis</string>
+  <string name="prompt_filter_clear">Išvalyti filtrus</string>
+  <string name="prompt_favorite_add">Pridėti prie mėgstamų</string>
+  <string name="prompt_favorite_remove">Pašalinti iš mėgstamų</string>
+  <string name="window_unmaximise">Atkurti visus langus</string>
+  <string name="window_menu_button">Lango meniu</string>
+  <string name="paste_from_clipboard">Įklijuoti</string>
+  <!--R3 (accessibility audit)-->
+  <string name="sheet_drag_handle">Vilkimo rankenėlė</string>
+  <!--I3b legacy migration-->
+  <string name="legacy_migration_progress">Atnaujinami jūsų duomenys…</string>
+  <string name="legacy_migration_progress_neutral">Atnaujinama…</string>
+  <string name="legacy_migration_failed_title">Nepavyko atnaujinti jūsų duomenų</string>
+  <string name="legacy_migration_failed_message">Jūsų ankstesnės programos versijos duomenys saugūs ir šiame įrenginyje nepakitę. Pasirinkite, ką daryti toliau.</string>
+  <string name="legacy_migration_failed_keychain">Nepavyko nuskaityti ankstesnės versijos išsaugotų slaptažodžių. Atrakinkite įrenginį, tada uždarykite ir iš naujo atidarykite programą.</string>
+  <string name="legacy_migration_rollback_pending">Naujinimas buvo pertrauktas ir dar nėra visiškai atšauktas. Uždarykite ir iš naujo atidarykite programą, kad atšaukimas būtų baigtas.</string>
+  <string name="legacy_migration_save_old_data">Išsaugoti senus duomenis</string>
+  <string name="legacy_migration_send_report">Siųsti klaidos ataskaitą</string>
+  <string name="legacy_migration_try_again">Bandyti dar kartą</string>
+  <string name="legacy_migration_try_again_hint">Uždarykite programą ir atidarykite ją iš naujo, kad bandytumėte dar kartą.</string>
+  <string name="legacy_migration_restore_backup">Atkurti atsarginę kopiją</string>
+  <string name="legacy_migration_start_fresh">Pradėti be senų duomenų</string>
+  <string name="legacy_migration_start_fresh_confirm">Jūsų seni duomenys lieka šiame įrenginyje. Vėliau galėsite juos importuoti nustatymuose.</string>
+  <string name="legacy_import_title">Importuoti duomenis iš ankstesnės programos versijos</string>
+  <string name="legacy_import_summary">Pakeisti dabartinius duomenis ankstesnės programos versijos duomenimis</string>
+  <string name="legacy_import_confirm">Tai pakeis jūsų dabartines darbo sritis, žymes ir kitus duomenis ankstesnės programos versijos duomenimis. Dabartinių duomenų kopija bus išsaugota šiame įrenginyje.</string>
+  <string name="legacy_import_reopen">Uždarykite programą ir atidarykite ją iš naujo, kad importuotumėte duomenis.</string>
+  <string name="legacy_notice_icloud">Sinchronizavimas dabar naudoja „iCloud Drive“. Įjunkite jį iš naujo skiltyje Nustatymai → Sinchronizavimas. Šis įrenginys pasilieka tai, ką turėjo; kitų įrenginių pakeitimai atkeliaus, kai sinchronizavimas bus nustatytas iš naujo. Norėdami atlaisvinti senus „iCloud“ duomenis: Nustatymai → jūsų vardas → iCloud → Tvarkyti saugyklą → AndBible.</string>
+  <string name="legacy_notice_nextcloud">Jūsų „Nextcloud“ ryšys perkeltas, bet sinchronizavimas išjungtas. Įjunkite jį skiltyje Nustatymai → Sinchronizavimas ir pasirinkite gauti iš debesies arba kurti naują.</string>
+  <string name="legacy_notice_nextcloud_unsent">Kai kurie šiame įrenginyje atlikti pakeitimai dar nebuvo išsiųsti į „Nextcloud“. Jie nebuvo išsiųsti ir lieka tik šiame įrenginyje.</string>
+    <plurals name="legacy_notice_bookmarks_skipped">
+        <item quantity="one">%1$d žymės nepavyko patikimai įdėti, todėl ji neimportuota. Ji laikoma su jūsų senais duomenimis šiame įrenginyje.</item>
+        <item quantity="few">%1$d žymių nepavyko patikimai įdėti, todėl jos neimportuotos. Jos laikomos su jūsų senais duomenimis šiame įrenginyje.</item>
+        <item quantity="many">%1$d žymės nepavyko patikimai įdėti, todėl jos neimportuotos. Jos laikomos su jūsų senais duomenimis šiame įrenginyje.</item>
+        <item quantity="other">%1$d žymių nepavyko patikimai įdėti, todėl jos neimportuotos. Jos laikomos su jūsų senais duomenimis šiame įrenginyje.</item>
+    </plurals>
+  <!--H2: platform-neutral iOS recommendation.-->
+  <string name="tell_friend_message2_device">Tai galinga, tačiau lengvai naudojama neprisijungus veikianti Biblijos studijų programa.</string>
+  <string name="webdav_untrusted_certificate_message_device">Šis įrenginys nepasitiki %1$s sertifikatu. Juo pasitikėkite tik jei jį atpažįstate, pavyzdžiui, nes patys sukūrėte šį serverį.\n\nSubjektas: %2$s\nIšdavėjas: %3$s\nGalioja: %4$s – %5$s\nSHA-256: %6$s</string>
+  <!--I2c-B-->
+  <string name="custom_repository_https_required">Pasirinktinės saugyklos turi naudoti saugų https:// adresą.</string>
+  <string name="custom_repository_https_required_refresh">%1$s naudoja http:// adresą. Galima naudoti tik https:// saugyklas.</string>
+  <string name="document_sync_activity_title">Dokumentų sinchronizavimas</string>
+  <string name="document_sync_enabled">Dokumentų sinchronizavimas įjungtas</string>
+  <string name="document_sync_disabled">Dokumentų sinchronizavimas išjungtas</string>
+  <string name="document_sync_no_transfer">dokumentų perdavimas nevyksta</string>
+  <string name="document_sync_settings_summary">%1$s; %2$s</string>
+  <string name="document_sync_transfer_running">Vyksta dokumentų perdavimas</string>
+  <string name="document_sync_counts">%1$d / %2$d operacijų</string>
+  <string name="document_sync_idle">Dokumentų sinchronizavimas neveikia: %1$s</string>
+  <string name="document_sync_running">Vyksta dokumentų sinchronizavimas: %1$s</string>
+  <string name="document_sync_finished">Dokumentų sinchronizavimo eilė baigta: %1$s</string>
+  <string name="document_sync_failed">Dokumentų sinchronizavimo eilė nepavyko: %1$s</string>
+  <string name="document_sync_incomplete">Dokumentų sinchronizavimas neužbaigtas: %1$s. Atidarykite „AndBible“ ir paleiskite sinchronizavimą iš naujo.</string>
+  <string name="document_sync_cancelled">Dokumentų sinchronizavimas atšauktas: %1$s</string>
+  <string name="document_sync_interrupted">Dokumentų sinchronizavimas nutrauktas: %1$s. Atidarykite „AndBible“ ir paleiskite sinchronizavimą iš naujo.</string>
+  <string name="document_sync_operation_push">Įkeliama</string>
+  <string name="document_sync_operation_download">Atsisiunčiama</string>
+  <string name="document_sync_operation_remove">Šalinama</string>
+  <string name="document_sync_operation_purge">Valoma</string>
+  <string name="document_sync_operation_uninstall">Pašalinama</string>
+  <string name="document_sync_operation_label">%1$s %2$s</string>
+  <string name="document_sync_running_detail">%1$s — %2$s</string>
+  <string name="document_sync_running_bytes">%1$s — %2$s: gauta baitų: %3$d</string>
+  <string name="document_sync_running_bytes_total">%1$s — %2$s: gauta baitų: %3$d / %4$d</string>
+  <string name="document_sync_finishing">%1$s — %2$s: operacija baigiama</string>
+  <string name="release_notice_kicker">„AndBible“ %s</string>
+  <string name="release_notice_headline_start">Jūsų Biblija,</string>
+  <string name="release_notice_headline_accent">dabar kiekviename įrenginyje</string>
+  <string name="release_notice_platform_iphone_ipad">iPhone &amp; iPad</string>
+  <string name="release_notice_video_title">Peržiūrėkite, kas naujo %s</string>
+  <string name="release_notice_video_subtitle">Vaizdo apžvalga „YouTube“</string>
+  <string name="release_notice_computer_title">Atsisiųskite „AndBible“ savo kompiuteriui</string>
+  <string name="release_notice_computer_subtitle">„Windows“, „Mac“ ir „Linux“</string>
+  <string name="release_notice_share_title">Pasidalykite „AndBible“ su draugu</string>
+  <string name="release_notice_share_subtitle">Nuoroda arba QR kodas · taip pat meniu</string>
+  <string name="release_notice_sponsor">Paremti kūrimą</string>
+  <string name="release_notice_website">Aplankyti andbible.org</string>
+  <string name="release_notice_free_no_ads">„AndBible“ nemokama ir be reklamų</string>
+  <string name="release_notice_dont_show_again">Daugiau nerodyti</string>
+  <string name="release_notice_platform_install">Atidaryti įdiegimo instrukcijas</string>
+  <string name="recommend_intro">Norėčiau jums rekomenduoti „AndBible“.</string>
+  <string name="recommend_body">Tai nemokama Biblijos studijų programa be reklamų telefonams, planšetėms ir kompiuteriams.</string>
+  <string name="recommend_get_it">Atsisiųskite čia: %s</string>
+  <string name="recommend_share_link">Bendrinti nuorodą</string>
+  <string name="recommend_qr_caption">Nuskaitykite, kad atsisiųstumėte „AndBible“ savo telefonui, planšetei ar kompiuteriui.</string>
+  <string name="desktop_activation_failed">AndBible jau veikia, tačiau jos langas neatsakė. Persijunkite į veikiančią programą ir bandykite dar kartą. Gaunami failai nebuvo patvirtinti kaip pristatyti.</string>
+  <!--dialog copy: B3a-->
+  <string name="ai_cannot_be_undone_detail">To atšaukti negalima.</string>
+  <string name="ai_raw_log_delete_lead">Ištrinti šį žurnalą?</string>
+  <string name="ai_provider_delete_lead">Ištrinti tiekėją „%1$s“?</string>
+  <string name="ai_provider_delete_detail">Raginimai, kurie jį naudoja, grįžta prie numatytojo tiekėjo.</string>
+  <string name="ai_model_delete_lead">Ištrinti modelį „%1$s“?</string>
+  <string name="ai_prompt_delete_named_lead">Ištrinti raginimą „%1$s“?</string>
+  <string name="ai_prompt_delete_lead">Ištrinti šį raginimą?</string>
+  <string name="ai_reset_usage_detail">Žetonų ir kainos sumos grįžta į nulį. To atšaukti negalima.</string>
+  <string name="ai_reset_usage_button">Atstatyti</string>
+  <string name="ai_disclaimer_accept">Sutinku</string>
+  <string name="llm_continue_iterations_lead">Tęsti dar %1$d iteracijų?</string>
+  <string name="llm_continue_iterations_detail">DI agentas pasiekė %1$d iteracijų ribą nebaigęs darbo.</string>
+  <string name="llm_continue_button">Tęsti</string>
+  <string name="permission_always_allow_lead">Visada leisti „%1$s“?</string>
+  <string name="permission_always_allow_button">Visada leisti</string>
+  <string name="ai_bug_report_send_lead">Siųsti DI klaidos ataskaitą?</string>
+  <string name="ai_bug_report_send_button">Siųsti</string>
+  <!--end dialog copy: B3a-->
+  <!--BEGIN generated by sitegen.app_toc, do not edit-->
+  <string name="user_guide_section_getting_started">Darbo pradžia</string>
+  <string name="user_guide_section_reading_workspace">Skaitymas ir darbo erdvės</string>
+  <string name="user_guide_section_bookmarks_notes">Žymės ir pastabos</string>
+  <string name="user_guide_section_study_tools">Studijų įrankiai</string>
+  <string name="user_guide_section_bible_documents">Biblijos dokumentai</string>
+  <string name="user_guide_section_sharing_backup_sync">Bendrinimas, atsarginės kopijos ir sinchronizavimas</string>
+  <string name="user_guide_section_desktop_platforms">Kompiuteris ir platformos</string>
+  <string name="user_guide_section_customisation_advanced">Pritaikymas ir papildomos galimybės</string>
+  <string name="user_guide_section_help_reference">Pagalba ir nuorodos</string>
+  <string name="user_guide_page_getting_started">Diegimas ir pirmasis paleidimas</string>
+  <string name="user_guide_page_navigation">Orientavimasis programėlėje</string>
+  <string name="user_guide_page_verse_action_dialog">Eilutės meniu</string>
+  <string name="user_guide_page_windows">Langai</string>
+  <string name="user_guide_page_workspaces">Darbo erdvės</string>
+  <string name="user_guide_page_look_and_feel">Išvaizda ir nustatymai</string>
+  <string name="user_guide_page_speak">Klausytis: Biblijos klausymas</string>
+  <string name="user_guide_page_bookmarks">Žymės</string>
+  <string name="user_guide_page_labels">Etiketės ir paryškinimai</string>
+  <string name="user_guide_page_notes">Pastabos</string>
+  <string name="user_guide_page_study_pads">Bloknotai</string>
+  <string name="user_guide_page_search">Paieška</string>
+  <string name="user_guide_page_reading_plans">Skaitymo planai</string>
+  <string name="user_guide_page_reading_progress">Skaitymo pažanga</string>
+  <string name="user_guide_page_memorize">Išmokti mintinai</string>
+  <string name="user_guide_page_ai">DI Biblijos studijų asistentas</string>
+  <string name="user_guide_page_usage">Studijų darbo eiga</string>
+  <string name="user_guide_page_documents">Dokumentų biblioteka</string>
+  <string name="user_guide_page_my_documents">Mano dokumentai ir EPUB knygos</string>
+  <string name="user_guide_page_custom_repositories">Pasirinktinės saugyklos</string>
+  <string name="user_guide_page_share">Bendrinimas</string>
+  <string name="user_guide_page_bible_links">Biblijos nuorodos</string>
+  <string name="user_guide_page_backup_restore">Atsarginės kopijos ir atkūrimas</string>
+  <string name="user_guide_page_cloud_sync">Sinchronizavimas su debesija</string>
+  <string name="user_guide_page_document_sync">Dokumentų sinchronizavimas</string>
+  <string name="user_guide_page_desktop">AndBible sistemose Windows ir Linux</string>
+  <string name="user_guide_page_platform_differences">Platformų skirtumai</string>
+  <string name="user_guide_page_discrete_build">Diskretiška versija</string>
+  <string name="user_guide_page_customisation">Pritaikymas</string>
+  <string name="user_guide_page_customisation_custom_css">Pasirinktinis CSS</string>
+  <string name="user_guide_page_customisation_module_creation">Modulių kūrimas</string>
+  <string name="user_guide_page_faq">Dažnai užduodami klausimai</string>
+  <string name="user_guide_page_support">Pagalba</string>
+  <string name="user_guide_page_contribute">Prisidėti</string>
+  <string name="tutorial_title_whats_new_6_0">AndBible 6.0 naujovės</string>
+  <string name="tutorial_title_01_getting_started">Darbo pradžia: diegimas ir pirmosios Biblijos</string>
+  <string name="tutorial_title_02_finding_your_way">Kaip susiorientuoti</string>
+  <string name="tutorial_title_03_verse_menu">Eilutės meniu</string>
+  <string name="tutorial_title_04_strongs_dictionaries_crossrefs">Strong numeriai, žodynai ir kryžminės nuorodos</string>
+  <string name="tutorial_title_05_windows_1_open_and_arrange">Langai, 1 dalis: atidarymas ir išdėstymas</string>
+  <string name="tutorial_title_06_windows_2_pin_sync_links">Langai, 2 dalis: prisegimas, sinchronizavimas ir nuorodos</string>
+  <string name="tutorial_title_07_workspaces">Darbo erdvės</string>
+  <string name="tutorial_title_08_bookmarks">Žymės</string>
+  <string name="tutorial_title_09_labels_and_highlights">Etiketės ir paryškinimai</string>
+  <string name="tutorial_title_10_notes">Pastabos</string>
+  <string name="tutorial_title_11_study_pads">Bloknotai</string>
+  <string name="tutorial_title_12_search_1_basics">Paieška, 1 dalis: pagrindai</string>
+  <string name="tutorial_title_13_search_2_advanced">Paieška, 2 dalis: frazės, pakaitos simboliai ir AND/OR</string>
+  <string name="tutorial_title_14_speak">Skaitymas balsu: klausykitės Biblijos</string>
+  <string name="tutorial_title_15_reading_plans_and_progress">Skaitymo planai ir pažanga</string>
+  <string name="tutorial_title_16_backup_and_restore">Atsarginės kopijos ir atkūrimas</string>
+  <string name="tutorial_title_17_sync_1_google_drive">Sinchronizavimas, 1 dalis: Google Drive</string>
+  <string name="tutorial_title_18_sync_2_more_backends_and_documents">Sinchronizavimas, 2 dalis: Nextcloud, WebDAV ir dokumentai</string>
+  <string name="tutorial_title_19_appearance_1_night_mode_fonts_colours">Išvaizda, 1 dalis: nakties režimas, šriftai ir spalvos</string>
+  <string name="tutorial_title_20_appearance_2_global_workspace_window">Išvaizda, 2 dalis: bendrieji, darbo erdvės ir lango nustatymai</string>
+  <string name="tutorial_title_21_document_library">Dokumentų biblioteka</string>
+  <string name="tutorial_title_22_load_files_and_custom_repositories">Failai ir pasirinktinės saugyklos</string>
+  <string name="tutorial_title_23_my_documents_and_epub">Mano dokumentai ir EPUB knygos</string>
+  <string name="tutorial_title_24_sharing_and_bible_links">Eilučių, bloknotų ir Biblijos nuorodų bendrinimas</string>
+  <string name="tutorial_title_25_memorize">Mokymasis mintinai: įsiminkite eilutes</string>
+  <string name="tutorial_title_26_desktop">AndBible kompiuteryje</string>
+  <string name="tutorial_title_27_study_workflows_1_topical_and_sermon">Studijų būdai, 1 dalis: teminės studijos ir pamokslų pastabos</string>
+  <string name="tutorial_title_28_study_workflows_2_word_study_and_devotions">Studijų būdai, 2 dalis: žodžių studijos ir apmąstymai</string>
+  <string name="tutorial_title_29_ai_1_getting_started">DI asistentas, 1 dalis: darbo pradžia</string>
+  <string name="tutorial_title_30_ai_2_prompts">DI asistentas, 2 dalis: raginimų vykdymas</string>
+  <string name="tutorial_title_31_ai_3_tools_data_permissions">DI asistentas, 3 dalis: įrankiai, jūsų duomenys ir leidimai</string>
+  <string name="tutorial_title_32_ai_4_custom_prompts_costs_sync">DI asistentas, 4 dalis: jūsų raginimai, išlaidos ir sinchronizavimas</string>
+  <!--END generated by sitegen.app_toc, do not edit-->
+  <!--dialog copy: B2a-->
+  <string name="dialog_discard_changes_lead">Atmesti pakeitimus?</string>
+  <string name="dialog_keep_editing">Toliau redaguoti</string>
+  <string name="dialog_label_delete_lead">Ištrinti etiketę „%1$s“?</string>
+  <string name="dialog_label_delete_detail">Jos bloknoto pastabos taip pat ištrinamos. To atšaukti negalima.</string>
+    <plurals name="dialog_label_delete_orphans_detail">
+        <item quantity="one">%1$d žymė neturi kitos etiketės.</item>
+        <item quantity="few">%1$d žymės neturi kitos etiketės.</item>
+        <item quantity="many">%1$d žymės neturi kitos etiketės.</item>
+        <item quantity="other">%1$d žymių neturi kitos etiketės.</item>
+    </plurals>
+    <plurals name="dialog_label_delete_both">
+        <item quantity="one">Ištrinti etiketę ir %1$d žymę</item>
+        <item quantity="few">Ištrinti etiketę ir %1$d žymes</item>
+        <item quantity="many">Ištrinti etiketę ir %1$d žymės</item>
+        <item quantity="other">Ištrinti etiketę ir %1$d žymių</item>
+    </plurals>
+  <string name="dialog_label_delete_both_consequence">Žymės ir jų pastabos ištrinamos.</string>
+  <string name="dialog_label_delete_only_consequence">Žymės lieka be etiketės.</string>
+    <plurals name="dialog_bookmarks_remove_lead">
+        <item quantity="one">Pašalinti %1$d žymę?</item>
+        <item quantity="few">Pašalinti %1$d žymes?</item>
+        <item quantity="many">Pašalinti %1$d žymės?</item>
+        <item quantity="other">Pašalinti %1$d žymių?</item>
+    </plurals>
+    <plurals name="dialog_bookmarks_remove_detail">
+        <item quantity="one">Pastabos taip pat pašalinamos.</item>
+        <item quantity="few">Jų pastabos taip pat pašalinamos.</item>
+        <item quantity="many">Jų pastabos taip pat pašalinamos.</item>
+        <item quantity="other">Jų pastabos taip pat pašalinamos.</item>
+    </plurals>
+  <string name="dialog_labels_reset_workspace_lead">Pašalinti visas automatiškai priskiriamas etiketes iš šios darbo srities?</string>
+  <string name="dialog_labels_reset_hidden_lead">Vėl rodyti visas paslėptas etiketes?</string>
+  <string name="dialog_labels_reset_shown_detail">Etiketės, kurias paslėpėte sąraše, vėl rodomos.</string>
+  <!--end dialog copy: B2a-->
+  <!--dialog copy: B3c-->
+  <string name="install_document_question">Įdiegti „%s“?</string>
+  <string name="install_action">Įdiegti</string>
+  <string name="install_from_file_question">Įdiegti dokumentus iš failo?</string>
+  <string name="overwrite_files_detail">Šie failai jau yra:%s</string>
+  <string name="import_studypads_question">Importuoti šiuos bloknotus?</string>
+  <string name="import_action">Importuoti</string>
+  <string name="restore_backup_question">Atkurti šioje atsarginėje kopijoje esančius dokumentus?</string>
+  <string name="restore_backup_detail">Šis failas yra „AndBible“ dokumentų atsarginė kopija.</string>
+  <string name="update_document_question">Atnaujinti šį dokumentą?</string>
+  <string name="update_action">Atnaujinti</string>
+  <string name="download_documents_question">Atsisiųsti dokumentus?</string>
+  <string name="download_persecution_warning">Jei gyvenate šalyje, kurioje persekiojami krikščionys, gali tekti būti atsargiems atsisiunčiant krikščionišką medžiagą internetu. Vietoj to dokumentų zip failus galbūt norėsite gauti saugesniu būdu ir įdiegti per „%1$s“. Visi atsisiuntimai iš dokumentų serverių yra šifruojami (HTTPS).</string>
+  <string name="download_action">Atsisiųsti</string>
+  <string name="download_dont_ask_again">Atsisiųsti, daugiau neklausti</string>
+  <string name="download_dont_ask_again_consequence">Ateityje atsisiuntimai prasidės be šio klausimo.</string>
+  <string name="passphrase_did_not_work">Slaptafrazė netiko.</string>
+  <string name="try_again">Bandyti dar kartą</string>
+  <string name="interrupted_downloads_lead">Atsisiųsti šiuos dokumentus iš naujo?</string>
+  <string name="interrupted_downloads_detail">Jų atsisiuntimas buvo nutrauktas, todėl jie nebuvo įdiegti.</string>
+  <string name="external_link_open_question">Atverti šią nuorodą naršyklėje?</string>
+  <string name="open_action">Atverti</string>
+  <string name="notification_permission_question">Leisti pranešimus?</string>
+  <string name="notification_permission_detail">Pranešimai rodo atsisiuntimo būseną, apdorojimą ir skaitymo balsu būseną.</string>
+  <string name="allow_action">Leisti</string>
+  <string name="rate_question">Įvertinti programą ir palikti atsiliepimą?</string>
+  <string name="bug_report_email_question">Siųsti klaidos ataskaitą el. paštu?</string>
+  <string name="continue_action">Tęsti</string>
+  <string name="delete_search_index_question">Ištrinti „%s“ paieškos indeksą?</string>
+  <string name="remove_custom_repository_question">Pašalinti pasirinktinę saugyklą „%s“?</string>
+  <string name="download_document_question">Atsisiųsti „%s“?</string>
+  <string name="choose_file_action">Pasirinkti failą</string>
+  <string name="old_webview_question">Naudoti programą su sena „WebView“?</string>
+  <string name="incomplete_translation_question">Tęsti su dalinių vertimu?</string>
+  <string name="rate_action">Įvertinti</string>
+  <!--end dialog copy: B3c-->
+  <!--dialog copy: B2b-->
+  <string name="my_document_delete_lead">Ištrinti dokumentą „%s“?</string>
+  <string name="my_document_page_delete_lead">Ištrinti puslapį „%s“?</string>
+  <string name="my_document_cannot_delete_ai_lead">DI dokumentų negalima ištrinti, kol juose yra puslapių.</string>
+  <string name="my_document_cannot_delete_ai_detail">Pirmiausia ištrinkite puslapius.</string>
+  <string name="reading_progress_new_cycle_lead">Pradėti naują skaitymo ciklą?</string>
+  <string name="reading_progress_new_cycle_detail">Jūsų pažanga sekama iš naujo. Ankstesnio ciklo duomenys išsaugomi.</string>
+  <string name="reading_progress_new_cycle_start">Pradėti</string>
+  <string name="reset_plan_lead">Atstatyti šį planą?</string>
+  <string name="reset_plan_detail">Jūsų pradžios data ir pažanga šiame plane išvalomos.</string>
+  <string name="set_current_day_lead">Nustatyti %1$s kaip dabartinę dieną?</string>
+  <string name="set_current_day_detail">Visos ankstesnės dienos pažymimos kaip perskaitytos.</string>
+  <string name="plan_duplicate_user_plan_lead">Skaitymo plano failas turi tokį patį pavadinimą kaip integruotas planas.</string>
+  <string name="plan_duplicate_user_plan_detail">Plano failo negalima įtraukti į sąrašą. Pervadinkite failą aplanke jsword/readingplan, išlaikydami jo .properties plėtinį.</string>
+  <string name="background_image_delete_lead">Ištrinti šį fono paveikslėlį?</string>
+  <string name="background_image_delete_detail">Darbo sritys, kurios vis dar jį naudoja, bus be paveikslėlio.</string>
+  <string name="reset_values_lead">Atstatyti visas šias reikšmes?</string>
+  <string name="revert_setting_lead">Grąžinti šį nustatymą į paveldėtą reikšmę?</string>
+  <string name="revert_setting_confirm">Grąžinti</string>
+  <string name="reset_settings_screen_lead">Atstatyti šio ekrano nustatymus?</string>
+  <string name="reset_settings_screen_detail">Jie grįžta į numatytąsias reikšmes.</string>
+  <string name="memorize_unmark_lead">Pašalinti „%s“ įsimintos būsenos žymėjimą?</string>
+  <string name="memorize_remove_target_lead">Pašalinti įsiminimo tikslą „%s“?</string>
+  <string name="dialog_apply">Taikyti</string>
+  <string name="dialog_dont_apply">Netaikyti</string>
+  <!--/dialog copy: B2b-->
+  <!--dialog copy: B3b-->
+  <string name="cloud_replace_confirm">Pakeisti</string>
+  <string name="cloud_join_plan_title">Debesyje jau yra duomenų</string>
+  <string name="cloud_join_plan_lead">Pasirinkite, ką daryti su kiekviena kategorija.</string>
+  <string name="cloud_join_merge">Sujungti</string>
+  <string name="cloud_join_merge_detail">Sujungti šį įrenginį ir debesį</string>
+  <string name="cloud_join_fetch">Kopijuoti iš debesies</string>
+  <string name="cloud_join_fetch_detail">Pakeisti šio įrenginio duomenis</string>
+  <string name="cloud_join_create">Kopijuoti į debesį</string>
+  <string name="cloud_join_create_detail">Pakeisti debesies duomenis</string>
+  <string name="cloud_join_disable">Nesinchronizuoti</string>
+  <string name="cloud_join_disable_detail">Palikti šią kategoriją išjungtą</string>
+  <string name="cloud_join_upload_note">%s: debesyje dar nėra duomenų, jie bus įkelti iš šio įrenginio.</string>
+  <string name="cloud_join_confirm_title">Pradėti sinchronizaciją?</string>
+  <string name="cloud_join_confirm_lead">Taip nutiks:</string>
+  <string name="cloud_join_outcome_merge">%s: sujungta su debesimi. Nieko neprarandama.</string>
+  <string name="cloud_join_outcome_fetch">%s: šio įrenginio duomenys pakeičiami debesies duomenimis.</string>
+  <string name="cloud_join_outcome_create">%s: debesies duomenys pakeičiami šio įrenginio duomenimis.</string>
+  <string name="cloud_join_outcome_disable">%s: lieka išjungta.</string>
+  <string name="cloud_join_outcome_upload">%s: įkelta iš šio įrenginio.</string>
+  <string name="cloud_join_warning">Pakeistų duomenų atkurti neįmanoma. Jei abejojate, pirmiausia sukurkite atsarginę kopiją.</string>
+  <string name="cloud_join_next">Toliau</string>
+  <string name="cloud_join_back">Atgal</string>
+  <string name="cloud_join_start">Pradėti sinchronizaciją</string>
+  <string name="cloud_join_replace">Pakeisti ir sinchronizuoti</string>
+  <string name="sign_in_failed_lead">Nepavyko prisijungti prie sinchronizavimo paslaugos.</string>
+  <string name="sync_too_old_lead">Ši programa per sena, kad sinchronizuotų %s.</string>
+  <string name="sync_patch_gap">%s sinchronizavimas pristabdytas: serveryje trūksta kito įrenginio pakeitimų. Gaunami pakeitimai iš visų jūsų įrenginių pristabdyti, kol atkeliaus trūkstami pakeitimai arba juos praleisite; šio įrenginio pakeitimai vis dar įkeliami. Norėdami juos praleisti, atidarykite sinchronizavimo nustatymus.</string>
+  <string name="sync_upload_refused_report">Jūsų pakeitimų (%s) nepavyko įkelti per kelis sinchronizavimus iš eilės: serveris atmeta naują failą. Kitų jūsų įrenginių pakeitimai vis dar gaunami. Prašome pranešti apie šią problemą kūrėjams.</string>
+  <string name="sync_join_waits">%s sinchronizavimas laukia: jo duomenų debesyje trūksta arba jie nepilni (kitas įrenginys gali vis dar kopijuoti savo duomenis į debesį). Šiame įrenginyje niekas nepasikeitė. Norėdami nuspręsti, ką daryti, atidarykite sinchronizavimo nustatymus.</string>
+  <string name="sync_merge_patch_gap">Nepavyko sujungti %s: serveryje trūksta kito įrenginio pakeitimų. Šio įrenginio duomenys nepakito, o jo sinchronizavimas išjungtas. Vėl įjunkite jo sinchronizavimą, kad sujungtumėte be trūkstamų pakeitimų, arba vietoj to nukopijuokite debesies duomenis, kurie pakeis šio įrenginio duomenis.</string>
+  <string name="sync_merge_skip_gap_lead">Praleisti trūkstamus pakeitimus ir sujungti %s?</string>
+  <string name="sync_merge_skip_gap_detail">Serveryje trūksta kito įrenginio pakeitimų. Praleisti pakeitimai niekada nepasieks šio įrenginio, o vėlesni nuo jų priklausantys pakeitimai gali būti atmesti. Jei atsisakysite, šio įrenginio duomenys išliks nepakeisti, o jo sinchronizavimas liks išjungtas; vis tiek galėsite vietoj to nukopijuoti debesies duomenis, kurie pakeis šio įrenginio duomenis.</string>
+  <string name="sync_merge_skip_gap">Praleisti ir sujungti</string>
+  <string name="sync_fetch_skip_gap_lead">Trūksta pakeitimų: %s. Praleisti juos?</string>
+  <string name="sync_fetch_skip_gap_detail">Debesies duomenys nukopijuoti, bet serveryje trūksta kito įrenginio pakeitimų, todėl naujesni pakeitimai iš visų jūsų įrenginių pristabdyti, kol jie atkeliaus. Praleisti pakeitimai niekada nepasieks šio įrenginio, o vėlesni nuo jų priklausantys pakeitimai gali būti atmesti. Taip pat galite palaukti ir praleisti juos vėliau sinchronizavimo nustatymuose.</string>
+  <string name="sync_skip_gap_not_now">Ne dabar</string>
+  <string name="sync_patch_gap_row_title">Trūkstami pakeitimai: %s</string>
+  <string name="sync_patch_gap_row_summary">Serveryje trūksta kito įrenginio pakeitimų, todėl gaunami pakeitimai iš visų jūsų įrenginių pristabdyti. Palieskite, kad praleistumėte trūkstamus pakeitimus šiame įrenginyje.</string>
+  <string name="sync_skip_gap_lead">Praleisti trūkstamus pakeitimus „%s“?</string>
+  <string name="sync_skip_gap_detail">Trūkstami to įrenginio pakeitimai niekada nepasieks šio įrenginio, o vėlesni nuo jų priklausantys pakeitimai gali būti atmesti. Tai paveikia tik šį įrenginį: kiekvienas kitas jūsų įrenginys turi nuspręsti pats.</string>
+  <string name="sync_skip_gap_confirm">Praleisti</string>
+  <string name="sync_skip_gap_changed">„%s“ niekas nepraleista: trūkstami pakeitimai nebėra tie, kurie jums buvo parodyti, arba jų nepavyko visų išvardyti. Jei pakeitimų vis dar trūksta, palieskite juos dar kartą.</string>
+  <string name="sync_too_old_detail">Debesies duomenys naudoja naujesnę versiją, nei palaiko ši programa. Jų sinchronizavimas kol kas išjungtas; atnaujinkite programą, kad vėl jį įjungtumėte.</string>
+  <string name="backup_replace_lead">Pakeisti jūsų %s atsargine kopija?</string>
+  <string name="backup_replace_detail">Tai, kas dabar yra šiame įrenginyje, bus perrašyta ir jos atkurti nebus galima.</string>
+  <string name="reset_database_lead">Atstatyti „%1$s“ į pradinę būseną?</string>
+  <string name="reset_database_detail">Visi jame esantys duomenys ištrinami visam laikui. To atšaukti negalima.</string>
+  <string name="reset_database_button">Atstatyti</string>
+  <string name="restore_all_lead">Pakeisti jūsų pastabas, žymes, bloknotus, skaitymo planus ir darbo sritis?</string>
+  <string name="restore_or_import_lead">Atkurti ar importuoti %s?</string>
+  <string name="restore_consequence">Tai, kas yra šiame įrenginyje, pakeičiama atsargine kopija.</string>
+  <string name="import_consequence">Prie to, kas yra šiame įrenginyje, pridedami atsarginės kopijos elementai.</string>
+  <string name="sync_start_syncing">Pradėti sinchronizuoti</string>
+  <string name="sync_reset_lead">Atsijungti ir atstatyti sinchronizavimą?</string>
+  <string name="sync_reset_detail">Sinchronizavimą reikės nustatyti iš naujo.</string>
+  <string name="webdav_forget_certificate_lead">Pamiršti patikimą serverio sertifikatą?</string>
+  <string name="webdav_forget_certificate_detail">Kitą kartą prisijungus būsite paprašyti sertifikatą patvirtinti iš naujo.</string>
+  <string name="webdav_forget_certificate_confirm">Pamiršti</string>
+  <string name="cloud_doc_remove_all_lead">Pašalinti „%1$s“ iš debesies ir visų jūsų įrenginių?</string>
+  <string name="cloud_doc_remove_cloud_lead">Pašalinti „%1$s“ iš debesies?</string>
+  <string name="cloud_doc_purge_lead">Visam laikui pašalinti „%1$s“ iš debesies istorijos?</string>
+  <string name="cloud_doc_remove_all_detail">Tai taip pat ištrina kopijas šiame įrenginyje ir kiekviename kitame įrenginyje, kuriame įjungtas dokumentų sinchronizavimas.</string>
+  <string name="cloud_doc_remove_cloud_detail">Kopijos šiame įrenginyje išsaugomos. Įrenginiai, kuriuose įjungtas dokumentų sinchronizavimas, jas taip pat pašalins.</string>
+  <string name="cloud_doc_purge_detail">Įrenginys, kuris vis dar turi kopiją, gali ją vėl įkelti kito sinchronizavimo metu.</string>
+  <string name="cloud_doc_block_confirm_button">Nesinchronizuoti</string>
+    <plurals name="cloud_doc_bulk_remove_all_lead">
+        <item quantity="one">Pašalinti %1$d dokumentą iš debesies ir visų jūsų įrenginių?</item>
+        <item quantity="few">Pašalinti %1$d dokumentus iš debesies ir visų jūsų įrenginių?</item>
+        <item quantity="many">Pašalinti %1$d dokumento iš debesies ir visų jūsų įrenginių?</item>
+        <item quantity="other">Pašalinti %1$d dokumentų iš debesies ir visų jūsų įrenginių?</item>
+    </plurals>
+    <plurals name="cloud_doc_bulk_remove_cloud_lead">
+        <item quantity="one">Pašalinti %1$d dokumentą iš debesies?</item>
+        <item quantity="few">Pašalinti %1$d dokumentus iš debesies?</item>
+        <item quantity="many">Pašalinti %1$d dokumento iš debesies?</item>
+        <item quantity="other">Pašalinti %1$d dokumentų iš debesies?</item>
+    </plurals>
+    <plurals name="cloud_doc_bulk_purge_lead">
+        <item quantity="one">Visam laikui pašalinti %1$d dokumentą iš debesies istorijos?</item>
+        <item quantity="few">Visam laikui pašalinti %1$d dokumentus iš debesies istorijos?</item>
+        <item quantity="many">Visam laikui pašalinti %1$d dokumento iš debesies istorijos?</item>
+        <item quantity="other">Visam laikui pašalinti %1$d dokumentų iš debesies istorijos?</item>
+    </plurals>
+    <plurals name="cloud_doc_bulk_block_lead">
+        <item quantity="one">Nebesinchronizuoti %1$d dokumento su debesimi?</item>
+        <item quantity="few">Nebesinchronizuoti %1$d dokumentų su debesimi?</item>
+        <item quantity="many">Nebesinchronizuoti %1$d dokumento su debesimi?</item>
+        <item quantity="other">Nebesinchronizuoti %1$d dokumentų su debesimi?</item>
+    </plurals>
+  <string name="new_sync_targets_lead">Dabar galima sinchronizuoti daugiau jūsų duomenų</string>
+  <string name="new_sync_targets_detail">Mano dokumentus, DI nustatymus ir skaitymo pažangą taip pat galima sinchronizuoti. Įjunkite juos įrenginio sinchronizavimo nustatymuose.</string>
+  <!--end dialog copy: B3b-->
+  <!--welcome screen and link errors-->
+  <string name="welcome_tab_easy">Paprastas</string>
+  <string name="welcome_tab_advanced">Išplėstinis</string>
+  <string name="welcome_quick_start_title">Greita pradžia</string>
+  <string name="welcome_quick_start_message">Atsisiųskite rekomenduojamas Biblijas, žodynus ir kryžmines nuorodas, kad galėtumėte pradėti.</string>
+  <string name="welcome_quick_start_button">Atsisiųsti ir pradėti</string>
+  <string name="welcome_redownload_hint">Rasti ankstesni dokumentai</string>
+  <string name="welcome_redownload_hint_action">Atsisiųsti iš naujo</string>
+  <string name="error_opening_link">Nepavyko atidaryti nuorodos. Nerasta programos, galinčios apdoroti: %s</string>
 </resources>

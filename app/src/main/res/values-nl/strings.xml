@@ -1,5 +1,37 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <resources>
+  <string name="desktop_webview2_startup_error">AndBible kon WebView2 niet starten, dat nodig is om bijbeltekst weer te geven. Installeer of herstel de Microsoft Edge WebView2 Evergreen Runtime via:\n%1$s\n\nDetails staan in het logbestand:\n%2$s</string>
+  <string name="desktop_webview2_graphics_error">AndBible heeft Direct3D-graphics nodig om bijbeltekst met WebView2 weer te geven. De huidige grafische renderer is %1$s. Controleer uw grafische stuurprogramma en Direct3D-ondersteuning.\n\nDetails staan in het logbestand:\n%2$s</string>
+  <string name="desktop_webview2_no_direct3d_adapter">AndBible heeft Direct3D 12-graphics nodig om Bijbeltekst met WebView2 weer te geven, maar geen van de grafische adapters van deze computer kan hiervoor worden gebruikt: %1$s. Een nieuwere grafische driver kan helpen.\n\nDetails staan in het logbestand:\n%2$s</string>
+  <string name="desktop_ui_scale_title">UI-schaal</string>
+  <string name="desktop_ui_scale_percent">%d%%</string>
+  <string name="desktop_ui_scale_current_value">Huidige waarde: %s</string>
+  <string name="desktop_ui_scale_effective">%1$d%% (deze sessie: %2$d%%)</string>
+  <string name="desktop_ui_scale_overridden">%d%% (overschreven in deze sessie)</string>
+  <string name="desktop_ui_scale_overridden_effective">%1$d%% (overschreven in deze sessie: %2$d%%)</string>
+  <string name="desktop_ui_scale_summary">Pas de automatische schaal van de interface aan. Opnieuw opstarten vereist. De grootte van de Bijbeltekst wordt apart ingesteld.</string>
+  <string name="desktop_update_setting_title">Controleren op updates</string>
+  <string name="desktop_update_interval_daily">Dagelijks</string>
+  <string name="desktop_update_interval_weekly">Wekelijks</string>
+  <string name="desktop_update_interval_monthly">Maandelijks</string>
+  <string name="desktop_update_interval_never">Nooit</string>
+  <string name="desktop_update_setting_summary">Van github.com</string>
+  <string name="desktop_beta_update_setting_title">Openbare bètaversies aanbieden</string>
+  <string name="desktop_beta_update_setting_summary">Bied ook openbare bètaversies aan. Als dit uit staat, krijgt een bètainstallatie alleen productieversies.</string>
+  <string name="desktop_update_consent_title">Controleren op updates?</string>
+  <string name="desktop_update_consent_message">AndBible kan eenmaal per week op github.com controleren of er een nieuwere versie is. GitHub ziet je IP-adres; er wordt verder niets verzonden. Je kunt dit later wijzigen in de instellingen.</string>
+  <string name="desktop_update_consent_yes">Controleren op updates</string>
+  <string name="desktop_update_consent_no">Niet controleren</string>
+  <string name="desktop_update_available_title">Nieuwe versie beschikbaar</string>
+  <string name="desktop_update_available_message">AndBible %1$s is beschikbaar. U heeft %2$s.</string>
+  <string name="desktop_update_download">Downloaden</string>
+  <string name="desktop_update_whats_new">Wat is er nieuw</string>
+  <string name="desktop_update_snooze_day">Herinner me morgen</string>
+  <string name="desktop_update_snooze_week">Herinner me over een week</string>
+  <string name="desktop_update_snooze_month">Herinner me over een maand</string>
+  <string name="desktop_update_skip">Deze versie overslaan</string>
+  <string name="desktop_update_dont_notify">Geen melding meer geven over updates</string>
+  <string name="desktop_update_reenable">Je kunt updatecontroles weer inschakelen via Instellingen → Controleren op updates.</string>
   <string name="app_name_andbible">AndBible</string>
   <string name="app_name_short">Bijbelstudie</string>
   <string name="app_name_medium">Bijbelstudie (And Bible)</string>
@@ -32,6 +64,17 @@
   <string name="other">Anders</string>
   <string name="contact">Contact</string>
   <string name="help_and_tips">Help &amp; tips</string>
+  <string name="help_tab_tips">Tips</string>
+  <string name="help_tab_user_guide">Gebruikershandleiding</string>
+  <string name="help_user_guide_intro">De volledige gebruikershandleiding staat op andbible.org. Pagina\'s openen in je browser.</string>
+  <string name="help_user_guide_home">Startpagina van de handleiding</string>
+  <string name="help_read_in_user_guide">Lees in de gebruikershandleiding</string>
+  <string name="help_in_user_guide">Hulp in de gebruikershandleiding</string>
+  <string name="help_matching_section">Bijbehorende sectie</string>
+  <string name="help_read_page">Lees in de gebruikershandleiding: %1$s</string>
+  <string name="help_tutorial_videos">Instructievideo\'s</string>
+  <string name="help_watch_in_order">Bekijk de instructievideo\'s op volgorde</string>
+  <string name="help_play_video">Video afspelen: %1$s</string>
   <string name="administration">Administratie</string>
   <string name="rate_application">Beoordelen</string>
   <string name="chooce_document">Document kiezen</string>
@@ -49,15 +92,20 @@
   <string name="indexing_wait_msg">Als het indexeren klaar is, zal het zoekscherm verschijnen.</string>
   <string name="index_create">Creëren</string>
   <string name="rebuild_index">Index opnieuw samenstellen</string>
-  <string name="search_in">Zoeken in %s</string>
   <string name="do_in_background">Doorgaan in de achtergrond</string>
   <string name="rebuild_index_button">Opnieuw bouwen</string>
   <string name="creating_index_for">Index maken voor %s...</string>
+  <!--Progress texts of JSword jobs (installing and downloading documents)-->
+  <string name="installing_book">Boek installeren: %s</string>
+  <string name="downloading_job">Downloaden: %s</string>
+  <string name="downloading_files">Bestanden downloaden</string>
+  <string name="install_initializing">Initialiseren</string>
+  <string name="install_copying_config">Configuratiebestand kopiëren</string>
+  <string name="progress_done">Klaar</string>
   <!--X results in module Y-->
   <string name="search_with_results2">%1$s resultaten in %2$s</string>
   <!--Tasks-->
   <string name="progress_status">Voortgang</string>
-  <string name="task_kill_warning">Deze langlopende taken kunnen beëindigd worden als je overschakelt naar een andere app.</string>
   <string name="no_tasks_running">Er worden momenteel geen taken uitgevoerd.</string>
   <!--Search-->
   <string name="search_words_group_prompt">Verzen zoeken</string>
@@ -68,6 +116,8 @@
   <string name="search_result_count">%d items gevonden</string>
   <string name="search_showing_first">Te veel items. De eerste %d worden getoond.</string>
   <string name="search_bible_section_group_prompt">Waar te zoeken</string>
+  <string name="search_type_prompt">Zoektype</string>
+  <string name="search_show_results">Zoekresultaten tonen</string>
   <string name="search_all_bible">Gehele bijbel</string>
   <string name="search_new_testament">Nieuwe Testament</string>
   <string name="search_old_testament">Oude Testament</string>
@@ -80,8 +130,45 @@
   <string name="search_what">Zoek \"%s\"</string>
   <!--Multi-translation search-->
   <string name="search_translations">Vertalingen</string>
+  <string name="recent_searches">Recente zoekopdrachten</string>
+  <!--F6: the reading toolbar's search mode. NB search_options, not search_settings: the latter
+         already exists (line ~819) as the Settings screen's "search within settings" hint, a
+         different meaning that happens to share the English wording.-->
+  <string name="search_close">Zoeken sluiten</string>
+  <string name="search_options">Zoekinstellingen</string>
+  <string name="search_submit">Zoeken</string>
+  <string name="search_clear">Zoektekst wissen</string>
+  <string name="search_engine_changed_reindex">De zoekmachine is bijgewerkt. De zoekindex moet opnieuw worden aangemaakt; dit kan even duren.</string>
+  <string name="search_unsupported_syntax">Deze zoekopdracht gebruikt syntaxis die niet wordt ondersteund: %s</string>
+  <string name="search_regex">Reguliere expressie (experimenteel)</string>
+  <string name="search_regex_summary">Regex</string>
+  <string name="search_results_truncated">Het zoeken duurde te lang en is gestopt. De resultaten zijn onvolledig; probeer een eenvoudigere expressie.</string>
+  <string name="search_invalid_regex">Ongeldige reguliere expressie: %1$s</string>
+  <string name="search_regex_too_many_wildcards">Deze reguliere expressie heeft te veel open jokertekens (zoals .* of \\w+). Gebruik er minder, of beperk ze, bijvoorbeeld met .{0,40}.</string>
+  <string name="search_regex_nested_repetition">Deze reguliere expressie herhaalt een groep die zelf een herhaling bevat, zoals (a+)+. Het vergelijken kan dan vrijwel eindeloos duren. Herschrijf de expressie zonder geneste herhalingen.</string>
+  <string name="search_regex_busy">Een eerdere zoekopdracht met een reguliere expressie draait nog op de achtergrond. Probeer het zo opnieuw; als die niet klaar komt, start je de app opnieuw.</string>
+  <!--F6: shown while indexing runs inside the reading view's search sheet. Distinct from
+         indexing_wait_msg, which says the user will be taken to the search screen — true of the
+         classic Activity chain, false here, where the search runs in place.-->
+  <string name="search_indexing_then_search">Wanneer het indexeren klaar is, wordt de zoekopdracht automatisch uitgevoerd.</string>
+  <!--F6 Task 10: shown as a snackbar when the reading view's search finds the active document
+         unsearchable at all — a dictionary or SWORD general book. Replaces two prior silent
+         no-ops (a zero-result search, and an unindexed EPUB that did nothing).-->
+  <string name="search_not_available_for_document">%1$s kan niet worden doorzocht</string>
+  <!--Same message when the document has no name to show — reachable when the reading view has no
+         current document at all (e.g. an error page), which is itself one of the unsearchable cases.-->
+  <string name="search_not_available">Dit document kan niet worden doorzocht</string>
+  <string name="search_indexing_notification_title">Zoekindex wordt aangemaakt</string>
   <string name="choose_translations">Kies vertalingen…</string>
-  <string name="multi_search_results">%1$d verzen in %2$d vertalingen</string>
+  <string name="multi_search_count_summary">%1$s in %2$s</string>
+  <plurals name="multi_search_verse_count">
+    <item quantity="one">%1$d vers</item>
+    <item quantity="other">%1$d verzen</item>
+  </plurals>
+  <plurals name="multi_search_translation_count">
+    <item quantity="one">%1$d vertaling</item>
+    <item quantity="other">%1$d vertalingen</item>
+  </plurals>
   <string name="search_index_not_created">geen index</string>
   <!--Preferences-->
   <string name="prefs_show_verseno_title">Hoofdstuk- en versnummers</string>
@@ -89,15 +176,25 @@
   <string name="prefs_e_ink_mode_title">Zwart-wit-weergave</string>
   <string name="prefs_eink_mode_summary">Gebruik de applicatie in monochrome modus (geen kleur), meer geschikt voor e-readers.</string>
   <string name="prefs_display_color_mode_title">Kleurmodus</string>
-  <string name="prefs_display_color_mode_summary">Kies hoe kleuren worden weergegeven. Kleur e-ink houdt een zwart-witbasis aan, maar toont bladwijzerkleuren, de indicator voor het actieve venster en hulplijnen in kleur — voor kleur e-ink-schermen.</string>
+  <string name="prefs_display_color_mode_summary">Kies hoe kleuren worden weergegeven. Monochroom gebruikt alleen zwart en wit, voor e-inkschermen; gemarkeerde bladwijzers worden vetgedrukt weergegeven. Kleuren-e-ink ziet eruit als Monochroom, maar behoudt de markerings- en onderstrepingskleuren van bladwijzers — voor kleuren-e-inkschermen.</string>
+  <string name="prefs_use_system_colors_title">Systeemkleuren gebruiken (Material You)</string>
+  <string name="prefs_use_system_colors_summary">Volg de kleuren van je achtergrond. Een werkbladkleur en de e-inkt-kleurmodi hebben nog steeds voorrang.</string>
+  <string name="prefs_exact_workspace_color_title">De exacte werkbladkleur gebruiken</string>
+  <string name="prefs_exact_workspace_color_summary">De leeswerkbalk en de knoppen van het actieve venster tonen je werkbladkleur precies zoals gekozen, in plaats van een zachtere tint die daarvan is afgeleid.</string>
   <string name="prefs_display_color_mode_normal">Normaal</string>
   <string name="prefs_display_color_mode_bw">Zwart-wit</string>
+  <string name="prefs_display_color_mode_monochrome">Monochroom</string>
   <string name="prefs_display_color_mode_color_eink">Kleur e-ink</string>
   <string name="prefs_eink_settings_cat">E-ink instellingen</string>
   <string name="prefs_eink_display_title">E-ink functies</string>
   <string name="prefs_eink_display_summary">Schakel e-ink specifieke functies in (paginascrolknoppen, scrolhulplijnen)</string>
   <string name="prefs_disable_animations_title">Schakel animaties uit</string>
   <string name="prefs_disable_animations_summary">Schakel diverse animaties uit, zoals gelijkmatig scrollen.</string>
+  <string name="prefs_show_activity_in_menu_title">Achtergrondactiviteit tonen in het menu</string>
+  <string name="prefs_show_activity_in_menu_summary">Downloads, synchronisatie, voortgang van indexering en fouten, in het ⋮-menu</string>
+  <string name="prefs_system_notifications_title">Systeemmeldingen</string>
+  <string name="prefs_system_notifications_denied">Uitgeschakeld in de iOS-instellingen</string>
+  <string name="prefs_system_notifications_summary">Meld mislukt achtergrondwerk, lange downloads die klaar zijn terwijl AndBible op de achtergrond draait, en de voortgang ervan</string>
   <string name="prefs_disable_click_to_edit_title">Klik-om-te-bewerken uitschakelen in studiepad</string>
   <string name="prefs_disable_click_to_edit_summary">Vereist de bewerkknop om notities in het studiepad te bewerken.</string>
   <string name="prefs_notes_content_type_title">Formaat voor nieuwe bladwijzernotities</string>
@@ -138,6 +235,13 @@
   <string name="prefs_auto_track_reading_summary">Hoofdstukken automatisch als gelezen markeren wanneer u erdoorheen scrolt</string>
   <string name="reading_progress_read_count_scale">Gelezen\nAantal</string>
   <string name="reading_progress_percent_read_scale">Procent\nGelezen</string>
+  <string name="monochrome_activity_count">Aantal activiteiten: %d</string>
+  <string name="monochrome_cell_count">%d x</string>
+  <string name="monochrome_cell_level">%d/4</string>
+  <string name="monochrome_percent">%s%%</string>
+  <string name="monochrome_count">Aantal: %d</string>
+  <string name="monochrome_level">Niveau: %d/4</string>
+  <string name="monochrome_buckets">Grijs: geen; omlijnd: gedeeltelijk; gevuld: volledig of hoogste niveau. Selecteer een item voor exacte waarden.</string>
   <string name="reading_progress_percent_label">%d%%</string>
   <string name="reading_progress_history_title">Leesgeschiedenis</string>
   <string name="reading_progress_history_for">Leesvoortgang voor %1$s</string>
@@ -155,10 +259,19 @@
   <string name="prefs_night_mode_automatic">Automatisch</string>
   <string name="prefs_night_mode_system">Systeem</string>
   <string name="options_menu_night_mode">Nachtweergave</string>
+  <string name="options_menu_sync_now">Nu synchroniseren</string>
+  <string name="exit_sync_title">Wijzigingen synchroniseren…</string>
+  <string name="exit_sync_body">Je wijzigingen worden naar je andere apparaten gestuurd. Dit kan een paar seconden duren.</string>
+  <string name="exit_sync_quit_now">Nu afsluiten</string>
+  <string name="exit_sync_closing">Afsluiten…</string>
+  <string name="sync_now_no_network">Geen netwerkverbinding</string>
   <string name="prefs_navigate_to_verse_title">Navigeer naar vers</string>
   <string name="prefs_navigate_to_verse_summary">Kies een vers (en hoofdstuk) bij het selecteren van een passage</string>
   <string name="prefs_open_links_in_special_window_title">Koppelingenscherm</string>
   <string name="prefs_open_links_in_special_window_summary">Open koppelingen in speciaal venster voor snellere weergave van kruisverwijzingen en Strong\'s</string>
+  <string name="prefs_trusted_link_domains_title">Vertrouwde linkdomeinen</string>
+  <string name="prefs_trusted_link_domains_summary">Links naar deze domeinen worden zonder vragen geopend. Schakel een domein uit om er weer om gevraagd te worden.</string>
+  <string name="prefs_trusted_link_domains_empty">Nog geen. Vink \"Niet meer vragen\" aan bij het openen van een link om het domein toe te voegen.</string>
   <string name="prefs_text_size_sample_text">Voorbeeldtekst</string>
   <string name="prefs_screen_keep_on_title">Scherm ingeschakeld houden</string>
   <string name="prefs_screen_keep_on_summary">Voorkomen dat het scherm uitgaat tijdens het gebruiken van de app</string>
@@ -197,6 +310,16 @@
   <string name="workspace_text_options_link_summary">Tekstweergave-instellingen voor dit werkblad bewerken</string>
   <string name="global_text_options_link">Algemene tekstopties</string>
   <string name="global_text_options_link_summary">Standaard tekstweergave-instellingen voor alle werkbladen bewerken</string>
+  <string name="text_options_inherited_workspace">Werkblad</string>
+  <!--Text options of a workspace: the current window keeps its own value of this setting, so a change here does not show in it-->
+  <string name="text_options_window_override_chip">Eigen waarde in dit venster</string>
+  <!--Confirm dialog lead (opened by tapping the "own value in this window" chip); %s is the setting's name-->
+  <string name="text_options_window_override_confirm">De waarde “%s” van het werkblad in dit venster gebruiken?</string>
+  <string name="text_options_window_override_confirm_detail">De eigen waarde van het venster wordt verwijderd.</string>
+  <string name="text_options_window_override_note">Het huidige venster heeft hiervoor een eigen instelling, dus wijzigingen die hier worden gemaakt, zijn daarin niet zichtbaar.</string>
+  <!--Button: drop the current window's own value so it follows the workspace setting-->
+  <string name="text_options_use_in_window">Ook voor dit venster gebruiken</string>
+  <string name="text_options_inherited_global">Globaal</string>
   <string name="prefs_font_and_colors_title">Lettertype &amp; kleuren</string>
   <string name="prefs_text_layout_title">Tekstopmaak</string>
   <string name="prefs_strongs_and_morphology_title">Strong\'s &amp; morfologie</string>
@@ -218,12 +341,13 @@
   <string name="line_spacing_title">Regelafstand</string>
   <string name="line_spacing_summary">Stel de regelafstand in</string>
   <string name="select_none">Selecteer niets</string>
-  <string name="reset_are_you_sure">Weet u zeker dat u al deze waarden wilt terugzetten?</string>
   <string name="window_pinning_menutitle">Vensters vastzetten</string>
   <string name="hide_window_buttons_title">Vensterknoppen verbergen</string>
   <string name="hide_window_buttons_summary">Vensterknoppen aan de rechterzijde van het leesscherm zijn verborgen. Vensternavigatie aan de onderkant wordt weergegeven; u kunt het venster popup-menu openen door hier lang op te drukken.</string>
   <string name="hide_bible_reference_overlay_title">Laag met Schriftverwijzing verbergen</string>
   <string name="hide_bible_reference_overlay_summary">De semitransparante laag met Schriftverwijzing niet tonen als de app in volledig-scherm-weergave wordt gebruikt.</string>
+  <string name="text_under_window_buttons_title">Tekst onder vensterknoppen tonen</string>
+  <string name="text_under_window_buttons_summary">De bijbeltekst loopt door tot onderaan het scherm, onder de knoppenbalk van de vensters. Indien uit, blijft er onder de balk een strook vrij in de onderste vensters die de balk overspant.</string>
   <string name="full_screen_hide_buttons_pref_title">Verberg vensterknoppen-balk in volledig scherm</string>
   <string name="full_screen_hide_buttons_pref_summary">Bij het overschakelen naar volledig-scherm-weergave wordt de balk met vensterknoppen onderaan het scherm automatisch verborgen.</string>
   <string name="prefs_hide_status_bar_title">Statusbalk verbergen</string>
@@ -241,6 +365,8 @@
   <string name="word_not_found_in_dictionaries">Woord niet gevonden in een woordenboek</string>
   <string name="prefs_top_margin_title_mm">Bovenmarge (%dmm)</string>
   <string name="font_size_title">Lettergrootte</string>
+  <string name="font_preview_verse_number">16</string>
+  <string name="font_preview_verse">Want alzo lief heeft God de wereld gehad, dat Hij Zijn eniggeboren Zoon gegeven heeft, opdat een iegelijk, die in Hem gelooft, niet verderve, maar het eeuwige leven hebbe.</string>
   <string name="font_size_title_pt">Lettergrootte (%d pt)</string>
   <string name="prefs_font_text_size_summary">Pas de lettergrootte van de tekst aan</string>
   <string name="pref_font_family_label_name">Lettertype (%s)</string>
@@ -253,9 +379,12 @@
   <string name="create_bookmark_with_a_note">Maak een nieuwe bladwijzer met een notitie</string>
   <!--Colors preferences-->
   <string name="prefs_text_colors_menutitle">Kleurinstellingen</string>
-  <string name="window_color_settings_title">Instellingen voor schermkleur.</string>
-  <string name="workspace_color_settings_title">Standaard kleurinstellingen voor werkblad</string>
+  <string name="global_color_settings_title">Kleurinstellingen (globaal)</string>
+  <string name="window_color_settings_title">Kleurinstellingen (venster)</string>
+  <string name="workspace_color_settings_title">Kleurinstellingen (werkblad)</string>
   <string name="color_workspace">Werkblad kleur</string>
+  <!--Screen-reader state of the workspace colour swatch when the workspace has no colour of its own and follows the theme-->
+  <string name="color_workspace_default">Standaard</string>
   <string name="color_text">Tekstkleur</string>
   <string name="color_background">Achtergrondkleur</string>
   <string name="colors_day_mode_title">Dagweergave</string>
@@ -273,6 +402,9 @@
   <string name="copy_settings_to_workspace">Werkblad</string>
   <string name="copy_settings_to_window">Venster%1$d (%2$s: %3$s)</string>
   <string name="copy_settings_to_global">Algemene standaarden</string>
+  <string name="copy_settings_to_workspaces">Naar andere werkbladen…</string>
+  <string name="copy_settings_to_global_defaults">Naar globale standaardwaarden…</string>
+  <string name="menu_back">Terug</string>
   <string name="change_to_normal">Wisselen naar normaal venster</string>
   <string name="window_pin_mode">Zet vast</string>
   <!--Notes screen-->
@@ -286,7 +418,6 @@
   <string name="download_source_last_updated">Document lijsten voor het laatst ververst: %s.</string>
   <string name="download_refreshing_book_list">Lijst van beschikbare documenten op document servers verversen...</string>
   <string name="download_source_message1">Documenten worden gedownload van de volgende bronnen:</string>
-  <string name="download_document_confirm_prefix">Downloaden</string>
   <string name="error_downloading">Fout tijdens downloaden. Controleer uw internet verbinding svp.</string>
   <string name="error_downloading_status">De server die %1$s bevat, geeft een foutmelding vanwege%2$s (%3$d).</string>
   <string name="storage_space_warning">Onvoldoende lokale opslagruimte.</string>
@@ -296,17 +427,25 @@
   <string name="chooce_language_hint">Taal</string>
   <string name="one_more_back_press">Druk opnieuw  op \'terug\' om de app te sluiten</string>
   <string name="document_filter_results">%d documenten</string>
-  <string name="download_question_title">Wilt u verder gaan met documenten downloaden?</string>
-  <string name="download_question_message">Als u in een land woont waar vervolging is, zult u mogelijk voorzichtig moeten zijn met het downloaden van Christelijke materialen via internet. 
-Het is mogelijk veiliger om modules in zip-bestanden te verkrijgen en te installeren via \"Documenten laden vanuit Zip\". Weet u zeker dat u door wilt gaan met downloaden?
-Alle downloads van module servers zijn versleuteld (HTTPS).</string>
-  <string name="do_not_ask_again">Ja, niet meer vragen</string>
+  <string name="document_not_in_any_repository">%1$s staat in geen enkele opslagplaats. Mogelijk moet het handmatig worden geïnstalleerd, of probeer documentsynchronisatie.</string>
+  <string name="activity_show_all">Alles tonen (%1$d)</string>
+  <string name="activity_failed_badge">%1$d mislukt</string>
+  <string name="activity_attention_badge">%1$d vragen aandacht</string>
+  <string name="activity_combined_badge">%1$d mislukt, %2$d vragen aandacht</string>
+  <string name="activity_running_description">Achtergrondwerk actief</string>
+  <string name="activity_running">Actief</string>
+  <string name="activity_recent">Recent</string>
+  <string name="activity_clear_finished">Voltooide wissen</string>
+  <string name="activity_title">Achtergrondactiviteit</string>
+  <string name="activity_empty">Niets actief</string>
+  <string name="activity_failed_toast">%1$s — zie menu</string>
   <string name="recommended_document">Aanbevolen!</string>
   <string name="about_version_history">Versiegeschiedenis: %s</string>
   <string name="download_errors">Downloadfouten</string>
   <string name="failed_repositories_message">Verbinding met de volgende documentserver is mislukt: \n\n%s\n\n</string>
   <string name="failed_downloads_message">De volgende bestanden zijn niet gedownload:\n\n%s\n\n</string>
   <string name="cant_delete_document">Dit document kan niet verwijderd worden.</string>
+  <string name="bad_document_warning">Dit document heeft bekende problemen.</string>
   <!--Install zip file-->
   <string name="install_zip">Document laden uit bestanden.</string>
   <string name="install_zip_module">Bijbelmodule installeren</string>
@@ -316,10 +455,9 @@ Alle downloads van module servers zijn versleuteld (HTTPS).</string>
   <string name="checking_zip_file">Bezig met controleren van opgegeven bestand...</string>
   <string name="invalid_module">Het bestand bevat geen geldige SWORD-module</string>
   <string name="install_zip_title">Even geduld. Modules worden geladen uit het bestand.</string>
-  <string name="overwrite_files">De volgende bestanden bestaan al: %s. Overschrijven?</string>
   <string name="overwrite_files_title">Bestanden overschrijven?</string>
   <string name="could_not_overwrite_files">Kan bestanden niet overschrijven: %s. Afgezien hiervan was de installatie succesvol.</string>
-  <string name="install_do_you_want">Wil je module (%s) installeren?</string>
+  <string name="module_backup_restore">Dit bestand is een back-up van AndBible-documenten. Wil je de documenten daaruit terugzetten?</string>
   <!--Daily Reading Plan-->
   <string name="rdg_plan_title">Leesplan</string>
   <string name="reading_plans_plural">Leesplannen</string>
@@ -327,14 +465,8 @@ Alle downloads van module servers zijn versleuteld (HTTPS).</string>
   <string name="rdg_plan_day">Dag %s</string>
   <string name="rdg_plan_set_start_date">Stel startdatum in...</string>
   <string name="set_current_day">Stel huidige dag in...</string>
-  <string name="msg_set_current_day_reading_plan">Hiermee zal vandaag worden ingesteld als de huidige dag in dit leesplan. Alle voorgaande dagen zullen als gelezen worden gemarkeerd. Doorgaan?</string>
   <string name="done">Klaar</string>
-  <string name="reset_plan_question">Weet u zeker dat u dit plan wilt terugzetten?</string>
   <string name="import_reading_plan">Importeer leesplan</string>
-  <string name="plan_duplicate_user_plan">
-Er staat een gebruikers leesplan op de SD-kaart
-jsword/readingplan met dezelfde naam als het interne leesplan. Het kan hier niet in de lijst gezet worden . 
-Verander de naam van het bestand naar iets anders, maar laat de bestandsextensie hetzelfde als .properties</string>
   <string name="plan_name_y1ntpspr">NT, Psalmen en Spreuken in een jaar</string>
   <string name="plan_description_y1ntpspr">
 Met dank aan HEARTLIGHT Internet Magazine,
@@ -367,7 +499,8 @@ Komt van Wholesome Words, http://www.wholesomewords.org/, toestemming verleend.<
   <string name="delete_index">Zoekindex verwijderen</string>
   <string name="about">Over</string>
   <string name="delete_doc">%s verwijderen?</string>
-  <string name="delete_search_index_doc">Index van %s verwijderen?</string>
+  <string name="download_again">Opnieuw downloaden</string>
+  <string name="delete_docs_confirm">Deze documenten verwijderen?</string>
   <!--Verse context menu-->
   <string name="notes">Voetnoten en verwijzingen</string>
   <string name="share_verse">Delen...</string>
@@ -387,6 +520,7 @@ Komt van Wholesome Words, http://www.wholesomewords.org/, toestemming verleend.<
   <string name="assign_labels">Labels toewijzen</string>
   <string name="new_item">Nieuw</string>
   <string name="label_name_prompt">Naam</string>
+  <string name="new_label_default_name">Label %d</string>
   <string name="label_unlabelled">Ongelabeld</string>
   <string name="add_bookmark1">Bladwijzer</string>
   <string name="add_bookmark3">Selectie</string>
@@ -400,16 +534,11 @@ Komt van Wholesome Words, http://www.wholesomewords.org/, toestemming verleend.<
   <string name="auto_assign_labels_title">Labelinstellingen</string>
   <string name="auto_assign_labels">Auto-toewijzen &amp; Favoriete labels</string>
   <string name="auto_assign_labels1">Automatisch toewijzen label aan nieuwe bladwijzers</string>
-  <string name="auto_assign_labels_primary">Auto-toewijzen als primair</string>
+  <string name="auto_assign_labels_primary">Automatisch toewijzen als hoofdlabel</string>
   <!--can be removed-->
-  <string name="marker_style">Gebruik alleen een bladwijzericoon voor selectie-bladwijzers</string>
-  <string name="marker_style_whole_verse">Gebruik alleen een bladwijzericoon voor de hele-vers bladwijzers</string>
-  <string name="hide_style">Verberg selectie-bladwijzers</string>
-  <string name="hide_style_whole_verse">Verberg hele-vers bladwijzers</string>
   <string name="bookmark_warning">Er zijn bladwijzers en/of notities voor dit document</string>
   <string name="bookmark_warning2">
 Als de indeling van het document is veranderd, kan het bijwerken van het document de bladwijzers/notities van plek laten veranderen of zelfs compleet laten verdwijnen uit het document </string>
-  <string name="bookmark_warning3">Wil je nog steeds de module updaten?</string>
   <string name="bookmark_warning4">Het wordt aanbevolen om een reservekopie te maken van de module voordat je hem bijwerkt.</string>
   <!--Sort orders used for Bookmarks and MyNotes-->
   <string name="sort_by_date">Datumvolgorde</string>
@@ -439,6 +568,8 @@ Als de indeling van het document is veranderd, kan het bijwerken van het documen
   <string name="rewind">Terug </string>
   <string name="forward">Vooruit</string>
   <string name="tts_lang_not_available">De taal is niet beschikbaar.</string>
+  <string name="tts_engine_not_available">Tekst-naar-spraak werkt niet op dit apparaat. Controleer of er een spraakengine is geïnstalleerd en ingeschakeld in de tekst-naar-spraakinstellingen van het systeem.</string>
+  <string name="tts_audio_focus_denied">Voorlezen kon niet starten omdat een andere app het geluid gebruikt.</string>
   <!--Speak - Bible-->
   <string name="speak_speed_title">Voorleessnelheid</string>
   <string name="speak_and_play_earcons_title">Earcon-geluiden voorlezen en afspelen voor</string>
@@ -448,6 +579,10 @@ Als de indeling van het document is veranderd, kan het bijwerken van het documen
   <string name="speak_bookmarks_menu_title">Bladwijzer voorlezen</string>
   <string name="speak_advanced_settings">Geavanceerde instellingen</string>
   <string name="speak_sleep_timer_title">Slaaptimer</string>
+  <string name="speak_sleep_timer_minutes">%d min</string>
+  <string name="speak_sleep_timer_custom">Aangepast…</string>
+  <string name="speak_sleep_timer_off">Uit</string>
+  <string name="speak_other_settings">Overig</string>
   <string name="speak_no_books_available">Geen voor te lezen boeken</string>
   <string name="speak_general_error">Voorlezen kon niet gestart worden voor dit boek</string>
   <string name="repeat_passage">Passage herhalen</string>
@@ -463,19 +598,68 @@ Als de indeling van het document is veranderd, kan het bijwerken van het documen
   <string name="conf_change_chapter">Hoofdstukwijzigingen</string>
   <string name="conf_change_title">Titels</string>
   <string name="conf_speak_footnotes">Voetnoten</string>
+  <string name="speak_links">Links en Bijbelverwijzingen voorlezen</string>
   <string name="conf_speak_sleep_timer">Slaaptimer instellen</string>
   <string name="sleep_timer_title">Slaaptijd, in minuten</string>
   <string name="sleep_timer_set">Slaaptimer instellen. Timer ingesteld op %d minuten</string>
   <string name="sleep_timer_started">Slaaptimer gestart; %d minuten</string>
   <string name="sleep_timer_active_at">Slaaptimer: nog %s minuten te gaan.</string>
   <string name="speak_next">Volgende</string>
+  <string name="speak_close_bar">Voorleesbalk sluiten</string>
   <string name="speak_previous">Vorige</string>
+  <string name="widget_play">Afspelen</string>
   <string name="widget_toggle_sleep_timer">Slaaptimer in-/uitschakelen</string>
-  <string name="widget_bookmark_helptext">Snelkoppelingen voor het voorlezen van bladwijzers verschijnen hier.</string>
+  <!--Home-screen widgets (#184)-->
+  <string name="widget_speak_name">Voorlezen</string>
+  <string name="widget_speak_text_name">Voorlezen met tekst</string>
+  <string name="widget_listening_list_name">Luisterlijst</string>
+  <string name="widget_verse_name">Vers</string>
+  <string name="widget_continue_from">Verder vanaf %1$s · %2$s</string>
+  <string name="widget_continue_listening">Verder luisteren</string>
+  <string name="widget_paused">Gepauzeerd</string>
+  <string name="widget_percent">%d %%</string>
+  <string name="widget_status_line">%1$s · %2$d %% · %3$s</string>
+  <string name="widget_listening_list_empty_title">Nog geen voorlees-bladwijzers</string>
+  <string name="widget_listening_list_empty_text">Bladwijzers met het label Voorlezen verschijnen hier. Schakel automatische bladwijzers in bij de voorleesinstellingen, of voeg het label toe aan een willekeurige bladwijzer.</string>
+  <string name="widget_open_app">AndBible openen</string>
+  <string name="widget_open_app_to_load">Open AndBible om verzen te laden</string>
+  <string name="widget_verse_unavailable_no_bible">Installeer een bijbel om hier verzen te zien</string>
+  <string name="widget_verse_unavailable_label_missing">Het label van deze widget bestaat niet meer. Tik om verzen te kiezen.</string>
+  <string name="widget_verse_unavailable_label_empty">Dit label heeft nog geen bijbelbladwijzers. Tik om andere verzen te kiezen.</string>
+  <string name="widget_verse_unavailable_no_reading_plan">Er is geen leesplan actief. Tik om andere verzen te kiezen.</string>
+  <string name="widget_verse_source_random_whole_bible">Willekeurig vers</string>
+  <string name="widget_verse_source_random_new_testament">Willekeurig vers · Nieuwe Testament</string>
+  <string name="widget_verse_source_random_psalms_proverbs">Willekeurig vers · Psalmen &amp; Spreuken</string>
+  <string name="widget_shuffle">Vers verwisselen</string>
+  <string name="widget_speak_verse">Vers voorlezen</string>
+  <string name="widget_verse_config_title">Versen-widget</string>
+  <string name="widget_verse_config_source_label">Versen uit</string>
+  <string name="widget_verse_config_source_label_option">Een label</string>
+  <string name="widget_verse_config_source_random">Willekeurig vers</string>
+  <string name="widget_verse_config_random_whole">Hele bijbel</string>
+  <string name="widget_verse_config_random_nt">Nieuwe Testament</string>
+  <string name="widget_verse_config_random_psalms_proverbs">Psalmen &amp; Spreuken</string>
+  <string name="widget_verse_config_source_plan">Leesplan van vandaag</string>
+  <string name="widget_verse_config_changes">Wisselt</string>
+  <string name="widget_verse_config_daily">Dagelijks</string>
+  <string name="widget_verse_config_every_few_hours">Om de paar uur</string>
+  <string name="widget_verse_config_on_shuffle">Alleen als ik op verwisselen tik</string>
+  <string name="widget_verse_config_bible">Bijbel</string>
+  <string name="widget_verse_config_bible_default">Standaard (%s)</string>
+  <string name="widget_verse_config_show_buttons">Knoppen voor verwisselen en voorlezen tonen</string>
+  <string name="widget_verse_config_show_source">Bron en datum tonen</string>
+  <string name="widget_verse_config_add">Widget toevoegen</string>
+  <string name="widget_verse_config_save">Opslaan</string>
+  <string name="widget_verse_source_reading_plan">Lezing van vandaag</string>
   <string name="speak_status_stopped">gestopt</string>
   <string name="speak_autobookmarking_disabled">Automatisch toevoegen aan bladwijzers uitgeschakeld!</string>
   <string name="system_speak_settings">TTS-instellingen van systeem openen</string>
   <string name="auto_assing_labels_help1">Hier kunt instellen welke labels automatisch toegewezen worden aan bladwijzers die u aanmaakt.</string>
+  <!--Round 17b: WORKSPACE-only help intro, replacing the stale values-en/strings.xml copy of
+         auto_assing_labels_help1 that still described the "Selected labels" section this round
+         removed from WORKSPACE. New English string rather than editing the old one, so the ~54
+         existing translations of auto_assing_labels_help1 (still used by ASSIGN) stay intact.-->
+  <string name="auto_assign_labels_help_intro_workspace">Hier kunt u labels toevoegen, bewerken en verwijderen, en aanpassen welke automatisch worden toegewezen aan bladwijzers die u aanmaakt.\n\nRecente labels: onlangs gebruikte labels.\nOverige labels: alle andere labels.\n\nGebruik de filteropties van de zoekbalk om alleen automatisch toegewezen of favoriete labels te zien.</string>
   <!--parameter is ether setting_scope_window or setting_scope_workspace-->
   <string name="setting_scope">Deze instelling heeft betrekking op %s.</string>
   <string name="setting_scope_window">dit venster</string>
@@ -562,6 +746,7 @@ Herhaal passage modus was automatisch uitgezet doordat spreken was gestart buite
   <string name="backup_backup_title">Waar backup opslaan?</string>
   <string name="backup_backup_message">Back-up naar telefoon of elders via Deel functie (email, Google Drive etc.)?</string>
   <string name="backup_phone_storage">Telefoonopslag</string>
+  <string name="backup_save_to_files">Opslaan in Bestanden</string>
   <string name="backup_and_restore">Back-up en herstel</string>
   <string name="backup_modules2">Back-up Documenten naar...</string>
   <string name="backup_app2">Back-up app (.apk file) naar ...</string>
@@ -576,15 +761,16 @@ Herhaal passage modus was automatisch uitgezet doordat spreken was gestart buite
   <!--Restore = overwrite existing. Import = merge into existing-->
   <string name="backup_restore_from2">Herstellen of importeren van...</string>
   <string name="backup_restore2">Herstellen of Importeren</string>
-  <string name="overwrite_something">Overschrijf %s?</string>
   <!--What items (study pads, bookmarks etc) user wants to restore from app db backup file?-->
   <string name="restore_database">Terugzetten Database bestand</string>
-  <string name="restore_confirmation">Overschrijf Mijn Notities, Bladwijzers, Studiemappen, Leesplannen en Werkbladen?</string>
   <string name="restore_success">Mijn Notities, Bladwijzers, Studiemappen, Leesplannen en Werkbladen succesvol teruggezet</string>
   <string name="downloading_backup">Downloaden back-up bestand...</string>
   <string name="loading_backup">Database laadt vanuit backup...</string>
   <string name="backup_success2">Mijn Notities, Bladwijzers, Studiemappen, Leesplannen en Werkbladen succesvol geback-upt.</string>
   <string name="backup_modules_success">Geselecteerde modules succesvol geback-upt.</string>
+  <string name="backup_modules_conflict">De back-up is niet gemaakt: %1$s en %2$s bevatten beide het bestand %3$s, met verschillende inhoud. Selecteer slechts één van beide en probeer het opnieuw.</string>
+  <!--One of the two books in backup_modules_conflict: book name, its module version, the folder it is installed in.-->
+  <string name="backup_modules_conflict_book">%1$s (versie %2$s, map %3$s)</string>
   <string name="backup_modules_email_subject_2">%s modules back-up</string>
   <string name="backup_modules_email_message_2">Toegevoegd is uw %1$s modules back-up, die de volgende modules bevat: %2$s</string>
   <string name="backup_email_subject_2">%sdatabase backup</string>
@@ -593,11 +779,36 @@ Herhaal passage modus was automatisch uitgezet doordat spreken was gestart buite
   <string name="exported_studypads_message">Jouw %s database bevat Bladwijzers en Notities gerelateerd aan gekoppelde geselecteerde Studiepaden. </string>
   <string name="restore_unsuccessfull">Database herstellen is mislukt. Misschien gaf u een verkeerd database bestand.</string>
   <string name="send_backup_file">Back-up bestand verzenden</string>
+  <string name="export_destination_title">Waarheen exporteren?</string>
+  <string name="export_destination_message">Sla de export op deze telefoon op, of stuur hem elders naartoe met Delen.</string>
+  <string name="send_export_file">Exportbestand verzenden</string>
   <string name="backup_modules_title">Selecteer welke modules geback-upt moeten worden</string>
   <string name="install_zip_canceled">Module installatie afgebroken</string>
-  <string name="ask_restore_or_import">Database voor %s kan hersteld worden (huidige database wordt verwijderd en geselecteerde database wordt ingeladen) of geïmporteerd (geselecteerde database wordt geïmporteerd in de bestaande database). Wat wil je doen?</string>
   <string name="restore">Herstellen</string>
   <string name="import2">Import</string>
+  <!--Name of the user's own copy of an add-on collection label when its name is taken. %1$s: the original name.-->
+  <string name="addon_label_copy_name">%1$s (kopie)</string>
+  <!--Add-on bookmark collections (read-only labels installed as add-on modules)-->
+  <!--Label name followed by the add-on module it comes from, e.g. "Comfort · Memory verses". %1$s: label, %2$s: module name.-->
+  <string name="addon_label_with_module">%1$s · %2$s</string>
+  <!--Info line in the label editor of a read-only add-on label. %1$s: the module name.-->
+  <string name="addon_label_from_module">Uit add-on %1$s</string>
+  <string name="addon_label_from_module_hint">Open de add-on in het documentenbeheer</string>
+  <string name="addon_label_read_only_note">Dit label, de bijbehorende bladwijzers en het StudiePad horen bij de add-on en kunnen niet worden bewerkt. Je kunt het als favoriet markeren, kiezen hoe deze werkruimte het toont en de verzen ervan zelf van een bladwijzer voorzien.</string>
+  <string name="addon_copy_to_my_labels">Kopiëren naar mijn labels</string>
+  <!--%1$s: name of the new, editable label.-->
+  <string name="addon_label_copied">Gekopieerd naar jouw label \"%1$s\"</string>
+  <!--Toast when a change to add-on collection content is refused. %1$s: the module name or initials.-->
+  <string name="addon_read_only">Deze inhoud komt uit de add-on %1$s en kan niet worden gewijzigd. Gebruik \"Kopiëren naar mijn labels\" voor een bewerkbare kopie.</string>
+  <!--Same as addon_read_only when the add-on that owns the content is unknown.-->
+  <string name="addon_read_only_unknown">Deze inhoud komt uit een add-on en kan niet worden gewijzigd. Gebruik \"Kopiëren naar mijn labels\" voor een bewerkbare kopie.</string>
+  <!--Toast when "Copy to my labels" fails.-->
+  <string name="addon_label_copy_failed">Het label kon niet worden gekopieerd</string>
+  <!--After a backup restore or StudyPad import. %1$d: the number of skipped items.-->
+    <plurals name="addon_items_skipped">
+        <item quantity="one">%1$d item uit de add-onverzameling is overgeslagen. Gebruik \"Kopiëren naar mijn labels\" op het label voor je eigen kopie.</item>
+        <item quantity="other">%1$d items uit de add-onverzameling zijn overgeslagen. Gebruik \"Kopiëren naar mijn labels\" op het label voor je eigen kopie.</item>
+    </plurals>
   <!--First argument is the name of first label, second and third are the counts of labels & bookmarks, respectively-->
   <string name="bookmarks_db_stats">\"%1$s\" en %2$s andere Label(s) / Studiepad(en) en %3$s Bladwijzers</string>
   <!--About-->
@@ -608,6 +819,9 @@ Herhaal passage modus was automatisch uitgezet doordat spreken was gestart buite
   <string name="module_about_repository">Distributie server: %s</string>
   <string name="module_about_osisId">OSIS ID: %s</string>
   <!--Bug reporting-->
+  <string name="startup_log_folder">Logmap</string>
+  <string name="open_log_folder">Logmap openen</string>
+  <string name="startup_report_bug">Een bug melden</string>
   <string name="send_bug_report_title">Terugkoppeling / foutrapportage</string>
   <string name="report_bug_email_subject_3">[%1$s] Bug-melding voor %2$s %3$s</string>
   <string name="report_bug_big_heading">SCHRIJF ALSTUBLIEFT UW TERUGKOPPELING OF FOUT RAPPORTAGE BOVEN DEZE LIJN</string>
@@ -629,27 +843,46 @@ Herhaal passage modus was automatisch uitgezet doordat spreken was gestart buite
   <string name="doc_type_all">Alle types</string>
   <string name="doc_type_bible">Bijbel</string>
   <string name="doc_type_commentary">Commentaar</string>
+  <!--Title of the second reading-toolbar button's quick sheet: commentaries, dictionaries, books and maps-->
+  <string name="documents_sheet_title">Documenten</string>
   <string name="doc_type_dictionary">Woordenboek</string>
   <string name="doc_type_book">Boek</string>
   <string name="doc_type_map">Kaart</string>
   <string name="doc_type_addons">Uitbreidingen</string>
+  <!--Round 17e-1: header for a TYPE-grouped list's category that has no dedicated bucket
+         (CrossWire DAILY_DEVOTIONS/GLOSSARY/QUESTIONABLE/ESSAYS/IMAGES etc.), distinct from "All"
+         which means "no specific value / could be any" in a filter context.-->
+  <string name="doc_type_other">Overig</string>
+  <string name="document_type_label">Documenttype</string>
   <!--Languages-->
   <string name="lang_default">Standaard</string>
   <!--General-->
   <string name="okay">Oké</string>
   <string name="cancel">Annuleren</string>
-  <string name="discard_changes_confirmation">Niet-opgeslagen wijzigingen verwijderen?</string>
+  <!--Settings editor sheets T5 — SettingsEditorSheet header-->
+  <string name="settings_editor_back">Terug</string>
+  <string name="settings_editor_close">Sluiten</string>
+  <string name="settings_editor_apply">Toepassen</string>
+  <string name="discard">Verwerpen</string>
+  <string name="remove">Verwijderen</string>
+  <string name="overwrite">Overschrijven</string>
+  <string name="set_current_day_action">Dag instellen</string>
   <string name="yes">Ja</string>
   <string name="no">Nee</string>
   <string name="error">Fout</string>
   <string name="please_wait">Wachten a.u.b.</string>
   <string name="all">Alles</string>
   <string name="reset_generic">Reset</string>
-  <string name="watch_tutorial_video">Bekijk de rondleidingsvideo (Engels)</string>
+  <string name="watch_tutorial_video_plain">Instructievideo bekijken</string>
   <string name="verse_not_found">Vers niet gevonden</string>
   <!--Errors-->
+  <string name="crash_recovery_continue">Doorgaan</string>
   <string name="report_error">Rapportage versturen</string>
   <string name="error_occurred">Er is een fout opgetreden</string>
+  <!--#4176: the crash safe mode, shown after the app crashed while starting-->
+  <string name="startup_crash_lead">De app is gestopt tijdens het opstarten</string>
+  <string name="startup_crash_detail">Stuur ons een foutrapport zodat we het probleem kunnen oplossen. Het bevat de foutdetails en informatie over je apparaat en appversie.</string>
+  <string name="startup_crash_try_again">Opnieuw proberen</string>
   <string name="error_occurred_crash_last_time">De laatste keer dat de applicatie werd gebruikt is het vastgelopen. Om ons te helpen om de fout op te lossen, zouden we het waarderen wanneer u ons een foutrapportage stuurt.</string>
   <string name="error_occurred_with_link">Er is een fout opgetreden. %s</string>
   <string name="error_no_content">Het geselecteerde vers bevat geen inhoud</string>
@@ -658,8 +891,28 @@ Herhaal passage modus was automatisch uitgezet doordat spreken was gestart buite
   <string name="error_key_not_in_document2">%1$s is niet gevonden in document %2$s.</string>
   <string name="empty_list">Geen te tonen items</string>
   <string name="error_skip">Overslaan</string>
+  <!--#4112: shown at startup when a database file holding the user's data is damaged. %1$s is a comma-separated list of database file names.-->
+  <string name="corrupt_database_headline">AndBible kan een deel van je gegevens niet openen</string>
+  <string name="corrupt_database_files_detail">Deze bestanden konden niet worden geopend: %1$s. Er is niets gewijzigd of verwijderd. Bij het resetten beginnen ze leeg en blijft elk beschadigd bestand op dit apparaat bewaard, hernoemd met .corrupt- plus de datum en tijd.</string>
+  <string name="corrupt_database_reset">Beschadigde gegevens opnieuw instellen</string>
+  <!--#4112: the reset of damaged data failed. %1$s is the database file name.-->
+  <string name="corrupt_database_reset_failed">De beschadigde gegevens konden niet opnieuw worden ingesteld: %1$s kon niet opzij worden gezet. Er is niets gewijzigd. Je kunt het opnieuw proberen, een foutrapport sturen of Back-up en herstel gebruiken.</string>
+  <!--#4112: notification and widget text when a widget, the media button or the speak notification could not open the app's data because it is damaged.-->
+  <string name="damaged_data_needs_attention">De gegevens van de app hebben aandacht nodig. Tik om de app te openen.</string>
+  <string name="debug_test_error">Testfout (debugbuild)</string>
+  <string name="bug_report_prepare_failed">Het rapport kon niet worden voorbereid of gedeeld. U kunt het opnieuw proberen, of Back-up en herstel gebruiken om uw gegevens op te slaan.</string>
+  <string name="bug_report_desktop_text">Straks wordt gevraagd waar het bugrapport moet worden opgeslagen. Daarna krijg je instructies om het naar het ontwikkelteam te sturen.</string>
   <string name="bug_report_email_title">Stuur bug rapport via email</string>
   <string name="bug_report_email_text">Selecteer uw email programma (bijvoorbeeld Gmail) om het rapport aan het team van ontwikkelaars te sturen.</string>
+  <string name="bug_report_manual_title">Rapport per e-mail verzenden</string>
+  <string name="bug_report_manual_text_saved">Het rapport is opgeslagen in <b>%1$s</b>.\n\nStuur een e-mail naar <b>%2$s</b> en voeg dat bestand als bijlage toe; een e-mailprogramma kan het niet voor je bijvoegen. Voorgesteld onderwerp: <b>%3$s</b>. Vertel in het bericht wat je hebt gedaan en wat er gebeurde.</string>
+  <string name="bug_report_manual_text_unsaved">Het rapport is opgeslagen op de plek die je koos.\n\nStuur een e-mail naar <b>%1$s</b> en voeg het opgeslagen rapportbestand als bijlage toe; een e-mailprogramma kan het niet voor je bijvoegen. Voorgesteld onderwerp: <b>%2$s</b>. Vertel in het bericht wat je hebt gedaan en wat er gebeurde.</string>
+  <string name="bug_report_subject_suggestion">AndBible %1$s bug: &lt;korte beschrijving&gt;</string>
+  <string name="bug_report_attach_line">Voeg het bestand %1$s als bijlage toe</string>
+  <string name="bug_report_copy_subject">Onderwerp kopiëren</string>
+  <string name="bug_report_copy_path">Bestandspad kopiëren</string>
+  <string name="bug_report_open_folder">Map openen</string>
+  <string name="bug_report_copy_address">Adres kopiëren</string>
   <!--Notifications-->
   <string name="notification_channel_tts_status">Tekst-naar-spraak</string>
   <string name="notification_channel_progress_status">Voortgangsmeldingen voor documentdownloads, etc.</string>
@@ -683,22 +936,43 @@ Herhaal passage modus was automatisch uitgezet doordat spreken was gestart buite
   <string name="search_settings">Zoekinstellingen</string>
   <string name="dismiss">Negeren</string>
   <string name="workspace_listing_with_current">%s (huidig)</string>
+  <string name="workspace_manage_workspaces">Werkbladen beheren…</string>
   <!--Beta notice-->
   <string name="beta_notice_title">Dit is een bètaversie!</string>
-  <string name="beta_notice_content_1">
-In de beta-versie zitten nieuwe functies die nog niet volledig zijn getest. Gebruik van beta versies kan onverwacht gedrag opleveren, ofwel bugs.
-Voor dagelijkse Bijbelstudie wordt aangeraden de stabiele versie te gebruiken.</string>
-  <string name="beta_notice_content_2">
-Beta gebruikers worden aangemoedigd om foutrapportages te sturen via Google Play of (bij voorkeur) via %s.</string>
-  <string name="beta_notice_content_3">Als je een programmeur bent, overweeg dan alsjeblieft om zelf foutoplossingen bij te dragen via %s. :-)</string>
-  <string name="beta_notice_github_issues">Github issues</string>
-  <string name="beta_notice_github">Github</string>
+  <string name="beta_notice_github_issues">GitHub issues</string>
+  <string name="beta_notice_github">GitHub</string>
   <string name="beta_notice_dismiss_until_update">Negeren tot volgende update</string>
-  <string name="stable_notice_title">Applicatie is vernieuwd!</string>
-  <string name="upgrade_video_message">Video met uitleg over nieuwe functies van deze versie (%s).</string>
-  <string name="stable_notice_par1">Nieuwe versie %1$s van %2$s is succesvol geïnstalleerd!</string>
-  <string name="new_sync_targets_notice_title">Nieuwe synchronisatie-instellingen beschikbaar</string>
-  <string name="new_sync_targets_notice_message">Deze versie van AndBible introduceert aanvullende synchronisatiedoelen: Mijn documenten, AI-instellingen en leesvoortgang. Als u deze wilt inschakelen, kunt u dit doen in de instellingen voor apparaatsynchronisatie.</string>
+  <!--The developer's special notice above the standard beta notice (BetaNotice, :sharedUi). One whole
+         paragraph, list item or link text per string; %s placeholders take links or menu item names.-->
+  <string name="beta_special_heading">SPECIALE MEDEDELING VAN DE ONTWIKKELAAR VOOR BÈTATESTERS (november 2026)</string>
+  <string name="beta_special_intro_android">Welkom bij de AndBible 6.0-bèta! Dit is de grootste verandering in de geschiedenis van AndBible. De hele app is herschreven met een nieuwe toolkit voor de gebruikersinterface, en de interface is onderweg opnieuw ontworpen: elk scherm is bekeken en de meeste kregen aanzienlijke gebruiksverbeteringen bovenop de vernieuwde Material 3-look.</string>
+  <string name="beta_special_intro_ios">Welkom bij de AndBible 6.0-bèta! Als je AndBible voor iOS 1.0 hebt gebruikt, is dit een grote verandering: versie 6.0 vervangt die door de gedeelde AndBible-app, dezelfde app die draait op Android, iPhone, iPad en Apple Silicon Macs, Windows en Linux. De app is gebouwd op de code die Android-gebruikers al meer dan tien jaar bedient, herschreven met een nieuwe toolkit voor de gebruikersinterface, en de interface is onderweg opnieuw ontworpen: elk scherm is bekeken en de meeste kregen aanzienlijke gebruiksverbeteringen.</string>
+  <string name="beta_special_intro_desktop">Welkom bij de AndBible 6.0-bèta, en bij AndBible op Windows en Linux! Dit is de eerste desktopversie van AndBible: dezelfde app draait nu op Android, iPhone, iPad en Apple Silicon Macs, Windows en Linux. De app is gebouwd op de code die Android-gebruikers al meer dan tien jaar bedient, herschreven met een nieuwe toolkit voor de gebruikersinterface, en de interface is onderweg opnieuw ontworpen: elk scherm is bekeken en de meeste kregen aanzienlijke gebruiksverbeteringen.</string>
+  <string name="beta_special_redesign">Een opnieuw ontworpen interface: duidelijkere menu\'s, instellingen en dialogen, consistentere navigatie en veel kleine verbeteringen in de werkwijze door de hele app.</string>
+  <string name="beta_special_data_kept">Je functies, gegevens en instellingen zijn er allemaal nog.</string>
+  <string name="beta_special_platforms">Dezelfde app draait nu op Android, iPhone, iPad en Apple Silicon Macs, Windows en Linux. De nieuwe platforms worden ook getest.</string>
+  <string name="beta_special_additions_android">Twee kleinere toevoegingen: WebDAV-synchronisatie (je eigen server, een NAS of een andere WebDAV-dienst, naast Google Drive en Nextcloud), en een nieuwe zoekindex die na de update eenmalig en automatisch wordt opgebouwd.</string>
+  <string name="beta_special_one_app">Eén app op al je apparaten: dezelfde functies en werkwijzen op je telefoon, tablet en computer.</string>
+  <string name="beta_special_sync_ios">Synchronisatie tussen je apparaten via Nextcloud, WebDAV (je eigen server, een NAS of een andere WebDAV-dienst) of iCloud Drive.</string>
+  <string name="beta_special_sync_desktop">Synchronisatie tussen je apparaten via Nextcloud of WebDAV (je eigen server, een NAS of een andere WebDAV-dienst).</string>
+  <string name="beta_special_feedback">Als er iets ontbreekt, anders werkt dan voorheen of moeilijker te vinden is geworden, laat het ons dan weten, ook als het misschien opzettelijk is.</string>
+  <string name="beta_special_backup">Het is verstandig om een back-up te maken voordat je gaat testen (Hoofdmenu → %s).</string>
+  <string name="beta_special_beta_warning">Dit is een bètaversie: niet alles is af of volledig getest, en er kunnen bugs in zitten. Door de app te gebruiken ben je bètatester, en jouw bugrapporten maken de definitieve versie goed.</string>
+  <string name="beta_special_leave_beta_android">Als je niet wilde testen, kun je het %s verlaten en terugkeren naar de stabiele versie.</string>
+  <string name="beta_special_report">Meld bugs via %1$s (bij voorkeur) of Hoofdmenu → %2$s.</string>
+  <string name="beta_special_report_android">Meld bugs via %1$s (bij voorkeur), Google Play of Hoofdmenu → %2$s.</string>
+  <string name="beta_special_other_devices_title">AndBible op je andere apparaten</string>
+  <string name="beta_special_other_devices_intro">Dezelfde bèta is beschikbaar voor al je apparaten:</string>
+  <string name="beta_special_other_android">Android: neem deel aan het %1$s, of download de APK van de nieuwste bètaversie op %2$s.</string>
+  <string name="beta_special_play_beta_link">bètaprogramma op Google Play</string>
+  <string name="beta_special_other_apple">iPhone, iPad en Apple Silicon Mac: installeer Apples TestFlight-app en neem deel aan de %s.</string>
+  <string name="beta_special_testflight_link">openbare AndBible-bèta</string>
+  <string name="beta_special_other_desktop">Windows (.msi) en Linux (.deb of AppImage): download ze van de nieuwste bètaversie op %s.</string>
+  <string name="beta_special_installation_guide">Stap-voor-stapinstructies staan in de %s.</string>
+  <string name="beta_special_installation_guide_link">installatiegids</string>
+  <string name="beta_special_regards">Met vriendelijke groet, Tuomas</string>
+  <string name="beta_special_sponsor">P.S. Je kunt de ontwikkeling van AndBible financieel steunen door %s.</string>
+  <string name="beta_special_sponsor_link">ontwikkeluren te sponsoren</string>
   <string name="open_settings">Instellingen openen</string>
   <!--History-->
   <string name="history_for">Geschiedenis (%1$s: Venster %2$d)</string>
@@ -726,29 +1000,39 @@ Naast bladwijzers is het ook mogelijk om losse teksten in een studiemap op te ne
   <string name="help_search_title">Zoeken</string>
   <!--TODO: to be removed-->
   <string name="help_search_text2">Zoekterm mag speciale tekens bevatten, zoals *, AND, OR, NOT</string>
+  <string name="help_search_bible">Kies hoe de woorden worden vergeleken: Alle woorden vindt verzen die elk woord bevatten, Elk woord vindt verzen die ten minste één woord bevatten, en Zin vindt de woorden direct naast elkaar in die volgorde.\n\nBinnen een zoekopdracht kunt u ook * en ? als jokertekens gebruiken (bijvoorbeeld bless* vindt blessed en blessing), termen combineren met AND, OR en NOT, en rechtstreeks zoeken op Strongnummers (bijvoorbeeld strong:h0430).</string>
+  <string name="help_search_epub">Kies hoe de woorden worden vergeleken: Alle woorden vindt passages die elk woord bevatten, Elk woord vindt passages die ten minste één woord bevatten, en Zin vindt de woorden direct naast elkaar in die volgorde.\n\nRuwe zoeksyntaxis geeft uw tekst ongewijzigd door aan de zoekmachine, zodat u uw eigen zoekopdracht kunt schrijven: grace AND faith, grace OR faith, grace NOT faith, \"hope of glory\" voor een exacte zin, bless* voor elk woord dat met bless begint, en grace NEAR faith om ze dicht bij elkaar te vinden.</string>
   <string name="help_search_details">Zie %s voor meer details.</string>
-  <string name="help_apache_lucene">Apache Lucene - Query Parser Syntax</string>
+  <string name="help_search_syntax">Zoeksyntaxis</string>
   <string name="help_fts5">FTS5 Volledige tekst Query Syntax</string>
   <string name="help_workspaces_title">Werkbladen</string>
   <string name="help_workspaces_text">
         Werkbladen geven de mogelijkheid om verschillende context-specifieke werk omgevingen te hebben. Werkblad functies kunnen gevonden worden via de Werkbladen knop in het optie-menu (rechtsboven). 
         Snelle toegang tot werkbladen: veeg naar beneden vanaf de taakbalk.
         Naar volgende of vorige werkblad gaan: veeg naar links of rechts op de taakbalk.</string>
+  <string name="help_study_tools_title">Studiehulpmiddelen</string>
+  <string name="help_study_tools_text">Tik op een Strong-nummer om het Griekse of Hebreeuwse woord achter een vers in een woordenboek op te zoeken. Tik op een kruisverwijzing om die in het linkvenster te lezen, zonder je plaats in de tekst kwijt te raken.</string>
+  <string name="help_look_and_feel_title">Uiterlijk</string>
+  <string name="help_look_and_feel_text">Nachtmodus, lettergrootte en lettertype, kleuren en marges vind je onder Tekstopties in het optiemenu (drie puntjes, rechtsboven). Ze kunnen worden ingesteld voor alle werkbladen, voor één werkblad of voor één venster.</string>
   <string name="help_hidden_features_title">Verborgen snelkoppelingen</string>
   <string name="help_hidden_features_text">
         Veeg naar beneden vanaf de taakbalk om de werkblad kiezer te openen.
        Houdt de venster knop lang ingedrukt om snel te minimaliseren.
        Houdt de spraak knop in de taakbalk lang ingedrukt om snel naar spraak instellingen te gaan.
-       Houdt de vers locatie titel in de taakbalk lang ingedrukt om naar het document-selectie venster te gaan.
-       Houdt de Terug knop lang ingedrukt om de Geschiedenis lijst te bekijken.</string>
+       Houdt de vers locatie titel in de taakbalk lang ingedrukt om naar het document-selectie venster te gaan.</string>
   <string name="help_window_pinning_title">Vensters vastzetten</string>
   <string name="help_window_pinning_text">
 Je kunt venster vastmaken aanzetten vanuit menu Opties (drie stippen, rechter bovenhoek).
 Wanneer venster vastmaken is ingeschakeld, kun je meerdere vastgemaakte vensters laten zien in Bijbel weergave, maar slechts één niet-vast venster. Vastgemaakte vensters worden als eerste getoond, daarna de niet-vaste vensters.
 Hiermee is het bv mogelijk de Bijbel documenten als vastgemaakt venster te gebruiken, en commentaren en mappen als niet-vastgemaakte vensters. Dan kun je eenvoudig wisselen tussen commentaren en ander extra materiaal, terwijl Bijbel documenten geopend blijven.</string>
   <!--Welcome text-->
-  <string name="redownload_documents">Snel opnieuw downloaden</string>
-  <string name="welcome_message">Bedankt voor het downloaden van %s. Er zijn momenteel geen Bijbels of documenten geïnstalleerd. Om verder te gaan, installeer dan minstens 1 document van internet, of door het laden van een zip document backup bestand.</string>
+  <string name="welcome_intro">Er zijn nog geen documenten in uw bibliotheek. Voeg er enkele toe om te beginnen.</string>
+  <string name="welcome_redownload_row_hint">Kies uit eerder geïnstalleerde documenten</string>
+  <string name="welcome_download_row_hint">Blader door de online catalogus</string>
+  <string name="welcome_restore_row_hint">Databasebestand met bladwijzers en notities</string>
+  <string name="welcome_link_website">Website</string>
+  <string name="welcome_link_github">GitHub</string>
+  <string name="welcome_link_video">Video</string>
   <!--Supported file formats for documents-->
   <!--argument is app_name_andbible (AndBible).-->
   <string name="choose_file">Selecteer het bestand dat u wilt laden in %s</string>
@@ -762,13 +1046,10 @@ Hiermee is het bv mogelijk de Bijbel documenten als vastgemaakt venster te gebru
   <string name="format_ttf">TTF-lettertypen (*.ttf)</string>
   <string name="format_csv_prompts">AI-promptinvoegtoepassingen (*.csv)</string>
   <string name="format_studypads">Studiemappen uit AndBible-databases (*.abdb)</string>
-  <string name="redownload_message">
-Een lijst met eerder gebruikte boeken/documenten is gevonden. Klik hieronder om ze makkelijk nogmaals te downloaden.</string>
   <!--Uncategorized-->
   <string name="close">Sluiten</string>
+  <string name="reading_toolbar_options">Meer opties</string>
   <string name="something_with_parenthesis">%1$s (%2$s)</string>
-  <string name="first_time_help_do_not_show_again">Ik begrijp het</string>
-  <string name="first_time_help_show_next_time">Laat volgende keer weer zien</string>
   <string name="strongs_mode_title">Kies Strong\'s modus</string>
   <string name="download_dialog_message">The volgende boeken konden niet worden gedownload:</string>
   <string name="journal_description">Door gebruiker bewerkbare studiemappen met aangepaste tekst en bladwijzers</string>
@@ -787,7 +1068,6 @@ Een lijst met eerder gebruikte boeken/documenten is gevonden. Klik hieronder om 
   <string name="give_passphrase_for_module">Document %s is versleuteld en heeft een wachtwoordzin nodig om te ontgrendelen</string>
   <string name="unlock_module">Instellen module wachtwoordzin</string>
   <string name="unlock_info">Versleutelde module ontgrendel info</string>
-  <string name="try_again_passphrase">Wachtwoordzin werkte niet, nog eens proberen?</string>
   <string name="show_unlock_info">Module &amp; ontgrendel info</string>
   <string name="prefs_experimental_features_title">Experimentele functies</string>
   <string name="prefs_experimental_features_summary">Selecteer welke experimentele functies u wilt inschakelen. Deze functies zijn nog in ontwikkeling en kunnen worden gewijzigd of verwijderd</string>
@@ -820,9 +1100,6 @@ Een lijst met eerder gebruikte boeken/documenten is gevonden. Klik hieronder om 
   <string name="active_window_indicator_summary">De vensterhoeken markeren om aan te geven welk venster actief is.</string>
   <string name="app_licence_title">Open-source-licentie</string>
   <string name="how_to_contribute">Hoe bijdragen?</string>
-  <string name="confirm_delete_bookmarks">Wilt u %d bladwijzers, inclusief bijbehorende notities, verwijderen?</string>
-  <string name="confirm_delete_orphaned_bookmarks">Het geselecteerde label is gekoppeld aan %d bladwijzers die geen andere labels hebben. Wilt u deze bladwijzers samen met de labels verwijderen?</string>
-  <string name="delete_label_and_bookmarks">Label en bladwijzers verwijderen</string>
   <string name="delete_label_only">Alleen label verwijderen</string>
   <string name="module_size_megabytes">%.1f MB</string>
   <string name="tell_friend_title">Aanbevelen bij een vriend</string>
@@ -853,8 +1130,6 @@ Een lijst met eerder gebruikte boeken/documenten is gevonden. Klik hieronder om 
   <string name="old_webview">Het pakket Android WebView is te oud (%1$s). U dient uw Android WebView-pakket te updaten naar version %2$s of hoger, om %3$s te kunnen gebruiken. Voor de meeste apparaten kunt u dit doen via %4$s.</string>
   <string name="play">Google Play</string>
   <string name="proceed_anyway">Toch doorgaan</string>
-  <string name="proceed">Doorgaan</string>
-  <string name="rate_title">App beoordelen en reviewen</string>
   <string name="rate_message5">
   Positieve en gedetailleerde recensies helpen het AndBible Open Source Project enorm. Hartelijk bedankt!</string>
   <string name="rate_message6">
@@ -899,13 +1174,11 @@ Een lijst met eerder gebruikte boeken/documenten is gevonden. Klik hieronder om 
   <string name="display_mode_underline">Onderstrepen</string>
   <string name="display_mode_marker">Alleen markering</string>
   <string name="display_mode_hidden">Verborgen</string>
+  <string name="display_mode_inherit">Zelfde als selectie</string>
   <string name="workspace_override_indicator">Dit label heeft een werkblad-specifieke weergavemodus</string>
-  <string name="primary_label">Primaire label</string>
+  <string name="primary_label">Hoofdlabel</string>
   <string name="favourite_label">Favouriet label</string>
   <string name="edit_label">Label bewerken</string>
-  <string name="delete_label_confirmation">Wilt u bladwijzer label \"%s\" verwijderen? Ook alle gekoppelde Studeermap notities worden verwijderd.</string>
-  <string name="bookmark_underline_style_arbitrary">Onderstreepstijl voor selectie-bladwijzers</string>
-  <string name="bookmark_underline_style_whole_verse">Onderstreepstijl voor hele-vers bladwijzers</string>
   <string name="active_labels">Geselecteerde labels</string>
   <string name="recent_labels">Recente labels</string>
   <string name="other_labels">Overige labels</string>
@@ -914,7 +1187,7 @@ Een lijst met eerder gebruikte boeken/documenten is gevonden. Klik hieronder om 
   <string name="book_menu_show_long_book_name">Laat lange boeknaam zien</string>
   <string name="book_menu_show_progress_bars">Voortgangsbalken tonen</string>
   <string name="reset_workspace_labels">Wilt u auto-toewijzen en favouriet instelling resetten voor dit werkblad?</string>
-  <string name="reset_hide_labels">Wilt u de instelling resetten voor het automatisch verbergen van genoemde label instellingen?</string>
+  <string name="clear_auto_assign_labels">Automatisch toegewezen labels wissen</string>
   <string name="reorder">Herschikken</string>
   <string name="system_items">Systeem acties</string>
   <string name="system_items1">Meer</string>
@@ -924,8 +1197,10 @@ Een lijst met eerder gebruikte boeken/documenten is gevonden. Klik hieronder om 
   <string name="prefs_double_tap_to_fullscreen_title">Dubbeltikken voor volledig scherm</string>
   <string name="prefs_double_tap_to_fullscreen_summary">Dubbeltik het venster voor volledig-scherm-weergave</string>
   <string name="toggle_fullscreen">Volledig scherm</string>
+  <string name="desktop_fullscreen_hint">Druk op Esc of F11 om volledig scherm te verlaten</string>
+  <string name="ios_fullscreen_hint">Dubbeltik of tik op de knop om volledig scherm te verlaten.</string>
+  <string name="desktop_exit_fullscreen">Volledig scherm verlaten</string>
   <string name="exit_fullscreen">Dubbeltikken om volledig scherm te verlaten</string>
-  <string name="reset_app_prefs">Wilt u alle globale applicatievoorkeuren die in dit scherm getoond worden resetten naar hun standaard waarden?</string>
   <string name="label_red">Rood</string>
   <string name="label_green">Groen</string>
   <string name="label_blue">Blauw</string>
@@ -936,7 +1211,6 @@ Een lijst met eerder gebruikte boeken/documenten is gevonden. Klik hieronder om 
   <string name="reset_databases_title">Databases opnieuw instellen</string>
   <string name="reset_databases_description">Afzonderlijke databases opnieuw instellen naar hun initiële lege staat. Dit kan niet ongedaan worden gemaakt.</string>
   <string name="last_crash_info_title">Laatste crashinformatie</string>
-  <string name="reset_database_confirm">Dit zal alle gegevens in \"%1$s\" permanent verwijderen en terugzetten naar de beginstand. Dit kan niet ongedaan worden gemaakt.\n\nWeet u het zeker?</string>
   <string name="reset_database_success">Database is succesvol opnieuw ingesteld</string>
   <string name="reset_something">Opnieuw instellen: %1$s</string>
   <string name="export">Export</string>
@@ -985,19 +1259,42 @@ Een lijst met eerder gebruikte boeken/documenten is gevonden. Klik hieronder om 
   <string name="instructions_for_translators">instructies voor vertalers</string>
   <string name="questions_title">Vragen?</string>
   <string name="bookmark_style">Bladwijzer stijl</string>
+  <string name="bookmark_style_preview_sample">Want zo lief heeft God de wereld gehad</string>
+  <string name="bookmark_style_selection">Bladwijzers van tekstselectie</string>
+  <string name="bookmark_style_whole_verse">Bladwijzers van hele verzen</string>
+  <!--Switch in the label editor: reveals a separate style picker for whole-verse bookmarks.-->
+  <string name="bookmark_style_whole_verse_custom">Een andere stijl gebruiken voor bladwijzers van hele verzen</string>
+  <!--Round 15a: the label-list style tags name the AXIS; the decoration itself shows the style.-->
+  <string name="bookmark_style_tag_selection">Selectie</string>
+  <string name="bookmark_style_tag_whole_verse">Heel vers</string>
+  <string name="bookmark_style_tag_workspace">Werkblad</string>
+  <string name="show_style_examples">Stijlvoorbeelden tonen</string>
+  <string name="labels_search_section">Zoeken</string>
+  <string name="labels_filter_section">Tonen</string>
+  <string name="labels_filter_auto_assign">Alleen automatisch toegewezen labels</string>
+  <string name="labels_filter_favourite">Alleen favoriete labels</string>
+  <!--Round 15a: the labels help legend. No %s placeholders — the icon is its own column.-->
+  <string name="manage_labels_help_checkbox">Vink een label aan om het aan deze bladwijzer toe te wijzen.</string>
+  <string name="manage_labels_help_primary">Het hoofdlabel. De kleur en stijl ervan zijn wat de bladwijzer toont.</string>
+  <string name="manage_labels_help_autoassign">Dit label automatisch toewijzen aan elke nieuwe bladwijzer. Een holle bliksemschicht betekent uit.</string>
+  <string name="manage_labels_help_favourite">Bewaar het label in uw favorieten voor snelle toegang.</string>
+  <string name="manage_labels_help_styles">Onder de naam toont een klein voorbeeld het uiterlijk van het label: Selectie voor een bladwijzer van een tekstselectie, Heel vers voor een bladwijzer van een heel vers, en een Werkblad-tag voor een stijl die dit werkblad overschrijft. Een grijs voorbeeld zonder opmaak betekent dat de bladwijzers van het label niet worden getekend. Verberg de voorbeelden via het ⋮-menu.</string>
+  <string name="manage_labels_help_reorder">Wijzig de volgorde van de lijst via het ⋮-menu.</string>
+  <string name="manage_labels_help_narrow_toggles">Op een smal scherm laat de lijst de pictogrammen voor primair, automatisch toewijzen en favoriet weg, zodat de labelnamen ruimte krijgen. Tik op een label om ze in de editor in te stellen.</string>
   <string name="added_to_bookmark">Toewijzen aan deze bladwijzer</string>
   <string name="strongs_links">Links</string>
   <string name="strongs_text_and_links">Tekst en links</string>
   <string name="strongs_hidden_links">Verborgen Links</string>
   <string name="verse_tip">Om gedeeltes of meerdere versen te selecteerd, kunt u lang drukken op Bijbel tekst</string>
-  <string name="permission_required">Permissie nodig</string>
   <string name="labels_search_hint">Zoeken</string>
+  <string name="label_assign_edit_labels">Labels bewerken</string>
+  <string name="label_assign_filter_favourites">Favorieten</string>
+  <string name="label_assign_filter_auto_assign">Auto-toewijzen</string>
   <string name="search_mode_name_start">Naam (vanaf begin)</string>
   <string name="search_mode_name_contains">Naam (bevat)</string>
   <string name="search_mode_content">Inhoud</string>
   <string name="search_results_matches">%d overeenkomsten</string>
   <string name="search_results_match">1 overeenkomst</string>
-  <string name="progress_status_permission">We hebben uw toestemming nodig om meldingen (voortgang van de download, verwerking, status van het voorlezen) te laten zien.</string>
   <!--Discrete mode settings-->
   <string name="app_name_calculator">Simpele Rekenmachine</string>
   <string name="prefs_persecution_cat">Instellingen voor vervolgden</string>
@@ -1032,6 +1329,7 @@ Een lijst met eerder gebruikte boeken/documenten is gevonden. Klik hieronder om 
   <string name="sync_group_n">Groep %d</string>
   <string name="disable_sync">Synchroniseer uitzetten</string>
   <string name="open_in_window">Open resultaten in een venster</string>
+  <string name="open_result_in_links_window">Resultaat openen in linkvenster</string>
   <!--Custom repositories-->
   <!--Custom document repositories that can store any AndBible-compatible documents. User can easily install documents from such repositories by adding repository url here.-->
   <string name="custom_repositories">Aangepaste documentopslagplaatsen</string>
@@ -1039,10 +1337,8 @@ Een lijst met eerder gebruikte boeken/documenten is gevonden. Klik hieronder om 
   <string name="custom_repositories_create_button_label">Voeg aangepaste documentopslagplaats toe</string>
   <string name="custom_repositories_info_button_label">Informatie</string>
   <string name="repository_specification">documentopslagplaatsen URL</string>
-  <string name="delete_custom_repository">Wilt u de aangepaste documentopslagplaats %s verwijderen?</string>
   <string name="custom_repositories_help1">Type of plak de aangepaste documentopslagplaats URL hier om hem toe te voegen.</string>
   <string name="custom_repositories_help2">U kunt meer informatie vinden over aangepaste documentopslagplaatsen in %s.</string>
-  <string name="wiki_page">WIKI pagina</string>
   <string name="custom_repositories_help0">U kunt documenten van documentopslagplaatsen van derden installeren door die aangepaste documentopslagplaatsen te installeren.</string>
   <string name="duplicate_custom_repository">De documentopslagplaats %sbestaat al onder die naam, en kan niet nog een keer worden toegevoegd.</string>
   <string name="packages_dir">Pakketten map (Zip bestanden)</string>
@@ -1061,9 +1357,7 @@ Een lijst met eerder gebruikte boeken/documenten is gevonden. Klik hieronder om 
   <string name="db_repositories">Documentopslagplaatsen en bijbehorende instellingen</string>
   <string name="db_bookmarks">Bladwijzers, Mijn notities, Labels en Studiepaden</string>
   <string name="synchronizing">Synchroniseren…</string>
-  <string name="overrideBackup">
-        Er is een bestaande database in Cloud waarmee dit apparaat niet is gesynchroniseerd.
-        De database bevat %s. Wat wilt u doen? </string>
+  <string name="notification_finished">Voltooid</string>
   <string name="reading_plans_content">Leesplannen en hun statussen</string>
   <string name="bookmarks_contents">Bladwijzers, Labels en Studiepaden</string>
   <string name="workspaces_contents">Werkplek en Vensters</string>
@@ -1083,22 +1377,47 @@ Een lijst met eerder gebruikte boeken/documenten is gevonden. Klik hieronder om 
   <string name="reading_progress_calendar">Leesactiviteit</string>
   <string name="reading_progress_cycle">Cyclus %d</string>
   <string name="reading_progress_new_cycle">Nieuwe cyclus</string>
-  <string name="reading_progress_new_cycle_confirm">Een nieuwe leescyclus starten? Dit begint de voortgang opnieuw bij te houden, terwijl de gegevens van de vorige cyclus bewaard blijven.</string>
   <string name="reading_progress_previous_cycle">Vorige cyclus</string>
   <string name="reading_progress_next_cycle">Volgende cyclus</string>
-  <string name="cloud_fetch_and_restore_initial">Kopieer van Cloud naar dit toestel</string>
-  <string name="cloud_create_new">Kopieer van dit toestel naar de Cloud</string>
-  <string name="cloud_disable_sync">Annuleren &amp; synchronisatie uitschakelen</string>
   <string name="cloud_sync_title">Apparaat synchronisatie</string>
   <string name="reset_sync">Uitloggen</string>
   <string name="prefs_reset_sync_summary">Schakel synchronisatie uit en reset de bijbehorende instellingen.</string>
-  <string name="sync_confirmation">Weet u zeker dat u uit wilt loggen en de synchronisatie resetten?</string>
   <string name="cloud_info">Cloud informatie</string>
   <string name="cloud_info_summary">Data in cloud opslag: %s Mb</string>
   <string name="sync_adapter">Synchronization Backend</string>
   <string name="sync_adapter_summary">Huidige: %s</string>
+  <string name="sync_adapter_unavailable">Synchronisatie is uitgeschakeld omdat de opgeslagen backend niet beschikbaar is op dit apparaat. Kies een ondersteunde backend om synchronisatie in te stellen.</string>
   <string name="adapters_google_drive">Google Drive</string>
+  <string name="google_drive_signin_incomplete">Aanmelden is niet voltooid. Je kunt dit tabblad sluiten en terugkeren naar AndBible.</string>
+  <string name="google_drive_signin_done">Aangemeld. Je kunt dit tabblad sluiten en terugkeren naar AndBible.</string>
+  <string name="google_drive_signin_required">Je aanmelding bij Google Drive is verlopen of ingetrokken. Meld je opnieuw aan om door te gaan met synchroniseren.</string>
+  <string name="google_drive_no_account">Het Google-account kon niet worden gebruikt voor Google Drive-synchronisatie. Controleer of er een Google-account is toegevoegd op dit apparaat (in de apparaatinstellingen), meld je daarna opnieuw aan in de synchronisatie-instellingen en kies dat account.</string>
+  <string name="google_drive_signin_interrupted">Aanmelden bij Google is onderbroken. Probeer het opnieuw.</string>
   <string name="adapters_next_cloud">Nextcloud</string>
+  <string name="adapters_webdav">WebDAV</string>
+  <string name="sync_server_url_hint">Adres van je server, bijv. https://cloud.example.com (https:// wordt toegevoegd als je het weglaat)</string>
+  <string name="webdav_server_url_hint">Adres van de WebDAV-map, bijv. https://nas.local/dav/ of https://cloud.example.com/remote.php/dav/files/USERNAME/</string>
+  <string name="sync_server_url_missing">Het serveradres ontbreekt. Voer het adres van je synchronisatieserver in.</string>
+  <string name="webdav_https_required">Synchronisatie vereist een beveiligd https://-adres.</string>
+  <string name="sync_waiting_for_pass">Wachten tot de huidige synchronisatie klaar is…</string>
+  <string name="sync_pending_on">Wordt ingeschakeld</string>
+  <string name="sync_pending_off">Wordt uitgeschakeld</string>
+    <plurals name="sync_pending_changes">
+        <item quantity="one">%1$d wijziging</item>
+        <item quantity="other">%1$d wijzigingen</item>
+    </plurals>
+  <string name="sync_pending_leave_title">Je synchronisatiewijzigingen toepassen?</string>
+  <string name="sync_checking_cloud_title">De cloud controleren…</string>
+  <string name="sync_checking_cloud_text">Zoeken naar gegevens die andere apparaten al hebben gesynchroniseerd.</string>
+  <string name="webdav_certificate_title">Servercertificaat</string>
+  <string name="adapters_icloud_drive">iCloud Drive</string>
+  <string name="webdav_untrusted_certificate_title">Niet-vertrouwd servercertificaat</string>
+  <string name="webdav_untrusted_certificate_message">Het certificaat van %1$s wordt niet vertrouwd door Android. Vertrouw het alleen als u het herkent, bijvoorbeeld omdat u deze server zelf heeft ingesteld.\n\nOnderwerp: %2$s\nUitgever: %3$s\nGeldig: %4$s – %5$s\nSHA-256: %6$s</string>
+  <string name="webdav_trust_certificate">Dit certificaat vertrouwen</string>
+  <string name="webdav_wrong_credentials">Onjuiste gebruikersnaam of wachtwoord.</string>
+  <string name="webdav_not_a_folder">Het adres is geen WebDAV-map.</string>
+  <string name="webdav_certificate_changed">Het servercertificaat is gewijzigd. Synchronisatie is gepauzeerd totdat u het nieuwe certificaat bevestigt, waar AndBible naar vraagt de volgende keer dat het wordt geopend of op de voorgrond synchroniseert.</string>
+  <string name="webdav_storage_full">De opslag van de server is vol.</string>
   <string name="auth_server_uri">Server-URL</string>
   <string name="auth_username">Gebruikersnaam</string>
   <string name="auth_password">Wachtwoord</string>
@@ -1107,13 +1426,6 @@ Een lijst met eerder gebruikte boeken/documenten is gevonden. Klik hieronder om 
   <string name="synchronization_categories">Synchronisatie categorieën</string>
   <string name="sync_general_settings">Info &amp; algemene instellingen</string>
   <string name="sync_introduction">Introductie</string>
-  <string name="are_you_sure">Weet je het zeker?</string>
-  <string name="are_you_sure_reset_local">Dit zal uw lokale database voor %s resetten met de inhoud die nu in de cloud service opgeslagen is.</string>
-  <string name="are_you_sure_reset_cloud">Dit zal uw cloud database voor %s resetten met de inhoud die nu op dit apparaat staat.</string>
-  <string name="sync_cant_fetch">De Cloud-versie van de database of het patch bestand is hoger dan deze app ondersteund.</string>
-  <string name="sync_disabling">Uitzetten synchronisatie voor %s voor dit moment.</string>
-  <string name="sync_update_app">Graag de app updaten om synchronisatie voort te zetten. </string>
-  <string name="sign_in_failed">Inloggen bij synchronisatie dienst mislukt.</string>
   <!--... after restoring from backup file-->
   <string name="disabling_sync">Cloud synchronisatie wordt uitgeschakeld. Schakel dit handmatig in na het terugzetten.</string>
   <string name="report">Rapport</string>
@@ -1123,19 +1435,19 @@ Een lijst met eerder gebruikte boeken/documenten is gevonden. Klik hieronder om 
   <!--MyBible/MySword module support-->
   <string name="sqlite_cant_read">Kan het bestand niet lezen</string>
   <string name="sqlite_invalid_file">Ongeldige modulebestand of bestandsnaam: %s</string>
+  <string name="module_open_failed">Kan module niet openen: %s</string>
   <string name="sqlite_cant_write">Kan het bestand niet (over)schrijven</string>
   <string name="install_failed_reason">Installeren van module is mislukt door de volgende oorzaak: %s.</string>
   <string name="no_file_manager">Er is geen app gevonden om een bestand te kiezen. Installeer een bestandsbeheerder en probeer het opnieuw.</string>
   <!--Other / uncategorized-->
-  <string name="app_opened_elsewhere">App ergens anders geopend</string>
-  <string name="open_here">Hier openen</string>
-  <string name="external_link">Externe link</string>
-  <string name="external_link_question">Externe link %s wordt geopend in een browser, wil je verder gaan?</string>
+  <string name="external_link_dont_ask_again">Niet meer vragen voor %s</string>
   <string name="nameless">Titel niet gedefinieerd</string>
   <string name="prefs_in_window_bible_bookmark_modal_buttons_title">Acties met één klik (Bijbels)</string>
   <string name="prefs_in_window_gen_bookmark_modal_buttons_title">Acties met één klik (Overige)</string>
   <string name="prefs_in_window_bookmark_modal_buttons_description">Wanneer op een tekst wordt getikt, wordt het 1-tik actievenster weergegeven. Welke actieknoppen moeten worden weergegeven?</string>
   <string name="processing_epub">Processing EPUB: %s</string>
+  <string name="epub_no_readable_chapters">Geen leesbare hoofdstukken gevonden in “%s”</string>
+  <string name="epub_no_readable_chapters_help">Probeer een andere kopie van deze EPUB te importeren, of controleer of deze leesbare hoofdstukken bevat.</string>
   <string name="buy_development">Sponsor software-ontwikkeling</string>
   <string name="buy_development2">Ondersteun project</string>
   <string name="dont_show">
@@ -1144,6 +1456,7 @@ Een lijst met eerder gebruikte boeken/documenten is gevonden. Klik hieronder om 
   <string name="pref_font_size_multiplier_title">Lettergrootte vermenigvuldiger</string>
   <string name="pref_font_size_multiplier_summary_1">Vermenigvuldig tekstlettergroottes met dit getal.</string>
   <string name="pref_font_size_multiplier_summary_2">Handig als u een gesynchroniseerd apparaat heeft dat met een groter lettertype wordt gebruikt.</string>
+  <string name="pref_font_size_multiplier_percent_format">%d %%</string>
   <string name="current_value">Huidige waarde: %s</string>
   <string name="prefs_bible_view_swipe_mode_title">Actie voor veeggebaar links/rechts</string>
   <string name="prefs_bible_view_swipe_mode_summary">Het veeggebaar links/rechts kan worden gebruikt om naar de volgende pagina/het volgende hoofdstuk te gaan.</string>
@@ -1179,8 +1492,6 @@ Een lijst met eerder gebruikte boeken/documenten is gevonden. Klik hieronder om 
   <string name="memorize_include_reference_summary">Voeg de versverwijzing (bijv. Johannes 3:16) toe als laatste item om te memoriseren</string>
   <string name="reading_progress_settings">Voortgang en memorisatie</string>
   <string name="reading_progress_settings_summary">Instellingen voor automatische tracking, memorisatie en typoefeningen</string>
-  <string name="memorize_confirm_unmark">Gememoriseerde status verwijderen voor %s?</string>
-  <string name="memorize_confirm_remove_target">Memorisatiedoel %s verwijderen?</string>
   <string name="memorize_tab_reading">Lezen</string>
   <string name="memorize_tab_memorization">Memorisatie</string>
   <string name="memorize_verses_memorized">Gememoriseerd</string>
@@ -1206,7 +1517,6 @@ Een lijst met eerder gebruikte boeken/documenten is gevonden. Klik hieronder om 
   <string name="llm_reset_usage_title">Gebruiksgegevens resetten</string>
   <string name="llm_reset_usage_summary">Cumulatieve token- en kostenregistratie wissen</string>
   <string name="llm_reset_usage_confirm_title">Gebruiksgegevens resetten?</string>
-  <string name="llm_reset_usage_confirm_message">Hiermee worden alle cumulatieve gebruiksgegevens gewist.</string>
   <string name="llm_custom_input_price_title">Invoerprijs ($/Mtoken)</string>
   <string name="llm_custom_output_price_title">Uitvoerprijs ($/Mtoken)</string>
   <string name="llm_cost_total">Totaal: %1$s</string>
@@ -1220,10 +1530,9 @@ Een lijst met eerder gebruikte boeken/documenten is gevonden. Klik hieronder om 
   <string name="llm_parse_error_no_choices">Geen keuzes in OpenAI-antwoord</string>
   <string name="llm_parse_error_openai">Verwerken van OpenAI-antwoord mislukt: %1$s</string>
   <string name="llm_parse_error_anthropic">Verwerken van Anthropic-antwoord mislukt: %1$s</string>
+  <string name="llm_error_empty_response">Het model gaf een leeg antwoord terug.</string>
   <string name="llm_error_unknown">Onbekende fout</string>
   <string name="llm_error_max_iterations">Maximum aantal iteraties (%1$d) bereikt zonder voltooiing</string>
-  <string name="llm_continue_iterations_title">Doorgaan?</string>
-  <string name="llm_continue_iterations_message">De AI-agent heeft zijn limiet van %1$d iteraties bereikt zonder te voltooien. Doorgaan voor %2$d meer iteraties?</string>
   <string name="agent_max_iterations_title">Max. agent-iteraties</string>
   <string name="agent_max_iterations_summary">Maximum aantal iteraties voordat om verdere instructies gevraagd wordt (0 = onbeperkt)</string>
   <string name="ask_model_before_run_title">Model vragen voor uitvoering</string>
@@ -1264,13 +1573,14 @@ Een lijst met eerder gebruikte boeken/documenten is gevonden. Klik hieronder om 
   <string name="prompt_max_iterations_unlimited">Onbeperkt</string>
   <string name="prompt_max_iterations_global_default">Globale standaard (%d)</string>
   <string name="prompt_max_iterations_summary_with_value">Overschrijf het globale maximum aantal iteraties voor deze prompt. 0 = onbeperkt.\nHuidig: %s</string>
+  <string name="prompt_max_iterations_use_global">De globale instelling gebruiken (%s)</string>
   <!--Prompt Manager-->
   <string name="manage_prompts">AI-prompts beheren</string>
   <string name="manage_prompts_summary">AI-prompts maken en bewerken</string>
   <string name="ai_settings">AI-instellingen</string>
   <string name="ai_connection_settings">Verbindingsinstellingen</string>
   <string name="ai_setup_title">AI configureren</string>
-  <string name="ai_setup_description">AndBible kan AI gebruiken om bijbeltekst te vertalen, verzen uit te leggen, samenvattingen te maken en meer. Om te beginnen configureert u een verbinding met een OpenAI-compatibele API-provider.</string>
+  <string name="ai_setup_description">AndBible kan AI gebruiken om bijbeltekst te vertalen, verzen uit te leggen, samenvattingen te maken en meer. Om te beginnen stel je een verbinding in met een AI-aanbieder, zoals OpenAI, Anthropic of Google Gemini.</string>
   <string name="ai_configure_button">Verbinding configureren</string>
   <string name="ai_settings_shortcut_summary">AI-verbindings- en promptinstellingen</string>
   <string name="ai_provider_tier_recommended">Aanbevolen</string>
@@ -1282,7 +1592,6 @@ Een lijst met eerder gebruikte boeken/documenten is gevonden. Klik hieronder om 
   <string name="ai_models_summary_none">Geen modellen geconfigureerd</string>
   <string name="ai_add_provider">Provider toevoegen</string>
   <string name="ai_provider_edit">Bewerken</string>
-  <string name="ai_provider_delete_confirm">Provider \"%1$s\" verwijderen? Prompts die deze provider gebruiken, worden teruggezet naar de standaard.</string>
   <string name="ai_provider_api_key_not_set">API-sleutel niet ingesteld</string>
   <string name="ai_provider_select_type">Providertype selecteren</string>
   <string name="ai_provider_name">Providernaam</string>
@@ -1302,7 +1611,6 @@ Een lijst met eerder gebruikte boeken/documenten is gevonden. Klik hieronder om 
   <string name="edit_model_title">Model bewerken</string>
   <string name="model_saved">Model opgeslagen</string>
   <string name="model_deleted">Model verwijderd</string>
-  <string name="model_delete_confirm">Model \"%1$s\" verwijderen?</string>
   <string name="model_set_default">Als standaardmodel instellen</string>
   <string name="model_select_provider">Provider</string>
   <string name="model_supported_badge">✓ Ondersteund</string>
@@ -1342,7 +1650,6 @@ Een lijst met eerder gebruikte boeken/documenten is gevonden. Klik hieronder om 
   <string name="ai_disclaimer_point8">Uw gegevens worden verzonden naar de servers van uw gekozen AI-provider. Door een API-sleutel te gebruiken, accepteert u de gebruiksvoorwaarden en het privacybeleid van die provider. Zelf gehoste modellen zijn mogelijk, maar vereisen meer technische expertise en produceren mogelijk niet zo goede resultaten als commerciële modellen.</string>
   <string name="ai_disclaimer_point9">AI-providers rekenen voor API-gebruik. Kostenschattingen weergegeven in AndBible zijn bij benadering — controleer altijd de facturering van uw provider voor werkelijke kosten.</string>
   <string name="ai_disclaimer_accept_title">AI-disclaimer accepteren</string>
-  <string name="ai_disclaimer_accept_button">Ik accepteer en neem volledige verantwoordelijkheid</string>
   <string name="prompt_permission_mode">Toestemmingsmodus</string>
   <string name="prompt_permission_mode_description">Bepaalt wanneer gebruikersbevestiging vereist is voordat de AI schrijfbewerkingen uitvoert. De onderstaande per-tool-instellingen kunnen dit voor afzonderlijke tools overschrijven.</string>
   <string name="agent_permission_mode_summary">Bepaalt wanneer gebruikersbevestiging vereist is voor AI-schrijfbewerkingen</string>
@@ -1397,6 +1704,7 @@ Een lijst met eerder gebruikte boeken/documenten is gevonden. Klik hieronder om 
   <string name="built_in_prompt_notice">Dit is een ingebouwde prompt en kan niet worden bewerkt. Gebruik \"Kopiëren om aan te passen\" om een bewerkbare kopie te maken.</string>
   <string name="copy_to_customize">Kopiëren om aan te passen</string>
   <string name="prompt_copied">Prompt gekopieerd</string>
+  <string name="prompt_copy_failed">De prompt kon niet worden gekopieerd. Mogelijk is hij verwijderd.</string>
   <string name="delete_prompt_confirmation">Prompt \"%s\" verwijderen?</string>
   <string name="prompt_name_required">Promptnaam is verplicht</string>
   <string name="prompt_template_required">Promptsjabloon is verplicht</string>
@@ -1457,7 +1765,6 @@ Een lijst met eerder gebruikte boeken/documenten is gevonden. Klik hieronder om 
   <string name="default_prompt_custom_desc">Voer een aangepaste taak uit op de geselecteerde passage</string>
   <string name="default_prompt_custom_template">Volg de taakomschrijving van de gebruiker voor de geselecteerde Bijbelpassage.</string>
   <string name="copy">Kopiëren</string>
-  <string name="delete_prompt_confirm_message">Weet u zeker dat u deze prompt wilt verwijderen?</string>
   <string name="ai_hide_prompt">Verbergen</string>
   <string name="ai_restore_hidden_prompts">Verborgen prompts herstellen</string>
   <string name="ai_prompt_hidden">Prompt verborgen</string>
@@ -1542,8 +1849,6 @@ Een lijst met eerder gebruikte boeken/documenten is gevonden. Klik hieronder om 
   <string name="permission_allow_all_session">Alle hulpmiddelen toestaan voor deze sessie</string>
   <string name="permission_allow_always">Altijd \"%1$s\" toestaan</string>
   <string name="permission_deny">Weigeren</string>
-  <string name="permission_always_allow_confirm_title">Altijd toestaan?</string>
-  <string name="permission_always_allow_confirm">Weet u zeker dat u \"%1$s\" permanent wilt toestaan?</string>
   <string name="permission_always_allow_confirm_reset_hint">U kunt dit opnieuw instellen in AI-instellingen.</string>
   <!--Agent Tool Permission Settings-->
   <string name="manage_tool_permissions_title">Hulpmiddelenmachtigingen</string>
@@ -1604,6 +1909,8 @@ Een lijst met eerder gebruikte boeken/documenten is gevonden. Klik hieronder om 
   <string name="tool_option_default_disabled">Standaard (uitgeschakeld)</string>
   <string name="tool_option_default_allowed">Standaard (toegestaan)</string>
   <string name="tool_option_default_denied">Standaard (geweigerd)</string>
+  <string name="tool_description_info">Toolbeschrijving tonen</string>
+  <string name="tool_permission_mixed">Gemengd</string>
   <!--Per-Prompt Model Override-->
   <string name="prompt_model_override">Model</string>
   <string name="prompt_model_default">Standaard</string>
@@ -1623,6 +1930,12 @@ Een lijst met eerder gebruikte boeken/documenten is gevonden. Klik hieronder om 
   <string name="agent_log_response_received">Respons ontvangen</string>
   <string name="agent_log_saved">Opgeslagen: %s</string>
   <string name="agent_log_done">Klaar: %s</string>
+  <string name="agent_activity_title">AI-agent</string>
+  <string name="agent_activity_title_in">AI-agent: %s</string>
+  <string name="agent_activity_waiting">Wacht op je toestemming</string>
+  <string name="agent_activity_waiting_for">Wacht op je toestemming: %s</string>
+  <string name="agent_activity_failed">AI-agent mislukt</string>
+  <string name="agent_activity_attention_needed">AI-agent heeft je aandacht nodig</string>
   <string name="agent_log_cancelled">Geannuleerd</string>
   <string name="agent_already_running">Er wordt al een AI-agent uitgevoerd. Wacht of stop deze eerst.</string>
   <!--AI Agent Notifications-->
@@ -1640,18 +1953,23 @@ Een lijst met eerder gebruikte boeken/documenten is gevonden. Klik hieronder om 
   <string name="my_document_new_name">Document %d</string>
   <string name="my_document_create_title">Nieuw document aanmaken</string>
   <string name="my_document_rename_title">Document hernoemen</string>
-  <string name="my_document_delete_confirmation">Document \"%s\" verwijderen?</string>
-  <string name="my_document_cannot_delete_ai_documents">AI-documenten kunnen niet worden verwijderd zolang ze pagina\'s bevatten. Verwijder eerst de pagina\'s.</string>
+  <string name="show_secret">Tonen</string>
+  <string name="hide_secret">Verbergen</string>
+  <string name="ai_documents_name">AI-documenten</string>
+  <string name="ai_documents_description">Automatisch door AI gegenereerde documenten</string>
   <string name="my_document_save_changes">Wijzigingen opslaan?</string>
   <string name="my_document_no_description">Geen beschrijving</string>
   <string name="my_document_edit_description">Beschrijving bewerken</string>
   <string name="my_document_pages_title">%s - Pagina\'s</string>
-  <string name="my_document_pages_empty">Geen pagina\'s in dit document.</string>
   <string name="my_document_page_rename_title">Pagina hernoemen</string>
-  <string name="my_document_page_delete_confirmation">Pagina \"%s\" verwijderen?</string>
+  <string name="my_document_pages_delete_confirmation">Deze pagina\'s verwijderen?</string>
+  <string name="my_documents_switch_document">Van document wisselen</string>
   <string name="my_document_new_page_name">Pagina %1$d</string>
   <string name="my_document_create_page_title">Nieuwe pagina</string>
   <string name="my_document_content_type_label">Inhoudstype</string>
+  <string name="my_document_content_type_markdown">Markdown</string>
+  <string name="my_document_content_type_html">HTML</string>
+  <string name="my_document_pages_empty">Geen pagina\'s in dit document.</string>
   <string name="my_document_import_page">Markdown/HTML importeren</string>
   <string name="my_document_export_page">Pagina exporteren</string>
   <string name="my_document_imported_page_name">Geïmporteerd</string>
@@ -1711,7 +2029,6 @@ Een lijst met eerder gebruikte boeken/documenten is gevonden. Klik hieronder om 
   <string name="cloud_doc_show_removed">Verwijderde documenten tonen</string>
   <string name="cloud_doc_status_removed">Verwijderd uit de cloud</string>
   <string name="cloud_doc_status_still_installed">hier nog geïnstalleerd</string>
-  <string name="cloud_doc_purge_confirm">\"%1$s\" definitief uit de cloudgeschiedenis verwijderen? Als het nog op een ander apparaat is geïnstalleerd, kan dat apparaat het bij de volgende synchronisatie weer naar de cloud uploaden.</string>
   <string name="cloud_doc_action_download">Downloaden</string>
   <string name="cloud_doc_action_push">Naar cloud uploaden</string>
   <string name="cloud_doc_action_remove_cloud">Verwijderen uit cloud</string>
@@ -1722,8 +2039,6 @@ Een lijst met eerder gebruikte boeken/documenten is gevonden. Klik hieronder om 
   <string name="cloud_doc_action_dont_sync">Niet synchroniseren naar cloud</string>
   <string name="cloud_doc_action_allow_sync">Synchroniseren naar cloud</string>
   <string name="cloud_doc_action_purge">Verwijderen uit cloudgeschiedenis</string>
-  <string name="cloud_doc_remove_all_confirm">%1$s verwijderen uit de cloud en van al uw apparaten, inclusief dit apparaat?</string>
-  <string name="cloud_doc_remove_cloud_confirm">%1$s verwijderen uit de cloud? De kopie op dit apparaat blijft behouden; apparaten met documentsynchronisatie aan verwijderen het ook.</string>
   <string name="cloud_doc_sync_now">Nu synchroniseren</string>
   <string name="cloud_doc_rescan">Opnieuw scannen vanuit cloud</string>
   <string name="cloud_doc_sync_now_download">Nieuwe en bijgewerkte documenten downloaden</string>
@@ -1735,6 +2050,14 @@ Een lijst met eerder gebruikte boeken/documenten is gevonden. Klik hieronder om 
   <string name="cloud_doc_summary_download">%1$d downloaden</string>
   <string name="cloud_doc_summary_download_size">%1$d downloaden (%2$s)</string>
   <string name="cloud_doc_wifi_waiting">Automatische downloads starten zodra er wifi is.</string>
+    <plurals name="cloud_doc_sync_now_count">
+        <item quantity="one">%1$d document</item>
+        <item quantity="other">%1$d documenten</item>
+    </plurals>
+    <plurals name="cloud_doc_sync_now_count_size">
+        <item quantity="one">%1$d document (%2$s)</item>
+        <item quantity="other">%1$d documenten (%2$s)</item>
+    </plurals>
   <string name="cloud_doc_sync_now_count_none">Niets over te dragen</string>
   <string name="cloud_doc_selected_count">%1$d geselecteerd</string>
   <string name="cloud_doc_bulk_skipped">%1$d overgeslagen (niet van toepassing)</string>
@@ -1745,4 +2068,418 @@ Een lijst met eerder gebruikte boeken/documenten is gevonden. Klik hieronder om 
   <string name="document_sync_started">Documentsynchronisatie gestart</string>
   <string name="document_sync_enable_dialog_title">Documenten synchroniseren starten?</string>
   <string name="document_sync_enable_dialog_nothing">Nog geen documenten om over te dragen. Nieuw geïnstalleerde documenten worden automatisch gesynchroniseerd.</string>
+  <string name="help_document_sync_text">Documentsynchronisatie kopieert uw geïnstalleerde bijbels, commentaren en andere documenten naar de cloud en houdt ze gesynchroniseerd op uw apparaten. Gebruik deze weergave om te zien wat er in de cloud is opgeslagen, afzonderlijke documenten te downloaden of te uploaden, documenten te verwijderen en te bepalen wat er naar dit apparaat wordt gesynchroniseerd.</string>
+  <string name="background_image_title">Achtergrondafbeelding</string>
+  <string name="background_image_none">Geen achtergrond</string>
+  <string name="background_image_import">Importeren uit galerij…</string>
+  <string name="background_image_empty">Nog geen afbeeldingen geïmporteerd. Tik op \"Importeren uit galerij…\" om er een toe te voegen.</string>
+  <string name="background_image_importing">Importeren…</string>
+  <string name="background_image_day">Achtergrondafbeelding (dag)</string>
+  <string name="background_image_night">Achtergrondafbeelding (nacht)</string>
+  <string name="background_image_opacity_day">Dekking achtergrondafbeelding (dag)</string>
+  <string name="background_image_opacity_night">Dekking achtergrondafbeelding (nacht)</string>
+  <string name="background_image_change">Wijzigen</string>
+  <string name="color_picker_title">Kies een kleur</string>
+  <string name="color_picker_presets">Voorinstellingen</string>
+  <string name="color_picker_custom">Aangepast</string>
+  <string name="bookmark_expand_row">Volledige tekst tonen</string>
+  <string name="bookmark_collapse_row">Minder tonen</string>
+  <string name="bookmark_label_filter">Filteren op label</string>
+  <string name="document_quick_all_documents">Alle documenten…</string>
+  <string name="document_quick_tab_recent">Recent</string>
+  <string name="document_quick_tab_for_verse">Dit vers</string>
+  <string name="document_quick_tab_last_filter">Laatste filter</string>
+  <string name="document_quick_tab_all">Alle</string>
+  <!--Round 17e: document list filter/sort/group sheet-->
+  <string name="doc_arrange_title">Filteren en sorteren</string>
+  <string name="doc_arrange_repository">Repository</string>
+  <string name="doc_arrange_all_repositories">Alle repositories</string>
+  <string name="doc_arrange_sort">Sorteervolgorde</string>
+  <string name="doc_arrange_group_by">Groeperen op</string>
+  <string name="doc_arrange_remember">Deze instellingen onthouden</string>
+  <string name="doc_arrange_reset">Standaardwaarden herstellen</string>
+  <string name="doc_arrange_more_filters">Meer filters</string>
+  <string name="doc_arrange_reorder">Herordenen</string>
+  <string name="doc_sort_ascending">Oplopend</string>
+  <string name="doc_sort_descending">Aflopend</string>
+  <string name="doc_sort_status">Status</string>
+  <string name="doc_sort_recommended">Aanbevolen eerst</string>
+  <string name="doc_sort_name">Naam</string>
+  <string name="doc_sort_size">Grootte</string>
+  <string name="doc_group_none">Geen groepering</string>
+  <!--Round 17e-1: per-value labels for a STATUS-grouped list's headers (documentGroupHeaderLabel
+         in DocumentSelectionScreen.kt), one per DocRow.sortStatusRank value. Distinct from the
+         "doc_sort_status" dimension name ("Status") used in the sort-order sheet.-->
+  <string name="doc_group_status_downloading">Wordt gedownload</string>
+  <string name="doc_group_status_update_available">Update beschikbaar</string>
+  <string name="doc_group_status_installed">Geïnstalleerd</string>
+  <string name="doc_group_status_not_installed">Niet geïnstalleerd</string>
+  <string name="prompt_filter_title">Prompts filteren</string>
+  <string name="prompt_filter_type">Type</string>
+  <string name="prompt_type_addon">Add-on</string>
+  <string name="prompt_type_user">Aangepast</string>
+  <string name="prompt_filter_clear">Filters wissen</string>
+  <string name="prompt_favorite_add">Aan favorieten toevoegen</string>
+  <string name="prompt_favorite_remove">Uit favorieten verwijderen</string>
+  <string name="window_unmaximise">Alle vensters herstellen</string>
+  <string name="window_menu_button">Venstermenu</string>
+  <string name="paste_from_clipboard">Plakken</string>
+  <!--R3 (accessibility audit)-->
+  <string name="sheet_drag_handle">Sleepgreep</string>
+  <!--I3b legacy migration-->
+  <string name="legacy_migration_progress">Uw gegevens worden bijgewerkt…</string>
+  <string name="legacy_migration_progress_neutral">Bijwerken…</string>
+  <string name="legacy_migration_failed_title">Uw gegevens konden niet worden bijgewerkt</string>
+  <string name="legacy_migration_failed_message">Uw gegevens van de vorige versie van de app zijn veilig en ongewijzigd op dit apparaat. Kies wat u vervolgens wilt doen.</string>
+  <string name="legacy_migration_failed_keychain">Opgeslagen wachtwoorden van de vorige versie konden niet worden gelezen. Ontgrendel uw apparaat en sluit de app daarna af en open hem opnieuw.</string>
+  <string name="legacy_migration_rollback_pending">De update is onderbroken en nog niet volledig ongedaan gemaakt. Sluit de app af en open hem opnieuw om het ongedaan maken te voltooien.</string>
+  <string name="legacy_migration_save_old_data">Oude gegevens opslaan</string>
+  <string name="legacy_migration_send_report">Foutrapport verzenden</string>
+  <string name="legacy_migration_try_again">Opnieuw proberen</string>
+  <string name="legacy_migration_try_again_hint">Sluit de app af en open hem opnieuw om het nogmaals te proberen.</string>
+  <string name="legacy_migration_restore_backup">Een back-up herstellen</string>
+  <string name="legacy_migration_start_fresh">Starten zonder oude gegevens</string>
+  <string name="legacy_migration_start_fresh_confirm">Uw oude gegevens blijven op dit apparaat staan. U kunt ze later importeren in Instellingen.</string>
+  <string name="legacy_import_title">Gegevens van de vorige appversie importeren</string>
+  <string name="legacy_import_summary">De huidige gegevens vervangen door de gegevens van de vorige appversie</string>
+  <string name="legacy_import_confirm">Hierdoor worden uw huidige werkbladen, bladwijzers en andere gegevens vervangen door de gegevens van de vorige appversie. Een kopie van uw huidige gegevens blijft op dit apparaat bewaard.</string>
+  <string name="legacy_import_reopen">Sluit de app af en open hem opnieuw om uw gegevens te importeren.</string>
+  <string name="legacy_notice_icloud">Synchronisatie gebruikt nu iCloud Drive. Schakel het opnieuw in via Instellingen → Synchronisatie. Dit apparaat behoudt wat het had; wijzigingen van uw andere apparaten komen binnen zodra synchronisatie weer is ingesteld. Om de oude iCloud-gegevens vrij te maken: Instellingen → uw naam → iCloud → Opslag beheren → AndBible.</string>
+  <string name="legacy_notice_nextcloud">Uw Nextcloud-verbinding is overgenomen, maar synchronisatie staat uit. Schakel het in via Instellingen → Synchronisatie en kies of u wilt ophalen uit de cloud of een nieuwe wilt aanmaken.</string>
+  <string name="legacy_notice_nextcloud_unsent">Sommige wijzigingen op dit apparaat waren nog niet naar Nextcloud verzonden. Ze zijn niet verzonden en blijven alleen op dit apparaat staan.</string>
+    <plurals name="legacy_notice_bookmarks_skipped">
+        <item quantity="one">%1$d bladwijzer kon niet betrouwbaar worden geplaatst en is niet geïmporteerd. Hij blijft bewaard bij je oude gegevens op dit apparaat.</item>
+        <item quantity="other">%1$d bladwijzers konden niet betrouwbaar worden geplaatst en zijn niet geïmporteerd. Ze blijven bewaard bij je oude gegevens op dit apparaat.</item>
+    </plurals>
+  <!--H2: platform-neutral iOS recommendation.-->
+  <string name="tell_friend_message2_device">Het is een krachtige, maar gemakkelijk te gebruiken offline bijbelstudie-app.</string>
+  <string name="webdav_untrusted_certificate_message_device">Het certificaat van %1$s wordt niet vertrouwd door dit apparaat. Vertrouw het alleen als u het herkent, bijvoorbeeld omdat u deze server zelf heeft ingesteld.\n\nOnderwerp: %2$s\nUitgever: %3$s\nGeldig: %4$s – %5$s\nSHA-256: %6$s</string>
+  <!--I2c-B-->
+  <string name="custom_repository_https_required">Aangepaste repositories moeten een beveiligd https://-adres gebruiken.</string>
+  <string name="custom_repository_https_required_refresh">%1$s gebruikt een http://-adres. Alleen https://-repositories kunnen worden gebruikt.</string>
+  <string name="document_sync_activity_title">Documentsynchronisatie</string>
+  <string name="document_sync_enabled">Documentsynchronisatie ingeschakeld</string>
+  <string name="document_sync_disabled">Documentsynchronisatie uitgeschakeld</string>
+  <string name="document_sync_no_transfer">geen documentoverdracht actief</string>
+  <string name="document_sync_settings_summary">%1$s; %2$s</string>
+  <string name="document_sync_transfer_running">Documentoverdracht actief</string>
+  <string name="document_sync_counts">%1$d / %2$d bewerkingen</string>
+  <string name="document_sync_idle">Documentsynchronisatie inactief: %1$s</string>
+  <string name="document_sync_running">Documentsynchronisatie actief: %1$s</string>
+  <string name="document_sync_finished">Documentsynchronisatiewachtrij voltooid: %1$s</string>
+  <string name="document_sync_failed">Documentsynchronisatiewachtrij mislukt: %1$s</string>
+  <string name="document_sync_incomplete">Documentsynchronisatie onvolledig: %1$s. Open AndBible en voer de synchronisatie opnieuw uit.</string>
+  <string name="document_sync_cancelled">Documentsynchronisatie geannuleerd: %1$s</string>
+  <string name="document_sync_interrupted">Documentsynchronisatie onderbroken: %1$s. Open AndBible en voer de synchronisatie opnieuw uit.</string>
+  <string name="document_sync_operation_push">Uploaden</string>
+  <string name="document_sync_operation_download">Downloaden</string>
+  <string name="document_sync_operation_remove">Verwijderen</string>
+  <string name="document_sync_operation_purge">Wissen</string>
+  <string name="document_sync_operation_uninstall">Deïnstalleren</string>
+  <string name="document_sync_operation_label">%1$s %2$s</string>
+  <string name="document_sync_running_detail">%1$s — %2$s</string>
+  <string name="document_sync_running_bytes">%1$s — %2$s: %3$d bytes ontvangen</string>
+  <string name="document_sync_running_bytes_total">%1$s — %2$s: %3$d / %4$d bytes ontvangen</string>
+  <string name="document_sync_finishing">%1$s — %2$s: bewerking afronden</string>
+  <string name="release_notice_kicker">AndBible %s</string>
+  <string name="release_notice_headline_start">Jouw Bijbel,</string>
+  <string name="release_notice_headline_accent">nu op elk apparaat</string>
+  <string name="release_notice_platform_iphone_ipad">iPhone &amp; iPad</string>
+  <string name="release_notice_video_title">Bekijk wat er nieuw is in %s</string>
+  <string name="release_notice_video_subtitle">Videorondleiding op YouTube</string>
+  <string name="release_notice_computer_title">Download AndBible op je computer</string>
+  <string name="release_notice_computer_subtitle">Windows, Mac en Linux</string>
+  <string name="release_notice_share_title">Deel AndBible met een vriend</string>
+  <string name="release_notice_share_subtitle">Link of QR-code · ook in het menu</string>
+  <string name="release_notice_sponsor">Sponsor de ontwikkeling</string>
+  <string name="release_notice_website">Bezoek andbible.org</string>
+  <string name="release_notice_free_no_ads">AndBible is gratis en heeft geen advertenties</string>
+  <string name="release_notice_dont_show_again">Niet meer tonen</string>
+  <string name="release_notice_platform_install">Installatie-instructies openen</string>
+  <string name="recommend_intro">Ik wil je AndBible aanbevelen.</string>
+  <string name="recommend_body">Het is een gratis Bijbelstudie-app zonder advertenties voor telefoons, tablets en computers.</string>
+  <string name="recommend_get_it">Download hem hier: %s</string>
+  <string name="recommend_share_link">Een link delen</string>
+  <string name="recommend_qr_caption">Scan om AndBible te downloaden voor je telefoon, tablet of computer.</string>
+  <string name="desktop_activation_failed">AndBible draait al, maar het venster reageerde niet. Schakel over naar de actieve instantie en probeer het opnieuw. Binnenkomende bestanden zijn niet als afgeleverd bevestigd.</string>
+  <!--dialog copy: B3a-->
+  <string name="ai_cannot_be_undone_detail">Dit kan niet ongedaan worden gemaakt.</string>
+  <string name="ai_raw_log_delete_lead">Dit logboek verwijderen?</string>
+  <string name="ai_provider_delete_lead">De provider “%1$s” verwijderen?</string>
+  <string name="ai_provider_delete_detail">Prompts die deze gebruiken, vallen terug op de standaardprovider.</string>
+  <string name="ai_model_delete_lead">Het model “%1$s” verwijderen?</string>
+  <string name="ai_prompt_delete_named_lead">De prompt “%1$s” verwijderen?</string>
+  <string name="ai_prompt_delete_lead">Deze prompt verwijderen?</string>
+  <string name="ai_reset_usage_detail">De totalen voor tokens en kosten gaan terug naar nul. Dit kan niet ongedaan worden gemaakt.</string>
+  <string name="ai_reset_usage_button">Resetten</string>
+  <string name="ai_disclaimer_accept">Ik accepteer</string>
+  <string name="llm_continue_iterations_lead">Nog %1$d iteraties doorgaan?</string>
+  <string name="llm_continue_iterations_detail">De AI-agent heeft zijn limiet van %1$d iteraties bereikt zonder klaar te zijn.</string>
+  <string name="llm_continue_button">Doorgaan</string>
+  <string name="permission_always_allow_lead">“%1$s” altijd toestaan?</string>
+  <string name="permission_always_allow_button">Altijd toestaan</string>
+  <string name="ai_bug_report_send_lead">Een AI-bugrapport versturen?</string>
+  <string name="ai_bug_report_send_button">Versturen</string>
+  <!--end dialog copy: B3a-->
+  <!--BEGIN generated by sitegen.app_toc, do not edit-->
+  <string name="user_guide_section_getting_started">Aan de slag</string>
+  <string name="user_guide_section_reading_workspace">Lezen en werkblad</string>
+  <string name="user_guide_section_bookmarks_notes">Bladwijzers en notities</string>
+  <string name="user_guide_section_study_tools">Studiehulpmiddelen</string>
+  <string name="user_guide_section_bible_documents">Bijbeldocumenten</string>
+  <string name="user_guide_section_sharing_backup_sync">Delen, back-up en synchronisatie</string>
+  <string name="user_guide_section_desktop_platforms">Desktop en platforms</string>
+  <string name="user_guide_section_customisation_advanced">Aanpassing en geavanceerde functies</string>
+  <string name="user_guide_section_help_reference">Hulp en naslag</string>
+  <string name="user_guide_page_getting_started">Installatie en eerste start</string>
+  <string name="user_guide_page_navigation">Je weg vinden</string>
+  <string name="user_guide_page_verse_action_dialog">Het versmenu</string>
+  <string name="user_guide_page_windows">Vensters</string>
+  <string name="user_guide_page_workspaces">Werkbladen</string>
+  <string name="user_guide_page_look_and_feel">Uiterlijk en instellingen</string>
+  <string name="user_guide_page_speak">Voorlezen: luister naar de Bijbel</string>
+  <string name="user_guide_page_bookmarks">Bladwijzers</string>
+  <string name="user_guide_page_labels">Labels en markeringen</string>
+  <string name="user_guide_page_notes">Notities</string>
+  <string name="user_guide_page_study_pads">Studiemappen</string>
+  <string name="user_guide_page_search">Zoeken</string>
+  <string name="user_guide_page_reading_plans">Leesplannen</string>
+  <string name="user_guide_page_reading_progress">Leesvoortgang</string>
+  <string name="user_guide_page_memorize">Memoriseren</string>
+  <string name="user_guide_page_ai">AI-assistent voor bijbelstudie</string>
+  <string name="user_guide_page_usage">Studiewerkwijzen</string>
+  <string name="user_guide_page_documents">De documentenbibliotheek</string>
+  <string name="user_guide_page_my_documents">Mijn documenten en EPUB-boeken</string>
+  <string name="user_guide_page_custom_repositories">Aangepaste documentopslagplaatsen</string>
+  <string name="user_guide_page_share">Delen</string>
+  <string name="user_guide_page_bible_links">Bijbellinks</string>
+  <string name="user_guide_page_backup_restore">Back-up en herstel</string>
+  <string name="user_guide_page_cloud_sync">Cloudsynchronisatie</string>
+  <string name="user_guide_page_document_sync">Documentsynchronisatie</string>
+  <string name="user_guide_page_desktop">AndBible op Windows en Linux</string>
+  <string name="user_guide_page_platform_differences">Verschillen tussen platforms</string>
+  <string name="user_guide_page_discrete_build">Discrete versie</string>
+  <string name="user_guide_page_customisation">Aanpassing</string>
+  <string name="user_guide_page_customisation_custom_css">Aangepaste CSS</string>
+  <string name="user_guide_page_customisation_module_creation">Modules aanmaken</string>
+  <string name="user_guide_page_faq">Veelgestelde vragen</string>
+  <string name="user_guide_page_support">Ondersteuning</string>
+  <string name="user_guide_page_contribute">Bijdragen</string>
+  <string name="tutorial_title_whats_new_6_0">Wat is er nieuw in AndBible 6.0</string>
+  <string name="tutorial_title_01_getting_started">Aan de slag: installatie en je eerste bijbels</string>
+  <string name="tutorial_title_02_finding_your_way">Je weg vinden</string>
+  <string name="tutorial_title_03_verse_menu">Het versmenu</string>
+  <string name="tutorial_title_04_strongs_dictionaries_crossrefs">Strong\'s nummers, woordenboeken en kruisverwijzingen</string>
+  <string name="tutorial_title_05_windows_1_open_and_arrange">Vensters, deel 1: openen en ordenen</string>
+  <string name="tutorial_title_06_windows_2_pin_sync_links">Vensters, deel 2: vastzetten, synchroniseren en links</string>
+  <string name="tutorial_title_07_workspaces">Werkbladen</string>
+  <string name="tutorial_title_08_bookmarks">Bladwijzers</string>
+  <string name="tutorial_title_09_labels_and_highlights">Labels en markeringen</string>
+  <string name="tutorial_title_10_notes">Notities</string>
+  <string name="tutorial_title_11_study_pads">Studiemappen</string>
+  <string name="tutorial_title_12_search_1_basics">Zoeken, deel 1: de basis</string>
+  <string name="tutorial_title_13_search_2_advanced">Zoeken, deel 2: woordgroepen, jokertekens en AND/OR</string>
+  <string name="tutorial_title_14_speak">Voorlezen: luister naar de Bijbel</string>
+  <string name="tutorial_title_15_reading_plans_and_progress">Leesplannen en leesvoortgang</string>
+  <string name="tutorial_title_16_backup_and_restore">Back-up en herstel</string>
+  <string name="tutorial_title_17_sync_1_google_drive">Synchronisatie, deel 1: Google Drive</string>
+  <string name="tutorial_title_18_sync_2_more_backends_and_documents">Synchronisatie, deel 2: Nextcloud, WebDAV en documenten</string>
+  <string name="tutorial_title_19_appearance_1_night_mode_fonts_colours">Uiterlijk, deel 1: nachtweergave, lettertypen en kleuren</string>
+  <string name="tutorial_title_20_appearance_2_global_workspace_window">Uiterlijk, deel 2: globale, werkblad- en vensterinstellingen</string>
+  <string name="tutorial_title_21_document_library">De documentbibliotheek</string>
+  <string name="tutorial_title_22_load_files_and_custom_repositories">Bestanden en aangepaste documentopslagplaatsen</string>
+  <string name="tutorial_title_23_my_documents_and_epub">Mijn documenten en EPUB-boeken</string>
+  <string name="tutorial_title_24_sharing_and_bible_links">Verzen, studiemappen en bijbellinks delen</string>
+  <string name="tutorial_title_25_memorize">Memoriseren: verzen uit het hoofd leren</string>
+  <string name="tutorial_title_26_desktop">AndBible op de desktop</string>
+  <string name="tutorial_title_27_study_workflows_1_topical_and_sermon">Studiewerkwijzen, deel 1: thematische studie en preeknotities</string>
+  <string name="tutorial_title_28_study_workflows_2_word_study_and_devotions">Studiewerkwijzen, deel 2: woordstudie en overdenkingen</string>
+  <string name="tutorial_title_29_ai_1_getting_started">AI-assistent, deel 1: aan de slag</string>
+  <string name="tutorial_title_30_ai_2_prompts">AI-assistent, deel 2: prompts uitvoeren</string>
+  <string name="tutorial_title_31_ai_3_tools_data_permissions">AI-assistent, deel 3: hulpmiddelen, je gegevens en machtigingen</string>
+  <string name="tutorial_title_32_ai_4_custom_prompts_costs_sync">AI-assistent, deel 4: eigen prompts, kosten en synchronisatie</string>
+  <!--END generated by sitegen.app_toc, do not edit-->
+  <!--dialog copy: B2a-->
+  <string name="dialog_discard_changes_lead">Wijzigingen negeren?</string>
+  <string name="dialog_keep_editing">Blijven bewerken</string>
+  <string name="dialog_label_delete_lead">Het label “%1$s” verwijderen?</string>
+  <string name="dialog_label_delete_detail">De notities in het studiepad worden ook verwijderd. Dit kan niet ongedaan worden gemaakt.</string>
+    <plurals name="dialog_label_delete_orphans_detail">
+        <item quantity="one">%1$d bladwijzer heeft geen ander label.</item>
+        <item quantity="other">%1$d bladwijzers hebben geen ander label.</item>
+    </plurals>
+    <plurals name="dialog_label_delete_both">
+        <item quantity="one">Label en %1$d bladwijzer verwijderen</item>
+        <item quantity="other">Label en %1$d bladwijzers verwijderen</item>
+    </plurals>
+  <string name="dialog_label_delete_both_consequence">De bladwijzers en hun notities worden verwijderd.</string>
+  <string name="dialog_label_delete_only_consequence">De bladwijzers blijven bestaan, zonder label.</string>
+    <plurals name="dialog_bookmarks_remove_lead">
+        <item quantity="one">Deze bladwijzer verwijderen?</item>
+        <item quantity="other">%1$d bladwijzers verwijderen?</item>
+    </plurals>
+    <plurals name="dialog_bookmarks_remove_detail">
+        <item quantity="one">De notitie ervan wordt ook verwijderd.</item>
+        <item quantity="other">Hun notities worden ook verwijderd.</item>
+    </plurals>
+  <string name="dialog_labels_reset_workspace_lead">Alle labels voor automatisch toewijzen van dit werkblad verwijderen?</string>
+  <string name="dialog_labels_reset_hidden_lead">Alle verborgen labels weer tonen?</string>
+  <string name="dialog_labels_reset_shown_detail">Labels die je uit de lijst hebt verborgen, worden weer getoond.</string>
+  <!--end dialog copy: B2a-->
+  <!--dialog copy: B3c-->
+  <string name="install_document_question">“%s” installeren?</string>
+  <string name="install_action">Installeren</string>
+  <string name="install_from_file_question">Documenten uit een bestand installeren?</string>
+  <string name="overwrite_files_detail">Deze bestanden bestaan al:%s</string>
+  <string name="import_studypads_question">Deze studiemappen importeren?</string>
+  <string name="import_action">Importeren</string>
+  <string name="restore_backup_question">De documenten in deze back-up herstellen?</string>
+  <string name="restore_backup_detail">Dit bestand is een AndBible-documentenback-up.</string>
+  <string name="update_document_question">Dit document bijwerken?</string>
+  <string name="update_action">Bijwerken</string>
+  <string name="download_documents_question">Documenten downloaden?</string>
+  <string name="download_persecution_warning">Als je in een land woont waar christenen worden vervolgd, moet je misschien voorzichtig zijn met het downloaden van christelijk materiaal via internet. Misschien wil je liever zip-bestanden van documenten op een veiligere manier verkrijgen en installeren via “%1$s”. Alle downloads van documentservers zijn versleuteld (HTTPS).</string>
+  <string name="download_action">Downloaden</string>
+  <string name="download_dont_ask_again">Downloaden, niet meer vragen</string>
+  <string name="download_dont_ask_again_consequence">Downloads starten voortaan zonder deze vraag.</string>
+  <string name="passphrase_did_not_work">De wachtzin werkte niet.</string>
+  <string name="try_again">Opnieuw proberen</string>
+  <string name="interrupted_downloads_lead">Deze documenten opnieuw downloaden?</string>
+  <string name="interrupted_downloads_detail">Hun download is onderbroken, dus ze zijn niet geïnstalleerd.</string>
+  <string name="external_link_open_question">Deze link in je browser openen?</string>
+  <string name="open_action">Openen</string>
+  <string name="notification_permission_question">Meldingen toestaan?</string>
+  <string name="notification_permission_detail">Meldingen tonen de downloadstatus, de verwerking en de status van het voorlezen.</string>
+  <string name="allow_action">Toestaan</string>
+  <string name="rate_question">De app beoordelen en een recensie schrijven?</string>
+  <string name="bug_report_email_question">Het bugrapport per e-mail versturen?</string>
+  <string name="continue_action">Doorgaan</string>
+  <string name="delete_search_index_question">De zoekindex van “%s” verwijderen?</string>
+  <string name="remove_custom_repository_question">De aangepaste documentopslagplaats “%s” verwijderen?</string>
+  <string name="download_document_question">“%s” downloaden?</string>
+  <string name="choose_file_action">Bestand kiezen</string>
+  <string name="old_webview_question">De app gebruiken met een oude WebView?</string>
+  <string name="incomplete_translation_question">Doorgaan met een gedeeltelijke vertaling?</string>
+  <string name="rate_action">Beoordelen</string>
+  <!--end dialog copy: B3c-->
+  <!--dialog copy: B2b-->
+  <string name="my_document_delete_lead">Het document “%s” verwijderen?</string>
+  <string name="my_document_page_delete_lead">De pagina “%s” verwijderen?</string>
+  <string name="my_document_cannot_delete_ai_lead">AI-documenten kunnen niet worden verwijderd zolang ze pagina’s bevatten.</string>
+  <string name="my_document_cannot_delete_ai_detail">Verwijder eerst de pagina’s.</string>
+  <string name="reading_progress_new_cycle_lead">Een nieuwe leescyclus starten?</string>
+  <string name="reading_progress_new_cycle_detail">Je voortgang wordt opnieuw bijgehouden. De gegevens van je vorige cyclus blijven bewaard.</string>
+  <string name="reading_progress_new_cycle_start">Starten</string>
+  <string name="reset_plan_lead">Dit plan resetten?</string>
+  <string name="reset_plan_detail">Je startdatum en voortgang in dit plan worden gewist.</string>
+  <string name="set_current_day_lead">%1$s instellen als huidige dag?</string>
+  <string name="set_current_day_detail">Alle voorgaande dagen worden als gelezen gemarkeerd.</string>
+  <string name="plan_duplicate_user_plan_lead">Een leesplanbestand heeft dezelfde naam als een ingebouwd plan.</string>
+  <string name="plan_duplicate_user_plan_detail">Het planbestand kan niet worden getoond. Hernoem het bestand in de map jsword/readingplan en behoud de extensie .properties.</string>
+  <string name="background_image_delete_lead">Deze achtergrondafbeelding verwijderen?</string>
+  <string name="background_image_delete_detail">Werkbladen die haar nog gebruiken, vallen terug op geen afbeelding.</string>
+  <string name="reset_values_lead">Al deze waarden resetten?</string>
+  <string name="revert_setting_lead">Deze instelling terugzetten naar de overgenomen waarde?</string>
+  <string name="revert_setting_confirm">Terugzetten</string>
+  <string name="reset_settings_screen_lead">De instellingen op dit scherm resetten?</string>
+  <string name="reset_settings_screen_detail">Ze keren terug naar hun standaardwaarden.</string>
+  <string name="memorize_unmark_lead">De memorisatiestatus van “%s” verwijderen?</string>
+  <string name="memorize_remove_target_lead">Het memorisatiedoel “%s” verwijderen?</string>
+  <string name="dialog_apply">Toepassen</string>
+  <string name="dialog_dont_apply">Niet toepassen</string>
+  <!--/dialog copy: B2b-->
+  <!--dialog copy: B3b-->
+  <string name="cloud_replace_confirm">Vervangen</string>
+  <string name="cloud_join_plan_title">De cloud bevat al gegevens</string>
+  <string name="cloud_join_plan_lead">Kies per categorie wat er moet gebeuren.</string>
+  <string name="cloud_join_merge">Samenvoegen</string>
+  <string name="cloud_join_merge_detail">Dit apparaat en de cloud combineren</string>
+  <string name="cloud_join_fetch">Kopiëren uit cloud</string>
+  <string name="cloud_join_fetch_detail">De gegevens van dit apparaat vervangen</string>
+  <string name="cloud_join_create">Kopiëren naar cloud</string>
+  <string name="cloud_join_create_detail">De gegevens in de cloud vervangen</string>
+  <string name="cloud_join_disable">Niet synchroniseren</string>
+  <string name="cloud_join_disable_detail">Deze categorie uit laten</string>
+  <string name="cloud_join_upload_note">%s: nog geen gegevens in de cloud, ze worden vanaf dit apparaat geüpload.</string>
+  <string name="cloud_join_confirm_title">Synchronisatie starten?</string>
+  <string name="cloud_join_confirm_lead">Dit gaat er gebeuren:</string>
+  <string name="cloud_join_outcome_merge">%s: samengevoegd met de cloud. Er gaat niets verloren.</string>
+  <string name="cloud_join_outcome_fetch">%s: de gegevens op dit apparaat worden vervangen door die uit de cloud.</string>
+  <string name="cloud_join_outcome_create">%s: de gegevens in de cloud worden vervangen door die van dit apparaat.</string>
+  <string name="cloud_join_outcome_disable">%s: blijft uit.</string>
+  <string name="cloud_join_outcome_upload">%s: geüpload vanaf dit apparaat.</string>
+  <string name="cloud_join_warning">Vervangen gegevens kunnen niet worden hersteld. Maak eerst een back-up als je het niet zeker weet.</string>
+  <string name="cloud_join_next">Volgende</string>
+  <string name="cloud_join_back">Terug</string>
+  <string name="cloud_join_start">Sync starten</string>
+  <string name="cloud_join_replace">Vervangen en synchroniseren</string>
+  <string name="sign_in_failed_lead">Kan niet inloggen bij de synchronisatieservice.</string>
+  <string name="sync_too_old_lead">Deze app is te oud om %s te synchroniseren.</string>
+  <string name="sync_patch_gap">Synchronisatie van %s is gepauzeerd: wijzigingen van een ander apparaat ontbreken op de server. Inkomende wijzigingen van al je apparaten zijn gepauzeerd totdat de ontbrekende wijzigingen binnenkomen of je ze overslaat; je wijzigingen op dit apparaat worden nog steeds geüpload. Open de synchronisatie-instellingen om ze over te slaan.</string>
+  <string name="sync_upload_refused_report">Je wijzigingen in %s konden in meerdere synchronisaties achter elkaar niet worden geüpload: de server weigert het nieuwe bestand. Wijzigingen van je andere apparaten komen nog steeds binnen. Meld dit probleem aan de ontwikkelaars.</string>
+  <string name="sync_join_waits">Synchronisatie van %s wacht: de gegevens in de cloud ontbreken of zijn onvolledig (mogelijk kopieert een ander apparaat zijn gegevens nog naar de cloud). Er is niets gewijzigd op dit apparaat. Open de synchronisatie-instellingen om te beslissen wat u wilt doen.</string>
+  <string name="sync_merge_patch_gap">%s kon niet worden samengevoegd: wijzigingen van een ander apparaat ontbreken op de server. De gegevens van dit apparaat zijn ongewijzigd en de synchronisatie ervan staat uit. Zet de synchronisatie weer aan om samen te voegen zonder de ontbrekende wijzigingen, of kopieer in plaats daarvan de gegevens uit de cloud, waardoor de eigen gegevens van dit apparaat worden vervangen.</string>
+  <string name="sync_merge_skip_gap_lead">De ontbrekende wijzigingen overslaan en %s samenvoegen?</string>
+  <string name="sync_merge_skip_gap_detail">Wijzigingen van een ander apparaat ontbreken op de server. Overgeslagen wijzigingen komen nooit op dit apparaat aan en latere wijzigingen die ervan afhangen kunnen worden genegeerd. Als je annuleert, blijven de gegevens van dit apparaat ongewijzigd en staat de synchronisatie ervan uit; je kunt nog steeds de gegevens uit de cloud kopiëren, waardoor de eigen gegevens van dit apparaat worden vervangen.</string>
+  <string name="sync_merge_skip_gap">Overslaan en samenvoegen</string>
+  <string name="sync_fetch_skip_gap_lead">Er ontbreken wijzigingen in %s. Overslaan?</string>
+  <string name="sync_fetch_skip_gap_detail">De gegevens uit de cloud zijn gekopieerd, maar wijzigingen van een ander apparaat ontbreken op de server, dus nieuwere wijzigingen van al je apparaten zijn gepauzeerd totdat ze binnenkomen. Overgeslagen wijzigingen komen nooit op dit apparaat aan en latere wijzigingen die ervan afhangen kunnen worden genegeerd. Je kunt ook wachten en ze later overslaan in de synchronisatie-instellingen.</string>
+  <string name="sync_skip_gap_not_now">Niet nu</string>
+  <string name="sync_patch_gap_row_title">Ontbrekende wijzigingen: %s</string>
+  <string name="sync_patch_gap_row_summary">Wijzigingen van een ander apparaat ontbreken op de server, dus inkomende wijzigingen van al je apparaten zijn gepauzeerd. Tik om de ontbrekende wijzigingen op dit apparaat over te slaan.</string>
+  <string name="sync_skip_gap_lead">De ontbrekende wijzigingen in “%s” overslaan?</string>
+  <string name="sync_skip_gap_detail">De ontbrekende wijzigingen van dat apparaat komen nooit op dit apparaat aan en latere wijzigingen die ervan afhangen kunnen worden genegeerd. Dit geldt alleen voor dit apparaat: elk van je andere apparaten moet zelf beslissen.</string>
+  <string name="sync_skip_gap_confirm">Overslaan</string>
+  <string name="sync_skip_gap_changed">Er is niets overgeslagen in “%s”: de ontbrekende wijzigingen zijn niet meer dezelfde als die je te zien kreeg, of konden niet allemaal worden getoond. Tik er opnieuw op als er nog wijzigingen ontbreken.</string>
+  <string name="sync_too_old_detail">De clouddata gebruiken een nieuwere versie dan deze app ondersteunt. Synchronisatie ervan is voorlopig uitgeschakeld; werk de app bij om het weer in te schakelen.</string>
+  <string name="backup_replace_lead">Je %s vervangen door de back-up?</string>
+  <string name="backup_replace_detail">Wat nu op dit apparaat staat, wordt overschreven en kan niet worden hersteld.</string>
+  <string name="reset_database_lead">“%1$s” terugzetten naar de beginstatus?</string>
+  <string name="reset_database_detail">Alle gegevens erin worden definitief verwijderd. Dit kan niet ongedaan worden gemaakt.</string>
+  <string name="reset_database_button">Resetten</string>
+  <string name="restore_all_lead">Je notities, bladwijzers, studiemappen, leesplannen en werkbladen vervangen?</string>
+  <string name="restore_or_import_lead">De %s herstellen of importeren?</string>
+  <string name="restore_consequence">Vervangt wat op dit apparaat staat door de back-up.</string>
+  <string name="import_consequence">Voegt de items uit de back-up toe aan wat op dit apparaat staat.</string>
+  <string name="sync_start_syncing">Synchronisatie starten</string>
+  <string name="sync_reset_lead">Uitloggen en synchronisatie resetten?</string>
+  <string name="sync_reset_detail">Je moet de synchronisatie opnieuw instellen.</string>
+  <string name="webdav_forget_certificate_lead">Het vertrouwde servercertificaat vergeten?</string>
+  <string name="webdav_forget_certificate_detail">Bij de volgende verbinding word je opnieuw gevraagd het certificaat te bevestigen.</string>
+  <string name="webdav_forget_certificate_confirm">Vergeten</string>
+  <string name="cloud_doc_remove_all_lead">“%1$s” verwijderen uit de cloud en van al je apparaten?</string>
+  <string name="cloud_doc_remove_cloud_lead">“%1$s” uit de cloud verwijderen?</string>
+  <string name="cloud_doc_purge_lead">“%1$s” definitief uit de cloudgeschiedenis verwijderen?</string>
+  <string name="cloud_doc_remove_all_detail">Dit verwijdert ook de kopieën op dit apparaat en op elk ander apparaat waarop documentsynchronisatie aan staat.</string>
+  <string name="cloud_doc_remove_cloud_detail">Kopieën op dit apparaat blijven behouden. Apparaten waarop documentsynchronisatie aan staat, verwijderen ze ook.</string>
+  <string name="cloud_doc_purge_detail">Een apparaat dat nog een kopie heeft, kan die bij de volgende synchronisatie opnieuw uploaden.</string>
+  <string name="cloud_doc_block_confirm_button">Niet synchroniseren</string>
+    <plurals name="cloud_doc_bulk_remove_all_lead">
+        <item quantity="one">%1$d document verwijderen uit de cloud en van al je apparaten?</item>
+        <item quantity="other">%1$d documenten verwijderen uit de cloud en van al je apparaten?</item>
+    </plurals>
+    <plurals name="cloud_doc_bulk_remove_cloud_lead">
+        <item quantity="one">%1$d document uit de cloud verwijderen?</item>
+        <item quantity="other">%1$d documenten uit de cloud verwijderen?</item>
+    </plurals>
+    <plurals name="cloud_doc_bulk_purge_lead">
+        <item quantity="one">%1$d document definitief uit de cloudgeschiedenis verwijderen?</item>
+        <item quantity="other">%1$d documenten definitief uit de cloudgeschiedenis verwijderen?</item>
+    </plurals>
+    <plurals name="cloud_doc_bulk_block_lead">
+        <item quantity="one">Stoppen met het synchroniseren van %1$d document naar de cloud?</item>
+        <item quantity="other">Stoppen met het synchroniseren van %1$d documenten naar de cloud?</item>
+    </plurals>
+  <string name="new_sync_targets_lead">Meer van je gegevens kunnen nu synchroniseren</string>
+  <string name="new_sync_targets_detail">Mijn documenten, AI-instellingen en leesvoortgang kunnen ook synchroniseren. Schakel ze in bij de instellingen voor apparaatsynchronisatie.</string>
+  <!--end dialog copy: B3b-->
+  <!--welcome screen and link errors-->
+  <string name="welcome_tab_easy">Eenvoudig</string>
+  <string name="welcome_tab_advanced">Geavanceerd</string>
+  <string name="welcome_quick_start_title">Snelstart</string>
+  <string name="welcome_quick_start_message">Download aanbevolen bijbels, woordenboeken en kruisverwijzingen om te beginnen.</string>
+  <string name="welcome_quick_start_button">Downloaden en starten</string>
+  <string name="welcome_redownload_hint">Eerdere documenten gevonden</string>
+  <string name="welcome_redownload_hint_action">Opnieuw downloaden</string>
+  <string name="error_opening_link">Kan de link niet openen. Geen app gevonden die dit kan afhandelen: %s</string>
 </resources>

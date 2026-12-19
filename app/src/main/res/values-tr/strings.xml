@@ -1,5 +1,37 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <resources>
+  <string name="desktop_webview2_startup_error">AndBible, Kutsal Kitap metnini görüntülemek için gereken WebView2\'yi başlatamadı. Microsoft Edge WebView2 Evergreen Runtime\'ı şuradan yükleyin veya onarın:\n%1$s\n\nAyrıntılar günlük dosyasındadır:\n%2$s</string>
+  <string name="desktop_webview2_graphics_error">AndBible\'ın WebView2 ile Kutsal Kitap metnini görüntülemesi için Direct3D grafikleri gerekir. Geçerli grafik oluşturucu: %1$s. Grafik sürücünüzü ve Direct3D desteğini kontrol edin.\n\nAyrıntılar günlük dosyasındadır:\n%2$s</string>
+  <string name="desktop_webview2_no_direct3d_adapter">AndBible, Kutsal Kitap metnini WebView2 ile görüntülemek için Direct3D 12 grafiği gerektirir, ancak bu bilgisayarın grafik bağdaştırıcılarının hiçbiri bunun için kullanılamıyor: %1$s. Daha yeni bir grafik sürücüsü yardımcı olabilir.\n\nAyrıntılar günlük dosyasında:\n%2$s</string>
+  <string name="desktop_ui_scale_title">Arayüz ölçeği</string>
+  <string name="desktop_ui_scale_percent">%%%d</string>
+  <string name="desktop_ui_scale_current_value">Geçerli değer: %s</string>
+  <string name="desktop_ui_scale_effective">%%%1$d (bu oturum: %%%2$d)</string>
+  <string name="desktop_ui_scale_overridden">%%%d (bu oturum için geçersiz kılındı)</string>
+  <string name="desktop_ui_scale_overridden_effective">%%%1$d (bu oturum için geçersiz kılındı: %%%2$d)</string>
+  <string name="desktop_ui_scale_summary">Otomatik arayüz ölçeğini ayarlayın. Yeniden başlatma gerekir. Kutsal Kitap metin boyutu ayrıca ayarlanır.</string>
+  <string name="desktop_update_setting_title">Güncellemeleri denetle</string>
+  <string name="desktop_update_interval_daily">Günlük</string>
+  <string name="desktop_update_interval_weekly">Haftalık</string>
+  <string name="desktop_update_interval_monthly">Aylık</string>
+  <string name="desktop_update_interval_never">Asla</string>
+  <string name="desktop_update_setting_summary">github.com üzerinden</string>
+  <string name="desktop_beta_update_setting_title">Herkese açık beta güncellemelerini sun</string>
+  <string name="desktop_beta_update_setting_summary">Herkese açık beta sürümlerini de sun. Kapalıyken beta kurulumu yalnızca kararlı sürümleri alır.</string>
+  <string name="desktop_update_consent_title">Güncellemeler denetlensin mi?</string>
+  <string name="desktop_update_consent_message">AndBible, daha yeni bir sürüm için haftada bir github.com\'u kontrol edebilir. GitHub IP adresinizi görür; başka hiçbir şey gönderilmez. Bunu daha sonra Ayarlar\'dan değiştirebilirsiniz.</string>
+  <string name="desktop_update_consent_yes">Güncellemeleri denetle</string>
+  <string name="desktop_update_consent_no">Denetleme</string>
+  <string name="desktop_update_available_title">Yeni sürüm mevcut</string>
+  <string name="desktop_update_available_message">AndBible %1$s mevcut. Sizdeki sürüm: %2$s.</string>
+  <string name="desktop_update_download">İndir</string>
+  <string name="desktop_update_whats_new">Yenilikler</string>
+  <string name="desktop_update_snooze_day">Yarın hatırlat</string>
+  <string name="desktop_update_snooze_week">Bir hafta sonra hatırlat</string>
+  <string name="desktop_update_snooze_month">Bir ay sonra hatırlat</string>
+  <string name="desktop_update_skip">Bu sürümü atla</string>
+  <string name="desktop_update_dont_notify">Güncellemeler hakkında beni bilgilendirme</string>
+  <string name="desktop_update_reenable">Güncelleme denetimlerini Ayarlar → Güncellemeleri denetle bölümünden yeniden açabilirsiniz.</string>
   <string name="app_name_andbible">AndBible</string>
   <string name="app_name_short">Kutsal Kitap Çalışması</string>
   <string name="app_name_medium">Kutsal Kitap Çalışması (AndBible)</string>
@@ -32,6 +64,17 @@
   <string name="other">Diğer</string>
   <string name="contact">İletişim</string>
   <string name="help_and_tips">Yardım &amp; ipuçları</string>
+  <string name="help_tab_tips">İpuçları</string>
+  <string name="help_tab_user_guide">Kullanım kılavuzu</string>
+  <string name="help_user_guide_intro">Kullanım kılavuzunun tamamı andbible.org adresindedir. Sayfalar tarayıcınızda açılır.</string>
+  <string name="help_user_guide_home">Kullanım kılavuzu ana sayfası</string>
+  <string name="help_read_in_user_guide">Kullanım kılavuzunda okuyun</string>
+  <string name="help_in_user_guide">Kullanım kılavuzunda yardım</string>
+  <string name="help_matching_section">Eşleşen bölüm</string>
+  <string name="help_read_page">Kullanım kılavuzunda okuyun: %1$s</string>
+  <string name="help_tutorial_videos">Eğitim videoları</string>
+  <string name="help_watch_in_order">Eğitim videolarını sırayla izleyin</string>
+  <string name="help_play_video">Videoyu oynat: %1$s</string>
   <string name="administration">Yönetici</string>
   <string name="rate_application">Puanla &amp; Değerlendir</string>
   <string name="chooce_document">Belge Seç</string>
@@ -49,15 +92,20 @@
   <string name="indexing_wait_msg">Dizin yaratıldıktan sonra arama sayfası açılacaktır.</string>
   <string name="index_create">Oluştur</string>
   <string name="rebuild_index">Dizini yeniden oluştur</string>
-  <string name="search_in">%s içinde bul</string>
   <string name="do_in_background">Arka planda devam et</string>
   <string name="rebuild_index_button">Yeniden oluştur</string>
   <string name="creating_index_for">%s için dizin yeniden oluşturuluyor…</string>
+  <!--Progress texts of JSword jobs (installing and downloading documents)-->
+  <string name="installing_book">Kitap yükleniyor: %s</string>
+  <string name="downloading_job">İndiriliyor: %s</string>
+  <string name="downloading_files">Dosyalar indiriliyor</string>
+  <string name="install_initializing">Başlatılıyor</string>
+  <string name="install_copying_config">Yapılandırma dosyası kopyalanıyor</string>
+  <string name="progress_done">Bitti</string>
   <!--X results in module Y-->
   <string name="search_with_results2">%2$s içinde %1$s sonuç</string>
   <!--Tasks-->
   <string name="progress_status">İlerleme</string>
-  <string name="task_kill_warning">Bu işlem zaman alacaktır. Eğer uygulamadan çıkarsanız, işlem bitmeden sonlandırılabilir.</string>
   <string name="no_tasks_running">İşlem gören görev yok.</string>
   <!--Search-->
   <string name="search_words_group_prompt">Ayet bul</string>
@@ -68,6 +116,8 @@
   <string name="search_result_count">%d sonuç bulundu</string>
   <string name="search_showing_first">Çok fazla sonuç bulundu. İlk %d gösteriliyor</string>
   <string name="search_bible_section_group_prompt">Arama Alını</string>
+  <string name="search_type_prompt">Arama türü</string>
+  <string name="search_show_results">Arama sonuçlarını göster</string>
   <string name="search_all_bible">Tüm Kutsal Kitap</string>
   <string name="search_new_testament">Yeni Antlaşma</string>
   <string name="search_old_testament">Eski Antlaşma</string>
@@ -80,8 +130,45 @@
   <string name="search_what">\"%s\" için ara</string>
   <!--Multi-translation search-->
   <string name="search_translations">Çeviriler</string>
+  <string name="recent_searches">Son aramalar</string>
+  <!--F6: the reading toolbar's search mode. NB search_options, not search_settings: the latter
+         already exists (line ~819) as the Settings screen's "search within settings" hint, a
+         different meaning that happens to share the English wording.-->
+  <string name="search_close">Aramayı kapat</string>
+  <string name="search_options">Arama ayarları</string>
+  <string name="search_submit">Ara</string>
+  <string name="search_clear">Arama metnini temizle</string>
+  <string name="search_engine_changed_reindex">Arama motoru güncellendi. Arama dizininin yeniden oluşturulması gerekiyor; bu biraz zaman alabilir.</string>
+  <string name="search_unsupported_syntax">Bu arama, desteklenmeyen bir sözdizimi kullanıyor: %s</string>
+  <string name="search_regex">Düzenli ifade (deneysel)</string>
+  <string name="search_regex_summary">Regex</string>
+  <string name="search_results_truncated">Arama çok uzun sürdü ve durduruldu. Sonuçlar eksik; daha basit bir ifade deneyin.</string>
+  <string name="search_invalid_regex">Geçersiz düzenli ifade: %1$s</string>
+  <string name="search_regex_too_many_wildcards">Bu düzenli ifadede çok fazla sınırsız joker karakter var (.* veya \\w+ gibi). Daha az kullanın veya daraltın, örneğin .{0,40}.</string>
+  <string name="search_regex_nested_repetition">Bu düzenli ifade, kendisi de tekrar içeren bir grubu tekrarlıyor, örneğin (a+)+. Bunun eşleşmesi neredeyse sonsuza kadar sürebilir. İç içe tekrar kullanmadan yeniden yazın.</string>
+  <string name="search_regex_busy">Önceki bir düzenli ifade araması hâlâ arka planda çalışıyor. Birazdan tekrar deneyin; bitmezse uygulamayı yeniden başlatın.</string>
+  <!--F6: shown while indexing runs inside the reading view's search sheet. Distinct from
+         indexing_wait_msg, which says the user will be taken to the search screen — true of the
+         classic Activity chain, false here, where the search runs in place.-->
+  <string name="search_indexing_then_search">Dizinleme bittiğinde arama otomatik olarak çalışacak.</string>
+  <!--F6 Task 10: shown as a snackbar when the reading view's search finds the active document
+         unsearchable at all — a dictionary or SWORD general book. Replaces two prior silent
+         no-ops (a zero-result search, and an unindexed EPUB that did nothing).-->
+  <string name="search_not_available_for_document">%1$s içinde arama yapılamaz</string>
+  <!--Same message when the document has no name to show — reachable when the reading view has no
+         current document at all (e.g. an error page), which is itself one of the unsearchable cases.-->
+  <string name="search_not_available">Bu belgede arama yapılamaz</string>
+  <string name="search_indexing_notification_title">Arama dizini oluşturuluyor</string>
   <string name="choose_translations">Çeviriler seçin…</string>
-  <string name="multi_search_results">%2$d çeviride %1$d ayet</string>
+  <string name="multi_search_count_summary">%2$s içinde %1$s</string>
+  <plurals name="multi_search_verse_count">
+    <item quantity="one">%1$d ayet</item>
+    <item quantity="other">%1$d ayet</item>
+  </plurals>
+  <plurals name="multi_search_translation_count">
+    <item quantity="one">%1$d çeviri</item>
+    <item quantity="other">%1$d çeviri</item>
+  </plurals>
   <string name="search_index_not_created">dizin yok</string>
   <!--Preferences-->
   <string name="prefs_show_verseno_title">Bölüm ve ayet rakamları</string>
@@ -89,15 +176,25 @@
   <string name="prefs_e_ink_mode_title">Siyah beyaz modu</string>
   <string name="prefs_eink_mode_summary">Uygulamayı tek renk kipinde (renksiz) kullan, bu seçenek e-mürekkep cihazlar için daha uygundur.</string>
   <string name="prefs_display_color_mode_title">Renk modu</string>
-  <string name="prefs_display_color_mode_summary">Renklerin nasıl görüntüleneceğini seçin. Renkli e-kağıt, siyah beyaz tabanı korur ancak yer imi renklerini, etkin pencere göstergesini ve yardımcı çizgileri renkli olarak gösterir — renkli e-kağıt ekranlar için.</string>
+  <string name="prefs_display_color_mode_summary">Renklerin nasıl görüntüleneceğini seçin. Tek renkli mod yalnızca siyah ve beyaz kullanır, e-mürekkep ekranlar içindir; vurgulanan yer imleri kalın gösterilir. Renkli e-mürekkep, Tek renkli moda benzer ancak yer imi vurgu ve altı çizili renklerini korur — renkli e-mürekkep ekranlar için.</string>
+  <string name="prefs_use_system_colors_title">Sistem renklerini kullan (Material You)</string>
+  <string name="prefs_use_system_colors_summary">Duvar kağıdınızın renklerini izleyin. Çalışma alanı rengi ve e-ink renk modları yine de önceliklidir.</string>
+  <string name="prefs_exact_workspace_color_title">Çalışma alanının tam rengini kullan</string>
+  <string name="prefs_exact_workspace_color_summary">Okuma araç çubuğu ve etkin pencere düğmeleri, çalışma alanı rengini ondan türetilen daha yumuşak bir ton yerine tam olarak seçtiğiniz gibi gösterir.</string>
   <string name="prefs_display_color_mode_normal">Normal</string>
   <string name="prefs_display_color_mode_bw">Siyah beyaz</string>
+  <string name="prefs_display_color_mode_monochrome">Tek renkli</string>
   <string name="prefs_display_color_mode_color_eink">Renkli e-kağıt</string>
   <string name="prefs_eink_settings_cat">E-ink ayarları</string>
   <string name="prefs_eink_display_title">E-ink özellikleri</string>
   <string name="prefs_eink_display_summary">E-ink özelliklerini etkinleştir (sayfa kaydırma düğmeleri, kaydırma yardımcı çizgileri)</string>
   <string name="prefs_disable_animations_title">Animasyonları kapat</string>
   <string name="prefs_disable_animations_summary">Pürüzsüz kaydırma vs. animasyonları kapat.</string>
+  <string name="prefs_show_activity_in_menu_title">Arka plan etkinliğini menüde göster</string>
+  <string name="prefs_show_activity_in_menu_summary">İndirmeler, eşitleme ve dizinleme ilerlemesi ile hatalar, ⋮ menüsünde</string>
+  <string name="prefs_system_notifications_title">Sistem bildirimleri</string>
+  <string name="prefs_system_notifications_denied">iOS Ayarlarında kapatılmış</string>
+  <string name="prefs_system_notifications_summary">AndBible arka plandayken başarısız olan arka plan işleri, biten uzun indirmeler ve bunların ilerlemesi hakkında bildirim gönder</string>
   <string name="prefs_disable_click_to_edit_title">Çalışma Defteri tıklayarak düzenlemeyi devre dışı bırak</string>
   <string name="prefs_disable_click_to_edit_summary">Çalışma Defteri\'ndeki notları düzenlemek için düzenleme düğmesinin kullanılmasını gerektirir.</string>
   <string name="prefs_notes_content_type_title">Yeni yer imi notları için biçim</string>
@@ -138,6 +235,13 @@
   <string name="prefs_auto_track_reading_summary">Bölümlerde kaydırırken otomatik olarak okundu olarak işaretle</string>
   <string name="reading_progress_read_count_scale">Okuma\nSayısı</string>
   <string name="reading_progress_percent_read_scale">Okunan\nYüzde</string>
+  <string name="monochrome_activity_count">Etkinlik sayısı: %d</string>
+  <string name="monochrome_cell_count">%d x</string>
+  <string name="monochrome_cell_level">%d/4</string>
+  <string name="monochrome_percent">%s%%</string>
+  <string name="monochrome_count">Sayı: %d</string>
+  <string name="monochrome_level">Düzey: %d/4</string>
+  <string name="monochrome_buckets">Gri: yok; çerçeveli: kısmi; dolu: tam veya en yüksek düzey. Kesin değerler için bir öğe seçin.</string>
   <string name="reading_progress_percent_label">%d%%</string>
   <string name="reading_progress_history_title">Okuma Geçmişi</string>
   <string name="reading_progress_history_for">%1$s için okuma ilerlemesi</string>
@@ -155,10 +259,19 @@
   <string name="prefs_night_mode_automatic">Otomatik</string>
   <string name="prefs_night_mode_system">Sistem</string>
   <string name="options_menu_night_mode">Gece modu</string>
+  <string name="options_menu_sync_now">Şimdi eşitle</string>
+  <string name="exit_sync_title">Değişiklikler eşitleniyor…</string>
+  <string name="exit_sync_body">Değişiklikleriniz diğer cihazlarınıza gönderiliyor. Bu birkaç saniye sürebilir.</string>
+  <string name="exit_sync_quit_now">Şimdi çık</string>
+  <string name="exit_sync_closing">Kapatılıyor…</string>
+  <string name="sync_now_no_network">Ağ bağlantısı yok</string>
   <string name="prefs_navigate_to_verse_title">Ayet seçimi</string>
   <string name="prefs_navigate_to_verse_summary">Kısım seçerken bölümden sonra ayet de seçilir</string>
   <string name="prefs_open_links_in_special_window_title">Bağlantılar penceresi</string>
   <string name="prefs_open_links_in_special_window_summary">Referansları ve Strong’un numaraları daha hızlı görüntülemek için bağlantıları özel pencerede açın</string>
+  <string name="prefs_trusted_link_domains_title">Güvenilen bağlantı alan adları</string>
+  <string name="prefs_trusted_link_domains_summary">Bu alan adlarına giden bağlantılar sormadan açılır. Yeniden sorulmasını istiyorsanız alan adının işaretini kaldırın.</string>
+  <string name="prefs_trusted_link_domains_empty">Henüz yok. Alan adını eklemek için bir bağlantıyı açarken \"Bir daha sorma\" kutusunu işaretleyin.</string>
   <string name="prefs_text_size_sample_text">Metin örneği</string>
   <string name="prefs_screen_keep_on_title">Ekranı açık tut</string>
   <string name="prefs_screen_keep_on_summary">Bu uygulamayı kullanırken ekranın kapanmasını önleyin</string>
@@ -186,7 +299,7 @@
   <string name="prefs_margin_size_summary">Metin görünümünün sol ve sağ kenar boşluklarını ayarlayın.
     Ayrıca metnin maksimum genişliğini de ayarlayabilirsiniz.
   </string>
-  <string name="prefs_margin_size_summary_2">Tip: Ťuknutím na okraj môžete preskočiť o jednu stranu nahor/nadol.</string>
+  <string name="prefs_margin_size_summary_2">İpucu: Bir sayfa yukarı / aşağı atlamak için kenar boşluğu alanına dokunabilirsiniz.</string>
   <string name="prefs_text_colors_summary">Metin ve arka plan renklerini ve parazit efektini ayarla</string>
   <string name="text_display_settings_activity_title">Metin görüntüleme ayarları</string>
   <string name="workspace_text_display_settings_title">Metin ayarları - %s</string>
@@ -198,6 +311,16 @@
   <string name="workspace_text_options_link_summary">Bu çalışma alanı için metin görüntüleme ayarlarını düzenle</string>
   <string name="global_text_options_link">Genel metin seçenekleri</string>
   <string name="global_text_options_link_summary">Tüm çalışma alanları için varsayılan metin görüntüleme ayarlarını düzenle</string>
+  <string name="text_options_inherited_workspace">Çalışma alanı</string>
+  <!--Text options of a workspace: the current window keeps its own value of this setting, so a change here does not show in it-->
+  <string name="text_options_window_override_chip">Bu pencerede kendi değeri var</string>
+  <!--Confirm dialog lead (opened by tapping the "own value in this window" chip); %s is the setting's name-->
+  <string name="text_options_window_override_confirm">Çalışma alanının “%s” değeri bu pencerede kullanılsın mı?</string>
+  <string name="text_options_window_override_confirm_detail">Pencerenin kendi değeri kaldırılır.</string>
+  <string name="text_options_window_override_note">Geçerli pencerenin bunun için kendi ayarı var, bu yüzden burada yapılan değişiklikler onda görünmez.</string>
+  <!--Button: drop the current window's own value so it follows the workspace setting-->
+  <string name="text_options_use_in_window">Bu pencerede de kullan</string>
+  <string name="text_options_inherited_global">Genel</string>
   <string name="prefs_font_and_colors_title">Yazı Tipi ve Renkler</string>
   <string name="prefs_text_layout_title">Metin Düzeni</string>
   <string name="prefs_strongs_and_morphology_title">Strong\'s ve Morfoloji</string>
@@ -219,12 +342,13 @@
   <string name="line_spacing_title">Satır aralığı</string>
   <string name="line_spacing_summary">Satırlar arasındaki mesafeyi ayarla</string>
   <string name="select_none">Hiçbirini seçme</string>
-  <string name="reset_are_you_sure">Tüm bu değerleri sıfırlamak istediğinizden emin misiniz?</string>
   <string name="window_pinning_menutitle">Pencere iğneleme</string>
   <string name="hide_window_buttons_title">Pencere düğmelerini gizle</string>
   <string name="hide_window_buttons_summary">İncil görünümlerinin sağ tarafında görüntülenen pencere düğmeleri gizlenir. Aşağıdaki pencere gezinme çubuğu hala gösterilir ve pencerenin açılır menüsünü uzun tıklayarak açabilirsiniz.</string>
   <string name="hide_bible_reference_overlay_title">İncil’e gönderme yapan katmanı gizle</string>
   <string name="hide_bible_reference_overlay_summary">Uygulama tam ekrandayken yarı-şeffaf İncil’e gönderme yapan katmanı gösterme</string>
+  <string name="text_under_window_buttons_title">Pencere düğmelerinin altında metni göster</string>
+  <string name="text_under_window_buttons_summary">Kutsal Kitap metni, pencere düğmesi çubuğunun altından ekranın en altına kadar uzanır. Kapalıyken, çubuğun kapsadığı alt pencerelerde çubuğun altında boş bir şerit bırakılır.</string>
   <string name="full_screen_hide_buttons_pref_title">Tam ekranda pencere düğme çubuğunu gizle</string>
   <string name="full_screen_hide_buttons_pref_summary">Tam ekran moduna geçerken, ekranın altındaki pencere düğme çubuğunu otomatik olarak gizle</string>
   <string name="prefs_hide_status_bar_title">Durum çubuğunu gizle</string>
@@ -242,6 +366,8 @@
   <string name="word_not_found_in_dictionaries">Sözcük hiçbir sözlükte bulunamadı</string>
   <string name="prefs_top_margin_title_mm">Üst kenar boşluğu (%d mm)</string>
   <string name="font_size_title">Yazı tipi boyutu</string>
+  <string name="font_preview_verse_number">16</string>
+  <string name="font_preview_verse">Çünkü Tanrı dünyayı o kadar çok sevdi ki, biricik Oğlu\'nu verdi; öyle ki, O\'na iman eden hiçbir kimse mahvolmasın, ama sonsuz yaşama sahip olsun.</string>
   <string name="font_size_title_pt">Yazı tipi boyutu (%d pt)</string>
   <string name="prefs_font_text_size_summary">Ana metin için yazı tipi boyutunu ayarlayın</string>
   <string name="pref_font_family_label_name">Yazı tipi ailesi (%s)</string>
@@ -254,9 +380,12 @@
   <string name="create_bookmark_with_a_note">Not içeren yeni bir Yer İmi oluşturun</string>
   <!--Colors preferences-->
   <string name="prefs_text_colors_menutitle">Renk ayarları</string>
-  <string name="window_color_settings_title">Pencere rengi ayarları</string>
-  <string name="workspace_color_settings_title">Çalışma alanının renk ayarı varsayılanları</string>
+  <string name="global_color_settings_title">Renk ayarları (Genel)</string>
+  <string name="window_color_settings_title">Renk ayarları (Pencere)</string>
+  <string name="workspace_color_settings_title">Renk ayarları (Çalışma alanı)</string>
   <string name="color_workspace">Çalışma alanı rengi</string>
+  <!--Screen-reader state of the workspace colour swatch when the workspace has no colour of its own and follows the theme-->
+  <string name="color_workspace_default">Varsayılan</string>
   <string name="color_text">Metin rengi</string>
   <string name="color_background">Arka plan rengi</string>
   <string name="colors_day_mode_title">Gündüz modu</string>
@@ -274,6 +403,9 @@
   <string name="copy_settings_to_workspace">Çalışma Alanı</string>
   <string name="copy_settings_to_window">Pencere %1$d (%2$s: %3$s)</string>
   <string name="copy_settings_to_global">Genel varsayılanlar</string>
+  <string name="copy_settings_to_workspaces">Diğer çalışma alanlarına…</string>
+  <string name="copy_settings_to_global_defaults">Genel varsayılanlara…</string>
+  <string name="menu_back">Geri</string>
   <string name="change_to_normal">Normal pencereye geç</string>
   <string name="window_pin_mode">İğnele</string>
   <!--Notes screen-->
@@ -287,7 +419,6 @@
   <string name="download_source_last_updated">Belgelerin listesinin en son güncellenme tarihi: %s.</string>
   <string name="download_refreshing_book_list">Belge sunucularındaki erişilebilir belgelerin listesi yenileniyor.</string>
   <string name="download_source_message1">Belgeler aşağıdaki kaynaklardan indirilir:</string>
-  <string name="download_document_confirm_prefix">İndir</string>
   <string name="error_downloading">İndirirken bir hata oldu.  Lütfen internet bağlantınızı kontrol edin.</string>
   <string name="error_downloading_status">%1$s’yi barındıran sunucu %2$s (%3$d) nedeniyle bir hata döndürdü.</string>
   <string name="storage_space_warning">Yerel depo yetersiz</string>
@@ -297,20 +428,25 @@
   <string name="chooce_language_hint">Dil</string>
   <string name="one_more_back_press">Uygulamayı kapatmak için tekrar geriye basın</string>
   <string name="document_filter_results">%d belge</string>
-  <string name="download_question_title">Belgeleri indirmeye devam etmek istiyor musunuz?</string>
-  <string name="download_question_message">Zulme uğradığınız bir ülkede yaşıyorsanız,
-    Hristiyan materyallerini İnternet üzerinden indirirken dikkatli olmanız gerekebilir.
-    Bunun yerine, modül zip dosyalarını daha güvenli bir şekilde ederek onları kurmak isteyebilirsiniz.
-    “Dosyalardan Belge Yükle” aracılığıyla. İndirmeye devam etmek istediğinizden emin misiniz?
-    Modül sunucularından yapılan tüm indirmeler şifrelenir (HTTPS).
-  </string>
-  <string name="do_not_ask_again">Evet, tekrar sorma</string>
+  <string name="document_not_in_any_repository">%1$s hiçbir depoda yok. Elle kurulması gerekebilir veya Belge eşitlemeyi deneyin.</string>
+  <string name="activity_show_all">Tümünü göster (%1$d)</string>
+  <string name="activity_failed_badge">%1$d başarısız</string>
+  <string name="activity_attention_badge">%1$d dikkat gerektiriyor</string>
+  <string name="activity_combined_badge">%1$d başarısız, %2$d dikkat gerektiriyor</string>
+  <string name="activity_running_description">Arka plan işi çalışıyor</string>
+  <string name="activity_running">Çalışıyor</string>
+  <string name="activity_recent">Son</string>
+  <string name="activity_clear_finished">Bitenleri temizle</string>
+  <string name="activity_title">Arka plan etkinliği</string>
+  <string name="activity_empty">Çalışan bir şey yok</string>
+  <string name="activity_failed_toast">%1$s — menüye bakın</string>
   <string name="recommended_document">Tavsiye edilir!</string>
   <string name="about_version_history">Sürüm geçmişi: %s</string>
   <string name="download_errors">İndirme hataları</string>
   <string name="failed_repositories_message">Aşağıdaki belge sunucusuna bağlanılamadı: \n\n%s\n\n</string>
   <string name="failed_downloads_message">Aşağıdaki dosyalar indirilemedi: \n\n%s\n\n</string>
   <string name="cant_delete_document">Bu belge silinemez.</string>
+  <string name="bad_document_warning">Bu belgenin bilinen sorunları var.</string>
   <!--Install zip file-->
   <string name="install_zip">Dosyalardan Belge Yükle</string>
   <string name="install_zip_module">İncil Modülü Yükle</string>
@@ -320,10 +456,9 @@
   <string name="checking_zip_file">Verilen dosya denetleniyor…</string>
   <string name="invalid_module">Dosya geçerli SWORD modülü içermiyor</string>
   <string name="install_zip_title">Lütfen bekleyin. Bir dosyadan modüller yükleniyor.</string>
-  <string name="overwrite_files">Aşağıdaki dosyalar zaten mevcut: %s üzerine yazılsın mı?</string>
   <string name="overwrite_files_title">Dosyaların üzerine yazılsın mı?</string>
   <string name="could_not_overwrite_files">Dosyaların üzerine yazılamadı: %s. Bunun dışında yükleme başarılı oldu.</string>
-  <string name="install_do_you_want">Modül (%s) yüklemek istiyor musunuz?</string>
+  <string name="module_backup_restore">Bu dosya bir AndBible belge yedeğidir. Belgelerini geri yüklemek istiyor musunuz?</string>
   <!--Daily Reading Plan-->
   <string name="rdg_plan_title">Okuma Planı</string>
   <string name="reading_plans_plural">Okuma Planları</string>
@@ -331,15 +466,8 @@
   <string name="rdg_plan_day">%s. Gün</string>
   <string name="rdg_plan_set_start_date">Başlama Tarihini Seçin…</string>
   <string name="set_current_day">Bugünü seç…</string>
-  <string name="msg_set_current_day_reading_plan">Bu, bugünü bu plandaki geçerli gün olarak ayarlayacak ve önceki tüm günleri okundu olarak işaretleyecektir. Devam edilsin mi?</string>
   <string name="done">Bitti</string>
-  <string name="reset_plan_question">Bu planı sıfırlamak istediğinizden emin misiniz?</string>
   <string name="import_reading_plan">Okuma planını içe aktar…</string>
-  <string name="plan_duplicate_user_plan">
-    Hafız kartta jsword/readingplan içinde
-    dahili bir planla aynı ada sahip bir kullanıcı okuma planı var. Burada listelenemez.
-    Lütfen dosyanın dosya uzantısını .properties olarak bırakarak dosyayı başka bir adla yeniden adlandırın
-  </string>
   <string name="plan_name_y1ntpspr">Bir yılda Yeni Antlaşma, Mezmurlar ve Süleyman’ın Özdeyişleri</string>
   <string name="plan_description_y1ntpspr">
     HEARTLIGHT İnternet Dergisi’nin nezaketiyle,
@@ -379,7 +507,8 @@
   <string name="delete_index">Arama dizinini sil</string>
   <string name="about">Belge hakkında</string>
   <string name="delete_doc">%s silinsin mi?</string>
-  <string name="delete_search_index_doc">%s’in dizini silinsin mi?</string>
+  <string name="download_again">Yeniden indir</string>
+  <string name="delete_docs_confirm">Bu belgeler silinsin mi?</string>
   <!--Verse context menu-->
   <string name="notes">Dipnotlar ve iç göndermeler</string>
   <string name="share_verse">Paylaş</string>
@@ -399,31 +528,27 @@
   <string name="assign_labels">Etiketle</string>
   <string name="new_item">Yeni</string>
   <string name="label_name_prompt">Etiket</string>
+  <string name="new_label_default_name">Etiket %d</string>
   <string name="label_unlabelled">Etiketlenmemiş</string>
   <string name="add_bookmark1">Yer imi</string>
   <string name="add_bookmark3">Seçim</string>
   <string name="add_bookmark_whole_verse">Ayeti İşaretle</string>
   <string name="add_bookmark_whole_verse1">Ayetler</string>
   <string name="add_whole_page_bookmark">Tüm sayfa için yer imi ekle</string>
-  <string name="add_paragraph_break">Odsek</string>
+  <string name="add_paragraph_break">Paragraf sonu</string>
   <string name="ai_label">AI</string>
   <string name="bookmark_settings_hide_labels_title">Belirtilen etiketleri gizle</string>
   <string name="bookmark_settings_hide_labels_summary">Belirtilen etiket(ler)le işaretlenmiş yer imlerini gizle</string>
   <string name="auto_assign_labels_title">Etiket ayarları</string>
   <string name="auto_assign_labels">Oto-atamak &amp; Favori etiketler</string>
   <string name="auto_assign_labels1">Etiketi yeni yer imlerine otomatik atayın</string>
-  <string name="auto_assign_labels_primary">Birincil olarak otomatik ata</string>
+  <string name="auto_assign_labels_primary">Birincil etiket olarak otomatik ata</string>
   <!--can be removed-->
-  <string name="marker_style">Seçim yer imleri için yalnızca işaretleyiciyi göster</string>
-  <string name="marker_style_whole_verse">Tüm ayet yer imleri için yalnızca işaretleyiciyi göster</string>
-  <string name="hide_style">Seçim yer imleri için gizle</string>
-  <string name="hide_style_whole_verse">Tüm ayet yer imleri için gizle</string>
   <string name="bookmark_warning">Bu belge için yer imleri ve/veya notlar bulunmaktadır.</string>
   <string name="bookmark_warning2">
     Belge yapısı değiştiyse, bu belgenin güncellenmesi bu yer imlerinin/notların konumlarının
     belge içinde yer değiştirmesine veya tamamen kaybolmasına neden olabilir.
   </string>
-  <string name="bookmark_warning3">Do you still want to update module?</string>
   <string name="bookmark_warning4">It is recommended that you backup the module before updating.</string>
   <!--Sort orders used for Bookmarks and MyNotes-->
   <string name="sort_by_date">Tarih Sırası</string>
@@ -453,6 +578,8 @@
   <string name="rewind">Geri al</string>
   <string name="forward">İleri al</string>
   <string name="tts_lang_not_available">Dil bulunmadı.</string>
+  <string name="tts_engine_not_available">Metin okuma bu cihazda çalışmıyor. Sistemin metin okuma ayarlarında bir konuşma motorunun yüklü ve etkin olduğunu kontrol edin.</string>
+  <string name="tts_audio_focus_denied">Başka bir uygulama sesi kullandığı için konuşma başlatılamadı.</string>
   <!--Speak - Bible-->
   <string name="speak_speed_title">Sesli okuma hızı</string>
   <string name="speak_and_play_earcons_title">Şunlar için earcon sesleri çalın ve konuşun</string>
@@ -462,6 +589,10 @@
   <string name="speak_bookmarks_menu_title">Yer iminden konuş</string>
   <string name="speak_advanced_settings">Gelişmiş Ayarlar</string>
   <string name="speak_sleep_timer_title">Uyku süre ayarlayıcı</string>
+  <string name="speak_sleep_timer_minutes">%d dk</string>
+  <string name="speak_sleep_timer_custom">Özel…</string>
+  <string name="speak_sleep_timer_off">Kapalı</string>
+  <string name="speak_other_settings">Diğer</string>
   <string name="speak_no_books_available">Konuşacak kitap yok</string>
   <string name="speak_general_error">Bu kitap için konuşma başlatılamadı</string>
   <string name="repeat_passage">Kısmı tekrarla</string>
@@ -477,19 +608,68 @@
   <string name="conf_change_chapter">Bölüm değişiklikler</string>
   <string name="conf_change_title">Başlıklar</string>
   <string name="conf_speak_footnotes">Dipnotlar</string>
+  <string name="speak_links">Bağlantıları ve Kutsal Kitap referanslarını oku</string>
   <string name="conf_speak_sleep_timer">Uyku süresi ayarla</string>
   <string name="sleep_timer_title">Uyku süre dakika</string>
   <string name="sleep_timer_set">Uygu süresi ayarlandı. Ölçer: %d dakika</string>
   <string name="sleep_timer_started">Uyku süre başlatıldı, %d dakika</string>
   <string name="sleep_timer_active_at">Uyku süre: %s dakika kaldı.</string>
   <string name="speak_next">Sonraki</string>
+  <string name="speak_close_bar">Sesli okuma çubuğunu kapat</string>
   <string name="speak_previous">Önceki</string>
+  <string name="widget_play">Oynat</string>
   <string name="widget_toggle_sleep_timer">Uygu süre ayarlayıcı değiştir</string>
-  <string name="widget_bookmark_helptext">Konuşma yer imleri kısayol düğmeleri burada görünecektir.</string>
+  <!--Home-screen widgets (#184)-->
+  <string name="widget_speak_name">Sesli oku</string>
+  <string name="widget_speak_text_name">Metinle sesli oku</string>
+  <string name="widget_listening_list_name">Dinleme listesi</string>
+  <string name="widget_verse_name">Ayet</string>
+  <string name="widget_continue_from">Şuradan devam et: %1$s · %2$s</string>
+  <string name="widget_continue_listening">Dinlemeye devam et</string>
+  <string name="widget_paused">Duraklatıldı</string>
+  <string name="widget_percent">%% %d</string>
+  <string name="widget_status_line">%1$s · %% %2$d · %3$s</string>
+  <string name="widget_listening_list_empty_title">Henüz sesli okuma yer imi yok</string>
+  <string name="widget_listening_list_empty_text">Sesli okuma etiketli yer imleri burada görünür. Sesli okuma ayarlarında otomatik yer imlerini açın veya herhangi bir yer imine etiketi ekleyin.</string>
+  <string name="widget_open_app">AndBible\'ı aç</string>
+  <string name="widget_open_app_to_load">Ayetleri yüklemek için AndBible\'ı açın</string>
+  <string name="widget_verse_unavailable_no_bible">Ayetleri burada görmek için bir Kutsal Kitap yükleyin</string>
+  <string name="widget_verse_unavailable_label_missing">Bu widget\'ın etiketi artık yok. Ayet seçmek için dokunun.</string>
+  <string name="widget_verse_unavailable_label_empty">Bu etiketin henüz Kutsal Kitap yer imi yok. Başka ayetler seçmek için dokunun.</string>
+  <string name="widget_verse_unavailable_no_reading_plan">Etkin bir okuma planı yok. Başka ayetler seçmek için dokunun.</string>
+  <string name="widget_verse_source_random_whole_bible">Rastgele ayet</string>
+  <string name="widget_verse_source_random_new_testament">Rastgele ayet · Yeni Antlaşma</string>
+  <string name="widget_verse_source_random_psalms_proverbs">Rastgele ayet · Mezmurlar ve Süleyman\'ın Meselleri</string>
+  <string name="widget_shuffle">Ayeti karıştır</string>
+  <string name="widget_speak_verse">Ayeti sesli oku</string>
+  <string name="widget_verse_config_title">Ayet widget\'ı</string>
+  <string name="widget_verse_config_source_label">Ayetlerin kaynağı</string>
+  <string name="widget_verse_config_source_label_option">Bir etiket</string>
+  <string name="widget_verse_config_source_random">Rastgele ayet</string>
+  <string name="widget_verse_config_random_whole">Tüm Kutsal Kitap</string>
+  <string name="widget_verse_config_random_nt">Yeni Antlaşma</string>
+  <string name="widget_verse_config_random_psalms_proverbs">Mezmurlar ve Süleyman\'ın Meselleri</string>
+  <string name="widget_verse_config_source_plan">Bugünün okuma planı</string>
+  <string name="widget_verse_config_changes">Değişim</string>
+  <string name="widget_verse_config_daily">Günlük</string>
+  <string name="widget_verse_config_every_few_hours">Birkaç saatte bir</string>
+  <string name="widget_verse_config_on_shuffle">Yalnızca karıştıra dokunduğumda</string>
+  <string name="widget_verse_config_bible">Kutsal Kitap</string>
+  <string name="widget_verse_config_bible_default">Varsayılan (%s)</string>
+  <string name="widget_verse_config_show_buttons">Karıştır ve sesli oku düğmelerini göster</string>
+  <string name="widget_verse_config_show_source">Kaynağı ve tarihi göster</string>
+  <string name="widget_verse_config_add">Widget ekle</string>
+  <string name="widget_verse_config_save">Kaydet</string>
+  <string name="widget_verse_source_reading_plan">Bugünün okuması</string>
   <string name="speak_status_stopped">durduruldu</string>
   <string name="speak_autobookmarking_disabled">Otomatik yer imleme devre dışı bırakıldı!</string>
   <string name="system_speak_settings">Sistem MOÇ ayarlarını açın</string>
   <string name="auto_assing_labels_help1">Burada, oluşturduğunuz yer imlerine hangi etiketlerin otomatik olarak atanacağını ayarlayabilirsiniz. </string>
+  <!--Round 17b: WORKSPACE-only help intro, replacing the stale values-en/strings.xml copy of
+         auto_assing_labels_help1 that still described the "Selected labels" section this round
+         removed from WORKSPACE. New English string rather than editing the old one, so the ~54
+         existing translations of auto_assing_labels_help1 (still used by ASSIGN) stay intact.-->
+  <string name="auto_assign_labels_help_intro_workspace">Burada etiket ekleyebilir, düzenleyebilir ve kaldırabilir, oluşturduğunuz yer imlerine hangilerinin otomatik atanacağını ayarlayabilirsiniz.\n\nSon etiketler: yakın zamanda kullanılan etiketler.\nDiğer etiketler: diğer tüm etiketler.\n\nYalnızca otomatik atanan veya favori etiketleri görmek için arama çubuğunun filtre seçeneklerini kullanın.</string>
   <!--parameter is ether setting_scope_window or setting_scope_workspace-->
   <string name="setting_scope">Bu ayar %s için geçerlidir.</string>
   <string name="setting_scope_window">bu pencere</string>
@@ -578,6 +758,7 @@
   <string name="backup_backup_title">Nereye yedeklensin?</string>
   <string name="backup_backup_message">Telefona ya da Paylaş fonksiyonuyla  (email, Google Drive vb.) başka yere yedekle?</string>
   <string name="backup_phone_storage">Telefon hafıza</string>
+  <string name="backup_save_to_files">Dosyalar\'a kaydet</string>
   <string name="backup_and_restore">Yedekle &amp; Geri Al</string>
   <string name="backup_modules2">Belgeler yedekleme hedefi…</string>
   <string name="backup_app2">Yedekleme uygulaması (.apk file) to …</string>
@@ -592,15 +773,16 @@
   <!--Restore = overwrite existing. Import = merge into existing-->
   <string name="backup_restore_from2">Geri yükle veya İçe aktar…</string>
   <string name="backup_restore2">Geri Yükle veya İçe Aktar</string>
-  <string name="overwrite_something">%s üzerine yaz?</string>
   <!--What items (study pads, bookmarks etc) user wants to restore from app db backup file?-->
   <string name="restore_database">Veritabanı Dosyasını Geri Yükle</string>
-  <string name="restore_confirmation">Notlarımın, Yer İmlerimin, Çalışma Defterlerimin, Okuma Planlarımın ve Çalışma Alanlarımın üzerine yazılsın mı?</string>
   <string name="restore_success">Notlarım, Yer İmleri, Çalışma Defterleri, Okuma Planları ve Çalışma Alanları başarıyla geri yüklendi</string>
   <string name="downloading_backup">Downloading backup file…</string>
   <string name="loading_backup">Veritabanı yedeklemeden yükleniyor…</string>
   <string name="backup_success2">Notlarım, Yer İmleri, Çalışma Defterleri, Okuma Planları ve Çalışma Alanları başarıyla yedeklendi.</string>
   <string name="backup_modules_success">Seçilen modüller başarıyla yedeklendi.</string>
+  <string name="backup_modules_conflict">Yedek alınamadı: %1$s ve %2$s, farklı içeriklere sahip aynı %3$s dosyasını içeriyor. Bunlardan yalnızca birini seçip yeniden deneyin.</string>
+  <!--One of the two books in backup_modules_conflict: book name, its module version, the folder it is installed in.-->
+  <string name="backup_modules_conflict_book">%1$s (sürüm %2$s, klasör %3$s)</string>
   <string name="backup_modules_email_subject_2">%s modüllerini yedeklemek</string>
   <string name="backup_modules_email_message_2">Aşağıdaki modülleri içeren %1$s modülleri yedeğiniz ektedir: %2$s</string>
   <string name="backup_email_subject_2">%s veritabanını yedeklemek</string>
@@ -609,11 +791,36 @@
   <string name="exported_studypads_message">Seçilen Çalışma Defterlerine ilişkin Yer İmleri ve Notları içeren %s veritabanınız ekte yer almaktadır</string>
   <string name="restore_unsuccessfull">Veritabanı geri yüklenemedi. Belki de geçersiz veritabanı dosyası verdiniz.</string>
   <string name="send_backup_file">Yedekleme dosyasını gönder</string>
+  <string name="export_destination_title">Nereye aktarılsın?</string>
+  <string name="export_destination_message">Dışa aktarılan dosyayı bu telefona kaydedin veya Paylaş ile başka bir yere gönderin.</string>
+  <string name="send_export_file">Dışa aktarma dosyası gönder</string>
   <string name="backup_modules_title">Hangi modüllerin yedekleneceğini seçin</string>
   <string name="install_zip_canceled">Modül yüklemesi iptal edildi</string>
-  <string name="ask_restore_or_import">%s için veritabanı ya geri yüklenebilir (yani mevcut veritabanı kaldırılarak seçilen veritabanı yüklenir) ya da içe aktarılabilir (seçilen veritabanı mevcut veritabanına aktarılır). Ne yapmak istiyorsunuz?</string>
   <string name="restore">Yedekten geri yükle</string>
   <string name="import2">İçe aktarın</string>
+  <!--Name of the user's own copy of an add-on collection label when its name is taken. %1$s: the original name.-->
+  <string name="addon_label_copy_name">%1$s (kopya)</string>
+  <!--Add-on bookmark collections (read-only labels installed as add-on modules)-->
+  <!--Label name followed by the add-on module it comes from, e.g. "Comfort · Memory verses". %1$s: label, %2$s: module name.-->
+  <string name="addon_label_with_module">%1$s · %2$s</string>
+  <!--Info line in the label editor of a read-only add-on label. %1$s: the module name.-->
+  <string name="addon_label_from_module">%1$s eklentisinden</string>
+  <string name="addon_label_from_module_hint">Eklentiyi belge yöneticisinde aç</string>
+  <string name="addon_label_read_only_note">Bu etiket, yer imleri ve Çalışma Defteri eklentiye aittir ve düzenlenemez. Favori olarak işaretleyebilir, bu çalışma alanında nasıl gösterileceğini seçebilir ve ayetlerine kendiniz için yer imi ekleyebilirsiniz.</string>
+  <string name="addon_copy_to_my_labels">Etiketlerime kopyala</string>
+  <!--%1$s: name of the new, editable label.-->
+  <string name="addon_label_copied">\"%1$s\" etiketinize kopyalandı</string>
+  <!--Toast when a change to add-on collection content is refused. %1$s: the module name or initials.-->
+  <string name="addon_read_only">Bu içerik %1$s eklentisinden gelir ve değiştirilemez. Düzenlenebilir bir kopya almak için \"Etiketlerime kopyala\" seçeneğini kullanın.</string>
+  <!--Same as addon_read_only when the add-on that owns the content is unknown.-->
+  <string name="addon_read_only_unknown">Bu içerik bir eklentiden gelir ve değiştirilemez. Düzenlenebilir bir kopya almak için \"Etiketlerime kopyala\" seçeneğini kullanın.</string>
+  <!--Toast when "Copy to my labels" fails.-->
+  <string name="addon_label_copy_failed">Etiket kopyalanamadı</string>
+  <!--After a backup restore or StudyPad import. %1$d: the number of skipped items.-->
+    <plurals name="addon_items_skipped">
+        <item quantity="one">%1$d eklenti koleksiyonu öğesi atlandı. Kendi kopyanızı almak için etikette \"Etiketlerime kopyala\" seçeneğini kullanın.</item>
+        <item quantity="other">%1$d eklenti koleksiyonu öğesi atlandı. Kendi kopyanızı almak için etikette \"Etiketlerime kopyala\" seçeneğini kullanın.</item>
+    </plurals>
   <!--First argument is the name of first label, second and third are the counts of labels & bookmarks, respectively-->
   <string name="bookmarks_db_stats">\"%1$s\" ve %2$s diğer Etiket(ler) / Çalışma Defteri ve %3$s Yer İmi</string>
   <!--About-->
@@ -624,6 +831,9 @@
   <string name="module_about_repository">Dağıtım sunucusu: %s</string>
   <string name="module_about_osisId">OSIS ID: %s</string>
   <!--Bug reporting-->
+  <string name="startup_log_folder">Günlük klasörü</string>
+  <string name="open_log_folder">Günlük klasörünü aç</string>
+  <string name="startup_report_bug">Hata bildir</string>
   <string name="send_bug_report_title">Geri bildirim / hata raporu</string>
   <string name="report_bug_email_subject_3">[%1$s] %2$s %3$s için hata raporu</string>
   <string name="report_bug_big_heading">LÜTFEN BU SATIRIN ÜZERİNE GERİ BİLDİRİMİNİZİ VEYA HATA RAPORUNU YAZINIZ</string>
@@ -646,27 +856,46 @@
   <string name="doc_type_all">Tüm tipler</string>
   <string name="doc_type_bible">Kutsal Kitap</string>
   <string name="doc_type_commentary">Yorum Kitabı</string>
+  <!--Title of the second reading-toolbar button's quick sheet: commentaries, dictionaries, books and maps-->
+  <string name="documents_sheet_title">Belgeler</string>
   <string name="doc_type_dictionary">Sözlük</string>
   <string name="doc_type_book">Kitap</string>
   <string name="doc_type_map">Harita</string>
   <string name="doc_type_addons">Eklentiler</string>
+  <!--Round 17e-1: header for a TYPE-grouped list's category that has no dedicated bucket
+         (CrossWire DAILY_DEVOTIONS/GLOSSARY/QUESTIONABLE/ESSAYS/IMAGES etc.), distinct from "All"
+         which means "no specific value / could be any" in a filter context.-->
+  <string name="doc_type_other">Diğer</string>
+  <string name="document_type_label">Belge türü</string>
   <!--Languages-->
   <string name="lang_default">Varsayılan</string>
   <!--General-->
   <string name="okay">Tamam</string>
   <string name="cancel">İptal</string>
-  <string name="discard_changes_confirmation">Kaydedilmemiş değişiklikler atılsın mı?</string>
+  <!--Settings editor sheets T5 — SettingsEditorSheet header-->
+  <string name="settings_editor_back">Geri</string>
+  <string name="settings_editor_close">Kapat</string>
+  <string name="settings_editor_apply">Uygula</string>
+  <string name="discard">Vazgeç</string>
+  <string name="remove">Kaldır</string>
+  <string name="overwrite">Üzerine yaz</string>
+  <string name="set_current_day_action">Günü ayarla</string>
   <string name="yes">Evet</string>
   <string name="no">Hayır</string>
   <string name="error">Hata</string>
   <string name="please_wait">Lütfen bekleyin…</string>
   <string name="all">Hepsi</string>
   <string name="reset_generic">Sıfırla</string>
-  <string name="watch_tutorial_video">Kullanma rehber videosu izle (İngilizce)</string>
+  <string name="watch_tutorial_video_plain">Eğitim videosunu izle</string>
   <string name="verse_not_found">Ayet bulunamadı</string>
   <!--Errors-->
+  <string name="crash_recovery_continue">Devam</string>
   <string name="report_error">Bildiri Gönder</string>
   <string name="error_occurred">Bir hata oldu</string>
+  <!--#4176: the crash safe mode, shown after the app crashed while starting-->
+  <string name="startup_crash_lead">Uygulama başlatılırken durdu</string>
+  <string name="startup_crash_detail">Sorunu giderebilmemiz için lütfen bize bir hata raporu gönderin. Rapor, hata ayrıntılarını ve cihazınız ile uygulama sürümünüz hakkında bilgi içerir.</string>
+  <string name="startup_crash_try_again">Tekrar dene</string>
   <string name="error_occurred_crash_last_time">Uygulamayı en son kullandığınızda çöktü. Hatayı düzeltmemize yardımcı olmak için bize bir hata raporu gönderirseniz memnun oluruz. </string>
   <string name="error_occurred_with_link">Bir hata oluştu. %s</string>
   <string name="error_no_content">Seçilen ayeti için içerik yok</string>
@@ -675,8 +904,28 @@
   <string name="error_key_not_in_document2">%1$s,  %2$s belgesinde bulunamadı.</string>
   <string name="empty_list">Öğe bulunmadı</string>
   <string name="error_skip">Atla</string>
+  <!--#4112: shown at startup when a database file holding the user's data is damaged. %1$s is a comma-separated list of database file names.-->
+  <string name="corrupt_database_headline">AndBible bazı verilerinizi açamıyor</string>
+  <string name="corrupt_database_files_detail">Şu dosyalar açılamadı: %1$s. Hiçbir şey değiştirilmedi veya silinmedi. Sıfırlama, bunları boş olarak başlatır ve hasarlı her dosyayı bu cihazda, adının sonuna .corrupt- ile tarih ve saat eklenmiş olarak saklar.</string>
+  <string name="corrupt_database_reset">Hasarlı veriyi sıfırla</string>
+  <!--#4112: the reset of damaged data failed. %1$s is the database file name.-->
+  <string name="corrupt_database_reset_failed">Hasarlı veri sıfırlanamadı: %1$s kenara taşınamadı. Hiçbir şey değiştirilmedi. Tekrar deneyebilir, bir hata raporu gönderebilir veya Yedekle &amp; Geri Al\'ı kullanabilirsiniz.</string>
+  <!--#4112: notification and widget text when a widget, the media button or the speak notification could not open the app's data because it is damaged.-->
+  <string name="damaged_data_needs_attention">Uygulamanın verilerinin ilgilenilmesi gerekiyor. Uygulamayı açmak için dokunun.</string>
+  <string name="debug_test_error">Test hatası (hata ayıklama sürümü)</string>
+  <string name="bug_report_prepare_failed">Rapor hazırlanamadı veya paylaşılamadı. Yeniden deneyebilir veya verilerinizi kaydetmek için Yedekle ve Geri Yükle\'yi kullanabilirsiniz.</string>
+  <string name="bug_report_desktop_text">Şimdi hata raporu dosyasının nereye kaydedileceği sorulacak. Ardından raporu geliştirici ekibine göndermek için talimatları alacaksınız.</string>
   <string name="bug_report_email_title">E-posta yoluyla hata raporu gönderme</string>
   <string name="bug_report_email_text">Ardından, raporu geliştirici ekibine göndermek için lütfen tercih ettiğiniz e-posta uygulamasını (örneğin Gmail) seçin.</string>
+  <string name="bug_report_manual_title">Raporu e-postayla gönderin</string>
+  <string name="bug_report_manual_text_saved">Rapor <b>%1$s</b> konumuna kaydedildi.\n\nLütfen <b>%2$s</b> adresine bir e-posta gönderin ve bu dosyayı ekleyin; bir e-posta programı bunu sizin için ekleyemez. Önerilen konu: <b>%3$s</b>. İletide ne yaptığınızı ve ne olduğunu anlatın.</string>
+  <string name="bug_report_manual_text_unsaved">Rapor seçtiğiniz yere kaydedildi.\n\nLütfen <b>%1$s</b> adresine bir e-posta gönderin ve kaydedilen rapor dosyasını ekleyin; bir e-posta programı bunu sizin için ekleyemez. Önerilen konu: <b>%2$s</b>. İletide ne yaptığınızı ve ne olduğunu anlatın.</string>
+  <string name="bug_report_subject_suggestion">AndBible %1$s hatası: &lt;kısa açıklama&gt;</string>
+  <string name="bug_report_attach_line">Lütfen %1$s dosyasını ekleyin</string>
+  <string name="bug_report_copy_subject">Konuyu kopyala</string>
+  <string name="bug_report_copy_path">Dosya yolunu kopyala</string>
+  <string name="bug_report_open_folder">Klasörü aç</string>
+  <string name="bug_report_copy_address">Adresi kopyala</string>
   <!--Notifications-->
   <string name="notification_channel_tts_status">Metin seslendirmesi</string>
   <string name="notification_channel_progress_status">Belge indirmeleri vb. için ilerleme durumu bildirimi</string>
@@ -700,27 +949,43 @@
   <string name="search_settings">Arama ayarları</string>
   <string name="dismiss">Yok say</string>
   <string name="workspace_listing_with_current">%s (aktif)</string>
+  <string name="workspace_manage_workspaces">Çalışma alanlarını yönet…</string>
   <!--Beta notice-->
   <string name="beta_notice_title">Bu deneme sürümdür!</string>
-  <string name="beta_notice_content_1">
-    Beta sürümünde henüz tam anlamıyla test edilmemiş yeni özellikler var,
-    bu yüzden beta sürümünü kullanmak beklenmedik davranışlara, yani hatalara neden olabilir.
-    Sıradan Kutsal Kitap okuyucularının bunun yerine kararlı sürümü kullanması tavsiye edilir.
-  </string>
-  <string name="beta_notice_content_2">
-    Beta kullanıcılarının, hataları Google Play ya da
-    (tercihen) %s aracılığıyla bildirmeleri önerilir.
-  </string>
-  <string name="beta_notice_content_3">Programcıysanız, lütfen %s aracılığıyla hata düzeltmelerine
-katkıda bulunmayı düşünün. :-)</string>
-  <string name="beta_notice_github_issues">Github sorun listesi</string>
-  <string name="beta_notice_github">Github</string>
+  <string name="beta_notice_github_issues">GitHub sorun listesi</string>
+  <string name="beta_notice_github">GitHub</string>
   <string name="beta_notice_dismiss_until_update">Bir sonraki güncellemeye kadar yok say</string>
-  <string name="stable_notice_title">Uygulama güncellendi!</string>
-  <string name="upgrade_video_message">Lütfen bu sürümün yeni özelliklerini içeren videoyu izleyin (%s)</string>
-  <string name="stable_notice_par1">%2$s’nin yeni %1$s sürümü başarıyla yüklendi!</string>
-  <string name="new_sync_targets_notice_title">Yeni senkronizasyon ayarları mevcut</string>
-  <string name="new_sync_targets_notice_message">AndBible\'nin bu sürümü ek senkronizasyon hedefleri sunuyor: Belgelerim, Yapay Zeka ayarları ve okuma ilerlemesi. Bunları etkinleştirmek isterseniz, Cihaz Senkronizasyonu ayarlarından yapabilirsiniz.</string>
+  <!--The developer's special notice above the standard beta notice (BetaNotice, :sharedUi). One whole
+         paragraph, list item or link text per string; %s placeholders take links or menu item names.-->
+  <string name="beta_special_heading">GELİŞTİRİCİDEN BETA TEST KULLANICILARINA ÖZEL DUYURU (Kasım 2026)</string>
+  <string name="beta_special_intro_android">AndBible 6.0 betasına hoş geldiniz! Bu, AndBible tarihindeki en büyük değişikliktir. Uygulamanın tamamı yeni bir kullanıcı arayüzü araç setiyle yeniden yazıldı ve arayüz bu sırada yeniden tasarlandı: her ekran gözden geçirildi ve çoğu, yenilenen Material 3 görünümünün üzerine önemli kullanılabilirlik iyileştirmeleri aldı.</string>
+  <string name="beta_special_intro_ios">AndBible 6.0 betasına hoş geldiniz! AndBible for iOS 1.0\'ı kullandıysanız bu büyük bir değişikliktir: 6.0 sürümü onun yerini ortak AndBible uygulamasıyla alır; bu uygulama Android, iPhone, iPad ve Apple Silicon Mac\'lerde, Windows ve Linux\'ta çalışan aynı uygulamadır. On yılı aşkın süredir Android kullanıcılarına hizmet eden kod üzerine kuruludur, yeni bir kullanıcı arayüzü araç setiyle yeniden yazılmıştır ve arayüz bu sırada yeniden tasarlanmıştır: her ekran gözden geçirildi ve çoğu önemli kullanılabilirlik iyileştirmeleri aldı.</string>
+  <string name="beta_special_intro_desktop">AndBible 6.0 betasına ve Windows ile Linux için AndBible\'a hoş geldiniz! Bu, AndBible\'ın ilk masaüstü sürümüdür: aynı uygulama artık Android, iPhone, iPad ve Apple Silicon Mac\'lerde, Windows ve Linux\'ta çalışıyor. On yılı aşkın süredir Android kullanıcılarına hizmet eden kod üzerine kuruludur, yeni bir kullanıcı arayüzü araç setiyle yeniden yazılmıştır ve arayüz bu sırada yeniden tasarlanmıştır: her ekran gözden geçirildi ve çoğu önemli kullanılabilirlik iyileştirmeleri aldı.</string>
+  <string name="beta_special_redesign">Yeniden tasarlanmış arayüz: daha net menüler, ayarlar ve iletişim kutuları, daha tutarlı gezinme ve uygulama genelinde birçok küçük iş akışı iyileştirmesi.</string>
+  <string name="beta_special_data_kept">Özellikleriniz, verileriniz ve ayarlarınız olduğu gibi duruyor.</string>
+  <string name="beta_special_platforms">Aynı uygulama artık Android, iPhone, iPad ve Apple Silicon Mac\'lerde, Windows ve Linux\'ta çalışıyor. Yeni platformlar da test aşamasında.</string>
+  <string name="beta_special_additions_android">İki küçük ekleme: WebDAV eşitleme (Google Drive ve Nextcloud\'a ek olarak kendi sunucunuz, bir NAS veya herhangi bir WebDAV hizmeti) ve güncellemeden sonra otomatik olarak bir kez yeniden oluşturulan yeni bir arama dizini.</string>
+  <string name="beta_special_one_app">Tüm cihazlarınızda tek uygulama: telefonunuzda, tabletinizde ve bilgisayarınızda aynı özellikler ve iş akışları.</string>
+  <string name="beta_special_sync_ios">Cihazlarınız arasında Nextcloud, WebDAV (kendi sunucunuz, bir NAS veya herhangi bir WebDAV hizmeti) veya iCloud Drive ile eşitleme.</string>
+  <string name="beta_special_sync_desktop">Cihazlarınız arasında Nextcloud veya WebDAV (kendi sunucunuz, bir NAS veya herhangi bir WebDAV hizmeti) ile eşitleme.</string>
+  <string name="beta_special_feedback">Bir şey eksikse, eskisinden farklı çalışıyorsa veya bulması zorlaştıysa, kasıtlı olsa bile lütfen bize bildirin.</string>
+  <string name="beta_special_backup">Test etmeden önce yedek almak iyi bir fikirdir (Ana menü → %s).</string>
+  <string name="beta_special_beta_warning">Bu bir beta sürümüdür: her şey tamamlanmış veya tam olarak test edilmiş değildir ve hatalar içerebilir. Kullanarak beta test kullanıcısı olursunuz; nihai sürümü iyi yapan şey hata raporlarınızdır.</string>
+  <string name="beta_special_leave_beta_android">Test etmek istemediyseniz %s programından ayrılıp kararlı sürüme dönebilirsiniz.</string>
+  <string name="beta_special_report">Lütfen hataları %1$s üzerinden (tercih edilen) veya Ana menü → %2$s ile bildirin.</string>
+  <string name="beta_special_report_android">Lütfen hataları %1$s üzerinden (tercih edilen), Google Play veya Ana menü → %2$s ile bildirin.</string>
+  <string name="beta_special_other_devices_title">Diğer cihazlarınızda AndBible</string>
+  <string name="beta_special_other_devices_intro">Aynı beta tüm cihazlarınız için mevcut:</string>
+  <string name="beta_special_other_android">Android: %1$s katılın veya APK\'yı %2$s üzerindeki en yeni beta sürümünden indirin.</string>
+  <string name="beta_special_play_beta_link">Google Play beta programına</string>
+  <string name="beta_special_other_apple">iPhone, iPad ve Apple Silicon Mac: Apple\'ın TestFlight uygulamasını kurun ve %s katılın.</string>
+  <string name="beta_special_testflight_link">AndBible herkese açık betasına</string>
+  <string name="beta_special_other_desktop">Windows (.msi) ve Linux (.deb veya AppImage): %s üzerindeki en yeni beta sürümünden indirin.</string>
+  <string name="beta_special_installation_guide">Adım adım talimatlar %s bölümünde.</string>
+  <string name="beta_special_installation_guide_link">kurulum kılavuzu</string>
+  <string name="beta_special_regards">Saygılarımla, Tuomas</string>
+  <string name="beta_special_sponsor">Not: AndBible geliştirmesini %s ile maddi olarak destekleyebilirsiniz.</string>
+  <string name="beta_special_sponsor_link">geliştirme saatlerine sponsor olarak</string>
   <string name="open_settings">Ayarları aç</string>
   <!--History-->
   <string name="history_for">Geçmişi (%1$s: Pencere %2$d)</string>
@@ -754,8 +1019,10 @@ katkıda bulunmayı düşünün. :-)</string>
   <string name="help_search_title">Arama</string>
   <!--TODO: to be removed-->
   <string name="help_search_text2">Arama metni *, AND, OR, NOT gibi özel karakterler içerebilir</string>
+  <string name="help_search_bible">Sözcüklerin nasıl eşleştirileceğini seçin: Tüm sözcükler, her sözcüğü içeren ayetleri bulur; Herhangi bir sözcük, en az birini içerenleri bulur; İfade ise sözcükleri bu sırayla yan yana bulur.\n\nArama içinde ayrıca joker karakter olarak * ve ? kullanabilir (örneğin bless* ifadesi blessed ve blessing ile eşleşir), terimleri AND, OR ve NOT ile birleştirebilir ve Strong numaralarını doğrudan arayabilirsiniz (örneğin strong:h0430).</string>
+  <string name="help_search_epub">Sözcüklerin nasıl eşleştirileceğini seçin: Tüm sözcükler, her sözcüğü içeren bölümleri bulur; Herhangi bir sözcük, en az birini içerenleri bulur; İfade ise sözcükleri bu sırayla yan yana bulur.\n\nHam sorgu sözdizimi, metninizi arama motoruna değiştirmeden iletir; böylece kendi sorgunuzu yazabilirsiniz: grace AND faith, grace OR faith, grace NOT faith, tam ifade için \"hope of glory\", bless ile başlayan her sözcüğü eşleştirmek için bless*, birbirine yakın bulmak için grace NEAR faith.</string>
   <string name="help_search_details">Daha fazla ayrıntı için lütfen %s adresine bakın.</string>
-  <string name="help_apache_lucene">Apache Lucene - Sorgu Ayrıştırıcı Sözdizimi</string>
+  <string name="help_search_syntax">Arama sözdizimi</string>
   <string name="help_fts5">FTS5 Tam Metin Sorgu Sözdizimi</string>
   <string name="help_workspaces_title">Çalışma Alanları</string>
   <string name="help_workspaces_text">
@@ -764,13 +1031,16 @@ katkıda bulunmayı düşünün. :-)</string>
     Çalışma alanlarına erişmenin hızlı yolu araç çubuğundan aşağı kaydırma hareketidir. Önceki / sonraki
     çalışma alanına geçmek için araç çubuğu üzerinde sola kaydırma ve sağa kaydırma hareketlerini de kullanabilirsiniz.
   </string>
+  <string name="help_study_tools_title">Çalışma araçları</string>
+  <string name="help_study_tools_text">Bir ayetin arkasındaki Yunanca veya İbranice kelimeyi sözlükte aramak için bir Strong numarasına dokunun. Metindeki yerinizi kaybetmeden bir çapraz referansı bağlantılar penceresinde okumak için ona dokunun.</string>
+  <string name="help_look_and_feel_title">Görünüm</string>
+  <string name="help_look_and_feel_text">Gece modu, yazı tipi boyutu ve ailesi, renkler ve kenar boşlukları seçenekler menüsündeki (sağ üst köşedeki üç nokta) Metin seçenekleri içindedir. Tüm çalışma alanları, tek bir çalışma alanı veya tek bir pencere için ayarlanabilir.</string>
   <string name="help_hidden_features_title">Gizli kısayollar</string>
   <string name="help_hidden_features_text">
     Çalışma alanı seçiciyi göstermek için araç çubuğundan aşağı kaydırın.
     Hızlıca simge durumuna küçültmek için pencere düğmesine uzun basın.
     Konuşma ayarlarına hızlıca gitmek için konuşma araç çubuğu düğmesine uzun basın.
     Belge seçiciye atlamak için araç çubuğundaki ayet konumu başlığına uzun basın.
-    Geçmiş listesine erişmek için Geri düğmesine uzun basın.
   </string>
   <string name="help_window_pinning_title">Pencere iğneleme</string>
   <string name="help_window_pinning_text">
@@ -783,11 +1053,13 @@ katkıda bulunmayı düşünün. :-)</string>
     diğer ekstra materyaller arasında hızlıca geçiş yapabilirsiniz.
   </string>
   <!--Welcome text-->
-  <string name="redownload_documents">Hızlı Yeniden İndirme</string>
-  <string name="welcome_message">%s’yi indirdiğiniz için teşekkür ederiz. Şu anda yüklü Kutsal Kitap
-    veya belge yok. Devam etmek için lütfen internetten indirerek veya bir zip dosyası belge
-    yedeğinden yükleyerek en az 1 belge yükleyin.
-  </string>
+  <string name="welcome_intro">Kütüphanenizde henüz belge yok. Başlamak için biraz ekleyin.</string>
+  <string name="welcome_redownload_row_hint">Daha önce yüklenen belgelerden seçin</string>
+  <string name="welcome_download_row_hint">Çevrimiçi kataloğa göz atın</string>
+  <string name="welcome_restore_row_hint">Yer imleri ve notlar içeren veritabanı dosyası</string>
+  <string name="welcome_link_website">Web sitesi</string>
+  <string name="welcome_link_github">GitHub</string>
+  <string name="welcome_link_video">Video</string>
   <!--Supported file formats for documents-->
   <!--argument is app_name_andbible (AndBible).-->
   <string name="choose_file">%s’ye yüklemek istediğiniz dosyayı seçmeniz gerekir. </string>
@@ -801,14 +1073,10 @@ katkıda bulunmayı düşünün. :-)</string>
   <string name="format_ttf">TTF yazı tipleri (*.ttf)</string>
   <string name="format_csv_prompts">AI istem eklentileri (*.csv)</string>
   <string name="format_studypads">AndBible veritabanlarından Çalışma Defterleri (*.abdb)</string>
-  <string name="redownload_message">
-    Önceki kitapların/belgelerin bir listesi bulundu. Bunları kolayca tekrar indirmek için aşağıya tıklayın.
-  </string>
   <!--Uncategorized-->
   <string name="close">Kapat</string>
+  <string name="reading_toolbar_options">Diğer seçenekler</string>
   <string name="something_with_parenthesis">%1$s (%2$s)</string>
-  <string name="first_time_help_do_not_show_again">I understand</string>
-  <string name="first_time_help_show_next_time">Bir daha sefere tekrar göster</string>
   <string name="strongs_mode_title">Strong’un numaraları modunu seç</string>
   <string name="download_dialog_message">Aşağıdaki kitaplar indirilemedi:</string>
   <string name="journal_description">Özel metin ve yer imleriyle kullanıcı tarafından düzenlenebilir çalışma defterleri</string>
@@ -827,7 +1095,6 @@ katkıda bulunmayı düşünün. :-)</string>
   <string name="give_passphrase_for_module">%s belgesi şifreli ve kilidinin açılması için parola gerekiyor</string>
   <string name="unlock_module">Modül parolasını ayarla</string>
   <string name="unlock_info">Şifrelenmiş modülün kilit açma bilgisi</string>
-  <string name="try_again_passphrase">Parola çalışmadı, tekrar dener misiniz?</string>
   <string name="show_unlock_info">Modül &amp; kilit açma bilgisi</string>
   <string name="prefs_experimental_features_title">Deneysel özellikler</string>
   <string name="prefs_experimental_features_summary">Etkinleştirilecek deneysel özellikleri seçin. Bu özellikler hâlâ geliştirme aşamasındadır ve değişebilir veya kaldırılabilir</string>
@@ -860,9 +1127,6 @@ katkıda bulunmayı düşünün. :-)</string>
   <string name="active_window_indicator_summary">Hangi pencerenin etkin olduğunu tanımaya yardımcı olması için pencere köşelerini vurgula</string>
   <string name="app_licence_title">Açık Kaynak Lisansı</string>
   <string name="how_to_contribute">Nasıl katkıda bulunulur?</string>
-  <string name="confirm_delete_bookmarks">%d yer imlerini ve notlarını kaldırmak istiyor musunuz?</string>
-  <string name="confirm_delete_orphaned_bookmarks">Seçilen etiket, başka etiketi olmayan %d yer imine eklenmiş. Bu yer imlerini etiketlerle birlikte silmek istiyor musunuz?</string>
-  <string name="delete_label_and_bookmarks">Etiketi ve yer imlerini sil</string>
   <string name="delete_label_only">Yalnızca etiketi sil</string>
   <string name="module_size_megabytes">%.1f MB</string>
   <string name="tell_friend_title">Bir arkadaşına öner</string>
@@ -893,8 +1157,6 @@ katkıda bulunmayı düşünün. :-)</string>
   <string name="old_webview">Android WebView paketi çok eski (%1$s). %3$s’yi kullanmak için Android WebView paketinizi en az %2$s sürümüne yükseltmeniz gerekir. Çoğu cihaz için bu %4$s aracılığıyla yapılabilir.</string>
   <string name="play">Google Play</string>
   <string name="proceed_anyway">Yine de devam et</string>
-  <string name="proceed">Devam et</string>
-  <string name="rate_title">Uygulamayı derecelendir ve incele</string>
   <string name="rate_message5">
     Olumlu ve ayrıntılı incelemeler AndBible Açık Kaynak Projesine çok yardımcı oluyor. Teşekkür ederim!
   </string>
@@ -941,13 +1203,11 @@ katkıda bulunmayı düşünün. :-)</string>
   <string name="display_mode_underline">Alt çizgi</string>
   <string name="display_mode_marker">Yalnızca işaretçi</string>
   <string name="display_mode_hidden">Gizli</string>
+  <string name="display_mode_inherit">Seçimle aynı</string>
   <string name="workspace_override_indicator">Bu etiketin çalışma alanına özel görüntüleme modu var</string>
   <string name="primary_label">Birincil etiket</string>
   <string name="favourite_label">Favori etiket</string>
   <string name="edit_label">Etiketi düzenle</string>
-  <string name="delete_label_confirmation">\"%s\" yer imi etiketini kaldırmak istiyor musunuz? Ayrıca ilgili tüm Çalışma Defteri notları kaldırılacaktır. </string>
-  <string name="bookmark_underline_style_arbitrary">Seçim yer imleri için altı çizili stil</string>
-  <string name="bookmark_underline_style_whole_verse">Tüm ayet yer imleri için altı çizili stil</string>
   <string name="active_labels">Seçili etiketler</string>
   <string name="recent_labels">Son etiketler</string>
   <string name="other_labels">Diğer etiketler</string>
@@ -956,7 +1216,7 @@ katkıda bulunmayı düşünün. :-)</string>
   <string name="book_menu_show_long_book_name">Uzun kitap adını göster</string>
   <string name="book_menu_show_progress_bars">İlerleme çubuklarını göster</string>
   <string name="reset_workspace_labels">Bu çalışma alanı için otomatik atama ve sık kullanılan ayarlarını sıfırlamak istiyor musunuz?</string>
-  <string name="reset_hide_labels">Belirtilen etiketlerin gizlenmesi ayarlarını sıfırlamak istiyor musunuz?</string>
+  <string name="clear_auto_assign_labels">Otomatik atanan etiketleri temizle</string>
   <string name="reorder">Yeniden sırala</string>
   <string name="system_items">Sistem eylemleri</string>
   <string name="system_items1">Daha fazla</string>
@@ -966,8 +1226,10 @@ katkıda bulunmayı düşünün. :-)</string>
   <string name="prefs_double_tap_to_fullscreen_title">Tam ekran için çift dokun</string>
   <string name="prefs_double_tap_to_fullscreen_summary">Pencereye çift dokunarak tam ekran moduna girin</string>
   <string name="toggle_fullscreen">Tam ekran</string>
+  <string name="desktop_fullscreen_hint">Tam ekrandan çıkmak için Esc veya F11 tuşuna basın</string>
+  <string name="ios_fullscreen_hint">Tam ekrandan çıkmak için çift dokunun veya düğmeye dokunun.</string>
+  <string name="desktop_exit_fullscreen">Tam ekrandan çık</string>
   <string name="exit_fullscreen">Tam ekrandan çıkmak için ekrana iki kez dokunun</string>
-  <string name="reset_app_prefs">Bu ekranda görüntülenen tüm genel uygulama tercihlerini varsayılan değerlerine sıfırlamak istiyor musunuz?</string>
   <string name="label_red">Kırmızı</string>
   <string name="label_green">Yeşil</string>
   <string name="label_blue">Mavi</string>
@@ -978,7 +1240,6 @@ katkıda bulunmayı düşünün. :-)</string>
   <string name="reset_databases_title">Veritabanlarını Sıfırla</string>
   <string name="reset_databases_description">Tek tek veritabanlarını başlangıçtaki boş durumlarına sıfırla. Bu işlem geri alınamaz.</string>
   <string name="last_crash_info_title">Son çökme bilgisi</string>
-  <string name="reset_database_confirm">Bu işlem \"%1$s\" içindeki tüm verileri kalıcı olarak silecek ve başlangıç durumuna sıfırlayacaktır. Bu işlem geri alınamaz.\n\nEmin misiniz?</string>
   <string name="reset_database_success">Veritabanı başarıyla sıfırlandı</string>
   <string name="reset_something">Sıfırla: %1$s</string>
   <string name="export">Dışa aktar</string>
@@ -999,17 +1260,17 @@ katkıda bulunmayı düşünün. :-)</string>
   <string name="import_error">Uygulama Veritabanından içe aktarma başarısız oldu. Veritabanı dosyası yanlış biçimde olabilir veya %suygulamasının çok eski sürümüyle yapılmış olabilir.</string>
   <string name="export_bookmarks_csv">Yer İmlerini %s olarak dışa aktar</string>
   <!--OSIS reference is the Bible reference in OSIS standard format, e.g. "Gen.1.1-Gen.1.3"-->
-  <string name="osis_reference">Odkaz OSIS</string>
+  <string name="osis_reference">OSIS Referansı</string>
   <!--Bible reference is the Bible reference in human readable format, e.g. "Genesis 1:1-3"-->
-  <string name="bible_reference">Odkaz na bibliu</string>
+  <string name="bible_reference">Kutsal Kitap Referansı</string>
   <string name="document">Belge</string>
-  <string name="book">Kniha</string>
+  <string name="book">Kitap</string>
   <!--Chapter is the chapter number in the book, starting from 1-->
-  <string name="chapter_start">Začiatok kapitoly</string>
+  <string name="chapter_start">Bölüm Başlangıcı</string>
   <!--Verse is the verse number in the chapter, starting from 1-->
-  <string name="verse_start">Začiatok verša</string>
-  <string name="chapter_end">Koniec kapitoly</string>
-  <string name="verse_end">Koniec verša</string>
+  <string name="verse_start">Ayet Başlangıcı</string>
+  <string name="chapter_end">Bölüm Sonu</string>
+  <string name="verse_end">Ayet Sonu</string>
   <string name="id">Tanımlayıcı</string>
   <!--Ordinals are running index of Bible verses in a bible document, starting from 0.-->
   <string name="ordinal_start">Başlangıç Sırası</string>
@@ -1018,7 +1279,7 @@ katkıda bulunmayı düşünün. :-)</string>
   <!--Offsets are used to indicate from which character a bookmark starts.-->
   <string name="start_offset">Başlangıç Kayması</string>
   <string name="end_offset">Bitiş Kayması</string>
-  <string name="custom_icon">Vlastná ikona</string>
+  <string name="custom_icon">Özel Simge</string>
   <string name="last_updated_at">Son güncelleme tarihi</string>
   <string name="bookmark_notes">Yer imi notları</string>
   <!--First param is language name, second is app name (app_name_long), third is "instruction for translators" which will be marked as a hyperlink in dialog. I hope we will never need this string, but nobody knows if some translators will drop us one day ...-->
@@ -1027,19 +1288,42 @@ katkıda bulunmayı düşünün. :-)</string>
   <string name="instructions_for_translators">çevirmenler için talimatlar</string>
   <string name="questions_title">Sorularınız?</string>
   <string name="bookmark_style">Yer imi stili</string>
+  <string name="bookmark_style_preview_sample">Çünkü Tanrı dünyayı o kadar sevdi ki</string>
+  <string name="bookmark_style_selection">Metin seçimi yer imleri</string>
+  <string name="bookmark_style_whole_verse">Tüm ayet yer imleri</string>
+  <!--Switch in the label editor: reveals a separate style picker for whole-verse bookmarks.-->
+  <string name="bookmark_style_whole_verse_custom">Tüm ayet yer imleri için farklı bir stil kullan</string>
+  <!--Round 15a: the label-list style tags name the AXIS; the decoration itself shows the style.-->
+  <string name="bookmark_style_tag_selection">Seçim</string>
+  <string name="bookmark_style_tag_whole_verse">Tüm ayet</string>
+  <string name="bookmark_style_tag_workspace">Çalışma alanı</string>
+  <string name="show_style_examples">Stil örneklerini göster</string>
+  <string name="labels_search_section">Ara</string>
+  <string name="labels_filter_section">Göster</string>
+  <string name="labels_filter_auto_assign">Yalnızca otomatik atanan etiketler</string>
+  <string name="labels_filter_favourite">Yalnızca favori etiketler</string>
+  <!--Round 15a: the labels help legend. No %s placeholders — the icon is its own column.-->
+  <string name="manage_labels_help_checkbox">Bir etiketi bu yer imine atamak için işaretleyin.</string>
+  <string name="manage_labels_help_primary">Birincil etiket. Yer iminin gösterdiği renk ve stil bu etiketin renk ve stilidir.</string>
+  <string name="manage_labels_help_autoassign">Bu etiketi her yeni yer imine otomatik olarak ata. İçi boş şimşek kapalı demektir.</string>
+  <string name="manage_labels_help_favourite">Etiketi hızlı erişim için favorilerinizde tutun.</string>
+  <string name="manage_labels_help_styles">Adın altında küçük bir örnek etiketin görünümünü gösterir: metin seçimi yer imi için Seçim, tüm ayet yer imi için Tüm ayet ve bu çalışma alanının geçersiz kıldığı bir stil için Çalışma alanı etiketi. Süslemesiz, grileştirilmiş bir örnek, etiketin yer imlerinin çizilmediği anlamına gelir. Örnekleri ⋮ menüsünden gizleyebilirsiniz.</string>
+  <string name="manage_labels_help_reorder">Listeyi ⋮ menüsünden yeniden sıralayın.</string>
+  <string name="manage_labels_help_narrow_toggles">Dar ekranda liste, etiket adlarına yer açmak için birincil, otomatik atama ve favori simgelerini göstermez. Bunları ayarlamak için bir etikete dokunun ve düzenleyicisini açın.</string>
   <string name="added_to_bookmark">Bu yer imine atandı</string>
   <string name="strongs_links">Bağlantılar</string>
   <string name="strongs_text_and_links">Metin ve Bağlantılar</string>
   <string name="strongs_hidden_links">Gizli Bağlantılar</string>
   <string name="verse_tip">Kısmi veya çok sayıda ayet seçmek için İncil metnine uzun basabilirsiniz.</string>
-  <string name="permission_required">İzin gerekli</string>
   <string name="labels_search_hint">Ara</string>
+  <string name="label_assign_edit_labels">Etiketleri düzenle</string>
+  <string name="label_assign_filter_favourites">Favoriler</string>
+  <string name="label_assign_filter_auto_assign">Otomatik atama</string>
   <string name="search_mode_name_start">Ad (baştan)</string>
   <string name="search_mode_name_contains">Ad (içeren)</string>
   <string name="search_mode_content">İçerik</string>
   <string name="search_results_matches">%d eşleşme</string>
   <string name="search_results_match">1 eşleşme</string>
-  <string name="progress_status_permission">Bildirimleri (indirme durumu, işleme, konuşma durumu) göstermek için izninize ihtiyacımız var. </string>
   <!--Discrete mode settings-->
   <string name="app_name_calculator">Basit Hesap Makinesi</string>
   <string name="prefs_persecution_cat">Zulme uğrayanlar için ayarlar</string>
@@ -1080,6 +1364,7 @@ katkıda bulunmayı düşünün. :-)</string>
   <string name="sync_group_n">Grup %d</string>
   <string name="disable_sync">Senkronizasyonu devre dışı bırak</string>
   <string name="open_in_window">Sonuçları bir pencerede açın</string>
+  <string name="open_result_in_links_window">Sonucu bağlantılar penceresinde aç</string>
   <!--Custom repositories-->
   <!--Custom document repositories that can store any AndBible-compatible documents. User can easily install documents from such repositories by adding repository url here.-->
   <string name="custom_repositories">Özel depolar</string>
@@ -1087,10 +1372,8 @@ katkıda bulunmayı düşünün. :-)</string>
   <string name="custom_repositories_create_button_label">Özel Depo Ekleme</string>
   <string name="custom_repositories_info_button_label">Bilgi</string>
   <string name="repository_specification">Depo URL’si</string>
-  <string name="delete_custom_repository">Özel %s deposunu kaldırmak istiyor musunuz?</string>
   <string name="custom_repositories_help1">Yeni bir özel depo eklemek için şunları yazın veya kopyalayın</string>
   <string name="custom_repositories_help2">Özel depolar hakkında daha fazla bilgiyi %s bölümünde okuyabilirsiniz.</string>
-  <string name="wiki_page">WIKI page</string>
   <string name="custom_repositories_help0">You can install documents from external custom repositories by installing custom repositories.</string>
   <string name="duplicate_custom_repository">İsmi %s olan depo zaten mevcut, başka bir tane eklenemiyor.</string>
   <string name="packages_dir">Paketler dizini (Zip dosyaları)</string>
@@ -1111,10 +1394,7 @@ katkıda bulunmayı düşünün. :-)</string>
   <string name="db_repositories">Depolar ve ilgili ayarlar</string>
   <string name="db_bookmarks">Yer İmleri, Notlarım, Etiketler ve Çalışma Pedleri</string>
   <string name="synchronizing">Senkronizasyon…</string>
-  <string name="overrideBackup">
-    Bu cihazın senkronize edilmediği mevcut veritabanı Bulut’ta bulunur.
-    Veritabanı %s içeriyor. Ne yapmak istiyorsunuz?
-  </string>
+  <string name="notification_finished">Tamamlandı</string>
   <string name="reading_plans_content">Okuma planları ve durumları</string>
   <string name="bookmarks_contents">Yer İmleri, Etiketler ve Çalışma Pedleri</string>
   <string name="workspaces_contents">Çalışma Alanları ve Pencereler</string>
@@ -1134,23 +1414,48 @@ katkıda bulunmayı düşünün. :-)</string>
   <string name="reading_progress_calendar">Okuma Etkinliği</string>
   <string name="reading_progress_cycle">%d. Döngü</string>
   <string name="reading_progress_new_cycle">Yeni Döngü</string>
-  <string name="reading_progress_new_cycle_confirm">Yeni bir okuma döngüsü başlatılsın mı? Bu, önceki döngünüzün verileri korunurken ilerlemenizi sıfırdan takip etmeye başlayacaktır.</string>
   <string name="reading_progress_previous_cycle">Önceki döngü</string>
   <string name="reading_progress_next_cycle">Sonraki döngü</string>
-  <string name="cloud_fetch_and_restore_initial">Buluttan bu cihaza kopyala</string>
-  <string name="cloud_create_new">Bu cihazdan Buluta kopyala</string>
-  <string name="cloud_disable_sync">İptal ve senkronizasyonu devre dışı bırak</string>
   <string name="cloud_sync_title">Cihaz senkronizasyonu</string>
   <string name="reset_sync">Çıkış Yapın</string>
   <string name="prefs_reset_sync_summary">Senkronizasyonu devre dışı bırakın ve ilgili ayarları sıfırlayın.</string>
-  <string name="sync_confirmation">Oturumu kapatmak ve senkronizasyonu sıfırlamak istediğinizden emin misiniz?</string>
   <string name="cloud_info">Bulut bilgileri</string>
   <string name="cloud_info_summary">Bulut depolama alanındaki veri: %s Mb</string>
   <string name="sync_adapter">Senkronizasyon Metodu</string>
   <string name="sync_adapter_summary">Güncel: %s</string>
+  <string name="sync_adapter_unavailable">Kayıtlı arka uç bu cihazda kullanılamadığı için eşzamanlama devre dışı. Eşzamanlamayı kurmak için desteklenen bir arka uç seçin.</string>
   <string name="adapters_google_drive">Google Drive</string>
-  <string name="adapters_next_cloud">Next Cloud</string>
-  <string name="auth_server_uri">URL servera</string>
+  <string name="google_drive_signin_incomplete">Oturum açma tamamlanmadı. Bu sekmeyi kapatıp AndBible\'a dönebilirsiniz.</string>
+  <string name="google_drive_signin_done">Oturum açıldı. Bu sekmeyi kapatıp AndBible\'a dönebilirsiniz.</string>
+  <string name="google_drive_signin_required">Google Drive oturumunuzun süresi doldu veya iptal edildi. Eşzamanlamaya devam etmek için yeniden oturum açın.</string>
+  <string name="google_drive_no_account">Google hesabı Google Drive eşitlemesi için kullanılamadı. Bu cihaza bir Google hesabı eklendiğinden emin olun (cihaz ayarlarında), ardından eşitleme ayarlarında yeniden oturum açın ve o hesabı seçin.</string>
+  <string name="google_drive_signin_interrupted">Google oturum açma kesintiye uğradı. Tekrar deneyin.</string>
+  <string name="adapters_next_cloud">Nextcloud</string>
+  <string name="adapters_webdav">WebDAV</string>
+  <string name="sync_server_url_hint">Sunucunuzun adresi, örn. https://cloud.example.com (belirtmezseniz https:// eklenir)</string>
+  <string name="webdav_server_url_hint">WebDAV klasörünün adresi, örn. https://nas.local/dav/ veya https://cloud.example.com/remote.php/dav/files/USERNAME/</string>
+  <string name="sync_server_url_missing">Sunucu adresi eksik. Senkronizasyon sunucunuzun adresini girin.</string>
+  <string name="webdav_https_required">Eşitleme için güvenli bir https:// adresi gerekir.</string>
+  <string name="sync_waiting_for_pass">Geçerli eşitlemenin bitmesi bekleniyor…</string>
+  <string name="sync_pending_on">Açılacak</string>
+  <string name="sync_pending_off">Kapatılacak</string>
+    <plurals name="sync_pending_changes">
+        <item quantity="one">%1$d değişiklik</item>
+        <item quantity="other">%1$d değişiklik</item>
+    </plurals>
+  <string name="sync_pending_leave_title">Eşitleme değişiklikleriniz uygulansın mı?</string>
+  <string name="sync_checking_cloud_title">Bulut denetleniyor…</string>
+  <string name="sync_checking_cloud_text">Diğer cihazların daha önce eşitlediği veriler aranıyor.</string>
+  <string name="webdav_certificate_title">Sunucu sertifikası</string>
+  <string name="adapters_icloud_drive">iCloud Drive</string>
+  <string name="webdav_untrusted_certificate_title">Güvenilmeyen sunucu sertifikası</string>
+  <string name="webdav_untrusted_certificate_message">%1$s sertifikasına Android güvenmiyor. Yalnızca tanıyorsanız, örneğin bu sunucuyu kendiniz kurduysanız güvenin.\n\nKonu: %2$s\nVeren: %3$s\nGeçerlilik: %4$s – %5$s\nSHA-256: %6$s</string>
+  <string name="webdav_trust_certificate">Bu sertifikaya güven</string>
+  <string name="webdav_wrong_credentials">Kullanıcı adı veya parola hatalı.</string>
+  <string name="webdav_not_a_folder">Adres bir WebDAV klasörü değil.</string>
+  <string name="webdav_certificate_changed">Sunucu sertifikası değişti. Yeni sertifikayı onaylayana kadar eşitleme duraklatıldı; AndBible bunu bir sonraki açılışında veya ön planda eşitleme yaptığında soracaktır.</string>
+  <string name="webdav_storage_full">Sunucu depolama alanı dolu.</string>
+  <string name="auth_server_uri">Sunucu URL\'si</string>
   <string name="auth_username">Kullanıcı adı</string>
   <string name="auth_password">Şifre</string>
   <string name="auth_folder_path">Eşitleme klasörü yolu</string>
@@ -1158,13 +1463,6 @@ katkıda bulunmayı düşünün. :-)</string>
   <string name="synchronization_categories">Senkronizasyon kategorileri</string>
   <string name="sync_general_settings">Bilgi ve genel ayarlar</string>
   <string name="sync_introduction">Giriş</string>
-  <string name="are_you_sure">Emin misin?</string>
-  <string name="are_you_sure_reset_local">Bu, %s için yerel veritabanınızı şu anda bulut hizmetinde depolanan içerikle sıfırlayacaktır.</string>
-  <string name="are_you_sure_reset_cloud">Bu, %s için bulut veritabanınızı bu cihazda sahip olduğunuz içerikle sıfırlayacaktır.</string>
-  <string name="sync_cant_fetch">Bulutta depolanan veritabanı veya yama dosyasının sürümü, bu uygulama tarafından desteklenenden daha yüksektir. </string>
-  <string name="sync_disabling">Şimdilik %s için senkronizasyon devre dışı bırakılıyor.</string>
-  <string name="sync_update_app">Senkronizasyona devam etmek için lütfen uygulamayı güncelleyin.</string>
-  <string name="sign_in_failed">Senkronizasyon arka uç hizmetinde oturum açma başarısız oldu.</string>
   <!--... after restoring from backup file-->
   <string name="disabling_sync">Bulut senkronizasyonu devre dışı bırakılıyor. Geri yüklemeden sonra manuel olarak yeniden etkinleştirmeniz gerekir.</string>
   <string name="report">Rapor</string>
@@ -1174,19 +1472,19 @@ katkıda bulunmayı düşünün. :-)</string>
   <!--MyBible/MySword module support-->
   <string name="sqlite_cant_read">Dosya okunamıyor</string>
   <string name="sqlite_invalid_file">Geçersiz modül dosyası veya dosya adı: %s</string>
+  <string name="module_open_failed">Modül açılamıyor: %s</string>
   <string name="sqlite_cant_write">Dosya (üzerine) yazılamıyor</string>
   <string name="install_failed_reason">Modülün yüklenmesi aşağıdaki nedenden dolayı başarısız oldu: %s.</string>
   <string name="no_file_manager">Dosya seçmek için bir uygulama bulunamadı. Lütfen bir dosya yöneticisi yükleyip tekrar deneyin.</string>
   <!--Other / uncategorized-->
-  <string name="app_opened_elsewhere">Uygulama başka bir yerde açıldı</string>
-  <string name="open_here">Burayı açın</string>
-  <string name="external_link">Dış bağlantı</string>
-  <string name="external_link_question">Bu, bir tarayıcı uygulamasında %s harici bağlantısını açacaktır, devam etmek istiyor musunuz?</string>
+  <string name="external_link_dont_ask_again">%s için bir daha sorma</string>
   <string name="nameless">Başlık tanımlanmamış</string>
   <string name="prefs_in_window_bible_bookmark_modal_buttons_title">Tek dokunuşla eylemler (Kutsal Kitaplar)</string>
   <string name="prefs_in_window_gen_bookmark_modal_buttons_title">Tek dokunuş eylemleri (Diğer)</string>
   <string name="prefs_in_window_bookmark_modal_buttons_description">Bir metne dokunulduğunda, tek dokunuşla eylem penceresi gösterilir. Hangi eylem düğmeleri gösterilmelidir?</string>
   <string name="processing_epub">EPUB işleniyor: %s</string>
+  <string name="epub_no_readable_chapters">“%s” içinde okunabilir bölüm bulunamadı</string>
+  <string name="epub_no_readable_chapters_help">Bu EPUB\'un başka bir kopyasını içe aktarmayı deneyin veya okunabilir bölümler içerdiğini kontrol edin.</string>
   <string name="buy_development">Geliştirme işine sponsor ol</string>
   <string name="buy_development2">Projeyi destekle</string>
   <string name="dont_show">
@@ -1195,20 +1493,21 @@ katkıda bulunmayı düşünün. :-)</string>
   <string name="pref_font_size_multiplier_title">Yazı tipi boyutu çarpanı</string>
   <string name="pref_font_size_multiplier_summary_1">Metin yazı tipi boyutlarını bu sayıyla çarp.</string>
   <string name="pref_font_size_multiplier_summary_2">Daha büyük yazı tipiyle kullanılan eşitlenmiş bir cihazınız varsa kullanışlıdır.</string>
+  <string name="pref_font_size_multiplier_percent_format">%% %d</string>
   <string name="current_value">Mevcut değer: %s</string>
-  <string name="prefs_bible_view_swipe_mode_title">Akcia pre gesto potiahnutia doľava/doprava</string>
-  <string name="prefs_bible_view_swipe_mode_summary">Gesto potiahnutia doľava/doprava možno použiť na prechod na ďalšiu stranu/kapitolu.</string>
+  <string name="prefs_bible_view_swipe_mode_title">Sola / sağa kaydırma hareketi için eylem</string>
+  <string name="prefs_bible_view_swipe_mode_summary">Sola / sağa kaydırma hareketi, sonraki sayfaya / bölüme geçmek için kullanılabilir.</string>
   <string name="prefs_swipe_mode_chapter">Bölüm</string>
-  <string name="prefs_swipe_mode_page">Strana</string>
-  <string name="prefs_swipe_mode_none">Vypnuté</string>
+  <string name="prefs_swipe_mode_page">Sayfa</string>
+  <string name="prefs_swipe_mode_none">Devre dışı</string>
   <string name="prefs_volume_keys_scroll_title">Ses tuşlarıyla kaydır</string>
   <string name="prefs_volume_keys_scroll_summary">Kutsal Kitap metnini kaydırmak için ses açma/kısma tuşlarını kullan</string>
-  <string name="page_number_title">Relatívne číslo strany</string>
-  <string name="page_number_summary">Zobrazí prekrytie s číslom strany. Číslo strany je relatívne k počiatočnej polohe.</string>
+  <string name="page_number_title">Göreli sayfa numarası</string>
+  <string name="page_number_summary">Sayfa numarası katmanını geçerli/toplam olarak göster. İkisi de yüklenen metnin başlangıcına göredir.</string>
   <string name="select_custom_icon">Özel işaretleyici simgesi seçin</string>
   <string name="invalid_url_message">Girdiğiniz URL geçersiz. Lütfen geçerli bir URL girin (örn. https://nextcloud.example.com)</string>
-  <string name="memorize_description">Zapamätajte si verše Biblie</string>
-  <string name="memorize_abbreviation">Memorovať</string>
+  <string name="memorize_description">Kutsal Kitap ayetlerini ezberleyin</string>
+  <string name="memorize_abbreviation">Ezberle</string>
   <string name="memorize_memorized_passages">Ezberlenen pasajlar</string>
   <string name="memorize_no_memorized_passages">Henüz ezberlenen pasaj yok</string>
   <string name="memorize_targets">Ezberleme hedefleri</string>
@@ -1230,8 +1529,6 @@ katkıda bulunmayı düşünün. :-)</string>
   <string name="memorize_include_reference_summary">Ayet referansını (örn. Yuhanna 3:16) ezberleme listesinin son öğesi olarak ekle</string>
   <string name="reading_progress_settings">İlerleme ve ezberleme</string>
   <string name="reading_progress_settings_summary">Otomatik takip, ezberleme ve yazma alıştırması ayarları</string>
-  <string name="memorize_confirm_unmark">%s için ezberlendi durumu kaldırılsın mı?</string>
-  <string name="memorize_confirm_remove_target">%s ezberleme hedefi kaldırılsın mı?</string>
   <string name="memorize_tab_reading">Okuma</string>
   <string name="memorize_tab_memorization">Ezberleme</string>
   <string name="memorize_verses_memorized">Ezberlendi</string>
@@ -1257,7 +1554,6 @@ katkıda bulunmayı düşünün. :-)</string>
   <string name="llm_reset_usage_title">Kullanım verilerini sıfırla</string>
   <string name="llm_reset_usage_summary">Birikimli token ve maliyet takibini temizle</string>
   <string name="llm_reset_usage_confirm_title">Kullanım verileri sıfırlansın mı?</string>
-  <string name="llm_reset_usage_confirm_message">Bu işlem tüm birikimli kullanım verilerini temizleyecektir.</string>
   <string name="llm_custom_input_price_title">Giriş fiyatı ($/Mtoken)</string>
   <string name="llm_custom_output_price_title">Çıkış fiyatı ($/Mtoken)</string>
   <string name="llm_cost_total">Toplam: %1$s</string>
@@ -1271,10 +1567,9 @@ katkıda bulunmayı düşünün. :-)</string>
   <string name="llm_parse_error_no_choices">OpenAI yanıtında seçenek yok</string>
   <string name="llm_parse_error_openai">OpenAI yanıtı ayrıştırılamadı: %1$s</string>
   <string name="llm_parse_error_anthropic">Anthropic yanıtı ayrıştırılamadı: %1$s</string>
+  <string name="llm_error_empty_response">Model boş bir yanıt döndürdü.</string>
   <string name="llm_error_unknown">Bilinmeyen hata</string>
   <string name="llm_error_max_iterations">Tamamlanmadan maksimum yineleme sayısına (%1$d) ulaşıldı</string>
-  <string name="llm_continue_iterations_title">Devam edilsin mi?</string>
-  <string name="llm_continue_iterations_message">Yapay zeka ajanı tamamlamadan %1$d yineleme sınırına ulaştı. %2$d yineleme daha için devam edilsin mi?</string>
   <string name="agent_max_iterations_title">Maks. ajan yinelemesi</string>
   <string name="agent_max_iterations_summary">Devam etmeyi sormadan önce maksimum yineleme sayısı (0 = sınırsız)</string>
   <string name="ask_model_before_run_title">Çalıştırmadan önce model sor</string>
@@ -1315,13 +1610,14 @@ katkıda bulunmayı düşünün. :-)</string>
   <string name="prompt_max_iterations_unlimited">Sınırsız</string>
   <string name="prompt_max_iterations_global_default">Genel varsayılan (%d)</string>
   <string name="prompt_max_iterations_summary_with_value">Bu istem için genel maksimum yinelemeyi geçersiz kılın. 0 = sınırsız.\nMevcut: %s</string>
+  <string name="prompt_max_iterations_use_global">Genel ayarı kullan (%s)</string>
   <!--Prompt Manager-->
   <string name="manage_prompts">Yapay Zeka İstemlerini Yönet</string>
   <string name="manage_prompts_summary">Yapay zeka istemleri oluştur ve düzenle</string>
   <string name="ai_settings">Yapay Zeka Ayarları</string>
   <string name="ai_connection_settings">Bağlantı ayarları</string>
   <string name="ai_setup_title">Yapay Zekayı Yapılandır</string>
-  <string name="ai_setup_description">AndBible, Kutsal Kitap metnini çevirmek, ayetleri açıklamak, özetler oluşturmak ve daha fazlası için yapay zekayı kullanabilir. Başlamak için OpenAI uyumlu bir API sağlayıcısına bağlantı yapılandırın.</string>
+  <string name="ai_setup_description">AndBible, Kutsal Kitap metnini çevirmek, ayetleri açıklamak, özetler oluşturmak ve daha fazlası için yapay zekayı kullanabilir. Başlamak için OpenAI, Anthropic veya Google Gemini gibi bir yapay zeka sağlayıcısına bağlantı yapılandırın.</string>
   <string name="ai_configure_button">Bağlantıyı Yapılandır</string>
   <string name="ai_settings_shortcut_summary">Yapay zeka bağlantısı ve istem ayarları</string>
   <string name="ai_provider_tier_recommended">Önerilen</string>
@@ -1333,7 +1629,6 @@ katkıda bulunmayı düşünün. :-)</string>
   <string name="ai_models_summary_none">Yapılandırılmış model yok</string>
   <string name="ai_add_provider">Sağlayıcı ekle</string>
   <string name="ai_provider_edit">Düzenle</string>
-  <string name="ai_provider_delete_confirm">\"%1$s\" sağlayıcısı silinsin mi? Bu sağlayıcıyı kullanan istemler varsayılana dönecek.</string>
   <string name="ai_provider_api_key_not_set">API anahtarı ayarlanmamış</string>
   <string name="ai_provider_select_type">Sağlayıcı türünü seçin</string>
   <string name="ai_provider_name">Sağlayıcı adı</string>
@@ -1353,7 +1648,6 @@ katkıda bulunmayı düşünün. :-)</string>
   <string name="edit_model_title">Modeli düzenle</string>
   <string name="model_saved">Model kaydedildi</string>
   <string name="model_deleted">Model silindi</string>
-  <string name="model_delete_confirm">\"%1$s\" modeli silinsin mi?</string>
   <string name="model_set_default">Varsayılan model olarak ayarla</string>
   <string name="model_select_provider">Sağlayıcı</string>
   <string name="model_supported_badge">✓ Destekleniyor</string>
@@ -1393,7 +1687,6 @@ katkıda bulunmayı düşünün. :-)</string>
   <string name="ai_disclaimer_point8">Verileriniz seçtiğiniz yapay zeka sağlayıcısının sunucularına gönderilir. Bir API anahtarı kullanarak o sağlayıcının koşullarını ve gizlilik politikasını kabul etmiş olursunuz. Kendi sunucunuzda barındırılan modeller mümkündür ancak daha fazla teknik uzmanlık gerektirir ve ticari modeller kadar iyi sonuçlar vermeyebilir.</string>
   <string name="ai_disclaimer_point9">Yapay zeka sağlayıcıları API kullanımı için ücret alır. AndBible\'da gösterilen maliyet tahminleri yaklaşıktır — gerçek ücretler için sağlayıcınızın faturasını kontrol edin.</string>
   <string name="ai_disclaimer_accept_title">Yapay Zeka Feragatnamesini Kabul Et</string>
-  <string name="ai_disclaimer_accept_button">Kabul ediyorum ve tam sorumluluğu üstleniyorum</string>
   <string name="prompt_permission_mode">İzin modu</string>
   <string name="prompt_permission_mode_description">Yapay zekanın yazma işlemleri gerçekleştirmeden önce kullanıcı onayının ne zaman gerekli olduğunu denetler. Aşağıdaki araç başına ayarlar, bireysel araçlar için bunu geçersiz kılabilir.</string>
   <string name="agent_permission_mode_summary">Yapay zeka yazma işlemleri öncesinde kullanıcı onayının ne zaman gerekli olduğunu denetler</string>
@@ -1448,6 +1741,7 @@ katkıda bulunmayı düşünün. :-)</string>
   <string name="built_in_prompt_notice">Bu yerleşik bir istemdir ve düzenlenemez. Düzenlenebilir bir kopya oluşturmak için \"Özelleştirmek için kopyala\" seçeneğini kullanın.</string>
   <string name="copy_to_customize">Özelleştirmek için kopyala</string>
   <string name="prompt_copied">İstem kopyalandı</string>
+  <string name="prompt_copy_failed">İstem kopyalanamadı. Silinmiş olabilir.</string>
   <string name="delete_prompt_confirmation">\"%s\" istemi silinsin mi?</string>
   <string name="prompt_name_required">İstem adı zorunludur</string>
   <string name="prompt_template_required">İstem şablonu zorunludur</string>
@@ -1508,7 +1802,6 @@ katkıda bulunmayı düşünün. :-)</string>
   <string name="default_prompt_custom_desc">Seçili pasajda özel bir görev çalıştır</string>
   <string name="default_prompt_custom_template">Seçili Kutsal Kitap pasajı için kullanıcının görev belirtimine uyun.</string>
   <string name="copy">Kopyala</string>
-  <string name="delete_prompt_confirm_message">Bu istemi silmek istediğinizden emin misiniz?</string>
   <string name="ai_hide_prompt">Gizle</string>
   <string name="ai_restore_hidden_prompts">Gizlenen istemleri geri yükle</string>
   <string name="ai_prompt_hidden">İstem gizlendi</string>
@@ -1593,8 +1886,6 @@ katkıda bulunmayı düşünün. :-)</string>
   <string name="permission_allow_all_session">Bu oturumda tüm araçlara izin ver</string>
   <string name="permission_allow_always">\"%1$s\" için her zaman izin ver</string>
   <string name="permission_deny">Reddet</string>
-  <string name="permission_always_allow_confirm_title">Her zaman izin verilsin mi?</string>
-  <string name="permission_always_allow_confirm">\"%1$s\" için kalıcı olarak izin vermek istediğinizden emin misiniz?</string>
   <string name="permission_always_allow_confirm_reset_hint">Bunu Yapay Zeka Ayarları\'ndan sıfırlayabilirsiniz.</string>
   <!--Agent Tool Permission Settings-->
   <string name="manage_tool_permissions_title">Araç izinleri</string>
@@ -1655,6 +1946,8 @@ katkıda bulunmayı düşünün. :-)</string>
   <string name="tool_option_default_disabled">Varsayılan (devre dışı)</string>
   <string name="tool_option_default_allowed">Varsayılan (izin verildi)</string>
   <string name="tool_option_default_denied">Varsayılan (reddedildi)</string>
+  <string name="tool_description_info">Araç açıklamasını göster</string>
+  <string name="tool_permission_mixed">Karışık</string>
   <!--Per-Prompt Model Override-->
   <string name="prompt_model_override">Model</string>
   <string name="prompt_model_default">Varsayılan</string>
@@ -1674,6 +1967,12 @@ katkıda bulunmayı düşünün. :-)</string>
   <string name="agent_log_response_received">Yanıt alındı</string>
   <string name="agent_log_saved">Kaydedildi: %s</string>
   <string name="agent_log_done">Bitti: %s</string>
+  <string name="agent_activity_title">Yapay zeka ajanı</string>
+  <string name="agent_activity_title_in">Yapay zeka ajanı: %s</string>
+  <string name="agent_activity_waiting">İzniniz bekleniyor</string>
+  <string name="agent_activity_waiting_for">İzniniz bekleniyor: %s</string>
+  <string name="agent_activity_failed">Yapay zeka ajanı başarısız oldu</string>
+  <string name="agent_activity_attention_needed">Yapay zeka ajanı dikkatinizi gerektiriyor</string>
   <string name="agent_log_cancelled">İptal edildi</string>
   <string name="agent_already_running">Bir yapay zeka etmeni zaten çalışıyor. Lütfen bekleyin veya önce durdurun.</string>
   <!--AI Agent Notifications-->
@@ -1691,18 +1990,23 @@ katkıda bulunmayı düşünün. :-)</string>
   <string name="my_document_new_name">Belge %d</string>
   <string name="my_document_create_title">Yeni belge oluştur</string>
   <string name="my_document_rename_title">Belgeyi yeniden adlandır</string>
-  <string name="my_document_delete_confirmation">\"%s\" belgesi silinsin mi?</string>
-  <string name="my_document_cannot_delete_ai_documents">AI Belgeleri, sayfa içerdiği sürece silinemez. Önce sayfaları silin.</string>
+  <string name="show_secret">Göster</string>
+  <string name="hide_secret">Gizle</string>
+  <string name="ai_documents_name">AI Belgeleri</string>
+  <string name="ai_documents_description">AI tarafından otomatik olarak oluşturulan belgeler</string>
   <string name="my_document_save_changes">Değişiklikler kaydedilsin mi?</string>
   <string name="my_document_no_description">Açıklama yok</string>
   <string name="my_document_edit_description">Açıklamayı düzenle</string>
   <string name="my_document_pages_title">%s - Sayfalar</string>
-  <string name="my_document_pages_empty">Bu belgede sayfa yok.</string>
   <string name="my_document_page_rename_title">Sayfayı yeniden adlandır</string>
-  <string name="my_document_page_delete_confirmation">\"%s\" sayfası silinsin mi?</string>
+  <string name="my_document_pages_delete_confirmation">Bu sayfalar silinsin mi?</string>
+  <string name="my_documents_switch_document">Belge değiştir</string>
   <string name="my_document_new_page_name">Sayfa %1$d</string>
   <string name="my_document_create_page_title">Yeni sayfa</string>
   <string name="my_document_content_type_label">İçerik türü</string>
+  <string name="my_document_content_type_markdown">Markdown</string>
+  <string name="my_document_content_type_html">HTML</string>
+  <string name="my_document_pages_empty">Bu belgede sayfa yok.</string>
   <string name="my_document_import_page">Markdown/HTML içe aktar</string>
   <string name="my_document_export_page">Sayfayı dışa aktar</string>
   <string name="my_document_imported_page_name">İçe aktarıldı</string>
@@ -1762,7 +2066,6 @@ katkıda bulunmayı düşünün. :-)</string>
   <string name="cloud_doc_show_removed">Kaldırılan belgeleri göster</string>
   <string name="cloud_doc_status_removed">Buluttan kaldırıldı</string>
   <string name="cloud_doc_status_still_installed">hâlâ burada yüklü</string>
-  <string name="cloud_doc_purge_confirm">\"%1$s\" belgesi bulut geçmişinden kalıcı olarak kaldırılsın mı? Başka bir cihazda hâlâ yüklüyse, o cihaz bir sonraki senkronizasyonunda belgeyi tekrar buluta yükleyebilir.</string>
   <string name="cloud_doc_action_download">İndir</string>
   <string name="cloud_doc_action_push">Buluta yükle</string>
   <string name="cloud_doc_action_remove_cloud">Buluttan kaldır</string>
@@ -1773,8 +2076,6 @@ katkıda bulunmayı düşünün. :-)</string>
   <string name="cloud_doc_action_dont_sync">Buluta senkronize etme</string>
   <string name="cloud_doc_action_allow_sync">Buluta senkronize et</string>
   <string name="cloud_doc_action_purge">Bulut geçmişinden kaldır</string>
-  <string name="cloud_doc_remove_all_confirm">%1$s belgesi bu cihaz da dahil olmak üzere buluttan ve tüm cihazlarınızdan kaldırılsın mı?</string>
-  <string name="cloud_doc_remove_cloud_confirm">%1$s belgesi buluttan kaldırılsın mı? Bu cihazdaki kopya korunur; belge senkronizasyonu açık olan cihazlar da belgeyi kaldıracaktır.</string>
   <string name="cloud_doc_sync_now">Şimdi senkronize et</string>
   <string name="cloud_doc_rescan">Buluttan yeniden tara</string>
   <string name="cloud_doc_sync_now_download">Yeni ve güncellenen belgeleri indir</string>
@@ -1786,6 +2087,14 @@ katkıda bulunmayı düşünün. :-)</string>
   <string name="cloud_doc_summary_download">%1$d indir</string>
   <string name="cloud_doc_summary_download_size">%1$d indir (%2$s)</string>
   <string name="cloud_doc_wifi_waiting">Otomatik indirmeler Wi-Fi üzerinde başlayacak.</string>
+    <plurals name="cloud_doc_sync_now_count">
+        <item quantity="one">%1$d belge</item>
+        <item quantity="other">%1$d belge</item>
+    </plurals>
+    <plurals name="cloud_doc_sync_now_count_size">
+        <item quantity="one">%1$d belge (%2$s)</item>
+        <item quantity="other">%1$d belge (%2$s)</item>
+    </plurals>
   <string name="cloud_doc_sync_now_count_none">Aktarılacak bir şey yok</string>
   <string name="cloud_doc_selected_count">%1$d seçildi</string>
   <string name="cloud_doc_bulk_skipped">%1$d uygulanamadığı için atlandı</string>
@@ -1796,4 +2105,418 @@ katkıda bulunmayı düşünün. :-)</string>
   <string name="document_sync_started">Belge senkronizasyonu başladı</string>
   <string name="document_sync_enable_dialog_title">Belge senkronizasyonu başlatılsın mı?</string>
   <string name="document_sync_enable_dialog_nothing">Henüz aktarılacak belge yok. Yeni yüklenen belgeler otomatik olarak senkronize edilecek.</string>
+  <string name="help_document_sync_text">Belge eşitleme, yüklü Kutsal Kitap\'larınızı, yorum kitaplarınızı ve diğer belgelerinizi buluta kopyalar ve cihazlarınız arasında eşitler. Bu görünümü, bulutta nelerin depolandığını görmek, tek tek belgeleri indirmek veya yüklemek, belgeleri kaldırmak ve bu cihaza nelerin eşitleneceğini denetlemek için kullanın.</string>
+  <string name="background_image_title">Arka plan resmi</string>
+  <string name="background_image_none">Arka plan yok</string>
+  <string name="background_image_import">Galeriden içe aktar…</string>
+  <string name="background_image_empty">Henüz içe aktarılmış resim yok. Eklemek için \"Galeriden içe aktar…\" öğesine dokunun.</string>
+  <string name="background_image_importing">İçe aktarılıyor…</string>
+  <string name="background_image_day">Arka plan resmi (gündüz)</string>
+  <string name="background_image_night">Arka plan resmi (gece)</string>
+  <string name="background_image_opacity_day">Arka plan resmi opaklığı (gündüz)</string>
+  <string name="background_image_opacity_night">Arka plan resmi opaklığı (gece)</string>
+  <string name="background_image_change">Değiştir</string>
+  <string name="color_picker_title">Renk seçin</string>
+  <string name="color_picker_presets">Hazır ayarlar</string>
+  <string name="color_picker_custom">Özel</string>
+  <string name="bookmark_expand_row">Tam metni göster</string>
+  <string name="bookmark_collapse_row">Daha azını göster</string>
+  <string name="bookmark_label_filter">Etikete göre filtrele</string>
+  <string name="document_quick_all_documents">Tüm belgeler…</string>
+  <string name="document_quick_tab_recent">Son</string>
+  <string name="document_quick_tab_for_verse">Bu ayet</string>
+  <string name="document_quick_tab_last_filter">Son filtre</string>
+  <string name="document_quick_tab_all">Tümü</string>
+  <!--Round 17e: document list filter/sort/group sheet-->
+  <string name="doc_arrange_title">Filtrele ve sırala</string>
+  <string name="doc_arrange_repository">Depo</string>
+  <string name="doc_arrange_all_repositories">Tüm depolar</string>
+  <string name="doc_arrange_sort">Sıralama düzeni</string>
+  <string name="doc_arrange_group_by">Gruplandırma ölçütü</string>
+  <string name="doc_arrange_remember">Bu ayarları hatırla</string>
+  <string name="doc_arrange_reset">Varsayılanlara sıfırla</string>
+  <string name="doc_arrange_more_filters">Daha fazla filtre</string>
+  <string name="doc_arrange_reorder">Yeniden sırala</string>
+  <string name="doc_sort_ascending">Artan</string>
+  <string name="doc_sort_descending">Azalan</string>
+  <string name="doc_sort_status">Durum</string>
+  <string name="doc_sort_recommended">Önerilenler önce</string>
+  <string name="doc_sort_name">Ad</string>
+  <string name="doc_sort_size">Boyut</string>
+  <string name="doc_group_none">Gruplandırma yok</string>
+  <!--Round 17e-1: per-value labels for a STATUS-grouped list's headers (documentGroupHeaderLabel
+         in DocumentSelectionScreen.kt), one per DocRow.sortStatusRank value. Distinct from the
+         "doc_sort_status" dimension name ("Status") used in the sort-order sheet.-->
+  <string name="doc_group_status_downloading">İndiriliyor</string>
+  <string name="doc_group_status_update_available">Güncelleme mevcut</string>
+  <string name="doc_group_status_installed">Yüklü</string>
+  <string name="doc_group_status_not_installed">Yüklü değil</string>
+  <string name="prompt_filter_title">İstemleri filtrele</string>
+  <string name="prompt_filter_type">Tür</string>
+  <string name="prompt_type_addon">Eklenti</string>
+  <string name="prompt_type_user">Özel</string>
+  <string name="prompt_filter_clear">Filtreleri temizle</string>
+  <string name="prompt_favorite_add">Favorilere ekle</string>
+  <string name="prompt_favorite_remove">Favorilerden kaldır</string>
+  <string name="window_unmaximise">Tüm pencereleri geri yükle</string>
+  <string name="window_menu_button">Pencere menüsü</string>
+  <string name="paste_from_clipboard">Yapıştır</string>
+  <!--R3 (accessibility audit)-->
+  <string name="sheet_drag_handle">Sürükleme tutamacı</string>
+  <!--I3b legacy migration-->
+  <string name="legacy_migration_progress">Verileriniz güncelleniyor…</string>
+  <string name="legacy_migration_progress_neutral">Güncelleniyor…</string>
+  <string name="legacy_migration_failed_title">Verileriniz güncellenemedi</string>
+  <string name="legacy_migration_failed_message">Uygulamanın önceki sürümüne ait verileriniz bu cihazda güvende ve değişmeden duruyor. Sonraki adımı seçin.</string>
+  <string name="legacy_migration_failed_keychain">Önceki sürümden kayıtlı parolalar okunamadı. Cihazınızın kilidini açın, ardından uygulamayı kapatıp yeniden açın.</string>
+  <string name="legacy_migration_rollback_pending">Güncelleme kesintiye uğradı ve henüz tamamen geri alınmadı. Geri almayı tamamlamak için uygulamayı kapatıp yeniden açın.</string>
+  <string name="legacy_migration_save_old_data">Eski verileri kaydet</string>
+  <string name="legacy_migration_send_report">Hata raporu gönder</string>
+  <string name="legacy_migration_try_again">Yeniden dene</string>
+  <string name="legacy_migration_try_again_hint">Yeniden denemek için uygulamayı kapatıp tekrar açın.</string>
+  <string name="legacy_migration_restore_backup">Yedekten geri yükle</string>
+  <string name="legacy_migration_start_fresh">Eski veriler olmadan başla</string>
+  <string name="legacy_migration_start_fresh_confirm">Eski verileriniz bu cihazda kalır. Bunları daha sonra Ayarlar\'dan içe aktarabilirsiniz.</string>
+  <string name="legacy_import_title">Uygulamanın önceki sürümünden veri içe aktar</string>
+  <string name="legacy_import_summary">Geçerli verileri uygulamanın önceki sürümünün verileriyle değiştir</string>
+  <string name="legacy_import_confirm">Bu işlem, geçerli çalışma alanlarınızı, yer imlerinizi ve diğer verilerinizi uygulamanın önceki sürümünün verileriyle değiştirir. Geçerli verilerinizin bir kopyası bu cihazda saklanır.</string>
+  <string name="legacy_import_reopen">Verilerinizi içe aktarmak için uygulamayı kapatıp yeniden açın.</string>
+  <string name="legacy_notice_icloud">Eşitleme artık iCloud Drive kullanıyor. Ayarlar → Eşitleme bölümünden yeniden açın. Bu cihaz sahip olduklarını korur; diğer cihazlarınızdaki değişiklikler eşitleme yeniden kurulduktan sonra gelir. Eski iCloud verilerini temizlemek için: Ayarlar → adınız → iCloud → Depolamayı Yönet → AndBible.</string>
+  <string name="legacy_notice_nextcloud">Nextcloud bağlantınız aktarıldı, ancak eşitleme kapalı. Ayarlar → Eşitleme bölümünden açın ve buluttan almayı veya yeni oluşturmayı seçin.</string>
+  <string name="legacy_notice_nextcloud_unsent">Bu cihazdaki bazı değişiklikler henüz Nextcloud\'a gönderilmemişti. Gönderilmediler ve yalnızca bu cihazda duruyorlar.</string>
+    <plurals name="legacy_notice_bookmarks_skipped">
+        <item quantity="one">%1$d yer imi güvenilir biçimde yerleştirilemedi ve içe aktarılmadı. Bu cihazdaki eski verilerinizle birlikte saklanıyor.</item>
+        <item quantity="other">%1$d yer imi güvenilir biçimde yerleştirilemedi ve içe aktarılmadı. Bu cihazdaki eski verilerinizle birlikte saklanıyor.</item>
+    </plurals>
+  <!--H2: platform-neutral iOS recommendation.-->
+  <string name="tell_friend_message2_device">Güçlü ama kullanımı kolay, çevrimdışı bir Kutsal Kitap çalışma uygulamasıdır.</string>
+  <string name="webdav_untrusted_certificate_message_device">%1$s sertifikasına bu cihaz güvenmiyor. Yalnızca tanıyorsanız, örneğin bu sunucuyu kendiniz kurduysanız güvenin.\n\nKonu: %2$s\nVeren: %3$s\nGeçerlilik: %4$s – %5$s\nSHA-256: %6$s</string>
+  <!--I2c-B-->
+  <string name="custom_repository_https_required">Özel depolar güvenli bir https:// adresi kullanmalıdır.</string>
+  <string name="custom_repository_https_required_refresh">%1$s bir http:// adresi kullanıyor. Yalnızca https:// depoları kullanılabilir.</string>
+  <string name="document_sync_activity_title">Belge eşzamanlama</string>
+  <string name="document_sync_enabled">Belge eşzamanlama etkin</string>
+  <string name="document_sync_disabled">Belge eşzamanlama devre dışı</string>
+  <string name="document_sync_no_transfer">çalışan belge aktarımı yok</string>
+  <string name="document_sync_settings_summary">%1$s; %2$s</string>
+  <string name="document_sync_transfer_running">Belge aktarımı çalışıyor</string>
+  <string name="document_sync_counts">%1$d / %2$d işlem</string>
+  <string name="document_sync_idle">Belge eşzamanlama boşta: %1$s</string>
+  <string name="document_sync_running">Belge eşzamanlama çalışıyor: %1$s</string>
+  <string name="document_sync_finished">Belge eşzamanlama kuyruğu tamamlandı: %1$s</string>
+  <string name="document_sync_failed">Belge eşzamanlama kuyruğu başarısız oldu: %1$s</string>
+  <string name="document_sync_incomplete">Belge eşzamanlama tamamlanmadı: %1$s. AndBible\'ı açıp eşzamanlamayı yeniden çalıştırın.</string>
+  <string name="document_sync_cancelled">Belge eşzamanlama iptal edildi: %1$s</string>
+  <string name="document_sync_interrupted">Belge eşzamanlama kesintiye uğradı: %1$s. AndBible\'ı açıp eşzamanlamayı yeniden çalıştırın.</string>
+  <string name="document_sync_operation_push">Yükleniyor</string>
+  <string name="document_sync_operation_download">İndiriliyor</string>
+  <string name="document_sync_operation_remove">Kaldırılıyor</string>
+  <string name="document_sync_operation_purge">Temizleniyor</string>
+  <string name="document_sync_operation_uninstall">Kaldırılıyor</string>
+  <string name="document_sync_operation_label">%1$s %2$s</string>
+  <string name="document_sync_running_detail">%1$s — %2$s</string>
+  <string name="document_sync_running_bytes">%1$s — %2$s: %3$d bayt alındı</string>
+  <string name="document_sync_running_bytes_total">%1$s — %2$s: %3$d / %4$d bayt alındı</string>
+  <string name="document_sync_finishing">%1$s — %2$s: işlem tamamlanıyor</string>
+  <string name="release_notice_kicker">AndBible %s</string>
+  <string name="release_notice_headline_start">Kutsal Kitabınız,</string>
+  <string name="release_notice_headline_accent">artık her cihazda</string>
+  <string name="release_notice_platform_iphone_ipad">iPhone &amp; iPad</string>
+  <string name="release_notice_video_title">%s sürümündeki yenilikleri görün</string>
+  <string name="release_notice_video_subtitle">YouTube\'da video turu</string>
+  <string name="release_notice_computer_title">AndBible\'ı bilgisayarınıza indirin</string>
+  <string name="release_notice_computer_subtitle">Windows, Mac ve Linux</string>
+  <string name="release_notice_share_title">AndBible\'ı bir arkadaşınızla paylaşın</string>
+  <string name="release_notice_share_subtitle">Bağlantı veya QR kodu · menüde de var</string>
+  <string name="release_notice_sponsor">Geliştirmeye destek ol</string>
+  <string name="release_notice_website">andbible.org\'u ziyaret edin</string>
+  <string name="release_notice_free_no_ads">AndBible ücretsizdir ve reklam içermez</string>
+  <string name="release_notice_dont_show_again">Bir daha gösterme</string>
+  <string name="release_notice_platform_install">Kurulum talimatlarını aç</string>
+  <string name="recommend_intro">Size AndBible\'ı tavsiye etmek istiyorum.</string>
+  <string name="recommend_body">Telefonlar, tabletler ve bilgisayarlar için ücretsiz, reklamsız bir Kutsal Kitap çalışma uygulamasıdır.</string>
+  <string name="recommend_get_it">Buradan indirin: %s</string>
+  <string name="recommend_share_link">Bağlantı paylaş</string>
+  <string name="recommend_qr_caption">AndBible\'ı telefonunuz, tabletiniz veya bilgisayarınız için indirmek üzere tarayın.</string>
+  <string name="desktop_activation_failed">AndBible zaten çalışıyor, ancak penceresi yanıt vermedi. Çalışan örneğe geçip yeniden deneyin. Gelen dosyaların teslim edildiği doğrulanmadı.</string>
+  <!--dialog copy: B3a-->
+  <string name="ai_cannot_be_undone_detail">Bu işlem geri alınamaz.</string>
+  <string name="ai_raw_log_delete_lead">Bu günlük silinsin mi?</string>
+  <string name="ai_provider_delete_lead">“%1$s” sağlayıcısı silinsin mi?</string>
+  <string name="ai_provider_delete_detail">Bunu kullanan istemler varsayılan sağlayıcıya döner.</string>
+  <string name="ai_model_delete_lead">“%1$s” modeli silinsin mi?</string>
+  <string name="ai_prompt_delete_named_lead">“%1$s” istemi silinsin mi?</string>
+  <string name="ai_prompt_delete_lead">Bu istem silinsin mi?</string>
+  <string name="ai_reset_usage_detail">Token ve maliyet toplamları sıfıra döner. Bu işlem geri alınamaz.</string>
+  <string name="ai_reset_usage_button">Sıfırla</string>
+  <string name="ai_disclaimer_accept">Kabul ediyorum</string>
+  <string name="llm_continue_iterations_lead">%1$d yineleme daha devam edilsin mi?</string>
+  <string name="llm_continue_iterations_detail">Yapay zeka aracısı, işi bitirmeden %1$d yineleme sınırına ulaştı.</string>
+  <string name="llm_continue_button">Devam et</string>
+  <string name="permission_always_allow_lead">“%1$s” için her zaman izin verilsin mi?</string>
+  <string name="permission_always_allow_button">Her zaman izin ver</string>
+  <string name="ai_bug_report_send_lead">Yapay zeka hata raporu gönderilsin mi?</string>
+  <string name="ai_bug_report_send_button">Gönder</string>
+  <!--end dialog copy: B3a-->
+  <!--BEGIN generated by sitegen.app_toc, do not edit-->
+  <string name="user_guide_section_getting_started">Başlarken</string>
+  <string name="user_guide_section_reading_workspace">Okuma ve çalışma alanı</string>
+  <string name="user_guide_section_bookmarks_notes">Yer imleri ve notlar</string>
+  <string name="user_guide_section_study_tools">Çalışma araçları</string>
+  <string name="user_guide_section_bible_documents">Kutsal Kitap belgeleri</string>
+  <string name="user_guide_section_sharing_backup_sync">Paylaşım, yedekleme ve eşitleme</string>
+  <string name="user_guide_section_desktop_platforms">Masaüstü ve platformlar</string>
+  <string name="user_guide_section_customisation_advanced">Özelleştirme ve gelişmiş özellikler</string>
+  <string name="user_guide_section_help_reference">Yardım ve başvuru</string>
+  <string name="user_guide_page_getting_started">Kurulum ve ilk başlatma</string>
+  <string name="user_guide_page_navigation">Uygulamada yolunuzu bulma</string>
+  <string name="user_guide_page_verse_action_dialog">Ayet menüsü</string>
+  <string name="user_guide_page_windows">Pencereler</string>
+  <string name="user_guide_page_workspaces">Çalışma alanları</string>
+  <string name="user_guide_page_look_and_feel">Görünüm ve ayarlar</string>
+  <string name="user_guide_page_speak">Sesli Oku: Kutsal Kitap dinleyin</string>
+  <string name="user_guide_page_bookmarks">Yer imleri</string>
+  <string name="user_guide_page_labels">Etiketler ve vurgular</string>
+  <string name="user_guide_page_notes">Notlar</string>
+  <string name="user_guide_page_study_pads">Çalışma defterleri</string>
+  <string name="user_guide_page_search">Arama</string>
+  <string name="user_guide_page_reading_plans">Okuma planları</string>
+  <string name="user_guide_page_reading_progress">Okuma ilerlemesi</string>
+  <string name="user_guide_page_memorize">Ezberleme</string>
+  <string name="user_guide_page_ai">Yapay zeka Kutsal Kitap çalışma asistanı</string>
+  <string name="user_guide_page_usage">Çalışma iş akışları</string>
+  <string name="user_guide_page_documents">Belge kitaplığı</string>
+  <string name="user_guide_page_my_documents">Belgelerim ve EPUB kitapları</string>
+  <string name="user_guide_page_custom_repositories">Özel depolar</string>
+  <string name="user_guide_page_share">Paylaşım</string>
+  <string name="user_guide_page_bible_links">Kutsal Kitap bağlantıları</string>
+  <string name="user_guide_page_backup_restore">Yedekleme ve geri yükleme</string>
+  <string name="user_guide_page_cloud_sync">Bulut eşitleme</string>
+  <string name="user_guide_page_document_sync">Belge eşitleme</string>
+  <string name="user_guide_page_desktop">Windows ve Linux üzerinde AndBible</string>
+  <string name="user_guide_page_platform_differences">Platform farklılıkları</string>
+  <string name="user_guide_page_discrete_build">Gizli sürüm</string>
+  <string name="user_guide_page_customisation">Özelleştirme</string>
+  <string name="user_guide_page_customisation_custom_css">Özel CSS</string>
+  <string name="user_guide_page_customisation_module_creation">Modül oluşturma</string>
+  <string name="user_guide_page_faq">Sık sorulan sorular</string>
+  <string name="user_guide_page_support">Destek</string>
+  <string name="user_guide_page_contribute">Katkıda bulun</string>
+  <string name="tutorial_title_whats_new_6_0">AndBible 6.0 yenilikleri</string>
+  <string name="tutorial_title_01_getting_started">Başlarken: kurulum ve ilk Kutsal Kitaplarınız</string>
+  <string name="tutorial_title_02_finding_your_way">Uygulamayı tanıyın</string>
+  <string name="tutorial_title_03_verse_menu">Ayet menüsü</string>
+  <string name="tutorial_title_04_strongs_dictionaries_crossrefs">Strong numaraları, sözlükler ve çapraz referanslar</string>
+  <string name="tutorial_title_05_windows_1_open_and_arrange">Pencereler, bölüm 1: açma ve düzenleme</string>
+  <string name="tutorial_title_06_windows_2_pin_sync_links">Pencereler, bölüm 2: sabitleme, eşitleme ve bağlantılar</string>
+  <string name="tutorial_title_07_workspaces">Çalışma alanları</string>
+  <string name="tutorial_title_08_bookmarks">Yer imleri</string>
+  <string name="tutorial_title_09_labels_and_highlights">Etiketler ve vurgulamalar</string>
+  <string name="tutorial_title_10_notes">Notlar</string>
+  <string name="tutorial_title_11_study_pads">Çalışma defterleri</string>
+  <string name="tutorial_title_12_search_1_basics">Arama, bölüm 1: temel bilgiler</string>
+  <string name="tutorial_title_13_search_2_advanced">Arama, bölüm 2: ifadeler, joker karakterler ve AND/OR</string>
+  <string name="tutorial_title_14_speak">Sesli okuma: Kutsal Kitap\'ı dinleyin</string>
+  <string name="tutorial_title_15_reading_plans_and_progress">Okuma planları ve okuma ilerlemesi</string>
+  <string name="tutorial_title_16_backup_and_restore">Yedekleme ve geri yükleme</string>
+  <string name="tutorial_title_17_sync_1_google_drive">Eşitleme, bölüm 1: Google Drive</string>
+  <string name="tutorial_title_18_sync_2_more_backends_and_documents">Eşitleme, bölüm 2: Nextcloud, WebDAV ve belgeler</string>
+  <string name="tutorial_title_19_appearance_1_night_mode_fonts_colours">Görünüm, bölüm 1: gece modu, yazı tipleri ve renkler</string>
+  <string name="tutorial_title_20_appearance_2_global_workspace_window">Görünüm, bölüm 2: genel, çalışma alanı ve pencere ayarları</string>
+  <string name="tutorial_title_21_document_library">Belge kitaplığı</string>
+  <string name="tutorial_title_22_load_files_and_custom_repositories">Dosyalar ve özel depolar</string>
+  <string name="tutorial_title_23_my_documents_and_epub">Belgelerim ve EPUB kitapları</string>
+  <string name="tutorial_title_24_sharing_and_bible_links">Ayetleri ve çalışma defterlerini paylaşma ve Kutsal Kitap bağlantıları</string>
+  <string name="tutorial_title_25_memorize">Ezberleme: ayetleri ezberleyin</string>
+  <string name="tutorial_title_26_desktop">Masaüstünde AndBible</string>
+  <string name="tutorial_title_27_study_workflows_1_topical_and_sermon">Çalışma yöntemleri, bölüm 1: konu çalışması ve vaaz notları</string>
+  <string name="tutorial_title_28_study_workflows_2_word_study_and_devotions">Çalışma yöntemleri, bölüm 2: kelime çalışması ve günlük ibadet</string>
+  <string name="tutorial_title_29_ai_1_getting_started">Yapay zeka asistanı, bölüm 1: başlarken</string>
+  <string name="tutorial_title_30_ai_2_prompts">Yapay zeka asistanı, bölüm 2: istemleri çalıştırma</string>
+  <string name="tutorial_title_31_ai_3_tools_data_permissions">Yapay zeka asistanı, bölüm 3: araçlar, verileriniz ve izinler</string>
+  <string name="tutorial_title_32_ai_4_custom_prompts_costs_sync">Yapay zeka asistanı, bölüm 4: kendi istemleriniz, maliyetler ve eşitleme</string>
+  <!--END generated by sitegen.app_toc, do not edit-->
+  <!--dialog copy: B2a-->
+  <string name="dialog_discard_changes_lead">Değişiklikler silinsin mi?</string>
+  <string name="dialog_keep_editing">Düzenlemeye devam et</string>
+  <string name="dialog_label_delete_lead">“%1$s” etiketi silinsin mi?</string>
+  <string name="dialog_label_delete_detail">Çalışma defteri notları da silinir. Bu işlem geri alınamaz.</string>
+    <plurals name="dialog_label_delete_orphans_detail">
+        <item quantity="one">%1$d yer iminin başka etiketi yok.</item>
+        <item quantity="other">%1$d yer iminin başka etiketi yok.</item>
+    </plurals>
+    <plurals name="dialog_label_delete_both">
+        <item quantity="one">Etiketi ve %1$d yer imini sil</item>
+        <item quantity="other">Etiketi ve %1$d yer imini sil</item>
+    </plurals>
+  <string name="dialog_label_delete_both_consequence">Yer imleri ve notları silinir.</string>
+  <string name="dialog_label_delete_only_consequence">Yer imleri etiketsiz olarak kalır.</string>
+    <plurals name="dialog_bookmarks_remove_lead">
+        <item quantity="one">Bu yer imi kaldırılsın mı?</item>
+        <item quantity="other">%1$d yer imi kaldırılsın mı?</item>
+    </plurals>
+    <plurals name="dialog_bookmarks_remove_detail">
+        <item quantity="one">Notu da kaldırılır.</item>
+        <item quantity="other">Notları da kaldırılır.</item>
+    </plurals>
+  <string name="dialog_labels_reset_workspace_lead">Bu çalışma alanındaki tüm otomatik atama etiketleri kaldırılsın mı?</string>
+  <string name="dialog_labels_reset_hidden_lead">Gizlenen tüm etiketler yeniden gösterilsin mi?</string>
+  <string name="dialog_labels_reset_shown_detail">Listeden gizlediğiniz etiketler yeniden gösterilir.</string>
+  <!--end dialog copy: B2a-->
+  <!--dialog copy: B3c-->
+  <string name="install_document_question">“%s” yüklensin mi?</string>
+  <string name="install_action">Yükle</string>
+  <string name="install_from_file_question">Belgeler bir dosyadan yüklensin mi?</string>
+  <string name="overwrite_files_detail">Bu dosyalar zaten var:%s</string>
+  <string name="import_studypads_question">Bu çalışma defterleri içe aktarılsın mı?</string>
+  <string name="import_action">İçe aktar</string>
+  <string name="restore_backup_question">Bu yedekteki belgeler geri yüklensin mi?</string>
+  <string name="restore_backup_detail">Bu dosya bir AndBible belge yedeğidir.</string>
+  <string name="update_document_question">Bu belge güncellensin mi?</string>
+  <string name="update_action">Güncelle</string>
+  <string name="download_documents_question">Belgeler indirilsin mi?</string>
+  <string name="download_persecution_warning">Zulmün olduğu bir ülkede yaşıyorsanız, Hristiyan içeriklerini İnternet üzerinden indirirken dikkatli olmanız gerekebilir. Bunun yerine belge zip dosyalarını daha güvenli bir yoldan edinip “%1$s” üzerinden yüklemeyi tercih edebilirsiniz. Belge sunucularından yapılan tüm indirmeler şifrelidir (HTTPS).</string>
+  <string name="download_action">İndir</string>
+  <string name="download_dont_ask_again">İndir, bir daha sorma</string>
+  <string name="download_dont_ask_again_consequence">Bundan sonra indirmeler bu soru sorulmadan başlar.</string>
+  <string name="passphrase_did_not_work">Parola çalışmadı.</string>
+  <string name="try_again">Tekrar dene</string>
+  <string name="interrupted_downloads_lead">Bu belgeler yeniden indirilsin mi?</string>
+  <string name="interrupted_downloads_detail">İndirmeleri kesintiye uğradığı için yüklenmediler.</string>
+  <string name="external_link_open_question">Bu bağlantı tarayıcınızda açılsın mı?</string>
+  <string name="open_action">Aç</string>
+  <string name="notification_permission_question">Bildirimlere izin verilsin mi?</string>
+  <string name="notification_permission_detail">Bildirimler indirme durumunu, işlemeyi ve sesli okuma durumunu gösterir.</string>
+  <string name="allow_action">İzin ver</string>
+  <string name="rate_question">Uygulama puanlansın ve değerlendirilsin mi?</string>
+  <string name="bug_report_email_question">Hata raporu e-postayla gönderilsin mi?</string>
+  <string name="continue_action">Devam et</string>
+  <string name="delete_search_index_question">“%s” belgesinin arama dizini silinsin mi?</string>
+  <string name="remove_custom_repository_question">“%s” özel deposu kaldırılsın mı?</string>
+  <string name="download_document_question">“%s” indirilsin mi?</string>
+  <string name="choose_file_action">Dosya seç</string>
+  <string name="old_webview_question">Uygulama eski bir WebView ile kullanılsın mı?</string>
+  <string name="incomplete_translation_question">Kısmi bir çeviriyle devam edilsin mi?</string>
+  <string name="rate_action">Puanla</string>
+  <!--end dialog copy: B3c-->
+  <!--dialog copy: B2b-->
+  <string name="my_document_delete_lead">“%s” belgesi silinsin mi?</string>
+  <string name="my_document_page_delete_lead">“%s” sayfası silinsin mi?</string>
+  <string name="my_document_cannot_delete_ai_lead">Yapay zeka belgeleri sayfa içerirken silinemez.</string>
+  <string name="my_document_cannot_delete_ai_detail">Önce sayfaları silin.</string>
+  <string name="reading_progress_new_cycle_lead">Yeni bir okuma döngüsü başlatılsın mı?</string>
+  <string name="reading_progress_new_cycle_detail">İlerlemeniz baştan izlenir. Önceki döngünüzün verileri saklanır.</string>
+  <string name="reading_progress_new_cycle_start">Başlat</string>
+  <string name="reset_plan_lead">Bu plan sıfırlansın mı?</string>
+  <string name="reset_plan_detail">Bu plandaki başlangıç tarihiniz ve ilerlemeniz silinir.</string>
+  <string name="set_current_day_lead">%1$s geçerli gün olarak ayarlansın mı?</string>
+  <string name="set_current_day_detail">Önceki tüm günler okundu olarak işaretlenir.</string>
+  <string name="plan_duplicate_user_plan_lead">Bir okuma planı dosyası, yerleşik bir planla aynı ada sahip.</string>
+  <string name="plan_duplicate_user_plan_detail">Plan dosyası listelenemiyor. Dosyayı jsword/readingplan klasöründe, .properties uzantısını koruyarak yeniden adlandırın.</string>
+  <string name="background_image_delete_lead">Bu arka plan resmi silinsin mi?</string>
+  <string name="background_image_delete_detail">Bunu hâlâ kullanan çalışma alanları resimsiz duruma döner.</string>
+  <string name="reset_values_lead">Bu değerlerin tümü sıfırlansın mı?</string>
+  <string name="revert_setting_lead">Bu ayar devralınan değere döndürülsün mü?</string>
+  <string name="revert_setting_confirm">Döndür</string>
+  <string name="reset_settings_screen_lead">Bu ekrandaki ayarlar sıfırlansın mı?</string>
+  <string name="reset_settings_screen_detail">Varsayılan değerlerine döner.</string>
+  <string name="memorize_unmark_lead">“%s” için ezberlendi durumu kaldırılsın mı?</string>
+  <string name="memorize_remove_target_lead">“%s” ezberleme hedefi kaldırılsın mı?</string>
+  <string name="dialog_apply">Uygula</string>
+  <string name="dialog_dont_apply">Uygulama</string>
+  <!--/dialog copy: B2b-->
+  <!--dialog copy: B3b-->
+  <string name="cloud_replace_confirm">Değiştir</string>
+  <string name="cloud_join_plan_title">Bulutta zaten veri var</string>
+  <string name="cloud_join_plan_lead">Her kategori için ne yapılacağını seçin.</string>
+  <string name="cloud_join_merge">Birleştir</string>
+  <string name="cloud_join_merge_detail">Bu cihazı ve bulutu birleştir</string>
+  <string name="cloud_join_fetch">Buluttan kopyala</string>
+  <string name="cloud_join_fetch_detail">Bu cihazın verilerini değiştir</string>
+  <string name="cloud_join_create">Buluta kopyala</string>
+  <string name="cloud_join_create_detail">Bulutun verilerini değiştir</string>
+  <string name="cloud_join_disable">Eşitlenmesin</string>
+  <string name="cloud_join_disable_detail">Bu kategoriyi kapalı bırak</string>
+  <string name="cloud_join_upload_note">%s: bulutta henüz veri yok, bu cihazdan yüklenecek.</string>
+  <string name="cloud_join_confirm_title">Eşitleme başlatılsın mı?</string>
+  <string name="cloud_join_confirm_lead">Şunlar olacak:</string>
+  <string name="cloud_join_outcome_merge">%s: bulutla birleştirildi. Hiçbir şey kaybolmaz.</string>
+  <string name="cloud_join_outcome_fetch">%s: bu cihazdaki veriler bulutunkilerle değiştirilir.</string>
+  <string name="cloud_join_outcome_create">%s: buluttaki veriler bu cihazınkilerle değiştirilir.</string>
+  <string name="cloud_join_outcome_disable">%s: kapalı kalır.</string>
+  <string name="cloud_join_outcome_upload">%s: bu cihazdan yüklendi.</string>
+  <string name="cloud_join_warning">Değiştirilen veriler geri alınamaz. Emin değilseniz önce yedek alın.</string>
+  <string name="cloud_join_next">İleri</string>
+  <string name="cloud_join_back">Geri</string>
+  <string name="cloud_join_start">Eşitlemeyi başlat</string>
+  <string name="cloud_join_replace">Değiştir ve eşitle</string>
+  <string name="sign_in_failed_lead">Eşitleme hizmetinde oturum açılamadı.</string>
+  <string name="sync_too_old_lead">Bu uygulama %s verilerini eşitlemek için çok eski.</string>
+  <string name="sync_patch_gap">%s senkronizasyonu duraklatıldı: sunucuda başka bir cihazdan gelen değişiklikler eksik. Tüm cihazlarınızdan gelen değişiklikler, eksikler gelene veya siz onları atlayana kadar duraklatılır; bu cihazdaki değişiklikleriniz yüklenmeye devam eder. Atlamak için senkronizasyon ayarlarını açın.</string>
+  <string name="sync_upload_refused_report">%s için yaptığınız değişiklikler art arda birkaç senkronizasyonda yüklenemedi: sunucu yeni dosyayı reddediyor. Diğer cihazlarınızdan gelen değişiklikler yine de ulaşıyor. Lütfen bu sorunu geliştiricilere bildirin.</string>
+  <string name="sync_join_waits">%s eşitlemesi bekliyor: buluttaki verileri eksik veya tamamlanmamış (başka bir cihaz verilerini hâlâ buluta kopyalıyor olabilir). Bu cihazda hiçbir şey değişmedi. Ne yapılacağına karar vermek için eşitleme ayarlarını açın.</string>
+  <string name="sync_merge_patch_gap">%s birleştirilemedi: sunucuda başka bir cihazdan gelen değişiklikler eksik. Bu cihazın verileri değişmedi ve senkronizasyonu kapalı. Eksik değişiklikler olmadan birleştirmek için senkronizasyonunu yeniden açın ya da bunun yerine bulut verilerini kopyalayın; bu, bu cihazın kendi verilerinin yerine geçer.</string>
+  <string name="sync_merge_skip_gap_lead">Eksik değişiklikler atlanıp %s birleştirilsin mi?</string>
+  <string name="sync_merge_skip_gap_detail">Sunucuda başka bir cihazdan gelen değişiklikler eksik. Atlanan değişiklikler bu cihaza hiç ulaşmaz ve bunlara bağlı sonraki değişiklikler atılabilir. İptal ederseniz bu cihazın verileri değişmeden kalır ve senkronizasyonu kapalı olur; yine de bunun yerine bulut verilerini kopyalayabilirsiniz, bu da bu cihazın kendi verilerinin yerine geçer.</string>
+  <string name="sync_merge_skip_gap">Atla ve birleştir</string>
+  <string name="sync_fetch_skip_gap_lead">%s içinde değişiklikler eksik. Atlansın mı?</string>
+  <string name="sync_fetch_skip_gap_detail">Bulut verileri kopyalandı, ancak sunucuda başka bir cihazdan gelen değişiklikler eksik; bu yüzden tüm cihazlarınızdaki daha yeni değişiklikler, eksikler gelene kadar duraklatıldı. Atlanan değişiklikler bu cihaza hiç ulaşmaz ve bunlara bağlı sonraki değişiklikler atılabilir. Ayrıca bekleyip bunları daha sonra senkronizasyon ayarlarından atlayabilirsiniz.</string>
+  <string name="sync_skip_gap_not_now">Şimdi değil</string>
+  <string name="sync_patch_gap_row_title">Eksik değişiklikler: %s</string>
+  <string name="sync_patch_gap_row_summary">Sunucuda başka bir cihazdan gelen değişiklikler eksik, bu yüzden tüm cihazlarınızdan gelen değişiklikler duraklatıldı. Bu cihazda eksik değişiklikleri atlamak için dokunun.</string>
+  <string name="sync_skip_gap_lead">“%s” içindeki eksik değişiklikler atlansın mı?</string>
+  <string name="sync_skip_gap_detail">O cihazdan gelen eksik değişiklikler bu cihaza hiç ulaşmaz ve bunlara bağlı sonraki değişiklikler atılabilir. Bu yalnızca bu cihazı etkiler: diğer cihazlarınızın her biri kendi kararını vermelidir.</string>
+  <string name="sync_skip_gap_confirm">Atla</string>
+  <string name="sync_skip_gap_changed">“%s” içinde hiçbir şey atlanmadı: eksik değişiklikler artık size gösterilenler değil ya da hepsi listelenemedi. Hâlâ eksik değişiklik varsa tekrar dokunun.</string>
+  <string name="sync_too_old_detail">Bulut verileri, bu uygulamanın desteklediğinden daha yeni bir sürüm kullanıyor. Bunun eşitlemesi şimdilik kapalı; yeniden açmak için uygulamayı güncelleyin.</string>
+  <string name="backup_replace_lead">%s verileriniz yedekle değiştirilsin mi?</string>
+  <string name="backup_replace_detail">Bu cihazdaki mevcut veriler üzerine yazılır ve kurtarılamaz.</string>
+  <string name="reset_database_lead">“%1$s” ilk durumuna sıfırlansın mı?</string>
+  <string name="reset_database_detail">İçindeki tüm veriler kalıcı olarak silinir. Bu işlem geri alınamaz.</string>
+  <string name="reset_database_button">Sıfırla</string>
+  <string name="restore_all_lead">Notlarınız, yer imleriniz, çalışma defterleriniz, okuma planlarınız ve çalışma alanlarınız değiştirilsin mi?</string>
+  <string name="restore_or_import_lead">%s geri yüklensin veya içe aktarılsın mı?</string>
+  <string name="restore_consequence">Bu cihazdaki verilerin yerine yedeği koyar.</string>
+  <string name="import_consequence">Yedekteki öğeleri bu cihazdaki verilere ekler.</string>
+  <string name="sync_start_syncing">Eşitlemeyi başlat</string>
+  <string name="sync_reset_lead">Oturum kapatılıp eşitleme sıfırlansın mı?</string>
+  <string name="sync_reset_detail">Eşitlemeyi yeniden kurmanız gerekecek.</string>
+  <string name="webdav_forget_certificate_lead">Güvenilen sunucu sertifikası unutulsun mu?</string>
+  <string name="webdav_forget_certificate_detail">Bir sonraki bağlantıda sertifikayı yeniden onaylamanız istenecek.</string>
+  <string name="webdav_forget_certificate_confirm">Unut</string>
+  <string name="cloud_doc_remove_all_lead">“%1$s” buluttan ve tüm cihazlarınızdan kaldırılsın mı?</string>
+  <string name="cloud_doc_remove_cloud_lead">“%1$s” buluttan kaldırılsın mı?</string>
+  <string name="cloud_doc_purge_lead">“%1$s” bulut geçmişinden kalıcı olarak kaldırılsın mı?</string>
+  <string name="cloud_doc_remove_all_detail">Bu, bu cihazdaki ve belge eşitlemesi açık olan diğer tüm cihazlardaki kopyaları da siler.</string>
+  <string name="cloud_doc_remove_cloud_detail">Bu cihazdaki kopyalar saklanır. Belge eşitlemesi açık olan cihazlar bunları kaldıracaktır.</string>
+  <string name="cloud_doc_purge_detail">Kopyası hâlâ olan bir cihaz, bir sonraki eşitlemesinde onu yeniden yükleyebilir.</string>
+  <string name="cloud_doc_block_confirm_button">Eşitleme</string>
+    <plurals name="cloud_doc_bulk_remove_all_lead">
+        <item quantity="one">%1$d belge buluttan ve tüm cihazlarınızdan kaldırılsın mı?</item>
+        <item quantity="other">%1$d belge buluttan ve tüm cihazlarınızdan kaldırılsın mı?</item>
+    </plurals>
+    <plurals name="cloud_doc_bulk_remove_cloud_lead">
+        <item quantity="one">%1$d belge buluttan kaldırılsın mı?</item>
+        <item quantity="other">%1$d belge buluttan kaldırılsın mı?</item>
+    </plurals>
+    <plurals name="cloud_doc_bulk_purge_lead">
+        <item quantity="one">%1$d belge bulut geçmişinden kalıcı olarak kaldırılsın mı?</item>
+        <item quantity="other">%1$d belge bulut geçmişinden kalıcı olarak kaldırılsın mı?</item>
+    </plurals>
+    <plurals name="cloud_doc_bulk_block_lead">
+        <item quantity="one">%1$d belgenin buluta eşitlenmesi durdurulsun mu?</item>
+        <item quantity="other">%1$d belgenin buluta eşitlenmesi durdurulsun mu?</item>
+    </plurals>
+  <string name="new_sync_targets_lead">Verilerinizin daha fazlası artık eşitlenebilir</string>
+  <string name="new_sync_targets_detail">Belgelerim, yapay zeka ayarları ve okuma ilerlemesi de eşitlenebilir. Bunları Cihaz eşitleme ayarlarından açın.</string>
+  <!--end dialog copy: B3b-->
+  <!--welcome screen and link errors-->
+  <string name="welcome_tab_easy">Kolay</string>
+  <string name="welcome_tab_advanced">Gelişmiş</string>
+  <string name="welcome_quick_start_title">Hızlı başlangıç</string>
+  <string name="welcome_quick_start_message">Başlamak için önerilen Kutsal Kitap çevirilerini, sözlükleri ve çapraz başvuruları indirin.</string>
+  <string name="welcome_quick_start_button">İndir ve başla</string>
+  <string name="welcome_redownload_hint">Önceki belgeler bulundu</string>
+  <string name="welcome_redownload_hint_action">Yeniden indir</string>
+  <string name="error_opening_link">Bağlantı açılamadı. Şunu işleyecek uygulama bulunamadı: %s</string>
 </resources>

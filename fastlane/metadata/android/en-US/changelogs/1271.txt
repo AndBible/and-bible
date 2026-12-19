@@ -1,0 +1,10 @@
+- Google Drive sync: new sign-in, also without Google Play services
+- E-ink: bold highlights in Monochrome; colour e-ink keeps highlight colours
+- Desktop: choose how often to check for updates, or snooze
+- MyBible deuterocanon fixes; translations updated
+
+AndBible 6.0 public beta! One app for Android, iPhone, iPad, Mac, Windows and Linux.
+
+Please report bugs via Menu → Feedback / bug report.
+
+More: https://andbible.org/2026/11/07/andbible-6-0-public-beta/

@@ -1,0 +1,14 @@
+AndBible 6.0: một ứng dụng học Kinh Thánh cho iPhone, iPad và Mac, nay có cả trên Windows và Linux.
+
+• Giao diện mới cho mọi nền tảng, với menu và hộp thoại rõ ràng hơn
+• Đồng bộ đánh dấu, ghi chú, nhãn, sổ tay nghiên cứu, không gian làm việc và kế hoạch đọc giữa các thiết bị qua iCloud Drive, Google Drive, Nextcloud hoặc WebDAV
+• Tiện ích Màn hình chính cho Speak, danh sách nghe và câu Kinh Thánh mỗi ngày, cùng tiện ích Màn hình khóa trên iPhone
+• Tìm kiếm ngay từ thanh tiêu đề; kết quả mở ngay trên văn bản nên bạn không mất vị trí đang đọc
+• Cài đặt có thể tìm kiếm, và danh sách hoạt động hiển thị đồng bộ, tải về và lập chỉ mục tìm kiếm
+• Video hướng dẫn mới và hướng dẫn sử dụng được viết lại, trong Trợ giúp & mẹo
+
+Trước khi cập nhật: đồng bộ iCloud nay dùng iCloud Drive thay cho CloudKit. Dữ liệu của bạn trên thiết bị này vẫn được giữ, nhưng dữ liệu lưu trong CloudKit sẽ không được chuyển sang. Sau khi cập nhật, hãy bật lại đồng bộ trong Cài đặt → Đồng bộ. Để an toàn, hãy để các thiết bị đồng bộ xong hoặc sao lưu trước, vì những thay đổi chưa đến các thiết bị khác của bạn sẽ không tự chuyển sang.
+
+Chưa có trong phiên bản này, so với ứng dụng trước: phím tắt Cmd, liên kết mở Kinh Thánh trong AndBible, nhiều cửa sổ trên iPad, và cài đặt đã xác minh cho các mô-đun MySword, MyBible và e-Sword. Chúng tôi dự định bổ sung trong các bản cập nhật sau.
+
+Lỗi hoặc ý tưởng: Menu → Phản hồi / báo cáo lỗi.

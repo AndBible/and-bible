@@ -1,5 +1,37 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <resources>
+  <string name="desktop_webview2_startup_error">AndBible kunde inte starta WebView2, som krävs för att visa bibeltext. Installera eller reparera Microsoft Edge WebView2 Evergreen Runtime från:\n%1$s\n\nDetaljer finns i loggfilen:\n%2$s</string>
+  <string name="desktop_webview2_graphics_error">AndBible kräver Direct3D-grafik för att visa bibeltext med WebView2. Den nuvarande grafikrenderaren är %1$s. Kontrollera din grafikdrivrutin och ditt Direct3D-stöd.\n\nDetaljer finns i loggfilen:\n%2$s</string>
+  <string name="desktop_webview2_no_direct3d_adapter">AndBible kräver Direct3D 12-grafik för att visa bibeltext med WebView2, men ingen av den här datorns grafikadaptrar kan användas till det: %1$s. En nyare grafikdrivrutin kan hjälpa.\n\nDetaljer finns i loggfilen:\n%2$s</string>
+  <string name="desktop_ui_scale_title">Gränssnittsskala</string>
+  <string name="desktop_ui_scale_percent">%d%%</string>
+  <string name="desktop_ui_scale_current_value">Nuvarande värde: %s</string>
+  <string name="desktop_ui_scale_effective">%1$d%% (den här sessionen: %2$d%%)</string>
+  <string name="desktop_ui_scale_overridden">%d%% (åsidosatt för den här sessionen)</string>
+  <string name="desktop_ui_scale_overridden_effective">%1$d%% (åsidosatt för den här sessionen: %2$d%%)</string>
+  <string name="desktop_ui_scale_summary">Justera den automatiska gränssnittsskalan. Kräver omstart. Bibeltextens storlek ställs in separat.</string>
+  <string name="desktop_update_setting_title">Sök efter uppdateringar</string>
+  <string name="desktop_update_interval_daily">Dagligen</string>
+  <string name="desktop_update_interval_weekly">Varje vecka</string>
+  <string name="desktop_update_interval_monthly">Varje månad</string>
+  <string name="desktop_update_interval_never">Aldrig</string>
+  <string name="desktop_update_setting_summary">Från github.com</string>
+  <string name="desktop_beta_update_setting_title">Erbjud offentliga betauppdateringar</string>
+  <string name="desktop_beta_update_setting_summary">Erbjud även offentliga betaversioner. När det är av får en betainstallation bara skarpa utgåvor.</string>
+  <string name="desktop_update_consent_title">Söka efter uppdateringar?</string>
+  <string name="desktop_update_consent_message">AndBible kan kontrollera github.com en gång i veckan efter en nyare version. GitHub ser din IP-adress; inget annat skickas. Du kan ändra detta senare i Inställningar.</string>
+  <string name="desktop_update_consent_yes">Sök efter uppdateringar</string>
+  <string name="desktop_update_consent_no">Sök inte</string>
+  <string name="desktop_update_available_title">Ny version tillgänglig</string>
+  <string name="desktop_update_available_message">AndBible %1$s är tillgänglig. Du har %2$s.</string>
+  <string name="desktop_update_download">Ladda ner</string>
+  <string name="desktop_update_whats_new">Nyheter</string>
+  <string name="desktop_update_snooze_day">Påminn mig i morgon</string>
+  <string name="desktop_update_snooze_week">Påminn mig om en vecka</string>
+  <string name="desktop_update_snooze_month">Påminn mig om en månad</string>
+  <string name="desktop_update_skip">Hoppa över den här versionen</string>
+  <string name="desktop_update_dont_notify">Meddela mig inte om uppdateringar</string>
+  <string name="desktop_update_reenable">Du kan slå på uppdateringskontrollerna igen under Inställningar → Sök efter uppdateringar.</string>
   <string name="app_name_andbible">AndBible</string>
   <string name="app_name_short">Studera Bibeln</string>
   <string name="app_name_medium">Studera Bibeln (AndBible)</string>
@@ -32,6 +64,17 @@
   <string name="other">Annat</string>
   <string name="contact">Kontakt</string>
   <string name="help_and_tips">Hjälp &amp; tips</string>
+  <string name="help_tab_tips">Tips</string>
+  <string name="help_tab_user_guide">Användarguide</string>
+  <string name="help_user_guide_intro">Den fullständiga användarguiden finns på andbible.org. Sidorna öppnas i webbläsaren.</string>
+  <string name="help_user_guide_home">Användarguidens startsida</string>
+  <string name="help_read_in_user_guide">Läs i användarhandboken</string>
+  <string name="help_in_user_guide">Hjälp i användarguiden</string>
+  <string name="help_matching_section">Matchande avsnitt</string>
+  <string name="help_read_page">Läs i användarhandboken: %1$s</string>
+  <string name="help_tutorial_videos">Instruktionsvideor</string>
+  <string name="help_watch_in_order">Titta på instruktionsvideorna i ordning</string>
+  <string name="help_play_video">Spela upp video: %1$s</string>
   <string name="administration">Administration</string>
   <string name="rate_application">Betygsätt &amp; recensera</string>
   <string name="chooce_document">Välj Dokument</string>
@@ -49,15 +92,20 @@
   <string name="indexing_wait_msg">När indexeringen är färdig kommer du att tas till sökskärmen.</string>
   <string name="index_create">Skapa</string>
   <string name="rebuild_index">Återuppbygg register</string>
-  <string name="search_in">Hitta i %s</string>
   <string name="do_in_background">Fortsätt i bakgrunden</string>
   <string name="rebuild_index_button">Återuppbygg</string>
   <string name="creating_index_for">Skapar register för%s...</string>
+  <!--Progress texts of JSword jobs (installing and downloading documents)-->
+  <string name="installing_book">Installerar bok: %s</string>
+  <string name="downloading_job">Laddar ner: %s</string>
+  <string name="downloading_files">Laddar ner filer</string>
+  <string name="install_initializing">Initierar</string>
+  <string name="install_copying_config">Kopierar konfigurationsfil</string>
+  <string name="progress_done">Klart</string>
   <!--X results in module Y-->
   <string name="search_with_results2">%1$s resultat i %2$s</string>
   <!--Tasks-->
   <string name="progress_status">Framsteg</string>
-  <string name="task_kill_warning">Dessa aktiviteter kan avbrytas om du växlar till en annan app innan de är klara.</string>
   <string name="no_tasks_running">Det finns för närvarande inga körande aktiviteter.</string>
   <!--Search-->
   <string name="search_words_group_prompt">Hitta verser</string>
@@ -68,6 +116,8 @@
   <string name="search_result_count">%d matchningar funna</string>
   <string name="search_showing_first">För många matchningar. Visar de %d första </string>
   <string name="search_bible_section_group_prompt">Sök här</string>
+  <string name="search_type_prompt">Söktyp</string>
+  <string name="search_show_results">Visa sökresultat</string>
   <string name="search_all_bible">Hela Bibeln</string>
   <string name="search_new_testament">Nya Testamentet</string>
   <string name="search_old_testament">Gamla Testamentet</string>
@@ -80,8 +130,45 @@
   <string name="search_what">Hitta \"%s\"</string>
   <!--Multi-translation search-->
   <string name="search_translations">Översättningar</string>
+  <string name="recent_searches">Senaste sökningar</string>
+  <!--F6: the reading toolbar's search mode. NB search_options, not search_settings: the latter
+         already exists (line ~819) as the Settings screen's "search within settings" hint, a
+         different meaning that happens to share the English wording.-->
+  <string name="search_close">Stäng sökning</string>
+  <string name="search_options">Sökinställningar</string>
+  <string name="search_submit">Sök</string>
+  <string name="search_clear">Rensa söktext</string>
+  <string name="search_engine_changed_reindex">Sökmotorn har uppdaterats. Sökindexet måste skapas på nytt; detta kan ta en stund.</string>
+  <string name="search_unsupported_syntax">Sökningen använder syntax som inte stöds: %s</string>
+  <string name="search_regex">Reguljärt uttryck (experimentellt)</string>
+  <string name="search_regex_summary">Regex</string>
+  <string name="search_results_truncated">Sökningen tog för lång tid och avbröts. Resultaten är ofullständiga; försök med ett enklare uttryck.</string>
+  <string name="search_invalid_regex">Ogiltigt reguljärt uttryck: %1$s</string>
+  <string name="search_regex_too_many_wildcards">Det här reguljära uttrycket har för många öppna jokertecken (som .* eller \\w+). Använd färre av dem, eller begränsa dem, till exempel .{0,40}.</string>
+  <string name="search_regex_nested_repetition">Det här reguljära uttrycket upprepar en grupp som själv innehåller en upprepning, som (a+)+. Det kan ta praktiskt taget evigheter att matcha. Skriv om det utan nästlade upprepningar.</string>
+  <string name="search_regex_busy">En tidigare sökning med reguljärt uttryck körs fortfarande i bakgrunden. Försök igen om en stund; om den inte blir klar, starta om appen.</string>
+  <!--F6: shown while indexing runs inside the reading view's search sheet. Distinct from
+         indexing_wait_msg, which says the user will be taken to the search screen — true of the
+         classic Activity chain, false here, where the search runs in place.-->
+  <string name="search_indexing_then_search">När indexeringen är klar körs sökningen automatiskt.</string>
+  <!--F6 Task 10: shown as a snackbar when the reading view's search finds the active document
+         unsearchable at all — a dictionary or SWORD general book. Replaces two prior silent
+         no-ops (a zero-result search, and an unindexed EPUB that did nothing).-->
+  <string name="search_not_available_for_document">%1$s kan inte genomsökas</string>
+  <!--Same message when the document has no name to show — reachable when the reading view has no
+         current document at all (e.g. an error page), which is itself one of the unsearchable cases.-->
+  <string name="search_not_available">Det här dokumentet kan inte genomsökas</string>
+  <string name="search_indexing_notification_title">Skapar sökindex</string>
   <string name="choose_translations">Välj översättningar…</string>
-  <string name="multi_search_results">%1$d verser i %2$d översättningar</string>
+  <string name="multi_search_count_summary">%1$s i %2$s</string>
+  <plurals name="multi_search_verse_count">
+    <item quantity="one">%1$d vers</item>
+    <item quantity="other">%1$d verser</item>
+  </plurals>
+  <plurals name="multi_search_translation_count">
+    <item quantity="one">%1$d översättning</item>
+    <item quantity="other">%1$d översättningar</item>
+  </plurals>
   <string name="search_index_not_created">inget index</string>
   <!--Preferences-->
   <string name="prefs_show_verseno_title">Kapitel- &amp; versnummer</string>
@@ -89,15 +176,25 @@
   <string name="prefs_e_ink_mode_title">Svartvitt läge</string>
   <string name="prefs_eink_mode_summary">Använd appen i monokromt läge (inga färger) för att göra den mer lämpad för E-Ink-enheter.</string>
   <string name="prefs_display_color_mode_title">Färgläge</string>
-  <string name="prefs_display_color_mode_summary">Välj hur färger visas. Färg-e-ink behåller en svartvit grund men visar bokmärkesfärger, indikatorn för det aktiva fönstret och hjälplinjer i färg – för e-inkskärmar med färg.</string>
+  <string name="prefs_display_color_mode_summary">Välj hur färger visas. Monokrom använder bara svart och vitt, för e-ink-skärmar; markerade bokmärken visas i fetstil. Färg-e-ink ser ut som Monokrom men behåller färgerna för bokmärkesmarkering och understrykning — för färgade e-ink-skärmar.</string>
+  <string name="prefs_use_system_colors_title">Använd systemfärger (Material You)</string>
+  <string name="prefs_use_system_colors_summary">Följ färgerna i din bakgrundsbild. En arbetsytefärg och e-ink-färglägena har fortfarande företräde.</string>
+  <string name="prefs_exact_workspace_color_title">Använd arbetsytans exakta färg</string>
+  <string name="prefs_exact_workspace_color_summary">Läsverktygsfältet och det aktiva fönstrets knappar visar arbetsytans färg exakt som du valt den, i stället för en mjukare ton som härletts från den.</string>
   <string name="prefs_display_color_mode_normal">Normalt</string>
   <string name="prefs_display_color_mode_bw">Svartvitt</string>
+  <string name="prefs_display_color_mode_monochrome">Monokrom</string>
   <string name="prefs_display_color_mode_color_eink">Färg-e-ink</string>
   <string name="prefs_eink_settings_cat">E-ink-inställningar</string>
   <string name="prefs_eink_display_title">E-ink-funktioner</string>
   <string name="prefs_eink_display_summary">Aktivera e-ink-specifika funktioner (skrollningsknappar, skrollningshjälplinjer)</string>
   <string name="prefs_disable_animations_title">Inaktivera animationer</string>
   <string name="prefs_disable_animations_summary">Inaktivera olika animationer såsom mjuk skrollning.</string>
+  <string name="prefs_show_activity_in_menu_title">Visa bakgrundsaktivitet i menyn</string>
+  <string name="prefs_show_activity_in_menu_summary">Nedladdningar, synkronisering och indexeringsförlopp samt fel, i ⋮-menyn</string>
+  <string name="prefs_system_notifications_title">Systemaviseringar</string>
+  <string name="prefs_system_notifications_denied">Avstängt i iOS-inställningarna</string>
+  <string name="prefs_system_notifications_summary">Avisera om misslyckat bakgrundsarbete, långa nedladdningar som slutförs medan AndBible är i bakgrunden, samt deras förlopp</string>
   <string name="prefs_disable_click_to_edit_title">Inaktivera klicka-för-att-redigera i studieblock</string>
   <string name="prefs_disable_click_to_edit_summary">Kräver att redigeringsknappen används för att redigera anteckningar i studieblocket.</string>
   <string name="prefs_notes_content_type_title">Format för nya bokmärkesanteckningar</string>
@@ -138,6 +235,13 @@
   <string name="prefs_auto_track_reading_summary">Markera automatiskt kapitel som lästa när du skrollar igenom dem</string>
   <string name="reading_progress_read_count_scale">Antal\nlästa</string>
   <string name="reading_progress_percent_read_scale">Procent\nläst</string>
+  <string name="monochrome_activity_count">Antal aktiviteter: %d</string>
+  <string name="monochrome_cell_count">%d x</string>
+  <string name="monochrome_cell_level">%d/4</string>
+  <string name="monochrome_percent">%s%%</string>
+  <string name="monochrome_count">Antal: %d</string>
+  <string name="monochrome_level">Nivå: %d/4</string>
+  <string name="monochrome_buckets">Grått: ingen; kontur: delvis; fylld: full eller högsta nivå. Välj ett objekt för exakta värden.</string>
   <string name="reading_progress_percent_label">%d%%</string>
   <string name="reading_progress_history_title">Läshistorik</string>
   <string name="reading_progress_history_for">Läsningsframsteg för %1$s</string>
@@ -155,10 +259,19 @@
   <string name="prefs_night_mode_automatic">Automatiskt</string>
   <string name="prefs_night_mode_system">System</string>
   <string name="options_menu_night_mode">Nattläge</string>
+  <string name="options_menu_sync_now">Synkronisera nu</string>
+  <string name="exit_sync_title">Synkroniserar ändringar…</string>
+  <string name="exit_sync_body">Dina ändringar skickas till dina andra enheter. Det kan ta några sekunder.</string>
+  <string name="exit_sync_quit_now">Avsluta nu</string>
+  <string name="exit_sync_closing">Stänger…</string>
+  <string name="sync_now_no_network">Ingen nätverksanslutning</string>
   <string name="prefs_navigate_to_verse_title">Navigera till vers</string>
   <string name="prefs_navigate_to_verse_summary">Välj både kapitel och vers vid val av stycke</string>
   <string name="prefs_open_links_in_special_window_title">Länkfönster</string>
   <string name="prefs_open_links_in_special_window_summary">Öppna länkar i specialfönster för snabbare visning av parallellhänvisningar och Strongs</string>
+  <string name="prefs_trusted_link_domains_title">Betrodda länkdomäner</string>
+  <string name="prefs_trusted_link_domains_summary">Länkar till dessa domäner öppnas utan att fråga. Avmarkera en domän för att bli tillfrågad igen.</string>
+  <string name="prefs_trusted_link_domains_empty">Inga ännu. Markera \"Fråga inte igen\" när du öppnar en länk för att lägga till dess domän.</string>
   <string name="prefs_text_size_sample_text">Exempeltext</string>
   <string name="prefs_screen_keep_on_title">Håll skärmen igång</string>
   <string name="prefs_screen_keep_on_summary">Förhindra att skärmen släcks medan appen används</string>
@@ -198,6 +311,16 @@
   <string name="workspace_text_options_link_summary">Redigera textvisningsinställningar för den här arbetsytan</string>
   <string name="global_text_options_link">Globala textalternativ</string>
   <string name="global_text_options_link_summary">Redigera standardinställningar för textvisning för alla arbetsytor</string>
+  <string name="text_options_inherited_workspace">Arbetsyta</string>
+  <!--Text options of a workspace: the current window keeps its own value of this setting, so a change here does not show in it-->
+  <string name="text_options_window_override_chip">Eget värde i det här fönstret</string>
+  <!--Confirm dialog lead (opened by tapping the "own value in this window" chip); %s is the setting's name-->
+  <string name="text_options_window_override_confirm">Använda arbetsytans ”%s” i det här fönstret?</string>
+  <string name="text_options_window_override_confirm_detail">Fönstrets eget värde tas bort.</string>
+  <string name="text_options_window_override_note">Det aktuella fönstret har en egen inställning för detta, så ändringar som görs här syns inte i det.</string>
+  <!--Button: drop the current window's own value so it follows the workspace setting-->
+  <string name="text_options_use_in_window">Använd även i det här fönstret</string>
+  <string name="text_options_inherited_global">Globalt</string>
   <string name="prefs_font_and_colors_title">Teckensnitt &amp; Färger</string>
   <string name="prefs_text_layout_title">Textlayout</string>
   <string name="prefs_strongs_and_morphology_title">Strongs &amp; Morfologi</string>
@@ -219,12 +342,13 @@
   <string name="line_spacing_title">Radavstånd</string>
   <string name="line_spacing_summary">Ställ in avståndet mellan raderna</string>
   <string name="select_none">Markera ingen</string>
-  <string name="reset_are_you_sure">Är du säker på att du vill återställa alla dessa värden?</string>
   <string name="window_pinning_menutitle">Nåla fast fönster</string>
   <string name="hide_window_buttons_title">Dölj fönsterknappar</string>
   <string name="hide_window_buttons_summary">Fönsterknappar som visas på höger sida av bibelvyerna döljs. Navigeringsfältet för fönster visas fortfarande nere på skärmen och man kan öppna fönstermenyn genom att långtrycka där.</string>
   <string name="hide_bible_reference_overlay_title">Dölj meddelanderuta om bibelställe</string>
   <string name="hide_bible_reference_overlay_summary">Visa inte meddelanderuta om nuvarande bibelställe när appen är i helskärmsläge</string>
+  <string name="text_under_window_buttons_title">Visa text under fönsterknapparna</string>
+  <string name="text_under_window_buttons_summary">Bibeltexten sträcker sig till skärmens nederkant, under fönsterknappsfältet. När det är avstängt hålls en remsa fri under fältet i de nedre fönster som det spänner över.</string>
   <string name="full_screen_hide_buttons_pref_title">Dölj fönsterknappar i fullskärm</string>
   <string name="full_screen_hide_buttons_pref_summary">Vid byte till fullskärmsläge, dölj automatiskt fönsterknapplistan som är i botten av skärmen</string>
   <string name="prefs_hide_status_bar_title">Dölj statusfältet</string>
@@ -242,6 +366,8 @@
   <string name="word_not_found_in_dictionaries">Ordet hittades inte i någon ordlista</string>
   <string name="prefs_top_margin_title_mm">Övre marginal (%d mm)</string>
   <string name="font_size_title">Textstorlek</string>
+  <string name="font_preview_verse_number">16</string>
+  <string name="font_preview_verse">Alltså älskade Gud världen, att han utgav sin enfödde Son, för att var och en som tror på honom icke skall förgås, utan hava evigt liv.</string>
   <string name="font_size_title_pt">Textstorlek (%d pt)</string>
   <string name="prefs_font_text_size_summary">Ändra storleken på typsnittet</string>
   <string name="pref_font_family_label_name">Typsnittfamilj (%s)</string>
@@ -254,9 +380,12 @@
   <string name="create_bookmark_with_a_note">Skapa nytt bokmärke med anteckning</string>
   <!--Colors preferences-->
   <string name="prefs_text_colors_menutitle">Färginställningar</string>
-  <string name="window_color_settings_title">Fönsterfärg inställningar</string>
-  <string name="workspace_color_settings_title">Standardfärginställningar för arbetsyta</string>
+  <string name="global_color_settings_title">Färginställningar (globalt)</string>
+  <string name="window_color_settings_title">Färginställningar (fönster)</string>
+  <string name="workspace_color_settings_title">Färginställningar (arbetsyta)</string>
   <string name="color_workspace">Färg på arbetsyta</string>
+  <!--Screen-reader state of the workspace colour swatch when the workspace has no colour of its own and follows the theme-->
+  <string name="color_workspace_default">Standard</string>
   <string name="color_text">Textfärg</string>
   <string name="color_background">Bakgrundsfärg</string>
   <string name="colors_day_mode_title">Dagsläge</string>
@@ -274,6 +403,9 @@
   <string name="copy_settings_to_workspace">Arbetsyta</string>
   <string name="copy_settings_to_window">Fönster %1$d (%2$s: %3$s)</string>
   <string name="copy_settings_to_global">Globala standardvärden</string>
+  <string name="copy_settings_to_workspaces">Till andra arbetsytor…</string>
+  <string name="copy_settings_to_global_defaults">Till globala standardvärden…</string>
+  <string name="menu_back">Tillbaka</string>
   <string name="change_to_normal">Ändra till normalt fönster</string>
   <string name="window_pin_mode">Nåla fast</string>
   <!--Notes screen-->
@@ -287,7 +419,6 @@
   <string name="download_source_last_updated">Dokumentet uppdaterades senast: %s.</string>
   <string name="download_refreshing_book_list">Uppdaterar listan över tillgängliga dokument från dokumentservrarna...</string>
   <string name="download_source_message1">Dokumenten är nerladdade från följande källor:</string>
-  <string name="download_document_confirm_prefix">Ladda ner</string>
   <string name="error_downloading">Ett fel uppstod vid nerladdningen. Vänligen kontrollera internetuppkopplingen.</string>
   <string name="error_downloading_status">Servern på vilken %1$s ligger returnerade ett fel på grund av %2$s (%3$d).</string>
   <string name="storage_space_warning">Minnet på enheten är för litet.</string>
@@ -297,19 +428,25 @@
   <string name="chooce_language_hint">Språk</string>
   <string name="one_more_back_press">Tryck bak igen för att stänga appen</string>
   <string name="document_filter_results">%d dokument</string>
-  <string name="download_question_title">Vill du fortsätta med nedladdningen av dokument?</string>
-  <string name="download_question_message">Om du bor i ett förföljt land
-kan du behöva vara försiktig med att ladda ner kristet material via internet.
-Istället vill du kanske få tag i modulens zip-filer på ett säkrare sätt och installera dem
-via \"Läs in dokument från filer\". Är du säker på att du vill fortsätta med nedladdningen?
-Alla nedladdningar från modulservrarna är krypterade (HTTPS).</string>
-  <string name="do_not_ask_again">Ja, fråga inte mer</string>
+  <string name="document_not_in_any_repository">%1$s finns inte i något arkiv. Det kan behöva installeras manuellt, eller prova dokumentsynkronisering.</string>
+  <string name="activity_show_all">Visa alla (%1$d)</string>
+  <string name="activity_failed_badge">%1$d misslyckades</string>
+  <string name="activity_attention_badge">%1$d kräver uppmärksamhet</string>
+  <string name="activity_combined_badge">%1$d misslyckades, %2$d kräver uppmärksamhet</string>
+  <string name="activity_running_description">Bakgrundsarbete pågår</string>
+  <string name="activity_running">Pågår</string>
+  <string name="activity_recent">Senaste</string>
+  <string name="activity_clear_finished">Rensa slutförda</string>
+  <string name="activity_title">Bakgrundsaktivitet</string>
+  <string name="activity_empty">Inget pågår</string>
+  <string name="activity_failed_toast">%1$s — se menyn</string>
   <string name="recommended_document">Rekommenderat!</string>
   <string name="about_version_history">Versionshistorik: %s</string>
   <string name="download_errors">Nerladdningsfel</string>
   <string name="failed_repositories_message">Kunde inte ansluta till följande dokumentserver: \n\n%s\n\n</string>
   <string name="failed_downloads_message">Följande filer kunde inte laddas ner:\n\n%s\n\n</string>
   <string name="cant_delete_document">Detta dokument kan inte raderas.</string>
+  <string name="bad_document_warning">Det här dokumentet har kända problem.</string>
   <!--Install zip file-->
   <string name="install_zip">Läs in dokument från filer</string>
   <string name="install_zip_module">Installera Bibelmodul</string>
@@ -319,10 +456,9 @@ Alla nedladdningar från modulservrarna är krypterade (HTTPS).</string>
   <string name="checking_zip_file">Kontrollerar angiven fil...</string>
   <string name="invalid_module">Filen innehåller inte en giltig SWORD-modul</string>
   <string name="install_zip_title">Vänta medan moduler läses in från en fil.</string>
-  <string name="overwrite_files">Följande filer finns redan: %s, Vill du skriva över?  </string>
   <string name="overwrite_files_title">Skriva över filer?</string>
   <string name="could_not_overwrite_files">Kunde inte skriva över filer: %s. Bortsett från det lyckades installationen.</string>
-  <string name="install_do_you_want">Vill du installera modulen (%s)?</string>
+  <string name="module_backup_restore">Den här filen är en säkerhetskopia av AndBible-dokument. Vill du återställa dess dokument?</string>
   <!--Daily Reading Plan-->
   <string name="rdg_plan_title">Läsningsplan</string>
   <string name="reading_plans_plural">Läsningsplaner</string>
@@ -330,15 +466,8 @@ Alla nedladdningar från modulservrarna är krypterade (HTTPS).</string>
   <string name="rdg_plan_day">Dag %s</string>
   <string name="rdg_plan_set_start_date">Välj startdatum...</string>
   <string name="set_current_day">Välj dagens datum...</string>
-  <string name="msg_set_current_day_reading_plan">Idag kommer att ställas in som nuvarande dag i planen och alla tidigare dagar kommer att markeras som lästa. Vill du fortsätta?</string>
   <string name="done">Färdig</string>
-  <string name="reset_plan_question">Är du säker på att du vill återställa denna plan?</string>
   <string name="import_reading_plan">Importera läsningsplan...</string>
-  <string name="plan_duplicate_user_plan">
-Det finns en användarplanering i SD-kortet
-jsword/readningplan med samma namn som en som finns internt. Den kan inte listas här.
-Var god byt namn på filen och lämna filtypen som .properties
-</string>
   <string name="plan_name_y1ntpspr">NT, Psaltaren &amp; Ordspråksboken på ett år</string>
   <string name="plan_description_y1ntpspr">
         Med tillåtelse av HEARTLIGHT Internet Magazine,
@@ -378,7 +507,8 @@ i GT och NT varje dag.
   <string name="delete_index">Radera sökindex</string>
   <string name="about">Om</string>
   <string name="delete_doc">Radera %s?</string>
-  <string name="delete_search_index_doc">Radera indexet för %s?</string>
+  <string name="download_again">Ladda ner igen</string>
+  <string name="delete_docs_confirm">Radera dessa dokument?</string>
   <!--Verse context menu-->
   <string name="notes">Fotnoter och hänvisningar</string>
   <string name="share_verse">Dela...</string>
@@ -398,6 +528,7 @@ i GT och NT varje dag.
   <string name="assign_labels">Tilldela etiketter</string>
   <string name="new_item">Ny</string>
   <string name="label_name_prompt">Namn</string>
+  <string name="new_label_default_name">Etikett %d</string>
   <string name="label_unlabelled">Ingen etikett</string>
   <string name="add_bookmark1">Bokmärke</string>
   <string name="add_bookmark3">Markering</string>
@@ -411,18 +542,13 @@ i GT och NT varje dag.
   <string name="auto_assign_labels_title">Etikettinställningar</string>
   <string name="auto_assign_labels">Tilldela automatiskt &amp; Markera etiketter som favoriter</string>
   <string name="auto_assign_labels1">Tilldela etikett automatiskt till nya bokmärken</string>
-  <string name="auto_assign_labels_primary">Tilldela automatiskt som primär</string>
+  <string name="auto_assign_labels_primary">Tilldela automatiskt som primär etikett</string>
   <!--can be removed-->
-  <string name="marker_style">Visa endast ikon vid markeringsbokmärken</string>
-  <string name="marker_style_whole_verse">Visa endast ikon vid versbokmärken</string>
-  <string name="hide_style">Dölj för markeringsbokmärken</string>
-  <string name="hide_style_whole_verse">Dölj för versbokmärken</string>
   <string name="bookmark_warning">Det finns bokmärken och/eller anteckningar till detta dokument</string>
   <string name="bookmark_warning2">
         Om dokumentets struktur har ändrat kan uppdatering av dokumentet göra att
         bokmärkena/anteckningarna flyttas inom dokumentet eller försvinner helt.
     </string>
-  <string name="bookmark_warning3">Vill du ändå uppdatera modulen?</string>
   <string name="bookmark_warning4">Det rekommenderas att du säkerhetskopierar modulen innan du uppdaterar.</string>
   <!--Sort orders used for Bookmarks and MyNotes-->
   <string name="sort_by_date">Datumordning</string>
@@ -452,6 +578,8 @@ i GT och NT varje dag.
   <string name="rewind">Tillbaka</string>
   <string name="forward">Framåt</string>
   <string name="tts_lang_not_available">Språket är inte tillgängligt.</string>
+  <string name="tts_engine_not_available">Text till tal fungerar inte på den här enheten. Kontrollera att en talmotor är installerad och aktiverad i systemets inställningar för text till tal.</string>
+  <string name="tts_audio_focus_denied">Uppläsningen kunde inte starta eftersom en annan app använder ljudet.</string>
   <!--Speak - Bible-->
   <string name="speak_speed_title">Talhastighet</string>
   <string name="speak_and_play_earcons_title">Läs upp och spela ljudsignaler för</string>
@@ -461,6 +589,10 @@ i GT och NT varje dag.
   <string name="speak_bookmarks_menu_title">Tal från bokmärke</string>
   <string name="speak_advanced_settings">Avancerade inställningar</string>
   <string name="speak_sleep_timer_title">Sovtimer</string>
+  <string name="speak_sleep_timer_minutes">%d min</string>
+  <string name="speak_sleep_timer_custom">Anpassad…</string>
+  <string name="speak_sleep_timer_off">Av</string>
+  <string name="speak_other_settings">Övrigt</string>
   <string name="speak_no_books_available">Ingen bok tillgänglig för uppläsning</string>
   <string name="speak_general_error">Uppläsning kunde inte startas för denna bok</string>
   <string name="repeat_passage">Upprepa avsnitt</string>
@@ -476,19 +608,68 @@ i GT och NT varje dag.
   <string name="conf_change_chapter">Kapitelbyten</string>
   <string name="conf_change_title">Titel</string>
   <string name="conf_speak_footnotes">Fotnoter</string>
+  <string name="speak_links">Läs upp länkar och bibelreferenser</string>
   <string name="conf_speak_sleep_timer">Ställ in sovtimer</string>
   <string name="sleep_timer_title">Sovtimer i minuter</string>
   <string name="sleep_timer_set">Ställ in sovtimer. Inställd på %d minuter</string>
   <string name="sleep_timer_started">Sovtimer startad, %d minuter</string>
   <string name="sleep_timer_active_at">Sovtimer: %s minuter kvar.</string>
   <string name="speak_next">Nästa</string>
+  <string name="speak_close_bar">Stäng uppläsningsfältet</string>
   <string name="speak_previous">Föregående</string>
+  <string name="widget_play">Spela upp</string>
   <string name="widget_toggle_sleep_timer">Slå på/av sovtimer</string>
-  <string name="widget_bookmark_helptext">Genvägsknappar till uppläsningsbokmärken kommer att visas här.</string>
+  <!--Home-screen widgets (#184)-->
+  <string name="widget_speak_name">Läs upp</string>
+  <string name="widget_speak_text_name">Läs upp med text</string>
+  <string name="widget_listening_list_name">Lyssningslista</string>
+  <string name="widget_verse_name">Vers</string>
+  <string name="widget_continue_from">Fortsätt från %1$s · %2$s</string>
+  <string name="widget_continue_listening">Fortsätt lyssna</string>
+  <string name="widget_paused">Pausad</string>
+  <string name="widget_percent">%d %%</string>
+  <string name="widget_status_line">%1$s · %2$d %% · %3$s</string>
+  <string name="widget_listening_list_empty_title">Inga bokmärken för uppläsning ännu</string>
+  <string name="widget_listening_list_empty_text">Bokmärken med etiketten Läs upp visas här. Aktivera automatiska bokmärken i uppläsningsinställningarna, eller lägg till etiketten på valfritt bokmärke.</string>
+  <string name="widget_open_app">Öppna AndBible</string>
+  <string name="widget_open_app_to_load">Öppna AndBible för att läsa in verser</string>
+  <string name="widget_verse_unavailable_no_bible">Installera en bibel för att se verser här</string>
+  <string name="widget_verse_unavailable_label_missing">Den här widgetens etikett finns inte längre. Tryck för att välja verser.</string>
+  <string name="widget_verse_unavailable_label_empty">Den här etiketten har inga bibelbokmärken ännu. Tryck för att välja andra verser.</string>
+  <string name="widget_verse_unavailable_no_reading_plan">Ingen läsplan är aktiv. Tryck för att välja andra verser.</string>
+  <string name="widget_verse_source_random_whole_bible">Slumpmässig vers</string>
+  <string name="widget_verse_source_random_new_testament">Slumpmässig vers · Nya testamentet</string>
+  <string name="widget_verse_source_random_psalms_proverbs">Slumpmässig vers · Psaltaren &amp; Ordspråksboken</string>
+  <string name="widget_shuffle">Blanda vers</string>
+  <string name="widget_speak_verse">Läs upp vers</string>
+  <string name="widget_verse_config_title">Versvidget</string>
+  <string name="widget_verse_config_source_label">Verser från</string>
+  <string name="widget_verse_config_source_label_option">En etikett</string>
+  <string name="widget_verse_config_source_random">Slumpmässig vers</string>
+  <string name="widget_verse_config_random_whole">Hela bibeln</string>
+  <string name="widget_verse_config_random_nt">Nya testamentet</string>
+  <string name="widget_verse_config_random_psalms_proverbs">Psaltaren &amp; Ordspråksboken</string>
+  <string name="widget_verse_config_source_plan">Dagens läsplan</string>
+  <string name="widget_verse_config_changes">Byts</string>
+  <string name="widget_verse_config_daily">Dagligen</string>
+  <string name="widget_verse_config_every_few_hours">Med några timmars mellanrum</string>
+  <string name="widget_verse_config_on_shuffle">Bara när jag trycker på blanda</string>
+  <string name="widget_verse_config_bible">Bibel</string>
+  <string name="widget_verse_config_bible_default">Standard (%s)</string>
+  <string name="widget_verse_config_show_buttons">Visa knapparna för blanda och läs upp</string>
+  <string name="widget_verse_config_show_source">Visa källa och datum</string>
+  <string name="widget_verse_config_add">Lägg till widget</string>
+  <string name="widget_verse_config_save">Spara</string>
+  <string name="widget_verse_source_reading_plan">Dagens läsning</string>
   <string name="speak_status_stopped">Stannad</string>
   <string name="speak_autobookmarking_disabled">Automatisk bokmärkning inaktiverad!</string>
   <string name="system_speak_settings">Öppna systemets text-till-tal-inställningar</string>
   <string name="auto_assing_labels_help1">Här kan du ändra vilka etiketter som tilldelas automatiskt till bokmärken som du skapar.</string>
+  <!--Round 17b: WORKSPACE-only help intro, replacing the stale values-en/strings.xml copy of
+         auto_assing_labels_help1 that still described the "Selected labels" section this round
+         removed from WORKSPACE. New English string rather than editing the old one, so the ~54
+         existing translations of auto_assing_labels_help1 (still used by ASSIGN) stay intact.-->
+  <string name="auto_assign_labels_help_intro_workspace">Här kan du lägga till, redigera och ta bort etiketter, och justera vilka som tilldelas automatiskt till bokmärken du skapar.\n\nSenaste etiketter: nyligen använda etiketter.\nÖvriga etiketter: alla andra etiketter.\n\nAnvänd sökfältets filteralternativ för att bara se automatiskt tilldelade etiketter eller favoritetiketter.</string>
   <!--parameter is ether setting_scope_window or setting_scope_workspace-->
   <string name="setting_scope">Denna inställningen gäller för %s</string>
   <string name="setting_scope_window">Detta fönster</string>
@@ -576,6 +757,7 @@ i GT och NT varje dag.
   <string name="backup_backup_title">Var vill du Säkerhetskopiera?</string>
   <string name="backup_backup_message">Säkerhetskopiera till telefonen eller till en annan plats via delningsfunktionen (e-post, Google Drive etc.)?</string>
   <string name="backup_phone_storage">Telefonlagring</string>
+  <string name="backup_save_to_files">Spara i Filer</string>
   <string name="backup_and_restore">Säkerhetskopiera &amp; återställ</string>
   <string name="backup_modules2">Säkerhetskopiera dokument till...</string>
   <string name="backup_app2">Säkerhetskopiera app (.apk-fil) till...</string>
@@ -590,15 +772,16 @@ i GT och NT varje dag.
   <!--Restore = overwrite existing. Import = merge into existing-->
   <string name="backup_restore_from2">Återställ eller importera från...</string>
   <string name="backup_restore2">Återställ eller importera</string>
-  <string name="overwrite_something">Skriv över %s?</string>
   <!--What items (study pads, bookmarks etc) user wants to restore from app db backup file?-->
   <string name="restore_database">Återställ databasfil</string>
-  <string name="restore_confirmation">Skriv över egna anteckningar, bokmärken, studieblock, läsningsplaner och arbetsytor?</string>
   <string name="restore_success">Egna anteckningar, bokmärken, studieblock, läsningsplaner och arbetsytor återställdes</string>
   <string name="downloading_backup">Laddar ner säkerhetskopia...</string>
   <string name="loading_backup">Läser in databas från säkerhetskopia...</string>
   <string name="backup_success2">Egna anteckningar, bokmärken, studieblock, läsningsplaner och arbetsytor säkerhetskopierades.</string>
   <string name="backup_modules_success">Markerade moduler har säkerhetskopierats.</string>
+  <string name="backup_modules_conflict">Säkerhetskopian gjordes inte: %1$s och %2$s innehåller båda filen %3$s, med olika innehåll. Välj bara en av dem och försök igen.</string>
+  <!--One of the two books in backup_modules_conflict: book name, its module version, the folder it is installed in.-->
+  <string name="backup_modules_conflict_book">%1$s (version %2$s, mapp %3$s)</string>
   <string name="backup_modules_email_subject_2">Säkerhetskopia av %s-moduler</string>
   <string name="backup_modules_email_message_2">Säkerhetskopian av dina %1$s-moduler är bifogad och innehåller följande moduler: %2$s</string>
   <string name="backup_email_subject_2">Säkerhetskopia av %s-databas</string>
@@ -607,11 +790,36 @@ i GT och NT varje dag.
   <string name="exported_studypads_message">Din %s-databas som innehåller bokmärken och anteckningar relaterade till markerade studieblock är bifogad</string>
   <string name="restore_unsuccessfull">Databasen kunde inte återställas. Du kanske angav en ogiltig databasfil.</string>
   <string name="send_backup_file">Skicka en säkerhetskopieringsfil</string>
+  <string name="export_destination_title">Exportera till var?</string>
+  <string name="export_destination_message">Spara exporten på den här telefonen, eller skicka den vidare med Dela.</string>
+  <string name="send_export_file">Skicka en exportfil</string>
   <string name="backup_modules_title">Välj vilka moduler att säkerhetskopiera</string>
   <string name="install_zip_canceled">Modulinstallation avbruten</string>
-  <string name="ask_restore_or_import">Databasen för %s kan antingen återställas (dvs. den existerande databasen tas bort och den markerade databasen läses in) eller importeras (den markerade databasen importeras in i den existerande databasen). Vad vill du göra?</string>
   <string name="restore">Återställ</string>
   <string name="import2">Importera</string>
+  <!--Name of the user's own copy of an add-on collection label when its name is taken. %1$s: the original name.-->
+  <string name="addon_label_copy_name">%1$s (kopia)</string>
+  <!--Add-on bookmark collections (read-only labels installed as add-on modules)-->
+  <!--Label name followed by the add-on module it comes from, e.g. "Comfort · Memory verses". %1$s: label, %2$s: module name.-->
+  <string name="addon_label_with_module">%1$s · %2$s</string>
+  <!--Info line in the label editor of a read-only add-on label. %1$s: the module name.-->
+  <string name="addon_label_from_module">Från tillägget %1$s</string>
+  <string name="addon_label_from_module_hint">Öppna tillägget i dokumenthanteraren</string>
+  <string name="addon_label_read_only_note">Den här etiketten, dess bokmärken och dess StudyPad tillhör tillägget och kan inte redigeras. Du kan markera den som favorit, välja hur den här arbetsytan visar den och bokmärka dess verser åt dig själv.</string>
+  <string name="addon_copy_to_my_labels">Kopiera till mina etiketter</string>
+  <!--%1$s: name of the new, editable label.-->
+  <string name="addon_label_copied">Kopierad till din etikett \"%1$s\"</string>
+  <!--Toast when a change to add-on collection content is refused. %1$s: the module name or initials.-->
+  <string name="addon_read_only">Det här innehållet kommer från tillägget %1$s och kan inte ändras. Använd \"Kopiera till mina etiketter\" för att få en redigerbar kopia.</string>
+  <!--Same as addon_read_only when the add-on that owns the content is unknown.-->
+  <string name="addon_read_only_unknown">Det här innehållet kommer från ett tillägg och kan inte ändras. Använd \"Kopiera till mina etiketter\" för att få en redigerbar kopia.</string>
+  <!--Toast when "Copy to my labels" fails.-->
+  <string name="addon_label_copy_failed">Det gick inte att kopiera etiketten</string>
+  <!--After a backup restore or StudyPad import. %1$d: the number of skipped items.-->
+    <plurals name="addon_items_skipped">
+        <item quantity="one">%1$d objekt i tilläggssamlingen hoppades över. Använd \"Kopiera till mina etiketter\" på etiketten för att få din egen kopia.</item>
+        <item quantity="other">%1$d objekt i tilläggssamlingen hoppades över. Använd \"Kopiera till mina etiketter\" på etiketten för att få din egen kopia.</item>
+    </plurals>
   <!--First argument is the name of first label, second and third are the counts of labels & bookmarks, respectively-->
   <string name="bookmarks_db_stats">\"%1$s\" och %2$s andra etiketter/studieblock och %3$s bokmärken</string>
   <!--About-->
@@ -622,6 +830,9 @@ i GT och NT varje dag.
   <string name="module_about_repository">Distributionsserver: %s</string>
   <string name="module_about_osisId">OSIS-id: %s</string>
   <!--Bug reporting-->
+  <string name="startup_log_folder">Loggmapp</string>
+  <string name="open_log_folder">Öppna loggmapp</string>
+  <string name="startup_report_bug">Rapportera ett fel</string>
   <string name="send_bug_report_title">Feedback/buggrapportering</string>
   <string name="report_bug_email_subject_3">[%1$s] Buggrapport för %2$s %3$s</string>
   <string name="report_bug_big_heading">SKRIV DIN FEEDBACK ELLER BUGGRAPPORT OVANFÖR DENNA RAD</string>
@@ -644,27 +855,46 @@ i GT och NT varje dag.
   <string name="doc_type_all">Alla typer</string>
   <string name="doc_type_bible">Bibel</string>
   <string name="doc_type_commentary">Kommentar</string>
+  <!--Title of the second reading-toolbar button's quick sheet: commentaries, dictionaries, books and maps-->
+  <string name="documents_sheet_title">Dokument</string>
   <string name="doc_type_dictionary">Lexikon</string>
   <string name="doc_type_book">Bok</string>
   <string name="doc_type_map">Karta</string>
   <string name="doc_type_addons">Tillägg</string>
+  <!--Round 17e-1: header for a TYPE-grouped list's category that has no dedicated bucket
+         (CrossWire DAILY_DEVOTIONS/GLOSSARY/QUESTIONABLE/ESSAYS/IMAGES etc.), distinct from "All"
+         which means "no specific value / could be any" in a filter context.-->
+  <string name="doc_type_other">Övrigt</string>
+  <string name="document_type_label">Dokumenttyp</string>
   <!--Languages-->
   <string name="lang_default">Standard</string>
   <!--General-->
   <string name="okay">OK</string>
   <string name="cancel">Avbryt</string>
-  <string name="discard_changes_confirmation">Ignorera osparade ändringar?</string>
+  <!--Settings editor sheets T5 — SettingsEditorSheet header-->
+  <string name="settings_editor_back">Tillbaka</string>
+  <string name="settings_editor_close">Stäng</string>
+  <string name="settings_editor_apply">Tillämpa</string>
+  <string name="discard">Förkasta</string>
+  <string name="remove">Ta bort</string>
+  <string name="overwrite">Skriv över</string>
+  <string name="set_current_day_action">Ange dag</string>
   <string name="yes">Ja</string>
   <string name="no">Nej</string>
   <string name="error">Fel</string>
   <string name="please_wait">Vänta...</string>
   <string name="all">Alla</string>
   <string name="reset_generic">Återställ</string>
-  <string name="watch_tutorial_video">Se instruktionsvideo (på engelska)</string>
+  <string name="watch_tutorial_video_plain">Titta på instruktionsvideon</string>
   <string name="verse_not_found">Versen hittades inte</string>
   <!--Errors-->
+  <string name="crash_recovery_continue">Fortsätt</string>
   <string name="report_error">Skicka rapport</string>
   <string name="error_occurred">Det har skett ett fel</string>
+  <!--#4176: the crash safe mode, shown after the app crashed while starting-->
+  <string name="startup_crash_lead">Appen stoppades vid start</string>
+  <string name="startup_crash_detail">Skicka oss en felrapport så att vi kan åtgärda problemet. Den innehåller felinformation samt uppgifter om din enhet och appversion.</string>
+  <string name="startup_crash_try_again">Försök igen</string>
   <string name="error_occurred_crash_last_time">Senast du använde appen kraschade den. Vi skulle uppskatta om du sände oss en buggrapport för att hjälpa oss åtgärda buggen.</string>
   <string name="error_occurred_with_link">Ett fel har inträffat. %s</string>
   <string name="error_no_content">Innehåll saknas för den markerade versen</string>
@@ -673,8 +903,28 @@ i GT och NT varje dag.
   <string name="error_key_not_in_document2">%1$s hittades inte i dokument %2$s.</string>
   <string name="empty_list">Inga poster att visa</string>
   <string name="error_skip">Hoppa över</string>
+  <!--#4112: shown at startup when a database file holding the user's data is damaged. %1$s is a comma-separated list of database file names.-->
+  <string name="corrupt_database_headline">AndBible kan inte öppna en del av dina data</string>
+  <string name="corrupt_database_files_detail">Dessa filer kunde inte öppnas: %1$s. Inget har ändrats eller raderats. Vid återställning börjar de tomma, och varje skadad fil sparas kvar på den här enheten, omdöpt med .corrupt- plus datum och tid.</string>
+  <string name="corrupt_database_reset">Nollställ skadad data</string>
+  <!--#4112: the reset of damaged data failed. %1$s is the database file name.-->
+  <string name="corrupt_database_reset_failed">Den skadade datan kunde inte nollställas: %1$s kunde inte flyttas åt sidan. Inget har ändrats. Du kan försöka igen, skicka en felrapport eller använda Säkerhetskopiera &amp; återställ.</string>
+  <!--#4112: notification and widget text when a widget, the media button or the speak notification could not open the app's data because it is damaged.-->
+  <string name="damaged_data_needs_attention">Appens data behöver åtgärdas. Tryck för att öppna appen.</string>
+  <string name="debug_test_error">Testfel (felsökningsbygge)</string>
+  <string name="bug_report_prepare_failed">Rapporten kunde inte förberedas eller delas. Du kan försöka igen, eller använda Säkerhetskopiera och återställ för att spara dina data.</string>
+  <string name="bug_report_desktop_text">Därefter får du välja var felrapportfilen ska sparas. Sedan får du instruktioner för hur du skickar den till utvecklarteamet.</string>
   <string name="bug_report_email_title">Skicka buggrapport via e-post</string>
   <string name="bug_report_email_text">Välj nu den e-postapp du föredrar (t.ex. Gmail) för att skicka rapporten till utvecklarna.</string>
+  <string name="bug_report_manual_title">Skicka rapporten med e-post</string>
+  <string name="bug_report_manual_text_saved">Rapporten sparades i <b>%1$s</b>.\n\nSkicka ett e-postmeddelande till <b>%2$s</b> och bifoga den filen; ett e-postprogram kan inte bifoga den åt dig. Föreslaget ämne: <b>%3$s</b>. Berätta i meddelandet vad du gjorde och vad som hände.</string>
+  <string name="bug_report_manual_text_unsaved">Rapporten sparades på den plats du valde.\n\nSkicka ett e-postmeddelande till <b>%1$s</b> och bifoga den sparade rapportfilen; ett e-postprogram kan inte bifoga den åt dig. Föreslaget ämne: <b>%2$s</b>. Berätta i meddelandet vad du gjorde och vad som hände.</string>
+  <string name="bug_report_subject_suggestion">AndBible %1$s-fel: &lt;kort beskrivning&gt;</string>
+  <string name="bug_report_attach_line">Bifoga filen %1$s</string>
+  <string name="bug_report_copy_subject">Kopiera ämne</string>
+  <string name="bug_report_copy_path">Kopiera filsökväg</string>
+  <string name="bug_report_open_folder">Öppna mapp</string>
+  <string name="bug_report_copy_address">Kopiera adress</string>
   <!--Notifications-->
   <string name="notification_channel_tts_status">Text till tal</string>
   <string name="notification_channel_progress_status">Avisering om hur nerladdning av dokument etc. förlöper.</string>
@@ -698,27 +948,43 @@ i GT och NT varje dag.
   <string name="search_settings">Sökinställningar</string>
   <string name="dismiss">Avböj</string>
   <string name="workspace_listing_with_current">%s (nuvarande)</string>
+  <string name="workspace_manage_workspaces">Hantera arbetsytor…</string>
   <!--Beta notice-->
   <string name="beta_notice_title">Detta är en beta version!</string>
-  <string name="beta_notice_content_1">
-        I betaversionen finns det nya funktioner som inte ännu testats tillräckligt,
-        och därför kan betan ge upphov till oväntat beteende, dvs. buggar.
-        Vanliga bibelläsare rekommenderas använda den stabila versionen istället.
-    </string>
-  <string name="beta_notice_content_2">
-        Betaanvändare uppmuntras att rapportera buggar via Google Play eller
-        (helst) via %s.
-    </string>
-  <string name="beta_notice_content_3">Om du är en programmerare, överväg gärna att
-        själv bidra med buggfixar på %s :-)</string>
-  <string name="beta_notice_github_issues">Github-ärenden</string>
-  <string name="beta_notice_github">Github</string>
+  <string name="beta_notice_github_issues">GitHub-ärenden</string>
+  <string name="beta_notice_github">GitHub</string>
   <string name="beta_notice_dismiss_until_update">Avböj till nästa uppdatering</string>
-  <string name="stable_notice_title">Appen har blivit uppgraderad!</string>
-  <string name="upgrade_video_message">Se video om de nya funktionerna i denna utgåva (%s).</string>
-  <string name="stable_notice_par1">Nya versionen %1$s av %2$s har installerats!</string>
-  <string name="new_sync_targets_notice_title">Nya synkroniseringsinställningar tillgängliga</string>
-  <string name="new_sync_targets_notice_message">Den här versionen av AndBible introducerar ytterligare synkroniseringsmål: Mina dokument, AI-inställningar och läsningsframsteg. Om du vill aktivera dem kan du göra det i inställningarna för enhetssynkronisering.</string>
+  <!--The developer's special notice above the standard beta notice (BetaNotice, :sharedUi). One whole
+         paragraph, list item or link text per string; %s placeholders take links or menu item names.-->
+  <string name="beta_special_heading">UTVECKLARENS SÄRSKILDA MEDDELANDE TILL BETATESTARE (november 2026)</string>
+  <string name="beta_special_intro_android">Välkommen till AndBible 6.0 beta! Det här är den största förändringen i AndBibles historia. Hela appen har skrivits om med ett nytt verktygspaket för användargränssnitt, och gränssnittet har formgivits om på vägen: varje skärm har gåtts igenom, och de flesta har fått betydande användbarhetsförbättringar utöver det uppfräschade Material 3-utseendet.</string>
+  <string name="beta_special_intro_ios">Välkommen till AndBible 6.0 beta! Om du har använt AndBible för iOS 1.0 är det här en stor förändring: version 6.0 ersätter den med den gemensamma AndBible-appen, samma app som körs på Android, iPhone, iPad och Apple Silicon-Mac, Windows och Linux. Den bygger på koden som har tjänat Android-användare i över ett decennium, omskriven med ett nytt verktygspaket för användargränssnitt, och gränssnittet har formgivits om på vägen: varje skärm har gåtts igenom, och de flesta har fått betydande användbarhetsförbättringar.</string>
+  <string name="beta_special_intro_desktop">Välkommen till AndBible 6.0 beta, och till AndBible på Windows och Linux! Det här är den första skrivbordsversionen av AndBible: samma app körs nu på Android, iPhone, iPad och Apple Silicon-Mac, Windows och Linux. Den bygger på koden som har tjänat Android-användare i över ett decennium, omskriven med ett nytt verktygspaket för användargränssnitt, och gränssnittet har formgivits om på vägen: varje skärm har gåtts igenom, och de flesta har fått betydande användbarhetsförbättringar.</string>
+  <string name="beta_special_redesign">Ett omformgivet gränssnitt: tydligare menyer, inställningar och dialogrutor, mer konsekvent navigering och många små förbättringar av arbetsflödet i hela appen.</string>
+  <string name="beta_special_data_kept">Dina funktioner, data och inställningar finns kvar.</string>
+  <string name="beta_special_platforms">Samma app körs nu på Android, iPhone, iPad och Apple Silicon-Mac, Windows och Linux. De nya plattformarna testas också.</string>
+  <string name="beta_special_additions_android">Två mindre tillägg: WebDAV-synkronisering (din egen server, en NAS eller valfri WebDAV-tjänst, vid sidan av Google Drive och Nextcloud) och ett nytt sökindex som byggs om en gång, automatiskt, efter uppdateringen.</string>
+  <string name="beta_special_one_app">En app på alla dina enheter: samma funktioner och arbetsflöden på telefonen, surfplattan och datorn.</string>
+  <string name="beta_special_sync_ios">Synkronisering mellan dina enheter via Nextcloud, WebDAV (din egen server, en NAS eller valfri WebDAV-tjänst) eller iCloud Drive.</string>
+  <string name="beta_special_sync_desktop">Synkronisering mellan dina enheter via Nextcloud eller WebDAV (din egen server, en NAS eller valfri WebDAV-tjänst).</string>
+  <string name="beta_special_feedback">Om något saknas, fungerar annorlunda än förut eller blivit svårare att hitta, berätta det för oss, även om det kan vara avsiktligt.</string>
+  <string name="beta_special_backup">Det är bra att göra en säkerhetskopia innan du testar (Huvudmeny → %s).</string>
+  <string name="beta_special_beta_warning">Det här är en betaversion: inte allt är färdigt eller fullständigt testat, och den kan innehålla fel. Genom att använda den är du betatestare, och dina felrapporter gör den slutliga utgåvan bra.</string>
+  <string name="beta_special_leave_beta_android">Om du inte tänkte testa kan du lämna %s och gå tillbaka till den stabila versionen.</string>
+  <string name="beta_special_report">Rapportera fel via %1$s (helst) eller Huvudmeny → %2$s.</string>
+  <string name="beta_special_report_android">Rapportera fel via %1$s (helst), Google Play eller Huvudmeny → %2$s.</string>
+  <string name="beta_special_other_devices_title">AndBible på dina andra enheter</string>
+  <string name="beta_special_other_devices_intro">Samma beta finns för alla dina enheter:</string>
+  <string name="beta_special_other_android">Android: gå med i %1$s eller ladda ner APK-filen från den senaste betautgåvan på %2$s.</string>
+  <string name="beta_special_play_beta_link">betaprogrammet på Google Play</string>
+  <string name="beta_special_other_apple">iPhone, iPad och Apple Silicon-Mac: installera Apples TestFlight-app och gå med i %s.</string>
+  <string name="beta_special_testflight_link">AndBible public beta</string>
+  <string name="beta_special_other_desktop">Windows (.msi) och Linux (.deb eller AppImage): ladda ner dem från den senaste betautgåvan på %s.</string>
+  <string name="beta_special_installation_guide">Steg-för-steg-instruktioner finns i %s.</string>
+  <string name="beta_special_installation_guide_link">installationsguiden</string>
+  <string name="beta_special_regards">Vänliga hälsningar, Tuomas</string>
+  <string name="beta_special_sponsor">P.S. Du kan stödja utvecklingen av AndBible ekonomiskt genom att %s.</string>
+  <string name="beta_special_sponsor_link">sponsra utvecklingstimmar</string>
   <string name="open_settings">Öppna inställningar</string>
   <!--History-->
   <string name="history_for">Historik (%1$s: Fönster %2$d)</string>
@@ -752,8 +1018,10 @@ i GT och NT varje dag.
   <string name="help_search_title">Sök</string>
   <!--TODO: to be removed-->
   <string name="help_search_text2">Söktexten kan innehålla specialtecken som *, AND, OR, NOT</string>
+  <string name="help_search_bible">Välj hur orden matchas: Alla ord hittar verser som innehåller varje ord, Något ord hittar verser som innehåller minst ett, och Fras hittar orden bredvid varandra i den ordningen.\n\nI en sökning kan du också använda * och ? som jokertecken (till exempel matchar välsign* välsignad och välsignelse), kombinera termer med AND, OR och NOT, och söka direkt på Strongs nummer (till exempel strong:h0430).</string>
+  <string name="help_search_epub">Välj hur orden matchas: Alla ord hittar avsnitt som innehåller varje ord, Något ord hittar avsnitt som innehåller minst ett, och Fras hittar orden bredvid varandra i den ordningen.\n\nRå frågesyntax skickar din text oförändrad till sökmotorn, så att du kan skriva din egen fråga: nåd AND tro, nåd OR tro, nåd NOT tro, \"hoppet om härligheten\" för en exakt fras, välsign* för att matcha alla ord som börjar med välsign, och nåd NEAR tro för att hitta dem nära varandra.</string>
   <string name="help_search_details">Se %s för mer information.</string>
-  <string name="help_apache_lucene">Apache Lucene - Query Parser Syntax</string>
+  <string name="help_search_syntax">Söksyntax</string>
   <string name="help_fts5">FTS5 Full-text Query Syntax</string>
   <string name="help_workspaces_title">Arbetsytor</string>
   <string name="help_workspaces_text">
@@ -762,13 +1030,16 @@ i GT och NT varje dag.
         att svepa nedåt från verktygsfältet. Du kan också svepa till vänster/höger på verktygsfältet för att
         gå till föregående/nästa arbetsyta.
     </string>
+  <string name="help_study_tools_title">Studieverktyg</string>
+  <string name="help_study_tools_text">Tryck på ett Strong-nummer för att slå upp det grekiska eller hebreiska ordet bakom en vers i en ordbok. Tryck på en korsreferens för att läsa den i länkfönstret, utan att tappa din plats i texten.</string>
+  <string name="help_look_and_feel_title">Utseende</string>
+  <string name="help_look_and_feel_text">Nattläge, teckenstorlek och typsnitt, färger och marginaler finns under Textinställningar i alternativmenyn (tre punkter, uppe till höger). De kan ställas in för alla arbetsytor, för en arbetsyta eller för ett enskilt fönster.</string>
   <string name="help_hidden_features_title">Dolda genvägar</string>
   <string name="help_hidden_features_text">
         Svep nedåt från verktygsfältet för att välja arbetsyta.
         Långtryck på fönsterknappen för att snabbt minimera.
         Långtryck på uppläsningsknappen i verktygsfältet för att öppna uppläsningsinställningarna.
         Långtryck på bibelstället i verktygsfältet för att välja dokument.
-        Långtryck på bakåtknappen för att öppna historiken.
     </string>
   <string name="help_window_pinning_title">Nåla fast fönster</string>
   <string name="help_window_pinning_text">
@@ -781,11 +1052,13 @@ i GT och NT varje dag.
         annat extramaterial när du studerar Bibeln.
     </string>
   <!--Welcome text-->
-  <string name="redownload_documents">Snabb Åternerladdning</string>
-  <string name="welcome_message">Tack för att du laddar ned %s. Just nu är inga biblar eller dokument installerade. För att fortsätta, installera
-        åtminstone 1 dokument genom att ladda ned det från internet, eller genom att läsa in en säkerhetskopia av dokument i
-        en zip-fil.
-    </string>
+  <string name="welcome_intro">Det finns inga dokument i ditt bibliotek ännu. Lägg till några för att komma igång.</string>
+  <string name="welcome_redownload_row_hint">Välj bland dokument som installerats tidigare</string>
+  <string name="welcome_download_row_hint">Bläddra i onlinekatalogen</string>
+  <string name="welcome_restore_row_hint">Databasfil med bokmärken och anteckningar</string>
+  <string name="welcome_link_website">Webbplats</string>
+  <string name="welcome_link_github">GitHub</string>
+  <string name="welcome_link_video">Video</string>
   <!--Supported file formats for documents-->
   <!--argument is app_name_andbible (AndBible).-->
   <string name="choose_file">Välj vilken fil du vill läsa in i %s.</string>
@@ -799,14 +1072,10 @@ i GT och NT varje dag.
   <string name="format_ttf">TTF-typsnitt (*.ttf)</string>
   <string name="format_csv_prompts">AI-prompttillägg (*.csv)</string>
   <string name="format_studypads">Studieblock från AndBible-databaser (*.abdb)</string>
-  <string name="redownload_message">
-        En lista över tidigare böcker/dokument hittades. Tryck här nedanför för att enkelt ladda ned dem igen.
-    </string>
   <!--Uncategorized-->
   <string name="close">Stäng</string>
+  <string name="reading_toolbar_options">Fler alternativ</string>
   <string name="something_with_parenthesis">%1$s (%2$s)</string>
-  <string name="first_time_help_do_not_show_again">Jag förstår</string>
-  <string name="first_time_help_show_next_time">Visa igen nästa gång</string>
   <string name="strongs_mode_title">Välj läge för Strongs</string>
   <string name="download_dialog_message">Följande böcker kunde inte laddas ner:</string>
   <string name="journal_description">Redigerbara studieblock med anpassad text och bokmärken</string>
@@ -825,7 +1094,6 @@ i GT och NT varje dag.
   <string name="give_passphrase_for_module">Dokumentet %s är krypterat och behöver en lösenordsfras för att låsas upp</string>
   <string name="unlock_module">Ställ in lösenordsfras för modul</string>
   <string name="unlock_info">Krypterad modul upplåsningsinformation</string>
-  <string name="try_again_passphrase">Lösenordsfras fungerade inte, försök igen?</string>
   <string name="show_unlock_info">Modul &amp; upplåsningsinfo</string>
   <string name="prefs_experimental_features_title">Experimentella funktioner</string>
   <string name="prefs_experimental_features_summary">Välj vilka experimentella funktioner du vill aktivera. Dessa funktioner utvecklas fortfarande och kan komma att ändras eller tas bort.</string>
@@ -858,9 +1126,6 @@ i GT och NT varje dag.
   <string name="active_window_indicator_summary">Markera fönsterhörn för att göra det lättare att se vilket fönster som är aktivt</string>
   <string name="app_licence_title">Licens för öppen källkod</string>
   <string name="how_to_contribute">Hur bidrar jag?</string>
-  <string name="confirm_delete_bookmarks">Vill du ta bort %d bokmärken och deras anteckningar?</string>
-  <string name="confirm_delete_orphaned_bookmarks">Den valda etiketten är tilldelad till %d bokmärken som inte har andra etiketter. Vill du radera dessa bokmärken och denna etikett?</string>
-  <string name="delete_label_and_bookmarks">Radera etikett och bokmärken</string>
   <string name="delete_label_only">Radera bara etikett</string>
   <string name="module_size_megabytes">%.1f MB</string>
   <string name="tell_friend_title">Rekommendera till en vän</string>
@@ -891,8 +1156,6 @@ i GT och NT varje dag.
   <string name="old_webview">Android WebView-paketet är för gammalt (%1$s). Du måste uppgradera ditt Android WebView-paket till åtminstone version %2$s för att använda %3$s. För de flesta enheter kan detta göras här: %4$s.</string>
   <string name="play">Google Play</string>
   <string name="proceed_anyway">Fortsätt ändå</string>
-  <string name="proceed">Fortsätt</string>
-  <string name="rate_title">Betygsätta och recensera appen</string>
   <string name="rate_message5">
   Positiva och detaljerade recensioner hjälper AndBible-projektet med öppen källkod mycket. Tack!
 </string>
@@ -939,13 +1202,11 @@ vänligen rapportera problemen till dem som underhåller texten
   <string name="display_mode_underline">Understrykning</string>
   <string name="display_mode_marker">Endast markör</string>
   <string name="display_mode_hidden">Dold</string>
+  <string name="display_mode_inherit">Samma som markeringen</string>
   <string name="workspace_override_indicator">Den här etiketten har ett arbetsytespecifikt visningsläge</string>
   <string name="primary_label">Primär etikett</string>
   <string name="favourite_label">Favoritmarkerad etikett</string>
   <string name="edit_label">Redigera etikett</string>
-  <string name="delete_label_confirmation">Vill du ta bort bokmärkesetiketten \"%s\"? Även alla tillhörande studieblock kommer att tas bort.</string>
-  <string name="bookmark_underline_style_arbitrary">Stryk under markeringsbokmärken</string>
-  <string name="bookmark_underline_style_whole_verse">Stryk under versbokmärken</string>
   <string name="active_labels">Markerade etiketter</string>
   <string name="recent_labels">Senaste etiketter</string>
   <string name="other_labels">Andra etiketter</string>
@@ -954,7 +1215,7 @@ vänligen rapportera problemen till dem som underhåller texten
   <string name="book_menu_show_long_book_name">Visa långt boknamn</string>
   <string name="book_menu_show_progress_bars">Visa förloppsindikatorer</string>
   <string name="reset_workspace_labels">Vill du återställa inställningarna för att tilldela automatiskt och favoritmarkera i denna arbetsyta?</string>
-  <string name="reset_hide_labels">Vill du återställa inställningarna för att dölja valda etiketter?</string>
+  <string name="clear_auto_assign_labels">Rensa automatiskt tilldelade etiketter</string>
   <string name="reorder">Ordna om</string>
   <string name="system_items">Systemåtgärder</string>
   <string name="system_items1">Mer</string>
@@ -964,8 +1225,10 @@ vänligen rapportera problemen till dem som underhåller texten
   <string name="prefs_double_tap_to_fullscreen_title">Dubbeltryck för att starta helskärmsläge</string>
   <string name="prefs_double_tap_to_fullscreen_summary">Starta helskärmsläge genom att dubbeltrycka i fönstret</string>
   <string name="toggle_fullscreen">Helskärm</string>
+  <string name="desktop_fullscreen_hint">Tryck på Esc eller F11 för att lämna helskärmsläget</string>
+  <string name="ios_fullscreen_hint">Dubbeltryck eller tryck på knappen för att lämna helskärmsläget.</string>
+  <string name="desktop_exit_fullscreen">Lämna helskärmsläget</string>
   <string name="exit_fullscreen">Dubbeltryck på skärmen för att avbryta helskärmsläge</string>
-  <string name="reset_app_prefs">Vill du återställa alla globala appinställningar som visas på den här skärmen till deras standardvärden?</string>
   <string name="label_red">Röd</string>
   <string name="label_green">Grön</string>
   <string name="label_blue">Blå</string>
@@ -976,7 +1239,6 @@ vänligen rapportera problemen till dem som underhåller texten
   <string name="reset_databases_title">Återställ databaser</string>
   <string name="reset_databases_description">Återställ enskilda databaser till sitt ursprungliga tomma tillstånd. Det går inte att ångra.</string>
   <string name="last_crash_info_title">Senaste kraschinfo</string>
-  <string name="reset_database_confirm">Detta raderar permanent all data i \"%1$s\" och återställer den till ursprungligt tillstånd. Det går inte att ångra.\n\nÄr du säker?</string>
   <string name="reset_database_success">Databasen har återställts</string>
   <string name="reset_something">Återställ: %1$s</string>
   <string name="export">Exportera</string>
@@ -1025,19 +1287,42 @@ vänligen rapportera problemen till dem som underhåller texten
   <string name="instructions_for_translators">Instruktioner för översättare</string>
   <string name="questions_title">Frågor?</string>
   <string name="bookmark_style">Bokmärkesstil</string>
+  <string name="bookmark_style_preview_sample">Ty så älskade Gud världen</string>
+  <string name="bookmark_style_selection">Bokmärken för textmarkering</string>
+  <string name="bookmark_style_whole_verse">Bokmärken för hela verser</string>
+  <!--Switch in the label editor: reveals a separate style picker for whole-verse bookmarks.-->
+  <string name="bookmark_style_whole_verse_custom">Använd en annan stil för bokmärken för hela verser</string>
+  <!--Round 15a: the label-list style tags name the AXIS; the decoration itself shows the style.-->
+  <string name="bookmark_style_tag_selection">Markering</string>
+  <string name="bookmark_style_tag_whole_verse">Hel vers</string>
+  <string name="bookmark_style_tag_workspace">Arbetsyta</string>
+  <string name="show_style_examples">Visa stilexempel</string>
+  <string name="labels_search_section">Sök</string>
+  <string name="labels_filter_section">Visa</string>
+  <string name="labels_filter_auto_assign">Endast automatiskt tilldelade etiketter</string>
+  <string name="labels_filter_favourite">Endast favoritetiketter</string>
+  <!--Round 15a: the labels help legend. No %s placeholders — the icon is its own column.-->
+  <string name="manage_labels_help_checkbox">Kryssa i en etikett för att tilldela den till det här bokmärket.</string>
+  <string name="manage_labels_help_primary">Den primära etiketten. Dess färg och stil är vad bokmärket visar.</string>
+  <string name="manage_labels_help_autoassign">Tilldela den här etiketten automatiskt till varje nytt bokmärke. En ihålig blixt betyder av.</string>
+  <string name="manage_labels_help_favourite">Behåll etiketten bland dina favoriter för snabb åtkomst.</string>
+  <string name="manage_labels_help_styles">Under namnet visar ett litet exempel etikettens utseende: Markering för ett bokmärke för textmarkering, Hel vers för ett bokmärke för hel vers, och en arbetsytetagg för en stil som den här arbetsytan åsidosätter. Ett nedtonat exempel utan dekoration betyder att etikettens bokmärken inte ritas. Dölj exemplen från ⋮-menyn.</string>
+  <string name="manage_labels_help_reorder">Ändra ordning på listan från ⋮-menyn.</string>
+  <string name="manage_labels_help_narrow_toggles">På en smal skärm utelämnar listan ikonerna för primär, automatisk tilldelning och favorit, så att etikettnamnen får plats. Tryck på en etikett för att ställa in dem i dess redigerare.</string>
   <string name="added_to_bookmark">Tilldelad till detta bokmärke</string>
   <string name="strongs_links">Länkar</string>
   <string name="strongs_text_and_links">Text och Länkar</string>
   <string name="strongs_hidden_links">Dolda länkar</string>
   <string name="verse_tip">För att markera en del av en vers eller flera verser kan du långtrycka på bibeltexten.</string>
-  <string name="permission_required">Rättigheter behövs</string>
   <string name="labels_search_hint">Sök</string>
+  <string name="label_assign_edit_labels">Redigera etiketter</string>
+  <string name="label_assign_filter_favourites">Favoriter</string>
+  <string name="label_assign_filter_auto_assign">Automatisk tilldelning</string>
   <string name="search_mode_name_start">Namn (från början)</string>
   <string name="search_mode_name_contains">Namn (innehåller)</string>
   <string name="search_mode_content">Innehåll</string>
   <string name="search_results_matches">%d träffar</string>
   <string name="search_results_match">1 träff</string>
-  <string name="progress_status_permission">För att visa aviseringar (nedladdningsförlopp, bearbetning, uppläsningsstatus) behöver vi din tillåtelse.</string>
   <!--Discrete mode settings-->
   <string name="app_name_calculator">Enkel kalkylator</string>
   <string name="prefs_persecution_cat">Inställningar för förföljda</string>
@@ -1077,6 +1362,7 @@ vänligen rapportera problemen till dem som underhåller texten
   <string name="sync_group_n">Grupp %d</string>
   <string name="disable_sync">Inaktivera synkronisering</string>
   <string name="open_in_window">Öppna resultat i ett fönster</string>
+  <string name="open_result_in_links_window">Öppna resultatet i länkfönstret</string>
   <!--Custom repositories-->
   <!--Custom document repositories that can store any AndBible-compatible documents. User can easily install documents from such repositories by adding repository url here.-->
   <string name="custom_repositories">Anpassade kataloger</string>
@@ -1084,10 +1370,8 @@ vänligen rapportera problemen till dem som underhåller texten
   <string name="custom_repositories_create_button_label">Lägg till anpassad katalog</string>
   <string name="custom_repositories_info_button_label">Information</string>
   <string name="repository_specification">Katalogens URL</string>
-  <string name="delete_custom_repository">Vill du ta bort den anpassade katalogen %s?</string>
   <string name="custom_repositories_help1">För att lägga till en ny anpassad katalog; skriv eller kopiera och klistra in den anpassade katalogens URL här.</string>
   <string name="custom_repositories_help2">Du kan läsa mer om anpassade kataloger på %s.</string>
-  <string name="wiki_page">Wiki-sida</string>
   <string name="custom_repositories_help0">Du kan installera dokument från externa anpassade kataloger genom att installera anpassade kataloger.</string>
   <string name="duplicate_custom_repository">Katalog med namnet %s existerar redan, kan inte lägga till ytterligare en.</string>
   <string name="packages_dir">Paketkatalog (zip-filer)</string>
@@ -1108,10 +1392,7 @@ vänligen rapportera problemen till dem som underhåller texten
   <string name="db_repositories">Kataloger och relaterade inställningar</string>
   <string name="db_bookmarks">Bokmärken, egna anteckningar, etiketter och studieblock.</string>
   <string name="synchronizing">Synkroniserar...</string>
-  <string name="overrideBackup">
-        Existerande databas som den här enheten inte är synkroniserad med hittades i molnet.
-        Databasen innehåller %s. Vad vill du göra?
-    </string>
+  <string name="notification_finished">Klart</string>
   <string name="reading_plans_content">Läsningsplaner och deras förlopp</string>
   <string name="bookmarks_contents">Bokmärken, etiketter och studieblock</string>
   <string name="workspaces_contents">Arbetsytor och fönster</string>
@@ -1131,22 +1412,47 @@ vänligen rapportera problemen till dem som underhåller texten
   <string name="reading_progress_calendar">Läsaktivitet</string>
   <string name="reading_progress_cycle">Cykel %d</string>
   <string name="reading_progress_new_cycle">Ny cykel</string>
-  <string name="reading_progress_new_cycle_confirm">Starta en ny läscykel? Detta börjar spåra dina framsteg från början, men bevarar data från din tidigare cykel.</string>
   <string name="reading_progress_previous_cycle">Föregående cykel</string>
   <string name="reading_progress_next_cycle">Nästa cykel</string>
-  <string name="cloud_fetch_and_restore_initial">Kopiera från molnet till denna enhet</string>
-  <string name="cloud_create_new">Kopiera från denna enhet till molnet</string>
-  <string name="cloud_disable_sync">Avbryt &amp; inaktivera synkronisering</string>
   <string name="cloud_sync_title">Enhetssynkronisering</string>
   <string name="reset_sync">Logga ut</string>
   <string name="prefs_reset_sync_summary">Inaktivera synkronisering och återställ relaterade inställningar.</string>
-  <string name="sync_confirmation">Är du säker på att du vill logga ut och nollställa synkroniseringen?</string>
   <string name="cloud_info">Molninformation</string>
   <string name="cloud_info_summary">Molnlagrad data: %s MB</string>
   <string name="sync_adapter">Bakgrundstjänst för synkronisering</string>
   <string name="sync_adapter_summary">Nuvarande: %s</string>
+  <string name="sync_adapter_unavailable">Synkroniseringen är inaktiverad eftersom den sparade backend-tjänsten inte är tillgänglig på den här enheten. Välj en backend som stöds för att ställa in synkronisering.</string>
   <string name="adapters_google_drive">Google Drive</string>
+  <string name="google_drive_signin_incomplete">Inloggningen slutfördes inte. Du kan stänga den här fliken och återvända till AndBible.</string>
+  <string name="google_drive_signin_done">Inloggad. Du kan stänga den här fliken och återvända till AndBible.</string>
+  <string name="google_drive_signin_required">Din inloggning på Google Drive har gått ut eller återkallats. Logga in igen för att fortsätta synkronisera.</string>
+  <string name="google_drive_no_account">Google-kontot kunde inte användas för Google Drive-synkronisering. Kontrollera att ett Google-konto har lagts till på den här enheten (i enhetens inställningar), logga sedan in igen i synkroniseringsinställningarna och välj det kontot.</string>
+  <string name="google_drive_signin_interrupted">Google-inloggningen avbröts. Försök igen.</string>
   <string name="adapters_next_cloud">Nextcloud</string>
+  <string name="adapters_webdav">WebDAV</string>
+  <string name="sync_server_url_hint">Adressen till din server, t.ex. https://cloud.example.com (https:// läggs till om du utelämnar det)</string>
+  <string name="webdav_server_url_hint">Adress till WebDAV-mappen, t.ex. https://nas.local/dav/ eller https://cloud.example.com/remote.php/dav/files/USERNAME/</string>
+  <string name="sync_server_url_missing">Serveradressen saknas. Ange adressen till din synkroniseringsserver.</string>
+  <string name="webdav_https_required">Synkronisering kräver en säker https://-adress.</string>
+  <string name="sync_waiting_for_pass">Väntar på att den pågående synkroniseringen ska bli klar…</string>
+  <string name="sync_pending_on">Kommer att slås på</string>
+  <string name="sync_pending_off">Kommer att stängas av</string>
+    <plurals name="sync_pending_changes">
+        <item quantity="one">%1$d ändring</item>
+        <item quantity="other">%1$d ändringar</item>
+    </plurals>
+  <string name="sync_pending_leave_title">Verkställ dina synkroniseringsändringar?</string>
+  <string name="sync_checking_cloud_title">Kontrollerar molnet…</string>
+  <string name="sync_checking_cloud_text">Letar efter data som andra enheter redan har synkroniserat.</string>
+  <string name="webdav_certificate_title">Servercertifikat</string>
+  <string name="adapters_icloud_drive">iCloud Drive</string>
+  <string name="webdav_untrusted_certificate_title">Obetrott servercertifikat</string>
+  <string name="webdav_untrusted_certificate_message">Certifikatet för %1$s är inte betrott av Android. Lita bara på det om du känner igen det, till exempel för att du själv har installerat den här servern.\n\nÄmne: %2$s\nUtfärdare: %3$s\nGiltigt: %4$s – %5$s\nSHA-256: %6$s</string>
+  <string name="webdav_trust_certificate">Lita på det här certifikatet</string>
+  <string name="webdav_wrong_credentials">Fel användarnamn eller lösenord.</string>
+  <string name="webdav_not_a_folder">Adressen är inte en WebDAV-mapp.</string>
+  <string name="webdav_certificate_changed">Servercertifikatet har ändrats. Synkroniseringen är pausad tills du bekräftar det nya certifikatet, vilket AndBible frågar om nästa gång den öppnas eller synkroniserar i förgrunden.</string>
+  <string name="webdav_storage_full">Serverns lagringsutrymme är fullt.</string>
   <string name="auth_server_uri">Serverns URL</string>
   <string name="auth_username">Användarnamn</string>
   <string name="auth_password">Lösenord</string>
@@ -1155,13 +1461,6 @@ vänligen rapportera problemen till dem som underhåller texten
   <string name="synchronization_categories">Kategorier för synkronisering</string>
   <string name="sync_general_settings">Info &amp; allmänna inställningar</string>
   <string name="sync_introduction">Introduktion</string>
-  <string name="are_you_sure">Är du säker?</string>
-  <string name="are_you_sure_reset_local">Det här kommer att återställa din lokala databas för %s med innehållet som just nu är lagrat i molnet.</string>
-  <string name="are_you_sure_reset_cloud">Det här kommer att återställa din molndatabas för %s med innehållet du har på denna enhet.</string>
-  <string name="sync_cant_fetch">Den molnlagrade databas- eller patch-filens version är högre än den som stöds av denna app.</string>
-  <string name="sync_disabling">Inaktiverar synkronisering för %s tills vidare.</string>
-  <string name="sync_update_app">Uppdatera appen för att fortsätta synkroniseringen.</string>
-  <string name="sign_in_failed">Kunde inte logga in på bakgrundstjänsten för synkronisering.</string>
   <!--... after restoring from backup file-->
   <string name="disabling_sync">Inaktiverar molnsynkronisering. Du måste återaktivera manuellt efter återställning.</string>
   <string name="report">Rapportera</string>
@@ -1171,19 +1470,19 @@ vänligen rapportera problemen till dem som underhåller texten
   <!--MyBible/MySword module support-->
   <string name="sqlite_cant_read">Kan inte läsa filen</string>
   <string name="sqlite_invalid_file">Ogiltig modulfil eller ogiltigt filnamn: %s</string>
+  <string name="module_open_failed">Det går inte att öppna modulen: %s</string>
   <string name="sqlite_cant_write">Kan inte skriva (över) filen</string>
   <string name="install_failed_reason">Installation av modulen misslyckades av följande orsak: %s</string>
   <string name="no_file_manager">Ingen app hittades för att välja en fil. Installera en filhanterare och försök igen.</string>
   <!--Other / uncategorized-->
-  <string name="app_opened_elsewhere">App öppnad på annan plats</string>
-  <string name="open_here">Öppna här</string>
-  <string name="external_link">Extern länk</string>
-  <string name="external_link_question">Detta kommer att öppna den externa länken %s i en webbläsarapp. Vill du fortsätta?</string>
+  <string name="external_link_dont_ask_again">Fråga inte igen för %s</string>
   <string name="nameless">Titel inte definierad</string>
   <string name="prefs_in_window_bible_bookmark_modal_buttons_title">Entrycksåtgärder (biblar)</string>
   <string name="prefs_in_window_gen_bookmark_modal_buttons_title">Entrycksåtgärder (andra)</string>
   <string name="prefs_in_window_bookmark_modal_buttons_description">När du trycker på en text visas ett fönster med entrycksåtgärder. Vilka knappar ska visas?</string>
   <string name="processing_epub">Bearbetar EPUB: %s</string>
+  <string name="epub_no_readable_chapters">Inga läsbara kapitel hittades i ”%s”</string>
+  <string name="epub_no_readable_chapters_help">Försök importera en annan kopia av den här EPUB-filen, eller kontrollera att den innehåller läsbara kapitel.</string>
   <string name="buy_development">Köp apputveckling</string>
   <string name="buy_development2">Understöd projektet</string>
   <string name="dont_show">
@@ -1192,6 +1491,7 @@ vänligen rapportera problemen till dem som underhåller texten
   <string name="pref_font_size_multiplier_title">Faktor för textstorlek</string>
   <string name="pref_font_size_multiplier_summary_1">Multiplicera textstorlekar med detta tal.</string>
   <string name="pref_font_size_multiplier_summary_2">Användbart om du har en synkroniserad enhet som använder större typsnitt.</string>
+  <string name="pref_font_size_multiplier_percent_format">%d %%</string>
   <string name="current_value">Nuvarande värde: %s</string>
   <string name="prefs_bible_view_swipe_mode_title">Åtgärd vid svepgest till vänster/höger</string>
   <string name="prefs_bible_view_swipe_mode_summary">Du kan svepa till vänster/höger för att gå till nästa sida/kapitel.</string>
@@ -1227,8 +1527,6 @@ vänligen rapportera problemen till dem som underhåller texten
   <string name="memorize_include_reference_summary">Lägg till versreferensen (t.ex. Joh 3:16) som det sista objektet att memorera</string>
   <string name="reading_progress_settings">Framsteg &amp; memorering</string>
   <string name="reading_progress_settings_summary">Inställningar för automatisk spårning, memorering och skrivövning</string>
-  <string name="memorize_confirm_unmark">Ta bort memorerad status för %s?</string>
-  <string name="memorize_confirm_remove_target">Ta bort memoreringsmål %s?</string>
   <string name="memorize_tab_reading">Läsning</string>
   <string name="memorize_tab_memorization">Memorering</string>
   <string name="memorize_verses_memorized">Memorerat</string>
@@ -1254,7 +1552,6 @@ vänligen rapportera problemen till dem som underhåller texten
   <string name="llm_reset_usage_title">Återställ användningsdata</string>
   <string name="llm_reset_usage_summary">Rensa ackumulerad token- och kostnadsuppföljning</string>
   <string name="llm_reset_usage_confirm_title">Återställa användningsdata?</string>
-  <string name="llm_reset_usage_confirm_message">Detta rensar all ackumulerad användningsdata.</string>
   <string name="llm_custom_input_price_title">Inmatningspris ($/Mtoken)</string>
   <string name="llm_custom_output_price_title">Utmatningspris ($/Mtoken)</string>
   <string name="llm_cost_total">Totalt: %1$s</string>
@@ -1268,10 +1565,9 @@ vänligen rapportera problemen till dem som underhåller texten
   <string name="llm_parse_error_no_choices">Inga val i OpenAI-svar</string>
   <string name="llm_parse_error_openai">Det gick inte att tolka OpenAI-svar: %1$s</string>
   <string name="llm_parse_error_anthropic">Det gick inte att tolka Anthropic-svar: %1$s</string>
+  <string name="llm_error_empty_response">Modellen returnerade ett tomt svar.</string>
   <string name="llm_error_unknown">Okänt fel</string>
   <string name="llm_error_max_iterations">Maximalt antal iterationer (%1$d) uppnått utan slutförande</string>
-  <string name="llm_continue_iterations_title">Fortsätta?</string>
-  <string name="llm_continue_iterations_message">AI-agenten har nått sin gräns på %1$d iterationer utan att slutföra. Fortsätta i %2$d iterationer till?</string>
   <string name="agent_max_iterations_title">Max iterationer för AI</string>
   <string name="agent_max_iterations_summary">Maximalt antal iterationer innan fortsättning efterfrågas (0 = obegränsat)</string>
   <string name="ask_model_before_run_title">Fråga om modell innan körning</string>
@@ -1312,13 +1608,14 @@ vänligen rapportera problemen till dem som underhåller texten
   <string name="prompt_max_iterations_unlimited">Obegränsat</string>
   <string name="prompt_max_iterations_global_default">Globalt standard (%d)</string>
   <string name="prompt_max_iterations_summary_with_value">Åsidosätt globalt maximalt antal iterationer för denna prompt. 0 = obegränsat.\nAktuellt: %s</string>
+  <string name="prompt_max_iterations_use_global">Använd den globala inställningen (%s)</string>
   <!--Prompt Manager-->
   <string name="manage_prompts">Hantera AI-prompter</string>
   <string name="manage_prompts_summary">Skapa och redigera AI-prompter</string>
   <string name="ai_settings">AI-inställningar</string>
   <string name="ai_connection_settings">Anslutningsinställningar</string>
   <string name="ai_setup_title">Konfigurera AI</string>
-  <string name="ai_setup_description">AndBible kan använda AI för att översätta bibeltext, förklara verser, skapa sammanfattningar och mer. Kom igång genom att konfigurera en anslutning till en OpenAI-kompatibel API-leverantör.</string>
+  <string name="ai_setup_description">AndBible kan använda AI för att översätta bibeltext, förklara verser, skapa sammanfattningar och mer. För att komma igång, konfigurera en anslutning till en AI-leverantör, till exempel OpenAI, Anthropic eller Google Gemini.</string>
   <string name="ai_configure_button">Konfigurera anslutning</string>
   <string name="ai_settings_shortcut_summary">AI-anslutning och promptinställningar</string>
   <string name="ai_provider_tier_recommended">Rekommenderade</string>
@@ -1330,7 +1627,6 @@ vänligen rapportera problemen till dem som underhåller texten
   <string name="ai_models_summary_none">Inga modeller konfigurerade</string>
   <string name="ai_add_provider">Lägg till leverantör</string>
   <string name="ai_provider_edit">Redigera</string>
-  <string name="ai_provider_delete_confirm">Radera leverantören \"%1$s\"? Promptar som använder denna leverantör återgår till standardvärdet.</string>
   <string name="ai_provider_api_key_not_set">API-nyckel ej angiven</string>
   <string name="ai_provider_select_type">Välj leverantörstyp</string>
   <string name="ai_provider_name">Leverantörsnamn</string>
@@ -1350,7 +1646,6 @@ vänligen rapportera problemen till dem som underhåller texten
   <string name="edit_model_title">Redigera modell</string>
   <string name="model_saved">Modell sparad</string>
   <string name="model_deleted">Modell borttagen</string>
-  <string name="model_delete_confirm">Ta bort modellen \"%1$s\"?</string>
   <string name="model_set_default">Ange som standardmodell</string>
   <string name="model_select_provider">Leverantör</string>
   <string name="model_supported_badge">✓ Stöds</string>
@@ -1390,7 +1685,6 @@ vänligen rapportera problemen till dem som underhåller texten
   <string name="ai_disclaimer_point8">Dina data skickas till din valda AI-leverantörs servrar. Genom att använda en API-nyckel accepterar du den leverantörens villkor och integritetspolicy. Självhostade modeller är möjliga men kräver mer teknisk kunskap och kanske inte ger lika goda resultat som kommersiella modeller.</string>
   <string name="ai_disclaimer_point9">AI-leverantörer tar betalt för API-användning. Kostnadsuppskattningar i AndBible är ungefärliga — kontrollera alltid din leverantörs fakturering för faktiska kostnader.</string>
   <string name="ai_disclaimer_accept_title">Godkänn AI-ansvarsfriskrivning</string>
-  <string name="ai_disclaimer_accept_button">Jag accepterar och tar fullt ansvar</string>
   <string name="prompt_permission_mode">Behörighetsläge</string>
   <string name="prompt_permission_mode_description">Styr när användarbekräftelse krävs innan AI:n utför skrivoperationer. Inställningarna per verktyg nedan kan åsidosätta detta för enskilda verktyg.</string>
   <string name="agent_permission_mode_summary">Styr när användarbekräftelse krävs innan AI utför skrivoperationer</string>
@@ -1445,6 +1739,7 @@ vänligen rapportera problemen till dem som underhåller texten
   <string name="built_in_prompt_notice">Det här är en inbyggd prompt och kan inte redigeras. Använd \"Kopiera för att anpassa\" för att skapa en redigerbar kopia.</string>
   <string name="copy_to_customize">Kopiera för att anpassa</string>
   <string name="prompt_copied">Prompt kopierad</string>
+  <string name="prompt_copy_failed">Prompten kunde inte kopieras. Den kan ha raderats.</string>
   <string name="delete_prompt_confirmation">Radera prompten \"%s\"?</string>
   <string name="prompt_name_required">Promptnamn krävs</string>
   <string name="prompt_template_required">Promptmall krävs</string>
@@ -1505,7 +1800,6 @@ vänligen rapportera problemen till dem som underhåller texten
   <string name="default_prompt_custom_desc">Kör en anpassad uppgift på det valda stycket</string>
   <string name="default_prompt_custom_template">Följ användarens uppgiftsspecifikation för det valda bibelstycket.</string>
   <string name="copy">Kopiera</string>
-  <string name="delete_prompt_confirm_message">Är du säker på att du vill radera den här prompten?</string>
   <string name="ai_hide_prompt">Dölj</string>
   <string name="ai_restore_hidden_prompts">Återställ dolda prompter</string>
   <string name="ai_prompt_hidden">Prompt dold</string>
@@ -1590,8 +1884,6 @@ vänligen rapportera problemen till dem som underhåller texten
   <string name="permission_allow_all_session">Tillåt alla verktyg denna session</string>
   <string name="permission_allow_always">Tillåt alltid \"%1$s\"</string>
   <string name="permission_deny">Neka</string>
-  <string name="permission_always_allow_confirm_title">Tillåt alltid?</string>
-  <string name="permission_always_allow_confirm">Är du säker på att du permanent vill tillåta \"%1$s\"?</string>
   <string name="permission_always_allow_confirm_reset_hint">Du kan återställa detta i AI-inställningar.</string>
   <!--Agent Tool Permission Settings-->
   <string name="manage_tool_permissions_title">Verktygsbehörigheter</string>
@@ -1652,6 +1944,8 @@ vänligen rapportera problemen till dem som underhåller texten
   <string name="tool_option_default_disabled">Standard (inaktiverad)</string>
   <string name="tool_option_default_allowed">Standard (tillåten)</string>
   <string name="tool_option_default_denied">Standard (nekad)</string>
+  <string name="tool_description_info">Visa verktygsbeskrivning</string>
+  <string name="tool_permission_mixed">Blandat</string>
   <!--Per-Prompt Model Override-->
   <string name="prompt_model_override">Modell</string>
   <string name="prompt_model_default">Standard</string>
@@ -1671,6 +1965,12 @@ vänligen rapportera problemen till dem som underhåller texten
   <string name="agent_log_response_received">Svar mottaget</string>
   <string name="agent_log_saved">Sparad: %s</string>
   <string name="agent_log_done">Klar: %s</string>
+  <string name="agent_activity_title">AI-agent</string>
+  <string name="agent_activity_title_in">AI-agent: %s</string>
+  <string name="agent_activity_waiting">Väntar på ditt tillstånd</string>
+  <string name="agent_activity_waiting_for">Väntar på ditt tillstånd: %s</string>
+  <string name="agent_activity_failed">AI-agenten misslyckades</string>
+  <string name="agent_activity_attention_needed">AI-agenten behöver din uppmärksamhet</string>
   <string name="agent_log_cancelled">Avbruten</string>
   <string name="agent_already_running">En AI-assistent körs redan. Vänta eller stoppa den först.</string>
   <!--AI Agent Notifications-->
@@ -1688,18 +1988,23 @@ vänligen rapportera problemen till dem som underhåller texten
   <string name="my_document_new_name">Dokument %d</string>
   <string name="my_document_create_title">Skapa nytt dokument</string>
   <string name="my_document_rename_title">Byt namn på dokument</string>
-  <string name="my_document_delete_confirmation">Ta bort dokumentet \"%s\"?</string>
-  <string name="my_document_cannot_delete_ai_documents">AI-dokument kan inte tas bort medan det innehåller sidor. Ta bort sidorna först.</string>
+  <string name="show_secret">Visa</string>
+  <string name="hide_secret">Dölj</string>
+  <string name="ai_documents_name">AI-dokument</string>
+  <string name="ai_documents_description">Automatiskt genererade dokument från AI</string>
   <string name="my_document_save_changes">Spara ändringar?</string>
   <string name="my_document_no_description">Ingen beskrivning</string>
   <string name="my_document_edit_description">Redigera beskrivning</string>
   <string name="my_document_pages_title">%s - Sidor</string>
-  <string name="my_document_pages_empty">Inga sidor i detta dokument.</string>
   <string name="my_document_page_rename_title">Byt namn på sida</string>
-  <string name="my_document_page_delete_confirmation">Ta bort sidan \"%s\"?</string>
+  <string name="my_document_pages_delete_confirmation">Radera dessa sidor?</string>
+  <string name="my_documents_switch_document">Byt dokument</string>
   <string name="my_document_new_page_name">Sida %1$d</string>
   <string name="my_document_create_page_title">Ny sida</string>
   <string name="my_document_content_type_label">Innehållstyp</string>
+  <string name="my_document_content_type_markdown">Markdown</string>
+  <string name="my_document_content_type_html">HTML</string>
+  <string name="my_document_pages_empty">Inga sidor i detta dokument.</string>
   <string name="my_document_import_page">Importera Markdown/HTML</string>
   <string name="my_document_export_page">Exportera sida</string>
   <string name="my_document_imported_page_name">Importerad</string>
@@ -1759,7 +2064,6 @@ vänligen rapportera problemen till dem som underhåller texten
   <string name="cloud_doc_show_removed">Visa borttagna dokument</string>
   <string name="cloud_doc_status_removed">Borttaget från molnet</string>
   <string name="cloud_doc_status_still_installed">fortfarande installerat här</string>
-  <string name="cloud_doc_purge_confirm">Ta bort \"%1$s\" permanent från molnhistoriken? Om det fortfarande är installerat på en annan enhet kan den enheten ladda upp det till molnet igen vid nästa synkronisering.</string>
   <string name="cloud_doc_action_download">Ladda ner</string>
   <string name="cloud_doc_action_push">Spara i molnet</string>
   <string name="cloud_doc_action_remove_cloud">Ta bort från molnet</string>
@@ -1770,8 +2074,6 @@ vänligen rapportera problemen till dem som underhåller texten
   <string name="cloud_doc_action_dont_sync">Synkronisera inte till molnet</string>
   <string name="cloud_doc_action_allow_sync">Synkronisera till molnet</string>
   <string name="cloud_doc_action_purge">Ta bort från molnhistoriken</string>
-  <string name="cloud_doc_remove_all_confirm">Ta bort %1$s från molnet och från alla dina enheter, inklusive den här?</string>
-  <string name="cloud_doc_remove_cloud_confirm">Ta bort %1$s från molnet? Kopian på den här enheten behålls; enheter med dokumentsynkronisering aktiverad tar också bort den.</string>
   <string name="cloud_doc_sync_now">Synkronisera nu</string>
   <string name="cloud_doc_rescan">Sök igenom molnet på nytt</string>
   <string name="cloud_doc_sync_now_download">Ladda ner nya och uppdaterade dokument</string>
@@ -1794,18 +2096,6 @@ vänligen rapportera problemen till dem som underhåller texten
   <string name="cloud_doc_sync_now_count_none">Inget att överföra</string>
   <string name="cloud_doc_selected_count">%1$d valda</string>
   <string name="cloud_doc_bulk_skipped">Hoppade över %1$d ej tillämpliga</string>
-  <plurals name="cloud_doc_bulk_remove_all_confirm">
-    <item quantity="one">Ta bort %1$d dokument från molnet och alla dina enheter, inklusive denna?</item>
-    <item quantity="other">Ta bort %1$d dokument från molnet och alla dina enheter, inklusive denna?</item>
-  </plurals>
-  <plurals name="cloud_doc_bulk_remove_cloud_confirm">
-    <item quantity="one">Ta bort %1$d dokument från molnet? Kopior på den här enheten bevaras.</item>
-    <item quantity="other">Ta bort %1$d dokument från molnet? Kopior på den här enheten bevaras.</item>
-  </plurals>
-  <plurals name="cloud_doc_bulk_purge_confirm">
-    <item quantity="one">Ta bort %1$d dokument permanent från molnhistoriken?</item>
-    <item quantity="other">Ta bort %1$d dokument permanent från molnhistoriken?</item>
-  </plurals>
   <string name="document_sync_notification_title">Synkroniserar dokument</string>
   <string name="document_sync_downloading">Laddar ner %1$s (%2$d/%3$d)</string>
   <string name="document_sync_uploading">Laddar upp %1$s (%2$d/%3$d)</string>
@@ -1813,4 +2103,418 @@ vänligen rapportera problemen till dem som underhåller texten
   <string name="document_sync_started">Dokumentsynkronisering startad</string>
   <string name="document_sync_enable_dialog_title">Börja synkronisera dokument?</string>
   <string name="document_sync_enable_dialog_nothing">Inga dokument att överföra ännu. Nyinstallerade dokument synkroniseras automatiskt.</string>
+  <string name="help_document_sync_text">Dokumentsynkronisering kopierar dina installerade biblar, kommentarer och andra dokument till molnet och håller dem synkroniserade mellan dina enheter. Använd den här vyn för att se vad som finns lagrat i molnet, ladda ner eller ladda upp enskilda dokument, ta bort dokument och styra vad som synkroniseras till den här enheten.</string>
+  <string name="background_image_title">Bakgrundsbild</string>
+  <string name="background_image_none">Ingen bakgrund</string>
+  <string name="background_image_import">Importera från galleriet…</string>
+  <string name="background_image_empty">Inga importerade bilder ännu. Tryck på \"Importera från galleriet…\" för att lägga till en.</string>
+  <string name="background_image_importing">Importerar…</string>
+  <string name="background_image_day">Bakgrundsbild (dag)</string>
+  <string name="background_image_night">Bakgrundsbild (natt)</string>
+  <string name="background_image_opacity_day">Bakgrundsbildens opacitet (dag)</string>
+  <string name="background_image_opacity_night">Bakgrundsbildens opacitet (natt)</string>
+  <string name="background_image_change">Ändra</string>
+  <string name="color_picker_title">Välj en färg</string>
+  <string name="color_picker_presets">Förval</string>
+  <string name="color_picker_custom">Anpassad</string>
+  <string name="bookmark_expand_row">Visa hela texten</string>
+  <string name="bookmark_collapse_row">Visa mindre</string>
+  <string name="bookmark_label_filter">Filtrera efter etikett</string>
+  <string name="document_quick_all_documents">Alla dokument…</string>
+  <string name="document_quick_tab_recent">Senaste</string>
+  <string name="document_quick_tab_for_verse">Den här versen</string>
+  <string name="document_quick_tab_last_filter">Senaste filter</string>
+  <string name="document_quick_tab_all">Alla</string>
+  <!--Round 17e: document list filter/sort/group sheet-->
+  <string name="doc_arrange_title">Filtrera och sortera</string>
+  <string name="doc_arrange_repository">Förråd</string>
+  <string name="doc_arrange_all_repositories">Alla förråd</string>
+  <string name="doc_arrange_sort">Sorteringsordning</string>
+  <string name="doc_arrange_group_by">Gruppera efter</string>
+  <string name="doc_arrange_remember">Kom ihåg dessa inställningar</string>
+  <string name="doc_arrange_reset">Återställ till standard</string>
+  <string name="doc_arrange_more_filters">Fler filter</string>
+  <string name="doc_arrange_reorder">Ändra ordning</string>
+  <string name="doc_sort_ascending">Stigande</string>
+  <string name="doc_sort_descending">Fallande</string>
+  <string name="doc_sort_status">Status</string>
+  <string name="doc_sort_recommended">Rekommenderade först</string>
+  <string name="doc_sort_name">Namn</string>
+  <string name="doc_sort_size">Storlek</string>
+  <string name="doc_group_none">Ingen gruppering</string>
+  <!--Round 17e-1: per-value labels for a STATUS-grouped list's headers (documentGroupHeaderLabel
+         in DocumentSelectionScreen.kt), one per DocRow.sortStatusRank value. Distinct from the
+         "doc_sort_status" dimension name ("Status") used in the sort-order sheet.-->
+  <string name="doc_group_status_downloading">Laddar ner</string>
+  <string name="doc_group_status_update_available">Uppdatering tillgänglig</string>
+  <string name="doc_group_status_installed">Installerade</string>
+  <string name="doc_group_status_not_installed">Inte installerade</string>
+  <string name="prompt_filter_title">Filtrera promptar</string>
+  <string name="prompt_filter_type">Typ</string>
+  <string name="prompt_type_addon">Tillägg</string>
+  <string name="prompt_type_user">Egen</string>
+  <string name="prompt_filter_clear">Rensa filter</string>
+  <string name="prompt_favorite_add">Lägg till i favoriter</string>
+  <string name="prompt_favorite_remove">Ta bort från favoriter</string>
+  <string name="window_unmaximise">Återställ alla fönster</string>
+  <string name="window_menu_button">Fönstermeny</string>
+  <string name="paste_from_clipboard">Klistra in</string>
+  <!--R3 (accessibility audit)-->
+  <string name="sheet_drag_handle">Dragreglage</string>
+  <!--I3b legacy migration-->
+  <string name="legacy_migration_progress">Uppdaterar dina data…</string>
+  <string name="legacy_migration_progress_neutral">Uppdaterar…</string>
+  <string name="legacy_migration_failed_title">Dina data kunde inte uppdateras</string>
+  <string name="legacy_migration_failed_message">Dina data från den tidigare versionen av appen är säkra och oförändrade på den här enheten. Välj vad du vill göra härnäst.</string>
+  <string name="legacy_migration_failed_keychain">Sparade lösenord från den tidigare versionen kunde inte läsas. Lås upp enheten och stäng sedan appen och öppna den igen.</string>
+  <string name="legacy_migration_rollback_pending">Uppdateringen avbröts och är ännu inte helt ångrad. Stäng appen och öppna den igen för att slutföra ångrandet.</string>
+  <string name="legacy_migration_save_old_data">Spara gamla data</string>
+  <string name="legacy_migration_send_report">Skicka felrapport</string>
+  <string name="legacy_migration_try_again">Försök igen</string>
+  <string name="legacy_migration_try_again_hint">Stäng appen och öppna den igen för att försöka igen.</string>
+  <string name="legacy_migration_restore_backup">Återställ en säkerhetskopia</string>
+  <string name="legacy_migration_start_fresh">Starta utan gamla data</string>
+  <string name="legacy_migration_start_fresh_confirm">Dina gamla data finns kvar på den här enheten. Du kan importera dem senare i Inställningar.</string>
+  <string name="legacy_import_title">Importera data från den tidigare appversionen</string>
+  <string name="legacy_import_summary">Ersätt nuvarande data med data från den tidigare appversionen</string>
+  <string name="legacy_import_confirm">Detta ersätter dina nuvarande arbetsytor, bokmärken och andra data med data från den tidigare appversionen. En kopia av dina nuvarande data behålls på den här enheten.</string>
+  <string name="legacy_import_reopen">Stäng appen och öppna den igen för att importera dina data.</string>
+  <string name="legacy_notice_icloud">Synkroniseringen använder nu iCloud Drive. Slå på den igen i Inställningar → Synkronisering. Den här enheten behåller det den hade; ändringar från dina andra enheter kommer när synkroniseringen har ställts in igen. För att frigöra de gamla iCloud-data: Inställningar → ditt namn → iCloud → Hantera lagring → AndBible.</string>
+  <string name="legacy_notice_nextcloud">Din Nextcloud-anslutning fördes över, men synkroniseringen är avstängd. Slå på den i Inställningar → Synkronisering och välj att hämta från molnet eller skapa nytt.</string>
+  <string name="legacy_notice_nextcloud_unsent">Vissa ändringar på den här enheten hade ännu inte skickats till Nextcloud. De skickades inte och finns bara kvar på den här enheten.</string>
+  <plurals name="legacy_notice_bookmarks_skipped">
+    <item quantity="one">%1$d bokmärke kunde inte placeras på ett tillförlitligt sätt och importerades inte. Det finns kvar bland dina gamla data på den här enheten.</item>
+    <item quantity="other">%1$d bokmärken kunde inte placeras på ett tillförlitligt sätt och importerades inte. De finns kvar bland dina gamla data på den här enheten.</item>
+  </plurals>
+  <!--H2: platform-neutral iOS recommendation.-->
+  <string name="tell_friend_message2_device">Det är ett kraftfullt men lättanvänt bibelstudieprogram som fungerar offline.</string>
+  <string name="webdav_untrusted_certificate_message_device">Certifikatet för %1$s är inte betrott av den här enheten. Lita bara på det om du känner igen det, till exempel för att du själv har installerat den här servern.\n\nÄmne: %2$s\nUtfärdare: %3$s\nGiltigt: %4$s – %5$s\nSHA-256: %6$s</string>
+  <!--I2c-B-->
+  <string name="custom_repository_https_required">Anpassade förråd måste använda en säker https://-adress.</string>
+  <string name="custom_repository_https_required_refresh">%1$s använder en http://-adress. Endast https://-förråd kan användas.</string>
+  <string name="document_sync_activity_title">Dokumentsynkronisering</string>
+  <string name="document_sync_enabled">Dokumentsynkronisering aktiverad</string>
+  <string name="document_sync_disabled">Dokumentsynkronisering inaktiverad</string>
+  <string name="document_sync_no_transfer">ingen dokumentöverföring pågår</string>
+  <string name="document_sync_settings_summary">%1$s; %2$s</string>
+  <string name="document_sync_transfer_running">Dokumentöverföring pågår</string>
+  <string name="document_sync_counts">%1$d / %2$d åtgärder</string>
+  <string name="document_sync_idle">Dokumentsynkronisering inaktiv: %1$s</string>
+  <string name="document_sync_running">Dokumentsynkronisering pågår: %1$s</string>
+  <string name="document_sync_finished">Dokumentsynkroniseringens kö är klar: %1$s</string>
+  <string name="document_sync_failed">Dokumentsynkroniseringens kö misslyckades: %1$s</string>
+  <string name="document_sync_incomplete">Dokumentsynkroniseringen är ofullständig: %1$s. Öppna AndBible och kör synkroniseringen igen.</string>
+  <string name="document_sync_cancelled">Dokumentsynkroniseringen avbröts: %1$s</string>
+  <string name="document_sync_interrupted">Dokumentsynkroniseringen avbröts oväntat: %1$s. Öppna AndBible och kör synkroniseringen igen.</string>
+  <string name="document_sync_operation_push">Laddar upp</string>
+  <string name="document_sync_operation_download">Laddar ned</string>
+  <string name="document_sync_operation_remove">Tar bort</string>
+  <string name="document_sync_operation_purge">Rensar</string>
+  <string name="document_sync_operation_uninstall">Avinstallerar</string>
+  <string name="document_sync_operation_label">%1$s %2$s</string>
+  <string name="document_sync_running_detail">%1$s — %2$s</string>
+  <string name="document_sync_running_bytes">%1$s — %2$s: %3$d byte mottagna</string>
+  <string name="document_sync_running_bytes_total">%1$s — %2$s: %3$d / %4$d byte mottagna</string>
+  <string name="document_sync_finishing">%1$s — %2$s: slutför åtgärden</string>
+  <string name="release_notice_kicker">AndBible %s</string>
+  <string name="release_notice_headline_start">Din Bibel,</string>
+  <string name="release_notice_headline_accent">nu på alla enheter</string>
+  <string name="release_notice_platform_iphone_ipad">iPhone &amp; iPad</string>
+  <string name="release_notice_video_title">Se vad som är nytt i %s</string>
+  <string name="release_notice_video_subtitle">Videorundtur på YouTube</string>
+  <string name="release_notice_computer_title">Ladda ned AndBible till din dator</string>
+  <string name="release_notice_computer_subtitle">Windows, Mac och Linux</string>
+  <string name="release_notice_share_title">Dela AndBible med en vän</string>
+  <string name="release_notice_share_subtitle">Länk eller QR-kod · finns även i menyn</string>
+  <string name="release_notice_sponsor">Sponsra utvecklingen</string>
+  <string name="release_notice_website">Besök andbible.org</string>
+  <string name="release_notice_free_no_ads">AndBible är gratis och har inga annonser</string>
+  <string name="release_notice_dont_show_again">Visa inte igen</string>
+  <string name="release_notice_platform_install">Öppna installationsanvisningarna</string>
+  <string name="recommend_intro">Jag vill gärna rekommendera AndBible till dig.</string>
+  <string name="recommend_body">Det är en gratis, annonsfri app för bibelstudier för telefoner, surfplattor och datorer.</string>
+  <string name="recommend_get_it">Ladda ned den här: %s</string>
+  <string name="recommend_share_link">Dela en länk</string>
+  <string name="recommend_qr_caption">Skanna för att ladda ned AndBible till din telefon, surfplatta eller dator.</string>
+  <string name="desktop_activation_failed">AndBible körs redan, men dess fönster svarade inte. Växla till den pågående instansen och försök igen. Inkommande filer bekräftades inte som levererade.</string>
+  <!--dialog copy: B3a-->
+  <string name="ai_cannot_be_undone_detail">Detta kan inte ångras.</string>
+  <string name="ai_raw_log_delete_lead">Radera den här loggen?</string>
+  <string name="ai_provider_delete_lead">Radera leverantören ”%1$s”?</string>
+  <string name="ai_provider_delete_detail">Prompter som använder den går tillbaka till standardleverantören.</string>
+  <string name="ai_model_delete_lead">Radera modellen ”%1$s”?</string>
+  <string name="ai_prompt_delete_named_lead">Radera prompten ”%1$s”?</string>
+  <string name="ai_prompt_delete_lead">Radera den här prompten?</string>
+  <string name="ai_reset_usage_detail">Summorna för tokens och kostnader nollställs. Detta kan inte ångras.</string>
+  <string name="ai_reset_usage_button">Återställ</string>
+  <string name="ai_disclaimer_accept">Jag godkänner</string>
+  <string name="llm_continue_iterations_lead">Fortsätta med %1$d iterationer till?</string>
+  <string name="llm_continue_iterations_detail">AI-agenten nådde sin gräns på %1$d iterationer utan att bli klar.</string>
+  <string name="llm_continue_button">Fortsätt</string>
+  <string name="permission_always_allow_lead">Tillåt ”%1$s” alltid?</string>
+  <string name="permission_always_allow_button">Tillåt alltid</string>
+  <string name="ai_bug_report_send_lead">Skicka en AI-felrapport?</string>
+  <string name="ai_bug_report_send_button">Skicka</string>
+  <!--end dialog copy: B3a-->
+  <!--BEGIN generated by sitegen.app_toc, do not edit-->
+  <string name="user_guide_section_getting_started">Kom igång</string>
+  <string name="user_guide_section_reading_workspace">Läsning och arbetsyta</string>
+  <string name="user_guide_section_bookmarks_notes">Bokmärken och anteckningar</string>
+  <string name="user_guide_section_study_tools">Studieverktyg</string>
+  <string name="user_guide_section_bible_documents">Bibeldokument</string>
+  <string name="user_guide_section_sharing_backup_sync">Delning, säkerhetskopiering och synkronisering</string>
+  <string name="user_guide_section_desktop_platforms">Dator och plattformar</string>
+  <string name="user_guide_section_customisation_advanced">Anpassning och avancerat</string>
+  <string name="user_guide_section_help_reference">Hjälp och referens</string>
+  <string name="user_guide_page_getting_started">Installation och första start</string>
+  <string name="user_guide_page_navigation">Hitta runt i appen</string>
+  <string name="user_guide_page_verse_action_dialog">Versmenyn</string>
+  <string name="user_guide_page_windows">Fönster</string>
+  <string name="user_guide_page_workspaces">Arbetsytor</string>
+  <string name="user_guide_page_look_and_feel">Utseende och inställningar</string>
+  <string name="user_guide_page_speak">Läs upp: lyssna på Bibeln</string>
+  <string name="user_guide_page_bookmarks">Bokmärken</string>
+  <string name="user_guide_page_labels">Etiketter och markeringar</string>
+  <string name="user_guide_page_notes">Anteckningar</string>
+  <string name="user_guide_page_study_pads">Studieblock</string>
+  <string name="user_guide_page_search">Sökning</string>
+  <string name="user_guide_page_reading_plans">Läsningsplaner</string>
+  <string name="user_guide_page_reading_progress">Läsningsförlopp</string>
+  <string name="user_guide_page_memorize">Memorera</string>
+  <string name="user_guide_page_ai">AI-assistent för bibelstudier</string>
+  <string name="user_guide_page_usage">Arbetssätt för bibelstudier</string>
+  <string name="user_guide_page_documents">Dokumentbiblioteket</string>
+  <string name="user_guide_page_my_documents">Mina dokument och EPUB-böcker</string>
+  <string name="user_guide_page_custom_repositories">Egna arkiv</string>
+  <string name="user_guide_page_share">Delning</string>
+  <string name="user_guide_page_bible_links">Bibellänkar</string>
+  <string name="user_guide_page_backup_restore">Säkerhetskopiera och återställ</string>
+  <string name="user_guide_page_cloud_sync">Molnsynkronisering</string>
+  <string name="user_guide_page_document_sync">Dokumentsynkronisering</string>
+  <string name="user_guide_page_desktop">AndBible på Windows och Linux</string>
+  <string name="user_guide_page_platform_differences">Skillnader mellan plattformar</string>
+  <string name="user_guide_page_discrete_build">Diskret version</string>
+  <string name="user_guide_page_customisation">Anpassning</string>
+  <string name="user_guide_page_customisation_custom_css">Egen CSS</string>
+  <string name="user_guide_page_customisation_module_creation">Skapa moduler</string>
+  <string name="user_guide_page_faq">Vanliga frågor</string>
+  <string name="user_guide_page_support">Support</string>
+  <string name="user_guide_page_contribute">Bidra</string>
+  <string name="tutorial_title_whats_new_6_0">Nyheter i AndBible 6.0</string>
+  <string name="tutorial_title_01_getting_started">Kom igång: installation och dina första biblar</string>
+  <string name="tutorial_title_02_finding_your_way">Hitta rätt</string>
+  <string name="tutorial_title_03_verse_menu">Versmenyn</string>
+  <string name="tutorial_title_04_strongs_dictionaries_crossrefs">Strong-nummer, lexikon och parallellhänvisningar</string>
+  <string name="tutorial_title_05_windows_1_open_and_arrange">Fönster, del 1: öppna och ordna</string>
+  <string name="tutorial_title_06_windows_2_pin_sync_links">Fönster, del 2: fäst, synkronisera och länka</string>
+  <string name="tutorial_title_07_workspaces">Arbetsytor</string>
+  <string name="tutorial_title_08_bookmarks">Bokmärken</string>
+  <string name="tutorial_title_09_labels_and_highlights">Etiketter och markeringar</string>
+  <string name="tutorial_title_10_notes">Anteckningar</string>
+  <string name="tutorial_title_11_study_pads">Studieblock</string>
+  <string name="tutorial_title_12_search_1_basics">Sökning, del 1: grunderna</string>
+  <string name="tutorial_title_13_search_2_advanced">Sökning, del 2: fraser, jokertecken och AND/OR</string>
+  <string name="tutorial_title_14_speak">Uppläsning: lyssna på Bibeln</string>
+  <string name="tutorial_title_15_reading_plans_and_progress">Läsningsplaner och läsningsförlopp</string>
+  <string name="tutorial_title_16_backup_and_restore">Säkerhetskopiera och återställ</string>
+  <string name="tutorial_title_17_sync_1_google_drive">Synkronisering, del 1: Google Drive</string>
+  <string name="tutorial_title_18_sync_2_more_backends_and_documents">Synkronisering, del 2: Nextcloud, WebDAV och dokument</string>
+  <string name="tutorial_title_19_appearance_1_night_mode_fonts_colours">Utseende, del 1: nattläge, teckensnitt och färger</string>
+  <string name="tutorial_title_20_appearance_2_global_workspace_window">Utseende, del 2: globala inställningar, arbetsytor och fönster</string>
+  <string name="tutorial_title_21_document_library">Dokumentbiblioteket</string>
+  <string name="tutorial_title_22_load_files_and_custom_repositories">Filer och egna arkiv</string>
+  <string name="tutorial_title_23_my_documents_and_epub">Mina dokument och EPUB-böcker</string>
+  <string name="tutorial_title_24_sharing_and_bible_links">Dela verser, studieblock och bibellänkar</string>
+  <string name="tutorial_title_25_memorize">Memorera: lär dig verser utantill</string>
+  <string name="tutorial_title_26_desktop">AndBible på datorn</string>
+  <string name="tutorial_title_27_study_workflows_1_topical_and_sermon">Studiemetoder, del 1: ämnesstudier och predikoanteckningar</string>
+  <string name="tutorial_title_28_study_workflows_2_word_study_and_devotions">Studiemetoder, del 2: ordstudier och andakter</string>
+  <string name="tutorial_title_29_ai_1_getting_started">AI-assistent, del 1: kom igång</string>
+  <string name="tutorial_title_30_ai_2_prompts">AI-assistent, del 2: kör promptar</string>
+  <string name="tutorial_title_31_ai_3_tools_data_permissions">AI-assistent, del 3: verktyg, dina data och behörigheter</string>
+  <string name="tutorial_title_32_ai_4_custom_prompts_costs_sync">AI-assistent, del 4: egna promptar, kostnader och synkronisering</string>
+  <!--END generated by sitegen.app_toc, do not edit-->
+  <!--dialog copy: B2a-->
+  <string name="dialog_discard_changes_lead">Förkasta ändringarna?</string>
+  <string name="dialog_keep_editing">Fortsätt redigera</string>
+  <string name="dialog_label_delete_lead">Radera etiketten ”%1$s”?</string>
+  <string name="dialog_label_delete_detail">Dess anteckningar i studieblock raderas också. Detta kan inte ångras.</string>
+  <plurals name="dialog_label_delete_orphans_detail">
+    <item quantity="one">%1$d bokmärke har ingen annan etikett.</item>
+    <item quantity="other">%1$d bokmärken har ingen annan etikett.</item>
+  </plurals>
+  <plurals name="dialog_label_delete_both">
+    <item quantity="one">Radera etikett och %1$d bokmärke</item>
+    <item quantity="other">Radera etikett och %1$d bokmärken</item>
+  </plurals>
+  <string name="dialog_label_delete_both_consequence">Bokmärkena och deras anteckningar raderas.</string>
+  <string name="dialog_label_delete_only_consequence">Bokmärkena finns kvar, utan etikett.</string>
+  <plurals name="dialog_bookmarks_remove_lead">
+    <item quantity="one">Ta bort det här bokmärket?</item>
+    <item quantity="other">Ta bort %1$d bokmärken?</item>
+  </plurals>
+  <plurals name="dialog_bookmarks_remove_detail">
+    <item quantity="one">Dess anteckning tas också bort.</item>
+    <item quantity="other">Deras anteckningar tas också bort.</item>
+  </plurals>
+  <string name="dialog_labels_reset_workspace_lead">Ta bort alla etiketter för automatisk tilldelning från den här arbetsytan?</string>
+  <string name="dialog_labels_reset_hidden_lead">Visa alla dolda etiketter igen?</string>
+  <string name="dialog_labels_reset_shown_detail">Etiketter som du dolde i listan visas igen.</string>
+  <!--end dialog copy: B2a-->
+  <!--dialog copy: B3c-->
+  <string name="install_document_question">Installera ”%s”?</string>
+  <string name="install_action">Installera</string>
+  <string name="install_from_file_question">Installera dokument från en fil?</string>
+  <string name="overwrite_files_detail">Dessa filer finns redan:%s</string>
+  <string name="import_studypads_question">Importera dessa studieblock?</string>
+  <string name="import_action">Importera</string>
+  <string name="restore_backup_question">Återställa dokumenten i den här säkerhetskopian?</string>
+  <string name="restore_backup_detail">Den här filen är en säkerhetskopia av AndBible-dokument.</string>
+  <string name="update_document_question">Uppdatera det här dokumentet?</string>
+  <string name="update_action">Uppdatera</string>
+  <string name="download_documents_question">Ladda ner dokument?</string>
+  <string name="download_persecution_warning">Om du bor i ett land med förföljelse kan du behöva vara försiktig när du laddar ner kristet material via internet. Du kanske hellre vill skaffa zip-filer med dokument på ett säkrare sätt och installera dem via ”%1$s”. Alla nedladdningar från dokumentservrar är krypterade (HTTPS).</string>
+  <string name="download_action">Ladda ner</string>
+  <string name="download_dont_ask_again">Ladda ner, fråga inte igen</string>
+  <string name="download_dont_ask_again_consequence">Nedladdningar startar framöver utan den här frågan.</string>
+  <string name="passphrase_did_not_work">Lösenfrasen fungerade inte.</string>
+  <string name="try_again">Försök igen</string>
+  <string name="interrupted_downloads_lead">Ladda ner dessa dokument igen?</string>
+  <string name="interrupted_downloads_detail">Nedladdningen avbröts, så de installerades inte.</string>
+  <string name="external_link_open_question">Öppna den här länken i webbläsaren?</string>
+  <string name="open_action">Öppna</string>
+  <string name="notification_permission_question">Tillåta aviseringar?</string>
+  <string name="notification_permission_detail">Aviseringar visar status för nedladdning, bearbetning och uppläsning.</string>
+  <string name="allow_action">Tillåt</string>
+  <string name="rate_question">Betygsätta och recensera appen?</string>
+  <string name="bug_report_email_question">Skicka felrapporten med e-post?</string>
+  <string name="continue_action">Fortsätt</string>
+  <string name="delete_search_index_question">Radera sökindexet för ”%s”?</string>
+  <string name="remove_custom_repository_question">Ta bort den anpassade katalogen ”%s”?</string>
+  <string name="download_document_question">Ladda ner ”%s”?</string>
+  <string name="choose_file_action">Välj fil</string>
+  <string name="old_webview_question">Använda appen med en gammal WebView?</string>
+  <string name="incomplete_translation_question">Fortsätta med en ofullständig översättning?</string>
+  <string name="rate_action">Betygsätt</string>
+  <!--end dialog copy: B3c-->
+  <!--dialog copy: B2b-->
+  <string name="my_document_delete_lead">Radera dokumentet ”%s”?</string>
+  <string name="my_document_page_delete_lead">Radera sidan ”%s”?</string>
+  <string name="my_document_cannot_delete_ai_lead">AI-dokument kan inte raderas så länge de innehåller sidor.</string>
+  <string name="my_document_cannot_delete_ai_detail">Radera sidorna först.</string>
+  <string name="reading_progress_new_cycle_lead">Starta en ny läsningscykel?</string>
+  <string name="reading_progress_new_cycle_detail">Dina framsteg spåras från början. Data från din föregående cykel sparas.</string>
+  <string name="reading_progress_new_cycle_start">Starta</string>
+  <string name="reset_plan_lead">Återställa den här planen?</string>
+  <string name="reset_plan_detail">Ditt startdatum och dina framsteg i den här planen rensas.</string>
+  <string name="set_current_day_lead">Ange %1$s som aktuell dag?</string>
+  <string name="set_current_day_detail">Alla tidigare dagar markeras som lästa.</string>
+  <string name="plan_duplicate_user_plan_lead">En läsningsplansfil har samma namn som en inbyggd plan.</string>
+  <string name="plan_duplicate_user_plan_detail">Planfilen kan inte listas. Byt namn på filen i mappen jsword/readingplan och behåll filändelsen .properties.</string>
+  <string name="background_image_delete_lead">Radera den här bakgrundsbilden?</string>
+  <string name="background_image_delete_detail">Arbetsytor som fortfarande använder den får ingen bild.</string>
+  <string name="reset_values_lead">Återställa alla dessa värden?</string>
+  <string name="revert_setting_lead">Återgå till det ärvda värdet för den här inställningen?</string>
+  <string name="revert_setting_confirm">Återgå</string>
+  <string name="reset_settings_screen_lead">Återställa inställningarna på den här skärmen?</string>
+  <string name="reset_settings_screen_detail">De återgår till sina standardvärden.</string>
+  <string name="memorize_unmark_lead">Ta bort memorerad status för ”%s”?</string>
+  <string name="memorize_remove_target_lead">Ta bort memoreringsmålet ”%s”?</string>
+  <string name="dialog_apply">Tillämpa</string>
+  <string name="dialog_dont_apply">Tillämpa inte</string>
+  <!--/dialog copy: B2b-->
+  <!--dialog copy: B3b-->
+  <string name="cloud_replace_confirm">Ersätt</string>
+  <string name="cloud_join_plan_title">Molnet har redan data</string>
+  <string name="cloud_join_plan_lead">Välj vad som ska göras för varje kategori.</string>
+  <string name="cloud_join_merge">Slå ihop</string>
+  <string name="cloud_join_merge_detail">Kombinera den här enheten och molnet</string>
+  <string name="cloud_join_fetch">Kopiera från molnet</string>
+  <string name="cloud_join_fetch_detail">Ersätt den här enhetens data</string>
+  <string name="cloud_join_create">Kopiera till molnet</string>
+  <string name="cloud_join_create_detail">Ersätt molnets data</string>
+  <string name="cloud_join_disable">Synkronisera inte</string>
+  <string name="cloud_join_disable_detail">Låt den här kategorin vara avstängd</string>
+  <string name="cloud_join_upload_note">%s: inga data i molnet ännu, de laddas upp från den här enheten.</string>
+  <string name="cloud_join_confirm_title">Starta synkronisering?</string>
+  <string name="cloud_join_confirm_lead">Så här går det till:</string>
+  <string name="cloud_join_outcome_merge">%s: sammanslaget med molnet. Inget går förlorat.</string>
+  <string name="cloud_join_outcome_fetch">%s: data på den här enheten ersätts med molnets.</string>
+  <string name="cloud_join_outcome_create">%s: data i molnet ersätts med den här enhetens.</string>
+  <string name="cloud_join_outcome_disable">%s: förblir avstängt.</string>
+  <string name="cloud_join_outcome_upload">%s: uppladdat från den här enheten.</string>
+  <string name="cloud_join_warning">Ersatta data kan inte återställas. Gör en säkerhetskopia först om du är osäker.</string>
+  <string name="cloud_join_next">Nästa</string>
+  <string name="cloud_join_back">Tillbaka</string>
+  <string name="cloud_join_start">Starta synkronisering</string>
+  <string name="cloud_join_replace">Ersätt och synkronisera</string>
+  <string name="sign_in_failed_lead">Det gick inte att logga in på synkroniseringstjänsten.</string>
+  <string name="sync_too_old_lead">Den här appen är för gammal för att synkronisera %s.</string>
+  <string name="sync_patch_gap">Synkroniseringen av %s är pausad: ändringar från en annan enhet saknas på servern. Inkommande ändringar från alla dina enheter är pausade tills de saknade ändringarna kommer fram eller du hoppar över dem; dina ändringar på den här enheten laddas fortfarande upp. Öppna synkroniseringsinställningarna för att hoppa över dem.</string>
+  <string name="sync_upload_refused_report">Dina ändringar i %s kunde inte laddas upp vid flera synkroniseringar i rad: servern vägrar den nya filen. Ändringar från dina andra enheter kommer fortfarande fram. Rapportera det här problemet till utvecklarna.</string>
+  <string name="sync_join_waits">Synkroniseringen av %s väntar: dess data i molnet saknas eller är ofullständig (en annan enhet kanske fortfarande kopierar sina data till molnet). Ingenting på den här enheten har ändrats. Öppna synkroniseringsinställningarna för att bestämma vad du vill göra.</string>
+  <string name="sync_merge_patch_gap">%s kunde inte slås ihop: ändringar från en annan enhet saknas på servern. Den här enhetens data är oförändrade och dess synkronisering är avstängd. Slå på dess synkronisering igen för att slå ihop utan de saknade ändringarna, eller kopiera molnets data i stället, vilket ersätter den här enhetens egna data.</string>
+  <string name="sync_merge_skip_gap_lead">Hoppa över de saknade ändringarna och slå ihop %s?</string>
+  <string name="sync_merge_skip_gap_detail">Ändringar från en annan enhet saknas på servern. Överhoppade ändringar kommer aldrig fram till den här enheten, och senare ändringar som beror på dem kan tas bort. Om du avbryter förblir den här enhetens data oförändrade och dess synkronisering avstängd; du kan fortfarande kopiera molnets data i stället, vilket ersätter den här enhetens egna data.</string>
+  <string name="sync_merge_skip_gap">Hoppa över och slå ihop</string>
+  <string name="sync_fetch_skip_gap_lead">Ändringar saknas i %s. Hoppa över dem?</string>
+  <string name="sync_fetch_skip_gap_detail">Molnets data kopierades, men ändringar från en annan enhet saknas på servern, så nyare ändringar från alla dina enheter är pausade tills de kommer fram. Överhoppade ändringar kommer aldrig fram till den här enheten, och senare ändringar som beror på dem kan tas bort. Du kan också vänta och hoppa över dem senare i synkroniseringsinställningarna.</string>
+  <string name="sync_skip_gap_not_now">Inte nu</string>
+  <string name="sync_patch_gap_row_title">Saknade ändringar: %s</string>
+  <string name="sync_patch_gap_row_summary">Ändringar från en annan enhet saknas på servern, så inkommande ändringar från alla dina enheter är pausade. Tryck för att hoppa över de saknade ändringarna på den här enheten.</string>
+  <string name="sync_skip_gap_lead">Hoppa över de saknade ändringarna i ”%s”?</string>
+  <string name="sync_skip_gap_detail">De saknade ändringarna från den enheten kommer aldrig fram till den här enheten, och senare ändringar som beror på dem kan tas bort. Det gäller bara den här enheten: var och en av dina andra enheter måste avgöra det själv.</string>
+  <string name="sync_skip_gap_confirm">Hoppa över</string>
+  <string name="sync_skip_gap_changed">Inget hoppades över i ”%s”: de saknade ändringarna är inte längre de som visades för dig, eller så gick det inte att lista alla. Om ändringar fortfarande saknas, tryck på dem igen.</string>
+  <string name="sync_too_old_detail">Molndata använder en nyare version än appen stöder. Synkroniseringen för dem är avstängd tills vidare; uppdatera appen för att slå på den igen.</string>
+  <string name="backup_replace_lead">Ersätta dina %s med säkerhetskopian?</string>
+  <string name="backup_replace_detail">Det som finns på den här enheten nu skrivs över och kan inte återskapas.</string>
+  <string name="reset_database_lead">Återställa ”%1$s” till ursprungsläget?</string>
+  <string name="reset_database_detail">Alla data i den raderas permanent. Detta kan inte ångras.</string>
+  <string name="reset_database_button">Återställ</string>
+  <string name="restore_all_lead">Ersätta dina anteckningar, bokmärken, studieblock, läsningsplaner och arbetsytor?</string>
+  <string name="restore_or_import_lead">Återställa eller importera %s?</string>
+  <string name="restore_consequence">Ersätter det som finns på den här enheten med säkerhetskopian.</string>
+  <string name="import_consequence">Lägger till säkerhetskopians objekt till det som finns på den här enheten.</string>
+  <string name="sync_start_syncing">Börja synkronisera</string>
+  <string name="sync_reset_lead">Logga ut och återställa synkroniseringen?</string>
+  <string name="sync_reset_detail">Du måste ställa in synkroniseringen igen.</string>
+  <string name="webdav_forget_certificate_lead">Glöm det betrodda servercertifikatet?</string>
+  <string name="webdav_forget_certificate_detail">Du blir ombedd att bekräfta certifikatet igen vid nästa anslutning.</string>
+  <string name="webdav_forget_certificate_confirm">Glöm</string>
+  <string name="cloud_doc_remove_all_lead">Ta bort ”%1$s” från molnet och alla dina enheter?</string>
+  <string name="cloud_doc_remove_cloud_lead">Ta bort ”%1$s” från molnet?</string>
+  <string name="cloud_doc_purge_lead">Ta bort ”%1$s” permanent från molnhistoriken?</string>
+  <string name="cloud_doc_remove_all_detail">Detta raderar också kopiorna på den här enheten och på varje annan enhet med dokumentsynkronisering på.</string>
+  <string name="cloud_doc_remove_cloud_detail">Kopior på den här enheten behålls. Enheter med dokumentsynkronisering på tar bort dem också.</string>
+  <string name="cloud_doc_purge_detail">En enhet som fortfarande har en kopia kan ladda upp den igen vid nästa synkronisering.</string>
+  <string name="cloud_doc_block_confirm_button">Synkronisera inte</string>
+  <plurals name="cloud_doc_bulk_remove_all_lead">
+    <item quantity="one">Ta bort %1$d dokument från molnet och alla dina enheter?</item>
+    <item quantity="other">Ta bort %1$d dokument från molnet och alla dina enheter?</item>
+  </plurals>
+  <plurals name="cloud_doc_bulk_remove_cloud_lead">
+    <item quantity="one">Ta bort %1$d dokument från molnet?</item>
+    <item quantity="other">Ta bort %1$d dokument från molnet?</item>
+  </plurals>
+  <plurals name="cloud_doc_bulk_purge_lead">
+    <item quantity="one">Ta bort %1$d dokument permanent från molnhistoriken?</item>
+    <item quantity="other">Ta bort %1$d dokument permanent från molnhistoriken?</item>
+  </plurals>
+  <plurals name="cloud_doc_bulk_block_lead">
+    <item quantity="one">Sluta synkronisera %1$d dokument till molnet?</item>
+    <item quantity="other">Sluta synkronisera %1$d dokument till molnet?</item>
+  </plurals>
+  <string name="new_sync_targets_lead">Fler av dina data kan nu synkroniseras</string>
+  <string name="new_sync_targets_detail">Mina dokument, AI-inställningar och läsframsteg kan också synkroniseras. Slå på dem i inställningarna för enhetssynkronisering.</string>
+  <!--end dialog copy: B3b-->
+  <!--welcome screen and link errors-->
+  <string name="welcome_tab_easy">Enkelt</string>
+  <string name="welcome_tab_advanced">Avancerat</string>
+  <string name="welcome_quick_start_title">Snabbstart</string>
+  <string name="welcome_quick_start_message">Ladda ner rekommenderade biblar, ordböcker och korsreferenser för att komma igång.</string>
+  <string name="welcome_quick_start_button">Ladda ner och starta</string>
+  <string name="welcome_redownload_hint">Tidigare dokument hittades</string>
+  <string name="welcome_redownload_hint_action">Ladda ner igen</string>
+  <string name="error_opening_link">Det gick inte att öppna länken. Ingen app hittades som kan hantera: %s</string>
 </resources>

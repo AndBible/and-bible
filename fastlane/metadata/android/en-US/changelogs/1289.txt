@@ -1,0 +1,10 @@
+AndBible 6.0: one Bible study app for phone, tablet and computer, now also on Windows and Linux.
+
+• A renewed interface, shared by every platform
+• Sync bookmarks, notes, StudyPads and reading plans via Google Drive, Nextcloud, WebDAV or iCloud Drive
+• Search from the title bar; results open over the text
+• Home-screen widgets: a daily verse and Speak controls
+• Searchable settings and an activity list
+• New tutorial videos and user guide
+
+Bugs or ideas: Menu → Feedback / bug report.

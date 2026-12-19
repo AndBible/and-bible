@@ -1,5 +1,37 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <resources>
+  <string name="desktop_webview2_startup_error">AndBible nije mogao pokrenuti WebView2, koji je potreban za prikaz biblijskog teksta. Instalirajte ili popravite Microsoft Edge WebView2 Evergreen Runtime s:\n%1$s\n\nPojedinosti su u datoteci dnevnika:\n%2$s</string>
+  <string name="desktop_webview2_graphics_error">AndBible zahtijeva Direct3D grafiku za prikaz biblijskog teksta pomoću WebView2. Trenutni grafički renderer je %1$s. Provjerite grafički upravljački program i podršku za Direct3D.\n\nPojedinosti su u datoteci dnevnika:\n%2$s</string>
+  <string name="desktop_webview2_no_direct3d_adapter">AndBible zahtijeva Direct3D 12 grafiku za prikaz biblijskog teksta pomoću WebView2, ali nijedan grafički adapter ovog računala ne može se koristiti za to: %1$s. Noviji grafički upravljački program mogao bi pomoći.\n\nDetalji su u datoteci dnevnika:\n%2$s</string>
+  <string name="desktop_ui_scale_title">Mjerilo sučelja</string>
+  <string name="desktop_ui_scale_percent">%d%%</string>
+  <string name="desktop_ui_scale_current_value">Trenutna vrijednost: %s</string>
+  <string name="desktop_ui_scale_effective">%1$d%% (ova sesija: %2$d%%)</string>
+  <string name="desktop_ui_scale_overridden">%d%% (nadjačano u ovoj sesiji)</string>
+  <string name="desktop_ui_scale_overridden_effective">%1$d%% (nadjačano u ovoj sesiji: %2$d%%)</string>
+  <string name="desktop_ui_scale_summary">Prilagodite automatsko mjerilo sučelja. Potrebno je ponovno pokretanje. Veličina biblijskog teksta postavlja se zasebno.</string>
+  <string name="desktop_update_setting_title">Provjeri ažuriranja</string>
+  <string name="desktop_update_interval_daily">Dnevno</string>
+  <string name="desktop_update_interval_weekly">Tjedno</string>
+  <string name="desktop_update_interval_monthly">Mjesečno</string>
+  <string name="desktop_update_interval_never">Nikad</string>
+  <string name="desktop_update_setting_summary">S github.com</string>
+  <string name="desktop_beta_update_setting_title">Nudi javna beta ažuriranja</string>
+  <string name="desktop_beta_update_setting_summary">Nudi i javne beta verzije. Kad je isključeno, beta instalacija dobiva samo produkcijska izdanja.</string>
+  <string name="desktop_update_consent_title">Provjeriti ažuriranja?</string>
+  <string name="desktop_update_consent_message">AndBible može jednom tjedno provjeriti github.com za noviju verziju. GitHub vidi vašu IP adresu; ništa drugo se ne šalje. To možete promijeniti kasnije u Postavkama.</string>
+  <string name="desktop_update_consent_yes">Provjeri ažuriranja</string>
+  <string name="desktop_update_consent_no">Ne provjeravaj</string>
+  <string name="desktop_update_available_title">Dostupna je nova verzija</string>
+  <string name="desktop_update_available_message">Dostupan je AndBible %1$s. Imate %2$s.</string>
+  <string name="desktop_update_download">Preuzmi</string>
+  <string name="desktop_update_whats_new">Što je novo</string>
+  <string name="desktop_update_snooze_day">Podsjeti me sutra</string>
+  <string name="desktop_update_snooze_week">Podsjeti me za tjedan dana</string>
+  <string name="desktop_update_snooze_month">Podsjeti me za mjesec dana</string>
+  <string name="desktop_update_skip">Preskoči ovu verziju</string>
+  <string name="desktop_update_dont_notify">Ne obavještavaj me o ažuriranjima</string>
+  <string name="desktop_update_reenable">Provjere ažuriranja možete ponovno uključiti u Postavkama → Provjeri ažuriranja.</string>
   <string name="app_name_andbible">AndBible</string>
   <string name="app_name_short">Biblija Studij</string>
   <string name="app_name_medium">Biblija Studij (AndBible)</string>
@@ -32,6 +64,17 @@
   <string name="other">Ostalo</string>
   <string name="contact">Kontakt</string>
   <string name="help_and_tips">Pomoć i savjeti</string>
+  <string name="help_tab_tips">Savjeti</string>
+  <string name="help_tab_user_guide">Korisnički priručnik</string>
+  <string name="help_user_guide_intro">Cjeloviti korisnički priručnik nalazi se na andbible.org. Stranice se otvaraju u vašem pregledniku.</string>
+  <string name="help_user_guide_home">Početna stranica priručnika</string>
+  <string name="help_read_in_user_guide">Pročitajte u korisničkom priručniku</string>
+  <string name="help_in_user_guide">Pomoć u korisničkom priručniku</string>
+  <string name="help_matching_section">Odgovarajući odjeljak</string>
+  <string name="help_read_page">Pročitajte u korisničkom priručniku: %1$s</string>
+  <string name="help_tutorial_videos">Video upute</string>
+  <string name="help_watch_in_order">Pogledajte video upute redom</string>
+  <string name="help_play_video">Pokreni video: %1$s</string>
   <string name="administration">Upravljanje</string>
   <string name="rate_application">Ocijenite aplikaciju</string>
   <string name="chooce_document">Odaberi dokument</string>
@@ -49,15 +92,20 @@
   <string name="indexing_wait_msg">Kada popisivanje završi bit ćete vraćeni na zaslon za pretraživanje.</string>
   <string name="index_create">Stvori</string>
   <string name="rebuild_index">Ponovno stvori popis</string>
-  <string name="search_in">Pretraži u %s</string>
   <string name="do_in_background">Nastavi u pozadini</string>
   <string name="rebuild_index_button">Ponovno stvori</string>
   <string name="creating_index_for">Stvori popis za %s…</string>
+  <!--Progress texts of JSword jobs (installing and downloading documents)-->
+  <string name="installing_book">Instaliranje knjige: %s</string>
+  <string name="downloading_job">Preuzimanje: %s</string>
+  <string name="downloading_files">Preuzimanje datoteka</string>
+  <string name="install_initializing">Pokretanje</string>
+  <string name="install_copying_config">Kopiranje konfiguracijske datoteke</string>
+  <string name="progress_done">Gotovo</string>
   <!--X results in module Y-->
   <string name="search_with_results2">%1$s rezultata u %2$s</string>
   <!--Tasks-->
   <string name="progress_status">Napredak</string>
-  <string name="task_kill_warning">Zadatci koji dugo traju mogu biti prekinuti ako se prebacite u drugu aplikaciju prije završetka.</string>
   <string name="no_tasks_running">Nijedan se zadatak trenutno ne obavlja.</string>
   <!--Search-->
   <string name="search_words_group_prompt">Pretraži retke</string>
@@ -68,6 +116,8 @@
   <string name="search_result_count">Pronađeno %d rezultata</string>
   <string name="search_showing_first">Previše rezultata. Prikazujem prvih %d</string>
   <string name="search_bible_section_group_prompt">Gdje tražiti</string>
+  <string name="search_type_prompt">Vrsta pretrage</string>
+  <string name="search_show_results">Prikaži rezultate pretrage</string>
   <string name="search_all_bible">Cijela Biblija</string>
   <string name="search_new_testament">Novi zavjet</string>
   <string name="search_old_testament">Stari zavjet</string>
@@ -80,8 +130,47 @@
   <string name="search_what">Pretraži %s</string>
   <!--Multi-translation search-->
   <string name="search_translations">Prijevodi</string>
+  <string name="recent_searches">Nedavne pretrage</string>
+  <!--F6: the reading toolbar's search mode. NB search_options, not search_settings: the latter
+         already exists (line ~819) as the Settings screen's "search within settings" hint, a
+         different meaning that happens to share the English wording.-->
+  <string name="search_close">Zatvori pretragu</string>
+  <string name="search_options">Postavke pretrage</string>
+  <string name="search_submit">Pretraži</string>
+  <string name="search_clear">Očisti tekst pretrage</string>
+  <string name="search_engine_changed_reindex">Pretraživač je ažuriran. Indeks pretrage potrebno je ponovno izraditi; to može potrajati.</string>
+  <string name="search_unsupported_syntax">Ova pretraga koristi sintaksu koja nije podržana: %s</string>
+  <string name="search_regex">Regularni izraz (eksperimentalno)</string>
+  <string name="search_regex_summary">Regex</string>
+  <string name="search_results_truncated">Pretraživanje je trajalo predugo i zaustavljeno je. Rezultati su nepotpuni; pokušajte s jednostavnijim izrazom.</string>
+  <string name="search_invalid_regex">Nevažeći regularni izraz: %1$s</string>
+  <string name="search_regex_too_many_wildcards">Ovaj regularni izraz ima previše otvorenih zamjenskih znakova (kao što su .* ili \\w+). Upotrijebite ih manje ili ih suzite, na primjer .{0,40}.</string>
+  <string name="search_regex_nested_repetition">Ovaj regularni izraz ponavlja grupu koja i sama sadrži ponavljanje, na primjer (a+)+. Takvo podudaranje može trajati praktički beskonačno. Prepišite ga bez ugniježđenih ponavljanja.</string>
+  <string name="search_regex_busy">Prethodno pretraživanje regularnim izrazom još se izvodi u pozadini. Pokušajte ponovno za trenutak; ako se ne završi, ponovno pokrenite aplikaciju.</string>
+  <!--F6: shown while indexing runs inside the reading view's search sheet. Distinct from
+         indexing_wait_msg, which says the user will be taken to the search screen — true of the
+         classic Activity chain, false here, where the search runs in place.-->
+  <string name="search_indexing_then_search">Kad indeksiranje završi, pretraga će se automatski pokrenuti.</string>
+  <!--F6 Task 10: shown as a snackbar when the reading view's search finds the active document
+         unsearchable at all — a dictionary or SWORD general book. Replaces two prior silent
+         no-ops (a zero-result search, and an unindexed EPUB that did nothing).-->
+  <string name="search_not_available_for_document">Dokument %1$s nije moguće pretraživati</string>
+  <!--Same message when the document has no name to show — reachable when the reading view has no
+         current document at all (e.g. an error page), which is itself one of the unsearchable cases.-->
+  <string name="search_not_available">Ovaj dokument nije moguće pretraživati</string>
+  <string name="search_indexing_notification_title">Izrada indeksa pretrage</string>
   <string name="choose_translations">Odaberi prijevode…</string>
-  <string name="multi_search_results">%1$d redaka u %2$d prijevoda</string>
+  <string name="multi_search_count_summary">%1$s u %2$s</string>
+  <plurals name="multi_search_verse_count">
+    <item quantity="one">%1$d stih</item>
+    <item quantity="few">%1$d stiha</item>
+    <item quantity="other">%1$d stihova</item>
+  </plurals>
+  <plurals name="multi_search_translation_count">
+    <item quantity="one">%1$d prijevod</item>
+    <item quantity="few">%1$d prijevoda</item>
+    <item quantity="other">%1$d prijevoda</item>
+  </plurals>
   <string name="search_index_not_created">nema indeksa</string>
   <!--Preferences-->
   <string name="prefs_show_verseno_title">Brojevi poglavlja i redaka</string>
@@ -89,15 +178,25 @@
   <string name="prefs_e_ink_mode_title">Crno-bijeli način</string>
   <string name="prefs_eink_mode_summary">Koristite aplikaciju u monokromatskom (jednobojnom) načinu, prilagođenom za E-ink uređaje.</string>
   <string name="prefs_display_color_mode_title">Način prikaza boja</string>
-  <string name="prefs_display_color_mode_summary">Odaberite kako se prikazuju boje. Boja e-ink zadržava crno-bijelu osnovu, ali prikazuje boje straničnika, pokazatelj aktivnog prozora i pomoćne linije u boji — za zaslone u boji tipa e-ink.</string>
+  <string name="prefs_display_color_mode_summary">Odaberite kako se prikazuju boje. Monokromatski način koristi samo crnu i bijelu boju, za e-ink zaslone; označene zabilješke prikazuju se podebljano. Obojeni e-ink izgleda kao monokromatski, ali zadržava boje isticanja i podcrtavanja zabilješki — za obojene e-ink zaslone.</string>
+  <string name="prefs_use_system_colors_title">Koristi boje sustava (Material You)</string>
+  <string name="prefs_use_system_colors_summary">Prati boje vaše pozadinske slike. Boja radne površine i načini boja za e-ink i dalje imaju prednost.</string>
+  <string name="prefs_exact_workspace_color_title">Koristi točnu boju radne površine</string>
+  <string name="prefs_exact_workspace_color_summary">Alatna traka za čitanje i gumbi aktivnog prozora prikazuju boju vaše radne površine točno onako kako ste je odabrali, umjesto blažeg tona izvedenog iz nje.</string>
   <string name="prefs_display_color_mode_normal">Normalno</string>
   <string name="prefs_display_color_mode_bw">Crno-bijelo</string>
+  <string name="prefs_display_color_mode_monochrome">Jednobojno</string>
   <string name="prefs_display_color_mode_color_eink">Boja e-ink</string>
   <string name="prefs_eink_settings_cat">E-ink postavke</string>
   <string name="prefs_eink_display_title">E-ink značajke</string>
   <string name="prefs_eink_display_summary">Omogući značajke specifične za e-ink (gumbi za listanje stranica, pomoćne linije za pomicanje)</string>
   <string name="prefs_disable_animations_title">Isključite animacije</string>
   <string name="prefs_disable_animations_summary">Isključite razne animacije kao što su neprimjetno pomicanje.</string>
+  <string name="prefs_show_activity_in_menu_title">Prikaži pozadinsku aktivnost u izborniku</string>
+  <string name="prefs_show_activity_in_menu_summary">Napredak preuzimanja, sinkronizacije i indeksiranja te pogreške, u izborniku ⋮</string>
+  <string name="prefs_system_notifications_title">Sistemske obavijesti</string>
+  <string name="prefs_system_notifications_denied">Isključeno u iOS postavkama</string>
+  <string name="prefs_system_notifications_summary">Obavijesti o neuspjelim pozadinskim poslovima, dugim preuzimanjima koja završe dok je AndBible u pozadini te o njihovu napretku</string>
   <string name="prefs_disable_click_to_edit_title">Onemogući uređivanje klikom u radnoj bilježnici</string>
   <string name="prefs_disable_click_to_edit_summary">Zahtijeva korištenje gumba za uređivanje bilješki u radnoj bilježnici.</string>
   <string name="prefs_notes_content_type_title">Format za nove bilješke straničnika</string>
@@ -138,6 +237,13 @@
   <string name="prefs_auto_track_reading_summary">Automatski označi poglavlja kao pročitana kad ih listaš</string>
   <string name="reading_progress_read_count_scale">Broj\nPročitanog</string>
   <string name="reading_progress_percent_read_scale">Postotak\nPročitanog</string>
+  <string name="monochrome_activity_count">Broj aktivnosti: %d</string>
+  <string name="monochrome_cell_count">%d x</string>
+  <string name="monochrome_cell_level">%d/4</string>
+  <string name="monochrome_percent">%s%%</string>
+  <string name="monochrome_count">Broj: %d</string>
+  <string name="monochrome_level">Razina: %d/4</string>
+  <string name="monochrome_buckets">Sivo: nema; obrubljeno: djelomično; ispunjeno: puno ili najviša razina. Odaberite stavku za točne vrijednosti.</string>
   <string name="reading_progress_percent_label">%d%%</string>
   <string name="reading_progress_history_title">Povijest čitanja</string>
   <string name="reading_progress_history_for">Napredak čitanja za %1$s</string>
@@ -155,10 +261,19 @@
   <string name="prefs_night_mode_automatic">Automatski</string>
   <string name="prefs_night_mode_system">Sustavni</string>
   <string name="options_menu_night_mode">Noćni način rada</string>
+  <string name="options_menu_sync_now">Sinkroniziraj sada</string>
+  <string name="exit_sync_title">Sinkronizacija promjena…</string>
+  <string name="exit_sync_body">Šaljem vaše promjene na vaše druge uređaje. To može potrajati nekoliko sekundi.</string>
+  <string name="exit_sync_quit_now">Izađi sada</string>
+  <string name="exit_sync_closing">Zatvaranje…</string>
+  <string name="sync_now_no_network">Nema mrežne veze</string>
   <string name="prefs_navigate_to_verse_title">Idi na redak</string>
   <string name="prefs_navigate_to_verse_summary">Odaberi redak (i poglavlje) kada se označi odlomak</string>
   <string name="prefs_open_links_in_special_window_title">Prozor sa poveznicama</string>
   <string name="prefs_open_links_in_special_window_summary">Otvori poveznice u posebnom prozoru za brži prikaz referenci i Strongova</string>
+  <string name="prefs_trusted_link_domains_title">Pouzdane domene poveznica</string>
+  <string name="prefs_trusted_link_domains_summary">Poveznice na ove domene otvaraju se bez pitanja. Poništite odabir domene da bi vas se ponovno pitalo.</string>
+  <string name="prefs_trusted_link_domains_empty">Još nema nijedne. Označite \"Ne pitaj ponovno\" pri otvaranju poveznice da biste dodali njezinu domenu.</string>
   <string name="prefs_text_size_sample_text">Uzorak teksta</string>
   <string name="prefs_screen_keep_on_title">Zadrži zaslon uključenim</string>
   <string name="prefs_screen_keep_on_summary">Onemogući zaslon da ide u mirovanje</string>
@@ -197,6 +312,16 @@
   <string name="workspace_text_options_link_summary">Uredi postavke prikaza teksta za ovu radnu površinu</string>
   <string name="global_text_options_link">Globalne opcije teksta</string>
   <string name="global_text_options_link_summary">Uredi zadane postavke prikaza teksta za sve radne površine</string>
+  <string name="text_options_inherited_workspace">Radna površina</string>
+  <!--Text options of a workspace: the current window keeps its own value of this setting, so a change here does not show in it-->
+  <string name="text_options_window_override_chip">Vlastita vrijednost u ovom prozoru</string>
+  <!--Confirm dialog lead (opened by tapping the "own value in this window" chip); %s is the setting's name-->
+  <string name="text_options_window_override_confirm">Koristiti vrijednost radne površine „%s” u ovom prozoru?</string>
+  <string name="text_options_window_override_confirm_detail">Vlastita vrijednost prozora bit će uklonjena.</string>
+  <string name="text_options_window_override_note">Trenutni prozor ima vlastitu postavku za ovo, pa se promjene napravljene ovdje u njemu ne vide.</string>
+  <!--Button: drop the current window's own value so it follows the workspace setting-->
+  <string name="text_options_use_in_window">Koristi i za ovaj prozor</string>
+  <string name="text_options_inherited_global">Globalno</string>
   <string name="prefs_font_and_colors_title">Font i boje</string>
   <string name="prefs_text_layout_title">Izgled teksta</string>
   <string name="prefs_strongs_and_morphology_title">Strongovi brojevi i morfologija</string>
@@ -218,12 +343,13 @@
   <string name="line_spacing_title">Razmak između redova</string>
   <string name="line_spacing_summary">Postavite razmak između redova</string>
   <string name="select_none">Poništi odabrano</string>
-  <string name="reset_are_you_sure">Jeste li sigurni da želite poništiti sve ove vrijednosti?</string>
   <string name="window_pinning_menutitle">Prikvačivanje prozora</string>
   <string name="hide_window_buttons_title">Sakrij gumbe prozora</string>
   <string name="hide_window_buttons_summary">Skriveni su gumbi prozora koji se prikazuju sa desne strane pregleda Biblije. Linija za navigaciju prozora u dnu je i dalje prikazana i možete otvoriti skočni izbornik dugim pritiskom na njega</string>
   <string name="hide_bible_reference_overlay_title">Sakrij prikrivajući prikaz za reference Biblije</string>
   <string name="hide_bible_reference_overlay_summary">Ne prikazuj polu-providni prekrivajući prikaz za reference Biblije kada je aplikacija u načinu cijelog zaslona</string>
+  <string name="text_under_window_buttons_title">Prikaži tekst ispod gumba prozora</string>
+  <string name="text_under_window_buttons_summary">Tekst Biblije proteže se do dna zaslona, ispod trake s gumbima prozora. Kada je isključeno, ispod trake ostaje slobodan pojas u donjim prozorima preko kojih se traka proteže.</string>
   <string name="full_screen_hide_buttons_pref_title">Sakrij liniju gumba prozora u načinu rada cijelog zaslona</string>
   <string name="full_screen_hide_buttons_pref_summary">Automatski sakrij liniju gumba prozora sa dna zaslona, kada se prebacuje u način rada cijelog zaslona</string>
   <string name="prefs_hide_status_bar_title">Sakrij statusnu traku</string>
@@ -241,6 +367,8 @@
   <string name="word_not_found_in_dictionaries">Riječ nije pronađena ni u jednom rječniku</string>
   <string name="prefs_top_margin_title_mm">Gornja margina (%d mm)</string>
   <string name="font_size_title">Veličina teksta</string>
+  <string name="font_preview_verse_number">16</string>
+  <string name="font_preview_verse">Jer Bog je tako zavolio svijet da je dao svoga jedinorođenoga Sina da nijedan koji u njega vjeruje ne propadne, nego da ima život vječni.</string>
   <string name="font_size_title_pt">Veličina teksta (%d pt)</string>
   <string name="prefs_font_text_size_summary">Prilagodite veličinu glavnog teksta</string>
   <string name="pref_font_family_label_name">Stil teksta (%s)</string>
@@ -253,9 +381,12 @@
   <string name="create_bookmark_with_a_note">Napravi novi straničnik sa bilješkom</string>
   <!--Colors preferences-->
   <string name="prefs_text_colors_menutitle">Postavke boja</string>
-  <string name="window_color_settings_title">Postavke boje prozora</string>
-  <string name="workspace_color_settings_title">Zadane postavke boja za radnu površinu</string>
+  <string name="global_color_settings_title">Postavke boja (globalno)</string>
+  <string name="window_color_settings_title">Postavke boja (prozor)</string>
+  <string name="workspace_color_settings_title">Postavke boja (radna površina)</string>
   <string name="color_workspace">Boja radne površine</string>
+  <!--Screen-reader state of the workspace colour swatch when the workspace has no colour of its own and follows the theme-->
+  <string name="color_workspace_default">Zadano</string>
   <string name="color_text">Boja teksta</string>
   <string name="color_background">Boja pozadine</string>
   <string name="colors_day_mode_title">Dnevni način</string>
@@ -273,6 +404,9 @@
   <string name="copy_settings_to_workspace">Radna površina</string>
   <string name="copy_settings_to_window">Prozor %1$d(%2$s:%3$s)</string>
   <string name="copy_settings_to_global">Globalne zadane vrijednosti</string>
+  <string name="copy_settings_to_workspaces">U druge radne površine…</string>
+  <string name="copy_settings_to_global_defaults">U globalne zadane vrijednosti…</string>
+  <string name="menu_back">Natrag</string>
   <string name="change_to_normal">Promijeni u običan prozor</string>
   <string name="window_pin_mode">Prikvači</string>
   <!--Notes screen-->
@@ -286,7 +420,6 @@
   <string name="download_source_last_updated">Lista dokumenata je posljedni put ažurirana: %s.</string>
   <string name="download_refreshing_book_list">Osvježavam listu dostupnih dokumenata sa dokument-poslužitelja...</string>
   <string name="download_source_message1">Dokumenit se preuzimaju sa sljedećih izvora:</string>
-  <string name="download_document_confirm_prefix">Preuzmi</string>
   <string name="error_downloading">Pogreška tijekom preuzimanja. Provjerite vezu sa internetom</string>
   <string name="error_downloading_status">Domaćin poslužitelj %1$s je naišao na pogrešku uslijed %2$s(%3$d)</string>
   <string name="storage_space_warning">Nedovoljno prostora za pohranu.</string>
@@ -296,19 +429,25 @@
   <string name="chooce_language_hint">Jezik</string>
   <string name="one_more_back_press">Dodirnite ponovno natrag kako biste isključili aplikaciju</string>
   <string name="document_filter_results">%d dokumen(a)ta</string>
-  <string name="download_question_title">Želite li nastaviti preuzimanje dokumenata?</string>
-  <string name="download_question_message">Ako živite u zemlji koja progoni,
-možda je potrebno da budete oprezni kada preuzimate kršćanski materijal preko interneta.
-Mogli biste, namjesto toga, da sigurno pribavite zip arhive i instalirate ih putem
-Učitaj dokumente kroz ZIP. Jeste li ste sigurni da želite nastaviti preuzimanje?
-Sva preuzimanja modula kroz repozitorij su šifrirana (HTTPS)</string>
-  <string name="do_not_ask_again">Da, ne pitaj ponovno</string>
+  <string name="document_not_in_any_repository">%1$s nije ni u jednom repozitoriju. Možda ga je potrebno ručno instalirati ili isprobajte sinkronizaciju dokumenata.</string>
+  <string name="activity_show_all">Prikaži sve (%1$d)</string>
+  <string name="activity_failed_badge">%1$d neuspjelo</string>
+  <string name="activity_attention_badge">%1$d traži pažnju</string>
+  <string name="activity_combined_badge">%1$d neuspjelo, %2$d traži pažnju</string>
+  <string name="activity_running_description">Pozadinski posao je u tijeku</string>
+  <string name="activity_running">U tijeku</string>
+  <string name="activity_recent">Nedavno</string>
+  <string name="activity_clear_finished">Očisti završeno</string>
+  <string name="activity_title">Pozadinska aktivnost</string>
+  <string name="activity_empty">Ništa nije u tijeku</string>
+  <string name="activity_failed_toast">%1$s — vidi izbornik</string>
   <string name="recommended_document">Preporučeno!</string>
   <string name="about_version_history">Povijest verzija: %s</string>
   <string name="download_errors">Pogreške preuzimanja</string>
   <string name="failed_repositories_message">Neuspjelo povezivanje na repozitorij sljedećeg dokumenta: \n\n%s\n\n</string>
   <string name="failed_downloads_message">Sljedeće datoteke ne mogu biti preuzete:n\n%s\n\n</string>
   <string name="cant_delete_document">Ovaj dokument se ne može izbrisati</string>
+  <string name="bad_document_warning">Ovaj dokument ima poznate probleme.</string>
   <!--Install zip file-->
   <string name="install_zip">Učitaj dokumente iz Datoteka</string>
   <string name="install_zip_module">Instaliraj biblijski modul</string>
@@ -318,10 +457,9 @@ Sva preuzimanja modula kroz repozitorij su šifrirana (HTTPS)</string>
   <string name="checking_zip_file">Provjeravam zadanu datoteku...</string>
   <string name="invalid_module">Datoteka ne sadrži odgovarajući SWORD modul</string>
   <string name="install_zip_title">Molimo pričekajte. Učitavanje modula iz datoteke u tijeku</string>
-  <string name="overwrite_files">Sljedeće datoteke već postoje: %s Prepisati?</string>
   <string name="overwrite_files_title">Prepisati datoteke?</string>
   <string name="could_not_overwrite_files">Nije moguće zamijeniti datoteke: %s. Osim toga, instalacija je bila uspješna</string>
-  <string name="install_do_you_want">Želite li instalirati modul (%s)?</string>
+  <string name="module_backup_restore">Ova datoteka je sigurnosna kopija AndBible dokumenata. Želite li vratiti njezine dokumente?</string>
   <!--Daily Reading Plan-->
   <string name="rdg_plan_title">Plan čitanja</string>
   <string name="reading_plans_plural">Planovi čitanja</string>
@@ -329,14 +467,8 @@ Sva preuzimanja modula kroz repozitorij su šifrirana (HTTPS)</string>
   <string name="rdg_plan_day">Dan %s</string>
   <string name="rdg_plan_set_start_date">Postavi datum početka...</string>
   <string name="set_current_day">Postaviti na trenutni dan...</string>
-  <string name="msg_set_current_day_reading_plan">Ovim ćete postaviti današnji dan kao trenutni u ovom planu i označiti sve prethodne dane kao pročitane. Želite li nastaviti dalje?</string>
   <string name="done">Gotovo</string>
-  <string name="reset_plan_question">Jeste li sigurni da želite poništiti ovaj plan?</string>
   <string name="import_reading_plan">Uvezite plan čitanja...</string>
-  <string name="plan_duplicate_user_plan">
-    Na SD kartici postoji plan čitanja
-        jsword/readingplan sa istim imenom kao i interni plan. Ne može biti ovdje prikazan.
-        Molimo promijenite naziv datoteke, ostavljajući njen nastavak imena kao .properties</string>
   <string name="plan_name_y1ntpspr">Novi zavjet, Psalmi i Izreke tijekom godine</string>
   <string name="plan_description_y1ntpspr">
 Ljubaznošću Heartlight internet magazina,
@@ -371,7 +503,8 @@ Ljubaznošću Heartlight internet magazina,
   <string name="delete_index">Obriši popis pretraživanja</string>
   <string name="about">O programu</string>
   <string name="delete_doc">Obriši %s?</string>
-  <string name="delete_search_index_doc">Obriši popis %s?</string>
+  <string name="download_again">Preuzmi ponovno</string>
+  <string name="delete_docs_confirm">Obrisati ove dokumente?</string>
   <!--Verse context menu-->
   <string name="notes">Fusnote i reference</string>
   <string name="share_verse">Dijeli...</string>
@@ -391,6 +524,7 @@ Ljubaznošću Heartlight internet magazina,
   <string name="assign_labels">Dodijeli oznake</string>
   <string name="new_item">Novi</string>
   <string name="label_name_prompt">Ime</string>
+  <string name="new_label_default_name">Oznaka %d</string>
   <string name="label_unlabelled">Neoznačeno</string>
   <string name="add_bookmark1">Straničnik</string>
   <string name="add_bookmark3">Odabir</string>
@@ -404,17 +538,12 @@ Ljubaznošću Heartlight internet magazina,
   <string name="auto_assign_labels_title">Postavke oznaka</string>
   <string name="auto_assign_labels">Automatski dodijeli &amp; omiljene oznake</string>
   <string name="auto_assign_labels1">Automatski dodijeli oznaku novim straničnicima</string>
-  <string name="auto_assign_labels_primary">Automatski dodijeli kao glavnu</string>
+  <string name="auto_assign_labels_primary">Automatski dodijeli kao glavnu oznaku</string>
   <!--can be removed-->
-  <string name="marker_style">Prikaži samo marker za odabir straničnika</string>
-  <string name="marker_style_whole_verse">Prikaži samo marker za straničnike cijelih redaka</string>
-  <string name="hide_style">Sakrij za odabir straničnika</string>
-  <string name="hide_style_whole_verse">Sakrij za straničnike cijelih redaka</string>
   <string name="bookmark_warning">Ima straničnika, odnosno bilješki za ovaj dokument</string>
   <string name="bookmark_warning2">
 Ukoliko je struktura dokumenta promijenjena, ažuriranje istog bi moglo
 dovesti do trajnog gubitka ovih straničnika/bilješki ili pak pomjeranja njihovih lokacija unutar dokumenta</string>
-  <string name="bookmark_warning3">Želite li i dalje ažurirati modul?</string>
   <string name="bookmark_warning4">Preporučljivo je da napravite rezervnu kopiju modula prije ažuriranja</string>
   <!--Sort orders used for Bookmarks and MyNotes-->
   <string name="sort_by_date">Poredaj po datumu</string>
@@ -444,6 +573,8 @@ dovesti do trajnog gubitka ovih straničnika/bilješki ili pak pomjeranja njihov
   <string name="rewind">Premotaj unatrag</string>
   <string name="forward">Premotaj unaprijed</string>
   <string name="tts_lang_not_available">Jezik nije dostupan.</string>
+  <string name="tts_engine_not_available">Pretvorba teksta u govor ne radi na ovom uređaju. Provjerite je li govorni mehanizam instaliran i omogućen u sistemskim postavkama pretvorbe teksta u govor.</string>
+  <string name="tts_audio_focus_denied">Govor nije mogao započeti jer druga aplikacija koristi zvuk.</string>
   <!--Speak - Bible-->
   <string name="speak_speed_title">Brzina izgovora</string>
   <string name="speak_and_play_earcons_title">Izgovori i pusti kratke zvuke za</string>
@@ -453,6 +584,10 @@ dovesti do trajnog gubitka ovih straničnika/bilješki ili pak pomjeranja njihov
   <string name="speak_bookmarks_menu_title">Izgovori od straničnika</string>
   <string name="speak_advanced_settings">Napredne postavke</string>
   <string name="speak_sleep_timer_title">Odbrojavanje spavanja</string>
+  <string name="speak_sleep_timer_minutes">%d min</string>
+  <string name="speak_sleep_timer_custom">Prilagođeno…</string>
+  <string name="speak_sleep_timer_off">Isključeno</string>
+  <string name="speak_other_settings">Ostalo</string>
   <string name="speak_no_books_available">Nema dostupnih knjiga</string>
   <string name="speak_general_error">Izgovor se nije pokrenuo za ovu knjigu</string>
   <string name="repeat_passage">Ponovi odlomak</string>
@@ -468,19 +603,68 @@ dovesti do trajnog gubitka ovih straničnika/bilješki ili pak pomjeranja njihov
   <string name="conf_change_chapter">Promjene poglavlja</string>
   <string name="conf_change_title">Naslovi</string>
   <string name="conf_speak_footnotes">Fusnote</string>
+  <string name="speak_links">Čitaj poveznice i biblijske reference</string>
   <string name="conf_speak_sleep_timer">Postavi odbrojavanje spavanja</string>
   <string name="sleep_timer_title">Vrijeme spavanja u minutama</string>
   <string name="sleep_timer_set">Postavi odbrojavanje spavanja. Odbrojavanje postavljeno: %dminuta</string>
   <string name="sleep_timer_started">Odbrojavanje za spavanje započeto, %d minuta</string>
   <string name="sleep_timer_active_at">Odbrojavanje spavanja: %s minuta preostalo</string>
   <string name="speak_next">Dalje</string>
+  <string name="speak_close_bar">Zatvori traku izgovaranja</string>
   <string name="speak_previous">Prethodno</string>
+  <string name="widget_play">Reproduciraj</string>
   <string name="widget_toggle_sleep_timer">Uklj/Isklj odbrojavanje spavanja</string>
-  <string name="widget_bookmark_helptext">Gumbi prečaca straničnici izgovora će se ovdje pojaviti</string>
+  <!--Home-screen widgets (#184)-->
+  <string name="widget_speak_name">Govor</string>
+  <string name="widget_speak_text_name">Govor s tekstom</string>
+  <string name="widget_listening_list_name">Popis za slušanje</string>
+  <string name="widget_verse_name">Redak</string>
+  <string name="widget_continue_from">Nastavi od %1$s · %2$s</string>
+  <string name="widget_continue_listening">Nastavi slušanje</string>
+  <string name="widget_paused">Pauzirano</string>
+  <string name="widget_percent">%d %%</string>
+  <string name="widget_status_line">%1$s · %2$d %% · %3$s</string>
+  <string name="widget_listening_list_empty_title">Još nema zabilješki za govor</string>
+  <string name="widget_listening_list_empty_text">Ovdje se pojavljuju zabilješke s oznakom Govor. Uključite automatske zabilješke u postavkama govora ili dodajte oznaku bilo kojoj zabilješci.</string>
+  <string name="widget_open_app">Otvori AndBible</string>
+  <string name="widget_open_app_to_load">Otvorite AndBible za učitavanje redaka</string>
+  <string name="widget_verse_unavailable_no_bible">Instalirajte Bibliju da biste ovdje vidjeli retke</string>
+  <string name="widget_verse_unavailable_label_missing">Oznaka ovog widgeta više ne postoji. Dodirnite za odabir redaka.</string>
+  <string name="widget_verse_unavailable_label_empty">Ova oznaka još nema zabilješki Biblije. Dodirnite za odabir drugih redaka.</string>
+  <string name="widget_verse_unavailable_no_reading_plan">Nijedan plan čitanja nije aktivan. Dodirnite za odabir drugih redaka.</string>
+  <string name="widget_verse_source_random_whole_bible">Nasumični redak</string>
+  <string name="widget_verse_source_random_new_testament">Nasumični redak · Novi zavjet</string>
+  <string name="widget_verse_source_random_psalms_proverbs">Nasumični redak · Psalmi i Izreke</string>
+  <string name="widget_shuffle">Promiješaj redak</string>
+  <string name="widget_speak_verse">Izgovori redak</string>
+  <string name="widget_verse_config_title">Widget retka</string>
+  <string name="widget_verse_config_source_label">Reci iz</string>
+  <string name="widget_verse_config_source_label_option">Oznake</string>
+  <string name="widget_verse_config_source_random">Nasumični redak</string>
+  <string name="widget_verse_config_random_whole">Cijela Biblija</string>
+  <string name="widget_verse_config_random_nt">Novi zavjet</string>
+  <string name="widget_verse_config_random_psalms_proverbs">Psalmi i Izreke</string>
+  <string name="widget_verse_config_source_plan">Današnji plan čitanja</string>
+  <string name="widget_verse_config_changes">Promjena</string>
+  <string name="widget_verse_config_daily">Dnevno</string>
+  <string name="widget_verse_config_every_few_hours">Svakih nekoliko sati</string>
+  <string name="widget_verse_config_on_shuffle">Samo kada dodirnem miješanje</string>
+  <string name="widget_verse_config_bible">Biblija</string>
+  <string name="widget_verse_config_bible_default">Zadano (%s)</string>
+  <string name="widget_verse_config_show_buttons">Prikaži gumbe za miješanje i govor</string>
+  <string name="widget_verse_config_show_source">Prikaži izvor i datum</string>
+  <string name="widget_verse_config_add">Dodaj widget</string>
+  <string name="widget_verse_config_save">Spremi</string>
+  <string name="widget_verse_source_reading_plan">Današnje čitanje</string>
   <string name="speak_status_stopped">Zaustavljeno</string>
   <string name="speak_autobookmarking_disabled">Automatski straničnik onemogućeno!</string>
   <string name="system_speak_settings">Otvori sustavske TTS postavke</string>
   <string name="auto_assing_labels_help1">Ovdje možete postaviti koje će oznake biti automatski dodijeljene straničnicima koje napravite.</string>
+  <!--Round 17b: WORKSPACE-only help intro, replacing the stale values-en/strings.xml copy of
+         auto_assing_labels_help1 that still described the "Selected labels" section this round
+         removed from WORKSPACE. New English string rather than editing the old one, so the ~54
+         existing translations of auto_assing_labels_help1 (still used by ASSIGN) stay intact.-->
+  <string name="auto_assign_labels_help_intro_workspace">Ovdje možete dodavati, uređivati i uklanjati oznake te podesiti koje se automatski dodjeljuju straničnicima koje izradite.\n\nNedavne oznake: nedavno korištene oznake.\nOstale oznake: sve ostale oznake.\n\nKoristite mogućnosti filtriranja u traci za pretragu da vidite samo automatski dodijeljene ili omiljene oznake.</string>
   <!--parameter is ether setting_scope_window or setting_scope_workspace-->
   <string name="setting_scope">Ovo podešavanje se odnosi i na %s</string>
   <string name="setting_scope_window">ovaj prozor.</string>
@@ -565,6 +749,7 @@ dovesti do trajnog gubitka ovih straničnika/bilješki ili pak pomjeranja njihov
   <string name="backup_backup_title">Gdje želite spremiti sigurnosnu kopiju?</string>
   <string name="backup_backup_message">Sigurnosna kopija na uređaj ili drugom mjestu putem dijeljenja (e-pošta, Google Drive itd.)?</string>
   <string name="backup_phone_storage">Pohrana uređaja</string>
+  <string name="backup_save_to_files">Spremi u Datoteke</string>
   <string name="backup_and_restore">Sigurnosna kopija i vraćanje</string>
   <string name="backup_modules2">Sigurnosna kopija dokumenata na...</string>
   <string name="backup_app2">Napravi sigurnosnu kopiju aplikacije (.apk fajl) na...</string>
@@ -579,15 +764,16 @@ dovesti do trajnog gubitka ovih straničnika/bilješki ili pak pomjeranja njihov
   <!--Restore = overwrite existing. Import = merge into existing-->
   <string name="backup_restore_from2">Vratiti ili uvesti iz...</string>
   <string name="backup_restore2">Vratiti ili uvesti</string>
-  <string name="overwrite_something">Prepisati %s?</string>
   <!--What items (study pads, bookmarks etc) user wants to restore from app db backup file?-->
   <string name="restore_database">Vrati datoteku sa bazom podataka</string>
-  <string name="restore_confirmation">Prepiši moje bilješke, straničnike, radne bilježnice, planove čitanja i radne površine?</string>
   <string name="restore_success">Moje bilješke, straničnici, radne bilježnice, planovi čitanja i radne površine uspješno su vraćeni</string>
   <string name="downloading_backup">Preuzimanje sigurnosne kopije datoteke je u tijeku..</string>
   <string name="loading_backup">Učitavanje baze podataka iz sigurnosne kopije...</string>
   <string name="backup_success2">Uspješno su napravljene sigurnosne kopije moje bilješke, straničnici, radne bilježnice, planovi čitanja i radne površine</string>
   <string name="backup_modules_success">Izrada sigurnosnih kopija odabranih modula je završena uspješno.</string>
+  <string name="backup_modules_conflict">Sigurnosna kopija nije izrađena: %1$s i %2$s oba sadrže datoteku %3$s, s različitim sadržajem. Odaberite samo jedan od njih i pokušajte ponovno.</string>
+  <!--One of the two books in backup_modules_conflict: book name, its module version, the folder it is installed in.-->
+  <string name="backup_modules_conflict_book">%1$s (verzija %2$s, mapa %3$s)</string>
   <string name="backup_modules_email_subject_2">Sigurnosna kopija modula %s</string>
   <string name="backup_modules_email_message_2">U privitku je %1$s sigurnosna kopija modula koja sadrži sljedeće module: %2$s</string>
   <string name="backup_email_subject_2">Sigurnosna kopija baze podataka %s</string>
@@ -596,11 +782,37 @@ dovesti do trajnog gubitka ovih straničnika/bilješki ili pak pomjeranja njihov
   <string name="exported_studypads_message">Vaša %s baza podataka koja sadrži  straničnike i bilješke vezane uz odabrane radne bilježnice je priložena</string>
   <string name="restore_unsuccessfull">Vraćanje baze podataka je bilo neuspješno. Možda ste dali neodgovarajuću datoteku</string>
   <string name="send_backup_file">Pošalji datoteku sigurnosne kopije</string>
+  <string name="export_destination_title">Izvesti kamo?</string>
+  <string name="export_destination_message">Spremite izvoz na ovaj telefon ili ga pošaljite drugamo pomoću opcije Dijeli.</string>
+  <string name="send_export_file">Pošalji datoteku izvoza</string>
   <string name="backup_modules_title">Odaberi module za rezervnu kopiju</string>
   <string name="install_zip_canceled">Instalacija modula otkazana</string>
-  <string name="ask_restore_or_import">Baza podataka za %s može se vratiti (tj. postojeća baza podataka se uklanja i odabrana baza podataka se učitava) ili uvesti (odabrana baza podataka se uvozi u postojeću bazu podataka). Što želite učiniti?</string>
   <string name="restore">Vratiti</string>
   <string name="import2">Uvezi</string>
+  <!--Name of the user's own copy of an add-on collection label when its name is taken. %1$s: the original name.-->
+  <string name="addon_label_copy_name">%1$s (kopija)</string>
+  <!--Add-on bookmark collections (read-only labels installed as add-on modules)-->
+  <!--Label name followed by the add-on module it comes from, e.g. "Comfort · Memory verses". %1$s: label, %2$s: module name.-->
+  <string name="addon_label_with_module">%1$s · %2$s</string>
+  <!--Info line in the label editor of a read-only add-on label. %1$s: the module name.-->
+  <string name="addon_label_from_module">Iz dodatka %1$s</string>
+  <string name="addon_label_from_module_hint">Otvorite dodatak u upravitelju dokumenata</string>
+  <string name="addon_label_read_only_note">Ova oznaka, njezine zabilješke i njezin StudyPad pripadaju dodatku i ne mogu se uređivati. Možete je označiti kao omiljenu, odabrati kako je ovaj radni prostor prikazuje i dodati zabilješke njezinim recima za sebe.</string>
+  <string name="addon_copy_to_my_labels">Kopiraj u moje oznake</string>
+  <!--%1$s: name of the new, editable label.-->
+  <string name="addon_label_copied">Kopirano u vašu oznaku \"%1$s\"</string>
+  <!--Toast when a change to add-on collection content is refused. %1$s: the module name or initials.-->
+  <string name="addon_read_only">Ovaj sadržaj potječe iz dodatka %1$s i ne može se mijenjati. Upotrijebite \"Kopiraj u moje oznake\" za uređivu kopiju.</string>
+  <!--Same as addon_read_only when the add-on that owns the content is unknown.-->
+  <string name="addon_read_only_unknown">Ovaj sadržaj potječe iz dodatka i ne može se mijenjati. Upotrijebite \"Kopiraj u moje oznake\" za uređivu kopiju.</string>
+  <!--Toast when "Copy to my labels" fails.-->
+  <string name="addon_label_copy_failed">Oznaku nije moguće kopirati</string>
+  <!--After a backup restore or StudyPad import. %1$d: the number of skipped items.-->
+  <plurals name="addon_items_skipped">
+    <item quantity="one">%1$d stavka zbirke dodatka je preskočena. Upotrijebite \"Kopiraj u moje oznake\" na oznaci da dobijete vlastitu kopiju.</item>
+    <item quantity="few">%1$d stavke zbirke dodatka su preskočene. Upotrijebite \"Kopiraj u moje oznake\" na oznaci da dobijete vlastitu kopiju.</item>
+    <item quantity="other">%1$d stavki zbirke dodatka je preskočeno. Upotrijebite \"Kopiraj u moje oznake\" na oznaci da dobijete vlastitu kopiju.</item>
+  </plurals>
   <!--First argument is the name of first label, second and third are the counts of labels & bookmarks, respectively-->
   <string name="bookmarks_db_stats">%1$s i %2$s drugih oznaka / radne(e) bilježnica/(e) i %3$s straničnici</string>
   <!--About-->
@@ -611,6 +823,9 @@ dovesti do trajnog gubitka ovih straničnika/bilješki ili pak pomjeranja njihov
   <string name="module_about_repository">Distribucijski sustav: %s</string>
   <string name="module_about_osisId">OSIS ID: %s</string>
   <!--Bug reporting-->
+  <string name="startup_log_folder">Mapa dnevnika</string>
+  <string name="open_log_folder">Otvori mapu dnevnika</string>
+  <string name="startup_report_bug">Prijavi grešku</string>
   <string name="send_bug_report_title">Povratne informacije / prijavite pogrešku</string>
   <string name="report_bug_email_subject_3">[%1$s] Prijavite pogrešku za %2$s %3$s</string>
   <string name="report_bug_big_heading">MOLIMO VAS NAPIŠITE VAŠE POVRATNE INFORMACIJE ILI PRIJAVITE POGREŠKU IZNAD OVOGA REDA</string>
@@ -632,27 +847,46 @@ dovesti do trajnog gubitka ovih straničnika/bilješki ili pak pomjeranja njihov
   <string name="doc_type_all">Sve vrste</string>
   <string name="doc_type_bible">Biblija</string>
   <string name="doc_type_commentary">Komentar</string>
+  <!--Title of the second reading-toolbar button's quick sheet: commentaries, dictionaries, books and maps-->
+  <string name="documents_sheet_title">Dokumenti</string>
   <string name="doc_type_dictionary">Rječnik</string>
   <string name="doc_type_book">Knjiga</string>
   <string name="doc_type_map">Karta</string>
   <string name="doc_type_addons">Dodatci</string>
+  <!--Round 17e-1: header for a TYPE-grouped list's category that has no dedicated bucket
+         (CrossWire DAILY_DEVOTIONS/GLOSSARY/QUESTIONABLE/ESSAYS/IMAGES etc.), distinct from "All"
+         which means "no specific value / could be any" in a filter context.-->
+  <string name="doc_type_other">Ostalo</string>
+  <string name="document_type_label">Vrsta dokumenta</string>
   <!--Languages-->
   <string name="lang_default">Zadano</string>
   <!--General-->
   <string name="okay">U redu</string>
   <string name="cancel">Odustani</string>
-  <string name="discard_changes_confirmation">Odbaciti nespremljene promjene?</string>
+  <!--Settings editor sheets T5 — SettingsEditorSheet header-->
+  <string name="settings_editor_back">Natrag</string>
+  <string name="settings_editor_close">Zatvori</string>
+  <string name="settings_editor_apply">Primijeni</string>
+  <string name="discard">Odbaci</string>
+  <string name="remove">Ukloni</string>
+  <string name="overwrite">Prepiši</string>
+  <string name="set_current_day_action">Postavi dan</string>
   <string name="yes">Da</string>
   <string name="no">Ne</string>
   <string name="error">Pogreška</string>
   <string name="please_wait">Molimo pričekajte...</string>
   <string name="all">Sve</string>
   <string name="reset_generic">Poništi</string>
-  <string name="watch_tutorial_video">Pogledajte video sa uputstvima (na engleskom)</string>
+  <string name="watch_tutorial_video_plain">Pogledaj video uputu</string>
   <string name="verse_not_found">Redak nije pronađen</string>
   <!--Errors-->
+  <string name="crash_recovery_continue">Nastavi</string>
   <string name="report_error">Prijavite pogrešku</string>
   <string name="error_occurred">Došlo je do pogreške.</string>
+  <!--#4176: the crash safe mode, shown after the app crashed while starting-->
+  <string name="startup_crash_lead">Aplikacija se zaustavila tijekom pokretanja</string>
+  <string name="startup_crash_detail">Pošaljite nam izvješće o pogrešci kako bismo mogli riješiti problem. Sadrži pojedinosti o pogrešci te podatke o vašem uređaju i verziji aplikacije.</string>
+  <string name="startup_crash_try_again">Pokušaj ponovno</string>
   <string name="error_occurred_crash_last_time">Posljednji put kada ste koristili ovu aplikaciju, došlo je do rušenja. Kako biste nam pomogli pri otklanjanju pogreške, bili bismo zahvalni ukoliko nam pošaljete izvješće o pogrešci.</string>
   <string name="error_occurred_with_link">Dogodila se pogreška. %s</string>
   <string name="error_no_content">Nema sadržaja u označenom retku</string>
@@ -661,8 +895,28 @@ dovesti do trajnog gubitka ovih straničnika/bilješki ili pak pomjeranja njihov
   <string name="error_key_not_in_document2">%1$s nije pronađen u dokumentu %2$s.</string>
   <string name="empty_list">Nema stavki za prikaz</string>
   <string name="error_skip">Preskoči</string>
+  <!--#4112: shown at startup when a database file holding the user's data is damaged. %1$s is a comma-separated list of database file names.-->
+  <string name="corrupt_database_headline">AndBible ne može otvoriti neke vaše podatke</string>
+  <string name="corrupt_database_files_detail">Ove datoteke nije bilo moguće otvoriti: %1$s. Ništa nije promijenjeno niti obrisano. Poništavanje ih pokreće prazne i zadržava svaku oštećenu datoteku na ovom uređaju, preimenovanu s .corrupt- te datumom i vremenom.</string>
+  <string name="corrupt_database_reset">Poništi oštećene podatke</string>
+  <!--#4112: the reset of damaged data failed. %1$s is the database file name.-->
+  <string name="corrupt_database_reset_failed">Oštećene podatke nije bilo moguće poništiti: %1$s nije bilo moguće premjestiti sa strane. Ništa nije promijenjeno. Možete pokušati ponovno, poslati izvješće o pogrešci ili upotrijebiti Sigurnosna kopija i vraćanje.</string>
+  <!--#4112: notification and widget text when a widget, the media button or the speak notification could not open the app's data because it is damaged.-->
+  <string name="damaged_data_needs_attention">Podaci aplikacije zahtijevaju pažnju. Dodirnite za otvaranje aplikacije.</string>
+  <string name="debug_test_error">Testna pogreška (debug izdanje)</string>
+  <string name="bug_report_prepare_failed">Izvješće nije moguće pripremiti ni podijeliti. Možete pokušati ponovno ili upotrijebiti Sigurnosno kopiranje i vraćanje za spremanje podataka.</string>
+  <string name="bug_report_desktop_text">Zatim ćete biti upitani gdje spremiti datoteku s prijavom greške. Nakon toga dobit ćete upute za slanje razvojnom timu.</string>
   <string name="bug_report_email_title">Pošaljite prijavu o pogrešci putem e-pošte</string>
   <string name="bug_report_email_text">Sljedeće, molimo Vas da odaberete Vašu željenu aplikaciju e-pošte (primjerice Gmail) kako biste poslali izvješće programerskom timu.</string>
+  <string name="bug_report_manual_title">Pošaljite izvješće e-poštom</string>
+  <string name="bug_report_manual_text_saved">Prijava je spremljena u <b>%1$s</b>.\n\nPošaljite e-poruku na <b>%2$s</b> i priložite tu datoteku; program za e-poštu ne može je priložiti umjesto vas. Predloženi predmet: <b>%3$s</b>. U poruci nam napišite što ste radili i što se dogodilo.</string>
+  <string name="bug_report_manual_text_unsaved">Prijava je spremljena na mjesto koje ste odabrali.\n\nPošaljite e-poruku na <b>%1$s</b> i priložite spremljenu datoteku prijave; program za e-poštu ne može je priložiti umjesto vas. Predloženi predmet: <b>%2$s</b>. U poruci nam napišite što ste radili i što se dogodilo.</string>
+  <string name="bug_report_subject_suggestion">AndBible %1$s greška: &lt;kratak opis&gt;</string>
+  <string name="bug_report_attach_line">Priložite datoteku %1$s</string>
+  <string name="bug_report_copy_subject">Kopiraj predmet</string>
+  <string name="bug_report_copy_path">Kopiraj putanju datoteke</string>
+  <string name="bug_report_open_folder">Otvori mapu</string>
+  <string name="bug_report_copy_address">Kopiraj adresu</string>
   <!--Notifications-->
   <string name="notification_channel_tts_status">Tekst u izgovor</string>
   <string name="notification_channel_progress_status">Obavijest o statusu napretka za preuzimanje dokumenata i sl.</string>
@@ -686,25 +940,43 @@ dovesti do trajnog gubitka ovih straničnika/bilješki ili pak pomjeranja njihov
   <string name="search_settings">Postavke pretrage</string>
   <string name="dismiss">Odustani</string>
   <string name="workspace_listing_with_current">%s (trenutno)</string>
+  <string name="workspace_manage_workspaces">Upravljaj radnim površinama…</string>
   <!--Beta notice-->
   <string name="beta_notice_title">Ovo je beta verzija!</string>
-  <string name="beta_notice_content_1">
-        U beta izdanju, postoje nove mogućnosti koje nisu temeljito testirane,
-        i stoga upotreba beta izdanja može uvesti neočekivano ponašanje, tj. pogreške.
-        Preporučeno je da prosječni čitatelji Biblije koriste stabilnu verziju.</string>
-  <string name="beta_notice_content_2">
-        Korisnici beta verzije se ohrabruju da prijave pogreške putem Google Play ili
-        (preferirano) putem %s.</string>
-  <string name="beta_notice_content_3">Ako ste programer, molimo da razmotrite da i sami doprinesete
-        razriješavanju pogrešaka putem %s . :-)</string>
-  <string name="beta_notice_github_issues">Github problemi</string>
-  <string name="beta_notice_github">Github</string>
+  <string name="beta_notice_github_issues">GitHub problemi</string>
+  <string name="beta_notice_github">GitHub</string>
   <string name="beta_notice_dismiss_until_update">Odbaci do sljedećeg ažuriranja</string>
-  <string name="stable_notice_title">Aplikacija je ažurirana!</string>
-  <string name="upgrade_video_message">Molimo Vas pogledajte video zapis koji pokazuje nove stavke ovog izdanja (%s).</string>
-  <string name="stable_notice_par1">Nova verzija %1$s od %2$s je uspješno instalirana!</string>
-  <string name="new_sync_targets_notice_title">Dostupne su nove postavke sinkronizacije</string>
-  <string name="new_sync_targets_notice_message">Ova verzija AndBiblea uvodi dodatne ciljeve sinkronizacije: Moji dokumenti, AI postavke i napredak čitanja. Ako ih želite omogućiti, to možete učiniti u postavkama Sinkronizacije uređaja.</string>
+  <!--The developer's special notice above the standard beta notice (BetaNotice, :sharedUi). One whole
+         paragraph, list item or link text per string; %s placeholders take links or menu item names.-->
+  <string name="beta_special_heading">POSEBNA OBAVIJEST RAZVOJNOG PROGRAMERA ZA BETA TESTERE (studeni 2026.)</string>
+  <string name="beta_special_intro_android">Dobro došli u AndBible 6.0 beta! Ovo je najveća promjena u povijesti AndBiblea. Cijela je aplikacija prepisana novim alatom za korisničko sučelje, a usput je redizajnirano i sučelje: svaki je zaslon pregledan, a većina ih je dobila značajna poboljšanja upotrebljivosti povrh osvježenog izgleda Material 3.</string>
+  <string name="beta_special_intro_ios">Dobro došli u AndBible 6.0 beta! Ako ste koristili AndBible za iOS 1.0, ovo je velika promjena: verzija 6.0 zamjenjuje ga zajedničkom aplikacijom AndBible, istom koja radi na Androidu, iPhoneu, iPadu i Apple Silicon Macovima, Windowsu i Linuxu. Izgrađena je na kodu koji više od desetljeća služi korisnicima Androida, prepisanom novim alatom za korisničko sučelje, a usput je redizajnirano i sučelje: svaki je zaslon pregledan, a većina ih je dobila značajna poboljšanja upotrebljivosti.</string>
+  <string name="beta_special_intro_desktop">Dobro došli u AndBible 6.0 beta i u AndBible na Windowsu i Linuxu! Ovo je prva desktop verzija AndBiblea: ista aplikacija sada radi na Androidu, iPhoneu, iPadu i Apple Silicon Macovima, Windowsu i Linuxu. Izgrađena je na kodu koji više od desetljeća služi korisnicima Androida, prepisanom novim alatom za korisničko sučelje, a usput je redizajnirano i sučelje: svaki je zaslon pregledan, a većina ih je dobila značajna poboljšanja upotrebljivosti.</string>
+  <string name="beta_special_redesign">Redizajnirano sučelje: jasniji izbornici, postavke i dijalozi, dosljednija navigacija i mnoga mala poboljšanja tijeka rada u cijeloj aplikaciji.</string>
+  <string name="beta_special_data_kept">Sve vaše značajke, podaci i postavke i dalje su tu.</string>
+  <string name="beta_special_platforms">Ista aplikacija sada radi na Androidu, iPhoneu, iPadu i Apple Silicon Macovima, Windowsu i Linuxu. Nove se platforme također testiraju.</string>
+  <string name="beta_special_additions_android">Dva manja dodatka: WebDAV sinkronizacija (vaš vlastiti poslužitelj, NAS ili bilo koja WebDAV usluga, uz Google Drive i Nextcloud) te novi indeks pretraživanja koji se nakon ažuriranja jednom automatski ponovno izgrađuje.</string>
+  <string name="beta_special_one_app">Jedna aplikacija na svim vašim uređajima: iste značajke i tijekovi rada na telefonu, tabletu i računalu.</string>
+  <string name="beta_special_sync_ios">Sinkronizacija između vaših uređaja putem Nextclouda, WebDAV-a (vaš vlastiti poslužitelj, NAS ili bilo koja WebDAV usluga) ili iCloud Drivea.</string>
+  <string name="beta_special_sync_desktop">Sinkronizacija između vaših uređaja putem Nextclouda ili WebDAV-a (vaš vlastiti poslužitelj, NAS ili bilo koja WebDAV usluga).</string>
+  <string name="beta_special_feedback">Ako nešto nedostaje, radi drukčije nego prije ili ga je teže pronaći, javite nam, čak i ako je to možda namjerno.</string>
+  <string name="beta_special_backup">Prije testiranja dobro je napraviti sigurnosnu kopiju (Glavni izbornik → %s).</string>
+  <string name="beta_special_beta_warning">Ovo je beta verzija: nije sve dovršeno ni u potpunosti testirano, a može sadržavati greške. Korištenjem postajete beta tester, a vaše prijave grešaka čine konačno izdanje dobrim.</string>
+  <string name="beta_special_leave_beta_android">Ako niste željeli testirati, možete napustiti %s i vratiti se na stabilnu verziju.</string>
+  <string name="beta_special_report">Greške prijavite putem %1$s (poželjno) ili Glavni izbornik → %2$s.</string>
+  <string name="beta_special_report_android">Greške prijavite putem %1$s (poželjno), Google Playa ili Glavni izbornik → %2$s.</string>
+  <string name="beta_special_other_devices_title">AndBible na vašim drugim uređajima</string>
+  <string name="beta_special_other_devices_intro">Ista beta dostupna je za sve vaše uređaje:</string>
+  <string name="beta_special_other_android">Android: pridružite se %1$s ili preuzmite APK iz najnovijeg beta izdanja na %2$s.</string>
+  <string name="beta_special_play_beta_link">beta programu na Google Playu</string>
+  <string name="beta_special_other_apple">iPhone, iPad i Apple Silicon Mac: instalirajte Appleovu aplikaciju TestFlight i pridružite se %s.</string>
+  <string name="beta_special_testflight_link">AndBible javnoj beti</string>
+  <string name="beta_special_other_desktop">Windows (.msi) i Linux (.deb ili AppImage): preuzmite ih iz najnovijeg beta izdanja na %s.</string>
+  <string name="beta_special_installation_guide">Upute korak po korak nalaze se u %s.</string>
+  <string name="beta_special_installation_guide_link">vodiču za instalaciju</string>
+  <string name="beta_special_regards">Srdačan pozdrav, Tuomas</string>
+  <string name="beta_special_sponsor">P.S. Razvoj AndBiblea možete financijski podržati %s.</string>
+  <string name="beta_special_sponsor_link">sponzoriranjem razvojnih sati</string>
   <string name="open_settings">Otvori postavke</string>
   <!--History-->
   <string name="history_for">Povijest (%1$s: Prozor %2$d)</string>
@@ -733,8 +1005,10 @@ Pored straničnika, moguće je i unijeti tekst po želji u radnoj bilježnici.</
   <string name="help_search_title">Pretraži</string>
   <!--TODO: to be removed-->
   <string name="help_search_text2">Tekst za pretraživanje može sadržavati posebne znakove kao *, AND, OR, NOT</string>
+  <string name="help_search_bible">Odaberite kako se riječi podudaraju: Sve riječi pronalazi redke koji sadrže svaku riječ, Bilo koja riječ pronalazi redke koji sadrže barem jednu, a Izraz pronalazi riječi jednu uz drugu tim redoslijedom.\n\nUnutar pretrage možete koristiti i * i ? kao zamjenske znakove (na primjer bless* odgovara riječima blessed i blessing), kombinirati pojmove pomoću AND, OR i NOT te izravno pretraživati Strongove brojeve (na primjer strong:h0430).</string>
+  <string name="help_search_epub">Odaberite kako se riječi podudaraju: Sve riječi pronalazi odlomke koji sadrže svaku riječ, Bilo koja riječ pronalazi odlomke koji sadrže barem jednu, a Izraz pronalazi riječi jednu uz drugu tim redoslijedom.\n\nSirova sintaksa upita prosljeđuje vaš tekst pretraživaču nepromijenjen, pa možete napisati vlastiti upit: grace AND faith, grace OR faith, grace NOT faith, \"hope of glory\" za točan izraz, bless* za podudaranje s bilo kojom riječi koja počinje s bless i grace NEAR faith za pronalaženje riječi blizu jedne drugoj.</string>
   <string name="help_search_details">Molimo pogledajte %s za više detalja.</string>
-  <string name="help_apache_lucene">Apache Lucene - Query Parser Syntax</string>
+  <string name="help_search_syntax">Sintaksa pretrage</string>
   <string name="help_fts5">FTS5 Full-text Query Syntax</string>
   <string name="help_workspaces_title">Radne površine</string>
   <string name="help_workspaces_text">
@@ -743,13 +1017,16 @@ Pored straničnika, moguće je i unijeti tekst po želji u radnoj bilježnici.</
         povlačenjem prema dolje od linije alata. Također se može koristiti povlačenje ulijevo i udesno preko linije alata kako biste se
         prebacili na prethodnu/sljedeću radnu površinu.
     </string>
+  <string name="help_study_tools_title">Alati za proučavanje</string>
+  <string name="help_study_tools_text">Dodirnite Strongov broj kako biste u rječniku potražili grčku ili hebrejsku riječ iza stiha. Dodirnite unakrsnu referencu kako biste je pročitali u prozoru sa poveznicama, bez gubitka mjesta u tekstu.</string>
+  <string name="help_look_and_feel_title">Izgled</string>
+  <string name="help_look_and_feel_text">Noćni način rada, veličina i vrsta fonta, boje i margine nalaze se u Opcije teksta u izborniku opcija (tri točke, gornji desni kut). Mogu se postaviti za sve radne površine, za jednu radnu površinu ili za pojedinačni prozor.</string>
   <string name="help_hidden_features_title">Skriveni prečaci</string>
   <string name="help_hidden_features_text">
         Prevucite prema dolje od naslovne trake da odaberete radnu površinu.
         Dugo pritisnite gumb prozora da ga lako smanjite.
         Dugo pritisnite liniju alata govora za podešavanja izgovaranja.
-        Dugo pritisnite naslov lokacije retka da skočite na izbor dokumenata.
-        Dugo pritisnite gumb Natrag da biste pristupili Povijesti.</string>
+        Dugo pritisnite naslov lokacije retka da skočite na izbor dokumenata.</string>
   <string name="help_window_pinning_title">Isticanje prozora</string>
   <string name="help_window_pinning_text">
 Možete omogućiti isticanje prozora iz izbornika opcije (3-točke, gornji desni kut).
@@ -760,10 +1037,13 @@ komentare i karte itd. kao neistaknute prozore. Tada ćete sa lakoćom imati
 biblijske dokumente uvijek otvorene i brzo se prebacivati sa komentara i
  ostalog dodatnog materijala kada proučavate Bibliju.</string>
   <!--Welcome text-->
-  <string name="redownload_documents">Brzo ponovno preuzimanje</string>
-  <string name="welcome_message">Hvala Vam na preuzimanju %s. Trenutno nema instaliranih Biblija ili dokumenata. Da biste nastavili, molimo instalirajte
-barem jedan dokument preuzimanjem sa interneta ili učitavanjem rezervnih kopija
-iz zip datoteke.</string>
+  <string name="welcome_intro">U vašoj knjižnici još nema dokumenata. Dodajte neki za početak.</string>
+  <string name="welcome_redownload_row_hint">Odaberite među prije instaliranim dokumentima</string>
+  <string name="welcome_download_row_hint">Pregledajte mrežni katalog</string>
+  <string name="welcome_restore_row_hint">Datoteka baze podataka sa straničnicima i bilješkama</string>
+  <string name="welcome_link_website">Web-stranica</string>
+  <string name="welcome_link_github">GitHub</string>
+  <string name="welcome_link_video">Video</string>
   <!--Supported file formats for documents-->
   <!--argument is app_name_andbible (AndBible).-->
   <string name="choose_file">Morate odabrati datoteku koju želite učitati u %s</string>
@@ -777,13 +1057,10 @@ iz zip datoteke.</string>
   <string name="format_ttf">TTF fontovi (*.ttf)</string>
   <string name="format_csv_prompts">AI dodaci upita (*.csv)</string>
   <string name="format_studypads">Radne bilježnice iz AndBible baze podataka (*.abdb)</string>
-  <string name="redownload_message">
-Spisak prethodnih knjiga/dokumenata je pronađen. Dodirnite ispod kako biste ih ponovno lako preuzeli.</string>
   <!--Uncategorized-->
   <string name="close">Zatvori</string>
+  <string name="reading_toolbar_options">Više mogućnosti</string>
   <string name="something_with_parenthesis">%1$s (%2$s)</string>
-  <string name="first_time_help_do_not_show_again">Razumijem</string>
-  <string name="first_time_help_show_next_time">Prikaži i sljedeći put</string>
   <string name="strongs_mode_title">Odaberi Strongs način</string>
   <string name="download_dialog_message">Sljedeće knjige ne mogu biti preuzete</string>
   <string name="journal_description">Korisničko-uređivačke Radne bilježnice sa tekstovima i straničnicima po volji</string>
@@ -802,7 +1079,6 @@ Spisak prethodnih knjiga/dokumenata je pronađen. Dodirnite ispod kako biste ih 
   <string name="give_passphrase_for_module">Dokument %s je šifriran i zahtijeva lozinku radi otključavanja</string>
   <string name="unlock_module">Postavi modul lozinke</string>
   <string name="unlock_info">Informacije o šifriranom modulu otključavanja</string>
-  <string name="try_again_passphrase">Lozinka nije urodila plodom, pokušajte ponovno?</string>
   <string name="show_unlock_info">Modul &amp; detalji otključavanja</string>
   <string name="prefs_experimental_features_title">Eksperimentalne značajke</string>
   <string name="prefs_experimental_features_summary">Odaberi koje eksperimentalne značajke omogućiti. Ove su značajke još u razvoju i mogu se promijeniti ili ukloniti</string>
@@ -835,9 +1111,6 @@ Spisak prethodnih knjiga/dokumenata je pronađen. Dodirnite ispod kako biste ih 
   <string name="active_window_indicator_summary">Označi kutove prozora kako bi olakšalo prepoznavanje aktivnih prozora</string>
   <string name="app_licence_title">Licenca otvorenog koda</string>
   <string name="how_to_contribute">Kako možete doprinijeti?</string>
-  <string name="confirm_delete_bookmarks">Želite li ukloniti %d straničnik(a) i njihove bilješke?</string>
-  <string name="confirm_delete_orphaned_bookmarks">Odabrana oznaka je priložena uz %d straničnika koji nemaju druge oznake. Želiš li obrisati te straničnike zajedno s oznakama?</string>
-  <string name="delete_label_and_bookmarks">Obriši oznaku i straničnike</string>
   <string name="delete_label_only">Obriši samo oznaku</string>
   <string name="module_size_megabytes">%.1fMB</string>
   <string name="tell_friend_title">Preporučite prijatelju</string>
@@ -868,8 +1141,6 @@ Spisak prethodnih knjiga/dokumenata je pronađen. Dodirnite ispod kako biste ih 
   <string name="old_webview">Android WebView paket je previše star (%1$s). Morate nadograditi vaš Android WebView paket barem na %2$s kako biste koristili %3$s. Za većinu uređaja ovo se može uraditi putem %4$s.</string>
   <string name="play">Google Play</string>
   <string name="proceed_anyway">Svejedno nastavi</string>
-  <string name="proceed">Nastavi</string>
-  <string name="rate_title">Ocjene i recenzije aplikacije</string>
   <string name="rate_message5">
 Pozitivne i detaljne recenzije uveliko pomažu AndBible projektu otvorenog koda. Hvala Vam!</string>
   <string name="rate_message6">
@@ -905,13 +1176,11 @@ molimo prijavite problem održavateljima tekstova</string>
   <string name="display_mode_underline">Podcrtavanje</string>
   <string name="display_mode_marker">Samo oznaka</string>
   <string name="display_mode_hidden">Skriveno</string>
+  <string name="display_mode_inherit">Isto kao odabir</string>
   <string name="workspace_override_indicator">Ova oznaka ima način prikaza specifičan za radnu površinu</string>
   <string name="primary_label">Glavna oznaka</string>
   <string name="favourite_label">Omiljena oznaka</string>
   <string name="edit_label">Uredi oznaku</string>
-  <string name="delete_label_confirmation">Želite li ukloniti oznaku straničnika %s? Također, sve povezane bilješke radne bilježnice bit će uklonjene.</string>
-  <string name="bookmark_underline_style_arbitrary">Stil Podcrtavanja za odabir straničnika</string>
-  <string name="bookmark_underline_style_whole_verse">Stil Podcrtavanja za straničnike cijelih redaka</string>
   <string name="active_labels">Odabrane oznake</string>
   <string name="recent_labels">Nedavne oznake</string>
   <string name="other_labels">Ostale oznake</string>
@@ -920,7 +1189,7 @@ molimo prijavite problem održavateljima tekstova</string>
   <string name="book_menu_show_long_book_name">Prikaži dugo ime knjige</string>
   <string name="book_menu_show_progress_bars">Prikaži trake napretka</string>
   <string name="reset_workspace_labels">Želite li poništiti auto-dodijeljivanje i omiljena podešavanja za ovu radnu površinu?</string>
-  <string name="reset_hide_labels">Želite li poništiti parametre za podešavanja skrivanja određenih oznaka?</string>
+  <string name="clear_auto_assign_labels">Očisti automatski dodjeljivane oznake</string>
   <string name="reorder">Ponovno preuredi</string>
   <string name="system_items">Sustavne radnje</string>
   <string name="system_items1">Više</string>
@@ -930,8 +1199,10 @@ molimo prijavite problem održavateljima tekstova</string>
   <string name="prefs_double_tap_to_fullscreen_title">Dvaput dodirnite za cijeli zaslon</string>
   <string name="prefs_double_tap_to_fullscreen_summary">Uđi u cijeli zaslon dvostrukim dodirom na ekran</string>
   <string name="toggle_fullscreen">Cijeli zaslon</string>
+  <string name="desktop_fullscreen_hint">Pritisnite Esc ili F11 za izlaz iz cijelog zaslona</string>
+  <string name="ios_fullscreen_hint">Dvaput dodirnite ili dodirnite gumb za izlaz iz cijelog zaslona.</string>
+  <string name="desktop_exit_fullscreen">Izađi iz cijelog zaslona</string>
   <string name="exit_fullscreen">Dvaput dodirnite zaslon za izlaz iz cijelog zaslona</string>
-  <string name="reset_app_prefs">Želite li poništiti sva globalna podešavanja koja su prikazana na ovom zaslonu na njihove zadane vrijednosti?</string>
   <string name="label_red">Crvena</string>
   <string name="label_green">Zelena</string>
   <string name="label_blue">Plava</string>
@@ -942,7 +1213,6 @@ molimo prijavite problem održavateljima tekstova</string>
   <string name="reset_databases_title">Poništi baze podataka</string>
   <string name="reset_databases_description">Poništi pojedinačne baze podataka na početno prazno stanje. Ovo se ne može poništiti.</string>
   <string name="last_crash_info_title">Podaci o zadnjem rušenju</string>
-  <string name="reset_database_confirm">Ovo će trajno obrisati sve podatke u \"%1$s\" i poništiti na početno stanje. Ovo se ne može poništiti.\n\nJeste li sigurni?</string>
   <string name="reset_database_success">Baza podataka je uspješno poništena</string>
   <string name="reset_something">Poništi: %1$s</string>
   <string name="export">Izvezi</string>
@@ -991,19 +1261,42 @@ molimo prijavite problem održavateljima tekstova</string>
   <string name="instructions_for_translators">uputstva za prevoditelje</string>
   <string name="questions_title">Imate li pitanja?</string>
   <string name="bookmark_style">Stil straničnika</string>
+  <string name="bookmark_style_preview_sample">Jer Bog je tako zavolio svijet</string>
+  <string name="bookmark_style_selection">Straničnici odabranog teksta</string>
+  <string name="bookmark_style_whole_verse">Straničnici cijelog redka</string>
+  <!--Switch in the label editor: reveals a separate style picker for whole-verse bookmarks.-->
+  <string name="bookmark_style_whole_verse_custom">Koristi drukčiji stil za straničnike cijelog redka</string>
+  <!--Round 15a: the label-list style tags name the AXIS; the decoration itself shows the style.-->
+  <string name="bookmark_style_tag_selection">Odabir</string>
+  <string name="bookmark_style_tag_whole_verse">Cijeli redak</string>
+  <string name="bookmark_style_tag_workspace">Radna površina</string>
+  <string name="show_style_examples">Prikaži primjere stilova</string>
+  <string name="labels_search_section">Pretraži</string>
+  <string name="labels_filter_section">Prikaži</string>
+  <string name="labels_filter_auto_assign">Samo automatski dodjeljivane oznake</string>
+  <string name="labels_filter_favourite">Samo omiljene oznake</string>
+  <!--Round 15a: the labels help legend. No %s placeholders — the icon is its own column.-->
+  <string name="manage_labels_help_checkbox">Označite oznaku da biste je dodijelili ovom straničniku.</string>
+  <string name="manage_labels_help_primary">Glavna oznaka. Njezina boja i stil prikazuju se na straničniku.</string>
+  <string name="manage_labels_help_autoassign">Automatski dodijeli ovu oznaku svakom novom straničniku. Prazna munja znači isključeno.</string>
+  <string name="manage_labels_help_favourite">Zadržite oznaku među omiljenima za brzi pristup.</string>
+  <string name="manage_labels_help_styles">Ispod naziva mali primjer prikazuje izgled oznake: Odabir za straničnik odabranog teksta, Cijeli redak za straničnik cijelog redka i oznaka Radna površina za stil koji ova radna površina nadjačava. Zasivljen primjer bez ukrasa znači da se straničnici oznake ne crtaju. Primjere možete sakriti iz izbornika ⋮.</string>
+  <string name="manage_labels_help_reorder">Promijenite redoslijed popisa iz izbornika ⋮.</string>
+  <string name="manage_labels_help_narrow_toggles">Na uskom zaslonu popis izostavlja ikone glavne oznake, automatskog dodjeljivanja i omiljene oznake kako bi nazivi oznaka imali mjesta. Dodirnite oznaku da biste ih postavili u njezinu uredniku.</string>
   <string name="added_to_bookmark">Dodijeljen ovom straničniku</string>
   <string name="strongs_links">Poveznice</string>
   <string name="strongs_text_and_links">Tekst i poveznice</string>
   <string name="strongs_hidden_links">Skrivene poveznice</string>
   <string name="verse_tip">Da biste izabrali dio ili više redaka, možete to učiniti dugim pritiskom na biblijski tekst</string>
-  <string name="permission_required">Potrebna dozvola</string>
   <string name="labels_search_hint">Pretraži</string>
+  <string name="label_assign_edit_labels">Uredi oznake</string>
+  <string name="label_assign_filter_favourites">Favoriti</string>
+  <string name="label_assign_filter_auto_assign">Automatsko dodjeljivanje</string>
   <string name="search_mode_name_start">Naziv (od početka)</string>
   <string name="search_mode_name_contains">Naziv (sadrži)</string>
   <string name="search_mode_content">Sadržaj</string>
   <string name="search_results_matches">%d rezultata</string>
   <string name="search_results_match">1 rezultat</string>
-  <string name="progress_status_permission">Da bi Vam se pokazala obaviještenja (status preuzimanja, procesiranja, izgovora), treba nam Vaša dozvola.</string>
   <!--Discrete mode settings-->
   <string name="app_name_calculator">Jednostavni Kalkulator</string>
   <string name="prefs_persecution_cat">Podešavanja za progonjene</string>
@@ -1037,6 +1330,7 @@ Možete preuzeti najnovije izdanje diskretne verzije sa %s.</string>
   <string name="sync_group_n">Grupa %d</string>
   <string name="disable_sync">Onemogući usklađivanje</string>
   <string name="open_in_window">Otvori rezultate u prozoru</string>
+  <string name="open_result_in_links_window">Otvori rezultat u prozoru poveznica</string>
   <!--Custom repositories-->
   <!--Custom document repositories that can store any AndBible-compatible documents. User can easily install documents from such repositories by adding repository url here.-->
   <string name="custom_repositories">Prilagođeni repozitorij</string>
@@ -1044,10 +1338,8 @@ Možete preuzeti najnovije izdanje diskretne verzije sa %s.</string>
   <string name="custom_repositories_create_button_label">Dodaj Prilagođeni repozitorij</string>
   <string name="custom_repositories_info_button_label">Informacije</string>
   <string name="repository_specification">URL repozitorija</string>
-  <string name="delete_custom_repository">Želite li ukloniti prilagođeni repozitorij %s?</string>
   <string name="custom_repositories_help1">Kako biste dodali novi prilagođeni repozitorij, upišite ili kopirajte i zalijepite URL prilagođenog repozitorija ovdje.</string>
   <string name="custom_repositories_help2">Više o prilagođenim repozitorijima možete pročitati na %s.</string>
-  <string name="wiki_page">Viki stranica</string>
   <string name="custom_repositories_help0">Možete instalirati dokumente sa vanjskih prilagođenih repozitorija instaliranjem prilagođenih repozitorija.</string>
   <string name="duplicate_custom_repository">Repozitorij pod imenom %s već postoji, ne možete dodati još jedan.</string>
   <string name="packages_dir">Direktorij paketa (Zip datoteke)</string>
@@ -1066,9 +1358,7 @@ Kada koristite Google Drive, %s dozvoljen je pristup samo datotekama aplikacije,
   <string name="db_repositories">Repozitorij i srodna podešavanja</string>
   <string name="db_bookmarks">Straničnici, Moje bilješke, Oznake i Radne bilježnice</string>
   <string name="synchronizing">Usklađivanje...</string>
-  <string name="overrideBackup">
-Postojeća baza podataka koja nije usklađena sa uređajem je pronađena na oblaku.
-Baza podataka sadrži %s. Kako želite postupiti?</string>
+  <string name="notification_finished">Završeno</string>
   <string name="reading_plans_content">Planovi čitanja i njihovi statusi</string>
   <string name="bookmarks_contents">Straničnici, Oznake i Radne bilježnice</string>
   <string name="workspaces_contents">Radne površine i Prozori</string>
@@ -1088,22 +1378,48 @@ Baza podataka sadrži %s. Kako želite postupiti?</string>
   <string name="reading_progress_calendar">Aktivnost čitanja</string>
   <string name="reading_progress_cycle">Ciklus %d</string>
   <string name="reading_progress_new_cycle">Novi ciklus</string>
-  <string name="reading_progress_new_cycle_confirm">Započeti novi ciklus čitanja? Vaš napredak će se pratiti ispočetka, dok će podaci prethodnog ciklusa biti sačuvani.</string>
   <string name="reading_progress_previous_cycle">Prethodni ciklus</string>
   <string name="reading_progress_next_cycle">Sljedeći ciklus</string>
-  <string name="cloud_fetch_and_restore_initial">Kopiraj iz oblaka na ovaj uređaj</string>
-  <string name="cloud_create_new">Kopiraj sa ovog uređaja na oblak</string>
-  <string name="cloud_disable_sync">Odustani &amp; onemogući usklađivanje</string>
   <string name="cloud_sync_title">Usklađivanje uređaja</string>
   <string name="reset_sync">Odjavite se</string>
   <string name="prefs_reset_sync_summary">Onemogući usklađivanje i poništi srodna podešavanja</string>
-  <string name="sync_confirmation">Jeste li sigurni da se želite odjaviti i poništiti usklađivanje?</string>
   <string name="cloud_info">Informacije o oblaku</string>
   <string name="cloud_info_summary">Podatci u oblak pohrani: %s MB</string>
   <string name="sync_adapter">Usklađivanje Server strane</string>
   <string name="sync_adapter_summary">Trenutni: %s</string>
+  <string name="sync_adapter_unavailable">Sinkronizacija je onemogućena jer spremljeni backend nije dostupan na ovom uređaju. Odaberite podržani backend za postavljanje sinkronizacije.</string>
   <string name="adapters_google_drive">Google Drive</string>
-  <string name="adapters_next_cloud">Next Cloud</string>
+  <string name="google_drive_signin_incomplete">Prijava nije dovršena. Možete zatvoriti ovu karticu i vratiti se u AndBible.</string>
+  <string name="google_drive_signin_done">Prijavljeni ste. Možete zatvoriti ovu karticu i vratiti se u AndBible.</string>
+  <string name="google_drive_signin_required">Vaša prijava na Google Drive je istekla ili je opozvana. Prijavite se ponovno za nastavak sinkronizacije.</string>
+  <string name="google_drive_no_account">Google račun nije bilo moguće koristiti za Google Drive sinkronizaciju. Provjerite je li Google račun dodan na ovaj uređaj (u postavkama uređaja), zatim se ponovno prijavite u postavkama sinkronizacije i odaberite taj račun.</string>
+  <string name="google_drive_signin_interrupted">Google prijava je prekinuta. Pokušajte ponovno.</string>
+  <string name="adapters_next_cloud">Nextcloud</string>
+  <string name="adapters_webdav">WebDAV</string>
+  <string name="sync_server_url_hint">Adresa vašeg poslužitelja, npr. https://cloud.example.com (https:// se dodaje ako ga izostavite)</string>
+  <string name="webdav_server_url_hint">Adresa WebDAV mape, npr. https://nas.local/dav/ ili https://cloud.example.com/remote.php/dav/files/USERNAME/</string>
+  <string name="sync_server_url_missing">Nedostaje adresa poslužitelja. Unesite adresu vašeg poslužitelja za sinkronizaciju.</string>
+  <string name="webdav_https_required">Sinkronizacija zahtijeva sigurnu https:// adresu.</string>
+  <string name="sync_waiting_for_pass">Čekanje da završi trenutačna sinkronizacija…</string>
+  <string name="sync_pending_on">Bit će uključeno</string>
+  <string name="sync_pending_off">Bit će isključeno</string>
+  <plurals name="sync_pending_changes">
+    <item quantity="one">%1$d promjena</item>
+    <item quantity="few">%1$d promjene</item>
+    <item quantity="other">%1$d promjena</item>
+  </plurals>
+  <string name="sync_pending_leave_title">Primijeniti promjene sinkronizacije?</string>
+  <string name="sync_checking_cloud_title">Provjera oblaka…</string>
+  <string name="sync_checking_cloud_text">Traže se podaci koje su drugi uređaji već sinkronizirali.</string>
+  <string name="webdav_certificate_title">Certifikat poslužitelja</string>
+  <string name="adapters_icloud_drive">iCloud Drive</string>
+  <string name="webdav_untrusted_certificate_title">Nepouzdan certifikat poslužitelja</string>
+  <string name="webdav_untrusted_certificate_message">Android ne smatra certifikat poslužitelja %1$s pouzdanim. Vjerujte mu samo ako ga prepoznajete, na primjer jer ste sami postavili ovaj poslužitelj.\n\nSubjekt: %2$s\nIzdavatelj: %3$s\nVrijedi: %4$s – %5$s\nSHA-256: %6$s</string>
+  <string name="webdav_trust_certificate">Vjeruj ovom certifikatu</string>
+  <string name="webdav_wrong_credentials">Pogrešno korisničko ime ili lozinka.</string>
+  <string name="webdav_not_a_folder">Adresa nije WebDAV mapa.</string>
+  <string name="webdav_certificate_changed">Certifikat poslužitelja promijenjen je. Sinkronizacija je pauzirana dok ne potvrdite novi certifikat, o čemu AndBible pita sljedeći put kad se otvori ili sinkronizira u prednjem planu.</string>
+  <string name="webdav_storage_full">Pohrana poslužitelja je puna.</string>
   <string name="auth_server_uri">URL poslužitelja</string>
   <string name="auth_username">Korisničko ime</string>
   <string name="auth_password">Lozinka</string>
@@ -1112,13 +1428,6 @@ Baza podataka sadrži %s. Kako želite postupiti?</string>
   <string name="synchronization_categories">Kategorije usklađivanja</string>
   <string name="sync_general_settings">Informacije &amp; opće postavke</string>
   <string name="sync_introduction">Uvod</string>
-  <string name="are_you_sure">Jeste li sigurni?</string>
-  <string name="are_you_sure_reset_local">Ovo će poništiti Vašu lokalnu bazu podataka za %s sa sadržajem koji je trenutno pohranjen na oblaku.</string>
-  <string name="are_you_sure_reset_cloud">Ovo će poništiti Vašu bazu podataka u oblaku za %s sa sadržajem koji imate na ovom uređaju.</string>
-  <string name="sync_cant_fetch">Verzija baze podataka ili zakrpe koje se drže na oblaku novija je nego ona koju podržava ova aplikacija.</string>
-  <string name="sync_disabling">Onemogućavanje usklađivanja za %s za sada.</string>
-  <string name="sync_update_app">Molimo ažurirajte aplikaciju kako biste nastavili sa usklađivanjem.</string>
-  <string name="sign_in_failed">Neuspješno prijavljivanje u oblak radi usklađivanja.</string>
   <!--... after restoring from backup file-->
   <string name="disabling_sync">Onemogućavanje usklađivanja na oblaku. Morate omogućiti ručno nakon vraćanja.</string>
   <string name="report">Prijava</string>
@@ -1128,19 +1437,19 @@ Baza podataka sadrži %s. Kako želite postupiti?</string>
   <!--MyBible/MySword module support-->
   <string name="sqlite_cant_read">Datoteka se ne može učitati</string>
   <string name="sqlite_invalid_file">Neispravan modul datoteke ili naziva datoteke: %s</string>
+  <string name="module_open_failed">Nije moguće otvoriti dokument: %s</string>
   <string name="sqlite_cant_write">Ne možete (pre)praviti datoteku</string>
   <string name="install_failed_reason">Instalacija modula neuspješna uslijed sljedećih razloga: %s.</string>
   <string name="no_file_manager">Nije pronađena aplikacija za odabir datoteke. Instalirajte upravitelj datoteka i pokušajte ponovno.</string>
   <!--Other / uncategorized-->
-  <string name="app_opened_elsewhere">Aplikacija je negdje drugo otvorena</string>
-  <string name="open_here">Otvori ovdje</string>
-  <string name="external_link">Vanjska poveznica</string>
-  <string name="external_link_question">Ovo će otvoriti vanjsku poveznicu %s u internet pregledniku, želite li nastaviti?</string>
+  <string name="external_link_dont_ask_again">Ne pitaj ponovno za %s</string>
   <string name="nameless">Naslov nije određen</string>
   <string name="prefs_in_window_bible_bookmark_modal_buttons_title">Radnje jednim dodirom (Biblije)</string>
   <string name="prefs_in_window_gen_bookmark_modal_buttons_title">Radnje jednim dodirom (Ostalo)</string>
   <string name="prefs_in_window_bookmark_modal_buttons_description">Kada je tekst dodirnut, pojavit će se prozor jednog dodira. Koje gumbe radnji prikazati?</string>
   <string name="processing_epub">Procesiranje EPUB: %s</string>
+  <string name="epub_no_readable_chapters">Nema čitljivih poglavlja u „%s“</string>
+  <string name="epub_no_readable_chapters_help">Pokušajte uvesti drugu kopiju ovog EPUB-a ili provjerite sadrži li čitljiva poglavlja.</string>
   <string name="buy_development">Kupite razvojni rad</string>
   <string name="buy_development2">Podržite projekt</string>
   <string name="dont_show">
@@ -1149,6 +1458,7 @@ Ne prikazuj ovu poruku ponovno.
   <string name="pref_font_size_multiplier_title">Množitelj veličine fonta</string>
   <string name="pref_font_size_multiplier_summary_1">Pomnoži veličinu fonta teksta ovim brojem.</string>
   <string name="pref_font_size_multiplier_summary_2">Korisno ako imate usklađeni uređaj koji koristi veći font.</string>
+  <string name="pref_font_size_multiplier_percent_format">%d %%</string>
   <string name="current_value">Trenutna vrijednost: %s</string>
   <string name="prefs_bible_view_swipe_mode_title">Radnja za gestu povlačenja lijevo/desno</string>
   <string name="prefs_bible_view_swipe_mode_summary">Gesta povlačenja lijevo/desno može se koristiti za prijelaz na sljedeću stranicu/poglavlje.</string>
@@ -1184,8 +1494,6 @@ Ne prikazuj ovu poruku ponovno.
   <string name="memorize_include_reference_summary">Dodaj referencu retka (npr. Ivan 3:16) kao zadnju stavku za pamćenje</string>
   <string name="reading_progress_settings">Napredak i pamćenje</string>
   <string name="reading_progress_settings_summary">Postavke automatskog praćenja, pamćenja i vježbi upisivanja</string>
-  <string name="memorize_confirm_unmark">Ukloniti status zapamćenog za %s?</string>
-  <string name="memorize_confirm_remove_target">Ukloniti cilj pamćenja %s?</string>
   <string name="memorize_tab_reading">Čitanje</string>
   <string name="memorize_tab_memorization">Pamćenje</string>
   <string name="memorize_verses_memorized">Zapamćeno</string>
@@ -1211,7 +1519,6 @@ Ne prikazuj ovu poruku ponovno.
   <string name="llm_reset_usage_title">Poništi podatke o potrošnji</string>
   <string name="llm_reset_usage_summary">Obriši kumulativno praćenje tokena i troškova</string>
   <string name="llm_reset_usage_confirm_title">Poništiti podatke o potrošnji?</string>
-  <string name="llm_reset_usage_confirm_message">Ovo će obrisati sve kumulativne podatke o potrošnji.</string>
   <string name="llm_custom_input_price_title">Cijena ulaza ($/Mtoken)</string>
   <string name="llm_custom_output_price_title">Cijena izlaza ($/Mtoken)</string>
   <string name="llm_cost_total">Ukupno: %1$s</string>
@@ -1225,10 +1532,9 @@ Ne prikazuj ovu poruku ponovno.
   <string name="llm_parse_error_no_choices">Nema izbora u OpenAI odgovoru</string>
   <string name="llm_parse_error_openai">Neuspjelo raščlanjivanje OpenAI odgovora: %1$s</string>
   <string name="llm_parse_error_anthropic">Neuspjelo raščlanjivanje Anthropic odgovora: %1$s</string>
+  <string name="llm_error_empty_response">Model je vratio prazan odgovor.</string>
   <string name="llm_error_unknown">Nepoznata pogreška</string>
   <string name="llm_error_max_iterations">Dosegnut maksimalni broj ponavljanja (%1$d) bez dovršetka</string>
-  <string name="llm_continue_iterations_title">Nastaviti?</string>
-  <string name="llm_continue_iterations_message">AI agent je dosegao ograničenje od %1$d iteracija bez dovršetka. Nastaviti za još %2$d iteracija?</string>
   <string name="agent_max_iterations_title">Maksimalan broj iteracija agenta</string>
   <string name="agent_max_iterations_summary">Maksimalan broj iteracija prije upita za nastavak (0 = neograničeno)</string>
   <string name="ask_model_before_run_title">Pitaj za model prije pokretanja</string>
@@ -1269,13 +1575,14 @@ Ne prikazuj ovu poruku ponovno.
   <string name="prompt_max_iterations_unlimited">Neograničeno</string>
   <string name="prompt_max_iterations_global_default">Globalna zadana vrijednost (%d)</string>
   <string name="prompt_max_iterations_summary_with_value">Nadjačaj globalni maksimalan broj iteracija za ovaj upit. 0 = neograničeno.\nTrenutno: %s</string>
+  <string name="prompt_max_iterations_use_global">Koristi globalnu postavku (%s)</string>
   <!--Prompt Manager-->
   <string name="manage_prompts">Upravljanje AI upitima</string>
   <string name="manage_prompts_summary">Stvori i uredi AI upite</string>
   <string name="ai_settings">AI postavke</string>
   <string name="ai_connection_settings">Postavke povezivanja</string>
   <string name="ai_setup_title">Konfiguriraj AI</string>
-  <string name="ai_setup_description">AndBible može koristiti AI za prevođenje biblijskog teksta, objašnjavanje redaka, stvaranje sažetaka i još mnogo toga. Za početak, konfiguriraj povezivanje s pružateljem API-ja kompatibilnim s OpenAI.</string>
+  <string name="ai_setup_description">AndBible može koristiti umjetnu inteligenciju za prevođenje biblijskog teksta, objašnjavanje redaka, izradu sažetaka i više. Za početak postavite vezu s pružateljem usluge umjetne inteligencije, kao što su OpenAI, Anthropic ili Google Gemini.</string>
   <string name="ai_configure_button">Konfiguriraj povezivanje</string>
   <string name="ai_settings_shortcut_summary">AI povezivanje i postavke upita</string>
   <string name="ai_provider_tier_recommended">Preporučeno</string>
@@ -1287,7 +1594,6 @@ Ne prikazuj ovu poruku ponovno.
   <string name="ai_models_summary_none">Nema konfiguriranih modela</string>
   <string name="ai_add_provider">Dodaj pružatelja</string>
   <string name="ai_provider_edit">Uredi</string>
-  <string name="ai_provider_delete_confirm">Obrisati pružatelja \"%1$s\"? Upiti koji koriste ovog pružatelja vratit će se na zadanog.</string>
   <string name="ai_provider_api_key_not_set">API ključ nije postavljen</string>
   <string name="ai_provider_select_type">Odaberi vrstu pružatelja</string>
   <string name="ai_provider_name">Naziv pružatelja</string>
@@ -1307,7 +1613,6 @@ Ne prikazuj ovu poruku ponovno.
   <string name="edit_model_title">Uredi model</string>
   <string name="model_saved">Model spremljen</string>
   <string name="model_deleted">Model obrisan</string>
-  <string name="model_delete_confirm">Obrisati model \"%1$s\"?</string>
   <string name="model_set_default">Postavi kao zadani model</string>
   <string name="model_select_provider">Pružatelj</string>
   <string name="model_supported_badge">✓ Podržano</string>
@@ -1347,7 +1652,6 @@ Ne prikazuj ovu poruku ponovno.
   <string name="ai_disclaimer_point8">Tvoji se podaci šalju na poslužitelje odabranog AI pružatelja. Korištenjem API ključa prihvaćaš uvjete i pravila o privatnosti tog pružatelja. Samohostirani modeli mogući su, ali zahtijevaju više tehničkog znanja i možda neće dati jednako dobre rezultate kao komercijalni modeli.</string>
   <string name="ai_disclaimer_point9">AI pružatelji naplaćuju korištenje API-ja. Procjene troškova prikazane u AndBible-u su približne — uvijek provjeri stvarne troškove kod svog pružatelja.</string>
   <string name="ai_disclaimer_accept_title">Prihvati AI odricanje od odgovornosti</string>
-  <string name="ai_disclaimer_accept_button">Prihvaćam i preuzimam punu odgovornost</string>
   <string name="prompt_permission_mode">Način dopuštenja</string>
   <string name="prompt_permission_mode_description">Kontrolira kada je potrebna korisnička potvrda prije nego AI izvrši operacije pisanja. Postavke za pojedine alate u nastavku mogu nadjačati ovo za pojedinačne alate.</string>
   <string name="agent_permission_mode_summary">Kontrolira kada je potrebna korisnička potvrda prije AI operacija pisanja</string>
@@ -1402,6 +1706,7 @@ Ne prikazuj ovu poruku ponovno.
   <string name="built_in_prompt_notice">Ovo je ugrađena uputa i ne može se uređivati. Koristite \"Kopiraj za prilagodbu\" kako biste stvorili primjerak koji se može uređivati.</string>
   <string name="copy_to_customize">Kopiraj za prilagodbu</string>
   <string name="prompt_copied">Uputa kopirana</string>
+  <string name="prompt_copy_failed">Upit nije moguće kopirati. Možda je obrisan.</string>
   <string name="delete_prompt_confirmation">Obrisati uputu \"%s\"?</string>
   <string name="prompt_name_required">Naziv upute je obavezan</string>
   <string name="prompt_template_required">Predložak upute je obavezan</string>
@@ -1462,7 +1767,6 @@ Ne prikazuj ovu poruku ponovno.
   <string name="default_prompt_custom_desc">Pokreni prilagođeni zadatak na odabranom odlomku</string>
   <string name="default_prompt_custom_template">Slijedi korisničku specifikaciju zadatka za odabrani biblijski odlomak.</string>
   <string name="copy">Kopiraj</string>
-  <string name="delete_prompt_confirm_message">Jeste li sigurni da želite obrisati ovu uputu?</string>
   <string name="ai_hide_prompt">Sakrij</string>
   <string name="ai_restore_hidden_prompts">Vrati skrivene upute</string>
   <string name="ai_prompt_hidden">Uputa skrivena</string>
@@ -1547,8 +1851,6 @@ Ne prikazuj ovu poruku ponovno.
   <string name="permission_allow_all_session">Dopusti sve alate za ovu sesiju</string>
   <string name="permission_allow_always">Uvijek dopusti \"%1$s\"</string>
   <string name="permission_deny">Odbij</string>
-  <string name="permission_always_allow_confirm_title">Uvijek dopustiti?</string>
-  <string name="permission_always_allow_confirm">Jeste li sigurni da želite trajno dopustiti \"%1$s\"?</string>
   <string name="permission_always_allow_confirm_reset_hint">Ovo možete poništiti u AI postavkama.</string>
   <!--Agent Tool Permission Settings-->
   <string name="manage_tool_permissions_title">Dozvole alata</string>
@@ -1609,6 +1911,8 @@ Ne prikazuj ovu poruku ponovno.
   <string name="tool_option_default_disabled">Zadano (onemogućeno)</string>
   <string name="tool_option_default_allowed">Zadano (dopušteno)</string>
   <string name="tool_option_default_denied">Zadano (odbijeno)</string>
+  <string name="tool_description_info">Prikaži opis alata</string>
+  <string name="tool_permission_mixed">Miješano</string>
   <!--Per-Prompt Model Override-->
   <string name="prompt_model_override">Model</string>
   <string name="prompt_model_default">Zadano</string>
@@ -1628,6 +1932,12 @@ Ne prikazuj ovu poruku ponovno.
   <string name="agent_log_response_received">Odgovor primljen</string>
   <string name="agent_log_saved">Spremljeno: %s</string>
   <string name="agent_log_done">Gotovo: %s</string>
+  <string name="agent_activity_title">AI agent</string>
+  <string name="agent_activity_title_in">AI agent: %s</string>
+  <string name="agent_activity_waiting">Čeka vaše dopuštenje</string>
+  <string name="agent_activity_waiting_for">Čeka vaše dopuštenje: %s</string>
+  <string name="agent_activity_failed">AI agent nije uspio</string>
+  <string name="agent_activity_attention_needed">AI agent traži vašu pažnju</string>
   <string name="agent_log_cancelled">Otkazano</string>
   <string name="agent_already_running">AI agent već radi. Pričekajte ili ga prvo zaustavite.</string>
   <!--AI Agent Notifications-->
@@ -1645,18 +1955,23 @@ Ne prikazuj ovu poruku ponovno.
   <string name="my_document_new_name">Dokument %d</string>
   <string name="my_document_create_title">Stvori novi dokument</string>
   <string name="my_document_rename_title">Preimenuj dokument</string>
-  <string name="my_document_delete_confirmation">Obrisati dokument \"%s\"?</string>
-  <string name="my_document_cannot_delete_ai_documents">AI dokumenti se ne mogu obrisati dok sadrže stranice. Najprije obrišite stranice.</string>
+  <string name="show_secret">Prikaži</string>
+  <string name="hide_secret">Sakrij</string>
+  <string name="ai_documents_name">AI dokumenti</string>
+  <string name="ai_documents_description">Automatski generirani dokumenti iz AI-ja</string>
   <string name="my_document_save_changes">Spremiti promjene?</string>
   <string name="my_document_no_description">Nema opisa</string>
   <string name="my_document_edit_description">Uredi opis</string>
   <string name="my_document_pages_title">%s - Stranice</string>
-  <string name="my_document_pages_empty">Nema stranica u ovom dokumentu.</string>
   <string name="my_document_page_rename_title">Preimenuj stranicu</string>
-  <string name="my_document_page_delete_confirmation">Obrisati stranicu \"%s\"?</string>
+  <string name="my_document_pages_delete_confirmation">Obrisati ove stranice?</string>
+  <string name="my_documents_switch_document">Promijeni dokument</string>
   <string name="my_document_new_page_name">Stranica %1$d</string>
   <string name="my_document_create_page_title">Nova stranica</string>
   <string name="my_document_content_type_label">Vrsta sadržaja</string>
+  <string name="my_document_content_type_markdown">Markdown</string>
+  <string name="my_document_content_type_html">HTML</string>
+  <string name="my_document_pages_empty">Nema stranica u ovom dokumentu.</string>
   <string name="my_document_import_page">Uvezi Markdown/HTML</string>
   <string name="my_document_export_page">Izvezi stranicu</string>
   <string name="my_document_imported_page_name">Uvezeno</string>
@@ -1716,7 +2031,6 @@ Ne prikazuj ovu poruku ponovno.
   <string name="cloud_doc_show_removed">Prikaži uklonjene dokumente</string>
   <string name="cloud_doc_status_removed">Uklonjeno iz oblaka</string>
   <string name="cloud_doc_status_still_installed">još uvijek instalirano ovdje</string>
-  <string name="cloud_doc_purge_confirm">Trajno ukloniti \"%1$s\" iz povijesti oblaka? Ako je još uvijek instaliran na drugom uređaju, taj uređaj ga može ponovno prenijeti u oblak pri sljedećoj sinkronizaciji.</string>
   <string name="cloud_doc_action_download">Preuzmi</string>
   <string name="cloud_doc_action_push">Prenesi u oblak</string>
   <string name="cloud_doc_action_remove_cloud">Ukloni iz oblaka</string>
@@ -1727,8 +2041,6 @@ Ne prikazuj ovu poruku ponovno.
   <string name="cloud_doc_action_dont_sync">Ne sinkroniziraj u oblak</string>
   <string name="cloud_doc_action_allow_sync">Sinkroniziraj u oblak</string>
   <string name="cloud_doc_action_purge">Ukloni iz povijesti oblaka</string>
-  <string name="cloud_doc_remove_all_confirm">Ukloniti %1$s iz oblaka i sa svih vaših uređaja, uključujući ovaj?</string>
-  <string name="cloud_doc_remove_cloud_confirm">Ukloniti %1$s iz oblaka? Kopija na ovom uređaju se zadržava; uređaji s uključenom sinkronizacijom dokumenata također će je ukloniti.</string>
   <string name="cloud_doc_sync_now">Sinkroniziraj sada</string>
   <string name="cloud_doc_rescan">Ponovno skeniraj iz oblaka</string>
   <string name="cloud_doc_sync_now_download">Preuzmi nove i ažurirane dokumente</string>
@@ -1740,6 +2052,16 @@ Ne prikazuj ovu poruku ponovno.
   <string name="cloud_doc_summary_download">Preuzimanje %1$d</string>
   <string name="cloud_doc_summary_download_size">Preuzimanje %1$d (%2$s)</string>
   <string name="cloud_doc_wifi_waiting">Automatska preuzimanja započet će putem Wi-Fi mreže.</string>
+  <plurals name="cloud_doc_sync_now_count">
+    <item quantity="one">%1$d dokument</item>
+    <item quantity="few">%1$d dokumenta</item>
+    <item quantity="other">%1$d dokumenata</item>
+  </plurals>
+  <plurals name="cloud_doc_sync_now_count_size">
+    <item quantity="one">%1$d dokument (%2$s)</item>
+    <item quantity="few">%1$d dokumenta (%2$s)</item>
+    <item quantity="other">%1$d dokumenata (%2$s)</item>
+  </plurals>
   <string name="cloud_doc_sync_now_count_none">Ništa za prijenos</string>
   <string name="cloud_doc_selected_count">%1$d odabrano</string>
   <string name="cloud_doc_bulk_skipped">Preskočeno %1$d nije primjenjivo</string>
@@ -1750,4 +2072,427 @@ Ne prikazuj ovu poruku ponovno.
   <string name="document_sync_started">Sinkronizacija dokumenata započeta</string>
   <string name="document_sync_enable_dialog_title">Započeti sinkronizaciju dokumenata?</string>
   <string name="document_sync_enable_dialog_nothing">Još nema dokumenata za prijenos. Novoinstalirani dokumenti sinkronizirat će se automatski.</string>
+  <string name="help_document_sync_text">Sinkronizacija dokumenata kopira vaše instalirane Biblije, komentare i druge dokumente u oblak i održava ih usklađenima na vašim uređajima. U ovom prikazu možete vidjeti što je pohranjeno u oblaku, preuzeti ili otpremiti pojedinačne dokumente, ukloniti dokumente i odrediti što se sinkronizira na ovaj uređaj.</string>
+  <string name="background_image_title">Slika pozadine</string>
+  <string name="background_image_none">Bez pozadine</string>
+  <string name="background_image_import">Uvezi iz galerije…</string>
+  <string name="background_image_empty">Još nema uvezenih slika. Dodirnite \"Uvezi iz galerije…\" za dodavanje.</string>
+  <string name="background_image_importing">Uvoz…</string>
+  <string name="background_image_day">Slika pozadine (dan)</string>
+  <string name="background_image_night">Slika pozadine (noć)</string>
+  <string name="background_image_opacity_day">Neprozirnost slike pozadine (dan)</string>
+  <string name="background_image_opacity_night">Neprozirnost slike pozadine (noć)</string>
+  <string name="background_image_change">Promijeni</string>
+  <string name="color_picker_title">Odaberite boju</string>
+  <string name="color_picker_presets">Predlošci</string>
+  <string name="color_picker_custom">Prilagođeno</string>
+  <string name="bookmark_expand_row">Prikaži cijeli tekst</string>
+  <string name="bookmark_collapse_row">Prikaži manje</string>
+  <string name="bookmark_label_filter">Filtriraj po oznaci</string>
+  <string name="document_quick_all_documents">Svi dokumenti…</string>
+  <string name="document_quick_tab_recent">Nedavno</string>
+  <string name="document_quick_tab_for_verse">Ovaj redak</string>
+  <string name="document_quick_tab_last_filter">Zadnji filtar</string>
+  <string name="document_quick_tab_all">Svi</string>
+  <!--Round 17e: document list filter/sort/group sheet-->
+  <string name="doc_arrange_title">Filtriraj i razvrstaj</string>
+  <string name="doc_arrange_repository">Repozitorij</string>
+  <string name="doc_arrange_all_repositories">Svi repozitoriji</string>
+  <string name="doc_arrange_sort">Redoslijed sortiranja</string>
+  <string name="doc_arrange_group_by">Grupiraj po</string>
+  <string name="doc_arrange_remember">Zapamti ove postavke</string>
+  <string name="doc_arrange_reset">Vrati na zadano</string>
+  <string name="doc_arrange_more_filters">Više filtara</string>
+  <string name="doc_arrange_reorder">Promijeni redoslijed</string>
+  <string name="doc_sort_ascending">Uzlazno</string>
+  <string name="doc_sort_descending">Silazno</string>
+  <string name="doc_sort_status">Status</string>
+  <string name="doc_sort_recommended">Preporučeno prvo</string>
+  <string name="doc_sort_name">Naziv</string>
+  <string name="doc_sort_size">Veličina</string>
+  <string name="doc_group_none">Bez grupiranja</string>
+  <!--Round 17e-1: per-value labels for a STATUS-grouped list's headers (documentGroupHeaderLabel
+         in DocumentSelectionScreen.kt), one per DocRow.sortStatusRank value. Distinct from the
+         "doc_sort_status" dimension name ("Status") used in the sort-order sheet.-->
+  <string name="doc_group_status_downloading">Preuzimanje</string>
+  <string name="doc_group_status_update_available">Dostupno ažuriranje</string>
+  <string name="doc_group_status_installed">Instalirano</string>
+  <string name="doc_group_status_not_installed">Nije instalirano</string>
+  <string name="prompt_filter_title">Filtriraj upite</string>
+  <string name="prompt_filter_type">Vrsta</string>
+  <string name="prompt_type_addon">Dodatak</string>
+  <string name="prompt_type_user">Prilagođeno</string>
+  <string name="prompt_filter_clear">Očisti filtre</string>
+  <string name="prompt_favorite_add">Dodaj u omiljene</string>
+  <string name="prompt_favorite_remove">Ukloni iz omiljenih</string>
+  <string name="window_unmaximise">Vrati sve prozore</string>
+  <string name="window_menu_button">Izbornik prozora</string>
+  <string name="paste_from_clipboard">Zalijepi</string>
+  <!--R3 (accessibility audit)-->
+  <string name="sheet_drag_handle">Ručka za povlačenje</string>
+  <!--I3b legacy migration-->
+  <string name="legacy_migration_progress">Ažuriranje vaših podataka…</string>
+  <string name="legacy_migration_progress_neutral">Ažuriranje…</string>
+  <string name="legacy_migration_failed_title">Vaše podatke nije bilo moguće ažurirati</string>
+  <string name="legacy_migration_failed_message">Vaši podaci iz prethodne verzije aplikacije sigurni su i nepromijenjeni na ovom uređaju. Odaberite što dalje.</string>
+  <string name="legacy_migration_failed_keychain">Spremljene lozinke iz prethodne verzije nije bilo moguće pročitati. Otključajte uređaj, zatim zatvorite i ponovno otvorite aplikaciju.</string>
+  <string name="legacy_migration_rollback_pending">Ažuriranje je prekinuto i još nije potpuno poništeno. Zatvorite i ponovno otvorite aplikaciju da dovršite poništavanje.</string>
+  <string name="legacy_migration_save_old_data">Spremi stare podatke</string>
+  <string name="legacy_migration_send_report">Pošalji izvješće o pogrešci</string>
+  <string name="legacy_migration_try_again">Pokušaj ponovno</string>
+  <string name="legacy_migration_try_again_hint">Zatvorite aplikaciju i ponovno je otvorite da pokušate ponovno.</string>
+  <string name="legacy_migration_restore_backup">Vrati sigurnosnu kopiju</string>
+  <string name="legacy_migration_start_fresh">Počni bez starih podataka</string>
+  <string name="legacy_migration_start_fresh_confirm">Vaši stari podaci ostaju na ovom uređaju. Možete ih uvesti kasnije u postavkama.</string>
+  <string name="legacy_import_title">Uvezi podatke iz prethodne verzije aplikacije</string>
+  <string name="legacy_import_summary">Zamijeni trenutne podatke podacima prethodne verzije aplikacije</string>
+  <string name="legacy_import_confirm">Ovo zamjenjuje vaše trenutne radne površine, straničnike i druge podatke podacima prethodne verzije aplikacije. Kopija vaših trenutnih podataka ostaje na ovom uređaju.</string>
+  <string name="legacy_import_reopen">Zatvorite aplikaciju i ponovno je otvorite da uvezete podatke.</string>
+  <string name="legacy_notice_icloud">Sinkronizacija sada koristi iCloud Drive. Ponovno je uključite u Postavke → Sinkronizacija. Ovaj uređaj zadržava ono što je imao; promjene s vaših drugih uređaja stižu kad se sinkronizacija ponovno postavi. Za oslobađanje starih iCloud podataka: Postavke → vaše ime → iCloud → Upravljanje pohranom → AndBible.</string>
+  <string name="legacy_notice_nextcloud">Vaša Nextcloud veza je prenesena, ali je sinkronizacija isključena. Uključite je u Postavke → Sinkronizacija i odaberite želite li dohvatiti iz oblaka ili izraditi novo.</string>
+  <string name="legacy_notice_nextcloud_unsent">Neke promjene na ovom uređaju još nisu bile poslane na Nextcloud. Nisu poslane i ostaju samo na ovom uređaju.</string>
+  <plurals name="legacy_notice_bookmarks_skipped">
+    <item quantity="one">%1$d straničnik nije se mogao pouzdano smjestiti i nije uvezen. Zadržan je uz vaše stare podatke na ovom uređaju.</item>
+    <item quantity="few">%1$d straničnika nije se mogla pouzdano smjestiti i nisu uvezena. Zadržana su uz vaše stare podatke na ovom uređaju.</item>
+    <item quantity="other">%1$d straničnika nije se moglo pouzdano smjestiti i nije uvezeno. Zadržano je uz vaše stare podatke na ovom uređaju.</item>
+  </plurals>
+  <!--H2: platform-neutral iOS recommendation.-->
+  <string name="tell_friend_message2_device">To je moćna, a ipak jednostavna aplikacija za proučavanje Biblije bez interneta.</string>
+  <string name="webdav_untrusted_certificate_message_device">Ovaj uređaj ne smatra certifikat poslužitelja %1$s pouzdanim. Vjerujte mu samo ako ga prepoznajete, na primjer jer ste sami postavili ovaj poslužitelj.\n\nSubjekt: %2$s\nIzdavatelj: %3$s\nVrijedi: %4$s – %5$s\nSHA-256: %6$s</string>
+  <!--I2c-B-->
+  <string name="custom_repository_https_required">Prilagođeni repozitoriji moraju koristiti sigurnu https:// adresu.</string>
+  <string name="custom_repository_https_required_refresh">%1$s koristi http:// adresu. Mogu se koristiti samo https:// repozitoriji.</string>
+  <string name="document_sync_activity_title">Sinkronizacija dokumenata</string>
+  <string name="document_sync_enabled">Sinkronizacija dokumenata uključena</string>
+  <string name="document_sync_disabled">Sinkronizacija dokumenata isključena</string>
+  <string name="document_sync_no_transfer">nema aktivnog prijenosa dokumenata</string>
+  <string name="document_sync_settings_summary">%1$s; %2$s</string>
+  <string name="document_sync_transfer_running">Prijenos dokumenata u tijeku</string>
+  <string name="document_sync_counts">%1$d / %2$d operacija</string>
+  <string name="document_sync_idle">Sinkronizacija dokumenata miruje: %1$s</string>
+  <string name="document_sync_running">Sinkronizacija dokumenata u tijeku: %1$s</string>
+  <string name="document_sync_finished">Red sinkronizacije dokumenata završen: %1$s</string>
+  <string name="document_sync_failed">Red sinkronizacije dokumenata nije uspio: %1$s</string>
+  <string name="document_sync_incomplete">Sinkronizacija dokumenata nepotpuna: %1$s. Otvorite AndBible i ponovno pokrenite sinkronizaciju.</string>
+  <string name="document_sync_cancelled">Sinkronizacija dokumenata otkazana: %1$s</string>
+  <string name="document_sync_interrupted">Sinkronizacija dokumenata prekinuta: %1$s. Otvorite AndBible i ponovno pokrenite sinkronizaciju.</string>
+  <string name="document_sync_operation_push">Prenošenje na poslužitelj</string>
+  <string name="document_sync_operation_download">Preuzimanje</string>
+  <string name="document_sync_operation_remove">Uklanjanje</string>
+  <string name="document_sync_operation_purge">Trajno brisanje</string>
+  <string name="document_sync_operation_uninstall">Deinstaliranje</string>
+  <string name="document_sync_operation_label">%1$s %2$s</string>
+  <string name="document_sync_running_detail">%1$s — %2$s</string>
+  <string name="document_sync_running_bytes">%1$s — %2$s: primljeno bajtova: %3$d</string>
+  <string name="document_sync_running_bytes_total">%1$s — %2$s: primljeno bajtova: %3$d / %4$d</string>
+  <string name="document_sync_finishing">%1$s — %2$s: završavanje operacije</string>
+  <string name="release_notice_kicker">AndBible %s</string>
+  <string name="release_notice_headline_start">Vaša Biblija,</string>
+  <string name="release_notice_headline_accent">sada na svakom uređaju</string>
+  <string name="release_notice_platform_iphone_ipad">iPhone &amp; iPad</string>
+  <string name="release_notice_video_title">Pogledajte što je novo u %s</string>
+  <string name="release_notice_video_subtitle">Video obilazak na YouTubeu</string>
+  <string name="release_notice_computer_title">Preuzmite AndBible za svoje računalo</string>
+  <string name="release_notice_computer_subtitle">Windows, Mac i Linux</string>
+  <string name="release_notice_share_title">Podijelite AndBible s prijateljem</string>
+  <string name="release_notice_share_subtitle">Poveznica ili QR kôd · i u izborniku</string>
+  <string name="release_notice_sponsor">Podrži razvoj</string>
+  <string name="release_notice_website">Posjetite andbible.org</string>
+  <string name="release_notice_free_no_ads">AndBible je besplatan i bez reklama</string>
+  <string name="release_notice_dont_show_again">Ne prikazuj ponovno</string>
+  <string name="release_notice_platform_install">Otvori upute za instalaciju</string>
+  <string name="recommend_intro">Želim ti preporučiti AndBible.</string>
+  <string name="recommend_body">To je besplatna aplikacija za proučavanje Biblije bez reklama za telefone, tablete i računala.</string>
+  <string name="recommend_get_it">Preuzmi ga ovdje: %s</string>
+  <string name="recommend_share_link">Podijeli poveznicu</string>
+  <string name="recommend_qr_caption">Skenirajte da preuzmete AndBible na telefon, tablet ili računalo.</string>
+  <string name="desktop_activation_failed">AndBible je već pokrenut, ali njegov prozor nije odgovorio. Prebacite se na pokrenutu instancu i pokušajte ponovno. Dolazne datoteke nisu potvrđene kao isporučene.</string>
+  <!--dialog copy: B3a-->
+  <string name="ai_cannot_be_undone_detail">Ovo se ne može poništiti.</string>
+  <string name="ai_raw_log_delete_lead">Obrisati ovaj zapisnik?</string>
+  <string name="ai_provider_delete_lead">Obrisati pružatelja „%1$s”?</string>
+  <string name="ai_provider_delete_detail">Upiti koji ga koriste vraćaju se na zadanog pružatelja.</string>
+  <string name="ai_model_delete_lead">Obrisati model „%1$s”?</string>
+  <string name="ai_prompt_delete_named_lead">Obrisati upit „%1$s”?</string>
+  <string name="ai_prompt_delete_lead">Obrisati ovaj upit?</string>
+  <string name="ai_reset_usage_detail">Zbrojevi tokena i troškova vraćaju se na nulu. Ovo se ne može poništiti.</string>
+  <string name="ai_reset_usage_button">Poništi</string>
+  <string name="ai_disclaimer_accept">Prihvaćam</string>
+  <string name="llm_continue_iterations_lead">Nastaviti još %1$d iteracija?</string>
+  <string name="llm_continue_iterations_detail">AI agent je dosegnuo ograničenje od %1$d iteracija bez završetka.</string>
+  <string name="llm_continue_button">Nastavi</string>
+  <string name="permission_always_allow_lead">Uvijek dopustiti „%1$s”?</string>
+  <string name="permission_always_allow_button">Uvijek dopusti</string>
+  <string name="ai_bug_report_send_lead">Poslati AI izvješće o pogrešci?</string>
+  <string name="ai_bug_report_send_button">Pošalji</string>
+  <!--end dialog copy: B3a-->
+  <!--BEGIN generated by sitegen.app_toc, do not edit-->
+  <string name="user_guide_section_getting_started">Prvi koraci</string>
+  <string name="user_guide_section_reading_workspace">Čitanje i radna površina</string>
+  <string name="user_guide_section_bookmarks_notes">Straničnici i bilješke</string>
+  <string name="user_guide_section_study_tools">Alati za proučavanje</string>
+  <string name="user_guide_section_bible_documents">Biblijski dokumenti</string>
+  <string name="user_guide_section_sharing_backup_sync">Dijeljenje, sigurnosna kopija i usklađivanje</string>
+  <string name="user_guide_section_desktop_platforms">Računalo i platforme</string>
+  <string name="user_guide_section_customisation_advanced">Prilagodba i napredne mogućnosti</string>
+  <string name="user_guide_section_help_reference">Pomoć i upute</string>
+  <string name="user_guide_page_getting_started">Instalacija i prvo pokretanje</string>
+  <string name="user_guide_page_navigation">Snalaženje u aplikaciji</string>
+  <string name="user_guide_page_verse_action_dialog">Izbornik retka</string>
+  <string name="user_guide_page_windows">Prozori</string>
+  <string name="user_guide_page_workspaces">Radne površine</string>
+  <string name="user_guide_page_look_and_feel">Izgled i postavke</string>
+  <string name="user_guide_page_speak">Izgovori: slušajte Bibliju</string>
+  <string name="user_guide_page_bookmarks">Straničnici</string>
+  <string name="user_guide_page_labels">Oznake i isticanja</string>
+  <string name="user_guide_page_notes">Bilješke</string>
+  <string name="user_guide_page_study_pads">Radne bilježnice</string>
+  <string name="user_guide_page_search">Pretraživanje</string>
+  <string name="user_guide_page_reading_plans">Planovi čitanja</string>
+  <string name="user_guide_page_reading_progress">Napredak čitanja</string>
+  <string name="user_guide_page_memorize">Pamćenje</string>
+  <string name="user_guide_page_ai">AI pomoćnik za proučavanje Biblije</string>
+  <string name="user_guide_page_usage">Radni tijekovi proučavanja</string>
+  <string name="user_guide_page_documents">Knjižnica dokumenata</string>
+  <string name="user_guide_page_my_documents">Moji dokumenti i EPUB knjige</string>
+  <string name="user_guide_page_custom_repositories">Prilagođeni repozitoriji</string>
+  <string name="user_guide_page_share">Dijeljenje</string>
+  <string name="user_guide_page_bible_links">Biblijske poveznice</string>
+  <string name="user_guide_page_backup_restore">Sigurnosna kopija i vraćanje</string>
+  <string name="user_guide_page_cloud_sync">Sinkronizacija u oblaku</string>
+  <string name="user_guide_page_document_sync">Sinkronizacija dokumenata</string>
+  <string name="user_guide_page_desktop">AndBible na sustavima Windows i Linux</string>
+  <string name="user_guide_page_platform_differences">Razlike među platformama</string>
+  <string name="user_guide_page_discrete_build">Diskretna verzija</string>
+  <string name="user_guide_page_customisation">Prilagodba</string>
+  <string name="user_guide_page_customisation_custom_css">Prilagođeni CSS</string>
+  <string name="user_guide_page_customisation_module_creation">Izrada modula</string>
+  <string name="user_guide_page_faq">Često postavljana pitanja</string>
+  <string name="user_guide_page_support">Podrška</string>
+  <string name="user_guide_page_contribute">Doprinesi</string>
+  <string name="tutorial_title_whats_new_6_0">Novosti u AndBibleu 6.0</string>
+  <string name="tutorial_title_01_getting_started">Prvi koraci: instalacija i prve Biblije</string>
+  <string name="tutorial_title_02_finding_your_way">Snalaženje u aplikaciji</string>
+  <string name="tutorial_title_03_verse_menu">Izbornik retka</string>
+  <string name="tutorial_title_04_strongs_dictionaries_crossrefs">Strongovi brojevi, rječnici i unakrsne reference</string>
+  <string name="tutorial_title_05_windows_1_open_and_arrange">Prozori, 1. dio: otvaranje i raspoređivanje</string>
+  <string name="tutorial_title_06_windows_2_pin_sync_links">Prozori, 2. dio: prikvačivanje, sinkronizacija i poveznice</string>
+  <string name="tutorial_title_07_workspaces">Radne površine</string>
+  <string name="tutorial_title_08_bookmarks">Straničnici</string>
+  <string name="tutorial_title_09_labels_and_highlights">Oznake i isticanja</string>
+  <string name="tutorial_title_10_notes">Bilješke</string>
+  <string name="tutorial_title_11_study_pads">Radne bilježnice</string>
+  <string name="tutorial_title_12_search_1_basics">Pretraživanje, 1. dio: osnove</string>
+  <string name="tutorial_title_13_search_2_advanced">Pretraživanje, 2. dio: fraze, zamjenski znakovi i AND/OR</string>
+  <string name="tutorial_title_14_speak">Čitanje naglas: slušanje Biblije</string>
+  <string name="tutorial_title_15_reading_plans_and_progress">Planovi i napredak čitanja</string>
+  <string name="tutorial_title_16_backup_and_restore">Sigurnosna kopija i vraćanje</string>
+  <string name="tutorial_title_17_sync_1_google_drive">Sinkronizacija, 1. dio: Google Drive</string>
+  <string name="tutorial_title_18_sync_2_more_backends_and_documents">Sinkronizacija, 2. dio: Nextcloud, WebDAV i dokumenti</string>
+  <string name="tutorial_title_19_appearance_1_night_mode_fonts_colours">Izgled, 1. dio: noćni način, fontovi i boje</string>
+  <string name="tutorial_title_20_appearance_2_global_workspace_window">Izgled, 2. dio: opće postavke te postavke radne površine i prozora</string>
+  <string name="tutorial_title_21_document_library">Biblioteka dokumenata</string>
+  <string name="tutorial_title_22_load_files_and_custom_repositories">Datoteke i prilagođeni repozitoriji</string>
+  <string name="tutorial_title_23_my_documents_and_epub">Moji dokumenti i EPUB knjige</string>
+  <string name="tutorial_title_24_sharing_and_bible_links">Dijeljenje redaka, radnih bilježnica i biblijskih poveznica</string>
+  <string name="tutorial_title_25_memorize">Pamćenje: naučite retke napamet</string>
+  <string name="tutorial_title_26_desktop">AndBible na računalu</string>
+  <string name="tutorial_title_27_study_workflows_1_topical_and_sermon">Načini proučavanja, 1. dio: tematsko proučavanje i bilješke za propovijed</string>
+  <string name="tutorial_title_28_study_workflows_2_word_study_and_devotions">Načini proučavanja, 2. dio: proučavanje riječi i pobožnosti</string>
+  <string name="tutorial_title_29_ai_1_getting_started">AI pomoćnik, 1. dio: prvi koraci</string>
+  <string name="tutorial_title_30_ai_2_prompts">AI pomoćnik, 2. dio: izvršavanje upita</string>
+  <string name="tutorial_title_31_ai_3_tools_data_permissions">AI pomoćnik, 3. dio: alati, vaši podaci i dopuštenja</string>
+  <string name="tutorial_title_32_ai_4_custom_prompts_costs_sync">AI pomoćnik, 4. dio: vlastiti upiti, troškovi i sinkronizacija</string>
+  <!--END generated by sitegen.app_toc, do not edit-->
+  <!--dialog copy: B2a-->
+  <string name="dialog_discard_changes_lead">Odbaciti promjene?</string>
+  <string name="dialog_keep_editing">Nastavi uređivanje</string>
+  <string name="dialog_label_delete_lead">Obrisati oznaku „%1$s”?</string>
+  <string name="dialog_label_delete_detail">Njezine bilješke radne bilježnice također se brišu. Ovo se ne može poništiti.</string>
+  <plurals name="dialog_label_delete_orphans_detail">
+    <item quantity="one">%1$d straničnik nema drugu oznaku.</item>
+    <item quantity="few">%1$d straničnika nemaju drugu oznaku.</item>
+    <item quantity="other">%1$d straničnika nema drugu oznaku.</item>
+  </plurals>
+  <plurals name="dialog_label_delete_both">
+    <item quantity="one">Obriši oznaku i %1$d straničnik</item>
+    <item quantity="few">Obriši oznaku i %1$d straničnika</item>
+    <item quantity="other">Obriši oznaku i %1$d straničnika</item>
+  </plurals>
+  <string name="dialog_label_delete_both_consequence">Straničnici i njihove bilješke se brišu.</string>
+  <string name="dialog_label_delete_only_consequence">Straničnici ostaju, bez oznake.</string>
+  <plurals name="dialog_bookmarks_remove_lead">
+    <item quantity="one">Ukloniti %1$d straničnik?</item>
+    <item quantity="few">Ukloniti %1$d straničnika?</item>
+    <item quantity="other">Ukloniti %1$d straničnika?</item>
+  </plurals>
+  <plurals name="dialog_bookmarks_remove_detail">
+    <item quantity="one">Bilješke se također uklanjaju.</item>
+    <item quantity="few">Njihove bilješke također se uklanjaju.</item>
+    <item quantity="other">Njihove bilješke također se uklanjaju.</item>
+  </plurals>
+  <string name="dialog_labels_reset_workspace_lead">Ukloniti sve oznake automatskog dodjeljivanja iz ovog radnog prostora?</string>
+  <string name="dialog_labels_reset_hidden_lead">Ponovno prikazati sve skrivene oznake?</string>
+  <string name="dialog_labels_reset_shown_detail">Oznake koje ste sakrili s popisa ponovno se prikazuju.</string>
+  <!--end dialog copy: B2a-->
+  <!--dialog copy: B3c-->
+  <string name="install_document_question">Instalirati „%s”?</string>
+  <string name="install_action">Instaliraj</string>
+  <string name="install_from_file_question">Instalirati dokumente iz datoteke?</string>
+  <string name="overwrite_files_detail">Ove datoteke već postoje:%s</string>
+  <string name="import_studypads_question">Uvesti ove radne bilježnice?</string>
+  <string name="import_action">Uvezi</string>
+  <string name="restore_backup_question">Vratiti dokumente iz ove sigurnosne kopije?</string>
+  <string name="restore_backup_detail">Ova datoteka je sigurnosna kopija AndBible dokumenata.</string>
+  <string name="update_document_question">Ažurirati ovaj dokument?</string>
+  <string name="update_action">Ažuriraj</string>
+  <string name="download_documents_question">Preuzeti dokumente?</string>
+  <string name="download_persecution_warning">Ako živite u zemlji u kojoj se progone kršćani, možda trebate biti oprezni pri preuzimanju kršćanskih materijala putem interneta. Umjesto toga, možda biste željeli sigurnije nabaviti zip datoteke dokumenata i instalirati ih putem „%1$s”. Sva preuzimanja s poslužitelja dokumenata šifrirana su (HTTPS).</string>
+  <string name="download_action">Preuzmi</string>
+  <string name="download_dont_ask_again">Preuzmi, ne pitaj ponovno</string>
+  <string name="download_dont_ask_again_consequence">Preuzimanja će ubuduće započinjati bez ovog pitanja.</string>
+  <string name="passphrase_did_not_work">Lozinka nije radila.</string>
+  <string name="try_again">Pokušaj ponovno</string>
+  <string name="interrupted_downloads_lead">Ponovno preuzeti ove dokumente?</string>
+  <string name="interrupted_downloads_detail">Njihovo preuzimanje je prekinuto pa nisu instalirani.</string>
+  <string name="external_link_open_question">Otvoriti ovu poveznicu u pregledniku?</string>
+  <string name="open_action">Otvori</string>
+  <string name="notification_permission_question">Dopustiti obavijesti?</string>
+  <string name="notification_permission_detail">Obavijesti prikazuju stanje preuzimanja, obrade i govora.</string>
+  <string name="allow_action">Dopusti</string>
+  <string name="rate_question">Ocijeniti i recenzirati aplikaciju?</string>
+  <string name="bug_report_email_question">Poslati izvješće o pogrešci e-poštom?</string>
+  <string name="continue_action">Nastavi</string>
+  <string name="delete_search_index_question">Obrisati indeks pretraživanja za „%s”?</string>
+  <string name="remove_custom_repository_question">Ukloniti prilagođeno spremište „%s”?</string>
+  <string name="download_document_question">Preuzeti „%s”?</string>
+  <string name="choose_file_action">Odaberi datoteku</string>
+  <string name="old_webview_question">Koristiti aplikaciju sa starim WebViewom?</string>
+  <string name="incomplete_translation_question">Nastaviti s djelomičnim prijevodom?</string>
+  <string name="rate_action">Ocijeni</string>
+  <!--end dialog copy: B3c-->
+  <!--dialog copy: B2b-->
+  <string name="my_document_delete_lead">Obrisati dokument „%s”?</string>
+  <string name="my_document_page_delete_lead">Obrisati stranicu „%s”?</string>
+  <string name="my_document_cannot_delete_ai_lead">AI dokumenti ne mogu se obrisati dok sadrže stranice.</string>
+  <string name="my_document_cannot_delete_ai_detail">Prvo obrišite stranice.</string>
+  <string name="reading_progress_new_cycle_lead">Započeti novi ciklus čitanja?</string>
+  <string name="reading_progress_new_cycle_detail">Vaš napredak prati se ispočetka. Podaci prethodnog ciklusa su sačuvani.</string>
+  <string name="reading_progress_new_cycle_start">Započni</string>
+  <string name="reset_plan_lead">Poništiti ovaj plan?</string>
+  <string name="reset_plan_detail">Vaš datum početka i napredak u ovom planu se brišu.</string>
+  <string name="set_current_day_lead">Postaviti %1$s kao trenutni dan?</string>
+  <string name="set_current_day_detail">Svi prethodni dani označavaju se kao pročitani.</string>
+  <string name="plan_duplicate_user_plan_lead">Datoteka plana čitanja ima isto ime kao ugrađeni plan.</string>
+  <string name="plan_duplicate_user_plan_detail">Datoteka plana ne može se prikazati na popisu. Preimenujte datoteku u mapi jsword/readingplan, zadržavajući nastavak .properties.</string>
+  <string name="background_image_delete_lead">Obrisati ovu pozadinsku sliku?</string>
+  <string name="background_image_delete_detail">Radni prostori koji je još koriste vratit će se na bez slike.</string>
+  <string name="reset_values_lead">Poništiti sve ove vrijednosti?</string>
+  <string name="revert_setting_lead">Vratiti ovu postavku na naslijeđenu vrijednost?</string>
+  <string name="revert_setting_confirm">Vrati</string>
+  <string name="reset_settings_screen_lead">Poništiti postavke na ovom zaslonu?</string>
+  <string name="reset_settings_screen_detail">Vraćaju se na zadane vrijednosti.</string>
+  <string name="memorize_unmark_lead">Ukloniti status zapamćenog za „%s”?</string>
+  <string name="memorize_remove_target_lead">Ukloniti cilj pamćenja „%s”?</string>
+  <string name="dialog_apply">Primijeni</string>
+  <string name="dialog_dont_apply">Ne primjenjuj</string>
+  <!--/dialog copy: B2b-->
+  <!--dialog copy: B3b-->
+  <string name="cloud_replace_confirm">Zamijeni</string>
+  <string name="cloud_join_plan_title">Oblak već sadrži podatke</string>
+  <string name="cloud_join_plan_lead">Odaberite što učiniti za svaku kategoriju.</string>
+  <string name="cloud_join_merge">Spoji</string>
+  <string name="cloud_join_merge_detail">Kombiniraj ovaj uređaj i oblak</string>
+  <string name="cloud_join_fetch">Kopiraj iz oblaka</string>
+  <string name="cloud_join_fetch_detail">Zamijeni podatke ovog uređaja</string>
+  <string name="cloud_join_create">Kopiraj u oblak</string>
+  <string name="cloud_join_create_detail">Zamijeni podatke u oblaku</string>
+  <string name="cloud_join_disable">Ne sinkroniziraj</string>
+  <string name="cloud_join_disable_detail">Ostavi ovu kategoriju isključenom</string>
+  <string name="cloud_join_upload_note">%s: u oblaku još nema podataka, bit će učitani s ovog uređaja.</string>
+  <string name="cloud_join_confirm_title">Pokrenuti sinkronizaciju?</string>
+  <string name="cloud_join_confirm_lead">Dogodit će se sljedeće:</string>
+  <string name="cloud_join_outcome_merge">%s: spojeno s oblakom. Ništa se ne gubi.</string>
+  <string name="cloud_join_outcome_fetch">%s: podaci na ovom uređaju zamjenjuju se podacima iz oblaka.</string>
+  <string name="cloud_join_outcome_create">%s: podaci u oblaku zamjenjuju se podacima s ovog uređaja.</string>
+  <string name="cloud_join_outcome_disable">%s: ostaje isključeno.</string>
+  <string name="cloud_join_outcome_upload">%s: učitano s ovog uređaja.</string>
+  <string name="cloud_join_warning">Zamijenjeni podaci ne mogu se vratiti. Ako niste sigurni, prvo napravite sigurnosnu kopiju.</string>
+  <string name="cloud_join_next">Dalje</string>
+  <string name="cloud_join_back">Natrag</string>
+  <string name="cloud_join_start">Pokreni sinkronizaciju</string>
+  <string name="cloud_join_replace">Zamijeni i sinkroniziraj</string>
+  <string name="sign_in_failed_lead">Prijava u uslugu usklađivanja nije uspjela.</string>
+  <string name="sync_too_old_lead">Ova aplikacija je prestara za usklađivanje %s.</string>
+  <string name="sync_patch_gap">Sinkronizacija za %s je pauzirana: na poslužitelju nedostaju promjene s drugog uređaja. Dolazne promjene sa svih vaših uređaja pauzirane su dok nedostajuće promjene ne stignu ili ih ne preskočite; vaše promjene na ovom uređaju i dalje se šalju. Za preskakanje otvorite postavke sinkronizacije.</string>
+  <string name="sync_upload_refused_report">Vaše promjene za %s nije bilo moguće poslati u nekoliko uzastopnih sinkronizacija: poslužitelj odbija novu datoteku. Promjene s vaših drugih uređaja i dalje stižu. Prijavite ovaj problem razvojnom timu.</string>
+  <string name="sync_join_waits">Sinkronizacija za %s čeka: njezini podaci u oblaku nedostaju ili nisu potpuni (možda ih drugi uređaj još kopira u oblak). Ništa na ovom uređaju nije promijenjeno. Za odluku o daljnjem postupku otvorite postavke sinkronizacije.</string>
+  <string name="sync_merge_patch_gap">%s nije moguće spojiti: na poslužitelju nedostaju promjene s drugog uređaja. Podaci na ovom uređaju nisu promijenjeni, a njegova sinkronizacija je isključena. Ponovno uključite sinkronizaciju da biste spojili bez nedostajućih promjena ili umjesto toga kopirajte podatke iz oblaka, čime se zamjenjuju podaci na ovom uređaju.</string>
+  <string name="sync_merge_skip_gap_lead">Preskočiti nedostajuće promjene i spojiti %s?</string>
+  <string name="sync_merge_skip_gap_detail">Na poslužitelju nedostaju promjene s drugog uređaja. Preskočene promjene nikada neće stići na ovaj uređaj, a kasnije promjene koje ovise o njima mogu biti odbačene. Ako odustanete, podaci na ovom uređaju ostaju nepromijenjeni, a njegova sinkronizacija je isključena; i dalje možete umjesto toga kopirati podatke iz oblaka, čime se zamjenjuju podaci na ovom uređaju.</string>
+  <string name="sync_merge_skip_gap">Preskoči i spoji</string>
+  <string name="sync_fetch_skip_gap_lead">U %s nedostaju promjene. Preskočiti ih?</string>
+  <string name="sync_fetch_skip_gap_detail">Podaci iz oblaka su kopirani, ali na poslužitelju nedostaju promjene s drugog uređaja, pa su novije promjene sa svih vaših uređaja pauzirane dok ne stignu. Preskočene promjene nikada neće stići na ovaj uređaj, a kasnije promjene koje ovise o njima mogu biti odbačene. Možete i pričekati te ih kasnije preskočiti u postavkama sinkronizacije.</string>
+  <string name="sync_skip_gap_not_now">Ne sada</string>
+  <string name="sync_patch_gap_row_title">Nedostajuće promjene: %s</string>
+  <string name="sync_patch_gap_row_summary">Na poslužitelju nedostaju promjene s drugog uređaja, pa su dolazne promjene sa svih vaših uređaja pauzirane. Dodirnite za preskakanje nedostajućih promjena na ovom uređaju.</string>
+  <string name="sync_skip_gap_lead">Preskočiti nedostajuće promjene u „%s”?</string>
+  <string name="sync_skip_gap_detail">Nedostajuće promjene s tog uređaja nikada neće stići na ovaj uređaj, a kasnije promjene koje ovise o njima mogu biti odbačene. To se odnosi samo na ovaj uređaj: svaki od vaših drugih uređaja mora odlučiti za sebe.</string>
+  <string name="sync_skip_gap_confirm">Preskoči</string>
+  <string name="sync_skip_gap_changed">U „%s” ništa nije preskočeno: nedostajuće promjene više nisu one koje su vam prikazane ili nisu mogle biti sve navedene. Ako promjene i dalje nedostaju, dodirnite ih ponovno.</string>
+  <string name="sync_too_old_detail">Podaci u oblaku koriste noviju verziju od one koju ova aplikacija podržava. Usklađivanje za njih je za sada isključeno; ažurirajte aplikaciju da biste ga ponovno uključili.</string>
+  <string name="backup_replace_lead">Zamijeniti vaše %s sigurnosnom kopijom?</string>
+  <string name="backup_replace_detail">Ono što je sada na ovom uređaju prepisuje se i ne može se povratiti.</string>
+  <string name="reset_database_lead">Vratiti „%1$s” u početno stanje?</string>
+  <string name="reset_database_detail">Svi podaci u njemu trajno se brišu. Ovo se ne može poništiti.</string>
+  <string name="reset_database_button">Poništi</string>
+  <string name="restore_all_lead">Zamijeniti vaše bilješke, straničnike, radne bilježnice, planove čitanja i radne prostore?</string>
+  <string name="restore_or_import_lead">Vratiti ili uvesti %s?</string>
+  <string name="restore_consequence">Zamjenjuje ono što je na ovom uređaju sigurnosnom kopijom.</string>
+  <string name="import_consequence">Dodaje stavke iz sigurnosne kopije onome što je na ovom uređaju.</string>
+  <string name="sync_start_syncing">Započni usklađivanje</string>
+  <string name="sync_reset_lead">Odjaviti se i poništiti usklađivanje?</string>
+  <string name="sync_reset_detail">Morat ćete ponovno postaviti usklađivanje.</string>
+  <string name="webdav_forget_certificate_lead">Zaboraviti pouzdani certifikat poslužitelja?</string>
+  <string name="webdav_forget_certificate_detail">Pri sljedećem povezivanju ponovno će se tražiti da potvrdite certifikat.</string>
+  <string name="webdav_forget_certificate_confirm">Zaboravi</string>
+  <string name="cloud_doc_remove_all_lead">Ukloniti „%1$s” iz oblaka i sa svih vaših uređaja?</string>
+  <string name="cloud_doc_remove_cloud_lead">Ukloniti „%1$s” iz oblaka?</string>
+  <string name="cloud_doc_purge_lead">Trajno ukloniti „%1$s” iz povijesti oblaka?</string>
+  <string name="cloud_doc_remove_all_detail">Time se brišu i kopije na ovom uređaju i na svakom drugom uređaju s uključenim usklađivanjem dokumenata.</string>
+  <string name="cloud_doc_remove_cloud_detail">Kopije na ovom uređaju se zadržavaju. Uređaji s uključenim usklađivanjem dokumenata ukloniti će ih također.</string>
+  <string name="cloud_doc_purge_detail">Uređaj koji još ima kopiju mogao bi je ponovno prenijeti pri sljedećem usklađivanju.</string>
+  <string name="cloud_doc_block_confirm_button">Ne usklađuj</string>
+  <plurals name="cloud_doc_bulk_remove_all_lead">
+    <item quantity="one">Ukloniti %1$d dokument iz oblaka i sa svih vaših uređaja?</item>
+    <item quantity="few">Ukloniti %1$d dokumenta iz oblaka i sa svih vaših uređaja?</item>
+    <item quantity="other">Ukloniti %1$d dokumenata iz oblaka i sa svih vaših uređaja?</item>
+  </plurals>
+  <plurals name="cloud_doc_bulk_remove_cloud_lead">
+    <item quantity="one">Ukloniti %1$d dokument iz oblaka?</item>
+    <item quantity="few">Ukloniti %1$d dokumenta iz oblaka?</item>
+    <item quantity="other">Ukloniti %1$d dokumenata iz oblaka?</item>
+  </plurals>
+  <plurals name="cloud_doc_bulk_purge_lead">
+    <item quantity="one">Trajno ukloniti %1$d dokument iz povijesti oblaka?</item>
+    <item quantity="few">Trajno ukloniti %1$d dokumenta iz povijesti oblaka?</item>
+    <item quantity="other">Trajno ukloniti %1$d dokumenata iz povijesti oblaka?</item>
+  </plurals>
+  <plurals name="cloud_doc_bulk_block_lead">
+    <item quantity="one">Prestati usklađivati %1$d dokument s oblakom?</item>
+    <item quantity="few">Prestati usklađivati %1$d dokumenta s oblakom?</item>
+    <item quantity="other">Prestati usklađivati %1$d dokumenata s oblakom?</item>
+  </plurals>
+  <string name="new_sync_targets_lead">Sada se može usklađivati više vaših podataka</string>
+  <string name="new_sync_targets_detail">Usklađivati se mogu i Moji dokumenti, AI postavke i napredak čitanja. Uključite ih u postavkama Usklađivanja uređaja.</string>
+  <!--end dialog copy: B3b-->
+  <!--welcome screen and link errors-->
+  <string name="welcome_tab_easy">Jednostavno</string>
+  <string name="welcome_tab_advanced">Napredno</string>
+  <string name="welcome_quick_start_title">Brzi početak</string>
+  <string name="welcome_quick_start_message">Preuzmite preporučene Biblije, rječnike i unakrsne reference za početak.</string>
+  <string name="welcome_quick_start_button">Preuzmi i počni</string>
+  <string name="welcome_redownload_hint">Pronađeni su prethodni dokumenti</string>
+  <string name="welcome_redownload_hint_action">Ponovno preuzmi</string>
+  <string name="error_opening_link">Nije moguće otvoriti poveznicu. Nije pronađena aplikacija za: %s</string>
 </resources>

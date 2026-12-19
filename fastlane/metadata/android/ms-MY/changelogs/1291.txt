@@ -1,0 +1,8 @@
+AndBible 6.0: satu aplikasi kajian Alkitab untuk telefon, tablet dan komputer.
+
+• Antara muka baharu, sama pada semua platform
+• Segerakkan penanda buku, nota, Pad Kajian dan pelan bacaan antara peranti
+• Cari dari bar tajuk; hasil dibuka di atas teks
+• Widget skrin utama: ayat harian dan Baca
+• Tetapan boleh dicari dan senarai aktiviti
+• Video tutorial dan panduan pengguna baharu

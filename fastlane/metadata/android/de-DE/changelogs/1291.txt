@@ -1,0 +1,8 @@
+AndBible 6.0: eine Bibelstudien-App für Handy, Tablet und Computer.
+
+• Erneuerte Oberfläche, auf allen Plattformen gleich
+• Lesezeichen, Notizen, Studienmappen und Lesepläne zwischen Geräten synchronisieren
+• Suche über die Titelleiste; Ergebnisse öffnen sich über dem Text
+• Widgets für den Home-Bildschirm: Vers des Tages und Vorlesen
+• Durchsuchbare Einstellungen und Aktivitätenliste
+• Neue Lehrvideos und Benutzerhandbuch

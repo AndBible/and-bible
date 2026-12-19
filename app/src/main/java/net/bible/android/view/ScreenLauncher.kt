@@ -1,0 +1,260 @@
+/*
+ * Copyright (c) 2026 Martin Denham, Sykerö Software / Tuomas Airaksinen and the AndBible contributors.
+ *
+ * This file is part of AndBible: Bible Study (http://github.com/AndBible/and-bible).
+ *
+ * AndBible is free software: you can redistribute it and/or modify it under the
+ * terms of the GNU General Public License as published by the Free Software Foundation,
+ * either version 3 of the License, or (at your option) any later version.
+ *
+ * AndBible is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along with AndBible.
+ * If not, see http://www.gnu.org/licenses/.
+ */
+
+package net.bible.android.view
+
+import android.content.Context
+import android.content.Intent
+import net.bible.android.view.activity.nav.NavHostComposeActivity
+import net.bible.sharedcore.nav.NavRoutes
+import net.bible.android.view.activity.discrete.CalculatorComposeActivity
+
+/**
+ * The screens [ScreenLauncher] routes to. Named for what they ARE, not for how they are built --
+ * this used to be "screens that have both a classic (XML) and a new (Compose) implementation", and
+ * after Batch Z-late phase 1 none of them has a classic half left.
+ *
+ * Not every screen is an Activity, so not every screen is in here. Since slice 8 only `Calculator`
+ * is. `History` and `BibleSpeak` both left the enum in the epilogue: each is now a sheet drawn over
+ * the reading view by `ComposeReadingViewHost`, so a routing target for either would name an
+ * Activity that no longer exists. Reaching them is a host call (`showHistorySheet()`,
+ * `showSpeakTransport()`), not a launch.
+ */
+enum class Screen { Calculator, ReadingPlanSelector, DailyReadingList, ReadingPlan, ChooseDictionaryWord, ChooseDocument, Download, MyDocuments, MyDocumentPages, CloudDocuments, WorkspaceSelector, AiConnectionSettings, AiProviders, AiModels, AiPrompts, PromptEdit, GlobalToolPermissions, ToolInfo, AiDocumentFilter, RawLogHistory, RawLlmLog, LabelEdit, ManageLabels, Bookmarks, ReadingProgress, Settings, ReadingProgressSettings, SyncSettings, Startup, InstallZip, TextDisplaySettings, CustomRepositories, CustomRepositoryEditor, Backup }
+
+/**
+ * Central routing indirection, and all that survives of the old/new Strangler Fig: [targetFor] is a
+ * plain [Screen] to `Class` map, and there is no longer any second implementation for it to choose
+ * between. Batch Z-late phase 1 deleted every classic screen slice by slice, and its epilogue
+ * (spec 10.1) removed the settings flag that used to pick a side, so what is left is one place that
+ * answers "which Activity IS this screen" -- the seed of the future CMP navigation graph, which
+ * replaces this map rather than the flag.
+ *
+ * Keeping the indirection after the choice disappeared is deliberate: callers name a [Screen], not
+ * an Activity class, so the whole tree does not have to be edited again when a screen's host class
+ * changes -- which is exactly what the navigation graph will change it to.
+ */
+object ScreenLauncher {
+    /**
+     * Screens that now live in the Compose navigation graph rather than in an Activity of their
+     * own, mapped to the route that opens them. [intentFor] aims these at
+     * [NavHostComposeActivity]; every other screen still resolves through [targetFor].
+     *
+     * This is the coexistence seam for the nav-graph migration: every outside call site reaches a
+     * screen through [intentFor] or [open] rather than [targetFor] directly -- nav-graph slice 4
+     * Task 9 deleted the tree's last direct [targetFor] caller
+     * (`MyDocumentsComposeActivity.kt:215`, inside `openDocument`) along with the class that hosted
+     * it -- so moving a screen into the graph changes NO caller. Entries are added one cluster at a
+     * time.
+     */
+    val MIGRATED: Map<Screen, String> = mapOf(
+        Screen.ToolInfo to NavRoutes.AI_TOOL_INFO,
+        Screen.AiDocumentFilter to NavRoutes.AI_DOCUMENT_FILTER,
+        Screen.GlobalToolPermissions to NavRoutes.AI_GLOBAL_TOOL_PERMISSIONS,
+        Screen.AiModels to NavRoutes.AI_MODELS,
+        Screen.AiConnectionSettings to NavRoutes.AI_CONNECTION_SETTINGS,
+        Screen.AiProviders to NavRoutes.aiProviders(startEasySetup = false),
+        Screen.AiPrompts to NavRoutes.AI_PROMPTS,
+        Screen.PromptEdit to NavRoutes.promptEdit(),
+        // Screen.RawLlmLog is deliberately NOT here (whole-branch review M2): unlike
+        // Screen.PromptEdit, an argument-less RawLlmLog route has no "new X" meaning — both ids
+        // null just renders an empty screen with no log to show. NavRoutes.rawLlmLog() would be
+        // silently wrong for a caller reaching this route via a bare Screen. Every real edge into
+        // this screen builds NavRoutes.rawLlmLog(...) directly with a real id, bypassing this map,
+        // so a stray ScreenLauncher.open(ctx, Screen.RawLlmLog) now falls through to targetFor,
+        // which throws loudly instead of opening a screen with nothing to show.
+        Screen.RawLogHistory to NavRoutes.AI_RAW_LOG_HISTORY,
+        // — slice 3: the reading plan cluster —
+        Screen.ReadingPlanSelector to NavRoutes.READING_PLAN_SELECTOR,
+        Screen.DailyReadingList to NavRoutes.READING_PLAN_DAY_LIST,
+        // The ARGUMENT-FREE daily-reading route, deliberately: the classic host branched on
+        // `extras.containsKey(ReadingPlanKeys.PLAN/DAY)`, so "no plan, no day" is a real state
+        // meaning "the current plan's current day" — not a missing argument. Callers that DO know a
+        // plan/day (HistoryManager's stored intent) build NavRoutes.dailyReading(plan, day)
+        // directly, bypassing this map.
+        Screen.ReadingPlan to NavRoutes.dailyReading(),
+        // — slice 6: the settings cluster (part A) —
+        // The REFRESH_DISPLAY_ON_FINISH edge survives this row untouched: MenuCommandHandler.kt:182-186
+        // launches Screen.Settings with that request code through startActivityForResult, and the
+        // intent still names an Activity — the nav host — so the code still comes back to
+        // MainBibleActivity.onActivityResult when the host finishes.
+        Screen.Settings to NavRoutes.SETTINGS,
+        Screen.SyncSettings to NavRoutes.SYNC_SETTINGS,
+        // — slice 6: the settings cluster (part B) —
+        // The ARGUMENT-FREE reading-progress route, deliberately: classic
+        // ReadingProgressComposeActivity.kt:76-82 defaulted an ABSENT ReadingProgressKeys.EXTRA_TAB
+        // to the persisted `reading_progress_last_tab`, so "no tab" is the real state "the tab the
+        // user was last on" rather than a missing argument. The one caller that DOES name a tab
+        // (BibleJavascriptInterface.openReadingProgress) builds NavRoutes.readingProgress(tab)
+        // directly, bypassing this map.
+        //
+        // This screen is the batch's one OUTBOUND result producer: it sets
+        // ActivityResultKind.ReadingProgress and MainBibleActivity dispatches on that extra rather
+        // than on the result Intent's component class, so the edge survives the move untouched.
+        Screen.ReadingProgress to NavRoutes.readingProgress(),
+        Screen.ReadingProgressSettings to NavRoutes.READING_PROGRESS_SETTINGS,
+        // — slice 2: the bookmark cluster —
+        // Screen.LabelEdit is deliberately NOT here, for Screen.RawLlmLog's reason above:
+        // NavRoutes.LABEL_EDIT_PATTERN's `data` argument carries the whole LabelEditContract
+        // .LabelData payload, so an argument-free route would open the editor with no label to
+        // edit — and NavRoutes.labelEdit(data) cannot even be called without one, its parameter
+        // being non-null. Its only caller is in-graph: the ManageLabels arm builds
+        // NavRoutes.labelEdit(data) directly. The classic LabelEditComposeActivity that targetFor
+        // used to resolve this screen to for outside callers is gone (nav-graph slices 2+4 Task 7);
+        // there never was an outside caller for it.
+        //
+        // Screen.ManageLabels is deliberately NOT here either, for the same reason and one more of
+        // its own: NavRoutes.MANAGE_LABELS_PATTERN's `data` argument carries the whole
+        // ManageLabelsContract.ManageLabelsData payload, whose `mode` field is what decides WHICH of
+        // the four screens (StudyPads / assign / workspace auto-assign / hide-labels) is drawn — an
+        // argument-free route could not even pick one. All eight consumption sites build the payload
+        // as JSON: MenuCommandHandler.kt:207, OptionsMenuItems.kt:572 and :602, BibleView.kt:618,
+        // CurrentGeneralBookPage.kt:80 and TextDisplaySettingsComposeActivity.kt:379 (six outside the
+        // graph) build `NavHostComposeActivity.intentFor(context, NavRoutes.manageLabels(data))`
+        // directly, bypassing this map and targetFor entirely (nav-graph slices 2+4 Task 7 -- until
+        // then they went through targetFor to the classic ManageLabelsComposeActivity); the
+        // Bookmarks arm's two in-graph navigate calls build NavRoutes.manageLabels(data) the same
+        // way (slice 2 Task 6).
+        //
+        // Screen.Bookmarks, by contrast, IS here, and the difference is the one Screen.ReadingPlan
+        // and Screen.ReadingProgress above turn on: NavRoutes.BOOKMARKS_PATTERN's `labelNo` argument
+        // is OPTIONAL and its ABSENCE is a real state rather than a missing argument -- classic
+        // BookmarksComposeActivity.kt:73-77 (deleted, nav-graph slices 2+4 Task 7) branched on
+        // `intent.extras?.containsKey(BookmarkControl.LABEL_NO_EXTRA)`, and "no key" meant "no label
+        // filter" (filter index 0); the graph's Bookmarks arm reproduces that. The one live caller,
+        // MenuCommandHandler.kt:205, passes no labelNo at all and so goes through this map; a caller
+        // that knew one would build NavRoutes.bookmarks(labelNo) directly, bypassing it.
+        Screen.Bookmarks to NavRoutes.bookmarks(),
+        // — nav-graph slice 4, Task 3: the custom-repository pair —
+        // The ARGUMENT-FREE custom-repositories route, and correctly so:
+        // NavRoutes.CUSTOM_REPOSITORIES_PATTERN takes no argument at all. Task 3's coexistence seam
+        // (classic DownloadComposeActivity.onCustomRepositories() passing through this map) was
+        // replaced by Task 7b's in-graph `navController.navigate(NavRoutes.customRepositories())`
+        // (NavHostComposeActivity's DownloadOverflowMenu), and DownloadComposeActivity itself is
+        // gone (nav-graph slice 4 Task 9) -- this entry now backs `targetFor`'s throwing arm below
+        // for the same reason every other graph-only screen keeps one.
+        //
+        // Screen.CustomRepositoryEditor is deliberately NOT here, for Screen.LabelEdit's reason:
+        // NavRoutes.CUSTOM_REPOSITORY_EDITOR_PATTERN's repositoryId argument is OPTIONAL, and its
+        // ABSENCE means "new repository" -- a real state, but one only the CustomRepositories arm's
+        // own navigate(customRepositoryEditor(null)) call can mean deliberately. A bare
+        // ScreenLauncher.open(ctx, Screen.CustomRepositoryEditor) has no such context, so it stays
+        // absent here and falls through to targetFor instead, which now throws (nav-graph slice 4
+        // Task 9 deleted classic CustomRepositoryEditorComposeActivity).
+        Screen.CustomRepositories to NavRoutes.customRepositories(),
+        // — nav-graph slice 4, Task 6: the My-Documents list —
+        // The ARGUMENT-FREE My-Documents route, correctly so: NavRoutes.MY_DOCUMENTS_PATTERN takes
+        // no argument at all, and classic MyDocumentsComposeActivity read no extras either. This
+        // used to be the last screen whose Activity ScreenLauncher.targetFor was still reached
+        // through directly (MyDocumentsComposeActivity.kt:215, inside openDocument); that direct
+        // call is gone along with the class itself (nav-graph slice 4 Task 9) -- see
+        // NavHostRoutingGuardTest's `no ScreenLauncher.targetFor call remains in app/src/main` guard.
+        Screen.MyDocuments to NavRoutes.myDocuments(),
+        // — nav-graph slice 4, Task 8: the gated cloud-documents destination —
+        // The ARGUMENT-FREE cloud-documents route, correctly so: NavRoutes.CLOUD_DOCUMENTS_PATTERN
+        // takes no argument at all, and classic CloudDocumentsComposeActivity read none either.
+        // `targetFor`'s own CloudDocuments arm returned the real CloudDocumentsComposeActivity class
+        // until nav-graph slice 4 Task 9 deleted it and pointed the arm at targetForMigratedScreen,
+        // the same shape Screen.CustomRepositories now shares.
+        Screen.CloudDocuments to NavRoutes.cloudDocuments(),
+        // — nav-graph slice 8, Task B7: slice 7's destinations (the general-book and map key choosers left in #4172) —
+        // Every live caller builds its route directly (B3-B6); these rows are the routing default for
+        // a bare Screen.X. Each argument-free form is a real state, not a missing argument:
+        //  - ChooseDocument: no type means "the saved filter" (chooseDocumentInitialTypeFilter).
+        //  - TextDisplaySettings: no scope means GLOBAL, exactly what a bare classic launch opened
+        //    (TextDisplaySettingsComposeActivityBareIntentTest).
+        // Their targetFor arms keep the Activity bodies until Task F6 deletes the Activities.
+        Screen.ChooseDictionaryWord to NavRoutes.CHOOSE_DICTIONARY_WORD,
+        Screen.ChooseDocument to NavRoutes.chooseDocument(),
+        Screen.WorkspaceSelector to NavRoutes.WORKSPACE_SELECTOR,
+        Screen.TextDisplaySettings to NavRoutes.textDisplaySettings(),
+        // — nav-graph slice 8, Task C3 —
+        // Backup's only callers are BackupNavigation.backupPopup (in-graph on the host, cross-Activity from
+        // StartupActivity); the row is the routing default for a bare Screen.Backup.
+        Screen.Backup to NavRoutes.BACKUP,
+        // — nav-graph slice 8, Task D3 — InstallZipComposeActivity is now only the exported redirect; in-app
+        // callers use NavHostComposeActivity.openInstallZip (never awaitIntent -- InstallZipAwaitGuardTest).
+        Screen.InstallZip to NavRoutes.installZip(),
+        // — nav-graph slice 8, Task E4 — the first-run welcome is a destination; StartupActivity hands off to it.
+        Screen.Startup to NavRoutes.WELCOME,
+    )
+
+    /** The Activity class implementing [screen]. */
+    fun targetFor(screen: Screen): Class<*> = when (screen) {
+        Screen.Calculator -> CalculatorComposeActivity::class.java
+        Screen.ReadingPlanSelector -> targetForMigratedScreen(screen)
+        Screen.DailyReadingList -> targetForMigratedScreen(screen)
+        Screen.ReadingPlan -> targetForMigratedScreen(screen)
+        Screen.ChooseDictionaryWord -> targetForMigratedScreen(screen)
+        Screen.ChooseDocument -> targetForMigratedScreen(screen)
+        Screen.Download -> targetForMigratedScreen(screen)
+        Screen.MyDocuments -> targetForMigratedScreen(screen)
+        Screen.MyDocumentPages -> targetForMigratedScreen(screen)
+        Screen.CloudDocuments -> targetForMigratedScreen(screen)
+        Screen.WorkspaceSelector -> targetForMigratedScreen(screen)
+        // The ten classic AI-cluster *ComposeActivity classes were deleted in nav-graph Task 10;
+        // the reading-plan, search and settings clusters followed in nav-graph 3/5/6 Task 9, the
+        // bookmark cluster (LabelEdit/ManageLabels/Bookmarks) in nav-graph slices 2+4 Task 7, and
+        // MyDocuments/MyDocumentPages/Download/CustomRepositories/CustomRepositoryEditor/
+        // CloudDocuments in nav-graph slice 4 Task 9. See targetForMigratedScreen
+        // below for why all 43 of those arms are kept, one per screen.
+        Screen.AiConnectionSettings -> targetForMigratedScreen(screen)
+        Screen.AiProviders -> targetForMigratedScreen(screen)
+        Screen.AiModels -> targetForMigratedScreen(screen)
+        Screen.AiPrompts -> targetForMigratedScreen(screen)
+        Screen.PromptEdit -> targetForMigratedScreen(screen)
+        Screen.GlobalToolPermissions -> targetForMigratedScreen(screen)
+        Screen.ToolInfo -> targetForMigratedScreen(screen)
+        Screen.AiDocumentFilter -> targetForMigratedScreen(screen)
+        Screen.RawLogHistory -> targetForMigratedScreen(screen)
+        Screen.RawLlmLog -> targetForMigratedScreen(screen)
+        Screen.LabelEdit -> targetForMigratedScreen(screen)
+        Screen.ManageLabels -> targetForMigratedScreen(screen)
+        Screen.Bookmarks -> targetForMigratedScreen(screen)
+        Screen.ReadingProgress -> targetForMigratedScreen(screen)
+        Screen.Settings -> targetForMigratedScreen(screen)
+        Screen.ReadingProgressSettings -> targetForMigratedScreen(screen)
+        Screen.SyncSettings -> targetForMigratedScreen(screen)
+        Screen.Startup -> targetForMigratedScreen(screen)
+        Screen.InstallZip -> targetForMigratedScreen(screen)
+        Screen.TextDisplaySettings -> targetForMigratedScreen(screen)
+        Screen.CustomRepositories -> targetForMigratedScreen(screen)
+        Screen.CustomRepositoryEditor -> targetForMigratedScreen(screen)
+        Screen.Backup -> targetForMigratedScreen(screen)
+    }
+
+    /**
+     * Reject direct Activity launches for graph-only screens. Keep a separate arm per screen so
+     * the removal guards can verify every retained entry point. Argument-bearing routes are built
+     * explicitly by their callers rather than given an argument-free alias in [MIGRATED].
+     */
+    private fun targetForMigratedScreen(screen: Screen): Nothing =
+        error("$screen is fully migrated into the Compose nav graph; use MIGRATED/intentFor, not targetFor")
+
+    /**
+     * Intent for [screen], routed old/new. Callers that need the result (the calculator's PIN
+     * unlock uses `startActivityForResult` / `awaitIntent`) build on this instead of [open].
+     */
+    fun intentFor(context: Context, screen: Screen): Intent =
+        MIGRATED[screen]
+            ?.let { route -> NavHostComposeActivity.intentFor(context, route) }
+            ?: Intent(context, targetFor(screen))
+
+    fun open(context: Context, screen: Screen) {
+        context.startActivity(intentFor(context, screen))
+    }
+}

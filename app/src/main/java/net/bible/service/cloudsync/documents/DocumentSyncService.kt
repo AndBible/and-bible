@@ -16,6 +16,7 @@
  */
 package net.bible.service.cloudsync.documents
 
+import org.koin.android.ext.android.inject
 import android.app.NotificationManager
 import android.app.Service
 import android.content.Context
@@ -23,7 +24,7 @@ import android.content.Intent
 import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
-import android.util.Log
+import net.bible.sharedcore.log.Log
 import androidx.core.app.NotificationCompat
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -32,12 +33,13 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import net.bible.android.BibleApplication
 import net.bible.android.activity.R
-import net.bible.android.control.event.ABEventBus
+import net.bible.android.control.activity.ActivityKind
+import net.bible.android.control.event.UserMessages
+import net.bible.service.cloudsync.CloudSync
 import net.bible.service.cloudsync.SYNC_NOTIFICATION_CHANNEL
 import net.bible.service.common.BuildVariant
 import net.bible.service.common.CALC_NOTIFICATION_CHANNEL
 import net.bible.service.common.CommonUtils
-import org.crosswire.jsword.book.Books
 import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
@@ -48,23 +50,13 @@ private const val WAKELOCK_TIMEOUT_MS = 30L * 60 * 1000 // 30 minutes
 private const val TAG = "DocumentSyncService"
 
 /**
- * Posted on [ABEventBus] as document transfers progress. [running] is false once the
- * queue is drained. [current]/[total] count completed-or-in-progress vs total ops in
- * the active batch; [currentName] is the document being transferred (null at start/end).
- */
-class DocumentSyncProgressEvent(
-    val running: Boolean,
-    val current: Int,
-    val total: Int,
-    val currentName: String?,
-)
-
-/**
  * Foreground service that runs all document-sync transfers (push/download) off the UI
  * thread, with a single per-document progress notification. Callers enqueue ops via
- * [start]; a single consumer coroutine drains the queue and posts [DocumentSyncProgressEvent].
+ * [start]; a single consumer coroutine drains the queue and emits [DocumentSync.runningChanged] edges.
  */
 class DocumentSyncService : Service() {
+    private val documentSync: DocumentSync by inject()
+    private val cloudSync: CloudSync by inject()
     companion object {
         private const val START = "action_document_sync"
         private const val EXTRA_PUSH = "pushInitials"
@@ -173,56 +165,60 @@ class DocumentSyncService : Service() {
     }
 
     private fun drain() = scope.launch {
-        ABEventBus.post(DocumentSyncProgressEvent(true, 0, total.get(), null))
+        documentSync.notifyRunning(true)
         // The start id this drain session is responsible for. Captured while we still own the
         // queue (active == true): a fresh start() arriving after we relinquish advances
         // lastStartId beyond this value, so stopSelfResult(stopId) then returns false and won't
         // tear down that newer batch. Using the live lastStartId here instead would let a stale
         // teardown stop a just-started drain (it gets overwritten by onStartCommand on its first line).
         var stopId = lastStartId
-        while (true) {
-            val op = queue.poll()
-            if (op == null) {
-                // No more work: relinquish ownership, then re-check for a late enqueue.
-                stopId = lastStartId
-                active.set(false)
-                if (queue.peek() == null) break
-                if (!active.compareAndSet(false, true)) break // another start() took over
-                continue
-            }
-            val current = done.get() + 1
-            val totalNow = total.get()
-            updateNotification(op, current, totalNow)
-            ABEventBus.post(DocumentSyncProgressEvent(true, current, totalNow, op.initials))
-            lastDownloadPct = -1
-            try {
-                when (op) {
-                    is DocumentSyncOp.Push -> Books.installed().getBook(op.initials)?.let { DocumentSync.pushDocument(it) }
-                    is DocumentSyncOp.Download -> DocumentSync.downloadAndInstall(op.initials) { downloaded, totalBytes ->
-                        updateDownloadProgress(op, current, totalNow, downloaded, totalBytes)
+        val actions = documentSync.asActions()
+        // finally: scope.cancel() (sign-out / onDestroy) must still clear the running flag.
+        try {
+            while (true) {
+                val op = queue.poll()
+                if (op == null) {
+                    // No more work: relinquish ownership, then re-check for a late enqueue.
+                    stopId = lastStartId
+                    active.set(false)
+                    if (queue.peek() == null) break
+                    if (!active.compareAndSet(false, true)) break // another start() took over
+                    continue
+                }
+                val current = done.get() + 1
+                val totalNow = total.get()
+                updateNotification(op, current, totalNow)
+                // Re-assert running per op, not only at drain start: the Cloud documents screen builds a fresh
+                // subscription on every entry, so one attaching mid-drain only learns of the drain from a
+                // later `true`. Duplicates are harmless (the consumer is idempotent, the stream loss-free).
+                documentSync.notifyRunning(true)
+                lastDownloadPct = -1
+                val outcome = runDocumentSyncOp(op, actions) { downloaded, totalBytes ->
+                    updateDownloadProgress(op, current, totalNow, downloaded, totalBytes)
+                }
+                when (outcome) {
+                    DocumentSyncOpOutcome.Done -> {}
+                    // Transient connectivity failure: not an app error, the op is retried next sync, so no
+                    // "error/Report" notification for a network blip (logged by the runner).
+                    DocumentSyncOpOutcome.RetryLater -> {}
+                    is DocumentSyncOpOutcome.UserFacing -> {
+                        // Wrong password / changed certificate / full storage: every remaining op would hit
+                        // the same wall. Tell the user once, drop the adapter if a reconnect is needed, and
+                        // abandon the rest of the queue (ops are retried on the next sync).
+                        UserMessages.errorNotification(outcome.message, showReportButton = false, background = true, kind = ActivityKind.SYNC)
+                        if (outcome.requiresReconnect) cloudSync.dropAdapterForReconnect()
+                        queue.clear()
                     }
-                    is DocumentSyncOp.Remove -> DocumentSync.removeFromCloud(op.initials)
-                    is DocumentSyncOp.Purge -> DocumentSync.purgeTombstone(op.initials)
-                    is DocumentSyncOp.Uninstall -> DocumentSync.uninstallLocal(op.initials)
+                    DocumentSyncOpOutcome.Failed -> UserMessages.errorNotification(R.string.sync_error, background = true, kind = ActivityKind.SYNC)
                 }
-            } catch (e: Exception) {
-                if (isTransientNetworkError(e)) {
-                    // Transient connectivity failure (timeout, dropped connection). Not an app
-                    // error: the op is retried next sync (its timestamp only advances on success),
-                    // so don't alarm the user with the "error/Report" notification for a network
-                    // blip. Mirrors CloudSync's IOException handling for the database sync.
-                    Log.w(TAG, "Document sync op failed (network); will retry next sync: ${op.initials}", e)
-                } else {
-                    Log.e(TAG, "Document sync op failed: ${op.initials}", e)
-                    ABEventBus.post(BibleApplication.ErrorNotificationEvent(R.string.sync_error))
-                }
+                done.incrementAndGet()
             }
-            done.incrementAndGet()
+            // Refresh the cloud-listing cache so the management view shows the new state even if it
+            // isn't open to run its own scan (e.g. after auto-upload on install).
+            try { documentSync.refreshCache() } catch (e: Exception) { Log.e(TAG, "Cache refresh failed", e) }
+        } finally {
+            documentSync.notifyRunning(false)
         }
-        // Refresh the cloud-listing cache so the management view shows the new state even if it
-        // isn't open to run its own scan (e.g. after auto-upload on install).
-        try { DocumentSync.refreshCache() } catch (e: Exception) { Log.e(TAG, "Cache refresh failed", e) }
-        ABEventBus.post(DocumentSyncProgressEvent(false, done.get(), total.get(), null))
         stopSelfSafe(stopId)
     }
 
@@ -233,6 +229,7 @@ class DocumentSyncService : Service() {
      * Builds the sync notification. [progressPct] (0-100) drives a determinate progress bar when the
      * download size is known; otherwise an ongoing op with text shows an indeterminate bar, and the
      * initial no-text notification shows no bar at all.
+     * Text from the Application, whose Resources follow `locale_pref` live (F114); the Service's own context does not.
      */
     private fun buildNotification(contentText: String?, progressPct: Int? = null) =
         NotificationCompat.Builder(this, notificationChannel())
@@ -240,7 +237,7 @@ class DocumentSyncService : Service() {
             .setSilent(true)
             .setOngoing(true)
             .setSmallIcon(if (CommonUtils.isDiscrete) R.drawable.ic_calc_24 else R.drawable.ic_syncdb_24dp)
-            .setContentTitle(getString(R.string.document_sync_notification_title))
+            .setContentTitle(BibleApplication.application.getString(R.string.document_sync_notification_title))
             .apply {
                 if (contentText != null) setContentText(contentText)
                 when {
@@ -264,7 +261,7 @@ class DocumentSyncService : Service() {
             // Uninstall removes the local copy after a remote removal — also "removing".
             is DocumentSyncOp.Uninstall -> R.string.document_sync_removing
         }
-        return getString(resId, op.initials, current, total)
+        return BibleApplication.application.getString(resId, op.initials, current, total)
     }
 
     private fun updateNotification(op: DocumentSyncOp, current: Int, total: Int) {

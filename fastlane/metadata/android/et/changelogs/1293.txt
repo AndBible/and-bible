@@ -1,0 +1,9 @@
+AndBible 6.0: Piibliuurimise rakendus kõigil platvormidel, nüüd ka Windowsis, Macis ja Linuxis, uuendatud liidesega.
+
+• Sünkrooni järjehoidjaid, märkmeid, õppetükke ja lugemiskavasid seadmete vahel Google Drive'i, Nextcloudi või WebDAVi abil
+• Otsing tiitliribalt; tulemused avanevad teksti kohal
+• Otsitavad seaded ja tegevuste loend
+• Avaekraani vidinad: päeva salm ja Loe ette
+• Uued õppevideod ja kasutusjuhend
+
+Tee enne uuendamist varukoopia. Kõik muudatused: andbible.org

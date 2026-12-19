@@ -6,6 +6,8 @@
 /build
 /captures
 /.idea
+__pycache__/
+*.pyc
 /app/huawei
 /app/samsung
 /app/amazon
@@ -23,6 +25,7 @@
 /app/src/main/assets/web/bibleview-js/
 /tmp/
 /ai-local/
+/.superpowers/
 /wiki/
 /readthedocs/
 /.playwright-mcp/
@@ -46,3 +49,17 @@ hooks
 objects
 refs
 /.kotlin/
+
+# Local scratch (screenshots etc.), never committed
+.local/
+
+# Website build outputs
+/website/_site/
+/website/_build/
+
+# iOS local build config
+iosApp/Config/Secrets.xcconfig.local
+iosApp/Config/Version.xcconfig
+
+# App Review contact for App Store submissions (copy of fastlane/review_information.example.yml)
+fastlane/review_information.local.yml

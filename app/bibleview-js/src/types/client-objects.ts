@@ -106,6 +106,8 @@ export type BaseBookmark = {
     customIcon: Nullable<string>
     editAction: EditAction
     readonly sourcePromptId: Nullable<IdType>
+    /** Add-on module initials when this bookmark belongs to a read-only add-on collection; null otherwise. */
+    readonly addonModule?: Nullable<string>
 }
 
 export type BibleBookmark = BaseBookmark & {
@@ -182,16 +184,16 @@ export function isStudyPadBookmark(item: StudyPadItem): item is BaseStudyPadBook
     return item.type === "bookmark" || item.type === "generic-bookmark"
 }
 
+/** Mirrors net.bible.sharedcore.bookmark.BookmarkDisplayStyle (serialized as its enum name). */
+export type BookmarkDisplayStyle = "HIGHLIGHT" | "UNDERLINE" | "MARKER" | "HIDDEN"
+
 export type BookmarkStyle = Readonly<{
     color: number
     isSpeak: boolean
     isParagraphBreak: boolean
-    underline: boolean
-    underlineWholeVerse: boolean
-    markerStyle: boolean
-    markerStyleWholeVerse: boolean
-    hideStyle: boolean
-    hideStyleWholeVerse: boolean
+    displayStyle: BookmarkDisplayStyle
+    /** Already resolved by the Kotlin side; never "inherit". */
+    displayStyleWholeVerse: BookmarkDisplayStyle
     customIcon: Nullable<string>
 }>
 
@@ -200,6 +202,8 @@ export type Label = Readonly<{
     name: string
     style: BookmarkStyle
     isRealLabel: boolean
+    /** Add-on module initials when this label is a read-only add-on collection; null otherwise. */
+    addonModule?: Nullable<string>
 }>
 
 export type LabelAndStyle = Label & BookmarkStyle

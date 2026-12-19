@@ -18,16 +18,17 @@
 <template>
   <div :class="{exportMode}">
     <div class="journal-name" :style="labelNameStyle">
-      {{ document.label.name }}
+      {{ liveLabel.name }}
     </div>
     <div v-if="journalEntries.length === 0 && !exportMode">
       {{ strings.emptyStudyPad }}
-      <span class="journal-button" v-if="!exportMode" @click="addNewEntry">
+      <span class="journal-button" v-if="!exportMode && !padReadOnly" @click="addNewEntry">
         <FontAwesomeIcon icon="plus-circle"/>
       </span>
     </div>
     <draggable
         v-model="journalEntries"
+        :disabled="padReadOnly"
         handle=".drag-handle"
         group="journal-entries"
         ghost-class="drag-ghost"
@@ -54,7 +55,7 @@
               :key="`studypad-${j.type}-${j.id}`"
               :ref="setStudyPadRowRef"
               :journal-entry="j"
-              :label="document.label"
+              :label="liveLabel"
               :disable-click-to-edit="appSettings.disableClickToEdit"
               @add="adding=true"
             />
@@ -73,8 +74,8 @@
           @click="moveCursorTo(journalEntries.length)"
       />
     </div>
-    <div v-if="journalEntries.length > 0 && !exportMode">
-      <span v-if="isStudyPadBookmark(lastEntry) && !lastEntry.hasNote" class="journal-button"
+    <div v-if="journalEntries.length > 0 && !exportMode && !padReadOnly">
+      <span v-if="isStudyPadBookmark(lastEntry) && !lastEntry.hasNote && !isAddonBookmark(lastEntry)" class="journal-button"
             @click="editLastNote">
         <FontAwesomeIcon icon="edit"/>
       </span>
@@ -95,6 +96,7 @@ import {androidKey, exportModeKey, globalBookmarksKey, scrollKey, journalKey} fr
 import {FontAwesomeIcon} from "@fortawesome/vue-fontawesome";
 import {adjustedColorOrig} from "@/utils";
 import {useStudyPad} from "@/composables/journal";
+import {isAddonBookmark, readOnlyStudyPad} from "@/composables/addon";
 import {StudyPadDocument} from "@/types/documents";
 import {
     BaseBookmarkToLabel,
@@ -106,12 +108,11 @@ import {
     StudyPadItem,
     StudyPadTextItem
 } from "@/types/client-objects";
-import Color from "color";
+import {type ColorInstance} from "color";
 import draggable from "vuedraggable";
 
 const props = defineProps<{ document: StudyPadDocument }>();
 
-// eslint-disable-next-line vue/no-setup-props-destructure
 const {
     bookmarks,
     genericBookmarks,
@@ -160,6 +161,9 @@ updateBookmarkToLabels(...genericBookmarkToLabels_)
 
 const globalBookmarks = inject(globalBookmarksKey)!;
 
+// The document payload is static; label edits arrive as update_labels into globalBookmarks.
+const liveLabel = computed(() => globalBookmarks.bookmarkLabels.get(label.id) ?? props.document.label);
+
 globalBookmarks.updateBookmarks(bookmarks);
 globalBookmarks.updateBookmarks(genericBookmarks);
 
@@ -182,6 +186,11 @@ const journalEntries: Ref<StudyPadItem[]> = computed({
             return entries;
         },
     set(values: StudyPadItem[]) {
+        if (padReadOnly.value) {
+            // A drag/drop into or within an add-on StudyPad must not change it; tell the user instead of a silent no-op.
+            android.toast(strings.addonReadOnly);
+            return;
+        }
         let count = 0;
         const changed: StudyPadItem[] = [];
         for (const v of values) {
@@ -203,6 +212,7 @@ const journalEntries: Ref<StudyPadItem[]> = computed({
     }
 });
 const adding = ref(false);
+const padReadOnly = computed(() => readOnlyStudyPad(liveLabel.value));
 
 const lastEntry = computed<StudyPadItem>(() => journalEntries.value[journalEntries.value.length - 1]);
 
@@ -260,7 +270,7 @@ function appendNewEntry() {
 const labelNameStyle = computed(() => {
     if (exportMode.value) return;
     if (appSettings.monochromeMode) return;
-    const color: Color = adjustedColorOrig(label.style.color)!;
+    const color: ColorInstance = adjustedColorOrig(liveLabel.value.style.color)!;
     const textColor = color.isLight() ? "var(--label-text-black)" : "var(--label-text-white)";
     return `background-color: ${color.string()}; color: ${textColor};`;
 });
@@ -351,12 +361,12 @@ $cursorColor: rgb(0, 161, 0);
   padding-top: 0;
 
   border-style: dashed;
-  border-color: rgba(0, 0, 0, 0.15);
+  border-color: rgba(var(--accent-rgb), 0.15);
   .monochrome & {
     border-color: black;
   }
   .night & {
-    border-color: rgba(255, 255, 255, 0.3);
+    border-color: rgba(var(--accent-rgb), 0.3);
   }
   .monochrome.night & {
     border-color: white;
@@ -374,14 +384,14 @@ $cursorColor: rgb(0, 161, 0);
 
 <style lang="scss">
 .drag-ghost {
-  background: rgba(0, 0, 0, 0.2);
+  background: rgba(var(--accent-rgb), 0.2);
 
   .monochrome & {
     background: transparent;
     outline: 2px solid black;
   }
   .night & {
-    background: rgba(255, 255, 255, 0.2);
+    background: rgba(var(--accent-rgb), 0.2);
   }
   .monochrome.night & {
     background: transparent;
@@ -390,14 +400,14 @@ $cursorColor: rgb(0, 161, 0);
 }
 
 .drag-chosen {
-  background: rgba(0, 0, 0, 0.2);
+  background: rgba(var(--accent-rgb), 0.2);
 
   .monochrome & {
     background: transparent;
     outline: 2px solid black;
   }
   .night & {
-    background: rgba(255, 255, 255, 0.2);
+    background: rgba(var(--accent-rgb), 0.2);
   }
   .monochrome.night & {
     background: transparent;

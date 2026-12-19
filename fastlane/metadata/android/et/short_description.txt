@@ -1,1 +1,1 @@
-Võimas piibliuurimise tööriist: kommentaarid, järjehoidjad, märkmed, AI
+Piibliuuring võrguta: paralleelpiiblid, Strong, kommentaarid, märkmed, sünkroon

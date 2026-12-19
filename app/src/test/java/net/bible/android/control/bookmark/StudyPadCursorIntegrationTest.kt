@@ -17,11 +17,17 @@
 
 package net.bible.android.control.bookmark
 
+import net.bible.test.testAppSettings
+import net.bible.test.testCoreStrings
+
+import net.bible.test.testOrderedLauncher
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import net.bible.android.TEST_SDK
 import net.bible.android.TestBibleApplication
-import net.bible.android.common.resource.AndroidResourceProvider
+import net.bible.android.control.page.window.setStudyPadCursor
 import net.bible.android.control.page.window.WindowControl
 import net.bible.android.control.page.window.WindowRepository
 import net.bible.android.database.IdType
@@ -60,25 +66,24 @@ class StudyPadCursorIntegrationTest {
     @Before
     fun setUp() {
         windowControl = CommonUtils.windowControl
-        windowControl!!.windowRepository = WindowRepository(CoroutineScope(Dispatchers.Main))
-        windowRepository.initialize()
+        windowControl!!.windowRepository = net.bible.test.testWindowRepository()
+        windowRepository.initializeAtEdge()
 
-        val mockedResourceProvider = org.mockito.Mockito.mock(AndroidResourceProvider::class.java)
-        bookmarkControl = BookmarkControl(windowControl!!, mockedResourceProvider)
+        bookmarkControl = BookmarkControl(windowControl!!, testAppSettings(), testCoreStrings(), testOrderedLauncher(), net.bible.android.platform.androidSaxTextPolicy())
     }
 
     @After
     fun tearDown() {
         // Clean up bookmarks
-        val bookmarks = bookmarkControl!!.allBibleBookmarks
+        val bookmarks = runBlocking { bookmarkControl!!.allBibleBookmarks() }
         for (bookmark in bookmarks) {
-            bookmarkControl!!.deleteBookmark(bookmark)
+            runBlocking { bookmarkControl!!.deleteBookmark(bookmark) }
         }
 
         // Clean up labels
-        val labels = bookmarkControl!!.allLabels
+        val labels = runBlocking { bookmarkControl!!.allLabels() }
         for (label in labels) {
-            bookmarkControl!!.deleteLabel(label)
+            runBlocking { bookmarkControl!!.deleteLabel(label) }
         }
 
         DatabaseResetter.resetDatabase()
@@ -90,12 +95,12 @@ class StudyPadCursorIntegrationTest {
     // ========== CURSOR SET/GET TESTS ==========
 
     @Test
-    fun testSetAndGetCursor() {
+    fun testSetAndGetCursor() = runTest {
         val label = createTestLabel()
         val cursorPosition = 5
 
         // Set cursor
-        workspaceSettings.studyPadCursors[label.id] = cursorPosition
+        workspaceSettings.setStudyPadCursor(label.id, cursorPosition)
 
         // Get cursor
         val retrievedPosition = workspaceSettings.studyPadCursors[label.id]
@@ -105,7 +110,7 @@ class StudyPadCursorIntegrationTest {
     }
 
     @Test
-    fun testGetNonExistentCursor() {
+    fun testGetNonExistentCursor() = runTest {
         val label = createTestLabel()
 
         // Try to get cursor that was never set
@@ -115,14 +120,14 @@ class StudyPadCursorIntegrationTest {
     }
 
     @Test
-    fun testUpdateCursor() {
+    fun testUpdateCursor() = runTest {
         val label = createTestLabel()
 
         // Set initial cursor
-        workspaceSettings.studyPadCursors[label.id] = 5
+        workspaceSettings.setStudyPadCursor(label.id, 5)
 
         // Update cursor
-        workspaceSettings.studyPadCursors[label.id] = 10
+        workspaceSettings.setStudyPadCursor(label.id, 10)
 
         // Verify update
         val cursorPosition = workspaceSettings.studyPadCursors[label.id]
@@ -132,7 +137,7 @@ class StudyPadCursorIntegrationTest {
     // ========== BOOKMARK INSERTION AT CURSOR TESTS ==========
 
     @Test
-    fun testAddBookmarkAtCursorPosition() {
+    fun testAddBookmarkAtCursorPosition() = runTest {
         val label = createTestLabel()
 
         // Add 3 bookmarks normally (no cursor)
@@ -150,7 +155,7 @@ class StudyPadCursorIntegrationTest {
         assertBookmarkOrder(bookmark3, label, 2)
 
         // Set cursor to position 1 (between bookmark1 and bookmark2)
-        workspaceSettings.studyPadCursors[label.id] = 1
+        workspaceSettings.setStudyPadCursor(label.id, 1)
 
         // Add new bookmark - should be inserted at cursor position
         val newBookmark = createTestBookmark()
@@ -167,7 +172,7 @@ class StudyPadCursorIntegrationTest {
     }
 
     @Test
-    fun testAddBookmarkAtStartPosition() {
+    fun testAddBookmarkAtStartPosition() = runTest {
         val label = createTestLabel()
 
         // Add 2 bookmarks
@@ -177,7 +182,7 @@ class StudyPadCursorIntegrationTest {
         bookmarkControl!!.setLabelsForBookmark(bookmark2, listOf(label))
 
         // Set cursor to position 0 (start)
-        workspaceSettings.studyPadCursors[label.id] = 0
+        workspaceSettings.setStudyPadCursor(label.id, 0)
 
         // Add new bookmark
         val newBookmark = createTestBookmark()
@@ -193,7 +198,7 @@ class StudyPadCursorIntegrationTest {
     }
 
     @Test
-    fun testAddBookmarkAtEndPosition() {
+    fun testAddBookmarkAtEndPosition() = runTest {
         val label = createTestLabel()
 
         // Add 2 bookmarks
@@ -203,7 +208,7 @@ class StudyPadCursorIntegrationTest {
         bookmarkControl!!.setLabelsForBookmark(bookmark2, listOf(label))
 
         // Set cursor to position 2 (after all items)
-        workspaceSettings.studyPadCursors[label.id] = 2
+        workspaceSettings.setStudyPadCursor(label.id, 2)
 
         // Add new bookmark
         val newBookmark = createTestBookmark()
@@ -219,7 +224,7 @@ class StudyPadCursorIntegrationTest {
     }
 
     @Test
-    fun testAddBookmarkWithoutCursor() {
+    fun testAddBookmarkWithoutCursor() = runTest {
         val label = createTestLabel()
 
         // Add 2 bookmarks without cursor
@@ -244,7 +249,7 @@ class StudyPadCursorIntegrationTest {
     // ========== ORDER NUMBER INCREMENT TESTS ==========
 
     @Test
-    fun testOrderNumberIncrementForMultipleBookmarks() {
+    fun testOrderNumberIncrementForMultipleBookmarks() = runTest {
         val label = createTestLabel()
 
         // Add 5 bookmarks
@@ -252,7 +257,7 @@ class StudyPadCursorIntegrationTest {
         bookmarks.forEach { bookmarkControl!!.setLabelsForBookmark(it, listOf(label)) }
 
         // Set cursor to middle position
-        workspaceSettings.studyPadCursors[label.id] = 2
+        workspaceSettings.setStudyPadCursor(label.id, 2)
 
         // Add new bookmark
         val newBookmark = createTestBookmark()
@@ -268,11 +273,11 @@ class StudyPadCursorIntegrationTest {
     }
 
     @Test
-    fun testConsecutiveInsertionsAtCursor() {
+    fun testConsecutiveInsertionsAtCursor() = runTest {
         val label = createTestLabel()
 
         // Set cursor to 0
-        workspaceSettings.studyPadCursors[label.id] = 0
+        workspaceSettings.setStudyPadCursor(label.id, 0)
 
         // Add 3 bookmarks consecutively
         val bookmark1 = createTestBookmark()
@@ -296,7 +301,7 @@ class StudyPadCursorIntegrationTest {
     // ========== MULTI-STUDYPAD CURSOR INDEPENDENCE TESTS ==========
 
     @Test
-    fun testIndependentCursorsForDifferentLabels() {
+    fun testIndependentCursorsForDifferentLabels() = runTest {
         val label1 = createTestLabel()
         val label2 = createTestLabel()
 
@@ -309,8 +314,8 @@ class StudyPadCursorIntegrationTest {
         bookmarkControl!!.setLabelsForBookmark(bookmark2, listOf(label2))
 
         // Set different cursors
-        workspaceSettings.studyPadCursors[label1.id] = 0
-        workspaceSettings.studyPadCursors[label2.id] = 1
+        workspaceSettings.setStudyPadCursor(label1.id, 0)
+        workspaceSettings.setStudyPadCursor(label2.id, 1)
 
         // Add bookmark to both labels
         val newBookmark = createTestBookmark()
@@ -326,7 +331,7 @@ class StudyPadCursorIntegrationTest {
     }
 
     @Test
-    fun testCursorDoesNotAffectOtherLabels() {
+    fun testCursorDoesNotAffectOtherLabels() = runTest {
         val label1 = createTestLabel()
         val label2 = createTestLabel()
 
@@ -337,7 +342,7 @@ class StudyPadCursorIntegrationTest {
         bookmarkControl!!.setLabelsForBookmark(bookmark2, listOf(label1, label2))
 
         // Set cursor only for label1
-        workspaceSettings.studyPadCursors[label1.id] = 1
+        workspaceSettings.setStudyPadCursor(label1.id, 1)
 
         // Add new bookmark to both labels
         val newBookmark = createTestBookmark()
@@ -351,7 +356,7 @@ class StudyPadCursorIntegrationTest {
     }
 
     @Test
-    fun testMultipleLabelsWithDifferentCursorPositions() {
+    fun testMultipleLabelsWithDifferentCursorPositions() = runTest {
         val label1 = createTestLabel()
         val label2 = createTestLabel()
         val label3 = createTestLabel()
@@ -364,9 +369,9 @@ class StudyPadCursorIntegrationTest {
         bookmarkControl!!.setLabelsForBookmark(bookmark2, listOf(label1, label2, label3))
 
         // Set different cursors for each label
-        workspaceSettings.studyPadCursors[label1.id] = 0
-        workspaceSettings.studyPadCursors[label2.id] = 1
-        workspaceSettings.studyPadCursors[label3.id] = 2
+        workspaceSettings.setStudyPadCursor(label1.id, 0)
+        workspaceSettings.setStudyPadCursor(label2.id, 1)
+        workspaceSettings.setStudyPadCursor(label3.id, 2)
 
         // Add new bookmark to all labels at once
         // NOTE: setLabelsForBookmark with multiple labels processes each label independently
@@ -387,19 +392,19 @@ class StudyPadCursorIntegrationTest {
     // ========== WORKSPACE PERSISTENCE TESTS ==========
 
     @Test
-    fun testCursorPersistenceAfterSave() {
+    fun testCursorPersistenceAfterSave() = runTest {
         val label = createTestLabel()
         val cursorPosition = 5
 
         // Set cursor
-        workspaceSettings.studyPadCursors[label.id] = cursorPosition
+        workspaceSettings.setStudyPadCursor(label.id, cursorPosition)
 
         // Save to database
         windowRepository.saveIntoDb()
 
         // Create new window repository (simulates app restart)
-        val newWindowRepository = WindowRepository(CoroutineScope(Dispatchers.Main))
-        newWindowRepository.initialize()
+        val newWindowRepository = net.bible.test.testWindowRepository()
+        newWindowRepository.initializeAtEdge()
 
         // Verify cursor persisted
         val retrievedPosition = newWindowRepository.workspaceSettings.studyPadCursors[label.id]
@@ -411,22 +416,22 @@ class StudyPadCursorIntegrationTest {
     }
 
     @Test
-    fun testMultipleCursorsPersistence() {
+    fun testMultipleCursorsPersistence() = runTest {
         val label1 = createTestLabel()
         val label2 = createTestLabel()
         val label3 = createTestLabel()
 
         // Set multiple cursors
-        workspaceSettings.studyPadCursors[label1.id] = 5
-        workspaceSettings.studyPadCursors[label2.id] = 10
-        workspaceSettings.studyPadCursors[label3.id] = 0
+        workspaceSettings.setStudyPadCursor(label1.id, 5)
+        workspaceSettings.setStudyPadCursor(label2.id, 10)
+        workspaceSettings.setStudyPadCursor(label3.id, 0)
 
         // Save
         windowRepository.saveIntoDb()
 
         // Load in new repository
-        val newWindowRepository = WindowRepository(CoroutineScope(Dispatchers.Main))
-        newWindowRepository.initialize()
+        val newWindowRepository = net.bible.test.testWindowRepository()
+        newWindowRepository.initializeAtEdge()
 
         // Verify all cursors persisted
         Assert.assertEquals("Label1 cursor should persist", 5, newWindowRepository.workspaceSettings.studyPadCursors[label1.id])
@@ -445,11 +450,11 @@ class StudyPadCursorIntegrationTest {
     // ========== EDGE CASE TESTS ==========
 
     @Test
-    fun testCursorWithEmptyStudyPad() {
+    fun testCursorWithEmptyStudyPad() = runTest {
         val label = createTestLabel()
 
         // Set cursor in empty study pad
-        workspaceSettings.studyPadCursors[label.id] = 0
+        workspaceSettings.setStudyPadCursor(label.id, 0)
 
         // Add first bookmark
         val bookmark = createTestBookmark()
@@ -463,7 +468,7 @@ class StudyPadCursorIntegrationTest {
     }
 
     @Test
-    fun testCursorBeyondStudyPadLength() {
+    fun testCursorBeyondStudyPadLength() = runTest {
         val label = createTestLabel()
 
         // Add 2 bookmarks
@@ -474,7 +479,7 @@ class StudyPadCursorIntegrationTest {
 
         // Set cursor beyond current length (10, when only 2 items exist)
         // NOTE: This is an edge case - normally UI would prevent this, but we test the behavior
-        workspaceSettings.studyPadCursors[label.id] = 10
+        workspaceSettings.setStudyPadCursor(label.id, 10)
 
         // Add new bookmark
         val newBookmark = createTestBookmark()
@@ -491,15 +496,15 @@ class StudyPadCursorIntegrationTest {
     }
 
     @Test
-    fun testRemoveCursorForLabel() {
+    fun testRemoveCursorForLabel() = runTest {
         val label = createTestLabel()
 
         // Set cursor
-        workspaceSettings.studyPadCursors[label.id] = 5
+        workspaceSettings.setStudyPadCursor(label.id, 5)
         Assert.assertNotNull("Cursor should be set", workspaceSettings.studyPadCursors[label.id])
 
         // Remove cursor
-        workspaceSettings.studyPadCursors.remove(label.id)
+        workspaceSettings.studyPadCursors -= label.id
 
         // Verify cursor removed
         Assert.assertNull("Cursor should be removed", workspaceSettings.studyPadCursors[label.id])
@@ -510,26 +515,93 @@ class StudyPadCursorIntegrationTest {
         assertBookmarkOrder(bookmark, label, 0)
     }
 
+    @Test
+    fun testAddBookmarkAtCursorWithLegacyUnorderedEntries() = runTest {
+        val label = createTestLabel()
+        val b1 = createTestBookmark()
+        val b2 = createTestBookmark()
+        val b3 = createTestBookmark()
+        for (b in listOf(b1, b2, b3)) bookmarkControl!!.setLabelsForBookmark(b, listOf(label))
+
+        // Legacy data from before study pad ordering: every entry has orderNumber -1.
+        val dao = net.bible.service.db.DatabaseContainer.instance.bookmarkDb.bookmarkDao()
+        val links = dao.getBookmarkToLabelsForLabel(label.id)
+        links.forEach { it.orderNumber = -1 }
+        dao.updateBibleBookmarkToLabels(links)
+
+        // Cursor between the second and third entry in display order.
+        workspaceSettings.setStudyPadCursor(label.id, 2)
+
+        val newBookmark = createTestBookmark()
+        bookmarkControl!!.setLabelsForBookmark(newBookmark, listOf(label))
+
+        assertBookmarkOrder(newBookmark, label, 2)
+        assertBookmarkOrder(b3, label, 3)
+        Assert.assertEquals(3, workspaceSettings.studyPadCursors[label.id])
+        val orders = dao.getBookmarkToLabelsForLabel(label.id).map { it.orderNumber }.sorted()
+        Assert.assertEquals(listOf(0, 1, 2, 3), orders)
+    }
+
+    @Test
+    fun testLegacyMixedEntriesKeepViewOrderAndCursorInsert() = runTest {
+        val label = createTestLabel()
+        val dao = net.bible.service.db.DatabaseContainer.instance.bookmarkDb.bookmarkDao()
+        // Created in an order that differs from the view's order, so a tie-break by insertion would show.
+        val genericB = bookmarkControl!!.addOrUpdateGenericBookmark(genericBookmark("key-b"), setOf(label.id))
+        val genericA = bookmarkControl!!.addOrUpdateGenericBookmark(genericBookmark("key-a"), setOf(label.id))
+        val b1 = createTestBookmark()
+        val b2 = createTestBookmark()
+        for (b in listOf(b2, b1)) bookmarkControl!!.setLabelsForBookmark(b, listOf(label))
+        bookmarkControl!!.createStudyPadEntry(label.id, 0)
+        bookmarkControl!!.createStudyPadEntry(label.id, 0)
+
+        // Legacy data: everything -1.
+        val bible = dao.getBookmarkToLabelsForLabel(label.id).onEach { it.orderNumber = -1 }
+        dao.updateBibleBookmarkToLabels(bible)
+        val generic = dao.getGenericBookmarkToLabelsForLabel(label.id).onEach { it.orderNumber = -1 }
+        dao.updateGenericBookmarkToLabels(generic)
+        val journals = dao.studyPadTextEntriesByLabelId(label.id).onEach { it.orderNumber = -1 }
+        dao.updateStudyPadTextEntries(journals.map { it.studyPadTextEntryEntity })
+
+        // The view shows: Bible bookmarks (verse order), generic bookmarks (book, key), journal entries.
+        // Cursor 3 = after b1, b2, genericA.
+        workspaceSettings.setStudyPadCursor(label.id, 3)
+        val newBookmark = createTestBookmark()
+        bookmarkControl!!.setLabelsForBookmark(newBookmark, listOf(label))
+
+        assertBookmarkOrder(b1, label, 0)
+        assertBookmarkOrder(b2, label, 1)
+        Assert.assertEquals(2, dao.getGenericBookmarkToLabel(genericA.id, label.id)!!.orderNumber)
+        assertBookmarkOrder(newBookmark, label, 3)
+        Assert.assertEquals(4, dao.getGenericBookmarkToLabel(genericB.id, label.id)!!.orderNumber)
+        Assert.assertEquals(listOf(5, 6), dao.studyPadTextEntriesByLabelId(label.id).map { it.orderNumber })
+    }
+
     // ========== HELPER METHODS ==========
 
     private fun createTestLabel(): Label {
         val label = Label(new = true)
         label.name = "Test Label ${++testLabelCounter}"
-        return bookmarkControl!!.insertOrUpdateLabel(label)
+        return runBlocking { bookmarkControl!!.insertOrUpdateLabel(label) }
     }
+
+    private fun genericBookmark(key: String) = net.bible.android.database.bookmarks.BookmarkEntities.GenericBookmarkWithNotes(
+        key = key, bookInitials = "missing-test-document", ordinalStart = null, ordinalEnd = null,
+        startOffset = null, endOffset = null, playbackSettings = null, new = true,
+    )
 
     private fun createTestBookmark(): BibleBookmarkWithNotes {
         val verse = "Psalms 119:${++testVerseCounter}"
         val verseRange = VerseRangeFactory.fromString(KJV_VERSIFICATION, verse)
         val bookmark = BibleBookmarkWithNotes(verseRange, null, true, null)
-        return bookmarkControl!!.addOrUpdateBibleBookmark(bookmark, null)
+        return runBlocking { bookmarkControl!!.addOrUpdateBibleBookmark(bookmark, null) }
     }
 
     private fun assertBookmarkOrder(bookmark: BibleBookmarkWithNotes, label: Label, expectedOrder: Int) {
-        val bookmarkToLabel = bookmarkControl!!.getBookmarkToLabel(bookmark, label.id)
+        val bookmarkToLabel = runBlocking { bookmarkControl!!.getBookmarkToLabel(bookmark, label.id) }
         Assert.assertNotNull("Bookmark should be linked to label", bookmarkToLabel)
         Assert.assertEquals(
-            "Bookmark ${bookmark.verseRange.name} should be at position $expectedOrder in label ${label.name}",
+            "Bookmark ${bookmark.verseRange.getName()} should be at position $expectedOrder in label ${label.name}",
             expectedOrder,
             bookmarkToLabel!!.orderNumber
         )

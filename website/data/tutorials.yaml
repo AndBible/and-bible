@@ -1,0 +1,65 @@
+# The AndBible 6.0 video series on andbible.org: order, titles, docs pages and YouTube ids.
+#
+# Hand-maintainable and public: the site build reads only this file, never website/video/.
+# - slug: the episode folder under website/video/episodes/ (and TutorialVideos.kt's enum name, lower-cased, `-` for `_`).
+# - youtube: null until the episode is published. `youtube_upload.py` fills it in after an upload.
+#   While null, the docs page shows a "Coming soon" note and in-app links open the placeholder.
+# - placeholder: the unlisted "videos coming soon" video (same id as TutorialVideos.PLACEHOLDER_VIDEO_ID).
+# - placeholder_subtitles: YouTube caption languages on the placeholder (source for the generated app catalog).
+# - playlist: YouTube playlist id, or null when no playlist is assigned.
+# - subtitles: YouTube caption languages uploaded for the episode, besides English (sorted BCP-47 codes such as fi, pt-BR);
+#   filled by `youtube_upload.py` and used to open videos with captions.
+# - docs / anchor: the docs page stem (relative to docs/, no .md) the episode is embedded in, and an optional heading anchor.
+# - groups: ordered topic titles and numbered episodes; every numbered episode appears exactly once.
+# App metadata is generated: cd website && uv run python -m sitegen.app_tutorials
+# website/tests/test_app_tutorials.py rejects a stale generated catalog.
+placeholder: RlLkpKZZwTg
+placeholder_subtitles: [af, ar, bg, bn, ca, cs, da, de, el, eo, es, et, fi, fil, fr, hi, hr, hu, id, it, iw, ja, ko, lt, ms, nb, ne, nl, pl, pt, pt-BR, ro, ru, sk, sl, sr, sr-Latn, sv, sw, ta, te, th, tr, uk, ur, vi, zh-CN, zh-TW]
+playlist: null
+episodes:
+  - {slug: whats-new-6-0, number: null, title: "What's new in AndBible 6.0", docs: releases/release_6_0, anchor: null, youtube: t-6xwtEcnTE, subtitles: [ar, bg, ca, cs, da, de, el, es, fi, fr, hi, hr, hu, it, iw, ja, ko, nl, pl, pt, pt-BR, ro, ru, sv]}
+  - {slug: tutorial-01-getting-started, number: 1, title: "Getting started: install and your first Bibles", docs: getting_started, anchor: null, youtube: TZJHpm-yGZA, subtitles: [ar, bg, fi]}
+  - {slug: tutorial-02-finding-your-way, number: 2, title: "Finding your way", docs: navigation, anchor: null, youtube: FESfauIvIBE, subtitles: [ar, bg, fi]}
+  - {slug: tutorial-03-verse-menu, number: 3, title: "The verse menu", docs: verse_action_dialog, anchor: null, youtube: bY8UqgwriT0, subtitles: [ar, bg, fi]}
+  - {slug: tutorial-04-strongs-dictionaries-crossrefs, number: 4, title: "Strong's numbers, dictionaries and cross-references", docs: documents, anchor: cross-references, youtube: rCDFxUC4cBM, subtitles: [ar, bg, fi]}
+  - {slug: tutorial-05-windows-1-open-and-arrange, number: 5, title: "Windows, part 1: open and arrange", docs: windows, anchor: null, youtube: PXHECTfApM0, subtitles: [ar, bg, fi]}
+  - {slug: tutorial-06-windows-2-pin-sync-links, number: 6, title: "Windows, part 2: pin, sync and links", docs: windows, anchor: null, youtube: s-zIP_fBEdY, subtitles: [ar, bg, fi]}
+  - {slug: tutorial-07-workspaces, number: 7, title: "Workspaces", docs: workspaces, anchor: null, youtube: 4uNMsqOz7us, subtitles: [ar, bg, fi]}
+  - {slug: tutorial-08-bookmarks, number: 8, title: "Bookmarks", docs: bookmarks, anchor: null, youtube: awXBKyO906s, subtitles: [ar, bg, fi]}
+  - {slug: tutorial-09-labels-and-highlights, number: 9, title: "Labels and highlights", docs: labels, anchor: null, youtube: 2aZ3l7jhzRk, subtitles: [ar, bg, fi]}
+  - {slug: tutorial-10-notes, number: 10, title: "Notes", docs: notes, anchor: null, youtube: Y5DDgOSTu8c, subtitles: [ar, fi]}
+  - {slug: tutorial-11-study-pads, number: 11, title: "Study pads", docs: study_pads, anchor: null, youtube: s3-h9R0K9A8, subtitles: [ar, fi]}
+  - {slug: tutorial-12-search-1-basics, number: 12, title: "Search, part 1: the basics", docs: search, anchor: null, youtube: QM0GqrgMqC8, subtitles: [ar, fi]}
+  - {slug: tutorial-13-search-2-advanced, number: 13, title: "Search, part 2: phrases, wildcards and AND/OR", docs: search, anchor: advanced-search, youtube: EK0qDJKwAm0, subtitles: [ar, fi]}
+  - {slug: tutorial-14-speak, number: 14, title: "Speak: listen to the Bible", docs: speak, anchor: null, youtube: L3YK8g1XaOY, subtitles: [ar, fi]}
+  - {slug: tutorial-15-reading-plans-and-progress, number: 15, title: "Reading plans and reading progress", docs: reading_plans, anchor: null, youtube: 4g8Didk4uBs, subtitles: [ar, fi]}
+  - {slug: tutorial-16-backup-and-restore, number: 16, title: "Backup and restore", docs: backup_restore, anchor: null, youtube: rJaQdIf5pGw, subtitles: [ar, fi]}
+  - {slug: tutorial-17-sync-1-google-drive, number: 17, title: "Sync, part 1: Google Drive", docs: cloud_sync, anchor: null, youtube: nU4KoEPrDis, subtitles: [ar, fi]}
+  - {slug: tutorial-18-sync-2-more-backends-and-documents, number: 18, title: "Sync, part 2: Nextcloud, WebDAV and documents", docs: cloud_sync, anchor: setting-up-nextcloud, youtube: 0g4LZeIVgaI, subtitles: [ar, fi]}
+  - {slug: tutorial-19-appearance-1-night-mode-fonts-colours, number: 19, title: "Appearance, part 1: night mode, fonts and colours", docs: look_and_feel, anchor: null, youtube: gSnXHVC8bbc, subtitles: [ar, fi]}
+  - {slug: tutorial-20-appearance-2-global-workspace-window, number: 20, title: "Appearance, part 2: global, workspace and window settings", docs: look_and_feel, anchor: settings-hierarchy, youtube: TRy1Si9nLcI, subtitles: [ar, fi]}
+  - {slug: tutorial-21-document-library, number: 21, title: "The document library", docs: documents, anchor: null, youtube: 3EmKkP8S43k, subtitles: [ar, fi]}
+  - {slug: tutorial-22-load-files-and-custom-repositories, number: 22, title: "Files and custom repositories", docs: custom_repositories, anchor: null, youtube: SUP6WOzLDBU, subtitles: [ar, fi]}
+  - {slug: tutorial-23-my-documents-and-epub, number: 23, title: "My Documents and EPUB books", docs: my_documents, anchor: null, youtube: s7pBsyHu3VI, subtitles: [ar, fi]}
+  - {slug: tutorial-24-sharing-and-bible-links, number: 24, title: "Sharing verses, study pads and Bible links", docs: share, anchor: null, youtube: a_euxuTHD10, subtitles: [ar, fi]}
+  - {slug: tutorial-25-memorize, number: 25, title: "Memorize: learn verses by heart", docs: memorize, anchor: null, youtube: h15bEunB9CI, subtitles: [ar, fi]}
+  - {slug: tutorial-26-desktop, number: 26, title: "AndBible on the desktop", docs: desktop, anchor: null, youtube: 7Id46FYPkgI, subtitles: [ar, fi]}
+  - {slug: tutorial-27-study-workflows-1-topical-and-sermon, number: 27, title: "Study workflows, part 1: topical study and sermon notes", docs: usage, anchor: null, youtube: JeGRsnnQpis, subtitles: [ar, fi]}
+  - {slug: tutorial-28-study-workflows-2-word-study-and-devotions, number: 28, title: "Study workflows, part 2: word study and devotions", docs: usage, anchor: null, youtube: 7IS6kC4fdZw, subtitles: [ar, fi]}
+  - {slug: tutorial-29-ai-1-getting-started, number: 29, title: "AI assistant, part 1: getting started", docs: ai, anchor: null, youtube: lrrLrqlTjmw, subtitles: [ar, fi]}
+  - {slug: tutorial-30-ai-2-prompts, number: 30, title: "AI assistant, part 2: running prompts", docs: ai, anchor: null, youtube: R8-c0SFPgek, subtitles: [ar, fi]}
+  - {slug: tutorial-31-ai-3-tools-data-permissions, number: 31, title: "AI assistant, part 3: tools, your data and permissions", docs: ai, anchor: null, youtube: 7KSQzS1YcGA, subtitles: [ar, fi]}
+  - {slug: tutorial-32-ai-4-custom-prompts-costs-sync, number: 32, title: "AI assistant, part 4: your own prompts, costs and sync", docs: ai, anchor: null, youtube: 34lsdWGHkgc, subtitles: [ar, fi]}
+
+groups:
+  - {title: "Getting started", episodes: [1, 2, 3, 4]}
+  - {title: "Windows & workspaces", episodes: [5, 6, 7]}
+  - {title: "Bookmarks, notes & study pads", episodes: [8, 9, 10, 11]}
+  - {title: "Search", episodes: [12, 13]}
+  - {title: "Listening & reading plans", episodes: [14, 15]}
+  - {title: "Backup & sync", episodes: [16, 17, 18]}
+  - {title: "Appearance", episodes: [19, 20]}
+  - {title: "Documents", episodes: [21, 22, 23]}
+  - {title: "Sharing, memorizing & desktop", episodes: [24, 25, 26]}
+  - {title: "Study workflows", episodes: [27, 28]}
+  - {title: "AI assistant", episodes: [29, 30, 31, 32]}

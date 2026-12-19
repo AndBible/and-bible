@@ -30,6 +30,7 @@ import net.bible.android.view.activity.base.ActivityBase
 import net.bible.android.view.activity.base.Dialogs
 import net.bible.service.common.CommonUtils
 import net.bible.service.db.DatabaseContainer
+import net.bible.service.llm.AiBugReportRules
 import net.bible.service.llm.LlmPricing
 import net.bible.service.llm.LlmProvider
 import net.bible.service.llm.LlmRawLogRecord
@@ -41,7 +42,7 @@ import java.util.Date
 object AiBugReport {
 
     /** Whether bug reporting is available for a given model (supported models only). */
-    fun isReportAvailable(modelName: String): Boolean = LlmProvider.isModelSupported(modelName)
+    fun isReportAvailable(modelName: String): Boolean = AiBugReportRules.isReportAvailable(modelName)
 
     suspend fun reportAiBug(activity: ActivityBase, logRecordId: IdType) {
         val record = DatabaseContainer.instance.aiSettingsDb.llmRawLogRecordDao().getById(logRecordId) ?: return
@@ -49,8 +50,9 @@ object AiBugReport {
 
         val confirmed = Dialogs.simpleQuestion(
             activity,
-            message = activity.getString(R.string.bug_report_email_text),
-            title = activity.getString(R.string.send_ai_bug_report_title),
+            title = activity.getString(R.string.ai_bug_report_send_lead),
+            detail = activity.getString(R.string.bug_report_email_text),
+            confirmText = activity.getString(R.string.ai_bug_report_send_button),
         )
         if (!confirmed) return
 
@@ -84,8 +86,9 @@ object AiBugReport {
 
         val confirmed = Dialogs.simpleQuestion(
             activity,
-            message = activity.getString(R.string.bug_report_email_text),
-            title = activity.getString(R.string.send_ai_bug_report_title),
+            title = activity.getString(R.string.ai_bug_report_send_lead),
+            detail = activity.getString(R.string.bug_report_email_text),
+            confirmText = activity.getString(R.string.ai_bug_report_send_button),
         )
         if (!confirmed) return
 
@@ -117,17 +120,15 @@ object AiBugReport {
         activity.awaitIntent(chooser)
     }
 
-    private fun resolveProviderType(configuredModelId: IdType?): String {
+    private suspend fun resolveProviderType(configuredModelId: IdType?): String {
         if (configuredModelId == null) return ""
         val db = DatabaseContainer.instance.aiSettingsDb
-        val model = db.llmConfiguredModelDao().getById(configuredModelId) ?: return ""
-        val provider = db.llmProviderConfigDao().getById(model.providerConfigId) ?: return ""
-        return provider.providerType
+        val model = db.llmConfiguredModelDao().getById(configuredModelId)
+        return model?.let { db.llmProviderConfigDao().getById(it.providerConfigId) }?.providerType ?: ""
     }
 
     /** Resolve model name from an in-memory RawLlmLog's iteration data. */
-    fun resolveModelNameFromRawLog(rawLog: RawLlmLog): String =
-        rawLog.usageByIteration.values.lastOrNull()?.model ?: ""
+    fun resolveModelNameFromRawLog(rawLog: RawLlmLog): String = AiBugReportRules.resolveModelNameFromRawLog(rawLog)
 
     private fun buildReportBodyFromRawLog(
         model: String, providerType: String, usage: LlmUsage, cost: Double, iterationCount: Int

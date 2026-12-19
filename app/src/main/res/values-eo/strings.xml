@@ -1,5 +1,37 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <resources>
+  <string name="desktop_webview2_startup_error">AndBible ne povis startigi WebView2, kiu necesas por montri la biblian tekston. Instalu aŭ riparu la Microsoft Edge WebView2 Evergreen Runtime de:\n%1$s\n\nDetaloj estas en la protokola dosiero:\n%2$s</string>
+  <string name="desktop_webview2_graphics_error">AndBible bezonas Direct3D-grafikon por montri la biblian tekston per WebView2. La nuna grafika bildigilo estas %1$s. Kontrolu vian grafikan peliston kaj subtenon de Direct3D.\n\nDetaloj estas en la protokola dosiero:\n%2$s</string>
+  <string name="desktop_webview2_no_direct3d_adapter">AndBible bezonas Direct3D 12-grafikon por montri Biblian tekston per WebView2, sed neniu el la grafikaj adaptiloj de ĉi tiu komputilo estas uzebla por tio: %1$s. Pli nova grafika pelilo eble helpos.\n\nDetaloj troviĝas en la protokolo:\n%2$s</string>
+  <string name="desktop_ui_scale_title">Skalo de la interfaco</string>
+  <string name="desktop_ui_scale_percent">%d%%</string>
+  <string name="desktop_ui_scale_current_value">Nuna valoro: %s</string>
+  <string name="desktop_ui_scale_effective">%1$d%% (ĉi tiu seanco: %2$d%%)</string>
+  <string name="desktop_ui_scale_overridden">%d%% (superregita en ĉi tiu seanco)</string>
+  <string name="desktop_ui_scale_overridden_effective">%1$d%% (superregita en ĉi tiu seanco: %2$d%%)</string>
+  <string name="desktop_ui_scale_summary">Alĝustigi la aŭtomatan skalon de la interfaco. Necesas restarto. La grandeco de la Biblia teksto estas agordata aparte.</string>
+  <string name="desktop_update_setting_title">Kontroli ĝisdatigojn</string>
+  <string name="desktop_update_interval_daily">Ĉiutage</string>
+  <string name="desktop_update_interval_weekly">Ĉiusemajne</string>
+  <string name="desktop_update_interval_monthly">Ĉiumonate</string>
+  <string name="desktop_update_interval_never">Neniam</string>
+  <string name="desktop_update_setting_summary">El github.com</string>
+  <string name="desktop_beta_update_setting_title">Proponi publikajn beta-ĝisdatigojn</string>
+  <string name="desktop_beta_update_setting_summary">Proponi ankaŭ publikajn beta-versiojn. Kiam malŝaltita, beta-instalaĵo ricevas nur produktajn eldonojn.</string>
+  <string name="desktop_update_consent_title">Kontroli ĝisdatigojn?</string>
+  <string name="desktop_update_consent_message">AndBible povas kontroli github.com unufoje semajne por pli nova versio. GitHub vidas vian IP-adreson; nenio alia estas sendata. Vi povas ŝanĝi tion poste en Agordoj.</string>
+  <string name="desktop_update_consent_yes">Kontroli ĝisdatigojn</string>
+  <string name="desktop_update_consent_no">Ne kontroli</string>
+  <string name="desktop_update_available_title">Nova versio disponeblas</string>
+  <string name="desktop_update_available_message">AndBible %1$s disponeblas. Vi havas %2$s.</string>
+  <string name="desktop_update_download">Elŝuti</string>
+  <string name="desktop_update_whats_new">Kio novas</string>
+  <string name="desktop_update_snooze_day">Rememorigu min morgaŭ</string>
+  <string name="desktop_update_snooze_week">Rememorigu min post unu semajno</string>
+  <string name="desktop_update_snooze_month">Rememorigu min post unu monato</string>
+  <string name="desktop_update_skip">Preterpasi ĉi tiun version</string>
+  <string name="desktop_update_dont_notify">Ne sciigu min pri ĝisdatigoj</string>
+  <string name="desktop_update_reenable">Vi povas reaktivigi kontrolojn de ĝisdatigoj en Agordoj → Kontroli ĝisdatigojn.</string>
   <string name="app_name_andbible">AndBible</string>
   <string name="app_name_short">Studi Biblion</string>
   <string name="app_name_medium">Studi Biblion (AndBible)</string>
@@ -32,6 +64,17 @@
   <string name="other">Aliaj</string>
   <string name="contact">Kontakto</string>
   <string name="help_and_tips">Helpo kaj konsiloj</string>
+  <string name="help_tab_tips">Konsiletoj</string>
+  <string name="help_tab_user_guide">Uzantogvidilo</string>
+  <string name="help_user_guide_intro">La plena uzantogvidilo troviĝas en andbible.org. La paĝoj malfermiĝas en via retumilo.</string>
+  <string name="help_user_guide_home">Hejmpaĝo de la uzantogvidilo</string>
+  <string name="help_read_in_user_guide">Legi en la uzantgvidilo</string>
+  <string name="help_in_user_guide">Helpo en la uzantogvidilo</string>
+  <string name="help_matching_section">Respondanta sekcio</string>
+  <string name="help_read_page">Legi en la uzantgvidilo: %1$s</string>
+  <string name="help_tutorial_videos">Lernvideoj</string>
+  <string name="help_watch_in_order">Spekti lernvideojn laŭorde</string>
+  <string name="help_play_video">Ludi videon: %1$s</string>
   <string name="administration">Administri</string>
   <string name="rate_application">Taksi / recenzi</string>
   <string name="chooce_document">Elekti dokumenton</string>
@@ -49,15 +92,20 @@
   <string name="indexing_wait_msg">Kiam indeksado finiĝos, vi revenos al la ekrano de serĉo.</string>
   <string name="index_create">Krei</string>
   <string name="rebuild_index">Rekrei indekson</string>
-  <string name="search_in">Serĉi en %s</string>
   <string name="do_in_background">Pluigi fone</string>
   <string name="rebuild_index_button">Rekrei</string>
   <string name="creating_index_for">Kreado de indekso por %s…</string>
+  <!--Progress texts of JSword jobs (installing and downloading documents)-->
+  <string name="installing_book">Instalado de libro: %s</string>
+  <string name="downloading_job">Elŝutado: %s</string>
+  <string name="downloading_files">Elŝutado de dosieroj</string>
+  <string name="install_initializing">Pravalorizado</string>
+  <string name="install_copying_config">Kopiado de agorda dosiero</string>
+  <string name="progress_done">Farita</string>
   <!--X results in module Y-->
   <string name="search_with_results2">%1$s rezultoj en %2$s</string>
   <!--Tasks-->
   <string name="progress_status">Progreso</string>
-  <string name="task_kill_warning">Tiuj ĉi tempokupaj taskoj povas interrompiĝi, se vi iros al alia aplikaĵo antaŭ ol ili finiĝos.</string>
   <string name="no_tasks_running">Nune neniu tasko estas lanĉata.</string>
   <!--Search-->
   <string name="search_words_group_prompt">Serĉi versojn enhavantajn:</string>
@@ -68,6 +116,8 @@
   <string name="search_result_count">%d rezultoj trovitaj</string>
   <string name="search_showing_first">Tro multe da rezultoj. Montrante %d komencajn</string>
   <string name="search_bible_section_group_prompt">Serĉi en:</string>
+  <string name="search_type_prompt">Serĉospeco</string>
+  <string name="search_show_results">Montri serĉrezultojn</string>
   <string name="search_all_bible">la tuta Biblio</string>
   <string name="search_new_testament">Nova Testamento</string>
   <string name="search_old_testament">Malnova Testamento</string>
@@ -80,8 +130,45 @@
   <string name="search_what">Serĉi “%s”</string>
   <!--Multi-translation search-->
   <string name="search_translations">Tradukoj</string>
+  <string name="recent_searches">Lastaj serĉoj</string>
+  <!--F6: the reading toolbar's search mode. NB search_options, not search_settings: the latter
+         already exists (line ~819) as the Settings screen's "search within settings" hint, a
+         different meaning that happens to share the English wording.-->
+  <string name="search_close">Fermi serĉon</string>
+  <string name="search_options">Serĉagordoj</string>
+  <string name="search_submit">Serĉi</string>
+  <string name="search_clear">Forigi serĉtekston</string>
+  <string name="search_engine_changed_reindex">La serĉilo estis ĝisdatigita. La serĉindekso devas esti kreita denove; tio povas daŭri iom.</string>
+  <string name="search_unsupported_syntax">Ĉi tiu serĉo uzas sintakson, kiu ne estas subtenata: %s</string>
+  <string name="search_regex">Regula esprimo (eksperimenta)</string>
+  <string name="search_regex_summary">Regex</string>
+  <string name="search_results_truncated">La serĉo daŭris tro longe kaj estis ĉesigita. La rezultoj estas nekompletaj; provu pli simplan esprimon.</string>
+  <string name="search_invalid_regex">Malvalida regula esprimo: %1$s</string>
+  <string name="search_regex_too_many_wildcards">Ĉi tiu regula esprimo havas tro multajn senlimajn ĵokerojn (kiel .* aŭ \\w+). Uzu malpli da ili, aŭ limigu ilin, ekzemple .{0,40}.</string>
+  <string name="search_regex_nested_repetition">Ĉi tiu regula esprimo ripetas grupon, kiu mem enhavas ripeton, ekzemple (a+)+. Tio povas postuli preskaŭ senfinan tempon por kongrui. Reskribu ĝin sen nestitaj ripetoj.</string>
+  <string name="search_regex_busy">Pli frua serĉo per regula esprimo ankoraŭ funkcias en la fono. Provu denove post momento; se ĝi ne finiĝas, restartigu la apon.</string>
+  <!--F6: shown while indexing runs inside the reading view's search sheet. Distinct from
+         indexing_wait_msg, which says the user will be taken to the search screen — true of the
+         classic Activity chain, false here, where the search runs in place.-->
+  <string name="search_indexing_then_search">Kiam la indeksado finiĝos, la serĉo aŭtomate komenciĝos.</string>
+  <!--F6 Task 10: shown as a snackbar when the reading view's search finds the active document
+         unsearchable at all — a dictionary or SWORD general book. Replaces two prior silent
+         no-ops (a zero-result search, and an unindexed EPUB that did nothing).-->
+  <string name="search_not_available_for_document">%1$s ne eblas serĉi</string>
+  <!--Same message when the document has no name to show — reachable when the reading view has no
+         current document at all (e.g. an error page), which is itself one of the unsearchable cases.-->
+  <string name="search_not_available">Ĉi tiun dokumenton ne eblas serĉi</string>
+  <string name="search_indexing_notification_title">Kreado de serĉindekso</string>
   <string name="choose_translations">Elekti tradukojn…</string>
-  <string name="multi_search_results">%1$d versoj en %2$d traduko(j)</string>
+  <string name="multi_search_count_summary">%1$s en %2$s</string>
+  <plurals name="multi_search_verse_count">
+    <item quantity="one">%1$d verso</item>
+    <item quantity="other">%1$d versoj</item>
+  </plurals>
+  <plurals name="multi_search_translation_count">
+    <item quantity="one">%1$d traduko</item>
+    <item quantity="other">%1$d tradukoj</item>
+  </plurals>
   <string name="search_index_not_created">neniu indekso</string>
   <!--Preferences-->
   <string name="prefs_show_verseno_title">Numeroj de versoj k ĉapitroj</string>
@@ -89,15 +176,25 @@
   <string name="prefs_e_ink_mode_title">Blank-nigra reĝimo</string>
   <string name="prefs_eink_mode_summary">Vidigi la aplikaĵon sen koloroj por igi ĝin pli taŭga por elektronikaj librolegiloj.</string>
   <string name="prefs_display_color_mode_title">Reĝimo de koloroj</string>
-  <string name="prefs_display_color_mode_summary">Elekti kiel koloroj estas montrataj. Kolora elektronika papero konservas blank-nigran bazon sed montras kolorojn de legosignoj, la indikilon de la aktiva fenestro kaj rulum-help-liniojn kolore – por koloraj elektronik-paperaj ekranoj.</string>
+  <string name="prefs_display_color_mode_summary">Elektu kiel koloroj estas montrataj. Monokroma uzas nur nigron kaj blankon, por e-inkaj ekranoj; markitaj legosignoj aperas grase. Kolora e-inko aspektas kiel Monokroma, sed konservas la kolorojn de legosigna emfazo kaj substreko — por koloraj e-inkaj ekranoj.</string>
+  <string name="prefs_use_system_colors_title">Uzi sistemajn kolorojn (Material You)</string>
+  <string name="prefs_use_system_colors_summary">Sekvi la kolorojn de via ekranfono. Laborspaca koloro kaj la e-inkaj kolorreĝimoj ankoraŭ havas prioritaton.</string>
+  <string name="prefs_exact_workspace_color_title">Uzi la precizan koloron de la laborspaco</string>
+  <string name="prefs_exact_workspace_color_summary">La legada ilobreto kaj la butonoj de la aktiva fenestro montras la koloron de via laborspaco precize kiel elektita, anstataŭ pli milda nuanco derivita de ĝi.</string>
   <string name="prefs_display_color_mode_normal">Norma</string>
   <string name="prefs_display_color_mode_bw">Blank-nigra</string>
+  <string name="prefs_display_color_mode_monochrome">Unukolora</string>
   <string name="prefs_display_color_mode_color_eink">Kolora elektronika papero</string>
   <string name="prefs_eink_settings_cat">Elektronika papero</string>
   <string name="prefs_eink_display_title">Elektronik-paperaj ebloj</string>
   <string name="prefs_eink_display_summary">Aktivigi eblojn utilajn por elektronika papero (butonoj por rulumi paĝojn, rulum-help-linioj)</string>
   <string name="prefs_disable_animations_title">Malaktivigi movbildojn</string>
   <string name="prefs_disable_animations_summary">Malaktivigi diversajn animaciojn, kiel glatan rulumadon.</string>
+  <string name="prefs_show_activity_in_menu_title">Montri fonan agadon en la menuo</string>
+  <string name="prefs_show_activity_in_menu_summary">Elŝutoj, sinkronigo, progreso de indeksado kaj malsukcesoj, en la menuo ⋮</string>
+  <string name="prefs_system_notifications_title">Sistemaj sciigoj</string>
+  <string name="prefs_system_notifications_denied">Malŝaltita en la agordoj de iOS</string>
+  <string name="prefs_system_notifications_summary">Sciigi pri malsukcesinta fona laboro, longaj elŝutoj finiĝintaj dum AndBible estas en la fono, kaj ilia progreso</string>
   <string name="prefs_disable_click_to_edit_title">Malaktivigi alklak-por-redakti en notblokoj</string>
   <string name="prefs_disable_click_to_edit_summary">Postulas uzi la butonon “redakti” por redakti notojn en la notbloko.</string>
   <string name="prefs_notes_content_type_title">Formo por nova noto pri legosigno</string>
@@ -138,6 +235,13 @@
   <string name="prefs_auto_track_reading_summary">Aŭtomate marki ĉapitrojn kiel legitajn dum vi rulumas tra ili</string>
   <string name="reading_progress_read_count_scale">Legitaj\nversoj</string>
   <string name="reading_progress_percent_read_scale">Legita\nelcento</string>
+  <string name="monochrome_activity_count">Nombro de agadoj: %d</string>
+  <string name="monochrome_cell_count">%d x</string>
+  <string name="monochrome_cell_level">%d/4</string>
+  <string name="monochrome_percent">%s%%</string>
+  <string name="monochrome_count">Nombro: %d</string>
+  <string name="monochrome_level">Nivelo: %d/4</string>
+  <string name="monochrome_buckets">Griza: neniu; konturita: parta; plena: plena aŭ plej alta nivelo. Elektu eron por precizaj valoroj.</string>
   <string name="reading_progress_percent_label">%d%%</string>
   <string name="reading_progress_history_title">Leghistorio</string>
   <string name="reading_progress_history_for">Lega progreso por %1$s</string>
@@ -155,10 +259,19 @@
   <string name="prefs_night_mode_automatic">Aŭtomate</string>
   <string name="prefs_night_mode_system">Laŭ operaciumo</string>
   <string name="options_menu_night_mode">Nokta reĝimo</string>
+  <string name="options_menu_sync_now">Sinkronigi nun</string>
+  <string name="exit_sync_title">Sinkronigado de ŝanĝoj…</string>
+  <string name="exit_sync_body">Viaj ŝanĝoj estas sendataj al viaj aliaj aparatoj. Tio povas daŭri kelkajn sekundojn.</string>
+  <string name="exit_sync_quit_now">Eliri nun</string>
+  <string name="exit_sync_closing">Fermado…</string>
+  <string name="sync_now_no_network">Neniu retkonekto</string>
   <string name="prefs_navigate_to_verse_title">Navigi al verso</string>
   <string name="prefs_navigate_to_verse_summary">Montri elekton de verso (kaj ĉapitro) je elekto de alineo</string>
   <string name="prefs_open_links_in_special_window_title">Fenestro de ligiloj</string>
   <string name="prefs_open_links_in_special_window_summary">Malfermi ligilojn en aparta fenestro por pli rapide vidigi internajn referencojn kaj numeroj de Strong</string>
+  <string name="prefs_trusted_link_domains_title">Fidindaj ligilaj domajnoj</string>
+  <string name="prefs_trusted_link_domains_summary">Ligiloj al tiuj ĉi domajnoj malfermiĝas sen demando. Malmarku domajnon por esti denove demandita.</string>
+  <string name="prefs_trusted_link_domains_empty">Ankoraŭ neniu. Markobu \"Ne demandu denove\" dum malfermo de ligilo por aldoni ĝian domajnon.</string>
   <string name="prefs_text_size_sample_text">Ekzempla teksto</string>
   <string name="prefs_screen_keep_on_title">Teni ekranon enŝaltita</string>
   <string name="prefs_screen_keep_on_summary">Ne permesi malŝalti ekranon dum uzi tiun ĉi aplikaĵon</string>
@@ -196,6 +309,16 @@
   <string name="workspace_text_options_link_summary">Redakti agordojn pri vidigi tekston por tiu ĉi laborspaco</string>
   <string name="global_text_options_link">Ĝeneralaj tekstaj agordoj</string>
   <string name="global_text_options_link_summary">Redakti implicitajn agordojn pri vidigi tekston por ĉiuj laborspacoj</string>
+  <string name="text_options_inherited_workspace">Laborspaco</string>
+  <!--Text options of a workspace: the current window keeps its own value of this setting, so a change here does not show in it-->
+  <string name="text_options_window_override_chip">Propra valoro en tiu ĉi fenestro</string>
+  <!--Confirm dialog lead (opened by tapping the "own value in this window" chip); %s is the setting's name-->
+  <string name="text_options_window_override_confirm">Ĉu uzi la valoron “%s” de la laborspaco en tiu ĉi fenestro?</string>
+  <string name="text_options_window_override_confirm_detail">La propra valoro de la fenestro estos forigita.</string>
+  <string name="text_options_window_override_note">La nuna fenestro havas propran agordon pri tio, do ŝanĝoj faritaj ĉi tie ne videblas en ĝi.</string>
+  <!--Button: drop the current window's own value so it follows the workspace setting-->
+  <string name="text_options_use_in_window">Uzi ankaŭ por tiu ĉi fenestro</string>
+  <string name="text_options_inherited_global">Ĝenerala</string>
   <string name="prefs_font_and_colors_title">Tiparo kaj koloroj</string>
   <string name="prefs_text_layout_title">Teksta aranĝo</string>
   <string name="prefs_strongs_and_morphology_title">Numerado de String kaj morfologio</string>
@@ -217,12 +340,13 @@
   <string name="line_spacing_title">Interlinia distanco</string>
   <string name="line_spacing_summary">Alĝustigi spacon inter linioj de teksto</string>
   <string name="select_none">Elekti neniun</string>
-  <string name="reset_are_you_sure">Ĉu vi certe volas reagordi ĉiujn tiujn valorojn al implicitaj valoroj?</string>
   <string name="window_pinning_menutitle">Alpingli fenestron</string>
   <string name="hide_window_buttons_title">Kaŝi butonojn de fenestroj</string>
   <string name="hide_window_buttons_summary">Butonoj de fenestroj montrataj ĉe dekstra flanko de la biblia vido estas nun kaŝitaj. Fenestra navigadstrio ĉe sube estas plue montrata kaj vi povas malfermi la menuon de fenestro per frapetadi ĝin.</string>
   <string name="hide_bible_reference_overlay_title">Kaŝi surtavolon de bibliaj referencoj</string>
   <string name="hide_bible_reference_overlay_summary">Ne montri travideblan tavolon de bibliaj referencoj kiam la aplikaĵo laboras en plenekrana reĝimo</string>
+  <string name="text_under_window_buttons_title">Montri tekston sub fenestraj butonoj</string>
+  <string name="text_under_window_buttons_summary">La biblia teksto etendiĝas ĝis la malsupro de la ekrano, sub la butonbreto de fenestroj. Kiam malŝaltita, strio restas libera sub la breto en la malsupraj fenestroj, kiujn ĝi kovras.</string>
   <string name="full_screen_hide_buttons_pref_title">Kaŝi strion de fenestraj butonoj en plenekrano</string>
   <string name="full_screen_hide_buttons_pref_summary">Kiam baskuligi al plenekrana reĝimo, aŭtomate kaŝi breton de fenestraj butonoj, kiu aperas ĉe subo de la ekrano</string>
   <string name="prefs_hide_status_bar_title">Kaŝi stat-strion</string>
@@ -240,6 +364,8 @@
   <string name="word_not_found_in_dictionaries">Vorto ne trovita en iu ajn vortaro</string>
   <string name="prefs_top_margin_title_mm">Supra marĝeno (%d mm)</string>
   <string name="font_size_title">Grando de tiparo</string>
+  <string name="font_preview_verse_number">16</string>
+  <string name="font_preview_verse">Ĉar tiel multe Dio amis la mondon, ke Li donis Sian solenaskitan Filon, por ke ĉiu, kiu en Lin kredas, ne pereu, sed havu eternan vivon.</string>
   <string name="font_size_title_pt">Grando de tiparo (%d p.)</string>
   <string name="prefs_font_text_size_summary">Alĝustigi grandon de tiparo</string>
   <string name="pref_font_family_label_name">Familio de tiparo (%s)</string>
@@ -252,9 +378,12 @@
   <string name="create_bookmark_with_a_note">Krei novan legosignon kun noto</string>
   <!--Colors preferences-->
   <string name="prefs_text_colors_menutitle">Agordoj pri koloroj</string>
-  <string name="window_color_settings_title">Koloro de fenestroj</string>
-  <string name="workspace_color_settings_title">Implicitaj koloroj de laborspaco</string>
+  <string name="global_color_settings_title">Agordoj pri koloroj (Tutmonda)</string>
+  <string name="window_color_settings_title">Agordoj pri koloroj (Fenestro)</string>
+  <string name="workspace_color_settings_title">Agordoj pri koloroj (Laborspaco)</string>
   <string name="color_workspace">Koloro de laborspaco</string>
+  <!--Screen-reader state of the workspace colour swatch when the workspace has no colour of its own and follows the theme-->
+  <string name="color_workspace_default">Implicita</string>
   <string name="color_text">Koloro de teksto</string>
   <string name="color_background">Koloro de fono</string>
   <string name="colors_day_mode_title">Taga reĝimo</string>
@@ -272,6 +401,9 @@
   <string name="copy_settings_to_workspace">laborspaco</string>
   <string name="copy_settings_to_window">Fenestro %1$d (%2$s: %3$s)</string>
   <string name="copy_settings_to_global">Ĝeneralaj implicitoj</string>
+  <string name="copy_settings_to_workspaces">Al aliaj laborspacoj…</string>
+  <string name="copy_settings_to_global_defaults">Al ĝeneralaj apriorajoj…</string>
+  <string name="menu_back">Reen</string>
   <string name="change_to_normal">Ŝanĝi al norma fenestro</string>
   <string name="window_pin_mode">Alpingli</string>
   <!--Notes screen-->
@@ -285,7 +417,6 @@
   <string name="download_source_last_updated">Listo de dokumentoj ĝisdatigita je %s.</string>
   <string name="download_refreshing_book_list">Ĝisdatigado de listo de elŝuteblaj dokumentoj el la serviloj…</string>
   <string name="download_source_message1">Elŝutado de dokumentoj el la jenaj fontoj:</string>
-  <string name="download_document_confirm_prefix">Elŝuti</string>
   <string name="error_downloading">Eraro okazis dum elŝutado. Bonvolu kontroli vian retkonekton.</string>
   <string name="error_downloading_status">La servilo enhavanta la dosieron %1$s liveris eraron: %2$s (%3$d).</string>
   <string name="storage_space_warning">Nesufiĉa spaco en loka konservejo.</string>
@@ -295,15 +426,25 @@
   <string name="chooce_language_hint">Lingvo</string>
   <string name="one_more_back_press">Frapetu denove la REEN-butonon por fermi la aplikaĵon</string>
   <string name="document_filter_results">%d dokumentoj</string>
-  <string name="download_question_title">Ĉu vi vere volas elŝuti dokumentojn?</string>
-  <string name="download_question_message">Se vi loĝas en persekutanta lando, vi estu singarda pri elŝuti kristanajn materialojn per la interreto. Anstataŭ tio, vi povas akiri la zip-modulon en pli sekura maniero kaj sekve instali ĝin uzante “Enlegi dokumentojn el dosieroj”. Ĉu vi certe volas elŝuti dokumentojn? Ĉiuj elŝutoj el deponejoj de moduloj estas ĉifrataj (HTTPS).</string>
-  <string name="do_not_ask_again">Jes, ne demandi denove</string>
+  <string name="document_not_in_any_repository">%1$s ne troviĝas en iu ajn deponejo. Eble necesas instali ĝin permane, aŭ provu Sinkronigon de dokumentoj.</string>
+  <string name="activity_show_all">Montri ĉion (%1$d)</string>
+  <string name="activity_failed_badge">%1$d malsukcesis</string>
+  <string name="activity_attention_badge">%1$d bezonas atenton</string>
+  <string name="activity_combined_badge">%1$d malsukcesis, %2$d bezonas atenton</string>
+  <string name="activity_running_description">Fona laboro funkcias</string>
+  <string name="activity_running">Funkcias</string>
+  <string name="activity_recent">Lastaj</string>
+  <string name="activity_clear_finished">Forigi finitajn</string>
+  <string name="activity_title">Fona agado</string>
+  <string name="activity_empty">Nenio funkcias</string>
+  <string name="activity_failed_toast">%1$s — vidu la menuon</string>
   <string name="recommended_document">Konsilinda!</string>
   <string name="about_version_history">Historio de versio: %s</string>
   <string name="download_errors">Eraroj dum elŝuti</string>
   <string name="failed_repositories_message">Ne povis konekti al la jenaj deponejoj de dokumentoj:\n\n%s\n\n</string>
   <string name="failed_downloads_message">Ne povis elŝuti la jenajn dosierojn:\n\n%s\n\n</string>
   <string name="cant_delete_document">Tiu ĉi dokumento ne povas esti forigita.</string>
+  <string name="bad_document_warning">Ĉi tiu dokumento havas konatajn problemojn.</string>
   <!--Install zip file-->
   <string name="install_zip">Enlegi dokumentojn el dosieroj</string>
   <string name="install_zip_module">Instali modulon de Biblio</string>
@@ -313,10 +454,9 @@
   <string name="checking_zip_file">Kontrolado de dosiero…</string>
   <string name="invalid_module">Dosiero ne enhavas ĝustan SWORD-modulon</string>
   <string name="install_zip_title">Bonvolu atendi. Daŭras enlegado de moduloj el dosiero.</string>
-  <string name="overwrite_files">La jenaj dosieroj jam ekzistas: %s Ĉu anstataŭigi ilin?</string>
   <string name="overwrite_files_title">Ĉu anstataŭigi dosierojn?</string>
   <string name="could_not_overwrite_files">Ne povas superskribi dosierojn: %s. Malgraŭ tio, la instalado sukcesis.</string>
-  <string name="install_do_you_want">Ĉu instali la modulon %s?</string>
+  <string name="module_backup_restore">Ĉi tiu dosiero estas rezerva kopio de dokumentoj de AndBible. Ĉu vi volas restaŭri ĝiajn dokumentojn?</string>
   <!--Daily Reading Plan-->
   <string name="rdg_plan_title">Legplano</string>
   <string name="reading_plans_plural">Legplanoj</string>
@@ -324,12 +464,8 @@
   <string name="rdg_plan_day">%s-a tago</string>
   <string name="rdg_plan_set_start_date">Agordi daton de komenco…</string>
   <string name="set_current_day">Agordi kiel nunan tagon…</string>
-  <string name="msg_set_current_day_reading_plan">Tio ĉi markos la hodiaŭon kiel la nunan tagon en tiu ĉi plano kaj markos ĉiujn antaŭajn tagojn kiel legitajn. Ĉu pluigi?</string>
   <string name="done">Farita</string>
-  <string name="reset_plan_question">Ĉu vi certe volas rekomenci tiun ĉi planon?</string>
   <string name="import_reading_plan">Enportado de legplano…</string>
-  <string name="plan_duplicate_user_plan">
-Estas legplano de uzanto en la dosierujo “jsword/readingplan” kun la samo nomo kiel interna plano. Ĝi ne montriĝas tie ĉi. Alinomu la dosieron kaj lasu ĝian dosiersufikson kiel “.properties”.</string>
   <string name="plan_name_y1ntpspr">NT, Psalmaro kaj Sentencoj jare</string>
   <string name="plan_description_y1ntpspr">
 Danke al la interreta revuo Heartlight,
@@ -364,7 +500,8 @@ laŭ ilia permeso.</string>
   <string name="delete_index">Forigi serĉ-indekson</string>
   <string name="about">Pri</string>
   <string name="delete_doc">Ĉu forigi %s?</string>
-  <string name="delete_search_index_doc">Ĉu forigi indekson de %s?</string>
+  <string name="download_again">Elŝuti denove</string>
+  <string name="delete_docs_confirm">Ĉu forigi ĉi tiujn dokumentojn?</string>
   <!--Verse context menu-->
   <string name="notes">Piednotoj kaj referencoj</string>
   <string name="share_verse">Kunhavigi…</string>
@@ -384,6 +521,7 @@ laŭ ilia permeso.</string>
   <string name="assign_labels">Aldoni etikedojn</string>
   <string name="new_item">Nova</string>
   <string name="label_name_prompt">Nomo</string>
+  <string name="new_label_default_name">Etikedo %d</string>
   <string name="label_unlabelled">Senetikeda</string>
   <string name="add_bookmark1">Legosigni</string>
   <string name="add_bookmark3">L. fragmenton</string>
@@ -397,15 +535,10 @@ laŭ ilia permeso.</string>
   <string name="auto_assign_labels_title">Agordi etikedojn</string>
   <string name="auto_assign_labels">Aŭtomate etikedi</string>
   <string name="auto_assign_labels1">Aŭtomate atribui la etikedon al novaj legosignoj</string>
-  <string name="auto_assign_labels_primary">Atribui kiel ĉefan</string>
+  <string name="auto_assign_labels_primary">Aŭtomate atribui kiel ĉefan etikedon</string>
   <!--can be removed-->
-  <string name="marker_style">Montri nur markilon por legosignoj de speco “fragmento”</string>
-  <string name="marker_style_whole_verse">Montri nur markilon por legosignoj de speco “tutaj versoj”</string>
-  <string name="hide_style">Kaŝi legosignojn de speco “fragmento”</string>
-  <string name="hide_style_whole_verse">Kaŝi legosignojn de speco “tutaj versoj”</string>
   <string name="bookmark_warning">Estas legosignoj aŭ notoj por tiu ĉi dokumento.</string>
   <string name="bookmark_warning2">Se strukturo de dokumento ŝanĝiĝos, ĝisdatigo de la dokumento povos movi legosignojn/notojn ene la dokumento aŭ eĉ tute malaperigi ilin.</string>
-  <string name="bookmark_warning3">Ĉu vi certe volas ĝisdatigi la modulon?</string>
   <string name="bookmark_warning4">Estas konsilinde fari sekurkopion de modulo antaŭ ol ĝisdatigi ĝin.</string>
   <!--Sort orders used for Bookmarks and MyNotes-->
   <string name="sort_by_date">Laŭ tempa ordo</string>
@@ -435,6 +568,8 @@ laŭ ilia permeso.</string>
   <string name="rewind">Malantaŭen</string>
   <string name="forward">Antaŭen</string>
   <string name="tts_lang_not_available">Lingvo ne estas disponebla.</string>
+  <string name="tts_engine_not_available">Teksto-al-parolo ne funkcias en ĉi tiu aparato. Kontrolu, ke parolmotoro estas instalita kaj ŝaltita en la teksto-al-parolaj agordoj de la sistemo.</string>
+  <string name="tts_audio_focus_denied">Parolado ne povis komenciĝi, ĉar alia apo uzas la sonon.</string>
   <!--Speak - Bible-->
   <string name="speak_speed_title">Parol-rapido</string>
   <string name="speak_and_play_earcons_title">Paroli kaj ludi pepajn sonojn je</string>
@@ -444,6 +579,10 @@ laŭ ilia permeso.</string>
   <string name="speak_bookmarks_menu_title">Paroli ekde legosigno</string>
   <string name="speak_advanced_settings">Spertulaj agordoj</string>
   <string name="speak_sleep_timer_title">Dormo</string>
+  <string name="speak_sleep_timer_minutes">%d min</string>
+  <string name="speak_sleep_timer_custom">Propra…</string>
+  <string name="speak_sleep_timer_off">Malŝaltita</string>
+  <string name="speak_other_settings">Aliaj</string>
   <string name="speak_no_books_available">Neniu disponebla libro por paroli</string>
   <string name="speak_general_error">Ne povas ekigi paroladon por tiu ĉi libro</string>
   <string name="repeat_passage">Ripeti fragmenton</string>
@@ -459,19 +598,68 @@ laŭ ilia permeso.</string>
   <string name="conf_change_chapter">novaj ĉapitroj</string>
   <string name="conf_change_title">titoloj</string>
   <string name="conf_speak_footnotes">piednotoj</string>
+  <string name="speak_links">Voĉlegi ligilojn kaj Biblian referencojn</string>
   <string name="conf_speak_sleep_timer">Agordi aŭtomatan fermon</string>
   <string name="sleep_timer_title">Dormi post (en minutoj)</string>
   <string name="sleep_timer_set">Agordis aŭtomatan fermon al %d minutoj</string>
   <string name="sleep_timer_started">Aŭtomata fermo post %d  minutoj</string>
   <string name="sleep_timer_active_at">Aŭtomata fermo: post %s minutoj.</string>
   <string name="speak_next">Sekva</string>
+  <string name="speak_close_bar">Fermi la paroladan breton</string>
   <string name="speak_previous">Antaŭa</string>
+  <string name="widget_play">Ludi</string>
   <string name="widget_toggle_sleep_timer">(Mal)ŝalti aŭtomatan dormon</string>
-  <string name="widget_bookmark_helptext">Butonoj de parolaj legosignoj aperos tie ĉi.</string>
+  <!--Home-screen widgets (#184)-->
+  <string name="widget_speak_name">Voĉlegi</string>
+  <string name="widget_speak_text_name">Voĉlegi kun teksto</string>
+  <string name="widget_listening_list_name">Aŭskultolisto</string>
+  <string name="widget_verse_name">Verso</string>
+  <string name="widget_continue_from">Daŭrigi de %1$s · %2$s</string>
+  <string name="widget_continue_listening">Daŭrigi aŭskultadon</string>
+  <string name="widget_paused">Paŭzigita</string>
+  <string name="widget_percent">%d %%</string>
+  <string name="widget_status_line">%1$s · %2$d %% · %3$s</string>
+  <string name="widget_listening_list_empty_title">Ankoraŭ neniuj voĉlegaj legosignoj</string>
+  <string name="widget_listening_list_empty_text">Legosignoj kun la etikedo Voĉlegi aperas ĉi tie. Ŝaltu aŭtomatajn legosignojn en la voĉlegaj agordoj, aŭ aldonu la etikedon al iu ajn legosigno.</string>
+  <string name="widget_open_app">Malfermi AndBible</string>
+  <string name="widget_open_app_to_load">Malfermu AndBible por ŝargi versojn</string>
+  <string name="widget_verse_unavailable_no_bible">Instalu Biblion por vidi versojn ĉi tie</string>
+  <string name="widget_verse_unavailable_label_missing">La etikedo de ĉi tiu fenestraĵo ne plu ekzistas. Tuŝetu por elekti versojn.</string>
+  <string name="widget_verse_unavailable_label_empty">Ĉi tiu etikedo ankoraŭ ne havas biblian legosignon. Tuŝetu por elekti aliajn versojn.</string>
+  <string name="widget_verse_unavailable_no_reading_plan">Neniu legoplano estas aktiva. Tuŝetu por elekti aliajn versojn.</string>
+  <string name="widget_verse_source_random_whole_bible">Hazarda verso</string>
+  <string name="widget_verse_source_random_new_testament">Hazarda verso · Nova Testamento</string>
+  <string name="widget_verse_source_random_psalms_proverbs">Hazarda verso · Psalmoj &amp; Sentencoj</string>
+  <string name="widget_shuffle">Miksi verson</string>
+  <string name="widget_speak_verse">Voĉlegi verson</string>
+  <string name="widget_verse_config_title">Verso-fenestraĵo</string>
+  <string name="widget_verse_config_source_label">Versoj el</string>
+  <string name="widget_verse_config_source_label_option">Etikedo</string>
+  <string name="widget_verse_config_source_random">Hazarda verso</string>
+  <string name="widget_verse_config_random_whole">Tuta Biblio</string>
+  <string name="widget_verse_config_random_nt">Nova Testamento</string>
+  <string name="widget_verse_config_random_psalms_proverbs">Psalmoj &amp; Sentencoj</string>
+  <string name="widget_verse_config_source_plan">Hodiaŭa legoplano</string>
+  <string name="widget_verse_config_changes">Ŝanĝiĝas</string>
+  <string name="widget_verse_config_daily">Ĉiutage</string>
+  <string name="widget_verse_config_every_few_hours">Ĉiujn kelkajn horojn</string>
+  <string name="widget_verse_config_on_shuffle">Nur kiam mi tuŝetas miksi</string>
+  <string name="widget_verse_config_bible">Biblio</string>
+  <string name="widget_verse_config_bible_default">Implicita (%s)</string>
+  <string name="widget_verse_config_show_buttons">Montri butonojn por miksi kaj voĉlegi</string>
+  <string name="widget_verse_config_show_source">Montri fonton kaj daton</string>
+  <string name="widget_verse_config_add">Aldoni fenestraĵon</string>
+  <string name="widget_verse_config_save">Konservi</string>
+  <string name="widget_verse_source_reading_plan">Hodiaŭa legaĵo</string>
   <string name="speak_status_stopped">haltigita</string>
   <string name="speak_autobookmarking_disabled">Aŭtomata legosignado malaktiva!</string>
   <string name="system_speak_settings">Operaciumaj agordoj pri parolsintezo</string>
   <string name="auto_assing_labels_help1">Tie ĉi vi povas elekti etikedojn, kiuj estos aŭtomate asignitaj al kreataj legosignoj.</string>
+  <!--Round 17b: WORKSPACE-only help intro, replacing the stale values-en/strings.xml copy of
+         auto_assing_labels_help1 that still described the "Selected labels" section this round
+         removed from WORKSPACE. New English string rather than editing the old one, so the ~54
+         existing translations of auto_assing_labels_help1 (still used by ASSIGN) stay intact.-->
+  <string name="auto_assign_labels_help_intro_workspace">Ĉi tie vi povas aldoni, redakti kaj forigi etikedojn, kaj ĝustigi kiuj el ili aŭtomate asignu al legosignoj, kiujn vi kreas.\n\nLastaj etikedoj: lastatempe uzitaj etikedoj.\nAliaj etikedoj: ĉiuj aliaj etikedoj.\n\nUzu la filtrajn opciojn de la serĉostrio por vidi nur aŭtomate asignatajn aŭ ŝatatajn etikedojn.</string>
   <!--parameter is ether setting_scope_window or setting_scope_workspace-->
   <string name="setting_scope">Tiu ĉi agordo aplikiĝas al %s.</string>
   <string name="setting_scope_window">tiu ĉi fenestro</string>
@@ -544,6 +732,7 @@ Reĝimo “ripeti alineon” estas malaktiva, ĉar parolo startis ekster de difi
   <string name="backup_backup_title">Kien sekurkopii?</string>
   <string name="backup_backup_message">Ĉu sekurkopii al konservejo aŭ ĉu per la menuo “kunhavigi” (retpoŝto, Google Drive, ktp.)?</string>
   <string name="backup_phone_storage">Konservejo</string>
+  <string name="backup_save_to_files">Konservi en Files</string>
   <string name="backup_and_restore">Sekurkopio</string>
   <string name="backup_modules2">Sekurkopii dokumentojn al…</string>
   <string name="backup_app2">Sekurkopii aplikaĵon (dosieron .apk) al…</string>
@@ -558,15 +747,16 @@ Reĝimo “ripeti alineon” estas malaktiva, ĉar parolo startis ekster de difi
   <!--Restore = overwrite existing. Import = merge into existing-->
   <string name="backup_restore_from2">Restarigi aŭ enporti el…</string>
   <string name="backup_restore2">Restarigi aŭ enporti</string>
-  <string name="overwrite_something">Ĉu anstataŭigi %s?</string>
   <!--What items (study pads, bookmarks etc) user wants to restore from app db backup file?-->
   <string name="restore_database">Dosiero de datumbazo</string>
-  <string name="restore_confirmation">Ĉu anstataŭigi miajn notojn, legosignojn, notblokojn, legplanojn kaj laborspacojn?</string>
   <string name="restore_success">Sukcese restarigis miajn notojn, legosignojn, notblokojn, legplanojn kaj laborspacojn</string>
   <string name="downloading_backup">Elŝutado de dosiero de sekurkopio…</string>
   <string name="loading_backup">Enlegado de datumbazo el sekurkopio…</string>
   <string name="backup_success2">Sukcese sekurkopiis miajn notojn, legosignojn, notblokojn, legplanojn kaj laborspacojn.</string>
   <string name="backup_modules_success">Sukcese sekurkopiis la elektitajn modulojn.</string>
+  <string name="backup_modules_conflict">La sekurkopio ne estis farita: %1$s kaj %2$s ambaŭ enhavas la dosieron %3$s, kun malsama enhavo. Elektu nur unu el ili kaj reprovu.</string>
+  <!--One of the two books in backup_modules_conflict: book name, its module version, the folder it is installed in.-->
+  <string name="backup_modules_conflict_book">%1$s (versio %2$s, dosierujo %3$s)</string>
   <string name="backup_modules_email_subject_2">%s: sekurkopio de moduloj</string>
   <string name="backup_modules_email_message_2">Sekurkopio de la jenaj moduloj de aplikaĵo %1$s: %2$s troviĝas en la kunsendaĵo. </string>
   <string name="backup_email_subject_2">%s: sekurkopio de datumbazo</string>
@@ -575,11 +765,36 @@ Reĝimo “ripeti alineon” estas malaktiva, ĉar parolo startis ekster de difi
   <string name="exported_studypads_message">Datumbazo de la programo %s enhavanta viajn legosignojn kaj notojn por la elektita notbloko troviĝas en la kunsendaĵo</string>
   <string name="restore_unsuccessfull">Fiaskis restarigi datumbazon. Probable la dosiero estas erara.</string>
   <string name="send_backup_file">Sendi dosieron de sekurkopio</string>
+  <string name="export_destination_title">Elporti al kie?</string>
+  <string name="export_destination_message">Konservu la elporton en ĉi tiu telefono, aŭ sendu ĝin aliloken per Kunhavigi.</string>
+  <string name="send_export_file">Sendi elportan dosieron</string>
   <string name="backup_modules_title">Elekti modulojn por sekurkopii</string>
   <string name="install_zip_canceled">Rezignis instali modulon</string>
-  <string name="ask_restore_or_import">Datumbazo de %s povas esti restarigita (la ekzista datumbazo foriĝos kaj estos anstataŭigita per la elektata datumbazo) aŭ enportita (la elektata datumbazo estos enportita al la ekzista datumbazo). Kion vi volas fari?</string>
   <string name="restore">Restarigi</string>
   <string name="import2">Enporti</string>
+  <!--Name of the user's own copy of an add-on collection label when its name is taken. %1$s: the original name.-->
+  <string name="addon_label_copy_name">%1$s (kopio)</string>
+  <!--Add-on bookmark collections (read-only labels installed as add-on modules)-->
+  <!--Label name followed by the add-on module it comes from, e.g. "Comfort · Memory verses". %1$s: label, %2$s: module name.-->
+  <string name="addon_label_with_module">%1$s · %2$s</string>
+  <!--Info line in the label editor of a read-only add-on label. %1$s: the module name.-->
+  <string name="addon_label_from_module">El aldonaĵo %1$s</string>
+  <string name="addon_label_from_module_hint">Malfermi la aldonaĵon en la dokumentadministrilo</string>
+  <string name="addon_label_read_only_note">Ĉi tiu etikedo, ĝiaj legosignoj kaj ĝia StudyPad apartenas al la aldonaĵo kaj ne povas esti redaktitaj. Vi povas marki ĝin kiel favoraton, elekti kiel ĉi tiu laborspaco montras ĝin, kaj legosigni ĝiajn versojn por vi mem.</string>
+  <string name="addon_copy_to_my_labels">Kopii al miaj etikedoj</string>
+  <!--%1$s: name of the new, editable label.-->
+  <string name="addon_label_copied">Kopiita al via etikedo \"%1$s\"</string>
+  <!--Toast when a change to add-on collection content is refused. %1$s: the module name or initials.-->
+  <string name="addon_read_only">Ĉi tiu enhavo venas de la aldonaĵo %1$s kaj ne povas esti ŝanĝita. Uzu \"Kopii al miaj etikedoj\" por ricevi redakteblan kopion.</string>
+  <!--Same as addon_read_only when the add-on that owns the content is unknown.-->
+  <string name="addon_read_only_unknown">Ĉi tiu enhavo venas de aldonaĵo kaj ne povas esti ŝanĝita. Uzu \"Kopii al miaj etikedoj\" por ricevi redakteblan kopion.</string>
+  <!--Toast when "Copy to my labels" fails.-->
+  <string name="addon_label_copy_failed">Ne eblis kopii la etikedon</string>
+  <!--After a backup restore or StudyPad import. %1$d: the number of skipped items.-->
+    <plurals name="addon_items_skipped">
+        <item quantity="one">%1$d elemento de aldonaĵa kolekto estis preterlasita. Uzu \"Kopii al miaj etikedoj\" ĉe la etikedo por ricevi vian propran kopion.</item>
+        <item quantity="other">%1$d elementoj de aldonaĵa kolekto estis preterlasitaj. Uzu \"Kopii al miaj etikedoj\" ĉe la etikedo por ricevi vian propran kopion.</item>
+    </plurals>
   <!--First argument is the name of first label, second and third are the counts of labels & bookmarks, respectively-->
   <string name="bookmarks_db_stats">“%1$s” kaj %2$s alia(j) etikedo(j) / notbloko(j), kaj %3$s legosignoj</string>
   <!--About-->
@@ -590,6 +805,9 @@ Reĝimo “ripeti alineon” estas malaktiva, ĉar parolo startis ekster de difi
   <string name="module_about_repository">Deponejo: %s</string>
   <string name="module_about_osisId">OSIS-identigilo: %s</string>
   <!--Bug reporting-->
+  <string name="startup_log_folder">Protokola dosierujo</string>
+  <string name="open_log_folder">Malfermi protokolan dosierujon</string>
+  <string name="startup_report_bug">Raporti cimon</string>
   <string name="send_bug_report_title">Raporti eraron / sendi opinion</string>
   <string name="report_bug_email_subject_3">[%1$s] Erar-raporto pri %2$s %3$s</string>
   <string name="report_bug_big_heading">SKRIBU VIAN OPINION AŬ ERAR‑RAPORTON SUPER TIU ĈI LINIO</string>
@@ -611,27 +829,46 @@ Reĝimo “ripeti alineon” estas malaktiva, ĉar parolo startis ekster de difi
   <string name="doc_type_all">Ĉiu speco</string>
   <string name="doc_type_bible">Biblio</string>
   <string name="doc_type_commentary">Komentaro</string>
+  <!--Title of the second reading-toolbar button's quick sheet: commentaries, dictionaries, books and maps-->
+  <string name="documents_sheet_title">Dokumentoj</string>
   <string name="doc_type_dictionary">Vortaro</string>
   <string name="doc_type_book">Libro</string>
   <string name="doc_type_map">Mapo</string>
   <string name="doc_type_addons">Aldonaĵo</string>
+  <!--Round 17e-1: header for a TYPE-grouped list's category that has no dedicated bucket
+         (CrossWire DAILY_DEVOTIONS/GLOSSARY/QUESTIONABLE/ESSAYS/IMAGES etc.), distinct from "All"
+         which means "no specific value / could be any" in a filter context.-->
+  <string name="doc_type_other">Alia</string>
+  <string name="document_type_label">Dokumenta speco</string>
   <!--Languages-->
   <string name="lang_default">Implicita</string>
   <!--General-->
   <string name="okay">Bone</string>
   <string name="cancel">Nuligi</string>
-  <string name="discard_changes_confirmation">Ĉu forĵeti nekonservitajn ŝanĝojn?</string>
+  <!--Settings editor sheets T5 — SettingsEditorSheet header-->
+  <string name="settings_editor_back">Reen</string>
+  <string name="settings_editor_close">Fermi</string>
+  <string name="settings_editor_apply">Apliki</string>
+  <string name="discard">Forĵeti</string>
+  <string name="remove">Forigi</string>
+  <string name="overwrite">Anstataŭigi</string>
+  <string name="set_current_day_action">Agordi tagon</string>
   <string name="yes">Jes</string>
   <string name="no">Ne</string>
   <string name="error">Eraro</string>
   <string name="please_wait">Bonvolu atendi…</string>
   <string name="all">Ĉiuj</string>
   <string name="reset_generic">Reagordi</string>
-  <string name="watch_tutorial_video">Spekti filmetan instruilon (en la angla)</string>
+  <string name="watch_tutorial_video_plain">Spekti lernvideon</string>
   <string name="verse_not_found">Ne trovis verson</string>
   <!--Errors-->
+  <string name="crash_recovery_continue">Daŭrigi</string>
   <string name="report_error">Sendi raporton</string>
   <string name="error_occurred">Eraro okazis</string>
+  <!--#4176: the crash safe mode, shown after the app crashed while starting-->
+  <string name="startup_crash_lead">La apo haltis dum ekfunkciado</string>
+  <string name="startup_crash_detail">Bonvolu sendi al ni erarraporton, por ke ni povu ripari la problemon. Ĝi enhavas la detalojn de la eraro kaj informojn pri via aparato kaj la versio de la apo.</string>
+  <string name="startup_crash_try_again">Provi denove</string>
   <string name="error_occurred_crash_last_time">Lastfoje kiam vi uzis la aplikaĵon, ĝi paneis. Por helpi al ni ripari la eraron, ni petas vin pri sendi erar-raporton.</string>
   <string name="error_occurred_with_link">Eraro okazis. %s</string>
   <string name="error_no_content">Neniu enhavo por elektita verso</string>
@@ -640,8 +877,28 @@ Reĝimo “ripeti alineon” estas malaktiva, ĉar parolo startis ekster de difi
   <string name="error_key_not_in_document2">Ne trovis “%1$s” en %2$s.</string>
   <string name="empty_list">Neniu elemento por montri</string>
   <string name="error_skip">Preterlasi</string>
+  <!--#4112: shown at startup when a database file holding the user's data is damaged. %1$s is a comma-separated list of database file names.-->
+  <string name="corrupt_database_headline">AndBible ne povas malfermi iujn el viaj datumoj</string>
+  <string name="corrupt_database_files_detail">Tiuj ĉi dosieroj ne povis esti malfermitaj: %1$s. Nenio estis ŝanĝita aŭ forigita. Reagordo komencas ilin malplenaj kaj konservas ĉiun difektitan dosieron en ĉi tiu aparato, renomitan per .corrupt- plus la dato kaj horo.</string>
+  <string name="corrupt_database_reset">Reagordi difektitajn datumojn</string>
+  <!--#4112: the reset of damaged data failed. %1$s is the database file name.-->
+  <string name="corrupt_database_reset_failed">La difektitaj datumoj ne povis esti reagorditaj: %1$s ne povis esti flankenmovita. Nenio estis ŝanĝita. Vi povas reprovi, sendi erarraporton aŭ uzi Sekurkopion.</string>
+  <!--#4112: notification and widget text when a widget, the media button or the speak notification could not open the app's data because it is damaged.-->
+  <string name="damaged_data_needs_attention">La datumoj de la apliko bezonas atenton. Tuŝetu por malfermi la aplikon.</string>
+  <string name="debug_test_error">Provo-eraro (sencimiga versio)</string>
+  <string name="bug_report_prepare_failed">Ne eblis prepari aŭ kunhavigi la raporton. Vi povas reprovi, aŭ uzi Sekurkopio kaj restarigo por konservi viajn datumojn.</string>
+  <string name="bug_report_desktop_text">Poste oni demandos vin, kie konservi la dosieron de la cimraporto. Tiam vi ricevos instrukciojn por sendi ĝin al la disvolva teamo.</string>
   <string name="bug_report_email_title">Sendi erar-raporton per retpoŝto</string>
   <string name="bug_report_email_text">Sekve elektu vian preferatan retpoŝtilon (ekzemple Gmail) por sendi raporton al la programistoj.</string>
+  <string name="bug_report_manual_title">Sendi la raporton retpoŝte</string>
+  <string name="bug_report_manual_text_saved">La raporto estis konservita en <b>%1$s</b>.\n\nBonvolu sendi retmesaĝon al <b>%2$s</b> kaj aldoni tiun dosieron; retpoŝta programo ne povas aldoni ĝin por vi. Proponata temo: <b>%3$s</b>. En la mesaĝo, diru al ni, kion vi faris kaj kio okazis.</string>
+  <string name="bug_report_manual_text_unsaved">La raporto estis konservita en la loko, kiun vi elektis.\n\nBonvolu sendi retmesaĝon al <b>%1$s</b> kaj aldoni la konservitan raportdosieron; retpoŝta programo ne povas aldoni ĝin por vi. Proponata temo: <b>%2$s</b>. En la mesaĝo, diru al ni, kion vi faris kaj kio okazis.</string>
+  <string name="bug_report_subject_suggestion">AndBible %1$s cimo: &lt;mallonga priskribo&gt;</string>
+  <string name="bug_report_attach_line">Bonvolu aldoni la dosieron %1$s</string>
+  <string name="bug_report_copy_subject">Kopii temon</string>
+  <string name="bug_report_copy_path">Kopii dosierindikon</string>
+  <string name="bug_report_open_folder">Malfermi dosierujon</string>
+  <string name="bug_report_copy_address">Kopii adreson</string>
   <!--Notifications-->
   <string name="notification_channel_tts_status">Parolsintezilo</string>
   <string name="notification_channel_progress_status">Montri progreson de elŝuti dokumentojn, ktp.</string>
@@ -665,21 +922,43 @@ Reĝimo “ripeti alineon” estas malaktiva, ĉar parolo startis ekster de difi
   <string name="search_settings">Serĉi en agordoj</string>
   <string name="dismiss">Rezigni</string>
   <string name="workspace_listing_with_current">%s (elektita)</string>
+  <string name="workspace_manage_workspaces">Administri laborspacojn…</string>
   <!--Beta notice-->
   <string name="beta_notice_title">Tio ĉi estas beta-versio!</string>
-  <string name="beta_notice_content_1">
-En versio “beta” troviĝas novaj eblaĵoj, kiuj ankoraŭ ne estis sufiĉe kontrolitaj, do dum uzi tiun ĉi version vi povas sperti neatenditan sintenon – eraroj. Estas konsilinde, por ke kutimaj legantoj de Biblio uzu la stabilan version.</string>
-  <string name="beta_notice_content_2">
-Beta-uzantoj bonvolu raporti erarojn per Google Play aŭ (prefere) per %s.</string>
-  <string name="beta_notice_content_3">Se vi estas programisto, bonvolu konsideri mem ripari erarojn per %s. :-)</string>
   <string name="beta_notice_github_issues">erar‑spurilo ĉe GitHub</string>
   <string name="beta_notice_github">GitHub</string>
   <string name="beta_notice_dismiss_until_update">Ignori ĝis la sekva ĝisdatigo</string>
-  <string name="stable_notice_title">Aplikaĵo estis ĝisdatigita!</string>
-  <string name="upgrade_video_message">Bonvolu spekti filmeton prezentantan novajn trajtojn de tiu ĉi versio (%s).</string>
-  <string name="stable_notice_par1">Sukcese instalis la novan version (%1$s) de la aplikaĵo %2$s!</string>
-  <string name="new_sync_targets_notice_title">Novaj agordoj pri samtempigo haveblaj</string>
-  <string name="new_sync_targets_notice_message">Tiu ĉi versio de AndBible aldonas novajn kategoriojn de samtempigo: miajn dokumentojn, agordojn pri AI kaj legan progreson. Se vi volas aktivigi ilin, vi povas fari tion en la agordoj pri samtempigo de via aparato.</string>
+  <!--The developer's special notice above the standard beta notice (BetaNotice, :sharedUi). One whole
+         paragraph, list item or link text per string; %s placeholders take links or menu item names.-->
+  <string name="beta_special_heading">SPECIALA NOTO DE LA DISVOLVISTO POR BETA-TESTANTOJ (novembro 2026)</string>
+  <string name="beta_special_intro_android">Bonvenon al la beta-versio de AndBible 6.0! Ĝi estas la plej granda ŝanĝo en la historio de AndBible. La tuta aplikaĵo estis reverkita per nova ilaro de fasado, kaj la fasado estis redesegnita survoje: ĉiu ekrano estis reviziita, kaj plejparto ricevis signifajn plibonigojn de uzebleco aldone al la renovigita aspekto de Material 3.</string>
+  <string name="beta_special_intro_ios">Bonvenon al la beta-versio de AndBible 6.0! Se vi uzis AndBible por iOS 1.0, tio estas granda ŝanĝo: la versio 6.0 anstataŭas ĝin per la komuna aplikaĵo AndBible, la sama aplikaĵo, kiu funkcias en Android, iPhone, iPad kaj Apple Silicon Mac, Windows kaj Linux. Ĝi baziĝas sur la kodo, kiu servis uzantojn de Android dum pli ol jardeko, reverkita per nova ilaro de fasado, kaj la fasado estis redesegnita survoje: ĉiu ekrano estis reviziita, kaj plejparto ricevis signifajn plibonigojn de uzebleco.</string>
+  <string name="beta_special_intro_desktop">Bonvenon al la beta-versio de AndBible 6.0, kaj al AndBible en Windows kaj Linux! Tio estas la unua labortabla versio de AndBible: la sama aplikaĵo nun funkcias en Android, iPhone, iPad kaj Apple Silicon Mac, Windows kaj Linux. Ĝi baziĝas sur la kodo, kiu servis uzantojn de Android dum pli ol jardeko, reverkita per nova ilaro de fasado, kaj la fasado estis redesegnita survoje: ĉiu ekrano estis reviziita, kaj plejparto ricevis signifajn plibonigojn de uzebleco.</string>
+  <string name="beta_special_redesign">Redesegnita fasado: pli klaraj menuoj, agordoj kaj dialogoj, pli konsekvenca navigado, kaj multaj malgrandaj plibonigoj de laborfluo tra la tuta aplikaĵo.</string>
+  <string name="beta_special_data_kept">Viaj funkcioj, datumoj kaj agordoj ankoraŭ ĉiuj ekzistas.</string>
+  <string name="beta_special_platforms">La sama aplikaĵo nun funkcias en Android, iPhone, iPad kaj Apple Silicon Mac, Windows kaj Linux. La novaj platformoj ankaŭ estas testataj.</string>
+  <string name="beta_special_additions_android">Du pli malgrandaj aldonoj: sinkronigo per WebDAV (via propra servilo, NAS aŭ ajna servo WebDAV, krom Google Drive kaj Nextcloud), kaj nova serĉindekso, kiu estas rekonstruata unufoje, aŭtomate, post la ĝisdatigo.</string>
+  <string name="beta_special_one_app">Unu aplikaĵo en ĉiuj viaj aparatoj: la samaj funkcioj kaj laborfluoj en via telefono, tabulkomputilo kaj komputilo.</string>
+  <string name="beta_special_sync_ios">Sinkronigo inter viaj aparatoj per Nextcloud, WebDAV (via propra servilo, NAS aŭ ajna servo WebDAV) aŭ iCloud Drive.</string>
+  <string name="beta_special_sync_desktop">Sinkronigo inter viaj aparatoj per Nextcloud aŭ WebDAV (via propra servilo, NAS aŭ ajna servo WebDAV).</string>
+  <string name="beta_special_feedback">Se io mankas, funkcias alie ol antaŭe aŭ fariĝis pli malfacile trovebla, bonvolu diri al ni, eĉ se tio eble estas intenca.</string>
+  <string name="beta_special_backup">Estas bona ideo fari sekurkopion antaŭ testado (Ĉefa menuo → %s).</string>
+  <string name="beta_special_beta_warning">Ĉi tio estas beta-versio: ne ĉio estas finita aŭ plene testita, kaj ĝi povas enhavi cimojn. Uzante ĝin vi estas beta-testanto, kaj viaj cimraportoj faras la finan eldonon bona.</string>
+  <string name="beta_special_leave_beta_android">Se vi ne intencis testi, vi povas forlasi la %s kaj reveni al la stabila versio.</string>
+  <string name="beta_special_report">Bonvolu raporti cimojn per %1$s (preferinde) aŭ Ĉefa menuo → %2$s.</string>
+  <string name="beta_special_report_android">Bonvolu raporti cimojn per %1$s (preferinde), Google Play aŭ Ĉefa menuo → %2$s.</string>
+  <string name="beta_special_other_devices_title">AndBible en viaj aliaj aparatoj</string>
+  <string name="beta_special_other_devices_intro">La sama beta-versio disponeblas por ĉiuj viaj aparatoj:</string>
+  <string name="beta_special_other_android">Android: aliĝu al la %1$s, aŭ elŝutu la APK el la plej nova beta-eldono en %2$s.</string>
+  <string name="beta_special_play_beta_link">beta-programo en Google Play</string>
+  <string name="beta_special_other_apple">iPhone, iPad kaj Apple Silicon Mac: instalu la aplikaĵon TestFlight de Apple kaj aliĝu al la %s.</string>
+  <string name="beta_special_testflight_link">publika beta-versio de AndBible</string>
+  <string name="beta_special_other_desktop">Windows (.msi) kaj Linux (.deb aŭ AppImage): elŝutu ilin el la plej nova beta-eldono en %s.</string>
+  <string name="beta_special_installation_guide">Paŝo-post-paŝaj instrukcioj troviĝas en la %s.</string>
+  <string name="beta_special_installation_guide_link">instalgvido</string>
+  <string name="beta_special_regards">Kun salutoj, Tuomas</string>
+  <string name="beta_special_sponsor">P.S. Vi povas subteni la disvolvon de AndBible finance per %s.</string>
+  <string name="beta_special_sponsor_link">sponsorado de disvolvaj horoj</string>
   <string name="open_settings">Malfermi agordojn</string>
   <!--History-->
   <string name="history_for">Historio (%1$s: fenestro %2$d)</string>
@@ -702,25 +981,35 @@ Notblokoj estas destinitaj por fari notojn pri predikoj, prepari predikojn aŭ p
   <string name="help_search_title">Serĉi</string>
   <!--TODO: to be removed-->
   <string name="help_search_text2">La serĉata teksto povas enhavi specialajn operatorojn kiel: *, AND, OR, NOT.</string>
+  <string name="help_search_bible">Elektu kiel la vortoj kongruas: Ĉiuj vortoj trovas versojn enhavantajn ĉiun vorton, Iu vorto trovas versojn enhavantajn almenaŭ unu, kaj Frazo trovas la vortojn unu apud la alia en tiu ordo.\n\nEn serĉo vi ankaŭ povas uzi * kaj ? kiel ĵokerojn (ekzemple bless* kongruas kun blessed kaj blessing), kombini terminojn per AND, OR kaj NOT, kaj serĉi nombrojn de Strong rekte (ekzemple strong:h0430).</string>
+  <string name="help_search_epub">Elektu kiel la vortoj kongruas: Ĉiuj vortoj trovas pasaĵojn enhavantajn ĉiun vorton, Iu vorto trovas pasaĵojn enhavantajn almenaŭ unu, kaj Frazo trovas la vortojn unu apud la alia en tiu ordo.\n\nNuda informpeta sintakso transdonas vian tekston al la serĉilo senŝanĝe, do vi povas skribi vian propran informpeton: grace AND faith, grace OR faith, grace NOT faith, \"hope of glory\" por preciza frazo, bless* por kongrui kun ĉiu vorto komencanta per bless, kaj grace NEAR faith por trovi ilin proksimajn.</string>
   <string name="help_search_details">Legu la %s por pli da detaloj.</string>
-  <string name="help_apache_lucene">serĉan sintakson de Apache Lucene</string>
+  <string name="help_search_syntax">Serĉa sintakso</string>
   <string name="help_fts5">plentekstan serĉan sintakson de FTS5</string>
   <string name="help_workspaces_title">Laborspacoj</string>
   <string name="help_workspaces_text">
 Laborspacoj ebligas havi plurajn sendependajn mediojn por labori. Funkcioj de laborspacoj estas disponeblaj per la menuo de agordoj (ĉe supra dekstra angulo). Fingrumu suben el la ilarstrio por rapide aliri labortablojn. Fingrumu maldekstren/dekstren sur la ilarstrio por baskuligi inter antaŭa/sekva laborspacoj.</string>
+  <string name="help_study_tools_title">Studiloj</string>
+  <string name="help_study_tools_text">Tuŝetu Strong-numeron por serĉi en vortaro la grekan aŭ hebrean vorton malantaŭ verso. Tuŝetu internan referencon por legi ĝin en la fenestro de ligiloj, sen perdi vian lokon en la teksto.</string>
+  <string name="help_look_and_feel_title">Aspekto</string>
+  <string name="help_look_and_feel_text">Nokta reĝimo, grando kaj familio de tiparo, koloroj kaj marĝenoj troviĝas en Tekstaj opcioj en la menuo de opcioj (tri punktoj, supra dekstra angulo). Ili povas esti agordataj por ĉiu laborspaco, por unu laborspaco aŭ por unu fenestro.</string>
   <string name="help_hidden_features_title">Gestoj</string>
   <string name="help_hidden_features_text">
 Fingrumu suben el la ilarstrio por vidigi elekton de laborspacoj.
  Frapetadu la butonon de fenestro por minimumigi la aplikaĵon.
  Frapetadu la butonon de parolo por malfermi agordojn pri parolo.
- Frapetadu la vidigilon de libro kaj verso (ĉe la ilarbreto) por malfermi elekton de dokumento.
- Frapetadu la REEN‑butonon por aliri liston de historio.</string>
+ Frapetadu la vidigilon de libro kaj verso (ĉe la ilarbreto) por malfermi elekton de dokumento.</string>
   <string name="help_window_pinning_title">Alpingli fenestron</string>
   <string name="help_window_pinning_text">
 Vi povas aktivigi alpingladon de fenestro per la menuo de agordoj (⋮tri punktoj ĉe la supra dekstra angulo). Se alpinglado de fenestro estas aktiva, vi povos vidigi plurajn alpinglitajn fenestrojn en la vido de Biblio, sed nur unu nealplinglitan fenestron. Alpinglitaj fenestroj vidiĝos unue kaj sekve nealpinglitaj fenestroj. Vi povos malfermi tekston de Biblio kiel alpinglitan fenestron, kaj komentojn kaj mapojn kiel nealpinglitajn fenestrojn. Tiel vi havos tekston de Biblio ĉiam malfermitan, kaj povas facile transsalti inter komentojn kaj aliajn kromajn materialojn.</string>
   <!--Welcome text-->
-  <string name="redownload_documents">Rapide reelŝuti</string>
-  <string name="welcome_message">Dankon pro elŝuti la aplikaĵon %s. Nuntempe neniu Biblio aŭ dokumento estas instalita. Por pluigi, instalu almenaŭ 1 dokumenton per elŝuti ĝin el la interreto aŭ per ŝargi ĝin el la ZIP‑dosiero.</string>
+  <string name="welcome_intro">Ankoraŭ ne estas dokumentoj en via biblioteko. Aldonu kelkajn por komenci.</string>
+  <string name="welcome_redownload_row_hint">Elekti el antaŭe instalitaj dokumentoj</string>
+  <string name="welcome_download_row_hint">Foliumi la reta katalogo</string>
+  <string name="welcome_restore_row_hint">Datumbaza dosiero kun legosignoj kaj notoj</string>
+  <string name="welcome_link_website">Retejo</string>
+  <string name="welcome_link_github">GitHub</string>
+  <string name="welcome_link_video">Video</string>
   <!--Supported file formats for documents-->
   <!--argument is app_name_andbible (AndBible).-->
   <string name="choose_file">Elektu dosieron por aldoni al %s.</string>
@@ -734,13 +1023,10 @@ Vi povas aktivigi alpingladon de fenestro per la menuo de agordoj (⋮tri punkto
   <string name="format_ttf">tiparoj TTF (*.ttf)</string>
   <string name="format_csv_prompts">aldonaj AI-demandoj (*.csv)</string>
   <string name="format_studypads">notblokoj el AndBible-datumbazoj (*.abdb)</string>
-  <string name="redownload_message">
-Trovis liston de antaŭe instalitaj libroj/dokumentoj. Frapetu suben por reelŝuti ilin.</string>
   <!--Uncategorized-->
   <string name="close">Fermi</string>
+  <string name="reading_toolbar_options">Pliaj opcioj</string>
   <string name="something_with_parenthesis">%1$s (%2$s)</string>
-  <string name="first_time_help_do_not_show_again">Kompreneble</string>
-  <string name="first_time_help_show_next_time">Montri denove poste</string>
   <string name="strongs_mode_title">Reĝimo de Strong-numerado</string>
   <string name="download_dialog_message">Ne povis elŝuti la jenajn librojn:</string>
   <string name="journal_description">Redakteblaj notblokoj kun propra teksto kaj legosignoj</string>
@@ -759,7 +1045,6 @@ Trovis liston de antaŭe instalitaj libroj/dokumentoj. Frapetu suben por reelŝu
   <string name="give_passphrase_for_module">La dokumento %s estas ĉifrita kaj pasvorto estas necesa por malfermi ĝin</string>
   <string name="unlock_module">Agordi pasvorton por modulo</string>
   <string name="unlock_info">Informoj pri malfermi ĉifritan modulon</string>
-  <string name="try_again_passphrase">Erara pasvorto; ĉu reprovi?</string>
   <string name="show_unlock_info">Pri ĉifrita modulo</string>
   <string name="prefs_experimental_features_title">Eksperimentaj ebloj</string>
   <string name="prefs_experimental_features_summary">Elekti eksperimentajn eblojn por aktivigi. Tiuj ĉi ebloj plue estas prilaborataj kaj povas esti ŝanĝitaj aŭ forigitaj.</string>
@@ -792,9 +1077,6 @@ Trovis liston de antaŭe instalitaj libroj/dokumentoj. Frapetu suben por reelŝu
   <string name="active_window_indicator_summary">Emfazi angulojn de la la aktiva fenestro</string>
   <string name="app_licence_title">Permesilo</string>
   <string name="how_to_contribute">Kontribui</string>
-  <string name="confirm_delete_bookmarks">Ĉu vi certe volas forigi %d legosignojn kaj iliajn notojn?</string>
-  <string name="confirm_delete_orphaned_bookmarks">La elektita etikedo estas ligita al %d legosignojn, kiuj ne havas aliajn etikedojn. Ĉu vi volas forigi tiujn ĉi legosignojn kun la etikedo?</string>
-  <string name="delete_label_and_bookmarks">Forigi etikedon kaj legosignojn</string>
   <string name="delete_label_only">Forigi nur etikedon</string>
   <string name="module_size_megabytes">%.1f MB</string>
   <string name="tell_friend_title">Rekomendi al amiko</string>
@@ -825,8 +1107,6 @@ Trovis liston de antaŭe instalitaj libroj/dokumentoj. Frapetu suben por reelŝu
   <string name="old_webview">La pakaĵo Android WebView estas tro malnova (%1$s). Necesas ĝisdatigi la pakaĵon almenaŭ al la versio %2$s por uzi %3$s. Por plejparto da aparatoj tio eblas per la vendejo %4$s.</string>
   <string name="play">Google Play</string>
   <string name="proceed_anyway">Pluigi malgraŭe</string>
-  <string name="proceed">Sekva</string>
-  <string name="rate_title">Taksi kaj recenzi la aplikaĵon</string>
   <string name="rate_message5">
 Detalaj favoraj recenzoj multe helpas al la malfermkoda projekto AndBible. Dankon!</string>
   <string name="rate_message6">
@@ -862,13 +1142,11 @@ raportu ĝin al prizorganto de modulo</string>
   <string name="display_mode_underline">Substreki</string>
   <string name="display_mode_marker">Nur markilo</string>
   <string name="display_mode_hidden">Kaŝita</string>
+  <string name="display_mode_inherit">Sama kiel elekto</string>
   <string name="workspace_override_indicator">Tiu ĉi etikedo havas montran reĝimon specifan por laborspaco</string>
   <string name="primary_label">Ĉefa etikedo</string>
   <string name="favourite_label">Ŝatata etikedo</string>
   <string name="edit_label">Redakti etikedon</string>
-  <string name="delete_label_confirmation">Ĉu vi volas forigi la legosignan etikedon “%s”? Ĉiuj rilataj notblokoj perdiĝos.</string>
-  <string name="bookmark_underline_style_arbitrary">Substreki legosignojn de speco “fragmento”</string>
-  <string name="bookmark_underline_style_whole_verse">Substreki legosignojn de speco “tutaj versoj”</string>
   <string name="active_labels">Elektitaj etikedoj</string>
   <string name="recent_labels">Antaŭaj etikedoj</string>
   <string name="other_labels">Aliaj etikedoj</string>
@@ -877,7 +1155,7 @@ raportu ĝin al prizorganto de modulo</string>
   <string name="book_menu_show_long_book_name">Montri longajn nomojn</string>
   <string name="book_menu_show_progress_bars">Montri progres-striojn</string>
   <string name="reset_workspace_labels">Ĉu vi volas nuligi agordojn pri aŭtomata atribuo kaj ŝatataj etikedoj por tiu ĉi laborspaco?</string>
-  <string name="reset_hide_labels">Ĉu vi volas nuligi agordojn pri kaŝi specifajn etikedojn?</string>
+  <string name="clear_auto_assign_labels">Forigi aŭtomate asignatajn etikedojn</string>
   <string name="reorder">Reordigi</string>
   <string name="system_items">Agoj de operaciumo</string>
   <string name="system_items1">Pli</string>
@@ -887,8 +1165,10 @@ raportu ĝin al prizorganto de modulo</string>
   <string name="prefs_double_tap_to_fullscreen_title">Plenekranigi per duobla frapeto</string>
   <string name="prefs_double_tap_to_fullscreen_summary">Enigi plenekranon per duoble frapeti la fenestron</string>
   <string name="toggle_fullscreen">Plenekrano</string>
+  <string name="desktop_fullscreen_hint">Premu Esc aŭ F11 por eliri el plenekrana reĝimo</string>
+  <string name="ios_fullscreen_hint">Duoble tuŝetu aŭ tuŝu la butonon por eliri el plena ekrano.</string>
+  <string name="desktop_exit_fullscreen">Eliri el plenekrana reĝimo</string>
   <string name="exit_fullscreen">Duoble frapetu por eliri plenekranan reĝimon</string>
-  <string name="reset_app_prefs">Ĉu vi volas reagordi ĉiujn aplikaĵajn agordojn montratajn sur tiu ĉi ekrano al implicitaj valoroj?</string>
   <string name="label_red">Ruĝa</string>
   <string name="label_green">Verda</string>
   <string name="label_blue">Blua</string>
@@ -899,7 +1179,6 @@ raportu ĝin al prizorganto de modulo</string>
   <string name="reset_databases_title">Reagordi datumbazojn</string>
   <string name="reset_databases_description">Reagordi individuajn datumbazojn al sia komenca malplena stato. Tio ĉi ne povas esti malfarita.</string>
   <string name="last_crash_info_title">Informoj pri antaŭa paneo</string>
-  <string name="reset_database_confirm">Tio ĉi neinversigeble forigos ĉiujn datumojn en \"%1$s\" kaj reagordos ilin al la komenca stato. Tio ĉi ne povas esti malfarita.\n\nĈu vi certas?</string>
   <string name="reset_database_success">Datumbazo reagordita sukcese</string>
   <string name="reset_something">Reagordi: %1$s</string>
   <string name="export">Elporti</string>
@@ -948,19 +1227,42 @@ raportu ĝin al prizorganto de modulo</string>
   <string name="instructions_for_translators">instrukcioj por tradukantoj</string>
   <string name="questions_title">Demandoj?</string>
   <string name="bookmark_style">Stilo de legosignoj</string>
+  <string name="bookmark_style_preview_sample">Ĉar Dio tiel amis la mondon</string>
+  <string name="bookmark_style_selection">Legosignoj de teksta elekto</string>
+  <string name="bookmark_style_whole_verse">Legosignoj de tuta verso</string>
+  <!--Switch in the label editor: reveals a separate style picker for whole-verse bookmarks.-->
+  <string name="bookmark_style_whole_verse_custom">Uzi alian stilon por legosignoj de tuta verso</string>
+  <!--Round 15a: the label-list style tags name the AXIS; the decoration itself shows the style.-->
+  <string name="bookmark_style_tag_selection">Elekto</string>
+  <string name="bookmark_style_tag_whole_verse">Tuta verso</string>
+  <string name="bookmark_style_tag_workspace">Laborspaco</string>
+  <string name="show_style_examples">Montri stilekzemplojn</string>
+  <string name="labels_search_section">Serĉi</string>
+  <string name="labels_filter_section">Montri</string>
+  <string name="labels_filter_auto_assign">Nur aŭtomate asignatajn etikedojn</string>
+  <string name="labels_filter_favourite">Nur ŝatatajn etikedojn</string>
+  <!--Round 15a: the labels help legend. No %s placeholders — the icon is its own column.-->
+  <string name="manage_labels_help_checkbox">Marku etikedon por asigni ĝin al ĉi tiu legosigno.</string>
+  <string name="manage_labels_help_primary">La ĉefa etikedo. Ĝia koloro kaj stilo estas tio, kion la legosigno montras.</string>
+  <string name="manage_labels_help_autoassign">Asigni ĉi tiun etikedon aŭtomate al ĉiu nova legosigno. Kava fulmo signifas malŝaltita.</string>
+  <string name="manage_labels_help_favourite">Konservi la etikedon en viaj ŝatataĵoj por rapida aliro.</string>
+  <string name="manage_labels_help_styles">Sub la nomo malgranda ekzemplo montras la aspekton de la etikedo: Elekto por legosigno de teksta elekto, Tuta verso por tiu de tuta verso, kaj Laborspaco-marko por stilo, kiun ĉi tiu laborspaco superregas. Griza ekzemplo sen ornamo signifas, ke la legosignoj de la etikedo ne estas desegnataj. Kaŝu la ekzemplojn per la menuo ⋮.</string>
+  <string name="manage_labels_help_reorder">Reordigu la liston per la menuo ⋮.</string>
+  <string name="manage_labels_help_narrow_toggles">Sur mallarĝa ekrano la listo preterlasas la ĉefan, aŭtomate-asignan kaj ŝatatan piktogramojn por lasi lokon por la nomoj de etikedoj. Tuŝetu etikedon por agordi ilin en ĝia redaktilo.</string>
   <string name="added_to_bookmark">Asignita al tiu ĉi legosigno</string>
   <string name="strongs_links">Ligiloj</string>
   <string name="strongs_text_and_links">Tekstoj kaj ligiloj</string>
   <string name="strongs_hidden_links">Kaŝitaj ligiloj</string>
   <string name="verse_tip">Por elekti parton aŭ plurajn versojn, frapetadu la tekston de Biblio</string>
-  <string name="permission_required">Permeso postulata</string>
   <string name="labels_search_hint">Serĉi</string>
+  <string name="label_assign_edit_labels">Redakti etikedojn</string>
+  <string name="label_assign_filter_favourites">Favoratoj</string>
+  <string name="label_assign_filter_auto_assign">Aŭtomata aldono</string>
   <string name="search_mode_name_start">Nomo (komenciĝas per)</string>
   <string name="search_mode_name_contains">Nomo (enhavas)</string>
   <string name="search_mode_content">Enhavo</string>
   <string name="search_results_matches">%d serĉrezultoj</string>
   <string name="search_results_match">1 serĉrezulto</string>
-  <string name="progress_status_permission">Por montri sciigojn (stato de elŝuto, prilaborado, stato de aŭskultado) la aplikaĵo bezonas vian rajtigon.</string>
   <!--Discrete mode settings-->
   <string name="app_name_calculator">Simpla Kalkulilo</string>
   <string name="prefs_persecution_cat">Agordoj por persekutataj</string>
@@ -992,6 +1294,7 @@ Vi povas elŝuti la plej aktualan diskretan version el %s.</string>
   <string name="sync_group_n">Grupo %d</string>
   <string name="disable_sync">Malaktivigi samtempigon</string>
   <string name="open_in_window">Malfermi rezultojn en fenestro</string>
+  <string name="open_result_in_links_window">Malfermi rezulton en ligila fenestro</string>
   <!--Custom repositories-->
   <!--Custom document repositories that can store any AndBible-compatible documents. User can easily install documents from such repositories by adding repository url here.-->
   <string name="custom_repositories">Propraj deponejoj</string>
@@ -999,10 +1302,8 @@ Vi povas elŝuti la plej aktualan diskretan version el %s.</string>
   <string name="custom_repositories_create_button_label">Aldoni propran deponejon</string>
   <string name="custom_repositories_info_button_label">Informoj</string>
   <string name="repository_specification">Retadreso de deponejo</string>
-  <string name="delete_custom_repository">Ĉu forigi la propran deponejon %s?</string>
   <string name="custom_repositories_help1">Por aldoni novan deponejon, enigu aŭ kopiu-kaj-algluu ligilon de propra deponejo tie ĉi.</string>
   <string name="custom_repositories_help2">Pliaj informoj pri propraj deponejoj troviĝas sur la %s.</string>
-  <string name="wiki_page">viki-paĝo</string>
   <string name="custom_repositories_help0">Vi povas instali dokumentojn el eksteraj deponejoj per instali proprajn deponejojn.</string>
   <string name="duplicate_custom_repository">Deponejo kun la nomo %s jam ekzistas, ne povas aldoni kun la sama.</string>
   <string name="packages_dir">Dosierujo de pakaĵoj (zip-dosieroj)</string>
@@ -1021,9 +1322,7 @@ Dum uzi Google Drive, %s akiros aliron nur al aplikaĵaj datumoj, al neniu priva
   <string name="db_repositories">Deponejoj kaj rilataj agordoj</string>
   <string name="db_bookmarks">Legosignoj, miaj notoj, etikedoj kaj notblokoj</string>
   <string name="synchronizing">Samtempigado…</string>
-  <string name="overrideBackup">
-Ekzistas datumbazo en la nubo, al kiu tiu ĉi aparato ne estas samtempigita.
-En la datumbazo troviĝas %s. Kion vi volas fari?</string>
+  <string name="notification_finished">Finite</string>
   <string name="reading_plans_content">legplanoj kun iliaj progresoj</string>
   <string name="bookmarks_contents">legosignoj, etikedoj, notblokoj</string>
   <string name="workspaces_contents">laborspacoj kaj fenestroj</string>
@@ -1043,22 +1342,47 @@ En la datumbazo troviĝas %s. Kion vi volas fari?</string>
   <string name="reading_progress_calendar">Lega agado</string>
   <string name="reading_progress_cycle">Ciklo %d</string>
   <string name="reading_progress_new_cycle">Nova ciklo</string>
-  <string name="reading_progress_new_cycle_confirm">Ĉu komenci novan ciklon de legado? Tio ĉi ekspuros vian progreson de la komenco, konservante la datumojn de via antaŭa ciklo.</string>
   <string name="reading_progress_previous_cycle">Antaŭa ciklo</string>
   <string name="reading_progress_next_cycle">Sekva ciklo</string>
-  <string name="cloud_fetch_and_restore_initial">Kopii el nubo al tiu ĉi aparato</string>
-  <string name="cloud_create_new">Kopii el tiu ĉi aparato al nubo</string>
-  <string name="cloud_disable_sync">Nuligi kaj malaktivigi samtempigon</string>
   <string name="cloud_sync_title">Samtempigo</string>
   <string name="reset_sync">Elsaluti</string>
   <string name="prefs_reset_sync_summary">Malaktivigi samtempigon kaj nuligi rilatajn agordojn</string>
-  <string name="sync_confirmation">Ĉu vi certe volas elsaluti kaj rezigni samtempigon?</string>
   <string name="cloud_info">Informoj pri nubo</string>
   <string name="cloud_info_summary">Datumoj konservitaj en nubo: %s MB</string>
   <string name="sync_adapter">Servo de samtempigo</string>
   <string name="sync_adapter_summary">Nuna: %s</string>
+  <string name="sync_adapter_unavailable">Sinkronigo estas malŝaltita, ĉar la konservita servilo ne disponeblas en ĉi tiu aparato. Elektu subtenatan servilon por agordi sinkronigon.</string>
   <string name="adapters_google_drive">Google Drive</string>
+  <string name="google_drive_signin_incomplete">Ensaluto ne estis finita. Vi povas fermi ĉi tiun langeton kaj reiri al AndBible.</string>
+  <string name="google_drive_signin_done">Ensalutite. Vi povas fermi ĉi tiun langeton kaj reiri al AndBible.</string>
+  <string name="google_drive_signin_required">Via ensaluto al Google Drive eksvalidiĝis aŭ estis revokita. Ensalutu denove por daŭrigi la sinkronigon.</string>
+  <string name="google_drive_no_account">La Google-konto ne povis esti uzata por sinkronigo kun Google Drive. Certigu, ke Google-konto estas aldonita al ĉi tiu aparato (en la aparataj agordoj), poste denove ensalutu en la sinkronigaj agordoj kaj elektu tiun konton.</string>
+  <string name="google_drive_signin_interrupted">Ensaluto al Google estis interrompita. Provu denove.</string>
   <string name="adapters_next_cloud">Nextcloud</string>
+  <string name="adapters_webdav">WebDAV</string>
+  <string name="sync_server_url_hint">Adreso de via servilo, ekz. https://cloud.example.com (https:// estas aldonita, se vi ne skribas ĝin)</string>
+  <string name="webdav_server_url_hint">Adreso de la WebDAV-dosierujo, ekz. https://nas.local/dav/ aŭ https://cloud.example.com/remote.php/dav/files/USERNAME/</string>
+  <string name="sync_server_url_missing">La adreso de la servilo mankas. Enmetu la adreson de via sinkroniga servilo.</string>
+  <string name="webdav_https_required">Sinkronigo postulas sekuran https:// adreson.</string>
+  <string name="sync_waiting_for_pass">Atendas, ke la nuna sinkronigo finiĝu…</string>
+  <string name="sync_pending_on">Estos ŝaltita</string>
+  <string name="sync_pending_off">Estos malŝaltita</string>
+    <plurals name="sync_pending_changes">
+        <item quantity="one">%1$d ŝanĝo</item>
+        <item quantity="other">%1$d ŝanĝoj</item>
+    </plurals>
+  <string name="sync_pending_leave_title">Ĉu apliki viajn sinkronigajn ŝanĝojn?</string>
+  <string name="sync_checking_cloud_title">Kontrolas la nubon…</string>
+  <string name="sync_checking_cloud_text">Serĉas datumojn, kiujn aliaj aparatoj jam sinkronigis.</string>
+  <string name="webdav_certificate_title">Servila atestilo</string>
+  <string name="adapters_icloud_drive">iCloud Drive</string>
+  <string name="webdav_untrusted_certificate_title">Nefidata servila atestilo</string>
+  <string name="webdav_untrusted_certificate_message">La atestilo de %1$s ne estas fidata de Android. Fidu ĝin nur se vi rekonas ĝin, ekzemple ĉar vi mem starigis ĉi tiun servilon.\n\nSubjekto: %2$s\nEldonanto: %3$s\nValida: %4$s – %5$s\nSHA-256: %6$s</string>
+  <string name="webdav_trust_certificate">Fidi ĉi tiun atestilon</string>
+  <string name="webdav_wrong_credentials">Malĝusta uzantnomo aŭ pasvorto.</string>
+  <string name="webdav_not_a_folder">La adreso ne estas WebDAV-dosierujo.</string>
+  <string name="webdav_certificate_changed">La servila atestilo ŝanĝiĝis. Sinkronigo estas paŭzigita ĝis vi konfirmos la novan atestilon, pri kio AndBible demandas la venontan fojon, kiam ĝi malfermiĝas aŭ sinkroniĝas en la malfono.</string>
+  <string name="webdav_storage_full">La servila stokado estas plena.</string>
   <string name="auth_server_uri">Retadreso de servilo</string>
   <string name="auth_username">Uzantnomo</string>
   <string name="auth_password">Pasvorto</string>
@@ -1067,13 +1391,6 @@ En la datumbazo troviĝas %s. Kion vi volas fari?</string>
   <string name="synchronization_categories">Kategorioj de samtempigo</string>
   <string name="sync_general_settings">Informoj kaj agordoj</string>
   <string name="sync_introduction">Enkonduko</string>
-  <string name="are_you_sure">Ĉu vi certas?</string>
-  <string name="are_you_sure_reset_local">Tio ĉi anstataŭigos vian lokan datumbazon de %s per enhavo, kiu nune troviĝas en la nuba servo.</string>
-  <string name="are_you_sure_reset_cloud">Tio ĉi anstataŭigos vian nuban datumbazon de %s per enhavo, kiu nune troviĝas en tiu ĉi aparato.</string>
-  <string name="sync_cant_fetch">La versio de datumbazo aŭ dosiero konservita en la nubo estas pli alta ol versio subtenata per tiu ĉi aplikaĵo.</string>
-  <string name="sync_disabling">Malaktivigos samtempigon de %s provizore.</string>
-  <string name="sync_update_app">Ĝisdatigu la aplikaĵon por pluigi samtempigon.</string>
-  <string name="sign_in_failed">Ensaluto al samtempiga servo malsukcesis.</string>
   <!--... after restoring from backup file-->
   <string name="disabling_sync">Malaktivigas nuban samtempigon. Vi devas permane reaktivigi ĝin post restarigo.</string>
   <string name="report">Raporti</string>
@@ -1083,19 +1400,19 @@ En la datumbazo troviĝas %s. Kion vi volas fari?</string>
   <!--MyBible/MySword module support-->
   <string name="sqlite_cant_read">Ne povas enlegi la dosieron</string>
   <string name="sqlite_invalid_file">Malĝusta dosiero de modulo aŭ dosiernomo: %s</string>
+  <string name="module_open_failed">Ne eblas malfermi modulon: %s</string>
   <string name="sqlite_cant_write">Ne povas (super)skribi la dosieron</string>
   <string name="install_failed_reason">Instalado de modulo malsukcesis pro la jena kialo: %s.</string>
   <string name="no_file_manager">Neniu aplikaĵo troviĝis por elekti dosieron. Instalu dosieradministrilon kaj reprovu.</string>
   <!--Other / uncategorized-->
-  <string name="app_opened_elsewhere">Aplikaĵo malfermita ie alie</string>
-  <string name="open_here">Malfermi tie ĉi</string>
-  <string name="external_link">Ekstera ligilo</string>
-  <string name="external_link_question">Tio ĉi malfermos la eksteran ligilon %s per aplikaĵo de retfoliumilo, ĉu pluigi?</string>
+  <string name="external_link_dont_ask_again">Ne demandu denove por %s</string>
   <string name="nameless">Neniu titolo</string>
   <string name="prefs_in_window_bible_bookmark_modal_buttons_title">Agoj je unufoja frapeto (Biblioj)</string>
   <string name="prefs_in_window_gen_bookmark_modal_buttons_title">Agoj je unufoja frapeto (aliaj)</string>
   <string name="prefs_in_window_bookmark_modal_buttons_description">Kiam vi tuŝetas la tekston, la fenestro kun kelkaj agoj montriĝas. Butonoj de kiuj agoj estu montrataj?</string>
   <string name="processing_epub">Prilaborado de EPUB: %s</string>
+  <string name="epub_no_readable_chapters">Neniu legebla ĉapitro troviĝis en “%s”</string>
+  <string name="epub_no_readable_chapters_help">Provu importi alian kopion de ĉi tiu EPUB, aŭ kontrolu ĉu ĝi enhavas legeblajn ĉapitrojn.</string>
   <string name="buy_development">Subteni programiston</string>
   <string name="buy_development2">Financi projekton</string>
   <string name="dont_show">
@@ -1103,6 +1420,7 @@ Ne montri tion ĉi denove</string>
   <string name="pref_font_size_multiplier_title">Pligrandigi tiparon</string>
   <string name="pref_font_size_multiplier_summary_1">Obligi grandon de tiparo je tiu ĉi nombro.</string>
   <string name="pref_font_size_multiplier_summary_2">Uzebla kiam vi havas samtempigitan aparaton kun pli granda tiparo.</string>
+  <string name="pref_font_size_multiplier_percent_format">%d %%</string>
   <string name="current_value">Nuna valoro: %s</string>
   <string name="prefs_bible_view_swipe_mode_title">Ago por fingrumi (mal)dekstren</string>
   <string name="prefs_bible_view_swipe_mode_summary">Elekti kion fari responde al la gestoj fingrumi (mal)dekstren: ĉu ŝanĝi paĝon aŭ ĉapitron.</string>
@@ -1138,8 +1456,6 @@ Ne montri tion ĉi denove</string>
   <string name="memorize_include_reference_summary">Aldoni la biblian referencon (ekz. Johano 3:16) kiel la lastan elementon por parkerigi</string>
   <string name="reading_progress_settings">Progreso kaj parkerigo</string>
   <string name="reading_progress_settings_summary">Agordoj pri aŭtomata spurado, parkerigo kaj tajpaj ekzercoj</string>
-  <string name="memorize_confirm_unmark">Ĉu forigi staton de parkerigo por %s?</string>
-  <string name="memorize_confirm_remove_target">Ĉu forigi parkerigan celon por %s?</string>
   <string name="memorize_tab_reading">Legado</string>
   <string name="memorize_tab_memorization">Parkerigo</string>
   <string name="memorize_verses_memorized">parkerigataj</string>
@@ -1165,7 +1481,6 @@ Ne montri tion ĉi denove</string>
   <string name="llm_reset_usage_title">Forviŝi datumojn pri uzado</string>
   <string name="llm_reset_usage_summary">Forviŝi historiojn de uzitaj ĵetonoj kaj kostoj</string>
   <string name="llm_reset_usage_confirm_title">Ĉu forviŝi datumojn pri uzado?</string>
-  <string name="llm_reset_usage_confirm_message">Tio ĉi forviŝos ĉiujn kolektitajn datumojn pri uzado.</string>
   <string name="llm_custom_input_price_title">Eniga prezo ($/megaĵetono)</string>
   <string name="llm_custom_output_price_title">Eliga prezo ($/megaĵetono)</string>
   <string name="llm_cost_total">Sumo: %1$s</string>
@@ -1179,10 +1494,9 @@ Ne montri tion ĉi denove</string>
   <string name="llm_parse_error_no_choices">Neniu elekto en respondo de OpenAI</string>
   <string name="llm_parse_error_openai">Malsukcesis pritrakti respondon de OpenAI: %1$s</string>
   <string name="llm_parse_error_anthropic">Malsukcesis pritrakti respondon de Anthropic: %1$s</string>
+  <string name="llm_error_empty_response">La modelo liveris malplenan respondon.</string>
   <string name="llm_error_unknown">Nekonata eraro</string>
   <string name="llm_error_max_iterations">Maksimuma ripetkvanto (%1$d) atingita sen kompletigo</string>
-  <string name="llm_continue_iterations_title">Ĉu pluigi?</string>
-  <string name="llm_continue_iterations_message">La AI-agento atingis sian limon de %1$d ripetoj sen kompletigo. Ĉu provi plenumi %2$d pliajn ripetojn?</string>
   <string name="agent_max_iterations_title">Maksimuma ripetkvanto</string>
   <string name="agent_max_iterations_summary">Maksimuma nombro da ripetoj (iteracioj) antaŭ ol montri demandon ĉu pluigi (0 = senlima)</string>
   <string name="ask_model_before_run_title">Demandi pri modelo antaŭ ol plenumi</string>
@@ -1223,13 +1537,14 @@ Ne montri tion ĉi denove</string>
   <string name="prompt_max_iterations_unlimited">senlima</string>
   <string name="prompt_max_iterations_global_default">ĝenerala implicito (%d)</string>
   <string name="prompt_max_iterations_summary_with_value">Transpasi la ĝeneralan maksimuman ripetkvanton por tiu ĉi demando. 0 = senlima.\nNuna: %s.</string>
+  <string name="prompt_max_iterations_use_global">Uzi la ĝeneralan agordon (%s)</string>
   <!--Prompt Manager-->
   <string name="manage_prompts">Administri AI-demandojn</string>
   <string name="manage_prompts_summary">Krei kaj redakti demandojn por artefarita intelekto</string>
   <string name="ai_settings">Agordoj pri AI</string>
   <string name="ai_connection_settings">Konektaj agordoj</string>
   <string name="ai_setup_title">Agordi AI</string>
-  <string name="ai_setup_description">AndBible povas uzi artefaritan intelekton por traduki bibliajn tekstojn, klarigi versojn, krei sumigojn, kaj pli. Por komenci, agordu konekton al OpenAI-akorda API-liveranto.</string>
+  <string name="ai_setup_description">AndBible povas uzi artefaritan intelekton por traduki bibliotekston, klarigi versojn, krei resumojn kaj pli. Por komenci, agordu konekton al AI-liveranto, ekzemple OpenAI, Anthropic aŭ Google Gemini.</string>
   <string name="ai_configure_button">Agordi konekton</string>
   <string name="ai_settings_shortcut_summary">Agordoj pri artefarita intelekto: konektoj, demandoj</string>
   <string name="ai_provider_tier_recommended">Konsilindaj</string>
@@ -1241,7 +1556,6 @@ Ne montri tion ĉi denove</string>
   <string name="ai_models_summary_none">Neniu modelo agordita</string>
   <string name="ai_add_provider">Aldoni liveranton</string>
   <string name="ai_provider_edit">Redakti</string>
-  <string name="ai_provider_delete_confirm">Ĉu forigi la liveranton “%1$s”? Demandoj, kiuj uzas tiun ĉi liveranton revenos al implicita stato.</string>
   <string name="ai_provider_api_key_not_set">API-ŝlosilo ne agordita</string>
   <string name="ai_provider_select_type">Elekti specon de liveranto</string>
   <string name="ai_provider_name">Nomo de liveranto</string>
@@ -1261,7 +1575,6 @@ Ne montri tion ĉi denove</string>
   <string name="edit_model_title">Redakti modelon</string>
   <string name="model_saved">Konservis modelon</string>
   <string name="model_deleted">Forigis modelon</string>
-  <string name="model_delete_confirm">Ĉu forigi la modelon “%1$s”?</string>
   <string name="model_set_default">Agordi kiel implicitan modelon</string>
   <string name="model_select_provider">Liveranto</string>
   <string name="model_supported_badge">✓ Subtenata</string>
@@ -1301,7 +1614,6 @@ Ne montri tion ĉi denove</string>
   <string name="ai_disclaimer_point8">Viaj datumoj estos senditaj al la serviloj de via elektita liveranto de artefarita intelekto. Uzante API-ŝlosilon, vi akceptas la kondiĉojn kaj privatecan politikon de tiu liveranto. Memgastigitaj modeloj estas eblaj sed postulas pli da teĥnika scio, kaj probable ne eligas same bonajn rezultojn kiel komercaj modeloj.</string>
   <string name="ai_disclaimer_point9">Liverantoj de artefarita intelekto enkasigas monon por uzo de API. Kostoj montrataj en AndBible estas proksimumaj – ĉiam kontrolu la fakturon de via liveranto por realaj ŝarĝoj.</string>
   <string name="ai_disclaimer_accept_title">Akcepti malgarantion</string>
-  <string name="ai_disclaimer_accept_button">Mi akceptas kaj plene respondumas</string>
   <string name="prompt_permission_mode">Reĝimo de permesoj</string>
   <string name="prompt_permission_mode_description">Agordi kiam uzant-konfirmo estas postulata antaŭ ol AI plenumas skriboperaciojn. La agordoj por ĉiu ilo sube povas anstataŭi tion ĉi por individuaj iloj.</string>
   <string name="agent_permission_mode_summary">Agordi kiam uzant-konfirmo estas postulata antaŭ AI-skriboperacioj</string>
@@ -1356,6 +1668,7 @@ Ne montri tion ĉi denove</string>
   <string name="built_in_prompt_notice">Tio ĉi estas enkonstruita demando kaj ne povas esti redaktita. Uzu “Kopii por alĝustigi” por krei redakteblan kopion.</string>
   <string name="copy_to_customize">Kopii por alĝustigi</string>
   <string name="prompt_copied">Kopiis demandon</string>
+  <string name="prompt_copy_failed">Ne eblis kopii la demandon. Ĝi eble estis forigita.</string>
   <string name="delete_prompt_confirmation">Ĉu forigi la demandon “%s”?</string>
   <string name="prompt_name_required">Nomo de demando estas postulata</string>
   <string name="prompt_template_required">Ŝablono de demando estas postulata</string>
@@ -1416,7 +1729,6 @@ Ne montri tion ĉi denove</string>
   <string name="default_prompt_custom_desc">Plenumi propran taskon sur la elektita fragmento</string>
   <string name="default_prompt_custom_template">Sekvu la specifan taskon de la uzanto por la elektita fragmento de Biblio.</string>
   <string name="copy">Kopii</string>
-  <string name="delete_prompt_confirm_message">Ĉu vi certe volas forigi tiun ĉi demandon?</string>
   <string name="ai_hide_prompt">Kaŝi</string>
   <string name="ai_restore_hidden_prompts">Restarigi kaŝitajn demandojn</string>
   <string name="ai_prompt_hidden">Kaŝita demando</string>
@@ -1501,8 +1813,6 @@ Ne montri tion ĉi denove</string>
   <string name="permission_allow_all_session">Permesi ĉiujn ilojn en tiu ĉi salutaĵo</string>
   <string name="permission_allow_always">Ĉiam permesi “%1$s”</string>
   <string name="permission_deny">Malpermesi</string>
-  <string name="permission_always_allow_confirm_title">Ĉu ĉiam permesi?</string>
-  <string name="permission_always_allow_confirm">Ĉu vi certe volas porĉiame permesi “%1$s”?</string>
   <string name="permission_always_allow_confirm_reset_hint">Vi povas reagordi tion ĉi per la menuo “Agordoj pri AI”.</string>
   <!--Agent Tool Permission Settings-->
   <string name="manage_tool_permissions_title">Permesoj de iloj</string>
@@ -1563,6 +1873,8 @@ Ne montri tion ĉi denove</string>
   <string name="tool_option_default_disabled">Implicite (malpermesi)</string>
   <string name="tool_option_default_allowed">Implicite (permesi)</string>
   <string name="tool_option_default_denied">Implicite (malpermesi)</string>
+  <string name="tool_description_info">Montri priskribon de la ilo</string>
+  <string name="tool_permission_mixed">Miksita</string>
   <!--Per-Prompt Model Override-->
   <string name="prompt_model_override">Modelo</string>
   <string name="prompt_model_default">Implicita</string>
@@ -1582,6 +1894,12 @@ Ne montri tion ĉi denove</string>
   <string name="agent_log_response_received">Respondo ricevita</string>
   <string name="agent_log_saved">Konservita: %s</string>
   <string name="agent_log_done">Farita: %s</string>
+  <string name="agent_activity_title">AI-agento</string>
+  <string name="agent_activity_title_in">AI-agento: %s</string>
+  <string name="agent_activity_waiting">Atendas vian permeson</string>
+  <string name="agent_activity_waiting_for">Atendas vian permeson: %s</string>
+  <string name="agent_activity_failed">AI-agento malsukcesis</string>
+  <string name="agent_activity_attention_needed">AI-agento bezonas vian atenton</string>
   <string name="agent_log_cancelled">Nuligita</string>
   <string name="agent_already_running">AI-agento jam funkcias. Atendu aŭ haltigu ĝin unue.</string>
   <!--AI Agent Notifications-->
@@ -1599,18 +1917,23 @@ Ne montri tion ĉi denove</string>
   <string name="my_document_new_name">Dokumento %d</string>
   <string name="my_document_create_title">Krei novan dokumenton</string>
   <string name="my_document_rename_title">Renomi dokumenton</string>
-  <string name="my_document_delete_confirmation">Ĉu forigi la dokumenton “%s”?</string>
-  <string name="my_document_cannot_delete_ai_documents">Ne eblas forigi AI-dokumentojn, kiuj enhavas paĝojn.. Unue forigu la paĝojn.</string>
+  <string name="show_secret">Montri</string>
+  <string name="hide_secret">Kaŝi</string>
+  <string name="ai_documents_name">AI-dokumentoj</string>
+  <string name="ai_documents_description">Aŭtomate generitaj dokumentoj de AI</string>
   <string name="my_document_save_changes">Ĉu konservi ŝanĝojn?</string>
   <string name="my_document_no_description">Neniu priskribo</string>
   <string name="my_document_edit_description">Redakti priskribon</string>
   <string name="my_document_pages_title">%s - paĝoj</string>
-  <string name="my_document_pages_empty">Neniu paĝo en tiu ĉi dokumento.</string>
   <string name="my_document_page_rename_title">Renomi paĝon</string>
-  <string name="my_document_page_delete_confirmation">Ĉu forigi la paĝon “%s”?</string>
+  <string name="my_document_pages_delete_confirmation">Ĉu forigi ĉi tiujn paĝojn?</string>
+  <string name="my_documents_switch_document">Ŝanĝi dokumenton</string>
   <string name="my_document_new_page_name">Paĝo %1$d</string>
   <string name="my_document_create_page_title">Nova paĝo</string>
   <string name="my_document_content_type_label">Enhavtipo</string>
+  <string name="my_document_content_type_markdown">Markdown</string>
+  <string name="my_document_content_type_html">HTML</string>
+  <string name="my_document_pages_empty">Neniu paĝo en tiu ĉi dokumento.</string>
   <string name="my_document_import_page">Enporti Markdown/HTML</string>
   <string name="my_document_export_page">Elporti paĝon</string>
   <string name="my_document_imported_page_name">Enportita</string>
@@ -1670,7 +1993,6 @@ Ne montri tion ĉi denove</string>
   <string name="cloud_doc_show_removed">Montri forigitajn dokumentojn</string>
   <string name="cloud_doc_status_removed">Forigita el la nubo</string>
   <string name="cloud_doc_status_still_installed">ankoraŭ instalita tie ĉi</string>
-  <string name="cloud_doc_purge_confirm">Ĉu porĉiame forigi “%1$s” el la nuba historio? Se ĝi ankoraŭ estas instalita sur alia aparato, tiu aparato povos realŝuti ĝin al la nubo dum sia sekva samtempigo.</string>
   <string name="cloud_doc_action_download">Elŝuti</string>
   <string name="cloud_doc_action_push">Alŝuti al la nubo</string>
   <string name="cloud_doc_action_remove_cloud">Forigi el la nubo</string>
@@ -1681,8 +2003,6 @@ Ne montri tion ĉi denove</string>
   <string name="cloud_doc_action_dont_sync">Ne samtempigi al la nubo</string>
   <string name="cloud_doc_action_allow_sync">Samtempigi al la nubo</string>
   <string name="cloud_doc_action_purge">Forigi el la nuba historio</string>
-  <string name="cloud_doc_remove_all_confirm">Ĉu forigi “%1$s” el la nubo kaj el ĉiuj viaj aparatoj, ankoraŭ el tiu ĉi aparato?</string>
-  <string name="cloud_doc_remove_cloud_confirm">Ĉu forigi “%1$s” el la nubo? La kopio sur tiu ĉi aparato konserviĝos; sed aparatoj kun ŝaltita dokumenta samtempigo ankaŭ forigos ĝin.</string>
   <string name="cloud_doc_sync_now">Samtempigi nun</string>
   <string name="cloud_doc_rescan">Reskani el la nubo</string>
   <string name="cloud_doc_sync_now_download">Elŝuti novajn kaj ĝisdatigitajn dokumentojn</string>
@@ -1694,29 +2014,17 @@ Ne montri tion ĉi denove</string>
   <string name="cloud_doc_summary_download">Elŝuti %1$d</string>
   <string name="cloud_doc_summary_download_size">Elŝuti %1$d (%2$s)</string>
   <string name="cloud_doc_wifi_waiting">Aŭtomataj elŝutoj komenciĝos per vifio.</string>
-  <plurals name="cloud_doc_sync_now_count">
-    <item quantity="one">%1$d dokumento</item>
-    <item quantity="other">%1$d dokumentoj</item>
-  </plurals>
-  <plurals name="cloud_doc_sync_now_count_size">
-    <item quantity="one">%1$d dokumento (%2$s)</item>
-    <item quantity="other">%1$d dokumentoj (%2$s)</item>
-  </plurals>
+    <plurals name="cloud_doc_sync_now_count">
+        <item quantity="one">%1$d dokumento</item>
+        <item quantity="other">%1$d dokumentoj</item>
+    </plurals>
+    <plurals name="cloud_doc_sync_now_count_size">
+        <item quantity="one">%1$d dokumento (%2$s)</item>
+        <item quantity="other">%1$d dokumentoj (%2$s)</item>
+    </plurals>
   <string name="cloud_doc_sync_now_count_none">Nenio por transigi</string>
   <string name="cloud_doc_selected_count">%1$d elektita(j)</string>
   <string name="cloud_doc_bulk_skipped">Preterlasita(j) %1$d ne-aplikebla(j)</string>
-  <plurals name="cloud_doc_bulk_remove_all_confirm">
-    <item quantity="one">Ĉu forigi %1$d dokumenton el la nubo kaj el ĉiuj viaj aparatoj, ankoraŭ el tiu ĉi aparato?</item>
-    <item quantity="other">Ĉu forigi %1$d dokumentojn el la nubo kaj el ĉiuj viaj aparatoj, ankoraŭ el tiu ĉi aparato?</item>
-  </plurals>
-  <plurals name="cloud_doc_bulk_remove_cloud_confirm">
-    <item quantity="one">Ĉu forigi %1$d dokumenton el la nubo? Kopio en tiu ĉi aparato estos konservita.</item>
-    <item quantity="other">Ĉu forigi %1$d dokumentojn el la nubo? Kopioj en tiu ĉi aparato estos konservitaj.</item>
-  </plurals>
-  <plurals name="cloud_doc_bulk_purge_confirm">
-    <item quantity="one">Ĉu porĉiame forigi %1$d dokumenton el la nuba historio?</item>
-    <item quantity="other">Ĉu porĉiame forigi %1$d dokumentojn el la nuba historio?</item>
-  </plurals>
   <string name="document_sync_notification_title">Samtempigado de dokumentoj</string>
   <string name="document_sync_downloading">Elŝutado de %1$s (%2$d/%3$d)</string>
   <string name="document_sync_uploading">Alŝutado de %1$s (%2$d/%3$d)</string>
@@ -1724,4 +2032,418 @@ Ne montri tion ĉi denove</string>
   <string name="document_sync_started">Komencis samtempigi dokumentojn.</string>
   <string name="document_sync_enable_dialog_title">Ĉu komenci samtempigi dokumentojn?</string>
   <string name="document_sync_enable_dialog_nothing">Ankoraŭ neniu dokumentoj por transigi. Nove instalitaj dokumentoj samtempiĝos aŭtomate.</string>
+  <string name="help_document_sync_text">Dokumenta sinkronigo kopias viajn instalitajn Biblojn, komentarojn kaj aliajn dokumentojn al la nubo kaj tenas ilin sinkronaj tra viaj aparatoj. Uzu ĉi tiun vidon por vidi kio estas stokita en la nubo, elŝuti aŭ alŝuti apartajn dokumentojn, forigi dokumentojn, kaj regi kio sinkroniĝas al ĉi tiu aparato.</string>
+  <string name="background_image_title">Fona bildo</string>
+  <string name="background_image_none">Neniu fono</string>
+  <string name="background_image_import">Enporti el galerio…</string>
+  <string name="background_image_empty">Ankoraŭ neniuj enportitaj bildoj. Tuŝu \"Enporti el galerio…\" por aldoni unu.</string>
+  <string name="background_image_importing">Enportado…</string>
+  <string name="background_image_day">Fona bildo (tago)</string>
+  <string name="background_image_night">Fona bildo (nokto)</string>
+  <string name="background_image_opacity_day">Maldiafaneco de fona bildo (tago)</string>
+  <string name="background_image_opacity_night">Maldiafaneco de fona bildo (nokto)</string>
+  <string name="background_image_change">Ŝanĝi</string>
+  <string name="color_picker_title">Elektu koloron</string>
+  <string name="color_picker_presets">Antaŭagordoj</string>
+  <string name="color_picker_custom">Propra</string>
+  <string name="bookmark_expand_row">Montri plenan tekston</string>
+  <string name="bookmark_collapse_row">Montri malpli</string>
+  <string name="bookmark_label_filter">Filtri laŭ etikedo</string>
+  <string name="document_quick_all_documents">Ĉiuj dokumentoj…</string>
+  <string name="document_quick_tab_recent">Lastaj</string>
+  <string name="document_quick_tab_for_verse">Ĉi tiu verso</string>
+  <string name="document_quick_tab_last_filter">Lasta filtrilo</string>
+  <string name="document_quick_tab_all">Ĉiuj</string>
+  <!--Round 17e: document list filter/sort/group sheet-->
+  <string name="doc_arrange_title">Filtri kaj ordigi</string>
+  <string name="doc_arrange_repository">Deponejo</string>
+  <string name="doc_arrange_all_repositories">Ĉiuj deponejoj</string>
+  <string name="doc_arrange_sort">Ordo</string>
+  <string name="doc_arrange_group_by">Grupigi laŭ</string>
+  <string name="doc_arrange_remember">Memori ĉi tiujn agordojn</string>
+  <string name="doc_arrange_reset">Reagordi al apriorajoj</string>
+  <string name="doc_arrange_more_filters">Pliaj filtriloj</string>
+  <string name="doc_arrange_reorder">Reordigi</string>
+  <string name="doc_sort_ascending">Kreskanta</string>
+  <string name="doc_sort_descending">Malkreskanta</string>
+  <string name="doc_sort_status">Stato</string>
+  <string name="doc_sort_recommended">Rekomendataj unue</string>
+  <string name="doc_sort_name">Nomo</string>
+  <string name="doc_sort_size">Grando</string>
+  <string name="doc_group_none">Sen grupigo</string>
+  <!--Round 17e-1: per-value labels for a STATUS-grouped list's headers (documentGroupHeaderLabel
+         in DocumentSelectionScreen.kt), one per DocRow.sortStatusRank value. Distinct from the
+         "doc_sort_status" dimension name ("Status") used in the sort-order sheet.-->
+  <string name="doc_group_status_downloading">Elŝutataj</string>
+  <string name="doc_group_status_update_available">Ĝisdatigo disponeblas</string>
+  <string name="doc_group_status_installed">Instalitaj</string>
+  <string name="doc_group_status_not_installed">Ne instalitaj</string>
+  <string name="prompt_filter_title">Filtri demandojn</string>
+  <string name="prompt_filter_type">Speco</string>
+  <string name="prompt_type_addon">Kromaĵo</string>
+  <string name="prompt_type_user">Propra</string>
+  <string name="prompt_filter_clear">Forigi filtrilojn</string>
+  <string name="prompt_favorite_add">Aldoni al ŝatataĵoj</string>
+  <string name="prompt_favorite_remove">Forigi el ŝatataĵoj</string>
+  <string name="window_unmaximise">Restarigi ĉiujn fenestrojn</string>
+  <string name="window_menu_button">Fenestra menuo</string>
+  <string name="paste_from_clipboard">Alglui</string>
+  <!--R3 (accessibility audit)-->
+  <string name="sheet_drag_handle">Tiriga tenilo</string>
+  <!--I3b legacy migration-->
+  <string name="legacy_migration_progress">Ĝisdatigado de viaj datumoj…</string>
+  <string name="legacy_migration_progress_neutral">Ĝisdatigado…</string>
+  <string name="legacy_migration_failed_title">Viaj datumoj ne povis esti ĝisdatigitaj</string>
+  <string name="legacy_migration_failed_message">Viaj datumoj de la antaŭa versio de la apo estas sekuraj kaj senŝanĝaj en ĉi tiu aparato. Elektu kion fari poste.</string>
+  <string name="legacy_migration_failed_keychain">Konservitaj pasvortoj de la antaŭa versio ne povis esti legitaj. Malŝlosu vian aparaton, poste fermu kaj remalfermu la apon.</string>
+  <string name="legacy_migration_rollback_pending">La ĝisdatigo estis interrompita kaj ankoraŭ ne estas plene malfarita. Fermu kaj remalfermu la apon por fini malfari ĝin.</string>
+  <string name="legacy_migration_save_old_data">Konservi malnovajn datumojn</string>
+  <string name="legacy_migration_send_report">Sendi erarraporton</string>
+  <string name="legacy_migration_try_again">Reprovi</string>
+  <string name="legacy_migration_try_again_hint">Fermu la apon kaj malfermu ĝin denove por reprovi.</string>
+  <string name="legacy_migration_restore_backup">Restarigi sekurkopion</string>
+  <string name="legacy_migration_start_fresh">Komenci sen malnovaj datumoj</string>
+  <string name="legacy_migration_start_fresh_confirm">Viaj malnovaj datumoj restas en ĉi tiu aparato. Vi povas enporti ilin poste en la Agordoj.</string>
+  <string name="legacy_import_title">Enporti datumojn de la antaŭa apa versio</string>
+  <string name="legacy_import_summary">Anstataŭigi la nunajn datumojn per la datumoj de la antaŭa apa versio</string>
+  <string name="legacy_import_confirm">Ĉi tio anstataŭigas viajn nunajn laborspacojn, legosignojn kaj aliajn datumojn per la datumoj de la antaŭa apa versio. Kopio de viaj nunaj datumoj estas konservita en ĉi tiu aparato.</string>
+  <string name="legacy_import_reopen">Fermu la apon kaj malfermu ĝin denove por enporti viajn datumojn.</string>
+  <string name="legacy_notice_icloud">Sinkronigo nun uzas iCloud Drive. Ŝaltu ĝin denove en Agordoj → Sinkronigo. Ĉi tiu aparato konservas tion, kion ĝi havis; ŝanĝoj de viaj aliaj aparatoj alvenos kiam sinkronigo estos denove agordita. Por liberigi la malnovajn iCloud-datumojn: Agordoj → via nomo → iCloud → Administri stokadon → AndBible.</string>
+  <string name="legacy_notice_nextcloud">Via Nextcloud-konekto estis transportita, sed sinkronigo estas malŝaltita. Ŝaltu ĝin en Agordoj → Sinkronigo kaj elektu ĉu preni el la nubo aŭ krei novan.</string>
+  <string name="legacy_notice_nextcloud_unsent">Kelkaj ŝanĝoj en ĉi tiu aparato ankoraŭ ne estis senditaj al Nextcloud. Ili ne estis senditaj kaj restas nur en ĉi tiu aparato.</string>
+    <plurals name="legacy_notice_bookmarks_skipped">
+        <item quantity="one">%1$d legosigno ne povis esti metita fidinde kaj ne estis enportita. Ĝi restas kun viaj malnovaj datumoj en ĉi tiu aparato.</item>
+        <item quantity="other">%1$d legosignoj ne povis esti metitaj fidinde kaj ne estis enportitaj. Ili restas kun viaj malnovaj datumoj en ĉi tiu aparato.</item>
+    </plurals>
+  <!--H2: platform-neutral iOS recommendation.-->
+  <string name="tell_friend_message2_device">Ĝi estas potenca, tamen facile uzebla, senreta Biblia studa aplikaĵo.</string>
+  <string name="webdav_untrusted_certificate_message_device">La atestilo de %1$s ne estas fidata de ĉi tiu aparato. Fidu ĝin nur se vi rekonas ĝin, ekzemple ĉar vi mem starigis ĉi tiun servilon.\n\nSubjekto: %2$s\nEldonanto: %3$s\nValida: %4$s – %5$s\nSHA-256: %6$s</string>
+  <!--I2c-B-->
+  <string name="custom_repository_https_required">Propraj deponejoj devas uzi sekuran https:// adreson.</string>
+  <string name="custom_repository_https_required_refresh">%1$s uzas http:// adreson. Nur https:// deponejoj povas esti uzataj.</string>
+  <string name="document_sync_activity_title">Sinkronigo de dokumentoj</string>
+  <string name="document_sync_enabled">Sinkronigo de dokumentoj ŝaltita</string>
+  <string name="document_sync_disabled">Sinkronigo de dokumentoj malŝaltita</string>
+  <string name="document_sync_no_transfer">neniu dokumenta transigo funkcias</string>
+  <string name="document_sync_settings_summary">%1$s; %2$s</string>
+  <string name="document_sync_transfer_running">Dokumenta transigo funkcias</string>
+  <string name="document_sync_counts">%1$d / %2$d operacioj</string>
+  <string name="document_sync_idle">Sinkronigo de dokumentoj senokupa: %1$s</string>
+  <string name="document_sync_running">Sinkronigo de dokumentoj funkcias: %1$s</string>
+  <string name="document_sync_finished">Atendovico de dokumenta sinkronigo finiĝis: %1$s</string>
+  <string name="document_sync_failed">Atendovico de dokumenta sinkronigo malsukcesis: %1$s</string>
+  <string name="document_sync_incomplete">Sinkronigo de dokumentoj nekompleta: %1$s. Malfermu AndBible kaj rulu sinkronigon denove.</string>
+  <string name="document_sync_cancelled">Sinkronigo de dokumentoj nuligita: %1$s</string>
+  <string name="document_sync_interrupted">Sinkronigo de dokumentoj interrompita: %1$s. Malfermu AndBible kaj rulu sinkronigon denove.</string>
+  <string name="document_sync_operation_push">Alŝutado</string>
+  <string name="document_sync_operation_download">Elŝutado</string>
+  <string name="document_sync_operation_remove">Forigado</string>
+  <string name="document_sync_operation_purge">Purigado</string>
+  <string name="document_sync_operation_uninstall">Malinstalado</string>
+  <string name="document_sync_operation_label">%1$s %2$s</string>
+  <string name="document_sync_running_detail">%1$s — %2$s</string>
+  <string name="document_sync_running_bytes">%1$s — %2$s: %3$d bajtoj ricevitaj</string>
+  <string name="document_sync_running_bytes_total">%1$s — %2$s: %3$d / %4$d bajtoj ricevitaj</string>
+  <string name="document_sync_finishing">%1$s — %2$s: finiĝas operacio</string>
+  <string name="release_notice_kicker">AndBible %s</string>
+  <string name="release_notice_headline_start">Via Biblio,</string>
+  <string name="release_notice_headline_accent">nun en ĉiu aparato</string>
+  <string name="release_notice_platform_iphone_ipad">iPhone &amp; iPad</string>
+  <string name="release_notice_video_title">Vidu kio novas en %s</string>
+  <string name="release_notice_video_subtitle">Video-turneo en YouTube</string>
+  <string name="release_notice_computer_title">Elŝutu AndBible por via komputilo</string>
+  <string name="release_notice_computer_subtitle">Windows, Mac kaj Linux</string>
+  <string name="release_notice_share_title">Kunhavigu AndBible kun amiko</string>
+  <string name="release_notice_share_subtitle">Ligilo aŭ QR-kodo · ankaŭ en la menuo</string>
+  <string name="release_notice_sponsor">Subtenu la disvolvadon</string>
+  <string name="release_notice_website">Vizitu andbible.org</string>
+  <string name="release_notice_free_no_ads">AndBible estas senpaga kaj sen reklamoj</string>
+  <string name="release_notice_dont_show_again">Ne montru denove</string>
+  <string name="release_notice_platform_install">Malfermi instalajn instrukciojn</string>
+  <string name="recommend_intro">Mi ŝatus rekomendi AndBible al vi.</string>
+  <string name="recommend_body">Ĝi estas senpaga, senreklama aplikaĵo pri Biblia studado por telefonoj, tabulkomputiloj kaj komputiloj.</string>
+  <string name="recommend_get_it">Elŝutu ĝin ĉi tie: %s</string>
+  <string name="recommend_share_link">Kunhavigi ligilon</string>
+  <string name="recommend_qr_caption">Skanu por elŝuti AndBible por via telefono, tabulkomputilo aŭ komputilo.</string>
+  <string name="desktop_activation_failed">AndBible jam funkcias, sed ĝia fenestro ne respondis. Ŝanĝu al la funkcianta kopio kaj reprovu. Envenintaj dosieroj ne estis konfirmitaj kiel liveritaj.</string>
+  <!--dialog copy: B3a-->
+  <string name="ai_cannot_be_undone_detail">Tio ne povas esti malfarita.</string>
+  <string name="ai_raw_log_delete_lead">Ĉu forigi ĉi tiun protokolon?</string>
+  <string name="ai_provider_delete_lead">Ĉu forigi la liveranton “%1$s”?</string>
+  <string name="ai_provider_delete_detail">Demandoj, kiuj uzas ĝin, revenas al la implicita liveranto.</string>
+  <string name="ai_model_delete_lead">Ĉu forigi la modelon “%1$s”?</string>
+  <string name="ai_prompt_delete_named_lead">Ĉu forigi la demandon “%1$s”?</string>
+  <string name="ai_prompt_delete_lead">Ĉu forigi ĉi tiun demandon?</string>
+  <string name="ai_reset_usage_detail">Sumoj de ĵetonoj kaj kostoj revenas al nulo. Tio ne povas esti malfarita.</string>
+  <string name="ai_reset_usage_button">Reagordi</string>
+  <string name="ai_disclaimer_accept">Mi akceptas</string>
+  <string name="llm_continue_iterations_lead">Ĉu daŭrigi por pliaj %1$d iteracioj?</string>
+  <string name="llm_continue_iterations_detail">La AI-agento atingis sian limon de %1$d iteracioj sen finiĝi.</string>
+  <string name="llm_continue_button">Daŭrigi</string>
+  <string name="permission_always_allow_lead">Ĉu ĉiam permesi “%1$s”?</string>
+  <string name="permission_always_allow_button">Ĉiam permesi</string>
+  <string name="ai_bug_report_send_lead">Ĉu sendi AI-raporton pri eraro?</string>
+  <string name="ai_bug_report_send_button">Sendi</string>
+  <!--end dialog copy: B3a-->
+  <!--BEGIN generated by sitegen.app_toc, do not edit-->
+  <string name="user_guide_section_getting_started">Unuaj paŝoj</string>
+  <string name="user_guide_section_reading_workspace">Legado kaj laborspaco</string>
+  <string name="user_guide_section_bookmarks_notes">Legosignoj kaj notoj</string>
+  <string name="user_guide_section_study_tools">Studiloj</string>
+  <string name="user_guide_section_bible_documents">Bibliaj dokumentoj</string>
+  <string name="user_guide_section_sharing_backup_sync">Kunhavigo, sekurkopio kaj sinkronigo</string>
+  <string name="user_guide_section_desktop_platforms">Labortablo kaj platformoj</string>
+  <string name="user_guide_section_customisation_advanced">Tajlorado kaj altnivelaj opcioj</string>
+  <string name="user_guide_section_help_reference">Helpo kaj referenco</string>
+  <string name="user_guide_page_getting_started">Instalado kaj unua starto</string>
+  <string name="user_guide_page_navigation">Trovi vian vojon</string>
+  <string name="user_guide_page_verse_action_dialog">La versa menuo</string>
+  <string name="user_guide_page_windows">Fenestroj</string>
+  <string name="user_guide_page_workspaces">Laborspacoj</string>
+  <string name="user_guide_page_look_and_feel">Aspekto kaj agordoj</string>
+  <string name="user_guide_page_speak">Paroli: aŭskulti la Biblion</string>
+  <string name="user_guide_page_bookmarks">Legosignoj</string>
+  <string name="user_guide_page_labels">Etikedoj kaj substrekoj</string>
+  <string name="user_guide_page_notes">Notoj</string>
+  <string name="user_guide_page_study_pads">Notblokoj</string>
+  <string name="user_guide_page_search">Serĉi</string>
+  <string name="user_guide_page_reading_plans">Legplanoj</string>
+  <string name="user_guide_page_reading_progress">Legprogreso</string>
+  <string name="user_guide_page_memorize">Parkerigi</string>
+  <string name="user_guide_page_ai">AI-asistanto por Biblia studado</string>
+  <string name="user_guide_page_usage">Studaj laborfluoj</string>
+  <string name="user_guide_page_documents">La dokumentbiblioteko</string>
+  <string name="user_guide_page_my_documents">Miaj dokumentoj kaj EPUB-libroj</string>
+  <string name="user_guide_page_custom_repositories">Propraj deponejoj</string>
+  <string name="user_guide_page_share">Kunhavigado</string>
+  <string name="user_guide_page_bible_links">Bibliaj ligiloj</string>
+  <string name="user_guide_page_backup_restore">Sekurkopio kaj restarigo</string>
+  <string name="user_guide_page_cloud_sync">Nuba sinkronigo</string>
+  <string name="user_guide_page_document_sync">Dokumenta sinkronigo</string>
+  <string name="user_guide_page_desktop">AndBible en Windows kaj Linux</string>
+  <string name="user_guide_page_platform_differences">Platformaj diferencoj</string>
+  <string name="user_guide_page_discrete_build">Diskreta versio</string>
+  <string name="user_guide_page_customisation">Tajlorado</string>
+  <string name="user_guide_page_customisation_custom_css">Propra CSS</string>
+  <string name="user_guide_page_customisation_module_creation">Kreado de moduloj</string>
+  <string name="user_guide_page_faq">Oftaj demandoj</string>
+  <string name="user_guide_page_support">Subteno</string>
+  <string name="user_guide_page_contribute">Kontribui</string>
+  <string name="tutorial_title_whats_new_6_0">Novaĵoj en AndBible 6.0</string>
+  <string name="tutorial_title_01_getting_started">Unuaj paŝoj: instalado kaj viaj unuaj Biblioj</string>
+  <string name="tutorial_title_02_finding_your_way">Kiel trovi la vojon</string>
+  <string name="tutorial_title_03_verse_menu">La versa menuo</string>
+  <string name="tutorial_title_04_strongs_dictionaries_crossrefs">Numeroj de Strong, vortaroj kaj internaj referencoj</string>
+  <string name="tutorial_title_05_windows_1_open_and_arrange">Fenestroj, parto 1: malfermi kaj aranĝi</string>
+  <string name="tutorial_title_06_windows_2_pin_sync_links">Fenestroj, parto 2: fiksi, sinkronigi kaj ligiloj</string>
+  <string name="tutorial_title_07_workspaces">Laborspacoj</string>
+  <string name="tutorial_title_08_bookmarks">Legosignoj</string>
+  <string name="tutorial_title_09_labels_and_highlights">Etikedoj kaj elstarigoj</string>
+  <string name="tutorial_title_10_notes">Notoj</string>
+  <string name="tutorial_title_11_study_pads">Notblokoj</string>
+  <string name="tutorial_title_12_search_1_basics">Serĉado, parto 1: la bazoj</string>
+  <string name="tutorial_title_13_search_2_advanced">Serĉado, parto 2: frazoj, ĵokeroj kaj AND/OR</string>
+  <string name="tutorial_title_14_speak">Laŭtlegado: aŭskulti la Biblion</string>
+  <string name="tutorial_title_15_reading_plans_and_progress">Legplanoj kaj legprogreso</string>
+  <string name="tutorial_title_16_backup_and_restore">Sekurkopio kaj restarigo</string>
+  <string name="tutorial_title_17_sync_1_google_drive">Sinkronigo, parto 1: Google Drive</string>
+  <string name="tutorial_title_18_sync_2_more_backends_and_documents">Sinkronigo, parto 2: Nextcloud, WebDAV kaj dokumentoj</string>
+  <string name="tutorial_title_19_appearance_1_night_mode_fonts_colours">Aspekto, parto 1: nokta reĝimo, tiparoj kaj koloroj</string>
+  <string name="tutorial_title_20_appearance_2_global_workspace_window">Aspekto, parto 2: ĉieaj, laborspacaj kaj fenestraj agordoj</string>
+  <string name="tutorial_title_21_document_library">La dokumentbiblioteko</string>
+  <string name="tutorial_title_22_load_files_and_custom_repositories">Dosieroj kaj propraj deponejoj</string>
+  <string name="tutorial_title_23_my_documents_and_epub">Miaj dokumentoj kaj EPUB-libroj</string>
+  <string name="tutorial_title_24_sharing_and_bible_links">Kunhavigi versojn, notblokojn kaj Bibliajn ligilojn</string>
+  <string name="tutorial_title_25_memorize">Parkerigi: lerni versojn parkere</string>
+  <string name="tutorial_title_26_desktop">AndBible en la komputilo</string>
+  <string name="tutorial_title_27_study_workflows_1_topical_and_sermon">Studmetodoj, parto 1: tema studado kaj predikaj notoj</string>
+  <string name="tutorial_title_28_study_workflows_2_word_study_and_devotions">Studmetodoj, parto 2: vortstudado kaj meditadoj</string>
+  <string name="tutorial_title_29_ai_1_getting_started">AI-asistanto, parto 1: unuaj paŝoj</string>
+  <string name="tutorial_title_30_ai_2_prompts">AI-asistanto, parto 2: fari demandojn</string>
+  <string name="tutorial_title_31_ai_3_tools_data_permissions">AI-asistanto, parto 3: iloj, viaj datumoj kaj permesoj</string>
+  <string name="tutorial_title_32_ai_4_custom_prompts_costs_sync">AI-asistanto, parto 4: propraj demandoj, kostoj kaj sinkronigo</string>
+  <!--END generated by sitegen.app_toc, do not edit-->
+  <!--dialog copy: B2a-->
+  <string name="dialog_discard_changes_lead">Ĉu forĵeti ŝanĝojn?</string>
+  <string name="dialog_keep_editing">Daŭrigi redaktadon</string>
+  <string name="dialog_label_delete_lead">Ĉu forigi la etikedon “%1$s”?</string>
+  <string name="dialog_label_delete_detail">Ĝiaj notoj de notblokoj ankaŭ estas forigitaj. Tio ne povas esti malfarita.</string>
+    <plurals name="dialog_label_delete_orphans_detail">
+        <item quantity="one">%1$d legosigno ne havas alian etikedon.</item>
+        <item quantity="other">%1$d legosignoj ne havas alian etikedon.</item>
+    </plurals>
+    <plurals name="dialog_label_delete_both">
+        <item quantity="one">Forigi etikedon kaj %1$d legosignon</item>
+        <item quantity="other">Forigi etikedon kaj %1$d legosignojn</item>
+    </plurals>
+  <string name="dialog_label_delete_both_consequence">La legosignoj kaj iliaj notoj estas forigitaj.</string>
+  <string name="dialog_label_delete_only_consequence">La legosignoj restas, sen etikedo.</string>
+    <plurals name="dialog_bookmarks_remove_lead">
+        <item quantity="one">Ĉu forigi ĉi tiun legosignon?</item>
+        <item quantity="other">Ĉu forigi %1$d legosignojn?</item>
+    </plurals>
+    <plurals name="dialog_bookmarks_remove_detail">
+        <item quantity="one">Ĝia noto ankaŭ estas forigita.</item>
+        <item quantity="other">Iliaj notoj ankaŭ estas forigitaj.</item>
+    </plurals>
+  <string name="dialog_labels_reset_workspace_lead">Ĉu forigi ĉiujn aŭtomate-asignajn etikedojn de ĉi tiu laborspaco?</string>
+  <string name="dialog_labels_reset_hidden_lead">Ĉu montri denove ĉiujn kaŝitajn etikedojn?</string>
+  <string name="dialog_labels_reset_shown_detail">Etikedoj, kiujn vi kaŝis el la listo, estas montrataj denove.</string>
+  <!--end dialog copy: B2a-->
+  <!--dialog copy: B3c-->
+  <string name="install_document_question">Ĉu instali “%s”?</string>
+  <string name="install_action">Instali</string>
+  <string name="install_from_file_question">Ĉu instali dokumentojn el dosiero?</string>
+  <string name="overwrite_files_detail">Tiuj ĉi dosieroj jam ekzistas:%s</string>
+  <string name="import_studypads_question">Ĉu enporti ĉi tiujn notblokojn?</string>
+  <string name="import_action">Enporti</string>
+  <string name="restore_backup_question">Ĉu restarigi la dokumentojn en ĉi tiu savkopio?</string>
+  <string name="restore_backup_detail">Ĉi tiu dosiero estas savkopio de dokumentoj de AndBible.</string>
+  <string name="update_document_question">Ĉu ĝisdatigi ĉi tiun dokumenton?</string>
+  <string name="update_action">Ĝisdatigi</string>
+  <string name="download_documents_question">Ĉu elŝuti dokumentojn?</string>
+  <string name="download_persecution_warning">Se vi vivas en persekutata lando, vi eble devas esti singarda pri elŝuto de kristana materialo per la Interreto. Anstataŭe vi eble volas akiri zip-dosierojn de dokumentoj pli sekure kaj instali ilin per “%1$s”. Ĉiuj elŝutoj de dokumentaj serviloj estas ĉifritaj (HTTPS).</string>
+  <string name="download_action">Elŝuti</string>
+  <string name="download_dont_ask_again">Elŝuti, ne demandi denove</string>
+  <string name="download_dont_ask_again_consequence">Elŝutoj komenciĝos estonte sen ĉi tiu demando.</string>
+  <string name="passphrase_did_not_work">La pasfrazo ne funkciis.</string>
+  <string name="try_again">Reprovi</string>
+  <string name="interrupted_downloads_lead">Ĉu elŝuti ĉi tiujn dokumentojn denove?</string>
+  <string name="interrupted_downloads_detail">Ilia elŝuto estis interrompita, do ili ne estis instalitaj.</string>
+  <string name="external_link_open_question">Ĉu malfermi ĉi tiun ligilon en via retumilo?</string>
+  <string name="open_action">Malfermi</string>
+  <string name="notification_permission_question">Ĉu permesi sciigojn?</string>
+  <string name="notification_permission_detail">Sciigoj montras staton de elŝutoj, pretigon kaj staton de parolado.</string>
+  <string name="allow_action">Permesi</string>
+  <string name="rate_question">Ĉu taksi kaj recenzi la aplikaĵon?</string>
+  <string name="bug_report_email_question">Ĉu sendi la raporton pri eraro per retpoŝto?</string>
+  <string name="continue_action">Daŭrigi</string>
+  <string name="delete_search_index_question">Ĉu forigi la serĉindekson de “%s”?</string>
+  <string name="remove_custom_repository_question">Ĉu forigi la propran deponejon “%s”?</string>
+  <string name="download_document_question">Ĉu elŝuti “%s”?</string>
+  <string name="choose_file_action">Elekti dosieron</string>
+  <string name="old_webview_question">Ĉu uzi la aplikaĵon kun malnova WebView?</string>
+  <string name="incomplete_translation_question">Ĉu daŭrigi per nekompleta traduko?</string>
+  <string name="rate_action">Taksi</string>
+  <!--end dialog copy: B3c-->
+  <!--dialog copy: B2b-->
+  <string name="my_document_delete_lead">Ĉu forigi la dokumenton “%s”?</string>
+  <string name="my_document_page_delete_lead">Ĉu forigi la paĝon “%s”?</string>
+  <string name="my_document_cannot_delete_ai_lead">AI-dokumentoj ne povas esti forigitaj dum ili enhavas paĝojn.</string>
+  <string name="my_document_cannot_delete_ai_detail">Forigu unue la paĝojn.</string>
+  <string name="reading_progress_new_cycle_lead">Ĉu komenci novan legociklon?</string>
+  <string name="reading_progress_new_cycle_detail">Via progreso estas sekvata de nulo. La datumoj de via antaŭa ciklo restas konservitaj.</string>
+  <string name="reading_progress_new_cycle_start">Komenci</string>
+  <string name="reset_plan_lead">Ĉu reagordi ĉi tiun planon?</string>
+  <string name="reset_plan_detail">Via komenca dato kaj progreso en ĉi tiu plano estas viŝitaj.</string>
+  <string name="set_current_day_lead">Ĉu agordi %1$s kiel la nunan tagon?</string>
+  <string name="set_current_day_detail">Ĉiuj antaŭaj tagoj estas markitaj kiel legitaj.</string>
+  <string name="plan_duplicate_user_plan_lead">Dosiero de legplano havas la saman nomon kiel enkonstruita plano.</string>
+  <string name="plan_duplicate_user_plan_detail">La plana dosiero ne povas esti listigita. Renomu la dosieron en la dosierujo jsword/readingplan, konservante ĝian finaĵon .properties.</string>
+  <string name="background_image_delete_lead">Ĉu forigi ĉi tiun fonbildon?</string>
+  <string name="background_image_delete_detail">Laborspacoj, kiuj ankoraŭ uzas ĝin, revenos al neniu bildo.</string>
+  <string name="reset_values_lead">Ĉu reagordi ĉiujn el ĉi tiuj valoroj?</string>
+  <string name="revert_setting_lead">Ĉu restarigi ĉi tiun agordon al la heredita valoro?</string>
+  <string name="revert_setting_confirm">Restarigi</string>
+  <string name="reset_settings_screen_lead">Ĉu reagordi la agordojn sur ĉi tiu ekrano?</string>
+  <string name="reset_settings_screen_detail">Ili revenas al siaj implicitaj valoroj.</string>
+  <string name="memorize_unmark_lead">Ĉu forigi la parkerigitan staton de “%s”?</string>
+  <string name="memorize_remove_target_lead">Ĉu forigi la parkerigan celon “%s”?</string>
+  <string name="dialog_apply">Apliki</string>
+  <string name="dialog_dont_apply">Ne apliki</string>
+  <!--/dialog copy: B2b-->
+  <!--dialog copy: B3b-->
+  <string name="cloud_replace_confirm">Anstataŭigi</string>
+  <string name="cloud_join_plan_title">La nubo jam havas datumojn</string>
+  <string name="cloud_join_plan_lead">Elektu, kion fari por ĉiu kategorio.</string>
+  <string name="cloud_join_merge">Kunfandi</string>
+  <string name="cloud_join_merge_detail">Kombini ĉi tiun aparaton kaj la nubon</string>
+  <string name="cloud_join_fetch">Kopii el la nubo</string>
+  <string name="cloud_join_fetch_detail">Anstataŭigi la datumojn de ĉi tiu aparato</string>
+  <string name="cloud_join_create">Kopii al la nubo</string>
+  <string name="cloud_join_create_detail">Anstataŭigi la datumojn de la nubo</string>
+  <string name="cloud_join_disable">Ne sinkronigi</string>
+  <string name="cloud_join_disable_detail">Lasi ĉi tiun kategorion malŝaltita</string>
+  <string name="cloud_join_upload_note">%s: ankoraŭ neniuj datumoj en la nubo, ili estos alŝutitaj de ĉi tiu aparato.</string>
+  <string name="cloud_join_confirm_title">Ĉu komenci sinkronigon?</string>
+  <string name="cloud_join_confirm_lead">Jen kio okazos:</string>
+  <string name="cloud_join_outcome_merge">%s: kunfandita kun la nubo. Nenio perdiĝas.</string>
+  <string name="cloud_join_outcome_fetch">%s: la datumoj sur ĉi tiu aparato estas anstataŭigitaj per tiuj de la nubo.</string>
+  <string name="cloud_join_outcome_create">%s: la datumoj en la nubo estas anstataŭigitaj per tiuj de ĉi tiu aparato.</string>
+  <string name="cloud_join_outcome_disable">%s: restas malŝaltita.</string>
+  <string name="cloud_join_outcome_upload">%s: alŝutita de ĉi tiu aparato.</string>
+  <string name="cloud_join_warning">Anstataŭigitaj datumoj ne povas esti reakiritaj. Se vi dubas, faru sekurkopion antaŭe.</string>
+  <string name="cloud_join_next">Sekva</string>
+  <string name="cloud_join_back">Reen</string>
+  <string name="cloud_join_start">Komenci sinkronigon</string>
+  <string name="cloud_join_replace">Anstataŭigi kaj sinkronigi</string>
+  <string name="sign_in_failed_lead">Ne eblis ensaluti al la sinkroniga servo.</string>
+  <string name="sync_too_old_lead">Ĉi tiu aplikaĵo estas tro malnova por sinkronigi %s.</string>
+  <string name="sync_patch_gap">Samtempigo de %s estas paŭzigita: ŝanĝoj de alia aparato mankas en la servilo. Envenantaj ŝanĝoj de ĉiuj viaj aparatoj estas paŭzigitaj ĝis alvenos la mankantaj ŝanĝoj aŭ vi preterlasos ilin; viaj ŝanĝoj en tiu ĉi aparato ankoraŭ estas alŝutataj. Por preterlasi ilin, malfermu la agordojn pri samtempigo.</string>
+  <string name="sync_upload_refused_report">Viaj ŝanĝoj en %s ne povis esti alŝutitaj dum pluraj samtempigoj sinsekve: la servilo rifuzas la novan dosieron. Ŝanĝoj de viaj aliaj aparatoj ankoraŭ alvenas. Bonvolu raporti tiun problemon al la programistoj.</string>
+  <string name="sync_join_waits">Sinkronigo de %s atendas: ĝiaj datumoj en la nubo mankas aŭ estas nekompletaj (alia aparato eble ankoraŭ kopias siajn datumojn al la nubo). Nenio sur ĉi tiu aparato ŝanĝiĝis. Por decidi kion fari, malfermu la sinkronigajn agordojn.</string>
+  <string name="sync_merge_patch_gap">%s ne povis esti kunfandita: ŝanĝoj de alia aparato mankas en la servilo. La datumoj de tiu ĉi aparato ne ŝanĝiĝis kaj ĝia samtempigo estas malŝaltita. Ŝaltu ĝian samtempigon denove por kunfandi sen la mankantaj ŝanĝoj, aŭ kopiu anstataŭe la datumojn de la nubo, kio anstataŭigas la proprajn datumojn de tiu ĉi aparato.</string>
+  <string name="sync_merge_skip_gap_lead">Ĉu preterlasi la mankantajn ŝanĝojn kaj kunfandi %s?</string>
+  <string name="sync_merge_skip_gap_detail">Ŝanĝoj de alia aparato mankas en la servilo. Preterlasitaj ŝanĝoj neniam alvenas en tiu ĉi aparato, kaj postaj ŝanĝoj, kiuj dependas de ili, povas esti forĵetitaj. Se vi nuligas, la datumoj de tiu ĉi aparato restas neŝanĝitaj kaj ĝia samtempigo restas malŝaltita; vi ankoraŭ povas kopii anstataŭe la datumojn de la nubo, kio anstataŭigas la proprajn datumojn de tiu ĉi aparato.</string>
+  <string name="sync_merge_skip_gap">Preterlasi kaj kunfandi</string>
+  <string name="sync_fetch_skip_gap_lead">Ŝanĝoj mankas en %s. Ĉu preterlasi ilin?</string>
+  <string name="sync_fetch_skip_gap_detail">La datumoj de la nubo estis kopiitaj, sed ŝanĝoj de alia aparato mankas en la servilo, tial pli novaj ŝanĝoj de ĉiuj viaj aparatoj estas paŭzigitaj ĝis ili alvenos. Preterlasitaj ŝanĝoj neniam alvenas en tiu ĉi aparato, kaj postaj ŝanĝoj, kiuj dependas de ili, povas esti forĵetitaj. Vi ankaŭ povas atendi kaj preterlasi ilin poste en la agordoj pri samtempigo.</string>
+  <string name="sync_skip_gap_not_now">Ne nun</string>
+  <string name="sync_patch_gap_row_title">Mankantaj ŝanĝoj: %s</string>
+  <string name="sync_patch_gap_row_summary">Ŝanĝoj de alia aparato mankas en la servilo, tial envenantaj ŝanĝoj de ĉiuj viaj aparatoj estas paŭzigitaj. Tuŝetu por preterlasi la mankantajn ŝanĝojn en tiu ĉi aparato.</string>
+  <string name="sync_skip_gap_lead">Ĉu preterlasi la mankantajn ŝanĝojn en “%s”?</string>
+  <string name="sync_skip_gap_detail">La mankantaj ŝanĝoj de tiu aparato neniam alvenos en tiun ĉi aparaton, kaj postaj ŝanĝoj, kiuj dependas de ili, povas esti forĵetitaj. Tio koncernas nur tiun ĉi aparaton: ĉiu el viaj aliaj aparatoj devas decidi por si mem.</string>
+  <string name="sync_skip_gap_confirm">Preterlasi</string>
+  <string name="sync_skip_gap_changed">Nenio estis preterlasita en “%s”: la mankantaj ŝanĝoj ne plu estas tiuj, kiujn oni montris al vi, aŭ ne eblis listigi ĉiujn. Se ankoraŭ mankas ŝanĝoj, tuŝetu ilin denove.</string>
+  <string name="sync_too_old_detail">La nubaj datumoj uzas pli novan version ol ĉi tiu aplikaĵo subtenas. Sinkronigo por ili estas malŝaltita nuntempe; ĝisdatigu la aplikaĵon por ŝalti ĝin denove.</string>
+  <string name="backup_replace_lead">Ĉu anstataŭigi viajn %s per la savkopio?</string>
+  <string name="backup_replace_detail">Kio nun estas en ĉi tiu aparato, estas surskribita kaj ne povas esti reakirita.</string>
+  <string name="reset_database_lead">Ĉu reagordi “%1$s” al ĝia komenca stato?</string>
+  <string name="reset_database_detail">Ĉiuj datumoj en ĝi estas porĉiame forigitaj. Tio ne povas esti malfarita.</string>
+  <string name="reset_database_button">Reagordi</string>
+  <string name="restore_all_lead">Ĉu anstataŭigi viajn notojn, legosignojn, notblokojn, legplanojn kaj laborspacojn?</string>
+  <string name="restore_or_import_lead">Ĉu restarigi aŭ enporti la %s?</string>
+  <string name="restore_consequence">Anstataŭigas tion, kio estas en ĉi tiu aparato, per la savkopio.</string>
+  <string name="import_consequence">Aldonas la erojn de la savkopio al tio, kio estas en ĉi tiu aparato.</string>
+  <string name="sync_start_syncing">Komenci sinkronigon</string>
+  <string name="sync_reset_lead">Ĉu elsaluti kaj reagordi sinkronigon?</string>
+  <string name="sync_reset_detail">Vi devos denove agordi sinkronigon.</string>
+  <string name="webdav_forget_certificate_lead">Ĉu forgesi la fidindan servilan atestilon?</string>
+  <string name="webdav_forget_certificate_detail">Vi estos demandita konfirmi la atestilon denove ĉe la sekva konekto.</string>
+  <string name="webdav_forget_certificate_confirm">Forgesi</string>
+  <string name="cloud_doc_remove_all_lead">Ĉu forigi “%1$s” el la nubo kaj ĉiuj viaj aparatoj?</string>
+  <string name="cloud_doc_remove_cloud_lead">Ĉu forigi “%1$s” el la nubo?</string>
+  <string name="cloud_doc_purge_lead">Ĉu porĉiame forigi “%1$s” el la nuba historio?</string>
+  <string name="cloud_doc_remove_all_detail">Ĉi tio ankaŭ forigas la kopiojn en ĉi tiu aparato kaj en ĉiu alia aparato kun ŝaltita dokumenta sinkronigo.</string>
+  <string name="cloud_doc_remove_cloud_detail">Kopioj en ĉi tiu aparato restas. Aparatoj kun ŝaltita dokumenta sinkronigo forigos ilin ankaŭ.</string>
+  <string name="cloud_doc_purge_detail">Aparato, kiu ankoraŭ havas kopion, povas alŝuti ĝin denove ĉe sia sekva sinkronigo.</string>
+  <string name="cloud_doc_block_confirm_button">Ne sinkronigi</string>
+    <plurals name="cloud_doc_bulk_remove_all_lead">
+        <item quantity="one">Ĉu forigi %1$d dokumenton el la nubo kaj ĉiuj viaj aparatoj?</item>
+        <item quantity="other">Ĉu forigi %1$d dokumentojn el la nubo kaj ĉiuj viaj aparatoj?</item>
+    </plurals>
+    <plurals name="cloud_doc_bulk_remove_cloud_lead">
+        <item quantity="one">Ĉu forigi %1$d dokumenton el la nubo?</item>
+        <item quantity="other">Ĉu forigi %1$d dokumentojn el la nubo?</item>
+    </plurals>
+    <plurals name="cloud_doc_bulk_purge_lead">
+        <item quantity="one">Ĉu porĉiame forigi %1$d dokumenton el la nuba historio?</item>
+        <item quantity="other">Ĉu porĉiame forigi %1$d dokumentojn el la nuba historio?</item>
+    </plurals>
+    <plurals name="cloud_doc_bulk_block_lead">
+        <item quantity="one">Ĉu ĉesi sinkronigi %1$d dokumenton al la nubo?</item>
+        <item quantity="other">Ĉu ĉesi sinkronigi %1$d dokumentojn al la nubo?</item>
+    </plurals>
+  <string name="new_sync_targets_lead">Pli da viaj datumoj nun povas sinkroniĝi</string>
+  <string name="new_sync_targets_detail">Miaj dokumentoj, AI-agordoj kaj legprogreso ankaŭ povas sinkroniĝi. Ŝaltu ilin en la agordoj de Aparata sinkronigo.</string>
+  <!--end dialog copy: B3b-->
+  <!--welcome screen and link errors-->
+  <string name="welcome_tab_easy">Facila</string>
+  <string name="welcome_tab_advanced">Altnivela</string>
+  <string name="welcome_quick_start_title">Rapida komenco</string>
+  <string name="welcome_quick_start_message">Elŝutu rekomendatajn Biblioj, vortarojn kaj kruc-referencojn por komenci.</string>
+  <string name="welcome_quick_start_button">Elŝuti kaj komenci</string>
+  <string name="welcome_redownload_hint">Trovitaj antaŭaj dokumentoj</string>
+  <string name="welcome_redownload_hint_action">Reelŝuti</string>
+  <string name="error_opening_link">Ne eblas malfermi la ligilon. Neniu aplikaĵo trovita por trakti: %s</string>
 </resources>

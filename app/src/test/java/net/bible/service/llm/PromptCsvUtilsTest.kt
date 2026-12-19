@@ -34,6 +34,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import okio.sink
+import okio.source
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 
@@ -50,7 +52,7 @@ class PromptCsvUtilsTest {
 
     @After
     fun tearDown() {
-        dao.allPrompts().forEach { dao.delete(it) }
+        runBlocking { dao.allPrompts().forEach { dao.delete(it) } }
         resetDatabase()
     }
 
@@ -69,7 +71,7 @@ class PromptCsvUtilsTest {
         )
 
         val outputStream = ByteArrayOutputStream()
-        PromptCsvUtils.exportPromptsToCsv(outputStream, listOf(prompt))
+        PromptCsvUtils.exportPromptsToCsv(outputStream.sink(), listOf(prompt))
 
         val csv = outputStream.toString("UTF-8")
         val lines = csv.split("\n")
@@ -92,7 +94,7 @@ class PromptCsvUtilsTest {
     @Test
     fun testExportEmptyList(): Unit = runBlocking {
         val outputStream = ByteArrayOutputStream()
-        PromptCsvUtils.exportPromptsToCsv(outputStream, emptyList())
+        PromptCsvUtils.exportPromptsToCsv(outputStream.sink(), emptyList())
 
         val csv = outputStream.toString("UTF-8")
         val lines = csv.trim().split("\n")
@@ -116,7 +118,7 @@ class PromptCsvUtilsTest {
         )
 
         val outputStream = ByteArrayOutputStream()
-        PromptCsvUtils.exportPromptsToCsv(outputStream, listOf(prompt))
+        PromptCsvUtils.exportPromptsToCsv(outputStream.sink(), listOf(prompt))
 
         val csv = outputStream.toString("UTF-8")
         val lines = csv.split("\n")
@@ -139,7 +141,7 @@ class PromptCsvUtilsTest {
         )
 
         val outputStream = ByteArrayOutputStream()
-        PromptCsvUtils.exportPromptsToCsv(outputStream, listOf(prompt))
+        PromptCsvUtils.exportPromptsToCsv(outputStream.sink(), listOf(prompt))
 
         val csv = outputStream.toString("UTF-8")
         val dataLine = csv.split("\n")[1]
@@ -158,7 +160,7 @@ class PromptCsvUtilsTest {
         )
 
         val outputStream = ByteArrayOutputStream()
-        PromptCsvUtils.exportPromptsToCsv(outputStream, listOf(prompt))
+        PromptCsvUtils.exportPromptsToCsv(outputStream.sink(), listOf(prompt))
 
         val csv = outputStream.toString("UTF-8")
 
@@ -176,7 +178,7 @@ class PromptCsvUtilsTest {
         )
 
         val outputStream = ByteArrayOutputStream()
-        PromptCsvUtils.exportPromptsToCsv(outputStream, listOf(prompt))
+        PromptCsvUtils.exportPromptsToCsv(outputStream.sink(), listOf(prompt))
 
         val csv = outputStream.toString("UTF-8")
 
@@ -194,7 +196,7 @@ class PromptCsvUtilsTest {
         )
 
         val outputStream = ByteArrayOutputStream()
-        PromptCsvUtils.exportPromptsToCsv(outputStream, listOf(prompt))
+        PromptCsvUtils.exportPromptsToCsv(outputStream.sink(), listOf(prompt))
 
         val csv = outputStream.toString("UTF-8")
 
@@ -210,7 +212,7 @@ class PromptCsvUtilsTest {
             "My Prompt;A description;Do something;VERSE_SELECTION,TEXT_SELECTION;3;false;;;;;\n"
 
         val inputStream = ByteArrayInputStream(csv.toByteArray(Charsets.UTF_8))
-        val result = PromptCsvUtils.importPromptsFromCsv(inputStream)
+        val result = PromptCsvUtils.importPromptsFromCsv(inputStream.source())
 
         assertThat(result.created, equalTo(1))
         assertThat(result.updated, equalTo(0))
@@ -243,7 +245,7 @@ class PromptCsvUtilsTest {
             "Updated;Updated template;${existingId}\n"
 
         val inputStream = ByteArrayInputStream(csv.toByteArray(Charsets.UTF_8))
-        val result = PromptCsvUtils.importPromptsFromCsv(inputStream)
+        val result = PromptCsvUtils.importPromptsFromCsv(inputStream.source())
 
         assertThat(result.created, equalTo(0))
         assertThat(result.updated, equalTo(1))
@@ -261,7 +263,7 @@ class PromptCsvUtilsTest {
             "New Prompt;New template\n"
 
         val inputStream = ByteArrayInputStream(csv.toByteArray(Charsets.UTF_8))
-        val result = PromptCsvUtils.importPromptsFromCsv(inputStream)
+        val result = PromptCsvUtils.importPromptsFromCsv(inputStream.source())
 
         assertThat(result.created, equalTo(1))
         assertThat(result.updated, equalTo(0))
@@ -279,7 +281,7 @@ class PromptCsvUtilsTest {
             "Hacked Built-in;Evil template;${builtInId}\n"
 
         val inputStream = ByteArrayInputStream(csv.toByteArray(Charsets.UTF_8))
-        val result = PromptCsvUtils.importPromptsFromCsv(inputStream)
+        val result = PromptCsvUtils.importPromptsFromCsv(inputStream.source())
 
         assertThat(result.created, equalTo(0))
         assertThat(result.updated, equalTo(0))
@@ -296,7 +298,7 @@ class PromptCsvUtilsTest {
             ";Some template\n"
 
         val inputStream = ByteArrayInputStream(csv.toByteArray(Charsets.UTF_8))
-        val result = PromptCsvUtils.importPromptsFromCsv(inputStream)
+        val result = PromptCsvUtils.importPromptsFromCsv(inputStream.source())
 
         assertThat(result.created, equalTo(0))
         assertThat(result.errors, equalTo(1))
@@ -309,7 +311,7 @@ class PromptCsvUtilsTest {
             "Good Name;\n"
 
         val inputStream = ByteArrayInputStream(csv.toByteArray(Charsets.UTF_8))
-        val result = PromptCsvUtils.importPromptsFromCsv(inputStream)
+        val result = PromptCsvUtils.importPromptsFromCsv(inputStream.source())
 
         assertThat(result.created, equalTo(0))
         assertThat(result.errors, equalTo(1))
@@ -322,7 +324,7 @@ class PromptCsvUtilsTest {
         val inputStream = ByteArrayInputStream(csv.toByteArray(Charsets.UTF_8))
 
         try {
-            PromptCsvUtils.importPromptsFromCsv(inputStream)
+            PromptCsvUtils.importPromptsFromCsv(inputStream.source())
             fail("Should throw IOException for empty file")
         } catch (e: Exception) {
             assertTrue(e.message?.contains("Empty CSV file") == true)
@@ -337,7 +339,7 @@ class PromptCsvUtilsTest {
             "Prompt 2;Template 2\n"
 
         val inputStream = ByteArrayInputStream(csv.toByteArray(Charsets.UTF_8))
-        val result = PromptCsvUtils.importPromptsFromCsv(inputStream)
+        val result = PromptCsvUtils.importPromptsFromCsv(inputStream.source())
 
         // The blank row has an empty name, so it should error
         // Prompt 1 and 2 should succeed
@@ -350,15 +352,16 @@ class PromptCsvUtilsTest {
             "Advanced;Do it;ALLOW_ALL;CREATE_BOOKMARK,SEARCH_BIBLE;SET_DOCUMENT_TITLE;\n"
 
         val inputStream = ByteArrayInputStream(csv.toByteArray(Charsets.UTF_8))
-        val result = PromptCsvUtils.importPromptsFromCsv(inputStream)
+        val result = PromptCsvUtils.importPromptsFromCsv(inputStream.source())
 
         assertThat(result.created, equalTo(1))
         assertThat(result.errors, equalTo(0))
 
+        // #4108: a shared file carries no grants of the user's: write tools are not auto-allowed and
+        // ALLOW_ALL falls back to the global mode. Read tools and denials are kept.
         val prompt = dao.allPrompts()[0]
-        assertThat(prompt.permissionMode, equalTo(PermissionMode.ALLOW_ALL))
-        assertTrue(prompt.allowedTools!!.contains(AgentTool.CREATE_BOOKMARK))
-        assertTrue(prompt.allowedTools!!.contains(AgentTool.SEARCH_BIBLE))
+        assertNull(prompt.permissionMode)
+        assertThat(prompt.allowedTools, equalTo(setOf(AgentTool.SEARCH_BIBLE)))
         assertTrue(prompt.deniedTools!!.contains(AgentTool.SET_DOCUMENT_TITLE))
         assertNull(prompt.configuredModelId)
     }
@@ -369,7 +372,7 @@ class PromptCsvUtilsTest {
             "Test;Template;INVALID_MODE\n"
 
         val inputStream = ByteArrayInputStream(csv.toByteArray(Charsets.UTF_8))
-        val result = PromptCsvUtils.importPromptsFromCsv(inputStream)
+        val result = PromptCsvUtils.importPromptsFromCsv(inputStream.source())
 
         assertThat(result.created, equalTo(1))
         assertNull(dao.allPrompts()[0].permissionMode)
@@ -381,7 +384,7 @@ class PromptCsvUtilsTest {
             "Test;Template;VERSE_SELECTION,INVALID_CONTEXT,TEXT_SELECTION\n"
 
         val inputStream = ByteArrayInputStream(csv.toByteArray(Charsets.UTF_8))
-        val result = PromptCsvUtils.importPromptsFromCsv(inputStream)
+        val result = PromptCsvUtils.importPromptsFromCsv(inputStream.source())
 
         assertThat(result.created, equalTo(1))
         val prompt = dao.allPrompts()[0]
@@ -396,7 +399,7 @@ class PromptCsvUtilsTest {
             "Test;Template;2022-01-01T00:00:00Z\n"
 
         val inputStream = ByteArrayInputStream(csv.toByteArray(Charsets.UTF_8))
-        val result = PromptCsvUtils.importPromptsFromCsv(inputStream)
+        val result = PromptCsvUtils.importPromptsFromCsv(inputStream.source())
 
         assertThat(result.created, equalTo(1))
         assertThat(dao.allPrompts()[0].createdAt, equalTo(1640995200000L))
@@ -413,7 +416,7 @@ class PromptCsvUtilsTest {
             "Good 2;Template 2;\n"
 
         val inputStream = ByteArrayInputStream(csv.toByteArray(Charsets.UTF_8))
-        val result = PromptCsvUtils.importPromptsFromCsv(inputStream)
+        val result = PromptCsvUtils.importPromptsFromCsv(inputStream.source())
 
         assertThat(result.created, equalTo(2))
         assertThat(result.updated, equalTo(0))
@@ -449,11 +452,11 @@ class PromptCsvUtilsTest {
 
         // Export
         val outputStream = ByteArrayOutputStream()
-        PromptCsvUtils.exportPromptsToCsv(outputStream, listOf(original))
+        PromptCsvUtils.exportPromptsToCsv(outputStream.sink(), listOf(original))
 
         // Import
         val inputStream = ByteArrayInputStream(outputStream.toByteArray())
-        val result = PromptCsvUtils.importPromptsFromCsv(inputStream)
+        val result = PromptCsvUtils.importPromptsFromCsv(inputStream.source())
 
         assertThat(result.created, equalTo(1))
         assertThat(result.errors, equalTo(0))
@@ -467,7 +470,8 @@ class PromptCsvUtilsTest {
         assertThat(imported.orderNumber, equalTo(7))
         assertFalse(imported.strictContextMatching)
         assertThat(imported.permissionMode, equalTo(PermissionMode.ASK_ONCE_PER_RUN))
-        assertThat(imported.allowedTools, equalTo(setOf(AgentTool.CREATE_BOOKMARK, AgentTool.SEARCH_BIBLE)))
+        // Grants (write tools allowed without asking) are not imported (#4108).
+        assertThat(imported.allowedTools, equalTo(setOf(AgentTool.SEARCH_BIBLE)))
         assertThat(imported.deniedTools, equalTo(setOf(AgentTool.CREATE_LABEL)))
         // configuredModelId is not tested here as it requires a configured model in DB
         assertThat(imported.createdAt, equalTo(1640995200000L))
@@ -484,10 +488,10 @@ class PromptCsvUtilsTest {
         )
 
         val outputStream = ByteArrayOutputStream()
-        PromptCsvUtils.exportPromptsToCsv(outputStream, listOf(original))
+        PromptCsvUtils.exportPromptsToCsv(outputStream.sink(), listOf(original))
 
         val inputStream = ByteArrayInputStream(outputStream.toByteArray())
-        val result = PromptCsvUtils.importPromptsFromCsv(inputStream)
+        val result = PromptCsvUtils.importPromptsFromCsv(inputStream.source())
 
         assertThat(result.created, equalTo(1))
         assertThat(result.errors, equalTo(0))
@@ -506,11 +510,11 @@ class PromptCsvUtilsTest {
 
         // Export
         val outputStream = ByteArrayOutputStream()
-        PromptCsvUtils.exportPromptsToCsv(outputStream, listOf(original))
+        PromptCsvUtils.exportPromptsToCsv(outputStream.sink(), listOf(original))
 
         // Import
         val inputStream = ByteArrayInputStream(outputStream.toByteArray())
-        val result = PromptCsvUtils.importPromptsFromCsv(inputStream)
+        val result = PromptCsvUtils.importPromptsFromCsv(inputStream.source())
 
         assertThat(result.created, equalTo(1))
         assertThat(result.errors, equalTo(0))
@@ -530,11 +534,11 @@ class PromptCsvUtilsTest {
 
         // Export
         val outputStream = ByteArrayOutputStream()
-        PromptCsvUtils.exportPromptsToCsv(outputStream, listOf(original))
+        PromptCsvUtils.exportPromptsToCsv(outputStream.sink(), listOf(original))
 
         // Import
         val inputStream = ByteArrayInputStream(outputStream.toByteArray())
-        val result = PromptCsvUtils.importPromptsFromCsv(inputStream)
+        val result = PromptCsvUtils.importPromptsFromCsv(inputStream.source())
 
         assertThat(result.created, equalTo(1))
         assertThat(result.errors, equalTo(0))
@@ -554,10 +558,10 @@ class PromptCsvUtilsTest {
         )
 
         val outputStream = ByteArrayOutputStream()
-        PromptCsvUtils.exportPromptsToCsv(outputStream, prompts)
+        PromptCsvUtils.exportPromptsToCsv(outputStream.sink(), prompts)
 
         val inputStream = ByteArrayInputStream(outputStream.toByteArray())
-        val result = PromptCsvUtils.importPromptsFromCsv(inputStream)
+        val result = PromptCsvUtils.importPromptsFromCsv(inputStream.source())
 
         assertThat(result.created, equalTo(3))
         assertThat(result.errors, equalTo(0))
@@ -578,17 +582,17 @@ class PromptCsvUtilsTest {
         )
 
         val outputStream = ByteArrayOutputStream()
-        PromptCsvUtils.exportPromptsToCsv(outputStream, listOf(original))
+        PromptCsvUtils.exportPromptsToCsv(outputStream.sink(), listOf(original))
 
         val inputStream = ByteArrayInputStream(outputStream.toByteArray())
-        val result = PromptCsvUtils.importPromptsFromCsv(inputStream)
+        val result = PromptCsvUtils.importPromptsFromCsv(inputStream.source())
 
         assertThat(result.created, equalTo(1))
 
         val imported = dao.allPrompts()[0]
         assertNull(imported.description)
         assertNull(imported.permissionMode)
-        // Note: Room's TypeConverter converts null Set<String>? to empty set on read,
+        // Note: Room's ColumnTypeConverter converts null Set<String>? to empty set on read,
         // so after DB round-trip these are empty sets rather than null.
         assertTrue(imported.allowedTools.isNullOrEmpty())
         assertTrue(imported.deniedTools.isNullOrEmpty())
@@ -602,7 +606,7 @@ class PromptCsvUtilsTest {
             "Subset Test;My template;42\n"
 
         val inputStream = ByteArrayInputStream(csv.toByteArray(Charsets.UTF_8))
-        val result = PromptCsvUtils.importPromptsFromCsv(inputStream)
+        val result = PromptCsvUtils.importPromptsFromCsv(inputStream.source())
 
         assertThat(result.created, equalTo(1))
         assertThat(result.errors, equalTo(0))
@@ -629,7 +633,7 @@ class PromptCsvUtilsTest {
         )
 
         val outputStream = ByteArrayOutputStream()
-        PromptCsvUtils.exportPromptsToCsv(outputStream, listOf(prompt))
+        PromptCsvUtils.exportPromptsToCsv(outputStream.sink(), listOf(prompt))
 
         val csv = outputStream.toString("UTF-8")
         val header = csv.split("\n")[0]
@@ -643,7 +647,7 @@ class PromptCsvUtilsTest {
             "Old Prompt;Old template\n"
 
         val inputStream = ByteArrayInputStream(csv.toByteArray(Charsets.UTF_8))
-        val result = PromptCsvUtils.importPromptsFromCsv(inputStream)
+        val result = PromptCsvUtils.importPromptsFromCsv(inputStream.source())
 
         assertThat(result.created, equalTo(1))
         assertThat(result.errors, equalTo(0))
@@ -658,7 +662,7 @@ class PromptCsvUtilsTest {
             "No Cat;Template;\n"
 
         val inputStream = ByteArrayInputStream(csv.toByteArray(Charsets.UTF_8))
-        val result = PromptCsvUtils.importPromptsFromCsv(inputStream)
+        val result = PromptCsvUtils.importPromptsFromCsv(inputStream.source())
 
         assertThat(result.created, equalTo(1))
         assertNull("categoryId should be null for empty category", dao.allPrompts()[0].categoryId)
@@ -670,7 +674,7 @@ class PromptCsvUtilsTest {
             "Cat Prompt;Template;My Category\n"
 
         val inputStream = ByteArrayInputStream(csv.toByteArray(Charsets.UTF_8))
-        val result = PromptCsvUtils.importPromptsFromCsv(inputStream)
+        val result = PromptCsvUtils.importPromptsFromCsv(inputStream.source())
 
         assertThat(result.created, equalTo(1))
         assertThat(result.errors, equalTo(0))
@@ -692,7 +696,7 @@ class PromptCsvUtilsTest {
             "Prompt B;Template B;Shared Category\n"
 
         val inputStream = ByteArrayInputStream(csv.toByteArray(Charsets.UTF_8))
-        val result = PromptCsvUtils.importPromptsFromCsv(inputStream)
+        val result = PromptCsvUtils.importPromptsFromCsv(inputStream.source())
 
         assertThat(result.created, equalTo(2))
 
@@ -709,7 +713,7 @@ class PromptCsvUtilsTest {
             "Prompt 2;Template 2;WINDOW_MENU,TEXT_SELECTION\n"
 
         val inputStream = ByteArrayInputStream(csv.toByteArray(Charsets.UTF_8))
-        val prompts = PromptCsvUtils.parsePromptsFromCsv(inputStream)
+        val prompts = PromptCsvUtils.parsePromptsFromCsv(inputStream.source())
 
         assertThat(prompts.size, equalTo(2))
         assertThat(prompts[0].name, equalTo("Prompt 1"))
@@ -720,7 +724,7 @@ class PromptCsvUtilsTest {
         assertTrue(prompts[1].showIn.contains(PromptContext.TEXT_SELECTION))
 
         // Verify no DB side effects
-        assertThat(dao.allPrompts().size, equalTo(0))
+        assertThat(runBlocking { dao.allPrompts() }.size, equalTo(0))
     }
 
     @Test
@@ -731,7 +735,7 @@ class PromptCsvUtilsTest {
             "Also Good;Another template\n"
 
         val inputStream = ByteArrayInputStream(csv.toByteArray(Charsets.UTF_8))
-        val prompts = PromptCsvUtils.parsePromptsFromCsv(inputStream)
+        val prompts = PromptCsvUtils.parsePromptsFromCsv(inputStream.source())
 
         // Bad row is skipped, 2 good rows parsed
         assertThat(prompts.size, equalTo(2))
@@ -745,14 +749,14 @@ class PromptCsvUtilsTest {
             "Test;Template;Some Category\n"
 
         val inputStream = ByteArrayInputStream(csv.toByteArray(Charsets.UTF_8))
-        val prompts = PromptCsvUtils.parsePromptsFromCsv(inputStream)
+        val prompts = PromptCsvUtils.parsePromptsFromCsv(inputStream.source())
 
         assertThat(prompts.size, equalTo(1))
         assertNull("categoryId should be null when resolveCategories=false", prompts[0].categoryId)
 
         // No category should have been created in DB
         val categoryDao = DatabaseContainer.instance.aiSettingsDb.promptCategoryDao()
-        assertThat(categoryDao.all().size, equalTo(0))
+        assertThat(runBlocking { categoryDao.all() }.size, equalTo(0))
     }
 
     @Test
@@ -761,7 +765,7 @@ class PromptCsvUtilsTest {
             "Test;\"Line 1\nLine 2\nLine 3\"\n"
 
         val inputStream = ByteArrayInputStream(csv.toByteArray(Charsets.UTF_8))
-        val prompts = PromptCsvUtils.parsePromptsFromCsv(inputStream)
+        val prompts = PromptCsvUtils.parsePromptsFromCsv(inputStream.source())
 
         assertThat(prompts.size, equalTo(1))
         assertThat(prompts[0].promptTemplate, equalTo("Line 1\nLine 2\nLine 3"))
@@ -814,6 +818,37 @@ class PromptCsvUtilsTest {
         }
     }
 
+    /** #4108: re-importing a file over an existing prompt keeps the user's own grants (unless the file tightens them), and adds none. */
+    @Test
+    fun importOverExistingPromptKeepsItsGrantsAndAddsNone(): Unit = runBlocking {
+        val granted = AgentPrompt(
+            name = "Granted", promptTemplate = "t",
+            permissionMode = PermissionMode.ALLOW_ALL,
+            allowedTools = setOf(AgentTool.CREATE_BOOKMARK, AgentTool.SEARCH_BIBLE),
+            deniedTools = null,
+        )
+        val plain = AgentPrompt(name = "Plain", promptTemplate = "t", permissionMode = null, allowedTools = null, deniedTools = null)
+        dao.insert(granted)
+        dao.insert(plain)
+
+        val csv = "name;promptTemplate;permissionMode;allowedTools;deniedTools;id\n" +
+            "Granted renamed;t2;ALWAYS_ASK;GET_VERSE_CONTENT;;${granted.id}\n" +
+            "Plain renamed;t2;ALLOW_ALL;DELETE_BOOKMARK,GET_VERSE_CONTENT;;${plain.id}\n"
+        val result = PromptCsvUtils.importPromptsFromCsv(ByteArrayInputStream(csv.toByteArray(Charsets.UTF_8)).source())
+        assertThat(result.updated, equalTo(2))
+
+        val g = dao.promptById(granted.id)!!
+        assertThat(g.name, equalTo("Granted renamed"))
+        // The file's stricter mode replaces the existing ALLOW_ALL; the granted write tool stays (#4108 review).
+        assertThat(g.permissionMode, equalTo(PermissionMode.ALWAYS_ASK))
+        assertThat(g.allowedTools, equalTo(setOf(AgentTool.GET_VERSE_CONTENT, AgentTool.CREATE_BOOKMARK)))
+
+        val p = dao.promptById(plain.id)!!
+        assertThat(p.name, equalTo("Plain renamed"))
+        assertNull(p.permissionMode)
+        assertThat(p.allowedTools, equalTo(setOf(AgentTool.GET_VERSE_CONTENT)))
+    }
+
     @Test
     fun testRoundTripUpdateExistingPrompt(): Unit = runBlocking {
         // Insert original
@@ -832,11 +867,11 @@ class PromptCsvUtilsTest {
             promptTemplate = "Modified template",
         )
         val outputStream = ByteArrayOutputStream()
-        PromptCsvUtils.exportPromptsToCsv(outputStream, listOf(modified))
+        PromptCsvUtils.exportPromptsToCsv(outputStream.sink(), listOf(modified))
 
         // Import should update, not create
         val inputStream = ByteArrayInputStream(outputStream.toByteArray())
-        val result = PromptCsvUtils.importPromptsFromCsv(inputStream)
+        val result = PromptCsvUtils.importPromptsFromCsv(inputStream.source())
 
         assertThat(result.created, equalTo(0))
         assertThat(result.updated, equalTo(1))
@@ -846,5 +881,120 @@ class PromptCsvUtilsTest {
         assertThat(prompts.size, equalTo(1))
         assertThat(prompts[0].name, equalTo("Modified Name"))
         assertThat(prompts[0].promptTemplate, equalTo("Modified template"))
+    }
+
+    private fun headExport(): String =
+        javaClass.getResourceAsStream("/csv/prompts-head-export.csv")!!.use { String(it.readBytes(), Charsets.UTF_8) }
+
+    /** The record splitter of the pre-okio implementation (java.io.BufferedReader based), copied as a test oracle. */
+    private fun oldReadRecords(text: String): List<List<String>> {
+        val reader = java.io.BufferedReader(java.io.InputStreamReader(ByteArrayInputStream(text.toByteArray(Charsets.UTF_8)), "UTF-8"))
+        val records = mutableListOf<List<String>>()
+        while (true) {
+            val result = mutableListOf<String>()
+            var current = StringBuilder()
+            var inQuotes = false
+            while (true) {
+                val line = reader.readLine() ?: break
+                var i = 0
+                while (i < line.length) {
+                    val char = line[i]
+                    when {
+                        char == '"' && inQuotes && i + 1 < line.length && line[i + 1] == '"' -> { current.append('"'); i += 2; continue }
+                        char == '"' -> inQuotes = !inQuotes
+                        char == ';' && !inQuotes -> { result.add(current.toString()); current = StringBuilder() }
+                        else -> current.append(char)
+                    }
+                    i++
+                }
+                if (inQuotes) current.append('\n') else break
+            }
+            if (result.isEmpty() && current.isEmpty()) return records
+            result.add(current.toString())
+            records.add(result)
+        }
+    }
+
+    private fun parse(text: String) = PromptCsvUtils.parsePromptsFromCsv(ByteArrayInputStream(text.toByteArray(Charsets.UTF_8)).source())
+
+    @Test
+    fun importsHeadExportUnchanged(): Unit = runBlocking {
+        val fixture = headExport()
+        val result = PromptCsvUtils.importPromptsFromCsv(ByteArrayInputStream(fixture.toByteArray(Charsets.UTF_8)).source())
+        assertEquals(result.errorMessages.toString(), 0, result.errors)
+        assertEquals(3, result.created)
+
+        val ids = Regex("([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})").findAll(fixture).map { it.value }.toList()
+        val imported = dao.allPrompts().sortedBy { ids.indexOf(it.id.toString()) }
+        val out = ByteArrayOutputStream()
+        PromptCsvUtils.exportPromptsToCsv(out.sink(), imported)
+        // The only change: a grant (write tool allowed without asking) is not imported (#4108).
+        val expected = fixture.replace(";ASK_ONCE_PER_RUN;CREATE_BOOKMARK,SEARCH_BIBLE;", ";ASK_ONCE_PER_RUN;SEARCH_BIBLE;")
+        assertNotEquals(fixture, expected)
+        assertEquals(expected, out.toString("UTF-8"))
+    }
+
+    @Test
+    fun importHandlesCrLfLoneCrAndBom(): Unit = runBlocking {
+        val fixture = headExport()
+        val lf = oldReadRecords(fixture)
+        assertEquals(4, lf.size)
+        val baseline = parse(fixture)
+        assertEquals(3, baseline.size)
+        assertEquals("Translate; \"quoted\"", baseline[0].name)
+        assertEquals("Multi-line\ndescription; with semicolon", baseline[0].description)
+
+        val variants = mapOf(
+            "crlf" to fixture.replace("\n", "\r\n"),
+            "lone cr" to fixture.replace("\n", "\r"),
+            "mixed with trailing lone cr" to fixture.replace("\n", "\r\n").trimEnd('\n', '\r') + "\r",
+            "bom" to "\uFEFF" + fixture,
+        )
+        for ((name, text) in variants) {
+            // The old BufferedReader parser is the oracle for what the records are.
+            val oracle = oldReadRecords(text)
+            assertEquals(name, lf.size, oracle.size)
+            if (name == "bom") {
+                // The BOM stays in the first header cell, so "name" is not found: as before, no row parses.
+                assertEquals("\uFEFFname", oracle[0][0])
+                assertEquals(name, emptyList<AgentPrompt>(), parse(text))
+            } else {
+                assertEquals(name, lf, oracle)
+                assertEquals(name, baseline, parse(text))
+            }
+        }
+    }
+
+    @Test
+    fun unparseableCreatedAtFallsBackToNowAndDoesNotFailTheRow(): Unit = runBlocking {
+        val before = System.currentTimeMillis()
+        val parsed = parse("name;promptTemplate;createdAt\nA;T;not-a-date\nB;T;2022-01-01T00:00:00Z\nC;T;2022-01-01T00:00:00Zjunk\nD;T;\n")
+        assertEquals(listOf("A", "B", "C", "D"), parsed.map { it.name })
+        assertTrue(parsed[0].createdAt >= before)
+        assertEquals(1640995200000L, parsed[1].createdAt)
+        // Like the lenient SimpleDateFormat, trailing text after a valid date is ignored.
+        assertEquals(1640995200000L, parsed[2].createdAt)
+        assertTrue(parsed[3].createdAt >= before)
+    }
+
+    @Test
+    fun exportedDatesAreUtcWhateverTheDefaultLocaleAndZone(): Unit = runBlocking {
+        val savedLocale = java.util.Locale.getDefault()
+        val savedZone = java.util.TimeZone.getDefault()
+        try {
+            java.util.Locale.setDefault(java.util.Locale.forLanguageTag("ar-SA"))
+            java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("Pacific/Kiritimati"))
+            val out = ByteArrayOutputStream()
+            PromptCsvUtils.exportPromptsToCsv(out.sink(), listOf(
+                AgentPrompt(name = "N", promptTemplate = "T", createdAt = 1609459199000L), // 2020-12-31T23:59:59Z
+                AgentPrompt(name = "M", promptTemplate = "T", createdAt = 951782400000L), // 2000-02-29T00:00:00Z
+            ))
+            val lines = out.toString("UTF-8").split("\n")
+            assertTrue(lines[1], lines[1].contains(";2020-12-31T23:59:59Z;"))
+            assertTrue(lines[2], lines[2].contains(";2000-02-29T00:00:00Z;"))
+        } finally {
+            java.util.Locale.setDefault(savedLocale)
+            java.util.TimeZone.setDefault(savedZone)
+        }
     }
 }

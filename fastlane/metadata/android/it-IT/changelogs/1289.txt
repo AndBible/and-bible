@@ -1,0 +1,10 @@
+AndBible 6.0: un'app di studio biblico per telefono, tablet e computer, ora anche su Windows e Linux.
+
+• Interfaccia rinnovata, comune a tutte le piattaforme
+• Sincronizza segnalibri, note, appunti di studio e piani di lettura con Google Drive, Nextcloud, WebDAV o iCloud Drive
+• Ricerca dalla barra del titolo
+• Widget: versetto del giorno e controlli Speak
+• Impostazioni ricercabili e elenco attività
+• Nuovi video tutorial e guida
+
+Problemi o idee: Menu → Segnala un problema.

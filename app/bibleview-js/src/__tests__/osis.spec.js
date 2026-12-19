@@ -17,16 +17,18 @@
 
 import {mount} from "@vue/test-utils";
 import OsisSegment from "@/components/documents/OsisSegment.vue";
+import OpenAllLink from "@/components/OpenAllLink.vue";
+import {useReferenceCollector} from "@/composables";
 
 import test1Xml from "./testdata/eph.2-kjva.xml";
 import test1Result from "./testdata/eph.2-kjva-result.html";
 
 
-import {useConfig} from "@/composables/config";
+import {strongsModes, useConfig} from "@/composables/config";
 import {useStrings} from "@/composables/strings";
 import {useAndroid} from "@/composables/android";
 import {useOrdinalHighlight} from "@/composables/ordinal-highlight";
-import {ref} from "vue";
+import {nextTick, ref} from "vue";
 import {
     androidKey,
     appSettingsKey,
@@ -37,7 +39,8 @@ import {
     modalKey,
     osisFragmentKey,
     stringsKey,
-    ordinalHighlightKey
+    ordinalHighlightKey,
+    referenceCollectorKey
 } from "@/types/constants";
 import AmbiguousSelection from "@/components/modals/AmbiguousSelection.vue";
 import BookmarkLabelActions from "@/components/modals/BookmarkLabelActions.vue";
@@ -73,9 +76,12 @@ function verifyXmlRendering(xmlTemplate, renderedHtml) {
     expect(wrapper.html() + "\n").toBe(renderedHtml);
 }
 
-function mountOsisSegment(xmlTemplate, {showRedLetters = false, convert = true, isNativeHtml = false} = {}) {
+function mountOsisSegment(xmlTemplate, {showRedLetters = false, convert = true, isNativeHtml = false,
+    strongsMode = strongsModes.hidden, ordinalHighlight = useOrdinalHighlight(),
+    referenceCollector = useReferenceCollector()} = {}) {
     const {config, appSettings, calculatedConfig} = useConfig(ref("bible"));
     config.showRedLetters = showRedLetters;
+    config.strongsMode = strongsMode;
 
     const osisFragment = {
         bookCategory: "BIBLE",
@@ -90,7 +96,8 @@ function mountOsisSegment(xmlTemplate, {showRedLetters = false, convert = true, 
         [footnoteCountKey]: {getFootNoteCount: () => 0},
         [androidKey]: android,
         [stringsKey]: useStrings(),
-        [ordinalHighlightKey]: useOrdinalHighlight(),
+        [ordinalHighlightKey]: ordinalHighlight,
+        [referenceCollectorKey]: referenceCollector,
         [globalBookmarksKey]: useGlobalBookmarks(config),
         [modalKey]: useModal(android),
     };
@@ -104,6 +111,120 @@ describe("OsisSegment.vue", () => {
     // https://runthatline.com/test-css-module-classes-in-vue-with-vitest/
     // https://github.com/AndBible/and-bible/issues/2434
     it.skip("Test rendering of Eph 2:8 in KJVA, #1985", () => verifyXmlRendering(test1Xml, test1Result));
+
+    it("highlights list item text within the selected verse and clears it on deselection (#3785)", async () => {
+        const ordinalHighlight = useOrdinalHighlight();
+        const wrapper = mountOsisSegment(
+            '<verse osisID="Deut.14.12" verseOrdinal="100">Do not eat these birds:' +
+            '<list><item>the eagle</item><item>the vulture</item></list></verse>' +
+            '<verse osisID="Deut.14.13" verseOrdinal="101"><list><item>the kite</item></list></verse>',
+            {ordinalHighlight});
+        try {
+            const items = wrapper.findAll("li");
+            expect(items.map(item => item.text())).toEqual(["the eagle", "the vulture", "the kite"]);
+            expect(wrapper.findAll(".isHighlighted")).toHaveLength(0);
+
+            ordinalHighlight.highlightOrdinal(100);
+            await nextTick();
+            expect(wrapper.get("#v-100 .highlight-transition").classes()).toContain("isHighlighted");
+            // An inline ancestor's background does not paint text in a block-level list item.
+            for (const item of items.slice(0, 2)) {
+                expect(item.get(".isHighlighted").text()).toBe(item.text());
+                expect(item.get(".isHighlighted").classes()).toContain("highlight-transition");
+            }
+            expect(items[2].find(".isHighlighted").exists()).toBe(false);
+
+            ordinalHighlight.resetHighlights();
+            await nextTick();
+            expect(wrapper.findAll(".isHighlighted")).toHaveLength(0);
+        } finally {
+            wrapper.unmount();
+        }
+    });
+
+    it("highlights paragraph and table cell text within the selected verse (#3785)", async () => {
+        const ordinalHighlight = useOrdinalHighlight();
+        const wrapper = mountOsisSegment(
+            '<verse osisID="Gen.1.1" verseOrdinal="100">In the beginning<p>second paragraph</p>' +
+            '<table><row><cell>cell text</cell></row></table></verse>' +
+            '<verse osisID="Gen.1.2" verseOrdinal="101"><p>other verse</p></verse>',
+            {ordinalHighlight});
+        try {
+            ordinalHighlight.highlightOrdinal(100);
+            await nextTick();
+            const paragraphs = wrapper.findAll("p");
+            expect(paragraphs).toHaveLength(2);
+            expect(paragraphs[0].get(".isHighlighted").text()).toBe("second paragraph");
+            expect(wrapper.get("td .isHighlighted").text()).toBe("cell text");
+            expect(paragraphs[1].find(".isHighlighted").exists()).toBe(false);
+
+            ordinalHighlight.resetHighlights();
+            await nextTick();
+            expect(wrapper.findAll("p .isHighlighted, td .isHighlighted")).toHaveLength(0);
+        } finally {
+            wrapper.unmount();
+        }
+    });
+
+    it("leaves standalone lists unhighlighted when a different verse is selected", async () => {
+        const ordinalHighlight = useOrdinalHighlight();
+        const wrapper = mountOsisSegment(
+            '<list><item>Document introduction</item></list>' +
+            '<verse osisID="Deut.14.12" verseOrdinal="100">Verse text</verse>',
+            {ordinalHighlight});
+        try {
+            ordinalHighlight.highlightOrdinal(100);
+            await nextTick();
+            expect(wrapper.get("#v-100 .isHighlighted").text()).toContain("Verse text");
+            expect(wrapper.get("li").find(".isHighlighted").exists()).toBe(false);
+        } finally {
+            wrapper.unmount();
+        }
+    });
+
+    // Original OSIS from SpaRV1909 1.0.1 (Gen 1:1 and Matt 1:1), issue #3229.
+    it.each([
+        ['<w lemma="Strong:H7225">EN el principio</w>', 'ab-w://?strong=H7225'],
+        ['<w lemma="Strong:G0976">LIBRO</w>', 'ab-w://?strong=G0976'],
+        ['<w lemma="strong:G2424 strong:G5547">de Jesucristo</w>', 'ab-w://?strong=G5547&strong=G2424'],
+    ])("creates a recognised Strong's link from SpaRV1909 markup %s", (markup, href) => {
+        const wrapper = mountOsisSegment(markup, {strongsMode: strongsModes.links});
+        expect(wrapper.get("a.strongs").attributes("href")).toBe(href);
+        wrapper.unmount();
+    });
+
+    it("normalises only the Strong's namespace, preserving targets and other namespaces", () => {
+        const wrapper = mountOsisSegment(
+            '<w lemma="STRONG:G0976 strong:H0430 lemma.TR:AbC" morph="robinson:N-NSM">word</w>',
+            {strongsMode: strongsModes.links});
+        expect(wrapper.get("a.strongs").attributes("href")).toBe(
+            "ab-w://?lemma.TR=AbC&strong=H0430&strong=G0976&robinson=N-NSM");
+        wrapper.unmount();
+    });
+
+    it("collects converted MyBible commentary links for Open all (#2520)", () => {
+        // The OSIS output of the SQLite commentary fixture in MyBibleBookReaderTest.
+        const referenceCollector = useReferenceCollector();
+        const wrapper = mountOsisSegment(
+            '<div>See <reference osisRef="Gen.1.1">Genesis</reference> and ' +
+            '<reference osisRef="John.3.16-John.3.17"><i>John</i> 3:16-17</reference>.</div>',
+            {referenceCollector});
+        const openAll = mount(OpenAllLink, {props: {v11n: "KJVA"}, global: {provide: {
+            [referenceCollectorKey]: referenceCollector,
+            [stringsKey]: useStrings(),
+        }}});
+        try {
+            expect(referenceCollector.references.map(reference => reference.value)).toEqual([
+                "Gen.1.1", "John.3.16-John.3.17",
+            ]);
+            expect(wrapper.findAll("a.reference")).toHaveLength(2);
+            expect(openAll.get("a").attributes("href")).toBe(
+                "multi://?osis=Gen.1.1&osis=John.3.16-John.3.17&v11n=KJVA");
+        } finally {
+            openAll.unmount();
+            wrapper.unmount();
+        }
+    });
 
     it("renders MyBible J tags as red letters when enabled", () => {
         const wrapper = mountOsisSegment("<J>Jesus words</J>", {showRedLetters: true});

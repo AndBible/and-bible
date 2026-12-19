@@ -1,5 +1,37 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <resources>
+  <string name="desktop_webview2_startup_error">AndBible не вдалося запустити WebView2, який потрібен для показу тексту Біблії. Встановіть або відновіть Microsoft Edge WebView2 Evergreen Runtime за адресою:\n%1$s\n\nПодробиці в файлі журналу:\n%2$s</string>
+  <string name="desktop_webview2_graphics_error">Для показу тексту Біблії через WebView2 AndBible потребує графіки Direct3D. Поточний графічний рендерер: %1$s. Перевірте графічний драйвер і підтримку Direct3D.\n\nПодробиці в файлі журналу:\n%2$s</string>
+  <string name="desktop_webview2_no_direct3d_adapter">AndBible потребує графіки Direct3D 12 для показу тексту Біблії через WebView2, але жоден із графічних адаптерів цього комп\'ютера не можна для цього використати: %1$s. Можливо, допоможе новіший графічний драйвер.\n\nПодробиці в файлі журналу:\n%2$s</string>
+  <string name="desktop_ui_scale_title">Масштаб інтерфейсу</string>
+  <string name="desktop_ui_scale_percent">%d%%</string>
+  <string name="desktop_ui_scale_current_value">Поточне значення: %s</string>
+  <string name="desktop_ui_scale_effective">%1$d%% (цей сеанс: %2$d%%)</string>
+  <string name="desktop_ui_scale_overridden">%d%% (перевизначено для цього сеансу)</string>
+  <string name="desktop_ui_scale_overridden_effective">%1$d%% (перевизначено для цього сеансу: %2$d%%)</string>
+  <string name="desktop_ui_scale_summary">Налаштуйте автоматичний масштаб інтерфейсу. Потрібен перезапуск. Розмір тексту Біблії налаштовується окремо.</string>
+  <string name="desktop_update_setting_title">Перевіряти оновлення</string>
+  <string name="desktop_update_interval_daily">Щодня</string>
+  <string name="desktop_update_interval_weekly">Щотижня</string>
+  <string name="desktop_update_interval_monthly">Щомісяця</string>
+  <string name="desktop_update_interval_never">Ніколи</string>
+  <string name="desktop_update_setting_summary">З github.com</string>
+  <string name="desktop_beta_update_setting_title">Пропонувати публічні бета-оновлення</string>
+  <string name="desktop_beta_update_setting_summary">Пропонувати також публічні бета-версії. Коли вимкнено, бета-встановлення отримує лише стабільні випуски.</string>
+  <string name="desktop_update_consent_title">Перевіряти оновлення?</string>
+  <string name="desktop_update_consent_message">AndBible може раз на тиждень перевіряти github.com на наявність новішої версії. GitHub бачить вашу IP-адресу; більше нічого не надсилається. Пізніше це можна змінити в Налаштуваннях.</string>
+  <string name="desktop_update_consent_yes">Перевіряти оновлення</string>
+  <string name="desktop_update_consent_no">Не перевіряти</string>
+  <string name="desktop_update_available_title">Доступна нова версія</string>
+  <string name="desktop_update_available_message">Доступний AndBible %1$s. У вас %2$s.</string>
+  <string name="desktop_update_download">Завантажити</string>
+  <string name="desktop_update_whats_new">Що нового</string>
+  <string name="desktop_update_snooze_day">Нагадати завтра</string>
+  <string name="desktop_update_snooze_week">Нагадати через тиждень</string>
+  <string name="desktop_update_snooze_month">Нагадати через місяць</string>
+  <string name="desktop_update_skip">Пропустити цю версію</string>
+  <string name="desktop_update_dont_notify">Не сповіщати мене про оновлення</string>
+  <string name="desktop_update_reenable">Ви можете знову ввімкнути перевірку оновлень у Налаштуваннях → Перевіряти оновлення.</string>
   <string name="app_name_andbible">AndBible</string>
   <string name="app_name_short">Дослідження Біблії</string>
   <string name="app_name_medium">Дослідження Біблії (AndBible)</string>
@@ -32,6 +64,17 @@
   <string name="other">Інше</string>
   <string name="contact">Контакти</string>
   <string name="help_and_tips">Довідка та поради</string>
+  <string name="help_tab_tips">Поради</string>
+  <string name="help_tab_user_guide">Посібник користувача</string>
+  <string name="help_user_guide_intro">Повний посібник користувача розміщено на andbible.org. Сторінки відкриваються у вашому браузері.</string>
+  <string name="help_user_guide_home">Головна сторінка посібника</string>
+  <string name="help_read_in_user_guide">Читати в посібнику користувача</string>
+  <string name="help_in_user_guide">Довідка в посібнику користувача</string>
+  <string name="help_matching_section">Відповідний розділ</string>
+  <string name="help_read_page">Читати в посібнику користувача: %1$s</string>
+  <string name="help_tutorial_videos">Навчальні відео</string>
+  <string name="help_watch_in_order">Переглядайте навчальні відео по черзі</string>
+  <string name="help_play_video">Відтворити відео: %1$s</string>
   <string name="administration">Адміністрування</string>
   <string name="rate_application">Оцінка та огдяд</string>
   <string name="chooce_document">Вибрати ресурс</string>
@@ -49,15 +92,20 @@
   <string name="indexing_wait_msg">Коли індексування завершиться ви потрапите на екран пошуку.</string>
   <string name="index_create">Створити</string>
   <string name="rebuild_index">Перебудувати індекс</string>
-  <string name="search_in">Знайти в %s</string>
   <string name="do_in_background">Продовжити у фоновому режимі</string>
   <string name="rebuild_index_button">Відновити</string>
   <string name="creating_index_for">Створення індексу для %s…</string>
+  <!--Progress texts of JSword jobs (installing and downloading documents)-->
+  <string name="installing_book">Встановлення ресурсу: %s</string>
+  <string name="downloading_job">Завантаження: %s</string>
+  <string name="downloading_files">Завантаження файлів</string>
+  <string name="install_initializing">Ініціалізація</string>
+  <string name="install_copying_config">Копіювання файлу конфігурації</string>
+  <string name="progress_done">Готово</string>
   <!--X results in module Y-->
   <string name="search_with_results2">%1$s результати у %2$s</string>
   <!--Tasks-->
   <string name="progress_status">Перебіг виконання</string>
-  <string name="task_kill_warning">Ці тривалі завдання можуть припинитися, якщо ви перейдете до іншого застосунку/програми, перш ніж вони закінчаться.</string>
   <string name="no_tasks_running">В даний час нема завдань які виконуються.</string>
   <!--Search-->
   <string name="search_words_group_prompt">Знайти вірші</string>
@@ -68,6 +116,8 @@
   <string name="search_result_count">%d знайдено</string>
   <string name="search_showing_first">Занадто багато збігів. Показані перші %d</string>
   <string name="search_bible_section_group_prompt">Де шукати</string>
+  <string name="search_type_prompt">Тип пошуку</string>
+  <string name="search_show_results">Показати результати пошуку</string>
   <string name="search_all_bible">Вся Біблія</string>
   <string name="search_new_testament">Новий Заповіт</string>
   <string name="search_old_testament">Старий Заповіт</string>
@@ -80,8 +130,49 @@
   <string name="search_what">Знайти \"%s\"</string>
   <!--Multi-translation search-->
   <string name="search_translations">Переклади</string>
+  <string name="recent_searches">Недавні пошуки</string>
+  <!--F6: the reading toolbar's search mode. NB search_options, not search_settings: the latter
+         already exists (line ~819) as the Settings screen's "search within settings" hint, a
+         different meaning that happens to share the English wording.-->
+  <string name="search_close">Закрити пошук</string>
+  <string name="search_options">Налаштування пошуку</string>
+  <string name="search_submit">Шукати</string>
+  <string name="search_clear">Очистити текст пошуку</string>
+  <string name="search_engine_changed_reindex">Пошуковий рушій оновлено. Потрібно знову створити пошуковий індекс; це може тривати певний час.</string>
+  <string name="search_unsupported_syntax">Цей пошук використовує непідтримуваний синтаксис: %s</string>
+  <string name="search_regex">Регулярний вираз (експериментально)</string>
+  <string name="search_regex_summary">Regex</string>
+  <string name="search_results_truncated">Пошук тривав занадто довго і був зупинений. Результати неповні; спробуйте простіший вираз.</string>
+  <string name="search_invalid_regex">Недійсний регулярний вираз: %1$s</string>
+  <string name="search_regex_too_many_wildcards">Цей регулярний вираз містить забагато необмежених шаблонів (таких як .* або \\w+). Використовуйте їх менше або обмежте їх, наприклад .{0,40}.</string>
+  <string name="search_regex_nested_repetition">Цей регулярний вираз повторює групу, яка сама містить повторення, наприклад (a+)+. Пошук може тривати практично нескінченно. Перепишіть його без вкладених повторень.</string>
+  <string name="search_regex_busy">Попередній пошук за регулярним виразом ще виконується у фоновому режимі. Спробуйте за мить; якщо він не завершиться, перезапустіть застосунок.</string>
+  <!--F6: shown while indexing runs inside the reading view's search sheet. Distinct from
+         indexing_wait_msg, which says the user will be taken to the search screen — true of the
+         classic Activity chain, false here, where the search runs in place.-->
+  <string name="search_indexing_then_search">Коли індексування завершиться, пошук запуститься автоматично.</string>
+  <!--F6 Task 10: shown as a snackbar when the reading view's search finds the active document
+         unsearchable at all — a dictionary or SWORD general book. Replaces two prior silent
+         no-ops (a zero-result search, and an unindexed EPUB that did nothing).-->
+  <string name="search_not_available_for_document">У ресурсі %1$s не можна шукати</string>
+  <!--Same message when the document has no name to show — reachable when the reading view has no
+         current document at all (e.g. an error page), which is itself one of the unsearchable cases.-->
+  <string name="search_not_available">У цьому ресурсі не можна шукати</string>
+  <string name="search_indexing_notification_title">Створення пошукового індексу</string>
   <string name="choose_translations">Вибрати переклади…</string>
-  <string name="multi_search_results">%1$d віршів у %2$d перекладах</string>
+  <string name="multi_search_count_summary">%1$s у %2$s</string>
+  <plurals name="multi_search_verse_count">
+    <item quantity="one">%1$d вірш</item>
+    <item quantity="few">%1$d вірші</item>
+    <item quantity="many">%1$d віршів</item>
+    <item quantity="other">%1$d вірша</item>
+  </plurals>
+  <plurals name="multi_search_translation_count">
+    <item quantity="one">%1$d переклад</item>
+    <item quantity="few">%1$d переклади</item>
+    <item quantity="many">%1$d перекладів</item>
+    <item quantity="other">%1$d перекладу</item>
+  </plurals>
   <string name="search_index_not_created">індекс відсутній</string>
   <!--Preferences-->
   <string name="prefs_show_verseno_title">Номери розділів та віршів</string>
@@ -89,15 +180,25 @@
   <string name="prefs_e_ink_mode_title">Чорний та білий режим</string>
   <string name="prefs_eink_mode_summary">Використовувати програму в монохромному режимі (без кольорів), що робить її більш придатною для пристроїв E-ink.</string>
   <string name="prefs_display_color_mode_title">Режим кольору</string>
-  <string name="prefs_display_color_mode_summary">Виберіть, як відображаються кольори. Колірний e-ink зберігає чорно-білу основу, але показує кольори закладок, індикатор активного вікна та допоміжні лінії в кольорі — для кольорових екранів e-ink.</string>
+  <string name="prefs_display_color_mode_summary">Виберіть, як відображаються кольори. Монохромний режим використовує лише чорний і білий кольори, для екранів e-ink; закладки з виділенням показуються жирним. Кольоровий e-ink виглядає як Монохромний, але зберігає кольори виділення та підкреслення закладок — для кольорових екранів e-ink.</string>
+  <string name="prefs_use_system_colors_title">Використовувати системні кольори (Material You)</string>
+  <string name="prefs_use_system_colors_summary">Наслідувати кольори шпалер. Колір робочої області та кольорові режими для електронного паперу все одно мають вищий пріоритет.</string>
+  <string name="prefs_exact_workspace_color_title">Використовувати точний колір робочого простору</string>
+  <string name="prefs_exact_workspace_color_summary">Панель інструментів читання та кнопки активного вікна показують колір вашого робочого простору точно таким, як ви його обрали, а не м\'якшим відтінком, похідним від нього.</string>
   <string name="prefs_display_color_mode_normal">Звичайний</string>
   <string name="prefs_display_color_mode_bw">Чорно-білий</string>
+  <string name="prefs_display_color_mode_monochrome">Монохромний</string>
   <string name="prefs_display_color_mode_color_eink">Колірний e-ink</string>
   <string name="prefs_eink_settings_cat">Налаштування E-ink</string>
   <string name="prefs_eink_display_title">Функції E-ink</string>
   <string name="prefs_eink_display_summary">Увімкнути функції для E-ink-пристроїв (кнопки прокручування сторінок, допоміжні лінії прокручування)</string>
   <string name="prefs_disable_animations_title">Вимкнути анімацію</string>
   <string name="prefs_disable_animations_summary">Вимкнути різні анімації, такі як плавне прокручування.</string>
+  <string name="prefs_show_activity_in_menu_title">Показувати фонову активність у меню</string>
+  <string name="prefs_show_activity_in_menu_summary">Перебіг завантажень, синхронізації та індексування, а також збої, у меню ⋮</string>
+  <string name="prefs_system_notifications_title">Системні сповіщення</string>
+  <string name="prefs_system_notifications_denied">Вимкнено в налаштуваннях iOS</string>
+  <string name="prefs_system_notifications_summary">Сповіщати про невдалу фонову роботу, довгі завантаження, що завершилися, поки AndBible працював у фоні, та їхній перебіг</string>
   <string name="prefs_disable_click_to_edit_title">Вимкнути редагування дотиком у блокноті</string>
   <string name="prefs_disable_click_to_edit_summary">Для редагування приміток у блокноті потрібно використовувати кнопку змінення.</string>
   <string name="prefs_notes_content_type_title">Формат нових приміток до закладок</string>
@@ -138,6 +239,13 @@
   <string name="prefs_auto_track_reading_summary">Автоматично позначати розділи як прочитані під час прокручування</string>
   <string name="reading_progress_read_count_scale">Кількість\nпрочитань</string>
   <string name="reading_progress_percent_read_scale">Відсоток\nпрочитань</string>
+  <string name="monochrome_activity_count">Кількість дій: %d</string>
+  <string name="monochrome_cell_count">%d x</string>
+  <string name="monochrome_cell_level">%d/4</string>
+  <string name="monochrome_percent">%s%%</string>
+  <string name="monochrome_count">Кількість: %d</string>
+  <string name="monochrome_level">Рівень: %d/4</string>
+  <string name="monochrome_buckets">Сірий: немає; контур: частково; заповнений: повністю або найвищий рівень. Виберіть елемент, щоб побачити точні значення.</string>
   <string name="reading_progress_percent_label">%d%%</string>
   <string name="reading_progress_history_title">Журнал читання</string>
   <string name="reading_progress_history_for">Прогрес читання для %1$s</string>
@@ -155,10 +263,19 @@
   <string name="prefs_night_mode_automatic">Автоматично</string>
   <string name="prefs_night_mode_system">Система</string>
   <string name="options_menu_night_mode">Нічний режим</string>
+  <string name="options_menu_sync_now">Синхронізувати зараз</string>
+  <string name="exit_sync_title">Синхронізація змін…</string>
+  <string name="exit_sync_body">Надсилання ваших змін на інші пристрої. Це може тривати кілька секунд.</string>
+  <string name="exit_sync_quit_now">Вийти зараз</string>
+  <string name="exit_sync_closing">Закриття…</string>
+  <string name="sync_now_no_network">Немає мережевого з\'єднання</string>
   <string name="prefs_navigate_to_verse_title">Перейти до вірша</string>
   <string name="prefs_navigate_to_verse_summary">Вибір вірша (і розділу) при виборі місця з Біблії</string>
   <string name="prefs_open_links_in_special_window_title">Вікно посилань</string>
   <string name="prefs_open_links_in_special_window_summary">Відкрити посилання в спеціальному вікні, для швидшого відображення перехресних посилань та Стронга</string>
+  <string name="prefs_trusted_link_domains_title">Довірені домени посилань</string>
+  <string name="prefs_trusted_link_domains_summary">Посилання на ці домени відкриваються без запиту. Зніміть позначку з домену, щоб знову отримувати запит.</string>
+  <string name="prefs_trusted_link_domains_empty">Поки що немає. Позначте «Більше не питати» під час відкриття посилання, щоб додати його домен.</string>
   <string name="prefs_text_size_sample_text">Зразок тексту</string>
   <string name="prefs_screen_keep_on_title">Не виключати екран</string>
   <string name="prefs_screen_keep_on_summary">Запобігти засипанню екрана під час користування додатком</string>
@@ -197,6 +314,16 @@
   <string name="workspace_text_options_link_summary">Змінити налаштування відображення тексту для цієї робочої області</string>
   <string name="global_text_options_link">Глобальні параметри тексту</string>
   <string name="global_text_options_link_summary">Змінити стандартні налаштування відображення тексту для всіх робочих областей</string>
+  <string name="text_options_inherited_workspace">Робоча область</string>
+  <!--Text options of a workspace: the current window keeps its own value of this setting, so a change here does not show in it-->
+  <string name="text_options_window_override_chip">Власне значення в цьому вікні</string>
+  <!--Confirm dialog lead (opened by tapping the "own value in this window" chip); %s is the setting's name-->
+  <string name="text_options_window_override_confirm">Використати в цьому вікні значення «%s» робочої області?</string>
+  <string name="text_options_window_override_confirm_detail">Власне значення вікна буде видалено.</string>
+  <string name="text_options_window_override_note">Поточне вікно має власне налаштування для цього параметра, тому змінені тут значення в ньому не відображаються.</string>
+  <!--Button: drop the current window's own value so it follows the workspace setting-->
+  <string name="text_options_use_in_window">Використати також для цього вікна</string>
+  <string name="text_options_inherited_global">Глобально</string>
   <string name="prefs_font_and_colors_title">Шрифт і кольори</string>
   <string name="prefs_text_layout_title">Макет тексту</string>
   <string name="prefs_strongs_and_morphology_title">Стронг і морфологія</string>
@@ -218,12 +345,13 @@
   <string name="line_spacing_title">Міжрядковий інтервал</string>
   <string name="line_spacing_summary">Встановлення простору між лініями</string>
   <string name="select_none">Не вибирати</string>
-  <string name="reset_are_you_sure">Ви впевнені, що хочете скинути всі ці значення?</string>
   <string name="window_pinning_menutitle">Закріплення вікон</string>
   <string name="hide_window_buttons_title">Сховати кнопки вікна</string>
   <string name="hide_window_buttons_summary">Кнопки вікна, які відображаються на правій стороні під час перегляду Біблії, приховані. Навігаційна панель вікна внизу все ще відображається, і ви можете відкрити спливаюче меню вікна, довго натискаючи її.</string>
   <string name="hide_bible_reference_overlay_title">Сховати накладене посилання</string>
   <string name="hide_bible_reference_overlay_summary">Не показувати напівпрозоре накладання посилань, коли програма перебуває в повноекранному режимі</string>
+  <string name="text_under_window_buttons_title">Показувати текст під кнопками вікон</string>
+  <string name="text_under_window_buttons_summary">Текст Біблії тягнеться до нижнього краю екрана, під панеллю кнопок вікон. Якщо вимкнено, під панеллю в нижніх вікнах, які вона охоплює, залишається вільна смуга.</string>
   <string name="full_screen_hide_buttons_pref_title">Сховати панель кнопок вікна y повноекранному режимі</string>
   <string name="full_screen_hide_buttons_pref_summary">При переході в повноекранний режим, автоматично сховати панель кнопок вікна, що знаходиться внизу екрана</string>
   <string name="prefs_hide_status_bar_title">Приховати рядок стану</string>
@@ -241,6 +369,8 @@
   <string name="word_not_found_in_dictionaries">Слово не знайдено в жодному словнику</string>
   <string name="prefs_top_margin_title_mm">Верхнє поле (%d мм)</string>
   <string name="font_size_title">Розмір шрифту</string>
+  <string name="font_preview_verse_number">16</string>
+  <string name="font_preview_verse">Бо так Бог полюбив світ, що віддав Сина Свого Єдинородного, щоб кожен, хто вірує в Нього, не загинув, але мав життя вічне.</string>
   <string name="font_size_title_pt">Розмір шрифту (%d точ)</string>
   <string name="prefs_font_text_size_summary">Налаштування розміру шрифту основного тексту</string>
   <string name="pref_font_family_label_name">Сімейство шрифтів (%s)</string>
@@ -253,9 +383,12 @@
   <string name="create_bookmark_with_a_note">Створити нову закладку з приміткою</string>
   <!--Colors preferences-->
   <string name="prefs_text_colors_menutitle">Налаштування кольору</string>
-  <string name="window_color_settings_title">Налаштування кольору вікон</string>
-  <string name="workspace_color_settings_title">Налаштування кольору робочої області за замовчуванням </string>
+  <string name="global_color_settings_title">Налаштування кольору (глобальні)</string>
+  <string name="window_color_settings_title">Налаштування кольору (вікно)</string>
+  <string name="workspace_color_settings_title">Налаштування кольору (робоча область)</string>
   <string name="color_workspace">Колір робочої області</string>
+  <!--Screen-reader state of the workspace colour swatch when the workspace has no colour of its own and follows the theme-->
+  <string name="color_workspace_default">Типовий</string>
   <string name="color_text">Колір тексту</string>
   <string name="color_background">Колір фону</string>
   <string name="colors_day_mode_title">Денний режим</string>
@@ -273,6 +406,9 @@
   <string name="copy_settings_to_workspace">Робоча область</string>
   <string name="copy_settings_to_window">Вікно %1$d (%2$s: %3$s)</string>
   <string name="copy_settings_to_global">Глобальні стандарти</string>
+  <string name="copy_settings_to_workspaces">В інші робочі області…</string>
+  <string name="copy_settings_to_global_defaults">У глобальні типові значення…</string>
+  <string name="menu_back">Назад</string>
   <string name="change_to_normal">Перейти до звичайного вікна</string>
   <string name="window_pin_mode">Прикріпити</string>
   <!--Notes screen-->
@@ -286,7 +422,6 @@
   <string name="download_source_last_updated">Останнє оновлення списків ресурсів: %s.</string>
   <string name="download_refreshing_book_list">Оновлення списку доступних ресурсів із серверів ресурсів…</string>
   <string name="download_source_message1">Ресурси завантажуються з слідуючих джерел:</string>
-  <string name="download_document_confirm_prefix">Завантажити</string>
   <string name="error_downloading">Під час завантаження сталася помилка. Перевірте підключення до Інтернету.</string>
   <string name="error_downloading_status">Сервер, на якому розміщено %1$s повернув помилку через %2$s (%3$d).</string>
   <string name="storage_space_warning">Недостатньо місця на пристрої.</string>
@@ -296,19 +431,25 @@
   <string name="chooce_language_hint">Мова</string>
   <string name="one_more_back_press">Повторно натисніть назад, щоб закрити програму</string>
   <string name="document_filter_results">%d ресурсів</string>
-  <string name="download_question_title">Ви хочете продовжити завантаження ресурсів?</string>
-  <string name="download_question_message">Якщо ви живете в країні, де переслідування,
-можливо, вам потрібно бути обережними щодо завантаження християнських матеріалів через Інтернет.
-Натомість, ви можете отримати zip файли модуля більш безпечно та встановити їх
-через \"Завантажити ресурси з Zip\". Ви впевнені, що хочете продовжити завантаження?
-Усі завантаження з серверів модулів зашифровані (HTTPS).</string>
-  <string name="do_not_ask_again">Так, більше не питати</string>
+  <string name="document_not_in_any_repository">%1$s немає в жодному репозиторії. Можливо, його потрібно встановити вручну, або спробуйте синхронізацію документів.</string>
+  <string name="activity_show_all">Показати все (%1$d)</string>
+  <string name="activity_failed_badge">Невдало: %1$d</string>
+  <string name="activity_attention_badge">Потребують уваги: %1$d</string>
+  <string name="activity_combined_badge">Невдало: %1$d, потребують уваги: %2$d</string>
+  <string name="activity_running_description">Виконується фонова робота</string>
+  <string name="activity_running">Виконується</string>
+  <string name="activity_recent">Нещодавні</string>
+  <string name="activity_clear_finished">Очистити завершені</string>
+  <string name="activity_title">Фонова активність</string>
+  <string name="activity_empty">Нічого не виконується</string>
+  <string name="activity_failed_toast">%1$s — див. меню</string>
   <string name="recommended_document">Рекомендовано!</string>
   <string name="about_version_history">Журнал версій: %s</string>
   <string name="download_errors">Помилки завантаження</string>
   <string name="failed_repositories_message">Не вдалося підключитися до сервера ресурсів: \n\n%s\n\n</string>
   <string name="failed_downloads_message">Не вдалося завантажити файли:\n\n%s\n\n</string>
   <string name="cant_delete_document">Цей ресурс не можна видалити.</string>
+  <string name="bad_document_warning">Цей ресурс має відомі проблеми.</string>
   <!--Install zip file-->
   <string name="install_zip">Завантажувати ресурси з файлів</string>
   <string name="install_zip_module">Завантажити біблійний модуль</string>
@@ -318,10 +459,9 @@
   <string name="checking_zip_file">Перевірка заданого файлу…</string>
   <string name="invalid_module">Файл не містить дійсний SWORD-модуль</string>
   <string name="install_zip_title">Будь ласка, зачекайте. Модулі завантажуються з файлу.</string>
-  <string name="overwrite_files">Наступні файли вже існують: %s Перезаписати?</string>
   <string name="overwrite_files_title">Перезаписати файли?</string>
   <string name="could_not_overwrite_files">Не вдалося перезаписати файли: %s. Крім того, встановлення пройшло успішно.</string>
-  <string name="install_do_you_want">Ви хочете встановити (%s) модуль?</string>
+  <string name="module_backup_restore">Цей файл є резервною копією документів AndBible. Відновити її документи?</string>
   <!--Daily Reading Plan-->
   <string name="rdg_plan_title">План читання</string>
   <string name="reading_plans_plural">Плани читання</string>
@@ -329,15 +469,8 @@
   <string name="rdg_plan_day">День %s</string>
   <string name="rdg_plan_set_start_date">Встановити дату початку…</string>
   <string name="set_current_day">Встановити як поточний день…</string>
-  <string name="msg_set_current_day_reading_plan">Це встановить сьогодні як поточний день у цьому плані та позначить усі попередні дні як прочитані. Продовжити?</string>
   <string name="done">Готово</string>
-  <string name="reset_plan_question">Ви впевнені, що хочете скинути цей план?</string>
   <string name="import_reading_plan">Імпортувати план читання…</string>
-  <string name="plan_duplicate_user_plan">
-         SD картка містить план читання користувача
-         jsword/readingplan з тією ж назвою, що і внутрішній план. Неможливо показати тут.
-         Перейменуйте файл на щось інше, залишивши його розширення як .properties
-    </string>
   <string name="plan_name_y1ntpspr">НЗ, Псалми та Приповісті за рік</string>
   <string name="plan_description_y1ntpspr">
         Надано дозволом HEARTLIGHT Internet Magazine,
@@ -376,7 +509,8 @@
   <string name="delete_index">Видалити індекс пошуку</string>
   <string name="about">Про</string>
   <string name="delete_doc">Видалити %s?</string>
-  <string name="delete_search_index_doc">Видалити індекс %s?</string>
+  <string name="download_again">Завантажити знову</string>
+  <string name="delete_docs_confirm">Видалити ці ресурси?</string>
   <!--Verse context menu-->
   <string name="notes">Виноски та посилання</string>
   <string name="share_verse">Поділитися...</string>
@@ -396,6 +530,7 @@
   <string name="assign_labels">Призначення етикетки</string>
   <string name="new_item">Нова</string>
   <string name="label_name_prompt">Назва</string>
+  <string name="new_label_default_name">Мітка %d</string>
   <string name="label_unlabelled">Без мітки</string>
   <string name="add_bookmark1">Закладка</string>
   <string name="add_bookmark3">Виділення</string>
@@ -409,18 +544,13 @@
   <string name="auto_assign_labels_title">Налаштування міток</string>
   <string name="auto_assign_labels">Автопризначення та улюблені мітки</string>
   <string name="auto_assign_labels1">Автоматично призначати мітку новим закладкам</string>
-  <string name="auto_assign_labels_primary">Автоматично призначити як основну</string>
+  <string name="auto_assign_labels_primary">Автоматично призначати як основну мітку</string>
   <!--can be removed-->
-  <string name="marker_style">Показувати лише позначку для виділеного тексту</string>
-  <string name="marker_style_whole_verse">Показувати лише позначку для закладок цілих віршів</string>
-  <string name="hide_style">Приховати закладки виділеного тексту</string>
-  <string name="hide_style_whole_verse">Сховати для закладок цілих віршів</string>
   <string name="bookmark_warning">В цьому ресурсі є закладки та/або примітки.</string>
   <string name="bookmark_warning2">
         Якщо структура документа змінилася, оновлення цього ресурсу може спричинити
         розташування цих закладок/нотаток переміститися всередину документа або повністю зникнути.
     </string>
-  <string name="bookmark_warning3">Ви все ще хочете оновити модуль?</string>
   <string name="bookmark_warning4">Перед оновленням рекомендується зробити резервну копію модуля.</string>
   <!--Sort orders used for Bookmarks and MyNotes-->
   <string name="sort_by_date">Сортувати за датою</string>
@@ -450,6 +580,8 @@
   <string name="rewind">Назад</string>
   <string name="forward">Вперед</string>
   <string name="tts_lang_not_available">Мова недоступна.</string>
+  <string name="tts_engine_not_available">Перетворення тексту на мовлення не працює на цьому пристрої. Переконайтеся, що мовленнєвий рушій встановлено й увімкнено в системних налаштуваннях перетворення тексту на мовлення.</string>
+  <string name="tts_audio_focus_denied">Не вдалося почати озвучення, бо інший застосунок використовує звук.</string>
   <!--Speak - Bible-->
   <string name="speak_speed_title">Швидкість озвучення</string>
   <string name="speak_and_play_earcons_title">Слухати і відтворювати короткі звуки для</string>
@@ -458,7 +590,11 @@
   <string name="speak_bookmarking_settings_title">Налаштування створення закладок</string>
   <string name="speak_bookmarks_menu_title">Прослухати із закладки</string>
   <string name="speak_advanced_settings">Розширене налаштування</string>
-  <string name="speak_sleep_timer_title">Таймер снy</string>
+  <string name="speak_sleep_timer_title">Таймер сну</string>
+  <string name="speak_sleep_timer_minutes">%d хв</string>
+  <string name="speak_sleep_timer_custom">Власний…</string>
+  <string name="speak_sleep_timer_off">Вимкнено</string>
+  <string name="speak_other_settings">Інше</string>
   <string name="speak_no_books_available">Немає книг для прослуховування</string>
   <string name="speak_general_error">Не вдалося запустити Озвучення для цієї книги</string>
   <string name="repeat_passage">Повторити уривок</string>
@@ -474,19 +610,68 @@
   <string name="conf_change_chapter">Зміни розділу</string>
   <string name="conf_change_title">Заголовки</string>
   <string name="conf_speak_footnotes">Виноски</string>
+  <string name="speak_links">Читати посилання та біблійні посилання</string>
   <string name="conf_speak_sleep_timer">Установити таймер сну</string>
   <string name="sleep_timer_title">Час сну в хвилинах</string>
   <string name="sleep_timer_set">Установити таймер сну. Таймер встановлений: %d хвилин.</string>
   <string name="sleep_timer_started">Таймер сну запущений, %d хвилин</string>
   <string name="sleep_timer_active_at">Таймер сну: залишилось %s хвилин.</string>
   <string name="speak_next">Наступний</string>
+  <string name="speak_close_bar">Закрити панель озвучення</string>
   <string name="speak_previous">Попередній</string>
+  <string name="widget_play">Відтворити</string>
   <string name="widget_toggle_sleep_timer">Переключити таймер сну</string>
-  <string name="widget_bookmark_helptext">Тут будуть появлятися кнопки для прослуховування закладок</string>
+  <!--Home-screen widgets (#184)-->
+  <string name="widget_speak_name">Озвучити</string>
+  <string name="widget_speak_text_name">Озвучити з текстом</string>
+  <string name="widget_listening_list_name">Список прослуховування</string>
+  <string name="widget_verse_name">Вірш</string>
+  <string name="widget_continue_from">Продовжити з %1$s · %2$s</string>
+  <string name="widget_continue_listening">Продовжити прослуховування</string>
+  <string name="widget_paused">Призупинено</string>
+  <string name="widget_percent">%d %%</string>
+  <string name="widget_status_line">%1$s · %2$d %% · %3$s</string>
+  <string name="widget_listening_list_empty_title">Закладок для озвучення ще немає</string>
+  <string name="widget_listening_list_empty_text">Тут з\'являються закладки з позначкою «Озвучення». Увімкніть автоматичні закладки в налаштуваннях озвучення або додайте позначку до будь-якої закладки.</string>
+  <string name="widget_open_app">Відкрити AndBible</string>
+  <string name="widget_open_app_to_load">Відкрийте AndBible, щоб завантажити вірші</string>
+  <string name="widget_verse_unavailable_no_bible">Встановіть Біблію, щоб бачити тут вірші</string>
+  <string name="widget_verse_unavailable_label_missing">Позначки цього віджета більше не існує. Торкніться, щоб вибрати вірші.</string>
+  <string name="widget_verse_unavailable_label_empty">Ця позначка ще не має закладок із Біблії. Торкніться, щоб вибрати інші вірші.</string>
+  <string name="widget_verse_unavailable_no_reading_plan">Жоден план читання не активний. Торкніться, щоб вибрати інші вірші.</string>
+  <string name="widget_verse_source_random_whole_bible">Випадковий вірш</string>
+  <string name="widget_verse_source_random_new_testament">Випадковий вірш · Новий Заповіт</string>
+  <string name="widget_verse_source_random_psalms_proverbs">Випадковий вірш · Псалми та Приповісті</string>
+  <string name="widget_shuffle">Інший випадковий вірш</string>
+  <string name="widget_speak_verse">Озвучити вірш</string>
+  <string name="widget_verse_config_title">Віджет вірша</string>
+  <string name="widget_verse_config_source_label">Вірші з</string>
+  <string name="widget_verse_config_source_label_option">Позначки</string>
+  <string name="widget_verse_config_source_random">Випадковий вірш</string>
+  <string name="widget_verse_config_random_whole">Уся Біблія</string>
+  <string name="widget_verse_config_random_nt">Новий Заповіт</string>
+  <string name="widget_verse_config_random_psalms_proverbs">Псалми та Приповісті</string>
+  <string name="widget_verse_config_source_plan">Сьогоднішній план читання</string>
+  <string name="widget_verse_config_changes">Зміна</string>
+  <string name="widget_verse_config_daily">Щодня</string>
+  <string name="widget_verse_config_every_few_hours">Кожні кілька годин</string>
+  <string name="widget_verse_config_on_shuffle">Лише коли я торкаюся «Інший вірш»</string>
+  <string name="widget_verse_config_bible">Біблія</string>
+  <string name="widget_verse_config_bible_default">Типова (%s)</string>
+  <string name="widget_verse_config_show_buttons">Показувати кнопки зміни вірша та озвучення</string>
+  <string name="widget_verse_config_show_source">Показувати джерело і дату</string>
+  <string name="widget_verse_config_add">Додати віджет</string>
+  <string name="widget_verse_config_save">Зберегти</string>
+  <string name="widget_verse_source_reading_plan">Сьогоднішнє читання</string>
   <string name="speak_status_stopped">зупинено</string>
   <string name="speak_autobookmarking_disabled">Автоматичне створення закладок вимкнуто!</string>
   <string name="system_speak_settings">Відкрити системні налаштування TTS</string>
   <string name="auto_assing_labels_help1">Тут ви можете налаштувати, які мітки автоматично призначаються створеним вами закладкам.</string>
+  <!--Round 17b: WORKSPACE-only help intro, replacing the stale values-en/strings.xml copy of
+         auto_assing_labels_help1 that still described the "Selected labels" section this round
+         removed from WORKSPACE. New English string rather than editing the old one, so the ~54
+         existing translations of auto_assing_labels_help1 (still used by ASSIGN) stay intact.-->
+  <string name="auto_assign_labels_help_intro_workspace">Тут можна додавати, змінювати й видаляти мітки та налаштовувати, які з них автоматично призначаються закладкам, що ви створюєте.\n\nНедавні мітки: нещодавно використані мітки.\nІнші мітки: усі решта міток.\n\nВикористайте параметри фільтра в рядку пошуку, щоб бачити лише автоматично призначені або улюблені мітки.</string>
   <!--parameter is ether setting_scope_window or setting_scope_workspace-->
   <string name="setting_scope">Цей параметр застосовується до %s.</string>
   <string name="setting_scope_window">це вікно</string>
@@ -569,6 +754,7 @@
   <string name="backup_backup_title">Резервне копіювання куди?</string>
   <string name="backup_backup_message">Резервне копіювання на телефон або в інше місце за допомогою функції Поділитись (електронна пошта, Google Drive тощо)?</string>
   <string name="backup_phone_storage">Пам\'ять телефону</string>
+  <string name="backup_save_to_files">Зберегти у Файли</string>
   <string name="backup_and_restore">Резервне копіювання та відновлення</string>
   <string name="backup_modules2">Резервне копіювання документів у…</string>
   <string name="backup_app2">Резервне копіювання програми (.apk-файл) до…</string>
@@ -583,15 +769,16 @@
   <!--Restore = overwrite existing. Import = merge into existing-->
   <string name="backup_restore_from2">Відновити або Імпортувати з...</string>
   <string name="backup_restore2">Відновити або Імпортувати</string>
-  <string name="overwrite_something">Імпортувати %s?</string>
   <!--What items (study pads, bookmarks etc) user wants to restore from app db backup file?-->
   <string name="restore_database">Відновити файл бази даних</string>
-  <string name="restore_confirmation">Перезаписати Мої примітки, Закладки, Блокноти, Плани Читання та Робочі Області?</string>
   <string name="restore_success">Мої примітки, Закладки, Блокноти, Плани Читання та Робочі Області відновлено успішно</string>
   <string name="downloading_backup">Завантаження файлу резервної копії…</string>
   <string name="loading_backup">Завантаження бази даних із резервної копії…</string>
   <string name="backup_success2">Мої примітки, Закладки, Блокноти, Плани Читання та Робочі Області, резервне копіювання яких успішно виконано.</string>
   <string name="backup_modules_success">Резервне копіювання вибраних модулів виконано успішно.</string>
+  <string name="backup_modules_conflict">Резервну копію не створено: %1$s і %2$s обидва містять файл %3$s з різним вмістом. Виберіть лише один із них і спробуйте знову.</string>
+  <!--One of the two books in backup_modules_conflict: book name, its module version, the folder it is installed in.-->
+  <string name="backup_modules_conflict_book">%1$s (версія %2$s, тека %3$s)</string>
   <string name="backup_modules_email_subject_2">%s резервне копіювання модулів</string>
   <string name="backup_modules_email_message_2">Вкладено %1$s резервну копію ваших модулів, яка містить наступні модулі: %2$s</string>
   <string name="backup_email_subject_2">%s резервне копіювання бази даних</string>
@@ -600,21 +787,51 @@
   <string name="exported_studypads_message">Під\'єднано вашу базу даних \"%s\", що містить Закладки та Нотатки, пов\'язані з вибраний StudyPad-ом</string>
   <string name="restore_unsuccessfull">Відновити базу даних не вдалося. Можливо, ви дали недійсний файл бази даних.</string>
   <string name="send_backup_file">Надіслати файл резервної копії</string>
+  <string name="export_destination_title">Куди експортувати?</string>
+  <string name="export_destination_message">Збережіть експорт на цей телефон або надішліть його кудись через «Поділитись».</string>
+  <string name="send_export_file">Надіслати файл експорту</string>
   <string name="backup_modules_title">Виберіть модулі для резервного копіювання</string>
   <string name="install_zip_canceled">Встановлення модуля скасовано</string>
-  <string name="ask_restore_or_import">База даних для %s може бути або відновлена (тобто наявну базу даних буде видалено і замінено вибраною) або імпортована (вибрану базу даних буде імпортовано до наявної). Що ви хочете зробити?</string>
   <string name="restore">Відновлення</string>
   <string name="import2">Імпортувати</string>
+  <!--Name of the user's own copy of an add-on collection label when its name is taken. %1$s: the original name.-->
+  <string name="addon_label_copy_name">%1$s (копія)</string>
+  <!--Add-on bookmark collections (read-only labels installed as add-on modules)-->
+  <!--Label name followed by the add-on module it comes from, e.g. "Comfort · Memory verses". %1$s: label, %2$s: module name.-->
+  <string name="addon_label_with_module">%1$s · %2$s</string>
+  <!--Info line in the label editor of a read-only add-on label. %1$s: the module name.-->
+  <string name="addon_label_from_module">Із додатка %1$s</string>
+  <string name="addon_label_from_module_hint">Відкрити додаток у менеджері документів</string>
+  <string name="addon_label_read_only_note">Ця позначка, її закладки та її StudyPad належать додатку і не можуть бути змінені. Ви можете додати її до улюблених, вибрати, як її показує цей робочий простір, і додавати закладки до її віршів для себе.</string>
+  <string name="addon_copy_to_my_labels">Копіювати до моїх позначок</string>
+  <!--%1$s: name of the new, editable label.-->
+  <string name="addon_label_copied">Скопійовано до вашої позначки \"%1$s\"</string>
+  <!--Toast when a change to add-on collection content is refused. %1$s: the module name or initials.-->
+  <string name="addon_read_only">Цей вміст походить із додатка %1$s і не може бути змінений. Скористайтеся «Копіювати до моїх позначок», щоб отримати копію для редагування.</string>
+  <!--Same as addon_read_only when the add-on that owns the content is unknown.-->
+  <string name="addon_read_only_unknown">Цей вміст походить із додатка і не може бути змінений. Скористайтеся «Копіювати до моїх позначок», щоб отримати копію для редагування.</string>
+  <!--Toast when "Copy to my labels" fails.-->
+  <string name="addon_label_copy_failed">Не вдалося скопіювати позначку</string>
+  <!--After a backup restore or StudyPad import. %1$d: the number of skipped items.-->
+  <plurals name="addon_items_skipped">
+    <item quantity="one">%1$d елемент колекції додатка пропущено. Скористайтеся «Копіювати до моїх позначок» на позначці, щоб отримати власну копію.</item>
+    <item quantity="few">%1$d елементи колекції додатка пропущено. Скористайтеся «Копіювати до моїх позначок» на позначці, щоб отримати власну копію.</item>
+    <item quantity="many">%1$d елементів колекції додатка пропущено. Скористайтеся «Копіювати до моїх позначок» на позначці, щоб отримати власну копію.</item>
+    <item quantity="other">%1$d елемента колекції додатка пропущено. Скористайтеся «Копіювати до моїх позначок» на позначці, щоб отримати власну копію.</item>
+  </plurals>
   <!--First argument is the name of first label, second and third are the counts of labels & bookmarks, respectively-->
   <string name="bookmarks_db_stats">«%1$s» та %2$s інша(-их) мітка(-ок) / блокнот(-ів) та %3$s закладок</string>
   <!--About-->
-  <string name="module_about_copyright">Aвторські права: %s</string>
+  <string name="module_about_copyright">Авторські права: %s</string>
   <string name="module_about_installed_version">Встановлена версія: %1$s (%2$s)</string>
   <string name="module_about_latest_version">Остання версія: %1$s (%2$s)</string>
   <string name="module_about_versification">Версія: %s</string>
   <string name="module_about_repository">Сервер розповсюдження: %s</string>
   <string name="module_about_osisId">OSIS ID: %s</string>
   <!--Bug reporting-->
+  <string name="startup_log_folder">Тека журналів</string>
+  <string name="open_log_folder">Відкрити теку журналів</string>
+  <string name="startup_report_bug">Повідомити про помилку</string>
   <string name="send_bug_report_title">Відгук / звіт про помилку</string>
   <string name="report_bug_email_subject_3">[%1$s] Звіт про помилку для %2$s %3$s</string>
   <string name="report_bug_big_heading">БУДЬ ЛАСКА, НАПИШІТЬ ВІДГУК АБО ЗВІТ ПРО ПОМИЛКУ НАД ЦИМ РЯДКОМ</string>
@@ -637,27 +854,46 @@
   <string name="doc_type_all">Усі види</string>
   <string name="doc_type_bible">Біблія</string>
   <string name="doc_type_commentary">Коментар</string>
+  <!--Title of the second reading-toolbar button's quick sheet: commentaries, dictionaries, books and maps-->
+  <string name="documents_sheet_title">Документи</string>
   <string name="doc_type_dictionary">Словник</string>
   <string name="doc_type_book">Книга</string>
   <string name="doc_type_map">Карта</string>
   <string name="doc_type_addons">Додаткові компоненти</string>
+  <!--Round 17e-1: header for a TYPE-grouped list's category that has no dedicated bucket
+         (CrossWire DAILY_DEVOTIONS/GLOSSARY/QUESTIONABLE/ESSAYS/IMAGES etc.), distinct from "All"
+         which means "no specific value / could be any" in a filter context.-->
+  <string name="doc_type_other">Інше</string>
+  <string name="document_type_label">Тип ресурсу</string>
   <!--Languages-->
   <string name="lang_default">За замовчуванням</string>
   <!--General-->
   <string name="okay">ОК</string>
   <string name="cancel">Скасувати</string>
-  <string name="discard_changes_confirmation">Відхилити незбережені зміни?</string>
+  <!--Settings editor sheets T5 — SettingsEditorSheet header-->
+  <string name="settings_editor_back">Назад</string>
+  <string name="settings_editor_close">Закрити</string>
+  <string name="settings_editor_apply">Застосувати</string>
+  <string name="discard">Відхилити</string>
+  <string name="remove">Вилучити</string>
+  <string name="overwrite">Перезаписати</string>
+  <string name="set_current_day_action">Встановити день</string>
   <string name="yes">Так</string>
   <string name="no">Ні</string>
   <string name="error">Помилка</string>
   <string name="please_wait">Будь ласка, зачекайте...</string>
   <string name="all">Всі</string>
   <string name="reset_generic">Скинути</string>
-  <string name="watch_tutorial_video">Дивитись навчальне відео (на англ.)</string>
+  <string name="watch_tutorial_video_plain">Дивитися навчальне відео</string>
   <string name="verse_not_found">Вірш не знайдено</string>
   <!--Errors-->
+  <string name="crash_recovery_continue">Продовжити</string>
   <string name="report_error">Надіслати звіт</string>
   <string name="error_occurred">Сталася помилка</string>
+  <!--#4176: the crash safe mode, shown after the app crashed while starting-->
+  <string name="startup_crash_lead">Застосунок зупинився під час запуску</string>
+  <string name="startup_crash_detail">Будь ласка, надішліть нам звіт про помилку, щоб ми могли її виправити. Він містить подробиці помилки та відомості про ваш пристрій і версію застосунку.</string>
+  <string name="startup_crash_try_again">Спробувати знову</string>
   <string name="error_occurred_crash_last_time">Востаннє, коли ви користувались програмою, вона аварійно завершила роботу. Щоб допомогти нам у виправленні помилки, ми будемо вдячні, якщо ви надішлете нам звіт про помилку.</string>
   <string name="error_occurred_with_link">Сталася помилка. %s</string>
   <string name="error_no_content">Немає вмісту для вибраного вірша</string>
@@ -666,8 +902,28 @@
   <string name="error_key_not_in_document2">%1$s не знайдено в ресурсі %2$s.</string>
   <string name="empty_list">Немає елементів для відображення</string>
   <string name="error_skip">Пропустити</string>
+  <!--#4112: shown at startup when a database file holding the user's data is damaged. %1$s is a comma-separated list of database file names.-->
+  <string name="corrupt_database_headline">AndBible не може відкрити частину ваших даних</string>
+  <string name="corrupt_database_files_detail">Ці файли не вдалося відкрити: %1$s. Нічого не змінено й не видалено. Скидання починає їх з порожнього стану й залишає кожен пошкоджений файл на цьому пристрої, перейменований з .corrupt- та датою й часом.</string>
+  <string name="corrupt_database_reset">Скинути пошкоджені дані</string>
+  <!--#4112: the reset of damaged data failed. %1$s is the database file name.-->
+  <string name="corrupt_database_reset_failed">Не вдалося скинути пошкоджені дані: не вдалося відсунути вбік %1$s. Нічого не змінено. Ви можете спробувати ще раз, надіслати звіт про помилку або скористатися «Резервним копіюванням та відновленням».</string>
+  <!--#4112: notification and widget text when a widget, the media button or the speak notification could not open the app's data because it is damaged.-->
+  <string name="damaged_data_needs_attention">Дані застосунку потребують уваги. Торкніться, щоб відкрити застосунок.</string>
+  <string name="debug_test_error">Тестова помилка (збірка для налагодження)</string>
+  <string name="bug_report_prepare_failed">Не вдалося підготувати або надіслати звіт. Можна спробувати знову або скористатися «Резервне копіювання й відновлення», щоб зберегти свої дані.</string>
+  <string name="bug_report_desktop_text">Далі вас запитають, де зберегти файл звіту про помилку. Потім ви отримаєте інструкції щодо надсилання його команді розробників.</string>
   <string name="bug_report_email_title">Надіслати звіт про помилку електронною поштою</string>
   <string name="bug_report_email_text">Далі, виберіть бажану програму електронної пошти (наприклад, Gmail), щоб надіслати звіт команді розробників.</string>
+  <string name="bug_report_manual_title">Надіслати звіт електронною поштою</string>
+  <string name="bug_report_manual_text_saved">Звіт збережено в <b>%1$s</b>.\n\nБудь ласка, надішліть листа на <b>%2$s</b> і додайте цей файл; поштова програма не може додати його за вас. Запропонована тема: <b>%3$s</b>. У повідомленні розкажіть, що ви робили і що сталося.</string>
+  <string name="bug_report_manual_text_unsaved">Звіт збережено в обраному вами місці.\n\nБудь ласка, надішліть листа на <b>%1$s</b> і додайте збережений файл звіту; поштова програма не може додати його за вас. Запропонована тема: <b>%2$s</b>. У повідомленні розкажіть, що ви робили і що сталося.</string>
+  <string name="bug_report_subject_suggestion">Помилка AndBible %1$s: &lt;короткий опис&gt;</string>
+  <string name="bug_report_attach_line">Будь ласка, додайте файл %1$s</string>
+  <string name="bug_report_copy_subject">Копіювати тему</string>
+  <string name="bug_report_copy_path">Копіювати шлях до файлу</string>
+  <string name="bug_report_open_folder">Відкрити теку</string>
+  <string name="bug_report_copy_address">Скопіювати адресу</string>
   <!--Notifications-->
   <string name="notification_channel_tts_status">Синтез мовлення</string>
   <string name="notification_channel_progress_status">Сповіщення про стан виконання завантаження модулів і т.д.</string>
@@ -691,27 +947,43 @@
   <string name="search_settings">Налаштування пошуку</string>
   <string name="dismiss">Відхилити</string>
   <string name="workspace_listing_with_current">%s (поточн.)</string>
+  <string name="workspace_manage_workspaces">Керування робочими областями…</string>
   <!--Beta notice-->
   <string name="beta_notice_title">Це бета-версія!</string>
-  <string name="beta_notice_content_1">
-У бета-версії є нові функції, які ще не перевірені належним чином, і, тому, використання
-бета-версії може спричинити несподівану поведінку, помилки. Звичайним читачам
-Біблії рекомендується замість цього використовувати стабільну версію.
-  </string>
-  <string name="beta_notice_content_2">
-        Користувачам бета-версії рекомендується повідомляти про помилки
-        через Google Play або (бажано) через %s.
-    </string>
-  <string name="beta_notice_content_3">Якщо ви програміст, рекомендуємо внести виправлення
-        помилок через %s самим. :-)</string>
-  <string name="beta_notice_github_issues">Проблеми з Github</string>
-  <string name="beta_notice_github">Github</string>
+  <string name="beta_notice_github_issues">Проблеми з GitHub</string>
+  <string name="beta_notice_github">GitHub</string>
   <string name="beta_notice_dismiss_until_update">Відхилити до наступного оновлення</string>
-  <string name="stable_notice_title">Додаток оновлено!</string>
-  <string name="upgrade_video_message">Будь ласка, перегляньте відео з новими функціями цього випуску (%s).</string>
-  <string name="stable_notice_par1">Нова версія %1$s \"%2$s\" програми успішно встановлена!</string>
-  <string name="new_sync_targets_notice_title">Доступні нові налаштування синхронізації</string>
-  <string name="new_sync_targets_notice_message">У цій версії AndBible з\'явилися додаткові цілі синхронізації: Мої ресурси, налаштування ШІ та прогрес читання. Якщо ви хочете їх увімкнути, це можна зробити в налаштуваннях синхронізації пристрою.</string>
+  <!--The developer's special notice above the standard beta notice (BetaNotice, :sharedUi). One whole
+         paragraph, list item or link text per string; %s placeholders take links or menu item names.-->
+  <string name="beta_special_heading">ОСОБЛИВЕ ПОВІДОМЛЕННЯ РОЗРОБНИКА ДЛЯ БЕТА-ТЕСТЕРІВ (листопад 2026)</string>
+  <string name="beta_special_intro_android">Ласкаво просимо до бета-версії AndBible 6.0! Це найбільша зміна в історії AndBible. Увесь застосунок переписано з новим набором інструментів інтерфейсу, а сам інтерфейс переосмислено: кожен екран переглянуто, і більшість із них отримали суттєві покращення зручності на додачу до оновленого вигляду Material 3.</string>
+  <string name="beta_special_intro_ios">Ласкаво просимо до бета-версії AndBible 6.0! Якщо ви користувалися AndBible для iOS 1.0, це велика зміна: версія 6.0 замінює її спільним застосунком AndBible, тим самим, що працює на Android, iPhone, iPad і Mac з Apple Silicon, Windows та Linux. Він побудований на коді, який понад десять років служить користувачам Android, переписаний з новим набором інструментів інтерфейсу, а сам інтерфейс переосмислено: кожен екран переглянуто, і більшість із них отримали суттєві покращення зручності.</string>
+  <string name="beta_special_intro_desktop">Ласкаво просимо до бета-версії AndBible 6.0 і до AndBible на Windows та Linux! Це перша настільна версія AndBible: той самий застосунок тепер працює на Android, iPhone, iPad і Mac з Apple Silicon, Windows та Linux. Він побудований на коді, який понад десять років служить користувачам Android, переписаний з новим набором інструментів інтерфейсу, а сам інтерфейс переосмислено: кожен екран переглянуто, і більшість із них отримали суттєві покращення зручності.</string>
+  <string name="beta_special_redesign">Переосмислений інтерфейс: зрозуміліші меню, налаштування та діалоги, послідовніша навігація та багато дрібних покращень робочих процесів у всьому застосунку.</string>
+  <string name="beta_special_data_kept">Усі ваші функції, дані та налаштування залишилися на місці.</string>
+  <string name="beta_special_platforms">Той самий застосунок тепер працює на Android, iPhone, iPad і Mac з Apple Silicon, Windows та Linux. Нові платформи теж перебувають на тестуванні.</string>
+  <string name="beta_special_additions_android">Два менші доповнення: синхронізація через WebDAV (ваш власний сервер, NAS або будь-яка служба WebDAV, на додачу до Google Drive і Nextcloud) та новий пошуковий індекс, який після оновлення один раз автоматично перебудовується.</string>
+  <string name="beta_special_one_app">Один застосунок на всіх ваших пристроях: ті самі функції та робочі процеси на телефоні, планшеті й комп\'ютері.</string>
+  <string name="beta_special_sync_ios">Синхронізація між вашими пристроями через Nextcloud, WebDAV (ваш власний сервер, NAS або будь-яка служба WebDAV) чи iCloud Drive.</string>
+  <string name="beta_special_sync_desktop">Синхронізація між вашими пристроями через Nextcloud або WebDAV (ваш власний сервер, NAS або будь-яка служба WebDAV).</string>
+  <string name="beta_special_feedback">Якщо чогось бракує, воно працює інакше, ніж раніше, або його стало важче знайти, будь ласка, повідомте нам, навіть якщо це може бути навмисно.</string>
+  <string name="beta_special_backup">Перед тестуванням варто зробити резервну копію (Головне меню → %s).</string>
+  <string name="beta_special_beta_warning">Це бета-версія: не все завершено чи повністю протестовано, і вона може містити помилки. Користуючись нею, ви стаєте бета-тестером, а ваші звіти про помилки допомагають зробити фінальний випуск якісним.</string>
+  <string name="beta_special_leave_beta_android">Якщо ви не збиралися тестувати, ви можете вийти з %s і повернутися до стабільної версії.</string>
+  <string name="beta_special_report">Будь ласка, повідомляйте про помилки через %1$s (бажано) або Головне меню → %2$s.</string>
+  <string name="beta_special_report_android">Будь ласка, повідомляйте про помилки через %1$s (бажано), Google Play або Головне меню → %2$s.</string>
+  <string name="beta_special_other_devices_title">AndBible на ваших інших пристроях</string>
+  <string name="beta_special_other_devices_intro">Та сама бета-версія доступна для всіх ваших пристроїв:</string>
+  <string name="beta_special_other_android">Android: приєднайтеся до %1$s або завантажте APK з найновішого бета-випуску на %2$s.</string>
+  <string name="beta_special_play_beta_link">бета-програми в Google Play</string>
+  <string name="beta_special_other_apple">iPhone, iPad і Mac з Apple Silicon: установіть застосунок Apple TestFlight і приєднайтеся до %s.</string>
+  <string name="beta_special_testflight_link">публічної бета-версії AndBible</string>
+  <string name="beta_special_other_desktop">Windows (.msi) і Linux (.deb або AppImage): завантажте їх з найновішого бета-випуску на %s.</string>
+  <string name="beta_special_installation_guide">Покрокові інструкції містяться в %s.</string>
+  <string name="beta_special_installation_guide_link">посібнику зі встановлення</string>
+  <string name="beta_special_regards">З найкращими побажаннями, Туомас</string>
+  <string name="beta_special_sponsor">P.S. Ви можете фінансово підтримати розробку AndBible, %s.</string>
+  <string name="beta_special_sponsor_link">спонсоруючи години розробки</string>
   <string name="open_settings">Відкрити налаштування</string>
   <!--History-->
   <string name="history_for">Журнал (%1$s: Вікно %2$d)</string>
@@ -741,8 +1013,10 @@
   <string name="help_search_title">Пошук</string>
   <!--TODO: to be removed-->
   <string name="help_search_text2">Текст пошуку може містити спеціальні символи: *, AND, OR, NOT</string>
+  <string name="help_search_bible">Виберіть, як зіставляються слова: «Усі слова» знаходить вірші, що містять кожне слово, «Будь-яке слово» — вірші, що містять принаймні одне, а «Фраза» — слова поруч у цьому порядку.\n\nУ пошуку також можна використовувати * та ? як символи підстановки (наприклад, bless* знаходить blessed і blessing), поєднувати терміни за допомогою AND, OR і NOT та шукати номери Стронга безпосередньо (наприклад, strong:h0430).</string>
+  <string name="help_search_epub">Виберіть, як зіставляються слова: «Усі слова» знаходить уривки, що містять кожне слово, «Будь-яке слово» — уривки, що містять принаймні одне, а «Фраза» — слова поруч у цьому порядку.\n\n«Необроблений синтаксис запиту» передає ваш текст пошуковому рушію без змін, тож можна писати власний запит: grace AND faith, grace OR faith, grace NOT faith, \"hope of glory\" для точної фрази, bless* для будь-якого слова, що починається з bless, і grace NEAR faith, щоб знайти їх поруч.</string>
   <string name="help_search_details">Будь ласка, перегляньте %s для отримання додаткової інформації</string>
-  <string name="help_apache_lucene">Apache Lucene — синтаксис аналізатора запитів</string>
+  <string name="help_search_syntax">Синтаксис пошуку</string>
   <string name="help_fts5">Синтаксис повнотекстових запитів FTS5</string>
   <string name="help_workspaces_title">Робочі області</string>
   <string name="help_workspaces_text">
@@ -750,13 +1024,16 @@
 можна отримати через пункт «Робочі області» в меню параметрів (верхній правий кут). Швидкий спосіб отримати доступ до робочих областів можна через
 натискання пальцем вниз на панелі інструментів. Ви також можете використовувати рухи пальцем вліво та вправо над панеллю інструментів, щоб перейти до
 попередньої / наступньої робочої області.</string>
+  <string name="help_study_tools_title">Інструменти вивчення</string>
+  <string name="help_study_tools_text">Торкніться номера Стронга, щоб знайти у словнику грецьке чи єврейське слово, що стоїть за віршем. Торкніться перехресного посилання, щоб прочитати його у вікні посилань, не втрачаючи місця в тексті.</string>
+  <string name="help_look_and_feel_title">Вигляд</string>
+  <string name="help_look_and_feel_text">Нічний режим, розмір і гарнітура шрифту, кольори та поля містяться в розділі «Параметри тексту» меню параметрів (три крапки у верхньому правому куті). Їх можна задати для всіх робочих областей, для однієї робочої області або для окремого вікна.</string>
   <string name="help_hidden_features_title">Приховані ярлики</string>
   <string name="help_hidden_features_text">
        Проведіть пальцем вниз з панелі інструментів, щоб відобразити селектор робочої області.
         Довго натискайте кнопку вікна, щоб швидко мінімізувати.
          Довго натискайте кнопку панелі інструментів Озвучити, щоб швидко перейти до налаштувань відтворення читання.
-         Довго натискайте назву місця вірша на панелі інструментів, щоб перейти до вибору молуля / документа.
-         Довго натискайте кнопку Назад, щоб отримати доступ до списку журналу / історії.</string>
+         Довго натискайте назву місця вірша на панелі інструментів, щоб перейти до вибору молуля / документа.</string>
   <string name="help_window_pinning_title">Закріплення вікон</string>
   <string name="help_window_pinning_text">
 Ви можете увімкнути закріплення вікон з меню параметрів (три крапки, правий верхній кут).
@@ -767,10 +1044,13 @@
 мати відкритими біблійні ресурси та швидко перемикатися між коментарями та
 іншим додатковим матеріалом під час вивчення Біблії.</string>
   <!--Welcome text-->
-  <string name="redownload_documents">Швидке перезавантаження</string>
-  <string name="welcome_message">Дякуємо за завантаження %s. На даний момент біблії та інші ресурси не встановлені. Щоб продовжити, будь ласка, встановіть
-принаймні 1 ресурс, завантаживши з Інтернету, або завантаживши із zip-файлу
-резервного копіювання.</string>
+  <string name="welcome_intro">У вашій бібліотеці ще немає ресурсів. Додайте кілька, щоб почати.</string>
+  <string name="welcome_redownload_row_hint">Вибрати з раніше встановлених ресурсів</string>
+  <string name="welcome_download_row_hint">Переглянути онлайн-каталог</string>
+  <string name="welcome_restore_row_hint">Файл бази даних із закладками та примітками</string>
+  <string name="welcome_link_website">Вебсайт</string>
+  <string name="welcome_link_github">GitHub</string>
+  <string name="welcome_link_video">Відео</string>
   <!--Supported file formats for documents-->
   <!--argument is app_name_andbible (AndBible).-->
   <string name="choose_file">Ви повинні вибрати файл, який ви хочете завантажити в %s.</string>
@@ -784,14 +1064,10 @@
   <string name="format_ttf">Шрифти TTF (*.ttf)</string>
   <string name="format_csv_prompts">Доповнення до промптів ШІ (*.csv)</string>
   <string name="format_studypads">Блокноти з баз даних AndBible (*.abdb)</string>
-  <string name="redownload_message">
-        Знайдено список попередніх книг / ресурсів. Клацніть нижче, щоб легко завантажити їх знову.
-    </string>
   <!--Uncategorized-->
   <string name="close">Закрити</string>
+  <string name="reading_toolbar_options">Більше параметрів</string>
   <string name="something_with_parenthesis">%1$s (%2$s)</string>
-  <string name="first_time_help_do_not_show_again">Зрозуміло</string>
-  <string name="first_time_help_show_next_time">Показати знову наступного разу</string>
   <string name="strongs_mode_title">Виберіть режим Стронга</string>
   <string name="download_dialog_message">Не вдалося завантажити слідуючі книги:</string>
   <string name="journal_description">Редаговані користувачем блокноти зі спеціальним текстом та закладками</string>
@@ -810,7 +1086,6 @@
   <string name="give_passphrase_for_module">Ресурс %s зашифрований, потрібно парольну фразу для розблокування</string>
   <string name="unlock_module">Встановити парольну фразу модуля</string>
   <string name="unlock_info">Інформація про розблокування зашифрованого модуля</string>
-  <string name="try_again_passphrase">Парольна фраза не спрацювала, спробувати ще раз?</string>
   <string name="show_unlock_info">Модуль і інформацію про розблокування </string>
   <string name="prefs_experimental_features_title">Експериментальні функції</string>
   <string name="prefs_experimental_features_summary">Вибрати, які експериментальні функції увімкнути. Ці функції ще в розробці та можуть змінитися або бути видалені</string>
@@ -843,9 +1118,6 @@
   <string name="active_window_indicator_summary">Виділіть кути вікна, щоб розпізнати, яке вікно активне</string>
   <string name="app_licence_title">Ліцензія з відкритим кодом</string>
   <string name="how_to_contribute">Як внести свій внесок?</string>
-  <string name="confirm_delete_bookmarks">Видалити %d закладки та їх примітки?</string>
-  <string name="confirm_delete_orphaned_bookmarks">Вибрана мітка прикріплена до %d закладок, які не мають інших міток. Бажаєте видалити ці закладки разом із мітками?</string>
-  <string name="delete_label_and_bookmarks">Видалити мітку та закладки</string>
   <string name="delete_label_only">Видалити лише мітку</string>
   <string name="module_size_megabytes">%.1f MB</string>
   <string name="tell_friend_title">Порекомендувати другові</string>
@@ -876,8 +1148,6 @@
   <string name="old_webview">Пакет Android WebView застарілий (%1$s). Вам потрібно оновити пакет Android WebView принаймні до версії %2$s, щоб використовувати %3$s. Для більшості пристроїв це можна зробити через %4$s.</string>
   <string name="play">Google Play</string>
   <string name="proceed_anyway">Все одно продовжити</string>
-  <string name="proceed">Продовжити</string>
-  <string name="rate_title">Оцінка та огляд додатка</string>
   <string name="rate_message5">
         Позитивні та докладні відгуки дуже допомагають AndBible Open Source Project. Щиро Дякуємо! Рясних Божих Вам Благословінь!
     </string>
@@ -924,13 +1194,11 @@
   <string name="display_mode_underline">Підкреслення</string>
   <string name="display_mode_marker">Лише маркер</string>
   <string name="display_mode_hidden">Приховано</string>
+  <string name="display_mode_inherit">Так само, як вибір</string>
   <string name="workspace_override_indicator">Ця мітка має специфічний для робочої області режим відображення</string>
   <string name="primary_label">Основна мітка</string>
   <string name="favourite_label">Улюблена мітка</string>
   <string name="edit_label">Редагувати мітку</string>
-  <string name="delete_label_confirmation">Видалити мітку закладки \"%s\"? Також будуть видалені всі блокнотні примітки пов’язані з цею міткою.</string>
-  <string name="bookmark_underline_style_arbitrary">Стиль підкреслення закладок для виділеного тексту</string>
-  <string name="bookmark_underline_style_whole_verse">Стиль підкреслення закладок для цілих віршів</string>
   <string name="active_labels">Вибрані мітки</string>
   <string name="recent_labels">Останні мітки</string>
   <string name="other_labels">Інші мітки</string>
@@ -939,7 +1207,7 @@
   <string name="book_menu_show_long_book_name">Показати довгу назву книги</string>
   <string name="book_menu_show_progress_bars">Показати смуги прогресу</string>
   <string name="reset_workspace_labels">Скинути налаштування автоматичного призначення та налаштування улюблених для цієї робочої області?</string>
-  <string name="reset_hide_labels">Скинути налаштування для приховування заданих налаштувань мітків?</string>
+  <string name="clear_auto_assign_labels">Очистити мітки автопризначення</string>
   <string name="reorder">Змінити порядок</string>
   <string name="system_items">Дії системи</string>
   <string name="system_items1">Більше</string>
@@ -949,8 +1217,10 @@
   <string name="prefs_double_tap_to_fullscreen_title">Подвійний дотик на весь екран</string>
   <string name="prefs_double_tap_to_fullscreen_summary">Увійдіть у повноекранний режим, двічі торкнувшись вікна</string>
   <string name="toggle_fullscreen">На весь екран</string>
+  <string name="desktop_fullscreen_hint">Натисніть Esc або F11, щоб вийти з повноекранного режиму</string>
+  <string name="ios_fullscreen_hint">Двічі торкніться або торкніться кнопки, щоб вийти з повноекранного режиму.</string>
+  <string name="desktop_exit_fullscreen">Вийти з повноекранного режиму</string>
   <string name="exit_fullscreen">Двічі торкніться екрана, щоб вийти з повноекранного режиму</string>
-  <string name="reset_app_prefs">Ви хочете скинути всі загальні налаштування програми, які відображаються на цьому екрані, до значень за замовчуванням?</string>
   <string name="label_red">Червона</string>
   <string name="label_green">Зелена</string>
   <string name="label_blue">Синя</string>
@@ -961,7 +1231,6 @@
   <string name="reset_databases_title">Скинути бази даних</string>
   <string name="reset_databases_description">Скинути окремі бази даних до початкового порожнього стану. Це неможливо скасувати.</string>
   <string name="last_crash_info_title">Інформація про останній збій</string>
-  <string name="reset_database_confirm">Це назавжди видалить усі дані в «%1$s» та скине до початкового стану. Це неможливо скасувати.\n\nВи впевнені?</string>
   <string name="reset_database_success">База даних успішно скинута</string>
   <string name="reset_something">Скинути: %1$s</string>
   <string name="export">Експортувати</string>
@@ -1010,19 +1279,42 @@
   <string name="instructions_for_translators">інструкція для перекладачів</string>
   <string name="questions_title">Маєте запитання?</string>
   <string name="bookmark_style">Стиль закладки</string>
+  <string name="bookmark_style_preview_sample">Бо так Бог полюбив світ</string>
+  <string name="bookmark_style_selection">Закладки виділеного тексту</string>
+  <string name="bookmark_style_whole_verse">Закладки цілого вірша</string>
+  <!--Switch in the label editor: reveals a separate style picker for whole-verse bookmarks.-->
+  <string name="bookmark_style_whole_verse_custom">Використовувати інший стиль для закладок цілого вірша</string>
+  <!--Round 15a: the label-list style tags name the AXIS; the decoration itself shows the style.-->
+  <string name="bookmark_style_tag_selection">Виділення</string>
+  <string name="bookmark_style_tag_whole_verse">Цілий вірш</string>
+  <string name="bookmark_style_tag_workspace">Робоча область</string>
+  <string name="show_style_examples">Показати приклади стилів</string>
+  <string name="labels_search_section">Пошук</string>
+  <string name="labels_filter_section">Показати</string>
+  <string name="labels_filter_auto_assign">Лише мітки автопризначення</string>
+  <string name="labels_filter_favourite">Лише улюблені мітки</string>
+  <!--Round 15a: the labels help legend. No %s placeholders — the icon is its own column.-->
+  <string name="manage_labels_help_checkbox">Позначте мітку, щоб призначити її цій закладці.</string>
+  <string name="manage_labels_help_primary">Основна мітка. Її колір і стиль показує закладка.</string>
+  <string name="manage_labels_help_autoassign">Призначати цю мітку автоматично кожній новій закладці. Порожній болт означає «вимкнено».</string>
+  <string name="manage_labels_help_favourite">Тримати мітку в улюблених для швидкого доступу.</string>
+  <string name="manage_labels_help_styles">Під назвою невеликий приклад показує вигляд мітки: «Виділення» для закладки виділеного тексту, «Цілий вірш» для закладки цілого вірша та позначка «Робоча область» для стилю, який ця робоча область перевизначає. Сірий приклад без оформлення означає, що закладки цієї мітки не малюються. Приховати приклади можна в меню ⋮.</string>
+  <string name="manage_labels_help_reorder">Змінити порядок списку можна в меню ⋮.</string>
+  <string name="manage_labels_help_narrow_toggles">На вузькому екрані список не показує піктограми основної, автопризначення та улюбленої міток, щоб залишити місце для назв міток. Торкніться мітки, щоб налаштувати їх у її редакторі.</string>
   <string name="added_to_bookmark">Призначено цій закладці</string>
   <string name="strongs_links">Посилання</string>
   <string name="strongs_text_and_links">Текст і посилання</string>
   <string name="strongs_hidden_links">Сховані посилання</string>
   <string name="verse_tip">Щоб вибрати часткові або багато віршів, довго натисніть текст Біблії</string>
-  <string name="permission_required">У доступі відмовлено</string>
   <string name="labels_search_hint">Пошук</string>
+  <string name="label_assign_edit_labels">Редагувати мітки</string>
+  <string name="label_assign_filter_favourites">Обрані</string>
+  <string name="label_assign_filter_auto_assign">Автопризначення</string>
   <string name="search_mode_name_start">Назва (з початку)</string>
   <string name="search_mode_name_contains">Назва (містить)</string>
   <string name="search_mode_content">Вміст</string>
   <string name="search_results_matches">%d збігів</string>
   <string name="search_results_match">1 збіг</string>
-  <string name="progress_status_permission">Щоб показувати сповіщення (статус завантаження, обробка, статус озвучення), нам потрібен ваш дозвіл.</string>
   <!--Discrete mode settings-->
   <string name="app_name_calculator">Простий калькулятор</string>
   <string name="prefs_persecution_cat">Налаштування для переслідуваних</string>
@@ -1061,6 +1353,7 @@
   <string name="sync_group_n">Група %d</string>
   <string name="disable_sync">Вимкнути синхронізацію</string>
   <string name="open_in_window">Відкрийте результати у вікні</string>
+  <string name="open_result_in_links_window">Відкрити результат у вікні посилань</string>
   <!--Custom repositories-->
   <!--Custom document repositories that can store any AndBible-compatible documents. User can easily install documents from such repositories by adding repository url here.-->
   <string name="custom_repositories">Індивідуальні сховища</string>
@@ -1068,10 +1361,8 @@
   <string name="custom_repositories_create_button_label">Добавити індивідуальне сховище</string>
   <string name="custom_repositories_info_button_label">Інформація</string>
   <string name="repository_specification">URL-адрес сховища</string>
-  <string name="delete_custom_repository">Ви хочете видалити індивідуальне сховище %s?</string>
   <string name="custom_repositories_help1">Щоб додати нове індивідуальне сховище, введіть або скопіюйте &amp; вставте тут URL-адресу спеціального сховища.</string>
   <string name="custom_repositories_help2">Ви можете прочитати більше інформації про індивідуальні сховища в %s.</string>
-  <string name="wiki_page">Сторінка WIKI</string>
   <string name="custom_repositories_help0">Ви можете встановити ресурси із зовнішніх сховищ, встановивши індивідуальні, особисті сховища.</string>
   <string name="duplicate_custom_repository">Сховище із назвою %s вже існує, не можна додати те саме.</string>
   <string name="packages_dir">Каталог пакетів (Zip-файли)</string>
@@ -1092,9 +1383,7 @@
   <string name="db_repositories">Сховища та відповідні налаштування</string>
   <string name="db_bookmarks">Закладки, нотатки, етикетки та блокноти для навчання</string>
   <string name="synchronizing">Синхронізація…</string>
-  <string name="overrideBackup">
-        Існуюча база даних, з якою цей пристрій не синхронізовано, знаходиться в хмарі. База даних містить %s. Що ви хочете робити?
-    </string>
+  <string name="notification_finished">Завершено</string>
   <string name="reading_plans_content">Плани читання та їх статуси</string>
   <string name="bookmarks_contents">Закладки, мітки та блокноти для навчання</string>
   <string name="workspaces_contents">Робочі області та вікна</string>
@@ -1114,22 +1403,49 @@
   <string name="reading_progress_calendar">Активність читання</string>
   <string name="reading_progress_cycle">Цикл %d</string>
   <string name="reading_progress_new_cycle">Новий цикл</string>
-  <string name="reading_progress_new_cycle_confirm">Розпочати новий цикл читання? Це почне відстеження прогресу з початку, зберігаючи дані попереднього циклу.</string>
   <string name="reading_progress_previous_cycle">Попередній цикл</string>
   <string name="reading_progress_next_cycle">Наступний цикл</string>
-  <string name="cloud_fetch_and_restore_initial">Копіювати з хмари на цей пристрій</string>
-  <string name="cloud_create_new">Копіювати з цього пристрою в хмару</string>
-  <string name="cloud_disable_sync">Скасувати та відключити синхронізацію</string>
   <string name="cloud_sync_title">Синхронізація пристрою</string>
   <string name="reset_sync">Вийти</string>
   <string name="prefs_reset_sync_summary">Вимкніть синхронізацію та скиньте відповідні налаштування.</string>
-  <string name="sync_confirmation">Ви впевнені, що бажаєте вийти та скинути синхронізацію?</string>
   <string name="cloud_info">Хмарна інформація</string>
   <string name="cloud_info_summary">Дані в хмарному сховищі: %s Мб</string>
   <string name="sync_adapter">Сервер синхронізації</string>
   <string name="sync_adapter_summary">Поточний: %s</string>
+  <string name="sync_adapter_unavailable">Синхронізацію вимкнено, оскільки збережений бекенд недоступний на цьому пристрої. Виберіть підтримуваний бекенд, щоб налаштувати синхронізацію.</string>
   <string name="adapters_google_drive">Диск Google</string>
-  <string name="adapters_next_cloud">Наступна хмара</string>
+  <string name="google_drive_signin_incomplete">Вхід не завершено. Ви можете закрити цю вкладку та повернутися до AndBible.</string>
+  <string name="google_drive_signin_done">Вхід виконано. Ви можете закрити цю вкладку та повернутися до AndBible.</string>
+  <string name="google_drive_signin_required">Термін дії вашого входу в Google Drive сплив або його було скасовано. Увійдіть знову, щоб продовжити синхронізацію.</string>
+  <string name="google_drive_no_account">Не вдалося використати обліковий запис Google для синхронізації з Google Drive. Переконайтеся, що на цьому пристрої додано обліковий запис Google (у налаштуваннях пристрою), потім увійдіть знову в налаштуваннях синхронізації та оберіть цей обліковий запис.</string>
+  <string name="google_drive_signin_interrupted">Вхід у Google було перервано. Спробуйте ще раз.</string>
+  <string name="adapters_next_cloud">Nextcloud</string>
+  <string name="adapters_webdav">WebDAV</string>
+  <string name="sync_server_url_hint">Адреса вашого сервера, напр. https://cloud.example.com (https:// буде додано, якщо ви його пропустите)</string>
+  <string name="webdav_server_url_hint">Адреса теки WebDAV, наприклад https://nas.local/dav/ або https://cloud.example.com/remote.php/dav/files/USERNAME/</string>
+  <string name="sync_server_url_missing">Не вказано адресу сервера. Введіть адресу вашого сервера синхронізації.</string>
+  <string name="webdav_https_required">Для синхронізації потрібна захищена адреса https://.</string>
+  <string name="sync_waiting_for_pass">Очікування завершення поточної синхронізації…</string>
+  <string name="sync_pending_on">Буде ввімкнено</string>
+  <string name="sync_pending_off">Буде вимкнено</string>
+  <plurals name="sync_pending_changes">
+    <item quantity="one">%1$d зміна</item>
+    <item quantity="few">%1$d зміни</item>
+    <item quantity="many">%1$d змін</item>
+    <item quantity="other">%1$d зміни</item>
+  </plurals>
+  <string name="sync_pending_leave_title">Застосувати зміни синхронізації?</string>
+  <string name="sync_checking_cloud_title">Перевірка хмари…</string>
+  <string name="sync_checking_cloud_text">Пошук даних, які інші пристрої вже синхронізували.</string>
+  <string name="webdav_certificate_title">Сертифікат сервера</string>
+  <string name="adapters_icloud_drive">iCloud Drive</string>
+  <string name="webdav_untrusted_certificate_title">Недовірений сертифікат сервера</string>
+  <string name="webdav_untrusted_certificate_message">Сертифікат %1$s не є довіреним для Android. Довіряйте йому лише якщо ви його впізнаєте, наприклад, якщо ви самі налаштували цей сервер.\n\nСуб\'єкт: %2$s\nВидавець: %3$s\nДійсний: %4$s – %5$s\nSHA-256: %6$s</string>
+  <string name="webdav_trust_certificate">Довіряти цьому сертифікату</string>
+  <string name="webdav_wrong_credentials">Неправильне ім\'я користувача або пароль.</string>
+  <string name="webdav_not_a_folder">Ця адреса не є текою WebDAV.</string>
+  <string name="webdav_certificate_changed">Сертифікат сервера змінився. Синхронізацію призупинено, доки ви не підтвердите новий сертифікат; AndBible запитає про це під час наступного відкриття або синхронізації на передньому плані.</string>
+  <string name="webdav_storage_full">Сховище сервера заповнене.</string>
   <string name="auth_server_uri">URL сервера</string>
   <string name="auth_username">Ім\'я користувача</string>
   <string name="auth_password">Пароль</string>
@@ -1138,13 +1454,6 @@
   <string name="synchronization_categories">Категорії синхронізації</string>
   <string name="sync_general_settings">Інформація та загальні налаштування</string>
   <string name="sync_introduction">Вступ</string>
-  <string name="are_you_sure">Ви впевнені?</string>
-  <string name="are_you_sure_reset_local">Це скине вашу локальну базу даних для %s, і замінить контентом який наразі зберігається в хмарній службі.</string>
-  <string name="are_you_sure_reset_cloud">Це скине вашу хмарну базу даних для %s, і замінить контентом який ви маєте на цьому пристрої.</string>
-  <string name="sync_cant_fetch">Версія бази даних або файлу виправлення, що зберігається в хмарі, є вищою за ту, що підтримується цією програмою.</string>
-  <string name="sync_disabling">Наразі синхронізація відключається для %s.</string>
-  <string name="sync_update_app">Оновіть додаток, щоб продовжити синхронізацію.</string>
-  <string name="sign_in_failed">Сталася помилка під час входу в серверну службу синхронізації.</string>
   <!--... after restoring from backup file-->
   <string name="disabling_sync">Вимкнення хмарної синхронізації. Ви повинні повторно ввімкнути синхронізацію вручну після відновлення.</string>
   <string name="report">Звіт</string>
@@ -1154,27 +1463,28 @@
   <!--MyBible/MySword module support-->
   <string name="sqlite_cant_read">Неможливо прочитати файл</string>
   <string name="sqlite_invalid_file">Недійсний файл модуля або назва файлу: %s</string>
+  <string name="module_open_failed">Не вдалося відкрити модуль: %s</string>
   <string name="sqlite_cant_write">Неможливо (пере)записати файл</string>
   <string name="install_failed_reason">Не вдалося встановити модуль з наступної причини: %s.</string>
   <string name="no_file_manager">Не знайдено застосунку для вибору файлу. Будь ласка, встановіть файловий менеджер і спробуйте ще раз.</string>
   <!--Other / uncategorized-->
-  <string name="app_opened_elsewhere">Додаток відкрито в іншому місці</string>
-  <string name="open_here">Відкрити тут</string>
-  <string name="external_link">Зовнішнє посилання</string>
-  <string name="external_link_question">Зовнішнє посилання %s відкриється в браузері. Відкрити?</string>
+  <string name="external_link_dont_ask_again">Більше не питати про %s</string>
   <string name="nameless">Назва не визначена</string>
   <string name="prefs_in_window_bible_bookmark_modal_buttons_title">Дії одним дотиком (Біблії)</string>
   <string name="prefs_in_window_gen_bookmark_modal_buttons_title">Дії одним дотиком (інші)</string>
   <string name="prefs_in_window_bookmark_modal_buttons_description">Коли ви торкаєтеся тексту, відображається вікно дій одним дотиком. Які кнопки дій мають бути показані?</string>
   <string name="processing_epub">Обробка EPUB: %s</string>
+  <string name="epub_no_readable_chapters">У “%s” не знайдено читабельних розділів</string>
+  <string name="epub_no_readable_chapters_help">Спробуйте імпортувати іншу копію цього EPUB або перевірте, чи є в ньому читабельні розділи.</string>
   <string name="buy_development">Купити розробки</string>
   <string name="buy_development2">Підтримка проекту</string>
   <string name="dont_show">
         Більше не показувати це повідомлення
     </string>
-  <string name="pref_font_size_multiplier_title">Multiplicateur de taille de police</string>
+  <string name="pref_font_size_multiplier_title">Множник розміру шрифту</string>
   <string name="pref_font_size_multiplier_summary_1">Помножити розмір шрифту на це число.</string>
   <string name="pref_font_size_multiplier_summary_2">Корисно, якщо у вас є синхронізований пристрій, що використовується з більшим шрифтом.</string>
+  <string name="pref_font_size_multiplier_percent_format">%d %%</string>
   <string name="current_value">  Поточне значення: %s</string>
   <string name="prefs_bible_view_swipe_mode_title">Дія для жесту проведення вліво/вправо</string>
   <string name="prefs_bible_view_swipe_mode_summary">Жест проведення вліво/вправо можна використовувати для переходу до наступної сторінки/розділу.</string>
@@ -1210,8 +1520,6 @@
   <string name="memorize_include_reference_summary">Додати посилання на вірш (наприклад, Ів. 3:16) як останній елемент для завчення</string>
   <string name="reading_progress_settings">Прогрес і завчення</string>
   <string name="reading_progress_settings_summary">Налаштування автоматичного відстеження, завчення та практики введення</string>
-  <string name="memorize_confirm_unmark">Прибрати позначку завчено для %s?</string>
-  <string name="memorize_confirm_remove_target">Видалити ціль завчення %s?</string>
   <string name="memorize_tab_reading">Читання</string>
   <string name="memorize_tab_memorization">Завчення</string>
   <string name="memorize_verses_memorized">Завчено</string>
@@ -1237,7 +1545,6 @@
   <string name="llm_reset_usage_title">Скинути дані використання</string>
   <string name="llm_reset_usage_summary">Очистити накопичені дані про токени та витрати</string>
   <string name="llm_reset_usage_confirm_title">Скинути дані використання?</string>
-  <string name="llm_reset_usage_confirm_message">Це очистить усі накопичені дані про використання.</string>
   <string name="llm_custom_input_price_title">Ціна введення ($/Mтокен)</string>
   <string name="llm_custom_output_price_title">Ціна виведення ($/Mтокен)</string>
   <string name="llm_cost_total">Разом: %1$s</string>
@@ -1251,10 +1558,9 @@
   <string name="llm_parse_error_no_choices">Немає варіантів у відповіді OpenAI</string>
   <string name="llm_parse_error_openai">Не вдалося розібрати відповідь OpenAI: %1$s</string>
   <string name="llm_parse_error_anthropic">Не вдалося розібрати відповідь Anthropic: %1$s</string>
+  <string name="llm_error_empty_response">Модель повернула порожню відповідь.</string>
   <string name="llm_error_unknown">Невідома помилка</string>
   <string name="llm_error_max_iterations">Досягнуто максимальної кількості ітерацій (%1$d) без завершення</string>
-  <string name="llm_continue_iterations_title">Продовжити?</string>
-  <string name="llm_continue_iterations_message">Агент ШІ досяг ліміту %1$d ітерацій без завершення. Продовжити ще %2$d ітерацій?</string>
   <string name="agent_max_iterations_title">Макс. ітерацій агента</string>
   <string name="agent_max_iterations_summary">Максимальна кількість ітерацій перед запитом на продовження (0 = необмежено)</string>
   <string name="ask_model_before_run_title">Запитувати модель перед запуском</string>
@@ -1295,13 +1601,14 @@
   <string name="prompt_max_iterations_unlimited">Необмежено</string>
   <string name="prompt_max_iterations_global_default">Глобальне значення за замовчуванням (%d)</string>
   <string name="prompt_max_iterations_summary_with_value">Перевизначити глобальне максимальне число ітерацій для цього промпту. 0 = необмежено.\nПоточне: %s</string>
+  <string name="prompt_max_iterations_use_global">Використовувати глобальне налаштування (%s)</string>
   <!--Prompt Manager-->
   <string name="manage_prompts">Керування промптами ШІ</string>
   <string name="manage_prompts_summary">Створення та редагування промптів ШІ</string>
   <string name="ai_settings">Налаштування ШІ</string>
   <string name="ai_connection_settings">Налаштування підключення</string>
   <string name="ai_setup_title">Налаштувати ШІ</string>
-  <string name="ai_setup_description">AndBible може використовувати ШІ для перекладу біблійного тексту, пояснення віршів, створення резюме тощо. Щоб почати, налаштуйте підключення до постачальника API, сумісного з OpenAI.</string>
+  <string name="ai_setup_description">AndBible може використовувати ШІ для перекладу біблійного тексту, пояснення віршів, створення підсумків тощо. Щоб почати, налаштуйте з\'єднання з постачальником ШІ, наприклад OpenAI, Anthropic або Google Gemini.</string>
   <string name="ai_configure_button">Налаштувати підключення</string>
   <string name="ai_settings_shortcut_summary">Налаштування підключення ШІ та промптів</string>
   <string name="ai_provider_tier_recommended">Рекомендовано</string>
@@ -1313,7 +1620,6 @@
   <string name="ai_models_summary_none">Моделей не налаштовано</string>
   <string name="ai_add_provider">Додати постачальника</string>
   <string name="ai_provider_edit">Змінити</string>
-  <string name="ai_provider_delete_confirm">Видалити постачальника \"%1$s\"? Промпти, що використовують цього постачальника, повернуться до стандартного.</string>
   <string name="ai_provider_api_key_not_set">Ключ API не встановлено</string>
   <string name="ai_provider_select_type">Виберіть тип постачальника</string>
   <string name="ai_provider_name">Назва постачальника</string>
@@ -1333,7 +1639,6 @@
   <string name="edit_model_title">Змінити модель</string>
   <string name="model_saved">Модель збережено</string>
   <string name="model_deleted">Модель видалено</string>
-  <string name="model_delete_confirm">Видалити модель \"%1$s\"?</string>
   <string name="model_set_default">Встановити як модель за замовчуванням</string>
   <string name="model_select_provider">Постачальник</string>
   <string name="model_supported_badge">✓ Підтримується</string>
@@ -1373,7 +1678,6 @@
   <string name="ai_disclaimer_point8">Ваші дані надсилаються на сервери обраного вами постачальника ШІ. Використовуючи ключ API, ви погоджуєтесь з умовами та політикою конфіденційності цього постачальника. Самостійно розміщені моделі можливі, але вимагають більших технічних знань і можуть не давати таких хороших результатів, як комерційні моделі.</string>
   <string name="ai_disclaimer_point9">Постачальники ШІ стягують плату за використання API. Оцінки витрат, показані в AndBible, є приблизними — завжди перевіряйте фактичні витрати у платіжній системі свого постачальника.</string>
   <string name="ai_disclaimer_accept_title">Прийняти відмову від відповідальності ШІ</string>
-  <string name="ai_disclaimer_accept_button">Я приймаю та беру повну відповідальність</string>
   <string name="prompt_permission_mode">Режим дозволів</string>
   <string name="prompt_permission_mode_description">Контролює, коли потрібне підтвердження користувача перед виконанням ШІ операцій запису. Налаштування окремих інструментів нижче можуть перевизначити це для окремих інструментів.</string>
   <string name="agent_permission_mode_summary">Контролює, коли потрібне підтвердження користувача перед операціями запису ШІ</string>
@@ -1428,6 +1732,7 @@
   <string name="built_in_prompt_notice">Це вбудований промпт, який не можна змінити. Використайте «Скопіювати для налаштування», щоб створити редаговану копію.</string>
   <string name="copy_to_customize">Скопіювати для налаштування</string>
   <string name="prompt_copied">Промпт скопійовано</string>
+  <string name="prompt_copy_failed">Не вдалося скопіювати промпт. Можливо, його видалено.</string>
   <string name="delete_prompt_confirmation">Видалити промпт «%s»?</string>
   <string name="prompt_name_required">Необхідно вказати назву промпту</string>
   <string name="prompt_template_required">Необхідно вказати шаблон промпту</string>
@@ -1488,7 +1793,6 @@
   <string name="default_prompt_custom_desc">Виконати власне завдання для вибраного уривку</string>
   <string name="default_prompt_custom_template">Виконайте вказане користувачем завдання для вибраного уривку Біблії.</string>
   <string name="copy">Скопіювати</string>
-  <string name="delete_prompt_confirm_message">Ви впевнені, що хочете видалити цей промпт?</string>
   <string name="ai_hide_prompt">Сховати</string>
   <string name="ai_restore_hidden_prompts">Відновити приховані промпти</string>
   <string name="ai_prompt_hidden">Промпт приховано</string>
@@ -1573,8 +1877,6 @@
   <string name="permission_allow_all_session">Дозволити всі інструменти в цьому сеансі</string>
   <string name="permission_allow_always">Завжди дозволяти \"%1$s\"</string>
   <string name="permission_deny">Заборонити</string>
-  <string name="permission_always_allow_confirm_title">Завжди дозволяти?</string>
-  <string name="permission_always_allow_confirm">Ви впевнені, що хочете постійно дозволити \"%1$s\"?</string>
   <string name="permission_always_allow_confirm_reset_hint">Це можна скинути в налаштуваннях ШІ.</string>
   <!--Agent Tool Permission Settings-->
   <string name="manage_tool_permissions_title">Дозволи інструментів</string>
@@ -1635,6 +1937,8 @@
   <string name="tool_option_default_disabled">За замовчуванням (вимкнено)</string>
   <string name="tool_option_default_allowed">За замовчуванням (дозволено)</string>
   <string name="tool_option_default_denied">За замовчуванням (заборонено)</string>
+  <string name="tool_description_info">Показати опис інструмента</string>
+  <string name="tool_permission_mixed">Змішано</string>
   <!--Per-Prompt Model Override-->
   <string name="prompt_model_override">Модель</string>
   <string name="prompt_model_default">За замовчуванням</string>
@@ -1654,6 +1958,12 @@
   <string name="agent_log_response_received">Відповідь отримано</string>
   <string name="agent_log_saved">Збережено: %s</string>
   <string name="agent_log_done">Готово: %s</string>
+  <string name="agent_activity_title">Агент ШІ</string>
+  <string name="agent_activity_title_in">Агент ШІ: %s</string>
+  <string name="agent_activity_waiting">Очікування вашого дозволу</string>
+  <string name="agent_activity_waiting_for">Очікування вашого дозволу: %s</string>
+  <string name="agent_activity_failed">Агент ШІ зазнав збою</string>
+  <string name="agent_activity_attention_needed">Агент ШІ потребує вашої уваги</string>
   <string name="agent_log_cancelled">Скасовано</string>
   <string name="agent_already_running">Агент ШІ вже працює. Зачекайте або зупиніть його.</string>
   <!--AI Agent Notifications-->
@@ -1671,18 +1981,23 @@
   <string name="my_document_new_name">Ресурс %d</string>
   <string name="my_document_create_title">Створити новий ресурс</string>
   <string name="my_document_rename_title">Перейменувати ресурс</string>
-  <string name="my_document_delete_confirmation">Видалити ресурс \"%s\"?</string>
-  <string name="my_document_cannot_delete_ai_documents">Ресурси ШІ не можна видалити, якщо вони містять сторінки. Спочатку видаліть сторінки.</string>
+  <string name="show_secret">Показати</string>
+  <string name="hide_secret">Сховати</string>
+  <string name="ai_documents_name">Документи ШІ</string>
+  <string name="ai_documents_description">Документи, автоматично створені ШІ</string>
   <string name="my_document_save_changes">Зберегти зміни?</string>
   <string name="my_document_no_description">Немає опису</string>
   <string name="my_document_edit_description">Змінити опис</string>
   <string name="my_document_pages_title">%s - Сторінки</string>
-  <string name="my_document_pages_empty">У цьому ресурсі немає сторінок.</string>
   <string name="my_document_page_rename_title">Перейменувати сторінку</string>
-  <string name="my_document_page_delete_confirmation">Видалити сторінку \"%s\"?</string>
+  <string name="my_document_pages_delete_confirmation">Видалити ці сторінки?</string>
+  <string name="my_documents_switch_document">Змінити ресурс</string>
   <string name="my_document_new_page_name">Сторінка %1$d</string>
   <string name="my_document_create_page_title">Нова сторінка</string>
   <string name="my_document_content_type_label">Тип вмісту</string>
+  <string name="my_document_content_type_markdown">Markdown</string>
+  <string name="my_document_content_type_html">HTML</string>
+  <string name="my_document_pages_empty">У цьому ресурсі немає сторінок.</string>
   <string name="my_document_import_page">Імпортувати Markdown/HTML</string>
   <string name="my_document_export_page">Експортувати сторінку</string>
   <string name="my_document_imported_page_name">Імпортовано</string>
@@ -1742,7 +2057,6 @@
   <string name="cloud_doc_show_removed">Показувати видалені ресурси</string>
   <string name="cloud_doc_status_removed">Видалено з хмари</string>
   <string name="cloud_doc_status_still_installed">досі встановлено тут</string>
-  <string name="cloud_doc_purge_confirm">Остаточно видалити \"%1$s\" з історії хмари? Якщо ресурс досі встановлено на іншому пристрої, той пристрій може знову вивантажити його до хмари під час наступної синхронізації.</string>
   <string name="cloud_doc_action_download">Завантажити</string>
   <string name="cloud_doc_action_push">Вивантажити до хмари</string>
   <string name="cloud_doc_action_remove_cloud">Видалити з хмари</string>
@@ -1753,8 +2067,6 @@
   <string name="cloud_doc_action_dont_sync">Не синхронізувати з хмарою</string>
   <string name="cloud_doc_action_allow_sync">Синхронізувати з хмарою</string>
   <string name="cloud_doc_action_purge">Видалити з історії хмари</string>
-  <string name="cloud_doc_remove_all_confirm">Видалити %1$s з хмари та з усіх ваших пристроїв, включно з цим?</string>
-  <string name="cloud_doc_remove_cloud_confirm">Видалити %1$s з хмари? Копія на цьому пристрої залишиться; пристрої з увімкненою синхронізацією ресурсів також видалять його.</string>
   <string name="cloud_doc_sync_now">Синхронізувати зараз</string>
   <string name="cloud_doc_rescan">Пересканувати з хмари</string>
   <string name="cloud_doc_sync_now_download">Завантажити нові та оновлені ресурси</string>
@@ -1766,6 +2078,18 @@
   <string name="cloud_doc_summary_download">Завантажити %1$d</string>
   <string name="cloud_doc_summary_download_size">Завантажити %1$d (%2$s)</string>
   <string name="cloud_doc_wifi_waiting">Автоматичне завантаження розпочнеться через Wi-Fi.</string>
+  <plurals name="cloud_doc_sync_now_count">
+    <item quantity="one">%1$d ресурс</item>
+    <item quantity="few">%1$d ресурси</item>
+    <item quantity="many">%1$d ресурсів</item>
+    <item quantity="other">%1$d ресурсу</item>
+  </plurals>
+  <plurals name="cloud_doc_sync_now_count_size">
+    <item quantity="one">%1$d ресурс (%2$s)</item>
+    <item quantity="few">%1$d ресурси (%2$s)</item>
+    <item quantity="many">%1$d ресурсів (%2$s)</item>
+    <item quantity="other">%1$d ресурсу (%2$s)</item>
+  </plurals>
   <string name="cloud_doc_sync_now_count_none">Немає що передавати</string>
   <string name="cloud_doc_selected_count">%1$d вибрано</string>
   <string name="cloud_doc_bulk_skipped">Пропущено %1$d, не стосується</string>
@@ -1776,4 +2100,436 @@
   <string name="document_sync_started">Синхронізацію ресурсів розпочато</string>
   <string name="document_sync_enable_dialog_title">Розпочати синхронізацію ресурсів?</string>
   <string name="document_sync_enable_dialog_nothing">Поки що немає ресурсів для передачі. Нещодавно встановлені ресурси синхронізуватимуться автоматично.</string>
+  <string name="help_document_sync_text">Синхронізація ресурсів копіює ваші встановлені Біблії, коментарі та інші ресурси в хмару й підтримує їх синхронізованими на ваших пристроях. У цьому поданні можна побачити, що зберігається в хмарі, завантажувати чи вивантажувати окремі ресурси, видаляти ресурси та керувати тим, що синхронізується на цей пристрій.</string>
+  <string name="background_image_title">Фонове зображення</string>
+  <string name="background_image_none">Без фону</string>
+  <string name="background_image_import">Імпортувати з галереї…</string>
+  <string name="background_image_empty">Імпортованих зображень ще немає. Торкніться «Імпортувати з галереї…», щоб додати.</string>
+  <string name="background_image_importing">Імпорт…</string>
+  <string name="background_image_day">Фонове зображення (день)</string>
+  <string name="background_image_night">Фонове зображення (ніч)</string>
+  <string name="background_image_opacity_day">Непрозорість фонового зображення (день)</string>
+  <string name="background_image_opacity_night">Непрозорість фонового зображення (ніч)</string>
+  <string name="background_image_change">Змінити</string>
+  <string name="color_picker_title">Виберіть колір</string>
+  <string name="color_picker_presets">Набори</string>
+  <string name="color_picker_custom">Власний</string>
+  <string name="bookmark_expand_row">Показати весь текст</string>
+  <string name="bookmark_collapse_row">Показати менше</string>
+  <string name="bookmark_label_filter">Фільтрувати за міткою</string>
+  <string name="document_quick_all_documents">Усі ресурси…</string>
+  <string name="document_quick_tab_recent">Недавні</string>
+  <string name="document_quick_tab_for_verse">Цей вірш</string>
+  <string name="document_quick_tab_last_filter">Останній фільтр</string>
+  <string name="document_quick_tab_all">Усі</string>
+  <!--Round 17e: document list filter/sort/group sheet-->
+  <string name="doc_arrange_title">Фільтр і сортування</string>
+  <string name="doc_arrange_repository">Репозиторій</string>
+  <string name="doc_arrange_all_repositories">Усі репозиторії</string>
+  <string name="doc_arrange_sort">Порядок сортування</string>
+  <string name="doc_arrange_group_by">Групувати за</string>
+  <string name="doc_arrange_remember">Запам\'ятати ці налаштування</string>
+  <string name="doc_arrange_reset">Скинути до типових</string>
+  <string name="doc_arrange_more_filters">Більше фільтрів</string>
+  <string name="doc_arrange_reorder">Змінити порядок</string>
+  <string name="doc_sort_ascending">За зростанням</string>
+  <string name="doc_sort_descending">За спаданням</string>
+  <string name="doc_sort_status">Стан</string>
+  <string name="doc_sort_recommended">Спочатку рекомендовані</string>
+  <string name="doc_sort_name">Назва</string>
+  <string name="doc_sort_size">Розмір</string>
+  <string name="doc_group_none">Без групування</string>
+  <!--Round 17e-1: per-value labels for a STATUS-grouped list's headers (documentGroupHeaderLabel
+         in DocumentSelectionScreen.kt), one per DocRow.sortStatusRank value. Distinct from the
+         "doc_sort_status" dimension name ("Status") used in the sort-order sheet.-->
+  <string name="doc_group_status_downloading">Завантажується</string>
+  <string name="doc_group_status_update_available">Доступне оновлення</string>
+  <string name="doc_group_status_installed">Встановлено</string>
+  <string name="doc_group_status_not_installed">Не встановлено</string>
+  <string name="prompt_filter_title">Фільтр промптів</string>
+  <string name="prompt_filter_type">Тип</string>
+  <string name="prompt_type_addon">Додаток</string>
+  <string name="prompt_type_user">Власний</string>
+  <string name="prompt_filter_clear">Очистити фільтри</string>
+  <string name="prompt_favorite_add">Додати до улюблених</string>
+  <string name="prompt_favorite_remove">Вилучити з улюблених</string>
+  <string name="window_unmaximise">Відновити всі вікна</string>
+  <string name="window_menu_button">Меню вікна</string>
+  <string name="paste_from_clipboard">Вставити</string>
+  <!--R3 (accessibility audit)-->
+  <string name="sheet_drag_handle">Маркер перетягування</string>
+  <!--I3b legacy migration-->
+  <string name="legacy_migration_progress">Оновлення ваших даних…</string>
+  <string name="legacy_migration_progress_neutral">Оновлення…</string>
+  <string name="legacy_migration_failed_title">Не вдалося оновити ваші дані</string>
+  <string name="legacy_migration_failed_message">Ваші дані з попередньої версії застосунку в безпеці й не змінені на цьому пристрої. Виберіть, що робити далі.</string>
+  <string name="legacy_migration_failed_keychain">Не вдалося прочитати збережені паролі з попередньої версії. Розблокуйте пристрій, потім закрийте й знову відкрийте застосунок.</string>
+  <string name="legacy_migration_rollback_pending">Оновлення було перервано й ще не повністю скасовано. Закрийте й знову відкрийте застосунок, щоб завершити скасування.</string>
+  <string name="legacy_migration_save_old_data">Зберегти старі дані</string>
+  <string name="legacy_migration_send_report">Надіслати звіт про помилку</string>
+  <string name="legacy_migration_try_again">Спробувати знову</string>
+  <string name="legacy_migration_try_again_hint">Закрийте застосунок і відкрийте його знову, щоб спробувати ще раз.</string>
+  <string name="legacy_migration_restore_backup">Відновити резервну копію</string>
+  <string name="legacy_migration_start_fresh">Почати без старих даних</string>
+  <string name="legacy_migration_start_fresh_confirm">Ваші старі дані залишаються на цьому пристрої. Імпортувати їх можна пізніше в налаштуваннях.</string>
+  <string name="legacy_import_title">Імпортувати дані з попередньої версії застосунку</string>
+  <string name="legacy_import_summary">Замінити поточні дані даними попередньої версії застосунку</string>
+  <string name="legacy_import_confirm">Це замінить ваші поточні робочі області, закладки та інші дані даними попередньої версії застосунку. Копію ваших поточних даних буде збережено на цьому пристрої.</string>
+  <string name="legacy_import_reopen">Закрийте застосунок і відкрийте його знову, щоб імпортувати дані.</string>
+  <string name="legacy_notice_icloud">Синхронізація тепер використовує iCloud Drive. Увімкніть її знову в Налаштування → Синхронізація. Цей пристрій зберігає те, що мав; зміни з інших пристроїв надійдуть, коли синхронізацію буде налаштовано знову. Щоб звільнити старі дані iCloud: Налаштування → ваше ім\'я → iCloud → Керування сховищем → AndBible.</string>
+  <string name="legacy_notice_nextcloud">Ваше з\'єднання з Nextcloud перенесено, але синхронізація вимкнена. Увімкніть її в Налаштування → Синхронізація та виберіть: отримати з хмари чи створити нову.</string>
+  <string name="legacy_notice_nextcloud_unsent">Деякі зміни на цьому пристрої ще не було надіслано до Nextcloud. Їх не надіслано, і вони залишаються лише на цьому пристрої.</string>
+  <plurals name="legacy_notice_bookmarks_skipped">
+    <item quantity="one">%1$d закладку не вдалося надійно розмістити, тому її не імпортовано. Її збережено разом із вашими старими даними на цьому пристрої.</item>
+    <item quantity="few">%1$d закладки не вдалося надійно розмістити, тому їх не імпортовано. Їх збережено разом із вашими старими даними на цьому пристрої.</item>
+    <item quantity="many">%1$d закладок не вдалося надійно розмістити, тому їх не імпортовано. Їх збережено разом із вашими старими даними на цьому пристрої.</item>
+    <item quantity="other">%1$d закладки не вдалося надійно розмістити, тому їх не імпортовано. Їх збережено разом із вашими старими даними на цьому пристрої.</item>
+  </plurals>
+  <!--H2: platform-neutral iOS recommendation.-->
+  <string name="tell_friend_message2_device">Це потужний, але простий у користуванні застосунок для вивчення Біблії офлайн.</string>
+  <string name="webdav_untrusted_certificate_message_device">Сертифікат %1$s не є довіреним для цього пристрою. Довіряйте йому лише якщо ви його впізнаєте, наприклад, якщо ви самі налаштували цей сервер.\n\nСуб\'єкт: %2$s\nВидавець: %3$s\nДійсний: %4$s – %5$s\nSHA-256: %6$s</string>
+  <!--I2c-B-->
+  <string name="custom_repository_https_required">Власні репозиторії мають використовувати захищену адресу https://.</string>
+  <string name="custom_repository_https_required_refresh">%1$s використовує адресу http://. Можна використовувати лише репозиторії з https://.</string>
+  <string name="document_sync_activity_title">Синхронізація документів</string>
+  <string name="document_sync_enabled">Синхронізацію документів увімкнено</string>
+  <string name="document_sync_disabled">Синхронізацію документів вимкнено</string>
+  <string name="document_sync_no_transfer">передавання документів не виконується</string>
+  <string name="document_sync_settings_summary">%1$s; %2$s</string>
+  <string name="document_sync_transfer_running">Виконується передавання документів</string>
+  <string name="document_sync_counts">%1$d / %2$d операцій</string>
+  <string name="document_sync_idle">Синхронізація документів неактивна: %1$s</string>
+  <string name="document_sync_running">Виконується синхронізація документів: %1$s</string>
+  <string name="document_sync_finished">Чергу синхронізації документів завершено: %1$s</string>
+  <string name="document_sync_failed">Черга синхронізації документів завершилась помилкою: %1$s</string>
+  <string name="document_sync_incomplete">Синхронізацію документів не завершено: %1$s. Відкрийте AndBible і запустіть синхронізацію знову.</string>
+  <string name="document_sync_cancelled">Синхронізацію документів скасовано: %1$s</string>
+  <string name="document_sync_interrupted">Синхронізацію документів перервано: %1$s. Відкрийте AndBible і запустіть синхронізацію знову.</string>
+  <string name="document_sync_operation_push">Вивантаження</string>
+  <string name="document_sync_operation_download">Завантаження</string>
+  <string name="document_sync_operation_remove">Вилучення</string>
+  <string name="document_sync_operation_purge">Очищення</string>
+  <string name="document_sync_operation_uninstall">Видалення</string>
+  <string name="document_sync_operation_label">%1$s %2$s</string>
+  <string name="document_sync_running_detail">%1$s — %2$s</string>
+  <string name="document_sync_running_bytes">%1$s — %2$s: отримано %3$d байт</string>
+  <string name="document_sync_running_bytes_total">%1$s — %2$s: отримано %3$d / %4$d байт</string>
+  <string name="document_sync_finishing">%1$s — %2$s: завершення операції</string>
+  <string name="release_notice_kicker">AndBible %s</string>
+  <string name="release_notice_headline_start">Ваша Біблія,</string>
+  <string name="release_notice_headline_accent">тепер на кожному пристрої</string>
+  <string name="release_notice_platform_iphone_ipad">iPhone &amp; iPad</string>
+  <string name="release_notice_video_title">Дізнайтеся, що нового в %s</string>
+  <string name="release_notice_video_subtitle">Відеоогляд на YouTube</string>
+  <string name="release_notice_computer_title">Завантажте AndBible на свій комп\'ютер</string>
+  <string name="release_notice_computer_subtitle">Windows, Mac і Linux</string>
+  <string name="release_notice_share_title">Поділіться AndBible з другом</string>
+  <string name="release_notice_share_subtitle">Посилання або QR-код · також у меню</string>
+  <string name="release_notice_sponsor">Підтримати розробку</string>
+  <string name="release_notice_website">Відвідати andbible.org</string>
+  <string name="release_notice_free_no_ads">AndBible безкоштовний і без реклами</string>
+  <string name="release_notice_dont_show_again">Більше не показувати</string>
+  <string name="release_notice_platform_install">Відкрити інструкції зі встановлення</string>
+  <string name="recommend_intro">Хочу порекомендувати вам AndBible.</string>
+  <string name="recommend_body">Це безкоштовний застосунок для вивчення Біблії без реклами для телефонів, планшетів і комп\'ютерів.</string>
+  <string name="recommend_get_it">Завантажити тут: %s</string>
+  <string name="recommend_share_link">Поділитися посиланням</string>
+  <string name="recommend_qr_caption">Скануйте, щоб завантажити AndBible для телефона, планшета або комп\'ютера.</string>
+  <string name="desktop_activation_failed">AndBible уже запущено, але його вікно не відповіло. Перейдіть до запущеного екземпляра та спробуйте ще раз. Отримання вхідних файлів не підтверджено.</string>
+  <!--dialog copy: B3a-->
+  <string name="ai_cannot_be_undone_detail">Цю дію неможливо скасувати.</string>
+  <string name="ai_raw_log_delete_lead">Видалити цей журнал?</string>
+  <string name="ai_provider_delete_lead">Видалити постачальника «%1$s»?</string>
+  <string name="ai_provider_delete_detail">Промпти, що його використовують, повернуться до типового постачальника.</string>
+  <string name="ai_model_delete_lead">Видалити модель «%1$s»?</string>
+  <string name="ai_prompt_delete_named_lead">Видалити промпт «%1$s»?</string>
+  <string name="ai_prompt_delete_lead">Видалити цей промпт?</string>
+  <string name="ai_reset_usage_detail">Підсумки токенів і вартості повернуться до нуля. Цю дію неможливо скасувати.</string>
+  <string name="ai_reset_usage_button">Скинути</string>
+  <string name="ai_disclaimer_accept">Приймаю</string>
+  <string name="llm_continue_iterations_lead">Продовжити ще на %1$d ітерацій?</string>
+  <string name="llm_continue_iterations_detail">Агент ШІ досяг ліміту в %1$d ітерацій і не завершив роботу.</string>
+  <string name="llm_continue_button">Продовжити</string>
+  <string name="permission_always_allow_lead">Завжди дозволяти «%1$s»?</string>
+  <string name="permission_always_allow_button">Завжди дозволяти</string>
+  <string name="ai_bug_report_send_lead">Надіслати звіт про помилку ШІ?</string>
+  <string name="ai_bug_report_send_button">Надіслати</string>
+  <!--end dialog copy: B3a-->
+  <!--BEGIN generated by sitegen.app_toc, do not edit-->
+  <string name="user_guide_section_getting_started">Початок роботи</string>
+  <string name="user_guide_section_reading_workspace">Читання та робочі області</string>
+  <string name="user_guide_section_bookmarks_notes">Закладки та примітки</string>
+  <string name="user_guide_section_study_tools">Інструменти для вивчення</string>
+  <string name="user_guide_section_bible_documents">Біблійні ресурси</string>
+  <string name="user_guide_section_sharing_backup_sync">Поширення, резервне копіювання та синхронізація</string>
+  <string name="user_guide_section_desktop_platforms">Комп\'ютер і платформи</string>
+  <string name="user_guide_section_customisation_advanced">Налаштування та додаткові можливості</string>
+  <string name="user_guide_section_help_reference">Довідка та інформація</string>
+  <string name="user_guide_page_getting_started">Встановлення і перший запуск</string>
+  <string name="user_guide_page_navigation">Як орієнтуватися в застосунку</string>
+  <string name="user_guide_page_verse_action_dialog">Меню вірша</string>
+  <string name="user_guide_page_windows">Вікна</string>
+  <string name="user_guide_page_workspaces">Робочі області</string>
+  <string name="user_guide_page_look_and_feel">Вигляд і налаштування</string>
+  <string name="user_guide_page_speak">Озвучити: слухайте Біблію</string>
+  <string name="user_guide_page_bookmarks">Закладки</string>
+  <string name="user_guide_page_labels">Мітки та виділення</string>
+  <string name="user_guide_page_notes">Примітки</string>
+  <string name="user_guide_page_study_pads">Блокноти</string>
+  <string name="user_guide_page_search">Пошук</string>
+  <string name="user_guide_page_reading_plans">Плани читання</string>
+  <string name="user_guide_page_reading_progress">Прогрес читання</string>
+  <string name="user_guide_page_memorize">Завчити</string>
+  <string name="user_guide_page_ai">ШІ-помічник для вивчення Біблії</string>
+  <string name="user_guide_page_usage">Способи вивчення</string>
+  <string name="user_guide_page_documents">Бібліотека ресурсів</string>
+  <string name="user_guide_page_my_documents">Мої ресурси та книги EPUB</string>
+  <string name="user_guide_page_custom_repositories">Власні репозиторії</string>
+  <string name="user_guide_page_share">Поширення</string>
+  <string name="user_guide_page_bible_links">Біблійні посилання</string>
+  <string name="user_guide_page_backup_restore">Резервне копіювання та відновлення</string>
+  <string name="user_guide_page_cloud_sync">Хмарна синхронізація</string>
+  <string name="user_guide_page_document_sync">Синхронізація ресурсів</string>
+  <string name="user_guide_page_desktop">AndBible у Windows та Linux</string>
+  <string name="user_guide_page_platform_differences">Відмінності платформ</string>
+  <string name="user_guide_page_discrete_build">Непомітна версія</string>
+  <string name="user_guide_page_customisation">Налаштування</string>
+  <string name="user_guide_page_customisation_custom_css">Власний CSS</string>
+  <string name="user_guide_page_customisation_module_creation">Створення модулів</string>
+  <string name="user_guide_page_faq">Поширені запитання</string>
+  <string name="user_guide_page_support">Підтримка</string>
+  <string name="user_guide_page_contribute">Долучитися</string>
+  <string name="tutorial_title_whats_new_6_0">Що нового в AndBible 6.0</string>
+  <string name="tutorial_title_01_getting_started">Початок роботи: встановлення та перші Біблії</string>
+  <string name="tutorial_title_02_finding_your_way">Огляд інтерфейсу</string>
+  <string name="tutorial_title_03_verse_menu">Меню вірша</string>
+  <string name="tutorial_title_04_strongs_dictionaries_crossrefs">Номери Стронга, словники та перехресні посилання</string>
+  <string name="tutorial_title_05_windows_1_open_and_arrange">Вікна, частина 1: відкриття та розташування</string>
+  <string name="tutorial_title_06_windows_2_pin_sync_links">Вікна, частина 2: закріплення, синхронізація та зв’язки</string>
+  <string name="tutorial_title_07_workspaces">Робочі області</string>
+  <string name="tutorial_title_08_bookmarks">Закладки</string>
+  <string name="tutorial_title_09_labels_and_highlights">Мітки та виділення</string>
+  <string name="tutorial_title_10_notes">Примітки</string>
+  <string name="tutorial_title_11_study_pads">Блокноти</string>
+  <string name="tutorial_title_12_search_1_basics">Пошук, частина 1: основи</string>
+  <string name="tutorial_title_13_search_2_advanced">Пошук, частина 2: фрази, символи підстановки та AND/OR</string>
+  <string name="tutorial_title_14_speak">Озвучування: слухайте Біблію</string>
+  <string name="tutorial_title_15_reading_plans_and_progress">Плани та прогрес читання</string>
+  <string name="tutorial_title_16_backup_and_restore">Резервне копіювання та відновлення</string>
+  <string name="tutorial_title_17_sync_1_google_drive">Синхронізація, частина 1: Google Drive</string>
+  <string name="tutorial_title_18_sync_2_more_backends_and_documents">Синхронізація, частина 2: Nextcloud, WebDAV та ресурси</string>
+  <string name="tutorial_title_19_appearance_1_night_mode_fonts_colours">Вигляд, частина 1: нічний режим, шрифти та кольори</string>
+  <string name="tutorial_title_20_appearance_2_global_workspace_window">Вигляд, частина 2: загальні налаштування, області та вікна</string>
+  <string name="tutorial_title_21_document_library">Бібліотека ресурсів</string>
+  <string name="tutorial_title_22_load_files_and_custom_repositories">Файли та власні репозиторії</string>
+  <string name="tutorial_title_23_my_documents_and_epub">Мої ресурси та книги EPUB</string>
+  <string name="tutorial_title_24_sharing_and_bible_links">Поширення віршів, блокнотів і біблійних посилань</string>
+  <string name="tutorial_title_25_memorize">Завчити: вивчайте вірші напам’ять</string>
+  <string name="tutorial_title_26_desktop">AndBible на комп’ютері</string>
+  <string name="tutorial_title_27_study_workflows_1_topical_and_sermon">Методи вивчення, частина 1: тематичне вивчення та нотатки до проповіді</string>
+  <string name="tutorial_title_28_study_workflows_2_word_study_and_devotions">Методи вивчення, частина 2: вивчення слів і роздуми</string>
+  <string name="tutorial_title_29_ai_1_getting_started">ШІ-помічник, частина 1: початок роботи</string>
+  <string name="tutorial_title_30_ai_2_prompts">ШІ-помічник, частина 2: виконання промптів</string>
+  <string name="tutorial_title_31_ai_3_tools_data_permissions">ШІ-помічник, частина 3: інструменти, дані та дозволи</string>
+  <string name="tutorial_title_32_ai_4_custom_prompts_costs_sync">ШІ-помічник, частина 4: власні промпти, витрати та синхронізація</string>
+  <!--END generated by sitegen.app_toc, do not edit-->
+  <!--dialog copy: B2a-->
+  <string name="dialog_discard_changes_lead">Відхилити зміни?</string>
+  <string name="dialog_keep_editing">Продовжити редагування</string>
+  <string name="dialog_label_delete_lead">Видалити мітку «%1$s»?</string>
+  <string name="dialog_label_delete_detail">Її нотатки в блокноті також буде видалено. Цю дію неможливо скасувати.</string>
+  <plurals name="dialog_label_delete_orphans_detail">
+    <item quantity="one">%1$d закладка не має іншої мітки.</item>
+    <item quantity="few">%1$d закладки не мають іншої мітки.</item>
+    <item quantity="many">%1$d закладок не мають іншої мітки.</item>
+    <item quantity="other">%1$d закладки не мають іншої мітки.</item>
+  </plurals>
+  <plurals name="dialog_label_delete_both">
+    <item quantity="one">Видалити мітку та %1$d закладку</item>
+    <item quantity="few">Видалити мітку та %1$d закладки</item>
+    <item quantity="many">Видалити мітку та %1$d закладок</item>
+    <item quantity="other">Видалити мітку та %1$d закладки</item>
+  </plurals>
+  <string name="dialog_label_delete_both_consequence">Закладки та їхні нотатки буде видалено.</string>
+  <string name="dialog_label_delete_only_consequence">Закладки залишаться без мітки.</string>
+  <plurals name="dialog_bookmarks_remove_lead">
+    <item quantity="one">Вилучити %1$d закладку?</item>
+    <item quantity="few">Вилучити %1$d закладки?</item>
+    <item quantity="many">Вилучити %1$d закладок?</item>
+    <item quantity="other">Вилучити %1$d закладки?</item>
+  </plurals>
+  <plurals name="dialog_bookmarks_remove_detail">
+    <item quantity="one">Нотатки до них також буде вилучено.</item>
+    <item quantity="few">Їхні нотатки також буде вилучено.</item>
+    <item quantity="many">Їхні нотатки також буде вилучено.</item>
+    <item quantity="other">Їхні нотатки також буде вилучено.</item>
+  </plurals>
+  <string name="dialog_labels_reset_workspace_lead">Вилучити всі мітки автопризначення з цієї робочої області?</string>
+  <string name="dialog_labels_reset_hidden_lead">Знову показати всі приховані мітки?</string>
+  <string name="dialog_labels_reset_shown_detail">Мітки, які ви приховали зі списку, буде показано знову.</string>
+  <!--end dialog copy: B2a-->
+  <!--dialog copy: B3c-->
+  <string name="install_document_question">Встановити «%s»?</string>
+  <string name="install_action">Встановити</string>
+  <string name="install_from_file_question">Встановити ресурси з файлу?</string>
+  <string name="overwrite_files_detail">Ці файли вже існують:%s</string>
+  <string name="import_studypads_question">Імпортувати ці блокноти?</string>
+  <string name="import_action">Імпортувати</string>
+  <string name="restore_backup_question">Відновити ресурси з цієї резервної копії?</string>
+  <string name="restore_backup_detail">Цей файл є резервною копією ресурсів AndBible.</string>
+  <string name="update_document_question">Оновити цей ресурс?</string>
+  <string name="update_action">Оновити</string>
+  <string name="download_documents_question">Завантажити ресурси?</string>
+  <string name="download_persecution_warning">Якщо ви живете в країні, де переслідують християн, можливо, вам слід бути обережними із завантаженням християнських матеріалів через Інтернет. Натомість ви можете отримати zip-файли ресурсів безпечнішим способом і встановити їх через «%1$s». Усі завантаження із серверів ресурсів зашифровані (HTTPS).</string>
+  <string name="download_action">Завантажити</string>
+  <string name="download_dont_ask_again">Завантажити, більше не питати</string>
+  <string name="download_dont_ask_again_consequence">Надалі завантаження починатимуться без цього запитання.</string>
+  <string name="passphrase_did_not_work">Парольна фраза не підійшла.</string>
+  <string name="try_again">Спробувати ще раз</string>
+  <string name="interrupted_downloads_lead">Завантажити ці ресурси знову?</string>
+  <string name="interrupted_downloads_detail">Їх завантаження було перервано, тому їх не встановлено.</string>
+  <string name="external_link_open_question">Відкрити це посилання у браузері?</string>
+  <string name="open_action">Відкрити</string>
+  <string name="notification_permission_question">Дозволити сповіщення?</string>
+  <string name="notification_permission_detail">Сповіщення показують стан завантаження, обробки та озвучення.</string>
+  <string name="allow_action">Дозволити</string>
+  <string name="rate_question">Оцінити та залишити відгук про додаток?</string>
+  <string name="bug_report_email_question">Надіслати звіт про помилку електронною поштою?</string>
+  <string name="continue_action">Продовжити</string>
+  <string name="delete_search_index_question">Видалити пошуковий індекс «%s»?</string>
+  <string name="remove_custom_repository_question">Вилучити індивідуальне сховище «%s»?</string>
+  <string name="download_document_question">Завантажити «%s»?</string>
+  <string name="choose_file_action">Вибрати файл</string>
+  <string name="old_webview_question">Використовувати додаток зі старим WebView?</string>
+  <string name="incomplete_translation_question">Продовжити з неповним перекладом?</string>
+  <string name="rate_action">Оцінити</string>
+  <!--end dialog copy: B3c-->
+  <!--dialog copy: B2b-->
+  <string name="my_document_delete_lead">Видалити ресурс «%s»?</string>
+  <string name="my_document_page_delete_lead">Видалити сторінку «%s»?</string>
+  <string name="my_document_cannot_delete_ai_lead">Ресурси ШІ не можна видалити, поки вони містять сторінки.</string>
+  <string name="my_document_cannot_delete_ai_detail">Спершу видаліть сторінки.</string>
+  <string name="reading_progress_new_cycle_lead">Почати новий цикл читання?</string>
+  <string name="reading_progress_new_cycle_detail">Ваш прогрес відстежуватиметься з нуля. Дані попереднього циклу буде збережено.</string>
+  <string name="reading_progress_new_cycle_start">Почати</string>
+  <string name="reset_plan_lead">Скинути цей план?</string>
+  <string name="reset_plan_detail">Вашу дату початку та прогрес у цьому плані буде очищено.</string>
+  <string name="set_current_day_lead">Встановити %1$s поточним днем?</string>
+  <string name="set_current_day_detail">Усі попередні дні буде позначено як прочитані.</string>
+  <string name="plan_duplicate_user_plan_lead">Файл плану читання має ту саму назву, що й вбудований план.</string>
+  <string name="plan_duplicate_user_plan_detail">Файл плану не може бути показаний у списку. Перейменуйте файл у теці jsword/readingplan, зберігши розширення .properties.</string>
+  <string name="background_image_delete_lead">Видалити це фонове зображення?</string>
+  <string name="background_image_delete_detail">Робочі області, що його ще використовують, залишаться без зображення.</string>
+  <string name="reset_values_lead">Скинути всі ці значення?</string>
+  <string name="revert_setting_lead">Повернути цьому параметру успадковане значення?</string>
+  <string name="revert_setting_confirm">Повернути</string>
+  <string name="reset_settings_screen_lead">Скинути налаштування на цьому екрані?</string>
+  <string name="reset_settings_screen_detail">Вони повернуться до типових значень.</string>
+  <string name="memorize_unmark_lead">Зняти статус завченого для «%s»?</string>
+  <string name="memorize_remove_target_lead">Вилучити ціль завчення «%s»?</string>
+  <string name="dialog_apply">Застосувати</string>
+  <string name="dialog_dont_apply">Не застосовувати</string>
+  <!--/dialog copy: B2b-->
+  <!--dialog copy: B3b-->
+  <string name="cloud_replace_confirm">Замінити</string>
+  <string name="cloud_join_plan_title">У хмарі вже є дані</string>
+  <string name="cloud_join_plan_lead">Виберіть, що робити для кожної категорії.</string>
+  <string name="cloud_join_merge">Об\'єднати</string>
+  <string name="cloud_join_merge_detail">Поєднати цей пристрій і хмару</string>
+  <string name="cloud_join_fetch">Скопіювати з хмари</string>
+  <string name="cloud_join_fetch_detail">Замінити дані цього пристрою</string>
+  <string name="cloud_join_create">Скопіювати до хмари</string>
+  <string name="cloud_join_create_detail">Замінити дані хмари</string>
+  <string name="cloud_join_disable">Не синхронізувати</string>
+  <string name="cloud_join_disable_detail">Залишити цю категорію вимкненою</string>
+  <string name="cloud_join_upload_note">%s: у хмарі ще немає даних, їх буде завантажено з цього пристрою.</string>
+  <string name="cloud_join_confirm_title">Почати синхронізацію?</string>
+  <string name="cloud_join_confirm_lead">Ось що станеться:</string>
+  <string name="cloud_join_outcome_merge">%s: об\'єднано з хмарою. Нічого не втрачається.</string>
+  <string name="cloud_join_outcome_fetch">%s: дані на цьому пристрої замінено даними з хмари.</string>
+  <string name="cloud_join_outcome_create">%s: дані в хмарі замінено даними з цього пристрою.</string>
+  <string name="cloud_join_outcome_disable">%s: залишається вимкненою.</string>
+  <string name="cloud_join_outcome_upload">%s: завантажено з цього пристрою.</string>
+  <string name="cloud_join_warning">Замінені дані не можна відновити. Якщо не впевнені, спершу зробіть резервну копію.</string>
+  <string name="cloud_join_next">Далі</string>
+  <string name="cloud_join_back">Назад</string>
+  <string name="cloud_join_start">Почати синхронізацію</string>
+  <string name="cloud_join_replace">Замінити і синхронізувати</string>
+  <string name="sign_in_failed_lead">Не вдалося увійти до служби синхронізації.</string>
+  <string name="sync_too_old_lead">Цей додаток надто старий для синхронізації %s.</string>
+  <string name="sync_patch_gap">Синхронізацію %s призупинено: на сервері бракує змін з іншого пристрою. Вхідні зміни з усіх ваших пристроїв призупинено, доки не надійдуть відсутні зміни або доки ви їх не пропустите; зміни з цього пристрою й надалі вивантажуються. Щоб пропустити їх, відкрийте налаштування синхронізації.</string>
+  <string name="sync_upload_refused_report">Ваші зміни в %s не вдалося вивантажити під час кількох синхронізацій поспіль: сервер відхиляє новий файл. Зміни з ваших інших пристроїв усе ще надходять. Повідомте, будь ласка, про цю проблему розробникам.</string>
+  <string name="sync_join_waits">Синхронізація «%s» очікує: її дані в хмарі відсутні або неповні (можливо, інший пристрій ще копіює свої дані до хмари). На цьому пристрої нічого не змінилося. Щоб вирішити, що робити, відкрийте налаштування синхронізації.</string>
+  <string name="sync_merge_patch_gap">Не вдалося об\'єднати %s: на сервері бракує змін з іншого пристрою. Дані цього пристрою не змінено, а його синхронізацію вимкнено. Увімкніть його синхронізацію знову, щоб об\'єднати без відсутніх змін, або натомість скопіюйте дані з хмари, які замінять власні дані цього пристрою.</string>
+  <string name="sync_merge_skip_gap_lead">Пропустити відсутні зміни й об\'єднати %s?</string>
+  <string name="sync_merge_skip_gap_detail">На сервері бракує змін з іншого пристрою. Пропущені зміни ніколи не надійдуть на цей пристрій, а пізніші зміни, що від них залежать, можуть бути відкинуті. Якщо скасувати, дані цього пристрою залишаться без змін, а його синхронізація буде вимкнена; ви все одно можете натомість скопіювати дані з хмари, які замінять власні дані цього пристрою.</string>
+  <string name="sync_merge_skip_gap">Пропустити й об\'єднати</string>
+  <string name="sync_fetch_skip_gap_lead">У %s бракує змін. Пропустити їх?</string>
+  <string name="sync_fetch_skip_gap_detail">Дані з хмари скопійовано, але на сервері бракує змін з іншого пристрою, тому новіші зміни з усіх ваших пристроїв призупинено, доки вони не надійдуть. Пропущені зміни ніколи не надійдуть на цей пристрій, а пізніші зміни, що від них залежать, можуть бути відкинуті. Ви також можете зачекати й пропустити їх пізніше в налаштуваннях синхронізації.</string>
+  <string name="sync_skip_gap_not_now">Не зараз</string>
+  <string name="sync_patch_gap_row_title">Відсутні зміни: %s</string>
+  <string name="sync_patch_gap_row_summary">На сервері бракує змін з іншого пристрою, тому вхідні зміни з усіх ваших пристроїв призупинено. Торкніться, щоб пропустити відсутні зміни на цьому пристрої.</string>
+  <string name="sync_skip_gap_lead">Пропустити відсутні зміни в «%s»?</string>
+  <string name="sync_skip_gap_detail">Відсутні зміни з того пристрою ніколи не надійдуть на цей пристрій, а пізніші зміни, що від них залежать, можуть бути відкинуті. Це стосується лише цього пристрою: кожен з ваших інших пристроїв має вирішити самостійно.</string>
+  <string name="sync_skip_gap_confirm">Пропустити</string>
+  <string name="sync_skip_gap_changed">У «%s» нічого не пропущено: відсутні зміни вже не ті, що вам показували, або їх не вдалося перелічити всі. Якщо зміни все ще відсутні, торкніться їх знову.</string>
+  <string name="sync_too_old_detail">Дані в хмарі використовують новішу версію, ніж підтримує цей додаток. Синхронізацію для них поки що вимкнено; оновіть додаток, щоб увімкнути її знову.</string>
+  <string name="backup_replace_lead">Замінити ваші %s резервною копією?</string>
+  <string name="backup_replace_detail">Те, що зараз на цьому пристрої, буде перезаписано й не підлягатиме відновленню.</string>
+  <string name="reset_database_lead">Скинути «%1$s» до початкового стану?</string>
+  <string name="reset_database_detail">Усі дані в ній буде остаточно видалено. Цю дію неможливо скасувати.</string>
+  <string name="reset_database_button">Скинути</string>
+  <string name="restore_all_lead">Замінити ваші примітки, закладки, блокноти, плани читання та робочі області?</string>
+  <string name="restore_or_import_lead">Відновити чи імпортувати %s?</string>
+  <string name="restore_consequence">Замінює те, що є на цьому пристрої, резервною копією.</string>
+  <string name="import_consequence">Додає елементи з резервної копії до того, що є на цьому пристрої.</string>
+  <string name="sync_start_syncing">Почати синхронізацію</string>
+  <string name="sync_reset_lead">Вийти й скинути синхронізацію?</string>
+  <string name="sync_reset_detail">Вам потрібно буде налаштувати синхронізацію знову.</string>
+  <string name="webdav_forget_certificate_lead">Забути довірений сертифікат сервера?</string>
+  <string name="webdav_forget_certificate_detail">Під час наступного підключення вас попросять підтвердити сертифікат знову.</string>
+  <string name="webdav_forget_certificate_confirm">Забути</string>
+  <string name="cloud_doc_remove_all_lead">Вилучити «%1$s» із хмари та всіх ваших пристроїв?</string>
+  <string name="cloud_doc_remove_cloud_lead">Вилучити «%1$s» із хмари?</string>
+  <string name="cloud_doc_purge_lead">Остаточно вилучити «%1$s» з історії хмари?</string>
+  <string name="cloud_doc_remove_all_detail">Це також видаляє копії на цьому пристрої та на кожному іншому пристрої з увімкненою синхронізацією ресурсів.</string>
+  <string name="cloud_doc_remove_cloud_detail">Копії на цьому пристрої зберігаються. Пристрої з увімкненою синхронізацією ресурсів теж їх вилучать.</string>
+  <string name="cloud_doc_purge_detail">Пристрій, який ще має копію, може знову завантажити її під час наступної синхронізації.</string>
+  <string name="cloud_doc_block_confirm_button">Не синхронізувати</string>
+  <plurals name="cloud_doc_bulk_remove_all_lead">
+    <item quantity="one">Вилучити %1$d ресурс із хмари та всіх ваших пристроїв?</item>
+    <item quantity="few">Вилучити %1$d ресурси із хмари та всіх ваших пристроїв?</item>
+    <item quantity="many">Вилучити %1$d ресурсів із хмари та всіх ваших пристроїв?</item>
+    <item quantity="other">Вилучити %1$d ресурсу із хмари та всіх ваших пристроїв?</item>
+  </plurals>
+  <plurals name="cloud_doc_bulk_remove_cloud_lead">
+    <item quantity="one">Вилучити %1$d ресурс із хмари?</item>
+    <item quantity="few">Вилучити %1$d ресурси із хмари?</item>
+    <item quantity="many">Вилучити %1$d ресурсів із хмари?</item>
+    <item quantity="other">Вилучити %1$d ресурсу із хмари?</item>
+  </plurals>
+  <plurals name="cloud_doc_bulk_purge_lead">
+    <item quantity="one">Остаточно вилучити %1$d ресурс з історії хмари?</item>
+    <item quantity="few">Остаточно вилучити %1$d ресурси з історії хмари?</item>
+    <item quantity="many">Остаточно вилучити %1$d ресурсів з історії хмари?</item>
+    <item quantity="other">Остаточно вилучити %1$d ресурсу з історії хмари?</item>
+  </plurals>
+  <plurals name="cloud_doc_bulk_block_lead">
+    <item quantity="one">Припинити синхронізацію %1$d ресурсу з хмарою?</item>
+    <item quantity="few">Припинити синхронізацію %1$d ресурсів з хмарою?</item>
+    <item quantity="many">Припинити синхронізацію %1$d ресурсів з хмарою?</item>
+    <item quantity="other">Припинити синхронізацію %1$d ресурсу з хмарою?</item>
+  </plurals>
+  <string name="new_sync_targets_lead">Тепер можна синхронізувати більше ваших даних</string>
+  <string name="new_sync_targets_detail">Мої ресурси, налаштування ШІ та прогрес читання теж можуть синхронізуватися. Увімкніть їх у налаштуваннях синхронізації пристроїв.</string>
+  <!--end dialog copy: B3b-->
+  <!--welcome screen and link errors-->
+  <string name="welcome_tab_easy">Просто</string>
+  <string name="welcome_tab_advanced">Розширено</string>
+  <string name="welcome_quick_start_title">Швидкий старт</string>
+  <string name="welcome_quick_start_message">Завантажте рекомендовані Біблії, словники та перехресні посилання для початку роботи.</string>
+  <string name="welcome_quick_start_button">Завантажити й почати</string>
+  <string name="welcome_redownload_hint">Знайдено попередні документи</string>
+  <string name="welcome_redownload_hint_action">Завантажити знову</string>
+  <string name="error_opening_link">Не вдалося відкрити посилання. Не знайдено програми для обробки: %s</string>
 </resources>

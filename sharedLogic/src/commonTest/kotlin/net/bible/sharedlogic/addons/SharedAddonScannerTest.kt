@@ -1,0 +1,219 @@
+package net.bible.sharedlogic.addons
+
+import okio.Path.Companion.toPath
+import okio.fakefilesystem.FakeFileSystem
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertSame
+import kotlin.test.assertTrue
+
+class SharedAddonScannerTest {
+    private val fs = FakeFileSystem()
+
+    private fun touch(path: String) {
+        val p = path.toPath()
+        fs.createDirectories(p.parent!!)
+        fs.write(p) { writeUtf8("x") }
+    }
+
+    @Test fun planKeyIsTheFileNameWithoutExtensionAndPathIsResolvedAgainstTheBookLocation() {
+        val book = fakeAddonBook("PlanMod", "/mods/plan", plans = listOf("myplan.properties", "sub/other.v2.properties"))
+        val plans = SharedAddonScanner({ listOf(book) }, fs).readingPlans()
+        assertEquals(setOf("myplan", "other.v2"), plans.keys)
+        assertEquals("/mods/plan/myplan.properties".toPath(), plans.getValue("myplan").path)
+        assertEquals("/mods/plan/sub/other.v2.properties".toPath(), plans.getValue("other.v2").path)
+        assertEquals("sub/other.v2.properties", plans.getValue("other.v2").fileName)
+        assertSame(book, plans.getValue("myplan").book)
+    }
+
+    @Test fun dateBasedFlagIsCaseInsensitiveTrueAndEverythingElseIsFalse() {
+        fun flag(value: String?) = SharedAddonScanner(
+            { listOf(fakeAddonBook("B", "/m", plans = listOf("p.properties"), dateBased = value)) }, fs,
+        ).readingPlans().getValue("p").isDateBased
+        assertTrue(flag("True")); assertTrue(flag("true")); assertTrue(flag("TRUE"))
+        assertFalse(flag("False")); assertFalse(flag("yes")); assertFalse(flag(null))
+    }
+
+    @Test fun theLaterBookWinsWhenTwoBooksProvideTheSameCode() {
+        val a = fakeAddonBook("A", "/a", plans = listOf("same.properties"))
+        val b = fakeAddonBook("B", "/b", plans = listOf("same.properties"))
+        assertSame(b, SharedAddonScanner({ listOf(a, b) }, fs).readingPlans().getValue("same").book)
+    }
+
+    @Test fun booksWithoutTheProvidesPropertiesContributeNothing() {
+        val plain = fakeAddonBook("Plain", "/p")
+        val scanner = SharedAddonScanner({ listOf(plain) }, fs)
+        assertTrue(scanner.readingPlans().isEmpty())
+        assertTrue(scanner.promptPacks().isEmpty())
+    }
+
+    @Test fun promptPackPathIsResolvedAgainstTheLocationAndOnlyReadableFilesAreListed() {
+        touch("/mods/ok/prompts/pack.csv")
+        val ok = fakeAddonBook("Ok", "/mods/ok", prompts = "prompts/pack.csv")
+        val missing = fakeAddonBook("Missing", "/mods/missing", prompts = "pack.csv")
+        fs.createDirectories("/mods/dir/pack.csv".toPath()) // a directory is not a readable pack
+        val dir = fakeAddonBook("Dir", "/mods/dir", prompts = "pack.csv")
+        val packs = SharedAddonScanner({ listOf(ok, missing, dir) }, fs).promptPacks()
+        assertEquals(listOf("Ok"), packs.map { it.moduleName })
+        assertEquals("/mods/ok/prompts/pack.csv", packs.single().path)
+    }
+
+    @Test fun collectionsResolveTheDeclaredFileRejectUnsafePathsAndKeepMissingFiles() {
+        touch("/mods/ok/db/manna.sqlite3")
+        touch("/mods/nover/c.db")
+        touch("/outside.db")
+        val ok = fakeAddonBook("Manna", "/mods/ok", labels = listOf("db/manna.sqlite3", "other.db"), version = "1.2")
+        val nover = fakeAddonBook("NoVer", "/mods/nover", labels = listOf("c.db"))
+        val abs = fakeAddonBook("Abs", "/mods/ok", labels = listOf("/outside.db"))
+        val dotdot = fakeAddonBook("Dots", "/mods/ok", labels = listOf("../../outside.db"))
+        val missing = fakeAddonBook("Gone", "/mods/ok", labels = listOf("gone.db"))
+        val none = fakeAddonBook("None", "/mods/ok")
+        val refs = SharedAddonScanner({ listOf(ok, nover, abs, dotdot, missing, none) }, fs).collections()
+        // A missing file is still listed (the reconciler then keeps the earlier import); unsafe paths are not.
+        assertEquals(listOf("Manna", "NoVer", "Gone"), refs.map { it.moduleInitials })
+        assertEquals("/mods/ok/gone.db".toPath(), refs[2].file)
+        assertEquals("/mods/ok/db/manna.sqlite3".toPath(), refs[0].file)
+        assertEquals("1.2", refs[0].version)
+        assertEquals(ok.name, refs[0].moduleName)
+        assertEquals("0", refs[1].version)
+    }
+
+    /** A collection module that needs a newer app (`AndBibleMinimumVersion`) is not offered by the platform's add-on filter. */
+    @Test fun collectionNeedingANewerAppIsHidden() {
+        touch("/mods/ok/m.db")
+        touch("/mods/new/n.db")
+        val ok = fakeAddonBook("Ok", "/mods/ok", labels = listOf("m.db"))
+        val newer = FakeAddonBook(FakeAddonMetaData("Newer", "/mods/new", mapOf("AndBibleProvidesLabels" to listOf("n.db")),
+            mapOf("AndBibleMinimumVersion" to "5000")))
+        val filter = net.bible.service.sword.AndBibleAddonFilter { 1000 }
+        assertEquals(listOf("Ok"), SharedAddonScanner({ listOf(ok, newer).filter { filter.test(it) } }, fs).collections().map { it.moduleInitials })
+        val updated = net.bible.service.sword.AndBibleAddonFilter { 5000 }
+        assertEquals(listOf("Ok", "Newer"), SharedAddonScanner({ listOf(ok, newer).filter { updated.test(it) } }, fs).collections().map { it.moduleInitials })
+    }
+
+    @Test fun collectionSourceReadsLiveAndFiresReloadedFromCatalogClearCaches() {
+        touch("/mods/ok/m.db")
+        val scanner = SharedAddonScanner({ listOf(fakeAddonBook("M", "/mods/ok", labels = listOf("m.db"))) }, fs)
+        val source = SharedCollectionPackSource(scanner)
+        val catalog = SharedAddonCatalog(scanner, SharedPromptPackSource(scanner), source)
+        var fired = 0
+        source.reloaded.subscribe { fired++ }
+        assertEquals(1, source.collections().size)
+        catalog.clearCaches()
+        assertEquals(1, fired)
+    }
+
+    @Test fun booksAreQueriedOnceUntilCachesAreCleared() {
+        var calls = 0
+        val scanner = SharedAddonScanner({ calls++; listOf(fakeAddonBook("A", "/a", plans = listOf("p.properties"))) }, fs)
+        scanner.readingPlans(); scanner.readingPlans(); scanner.promptPacks()
+        assertEquals(1, calls)
+        scanner.clearCaches()
+        scanner.readingPlans()
+        assertEquals(2, calls)
+    }
+
+    @Test fun fontsAreServedFromTheSameCachedBookListAsEveryOtherView() {
+        var calls = 0
+        val scanner = SharedAddonScanner({ calls++; listOf(fakeAddonBook("A", "/a", plans = listOf("p.properties"))) }, fs)
+        repeat(3) { scanner.fonts() }
+        scanner.readingPlans()
+        assertEquals(1, calls, "repeated font scans must not re-query the installed books")
+        scanner.clearCaches()
+        scanner.fonts()
+        assertEquals(2, calls)
+    }
+
+    @Test fun catalogClearCachesRequeriesBooksAndFiresPromptReloadedOnce() {
+        var installed = listOf(fakeAddonBook("A", "/a", plans = listOf("one.properties")))
+        val scanner = SharedAddonScanner({ installed }, fs)
+        val promptSource = SharedPromptPackSource(scanner)
+        val catalog = SharedAddonCatalog(scanner, promptSource, SharedCollectionPackSource(scanner))
+        var fired = 0
+        promptSource.reloaded.subscribe { fired++ }
+        assertEquals(setOf("one"), catalog.readingPlans.keys)
+
+        installed = listOf(fakeAddonBook("A", "/a", plans = listOf("two.properties")))
+        assertEquals(setOf("one"), catalog.readingPlans.keys) // still cached
+        assertEquals(0, fired)
+        catalog.clearCaches()
+        assertEquals(setOf("two"), catalog.readingPlans.keys)
+        assertEquals(1, fired)
+    }
+
+    @Test fun backgroundInventoryResolvesModuleTokensAndRejectsMissingFiles() {
+        touch("/mods/photo/images/leaf.jpg")
+        val photo = FakeAddonBook(FakeAddonMetaData("Photo", "/mods/photo",
+            mapOf("AndBibleProvidesBackgroundImage" to listOf("Leaf;images/leaf.jpg", "Ignored;other.jpg")), emptyMap()))
+        val missing = FakeAddonBook(FakeAddonMetaData("Missing", "/mods/missing",
+            mapOf("AndBibleProvidesBackgroundImage" to listOf("Absent;none.jpg")), emptyMap()))
+        val inventory = SharedAddonScanner({ listOf(photo, missing) }, fs).backgroundImages()
+        assertEquals(setOf("Photo"), inventory.keys)
+        assertEquals("Leaf", inventory.getValue("Photo").name)
+        assertEquals("/mods/photo/images/leaf.jpg".toPath(), inventory.getValue("Photo").path)
+    }
+
+    @Test fun backgroundInventorySkipsInvalidLocationAndKeepsHealthyImages() {
+        touch("/mods/healthy/leaf.png")
+        val healthy = FakeAddonBook(FakeAddonMetaData("Healthy", "/mods/healthy",
+            mapOf("AndBibleProvidesBackgroundImage" to listOf("Leaf;leaf.png")), emptyMap()))
+        val invalid = FakeAddonBook(FakeAddonMetaData("Invalid", null,
+            mapOf("AndBibleProvidesBackgroundImage" to listOf("Broken;broken.png")), emptyMap()))
+        invalid.bookMetaData.location = org.crosswire.common.util.KUri("file:/bad%00path/")
+        assertEquals(setOf("Healthy"), SharedAddonScanner({ listOf(invalid, healthy) }, fs).backgroundImages().keys)
+    }
+
+    @Test fun backgroundInventorySkipsInvalidStoredPathsAndKeepsHealthyImages() {
+        touch("/mods/healthy/leaf.png")
+        fun image(initials: String, location: String, filename: String) = FakeAddonBook(
+            FakeAddonMetaData(initials, location,
+                mapOf("AndBibleProvidesBackgroundImage" to listOf("Image;$filename")), emptyMap())
+        )
+        val healthy = image("Healthy", "/mods/healthy", "leaf.png")
+        val invalid = image("Invalid", "/mods/bad", "bad\u0000.png")
+        val missing = image("Missing", "/mods/missing", "absent.png")
+        val unreadable = object : okio.ForwardingFileSystem(fs) {
+            override fun metadataOrNull(path: okio.Path): okio.FileMetadata? {
+                require('\u0000' !in path.toString()) { "Invalid stored image path" }
+                return super.metadataOrNull(path)
+            }
+        }
+        val inventory = SharedAddonScanner({ listOf(invalid, missing, healthy) }, unreadable).backgroundImages()
+        assertEquals(setOf("Healthy"), inventory.keys)
+    }
+
+    @Test fun backgroundInventoryRejectsNonFileLocations() {
+        touch("/mods/healthy/leaf.png")
+        val metadata = FakeAddonMetaData("Remote", "/mods/healthy",
+            mapOf("AndBibleProvidesBackgroundImage" to listOf("Leaf;leaf.png")), emptyMap())
+        metadata.location = org.crosswire.common.util.KUri("https://example.invalid/mods/healthy")
+        assertTrue(SharedAddonScanner({ listOf(FakeAddonBook(metadata)) }, fs).backgroundImages().isEmpty())
+    }
+
+    @Test fun fontCatalogRejectsMalformedMissingAndEscapingFilesAndUsesTheLastFamily() {
+        touch("/mods/a/one.ttf")
+        touch("/mods/b/two.ttf")
+        touch("/outside.ttf")
+        fs.allowSymlinks = true
+        fs.createSymlink("/mods/a/link.ttf".toPath(), "/outside.ttf".toPath())
+        val a = FakeAddonBook(FakeAddonMetaData("A", "/mods/a", mapOf("AndBibleProvidesFont" to listOf(
+            "Study;one.ttf", "Malformed", ";one.ttf", "Missing;absent.ttf", "Outside;../../outside.ttf", "Link;link.ttf",
+        )), emptyMap()))
+        val b = FakeAddonBook(FakeAddonMetaData("B", "/mods/b", mapOf("AndBibleProvidesFont" to listOf("Study;two.ttf")), emptyMap()))
+        var installed = listOf(a)
+        val scanner = SharedAddonScanner({ installed }, fs)
+        assertEquals(listOf(net.bible.sharedlogic.platform.AddonFont("A", "Study", "one.ttf", "/mods/a/one.ttf")), scanner.fonts())
+        installed = listOf(a, b)
+        scanner.clearCaches()
+        assertEquals(listOf(net.bible.sharedlogic.platform.AddonFont("B", "Study", "two.ttf", "/mods/b/two.ttf")), scanner.fonts())
+        fs.delete("/mods/b/two.ttf".toPath())
+        assertEquals(listOf(net.bible.sharedlogic.platform.AddonFont("A", "Study", "one.ttf", "/mods/a/one.ttf")), scanner.fonts())
+    }
+
+    @Test fun promptPackSourceReadsTheScannerLive() {
+        touch("/m/p.csv")
+        val source = SharedPromptPackSource(SharedAddonScanner({ listOf(fakeAddonBook("M", "/m", prompts = "p.csv")) }, fs))
+        assertEquals(listOf(net.bible.sharedlogic.platform.PromptPackRef("M", "/m/p.csv")), source.packs)
+    }
+}

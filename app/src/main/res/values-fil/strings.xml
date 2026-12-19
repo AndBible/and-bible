@@ -1,5 +1,37 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <resources>
+  <string name="desktop_webview2_startup_error">Hindi masimulan ng AndBible ang WebView2, na kailangan para maipakita ang teksto ng Bibliya. I-install o ayusin ang Microsoft Edge WebView2 Evergreen Runtime mula sa:\n%1$s\n\nMakikita ang mga detalye sa log file:\n%2$s</string>
+  <string name="desktop_webview2_graphics_error">Kailangan ng AndBible ang Direct3D graphics para maipakita ang teksto ng Bibliya gamit ang WebView2. Ang kasalukuyang graphics renderer ay %1$s. Tingnan ang iyong graphics driver at suporta sa Direct3D.\n\nMakikita ang mga detalye sa log file:\n%2$s</string>
+  <string name="desktop_webview2_no_direct3d_adapter">Kailangan ng AndBible ang Direct3D 12 graphics para maipakita ang teksto ng Bibliya gamit ang WebView2, ngunit wala sa mga graphics adapter ng computer na ito ang magagamit para rito: %1$s. Maaaring makatulong ang mas bagong graphics driver.\n\nNasa log file ang mga detalye:\n%2$s</string>
+  <string name="desktop_ui_scale_title">UI scale</string>
+  <string name="desktop_ui_scale_percent">%d%%</string>
+  <string name="desktop_ui_scale_current_value">Kasalukuyang halaga: %s</string>
+  <string name="desktop_ui_scale_effective">%1$d%% (sesyong ito: %2$d%%)</string>
+  <string name="desktop_ui_scale_overridden">%d%% (na-override sa sesyong ito)</string>
+  <string name="desktop_ui_scale_overridden_effective">%1$d%% (na-override sa sesyong ito: %2$d%%)</string>
+  <string name="desktop_ui_scale_summary">Isaayos ang awtomatikong scale ng interface. Kailangan ang pag-restart. Hiwalay na itinatakda ang laki ng teksto ng Bibliya.</string>
+  <string name="desktop_update_setting_title">Tingnan kung may update</string>
+  <string name="desktop_update_interval_daily">Araw-araw</string>
+  <string name="desktop_update_interval_weekly">Lingguhan</string>
+  <string name="desktop_update_interval_monthly">Buwanan</string>
+  <string name="desktop_update_interval_never">Hindi kailanman</string>
+  <string name="desktop_update_setting_summary">Mula sa github.com</string>
+  <string name="desktop_beta_update_setting_title">Mag-alok ng mga pampublikong beta update</string>
+  <string name="desktop_beta_update_setting_summary">Mag-alok din ng mga beta na bersyon. Kapag naka-off, mga production release lang ang makukuha ng beta install.</string>
+  <string name="desktop_update_consent_title">Tingnan kung may update?</string>
+  <string name="desktop_update_consent_message">Maaaring tingnan ng AndBible ang github.com minsan sa isang linggo para sa mas bagong bersyon. Nakikita ng GitHub ang iyong IP address; wala nang ibang ipinapadala. Maaari mo itong baguhin sa Mga Setting sa ibang pagkakataon.</string>
+  <string name="desktop_update_consent_yes">Tingnan kung may update</string>
+  <string name="desktop_update_consent_no">Huwag tingnan</string>
+  <string name="desktop_update_available_title">May bagong bersyon</string>
+  <string name="desktop_update_available_message">Available na ang AndBible %1$s. Ang gamit mo ay %2$s.</string>
+  <string name="desktop_update_download">I-download</string>
+  <string name="desktop_update_whats_new">Ano\'ng bago</string>
+  <string name="desktop_update_snooze_day">Paalalahanan ako bukas</string>
+  <string name="desktop_update_snooze_week">Paalalahanan ako sa isang linggo</string>
+  <string name="desktop_update_snooze_month">Paalalahanan ako sa isang buwan</string>
+  <string name="desktop_update_skip">Laktawan ang bersyong ito</string>
+  <string name="desktop_update_dont_notify">Huwag akong abisuhan tungkol sa mga update</string>
+  <string name="desktop_update_reenable">Maaari mong i-on muli ang pagsusuri ng update sa Mga Setting → Tingnan ang mga update.</string>
   <string name="app_name_andbible">AndBible</string>
   <string name="app_name_short">Pag-aaral ng Bibliya</string>
   <string name="app_name_medium">Pag-aaral ng Bibliya (AndBible)</string>
@@ -32,6 +64,17 @@
   <string name="other">Iba pa</string>
   <string name="contact">Makipag-ugnayan</string>
   <string name="help_and_tips">Tulong at mga tip</string>
+  <string name="help_tab_tips">Mga tip</string>
+  <string name="help_tab_user_guide">Gabay sa paggamit</string>
+  <string name="help_user_guide_intro">Ang buong gabay sa paggamit ay nasa andbible.org. Magbubukas ang mga pahina sa iyong browser.</string>
+  <string name="help_user_guide_home">Home ng gabay sa paggamit</string>
+  <string name="help_read_in_user_guide">Basahin sa gabay ng gumagamit</string>
+  <string name="help_in_user_guide">Tulong sa gabay ng user</string>
+  <string name="help_matching_section">Katugmang seksyon</string>
+  <string name="help_read_page">Basahin sa gabay ng gumagamit: %1$s</string>
+  <string name="help_tutorial_videos">Mga tutorial na video</string>
+  <string name="help_watch_in_order">Panoorin nang may pagkakasunod-sunod ang mga tutorial na video</string>
+  <string name="help_play_video">I-play ang video: %1$s</string>
   <string name="administration">Administrasyon</string>
   <string name="rate_application">I-rate at Suriin</string>
   <string name="chooce_document">Pumili ng Dokumento</string>
@@ -49,15 +92,20 @@
   <string name="indexing_wait_msg">Kapag natapos na ang pag-index, dadalhin ka sa screen ng paghahanap.</string>
   <string name="index_create">Gumawa</string>
   <string name="rebuild_index">Itayo muli ang index</string>
-  <string name="search_in">Hanapin sa %s</string>
   <string name="do_in_background">Magpatuloy sa background</string>
   <string name="rebuild_index_button">Itayo muli</string>
   <string name="creating_index_for">Gumagawa ng index para sa %s…</string>
+  <!--Progress texts of JSword jobs (installing and downloading documents)-->
+  <string name="installing_book">Ini-install ang dokumento: %s</string>
+  <string name="downloading_job">Dina-download: %s</string>
+  <string name="downloading_files">Dina-download ang mga file</string>
+  <string name="install_initializing">Sinisimulan</string>
+  <string name="install_copying_config">Kinokopya ang config file</string>
+  <string name="progress_done">Tapos na</string>
   <!--X results in module Y-->
   <string name="search_with_results2">%1$s mga resulta sa %2$s</string>
   <!--Tasks-->
   <string name="progress_status">Progreso</string>
-  <string name="task_kill_warning">Maaaring materminate ang mga matagalang gawaing ito kung lumipat ka sa ibang application bago pa matapos ang mga ito.</string>
   <string name="no_tasks_running">Walang mga gawaing isinasagawa ngayon.</string>
   <!--Search-->
   <string name="search_words_group_prompt">Maghanap ng mga talata</string>
@@ -68,6 +116,8 @@
   <string name="search_result_count">%d mga tugmang nahanap</string>
   <string name="search_showing_first">Masyadong maraming tugma. Ipinapakita ang unang %d</string>
   <string name="search_bible_section_group_prompt">Hanapin Saan</string>
+  <string name="search_type_prompt">Uri ng paghahanap</string>
+  <string name="search_show_results">Ipakita ang mga resulta ng paghahanap</string>
   <string name="search_all_bible">Buong Bibliya</string>
   <string name="search_new_testament">Bagong Tipan</string>
   <string name="search_old_testament">Lumang Tipan</string>
@@ -80,8 +130,45 @@
   <string name="search_what">Hanapin ang \"%s\"</string>
   <!--Multi-translation search-->
   <string name="search_translations">Mga Salin</string>
+  <string name="recent_searches">Mga kamakailang paghahanap</string>
+  <!--F6: the reading toolbar's search mode. NB search_options, not search_settings: the latter
+         already exists (line ~819) as the Settings screen's "search within settings" hint, a
+         different meaning that happens to share the English wording.-->
+  <string name="search_close">Isara ang paghahanap</string>
+  <string name="search_options">Mga setting ng paghahanap</string>
+  <string name="search_submit">Hanapin</string>
+  <string name="search_clear">I-clear ang teksto ng paghahanap</string>
+  <string name="search_engine_changed_reindex">Na-update ang search engine. Kailangang gawing muli ang search index; maaaring magtagal ito.</string>
+  <string name="search_unsupported_syntax">Gumagamit ang paghahanap na ito ng syntax na hindi suportado: %s</string>
+  <string name="search_regex">Regular expression (pang-eksperimento)</string>
+  <string name="search_regex_summary">Regex</string>
+  <string name="search_results_truncated">Masyadong natagalan ang paghahanap at itinigil ito. Hindi kumpleto ang mga resulta; subukan ang mas simpleng expression.</string>
+  <string name="search_invalid_regex">Di-wastong regular expression: %1$s</string>
+  <string name="search_regex_too_many_wildcards">Masyadong maraming bukas na wildcard ang regular expression na ito (gaya ng .* o \\w+). Gumamit ng mas kaunti, o paliitin ang mga ito, halimbawa .{0,40}.</string>
+  <string name="search_regex_nested_repetition">Inuulit ng regular expression na ito ang isang grupo na may sarili ring pag-uulit, gaya ng (a+)+. Maaari itong tumagal nang halos walang katapusan bago mag-match. Isulat itong muli nang walang magkakapatong na pag-uulit.</string>
+  <string name="search_regex_busy">May nauna pang paghahanap gamit ang regular expression na tumatakbo sa background. Subukang muli sa ilang sandali; kung hindi ito matapos, i-restart ang app.</string>
+  <!--F6: shown while indexing runs inside the reading view's search sheet. Distinct from
+         indexing_wait_msg, which says the user will be taken to the search screen — true of the
+         classic Activity chain, false here, where the search runs in place.-->
+  <string name="search_indexing_then_search">Kapag natapos na ang pag-index, awtomatikong tatakbo ang paghahanap.</string>
+  <!--F6 Task 10: shown as a snackbar when the reading view's search finds the active document
+         unsearchable at all — a dictionary or SWORD general book. Replaces two prior silent
+         no-ops (a zero-result search, and an unindexed EPUB that did nothing).-->
+  <string name="search_not_available_for_document">Hindi mahahanap sa %1$s</string>
+  <!--Same message when the document has no name to show — reachable when the reading view has no
+         current document at all (e.g. an error page), which is itself one of the unsearchable cases.-->
+  <string name="search_not_available">Hindi mahahanap sa dokumentong ito</string>
+  <string name="search_indexing_notification_title">Ginagawa ang search index</string>
   <string name="choose_translations">Pumili ng mga salin…</string>
-  <string name="multi_search_results">%1$d mga talata sa %2$d mga salin</string>
+  <string name="multi_search_count_summary">%1$s sa %2$s</string>
+  <plurals name="multi_search_verse_count">
+    <item quantity="one">%1$d talata</item>
+    <item quantity="other">%1$d mga talata</item>
+  </plurals>
+  <plurals name="multi_search_translation_count">
+    <item quantity="one">%1$d salin</item>
+    <item quantity="other">%1$d mga salin</item>
+  </plurals>
   <string name="search_index_not_created">walang index</string>
   <!--Preferences-->
   <string name="prefs_show_verseno_title">Mga numero ng kabanata at talata</string>
@@ -89,15 +176,25 @@
   <string name="prefs_e_ink_mode_title">Black &amp; white mode</string>
   <string name="prefs_eink_mode_summary">Gamitin ang application sa monochrome mode (walang kulay), na mas angkop para sa mga E-ink device.</string>
   <string name="prefs_display_color_mode_title">Mode ng kulay</string>
-  <string name="prefs_display_color_mode_summary">Piliin kung paano ipapakita ang mga kulay. Ang color e-ink ay nagpapanatili ng itim at puting base ngunit nagpapakita ng mga kulay ng bookmark, ang tagapahiwatig ng aktibong window, at mga tulong na linya sa kulay — para sa mga color e-ink na screen.</string>
+  <string name="prefs_display_color_mode_summary">Piliin kung paano ipapakita ang mga kulay. Itim at puti lamang ang gamit ng Monochrome, para sa mga e-ink na screen; ang mga naka-highlight na bookmark ay ipinapakita nang naka-bold. Ang Color e-ink ay kamukha ng Monochrome ngunit pinapanatili ang mga kulay ng highlight at underline ng bookmark — para sa mga kulay na e-ink na screen.</string>
+  <string name="prefs_use_system_colors_title">Gamitin ang mga kulay ng system (Material You)</string>
+  <string name="prefs_use_system_colors_summary">Sundin ang mga kulay ng iyong wallpaper. Mas inuuna pa rin ang kulay ng workspace at ang mga e-ink na color mode.</string>
+  <string name="prefs_exact_workspace_color_title">Gamitin ang eksaktong kulay ng workspace</string>
+  <string name="prefs_exact_workspace_color_summary">Ipinapakita ng reading toolbar at ng mga button ng aktibong window ang kulay ng iyong workspace nang eksakto ayon sa pinili mo, sa halip na mas banayad na kulay na hango rito.</string>
   <string name="prefs_display_color_mode_normal">Normal</string>
   <string name="prefs_display_color_mode_bw">Itim at puti</string>
+  <string name="prefs_display_color_mode_monochrome">Monochrome</string>
   <string name="prefs_display_color_mode_color_eink">Color e-ink</string>
   <string name="prefs_eink_settings_cat">Mga setting ng E-ink</string>
   <string name="prefs_eink_display_title">Mga tampok ng E-ink</string>
   <string name="prefs_eink_display_summary">I-enable ang mga tampok na partikular sa e-ink (mga button na scroll ng pahina, mga linya ng tulong sa pag-scroll)</string>
   <string name="prefs_disable_animations_title">I-disable ang mga animation</string>
   <string name="prefs_disable_animations_summary">I-disable ang iba\'t ibang animation tulad ng maayos na pag-scroll.</string>
+  <string name="prefs_show_activity_in_menu_title">Ipakita ang background activity sa menu</string>
+  <string name="prefs_show_activity_in_menu_summary">Progreso ng mga download, sync at pag-index, pati mga pagkabigo, sa ⋮ menu</string>
+  <string name="prefs_system_notifications_title">Mga notification ng system</string>
+  <string name="prefs_system_notifications_denied">Naka-off sa Settings ng iOS</string>
+  <string name="prefs_system_notifications_summary">Mag-notify tungkol sa mga bigong background work, mahahabang download na natapos habang nasa background ang AndBible, at ang progreso ng mga ito</string>
   <string name="prefs_disable_click_to_edit_title">I-disable ang click-to-edit ng Study Pad</string>
   <string name="prefs_disable_click_to_edit_summary">Kailangan gamitin ang button na i-edit para ma-edit ang mga tala sa Study Pad.</string>
   <string name="prefs_notes_content_type_title">Format para sa mga bagong tala ng bookmark</string>
@@ -138,6 +235,13 @@
   <string name="prefs_auto_track_reading_summary">Awtomatikong markahan ang mga kabanata bilang nabasa kapag ni-scroll mo ang mga ito</string>
   <string name="reading_progress_read_count_scale">Bilang\nNabasa</string>
   <string name="reading_progress_percent_read_scale">Porsyento\nNabasa</string>
+  <string name="monochrome_activity_count">Bilang ng aktibidad: %d</string>
+  <string name="monochrome_cell_count">%d x</string>
+  <string name="monochrome_cell_level">%d/4</string>
+  <string name="monochrome_percent">%s%%</string>
+  <string name="monochrome_count">Bilang: %d</string>
+  <string name="monochrome_level">Antas: %d/4</string>
+  <string name="monochrome_buckets">Grey: wala; may balangkas: bahagya; puno: buo o pinakamataas na antas. Pumili ng aytem para sa eksaktong halaga.</string>
   <string name="reading_progress_percent_label">%d%%</string>
   <string name="reading_progress_history_title">Kasaysayan ng Pagbabasa</string>
   <string name="reading_progress_history_for">Progreso sa pagbabasa para sa %1$s</string>
@@ -155,10 +259,19 @@
   <string name="prefs_night_mode_automatic">Awtomatiko</string>
   <string name="prefs_night_mode_system">Sistema</string>
   <string name="options_menu_night_mode">Night mode</string>
+  <string name="options_menu_sync_now">I-sync ngayon</string>
+  <string name="exit_sync_title">Sini-synchronize ang mga pagbabago…</string>
+  <string name="exit_sync_body">Ipinapadala ang iyong mga pagbabago sa iba mong device. Maaaring abutin ito ng ilang segundo.</string>
+  <string name="exit_sync_quit_now">Lumabas na ngayon</string>
+  <string name="exit_sync_closing">Isinasara…</string>
+  <string name="sync_now_no_network">Walang koneksyon sa network</string>
   <string name="prefs_navigate_to_verse_title">Pumunta sa talata</string>
   <string name="prefs_navigate_to_verse_summary">Pumili ng talata (at kabanata) kapag pumipili ng sipi</string>
   <string name="prefs_open_links_in_special_window_title">Window ng mga link</string>
   <string name="prefs_open_links_in_special_window_summary">Buksan ang mga link sa espesyal na window, para sa mas mabilis na pagpapakita ng mga cross-reference at Strong\'s</string>
+  <string name="prefs_trusted_link_domains_title">Mga pinagkakatiwalaang domain ng link</string>
+  <string name="prefs_trusted_link_domains_summary">Bubukas nang hindi nagtatanong ang mga link sa mga domain na ito. I-uncheck ang isang domain para tanungin ka ulit.</string>
+  <string name="prefs_trusted_link_domains_empty">Wala pa. Lagyan ng tsek ang \"Huwag nang magtanong\" kapag nagbubukas ng link para idagdag ang domain nito.</string>
   <string name="prefs_text_size_sample_text">Sample na teksto</string>
   <string name="prefs_screen_keep_on_title">Panatilihing naka-on ang screen</string>
   <string name="prefs_screen_keep_on_summary">Pigilan ang screen na matulog habang ginagamit ang app na ito</string>
@@ -196,6 +309,16 @@
   <string name="workspace_text_options_link_summary">I-edit ang mga setting sa pagpapakita ng teksto para sa workspace na ito</string>
   <string name="global_text_options_link">Mga global na opsyon sa teksto</string>
   <string name="global_text_options_link_summary">I-edit ang mga default na setting sa pagpapakita ng teksto para sa lahat ng workspace</string>
+  <string name="text_options_inherited_workspace">Workspace</string>
+  <!--Text options of a workspace: the current window keeps its own value of this setting, so a change here does not show in it-->
+  <string name="text_options_window_override_chip">Sariling halaga sa window na ito</string>
+  <!--Confirm dialog lead (opened by tapping the "own value in this window" chip); %s is the setting's name-->
+  <string name="text_options_window_override_confirm">Gamitin ang “%s” ng workspace sa window na ito?</string>
+  <string name="text_options_window_override_confirm_detail">Aalisin ang sariling halaga ng window.</string>
+  <string name="text_options_window_override_note">May sariling setting dito ang kasalukuyang window, kaya hindi lumalabas doon ang mga pagbabagong gagawin dito.</string>
+  <!--Button: drop the current window's own value so it follows the workspace setting-->
+  <string name="text_options_use_in_window">Gamitin din para sa window na ito</string>
+  <string name="text_options_inherited_global">Global</string>
   <string name="prefs_font_and_colors_title">Font at Mga Kulay</string>
   <string name="prefs_text_layout_title">Layout ng Teksto</string>
   <string name="prefs_strongs_and_morphology_title">Strong\'s at Morpolohiya</string>
@@ -217,12 +340,13 @@
   <string name="line_spacing_title">Espasyo ng linya</string>
   <string name="line_spacing_summary">Itakda ang espasyo sa pagitan ng mga linya</string>
   <string name="select_none">Huwag pumili ng kahit ano</string>
-  <string name="reset_are_you_sure">Sigurado ka bang gusto mong i-reset ang lahat ng mga value na ito?</string>
   <string name="window_pinning_menutitle">Pag-pin ng window</string>
   <string name="hide_window_buttons_title">Itago ang mga button ng window</string>
   <string name="hide_window_buttons_summary">Ang mga button ng window na ipinapakita sa kanang bahagi ng mga Bible view ay itinatago. Ang navigation bar ng window sa ibaba ay ipinapakita pa rin at maaari mong buksan ang popup menu ng window sa pamamagitan ng matagal na pag-tap dito.</string>
   <string name="hide_bible_reference_overlay_title">Itago ang Bible reference overlay</string>
   <string name="hide_bible_reference_overlay_summary">Huwag ipakita ang semi-transparent na Bible reference overlay kapag ang app ay nasa fullscreen mode</string>
+  <string name="text_under_window_buttons_title">Ipakita ang teksto sa ilalim ng mga button ng window</string>
+  <string name="text_under_window_buttons_summary">Umaabot ang teksto ng Bibliya hanggang sa ibaba ng screen, sa ilalim ng bar ng mga button ng window. Kapag naka-off, may nakalaang puwang sa ilalim ng bar sa mga window sa ibaba na sakop nito.</string>
   <string name="full_screen_hide_buttons_pref_title">Itago ang window button bar sa fullscreen</string>
   <string name="full_screen_hide_buttons_pref_summary">Kapag lumipat sa fullscreen mode, awtomatikong itago ang window button bar na nasa ibaba ng screen</string>
   <string name="prefs_hide_status_bar_title">Itago ang status bar</string>
@@ -240,6 +364,8 @@
   <string name="word_not_found_in_dictionaries">Hindi nahanap ang salita sa anumang diksyonaryo</string>
   <string name="prefs_top_margin_title_mm">Tuktok na margin (%d mm)</string>
   <string name="font_size_title">Laki ng font</string>
+  <string name="font_preview_verse_number">16</string>
+  <string name="font_preview_verse">Sapagka\'t gayon na lamang ang pagsinta ng Dios sa sanglibutan, na ibinigay niya ang kaniyang bugtong na Anak, upang ang sinomang sumampalataya sa kaniya ay huwag mapahamak, kundi magkaroon ng buhay na walang hanggan.</string>
   <string name="font_size_title_pt">Laki ng font (%d pt)</string>
   <string name="prefs_font_text_size_summary">I-adjust ang laki ng font ng pangunahing teksto</string>
   <string name="pref_font_family_label_name">Pamilya ng font (%s)</string>
@@ -252,9 +378,12 @@
   <string name="create_bookmark_with_a_note">Lumikha ng bagong Bookmark na may tala</string>
   <!--Colors preferences-->
   <string name="prefs_text_colors_menutitle">Mga setting ng kulay</string>
-  <string name="window_color_settings_title">Mga setting ng kulay ng window</string>
-  <string name="workspace_color_settings_title">Mga default na setting ng kulay ng workspace</string>
+  <string name="global_color_settings_title">Mga setting ng kulay (Global)</string>
+  <string name="window_color_settings_title">Mga setting ng kulay (Window)</string>
+  <string name="workspace_color_settings_title">Mga setting ng kulay (Workspace)</string>
   <string name="color_workspace">Kulay ng workspace</string>
+  <!--Screen-reader state of the workspace colour swatch when the workspace has no colour of its own and follows the theme-->
+  <string name="color_workspace_default">Default</string>
   <string name="color_text">Kulay ng teksto</string>
   <string name="color_background">Kulay ng background</string>
   <string name="colors_day_mode_title">Day mode</string>
@@ -272,6 +401,9 @@
   <string name="copy_settings_to_workspace">Workspace</string>
   <string name="copy_settings_to_window">Window %1$d (%2$s: %3$s)</string>
   <string name="copy_settings_to_global">Mga global na default</string>
+  <string name="copy_settings_to_workspaces">Sa ibang mga workspace…</string>
+  <string name="copy_settings_to_global_defaults">Sa mga global default…</string>
+  <string name="menu_back">Bumalik</string>
   <string name="change_to_normal">Baguhin sa normal na window</string>
   <string name="window_pin_mode">I-pin</string>
   <!--Notes screen-->
@@ -285,7 +417,6 @@
   <string name="download_source_last_updated">Mga listahan ng dokumento ay huling na-update: %s.</string>
   <string name="download_refreshing_book_list">Nire-refresh ang listahan ng mga available na dokumento mula sa mga document server…</string>
   <string name="download_source_message1">Ang mga dokumento ay dina-download mula sa mga sumusunod na pinagkukunan:</string>
-  <string name="download_document_confirm_prefix">I-download</string>
   <string name="error_downloading">Nagkaroon ng error habang nagda-download. Pakisuri ang iyong koneksyon sa internet.</string>
   <string name="error_downloading_status">Ang server na nag-ho-host ng %1$s ay nagbalik ng error dahil sa %2$s (%3$d).</string>
   <string name="storage_space_warning">Hindi sapat ang lokal na espasyo sa storage.</string>
@@ -295,15 +426,25 @@
   <string name="chooce_language_hint">Wika</string>
   <string name="one_more_back_press">Pindutin muli ang back para isara ang app</string>
   <string name="document_filter_results">%d na dokumento</string>
-  <string name="download_question_title">Nais mo bang magpatuloy sa pag-download ng mga dokumento?</string>
-  <string name="download_question_message">Kung nakatira ka sa isang bansang may pag-uusig, maaaring kailangang mag-ingat ka sa pag-download ng mga Kristiyanong materyal sa pamamagitan ng Internet. Sa halip, maaaring gusto mong makuha ang mga module zip file nang mas ligtas at i-install ang mga ito sa pamamagitan ng \"I-load ang Mga Dokumento Mula sa Zip\". Sigurado ka bang nais mong magpatuloy sa pag-download? Lahat ng mga download mula sa mga module server ay naka-encrypt (HTTPS).</string>
-  <string name="do_not_ask_again">Oo, huwag nang itanong pa</string>
+  <string name="document_not_in_any_repository">Wala ang %1$s sa anumang repository. Maaaring kailangan itong i-install nang mano-mano, o subukan ang Document sync.</string>
+  <string name="activity_show_all">Ipakita lahat (%1$d)</string>
+  <string name="activity_failed_badge">%1$d ang nabigo</string>
+  <string name="activity_attention_badge">%1$d ang kailangang tingnan</string>
+  <string name="activity_combined_badge">%1$d ang nabigo, %2$d ang kailangang tingnan</string>
+  <string name="activity_running_description">Tumatakbo ang background work</string>
+  <string name="activity_running">Tumatakbo</string>
+  <string name="activity_recent">Kamakailan</string>
+  <string name="activity_clear_finished">I-clear ang mga natapos</string>
+  <string name="activity_title">Background activity</string>
+  <string name="activity_empty">Walang tumatakbo</string>
+  <string name="activity_failed_toast">%1$s — tingnan ang menu</string>
   <string name="recommended_document">Inirerekomenda!</string>
   <string name="about_version_history">Kasaysayan ng bersyon: %s</string>
   <string name="download_errors">Mga error sa pag-download</string>
   <string name="failed_repositories_message">Hindi makakonekta sa sumusunod na document server: \n\n%s\n\n</string>
   <string name="failed_downloads_message">Hindi ma-download ang mga sumusunod na file:\n\n%s\n\n</string>
   <string name="cant_delete_document">Hindi maaaring tanggalin ang dokumentong ito.</string>
+  <string name="bad_document_warning">May mga kilalang problema ang dokumentong ito.</string>
   <!--Install zip file-->
   <string name="install_zip">I-load ang Mga Dokumento Mula sa Mga File</string>
   <string name="install_zip_module">I-install ang Bible Module</string>
@@ -313,10 +454,9 @@
   <string name="checking_zip_file">Sinusuri ang ibinigay na file…</string>
   <string name="invalid_module">Ang file ay hindi naglalaman ng valid na SWORD module</string>
   <string name="install_zip_title">Mangyaring maghintay. Naglo-load ng mga module mula sa isang file.</string>
-  <string name="overwrite_files">Ang mga sumusunod na file ay mayroon na: %s I-overwrite?</string>
   <string name="overwrite_files_title">I-overwrite ang mga file?</string>
   <string name="could_not_overwrite_files">Hindi ma-overwrite ang mga file: %s. Bukod doon, matagumpay ang pag-install.</string>
-  <string name="install_do_you_want">Nais mo bang i-install ang module (%s)?</string>
+  <string name="module_backup_restore">Ang file na ito ay backup ng mga dokumento ng AndBible. Gusto mo bang ibalik ang mga dokumento nito?</string>
   <!--Daily Reading Plan-->
   <string name="rdg_plan_title">Plano sa Pagbabasa</string>
   <string name="reading_plans_plural">Mga Plano sa Pagbabasa</string>
@@ -324,11 +464,8 @@
   <string name="rdg_plan_day">Araw %s</string>
   <string name="rdg_plan_set_start_date">Itakda ang Petsa ng Pagsisimula…</string>
   <string name="set_current_day">Itakda bilang kasalukuyang araw…</string>
-  <string name="msg_set_current_day_reading_plan">Itatakda nito ang ngayon bilang kasalukuyang araw sa planong ito at markahan ang lahat ng nakaraang araw bilang nabasa. Magpatuloy?</string>
   <string name="done">Tapos na</string>
-  <string name="reset_plan_question">Sigurado ka bang nais mong i-reset ang planong ito?</string>
   <string name="import_reading_plan">Mag-import ng plano sa pagbabasa…</string>
-  <string name="plan_duplicate_user_plan">Mayroong isang user reading plan sa sdcard jsword/readingplan na may parehong pangalan ng isang internal na plano. Hindi ito mailista dito. Mangyaring palitan ang pangalan ng file sa ibang bagay, na iniiwan ang extension ng file bilang .properties</string>
   <string name="plan_name_y1ntpspr">NT, Mga Awit at Kawikaan sa Isang Taon</string>
   <string name="plan_description_y1ntpspr">Nagmula sa HEARTLIGHT Internet Magazine, http://www.heartlight.org, may pahintulot</string>
   <string name="plan_name_y1ot1nt1_chronological">Kronolohikal na 1-Taon sa Buong Bibliya</string>
@@ -348,7 +485,8 @@
   <string name="delete_index">Tanggalin ang search index</string>
   <string name="about">Tungkol sa</string>
   <string name="delete_doc">Tanggalin ang %s?</string>
-  <string name="delete_search_index_doc">Tanggalin ang index ng %s?</string>
+  <string name="download_again">I-download muli</string>
+  <string name="delete_docs_confirm">Tanggalin ang mga dokumentong ito?</string>
   <!--Verse context menu-->
   <string name="notes">Mga talababa at sanggunian</string>
   <string name="share_verse">I-share…</string>
@@ -368,6 +506,7 @@
   <string name="assign_labels">Magtalaga ng mga label</string>
   <string name="new_item">Bago</string>
   <string name="label_name_prompt">Pangalan</string>
+  <string name="new_label_default_name">Label %d</string>
   <string name="label_unlabelled">Walang label</string>
   <string name="add_bookmark1">Bookmark</string>
   <string name="add_bookmark3">Seleksyon</string>
@@ -381,15 +520,10 @@
   <string name="auto_assign_labels_title">Mga setting ng label</string>
   <string name="auto_assign_labels">Awtomatikong-italaga at Mga Paboritong Label</string>
   <string name="auto_assign_labels1">Awtomatikong italaga ang label sa mga bagong bookmark</string>
-  <string name="auto_assign_labels_primary">Awtomatikong italaga bilang pangunahin</string>
+  <string name="auto_assign_labels_primary">Awtomatikong italaga bilang pangunahing label</string>
   <!--can be removed-->
-  <string name="marker_style">Ipakita lamang ang marker para sa mga selection bookmark</string>
-  <string name="marker_style_whole_verse">Ipakita lamang ang marker para sa mga buong talatang bookmark</string>
-  <string name="hide_style">Itago para sa mga selection bookmark</string>
-  <string name="hide_style_whole_verse">Itago para sa mga buong talatang bookmark</string>
   <string name="bookmark_warning">Mayroong mga bookmark at/o tala para sa dokumentong ito.</string>
   <string name="bookmark_warning2">Kung nagbago ang istraktura ng dokumento, ang pag-update ng dokumentong ito ay maaaring magpagalaw ng mga lokasyon ng mga bookmark/tala sa loob ng dokumento o mawala nang tuluyan.</string>
-  <string name="bookmark_warning3">Gusto mo pa ring i-update ang module?</string>
   <string name="bookmark_warning4">Inirerekomenda na i-backup ang module bago i-update.</string>
   <!--Sort orders used for Bookmarks and MyNotes-->
   <string name="sort_by_date">Pagkakasunud-sunod ng petsa</string>
@@ -419,6 +553,8 @@
   <string name="rewind">I-rewind</string>
   <string name="forward">I-forward</string>
   <string name="tts_lang_not_available">Hindi available ang wika.</string>
+  <string name="tts_engine_not_available">Hindi gumagana ang text-to-speech sa device na ito. Tiyaking may naka-install at naka-enable na speech engine sa mga setting ng text-to-speech ng system.</string>
+  <string name="tts_audio_focus_denied">Hindi nasimulan ang pagsasalita dahil ginagamit ng ibang app ang audio.</string>
   <!--Speak - Bible-->
   <string name="speak_speed_title">Bilis ng pagsasalita</string>
   <string name="speak_and_play_earcons_title">Magsalita at mag-play ng earcon sounds para sa</string>
@@ -428,6 +564,10 @@
   <string name="speak_bookmarks_menu_title">Magsalita mula sa bookmark</string>
   <string name="speak_advanced_settings">Mga Advanced na Setting</string>
   <string name="speak_sleep_timer_title">Sleep timer</string>
+  <string name="speak_sleep_timer_minutes">%d min</string>
+  <string name="speak_sleep_timer_custom">Custom…</string>
+  <string name="speak_sleep_timer_off">Naka-off</string>
+  <string name="speak_other_settings">Iba pa</string>
   <string name="speak_no_books_available">Walang available na aklat para basahin</string>
   <string name="speak_general_error">Hindi masimulan ang pagsasalita para sa aklat na ito</string>
   <string name="repeat_passage">Ulitin ang talata</string>
@@ -443,19 +583,68 @@
   <string name="conf_change_chapter">Pagbabago ng kabanata</string>
   <string name="conf_change_title">Mga Pamagat</string>
   <string name="conf_speak_footnotes">Mga Talababa</string>
+  <string name="speak_links">Basahin ang mga link at sanggunian sa Bibliya</string>
   <string name="conf_speak_sleep_timer">Itakda ang sleep timer</string>
   <string name="sleep_timer_title">Oras ng tulog sa minuto</string>
   <string name="sleep_timer_set">Itakda ang sleep timer. Itinakdang timer: %d minuto</string>
   <string name="sleep_timer_started">Nagsimula ang sleep timer, %d minuto</string>
   <string name="sleep_timer_active_at">Sleep timer: %s minuto na natitira.</string>
   <string name="speak_next">Susunod</string>
+  <string name="speak_close_bar">Isara ang speak bar</string>
   <string name="speak_previous">Nakaraan</string>
+  <string name="widget_play">I-play</string>
   <string name="widget_toggle_sleep_timer">I-toggle ang sleep timer</string>
-  <string name="widget_bookmark_helptext">Ang mga shortcut button ng Speak bookmarks ay lilitaw dito.</string>
+  <!--Home-screen widgets (#184)-->
+  <string name="widget_speak_name">Bigkasin</string>
+  <string name="widget_speak_text_name">Bigkasin kasama ang teksto</string>
+  <string name="widget_listening_list_name">Listahan ng pakikinig</string>
+  <string name="widget_verse_name">Talata</string>
+  <string name="widget_continue_from">Magpatuloy mula sa %1$s · %2$s</string>
+  <string name="widget_continue_listening">Ipagpatuloy ang pakikinig</string>
+  <string name="widget_paused">Naka-pause</string>
+  <string name="widget_percent">%d %%</string>
+  <string name="widget_status_line">%1$s · %2$d %% · %3$s</string>
+  <string name="widget_listening_list_empty_title">Wala pang bookmark na pambigkas</string>
+  <string name="widget_listening_list_empty_text">Lalabas dito ang mga bookmark na may label na Speak. I-on ang awtomatikong mga bookmark sa mga setting ng pagbigkas, o idagdag ang label sa anumang bookmark.</string>
+  <string name="widget_open_app">Buksan ang AndBible</string>
+  <string name="widget_open_app_to_load">Buksan ang AndBible para i-load ang mga talata</string>
+  <string name="widget_verse_unavailable_no_bible">Mag-install ng Bibliya para makita ang mga talata rito</string>
+  <string name="widget_verse_unavailable_label_missing">Wala na ang label ng widget na ito. I-tap para pumili ng mga talata.</string>
+  <string name="widget_verse_unavailable_label_empty">Wala pang bookmark ng Bibliya ang label na ito. I-tap para pumili ng ibang mga talata.</string>
+  <string name="widget_verse_unavailable_no_reading_plan">Walang aktibong plano sa pagbabasa. I-tap para pumili ng ibang mga talata.</string>
+  <string name="widget_verse_source_random_whole_bible">Random na talata</string>
+  <string name="widget_verse_source_random_new_testament">Random na talata · Bagong Tipan</string>
+  <string name="widget_verse_source_random_psalms_proverbs">Random na talata · Mga Awit at Kawikaan</string>
+  <string name="widget_shuffle">I-shuffle ang talata</string>
+  <string name="widget_speak_verse">Bigkasin ang talata</string>
+  <string name="widget_verse_config_title">Widget ng talata</string>
+  <string name="widget_verse_config_source_label">Mga talata mula sa</string>
+  <string name="widget_verse_config_source_label_option">Isang label</string>
+  <string name="widget_verse_config_source_random">Random na talata</string>
+  <string name="widget_verse_config_random_whole">Buong Bibliya</string>
+  <string name="widget_verse_config_random_nt">Bagong Tipan</string>
+  <string name="widget_verse_config_random_psalms_proverbs">Mga Awit at Kawikaan</string>
+  <string name="widget_verse_config_source_plan">Plano sa pagbabasa ngayon</string>
+  <string name="widget_verse_config_changes">Pagbabago</string>
+  <string name="widget_verse_config_daily">Araw-araw</string>
+  <string name="widget_verse_config_every_few_hours">Bawat ilang oras</string>
+  <string name="widget_verse_config_on_shuffle">Kapag nag-tap lang ako ng shuffle</string>
+  <string name="widget_verse_config_bible">Bibliya</string>
+  <string name="widget_verse_config_bible_default">Default (%s)</string>
+  <string name="widget_verse_config_show_buttons">Ipakita ang mga button ng shuffle at pagbigkas</string>
+  <string name="widget_verse_config_show_source">Ipakita ang pinagmulan at petsa</string>
+  <string name="widget_verse_config_add">Idagdag ang widget</string>
+  <string name="widget_verse_config_save">I-save</string>
+  <string name="widget_verse_source_reading_plan">Pagbabasa ngayon</string>
   <string name="speak_status_stopped">natigil</string>
   <string name="speak_autobookmarking_disabled">Naka-disable ang autobookmarking!</string>
   <string name="system_speak_settings">Buksan ang mga setting ng TTS ng sistema</string>
   <string name="auto_assing_labels_help1">Dito maaari mong ayusin kung aling mga label ang awtomatikong itinatakda sa mga bookmark na iyong nilikha.</string>
+  <!--Round 17b: WORKSPACE-only help intro, replacing the stale values-en/strings.xml copy of
+         auto_assing_labels_help1 that still described the "Selected labels" section this round
+         removed from WORKSPACE. New English string rather than editing the old one, so the ~54
+         existing translations of auto_assing_labels_help1 (still used by ASSIGN) stay intact.-->
+  <string name="auto_assign_labels_help_intro_workspace">Dito maaari kang magdagdag, mag-edit at mag-alis ng mga label, at ayusin kung alin ang awtomatikong itatalaga sa mga bookmark na gagawin mo.\n\nMga kamakailang label: mga label na kamakailang ginamit.\nIba pang label: lahat ng iba pang label.\n\nGamitin ang mga opsyon sa filter ng search bar para makita lamang ang mga awtomatikong itinalaga o paboritong label.</string>
   <!--parameter is ether setting_scope_window or setting_scope_workspace-->
   <string name="setting_scope">Ang setting na ito ay nalalapat sa %s.</string>
   <string name="setting_scope_window">ang window na ito</string>
@@ -491,11 +680,25 @@
          Please note that this is not translation but you need to think about what words need to be replaced
          in your language. These will be used if "Replace divinename with Yahweh" feature is enabled
          in speak settings.-->
+  <string-array name="speak_divinename_original">
+    <item>Panginoon</item>
+    <item>Diyos</item>
+    <item></item>
+    <item></item>
+    <item></item>
+  </string-array>
   <!--List of (max 5) words that we will replace those words listed in divinename_original.
 
          Please note that this is not translation but you need to think about what words need to be replaced
          in your language. These will be used if "Replace divinename with Yahweh" feature is enabled
          in speak settings.-->
+  <string-array name="speak_divinename_replace">
+    <item>Yahweh</item>
+    <item>Yahweh</item>
+    <item></item>
+    <item></item>
+    <item></item>
+  </string-array>
   <string name="speak_book_changed">Nagbago ang aklat.</string>
   <string name="speak_chapter_changed">Kabanata</string>
   <string name="speak_first">Una</string>
@@ -510,6 +713,7 @@
   <string name="backup_backup_title">I-backup saan?</string>
   <string name="backup_backup_message">I-backup sa telepono o sa ibang lugar sa pamamagitan ng function na I-share (email, Google Drive, atbp.)?</string>
   <string name="backup_phone_storage">Storage ng telepono</string>
+  <string name="backup_save_to_files">I-save sa Files</string>
   <string name="backup_and_restore">Backup at I-restore</string>
   <string name="backup_modules2">I-backup ang Mga Dokumento sa…</string>
   <string name="backup_app2">I-backup ang app (file na .apk) sa…</string>
@@ -524,15 +728,16 @@
   <!--Restore = overwrite existing. Import = merge into existing-->
   <string name="backup_restore_from2">I-restore o Mag-import mula sa…</string>
   <string name="backup_restore2">I-restore o Mag-import</string>
-  <string name="overwrite_something">I-overwrite ang %s?</string>
   <!--What items (study pads, bookmarks etc) user wants to restore from app db backup file?-->
   <string name="restore_database">I-restore ang File ng Database</string>
-  <string name="restore_confirmation">I-overwrite ang Aking Mga Tala, Mga Bookmark, Mga Study Pad, Mga Plano sa Pagbabasa, at Mga Workspace?</string>
   <string name="restore_success">Matagumpay na na-restore ang Aking Mga Tala, Mga Bookmark, Mga Study Pad, Mga Plano sa Pagbabasa, at Mga Workspace</string>
   <string name="downloading_backup">Dina-download ang backup file…</string>
   <string name="loading_backup">Nilo-load ang database mula sa backup…</string>
   <string name="backup_success2">Matagumpay na na-backup ang Aking Mga Tala, Mga Bookmark, Mga Study Pad, Mga Plano sa Pagbabasa, at Mga Workspace.</string>
   <string name="backup_modules_success">Matagumpay na na-backup ang mga napiling module.</string>
+  <string name="backup_modules_conflict">Hindi nagawa ang backup: parehong naglalaman ang %1$s at %2$s ng file na %3$s, na magkaiba ang laman. Pumili ng isa lamang sa kanila at subukang muli.</string>
+  <!--One of the two books in backup_modules_conflict: book name, its module version, the folder it is installed in.-->
+  <string name="backup_modules_conflict_book">%1$s (bersyon %2$s, folder %3$s)</string>
   <string name="backup_modules_email_subject_2">%s backup ng mga module</string>
   <string name="backup_modules_email_message_2">Naka-attach ang iyong backup ng mga module na %1$s, na naglalaman ng mga sumusunod na module: %2$s</string>
   <string name="backup_email_subject_2">%s backup ng database</string>
@@ -541,11 +746,36 @@
   <string name="exported_studypads_message">Naka-attach ang iyong database ng %s na naglalaman ng Mga Bookmark at Tala na may kaugnayan sa mga napiling StudyPad</string>
   <string name="restore_unsuccessfull">Hindi matagumpay ang pag-restore ng database. Marahil ay nagbigay ka ng di-wastong file ng database.</string>
   <string name="send_backup_file">Magpadala ng backup file</string>
+  <string name="export_destination_title">I-export saan?</string>
+  <string name="export_destination_message">I-save ang export sa teleponong ito, o ipadala sa iba gamit ang Share.</string>
+  <string name="send_export_file">Magpadala ng export file</string>
   <string name="backup_modules_title">Piliin kung aling mga module ang iba-backup</string>
   <string name="install_zip_canceled">Kinansela ang pag-install ng module</string>
-  <string name="ask_restore_or_import">Ang database para sa %s ay maaaring i-restore (ibig sabihin, tinanggal ang kasalukuyang database at ikine-load ang napiling database) o mai-import (ini-import ang napiling database sa kasalukuyang database). Ano ang nais mong gawin?</string>
   <string name="restore">I-restore</string>
   <string name="import2">Mag-import</string>
+  <!--Name of the user's own copy of an add-on collection label when its name is taken. %1$s: the original name.-->
+  <string name="addon_label_copy_name">%1$s (kopya)</string>
+  <!--Add-on bookmark collections (read-only labels installed as add-on modules)-->
+  <!--Label name followed by the add-on module it comes from, e.g. "Comfort · Memory verses". %1$s: label, %2$s: module name.-->
+  <string name="addon_label_with_module">%1$s · %2$s</string>
+  <!--Info line in the label editor of a read-only add-on label. %1$s: the module name.-->
+  <string name="addon_label_from_module">Mula sa add-on na %1$s</string>
+  <string name="addon_label_from_module_hint">Buksan ang add-on sa document manager</string>
+  <string name="addon_label_read_only_note">Ang label na ito, ang mga bookmark nito at ang StudyPad nito ay pag-aari ng add-on at hindi maaaring i-edit. Maaari mo itong markahan bilang paborito, piliin kung paano ito ipapakita ng workspace na ito, at i-bookmark ang mga talata nito para sa iyong sarili.</string>
+  <string name="addon_copy_to_my_labels">Kopyahin sa aking mga label</string>
+  <!--%1$s: name of the new, editable label.-->
+  <string name="addon_label_copied">Nakopya sa iyong label na \"%1$s\"</string>
+  <!--Toast when a change to add-on collection content is refused. %1$s: the module name or initials.-->
+  <string name="addon_read_only">Galing ang nilalamang ito sa add-on na %1$s at hindi maaaring baguhin. Gamitin ang \"Kopyahin sa aking mga label\" para makakuha ng kopyang maaaring i-edit.</string>
+  <!--Same as addon_read_only when the add-on that owns the content is unknown.-->
+  <string name="addon_read_only_unknown">Galing ang nilalamang ito sa isang add-on at hindi maaaring baguhin. Gamitin ang \"Kopyahin sa aking mga label\" para makakuha ng kopyang maaaring i-edit.</string>
+  <!--Toast when "Copy to my labels" fails.-->
+  <string name="addon_label_copy_failed">Hindi makopya ang label</string>
+  <!--After a backup restore or StudyPad import. %1$d: the number of skipped items.-->
+    <plurals name="addon_items_skipped">
+        <item quantity="one">%1$d item ng koleksyon ng add-on ang nilaktawan. Gamitin ang \"Kopyahin sa aking mga label\" sa label para makakuha ng sarili mong kopya.</item>
+        <item quantity="other">%1$d item ng koleksyon ng add-on ang nilaktawan. Gamitin ang \"Kopyahin sa aking mga label\" sa label para makakuha ng sarili mong kopya.</item>
+    </plurals>
   <!--First argument is the name of first label, second and third are the counts of labels & bookmarks, respectively-->
   <string name="bookmarks_db_stats">\"%1$s\" at %2$s iba pang Label/StudyPad at %3$s Mga Bookmark</string>
   <!--About-->
@@ -556,6 +786,9 @@
   <string name="module_about_repository">Server ng distribusyon: %s</string>
   <string name="module_about_osisId">OSIS ID: %s</string>
   <!--Bug reporting-->
+  <string name="startup_log_folder">Folder ng log</string>
+  <string name="open_log_folder">Buksan ang folder ng log</string>
+  <string name="startup_report_bug">Mag-ulat ng bug</string>
   <string name="send_bug_report_title">Feedback / ulat ng bug</string>
   <string name="report_bug_email_subject_3">[%1$s] Ulat ng bug para sa %2$s %3$s</string>
   <string name="report_bug_big_heading">PAKISULAT ANG IYONG FEEDBACK O ULAT NG BUG SA ITAAS NG LINYANG ITO</string>
@@ -577,27 +810,46 @@
   <string name="doc_type_all">Lahat ng uri</string>
   <string name="doc_type_bible">Bibliya</string>
   <string name="doc_type_commentary">Komentaryo</string>
+  <!--Title of the second reading-toolbar button's quick sheet: commentaries, dictionaries, books and maps-->
+  <string name="documents_sheet_title">Mga Dokumento</string>
   <string name="doc_type_dictionary">Diksyonaryo</string>
   <string name="doc_type_book">Aklat</string>
   <string name="doc_type_map">Mapa</string>
   <string name="doc_type_addons">Mga Add-on</string>
+  <!--Round 17e-1: header for a TYPE-grouped list's category that has no dedicated bucket
+         (CrossWire DAILY_DEVOTIONS/GLOSSARY/QUESTIONABLE/ESSAYS/IMAGES etc.), distinct from "All"
+         which means "no specific value / could be any" in a filter context.-->
+  <string name="doc_type_other">Iba pa</string>
+  <string name="document_type_label">Uri ng dokumento</string>
   <!--Languages-->
   <string name="lang_default">Default</string>
   <!--General-->
   <string name="okay">OK</string>
   <string name="cancel">Kanselahin</string>
-  <string name="discard_changes_confirmation">Itapon ang mga hindi nai-save na pagbabago?</string>
+  <!--Settings editor sheets T5 — SettingsEditorSheet header-->
+  <string name="settings_editor_back">Bumalik</string>
+  <string name="settings_editor_close">Isara</string>
+  <string name="settings_editor_apply">Ilapat</string>
+  <string name="discard">Itapon</string>
+  <string name="remove">Alisin</string>
+  <string name="overwrite">Palitan</string>
+  <string name="set_current_day_action">Itakda ang araw</string>
   <string name="yes">Oo</string>
   <string name="no">Hindi</string>
   <string name="error">Error</string>
   <string name="please_wait">Mangyaring maghintay…</string>
   <string name="all">Lahat</string>
   <string name="reset_generic">I-reset</string>
-  <string name="watch_tutorial_video">Panoorin ang tutorial video (Ingles)</string>
+  <string name="watch_tutorial_video_plain">Panoorin ang tutorial na video</string>
   <string name="verse_not_found">Hindi nahanap ang talata</string>
   <!--Errors-->
+  <string name="crash_recovery_continue">Magpatuloy</string>
   <string name="report_error">Magpadala ng Ulat</string>
   <string name="error_occurred">May naganap na error</string>
+  <!--#4176: the crash safe mode, shown after the app crashed while starting-->
+  <string name="startup_crash_lead">Huminto ang app habang nagsisimula</string>
+  <string name="startup_crash_detail">Mangyaring padalhan kami ng ulat ng error para maayos namin ang problema. Naglalaman ito ng mga detalye ng error at impormasyon tungkol sa iyong device at bersyon ng app.</string>
+  <string name="startup_crash_try_again">Subukang muli</string>
   <string name="error_occurred_crash_last_time">Nang huling gamitin mo ang application, nag-crash ito. Para matulungan kami sa pag-aayos ng bug, magpapasalamat kami kung magpapadala ka ng ulat ng bug.</string>
   <string name="error_occurred_with_link">May naganap na error. %s</string>
   <string name="error_no_content">Walang nilalaman para sa napiling talata</string>
@@ -606,8 +858,28 @@
   <string name="error_key_not_in_document2">Hindi nahanap ang %1$s sa dokumento %2$s.</string>
   <string name="empty_list">Walang mga item na ipapakita</string>
   <string name="error_skip">Laktawan</string>
+  <!--#4112: shown at startup when a database file holding the user's data is damaged. %1$s is a comma-separated list of database file names.-->
+  <string name="corrupt_database_headline">Hindi mabuksan ng AndBible ang ilan sa iyong data</string>
+  <string name="corrupt_database_files_detail">Hindi mabuksan ang mga file na ito: %1$s. Walang binago o tinanggal. Ang pag-reset ay magsisimula sa mga ito nang walang laman at itatago ang bawat nasirang file sa device na ito, na pinalitan ng pangalan ng .corrupt- at ang petsa at oras.</string>
+  <string name="corrupt_database_reset">I-reset ang nasirang data</string>
+  <!--#4112: the reset of damaged data failed. %1$s is the database file name.-->
+  <string name="corrupt_database_reset_failed">Hindi na-reset ang nasirang data: hindi mailipat sa tabi ang %1$s. Walang binago. Maaari mong subukan muli, magpadala ng ulat ng error, o gamitin ang Backup at I-restore.</string>
+  <!--#4112: notification and widget text when a widget, the media button or the speak notification could not open the app's data because it is damaged.-->
+  <string name="damaged_data_needs_attention">Kailangan ng atensyon ang data ng app. I-tap para buksan ang app.</string>
+  <string name="debug_test_error">Test error (debug build)</string>
+  <string name="bug_report_prepare_failed">Hindi naihanda o naibahagi ang ulat. Maaari kang subukang muli, o gamitin ang Backup at Restore para i-save ang iyong data.</string>
+  <string name="bug_report_desktop_text">Susunod, tatanungin ka kung saan ise-save ang file ng bug report. Pagkatapos, makakakuha ka ng mga tagubilin para ipadala ito sa developer team.</string>
   <string name="bug_report_email_title">Magpadala ng ulat ng bug sa pamamagitan ng email</string>
   <string name="bug_report_email_text">Susunod, mangyaring piliin ang iyong gustong email application (tulad ng Gmail) para ipadala ang ulat sa team ng developer.</string>
+  <string name="bug_report_manual_title">Ipadala ang ulat sa pamamagitan ng email</string>
+  <string name="bug_report_manual_text_saved">Na-save ang ulat sa <b>%1$s</b>.\n\nMagpadala ng email sa <b>%2$s</b> at ilakip ang file na iyon; hindi ito kayang ilakip para sa iyo ng email program. Iminumungkahing paksa: <b>%3$s</b>. Sa mensahe, sabihin sa amin kung ano ang ginawa mo at ano ang nangyari.</string>
+  <string name="bug_report_manual_text_unsaved">Na-save ang ulat sa lugar na pinili mo.\n\nMagpadala ng email sa <b>%1$s</b> at ilakip ang na-save na file ng ulat; hindi ito kayang ilakip para sa iyo ng email program. Iminumungkahing paksa: <b>%2$s</b>. Sa mensahe, sabihin sa amin kung ano ang ginawa mo at ano ang nangyari.</string>
+  <string name="bug_report_subject_suggestion">AndBible %1$s bug: &lt;maikling paglalarawan&gt;</string>
+  <string name="bug_report_attach_line">Pakilakip ang file na %1$s</string>
+  <string name="bug_report_copy_subject">Kopyahin ang paksa</string>
+  <string name="bug_report_copy_path">Kopyahin ang path ng file</string>
+  <string name="bug_report_open_folder">Buksan ang folder</string>
+  <string name="bug_report_copy_address">Kopyahin ang address</string>
   <!--Notifications-->
   <string name="notification_channel_tts_status">Text to speech</string>
   <string name="notification_channel_progress_status">Notification ng status ng pag-unlad para sa mga pag-download ng dokumento atbp.</string>
@@ -631,19 +903,43 @@
   <string name="search_settings">Hanapin ang mga setting</string>
   <string name="dismiss">Isara</string>
   <string name="workspace_listing_with_current">%s (kasalukuyan)</string>
+  <string name="workspace_manage_workspaces">Pamahalaan ang mga workspace…</string>
   <!--Beta notice-->
   <string name="beta_notice_title">Ito ay beta version!</string>
-  <string name="beta_notice_content_1">Sa beta version, may mga bagong feature na hindi pa maayos na nasubok, at kaya ang paggamit ng beta ay maaaring magdulot ng hindi inaasahang gawi, i.e. mga bug. Inirerekomenda na ang mga ordinaryong mambabasa ng Bibliya ay gumamit ng stable version sa halip.</string>
-  <string name="beta_notice_content_2">Ang mga beta user ay hinihikayat na mag-ulat ng mga bug sa pamamagitan ng Google Play o (mas mabuti pa) sa pamamagitan ng %s.</string>
-  <string name="beta_notice_content_3">Kung ikaw ay programmer, pakiisaalang-alang ang pag-aambag ng mga pag-aayos ng bug sa pamamagitan ng %s mismo. :-)</string>
-  <string name="beta_notice_github_issues">Mga Github issue</string>
-  <string name="beta_notice_github">Github</string>
+  <string name="beta_notice_github_issues">Mga GitHub issue</string>
+  <string name="beta_notice_github">GitHub</string>
   <string name="beta_notice_dismiss_until_update">Isara hanggang sa susunod na update</string>
-  <string name="stable_notice_title">Na-upgrade na ang application!</string>
-  <string name="upgrade_video_message">Pakitingnan ang video na nagtatampok ng mga bagong feature ng release na ito (%s).</string>
-  <string name="stable_notice_par1">Matagumpay na na-install ang bagong bersyon %1$s ng %2$s!</string>
-  <string name="new_sync_targets_notice_title">Available na ang mga bagong setting ng pag-sync</string>
-  <string name="new_sync_targets_notice_message">Ang bersyong ito ng AndBible ay nagdaragdag ng mga karagdagang target ng pag-sync: Aking mga Dokumento, mga setting ng AI, at progreso sa pagbabasa. Kung nais mong paganahin ang mga ito, maaari mong gawin sa mga setting ng Device Synchronization.</string>
+  <!--The developer's special notice above the standard beta notice (BetaNotice, :sharedUi). One whole
+         paragraph, list item or link text per string; %s placeholders take links or menu item names.-->
+  <string name="beta_special_heading">ESPESYAL NA PAUNAWA NG DEVELOPER PARA SA MGA BETA TESTER (Nobyembre 2026)</string>
+  <string name="beta_special_intro_android">Maligayang pagdating sa AndBible 6.0 beta! Ito ang pinakamalaking pagbabago sa kasaysayan ng AndBible. Muling isinulat ang buong app gamit ang bagong user interface toolkit, at muling dinisenyo ang interface: sinuri ang bawat screen, at karamihan ay nagkaroon ng malalaking pagpapabuti sa usability bukod sa bagong hitsura ng Material 3.</string>
+  <string name="beta_special_intro_ios">Maligayang pagdating sa AndBible 6.0 beta! Kung ginamit mo na ang AndBible para sa iOS 1.0, malaking pagbabago ito: pinapalitan ng bersyon 6.0 ito ng pinagsasaluhang AndBible app, ang parehong app na tumatakbo sa Android, iPhone, iPad at Apple Silicon Mac, Windows at Linux. Binuo ito sa code na naglingkod sa mga gumagamit ng Android nang mahigit isang dekada, muling isinulat gamit ang bagong user interface toolkit, at muling dinisenyo ang interface: sinuri ang bawat screen, at karamihan ay nagkaroon ng malalaking pagpapabuti sa usability.</string>
+  <string name="beta_special_intro_desktop">Maligayang pagdating sa AndBible 6.0 beta, at sa AndBible sa Windows at Linux! Ito ang unang desktop na bersyon ng AndBible: ang parehong app ay tumatakbo na ngayon sa Android, iPhone, iPad at Apple Silicon Mac, Windows at Linux. Binuo ito sa code na naglingkod sa mga gumagamit ng Android nang mahigit isang dekada, muling isinulat gamit ang bagong user interface toolkit, at muling dinisenyo ang interface: sinuri ang bawat screen, at karamihan ay nagkaroon ng malalaking pagpapabuti sa usability.</string>
+  <string name="beta_special_redesign">Muling dinisenyong interface: mas malilinaw na menu, setting at dialog, mas pare-parehong nabigasyon, at maraming maliliit na pagpapabuti sa daloy ng paggamit sa buong app.</string>
+  <string name="beta_special_data_kept">Nandoon pa rin ang lahat ng iyong feature, data at setting.</string>
+  <string name="beta_special_platforms">Ang parehong app ay tumatakbo na ngayon sa Android, iPhone, iPad at Apple Silicon Mac, Windows at Linux. Sinusubukan din ang mga bagong platform.</string>
+  <string name="beta_special_additions_android">Dalawang mas maliit na dagdag: WebDAV synchronisation (sarili mong server, NAS o anumang serbisyo ng WebDAV, bukod sa Google Drive at Nextcloud), at bagong search index na awtomatikong muling binubuo nang isang beses pagkatapos ng update.</string>
+  <string name="beta_special_one_app">Isang app sa lahat ng iyong device: parehong mga feature at daloy ng paggamit sa iyong telepono, tablet at computer.</string>
+  <string name="beta_special_sync_ios">Synchronisation sa pagitan ng iyong mga device gamit ang Nextcloud, WebDAV (sarili mong server, NAS o anumang serbisyo ng WebDAV) o iCloud Drive.</string>
+  <string name="beta_special_sync_desktop">Synchronisation sa pagitan ng iyong mga device gamit ang Nextcloud o WebDAV (sarili mong server, NAS o anumang serbisyo ng WebDAV).</string>
+  <string name="beta_special_feedback">Kung may kulang, iba na ang takbo kaysa dati o naging mas mahirap hanapin, pakisabi sa amin, kahit na sinadya ito.</string>
+  <string name="beta_special_backup">Magandang ideya ang gumawa ng backup bago subukan (Main menu → %s).</string>
+  <string name="beta_special_beta_warning">Ito ay beta na bersyon: hindi pa lahat ay tapos o ganap na nasubukan, at maaari itong magkaroon ng mga bug. Sa paggamit nito, isa kang beta tester, at ang iyong mga bug report ang gagawa ng mahusay na final release.</string>
+  <string name="beta_special_leave_beta_android">Kung hindi mo balak sumubok, maaari mong iwan ang %s at bumalik sa stable na bersyon.</string>
+  <string name="beta_special_report">Mag-ulat ng mga bug sa pamamagitan ng %1$s (mas mainam) o Main menu → %2$s.</string>
+  <string name="beta_special_report_android">Mag-ulat ng mga bug sa pamamagitan ng %1$s (mas mainam), Google Play o Main menu → %2$s.</string>
+  <string name="beta_special_other_devices_title">AndBible sa iba mong device</string>
+  <string name="beta_special_other_devices_intro">Available ang parehong beta para sa lahat ng iyong device:</string>
+  <string name="beta_special_other_android">Android: sumali sa %1$s, o i-download ang APK mula sa pinakabagong beta release sa %2$s.</string>
+  <string name="beta_special_play_beta_link">beta programme sa Google Play</string>
+  <string name="beta_special_other_apple">iPhone, iPad at Apple Silicon Mac: i-install ang TestFlight app ng Apple at sumali sa %s.</string>
+  <string name="beta_special_testflight_link">AndBible public beta</string>
+  <string name="beta_special_other_desktop">Windows (.msi) at Linux (.deb o AppImage): i-download ang mga ito mula sa pinakabagong beta release sa %s.</string>
+  <string name="beta_special_installation_guide">Nasa %s ang sunud-sunod na tagubilin.</string>
+  <string name="beta_special_installation_guide_link">gabay sa pag-install</string>
+  <string name="beta_special_regards">Taos-pusong bumabati, Tuomas</string>
+  <string name="beta_special_sponsor">P.S. Maaari mong suportahan ang pag-develop ng AndBible sa pamamagitan ng pananalapi sa pamamagitan ng %s.</string>
+  <string name="beta_special_sponsor_link">pag-sponsor ng mga oras ng development</string>
   <string name="open_settings">Buksan ang mga setting</string>
   <!--History-->
   <string name="history_for">Kasaysayan (%1$s: Window %2$d)</string>
@@ -658,18 +954,29 @@
   <string name="help_search_title">Paghahanap</string>
   <!--TODO: to be removed-->
   <string name="help_search_text2">Ang teksto ng paghahanap ay maaaring magsama ng mga espesyal na karakter tulad ng *, AND, OR, NOT</string>
+  <string name="help_search_bible">Piliin kung paano itutugma ang mga salita: Ang Lahat ng salita ay naghahanap ng mga talatang may bawat salita, ang Alinmang salita ay naghahanap ng mga talatang may kahit isa, at ang Parirala ay naghahanap ng mga salitang magkakatabi sa ganoong pagkakasunod-sunod.\n\nSa loob ng paghahanap, maaari mo ring gamitin ang * at ? bilang mga wildcard (halimbawa, ang bless* ay tumutugma sa blessed at blessing), pagsamahin ang mga termino gamit ang AND, OR at NOT, at direktang hanapin ang mga numero ni Strong (halimbawa strong:h0430).</string>
+  <string name="help_search_epub">Piliin kung paano itutugma ang mga salita: Ang Lahat ng salita ay naghahanap ng mga sipi na may bawat salita, ang Alinmang salita ay naghahanap ng mga sipi na may kahit isa, at ang Parirala ay naghahanap ng mga salitang magkakatabi sa ganoong pagkakasunod-sunod.\n\nIpinapasa ng Raw query syntax ang iyong teksto sa search engine nang walang pagbabago, kaya maaari kang magsulat ng sarili mong query: grace AND faith, grace OR faith, grace NOT faith, \"hope of glory\" para sa eksaktong parirala, bless* para tumugma sa anumang salitang nagsisimula sa bless, at grace NEAR faith para hanapin ang mga ito na magkalapit.</string>
   <string name="help_search_details">Pakitingnan ang %s para sa higit pang detalye.</string>
-  <string name="help_apache_lucene">Apache Lucene - Query Parser Syntax</string>
+  <string name="help_search_syntax">Syntax ng paghahanap</string>
   <string name="help_fts5">FTS5 Full-text Query Syntax</string>
   <string name="help_workspaces_title">Mga Workspace</string>
   <string name="help_workspaces_text">Ang mga workspace ay nagbibigay-daan sa pagkakaroon ng maraming context-dependent na kapaligiran sa pagtatrabaho. Ang mga function ng workspace ay maa-access sa pamamagitan ng item na Mga Workspace sa options menu (kanang sulok sa itaas). Mabilis na paraan para ma-access ang mga workspace ay ang pag-swipe-down na kilos mula sa toolbar. Maaari ka ring gumamit ng mga kilos na swipe-left at swipe-right sa toolbar para lumipat sa nakaraan / susunod na workspace.</string>
+  <string name="help_study_tools_title">Mga study tool</string>
+  <string name="help_study_tools_text">I-tap ang numero ng Strong para hanapin sa diksyonaryo ang salitang Griyego o Hebreo sa likod ng isang talata. I-tap ang isang cross-reference para basahin ito sa window ng mga link, nang hindi nawawala ang kinaroroonan mo sa teksto.</string>
+  <string name="help_look_and_feel_title">Hitsura at pakiramdam</string>
+  <string name="help_look_and_feel_text">Ang night mode, laki at uri ng font, mga kulay at mga margin ay nasa Mga opsyon sa teksto sa menu ng mga opsyon (tatlong tuldok, kanang itaas na sulok). Maitatakda ang mga ito para sa bawat workspace, para sa isang workspace, o para sa isang window.</string>
   <string name="help_hidden_features_title">Mga nakatagong shortcut</string>
-  <string name="help_hidden_features_text">Mag-swipe pababa mula sa toolbar para ipakita ang workspace selector. Matagal na pindutin ang window button para mabilis na i-minimize. Matagal na pindutin ang speak toolbar button para mabilis na pumunta sa mga setting ng pagsasalita. Matagal na pindutin ang pamagat ng lokasyon ng talata sa toolbar para lumukso sa document selector. Matagal na pindutin ang Back button para ma-access ang listahan ng Kasaysayan.</string>
+  <string name="help_hidden_features_text">Mag-swipe pababa mula sa toolbar para ipakita ang workspace selector. Matagal na pindutin ang window button para mabilis na i-minimize. Matagal na pindutin ang speak toolbar button para mabilis na pumunta sa mga setting ng pagsasalita. Matagal na pindutin ang pamagat ng lokasyon ng talata sa toolbar para lumukso sa document selector.</string>
   <string name="help_window_pinning_title">Pag-pin ng window</string>
   <string name="help_window_pinning_text">Maaari mong paganahin ang pag-pin ng window mula sa options menu (tatlong tuldok, kanang sulok sa itaas). Kung pinagana ang pag-pin ng window, maaari kang magpakita ng maraming naka-pin na window sa Bible view, ngunit isang hindi naka-pin na window lamang. Ang mga naka-pin na window ay unang ipinapakita, at pagkatapos ay ang mga hindi naka-pin na window. Maaaring gusto mong buksan ang mga dokumento ng Bibliya bilang mga naka-pin na window, at mga komentaryo at mapa atbp. bilang mga hindi naka-pin na window. Pagkatapos ay madali mong maaaring palaging buksan ang mga dokumento ng Bibliya, at mabilis na lumipat sa pagitan ng mga komentaryo at iba pang dagdag na materyal habang nag-aaral ng Bibliya.</string>
   <!--Welcome text-->
-  <string name="redownload_documents">Mabilis na I-redownload</string>
-  <string name="welcome_message">Salamat sa pag-download ng %s. Kasalukuyang walang mga Bibliya o dokumento na naka-install. Para magpatuloy, mangyaring mag-install ng hindi bababa sa 1 dokumento sa pamamagitan ng pag-download mula sa internet, o sa pamamagitan ng pag-load mula sa isang zip file na backup ng dokumento.</string>
+  <string name="welcome_intro">Wala pang mga dokumento sa iyong library. Magdagdag ng ilan para makapagsimula.</string>
+  <string name="welcome_redownload_row_hint">Pumili mula sa mga dokumentong na-install noon</string>
+  <string name="welcome_download_row_hint">Mag-browse sa online na katalogo</string>
+  <string name="welcome_restore_row_hint">Database file na may mga bookmark at tala</string>
+  <string name="welcome_link_website">Website</string>
+  <string name="welcome_link_github">GitHub</string>
+  <string name="welcome_link_video">Video</string>
   <!--Supported file formats for documents-->
   <!--argument is app_name_andbible (AndBible).-->
   <string name="choose_file">Kailangan mong piliin ang file na gusto mong i-load sa %s.</string>
@@ -683,12 +990,10 @@
   <string name="format_ttf">Mga TTF font (*.ttf)</string>
   <string name="format_csv_prompts">Mga AI prompt add-on (*.csv)</string>
   <string name="format_studypads">Mga StudyPad mula sa mga database ng AndBible (*.abdb)</string>
-  <string name="redownload_message">Nahanap ang listahan ng mga nakaraang aklat/dokumento. Mag-click sa ibaba para madaling i-download muli ang mga ito.</string>
   <!--Uncategorized-->
   <string name="close">Isara</string>
+  <string name="reading_toolbar_options">Higit pang opsyon</string>
   <string name="something_with_parenthesis">%1$s (%2$s)</string>
-  <string name="first_time_help_do_not_show_again">Naiintindihan ko</string>
-  <string name="first_time_help_show_next_time">Ipakita muli sa susunod na pagkakataon</string>
   <string name="strongs_mode_title">Pumili ng Strong\'s mode</string>
   <string name="download_dialog_message">Hindi ma-download ang mga sumusunod na aklat:</string>
   <string name="journal_description">Mga study pad na maaaring i-edit ng user na may custom na teksto at mga bookmark</string>
@@ -707,7 +1012,6 @@
   <string name="give_passphrase_for_module">Ang dokumento %s ay naka-encrypt at nangangailangan ng passphrase para ma-unlock</string>
   <string name="unlock_module">Itakda ang passphrase ng module</string>
   <string name="unlock_info">Impormasyon sa pag-unlock ng naka-encrypt na module</string>
-  <string name="try_again_passphrase">Hindi gumana ang passphrase, subukan muli?</string>
   <string name="show_unlock_info">Module at impormasyon sa pag-unlock</string>
   <string name="prefs_experimental_features_title">Mga experimental na feature</string>
   <string name="prefs_experimental_features_summary">Pumili kung aling mga experimental na feature ang ibibigay-daan. Ang mga feature na ito ay nasa pag-unlad pa at maaaring magbago o maalis</string>
@@ -740,9 +1044,6 @@
   <string name="active_window_indicator_summary">I-highlight ang mga sulok ng window para matukoy kung aling window ang aktibo</string>
   <string name="app_licence_title">Lisensya ng Open Source</string>
   <string name="how_to_contribute">Paano makakatulong?</string>
-  <string name="confirm_delete_bookmarks">Gusto mo bang alisin ang %d na bookmark at ang kanilang mga tala?</string>
-  <string name="confirm_delete_orphaned_bookmarks">Ang napiling label ay nakakabit sa %d na bookmark na walang ibang label. Gusto mo bang tanggalin ang mga bookmark na ito kasama ang mga label?</string>
-  <string name="delete_label_and_bookmarks">Tanggalin ang label at mga bookmark</string>
   <string name="delete_label_only">Tanggalin ang label lamang</string>
   <string name="module_size_megabytes">%.1f MB</string>
   <string name="tell_friend_title">Irekomenda sa isang kaibigan</string>
@@ -773,8 +1074,6 @@
   <string name="old_webview">Ang Android WebView package ay masyadong luma (%1$s). Kailangan mong i-upgrade ang iyong Android WebView package sa kahit bersyon %2$s para magamit ang %3$s. Para sa karamihan ng mga device maaari itong gawin sa pamamagitan ng %4$s.</string>
   <string name="play">Google Play</string>
   <string name="proceed_anyway">Magpatuloy naman</string>
-  <string name="proceed">Magpatuloy</string>
-  <string name="rate_title">Pagbibigay ng rating at pagsusuri ng app</string>
   <string name="rate_message5">\n Ang mga positibo at detalyadong pagsusuri ay napakatulong sa AndBible Open Source Project. Maraming salamat!\n</string>
   <string name="rate_message6">\n Bago magsulat ng negatibong pagsusuri, pakiisaalang-alang ang sumusunod:\n</string>
   <!--parameters are actions (file a bug, send email)-->
@@ -799,13 +1098,11 @@
   <string name="display_mode_underline">Salungguhit</string>
   <string name="display_mode_marker">Marker lamang</string>
   <string name="display_mode_hidden">Nakatago</string>
+  <string name="display_mode_inherit">Kapareho ng napili</string>
   <string name="workspace_override_indicator">Ang label na ito ay may workspace-specific na display mode</string>
   <string name="primary_label">Pangunahing label</string>
   <string name="favourite_label">Paboritong label</string>
   <string name="edit_label">I-edit ang label</string>
-  <string name="delete_label_confirmation">Gusto mo bang alisin ang bookmark label na \"%s\"? Maaalis din ang lahat ng kaugnay na tala sa Study Pad.</string>
-  <string name="bookmark_underline_style_arbitrary">Estilo ng salungguhit para sa mga bookmark ng seleksyon</string>
-  <string name="bookmark_underline_style_whole_verse">Estilo ng salungguhit para sa mga bookmark ng buong talata</string>
   <string name="active_labels">Mga napiling label</string>
   <string name="recent_labels">Mga kamakailang label</string>
   <string name="other_labels">Iba pang mga label</string>
@@ -814,7 +1111,7 @@
   <string name="book_menu_show_long_book_name">Ipakita ang mahabang pangalan ng aklat</string>
   <string name="book_menu_show_progress_bars">Ipakita ang mga progress bar</string>
   <string name="reset_workspace_labels">Gusto mo bang i-reset ang mga setting ng auto-assign at paborito para sa workspace na ito?</string>
-  <string name="reset_hide_labels">Gusto mo bang i-reset ang setting para sa pagtatago ng mga tinukoy na label?</string>
+  <string name="clear_auto_assign_labels">I-clear ang mga auto-assign na label</string>
   <string name="reorder">Muling ayusin</string>
   <string name="system_items">Mga aksyon ng sistema</string>
   <string name="system_items1">Higit pa</string>
@@ -824,8 +1121,10 @@
   <string name="prefs_double_tap_to_fullscreen_title">I-double-tap para sa Fullscreen</string>
   <string name="prefs_double_tap_to_fullscreen_summary">Pumasok sa fullscreen mode sa pamamagitan ng pag-double-tap sa window</string>
   <string name="toggle_fullscreen">Fullscreen</string>
+  <string name="desktop_fullscreen_hint">Pindutin ang Esc o F11 para lumabas sa fullscreen</string>
+  <string name="ios_fullscreen_hint">I-double-tap o i-tap ang button para lumabas sa full screen.</string>
+  <string name="desktop_exit_fullscreen">Lumabas sa fullscreen</string>
   <string name="exit_fullscreen">I-double-tap ang screen para lumabas sa fullscreen</string>
-  <string name="reset_app_prefs">Nais mo bang i-reset ang lahat ng pandaigdigang kagustuhan ng aplikasyon na ipinapakita sa screen na ito sa kanilang mga default na halaga?</string>
   <string name="label_red">Pula</string>
   <string name="label_green">Berde</string>
   <string name="label_blue">Asul</string>
@@ -836,7 +1135,6 @@
   <string name="reset_databases_title">I-reset ang Mga Database</string>
   <string name="reset_databases_description">I-reset ang mga indibidwal na database sa kanilang paunang walang laman na estado. Hindi ito mababawi.</string>
   <string name="last_crash_info_title">Impormasyon ng huling pag-crash</string>
-  <string name="reset_database_confirm">Permanenteng mabubura ang lahat ng data sa \"%1$s\" at ire-reset sa paunang estado. Hindi ito mababawi.\n\nSigurado ka ba?</string>
   <string name="reset_database_success">Matagumpay na na-reset ang database</string>
   <string name="reset_something">I-reset: %1$s</string>
   <string name="export">I-export</string>
@@ -885,19 +1183,42 @@
   <string name="instructions_for_translators">mga tagubilin para sa mga tagasalin</string>
   <string name="questions_title">Mga Katanungan?</string>
   <string name="bookmark_style">Estilo ng bookmark</string>
+  <string name="bookmark_style_preview_sample">Sapagka\'t gayon na lamang ang pag-ibig ng Dios sa sanglibutan</string>
+  <string name="bookmark_style_selection">Mga bookmark ng napiling teksto</string>
+  <string name="bookmark_style_whole_verse">Mga bookmark ng buong talata</string>
+  <!--Switch in the label editor: reveals a separate style picker for whole-verse bookmarks.-->
+  <string name="bookmark_style_whole_verse_custom">Gumamit ng ibang istilo para sa mga bookmark ng buong talata</string>
+  <!--Round 15a: the label-list style tags name the AXIS; the decoration itself shows the style.-->
+  <string name="bookmark_style_tag_selection">Pinili</string>
+  <string name="bookmark_style_tag_whole_verse">Buong talata</string>
+  <string name="bookmark_style_tag_workspace">Workspace</string>
+  <string name="show_style_examples">Ipakita ang mga halimbawa ng istilo</string>
+  <string name="labels_search_section">Hanapin</string>
+  <string name="labels_filter_section">Ipakita</string>
+  <string name="labels_filter_auto_assign">Mga auto-assign na label lamang</string>
+  <string name="labels_filter_favourite">Mga paboritong label lamang</string>
+  <!--Round 15a: the labels help legend. No %s placeholders — the icon is its own column.-->
+  <string name="manage_labels_help_checkbox">Lagyan ng tsek ang isang label para itakda ito sa bookmark na ito.</string>
+  <string name="manage_labels_help_primary">Ang pangunahing label. Ang kulay at istilo nito ang ipinapakita ng bookmark.</string>
+  <string name="manage_labels_help_autoassign">Awtomatikong itakda ang label na ito sa bawat bagong bookmark. Ang guwang na kidlat ay nangangahulugang naka-off.</string>
+  <string name="manage_labels_help_favourite">Itago ang label sa iyong mga paborito para sa mabilis na pag-access.</string>
+  <string name="manage_labels_help_styles">Sa ilalim ng pangalan, may maliit na halimbawang nagpapakita ng itsura ng label: Pinili para sa bookmark ng napiling teksto, Buong talata para sa bookmark ng buong talata, at tag na Workspace para sa istilong pinapalitan ng workspace na ito. Ang kulay-abong halimbawang walang palamuti ay nangangahulugang hindi ipinapakita ang mga bookmark ng label. Itago ang mga halimbawa mula sa menu na ⋮.</string>
+  <string name="manage_labels_help_reorder">Ayusin muli ang listahan mula sa menu na ⋮.</string>
+  <string name="manage_labels_help_narrow_toggles">Sa makitid na screen, hindi isinasama ng listahan ang mga icon ng primary, auto-assign at paborito para magkaroon ng espasyo ang mga pangalan ng label. I-tap ang isang label para itakda ang mga ito sa editor nito.</string>
   <string name="added_to_bookmark">Itinalaga sa bookmark na ito</string>
   <string name="strongs_links">Mga Link</string>
   <string name="strongs_text_and_links">Teksto at Mga Link</string>
   <string name="strongs_hidden_links">Mga Nakatagong Link</string>
   <string name="verse_tip">Para pumili ng bahagyang o maraming talata, maaari kang mag-long-press sa teksto ng Bibliya</string>
-  <string name="permission_required">Kailangan ng pahintulot</string>
   <string name="labels_search_hint">Hanapin</string>
+  <string name="label_assign_edit_labels">I-edit ang mga label</string>
+  <string name="label_assign_filter_favourites">Mga paborito</string>
+  <string name="label_assign_filter_auto_assign">Awtomatikong pagtatalaga</string>
   <string name="search_mode_name_start">Pangalan (mula sa simula)</string>
   <string name="search_mode_name_contains">Pangalan (naglalaman)</string>
   <string name="search_mode_content">Nilalaman</string>
   <string name="search_results_matches">%d mga tugma</string>
   <string name="search_results_match">1 tugma</string>
-  <string name="progress_status_permission">Para ipakita ang mga notification (katayuan ng download, pagpoproseso, katayuan ng pagsasalita), kailangan namin ang iyong pahintulot.</string>
   <!--Discrete mode settings-->
   <string name="app_name_calculator">Simpleng Calculator</string>
   <string name="prefs_persecution_cat">Mga setting para sa mga pinersekuto</string>
@@ -923,6 +1244,7 @@
   <string name="sync_group_n">Grupo %d</string>
   <string name="disable_sync">Huwag paganahin ang pag-synchronize</string>
   <string name="open_in_window">Buksan ang mga resulta sa isang window</string>
+  <string name="open_result_in_links_window">Buksan ang resulta sa links window</string>
   <!--Custom repositories-->
   <!--Custom document repositories that can store any AndBible-compatible documents. User can easily install documents from such repositories by adding repository url here.-->
   <string name="custom_repositories">Mga custom na repository</string>
@@ -930,10 +1252,8 @@
   <string name="custom_repositories_create_button_label">Magdagdag ng Custom na Repository</string>
   <string name="custom_repositories_info_button_label">Impormasyon</string>
   <string name="repository_specification">URL ng Repository</string>
-  <string name="delete_custom_repository">Nais mo bang alisin ang custom na repository %s?</string>
   <string name="custom_repositories_help1">Para magdagdag ng bagong custom na repository, i-type o kopyahin at i-paste ang custom na URL ng repository dito.</string>
   <string name="custom_repositories_help2">Maaari kang magbasa ng karagdagang impormasyon tungkol sa mga custom na repository sa %s.</string>
-  <string name="wiki_page">Pahina ng WIKI</string>
   <string name="custom_repositories_help0">Maaari kang mag-install ng mga dokumento mula sa panlabas na custom na mga repository sa pamamagitan ng pag-install ng mga custom na repository.</string>
   <string name="duplicate_custom_repository">Mayroon nang repository na may pangalang %s, hindi maaaring magdagdag ng isa pa.</string>
   <string name="packages_dir">Direktoryo ng mga pakete (Mga Zip file)</string>
@@ -950,7 +1270,7 @@
   <string name="db_repositories">Mga Repository at kaugnay na mga setting</string>
   <string name="db_bookmarks">Mga Bookmark, My Notes, Mga Label at Study Pad</string>
   <string name="synchronizing">Nagsi-synchronize…</string>
-  <string name="overrideBackup">May nakitang umiiral na database sa Cloud na hindi naka-synchronize ang device na ito. Ang database ay naglalaman ng %s. Ano ang nais mong gawin?</string>
+  <string name="notification_finished">Tapos na</string>
   <string name="reading_plans_content">Mga plano sa pagbabasa at kanilang mga katayuan</string>
   <string name="bookmarks_contents">Mga Bookmark, Mga Label at Study Pad</string>
   <string name="workspaces_contents">Mga Workspace at Window</string>
@@ -970,22 +1290,47 @@
   <string name="reading_progress_calendar">Aktibidad sa Pagbabasa</string>
   <string name="reading_progress_cycle">Iklo %d</string>
   <string name="reading_progress_new_cycle">Bagong Iklo</string>
-  <string name="reading_progress_new_cycle_confirm">Magsimula ng bagong iklo ng pagbabasa? Magsisimula itong mag-track ng iyong pag-unlad mula sa simula, habang pinapanatili ang data ng iyong nakaraang iklo.</string>
   <string name="reading_progress_previous_cycle">Nakaraang iklo</string>
   <string name="reading_progress_next_cycle">Susunod na iklo</string>
-  <string name="cloud_fetch_and_restore_initial">Kopyahin mula sa Cloud papunta sa device na ito</string>
-  <string name="cloud_create_new">Kopyahin mula sa device na ito papunta sa Cloud</string>
-  <string name="cloud_disable_sync">Kanselahin at huwag paganahin ang synchronization</string>
   <string name="cloud_sync_title">Synchronization ng device</string>
   <string name="reset_sync">Mag-sign Out</string>
   <string name="prefs_reset_sync_summary">Huwag paganahin ang synchronization at i-reset ang mga kaugnay na setting.</string>
-  <string name="sync_confirmation">Sigurado ka bang nais mong mag-sign out at i-reset ang synchronization?</string>
   <string name="cloud_info">Impormasyon sa Cloud</string>
   <string name="cloud_info_summary">Data sa cloud storage: %s Mb</string>
   <string name="sync_adapter">Backend ng Synchronization</string>
   <string name="sync_adapter_summary">Kasalukuyan: %s</string>
+  <string name="sync_adapter_unavailable">Naka-disable ang pag-synchronize dahil hindi available sa device na ito ang naka-save na backend. Pumili ng sinusuportahang backend para i-set up ang pag-synchronize.</string>
   <string name="adapters_google_drive">Google Drive</string>
-  <string name="adapters_next_cloud">Next Cloud</string>
+  <string name="google_drive_signin_incomplete">Hindi nakumpleto ang pag-sign in. Maaari mong isara ang tab na ito at bumalik sa AndBible.</string>
+  <string name="google_drive_signin_done">Naka-sign in na. Maaari mong isara ang tab na ito at bumalik sa AndBible.</string>
+  <string name="google_drive_signin_required">Nag-expire o binawbawi na ang iyong pag-sign in sa Google Drive. Mag-sign in muli para magpatuloy sa pag-synchronize.</string>
+  <string name="google_drive_no_account">Hindi magamit ang Google account para sa Google Drive sync. Tiyaking may nakadagdag na Google account sa device na ito (sa mga setting ng device), pagkatapos ay mag-sign in muli sa mga setting ng sync at piliin ang account na iyon.</string>
+  <string name="google_drive_signin_interrupted">Naantala ang pag-sign in sa Google. Subukan muli.</string>
+  <string name="adapters_next_cloud">Nextcloud</string>
+  <string name="adapters_webdav">WebDAV</string>
+  <string name="sync_server_url_hint">Address ng iyong server, hal. https://cloud.example.com (idinaragdag ang https:// kung hindi mo ito inilagay)</string>
+  <string name="webdav_server_url_hint">Address ng WebDAV folder, hal. https://nas.local/dav/ o https://cloud.example.com/remote.php/dav/files/USERNAME/</string>
+  <string name="sync_server_url_missing">Walang address ng server. Ilagay ang address ng iyong sync server.</string>
+  <string name="webdav_https_required">Nangangailangan ang sync ng ligtas na https:// address.</string>
+  <string name="sync_waiting_for_pass">Hinihintay na matapos ang kasalukuyang pag-synchronize…</string>
+  <string name="sync_pending_on">I-o-on</string>
+  <string name="sync_pending_off">I-o-off</string>
+    <plurals name="sync_pending_changes">
+        <item quantity="one">%1$d pagbabago</item>
+        <item quantity="other">%1$d pagbabago</item>
+    </plurals>
+  <string name="sync_pending_leave_title">Ilapat ang mga pagbabago mo sa sync?</string>
+  <string name="sync_checking_cloud_title">Sinusuri ang cloud…</string>
+  <string name="sync_checking_cloud_text">Naghahanap ng data na na-synchronize na ng ibang mga device.</string>
+  <string name="webdav_certificate_title">Sertipiko ng server</string>
+  <string name="adapters_icloud_drive">iCloud Drive</string>
+  <string name="webdav_untrusted_certificate_title">Hindi pinagkakatiwalaang sertipiko ng server</string>
+  <string name="webdav_untrusted_certificate_message">Ang sertipiko ng %1$s ay hindi pinagkakatiwalaan ng Android. Pagkatiwalaan lamang ito kung kilala mo ito, halimbawa dahil ikaw mismo ang nag-set up ng server na ito.\n\nPaksa: %2$s\nNag-isyu: %3$s\nValid: %4$s – %5$s\nSHA-256: %6$s</string>
+  <string name="webdav_trust_certificate">Pagkatiwalaan ang sertipikong ito</string>
+  <string name="webdav_wrong_credentials">Maling username o password.</string>
+  <string name="webdav_not_a_folder">Hindi WebDAV folder ang address.</string>
+  <string name="webdav_certificate_changed">Nagbago ang sertipiko ng server. Naka-pause ang synchronization hanggang makumpirma mo ang bagong sertipiko, na itatanong ng AndBible sa susunod na pagbukas nito o pag-sync sa foreground.</string>
+  <string name="webdav_storage_full">Puno na ang storage ng server.</string>
   <string name="auth_server_uri">URL ng Server</string>
   <string name="auth_username">Pangalan ng user</string>
   <string name="auth_password">Password</string>
@@ -994,13 +1339,6 @@
   <string name="synchronization_categories">Mga kategorya ng synchronization</string>
   <string name="sync_general_settings">Impormasyon at mga pangkalahatang setting</string>
   <string name="sync_introduction">Panimula</string>
-  <string name="are_you_sure">Sigurado ka ba?</string>
-  <string name="are_you_sure_reset_local">Ire-reset nito ang iyong lokal na database para sa %s gamit ang nilalaman na kasalukuyang nakaimbak sa cloud service.</string>
-  <string name="are_you_sure_reset_cloud">Ire-reset nito ang iyong cloud database para sa %s gamit ang nilalaman na mayroon ka sa device na ito.</string>
-  <string name="sync_cant_fetch">Ang bersyon ng database o patch file na nakaimbak sa Cloud ay mas mataas kaysa sa sinusuportahan ng app na ito.</string>
-  <string name="sync_disabling">Nini-disable ang synchronization para sa %s sa ngayon.</string>
-  <string name="sync_update_app">Pakiayos ang app para mapatuloy ang synchronization.</string>
-  <string name="sign_in_failed">Nabigo ang pag-sign in sa synchronization backend service.</string>
   <!--... after restoring from backup file-->
   <string name="disabling_sync">Dini-disable ang cloud synchronization. Kailangan mong i-enable muli nang manu-mano pagkatapos ng restore.</string>
   <string name="report">Ulat</string>
@@ -1010,25 +1348,26 @@
   <!--MyBible/MySword module support-->
   <string name="sqlite_cant_read">Hindi mabasa ang file</string>
   <string name="sqlite_invalid_file">Di-wastong module file o filename: %s</string>
+  <string name="module_open_failed">Hindi mabuksan ang module: %s</string>
   <string name="sqlite_cant_write">Hindi ma-(over)write ang file</string>
   <string name="install_failed_reason">Nabigo ang pag-install ng module dahil sa sumusunod na dahilan: %s.</string>
   <string name="no_file_manager">Walang nahanap na app para pumili ng file. Mangyaring mag-install ng file manager at subukang muli.</string>
   <!--Other / uncategorized-->
-  <string name="app_opened_elsewhere">Binuksan ang app sa ibang lugar</string>
-  <string name="open_here">Buksan dito</string>
-  <string name="external_link">External na link</string>
-  <string name="external_link_question">Magbubukas ito ng external na link na %s sa isang browser application, nais mo bang magpatuloy?</string>
+  <string name="external_link_dont_ask_again">Huwag nang magtanong para sa %s</string>
   <string name="nameless">Hindi natukoy ang pamagat</string>
   <string name="prefs_in_window_bible_bookmark_modal_buttons_title">Mga one-tap na aksyon (Mga Bibliya)</string>
   <string name="prefs_in_window_gen_bookmark_modal_buttons_title">Mga one-tap na aksyon (Iba pa)</string>
   <string name="prefs_in_window_bookmark_modal_buttons_description">Kapag nag-tap sa teksto, ipinakita ang one-tap na window ng aksyon. Aling mga button ng aksyon ang dapat ipakita?</string>
   <string name="processing_epub">Pinoproseso ang EPUB: %s</string>
+  <string name="epub_no_readable_chapters">Walang nabasang kabanata sa “%s”</string>
+  <string name="epub_no_readable_chapters_help">Subukang mag-import ng ibang kopya ng EPUB na ito, o tingnan kung may nababasang kabanata ito.</string>
   <string name="buy_development">Bumili ng gawain sa pagbuo</string>
   <string name="buy_development2">Suportahan ang proyekto</string>
   <string name="dont_show">Huwag ipakita muli ang mensaheng ito</string>
   <string name="pref_font_size_multiplier_title">Multiplier ng laki ng font</string>
   <string name="pref_font_size_multiplier_summary_1">I-multiply ang mga laki ng font ng teksto sa bilang na ito.</string>
   <string name="pref_font_size_multiplier_summary_2">Kapaki-pakinabang kung mayroon kang naka-synchronize na device na ginagamit na may mas malaking font.</string>
+  <string name="pref_font_size_multiplier_percent_format">%d %%</string>
   <string name="current_value">Kasalukuyang halaga: %s</string>
   <string name="prefs_bible_view_swipe_mode_title">Aksyon para sa swipe kaliwa / kanan na kilos</string>
   <string name="prefs_bible_view_swipe_mode_summary">Ang swipe kaliwa / kanan na kilos ay maaaring gamitin para pumunta sa susunod na pahina / kabanata.</string>
@@ -1064,8 +1403,6 @@
   <string name="memorize_include_reference_summary">Idagdag ang sanggunian ng talata (hal. Juan 3:16) bilang huling aytem na isaulo</string>
   <string name="reading_progress_settings">Pag-unlad at pagsasaulo</string>
   <string name="reading_progress_settings_summary">Mga setting ng auto-tracking, pagsasaulo, at pagsasanay sa pag-type</string>
-  <string name="memorize_confirm_unmark">Alisin ang status na nasaulo para sa %s?</string>
-  <string name="memorize_confirm_remove_target">Alisin ang layunin sa pagsasaulo na %s?</string>
   <string name="memorize_tab_reading">Pagbabasa</string>
   <string name="memorize_tab_memorization">Pagsasaulo</string>
   <string name="memorize_verses_memorized">Nasaulo</string>
@@ -1091,7 +1428,6 @@
   <string name="llm_reset_usage_title">I-reset ang datos ng paggamit</string>
   <string name="llm_reset_usage_summary">I-clear ang pinagsama-samang pagsubaybay ng token at gastos</string>
   <string name="llm_reset_usage_confirm_title">I-reset ang datos ng paggamit?</string>
-  <string name="llm_reset_usage_confirm_message">Maaaring mawala ang lahat ng pinagsama-samang datos ng paggamit.</string>
   <string name="llm_custom_input_price_title">Presyo ng input ($/Mtoken)</string>
   <string name="llm_custom_output_price_title">Presyo ng output ($/Mtoken)</string>
   <string name="llm_cost_total">Kabuuan: %1$s</string>
@@ -1105,10 +1441,9 @@
   <string name="llm_parse_error_no_choices">Walang mga pagpipilian sa tugon ng OpenAI</string>
   <string name="llm_parse_error_openai">Nabigo ang pag-parse ng tugon ng OpenAI: %1$s</string>
   <string name="llm_parse_error_anthropic">Nabigo ang pag-parse ng tugon ng Anthropic: %1$s</string>
+  <string name="llm_error_empty_response">Walang laman ang naibalik na tugon ng model.</string>
   <string name="llm_error_unknown">Hindi kilalang error</string>
   <string name="llm_error_max_iterations">Naabot na ang maximum na iterasyon (%1$d) nang hindi natatapos</string>
-  <string name="llm_continue_iterations_title">Magpatuloy?</string>
-  <string name="llm_continue_iterations_message">Naabot na ng AI agent ang limitasyon nito na %1$d iterasyon nang hindi natatapos. Magpatuloy para sa %2$d pang iterasyon?</string>
   <string name="agent_max_iterations_title">Max na iterasyon ng agent</string>
   <string name="agent_max_iterations_summary">Maximum na iterasyon bago magtanong na magpatuloy (0 = walang limitasyon)</string>
   <string name="ask_model_before_run_title">Itanong ang modelo bago tumakbo</string>
@@ -1149,13 +1484,14 @@
   <string name="prompt_max_iterations_unlimited">Walang limitasyon</string>
   <string name="prompt_max_iterations_global_default">Global default (%d)</string>
   <string name="prompt_max_iterations_summary_with_value">I-override ang global max na iterasyon para sa prompt na ito. 0 = walang limitasyon.\nKasalukuyan: %s</string>
+  <string name="prompt_max_iterations_use_global">Gamitin ang global na setting (%s)</string>
   <!--Prompt Manager-->
   <string name="manage_prompts">Pamahalaan ang Mga AI Prompt</string>
   <string name="manage_prompts_summary">Lumikha at mag-edit ng mga AI prompt</string>
   <string name="ai_settings">Mga Setting ng AI</string>
   <string name="ai_connection_settings">Mga setting ng koneksyon</string>
   <string name="ai_setup_title">I-configure ang AI</string>
-  <string name="ai_setup_description">Maaaring gumamit ang AndBible ng AI para isalin ang teksto ng Bibliya, magpaliwanag ng mga talata, lumikha ng mga buod, at marami pa. Para makapagsimula, mag-configure ng koneksyon sa isang OpenAI-compatible na API provider.</string>
+  <string name="ai_setup_description">Magagamit ng AndBible ang AI upang isalin ang teksto ng Bibliya, ipaliwanag ang mga talata, gumawa ng mga buod, at iba pa. Para magsimula, i-configure ang koneksyon sa isang AI provider, gaya ng OpenAI, Anthropic o Google Gemini.</string>
   <string name="ai_configure_button">I-configure ang Koneksyon</string>
   <string name="ai_settings_shortcut_summary">Mga setting ng AI connection at prompt</string>
   <string name="ai_provider_tier_recommended">Inirerekomenda</string>
@@ -1167,7 +1503,6 @@
   <string name="ai_models_summary_none">Walang na-configure na modelo</string>
   <string name="ai_add_provider">Magdagdag ng provider</string>
   <string name="ai_provider_edit">I-edit</string>
-  <string name="ai_provider_delete_confirm">Tanggalin ang provider na \"%1$s\"? Ang mga prompt na gumagamit ng provider na ito ay babalik sa default.</string>
   <string name="ai_provider_api_key_not_set">Hindi nakatakda ang API key</string>
   <string name="ai_provider_select_type">Pumili ng uri ng provider</string>
   <string name="ai_provider_name">Pangalan ng provider</string>
@@ -1187,7 +1522,6 @@
   <string name="edit_model_title">I-edit ang modelo</string>
   <string name="model_saved">Nai-save ang modelo</string>
   <string name="model_deleted">Natanggal ang modelo</string>
-  <string name="model_delete_confirm">Tanggalin ang modelo na \"%1$s\"?</string>
   <string name="model_set_default">Itakda bilang default na modelo</string>
   <string name="model_select_provider">Provider</string>
   <string name="model_supported_badge">✓ Sinusuportahan</string>
@@ -1227,7 +1561,6 @@
   <string name="ai_disclaimer_point8">Ang iyong data ay ipinapadala sa mga server ng iyong piniling AI provider. Sa paggamit ng API key, tinatanggap mo ang mga tuntunin at patakaran sa privacy ng provider. Posible ang mga self-hosted na modelo ngunit nangangailangan ng higit pang teknikal na kaalaman, at maaaring hindi makagawa ng mga resulta na kasing ganda ng mga komersyal na modelo.</string>
   <string name="ai_disclaimer_point9">Nag-icharge ang mga AI provider para sa paggamit ng API. Ang mga tinantyang gastos na ipinapakita sa AndBible ay tinatayang halaga lamang — palaging suriin ang billing ng iyong provider para sa aktwal na mga singil.</string>
   <string name="ai_disclaimer_accept_title">Tanggapin ang AI Disclaimer</string>
-  <string name="ai_disclaimer_accept_button">Tinatanggap ko at buong responsibilidad ko ito</string>
   <string name="prompt_permission_mode">Mode ng pahintulot</string>
   <string name="prompt_permission_mode_description">Kinokontrol kung kailan kailangan ang kumpirmasyon ng gumagamit bago magsagawa ng mga write operation ang AI. Ang mga setting bawat tool sa ibaba ay maaaring mag-override nito para sa mga indibidwal na tool.</string>
   <string name="agent_permission_mode_summary">Kinokontrol kung kailan kailangan ang kumpirmasyon ng gumagamit bago ang mga write operation ng AI</string>
@@ -1282,6 +1615,7 @@
   <string name="built_in_prompt_notice">Ito ay isang built-in na prompt at hindi maaaring i-edit. Gamitin ang \"Kopyahin para i-customize\" upang gumawa ng maaaring i-edit na kopya.</string>
   <string name="copy_to_customize">Kopyahin para i-customize</string>
   <string name="prompt_copied">Nakopya ang prompt</string>
+  <string name="prompt_copy_failed">Hindi makopya ang prompt. Maaaring natanggal na ito.</string>
   <string name="delete_prompt_confirmation">Tanggalin ang prompt na \"%s\"?</string>
   <string name="prompt_name_required">Kailangan ang pangalan ng prompt</string>
   <string name="prompt_template_required">Kailangan ang template ng prompt</string>
@@ -1342,7 +1676,6 @@
   <string name="default_prompt_custom_desc">Magpatakbo ng custom na gawain sa napiling talata</string>
   <string name="default_prompt_custom_template">Sundin ang pagtutukoy ng gawain ng gumagamit para sa napiling talata ng Bibliya.</string>
   <string name="copy">Kopyahin</string>
-  <string name="delete_prompt_confirm_message">Tiyak bang gusto mong tanggalin ang prompt na ito?</string>
   <string name="ai_hide_prompt">Itago</string>
   <string name="ai_restore_hidden_prompts">Ibalik ang mga nakatagong prompt</string>
   <string name="ai_prompt_hidden">Naitago ang prompt</string>
@@ -1427,8 +1760,6 @@
   <string name="permission_allow_all_session">Payagan ang lahat ng tool sa session na ito</string>
   <string name="permission_allow_always">Laging payagan ang \"%1$s\"</string>
   <string name="permission_deny">Tanggihan</string>
-  <string name="permission_always_allow_confirm_title">Laging payagan?</string>
-  <string name="permission_always_allow_confirm">Tiyak bang gusto mong permanenteng payagan ang \"%1$s\"?</string>
   <string name="permission_always_allow_confirm_reset_hint">Maaari mong i-reset ito sa Mga Setting ng AI.</string>
   <!--Agent Tool Permission Settings-->
   <string name="manage_tool_permissions_title">Mga pahintulot ng tool</string>
@@ -1489,6 +1820,8 @@
   <string name="tool_option_default_disabled">Default (hindi pinagana)</string>
   <string name="tool_option_default_allowed">Default (pinapayagan)</string>
   <string name="tool_option_default_denied">Default (tinatanggihan)</string>
+  <string name="tool_description_info">Ipakita ang paglalarawan ng tool</string>
+  <string name="tool_permission_mixed">Halo</string>
   <!--Per-Prompt Model Override-->
   <string name="prompt_model_override">Modelo</string>
   <string name="prompt_model_default">Default</string>
@@ -1508,6 +1841,12 @@
   <string name="agent_log_response_received">Natanggap ang tugon</string>
   <string name="agent_log_saved">Na-save: %s</string>
   <string name="agent_log_done">Tapos na: %s</string>
+  <string name="agent_activity_title">AI agent</string>
+  <string name="agent_activity_title_in">AI agent: %s</string>
+  <string name="agent_activity_waiting">Naghihintay ng iyong pahintulot</string>
+  <string name="agent_activity_waiting_for">Naghihintay ng iyong pahintulot: %s</string>
+  <string name="agent_activity_failed">Nabigo ang AI agent</string>
+  <string name="agent_activity_attention_needed">Kailangan ng AI agent ang iyong atensyon</string>
   <string name="agent_log_cancelled">Kinansela</string>
   <string name="agent_already_running">May AI agent na tumatakbo na. Mangyaring maghintay o itigil ito muna.</string>
   <!--AI Agent Notifications-->
@@ -1525,18 +1864,23 @@
   <string name="my_document_new_name">Dokumento %d</string>
   <string name="my_document_create_title">Lumikha ng bagong dokumento</string>
   <string name="my_document_rename_title">Palitan ang pangalan ng dokumento</string>
-  <string name="my_document_delete_confirmation">Tanggalin ang dokumentong \"%s\"?</string>
-  <string name="my_document_cannot_delete_ai_documents">Hindi matatanggal ang Mga AI Document habang mayroon itong mga pahina. Tanggalin muna ang mga pahina.</string>
+  <string name="show_secret">Ipakita</string>
+  <string name="hide_secret">Itago</string>
+  <string name="ai_documents_name">Mga AI Document</string>
+  <string name="ai_documents_description">Mga dokumentong awtomatikong binuo ng AI</string>
   <string name="my_document_save_changes">I-save ang mga pagbabago?</string>
   <string name="my_document_no_description">Walang paglalarawan</string>
   <string name="my_document_edit_description">I-edit ang paglalarawan</string>
   <string name="my_document_pages_title">%s - Mga Pahina</string>
-  <string name="my_document_pages_empty">Walang pahina sa dokumentong ito.</string>
   <string name="my_document_page_rename_title">Palitan ang pangalan ng pahina</string>
-  <string name="my_document_page_delete_confirmation">Tanggalin ang pahinang \"%s\"?</string>
+  <string name="my_document_pages_delete_confirmation">Tanggalin ang mga pahinang ito?</string>
+  <string name="my_documents_switch_document">Lumipat ng dokumento</string>
   <string name="my_document_new_page_name">Pahina %1$d</string>
   <string name="my_document_create_page_title">Bagong pahina</string>
   <string name="my_document_content_type_label">Uri ng nilalaman</string>
+  <string name="my_document_content_type_markdown">Markdown</string>
+  <string name="my_document_content_type_html">HTML</string>
+  <string name="my_document_pages_empty">Walang pahina sa dokumentong ito.</string>
   <string name="my_document_import_page">Mag-import ng Markdown/HTML</string>
   <string name="my_document_export_page">I-export ang pahina</string>
   <string name="my_document_imported_page_name">Na-import</string>
@@ -1596,7 +1940,6 @@
   <string name="cloud_doc_show_removed">Ipakita ang mga tinanggal na dokumento</string>
   <string name="cloud_doc_status_removed">Tinanggal sa cloud</string>
   <string name="cloud_doc_status_still_installed">naka-install pa rin dito</string>
-  <string name="cloud_doc_purge_confirm">Permanenteng tanggalin ang \"%1$s\" sa history ng cloud? Kung naka-install pa rin ito sa ibang device, maaaring i-upload ito muli ng device na iyon sa cloud sa susunod nitong pag-sync.</string>
   <string name="cloud_doc_action_download">I-download</string>
   <string name="cloud_doc_action_push">I-upload sa cloud</string>
   <string name="cloud_doc_action_remove_cloud">Tanggalin sa cloud</string>
@@ -1607,8 +1950,6 @@
   <string name="cloud_doc_action_dont_sync">Huwag i-sync sa cloud</string>
   <string name="cloud_doc_action_allow_sync">I-sync sa cloud</string>
   <string name="cloud_doc_action_purge">Tanggalin sa history ng cloud</string>
-  <string name="cloud_doc_remove_all_confirm">Tanggalin ang %1$s sa cloud at sa lahat ng iyong device, kabilang ang isang ito?</string>
-  <string name="cloud_doc_remove_cloud_confirm">Tanggalin ang %1$s sa cloud? Mananatili ang kopya sa device na ito; tatanggalin din ito ng mga device na may naka-on na pag-sync ng dokumento.</string>
   <string name="cloud_doc_sync_now">I-sync ngayon</string>
   <string name="cloud_doc_rescan">Muling i-scan mula sa cloud</string>
   <string name="cloud_doc_sync_now_download">I-download ang mga bago at na-update na dokumento</string>
@@ -1620,6 +1961,14 @@
   <string name="cloud_doc_summary_download">I-download %1$d</string>
   <string name="cloud_doc_summary_download_size">I-download %1$d (%2$s)</string>
   <string name="cloud_doc_wifi_waiting">Magsisimula ang mga awtomatikong pag-download sa Wi-Fi.</string>
+    <plurals name="cloud_doc_sync_now_count">
+        <item quantity="one">%1$d dokumento</item>
+        <item quantity="other">%1$d mga dokumento</item>
+    </plurals>
+    <plurals name="cloud_doc_sync_now_count_size">
+        <item quantity="one">%1$d dokumento (%2$s)</item>
+        <item quantity="other">%1$d mga dokumento (%2$s)</item>
+    </plurals>
   <string name="cloud_doc_sync_now_count_none">Walang ililipat</string>
   <string name="cloud_doc_selected_count">%1$d napili</string>
   <string name="cloud_doc_bulk_skipped">%1$d na hindi naaangkop ay nilaktawan</string>
@@ -1630,4 +1979,418 @@
   <string name="document_sync_started">Nagsimula ang pag-sync ng dokumento</string>
   <string name="document_sync_enable_dialog_title">Simulan ang pag-sync ng mga dokumento?</string>
   <string name="document_sync_enable_dialog_nothing">Wala pang dokumentong ililipat. Awtomatikong mag-si-sync ang mga bagong naka-install na dokumento.</string>
+  <string name="help_document_sync_text">Kinokopya ng document sync ang iyong mga naka-install na Bibliya, komentaryo at iba pang dokumento sa cloud at pinapanatili silang naka-sync sa lahat ng iyong device. Gamitin ang view na ito para makita kung ano ang nakaimbak sa cloud, mag-download o mag-upload ng mga indibidwal na dokumento, mag-alis ng mga dokumento, at kontrolin kung ano ang nagsi-sync sa device na ito.</string>
+  <string name="background_image_title">Background image</string>
+  <string name="background_image_none">Walang background</string>
+  <string name="background_image_import">I-import mula sa gallery…</string>
+  <string name="background_image_empty">Wala pang na-import na larawan. I-tap ang \"I-import mula sa gallery…\" para magdagdag.</string>
+  <string name="background_image_importing">Ini-import…</string>
+  <string name="background_image_day">Background image (araw)</string>
+  <string name="background_image_night">Background image (gabi)</string>
+  <string name="background_image_opacity_day">Opacity ng background image (araw)</string>
+  <string name="background_image_opacity_night">Opacity ng background image (gabi)</string>
+  <string name="background_image_change">Baguhin</string>
+  <string name="color_picker_title">Pumili ng Kulay</string>
+  <string name="color_picker_presets">Mga preset</string>
+  <string name="color_picker_custom">Custom</string>
+  <string name="bookmark_expand_row">Ipakita ang buong teksto</string>
+  <string name="bookmark_collapse_row">Ipakita nang mas maikli</string>
+  <string name="bookmark_label_filter">I-filter ayon sa label</string>
+  <string name="document_quick_all_documents">Lahat ng dokumento…</string>
+  <string name="document_quick_tab_recent">Kamakailan</string>
+  <string name="document_quick_tab_for_verse">Ang talatang ito</string>
+  <string name="document_quick_tab_last_filter">Huling filter</string>
+  <string name="document_quick_tab_all">Lahat</string>
+  <!--Round 17e: document list filter/sort/group sheet-->
+  <string name="doc_arrange_title">I-filter at ayusin</string>
+  <string name="doc_arrange_repository">Repository</string>
+  <string name="doc_arrange_all_repositories">Lahat ng repository</string>
+  <string name="doc_arrange_sort">Pagkakasunod-sunod</string>
+  <string name="doc_arrange_group_by">Pangkatin ayon sa</string>
+  <string name="doc_arrange_remember">Tandaan ang mga setting na ito</string>
+  <string name="doc_arrange_reset">I-reset sa mga default</string>
+  <string name="doc_arrange_more_filters">Higit pang filter</string>
+  <string name="doc_arrange_reorder">Ayusin muli</string>
+  <string name="doc_sort_ascending">Pataas</string>
+  <string name="doc_sort_descending">Pababa</string>
+  <string name="doc_sort_status">Katayuan</string>
+  <string name="doc_sort_recommended">Inirerekomenda muna</string>
+  <string name="doc_sort_name">Pangalan</string>
+  <string name="doc_sort_size">Laki</string>
+  <string name="doc_group_none">Walang pagpapangkat</string>
+  <!--Round 17e-1: per-value labels for a STATUS-grouped list's headers (documentGroupHeaderLabel
+         in DocumentSelectionScreen.kt), one per DocRow.sortStatusRank value. Distinct from the
+         "doc_sort_status" dimension name ("Status") used in the sort-order sheet.-->
+  <string name="doc_group_status_downloading">Dina-download</string>
+  <string name="doc_group_status_update_available">May update</string>
+  <string name="doc_group_status_installed">Naka-install</string>
+  <string name="doc_group_status_not_installed">Hindi naka-install</string>
+  <string name="prompt_filter_title">I-filter ang mga prompt</string>
+  <string name="prompt_filter_type">Uri</string>
+  <string name="prompt_type_addon">Add-on</string>
+  <string name="prompt_type_user">Custom</string>
+  <string name="prompt_filter_clear">I-clear ang mga filter</string>
+  <string name="prompt_favorite_add">Idagdag sa mga paborito</string>
+  <string name="prompt_favorite_remove">Alisin sa mga paborito</string>
+  <string name="window_unmaximise">Ibalik ang lahat ng window</string>
+  <string name="window_menu_button">Menu ng window</string>
+  <string name="paste_from_clipboard">I-paste</string>
+  <!--R3 (accessibility audit)-->
+  <string name="sheet_drag_handle">Hawakan para i-drag</string>
+  <!--I3b legacy migration-->
+  <string name="legacy_migration_progress">Ina-update ang iyong data…</string>
+  <string name="legacy_migration_progress_neutral">Ina-update…</string>
+  <string name="legacy_migration_failed_title">Hindi ma-update ang iyong data</string>
+  <string name="legacy_migration_failed_message">Ligtas at hindi nabago ang iyong data mula sa nakaraang bersyon ng app sa device na ito. Piliin kung ano ang susunod na gagawin.</string>
+  <string name="legacy_migration_failed_keychain">Hindi nabasa ang mga naka-save na password mula sa nakaraang bersyon. I-unlock ang iyong device, pagkatapos isara at buksan muli ang app.</string>
+  <string name="legacy_migration_rollback_pending">Naputol ang update at hindi pa ganap na nababawi. Isara at buksan muli ang app para matapos ang pagbawi.</string>
+  <string name="legacy_migration_save_old_data">I-save ang lumang data</string>
+  <string name="legacy_migration_send_report">Magpadala ng ulat ng error</string>
+  <string name="legacy_migration_try_again">Subukang muli</string>
+  <string name="legacy_migration_try_again_hint">Isara ang app at buksan itong muli para subukang muli.</string>
+  <string name="legacy_migration_restore_backup">Mag-restore ng backup</string>
+  <string name="legacy_migration_start_fresh">Magsimula nang walang lumang data</string>
+  <string name="legacy_migration_start_fresh_confirm">Mananatili ang iyong lumang data sa device na ito. Maaari mo itong i-import mamaya sa Mga Setting.</string>
+  <string name="legacy_import_title">I-import ang data mula sa nakaraang bersyon ng app</string>
+  <string name="legacy_import_summary">Palitan ang kasalukuyang data ng data mula sa nakaraang bersyon ng app</string>
+  <string name="legacy_import_confirm">Papalitan nito ang iyong kasalukuyang mga workspace, bookmark at iba pang data ng data mula sa nakaraang bersyon ng app. May itatabing kopya ng iyong kasalukuyang data sa device na ito.</string>
+  <string name="legacy_import_reopen">Isara ang app at buksan itong muli para ma-import ang iyong data.</string>
+  <string name="legacy_notice_icloud">Gumagamit na ngayon ng iCloud Drive ang sync. I-on itong muli sa Mga Setting → Sync. Pinananatili ng device na ito ang mayroon ito; darating ang mga pagbabago mula sa iyong iba pang device kapag naka-set up nang muli ang sync. Para mapalaya ang lumang data sa iCloud: Mga Setting → iyong pangalan → iCloud → Manage Storage → AndBible.</string>
+  <string name="legacy_notice_nextcloud">Nadala ang iyong koneksyon sa Nextcloud, ngunit naka-off ang sync. I-on ito sa Mga Setting → Sync at piliing kumuha mula sa cloud o gumawa ng bago.</string>
+  <string name="legacy_notice_nextcloud_unsent">Ang ilang pagbabago sa device na ito ay hindi pa naipapadala sa Nextcloud. Hindi ito naipadala at mananatili lamang sa device na ito.</string>
+    <plurals name="legacy_notice_bookmarks_skipped">
+        <item quantity="one">Ang %1$d bookmark ay hindi mailagay nang maayos at hindi na-import. Itinatago ito kasama ng iyong lumang data sa device na ito.</item>
+        <item quantity="other">Ang %1$d mga bookmark ay hindi mailagay nang maayos at hindi na-import. Itinatago ang mga ito kasama ng iyong lumang data sa device na ito.</item>
+    </plurals>
+  <!--H2: platform-neutral iOS recommendation.-->
+  <string name="tell_friend_message2_device">Isa itong makapangyarihan ngunit madaling gamitin na offline na application sa pag-aaral ng Bibliya.</string>
+  <string name="webdav_untrusted_certificate_message_device">Ang sertipiko ng %1$s ay hindi pinagkakatiwalaan ng device na ito. Pagkatiwalaan lamang ito kung kilala mo ito, halimbawa dahil ikaw mismo ang nag-set up ng server na ito.\n\nPaksa: %2$s\nNag-isyu: %3$s\nValid: %4$s – %5$s\nSHA-256: %6$s</string>
+  <!--I2c-B-->
+  <string name="custom_repository_https_required">Dapat gumamit ng ligtas na https:// address ang mga custom na repository.</string>
+  <string name="custom_repository_https_required_refresh">Gumagamit ng http:// address ang %1$s. Mga https:// repository lamang ang magagamit.</string>
+  <string name="document_sync_activity_title">Pag-synchronize ng dokumento</string>
+  <string name="document_sync_enabled">Naka-enable ang pag-synchronize ng dokumento</string>
+  <string name="document_sync_disabled">Naka-disable ang pag-synchronize ng dokumento</string>
+  <string name="document_sync_no_transfer">walang tumatakbong paglilipat ng dokumento</string>
+  <string name="document_sync_settings_summary">%1$s; %2$s</string>
+  <string name="document_sync_transfer_running">Tumatakbo ang paglilipat ng dokumento</string>
+  <string name="document_sync_counts">%1$d / %2$d operasyon</string>
+  <string name="document_sync_idle">Walang ginagawa ang document sync: %1$s</string>
+  <string name="document_sync_running">Tumatakbo ang pag-synchronize ng dokumento: %1$s</string>
+  <string name="document_sync_finished">Tapos na ang queue ng document sync: %1$s</string>
+  <string name="document_sync_failed">Nabigo ang queue ng document sync: %1$s</string>
+  <string name="document_sync_incomplete">Hindi kumpleto ang document sync: %1$s. Buksan ang AndBible at patakbuhin muli ang sync.</string>
+  <string name="document_sync_cancelled">Kinansela ang document sync: %1$s</string>
+  <string name="document_sync_interrupted">Naantala ang document sync: %1$s. Buksan ang AndBible at patakbuhin muli ang sync.</string>
+  <string name="document_sync_operation_push">Ina-upload</string>
+  <string name="document_sync_operation_download">Dina-download</string>
+  <string name="document_sync_operation_remove">Inaalis</string>
+  <string name="document_sync_operation_purge">Binubura nang tuluyan</string>
+  <string name="document_sync_operation_uninstall">Ina-uninstall</string>
+  <string name="document_sync_operation_label">%1$s %2$s</string>
+  <string name="document_sync_running_detail">%1$s — %2$s</string>
+  <string name="document_sync_running_bytes">%1$s — %2$s: %3$d byte ang natanggap</string>
+  <string name="document_sync_running_bytes_total">%1$s — %2$s: %3$d / %4$d byte ang natanggap</string>
+  <string name="document_sync_finishing">%1$s — %2$s: tinatapos ang operasyon</string>
+  <string name="release_notice_kicker">AndBible %s</string>
+  <string name="release_notice_headline_start">Ang iyong Bibliya,</string>
+  <string name="release_notice_headline_accent">ngayon nasa bawat device</string>
+  <string name="release_notice_platform_iphone_ipad">iPhone &amp; iPad</string>
+  <string name="release_notice_video_title">Tingnan ang bago sa %s</string>
+  <string name="release_notice_video_subtitle">Video tour sa YouTube</string>
+  <string name="release_notice_computer_title">I-download ang AndBible sa iyong computer</string>
+  <string name="release_notice_computer_subtitle">Windows, Mac at Linux</string>
+  <string name="release_notice_share_title">Ibahagi ang AndBible sa isang kaibigan</string>
+  <string name="release_notice_share_subtitle">Link o QR code · nasa menu rin</string>
+  <string name="release_notice_sponsor">Suportahan ang pagpapaunlad</string>
+  <string name="release_notice_website">Bisitahin ang andbible.org</string>
+  <string name="release_notice_free_no_ads">Libre ang AndBible at walang ads</string>
+  <string name="release_notice_dont_show_again">Huwag nang ipakita muli</string>
+  <string name="release_notice_platform_install">Buksan ang mga tagubilin sa pag-install</string>
+  <string name="recommend_intro">Gusto kong irekomenda sa iyo ang AndBible.</string>
+  <string name="recommend_body">Isa itong libre at walang ad na app sa pag-aaral ng Bibliya para sa mga telepono, tablet at computer.</string>
+  <string name="recommend_get_it">I-download dito: %s</string>
+  <string name="recommend_share_link">Magbahagi ng link</string>
+  <string name="recommend_qr_caption">I-scan para i-download ang AndBible para sa iyong telepono, tablet o computer.</string>
+  <string name="desktop_activation_failed">Tumatakbo na ang AndBible, ngunit hindi tumugon ang window nito. Lumipat sa tumatakbong instance at subukang muli. Hindi nakumpirma na naihatid ang anumang papasok na file.</string>
+  <!--dialog copy: B3a-->
+  <string name="ai_cannot_be_undone_detail">Hindi na ito maibabalik.</string>
+  <string name="ai_raw_log_delete_lead">Tanggalin ang log na ito?</string>
+  <string name="ai_provider_delete_lead">Tanggalin ang provider na “%1$s”?</string>
+  <string name="ai_provider_delete_detail">Ang mga prompt na gumagamit nito ay babalik sa default na provider.</string>
+  <string name="ai_model_delete_lead">Tanggalin ang modelong “%1$s”?</string>
+  <string name="ai_prompt_delete_named_lead">Tanggalin ang prompt na “%1$s”?</string>
+  <string name="ai_prompt_delete_lead">Tanggalin ang prompt na ito?</string>
+  <string name="ai_reset_usage_detail">Babalik sa zero ang mga kabuuan ng token at gastos. Hindi na ito maibabalik.</string>
+  <string name="ai_reset_usage_button">I-reset</string>
+  <string name="ai_disclaimer_accept">Tinatanggap ko</string>
+  <string name="llm_continue_iterations_lead">Magpatuloy pa para sa %1$d iterasyon?</string>
+  <string name="llm_continue_iterations_detail">Naabot ng AI agent ang limitasyon nitong %1$d iterasyon nang hindi natatapos.</string>
+  <string name="llm_continue_button">Magpatuloy</string>
+  <string name="permission_always_allow_lead">Laging payagan ang “%1$s”?</string>
+  <string name="permission_always_allow_button">Laging payagan</string>
+  <string name="ai_bug_report_send_lead">Magpadala ng ulat ng bug ng AI?</string>
+  <string name="ai_bug_report_send_button">Ipadala</string>
+  <!--end dialog copy: B3a-->
+  <!--BEGIN generated by sitegen.app_toc, do not edit-->
+  <string name="user_guide_section_getting_started">Pagsisimula</string>
+  <string name="user_guide_section_reading_workspace">Pagbabasa at workspace</string>
+  <string name="user_guide_section_bookmarks_notes">Mga bookmark at tala</string>
+  <string name="user_guide_section_study_tools">Mga tool sa pag-aaral</string>
+  <string name="user_guide_section_bible_documents">Mga dokumentong Biblikal</string>
+  <string name="user_guide_section_sharing_backup_sync">Pagbabahagi, backup at pag-sync</string>
+  <string name="user_guide_section_desktop_platforms">Desktop at mga platform</string>
+  <string name="user_guide_section_customisation_advanced">Pag-customize at mga advanced na opsyon</string>
+  <string name="user_guide_section_help_reference">Tulong at sanggunian</string>
+  <string name="user_guide_page_getting_started">Pag-install at unang pagsisimula</string>
+  <string name="user_guide_page_navigation">Paano maglibot sa app</string>
+  <string name="user_guide_page_verse_action_dialog">Ang menu ng talata</string>
+  <string name="user_guide_page_windows">Mga window</string>
+  <string name="user_guide_page_workspaces">Mga workspace</string>
+  <string name="user_guide_page_look_and_feel">Hitsura at mga setting</string>
+  <string name="user_guide_page_speak">Magsalita: pakinggan ang Bibliya</string>
+  <string name="user_guide_page_bookmarks">Mga bookmark</string>
+  <string name="user_guide_page_labels">Mga label at highlight</string>
+  <string name="user_guide_page_notes">Mga tala</string>
+  <string name="user_guide_page_study_pads">Mga study pad</string>
+  <string name="user_guide_page_search">Paghahanap</string>
+  <string name="user_guide_page_reading_plans">Mga plano sa pagbabasa</string>
+  <string name="user_guide_page_reading_progress">Progreso sa pagbabasa</string>
+  <string name="user_guide_page_memorize">Isaulo</string>
+  <string name="user_guide_page_ai">AI assistant sa pag-aaral ng Bibliya</string>
+  <string name="user_guide_page_usage">Mga paraan ng pag-aaral</string>
+  <string name="user_guide_page_documents">Ang aklatan ng mga dokumento</string>
+  <string name="user_guide_page_my_documents">Aking Mga Dokumento at mga EPUB na aklat</string>
+  <string name="user_guide_page_custom_repositories">Mga custom na repository</string>
+  <string name="user_guide_page_share">Pagbabahagi</string>
+  <string name="user_guide_page_bible_links">Mga link sa Bibliya</string>
+  <string name="user_guide_page_backup_restore">Backup at pag-restore</string>
+  <string name="user_guide_page_cloud_sync">Pag-sync sa cloud</string>
+  <string name="user_guide_page_document_sync">Pag-sync ng mga dokumento</string>
+  <string name="user_guide_page_desktop">AndBible sa Windows at Linux</string>
+  <string name="user_guide_page_platform_differences">Mga pagkakaiba ng platform</string>
+  <string name="user_guide_page_discrete_build">Discrete na bersyon</string>
+  <string name="user_guide_page_customisation">Pag-customize</string>
+  <string name="user_guide_page_customisation_custom_css">Custom na CSS</string>
+  <string name="user_guide_page_customisation_module_creation">Paggawa ng module</string>
+  <string name="user_guide_page_faq">Mga madalas itanong</string>
+  <string name="user_guide_page_support">Suporta</string>
+  <string name="user_guide_page_contribute">Mag-ambag</string>
+  <string name="tutorial_title_whats_new_6_0">Ano ang bago sa AndBible 6.0</string>
+  <string name="tutorial_title_01_getting_started">Pagsisimula: pag-install at unang mga Bibliya</string>
+  <string name="tutorial_title_02_finding_your_way">Pagkilala sa app</string>
+  <string name="tutorial_title_03_verse_menu">Ang menu ng talata</string>
+  <string name="tutorial_title_04_strongs_dictionaries_crossrefs">Mga Strong number, diksyonaryo at cross-reference</string>
+  <string name="tutorial_title_05_windows_1_open_and_arrange">Mga window, bahagi 1: pagbukas at pag-aayos</string>
+  <string name="tutorial_title_06_windows_2_pin_sync_links">Mga window, bahagi 2: pag-pin, pag-sync at mga link</string>
+  <string name="tutorial_title_07_workspaces">Mga workspace</string>
+  <string name="tutorial_title_08_bookmarks">Mga bookmark</string>
+  <string name="tutorial_title_09_labels_and_highlights">Mga label at highlight</string>
+  <string name="tutorial_title_10_notes">Mga tala</string>
+  <string name="tutorial_title_11_study_pads">Mga study pad</string>
+  <string name="tutorial_title_12_search_1_basics">Paghahanap, bahagi 1: mga batayan</string>
+  <string name="tutorial_title_13_search_2_advanced">Paghahanap, bahagi 2: mga parirala, wildcard at AND/OR</string>
+  <string name="tutorial_title_14_speak">Pagbigkas: pakinggan ang Bibliya</string>
+  <string name="tutorial_title_15_reading_plans_and_progress">Mga plano at progreso sa pagbabasa</string>
+  <string name="tutorial_title_16_backup_and_restore">Backup at pag-restore</string>
+  <string name="tutorial_title_17_sync_1_google_drive">Pag-sync, bahagi 1: Google Drive</string>
+  <string name="tutorial_title_18_sync_2_more_backends_and_documents">Pag-sync, bahagi 2: Nextcloud, WebDAV at mga dokumento</string>
+  <string name="tutorial_title_19_appearance_1_night_mode_fonts_colours">Hitsura, bahagi 1: night mode, mga font at kulay</string>
+  <string name="tutorial_title_20_appearance_2_global_workspace_window">Hitsura, bahagi 2: mga global, workspace at window na setting</string>
+  <string name="tutorial_title_21_document_library">Library ng mga dokumento</string>
+  <string name="tutorial_title_22_load_files_and_custom_repositories">Mga file at custom na repository</string>
+  <string name="tutorial_title_23_my_documents_and_epub">Aking mga dokumento at mga aklat na EPUB</string>
+  <string name="tutorial_title_24_sharing_and_bible_links">Pagbabahagi ng mga talata, study pad at link sa Bibliya</string>
+  <string name="tutorial_title_25_memorize">Isaulo: matutunan ang mga talata</string>
+  <string name="tutorial_title_26_desktop">AndBible sa desktop</string>
+  <string name="tutorial_title_27_study_workflows_1_topical_and_sermon">Mga paraan ng pag-aaral, bahagi 1: paksa at mga tala sa sermon</string>
+  <string name="tutorial_title_28_study_workflows_2_word_study_and_devotions">Mga paraan ng pag-aaral, bahagi 2: salita at debosyon</string>
+  <string name="tutorial_title_29_ai_1_getting_started">AI assistant, bahagi 1: pagsisimula</string>
+  <string name="tutorial_title_30_ai_2_prompts">AI assistant, bahagi 2: paggamit ng mga prompt</string>
+  <string name="tutorial_title_31_ai_3_tools_data_permissions">AI assistant, bahagi 3: mga tool, data at pahintulot</string>
+  <string name="tutorial_title_32_ai_4_custom_prompts_costs_sync">AI assistant, bahagi 4: sariling prompt, gastos at pag-sync</string>
+  <!--END generated by sitegen.app_toc, do not edit-->
+  <!--dialog copy: B2a-->
+  <string name="dialog_discard_changes_lead">Itapon ang mga pagbabago?</string>
+  <string name="dialog_keep_editing">Ipagpatuloy ang pag-edit</string>
+  <string name="dialog_label_delete_lead">Tanggalin ang label na “%1$s”?</string>
+  <string name="dialog_label_delete_detail">Natatanggal din ang mga tala nito sa Study Pad. Hindi na ito maibabalik.</string>
+    <plurals name="dialog_label_delete_orphans_detail">
+        <item quantity="one">Ang %1$d bookmark ay walang ibang label.</item>
+        <item quantity="other">Ang %1$d mga bookmark ay walang ibang label.</item>
+    </plurals>
+    <plurals name="dialog_label_delete_both">
+        <item quantity="one">Tanggalin ang label at %1$d bookmark</item>
+        <item quantity="other">Tanggalin ang label at %1$d mga bookmark</item>
+    </plurals>
+  <string name="dialog_label_delete_both_consequence">Natatanggal ang mga bookmark at ang mga tala nito.</string>
+  <string name="dialog_label_delete_only_consequence">Mananatili ang mga bookmark, nang walang label.</string>
+    <plurals name="dialog_bookmarks_remove_lead">
+        <item quantity="one">Alisin ang bookmark na ito?</item>
+        <item quantity="other">Alisin ang %1$d mga bookmark?</item>
+    </plurals>
+    <plurals name="dialog_bookmarks_remove_detail">
+        <item quantity="one">Aalisin din ang tala nito.</item>
+        <item quantity="other">Aalisin din ang mga tala ng mga ito.</item>
+    </plurals>
+  <string name="dialog_labels_reset_workspace_lead">Alisin ang lahat ng auto-assign na label sa workspace na ito?</string>
+  <string name="dialog_labels_reset_hidden_lead">Ipakita muli ang lahat ng nakatagong label?</string>
+  <string name="dialog_labels_reset_shown_detail">Ipinapakita muli ang mga label na itinago mo sa listahan.</string>
+  <!--end dialog copy: B2a-->
+  <!--dialog copy: B3c-->
+  <string name="install_document_question">I-install ang “%s”?</string>
+  <string name="install_action">I-install</string>
+  <string name="install_from_file_question">Mag-install ng mga dokumento mula sa file?</string>
+  <string name="overwrite_files_detail">Umiiral na ang mga file na ito:%s</string>
+  <string name="import_studypads_question">I-import ang mga Study Pad na ito?</string>
+  <string name="import_action">I-import</string>
+  <string name="restore_backup_question">I-restore ang mga dokumento sa backup na ito?</string>
+  <string name="restore_backup_detail">Ang file na ito ay backup ng mga dokumento ng AndBible.</string>
+  <string name="update_document_question">I-update ang dokumentong ito?</string>
+  <string name="update_action">I-update</string>
+  <string name="download_documents_question">Mag-download ng mga dokumento?</string>
+  <string name="download_persecution_warning">Kung nakatira ka sa bansang may pag-uusig, maaaring kailangan mong mag-ingat sa pag-download ng materyal na Kristiyano sa Internet. Sa halip, maaari kang kumuha ng mga zip file ng dokumento sa mas ligtas na paraan at i-install ang mga ito sa pamamagitan ng “%1$s”. Naka-encrypt (HTTPS) ang lahat ng download mula sa mga server ng dokumento.</string>
+  <string name="download_action">I-download</string>
+  <string name="download_dont_ask_again">I-download, huwag nang magtanong</string>
+  <string name="download_dont_ask_again_consequence">Magsisimula ang mga download nang walang tanong na ito sa hinaharap.</string>
+  <string name="passphrase_did_not_work">Hindi gumana ang passphrase.</string>
+  <string name="try_again">Subukan muli</string>
+  <string name="interrupted_downloads_lead">I-download muli ang mga dokumentong ito?</string>
+  <string name="interrupted_downloads_detail">Naantala ang kanilang pag-download, kaya hindi na-install ang mga ito.</string>
+  <string name="external_link_open_question">Buksan ang link na ito sa iyong browser?</string>
+  <string name="open_action">Buksan</string>
+  <string name="notification_permission_question">Payagan ang mga notification?</string>
+  <string name="notification_permission_detail">Ipinapakita ng mga notification ang status ng pag-download, pagproseso at pagsasalita.</string>
+  <string name="allow_action">Payagan</string>
+  <string name="rate_question">I-rate at i-review ang app?</string>
+  <string name="bug_report_email_question">Ipadala ang ulat ng bug sa pamamagitan ng email?</string>
+  <string name="continue_action">Magpatuloy</string>
+  <string name="delete_search_index_question">Tanggalin ang search index ng “%s”?</string>
+  <string name="remove_custom_repository_question">Alisin ang custom na repository na “%s”?</string>
+  <string name="download_document_question">I-download ang “%s”?</string>
+  <string name="choose_file_action">Pumili ng file</string>
+  <string name="old_webview_question">Gamitin ang app na may lumang WebView?</string>
+  <string name="incomplete_translation_question">Magpatuloy gamit ang bahagyang salin?</string>
+  <string name="rate_action">I-rate</string>
+  <!--end dialog copy: B3c-->
+  <!--dialog copy: B2b-->
+  <string name="my_document_delete_lead">Tanggalin ang dokumentong “%s”?</string>
+  <string name="my_document_page_delete_lead">Tanggalin ang pahinang “%s”?</string>
+  <string name="my_document_cannot_delete_ai_lead">Hindi matatanggal ang mga AI document habang may laman pang mga pahina.</string>
+  <string name="my_document_cannot_delete_ai_detail">Tanggalin muna ang mga pahina.</string>
+  <string name="reading_progress_new_cycle_lead">Magsimula ng bagong siklo ng pagbabasa?</string>
+  <string name="reading_progress_new_cycle_detail">Masusubaybayan ang iyong progreso mula sa simula. Mananatili ang data ng nakaraan mong siklo.</string>
+  <string name="reading_progress_new_cycle_start">Magsimula</string>
+  <string name="reset_plan_lead">I-reset ang planong ito?</string>
+  <string name="reset_plan_detail">Mabubura ang iyong petsa ng pagsisimula at progreso sa planong ito.</string>
+  <string name="set_current_day_lead">Itakda ang %1$s bilang kasalukuyang araw?</string>
+  <string name="set_current_day_detail">Mamarkahan bilang nabasa na ang lahat ng nakaraang araw.</string>
+  <string name="plan_duplicate_user_plan_lead">Ang isang file ng plano sa pagbabasa ay may parehong pangalan sa built-in na plano.</string>
+  <string name="plan_duplicate_user_plan_detail">Hindi mailista ang file ng plano. Palitan ang pangalan ng file sa folder na jsword/readingplan, at panatilihin ang extension nitong .properties.</string>
+  <string name="background_image_delete_lead">Tanggalin ang background na larawang ito?</string>
+  <string name="background_image_delete_detail">Ang mga workspace na gumagamit pa rin nito ay babalik sa walang larawan.</string>
+  <string name="reset_values_lead">I-reset ang lahat ng value na ito?</string>
+  <string name="revert_setting_lead">Ibalik ang setting na ito sa minanang value?</string>
+  <string name="revert_setting_confirm">Ibalik</string>
+  <string name="reset_settings_screen_lead">I-reset ang mga setting sa screen na ito?</string>
+  <string name="reset_settings_screen_detail">Babalik ang mga ito sa kanilang mga default na value.</string>
+  <string name="memorize_unmark_lead">Alisin ang status na nasaulo para sa “%s”?</string>
+  <string name="memorize_remove_target_lead">Alisin ang layunin sa pagsasaulo na “%s”?</string>
+  <string name="dialog_apply">Ilapat</string>
+  <string name="dialog_dont_apply">Huwag ilapat</string>
+  <!--/dialog copy: B2b-->
+  <!--dialog copy: B3b-->
+  <string name="cloud_replace_confirm">Palitan</string>
+  <string name="cloud_join_plan_title">May data na ang cloud</string>
+  <string name="cloud_join_plan_lead">Piliin kung ano ang gagawin para sa bawat kategorya.</string>
+  <string name="cloud_join_merge">Pagsamahin</string>
+  <string name="cloud_join_merge_detail">Pagsamahin ang device na ito at ang cloud</string>
+  <string name="cloud_join_fetch">Kopyahin mula sa cloud</string>
+  <string name="cloud_join_fetch_detail">Palitan ang data ng device na ito</string>
+  <string name="cloud_join_create">Kopyahin sa cloud</string>
+  <string name="cloud_join_create_detail">Palitan ang data ng cloud</string>
+  <string name="cloud_join_disable">Huwag mag-sync</string>
+  <string name="cloud_join_disable_detail">Iwanang naka-off ang kategoryang ito</string>
+  <string name="cloud_join_upload_note">%s: wala pang data sa cloud, ia-upload ito mula sa device na ito.</string>
+  <string name="cloud_join_confirm_title">Simulan ang synchronization?</string>
+  <string name="cloud_join_confirm_lead">Ito ang mangyayari:</string>
+  <string name="cloud_join_outcome_merge">%s: pinagsama sa cloud. Walang mawawala.</string>
+  <string name="cloud_join_outcome_fetch">%s: papalitan ng data ng cloud ang data sa device na ito.</string>
+  <string name="cloud_join_outcome_create">%s: papalitan ng data ng device na ito ang data sa cloud.</string>
+  <string name="cloud_join_outcome_disable">%s: mananatiling naka-off.</string>
+  <string name="cloud_join_outcome_upload">%s: na-upload mula sa device na ito.</string>
+  <string name="cloud_join_warning">Hindi na maibabalik ang mga napalitang data. Gumawa muna ng backup kung hindi sigurado.</string>
+  <string name="cloud_join_next">Susunod</string>
+  <string name="cloud_join_back">Bumalik</string>
+  <string name="cloud_join_start">Simulan ang sync</string>
+  <string name="cloud_join_replace">Palitan at i-sync</string>
+  <string name="sign_in_failed_lead">Hindi makapag-sign in sa serbisyo ng sync.</string>
+  <string name="sync_too_old_lead">Masyadong luma ang app na ito para mag-sync ng %s.</string>
+  <string name="sync_patch_gap">Naka-pause ang sync ng %s: may mga nawawalang pagbabago mula sa ibang device sa server. Naka-pause ang mga papasok na pagbabago mula sa lahat ng device mo hanggang dumating ang mga nawawalang pagbabago o laktawan mo ang mga ito; patuloy pa ring ina-upload ang mga pagbabago mo sa device na ito. Para laktawan ang mga ito, buksan ang mga setting ng sync.</string>
+  <string name="sync_upload_refused_report">Hindi na-upload ang mga pagbabago mo sa %s sa ilang magkakasunod na sync: tinatanggihan ng server ang bagong file. Patuloy pa ring dumarating ang mga pagbabago mula sa iba mong device. Pakiulat ang problemang ito sa mga developer.</string>
+  <string name="sync_join_waits">Naghihintay ang sync ng %s: nawawala o hindi kumpleto ang data nito sa cloud (maaaring kinokopya pa ng ibang device ang data nito sa cloud). Walang nagbago sa device na ito. Para magpasya kung ano ang gagawin, buksan ang mga setting ng sync.</string>
+  <string name="sync_merge_patch_gap">Hindi na-merge ang %s: may mga nawawalang pagbabago mula sa ibang device sa server. Hindi nagbago ang data ng device na ito at naka-off ang sync nito. I-on muli ang sync nito para mag-merge nang wala ang mga nawawalang pagbabago, o kopyahin na lang ang data ng cloud, na papalit sa sariling data ng device na ito.</string>
+  <string name="sync_merge_skip_gap_lead">Laktawan ang mga nawawalang pagbabago at i-merge ang %s?</string>
+  <string name="sync_merge_skip_gap_detail">May mga nawawalang pagbabago mula sa ibang device sa server. Hindi kailanman darating sa device na ito ang mga nilaktawang pagbabago, at maaaring maalis ang mga susunod na pagbabagong nakadepende sa mga ito. Kung kakanselahin mo, mananatiling hindi nagbabago ang data ng device na ito at mananatiling naka-off ang sync nito; maaari mo pa ring kopyahin na lang ang data ng cloud, na papalit sa sariling data ng device na ito.</string>
+  <string name="sync_merge_skip_gap">Laktawan at i-merge</string>
+  <string name="sync_fetch_skip_gap_lead">May mga nawawalang pagbabago sa %s. Laktawan ang mga ito?</string>
+  <string name="sync_fetch_skip_gap_detail">Nakopya na ang data ng cloud, pero may mga nawawalang pagbabago mula sa ibang device sa server, kaya naka-pause ang mas bagong mga pagbabago mula sa lahat ng device mo hanggang dumating ang mga ito. Hindi kailanman darating sa device na ito ang mga nilaktawang pagbabago, at maaaring maalis ang mga susunod na pagbabagong nakadepende sa mga ito. Maaari ka ring maghintay at laktawan ang mga ito mamaya sa mga setting ng sync.</string>
+  <string name="sync_skip_gap_not_now">Huwag muna</string>
+  <string name="sync_patch_gap_row_title">Mga nawawalang pagbabago: %s</string>
+  <string name="sync_patch_gap_row_summary">May mga nawawalang pagbabago mula sa ibang device sa server, kaya naka-pause ang mga papasok na pagbabago mula sa lahat ng device mo. I-tap para laktawan ang mga nawawalang pagbabago sa device na ito.</string>
+  <string name="sync_skip_gap_lead">Laktawan ang mga nawawalang pagbabago sa “%s”?</string>
+  <string name="sync_skip_gap_detail">Hindi kailanman darating sa device na ito ang mga nawawalang pagbabago mula sa device na iyon, at maaaring maalis ang mga susunod na pagbabagong nakadepende sa mga ito. Ang device na ito lang ang apektado: kailangang magpasya ang bawat isa sa iba mong device para sa sarili nito.</string>
+  <string name="sync_skip_gap_confirm">Laktawan</string>
+  <string name="sync_skip_gap_changed">Walang nilaktawan sa “%s”: hindi na ang mga nawawalang pagbabago ang mga ipinakita sa iyo, o hindi lahat ay nailista. Kung may nawawala pa ring pagbabago, i-tap muli ang mga ito.</string>
+  <string name="sync_too_old_detail">Gumagamit ang data sa cloud ng mas bagong bersyon kaysa sa sinusuportahan ng app na ito. Naka-off muna ang sync para dito; i-update ang app para i-on itong muli.</string>
+  <string name="backup_replace_lead">Palitan ang iyong %s ng backup?</string>
+  <string name="backup_replace_detail">Ang kasalukuyang nasa device na ito ay mapapalitan at hindi na mababawi.</string>
+  <string name="reset_database_lead">I-reset ang “%1$s” sa paunang estado nito?</string>
+  <string name="reset_database_detail">Permanenteng matatanggal ang lahat ng data dito. Hindi na ito maibabalik.</string>
+  <string name="reset_database_button">I-reset</string>
+  <string name="restore_all_lead">Palitan ang iyong mga tala, bookmark, Study Pad, plano sa pagbabasa at workspace?</string>
+  <string name="restore_or_import_lead">I-restore o i-import ang %s?</string>
+  <string name="restore_consequence">Papalitan ang nasa device na ito ng backup.</string>
+  <string name="import_consequence">Idinadagdag ang mga item ng backup sa nasa device na ito.</string>
+  <string name="sync_start_syncing">Simulan ang pag-sync</string>
+  <string name="sync_reset_lead">Mag-sign out at i-reset ang pag-synchronize?</string>
+  <string name="sync_reset_detail">Kakailanganin mong i-set up muli ang pag-synchronize.</string>
+  <string name="webdav_forget_certificate_lead">Kalimutan ang pinagkakatiwalaang certificate ng server?</string>
+  <string name="webdav_forget_certificate_detail">Hihilingin sa iyong kumpirmahin muli ang certificate sa susunod na koneksyon.</string>
+  <string name="webdav_forget_certificate_confirm">Kalimutan</string>
+  <string name="cloud_doc_remove_all_lead">Alisin ang “%1$s” sa cloud at sa lahat ng iyong device?</string>
+  <string name="cloud_doc_remove_cloud_lead">Alisin ang “%1$s” sa cloud?</string>
+  <string name="cloud_doc_purge_lead">Permanenteng alisin ang “%1$s” sa kasaysayan ng cloud?</string>
+  <string name="cloud_doc_remove_all_detail">Tatanggalin din nito ang mga kopya sa device na ito at sa bawat iba pang device na naka-on ang document sync.</string>
+  <string name="cloud_doc_remove_cloud_detail">Mananatili ang mga kopya sa device na ito. Aalisin din ang mga ito ng mga device na naka-on ang document sync.</string>
+  <string name="cloud_doc_purge_detail">Maaaring i-upload muli ng device na may kopya pa ang dokumento sa susunod nitong sync.</string>
+  <string name="cloud_doc_block_confirm_button">Huwag i-sync</string>
+    <plurals name="cloud_doc_bulk_remove_all_lead">
+        <item quantity="one">Alisin ang %1$d dokumento sa cloud at sa lahat ng iyong device?</item>
+        <item quantity="other">Alisin ang %1$d mga dokumento sa cloud at sa lahat ng iyong device?</item>
+    </plurals>
+    <plurals name="cloud_doc_bulk_remove_cloud_lead">
+        <item quantity="one">Alisin ang %1$d dokumento sa cloud?</item>
+        <item quantity="other">Alisin ang %1$d mga dokumento sa cloud?</item>
+    </plurals>
+    <plurals name="cloud_doc_bulk_purge_lead">
+        <item quantity="one">Permanenteng alisin ang %1$d dokumento sa kasaysayan ng cloud?</item>
+        <item quantity="other">Permanenteng alisin ang %1$d mga dokumento sa kasaysayan ng cloud?</item>
+    </plurals>
+    <plurals name="cloud_doc_bulk_block_lead">
+        <item quantity="one">Ihinto ang pag-sync ng %1$d dokumento sa cloud?</item>
+        <item quantity="other">Ihinto ang pag-sync ng %1$d mga dokumento sa cloud?</item>
+    </plurals>
+  <string name="new_sync_targets_lead">Mas marami mong data ang maaari nang i-sync</string>
+  <string name="new_sync_targets_detail">Maaari na ring i-sync ang My Documents, mga setting ng AI at progreso sa pagbabasa. I-on ang mga ito sa mga setting ng Device synchronization.</string>
+  <!--end dialog copy: B3b-->
+  <!--welcome screen and link errors-->
+  <string name="welcome_tab_easy">Madali</string>
+  <string name="welcome_tab_advanced">Advanced</string>
+  <string name="welcome_quick_start_title">Mabilis na simula</string>
+  <string name="welcome_quick_start_message">I-download ang mga inirerekomendang Bibliya, diksyunaryo, at cross-reference para makapagsimula.</string>
+  <string name="welcome_quick_start_button">I-download at magsimula</string>
+  <string name="welcome_redownload_hint">May nakitang mga dating dokumento</string>
+  <string name="welcome_redownload_hint_action">I-download muli</string>
+  <string name="error_opening_link">Hindi mabuksan ang link. Walang nakitang app na may kakayahang magbukas ng: %s</string>
 </resources>

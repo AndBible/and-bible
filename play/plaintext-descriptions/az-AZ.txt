@@ -1,0 +1,49 @@
+Ciddi Müqəddəs Kitab tədqiqi, pulsuz və oflayn
+
+Müqəddəs Kitabın tərcümələrini yan-yana oxuyun, Stronq nömrələri ilə hər sözün arxasındakı Yunan və İbrani dilini öyrənin, çarpaz istinadlara və şərhlərə bir toxunuşla keçin. AndBible reklamsız, izləməsiz, pulsuz və açıq mənbəli Müqəddəs Kitab tədqiqi proqramıdır və oflayn işləyir.
+
+Eyni proqram indi Android telefon və planşetinizdə, iPhone, iPad və Mac-də, həmçinin Windows və Linux-da işləyir; əlfəcinləriniz, qeydləriniz və StudyPad-ləriniz onların arasında sinxronlaşdırılır.
+
+Müqəddəs Kitab oxucuları tərəfindən, Müqəddəs Kitab oxucuları üçün hazırlanıb: qeyri-kommersiya, açıq mənbəli icma layihəsi.
+
+Dərindən öyrənin
+
+ * Bölünmüş pəncərələr: tərcümələri müqayisə edin, şərhi mətnin yanında saxlayın, birlikdə sürüşdürün
+ * Stronq nömrələri və morfologiya: Yunan və ya İbrani dilindəki izahı görmək üçün sözə toxunun və bütün işlənmə yerlərini tapın
+ * Çarpaz istinadlar, qeydlər və şərhlər bir toxunuşluqdadır, o cümlədən Treasury of Scripture Knowledge, Matthew Henry və John Gill
+ * Bir və ya bir neçə Müqəddəs Kitabda sürətli tam mətn axtarışı; nəticələr mətnin üstündə açılır, beləliklə yerinizi itirmirsiniz
+ * İş sahələri: hər biri öz pəncərələri və parametrləri ilə ayrı tədqiqat quruluşları saxlayın və bir toxunuşla keçid edin
+
+Qeydləriniz və tədqiqatlarınız
+
+ * Əlfəcinlər və vurğulamalar, etiketlər və rənglərlə təşkil olunur
+ * İstənilən ayəyə qeydlər
+ * StudyPad-lər: qeydləri və Müqəddəs Kitab istinadlarını bir sənəddə toplayın, xütbə qeydləri və mövzu üzrə tədqiqatlar üçün idealdır
+ * İrəliləyişi izləyən oxuma planları
+ * Ayələri Bulanıq, Qarışıq, Yaz və Sıra tapşırıqları ilə əzbərləyin
+ * Əlfəcinləri, qeydləri, StudyPad-ləri, iş sahələrini və oxuma planlarını bütün cihazlarınız arasında Google Drive, Nextcloud və ya WebDAV ilə sinxronlaşdırın (Apple cihazlarında iCloud Drive)
+
+Dinləyin
+
+ * Mətnin səsləndirilməsi Müqəddəs Kitabı ucadan oxuyur, yuxu taymeri və harada dayandığınızı xatırlayan səsləndirmə əlfəcinləri ilə
+ * Speak, dinləmə siyahınız və gündəlik ayə üçün əsas ekran vidceti
+
+Öz dilinizdə kitabxana
+
+ * Müqəddəs Kitab tərcümələrini, şərhləri, lüğətləri, xəritələri və kitabları çoxlu dildə yükləyin; onlar CrossWire və digər SWORD anbarları tərəfindən pulsuz və qanuni yayılır. Məşhur adlara KJV, NASB və NET Müqəddəs Kitabları, Matthew Henry və John Gill şərhləri daxildir.
+ * Öz MyBible, MySword və EPUB fayllarınızı da açın
+
+Özünüzə uyğunlaşdırın
+
+ * Gecə rejimi, şriftlər və rənglər; bütün proqram, bir iş sahəsi və ya tək pəncərə üçün
+ * E-ink oxuyucular üçün ekran rejimləri
+
+İstəyə bağlı Sİ köməkçisi
+
+Siz qoşmayana qədər söndürülüb. Seçdiyiniz provayderin öz API açarınızla o, parçaları izah edə, tərcümə edə və ümumiləşdirə, quraşdırılmış şərhlərinizi və lüğətlərinizi öz dilinizdə araşdıra bilər. İcazə sistemi onun nə edə biləcəyinə nəzarəti sizdə saxlayır.
+
+Keçidlər
+
+ * Ana səhifə və istifadəçi təlimatı: https://andbible.org
+ * Tez-tez verilən suallar: https://andbible.org/docs/faq/
+ * YouTube-da dərs videoları: https://www.youtube.com/c/AndBible

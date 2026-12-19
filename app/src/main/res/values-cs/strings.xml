@@ -1,5 +1,37 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <resources>
+  <string name="desktop_webview2_startup_error">AndBible nemohl spustit WebView2, který je potřebný k zobrazení textu Bible. Nainstalujte nebo opravte Microsoft Edge WebView2 Evergreen Runtime z:\n%1$s\n\nPodrobnosti jsou v souboru protokolu:\n%2$s</string>
+  <string name="desktop_webview2_graphics_error">AndBible vyžaduje ke zobrazení textu Bible pomocí WebView2 grafiku Direct3D. Aktuální grafický renderer je %1$s. Zkontrolujte grafický ovladač a podporu Direct3D.\n\nPodrobnosti jsou v souboru protokolu:\n%2$s</string>
+  <string name="desktop_webview2_no_direct3d_adapter">AndBible vyžaduje grafiku Direct3D 12 pro zobrazení textu Bible pomocí WebView2, ale žádný z grafických adaptérů tohoto počítače pro ni nelze použít: %1$s. Může pomoci novější grafický ovladač.\n\nPodrobnosti jsou v souboru protokolu:\n%2$s</string>
+  <string name="desktop_ui_scale_title">Měřítko rozhraní</string>
+  <string name="desktop_ui_scale_percent">%d%%</string>
+  <string name="desktop_ui_scale_current_value">Aktuální hodnota: %s</string>
+  <string name="desktop_ui_scale_effective">%1$d%% (tato relace: %2$d%%)</string>
+  <string name="desktop_ui_scale_overridden">%d%% (přepsáno pro tuto relaci)</string>
+  <string name="desktop_ui_scale_overridden_effective">%1$d%% (přepsáno pro tuto relaci: %2$d%%)</string>
+  <string name="desktop_ui_scale_summary">Upravte automatické měřítko rozhraní. Vyžaduje restart. Velikost textu Bible se nastavuje samostatně.</string>
+  <string name="desktop_update_setting_title">Kontrolovat aktualizace</string>
+  <string name="desktop_update_interval_daily">Denně</string>
+  <string name="desktop_update_interval_weekly">Týdně</string>
+  <string name="desktop_update_interval_monthly">Měsíčně</string>
+  <string name="desktop_update_interval_never">Nikdy</string>
+  <string name="desktop_update_setting_summary">Z github.com</string>
+  <string name="desktop_beta_update_setting_title">Nabízet veřejné beta aktualizace</string>
+  <string name="desktop_beta_update_setting_summary">Nabízet také veřejné beta verze. Když je vypnuto, beta instalace dostává pouze produkční vydání.</string>
+  <string name="desktop_update_consent_title">Kontrolovat aktualizace?</string>
+  <string name="desktop_update_consent_message">AndBible může jednou týdně zkontrolovat na github.com, zda je dostupná novější verze. GitHub uvidí vaši IP adresu; nic dalšího se neodesílá. Toto můžete později změnit v Nastavení.</string>
+  <string name="desktop_update_consent_yes">Kontrolovat aktualizace</string>
+  <string name="desktop_update_consent_no">Nekontrolovat</string>
+  <string name="desktop_update_available_title">K dispozici je nová verze</string>
+  <string name="desktop_update_available_message">K dispozici je AndBible %1$s. Vy máte %2$s.</string>
+  <string name="desktop_update_download">Stáhnout</string>
+  <string name="desktop_update_whats_new">Co je nového</string>
+  <string name="desktop_update_snooze_day">Připomenout zítra</string>
+  <string name="desktop_update_snooze_week">Připomenout za týden</string>
+  <string name="desktop_update_snooze_month">Připomenout za měsíc</string>
+  <string name="desktop_update_skip">Přeskočit tuto verzi</string>
+  <string name="desktop_update_dont_notify">Neupozorňovat na aktualizace</string>
+  <string name="desktop_update_reenable">Kontrolu aktualizací můžete znovu zapnout v Nastavení → Kontrolovat aktualizace.</string>
   <string name="app_name_andbible">AndBible</string>
   <string name="app_name_short">Bible</string>
   <string name="app_name_medium">Studijní Bible (AndBible)</string>
@@ -32,6 +64,17 @@
   <string name="other">Ostatní</string>
   <string name="contact">Kontakt</string>
   <string name="help_and_tips">Nápověda a tipy</string>
+  <string name="help_tab_tips">Tipy</string>
+  <string name="help_tab_user_guide">Uživatelská příručka</string>
+  <string name="help_user_guide_intro">Úplná uživatelská příručka je na andbible.org. Stránky se otevírají v prohlížeči.</string>
+  <string name="help_user_guide_home">Úvodní stránka příručky</string>
+  <string name="help_read_in_user_guide">Přečíst v uživatelské příručce</string>
+  <string name="help_in_user_guide">Nápověda v uživatelské příručce</string>
+  <string name="help_matching_section">Odpovídající část</string>
+  <string name="help_read_page">Přečíst v uživatelské příručce: %1$s</string>
+  <string name="help_tutorial_videos">Výuková videa</string>
+  <string name="help_watch_in_order">Sledujte výuková videa popořadě</string>
+  <string name="help_play_video">Přehrát video: %1$s</string>
   <string name="administration">Správa</string>
   <string name="rate_application">Ohodnotit a recenzovat</string>
   <string name="chooce_document">Vybrat dokument</string>
@@ -49,15 +92,20 @@
   <string name="indexing_wait_msg">Až bude indexace dokončena tak se zobrazí obrazovka Hledat.</string>
   <string name="index_create">Vytvořit</string>
   <string name="rebuild_index">Znovu vytvořit index</string>
-  <string name="search_in">Hledat v %s</string>
   <string name="do_in_background">Pokračovat na pozadí</string>
   <string name="rebuild_index_button">Znovu vytvořit</string>
   <string name="creating_index_for">Vytváří se index pro %s…</string>
+  <!--Progress texts of JSword jobs (installing and downloading documents)-->
+  <string name="installing_book">Instalace knihy: %s</string>
+  <string name="downloading_job">Stahování: %s</string>
+  <string name="downloading_files">Stahování souborů</string>
+  <string name="install_initializing">Inicializace</string>
+  <string name="install_copying_config">Kopírování konfiguračního souboru</string>
+  <string name="progress_done">Hotovo</string>
   <!--X results in module Y-->
   <string name="search_with_results2">%1$s výsledků v %2$s</string>
   <!--Tasks-->
   <string name="progress_status">Průběh</string>
-  <string name="task_kill_warning">Tyto dlouho běžící úlohy mohou být zrušeny pokud před jejich dokončením přepnete na jinou aplikaci.</string>
   <string name="no_tasks_running">Nejsou spuštěny žádné úlohy.</string>
   <!--Search-->
   <string name="search_words_group_prompt">Hledat verše</string>
@@ -68,6 +116,8 @@
   <string name="search_result_count">Nalezeno %d záznamů</string>
   <string name="search_showing_first">Příliš mnoho záznamů. Zobrazuji prvných %d</string>
   <string name="search_bible_section_group_prompt">Hledat kde</string>
+  <string name="search_type_prompt">Typ hledání</string>
+  <string name="search_show_results">Zobrazit výsledky hledání</string>
   <string name="search_all_bible">Celá Bible</string>
   <string name="search_new_testament">Nový zákon</string>
   <string name="search_old_testament">Starý zákon</string>
@@ -80,8 +130,49 @@
   <string name="search_what">Hledat \"%s\"</string>
   <!--Multi-translation search-->
   <string name="search_translations">Překlady</string>
+  <string name="recent_searches">Nedávná hledání</string>
+  <!--F6: the reading toolbar's search mode. NB search_options, not search_settings: the latter
+         already exists (line ~819) as the Settings screen's "search within settings" hint, a
+         different meaning that happens to share the English wording.-->
+  <string name="search_close">Zavřít hledání</string>
+  <string name="search_options">Nastavení hledání</string>
+  <string name="search_submit">Hledat</string>
+  <string name="search_clear">Vymazat hledaný text</string>
+  <string name="search_engine_changed_reindex">Vyhledávací jádro bylo aktualizováno. Vyhledávací index je třeba vytvořit znovu; to může chvíli trvat.</string>
+  <string name="search_unsupported_syntax">Toto hledání používá nepodporovanou syntaxi: %s</string>
+  <string name="search_regex">Regulární výraz (experimentální)</string>
+  <string name="search_regex_summary">Regex</string>
+  <string name="search_results_truncated">Vyhledávání trvalo příliš dlouho a bylo zastaveno. Výsledky jsou neúplné; zkuste jednodušší výraz.</string>
+  <string name="search_invalid_regex">Neplatný regulární výraz: %1$s</string>
+  <string name="search_regex_too_many_wildcards">Tento regulární výraz obsahuje příliš mnoho neomezených zástupných znaků (například .* nebo \\w+). Použijte jich méně nebo je omezte, například .{0,40}.</string>
+  <string name="search_regex_nested_repetition">Tento regulární výraz opakuje skupinu, která sama obsahuje opakování, například (a+)+. Vyhodnocení může trvat prakticky nekonečně dlouho. Přepište jej bez vnořených opakování.</string>
+  <string name="search_regex_busy">Předchozí vyhledávání regulárním výrazem stále běží na pozadí. Zkuste to za chvíli znovu; pokud neskončí, restartujte aplikaci.</string>
+  <!--F6: shown while indexing runs inside the reading view's search sheet. Distinct from
+         indexing_wait_msg, which says the user will be taken to the search screen — true of the
+         classic Activity chain, false here, where the search runs in place.-->
+  <string name="search_indexing_then_search">Po dokončení indexování se hledání spustí automaticky.</string>
+  <!--F6 Task 10: shown as a snackbar when the reading view's search finds the active document
+         unsearchable at all — a dictionary or SWORD general book. Replaces two prior silent
+         no-ops (a zero-result search, and an unindexed EPUB that did nothing).-->
+  <string name="search_not_available_for_document">V dokumentu %1$s nelze hledat</string>
+  <!--Same message when the document has no name to show — reachable when the reading view has no
+         current document at all (e.g. an error page), which is itself one of the unsearchable cases.-->
+  <string name="search_not_available">V tomto dokumentu nelze hledat</string>
+  <string name="search_indexing_notification_title">Vytváření vyhledávacího indexu</string>
   <string name="choose_translations">Vybrat překlady…</string>
-  <string name="multi_search_results">%1$d veršů v %2$d překladech</string>
+  <string name="multi_search_count_summary">%1$s v %2$s</string>
+  <plurals name="multi_search_verse_count">
+    <item quantity="one">%1$d verš</item>
+    <item quantity="few">%1$d verše</item>
+    <item quantity="many">%1$d verše</item>
+    <item quantity="other">%1$d veršů</item>
+  </plurals>
+  <plurals name="multi_search_translation_count">
+    <item quantity="one">%1$d překlad</item>
+    <item quantity="few">%1$d překlady</item>
+    <item quantity="many">%1$d překladu</item>
+    <item quantity="other">%1$d překladů</item>
+  </plurals>
   <string name="search_index_not_created">žádný index</string>
   <!--Preferences-->
   <string name="prefs_show_verseno_title">Kapitoly a čísla veršů</string>
@@ -89,15 +180,25 @@
   <string name="prefs_e_ink_mode_title">Černobílý mód </string>
   <string name="prefs_eink_mode_summary">Používat monochromatické zobrazení (bez barev), usnadňuje čtení na zařízeních s E-ink displayem.</string>
   <string name="prefs_display_color_mode_title">Barevný režim</string>
-  <string name="prefs_display_color_mode_summary">Zvolte, jak se zobrazují barvy. Barevný e-ink zachovává černobílý základ, ale zobrazuje barvy záložek, indikátor aktivního okna a pomocné čáry v barvě — pro barevné e-inkové obrazovky.</string>
+  <string name="prefs_display_color_mode_summary">Zvolte, jak se zobrazují barvy. Monochromatický režim používá pouze černou a bílou pro obrazovky e-ink; zvýrazněné záložky se zobrazují tučně. Barevný e-ink vypadá jako monochromatický, ale zachovává barvy zvýraznění a podtržení záložek – pro barevné obrazovky e-ink.</string>
+  <string name="prefs_use_system_colors_title">Používat systémové barvy (Material You)</string>
+  <string name="prefs_use_system_colors_summary">Řídit se barvami vaší tapety. Barva pracovní plochy a barevné režimy pro e-ink mají stále přednost.</string>
+  <string name="prefs_exact_workspace_color_title">Používat přesnou barvu pracovní plochy</string>
+  <string name="prefs_exact_workspace_color_summary">Panel čtení a tlačítka aktivního okna zobrazují barvu vaší pracovní plochy přesně tak, jak jste ji zvolili, místo jemnějšího odstínu z ní odvozeného.</string>
   <string name="prefs_display_color_mode_normal">Normální</string>
   <string name="prefs_display_color_mode_bw">Černobílý</string>
+  <string name="prefs_display_color_mode_monochrome">Monochromatický</string>
   <string name="prefs_display_color_mode_color_eink">Barevný e-ink</string>
   <string name="prefs_eink_settings_cat">Nastavení e-ink</string>
   <string name="prefs_eink_display_title">Funkce e-ink</string>
   <string name="prefs_eink_display_summary">Povolit funkce specifické pro e-ink (tlačítka stránkování, pomocné čáry pro posouvání)</string>
   <string name="prefs_disable_animations_title">Vypnout animace</string>
   <string name="prefs_disable_animations_summary">Vypnout různé animace, jako např. jemné posouvání.</string>
+  <string name="prefs_show_activity_in_menu_title">Zobrazit aktivitu na pozadí v nabídce</string>
+  <string name="prefs_show_activity_in_menu_summary">Průběh stahování, synchronizace a indexování a selhání, v nabídce ⋮</string>
+  <string name="prefs_system_notifications_title">Systémová oznámení</string>
+  <string name="prefs_system_notifications_denied">Vypnuto v nastavení iOS</string>
+  <string name="prefs_system_notifications_summary">Upozorňovat na neúspěšnou práci na pozadí, dlouhá stahování dokončená, když je AndBible na pozadí, a na jejich průběh</string>
   <string name="prefs_disable_click_to_edit_title">Zakázat kliknutí pro úpravu studijní složky</string>
   <string name="prefs_disable_click_to_edit_summary">Ke změnám poznámek ve studijní složce je nutné použít tlačítko pro úpravu.</string>
   <string name="prefs_notes_content_type_title">Formát nových poznámek záložek</string>
@@ -138,6 +239,13 @@
   <string name="prefs_auto_track_reading_summary">Automaticky označovat kapitoly jako přečtené při procházení</string>
   <string name="reading_progress_read_count_scale">Počet\npřečtení</string>
   <string name="reading_progress_percent_read_scale">Procento\npřečtení</string>
+  <string name="monochrome_activity_count">Počet aktivit: %d</string>
+  <string name="monochrome_cell_count">%d x</string>
+  <string name="monochrome_cell_level">%d/4</string>
+  <string name="monochrome_percent">%s%%</string>
+  <string name="monochrome_count">Počet: %d</string>
+  <string name="monochrome_level">Úroveň: %d/4</string>
+  <string name="monochrome_buckets">Šedá: žádná; s obrysem: částečná; vyplněná: plná nebo nejvyšší úroveň. Přesné hodnoty zobrazíte výběrem položky.</string>
   <string name="reading_progress_percent_label">%d%%</string>
   <string name="reading_progress_history_title">Historie čtení</string>
   <string name="reading_progress_history_for">Průběh čtení pro %1$s</string>
@@ -155,10 +263,19 @@
   <string name="prefs_night_mode_automatic">Automaticky</string>
   <string name="prefs_night_mode_system">Výchozí nastavení systému</string>
   <string name="options_menu_night_mode">Noční režim</string>
+  <string name="options_menu_sync_now">Synchronizovat nyní</string>
+  <string name="exit_sync_title">Synchronizace změn…</string>
+  <string name="exit_sync_body">Odesílám vaše změny do vašich dalších zařízení. Může to trvat několik sekund.</string>
+  <string name="exit_sync_quit_now">Ukončit nyní</string>
+  <string name="exit_sync_closing">Zavírání…</string>
+  <string name="sync_now_no_network">Žádné připojení k síti</string>
   <string name="prefs_navigate_to_verse_title">Přejít na verš</string>
   <string name="prefs_navigate_to_verse_summary">Zadávat i verš při výběru pasáže</string>
   <string name="prefs_open_links_in_special_window_title">Okno odkazů</string>
   <string name="prefs_open_links_in_special_window_summary">Otevřít odkazy ve zvláštním okně pro rychlejší vyhledání křížových referencí a Strogových čísel</string>
+  <string name="prefs_trusted_link_domains_title">Důvěryhodné domény odkazů</string>
+  <string name="prefs_trusted_link_domains_summary">Odkazy na tyto domény se otevřou bez dotazu. Zrušením zaškrtnutí domény se opět zobrazí dotaz.</string>
+  <string name="prefs_trusted_link_domains_empty">Zatím žádné. Při otevření odkazu zaškrtněte „Příště se neptat“, aby se jeho doména přidala.</string>
   <string name="prefs_text_size_sample_text">Příklad textu</string>
   <string name="prefs_screen_keep_on_title">Nechat obrazovku zapnutou</string>
   <string name="prefs_screen_keep_on_summary">Nevypínat displej během používání aplikace</string>
@@ -196,6 +313,16 @@
   <string name="workspace_text_options_link_summary">Upravit nastavení zobrazení textu pro tuto pracovní plochu</string>
   <string name="global_text_options_link">Globální možnosti textu</string>
   <string name="global_text_options_link_summary">Upravit výchozí nastavení zobrazení textu pro všechny pracovní plochy</string>
+  <string name="text_options_inherited_workspace">Pracovní plocha</string>
+  <!--Text options of a workspace: the current window keeps its own value of this setting, so a change here does not show in it-->
+  <string name="text_options_window_override_chip">Vlastní hodnota v tomto okně</string>
+  <!--Confirm dialog lead (opened by tapping the "own value in this window" chip); %s is the setting's name-->
+  <string name="text_options_window_override_confirm">Použít v tomto okně hodnotu „%s“ z pracovní plochy?</string>
+  <string name="text_options_window_override_confirm_detail">Vlastní hodnota okna bude odstraněna.</string>
+  <string name="text_options_window_override_note">Aktuální okno má pro toto nastavení vlastní hodnotu, takže se tu provedené změny v něm neprojeví.</string>
+  <!--Button: drop the current window's own value so it follows the workspace setting-->
+  <string name="text_options_use_in_window">Použít i pro toto okno</string>
+  <string name="text_options_inherited_global">Globální</string>
   <string name="prefs_font_and_colors_title">Písmo a barvy</string>
   <string name="prefs_text_layout_title">Rozvržení textu</string>
   <string name="prefs_strongs_and_morphology_title">Strongova čísla a morfologie</string>
@@ -217,12 +344,13 @@
   <string name="line_spacing_title">Řádkování</string>
   <string name="line_spacing_summary">Nastavení vzdálenosti mezi řádky</string>
   <string name="select_none">Zrušit výběr</string>
-  <string name="reset_are_you_sure">Opravdu chcete všechny tyto hodnoty resetovat?</string>
   <string name="window_pinning_menutitle">Připínání oken</string>
   <string name="hide_window_buttons_title">Skrýt tlačítka okna</string>
   <string name="hide_window_buttons_summary">Tlačítka oken, která se zobrazují na pravé straně Bible, jsou skrytá. Navigační lišta oken naspodu je stále zobrazená a vyskakovací menu oken můžete otevřít dlouhým stiskem.</string>
   <string name="hide_bible_reference_overlay_title">Skrýt biblický odkaz</string>
   <string name="hide_bible_reference_overlay_summary">Nezobrazovat poloprůhledné okno s aktuální pozicí v Bibli při celoobrazovkovém režimu</string>
+  <string name="text_under_window_buttons_title">Zobrazit text pod tlačítky oken</string>
+  <string name="text_under_window_buttons_summary">Text Bible zasahuje až ke spodnímu okraji obrazovky, pod lištu s tlačítky oken. Když je vypnuto, pod lištou zůstává ve spodních oknech, kterých se týká, volný pruh.</string>
   <string name="full_screen_hide_buttons_pref_title">Skrýt panel tlačítek v režimu celé obrazovky</string>
   <string name="full_screen_hide_buttons_pref_summary">Při přechodu do režimu celé obrazovky automaticky skrýt spodní lištu tlačítek</string>
   <string name="prefs_hide_status_bar_title">Skrýt stavový řádek</string>
@@ -240,6 +368,8 @@
   <string name="word_not_found_in_dictionaries">Slovo nebylo nalezeno v žádném slovníku</string>
   <string name="prefs_top_margin_title_mm">Horní okraj (%d mm)</string>
   <string name="font_size_title">Velikost písma</string>
+  <string name="font_preview_verse_number">16</string>
+  <string name="font_preview_verse">Neboť tak Bůh miloval svět, že dal svého jednorozeného Syna, aby žádný, kdo v něho věří, nezahynul, ale měl život věčný.</string>
   <string name="font_size_title_pt">Velikost písma (%d bodů)</string>
   <string name="prefs_font_text_size_summary">Nastavení velikosti hlavního písma</string>
   <string name="pref_font_family_label_name">Typ písma (%s)</string>
@@ -252,9 +382,12 @@
   <string name="create_bookmark_with_a_note">Vytvořit novou záložku s poznámkou</string>
   <!--Colors preferences-->
   <string name="prefs_text_colors_menutitle">Nastavení barev</string>
-  <string name="window_color_settings_title">Nastavení barev okna</string>
-  <string name="workspace_color_settings_title">Výchozí hodnoty nastavení barev pracovní plochy</string>
+  <string name="global_color_settings_title">Nastavení barev (globální)</string>
+  <string name="window_color_settings_title">Nastavení barev (okno)</string>
+  <string name="workspace_color_settings_title">Nastavení barev (pracovní plocha)</string>
   <string name="color_workspace">Barva pracovní plochy</string>
+  <!--Screen-reader state of the workspace colour swatch when the workspace has no colour of its own and follows the theme-->
+  <string name="color_workspace_default">Výchozí</string>
   <string name="color_text">Barva textu</string>
   <string name="color_background">Barva pozadí</string>
   <string name="colors_day_mode_title">Denní režim</string>
@@ -272,6 +405,9 @@
   <string name="copy_settings_to_workspace">Pracovní plocha</string>
   <string name="copy_settings_to_window">Okno %1$d (%2$s: %3$s)</string>
   <string name="copy_settings_to_global">Globální výchozí nastavení</string>
+  <string name="copy_settings_to_workspaces">Do jiných pracovních ploch…</string>
+  <string name="copy_settings_to_global_defaults">Do globálních výchozích hodnot…</string>
+  <string name="menu_back">Zpět</string>
   <string name="change_to_normal">Přepnout na normální okno</string>
   <string name="window_pin_mode">Připnout</string>
   <!--Notes screen-->
@@ -285,7 +421,6 @@
   <string name="download_source_last_updated">Seznam dokumentů aktualizován: %s.</string>
   <string name="download_refreshing_book_list">Obnovuji seznam dostupných dokumentů ze serverů…</string>
   <string name="download_source_message1">Dokumenty jsou staženy z následujícího zdroje:</string>
-  <string name="download_document_confirm_prefix">Stáhnout </string>
   <string name="error_downloading">Chyba při stahování dokumentu. Prosím zkontrolujte připojení k Internetu.</string>
   <string name="error_downloading_status">Server zpřístupňující %1$s odpověděl chybou %2$s (%3$d).</string>
   <string name="storage_space_warning">Nedostatek místa k uložení dat.</string>
@@ -295,18 +430,25 @@
   <string name="chooce_language_hint">Jazyk</string>
   <string name="one_more_back_press">Opětovným stiskem tlačítka Zpět ukončíte aplikaci</string>
   <string name="document_filter_results">%d dokument(ů)</string>
-  <string name="download_question_title">Chcete přistoupit ke stažení dokumentů?</string>
-  <string name="download_question_message">Pokud žijete v nedemokratické zemi,
-měli byste být opatrní při stahování křesťanského obsahu z internetu.
-Pokud je tomu tak, zvažte použití instalace pomocí ZIP souboru. Opravdu chcete pokračovat?
-Veškeré zdroje jsou dostupné přes šifrovaný kanál (HTTPS).</string>
-  <string name="do_not_ask_again">Ano, již se nedotazovat</string>
+  <string name="document_not_in_any_repository">%1$s není v žádném repozitáři. Možná bude nutná ruční instalace, nebo zkuste synchronizaci dokumentů.</string>
+  <string name="activity_show_all">Zobrazit vše (%1$d)</string>
+  <string name="activity_failed_badge">%1$d selhalo</string>
+  <string name="activity_attention_badge">%1$d vyžaduje pozornost</string>
+  <string name="activity_combined_badge">%1$d selhalo, %2$d vyžaduje pozornost</string>
+  <string name="activity_running_description">Probíhá práce na pozadí</string>
+  <string name="activity_running">Probíhá</string>
+  <string name="activity_recent">Nedávné</string>
+  <string name="activity_clear_finished">Vymazat dokončené</string>
+  <string name="activity_title">Aktivita na pozadí</string>
+  <string name="activity_empty">Nic neprobíhá</string>
+  <string name="activity_failed_toast">%1$s — viz nabídka</string>
   <string name="recommended_document">Doporučujeme!</string>
   <string name="about_version_history">Přehled změn: %s</string>
   <string name="download_errors">Chyby stahování</string>
   <string name="failed_repositories_message">Nelze se spojit s následujícím serverem: \n\n%s\n\n</string>
   <string name="failed_downloads_message">Následující soubory nemohly být staženy:\n\n%s\n\n</string>
   <string name="cant_delete_document">Tento dokument nemůže být odstraněn.</string>
+  <string name="bad_document_warning">Tento dokument má známé problémy.</string>
   <!--Install zip file-->
   <string name="install_zip">Načíst dokumenty ze souborů</string>
   <string name="install_zip_module">Instalace modulu Bible</string>
@@ -316,10 +458,9 @@ Veškeré zdroje jsou dostupné přes šifrovaný kanál (HTTPS).</string>
   <string name="checking_zip_file">Kontroluji příslušný soubor…</string>
   <string name="invalid_module">Soubor neobsahuje platný modul SWORD</string>
   <string name="install_zip_title">Čekejte prosím. Načítám moduly ze souboru.</string>
-  <string name="overwrite_files">Následující soubory již existují: %s Přepsat?</string>
   <string name="overwrite_files_title">Přepsat soubory?</string>
   <string name="could_not_overwrite_files">Nelze přesat soubory: %s. Kromě toho byla instalace úspěšná.</string>
-  <string name="install_do_you_want">Chcete instalovat modul (%s)?</string>
+  <string name="module_backup_restore">Tento soubor je záloha dokumentů AndBible. Chcete obnovit její dokumenty?</string>
   <!--Daily Reading Plan-->
   <string name="rdg_plan_title">Plán čtení</string>
   <string name="reading_plans_plural">Plány čtení</string>
@@ -327,15 +468,8 @@ Veškeré zdroje jsou dostupné přes šifrovaný kanál (HTTPS).</string>
   <string name="rdg_plan_day">Den %s</string>
   <string name="rdg_plan_set_start_date">Nastavit datum začátku...</string>
   <string name="set_current_day">Nastavit aktuální den…</string>
-  <string name="msg_set_current_day_reading_plan">Nastaví dnešek jako aktuální den plánu čtení a označí předchozí dny, jako přečtené. Pokračovat?</string>
   <string name="done">Hotovo</string>
-  <string name="reset_plan_question">Jste si jisti, že chcete tento plán resetovat?</string>
   <string name="import_reading_plan">Importovat plán čtení…</string>
-  <string name="plan_duplicate_user_plan">
-        Na SD kartě je uživatelský plán čtení
-        jsword/readingplan se stejným jménem jako interní plán. Nelze ho zde zobrazit.
-        Prosím přejmenujte soubor na něco jiného a příponu souboru ponechte .properties
-    </string>
   <string name="plan_name_y1ntpspr">NZ, Žalmy a Přísloví za rok</string>
   <string name="plan_description_y1ntpspr">
         Se svolením internetového časopisu HEARTLIGHT,
@@ -375,7 +509,8 @@ Veškeré zdroje jsou dostupné přes šifrovaný kanál (HTTPS).</string>
   <string name="delete_index">Smazat vyhledávací index</string>
   <string name="about">O dokumentu</string>
   <string name="delete_doc">Smazat %s?</string>
-  <string name="delete_search_index_doc">Smazat index k %s?</string>
+  <string name="download_again">Stáhnout znovu</string>
+  <string name="delete_docs_confirm">Smazat tyto dokumenty?</string>
   <!--Verse context menu-->
   <string name="notes">Poznámky a odkazy</string>
   <string name="share_verse">Sdílet…</string>
@@ -395,6 +530,7 @@ Veškeré zdroje jsou dostupné přes šifrovaný kanál (HTTPS).</string>
   <string name="assign_labels">Přiřadit popisky</string>
   <string name="new_item">Nový</string>
   <string name="label_name_prompt">Název</string>
+  <string name="new_label_default_name">Štítek %d</string>
   <string name="label_unlabelled">Neoznačený</string>
   <string name="add_bookmark1">Záložka</string>
   <string name="add_bookmark3">Výběr</string>
@@ -408,18 +544,13 @@ Veškeré zdroje jsou dostupné přes šifrovaný kanál (HTTPS).</string>
   <string name="auto_assign_labels_title">Nastavení štítků</string>
   <string name="auto_assign_labels">Automatické a oblíbené štítky</string>
   <string name="auto_assign_labels1">Automaticky přidávat k novým záložkám</string>
-  <string name="auto_assign_labels_primary">Automaticky značit jako primární</string>
+  <string name="auto_assign_labels_primary">Automaticky přiřadit jako hlavní štítek</string>
   <!--can be removed-->
-  <string name="marker_style">Zobrazit pouze značku záložky výběru</string>
-  <string name="marker_style_whole_verse">Zobrazit pouze značku záložky pro celý verš</string>
-  <string name="hide_style">Skrýt záložku výběru</string>
-  <string name="hide_style_whole_verse">Skrýt záložku pro celý verš</string>
   <string name="bookmark_warning">Pro tento dokument existují záložky/poznámky</string>
   <string name="bookmark_warning2">
         Jestliže se struktura dokumentu změní, aktualizace dokumentu může způsobit,
         že umístění těchto záložek/poznámek se v dokumentu změní nebo bude ztraceno.
     </string>
-  <string name="bookmark_warning3">Opravdu chcete aktualizovat modul?</string>
   <string name="bookmark_warning4">Je doporučeno zálohovat tento modul před jeho aktualizací.</string>
   <!--Sort orders used for Bookmarks and MyNotes-->
   <string name="sort_by_date">Řadit dle data</string>
@@ -449,6 +580,8 @@ Veškeré zdroje jsou dostupné přes šifrovaný kanál (HTTPS).</string>
   <string name="rewind">Přetočit</string>
   <string name="forward">Dopředu</string>
   <string name="tts_lang_not_available">Jazyk není dostupný.</string>
+  <string name="tts_engine_not_available">Převod textu na řeč na tomto zařízení nefunguje. Zkontrolujte, zda je v systémovém nastavení převodu textu na řeč nainstalován a povolen hlasový modul.</string>
+  <string name="tts_audio_focus_denied">Mluvení se nepodařilo spustit, protože zvuk používá jiná aplikace.</string>
   <!--Speak - Bible-->
   <string name="speak_speed_title">Rychlost předčítání</string>
   <string name="speak_and_play_earcons_title">Přečíst a přehrát upozorňující zvuky pro</string>
@@ -458,6 +591,10 @@ Veškeré zdroje jsou dostupné přes šifrovaný kanál (HTTPS).</string>
   <string name="speak_bookmarks_menu_title">Předčítání podle záložek</string>
   <string name="speak_advanced_settings">Rozšířená nastavení</string>
   <string name="speak_sleep_timer_title">Čas uspání</string>
+  <string name="speak_sleep_timer_minutes">%d min</string>
+  <string name="speak_sleep_timer_custom">Vlastní…</string>
+  <string name="speak_sleep_timer_off">Vypnuto</string>
+  <string name="speak_other_settings">Další</string>
   <string name="speak_no_books_available">Žádné knihy dostupné k předčítání</string>
   <string name="speak_general_error">Předčítání pro tuto knihu nemohlo být spuštěno</string>
   <string name="repeat_passage">Opakovat pasáž</string>
@@ -473,19 +610,68 @@ Veškeré zdroje jsou dostupné přes šifrovaný kanál (HTTPS).</string>
   <string name="conf_change_chapter">Změny kapitol</string>
   <string name="conf_change_title">Nadpisy</string>
   <string name="conf_speak_footnotes">Poznámky pod čarou</string>
+  <string name="speak_links">Číst odkazy a biblické odkazy</string>
   <string name="conf_speak_sleep_timer">Nastavit čas uspání</string>
   <string name="sleep_timer_title">Čas uspání v minutách</string>
   <string name="sleep_timer_set">Nastavit čas uspání. Nastavený čas: %d minut</string>
   <string name="sleep_timer_started">Časovač uspání spuštěn, %d minut</string>
   <string name="sleep_timer_active_at">Čas do uspání: %s minut zbývá.</string>
   <string name="speak_next">Další</string>
+  <string name="speak_close_bar">Zavřít panel předčítání</string>
   <string name="speak_previous">Předchozí</string>
+  <string name="widget_play">Přehrát</string>
   <string name="widget_toggle_sleep_timer">Přepnout čas uspání</string>
-  <string name="widget_bookmark_helptext">Tlačítkové zkratky pro záložky předčítání se objeví zde.</string>
+  <!--Home-screen widgets (#184)-->
+  <string name="widget_speak_name">Předčítání</string>
+  <string name="widget_speak_text_name">Předčítání s textem</string>
+  <string name="widget_listening_list_name">Seznam poslechu</string>
+  <string name="widget_verse_name">Verš</string>
+  <string name="widget_continue_from">Pokračovat od %1$s · %2$s</string>
+  <string name="widget_continue_listening">Pokračovat v poslechu</string>
+  <string name="widget_paused">Pozastaveno</string>
+  <string name="widget_percent">%d %%</string>
+  <string name="widget_status_line">%1$s · %2$d %% · %3$s</string>
+  <string name="widget_listening_list_empty_title">Zatím žádné záložky předčítání</string>
+  <string name="widget_listening_list_empty_text">Zde se zobrazí záložky se štítkem Předčítání. Zapněte automatické záložky v nastavení předčítání nebo štítek přidejte k libovolné záložce.</string>
+  <string name="widget_open_app">Otevřít AndBible</string>
+  <string name="widget_open_app_to_load">Otevřete AndBible a načtěte verše</string>
+  <string name="widget_verse_unavailable_no_bible">Nainstalujte Bibli, aby se zde zobrazily verše</string>
+  <string name="widget_verse_unavailable_label_missing">Štítek tohoto widgetu již neexistuje. Klepnutím vyberte verše.</string>
+  <string name="widget_verse_unavailable_label_empty">Tento štítek zatím nemá žádné záložky v Bibli. Klepnutím vyberte jiné verše.</string>
+  <string name="widget_verse_unavailable_no_reading_plan">Není aktivní žádný plán čtení. Klepnutím vyberte jiné verše.</string>
+  <string name="widget_verse_source_random_whole_bible">Náhodný verš</string>
+  <string name="widget_verse_source_random_new_testament">Náhodný verš · Nový zákon</string>
+  <string name="widget_verse_source_random_psalms_proverbs">Náhodný verš · Žalmy a Přísloví</string>
+  <string name="widget_shuffle">Zamíchat verš</string>
+  <string name="widget_speak_verse">Přečíst verš nahlas</string>
+  <string name="widget_verse_config_title">Widget verše</string>
+  <string name="widget_verse_config_source_label">Verše z</string>
+  <string name="widget_verse_config_source_label_option">Štítku</string>
+  <string name="widget_verse_config_source_random">Náhodný verš</string>
+  <string name="widget_verse_config_random_whole">Celá Bible</string>
+  <string name="widget_verse_config_random_nt">Nový zákon</string>
+  <string name="widget_verse_config_random_psalms_proverbs">Žalmy a Přísloví</string>
+  <string name="widget_verse_config_source_plan">Dnešní plán čtení</string>
+  <string name="widget_verse_config_changes">Mění se</string>
+  <string name="widget_verse_config_daily">Denně</string>
+  <string name="widget_verse_config_every_few_hours">Každých pár hodin</string>
+  <string name="widget_verse_config_on_shuffle">Pouze když klepnu na zamíchání</string>
+  <string name="widget_verse_config_bible">Bible</string>
+  <string name="widget_verse_config_bible_default">Výchozí (%s)</string>
+  <string name="widget_verse_config_show_buttons">Zobrazit tlačítka zamíchání a předčítání</string>
+  <string name="widget_verse_config_show_source">Zobrazit zdroj a datum</string>
+  <string name="widget_verse_config_add">Přidat widget</string>
+  <string name="widget_verse_config_save">Uložit</string>
+  <string name="widget_verse_source_reading_plan">Dnešní čtení</string>
   <string name="speak_status_stopped">pozastaveno</string>
   <string name="speak_autobookmarking_disabled">Automatická tvorba záložek vypnuta!</string>
   <string name="system_speak_settings">Otevřít systémové nastavení TTS</string>
   <string name="auto_assing_labels_help1">Zde můžete nastavit, které štítky se automaticky přiřadí k vytvářeným záložkám.</string>
+  <!--Round 17b: WORKSPACE-only help intro, replacing the stale values-en/strings.xml copy of
+         auto_assing_labels_help1 that still described the "Selected labels" section this round
+         removed from WORKSPACE. New English string rather than editing the old one, so the ~54
+         existing translations of auto_assing_labels_help1 (still used by ASSIGN) stay intact.-->
+  <string name="auto_assign_labels_help_intro_workspace">Zde můžete přidávat, upravovat a odebírat štítky a nastavit, které se mají automaticky přiřazovat k záložkám, které vytvoříte.\n\nNedávné štítky: nedávno použité štítky.\nOstatní štítky: všechny ostatní štítky.\n\nPomocí možností filtru ve vyhledávacím řádku zobrazíte pouze automaticky přiřazované nebo oblíbené štítky.</string>
   <!--parameter is ether setting_scope_window or setting_scope_workspace-->
   <string name="setting_scope">Nastavení se vztahuje na %s.</string>
   <string name="setting_scope_window">toto okno</string>
@@ -571,6 +757,7 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <string name="backup_backup_title">Umístění zálohy</string>
   <string name="backup_backup_message">Zálohovat do telefonu nebo pomocí sdílení (e-mail, Google Drive apod.)?</string>
   <string name="backup_phone_storage">Úložiště telefonu</string>
+  <string name="backup_save_to_files">Uložit do Souborů</string>
   <string name="backup_and_restore">Záloha a obnova</string>
   <string name="backup_modules2">Zálohovat dokumenty do ...</string>
   <string name="backup_app2">Zálohovat aplikaci (soubor .apk) do …</string>
@@ -585,15 +772,16 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <!--Restore = overwrite existing. Import = merge into existing-->
   <string name="backup_restore_from2">Obnova nebo import z...</string>
   <string name="backup_restore2">Obnova nebo import</string>
-  <string name="overwrite_something">Přepsat %s?</string>
   <!--What items (study pads, bookmarks etc) user wants to restore from app db backup file?-->
   <string name="restore_database">Obnovit databázový soubor</string>
-  <string name="restore_confirmation">Přepsat poznámky, záložky, studijní složky, plány čtení a pracovní plochy?</string>
   <string name="restore_success">Poznámky, záložky, studijní složky, plány čtení a pracovní plochy úspěšně obnoveny.</string>
   <string name="downloading_backup">Stahování souboru zálohy ...</string>
   <string name="loading_backup">Načítání databáze ze zálohy...</string>
   <string name="backup_success2">Poznámky, záložky, studijní složky, plány čtení a pracovní plochy úspěšně zálohovány.</string>
   <string name="backup_modules_success">Vybrané moduly úspěšně zálohovány.</string>
+  <string name="backup_modules_conflict">Záloha nebyla vytvořena: %1$s a %2$s obsahují oba soubor %3$s s odlišným obsahem. Vyberte pouze jeden z nich a zkuste to znovu.</string>
+  <!--One of the two books in backup_modules_conflict: book name, its module version, the folder it is installed in.-->
+  <string name="backup_modules_conflict_book">%1$s (verze %2$s, složka %3$s)</string>
   <string name="backup_modules_email_subject_2">záloha modulů %s </string>
   <string name="backup_modules_email_message_2">Přiložena záloha modulů %1$s, obsahující tyto moduly: %2$s</string>
   <string name="backup_email_subject_2">záloha databáze %s</string>
@@ -602,11 +790,38 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <string name="exported_studypads_message">Vaše databáze %s obsahující záložky a poznámky ke zvoleným studijním složkám je přiložena</string>
   <string name="restore_unsuccessfull">Obnova databáze se nezdařila. Možná jste zadali nesprávný soubor s databází.</string>
   <string name="send_backup_file">Odeslat soubor zálohy</string>
+  <string name="export_destination_title">Kam exportovat?</string>
+  <string name="export_destination_message">Uložte export do tohoto telefonu nebo jej odešlete jinam pomocí Sdílet.</string>
+  <string name="send_export_file">Odeslat soubor exportu</string>
   <string name="backup_modules_title">Vyberte, které moduly zálohovat</string>
   <string name="install_zip_canceled">Instalace modulu zrušena</string>
-  <string name="ask_restore_or_import">Databázi pro %s lze buď obnovit (tj. stávající databáze je odstraněna a načtena vybraná databáze), nebo importovat (vybraná databáze je importována do stávající databáze). Co chcete udělat?</string>
   <string name="restore">Obnovit</string>
   <string name="import2">Import</string>
+  <!--Name of the user's own copy of an add-on collection label when its name is taken. %1$s: the original name.-->
+  <string name="addon_label_copy_name">%1$s (kopie)</string>
+  <!--Add-on bookmark collections (read-only labels installed as add-on modules)-->
+  <!--Label name followed by the add-on module it comes from, e.g. "Comfort · Memory verses". %1$s: label, %2$s: module name.-->
+  <string name="addon_label_with_module">%1$s · %2$s</string>
+  <!--Info line in the label editor of a read-only add-on label. %1$s: the module name.-->
+  <string name="addon_label_from_module">Z doplňku %1$s</string>
+  <string name="addon_label_from_module_hint">Otevřít doplněk ve správci dokumentů</string>
+  <string name="addon_label_read_only_note">Tento štítek, jeho záložky a jeho StudyPad patří doplňku a nelze je upravovat. Můžete jej označit jako oblíbený, zvolit, jak jej tato pracovní plocha zobrazuje, a vytvářet si záložky k jeho veršům.</string>
+  <string name="addon_copy_to_my_labels">Kopírovat do mých štítků</string>
+  <!--%1$s: name of the new, editable label.-->
+  <string name="addon_label_copied">Zkopírováno do vašeho štítku \"%1$s\"</string>
+  <!--Toast when a change to add-on collection content is refused. %1$s: the module name or initials.-->
+  <string name="addon_read_only">Tento obsah pochází z doplňku %1$s a nelze jej měnit. Použijte \"Kopírovat do mých štítků\" pro získání upravitelné kopie.</string>
+  <!--Same as addon_read_only when the add-on that owns the content is unknown.-->
+  <string name="addon_read_only_unknown">Tento obsah pochází z doplňku a nelze jej měnit. Použijte \"Kopírovat do mých štítků\" pro získání upravitelné kopie.</string>
+  <!--Toast when "Copy to my labels" fails.-->
+  <string name="addon_label_copy_failed">Štítek se nepodařilo zkopírovat</string>
+  <!--After a backup restore or StudyPad import. %1$d: the number of skipped items.-->
+  <plurals name="addon_items_skipped">
+    <item quantity="one">%1$d položka sbírky doplňku byla přeskočena. Použijte u štítku \"Kopírovat do mých štítků\" a získejte vlastní kopii.</item>
+    <item quantity="few">%1$d položky sbírky doplňku byly přeskočeny. Použijte u štítku \"Kopírovat do mých štítků\" a získejte vlastní kopii.</item>
+    <item quantity="many">%1$d položky sbírky doplňku bylo přeskočeno. Použijte u štítku \"Kopírovat do mých štítků\" a získejte vlastní kopii.</item>
+    <item quantity="other">%1$d položek sbírky doplňku bylo přeskočeno. Použijte u štítku \"Kopírovat do mých štítků\" a získejte vlastní kopii.</item>
+  </plurals>
   <!--First argument is the name of first label, second and third are the counts of labels & bookmarks, respectively-->
   <string name="bookmarks_db_stats">„%1$s\" a %2$s dalších štítků / studijních složek a %3$s záložek</string>
   <!--About-->
@@ -617,6 +832,9 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <string name="module_about_repository">Zdrojový server: %s</string>
   <string name="module_about_osisId">Zkratka OSIS: %s</string>
   <!--Bug reporting-->
+  <string name="startup_log_folder">Složka s protokoly</string>
+  <string name="open_log_folder">Otevřít složku s protokoly</string>
+  <string name="startup_report_bug">Nahlásit chybu</string>
   <string name="send_bug_report_title">Zpětná vazba / hlášení chyb</string>
   <string name="report_bug_email_subject_3">[%1$s] Nahlášení chyby u %2$s %3$s</string>
   <string name="report_bug_big_heading">CHYBOVÉ HLÁŠENÍ / ZPĚTNOU VAZBU PROSÍM PIŠTE NAD TOUTO LINKOU</string>
@@ -638,27 +856,46 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <string name="doc_type_all">Všechny typy</string>
   <string name="doc_type_bible">Bible</string>
   <string name="doc_type_commentary">Komentář</string>
+  <!--Title of the second reading-toolbar button's quick sheet: commentaries, dictionaries, books and maps-->
+  <string name="documents_sheet_title">Dokumenty</string>
   <string name="doc_type_dictionary">Slovník</string>
   <string name="doc_type_book">Kniha</string>
   <string name="doc_type_map">Mapa</string>
   <string name="doc_type_addons">Doplňky</string>
+  <!--Round 17e-1: header for a TYPE-grouped list's category that has no dedicated bucket
+         (CrossWire DAILY_DEVOTIONS/GLOSSARY/QUESTIONABLE/ESSAYS/IMAGES etc.), distinct from "All"
+         which means "no specific value / could be any" in a filter context.-->
+  <string name="doc_type_other">Jiné</string>
+  <string name="document_type_label">Typ dokumentu</string>
   <!--Languages-->
   <string name="lang_default">Výchozí</string>
   <!--General-->
   <string name="okay">OK</string>
   <string name="cancel">Zrušit</string>
-  <string name="discard_changes_confirmation">Zahodit neuložené změny?</string>
+  <!--Settings editor sheets T5 — SettingsEditorSheet header-->
+  <string name="settings_editor_back">Zpět</string>
+  <string name="settings_editor_close">Zavřít</string>
+  <string name="settings_editor_apply">Použít</string>
+  <string name="discard">Zahodit</string>
+  <string name="remove">Odebrat</string>
+  <string name="overwrite">Přepsat</string>
+  <string name="set_current_day_action">Nastavit den</string>
   <string name="yes">Ano</string>
   <string name="no">Ne</string>
   <string name="error">Chyba </string>
   <string name="please_wait">Čekejte prosím...</string>
   <string name="all">Vše</string>
   <string name="reset_generic">Resetovat</string>
-  <string name="watch_tutorial_video">Instruktážní video (Angličtina)</string>
+  <string name="watch_tutorial_video_plain">Sledovat výukové video</string>
   <string name="verse_not_found">Verš nebyl nalezen</string>
   <!--Errors-->
+  <string name="crash_recovery_continue">Pokračovat</string>
   <string name="report_error">Zaslat hlášení</string>
   <string name="error_occurred">Vznikla chyba</string>
+  <!--#4176: the crash safe mode, shown after the app crashed while starting-->
+  <string name="startup_crash_lead">Aplikace se při spuštění zastavila</string>
+  <string name="startup_crash_detail">Pošlete nám prosím hlášení o chybě, abychom problém mohli opravit. Obsahuje podrobnosti o chybě a informace o vašem zařízení a verzi aplikace.</string>
+  <string name="startup_crash_try_again">Zkusit znovu</string>
   <string name="error_occurred_crash_last_time">Při posledním použití aplikace havarovala. Opravu případné chyby aplikace nám usnadní, pokud nám zašlete chybové hlášení.</string>
   <string name="error_occurred_with_link">Došlo k chybě. %s</string>
   <string name="error_no_content">Žádný obsah pro vybraný verš</string>
@@ -667,8 +904,28 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <string name="error_key_not_in_document2">%1$s se v dokumentu %2$s nenachází.</string>
   <string name="empty_list">Žádné položky k zobrazení</string>
   <string name="error_skip">Přeskočit</string>
+  <!--#4112: shown at startup when a database file holding the user's data is damaged. %1$s is a comma-separated list of database file names.-->
+  <string name="corrupt_database_headline">AndBible nemůže otevřít některá vaše data</string>
+  <string name="corrupt_database_files_detail">Tyto soubory se nepodařilo otevřít: %1$s. Nic nebylo změněno ani smazáno. Resetováním se vytvoří prázdné a každý poškozený soubor zůstane v tomto zařízení, přejmenovaný příponou .corrupt- s datem a časem.</string>
+  <string name="corrupt_database_reset">Resetovat poškozená data</string>
+  <!--#4112: the reset of damaged data failed. %1$s is the database file name.-->
+  <string name="corrupt_database_reset_failed">Poškozená data se nepodařilo resetovat: soubor %1$s nešlo přesunout stranou. Nic nebylo změněno. Můžete to zkusit znovu, odeslat hlášení o chybě nebo použít Zálohu a obnovu.</string>
+  <!--#4112: notification and widget text when a widget, the media button or the speak notification could not open the app's data because it is damaged.-->
+  <string name="damaged_data_needs_attention">Data aplikace vyžadují pozornost. Klepnutím aplikaci otevřete.</string>
+  <string name="debug_test_error">Testovací chyba (ladicí sestavení)</string>
+  <string name="bug_report_prepare_failed">Hlášení se nepodařilo připravit nebo sdílet. Můžete to zkusit znovu nebo použít Zálohu a obnovení k uložení svých dat.</string>
+  <string name="bug_report_desktop_text">Dále budete vyzváni, kam uložit soubor s hlášením o chybě. Poté dostanete pokyny, jak jej odeslat vývojářskému týmu.</string>
   <string name="bug_report_email_title">Nahlášení chyby emailem</string>
   <string name="bug_report_email_text">Dále prosím vyberte preferovanou mailovou aplikaci (například Gmail) pro poslání hlášení chyby vývojovému týmu.</string>
+  <string name="bug_report_manual_title">Odeslat hlášení e-mailem</string>
+  <string name="bug_report_manual_text_saved">Hlášení bylo uloženo do <b>%1$s</b>.\n\nPošlete prosím e-mail na adresu <b>%2$s</b> a přiložte tento soubor; e-mailový program jej za vás přiložit nedokáže. Navrhovaný předmět: <b>%3$s</b>. Ve zprávě nám napište, co jste dělali a co se stalo.</string>
+  <string name="bug_report_manual_text_unsaved">Hlášení bylo uloženo na místo, které jste vybrali.\n\nPošlete prosím e-mail na adresu <b>%1$s</b> a přiložte uložený soubor s hlášením; e-mailový program jej za vás přiložit nedokáže. Navrhovaný předmět: <b>%2$s</b>. Ve zprávě nám napište, co jste dělali a co se stalo.</string>
+  <string name="bug_report_subject_suggestion">AndBible %1$s chyba: &lt;krátký popis&gt;</string>
+  <string name="bug_report_attach_line">Přiložte prosím soubor %1$s</string>
+  <string name="bug_report_copy_subject">Kopírovat předmět</string>
+  <string name="bug_report_copy_path">Kopírovat cestu k souboru</string>
+  <string name="bug_report_open_folder">Otevřít složku</string>
+  <string name="bug_report_copy_address">Kopírovat adresu</string>
   <!--Notifications-->
   <string name="notification_channel_tts_status">Převod textu na řeč</string>
   <string name="notification_channel_progress_status">Upozornění o průběhu stavu stahování dokumentu atd.</string>
@@ -692,27 +949,43 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <string name="search_settings">Nastavení hledání</string>
   <string name="dismiss">Odejít</string>
   <string name="workspace_listing_with_current">%s (aktuální)</string>
+  <string name="workspace_manage_workspaces">Spravovat pracovní plochy…</string>
   <!--Beta notice-->
   <string name="beta_notice_title">Toto je beta verze!</string>
-  <string name="beta_notice_content_1">
-        Beta verze obsahuje nové funkce, které ještě nejsou dobře otestovány.
-        Používání beta verze může zapříčinit neočekávané chování, např. chyby.
-        Běžným čtenářům Bible doporučujeme používat jen stabilní verzi.
-    </string>
-  <string name="beta_notice_content_2">
-        Prosíme, aby beta uživatelé hlásili chyby přes Google Play nebo
-        (preferováno) přes %s.
-    </string>
-  <string name="beta_notice_content_3">Pokud jste programátor, můžete sami přispět opravou chyby
-        přes %s. :-)</string>
-  <string name="beta_notice_github_issues">Github Issues</string>
-  <string name="beta_notice_github">Github</string>
+  <string name="beta_notice_github_issues">GitHub Issues</string>
+  <string name="beta_notice_github">GitHub</string>
   <string name="beta_notice_dismiss_until_update">Odmítnout do příští aktualizace</string>
-  <string name="stable_notice_title">Aplikace byla upgradována!</string>
-  <string name="upgrade_video_message">Podívejte se na video o novinkách této verze (%s).</string>
-  <string name="stable_notice_par1">Nová verze %1$s %2$s úspěšně nainstalována!</string>
-  <string name="new_sync_targets_notice_title">K dispozici jsou nová nastavení synchronizace</string>
-  <string name="new_sync_targets_notice_message">Tato verze AndBible zavádí další cíle synchronizace: Moje dokumenty, nastavení AI a průběh čtení. Pokud je chcete povolit, můžete tak učinit v nastavení synchronizace zařízení.</string>
+  <!--The developer's special notice above the standard beta notice (BetaNotice, :sharedUi). One whole
+         paragraph, list item or link text per string; %s placeholders take links or menu item names.-->
+  <string name="beta_special_heading">ZVLÁŠTNÍ UPOZORNĚNÍ VÝVOJÁŘE PRO BETA TESTERY (listopad 2026)</string>
+  <string name="beta_special_intro_android">Vítejte v betě AndBible 6.0! Je to největší změna v historii AndBible. Celá aplikace byla přepsána pomocí nové sady pro uživatelské rozhraní a rozhraní bylo mezitím přepracováno: každá obrazovka byla zkontrolována a většina z nich se kromě osvěženého vzhledu Material 3 výrazně zlepšila v použitelnosti.</string>
+  <string name="beta_special_intro_ios">Vítejte v betě AndBible 6.0! Pokud jste používali AndBible pro iOS 1.0, je to velká změna: verze 6.0 jej nahrazuje sdílenou aplikací AndBible, stejnou aplikací, která běží na Androidu, iPhonu, iPadu a Macích s Apple Silicon, ve Windows a Linuxu. Je postavena na kódu, který slouží uživatelům Androidu přes deset let, přepsaném pomocí nové sady pro uživatelské rozhraní, a rozhraní bylo mezitím přepracováno: každá obrazovka byla zkontrolována a většina z nich získala výrazná zlepšení použitelnosti.</string>
+  <string name="beta_special_intro_desktop">Vítejte v betě AndBible 6.0 a v AndBible pro Windows a Linux! Je to první desktopová verze AndBible: stejná aplikace nyní běží na Androidu, iPhonu, iPadu a Macích s Apple Silicon, ve Windows a Linuxu. Je postavena na kódu, který slouží uživatelům Androidu přes deset let, přepsaném pomocí nové sady pro uživatelské rozhraní, a rozhraní bylo mezitím přepracováno: každá obrazovka byla zkontrolována a většina z nich získala výrazná zlepšení použitelnosti.</string>
+  <string name="beta_special_redesign">Přepracované rozhraní: přehlednější nabídky, nastavení a dialogy, konzistentnější navigace a mnoho drobných zlepšení postupů v celé aplikaci.</string>
+  <string name="beta_special_data_kept">Všechny vaše funkce, data i nastavení zůstávají zachovány.</string>
+  <string name="beta_special_platforms">Stejná aplikace nyní běží na Androidu, iPhonu, iPadu a Macích s Apple Silicon, ve Windows a Linuxu. Nové platformy se také testují.</string>
+  <string name="beta_special_additions_android">Dvě menší novinky: synchronizace přes WebDAV (váš vlastní server, NAS nebo jakákoli služba WebDAV, vedle Google Drive a Nextcloud) a nový vyhledávací index, který se po aktualizaci jednou automaticky přestaví.</string>
+  <string name="beta_special_one_app">Jedna aplikace na všech vašich zařízeních: stejné funkce a postupy na telefonu, tabletu i počítači.</string>
+  <string name="beta_special_sync_ios">Synchronizace mezi vašimi zařízeními přes Nextcloud, WebDAV (váš vlastní server, NAS nebo jakákoli služba WebDAV) nebo iCloud Drive.</string>
+  <string name="beta_special_sync_desktop">Synchronizace mezi vašimi zařízeními přes Nextcloud nebo WebDAV (váš vlastní server, NAS nebo jakákoli služba WebDAV).</string>
+  <string name="beta_special_feedback">Pokud něco chybí, funguje jinak než dříve nebo se hůře hledá, dejte nám prosím vědět, i když to může být záměr.</string>
+  <string name="beta_special_backup">Před testováním je dobré vytvořit zálohu (Hlavní nabídka → %s).</string>
+  <string name="beta_special_beta_warning">Toto je beta verze: ne vše je dokončeno nebo plně otestováno a může obsahovat chyby. Používáním se stáváte beta testerem a vaše hlášení o chybách pomáhají udělat z finálního vydání kvalitní verzi.</string>
+  <string name="beta_special_leave_beta_android">Pokud jste testovat nechtěli, můžete opustit %s a vrátit se ke stabilní verzi.</string>
+  <string name="beta_special_report">Chyby prosím hlaste přes %1$s (upřednostňováno) nebo Hlavní nabídka → %2$s.</string>
+  <string name="beta_special_report_android">Chyby prosím hlaste přes %1$s (upřednostňováno), Google Play nebo Hlavní nabídka → %2$s.</string>
+  <string name="beta_special_other_devices_title">AndBible na vašich dalších zařízeních</string>
+  <string name="beta_special_other_devices_intro">Stejná beta je k dispozici pro všechna vaše zařízení:</string>
+  <string name="beta_special_other_android">Android: připojte se k %1$s nebo si stáhněte APK z nejnovějšího beta vydání na %2$s.</string>
+  <string name="beta_special_play_beta_link">beta programu na Google Play</string>
+  <string name="beta_special_other_apple">iPhone, iPad a Mac s Apple Silicon: nainstalujte aplikaci Apple TestFlight a připojte se k %s.</string>
+  <string name="beta_special_testflight_link">veřejné betě AndBible</string>
+  <string name="beta_special_other_desktop">Windows (.msi) a Linux (.deb nebo AppImage): stáhněte si je z nejnovějšího beta vydání na %s.</string>
+  <string name="beta_special_installation_guide">Podrobné pokyny najdete v %s.</string>
+  <string name="beta_special_installation_guide_link">instalační příručce</string>
+  <string name="beta_special_regards">S pozdravem, Tuomas</string>
+  <string name="beta_special_sponsor">P.S. Vývoj AndBible můžete finančně podpořit %s.</string>
+  <string name="beta_special_sponsor_link">sponzorováním vývojářských hodin</string>
   <string name="open_settings">Otevřít nastavení</string>
   <!--History-->
   <string name="history_for">Historie (%1$s: Okno %2$d)</string>
@@ -745,8 +1018,10 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <string name="help_search_title">Hledat</string>
   <!--TODO: to be removed-->
   <string name="help_search_text2">Vyhledávací dotaz může obsahovat speciální znaky a slova jako *, ?, ~, AND, OR, NOT</string>
+  <string name="help_search_bible">Vyberte, jak se slova shodují: Všechna slova najde verše obsahující každé slovo, Libovolné slovo najde verše obsahující alespoň jedno a Fráze najde slova vedle sebe v daném pořadí.\n\nV rámci hledání můžete také použít * a ? jako zástupné znaky (například bless* najde blessed i blessing), kombinovat výrazy pomocí AND, OR a NOT a hledat přímo Strongova čísla (například strong:h0430).</string>
+  <string name="help_search_epub">Vyberte, jak se slova shodují: Všechna slova najde pasáže obsahující každé slovo, Libovolné slovo najde pasáže obsahující alespoň jedno a Fráze najde slova vedle sebe v daném pořadí.\n\nSyntaxe nezpracovaného dotazu předává váš text vyhledávacímu jádru beze změny, takže můžete napsat vlastní dotaz: grace AND faith, grace OR faith, grace NOT faith, \"hope of glory\" pro přesnou frázi, bless* pro shodu s libovolným slovem začínajícím na bless a grace NEAR faith pro nalezení slov blízko sebe.</string>
   <string name="help_search_details">Pro více detailů viz. %s .</string>
-  <string name="help_apache_lucene">Apache Lucene - formát vyhledávacího dotazu</string>
+  <string name="help_search_syntax">Syntaxe hledání</string>
   <string name="help_fts5">FTS5 Syntaxe fulltextového dotazu</string>
   <string name="help_workspaces_title">Pracovní plochy</string>
   <string name="help_workspaces_text">
@@ -755,13 +1030,16 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
        potažením nástrojové lišty dolů. Také můžete na nástrojové liště potáhnout doleva nebo doprava,
        tím přejdete na předchozí/další pracovní plochu.
 </string>
+  <string name="help_study_tools_title">Nástroje ke studiu</string>
+  <string name="help_study_tools_text">Klepnutím na Strongovo číslo vyhledáte ve slovníku řecké nebo hebrejské slovo, které stojí za veršem. Klepnutím na křížový odkaz si jej přečtete v okně odkazů, aniž byste ztratili své místo v textu.</string>
+  <string name="help_look_and_feel_title">Vzhled</string>
+  <string name="help_look_and_feel_text">Noční režim, velikost a typ písma, barvy a okraje najdete v Nastavení textu v nabídce možností (tři tečky v pravém horním rohu). Lze je nastavit pro všechny pracovní plochy, pro jednu pracovní plochu nebo pro jedno okno.</string>
   <string name="help_hidden_features_title">Skryté zkratky</string>
   <string name="help_hidden_features_text">
         Potažením nástrojové lišty dolů zobrazíte výběr pracovní plochy.
         Dlouhým stiskem tlačítka okna jej rychle minimalizujete.
         Dlouhým stiskem tlačítka předčítání rychle přejdete na nastavení předčítání.
         Dlouhým stiskem na odkaz verše v nástrojové liště přejdete na výběr dokumentu.
-        Dlouhým stiskem tlačítka Zpět přejdete na seznam historie.
 </string>
   <string name="help_window_pinning_title">Připínání oken</string>
   <string name="help_window_pinning_text">
@@ -774,9 +1052,13 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
        dalšími materiály.
 </string>
   <!--Welcome text-->
-  <string name="redownload_documents">Rychle stáhnout</string>
-  <string name="welcome_message">Děkujeme, že jste si stáhli náš produkt %s. Aktuálně nemáte nainstalovanou žádnou Bibli či jiný dokument. Pokračujte instalací alespoň jednoho dokumentu z Internetu nebo instalací zálohy ZIP souboru.
-    </string>
+  <string name="welcome_intro">Ve vaší knihovně zatím nejsou žádné dokumenty. Přidejte nějaké a můžete začít.</string>
+  <string name="welcome_redownload_row_hint">Vyberte z dříve nainstalovaných dokumentů</string>
+  <string name="welcome_download_row_hint">Procházet online katalog</string>
+  <string name="welcome_restore_row_hint">Soubor databáze se záložkami a poznámkami</string>
+  <string name="welcome_link_website">Web</string>
+  <string name="welcome_link_github">GitHub</string>
+  <string name="welcome_link_video">Video</string>
   <!--Supported file formats for documents-->
   <!--argument is app_name_andbible (AndBible).-->
   <string name="choose_file">Je nutné vybrat soubor, který se má nahrát do %s. </string>
@@ -790,14 +1072,10 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <string name="format_ttf">TTF fonty (*.ttf)</string>
   <string name="format_csv_prompts">Doplňky AI promptů (*.csv)</string>
   <string name="format_studypads">Studijní složky z databází AndBible (*.abdb)</string>
-  <string name="redownload_message">
-       Nalezen seznam předchozích knih/dokumentů. Pro snadné znovustažení klikněte níže.
-</string>
   <!--Uncategorized-->
   <string name="close">Zavřít</string>
+  <string name="reading_toolbar_options">Další možnosti</string>
   <string name="something_with_parenthesis">%1$s (%2$s)</string>
-  <string name="first_time_help_do_not_show_again">Rozumím</string>
-  <string name="first_time_help_show_next_time">Zobrazit při příštím spuštění</string>
   <string name="strongs_mode_title">Vybrat typ Strongových čísel</string>
   <string name="download_dialog_message">Následující knihy nemohly být staženy:</string>
   <string name="journal_description">Editovatelné studijní složky s vlastním textem a záložkami</string>
@@ -816,7 +1094,6 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <string name="give_passphrase_for_module">Dokument %s je šifrován a k jeho otevření je třeba heslo</string>
   <string name="unlock_module">Nastavit heslo modulu</string>
   <string name="unlock_info">Informace o zabezpečení modulu</string>
-  <string name="try_again_passphrase">Heslo je nefunkční, zkustt znovu?</string>
   <string name="show_unlock_info">Informace o modulu a zabezpečení</string>
   <string name="prefs_experimental_features_title">Experimentální funkce</string>
   <string name="prefs_experimental_features_summary">Vyberte, které experimentální funkce chcete povolit. Tyto funkce jsou stále ve vývoji a mohou být změněny nebo odstraněny.</string>
@@ -849,9 +1126,6 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <string name="active_window_indicator_summary">Zvýrazní okraj právě aktivního</string>
   <string name="app_licence_title">Licence otevřeného softwaru</string>
   <string name="how_to_contribute">Jak se zapojit a přispět?</string>
-  <string name="confirm_delete_bookmarks">Opravdu smazat záložku %d včetně přidružených poznámek?</string>
-  <string name="confirm_delete_orphaned_bookmarks">Vybraný štítek je přiřazen k %d záložkám, které nemají žádné jiné štítky. Chcete tyto záložky smazat spolu se štítky?</string>
-  <string name="delete_label_and_bookmarks">Smazat štítek a záložky</string>
   <string name="delete_label_only">Smazat pouze štítek</string>
   <string name="module_size_megabytes">%.1f MB</string>
   <string name="tell_friend_title">Doporučit</string>
@@ -882,8 +1156,6 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <string name="old_webview">Používáte starou verzi balíčku Android WebView (%1$s). Musíte aktualizovat Android WebView minimálně na verzi %2$s, kterou vyžaduje %3$s. Na většině zařízení je to možné provést pomocí %4$s.</string>
   <string name="play">Google Play</string>
   <string name="proceed_anyway">Přesto pokračovat</string>
-  <string name="proceed">Pokračovat</string>
-  <string name="rate_title">Ohodnotit aplikaci</string>
   <string name="rate_message5">
         Pozitivní a detailní hodnocení Open Source projektu And Bible velmi pomůže. Moc díky!
     </string>
@@ -930,13 +1202,11 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <string name="display_mode_underline">Podtržení</string>
   <string name="display_mode_marker">Pouze značka</string>
   <string name="display_mode_hidden">Skryté</string>
+  <string name="display_mode_inherit">Stejné jako výběr</string>
   <string name="workspace_override_indicator">Tento štítek má režim zobrazení specifický pro pracovní plochu</string>
-  <string name="primary_label">Primární štítek</string>
+  <string name="primary_label">Hlavní štítek</string>
   <string name="favourite_label">Oblíbený štítek</string>
   <string name="edit_label">Upravit štítek</string>
-  <string name="delete_label_confirmation">Opravdu smazat štítek \"%s\"? Přidružené studijní složky budou také odstraněny.</string>
-  <string name="bookmark_underline_style_arbitrary">Podtrhnout vybraný text</string>
-  <string name="bookmark_underline_style_whole_verse">Podtrhnout celý verš</string>
   <string name="active_labels">Vybrané štítky</string>
   <string name="recent_labels">Poslední štíky</string>
   <string name="other_labels">Ostatní štítky</string>
@@ -945,7 +1215,7 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <string name="book_menu_show_long_book_name">Zobrazit dlouhý název knihy</string>
   <string name="book_menu_show_progress_bars">Zobrazit ukazatele průběhu</string>
   <string name="reset_workspace_labels">Vymazat nastavení automaticky přiřazovaných a oblíbených štítků této pracovní plochy?</string>
-  <string name="reset_hide_labels">Vymazat nastavení skrývání konkrétních štítků?</string>
+  <string name="clear_auto_assign_labels">Vymazat automaticky přiřazované štítky</string>
   <string name="reorder">Znovu setřídit</string>
   <string name="system_items">Systémové akce</string>
   <string name="system_items1">Více</string>
@@ -955,8 +1225,10 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <string name="prefs_double_tap_to_fullscreen_title">Dvojklik pro celou obrazovku</string>
   <string name="prefs_double_tap_to_fullscreen_summary">Zapnout dvojklikem celoobrazovkový režim</string>
   <string name="toggle_fullscreen">Celá obrazovka</string>
+  <string name="desktop_fullscreen_hint">Režim celé obrazovky ukončíte klávesou Esc nebo F11</string>
+  <string name="ios_fullscreen_hint">Režim celé obrazovky ukončíte dvojitým klepnutím nebo klepnutím na tlačítko.</string>
+  <string name="desktop_exit_fullscreen">Ukončit režim celé obrazovky</string>
   <string name="exit_fullscreen">Dvojklik ukončí režim celé obrazovky</string>
-  <string name="reset_app_prefs">Opravdu vrátit globální nastavení aplikace zobrazené zde na výchozí hodnoty?</string>
   <string name="label_red">Červená</string>
   <string name="label_green">Zelená</string>
   <string name="label_blue">Modrá</string>
@@ -967,7 +1239,6 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <string name="reset_databases_title">Resetovat databáze</string>
   <string name="reset_databases_description">Resetovat jednotlivé databáze do jejich počátečního prázdného stavu. Tuto akci nelze vrátit zpět.</string>
   <string name="last_crash_info_title">Informace o posledním pádu</string>
-  <string name="reset_database_confirm">Tímto trvale smažete veškerá data v \"%1$s\" a resetujete databázi do počátečního stavu. Tuto akci nelze vrátit zpět.\n\nOpravdu chcete pokračovat?</string>
   <string name="reset_database_success">Databáze byla úspěšně resetována</string>
   <string name="reset_something">Resetovat: %1$s</string>
   <string name="export">Export</string>
@@ -1016,19 +1287,42 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <string name="instructions_for_translators">instrukce pro překladatele</string>
   <string name="questions_title">Otázky?</string>
   <string name="bookmark_style">Styl záložky</string>
+  <string name="bookmark_style_preview_sample">Neboť Bůh tak miloval svět</string>
+  <string name="bookmark_style_selection">Záložky výběru textu</string>
+  <string name="bookmark_style_whole_verse">Záložky celých veršů</string>
+  <!--Switch in the label editor: reveals a separate style picker for whole-verse bookmarks.-->
+  <string name="bookmark_style_whole_verse_custom">Použít jiný styl pro záložky celých veršů</string>
+  <!--Round 15a: the label-list style tags name the AXIS; the decoration itself shows the style.-->
+  <string name="bookmark_style_tag_selection">Výběr</string>
+  <string name="bookmark_style_tag_whole_verse">Celý verš</string>
+  <string name="bookmark_style_tag_workspace">Pracovní plocha</string>
+  <string name="show_style_examples">Zobrazit ukázky stylů</string>
+  <string name="labels_search_section">Hledat</string>
+  <string name="labels_filter_section">Zobrazit</string>
+  <string name="labels_filter_auto_assign">Pouze automaticky přiřazované štítky</string>
+  <string name="labels_filter_favourite">Pouze oblíbené štítky</string>
+  <!--Round 15a: the labels help legend. No %s placeholders — the icon is its own column.-->
+  <string name="manage_labels_help_checkbox">Zaškrtnutím štítku jej přiřadíte k této záložce.</string>
+  <string name="manage_labels_help_primary">Hlavní štítek. Jeho barva a styl určují, jak se záložka zobrazuje.</string>
+  <string name="manage_labels_help_autoassign">Přiřadit tento štítek automaticky ke každé nové záložce. Prázdný blesk znamená vypnuto.</string>
+  <string name="manage_labels_help_favourite">Ponechat štítek v oblíbených pro rychlý přístup.</string>
+  <string name="manage_labels_help_styles">Pod názvem se zobrazuje malá ukázka vzhledu štítku: Výběr pro záložku výběru textu, Celý verš pro záložku celého verše a značka Pracovní plocha pro styl, který tato pracovní plocha přepisuje. Zašedlá ukázka bez dekorace znamená, že záložky tohoto štítku se nevykreslují. Ukázky můžete skrýt v nabídce ⋮.</string>
+  <string name="manage_labels_help_reorder">Změňte pořadí seznamu v nabídce ⋮.</string>
+  <string name="manage_labels_help_narrow_toggles">Na úzké obrazovce seznam vynechává ikony primárního, automaticky přiřazovaného a oblíbeného štítku, aby se vešly názvy štítků. Klepnutím na štítek je nastavíte v jeho editoru.</string>
   <string name="added_to_bookmark">Přiřazeno k této záložce</string>
   <string name="strongs_links">Odkazy</string>
   <string name="strongs_text_and_links">Text a odkazy</string>
   <string name="strongs_hidden_links">Skryté odkazy</string>
   <string name="verse_tip">Pasáž textu označíte přidržením textu na delší dobu.</string>
-  <string name="permission_required">Je potřeba oprávnění</string>
   <string name="labels_search_hint">Hledat</string>
+  <string name="label_assign_edit_labels">Upravit štítky</string>
+  <string name="label_assign_filter_favourites">Oblíbené</string>
+  <string name="label_assign_filter_auto_assign">Automatické přiřazení</string>
   <string name="search_mode_name_start">Název (od začátku)</string>
   <string name="search_mode_name_contains">Název (obsahuje)</string>
   <string name="search_mode_content">Obsah</string>
   <string name="search_results_matches">%d shod</string>
   <string name="search_results_match">1 shoda</string>
-  <string name="progress_status_permission">Pro zobrazení upozornění (stav stahování, zpracování, stav předčítání), potřebujeme schválení oprávnění. </string>
   <!--Discrete mode settings-->
   <string name="app_name_calculator">Jednoduchá kalkulačka</string>
   <string name="prefs_persecution_cat">Nastavení pro pronásledované</string>
@@ -1069,6 +1363,7 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <string name="sync_group_n">Skupina %d</string>
   <string name="disable_sync">Zakázat synchronizaci</string>
   <string name="open_in_window">Otevřít výsledky v okně</string>
+  <string name="open_result_in_links_window">Otevřít výsledek v okně odkazů</string>
   <!--Custom repositories-->
   <!--Custom document repositories that can store any AndBible-compatible documents. User can easily install documents from such repositories by adding repository url here.-->
   <string name="custom_repositories">Vlastní repozitáře</string>
@@ -1076,10 +1371,8 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <string name="custom_repositories_create_button_label">Přidat vlastní repozitář</string>
   <string name="custom_repositories_info_button_label">Informace</string>
   <string name="repository_specification">Adresa/URL repozitáře</string>
-  <string name="delete_custom_repository">Chcete odstranit tento vlastní repozitář %s?</string>
   <string name="custom_repositories_help1">Pro přidání vlastního repozitáře zde zadejte nebo zkopírujte adresu/URL repozitáře.</string>
   <string name="custom_repositories_help2">Více informací o vlastních repozitářích najdete: %s.</string>
-  <string name="wiki_page">WIKI stránka</string>
   <string name="custom_repositories_help0">Instalací vlastního repozitáře získáte možnost instalovat dokumenty z externího zdroje.</string>
   <string name="duplicate_custom_repository">Repozitář %s již existuje a není možné jej znovu přidat.</string>
   <string name="packages_dir">Adresář balíků (Zip soubory)</string>
@@ -1100,10 +1393,7 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <string name="db_repositories">Repozitáře a související nastavení</string>
   <string name="db_bookmarks">Záložky, poznámky, štítky a studijní složky</string>
   <string name="synchronizing">Synchronizace...</string>
-  <string name="overrideBackup">
-        V síťovém uložišti existuje databáze, která dosud nebyla synchronizována na toto zařízení.
-        Databáze obsahuje %s. Co chcete udělat?
-    </string>
+  <string name="notification_finished">Dokončeno</string>
   <string name="reading_plans_content">Plány čtení a jejich stav</string>
   <string name="bookmarks_contents">Záložky, štítky a studijní složky</string>
   <string name="workspaces_contents">Pracovní prochy a okna</string>
@@ -1123,22 +1413,49 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <string name="reading_progress_calendar">Aktivita čtení</string>
   <string name="reading_progress_cycle">Cyklus %d</string>
   <string name="reading_progress_new_cycle">Nový cyklus</string>
-  <string name="reading_progress_new_cycle_confirm">Zahájit nový cyklus čtení? Sledování vašeho pokroku začne znovu od začátku, přičemž data předchozího cyklu budou zachována.</string>
   <string name="reading_progress_previous_cycle">Předchozí cyklus</string>
   <string name="reading_progress_next_cycle">Další cyklus</string>
-  <string name="cloud_fetch_and_restore_initial">Kopie z Cloudu do tohoto zařízení</string>
-  <string name="cloud_create_new">Kopie z tohoto zařízení do Cloudu</string>
-  <string name="cloud_disable_sync">Zrušit a zakázat synchronizaci</string>
   <string name="cloud_sync_title">Synchronizace</string>
   <string name="reset_sync">Odhlášení</string>
   <string name="prefs_reset_sync_summary">Zakázat synchronizaci a resetovat související nastavení.</string>
-  <string name="sync_confirmation">Opravdu zakázat synchronizaci a resetovat související nastavení?</string>
   <string name="cloud_info">Informace o Cloudu</string>
   <string name="cloud_info_summary">Data v síťovém uložišti: %s Mb</string>
   <string name="sync_adapter">Synchronizační služba</string>
   <string name="sync_adapter_summary">Současná služba: %s</string>
+  <string name="sync_adapter_unavailable">Synchronizace je zakázána, protože uložený backend není na tomto zařízení dostupný. Pro nastavení synchronizace zvolte podporovaný backend.</string>
   <string name="adapters_google_drive">Google Drive</string>
-  <string name="adapters_next_cloud">Next Cloud</string>
+  <string name="google_drive_signin_incomplete">Přihlášení nebylo dokončeno. Tuto kartu můžete zavřít a vrátit se do AndBible.</string>
+  <string name="google_drive_signin_done">Přihlášeno. Tuto kartu můžete zavřít a vrátit se do AndBible.</string>
+  <string name="google_drive_signin_required">Vaše přihlášení ke Google Drive vypršelo nebo bylo zrušeno. Přihlaste se znovu, aby synchronizace mohla pokračovat.</string>
+  <string name="google_drive_no_account">Účet Google nelze pro synchronizaci s Google Drive použít. Ujistěte se, že je v tomto zařízení přidán účet Google (v nastavení zařízení), poté se znovu přihlaste v nastavení synchronizace a vyberte tento účet.</string>
+  <string name="google_drive_signin_interrupted">Přihlášení ke Googlu bylo přerušeno. Zkuste to znovu.</string>
+  <string name="adapters_next_cloud">Nextcloud</string>
+  <string name="adapters_webdav">WebDAV</string>
+  <string name="sync_server_url_hint">Adresa vašeho serveru, např. https://cloud.example.com (https:// se doplní, pokud ji vynecháte)</string>
+  <string name="webdav_server_url_hint">Adresa složky WebDAV, např. https://nas.local/dav/ nebo https://cloud.example.com/remote.php/dav/files/USERNAME/</string>
+  <string name="sync_server_url_missing">Chybí adresa serveru. Zadejte adresu vašeho synchronizačního serveru.</string>
+  <string name="webdav_https_required">Synchronizace vyžaduje zabezpečenou adresu https://.</string>
+  <string name="sync_waiting_for_pass">Čekání na dokončení probíhající synchronizace…</string>
+  <string name="sync_pending_on">Bude zapnuto</string>
+  <string name="sync_pending_off">Bude vypnuto</string>
+  <plurals name="sync_pending_changes">
+    <item quantity="one">%1$d změna</item>
+    <item quantity="few">%1$d změny</item>
+    <item quantity="many">%1$d změny</item>
+    <item quantity="other">%1$d změn</item>
+  </plurals>
+  <string name="sync_pending_leave_title">Použít změny synchronizace?</string>
+  <string name="sync_checking_cloud_title">Kontrola cloudu…</string>
+  <string name="sync_checking_cloud_text">Hledání dat, která už jiná zařízení synchronizovala.</string>
+  <string name="webdav_certificate_title">Certifikát serveru</string>
+  <string name="adapters_icloud_drive">iCloud Drive</string>
+  <string name="webdav_untrusted_certificate_title">Nedůvěryhodný certifikát serveru</string>
+  <string name="webdav_untrusted_certificate_message">Certifikát serveru %1$s není pro Android důvěryhodný. Důvěřujte mu, pouze pokud jej poznáváte, například proto, že jste tento server sami nastavili.\n\nSubjekt: %2$s\nVydavatel: %3$s\nPlatnost: %4$s – %5$s\nSHA-256: %6$s</string>
+  <string name="webdav_trust_certificate">Důvěřovat tomuto certifikátu</string>
+  <string name="webdav_wrong_credentials">Nesprávné uživatelské jméno nebo heslo.</string>
+  <string name="webdav_not_a_folder">Adresa není složka WebDAV.</string>
+  <string name="webdav_certificate_changed">Certifikát serveru se změnil. Synchronizace je pozastavena, dokud nepotvrdíte nový certifikát, na což se AndBible zeptá při příštím otevření nebo synchronizaci v popředí.</string>
+  <string name="webdav_storage_full">Úložiště serveru je plné.</string>
   <string name="auth_server_uri">URL serveru</string>
   <string name="auth_username">Uživatel</string>
   <string name="auth_password">Heslo</string>
@@ -1147,13 +1464,6 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <string name="synchronization_categories">Kategorie synchronizace</string>
   <string name="sync_general_settings">Informace a obecné nastavení</string>
   <string name="sync_introduction">Úvod</string>
-  <string name="are_you_sure">Opravdu?</string>
-  <string name="are_you_sure_reset_local">Místní databáze bude resetována pro  %s obsahem ze síťové sluby.</string>
-  <string name="are_you_sure_reset_cloud">Toto přepíše vaši databázi v síťovém uložišti pro  %s obsahem, který máte v tomto zařízení.</string>
-  <string name="sync_cant_fetch">Verze databáze nebo souboru opravy uložená na síti je vyšší než verze podporovaná touto aplikací.</string>
-  <string name="sync_disabling">Prozatím vypínám synchronizaci pro %s .</string>
-  <string name="sync_update_app">K pokračování synchronizace si prosím aktualizujte aplikaci.</string>
-  <string name="sign_in_failed">Přihlášení k synchronizační službě selhalo.</string>
   <!--... after restoring from backup file-->
   <string name="disabling_sync">Vypínám synchronizaci se síťovým uložištěm. Je potřeba ji po obnově znovu zapnout manuálně.</string>
   <string name="report">Hlášení</string>
@@ -1163,19 +1473,19 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <!--MyBible/MySword module support-->
   <string name="sqlite_cant_read">Soubor nelze číst</string>
   <string name="sqlite_invalid_file">Neplatný modul nebo jméno souboru: %s</string>
+  <string name="module_open_failed">Modul se nepodařilo otevřít: %s</string>
   <string name="sqlite_cant_write">Soubor nelze zapsat (přepsat)</string>
   <string name="install_failed_reason">Instalace modulu selhala; důvod: %s.</string>
   <string name="no_file_manager">Nebyla nalezena žádná aplikace pro výběr souboru. Nainstalujte prosím správce souborů a zkuste to znovu.</string>
   <!--Other / uncategorized-->
-  <string name="app_opened_elsewhere">Aplikace spuštěna jinde</string>
-  <string name="open_here">Otevřít zde</string>
-  <string name="external_link">Externí odkaz</string>
-  <string name="external_link_question">V prohlížeči bude otevřen externí odkaz %s, chcete pokračovat?</string>
+  <string name="external_link_dont_ask_again">Příště se neptat pro %s</string>
   <string name="nameless">Titulek není definován</string>
   <string name="prefs_in_window_bible_bookmark_modal_buttons_title">Akce na jedno kliknutí (Bible)</string>
   <string name="prefs_in_window_gen_bookmark_modal_buttons_title">Akce na jedno kliknutí (Jinde)</string>
   <string name="prefs_in_window_bookmark_modal_buttons_description">Při ťuknutí na text se zobrazí okno s nabídkou akcí. Která tlačítka se mají zobrazit?</string>
   <string name="processing_epub">Zpracováví EPUB: %s</string>
+  <string name="epub_no_readable_chapters">V „%s“ nebyly nalezeny žádné čitelné kapitoly</string>
+  <string name="epub_no_readable_chapters_help">Zkuste importovat jinou kopii tohoto EPUB nebo zkontrolujte, zda obsahuje čitelné kapitoly.</string>
   <string name="buy_development">Koupit vývojové práce</string>
   <string name="buy_development2">Podpora projektu</string>
   <string name="dont_show">
@@ -1184,6 +1494,7 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <string name="pref_font_size_multiplier_title">Násobitel velikosti písma </string>
   <string name="pref_font_size_multiplier_summary_1">Velikosti písma textu vynásobit tímto číslem.</string>
   <string name="pref_font_size_multiplier_summary_2">Užitečné, pokud máte synchronizované zařízení používané s větším písmem.</string>
+  <string name="pref_font_size_multiplier_percent_format">%d %%</string>
   <string name="current_value">Současná hodnota: %s</string>
   <string name="prefs_bible_view_swipe_mode_title">Akce při přejetí prstem doleva / doprava</string>
   <string name="prefs_bible_view_swipe_mode_summary">Gesto přejetí prstem doleva / doprava lze použít k přechodu na další stránku/kapitolu.</string>
@@ -1219,8 +1530,6 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <string name="memorize_include_reference_summary">Přidat odkaz na verš (např. Jan 3:16) jako poslední položku k zapamatování</string>
   <string name="reading_progress_settings">Pokrok a memorování</string>
   <string name="reading_progress_settings_summary">Nastavení automatického sledování, memorování a cvičení psaní</string>
-  <string name="memorize_confirm_unmark">Odebrat stav zapamatování pro %s?</string>
-  <string name="memorize_confirm_remove_target">Odebrat cíl memorování %s?</string>
   <string name="memorize_tab_reading">Čtení</string>
   <string name="memorize_tab_memorization">Memorování</string>
   <string name="memorize_verses_memorized">Zapamatováno</string>
@@ -1246,7 +1555,6 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <string name="llm_reset_usage_title">Resetovat data o využití</string>
   <string name="llm_reset_usage_summary">Vymazat kumulativní sledování tokenů a nákladů</string>
   <string name="llm_reset_usage_confirm_title">Resetovat data o využití?</string>
-  <string name="llm_reset_usage_confirm_message">Tím se vymažou všechna kumulativní data o využití.</string>
   <string name="llm_custom_input_price_title">Cena vstupu ($/Mtoken)</string>
   <string name="llm_custom_output_price_title">Cena výstupu ($/Mtoken)</string>
   <string name="llm_cost_total">Celkem: %1$s</string>
@@ -1260,10 +1568,9 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <string name="llm_parse_error_no_choices">V odpovědi OpenAI nejsou žádné volby</string>
   <string name="llm_parse_error_openai">Nepodařilo se zpracovat odpověď OpenAI: %1$s</string>
   <string name="llm_parse_error_anthropic">Nepodařilo se zpracovat odpověď Anthropic: %1$s</string>
+  <string name="llm_error_empty_response">Model vrátil prázdnou odpověď.</string>
   <string name="llm_error_unknown">Neznámá chyba</string>
   <string name="llm_error_max_iterations">Bylo dosaženo maximálního počtu iterací (%1$d) bez dokončení</string>
-  <string name="llm_continue_iterations_title">Pokračovat?</string>
-  <string name="llm_continue_iterations_message">Agent AI dosáhl svého limitu %1$d iterací bez dokončení. Pokračovat o dalších %2$d iterací?</string>
   <string name="agent_max_iterations_title">Maximální počet iterací agenta</string>
   <string name="agent_max_iterations_summary">Maximální počet iterací před dotazem na pokračování (0 = neomezeno)</string>
   <string name="ask_model_before_run_title">Dotázat se na model před spuštěním</string>
@@ -1304,13 +1611,14 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <string name="prompt_max_iterations_unlimited">Neomezeno</string>
   <string name="prompt_max_iterations_global_default">Globální výchozí (%d)</string>
   <string name="prompt_max_iterations_summary_with_value">Přepsat globální maximální počet iterací pro tuto výzvu. 0 = neomezeno.\nAktuální: %s</string>
+  <string name="prompt_max_iterations_use_global">Použít globální nastavení (%s)</string>
   <!--Prompt Manager-->
   <string name="manage_prompts">Správa výzev AI</string>
   <string name="manage_prompts_summary">Vytvářet a upravovat výzvy AI</string>
   <string name="ai_settings">Nastavení AI</string>
   <string name="ai_connection_settings">Nastavení připojení</string>
   <string name="ai_setup_title">Konfigurovat AI</string>
-  <string name="ai_setup_description">AndBible může pomocí AI překládat text Bible, vysvětlovat verše, vytvářet souhrny a mnoho dalšího. Chcete-li začít, nakonfigurujte připojení k poskytovateli API kompatibilnímu s OpenAI.</string>
+  <string name="ai_setup_description">AndBible může pomocí AI překládat text Bible, vysvětlovat verše, vytvářet shrnutí a další. Pro začátek nastavte připojení k poskytovateli AI, například OpenAI, Anthropic nebo Google Gemini.</string>
   <string name="ai_configure_button">Konfigurovat připojení</string>
   <string name="ai_settings_shortcut_summary">Nastavení připojení AI a výzev</string>
   <string name="ai_provider_tier_recommended">Doporučeno</string>
@@ -1322,7 +1630,6 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <string name="ai_models_summary_none">Žádné modely nejsou nakonfigurovány</string>
   <string name="ai_add_provider">Přidat poskytovatele</string>
   <string name="ai_provider_edit">Upravit</string>
-  <string name="ai_provider_delete_confirm">Smazat poskytovatele \"%1$s\"? Výzvy používající tohoto poskytovatele se vrátí na výchozí hodnotu.</string>
   <string name="ai_provider_api_key_not_set">API klíč není nastaven</string>
   <string name="ai_provider_select_type">Vybrat typ poskytovatele</string>
   <string name="ai_provider_name">Název poskytovatele</string>
@@ -1342,7 +1649,6 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <string name="edit_model_title">Upravit model</string>
   <string name="model_saved">Model uložen</string>
   <string name="model_deleted">Model smazán</string>
-  <string name="model_delete_confirm">Smazat model \"%1$s\"?</string>
   <string name="model_set_default">Nastavit jako výchozí model</string>
   <string name="model_select_provider">Poskytovatel</string>
   <string name="model_supported_badge">✓ Podporováno</string>
@@ -1382,7 +1688,6 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <string name="ai_disclaimer_point8">Vaše data jsou odesílána na servery vámi zvoleného poskytovatele AI. Použitím API klíče přijímáte podmínky a zásady ochrany soukromí tohoto poskytovatele. Lokálně hostované modely jsou možné, ale vyžadují větší technické znalosti a nemusí dosahovat tak dobrých výsledků jako komerční modely.</string>
   <string name="ai_disclaimer_point9">Poskytovatelé AI účtují poplatky za používání API. Odhady nákladů zobrazené v AndBible jsou přibližné — vždy zkontrolujte fakturaci u svého poskytovatele pro skutečné poplatky.</string>
   <string name="ai_disclaimer_accept_title">Přijmout prohlášení o AI</string>
-  <string name="ai_disclaimer_accept_button">Přijímám a přebírám plnou odpovědnost</string>
   <string name="prompt_permission_mode">Režim oprávnění</string>
   <string name="prompt_permission_mode_description">Určuje, kdy je vyžadováno potvrzení uživatele před tím, než AI provede operace zápisu. Nastavení jednotlivých nástrojů níže mohou toto přepsat pro konkrétní nástroje.</string>
   <string name="agent_permission_mode_summary">Určuje, kdy je vyžadováno potvrzení uživatele před operacemi zápisu AI</string>
@@ -1437,6 +1742,7 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <string name="built_in_prompt_notice">Toto je vestavěný prompt a nelze ho upravovat. Použijte \"Kopírovat pro přizpůsobení\" a vytvořte upravitelnou kopii.</string>
   <string name="copy_to_customize">Kopírovat pro přizpůsobení</string>
   <string name="prompt_copied">Prompt zkopírován</string>
+  <string name="prompt_copy_failed">Prompt se nepodařilo zkopírovat. Možná byl smazán.</string>
   <string name="delete_prompt_confirmation">Smazat prompt \"%s\"?</string>
   <string name="prompt_name_required">Název promptu je povinný</string>
   <string name="prompt_template_required">Šablona promptu je povinná</string>
@@ -1497,7 +1803,6 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <string name="default_prompt_custom_desc">Spustí vlastní výzvu na vybrané pasáži</string>
   <string name="default_prompt_custom_template">Proveďte uživatelovo zadání úkolu pro vybranou biblickou pasáž.</string>
   <string name="copy">Kopírovat</string>
-  <string name="delete_prompt_confirm_message">Opravdu chcete smazat tuto výzvu?</string>
   <string name="ai_hide_prompt">Skrýt</string>
   <string name="ai_restore_hidden_prompts">Obnovit skryté výzvy</string>
   <string name="ai_prompt_hidden">Výzva skryta</string>
@@ -1582,8 +1887,6 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <string name="permission_allow_all_session">Povolit všechny nástroje v této relaci</string>
   <string name="permission_allow_always">Vždy povolit \"%1$s\"</string>
   <string name="permission_deny">Zamítnout</string>
-  <string name="permission_always_allow_confirm_title">Vždy povolit?</string>
-  <string name="permission_always_allow_confirm">Opravdu chcete trvale povolit \"%1$s\"?</string>
   <string name="permission_always_allow_confirm_reset_hint">Toto můžete resetovat v nastavení AI.</string>
   <!--Agent Tool Permission Settings-->
   <string name="manage_tool_permissions_title">Oprávnění nástrojů</string>
@@ -1644,6 +1947,8 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <string name="tool_option_default_disabled">Výchozí (zakázáno)</string>
   <string name="tool_option_default_allowed">Výchozí (povoleno)</string>
   <string name="tool_option_default_denied">Výchozí (zamítnuto)</string>
+  <string name="tool_description_info">Zobrazit popis nástroje</string>
+  <string name="tool_permission_mixed">Smíšené</string>
   <!--Per-Prompt Model Override-->
   <string name="prompt_model_override">Model</string>
   <string name="prompt_model_default">Výchozí</string>
@@ -1663,6 +1968,12 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <string name="agent_log_response_received">Odpověď přijata</string>
   <string name="agent_log_saved">Uloženo: %s</string>
   <string name="agent_log_done">Hotovo: %s</string>
+  <string name="agent_activity_title">AI agent</string>
+  <string name="agent_activity_title_in">AI agent: %s</string>
+  <string name="agent_activity_waiting">Čeká na vaše povolení</string>
+  <string name="agent_activity_waiting_for">Čeká na vaše povolení: %s</string>
+  <string name="agent_activity_failed">AI agent selhal</string>
+  <string name="agent_activity_attention_needed">AI agent potřebuje vaši pozornost</string>
   <string name="agent_log_cancelled">Zrušeno</string>
   <string name="agent_already_running">Agent AI již běží. Počkejte nebo ho nejprve zastavte.</string>
   <!--AI Agent Notifications-->
@@ -1680,18 +1991,23 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <string name="my_document_new_name">Dokument %d</string>
   <string name="my_document_create_title">Vytvořit nový dokument</string>
   <string name="my_document_rename_title">Přejmenovat dokument</string>
-  <string name="my_document_delete_confirmation">Smazat dokument \"%s\"?</string>
-  <string name="my_document_cannot_delete_ai_documents">Dokumenty AI nelze smazat, pokud obsahují stránky. Nejprve smažte stránky.</string>
+  <string name="show_secret">Zobrazit</string>
+  <string name="hide_secret">Skrýt</string>
+  <string name="ai_documents_name">AI dokumenty</string>
+  <string name="ai_documents_description">Automaticky generované dokumenty od AI</string>
   <string name="my_document_save_changes">Uložit změny?</string>
   <string name="my_document_no_description">Bez popisu</string>
   <string name="my_document_edit_description">Upravit popis</string>
   <string name="my_document_pages_title">%s – Stránky</string>
-  <string name="my_document_pages_empty">V tomto dokumentu nejsou žádné stránky.</string>
   <string name="my_document_page_rename_title">Přejmenovat stránku</string>
-  <string name="my_document_page_delete_confirmation">Smazat stránku \"%s\"?</string>
+  <string name="my_document_pages_delete_confirmation">Smazat tyto stránky?</string>
+  <string name="my_documents_switch_document">Přepnout dokument</string>
   <string name="my_document_new_page_name">Stránka %1$d</string>
   <string name="my_document_create_page_title">Nová stránka</string>
   <string name="my_document_content_type_label">Typ obsahu</string>
+  <string name="my_document_content_type_markdown">Markdown</string>
+  <string name="my_document_content_type_html">HTML</string>
+  <string name="my_document_pages_empty">V tomto dokumentu nejsou žádné stránky.</string>
   <string name="my_document_import_page">Importovat Markdown/HTML</string>
   <string name="my_document_export_page">Exportovat stránku</string>
   <string name="my_document_imported_page_name">Importováno</string>
@@ -1751,7 +2067,6 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <string name="cloud_doc_show_removed">Zobrazit odstraněné dokumenty</string>
   <string name="cloud_doc_status_removed">Odstraněno z cloudu</string>
   <string name="cloud_doc_status_still_installed">stále nainstalováno zde</string>
-  <string name="cloud_doc_purge_confirm">Trvale odstranit \"%1$s\" z historie cloudu? Pokud je stále nainstalován na jiném zařízení, může jej toto zařízení při příští synchronizaci znovu nahrát do cloudu.</string>
   <string name="cloud_doc_action_download">Stáhnout</string>
   <string name="cloud_doc_action_push">Nahrát do cloudu</string>
   <string name="cloud_doc_action_remove_cloud">Odstranit z cloudu</string>
@@ -1762,8 +2077,6 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <string name="cloud_doc_action_dont_sync">Nesynchronizovat do cloudu</string>
   <string name="cloud_doc_action_allow_sync">Synchronizovat do cloudu</string>
   <string name="cloud_doc_action_purge">Odstranit z historie cloudu</string>
-  <string name="cloud_doc_remove_all_confirm">Odstranit %1$s z cloudu a ze všech vašich zařízení, včetně tohoto?</string>
-  <string name="cloud_doc_remove_cloud_confirm">Odstranit %1$s z cloudu? Kopie na tomto zařízení zůstane zachována; zařízení se zapnutou synchronizací dokumentů jej rovněž odstraní.</string>
   <string name="cloud_doc_sync_now">Synchronizovat nyní</string>
   <string name="cloud_doc_rescan">Znovu prohledat z cloudu</string>
   <string name="cloud_doc_sync_now_download">Stáhnout nové a aktualizované dokumenty</string>
@@ -1775,6 +2088,18 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <string name="cloud_doc_summary_download">Stáhnout %1$d</string>
   <string name="cloud_doc_summary_download_size">Stáhnout %1$d (%2$s)</string>
   <string name="cloud_doc_wifi_waiting">Automatické stahování se spustí přes Wi-Fi.</string>
+  <plurals name="cloud_doc_sync_now_count">
+    <item quantity="one">%1$d dokument</item>
+    <item quantity="few">%1$d dokumenty</item>
+    <item quantity="many">%1$d dokumentu</item>
+    <item quantity="other">%1$d dokumentů</item>
+  </plurals>
+  <plurals name="cloud_doc_sync_now_count_size">
+    <item quantity="one">%1$d dokument (%2$s)</item>
+    <item quantity="few">%1$d dokumenty (%2$s)</item>
+    <item quantity="many">%1$d dokumentu (%2$s)</item>
+    <item quantity="other">%1$d dokumentů (%2$s)</item>
+  </plurals>
   <string name="cloud_doc_sync_now_count_none">Není co přenést</string>
   <string name="cloud_doc_selected_count">Vybráno: %1$d</string>
   <string name="cloud_doc_bulk_skipped">Přeskočeno %1$d nepoužitelných</string>
@@ -1785,4 +2110,436 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <string name="document_sync_started">Synchronizace dokumentů zahájena</string>
   <string name="document_sync_enable_dialog_title">Zahájit synchronizaci dokumentů?</string>
   <string name="document_sync_enable_dialog_nothing">Zatím nejsou žádné dokumenty k přenosu. Nově nainstalované dokumenty se synchronizují automaticky.</string>
+  <string name="help_document_sync_text">Synchronizace dokumentů kopíruje vaše nainstalované Bible, komentáře a další dokumenty do cloudu a udržuje je synchronizované napříč vašimi zařízeními. V tomto zobrazení uvidíte, co je uloženo v cloudu, můžete stahovat nebo nahrávat jednotlivé dokumenty, odebírat dokumenty a řídit, co se synchronizuje do tohoto zařízení.</string>
+  <string name="background_image_title">Obrázek na pozadí</string>
+  <string name="background_image_none">Bez pozadí</string>
+  <string name="background_image_import">Importovat z galerie…</string>
+  <string name="background_image_empty">Zatím žádné importované obrázky. Klepnutím na \"Importovat z galerie…\" nějaký přidáte.</string>
+  <string name="background_image_importing">Importuje se…</string>
+  <string name="background_image_day">Obrázek na pozadí (den)</string>
+  <string name="background_image_night">Obrázek na pozadí (noc)</string>
+  <string name="background_image_opacity_day">Průhlednost obrázku na pozadí (den)</string>
+  <string name="background_image_opacity_night">Průhlednost obrázku na pozadí (noc)</string>
+  <string name="background_image_change">Změnit</string>
+  <string name="color_picker_title">Vyberte barvu</string>
+  <string name="color_picker_presets">Předvolby</string>
+  <string name="color_picker_custom">Vlastní</string>
+  <string name="bookmark_expand_row">Zobrazit celý text</string>
+  <string name="bookmark_collapse_row">Zobrazit méně</string>
+  <string name="bookmark_label_filter">Filtrovat podle štítku</string>
+  <string name="document_quick_all_documents">Všechny dokumenty…</string>
+  <string name="document_quick_tab_recent">Nedávné</string>
+  <string name="document_quick_tab_for_verse">Tento verš</string>
+  <string name="document_quick_tab_last_filter">Poslední filtr</string>
+  <string name="document_quick_tab_all">Vše</string>
+  <!--Round 17e: document list filter/sort/group sheet-->
+  <string name="doc_arrange_title">Filtrovat a řadit</string>
+  <string name="doc_arrange_repository">Repozitář</string>
+  <string name="doc_arrange_all_repositories">Všechny repozitáře</string>
+  <string name="doc_arrange_sort">Pořadí řazení</string>
+  <string name="doc_arrange_group_by">Seskupit podle</string>
+  <string name="doc_arrange_remember">Zapamatovat si tato nastavení</string>
+  <string name="doc_arrange_reset">Obnovit výchozí</string>
+  <string name="doc_arrange_more_filters">Další filtry</string>
+  <string name="doc_arrange_reorder">Změnit pořadí</string>
+  <string name="doc_sort_ascending">Vzestupně</string>
+  <string name="doc_sort_descending">Sestupně</string>
+  <string name="doc_sort_status">Stav</string>
+  <string name="doc_sort_recommended">Nejprve doporučené</string>
+  <string name="doc_sort_name">Název</string>
+  <string name="doc_sort_size">Velikost</string>
+  <string name="doc_group_none">Bez seskupení</string>
+  <!--Round 17e-1: per-value labels for a STATUS-grouped list's headers (documentGroupHeaderLabel
+         in DocumentSelectionScreen.kt), one per DocRow.sortStatusRank value. Distinct from the
+         "doc_sort_status" dimension name ("Status") used in the sort-order sheet.-->
+  <string name="doc_group_status_downloading">Stahuje se</string>
+  <string name="doc_group_status_update_available">K dispozici je aktualizace</string>
+  <string name="doc_group_status_installed">Nainstalováno</string>
+  <string name="doc_group_status_not_installed">Nenainstalováno</string>
+  <string name="prompt_filter_title">Filtrovat prompty</string>
+  <string name="prompt_filter_type">Typ</string>
+  <string name="prompt_type_addon">Doplněk</string>
+  <string name="prompt_type_user">Vlastní</string>
+  <string name="prompt_filter_clear">Vymazat filtry</string>
+  <string name="prompt_favorite_add">Přidat do oblíbených</string>
+  <string name="prompt_favorite_remove">Odebrat z oblíbených</string>
+  <string name="window_unmaximise">Obnovit všechna okna</string>
+  <string name="window_menu_button">Nabídka okna</string>
+  <string name="paste_from_clipboard">Vložit</string>
+  <!--R3 (accessibility audit)-->
+  <string name="sheet_drag_handle">Úchyt pro tažení</string>
+  <!--I3b legacy migration-->
+  <string name="legacy_migration_progress">Aktualizují se vaše data…</string>
+  <string name="legacy_migration_progress_neutral">Aktualizuje se…</string>
+  <string name="legacy_migration_failed_title">Vaše data se nepodařilo aktualizovat</string>
+  <string name="legacy_migration_failed_message">Vaše data z předchozí verze aplikace jsou v bezpečí a na tomto zařízení beze změny. Vyberte, co dál.</string>
+  <string name="legacy_migration_failed_keychain">Uložená hesla z předchozí verze se nepodařilo přečíst. Odemkněte zařízení, poté aplikaci zavřete a znovu otevřete.</string>
+  <string name="legacy_migration_rollback_pending">Aktualizace byla přerušena a ještě není zcela vrácena. Zavřete aplikaci a znovu ji otevřete, aby se vrácení dokončilo.</string>
+  <string name="legacy_migration_save_old_data">Uložit stará data</string>
+  <string name="legacy_migration_send_report">Odeslat hlášení o chybě</string>
+  <string name="legacy_migration_try_again">Zkusit znovu</string>
+  <string name="legacy_migration_try_again_hint">Zavřete aplikaci a znovu ji otevřete, abyste to zkusili znovu.</string>
+  <string name="legacy_migration_restore_backup">Obnovit zálohu</string>
+  <string name="legacy_migration_start_fresh">Začít bez starých dat</string>
+  <string name="legacy_migration_start_fresh_confirm">Vaše stará data zůstanou na tomto zařízení. Můžete je později importovat v Nastavení.</string>
+  <string name="legacy_import_title">Importovat data z předchozí verze aplikace</string>
+  <string name="legacy_import_summary">Nahradit aktuální data daty z předchozí verze aplikace</string>
+  <string name="legacy_import_confirm">Tímto se vaše aktuální pracovní plochy, záložky a další data nahradí daty z předchozí verze aplikace. Kopie vašich aktuálních dat zůstane na tomto zařízení.</string>
+  <string name="legacy_import_reopen">Zavřete aplikaci a znovu ji otevřete, aby se vaše data importovala.</string>
+  <string name="legacy_notice_icloud">Synchronizace nyní používá iCloud Drive. Znovu ji zapněte v Nastavení → Synchronizace. Toto zařízení si ponechá, co mělo; změny z vašich dalších zařízení dorazí po opětovném nastavení synchronizace. Uvolnění starých dat iCloudu: Nastavení → vaše jméno → iCloud → Spravovat úložiště → AndBible.</string>
+  <string name="legacy_notice_nextcloud">Vaše připojení k Nextcloudu bylo převzato, ale synchronizace je vypnutá. Zapněte ji v Nastavení → Synchronizace a zvolte stažení z cloudu nebo vytvoření nových dat.</string>
+  <string name="legacy_notice_nextcloud_unsent">Některé změny na tomto zařízení ještě nebyly odeslány do Nextcloudu. Nebyly odeslány a zůstávají pouze na tomto zařízení.</string>
+  <plurals name="legacy_notice_bookmarks_skipped">
+    <item quantity="one">%1$d záložku se nepodařilo spolehlivě umístit a nebyla importována. Zůstává ve vašich starých datech v tomto zařízení.</item>
+    <item quantity="few">%1$d záložky se nepodařilo spolehlivě umístit a nebyly importovány. Zůstávají ve vašich starých datech v tomto zařízení.</item>
+    <item quantity="many">%1$d záložky se nepodařilo spolehlivě umístit a nebyly importovány. Zůstávají ve vašich starých datech v tomto zařízení.</item>
+    <item quantity="other">%1$d záložek se nepodařilo spolehlivě umístit a nebyly importovány. Zůstávají ve vašich starých datech v tomto zařízení.</item>
+  </plurals>
+  <!--H2: platform-neutral iOS recommendation.-->
+  <string name="tell_friend_message2_device">Je to výkonná, a přesto snadno použitelná offline aplikace pro studium Bible.</string>
+  <string name="webdav_untrusted_certificate_message_device">Certifikát serveru %1$s není pro toto zařízení důvěryhodný. Důvěřujte mu, pouze pokud jej poznáváte, například proto, že jste tento server sami nastavili.\n\nSubjekt: %2$s\nVydavatel: %3$s\nPlatnost: %4$s – %5$s\nSHA-256: %6$s</string>
+  <!--I2c-B-->
+  <string name="custom_repository_https_required">Vlastní repozitáře musí používat zabezpečenou adresu https://.</string>
+  <string name="custom_repository_https_required_refresh">%1$s používá adresu http://. Lze použít pouze repozitáře https://.</string>
+  <string name="document_sync_activity_title">Synchronizace dokumentů</string>
+  <string name="document_sync_enabled">Synchronizace dokumentů zapnuta</string>
+  <string name="document_sync_disabled">Synchronizace dokumentů vypnuta</string>
+  <string name="document_sync_no_transfer">neprobíhá žádný přenos dokumentů</string>
+  <string name="document_sync_settings_summary">%1$s; %2$s</string>
+  <string name="document_sync_transfer_running">Probíhá přenos dokumentů</string>
+  <string name="document_sync_counts">%1$d / %2$d operací</string>
+  <string name="document_sync_idle">Synchronizace dokumentů nečinná: %1$s</string>
+  <string name="document_sync_running">Probíhá synchronizace dokumentů: %1$s</string>
+  <string name="document_sync_finished">Fronta synchronizace dokumentů dokončena: %1$s</string>
+  <string name="document_sync_failed">Fronta synchronizace dokumentů selhala: %1$s</string>
+  <string name="document_sync_incomplete">Synchronizace dokumentů není dokončena: %1$s. Otevřete AndBible a spusťte synchronizaci znovu.</string>
+  <string name="document_sync_cancelled">Synchronizace dokumentů zrušena: %1$s</string>
+  <string name="document_sync_interrupted">Synchronizace dokumentů přerušena: %1$s. Otevřete AndBible a spusťte synchronizaci znovu.</string>
+  <string name="document_sync_operation_push">Nahrávání</string>
+  <string name="document_sync_operation_download">Stahování</string>
+  <string name="document_sync_operation_remove">Odebírání</string>
+  <string name="document_sync_operation_purge">Vymazávání</string>
+  <string name="document_sync_operation_uninstall">Odinstalování</string>
+  <string name="document_sync_operation_label">%1$s %2$s</string>
+  <string name="document_sync_running_detail">%1$s — %2$s</string>
+  <string name="document_sync_running_bytes">%1$s — %2$s: přijato bajtů: %3$d</string>
+  <string name="document_sync_running_bytes_total">%1$s — %2$s: přijato bajtů: %3$d / %4$d</string>
+  <string name="document_sync_finishing">%1$s — %2$s: dokončování operace</string>
+  <string name="release_notice_kicker">AndBible %s</string>
+  <string name="release_notice_headline_start">Vaše Bible,</string>
+  <string name="release_notice_headline_accent">nyní na každém zařízení</string>
+  <string name="release_notice_platform_iphone_ipad">iPhone a iPad</string>
+  <string name="release_notice_video_title">Podívejte se, co je nového v %s</string>
+  <string name="release_notice_video_subtitle">Video prohlídka na YouTube</string>
+  <string name="release_notice_computer_title">Stáhněte si AndBible do počítače</string>
+  <string name="release_notice_computer_subtitle">Windows, Mac a Linux</string>
+  <string name="release_notice_share_title">Sdílejte AndBible s přítelem</string>
+  <string name="release_notice_share_subtitle">Odkaz nebo QR kód · také v nabídce</string>
+  <string name="release_notice_sponsor">Podpořte vývoj</string>
+  <string name="release_notice_website">Navštivte andbible.org</string>
+  <string name="release_notice_free_no_ads">AndBible je zdarma a bez reklam</string>
+  <string name="release_notice_dont_show_again">Již nezobrazovat</string>
+  <string name="release_notice_platform_install">Otevřít návod k instalaci</string>
+  <string name="recommend_intro">Rád bych vám doporučil AndBible.</string>
+  <string name="recommend_body">Je to bezplatná aplikace pro studium Bible bez reklam pro telefony, tablety a počítače.</string>
+  <string name="recommend_get_it">Stáhnete si ji zde: %s</string>
+  <string name="recommend_share_link">Sdílet odkaz</string>
+  <string name="recommend_qr_caption">Naskenujte a stáhněte si AndBible pro telefon, tablet nebo počítač.</string>
+  <string name="desktop_activation_failed">AndBible již běží, ale jeho okno nereagovalo. Přepněte se na běžící instanci a zkuste to znovu. Příchozí soubory nebyly potvrzeny jako doručené.</string>
+  <!--dialog copy: B3a-->
+  <string name="ai_cannot_be_undone_detail">Toto nelze vrátit zpět.</string>
+  <string name="ai_raw_log_delete_lead">Smazat tento protokol?</string>
+  <string name="ai_provider_delete_lead">Smazat poskytovatele „%1$s“?</string>
+  <string name="ai_provider_delete_detail">Prompty, které ho používají, se vrátí k výchozímu poskytovateli.</string>
+  <string name="ai_model_delete_lead">Smazat model „%1$s“?</string>
+  <string name="ai_prompt_delete_named_lead">Smazat prompt „%1$s“?</string>
+  <string name="ai_prompt_delete_lead">Smazat tento prompt?</string>
+  <string name="ai_reset_usage_detail">Součty tokenů a nákladů se vrátí na nulu. Toto nelze vrátit zpět.</string>
+  <string name="ai_reset_usage_button">Resetovat</string>
+  <string name="ai_disclaimer_accept">Přijímám</string>
+  <string name="llm_continue_iterations_lead">Pokračovat dalšími %1$d iteracemi?</string>
+  <string name="llm_continue_iterations_detail">Agent ai dosáhl limitu %1$d iterací, aniž by skončil.</string>
+  <string name="llm_continue_button">Pokračovat</string>
+  <string name="permission_always_allow_lead">Vždy povolit „%1$s“?</string>
+  <string name="permission_always_allow_button">Vždy povolit</string>
+  <string name="ai_bug_report_send_lead">Odeslat hlášení chyby ai?</string>
+  <string name="ai_bug_report_send_button">Odeslat</string>
+  <!--end dialog copy: B3a-->
+  <!--BEGIN generated by sitegen.app_toc, do not edit-->
+  <string name="user_guide_section_getting_started">Začínáme</string>
+  <string name="user_guide_section_reading_workspace">Čtení a pracovní prostory</string>
+  <string name="user_guide_section_bookmarks_notes">Záložky a poznámky</string>
+  <string name="user_guide_section_study_tools">Studijní nástroje</string>
+  <string name="user_guide_section_bible_documents">Biblické dokumenty</string>
+  <string name="user_guide_section_sharing_backup_sync">Sdílení, zálohování a synchronizace</string>
+  <string name="user_guide_section_desktop_platforms">Počítače a platformy</string>
+  <string name="user_guide_section_customisation_advanced">Přizpůsobení a pokročilé možnosti</string>
+  <string name="user_guide_section_help_reference">Nápověda a reference</string>
+  <string name="user_guide_page_getting_started">Instalace a první spuštění</string>
+  <string name="user_guide_page_navigation">Orientace v aplikaci</string>
+  <string name="user_guide_page_verse_action_dialog">Nabídka verše</string>
+  <string name="user_guide_page_windows">Okna</string>
+  <string name="user_guide_page_workspaces">Pracovní prostory</string>
+  <string name="user_guide_page_look_and_feel">Vzhled a nastavení</string>
+  <string name="user_guide_page_speak">Předčítání: poslouchejte Bibli</string>
+  <string name="user_guide_page_bookmarks">Záložky</string>
+  <string name="user_guide_page_labels">Štítky a zvýraznění</string>
+  <string name="user_guide_page_notes">Poznámky</string>
+  <string name="user_guide_page_study_pads">Studijní složky</string>
+  <string name="user_guide_page_search">Hledání</string>
+  <string name="user_guide_page_reading_plans">Plány čtení</string>
+  <string name="user_guide_page_reading_progress">Postup čtení</string>
+  <string name="user_guide_page_memorize">Zapamatovat</string>
+  <string name="user_guide_page_ai">AI asistent pro studium Bible</string>
+  <string name="user_guide_page_usage">Postupy studia</string>
+  <string name="user_guide_page_documents">Knihovna dokumentů</string>
+  <string name="user_guide_page_my_documents">Moje dokumenty a knihy EPUB</string>
+  <string name="user_guide_page_custom_repositories">Vlastní repozitáře</string>
+  <string name="user_guide_page_share">Sdílení</string>
+  <string name="user_guide_page_bible_links">Odkazy na Bibli</string>
+  <string name="user_guide_page_backup_restore">Zálohování a obnovení</string>
+  <string name="user_guide_page_cloud_sync">Synchronizace s cloudem</string>
+  <string name="user_guide_page_document_sync">Synchronizace dokumentů</string>
+  <string name="user_guide_page_desktop">AndBible ve Windows a Linuxu</string>
+  <string name="user_guide_page_platform_differences">Rozdíly mezi platformami</string>
+  <string name="user_guide_page_discrete_build">Diskrétní verze</string>
+  <string name="user_guide_page_customisation">Přizpůsobení</string>
+  <string name="user_guide_page_customisation_custom_css">Vlastní CSS</string>
+  <string name="user_guide_page_customisation_module_creation">Vytváření modulů</string>
+  <string name="user_guide_page_faq">Často kladené otázky</string>
+  <string name="user_guide_page_support">Podpora</string>
+  <string name="user_guide_page_contribute">Přispět</string>
+  <string name="tutorial_title_whats_new_6_0">Novinky v AndBible 6.0</string>
+  <string name="tutorial_title_01_getting_started">Začínáme: instalace a první Bible</string>
+  <string name="tutorial_title_02_finding_your_way">Jak se zorientovat</string>
+  <string name="tutorial_title_03_verse_menu">Nabídka verše</string>
+  <string name="tutorial_title_04_strongs_dictionaries_crossrefs">Strongova čísla, slovníky a křížové odkazy</string>
+  <string name="tutorial_title_05_windows_1_open_and_arrange">Okna, část 1: otevření a uspořádání</string>
+  <string name="tutorial_title_06_windows_2_pin_sync_links">Okna, část 2: připnutí, synchronizace a odkazy</string>
+  <string name="tutorial_title_07_workspaces">Pracovní prostory</string>
+  <string name="tutorial_title_08_bookmarks">Záložky</string>
+  <string name="tutorial_title_09_labels_and_highlights">Štítky a zvýraznění</string>
+  <string name="tutorial_title_10_notes">Poznámky</string>
+  <string name="tutorial_title_11_study_pads">Studijní složky</string>
+  <string name="tutorial_title_12_search_1_basics">Hledání, část 1: základy</string>
+  <string name="tutorial_title_13_search_2_advanced">Hledání, část 2: fráze, zástupné znaky a AND/OR</string>
+  <string name="tutorial_title_14_speak">Předčítání: poslech Bible</string>
+  <string name="tutorial_title_15_reading_plans_and_progress">Plány a postup čtení</string>
+  <string name="tutorial_title_16_backup_and_restore">Zálohování a obnovení</string>
+  <string name="tutorial_title_17_sync_1_google_drive">Synchronizace, část 1: Google Drive</string>
+  <string name="tutorial_title_18_sync_2_more_backends_and_documents">Synchronizace, část 2: Nextcloud, WebDAV a dokumenty</string>
+  <string name="tutorial_title_19_appearance_1_night_mode_fonts_colours">Vzhled, část 1: noční režim, písma a barvy</string>
+  <string name="tutorial_title_20_appearance_2_global_workspace_window">Vzhled, část 2: globální nastavení, nastavení prostoru a okna</string>
+  <string name="tutorial_title_21_document_library">Knihovna dokumentů</string>
+  <string name="tutorial_title_22_load_files_and_custom_repositories">Soubory a vlastní repozitáře</string>
+  <string name="tutorial_title_23_my_documents_and_epub">Moje dokumenty a knihy EPUB</string>
+  <string name="tutorial_title_24_sharing_and_bible_links">Sdílení veršů, studijních složek a biblických odkazů</string>
+  <string name="tutorial_title_25_memorize">Zapamatování: učení veršů nazpaměť</string>
+  <string name="tutorial_title_26_desktop">AndBible na počítači</string>
+  <string name="tutorial_title_27_study_workflows_1_topical_and_sermon">Studijní postupy, část 1: tematické studium a poznámky ke kázání</string>
+  <string name="tutorial_title_28_study_workflows_2_word_study_and_devotions">Studijní postupy, část 2: studium slov a ztišení</string>
+  <string name="tutorial_title_29_ai_1_getting_started">AI asistent, část 1: začínáme</string>
+  <string name="tutorial_title_30_ai_2_prompts">AI asistent, část 2: spouštění promptů</string>
+  <string name="tutorial_title_31_ai_3_tools_data_permissions">AI asistent, část 3: nástroje, vaše data a oprávnění</string>
+  <string name="tutorial_title_32_ai_4_custom_prompts_costs_sync">AI asistent, část 4: vlastní prompty, náklady a synchronizace</string>
+  <!--END generated by sitegen.app_toc, do not edit-->
+  <!--dialog copy: B2a-->
+  <string name="dialog_discard_changes_lead">Zahodit změny?</string>
+  <string name="dialog_keep_editing">Pokračovat v úpravách</string>
+  <string name="dialog_label_delete_lead">Smazat štítek „%1$s“?</string>
+  <string name="dialog_label_delete_detail">Smažou se také jeho poznámky ve studijní složce. Toto nelze vrátit zpět.</string>
+  <plurals name="dialog_label_delete_orphans_detail">
+    <item quantity="one">%1$d záložka nemá žádný jiný štítek.</item>
+    <item quantity="few">%1$d záložky nemají žádný jiný štítek.</item>
+    <item quantity="many">%1$d záložky nemá žádný jiný štítek.</item>
+    <item quantity="other">%1$d záložek nemá žádný jiný štítek.</item>
+  </plurals>
+  <plurals name="dialog_label_delete_both">
+    <item quantity="one">Smazat štítek a %1$d záložku</item>
+    <item quantity="few">Smazat štítek a %1$d záložky</item>
+    <item quantity="many">Smazat štítek a %1$d záložky</item>
+    <item quantity="other">Smazat štítek a %1$d záložek</item>
+  </plurals>
+  <string name="dialog_label_delete_both_consequence">Záložky a jejich poznámky se smažou.</string>
+  <string name="dialog_label_delete_only_consequence">Záložky zůstanou, bez štítku.</string>
+  <plurals name="dialog_bookmarks_remove_lead">
+    <item quantity="one">Odebrat tuto záložku?</item>
+    <item quantity="few">Odebrat %1$d záložky?</item>
+    <item quantity="many">Odebrat %1$d záložky?</item>
+    <item quantity="other">Odebrat %1$d záložek?</item>
+  </plurals>
+  <plurals name="dialog_bookmarks_remove_detail">
+    <item quantity="one">Odebere se také její poznámka.</item>
+    <item quantity="few">Odeberou se také jejich poznámky.</item>
+    <item quantity="many">Odeberou se také jejich poznámky.</item>
+    <item quantity="other">Odeberou se také jejich poznámky.</item>
+  </plurals>
+  <string name="dialog_labels_reset_workspace_lead">Odebrat všechny automaticky přiřazované štítky z této pracovní plochy?</string>
+  <string name="dialog_labels_reset_hidden_lead">Znovu zobrazit všechny skryté štítky?</string>
+  <string name="dialog_labels_reset_shown_detail">Štítky, které jste v seznamu skryli, se znovu zobrazí.</string>
+  <!--end dialog copy: B2a-->
+  <!--dialog copy: B3c-->
+  <string name="install_document_question">Nainstalovat „%s“?</string>
+  <string name="install_action">Nainstalovat</string>
+  <string name="install_from_file_question">Načíst dokumenty ze souboru?</string>
+  <string name="overwrite_files_detail">Tyto soubory již existují:%s</string>
+  <string name="import_studypads_question">Importovat tyto studijní složky?</string>
+  <string name="import_action">Importovat</string>
+  <string name="restore_backup_question">Obnovit dokumenty z této zálohy?</string>
+  <string name="restore_backup_detail">Tento soubor je záloha dokumentů AndBible.</string>
+  <string name="update_document_question">Aktualizovat tento dokument?</string>
+  <string name="update_action">Aktualizovat</string>
+  <string name="download_documents_question">Stáhnout dokumenty?</string>
+  <string name="download_persecution_warning">Pokud žijete v zemi, kde jsou křesťané pronásledováni, možná budete muset být opatrní při stahování křesťanských materiálů přes internet. Místo toho můžete zip soubory dokumentů získat bezpečnějším způsobem a nainstalovat je přes „%1$s“. Všechna stahování ze serverů dokumentů jsou šifrována (HTTPS).</string>
+  <string name="download_action">Stáhnout</string>
+  <string name="download_dont_ask_again">Stáhnout a příště se neptat</string>
+  <string name="download_dont_ask_again_consequence">Stahování se v budoucnu spustí bez této otázky.</string>
+  <string name="passphrase_did_not_work">Přístupová fráze nefungovala.</string>
+  <string name="try_again">Zkusit znovu</string>
+  <string name="interrupted_downloads_lead">Stáhnout tyto dokumenty znovu?</string>
+  <string name="interrupted_downloads_detail">Jejich stahování bylo přerušeno, a proto nebyly nainstalovány.</string>
+  <string name="external_link_open_question">Otevřít tento odkaz v prohlížeči?</string>
+  <string name="open_action">Otevřít</string>
+  <string name="notification_permission_question">Povolit oznámení?</string>
+  <string name="notification_permission_detail">Oznámení zobrazují stav stahování, zpracování a čtení nahlas.</string>
+  <string name="allow_action">Povolit</string>
+  <string name="rate_question">Ohodnotit aplikaci a napsat recenzi?</string>
+  <string name="bug_report_email_question">Odeslat hlášení chyby e-mailem?</string>
+  <string name="continue_action">Pokračovat</string>
+  <string name="delete_search_index_question">Smazat vyhledávací index „%s“?</string>
+  <string name="remove_custom_repository_question">Odebrat vlastní repozitář „%s“?</string>
+  <string name="download_document_question">Stáhnout „%s“?</string>
+  <string name="choose_file_action">Vybrat soubor</string>
+  <string name="old_webview_question">Používat aplikaci se starým WebView?</string>
+  <string name="incomplete_translation_question">Pokračovat s částečným překladem?</string>
+  <string name="rate_action">Ohodnotit</string>
+  <!--end dialog copy: B3c-->
+  <!--dialog copy: B2b-->
+  <string name="my_document_delete_lead">Smazat dokument „%s“?</string>
+  <string name="my_document_page_delete_lead">Smazat stránku „%s“?</string>
+  <string name="my_document_cannot_delete_ai_lead">Dokumenty ai nelze smazat, dokud obsahují stránky.</string>
+  <string name="my_document_cannot_delete_ai_detail">Nejprve smažte stránky.</string>
+  <string name="reading_progress_new_cycle_lead">Zahájit nový cyklus čtení?</string>
+  <string name="reading_progress_new_cycle_detail">Váš postup se bude sledovat od začátku. Data předchozího cyklu zůstanou zachována.</string>
+  <string name="reading_progress_new_cycle_start">Zahájit</string>
+  <string name="reset_plan_lead">Resetovat tento plán?</string>
+  <string name="reset_plan_detail">Datum zahájení a postup v tomto plánu se vymažou.</string>
+  <string name="set_current_day_lead">Nastavit %1$s jako aktuální den?</string>
+  <string name="set_current_day_detail">Všechny předchozí dny se označí jako přečtené.</string>
+  <string name="plan_duplicate_user_plan_lead">Soubor plánu čtení má stejný název jako vestavěný plán.</string>
+  <string name="plan_duplicate_user_plan_detail">Soubor plánu nelze zobrazit v seznamu. Přejmenujte soubor ve složce jsword/readingplan a ponechte příponu .properties.</string>
+  <string name="background_image_delete_lead">Smazat tento obrázek na pozadí?</string>
+  <string name="background_image_delete_detail">Pracovní plochy, které ho stále používají, přejdou na žádný obrázek.</string>
+  <string name="reset_values_lead">Resetovat všechny tyto hodnoty?</string>
+  <string name="revert_setting_lead">Vrátit toto nastavení na zděděnou hodnotu?</string>
+  <string name="revert_setting_confirm">Vrátit</string>
+  <string name="reset_settings_screen_lead">Resetovat nastavení na této obrazovce?</string>
+  <string name="reset_settings_screen_detail">Vrátí se na výchozí hodnoty.</string>
+  <string name="memorize_unmark_lead">Odebrat stav zapamatování pro „%s“?</string>
+  <string name="memorize_remove_target_lead">Odebrat cíl memorování „%s“?</string>
+  <string name="dialog_apply">Použít</string>
+  <string name="dialog_dont_apply">Nepoužít</string>
+  <!--/dialog copy: B2b-->
+  <!--dialog copy: B3b-->
+  <string name="cloud_replace_confirm">Nahradit</string>
+  <string name="cloud_join_plan_title">Cloud už obsahuje data</string>
+  <string name="cloud_join_plan_lead">Pro každou kategorii zvolte, co dělat.</string>
+  <string name="cloud_join_merge">Sloučit</string>
+  <string name="cloud_join_merge_detail">Spojit toto zařízení a cloud</string>
+  <string name="cloud_join_fetch">Kopírovat z cloudu</string>
+  <string name="cloud_join_fetch_detail">Nahradit data tohoto zařízení</string>
+  <string name="cloud_join_create">Kopírovat do cloudu</string>
+  <string name="cloud_join_create_detail">Nahradit data v cloudu</string>
+  <string name="cloud_join_disable">Nesynchronizovat</string>
+  <string name="cloud_join_disable_detail">Tuto kategorii ponechat vypnutou</string>
+  <string name="cloud_join_upload_note">%s: v cloudu zatím nejsou žádná data, budou nahrána z tohoto zařízení.</string>
+  <string name="cloud_join_confirm_title">Spustit synchronizaci?</string>
+  <string name="cloud_join_confirm_lead">Stane se toto:</string>
+  <string name="cloud_join_outcome_merge">%s: sloučeno s cloudem. Nic se neztratí.</string>
+  <string name="cloud_join_outcome_fetch">%s: data v tomto zařízení budou nahrazena daty z cloudu.</string>
+  <string name="cloud_join_outcome_create">%s: data v cloudu budou nahrazena daty z tohoto zařízení.</string>
+  <string name="cloud_join_outcome_disable">%s: zůstává vypnuto.</string>
+  <string name="cloud_join_outcome_upload">%s: nahráno z tohoto zařízení.</string>
+  <string name="cloud_join_warning">Nahrazená data nelze obnovit. Pokud si nejste jisti, nejprve vytvořte zálohu.</string>
+  <string name="cloud_join_next">Další</string>
+  <string name="cloud_join_back">Zpět</string>
+  <string name="cloud_join_start">Spustit synchronizaci</string>
+  <string name="cloud_join_replace">Nahradit a synchronizovat</string>
+  <string name="sign_in_failed_lead">Přihlášení ke službě synchronizace se nezdařilo.</string>
+  <string name="sync_too_old_lead">Tato aplikace je příliš stará na synchronizaci: %s.</string>
+  <string name="sync_patch_gap">Synchronizace %s je pozastavena: na serveru chybí změny z jiného zařízení. Příchozí změny ze všech vašich zařízení jsou pozastaveny, dokud chybějící změny nedorazí nebo je nepřeskočíte; změny z tohoto zařízení se nadále nahrávají. Chcete-li je přeskočit, otevřete nastavení synchronizace.</string>
+  <string name="sync_upload_refused_report">Vaše změny v %s se nepodařilo nahrát při několika synchronizacích po sobě: server nový soubor odmítá. Změny z vašich ostatních zařízení stále přicházejí. Nahlaste prosím tento problém vývojářům.</string>
+  <string name="sync_join_waits">Synchronizace %s čeká: její data v cloudu chybí nebo jsou neúplná (jiné zařízení je možná stále kopíruje do cloudu). Na tomto zařízení se nic nezměnilo. Chcete-li se rozhodnout, co dál, otevřete nastavení synchronizace.</string>
+  <string name="sync_merge_patch_gap">%s se nepodařilo sloučit: na serveru chybí změny z jiného zařízení. Data tohoto zařízení zůstala beze změny a jeho synchronizace je vypnutá. Zapněte jeho synchronizaci znovu, aby se sloučilo bez chybějících změn, nebo místo toho zkopírujte data z cloudu, čímž se data tohoto zařízení nahradí.</string>
+  <string name="sync_merge_skip_gap_lead">Přeskočit chybějící změny a sloučit %s?</string>
+  <string name="sync_merge_skip_gap_detail">Na serveru chybí změny z jiného zařízení. Přeskočené změny na toto zařízení nikdy nedorazí a pozdější změny, které na nich závisejí, mohou být zahozeny. Pokud akci zrušíte, data tohoto zařízení zůstanou beze změny a jeho synchronizace zůstane vypnutá; stále můžete místo toho zkopírovat data z cloudu, čímž se data tohoto zařízení nahradí.</string>
+  <string name="sync_merge_skip_gap">Přeskočit a sloučit</string>
+  <string name="sync_fetch_skip_gap_lead">V %s chybí změny. Přeskočit je?</string>
+  <string name="sync_fetch_skip_gap_detail">Data z cloudu byla zkopírována, ale na serveru chybí změny z jiného zařízení, takže novější změny ze všech vašich zařízení jsou pozastaveny, dokud nedorazí. Přeskočené změny na toto zařízení nikdy nedorazí a pozdější změny, které na nich závisejí, mohou být zahozeny. Můžete také počkat a přeskočit je později v nastavení synchronizace.</string>
+  <string name="sync_skip_gap_not_now">Teď ne</string>
+  <string name="sync_patch_gap_row_title">Chybějící změny: %s</string>
+  <string name="sync_patch_gap_row_summary">Na serveru chybí změny z jiného zařízení, proto jsou příchozí změny ze všech vašich zařízení pozastaveny. Klepnutím přeskočíte chybějící změny na tomto zařízení.</string>
+  <string name="sync_skip_gap_lead">Přeskočit chybějící změny v „%s“?</string>
+  <string name="sync_skip_gap_detail">Chybějící změny z onoho zařízení na toto zařízení nikdy nedorazí a pozdější změny, které na nich závisejí, mohou být zahozeny. Týká se to jen tohoto zařízení: každé z vašich dalších zařízení se musí rozhodnout samo.</string>
+  <string name="sync_skip_gap_confirm">Přeskočit</string>
+  <string name="sync_skip_gap_changed">V „%s“ nebylo nic přeskočeno: chybějící změny už nejsou ty, které jste viděli, nebo je nešlo všechny vypsat. Pokud změny stále chybí, klepněte na ně znovu.</string>
+  <string name="sync_too_old_detail">Data v cloudu používají novější verzi, než tato aplikace podporuje. Synchronizace je prozatím vypnuta; pro její opětovné zapnutí aplikaci aktualizujte.</string>
+  <string name="backup_replace_lead">Nahradit %s zálohou?</string>
+  <string name="backup_replace_detail">Co je nyní v tomto zařízení, bude přepsáno a nelze to obnovit.</string>
+  <string name="reset_database_lead">Resetovat „%1$s“ do výchozího stavu?</string>
+  <string name="reset_database_detail">Všechna data v ní budou trvale smazána. Toto nelze vrátit zpět.</string>
+  <string name="reset_database_button">Resetovat</string>
+  <string name="restore_all_lead">Nahradit vaše poznámky, záložky, studijní složky, plány čtení a pracovní plochy?</string>
+  <string name="restore_or_import_lead">Obnovit nebo importovat: %s?</string>
+  <string name="restore_consequence">Nahradí to, co je v tomto zařízení, zálohou.</string>
+  <string name="import_consequence">Přidá položky ze zálohy k tomu, co je v tomto zařízení.</string>
+  <string name="sync_start_syncing">Zahájit synchronizaci</string>
+  <string name="sync_reset_lead">Odhlásit se a resetovat synchronizaci?</string>
+  <string name="sync_reset_detail">Synchronizaci budete muset nastavit znovu.</string>
+  <string name="webdav_forget_certificate_lead">Zapomenout důvěryhodný certifikát serveru?</string>
+  <string name="webdav_forget_certificate_detail">Při dalším připojení budete znovu požádáni o potvrzení certifikátu.</string>
+  <string name="webdav_forget_certificate_confirm">Zapomenout</string>
+  <string name="cloud_doc_remove_all_lead">Odebrat „%1$s“ z cloudu a ze všech vašich zařízení?</string>
+  <string name="cloud_doc_remove_cloud_lead">Odebrat „%1$s“ z cloudu?</string>
+  <string name="cloud_doc_purge_lead">Trvale odebrat „%1$s“ z historie cloudu?</string>
+  <string name="cloud_doc_remove_all_detail">Smažou se také kopie v tomto zařízení a ve všech ostatních zařízeních se zapnutou synchronizací dokumentů.</string>
+  <string name="cloud_doc_remove_cloud_detail">Kopie v tomto zařízení zůstanou. Zařízení se zapnutou synchronizací dokumentů je odeberou také.</string>
+  <string name="cloud_doc_purge_detail">Zařízení, které ještě má kopii, ji může při další synchronizaci nahrát znovu.</string>
+  <string name="cloud_doc_block_confirm_button">Nesynchronizovat</string>
+  <plurals name="cloud_doc_bulk_remove_all_lead">
+    <item quantity="one">Odebrat %1$d dokument z cloudu a ze všech vašich zařízení?</item>
+    <item quantity="few">Odebrat %1$d dokumenty z cloudu a ze všech vašich zařízení?</item>
+    <item quantity="many">Odebrat %1$d dokumentu z cloudu a ze všech vašich zařízení?</item>
+    <item quantity="other">Odebrat %1$d dokumentů z cloudu a ze všech vašich zařízení?</item>
+  </plurals>
+  <plurals name="cloud_doc_bulk_remove_cloud_lead">
+    <item quantity="one">Odebrat %1$d dokument z cloudu?</item>
+    <item quantity="few">Odebrat %1$d dokumenty z cloudu?</item>
+    <item quantity="many">Odebrat %1$d dokumentu z cloudu?</item>
+    <item quantity="other">Odebrat %1$d dokumentů z cloudu?</item>
+  </plurals>
+  <plurals name="cloud_doc_bulk_purge_lead">
+    <item quantity="one">Trvale odebrat %1$d dokument z historie cloudu?</item>
+    <item quantity="few">Trvale odebrat %1$d dokumenty z historie cloudu?</item>
+    <item quantity="many">Trvale odebrat %1$d dokumentu z historie cloudu?</item>
+    <item quantity="other">Trvale odebrat %1$d dokumentů z historie cloudu?</item>
+  </plurals>
+  <plurals name="cloud_doc_bulk_block_lead">
+    <item quantity="one">Přestat synchronizovat %1$d dokument do cloudu?</item>
+    <item quantity="few">Přestat synchronizovat %1$d dokumenty do cloudu?</item>
+    <item quantity="many">Přestat synchronizovat %1$d dokumentu do cloudu?</item>
+    <item quantity="other">Přestat synchronizovat %1$d dokumentů do cloudu?</item>
+  </plurals>
+  <string name="new_sync_targets_lead">Nyní lze synchronizovat více vašich dat</string>
+  <string name="new_sync_targets_detail">Synchronizovat lze i Moje dokumenty, nastavení ai a postup čtení. Zapněte je v nastavení synchronizace zařízení.</string>
+  <!--end dialog copy: B3b-->
+  <!--welcome screen and link errors-->
+  <string name="welcome_tab_easy">Snadné</string>
+  <string name="welcome_tab_advanced">Pokročilé</string>
+  <string name="welcome_quick_start_title">Rychlý start</string>
+  <string name="welcome_quick_start_message">Stáhněte si doporučené Bible, slovníky a křížové odkazy pro začátek.</string>
+  <string name="welcome_quick_start_button">Stáhnout a začít</string>
+  <string name="welcome_redownload_hint">Nalezeny dřívější dokumenty</string>
+  <string name="welcome_redownload_hint_action">Stáhnout znovu</string>
+  <string name="error_opening_link">Odkaz nelze otevřít. Nebyla nalezena aplikace, která by zvládla: %s</string>
 </resources>

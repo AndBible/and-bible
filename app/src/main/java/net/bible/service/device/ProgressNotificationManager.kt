@@ -17,8 +17,9 @@
 
 package net.bible.service.device
 
-import android.app.*
-import android.content.Intent
+import android.app.Application
+import android.app.NotificationManager
+import android.app.PendingIntent
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.collection.ArraySet
@@ -27,7 +28,6 @@ import android.util.Log
 import net.bible.android.BibleApplication
 import net.bible.android.SharedConstants
 import net.bible.android.activity.R
-import net.bible.android.view.activity.download.ProgressStatus
 import net.bible.service.common.BuildVariant
 import net.bible.service.common.CALC_NOTIFICATION_CHANNEL
 import net.bible.service.common.CommonUtils
@@ -61,6 +61,8 @@ class ProgressNotificationManager {
 
             override fun workProgressed(ev: WorkEvent) = synchronized(this) {
                 val prog = ev.job
+                // search index builds are shown by SearchIndexingService's own foreground notification
+                if (prog.jobID.startsWith(SEARCH_INDEX_JOB_PREFIX)) return@synchronized
                 val done = prog.work
                 progs.add(prog)
 
@@ -120,7 +122,7 @@ class ProgressNotificationManager {
     private fun buildNotification(prog: Progress) {
         Log.i(TAG, "Creating Notification for progress Hash:" + prog.hashCode())
         val app = BibleApplication.application
-        val intent = Intent(app, ProgressStatus::class.java)
+        val intent = notificationActivityIntent(app, openActivityListIntent(app))
         val pendingIntent = PendingIntent.getActivity(app, 0, intent, if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0)
         val builder = NotificationCompat.Builder(app, if(BuildVariant.Appearance.isDiscrete) CALC_NOTIFICATION_CHANNEL else PROGRESS_NOTIFICATION_CHANNEL)
 
@@ -156,6 +158,8 @@ class ProgressNotificationManager {
 
     companion object {
         private const val TAG = "ProgressNotificatnMngr"
+
+        private val SEARCH_INDEX_JOB_PREFIX = Progress.CREATE_INDEX.substringBefore("%s")
 
         const val PROGRESS_NOTIFICATION_CHANNEL="proggress-notifications"
 

@@ -52,7 +52,7 @@
           <div class="menu-item" @click="menuAction(openSettings)">
             <FontAwesomeIcon :icon="faCog"/> {{ strings.viewReadingProgressSettings }}
           </div>
-          <div class="menu-item" @click="menuAction(listenInLoop)">
+          <div v-if="speakAvailable" class="menu-item" @click="menuAction(listenInLoop)">
             <FontAwesomeIcon :icon="faVolumeUp"/> {{ strings.listenInLoop }}
           </div>
           <div class="menu-item" @click="menuAction(openHelp)">
@@ -127,7 +127,7 @@ import TabContainer from '@/components/tabs/TabContainer.vue';
 import {FontAwesomeIcon} from "@fortawesome/vue-fontawesome";
 import {faBrain, faChartLine, faCheck, faCog, faEllipsisV, faEyeSlash, faKeyboard, faQuestionCircle, faRandom, faSort, faTimes, faVolumeUp} from "@fortawesome/free-solid-svg-icons";
 import {inject} from "vue";
-import {memorizationKey, readingProgressSettingsKey} from "@/types/constants";
+import {memorizationKey, modalKey, readingProgressSettingsKey} from "@/types/constants";
 
 const props = defineProps<{ document: MemorizeDocument }>();
 
@@ -154,7 +154,9 @@ const memorizeState = computed<MemorizeState>(() => {
     }
 })
 
-const {strings, android} = useCommon();
+const {strings, android, appSettings} = useCommon();
+// Platform capability, independent of the user's choice to hide the SPEAK modal button.
+const speakAvailable = computed(() => appSettings?.speakSupported !== false);
 const memorization = inject(memorizationKey)!;
 const readingProgressSettings = useReadingProgressSettings(document.value.readingProgressSettings, android);
 provide(readingProgressSettingsKey, readingProgressSettings);
@@ -253,6 +255,8 @@ const bibleUrl = computed(() => {
 });
 
 const menuOpen = ref(false);
+// Back closes the open popup instead of leaving the window (#4118). No registry in isolated component tests.
+inject(modalKey, null)?.registerPopup(menuOpen);
 const menuWrapper = ref<HTMLElement | null>(null);
 
 function toggleMenu() {
@@ -336,6 +340,36 @@ function saveState() {
   margin-top: 0.8em;
 }
 
+// On a phone the four mode tabs (Blur, Scramble, Type, Order) with side-by-side icon and label are wider than
+// the screen, so Order hid behind a horizontal swipe (#4106). Stack icon over label and share the row evenly so
+// every tab is visible. (Higher specificity than TabNavigation's scoped .tab-button rule.)
+@media (max-width: 480px) {
+  .tab-navigation.memorize-mode-selector .tab-button {
+    flex: 1 1 0;
+    min-width: 0;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    padding: 8px 4px;
+    font-size: 12px;
+  }
+
+  // Equal-width phone tabs must contain even long, unbroken translations (#4146).
+  .tab-navigation.memorize-mode-selector .tab-label {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+    text-align: center;
+    line-height: 1.15;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
 </style>
 
 <style scoped lang="scss">
@@ -382,12 +416,9 @@ h2 {
 .menu-trigger {
   cursor: pointer;
   padding: 8px 12px;
-  color: #666;
+  color: var(--accent-mark);
   font-size: 18px;
 
-  .night & {
-    color: #999;
-  }
   .monochrome & {
     color: black;
   }
@@ -401,7 +432,7 @@ h2 {
   right: 0;
   top: 100%;
   background: var(--background-color);
-  border: 1px solid rgba(0, 0, 0, 0.2);
+  border: 1px solid rgba(var(--accent-rgb), 0.2);
   border-radius: 8px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
   z-index: 100;
@@ -410,7 +441,7 @@ h2 {
   animation: dropdown-fade 0.15s ease;
 
   .night & {
-    border-color: rgba(255, 255, 255, 0.3);
+    border-color: rgba(var(--accent-rgb), 0.3);
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
   }
   .monochrome & {
@@ -451,10 +482,10 @@ h2 {
   }
 
   &:hover {
-    background: rgba(0, 0, 0, 0.05);
+    background: rgba(var(--accent-rgb), 0.05);
   }
   .night &:hover {
-    background: rgba(255, 255, 255, 0.1);
+    background: rgba(var(--accent-rgb), 0.1);
   }
   .monochrome &:hover {
     background: rgba(0, 0, 0, 0.1);
@@ -466,5 +497,16 @@ h2 {
   &.memorized {
     color: #4CAF50;
   }
+}
+
+.pureMonochrome {
+  .memorize-wrapper { transition: none; }
+  .memorize-wrapper.memorized-border { border-color: black; }
+  &.night .memorize-wrapper.memorized-border { border-color: white; }
+  .dropdown-menu { animation: none; }
+  .menu-item.memorized { color: black; }
+  &.night .menu-item.memorized { color: white; }
+  .menu-item:hover { background: black; color: white; }
+  &.night .menu-item:hover { background: white; color: black; }
 }
 </style>

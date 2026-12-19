@@ -1,5 +1,37 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <resources>
+  <string name="desktop_webview2_startup_error">AndBible 無法啟動 WebView2，而顯示聖經文字需要它。請從以下位置安裝或修復 Microsoft Edge WebView2 Evergreen Runtime：\n%1$s\n\n詳細資訊請見記錄檔：\n%2$s</string>
+  <string name="desktop_webview2_graphics_error">AndBible 需要 Direct3D 圖形才能透過 WebView2 顯示聖經文字。目前的圖形算繪器為 %1$s。請檢查您的顯示驅動程式與 Direct3D 支援。\n\n詳細資訊請見記錄檔：\n%2$s</string>
+  <string name="desktop_webview2_no_direct3d_adapter">AndBible 需要 Direct3D 12 圖形功能才能透過 WebView2 顯示聖經文字，但此電腦上的所有圖形介面卡均無法用於此用途：%1$s。更新的顯示卡驅動程式可能會有幫助。\n\n詳細資訊請查看記錄檔：\n%2$s</string>
+  <string name="desktop_ui_scale_title">介面縮放</string>
+  <string name="desktop_ui_scale_percent">%d%%</string>
+  <string name="desktop_ui_scale_current_value">目前的值：%s</string>
+  <string name="desktop_ui_scale_effective">%1$d%%（本次工作階段：%2$d%%）</string>
+  <string name="desktop_ui_scale_overridden">%d%%（本次工作階段已覆寫）</string>
+  <string name="desktop_ui_scale_overridden_effective">%1$d%%（本次工作階段已覆寫：%2$d%%）</string>
+  <string name="desktop_ui_scale_summary">調整自動介面縮放。需要重新啟動。聖經文字大小另行設定。</string>
+  <string name="desktop_update_setting_title">檢查更新</string>
+  <string name="desktop_update_interval_daily">每天</string>
+  <string name="desktop_update_interval_weekly">每週</string>
+  <string name="desktop_update_interval_monthly">每月</string>
+  <string name="desktop_update_interval_never">從不</string>
+  <string name="desktop_update_setting_summary">來自 github.com</string>
+  <string name="desktop_beta_update_setting_title">提供公開測試版更新</string>
+  <string name="desktop_beta_update_setting_summary">同時提供公開測試版。關閉時，測試版安裝只會取得正式版。</string>
+  <string name="desktop_update_consent_title">檢查更新？</string>
+  <string name="desktop_update_consent_message">AndBible 可以每週檢查一次 github.com 是否有新版本。GitHub 會看到您的 IP 位址，除此之外不會傳送任何資料。您之後可以在「設定」中變更此選項。</string>
+  <string name="desktop_update_consent_yes">檢查更新</string>
+  <string name="desktop_update_consent_no">不要檢查</string>
+  <string name="desktop_update_available_title">有新版本可用</string>
+  <string name="desktop_update_available_message">AndBible %1$s 已推出。您目前使用的是 %2$s。</string>
+  <string name="desktop_update_download">下載</string>
+  <string name="desktop_update_whats_new">新增功能</string>
+  <string name="desktop_update_snooze_day">明天再提醒我</string>
+  <string name="desktop_update_snooze_week">一週後再提醒我</string>
+  <string name="desktop_update_snooze_month">一個月後再提醒我</string>
+  <string name="desktop_update_skip">略過此版本</string>
+  <string name="desktop_update_dont_notify">不要通知我更新</string>
+  <string name="desktop_update_reenable">您可以在「設定」→「檢查更新」中重新開啟更新檢查。</string>
   <string name="app_name_andbible">AndBible</string>
   <string name="app_name_short">研經工具</string>
   <string name="app_name_medium">研經工具 (AndBible)</string>
@@ -32,6 +64,17 @@
   <string name="other">其他</string>
   <string name="contact">聯絡</string>
   <string name="help_and_tips">說明與提示</string>
+  <string name="help_tab_tips">小提示</string>
+  <string name="help_tab_user_guide">使用指南</string>
+  <string name="help_user_guide_intro">完整的使用指南位於 andbible.org，頁面將在瀏覽器中開啟。</string>
+  <string name="help_user_guide_home">使用指南首頁</string>
+  <string name="help_read_in_user_guide">在使用指南中閱讀</string>
+  <string name="help_in_user_guide">使用指南中的說明</string>
+  <string name="help_matching_section">相符的章節</string>
+  <string name="help_read_page">在使用指南中閱讀：%1$s</string>
+  <string name="help_tutorial_videos">教學影片</string>
+  <string name="help_watch_in_order">依序觀看教學影片</string>
+  <string name="help_play_video">播放影片：%1$s</string>
   <string name="administration">管理</string>
   <string name="rate_application">評分及評論</string>
   <string name="chooce_document">選擇文件</string>
@@ -49,15 +92,20 @@
   <string name="indexing_wait_msg">當索引創建完成時，程式會回到查詢頁面。</string>
   <string name="index_create">建立</string>
   <string name="rebuild_index">重建索引</string>
-  <string name="search_in">在 %s 中尋找</string>
   <string name="do_in_background">背景中繼續</string>
   <string name="rebuild_index_button">重建</string>
   <string name="creating_index_for">正在為 %s 建立索引…</string>
+  <!--Progress texts of JSword jobs (installing and downloading documents)-->
+  <string name="installing_book">正在安裝文件：%s</string>
+  <string name="downloading_job">正在下載：%s</string>
+  <string name="downloading_files">正在下載檔案</string>
+  <string name="install_initializing">正在初始化</string>
+  <string name="install_copying_config">正在複製設定檔</string>
+  <string name="progress_done">完成</string>
   <!--X results in module Y-->
   <string name="search_with_results2">在 %2$s 中找到 %1$s 個結果</string>
   <!--Tasks-->
   <string name="progress_status">進度</string>
-  <string name="task_kill_warning">請稍等！切換至其他程式會中止當前任務。</string>
   <string name="no_tasks_running">當前沒有任務</string>
   <!--Search-->
   <string name="search_words_group_prompt">尋找經文</string>
@@ -68,6 +116,8 @@
   <string name="search_result_count">找到 %d 條記錄</string>
   <string name="search_showing_first">符合條件的結果太多。僅顯示前面的 %d 條</string>
   <string name="search_bible_section_group_prompt">搜尋範圍</string>
+  <string name="search_type_prompt">搜尋類型</string>
+  <string name="search_show_results">顯示搜尋結果</string>
   <string name="search_all_bible">聖經全文</string>
   <string name="search_new_testament">新約</string>
   <string name="search_old_testament">舊約</string>
@@ -80,8 +130,43 @@
   <string name="search_what">尋找 \"%s\"</string>
   <!--Multi-translation search-->
   <string name="search_translations">翻譯版本</string>
+  <string name="recent_searches">最近搜尋</string>
+  <!--F6: the reading toolbar's search mode. NB search_options, not search_settings: the latter
+         already exists (line ~819) as the Settings screen's "search within settings" hint, a
+         different meaning that happens to share the English wording.-->
+  <string name="search_close">關閉搜尋</string>
+  <string name="search_options">搜尋設定</string>
+  <string name="search_submit">搜尋</string>
+  <string name="search_clear">清除搜尋文字</string>
+  <string name="search_engine_changed_reindex">搜尋引擎已更新。需要重新建立搜尋索引，這可能需要一些時間。</string>
+  <string name="search_unsupported_syntax">此搜尋使用了不支援的語法：%s</string>
+  <string name="search_regex">正規表示式（實驗性）</string>
+  <string name="search_regex_summary">正規表示式</string>
+  <string name="search_results_truncated">搜尋耗時過長而被中止。結果不完整，請嘗試較簡單的表示式。</string>
+  <string name="search_invalid_regex">無效的正規表示式：%1$s</string>
+  <string name="search_regex_too_many_wildcards">此正規表示式含有過多開放式萬用字元（例如 .* 或 \\w+）。請減少使用，或加以限縮，例如 .{0,40}。</string>
+  <string name="search_regex_nested_repetition">此正規表示式重複了本身已含重複的群組，例如 (a+)+。這可能需要極長的時間才能比對完成。請改寫以避免巢狀重複。</string>
+  <string name="search_regex_busy">先前的正規表示式搜尋仍在背景執行。請稍後再試；若仍未完成，請重新啟動應用程式。</string>
+  <!--F6: shown while indexing runs inside the reading view's search sheet. Distinct from
+         indexing_wait_msg, which says the user will be taken to the search screen — true of the
+         classic Activity chain, false here, where the search runs in place.-->
+  <string name="search_indexing_then_search">索引建立完成後，將自動執行搜尋。</string>
+  <!--F6 Task 10: shown as a snackbar when the reading view's search finds the active document
+         unsearchable at all — a dictionary or SWORD general book. Replaces two prior silent
+         no-ops (a zero-result search, and an unindexed EPUB that did nothing).-->
+  <string name="search_not_available_for_document">無法搜尋 %1$s</string>
+  <!--Same message when the document has no name to show — reachable when the reading view has no
+         current document at all (e.g. an error page), which is itself one of the unsearchable cases.-->
+  <string name="search_not_available">無法搜尋此文件</string>
+  <string name="search_indexing_notification_title">正在建立搜尋索引</string>
   <string name="choose_translations">選擇翻譯版本…</string>
-  <string name="multi_search_results">%2$d 個翻譯版本中共 %1$d 節經文</string>
+  <string name="multi_search_count_summary">在%2$s中共%1$s</string>
+  <plurals name="multi_search_verse_count">
+    <item quantity="other">%1$d 節經文</item>
+  </plurals>
+  <plurals name="multi_search_translation_count">
+    <item quantity="other">%1$d 個譯本</item>
+  </plurals>
   <string name="search_index_not_created">無索引</string>
   <!--Preferences-->
   <string name="prefs_show_verseno_title">章節號碼</string>
@@ -89,15 +174,25 @@
   <string name="prefs_e_ink_mode_title">黑白模式</string>
   <string name="prefs_eink_mode_summary">單色環境下使用程式，令它更適合 E-ink 裝置。</string>
   <string name="prefs_display_color_mode_title">顏色模式</string>
-  <string name="prefs_display_color_mode_summary">選擇顏色的顯示方式。彩色電子墨水保留黑白為基底，但以彩色顯示書籤顏色、使用中視窗指示器與輔助線 — 適用於彩色電子墨水螢幕。</string>
+  <string name="prefs_display_color_mode_summary">選擇顏色的顯示方式。單色模式僅使用黑色和白色，適用於電子紙螢幕；已標示的書籤會以粗體顯示。彩色電子紙模式外觀與單色模式相似，但會保留書籤的標示與底線顏色，適用於彩色電子紙螢幕。</string>
+  <string name="prefs_use_system_colors_title">使用系統色彩（Material You）</string>
+  <string name="prefs_use_system_colors_summary">跟隨桌布的色彩。工作區顏色與電子紙色彩模式仍優先套用。</string>
+  <string name="prefs_exact_workspace_color_title">使用精確的工作區顏色</string>
+  <string name="prefs_exact_workspace_color_summary">閱讀工具列和目前視窗按鈕會完全依您所選的顏色顯示工作區顏色，而不是由其衍生的較柔和色調。</string>
   <string name="prefs_display_color_mode_normal">一般</string>
   <string name="prefs_display_color_mode_bw">黑白</string>
+  <string name="prefs_display_color_mode_monochrome">單色</string>
   <string name="prefs_display_color_mode_color_eink">彩色電子墨水</string>
   <string name="prefs_eink_settings_cat">電子墨水設定</string>
   <string name="prefs_eink_display_title">電子墨水功能</string>
   <string name="prefs_eink_display_summary">啟用電子墨水專屬功能（翻頁按鈕、捲動輔助線）</string>
   <string name="prefs_disable_animations_title">停用動畫</string>
   <string name="prefs_disable_animations_summary">停用動畫例如流暢捲動。</string>
+  <string name="prefs_show_activity_in_menu_title">在選單中顯示背景活動</string>
+  <string name="prefs_show_activity_in_menu_summary">下載、同步與索引進度以及失敗訊息，顯示於 ⋮ 選單</string>
+  <string name="prefs_system_notifications_title">系統通知</string>
+  <string name="prefs_system_notifications_denied">已在 iOS 設定中關閉</string>
+  <string name="prefs_system_notifications_summary">通知背景作業失敗、AndBible 在背景時完成的長時間下載，以及其進度</string>
   <string name="prefs_disable_click_to_edit_title">停用學習筆記點擊編輯</string>
   <string name="prefs_disable_click_to_edit_summary">需使用編輯按鈕來編輯學習筆記中的內容。</string>
   <string name="prefs_notes_content_type_title">新建書籤筆記的格式</string>
@@ -138,6 +233,13 @@
   <string name="prefs_auto_track_reading_summary">捲動瀏覽章節時自動標記為已讀</string>
   <string name="reading_progress_read_count_scale">已讀\n次數</string>
   <string name="reading_progress_percent_read_scale">已讀\n百分比</string>
+  <string name="monochrome_activity_count">活動次數：%d</string>
+  <string name="monochrome_cell_count">%d x</string>
+  <string name="monochrome_cell_level">%d/4</string>
+  <string name="monochrome_percent">%s%%</string>
+  <string name="monochrome_count">次數：%d</string>
+  <string name="monochrome_level">等級：%d/4</string>
+  <string name="monochrome_buckets">灰色：無；外框：部分；實心：完整或最高等級。選取項目可查看精確數值。</string>
   <string name="reading_progress_percent_label">%d%%</string>
   <string name="reading_progress_history_title">閱讀歷史</string>
   <string name="reading_progress_history_for">%1$s 的閱讀進度</string>
@@ -155,10 +257,19 @@
   <string name="prefs_night_mode_automatic">自動</string>
   <string name="prefs_night_mode_system">系統</string>
   <string name="options_menu_night_mode">夜間模式</string>
+  <string name="options_menu_sync_now">立即同步</string>
+  <string name="exit_sync_title">正在同步變更…</string>
+  <string name="exit_sync_body">正在將您的變更傳送到其他裝置。這可能需要幾秒鐘。</string>
+  <string name="exit_sync_quit_now">立即結束</string>
+  <string name="exit_sync_closing">正在關閉…</string>
+  <string name="sync_now_no_network">沒有網路連線</string>
   <string name="prefs_navigate_to_verse_title">導航到經節</string>
   <string name="prefs_navigate_to_verse_summary">選擇聖經段落時挑選經文章節</string>
   <string name="prefs_open_links_in_special_window_title">連結視窗</string>
   <string name="prefs_open_links_in_special_window_summary">在特殊視窗開啟連結，以便快速查看交叉對照及Strong\'s編號</string>
+  <string name="prefs_trusted_link_domains_title">信任的連結網域</string>
+  <string name="prefs_trusted_link_domains_summary">這些網域的連結會直接開啟，不再詢問。取消勾選網域即可恢復詢問。</string>
+  <string name="prefs_trusted_link_domains_empty">暫時沒有。開啟連結時勾選「不再詢問」，即可加入其網域。</string>
   <string name="prefs_text_size_sample_text">示範文字</string>
   <string name="prefs_screen_keep_on_title">保持螢幕開啟</string>
   <string name="prefs_screen_keep_on_summary">使用此應用程式時，防止螢幕睡眠</string>
@@ -196,6 +307,16 @@
   <string name="workspace_text_options_link_summary">編輯此工作區的文字顯示設定</string>
   <string name="global_text_options_link">全域文字選項</string>
   <string name="global_text_options_link_summary">編輯所有工作區的預設文字顯示設定</string>
+  <string name="text_options_inherited_workspace">工作區</string>
+  <!--Text options of a workspace: the current window keeps its own value of this setting, so a change here does not show in it-->
+  <string name="text_options_window_override_chip">此視窗使用自己的值</string>
+  <!--Confirm dialog lead (opened by tapping the "own value in this window" chip); %s is the setting's name-->
+  <string name="text_options_window_override_confirm">在此視窗中使用工作區的「%s」？</string>
+  <string name="text_options_window_override_confirm_detail">將移除此視窗自己的值。</string>
+  <string name="text_options_window_override_note">目前視窗對此項目有自己的設定，因此在此所做的變更不會顯示在該視窗中。</string>
+  <!--Button: drop the current window's own value so it follows the workspace setting-->
+  <string name="text_options_use_in_window">也用於此視窗</string>
+  <string name="text_options_inherited_global">全域</string>
   <string name="prefs_font_and_colors_title">字型與色彩</string>
   <string name="prefs_text_layout_title">文字排版</string>
   <string name="prefs_strongs_and_morphology_title">Strong\'s 與詞形分析</string>
@@ -217,12 +338,13 @@
   <string name="line_spacing_title">行距</string>
   <string name="line_spacing_summary">設定每行之間距離</string>
   <string name="select_none">全不選</string>
-  <string name="reset_are_you_sure">你確定要重設所有數值嗎？</string>
   <string name="window_pinning_menutitle">視窗釘選</string>
   <string name="hide_window_buttons_title">隱藏視窗按鍵</string>
   <string name="hide_window_buttons_summary">隱藏在聖經視窗右下方的視窗按鍵。你可以長按底部的導覽列，以開啟彈出選單</string>
   <string name="hide_bible_reference_overlay_title">隱藏聖經參考浮動視窗</string>
   <string name="hide_bible_reference_overlay_summary">在全螢幕模式下，不顯示半透明的聖經參考浮動視窗</string>
+  <string name="text_under_window_buttons_title">在視窗按鈕下方顯示經文</string>
+  <string name="text_under_window_buttons_summary">聖經經文延伸至螢幕底部，位於視窗按鈕列下方。關閉時，底部各視窗在按鈕列下方會保留一段空白。</string>
   <string name="full_screen_hide_buttons_pref_title">在全螢幕中隱藏導覽列</string>
   <string name="full_screen_hide_buttons_pref_summary">當切換至全螢幕模式時，自動隱藏底部的導覽列</string>
   <string name="prefs_hide_status_bar_title">隱藏狀態列</string>
@@ -240,6 +362,8 @@
   <string name="word_not_found_in_dictionaries">在任何字典中均未找到該單字</string>
   <string name="prefs_top_margin_title_mm">頂邊界 (%d mm)</string>
   <string name="font_size_title">字型大小</string>
+  <string name="font_preview_verse_number">16</string>
+  <string name="font_preview_verse">神愛世人，甚至將他的獨生子賜給他們，叫一切信他的，不至滅亡，反得永生。</string>
   <string name="font_size_title_pt">字型大小 (%d pt)</string>
   <string name="prefs_font_text_size_summary">調整主要文字大小</string>
   <string name="pref_font_family_label_name">字型家族 (%s)</string>
@@ -252,9 +376,12 @@
   <string name="create_bookmark_with_a_note">新增帶筆記的書籤</string>
   <!--Colors preferences-->
   <string name="prefs_text_colors_menutitle">顏色設定</string>
-  <string name="window_color_settings_title">視窗顏色設定</string>
-  <string name="workspace_color_settings_title">預設工作區顏色設定</string>
+  <string name="global_color_settings_title">顏色設定（全域）</string>
+  <string name="window_color_settings_title">顏色設定（視窗）</string>
+  <string name="workspace_color_settings_title">顏色設定（工作區）</string>
   <string name="color_workspace">工作區顏色</string>
+  <!--Screen-reader state of the workspace colour swatch when the workspace has no colour of its own and follows the theme-->
+  <string name="color_workspace_default">預設</string>
   <string name="color_text">文字顏色</string>
   <string name="color_background">背景顏色</string>
   <string name="colors_day_mode_title">日間模式</string>
@@ -272,6 +399,9 @@
   <string name="copy_settings_to_workspace">工作區</string>
   <string name="copy_settings_to_window">視窗 %1$d (%2$s: %3$s)</string>
   <string name="copy_settings_to_global">全域預設值</string>
+  <string name="copy_settings_to_workspaces">複製到其他工作區…</string>
+  <string name="copy_settings_to_global_defaults">複製到全域預設值…</string>
+  <string name="menu_back">返回</string>
   <string name="change_to_normal">轉換至正常視窗</string>
   <string name="window_pin_mode">釘選</string>
   <!--Notes screen-->
@@ -285,7 +415,6 @@
   <string name="download_source_last_updated">文件列表最後更新：%s</string>
   <string name="download_refreshing_book_list">正在更新文件列表...</string>
   <string name="download_source_message1">文件來自以下來源：</string>
-  <string name="download_document_confirm_prefix">下載</string>
   <string name="error_downloading">下載時出錯。請檢查你的連線。</string>
   <string name="error_downloading_status">提供 %1$s 的伺服器由於 %2$s (%3$d) 出錯。</string>
   <string name="storage_space_warning">SD卡儲存空間不足</string>
@@ -295,20 +424,25 @@
   <string name="chooce_language_hint">語言</string>
   <string name="one_more_back_press">再按返回以關閉程式</string>
   <string name="document_filter_results">%d文件</string>
-  <string name="download_question_title">你想繼續下載文件嗎？</string>
-  <string name="download_question_message">如果你生活在受逼迫的地區，
-在下載基督教的材料時，你或許更要小心。
-取而代之，你可以用 \"從ZIP載入文件\" 功能，
-以更安全的方法取得及安裝 ZIP模組。你確定要繼續進行下載嗎？
-所有下載都是經由加密方式 (HTTPS)。
-</string>
-  <string name="do_not_ask_again">確定。不要再詢問</string>
+  <string name="document_not_in_any_repository">%1$s 不在任何軟體庫中。可能需要手動安裝，或嘗試文件同步。</string>
+  <string name="activity_show_all">顯示全部 (%1$d)</string>
+  <string name="activity_failed_badge">%1$d 項失敗</string>
+  <string name="activity_attention_badge">%1$d 項需要注意</string>
+  <string name="activity_combined_badge">%1$d 項失敗，%2$d 項需要注意</string>
+  <string name="activity_running_description">背景作業執行中</string>
+  <string name="activity_running">執行中</string>
+  <string name="activity_recent">最近</string>
+  <string name="activity_clear_finished">清除已完成項目</string>
+  <string name="activity_title">背景活動</string>
+  <string name="activity_empty">沒有執行中的項目</string>
+  <string name="activity_failed_toast">%1$s — 請見選單</string>
   <string name="recommended_document">建議的！</string>
   <string name="about_version_history">版本歷史: %s</string>
   <string name="download_errors">下載錯誤</string>
   <string name="failed_repositories_message">未能連接以下文件伺服器：\n\n%s\n\n</string>
   <string name="failed_downloads_message">未能下載以下檔案:\n\n%s\n\n</string>
   <string name="cant_delete_document">此文件無法被刪除。</string>
+  <string name="bad_document_warning">此文件有已知問題。</string>
   <!--Install zip file-->
   <string name="install_zip">從檔案載入文件</string>
   <string name="install_zip_module">安裝聖經模組</string>
@@ -318,10 +452,9 @@
   <string name="checking_zip_file">正在檢查所選文件...</string>
   <string name="invalid_module">檔案不包含兼容的SWORD模組</string>
   <string name="install_zip_title">請稍等。正在從檔案載入模組。</string>
-  <string name="overwrite_files">以下文件已經存在: %s 覆寫嗎？</string>
   <string name="overwrite_files_title">覆寫檔案？</string>
   <string name="could_not_overwrite_files">無法覆寫檔案：%s。在此以外，其他安裝成功。</string>
-  <string name="install_do_you_want">你想安裝模組 (%s) 嗎？</string>
+  <string name="module_backup_restore">此檔案是 AndBible 文件備份。要還原其中的文件嗎？</string>
   <!--Daily Reading Plan-->
   <string name="rdg_plan_title">讀經計劃</string>
   <string name="reading_plans_plural">讀經計劃</string>
@@ -329,15 +462,8 @@
   <string name="rdg_plan_day">第 %s 天</string>
   <string name="rdg_plan_set_start_date">設定開始日期...</string>
   <string name="set_current_day">設定為目前日子...</string>
-  <string name="msg_set_current_day_reading_plan">這樣會將今天設為目前日子，並將之前的日子設為已讀。你確定繼續嗎？</string>
   <string name="done">完成</string>
-  <string name="reset_plan_question">你確定要重設這計劃嗎？</string>
   <string name="import_reading_plan">匯入讀經計劃...</string>
-  <string name="plan_duplicate_user_plan">
-SD卡中有使用者jsword/readingplan的讀經計劃
-它與內部讀經計劃名稱相同，不能在此列舉。
-請重新命名至其他名稱，並將副檔名轉為 *.properties
-</string>
   <string name="plan_name_y1ntpspr">新約、詩篇與箴言一年計劃</string>
   <string name="plan_description_y1ntpspr">
 感謝 HEARTLIGHT Internet Magazine
@@ -377,7 +503,8 @@ http://www.heartlight.org 准予使用
   <string name="delete_index">刪除索引</string>
   <string name="about">關於</string>
   <string name="delete_doc">刪除 %s</string>
-  <string name="delete_search_index_doc">刪除 %s 的索引</string>
+  <string name="download_again">重新下載</string>
+  <string name="delete_docs_confirm">要刪除這些文件嗎？</string>
   <!--Verse context menu-->
   <string name="notes">注腳及參考</string>
   <string name="share_verse">分享...</string>
@@ -397,6 +524,7 @@ http://www.heartlight.org 准予使用
   <string name="assign_labels">分配標籤</string>
   <string name="new_item">建立</string>
   <string name="label_name_prompt">標籤名稱</string>
+  <string name="new_label_default_name">標籤 %d</string>
   <string name="label_unlabelled">未有標籤</string>
   <string name="add_bookmark1">書籤</string>
   <string name="add_bookmark3">選取</string>
@@ -410,17 +538,12 @@ http://www.heartlight.org 准予使用
   <string name="auto_assign_labels_title">標籤設定</string>
   <string name="auto_assign_labels">自動分配及最愛標籤</string>
   <string name="auto_assign_labels1">自動將標記至新書籤</string>
-  <string name="auto_assign_labels_primary">自動分配為主要</string>
+  <string name="auto_assign_labels_primary">自動分配為主標籤</string>
   <!--can be removed-->
-  <string name="marker_style">只顯示選中書籤的標記</string>
-  <string name="marker_style_whole_verse">只顯示整節書籤的標記</string>
-  <string name="hide_style">隱藏選中書籤的標記</string>
-  <string name="hide_style_whole_verse">隱藏整節書籤的標記</string>
   <string name="bookmark_warning">此文件中有書籤及/或筆記。</string>
   <string name="bookmark_warning2">
 如果文件結構被修改，更新此文件可能會讓
 這些書籤或筆記移動或消失。</string>
-  <string name="bookmark_warning3">你仍想更新模組嗎？</string>
   <string name="bookmark_warning4">建議你先備份模組後再作更新。</string>
   <!--Sort orders used for Bookmarks and MyNotes-->
   <string name="sort_by_date">日期順序</string>
@@ -450,6 +573,8 @@ http://www.heartlight.org 准予使用
   <string name="rewind">倒帶</string>
   <string name="forward">快進</string>
   <string name="tts_lang_not_available">不支持此語言</string>
+  <string name="tts_engine_not_available">此裝置上的文字轉語音無法運作。請確認系統的文字轉語音設定中已安裝並啟用語音引擎。</string>
+  <string name="tts_audio_focus_denied">無法開始朗讀，因為另一個 App 正在使用音訊。</string>
   <!--Speak - Bible-->
   <string name="speak_speed_title">朗讀速度</string>
   <string name="speak_and_play_earcons_title">朗讀及播放提示聲</string>
@@ -459,6 +584,10 @@ http://www.heartlight.org 准予使用
   <string name="speak_bookmarks_menu_title">朗讀書籤</string>
   <string name="speak_advanced_settings">進階設定</string>
   <string name="speak_sleep_timer_title">睡眠計時器</string>
+  <string name="speak_sleep_timer_minutes">%d 分鐘</string>
+  <string name="speak_sleep_timer_custom">自訂…</string>
+  <string name="speak_sleep_timer_off">關閉</string>
+  <string name="speak_other_settings">其他</string>
   <string name="speak_no_books_available">沒有可朗讀書本</string>
   <string name="speak_general_error">此文件無法開始朗讀</string>
   <string name="repeat_passage">重複段落</string>
@@ -474,19 +603,68 @@ http://www.heartlight.org 准予使用
   <string name="conf_change_chapter">章節改變</string>
   <string name="conf_change_title">標題</string>
   <string name="conf_speak_footnotes">註腳</string>
+  <string name="speak_links">朗讀連結和聖經經文引用</string>
   <string name="conf_speak_sleep_timer">設定睡眠計時器</string>
   <string name="sleep_timer_title">睡眠時間單位為分鐘</string>
   <string name="sleep_timer_set">設定睡眠計時器。已設為：%d分鐘</string>
   <string name="sleep_timer_started">%d分鐘睡眠計時開始</string>
   <string name="sleep_timer_active_at">睡眠計時器尚餘%s分鐘。</string>
   <string name="speak_next">下一個</string>
+  <string name="speak_close_bar">關閉朗讀列</string>
   <string name="speak_previous">上一個</string>
+  <string name="widget_play">播放</string>
   <string name="widget_toggle_sleep_timer">切換睡眠計時器</string>
-  <string name="widget_bookmark_helptext">朗讀書籤按鍵會在這裡顯示</string>
+  <!--Home-screen widgets (#184)-->
+  <string name="widget_speak_name">朗讀</string>
+  <string name="widget_speak_text_name">朗讀並顯示文字</string>
+  <string name="widget_listening_list_name">聆聽清單</string>
+  <string name="widget_verse_name">經文</string>
+  <string name="widget_continue_from">從 %1$s · %2$s 繼續</string>
+  <string name="widget_continue_listening">繼續聆聽</string>
+  <string name="widget_paused">已暫停</string>
+  <string name="widget_percent">%d %%</string>
+  <string name="widget_status_line">%1$s · %2$d %% · %3$s</string>
+  <string name="widget_listening_list_empty_title">尚無朗讀書籤</string>
+  <string name="widget_listening_list_empty_text">帶有「朗讀」標籤的書籤會顯示在這裡。請在朗讀設定中開啟自動書籤，或將該標籤加到任一書籤。</string>
+  <string name="widget_open_app">開啟 AndBible</string>
+  <string name="widget_open_app_to_load">開啟 AndBible 以載入經文</string>
+  <string name="widget_verse_unavailable_no_bible">請安裝聖經以在此顯示經文</string>
+  <string name="widget_verse_unavailable_label_missing">此小工具的標籤已不存在。點選以選擇經文。</string>
+  <string name="widget_verse_unavailable_label_empty">此標籤尚無聖經書籤。點選以選擇其他經文。</string>
+  <string name="widget_verse_unavailable_no_reading_plan">目前沒有啟用的讀經計畫。點選以選擇其他經文。</string>
+  <string name="widget_verse_source_random_whole_bible">隨機經文</string>
+  <string name="widget_verse_source_random_new_testament">隨機經文 · 新約</string>
+  <string name="widget_verse_source_random_psalms_proverbs">隨機經文 · 詩篇與箴言</string>
+  <string name="widget_shuffle">更換經文</string>
+  <string name="widget_speak_verse">朗讀經文</string>
+  <string name="widget_verse_config_title">經文小工具</string>
+  <string name="widget_verse_config_source_label">經文來源</string>
+  <string name="widget_verse_config_source_label_option">標籤</string>
+  <string name="widget_verse_config_source_random">隨機經文</string>
+  <string name="widget_verse_config_random_whole">整本聖經</string>
+  <string name="widget_verse_config_random_nt">新約</string>
+  <string name="widget_verse_config_random_psalms_proverbs">詩篇與箴言</string>
+  <string name="widget_verse_config_source_plan">今日讀經計畫</string>
+  <string name="widget_verse_config_changes">更換頻率</string>
+  <string name="widget_verse_config_daily">每天</string>
+  <string name="widget_verse_config_every_few_hours">每隔數小時</string>
+  <string name="widget_verse_config_on_shuffle">僅在我點選更換時</string>
+  <string name="widget_verse_config_bible">聖經</string>
+  <string name="widget_verse_config_bible_default">預設（%s）</string>
+  <string name="widget_verse_config_show_buttons">顯示更換與朗讀按鈕</string>
+  <string name="widget_verse_config_show_source">顯示來源與日期</string>
+  <string name="widget_verse_config_add">新增小工具</string>
+  <string name="widget_verse_config_save">儲存</string>
+  <string name="widget_verse_source_reading_plan">今日讀經</string>
   <string name="speak_status_stopped">已停止</string>
   <string name="speak_autobookmarking_disabled">自動書籤已停用！</string>
   <string name="system_speak_settings">開啟系統文字轉語音(TTS)設定</string>
   <string name="auto_assing_labels_help1">你可以調整自動分配標籤至你定義的書籤。</string>
+  <!--Round 17b: WORKSPACE-only help intro, replacing the stale values-en/strings.xml copy of
+         auto_assing_labels_help1 that still described the "Selected labels" section this round
+         removed from WORKSPACE. New English string rather than editing the old one, so the ~54
+         existing translations of auto_assing_labels_help1 (still used by ASSIGN) stay intact.-->
+  <string name="auto_assign_labels_help_intro_workspace">您可以在這裡新增、編輯和移除標籤，並調整哪些標籤會自動指派給您建立的書籤。\n\n最近的標籤：最近使用過的標籤。\n其他標籤：所有其他標籤。\n\n使用搜尋列的篩選選項，可以只顯示自動指派或最愛的標籤。</string>
   <!--parameter is ether setting_scope_window or setting_scope_workspace-->
   <string name="setting_scope">此設定應用至%s。</string>
   <string name="setting_scope_window">此視窗</string>
@@ -570,6 +748,7 @@ http://www.heartlight.org 准予使用
   <string name="backup_backup_title">備份目的地</string>
   <string name="backup_backup_message">以分享功能備份至手機或其他目的地 (電郵、Google Drive等)？</string>
   <string name="backup_phone_storage">手機空間</string>
+  <string name="backup_save_to_files">儲存到「檔案」</string>
   <string name="backup_and_restore">備份及回復</string>
   <string name="backup_modules2">備份文件至...</string>
   <string name="backup_app2">備份程式 (.apk file) 至...</string>
@@ -584,15 +763,16 @@ http://www.heartlight.org 准予使用
   <!--Restore = overwrite existing. Import = merge into existing-->
   <string name="backup_restore_from2">從…還原或匯入</string>
   <string name="backup_restore2">還原或匯入</string>
-  <string name="overwrite_something">覆寫 %s？</string>
   <!--What items (study pads, bookmarks etc) user wants to restore from app db backup file?-->
   <string name="restore_database">回復資料庫檔案</string>
-  <string name="restore_confirmation">覆寫我的筆記、書籤、研習筆記、讀經計劃及工作區嗎？</string>
   <string name="restore_success">成功回復我的筆記、書籤、研習筆記、讀經計劃及工作區</string>
   <string name="downloading_backup">正在下載備份檔案...</string>
   <string name="loading_backup">正在從備份載入資料庫</string>
   <string name="backup_success2">成功備份我的筆記、書籤、研習筆記、讀經計劃及工作區</string>
   <string name="backup_modules_success">選擇的模組已成功備份</string>
+  <string name="backup_modules_conflict">備份未完成：%1$s 與 %2$s 都包含檔案 %3$s，但內容不同。請只選擇其中一個，然後再試一次。</string>
+  <!--One of the two books in backup_modules_conflict: book name, its module version, the folder it is installed in.-->
+  <string name="backup_modules_conflict_book">%1$s（版本 %2$s，資料夾 %3$s）</string>
   <string name="backup_modules_email_subject_2">%s 模組備份</string>
   <string name="backup_modules_email_message_2">此附你的 %1$s 模組備份，包含了以下模組: %2$s</string>
   <string name="backup_email_subject_2">%s 資料庫備份</string>
@@ -601,11 +781,35 @@ http://www.heartlight.org 准予使用
   <string name="exported_studypads_message">您的 %s 資料庫（包含所選學習筆記相關的書籤和筆記）已附加</string>
   <string name="restore_unsuccessfull">未能回復資料庫。或許你的資料庫檔案無效。</string>
   <string name="send_backup_file">傳送備份檔案</string>
+  <string name="export_destination_title">匯出到哪裡？</string>
+  <string name="export_destination_message">將匯出檔儲存到此手機，或使用「分享」傳送到其他地方。</string>
+  <string name="send_export_file">傳送匯出檔</string>
   <string name="backup_modules_title">選擇備份模組</string>
   <string name="install_zip_canceled">模組安裝已取消</string>
-  <string name="ask_restore_or_import">%s 的資料庫可以選擇還原（即刪除現有資料庫並載入所選資料庫）或匯入（將所選資料庫匯入現有資料庫）。請選擇操作？</string>
   <string name="restore">回復</string>
   <string name="import2">匯入</string>
+  <!--Name of the user's own copy of an add-on collection label when its name is taken. %1$s: the original name.-->
+  <string name="addon_label_copy_name">%1$s（副本）</string>
+  <!--Add-on bookmark collections (read-only labels installed as add-on modules)-->
+  <!--Label name followed by the add-on module it comes from, e.g. "Comfort · Memory verses". %1$s: label, %2$s: module name.-->
+  <string name="addon_label_with_module">%1$s · %2$s</string>
+  <!--Info line in the label editor of a read-only add-on label. %1$s: the module name.-->
+  <string name="addon_label_from_module">來自附加元件 %1$s</string>
+  <string name="addon_label_from_module_hint">在文件管理員中開啟此附加元件</string>
+  <string name="addon_label_read_only_note">此標籤、其書籤及其研經筆記屬於附加元件，無法編輯。您可以將它標為最愛、選擇此工作區如何顯示它，並為其經文加上自己的書籤。</string>
+  <string name="addon_copy_to_my_labels">複製到我的標籤</string>
+  <!--%1$s: name of the new, editable label.-->
+  <string name="addon_label_copied">已複製到您的標籤「%1$s」</string>
+  <!--Toast when a change to add-on collection content is refused. %1$s: the module name or initials.-->
+  <string name="addon_read_only">此內容來自附加元件 %1$s，無法更改。請使用「複製到我的標籤」以取得可編輯的副本。</string>
+  <!--Same as addon_read_only when the add-on that owns the content is unknown.-->
+  <string name="addon_read_only_unknown">此內容來自附加元件，無法更改。請使用「複製到我的標籤」以取得可編輯的副本。</string>
+  <!--Toast when "Copy to my labels" fails.-->
+  <string name="addon_label_copy_failed">無法複製標籤</string>
+  <!--After a backup restore or StudyPad import. %1$d: the number of skipped items.-->
+  <plurals name="addon_items_skipped">
+    <item quantity="other">已略過 %1$d 個附加元件集合項目。請在標籤上使用「複製到我的標籤」以取得您自己的副本。</item>
+  </plurals>
   <!--First argument is the name of first label, second and third are the counts of labels & bookmarks, respectively-->
   <string name="bookmarks_db_stats">\"%1$s\" 及其他 %2$s 個標籤／學習筆記和 %3$s 個書籤</string>
   <!--About-->
@@ -616,6 +820,9 @@ http://www.heartlight.org 准予使用
   <string name="module_about_repository">分發伺服器：%s</string>
   <string name="module_about_osisId">OSIS ID: %s</string>
   <!--Bug reporting-->
+  <string name="startup_log_folder">記錄檔資料夾</string>
+  <string name="open_log_folder">開啟記錄檔資料夾</string>
+  <string name="startup_report_bug">回報錯誤</string>
   <string name="send_bug_report_title">意見或回報錯誤</string>
   <string name="report_bug_email_subject_3">[%1$s] %2$s %3$s 的問題回報</string>
   <string name="report_bug_big_heading">請在此行以上填寫你的意見及錯誤回報</string>
@@ -637,27 +844,46 @@ http://www.heartlight.org 准予使用
   <string name="doc_type_all">所有類型</string>
   <string name="doc_type_bible">聖經</string>
   <string name="doc_type_commentary">註釋</string>
+  <!--Title of the second reading-toolbar button's quick sheet: commentaries, dictionaries, books and maps-->
+  <string name="documents_sheet_title">文件</string>
   <string name="doc_type_dictionary">字典</string>
   <string name="doc_type_book">書卷</string>
   <string name="doc_type_map">地圖</string>
   <string name="doc_type_addons">附加</string>
+  <!--Round 17e-1: header for a TYPE-grouped list's category that has no dedicated bucket
+         (CrossWire DAILY_DEVOTIONS/GLOSSARY/QUESTIONABLE/ESSAYS/IMAGES etc.), distinct from "All"
+         which means "no specific value / could be any" in a filter context.-->
+  <string name="doc_type_other">其他</string>
+  <string name="document_type_label">文件類型</string>
   <!--Languages-->
   <string name="lang_default">預設</string>
   <!--General-->
   <string name="okay">確定</string>
   <string name="cancel">取消</string>
-  <string name="discard_changes_confirmation">放棄未儲存的變更？</string>
+  <!--Settings editor sheets T5 — SettingsEditorSheet header-->
+  <string name="settings_editor_back">返回</string>
+  <string name="settings_editor_close">關閉</string>
+  <string name="settings_editor_apply">套用</string>
+  <string name="discard">捨棄</string>
+  <string name="remove">移除</string>
+  <string name="overwrite">覆寫</string>
+  <string name="set_current_day_action">設定天數</string>
   <string name="yes">是</string>
   <string name="no">否</string>
   <string name="error">錯誤</string>
   <string name="please_wait">請稍候...</string>
   <string name="all">全部</string>
   <string name="reset_generic">重設</string>
-  <string name="watch_tutorial_video">觀看示範影片 (英文)</string>
+  <string name="watch_tutorial_video_plain">觀看教學影片</string>
   <string name="verse_not_found">找不到節</string>
   <!--Errors-->
+  <string name="crash_recovery_continue">繼續</string>
   <string name="report_error">發送報告</string>
   <string name="error_occurred">發生錯誤</string>
+  <!--#4176: the crash safe mode, shown after the app crashed while starting-->
+  <string name="startup_crash_lead">應用程式在啟動時停止運作</string>
+  <string name="startup_crash_detail">請傳送錯誤報告給我們，以便修正問題。報告包含錯誤詳細資訊，以及您的裝置與應用程式版本資訊。</string>
+  <string name="startup_crash_try_again">再試一次</string>
   <string name="error_occurred_crash_last_time">你上一次使用程式時不幸意外地結束了。請回報錯誤以協助我們修正。謝謝。</string>
   <string name="error_occurred_with_link">發生錯誤。%s</string>
   <string name="error_no_content">選定經節沒有內容</string>
@@ -666,8 +892,28 @@ http://www.heartlight.org 准予使用
   <string name="error_key_not_in_document2">%1$s並沒有在文件%2$s中找到。</string>
   <string name="empty_list">沒有可顯示項目</string>
   <string name="error_skip">暫停</string>
+  <!--#4112: shown at startup when a database file holding the user's data is damaged. %1$s is a comma-separated list of database file names.-->
+  <string name="corrupt_database_headline">AndBible 無法開啟部分資料</string>
+  <string name="corrupt_database_files_detail">無法開啟這些檔案：%1$s。目前沒有更改或刪除任何內容。重設會將它們重新清空，並把每個損毀的檔案保留在此裝置上，檔名會加上 .corrupt- 及日期和時間。</string>
+  <string name="corrupt_database_reset">重設已損毀的資料</string>
+  <!--#4112: the reset of damaged data failed. %1$s is the database file name.-->
+  <string name="corrupt_database_reset_failed">無法重設已損毀的資料：無法移開 %1$s。未做任何變更。您可以重試、傳送錯誤報告或使用「備份及回復」。</string>
+  <!--#4112: notification and widget text when a widget, the media button or the speak notification could not open the app's data because it is damaged.-->
+  <string name="damaged_data_needs_attention">應用程式資料需要處理。點按以開啟應用程式。</string>
+  <string name="debug_test_error">測試錯誤（除錯版本）</string>
+  <string name="bug_report_prepare_failed">無法準備或分享報告。您可以重試，或使用「備份與還原」來儲存您的資料。</string>
+  <string name="bug_report_desktop_text">接下來會詢問您要將錯誤報告檔案儲存在哪裡，然後您會看到將其寄給開發團隊的說明。</string>
   <string name="bug_report_email_title">透過電郵發送問題回報</string>
   <string name="bug_report_email_text">然後，請選擇你想用的電郵程式 (例如Gmail)，將回報發送至開發團隊。</string>
+  <string name="bug_report_manual_title">以電子郵件傳送報告</string>
+  <string name="bug_report_manual_text_saved">報告已儲存至 <b>%1$s</b>。\n\n請寄送電子郵件至 <b>%2$s</b> 並附上該檔案；電子郵件程式無法替您加入附件。建議的主旨：<b>%3$s</b>。請在郵件中告訴我們您做了什麼以及發生了什麼事。</string>
+  <string name="bug_report_manual_text_unsaved">報告已儲存到您選擇的位置。\n\n請寄送電子郵件至 <b>%1$s</b> 並附上已儲存的報告檔案；電子郵件程式無法替您加入附件。建議的主旨：<b>%2$s</b>。請在郵件中告訴我們您做了什麼以及發生了什麼事。</string>
+  <string name="bug_report_subject_suggestion">AndBible %1$s 錯誤：&lt;簡短描述&gt;</string>
+  <string name="bug_report_attach_line">請附上檔案 %1$s</string>
+  <string name="bug_report_copy_subject">複製主旨</string>
+  <string name="bug_report_copy_path">複製檔案路徑</string>
+  <string name="bug_report_open_folder">開啟資料夾</string>
+  <string name="bug_report_copy_address">複製地址</string>
   <!--Notifications-->
   <string name="notification_channel_tts_status">文字轉語音</string>
   <string name="notification_channel_progress_status">文件下載等的進度狀態通知</string>
@@ -691,24 +937,43 @@ http://www.heartlight.org 准予使用
   <string name="search_settings">搜尋設定</string>
   <string name="dismiss">取消</string>
   <string name="workspace_listing_with_current">%s(現時)</string>
+  <string name="workspace_manage_workspaces">管理工作區…</string>
   <!--Beta notice-->
   <string name="beta_notice_title">這是beta版本！</string>
-  <string name="beta_notice_content_1">
-在Beta版本中，有些功能尚未完全測試，
-因此或會導致預料以外的狀況。
-我們建議一般使用者使用穩定版。
-</string>
-  <string name="beta_notice_content_2">
-Beta用家請透過 %s 、或Google Play回報錯誤。</string>
-  <string name="beta_notice_content_3">如果你是程式員，請考慮透過 %s 參與除錯。 :-)</string>
-  <string name="beta_notice_github_issues">Github問題</string>
-  <string name="beta_notice_github">Github</string>
+  <string name="beta_notice_github_issues">GitHub問題</string>
+  <string name="beta_notice_github">GitHub</string>
   <string name="beta_notice_dismiss_until_update">關閉至下一次更新</string>
-  <string name="stable_notice_title">程式已更新！</string>
-  <string name="upgrade_video_message">請參看影片以觀看此版本的新功能 (%s)。</string>
-  <string name="stable_notice_par1">新版本 %1$s 的 %2$s 已成功安装！</string>
-  <string name="new_sync_targets_notice_title">有新的同步設定可用</string>
-  <string name="new_sync_targets_notice_message">此版本的 AndBible 新增了額外的同步目標：我的文件、AI 設定和閱讀進度。如果您想啟用這些功能，可以在裝置同步功能設定中進行設定。</string>
+  <!--The developer's special notice above the standard beta notice (BetaNotice, :sharedUi). One whole
+         paragraph, list item or link text per string; %s placeholders take links or menu item names.-->
+  <string name="beta_special_heading">開發者給測試版使用者的特別通知（2026 年 11 月）</string>
+  <string name="beta_special_intro_android">歡迎使用 AndBible 6.0 測試版！這是 AndBible 歷史上最大的變革。整個應用程式已使用新的使用者介面工具套件重寫，介面也一併重新設計：每個畫面都經過檢視，其中大多數在全新的 Material 3 外觀之上，還獲得了顯著的易用性改進。</string>
+  <string name="beta_special_intro_ios">歡迎使用 AndBible 6.0 測試版！如果您用過 iOS 版 AndBible 1.0，這是一項重大改變：6.0 版以共用的 AndBible 應用程式取而代之，同一個應用程式可在 Android、iPhone、iPad、Apple Silicon Mac、Windows 和 Linux 上執行。它建立在服務 Android 使用者十多年的程式碼之上，以新的使用者介面工具套件重寫，介面也一併重新設計：每個畫面都經過檢視，其中大多數獲得了顯著的易用性改進。</string>
+  <string name="beta_special_intro_desktop">歡迎使用 AndBible 6.0 測試版，也歡迎使用 Windows 和 Linux 上的 AndBible！這是 AndBible 的第一個桌面版本：同一個應用程式現在可在 Android、iPhone、iPad、Apple Silicon Mac、Windows 和 Linux 上執行。它建立在服務 Android 使用者十多年的程式碼之上，以新的使用者介面工具套件重寫，介面也一併重新設計：每個畫面都經過檢視，其中大多數獲得了顯著的易用性改進。</string>
+  <string name="beta_special_redesign">重新設計的介面：更清楚的選單、設定與對話框，更一致的導覽，以及整個應用程式中許多細微的操作流程改進。</string>
+  <string name="beta_special_data_kept">您的功能、資料和設定都完整保留。</string>
+  <string name="beta_special_platforms">同一個應用程式現在可在 Android、iPhone、iPad、Apple Silicon Mac、Windows 和 Linux 上執行。新平台也在測試中。</string>
+  <string name="beta_special_additions_android">兩項較小的新增功能：WebDAV 同步（您自己的伺服器、NAS 或任何 WebDAV 服務，此外還有 Google Drive 和 Nextcloud），以及更新後會自動重建一次的新搜尋索引。</string>
+  <string name="beta_special_one_app">一個應用程式，用於您所有的裝置：在手機、平板和電腦上享有相同的功能與操作流程。</string>
+  <string name="beta_special_sync_ios">透過 Nextcloud、WebDAV（您自己的伺服器、NAS 或任何 WebDAV 服務）或 iCloud Drive 在您的裝置之間同步。</string>
+  <string name="beta_special_sync_desktop">透過 Nextcloud 或 WebDAV（您自己的伺服器、NAS 或任何 WebDAV 服務）在您的裝置之間同步。</string>
+  <string name="beta_special_feedback">如果有任何功能缺失、運作方式與以往不同或變得更難找到，請告訴我們，即使那可能是刻意的設計。</string>
+  <string name="beta_special_backup">測試前先備份是個好主意（主選單 → %s）。</string>
+  <string name="beta_special_beta_warning">這是測試版：並非所有功能都已完成或經過完整測試，可能含有錯誤。使用它即表示您是測試人員，您的錯誤報告能讓正式版更好。</string>
+  <string name="beta_special_leave_beta_android">如果您並非有意測試，可以退出%s並回到穩定版。</string>
+  <string name="beta_special_report">請透過 %1$s（建議）或主選單 → %2$s 回報錯誤。</string>
+  <string name="beta_special_report_android">請透過 %1$s（建議）、Google Play 或主選單 → %2$s 回報錯誤。</string>
+  <string name="beta_special_other_devices_title">您其他裝置上的 AndBible</string>
+  <string name="beta_special_other_devices_intro">同一個測試版適用於您所有的裝置：</string>
+  <string name="beta_special_other_android">Android：加入%1$s，或從 %2$s 上最新的測試版發行版下載 APK。</string>
+  <string name="beta_special_play_beta_link">Google Play 上的測試計畫</string>
+  <string name="beta_special_other_apple">iPhone、iPad 和 Apple Silicon Mac：安裝 Apple 的 TestFlight 應用程式並加入%s。</string>
+  <string name="beta_special_testflight_link">AndBible 公開測試版</string>
+  <string name="beta_special_other_desktop">Windows (.msi) 和 Linux (.deb 或 AppImage)：請從 %s 上最新的測試版發行版下載。</string>
+  <string name="beta_special_installation_guide">詳細的逐步說明請見%s。</string>
+  <string name="beta_special_installation_guide_link">安裝指南</string>
+  <string name="beta_special_regards">敬上，Tuomas</string>
+  <string name="beta_special_sponsor">附註：您可以透過%s在經濟上支持 AndBible 的開發。</string>
+  <string name="beta_special_sponsor_link">贊助開發工時</string>
   <string name="open_settings">開啟設定</string>
   <!--History-->
   <string name="history_for">歷史 (%1$s: 視窗 %2$d)</string>
@@ -735,8 +1000,10 @@ Beta用家請透過 %s 、或Google Play回報錯誤。</string>
   <string name="help_search_title">搜尋</string>
   <!--TODO: to be removed-->
   <string name="help_search_text2">搜尋文字可包含特殊字元，如 *、AND、OR、NOT</string>
+  <string name="help_search_bible">選擇詞語的比對方式：「所有詞語」會找出包含每個詞語的經文，「任一詞語」會找出至少包含一個詞語的經文，「片語」則會找出依該順序相連的詞語。\n\n搜尋時您也可以使用 * 和 ? 作為萬用字元（例如 bless* 可比對 blessed 和 blessing），用 AND、OR 和 NOT 組合詞語，並直接搜尋 Strong 編號（例如 strong:h0430）。</string>
+  <string name="help_search_epub">選擇詞語的比對方式：「所有詞語」會找出包含每個詞語的段落，「任一詞語」會找出至少包含一個詞語的段落，「片語」則會找出依該順序相連的詞語。\n\n「原始查詢語法」會將您的文字原封不動傳給搜尋引擎，因此您可以自己撰寫查詢：grace AND faith、grace OR faith、grace NOT faith、\"hope of glory\" 表示精確片語、bless* 可比對任何以 bless 開頭的詞，grace NEAR faith 可找出彼此相近的詞。</string>
   <string name="help_search_details">詳情請參閱 %s。</string>
-  <string name="help_apache_lucene">Apache Lucene - 查詢解析器語法</string>
+  <string name="help_search_syntax">搜尋語法</string>
   <string name="help_fts5">FTS5 全文查詢語法</string>
   <string name="help_workspaces_title">工作區</string>
   <string name="help_workspaces_text">
@@ -745,13 +1012,16 @@ Beta用家請透過 %s 、或Google Play回報錯誤。</string>
 從工具列向下滑動，可以快速打開工作區。
 您還可以在工具列上左右滑動，以切換到上一個/下一個工作區。
 </string>
+  <string name="help_study_tools_title">研經工具</string>
+  <string name="help_study_tools_text">點按 Strong\'s 編號，可在字典中查詢經文背後的希臘文或希伯來文原詞。點按交叉參考，可在連結視窗中閱讀，而不會失去您在經文中的位置。</string>
+  <string name="help_look_and_feel_title">外觀</string>
+  <string name="help_look_and_feel_text">夜間模式、字型大小和字型、顏色以及邊界位於選項選單（右上角的三個點）中的「文字選項」。可以為所有工作區、某個工作區或單一視窗分別設定。</string>
   <string name="help_hidden_features_title">隱藏捷徑</string>
   <string name="help_hidden_features_text">
 在工具列向下滑動以顯示工作區選項。
 長按視窗按鍵以最小化。
 長按朗讀按鍵以進入朗讀設定。
-長按經文位置以跳轉至文件選擇。
-長按返回鍵以進入閱讀歷史。</string>
+長按經文位置以跳轉至文件選擇。</string>
   <string name="help_window_pinning_title">視窗釘選</string>
   <string name="help_window_pinning_text">
 你可以從選單啟用視窗釘選。
@@ -759,8 +1029,13 @@ Beta用家請透過 %s 、或Google Play回報錯誤。</string>
 已釘選的視窗會優先顯示，之後到未釘選的視窗。
 例如你可以將聖經文件釘選，再以未釘選的方法開啟註解或地圖等，在查經時方便同時閱讀其他參考文件。</string>
   <!--Welcome text-->
-  <string name="redownload_documents">快速重新下載</string>
-  <string name="welcome_message">感謝你下載 %s。現時並未有下載聖經或文件。請下載至少一份文件，或從Zip備份檔案匯入。</string>
+  <string name="welcome_intro">您的資料庫中還沒有任何文件。新增一些文件即可開始使用。</string>
+  <string name="welcome_redownload_row_hint">從先前安裝過的文件中挑選</string>
+  <string name="welcome_download_row_hint">瀏覽線上目錄</string>
+  <string name="welcome_restore_row_hint">含有書籤與筆記的資料庫檔案</string>
+  <string name="welcome_link_website">網站</string>
+  <string name="welcome_link_github">GitHub</string>
+  <string name="welcome_link_video">影片</string>
   <!--Supported file formats for documents-->
   <!--argument is app_name_andbible (AndBible).-->
   <string name="choose_file">您需要選擇載入到 %s 的檔案。</string>
@@ -774,14 +1049,10 @@ Beta用家請透過 %s 、或Google Play回報錯誤。</string>
   <string name="format_ttf">TTF 字型（*.ttf）</string>
   <string name="format_csv_prompts">AI 提示詞外掛（*.csv）</string>
   <string name="format_studypads">來自 AndBible 資料庫的學習筆記（*.abdb）</string>
-  <string name="redownload_message">
-找到書本及文件列表。點選下方下載。
-</string>
   <!--Uncategorized-->
   <string name="close">關閉</string>
+  <string name="reading_toolbar_options">更多選項</string>
   <string name="something_with_parenthesis">%1$s (%2$s)</string>
-  <string name="first_time_help_do_not_show_again">我明白</string>
-  <string name="first_time_help_show_next_time">下次再顯示</string>
   <string name="strongs_mode_title">還擇Strong\'s模式</string>
   <string name="download_dialog_message">以下的書本無發下載：</string>
   <string name="journal_description">使用者可自行編輯研習筆記及標記書籤</string>
@@ -800,7 +1071,6 @@ Beta用家請透過 %s 、或Google Play回報錯誤。</string>
   <string name="give_passphrase_for_module">%s 文件已加密，需要密碼解鎖。</string>
   <string name="unlock_module">設定模組密碼</string>
   <string name="unlock_info">加密模組解鎖資訊</string>
-  <string name="try_again_passphrase">密碼無效，要再試嗎？</string>
   <string name="show_unlock_info">模組及解鎖資訊</string>
   <string name="prefs_experimental_features_title">實驗性功能</string>
   <string name="prefs_experimental_features_summary">選擇要啟用的實驗性功能。這些功能仍在開發中，可能會變更或移除</string>
@@ -833,9 +1103,6 @@ Beta用家請透過 %s 、或Google Play回報錯誤。</string>
   <string name="active_window_indicator_summary">在使用中的視窗角落顯示標示</string>
   <string name="app_licence_title">開源許可</string>
   <string name="how_to_contribute">如何可以貢獻？</string>
-  <string name="confirm_delete_bookmarks">你希望移除 %d 書籤及它的筆記嗎？</string>
-  <string name="confirm_delete_orphaned_bookmarks">所選標籤附加在 %d 個無其他標籤的書籤上。是否同時刪除這些書籤和標籤？</string>
-  <string name="delete_label_and_bookmarks">刪除標籤和書籤</string>
   <string name="delete_label_only">僅刪除標籤</string>
   <string name="module_size_megabytes">%.1f MB</string>
   <string name="tell_friend_title">分享給朋友</string>
@@ -866,8 +1133,6 @@ Beta用家請透過 %s 、或Google Play回報錯誤。</string>
   <string name="old_webview">Android Webview 封包太舊 (%1$s)。您需要將 Android WebView 封包升級到至少%2$s版本以使用%3$s。對於大多數裝置，可以透過%4$s升級。</string>
   <string name="play">Google Play</string>
   <string name="proceed_anyway">忽略並繼續</string>
-  <string name="proceed">繼續</string>
-  <string name="rate_title">評分及評論此app</string>
   <string name="rate_message5">
         鼓勵及詳細的評論將有效地幫助 And Bible 開源計劃。謝謝你
     </string>
@@ -914,13 +1179,11 @@ Beta用家請透過 %s 、或Google Play回報錯誤。</string>
   <string name="display_mode_underline">底線</string>
   <string name="display_mode_marker">僅標記</string>
   <string name="display_mode_hidden">隱藏</string>
+  <string name="display_mode_inherit">與所選項目相同</string>
   <string name="workspace_override_indicator">此標籤具有特定工作區的顯示模式</string>
   <string name="primary_label">主標籤</string>
   <string name="favourite_label">最愛標籤</string>
   <string name="edit_label">編輯標籤</string>
-  <string name="delete_label_confirmation">你希望移除書籤「%s」嗎？對應的研習筆記亦會被移除。</string>
-  <string name="bookmark_underline_style_arbitrary">選取書籤的底線樣式</string>
-  <string name="bookmark_underline_style_whole_verse">將整節書籤底線</string>
   <string name="active_labels">選擇標籤</string>
   <string name="recent_labels">最近標籤</string>
   <string name="other_labels">其他標籤</string>
@@ -929,7 +1192,7 @@ Beta用家請透過 %s 、或Google Play回報錯誤。</string>
   <string name="book_menu_show_long_book_name">顯示詳細書名</string>
   <string name="book_menu_show_progress_bars">顯示進度條</string>
   <string name="reset_workspace_labels">你想重設此工作區的自動標示及最愛設定嗎？</string>
-  <string name="reset_hide_labels">你想重設隱藏標籤設定嗎？</string>
+  <string name="clear_auto_assign_labels">清除自動指派標籤</string>
   <string name="reorder">重新排列</string>
   <string name="system_items">系統行動</string>
   <string name="system_items1">更多</string>
@@ -939,8 +1202,10 @@ Beta用家請透過 %s 、或Google Play回報錯誤。</string>
   <string name="prefs_double_tap_to_fullscreen_title">雙點以進入全螢幕模式</string>
   <string name="prefs_double_tap_to_fullscreen_summary">雙點以進入全螢幕模式</string>
   <string name="toggle_fullscreen">全螢幕</string>
+  <string name="desktop_fullscreen_hint">按 Esc 或 F11 退出全螢幕</string>
+  <string name="ios_fullscreen_hint">連按兩下或點選按鈕即可退出全螢幕。</string>
+  <string name="desktop_exit_fullscreen">退出全螢幕</string>
   <string name="exit_fullscreen">雙點以離開全螢幕模式</string>
-  <string name="reset_app_prefs">你希望重設所有偏好嗎？</string>
   <string name="label_red">紅色</string>
   <string name="label_green">綠色</string>
   <string name="label_blue">藍色</string>
@@ -951,7 +1216,6 @@ Beta用家請透過 %s 、或Google Play回報錯誤。</string>
   <string name="reset_databases_title">重設資料庫</string>
   <string name="reset_databases_description">將各資料庫重設為初始空白狀態。此操作無法復原。</string>
   <string name="last_crash_info_title">上次當機資訊</string>
-  <string name="reset_database_confirm">此操作將永久刪除 \"%1$s\" 中的所有資料並將其重設為初始狀態。此操作無法復原。\n\n確定要繼續嗎？</string>
   <string name="reset_database_success">資料庫已成功重設</string>
   <string name="reset_something">重設：%1$s</string>
   <string name="export">匯出</string>
@@ -1000,19 +1264,42 @@ Beta用家請透過 %s 、或Google Play回報錯誤。</string>
   <string name="instructions_for_translators">給翻譯者的指示</string>
   <string name="questions_title">問題？</string>
   <string name="bookmark_style">書籤樣式</string>
+  <string name="bookmark_style_preview_sample">神愛世人</string>
+  <string name="bookmark_style_selection">選取文字書籤</string>
+  <string name="bookmark_style_whole_verse">整節經文書籤</string>
+  <!--Switch in the label editor: reveals a separate style picker for whole-verse bookmarks.-->
+  <string name="bookmark_style_whole_verse_custom">整節經文書籤使用不同樣式</string>
+  <!--Round 15a: the label-list style tags name the AXIS; the decoration itself shows the style.-->
+  <string name="bookmark_style_tag_selection">選取文字</string>
+  <string name="bookmark_style_tag_whole_verse">整節經文</string>
+  <string name="bookmark_style_tag_workspace">工作區</string>
+  <string name="show_style_examples">顯示樣式範例</string>
+  <string name="labels_search_section">搜尋</string>
+  <string name="labels_filter_section">顯示</string>
+  <string name="labels_filter_auto_assign">僅自動指派標籤</string>
+  <string name="labels_filter_favourite">僅最愛標籤</string>
+  <!--Round 15a: the labels help legend. No %s placeholders — the icon is its own column.-->
+  <string name="manage_labels_help_checkbox">勾選標籤即可將其指派給此書籤。</string>
+  <string name="manage_labels_help_primary">主標籤。書籤會顯示它的顏色和樣式。</string>
+  <string name="manage_labels_help_autoassign">自動將此標籤指派給每個新書籤。空心閃電表示關閉。</string>
+  <string name="manage_labels_help_favourite">將標籤保留在最愛中，方便快速存取。</string>
+  <string name="manage_labels_help_styles">名稱下方的小範例顯示標籤的外觀：「選取文字」代表選取文字書籤，「整節經文」代表整節經文書籤，「工作區」標記代表此工作區覆寫的樣式。灰色且沒有裝飾的範例表示該標籤的書籤不會繪製。可從 ⋮ 選單隱藏這些範例。</string>
+  <string name="manage_labels_help_reorder">可從 ⋮ 選單重新排列清單。</string>
+  <string name="manage_labels_help_narrow_toggles">在較窄的螢幕上，列表不會顯示主標籤、自動指派和最愛圖示，以便為標籤名稱騰出空間。點選標籤，即可在其編輯器中設定。</string>
   <string name="added_to_bookmark">分配至此書籤</string>
   <string name="strongs_links">連結</string>
   <string name="strongs_text_and_links">文字及連結</string>
   <string name="strongs_hidden_links">隱藏連結</string>
   <string name="verse_tip">長按以選擇部份或多節經文</string>
-  <string name="permission_required">需要權限</string>
   <string name="labels_search_hint">搜尋</string>
+  <string name="label_assign_edit_labels">編輯標籤</string>
+  <string name="label_assign_filter_favourites">我的最愛</string>
+  <string name="label_assign_filter_auto_assign">自動指派</string>
   <string name="search_mode_name_start">名稱（從開頭）</string>
   <string name="search_mode_name_contains">名稱（包含）</string>
   <string name="search_mode_content">內容</string>
   <string name="search_results_matches">%d 個符合</string>
   <string name="search_results_match">1 個符合</string>
-  <string name="progress_status_permission">顯示通知 (下載進度、處理中、朗讀進度) 需要你的授權。</string>
   <!--Discrete mode settings-->
   <string name="app_name_calculator">簡易計算機</string>
   <string name="prefs_persecution_cat">受逼迫地區的設定</string>
@@ -1049,6 +1336,7 @@ Beta用家請透過 %s 、或Google Play回報錯誤。</string>
   <string name="sync_group_n">小組 %d</string>
   <string name="disable_sync">停用同步</string>
   <string name="open_in_window">在視窗中打開結果</string>
+  <string name="open_result_in_links_window">在連結視窗中開啟結果</string>
   <!--Custom repositories-->
   <!--Custom document repositories that can store any AndBible-compatible documents. User can easily install documents from such repositories by adding repository url here.-->
   <string name="custom_repositories">自訂儲存庫</string>
@@ -1056,10 +1344,8 @@ Beta用家請透過 %s 、或Google Play回報錯誤。</string>
   <string name="custom_repositories_create_button_label">新增自訂儲存庫</string>
   <string name="custom_repositories_info_button_label">資訊</string>
   <string name="repository_specification">儲存庫URL</string>
-  <string name="delete_custom_repository">你想刪除自訂儲存庫%s嗎？</string>
   <string name="custom_repositories_help1">請在此輸入或貼上自訂儲存庫URL，以新增自訂儲存庫。</string>
   <string name="custom_repositories_help2">在%s可以閱讀更多有關自訂儲存庫的資訊。</string>
-  <string name="wiki_page">WIKI頁面</string>
   <string name="custom_repositories_help0">你可以安裝自訂儲存庫，以安裝外部自訂儲存庫的文件。</string>
   <string name="duplicate_custom_repository">儲存庫%s已經存在，無法再次建立。</string>
   <string name="packages_dir">封包目錄 (Zip檔案)</string>
@@ -1080,10 +1366,7 @@ Beta用家請透過 %s 、或Google Play回報錯誤。</string>
   <string name="db_repositories">儲存庫及相關設定</string>
   <string name="db_bookmarks">書籤、我的筆記、標籤及研習筆記</string>
   <string name="synchronizing">同步中...</string>
-  <string name="overrideBackup">
-在雲端發現此裝置尚未同步的資料庫。
-資料庫包括%s。你想如何處理？
-</string>
+  <string name="notification_finished">已完成</string>
   <string name="reading_plans_content">讀經計劃及其狀態</string>
   <string name="bookmarks_contents">書籤、標籤及研習筆記</string>
   <string name="workspaces_contents">工作區及視窗</string>
@@ -1103,22 +1386,46 @@ Beta用家請透過 %s 、或Google Play回報錯誤。</string>
   <string name="reading_progress_calendar">閱讀活動</string>
   <string name="reading_progress_cycle">第 %d 輪</string>
   <string name="reading_progress_new_cycle">新一輪</string>
-  <string name="reading_progress_new_cycle_confirm">開始新一輪閱讀？這將從頭開始記錄您的進度，同時保留上一輪的資料。</string>
   <string name="reading_progress_previous_cycle">上一輪</string>
   <string name="reading_progress_next_cycle">下一輪</string>
-  <string name="cloud_fetch_and_restore_initial">從雲端複製至此裝置</string>
-  <string name="cloud_create_new">從此裝置複製至雲端</string>
-  <string name="cloud_disable_sync">取消或停用同步功能</string>
   <string name="cloud_sync_title">裝置同步功能</string>
   <string name="reset_sync">登出</string>
   <string name="prefs_reset_sync_summary">停用同步及重設相關設定。</string>
-  <string name="sync_confirmation">你確定登出及重設同步嗎？</string>
   <string name="cloud_info">雲端資訊</string>
   <string name="cloud_info_summary">已用雲端空間：%s Mb</string>
   <string name="sync_adapter">同步功能後端</string>
   <string name="sync_adapter_summary">現時：%s</string>
+  <string name="sync_adapter_unavailable">同步已停用，因為此裝置無法使用已儲存的後端。請選擇支援的後端以設定同步。</string>
   <string name="adapters_google_drive">Google Drive</string>
-  <string name="adapters_next_cloud">下一個雲端</string>
+  <string name="google_drive_signin_incomplete">登入未完成。您可以關閉此分頁並返回 AndBible。</string>
+  <string name="google_drive_signin_done">已登入。您可以關閉此分頁並返回 AndBible。</string>
+  <string name="google_drive_signin_required">您的 Google 雲端硬碟登入已過期或已被撤銷。請重新登入以繼續同步。</string>
+  <string name="google_drive_no_account">無法使用該 Google 帳號進行 Google Drive 同步。請確認此裝置上已新增 Google 帳號（在裝置設定中），然後在同步設定中重新登入並選擇該帳號。</string>
+  <string name="google_drive_signin_interrupted">Google 登入已中斷。請再試一次。</string>
+  <string name="adapters_next_cloud">Nextcloud</string>
+  <string name="adapters_webdav">WebDAV</string>
+  <string name="sync_server_url_hint">您的伺服器位址，例如 https://cloud.example.com（若省略 https:// 會自動加上）</string>
+  <string name="webdav_server_url_hint">WebDAV 資料夾的位址，例如 https://nas.local/dav/ 或 https://cloud.example.com/remote.php/dav/files/USERNAME/</string>
+  <string name="sync_server_url_missing">缺少伺服器位址。請輸入您的同步伺服器位址。</string>
+  <string name="webdav_https_required">同步需要安全的 https:// 位址。</string>
+  <string name="sync_waiting_for_pass">正在等待目前的同步完成…</string>
+  <string name="sync_pending_on">將會開啟</string>
+  <string name="sync_pending_off">將會關閉</string>
+  <plurals name="sync_pending_changes">
+    <item quantity="other">%1$d 項變更</item>
+  </plurals>
+  <string name="sync_pending_leave_title">要套用您的同步變更嗎？</string>
+  <string name="sync_checking_cloud_title">正在檢查雲端…</string>
+  <string name="sync_checking_cloud_text">正在尋找其他裝置已同步的資料。</string>
+  <string name="webdav_certificate_title">伺服器憑證</string>
+  <string name="adapters_icloud_drive">iCloud Drive</string>
+  <string name="webdav_untrusted_certificate_title">不受信任的伺服器憑證</string>
+  <string name="webdav_untrusted_certificate_message">%1$s 的憑證不受 Android 信任。只有在您認得它時才信任，例如是您自己架設的伺服器。\n\n主體：%2$s\n簽發者：%3$s\n有效期間：%4$s – %5$s\nSHA-256：%6$s</string>
+  <string name="webdav_trust_certificate">信任此憑證</string>
+  <string name="webdav_wrong_credentials">使用者名稱或密碼錯誤。</string>
+  <string name="webdav_not_a_folder">此位址不是 WebDAV 資料夾。</string>
+  <string name="webdav_certificate_changed">伺服器憑證已變更。同步已暫停，直到您確認新憑證；AndBible 會在下次開啟或在前景同步時詢問您。</string>
+  <string name="webdav_storage_full">伺服器儲存空間已滿。</string>
   <string name="auth_server_uri">伺服器位址</string>
   <string name="auth_username">用戶名稱</string>
   <string name="auth_password">密碼</string>
@@ -1127,13 +1434,6 @@ Beta用家請透過 %s 、或Google Play回報錯誤。</string>
   <string name="synchronization_categories">同步類別</string>
   <string name="sync_general_settings">資訊及一般設定</string>
   <string name="sync_introduction">簡介</string>
-  <string name="are_you_sure">你確定嗎？</string>
-  <string name="are_you_sure_reset_local">這會以雲端資料庫，重設你的本地%s資料庫。</string>
-  <string name="are_you_sure_reset_cloud">這會以裝置資料庫，重設你的雲端%s資料庫。</string>
-  <string name="sync_cant_fetch">雲端上資料庫或修補文件版本，高於此程式的支援。</string>
-  <string name="sync_disabling">暫時停用%s的同步。</string>
-  <string name="sync_update_app">請更新程式以繼續同步。</string>
-  <string name="sign_in_failed">無法登入同步服務。</string>
   <!--... after restoring from backup file-->
   <string name="disabling_sync">正在停用同步功能。回復後需手動重新啟用同步功能。</string>
   <string name="report">回報</string>
@@ -1143,19 +1443,19 @@ Beta用家請透過 %s 、或Google Play回報錯誤。</string>
   <!--MyBible/MySword module support-->
   <string name="sqlite_cant_read">無法讀取文件</string>
   <string name="sqlite_invalid_file">無效的模組檔案或檔案名稱：%s</string>
+  <string name="module_open_failed">無法開啟文件：%s</string>
   <string name="sqlite_cant_write">無法寫入文件</string>
   <string name="install_failed_reason">無法安裝模組。原因：%s</string>
   <string name="no_file_manager">找不到可用於選擇檔案的應用程式。請安裝檔案管理員後再試一次。</string>
   <!--Other / uncategorized-->
-  <string name="app_opened_elsewhere">程式已於別處開啟</string>
-  <string name="open_here">此處開啟</string>
-  <string name="external_link">外部連結</string>
-  <string name="external_link_question">這樣會以瀏覽器開啟外部連結%s。你要繼續嗎？</string>
+  <string name="external_link_dont_ask_again">不再詢問 %s</string>
   <string name="nameless">標題尚未定義</string>
   <string name="prefs_in_window_bible_bookmark_modal_buttons_title">一鍵功能 (聖經)</string>
   <string name="prefs_in_window_gen_bookmark_modal_buttons_title">一鍵功能 (其他)</string>
   <string name="prefs_in_window_bookmark_modal_buttons_description">點擊文字時，將會顯示一鍵功能視窗。你想顯示哪些功能按鍵？</string>
   <string name="processing_epub">正在處理 EPUB: %s</string>
+  <string name="epub_no_readable_chapters">在「%s」中找不到可閱讀的章節</string>
+  <string name="epub_no_readable_chapters_help">請嘗試匯入此 EPUB 的其他副本，或檢查其是否包含可閱讀的章節。</string>
   <string name="buy_development">支持開發工作</string>
   <string name="buy_development2">支持項目</string>
   <string name="dont_show">
@@ -1164,6 +1464,7 @@ Beta用家請透過 %s 、或Google Play回報錯誤。</string>
   <string name="pref_font_size_multiplier_title">字體大小倍數</string>
   <string name="pref_font_size_multiplier_summary_1">將文字字體大小乘以此數值。</string>
   <string name="pref_font_size_multiplier_summary_2">如果您有用於較大字體的同步裝置，此功能非常實用。</string>
+  <string name="pref_font_size_multiplier_percent_format">%d %%</string>
   <string name="current_value">目前值：%s</string>
   <string name="prefs_bible_view_swipe_mode_title">左右滑動手勢動作</string>
   <string name="prefs_bible_view_swipe_mode_summary">左右滑動手勢可用於翻到下一頁／章節。</string>
@@ -1199,8 +1500,6 @@ Beta用家請透過 %s 、或Google Play回報錯誤。</string>
   <string name="memorize_include_reference_summary">將經文引用（例如：約翰福音 3:16）作為最後一個記憶項目加入</string>
   <string name="reading_progress_settings">進度與記憶</string>
   <string name="reading_progress_settings_summary">自動追蹤、記憶和打字練習設定</string>
-  <string name="memorize_confirm_unmark">取消 %s 的已記憶狀態？</string>
-  <string name="memorize_confirm_remove_target">刪除記憶目標 %s？</string>
   <string name="memorize_tab_reading">閱讀</string>
   <string name="memorize_tab_memorization">記憶</string>
   <string name="memorize_verses_memorized">已記憶</string>
@@ -1226,7 +1525,6 @@ Beta用家請透過 %s 、或Google Play回報錯誤。</string>
   <string name="llm_reset_usage_title">重置用量資料</string>
   <string name="llm_reset_usage_summary">清除累計的 token 和費用記錄</string>
   <string name="llm_reset_usage_confirm_title">重置用量資料？</string>
-  <string name="llm_reset_usage_confirm_message">這將清除所有累計用量資料。</string>
   <string name="llm_custom_input_price_title">輸入價格（$/百萬 token）</string>
   <string name="llm_custom_output_price_title">輸出價格（$/百萬token）</string>
   <string name="llm_cost_total">總計：%1$s</string>
@@ -1240,10 +1538,9 @@ Beta用家請透過 %s 、或Google Play回報錯誤。</string>
   <string name="llm_parse_error_no_choices">OpenAI回應中沒有候選項</string>
   <string name="llm_parse_error_openai">解析OpenAI回應失敗：%1$s</string>
   <string name="llm_parse_error_anthropic">解析Anthropic回應失敗：%1$s</string>
+  <string name="llm_error_empty_response">模型傳回了空白回應。</string>
   <string name="llm_error_unknown">未知錯誤</string>
   <string name="llm_error_max_iterations">已達最大迭代次數（%1$d），未能完成</string>
-  <string name="llm_continue_iterations_title">繼續？</string>
-  <string name="llm_continue_iterations_message">AI助理已達到%1$d次迭代上限，尚未完成。是否繼續%2$d次迭代？</string>
   <string name="agent_max_iterations_title">最大代理迭代次數</string>
   <string name="agent_max_iterations_summary">詢問是否繼續前的最大迭代次數（0 = 不限）</string>
   <string name="ask_model_before_run_title">執行前詢問模型</string>
@@ -1284,13 +1581,14 @@ Beta用家請透過 %s 、或Google Play回報錯誤。</string>
   <string name="prompt_max_iterations_unlimited">不限</string>
   <string name="prompt_max_iterations_global_default">全域預設（%d）</string>
   <string name="prompt_max_iterations_summary_with_value">覆蓋此提示詞的全域最大迭代次數。0 = 不限。\n目前值：%s</string>
+  <string name="prompt_max_iterations_use_global">使用全域設定 (%s)</string>
   <!--Prompt Manager-->
   <string name="manage_prompts">管理AI提示詞</string>
   <string name="manage_prompts_summary">建立和編輯AI提示詞</string>
   <string name="ai_settings">AI設定</string>
   <string name="ai_connection_settings">連線設定</string>
   <string name="ai_setup_title">設定AI</string>
-  <string name="ai_setup_description">AndBible可使用AI翻譯聖經文本、解釋經文、建立摘要等。若要開始使用，請設定與OpenAI相容API提供商的連線。</string>
+  <string name="ai_setup_description">AndBible 可以使用 AI 翻譯聖經經文、解釋經文、建立摘要等。要開始使用，請設定與 AI 供應商的連線，例如 OpenAI、Anthropic 或 Google Gemini。</string>
   <string name="ai_configure_button">設定連線</string>
   <string name="ai_settings_shortcut_summary">AI連線和提示詞設定</string>
   <string name="ai_provider_tier_recommended">推薦</string>
@@ -1302,7 +1600,6 @@ Beta用家請透過 %s 、或Google Play回報錯誤。</string>
   <string name="ai_models_summary_none">未設定模型</string>
   <string name="ai_add_provider">新增提供商</string>
   <string name="ai_provider_edit">編輯</string>
-  <string name="ai_provider_delete_confirm">刪除提供商「%1$s」？使用此提供商的提示詞將恢復為預設。</string>
   <string name="ai_provider_api_key_not_set">未設定API金鑰</string>
   <string name="ai_provider_select_type">選擇提供商類型</string>
   <string name="ai_provider_name">提供商名稱</string>
@@ -1322,7 +1619,6 @@ Beta用家請透過 %s 、或Google Play回報錯誤。</string>
   <string name="edit_model_title">編輯模型</string>
   <string name="model_saved">模型已儲存</string>
   <string name="model_deleted">模型已刪除</string>
-  <string name="model_delete_confirm">刪除模型「%1$s」？</string>
   <string name="model_set_default">設為預設模型</string>
   <string name="model_select_provider">提供商</string>
   <string name="model_supported_badge">✓ 支援</string>
@@ -1362,7 +1658,6 @@ Beta用家請透過 %s 、或Google Play回報錯誤。</string>
   <string name="ai_disclaimer_point8">您的資料將傳送至您所選AI提供商的伺服器。使用API金鑰即表示您接受該提供商的服務條款和隱私權政策。自架模型在技術上可行，但需要更多專業知識，且效果可能不如商業模型。</string>
   <string name="ai_disclaimer_point9">AI提供商會對API使用收費。AndBible中顯示的費用估算為近似值——實際費用請以您提供商的帳單為準。</string>
   <string name="ai_disclaimer_accept_title">接受AI免責聲明</string>
-  <string name="ai_disclaimer_accept_button">我接受並承擔全部責任</string>
   <string name="prompt_permission_mode">權限模式</string>
   <string name="prompt_permission_mode_description">控制AI執行寫入操作前何時需要使用者確認。以下各工具的個別設定可覆蓋此項。</string>
   <string name="agent_permission_mode_summary">控制AI寫入操作前何時需要使用者確認</string>
@@ -1417,6 +1712,7 @@ Beta用家請透過 %s 、或Google Play回報錯誤。</string>
   <string name="built_in_prompt_notice">這是內建提示詞，無法編輯。請使用「複製以自定義」來建立可編輯的副本。</string>
   <string name="copy_to_customize">複製以自定義</string>
   <string name="prompt_copied">提示詞已複製</string>
+  <string name="prompt_copy_failed">無法複製提示詞。它可能已被刪除。</string>
   <string name="delete_prompt_confirmation">刪除提示詞「%s」？</string>
   <string name="prompt_name_required">提示詞名稱不能為空</string>
   <string name="prompt_template_required">提示詞範本不能為空</string>
@@ -1477,7 +1773,6 @@ Beta用家請透過 %s 、或Google Play回報錯誤。</string>
   <string name="default_prompt_custom_desc">對所選段落執行自定義任務</string>
   <string name="default_prompt_custom_template">根據使用者的任務說明處理所選聖經段落。</string>
   <string name="copy">複製</string>
-  <string name="delete_prompt_confirm_message">確定要刪除此提示詞嗎？</string>
   <string name="ai_hide_prompt">隱藏</string>
   <string name="ai_restore_hidden_prompts">恢復已隱藏的提示詞</string>
   <string name="ai_prompt_hidden">提示詞已隱藏</string>
@@ -1562,8 +1857,6 @@ Beta用家請透過 %s 、或Google Play回報錯誤。</string>
   <string name="permission_allow_all_session">本次工作階段允許所有工具</string>
   <string name="permission_allow_always">永遠允許「%1$s」</string>
   <string name="permission_deny">拒絕</string>
-  <string name="permission_always_allow_confirm_title">永遠允許？</string>
-  <string name="permission_always_allow_confirm">您確定要永久允許「%1$s」嗎？</string>
   <string name="permission_always_allow_confirm_reset_hint">您可以在 AI 設定中重設此選項。</string>
   <!--Agent Tool Permission Settings-->
   <string name="manage_tool_permissions_title">工具權限</string>
@@ -1624,6 +1917,8 @@ Beta用家請透過 %s 、或Google Play回報錯誤。</string>
   <string name="tool_option_default_disabled">預設（已停用）</string>
   <string name="tool_option_default_allowed">預設（已允許）</string>
   <string name="tool_option_default_denied">預設（已拒絕）</string>
+  <string name="tool_description_info">顯示工具說明</string>
+  <string name="tool_permission_mixed">混合</string>
   <!--Per-Prompt Model Override-->
   <string name="prompt_model_override">模型</string>
   <string name="prompt_model_default">預設</string>
@@ -1643,6 +1938,12 @@ Beta用家請透過 %s 、或Google Play回報錯誤。</string>
   <string name="agent_log_response_received">已收到回應</string>
   <string name="agent_log_saved">已儲存：%s</string>
   <string name="agent_log_done">完成：%s</string>
+  <string name="agent_activity_title">AI 代理</string>
+  <string name="agent_activity_title_in">AI 代理：%s</string>
+  <string name="agent_activity_waiting">等待您的許可</string>
+  <string name="agent_activity_waiting_for">等待您的許可：%s</string>
+  <string name="agent_activity_failed">AI 代理失敗</string>
+  <string name="agent_activity_attention_needed">AI 代理需要您的注意</string>
   <string name="agent_log_cancelled">已取消</string>
   <string name="agent_already_running">AI 代理已在執行中，請稍候或先將其停止。</string>
   <!--AI Agent Notifications-->
@@ -1660,18 +1961,23 @@ Beta用家請透過 %s 、或Google Play回報錯誤。</string>
   <string name="my_document_new_name">文件 %d</string>
   <string name="my_document_create_title">新增文件</string>
   <string name="my_document_rename_title">重新命名文件</string>
-  <string name="my_document_delete_confirmation">刪除文件「%s」？</string>
-  <string name="my_document_cannot_delete_ai_documents">AI 文件包含頁面時無法刪除。請先刪除其中的頁面。</string>
+  <string name="show_secret">顯示</string>
+  <string name="hide_secret">隱藏</string>
+  <string name="ai_documents_name">AI 文件</string>
+  <string name="ai_documents_description">由 AI 自動產生的文件</string>
   <string name="my_document_save_changes">儲存變更？</string>
   <string name="my_document_no_description">無描述</string>
   <string name="my_document_edit_description">編輯描述</string>
   <string name="my_document_pages_title">%s - 頁面</string>
-  <string name="my_document_pages_empty">此文件中沒有頁面。</string>
   <string name="my_document_page_rename_title">重新命名頁面</string>
-  <string name="my_document_page_delete_confirmation">刪除頁面「%s」？</string>
+  <string name="my_document_pages_delete_confirmation">要刪除這些頁面嗎？</string>
+  <string name="my_documents_switch_document">切換文件</string>
   <string name="my_document_new_page_name">第 %1$d 頁</string>
   <string name="my_document_create_page_title">新增頁面</string>
   <string name="my_document_content_type_label">內容類型</string>
+  <string name="my_document_content_type_markdown">Markdown</string>
+  <string name="my_document_content_type_html">HTML</string>
+  <string name="my_document_pages_empty">此文件中沒有頁面。</string>
   <string name="my_document_import_page">匯入 Markdown/HTML</string>
   <string name="my_document_export_page">匯出頁面</string>
   <string name="my_document_imported_page_name">已匯入</string>
@@ -1731,7 +2037,6 @@ Beta用家請透過 %s 、或Google Play回報錯誤。</string>
   <string name="cloud_doc_show_removed">顯示已移除的文件</string>
   <string name="cloud_doc_status_removed">已從雲端移除</string>
   <string name="cloud_doc_status_still_installed">仍安裝於此</string>
-  <string name="cloud_doc_purge_confirm">要從雲端歷史記錄中永久移除「%1$s」嗎？如果它仍安裝在其他裝置上，該裝置可能會在下次同步時將其重新上傳到雲端。</string>
   <string name="cloud_doc_action_download">下載</string>
   <string name="cloud_doc_action_push">上傳到雲端</string>
   <string name="cloud_doc_action_remove_cloud">從雲端移除</string>
@@ -1742,8 +2047,6 @@ Beta用家請透過 %s 、或Google Play回報錯誤。</string>
   <string name="cloud_doc_action_dont_sync">不同步至雲端</string>
   <string name="cloud_doc_action_allow_sync">同步至雲端</string>
   <string name="cloud_doc_action_purge">從雲端歷史記錄移除</string>
-  <string name="cloud_doc_remove_all_confirm">要從雲端及您所有的裝置（包括此裝置）移除 %1$s 嗎？</string>
-  <string name="cloud_doc_remove_cloud_confirm">要從雲端移除 %1$s 嗎？此裝置上的副本會保留；已開啟文件同步的裝置也會將其移除。</string>
   <string name="cloud_doc_sync_now">立即同步</string>
   <string name="cloud_doc_rescan">從雲端重新掃描</string>
   <string name="cloud_doc_sync_now_download">下載新的及已更新的文件</string>
@@ -1755,6 +2058,12 @@ Beta用家請透過 %s 、或Google Play回報錯誤。</string>
   <string name="cloud_doc_summary_download">下載 %1$d</string>
   <string name="cloud_doc_summary_download_size">下載 %1$d（%2$s）</string>
   <string name="cloud_doc_wifi_waiting">自動下載將在連上 Wi-Fi 時開始。</string>
+  <plurals name="cloud_doc_sync_now_count">
+    <item quantity="other">%1$d 份文件</item>
+  </plurals>
+  <plurals name="cloud_doc_sync_now_count_size">
+    <item quantity="other">%1$d 份文件 (%2$s)</item>
+  </plurals>
   <string name="cloud_doc_sync_now_count_none">沒有需要傳輸的項目</string>
   <string name="cloud_doc_selected_count">已選取 %1$d 個</string>
   <string name="cloud_doc_bulk_skipped">已略過 %1$d 個不適用項目</string>
@@ -1765,4 +2074,409 @@ Beta用家請透過 %s 、或Google Play回報錯誤。</string>
   <string name="document_sync_started">文件同步已開始</string>
   <string name="document_sync_enable_dialog_title">要開始同步文件嗎？</string>
   <string name="document_sync_enable_dialog_nothing">目前沒有需要傳輸的文件。新安裝的文件將會自動同步。</string>
+  <string name="help_document_sync_text">文件同步會將您已安裝的聖經、註釋及其他文件複製到雲端，並在您的各個裝置間保持同步。您可以使用此檢視查看雲端儲存的內容、下載或上傳個別文件、移除文件，並控制哪些內容同步到此裝置。</string>
+  <string name="background_image_title">背景圖片</string>
+  <string name="background_image_none">無背景</string>
+  <string name="background_image_import">從相簿匯入…</string>
+  <string name="background_image_empty">尚未匯入任何圖片。點選「從相簿匯入…」即可新增。</string>
+  <string name="background_image_importing">正在匯入…</string>
+  <string name="background_image_day">背景圖片（日間）</string>
+  <string name="background_image_night">背景圖片（夜間）</string>
+  <string name="background_image_opacity_day">背景圖片不透明度（日間）</string>
+  <string name="background_image_opacity_night">背景圖片不透明度（夜間）</string>
+  <string name="background_image_change">變更</string>
+  <string name="color_picker_title">選取顏色</string>
+  <string name="color_picker_presets">預設</string>
+  <string name="color_picker_custom">自訂</string>
+  <string name="bookmark_expand_row">顯示完整文字</string>
+  <string name="bookmark_collapse_row">顯示較少</string>
+  <string name="bookmark_label_filter">依標籤篩選</string>
+  <string name="document_quick_all_documents">所有文件…</string>
+  <string name="document_quick_tab_recent">最近</string>
+  <string name="document_quick_tab_for_verse">此經文</string>
+  <string name="document_quick_tab_last_filter">上次篩選</string>
+  <string name="document_quick_tab_all">全部</string>
+  <!--Round 17e: document list filter/sort/group sheet-->
+  <string name="doc_arrange_title">篩選與排序</string>
+  <string name="doc_arrange_repository">儲存庫</string>
+  <string name="doc_arrange_all_repositories">所有儲存庫</string>
+  <string name="doc_arrange_sort">排序方式</string>
+  <string name="doc_arrange_group_by">分組依據</string>
+  <string name="doc_arrange_remember">記住這些設定</string>
+  <string name="doc_arrange_reset">重設為預設值</string>
+  <string name="doc_arrange_more_filters">更多篩選條件</string>
+  <string name="doc_arrange_reorder">重新排序</string>
+  <string name="doc_sort_ascending">遞增</string>
+  <string name="doc_sort_descending">遞減</string>
+  <string name="doc_sort_status">狀態</string>
+  <string name="doc_sort_recommended">推薦優先</string>
+  <string name="doc_sort_name">名稱</string>
+  <string name="doc_sort_size">大小</string>
+  <string name="doc_group_none">不分組</string>
+  <!--Round 17e-1: per-value labels for a STATUS-grouped list's headers (documentGroupHeaderLabel
+         in DocumentSelectionScreen.kt), one per DocRow.sortStatusRank value. Distinct from the
+         "doc_sort_status" dimension name ("Status") used in the sort-order sheet.-->
+  <string name="doc_group_status_downloading">下載中</string>
+  <string name="doc_group_status_update_available">有可用更新</string>
+  <string name="doc_group_status_installed">已安裝</string>
+  <string name="doc_group_status_not_installed">未安裝</string>
+  <string name="prompt_filter_title">篩選提示詞</string>
+  <string name="prompt_filter_type">類型</string>
+  <string name="prompt_type_addon">附加元件</string>
+  <string name="prompt_type_user">自訂</string>
+  <string name="prompt_filter_clear">清除篩選條件</string>
+  <string name="prompt_favorite_add">加入最愛</string>
+  <string name="prompt_favorite_remove">從最愛移除</string>
+  <string name="window_unmaximise">還原所有視窗</string>
+  <string name="window_menu_button">視窗選單</string>
+  <string name="paste_from_clipboard">貼上</string>
+  <!--R3 (accessibility audit)-->
+  <string name="sheet_drag_handle">拖曳控點</string>
+  <!--I3b legacy migration-->
+  <string name="legacy_migration_progress">正在更新您的資料…</string>
+  <string name="legacy_migration_progress_neutral">正在更新…</string>
+  <string name="legacy_migration_failed_title">無法更新您的資料</string>
+  <string name="legacy_migration_failed_message">您來自舊版 App 的資料在此裝置上安全且未變更。請選擇接下來要做什麼。</string>
+  <string name="legacy_migration_failed_keychain">無法讀取舊版儲存的密碼。請解鎖您的裝置，然後關閉並重新開啟 App。</string>
+  <string name="legacy_migration_rollback_pending">更新被中斷，尚未完全復原。請關閉並重新開啟 App 以完成復原。</string>
+  <string name="legacy_migration_save_old_data">儲存舊資料</string>
+  <string name="legacy_migration_send_report">傳送錯誤報告</string>
+  <string name="legacy_migration_try_again">再試一次</string>
+  <string name="legacy_migration_try_again_hint">請關閉 App 並重新開啟以再試一次。</string>
+  <string name="legacy_migration_restore_backup">還原備份</string>
+  <string name="legacy_migration_start_fresh">不使用舊資料開始</string>
+  <string name="legacy_migration_start_fresh_confirm">您的舊資料會保留在此裝置上。您之後可以在「設定」中匯入。</string>
+  <string name="legacy_import_title">從舊版 App 匯入資料</string>
+  <string name="legacy_import_summary">以舊版 App 的資料取代目前的資料</string>
+  <string name="legacy_import_confirm">這會以舊版 App 的資料取代您目前的工作區、書籤和其他資料。您目前資料的副本會保留在此裝置上。</string>
+  <string name="legacy_import_reopen">請關閉 App 並重新開啟以匯入您的資料。</string>
+  <string name="legacy_notice_icloud">同步現在使用 iCloud Drive。請在「設定」→「同步」中重新開啟。此裝置會保留原有資料；其他裝置的變更會在重新設定同步後送達。若要釋放舊的 iCloud 資料：「設定」→ 您的名稱 → iCloud → 管理儲存空間 → AndBible。</string>
+  <string name="legacy_notice_nextcloud">您的 Nextcloud 連線已沿用，但同步已關閉。請在「設定」→「同步」中開啟，並選擇從雲端取回或建立新的。</string>
+  <string name="legacy_notice_nextcloud_unsent">此裝置上有些變更尚未傳送到 Nextcloud。它們未被傳送，只保留在此裝置上。</string>
+  <plurals name="legacy_notice_bookmarks_skipped">
+    <item quantity="other">有 %1$d 個書籤無法可靠地定位，因此未有匯入。它們會與您的舊資料一起保留在此裝置上。</item>
+  </plurals>
+  <!--H2: platform-neutral iOS recommendation.-->
+  <string name="tell_friend_message2_device">這是一款功能強大又易於使用的離線聖經研讀應用程式。</string>
+  <string name="webdav_untrusted_certificate_message_device">%1$s 的憑證不受此裝置信任。只有在您認得它時才信任，例如是您自己架設的伺服器。\n\n主體：%2$s\n簽發者：%3$s\n有效期間：%4$s – %5$s\nSHA-256：%6$s</string>
+  <!--I2c-B-->
+  <string name="custom_repository_https_required">自訂儲存庫必須使用安全的 https:// 位址。</string>
+  <string name="custom_repository_https_required_refresh">%1$s 使用 http:// 位址。只能使用 https:// 儲存庫。</string>
+  <string name="document_sync_activity_title">文件同步</string>
+  <string name="document_sync_enabled">文件同步已啟用</string>
+  <string name="document_sync_disabled">文件同步已停用</string>
+  <string name="document_sync_no_transfer">沒有正在進行的文件傳輸</string>
+  <string name="document_sync_settings_summary">%1$s；%2$s</string>
+  <string name="document_sync_transfer_running">文件傳輸進行中</string>
+  <string name="document_sync_counts">%1$d / %2$d 項操作</string>
+  <string name="document_sync_idle">文件同步閒置中：%1$s</string>
+  <string name="document_sync_running">文件同步進行中：%1$s</string>
+  <string name="document_sync_finished">文件同步佇列已完成：%1$s</string>
+  <string name="document_sync_failed">文件同步佇列失敗：%1$s</string>
+  <string name="document_sync_incomplete">文件同步未完成：%1$s。請開啟 AndBible 並再次執行同步。</string>
+  <string name="document_sync_cancelled">文件同步已取消：%1$s</string>
+  <string name="document_sync_interrupted">文件同步已中斷：%1$s。請開啟 AndBible 並再次執行同步。</string>
+  <string name="document_sync_operation_push">上傳中</string>
+  <string name="document_sync_operation_download">下載中</string>
+  <string name="document_sync_operation_remove">移除中</string>
+  <string name="document_sync_operation_purge">清除中</string>
+  <string name="document_sync_operation_uninstall">解除安裝中</string>
+  <string name="document_sync_operation_label">%1$s %2$s</string>
+  <string name="document_sync_running_detail">%1$s — %2$s</string>
+  <string name="document_sync_running_bytes">%1$s — %2$s：已接收 %3$d 位元組</string>
+  <string name="document_sync_running_bytes_total">%1$s — %2$s：已接收 %3$d / %4$d 位元組</string>
+  <string name="document_sync_finishing">%1$s — %2$s：正在完成操作</string>
+  <string name="release_notice_kicker">AndBible %s</string>
+  <string name="release_notice_headline_start">您的聖經，</string>
+  <string name="release_notice_headline_accent">現在支援所有裝置</string>
+  <string name="release_notice_platform_iphone_ipad">iPhone &amp; iPad</string>
+  <string name="release_notice_video_title">看看 %s 的新功能</string>
+  <string name="release_notice_video_subtitle">YouTube 影片導覽</string>
+  <string name="release_notice_computer_title">在您的電腦上使用 AndBible</string>
+  <string name="release_notice_computer_subtitle">Windows、Mac 和 Linux</string>
+  <string name="release_notice_share_title">與朋友分享 AndBible</string>
+  <string name="release_notice_share_subtitle">連結或 QR 碼 · 選單中也有</string>
+  <string name="release_notice_sponsor">贊助開發</string>
+  <string name="release_notice_website">造訪 andbible.org</string>
+  <string name="release_notice_free_no_ads">AndBible 免費且無廣告</string>
+  <string name="release_notice_dont_show_again">不再顯示</string>
+  <string name="release_notice_platform_install">開啟安裝說明</string>
+  <string name="recommend_intro">我想向您推薦 AndBible。</string>
+  <string name="recommend_body">這是一款免費、無廣告的聖經研讀應用程式，適用於手機、平板電腦和電腦。</string>
+  <string name="recommend_get_it">在此下載：%s</string>
+  <string name="recommend_share_link">分享連結</string>
+  <string name="recommend_qr_caption">掃描即可在您的手機、平板電腦或電腦上下載 AndBible。</string>
+  <string name="desktop_activation_failed">AndBible 已在執行，但其視窗沒有回應。請切換到執行中的實例後再試一次。任何傳入的檔案都未確認已送達。</string>
+  <!--dialog copy: B3a-->
+  <string name="ai_cannot_be_undone_detail">此操作無法復原。</string>
+  <string name="ai_raw_log_delete_lead">刪除此記錄？</string>
+  <string name="ai_provider_delete_lead">刪除供應商「%1$s」？</string>
+  <string name="ai_provider_delete_detail">使用該供應商的提示會改用預設供應商。</string>
+  <string name="ai_model_delete_lead">刪除模型「%1$s」？</string>
+  <string name="ai_prompt_delete_named_lead">刪除提示「%1$s」？</string>
+  <string name="ai_prompt_delete_lead">刪除此提示？</string>
+  <string name="ai_reset_usage_detail">Token 和費用總計會歸零。此操作無法復原。</string>
+  <string name="ai_reset_usage_button">重設</string>
+  <string name="ai_disclaimer_accept">我接受</string>
+  <string name="llm_continue_iterations_lead">再繼續 %1$d 次迭代？</string>
+  <string name="llm_continue_iterations_detail">AI 代理已達到 %1$d 次迭代的上限，但仍未完成。</string>
+  <string name="llm_continue_button">繼續</string>
+  <string name="permission_always_allow_lead">一律允許「%1$s」？</string>
+  <string name="permission_always_allow_button">一律允許</string>
+  <string name="ai_bug_report_send_lead">傳送 AI 錯誤報告？</string>
+  <string name="ai_bug_report_send_button">傳送</string>
+  <!--end dialog copy: B3a-->
+  <!--BEGIN generated by sitegen.app_toc, do not edit-->
+  <string name="user_guide_section_getting_started">開始使用</string>
+  <string name="user_guide_section_reading_workspace">閱讀與工作區</string>
+  <string name="user_guide_section_bookmarks_notes">書籤與筆記</string>
+  <string name="user_guide_section_study_tools">研習工具</string>
+  <string name="user_guide_section_bible_documents">聖經文件</string>
+  <string name="user_guide_section_sharing_backup_sync">分享、備份與同步</string>
+  <string name="user_guide_section_desktop_platforms">桌面版與各平台</string>
+  <string name="user_guide_section_customisation_advanced">自訂與進階功能</string>
+  <string name="user_guide_section_help_reference">說明與參考資料</string>
+  <string name="user_guide_page_getting_started">安裝與初次啟動</string>
+  <string name="user_guide_page_navigation">如何瀏覽與導覽</string>
+  <string name="user_guide_page_verse_action_dialog">經文選單</string>
+  <string name="user_guide_page_windows">視窗</string>
+  <string name="user_guide_page_workspaces">工作區</string>
+  <string name="user_guide_page_look_and_feel">外觀與設定</string>
+  <string name="user_guide_page_speak">朗讀：聆聽聖經</string>
+  <string name="user_guide_page_bookmarks">書籤</string>
+  <string name="user_guide_page_labels">標籤與標示</string>
+  <string name="user_guide_page_notes">筆記</string>
+  <string name="user_guide_page_study_pads">研習筆記</string>
+  <string name="user_guide_page_search">搜尋</string>
+  <string name="user_guide_page_reading_plans">讀經計劃</string>
+  <string name="user_guide_page_reading_progress">閱讀進度</string>
+  <string name="user_guide_page_memorize">記憶</string>
+  <string name="user_guide_page_ai">AI 聖經研習助理</string>
+  <string name="user_guide_page_usage">研經流程</string>
+  <string name="user_guide_page_documents">文件庫</string>
+  <string name="user_guide_page_my_documents">我的文件與 EPUB 書籍</string>
+  <string name="user_guide_page_custom_repositories">自訂儲存庫</string>
+  <string name="user_guide_page_share">分享</string>
+  <string name="user_guide_page_bible_links">聖經連結</string>
+  <string name="user_guide_page_backup_restore">備份與回復</string>
+  <string name="user_guide_page_cloud_sync">雲端同步</string>
+  <string name="user_guide_page_document_sync">文件同步</string>
+  <string name="user_guide_page_desktop">Windows 與 Linux 上的 AndBible</string>
+  <string name="user_guide_page_platform_differences">平台差異</string>
+  <string name="user_guide_page_discrete_build">隱蔽版本</string>
+  <string name="user_guide_page_customisation">自訂</string>
+  <string name="user_guide_page_customisation_custom_css">自訂 CSS</string>
+  <string name="user_guide_page_customisation_module_creation">建立模組</string>
+  <string name="user_guide_page_faq">常見問題</string>
+  <string name="user_guide_page_support">支援</string>
+  <string name="user_guide_page_contribute">參與貢獻</string>
+  <string name="tutorial_title_whats_new_6_0">AndBible 6.0 的新功能</string>
+  <string name="tutorial_title_01_getting_started">開始使用：安裝及下載第一本聖經</string>
+  <string name="tutorial_title_02_finding_your_way">認識操作介面</string>
+  <string name="tutorial_title_03_verse_menu">經文選單</string>
+  <string name="tutorial_title_04_strongs_dictionaries_crossrefs">Strong 編號、字典與交叉參考</string>
+  <string name="tutorial_title_05_windows_1_open_and_arrange">視窗第一部分：開啟與排列</string>
+  <string name="tutorial_title_06_windows_2_pin_sync_links">視窗第二部分：釘選、同步與連結</string>
+  <string name="tutorial_title_07_workspaces">工作區</string>
+  <string name="tutorial_title_08_bookmarks">書籤</string>
+  <string name="tutorial_title_09_labels_and_highlights">標籤與醒目提示</string>
+  <string name="tutorial_title_10_notes">筆記</string>
+  <string name="tutorial_title_11_study_pads">研習筆記</string>
+  <string name="tutorial_title_12_search_1_basics">搜尋第一部分：基礎</string>
+  <string name="tutorial_title_13_search_2_advanced">搜尋第二部分：詞組、萬用字元與 AND/OR</string>
+  <string name="tutorial_title_14_speak">朗讀：聆聽聖經</string>
+  <string name="tutorial_title_15_reading_plans_and_progress">讀經計劃與閱讀進度</string>
+  <string name="tutorial_title_16_backup_and_restore">備份與回復</string>
+  <string name="tutorial_title_17_sync_1_google_drive">同步第一部分：Google Drive</string>
+  <string name="tutorial_title_18_sync_2_more_backends_and_documents">同步第二部分：Nextcloud、WebDAV 與文件</string>
+  <string name="tutorial_title_19_appearance_1_night_mode_fonts_colours">外觀第一部分：夜間模式、字型與顏色</string>
+  <string name="tutorial_title_20_appearance_2_global_workspace_window">外觀第二部分：全域、工作區與視窗設定</string>
+  <string name="tutorial_title_21_document_library">文件庫</string>
+  <string name="tutorial_title_22_load_files_and_custom_repositories">檔案與自訂儲存庫</string>
+  <string name="tutorial_title_23_my_documents_and_epub">我的文件與 EPUB 書籍</string>
+  <string name="tutorial_title_24_sharing_and_bible_links">分享經文、研習筆記與聖經連結</string>
+  <string name="tutorial_title_25_memorize">記憶：背誦經文</string>
+  <string name="tutorial_title_26_desktop">電腦上的 AndBible</string>
+  <string name="tutorial_title_27_study_workflows_1_topical_and_sermon">研習方法第一部分：主題研習與講道筆記</string>
+  <string name="tutorial_title_28_study_workflows_2_word_study_and_devotions">研習方法第二部分：字詞研習與靈修</string>
+  <string name="tutorial_title_29_ai_1_getting_started">AI 助理第一部分：開始使用</string>
+  <string name="tutorial_title_30_ai_2_prompts">AI 助理第二部分：執行提示詞</string>
+  <string name="tutorial_title_31_ai_3_tools_data_permissions">AI 助理第三部分：工具、資料與權限</string>
+  <string name="tutorial_title_32_ai_4_custom_prompts_costs_sync">AI 助理第四部分：自訂提示詞、費用與同步</string>
+  <!--END generated by sitegen.app_toc, do not edit-->
+  <!--dialog copy: B2a-->
+  <string name="dialog_discard_changes_lead">放棄變更？</string>
+  <string name="dialog_keep_editing">繼續編輯</string>
+  <string name="dialog_label_delete_lead">刪除標籤「%1$s」？</string>
+  <string name="dialog_label_delete_detail">其研習筆記也會一併刪除。此操作無法復原。</string>
+  <plurals name="dialog_label_delete_orphans_detail">
+    <item quantity="other">有 %1$d 個書籤沒有其他標籤。</item>
+  </plurals>
+  <plurals name="dialog_label_delete_both">
+    <item quantity="other">刪除標籤及 %1$d 個書籤</item>
+  </plurals>
+  <string name="dialog_label_delete_both_consequence">書籤及其筆記會被刪除。</string>
+  <string name="dialog_label_delete_only_consequence">書籤會保留，但不再有標籤。</string>
+  <plurals name="dialog_bookmarks_remove_lead">
+    <item quantity="other">移除 %1$d 個書籤？</item>
+  </plurals>
+  <plurals name="dialog_bookmarks_remove_detail">
+    <item quantity="other">其筆記也會一併移除。</item>
+  </plurals>
+  <string name="dialog_labels_reset_workspace_lead">移除此工作區的所有自動指派標籤？</string>
+  <string name="dialog_labels_reset_hidden_lead">再次顯示所有已隱藏的標籤？</string>
+  <string name="dialog_labels_reset_shown_detail">您從列表中隱藏的標籤會再次顯示。</string>
+  <!--end dialog copy: B2a-->
+  <!--dialog copy: B3c-->
+  <string name="install_document_question">安裝「%s」？</string>
+  <string name="install_action">安裝</string>
+  <string name="install_from_file_question">從檔案安裝文件？</string>
+  <string name="overwrite_files_detail">這些檔案已存在：%s</string>
+  <string name="import_studypads_question">匯入這些研習筆記？</string>
+  <string name="import_action">匯入</string>
+  <string name="restore_backup_question">回復此備份中的文件？</string>
+  <string name="restore_backup_detail">此檔案是 AndBible 文件備份。</string>
+  <string name="update_document_question">更新此文件？</string>
+  <string name="update_action">更新</string>
+  <string name="download_documents_question">下載文件？</string>
+  <string name="download_persecution_warning">如果您身處受逼迫的國家，透過互聯網下載基督教資料時可能需要小心。您或許可以改用較安全的方式取得文件壓縮檔，再透過「%1$s」安裝。所有從文件伺服器下載的內容均已加密 (HTTPS)。</string>
+  <string name="download_action">下載</string>
+  <string name="download_dont_ask_again">下載，不再詢問</string>
+  <string name="download_dont_ask_again_consequence">日後開始下載時不再詢問此問題。</string>
+  <string name="passphrase_did_not_work">密碼短語無效。</string>
+  <string name="try_again">再試一次</string>
+  <string name="interrupted_downloads_lead">重新下載這些文件？</string>
+  <string name="interrupted_downloads_detail">這些文件的下載曾被中斷，因此尚未安裝。</string>
+  <string name="external_link_open_question">在瀏覽器中開啟此連結？</string>
+  <string name="open_action">開啟</string>
+  <string name="notification_permission_question">允許通知？</string>
+  <string name="notification_permission_detail">通知會顯示下載狀態、處理進度和朗讀狀態。</string>
+  <string name="allow_action">允許</string>
+  <string name="rate_question">為此應用程式評分及撰寫評論？</string>
+  <string name="bug_report_email_question">以電郵傳送錯誤報告？</string>
+  <string name="continue_action">繼續</string>
+  <string name="delete_search_index_question">刪除「%s」的搜尋索引？</string>
+  <string name="remove_custom_repository_question">移除自訂儲存庫「%s」？</string>
+  <string name="download_document_question">下載「%s」？</string>
+  <string name="choose_file_action">選擇檔案</string>
+  <string name="old_webview_question">使用舊版 WebView 執行此應用程式？</string>
+  <string name="incomplete_translation_question">繼續使用不完整的翻譯？</string>
+  <string name="rate_action">評分</string>
+  <!--end dialog copy: B3c-->
+  <!--dialog copy: B2b-->
+  <string name="my_document_delete_lead">刪除文件「%s」？</string>
+  <string name="my_document_page_delete_lead">刪除頁面「%s」？</string>
+  <string name="my_document_cannot_delete_ai_lead">AI 文件在仍有頁面時無法刪除。</string>
+  <string name="my_document_cannot_delete_ai_detail">請先刪除這些頁面。</string>
+  <string name="reading_progress_new_cycle_lead">開始新的讀經週期？</string>
+  <string name="reading_progress_new_cycle_detail">您的進度會從頭開始記錄。先前週期的資料會保留。</string>
+  <string name="reading_progress_new_cycle_start">開始</string>
+  <string name="reset_plan_lead">重設此計劃？</string>
+  <string name="reset_plan_detail">您在此計劃中的開始日期和進度會被清除。</string>
+  <string name="set_current_day_lead">將 %1$s 設為目前的日子？</string>
+  <string name="set_current_day_detail">之前的所有日子都會標示為已讀。</string>
+  <string name="plan_duplicate_user_plan_lead">有一個讀經計劃檔案與內建計劃同名。</string>
+  <string name="plan_duplicate_user_plan_detail">該計劃檔案無法列出。請在 jsword/readingplan 資料夾中重新命名該檔案，並保留其 .properties 副檔名。</string>
+  <string name="background_image_delete_lead">刪除此背景圖片？</string>
+  <string name="background_image_delete_detail">仍在使用它的工作區會改為不使用圖片。</string>
+  <string name="reset_values_lead">重設所有這些數值？</string>
+  <string name="revert_setting_lead">將此設定還原為繼承的數值？</string>
+  <string name="revert_setting_confirm">還原</string>
+  <string name="reset_settings_screen_lead">重設此畫面上的設定？</string>
+  <string name="reset_settings_screen_detail">它們會恢復為預設值。</string>
+  <string name="memorize_unmark_lead">移除「%s」的已記誦狀態？</string>
+  <string name="memorize_remove_target_lead">移除記誦目標「%s」？</string>
+  <string name="dialog_apply">套用</string>
+  <string name="dialog_dont_apply">不套用</string>
+  <!--/dialog copy: B2b-->
+  <!--dialog copy: B3b-->
+  <string name="cloud_replace_confirm">取代</string>
+  <string name="cloud_join_plan_title">雲端已有資料</string>
+  <string name="cloud_join_plan_lead">請為每個類別選擇處理方式。</string>
+  <string name="cloud_join_merge">合併</string>
+  <string name="cloud_join_merge_detail">結合此裝置與雲端的資料</string>
+  <string name="cloud_join_fetch">從雲端複製</string>
+  <string name="cloud_join_fetch_detail">取代此裝置的資料</string>
+  <string name="cloud_join_create">複製到雲端</string>
+  <string name="cloud_join_create_detail">取代雲端的資料</string>
+  <string name="cloud_join_disable">不同步</string>
+  <string name="cloud_join_disable_detail">保持此類別關閉</string>
+  <string name="cloud_join_upload_note">%s：雲端尚無資料，將從此裝置上傳。</string>
+  <string name="cloud_join_confirm_title">要開始同步嗎？</string>
+  <string name="cloud_join_confirm_lead">將會發生以下情況：</string>
+  <string name="cloud_join_outcome_merge">%s：與雲端合併。不會遺失任何資料。</string>
+  <string name="cloud_join_outcome_fetch">%s：此裝置上的資料將被雲端的資料取代。</string>
+  <string name="cloud_join_outcome_create">%s：雲端的資料將被此裝置的資料取代。</string>
+  <string name="cloud_join_outcome_disable">%s：保持關閉。</string>
+  <string name="cloud_join_outcome_upload">%s：已從此裝置上傳。</string>
+  <string name="cloud_join_warning">被取代的資料無法復原。若不確定，請先備份。</string>
+  <string name="cloud_join_next">下一步</string>
+  <string name="cloud_join_back">返回</string>
+  <string name="cloud_join_start">開始同步</string>
+  <string name="cloud_join_replace">取代並同步</string>
+  <string name="sign_in_failed_lead">無法登入同步服務。</string>
+  <string name="sync_too_old_lead">此應用程式版本過舊，無法同步%s。</string>
+  <string name="sync_patch_gap">%s 的同步已暫停：伺服器上缺少來自其他裝置的變更。在缺少的變更送達或您略過它們之前，來自您所有裝置的傳入變更都會暫停；此裝置上的變更仍會繼續上傳。若要略過，請開啟同步設定。</string>
+  <string name="sync_upload_refused_report">您對 %s 的變更在連續多次同步中都無法上傳：伺服器拒絕了新檔案。來自其他裝置的變更仍會送達。請將此問題回報給開發人員。</string>
+  <string name="sync_join_waits">%s 的同步正在等待：其雲端資料遺失或不完整（可能有其他裝置仍在將資料複製到雲端）。此裝置上沒有任何變更。若要決定如何處理，請開啟同步設定。</string>
+  <string name="sync_merge_patch_gap">無法合併 %s：伺服器上缺少來自其他裝置的變更。此裝置的資料未變動，且其同步已關閉。您可以重新開啟其同步，在不含缺少變更的情況下合併，或改為複製雲端的資料（這會取代此裝置本身的資料）。</string>
+  <string name="sync_merge_skip_gap_lead">要略過缺少的變更並合併 %s 嗎？</string>
+  <string name="sync_merge_skip_gap_detail">伺服器上缺少來自其他裝置的變更。略過的變更永遠不會送達此裝置，且之後依賴它們的變更可能會被捨棄。若您取消，此裝置的資料會維持不變且其同步會保持關閉；您仍可改為複製雲端的資料，這會取代此裝置本身的資料。</string>
+  <string name="sync_merge_skip_gap">略過並合併</string>
+  <string name="sync_fetch_skip_gap_lead">%s 中缺少變更。要略過嗎？</string>
+  <string name="sync_fetch_skip_gap_detail">已複製雲端的資料，但伺服器上缺少來自其他裝置的變更，因此來自您所有裝置的較新變更都已暫停，直到缺少的變更送達為止。略過的變更永遠不會送達此裝置，且之後依賴它們的變更可能會被捨棄。您也可以先等待，稍後再到同步設定中略過。</string>
+  <string name="sync_skip_gap_not_now">暫不</string>
+  <string name="sync_patch_gap_row_title">缺少的變更：%s</string>
+  <string name="sync_patch_gap_row_summary">伺服器上缺少來自其他裝置的變更，因此來自您所有裝置的傳入變更都已暫停。輕觸即可在此裝置上略過缺少的變更。</string>
+  <string name="sync_skip_gap_lead">要略過「%s」中缺少的變更嗎？</string>
+  <string name="sync_skip_gap_detail">來自該裝置的缺少變更永遠不會送達此裝置，且之後依賴它們的變更可能會被捨棄。這只會影響此裝置：您的其他裝置必須各自決定。</string>
+  <string name="sync_skip_gap_confirm">略過</string>
+  <string name="sync_skip_gap_changed">「%s」中未略過任何變更：缺少的變更已不是您先前看到的那些，或無法全部列出。若仍有變更缺少，請再次輕觸它們。</string>
+  <string name="sync_too_old_detail">雲端資料使用的版本比此應用程式支援的更新。其同步功能暫時已關閉；請更新應用程式以重新開啟。</string>
+  <string name="backup_replace_lead">以備份取代您的%s？</string>
+  <string name="backup_replace_detail">此裝置上現有的內容會被覆寫，且無法回復。</string>
+  <string name="reset_database_lead">將「%1$s」重設為初始狀態？</string>
+  <string name="reset_database_detail">其中的所有資料會被永久刪除。此操作無法復原。</string>
+  <string name="reset_database_button">重設</string>
+  <string name="restore_all_lead">取代您的筆記、書籤、研習筆記、讀經計劃和工作區？</string>
+  <string name="restore_or_import_lead">回復或匯入%s？</string>
+  <string name="restore_consequence">以備份取代此裝置上的內容。</string>
+  <string name="import_consequence">將備份中的項目加入此裝置上的內容。</string>
+  <string name="sync_start_syncing">開始同步</string>
+  <string name="sync_reset_lead">登出並重設同步？</string>
+  <string name="sync_reset_detail">您需要重新設定同步功能。</string>
+  <string name="webdav_forget_certificate_lead">忘記信任的伺服器憑證？</string>
+  <string name="webdav_forget_certificate_detail">下次連線時，系統會再次要求您確認憑證。</string>
+  <string name="webdav_forget_certificate_confirm">忘記</string>
+  <string name="cloud_doc_remove_all_lead">從雲端及您所有裝置移除「%1$s」？</string>
+  <string name="cloud_doc_remove_cloud_lead">從雲端移除「%1$s」？</string>
+  <string name="cloud_doc_purge_lead">從雲端記錄中永久移除「%1$s」？</string>
+  <string name="cloud_doc_remove_all_detail">這也會刪除此裝置及其他所有已開啟文件同步的裝置上的副本。</string>
+  <string name="cloud_doc_remove_cloud_detail">此裝置上的副本會保留。已開啟文件同步的裝置也會將其移除。</string>
+  <string name="cloud_doc_purge_detail">仍持有副本的裝置可能會在下次同步時再次上傳。</string>
+  <string name="cloud_doc_block_confirm_button">不同步</string>
+  <plurals name="cloud_doc_bulk_remove_all_lead">
+    <item quantity="other">從雲端及您所有裝置移除 %1$d 份文件？</item>
+  </plurals>
+  <plurals name="cloud_doc_bulk_remove_cloud_lead">
+    <item quantity="other">從雲端移除 %1$d 份文件？</item>
+  </plurals>
+  <plurals name="cloud_doc_bulk_purge_lead">
+    <item quantity="other">從雲端記錄中永久移除 %1$d 份文件？</item>
+  </plurals>
+  <plurals name="cloud_doc_bulk_block_lead">
+    <item quantity="other">停止將 %1$d 份文件同步到雲端？</item>
+  </plurals>
+  <string name="new_sync_targets_lead">更多資料現在可以同步</string>
+  <string name="new_sync_targets_detail">我的文件、AI 設定和讀經進度也可以同步。請在「裝置同步功能」設定中開啟。</string>
+  <!--end dialog copy: B3b-->
+  <!--welcome screen and link errors-->
+  <string name="welcome_tab_easy">簡易</string>
+  <string name="welcome_tab_advanced">進階</string>
+  <string name="welcome_quick_start_title">快速入門</string>
+  <string name="welcome_quick_start_message">下載建議的聖經、字典和交叉引用，以便開始使用。</string>
+  <string name="welcome_quick_start_button">下載並開始</string>
+  <string name="welcome_redownload_hint">發現先前的文件</string>
+  <string name="welcome_redownload_hint_action">重新下載</string>
+  <string name="error_opening_link">無法開啟連結。找不到可處理以下內容的應用程式：%s</string>
 </resources>

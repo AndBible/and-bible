@@ -104,6 +104,10 @@ const {register} = inject(modalKey)!;
 register({blocking: props.blocking, close: () => emit("close")});
 
 setupWindowEventListener("resize", () => resetPosition(true));
+// Esc closes the popup on key-up; marking the key-down used keeps the host from also treating it as Back (#4203).
+setupDocumentEventListener("keydown", (event: KeyboardEvent) => {
+    if (event.key === "Escape") event.preventDefault();
+});
 setupDocumentEventListener("keyup", (event: KeyboardEvent) => {
     if (event.key === "Escape") {
         emit("close");
@@ -208,14 +212,14 @@ $border-radius2: $border-radius - 1.5pt;
   padding-left: 0.5em;
   background-color: $modal-header-background-color;
   --header-backround: #{$modal-header-background-color};
-  color: white;
+  color: $modal-header-foreground-color;
   font-weight: bold;
   border-radius: $border-radius2 $border-radius2 0 0;
 
   .night & {
     background-color: $night-modal-header-background-color;
     --header-backround: #{$night-modal-header-background-color};
-    color: #e2e2e2;
+    color: $night-modal-header-foreground-color;
   }
   .monochrome.night & {
     color: white;
@@ -255,8 +259,8 @@ $border-radius2: $border-radius - 1.5pt;
   justify-content: space-around;
   padding-top: 2px;
   padding-bottom: 2px;
-  background-color: #acacac;
-  color: white;
+  background-color: var(--ab-secondary-container, #acacac);
+  color: var(--ab-on-secondary-container, white);
 
   .monochrome & {
     background-color: white;
@@ -264,14 +268,28 @@ $border-radius2: $border-radius - 1.5pt;
     border-top: 1px solid black;
   }
   .night & {
-    background-color: #454545;
-    color: #bdbdbd;
+    background-color: var(--ab-secondary-container, #454545);
+    color: var(--ab-on-secondary-container, #bdbdbd);
   }
   .monochrome.night & {
     background-color: black;
     color: white;
     border-top: 1px solid white;
     color: black;
+  }
+}
+
+
+// Pure mode must win over night and noAnimation without changing BW.
+@each $theme, $ink, $paper in (".pureMonochrome", black, white), (".pureMonochrome.night", white, black) {
+  #{$theme} {
+    .modal-content, .modal-header, .modal-body, .modal-footer {
+      background-color: $paper;
+      color: $ink;
+      border-color: $ink;
+    }
+    .modal-content { box-shadow: none; animation: none; }
+    .modal-header { --header-backround: #{$paper}; border-bottom: 1px solid $ink; }
   }
 }
 

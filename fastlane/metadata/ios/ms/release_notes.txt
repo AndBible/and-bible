@@ -1,0 +1,14 @@
+AndBible 6.0: satu aplikasi kajian Alkitab untuk iPhone, iPad dan Mac, kini juga untuk Windows dan Linux.
+
+• Antara muka baharu, sama pada semua platform, dengan menu dan dialog yang lebih jelas
+• Segerakkan penanda buku, nota, label, Pad Kajian, ruang kerja dan pelan bacaan antara peranti anda dengan iCloud Drive, Google Drive, Nextcloud atau WebDAV
+• Widget Skrin Utama untuk Pertuturan, senarai dengar anda dan ayat harian, serta widget Skrin Kunci pada iPhone
+• Cari terus dari bar tajuk; hasil dibuka di atas teks, jadi anda kekal di tempat anda
+• Tetapan boleh dicari, dan senarai aktiviti yang menunjukkan penyegerakan, muat turun dan pengindeksan carian
+• Video tutorial baharu dan panduan pengguna yang ditulis semula, di bawah Bantuan & petua
+
+Sebelum anda mengemas kini: penyegerakan iCloud kini menggunakan iCloud Drive dan bukan CloudKit. Data anda pada peranti ini dikekalkan, tetapi data yang disimpan dalam CloudKit tidak dipindahkan. Selepas kemas kini, hidupkan semula penyegerakan di Tetapan → Penyegerakan peranti. Untuk selamat, biarkan peranti anda selesai menyegerak atau buat sandaran dahulu, kerana perubahan yang belum sampai ke peranti lain anda tidak akan berpindah dengan sendirinya.
+
+Belum ada dalam versi ini, berbanding aplikasi sebelumnya: pintasan papan kekunci Cmd, pautan yang membuka Alkitab dalam AndBible, berbilang tetingkap pada iPad, dan pemasangan modul MySword, MyBible dan e-Sword yang disahkan. Kami merancang untuk menambahkannya dalam kemas kini akan datang.
+
+Pepijat atau idea: Menu → Maklum balas / laporan pepijat.

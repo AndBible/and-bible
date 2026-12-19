@@ -67,20 +67,20 @@
                 class="type-buffer">{{ typedBuffer }}</span>
         </template>
       </div>
+      <!-- Keep this input mounted and anchor it to the active word for stable IME focus. -->
+      <input ref="hiddenInput"
+             class="type-hidden-input"
+             :style="inputPosition"
+             type="text"
+             autocomplete="off"
+             autocapitalize="off"
+             autocorrect="off"
+             @input="onInput"
+             @keydown="onKeydown"
+             @focus="isFocused = true"
+             @blur="isFocused = false"
+      />
     </div>
-
-    <!-- Hidden input for keyboard capture -->
-    <input ref="hiddenInput"
-           class="type-hidden-input"
-           type="text"
-           autocomplete="off"
-           autocapitalize="off"
-           autocorrect="off"
-           @input="onInput"
-           @keydown="onKeydown"
-           @focus="isFocused = true"
-           @blur="isFocused = false"
-    />
   </div>
 </template>
 
@@ -88,9 +88,10 @@
 import {ref, computed, onMounted, onBeforeUnmount, watch, nextTick, inject} from "vue";
 import {useCommon} from "@/composables";
 import {MemorizeTextItem, WordVisibility} from "@/types/documents";
-import {readingProgressSettingsKey} from "@/types/constants";
+import {modalKey, readingProgressSettingsKey} from "@/types/constants";
 import {FontAwesomeIcon} from "@fortawesome/vue-fontawesome";
 import {faGear, faUndo} from "@fortawesome/free-solid-svg-icons";
+import {isMemorizePunctuation, tokenizeMemorizeText} from "@/utils/memorize-text";
 
 interface WordTypeConfig {
     typeConfig?: {
@@ -113,7 +114,7 @@ const emit = defineEmits<{
 }>();
 
 const {settings: globalSettings, updateSettings} = inject(readingProgressSettingsKey)!;
-const {strings} = useCommon();
+const {strings, appSettings} = useCommon();
 
 const currentWordIndex = ref(0);
 const typeEverything = ref(false);
@@ -125,7 +126,11 @@ const incorrectIndex = ref<number | null>(null);
 const isFocused = ref(false);
 const hiddenInput = ref<HTMLInputElement | null>(null);
 const wordRefs = ref<Record<number, Element | null>>({});
+const inputPosition = ref({left: "0px", top: "0px"});
+let textResizeObserver: ResizeObserver | undefined;
 const settingsOpen = ref(false);
+// Back closes the open popup instead of leaving the window (#4118). No registry in isolated component tests.
+inject(modalKey, null)?.registerPopup(settingsOpen);
 const settingsWrapper = ref<HTMLElement | null>(null);
 
 const visibilityOptions = computed(() => [
@@ -186,19 +191,12 @@ function setWordRef(globalIndex: number, el: any) {
     wordRefs.value[globalIndex] = el;
 }
 
-// An apostrophe (straight or curly) sitting between two word characters is part of a
-// contraction/possessive (e.g. "Lord's", "don't") and must not split the word into
-// separate tokens - otherwise typing the word normally is reported as an error. A bare
-// trailing apostrophe is also kept attached when the word ends in "s" (e.g. "Jesus'",
-// "years'") since that is the standard classical/plural possessive form; a trailing
-// apostrophe after any other letter is treated as a closing quote instead.
 function getWordsFromText(text: string) {
-    const tokens = text.match(/(["".,;:!?…"'«»„‚–—\-()[\]{}]+)|([^\s"".,;:!?…"'«»„‚–—\-()[\]{}]+(?:['’‘][^\s"".,;:!?…"'«»„‚–—\-()[\]{}]+)*(?:(?<=[sS])['’‘])?)/g) || [];
-    return tokens.filter(token => token.length > 0);
+    return tokenizeMemorizeText(text);
 }
 
 function isPunctuation(word: string): boolean {
-    return /^["".,;:!?…"'«»„‚–—\-()[\]{}]+$/.test(word);
+    return isMemorizePunctuation(word);
 }
 
 // Module text may use a curly apostrophe (') while the keyboard produces a straight one -
@@ -269,11 +267,28 @@ function skipPunctuationTokens() {
     }
 }
 
+function updateInputPosition() {
+    const text = hiddenInput.value?.parentElement;
+    // Completion adds padding; keep the focused IME anchor beside the last rendered token.
+    const anchorIndex = Math.min(currentWordIndex.value, totalWords.value - 1);
+    const activeWord = wordRefs.value[anchorIndex] as HTMLElement | undefined;
+    if (!text || !activeWord) return;
+
+    const textRect = text.getBoundingClientRect();
+    const wordRect = activeWord.getBoundingClientRect();
+    inputPosition.value = {
+        left: `${wordRect.left - textRect.left - text.clientLeft}px`,
+        top: `${wordRect.top - textRect.top - text.clientTop}px`,
+    };
+}
+
 function scrollToCurrentWord() {
     nextTick(() => {
-        const el = wordRefs.value[currentWordIndex.value];
-        if (el && (el as HTMLElement).scrollIntoView) {
-            (el as HTMLElement).scrollIntoView({behavior: 'smooth', block: 'nearest'});
+        updateInputPosition();
+        const el = wordRefs.value[currentWordIndex.value] as HTMLElement | undefined;
+        if (el?.scrollIntoView) {
+            el.scrollIntoView({behavior: appSettings.disableAnimations ? 'auto' : 'smooth', block: 'nearest'});
+            requestAnimationFrame(updateInputPosition);
         }
     });
 }
@@ -354,7 +369,13 @@ function onKeydown(event: KeyboardEvent) {
 }
 
 function focusInput() {
-    hiddenInput.value?.focus();
+    const activeWord = wordRefs.value[currentWordIndex.value] as HTMLElement | undefined;
+    if (activeWord?.scrollIntoView) {
+        activeWord.scrollIntoView({behavior: 'auto', block: 'nearest'});
+    }
+    updateInputPosition();
+    hiddenInput.value?.focus({preventScroll: true});
+    requestAnimationFrame(updateInputPosition);
 }
 
 function resetWords() {
@@ -363,6 +384,7 @@ function resetWords() {
     incorrectIndex.value = null;
     skipPunctuationTokens();
     saveState();
+    scrollToCurrentWord();
 }
 
 function saveState() {
@@ -386,10 +408,19 @@ onMounted(() => {
     errorCounts.value = config?.errorCounts ?? {};
     skipPunctuationTokens();
     window.addEventListener('click', onClickOutsideSettings);
+    window.addEventListener('resize', updateInputPosition);
+    if (typeof ResizeObserver !== "undefined") {
+        textResizeObserver = new ResizeObserver(updateInputPosition);
+        const text = hiddenInput.value?.parentElement;
+        if (text) textResizeObserver.observe(text);
+    }
+    nextTick(updateInputPosition);
 });
 
 onBeforeUnmount(() => {
     window.removeEventListener('click', onClickOutsideSettings);
+    window.removeEventListener('resize', updateInputPosition);
+    textResizeObserver?.disconnect();
 });
 </script>
 
@@ -445,12 +476,9 @@ onBeforeUnmount(() => {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  color: var(--noise-text-color, rgba(0, 0, 0, 0.3));
+  color: var(--noise-text-color, rgba(var(--accent-rgb), 0.3));
   font-style: italic;
   pointer-events: none;
-  .night & {
-    color: rgba(255, 255, 255, 0.3);
-  }
 }
 
 .type-word {
@@ -465,14 +493,12 @@ onBeforeUnmount(() => {
 
   &.type-unreached, &.type-current {
     &.visibility-light {
-      color: rgba(0, 0, 0, 0.2);
-      .night & { color: rgba(255, 255, 255, 0.2); }
+      color: rgba(var(--accent-rgb), 0.2);
       .monochrome & { color: rgba(0, 0, 0, 0.25); }
       .monochrome.night & { color: rgba(255, 255, 255, 0.25); }
     }
     &.visibility-dim {
-      color: rgba(0, 0, 0, 0.08);
-      .night & { color: rgba(255, 255, 255, 0.08); }
+      color: rgba(var(--accent-rgb), 0.08);
       .monochrome & { color: rgba(0, 0, 0, 0.1); }
       .monochrome.night & { color: rgba(255, 255, 255, 0.1); }
     }
@@ -535,8 +561,10 @@ onBeforeUnmount(() => {
 .type-hidden-input {
   position: absolute;
   opacity: 0;
-  height: 0;
-  width: 0;
+  height: 1px;
+  width: 1px;
+  padding: 0;
+  border: 0;
   pointer-events: none;
 }
 
@@ -554,9 +582,8 @@ onBeforeUnmount(() => {
 .settings-trigger {
   cursor: pointer;
   padding: 6px 10px;
-  color: #666;
+  color: var(--accent-mark);
   font-size: 16px;
-  .night & { color: #999; }
   .monochrome & { color: black; }
   .monochrome.night & { color: white; }
 }
@@ -566,7 +593,7 @@ onBeforeUnmount(() => {
   right: 0;
   top: 100%;
   background: var(--background-color);
-  border: 1px solid rgba(0, 0, 0, 0.2);
+  border: 1px solid rgba(var(--accent-rgb), 0.2);
   border-radius: 8px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
   z-index: 100;
@@ -574,7 +601,7 @@ onBeforeUnmount(() => {
   padding: 8px 0;
   animation: settings-fade 0.15s ease;
   .night & {
-    border-color: rgba(255, 255, 255, 0.3);
+    border-color: rgba(var(--accent-rgb), 0.3);
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
   }
   .monochrome & {
@@ -654,5 +681,24 @@ onBeforeUnmount(() => {
   0% { box-shadow: 0 0 0 0 rgba(40, 167, 69, 0.4); }
   70% { box-shadow: 0 0 0 10px rgba(40, 167, 69, 0); }
   100% { box-shadow: 0 0 0 0 rgba(40, 167, 69, 0); }
+}
+
+.pureMonochrome .type-word, .pureMonochrome.night .type-word {
+  transition: none;
+  &.type-unreached, &.type-current {
+    &.visibility-light, &.visibility-dim { color: #808080; }
+  }
+  &.type-incorrect { animation: none; }
+  // Error frequency stays visible by stroke width, not a forbidden grey wash.
+  &.heatmap-1, &.heatmap-2, &.heatmap-3 {
+    background-color: transparent;
+    border-bottom: solid var(--mono-ink);
+  }
+  &.heatmap-1 { border-bottom-width: 1px; }
+  &.heatmap-2 { border-bottom-width: 2px; }
+  &.heatmap-3 { border-bottom-width: 3px; }
+}
+.pureMonochrome .type-text.completed, .pureMonochrome .settings-popup {
+  animation: none;
 }
 </style>

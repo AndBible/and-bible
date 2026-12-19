@@ -16,11 +16,11 @@
  */
 
 import {onBeforeUnmount, onMounted, onUnmounted, Ref, watch} from "vue";
-import Color from "color";
+import Color, {type ColorInstance} from "color";
 import {rybColorMixer} from "@/lib/ryb-color-mixer";
 import {get, sortBy} from "lodash";
 import {highlightRange} from "@/lib/highlight-range";
-import {findNodeAtOffset, lastTextNode} from "./dom";
+import {contentLength, findNodeAtOffset, lastTextNode} from "./dom";
 import {sprintf as sprintfOrig} from "sprintf-js";
 import {CombinedRange, NumberRange, OffsetRange, OrdinalOffset, OrdinalRange} from "@/types/client-objects";
 import {BibleDocumentInfo, ColorParam, Nullable, VerseInfo} from "@/types/common";
@@ -324,13 +324,13 @@ export function cancellableTimer(ms: number) {
 
 }
 
-export function mixColors(...colors: Color[]) {
+export function mixColors(...colors: ColorInstance[]) {
     const hexColors = colors.map(v => v.rgb().hex());
     const mixed = rybColorMixer.mix(...hexColors, {result: "ryb", hex: true});
     return Color.rgb("#" + mixed);
 }
 
-export function colorLightness(color: Color) {
+export function colorLightness(color: ColorInstance) {
     // YIQ equation from Color.isDark()
     const rgb = color.rgb().array();
     const yiq = (rgb[0] * 299 + rgb[1] * 587 + rgb[2] * 114) / 1000;
@@ -507,6 +507,11 @@ export function findNodeAtOffsetWithNullOffset(elem: Element, offset: Nullable<n
         off = node.length;
     } else {
         [node, off] = findNodeAtOffset(elem, offset);
+        if ((!node || off === null) && offset > contentLength(elem)) {
+            // Legacy bookmarks counted the trailing inter-verse space; clamp to the end of the text.
+            node = lastTextNode(elem);
+            off = node.length;
+        }
     }
     if (!node || off === null) return null
     return {node, offset: off};
@@ -551,10 +556,10 @@ export function isInViewport(el: Element) {
     );
 }
 
-export function adjustedColorOrig(color: ColorParam, ratio = 0.2): Color {
+export function adjustedColorOrig(color: ColorParam, ratio = 0.2): ColorInstance {
     const col = Color(color);
     let cont = true;
-    let rv: Color;
+    let rv: ColorInstance;
     let loops = 0;
     while (cont) {
         cont = false;
@@ -609,7 +614,7 @@ export function createDoubleClickDetector(waitMs = 300) {
         if (counter > 1) return true;
         await sleep(waitMs);
         const manyClicks = counter > 1
-        // eslint-disable-next-line require-atomic-updates
+
         counter = 0;
         return manyClicks;
     }
@@ -664,4 +669,28 @@ export function formatExportLink({ref, v11n, doc}: {ref: string, v11n: string, d
 
 export function filterNotNull<T>(args: (T|null)[]): T[] {
     return args.filter(v => v !== null) as T[];
+}
+
+const GENERIC_FONT_FAMILIES = new Set([
+    "serif", "sans-serif", "monospace", "cursive", "fantasy", "system-ui", "ui-serif", "ui-sans-serif",
+    "ui-monospace", "ui-rounded", "emoji", "math", "fangsong",
+]);
+
+const PLAIN_IDENT = /^-?[A-Za-z_\u00A0-\uFFFF][\w\-\u00A0-\uFFFF]*$/;
+const RESERVED_FAMILY_WORDS = new Set(["inherit", "initial", "unset", "revert", "revert-layer", "default"]);
+
+/**
+ * A `font-family` value for a single family name as chosen in the font chooser. CSS generic keywords and names
+ * that are already valid unquoted (identifier words, e.g. `Study Font`) stay as they are; every other name (digit
+ * first, special characters, reserved words) becomes a quoted CSS string. A value that is already a quoted string
+ * or a comma separated list is passed through unchanged.
+ */
+export function cssFontFamily(name: string | undefined | null): string {
+    const trimmed = (name ?? "").trim();
+    if (trimmed === "" || GENERIC_FONT_FAMILIES.has(trimmed.toLowerCase())) return trimmed;
+    if (trimmed.includes(",") || /^(["']).*\1$/s.test(trimmed)) return trimmed;
+    const words = trimmed.split(/ +/);
+    if (words.every((w) => PLAIN_IDENT.test(w) && !RESERVED_FAMILY_WORDS.has(w.toLowerCase()))) return trimmed;
+    const escaped = trimmed.replace(/[\\"]/g, "\\$&").replace(/[\n\r\f]/g, (c) => `\\${c.charCodeAt(0).toString(16)} `);
+    return `"${escaped}"`;
 }

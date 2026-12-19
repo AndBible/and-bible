@@ -34,15 +34,15 @@ export function useSharing(
         }
         exportMode.value = true;
         await nextTick();
-        const html = `
-         <!DOCTYPE html>
-         <html>
-           <head>
-             <meta charset="utf-8">
-             <style>${exportCss}</style>
-           </head>
-           <body>${topElement.value!.innerHTML}</body>
-         </html>`;
+        // The DOCTYPE must be the very first characters: leading whitespace breaks strict browsers and editors.
+        const html = `<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <style>${exportCss}</style>
+  </head>
+  <body>${topElement.value!.innerHTML}</body>
+</html>`;
         exportMode.value = false;
         android.shareHtml(html);
     }

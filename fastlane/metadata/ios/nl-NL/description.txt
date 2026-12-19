@@ -1,0 +1,49 @@
+Serieuze Bijbelstudie, gratis en offline
+
+Lees Bijbels naast elkaar, zoek het Grieks en Hebreeuws achter elk woord op met Strong's nummers en volg kruisverwijzingen en commentaren met één tik. AndBible is een gratis, open-source Bijbelstudie-app zonder advertenties en zonder tracking, en werkt offline.
+
+Dezelfde app draait op je iPhone, iPad en Mac met Apple Silicon, en op Windows- en Linux-computers, met je bladwijzers, notities en studiemappen gesynchroniseerd tussen al deze apparaten.
+
+Ontwikkeld door Bijbellezers, voor Bijbellezers: een non-profit, open-source gemeenschapsproject.
+
+Diepgaand studeren
+
+ * Gesplitste vensters: vergelijk vertalingen en houd een commentaar naast de tekst, met gelijk scrollen
+ * Strong's nummers en morfologie: tik op een woord voor de Griekse of Hebreeuwse definitie en vind elke plaats waar het voorkomt
+ * Kruisverwijzingen, voetnoten en commentaren op één tik afstand, waaronder de Treasury of Scripture Knowledge, Matthew Henry en John Gill
+ * Snel zoeken in de volledige tekst van één of meer Bijbels; resultaten openen boven de tekst, zodat je je plek behoudt
+ * Werkbladen: bewaar aparte studie-opstellingen, elk met eigen vensters en instellingen, en wissel ertussen met één tik
+
+Je notities en studies
+
+ * Bladwijzers en markeringen, geordend met labels en kleuren
+ * Notities bij elk vers
+ * Studiemappen: verzamel notities en Bijbelverwijzingen in één document, ideaal voor preeknotities en thematische studies
+ * Leesplannen met voortgangsbewaking
+ * Leer verzen uit het hoofd met de oefeningen Vervagen, Door elkaar, Typen en Volgorde
+ * Synchroniseer bladwijzers, notities, studiemappen, werkbladen en leesplannen tussen je apparaten via iCloud Drive, Google Drive, Nextcloud of WebDAV
+
+Luisteren
+
+ * Tekst-naar-spraak leest de Bijbel hardop voor, met slaaptimer en spraakbladwijzers die onthouden waar je gebleven was
+ * Widgets voor het beginscherm voor Speak, je luisterlijst en een vers van de dag, en widgets voor het toegangsscherm op iPhone
+
+Een bibliotheek in je eigen taal
+
+ * Download Bijbelvertalingen, commentaren, woordenboeken, kaarten en boeken in veel talen, gratis en legaal verspreid door CrossWire en andere SWORD-repositories. Populaire titels zijn de Bijbels KJV, NASB en NET en de commentaren van Matthew Henry en John Gill.
+ * Open ook je eigen MyBible-, MySword- en EPUB-bestanden
+
+Maak het jouw app
+
+ * Nachtmodus, lettertypen en kleuren, in te stellen voor de hele app, een werkblad of één venster
+ * Weergavemodi voor e-inkreaders
+
+Optionele AI-assistent
+
+Uit, tenzij je hem aanzet. Met je eigen API-sleutel voor een aanbieder naar keuze kan hij passages uitleggen, vertalen en samenvatten en je geïnstalleerde commentaren en woordenboeken in je eigen taal doorzoeken. Een machtigingensysteem houdt jou in controle over wat hij mag doen.
+
+Links
+
+ * Homepagina en handleiding: https://andbible.org
+ * Meest gestelde vragen: https://andbible.org/docs/faq/
+ * Instructievideo's op YouTube: https://www.youtube.com/c/AndBible

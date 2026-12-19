@@ -1,90 +1,210 @@
-# jailbee configuration for AndBible.
-# Android (Kotlin) + Vue.js hybrid app. Java 17 + Node 20 are required;
-# Gradle reaches a fairly broad set of Google/Maven mirrors during builds.
-# See https://jailbee.gisgro.com (and docs/config.md) for the full reference.
+# jailbee configuration for AndBible
+# (Android/Kotlin + Kotlin Multiplatform/Compose, with a Vue.js BibleView).
+#
+# Reference: https://jailbee.gisgro.com (docs/config.md). Personal settings
+# (IDE/browser master switches, credentials, agent logins) belong in
+# ~/.config/jailbee/global.yaml, not in this committed file; per-host overrides
+# of anything below go in `jailbee config edit --local`.
+#
+# Host prerequisites for this config:
+#   * a running host adb server (`adb start-server`), see "adb" below
+#   * optional: /dev/kvm for the in-container emulator, and a GPU render node
+#     (/dev/dri/renderD*, passed through by jailbee) for its hardware rendering
+# The Android SDK itself is part of the golden image (.jailbee/install.d/94-android-sdk.sh).
 
 new:
   clone_from: local
 
-# IDE: AndBible is developed with Android Studio, installable via
-# JetBrains Toolbox. `ide: studio` matches the Toolbox launcher binary
-# name (/opt/jetbrains-toolbox/apps/android-studio/bin/studio.sh).
-# autostart is OFF by repo policy; flip on per-user in global.yaml if
-# you want `jailbee new` to launch the IDE automatically.
+# Warm build outputs for HEAD forks (orchestrator children): btrfs reflinks of
+# the orchestrator's Git-ignored build outputs, so a child's first Gradle/npm run
+# is incremental instead of cold (a cold compile is 10-20 min). Only HEAD forks
+# are seeded; `--ref` forks (rework/review children) and dirty sources skip with
+# a note. The shared Gradle cache (`shared_caches`) still holds dependencies and
+# the task-output cache; these are the per-checkout outputs it does not cover.
+fork:
+  warm_paths:
+    - .gradle
+    - "*/build"
+    - app/bibleview-js/node_modules
+
+# ---------------------------------------------------------------------------
+# Resources
+# ---------------------------------------------------------------------------
+
+# Android Gradle builds are memory-hungry. Measured peaks with the GRADLE_OPTS
+# below: warm verify 14.7 GiB, cold compile + verify 16.1 GiB (in a scope
+# without the Claude processes), measured with /tmp on tmpfs. /tmp is on disk
+# (JailBee's default), which gives that RAM back: do NOT opt into the tmpfs /tmp,
+# it costs another 1.5-3.5 GiB during a run. No emulator during a heavy gate
+# (about 6 GiB). Numbers: the design spec in
+# docs/superpowers/specs/2026-10-20-jailbee-agent-guide-and-container-memory-design.md.
+# 16 GiB proved too tight on 2026-10-23: a merged-HEAD gate ran at the cgroup
+# limit (thousands of memory.max events) with two 4+ GiB test forks, a 2.9 GiB
+# daemon and three Claude processes (~1.2 GiB) alive. 20 GiB = the measured
+# 16.1 GiB peak + the Claude processes + headroom.
+# Lower these for your host in the local layer if needed.
+defaults:
+  memory: 20GiB
+  cpu: 8
+  network: strict
+
+# ---------------------------------------------------------------------------
+# IDE
+# ---------------------------------------------------------------------------
+
+# AndBible is developed with Android Studio, installed via JetBrains Toolbox.
+# `ide: studio` matches the Toolbox launcher binary name
+# (/opt/jetbrains-toolbox/apps/android-studio/bin/studio.sh). Whether the IDE
+# is available at all (`jetbrains.enabled`) and whether it autostarts are
+# per-user choices: set them in ~/.config/jailbee/global.yaml.
 jetbrains:
-  enabled: true
   ide: studio
-  autostart: false
 
-# adb model: a single host-side adb-server serves both host and container
-# adb-clients, reached from the container over a TCP port forward (see
-# `host_ports` below) rather than a bind-mounted Unix socket. Works
-# identically for USB, `adb tcpip`, and Android 11+ wireless debugging.
-#
-# The forward lands on the container's own 127.0.0.1:5037 — adb's default
-# endpoint — so the container needs NO `ADB_SERVER_SOCKET` override: a plain
-# `adb devices` in here talks to the host server.
-#
-# One-time host setup is the stock default — nothing but:
-#   adb start-server   # idempotent; listens on 127.0.0.1:5037
-# Do NOT export `ADB_SERVER_SOCKET` on the host any more: that moves the
-# server onto a Unix socket and leaves nothing on :5037 for the forward to
-# reach, so the container gets a connection that opens and then dies.
-#
-# Pair the phone once on the host (`adb pair`, `adb connect`); the
-# container inherits the running server with no extra steps.
-#
-# CAVEAT — if you ever run an Android emulator INSIDE this container, its
-# adb-server must use a different port (5038 is the convention across these
-# repos): the Incus proxy device occupies 127.0.0.1:5037 in the container, so
-# a container-local adb-server cannot bind the default port, and a client left
-# on the default would silently talk to the host server instead.
+# ---------------------------------------------------------------------------
+# Host integration: adb, KVM
+# ---------------------------------------------------------------------------
 
-# Repo-specific host bind-mounts.
-#
-# Android SDK is bind-mounted RO so Gradle can find platforms/build-tools
-# without reinstalling them in every container.
-# Personal mounts (~/.gnupg, ~/.gitconfig, JetBrains/Toolbox) belong in
+# The Android SDK is NOT mounted from the host: it is installed into the golden
+# image at /opt/android-sdk (.jailbee/install.d/94-android-sdk.sh), writable by
+# the dev user and with a pinned emulator build. The host SDK's emulator
+# (37.2.12) crashes in containers; see docs/emulator-and-webview-debugging.md.
+# Personal mounts (~/.gnupg, ~/.gitconfig, JetBrains Toolbox) belong in
 # ~/.config/jailbee/global.yaml.
-host_mounts:
-  - { host: ~/Android/Sdk,       container: /home/dev/Android/Sdk, readonly: true  }
-  # Sibling git repos that are gitignored in the main repo but live
-  # under the working tree (ai-local, wiki, readthedocs). All three are
-  # mounted RW so edits/commits made inside the container are reflected
-  # on the host. jailbee clones the main repo at /home/dev/<repo-root.name>.
-  - { host: ai-local,    container: /home/dev/and-bible/ai-local,    readonly: false }
-  - { host: wiki,        container: /home/dev/and-bible/wiki,        readonly: false }
-  - { host: readthedocs, container: /home/dev/and-bible/readthedocs, readonly: false }
+# host_mounts: []
 
-# Forward the host adb-server into the container (see the adb model above).
-# Container 127.0.0.1:5037 -> host 127.0.0.1:5037. Attached by `jailbee new`
-# and kept in sync by `jailbee apply` — no image rebuild, no restart.
+# Maintainer-only: the ostickethelper config and password file for
+# support.andbible.org (.jailbee/install.d/98-ostickethelper.sh). Not attached
+# by default, so ticket credentials are absent from containers until wanted:
+#   jailbee mount osticket <container>     # before a ticket session
+#   jailbee unmount osticket <container>   # after it
+# The ticket inbox and temp files stay in .local/osticket/ (work_dir).
+optional_mounts:
+  osticket:
+    host: ~/.config/andbible-osticket
+    container: /home/dev/.osticket
+    readonly: true
+    description: "support.andbible.org credentials for ostickethelper (maintainer only)"
+
+  # The OpenAI API key for the narrated videos' TTS and Whisper word timings
+  # (website/video/render.py reads ~/.config/openai/api-key). It stays on the host:
+  # attach it for a render with `jailbee mount openai <container>`, read-only, and it
+  # detaches itself after an hour. The whole directory, not the file: a bind-mounted
+  # file loses an editor's atomic replace on the host.
+  openai:
+    host: ~/.config/openai
+    container: /home/dev/.config/openai
+    readonly: true
+    description: "OpenAI API key for website/video TTS and Whisper"
+    auto_unmount_after: 1h
+
+  # The ElevenLabs API key for the interview videos' TTS (Eleven v4) and Scribe word timings
+  # (website/video reads ~/.config/elevenlabs/api-key). Same rules as `openai`: host only,
+  # attach with `jailbee mount elevenlabs <container>`, read-only, the directory not the file.
+  elevenlabs:
+    host: ~/.config/elevenlabs
+    container: /home/dev/.config/elevenlabs
+    readonly: true
+    description: "ElevenLabs API key for website/video TTS and Scribe transcription"
+    auto_unmount_after: 1h
+
+  # YouTube publishing (website/video/youtube_upload.py): the OAuth Desktop client JSON
+  # (client_secret*.json) and the token the tool writes (token.json, mode 600). Writable,
+  # because `auth` stores the refresh token there. Attach with `jailbee mount youtube <container>`.
+  youtube:
+    host: ~/.config/youtube
+    container: /home/dev/.config/youtube
+    readonly: false
+    description: "YouTube Data API OAuth client and token for website/video publishing"
+    auto_unmount_after: 1h
+
+  # SSH access to a real Mac for iOS builds (Xcode, simulator tests): the private key, an
+  # ssh config (Host andbible-mac) and the pinned known_hosts. The Mac's address is allowed
+  # through the host_ports forward `mac-ssh` (127.0.0.1:2224, see below). See docs/ios-remote-mac.md.
+  #   jailbee mount mac-ssh <container>     # before an iOS build session
+  #   jailbee unmount mac-ssh <container>   # after it
+  mac-ssh:
+    host: ~/.config/andbible-mac
+    container: /home/dev/.ssh-mac
+    readonly: true
+    description: "SSH key + config for the iOS build Mac (ssh -F ~/.ssh-mac/config andbible-mac)"
+
+  # Release secrets for a release container only (spec specs/2026-10-24-i4-release-design.md §5.3):
+  # one GPG bundle, andbible-release-secrets.tar.gpg (andbible keystore + passwords, Play service-account
+  # JSON, App Store Connect API key, asc-api.env), decrypted once per `make release-internal` run into RAM
+  # inside the container (docs/release-secrets.md); it replaces the separate .gpg files that used to live
+  # here. Play egress is granted per container, never in this file. Attach for the release, detach after:
+  #   jailbee mount release-secrets <container> --for 2h
+  #   jailbee unmount release-secrets <container>
+  release-secrets:
+    host: ~/.config/andbible-release
+    container: /home/dev/.release-secrets
+    readonly: true
+    description: "AndBible store release secrets (encrypted store keys, ids, Android keystore); attach only for a release"
+
+# adb: one host-side adb server serves both host and container clients. The
+# container reaches it over this TCP forward (container 127.0.0.1:5037 ->
+# host 127.0.0.1:5037), which lands on adb's default endpoint, so the container
+# needs no ADB_SERVER_SOCKET override. Works for USB, `adb tcpip` and Android 11+
+# wireless debugging; pair the phone once on the host. Attached by `jailbee new`
+# and kept in sync by `jailbee apply` (no rebuild, no restart).
+#
+# Do NOT export ADB_SERVER_SOCKET on the host: it moves the server onto a Unix
+# socket and leaves nothing on :5037 for the forward to reach.
+#
+# An emulator INSIDE the container must use its own adb server on port 5038
+# (the proxy device occupies 5037 in the container); scripts/with-container-adb.sh
+# does that. See docs/emulator-and-webview-debugging.md.
+#
+# mac-ssh: route to the iOS build Mac (container 127.0.0.1:2224 -> host 127.0.0.1:2224). The host
+# and the Mac may be on different networks, so the Mac is reached through a relay the host keeps
+# up (host `LocalForward 2224 localhost:2224`, Mac `RemoteForward 2224 localhost:22`); the ssh
+# config in the mac-ssh mount uses `HostName 127.0.0.1` / `Port 2224`. No egress entry is needed
+# (egress only filters outbound network traffic, not this loopback forward). See docs/ios-remote-mac.md.
 host_ports:
   - { name: adb, port: 5037 }
+  - { name: mac-ssh, port: 2224 }
 
-# Persistent shared caches (bind-mounted from <shared_dir>/<host_subpath>).
-# The ai-local ostickethelper / playwright tools install Chromium (~150 MB)
-# into ~/.cache/ms-playwright, which is NOT bind-mounted by default and lives
-# on the container's ephemeral overlay — so it vanishes on every `jailbee new`
-# and re-downloads each session. Persisting just ms-playwright (not all of
-# ~/.cache) keeps the browser around; jailbee auto-creates the host subpath,
-# so no manual mkdir is needed.
+# Host KVM for a hardware-accelerated in-container emulator, so instrumented
+# tests and debugging do not depend on a host-side emulator.
+#
+# SECURITY: this widens the host-kernel attack surface reachable from the
+# (unprivileged) container; a KVM bug could in principle be exploited past the
+# userns isolation. It grants neither container escape nor host root on its own.
+# mode 0666 because raw.idmap maps the dev user's UID but not its `kvm`
+# supplementary GID, so the node would otherwise land root:root 0660 and the
+# emulator could not open it. A host without /dev/kvm is fine: the device is
+# skipped at profile build (an advisory is shown).
+host_devices:
+  - { path: /dev/kvm, mode: "0666" }
+
+# ---------------------------------------------------------------------------
+# Shared caches (bind-mounted from <shared_dir>/<host_subpath>)
+# ---------------------------------------------------------------------------
+
+# Without these, each lives on the container's ephemeral overlay and is lost on
+# every `jailbee new`. The gradle/npm caches come from `golden.stacks` below.
 shared_caches:
+  # ~/.cache, which includes the Chromium (~150 MB) that Playwright-based
+  # tools download.
   - { name: cache, host_subpath: home-caches, container_path: ~/.cache }
-  # Persist ~/.android so the generated debug.keystore (and thus the debug
-  # signing key) stays identical across `jailbee new` sessions. Without this
-  # the keystore lives on the ephemeral overlay and is regenerated each session,
-  # giving a new signing key every time — so `adb install -r` of a debug build
-  # fails with INSTALL_FAILED_UPDATE_INCOMPATIBLE against a previous session's
-  # install. A stable key lets debug builds upgrade in place.
+  # ~/.android keeps the generated debug.keystore identical across sessions.
+  # Otherwise every session gets a new debug signing key, and `adb install -r`
+  # of a debug build fails with INSTALL_FAILED_UPDATE_INCOMPATIBLE against the
+  # previous session's install. AVDs do NOT live here (ANDROID_AVD_HOME below):
+  # shared AVDs collided between containers ("Another emulator instance is
+  # running") and piled up on the host disk.
   - { name: android-home, host_subpath: android-home, container_path: ~/.android }
+  # Kotlin/Native toolchain and dependencies (iOS targets).
+  - { name: konan, host_subpath: konan, container_path: ~/.konan }
 
-# Egress allowlist applied in strict mode. These cover Android Gradle
-# builds, npm/Vue.js dependencies, and apt updates. adb-server traffic
-# goes over the bind-mounted Unix socket, not the network, so no egress
-# rule is needed for it.
-# Add github.com only when you actually need to push (or switch to
-# `jailbee net loose <name>` for that session).
+# ---------------------------------------------------------------------------
+# Network (strict mode allowlist)
+# ---------------------------------------------------------------------------
+
+# Covers Android Gradle builds, npm dependencies, apt updates and the AndBible
+# module repositories. adb uses the `host_ports` forward, not the network.
+# Pushing is done from the host, not from the container; for anything else
+# that needs the open internet use `jailbee net loose <name>` for that session.
 egress_allow:
   # Android / Google
   - dl.google.com
@@ -96,81 +216,220 @@ egress_allow:
   - plugins.gradle.org
   - services.gradle.org
   - jitpack.io
-  # Node / npm (for app/bibleview-js)
+  # Android developer docs (Room KMP / Room 3 / androidx release notes)
+  - developer.android.com:443
+  # Kotlin/Native (iOS targets)
+  - download.jetbrains.com:443
+  # Node / npm (app/bibleview-js)
   - registry.npmjs.org
   - registry.yarnpkg.com
+  # Playwright browser download (website browser checks, .jailbee/install.d/97-playwright.sh)
+  - cdn.playwright.dev:443
+  - playwright.download.prss.microsoft.com:443
+  # RubyGems: fastlane for the store release pipeline (.jailbee/install.d/93-fastlane.sh)
+  - rubygems.org:443
+  - index.rubygems.org:443
   # Ubuntu apt
   - archive.ubuntu.com:443
   - security.ubuntu.com:443
   - ports.ubuntu.com:443
+  # GitHub: HTTPS submodules (jsword, goldens) and release downloads
   - github.com:443
   - release-assets.githubusercontent.com:443
+  # GitHub Actions from the container (read-only `gh run list/view/download`, `gh api`):
+  # REST API, run-log downloads (redirect to *.actions.githubusercontent.com /
+  # Azure blob storage), artifacts, raw/codeload fetches
+  - api.github.com:443
+  - objects.githubusercontent.com:443
+  - raw.githubusercontent.com:443
+  - codeload.github.com:443
+  - "*.actions.githubusercontent.com"
+  - "*.blob.core.windows.net"
+  # Screenshots and attachments in issues (bug triage and fixing): old inline images,
+  # private rendered images, and github.com/user-attachments redirects to S3
+  - user-images.githubusercontent.com:443
+  - private-user-images.githubusercontent.com:443
+  - github-production-user-asset-6210df.s3.amazonaws.com:443
+  # Website (website/): Python packages for uv, YouTube catalog + thumbnails, shop link check
+  - pypi.org:443
+  - files.pythonhosted.org:443
+  - youtube.com:443
+  - www.youtube.com:443
+  - i.ytimg.com:443
+  - play.google.com:443
+  - shop.andbible.org:443
+  # Narrated videos (website/video/render.py): OpenAI /v1/audio/speech and
+  # /v1/audio/transcriptions. The key is the maintainer's own (optional mount `openai`).
+  - api.openai.com:443
+  # Interview videos: ElevenLabs TTS (/v1/text-to-speech) and Scribe (/v1/speech-to-text).
+  - api.elevenlabs.io:443
+  # YouTube publishing (website/video/youtube_upload.py): OAuth token exchange, Data API
+  # and resumable uploads (www.googleapis.com/upload/youtube/v3).
+  - oauth2.googleapis.com:443
+  - www.googleapis.com:443
+  - youtube.googleapis.com:443
+  # AndBible module repositories (catalogue refresh and module downloads,
+  # e.g. in the in-container emulator; app/src/main/res/raw/repositories.txt)
+  - andbible.org:443
+  - andbible.github.io:443   # AndBible, AndBible Extra and Beta catalogues + app data feeds
+  - ibt.org.ru:443           # ibtrussia.org (IBT catalogue) redirects here
   - support.andbible.org:443
+  # Legacy user documentation (Read the Docs, until the cutover)
+  - docs.andbible.org:443
+  - crosswire.org:443
+  - ebible.org:443
+  - ibtrussia.org:443
+  - public.modules.stepbible.org:443
 
-# Container resource defaults. Android Gradle builds are memory-hungry;
-# the Vue.js side is light, but the JVM + Gradle daemon + Kotlin compiler
-# easily eats 8–12 GiB on a full build.
-defaults:
-  memory: 16GiB
-  cpu: 8
-  network: strict
-  storage_pool: default
+# ---------------------------------------------------------------------------
+# Container environment
+# ---------------------------------------------------------------------------
 
-# Golden image config. Node is bumped to 24 (repo docs still say 20.x, but
-# 24 gets the built-in WebSocket global that ai-local/tools/webview-cdp
-# originally needed). Java: default JDK is 25 (latest LTS), but AndBible's
-# build.gradle.kts pins Gradle's toolchain to `jvmToolchain(17)` — Gradle's
-# toolchain resolution needs an *exact* major-version match and won't accept
-# a newer JDK in its place (unlike a plain `javac --release 17` compile,
-# which a newer JDK could do fine). Without a real JDK 17 installed, Gradle
-# would try to auto-download one from foojay/adoptium, which is blocked by
-# this container's egress rules. So openjdk-17-jdk is installed alongside
-# as an extra package purely to satisfy that toolchain lookup (Gradle
-# auto-detects JDKs under /usr/lib/jvm) — openjdk-25-jdk (via stacks) stays
-# the default `java` on PATH/JAVA_HOME for everything else (IDE, general use).
+# Injected via the Incus base profile, so visible in every process (shell,
+# tmux, autostart steps). An IDE-run Gradle (Android Studio) does not read GRADLE_OPTS
+# and uses the project defaults (4 forks x 4g). There is deliberately no ADB_SERVER_SOCKET
+# here; see `host_ports`. ANDROID_AVD_HOME is container-local on purpose (see
+# `shared_caches`): scripts/andbible-emu.sh creates the AVD on first boot.
 #
-# NOTE: use `golden.stacks`, not bare `golden.java`/`golden.node` — the bare
-# keys only pin a version, they don't stage the install.d.available/ snippet
-# that actually installs the runtime. A config with only the bare keys builds
-# a golden image with neither Java nor Node present (found 2026-08-29).
-# `stacks` pins the version AND stages the snippet in one field, plus adds
-# the matching gradle/m2/npm/pnpm-store shared caches.
+# GRADLE_OPTS is container-only tuning (the host keeps Gradle defaults), see
+# the design spec "Experiment results" and "Design" 4 for the numbers:
+#   testForks=2: 2 unit-test JVM forks are as fast as 4 on this 8-core box.
+#   testHeap=2g: measured fork RSS barely moves with the heap (spec E1/E2).
+#   compiler strategy in-process: the idle Kotlin daemon held about 3.5 GiB.
+#   G1PeriodicGCInterval/MinHeapFreeRatio/MaxHeapFreeRatio: the daemon returns
+#     heap after compiling instead of keeping the peak.
+#   -Xmx4g: the Gradle daemon heap; HeapDumpOnOutOfMemoryError for post-mortems.
+container:
+  env:
+    ANDROID_HOME: /opt/android-sdk
+    ANDROID_SDK_ROOT: /opt/android-sdk
+    ANDROID_AVD_HOME: /home/dev/.local/share/android-avd
+    GRADLE_OPTS: '-Dorg.gradle.project.testForks=2 -Dorg.gradle.project.testHeap=2g -Dorg.gradle.project.kotlin.compiler.execution.strategy=in-process -Dorg.gradle.jvmargs=-Xmx4g\ -XX:+HeapDumpOnOutOfMemoryError\ -Dfile.encoding=UTF-8\ -XX:G1PeriodicGCInterval=15000\ -XX:MinHeapFreeRatio=10\ -XX:MaxHeapFreeRatio=20'
+
+# ---------------------------------------------------------------------------
+# Golden image
+# ---------------------------------------------------------------------------
+
+# Use `golden.stacks`, not bare `golden.java` / `golden.node`: the bare keys
+# only pin a version and do not stage the install snippet, so a config with
+# only those builds an image with neither Java nor Node. `stacks` pins the
+# version AND stages the snippet, and adds the matching gradle/m2/npm/pnpm-store
+# shared caches.
+#
+# Java: the default JDK is 25, but the build pins `jvmToolchain(17)`, and
+# Gradle's toolchain resolution needs an exact major match. Without a real
+# JDK 17 Gradle would try to auto-download one (foojay/adoptium), which strict
+# egress blocks. So openjdk-17-jdk is installed alongside as an extra package;
+# Gradle finds it under /usr/lib/jvm, while JDK 25 stays the default `java`
+# on PATH/JAVA_HOME.
+#
+# Node: 24, which has the built-in WebSocket global that the WebView CDP
+# tooling (scripts/cdp.mjs) uses.
 golden:
   ubuntu_version: "26.04"
   stacks:
     java: "openjdk-25"
     node: 24
-  # android-tools-adb gives the container an adb-client; the actual
-  # adb-server runs on the host (see adb model comment above).
-  # openjdk-17-jdk: satisfies AndBible's jvmToolchain(17) — see note above.
   extra_apt_packages:
-    - openjdk-17-jdk
-    - android-tools-adb
-    # typst is NOT in apt — it's installed from a GitHub release binary by
-    # .jailbee/install.d/95-typst.sh (PDF receipt generation for ostickethelper).
-    # xz-utils provides the `xz` decompressor that snippet's `tar -xJf` needs.
-    - xz-utils
+    - openjdk-17-jdk      # satisfies jvmToolchain(17), see above
+    - android-tools-adb   # adb client; the server runs on the host
+    - xz-utils            # `xz` for .jailbee/install.d/95-typst.sh (tar -xJf)
+    - unzip               # extracting testmods.zip into ~/.sword (see CLAUDE.md, test infrastructure)
+    - ffmpeg              # teaser/short videos: frames rendered with Chrome (97-playwright) -> mp4
+    # Flathub packaging lint (release pipeline): Flathub runtimes stay on demand via timed egress, not in the image
+    - flatpak
+    - flatpak-builder
+    - appstream
+    # In-container emulator with hardware GL (scripts/andbible-emu.sh): `-gpu host` needs a
+    # GLX display, which a headless weston + Xwayland provides on the GPU render node (Mesa).
+    - weston
+    - xwayland
+    - libgl1-mesa-dri
+    - libegl-mesa0
+    - mesa-vulkan-drivers
+    - gdb                 # backtraces of a crashing emulator (sudo gdb -p <qemu pid>)
+    - unzip               # Sword test modules (`unzip -o -d ~/.sword testmods.zip`), module zips
+    - rsync               # working-tree sync to the iOS build Mac (docs/ios-remote-mac.md)
+    # Ruby for fastlane (.jailbee/install.d/93-fastlane.sh): ruby-dev + build-essential build its native gems
+    - ruby
+    - ruby-dev
+    - build-essential
+    # Local Nextcloud for cloud-sync emulator checks (`php -S` + the tarball kit in
+    # .local/emu-verify/nextcloud; no web server or database server needed: SQLite).
+    - php-cli
+    - php-sqlite3
+    - php-xml
+    - php-mbstring
+    - php-gd
+    - php-zip
+    # Desktop app (:desktopApp) live checks: Xvfb + Openbox (a real window manager for
+    # keyboard focus; Xwayland crashes on XTest clicks), xdg-utils (the .deb
+    # depends on it), and input/clipboard drivers.
+    - xvfb
+    - openbox
+    - xdg-utils
+    - xdotool
+    - xclip
+    # Windows test VM for the desktop Windows work (scripts/windows-vm.sh, KVM-accelerated, UEFI). No swtpm:
+    # AppArmor blocks it in the container, so the VM uses the LabConfig TPM bypass instead.
+    - qemu-system-x86
+    - qemu-utils
+    - ovmf
+    - xorriso      # Windows answer ISO creation and windows-vm shell tests
+    - python3-pil   # scripts/windows-vm.sh shot: QMP screendump (PPM) -> PNG
+    - php-curl
+    - php-intl
+    # Shared libraries of Playwright's headless Chromium (.jailbee/install.d/97-playwright.sh)
+    - libasound2t64
+    - libatk-bridge2.0-0t64
+    - libatk1.0-0t64
+    - libatspi2.0-0t64
+    - libdbus-1-3
+    - libdrm2
+    - libgbm1
+    - libglib2.0-0t64
+    - libnspr4
+    - libnss3
+    - libx11-6
+    - libxcb1
+    - libxcomposite1
+    - libxdamage1
+    - libxext6
+    - libxfixes3
+    - libxkbcommon0
+    - libxrandr2
 
-# Autostart left empty — leaving setup decisions to the user.
-# Useful starting points if you want to fill this in later:
-#   on_create:
-#     - name: bibleview-install
-#       run: "npm install"
-#       working_dir: app/bibleview-js
-#       network: loose
-# Container-wide env vars injected via the Incus base profile — visible
-# in every process Incus spawns (jailbee shell, jailbee tmux, autostart steps,
-# the IDE). There is deliberately NO ADB_SERVER_SOCKET here — the
-# `host_ports` forward puts the host adb-server on adb's default
-# 127.0.0.1:5037, so the stock default is already correct. ANDROID_HOME /
-# ANDROID_SDK_ROOT let the Android SDK be discovered from the RO-mounted
-# host SDK.
-container:
-  env:
-    ANDROID_HOME: /home/dev/Android/Sdk
-    ANDROID_SDK_ROOT: /home/dev/Android/Sdk
+# ---------------------------------------------------------------------------
+# Autostart
+# ---------------------------------------------------------------------------
 
+# on_start restores the :app unit suite's test Sword modules into ~/.sword (the
+# container overlay; a desktop run or a test can empty it) from the shared
+# .local/testmods.zip. Each container keeps its own copy on purpose: a shared
+# ~/.sword mount would let one container's module installs/removals break
+# another container's running suite. `unzip -n` only adds missing files; extras
+# stay for scripts/check-test-sword-modules.sh --fix. No zip = no-op.
 autostart:
   step_timeout: 600
-  on_create: []
-  on_start: []
+  on_start:
+    - stage: gradle-cache-retention
+      steps:
+        - name: install-gradle-cache-retention
+          run: "bash scripts/install-gradle-cache-retention.sh"
+    - stage: test-sword-modules
+      steps:
+        - name: extract-testmods
+          run: "if [ -f .local/testmods.zip ]; then mkdir -p ~/.sword && unzip -qn -d ~/.sword .local/testmods.zip; fi"
+
+# The docs/superpowers checkout is jailbee's own submodule support.
+# Memories live in Claude Code's standard per-project memory directory on the
+# host-shared ~/.claude mount, so every container sees them without a symlink.
+#
+# Other steps you could add, e.g. a one-time Vue.js install:
+#   on_create:
+#     - stage: bibleview-install
+#       network: loose
+#       steps:
+#         - name: npm-install
+#           run: "npm install"
+#           working_dir: app/bibleview-js

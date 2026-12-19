@@ -1,0 +1,10 @@
+AndBible 6.0: üks piibliuuringu rakendus telefonile, tahvelarvutile ja arvutile, nüüd ka Windowsis ja Linuxis.
+
+• Uus liides kõigile platvormidele
+• Sünkrooni järjehoidjad, märkmed, uurimismärkmikud ja lugemiskavad: Google Drive, Nextcloud, WebDAV, iCloud Drive
+• Otsing tiitliribalt
+• Vidinad: päevasalm ja ettelugemine
+• Otsitavad seaded, tegevuste loend
+• Uued õppevideod ja kasutusjuhend
+
+Vead või ideed: Menüü → Tagasiside / teata veast.

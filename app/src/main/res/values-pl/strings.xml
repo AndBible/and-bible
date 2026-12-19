@@ -1,5 +1,37 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <resources>
+  <string name="desktop_webview2_startup_error">AndBible nie mógł uruchomić WebView2, który jest wymagany do wyświetlania tekstu Biblii. Zainstaluj lub napraw Microsoft Edge WebView2 Evergreen Runtime ze strony:\n%1$s\n\nSzczegóły znajdziesz w pliku dziennika:\n%2$s</string>
+  <string name="desktop_webview2_graphics_error">AndBible wymaga grafiki Direct3D do wyświetlania tekstu Biblii z użyciem WebView2. Bieżący moduł renderujący grafikę to %1$s. Sprawdź sterownik grafiki i obsługę Direct3D.\n\nSzczegóły znajdziesz w pliku dziennika:\n%2$s</string>
+  <string name="desktop_webview2_no_direct3d_adapter">AndBible wymaga grafiki Direct3D 12, aby wyświetlać tekst Biblii za pomocą WebView2, ale żaden z adapterów graficznych tego komputera nie może być do tego użyty: %1$s. Pomóc może nowszy sterownik karty graficznej.\n\nSzczegóły znajdują się w pliku dziennika:\n%2$s</string>
+  <string name="desktop_ui_scale_title">Skala interfejsu</string>
+  <string name="desktop_ui_scale_percent">%d%%</string>
+  <string name="desktop_ui_scale_current_value">Bieżąca wartość: %s</string>
+  <string name="desktop_ui_scale_effective">%1$d%% (w tej sesji: %2$d%%)</string>
+  <string name="desktop_ui_scale_overridden">%d%% (zastąpiono w tej sesji)</string>
+  <string name="desktop_ui_scale_overridden_effective">%1$d%% (zastąpiono w tej sesji: %2$d%%)</string>
+  <string name="desktop_ui_scale_summary">Dostosuj automatyczną skalę interfejsu. Wymagane ponowne uruchomienie. Rozmiar tekstu Biblii ustawia się osobno.</string>
+  <string name="desktop_update_setting_title">Sprawdzaj aktualizacje</string>
+  <string name="desktop_update_interval_daily">Codziennie</string>
+  <string name="desktop_update_interval_weekly">Co tydzień</string>
+  <string name="desktop_update_interval_monthly">Co miesiąc</string>
+  <string name="desktop_update_interval_never">Nigdy</string>
+  <string name="desktop_update_setting_summary">Z github.com</string>
+  <string name="desktop_beta_update_setting_title">Oferuj publiczne aktualizacje beta</string>
+  <string name="desktop_beta_update_setting_summary">Oferuj także publiczne wersje beta. Gdy opcja jest wyłączona, instalacja beta otrzymuje tylko wydania produkcyjne.</string>
+  <string name="desktop_update_consent_title">Sprawdzać aktualizacje?</string>
+  <string name="desktop_update_consent_message">AndBible może raz w tygodniu sprawdzać na github.com, czy jest dostępna nowsza wersja. GitHub widzi Twój adres IP; nic więcej nie jest wysyłane. Możesz to później zmienić w Ustawieniach.</string>
+  <string name="desktop_update_consent_yes">Sprawdzaj aktualizacje</string>
+  <string name="desktop_update_consent_no">Nie sprawdzaj</string>
+  <string name="desktop_update_available_title">Dostępna nowa wersja</string>
+  <string name="desktop_update_available_message">Dostępny jest AndBible %1$s. Masz wersję %2$s.</string>
+  <string name="desktop_update_download">Pobierz</string>
+  <string name="desktop_update_whats_new">Co nowego</string>
+  <string name="desktop_update_snooze_day">Przypomnij jutro</string>
+  <string name="desktop_update_snooze_week">Przypomnij za tydzień</string>
+  <string name="desktop_update_snooze_month">Przypomnij za miesiąc</string>
+  <string name="desktop_update_skip">Pomiń tę wersję</string>
+  <string name="desktop_update_dont_notify">Nie powiadamiaj mnie o aktualizacjach</string>
+  <string name="desktop_update_reenable">Możesz ponownie włączyć sprawdzanie aktualizacji w Ustawienia → Sprawdzaj aktualizacje.</string>
   <string name="app_name_andbible">AndBible</string>
   <string name="app_name_short">Studium Biblii</string>
   <string name="app_name_medium">Studium Biblii (AndBible)</string>
@@ -32,6 +64,17 @@
   <string name="other">Inne</string>
   <string name="contact">Kontakt</string>
   <string name="help_and_tips">Pomoc i wskazówki</string>
+  <string name="help_tab_tips">Wskazówki</string>
+  <string name="help_tab_user_guide">Podręcznik użytkownika</string>
+  <string name="help_user_guide_intro">Pełny podręcznik użytkownika znajduje się na andbible.org. Strony otwierają się w przeglądarce.</string>
+  <string name="help_user_guide_home">Strona główna podręcznika</string>
+  <string name="help_read_in_user_guide">Przeczytaj w podręczniku użytkownika</string>
+  <string name="help_in_user_guide">Pomoc w podręczniku użytkownika</string>
+  <string name="help_matching_section">Pasująca sekcja</string>
+  <string name="help_read_page">Przeczytaj w podręczniku użytkownika: %1$s</string>
+  <string name="help_tutorial_videos">Filmy instruktażowe</string>
+  <string name="help_watch_in_order">Obejrzyj filmy instruktażowe po kolei</string>
+  <string name="help_play_video">Odtwórz film: %1$s</string>
   <string name="administration">Zarządzanie</string>
   <string name="rate_application">Oceń / recenzuj</string>
   <string name="chooce_document">Wybór dokumentu</string>
@@ -49,15 +92,20 @@
   <string name="indexing_wait_msg">Po zakończeniu indeksowania zostaniesz przeniesiony do ekranu wyszukiwania.</string>
   <string name="index_create">Utwórz</string>
   <string name="rebuild_index">Ponownie utwórz indeks</string>
-  <string name="search_in">Szukaj w %s</string>
   <string name="do_in_background">Kontynuuj w tle</string>
   <string name="rebuild_index_button">Utwórz ponownie</string>
   <string name="creating_index_for">Indeksowanie: %s…</string>
+  <!--Progress texts of JSword jobs (installing and downloading documents)-->
+  <string name="installing_book">Instalowanie książki: %s</string>
+  <string name="downloading_job">Pobieranie: %s</string>
+  <string name="downloading_files">Pobieranie plików</string>
+  <string name="install_initializing">Inicjowanie</string>
+  <string name="install_copying_config">Kopiowanie pliku konfiguracji</string>
+  <string name="progress_done">Gotowe</string>
   <!--X results in module Y-->
   <string name="search_with_results2">%1$s wyników w %2$s</string>
   <!--Tasks-->
   <string name="progress_status">Postęp</string>
-  <string name="task_kill_warning">To zadanie może zostać przerwane jeśli przed jego zakończeniem przejdziesz do innej aplikacji.</string>
   <string name="no_tasks_running">Obecnie żadne zadanie nie jest wykonywane.</string>
   <!--Search-->
   <string name="search_words_group_prompt">Znajdź wersety zawierające</string>
@@ -68,6 +116,8 @@
   <string name="search_result_count">%d znalezionych</string>
   <string name="search_showing_first">Zbyt dużo wyników. Wyświetlanie pierwszych %d</string>
   <string name="search_bible_section_group_prompt">Szukaj w</string>
+  <string name="search_type_prompt">Rodzaj wyszukiwania</string>
+  <string name="search_show_results">Pokaż wyniki wyszukiwania</string>
   <string name="search_all_bible">całej Biblii</string>
   <string name="search_new_testament">Nowym Testamencie</string>
   <string name="search_old_testament">Starym Testamencie</string>
@@ -80,8 +130,49 @@
   <string name="search_what">Znajdź „%s”</string>
   <!--Multi-translation search-->
   <string name="search_translations">Tłumaczenia</string>
+  <string name="recent_searches">Ostatnie wyszukiwania</string>
+  <!--F6: the reading toolbar's search mode. NB search_options, not search_settings: the latter
+         already exists (line ~819) as the Settings screen's "search within settings" hint, a
+         different meaning that happens to share the English wording.-->
+  <string name="search_close">Zamknij wyszukiwanie</string>
+  <string name="search_options">Ustawienia wyszukiwania</string>
+  <string name="search_submit">Szukaj</string>
+  <string name="search_clear">Wyczyść tekst wyszukiwania</string>
+  <string name="search_engine_changed_reindex">Silnik wyszukiwania został zaktualizowany. Indeks wyszukiwania trzeba utworzyć ponownie; może to chwilę potrwać.</string>
+  <string name="search_unsupported_syntax">To wyszukiwanie używa nieobsługiwanej składni: %s</string>
+  <string name="search_regex">Wyrażenie regularne (eksperymentalne)</string>
+  <string name="search_regex_summary">Regex</string>
+  <string name="search_results_truncated">Wyszukiwanie trwało zbyt długo i zostało przerwane. Wyniki są niekompletne; spróbuj prostszego wyrażenia.</string>
+  <string name="search_invalid_regex">Nieprawidłowe wyrażenie regularne: %1$s</string>
+  <string name="search_regex_too_many_wildcards">To wyrażenie regularne zawiera zbyt wiele nieograniczonych symboli wieloznacznych (takich jak .* lub \\w+). Użyj ich mniej lub zawęź je, na przykład .{0,40}.</string>
+  <string name="search_regex_nested_repetition">To wyrażenie regularne powtarza grupę, która sama zawiera powtórzenie, na przykład (a+)+. Dopasowanie może trwać praktycznie w nieskończoność. Przepisz je bez zagnieżdżonych powtórzeń.</string>
+  <string name="search_regex_busy">Poprzednie wyszukiwanie wyrażeniem regularnym nadal działa w tle. Spróbuj ponownie za chwilę; jeśli się nie zakończy, uruchom aplikację ponownie.</string>
+  <!--F6: shown while indexing runs inside the reading view's search sheet. Distinct from
+         indexing_wait_msg, which says the user will be taken to the search screen — true of the
+         classic Activity chain, false here, where the search runs in place.-->
+  <string name="search_indexing_then_search">Po zakończeniu indeksowania wyszukiwanie uruchomi się automatycznie.</string>
+  <!--F6 Task 10: shown as a snackbar when the reading view's search finds the active document
+         unsearchable at all — a dictionary or SWORD general book. Replaces two prior silent
+         no-ops (a zero-result search, and an unindexed EPUB that did nothing).-->
+  <string name="search_not_available_for_document">Nie można przeszukiwać dokumentu %1$s</string>
+  <!--Same message when the document has no name to show — reachable when the reading view has no
+         current document at all (e.g. an error page), which is itself one of the unsearchable cases.-->
+  <string name="search_not_available">Tego dokumentu nie można przeszukiwać</string>
+  <string name="search_indexing_notification_title">Tworzenie indeksu wyszukiwania</string>
   <string name="choose_translations">Wybierz tłumaczenia…</string>
-  <string name="multi_search_results">%1$d wersetów w %2$d tłumaczeniach</string>
+  <string name="multi_search_count_summary">%1$s w %2$s</string>
+  <plurals name="multi_search_verse_count">
+    <item quantity="one">%1$d werset</item>
+    <item quantity="few">%1$d wersety</item>
+    <item quantity="many">%1$d wersetów</item>
+    <item quantity="other">%1$d wersetu</item>
+  </plurals>
+  <plurals name="multi_search_translation_count">
+    <item quantity="one">%1$d przekładzie</item>
+    <item quantity="few">%1$d przekładach</item>
+    <item quantity="many">%1$d przekładach</item>
+    <item quantity="other">%1$d przekładu</item>
+  </plurals>
   <string name="search_index_not_created">brak indeksu</string>
   <!--Preferences-->
   <string name="prefs_show_verseno_title">Numery wersetów i rozdziałów</string>
@@ -89,15 +180,25 @@
   <string name="prefs_e_ink_mode_title">Tryb czarno-biały</string>
   <string name="prefs_eink_mode_summary">Wyświetl aplikację bez użycia kolorów w celu lepszego dostosowania do czytników e-książek (E Ink).</string>
   <string name="prefs_display_color_mode_title">Tryb kolorów</string>
-  <string name="prefs_display_color_mode_summary">Wybierz sposób wyświetlania kolorów. Kolorowy e-ink zachowuje czarno-białą bazę, ale wyświetla kolory zakładek, wskaźnik aktywnego okna i linie pomocnicze w kolorze — dla kolorowych ekranów e-ink.</string>
+  <string name="prefs_display_color_mode_summary">Wybierz sposób wyświetlania kolorów. Tryb monochromatyczny używa tylko czerni i bieli, dla ekranów e-ink; zakładki z podświetleniem są wyświetlane pogrubioną czcionką. Kolorowy e-ink wygląda jak tryb monochromatyczny, ale zachowuje kolory podświetlenia i podkreślenia zakładek — dla kolorowych ekranów e-ink.</string>
+  <string name="prefs_use_system_colors_title">Używaj kolorów systemowych (Material You)</string>
+  <string name="prefs_use_system_colors_summary">Podążaj za kolorami tapety. Kolor obszaru roboczego i tryby kolorów e-ink nadal mają pierwszeństwo.</string>
+  <string name="prefs_exact_workspace_color_title">Używaj dokładnego koloru obszaru roboczego</string>
+  <string name="prefs_exact_workspace_color_summary">Pasek narzędzi czytania i przyciski aktywnego okna pokazują kolor obszaru roboczego dokładnie taki, jaki wybrano, zamiast łagodniejszego odcienia z niego wyprowadzonego.</string>
   <string name="prefs_display_color_mode_normal">Normalny</string>
   <string name="prefs_display_color_mode_bw">Czarno-biały</string>
+  <string name="prefs_display_color_mode_monochrome">Monochromatyczny</string>
   <string name="prefs_display_color_mode_color_eink">Kolorowy e-ink</string>
   <string name="prefs_eink_settings_cat">Ustawienia e-ink</string>
   <string name="prefs_eink_display_title">Funkcje e-ink</string>
   <string name="prefs_eink_display_summary">Włącz funkcje specyficzne dla e-ink (przyciski przewijania strony, linie pomocnicze przewijania)</string>
   <string name="prefs_disable_animations_title">Wyłącz animacje</string>
   <string name="prefs_disable_animations_summary">Wyłącz różne animacje takie jak płynne przewijanie.</string>
+  <string name="prefs_show_activity_in_menu_title">Pokazuj aktywność w tle w menu</string>
+  <string name="prefs_show_activity_in_menu_summary">Postęp pobierania, synchronizacji i indeksowania oraz błędy, w menu ⋮</string>
+  <string name="prefs_system_notifications_title">Powiadomienia systemowe</string>
+  <string name="prefs_system_notifications_denied">Wyłączone w Ustawieniach iOS</string>
+  <string name="prefs_system_notifications_summary">Powiadamiaj o nieudanych zadaniach w tle, długich pobieraniach zakończonych, gdy AndBible działa w tle, oraz o ich postępie</string>
   <string name="prefs_disable_click_to_edit_title">Wyłącz edycję kliknięciem w Bloczku notatek</string>
   <string name="prefs_disable_click_to_edit_summary">Wymaga użycia przycisku edycji do edytowania notatek w Bloczku notatek.</string>
   <string name="prefs_notes_content_type_title">Format nowych notatek do zakładek</string>
@@ -138,6 +239,13 @@
   <string name="prefs_auto_track_reading_summary">Automatycznie oznaczaj rozdziały jako przeczytane podczas przewijania</string>
   <string name="reading_progress_read_count_scale">Liczba\nPrzeczytanych</string>
   <string name="reading_progress_percent_read_scale">Procent\nPrzeczytany</string>
+  <string name="monochrome_activity_count">Liczba aktywności: %d</string>
+  <string name="monochrome_cell_count">%d x</string>
+  <string name="monochrome_cell_level">%d/4</string>
+  <string name="monochrome_percent">%s%%</string>
+  <string name="monochrome_count">Liczba: %d</string>
+  <string name="monochrome_level">Poziom: %d/4</string>
+  <string name="monochrome_buckets">Szary: brak; kontur: częściowo; wypełnienie: pełne lub najwyższy poziom. Wybierz element, aby zobaczyć dokładne wartości.</string>
   <string name="reading_progress_percent_label">%d%%</string>
   <string name="reading_progress_history_title">Historia czytania</string>
   <string name="reading_progress_history_for">Postęp czytania dla %1$s</string>
@@ -155,10 +263,19 @@
   <string name="prefs_night_mode_automatic">Automatycznie</string>
   <string name="prefs_night_mode_system">Systemowy</string>
   <string name="options_menu_night_mode">Tryb nocny</string>
+  <string name="options_menu_sync_now">Synchronizuj teraz</string>
+  <string name="exit_sync_title">Synchronizowanie zmian…</string>
+  <string name="exit_sync_body">Wysyłanie zmian na Twoje pozostałe urządzenia. Może to potrwać kilka sekund.</string>
+  <string name="exit_sync_quit_now">Zakończ teraz</string>
+  <string name="exit_sync_closing">Zamykanie…</string>
+  <string name="sync_now_no_network">Brak połączenia z siecią</string>
   <string name="prefs_navigate_to_verse_title">Przejdź do wersetu</string>
   <string name="prefs_navigate_to_verse_summary">Wybierz werset podczas zaznaczania fragmentu</string>
   <string name="prefs_open_links_in_special_window_title">Okno odsyłaczy</string>
   <string name="prefs_open_links_in_special_window_summary">Otwieraj odsyłacze w osobnym oknie, aby szybciej wyświetlać odsyłacze wewnętrzne i numery Stronga.</string>
+  <string name="prefs_trusted_link_domains_title">Zaufane domeny odsyłaczy</string>
+  <string name="prefs_trusted_link_domains_summary">Odsyłacze do tych domen otwierają się bez pytania. Odznacz domenę, aby znów być pytanym.</string>
+  <string name="prefs_trusted_link_domains_empty">Na razie brak. Zaznacz „Nie pytaj ponownie” przy otwieraniu odsyłacza, aby dodać jego domenę.</string>
   <string name="prefs_text_size_sample_text">Zwykły tekst</string>
   <string name="prefs_screen_keep_on_title">Trzymaj ekran włączony</string>
   <string name="prefs_screen_keep_on_summary">Nie wyłączaj ekranu podczas korzystania z aplikacji</string>
@@ -196,6 +313,16 @@
   <string name="workspace_text_options_link_summary">Edytuj ustawienia wyświetlania tekstu dla tego obszaru roboczego</string>
   <string name="global_text_options_link">Globalne opcje tekstu</string>
   <string name="global_text_options_link_summary">Edytuj domyślne ustawienia wyświetlania tekstu dla wszystkich obszarów roboczych</string>
+  <string name="text_options_inherited_workspace">Obszar roboczy</string>
+  <!--Text options of a workspace: the current window keeps its own value of this setting, so a change here does not show in it-->
+  <string name="text_options_window_override_chip">Własna wartość w tym oknie</string>
+  <!--Confirm dialog lead (opened by tapping the "own value in this window" chip); %s is the setting's name-->
+  <string name="text_options_window_override_confirm">Użyć w tym oknie wartości „%s” z obszaru roboczego?</string>
+  <string name="text_options_window_override_confirm_detail">Własna wartość okna zostanie usunięta.</string>
+  <string name="text_options_window_override_note">Bieżące okno ma własne ustawienie w tym zakresie, więc zmiany wprowadzone tutaj nie są w nim widoczne.</string>
+  <!--Button: drop the current window's own value so it follows the workspace setting-->
+  <string name="text_options_use_in_window">Użyj także w tym oknie</string>
+  <string name="text_options_inherited_global">Globalne</string>
   <string name="prefs_font_and_colors_title">Czcionka &amp; Kolory</string>
   <string name="prefs_text_layout_title">Układ tekstu</string>
   <string name="prefs_strongs_and_morphology_title">Stronga &amp; Morfologia</string>
@@ -217,12 +344,13 @@
   <string name="line_spacing_title">Interlinia</string>
   <string name="line_spacing_summary">Dostosuj odstęp między liniami tekstu</string>
   <string name="select_none">Wybierz nic</string>
-  <string name="reset_are_you_sure">Czy na pewno chcesz zresetować te ustawienia do wartości domyślnych?</string>
   <string name="window_pinning_menutitle">Przypinanie okien</string>
   <string name="hide_window_buttons_title">Ukryj przyciski okien</string>
   <string name="hide_window_buttons_summary">Przyciski okna wyświetlane po prawej stronie widoku Biblii zostały ukryte. Pasek nawigacji na dole jest wciąż wyświetlany i możesz wywołać menu okna poprzez naciśnięcie i przytrzymanie okna.</string>
   <string name="hide_bible_reference_overlay_title">Ukryj warstwę odsyłaczy</string>
   <string name="hide_bible_reference_overlay_summary">Nie wyświetlaj półprzezroczystej warstwy odsyłaczy biblijnych kiedy aplikacja działa w trybie pełnoekranowym</string>
+  <string name="text_under_window_buttons_title">Pokaż tekst pod przyciskami okien</string>
+  <string name="text_under_window_buttons_summary">Tekst Biblii sięga dołu ekranu, pod paskiem przycisków okien. Gdy wyłączone, pod paskiem w dolnych oknach, które on obejmuje, pozostaje wolny pas.</string>
   <string name="full_screen_hide_buttons_pref_title">Ukryj pasek okna przy pełnym ekranie</string>
   <string name="full_screen_hide_buttons_pref_summary">Po przełączeniu w trym pełnego ekranu, automatycznie ukrywaj pasek przycisków okna na dole ekranu</string>
   <string name="prefs_hide_status_bar_title">Ukryj pasek stanu</string>
@@ -240,6 +368,8 @@
   <string name="word_not_found_in_dictionaries">Słowo nie znalezione w żadnym słowniku</string>
   <string name="prefs_top_margin_title_mm">Górny margines (%d mm)</string>
   <string name="font_size_title">Rozmiar czcionki</string>
+  <string name="font_preview_verse_number">16</string>
+  <string name="font_preview_verse">Albowiem tak Bóg umiłował świat, że Syna swego jednorodzonego dał, aby każdy, który weń wierzy, nie zginął, ale miał żywot wieczny.</string>
   <string name="font_size_title_pt">Rozmiar czcionki (%d p.)</string>
   <string name="prefs_font_text_size_summary">Dostosuj rozmiar czcionki</string>
   <string name="pref_font_family_label_name">Krój czcionki (%s)</string>
@@ -252,9 +382,12 @@
   <string name="create_bookmark_with_a_note">Utwórz nową zakładkę z notatką</string>
   <!--Colors preferences-->
   <string name="prefs_text_colors_menutitle">Ustawienia kolorów</string>
-  <string name="window_color_settings_title">Kolor okien</string>
-  <string name="workspace_color_settings_title">Domyślne kolory obszaru roboczego</string>
+  <string name="global_color_settings_title">Ustawienia kolorów (globalne)</string>
+  <string name="window_color_settings_title">Ustawienia kolorów (okno)</string>
+  <string name="workspace_color_settings_title">Ustawienia kolorów (obszar roboczy)</string>
   <string name="color_workspace">Kolor obszaru roboczego</string>
+  <!--Screen-reader state of the workspace colour swatch when the workspace has no colour of its own and follows the theme-->
+  <string name="color_workspace_default">Domyślny</string>
   <string name="color_text">Kolor tekstu</string>
   <string name="color_background">Kolor tła</string>
   <string name="colors_day_mode_title">Tryb dzienny</string>
@@ -272,6 +405,9 @@
   <string name="copy_settings_to_workspace">obszaru roboczego</string>
   <string name="copy_settings_to_window">Okno %1$d (%2$s: %3$s)</string>
   <string name="copy_settings_to_global">Globalne wartości domyślne</string>
+  <string name="copy_settings_to_workspaces">Do innych obszarów roboczych…</string>
+  <string name="copy_settings_to_global_defaults">Do domyślnych ustawień globalnych…</string>
+  <string name="menu_back">Wstecz</string>
   <string name="change_to_normal">Zwykłe okno</string>
   <string name="window_pin_mode">Przypnij</string>
   <!--Notes screen-->
@@ -285,7 +421,6 @@
   <string name="download_source_last_updated">Ostatnia aktualizacja listy dokumentów: %s.</string>
   <string name="download_refreshing_book_list">Aktualizacja listy dostępnych dokumentów z serwerów…</string>
   <string name="download_source_message1">Pobieranie dokumentów z następujących źródeł:</string>
-  <string name="download_document_confirm_prefix">Pobieranie</string>
   <string name="error_downloading">Wystąpił błąd podczas pobierania. Sprawdź swoje połączenie internetowe.</string>
   <string name="error_downloading_status">Serwer zawierający plik %1$s zwrócił błąd: %2$s (%3$d).</string>
   <string name="storage_space_warning">Niewystarczająca ilość zasobów pamięci</string>
@@ -295,15 +430,25 @@
   <string name="chooce_language_hint">Język</string>
   <string name="one_more_back_press">Stuknij ponownie przycisk wstecz, aby zamknąć aplikację</string>
   <string name="document_filter_results">%d dokumentów</string>
-  <string name="download_question_title">Czy na prawdę chcesz pobrać dokumenty?</string>
-  <string name="download_question_message">Jeżeli mieszkasz w opresyjnym państwie, powinieneś być ostrożny podczas pobierania chrześcijańskich materiałów z Internetu. Zamiast tego, możesz pobrać moduł zip w bardziej bezpieczny sposób, a następnie zainstalować go poprzez funkcję „załaduj dokument z pliku zip”. Czy chcesz kontynuować pobieranie? Wszystkie pobierania z serwerów są szyfrowane (HTTPS)?</string>
-  <string name="do_not_ask_again">Tak, nie pytaj ponownie</string>
+  <string name="document_not_in_any_repository">%1$s nie ma w żadnym repozytorium. Może być wymagana ręczna instalacja albo spróbuj synchronizacji dokumentów.</string>
+  <string name="activity_show_all">Pokaż wszystkie (%1$d)</string>
+  <string name="activity_failed_badge">Nieudane: %1$d</string>
+  <string name="activity_attention_badge">Wymagają uwagi: %1$d</string>
+  <string name="activity_combined_badge">Nieudane: %1$d, wymagają uwagi: %2$d</string>
+  <string name="activity_running_description">Trwa praca w tle</string>
+  <string name="activity_running">W toku</string>
+  <string name="activity_recent">Ostatnie</string>
+  <string name="activity_clear_finished">Wyczyść zakończone</string>
+  <string name="activity_title">Aktywność w tle</string>
+  <string name="activity_empty">Nic nie jest uruchomione</string>
+  <string name="activity_failed_toast">%1$s — zobacz menu</string>
   <string name="recommended_document">Zalecany!</string>
   <string name="about_version_history">Historia wersji: %s</string>
   <string name="download_errors">Błędy pobierania</string>
   <string name="failed_repositories_message">Nie można połączyć się z następującymi serwerami dokumentów: \n\n%s\n\n</string>
   <string name="failed_downloads_message">Nie udało się pobrać następujących plików:\n\n%s\n\n</string>
   <string name="cant_delete_document">Ten dokument nie może być usunięty.</string>
+  <string name="bad_document_warning">Ten dokument ma znane problemy.</string>
   <!--Install zip file-->
   <string name="install_zip">Wczytaj dokument z pliku</string>
   <string name="install_zip_module">Zainstaluj moduł Biblii</string>
@@ -313,10 +458,9 @@
   <string name="checking_zip_file">Sprawdzanie pliku…</string>
   <string name="invalid_module">Plik nie zawiera poprawnego modułu SWORD</string>
   <string name="install_zip_title">Proszę czekać. Trwa wczytywanie modułu z pliku.</string>
-  <string name="overwrite_files">Następujące pliki jeż istnieją: %s. Czy nadpisać je?</string>
   <string name="overwrite_files_title">Czy nadpisać pliki?</string>
   <string name="could_not_overwrite_files">Nie można nadpisać plików: %s. Oprócz tego, instalacja powiodła się.</string>
-  <string name="install_do_you_want">Czy chcesz zainstalować moduł (%s)?</string>
+  <string name="module_backup_restore">Ten plik jest kopią zapasową dokumentów AndBible. Czy chcesz przywrócić zawarte w nim dokumenty?</string>
   <!--Daily Reading Plan-->
   <string name="rdg_plan_title">Plan czytania</string>
   <string name="reading_plans_plural">Plany czytania</string>
@@ -324,12 +468,8 @@
   <string name="rdg_plan_day">Dzień %s</string>
   <string name="rdg_plan_set_start_date">Wybierz datę rozpoczęcia…</string>
   <string name="set_current_day">Ustaw jako obecny dzień…</string>
-  <string name="msg_set_current_day_reading_plan">Ta opcja oznaczy w tym planie czytania dzisiaj jako obecny dzień i wszystkich poprzednie dni jako przeczytane. Czy kontynuować?</string>
   <string name="done">Gotowe</string>
-  <string name="reset_plan_question">Czy na pewno chcesz rozpocząć ten plan od nowa?</string>
   <string name="import_reading_plan">Importowanie planu czytania…</string>
-  <string name="plan_duplicate_user_plan">
-Istnieje plan czytania użytkownika w katalogu „jsword/readingplan” na karcie SD o tej samej nazwie co plan wewnętrzny, Nie można go tutaj wyświetlić. Prosimy zmienić nazwę pliku, pozostawiając jego rozszerzenie „.properties”.</string>
   <string name="plan_name_y1ntpspr">NT, Psalmy i Księga Przysłów w rok</string>
   <string name="plan_description_y1ntpspr">
 Dzięki uprzejmości magazynu internetowego Heartlight,
@@ -358,7 +498,8 @@ Dzięki uprzejmości Wholesome Words, https://www.wholesomewords.org/, za ich zg
   <string name="delete_index">Usuń indeks wyszukiwań</string>
   <string name="about">O programie</string>
   <string name="delete_doc">Czy chcesz usunąć %s?</string>
-  <string name="delete_search_index_doc">Czy usunąć indeks dla %s?</string>
+  <string name="download_again">Pobierz ponownie</string>
+  <string name="delete_docs_confirm">Usunąć te dokumenty?</string>
   <!--Verse context menu-->
   <string name="notes">Przypisy i odsyłacze</string>
   <string name="share_verse">Udostępnij…</string>
@@ -378,6 +519,7 @@ Dzięki uprzejmości Wholesome Words, https://www.wholesomewords.org/, za ich zg
   <string name="assign_labels">Przypisz etykiety</string>
   <string name="new_item">Nowa</string>
   <string name="label_name_prompt">Nazwa</string>
+  <string name="new_label_default_name">Etykieta %d</string>
   <string name="label_unlabelled">Nieoznaczony</string>
   <string name="add_bookmark1">Zakładka</string>
   <string name="add_bookmark3">Fragment</string>
@@ -391,16 +533,11 @@ Dzięki uprzejmości Wholesome Words, https://www.wholesomewords.org/, za ich zg
   <string name="auto_assign_labels_title">Ustawienia etykiet</string>
   <string name="auto_assign_labels">Automatycznie przypisuj etykietę</string>
   <string name="auto_assign_labels1">Automatycznie przypisuj etykietę do nowych zakładek</string>
-  <string name="auto_assign_labels_primary">Przypisuj jako główną</string>
+  <string name="auto_assign_labels_primary">Przypisuj automatycznie jako etykietę główną</string>
   <!--can be removed-->
-  <string name="marker_style">Tylko wyświetl znacznik dla zakładek typu „fragment”</string>
-  <string name="marker_style_whole_verse">Tylko wyświetl znacznik dla zakładek typu „całe wersety”</string>
-  <string name="hide_style">Ukryj zakładki typu „fragment”</string>
-  <string name="hide_style_whole_verse">Ukryj zakładki typu „całe wersety”</string>
   <string name="bookmark_warning">Ten dokument zawiera zakładki lub notatki.</string>
   <string name="bookmark_warning2">
 Jeżeli struktura dokumentu uległa zmianie, jego aktualizacja może spowodować zmianę położenia lub całkowite usunięcie zawartych w nim zakładek i notatek.</string>
-  <string name="bookmark_warning3">Czy wciąż chcesz zaktualizować moduł?</string>
   <string name="bookmark_warning4">Zaleca się utworzenie kopii zapasowej modułu przed jago aktualizacją.</string>
   <!--Sort orders used for Bookmarks and MyNotes-->
   <string name="sort_by_date">Porządek chronologiczny</string>
@@ -430,6 +567,8 @@ Jeżeli struktura dokumentu uległa zmianie, jego aktualizacja może spowodować
   <string name="rewind">Przewiń wstecz</string>
   <string name="forward">Przewiń w przód</string>
   <string name="tts_lang_not_available">Język niedostępny.</string>
+  <string name="tts_engine_not_available">Zamiana tekstu na mowę nie działa na tym urządzeniu. Sprawdź, czy w systemowych ustawieniach zamiany tekstu na mowę jest zainstalowany i włączony silnik mowy.</string>
+  <string name="tts_audio_focus_denied">Nie można było rozpocząć odczytu, ponieważ inna aplikacja używa dźwięku.</string>
   <!--Speak - Bible-->
   <string name="speak_speed_title">Tempo mowy</string>
   <string name="speak_and_play_earcons_title">Czytaj i odtwarzaj dźwięki dla</string>
@@ -439,6 +578,10 @@ Jeżeli struktura dokumentu uległa zmianie, jego aktualizacja może spowodować
   <string name="speak_bookmarks_menu_title">Mów od zakładki</string>
   <string name="speak_advanced_settings">Zaawansowane ustawienia</string>
   <string name="speak_sleep_timer_title">Uśpienie</string>
+  <string name="speak_sleep_timer_minutes">%d min</string>
+  <string name="speak_sleep_timer_custom">Własny…</string>
+  <string name="speak_sleep_timer_off">Wyłączony</string>
+  <string name="speak_other_settings">Inne</string>
   <string name="speak_no_books_available">Brak dostępnych książek do czytania</string>
   <string name="speak_general_error">Nie można rozpocząć czytania od tej księgi</string>
   <string name="repeat_passage">Powtórz fragment</string>
@@ -454,19 +597,68 @@ Jeżeli struktura dokumentu uległa zmianie, jego aktualizacja może spowodować
   <string name="conf_change_chapter">nowych rozdziałów</string>
   <string name="conf_change_title">tytułów</string>
   <string name="conf_speak_footnotes">przypisów</string>
+  <string name="speak_links">Czytaj odnośniki i odwołania biblijne</string>
   <string name="conf_speak_sleep_timer">Automatyczne uśpienie</string>
   <string name="sleep_timer_title">Czas automatycznego uśpienia (minuty)</string>
   <string name="sleep_timer_set">Ustawiono automatyczne uśpienie: %d min</string>
   <string name="sleep_timer_started">Ustawiono automatyczne uśpienie: %d min</string>
   <string name="sleep_timer_active_at">Automatyczne uśpienie: pozostało %s min.</string>
   <string name="speak_next">Następny</string>
+  <string name="speak_close_bar">Zamknij pasek mowy</string>
   <string name="speak_previous">Poprzedni</string>
+  <string name="widget_play">Odtwórz</string>
   <string name="widget_toggle_sleep_timer">Przełącz automatyczne uśpienie</string>
-  <string name="widget_bookmark_helptext">Przyciski zakładek odtwarzania pojawią się tutaj.</string>
+  <!--Home-screen widgets (#184)-->
+  <string name="widget_speak_name">Odsłuchaj</string>
+  <string name="widget_speak_text_name">Odsłuchaj z tekstem</string>
+  <string name="widget_listening_list_name">Lista odsłuchu</string>
+  <string name="widget_verse_name">Werset</string>
+  <string name="widget_continue_from">Kontynuuj od %1$s · %2$s</string>
+  <string name="widget_continue_listening">Kontynuuj odsłuch</string>
+  <string name="widget_paused">Wstrzymano</string>
+  <string name="widget_percent">%d %%</string>
+  <string name="widget_status_line">%1$s · %2$d %% · %3$s</string>
+  <string name="widget_listening_list_empty_title">Brak zakładek do odsłuchu</string>
+  <string name="widget_listening_list_empty_text">Tutaj pojawiają się zakładki z etykietą Odsłuchaj. Włącz automatyczne zakładki w ustawieniach odsłuchu lub dodaj tę etykietę do dowolnej zakładki.</string>
+  <string name="widget_open_app">Otwórz AndBible</string>
+  <string name="widget_open_app_to_load">Otwórz AndBible, aby wczytać wersety</string>
+  <string name="widget_verse_unavailable_no_bible">Zainstaluj Biblię, aby zobaczyć tu wersety</string>
+  <string name="widget_verse_unavailable_label_missing">Etykieta tego widżetu już nie istnieje. Stuknij, aby wybrać wersety.</string>
+  <string name="widget_verse_unavailable_label_empty">Ta etykieta nie ma jeszcze zakładek w Biblii. Stuknij, aby wybrać inne wersety.</string>
+  <string name="widget_verse_unavailable_no_reading_plan">Żaden plan czytania nie jest aktywny. Stuknij, aby wybrać inne wersety.</string>
+  <string name="widget_verse_source_random_whole_bible">Losowy werset</string>
+  <string name="widget_verse_source_random_new_testament">Losowy werset · Nowy Testament</string>
+  <string name="widget_verse_source_random_psalms_proverbs">Losowy werset · Psalmy i Przypowieści</string>
+  <string name="widget_shuffle">Losuj werset</string>
+  <string name="widget_speak_verse">Odsłuchaj werset</string>
+  <string name="widget_verse_config_title">Widżet wersetu</string>
+  <string name="widget_verse_config_source_label">Wersety z</string>
+  <string name="widget_verse_config_source_label_option">Etykiety</string>
+  <string name="widget_verse_config_source_random">Losowy werset</string>
+  <string name="widget_verse_config_random_whole">Cała Biblia</string>
+  <string name="widget_verse_config_random_nt">Nowy Testament</string>
+  <string name="widget_verse_config_random_psalms_proverbs">Psalmy i Przypowieści</string>
+  <string name="widget_verse_config_source_plan">Dzisiejszy plan czytania</string>
+  <string name="widget_verse_config_changes">Zmienia się</string>
+  <string name="widget_verse_config_daily">Codziennie</string>
+  <string name="widget_verse_config_every_few_hours">Co kilka godzin</string>
+  <string name="widget_verse_config_on_shuffle">Tylko gdy stukam losowanie</string>
+  <string name="widget_verse_config_bible">Biblia</string>
+  <string name="widget_verse_config_bible_default">Domyślna (%s)</string>
+  <string name="widget_verse_config_show_buttons">Pokaż przyciski losowania i odsłuchu</string>
+  <string name="widget_verse_config_show_source">Pokaż źródło i datę</string>
+  <string name="widget_verse_config_add">Dodaj widżet</string>
+  <string name="widget_verse_config_save">Zapisz</string>
+  <string name="widget_verse_source_reading_plan">Dzisiejsze czytanie</string>
   <string name="speak_status_stopped">wstrzymano</string>
   <string name="speak_autobookmarking_disabled">Wyłączono automatyczne tworzenie zakładek!</string>
   <string name="system_speak_settings">Systemowe ustawienia syntezy mowy</string>
   <string name="auto_assing_labels_help1">Tutaj możesz wybrać etykiety, które zostaną automatycznie przypisane do tworzonych zakładek.</string>
+  <!--Round 17b: WORKSPACE-only help intro, replacing the stale values-en/strings.xml copy of
+         auto_assing_labels_help1 that still described the "Selected labels" section this round
+         removed from WORKSPACE. New English string rather than editing the old one, so the ~54
+         existing translations of auto_assing_labels_help1 (still used by ASSIGN) stay intact.-->
+  <string name="auto_assign_labels_help_intro_workspace">Tutaj możesz dodawać, edytować i usuwać etykiety oraz ustawiać, które z nich są automatycznie przypisywane do tworzonych zakładek.\n\nOstatnie etykiety: ostatnio używane etykiety.\nInne etykiety: wszystkie pozostałe etykiety.\n\nUżyj opcji filtrowania na pasku wyszukiwania, aby zobaczyć tylko etykiety przypisywane automatycznie lub ulubione.</string>
   <!--parameter is ether setting_scope_window or setting_scope_workspace-->
   <string name="setting_scope">To ustawienie ma wpływ na %s.</string>
   <string name="setting_scope_window">to okno</string>
@@ -539,6 +731,7 @@ Tryb „powtórz rozdział” został automatycznie wyłączony, ponieważ rozpo
   <string name="backup_backup_title">Dokąd?</string>
   <string name="backup_backup_message">Czy utworzyć kopię zapasową w pamięci wewnętrznej, czy używając funkcji „udostępnij” (poczta, Dysk Google, itp.)?</string>
   <string name="backup_phone_storage">Pamięć wewnętrzna</string>
+  <string name="backup_save_to_files">Zapisz w Plikach</string>
   <string name="backup_and_restore">Kopia zapasowa</string>
   <string name="backup_modules2">Utwórz kopię zapasową dokumentów…</string>
   <string name="backup_app2">Utwórz kopię zapasową aplikacji (plik .apk)…</string>
@@ -553,15 +746,16 @@ Tryb „powtórz rozdział” został automatycznie wyłączony, ponieważ rozpo
   <!--Restore = overwrite existing. Import = merge into existing-->
   <string name="backup_restore_from2">Przywróć lub importuj z…</string>
   <string name="backup_restore2">Przywróć lub importuj</string>
-  <string name="overwrite_something">Czy nadpisać %s?</string>
   <!--What items (study pads, bookmarks etc) user wants to restore from app db backup file?-->
   <string name="restore_database">Plik bazy danych</string>
-  <string name="restore_confirmation">Czy nadpisać notatki, zakładki, bloczki notatek, plany czytania i obszary robocze?</string>
   <string name="restore_success">Pomyślnie przywrócono notatki, zakładki, bloczki notatek, plany czytania i obszary robocze</string>
   <string name="downloading_backup">Pobieranie pliku kopii zapasowej…</string>
   <string name="loading_backup">Wczytywanie bazy danych z kopii zapasowej…</string>
   <string name="backup_success2">Pomyślnie utworzono kopię zapasową notatek, zakładek, bloczków notatek, planów czytania i obszarów roboczych.</string>
   <string name="backup_modules_success">Pomyślnie utworzono kopię zapasową wybranych modułów.</string>
+  <string name="backup_modules_conflict">Kopia zapasowa nie została utworzona: %1$s i %2$s zawierają ten sam plik %3$s o różnej zawartości. Wybierz tylko jeden z nich i spróbuj ponownie.</string>
+  <!--One of the two books in backup_modules_conflict: book name, its module version, the folder it is installed in.-->
+  <string name="backup_modules_conflict_book">%1$s (wersja %2$s, folder %3$s)</string>
   <string name="backup_modules_email_subject_2">%s: kopia zapasowa modułów</string>
   <string name="backup_modules_email_message_2">W załączniku znajduje się kopia zapasowa następujących modułów aplikacji %1$s: %2$s.</string>
   <string name="backup_email_subject_2">%s: kopia zapasowa bazy danych</string>
@@ -570,11 +764,38 @@ Tryb „powtórz rozdział” został automatycznie wyłączony, ponieważ rozpo
   <string name="exported_studypads_message">W załączniku znajduje się baza danych aplikacji %s zawierająca zakładki i notatki wybranego bloczku notatek</string>
   <string name="restore_unsuccessfull">Nie udało się przywrócić bazy danych z kopii zapasowej. Prawdopodobnie plik jest uszkodzony.</string>
   <string name="send_backup_file">Wyślij plik kopii zapasowej</string>
+  <string name="export_destination_title">Dokąd wyeksportować?</string>
+  <string name="export_destination_message">Zapisz eksport na tym telefonie lub wyślij go gdzie indziej przez Udostępnij.</string>
+  <string name="send_export_file">Wyślij plik eksportu</string>
   <string name="backup_modules_title">Wybór modułów do kopii zapasowej</string>
   <string name="install_zip_canceled">Przerwano instalację modułu</string>
-  <string name="ask_restore_or_import">Baza danych zawierająca %s może zostać przywrócona (istniejąca baza danych zostanie usunięta i zastąpiona wybieraną) lub zaimportowana (wybierana baza danych zostanie połączona z istniejącą). Co chcesz zrobić?</string>
   <string name="restore">Przywróć</string>
   <string name="import2">Importuj</string>
+  <!--Name of the user's own copy of an add-on collection label when its name is taken. %1$s: the original name.-->
+  <string name="addon_label_copy_name">%1$s (kopia)</string>
+  <!--Add-on bookmark collections (read-only labels installed as add-on modules)-->
+  <!--Label name followed by the add-on module it comes from, e.g. "Comfort · Memory verses". %1$s: label, %2$s: module name.-->
+  <string name="addon_label_with_module">%1$s · %2$s</string>
+  <!--Info line in the label editor of a read-only add-on label. %1$s: the module name.-->
+  <string name="addon_label_from_module">Z dodatku %1$s</string>
+  <string name="addon_label_from_module_hint">Otwórz dodatek w menedżerze dokumentów</string>
+  <string name="addon_label_read_only_note">Ta etykieta, jej zakładki i jej StudyPad należą do dodatku i nie można ich edytować. Możesz oznaczyć ją jako ulubioną, wybrać, jak ten obszar roboczy ją pokazuje, i dodawać zakładki do jej wersetów dla siebie.</string>
+  <string name="addon_copy_to_my_labels">Kopiuj do moich etykiet</string>
+  <!--%1$s: name of the new, editable label.-->
+  <string name="addon_label_copied">Skopiowano do Twojej etykiety \"%1$s\"</string>
+  <!--Toast when a change to add-on collection content is refused. %1$s: the module name or initials.-->
+  <string name="addon_read_only">Ta zawartość pochodzi z dodatku %1$s i nie można jej zmieniać. Użyj \"Kopiuj do moich etykiet\", aby uzyskać edytowalną kopię.</string>
+  <!--Same as addon_read_only when the add-on that owns the content is unknown.-->
+  <string name="addon_read_only_unknown">Ta zawartość pochodzi z dodatku i nie można jej zmieniać. Użyj \"Kopiuj do moich etykiet\", aby uzyskać edytowalną kopię.</string>
+  <!--Toast when "Copy to my labels" fails.-->
+  <string name="addon_label_copy_failed">Nie udało się skopiować etykiety</string>
+  <!--After a backup restore or StudyPad import. %1$d: the number of skipped items.-->
+  <plurals name="addon_items_skipped">
+    <item quantity="one">Pominięto %1$d element kolekcji dodatku. Użyj \"Kopiuj do moich etykiet\" na etykiecie, aby uzyskać własną kopię.</item>
+    <item quantity="few">Pominięto %1$d elementy kolekcji dodatku. Użyj \"Kopiuj do moich etykiet\" na etykiecie, aby uzyskać własną kopię.</item>
+    <item quantity="many">Pominięto %1$d elementów kolekcji dodatku. Użyj \"Kopiuj do moich etykiet\" na etykiecie, aby uzyskać własną kopię.</item>
+    <item quantity="other">Pominięto %1$d elementu kolekcji dodatku. Użyj \"Kopiuj do moich etykiet\" na etykiecie, aby uzyskać własną kopię.</item>
+  </plurals>
   <!--First argument is the name of first label, second and third are the counts of labels & bookmarks, respectively-->
   <string name="bookmarks_db_stats">„%1$s” i %2$s innych etykiet / bloczków notatek i %3$s zakładek</string>
   <!--About-->
@@ -585,6 +806,9 @@ Tryb „powtórz rozdział” został automatycznie wyłączony, ponieważ rozpo
   <string name="module_about_repository">Repozytorium: %s</string>
   <string name="module_about_osisId">OSIS ID: %s</string>
   <!--Bug reporting-->
+  <string name="startup_log_folder">Folder dziennika</string>
+  <string name="open_log_folder">Otwórz folder dziennika</string>
+  <string name="startup_report_bug">Zgłoś błąd</string>
   <string name="send_bug_report_title">Zgłoś błąd / wyślij opinię</string>
   <string name="report_bug_email_subject_3">[%1$s] Zgłoszenie błędu aplikacji %2$s %3$s</string>
   <string name="report_bug_big_heading">NAPISZ OPINIĘ LUB ZGŁOSZENIE BŁĘDU NAD TĄ LINIĄ</string>
@@ -606,27 +830,46 @@ Tryb „powtórz rozdział” został automatycznie wyłączony, ponieważ rozpo
   <string name="doc_type_all">Dowolny</string>
   <string name="doc_type_bible">Biblia</string>
   <string name="doc_type_commentary">Komentarz</string>
+  <!--Title of the second reading-toolbar button's quick sheet: commentaries, dictionaries, books and maps-->
+  <string name="documents_sheet_title">Dokumenty</string>
   <string name="doc_type_dictionary">Słownik</string>
   <string name="doc_type_book">Księga</string>
   <string name="doc_type_map">Mapa</string>
   <string name="doc_type_addons">Dodatki</string>
+  <!--Round 17e-1: header for a TYPE-grouped list's category that has no dedicated bucket
+         (CrossWire DAILY_DEVOTIONS/GLOSSARY/QUESTIONABLE/ESSAYS/IMAGES etc.), distinct from "All"
+         which means "no specific value / could be any" in a filter context.-->
+  <string name="doc_type_other">Inne</string>
+  <string name="document_type_label">Rodzaj dokumentu</string>
   <!--Languages-->
   <string name="lang_default">Domyślny</string>
   <!--General-->
   <string name="okay">Potwierdź</string>
   <string name="cancel">Anuluj</string>
-  <string name="discard_changes_confirmation">Odrzucić niezapisane zmiany?</string>
+  <!--Settings editor sheets T5 — SettingsEditorSheet header-->
+  <string name="settings_editor_back">Wstecz</string>
+  <string name="settings_editor_close">Zamknij</string>
+  <string name="settings_editor_apply">Zastosuj</string>
+  <string name="discard">Odrzuć</string>
+  <string name="remove">Usuń</string>
+  <string name="overwrite">Nadpisz</string>
+  <string name="set_current_day_action">Ustaw dzień</string>
   <string name="yes">Tak</string>
   <string name="no">Nie</string>
   <string name="error">Błąd</string>
   <string name="please_wait">Proszę czekać…</string>
   <string name="all">Wszystkie</string>
   <string name="reset_generic">Reset</string>
-  <string name="watch_tutorial_video">Obejrzyj filmik instruktażowy (po angielsku)</string>
+  <string name="watch_tutorial_video_plain">Obejrzyj film instruktażowy</string>
   <string name="verse_not_found">Nie znaleziono wersetu</string>
   <!--Errors-->
+  <string name="crash_recovery_continue">Kontynuuj</string>
   <string name="report_error">Wyślij raport</string>
   <string name="error_occurred">Wystąpił błąd</string>
+  <!--#4176: the crash safe mode, shown after the app crashed while starting-->
+  <string name="startup_crash_lead">Aplikacja zatrzymała się podczas uruchamiania</string>
+  <string name="startup_crash_detail">Prześlij nam raport o błędzie, abyśmy mogli naprawić problem. Zawiera on szczegóły błędu oraz informacje o Twoim urządzeniu i wersji aplikacji.</string>
+  <string name="startup_crash_try_again">Spróbuj ponownie</string>
   <string name="error_occurred_crash_last_time">Podczas poprzedniego uruchomienia aplikacji nastąpiła jej awaria. Aby pomóc nam naprawić błąd, prosimy wysłać raport o błędzie.</string>
   <string name="error_occurred_with_link">Wystąpił błąd: %s</string>
   <string name="error_no_content">Brak zawartości dla wybranego wiersza</string>
@@ -635,8 +878,28 @@ Tryb „powtórz rozdział” został automatycznie wyłączony, ponieważ rozpo
   <string name="error_key_not_in_document2">Nie znaleziono „%1$s” w dokumencie: %2$s.</string>
   <string name="empty_list">Brak elementów do wyświetlenia</string>
   <string name="error_skip">Pomiń</string>
+  <!--#4112: shown at startup when a database file holding the user's data is damaged. %1$s is a comma-separated list of database file names.-->
+  <string name="corrupt_database_headline">AndBible nie może otworzyć części Twoich danych</string>
+  <string name="corrupt_database_files_detail">Nie udało się otworzyć tych plików: %1$s. Nic nie zostało zmienione ani usunięte. Reset uruchamia je jako puste i zachowuje każdy uszkodzony plik na tym urządzeniu, zmieniając jego nazwę przez dodanie .corrupt- oraz daty i godziny.</string>
+  <string name="corrupt_database_reset">Zresetuj uszkodzone dane</string>
+  <!--#4112: the reset of damaged data failed. %1$s is the database file name.-->
+  <string name="corrupt_database_reset_failed">Nie udało się zresetować uszkodzonych danych: nie można było odsunąć na bok %1$s. Nic nie zostało zmienione. Możesz spróbować ponownie, wysłać raport o błędzie lub skorzystać z Kopii zapasowej.</string>
+  <!--#4112: notification and widget text when a widget, the media button or the speak notification could not open the app's data because it is damaged.-->
+  <string name="damaged_data_needs_attention">Dane aplikacji wymagają uwagi. Dotknij, aby otworzyć aplikację.</string>
+  <string name="debug_test_error">Błąd testowy (wersja debugowa)</string>
+  <string name="bug_report_prepare_failed">Nie udało się przygotować lub udostępnić raportu. Możesz spróbować ponownie lub użyć opcji Kopia zapasowa i przywracanie, aby zapisać swoje dane.</string>
+  <string name="bug_report_desktop_text">Teraz zostaniesz zapytany, gdzie zapisać plik zgłoszenia błędu. Następnie otrzymasz instrukcje wysłania go zespołowi programistów.</string>
   <string name="bug_report_email_title">Wyślij raport o błędach e-pocztą</string>
   <string name="bug_report_email_text">W następnym kroku wybierz preferowaną aplikację pocztową (np. Gmail), aby wysłać zgłoszenie do zespołu programistów.</string>
+  <string name="bug_report_manual_title">Wyślij raport e-mailem</string>
+  <string name="bug_report_manual_text_saved">Zgłoszenie zapisano w: <b>%1$s</b>.\n\nWyślij wiadomość e-mail na adres <b>%2$s</b> i dołącz ten plik; program pocztowy nie może go dołączyć za Ciebie. Sugerowany temat: <b>%3$s</b>. W wiadomości napisz, co zrobiłeś i co się stało.</string>
+  <string name="bug_report_manual_text_unsaved">Zgłoszenie zapisano w wybranym miejscu.\n\nWyślij wiadomość e-mail na adres <b>%1$s</b> i dołącz zapisany plik zgłoszenia; program pocztowy nie może go dołączyć za Ciebie. Sugerowany temat: <b>%2$s</b>. W wiadomości napisz, co zrobiłeś i co się stało.</string>
+  <string name="bug_report_subject_suggestion">Błąd AndBible %1$s: &lt;krótki opis&gt;</string>
+  <string name="bug_report_attach_line">Dołącz plik %1$s</string>
+  <string name="bug_report_copy_subject">Kopiuj temat</string>
+  <string name="bug_report_copy_path">Kopiuj ścieżkę pliku</string>
+  <string name="bug_report_open_folder">Otwórz folder</string>
+  <string name="bug_report_copy_address">Kopiuj adres</string>
   <!--Notifications-->
   <string name="notification_channel_tts_status">Syntezator mowy</string>
   <string name="notification_channel_progress_status">Powiadomienie postępu stanu pobierań, itp.</string>
@@ -660,21 +923,43 @@ Tryb „powtórz rozdział” został automatycznie wyłączony, ponieważ rozpo
   <string name="search_settings">Ustawienia wyszukiwania</string>
   <string name="dismiss">Anuluj</string>
   <string name="workspace_listing_with_current">%s (obecny)</string>
+  <string name="workspace_manage_workspaces">Zarządzaj obszarami roboczymi…</string>
   <!--Beta notice-->
   <string name="beta_notice_title">To jest wersja beta!</string>
-  <string name="beta_notice_content_1">
-Wersja beta zawiera funkcje, które nie zostały jeszcze wystarczająco przetestowane, więc podczas korzystania z niej mogą wystąpić błędy. Zaleca się, aby zwykli czytacze Pisma Świętego używali wersji stabilnej aplikacji.</string>
-  <string name="beta_notice_content_2">
-Użytkownicy wersji beta proszeni są o zgłaszanie błędów przez sklep Google Play bądź (najlepiej) przez %s.</string>
-  <string name="beta_notice_content_3">Jeżeli jesteś programistą, proszę rozważyć naprawienie błędów samemu (%s). :-)</string>
   <string name="beta_notice_github_issues">system śledzenia błędów na GitHubie</string>
   <string name="beta_notice_github">GitHub</string>
   <string name="beta_notice_dismiss_until_update">Nie pokazuj do następnej aktualizacji</string>
-  <string name="stable_notice_title">Nowa wersja aplikacji!</string>
-  <string name="upgrade_video_message">Prosimy obejrzeć filmik prezentujący nowe funkcje w tej wersji (%s) aplikacji.</string>
-  <string name="stable_notice_par1">Pomyślnie zainstalowano nową wersję (%1$s) aplikacji %2$s!</string>
-  <string name="new_sync_targets_notice_title">Dostępne nowe ustawienia synchronizacji</string>
-  <string name="new_sync_targets_notice_message">Ta wersja AndBible wprowadza dodatkowe cele synchronizacji: Moje dokumenty, ustawienia AI i postęp czytania. Jeśli chcesz je włączyć, możesz to zrobić w ustawieniach synchronizacji urządzenia.</string>
+  <!--The developer's special notice above the standard beta notice (BetaNotice, :sharedUi). One whole
+         paragraph, list item or link text per string; %s placeholders take links or menu item names.-->
+  <string name="beta_special_heading">SPECJALNE OGŁOSZENIE DEWELOPERA DLA BETATESTERÓW (listopad 2026)</string>
+  <string name="beta_special_intro_android">Witamy w wersji beta AndBible 6.0! To największa zmiana w historii AndBible. Cała aplikacja została napisana od nowa przy użyciu nowego zestawu narzędzi interfejsu użytkownika, a przy okazji przeprojektowano interfejs: każdy ekran został przejrzany, a większość z nich zyskała znaczące usprawnienia użyteczności oprócz odświeżonego wyglądu Material 3.</string>
+  <string name="beta_special_intro_ios">Witamy w wersji beta AndBible 6.0! Jeśli używałeś AndBible na iOS 1.0, to duża zmiana: wersja 6.0 zastępuje ją wspólną aplikacją AndBible, tą samą, która działa na Androidzie, iPhonie, iPadzie i komputerach Mac z procesorami Apple Silicon, Windows oraz Linux. Opiera się na kodzie, który od ponad dekady służy użytkownikom Androida, został napisany od nowa przy użyciu nowego zestawu narzędzi interfejsu użytkownika, a przy okazji przeprojektowano interfejs: każdy ekran został przejrzany, a większość z nich zyskała znaczące usprawnienia użyteczności.</string>
+  <string name="beta_special_intro_desktop">Witamy w wersji beta AndBible 6.0 oraz w AndBible na Windows i Linux! To pierwsza wersja AndBible na komputery: ta sama aplikacja działa teraz na Androidzie, iPhonie, iPadzie i komputerach Mac z procesorami Apple Silicon, Windows oraz Linux. Opiera się na kodzie, który od ponad dekady służy użytkownikom Androida, został napisany od nowa przy użyciu nowego zestawu narzędzi interfejsu użytkownika, a przy okazji przeprojektowano interfejs: każdy ekran został przejrzany, a większość z nich zyskała znaczące usprawnienia użyteczności.</string>
+  <string name="beta_special_redesign">Przeprojektowany interfejs: bardziej przejrzyste menu, ustawienia i okna dialogowe, spójniejsza nawigacja i wiele drobnych usprawnień pracy w całej aplikacji.</string>
+  <string name="beta_special_data_kept">Wszystkie Twoje funkcje, dane i ustawienia nadal są na miejscu.</string>
+  <string name="beta_special_platforms">Ta sama aplikacja działa teraz na Androidzie, iPhonie, iPadzie i komputerach Mac z procesorami Apple Silicon, Windows oraz Linux. Nowe platformy również są w fazie testów.</string>
+  <string name="beta_special_additions_android">Dwa mniejsze dodatki: synchronizacja WebDAV (własny serwer, NAS lub dowolna usługa WebDAV, obok Google Drive i Nextcloud) oraz nowy indeks wyszukiwania, który po aktualizacji zostanie jednorazowo przebudowany automatycznie.</string>
+  <string name="beta_special_one_app">Jedna aplikacja na wszystkich Twoich urządzeniach: te same funkcje i sposób pracy na telefonie, tablecie i komputerze.</string>
+  <string name="beta_special_sync_ios">Synchronizacja między Twoimi urządzeniami przez Nextcloud, WebDAV (własny serwer, NAS lub dowolna usługa WebDAV) albo iCloud Drive.</string>
+  <string name="beta_special_sync_desktop">Synchronizacja między Twoimi urządzeniami przez Nextcloud lub WebDAV (własny serwer, NAS lub dowolna usługa WebDAV).</string>
+  <string name="beta_special_feedback">Jeśli czegoś brakuje, działa inaczej niż wcześniej lub trudniej to znaleźć, daj nam znać, nawet jeśli może to być zamierzone.</string>
+  <string name="beta_special_backup">Warto wykonać kopię zapasową przed testowaniem (Menu główne → %s).</string>
+  <string name="beta_special_beta_warning">To wersja beta: nie wszystko jest ukończone ani w pełni przetestowane i mogą występować błędy. Korzystając z niej, zostajesz betatesterem, a Twoje zgłoszenia błędów sprawią, że wydanie końcowe będzie dobre.</string>
+  <string name="beta_special_leave_beta_android">Jeśli nie chciałeś testować, możesz opuścić %s i wrócić do wersji stabilnej.</string>
+  <string name="beta_special_report">Zgłaszaj błędy przez %1$s (preferowane) lub Menu główne → %2$s.</string>
+  <string name="beta_special_report_android">Zgłaszaj błędy przez %1$s (preferowane), Google Play lub Menu główne → %2$s.</string>
+  <string name="beta_special_other_devices_title">AndBible na Twoich pozostałych urządzeniach</string>
+  <string name="beta_special_other_devices_intro">Ta sama wersja beta jest dostępna na wszystkie Twoje urządzenia:</string>
+  <string name="beta_special_other_android">Android: dołącz do %1$s lub pobierz plik APK z najnowszego wydania beta na %2$s.</string>
+  <string name="beta_special_play_beta_link">programu beta w Google Play</string>
+  <string name="beta_special_other_apple">iPhone, iPad i Mac z procesorem Apple Silicon: zainstaluj aplikację Apple TestFlight i dołącz do %s.</string>
+  <string name="beta_special_testflight_link">publicznej bety AndBible</string>
+  <string name="beta_special_other_desktop">Windows (.msi) i Linux (.deb lub AppImage): pobierz je z najnowszego wydania beta na %s.</string>
+  <string name="beta_special_installation_guide">Instrukcje krok po kroku znajdziesz w %s.</string>
+  <string name="beta_special_installation_guide_link">przewodniku instalacji</string>
+  <string name="beta_special_regards">Pozdrawiam, Tuomas</string>
+  <string name="beta_special_sponsor">P.S. Możesz wesprzeć rozwój AndBible finansowo, %s.</string>
+  <string name="beta_special_sponsor_link">sponsorując godziny pracy nad rozwojem</string>
   <string name="open_settings">Otwórz ustawienia</string>
   <!--History-->
   <string name="history_for">Historia (%1$s: okno %2$d)</string>
@@ -695,25 +980,35 @@ Bloczki notatek mają na celu ułatwić pisanie kazań lub tworzenie osobistych 
   <string name="help_search_title">Wyszukiwanie</string>
   <!--TODO: to be removed-->
   <string name="help_search_text2">Wyszukiwana fraza może zawierać operatory specjalne takie jak: *, AND, OR, NOT.</string>
+  <string name="help_search_bible">Wybierz sposób dopasowywania słów: Wszystkie słowa znajduje wersety zawierające każde ze słów, Dowolne słowo znajduje wersety zawierające co najmniej jedno, a Fraza znajduje słowa położone obok siebie w tej kolejności.\n\nW wyszukiwaniu możesz też używać * i ? jako symboli wieloznacznych (na przykład bless* pasuje do blessed i blessing), łączyć wyrażenia za pomocą AND, OR i NOT oraz wyszukiwać numery Stronga bezpośrednio (na przykład strong:h0430).</string>
+  <string name="help_search_epub">Wybierz sposób dopasowywania słów: Wszystkie słowa znajduje fragmenty zawierające każde ze słów, Dowolne słowo znajduje fragmenty zawierające co najmniej jedno, a Fraza znajduje słowa położone obok siebie w tej kolejności.\n\nSkładnia zapytania surowego przekazuje Twój tekst silnikowi wyszukiwania bez zmian, więc możesz napisać własne zapytanie: grace AND faith, grace OR faith, grace NOT faith, \"hope of glory\" dla dokładnej frazy, bless* dla dopasowania dowolnego słowa zaczynającego się od bless oraz grace NEAR faith, aby znaleźć je blisko siebie.</string>
   <string name="help_search_details">Zajrzyj do %s, aby dowiedzieć się więcej.</string>
-  <string name="help_apache_lucene">składni wyszukiwania Apache Lucene</string>
+  <string name="help_search_syntax">Składnia wyszukiwania</string>
   <string name="help_fts5">składni wyszukiwania tekstu FTS5</string>
   <string name="help_workspaces_title">Obszary robocze</string>
   <string name="help_workspaces_text">
 Obszary robocze umożliwiają pracę w kilku niezależnych środowiskach. Funkcje obszarów roboczych są dostępne poprzez element menu prawym górnym rogu. Przeciągnij palcem w dół od paska narzędzi, aby wyświetlić obszary robocze. Przeciągnij palcem w prawo/lewo na pasku narzędzi, aby przełączyć pomiędzy poprzednim/następnym obszarem roboczym.</string>
+  <string name="help_study_tools_title">Narzędzia do studiowania</string>
+  <string name="help_study_tools_text">Dotknij numeru Stronga, aby w słowniku sprawdzić greckie lub hebrajskie słowo stojące za wersetem. Dotknij odnośnika, aby przeczytać go w oknie odnośników, nie tracąc miejsca w tekście.</string>
+  <string name="help_look_and_feel_title">Wygląd</string>
+  <string name="help_look_and_feel_text">Tryb nocny, rozmiar i rodzaj czcionki, kolory i marginesy znajdziesz w Opcjach tekstu w menu opcji (trzy kropki w prawym górnym rogu). Można je ustawić dla wszystkich obszarów roboczych, dla jednego obszaru roboczego lub dla pojedynczego okna.</string>
   <string name="help_hidden_features_title">Skróty</string>
   <string name="help_hidden_features_text">
 Przeciągnij palcem w dół z paska narzędzi, aby wyświetlić wybierak obszarów roboczych.
  Naciśnij i przytrzymaj przycisk okna, aby zminimalizować aplikację.
  Naciśnij i przytrzymaj przycisk „odtwarzaj”, aby otworzyć opcje czytania.
- Naciśnij i przytrzymaj tytuł księgi na pasku narzędzi, aby otworzyć wybierak dokumentów.
- Naciśnij i przytrzymaj przycisk wstecz, aby wyświetlić listę historii.</string>
+ Naciśnij i przytrzymaj tytuł księgi na pasku narzędzi, aby otworzyć wybierak dokumentów.</string>
   <string name="help_window_pinning_title">Przypinanie okien</string>
   <string name="help_window_pinning_text">
 Możesz aktywować przypinanie okien poprzez menu opcji (trzy kropki w prawym górnym rogu). Gdy przypinanie okien jest aktywne, można wyświetlać kilka przypiętych okien w widoku Biblii, ale tylko jedno okno nieprzypięte. Najpierw są wyświetlane okna przypięte, następnie nieprzypięte. Możesz przykładowo otworzyć dokumenty Biblii w przypiętych oknach, i komentarze i mapy w oknach nieprzypiętych. W ten sposób będzie można mieć dokumenty Biblii zawsze otwarte i móc szybko przeskakiwać między komentarzami i innymi materiałami.</string>
   <!--Welcome text-->
-  <string name="redownload_documents">Szybkie ponowne pobieranie</string>
-  <string name="welcome_message">Dziękujemy za instalację aplikacji %s. Obecnie nie jest zainstalowana żadna wersja Biblii lub inny dokument. Aby kontynuować, pobierz co najmniej 1 dokument z internetu bądź załaduj go z pliku .zip.</string>
+  <string name="welcome_intro">W Twojej bibliotece nie ma jeszcze żadnych dokumentów. Dodaj je, aby zacząć.</string>
+  <string name="welcome_redownload_row_hint">Wybierz spośród dokumentów zainstalowanych wcześniej</string>
+  <string name="welcome_download_row_hint">Przeglądaj katalog online</string>
+  <string name="welcome_restore_row_hint">Plik bazy danych z zakładkami i notatkami</string>
+  <string name="welcome_link_website">Strona internetowa</string>
+  <string name="welcome_link_github">GitHub</string>
+  <string name="welcome_link_video">Wideo</string>
   <!--Supported file formats for documents-->
   <!--argument is app_name_andbible (AndBible).-->
   <string name="choose_file">Wybierz plik do załadowania w aplikację %s.</string>
@@ -727,13 +1022,10 @@ Możesz aktywować przypinanie okien poprzez menu opcji (trzy kropki w prawym g�
   <string name="format_ttf">kroje pisma TTF (*.ttf)</string>
   <string name="format_csv_prompts">Dodatki promptów AI (*.csv)</string>
   <string name="format_studypads">bloczki notatek z baz danych AndBible (*.abdb)</string>
-  <string name="redownload_message">
-Znaleziono listę poprzednio zainstalowanych książek/dokumentów. Stuknij, aby pobrać je ponownie.</string>
   <!--Uncategorized-->
   <string name="close">Zamknij</string>
+  <string name="reading_toolbar_options">Więcej opcji</string>
   <string name="something_with_parenthesis">%1$s (%2$s)</string>
-  <string name="first_time_help_do_not_show_again">Rozumiem</string>
-  <string name="first_time_help_show_next_time">Wyświetl ponownie później</string>
   <string name="strongs_mode_title">Tryb numeracji Stronga</string>
   <string name="download_dialog_message">Nie udało się pobrać następujących książek:</string>
   <string name="journal_description">Edytowalne bloczki notatek z własnym tekstem i zakładkami</string>
@@ -752,7 +1044,6 @@ Znaleziono listę poprzednio zainstalowanych książek/dokumentów. Stuknij, aby
   <string name="give_passphrase_for_module">Dokument %s jest zaszyfrowany i wymaga hasła do otwarcia</string>
   <string name="unlock_module">Ustaw hasło modułu</string>
   <string name="unlock_info">Informacja o szyfrowanych modułach</string>
-  <string name="try_again_passphrase">Błędne hasło, czy spróbować ponownie?</string>
   <string name="show_unlock_info">O szyfrowanym module</string>
   <string name="prefs_experimental_features_title">Funkcje eksperymentalne</string>
   <string name="prefs_experimental_features_summary">Wybierz funkcje eksperymentalne do aktywacji. Te funkcje są w dalszym ciągu opracowywane i mogą zostać zmienione lub usunięte.</string>
@@ -785,9 +1076,6 @@ Znaleziono listę poprzednio zainstalowanych książek/dokumentów. Stuknij, aby
   <string name="active_window_indicator_summary">Podświetl narożniki aktywnego okna</string>
   <string name="app_licence_title">Licencja</string>
   <string name="how_to_contribute">Jak pomóc?</string>
-  <string name="confirm_delete_bookmarks">Czy na pewno chcesz usunąć %d zakładek i powiązanych notatek?</string>
-  <string name="confirm_delete_orphaned_bookmarks">Wybrana etykieta jest dołączona do %d zakładek, które nie mają innych etykiet. Czy chcesz usunąć te zakładki wraz z etykietą?</string>
-  <string name="delete_label_and_bookmarks">Usuń etykietę i zakładki</string>
   <string name="delete_label_only">Usuń tylko etykietę</string>
   <string name="module_size_megabytes">%.1f MB</string>
   <string name="tell_friend_title">Poleć znajomemu</string>
@@ -818,8 +1106,6 @@ Znaleziono listę poprzednio zainstalowanych książek/dokumentów. Stuknij, aby
   <string name="old_webview">Komponent Android WebView jest zbyt stary (%1$s). Powinieneś zaktualizować pakiet Android WebView do wersji %2$s lub nowszej, aby móc dalej korzystać z aplikacji %3$s. Na większości urządzeń można tego dokonać przez sklep %4$s.</string>
   <string name="play">Google Play</string>
   <string name="proceed_anyway">Kontynuuj mimo to</string>
-  <string name="proceed">Kontynuuj</string>
-  <string name="rate_title">Oceń i recenzuj aplikację</string>
   <string name="rate_message5">
 Szczegółowe i zachęcające recenzje są niezwykle pomocne dla otwartoźródłowego projektu AndBible. Dziękujemy!</string>
   <string name="rate_message6">
@@ -854,13 +1140,11 @@ zgłoś go do opiekuna tego modułu</string>
   <string name="display_mode_underline">Podkreślenie</string>
   <string name="display_mode_marker">Tylko znacznik</string>
   <string name="display_mode_hidden">Ukryty</string>
+  <string name="display_mode_inherit">Tak samo jak zaznaczenie</string>
   <string name="workspace_override_indicator">Ta etykieta ma tryb wyświetlania specyficzny dla obszaru roboczego</string>
-  <string name="primary_label">Główna etykieta</string>
+  <string name="primary_label">Etykieta główna</string>
   <string name="favourite_label">Ulubiona etykieta</string>
   <string name="edit_label">Edytuj etykietę</string>
-  <string name="delete_label_confirmation">Czy usunąć etykietę zakładek „%s”? Wszystkie powiązane notatki w bloczku notatek zostaną usunięte.</string>
-  <string name="bookmark_underline_style_arbitrary">Podkreśl zakładki typu „fragment”</string>
-  <string name="bookmark_underline_style_whole_verse">Podkreśl zakładki typu „całe wersety”</string>
   <string name="active_labels">Wybrane etykiety</string>
   <string name="recent_labels">Ostatnie etykiety</string>
   <string name="other_labels">Inne etykiety</string>
@@ -869,7 +1153,7 @@ zgłoś go do opiekuna tego modułu</string>
   <string name="book_menu_show_long_book_name">Wyświetl pełne tytuły</string>
   <string name="book_menu_show_progress_bars">Pokaż paski postępu</string>
   <string name="reset_workspace_labels">Czy chcesz zresetować ustawienia automatycznego przypisywania i ulubionych dla tego obszaru roboczego?</string>
-  <string name="reset_hide_labels">Czy chcesz zresetować ustawienia ukrywania określonych etykiet?</string>
+  <string name="clear_auto_assign_labels">Wyczyść etykiety przypisywane automatycznie</string>
   <string name="reorder">Zmień kolejność</string>
   <string name="system_items">Akcje systemowe</string>
   <string name="system_items1">Więcej</string>
@@ -879,8 +1163,10 @@ zgłoś go do opiekuna tego modułu</string>
   <string name="prefs_double_tap_to_fullscreen_title">Pełny ekran podwójnym stuknięciem</string>
   <string name="prefs_double_tap_to_fullscreen_summary">Przejdź do trybu pełnoekranowego podwójnym stuknięciem w okno</string>
   <string name="toggle_fullscreen">Pełny ekran</string>
+  <string name="desktop_fullscreen_hint">Naciśnij Esc lub F11, aby wyjść z trybu pełnoekranowego</string>
+  <string name="ios_fullscreen_hint">Dotknij dwukrotnie lub dotknij przycisku, aby wyjść z trybu pełnoekranowego.</string>
+  <string name="desktop_exit_fullscreen">Wyjdź z trybu pełnoekranowego</string>
   <string name="exit_fullscreen">Stuknij podwójnie, aby wyjść z trybu pełnoekranowego</string>
-  <string name="reset_app_prefs">Czy chcesz zresetować wszystkie ogólne ustawienia aplikacji wyświetlane na tym ekranie do wartości domyślnych?</string>
   <string name="label_red">Czerwony</string>
   <string name="label_green">Zielony</string>
   <string name="label_blue">Niebieski</string>
@@ -891,7 +1177,6 @@ zgłoś go do opiekuna tego modułu</string>
   <string name="reset_databases_title">Resetuj bazy danych</string>
   <string name="reset_databases_description">Resetuj poszczególne bazy danych do początkowego pustego stanu. Tej operacji nie można cofnąć.</string>
   <string name="last_crash_info_title">Informacje o ostatniej awarii</string>
-  <string name="reset_database_confirm">Spowoduje to trwałe usunięcie wszystkich danych w „%1$s\" i przywrócenie stanu początkowego. Tej operacji nie można cofnąć.\n\nCzy na pewno?</string>
   <string name="reset_database_success">Baza danych została pomyślnie zresetowana</string>
   <string name="reset_something">Resetuj: %1$s</string>
   <string name="export">Eksportuj</string>
@@ -940,19 +1225,42 @@ zgłoś go do opiekuna tego modułu</string>
   <string name="instructions_for_translators">instrukcją tłumaczeń</string>
   <string name="questions_title">Czy masz pytanie?</string>
   <string name="bookmark_style">Styl zakładek</string>
+  <string name="bookmark_style_preview_sample">Tak bowiem Bóg umiłował świat</string>
+  <string name="bookmark_style_selection">Zakładki zaznaczonego tekstu</string>
+  <string name="bookmark_style_whole_verse">Zakładki całych wersetów</string>
+  <!--Switch in the label editor: reveals a separate style picker for whole-verse bookmarks.-->
+  <string name="bookmark_style_whole_verse_custom">Użyj innego stylu dla zakładek całych wersetów</string>
+  <!--Round 15a: the label-list style tags name the AXIS; the decoration itself shows the style.-->
+  <string name="bookmark_style_tag_selection">Zaznaczenie</string>
+  <string name="bookmark_style_tag_whole_verse">Cały werset</string>
+  <string name="bookmark_style_tag_workspace">Obszar roboczy</string>
+  <string name="show_style_examples">Pokaż przykłady stylów</string>
+  <string name="labels_search_section">Szukaj</string>
+  <string name="labels_filter_section">Pokaż</string>
+  <string name="labels_filter_auto_assign">Tylko etykiety przypisywane automatycznie</string>
+  <string name="labels_filter_favourite">Tylko ulubione etykiety</string>
+  <!--Round 15a: the labels help legend. No %s placeholders — the icon is its own column.-->
+  <string name="manage_labels_help_checkbox">Zaznacz etykietę, aby przypisać ją do tej zakładki.</string>
+  <string name="manage_labels_help_primary">Etykieta główna. Jej kolor i styl są tym, co pokazuje zakładka.</string>
+  <string name="manage_labels_help_autoassign">Przypisuj tę etykietę automatycznie do każdej nowej zakładki. Pusty piorun oznacza wyłączone.</string>
+  <string name="manage_labels_help_favourite">Zachowaj etykietę w ulubionych, aby mieć do niej szybki dostęp.</string>
+  <string name="manage_labels_help_styles">Pod nazwą mały przykład pokazuje wygląd etykiety: Zaznaczenie dla zakładki zaznaczonego tekstu, Cały werset dla zakładki całego wersetu oraz znacznik Obszar roboczy dla stylu, który ten obszar roboczy zastępuje. Wyszarzony przykład bez ozdobników oznacza, że zakładki tej etykiety nie są rysowane. Przykłady można ukryć w menu ⋮.</string>
+  <string name="manage_labels_help_reorder">Zmień kolejność listy w menu ⋮.</string>
+  <string name="manage_labels_help_narrow_toggles">Na wąskim ekranie lista pomija ikony etykiety głównej, automatycznego przypisywania i ulubionej, aby zostawić miejsce na nazwy etykiet. Dotknij etykiety, aby ustawić je w jej edytorze.</string>
   <string name="added_to_bookmark">Przypisano do tej zakładki</string>
   <string name="strongs_links">Odnośniki</string>
   <string name="strongs_text_and_links">Teksty i odnośniki</string>
   <string name="strongs_hidden_links">Ukryte odnośniki</string>
   <string name="verse_tip">Aby wybrać część bądź kilka wersetów, stuknij i przytrzymaj tekst Biblii</string>
-  <string name="permission_required">Wymagane uprawnienie</string>
   <string name="labels_search_hint">Szukaj</string>
+  <string name="label_assign_edit_labels">Edytuj etykiety</string>
+  <string name="label_assign_filter_favourites">Ulubione</string>
+  <string name="label_assign_filter_auto_assign">Przypisywane automatycznie</string>
   <string name="search_mode_name_start">Nazwa (zaczyna się)</string>
   <string name="search_mode_name_contains">Nazwa (zawiera)</string>
   <string name="search_mode_content">Treść</string>
   <string name="search_results_matches">%d wyników</string>
   <string name="search_results_match">1 wynik</string>
-  <string name="progress_status_permission">Aby wyświetlać powiadomienia (stan pobierania, przetwarzanie, stan słuchania), wymagane jest Twoje pozwolenie.</string>
   <!--Discrete mode settings-->
   <string name="app_name_calculator">Prosty Kalkulator</string>
   <string name="prefs_persecution_cat">Ustawienia dla prześladowanych</string>
@@ -984,6 +1292,7 @@ Najnowszą dyskretną wersję aplikacji możesz pobrać ze strony %s.</string>
   <string name="sync_group_n">Grupa %d</string>
   <string name="disable_sync">Wyłącz synchronizację</string>
   <string name="open_in_window">Otwórz wyniki w oknie</string>
+  <string name="open_result_in_links_window">Otwórz wynik w oknie odsyłaczy</string>
   <!--Custom repositories-->
   <!--Custom document repositories that can store any AndBible-compatible documents. User can easily install documents from such repositories by adding repository url here.-->
   <string name="custom_repositories">Własne repozytoria</string>
@@ -991,10 +1300,8 @@ Najnowszą dyskretną wersję aplikacji możesz pobrać ze strony %s.</string>
   <string name="custom_repositories_create_button_label">Dodaj własne repozytorium</string>
   <string name="custom_repositories_info_button_label">Informacje</string>
   <string name="repository_specification">Adres repozytorium</string>
-  <string name="delete_custom_repository">Czy usunąć własne repozytorium %s?</string>
   <string name="custom_repositories_help1">Aby dodać nowe własne repozytorium, wpisz lub kopiuj i wklej tutaj jego adres.</string>
   <string name="custom_repositories_help2">Więcej informacji o własnych repozytoriach znajduje się na %s.</string>
-  <string name="wiki_page">stronie wiki</string>
   <string name="custom_repositories_help0">Możesz dodać dokumenty z zewnętrznych repozytorium poprzez instalację własnych repozytoriów.</string>
   <string name="duplicate_custom_repository">Repozytorium o nazwie %s już istnieje, nie można dodać innego z tą samą nazwą.</string>
   <string name="packages_dir">Katalog paczek (plików zip)</string>
@@ -1013,8 +1320,7 @@ Podczas korzystania z Dysku Google, aplikacja %s otrzymuje uprawnienie na dostę
   <string name="db_repositories">Repozytoria i powiązane ustawienia</string>
   <string name="db_bookmarks">Zakładki, moje notatki, etykiety i bloczki notatek</string>
   <string name="synchronizing">Synchronizacja…</string>
-  <string name="overrideBackup">
-W chmurze znajduje się baza danych, która nie jest zsynchronizowana z tym urządzeniem. Baza danych zawiera %s. Co chcesz zrobić?</string>
+  <string name="notification_finished">Zakończono</string>
   <string name="reading_plans_content">plany czytania wraz z postępami</string>
   <string name="bookmarks_contents">zakładki, etykiety, bloczki notatek</string>
   <string name="workspaces_contents">obszary robocze i okna</string>
@@ -1034,22 +1340,49 @@ W chmurze znajduje się baza danych, która nie jest zsynchronizowana z tym urz�
   <string name="reading_progress_calendar">Aktywność czytania</string>
   <string name="reading_progress_cycle">Cykl %d</string>
   <string name="reading_progress_new_cycle">Nowy cykl</string>
-  <string name="reading_progress_new_cycle_confirm">Rozpocząć nowy cykl czytania? Śledzenie postępów zacznie się od nowa, a dane poprzedniego cyklu zostaną zachowane.</string>
   <string name="reading_progress_previous_cycle">Poprzedni cykl</string>
   <string name="reading_progress_next_cycle">Następny cykl</string>
-  <string name="cloud_fetch_and_restore_initial">Skopiuj z chmury na to urządzenie</string>
-  <string name="cloud_create_new">Skopiuj z tego urządzenia do chmury</string>
-  <string name="cloud_disable_sync">Anuluj i wyłącz synchronizację</string>
   <string name="cloud_sync_title">Synchronizacja</string>
   <string name="reset_sync">Wyloguj się</string>
   <string name="prefs_reset_sync_summary">Wyłącz synchronizację i resetuj powiązane ustawienia</string>
-  <string name="sync_confirmation">Czy na pewno chcesz wylogować się i zrezygnować z synchronizacji?</string>
   <string name="cloud_info">Informacje o chmurze</string>
   <string name="cloud_info_summary">Zachowane dane: %s MB</string>
   <string name="sync_adapter">Usługa synchronizacji</string>
   <string name="sync_adapter_summary">Obecna: %s</string>
+  <string name="sync_adapter_unavailable">Synchronizacja jest wyłączona, ponieważ zapisany backend nie jest dostępny na tym urządzeniu. Wybierz obsługiwany backend, aby skonfigurować synchronizację.</string>
   <string name="adapters_google_drive">Dysk Google</string>
+  <string name="google_drive_signin_incomplete">Logowanie nie zostało ukończone. Możesz zamknąć tę kartę i wrócić do AndBible.</string>
+  <string name="google_drive_signin_done">Zalogowano. Możesz zamknąć tę kartę i wrócić do AndBible.</string>
+  <string name="google_drive_signin_required">Twoje logowanie do Google Drive wygasło lub zostało unieważnione. Zaloguj się ponownie, aby kontynuować synchronizację.</string>
+  <string name="google_drive_no_account">Nie można użyć konta Google do synchronizacji z Google Drive. Upewnij się, że na tym urządzeniu dodano konto Google (w ustawieniach urządzenia), a następnie zaloguj się ponownie w ustawieniach synchronizacji i wybierz to konto.</string>
+  <string name="google_drive_signin_interrupted">Logowanie do Google zostało przerwane. Spróbuj ponownie.</string>
   <string name="adapters_next_cloud">Nextcloud</string>
+  <string name="adapters_webdav">WebDAV</string>
+  <string name="sync_server_url_hint">Adres Twojego serwera, np. https://cloud.example.com (https:// zostanie dodane, jeśli go pominiesz)</string>
+  <string name="webdav_server_url_hint">Adres folderu WebDAV, np. https://nas.local/dav/ lub https://cloud.example.com/remote.php/dav/files/USERNAME/</string>
+  <string name="sync_server_url_missing">Brak adresu serwera. Wpisz adres swojego serwera synchronizacji.</string>
+  <string name="webdav_https_required">Synchronizacja wymaga bezpiecznego adresu https://.</string>
+  <string name="sync_waiting_for_pass">Oczekiwanie na zakończenie bieżącej synchronizacji…</string>
+  <string name="sync_pending_on">Zostanie włączone</string>
+  <string name="sync_pending_off">Zostanie wyłączone</string>
+  <plurals name="sync_pending_changes">
+    <item quantity="one">%1$d zmiana</item>
+    <item quantity="few">%1$d zmiany</item>
+    <item quantity="many">%1$d zmian</item>
+    <item quantity="other">%1$d zmiany</item>
+  </plurals>
+  <string name="sync_pending_leave_title">Zastosować zmiany synchronizacji?</string>
+  <string name="sync_checking_cloud_title">Sprawdzanie chmury…</string>
+  <string name="sync_checking_cloud_text">Szukanie danych, które inne urządzenia już zsynchronizowały.</string>
+  <string name="webdav_certificate_title">Certyfikat serwera</string>
+  <string name="adapters_icloud_drive">iCloud Drive</string>
+  <string name="webdav_untrusted_certificate_title">Niezaufany certyfikat serwera</string>
+  <string name="webdav_untrusted_certificate_message">Certyfikat serwera %1$s nie jest zaufany dla systemu Android. Zaufaj mu tylko wtedy, gdy go rozpoznajesz, na przykład dlatego, że sam skonfigurowałeś ten serwer.\n\nPodmiot: %2$s\nWystawca: %3$s\nWażny: %4$s – %5$s\nSHA-256: %6$s</string>
+  <string name="webdav_trust_certificate">Zaufaj temu certyfikatowi</string>
+  <string name="webdav_wrong_credentials">Nieprawidłowa nazwa użytkownika lub hasło.</string>
+  <string name="webdav_not_a_folder">Ten adres nie jest folderem WebDAV.</string>
+  <string name="webdav_certificate_changed">Certyfikat serwera uległ zmianie. Synchronizacja jest wstrzymana, dopóki nie potwierdzisz nowego certyfikatu; AndBible zapyta o to przy następnym otwarciu lub synchronizacji na pierwszym planie.</string>
+  <string name="webdav_storage_full">Pamięć serwera jest pełna.</string>
   <string name="auth_server_uri">Adres serwera</string>
   <string name="auth_username">Nazwa użytkownika</string>
   <string name="auth_password">Hasło</string>
@@ -1058,13 +1391,6 @@ W chmurze znajduje się baza danych, która nie jest zsynchronizowana z tym urz�
   <string name="synchronization_categories">Kategorie synchronizacji</string>
   <string name="sync_general_settings">Informacje i ustawienia</string>
   <string name="sync_introduction">Wprowadzenie</string>
-  <string name="are_you_sure">Czy na pewno?</string>
-  <string name="are_you_sure_reset_local">Lokalnie przechowywane %s zostaną zastąpione przez wersje, które obecnie są przechowywane w chmurze.</string>
-  <string name="are_you_sure_reset_cloud">Przechowywane w chmurze %s zostaną zastąpione przez wersje, które obecnie znajdują się na tym urządzeniu.</string>
-  <string name="sync_cant_fetch">Wersja bazy danych lub pliku przechowywana w chmurze jest wyższa niż wersja wspierana przez tą aplikację.</string>
-  <string name="sync_disabling">Tymczasowo wyłączono synchronizację dla: %s.</string>
-  <string name="sync_update_app">Zaktualizuj aplikację, aby móc dalej korzystać z synchronizacji.</string>
-  <string name="sign_in_failed">Nie udało się zalogować do usługi synchronizacji.</string>
   <!--... after restoring from backup file-->
   <string name="disabling_sync">Synchronizacja z chmurą zostanie wyłączona. Musisz włączyć ją ręcznie po przywróceniu.</string>
   <string name="report">Zgłoś</string>
@@ -1074,19 +1400,19 @@ W chmurze znajduje się baza danych, która nie jest zsynchronizowana z tym urz�
   <!--MyBible/MySword module support-->
   <string name="sqlite_cant_read">Nie można wczytać pliku</string>
   <string name="sqlite_invalid_file">Nieprawidłowy plik modułu lub nazwa pliku: %s</string>
+  <string name="module_open_failed">Nie można otworzyć modułu: %s</string>
   <string name="sqlite_cant_write">Nie można zapisać pliku</string>
   <string name="install_failed_reason">Instalacja modułu nie powiodła się z następującego powodu: %s.</string>
   <string name="no_file_manager">Nie znaleziono aplikacji do wyboru pliku. Zainstaluj menedżera plików i spróbuj ponownie.</string>
   <!--Other / uncategorized-->
-  <string name="app_opened_elsewhere">Aplikacja jest otwarta gdzieś indziej</string>
-  <string name="open_here">Otwórz tutaj</string>
-  <string name="external_link">Odnośnik zewnętrzny</string>
-  <string name="external_link_question">Zostanie otwarty odnośnik zewnętrzny %s w przeglądarce, czy kontynuować?</string>
+  <string name="external_link_dont_ask_again">Nie pytaj ponownie o %s</string>
   <string name="nameless">Brak tytułu</string>
   <string name="prefs_in_window_bible_bookmark_modal_buttons_title">Akcje pojedynczego stuknięcia (Biblie)</string>
   <string name="prefs_in_window_gen_bookmark_modal_buttons_title">Akcje pojedynczego stuknięcia (inne)</string>
   <string name="prefs_in_window_bookmark_modal_buttons_description">Po stuknięciu w tekst wyświetla się okienko z akcjami pojedynczego stuknięcia. Które akcje mają się być widoczne?</string>
   <string name="processing_epub">Przetwarzanie pliku EPUB: %s</string>
+  <string name="epub_no_readable_chapters">Nie znaleziono czytelnych rozdziałów w „%s”</string>
+  <string name="epub_no_readable_chapters_help">Spróbuj zaimportować inną kopię tego pliku EPUB lub sprawdź, czy zawiera czytelne rozdziały.</string>
   <string name="buy_development">Wesprzyj programistę</string>
   <string name="buy_development2">Wspomóż projekt</string>
   <string name="dont_show">
@@ -1094,6 +1420,7 @@ Nie wyświetlaj tego ponownie</string>
   <string name="pref_font_size_multiplier_title">Mnożnik rozmiaru czcionki</string>
   <string name="pref_font_size_multiplier_summary_1">Przemnaża rozmiar czcionki o wybraną wartość.</string>
   <string name="pref_font_size_multiplier_summary_2">Użyteczne, gdy masz zsynchronizowane urządzenie na którym korzystasz z większej czcionki.</string>
+  <string name="pref_font_size_multiplier_percent_format">%d %%</string>
   <string name="current_value">Obecna wartość: %s</string>
   <string name="prefs_bible_view_swipe_mode_title">Akcja dla gestu przeciągnij w lewo/prawo</string>
   <string name="prefs_bible_view_swipe_mode_summary">Wybór co zrobić po przesunięciu palcem w lewo/prawo: czy zmienić stronę, czy rozdział.</string>
@@ -1129,8 +1456,6 @@ Nie wyświetlaj tego ponownie</string>
   <string name="memorize_include_reference_summary">Dodaj odniesienie do wersetu (np. Jan 3:16) jako ostatni element do zapamiętania</string>
   <string name="reading_progress_settings">Postęp i zapamiętywanie</string>
   <string name="reading_progress_settings_summary">Automatyczne śledzenie, zapamiętywanie i ustawienia ćwiczeń z pisaniem</string>
-  <string name="memorize_confirm_unmark">Usunąć status zapamiętanego dla %s?</string>
-  <string name="memorize_confirm_remove_target">Usunąć cel zapamiętywania %s?</string>
   <string name="memorize_tab_reading">Czytanie</string>
   <string name="memorize_tab_memorization">Zapamiętywanie</string>
   <string name="memorize_verses_memorized">Zapamiętane</string>
@@ -1156,7 +1481,6 @@ Nie wyświetlaj tego ponownie</string>
   <string name="llm_reset_usage_title">Resetuj dane użycia</string>
   <string name="llm_reset_usage_summary">Wyczyść skumulowane śledzenie tokenów i kosztów</string>
   <string name="llm_reset_usage_confirm_title">Zresetować dane użycia?</string>
-  <string name="llm_reset_usage_confirm_message">Spowoduje to wyczyszczenie wszystkich skumulowanych danych użycia.</string>
   <string name="llm_custom_input_price_title">Cena wejścia ($/Mtoken)</string>
   <string name="llm_custom_output_price_title">Cena wyjścia ($/Mtoken)</string>
   <string name="llm_cost_total">Łącznie: %1$s</string>
@@ -1170,10 +1494,9 @@ Nie wyświetlaj tego ponownie</string>
   <string name="llm_parse_error_no_choices">Brak opcji w odpowiedzi OpenAI</string>
   <string name="llm_parse_error_openai">Nie udało się przetworzyć odpowiedzi OpenAI: %1$s</string>
   <string name="llm_parse_error_anthropic">Nie udało się przetworzyć odpowiedzi Anthropic: %1$s</string>
+  <string name="llm_error_empty_response">Model zwrócił pustą odpowiedź.</string>
   <string name="llm_error_unknown">Nieznany błąd</string>
   <string name="llm_error_max_iterations">Osiągnięto maksymalną liczbę iteracji (%1$d) bez ukończenia</string>
-  <string name="llm_continue_iterations_title">Kontynuować?</string>
-  <string name="llm_continue_iterations_message">Agent AI osiągnął limit %1$d iteracji bez ukończenia. Kontynuować przez kolejne %2$d iteracje?</string>
   <string name="agent_max_iterations_title">Maks. iteracji agenta</string>
   <string name="agent_max_iterations_summary">Maksymalna liczba iteracji przed pytaniem o kontynuację (0 = bez limitu)</string>
   <string name="ask_model_before_run_title">Pytaj o model przed uruchomieniem</string>
@@ -1214,13 +1537,14 @@ Nie wyświetlaj tego ponownie</string>
   <string name="prompt_max_iterations_unlimited">Bez ograniczeń</string>
   <string name="prompt_max_iterations_global_default">Domyślne globalne (%d)</string>
   <string name="prompt_max_iterations_summary_with_value">Nadpisz globalne maksimum iteracji dla tego promptu. 0 = bez ograniczeń.\nAktualne: %s</string>
+  <string name="prompt_max_iterations_use_global">Użyj ustawienia globalnego (%s)</string>
   <!--Prompt Manager-->
   <string name="manage_prompts">Zarządzaj promptami AI</string>
   <string name="manage_prompts_summary">Twórz i edytuj prompty AI</string>
   <string name="ai_settings">Ustawienia AI</string>
   <string name="ai_connection_settings">Ustawienia połączenia</string>
   <string name="ai_setup_title">Skonfiguruj AI</string>
-  <string name="ai_setup_description">AndBible może używać AI do tłumaczenia tekstu Biblii, wyjaśniania wersetów, tworzenia podsumowań i więcej. Aby rozpocząć, skonfiguruj połączenie z dostawcą API zgodnym z OpenAI.</string>
+  <string name="ai_setup_description">AndBible może używać AI do tłumaczenia tekstu Biblii, wyjaśniania wersetów, tworzenia podsumowań i nie tylko. Aby zacząć, skonfiguruj połączenie z dostawcą AI, takim jak OpenAI, Anthropic lub Google Gemini.</string>
   <string name="ai_configure_button">Konfiguruj połączenie</string>
   <string name="ai_settings_shortcut_summary">Ustawienia połączenia AI i promptów</string>
   <string name="ai_provider_tier_recommended">Zalecani</string>
@@ -1232,7 +1556,6 @@ Nie wyświetlaj tego ponownie</string>
   <string name="ai_models_summary_none">Nie skonfigurowano żadnych modeli</string>
   <string name="ai_add_provider">Dodaj dostawcę</string>
   <string name="ai_provider_edit">Edytuj</string>
-  <string name="ai_provider_delete_confirm">Usunąć dostawcę „%1$s\"? Prompty używające tego dostawcy powrócą do domyślnego.</string>
   <string name="ai_provider_api_key_not_set">Klucz API nie jest ustawiony</string>
   <string name="ai_provider_select_type">Wybierz typ dostawcy</string>
   <string name="ai_provider_name">Nazwa dostawcy</string>
@@ -1252,7 +1575,6 @@ Nie wyświetlaj tego ponownie</string>
   <string name="edit_model_title">Edytuj model</string>
   <string name="model_saved">Model zapisany</string>
   <string name="model_deleted">Model usunięty</string>
-  <string name="model_delete_confirm">Usunąć model „%1$s\"?</string>
   <string name="model_set_default">Ustaw jako domyślny model</string>
   <string name="model_select_provider">Dostawca</string>
   <string name="model_supported_badge">✓ Obsługiwany</string>
@@ -1292,7 +1614,6 @@ Nie wyświetlaj tego ponownie</string>
   <string name="ai_disclaimer_point8">Twoje dane są wysyłane na serwery wybranego przez Ciebie dostawcy AI. Używając klucza API, akceptujesz warunki i politykę prywatności tego dostawcy. Modele hostowane lokalnie są możliwe, ale wymagają większej wiedzy technicznej i mogą nie dawać równie dobrych wyników jak modele komercyjne.</string>
   <string name="ai_disclaimer_point9">Dostawcy AI pobierają opłaty za korzystanie z API. Szacunki kosztów pokazywane w AndBible są przybliżone — zawsze sprawdzaj faktyczne opłaty u swojego dostawcy.</string>
   <string name="ai_disclaimer_accept_title">Zaakceptuj zastrzeżenie AI</string>
-  <string name="ai_disclaimer_accept_button">Akceptuję i biorę pełną odpowiedzialność</string>
   <string name="prompt_permission_mode">Tryb uprawnień</string>
   <string name="prompt_permission_mode_description">Kontroluje, kiedy wymagane jest potwierdzenie użytkownika przed wykonaniem przez AI operacji zapisu. Ustawienia poszczególnych narzędzi poniżej mogą to nadpisać dla konkretnych narzędzi.</string>
   <string name="agent_permission_mode_summary">Określa, kiedy wymagane jest potwierdzenie użytkownika przed operacjami zapisu AI</string>
@@ -1347,6 +1668,7 @@ Nie wyświetlaj tego ponownie</string>
   <string name="built_in_prompt_notice">To jest wbudowany prompt i nie można go edytować. Użyj opcji „Kopiuj, aby dostosować\", aby utworzyć edytowalną kopię.</string>
   <string name="copy_to_customize">Kopiuj, aby dostosować</string>
   <string name="prompt_copied">Prompt skopiowany</string>
+  <string name="prompt_copy_failed">Nie udało się skopiować promptu. Mógł zostać usunięty.</string>
   <string name="delete_prompt_confirmation">Usunąć prompt „%s\"?</string>
   <string name="prompt_name_required">Nazwa promptu jest wymagana</string>
   <string name="prompt_template_required">Szablon promptu jest wymagany</string>
@@ -1407,7 +1729,6 @@ Nie wyświetlaj tego ponownie</string>
   <string name="default_prompt_custom_desc">Wykonaj niestandardowe zadanie na wybranym fragmencie</string>
   <string name="default_prompt_custom_template">Wykonaj zadanie określone przez użytkownika dla wybranego fragmentu Biblii.</string>
   <string name="copy">Kopiuj</string>
-  <string name="delete_prompt_confirm_message">Czy na pewno chcesz usunąć ten prompt?</string>
   <string name="ai_hide_prompt">Ukryj</string>
   <string name="ai_restore_hidden_prompts">Przywróć ukryte prompty</string>
   <string name="ai_prompt_hidden">Prompt ukryty</string>
@@ -1492,8 +1813,6 @@ Nie wyświetlaj tego ponownie</string>
   <string name="permission_allow_all_session">Zezwól na wszystkie narzędzia w tej sesji</string>
   <string name="permission_allow_always">Zawsze zezwalaj na „%1$s\"</string>
   <string name="permission_deny">Odmów</string>
-  <string name="permission_always_allow_confirm_title">Zawsze zezwalać?</string>
-  <string name="permission_always_allow_confirm">Czy na pewno chcesz trwale zezwolić na „%1$s\"?</string>
   <string name="permission_always_allow_confirm_reset_hint">Możesz to zresetować w Ustawieniach AI.</string>
   <!--Agent Tool Permission Settings-->
   <string name="manage_tool_permissions_title">Uprawnienia narzędzi</string>
@@ -1554,6 +1873,8 @@ Nie wyświetlaj tego ponownie</string>
   <string name="tool_option_default_disabled">Domyślne (wyłączone)</string>
   <string name="tool_option_default_allowed">Domyślne (dozwolone)</string>
   <string name="tool_option_default_denied">Domyślne (odmówione)</string>
+  <string name="tool_description_info">Pokaż opis narzędzia</string>
+  <string name="tool_permission_mixed">Mieszane</string>
   <!--Per-Prompt Model Override-->
   <string name="prompt_model_override">Model</string>
   <string name="prompt_model_default">Domyślny</string>
@@ -1573,6 +1894,12 @@ Nie wyświetlaj tego ponownie</string>
   <string name="agent_log_response_received">Otrzymano odpowiedź</string>
   <string name="agent_log_saved">Zapisano: %s</string>
   <string name="agent_log_done">Gotowe: %s</string>
+  <string name="agent_activity_title">Agent AI</string>
+  <string name="agent_activity_title_in">Agent AI: %s</string>
+  <string name="agent_activity_waiting">Oczekiwanie na Twoją zgodę</string>
+  <string name="agent_activity_waiting_for">Oczekiwanie na Twoją zgodę: %s</string>
+  <string name="agent_activity_failed">Agent AI zakończył się błędem</string>
+  <string name="agent_activity_attention_needed">Agent AI wymaga Twojej uwagi</string>
   <string name="agent_log_cancelled">Anulowano</string>
   <string name="agent_already_running">Agent AI jest już uruchomiony. Poczekaj lub najpierw go zatrzymaj.</string>
   <!--AI Agent Notifications-->
@@ -1590,18 +1917,23 @@ Nie wyświetlaj tego ponownie</string>
   <string name="my_document_new_name">Dokument %d</string>
   <string name="my_document_create_title">Utwórz nowy dokument</string>
   <string name="my_document_rename_title">Zmień nazwę dokumentu</string>
-  <string name="my_document_delete_confirmation">Usunąć dokument „%s\"?</string>
-  <string name="my_document_cannot_delete_ai_documents">Nie można usunąć dokumentów AI, gdy zawierają strony. Najpierw usuń strony.</string>
+  <string name="show_secret">Pokaż</string>
+  <string name="hide_secret">Ukryj</string>
+  <string name="ai_documents_name">Dokumenty AI</string>
+  <string name="ai_documents_description">Automatycznie generowane dokumenty z AI</string>
   <string name="my_document_save_changes">Zapisać zmiany?</string>
   <string name="my_document_no_description">Brak opisu</string>
   <string name="my_document_edit_description">Edytuj opis</string>
   <string name="my_document_pages_title">%s - Strony</string>
-  <string name="my_document_pages_empty">Brak stron w tym dokumencie.</string>
   <string name="my_document_page_rename_title">Zmień nazwę strony</string>
-  <string name="my_document_page_delete_confirmation">Usunąć stronę „%s\"?</string>
+  <string name="my_document_pages_delete_confirmation">Usunąć te strony?</string>
+  <string name="my_documents_switch_document">Przełącz dokument</string>
   <string name="my_document_new_page_name">Strona %1$d</string>
   <string name="my_document_create_page_title">Nowa strona</string>
   <string name="my_document_content_type_label">Typ zawartości</string>
+  <string name="my_document_content_type_markdown">Markdown</string>
+  <string name="my_document_content_type_html">HTML</string>
+  <string name="my_document_pages_empty">Brak stron w tym dokumencie.</string>
   <string name="my_document_import_page">Importuj Markdown/HTML</string>
   <string name="my_document_export_page">Eksportuj stronę</string>
   <string name="my_document_imported_page_name">Zaimportowane</string>
@@ -1661,7 +1993,6 @@ Nie wyświetlaj tego ponownie</string>
   <string name="cloud_doc_show_removed">Pokaż usunięte dokumenty</string>
   <string name="cloud_doc_status_removed">Usunięto z chmury</string>
   <string name="cloud_doc_status_still_installed">nadal zainstalowane tutaj</string>
-  <string name="cloud_doc_purge_confirm">Trwale usunąć \"%1$s\" z historii chmury? Jeśli dokument jest nadal zainstalowany na innym urządzeniu, urządzenie to może ponownie wysłać go do chmury przy następnej synchronizacji.</string>
   <string name="cloud_doc_action_download">Pobierz</string>
   <string name="cloud_doc_action_push">Wyślij do chmury</string>
   <string name="cloud_doc_action_remove_cloud">Usuń z chmury</string>
@@ -1672,8 +2003,6 @@ Nie wyświetlaj tego ponownie</string>
   <string name="cloud_doc_action_dont_sync">Nie synchronizuj z chmurą</string>
   <string name="cloud_doc_action_allow_sync">Synchronizuj z chmurą</string>
   <string name="cloud_doc_action_purge">Usuń z historii chmury</string>
-  <string name="cloud_doc_remove_all_confirm">Usunąć %1$s z chmury i ze wszystkich urządzeń, w tym z tego?</string>
-  <string name="cloud_doc_remove_cloud_confirm">Usunąć %1$s z chmury? Kopia na tym urządzeniu zostanie zachowana; urządzenia z włączoną synchronizacją dokumentów również ją usuną.</string>
   <string name="cloud_doc_sync_now">Synchronizuj teraz</string>
   <string name="cloud_doc_rescan">Skanuj ponownie z chmury</string>
   <string name="cloud_doc_sync_now_download">Pobierz nowe i zaktualizowane dokumenty</string>
@@ -1685,6 +2014,18 @@ Nie wyświetlaj tego ponownie</string>
   <string name="cloud_doc_summary_download">Pobierz %1$d</string>
   <string name="cloud_doc_summary_download_size">Pobierz %1$d (%2$s)</string>
   <string name="cloud_doc_wifi_waiting">Automatyczne pobieranie rozpocznie się po połączeniu z Wi-Fi.</string>
+  <plurals name="cloud_doc_sync_now_count">
+    <item quantity="one">%1$d dokument</item>
+    <item quantity="few">%1$d dokumenty</item>
+    <item quantity="many">%1$d dokumentów</item>
+    <item quantity="other">%1$d dokumentu</item>
+  </plurals>
+  <plurals name="cloud_doc_sync_now_count_size">
+    <item quantity="one">%1$d dokument (%2$s)</item>
+    <item quantity="few">%1$d dokumenty (%2$s)</item>
+    <item quantity="many">%1$d dokumentów (%2$s)</item>
+    <item quantity="other">%1$d dokumentu (%2$s)</item>
+  </plurals>
   <string name="cloud_doc_sync_now_count_none">Nic do przesłania</string>
   <string name="cloud_doc_selected_count">Wybrano: %1$d</string>
   <string name="cloud_doc_bulk_skipped">Pominięto %1$d nieodpowiednich</string>
@@ -1695,4 +2036,436 @@ Nie wyświetlaj tego ponownie</string>
   <string name="document_sync_started">Rozpoczęto synchronizację dokumentów</string>
   <string name="document_sync_enable_dialog_title">Rozpocząć synchronizację dokumentów?</string>
   <string name="document_sync_enable_dialog_nothing">Brak dokumentów do przesłania. Nowo zainstalowane dokumenty będą synchronizowane automatycznie.</string>
+  <string name="help_document_sync_text">Synchronizacja dokumentów kopiuje zainstalowane Biblie, komentarze i inne dokumenty do chmury i utrzymuje je zsynchronizowane na Twoich urządzeniach. W tym widoku zobaczysz, co jest przechowywane w chmurze, pobierzesz lub wyślesz pojedyncze dokumenty, usuniesz dokumenty oraz ustawisz, co jest synchronizowane z tym urządzeniem.</string>
+  <string name="background_image_title">Obraz tła</string>
+  <string name="background_image_none">Brak tła</string>
+  <string name="background_image_import">Importuj z galerii…</string>
+  <string name="background_image_empty">Brak zaimportowanych obrazów. Dotknij „Importuj z galerii…”, aby dodać obraz.</string>
+  <string name="background_image_importing">Importowanie…</string>
+  <string name="background_image_day">Obraz tła (dzień)</string>
+  <string name="background_image_night">Obraz tła (noc)</string>
+  <string name="background_image_opacity_day">Przezroczystość obrazu tła (dzień)</string>
+  <string name="background_image_opacity_night">Przezroczystość obrazu tła (noc)</string>
+  <string name="background_image_change">Zmień</string>
+  <string name="color_picker_title">Wybierz kolor</string>
+  <string name="color_picker_presets">Gotowe</string>
+  <string name="color_picker_custom">Własny</string>
+  <string name="bookmark_expand_row">Pokaż cały tekst</string>
+  <string name="bookmark_collapse_row">Pokaż mniej</string>
+  <string name="bookmark_label_filter">Filtruj według etykiety</string>
+  <string name="document_quick_all_documents">Wszystkie dokumenty…</string>
+  <string name="document_quick_tab_recent">Ostatnie</string>
+  <string name="document_quick_tab_for_verse">Ten werset</string>
+  <string name="document_quick_tab_last_filter">Ostatni filtr</string>
+  <string name="document_quick_tab_all">Wszystkie</string>
+  <!--Round 17e: document list filter/sort/group sheet-->
+  <string name="doc_arrange_title">Filtruj i sortuj</string>
+  <string name="doc_arrange_repository">Repozytorium</string>
+  <string name="doc_arrange_all_repositories">Wszystkie repozytoria</string>
+  <string name="doc_arrange_sort">Kolejność sortowania</string>
+  <string name="doc_arrange_group_by">Grupuj według</string>
+  <string name="doc_arrange_remember">Zapamiętaj te ustawienia</string>
+  <string name="doc_arrange_reset">Przywróć domyślne</string>
+  <string name="doc_arrange_more_filters">Więcej filtrów</string>
+  <string name="doc_arrange_reorder">Zmień kolejność</string>
+  <string name="doc_sort_ascending">Rosnąco</string>
+  <string name="doc_sort_descending">Malejąco</string>
+  <string name="doc_sort_status">Stan</string>
+  <string name="doc_sort_recommended">Najpierw zalecane</string>
+  <string name="doc_sort_name">Nazwa</string>
+  <string name="doc_sort_size">Rozmiar</string>
+  <string name="doc_group_none">Bez grupowania</string>
+  <!--Round 17e-1: per-value labels for a STATUS-grouped list's headers (documentGroupHeaderLabel
+         in DocumentSelectionScreen.kt), one per DocRow.sortStatusRank value. Distinct from the
+         "doc_sort_status" dimension name ("Status") used in the sort-order sheet.-->
+  <string name="doc_group_status_downloading">Pobieranie</string>
+  <string name="doc_group_status_update_available">Dostępna aktualizacja</string>
+  <string name="doc_group_status_installed">Zainstalowane</string>
+  <string name="doc_group_status_not_installed">Niezainstalowane</string>
+  <string name="prompt_filter_title">Filtruj prompty</string>
+  <string name="prompt_filter_type">Rodzaj</string>
+  <string name="prompt_type_addon">Dodatek</string>
+  <string name="prompt_type_user">Własny</string>
+  <string name="prompt_filter_clear">Wyczyść filtry</string>
+  <string name="prompt_favorite_add">Dodaj do ulubionych</string>
+  <string name="prompt_favorite_remove">Usuń z ulubionych</string>
+  <string name="window_unmaximise">Przywróć wszystkie okna</string>
+  <string name="window_menu_button">Menu okna</string>
+  <string name="paste_from_clipboard">Wklej</string>
+  <!--R3 (accessibility audit)-->
+  <string name="sheet_drag_handle">Uchwyt do przeciągania</string>
+  <!--I3b legacy migration-->
+  <string name="legacy_migration_progress">Aktualizowanie danych…</string>
+  <string name="legacy_migration_progress_neutral">Aktualizowanie…</string>
+  <string name="legacy_migration_failed_title">Nie udało się zaktualizować danych</string>
+  <string name="legacy_migration_failed_message">Twoje dane z poprzedniej wersji aplikacji są bezpieczne i niezmienione na tym urządzeniu. Wybierz, co robić dalej.</string>
+  <string name="legacy_migration_failed_keychain">Nie udało się odczytać zapisanych haseł z poprzedniej wersji. Odblokuj urządzenie, a następnie zamknij i ponownie otwórz aplikację.</string>
+  <string name="legacy_migration_rollback_pending">Aktualizacja została przerwana i nie została jeszcze całkowicie cofnięta. Zamknij i ponownie otwórz aplikację, aby dokończyć cofanie.</string>
+  <string name="legacy_migration_save_old_data">Zapisz stare dane</string>
+  <string name="legacy_migration_send_report">Wyślij raport o błędzie</string>
+  <string name="legacy_migration_try_again">Spróbuj ponownie</string>
+  <string name="legacy_migration_try_again_hint">Zamknij aplikację i otwórz ją ponownie, aby spróbować jeszcze raz.</string>
+  <string name="legacy_migration_restore_backup">Przywróć kopię zapasową</string>
+  <string name="legacy_migration_start_fresh">Zacznij bez starych danych</string>
+  <string name="legacy_migration_start_fresh_confirm">Twoje stare dane pozostają na tym urządzeniu. Możesz je zaimportować później w ustawieniach.</string>
+  <string name="legacy_import_title">Importuj dane z poprzedniej wersji aplikacji</string>
+  <string name="legacy_import_summary">Zastąp bieżące dane danymi z poprzedniej wersji aplikacji</string>
+  <string name="legacy_import_confirm">Spowoduje to zastąpienie bieżących obszarów roboczych, zakładek i innych danych danymi z poprzedniej wersji aplikacji. Kopia bieżących danych zostanie zachowana na tym urządzeniu.</string>
+  <string name="legacy_import_reopen">Zamknij aplikację i otwórz ją ponownie, aby zaimportować dane.</string>
+  <string name="legacy_notice_icloud">Synchronizacja korzysta teraz z iCloud Drive. Włącz ją ponownie w Ustawienia → Synchronizacja. To urządzenie zachowuje swoje dane; zmiany z innych urządzeń dotrą po ponownym skonfigurowaniu synchronizacji. Aby zwolnić stare dane iCloud: Ustawienia → Twoje imię i nazwisko → iCloud → Zarządzaj pamięcią → AndBible.</string>
+  <string name="legacy_notice_nextcloud">Twoje połączenie z Nextcloud zostało przeniesione, ale synchronizacja jest wyłączona. Włącz ją w Ustawienia → Synchronizacja i wybierz pobranie z chmury lub utworzenie nowej.</string>
+  <string name="legacy_notice_nextcloud_unsent">Niektóre zmiany na tym urządzeniu nie zostały jeszcze wysłane do Nextcloud. Nie zostały wysłane i pozostają tylko na tym urządzeniu.</string>
+  <plurals name="legacy_notice_bookmarks_skipped">
+    <item quantity="one">Nie udało się wiarygodnie umieścić %1$d zakładki, więc nie została zaimportowana. Pozostaje ze starymi danymi na tym urządzeniu.</item>
+    <item quantity="few">Nie udało się wiarygodnie umieścić %1$d zakładek, więc nie zostały zaimportowane. Pozostają ze starymi danymi na tym urządzeniu.</item>
+    <item quantity="many">Nie udało się wiarygodnie umieścić %1$d zakładek, więc nie zostały zaimportowane. Pozostają ze starymi danymi na tym urządzeniu.</item>
+    <item quantity="other">Nie udało się wiarygodnie umieścić %1$d zakładki, więc nie została zaimportowana. Pozostaje ze starymi danymi na tym urządzeniu.</item>
+  </plurals>
+  <!--H2: platform-neutral iOS recommendation.-->
+  <string name="tell_friend_message2_device">To potężna, a zarazem łatwa w użyciu aplikacja do studiowania Biblii offline.</string>
+  <string name="webdav_untrusted_certificate_message_device">Certyfikat serwera %1$s nie jest zaufany dla tego urządzenia. Zaufaj mu tylko wtedy, gdy go rozpoznajesz, na przykład dlatego, że sam skonfigurowałeś ten serwer.\n\nPodmiot: %2$s\nWystawca: %3$s\nWażny: %4$s – %5$s\nSHA-256: %6$s</string>
+  <!--I2c-B-->
+  <string name="custom_repository_https_required">Repozytoria niestandardowe muszą używać bezpiecznego adresu https://.</string>
+  <string name="custom_repository_https_required_refresh">%1$s używa adresu http://. Można używać tylko repozytoriów https://.</string>
+  <string name="document_sync_activity_title">Synchronizacja dokumentów</string>
+  <string name="document_sync_enabled">Synchronizacja dokumentów włączona</string>
+  <string name="document_sync_disabled">Synchronizacja dokumentów wyłączona</string>
+  <string name="document_sync_no_transfer">brak trwającego przesyłania dokumentów</string>
+  <string name="document_sync_settings_summary">%1$s; %2$s</string>
+  <string name="document_sync_transfer_running">Trwa przesyłanie dokumentów</string>
+  <string name="document_sync_counts">%1$d / %2$d operacji</string>
+  <string name="document_sync_idle">Synchronizacja dokumentów bezczynna: %1$s</string>
+  <string name="document_sync_running">Trwa synchronizacja dokumentów: %1$s</string>
+  <string name="document_sync_finished">Kolejka synchronizacji dokumentów zakończona: %1$s</string>
+  <string name="document_sync_failed">Kolejka synchronizacji dokumentów nie powiodła się: %1$s</string>
+  <string name="document_sync_incomplete">Synchronizacja dokumentów niekompletna: %1$s. Otwórz AndBible i uruchom synchronizację ponownie.</string>
+  <string name="document_sync_cancelled">Synchronizacja dokumentów anulowana: %1$s</string>
+  <string name="document_sync_interrupted">Synchronizacja dokumentów przerwana: %1$s. Otwórz AndBible i uruchom synchronizację ponownie.</string>
+  <string name="document_sync_operation_push">Wysyłanie</string>
+  <string name="document_sync_operation_download">Pobieranie</string>
+  <string name="document_sync_operation_remove">Usuwanie</string>
+  <string name="document_sync_operation_purge">Czyszczenie</string>
+  <string name="document_sync_operation_uninstall">Odinstalowywanie</string>
+  <string name="document_sync_operation_label">%1$s %2$s</string>
+  <string name="document_sync_running_detail">%1$s — %2$s</string>
+  <string name="document_sync_running_bytes">%1$s — %2$s: odebrano %3$d bajtów</string>
+  <string name="document_sync_running_bytes_total">%1$s — %2$s: odebrano %3$d / %4$d bajtów</string>
+  <string name="document_sync_finishing">%1$s — %2$s: kończenie operacji</string>
+  <string name="release_notice_kicker">AndBible %s</string>
+  <string name="release_notice_headline_start">Twoja Biblia,</string>
+  <string name="release_notice_headline_accent">teraz na każdym urządzeniu</string>
+  <string name="release_notice_platform_iphone_ipad">iPhone &amp; iPad</string>
+  <string name="release_notice_video_title">Zobacz, co nowego w %s</string>
+  <string name="release_notice_video_subtitle">Wideoprzewodnik na YouTube</string>
+  <string name="release_notice_computer_title">Zainstaluj AndBible na komputerze</string>
+  <string name="release_notice_computer_subtitle">Windows, Mac i Linux</string>
+  <string name="release_notice_share_title">Poleć AndBible znajomemu</string>
+  <string name="release_notice_share_subtitle">Link lub kod QR · także w menu</string>
+  <string name="release_notice_sponsor">Wesprzyj rozwój</string>
+  <string name="release_notice_website">Odwiedź andbible.org</string>
+  <string name="release_notice_free_no_ads">AndBible jest darmowy i bez reklam</string>
+  <string name="release_notice_dont_show_again">Nie pokazuj ponownie</string>
+  <string name="release_notice_platform_install">Otwórz instrukcję instalacji</string>
+  <string name="recommend_intro">Chciałbym polecić Ci AndBible.</string>
+  <string name="recommend_body">To darmowa aplikacja do studiowania Biblii, bez reklam, na telefony, tablety i komputery.</string>
+  <string name="recommend_get_it">Pobierz tutaj: %s</string>
+  <string name="recommend_share_link">Udostępnij link</string>
+  <string name="recommend_qr_caption">Zeskanuj, aby pobrać AndBible na telefon, tablet lub komputer.</string>
+  <string name="desktop_activation_failed">AndBible jest już uruchomiony, ale jego okno nie odpowiada. Przełącz się na działającą instancję i spróbuj ponownie. Nie potwierdzono dostarczenia żadnych przychodzących plików.</string>
+  <!--dialog copy: B3a-->
+  <string name="ai_cannot_be_undone_detail">Tej operacji nie można cofnąć.</string>
+  <string name="ai_raw_log_delete_lead">Usunąć ten dziennik?</string>
+  <string name="ai_provider_delete_lead">Usunąć dostawcę „%1$s”?</string>
+  <string name="ai_provider_delete_detail">Prompty, które z niego korzystają, wrócą do domyślnego dostawcy.</string>
+  <string name="ai_model_delete_lead">Usunąć model „%1$s”?</string>
+  <string name="ai_prompt_delete_named_lead">Usunąć prompt „%1$s”?</string>
+  <string name="ai_prompt_delete_lead">Usunąć ten prompt?</string>
+  <string name="ai_reset_usage_detail">Sumy tokenów i kosztów wrócą do zera. Tej operacji nie można cofnąć.</string>
+  <string name="ai_reset_usage_button">Resetuj</string>
+  <string name="ai_disclaimer_accept">Akceptuję</string>
+  <string name="llm_continue_iterations_lead">Kontynuować przez kolejne %1$d iteracje?</string>
+  <string name="llm_continue_iterations_detail">Agent ai osiągnął limit %1$d iteracji, nie kończąc zadania.</string>
+  <string name="llm_continue_button">Kontynuuj</string>
+  <string name="permission_always_allow_lead">Zawsze zezwalać na „%1$s”?</string>
+  <string name="permission_always_allow_button">Zawsze zezwalaj</string>
+  <string name="ai_bug_report_send_lead">Wysłać zgłoszenie błędu ai?</string>
+  <string name="ai_bug_report_send_button">Wyślij</string>
+  <!--end dialog copy: B3a-->
+  <!--BEGIN generated by sitegen.app_toc, do not edit-->
+  <string name="user_guide_section_getting_started">Pierwsze kroki</string>
+  <string name="user_guide_section_reading_workspace">Czytanie i obszar roboczy</string>
+  <string name="user_guide_section_bookmarks_notes">Zakładki i notatki</string>
+  <string name="user_guide_section_study_tools">Narzędzia do studiowania</string>
+  <string name="user_guide_section_bible_documents">Dokumenty biblijne</string>
+  <string name="user_guide_section_sharing_backup_sync">Udostępnianie, kopie zapasowe i synchronizacja</string>
+  <string name="user_guide_section_desktop_platforms">Komputer i platformy</string>
+  <string name="user_guide_section_customisation_advanced">Dostosowanie i funkcje zaawansowane</string>
+  <string name="user_guide_section_help_reference">Pomoc i informacje</string>
+  <string name="user_guide_page_getting_started">Instalacja i pierwsze uruchomienie</string>
+  <string name="user_guide_page_navigation">Jak się odnaleźć w aplikacji</string>
+  <string name="user_guide_page_verse_action_dialog">Menu wersetu</string>
+  <string name="user_guide_page_windows">Okna</string>
+  <string name="user_guide_page_workspaces">Obszary robocze</string>
+  <string name="user_guide_page_look_and_feel">Wygląd i ustawienia</string>
+  <string name="user_guide_page_speak">Odsłuchaj: słuchaj Biblii</string>
+  <string name="user_guide_page_bookmarks">Zakładki</string>
+  <string name="user_guide_page_labels">Etykiety i wyróżnienia</string>
+  <string name="user_guide_page_notes">Notatki</string>
+  <string name="user_guide_page_study_pads">Bloczki notatek</string>
+  <string name="user_guide_page_search">Wyszukiwanie</string>
+  <string name="user_guide_page_reading_plans">Plany czytania</string>
+  <string name="user_guide_page_reading_progress">Postęp czytania</string>
+  <string name="user_guide_page_memorize">Nauka na pamięć</string>
+  <string name="user_guide_page_ai">Asystent AI do studiowania Biblii</string>
+  <string name="user_guide_page_usage">Sposoby pracy podczas studiowania</string>
+  <string name="user_guide_page_documents">Biblioteka dokumentów</string>
+  <string name="user_guide_page_my_documents">Moje dokumenty i książki EPUB</string>
+  <string name="user_guide_page_custom_repositories">Własne repozytoria</string>
+  <string name="user_guide_page_share">Udostępnianie</string>
+  <string name="user_guide_page_bible_links">Linki biblijne</string>
+  <string name="user_guide_page_backup_restore">Kopia zapasowa i przywracanie</string>
+  <string name="user_guide_page_cloud_sync">Synchronizacja z chmurą</string>
+  <string name="user_guide_page_document_sync">Synchronizacja dokumentów</string>
+  <string name="user_guide_page_desktop">AndBible na Windows i Linux</string>
+  <string name="user_guide_page_platform_differences">Różnice między platformami</string>
+  <string name="user_guide_page_discrete_build">Dyskretna wersja</string>
+  <string name="user_guide_page_customisation">Dostosowanie</string>
+  <string name="user_guide_page_customisation_custom_css">Własny CSS</string>
+  <string name="user_guide_page_customisation_module_creation">Tworzenie modułów</string>
+  <string name="user_guide_page_faq">Często zadawane pytania</string>
+  <string name="user_guide_page_support">Pomoc</string>
+  <string name="user_guide_page_contribute">Współtwórz</string>
+  <string name="tutorial_title_whats_new_6_0">Co nowego w AndBible 6.0</string>
+  <string name="tutorial_title_01_getting_started">Pierwsze kroki: instalacja i pierwsze Biblie</string>
+  <string name="tutorial_title_02_finding_your_way">Poruszanie się po aplikacji</string>
+  <string name="tutorial_title_03_verse_menu">Menu wersetu</string>
+  <string name="tutorial_title_04_strongs_dictionaries_crossrefs">Numery Stronga, słowniki i odsyłacze wewnętrzne</string>
+  <string name="tutorial_title_05_windows_1_open_and_arrange">Okna, część 1: otwieranie i rozmieszczanie</string>
+  <string name="tutorial_title_06_windows_2_pin_sync_links">Okna, część 2: przypinanie, synchronizacja i odnośniki</string>
+  <string name="tutorial_title_07_workspaces">Obszary robocze</string>
+  <string name="tutorial_title_08_bookmarks">Zakładki</string>
+  <string name="tutorial_title_09_labels_and_highlights">Etykiety i podświetlenia</string>
+  <string name="tutorial_title_10_notes">Notatki</string>
+  <string name="tutorial_title_11_study_pads">Bloczki notatek</string>
+  <string name="tutorial_title_12_search_1_basics">Wyszukiwanie, część 1: podstawy</string>
+  <string name="tutorial_title_13_search_2_advanced">Wyszukiwanie, część 2: frazy, symbole wieloznaczne i AND/OR</string>
+  <string name="tutorial_title_14_speak">Odsłuchaj: słuchanie Biblii</string>
+  <string name="tutorial_title_15_reading_plans_and_progress">Plany i postęp czytania</string>
+  <string name="tutorial_title_16_backup_and_restore">Kopia zapasowa i przywracanie</string>
+  <string name="tutorial_title_17_sync_1_google_drive">Synchronizacja, część 1: Google Drive</string>
+  <string name="tutorial_title_18_sync_2_more_backends_and_documents">Synchronizacja, część 2: Nextcloud, WebDAV i dokumenty</string>
+  <string name="tutorial_title_19_appearance_1_night_mode_fonts_colours">Wygląd, część 1: tryb nocny, czcionki i kolory</string>
+  <string name="tutorial_title_20_appearance_2_global_workspace_window">Wygląd, część 2: ustawienia globalne, obszaru roboczego i okna</string>
+  <string name="tutorial_title_21_document_library">Biblioteka dokumentów</string>
+  <string name="tutorial_title_22_load_files_and_custom_repositories">Pliki i własne repozytoria</string>
+  <string name="tutorial_title_23_my_documents_and_epub">Moje dokumenty i książki EPUB</string>
+  <string name="tutorial_title_24_sharing_and_bible_links">Udostępnianie wersetów, bloczków notatek i odnośników biblijnych</string>
+  <string name="tutorial_title_25_memorize">Nauka na pamięć: zapamiętywanie wersetów</string>
+  <string name="tutorial_title_26_desktop">AndBible na komputerze</string>
+  <string name="tutorial_title_27_study_workflows_1_topical_and_sermon">Sposoby studiowania, część 1: studium tematyczne i notatki do kazania</string>
+  <string name="tutorial_title_28_study_workflows_2_word_study_and_devotions">Sposoby studiowania, część 2: studium słów i rozważania</string>
+  <string name="tutorial_title_29_ai_1_getting_started">Asystent AI, część 1: pierwsze kroki</string>
+  <string name="tutorial_title_30_ai_2_prompts">Asystent AI, część 2: uruchamianie promptów</string>
+  <string name="tutorial_title_31_ai_3_tools_data_permissions">Asystent AI, część 3: narzędzia, dane i uprawnienia</string>
+  <string name="tutorial_title_32_ai_4_custom_prompts_costs_sync">Asystent AI, część 4: własne prompty, koszty i synchronizacja</string>
+  <!--END generated by sitegen.app_toc, do not edit-->
+  <!--dialog copy: B2a-->
+  <string name="dialog_discard_changes_lead">Odrzucić zmiany?</string>
+  <string name="dialog_keep_editing">Kontynuuj edycję</string>
+  <string name="dialog_label_delete_lead">Usunąć etykietę „%1$s”?</string>
+  <string name="dialog_label_delete_detail">Jej notatki w bloczku notatek również zostaną usunięte. Tej operacji nie można cofnąć.</string>
+  <plurals name="dialog_label_delete_orphans_detail">
+    <item quantity="one">%1$d zakładka nie ma innej etykiety.</item>
+    <item quantity="few">%1$d zakładki nie mają innej etykiety.</item>
+    <item quantity="many">%1$d zakładek nie ma innej etykiety.</item>
+    <item quantity="other">%1$d zakładki nie ma innej etykiety.</item>
+  </plurals>
+  <plurals name="dialog_label_delete_both">
+    <item quantity="one">Usuń etykietę i %1$d zakładkę</item>
+    <item quantity="few">Usuń etykietę i %1$d zakładki</item>
+    <item quantity="many">Usuń etykietę i %1$d zakładek</item>
+    <item quantity="other">Usuń etykietę i %1$d zakładki</item>
+  </plurals>
+  <string name="dialog_label_delete_both_consequence">Zakładki i ich notatki zostaną usunięte.</string>
+  <string name="dialog_label_delete_only_consequence">Zakładki zostaną, bez etykiety.</string>
+  <plurals name="dialog_bookmarks_remove_lead">
+    <item quantity="one">Usunąć tę zakładkę?</item>
+    <item quantity="few">Usunąć %1$d zakładki?</item>
+    <item quantity="many">Usunąć %1$d zakładek?</item>
+    <item quantity="other">Usunąć %1$d zakładki?</item>
+  </plurals>
+  <plurals name="dialog_bookmarks_remove_detail">
+    <item quantity="one">Jej notatka również zostanie usunięta.</item>
+    <item quantity="few">Ich notatki również zostaną usunięte.</item>
+    <item quantity="many">Ich notatki również zostaną usunięte.</item>
+    <item quantity="other">Ich notatki również zostaną usunięte.</item>
+  </plurals>
+  <string name="dialog_labels_reset_workspace_lead">Usunąć wszystkie automatycznie przypisywane etykiety z tego obszaru roboczego?</string>
+  <string name="dialog_labels_reset_hidden_lead">Pokazać ponownie wszystkie ukryte etykiety?</string>
+  <string name="dialog_labels_reset_shown_detail">Etykiety ukryte na liście zostaną znów pokazane.</string>
+  <!--end dialog copy: B2a-->
+  <!--dialog copy: B3c-->
+  <string name="install_document_question">Zainstalować „%s”?</string>
+  <string name="install_action">Zainstaluj</string>
+  <string name="install_from_file_question">Zainstalować dokumenty z pliku?</string>
+  <string name="overwrite_files_detail">Te pliki już istnieją:%s</string>
+  <string name="import_studypads_question">Zaimportować te bloczki notatek?</string>
+  <string name="import_action">Importuj</string>
+  <string name="restore_backup_question">Przywrócić dokumenty z tej kopii zapasowej?</string>
+  <string name="restore_backup_detail">Ten plik jest kopią zapasową dokumentów AndBible.</string>
+  <string name="update_document_question">Zaktualizować ten dokument?</string>
+  <string name="update_action">Aktualizuj</string>
+  <string name="download_documents_question">Pobrać dokumenty?</string>
+  <string name="download_persecution_warning">Jeśli mieszkasz w kraju, w którym prześladuje się chrześcijan, możesz być zmuszony do ostrożności przy pobieraniu materiałów chrześcijańskich przez Internet. Zamiast tego możesz zdobyć pliki zip dokumentów w bezpieczniejszy sposób i zainstalować je przez „%1$s”. Wszystkie pobierania z serwerów dokumentów są szyfrowane (HTTPS).</string>
+  <string name="download_action">Pobierz</string>
+  <string name="download_dont_ask_again">Pobierz i nie pytaj ponownie</string>
+  <string name="download_dont_ask_again_consequence">Pobieranie w przyszłości będzie się zaczynać bez tego pytania.</string>
+  <string name="passphrase_did_not_work">Hasło nie zadziałało.</string>
+  <string name="try_again">Spróbuj ponownie</string>
+  <string name="interrupted_downloads_lead">Pobrać te dokumenty ponownie?</string>
+  <string name="interrupted_downloads_detail">Ich pobieranie zostało przerwane, więc nie zostały zainstalowane.</string>
+  <string name="external_link_open_question">Otworzyć ten odsyłacz w przeglądarce?</string>
+  <string name="open_action">Otwórz</string>
+  <string name="notification_permission_question">Zezwolić na powiadomienia?</string>
+  <string name="notification_permission_detail">Powiadomienia pokazują stan pobierania, przetwarzania i czytania na głos.</string>
+  <string name="allow_action">Zezwól</string>
+  <string name="rate_question">Ocenić i zrecenzować aplikację?</string>
+  <string name="bug_report_email_question">Wysłać zgłoszenie błędu e-mailem?</string>
+  <string name="continue_action">Kontynuuj</string>
+  <string name="delete_search_index_question">Usunąć indeks wyszukiwania „%s”?</string>
+  <string name="remove_custom_repository_question">Usunąć własne repozytorium „%s”?</string>
+  <string name="download_document_question">Pobrać „%s”?</string>
+  <string name="choose_file_action">Wybierz plik</string>
+  <string name="old_webview_question">Używać aplikacji ze starym WebView?</string>
+  <string name="incomplete_translation_question">Kontynuować z niepełnym tłumaczeniem?</string>
+  <string name="rate_action">Oceń</string>
+  <!--end dialog copy: B3c-->
+  <!--dialog copy: B2b-->
+  <string name="my_document_delete_lead">Usunąć dokument „%s”?</string>
+  <string name="my_document_page_delete_lead">Usunąć stronę „%s”?</string>
+  <string name="my_document_cannot_delete_ai_lead">Dokumentów ai nie można usunąć, dopóki zawierają strony.</string>
+  <string name="my_document_cannot_delete_ai_detail">Najpierw usuń strony.</string>
+  <string name="reading_progress_new_cycle_lead">Rozpocząć nowy cykl czytania?</string>
+  <string name="reading_progress_new_cycle_detail">Twój postęp będzie śledzony od zera. Dane z poprzedniego cyklu zostaną zachowane.</string>
+  <string name="reading_progress_new_cycle_start">Rozpocznij</string>
+  <string name="reset_plan_lead">Zresetować ten plan?</string>
+  <string name="reset_plan_detail">Data rozpoczęcia i postęp w tym planie zostaną wyczyszczone.</string>
+  <string name="set_current_day_lead">Ustawić %1$s jako bieżący dzień?</string>
+  <string name="set_current_day_detail">Wszystkie poprzednie dni zostaną oznaczone jako przeczytane.</string>
+  <string name="plan_duplicate_user_plan_lead">Plik planu czytania ma taką samą nazwę jak wbudowany plan.</string>
+  <string name="plan_duplicate_user_plan_detail">Pliku planu nie można wyświetlić na liście. Zmień nazwę pliku w folderze jsword/readingplan, zachowując rozszerzenie .properties.</string>
+  <string name="background_image_delete_lead">Usunąć ten obraz tła?</string>
+  <string name="background_image_delete_detail">Obszary robocze, które go nadal używają, wrócą do braku obrazu.</string>
+  <string name="reset_values_lead">Zresetować wszystkie te wartości?</string>
+  <string name="revert_setting_lead">Przywrócić dziedziczoną wartość tego ustawienia?</string>
+  <string name="revert_setting_confirm">Przywróć</string>
+  <string name="reset_settings_screen_lead">Zresetować ustawienia na tym ekranie?</string>
+  <string name="reset_settings_screen_detail">Wrócą do wartości domyślnych.</string>
+  <string name="memorize_unmark_lead">Usunąć status zapamiętania dla „%s”?</string>
+  <string name="memorize_remove_target_lead">Usunąć cel nauki na pamięć „%s”?</string>
+  <string name="dialog_apply">Zastosuj</string>
+  <string name="dialog_dont_apply">Nie stosuj</string>
+  <!--/dialog copy: B2b-->
+  <!--dialog copy: B3b-->
+  <string name="cloud_replace_confirm">Zastąp</string>
+  <string name="cloud_join_plan_title">W chmurze są już dane</string>
+  <string name="cloud_join_plan_lead">Wybierz, co zrobić z każdą kategorią.</string>
+  <string name="cloud_join_merge">Scal</string>
+  <string name="cloud_join_merge_detail">Połącz to urządzenie i chmurę</string>
+  <string name="cloud_join_fetch">Kopiuj z chmury</string>
+  <string name="cloud_join_fetch_detail">Zastąp dane tego urządzenia</string>
+  <string name="cloud_join_create">Kopiuj do chmury</string>
+  <string name="cloud_join_create_detail">Zastąp dane w chmurze</string>
+  <string name="cloud_join_disable">Nie synchronizuj</string>
+  <string name="cloud_join_disable_detail">Pozostaw tę kategorię wyłączoną</string>
+  <string name="cloud_join_upload_note">%s: w chmurze nie ma jeszcze danych, zostaną przesłane z tego urządzenia.</string>
+  <string name="cloud_join_confirm_title">Rozpocząć synchronizację?</string>
+  <string name="cloud_join_confirm_lead">Oto, co się stanie:</string>
+  <string name="cloud_join_outcome_merge">%s: scalono z chmurą. Nic nie zostanie utracone.</string>
+  <string name="cloud_join_outcome_fetch">%s: dane na tym urządzeniu zostaną zastąpione danymi z chmury.</string>
+  <string name="cloud_join_outcome_create">%s: dane w chmurze zostaną zastąpione danymi z tego urządzenia.</string>
+  <string name="cloud_join_outcome_disable">%s: pozostaje wyłączone.</string>
+  <string name="cloud_join_outcome_upload">%s: przesłano z tego urządzenia.</string>
+  <string name="cloud_join_warning">Zastąpionych danych nie można odzyskać. W razie wątpliwości najpierw utwórz kopię zapasową.</string>
+  <string name="cloud_join_next">Dalej</string>
+  <string name="cloud_join_back">Wstecz</string>
+  <string name="cloud_join_start">Rozpocznij synchronizację</string>
+  <string name="cloud_join_replace">Zastąp i synchronizuj</string>
+  <string name="sign_in_failed_lead">Nie udało się zalogować do usługi synchronizacji.</string>
+  <string name="sync_too_old_lead">Ta aplikacja jest zbyt stara, aby synchronizować dane: %s.</string>
+  <string name="sync_patch_gap">Synchronizacja %s jest wstrzymana: na serwerze brakuje zmian z innego urządzenia. Zmiany przychodzące ze wszystkich Twoich urządzeń są wstrzymane do czasu nadejścia brakujących zmian lub ich pominięcia; Twoje zmiany na tym urządzeniu są nadal przesyłane. Aby je pominąć, otwórz ustawienia synchronizacji.</string>
+  <string name="sync_upload_refused_report">Nie udało się przesłać Twoich zmian w %s podczas kilku kolejnych synchronizacji: serwer odrzuca nowy plik. Zmiany z Twoich pozostałych urządzeń nadal docierają. Zgłoś ten problem twórcom aplikacji.</string>
+  <string name="sync_join_waits">Synchronizacja „%s” oczekuje: jej dane w chmurze są niedostępne lub niekompletne (inne urządzenie może jeszcze kopiować swoje dane do chmury). Nic na tym urządzeniu nie zostało zmienione. Aby zdecydować, co zrobić, otwórz ustawienia synchronizacji.</string>
+  <string name="sync_merge_patch_gap">Nie udało się scalić %s: na serwerze brakuje zmian z innego urządzenia. Dane tego urządzenia pozostały bez zmian, a jego synchronizacja jest wyłączona. Włącz ją ponownie, aby scalić bez brakujących zmian, albo skopiuj zamiast tego dane z chmury, co zastąpi dane tego urządzenia.</string>
+  <string name="sync_merge_skip_gap_lead">Pominąć brakujące zmiany i scalić %s?</string>
+  <string name="sync_merge_skip_gap_detail">Na serwerze brakuje zmian z innego urządzenia. Pominięte zmiany nigdy nie dotrą na to urządzenie, a późniejsze zmiany, które od nich zależą, mogą zostać odrzucone. Jeśli anulujesz, dane tego urządzenia pozostaną bez zmian, a jego synchronizacja będzie wyłączona; nadal możesz zamiast tego skopiować dane z chmury, co zastąpi dane tego urządzenia.</string>
+  <string name="sync_merge_skip_gap">Pomiń i scal</string>
+  <string name="sync_fetch_skip_gap_lead">W %s brakuje zmian. Pominąć je?</string>
+  <string name="sync_fetch_skip_gap_detail">Dane z chmury zostały skopiowane, ale na serwerze brakuje zmian z innego urządzenia, więc nowsze zmiany ze wszystkich Twoich urządzeń są wstrzymane do czasu ich nadejścia. Pominięte zmiany nigdy nie dotrą na to urządzenie, a późniejsze zmiany, które od nich zależą, mogą zostać odrzucone. Możesz też poczekać i pominąć je później w ustawieniach synchronizacji.</string>
+  <string name="sync_skip_gap_not_now">Nie teraz</string>
+  <string name="sync_patch_gap_row_title">Brakujące zmiany: %s</string>
+  <string name="sync_patch_gap_row_summary">Na serwerze brakuje zmian z innego urządzenia, więc zmiany przychodzące ze wszystkich Twoich urządzeń są wstrzymane. Dotknij, aby pominąć brakujące zmiany na tym urządzeniu.</string>
+  <string name="sync_skip_gap_lead">Pominąć brakujące zmiany w „%s”?</string>
+  <string name="sync_skip_gap_detail">Brakujące zmiany z tego urządzenia nigdy nie dotrą na to urządzenie, a późniejsze zmiany, które od nich zależą, mogą zostać odrzucone. Dotyczy to tylko tego urządzenia: każde z Twoich pozostałych urządzeń musi zdecydować samo.</string>
+  <string name="sync_skip_gap_confirm">Pomiń</string>
+  <string name="sync_skip_gap_changed">Nic nie zostało pominięte w „%s”: brakujące zmiany nie są już tymi, które Ci pokazano, lub nie wszystkie dało się wyświetlić. Jeśli nadal brakuje zmian, dotknij ich ponownie.</string>
+  <string name="sync_too_old_detail">Dane w chmurze używają nowszej wersji, niż obsługuje ta aplikacja. Synchronizacja tych danych jest na razie wyłączona; zaktualizuj aplikację, aby włączyć ją ponownie.</string>
+  <string name="backup_replace_lead">Zastąpić dane (%s) kopią zapasową?</string>
+  <string name="backup_replace_detail">To, co jest teraz na tym urządzeniu, zostanie nadpisane i nie będzie można tego odzyskać.</string>
+  <string name="reset_database_lead">Zresetować „%1$s” do stanu początkowego?</string>
+  <string name="reset_database_detail">Wszystkie dane w niej zostaną trwale usunięte. Tej operacji nie można cofnąć.</string>
+  <string name="reset_database_button">Resetuj</string>
+  <string name="restore_all_lead">Zastąpić Twoje notatki, zakładki, bloczki notatek, plany czytania i obszary robocze?</string>
+  <string name="restore_or_import_lead">Przywrócić lub zaimportować dane: %s?</string>
+  <string name="restore_consequence">Zastępuje to, co jest na tym urządzeniu, kopią zapasową.</string>
+  <string name="import_consequence">Dodaje elementy z kopii zapasowej do tego, co jest na tym urządzeniu.</string>
+  <string name="sync_start_syncing">Rozpocznij synchronizację</string>
+  <string name="sync_reset_lead">Wylogować się i zresetować synchronizację?</string>
+  <string name="sync_reset_detail">Będziesz musiał ponownie skonfigurować synchronizację.</string>
+  <string name="webdav_forget_certificate_lead">Zapomnieć zaufany certyfikat serwera?</string>
+  <string name="webdav_forget_certificate_detail">Przy następnym połączeniu zostaniesz ponownie poproszony o potwierdzenie certyfikatu.</string>
+  <string name="webdav_forget_certificate_confirm">Zapomnij</string>
+  <string name="cloud_doc_remove_all_lead">Usunąć „%1$s” z chmury i wszystkich Twoich urządzeń?</string>
+  <string name="cloud_doc_remove_cloud_lead">Usunąć „%1$s” z chmury?</string>
+  <string name="cloud_doc_purge_lead">Trwale usunąć „%1$s” z historii chmury?</string>
+  <string name="cloud_doc_remove_all_detail">Usuwa to również kopie na tym urządzeniu i na każdym innym urządzeniu z włączoną synchronizacją dokumentów.</string>
+  <string name="cloud_doc_remove_cloud_detail">Kopie na tym urządzeniu zostaną zachowane. Urządzenia z włączoną synchronizacją dokumentów też je usuną.</string>
+  <string name="cloud_doc_purge_detail">Urządzenie, które nadal ma kopię, może wysłać ją ponownie przy następnej synchronizacji.</string>
+  <string name="cloud_doc_block_confirm_button">Nie synchronizuj</string>
+  <plurals name="cloud_doc_bulk_remove_all_lead">
+    <item quantity="one">Usunąć %1$d dokument z chmury i wszystkich Twoich urządzeń?</item>
+    <item quantity="few">Usunąć %1$d dokumenty z chmury i wszystkich Twoich urządzeń?</item>
+    <item quantity="many">Usunąć %1$d dokumentów z chmury i wszystkich Twoich urządzeń?</item>
+    <item quantity="other">Usunąć %1$d dokumentu z chmury i wszystkich Twoich urządzeń?</item>
+  </plurals>
+  <plurals name="cloud_doc_bulk_remove_cloud_lead">
+    <item quantity="one">Usunąć %1$d dokument z chmury?</item>
+    <item quantity="few">Usunąć %1$d dokumenty z chmury?</item>
+    <item quantity="many">Usunąć %1$d dokumentów z chmury?</item>
+    <item quantity="other">Usunąć %1$d dokumentu z chmury?</item>
+  </plurals>
+  <plurals name="cloud_doc_bulk_purge_lead">
+    <item quantity="one">Trwale usunąć %1$d dokument z historii chmury?</item>
+    <item quantity="few">Trwale usunąć %1$d dokumenty z historii chmury?</item>
+    <item quantity="many">Trwale usunąć %1$d dokumentów z historii chmury?</item>
+    <item quantity="other">Trwale usunąć %1$d dokumentu z historii chmury?</item>
+  </plurals>
+  <plurals name="cloud_doc_bulk_block_lead">
+    <item quantity="one">Zatrzymać synchronizację %1$d dokumentu z chmurą?</item>
+    <item quantity="few">Zatrzymać synchronizację %1$d dokumentów z chmurą?</item>
+    <item quantity="many">Zatrzymać synchronizację %1$d dokumentów z chmurą?</item>
+    <item quantity="other">Zatrzymać synchronizację %1$d dokumentu z chmurą?</item>
+  </plurals>
+  <string name="new_sync_targets_lead">Więcej Twoich danych można teraz synchronizować</string>
+  <string name="new_sync_targets_detail">Moje dokumenty, ustawienia ai i postęp czytania też można synchronizować. Włącz to w ustawieniach synchronizacji urządzeń.</string>
+  <!--end dialog copy: B3b-->
+  <!--welcome screen and link errors-->
+  <string name="welcome_tab_easy">Łatwy</string>
+  <string name="welcome_tab_advanced">Zaawansowany</string>
+  <string name="welcome_quick_start_title">Szybki start</string>
+  <string name="welcome_quick_start_message">Pobierz polecane Biblie, słowniki i odnośniki, aby zacząć.</string>
+  <string name="welcome_quick_start_button">Pobierz i zacznij</string>
+  <string name="welcome_redownload_hint">Znaleziono poprzednie dokumenty</string>
+  <string name="welcome_redownload_hint_action">Pobierz ponownie</string>
+  <string name="error_opening_link">Nie można otworzyć linku. Nie znaleziono aplikacji obsługującej: %s</string>
 </resources>

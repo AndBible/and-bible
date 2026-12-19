@@ -1,0 +1,10 @@
+AndBible 6.0: telefon, planşet və kompüter üçün vahid Müqəddəs Kitab tədqiqi proqramı, indi Windows və Linux-da da.
+
+• Bütün platformalar üçün yenilənmiş interfeys
+• Əlfəcinlər, qeydlər, StudyPad-lər və oxuma planları Google Drive, Nextcloud, WebDAV və ya iCloud Drive ilə sinxronlaşır
+• Başlıq panelindən axtarış
+• Vidcetlər: gündəlik ayə, Speak
+• Axtarıla bilən parametrlər, fəaliyyət siyahısı
+• Yeni videolar və təlimat
+
+Xətalar və ya ideyalar: Menyu → Feedback / bug report.
