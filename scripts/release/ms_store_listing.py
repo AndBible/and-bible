@@ -47,6 +47,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import store_locales  # noqa: E402
 
+ANDROID_FOLDER = store_locales.ANDROID_FOLDER
+
 PRODUCT_ID = "9MZ52K1LQRBZ"
 TRANSLATIONS = Path("packaging/windows/store/translations")
 LISTING_CSV = Path("packaging/windows/store/listing.csv")
@@ -150,16 +152,19 @@ def png_size(path):
 
 
 def screenshot_folder(shots_root, play):
-    """The folder under store-screenshots/windows/ for a Play locale, or None. Tries the Play code, the Store key
-    and the Store's other codes of the language (de for de-DE, he for iw-IL), case-insensitively."""
+    """The folder under store-screenshots/windows/ for a Play locale, or None. Any of these names matches,
+    case-insensitively: the Play code (fi-FI), the Store key (fi-fi), the Store's other codes (de for de-DE,
+    he for iw-IL) and the Android resource code the capture script writes (iw, pt-rBR, b+sr+RS, zh-rCN).
+    No name outranks another: two different folders matching one language is a ListingError."""
     if not shots_root.is_dir():
         return None
     folders = {p.name.lower(): p.name for p in shots_root.iterdir() if p.is_dir()}
     key, aliases = store_locales.MS_STORE_LOCALES[play]
-    for code in (play.lower(), key, *aliases):
-        if code in folders:
-            return folders[code]
-    return None
+    names = (play, key, *aliases, *([ANDROID_FOLDER[play]] if play in ANDROID_FOLDER else []))
+    found = sorted({folders[n.lower()] for n in names if n.lower() in folders})
+    if len(found) > 1:
+        raise ListingError(f"{SCREENSHOTS}: {', '.join(found)} all hold screenshots for {play}; keep one folder")
+    return found[0] if found else None
 
 
 def _load_yaml(path):
