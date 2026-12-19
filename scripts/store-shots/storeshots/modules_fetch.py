@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import http.client
+import os
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -41,6 +42,29 @@ def modules_for(path: Path, lang: str) -> list[tuple[str, str]]:
     return language_entry(table, lang if lang in table else "en")["modules"]
 
 
+def _download(initials: str, url: str, dest: Path) -> None:
+    """Downloads `url` to `dest` through a temp file of this process: several containers share one cache folder, so
+    a common `<name>.part` would be truncated or renamed under another's feet. A concurrent fetch that finished first
+    is fine (its valid zip stays, ours is dropped); the final file is verified after the atomic replace."""
+    tmp = dest.with_name(f"{dest.name}.part.{os.getpid()}")
+    try:
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "store-shots-fetch"}), timeout=300) as r:  # ebible.org refuses the default Python agent
+                tmp.write_bytes(r.read())
+        except (OSError, http.client.HTTPException) as e:
+            raise ShotError(initials, f"cannot download {url}: {e}") from e
+        if not zipfile.is_zipfile(tmp):
+            raise ShotError(initials, f"{url} did not return a zip file")
+        if dest.exists() and zipfile.is_zipfile(dest):
+            return  # another process completed it meanwhile
+        os.replace(tmp, dest)
+        if not zipfile.is_zipfile(dest):
+            dest.unlink(missing_ok=True)
+            raise ShotError(initials, f"{dest} is not a zip file after the download (a concurrent fetch?); run again")
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
 def fetch(lang: str, out: Path, root: Path) -> list[Path]:
     repos = parse_repositories((root / "app/src/main/res/raw/repositories.txt").read_text())
     out.mkdir(parents=True, exist_ok=True)
@@ -50,20 +74,7 @@ def fetch(lang: str, out: Path, root: Path) -> list[Path]:
         if dest.exists() and not zipfile.is_zipfile(dest):
             dest.unlink()  # corrupt cache entry: fetch again
         if not dest.exists():
-            url = module_url(repos, repo, initials)
-            tmp = dest.with_name(dest.name + ".part")
-            try:
-                with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "store-shots-fetch"}), timeout=300) as r:  # ebible.org refuses the default Python agent
-                    tmp.write_bytes(r.read())
-                if not zipfile.is_zipfile(tmp):
-                    raise ShotError(initials, f"{url} did not return a zip file")
-            except (OSError, http.client.HTTPException) as e:
-                tmp.unlink(missing_ok=True)
-                raise ShotError(initials, f"cannot download {url}: {e}") from e
-            except ShotError:
-                tmp.unlink(missing_ok=True)
-                raise
-            tmp.replace(dest)
+            _download(initials, module_url(repos, repo, initials), dest)
         got.append(dest)
     return got
 
