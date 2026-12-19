@@ -1,0 +1,125 @@
+# Updates the Microsoft Store listing of AndBible (product 9MZ52K1LQRBZ) through the Partner Center submission API:
+# description, short description, release notes and desktop screenshots of every listing language, from
+# packaging/windows/store/translations/*.yaml, packaging/windows/store/listing.csv (fixed fields) and
+# store-screenshots/windows/<lang>/ (English when a language has no folder). Packages, pricing, properties, age
+# rating and certification notes stay as in the last published submission, which the API clones.
+# Run by hand (docs/desktop-release.md, "Microsoft Store"):
+#   gh workflow run ms-store-listing.yml -f mode=draft [-f languages=fi-FI,de-DE]
+#   gh workflow run ms-store-listing.yml -f mode=commit-draft -f submission_id=<id the draft run printed>
+#   gh workflow run ms-store-listing.yml -f mode=submit
+name: Microsoft Store listing
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "draft: leave the new submission uncommitted for review; submit: commit it to certification; commit-draft: commit an earlier draft (needs submission_id)"
+        type: choice
+        options: [draft, submit, commit-draft]
+        default: draft
+        required: true
+      languages:
+        description: "Optional comma list of languages (Play codes like fi-FI or Store codes like fi-fi); empty means all 47"
+        type: string
+        default: ""
+        required: false
+      submission_id:
+        description: "commit-draft only: the submission id the draft run printed"
+        type: string
+        default: ""
+        required: false
+permissions: {contents: read}
+concurrency: {group: ms-store-listing, cancel-in-progress: false}
+# Explicit bash runs with -eo pipefail, so a failing command before `| tee` fails its step.
+defaults:
+  run:
+    shell: bash
+jobs:
+  build-listing:
+    # Offline and without credentials: tests, then the payload and image zip the next job sends. Its artifact can be
+    # inspected before the environment's approval is given.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      # v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Check out the screenshots
+        # The submodule has `update = none`, so a checkout leaves it empty; it is public.
+        run: git submodule update --init --checkout --depth 1 store-screenshots
+      - name: Install PyYAML
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --disable-pip-version-check --require-hashes --no-deps --only-binary :all: -r scripts/release/ms-store-requirements.txt
+          echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
+      - name: Unit tests
+        run: python -m unittest discover -v -s scripts/release/tests -p test_ms_store_listing.py
+      - name: Build the listing payload (dry run)
+        env:
+          LANGUAGES: ${{ inputs.languages }}
+        run: |
+          python scripts/release/ms_store_listing.py build --dry-run --languages "$LANGUAGES" --out "$RUNNER_TEMP/store-listing" | tee "$RUNNER_TEMP/build-summary.txt"
+          { echo '### Store listing payload'; echo '```'; cat "$RUNNER_TEMP/build-summary.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      # v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: store-listing
+          path: ${{ runner.temp }}/store-listing
+          if-no-files-found: error
+          retention-days: 14
+
+  update-listing:
+    needs: build-listing
+    # Same environment as the windows-store job of desktop.yml: the same approval and the same credentials.
+    environment: And Bible Builds
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      # v4; only the script is needed (it runs on the standard library).
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/release
+      # v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: store-listing
+          path: ${{ runner.temp }}/store-listing
+      - name: Check Store configuration
+        env:
+          MODE: ${{ inputs.mode }}
+          SUBMISSION_ID: ${{ inputs.submission_id }}
+          WINDOWS_STORE_TENANT_ID: ${{ vars.WINDOWS_STORE_TENANT_ID }}
+          WINDOWS_STORE_CLIENT_ID: ${{ vars.WINDOWS_STORE_CLIENT_ID }}
+        run: |
+          missing=""
+          for name in WINDOWS_STORE_TENANT_ID WINDOWS_STORE_CLIENT_ID; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Microsoft Store configuration is missing: variable(s)$missing of the environment 'And Bible Builds'. See docs/desktop-release.md, 'Microsoft Store'."
+            exit 1
+          fi
+          if [ "$MODE" = commit-draft ] && ! [[ "$SUBMISSION_ID" =~ ^[0-9]+$ ]]; then
+            echo "::error::mode commit-draft needs submission_id (digits): the id the draft run printed."
+            exit 1
+          fi
+      - name: Update the Microsoft Store listing
+        # The only step that sees the client secret. The script refuses when the product has a pending submission
+        # (one at a time; never deletes or changes a submission it did not create in this run).
+        env:
+          MODE: ${{ inputs.mode }}
+          SUBMISSION_ID: ${{ inputs.submission_id }}
+          WINDOWS_STORE_TENANT_ID: ${{ vars.WINDOWS_STORE_TENANT_ID }}
+          WINDOWS_STORE_CLIENT_ID: ${{ vars.WINDOWS_STORE_CLIENT_ID }}
+          WINDOWS_STORE_CLIENT_SECRET: ${{ secrets.WINDOWS_STORE_CLIENT_SECRET }}
+        run: |
+          if [ -z "$WINDOWS_STORE_CLIENT_SECRET" ]; then
+            echo "::error::Secret WINDOWS_STORE_CLIENT_SECRET is not set in the environment 'And Bible Builds'. See docs/desktop-release.md, 'Microsoft Store'."
+            exit 1
+          fi
+          set +e
+          python3 scripts/release/ms_store_listing.py apply --mode "$MODE" --submission-id "$SUBMISSION_ID" --out "$RUNNER_TEMP/store-listing" 2>&1 | tee "$RUNNER_TEMP/apply.log"
+          status=${PIPESTATUS[0]}
+          { echo '### Store listing update'; echo '```'; cat "$RUNNER_TEMP/apply.log"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
