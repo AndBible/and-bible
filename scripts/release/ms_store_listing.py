@@ -291,26 +291,26 @@ def merge_listings(submission, payload):
     merged["listings"] = listings
     seed = _english_seed(listings, payload)
     for key, entry in payload["languages"].items():
-        matches = [k for k in listings if k.lower() in {key, *entry.get("aliases", ())}]
-        if len(matches) > 1:
-            raise ListingError(f"the submission has several listings for {entry.get('play', key)} ({', '.join(matches)}); "
-                               "delete the extra one in Partner Center first")
-        target = matches[0] if matches else key
-        listing = listings.get(target) or {"baseListing": {"features": [], **copy.deepcopy(seed)}, "platformOverrides": {}}
-        listings[target] = listing
-        base = listing.setdefault("baseListing", {})
-        for field, value in copy.deepcopy(entry["baseListing"]).items():
-            base[field] = value
-        images = []
-        for image in base.get("images") or []:
-            if image.get("imageType") == "Screenshot":
-                if image.get("fileStatus") == "PendingUpload":
-                    continue  # an upload nobody made; it cannot be in our zip
-                image = dict(image, fileStatus="PendingDelete")
-            images.append(image)
-        images += [{"fileName": name, "fileStatus": "PendingUpload", "imageType": "Screenshot", "description": ""}
-                   for name in entry["screenshots"]]
-        base["images"] = images
+        # Several existing listings may match one language (en and en-us after a CSV import): each gets the same texts
+        # and screenshots, each its own image list.
+        targets = listing_keys(listings, key, entry) or [key]
+        for target in targets:
+            listing = listings.get(target) or {"baseListing": {"features": [], **copy.deepcopy(seed)},
+                                               "platformOverrides": {}}
+            listings[target] = listing
+            base = listing.setdefault("baseListing", {})
+            for field, value in copy.deepcopy(entry["baseListing"]).items():
+                base[field] = value
+            images = []
+            for image in base.get("images") or []:
+                if image.get("imageType") == "Screenshot":
+                    if image.get("fileStatus") == "PendingUpload":
+                        continue  # an upload nobody made; it cannot be in our zip
+                    image = dict(image, fileStatus="PendingDelete")
+                images.append(image)
+            images += [{"fileName": name, "fileStatus": "PendingUpload", "imageType": "Screenshot", "description": ""}
+                       for name in entry["screenshots"]]
+            base["images"] = images
     return merged
 
 
@@ -327,9 +327,15 @@ def _english_seed(listings, payload):
     return {f: v for f, v in base.items() if f not in managed}
 
 
-def listing_key(listings, key, entry):
+def listing_keys(listings, key, entry):
+    """Every existing listing key that is this payload language (its key or an alias, case-insensitive)."""
     codes = {key, *entry.get("aliases", ())}
-    return next((k for k in listings if k.lower() in codes), None)
+    return [k for k in listings if k.lower() in codes]
+
+
+def listing_key(listings, key, entry):
+    keys = listing_keys(listings, key, entry)
+    return keys[0] if keys else None
 
 
 # ------------------------------------------------------------------------------------------------------------ API
@@ -422,7 +428,8 @@ class StoreApi:
         """`quick`: the cleanup after a cancel signal; one retry, short timeout, so it fits before the runner's SIGKILL.
         (The token was fetched by the first call of the run, so no login happens here.)"""
         if not quick:
-            return self.call("DELETE", f"/submissions/{sid}")
+            # Normal error path: a transient 5xx/timeout is retried a few times (waits 3 s, 6 s, 9 s).
+            return self.call("DELETE", f"/submissions/{sid}", retries=4, backoff=3)
         global REQUEST_TIMEOUT
         saved, REQUEST_TIMEOUT = REQUEST_TIMEOUT, CLEANUP_TIMEOUT
         try:
@@ -478,23 +485,24 @@ def _verify(submission, payload, log):
     log(f"{'language':<11} {'key':<11} {'descr':>5} {'short':>5} {'notes':>5} {'shots':>5}  result")
     for key in sorted(payload["languages"]):
         entry = payload["languages"][key]
-        target = listing_key(listings, key, entry)
-        if target is None:
+        targets = listing_keys(listings, key, entry)
+        if not targets:
             missing.append(key)
             log(f"{key:<11} {'-':<11} {'':>5} {'':>5} {'':>5} {'':>5}  MISSING (the Store did not keep it)")
             continue
-        base = listings[target].get("baseListing") or {}
-        shots = [i for i in base.get("images") or [] if i.get("imageType") == "Screenshot"
-                 and i.get("fileStatus") != "PendingDelete"]
         expected = entry["baseListing"]
-        same = all(_norm(base.get(f)) == _norm(expected.get(f)) for f in ("description", "shortDescription", "releaseNotes"))
-        result = "ok" if same and len(shots) == len(entry["screenshots"]) else "DIFFERS from the payload"
-        if result != "ok":
-            missing.append(key)
         source = entry["screenshotFolder"] + (" (fallback)" if entry["screenshotFallback"] else "")
-        log(f"{key:<11} {target:<11} {len(base.get('description') or ''):>5} "
-            f"{len(base.get('shortDescription') or ''):>5} {len(base.get('releaseNotes') or ''):>5} "
-            f"{len(shots):>5}  {result}, screenshots from {source}")
+        for target in targets:  # every matching listing must hold the payload
+            base = listings[target].get("baseListing") or {}
+            shots = [i for i in base.get("images") or [] if i.get("imageType") == "Screenshot"
+                     and i.get("fileStatus") != "PendingDelete"]
+            same = all(_norm(base.get(f)) == _norm(expected.get(f)) for f in ("description", "shortDescription", "releaseNotes"))
+            result = "ok" if same and len(shots) == len(entry["screenshots"]) else "DIFFERS from the payload"
+            if result != "ok" and key not in missing:
+                missing.append(key)
+            log(f"{key:<11} {target:<11} {len(base.get('description') or ''):>5} "
+                f"{len(base.get('shortDescription') or ''):>5} {len(base.get('releaseNotes') or ''):>5} "
+                f"{len(shots):>5}  {result}, screenshots from {source}")
     others = sorted(k for k in listings if all(listing_key({k: 0}, key, e) is None
                                                for key, e in payload["languages"].items()))
     if others:
@@ -592,13 +600,14 @@ def apply_listing(api, out, mode, submission_id="", log=print, sleep=time.sleep,
             state = _wait_for_commit(api, sid, log, sleep)
             log(f"Submission {sid} committed: {state}. Certification follows; see {PARTNER_CENTER}")
             return {"submissionId": sid, "status": state}
-    except BaseException:
+    except BaseException as failure:
+        signalled = isinstance(failure, (KeyboardInterrupt, SystemExit))  # _terminate raises KeyboardInterrupt
         if not commit_attempted:
             # The runner follows SIGINT with SIGTERM ~7 s later and SIGKILL ~2.5 s after that: a second signal must
             # not abort the delete.
             saved = _ignore_cancel_signals()
             try:
-                api.delete_submission(sid, quick=True)
+                api.delete_submission(sid, quick=signalled)
                 log(f"Deleted the incomplete submission {sid} this run created.")
             except Exception as e:  # keep the original error
                 log(f"Could not delete submission {sid} ({e}); delete it in Partner Center ({PARTNER_CENTER}).")
