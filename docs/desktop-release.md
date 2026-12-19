@@ -253,6 +253,35 @@ The first submission to Flathub is manual (`packaging/flatpak/README.md`, "Flath
 
 `beta-*` tags from a development cycle (suffix `-beta`) go to Flathub's `beta` branch too. A production tag after a public beta of the same commit opens its pull request against `master` with the same pins.
 
+### Snap Store
+
+The `andbible` snap (strict confinement, `packaging/snap/snapcraft.yaml`, written with the app code; local build and smoke checklist in `packaging/snap/README.md`) is built by every Desktop workflow run and published from CI only on the maintainer's switch. Pinned by `SnapWorkflowTest`.
+
+**Jobs** (`.github/workflows/desktop.yml`):
+
+- `snap` (after `linux-packages`; every push, pull request and manual run touching `packaging/snap/**` or the desktop paths): downloads the `andbible-desktop-tarball` artifact to `packaging/snap/dist/`, runs `snapcraft pack --destructive-mode` with `DESKTOP_RELEASE_KIND` set from the tag (`test`, `beta`, `production`, else `dev`) and uploads `andbible-desktop-snap` (14 days). No environment, no secret, no approval. A manual `workflow_dispatch` run of a branch is the build-only test path.
+- `snap-publish` (after `snap`): only when the repository variable `SNAP_ENABLED` is `true` **and** the push is a `beta-*` or `production-*` tag. Unset variable = skipped, not failed. It runs in the environment "And Bible Builds" and the last step alone sees the environment secret `SNAPCRAFT_STORE_CREDENTIALS`; a missing secret fails the step. `beta-*` uploads with `--release=beta`. `production-*` first looks for a revision of the same `version` that is already on `beta` (`snapcraft list-revisions`) and promotes it (`snapcraft release andbible <rev> stable`); with none, it uploads with `--release=stable`. Never for `test-*` tags, pull requests or manual runs. The step prints `Snap published: <channel> revision <n>`. Nothing depends on this job: a store failure leaves the GitHub release intact.
+
+**Approval and report.** The job asks for approval only after the snap build, so `scripts/github-release.sh` starts a background waiter (`approve_flathub_deployment ... snap-publish Snap`, the same function as for Flathub) for `beta-*` and `production-*` tags when `SNAP_ENABLED` is `true`, and prints `Snap: <channel> revision <n>` at the end, a warning when the job failed, or `Snap: disabled (SNAP_ENABLED not true)`. The exit code never changes. If the script was stopped early, approve in the run's page (Review deployments).
+
+**Setup (maintainer, once):**
+
+1. Snapcraft (Ubuntu One) account, `snapcraft register andbible` (name dispute form if reserved).
+2. `snapcraft export-login --snaps=andbible --channels=beta,stable --acls=package_access,package_push,package_release -` and store the output as the environment secret `SNAPCRAFT_STORE_CREDENTIALS` in "And Bible Builds".
+3. Store listing in the snapcraft.io dashboard (summary, description, screenshots, links, category).
+4. Set the repository variable `SNAP_ENABLED=true`; the next `beta-*`/`production-*` tag publishes.
+
+**Credentials expire.** Exported credentials have an expiry (default one year; `export-login --expires` sets it). Expires: **<fill in the date when exported>**. Before that, run step 2 again and replace the secret; an expired credential shows as a failed `snap-publish` step ("macaroon expired" / unauthorized). No other part of the release is affected.
+
+**Review holds.** The first upload and uploads that change permissions can wait in manual review; the job still succeeds (the revision is uploaded, the release to the channel is pending) and the store emails the account. Star Developer status removes most holds. Re-run: Actions -> Desktop -> the tag's run -> Re-run failed jobs.
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| "SNAPCRAFT_STORE_CREDENTIALS is not set" | secret missing | add it to the environment, re-run the job |
+| unauthorized / macaroon expired | credentials expired or lack ACLs | export again (step 2) |
+| Job waits for approval for hours | host script stopped before the waiter ran | Review deployments in the run |
+| Production uploaded a second revision instead of promoting | beta had a different `version` string (another commit) | expected; release the beta commit as production to promote |
+
 ## Release train
 
 A push of `test-<build>`, `beta-<build>` or `production-<build>` runs the desktop workflow. Linux and Windows packages receive `-PdesktopReleaseKind=test`, `beta` or `production` from the tag; ordinary builds default to `dev`. Dev builds do not check for updates. Channels are ordered by stability, test < beta < production, and an installation is offered a newer release only on its own channel or a more stable one: test sees test, beta and production; beta sees beta and production; production sees production only. This selection uses the tag, not GitHub's prerelease flag. The Flatpak bundle is a CI artifact, not a GitHub release asset.

@@ -13,6 +13,7 @@ on:
       - "jsword/**"
       - "kdom/**"
       - "packaging/flatpak/**"
+      - "packaging/snap/**"
       - "app/bibleview-js/**"
       - "version.properties"
       - "gradle/**"
@@ -28,6 +29,7 @@ on:
       - "jsword/**"
       - "kdom/**"
       - "packaging/flatpak/**"
+      - "packaging/snap/**"
       - "app/bibleview-js/**"
       - "version.properties"
       - "gradle/**"
@@ -575,6 +577,101 @@ jobs:
           # Flathub's own auto-merge flag is disabled; this asks GitHub to merge once the test build passes. Without the
           # permission the PR waits for one merge click, so the failure is only a warning.
           gh pr merge "$url" --auto --squash || echo "::warning::Auto-merge was not enabled; merge $url by hand after Flathub's test build passes."
+
+  # The snap for the Snap Store: built from packaging/snap/snapcraft.yaml around the jpackage app image of the
+  # linux-packages tarball (downloaded to packaging/snap/dist/, where the snapcraft.yaml part picks it up). Build only:
+  # no environment, no secret, so pull requests and test tags need no approval; the artifact is the CI result.
+  snap:
+    needs: linux-packages
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      # v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      # v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: andbible-desktop-tarball
+          path: packaging/snap/dist
+      - name: Install snapcraft
+        run: sudo snap install snapcraft --classic
+      - name: Build the snap
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          kind=dev
+          if [[ "$REF_TYPE" == tag && "$REF_NAME" == test-* ]]; then kind=test; fi
+          if [[ "$REF_TYPE" == tag && "$REF_NAME" == production-* ]]; then kind=production; fi
+          if [[ "$REF_TYPE" == tag && "$REF_NAME" == beta-* ]]; then kind=beta; fi
+          export DESKTOP_RELEASE_KIND="$kind"
+          cd packaging/snap
+          sudo --preserve-env=DESKTOP_RELEASE_KIND snapcraft pack --destructive-mode --verbosity brief
+      # v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: andbible-desktop-snap
+          path: packaging/snap/*.snap
+          if-no-files-found: error
+          retention-days: 14
+
+  # Publishes the snap built above: beta-* goes to the beta channel, production-* to stable (promoting the beta revision
+  # of the same version when there is one). Never for test-* tags, pull requests or manual runs. A separate job so that
+  # only its last step sees the store credentials of the "And Bible Builds" environment, and nothing waits for it: a
+  # store failure leaves the GitHub release intact. Its approval is given by scripts/github-release.sh. The job runs only
+  # when the repository variable SNAP_ENABLED is 'true' (unset = skipped, not failed); see docs/desktop-release.md,
+  # "Snap Store". Once enabled, missing credentials fail the step; they never skip it.
+  snap-publish:
+    if: vars.SNAP_ENABLED == 'true' && github.event_name == 'push' && github.ref_type == 'tag' && (startsWith(github.ref_name, 'beta-') || startsWith(github.ref_name, 'production-'))
+    needs: snap
+    environment: And Bible Builds
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      # v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: andbible-desktop-snap
+          path: snap
+      - name: Install snapcraft
+        run: sudo snap install snapcraft --classic
+      - name: Publish to the Snap Store
+        env:
+          REF_NAME: ${{ github.ref_name }}
+          SNAPCRAFT_STORE_CREDENTIALS: ${{ secrets.SNAPCRAFT_STORE_CREDENTIALS }}
+        run: |
+          set -euo pipefail
+          : "${SNAPCRAFT_STORE_CREDENTIALS:?The environment secret SNAPCRAFT_STORE_CREDENTIALS is not set (docs/desktop-release.md, Snap Store)}"
+          shopt -s nullglob
+          files=(snap/*.snap)
+          if (( ${#files[@]} != 1 )); then echo "Expected exactly one snap, got ${#files[@]}" >&2; exit 1; fi
+          file="${files[0]}"
+          case "$REF_NAME" in
+            beta-*) channel=beta ;;
+            production-*) channel=stable ;;
+            *) echo "Unexpected tag $REF_NAME" >&2; exit 1 ;;
+          esac
+          version=$(unsquashfs -cat "$file" meta/snap.yaml | sed -n "s/^version: *//p" | tr -d "'\"")
+          rev=""
+          if [[ "$channel" == stable ]]; then
+            # list-revisions columns: Rev. Uploaded Arch Version Channels
+            rev=$(snapcraft list-revisions andbible --arch amd64 | awk -v v="$version" 'NR > 1 && $4 == v && $0 ~ /beta/ { print $1; exit }')
+          fi
+          if [[ -n "$rev" ]]; then
+            snapcraft release andbible "$rev" stable
+            echo "Snap published: stable revision $rev (promoted from beta, version $version)"
+          else
+            out=$(snapcraft upload --release="$channel" "$file" 2>&1) || { echo "$out" >&2; exit 1; }
+            echo "$out"
+            rev=$(grep -oE 'Revision [0-9]+' <<< "$out" | head -n 1 | grep -oE '[0-9]+' || true)
+            echo "Snap published: $channel revision ${rev:-unknown} (version $version)"
+          fi
+          echo "Snap published: $channel revision ${rev:-unknown}" >> "$GITHUB_STEP_SUMMARY"
 
   release-assets:
     if: github.ref_type == 'tag' && (startsWith(github.ref_name, 'test-') || startsWith(github.ref_name, 'beta-') || startsWith(github.ref_name, 'production-'))
