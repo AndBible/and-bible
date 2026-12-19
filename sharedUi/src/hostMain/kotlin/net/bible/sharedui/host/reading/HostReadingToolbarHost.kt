@@ -19,7 +19,9 @@
 package net.bible.sharedui.host.reading
 
 import androidx.compose.runtime.mutableStateOf
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
@@ -45,6 +47,7 @@ import net.bible.service.sword.epub.epubBackend
 import net.bible.service.sword.epub.isEpub
 import net.bible.service.sword.mydocument.isMyDocument
 import net.bible.service.sword.SwordDocumentFacade
+import net.bible.sharedcore.log.Log
 import net.bible.sharedcore.log.nsLog
 import net.bible.sharedcore.navigation.DocumentSheetScope
 import net.bible.sharedcore.platform.AppSettings
@@ -164,21 +167,33 @@ internal class HostReadingToolbarHost(
         val page = try {
             activePageManager.currentPage
         } catch (e: Exception) {
+            Log.w(KEY_CHOOSER_TAG, "Title tap: no active page", e)
             null
         }
         if (page == null) {
-            nsLog("ReadingToolbar: title tap before a window exists")
+            Log.i(KEY_CHOOSER_TAG, "Title tap before a window exists")
             return
         }
         val document = page.currentDocument
-        scope.launch {
-            val opening = resolveKeyChooserOpening(
-                page = keyChooserPageOf(page),
-                resolveKeys = { kind -> withContext(Dispatchers.Default) { keyChooserKeys(kind) } },
-                stillCurrent = { activePageManager.currentPage === page && page.currentDocument == document },
-            )
+        val chooserPage = keyChooserPageOf(page)
+        // Logged so a bug report shows whether the tap arrived and what it opened (#4324).
+        Log.i(KEY_CHOOSER_TAG, "Title tap: $chooserPage, ${document?.initials}")
+        // Undispatched: the passage grid opens within the tap itself; only a list sheet suspends to resolve its keys.
+        scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            val opening = try {
+                resolveKeyChooserOpening(
+                    page = chooserPage,
+                    resolveKeys = { kind -> withContext(Dispatchers.Default) { keyChooserKeys(kind) } },
+                    stillCurrent = { activePageManager.currentPage === page && page.currentDocument == document },
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(KEY_CHOOSER_TAG, "Title tap: the key chooser could not be opened", e)
+                return@launch
+            }
             when (opening) {
-                null -> Unit
+                null -> Log.i(KEY_CHOOSER_TAG, "Title tap: not opened, the page changed while its keys were read")
                 KeyChooserOpening.FullScreen -> navigator.startKeyChooser(page)
                 is KeyChooserOpening.Sheet -> hostState.showKeyChooserSheet(opening.kind, opening.keys)
             }
@@ -428,3 +443,5 @@ internal class HostReadingToolbarHost(
         const val NIGHT_MODE_KEY = "night_mode_pref"
     }
 }
+
+private const val KEY_CHOOSER_TAG = "KeyChooser"

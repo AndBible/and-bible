@@ -38,9 +38,14 @@ sealed interface KeyChooserOpening {
 /**
  * Android's `ReadingCommands.composeStartKeyChooser` decision, platform-free: [KeyChooserRoute.sheetFor] says whether
  * [page] has a quick sheet; its keys are resolved ONCE through [resolveKeys] (never again while its rows are on screen);
- * a sheet with no rows (the Grid has none by design) falls back to the full screen, as does a page nothing recognises.
+ * a list sheet with no rows falls back to the full screen, as does a page nothing recognises.
  *
- * Returns null when [stillCurrent] says the page changed while the keys were being resolved: nothing is opened then.
+ * The passage grid (Bible, commentary, my notes) has no key list: it opens at once, without [resolveKeys] or
+ * [stillCurrent], so it never waits on another dispatcher. #4324: on the desktop that hop went to the shared
+ * `Dispatchers.Default` (also the host's blocking-I/O dispatcher), and a Bible title tap could open nothing at all.
+ *
+ * Returns null when [stillCurrent] says the page changed while a list sheet's keys were being resolved: nothing is
+ * opened then.
  */
 @kotlin.native.HiddenFromObjC
 suspend fun resolveKeyChooserOpening(
@@ -49,9 +54,10 @@ suspend fun resolveKeyChooserOpening(
     stillCurrent: () -> Boolean,
 ): KeyChooserOpening? {
     val sheet = page?.let { KeyChooserRoute.sheetFor(it) } ?: return KeyChooserOpening.FullScreen
+    if (sheet.kind == KeyChooserKind.Grid) return KeyChooserOpening.Sheet(KeyChooserKind.Grid, emptyList())
     val keys = resolveKeys(sheet.kind)
     if (!stillCurrent()) return null
-    return if (sheet.kind == KeyChooserKind.Grid || keys.isNotEmpty()) KeyChooserOpening.Sheet(sheet.kind, keys) else KeyChooserOpening.FullScreen
+    return if (keys.isNotEmpty()) KeyChooserOpening.Sheet(sheet.kind, keys) else KeyChooserOpening.FullScreen
 }
 
 /**
