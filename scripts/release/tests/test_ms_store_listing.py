@@ -359,6 +359,13 @@ class MergeTest(unittest.TestCase):
         merged = msl.merge_listings(published_submission(), small_payload())
         self.assertEqual(published_submission()["listings"]["ka-ge"], merged["listings"]["ka-ge"])
 
+    def test_two_listings_of_one_language_are_refused(self):
+        sub = published_submission()
+        sub["listings"]["en-us"] = copy.deepcopy(sub["listings"]["en"])
+        with self.assertRaises(msl.ListingError) as ctx:
+            msl.merge_listings(sub, small_payload())
+        self.assertIn("en, en-us", str(ctx.exception))
+
     def test_payload_not_mutated_by_merge(self):
         payload = small_payload()
         msl.merge_listings(published_submission(), payload)
@@ -368,12 +375,17 @@ class MergeTest(unittest.TestCase):
 class FakeStore:
     """An in-memory submission API and blob store behind the `transport` seam."""
 
-    def __init__(self, pending=None, published="99", fail_put=False, commit_status="PreProcessing"):
+    def __init__(self, pending=None, published="99", fail_put=False, commit_status="PreProcessing",
+                 commit_failure=None, create_failure=None, crlf=False, flaky_blocks=0):
         self.app = {"id": "9MZ52K1LQRBZ",
                     "lastPublishedApplicationSubmission": {"id": published} if published else None}
         if pending:
             self.app["pendingApplicationSubmission"] = {"id": pending}
         self.fail_put = fail_put
+        self.commit_failure = commit_failure  # an HTTP status, or an exception to raise, after the commit took effect
+        self.create_failure = create_failure  # an HTTP status after the submission was made
+        self.crlf = crlf                      # the Store answers with CRLF line ends
+        self.flaky_blocks = flaky_blocks      # this many block uploads fail with a connection reset first
         self.commit_status = commit_status
         self.submissions = {}
         self.blocks = {}
@@ -393,6 +405,9 @@ class FakeStore:
             query = parse_qs(parts.query)
             assert query["sig"] == ["SIG"], query
             if query.get("comp") == ["block"]:
+                if self.flaky_blocks:
+                    self.flaky_blocks -= 1
+                    raise ConnectionResetError("reset")
                 self.blocks[query["blockid"][0]] = body
                 return 201, b""
             if query.get("comp") == ["blocklist"]:
@@ -410,12 +425,18 @@ class FakeStore:
             sub["id"] = "200"
             self.submissions["200"] = sub
             self.app["pendingApplicationSubmission"] = {"id": "200"}
+            if self.create_failure:
+                return self.create_failure, b"gateway"
             return 200, json.dumps(sub).encode()
         sid = path.split("/")[2] if path.startswith("/submissions/") else None
         if method == "PUT" and sid:
             if self.fail_put:
                 return 400, b'{"code":"InvalidParameterValue","message":"bad listing"}'
             self.submissions[sid] = json.loads(body)
+            if self.crlf:
+                for listing in self.submissions[sid]["listings"].values():
+                    base = listing["baseListing"]
+                    base["description"] = base.get("description", "").replace("\n", "\r\n") + " "
             return 200, body
         if method == "GET" and sid and path.endswith("/status"):
             self.status_reads += 1
@@ -427,6 +448,10 @@ class FakeStore:
             return 200, json.dumps(self.submissions[sid]).encode()
         if method == "POST" and sid and path.endswith("/commit"):
             self.submissions[sid]["status"] = self.commit_status
+            if isinstance(self.commit_failure, BaseException):
+                raise self.commit_failure
+            if self.commit_failure:
+                return self.commit_failure, b"busy"
             return 200, b'{"status":"CommitStarted"}'
         if method == "DELETE" and sid:
             del self.submissions[sid]
@@ -449,7 +474,7 @@ class ApplyTest(unittest.TestCase):
         self.tmp.cleanup()
 
     def apply(self, store, mode="draft", submission_id="", block_size=4 * 1024 * 1024):
-        api = msl.StoreApi("tenant", "client", "SECRET", "9MZ52K1LQRBZ", transport=store)
+        api = msl.StoreApi("tenant", "client", "SECRET", "9MZ52K1LQRBZ", transport=store, sleep=lambda s: None)
         return msl.apply_listing(api, self.out, mode, submission_id=submission_id, log=self.log,
                                  sleep=lambda s: None, block_size=block_size)
 
@@ -515,6 +540,44 @@ class ApplyTest(unittest.TestCase):
         self.assertIn("200", store.submissions)
         self.assertFalse(any(m == "DELETE" for m, _, _ in store.calls))
 
+    def test_a_failed_commit_call_never_deletes_and_is_not_retried(self):
+        for failure in (500, TimeoutError("read timed out")):
+            with self.subTest(failure=failure):
+                store = FakeStore(commit_failure=failure)
+                with self.assertRaises(msl.ApiError):
+                    self.apply(store, mode="submit")
+                self.assertFalse(any(m == "DELETE" for m, _, _ in store.calls), "may already be in certification")
+                self.assertEqual(1, sum(1 for _, p, _ in store.calls if p.endswith("/commit")))
+                self.assertIn("200", store.submissions)
+
+    def test_a_lost_create_answer_is_not_retried_and_names_the_pending_submission(self):
+        store = FakeStore(create_failure=502)
+        with self.assertRaises(msl.ApiError) as ctx:
+            self.apply(store)
+        self.assertIn("pending submission 200", str(ctx.exception))
+        self.assertEqual(1, sum(1 for m, p, _ in store.calls if m == "POST" and p.endswith("/submissions")))
+        self.assertFalse(any(m == "DELETE" for m, _, _ in store.calls))
+
+    def test_network_errors_on_idempotent_uploads_are_retried(self):
+        store = FakeStore(flaky_blocks=2)
+        self.apply(store)
+        self.assertEqual((self.out / "images.zip").read_bytes(), store.blob)
+
+    def test_network_error_message_never_carries_the_upload_url(self):
+        store = FakeStore(flaky_blocks=99)
+        with self.assertRaises(msl.ApiError) as ctx:
+            self.apply(store)
+        self.assertIn("network error (ConnectionResetError)", str(ctx.exception))
+        self.assertNotIn("SIG", str(ctx.exception))
+        self.assertNotIn("blob.example", str(ctx.exception))
+
+    def test_store_line_ends_and_trailing_space_do_not_count_as_a_difference(self):
+        payload = small_payload()
+        payload["languages"]["fi-fi"]["baseListing"]["description"] = "rivi 1\n\nrivi 2"
+        (self.out / "listing.json").write_text(json.dumps(payload), encoding="utf-8")
+        self.apply(FakeStore(crlf=True))
+        self.assertNotIn("DIFFERS", self.log.getvalue())
+
     def test_commit_draft_commits_only_the_named_pending_submission(self):
         store = FakeStore()
         self.apply(store)  # makes draft 200
@@ -541,7 +604,7 @@ class ApplyTest(unittest.TestCase):
                 sub["listings"].pop("fi-fi")
                 store.submissions["200"] = sub
             return status, data
-        api = msl.StoreApi("tenant", "client", "SECRET", "9MZ52K1LQRBZ", transport=dropping)
+        api = msl.StoreApi("tenant", "client", "SECRET", "9MZ52K1LQRBZ", transport=dropping, sleep=lambda s: None)
         with self.assertRaises(msl.ApiError) as ctx:
             msl.apply_listing(api, self.out, "draft", log=self.log, sleep=lambda s: None)
         self.assertIn("fi-fi", str(ctx.exception))

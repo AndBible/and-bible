@@ -36,7 +36,9 @@ defaults:
 jobs:
   build-listing:
     # Offline and without credentials: tests, then the payload and image zip the next job sends. Its artifact can be
-    # inspected before the environment's approval is given.
+    # inspected before the environment's approval is given. commit-draft commits what an earlier draft run uploaded and
+    # needs no payload.
+    if: inputs.mode != 'commit-draft'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -70,6 +72,8 @@ jobs:
 
   update-listing:
     needs: build-listing
+    # A draft or submit run only after a green build; commit-draft runs with the build skipped.
+    if: ${{ !cancelled() && (needs.build-listing.result == 'success' || (inputs.mode == 'commit-draft' && needs.build-listing.result == 'skipped')) }}
     # Same environment as the windows-store job of desktop.yml: the same approval and the same credentials.
     environment: And Bible Builds
     runs-on: ubuntu-24.04
@@ -82,6 +86,7 @@ jobs:
           sparse-checkout: scripts/release
       # v4
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        if: inputs.mode != 'commit-draft'
         with:
           name: store-listing
           path: ${{ runner.temp }}/store-listing

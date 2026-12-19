@@ -82,6 +82,13 @@ class MsStoreListingWorkflowTest {
     fun theApiJobNeedsTheApprovalEnvironmentAndTheTestedBuild() {
         assertEquals("And Bible Builds", jobLine(update, "environment"))
         assertEquals("build-listing", jobLine(update, "needs"))
+        // The API job runs after a green build only; the single exception is commit-draft, which skips the build.
+        val condition = assertNotNull(jobLine(update, "if"))
+        assertTrue(condition.contains("!cancelled()"), condition)
+        assertTrue(condition.contains("needs.build-listing.result == 'success'"), condition)
+        assertTrue(condition.contains("(inputs.mode == 'commit-draft' && needs.build-listing.result == 'skipped')"), condition)
+        assertFalse(condition.contains("always()"), "a failed build never reaches the API: $condition")
+        assertEquals("inputs.mode != 'commit-draft'", jobLine(build, "if"))
         assertNull(jobLine(build, "environment"), "the offline build needs no approval and gets no credentials")
         assertFalse(build.contains("secrets.") || build.contains("vars."), "the offline job reads no secret or variable")
         val buildSteps = steps(build)
@@ -126,7 +133,14 @@ class MsStoreListingWorkflowTest {
         // The tool only ever deletes the submission it created in the same run, and never after commit.
         val deletes = Regex("""delete_submission\((\w+)\)""").findAll(apply).map { it.groupValues[1] }.toList()
         assertEquals(listOf("sid"), deletes)
-        assertTrue(apply.contains("if not committed:"), apply)
+        // A commit call that fails may still have reached certification: the flag is set before the call.
+        val flag = apply.indexOf("commit_attempted = True")
+        val commit = apply.indexOf("api.commit(sid)")
+        assertTrue(flag >= 0 && commit > flag, "commit_attempted is set before the commit call")
+        assertTrue(apply.contains("if not commit_attempted:"), apply)
+        // Creating and committing are sent once: a lost answer can hide a success.
+        assertTrue(script.contains("""self.call("POST", "/submissions", retry=False)"""))
+        assertTrue(script.contains("""self.call("POST", f"/submissions/{sid}/commit", retry=False)"""))
         // commit-draft commits only the product's pending submission named by the maintainer.
         assertTrue(apply.contains("if pending != submission_id:"), apply)
     }

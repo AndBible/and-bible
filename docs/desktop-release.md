@@ -158,7 +158,11 @@ secret; the seller ID and the `msstore` CLI are not needed) and calls the submis
    accepts it for certification (PreProcessing); `commit-draft` commits the draft named by `submission_id`, after
    checking that it is the product's pending submission.
 
-A failure after step 2 and before a commit deletes the submission this run created.
+A failure after step 2 and before the commit call deletes the submission this run created (also when the run is
+cancelled). Once the commit call was sent the submission is never deleted, even if the call failed: it may already be in
+certification. Creating and committing are sent once, never retried (a lost answer can hide a success); if the create
+answer is lost, the error names the product's pending submission so it can be deleted by hand. A `commit-draft` run
+skips `build-listing` and commits what the draft run uploaded.
 
 When to run it: after the listing texts or the Windows screenshots changed, and only while no submission is pending
 (after a `production-*` tag, wait until that submission is published). Host commands:

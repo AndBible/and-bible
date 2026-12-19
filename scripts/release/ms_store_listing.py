@@ -31,6 +31,7 @@ import csv
 import json
 import os
 import re
+import signal
 import struct
 import sys
 import time
@@ -277,9 +278,11 @@ def merge_listings(submission, payload):
     listings = merged.setdefault("listings", {}) or {}
     merged["listings"] = listings
     for key, entry in payload["languages"].items():
-        codes = {key, *entry.get("aliases", ())}
-        existing = next((k for k in listings if k.lower() in codes), None)
-        target = existing or key
+        matches = [k for k in listings if k.lower() in {key, *entry.get("aliases", ())}]
+        if len(matches) > 1:
+            raise ListingError(f"the submission has several listings for {entry.get('play', key)} ({', '.join(matches)}); "
+                               "delete the extra one in Partner Center first")
+        target = matches[0] if matches else key
         listing = listings.get(target) or {"baseListing": {"features": []}, "platformOverrides": {}}
         listings[target] = listing
         base = listing.setdefault("baseListing", {})
@@ -307,6 +310,7 @@ def listing_key(listings, key, entry):
 
 
 def _default_transport(method, url, headers, body):
+    """(status, body); a network failure (no HTTP answer) raises OSError, which never carries the URL here."""
     request = urllib.request.Request(url, data=body, method=method, headers=headers)
     try:
         with urllib.request.urlopen(request, timeout=300) as response:
@@ -319,17 +323,28 @@ class StoreApi:
     """The submission API calls this tool needs. `transport(method, url, headers, body) -> (status, bytes)` is the
     network seam for tests. Error messages carry the API's answer, never the token, the secret or the SAS URL."""
 
-    def __init__(self, tenant, client_id, client_secret, product_id=PRODUCT_ID, transport=_default_transport):
+    def __init__(self, tenant, client_id, client_secret, product_id=PRODUCT_ID, transport=_default_transport,
+                 sleep=time.sleep):
         self.tenant, self.client_id, self.client_secret = tenant, client_id, client_secret
+        self.sleep = sleep
         self.product_id = product_id
         self.transport = transport
         self._token = None
 
-    def _send(self, method, url, headers, body, what, retries=3, sleep=time.sleep):
-        for attempt in range(retries):
-            status, data = self.transport(method, url, headers, body)
-            if status in (429, 500, 502, 503, 504) and attempt < retries - 1:
-                sleep(10 * (attempt + 1))
+    def _send(self, method, url, headers, body, what, retry=True, retries=3):
+        """One request. `retry` only for idempotent requests: a POST that creates or commits is sent once, because
+        a lost answer can hide a success (a second create or commit would fail on the first one's result)."""
+        attempts = retries if retry else 1
+        for attempt in range(attempts):
+            try:
+                status, data = self.transport(method, url, headers, body)
+            except OSError as e:  # no answer; the message names the request, never the URL (SAS) or headers
+                if attempt < attempts - 1:
+                    self.sleep(10 * (attempt + 1))
+                    continue
+                raise ApiError(f"{what}: network error ({type(e).__name__})") from None
+            if status in (429, 500, 502, 503, 504) and attempt < attempts - 1:
+                self.sleep(10 * (attempt + 1))
                 continue
             if status >= 400:
                 text = data.decode("utf-8", "replace")[:2000] if data else ""
@@ -348,21 +363,21 @@ class StoreApi:
             self._token = json.loads(data)["access_token"]
         return self._token
 
-    def call(self, method, path="", body=None):
+    def call(self, method, path="", body=None, retry=True):
         headers = {"Authorization": f"Bearer {self.token()}"}
         data = None
         if body is not None:
             headers["Content-Type"] = "application/json"
             data = json.dumps(body, ensure_ascii=False).encode("utf-8")
         url = API_BASE + self.product_id + path
-        answer = self._send(method, url, headers, data, f"{method} applications/{self.product_id}{path}")
+        answer = self._send(method, url, headers, data, f"{method} applications/{self.product_id}{path}", retry=retry)
         return json.loads(answer) if answer and answer.strip() else None
 
     def get_app(self):
         return self.call("GET")
 
     def create_submission(self):
-        return self.call("POST", "/submissions")
+        return self.call("POST", "/submissions", retry=False)
 
     def get_submission(self, sid):
         return self.call("GET", f"/submissions/{sid}")
@@ -374,7 +389,7 @@ class StoreApi:
         return self.call("DELETE", f"/submissions/{sid}")
 
     def commit(self, sid):
-        return self.call("POST", f"/submissions/{sid}/commit")
+        return self.call("POST", f"/submissions/{sid}/commit", retry=False)
 
     def status(self, sid):
         return self.call("GET", f"/submissions/{sid}/status")
@@ -409,6 +424,11 @@ def pending_refusal(app):
     return None
 
 
+def _norm(text):
+    """Text as compared after the round trip: the Store may store CRLF line ends or trim whitespace."""
+    return "\n".join(line.rstrip() for line in (text or "").replace("\r\n", "\n").split("\n")).strip()
+
+
 def _verify(submission, payload, log):
     """Per-language summary of what the Store holds after the update; raise when a language was dropped."""
     listings = submission.get("listings") or {}
@@ -425,7 +445,7 @@ def _verify(submission, payload, log):
         shots = [i for i in base.get("images") or [] if i.get("imageType") == "Screenshot"
                  and i.get("fileStatus") != "PendingDelete"]
         expected = entry["baseListing"]
-        same = all(base.get(f) == expected.get(f) for f in ("description", "shortDescription", "releaseNotes"))
+        same = all(_norm(base.get(f)) == _norm(expected.get(f)) for f in ("description", "shortDescription", "releaseNotes"))
         result = "ok" if same and len(shots) == len(entry["screenshots"]) else "DIFFERS from the payload"
         if result != "ok":
             missing.append(key)
@@ -486,11 +506,22 @@ def apply_listing(api, out, mode, submission_id="", log=print, sleep=time.sleep,
     payload = json.loads((out / "listing.json").read_text(encoding="utf-8"))
     archive = (out / "images.zip").read_bytes()
 
-    created = api.create_submission()
+    try:
+        created = api.create_submission()
+    except ApiError as e:
+        # The create is sent once; its answer may be lost after the Store made the submission. Name it, never delete it
+        # (it cannot be told apart from someone else's).
+        try:
+            pending = (api.get_app().get("pendingApplicationSubmission") or {}).get("id")
+        except ApiError:
+            pending = None
+        hint = (f" The product now has a pending submission {pending}; if this run made it, delete it in Partner "
+                f"Center ({PARTNER_CENTER})." if pending else "")
+        raise ApiError(f"{e}.{hint}") from None
     sid = created["id"]
     upload_url = created.get("fileUploadUrl")
     log(f"Created submission {sid} (a copy of published submission {app['lastPublishedApplicationSubmission']['id']})")
-    committed = False
+    commit_attempted = False
     try:
         merged = merge_listings(created, payload)
         api.update_submission(sid, merged)
@@ -500,13 +531,14 @@ def apply_listing(api, out, mode, submission_id="", log=print, sleep=time.sleep,
         log(f"Uploaded images.zip ({len(archive) // 1024} KiB)")
         _verify(api.get_submission(sid) or {}, payload, log)
         if mode == "submit":
+            # From here on the submission may be in certification even when the commit call fails: never delete it.
+            commit_attempted = True
             api.commit(sid)
-            committed = True
             state = _wait_for_commit(api, sid, log, sleep)
             log(f"Submission {sid} committed: {state}. Certification follows; see {PARTNER_CENTER}")
             return {"submissionId": sid, "status": state}
     except BaseException:
-        if not committed:
+        if not commit_attempted:
             try:
                 api.delete_submission(sid)
                 log(f"Deleted the incomplete submission {sid} this run created.")
@@ -522,6 +554,10 @@ def apply_listing(api, out, mode, submission_id="", log=print, sleep=time.sleep,
 
 
 # ------------------------------------------------------------------------------------------------------------ CLI
+
+
+def _terminate(signum, frame):
+    raise KeyboardInterrupt(f"signal {signum}")
 
 
 def main(argv=None):
@@ -556,6 +592,8 @@ def main(argv=None):
         out = Path(args.out) if args.out else Path(__file__).resolve().parents[2] / DEFAULT_OUT
         if args.submission_id and not re.fullmatch(r"\d{1,30}", args.submission_id):
             raise ListingError("submission id must be digits")
+        # A cancelled workflow run sends SIGINT, then SIGTERM: both unwind through the cleanup of apply_listing.
+        signal.signal(signal.SIGTERM, _terminate)
         env = {k: os.environ.get(k, "") for k in
                ("WINDOWS_STORE_TENANT_ID", "WINDOWS_STORE_CLIENT_ID", "WINDOWS_STORE_CLIENT_SECRET")}
         missing = [k for k, v in env.items() if not v]
