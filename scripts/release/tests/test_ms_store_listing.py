@@ -879,5 +879,27 @@ class CliTest(unittest.TestCase):
             self.assertTrue((Path(tmp) / "images.zip").is_file())
 
 
+class StandaloneTest(unittest.TestCase):
+    """The workflow's update-listing job checks out only scripts/release and runs with the standard library."""
+
+    def test_android_folder_matches_capture_locales(self):
+        sys.path.insert(0, str(REPO / "scripts" / "store-shots"))
+        try:
+            from storeshots.locales import ANDROID_LOCALES
+        finally:
+            sys.path.pop(0)
+        self.assertEqual({l.play: l.app for l in ANDROID_LOCALES if l.play}, store_locales.ANDROID_FOLDER)
+
+    def test_runs_with_only_scripts_release(self):
+        import subprocess
+        with tempfile.TemporaryDirectory() as tmp:
+            dst = Path(tmp) / "release"
+            import shutil
+            shutil.copytree(REPO / "scripts" / "release", dst, ignore=shutil.ignore_patterns("tests", "__pycache__"))
+            r = subprocess.run([sys.executable, "-I", str(dst / "ms_store_listing.py"), "--help"],
+                               capture_output=True, text=True, cwd=tmp)
+        self.assertEqual(0, r.returncode, r.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()

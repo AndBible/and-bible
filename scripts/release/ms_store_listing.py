@@ -47,12 +47,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import store_locales  # noqa: E402
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "store-shots"))
-from storeshots.locales import ANDROID_LOCALES  # noqa: E402  (the capture script's table: app resource code <-> Play)
-
-# Play folder -> Android resource code the capture script names its folder after (iw-IL -> iw, pt-BR -> pt-rBR,
-# sr -> b+sr+RS, in -> id). Locales without a Play folder (Serbian Latin) are left out.
-ANDROID_FOLDER = {l.play: l.app for l in ANDROID_LOCALES if l.play}
+ANDROID_FOLDER = store_locales.ANDROID_FOLDER
 
 PRODUCT_ID = "9MZ52K1LQRBZ"
 TRANSLATIONS = Path("packaging/windows/store/translations")
