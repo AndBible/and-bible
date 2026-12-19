@@ -1,14 +1,17 @@
 # Strictly confined snap of the AndBible desktop app, repackaging the jpackage app image of
 # `:desktopApp:desktopTarball` (the image the .deb and AppImage are built from); nothing is compiled here.
 # Do not run snapcraft in this folder: `packaging/snap/prepare-snap.sh <tarball> <workdir>` stages this file with
-# its inputs into <workdir>, then `cd <workdir> && snapcraft pack --destructive-mode` (see README.md).
-# Design: docs/superpowers/specs/2026-12-19-snap-package-design.md (private).
+# its inputs, already in their final layout, into <workdir>; then `cd <workdir> && snapcraft pack --destructive-mode`
+# (see README.md). Design: docs/superpowers/specs/2026-12-19-snap-package-design.md (private).
+#
+# Data: the app itself keeps everything in $SNAP_USER_COMMON when SNAP_NAME is andbible (DesktopPaths), so the gnome
+# extension's XDG setup stays untouched and a refresh copies no Sword modules.
 name: andbible
 title: AndBible
 base: core24
 adopt-info: metadata
 license: GPL-3.0-or-later
-icon: linux/andbible.png
+icon: metadata/usr/share/icons/hicolor/512x512/apps/org.andbible.AndBible.png
 grade: stable
 confinement: strict
 platforms:
@@ -17,8 +20,6 @@ platforms:
 apps:
   andbible:
     command: opt/andbible/bin/andbible
-    # Appended after the gnome extension's desktop-launch: moves the XDG homes to $SNAP_USER_COMMON.
-    command-chain: [bin/andbible-snap-env]
     extensions: [gnome]
     common-id: org.andbible.AndBible
     desktop: usr/share/applications/org.andbible.AndBible.desktop
@@ -34,25 +35,14 @@ apps:
     # No password-manager-service: sync credentials live in a 0600 file in the config folder (FileSecretBackend).
 
 parts:
+  # app/opt/andbible: the extracted app image (prepare-snap.sh), so no tarball top-folder stripping is involved.
   app-image:
     plugin: dump
-    source: andbible-linux-x64.tar.gz
-    source-type: tar
-    organize:
-      andbible: opt/andbible
+    source: app
 
+  # metadata/usr/share/{metainfo,applications,icons}: final layout, .desktop already rewritten for the snap.
   metadata:
     plugin: dump
-    source: linux
-    organize:
-      org.andbible.AndBible.metainfo.xml: usr/share/metainfo/org.andbible.AndBible.metainfo.xml
-      org.andbible.AndBible.desktop: usr/share/applications/org.andbible.AndBible.desktop
-      andbible.png: usr/share/icons/hicolor/512x512/apps/org.andbible.AndBible.png
-      andbible-snap-env: bin/andbible-snap-env
-    override-build: |
-      craftctl default
-      desktop="$CRAFT_PART_INSTALL/usr/share/applications/org.andbible.AndBible.desktop"
-      sed -i -e 's|^Exec=.*|Exec=andbible %F|' -e 's|^Icon=.*|Icon=org.andbible.AndBible|' "$desktop"
-      chmod 0755 "$CRAFT_PART_INSTALL/bin/andbible-snap-env"
+    source: metadata
     # Version, summary and description come from the metainfo (bump-version keeps its <release> current).
     parse-info: [usr/share/metainfo/org.andbible.AndBible.metainfo.xml]

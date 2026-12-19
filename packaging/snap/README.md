@@ -10,25 +10,29 @@ CI builds and publishes it (`snap` job in `.github/workflows/desktop.yml`; chann
 | File | Purpose |
 |---|---|
 | `snapcraft.yaml` | Snap definition: gnome extension, plugs, one dump part for the app image, one for the metadata |
-| `andbible-snap-env` | Command-chain launcher: points `XDG_{DATA,CONFIG,CACHE,STATE}_HOME` at `$SNAP_USER_COMMON/...` |
-| `prepare-snap.sh` | Stages a build directory from a tarball; checks the tarball's version against the metainfo |
+| `prepare-snap.sh` | Stages a build directory in the final layout (`app/opt/andbible`, `metadata/usr/share/...`) from a tarball; checks its version against the metainfo; rewrites the `.desktop` Exec/Icon for the snap |
 
 Shared with the other Linux packages, in `desktopApp/packaging/linux/`: the metainfo (version, summary, description;
-`adopt-info`), the `.desktop` file (Exec and Icon rewritten at build) and the icon.
+`adopt-info`), the `.desktop` file and the icon.
 
 ## Behaviour inside the snap
 
-- **Distribution:** `SNAP_NAME`/`SNAP` in the environment make the app `DesktopDistribution.SNAP`: no GitHub update
-  check and no "offer beta updates" setting; the Snap Store refreshes the snap.
+- **Distribution:** `SNAP_NAME=andbible` (set by snapd) makes the app `DesktopDistribution.SNAP`: no GitHub update
+  check and no "offer beta updates" setting; the Snap Store refreshes the snap. Another snap's name (a classic IDE
+  snap leaks its `SNAP_*` variables to programs started from its terminal) changes nothing.
 - **Data:** everything (Sword modules, databases, settings, logs, CEF cache) lives under `~/snap/andbible/common/`
   (`data/andbible`, `config/andbible`, `cache/andbible`), shared by all revisions, so a refresh copies nothing.
+  `DesktopPaths` chooses this itself from `SNAP_USER_COMMON`; the gnome extension's `XDG_*` setup (GTK, fontconfig)
+  is left untouched.
   The JVM's `user.home` is still the real home, so file dialogs open there (`home` plug). There is no migration from
   a .deb or AppImage install; restore an AndBible backup instead.
 - **Sync credentials:** kept in `~/snap/andbible/common/config/andbible/secrets.properties` (0600, folder 0700) by
   `FileSecretBackend`, like Android's device-local preferences, instead of the OS keyring (the
   `password-manager-service` plug is not auto-connected in the store). The file is never part of an AndBible backup
   or of sync: backups zip only the named database files and Sword module folders. Snap confinement keeps it from
-  other snaps.
+  other snaps. snapd's own snapshots (`snap save`, `snap remove` without `--purge`) and home-folder backup tools do
+  copy `~/snap/andbible/common`, as with any plaintext config file. A failed write is reported to the sync screen
+  instead of falling back to memory.
 - **CEF:** `browser-support` without `allow-sandbox`; the Chromium sandbox is already off (`KcefWebEngine`).
 
 ## Local build

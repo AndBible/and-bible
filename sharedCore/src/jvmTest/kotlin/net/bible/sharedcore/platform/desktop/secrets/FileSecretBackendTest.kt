@@ -29,7 +29,9 @@ import kotlin.io.path.readBytes
 import kotlin.io.path.readText
 import kotlin.io.path.writeBytes
 import kotlin.io.path.writeText
+import kotlin.test.AfterTest
 import kotlin.test.Test
+import kotlin.test.assertFailsWith
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
@@ -38,6 +40,15 @@ import kotlin.test.assertTrue
 class FileSecretBackendTest {
     private val root: Path = Files.createTempDirectory("file-secrets")
     private val file: Path = root.resolve("config").resolve("andbible").resolve(FileSecretBackend.FILE_NAME)
+
+    @AfterTest fun cleanUp() {
+        if (Files.exists(root)) Files.walk(root).use { paths ->
+            paths.sorted(Comparator.reverseOrder()).forEach {
+                runCatching { Files.setPosixFilePermissions(it, PosixFilePermissions.fromString(if (Files.isDirectory(it)) "rwx------" else "rw-------")) }
+            }
+        }
+        root.toFile().deleteRecursively()
+    }
 
     private fun perms(path: Path): Set<PosixFilePermission> = Files.getPosixFilePermissions(path)
 
@@ -99,6 +110,9 @@ class FileSecretBackendTest {
         assertEquals(listOf(FileSecretBackend.FILE_NAME), file.parent.listDirectoryEntries().map { it.fileName.toString() })
     }
 
+    private fun asideFiles(): List<Path> =
+        file.parent.listDirectoryEntries().filter { it.fileName.toString().startsWith(FileSecretBackend.FILE_NAME + ".corrupt") }
+
     @Test fun corruptFileReadsAsEmptyAndIsKeptAsideBeforeTheNextWrite() {
         Files.createDirectories(file.parent)
         // A malformed \u escape makes java.util.Properties refuse the whole file.
@@ -110,9 +124,44 @@ class FileSecretBackendTest {
 
         backend.set("AndBible", "fresh", "value")
         assertEquals("value", FileSecretBackend(file).get("AndBible", "fresh"))
-        val aside = file.resolveSibling(FileSecretBackend.FILE_NAME + ".corrupt")
+        val aside = asideFiles().single()
         assertTrue(aside.readBytes().contentEquals(corrupt), "the corrupt original is kept for inspection, not overwritten blindly")
         assertEquals(PosixFilePermissions.fromString("rw-------"), perms(aside))
+    }
+
+    @Test fun aSecondCorruptionDoesNotOverwriteTheFirstCopy() {
+        Files.createDirectories(file.parent)
+        file.writeText("first=\\uZZZZ\n")
+        FileSecretBackend(file).set("AndBible", "a", "1")
+        file.writeText("second=\\uZZZZ\n")
+        FileSecretBackend(file).set("AndBible", "b", "2")
+        assertEquals(2, asideFiles().size)
+    }
+
+    @Test fun anUnreadableFileIsAnErrorNotAnEmptyStore() {
+        // EACCES is not corruption: treating it as empty would replace every stored credential with the next one.
+        val backend = FileSecretBackend(file)
+        backend.set("AndBible", "a", "1")
+        Files.setPosixFilePermissions(file, PosixFilePermissions.fromString("-w-------"))
+        assertFailsWith<java.io.IOException> { backend.get("AndBible", "a") }
+        assertFailsWith<java.io.IOException> { backend.set("AndBible", "b", "2") }
+        Files.setPosixFilePermissions(file, PosixFilePermissions.fromString("rw-------"))
+        assertEquals("1", backend.get("AndBible", "a"))
+        assertTrue(asideFiles().isEmpty())
+    }
+
+    @Test fun aFolderThatCannotBeSearchedIsAnErrorNotAnAbsentFile() {
+        FileSecretBackend(file).set("AndBible", "a", "1")
+        Files.setPosixFilePermissions(file.parent, PosixFilePermissions.fromString("rw-------"))
+        assertFailsWith<java.io.IOException> { FileSecretBackend(file).get("AndBible", "a") }
+        Files.setPosixFilePermissions(file.parent, PosixFilePermissions.fromString("rwx------"))
+    }
+
+    @Test fun temporaryFilesLeftByAKilledWriteAreRemovedByTheNextWrite() {
+        Files.createDirectories(file.parent)
+        val stale = file.resolveSibling(FileSecretBackend.FILE_NAME + "123456.tmp").apply { writeText("x=leftover-secret\n") }
+        FileSecretBackend(file).set("AndBible", "k", "v")
+        assertFalse(Files.exists(stale))
     }
 
     @Test fun invalidUtf8IsTreatedAsCorrupt() {

@@ -78,8 +78,9 @@ class SessionMemoryBackend : KeyringBackend {
  * The backend is the OS keyring ([JavaKeyringBackend]) except in a snap, where the caller passes a [FileSecretBackend]
  * (strict confinement has no auto-connected keyring, and sync credentials must survive a restart).
  *
- * If the backend throws on any use, this logs once and switches permanently to a [SessionMemoryBackend]: secrets then
- * last for the session only; the fallback never writes a file. The non-secret [DEVICE_ID_KEY] is always kept in
+ * If the keyring backend throws on any use, this logs once and switches permanently to a [SessionMemoryBackend]: secrets
+ * then last for the session only; the fallback never writes a file. A [FileSecretBackend] failure is thrown as a
+ * [SecretStoreException] instead, and the next call tries the file again. The non-secret [DEVICE_ID_KEY] is always kept in
  * [prefs] (never in the keyring) so the device id stays stable across restarts even without a keyring.
  *
  * After a mid-session keyring failure, secrets stored earlier read as absent for the rest of the session (the sync
@@ -104,6 +105,8 @@ class DesktopSecretStore(backend: KeyringBackend, private val prefs: DeviceLocal
         block(backend)
     } catch (e: Exception) {
         if (backend is SessionMemoryBackend) throw SecretStoreException("Session secret store failed", e)
+        // The snap's file must stay the store: a memory fallback would hide stored credentials and lose new ones.
+        if (backend is FileSecretBackend) throw SecretStoreException("Secrets file failed", e)
         Log.w(TAG, "Secret backend unavailable; keeping secrets in memory for this session only", e)
         backend = SessionMemoryBackend()
         block(backend)

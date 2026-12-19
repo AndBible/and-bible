@@ -25,7 +25,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
-/** Pins `packaging/snap/`: the strict-confinement promises of `snapcraft.yaml`, the launcher and the staging script. */
+/** Pins `packaging/snap/`: the strict-confinement promises of `snapcraft.yaml` and the staging script's layout. */
 class SnapPackagingTest {
     private val snapDir = File("../packaging/snap")
     private val yaml = File(snapDir, "snapcraft.yaml").readText()
@@ -48,15 +48,16 @@ class SnapPackagingTest {
     }
 
     @Test fun snapIsStrictCore24Amd64WithTheGnomeExtension() {
-        assertTrue("name: andbible" in yamlCode)
-        assertTrue("base: core24" in yamlCode)
-        assertTrue("confinement: strict" in yamlCode)
-        assertTrue("grade: stable" in yamlCode)
-        assertTrue("  amd64:" in yamlCode)
-        assertTrue("    extensions: [gnome]" in yamlCode)
-        assertTrue("adopt-info: metadata" in yamlCode)
-        assertTrue("    command-chain: [bin/andbible-snap-env]" in yamlCode)
-        assertTrue("    common-id: org.andbible.AndBible" in yamlCode)
+        for (line in listOf(
+            "name: andbible", "base: core24", "confinement: strict", "grade: stable", "  amd64:", "    extensions: [gnome]",
+            "adopt-info: metadata", "    command: opt/andbible/bin/andbible", "    common-id: org.andbible.AndBible",
+            "    desktop: usr/share/applications/org.andbible.AndBible.desktop",
+            "    parse-info: [usr/share/metainfo/org.andbible.AndBible.metainfo.xml]",
+        )) assertTrue(line in yamlCode, line)
+        // The parts dump prepare-snap.sh's final layout: no organize or scriptlets whose order could break the build.
+        for (fragile in listOf("organize:", "override-build:", "source-type:", "command-chain:")) {
+            assertFalse(yamlCode.any { fragile in it }, fragile)
+        }
     }
 
     @Test fun plugsAreExactlyTheAutoConnectableSetPlusRemovableMedia() {
@@ -69,28 +70,6 @@ class SnapPackagingTest {
         }
     }
 
-    @Test fun launcherMovesEveryXdgHomeToSnapUserCommonAndKeepsArguments() {
-        val common = File(tmp, "common")
-        val result = run(
-            listOf("sh", File(snapDir, "andbible-snap-env").path, "sh", "-c", "env; printf '<%s>\\n' \"$@\"", "sh", "a b", "--x"),
-            mapOf("SNAP_USER_COMMON" to common.path, "XDG_DATA_HOME" to "/per-revision/data", "HOME" to "/per-revision"),
-            clearEnv = true,
-        )
-        assertEquals(0, result.code, result.output)
-        for ((variable, folder) in listOf("DATA" to "data", "CONFIG" to "config", "CACHE" to "cache", "STATE" to "state")) {
-            assertTrue("XDG_${variable}_HOME=${common.path}/$folder" in result.output.lines(), result.output)
-            assertTrue(File(common, folder).isDirectory, folder)
-        }
-        assertTrue("HOME=/per-revision" in result.output.lines(), "HOME is left to snapd")
-        assertTrue(result.output.lines().containsAll(listOf("<a b>", "<--x>")), result.output)
-    }
-
-    @Test fun launcherRefusesToRunOutsideASnap() {
-        val result = run(listOf("sh", File(snapDir, "andbible-snap-env").path, "true"), clearEnv = true)
-        assertNotEquals(0, result.code)
-        assertTrue("SNAP_USER_COMMON" in result.output, result.output)
-    }
-
     /** A minimal jpackage-image tarball, like `desktopTarball`'s: `andbible/bin/andbible` and `andbible/lib/app/andbible.cfg`. */
     private fun tarball(version: String): File {
         val image = File(tmp, "image-$version/andbible").apply { File(this, "bin").mkdirs(); File(this, "lib/app").mkdirs() }
@@ -99,25 +78,57 @@ class SnapPackagingTest {
             "[Application]\napp.mainclass=net.bible.desktop.MainKt\n\n[JavaOptions]\njava-options=-Dandbible.version=$version\n" +
                 "java-options=-Dandbible.releaseKind=beta\n",
         )
+        // desktopTarball writes explicit modes (0755 executables, 0644 otherwise), whatever the builder's umask.
+        image.walkTopDown().forEach {
+            val mode = if (it.isDirectory || it.name == "andbible") "rwxr-xr-x" else "rw-r--r--"
+            Files.setPosixFilePermissions(it.toPath(), java.nio.file.attribute.PosixFilePermissions.fromString(mode))
+        }
         val out = File(tmp, "andbible-$version-linux-x64.tar.gz")
         assertEquals(0, run(listOf("tar", "-czf", out.path, "-C", image.parentFile.path, "andbible")).code)
         return out
     }
 
-    @Test fun prepareStagesTheProjectWhenTheVersionsAgree() {
+    private fun prepare(tarball: File, work: File): Result =
+        // umask 077 as in the container: the staged snap must still be readable for its user.
+        run(listOf("sh", "-c", "umask 077; exec sh \"$0\" \"$@\"", File(snapDir, "prepare-snap.sh").path, tarball.path, work.path))
+
+    @Test fun prepareStagesTheFinalLayoutWhenTheVersionsAgree() {
         val work = File(tmp, "work")
-        val result = run(listOf("sh", File(snapDir, "prepare-snap.sh").path, tarball(metaVersion).path, work.path))
+        val result = prepare(tarball(metaVersion), work)
         assertEquals(0, result.code, result.output)
         assertEquals(yaml, File(work, "snapcraft.yaml").readText())
-        assertTrue(File(work, "andbible-linux-x64.tar.gz").isFile)
-        for (name in listOf("org.andbible.AndBible.metainfo.xml", "org.andbible.AndBible.desktop", "andbible.png")) {
-            assertTrue(File(work, "linux/$name").isFile, name)
-        }
-        assertTrue(File(work, "linux/andbible-snap-env").canExecute())
+        val launcher = File(work, "app/opt/andbible/bin/andbible")
+        assertTrue(launcher.canExecute())
+        assertTrue(File(work, "app/opt/andbible/lib/app/andbible.cfg").isFile)
+        val share = File(work, "metadata/usr/share")
+        assertEquals(
+            File("packaging/linux/org.andbible.AndBible.metainfo.xml").readText(),
+            File(share, "metainfo/org.andbible.AndBible.metainfo.xml").readText(),
+        )
+        assertTrue(File(share, "icons/hicolor/512x512/apps/org.andbible.AndBible.png").isFile)
+        // The icon path in snapcraft.yaml is relative to the work directory.
+        val icon = yamlCode.single { it.startsWith("icon: ") }.removePrefix("icon: ")
+        assertTrue(File(work, icon).isFile, icon)
+        val desktop = File(share, "applications/org.andbible.AndBible.desktop").readLines()
+        assertTrue("Exec=andbible %F" in desktop, desktop.toString())
+        assertTrue("Icon=\${SNAP}/meta/gui/icon.png" in desktop, desktop.toString())
+        assertTrue("StartupWMClass=net-bible-desktop-MainKt" in desktop)
+        assertFalse(desktop.any { "/opt/andbible" in it }, desktop.toString())
+        val readable = java.nio.file.attribute.PosixFilePermissions.fromString("rw-r--r--")
+        assertEquals(readable, Files.getPosixFilePermissions(File(share, "applications/org.andbible.AndBible.desktop").toPath()))
+        assertEquals(readable, Files.getPosixFilePermissions(File(work, "app/opt/andbible/lib/app/andbible.cfg").toPath()))
+        assertEquals(java.nio.file.attribute.PosixFilePermissions.fromString("rwxr-xr-x"), Files.getPosixFilePermissions(launcher.toPath()))
+    }
+
+    @Test fun prepareRefusesAWorkDirectoryThatIsAFileOrNotEmpty() {
+        val file = File(tmp, "file").apply { writeText("x") }
+        assertTrue("not a folder" in prepare(tarball(metaVersion), file).output)
+        val full = File(tmp, "full").apply { mkdirs(); File(this, "x").writeText("x") }
+        assertTrue("not empty" in prepare(tarball(metaVersion), full).output)
     }
 
     @Test fun prepareRefusesAVersionTheMetainfoDoesNotName() {
-        val result = run(listOf("sh", File(snapDir, "prepare-snap.sh").path, tarball("6.0.1").path, File(tmp, "work").path))
+        val result = prepare(tarball("6.0.1"), File(tmp, "work"))
         assertNotEquals(0, result.code)
         assertTrue("Version mismatch" in result.output, result.output)
         assertFalse(File(tmp, "work/snapcraft.yaml").exists())
@@ -127,15 +138,8 @@ class SnapPackagingTest {
         val bogus = File(tmp, "bogus").apply { mkdirs(); File(this, "x").writeText("x") }
         val out = File(tmp, "bogus.tar.gz")
         assertEquals(0, run(listOf("tar", "-czf", out.path, "-C", bogus.path, "x")).code)
-        val result = run(listOf("sh", File(snapDir, "prepare-snap.sh").path, out.path, File(tmp, "work").path))
+        val result = prepare(out, File(tmp, "work"))
         assertNotEquals(0, result.code)
         assertTrue("not a jpackage app image" in result.output, result.output)
-    }
-
-    @Test fun snapDesktopEntryIsRewrittenForTheSnapApp() {
-        // The shared .desktop file points at the .deb's /opt paths; the snap's metadata part rewrites both lines.
-        assertTrue(yaml.contains("s|^Exec=.*|Exec=andbible %F|"))
-        assertTrue(yaml.contains("s|^Icon=.*|Icon=org.andbible.AndBible|"))
-        assertTrue(yaml.contains("andbible.png: usr/share/icons/hicolor/512x512/apps/org.andbible.AndBible.png"))
     }
 }

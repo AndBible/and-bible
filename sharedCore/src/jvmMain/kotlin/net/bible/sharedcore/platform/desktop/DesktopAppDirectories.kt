@@ -88,9 +88,15 @@ class DesktopPaths(
                 cache = library.resolve("Caches").resolve("AndBible")
             }
             else -> {
-                data = (variable("XDG_DATA_HOME", true) ?: home.resolve(".local").resolve("share")).resolve("andbible")
-                config = (variable("XDG_CONFIG_HOME", true) ?: home.resolve(".config")).resolve("andbible")
-                cache = (variable("XDG_CACHE_HOME", true) ?: home.resolve(".cache")).resolve("andbible")
+                // In the andbible snap the XDG homes point at the per-revision $SNAP_USER_DATA, which snapd copies on
+                // every refresh; everything goes to the revision-independent $SNAP_USER_COMMON instead.
+                val snapCommon = variable("SNAP_USER_COMMON", true)?.takeIf { isAndBibleSnap(env) }
+                data = (snapCommon?.resolve("data") ?: variable("XDG_DATA_HOME", true) ?: home.resolve(".local").resolve("share"))
+                    .resolve("andbible")
+                config = (snapCommon?.resolve("config") ?: variable("XDG_CONFIG_HOME", true) ?: home.resolve(".config"))
+                    .resolve("andbible")
+                cache = (snapCommon?.resolve("cache") ?: variable("XDG_CACHE_HOME", true) ?: home.resolve(".cache"))
+                    .resolve("andbible")
             }
         }
         sword = data.resolve("sword")
@@ -98,6 +104,15 @@ class DesktopPaths(
     }
 
     companion object {
+        /** The snap's name in the Snap Store, as snapd reports it in `SNAP_NAME`. */
+        const val SNAP_NAME = "andbible"
+
+        /**
+         * True when this process runs as the andbible snap. Only `SNAP_NAME` counts: classic snaps (IDEs) pass their own
+         * `SNAP`, `SNAP_NAME` and `SNAP_USER_COMMON` to programs started from their terminals.
+         */
+        fun isAndBibleSnap(env: (String) -> String?): Boolean = env("SNAP_NAME")?.trim() == SNAP_NAME
+
         /** The paths of the running process. */
         fun system(): DesktopPaths =
             DesktopPaths(System::getenv, System.getProperty("os.name") ?: "", Paths.get(System.getProperty("user.home")))

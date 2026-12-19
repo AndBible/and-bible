@@ -52,13 +52,34 @@ class DesktopAppDirectoriesTest {
         assertEquals(Paths.get("/home/ada/.cache/andbible"), p.cache)
     }
 
-    @Test fun snapLauncherVariablesPutEverythingUnderSnapUserCommon() {
-        // packaging/snap/andbible-snap-env points the XDG homes at $SNAP_USER_COMMON so data survives refreshes.
+    @Test fun theAndBibleSnapKeepsEverythingUnderSnapUserCommon() {
+        // snapd (via the gnome extension) points the XDG homes at the per-revision $SNAP_USER_DATA, which is copied on
+        // every refresh; AndBible's gigabytes of modules must live in $SNAP_USER_COMMON, shared by all revisions.
         val common = "/home/ada/snap/andbible/common"
-        val p = linux("XDG_DATA_HOME" to "$common/data", "XDG_CONFIG_HOME" to "$common/config", "XDG_CACHE_HOME" to "$common/cache")
+        val p = linux(
+            "SNAP_NAME" to "andbible", "SNAP_USER_COMMON" to common,
+            "XDG_DATA_HOME" to "/home/ada/snap/andbible/12/.local/share", "XDG_CONFIG_HOME" to "/home/ada/snap/andbible/12/.config",
+            "XDG_CACHE_HOME" to "/home/ada/snap/andbible/12/.cache",
+        )
+        assertEquals(Paths.get("$common/data/andbible"), p.data)
         assertEquals(Paths.get("$common/data/andbible/sword"), p.sword)
         assertEquals(Paths.get("$common/config/andbible/secrets.properties"), p.secretsFile)
         assertEquals(Paths.get("$common/cache/andbible/cef"), p.cefCache)
+    }
+
+    @Test fun anotherSnapsLeakedVariablesChangeNothing() {
+        // A classic snap (an IDE) passes its SNAP_* variables to a .deb or AppImage started from its terminal.
+        val p = linux("SNAP_NAME" to "code", "SNAP_USER_COMMON" to "/home/ada/snap/code/common", "SNAP" to "/snap/code/1")
+        assertEquals(Paths.get("/home/ada/.local/share/andbible"), p.data)
+        assertEquals(Paths.get("/home/ada/.config/andbible"), p.config)
+        assertFalse(DesktopPaths.isAndBibleSnap(mapOf("SNAP_NAME" to "code")::get))
+        assertTrue(DesktopPaths.isAndBibleSnap(mapOf("SNAP_NAME" to "andbible")::get))
+        assertFalse(DesktopPaths.isAndBibleSnap(mapOf("SNAP" to "/snap/andbible/3")::get))
+    }
+
+    @Test fun relativeSnapUserCommonFallsBackToXdg() {
+        val p = linux("SNAP_NAME" to "andbible", "SNAP_USER_COMMON" to "relative", "XDG_DATA_HOME" to "/d")
+        assertEquals(Paths.get("/d/andbible"), p.data)
     }
 
     @Test fun secretsFileIsDeviceLocalConfigOutsideDatabasesModulesAndCache() {

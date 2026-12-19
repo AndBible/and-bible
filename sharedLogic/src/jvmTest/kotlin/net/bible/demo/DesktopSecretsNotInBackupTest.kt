@@ -53,7 +53,7 @@ class DesktopSecretsNotInBackupTest {
     @Test fun databaseBackupZipHasOnlyTheDatabasesNeverTheSecretsFile() {
         val common = root.resolve("snap/andbible/common")
         val paths = DesktopPaths(
-            mapOf("XDG_DATA_HOME" to "$common/data", "XDG_CONFIG_HOME" to "$common/config", "XDG_CACHE_HOME" to "$common/cache")::get,
+            mapOf("SNAP_NAME" to "andbible", "SNAP_USER_COMMON" to common.toString())::get,
             "Linux", root,
         )
         FileSecretBackend(paths.secretsFile).set("AndBible", "nextcloud_password", "hunter2-secret")

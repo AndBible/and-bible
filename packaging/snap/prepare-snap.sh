@@ -1,7 +1,12 @@
 #!/bin/sh
 # Stages the snap project: prepare-snap.sh <andbible-*-linux-x64.tar.gz> <workdir>
-# <workdir> (created; must be empty or absent) then holds snapcraft.yaml, the app-image tarball and linux/ (metainfo,
-# .desktop, icon, launcher). Build there with: cd <workdir> && snapcraft pack --destructive-mode
+# <workdir> (created; must be absent or an empty folder) then holds:
+#   snapcraft.yaml
+#   app/opt/andbible/...                     the extracted jpackage app image
+#   metadata/usr/share/metainfo/org.andbible.AndBible.metainfo.xml
+#   metadata/usr/share/applications/org.andbible.AndBible.desktop   (Exec/Icon rewritten for the snap)
+#   metadata/usr/share/icons/hicolor/512x512/apps/org.andbible.AndBible.png
+# Build there with: cd <workdir> && snapcraft pack --destructive-mode
 # Refuses a tarball whose app version differs from the metainfo's newest <release>, because the snap's version is
 # adopted from the metainfo.
 set -eu
@@ -17,9 +22,9 @@ linux="$repo/desktopApp/packaging/linux"
 metainfo="$linux/org.andbible.AndBible.metainfo.xml"
 
 [ -f "$tarball" ] || { echo "No such tarball: $tarball" >&2; exit 1; }
-if [ -e "$workdir" ] && [ -n "$(ls -A "$workdir")" ]; then
-    echo "Work directory is not empty: $workdir" >&2
-    exit 1
+if [ -e "$workdir" ]; then
+    [ -d "$workdir" ] || { echo "Work directory is not a folder: $workdir" >&2; exit 1; }
+    [ -z "$(ls -A "$workdir")" ] || { echo "Work directory is not empty: $workdir" >&2; exit 1; }
 fi
 
 listing="$(tar -tzf "$tarball")"
@@ -33,9 +38,16 @@ if [ -z "$app_version" ] || [ "$app_version" != "$meta_version" ]; then
     exit 1
 fi
 
-mkdir -p "$workdir/linux"
+share="$workdir/metadata/usr/share"
+mkdir -p "$workdir/app/opt" "$share/metainfo" "$share/applications" "$share/icons/hicolor/512x512/apps"
+# -p keeps the archive's modes (0755/0644): a restrictive umask must not make the snap unreadable for its user.
+tar -xpzf "$tarball" -C "$workdir/app/opt"
 cp "$here/snapcraft.yaml" "$workdir/snapcraft.yaml"
-cp "$tarball" "$workdir/andbible-linux-x64.tar.gz"
-cp "$metainfo" "$linux/org.andbible.AndBible.desktop" "$linux/andbible.png" "$here/andbible-snap-env" "$workdir/linux/"
-chmod 0755 "$workdir/linux/andbible-snap-env"
+cp "$metainfo" "$share/metainfo/"
+cp "$linux/andbible.png" "$share/icons/hicolor/512x512/apps/org.andbible.AndBible.png"
+# The shared .desktop file points at the .deb's /opt paths. snapcraft maps Exec to the app; the icon is the snap's own.
+sed -e 's|^Exec=.*|Exec=andbible %F|' -e 's|^Icon=.*|Icon=${SNAP}/meta/gui/icon.png|' \
+    "$linux/org.andbible.AndBible.desktop" > "$share/applications/org.andbible.AndBible.desktop"
+chmod 0644 "$workdir/snapcraft.yaml" "$share/metainfo/"* "$share/applications/"* "$share/icons/hicolor/512x512/apps/"*
+find "$workdir" -type d -exec chmod 0755 {} +
 echo "Staged andbible $app_version in $workdir"

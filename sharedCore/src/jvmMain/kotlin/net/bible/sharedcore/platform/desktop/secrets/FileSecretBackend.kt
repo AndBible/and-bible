@@ -20,6 +20,7 @@ import net.bible.sharedcore.log.Log
 import java.io.IOException
 import java.nio.channels.Channels
 import java.nio.channels.FileChannel
+import java.nio.charset.CharacterCodingException
 import java.nio.charset.StandardCharsets
 import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.Files
@@ -27,6 +28,7 @@ import java.nio.file.Path
 import java.nio.file.StandardCopyOption
 import java.nio.file.StandardOpenOption
 import java.nio.file.attribute.FileAttribute
+import java.nio.file.attribute.PosixFilePermission
 import java.nio.file.attribute.PosixFilePermissions
 import java.util.Properties
 import java.util.concurrent.ConcurrentHashMap
@@ -38,12 +40,16 @@ import java.util.concurrent.ConcurrentHashMap
  * device-local storage private to the app. The file is outside the database and module folders, so an AndBible backup
  * or sync never carries it.
  *
- * - On POSIX file systems the file is 0600 and its folder 0700, also when an earlier file was looser.
+ * - On POSIX file systems the file is 0600. Its folder (the whole device-local config folder, which also holds
+ *   `device-settings.properties`) is created 0700, and a folder open to group or others is tightened to 0700.
  * - Every write goes to a temporary file in the same folder, is forced to disk, then atomically replaces the file.
  * - The file is read on every call, so a new instance (the next app start) sees what an earlier one wrote. Instances
  *   over one file in this process share a lock, so concurrent writers lose nothing.
- * - An unreadable or malformed file is logged and read as empty. It is never rewritten by a read; the first write
- *   that changes a value first moves it aside to `<name>.corrupt` (0600) and then writes a fresh file.
+ * - A malformed file (bad UTF-8, bad `\u` escape) is logged once and read as empty. It is never rewritten by a read;
+ *   the first write that changes a value moves it aside to `<name>.corrupt-<epoch ms>` (0600) and writes a fresh file.
+ * - Any other I/O failure (permission denied, a folder that cannot be searched) is thrown, never read as "empty":
+ *   that would let the next write replace every stored credential.
+ * - Temporary files left by a write that was killed are removed by the next write.
  */
 class FileSecretBackend(file: Path) : KeyringBackend {
     private val file: Path = file.toAbsolutePath().normalize()
@@ -58,18 +64,32 @@ class FileSecretBackend(file: Path) : KeyringBackend {
 
     private class Contents(val values: Map<String, String>, val corrupt: Boolean)
 
+    /** The last modification time of a corrupt file already logged, so each corruption is logged once. */
+    @Volatile private var loggedCorruption: Long? = null
+
     private fun read(): Contents {
-        if (!Files.exists(file)) return Contents(emptyMap(), corrupt = false)
+        if (Files.notExists(file)) return Contents(emptyMap(), corrupt = false)
+        // Neither "exists" nor "does not exist": the folder cannot be searched. Not the same as absent.
+        if (!Files.exists(file)) throw IOException("Cannot tell whether the secrets file $file exists")
+        val props = Properties()
         return try {
-            val props = Properties()
             // newBufferedReader reports malformed UTF-8 instead of replacing it.
             Files.newBufferedReader(file, StandardCharsets.UTF_8).use { props.load(it) }
             Contents(props.stringPropertyNames().associateWith { props.getProperty(it) }, corrupt = false)
-        } catch (e: Exception) {
-            // IOException (unreadable, bad UTF-8) or IllegalArgumentException (malformed \u escape). Never log contents.
-            Log.w(TAG, "Unreadable secrets file $file; treating it as empty", e)
-            Contents(emptyMap(), corrupt = true)
+        } catch (e: CharacterCodingException) {
+            corruptContents(e)
+        } catch (e: IllegalArgumentException) {
+            corruptContents(e) // malformed \u escape
         }
+    }
+
+    private fun corruptContents(e: Exception): Contents {
+        val modified = runCatching { Files.getLastModifiedTime(file).toMillis() }.getOrNull()
+        if (modified == null || modified != loggedCorruption) {
+            loggedCorruption = modified
+            Log.w(TAG, "Malformed secrets file $file; treating it as empty until the next write keeps it aside", e) // never contents
+        }
+        return Contents(emptyMap(), corrupt = true)
     }
 
     private fun update(change: (MutableMap<String, String>) -> Unit) = synchronized(lock) {
@@ -79,20 +99,29 @@ class FileSecretBackend(file: Path) : KeyringBackend {
         if (values == current.values) return@synchronized
         val directory = file.parent
         Files.createDirectories(directory, *attributes(DIRECTORY_MODE))
-        if (posix) Files.setPosixFilePermissions(directory, PosixFilePermissions.fromString(DIRECTORY_MODE))
+        if (posix && Files.getPosixFilePermissions(directory).any { it !in OWNER_PERMISSIONS }) {
+            Files.setPosixFilePermissions(directory, PosixFilePermissions.fromString(DIRECTORY_MODE))
+        }
+        removeStaleTemporaryFiles(directory)
         if (current.corrupt) keepCorruptFileAside()
         write(directory, values)
     }
 
+    private fun removeStaleTemporaryFiles(directory: Path) {
+        val prefix = file.fileName.toString()
+        Files.newDirectoryStream(directory) { it.fileName.toString().let { n -> n.startsWith(prefix) && n.endsWith(TEMP_SUFFIX) } }
+            .use { stale -> stale.forEach { Files.deleteIfExists(it) } }
+    }
+
     private fun keepCorruptFileAside() {
-        val aside = file.resolveSibling(file.fileName.toString() + CORRUPT_SUFFIX)
-        Files.move(file, aside, StandardCopyOption.REPLACE_EXISTING)
+        val aside = file.resolveSibling(file.fileName.toString() + CORRUPT_SUFFIX + System.currentTimeMillis())
+        Files.move(file, aside)
         if (posix) Files.setPosixFilePermissions(aside, PosixFilePermissions.fromString(FILE_MODE))
         Log.w(TAG, "Kept the unreadable secrets file as $aside")
     }
 
     private fun write(directory: Path, values: Map<String, String>) {
-        val temp = Files.createTempFile(directory, file.fileName.toString(), ".tmp", *attributes(FILE_MODE))
+        val temp = Files.createTempFile(directory, file.fileName.toString(), TEMP_SUFFIX, *attributes(FILE_MODE))
         try {
             FileChannel.open(temp, StandardOpenOption.WRITE, StandardOpenOption.TRUNCATE_EXISTING).use { channel ->
                 val writer = Channels.newWriter(channel, StandardCharsets.UTF_8)
@@ -117,7 +146,10 @@ class FileSecretBackend(file: Path) : KeyringBackend {
 
     companion object {
         const val FILE_NAME = "secrets.properties"
-        private const val CORRUPT_SUFFIX = ".corrupt"
+        private const val CORRUPT_SUFFIX = ".corrupt-"
+        private const val TEMP_SUFFIX = ".tmp"
+        private val OWNER_PERMISSIONS =
+            setOf(PosixFilePermission.OWNER_READ, PosixFilePermission.OWNER_WRITE, PosixFilePermission.OWNER_EXECUTE)
         private const val FILE_MODE = "rw-------"
         private const val DIRECTORY_MODE = "rwx------"
         private const val TAG = "FileSecretBackend"

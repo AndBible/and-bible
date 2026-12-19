@@ -9,11 +9,11 @@ import net.bible.sharedcore.platform.desktop.secrets.KeyringBackend
 enum class DesktopDistribution { DEV, GITHUB_PACKAGE, APPIMAGE, FLATPAK, MSIX, SNAP }
 
 /**
- * Snap first: snapd sets `SNAP_NAME`/`SNAP` for the confined app, whose jpackage image would otherwise read as a
- * [DesktopDistribution.GITHUB_PACKAGE]. Blank values are ignored.
+ * Snap first: inside the andbible snap ([DesktopPaths.isAndBibleSnap]) the jpackage image would otherwise read as a
+ * [DesktopDistribution.GITHUB_PACKAGE]. Another snap's leaked variables do not count.
  */
 fun detectDistribution(env: Map<String, String>, resourcesDir: String?, installDir: String?): DesktopDistribution = when {
-    !env["SNAP_NAME"].isNullOrBlank() || !env["SNAP"].isNullOrBlank() -> DesktopDistribution.SNAP
+    DesktopPaths.isAndBibleSnap(env::get) -> DesktopDistribution.SNAP
     "FLATPAK_ID" in env -> DesktopDistribution.FLATPAK
     "APPIMAGE" in env -> DesktopDistribution.APPIMAGE
     installDir?.contains("\\WindowsApps\\", ignoreCase = true) == true -> DesktopDistribution.MSIX
