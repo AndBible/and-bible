@@ -401,12 +401,27 @@ class MergeTest(unittest.TestCase):
         merged = msl.merge_listings(published_submission(), small_payload())
         self.assertEqual(published_submission()["listings"]["ka-ge"], merged["listings"]["ka-ge"])
 
-    def test_two_listings_of_one_language_are_refused(self):
+    def test_two_listings_of_one_language_each_get_the_texts_and_screenshots(self):
         sub = published_submission()
         sub["listings"]["en-us"] = copy.deepcopy(sub["listings"]["en"])
-        with self.assertRaises(msl.ListingError) as ctx:
-            msl.merge_listings(sub, small_payload())
-        self.assertIn("en, en-us", str(ctx.exception))
+        merged = msl.merge_listings(sub, small_payload())
+        for key in ("en", "en-us"):
+            base = merged["listings"][key]["baseListing"]
+            self.assertEqual("new english", base["description"], key)
+            self.assertEqual(["en-01.png", "en-02.png"],
+                             [i["fileName"] for i in base["images"] if i["fileStatus"] == "PendingUpload"], key)
+            self.assertEqual(["old1.png"], [i["fileName"] for i in base["images"] if i["fileStatus"] == "PendingDelete"], key)
+        log = []
+        msl._verify(merged, small_payload(), log.append)  # the merge result passes the read-back check
+        self.assertEqual(2, sum(1 for line in log if line.startswith("en-us ")), log)
+
+    def test_verify_fails_when_one_of_two_listings_of_a_language_differs(self):
+        sub = published_submission()
+        sub["listings"]["en-us"] = copy.deepcopy(sub["listings"]["en"])
+        merged = msl.merge_listings(sub, small_payload())
+        merged["listings"]["en-us"]["baseListing"]["description"] = "stale"
+        with self.assertRaises(msl.ApiError):
+            msl._verify(merged, small_payload(), lambda line: None)
 
     def test_payload_not_mutated_by_merge(self):
         payload = small_payload()
@@ -859,6 +874,19 @@ class CliTest(unittest.TestCase):
         self.assertEqual(["DELETE", "DELETE"], calls)
         self.assertEqual([msl.CLEANUP_TIMEOUT] * 2, timeouts)
         self.assertEqual(300, msl.REQUEST_TIMEOUT)
+
+    def test_normal_cleanup_delete_is_retried_after_a_500(self):
+        answers = [500, 502, 200]
+        calls = []
+
+        def transport(method, url, headers, body):
+            if "login" in url:
+                return 200, b'{"access_token":"T"}'
+            calls.append(method)
+            return answers.pop(0), b""
+        api = msl.StoreApi("t", "c", "SECRET", transport=transport, sleep=lambda s: None)
+        api.delete_submission("200")
+        self.assertEqual(["DELETE"] * 3, calls)
 
     def test_log_file_never_holds_the_mask_line(self):
         with tempfile.TemporaryDirectory() as tmp:

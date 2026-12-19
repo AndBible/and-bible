@@ -151,7 +151,9 @@ secret; the seller ID and the `msstore` CLI are not needed) and calls the submis
 2. creates a new submission, which the API clones from the last published one (packages, pricing, properties, age
    rating, certification notes stay);
 3. replaces only `listings`: per language the texts and fixed fields above, old desktop screenshots `PendingDelete`,
-   new ones `PendingUpload` (logos and other image types stay; listing languages outside our 47 stay as they are);
+   new ones `PendingUpload` (logos and other image types stay; listing languages outside our 47 stay as they are). When the
+   submission holds several listings for one language (`en` and `en-us` after a CSV import), each gets the same texts and
+   screenshots (same file names, one zip entry each), and the read-back check covers every one of them;
 4. uploads `images.zip` to the submission's upload URL, reads the submission back and logs one line per language
    (`ok`, or `MISSING`/`DIFFERS`, which fails the run);
 5. by `mode`: `draft` leaves the submission uncommitted and prints its id; `submit` commits it and waits until the Store
@@ -161,7 +163,7 @@ secret; the seller ID and the `msstore` CLI are not needed) and calls the submis
 
 A failure after step 2 and before the commit call deletes the submission this run created (also when the run is
 cancelled). Once the commit call was sent the submission is never deleted, even if the call failed: it may already be in
-certification. Creating and committing are sent once, never retried (a lost answer can hide a success); if the create
+certification. The delete is retried on HTTP 5xx or a network error (4 attempts, 3/6/9 s backoff); only the cancel path is quick. Creating and committing are sent once, never retried (a lost answer can hide a success); if the create
 answer is lost, the error names the product's pending submission so it can be deleted by hand. A `commit-draft` run
 runs `build-listing` too and rebuilds the payload from the repository (give it the same `languages` as the draft run);
 it commits only when the read-back check passes against the pending submission. That proves the submission holds this
