@@ -37,6 +37,7 @@ stable or production release (or the request does not say which), ask before bum
 | Development cycle (preparing 6.1) | `make bump-version SUFFIX=-beta`, with `STEP=100` at the start of the beta series so stable patches fit below it. Steps: store texts -> `make release-internal` -> host `make github-release-beta` -> `make release-promote TO=beta`. Never `TO=production` (refused). |
 | Hotfix during a development beta (6.0.x while 6.1 beta runs) | Fix on the stable line; `make bump-version` in its versionCode gap (empty suffix); store texts -> `make release-internal` -> `make release-promote TO=production FROM=internal` after the maintainer's explicit confirmation -> after approval, host `make github-release COMMIT=<sha>`. The beta channels stay with the development line. |
 | Is it approved yet? / julkaisun tila | `make release-status` (read-only, but it still opens the bundle: one touch; run when asked). |
+| Snap Store | CI publishes the `andbible` snap for `beta-*`/`production-*` tags only when the repo variable `SNAP_ENABLED` is `true` (environment secret `SNAPCRAFT_STORE_CREDENTIALS`, expires: renew with `snapcraft export-login`; production promotes the same version's beta revision). `github-release.sh` approves the job and prints `Snap: <channel> revision <n>` or `Snap: disabled (SNAP_ENABLED not true)`; never changes the exit code. `docs/desktop-release.md`, "Snap Store". |
 | Flathub | Parked (2026-12-19): Flathub forbids AI-assisted manifests; nothing to do. The `flathub-update` job and release-script waiter run only when the repo variable `FLATHUB_ENABLED` is `true` (`docs/desktop-release.md`, "Flathub"). |
 
 ### Store texts (before any beta or production build)
@@ -103,7 +104,7 @@ Give the maintainer these after each step, as the summary prints them:
 - After `release-internal` (before `release-promote TO=beta`; after `promote beta` the next step is the beta period, then
   `TO=production`): `make github-release-beta COMMIT=<sha>` (the GitHub release
   is the maintainer's, from the host, after they tested). The Windows Store package is submitted by CI only when `WINDOWS_STORE_BETA_TARGET` is
-  `public` or `flight` (now `none`: beta tags skip the Store); Flathub is parked (no job, no approval).
+  `public` or `flight` (now `none`: beta tags skip the Store); Flathub is parked (no job, no approval); the Snap beta channel is published by CI when `SNAP_ENABLED` is `true`.
 - After `release-promote TO=production` once both stores approved (or after the `release-publish` Publish click):
   `make github-release COMMIT=<sha>` (same commit as `beta-N`; it also pushes the F-Droid tag). The Windows Store
   submission is made and committed by CI (no Partner Center step).
