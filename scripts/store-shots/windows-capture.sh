@@ -31,6 +31,10 @@ if [ -n "$group" ]; then
     [ -n "$langs" ] || { echo "group $group is empty" >&2; exit 2; }
 fi
 [ -n "$langs" ] || { echo "--lang or --group required" >&2; exit 2; }
+if [ ${#force[@]} -eq 0 ]; then   # complete languages need neither prepare-lang.sh, modules, the MSIX nor the VM
+    langs=$("$here/run.sh" windows-incomplete --lang "$langs" --out "$out")
+    [ -n "$langs" ] || { echo "windows-capture: every requested language is already complete in $out (--force recaptures)"; exit 0; }
+fi
 if [ -z "$msix" ]; then
     msix=$(ls -t "$scratch"/msix/*.msix 2>/dev/null | head -1 || true)
     [ -n "$msix" ] || { echo "no MSIX: pass --msix, or download the CI artifact into $scratch/msix/ (see packaging/windows/store/README.md)" >&2; exit 1; }
@@ -49,13 +53,14 @@ for l in "${list[@]}"; do
     "$here/run.sh" modules --lang "$l" --out "$work/modules" > "$work/$l/modules.list"
 done
 
-mkdir -p "$scratch/stage"
-stop_vm() { [ "$keep" = 1 ] || "${vm[@]}" stop >/dev/null 2>&1 || true; }
-trap stop_vm EXIT
+mkdir -p "$scratch"
+stage=$(mktemp -d "$scratch/stage.XXXXXX")   # per run: .local is shared by several containers
+cleanup() { [ "$keep" = 1 ] || "${vm[@]}" stop >/dev/null 2>&1 || true; rm -rf -- "$stage"; }
+trap cleanup EXIT
 dirs=()
 start=$(date +%s)
 rc=0
-"$here/run.sh" windows-capture --lang "$langs" --msix "$msix" --out "$out" --stage "$scratch/stage" "${force[@]}" || rc=$?
+"$here/run.sh" windows-capture --lang "$langs" --msix "$msix" --out "$out" --stage "$stage" "${force[@]}" || rc=$?
 for l in "${list[@]}"; do if [ -d "$out/$l" ]; then dirs+=("$out/$l"); fi; done
 [ ${#dirs[@]} -eq 0 ] || "$here/run.sh" windows-check "${dirs[@]}" || rc=1
 echo "windows-capture: ${#list[@]} language(s) in $(( $(date +%s) - start )) s (exit $rc)"

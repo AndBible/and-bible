@@ -199,6 +199,14 @@ def uncovered(image, key=(255, 0, 255)) -> int:
     return hit.histogram()[-1]
 
 
+def desktop_prepared(image, min_fraction: float = 0.97) -> bool:
+    """Whether the guest desktop is set up for capturing: with no app running, the screen is the magenta desktop
+    (auto-hidden taskbar, no pointer, no icons). 97 % tolerates stray pixels (a pointer remnant, a notification
+    edge) but not a visible taskbar: a 48 px bar on 1080 rows is 4.4 % of the screen."""
+    w, h = image.size
+    return (w * h - uncovered(image)) / (w * h) <= 1 - min_fraction
+
+
 def contact_sheet(rows: list[tuple[str, Path | None, Path | None]], out: Path, titles: tuple[str, str]) -> Path:
     """A review sheet: one row per shot, `titles` over the two columns (e.g. hand-made vs scripted), half size."""
     from PIL import Image, ImageDraw

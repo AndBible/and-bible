@@ -194,3 +194,130 @@ def test_complete_rejects_a_leftover_of_an_older_shot_list(tmp_path):
     ("iw", "he", True), ("in", "id", True)])
 def test_same_language(page, ui, same):
     assert same_language(page, ui) is same
+
+
+# --- desktop preparation / guest-setup verification (no VM: a fake Vm object) ---
+
+def _magenta(h=1080, strip=0):
+    im = Image.new("RGB", (1920, h), (255, 0, 255))
+    if strip:
+        im.paste((30, 30, 30), (0, h - strip, 1920, h))
+    return im
+
+
+def test_desktop_prepared_accepts_magenta_and_rejects_a_taskbar():
+    from storeshots.windows import desktop_prepared
+    assert desktop_prepared(_magenta())
+    assert desktop_prepared(_magenta(strip=0).copy())
+    stray = _magenta()
+    stray.paste((0, 0, 0), (0, 0, 40, 40))   # a pointer remnant: 0.08 %
+    assert desktop_prepared(stray)
+    assert not desktop_prepared(_magenta(strip=48))   # 4.4 % of the screen
+    assert not desktop_prepared(Image.new("RGB", (1920, 1080), (0, 0, 0)))
+
+
+def test_check_resolution():
+    from storeshots.windows_driver import check_resolution
+    check_resolution(Image.new("RGB", (1920, 1080)))
+    with pytest.raises(ShotError, match="1280x720"):
+        check_resolution(Image.new("RGB", (1280, 720)))
+
+
+class FakeVm:
+    """Records calls; `ps` answers by substring of the script."""
+    def __init__(self, probe_answers, screen, pfn="PFN"):
+        self.calls, self.probe_answers, self.screen, self.pfn = [], list(probe_answers), screen, pfn
+
+    def ps(self, script, check=True, timeout=300):
+        self.calls.append(("ps", script))
+        if "setup-ok.txt" in script and "Test-Path" in script:
+            return self.probe_answers.pop(0) if len(self.probe_answers) > 1 else self.probe_answers[0]
+        if "PackageFamilyName" in script:
+            return self.pfn
+        if "Get-AppxPackage" in script:
+            return "1.0.0.0"
+        return ""
+
+    def run(self, *args, **kw):
+        self.calls.append(("run", args))
+        return ""
+
+    def shot(self):
+        return self.screen
+
+
+def _install(monkeypatch, tmp_path, vm):
+    from types import SimpleNamespace
+    from storeshots import windows_driver as d
+    monkeypatch.setattr(d, "msix_identity", lambda p: SimpleNamespace(name=d.STORE_IDENTITY, version="1.0.0.0"))
+    monkeypatch.setattr(d.time, "sleep", lambda s: None)
+    return d.install_app(vm, tmp_path / "x.msix", tmp_path)
+
+
+def test_install_app_clears_markers_before_gui_run_and_succeeds(monkeypatch, tmp_path):
+    vm = FakeVm(["", "ok"], _magenta())
+    assert _install(monkeypatch, tmp_path, vm) == "PFN!AndBible"
+    kinds = [c for c in vm.calls if (c[0] == "ps" and "Remove-Item -Force -ErrorAction" in c[1] and "setup-error.txt" in c[1])
+             or (c[0] == "run" and c[1][0] == "gui-run")]
+    assert kinds[0][0] == "ps" and kinds[1][1][0] == "gui-run"   # markers removed, then the script started
+
+
+def test_install_app_reports_the_guest_setup_error(monkeypatch, tmp_path):
+    vm = FakeVm(["", "error Cannot find path HKCU:\\x"], _magenta())
+    with pytest.raises(ShotError, match="guest-setup.ps1 failed: Cannot find path"):
+        _install(monkeypatch, tmp_path, vm)
+
+
+def test_install_app_times_out_without_marker(monkeypatch, tmp_path):
+    from storeshots import windows_driver as d
+    ticks = iter(range(0, 10_000, 40))
+    monkeypatch.setattr(d.time, "monotonic", lambda: next(ticks))
+    vm = FakeVm([""], _magenta())
+    with pytest.raises(ShotError, match="no marker"):
+        _install(monkeypatch, tmp_path, vm)
+
+
+def test_install_app_rejects_an_unprepared_desktop(monkeypatch, tmp_path):
+    vm = FakeVm(["ok"], _magenta(strip=48))
+    with pytest.raises(ShotError, match="desktop is not prepared"):
+        _install(monkeypatch, tmp_path, vm)
+
+
+def test_guest_setup_script_writes_markers():
+    ps = (REPO / "scripts/store-shots/windows/guest-setup.ps1").read_text()
+    assert ps.index("Remove-Item -Force -ErrorAction SilentlyContinue $ok, $err") < ps.index("try {")
+    assert ps.rstrip().index("Set-Content -Path $ok") < ps.rstrip().index("} catch {")
+    assert "Set-Content -Path $err" in ps
+    assert "setup-ok.txt" in ps and "setup-error.txt" in ps
+    # the ok marker is the last step of the try body
+    body = ps[ps.index("try {"):ps.index("} catch {")].rstrip().splitlines()
+    assert "Set-Content -Path $ok" in body[-1]
+
+
+def test_run_language_removes_partial_dir_on_failure(monkeypatch, tmp_path):
+    from storeshots import windows_driver as d
+    monkeypatch.setattr(d, "stage_sword", lambda *a: tmp_path / "s.tar")
+    (tmp_path / "s.tar").write_bytes(b"")
+
+    class V:
+        def run(self, *a, **k): return ""
+        def ps(self, *a, **k): return ""
+    # an empty plan: images are empty, check_png is not called; force a failure in the save/check part instead
+    monkeypatch.setattr(d, "check_png", lambda p: ["boom"])
+    from types import SimpleNamespace
+    shot = SimpleNamespace(file="01-a")
+    monkeypatch.setattr(d, "stage_profile", lambda *a: tmp_path / "p.tar")
+    (tmp_path / "p.tar").write_bytes(b"")
+    monkeypatch.setattr(d, "capture_shot", lambda *a: Image.new("RGB", (1920, 1080)))
+    out = tmp_path / "out" / "fi"
+    with pytest.raises(ShotError, match="boom"):
+        d.run_language(V(), None, "aumid", "fi", [shot], tmp_path / "d.zip", [], "1", out, tmp_path)
+    assert not (tmp_path / "out" / ".fi.partial").exists()
+    assert not out.exists()
+
+
+def test_incomplete_langs_and_empty_output(tmp_path):
+    from storeshots.windows_driver import incomplete_langs
+    if not SUB.exists() or not (SUB / "shots.yaml").exists():
+        pytest.skip("store-screenshots submodule not checked out")
+    assert incomplete_langs(SUB, ["en", "fi"], tmp_path) == ["en", "fi"]   # nothing captured yet

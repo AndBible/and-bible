@@ -32,13 +32,17 @@ import yaml
 from .errors import ShotError
 from .manifest import load_manifest
 from .state import repo_root
-from .windows import (STORE_IDENTITY, WinShot, check_png, complete, device_settings, msix_identity, patch_settings,
-                      same_language, uncovered, windows_plan, workspace_id)
+from .windows import (STORE_IDENTITY, WinShot, check_png, complete, desktop_prepared, device_settings, msix_identity,
+                      patch_settings, same_language, uncovered, windows_plan, workspace_id)
 
 DEVTOOLS_PORT = 9877            # guest port, set for AndBible.exe only (WebView2 AdditionalBrowserArguments policy)
 GUEST_PACKAGE = r"C:\abtest\WindowsApps\AndBible"   # "\WindowsApps\" in the path: the app runs as the Store build
 APP_START_TIMEOUT = 150
 SETTLE_TIMEOUT = 60
+SETUP_TIMEOUT = 180             # guest-setup.ps1 (fire-and-forget through gui-run) must leave its marker within this
+SETUP_OK = "C:\\abtest\\setup-ok.txt"
+SETUP_ERROR = "C:\\abtest\\setup-error.txt"
+SCREEN = (1920, 1080)
 PARK = (960, 11)                # the pointer (invisible) rests on the title bar: nothing there reacts to hover
 
 
@@ -96,7 +100,17 @@ class Vm:
         return any("console" in line and "Active" in line for line in out.splitlines())
 
 
+def check_resolution(image) -> None:
+    if image.size != SCREEN:
+        raise ShotError("vm", f"the VM screen is {image.size[0]}x{image.size[1]}, expected {SCREEN[0]}x{SCREEN[1]}")
+
+
 def boot_and_logon(vm: Vm) -> None:
+    _boot_and_logon(vm)
+    check_resolution(vm.shot())
+
+
+def _boot_and_logon(vm: Vm) -> None:
     if not vm.running():
         log("starting the VM (1920x1080)")
         vm.run("start", timeout=120)
@@ -157,17 +171,38 @@ def install_app(vm: Vm, msix: Path, work: Path) -> str:
     cur.write_bytes(blank_cursor())
     vm.run("scp-to", str(cur), "C:/abtest/blank.cur")
     vm.run("scp-to", str(Path(__file__).resolve().parents[1] / "windows" / "guest-setup.ps1"), "C:/abtest/guest-setup.ps1")
+    vm.ps(f"Remove-Item -Force -ErrorAction SilentlyContinue {SETUP_OK}, {SETUP_ERROR}")
     vm.run("gui-run", f"powershell -NoProfile -ExecutionPolicy Bypass -File C:\\abtest\\guest-setup.ps1 -Package"
            f" {GUEST_PACKAGE} -Cursor C:\\abtest\\blank.cur")
+    wait_for_setup(vm)
     end = time.monotonic() + 120
     while time.monotonic() < end:
         pfn = vm.ps("(Get-AppxPackage -Name SykerSoftware.AndBibleBibleStudy | ? InstallLocation -eq"
                     f" '{GUEST_PACKAGE}' | ? Version -eq '{ident.version}').PackageFamilyName", check=False).strip()
         if pfn:
             time.sleep(10)   # Explorer restart
+            if not desktop_prepared(vm.shot()):
+                raise ShotError("vm", "the desktop is not prepared (taskbar, icons or pointer visible with no app"
+                                      " running); guest-setup.ps1 did not take effect (C:\\abtest\\gui\\*.log)")
             return f"{pfn}!AndBible"
         time.sleep(3)
     raise ShotError("msix", "the package did not register (C:\\abtest\\gui\\*.log in the guest)")
+
+
+def wait_for_setup(vm: Vm, timeout: float = SETUP_TIMEOUT) -> None:
+    """guest-setup.ps1 runs fire-and-forget in the console session; it writes setup-ok.txt as its last step or
+    setup-error.txt with the error. Neither within `timeout` is a failure too."""
+    probe = (f"if (Test-Path {SETUP_ERROR}) {{ 'error ' + (Get-Content -Raw {SETUP_ERROR}) }}"
+             f" elseif (Test-Path {SETUP_OK}) {{ 'ok' }}")
+    end = time.monotonic() + timeout
+    while time.monotonic() < end:
+        out = vm.ps(probe, check=False).strip()
+        if out.startswith("error"):
+            raise ShotError("vm", f"guest-setup.ps1 failed: {out[5:].strip()}")
+        if out == "ok":
+            return
+        time.sleep(3)
+    raise ShotError("vm", f"guest-setup.ps1 left no marker within {timeout:.0f} s (C:\\abtest\\gui\\*.log in the guest)")
 
 
 class DevTools:
@@ -387,20 +422,41 @@ def run_language(vm: Vm, dt: DevTools, aumid: str, lang: str, plan: list[WinShot
         log(f"{lang} {shot.file}: {time.monotonic() - ts:.0f} s")
     tmp = out_dir.parent / f".{out_dir.name}.partial"
     shutil.rmtree(tmp, ignore_errors=True)
-    tmp.mkdir(parents=True)
-    for name, image in images.items():
-        image.save(tmp / f"{name}.png", format="PNG", optimize=True)
-    problems = [p for s in plan for p in check_png(tmp / f"{s.file}.png")]
-    if problems:
-        raise ShotError(lang, "; ".join(problems))
-    if out_dir.exists():
-        for old in out_dir.glob("*.png"):
-            old.unlink()
-    out_dir.mkdir(parents=True, exist_ok=True)
-    for f in tmp.iterdir():
-        f.replace(out_dir / f.name)
-    tmp.rmdir()
+    try:
+        tmp.mkdir(parents=True)
+        for name, image in images.items():
+            image.save(tmp / f"{name}.png", format="PNG", optimize=True)
+        problems = [p for s in plan for p in check_png(tmp / f"{s.file}.png")]
+        if problems:
+            raise ShotError(lang, "; ".join(problems))
+        if out_dir.exists():
+            for old in out_dir.glob("*.png"):
+                old.unlink()
+        out_dir.mkdir(parents=True, exist_ok=True)
+        for f in tmp.iterdir():
+            f.replace(out_dir / f.name)
+        tmp.rmdir()
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)   # a failure leaves no .partial behind
     return time.monotonic() - t0
+
+
+def incomplete_langs(sub: Path, langs: list[str], out_root: Path) -> list[str]:
+    """The languages whose PNG set in out_root/<lang> is not complete (see windows.complete)."""
+    shots = load_manifest(sub / "shots.yaml")
+    en_content = yaml.safe_load((sub / "demo-content" / "en" / "content.yaml").read_text())
+    out = []
+    for lang in langs:
+        content = yaml.safe_load((sub / "demo-content" / lang / "content.yaml").read_text())
+        if not complete(out_root / lang, windows_plan(shots, lang, content, en_content)):
+            out.append(lang)
+    return out
+
+
+def cmd_incomplete(args) -> int:
+    langs = [l for l in args.lang.split(",") if l]
+    print(",".join(incomplete_langs(repo_root() / "store-screenshots", langs, Path(args.out))))
+    return 0
 
 
 def cmd_capture(args) -> int:
@@ -441,10 +497,13 @@ def cmd_capture(args) -> int:
                 try:
                     timings[lang] = run_language(vm, dt, aumid, lang, plan, demo_zip, modules, notice_version,
                                                  out_root / lang, stage)
-                except ShotError as e:   # the next language still runs; a rerun retries this one
+                except Exception as e:   # the next language still runs; a rerun retries this one
                     failed.append(lang)
-                    log(f"{lang}: FAILED: {e}")
-                    vm.ps("Get-Process AndBible -ErrorAction SilentlyContinue | Stop-Process -Force", check=False)
+                    log(f"{lang}: FAILED: {type(e).__name__}: {e}")
+                    try:
+                        vm.ps("Get-Process AndBible -ErrorAction SilentlyContinue | Stop-Process -Force", check=False)
+                    except Exception as e2:
+                        log(f"{lang}: could not stop the app: {type(e2).__name__}: {e2}")
                     continue
                 log(f"{lang}: done in {timings[lang]:.0f} s -> {out_root / lang}")
         finally:
@@ -459,6 +518,10 @@ def cmd_capture(args) -> int:
 
 
 def register(sub) -> None:
+    p = sub.add_parser("windows-incomplete", help="print the languages (comma separated) not yet complete in --out")
+    p.add_argument("--lang", required=True)
+    p.add_argument("--out", required=True)
+    p.set_defaults(handler=cmd_incomplete)
     p = sub.add_parser("windows-capture", help="capture the Microsoft Store screenshots of languages in the Windows VM")
     p.add_argument("--lang", required=True, help="app locale codes, comma separated (e.g. en,fi)")
     p.add_argument("--msix", required=True, help="the Store-identity MSIX (CI artifact andbible-desktop-windows-x64-msix)")
