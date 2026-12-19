@@ -21,12 +21,14 @@ while [ $# -gt 0 ]; do case "$1" in
 esac; done
 here="$(cd "$(dirname "$0")" && pwd)"
 repo="$(git -C "$here" rev-parse --show-toplevel)"
-work="${STORE_SHOTS_WORK:-$repo/.local/store-shots}"
+work=$(realpath -m -- "${STORE_SHOTS_WORK:-$repo/.local/store-shots}")   # run.sh works in its own directory
+export STORE_SHOTS_WORK="$work"
 scratch="$repo/.local/store-shots-windows"
 out=$(realpath -m -- "${out:-$repo/store-screenshots/windows}")   # run.sh works in its own directory
 if [ -n "$group" ]; then
     [ -z "$langs" ] || { echo "--lang and --group exclude each other" >&2; exit 2; }
-    langs=$("$here/run.sh" windows-langs --group "$group" 2>/dev/null)
+    langs=$("$here/run.sh" windows-langs --group "$group")
+    [ -n "$langs" ] || { echo "group $group is empty" >&2; exit 2; }
 fi
 [ -n "$langs" ] || { echo "--lang or --group required" >&2; exit 2; }
 if [ -z "$msix" ]; then
@@ -35,7 +37,8 @@ if [ -z "$msix" ]; then
 fi
 msix=$(realpath -- "$msix")
 vm=(bash "$repo/scripts/windows-vm.sh")
-if pgrep -x qemu-system-x86 >/dev/null 2>&1 && ! "${vm[@]}" status 2>/dev/null | grep -q '^running'; then
+vm_status=$("${vm[@]}" status 2>/dev/null || true)
+if pgrep -x qemu-system-x86 >/dev/null 2>&1 && [[ $vm_status != running* ]]; then
     echo "windows-capture: a QEMU process runs that is not this container's Windows VM (the Android emulator?); stop it first" >&2
     exit 1
 fi
@@ -43,7 +46,7 @@ fi
 IFS=, read -r -a list <<<"$langs"
 for l in "${list[@]}"; do
     "$here/prepare-lang.sh" "$l" >/dev/null
-    "$here/run.sh" modules --lang "$l" --out "$work/modules" 2>/dev/null > "$work/$l/modules.list"
+    "$here/run.sh" modules --lang "$l" --out "$work/modules" > "$work/$l/modules.list"
 done
 
 mkdir -p "$scratch/stage"
@@ -51,7 +54,9 @@ stop_vm() { [ "$keep" = 1 ] || "${vm[@]}" stop >/dev/null 2>&1 || true; }
 trap stop_vm EXIT
 dirs=()
 start=$(date +%s)
-"$here/run.sh" windows-capture --lang "$langs" --msix "$msix" --out "$out" --stage "$scratch/stage" "${force[@]}"
-for l in "${list[@]}"; do [ -d "$out/$l" ] && dirs+=("$out/$l"); done
-"$here/run.sh" windows-check "${dirs[@]}"
-echo "windows-capture: ${#list[@]} language(s) in $(( $(date +%s) - start )) s"
+rc=0
+"$here/run.sh" windows-capture --lang "$langs" --msix "$msix" --out "$out" --stage "$scratch/stage" "${force[@]}" || rc=$?
+for l in "${list[@]}"; do if [ -d "$out/$l" ]; then dirs+=("$out/$l"); fi; done
+[ ${#dirs[@]} -eq 0 ] || "$here/run.sh" windows-check "${dirs[@]}" || rc=1
+echo "windows-capture: ${#list[@]} language(s) in $(( $(date +%s) - start )) s (exit $rc)"
+exit "$rc"

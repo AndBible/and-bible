@@ -11,7 +11,7 @@ from PIL import Image
 from storeshots.errors import ShotError
 from storeshots.locales import ANDROID_LOCALES
 from storeshots.manifest import load_manifest
-from storeshots.windows import (check_png, complete, device_settings, group, msix_identity, patch_settings,
+from storeshots.windows import (check_png, complete, device_settings, group, msix_identity, patch_settings, same_language,
                                 store_langs, ui_tag, uncovered, windows_plan, workspace_id)
 from storeshots.windows_driver import blank_cursor
 
@@ -176,3 +176,21 @@ def test_blank_cursor_is_a_transparent_cur():
     assert data[:6] == b"\x00\x00\x02\x00\x01\x00"            # reserved, type 2 (cursor), one image
     assert len(data) == 22 + 40 + 8 + 128 + 128
     assert data[-128:] == b"\xff" * 128                         # AND mask: every pixel transparent
+
+
+def test_complete_rejects_a_leftover_of_an_older_shot_list(tmp_path):
+    plan = windows_plan(load_manifest(SUB / "shots.yaml"), "tr", content("tr"), content("en"))
+    for s in plan:
+        Image.new("RGB", (1920, 1080)).save(tmp_path / f"{s.file}.png")
+    assert complete(tmp_path, plan)
+    Image.new("RGB", (1920, 1080)).save(tmp_path / "05-night-split.png")
+    assert not complete(tmp_path, plan)
+
+
+@pytest.mark.parametrize("page, ui, same", [
+    ("fi", "fi", True), ("fi-FI", "fi", True), ("en", "fi", False),
+    ("zh-Hans", "zh-Hans", True), ("zh-Hant", "zh-Hans", False), ("zh", "zh-Hans", False),
+    ("sr-Latn", "sr-RS", False), ("pt-BR", "pt-BR", True), ("pt", "pt-BR", False),
+    ("iw", "he", True), ("in", "id", True)])
+def test_same_language(page, ui, same):
+    assert same_language(page, ui) is same

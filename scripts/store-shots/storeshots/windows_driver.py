@@ -33,7 +33,7 @@ from .errors import ShotError
 from .manifest import load_manifest
 from .state import repo_root
 from .windows import (STORE_IDENTITY, WinShot, check_png, complete, device_settings, msix_identity, patch_settings,
-                      uncovered, windows_plan, workspace_id)
+                      same_language, uncovered, windows_plan, workspace_id)
 
 DEVTOOLS_PORT = 9877            # guest port, set for AndBible.exe only (WebView2 AdditionalBrowserArguments policy)
 GUEST_PACKAGE = r"C:\abtest\WindowsApps\AndBible"   # "\WindowsApps\" in the path: the app runs as the Store build
@@ -329,6 +329,8 @@ def capture_shot(vm: Vm, dt: DevTools, aumid: str, lang: str, shot: WinShot, pro
     pages: list[dict] = []
     while time.monotonic() < end and not pages:
         time.sleep(3)
+        if dt.proc.poll() is not None:
+            raise ShotError("devtools", "the SSH tunnel to the guest ended")
         pages = dt.pages()
     if not pages:
         raise ShotError(shot.id, f"no BibleView appeared within {APP_START_TIMEOUT} s")
@@ -337,7 +339,7 @@ def capture_shot(vm: Vm, dt: DevTools, aumid: str, lang: str, shot: WinShot, pro
     if want_night not in url:
         raise ShotError(shot.id, f"BibleView is not in the expected mode ({want_night}): {url}")
     page_lang = url.split("lang=")[1].split("&")[0] if "lang=" in url else ""
-    if page_lang.split("-")[0].lower() != ui_lang.split("-")[0].lower():
+    if not same_language(page_lang, ui_lang):
         raise ShotError(shot.id, f"BibleView language {page_lang!r}, expected {ui_lang!r}")
     time.sleep(5)
     for attempt in range(3):
@@ -427,7 +429,8 @@ def cmd_capture(args) -> int:
         return 0
     vm = Vm(repo)
     stage = Path(tempfile.mkdtemp(prefix="windows-capture-", dir=args.stage))
-    timings = {}
+    timings: dict[str, float] = {}
+    failed: list[str] = []
     try:
         boot_and_logon(vm)
         aumid = install_app(vm, msix, stage)
@@ -435,14 +438,23 @@ def cmd_capture(args) -> int:
         try:
             for lang, plan, demo_zip, modules in todo:
                 log(f"{lang}: {len(plan)} shots")
-                timings[lang] = run_language(vm, dt, aumid, lang, plan, demo_zip, modules, notice_version,
-                                             out_root / lang, stage)
+                try:
+                    timings[lang] = run_language(vm, dt, aumid, lang, plan, demo_zip, modules, notice_version,
+                                                 out_root / lang, stage)
+                except ShotError as e:   # the next language still runs; a rerun retries this one
+                    failed.append(lang)
+                    log(f"{lang}: FAILED: {e}")
+                    vm.ps("Get-Process AndBible -ErrorAction SilentlyContinue | Stop-Process -Force", check=False)
+                    continue
                 log(f"{lang}: done in {timings[lang]:.0f} s -> {out_root / lang}")
         finally:
             dt.close()
     finally:
         shutil.rmtree(stage, ignore_errors=True)
     log("times: " + ", ".join(f"{l} {t:.0f} s" for l, t in timings.items()))
+    if failed:
+        log(f"failed: {','.join(failed)} (rerun with --lang {','.join(failed)})")
+        return 1
     return 0
 
 

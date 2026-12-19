@@ -170,8 +170,24 @@ def check_png(path: Path) -> list[str]:
 
 
 def complete(out_dir: Path, plan: list[WinShot]) -> bool:
-    """A language is done when every planned PNG is there and valid (a run writes them all at once)."""
+    """A language is done when exactly the planned PNGs are there and valid (a run writes them all at once); a
+    leftover of an older shot list counts as not done, so the rerun replaces the set."""
+    if {p.name for p in out_dir.glob("*.png")} != {f"{s.file}.png" for s in plan}:
+        return False
     return all(not check_png(out_dir / f"{s.file}.png") for s in plan)
+
+
+_ALIASES = {"iw": "he", "in": "id"}
+
+
+def same_language(page_lang: str, ui_lang: str) -> bool:
+    """Whether BibleView's `lang` (from its URL) is the UI language asked for. The whole tag counts when it names a
+    script or region (zh-Hans vs zh-Hant, sr-Latn vs sr-RS); a bare language also accepts a region on the page side."""
+    def norm(tag: str) -> list[str]:
+        parts = tag.replace("_", "-").lower().split("-")
+        return [_ALIASES.get(parts[0], parts[0])] + parts[1:]
+    page, ui = norm(page_lang), norm(ui_lang)
+    return page == ui if len(ui) > 1 else page[0] == ui[0]
 
 
 def uncovered(image, key=(255, 0, 255)) -> int:
