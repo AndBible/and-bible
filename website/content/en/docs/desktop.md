@@ -5,9 +5,9 @@
     AndBible for Windows and Linux is new in AndBible 6.0, which is in public beta. Please
     [report the problems you find](#reporting-a-bug).
 
-AndBible runs on Windows and Linux as well as on Android, iPhone, iPad and Mac. It is the same app; see [Platform differences](platform_differences.md) for what differs. The recommended way to get AndBible for Windows is the [Microsoft Store](https://apps.microsoft.com/detail/9MZ52K1LQRBZ), which keeps it up to date. The Linux `.deb` and AppImage of the beta are on the newest *Beta release* on the [GitHub releases page]({{ beta_release }}). For step-by-step installation see [Getting started](getting_started.md).
+AndBible runs on Windows and Linux as well as on Android, iPhone, iPad and Mac. It is the same app; see [Platform differences](platform_differences.md) for what differs. The recommended way to get AndBible for Windows is the [Microsoft Store](https://apps.microsoft.com/detail/9MZ52K1LQRBZ), which keeps it up to date. The easiest way to get AndBible for Linux is the [Snap Store](https://snapcraft.io/andbible) (`sudo snap install andbible --beta` for the beta), which keeps it up to date. The Linux `.deb` and AppImage of the beta are on the newest *Beta release* on the [GitHub releases page]({{ beta_release }}). For step-by-step installation see [Getting started](getting_started.md).
 <!-- else -->
-AndBible runs on Windows and Linux as well as on Android, iPhone, iPad and Mac. It is the same app; see [Platform differences](platform_differences.md) for what differs. The recommended way to get AndBible for Windows is the [Microsoft Store](https://apps.microsoft.com/detail/9MZ52K1LQRBZ), which keeps it up to date. The Linux `.deb` and AppImage are on [GitHub Releases](https://github.com/AndBible/and-bible/releases/latest). For step-by-step installation see [Getting started](getting_started.md).
+AndBible runs on Windows and Linux as well as on Android, iPhone, iPad and Mac. It is the same app; see [Platform differences](platform_differences.md) for what differs. The recommended way to get AndBible for Windows is the [Microsoft Store](https://apps.microsoft.com/detail/9MZ52K1LQRBZ), which keeps it up to date. The easiest way to get AndBible for Linux is the [Snap Store](https://snapcraft.io/andbible) (`sudo snap install andbible`), which keeps it up to date. The Linux `.deb` and AppImage are on [GitHub Releases](https://github.com/AndBible/and-bible/releases/latest). For step-by-step installation see [Getting started](getting_started.md).
 <!-- end -->
 
 ![AndBible on Linux: the King James Version with Strong's numbers beside a Greek dictionary entry](images/desktop-linux.webp)
@@ -63,7 +63,28 @@ registrations, but does not change choices you saved yourself.
 
 ## Linux packages
 
-The `andbible` `.deb` includes Chromium (KCEF), as does the AppImage.
+AndBible for Linux comes as a snap, a `.deb` and an AppImage, all for 64-bit Linux (amd64 / x86_64). The
+`andbible` `.deb` includes Chromium (KCEF), as do the AppImage and the snap.
+
+### Snap
+
+The snap is published on the [Snap Store](https://snapcraft.io/andbible). Install it with
+`sudo snap install andbible`.
+<!-- if beta -->
+The `--beta` option (`sudo snap install andbible --beta`) selects the public beta channel.
+<!-- end -->
+snapd updates it automatically in the background, so the app's own update check is off in the snap and
+its update settings are not shown.
+
+The snap runs confined. It can use the network and read and write your home folder, so the file
+dialogs reach your documents and downloads. Hidden folders in your home folder are not reachable from
+it, and neither are USB drives or other removable media until you allow it with
+`sudo snap connect andbible:removable-media`. If you need a module or backup from such a place, copy it
+into your home folder first.
+
+Sync credentials are kept in a protected file (readable only by you) in the snap's data folder, not in
+a system password manager. Data locations are listed under [Where your data lives](#where-your-data-lives).
+To remove the snap together with its data, use `sudo snap remove --purge andbible`.
 
 ### Opening backups and document files on Linux
 
@@ -78,7 +99,7 @@ not automatically open AndBible either.
   use **Load Documents From Files**. See [Load Documents](documents.md#load-documents).
 - Alternatively, use your file manager's **Open with** action and select AndBible. You may need
   to show all applications or enter a custom command, such as `/opt/andbible/bin/andbible` for the
-  `.deb` install (or the path to your AppImage). Do not select **Always use** unless you want
+  `.deb` install (or the path to your AppImage; the snap is started with `snap run andbible`). Do not select **Always use** unless you want
   AndBible to handle all files of that type. You can also pass a file on the command line:
   `/opt/andbible/bin/andbible /path/to/backup.abdb.zip`.
 
@@ -167,7 +188,7 @@ horizontal mouse wheel or a sideways touchpad gesture acts as a swipe gesture.
 
 ## Update checks
 
-The Microsoft Store version does not use this check: the Store updates it. Eligible GitHub builds ask whether to check for updates. If you agree, AndBible contacts GitHub once a week by default. GitHub sees your IP address and the app version in the user agent. No cookies or device identifier are sent. Use **Check for updates** in *Application preferences* (in the main menu; the row is at the end of the list) to choose how often: daily, weekly, monthly or never. An earlier "yes" becomes weekly and an earlier "no" becomes never. When a newer version is found, choose **Download** to open its GitHub release page; you install it yourself. **What's new** opens the release notes on andbible.org for the offered version, or this update-checks guide if that version has no release-notes page yet. The update offer stays available after you open the notes, so you can still download, postpone or skip that version. Reading the notes does not skip the version or postpone the next reminder. Instead of installing, you can choose **Remind me tomorrow**, **Remind me in a week** or **Remind me in a month**; AndBible then stays quiet until that time, even across restarts. **Skip this version** hides that release and offers only a newer one. To stop checking, select **Don't notify me about updates** before closing the offer, which sets **Check for updates** to never. You can turn checks back on using **Check for updates** in *Application preferences*. The update check never offers a release that is less stable than the one you have installed.
+The Microsoft Store version and the Linux snap do not use this check: the Store and snapd update them. Eligible GitHub builds ask whether to check for updates. If you agree, AndBible contacts GitHub once a week by default. GitHub sees your IP address and the app version in the user agent. No cookies or device identifier are sent. Use **Check for updates** in *Application preferences* (in the main menu; the row is at the end of the list) to choose how often: daily, weekly, monthly or never. An earlier "yes" becomes weekly and an earlier "no" becomes never. When a newer version is found, choose **Download** to open its GitHub release page; you install it yourself. **What's new** opens the release notes on andbible.org for the offered version, or this update-checks guide if that version has no release-notes page yet. The update offer stays available after you open the notes, so you can still download, postpone or skip that version. Reading the notes does not skip the version or postpone the next reminder. Instead of installing, you can choose **Remind me tomorrow**, **Remind me in a week** or **Remind me in a month**; AndBible then stays quiet until that time, even across restarts. **Skip this version** hides that release and offers only a newer one. To stop checking, select **Don't notify me about updates** before closing the offer, which sets **Check for updates** to never. You can turn checks back on using **Check for updates** in *Application preferences*. The update check never offers a release that is less stable than the one you have installed.
 <!-- if beta -->
 
 **Offer public beta updates** (also in *Application preferences*) decides whether public beta versions are offered. It is on by default when you have a public beta installed and off by default when you have a production release installed. Turn it on in a production install to be offered newer public betas. Turn it off in a beta install to be offered production releases only: you then wait until a production release is newer than your beta, and are never moved to an older version. The setting is not shown for MSIX package installs (such as the Microsoft Store version) and development installs, which do not use this update check, nor for developer test builds, which always see every channel.
@@ -183,6 +204,8 @@ A module that fails during discovery is logged and skipped so the remaining docu
 ## Where your data lives
 
 On Linux, AndBible stores data in `$XDG_DATA_HOME/andbible` (normally `~/.local/share/andbible`), configuration in `$XDG_CONFIG_HOME/andbible` (normally `~/.config/andbible`), and cache in `$XDG_CACHE_HOME/andbible` (normally `~/.cache/andbible`).
+
+In the snap, everything is kept under `~/snap/andbible/common/`: data in `~/snap/andbible/common/data/andbible` (Bible documents in its `sword` folder), configuration in `~/snap/andbible/common/config/andbible` and cache below the same folder.
 
 On Windows, data is in `%APPDATA%\AndBible`, configuration in its `config` subdirectory, and cache in `%LOCALAPPDATA%\AndBible\cache`. Bible documents are stored in the `sword` directory under the data directory.
 

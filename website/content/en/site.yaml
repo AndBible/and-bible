@@ -50,7 +50,7 @@ getapp:
     - {icon: android, name: Google Play, note: Android, url: "https://play.google.com/store/apps/details?id=net.bible.android.activity"}
     - {icon: apple, name: App Store, note: "iPhone, iPad & Mac", url: "https://apps.apple.com/us/app/andbible-bible-study/id6774904527"}
     - {icon: windows, name: Microsoft Store, note: Windows, url: "https://apps.microsoft.com/detail/9MZ52K1LQRBZ"}
-    - {icon: linux, name: Linux, note: ".deb, AppImage", url: "https://github.com/AndBible/and-bible/releases/latest"}
+    - {icon: linux, name: Snap Store, note: "Linux · also .deb, AppImage", url: "https://snapcraft.io/andbible"}
   others:
     - {name: F-Droid, url: "https://f-droid.org/packages/net.bible.android.activity/"}
     - {name: GitHub, url: "https://github.com/AndBible/and-bible/releases/latest"}
@@ -65,11 +65,11 @@ getapp:
     banner: "**AndBible 6.0 is in public beta.** [What's new](/docs/releases/release_6_0/) · [How to join](/2026/11/07/andbible-6-0-public-beta/)"
     stores:
       - {icon: android, name: Google Play, note: "Android · join the beta", url: "{{ play_beta }}"}
-      - {icon: android, name: GitHub, note: "Android APK · beta", url: "{{ beta_release }}"}
+      - {icon: android, name: GitHub, note: "Android APK, Linux .deb & AppImage · beta", url: "{{ beta_release }}"}
       - {icon: apple, name: TestFlight, note: "iPhone, iPad & Mac · beta", url: "{{ testflight }}", when: testflight}
       - {icon: apple, name: App Store, note: "iPhone, iPad & Mac · 6.0 beta soon", url: "https://apps.apple.com/us/app/andbible-bible-study/id6774904527", when: not testflight}
       - {icon: windows, name: Microsoft Store, note: "Windows · beta", url: "https://apps.microsoft.com/detail/9MZ52K1LQRBZ"}
-      - {icon: linux, name: Linux, note: ".deb, AppImage · beta", url: "{{ beta_release }}"}
+      - {icon: linux, name: Snap Store, note: "Linux · beta channel", url: "https://snapcraft.io/andbible"}
     others_intro: Stable version on
     others:
       - {name: Google Play, url: "https://play.google.com/store/apps/details?id=net.bible.android.activity"}
