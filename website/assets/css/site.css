@@ -188,7 +188,7 @@ img { max-width: 100%; height: auto; }
 /* Phone: a fixed bezel with the app screens inside. Only the top of the phone shows (the card clips it and a
    fade to the card surface softens the cut). Without the script the first screen stays; appshots.js stacks
    the screens, crossfades them and slowly scrolls each one up. */
-.phone { position: relative; width: min(240px, 70%); height: 270px; margin: 0 auto; padding: 8px 8px 0; align-self: center;
+.phone { position: relative; width: min(240px, 70%); height: 230px; margin: 0 auto; padding: 8px 8px 0; align-self: center;
   background: var(--bezel); border-radius: 26px 26px 0 0; box-shadow: 0 0 0 1px var(--border); }
 .phone__screen { position: relative; height: 100%; margin: 0; padding: 0; list-style: none; overflow: hidden;
   background: var(--surface); border-radius: 18px 18px 0 0; }
