@@ -461,9 +461,20 @@ def test_blog_cards_go_two_per_row_in_medium_windows():
     assert 'class="post-list post-list--home"' in home
 
 
+def test_store_crop_drops_the_status_bar_and_stays_inside_the_framed_screen():
+    """The crop drops the status bar and stays inside the device screen of the framed shot (frames.yaml lives in the
+    store-screenshots submodule, which the Website CI job does not check out)."""
+    from sitegen import appshots
+
+    if not appshots.FRAMES.exists():
+        pytest.skip("store-screenshots submodule not checked out")
+    left, top, right, bottom = appshots.framed_screen_rect()
+    c = appshots.STORE_CROP
+    assert left <= c[0] and c[2] <= right and top < c[1] and c[3] < bottom
+
+
 def test_store_appshots_follow_the_manifest_order_and_crop_the_app(tmp_path):
-    """File NN of the Play phone set is the NN-th play-phone shot of shots.yaml; the crop drops the status bar
-    and stays inside the device screen of the framed shot."""
+    """File NN of the Play phone set is the NN-th play-phone shot of shots.yaml, cropped and written as webp."""
     from PIL import Image
 
     from sitegen import appshots
@@ -478,9 +489,6 @@ def test_store_appshots_follow_the_manifest_order_and_crop_the_app(tmp_path):
         Image.new("RGB", (1080, 1920), (n * 30, 0, 0)).save(source / f"{n:02d}.jpg")
     files = appshots.store_files(source, manifest)
     assert [f.name for f in files] == ["05.jpg", "03.jpg", "04.jpg", "01.jpg", "02.jpg", "07.jpg"]
-    left, top, right, bottom = appshots.framed_screen_rect()
-    c = appshots.STORE_CROP
-    assert left <= c[0] and c[2] <= right and top < c[1] and c[3] < bottom
     written = appshots.build_store(source, tmp_path / "out", manifest)
     with Image.open(written[0]) as image:
         assert image.width == appshots.WIDTH
