@@ -35,12 +35,25 @@ def module_url(repos: dict[str, tuple[str, str]], repo: str, initials: str) -> s
 
 def modules_for(path: Path, lang: str) -> list[tuple[str, str]]:
     """The modules to install for a language; a language without its own entry uses the English list (its Bible
-    is English: `ca` has no Bible in the app's repositories). Entries come in the two forms of modules_resolve."""
-    from .modules_resolve import language_entry
+    is English: `ca` has no Bible in the app's repositories). Entries come in the two forms of modules_resolve. A
+    partial Bible's english_books windows (demo-content/<lang>/content.yaml) add the English module they keep."""
+    from .modules_resolve import english_documents, language_entry
     from .locales import locale_for
     locale_for(lang)  # unknown codes raise instead of silently getting English
     table = yaml.safe_load(Path(path).read_text()) or {}
-    return language_entry(table, lang if lang in table else "en")["modules"]
+    entry = language_entry(table, lang if lang in table else "en")
+    modules = list(entry["modules"])
+    if entry["english_books"]:   # partial Bible: its english_books windows keep the English module (NASB)
+        content_path = Path(path).parent / lang / "content.yaml"
+        if not content_path.exists():
+            raise ShotError(lang, f"english_books needs {content_path}")
+        wanted = english_documents(yaml.safe_load(content_path.read_text()), entry)
+        english = dict(language_entry(table, "en")["modules"])
+        if missing := wanted - set(english):
+            raise ShotError(lang, f"english_books windows use {sorted(missing)}, not in the en module list")
+        have = {initials for initials, _ in modules}
+        modules += [(m, english[m]) for m in sorted(wanted - have)]
+    return modules
 
 
 def _download(initials: str, url: str, dest: Path) -> None:

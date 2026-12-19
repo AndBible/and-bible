@@ -67,3 +67,10 @@ def test_entries_from_table_skip_fallback_rows():
 
 def test_resolved_content_drops_the_plan_only_search_word():
     assert "search_query" not in mr.resolve_content({**CONTENT, "search_query": "amor"}, {"slots": {}, "english_books": []})
+
+
+def test_english_documents_are_the_slot_modules_kept_in_english_books():
+    entry = {"slots": {"NASB": "Est", "BSB": "Est"}, "modules": [], "english_books": ["Jer"]}
+    assert mr.english_documents(CONTENT, entry) == {"NASB"}
+    assert mr.english_documents(CONTENT, {**entry, "english_books": []}) == set()
+    assert mr.english_documents(CONTENT, {**entry, "english_books": ["Ps"]}) == set()   # no Ps window

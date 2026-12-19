@@ -43,7 +43,9 @@ SETUP_TIMEOUT = 180             # guest-setup.ps1 (fire-and-forget through gui-r
 SETUP_OK = "C:\\abtest\\setup-ok.txt"
 SETUP_ERROR = "C:\\abtest\\setup-error.txt"
 SCREEN = (1920, 1080)
-DESKTOP_CHECKS = 20             # magenta-desktop checks 3 s apart after the setup
+DESKTOP_CHECKS = 30             # magenta-desktop checks 3 s apart after the setup
+DESKTOP_STABLE = 3              # ... of which this many in a row must pass
+SHELL_UP_S = 10                 # Explorer must have been running this long (it restarts with the taskbar shown)
 PARK = (960, 11)                # the pointer (invisible) rests on the title bar: nothing there reacts to hover
 
 
@@ -182,15 +184,29 @@ def install_app(vm: Vm, msix: Path, work: Path) -> str:
         pfn = vm.ps("(Get-AppxPackage -Name SykerSoftware.AndBibleBibleStudy | ? InstallLocation -eq"
                     f" '{GUEST_PACKAGE}' | ? Version -eq '{ident.version}').PackageFamilyName", check=False).strip()
         if pfn:
-            # Explorer restarts with the taskbar shown and hides it later; a slow guest or a toast takes a while
-            for _ in range(DESKTOP_CHECKS):
-                time.sleep(3)
-                if desktop_prepared(vm.shot()):
-                    return f"{pfn}!AndBible"
+            if wait_desktop_prepared(vm):
+                return f"{pfn}!AndBible"
             raise ShotError("vm", "the desktop is not prepared (not a magenta screen with no app running: taskbar"
                                   " or a window visible); guest-setup.ps1 did not take effect (C:\\abtest\\gui\\*.log)")
         time.sleep(3)
     raise ShotError("msix", "the package did not register (C:\\abtest\\gui\\*.log in the guest)")
+
+
+def wait_desktop_prepared(vm: Vm) -> bool:
+    """Whether the desktop becomes prepared and stays so: Explorer running for SHELL_UP_S and DESKTOP_STABLE magenta
+    screens in a row. guest-setup.ps1 kills Explorer; until Winlogon has restarted it the screen is all magenta with no
+    taskbar, and an app started in that gap gets the taskbar over it and is not maximised by Win+Up (the first language
+    of each group run, af/hu/ru, failed so). Explorer then shows the taskbar and hides it later; a slow guest or a toast
+    takes a while."""
+    in_row = 0
+    for _ in range(DESKTOP_CHECKS):
+        time.sleep(3)
+        shell = vm.ps("@(Get-Process explorer -ErrorAction SilentlyContinue | ? { $_.StartTime -lt"
+                      f" (Get-Date).AddSeconds(-{SHELL_UP_S}) }}).Count", check=False).strip()
+        in_row = in_row + 1 if shell not in ("", "0") and desktop_prepared(vm.shot()) else 0
+        if in_row >= DESKTOP_STABLE:
+            return True
+    return False
 
 
 def wait_for_setup(vm: Vm, timeout: float = SETUP_TIMEOUT) -> None:
@@ -207,6 +223,19 @@ def wait_for_setup(vm: Vm, timeout: float = SETUP_TIMEOUT) -> None:
             return
         time.sleep(3)
     raise ShotError("vm", f"guest-setup.ps1 left no marker within {timeout:.0f} s (C:\\abtest\\gui\\*.log in the guest)")
+
+
+def save_diagnostic(vm: Vm, name: str) -> None:
+    """Keeps the current VM screen as <work>/diag/<name>.png before a failure is raised (the app is still running), so
+    the cause (a dialog, a crash, a window that is not maximised) can be seen afterwards."""
+    try:
+        work = Path(os.environ.get("STORE_SHOTS_WORK") or vm.repo / ".local" / "store-shots")
+        (work / "diag").mkdir(parents=True, exist_ok=True)
+        path = work / "diag" / f"{name}.png"
+        vm.shot().save(path)
+        log(f"diagnostic screenshot: {path}")
+    except Exception as e:   # never hide the real failure
+        log(f"no diagnostic screenshot: {type(e).__name__}: {e}")
 
 
 class DevTools:
@@ -387,11 +416,16 @@ def capture_shot(vm: Vm, dt: DevTools, aumid: str, lang: str, shot: WinShot, pro
         if settled(vm, timeout=40) is not None:
             break
         log(f"{shot.file}: window not maximised or not settled (attempt {attempt + 1})")
+        save_diagnostic(vm, f"{lang}-{shot.file}-maximise-{attempt + 1}")
     else:
         raise ShotError(shot.id, "the app window does not cover the screen (magenta desktop visible) or never settles")
     if shot.verse_delta is not None:
         before = vm.shot()
-        dt.click_verse_below_top(dt.pages()[0], shot.verse_delta)
+        try:
+            dt.click_verse_below_top(dt.pages()[0], shot.verse_delta)
+        except ShotError:
+            save_diagnostic(vm, f"{lang}-{shot.file}-verse")
+            raise
         time.sleep(3)
         image = settled(vm)
         from PIL import ImageChops

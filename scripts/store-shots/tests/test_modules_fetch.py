@@ -149,3 +149,42 @@ def test_fetch_raises_when_final_file_is_not_a_zip_after_replace(tmp_path, monke
     with pytest.raises(ShotError, match="KJV"):
         modules_fetch.fetch("en", out, root)
     assert list(out.glob("*")) == []
+
+
+def test_modules_for_adds_the_english_bible_of_english_books_windows(tmp_path):
+    """A partial Bible's english_books windows keep NASB, so NASB is installed too (et/in/ms/sk: empty Jeremiah and
+    Psalms panes on Windows without it)."""
+    y = tmp_path / "modules.yaml"
+    y.write_text("en:\n  - {initials: NASB, repo: Lockman}\n  - {initials: BSB, repo: CrossWire}\n"
+                 "  - {initials: KJV, repo: CrossWire}\n"
+                 "et:\n  english_books: [Jer]\n  slots: {NASB: Est, BSB: Est}\n"
+                 "  modules:\n  - {initials: Est, repo: CrossWire}\n  - {initials: KJV, repo: CrossWire}\n"
+                 "fi:\n  slots: {NASB: FinPR, BSB: FinPR}\n  modules:\n  - {initials: FinPR, repo: CrossWire}\n")
+    window = "workspaces:\n- name: W\n  windows:\n  - {document: %s, key: %s}\n"
+    (tmp_path / "et").mkdir()
+    (tmp_path / "et/content.yaml").write_text(window % ("NASB", "Jer.9.23"))
+    (tmp_path / "fi").mkdir()
+    (tmp_path / "fi/content.yaml").write_text(window % ("NASB", "Jer.9.23"))
+    assert modules_for(y, "et") == [("Est", "CrossWire"), ("KJV", "CrossWire"), ("NASB", "Lockman")]
+    assert modules_for(y, "fi") == [("FinPR", "CrossWire")]
+
+
+def test_real_partial_bible_languages_install_nasb():
+    root = Path(__file__).resolve().parents[3]
+    my = root / "store-screenshots/demo-content/modules.yaml"
+    if not my.exists():
+        pytest.skip("store-screenshots submodule not checked out")
+    for lang in ("et", "in", "ms", "sk"):
+        assert ("NASB", "Lockman (CrossWire)") in modules_for(my, lang), lang
+
+
+def test_modules_for_english_books_errors(tmp_path):
+    y = tmp_path / "modules.yaml"
+    y.write_text("en:\n  - {initials: KJV, repo: CrossWire}\n"
+                 "et:\n  english_books: [Jer]\n  slots: {NASB: Est}\n  modules:\n  - {initials: Est, repo: CrossWire}\n")
+    with pytest.raises(Exception, match="content.yaml"):
+        modules_for(y, "et")
+    (tmp_path / "et").mkdir()
+    (tmp_path / "et/content.yaml").write_text("workspaces:\n- name: W\n  windows:\n  - {document: NASB, key: Jer.9.23}\n")
+    with pytest.raises(Exception, match="NASB"):
+        modules_for(y, "et")
