@@ -102,8 +102,8 @@ Give the maintainer these after each step, as the summary prints them:
 
 - After `release-internal` (before `release-promote TO=beta`; after `promote beta` the next step is the beta period, then
   `TO=production`): `make github-release-beta COMMIT=<sha>` (the GitHub release
-  is the maintainer's, from the host, after they tested). The host script also submits the Windows Store package and
-  starts the Flathub job for the tag.
+  is the maintainer's, from the host, after they tested). The Windows Store package is submitted by CI only when `WINDOWS_STORE_BETA_TARGET` is
+  `public` or `flight` (now `none`: beta tags skip the Store); the host script starts the Flathub job for the tag.
 - After `release-promote TO=production` once both stores approved (or after the `release-publish` Publish click):
   `make github-release COMMIT=<sha>` (same commit as `beta-N`; it also pushes the F-Droid tag). The Windows Store
   submission is made and committed by CI (no Partner Center step), and the Flathub pull request is merged if it did not auto-merge.

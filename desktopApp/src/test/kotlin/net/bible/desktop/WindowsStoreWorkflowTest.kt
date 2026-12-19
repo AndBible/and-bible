@@ -147,9 +147,11 @@ class WindowsStoreWorkflowTest {
         // The flight ID is required for the flight target only.
         assertTrue(check.contains("if (\$betaTarget -eq 'flight') { \$required += 'WINDOWS_STORE_BETA_FLIGHT_ID' }"))
         // Every other step runs only when the check decided to submit (the secret step, the CLI install, the credential cleanup).
+        assertTrue(check.contains("\"submit=true\""), "the config step must write submit=true or production tags skip the Store silently")
         steps(store).filter { !it.contains("name: Check Store configuration") }.forEach {
-            assertTrue(it.contains("steps.config.outputs.submit == 'true'") || it.contains("already_public"), "step is gated on the decision: ${it.lines().first()}")
+            assertTrue(Regex("(?m)^\\s+if: (always\\(\\) && )?steps\\.config\\.outputs\\.submit == 'true'\\s*$").containsMatchIn(it) || it.contains("if: steps.submit.outputs.already_public == 'true'"), "step is gated on the decision: ${it.lines().first()}")
         }
+        assertTrue(submitStep.contains("if: steps.config.outputs.submit == 'true'"), "the submit step itself is gated on the decision")
     }
 
     @Test
