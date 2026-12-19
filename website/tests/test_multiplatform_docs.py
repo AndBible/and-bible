@@ -63,6 +63,17 @@ def test_desktop_page_is_not_beta(built_docs):
     for word in ("Mac", "App Store", "releases/latest", 'id="known-limitations"', 'id="reporting-a-bug"'):
         assert word in html, word
     assert "Flathub" not in html and "winget" not in html
+    assert "Flatpak" not in html
+
+
+def test_docs_never_mention_flatpak_or_flathub(built_docs):
+    # Flathub is parked (docs/desktop-release.md): no user-facing page may name it or promise it.
+    offenders = [
+        str(f.relative_to(built_docs))
+        for f in (built_docs / "docs").rglob("*.html")
+        if re.search(r"flatpak|flathub", f.read_text(encoding="utf-8", errors="ignore"), re.I)
+    ]
+    assert offenders == []
 
 
 def test_desktop_beta_page_is_gone_and_url_redirects(built_docs):

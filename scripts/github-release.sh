@@ -472,6 +472,11 @@ fi
 # background while the APK approval and the release cleanup go on; the script waits for it at the end.
 DESKTOP_WAITER_PID=""
 FLATHUB_WAITER_PID=""
+# Flathub automation is parked: the flathub-update job runs only when the repository variable FLATHUB_ENABLED is "true".
+# A failed lookup counts as disabled.
+FLATHUB_ENABLED_VALUE=$(command "$GH" variable get FLATHUB_ENABLED 2>/dev/null || true)
+FLATHUB_ON=false
+[[ "$FLATHUB_ENABLED_VALUE" == true ]] && FLATHUB_ON=true
 if command -v "$GH" >/dev/null 2>&1; then
     gh() { command "$GH" "$@"; }   # `command`: never this function itself when GH=gh
     approve_workflow_deployments desktop.yml "$TAG_NAME" 14400 30 windows-sign "$COMMIT" "$TAG_PUSHED_AT" true \
@@ -479,8 +484,8 @@ if command -v "$GH" >/dev/null 2>&1; then
     DESKTOP_WAITER_PID=$!
     echo "Windows signing approval runs in the background; the script waits for it at the end."
     # flathub-update asks for its own approval only after the flatpak build, so it gets its own, later waiter.
-    case "$TAG_NAME" in
-        beta-*|production-*)
+    case "$FLATHUB_ON:$TAG_NAME" in
+        true:beta-*|true:production-*)
             approve_flathub_deployment "$TAG_NAME" "$COMMIT" "$TAG_PUSHED_AT" 14400 30 \
                 > >(sed -u 's/^/[Flathub] /') 2>&1 &
             FLATHUB_WAITER_PID=$!
@@ -519,6 +524,10 @@ if [[ -n "$DESKTOP_WAITER_PID" ]]; then
         echo "Waiting for the Flathub deployment approval (the flatpak build comes first; Ctrl-C only stops waiting)..."
         wait "$FLATHUB_WAITER_PID" || echo -e "${YELLOW}Warning: the Flathub approval did not complete; see the [Flathub] lines above.${NC}"
     fi
-    report_flathub_result "$TAG_NAME" "$COMMIT" "$TAG_PUSHED_AT" || true
+    if [[ "$FLATHUB_ON" == true ]]; then
+        report_flathub_result "$TAG_NAME" "$COMMIT" "$TAG_PUSHED_AT" || true
+    else
+        echo "Flathub: disabled (FLATHUB_ENABLED not true)"
+    fi
 fi
 echo -e "${GREEN}GitHub release $RELEASE_NAME ($TAG_NAME) started.${NC}"

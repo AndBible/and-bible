@@ -520,9 +520,10 @@ jobs:
   # tags: never for test-* tags, pull requests or manual runs. A separate job so that only the last step sees the Flathub
   # token of the "And Bible Builds" environment, and nothing waits for it: a Flathub failure leaves the GitHub release
   # intact. The environment's approval is given by scripts/github-release.sh (the job asks only after the flatpak
-  # build). A missing token fails the step; it never skips. Docs: docs/desktop-release.md, "Flathub".
+  # build). PARKED: the job runs only when the repository variable FLATHUB_ENABLED is 'true' (unset = skipped, not failed);
+  # see docs/desktop-release.md, "Flathub". Once enabled, a missing token fails the step; it never skips.
   flathub-update:
-    if: github.event_name == 'push' && github.ref_type == 'tag' && (startsWith(github.ref_name, 'beta-') || startsWith(github.ref_name, 'production-'))
+    if: vars.FLATHUB_ENABLED == 'true' && github.event_name == 'push' && github.ref_type == 'tag' && (startsWith(github.ref_name, 'beta-') || startsWith(github.ref_name, 'production-'))
     needs: flatpak
     environment: And Bible Builds
     runs-on: ubuntu-24.04
