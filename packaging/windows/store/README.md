@@ -32,6 +32,32 @@ at `windows/en/`. They were captured by hand from the Store-identity MSIX in the
 window, taskbar auto-hidden, English UI, light theme except `05-night-split`). The listing CSV
 rows `DesktopScreenshot1..5` name the files without a directory.
 
+### Capturing them with the script (all languages)
+
+`scripts/store-shots/windows-capture.sh` captures the same five scenes per language in the container's Windows 11 VM
+(`windows-vm` skill; never beside the Android emulator) and writes `store-screenshots/windows/<lang>/NN-<shot>.png`
+(`<lang>` is the app locale code of `store-screenshots/demo-content/`, e.g. `fi`, `pt-rBR`, `zh-rCN`):
+
+```bash
+# the Store-identity MSIX: the andbible-desktop-windows-x64-msix artifact of a Desktop run
+mkdir -p .local/store-shots-windows/msix
+gh run download <run id> -R AndBible/and-bible -n andbible-desktop-windows-x64-msix -D "$PWD/.local/store-shots-windows/msix"
+scripts/store-shots/windows-capture.sh --lang en,fi          # a list, one VM boot
+scripts/store-shots/windows-capture.sh --group 2/3           # the 2nd of 3 disjoint groups of the Store languages
+scripts/store-shots/run.sh windows-langs [--group k/n]       # which languages a group holds
+```
+
+One boot serves the whole list; each language takes about 6 minutes (one app start per shot). A language's PNGs are
+written together once all its shots succeeded, and languages already complete in the output are skipped, so a rerun
+after a failure continues where it stopped (`--force` recaptures). `--out <dir>` writes elsewhere (for a review run),
+`--keep-vm` leaves the VM running. The script logs on at the console, registers the unpacked MSIX under a
+`\WindowsApps\` path (developer mode; the app then behaves as the Store build), hides the pointer and the taskbar,
+and starts the app once per shot with a fresh profile: the demo databases with the shot's workspace current and
+`device-settings.properties` with `locale_pref` (the UI language) and manual night mode for `night-split`. The verse
+popup of `bookmarks-labels` is opened by a click on the verse's first word through WebView2's DevTools port. Each PNG
+is checked to be 1920x1080 RGB (`run.sh windows-check <dir>`); `run.sh windows-contact --left <ref dir> --right <dir>
+--out <png>` makes a side-by-side review sheet.
+
 Folder import layout: put `listing.csv` and the five PNGs side by side in one folder and import
 that folder (Store listings -> Import listings -> Import folder). The CSV paths are then file
 names relative to that folder. Captions are intentionally empty.
