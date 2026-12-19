@@ -41,14 +41,13 @@ jobs:
       - run: make site
       - run: make site-check
       - uses: actions/upload-pages-artifact@v5
-        # TEMPORARY: develop also deploys; revert to current-stable only.
-        if: github.event_name == 'push' && (github.ref == 'refs/heads/current-stable' || github.ref == 'refs/heads/develop')
+        if: github.event_name == 'push' && github.ref == 'refs/heads/current-stable'
         with:
           path: website/_site
           include-hidden-files: true  # .well-known and .nojekyll; v4+ skips dotfiles by default
 
   deploy:
-    if: github.event_name == 'push' && (github.ref == 'refs/heads/current-stable' || github.ref == 'refs/heads/develop')
+    if: github.event_name == 'push' && github.ref == 'refs/heads/current-stable'
     needs: check
     runs-on: ubuntu-latest
     permissions:
