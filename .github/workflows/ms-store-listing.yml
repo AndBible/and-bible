@@ -5,7 +5,7 @@
 # rating and certification notes stay as in the last published submission, which the API clones.
 # Run by hand (docs/desktop-release.md, "Microsoft Store"):
 #   gh workflow run ms-store-listing.yml -f mode=draft [-f languages=fi-FI,de-DE]
-#   gh workflow run ms-store-listing.yml -f mode=commit-draft -f submission_id=<id the draft run printed>
+#   gh workflow run ms-store-listing.yml -f mode=commit-draft -f submission_id=<id the draft run printed> [-f languages=...same as the draft]
 #   gh workflow run ms-store-listing.yml -f mode=submit
 name: Microsoft Store listing
 on:
@@ -18,7 +18,7 @@ on:
         default: draft
         required: true
       languages:
-        description: "Optional comma list of languages (Play codes like fi-FI or Store codes like fi-fi); empty means all 47"
+        description: "Optional comma list of languages (Play codes like fi-FI or Store codes like fi-fi); empty means all 47. commit-draft: the same value as the draft run"
         type: string
         default: ""
         required: false
@@ -36,9 +36,8 @@ defaults:
 jobs:
   build-listing:
     # Offline and without credentials: tests, then the payload and image zip the next job sends. Its artifact can be
-    # inspected before the environment's approval is given. commit-draft commits what an earlier draft run uploaded and
-    # needs no payload.
-    if: inputs.mode != 'commit-draft'
+    # inspected before the environment's approval is given. commit-draft runs it too: it rebuilds the payload from the
+    # repository and commits the pending submission only if the Store holds exactly that.
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -72,8 +71,8 @@ jobs:
 
   update-listing:
     needs: build-listing
-    # A draft or submit run only after a green build; commit-draft runs with the build skipped.
-    if: ${{ !cancelled() && (needs.build-listing.result == 'success' || (inputs.mode == 'commit-draft' && needs.build-listing.result == 'skipped')) }}
+    # Every mode runs only after a green build.
+    if: ${{ !cancelled() && needs.build-listing.result == 'success' }}
     # Same environment as the windows-store job of desktop.yml: the same approval and the same credentials.
     environment: And Bible Builds
     runs-on: ubuntu-24.04
@@ -86,7 +85,6 @@ jobs:
           sparse-checkout: scripts/release
       # v4
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        if: inputs.mode != 'commit-draft'
         with:
           name: store-listing
           path: ${{ runner.temp }}/store-listing
@@ -123,11 +121,10 @@ jobs:
             echo "::error::Secret WINDOWS_STORE_CLIENT_SECRET is not set in the environment 'And Bible Builds'. See docs/desktop-release.md, 'Microsoft Store'."
             exit 1
           fi
-          # Python must be the process the runner signals on cancel or timeout (its SIGTERM handler deletes the
-          # submission this run created), so no pipe and no wrapper: tee runs in a process substitution and bash
-          # execs into python.
-          exec > >(tee "$RUNNER_TEMP/apply.log") 2>&1
-          exec python3 -u scripts/release/ms_store_listing.py apply --mode "$MODE" --submission-id "$SUBMISSION_ID" --out "$RUNNER_TEMP/store-listing"
+          # Python must be the process the runner signals on cancel or timeout (its SIGINT/SIGTERM handler deletes the
+          # submission this run created), so no pipe and no wrapper: bash execs into python. Python writes the log
+          # file itself, without the ::add-mask:: line (the SAS URL) that the summary step would otherwise print.
+          exec python3 -u scripts/release/ms_store_listing.py apply --mode "$MODE" --submission-id "$SUBMISSION_ID" --out "$RUNNER_TEMP/store-listing" --log-file "$RUNNER_TEMP/apply.log"
       - name: Summarize the Microsoft Store listing update
         if: always()
         run: |

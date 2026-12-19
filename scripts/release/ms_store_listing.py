@@ -16,8 +16,10 @@ Two steps, run by .github/workflows/ms-store-listing.yml:
           images.zip and then, by --mode:
             draft         leaves the submission uncommitted (review it in Partner Center, do not edit it there);
             submit        commits it to certification and waits until the Store accepted it (PreProcessing);
-            commit-draft  commits an earlier draft of this tool, named by --submission-id, after checking it is the
-                          product's pending submission.
+            commit-draft  commits an earlier draft, named by --submission-id, after checking it is the product's
+                          pending submission and that its listings match listing.json (built from the same repo
+                          state and languages as the draft run): a submission someone else made or edited differs
+                          and is refused.
 
             ms_store_listing.py apply --mode draft|submit|commit-draft [--submission-id ID] [--out DIR]
 
@@ -54,8 +56,9 @@ ENGLISH = "en-US"
 
 # Partner Center limits for the translated texts (see .claude/skills/release/references/stores.md).
 TEXT_LIMITS = {"description": 10000, "short_description": 1000, "release_notes": 1500}
-# Every submission this tool creates carries this friendlyName prefix; commit-draft refuses a submission without it, so
-# a submission someone else started in Partner Center is never committed from here.
+# Every submission this tool creates gets this friendlyName prefix. It is a label for humans only: the Store generates
+# friendlyName itself (it is not a documented writable field), so nothing relies on it. commit-draft proves ownership by
+# content instead: the pending submission must match the payload rebuilt from the repo (see apply_listing).
 FRIENDLY_PREFIX = "andbible-listing-tool"
 TEXT_FIELDS = {"description": "description", "short_description": "shortDescription", "release_notes": "releaseNotes"}
 # listing.csv field -> base listing field; the same English value goes to every language.
@@ -327,11 +330,17 @@ def listing_key(listings, key, entry):
 # ------------------------------------------------------------------------------------------------------------ API
 
 
+# Seconds a request may take; the cleanup after a cancel shortens it (the runner kills the step ~10 s after the first
+# signal).
+REQUEST_TIMEOUT = 300
+CLEANUP_TIMEOUT = 4
+
+
 def _default_transport(method, url, headers, body):
     """(status, body); a network failure (no HTTP answer) raises OSError, which never carries the URL here."""
     request = urllib.request.Request(url, data=body, method=method, headers=headers)
     try:
-        with urllib.request.urlopen(request, timeout=300) as response:
+        with urllib.request.urlopen(request, timeout=REQUEST_TIMEOUT) as response:
             return response.status, response.read()
     except urllib.error.HTTPError as e:
         return e.code, e.read()
@@ -349,7 +358,7 @@ class StoreApi:
         self.transport = transport
         self._token = None
 
-    def _send(self, method, url, headers, body, what, retry=True, retries=3):
+    def _send(self, method, url, headers, body, what, retry=True, retries=3, backoff=10):
         """One request. `retry` only for idempotent requests: a POST that creates or commits is sent once, because
         a lost answer can hide a success (a second create or commit would fail on the first one's result)."""
         attempts = retries if retry else 1
@@ -358,11 +367,11 @@ class StoreApi:
                 status, data = self.transport(method, url, headers, body)
             except (OSError, http.client.IncompleteRead) as e:  # no answer or a cut one; the message names the request, never the URL (SAS) or headers
                 if attempt < attempts - 1:
-                    self.sleep(10 * (attempt + 1))
+                    self.sleep(backoff * (attempt + 1))
                     continue
                 raise ApiError(f"{what}: network error ({type(e).__name__})") from None
             if status in (429, 500, 502, 503, 504) and attempt < attempts - 1:
-                self.sleep(10 * (attempt + 1))
+                self.sleep(backoff * (attempt + 1))
                 continue
             if status >= 400:
                 text = data.decode("utf-8", "replace")[:2000] if data else ""
@@ -381,14 +390,15 @@ class StoreApi:
             self._token = json.loads(data)["access_token"]
         return self._token
 
-    def call(self, method, path="", body=None, retry=True):
+    def call(self, method, path="", body=None, retry=True, retries=3, backoff=10):
         headers = {"Authorization": f"Bearer {self.token()}"}
         data = None
         if body is not None:
             headers["Content-Type"] = "application/json"
             data = json.dumps(body, ensure_ascii=False).encode("utf-8")
         url = API_BASE + self.product_id + path
-        answer = self._send(method, url, headers, data, f"{method} applications/{self.product_id}{path}", retry=retry)
+        answer = self._send(method, url, headers, data, f"{method} applications/{self.product_id}{path}", retry=retry,
+                             retries=retries, backoff=backoff)
         return json.loads(answer) if answer and answer.strip() else None
 
     def get_app(self):
@@ -403,8 +413,17 @@ class StoreApi:
     def update_submission(self, sid, submission):
         return self.call("PUT", f"/submissions/{sid}", submission)
 
-    def delete_submission(self, sid):
-        return self.call("DELETE", f"/submissions/{sid}")
+    def delete_submission(self, sid, quick=False):
+        """`quick`: the cleanup after a cancel signal; one retry, short timeout, so it fits before the runner's SIGKILL.
+        (The token was fetched by the first call of the run, so no login happens here.)"""
+        if not quick:
+            return self.call("DELETE", f"/submissions/{sid}")
+        global REQUEST_TIMEOUT
+        saved, REQUEST_TIMEOUT = REQUEST_TIMEOUT, CLEANUP_TIMEOUT
+        try:
+            return self.call("DELETE", f"/submissions/{sid}", retries=2, backoff=1)
+        finally:
+            REQUEST_TIMEOUT = saved
 
     def commit(self, sid):
         return self.call("POST", f"/submissions/{sid}/commit", retry=False)
@@ -511,10 +530,15 @@ def apply_listing(api, out, mode, submission_id="", log=print, sleep=time.sleep,
         if pending != submission_id:
             raise Refused(f"Submission {submission_id} is not the product's pending submission "
                           f"(pending: {pending or 'none'}); nothing committed.")
-        name = (api.get_submission(submission_id) or {}).get("friendlyName") or ""
-        if not name.startswith(FRIENDLY_PREFIX):
-            raise Refused(f"Submission {submission_id} was not created by this tool (friendlyName '{name}'); nothing "
-                          f"committed. Commit it in Partner Center ({PARTNER_CENTER}) if it is yours.")
+        # Ownership by content: the pending submission must hold exactly what this repo's payload says (the same
+        # inputs as the draft run). Someone else's submission, or one edited in Partner Center, differs.
+        payload = json.loads((out / "listing.json").read_text(encoding="utf-8"))
+        try:
+            _verify(api.get_submission(submission_id) or {}, payload, log)
+        except ApiError as e:
+            raise Refused(f"Submission {submission_id} does not match the listing built from this repository ({e}); "
+                          f"nothing committed. Run the draft again (same languages), or commit it in Partner Center "
+                          f"({PARTNER_CENTER}) if it is yours.") from None
         api.commit(submission_id)
         state = _wait_for_commit(api, submission_id, log, sleep)
         log(f"Committed draft {submission_id}: {state}. Certification follows; see {PARTNER_CENTER}")
@@ -542,13 +566,14 @@ def apply_listing(api, out, mode, submission_id="", log=print, sleep=time.sleep,
         raise ApiError(f"{e}.{hint}") from None
     sid = created["id"]
     upload_url = created.get("fileUploadUrl")
-    if upload_url:
-        log(f"::add-mask::{upload_url}")  # the SAS URL is a credential; mask it before any other output
-    log(f"Created submission {sid} (a copy of published submission {app['lastPublishedApplicationSubmission']['id']})")
     commit_attempted = False
     try:
+        # Inside the try: a signal right after the create still deletes the submission.
+        if upload_url:
+            log(f"::add-mask::{upload_url}")  # the SAS URL is a credential; mask it before any other output
+        log(f"Created submission {sid} (a copy of published submission {app['lastPublishedApplicationSubmission']['id']})")
         merged = merge_listings(created, payload)
-        merged["friendlyName"] = f"{FRIENDLY_PREFIX} {time.strftime('%Y-%m-%d %H:%M', time.gmtime())}"
+        merged["friendlyName"] = f"{FRIENDLY_PREFIX} {time.strftime('%Y-%m-%d %H:%M', time.gmtime())}"  # label only
         api.update_submission(sid, merged)
         if not upload_url:
             raise ApiError("the new submission has no fileUploadUrl for the images")
@@ -564,11 +589,16 @@ def apply_listing(api, out, mode, submission_id="", log=print, sleep=time.sleep,
             return {"submissionId": sid, "status": state}
     except BaseException:
         if not commit_attempted:
+            # The runner follows SIGINT with SIGTERM ~7 s later and SIGKILL ~2.5 s after that: a second signal must
+            # not abort the delete.
+            saved = _ignore_cancel_signals()
             try:
-                api.delete_submission(sid)
+                api.delete_submission(sid, quick=True)
                 log(f"Deleted the incomplete submission {sid} this run created.")
             except Exception as e:  # keep the original error
                 log(f"Could not delete submission {sid} ({e}); delete it in Partner Center ({PARTNER_CENTER}).")
+            finally:
+                _restore_signals(saved)
         raise
     log(f"Draft submission {sid} is ready and NOT committed. Review it in Partner Center ({PARTNER_CENTER}) without "
         f"editing it there (an edit in Partner Center ends API control of the submission). Images are processed at "
@@ -585,6 +615,33 @@ def _terminate(signum, frame):
     raise KeyboardInterrupt(f"signal {signum}")
 
 
+def _ignore_cancel_signals():
+    saved = {}
+    for sig in (signal.SIGINT, signal.SIGTERM):
+        try:
+            saved[sig] = signal.signal(sig, signal.SIG_IGN)
+        except ValueError:  # not the main thread
+            pass
+    return saved
+
+
+def _restore_signals(saved):
+    for sig, handler in saved.items():
+        signal.signal(sig, handler)
+
+
+def _make_logger(path):
+    """log(line): stdout (where the runner reads `::add-mask::`) and, when `path` is given, that file without the mask
+    lines, so the masked SAS URL never reaches the step summary built from it."""
+    def log(line, stdout=True):
+        if stdout:
+            print(line, flush=True)
+        if path and not line.startswith("::add-mask::"):
+            with open(path, "a", encoding="utf-8") as f:
+                f.write(line + "\n")
+    return log
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = parser.add_subparsers(dest="command", required=True)
@@ -597,6 +654,8 @@ def main(argv=None):
     a.add_argument("--out", default=None)
     a.add_argument("--mode", required=True, choices=["draft", "submit", "commit-draft"])
     a.add_argument("--submission-id", default="")
+    a.add_argument("--log-file", default=None,
+                   help="also append the output here, without ::add-mask:: lines (the SAS URL must not reach the summary)")
     args = parser.parse_args(argv)
 
     try:
@@ -615,10 +674,12 @@ def main(argv=None):
                   f"{out / 'images.zip'} ({len(files)} images)")
             return 0
         out = Path(args.out) if args.out else Path(__file__).resolve().parents[2] / DEFAULT_OUT
+        logger = _make_logger(args.log_file)
         if args.submission_id and not re.fullmatch(r"\d{1,30}", args.submission_id):
             raise ListingError("submission id must be digits")
         # A cancelled workflow run sends SIGINT, then SIGTERM: both unwind through the cleanup of apply_listing.
         signal.signal(signal.SIGTERM, _terminate)
+        signal.signal(signal.SIGINT, _terminate)
         env = {k: os.environ.get(k, "") for k in
                ("WINDOWS_STORE_TENANT_ID", "WINDOWS_STORE_CLIENT_ID", "WINDOWS_STORE_CLIENT_SECRET")}
         missing = [k for k, v in env.items() if not v]
@@ -626,10 +687,13 @@ def main(argv=None):
             raise ListingError(f"missing environment: {', '.join(missing)} (environment 'And Bible Builds')")
         api = StoreApi(env["WINDOWS_STORE_TENANT_ID"], env["WINDOWS_STORE_CLIENT_ID"],
                        env["WINDOWS_STORE_CLIENT_SECRET"])
-        apply_listing(api, out, args.mode, submission_id=args.submission_id)
+        apply_listing(api, out, args.mode, submission_id=args.submission_id, log=logger)
         return 0
     except (ListingError, Refused, ApiError) as e:
-        print(f"{type(e).__name__}: {e}", file=sys.stderr)
+        message = f"{type(e).__name__}: {e}"
+        print(message, file=sys.stderr)
+        if args.command == "apply":
+            logger(message, stdout=False)
         return 1
 
 

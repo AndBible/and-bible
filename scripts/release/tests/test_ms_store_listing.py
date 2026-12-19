@@ -3,6 +3,7 @@
 Standard-library unittest (CI installs only PyYAML): python3 -m unittest discover -s scripts/release/tests -p test_ms_store_listing.py
 """
 import base64
+import contextlib
 import copy
 import http.client
 import io
@@ -650,16 +651,31 @@ class ApplyTest(unittest.TestCase):
         self.apply(store)
         self.assertTrue(store.submissions["200"]["friendlyName"].startswith(msl.FRIENDLY_PREFIX))
 
-    def test_commit_draft_refuses_a_pending_submission_this_tool_did_not_create(self):
+    def test_commit_draft_refuses_a_pending_submission_whose_listings_differ(self):
         store = FakeStore()
         self.apply(store)
-        store.submissions["200"]["friendlyName"] = "someone's own draft"
-        with self.assertRaises(msl.Refused):
+        # Someone edited the draft in Partner Center, or it is not ours at all: same id, other texts.
+        store.submissions["200"]["listings"]["fi-fi"]["baseListing"]["description"] = "someone's own text"
+        with self.assertRaises(msl.Refused) as ctx:
             self.apply(store, mode="commit-draft", submission_id="200")
-        store.submissions["200"].pop("friendlyName")
+        self.assertIn("does not match", str(ctx.exception))
+        self.assertFalse(any(p.endswith("/commit") for _, p, _ in store.calls))
+        self.assertIn("200", store.submissions)
+
+    def test_commit_draft_refuses_a_submission_with_a_language_missing(self):
+        store = FakeStore()
+        self.apply(store)
+        store.submissions["200"]["listings"].pop("fi-fi")
         with self.assertRaises(msl.Refused):
             self.apply(store, mode="commit-draft", submission_id="200")
         self.assertFalse(any(p.endswith("/commit") for _, p, _ in store.calls))
+
+    def test_commit_draft_does_not_depend_on_friendly_name(self):
+        store = FakeStore()
+        self.apply(store)
+        store.submissions["200"]["friendlyName"] = "the Store generated this"
+        self.apply(store, mode="commit-draft", submission_id="200")
+        self.assertEqual(1, sum(1 for _, p, _ in store.calls if p.endswith("/commit")))
 
     def test_upload_url_is_masked_before_any_other_output(self):
         self.apply(FakeStore())
@@ -668,10 +684,21 @@ class ApplyTest(unittest.TestCase):
 
     def test_incomplete_read_is_retried_on_idempotent_requests_only(self):
         self.apply(FakeStore(incomplete_reads=2))  # block uploads are PUTs: retried
-        api = msl.StoreApi("t", "c", "SECRET", transport=lambda *a: (_ for _ in ()).throw(http.client.IncompleteRead(b"")),
-                           sleep=lambda s: None)
+        calls = []
+
+        def transport(method, url, headers, body):
+            if "login" in url:
+                return 200, b'{"access_token":"T"}'
+            calls.append(method)
+            raise http.client.IncompleteRead(b"")
+        api = msl.StoreApi("t", "c", "SECRET", transport=transport, sleep=lambda s: None)
         with self.assertRaises(msl.ApiError):
             api.create_submission()
+        self.assertEqual(["POST"], calls, "the create reached the transport once and was not retried")
+        calls.clear()
+        with self.assertRaises(msl.ApiError):
+            api.get_app()
+        self.assertEqual(["GET"] * 3, calls)
 
     def test_incomplete_read_on_create_is_sent_once(self):
         calls = []
@@ -705,6 +732,19 @@ class ApplyTest(unittest.TestCase):
 
 
 class CliTest(unittest.TestCase):
+    def test_apply_installs_a_sigint_handler_too(self):
+        env = {"WINDOWS_STORE_TENANT_ID": "t", "WINDOWS_STORE_CLIENT_ID": "c", "WINDOWS_STORE_CLIENT_SECRET": "s"}
+        seen = []
+        previous = {sig: signal.getsignal(sig) for sig in (signal.SIGINT, signal.SIGTERM)}
+        try:
+            with mock.patch.dict(os.environ, env), \
+                    mock.patch.object(msl, "apply_listing", lambda *a, **k: seen.append(signal.getsignal(signal.SIGINT))):
+                msl.main(["apply", "--mode", "draft", "--out", "/nonexistent"])
+        finally:
+            for sig, handler in previous.items():
+                signal.signal(sig, handler)
+        self.assertEqual([msl._terminate], seen)
+
     def test_apply_installs_a_sigterm_handler_that_unwinds_through_the_cleanup(self):
         env = {"WINDOWS_STORE_TENANT_ID": "t", "WINDOWS_STORE_CLIENT_ID": "c", "WINDOWS_STORE_CLIENT_SECRET": "s"}
 
@@ -739,6 +779,76 @@ class CliTest(unittest.TestCase):
                 msl.apply_listing(api, out, "draft", log=io.StringIO(), sleep=lambda s: None)
             self.assertNotIn("200", store.submissions)
 
+    def test_a_second_signal_during_the_cleanup_does_not_abort_the_delete(self):
+        store = FakeStore(fail_put=True)
+        original = store.__call__
+        handlers = {sig: signal.getsignal(sig) for sig in (signal.SIGINT, signal.SIGTERM)}
+
+        def noisy(method, url, headers, body):
+            if method == "DELETE":  # the runner's next signal arrives while the cleanup runs
+                os.kill(os.getpid(), signal.SIGTERM)
+                os.kill(os.getpid(), signal.SIGINT)
+            return original(method, url, headers, body)
+        try:
+            signal.signal(signal.SIGTERM, msl._terminate)
+            signal.signal(signal.SIGINT, msl._terminate)
+            api = msl.StoreApi("t", "c", "SECRET", "9MZ52K1LQRBZ", transport=noisy, sleep=lambda s: None)
+            with tempfile.TemporaryDirectory() as tmp:
+                out = Path(tmp)
+                (out / "listing.json").write_text(json.dumps(small_payload()), encoding="utf-8")
+                with zipfile.ZipFile(out / "images.zip", "w") as z:
+                    z.writestr("en-01.png", png())
+                with self.assertRaises(msl.ApiError):
+                    msl.apply_listing(api, out, "draft", log=io.StringIO(), sleep=lambda s: None)
+            self.assertNotIn("200", store.submissions)
+            self.assertIs(msl._terminate, signal.getsignal(signal.SIGTERM), "handlers restored after the cleanup")
+        finally:
+            for sig, handler in handlers.items():
+                signal.signal(sig, handler)
+
+    def test_a_signal_right_after_the_create_still_deletes_the_submission(self):
+        store = FakeStore()
+        lines = []
+
+        def log(line):
+            lines.append(line)
+            if line.startswith("Created submission"):
+                raise KeyboardInterrupt("signal 15")
+        api = msl.StoreApi("t", "c", "SECRET", "9MZ52K1LQRBZ", transport=store, sleep=lambda s: None)
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            (out / "listing.json").write_text(json.dumps(small_payload()), encoding="utf-8")
+            (out / "images.zip").write_bytes(b"")
+            with self.assertRaises(KeyboardInterrupt):
+                msl.apply_listing(api, out, "draft", log=log, sleep=lambda s: None)
+        self.assertNotIn("200", store.submissions)
+
+    def test_cleanup_delete_is_quick_with_one_retry(self):
+        calls = []
+        timeouts = []
+
+        def transport(method, url, headers, body):
+            if "login" in url:
+                return 200, b'{"access_token":"T"}'
+            calls.append(method)
+            timeouts.append(msl.REQUEST_TIMEOUT)
+            raise OSError("down")
+        api = msl.StoreApi("t", "c", "SECRET", transport=transport, sleep=lambda s: None)
+        with self.assertRaises(msl.ApiError):
+            api.delete_submission("200", quick=True)
+        self.assertEqual(["DELETE", "DELETE"], calls)
+        self.assertEqual([msl.CLEANUP_TIMEOUT] * 2, timeouts)
+        self.assertEqual(300, msl.REQUEST_TIMEOUT)
+
+    def test_log_file_never_holds_the_mask_line(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "apply.log"
+            log = msl._make_logger(str(path))
+            with contextlib.redirect_stdout(io.StringIO()) as stdout:
+                log("::add-mask::https://blob.example/x?sig=SIG")
+                log("Created submission 200")
+            self.assertIn("::add-mask::", stdout.getvalue())
+            self.assertEqual("Created submission 200\n", path.read_text())
 
     def test_dry_run_on_the_real_repository(self):
         if not (REPO / "store-screenshots/windows/en").is_dir():

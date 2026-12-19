@@ -156,19 +156,23 @@ secret; the seller ID and the `msstore` CLI are not needed) and calls the submis
    (`ok`, or `MISSING`/`DIFFERS`, which fails the run);
 5. by `mode`: `draft` leaves the submission uncommitted and prints its id; `submit` commits it and waits until the Store
    accepts it for certification (PreProcessing); `commit-draft` commits the draft named by `submission_id`, after
-   checking that it is the product's pending submission.
+   checking that it is the product's pending submission and that its listings (texts and screenshot counts) equal what
+   this repository builds.
 
 A failure after step 2 and before the commit call deletes the submission this run created (also when the run is
 cancelled). Once the commit call was sent the submission is never deleted, even if the call failed: it may already be in
 certification. Creating and committing are sent once, never retried (a lost answer can hide a success); if the create
 answer is lost, the error names the product's pending submission so it can be deleted by hand. A `commit-draft` run
-skips `build-listing` and commits what the draft run uploaded.
+runs `build-listing` too and rebuilds the payload from the repository (give it the same `languages` as the draft run);
+it commits only when the read-back check passes against the pending submission. That proves the submission holds this
+repository's listing, so a submission someone else made, or a draft edited in Partner Center, is refused.
 
 A new language's listing is seeded with the unmanaged fields of the English listing (privacy policy, website, support
-contact, hardware, ...), not its images. Every submission this tool creates gets a `friendlyName` starting with
-`andbible-listing-tool`; `commit-draft` refuses a pending submission without it. Cancelling the run (or the 45-minute
-timeout) makes Python delete the submission it created (it receives the signal directly; the summary is a separate
-`always()` step).
+contact, hardware, ...), not its images. Submissions this tool creates get a `friendlyName` starting with
+`andbible-listing-tool` as a label only (the Store generates that field; nothing relies on it). Cancelling the run (or
+the 45-minute timeout) makes Python delete the submission it created: it receives SIGINT and SIGTERM directly, ignores
+further cancel signals while it deletes (short timeout, one retry, to finish before the runner's SIGKILL), and writes
+`apply.log` itself without the masked upload URL; the summary is a separate `always()` step.
 
 **A pending listing draft, or a listing submit still in certification, blocks the next `production-*` tag's
 `windows-store` job** (one pending submission per product). Commit the draft with `commit-draft` or delete it in Partner
