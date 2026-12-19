@@ -369,7 +369,13 @@ test_flathub_approval_warns_when_run_ends_or_user_cannot_approve() {
 }
 test_flathub_waiter_is_started_for_release_tags_only() {
     grep -q 'approve_flathub_deployment "\$TAG_NAME"' "$REAL_REPO/scripts/github-release.sh" || return "$(fail "waiter not started")"
-    sed -n '/^FLATHUB_WAITER_PID=""/,/^fi$/p;/FLATHUB_WAITER_PID=\$!/p' "$REAL_REPO/scripts/github-release.sh" | grep -q 'beta-\*|production-\*' || return "$(fail "tag filter")"
+    sed -n '/^FLATHUB_WAITER_PID=""/,/^fi$/p;/FLATHUB_WAITER_PID=\$!/p' "$REAL_REPO/scripts/github-release.sh" | grep -q 'true:beta-\*|true:production-\*' || return "$(fail "tag filter")"
+}
+test_flathub_parked_unless_variable_true() {
+    local f="$REAL_REPO/scripts/github-release.sh"
+    grep -q 'variable get FLATHUB_ENABLED' "$f" || return "$(fail "variable not read")"
+    grep -q 'case "\$FLATHUB_ON:\$TAG_NAME" in' "$f" || return "$(fail "waiter not gated")"
+    grep -qx '        echo "Flathub: disabled (FLATHUB_ENABLED not true)"' "$f" || return "$(fail "no disabled line")"
 }
 
 for t in $(declare -F | awk '{print $3}' | grep '^test_'); do
