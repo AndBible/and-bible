@@ -53,6 +53,15 @@ jobs:
         key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*') }}
         restore-keys: ${{ runner.os }}-gradle-
 
+    # Robolectric downloads its android-all-instrumented jars at test time into ~/.m2 (outside the Gradle cache);
+    # without this cache every run fetches ~7 SDK jars from Maven Central, which answers HTTP 429 under load.
+    - name: Cache Robolectric SDK jars
+      uses: actions/cache@v4
+      with:
+        path: ~/.m2/repository/org/robolectric
+        key: ${{ runner.os }}-robolectric-${{ hashFiles('gradle/libs.versions.toml') }}
+        restore-keys: ${{ runner.os }}-robolectric-
+
     - name: Cache test modules
       id: cache-test-modules
       uses: actions/cache@v3
