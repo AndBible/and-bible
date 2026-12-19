@@ -55,6 +55,15 @@ class DesktopPaths(
     /** CEF's profile and cache: `<cache>/cef`. */
     val cefCache: NioPath
 
+    /** The Room databases: `<data>/databases` (what an AndBible database backup zips). */
+    val databases: NioPath get() = data.resolve("databases")
+
+    /**
+     * The file-backed secret store of a snap install (`FileSecretBackend`): `<config>/secrets.properties`, beside the
+     * device-local settings and outside [databases], [sword] and [cache], so neither a backup nor sync can carry it.
+     */
+    val secretsFile: NioPath get() = config.resolve(net.bible.sharedcore.platform.desktop.secrets.FileSecretBackend.FILE_NAME)
+
     init {
         val fs = home.fileSystem
         fun variable(name: String, requireAbsolute: Boolean): NioPath? {

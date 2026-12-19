@@ -21,6 +21,7 @@ import java.nio.file.Path
 import java.nio.file.Paths
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class DesktopAppDirectoriesTest {
@@ -49,6 +50,32 @@ class DesktopAppDirectoriesTest {
         assertEquals(Paths.get("/home/ada/.local/share/andbible"), p.data)
         assertEquals(Paths.get("/home/ada/.config/andbible"), p.config)
         assertEquals(Paths.get("/home/ada/.cache/andbible"), p.cache)
+    }
+
+    @Test fun snapLauncherVariablesPutEverythingUnderSnapUserCommon() {
+        // packaging/snap/andbible-snap-env points the XDG homes at $SNAP_USER_COMMON so data survives refreshes.
+        val common = "/home/ada/snap/andbible/common"
+        val p = linux("XDG_DATA_HOME" to "$common/data", "XDG_CONFIG_HOME" to "$common/config", "XDG_CACHE_HOME" to "$common/cache")
+        assertEquals(Paths.get("$common/data/andbible/sword"), p.sword)
+        assertEquals(Paths.get("$common/config/andbible/secrets.properties"), p.secretsFile)
+        assertEquals(Paths.get("$common/cache/andbible/cef"), p.cefCache)
+    }
+
+    @Test fun secretsFileIsDeviceLocalConfigOutsideDatabasesModulesAndCache() {
+        val all = listOf(
+            linux(),
+            linux("XDG_DATA_HOME" to "/d", "XDG_CONFIG_HOME" to "/d", "XDG_CACHE_HOME" to "/k"),
+            DesktopPaths(mapOf("APPDATA" to "/r", "LOCALAPPDATA" to "/l")::get, "Windows 11", home),
+            DesktopPaths({ null }, "Mac OS X", home),
+        )
+        for (p in all) {
+            assertEquals(p.config.resolve("secrets.properties"), p.secretsFile)
+            assertEquals(p.data.resolve("databases"), p.databases)
+            // Backups zip the database folder's files and the Sword module folders; sync carries database rows only.
+            assertFalse(p.secretsFile.startsWith(p.databases), "$p")
+            assertFalse(p.secretsFile.startsWith(p.sword), "$p")
+            assertFalse(p.secretsFile.startsWith(p.cache), "$p")
+        }
     }
 
     @Test fun windowsUsesAppDataAndLocalAppData() {

@@ -75,8 +75,11 @@ class SessionMemoryBackend : KeyringBackend {
 /**
  * Desktop [SecretStore] over a [KeyringBackend] (service "AndBible", account = key).
  *
+ * The backend is the OS keyring ([JavaKeyringBackend]) except in a snap, where the caller passes a [FileSecretBackend]
+ * (strict confinement has no auto-connected keyring, and sync credentials must survive a restart).
+ *
  * If the backend throws on any use, this logs once and switches permanently to a [SessionMemoryBackend]: secrets then
- * last for the session only and are never written to a plain file. The non-secret [DEVICE_ID_KEY] is always kept in
+ * last for the session only; the fallback never writes a file. The non-secret [DEVICE_ID_KEY] is always kept in
  * [prefs] (never in the keyring) so the device id stays stable across restarts even without a keyring.
  *
  * After a mid-session keyring failure, secrets stored earlier read as absent for the rest of the session (the sync
@@ -101,7 +104,7 @@ class DesktopSecretStore(backend: KeyringBackend, private val prefs: DeviceLocal
         block(backend)
     } catch (e: Exception) {
         if (backend is SessionMemoryBackend) throw SecretStoreException("Session secret store failed", e)
-        Log.w(TAG, "OS keyring unavailable; keeping secrets in memory for this session only", e)
+        Log.w(TAG, "Secret backend unavailable; keeping secrets in memory for this session only", e)
         backend = SessionMemoryBackend()
         block(backend)
     }
@@ -111,12 +114,12 @@ class DesktopSecretStore(backend: KeyringBackend, private val prefs: DeviceLocal
         const val DEVICE_ID_KEY = "device_identifier"
         private const val TAG = "DesktopSecretStore"
 
-        /** Builds a store over the OS keyring, or over session memory when the keyring cannot be opened. */
+        /** Builds a store over [factory]'s backend (the OS keyring by default), or over session memory when it cannot be opened. */
         fun create(prefs: DeviceLocalPrefs, factory: () -> KeyringBackend = { JavaKeyringBackend() }): DesktopSecretStore {
             val backend = try {
                 factory()
             } catch (e: Throwable) {
-                Log.w(TAG, "OS keyring unavailable; keeping secrets in memory for this session only", e)
+                Log.w(TAG, "Secret backend unavailable; keeping secrets in memory for this session only", e)
                 SessionMemoryBackend()
             }
             return DesktopSecretStore(backend, prefs)
