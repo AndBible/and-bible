@@ -220,7 +220,6 @@ def test_other_stores_each_link_to_their_own_page(content, tmp_path):
             assert f'<a href="{store["url"]}">{store["name"]}</a>' in hint, store
         else:
             assert store["name"] in hint and f'>{store["name"]}<' not in hint, store
-    assert "github.com/AndBible/and-bible/releases/latest" in hint
     assert "amazon.com" in hint and "accrescent.app" in hint
     assert hint.count("<a ") == len([s for s in strings(content, "en")["getapp"]["others"] if "url" in s])
 
@@ -232,7 +231,7 @@ def test_every_store_button_shows_its_platform_logo(content, tmp_path):
     assert buttons and len(buttons) == len(strings(content, "en")["getapp"]["stores"])
     for button in buttons:
         assert re.search(r'<svg class="os-icon"[^>]*><path d="[^"]+"/></svg>', button), button
-    known = {"android", "apple", "windows", "linux"}   # the branches of _macros.html os_icon
+    known = {"android", "apple", "windows", "linux", "github"}   # the branches of _macros.html os_icon
     for lang in languages(content):
         g = strings(content, lang)["getapp"]
         for store in g["stores"] + g.get("beta", {}).get("stores", []):
@@ -429,7 +428,11 @@ def test_getapp_offers_every_platform(content, tmp_path):
     assert "Mac" in stores["App Store"]["note"]
     release = "https://github.com/AndBible/and-bible/releases/latest"
     assert stores["Snap Store"]["url"] == "https://snapcraft.io/andbible"
-    assert "Linux" in stores["Snap Store"]["note"]
+    assert stores["Snap Store"]["note"] == "Linux"  # .deb and AppImage are GitHub's, not the Snap Store's
+    assert stores["GitHub"]["url"] == release and stores["GitHub"]["icon"] == "github"
+    for asset in ("Android APK", "Windows MSI", ".deb", "AppImage"):
+        assert asset in stores["GitHub"]["note"]
+    assert "GitHub" not in [o["name"] for o in strings(content, "en")["getapp"]["others"]]
     assert stores["Microsoft Store"]["url"] == "https://apps.microsoft.com/detail/9MZ52K1LQRBZ"
     assert stores["Microsoft Store"]["note"] == "Windows"
     out = tmp_path / "out"
