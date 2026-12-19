@@ -538,7 +538,8 @@ if command -v "$GH" >/dev/null 2>&1; then
             FLATHUB_WAITER_PID=$!
             echo "Flathub deployment approval runs in the background too." ;;
     esac
-    # snap-publish asks for its own approval after the snap build, so it gets a waiter too.
+    # snap-publish asks for its own approval after the snap build, so it gets a waiter too. Both waiters approve the
+    # same "And Bible Builds" environment, so approving one approves both; harmless.
     case "$SNAP_ON:$TAG_NAME" in
         true:beta-*|true:production-*)
             approve_flathub_deployment "$TAG_NAME" "$COMMIT" "$TAG_PUSHED_AT" 14400 30 snap-publish Snap \
