@@ -167,6 +167,15 @@ it when languages were added by hand in Partner Center: listings the API writes 
 submission lacks show there as "Removed" (opt-out). Reload Partner Center afterwards, then press Submit there or run
 `commit-draft`.
 
+**New listing languages (one-time, done 2026-12-19 for 6.0.1295).** Partner Center shows a language's listing only
+when the package declares the language (`<Resource Language>` in the MSIX manifest, generated from
+`scripts/release/ms_store_locales.json`) **and** the language is opted in for the submission. Listings the API writes
+for a language that the last published submission lacks are kept, but Partner Center lists the language as "Removed"
+with an "Add" action. What worked: run `mode=draft`, click "Add" for each language in that draft in Partner Center,
+let Partner Center finish processing the submission (a commit that is still processing answers a PUT with HTTP 409
+"being processed"), then the languages showed as complete with the API's texts and screenshots; Submit in Partner
+Center. Once the languages are in a published submission, later runs need only `draft` + `commit-draft`.
+
 A failure after step 2 and before the commit call deletes the submission this run created (also when the run is
 cancelled). Once the commit call was sent the submission is never deleted, even if the call failed: it may already be in
 certification. The delete is retried on HTTP 5xx or a network error (4 attempts, 3/6/9 s backoff); only the cancel path is quick. Creating and committing are sent once, never retried (a lost answer can hide a success); if the create
