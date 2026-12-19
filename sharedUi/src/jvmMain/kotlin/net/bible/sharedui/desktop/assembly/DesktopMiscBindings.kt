@@ -66,7 +66,6 @@ import net.bible.sharedui.desktop.misc.DesktopCrashTracker
 import net.bible.sharedui.desktop.update.DesktopUpdatePrompts
 import net.bible.sharedui.desktop.update.checksForUpdates
 import net.bible.sharedui.desktop.update.desktopBuildNumber
-import net.bible.sharedui.desktop.update.detectDistribution
 import net.bible.sharedui.settings.DesktopBetaUpdateSetting
 import net.bible.sharedui.settings.DesktopUpdateCheckSetting
 import net.bible.sharedui.settings.DesktopUiScaleSetting
@@ -171,6 +170,7 @@ fun desktopMiscModule(
     uiScaleOverridden: Boolean = false,
     os: String = System.getProperty("os.name").orEmpty(),
     property: (String) -> String? = System::getProperty,
+    env: Map<String, String> = System.getenv(),
 ): Module = module {
     val linux = net.bible.sharedcore.platform.desktop.isLinuxDesktop(os)
     if (linux || os.startsWith("Windows", ignoreCase = true)) {
@@ -184,9 +184,7 @@ fun desktopMiscModule(
     single<net.bible.android.control.activity.ActivityReporter> {
         net.bible.android.control.activity.HostActivityReporter(get<AppCoroutineScope>())
     }
-    val distribution = detectDistribution(
-        System.getenv(), System.getProperty("compose.application.resources.dir"), System.getProperty("jpackage.app-path"),
-    )
+    val distribution = net.bible.sharedui.desktop.update.currentDistribution(env)
     val channel = net.bible.sharedui.desktop.update.DesktopChannel.fromReleaseKind(System.getProperty("andbible.releaseKind"))
     val version = System.getProperty("andbible.version") ?: "dev"
     val build = desktopBuildNumber(version)

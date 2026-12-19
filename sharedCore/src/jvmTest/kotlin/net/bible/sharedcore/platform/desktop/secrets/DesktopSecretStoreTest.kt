@@ -162,4 +162,25 @@ class DesktopSecretStoreTest {
         store.put("webdav_password", "secret")
         assertEquals("secret", backend.map[DesktopSecretStore.SERVICE to "webdav_password"])
     }
+
+    @Test
+    fun aFailingFileBackendIsReportedAndNeverReplacedBySessionMemory() {
+        // The snap's credentials must persist: after a failed write the store keeps reading the file, and the caller
+        // learns that the write failed, instead of the store silently keeping secrets in memory for the session.
+        val dir = java.nio.file.Files.createTempDirectory("store-file")
+        try {
+            val file = dir.resolve("config").resolve(FileSecretBackend.FILE_NAME)
+            val store = DesktopSecretStore.create(FakePrefs()) { FileSecretBackend(file) }
+            store.put("nextcloud_password", "saved")
+            java.nio.file.Files.setPosixFilePermissions(file.parent, java.nio.file.attribute.PosixFilePermissions.fromString("r-x------"))
+            kotlin.test.assertFailsWith<net.bible.sharedcore.platform.secrets.SecretStoreException> { store.put("other", "x") }
+            java.nio.file.Files.setPosixFilePermissions(file.parent, java.nio.file.attribute.PosixFilePermissions.fromString("rwx------"))
+            assertEquals("saved", store.get("nextcloud_password"))
+            store.put("other", "y")
+            assertEquals("y", DesktopSecretStore.create(FakePrefs()) { FileSecretBackend(file) }.get("other"))
+        } finally {
+            dir.toFile().setWritable(true)
+            dir.toFile().deleteRecursively()
+        }
+    }
 }

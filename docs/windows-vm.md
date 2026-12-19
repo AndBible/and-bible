@@ -68,6 +68,8 @@ GUI testing requires a manual `abtest` logon once per fresh overlay: automatic l
 
 A process started over SSH lives on a non-interactive window station: its windows are invisible, get no input, and the app's Skia finds no Direct3D/OpenGL device there (`Direct3DRedrawer_initSwapChain` access violation, then a blank window). `gui-run <cmd>` instead starts the command in the logged-on user's desktop through a one-shot scheduled task (`/IT`), so log on at the console first (`type-stdin < .local/windows-vm/credentials`, then `key enter`; never pass the password as a `type` argument). Each run gets its own task and its own `C:\abtest\gui\<id>.cmd`, `.log` (the command's stdout and stderr) and `.exit` (its exit code, written when it ends); `gui-run` prints the id. The command line is cmd.exe syntax in UTF-8 (code page 65001), so `set "NAME=value" && ...` sets environment variables, and non-ASCII paths work. `mouse` drives the absolute pointer (a `usb-tablet` on its own xHCI controller) through QMP `input-send-event`; coordinates are guest screen pixels (the screen size comes from a screendump, or `WINDOWS_VM_SCREEN=WxH`); `back`/`forward` are the side buttons. `key` also knows `altgr` and `win` (`win+spc` switches the keyboard layout). Disable the display timeout once (`powercfg /change monitor-timeout-ac 0`), or screenshots come out black.
 
+`tunnel <local port> <guest port>` forwards a host loopback port to a guest loopback port until killed (for example WebView2's DevTools port; `scripts/store-shots/windows-capture.sh` uses it). The base image's `abtest` password ages out after Windows' default 42 days, and the console logon then stops at "Your password has expired"; over SSH, `Set-LocalUser -Name abtest -PasswordNeverExpires $true` before logging on avoids it (a throwaway overlay forgets the setting).
+
 Display scaling: set `HKCU\Control Panel\Desktop` `LogPixels` (120 = 125 %, 144 = 150 %) and `Win8DpiScaling` = 1, then log off (`gui-run 'shutdown /l'`) and log on again. A folder created over SSH under `C:\Users` belongs to the elevated Administrators token and is read-only for the UAC-filtered desktop session; `icacls <dir> /grant abtest:(OI)(CI)F /T` before using it as a test profile.
 
 ## Files and configuration
@@ -89,6 +91,7 @@ Overrides (defaults shown):
 | `WINDOWS_VM_INSTALL_TIMEOUT` | `5400` | Installer deadline in seconds |
 | `WINDOWS_VM_START_POLLS` | `50` | QMP startup polls, 0.1 seconds each |
 | `WINDOWS_VM_QMP_TIMEOUT` | `3` | QMP timeout in seconds |
+| `WINDOWS_VM_RESOLUTION` | unset (firmware default, 1280x800) | `WxH`: the display's preferred mode (EDID of a `VGA` device); OVMF and Windows' basic display driver start in it, no OVMF setup menu needed |
 | `QEMU` | `qemu-system-x86_64` | QEMU executable |
 
 ## Limits and rebuilding

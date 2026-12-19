@@ -1,5 +1,12 @@
 package net.bible.sharedui.desktop.update
 
+import net.bible.sharedcore.platform.desktop.DesktopPaths
+import net.bible.sharedcore.platform.desktop.secrets.DesktopSecretStore
+import net.bible.sharedcore.platform.desktop.secrets.FileSecretBackend
+import net.bible.sharedcore.platform.desktop.secrets.KeyringBackend
+import net.bible.sharedcore.platform.desktop.secrets.SessionMemoryBackend
+import net.bible.sharedcore.platform.desktop.DesktopDeviceSettings
+import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -24,5 +31,51 @@ class DesktopDistributionTest {
         assertFalse(DesktopDistribution.FLATPAK.checksForUpdates)
         assertFalse(DesktopDistribution.MSIX.checksForUpdates)
         assertFalse(DesktopDistribution.DEV.checksForUpdates)
+    }
+
+    @Test fun snapIsDetectedBeforeEveryOtherSignal() {
+        // snapd sets SNAP_NAME for every confined app; the jpackage image inside still has a resources dir.
+        assertEquals(DesktopDistribution.SNAP, detectDistribution(mapOf("SNAP_NAME" to "andbible"), "resources", null))
+        assertEquals(DesktopDistribution.SNAP,
+            detectDistribution(mapOf("SNAP_NAME" to "andbible", "FLATPAK_ID" to "x", "APPIMAGE" to "x"), "resources", null))
+        assertEquals(DesktopDistribution.SNAP, detectDistribution(mapOf("SNAP_NAME" to "andbible"), null, null))
+    }
+
+    @Test fun anotherSnapsLeakedVariablesAreNotASnapInstall() {
+        // A .deb started from a classic-snap IDE's terminal inherits SNAP_NAME=code and SNAP: it keeps its keyring
+        // and its update checks.
+        val leaked = mapOf("SNAP_NAME" to "code", "SNAP" to "/snap/code/180", "SNAP_USER_COMMON" to "/home/ada/snap/code/common")
+        assertEquals(DesktopDistribution.GITHUB_PACKAGE, detectDistribution(leaked, "resources", null))
+        assertEquals(DesktopDistribution.APPIMAGE, detectDistribution(leaked + ("APPIMAGE" to "x"), "resources", null))
+        assertEquals(DesktopDistribution.GITHUB_PACKAGE, detectDistribution(mapOf("SNAP" to "/snap/andbible/3"), "resources", null))
+        assertEquals(DesktopDistribution.GITHUB_PACKAGE, detectDistribution(mapOf("SNAP_NAME" to ""), "resources", null))
+    }
+
+    @Test fun snapNeverChecksForUpdates() {
+        // The Snap Store refreshes the snap; a GitHub download prompt would be wrong and could not install anyway.
+        assertFalse(DesktopDistribution.SNAP.checksForUpdates)
+    }
+
+    @Test fun snapKeepsSecretsInTheConfigFileAndOthersUseTheKeyring() {
+        val root = Files.createTempDirectory("secret-backend")
+        try {
+            val env = mapOf("SNAP_NAME" to "andbible", "SNAP_USER_COMMON" to root.resolve("common").toString())
+            val paths = DesktopPaths(env::get, "Linux", root)
+            val keyring = SessionMemoryBackend()
+            for (distribution in DesktopDistribution.entries) {
+                val backend: KeyringBackend = desktopSecretBackend(distribution, paths) { keyring }()
+                if (distribution == DesktopDistribution.SNAP) assertTrue(backend is FileSecretBackend, "$distribution")
+                else assertTrue(backend === keyring, "$distribution")
+            }
+            // A sync password stored through the snap's store survives a new store (the next app start).
+            val prefs = DesktopDeviceSettings(paths.config.resolve("device-settings.properties"))
+            val snap = desktopSecretBackend(DesktopDistribution.SNAP, paths) { error("the keyring must not be opened in a snap") }
+            DesktopSecretStore.create(prefs, snap).put("webdav_password", "pw")
+            assertEquals("pw", DesktopSecretStore.create(prefs, snap).get("webdav_password"))
+            assertEquals(root.resolve("common/config/andbible/secrets.properties"), paths.secretsFile)
+            assertTrue(Files.isRegularFile(paths.secretsFile))
+        } finally {
+            root.toFile().deleteRecursively()
+        }
     }
 }

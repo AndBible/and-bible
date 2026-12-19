@@ -369,7 +369,54 @@ test_flathub_approval_warns_when_run_ends_or_user_cannot_approve() {
 }
 test_flathub_waiter_is_started_for_release_tags_only() {
     grep -q 'approve_flathub_deployment "\$TAG_NAME"' "$REAL_REPO/scripts/github-release.sh" || return "$(fail "waiter not started")"
-    sed -n '/^FLATHUB_WAITER_PID=""/,/^fi$/p;/FLATHUB_WAITER_PID=\$!/p' "$REAL_REPO/scripts/github-release.sh" | grep -q 'beta-\*|production-\*' || return "$(fail "tag filter")"
+    sed -n '/^FLATHUB_WAITER_PID=""/,/^fi$/p;/FLATHUB_WAITER_PID=\$!/p' "$REAL_REPO/scripts/github-release.sh" | grep -q 'true:beta-\*|true:production-\*' || return "$(fail "tag filter")"
+}
+test_flathub_parked_unless_variable_true() {
+    local f="$REAL_REPO/scripts/github-release.sh"
+    grep -q 'variable get FLATHUB_ENABLED' "$f" || return "$(fail "variable not read")"
+    grep -q 'case "\$FLATHUB_ON:\$TAG_NAME" in' "$f" || return "$(fail "waiter not gated")"
+    grep -qx '        echo "Flathub: disabled (FLATHUB_ENABLED not true)"' "$f" || return "$(fail "no disabled line")"
+}
+
+# report_snap_result with a stub gh: $1 = job state, $2 = the job log text, $3 = tag.
+snap_report() {
+    cat > "$T/gh-snap" <<EOS
+#!/usr/bin/env bash
+case "\$*" in
+    *"/logs"*) printf '%s\\n' "$2" ;;
+    *"| .id"*) echo 99 ;;
+    *"/jobs"*) echo "$1" ;;
+    *) echo 4242 ;;
+esac
+EOS
+    chmod +x "$T/gh-snap"
+    ( eval "$(sed -n '/^report_snap_result() (/,/^)$/p' "$REAL_REPO/scripts/github-release.sh")"
+      gh() { "$T/gh-snap" "$@"; }
+      report_snap_result "$3" abc 2026-01-01T00:00:00Z 5 1 )
+}
+test_snap_line_prints_channel_and_revision() {
+    snap_report "completed success" "x
+Snap published: beta revision 12 (version 6.0)" beta-101 > "$T/out" 2>&1; rc=$?
+    [ $rc -eq 0 ] && grep -qx 'Snap: beta revision 12' "$T/out" || return "$(fail "line: rc $rc $(cat "$T/out")")"
+}
+test_snap_failure_is_a_warning_with_rc_0() {
+    snap_report "completed failure" "" production-101 > "$T/out" 2>&1; rc=$?
+    [ $rc -eq 0 ] && grep -q "WARNING: Snap: the snap-publish job ended 'failure'" "$T/out" || return "$(fail "no warning: $(cat "$T/out")")"
+    snap_report "completed success" "" test-5 > "$T/out" 2>&1; rc=$?
+    [ $rc -eq 0 ] && [ ! -s "$T/out" ] || return "$(fail "test tag acted: $(cat "$T/out")")"
+}
+test_snap_approval_reuses_the_waiter_with_its_job_name() {
+    flathub_approve "\nwaiting null\nin_progress null" "77 true" > /dev/null 2>&1
+    ( eval "$(sed -n '/^approve_flathub_deployment() (/,/^)$/p' "$REAL_REPO/scripts/github-release.sh")"
+      gh() { "$T/gh-fh" "$@"; }
+      approve_flathub_deployment production-101 abc 2026-01-01T00:00:00Z 5 1 snap-publish Snap ) > "$T/out" 2>&1
+    grep -q 'Snap deployment approved (snap-publish:' "$T/out" || return "$(fail "label: $(cat "$T/out")")"
+}
+test_snap_parked_unless_variable_true() {
+    local f="$REAL_REPO/scripts/github-release.sh"
+    grep -q 'variable get SNAP_ENABLED' "$f" || return "$(fail "variable not read")"
+    grep -q 'case "\$SNAP_ON:\$TAG_NAME" in' "$f" || return "$(fail "waiter not gated")"
+    grep -qx '        echo "Snap: disabled (SNAP_ENABLED not true)"' "$f" || return "$(fail "no disabled line")"
 }
 
 for t in $(declare -F | awk '{print $3}' | grep '^test_'); do

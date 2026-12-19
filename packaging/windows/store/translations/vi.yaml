@@ -1,0 +1,32 @@
+description: |-
+  AndBible là ứng dụng học Kinh Thánh cho việc đọc hằng ngày và nghiên cứu chuyên sâu. Đọc nhiều bản Kinh Thánh cạnh nhau, tra tiếng Hy Lạp và tiếng Hê-bơ-rơ đằng sau từng chữ bằng số Strong's, và theo dõi tham chiếu chéo cùng chú giải chỉ với một cú nhấp.
+
+  Cùng một ứng dụng chạy trên Windows và Linux, trên iPhone, iPad và Mac, cũng như trên điện thoại và máy tính bảng Android. Đánh dấu, ghi chú, sổ tay nghiên cứu, không gian làm việc và kế hoạch đọc của bạn luôn được đồng bộ giữa chúng qua Google Drive, Nextcloud hoặc WebDAV.
+
+  NGHIÊN CỨU CHUYÊN SÂU
+  - Chia cửa sổ: so sánh các bản dịch và để chú giải bên cạnh văn bản, cuộn cùng nhau
+  - Số Strong's và hình thái từ: nhấp vào một chữ để xem nghĩa tiếng Hy Lạp hoặc Hê-bơ-rơ và tìm mọi chỗ xuất hiện
+  - Tham chiếu chéo, chú thích và chú giải chỉ cách một cú nhấp
+  - Tìm kiếm toàn văn nhanh trong một hoặc nhiều bản Kinh Thánh
+  - Không gian làm việc: lưu các thiết lập nghiên cứu riêng, mỗi cái có cửa sổ và cài đặt riêng
+
+  GHI CHÚ VÀ BÀI NGHIÊN CỨU CỦA BẠN
+  - Đánh dấu và tô sáng, sắp xếp bằng nhãn và màu sắc
+  - Ghi chú cho bất kỳ câu nào, và sổ tay nghiên cứu gom ghi chú cùng tham chiếu Kinh Thánh vào một tài liệu
+  - Kế hoạch đọc có theo dõi tiến trình, và các bài tập học thuộc câu Kinh Thánh
+
+  THƯ VIỆN BẰNG NGÔN NGỮ CỦA BẠN
+  - Các bản dịch Kinh Thánh, chú giải, từ điển, bản đồ và sách bằng nhiều ngôn ngữ, được CrossWire và các kho SWORD khác phân phối miễn phí và hợp pháp
+  - Mở cả các tệp MyBible, MySword và EPUB của riêng bạn
+
+  DÀNH CHO MÁY TÍNH ĐỂ BÀN
+  - Phím tắt cho tìm kiếm, điều hướng, cỡ chữ và đồng bộ
+  - Chế độ ban đêm, phông chữ và màu sắc, đặt cho toàn bộ ứng dụng, một không gian làm việc hoặc một cửa sổ
+
+  AndBible miễn phí và mã nguồn mở, không quảng cáo, không theo dõi.
+
+  Đọc ngoại tuyến đòi hỏi phải tải tài nguyên về trước. Việc tải về, đồng bộ và các tính năng trực tuyến tùy chọn cần có kết nối internet. Trợ lý AI tùy chọn dùng khóa API riêng của bạn cho một dịch vụ bên ngoài được hỗ trợ; nhà cung cấp có thể tính phí sử dụng.
+short_description: |-
+  Học Kinh Thánh nghiêm túc trên máy tính, miễn phí và ngoại tuyến: so sánh các bản dịch cạnh nhau, tra tiếng Hy Lạp và Hê-bơ-rơ bằng số Strong's, đọc chú giải và từ điển, và đồng bộ ghi chú cùng sổ tay nghiên cứu với điện thoại và máy tính bảng. Mã nguồn mở, không quảng cáo, không theo dõi.
+release_notes: |-
+  AndBible 6.0 for Windows dùng chung một giao diện đã được làm mới với ứng dụng trên điện thoại và máy tính bảng, đồng bộ đánh dấu, ghi chú, sổ tay nghiên cứu và kế hoạch đọc của bạn qua Google Drive, Nextcloud hoặc WebDAV, đồng thời bổ sung tìm kiếm từ thanh tiêu đề, cài đặt có thể tìm kiếm và nhiều bản sửa lỗi.

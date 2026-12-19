@@ -32,12 +32,13 @@ stable or production release (or the request does not say which), ask before bum
 | Internal only ("tee release", "julkaise internal") | `make bump-version` if the version is new; `make release-internal`. Host `make github-release-test` or `github-release-beta` only when they say so. |
 | Stable-cycle beta ("nosta betaan", "julkaise beta") | `make bump-version` (with `SUFFIX=` only when the cycle switches back from `-beta`; the bump keeps the current suffix otherwise) -> store texts (below; **fix the changelog first**: platform-neutral, 500 characters, no "iPhone"/"Android"; `release-promote` refuses a changelog that breaks either store's rules) -> `make release-internal` -> maintainer tests -> host `make github-release-beta COMMIT=<sha>` -> `make release-promote TO=beta` (before it: fix the changelog if the preflight lists it). |
 | Production ("julkaise tuotantoon", "promote") | `make release-promote TO=production` (the build is on the beta track). Its store texts were committed before the beta; rerun `make release-texts` (and the texts step) only if HEAD changed since. After both stores approve, host `make github-release COMMIT=<sha>`. |
-| First 6.0 launch (both stores at once) | Checklist first (`references/production-checklist.md`). `make release-promote TO=production HOLD=1` -> both reviews approved -> `make release-publish`: it asks whether Play Console shows the release approved and ready; after the confirmation it releases iOS and prints "click Publish in Play Console now" -> the maintainer clicks Publish within minutes -> host `make github-release COMMIT=<sha>`, Windows Store draft, Flathub merge. Managed publishing off afterwards. |
+| First 6.0 launch (both stores at once) | Checklist first (`references/production-checklist.md`). `make release-promote TO=production HOLD=1` -> both reviews approved -> `make release-publish`: it asks whether Play Console shows the release approved and ready; after the confirmation it releases iOS and prints "click Publish in Play Console now" -> the maintainer clicks Publish within minutes -> host `make github-release COMMIT=<sha>` (the Windows Store submission is committed by CI), Flathub merge. Managed publishing off afterwards. |
 | Straight to production (urgent fix, skip beta) | Store texts (below) first. The maintainer confirms the exception explicitly, then `make release-promote TO=production FROM=internal`. After approval, host `make github-release COMMIT=<sha>`. Never without that confirmation. |
 | Development cycle (preparing 6.1) | `make bump-version SUFFIX=-beta`, with `STEP=100` at the start of the beta series so stable patches fit below it. Steps: store texts -> `make release-internal` -> host `make github-release-beta` -> `make release-promote TO=beta`. Never `TO=production` (refused). |
 | Hotfix during a development beta (6.0.x while 6.1 beta runs) | Fix on the stable line; `make bump-version` in its versionCode gap (empty suffix); store texts -> `make release-internal` -> `make release-promote TO=production FROM=internal` after the maintainer's explicit confirmation -> after approval, host `make github-release COMMIT=<sha>`. The beta channels stay with the development line. |
 | Is it approved yet? / julkaisun tila | `make release-status` (read-only, but it still opens the bundle: one touch; run when asked). |
-| Flathub | Not a command. Flathub updates by CI on the host's `beta-N` / `production-N` tag (`docs/desktop-release.md`, "Flathub"). Its first submission is manual (`packaging/flatpak/README.md`). |
+| Snap Store | CI publishes the `andbible` snap for `beta-*`/`production-*` tags only when the repo variable `SNAP_ENABLED` is `true` (environment secret `SNAPCRAFT_STORE_CREDENTIALS`, expires: renew with `snapcraft export-login`; production promotes the same version's beta revision). `github-release.sh` approves the job and prints `Snap: <channel> revision <n>` or `Snap: disabled (SNAP_ENABLED not true)`; never changes the exit code. `docs/desktop-release.md`, "Snap Store". |
+| Flathub | Parked (2026-12-19): Flathub forbids AI-assisted manifests; nothing to do. The `flathub-update` job and release-script waiter run only when the repo variable `FLATHUB_ENABLED` is `true` (`docs/desktop-release.md`, "Flathub"). |
 
 ### Store texts (before any beta or production build)
 
@@ -102,11 +103,17 @@ Give the maintainer these after each step, as the summary prints them:
 
 - After `release-internal` (before `release-promote TO=beta`; after `promote beta` the next step is the beta period, then
   `TO=production`): `make github-release-beta COMMIT=<sha>` (the GitHub release
-  is the maintainer's, from the host, after they tested). The host script also submits the Windows Store package and
-  starts the Flathub job for the tag.
+  is the maintainer's, from the host, after they tested). The Windows Store package is submitted by CI only when `WINDOWS_STORE_BETA_TARGET` is
+  `public` or `flight` (now `none`: beta tags skip the Store); Flathub is parked (no job, no approval); the Snap beta channel is published by CI when `SNAP_ENABLED` is `true`.
 - After `release-promote TO=production` once both stores approved (or after the `release-publish` Publish click):
-  `make github-release COMMIT=<sha>` (same commit as `beta-N`; it also pushes the F-Droid tag). Then the Windows Store
-  draft is published in Partner Center, and the Flathub pull request is merged if it did not auto-merge.
+  `make github-release COMMIT=<sha>` (same commit as `beta-N`; it also pushes the F-Droid tag). The Windows Store
+  submission is made and committed by CI (no Partner Center step).
+- After the Windows Store listing texts (`packaging/windows/store/translations/`) or the Windows screenshots
+  (`store-screenshots/windows/`) changed, once no Store submission is pending (a `production-*` submission is
+  published): `gh workflow run ms-store-listing.yml -R AndBible/and-bible -f mode=draft` (approve "And Bible Builds";
+  optional `-f languages=fi-FI,de-DE`), check the per-language log and the draft in Partner Center without editing it,
+  then `gh workflow run ms-store-listing.yml -R AndBible/and-bible -f mode=commit-draft -f submission_id=<id>` (the id
+  the draft run printed). Details: `docs/desktop-release.md`, "Store listing (texts and screenshots)".
 - After any store run: `jailbee unmount release-secrets <container>`, and `jailbee net egress rm <host> <container>` for
   the three Play hosts and `api.appstoreconnect.apple.com` (one line per host, as `docs/release-secrets.md` lists).
 
@@ -131,9 +138,8 @@ Every release goes through the internal tracks first; GitHub comes only after th
    exactly the tested commit (`beta-N` / `production-N` / `test-N`, version and changelog read at that commit, so later
    commits change nothing), pushes the branch and the tag, approves the CI deployments and waits for the SignPath
    signing. The Desktop run's `windows-store` job also submits the MSIX to the Microsoft Store: a `beta-N` tag goes, as the
-   variable `WINDOWS_STORE_BETA_TARGET` says, to the public submission (`public`, set on 2026-11-29) or the Beta flight
-   (`flight`, also when unset; switching: `docs/desktop-release.md`, "Microsoft Store") and is committed; a `production-N` tag becomes an **uncommitted** production submission, which the
-   maintainer reviews and publishes in Partner Center (the script prints the link and a `Store:` line; details:
+   variable `WINDOWS_STORE_BETA_TARGET` says, to the public submission (`public`), the Beta flight
+   (`flight`) or nowhere (`none`, also when unset: the default since 6.0 is in production; switching: `docs/desktop-release.md`, "Microsoft Store"); a `production-N` tag is submitted and **committed** straight to certification (the script prints a `Store:` line; details:
    `docs/desktop-release.md`, "Microsoft Store"). It refuses a commit that is not an ancestor of HEAD, a suffix that does not fit the kind, a missing
    changelog and a tag that already exists. Never run it from a container (it pushes).
 

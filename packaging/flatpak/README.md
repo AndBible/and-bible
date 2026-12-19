@@ -1,5 +1,9 @@
 # Flatpak packaging
 
+**Status: parked (decided 2026-12-19).** The maintainer does not submit to Flathub for now. Flathub's [Generative AI policy](https://docs.flathub.org/docs/for-app-authors/requirements#generative-ai-policy) forbids AI-generated or AI-assisted content in manifests, and the first submission, [flathub/flathub#11691](https://github.com/flathub/flathub/pull/11691), was closed. The manifest in this directory is AI-assisted and cannot be submitted as is: Flathub needs a human-written manifest. It waits for a policy change or a volunteer. The `flatpak` build job and its CI artifact stay; the `flathub-update` job, `scripts/github-release.sh` approval waiter and result line are skipped while the repository variable `FLATHUB_ENABLED` is not `true` (the release script then prints "Flathub: disabled (FLATHUB_ENABLED not true)").
+
+**To re-enable:** set the repository variable `FLATHUB_ENABLED` to `true` (Settings > Variables) and the environment secret `FLATHUB_REPO_TOKEN` of "And Bible Builds", after a human-written manifest has been accepted by Flathub.
+
 The manifest targets x86-64 and uses the freedesktop 25.08 SDK, OpenJDK 17 and Node 24. The JCEF archive and Android SDK components are pinned build inputs; the application runs with its bundled Java runtime. Network and Secret Service are available at runtime, but host files are accessed through portals rather than a home-directory grant.
 
 ## Regenerating sources

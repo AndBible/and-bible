@@ -31,6 +31,9 @@ def build_parser() -> argparse.ArgumentParser:
     sweep.register(sub)
     from . import modules_resolve
     modules_resolve.register(sub)
+    from . import windows, windows_driver
+    windows.register(sub)
+    windows_driver.register(sub)
     return parser
 
 

@@ -216,5 +216,6 @@ Apple App Review Guideline 2.3.10 (<https://developer.apple.com/app-store/review
 - Changelog: `fastlane/metadata/android/<locale>/changelogs/<versionCode>.txt` (500 characters, platform-neutral; no trailing
   newline needed but a count includes it).
 - Flathub: `desktopApp/packaging/linux/org.andbible.AndBible.metainfo.xml` (summary, description with `<ul>`).
-  Microsoft Store: `packaging/windows/store/listing.csv` (English only).
+  Microsoft Store: `packaging/windows/store/translations/<play-locale>.yaml` (47 languages) + fixed fields in
+  `packaging/windows/store/listing.csv`, sent by the workflow `ms-store-listing.yml` (`docs/desktop-release.md`).
 

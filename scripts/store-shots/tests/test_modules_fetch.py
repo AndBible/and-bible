@@ -91,3 +91,61 @@ def test_fetch_rejects_corrupt_download_and_http_errors(tmp_path, monkeypatch):
     monkeypatch.setattr(modules_fetch.urllib.request, "urlopen", boom)
     with pytest.raises(ShotError, match="KJV"):
         modules_fetch.fetch("en", out, root)
+
+
+def test_fetch_temp_name_is_unique_even_with_the_same_pid(tmp_path, monkeypatch):
+    # containers have their own pid namespaces: two fetches with one pid must still not share a temp file
+    from storeshots import modules_fetch
+    root = _setup_root(tmp_path)
+    out = tmp_path / "cache"
+    def fake(url, timeout):
+        return _Resp(_zip_bytes())
+    monkeypatch.setattr(modules_fetch.urllib.request, "urlopen", fake)
+    monkeypatch.setattr(modules_fetch.os, "getpid", lambda: 42)
+
+    orig = modules_fetch.Path.write_bytes
+    names = []
+
+    def spy(self, data):
+        names.append(self.name)
+        return orig(self, data)
+    monkeypatch.setattr(modules_fetch.Path, "write_bytes", spy)
+    modules_fetch.fetch("en", out, root)
+    (out / "KJV.zip").unlink()
+    modules_fetch.fetch("en", out, root)
+    assert len(names) == 2 and names[0] != names[1]
+    assert all(n.startswith("KJV.zip.part.") for n in names)
+    assert [p.name for p in out.glob("*")] == ["KJV.zip"]
+
+
+def test_fetch_tolerates_concurrent_completion(tmp_path, monkeypatch):
+    from storeshots import modules_fetch
+    root = _setup_root(tmp_path)
+    out = tmp_path / "cache"
+    other = _zip_bytes() + b""  # same content from "another process"
+
+    def fake(url, timeout):
+        (out / "KJV.zip").write_bytes(other)   # the other process finishes during our download
+        return _Resp(_zip_bytes())
+    monkeypatch.setattr(modules_fetch.urllib.request, "urlopen", fake)
+    import zipfile
+    assert modules_fetch.fetch("en", out, root) == [out / "KJV.zip"]
+    assert zipfile.is_zipfile(out / "KJV.zip")
+    assert [p.name for p in out.glob("*")] == ["KJV.zip"]   # own temp dropped
+
+
+def test_fetch_raises_when_final_file_is_not_a_zip_after_replace(tmp_path, monkeypatch):
+    from storeshots import modules_fetch
+    from storeshots.errors import ShotError
+    root = _setup_root(tmp_path)
+    out = tmp_path / "cache"
+    monkeypatch.setattr(modules_fetch.urllib.request, "urlopen", lambda url, timeout: _Resp(_zip_bytes()))
+    real = modules_fetch.os.replace
+
+    def bad_replace(src, dst):
+        real(src, dst)
+        open(dst, "wb").write(b"truncated by someone else")
+    monkeypatch.setattr(modules_fetch.os, "replace", bad_replace)
+    with pytest.raises(ShotError, match="KJV"):
+        modules_fetch.fetch("en", out, root)
+    assert list(out.glob("*")) == []

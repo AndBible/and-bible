@@ -13,6 +13,7 @@ on:
       - "jsword/**"
       - "kdom/**"
       - "packaging/flatpak/**"
+      - "packaging/snap/**"
       - "app/bibleview-js/**"
       - "version.properties"
       - "gradle/**"
@@ -28,6 +29,7 @@ on:
       - "jsword/**"
       - "kdom/**"
       - "packaging/flatpak/**"
+      - "packaging/snap/**"
       - "app/bibleview-js/**"
       - "version.properties"
       - "gradle/**"
@@ -289,10 +291,10 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-  # Submits the MSIX to the Microsoft Store (product 9MZ52K1LQRBZ): a beta-* tag goes, as the variable
-  # WINDOWS_STORE_BETA_TARGET says, to the public submission ('public') or to the Beta package flight ('flight', also
-  # when unset, so a missing variable never publishes a beta to everyone), committed either way; a production-* tag
-  # becomes a production submission that is NOT committed, so the maintainer reviews and publishes it in Partner Center. Never for test-* tags, pull requests or manual runs. A separate job so that only the
+  # Submits the MSIX to the Microsoft Store (product 9MZ52K1LQRBZ): a production-* tag becomes a production submission
+  # that IS committed (no Partner Center step). A beta-* tag skips the Store unless the variable WINDOWS_STORE_BETA_TARGET
+  # says 'public' (the public submission) or 'flight' (the Beta package flight), committed either way; unset means 'none'.
+  # Never for test-* tags, pull requests or manual runs. A separate job so that only the
   # submit step sees the Store credentials, and independent of windows-sign and release-assets: a Store failure leaves
   # the GitHub release intact, and release assets never wait for the Store. Docs: docs/desktop-release.md, "Microsoft Store".
   windows-store:
@@ -302,17 +304,8 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 60
     steps:
-      # v4; only version.properties is needed, at the tagged commit.
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          sparse-checkout: version.properties
-          sparse-checkout-cone-mode: false
-      # v4
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        with:
-          name: andbible-desktop-windows-x64-msix
-          path: msix
       - name: Check Store configuration
+        id: config
         shell: pwsh
         env:
           REF_NAME: ${{ github.ref_name }}
@@ -324,17 +317,38 @@ jobs:
         run: |
           $required = @('WINDOWS_STORE_TENANT_ID', 'WINDOWS_STORE_SELLER_ID', 'WINDOWS_STORE_CLIENT_ID')
           if ($env:REF_NAME -like 'beta-*') {
-            if ($env:WINDOWS_STORE_BETA_TARGET -and $env:WINDOWS_STORE_BETA_TARGET -cnotin @('public', 'flight')) {
-              throw "WINDOWS_STORE_BETA_TARGET is '$($env:WINDOWS_STORE_BETA_TARGET)'; allowed values are 'public' and 'flight' (unset means 'flight'). See docs/desktop-release.md, 'Microsoft Store'."
+            # Unset means 'none': a beta tag does not touch the Store unless the variable says where it goes.
+            $betaTarget = if ($env:WINDOWS_STORE_BETA_TARGET) { $env:WINDOWS_STORE_BETA_TARGET } else { 'none' }
+            if ($betaTarget -cnotin @('public', 'flight', 'none')) {
+              throw "WINDOWS_STORE_BETA_TARGET is '$betaTarget'; allowed values are 'public', 'flight' and 'none' (unset means 'none'). See docs/desktop-release.md, 'Microsoft Store'."
+            }
+            if ($betaTarget -eq 'none') {
+              Write-Host "Skipping the Microsoft Store: $env:REF_NAME is a beta tag and WINDOWS_STORE_BETA_TARGET is 'none' (or unset). Only production-* tags are submitted. See docs/desktop-release.md, 'Microsoft Store'."
+              "submit=false" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+              exit 0
             }
             # Only the flight needs its ID; a public beta goes to the main submission.
-            if ($env:WINDOWS_STORE_BETA_TARGET -ne 'public') { $required += 'WINDOWS_STORE_BETA_FLIGHT_ID' }
+            if ($betaTarget -eq 'flight') { $required += 'WINDOWS_STORE_BETA_FLIGHT_ID' }
           }
           $missing = @($required | Where-Object { -not [Environment]::GetEnvironmentVariable($_) })
           if ($missing.Count -gt 0) {
             throw "Microsoft Store configuration is missing: variable(s) $($missing -join ', ') of the environment 'And Bible Builds'. See docs/desktop-release.md, 'Microsoft Store'."
           }
+          "submit=true" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+      # v4; only version.properties is needed, at the tagged commit.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        if: steps.config.outputs.submit == 'true'
+        with:
+          sparse-checkout: version.properties
+          sparse-checkout-cone-mode: false
+      # v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        if: steps.config.outputs.submit == 'true'
+        with:
+          name: andbible-desktop-windows-x64-msix
+          path: msix
       - name: Check the MSIX against the tag
+        if: steps.config.outputs.submit == 'true'
         id: package
         shell: pwsh
         env:
@@ -380,6 +394,7 @@ jobs:
           "version=$($identity.Version)" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
           "versioncode=$($props['versionCode'])" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
       - name: Install the Microsoft Store Developer CLI
+        if: steps.config.outputs.submit == 'true'
         shell: pwsh
         env:
           MSSTORE_VERSION: v0.4.4
@@ -395,6 +410,7 @@ jobs:
           if (-not (Test-Path (Join-Path $dir 'msstore.exe'))) { throw 'msstore.exe not found in the download' }
           $dir | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
       - name: Submit to the Microsoft Store
+        if: steps.config.outputs.submit == 'true'
         id: submit
         shell: pwsh
         env:
@@ -414,10 +430,11 @@ jobs:
             throw "Secret WINDOWS_STORE_CLIENT_SECRET is not set in the environment 'And Bible Builds'. See docs/desktop-release.md, 'Microsoft Store'."
           }
           $beta = $env:REF_NAME -like 'beta-*'
-          # Where a beta goes: the Beta flight (also when the variable is unset) or the public submission.
-          $betaTarget = if ($env:WINDOWS_STORE_BETA_TARGET) { $env:WINDOWS_STORE_BETA_TARGET } else { 'flight' }
+          # Where a beta goes: the Beta flight or the public submission. 'none' (also when unset) never reaches this step:
+          # 'Check Store configuration' skips it. A production tag is always committed to the main submission.
+          $betaTarget = if ($env:WINDOWS_STORE_BETA_TARGET) { $env:WINDOWS_STORE_BETA_TARGET } else { 'none' }
           if ($beta -and $betaTarget -cnotin @('public', 'flight')) {
-            throw "WINDOWS_STORE_BETA_TARGET is '$betaTarget'; allowed values are 'public' and 'flight' (unset means 'flight'). See docs/desktop-release.md, 'Microsoft Store'."
+            throw "WINDOWS_STORE_BETA_TARGET is '$betaTarget' in the submit step; allowed values are 'public' and 'flight' here ('none' skips the job). See docs/desktop-release.md, 'Microsoft Store'."
           }
           $toFlight = $beta -and $betaTarget -eq 'flight'
           function Invoke-MsStore {
@@ -452,7 +469,7 @@ jobs:
               $what = if ($beta) { 'public' } else { 'production' }
               throw "The product already has a pending $what submission ($($app.pendingApplicationSubmission.id)). Publish or delete it in Partner Center ($partnerCenter), then re-run this job."
             }
-            # A production tag reuses the commit of a beta that is already public (WINDOWS_STORE_BETA_TARGET=public): the
+            # A production tag can reuse the commit of a beta that is already public (WINDOWS_STORE_BETA_TARGET=public): the
             # Store holds this exact package version, and a duplicate is rejected at validation. Skip the submission only
             # when the parsed submission is provably the last published one and holds the MSIX version; anything
             # unexpected (error, missing field, other id) falls through to the normal production publish.
@@ -480,15 +497,15 @@ jobs:
             Invoke-MsStore publish $env:MSIX_PATH --appId $productId
             Write-Host 'Public beta submission committed; it goes live for everyone after certification.'
           } else {
-            Invoke-MsStore publish $env:MSIX_PATH --appId $productId --noCommit
-            Write-Host "Production submission created and NOT committed. Review and publish it in Partner Center: $partnerCenter"
+            Invoke-MsStore publish $env:MSIX_PATH --appId $productId
+            Write-Host 'Production submission committed; it goes live for everyone after certification.'
           }
       - name: Already published by beta-${{ steps.package.outputs.versioncode }}
         if: steps.submit.outputs.already_public == 'true'
         shell: pwsh
         run: Write-Host "Production version already public (published by beta-${{ steps.package.outputs.versioncode }})"
       - name: Remove Store CLI credentials
-        if: always()
+        if: always() && steps.config.outputs.submit == 'true'
         shell: pwsh
         env:
           WINDOWS_STORE_CLIENT_ID: ${{ vars.WINDOWS_STORE_CLIENT_ID }}
@@ -505,9 +522,10 @@ jobs:
   # tags: never for test-* tags, pull requests or manual runs. A separate job so that only the last step sees the Flathub
   # token of the "And Bible Builds" environment, and nothing waits for it: a Flathub failure leaves the GitHub release
   # intact. The environment's approval is given by scripts/github-release.sh (the job asks only after the flatpak
-  # build). A missing token fails the step; it never skips. Docs: docs/desktop-release.md, "Flathub".
+  # build). PARKED: the job runs only when the repository variable FLATHUB_ENABLED is 'true' (unset = skipped, not failed);
+  # see docs/desktop-release.md, "Flathub". Once enabled, a missing token fails the step; it never skips.
   flathub-update:
-    if: github.event_name == 'push' && github.ref_type == 'tag' && (startsWith(github.ref_name, 'beta-') || startsWith(github.ref_name, 'production-'))
+    if: vars.FLATHUB_ENABLED == 'true' && github.event_name == 'push' && github.ref_type == 'tag' && (startsWith(github.ref_name, 'beta-') || startsWith(github.ref_name, 'production-'))
     needs: flatpak
     environment: And Bible Builds
     runs-on: ubuntu-24.04
@@ -559,6 +577,89 @@ jobs:
           # Flathub's own auto-merge flag is disabled; this asks GitHub to merge once the test build passes. Without the
           # permission the PR waits for one merge click, so the failure is only a warning.
           gh pr merge "$url" --auto --squash || echo "::warning::Auto-merge was not enabled; merge $url by hand after Flathub's test build passes."
+
+  # The snap for the Snap Store: built from packaging/snap/snapcraft.yaml around the jpackage app image of the
+  # linux-packages tarball (downloaded outside the work tree, staged by prepare-snap.sh into a fresh work folder). Build only:
+  # no environment, no secret, so pull requests and test tags need no approval; the artifact is the CI result.
+  snap:
+    needs: linux-packages
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      # v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      # v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: andbible-desktop-tarball
+          path: ${{ runner.temp }}/tarball
+      - name: Install snapcraft
+        run: sudo snap install snapcraft --classic
+      - name: Build the snap
+        env:
+          TARBALL_DIR: ${{ runner.temp }}/tarball
+          WORKDIR: ${{ runner.temp }}/snap-work
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          tarballs=("$TARBALL_DIR"/*.tar.gz)
+          if (( ${#tarballs[@]} != 1 )); then echo "Expected exactly one tarball, got ${#tarballs[@]}" >&2; exit 1; fi
+          packaging/snap/prepare-snap.sh "${tarballs[0]}" "$WORKDIR"
+          cd "$WORKDIR"
+          sudo snapcraft pack --destructive-mode --verbosity brief
+      # v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: andbible-desktop-snap
+          path: ${{ runner.temp }}/snap-work/*.snap
+          if-no-files-found: error
+          retention-days: 14
+
+  # Publishes the snap built above: beta-* goes to the beta channel, production-* to stable (always the freshly built
+  # snap, never a promoted older revision). Never for test-* tags, pull requests or manual runs. A separate job so that
+  # only its last step sees the store credentials of the "And Bible Builds" environment, and nothing waits for it: a
+  # store failure leaves the GitHub release intact. Its approval is given by scripts/github-release.sh. The job runs only
+  # when the repository variable SNAP_ENABLED is 'true' (unset = skipped, not failed); see docs/desktop-release.md,
+  # "Snap Store". Once enabled, missing credentials fail the step; they never skip it.
+  snap-publish:
+    if: vars.SNAP_ENABLED == 'true' && github.event_name == 'push' && github.ref_type == 'tag' && (startsWith(github.ref_name, 'beta-') || startsWith(github.ref_name, 'production-'))
+    needs: snap
+    environment: And Bible Builds
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      # v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: andbible-desktop-snap
+          path: snap
+      - name: Install snapcraft
+        run: sudo snap install snapcraft --classic
+      - name: Publish to the Snap Store
+        env:
+          REF_NAME: ${{ github.ref_name }}
+          SNAPCRAFT_STORE_CREDENTIALS: ${{ secrets.SNAPCRAFT_STORE_CREDENTIALS }}
+        run: |
+          set -euo pipefail
+          : "${SNAPCRAFT_STORE_CREDENTIALS:?The environment secret SNAPCRAFT_STORE_CREDENTIALS is not set (docs/desktop-release.md, Snap Store)}"
+          shopt -s nullglob
+          files=(snap/*.snap)
+          if (( ${#files[@]} != 1 )); then echo "Expected exactly one snap, got ${#files[@]}" >&2; exit 1; fi
+          file="${files[0]}"
+          case "$REF_NAME" in
+            beta-*) channel=beta ;;
+            production-*) channel=stable ;;
+            *) echo "Unexpected tag $REF_NAME" >&2; exit 1 ;;
+          esac
+          out=$(snapcraft upload --release="$channel" "$file" 2>&1) || { echo "$out" >&2; exit 1; }
+          echo "$out"
+          rev=$(grep -oE 'Revision [0-9]+' <<< "$out" | head -n 1 | grep -oE '[0-9]+' || true)
+          echo "Snap published: $channel revision ${rev:-unknown}"
+          echo "Snap published: $channel revision ${rev:-unknown}" >> "$GITHUB_STEP_SUMMARY"
 
   release-assets:
     if: github.ref_type == 'tag' && (startsWith(github.ref_name, 'test-') || startsWith(github.ref_name, 'beta-') || startsWith(github.ref_name, 'production-'))

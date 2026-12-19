@@ -174,18 +174,19 @@ report_store_result() (
                     if [[ "$kind" == production && -n "$published_by" ]]; then
                         echo "Store: production version already public (published by $published_by)"
                     elif [[ "$kind" == beta ]]; then
-                        # Unset means flight, as in the workflow; an unreadable variable keeps the neutral line.
+                        # Unset means none, as in the workflow; an unreadable variable (gh also fails for a variable that is not set) keeps the neutral line.
                         if target=$(gh variable get WINDOWS_STORE_BETA_TARGET --env "And Bible Builds" 2>/dev/null); then
-                            case "${target:-flight}" in
+                            case "${target:-none}" in
+                                none) echo "Store: beta not submitted (WINDOWS_STORE_BETA_TARGET is none or unset; only production tags go to the Store)" ;;
                                 public) echo "Store: public beta submitted and committed (live for everyone after certification; no further step)" ;;
                                 flight) echo "Store: Beta flight submitted (it goes live after certification; no further step)" ;;
                                 *) echo "Store: beta submitted and committed (WINDOWS_STORE_BETA_TARGET is '$target'; goes live after certification, no further step)" ;;
                             esac
                         else
-                            echo "Store: beta submitted and committed to the target WINDOWS_STORE_BETA_TARGET names (public: live for everyone, flight: the Beta flight; goes live after certification, no further step)"
+                            echo "Store: beta target WINDOWS_STORE_BETA_TARGET could not be read (none or unset: nothing was submitted; public: submitted and committed, live for everyone after certification; flight: the Beta flight submitted)"
                         fi
                     else
-                        echo "Store: production submission created, not committed; review and publish it in Partner Center: $partner_center"
+                        echo "Store: production submission committed (live for everyone after certification; no further step; status in Partner Center: $partner_center)"
                     fi
                     return 0 ;;
                 completed*)
@@ -208,7 +209,7 @@ report_store_result() (
 # a Flathub problem never changes the release.
 # Args: tag, commit, push time (UTC), timeout seconds (default 14400), poll interval (default 30).
 approve_flathub_deployment() (
-    local tag="$1" commit="$2" pushed_at="$3" timeout="${4:-14400}" interval="${5:-30}"
+    local tag="$1" commit="$2" pushed_at="$3" timeout="${4:-14400}" interval="${5:-30}" job="${6:-flathub-update}" label="${7:-Flathub}"
     local run_id="" state="" run_status="" deployments="" eid can_approve args
     local url="https://github.com/AndBible/and-bible/actions/workflows/desktop.yml"
     local deadline=$((SECONDS + timeout)) post_warned=""
@@ -224,15 +225,15 @@ approve_flathub_deployment() (
         fi
         if [[ -n "$run_id" ]]; then
             state=$(gh api --method GET "repos/{owner}/{repo}/actions/runs/$run_id/jobs" \
-                --jq '.jobs[] | select(.name == "flathub-update") | "\(.status) \(.conclusion)"' 2>/dev/null || true)
+                --jq ".jobs[] | select(.name == \"$job\") | \"\(.status) \(.conclusion)\"" 2>/dev/null || true)
             run_status=$(gh api --method GET "repos/{owner}/{repo}/actions/runs/$run_id" --jq '.status' 2>/dev/null || true)
             case "$state" in
                 "completed skipped"*)
                     # The flatpak job failed, so the update job never ran: nothing to approve.
-                    echo "Flathub: the run ended without a flathub-update approval ($url)" >&2
+                    echo "$label: the run ended without a $job approval ($url)" >&2
                     return 1 ;;
                 queued*|in_progress*|completed*)
-                    echo "Flathub deployment approved (flathub-update: ${state%% *})"
+                    echo "$label deployment approved ($job: ${state%% *})"
                     return 0 ;;
                 waiting*)
                     deployments=$(gh api --method GET "repos/{owner}/{repo}/actions/runs/$run_id/pending_deployments" \
@@ -244,24 +245,66 @@ approve_flathub_deployment() (
                     if (( ${#args[@]} )); then
                         if ! gh api "repos/{owner}/{repo}/actions/runs/$run_id/pending_deployments" --method POST "${args[@]}" \
                             -f state=approved -f comment="Approved via github-release script" > /dev/null 2>&1 && [[ -z "$post_warned" ]]; then
-                            echo "WARNING: Flathub: the deployment approval POST failed; retrying. Check: $url" >&2
+                            echo "WARNING: $label: the deployment approval POST failed; retrying. Check: $url" >&2
                             post_warned=1
                         fi
                     elif [[ -z "$post_warned" ]]; then
-                        echo "WARNING: Flathub: the flathub-update job waits for an approval this user cannot give. Check: $url" >&2
+                        echo "WARNING: $label: the $job job waits for an approval this user cannot give. Check: $url" >&2
                         post_warned=1
                     fi ;;
             esac
             # The run ended without the job ever waiting (for example the flatpak build failed): nothing to approve.
             if [[ "$run_status" == completed && -z "$state" ]] || [[ "$state" == "completed"* ]]; then
-                echo "Flathub: the run ended without a flathub-update approval ($url)" >&2
+                echo "$label: the run ended without a $job approval ($url)" >&2
                 return 1
             fi
         fi
         sleep "$interval"
     done
-    echo "WARNING: Flathub: flathub-update was not approved within $timeout seconds; approve it by hand: $url" >&2
+    echo "WARNING: $label: $job was not approved within $timeout seconds; approve it by hand: $url" >&2
     return 1
+)
+
+# Prints the outcome of the Desktop run's snap-publish job (Snap Store upload of a beta-* or production-* tag; only when
+# SNAP_ENABLED is true): "Snap: <channel> revision <n>" from the job's own "Snap published:" log line. Warnings only;
+# always returns 0 (a store problem never changes the release).
+# Usage: report_snap_result <tag> <commit> <pushed_at> [timeout_s] [interval_s]
+report_snap_result() (
+    local tag="$1" commit="$2" pushed_at="$3" timeout="${4:-2400}" interval="${5:-30}"
+    local run_id="" state="" jid="" line="" url="https://github.com/AndBible/and-bible/actions/workflows/desktop.yml"
+    local deadline=$((SECONDS + timeout))
+    case "$tag" in
+        beta-*|production-*) ;;
+        *) return 0 ;;
+    esac
+    while :; do
+        if [[ -z "$run_id" ]]; then
+            run_id=$(gh api --method GET "repos/{owner}/{repo}/actions/workflows/desktop.yml/runs?branch=$tag&event=push&per_page=100" \
+                --jq "[.workflow_runs[] | select(.head_sha == \"$commit\" and .head_branch == \"$tag\" and .event == \"push\" and .created_at >= (\"$pushed_at\" | fromdateiso8601 - 300 | todateiso8601))] | max_by(.created_at) | .id // empty" 2>/dev/null || true)
+            [[ -z "$run_id" ]] || url="https://github.com/AndBible/and-bible/actions/runs/$run_id"
+        fi
+        if [[ -n "$run_id" ]]; then
+            state=$(gh api --method GET "repos/{owner}/{repo}/actions/runs/$run_id/jobs" \
+                --jq '.jobs[] | select(.name == "snap-publish") | "\(.status) \(.conclusion)"' 2>/dev/null || true)
+            case "$state" in
+                "completed success")
+                    jid=$(gh api --method GET "repos/{owner}/{repo}/actions/runs/$run_id/jobs" \
+                        --jq '.jobs[] | select(.name == "snap-publish") | .id' 2>/dev/null | head -n 1)
+                    line=$([[ -z "$jid" ]] || gh api "repos/{owner}/{repo}/actions/jobs/$jid/logs" 2>/dev/null | grep -oE 'Snap published: [a-z]+ revision [0-9a-z]+' | head -n 1 || true)
+                    if [[ -n "$line" ]]; then echo "Snap: ${line#Snap published: }"
+                    else echo "WARNING: Snap: the snap-publish job succeeded but its revision line was not found; check the run: $url" >&2; fi
+                    return 0 ;;
+                completed*)
+                    echo "WARNING: Snap: the snap-publish job ended '${state#completed }'; the GitHub release is not affected. Run: $url" >&2
+                    return 0 ;;
+            esac
+        fi
+        if (( SECONDS >= deadline )); then
+            echo "WARNING: Snap: the snap-publish job did not finish within $timeout seconds (${state:-not found}); check the run: $url" >&2
+            return 0
+        fi
+        sleep "$interval"
+    done
 )
 
 # Prints the Flathub update pull request that the desktop workflow's flathub-update job opened for a beta-* or
@@ -471,6 +514,16 @@ fi
 # background while the APK approval and the release cleanup go on; the script waits for it at the end.
 DESKTOP_WAITER_PID=""
 FLATHUB_WAITER_PID=""
+# Flathub automation is parked: the flathub-update job runs only when the repository variable FLATHUB_ENABLED is "true".
+# A failed lookup counts as disabled.
+FLATHUB_ENABLED_VALUE=$(command "$GH" variable get FLATHUB_ENABLED 2>/dev/null || true)
+FLATHUB_ON=false
+[[ "$FLATHUB_ENABLED_VALUE" == true ]] && FLATHUB_ON=true
+# Snap Store publishing is gated the same way by the repository variable SNAP_ENABLED (the snap build itself always runs).
+SNAP_WAITER_PID=""
+SNAP_ENABLED_VALUE=$(command "$GH" variable get SNAP_ENABLED 2>/dev/null || true)
+SNAP_ON=false
+[[ "$SNAP_ENABLED_VALUE" == true ]] && SNAP_ON=true
 if command -v "$GH" >/dev/null 2>&1; then
     gh() { command "$GH" "$@"; }   # `command`: never this function itself when GH=gh
     approve_workflow_deployments desktop.yml "$TAG_NAME" 14400 30 windows-sign "$COMMIT" "$TAG_PUSHED_AT" true \
@@ -478,12 +531,21 @@ if command -v "$GH" >/dev/null 2>&1; then
     DESKTOP_WAITER_PID=$!
     echo "Windows signing approval runs in the background; the script waits for it at the end."
     # flathub-update asks for its own approval only after the flatpak build, so it gets its own, later waiter.
-    case "$TAG_NAME" in
-        beta-*|production-*)
+    case "$FLATHUB_ON:$TAG_NAME" in
+        true:beta-*|true:production-*)
             approve_flathub_deployment "$TAG_NAME" "$COMMIT" "$TAG_PUSHED_AT" 14400 30 \
                 > >(sed -u 's/^/[Flathub] /') 2>&1 &
             FLATHUB_WAITER_PID=$!
             echo "Flathub deployment approval runs in the background too." ;;
+    esac
+    # snap-publish asks for its own approval after the snap build, so it gets a waiter too. Both waiters approve the
+    # same "And Bible Builds" environment, so approving one approves both; harmless.
+    case "$SNAP_ON:$TAG_NAME" in
+        true:beta-*|true:production-*)
+            approve_flathub_deployment "$TAG_NAME" "$COMMIT" "$TAG_PUSHED_AT" 14400 30 snap-publish Snap \
+                > >(sed -u 's/^/[Snap] /') 2>&1 &
+            SNAP_WAITER_PID=$!
+            echo "Snap Store deployment approval runs in the background too." ;;
     esac
     if ! approve_workflow_deployments build-apk.yml "$TAG_NAME" 900 5 build "$COMMIT" "$TAG_PUSHED_AT"; then
         echo -e "${YELLOW}WARNING: APK deployment approval failed; the release needs manual attention at the URL above.${NC}" >&2
@@ -518,6 +580,19 @@ if [[ -n "$DESKTOP_WAITER_PID" ]]; then
         echo "Waiting for the Flathub deployment approval (the flatpak build comes first; Ctrl-C only stops waiting)..."
         wait "$FLATHUB_WAITER_PID" || echo -e "${YELLOW}Warning: the Flathub approval did not complete; see the [Flathub] lines above.${NC}"
     fi
-    report_flathub_result "$TAG_NAME" "$COMMIT" "$TAG_PUSHED_AT" || true
+    if [[ "$FLATHUB_ON" == true ]]; then
+        report_flathub_result "$TAG_NAME" "$COMMIT" "$TAG_PUSHED_AT" || true
+    else
+        echo "Flathub: disabled (FLATHUB_ENABLED not true)"
+    fi
+    if [[ -n "$SNAP_WAITER_PID" ]]; then
+        echo "Waiting for the Snap Store deployment approval (the snap build comes first; Ctrl-C only stops waiting)..."
+        wait "$SNAP_WAITER_PID" || echo -e "${YELLOW}Warning: the Snap approval did not complete; see the [Snap] lines above.${NC}"
+    fi
+    if [[ "$SNAP_ON" == true ]]; then
+        report_snap_result "$TAG_NAME" "$COMMIT" "$TAG_PUSHED_AT" || true
+    else
+        echo "Snap: disabled (SNAP_ENABLED not true)"
+    fi
 fi
 echo -e "${GREEN}GitHub release $RELEASE_NAME ($TAG_NAME) started.${NC}"
