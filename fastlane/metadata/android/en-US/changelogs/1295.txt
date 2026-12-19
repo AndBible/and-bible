@@ -1,0 +1,14 @@
+- **Snap package for Linux desktop:** AndBible can be installed as a Snap. Snap installs keep sync credentials in a protected local file and don't check GitHub for updates (918af64dff)
+- **Microsoft Store listing in 46 languages:** the Windows Store description and release notes are available in 46 languages, and the app package declares every listing language (c299973280)
+- **Finnish captions for tutorial 2:** Finnish-language apps open the captioned tutorial video (965673ed0c)
+- **Linux desktop Bible title tap:** tapping a Bible or commentary title opens the passage chooser immediately, and failures are written to the app log (f1418973ca, [#4324](https://github.com/AndBible/and-bible/issues/4324))
+
+AndBible 6.0: one Bible study app on every platform, now also on Windows, Mac and Linux, with a renewed interface shared by all of them.
+
+• Sync bookmarks, notes, StudyPads and reading plans between your devices with Google Drive, Nextcloud or WebDAV
+• Search from the title bar; results open over the text
+• Searchable settings and an activity list
+• Home-screen widgets: daily verse and Speak
+• New tutorial videos and user guide
+
+Make a backup before you update. All changes: andbible.org
