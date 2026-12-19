@@ -1,0 +1,32 @@
+description: |-
+  AndBible on raamatuntutkimussovellus arkiseen lukemiseen ja syvälliseen tutkimiseen. Lue Raamattuja rinnakkain, katso jokaisen sanan takana oleva kreikka ja heprea Strongin numeroiden avulla ja seuraa rinnakkaisviitteitä ja kommentaareja yhdellä napsautuksella.
+
+  Sama sovellus toimii Windowsissa ja Linuxissa, iPhonessa, iPadissa ja Macissa sekä Android-puhelimissa ja -tableteissa. Kirjanmerkkisi, muistiinpanosi, opintoalustasi, työtilasi ja lukusuunnitelmasi pysyvät niiden välillä synkronoituina Google Driven, Nextcloudin tai WebDAVin kautta.
+
+  TUTKI SYVÄLLISESTI
+  - Jaetut ikkunat: vertaile käännöksiä ja pidä kommentaari tekstin vieressä, vierittäen yhdessä
+  - Strongin numerot ja morfologia: napsauta sanaa nähdäksesi sen kreikan- tai heprean kielisen selityksen ja löytääksesi kaikki esiintymät
+  - Rinnakkaisviitteet, alaviitteet ja kommentaarit yhden napsautuksen päässä
+  - Nopea kokotekstihaku yhdestä tai useasta Raamatusta
+  - Työtilat: pidä erilliset tutkimusasetelmat, joilla jokaisella on omat ikkunansa ja asetuksensa
+
+  MUISTIINPANOSI JA TUTKIMUKSESI
+  - Kirjanmerkit ja korostukset, jäsenneltyinä tunnisteilla ja väreillä
+  - Muistiinpanoja mihin tahansa jakeeseen ja opintoalustat, jotka kokoavat muistiinpanot ja raamattuviitteet yhteen asiakirjaan
+  - Lukusuunnitelmat edistymisen seurannalla ja jakeiden ulkoa opettelun harjoitukset
+
+  KIRJASTO OMALLA KIELELLÄSI
+  - Raamatunkäännöksiä, kommentaareja, sanakirjoja, karttoja ja kirjoja monella kielellä, ilmaisia ja laillisesti jaeltuja CrossWiren ja muiden SWORD-arkistojen kautta
+  - Avaa myös omat MyBible-, MySword- ja EPUB-tiedostosi
+
+  TEHTY TYÖPÖYDÄLLE
+  - Pikanäppäimet hakuun, siirtymiseen, tekstin kokoon ja synkronointiin
+  - Yötila, fontit ja värit, asetettavissa koko sovellukselle, työtilalle tai yksittäiselle ikkunalle
+
+  AndBible on ilmainen ja avoimen lähdekoodin, ilman mainoksia ja seurantaa.
+
+  Offline-lukeminen edellyttää, että aineistot ladataan ensin. Lataukset, synkronointi ja valinnaiset verkko-ominaisuudet vaativat internet-yhteyden. Valinnainen tekoälyavustaja käyttää omaa API-avaintasi tuettuun ulkoiseen palveluun; palveluntarjoaja voi veloittaa käytöstä.
+short_description: |-
+  Vakavaa raamatuntutkimusta tietokoneella, ilmaiseksi ja offline: vertaile käännöksiä rinnakkain, katso kreikka ja heprea Strongin numeroiden avulla, lue kommentaareja ja sanakirjoja ja pidä muistiinpanosi ja opintoalustasi synkronoituina puhelimen ja tabletin kanssa. Avoin lähdekoodi, ei mainoksia, ei seurantaa.
+release_notes: |-
+  AndBible 6.0 Windowsille jakaa uudistetun käyttöliittymän puhelin- ja tablettisovellusten kanssa, synkronoi kirjanmerkkisi, muistiinpanosi, opintoalustasi ja lukusuunnitelmasi Google Driven, Nextcloudin tai WebDAVin kautta ja tuo mukanaan haun otsikkopalkista, haettavat asetukset ja monia korjauksia.

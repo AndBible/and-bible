@@ -1,0 +1,32 @@
+description: |-
+  Az AndBible egy bibliatanulmányozó alkalmazás a mindennapi olvasáshoz és a mélyreható kutatáshoz. Olvasson Bibliákat egymás mellett, nézze meg a minden szó mögötti görög és héber szót a Strong-számokkal, és kövesse a kereszthivatkozásokat és kommentárokat egyetlen kattintással.
+
+  Ugyanez az alkalmazás fut Windowson és Linuxon, iPhone-on, iPaden és Mac-en, valamint Android telefonokon és táblagépeken. Könyvjelzői, jegyzetei, StudyPadjei, munkaterületei és olvasási tervei a Google Drive, a Nextcloud vagy a WebDAV segítségével szinkronban maradnak közöttük.
+
+  TANULMÁNYOZÁS MÉLYEBBEN
+  - Osztott ablakok: hasonlítson össze fordításokat, és tartson egy kommentárt a szöveg mellett, közös görgetéssel
+  - Strong-számok és morfológia: kattintson egy szóra a görög vagy héber szótári jelentéséért, és keresse meg minden előfordulását
+  - Kereszthivatkozások, lábjegyzetek és kommentárok egy kattintásnyira
+  - Gyors teljes szöveges keresés egy vagy több Bibliában
+  - Munkaterületek: külön tanulmányozási elrendezések, mindegyik saját ablakokkal és beállításokkal
+
+  JEGYZETEI ÉS TANULMÁNYAI
+  - Könyvjelzők és kiemelések, címkékkel és színekkel rendszerezve
+  - Jegyzetek bármely igevershez, valamint StudyPadek, amelyek a jegyzeteket és a bibliai hivatkozásokat egyetlen dokumentumba gyűjtik
+  - Olvasási tervek előrehaladás-követéssel, és versmemorizálási gyakorlatok
+
+  KÖNYVTÁR A SAJÁT NYELVÉN
+  - Bibliafordítások, kommentárok, szótárak, térképek és könyvek sok nyelven, ingyen és jogtisztán, a CrossWire és más SWORD-tárolók kínálatából
+  - Saját MyBible, MySword és EPUB fájljait is megnyithatja
+
+  ASZTALI GÉPRE TERVEZVE
+  - Billentyűparancsok a kereséshez, a navigációhoz, a szövegmérethez és a szinkronizáláshoz
+  - Éjszakai mód, betűtípusok és színek az egész alkalmazásra, egy munkaterületre vagy egyetlen ablakra
+
+  Az AndBible ingyenes és nyílt forráskódú, reklámok és követés nélkül.
+
+  Az offline olvasáshoz először le kell tölteni a forrásanyagokat. A letöltésekhez, a szinkronizáláshoz és a választható online funkciókhoz internetkapcsolat szükséges. A választható MI-asszisztens a saját API-kulcsát használja egy támogatott külső szolgáltatáshoz; a szolgáltató díjat számíthat fel a használatért.
+short_description: |-
+  Komoly bibliatanulmányozás a számítógépén, ingyen és offline: hasonlítson össze fordításokat egymás mellett, nézze meg a görög és héber szavakat a Strong-számokkal, olvasson kommentárokat és szótárakat, és tartsa szinkronban jegyzeteit és StudyPadjeit telefonjával és táblagépével. Nyílt forráskód, reklámok és követés nélkül.
+release_notes: |-
+  Az AndBible 6.0 Windowsra egyetlen megújult felületet oszt meg a telefonos és táblagépes alkalmazásokkal, a Google Drive, a Nextcloud vagy a WebDAV segítségével szinkronizálja könyvjelzőit, jegyzeteit, StudyPadjeit és olvasási terveit, valamint keresést ad a címsorból, kereshető beállításokat és sok javítást.
