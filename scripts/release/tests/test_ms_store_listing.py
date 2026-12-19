@@ -124,6 +124,22 @@ class LocaleTableTest(unittest.TestCase):
             msl.resolve_languages("fi,xx-YY")
 
 
+class ManifestLanguagesTest(unittest.TestCase):
+    """The MSIX manifest declares the listing languages (desktopApp/build.gradle.kts reads the same JSON)."""
+
+    def test_json_is_the_single_table(self):
+        path = Path(store_locales.__file__).with_name("ms_store_locales.json")
+        table = json.loads(path.read_text(encoding="utf-8"))
+        self.assertEqual({k: (v[0], tuple(v[1])) for k, v in table.items()}, store_locales.MS_STORE_LOCALES)
+        self.assertEqual(47, len(table))
+        self.assertIn("en-us", [v[0] for v in table.values()])
+
+    def test_template_takes_languages_from_the_build(self):
+        root = Path(__file__).resolve().parents[3] / "desktopApp"
+        self.assertIn("@RESOURCE_LANGUAGES@", (root / "packaging/windows/AppxManifest.xml.template").read_text())
+        self.assertIn("ms_store_locales.json", (root / "build.gradle.kts").read_text())
+
+
 class BuildTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

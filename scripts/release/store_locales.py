@@ -6,6 +6,9 @@ the same language. Only languages that App Store Connect offers for metadata and
 listing for are listed; the others (e.g. Lithuanian, Kazakh, Swahili, Tamil) get no App Store listing.
 """
 
+import json
+from pathlib import Path
+
 ASC_LOCALES = {
     "en-US": "en-US",
     "fi": "fi-FI",
@@ -70,6 +73,9 @@ PLAY_LOCALE_RENAMES = {"yue": "zh-HK"}  # Cantonese (traditional script) -> Chin
 PLAY_UNSUPPORTED = frozenset({"eo"})
 
 
+# The table itself is ms_store_locales.json, also read by desktopApp/build.gradle.kts, which declares the first
+# code of each entry as a <Resource Language> of the MSIX manifest (Partner Center lists a language's Store listing
+# only when the package declares it); WindowsManifestTest and test_ms_store_listing.py keep both in sync.
 # Microsoft Store listing languages (Partner Center) for the Play locales of
 # packaging/windows/store/translations/<play>.yaml: Play locale -> (listing key the submission API gets for a new
 # listing, other codes of the same language). Every key is in Microsoft's supported-language table
@@ -78,53 +84,9 @@ PLAY_UNSUPPORTED = frozenset({"eo"})
 # instead of `en-us`) is updated in place instead of getting a second listing. Serbian is the Cyrillic translation,
 # Norwegian is Bokmål, Play's iw-IL is Hebrew (he).
 MS_STORE_LOCALES = {
-    "af": ("af-za", ("af",)),
-    "ar": ("ar-sa", ("ar",)),
-    "bg": ("bg-bg", ("bg",)),
-    "bn-BD": ("bn-bd", ("bn",)),
-    "ca": ("ca-es", ("ca",)),
-    "cs-CZ": ("cs-cz", ("cs",)),
-    "da-DK": ("da-dk", ("da",)),
-    "de-DE": ("de-de", ("de",)),
-    "el-GR": ("el-gr", ("el",)),
-    "en-US": ("en-us", ("en",)),
-    "es-ES": ("es-es", ("es",)),
-    "et": ("et-ee", ("et",)),
-    "fi-FI": ("fi-fi", ("fi",)),
-    "fil": ("fil-ph", ("fil", "fil-latn")),
-    "fr-FR": ("fr-fr", ("fr",)),
-    "hi-IN": ("hi-in", ("hi",)),
-    "hr": ("hr-hr", ("hr",)),
-    "hu-HU": ("hu-hu", ("hu",)),
-    "id": ("id-id", ("id",)),
-    "it-IT": ("it-it", ("it",)),
-    "iw-IL": ("he-il", ("he",)),
-    "ja-JP": ("ja-jp", ("ja",)),
-    "ko-KR": ("ko-kr", ("ko",)),
-    "lt": ("lt-lt", ("lt",)),
-    "ms-MY": ("ms-my", ("ms",)),
-    "ne-NP": ("ne-np", ("ne",)),
-    "nl-NL": ("nl-nl", ("nl",)),
-    "no-NO": ("nb-no", ("nb", "no", "no-no")),
-    "pl-PL": ("pl-pl", ("pl",)),
-    "pt-BR": ("pt-br", ()),
-    "pt-PT": ("pt-pt", ("pt",)),
-    "ro": ("ro-ro", ("ro",)),
-    "ru-RU": ("ru-ru", ("ru",)),
-    "sk": ("sk-sk", ("sk",)),
-    "sl": ("sl-si", ("sl",)),
-    "sr": ("sr-cyrl-rs", ("sr-cyrl",)),
-    "sv-SE": ("sv-se", ("sv",)),
-    "sw": ("sw-ke", ("sw",)),
-    "ta-IN": ("ta-in", ("ta",)),
-    "te-IN": ("te-in", ("te",)),
-    "th": ("th-th", ("th",)),
-    "tr-TR": ("tr-tr", ("tr",)),
-    "uk": ("uk-ua", ("uk",)),
-    "ur": ("ur-pk", ("ur",)),
-    "vi": ("vi-vn", ("vi",)),
-    "zh-CN": ("zh-cn", ("zh-hans", "zh-hans-cn")),
-    "zh-TW": ("zh-tw", ("zh-hant", "zh-hant-tw")),
+    play: (key, tuple(aliases))
+    for play, (key, aliases) in json.loads(
+        (Path(__file__).with_name("ms_store_locales.json")).read_text(encoding="utf-8")).items()
 }
 
 

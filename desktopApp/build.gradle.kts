@@ -873,10 +873,20 @@ val packageWindowsZip by tasks.registering(Zip::class) {
 
 
 val windowsMsixStage = layout.buildDirectory.dir("windows-msix/staging")
+// The MSIX declares every language of the Microsoft Store listing (scripts/release/ms_store_locales.json, shared with
+// ms_store_listing.py), en-us first as the default; Partner Center shows a language's listing only if the package declares it.
+val windowsStoreLanguagesFile = rootProject.layout.projectDirectory.file("scripts/release/ms_store_locales.json")
+val windowsPackageLanguages: List<String> by lazy {
+    @Suppress("UNCHECKED_CAST")
+    val table = groovy.json.JsonSlurper().parse(windowsStoreLanguagesFile.asFile) as Map<String, List<Any>>
+    val keys = table.values.map { it[0] as String }
+    check(keys.size == keys.toSet().size && "en-us" in keys) { "Invalid ${windowsStoreLanguagesFile.asFile}" }
+    listOf("en-us") + keys.filter { it != "en-us" }.sorted()
+}
 val generateWindowsManifest by tasks.registering {
     val template = layout.projectDirectory.file("packaging/windows/AppxManifest.xml.template")
     val icon = layout.projectDirectory.file("packaging/linux/andbible.png")
-    inputs.files(template, icon)
+    inputs.files(template, icon, windowsStoreLanguagesFile)
     inputs.property("identity", windowsIdentity)
     inputs.property("version", windowsPackageVersion)
     inputs.property("associations", windowsAssociations)
@@ -892,6 +902,8 @@ val generateWindowsManifest by tasks.registering {
             val escaped = value.replace("&", "&amp;").replace("\"", "&quot;").replace("<", "&lt;")
             manifest = manifest.replace("@$key@", escaped)
         }
+        manifest = manifest.replace("@RESOURCE_LANGUAGES@",
+            windowsPackageLanguages.joinToString("") { "<Resource Language=\"$it\" />" })
         File(stage, "AppxManifest.xml").writeText(manifest)
         val policy = File(stage.parentFile, "packaging-policy.properties")
         Properties().apply {
@@ -915,6 +927,7 @@ val generateWindowsManifest by tasks.registering {
 tasks.named<Test>("test") {
     dependsOn(generateWindowsManifest)
     systemProperty("windowsPackageVersion", windowsPackageVersion)
+    systemProperty("storeLocalesJson", windowsStoreLanguagesFile.asFile.absolutePath)
     systemProperty("expectedTimestamp", windowsTimestampUrl)
     systemProperty("expectedTestSigning", windowsTestSigning.toString())
     systemProperty("expectedPublisher", windowsPublisher)
