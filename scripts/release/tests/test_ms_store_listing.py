@@ -193,6 +193,26 @@ class BuildTest(unittest.TestCase):
         # pt (neutral) would be European Portuguese; a pt-br folder must never feed pt-PT.
         self.assertEqual("en", payload["languages"]["pt-pt"]["screenshotFolder"])
 
+    def test_folder_lookup_accepts_the_android_code_the_capture_script_writes(self):
+        cases = {"iw-IL": ("he-il", "iw"), "pt-BR": ("pt-br", "pt-rBR"), "sr": ("sr-cyrl-rs", "b+sr+RS"),
+                 "zh-CN": ("zh-cn", "zh-rCN"), "zh-TW": ("zh-tw", "zh-rTW")}
+        for play, (key, folder) in cases.items():
+            with self.subTest(play=play):
+                root = Path(tempfile.mkdtemp(dir=self.root))
+                fx = Fixture(root)
+                fx.shots(folder, ["01-x.png"])
+                payload, _, problems = msl.build_listing(root, [play])
+                self.assertEqual([], problems)
+                self.assertEqual(folder, payload["languages"][key]["screenshotFolder"])
+                self.assertFalse(payload["languages"][key]["screenshotFallback"])
+
+    def test_two_folders_for_one_language_are_an_error(self):
+        fx = Fixture(self.root)
+        fx.shots("he", ["01-x.png"])
+        fx.shots("iw", ["01-x.png"])
+        with self.assertRaisesRegex(msl.ListingError, "he, iw"):
+            self.build()
+
     def test_only_numbered_pngs_are_screenshots(self):
         fx = Fixture(self.root)
         folder = self.root / "store-screenshots/windows/en"
@@ -857,6 +877,28 @@ class CliTest(unittest.TestCase):
             code = msl.main(["build", "--root", str(REPO), "--out", tmp])
             self.assertEqual(0, code)
             self.assertTrue((Path(tmp) / "images.zip").is_file())
+
+
+class StandaloneTest(unittest.TestCase):
+    """The workflow's update-listing job checks out only scripts/release and runs with the standard library."""
+
+    def test_android_folder_matches_capture_locales(self):
+        sys.path.insert(0, str(REPO / "scripts" / "store-shots"))
+        try:
+            from storeshots.locales import ANDROID_LOCALES
+        finally:
+            sys.path.pop(0)
+        self.assertEqual({l.play: l.app for l in ANDROID_LOCALES if l.play}, store_locales.ANDROID_FOLDER)
+
+    def test_runs_with_only_scripts_release(self):
+        import subprocess
+        with tempfile.TemporaryDirectory() as tmp:
+            dst = Path(tmp) / "release"
+            import shutil
+            shutil.copytree(REPO / "scripts" / "release", dst, ignore=shutil.ignore_patterns("tests", "__pycache__"))
+            r = subprocess.run([sys.executable, "-I", str(dst / "ms_store_listing.py"), "--help"],
+                               capture_output=True, text=True, cwd=tmp)
+        self.assertEqual(0, r.returncode, r.stderr)
 
 
 if __name__ == "__main__":
