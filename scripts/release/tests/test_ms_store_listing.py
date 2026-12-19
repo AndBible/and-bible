@@ -4,8 +4,11 @@ Standard-library unittest (CI installs only PyYAML): python3 -m unittest discove
 """
 import base64
 import copy
+import http.client
 import io
 import json
+import os
+import signal
 import struct
 import sys
 import tempfile
@@ -13,6 +16,7 @@ import unittest
 import zipfile
 import zlib
 from pathlib import Path
+from unittest import mock
 from urllib.parse import parse_qs, urlsplit
 
 REPO = Path(__file__).resolve().parents[3]
@@ -355,6 +359,23 @@ class MergeTest(unittest.TestCase):
         self.assertEqual([], base["features"])
         self.assertEqual(["PendingUpload", "PendingUpload"], [i["fileStatus"] for i in base["images"]])
 
+    def test_new_language_is_seeded_with_the_unmanaged_fields_of_the_english_listing(self):
+        sub = published_submission()
+        sub["listings"]["en"]["baseListing"].update({
+            "privacyPolicy": "https://example.org/privacy", "websiteUrl": "https://example.org",
+            "supportContact": "support@example.org", "minimumHardware": ["Touch"], "title": "OLD TITLE"})
+        merged = msl.merge_listings(sub, small_payload())
+        base = merged["listings"]["fi-fi"]["baseListing"]
+        self.assertEqual("https://example.org/privacy", base["privacyPolicy"])
+        self.assertEqual("https://example.org", base["websiteUrl"])
+        self.assertEqual("support@example.org", base["supportContact"])
+        self.assertEqual(["Touch"], base["minimumHardware"])
+        self.assertEqual("T", base["title"], "managed fields come from the payload, not from English")
+        self.assertEqual([], base["features"])
+        self.assertEqual(["Screenshot"] * 2, [i["imageType"] for i in base["images"]], "no English images or logos")
+        base["minimumHardware"].append("x")
+        self.assertEqual(["Touch"], sub["listings"]["en"]["baseListing"]["minimumHardware"])
+
     def test_unmanaged_languages_stay_untouched(self):
         merged = msl.merge_listings(published_submission(), small_payload())
         self.assertEqual(published_submission()["listings"]["ka-ge"], merged["listings"]["ka-ge"])
@@ -376,7 +397,8 @@ class FakeStore:
     """An in-memory submission API and blob store behind the `transport` seam."""
 
     def __init__(self, pending=None, published="99", fail_put=False, commit_status="PreProcessing",
-                 commit_failure=None, create_failure=None, crlf=False, flaky_blocks=0):
+                 commit_failure=None, create_failure=None, crlf=False, flaky_blocks=0, truncate=False,
+                 drop_image=False, incomplete_reads=0):
         self.app = {"id": "9MZ52K1LQRBZ",
                     "lastPublishedApplicationSubmission": {"id": published} if published else None}
         if pending:
@@ -386,6 +408,9 @@ class FakeStore:
         self.create_failure = create_failure  # an HTTP status after the submission was made
         self.crlf = crlf                      # the Store answers with CRLF line ends
         self.flaky_blocks = flaky_blocks      # this many block uploads fail with a connection reset first
+        self.truncate = truncate              # the Store keeps only the first 5 characters of every description
+        self.drop_image = drop_image          # the Store keeps one screenshot less per listing
+        self.incomplete_reads = incomplete_reads  # this many block uploads raise IncompleteRead first
         self.commit_status = commit_status
         self.submissions = {}
         self.blocks = {}
@@ -405,6 +430,9 @@ class FakeStore:
             query = parse_qs(parts.query)
             assert query["sig"] == ["SIG"], query
             if query.get("comp") == ["block"]:
+                if self.incomplete_reads:
+                    self.incomplete_reads -= 1
+                    raise http.client.IncompleteRead(b"x")
                 if self.flaky_blocks:
                     self.flaky_blocks -= 1
                     raise ConnectionResetError("reset")
@@ -437,6 +465,16 @@ class FakeStore:
                 for listing in self.submissions[sid]["listings"].values():
                     base = listing["baseListing"]
                     base["description"] = base.get("description", "").replace("\n", "\r\n") + " "
+            if self.truncate or self.drop_image:
+                for listing in self.submissions[sid]["listings"].values():
+                    base = listing["baseListing"]
+                    if self.truncate and "description" in base:
+                        base["description"] = base["description"][:5]
+                    if self.drop_image:
+                        shots = [i for i in base.get("images", []) if i["imageType"] == "Screenshot"
+                                 and i["fileStatus"] != "PendingDelete"]
+                        if shots:
+                            base["images"].remove(shots[-1])
             return 200, body
         if method == "GET" and sid and path.endswith("/status"):
             self.status_reads += 1
@@ -495,7 +533,7 @@ class ApplyTest(unittest.TestCase):
         self.assertIn("submission_id=200", log)
         self.assertNotIn("SECRET", log)
         self.assertNotIn("TOKEN", log)
-        self.assertNotIn("SIG", log)
+        self.assertNotIn("SIG", "\n".join(l for l in log.splitlines() if not l.startswith("::add-mask::")))
 
     def test_upload_is_split_into_blocks(self):
         store = FakeStore()
@@ -593,6 +631,61 @@ class ApplyTest(unittest.TestCase):
         with self.assertRaises(msl.Refused):
             self.apply(FakeStore(), mode="commit-draft", submission_id="200")
 
+    def test_readback_with_a_truncated_description_differs_and_deletes_the_submission(self):
+        store = FakeStore(truncate=True)
+        with self.assertRaises(msl.ApiError):
+            self.apply(store)
+        self.assertIn("DIFFERS", self.log.getvalue())
+        self.assertNotIn("200", store.submissions)
+
+    def test_readback_with_a_missing_screenshot_differs_and_deletes_the_submission(self):
+        store = FakeStore(drop_image=True)
+        with self.assertRaises(msl.ApiError):
+            self.apply(store)
+        self.assertIn("DIFFERS", self.log.getvalue())
+        self.assertNotIn("200", store.submissions)
+
+    def test_created_submission_carries_the_tool_friendly_name(self):
+        store = FakeStore()
+        self.apply(store)
+        self.assertTrue(store.submissions["200"]["friendlyName"].startswith(msl.FRIENDLY_PREFIX))
+
+    def test_commit_draft_refuses_a_pending_submission_this_tool_did_not_create(self):
+        store = FakeStore()
+        self.apply(store)
+        store.submissions["200"]["friendlyName"] = "someone's own draft"
+        with self.assertRaises(msl.Refused):
+            self.apply(store, mode="commit-draft", submission_id="200")
+        store.submissions["200"].pop("friendlyName")
+        with self.assertRaises(msl.Refused):
+            self.apply(store, mode="commit-draft", submission_id="200")
+        self.assertFalse(any(p.endswith("/commit") for _, p, _ in store.calls))
+
+    def test_upload_url_is_masked_before_any_other_output(self):
+        self.apply(FakeStore())
+        first = self.log.getvalue().splitlines()[0]
+        self.assertTrue(first.startswith("::add-mask::https://blob.example/"), first)
+
+    def test_incomplete_read_is_retried_on_idempotent_requests_only(self):
+        self.apply(FakeStore(incomplete_reads=2))  # block uploads are PUTs: retried
+        api = msl.StoreApi("t", "c", "SECRET", transport=lambda *a: (_ for _ in ()).throw(http.client.IncompleteRead(b"")),
+                           sleep=lambda s: None)
+        with self.assertRaises(msl.ApiError):
+            api.create_submission()
+
+    def test_incomplete_read_on_create_is_sent_once(self):
+        calls = []
+
+        def transport(method, url, headers, body):
+            if "login" in url:
+                return 200, b'{"access_token":"T"}'
+            calls.append(method)
+            raise http.client.IncompleteRead(b"")
+        api = msl.StoreApi("t", "c", "SECRET", transport=transport, sleep=lambda s: None)
+        with self.assertRaises(msl.ApiError):
+            api.create_submission()
+        self.assertEqual(["POST"], calls)
+
     def test_summary_flags_a_language_the_store_dropped(self):
         store = FakeStore()
         original_call = store.__call__
@@ -612,6 +705,41 @@ class ApplyTest(unittest.TestCase):
 
 
 class CliTest(unittest.TestCase):
+    def test_apply_installs_a_sigterm_handler_that_unwinds_through_the_cleanup(self):
+        env = {"WINDOWS_STORE_TENANT_ID": "t", "WINDOWS_STORE_CLIENT_ID": "c", "WINDOWS_STORE_CLIENT_SECRET": "s"}
+
+        def killed(*args, **kwargs):
+            # Check the handler first: with the default one the signal would kill the test process itself.
+            self.assertIs(msl._terminate, signal.getsignal(signal.SIGTERM))
+            os.kill(os.getpid(), signal.SIGTERM)
+            self.fail("SIGTERM did not interrupt the run")
+        previous = signal.getsignal(signal.SIGTERM)
+        try:
+            with mock.patch.dict(os.environ, env), mock.patch.object(msl, "apply_listing", killed):
+                with self.assertRaises(KeyboardInterrupt):
+                    msl.main(["apply", "--mode", "draft", "--out", "/nonexistent"])
+        finally:
+            signal.signal(signal.SIGTERM, previous)
+
+    def test_sigterm_during_a_run_deletes_the_submission_it_created(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            (out / "listing.json").write_text(json.dumps(small_payload()), encoding="utf-8")
+            with zipfile.ZipFile(out / "images.zip", "w") as z:
+                z.writestr("en-01.png", png())
+            store = FakeStore()
+            original = store.__call__
+
+            def interrupted(method, url, headers, body):
+                if method == "PUT" and "blob.example" in url:
+                    raise KeyboardInterrupt("signal 15")
+                return original(method, url, headers, body)
+            api = msl.StoreApi("t", "c", "SECRET", "9MZ52K1LQRBZ", transport=interrupted, sleep=lambda s: None)
+            with self.assertRaises(KeyboardInterrupt):
+                msl.apply_listing(api, out, "draft", log=io.StringIO(), sleep=lambda s: None)
+            self.assertNotIn("200", store.submissions)
+
+
     def test_dry_run_on_the_real_repository(self):
         if not (REPO / "store-screenshots/windows/en").is_dir():
             self.skipTest("store-screenshots submodule not checked out")

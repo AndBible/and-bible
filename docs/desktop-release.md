@@ -164,6 +164,16 @@ certification. Creating and committing are sent once, never retried (a lost answ
 answer is lost, the error names the product's pending submission so it can be deleted by hand. A `commit-draft` run
 skips `build-listing` and commits what the draft run uploaded.
 
+A new language's listing is seeded with the unmanaged fields of the English listing (privacy policy, website, support
+contact, hardware, ...), not its images. Every submission this tool creates gets a `friendlyName` starting with
+`andbible-listing-tool`; `commit-draft` refuses a pending submission without it. Cancelling the run (or the 45-minute
+timeout) makes Python delete the submission it created (it receives the signal directly; the summary is a separate
+`always()` step).
+
+**A pending listing draft, or a listing submit still in certification, blocks the next `production-*` tag's
+`windows-store` job** (one pending submission per product). Commit the draft with `commit-draft` or delete it in Partner
+Center before tagging, and tag only after a submitted listing update was published.
+
 When to run it: after the listing texts or the Windows screenshots changed, and only while no submission is pending
 (after a `production-*` tag, wait until that submission is published). Host commands:
 

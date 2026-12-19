@@ -28,6 +28,7 @@ import argparse
 import base64
 import copy
 import csv
+import http.client
 import json
 import os
 import re
@@ -53,6 +54,9 @@ ENGLISH = "en-US"
 
 # Partner Center limits for the translated texts (see .claude/skills/release/references/stores.md).
 TEXT_LIMITS = {"description": 10000, "short_description": 1000, "release_notes": 1500}
+# Every submission this tool creates carries this friendlyName prefix; commit-draft refuses a submission without it, so
+# a submission someone else started in Partner Center is never committed from here.
+FRIENDLY_PREFIX = "andbible-listing-tool"
 TEXT_FIELDS = {"description": "description", "short_description": "shortDescription", "release_notes": "releaseNotes"}
 # listing.csv field -> base listing field; the same English value goes to every language.
 FIXED_FIELDS = {
@@ -277,13 +281,14 @@ def merge_listings(submission, payload):
     merged = copy.deepcopy(submission)
     listings = merged.setdefault("listings", {}) or {}
     merged["listings"] = listings
+    seed = _english_seed(listings, payload)
     for key, entry in payload["languages"].items():
         matches = [k for k in listings if k.lower() in {key, *entry.get("aliases", ())}]
         if len(matches) > 1:
             raise ListingError(f"the submission has several listings for {entry.get('play', key)} ({', '.join(matches)}); "
                                "delete the extra one in Partner Center first")
         target = matches[0] if matches else key
-        listing = listings.get(target) or {"baseListing": {"features": []}, "platformOverrides": {}}
+        listing = listings.get(target) or {"baseListing": {"features": [], **copy.deepcopy(seed)}, "platformOverrides": {}}
         listings[target] = listing
         base = listing.setdefault("baseListing", {})
         for field, value in copy.deepcopy(entry["baseListing"]).items():
@@ -299,6 +304,19 @@ def merge_listings(submission, payload):
                    for name in entry["screenshots"]]
         base["images"] = images
     return merged
+
+
+def _english_seed(listings, payload):
+    """The unmanaged baseListing fields of the existing English listing (privacy policy, website, support contact,
+    hardware, copyright, license terms ...): a new language's listing starts from them, because the Store wants them in
+    every listing. Not what this tool manages, and never images or features."""
+    managed = {"images", "features"}
+    for entry in payload["languages"].values():
+        managed |= set(entry["baseListing"])
+    key, aliases = store_locales.MS_STORE_LOCALES[ENGLISH]
+    target = listing_key(listings, key, {"aliases": aliases})
+    base = (listings.get(target) or {}).get("baseListing") or {} if target else {}
+    return {f: v for f, v in base.items() if f not in managed}
 
 
 def listing_key(listings, key, entry):
@@ -338,7 +356,7 @@ class StoreApi:
         for attempt in range(attempts):
             try:
                 status, data = self.transport(method, url, headers, body)
-            except OSError as e:  # no answer; the message names the request, never the URL (SAS) or headers
+            except (OSError, http.client.IncompleteRead) as e:  # no answer or a cut one; the message names the request, never the URL (SAS) or headers
                 if attempt < attempts - 1:
                     self.sleep(10 * (attempt + 1))
                     continue
@@ -493,6 +511,10 @@ def apply_listing(api, out, mode, submission_id="", log=print, sleep=time.sleep,
         if pending != submission_id:
             raise Refused(f"Submission {submission_id} is not the product's pending submission "
                           f"(pending: {pending or 'none'}); nothing committed.")
+        name = (api.get_submission(submission_id) or {}).get("friendlyName") or ""
+        if not name.startswith(FRIENDLY_PREFIX):
+            raise Refused(f"Submission {submission_id} was not created by this tool (friendlyName '{name}'); nothing "
+                          f"committed. Commit it in Partner Center ({PARTNER_CENTER}) if it is yours.")
         api.commit(submission_id)
         state = _wait_for_commit(api, submission_id, log, sleep)
         log(f"Committed draft {submission_id}: {state}. Certification follows; see {PARTNER_CENTER}")
@@ -520,10 +542,13 @@ def apply_listing(api, out, mode, submission_id="", log=print, sleep=time.sleep,
         raise ApiError(f"{e}.{hint}") from None
     sid = created["id"]
     upload_url = created.get("fileUploadUrl")
+    if upload_url:
+        log(f"::add-mask::{upload_url}")  # the SAS URL is a credential; mask it before any other output
     log(f"Created submission {sid} (a copy of published submission {app['lastPublishedApplicationSubmission']['id']})")
     commit_attempted = False
     try:
         merged = merge_listings(created, payload)
+        merged["friendlyName"] = f"{FRIENDLY_PREFIX} {time.strftime('%Y-%m-%d %H:%M', time.gmtime())}"
         api.update_submission(sid, merged)
         if not upload_url:
             raise ApiError("the new submission has no fileUploadUrl for the images")

@@ -29,7 +29,7 @@ on:
         required: false
 permissions: {contents: read}
 concurrency: {group: ms-store-listing, cancel-in-progress: false}
-# Explicit bash runs with -eo pipefail, so a failing command before `| tee` fails its step.
+# Explicit bash runs with -eo pipefail.
 defaults:
   run:
     shell: bash
@@ -123,8 +123,13 @@ jobs:
             echo "::error::Secret WINDOWS_STORE_CLIENT_SECRET is not set in the environment 'And Bible Builds'. See docs/desktop-release.md, 'Microsoft Store'."
             exit 1
           fi
-          set +e
-          python3 scripts/release/ms_store_listing.py apply --mode "$MODE" --submission-id "$SUBMISSION_ID" --out "$RUNNER_TEMP/store-listing" 2>&1 | tee "$RUNNER_TEMP/apply.log"
-          status=${PIPESTATUS[0]}
+          # Python must be the process the runner signals on cancel or timeout (its SIGTERM handler deletes the
+          # submission this run created), so no pipe and no wrapper: tee runs in a process substitution and bash
+          # execs into python.
+          exec > >(tee "$RUNNER_TEMP/apply.log") 2>&1
+          exec python3 -u scripts/release/ms_store_listing.py apply --mode "$MODE" --submission-id "$SUBMISSION_ID" --out "$RUNNER_TEMP/store-listing"
+      - name: Summarize the Microsoft Store listing update
+        if: always()
+        run: |
+          [ -f "$RUNNER_TEMP/apply.log" ] || exit 0
           { echo '### Store listing update'; echo '```'; cat "$RUNNER_TEMP/apply.log"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-          exit "$status"

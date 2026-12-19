@@ -153,4 +153,31 @@ class MsStoreListingWorkflowTest {
         val update = assertNotNull(Regex("""api\.update_submission\(sid, (\w+)\)""").find(pythonFunction("apply_listing")))
         assertEquals("merged", update.groupValues[1])
     }
+
+    @Test
+    fun cancelReachesPythonDirectly() {
+        val step = steps(update).single { it.contains("name: Update the Microsoft Store listing") }
+        val run = step.substringAfter("run: ")
+        // The runner signals the step's own process; python must be it (exec, no pipe), or the SIGTERM handler that
+        // deletes the half-made submission never runs.
+        assertTrue(Regex("""(?m)^\s*exec python3 -u scripts/release/ms_store_listing\.py apply\b""").containsMatchIn(run), run)
+        assertTrue(run.contains("""exec > >(tee "${'$'}RUNNER_TEMP/apply.log") 2>&1"""), run)
+        for (line in run.lines().filter { it.contains("ms_store_listing.py") }) {
+            assertFalse(line.contains("|"), "python is not piped: $line")
+        }
+        assertFalse(run.contains("GITHUB_STEP_SUMMARY"), "the summary is written by a separate always() step")
+        val summary = steps(update).single { it.contains("GITHUB_STEP_SUMMARY") }
+        assertTrue(summary.contains("if: always()"), summary)
+        assertFalse(summary.contains(secret), summary)
+        assertTrue(script.contains("signal.signal(signal.SIGTERM, _terminate)"))
+    }
+
+    @Test
+    fun theSubmissionIsMarkedAndCommitDraftChecksTheMark() {
+        val apply = pythonFunction("apply_listing")
+        assertTrue(apply.contains("""merged["friendlyName"] = f"{FRIENDLY_PREFIX}"""), apply)
+        assertTrue(apply.contains("if not name.startswith(FRIENDLY_PREFIX):"), apply)
+        assertTrue(apply.indexOf("if not name.startswith(FRIENDLY_PREFIX):") < apply.indexOf("api.commit(submission_id)"))
+        assertTrue(apply.contains("""log(f"::add-mask::{upload_url}")"""), apply)
+    }
 }
