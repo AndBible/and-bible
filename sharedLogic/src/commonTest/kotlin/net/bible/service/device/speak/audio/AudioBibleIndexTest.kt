@@ -44,6 +44,28 @@ class AudioBibleIndexTest {
     }
 
     @Test
+    fun parsesOwnRecordingLayoutByUsfmCode() {
+        assertEquals(AudioChapter(BibleBook.GEN, 43), AudioBibleFileNames.parse("01_GEN_043.mp3"))
+        assertEquals(AudioChapter(BibleBook.JUDG, 9), AudioBibleFileNames.parse("07_JDG_009.mp3"))
+        assertEquals(AudioChapter(BibleBook.SAM1, 17), AudioBibleFileNames.parse("09_1SA_017.mp3"))
+        assertEquals(AudioChapter(BibleBook.PS, 119), AudioBibleFileNames.parse("19_PSA_119.mp3"))
+        assertEquals(AudioChapter(BibleBook.MAL, 4), AudioBibleFileNames.parse("39_MAL_004.mp3"))
+        assertEquals(AudioChapter(BibleBook.MATT, 5), AudioBibleFileNames.parse("40_MAT_005.mp3"))
+        assertEquals(AudioChapter(BibleBook.JOHN1, 1), AudioBibleFileNames.parse("62_1jn_001.mp3"))
+        assertEquals(AudioChapter(BibleBook.REV, 22), AudioBibleFileNames.parse("66_REV_022.mp3"))
+        // The code decides the book, so numbering Matthew 41 (as some schemes do) still works.
+        assertEquals(AudioChapter(BibleBook.MATT, 1), AudioBibleFileNames.parse("41_MAT_001.mp3"))
+    }
+
+    @Test
+    fun ignoresOwnRecordingLayoutWithUnknownCodeOrChapterZero() {
+        assertNull(AudioBibleFileNames.parse("01_XYZ_001.mp3"))
+        assertNull(AudioBibleFileNames.parse("01_GEN_000.mp3"))
+        assertNull(AudioBibleFileNames.parse("01_GEN_001.wav"))
+        assertNull(AudioBibleFileNames.parse("GEN_01.mp3"))
+    }
+
+    @Test
     fun ignoresNonChapterFiles() {
         assertNull(AudioBibleFileNames.parse("copyright.pdf"))
         assertNull(AudioBibleFileNames.parse("cover.jpg"))

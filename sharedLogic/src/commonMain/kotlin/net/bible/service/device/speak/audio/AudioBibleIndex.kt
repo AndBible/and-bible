@@ -32,16 +32,33 @@ data class AudioChapter(val book: BibleBook, val chapter: Int) : Comparable<Audi
  * New Testament (Protestant order). Two layouts are used by its downloads:
  *  - `ENGESHO1DA_A01_GEN_001.mp3` (fileset, testament+book, USFM code, chapter)
  *  - `B01___01_Matthew_____ENGESHN1DA.mp3` (testament+book, chapter, padded name, fileset)
+ *
+ * Own recordings may also be named `01_GEN_001.mp3` (book order number, USFM book code, chapter). There the USFM
+ * code alone picks the book; the number only keeps the files sorted, so any numbering of it is accepted.
  */
 object AudioBibleFileNames {
     private val codeLayout = Regex("""(?:^|_)([AB])(\d{2})_[0-9A-Z]{3}_(\d{1,3})\.mp3$""", RegexOption.IGNORE_CASE)
     private val nameLayout = Regex("""^([AB])(\d{2})_+(\d{1,3})_.*\.mp3$""", RegexOption.IGNORE_CASE)
+    private val usfmLayout = Regex("""^\d{1,3}_([0-9A-Z]{3})_(\d{1,3})\.mp3$""", RegexOption.IGNORE_CASE)
 
     private val oldTestament = BibleBook.entries.subList(BibleBook.GEN.ordinal, BibleBook.MAL.ordinal + 1)
     private val newTestament = BibleBook.entries.subList(BibleBook.MATT.ordinal, BibleBook.REV.ordinal + 1)
 
+    /** USFM book codes in Protestant order, matching [oldTestament] followed by [newTestament]. */
+    private val usfmCodes = (
+        "GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM " +
+            "EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL " +
+            "MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV"
+        ).split(" ")
+
     /** The chapter a file holds, or null if the name is not a recognised chapter file. */
     fun parse(fileName: String): AudioChapter? {
+        usfmLayout.find(fileName)?.let { match ->
+            val (code, chapterNo) = match.destructured
+            val book = (oldTestament + newTestament).getOrNull(usfmCodes.indexOf(code.uppercase())) ?: return null
+            val chapter = chapterNo.toInt().takeIf { it > 0 } ?: return null
+            return AudioChapter(book, chapter)
+        }
         val match = codeLayout.find(fileName) ?: nameLayout.find(fileName) ?: return null
         val (testament, bookNo, chapterNo) = match.destructured
         val books = if (testament.equals("A", ignoreCase = true)) oldTestament else newTestament

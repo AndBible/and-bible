@@ -11,6 +11,7 @@ Output lines: OSIS-book <TAB> chapter <TAB> verse <TAB> start-milliseconds.
 
 Text comes from a SWORD Bible module (e.g. the ESV module installed in AndBible); recordings are Bible Brain
 chapter files, one MP3 per chapter, named like ENGESHO1DA_A01_GEN_001.mp3 or B01___01_Matthew_____ENGESHN1DA.mp3.
+Own recordings named like 01_GEN_001.mp3 (order number, USFM book code, chapter) work too.
 
 Usage:
   align_verses.py --sword-dir DIR --module ESV2011 --audio-dir DIR --out verse_timings.tsv [--only Gen.1 ...]
@@ -37,6 +38,10 @@ NT = ("Matt Mark Luke John Acts Rom 1Cor 2Cor Gal Eph Phil Col 1Thess 2Thess 1Ti
 
 CODE_LAYOUT = re.compile(r"(?:^|_)([AB])(\d{2})_[0-9A-Z]{3}_(\d{1,3})\.mp3$", re.IGNORECASE)
 NAME_LAYOUT = re.compile(r"^([AB])(\d{2})_+(\d{1,3})_.*\.mp3$", re.IGNORECASE)
+USFM_LAYOUT = re.compile(r"^\d{1,3}_([0-9A-Z]{3})_(\d{1,3})\.mp3$", re.IGNORECASE)
+USFM_CODES = ("GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM "
+              "EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL "
+              "MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV").split()
 
 SAMPLE_RATE = 16000
 CHUNK_SECONDS = 30
@@ -45,6 +50,13 @@ MIN_CHUNK_SAMPLES = SAMPLE_RATE // 10  # 100 ms
 
 def parse_audio_name(name):
     """(testament index 0/1, book index within testament, chapter) or None, like AudioBibleFileNames in the app."""
+    usfm = USFM_LAYOUT.search(name)
+    if usfm:
+        code, chapter = usfm.group(1).upper(), int(usfm.group(2))
+        if code not in USFM_CODES or chapter < 1:
+            return None
+        index = USFM_CODES.index(code)
+        return (0, index, chapter) if index < len(OT) else (1, index - len(OT), chapter)
     match = CODE_LAYOUT.search(name) or NAME_LAYOUT.search(name)
     if not match:
         return None
