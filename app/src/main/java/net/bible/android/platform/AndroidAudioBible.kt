@@ -19,13 +19,16 @@ package net.bible.android.platform
 
 import android.content.Context
 import android.content.Intent
-import android.media.AudioAttributes
-import android.media.MediaPlayer
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
-import android.os.PowerManager
 import android.provider.DocumentsContract
+import androidx.media3.common.AudioAttributes
+import androidx.media3.common.C
+import androidx.media3.common.MediaItem
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.Player
+import androidx.media3.exoplayer.ExoPlayer
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -181,8 +184,12 @@ class AudioBibleLibrary(context: Context) {
 }
 
 /**
- * Plays chapter recordings from [library] with [MediaPlayer], continuing chapter by chapter.
+ * Plays chapter recordings from [library] with Media3 [ExoPlayer], continuing chapter by chapter.
  * Callbacks run on the main thread (the player is created from the speak service's main-thread calls).
+ *
+ * ExoPlayer rather than [android.media.MediaPlayer]: MediaPlayer hands MP3s at normal speed to the phone's audio DSP
+ * ("compress offload"), and on some devices (a OnePlus on Android 17, with Bible Brain's 24 kHz MP3s) that path plays
+ * silently while reporting progress. ExoPlayer decodes in the app and keeps offload off unless asked for it.
  */
 class AndroidAudioBiblePlayer(context: Context, private val library: AudioBibleLibrary) : AudioBiblePlayer {
     private companion object {
@@ -190,7 +197,7 @@ class AndroidAudioBiblePlayer(context: Context, private val library: AudioBibleL
     }
 
     private val context = context.applicationContext
-    private var player: MediaPlayer? = null
+    private var player: ExoPlayer? = null
     private var prepared = false
     private var wantPlaying = false
     private var speed = 1f
@@ -203,15 +210,15 @@ class AndroidAudioBiblePlayer(context: Context, private val library: AudioBibleL
     /** While playing, reports the verse being read whenever it changes (needs verse timings). */
     private val verseTicker = object : Runnable {
         override fun run() {
-            val mp = player
+            val exo = player
             val chapter = current
-            if (mp == null || chapter == null || !prepared) return
-            val verse = library.timings.verseAt(chapter, mp.currentPosition.toLong())
+            if (exo == null || chapter == null || !prepared) return
+            val verse = library.timings.verseAt(chapter, exo.currentPosition)
             if (verse != null && verse != lastVerse) {
                 lastVerse = verse
                 listener?.onVerseStarted(chapter, verse)
             }
-            if (mp.isPlaying) handler.postDelayed(this, VERSE_TICK_MS)
+            if (exo.playWhenReady) handler.postDelayed(this, VERSE_TICK_MS)
         }
     }
 
@@ -222,6 +229,7 @@ class AndroidAudioBiblePlayer(context: Context, private val library: AudioBibleL
         release()
         current = chapter
         this.listener = listener
+        resumeFromMs = startMs
         lastVerse = null
         wantPlaying = true
         val location = library.index.locationOf(chapter)
@@ -229,44 +237,56 @@ class AndroidAudioBiblePlayer(context: Context, private val library: AudioBibleL
             listener.onError(context.getString(R.string.audio_bible_playback_error))
             return
         }
-        val mp = MediaPlayer()
-        player = mp
         try {
-            mp.setAudioAttributes(
+            val exo = ExoPlayer.Builder(context).build()
+            player = exo
+            exo.setAudioAttributes(
                 AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_MEDIA)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
-                    .build()
+                    .setUsage(C.USAGE_MEDIA)
+                    .setContentType(C.AUDIO_CONTENT_TYPE_SPEECH)
+                    .build(),
+                false, // the speak service requests and handles audio focus itself
             )
-            mp.setWakeMode(context, PowerManager.PARTIAL_WAKE_LOCK)
-            mp.setDataSource(context, Uri.parse(location))
-            mp.setOnPreparedListener {
-                if (player !== mp) return@setOnPreparedListener
-                prepared = true
-                if (startMs > 0) mp.seekTo(startMs.toInt())
-                if (wantPlaying) startPlayback(mp)
-                listener.onChapterStarted(chapter)
-            }
-            mp.setOnCompletionListener {
-                if (player !== mp) return@setOnCompletionListener
-                val next = library.index.next(chapter)
-                if (next != null) {
-                    play(next, 0L, listener)
-                } else {
-                    release()
-                    current = null
-                    listener.onFinished()
+            exo.setWakeMode(C.WAKE_MODE_LOCAL)
+            exo.addListener(object : Player.Listener {
+                override fun onPlaybackStateChanged(playbackState: Int) {
+                    if (player !== exo) return
+                    when (playbackState) {
+                        Player.STATE_READY -> if (!prepared) {
+                            prepared = true
+                            listener.onChapterStarted(chapter)
+                            startTicker()
+                        }
+                        Player.STATE_ENDED -> {
+                            val next = library.index.next(chapter)
+                            if (next != null) {
+                                play(next, 0L, listener)
+                            } else {
+                                release()
+                                current = null
+                                listener.onFinished()
+                            }
+                        }
+                        else -> {}
+                    }
                 }
-            }
-            mp.setOnErrorListener { _, what, extra ->
-                Log.e(TAG, "MediaPlayer error $what/$extra for $chapter")
-                if (player === mp) {
-                    release()
-                    listener.onError(context.getString(R.string.audio_bible_playback_error))
+
+                override fun onIsPlayingChanged(isPlaying: Boolean) {
+                    if (player === exo && isPlaying) startTicker()
                 }
-                true
-            }
-            mp.prepareAsync()
+
+                override fun onPlayerError(error: PlaybackException) {
+                    Log.e(TAG, "ExoPlayer error ${error.errorCodeName} for $chapter", error)
+                    if (player === exo) {
+                        release()
+                        listener.onError(context.getString(R.string.audio_bible_playback_error))
+                    }
+                }
+            })
+            exo.setMediaItem(MediaItem.fromUri(Uri.parse(location)), startMs)
+            exo.setPlaybackSpeed(speed)
+            exo.playWhenReady = wantPlaying
+            exo.prepare()
         } catch (e: Exception) {
             Log.e(TAG, "Could not open recording of $chapter", e)
             release()
@@ -274,34 +294,23 @@ class AndroidAudioBiblePlayer(context: Context, private val library: AudioBibleL
         }
     }
 
-    private fun startPlayback(mp: MediaPlayer) {
-        mp.start()
+    private fun startTicker() {
         handler.removeCallbacks(verseTicker)
         handler.post(verseTicker)
-        // Setting playback params on a paused player would start it, so speed is applied only while playing.
-        try {
-            mp.playbackParams = mp.playbackParams.setSpeed(speed)
-        } catch (e: Exception) {
-            Log.e(TAG, "Could not set audio Bible speed $speed", e)
-        }
     }
 
     override fun pause() {
         wantPlaying = false
-        val mp = player ?: return
-        if (prepared && mp.isPlaying) {
-            resumeFromMs = mp.currentPosition.toLong()
-            mp.pause()
-        }
+        val exo = player ?: return
+        resumeFromMs = exo.currentPosition
+        exo.playWhenReady = false
     }
 
     override fun resume() {
         wantPlaying = true
-        val mp = player
-        if (mp != null && prepared) {
-            startPlayback(mp)
-        }
-        // Not yet prepared: the prepared listener starts playback because wantPlaying is set.
+        val exo = player ?: return
+        exo.playWhenReady = true
+        startTicker()
     }
 
     override fun stop() {
@@ -311,36 +320,35 @@ class AndroidAudioBiblePlayer(context: Context, private val library: AudioBibleL
     }
 
     override fun seekBy(deltaMs: Long) {
-        val mp = player ?: return
+        val exo = player ?: return
         if (!prepared) return
-        val target = (mp.currentPosition + deltaMs).coerceIn(0L, mp.duration.toLong().coerceAtLeast(0L))
-        mp.seekTo(target.toInt())
-        handler.removeCallbacks(verseTicker)
-        handler.post(verseTicker)
+        val duration = exo.duration.takeIf { it != C.TIME_UNSET }?.coerceAtLeast(0L) ?: Long.MAX_VALUE
+        exo.seekTo((exo.currentPosition + deltaMs).coerceIn(0L, duration))
+        startTicker()
     }
 
     override fun setSpeed(speed: Float) {
         this.speed = speed.coerceIn(0.5f, 2.5f)
-        val mp = player ?: return
-        if (prepared && mp.isPlaying) startPlayback(mp)
+        player?.setPlaybackSpeed(this.speed)
     }
 
     override fun next(chapter: AudioChapter): AudioChapter? = library.index.next(chapter)
     override fun previous(chapter: AudioChapter): AudioChapter? = library.index.previous(chapter)
     override fun verseStartMs(chapter: AudioChapter, verse: Int): Long? = library.timings.startOf(chapter, verse)
 
-    override val positionMs: Long get() = player?.takeIf { prepared }?.currentPosition?.toLong() ?: resumeFromMs
-    override val durationMs: Long get() = player?.takeIf { prepared }?.duration?.toLong()?.coerceAtLeast(0L) ?: 0L
+    override val positionMs: Long get() = player?.takeIf { prepared }?.currentPosition ?: resumeFromMs
+    override val durationMs: Long
+        get() = player?.takeIf { prepared }?.duration?.takeIf { it != C.TIME_UNSET }?.coerceAtLeast(0L) ?: 0L
 
     private fun release() {
         handler.removeCallbacks(verseTicker)
-        val mp = player ?: return
+        val exo = player ?: return
         player = null
         prepared = false
         try {
-            mp.release()
+            exo.release()
         } catch (e: Exception) {
-            Log.e(TAG, "Error releasing MediaPlayer", e)
+            Log.e(TAG, "Error releasing ExoPlayer", e)
         }
     }
 }

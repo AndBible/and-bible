@@ -590,6 +590,7 @@ dependencies {
     // Room 3 is processed (KSP, schema export) only in :sharedData; :app uses its generated databases.
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.media3.exoplayer)
     implementation("androidx.drawerlayout:drawerlayout:1.2.0")
     implementation("androidx.media:media:1.7.0")
     implementation("androidx.constraintlayout:constraintlayout:2.2.1")
