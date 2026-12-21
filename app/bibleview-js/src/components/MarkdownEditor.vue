@@ -280,7 +280,10 @@ function autoResize() {
     const ta = textareaEl.value;
     if (ta) {
         // Save scroll positions to prevent a jump when resetting height: the document's, and
-        // the bookmark modal's editor container's, which the collapse clamps to the top (#3870).
+        // that of an inline editor's scrolling ancestor, which the collapse clamps to the top
+        // (#3870). In the bookmark modal the textarea itself scrolls, bounded by its max-height;
+        // Chromium keeps its scrollTop across the height reset (guarded by
+        // tests/note-editor-scroll.browser.mjs), so it needs no save/restore (#4337).
         const scrollY = window.scrollY;
         const container = findScrollContainer(ta);
         const containerScrollTop = container?.scrollTop ?? 0;
