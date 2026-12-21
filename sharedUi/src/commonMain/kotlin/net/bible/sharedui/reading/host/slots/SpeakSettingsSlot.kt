@@ -42,6 +42,7 @@ import net.bible.sharedcore.speak.sleepTimerSelectionFor
 import net.bible.sharedui.app.ports.ExternalLinks
 import net.bible.sharedui.components.AbLinkRouting
 import net.bible.sharedui.components.AbMessageDialog
+import net.bible.sharedui.components.keepScrollInSheetBody
 import net.bible.sharedcore.navigation.GridChoosePassageController
 import net.bible.sharedui.reading.host.ReadingHostState
 import net.bible.sharedui.speak.AdvancedSpeakSettingsContent
@@ -289,5 +290,5 @@ internal fun SpeakVersePickerGrid(controller: GridChoosePassageController) {
     val ui by controller.ui.collectAsState()
     // Content-fitted like the Choose Book sheet (#4143), under the Speak shell's 400dp body bound:
     // a one-chapter book is one row, not a 400dp body.
-    FittedGridSheetBody(controller, ui)
+    FittedGridSheetBody(controller, ui, modifier = Modifier.keepScrollInSheetBody())
 }
