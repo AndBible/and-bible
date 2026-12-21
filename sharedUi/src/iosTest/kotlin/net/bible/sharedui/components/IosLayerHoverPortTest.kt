@@ -40,6 +40,9 @@ import platform.Foundation.runUntilDate
 import platform.Foundation.timeIntervalSince1970
 import platform.Foundation.valueForKey
 import platform.UIKit.UIGestureRecognizer
+import platform.UIKit.UIHoverGestureRecognizer
+import platform.UIKit.UIView
+import platform.darwin.NSObject
 import platform.UIKit.UIScreen
 import platform.UIKit.UIWindow
 import kotlin.test.Test
@@ -57,13 +60,17 @@ import kotlin.test.fail
  */
 class IosLayerHoverPortTest {
     /** Hosts [content] in a real `ComposeUIViewController` in its own window, with the port searching that window. */
-    private fun hosted(content: @Composable () -> Unit, block: (IosLayerHoverPort) -> Unit) {
+    private fun hosted(
+        content: @Composable () -> Unit,
+        provided: (IosLayerHoverPort) -> LayerHoverPort = { it },
+        block: (IosLayerHoverPort) -> Unit,
+    ) {
         check(NSThread.isMainThread)
         val window = UIWindow(frame = UIScreen.mainScreen.bounds)
         val port = IosLayerHoverPort { listOf(window) }
         // The test binary has no Info.plist, so CMP's plist sanity check must be off.
         window.rootViewController = ComposeUIViewController(configure = { enforceStrictPlistSanityCheck = false }) {
-            CompositionLocalProvider(LocalLayerHoverPort provides port) {
+            CompositionLocalProvider(LocalLayerHoverPort provides provided(port)) {
                 Box(Modifier.fillMaxSize()) { Text("main") }
                 content()
             }
@@ -95,7 +102,14 @@ class IosLayerHoverPortTest {
 
     /** The number of target-action pairs of [recognizer] (UIKit keeps them in its `_targets` ivar). */
     private fun targets(recognizer: UIGestureRecognizer): Int =
-        (recognizer.valueForKey("_targets") as? NSArray)?.count?.toInt() ?: fail("UIGestureRecognizer._targets missing")
+        // UIKit leaves `_targets` nil until the first target is added.
+        (recognizer.valueForKey("_targets") as? NSArray)?.count?.toInt() ?: 0
+
+    /** The target objects of [recognizer]'s target-action pairs (UIKit's `UIGestureRecognizerTarget._target`). */
+    private fun targetObjects(recognizer: UIGestureRecognizer): List<Any?> =
+        (recognizer.valueForKey("_targets") as? NSArray)?.let { arr ->
+            (0 until arr.count.toInt()).map { (arr.objectAtIndex(it.toULong()) as NSObject).valueForKey("_target") }
+        } ?: fail("UIGestureRecognizer._targets missing")
 
     /**
      * Opens the layer [shown] controls, checks that exactly one Compose hover recognizer came with it, closes it and
@@ -161,11 +175,39 @@ class IosLayerHoverPortTest {
     }
 
     @Test
+    fun restoreSkipsARecognizerThatIsNoLongerOnAComposeInputView() {
+        val port = IosLayerHoverPort { emptyList() }
+        val detached = UIHoverGestureRecognizer()
+        port.restore(detached) // no view at all
+        assertEquals(0, targets(detached))
+        val plainView = UIView() // a view that is not Compose's input view (no `onHover:`)
+        plainView.addGestureRecognizer(detached)
+        port.restore(detached)
+        assertEquals(0, targets(detached))
+    }
+
+    @Test
     fun dropdownMenuReopenedWhileClosingGetsItsHoverBack() {
         val shown = mutableStateOf(false)
+        var silences = 0
+        var reopened = false
+        // Reopens in the very call that silences the closing menu, so the test never races Material's ~75 ms exit
+        // animation on a slow frame: the reopen is queued before that frame can finish.
+        val reopening: (IosLayerHoverPort) -> LayerHoverPort = { real ->
+            object : LayerHoverPort by real {
+                override fun silence(handle: Any) {
+                    real.silence(handle)
+                    silences++
+                    if (!reopened) {
+                        reopened = true
+                        shown.value = true
+                    }
+                }
+            }
+        }
         hosted({
             AbDropdownMenu(expanded = shown.value, onDismissRequest = {}) { Text("item") }
-        }) { port ->
+        }, provided = reopening) { port ->
             pumpUntil("the main scene's hover recognizer") { port.hoverHandles().isNotEmpty() }
             pumpFor(0.3)
             val before = port.hoverHandles()
@@ -174,14 +216,18 @@ class IosLayerHoverPortTest {
             pumpFor(0.3)
             val popup = (port.hoverHandles() - before).single() as UIGestureRecognizer
 
+            val originalTargets = targetObjects(popup)
+            assertEquals(1, originalTargets.size)
+            assertEquals(popup.view, originalTargets.single(), "Compose's target is the popup's input view")
+
             shown.value = false
-            pumpUntil("the menu to start closing") { targets(popup) == 0 }
-            // Reopened during its exit animation: Material reuses the popup, still attached.
+            pumpUntil("the menu to start closing") { silences > 0 }
+            // The reopen already happened inside silence(), in the same frame: no animation clock is raced.
             assertTrue(popup in port.hoverHandles(), "the popup is still animating out")
-            shown.value = true
             pumpFor(0.3)
             assertEquals(before + popup, port.hoverHandles(), "the reopened menu reused its popup")
             assertEquals(1, targets(popup), "the reused popup has its hover action back")
+            assertEquals(originalTargets, targetObjects(popup), "restored to the original target object")
 
             shown.value = false
             pumpUntil("the menu to close") { port.hoverHandles() == before }

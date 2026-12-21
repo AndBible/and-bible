@@ -50,11 +50,16 @@ internal class IosLayerHoverPort(private val roots: () -> List<UIView>) : LayerH
         (handle as UIGestureRecognizer).removeTarget(null, action = null)
     }
 
-    /** Compose gives the recognizer its own input view as target (`OverlayInputView.onHover:`); put it back. */
+    /**
+     * Compose gives the recognizer its own input view as target (`OverlayInputView.onHover:`), which is the view the
+     * recognizer sits on. Nothing is recorded at [silence] (a map there would keep every closed layer's views alive for
+     * the app's lifetime): the target is read from the recognizer now, and only while it is still on a Compose input
+     * view, so a recognizer whose layer is gone or whose view is no longer Compose's is left alone.
+     */
     override fun restore(handle: Any) {
         val recognizer = handle as UIGestureRecognizer
-        val view = recognizer.view ?: return
-        recognizer.addTarget(view, action = ON_HOVER)
+        val target = recognizer.view?.takeIf { it.respondsToSelector(ON_HOVER) } ?: return
+        recognizer.addTarget(target, action = ON_HOVER)
     }
 
     companion object {
