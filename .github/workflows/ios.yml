@@ -38,7 +38,7 @@ jobs:
   jsword-ios-tests:
     runs-on: macos-15
     # 23-36 min on green runs; run 41981288468 hit the old 45 min limit in its last (sharedLogic) step.
-    timeout-minutes: 60
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - name: Init jsword and kdom submodules
@@ -64,6 +64,7 @@ jobs:
       - name: sharedLogic common tests on the iOS simulator
         run: ./gradlew -Dorg.gradle.native=false :sharedLogic:iosSimulatorArm64Test
       - name: sharedUi common and iOS tests on the iOS simulator
+        timeout-minutes: 20
         run: ./gradlew -Dorg.gradle.native=false :sharedUi:iosSimulatorArm64Test
       - uses: actions/upload-artifact@v4
         if: always()

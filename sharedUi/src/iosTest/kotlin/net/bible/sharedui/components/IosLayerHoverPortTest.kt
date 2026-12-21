@@ -40,6 +40,8 @@ import platform.Foundation.runUntilDate
 import platform.Foundation.timeIntervalSince1970
 import platform.Foundation.valueForKey
 import platform.UIKit.UIGestureRecognizer
+import platform.UIKit.UIHoverGestureRecognizer
+import platform.UIKit.UIView
 import platform.darwin.NSObject
 import platform.UIKit.UIScreen
 import platform.UIKit.UIWindow
@@ -100,7 +102,8 @@ class IosLayerHoverPortTest {
 
     /** The number of target-action pairs of [recognizer] (UIKit keeps them in its `_targets` ivar). */
     private fun targets(recognizer: UIGestureRecognizer): Int =
-        (recognizer.valueForKey("_targets") as? NSArray)?.count?.toInt() ?: fail("UIGestureRecognizer._targets missing")
+        // UIKit leaves `_targets` nil until the first target is added.
+        (recognizer.valueForKey("_targets") as? NSArray)?.count?.toInt() ?: 0
 
     /** The target objects of [recognizer]'s target-action pairs (UIKit's `UIGestureRecognizerTarget._target`). */
     private fun targetObjects(recognizer: UIGestureRecognizer): List<Any?> =
@@ -172,16 +175,33 @@ class IosLayerHoverPortTest {
     }
 
     @Test
+    fun restoreSkipsARecognizerThatIsNoLongerOnAComposeInputView() {
+        val port = IosLayerHoverPort { emptyList() }
+        val detached = UIHoverGestureRecognizer()
+        port.restore(detached) // no view at all
+        assertEquals(0, targets(detached))
+        val plainView = UIView() // a view that is not Compose's input view (no `onHover:`)
+        plainView.addGestureRecognizer(detached)
+        port.restore(detached)
+        assertEquals(0, targets(detached))
+    }
+
+    @Test
     fun dropdownMenuReopenedWhileClosingGetsItsHoverBack() {
         val shown = mutableStateOf(false)
-        var silencedCount = 0
+        var silences = 0
+        var reopened = false
         // Reopens in the very call that silences the closing menu, so the test never races Material's ~75 ms exit
         // animation on a slow frame: the reopen is queued before that frame can finish.
         val reopening: (IosLayerHoverPort) -> LayerHoverPort = { real ->
             object : LayerHoverPort by real {
                 override fun silence(handle: Any) {
                     real.silence(handle)
-                    if (silencedCount++ == 0) shown.value = true
+                    silences++
+                    if (!reopened) {
+                        reopened = true
+                        shown.value = true
+                    }
                 }
             }
         }
@@ -201,7 +221,7 @@ class IosLayerHoverPortTest {
             assertEquals(popup.view, originalTargets.single(), "Compose's target is the popup's input view")
 
             shown.value = false
-            pumpUntil("the menu to start closing") { silencedCount > 0 }
+            pumpUntil("the menu to start closing") { silences > 0 }
             // The reopen already happened inside silence(), in the same frame: no animation clock is raced.
             assertTrue(popup in port.hoverHandles(), "the popup is still animating out")
             pumpFor(0.3)
@@ -209,7 +229,6 @@ class IosLayerHoverPortTest {
             assertEquals(1, targets(popup), "the reused popup has its hover action back")
             assertEquals(originalTargets, targetObjects(popup), "restored to the original target object")
 
-            silencedCount = 1 // later silences must not reopen
             shown.value = false
             pumpUntil("the menu to close") { port.hoverHandles() == before }
             assertEquals(0, targets(popup))
