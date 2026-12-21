@@ -61,6 +61,17 @@ for (const [format, selector] of [['MARKDOWN', 'textarea'], ['HTML', '[contented
             assert.equal(await field.evaluate(el => el === document.activeElement), true);
             assert.equal(await page.evaluate(() => window.scrollY), readingY);
             assert.deepEqual(await toolbar.boundingBox(), toolbarBox);
+
+            // Resizing the textarea after a keystroke must not lose the visible part of the note.
+            if (format === 'MARKDOWN') {
+                const beforeTyping = await field.evaluate(el => el.scrollTop);
+                assert.ok(beforeTyping > 0);
+                const beforeTypingText = await field.inputValue();
+                await page.keyboard.type('x');
+                assert.equal((await field.inputValue()).length, beforeTypingText.length + 1);
+                assert.equal(await field.evaluate(el => el.scrollTop), beforeTyping);
+                assert.equal(await page.evaluate(() => window.scrollY), readingY);
+            }
         } finally {
             await page.close();
         }

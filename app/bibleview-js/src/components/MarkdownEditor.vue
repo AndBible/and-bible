@@ -233,9 +233,8 @@ function toggleMenu(menu: 'heading' | 'textStyle' | 'indent') {
 }
 
 // Viewport position of the open toolbar popup menu. The menus are position: fixed, not
-// absolute: the editor sits in scrolling containers (the bookmark panel's bounded editor
-// container, overflow-y: auto) that would clip a menu opening above the toolbar to the few
-// visible lines of a short note (#4094).
+// absolute: the editor can be inside scrolling containers that would clip a menu opening
+// above the toolbar (#4094).
 const popupMenuStyle = ref<Record<string, string>>({});
 
 function openMenuWrapper(): HTMLElement | null {
