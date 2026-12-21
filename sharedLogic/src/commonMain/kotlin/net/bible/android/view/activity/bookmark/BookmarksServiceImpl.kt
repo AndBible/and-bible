@@ -84,9 +84,13 @@ class BookmarksServiceImpl(
         // window repository off-main. A reload triggered by an event fired DURING a workspace load has no
         // active window to read (it would throw): use each bookmark's own versification then; the switch's
         // own notification reloads the rows afterwards.
-        val versification = if (windowControl.windowRepository.loadingFromDb) null
-            else windowControl.activeWindowPageManager.currentBible.versification
-        return withContext(Dispatchers.IO) { loadRowsOnIo(filterIndex, sort, search, showNotes, versification) }
+        val currentBible = if (windowControl.windowRepository.loadingFromDb) null
+            else windowControl.activeWindowPageManager.currentBible
+        val versification = currentBible?.versification
+        val previewBookInitials = currentBible?.currentDocument?.initials
+        return withContext(Dispatchers.IO) {
+            loadRowsOnIo(filterIndex, sort, search, showNotes, versification, previewBookInitials)
+        }
     }
 
     private suspend fun loadRowsOnIo(
@@ -95,6 +99,7 @@ class BookmarksServiceImpl(
         search: String?,
         showNotes: Boolean,
         versification: Versification?,
+        previewBookInitials: String?,
     ): List<BookmarkRow> {
         val label = bookmarkControl.allLabels().getOrNull(filterIndex) ?: run {
             loaded = emptyMap()
@@ -105,12 +110,17 @@ class BookmarksServiceImpl(
         val generic = bookmarkControl.getGenericBookmarksWithLabel(label, search = search)
         val all: List<BaseBookmarkWithNotes> = bible + generic
 
-        val rows = all.map { toRow(it, versification, showNotes) }
+        val rows = all.map { toRow(it, versification, showNotes, previewBookInitials) }
         loaded = all.associateBy { it.id.toString() }
         return rows
     }
 
-    private suspend fun toRow(bm: BaseBookmarkWithNotes, versification: Versification?, showNotes: Boolean): BookmarkRow {
+    private suspend fun toRow(
+        bm: BaseBookmarkWithNotes,
+        versification: Versification?,
+        showNotes: Boolean,
+        previewBookInitials: String?,
+    ): BookmarkRow {
         // Mirrors BookmarkItemAdapter: isSpeak from the raw label list, THEN default an empty list
         // to [Unlabeled] for the chip colours (labelUnlabelled is never the speak label). Computed
         // first so the title branch below can reuse `isSpeak` instead of re-querying
@@ -144,6 +154,12 @@ class BookmarksServiceImpl(
             labelColors = labelColors,
             isSpeak = isSpeak,
             loadContent = { loadPreview(bm) },
+            previewRevision = bm.lastUpdatedOn.getTime(),
+            previewBookInitials = when (bm) {
+                is BibleBookmarkWithNotes -> bm.book?.initials ?: previewBookInitials
+                is GenericBookmarkWithNotes -> bm.bookInitials
+                else -> null
+            },
         )
     }
 

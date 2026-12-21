@@ -5,6 +5,7 @@ import net.bible.sharedcore.search.StyledText   // Batch-5 run-model (text + run
 /**
  * One row of the bookmark list. [id] = IdType.toString(). The highlighted preview is either
  * already available as [content] or loaded on demand through [loadContent] by the displayed row.
+ * [previewRevision] and [previewBookInitials] identify when a lazy preview needs to be reloaded.
  */
 data class BookmarkRow(
     val id: String,
@@ -15,6 +16,8 @@ data class BookmarkRow(
     val labelColors: List<Int>,     // ARGB chips (one per non-speak label; unlabelled → the Unlabeled color)
     val isSpeak: Boolean,
     val loadContent: (suspend () -> StyledText)? = null,
+    val previewRevision: Long = 0,
+    val previewBookInitials: String? = null,
 )
 
 /** A filter-dropdown entry. [index] is the classic spinner position (0=All, 1=Unlabeled, …). */

@@ -29,7 +29,7 @@ import net.bible.service.db.DatabaseContainer
 import net.bible.sharedcore.event.Subscription
 import net.bible.test.DatabaseResetter.resetDatabase
 import org.crosswire.jsword.book.Books
-import org.crosswire.jsword.book.basic.AbstractPassageBook
+import org.crosswire.jsword.book.sword.SwordBook
 import org.crosswire.jsword.passage.VerseRangeFactory
 import org.crosswire.jsword.versification.system.Versifications
 import org.junit.After
@@ -38,6 +38,9 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.mockito.Mockito.mock
+import org.mockito.Mockito.never
+import org.mockito.Mockito.verify
+import org.mockito.Mockito.`when`
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
@@ -45,13 +48,15 @@ import org.robolectric.annotation.Config
 @Config(application = TestBibleApplication::class, sdk = [TEST_SDK])
 class BookmarkControlChangesTest {
     private lateinit var control: BookmarkControl
+    private lateinit var windowControl: WindowControl
     private lateinit var subscription: Subscription
     private val seen = mutableListOf<BookmarkChange>()
     private val syncScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val dao get() = DatabaseContainer.instance.bookmarkDb.bookmarkDao()
 
     @Before fun setUp() {
-        control = BookmarkControl(mock(WindowControl::class.java), testAppSettings(), testCoreStrings(), OrderedLauncher(syncScope), net.bible.android.platform.androidSaxTextPolicy())
+        windowControl = mock(WindowControl::class.java)
+        control = BookmarkControl(windowControl, testAppSettings(), testCoreStrings(), OrderedLauncher(syncScope), net.bible.android.platform.androidSaxTextPolicy())
         subscription = control.changes.subscribe { seen += it }
     }
 
@@ -137,25 +142,15 @@ class BookmarkControlChangesTest {
         assertNull(runBlocking { dao.genericBookmarkById(b.id) }!!.notes)
     }
 
-    @Test fun deleteLabelsEmitsBookmarksBeforeLabelsDeleted() = runTest {
-        val l = label()
-        val b = bookmark(labels = setOf(l.id))
-        seen.clear()
-        control.deleteLabels(listOf(l.id))
-        assertEquals(listOf(BookmarkChange.BookmarksUpserted::class, BookmarkChange.LabelsDeleted::class), seen.map { it::class }.takeLast(2))
-        assertEquals(listOf(l.id), (seen.last() as BookmarkChange.LabelsDeleted).labelIds)
-        val refreshed = (seen[seen.lastIndex - 1] as BookmarkChange.BookmarksUpserted).bookmarks.single()
-        assertEquals(b.id, refreshed.id)
-        assertEquals(emptyList<IdType>(), refreshed.labelIds)
-    }
-
     @Test fun deletingLabelDoesNotHydrateBookmarkTextInBulk() = runTest {
         val l = label()
-        val kjv = requireNotNull(Books.installed().getBook("KJV") as? AbstractPassageBook)
+        val kjv = Books.installed().getBook("KJV") as SwordBook
+        // Unbound bookmarks ask for the active Bible on every addText call, even on a cache hit.
+        `when`(windowControl.defaultBibleDoc(false)).thenReturn(kjv)
         val bookmarks = (1..30).map { verse ->
             BibleBookmarkWithNotes(
                 VerseRangeFactory.fromString(Versifications.instance().getVersification("KJV"), "Ps 119:$verse"),
-                null, true, kjv,
+                null, true, null,
             ).apply { primaryLabelId = l.id }
         }
         bookmarks.forEach { dao.insert(it.bookmarkEntity) }
@@ -164,10 +159,12 @@ class BookmarkControlChangesTest {
 
         control.deleteLabels(listOf(l.id))
 
-        val emitted = seen.filterIsInstance<BookmarkChange.BookmarksUpserted>().single().bookmarks
-        assertEquals(bookmarks.map { it.id }.toSet(), emitted.map { it.id }.toSet())
-        assertTrue(emitted.all { it.labelIds == emptyList<IdType>() })
-        assertTrue("Label deletion must not load SWORD text for every bookmark", emitted.all { (it as BibleBookmarkWithNotes).osisFragment == null && it.text == null })
+        verify(windowControl, never()).defaultBibleDoc(false)
+        assertEquals(BookmarkChange.LabelsDeleted(listOf(l.id)), seen.single())
+        assertNull(dao.labelById(l.id))
+        val kept = dao.bibleBookmarksByIds(bookmarks.map { it.id })
+        assertEquals(bookmarks.size, kept.size)
+        assertTrue(kept.all { it.primaryLabelId == null && dao.getBookmarkToLabelsForBookmark(it.id).isEmpty() })
     }
 
     @Test fun updateBookmarkToLabelEmitsBookmarkToLabelUpserted() = runTest {

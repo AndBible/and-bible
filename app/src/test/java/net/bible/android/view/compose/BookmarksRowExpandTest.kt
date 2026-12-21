@@ -19,10 +19,6 @@ package net.bible.android.view.compose
 import android.content.Context
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import net.bible.sharedcore.bookmark.BookmarksController
-import net.bible.sharedcore.bookmark.BookmarksService
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -32,12 +28,16 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.test.core.app.ApplicationProvider
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import net.bible.android.TEST_SDK
 import net.bible.android.activity.R
 import net.bible.service.common.DisplayColorMode
 import net.bible.sharedcore.bookmark.BookmarkFilterLabel
 import net.bible.sharedcore.bookmark.BookmarkRow
 import net.bible.sharedcore.bookmark.BookmarkSortMode
+import net.bible.sharedcore.bookmark.BookmarksController
+import net.bible.sharedcore.bookmark.BookmarksService
 import net.bible.sharedcore.search.StyledText
 import net.bible.sharedui.ProvideAppLocals
 import net.bible.sharedui.bookmark.BookmarksScreen

@@ -67,10 +67,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.CancellationException
 import net.bible.sharedcore.bookmark.BookmarkFilterLabel
 import net.bible.sharedcore.bookmark.BookmarkRow
 import net.bible.sharedcore.bookmark.BookmarkSortMode
 import net.bible.sharedcore.bookmark.BookmarksDialog
+import net.bible.sharedcore.log.Log
+import net.bible.sharedcore.search.StyledText
 import net.bible.sharedui.components.AbActionIcon
 import net.bible.sharedui.components.AbConfirmDialog
 import net.bible.sharedui.components.AbMenuItem
@@ -316,10 +319,21 @@ private fun BookmarkListRow(
 ) {
     val strings = LocalStrings.current
     val loadContent = row.loadContent
-    var content by remember(row.content, loadContent) { mutableStateOf(row.content) }
-    // Keep the preview only while the lazy list composes this row.
+    // Row metadata can be rebuilt without changing the preview. Keep the last text visible
+    // while a changed bookmark loads, but do not retain previews outside the lazy row.
+    var loadedContent by remember(row.id) { mutableStateOf<StyledText?>(null) }
+    val content = row.content ?: if (loadContent != null) loadedContent else null
     if (row.content == null && loadContent != null) {
-        LaunchedEffect(loadContent) { content = loadContent() }
+        LaunchedEffect(row.id, row.previewRevision, row.previewBookInitials) {
+            loadedContent = try {
+                loadContent()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w("BookmarksScreen", "Couldn't load preview for bookmark ${row.id}", e)
+                StyledText.plain(strings.errorOccurred)
+            }
+        }
     }
     // Measure clipping at the actual width and font size, and reset it for a new preview.
     var contentClipped by remember(row.id, content) { mutableStateOf(false) }
@@ -382,8 +396,7 @@ private fun BookmarkListRow(
                 onTextLayout = { if (!expanded) contentClipped = it.hasVisualOverflow },
             )
         } else if (loadContent != null) {
-            // Reserve a line so the viewport does not briefly compose extra rows while loading.
-            Text("", style = MaterialTheme.typography.bodyMedium)
+            Text("", style = MaterialTheme.typography.bodyMedium, minLines = COLLAPSED_CONTENT_LINES)
         }
         val notes = row.notes
         if (showNotes && notes != null) {

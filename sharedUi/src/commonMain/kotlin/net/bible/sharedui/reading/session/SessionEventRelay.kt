@@ -41,6 +41,7 @@ import net.bible.android.control.progress.ProgressChange
 import net.bible.android.control.progress.ProgressControl
 import net.bible.android.database.bookmarks.BookmarkEntities
 import net.bible.android.database.bookmarks.KJVA
+import net.bible.android.database.bookmarks.UNLABELED_LABEL_ID
 import net.bible.android.database.json
 import net.bible.sharedcore.bibleview.BibleViewEvents
 import net.bible.sharedcore.bibleview.JsCall
@@ -236,7 +237,7 @@ class SessionEventRelay(
             }
             is BookmarkChange.LabelsDeleted -> {
                 val labelIds = json.encodeToString(serializer(), change.labelIds)
-                emit(BibleViewEvents.deleteLabels(JsExpr(labelIds)))
+                emit(BibleViewEvents.deleteLabels(JsExpr(labelIds), UNLABELED_LABEL_ID.toString()))
             }
         }
     }
