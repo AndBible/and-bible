@@ -132,6 +132,15 @@ test_branches_run_in_parallel() {
     is=$(field "$(grep '^ios ' "$STUB_DIR/calls")" start); ie=$(field "$(grep '^ios end' "$STUB_DIR/calls")" end)
     [ -n "$as" ] && [ -n "$is" ] && [ "$is" -lt "$ae" ] && [ "$as" -lt "$ie" ] || return "$(fail "no overlap: $(cat "$STUB_DIR/calls")")"
 }
+test_ios_rc5_dsyms_missing_is_pass_without_retry() {
+    mk_repo; STUB_I_RC=5 run --platform ios
+    [ "$RC" = 0 ] || return "$(fail "rc=$RC, an uploaded build must not fail the release")"
+    grep -q '^ios: PASS (dSYMs NOT kept)' "$(SUMF)" || return "$(fail "summary: $(cat "$(SUMF)")")"
+    grep -q 'retry:' "$(SUMF)" && return "$(fail "retry line for an uploaded build")"
+    grep -q 'scripts/mac-remote.sh fetch build/release/testflight-2026.1110.120000/dsym-2026.1110.120000.tar.gz .local/release/' "$(SUMF)" || return "$(fail "no fetch command: $(cat "$(SUMF)")")"
+    grep -q -- '--reuse' "$(SUMF)" && return "$(fail "--reuse hint")"
+    true
+}
 test_android_fail_ios_continues() {
     mk_repo; STUB_A_RC_build=1 STUB_I_SLEEP=1 run
     [ "$RC" != 0 ] || return "$(fail "exit 0 with a failed branch")"

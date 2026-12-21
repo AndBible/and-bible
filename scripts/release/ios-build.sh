@@ -9,8 +9,10 @@
 #   --dry-run        print the steps (the key as <session>/AuthKey.p8); run no ssh or mac-remote except `check`
 #   --reuse <build>  export/upload the Mac's existing archive of <build> (archive.sh `reuse`); exit 3 = no such archive, or an archive without
 #                   the widget extension (AndBibleWidgets.appex; archive afresh instead)
-# Writes .local/release/<versionCode>/ios/artifact.env (COMMIT, VERSION_CODE, VERSION_NAME, BUILD, UPLOADED) once the
-# archive exists. Refuses a dirty tree (parent status incl. jsword/kdom gitlinks; docs/superpowers and
+# Writes .local/release/<versionCode>/ios/artifact.env (COMMIT, VERSION_CODE, VERSION_NAME, BUILD, UPLOADED, and
+# DSYM, DSYM_SHA256, DSYM_UUIDS of the kept dSYM tarball) once the archive exists, and keeps the archive's dSYMs as
+# .local/release/<versionCode>/ios/dsym-<build>.tar.gz (+ .uuids) for good: nothing here or in mac-remote.sh cleanup deletes
+# them. Exit 5 when the run went through but the dSYMs could not be brought home (DSYM_MISSING=1 in artifact.env; release-internal.sh reports that as PASS with a fetch command, never as a failure to retry). Refuses a dirty tree (parent status incl. jsword/kdom gitlinks; docs/superpowers and
 # app/src/test/roborazzi ignored).
 # Env: RELEASE_SECRETS_DIR (required except --dry-run; members asc-api.env and AuthKey.p8), REPO_ROOT, MAC_REMOTE
 #      (default scripts/mac-remote.sh), MAC_SSH_CONFIG (~/.ssh-mac/config), MAC_HOST (andbible-mac), MAC_TIMEOUT (5400),
@@ -115,6 +117,7 @@ if [ "$DRY" = 1 ]; then
     echo "[dry-run] MAC_TIMEOUT=${MAC_TIMEOUT:-5400} $MAC_REMOTE run \"$ARCHIVE_CMD\""
     echo "[dry-run] detach /Volumes/$VOL over ssh (right after run)"
     echo "[dry-run] copy logs/summary/entitlements from the run capture under .local/mac/<container>/runs/*/run/step*/release/testflight-$BUILD/ to $EVID_LOCAL; only if missing: $MAC_REMOTE fetch $EVID_REMOTE $EVID_LOCAL"
+    echo "[dry-run] keep dsym-$BUILD.tar.gz + .uuids from the run capture in $(dirname "$IOS_ENV")/ (never deleted); DSYM, DSYM_SHA256, DSYM_UUIDS go into artifact.env"
     echo "[dry-run] write $IOS_ENV once the archive exists"
     echo "[dry-run] EXIT trap: detach /Volumes/$VOL over ssh"
     exit 0
@@ -163,16 +166,53 @@ fi
 if [ "$have_ev" = 0 ]; then
     echo "ios-build: WARNING: no evidence for build $BUILD (run capture missing, fetch failed); run rc=$rc stands" >&2
 fi
+# dSYMs: the Mac's archive is scratch (mac-remote.sh cleanup / prune delete it), so the symbols of the shipped binary are
+# kept here, forever, like Android's R8 mapping (docs/ios-crash-symbolication.md; scripts/retrace-ios-crash.sh reads
+# them). archive.sh packs them before exporting, also on --reuse. A failure to bring them home is an error even when the
+# upload went fine: without them that build's crash reports stay unreadable.
+DSYM_NAME="dsym-$BUILD.tar.gz" DSYM_DIR="$(dirname "$IOS_ENV")"
+dsym_src=""
+for cand in "$MR_LOCAL"/runs/*/run/step*/release/testflight-"$BUILD" "$EVID_LOCAL"; do
+    [ -s "$cand/$DSYM_NAME" ] && [ -s "$cand/dsym-$BUILD.uuids" ] && { dsym_src=$cand; break; }
+done
+if [ -z "$dsym_src" ] && [ "$(sed -n 's/^checks=.*\(dsyms=ok\).*/\1/p' "$EVID_LOCAL/summary.txt" 2>/dev/null)" = "dsyms=ok" ]; then
+    mkdir -p "$DSYM_DIR/.fetch"
+    "$MAC_REMOTE" fetch "build/release/testflight-$BUILD/$DSYM_NAME" "$DSYM_DIR/.fetch/" \
+        && "$MAC_REMOTE" fetch "build/release/testflight-$BUILD/dsym-$BUILD.uuids" "$DSYM_DIR/.fetch/" \
+        && [ -s "$DSYM_DIR/.fetch/$DSYM_NAME" ] && dsym_src="$DSYM_DIR/.fetch"
+fi
+DSYM_SHA="" DSYM_UUIDS=""
+if [ -n "$dsym_src" ]; then
+    mkdir -p "$DSYM_DIR"
+    cp "$dsym_src/$DSYM_NAME" "$DSYM_DIR/$DSYM_NAME" && cp "$dsym_src/dsym-$BUILD.uuids" "$DSYM_DIR/dsym-$BUILD.uuids" \
+        && DSYM_SHA=$(sha256sum "$DSYM_DIR/$DSYM_NAME" | cut -d' ' -f1)
+    DSYM_UUIDS=$(awk '{printf "%s%s:%s:%s", (NR>1?",":""), $3, $2, $1}' "$DSYM_DIR/dsym-$BUILD.uuids")
+    echo "dSYMs kept: $DSYM_DIR/$DSYM_NAME ($DSYM_UUIDS)"
+fi
+rm -rf "$DSYM_DIR/.fetch" 2>/dev/null
+case "$(sed -n 's/^result=//p' "$EVID_LOCAL/summary.txt" 2>/dev/null | tail -n 1)" in
+"PASS "*)
+    if [ -z "$DSYM_SHA" ]; then
+        DSYM_FETCH="scripts/mac-remote.sh fetch build/release/testflight-$BUILD/$DSYM_NAME $DSYM_DIR/ && scripts/mac-remote.sh fetch build/release/testflight-$BUILD/dsym-$BUILD.uuids $DSYM_DIR/"
+        echo "ios-build: ERROR: build $BUILD went through but its dSYMs are NOT kept ($DSYM_NAME); without them its crash reports cannot be symbolicated. Bring them home with: $DSYM_FETCH" >&2
+        case "$(sed -n 's/^result=//p' "$EVID_LOCAL/summary.txt" 2>/dev/null | tail -n 1)" in
+        "PASS upload") echo "ios-build: the build IS uploaded: do NOT rerun the release (a rerun uploads another build); only fetch the dSYMs" >&2 ;;
+        *) echo "ios-build: (or rerun with --reuse $BUILD while the Mac archive exists)" >&2 ;;
+        esac
+        [ "$rc" != 0 ] || rc=5
+    fi ;;
+esac
 # artifact.env once the archive exists (a failure after the archive step can be retried with --reuse).
 result=$(sed -n 's/^result=//p' "$EVID_LOCAL/summary.txt" 2>/dev/null | tail -n 1)
 case "$result" in
 "PASS upload") uploaded=1 ;;
-"PASS export"|"FAIL resign"|"FAIL export"|"FAIL ipa-checks"|"FAIL upload") uploaded=0 ;;
+"PASS export"|"FAIL dsyms"|"FAIL resign"|"FAIL export"|"FAIL ipa-checks"|"FAIL upload") uploaded=0 ;;
 *) uploaded="" ;;
 esac
 if [ -n "$uploaded" ]; then
     mkdir -p "$(dirname "$IOS_ENV")"
-    { echo "COMMIT=$COMMIT"; echo "VERSION_CODE=$VCODE"; echo "VERSION_NAME=$VERSION"; echo "BUILD=$BUILD"; echo "UPLOADED=$uploaded"; } > "$IOS_ENV"
+    { echo "COMMIT=$COMMIT"; echo "VERSION_CODE=$VCODE"; echo "VERSION_NAME=$VERSION"; echo "BUILD=$BUILD"; echo "UPLOADED=$uploaded"
+      if [ -n "$DSYM_SHA" ]; then echo "DSYM=$DSYM_NAME"; echo "DSYM_SHA256=$DSYM_SHA"; echo "DSYM_UUIDS=$DSYM_UUIDS"; else echo "DSYM_MISSING=1"; fi; } > "$IOS_ENV"
 fi
 echo "testflight rc=$rc in $(( $(date +%s) - t0 ))s (destination $DEST)"
 exit "$rc"

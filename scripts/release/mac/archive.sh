@@ -8,7 +8,8 @@
 #   its app's CFBundleVersion/CFBundleShortVersionString are not <build>/<version> (the caller then archives afresh).
 #   <version>/<commit> (name, 10-char short hash) are computed in the container and compared with the synced
 #   iosApp/Config/Version.xcconfig before anything is built, so a stale sync cannot ship under the wrong name.
-# Output: build/release/testflight-<build>/{bibleview,archive,export,upload}.log + summary.txt (last line result=...);
+# Output: build/release/testflight-<build>/{bibleview,archive,export,upload}.log + summary.txt (last line result=...)
+#   + dsym-<build>.tar.gz and dsym-<build>.uuids (pack-dsyms.sh, right after the archive/reuse step);
 #   the archive in build/release/AndBible-<build>.xcarchive. The key is read from <volume>/AuthKey_<key-id>.p8 only.
 set -uo pipefail
 [ $# -ge 7 ] || { echo "usage: $0 <volume> <key-id> <issuer-id> <team-id> <build> <version> <commit> [upload|export] [reuse]" >&2; exit 2; }
@@ -105,6 +106,13 @@ grep -q '\$(' "$OUT/release.entitlements" "$OUT/widgets.entitlements" && die "un
 codesign --force --sign - --entitlements "$OUT/widgets.entitlements" --timestamp=none "$APP/PlugIns/$EXT_NAME" || exit 1
 codesign --force --sign - --entitlements "$OUT/release.entitlements" --timestamp=none "$APP" || exit 1
 fi
+
+# The dSYMs (the app's and the statically linked Kotlin framework's symbols) outlive the Mac's scratch cleanup only as
+# this tarball: the container keeps it forever (ios-build.sh), like the Android R8 mapping. Also on the reuse path, and
+# before anything is uploaded: a build whose crashes could never be symbolicated must not ship.
+STEP=dsyms
+"$(dirname "$0")/pack-dsyms.sh" "$ARCH" "$OUT" "$BUILD" || die "dSYM packing failed (docs/ios-crash-symbolication.md)"
+CHECKS="$CHECKS dsyms=ok"
 
 cat > "$OUT/ExportOptions.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>

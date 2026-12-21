@@ -214,7 +214,12 @@ reminders. Exit 0 only when every requested branch passed.
   map id in a stack trace (`docs/r8-obfuscation.md`).
 - iOS: the TestFlight evidence as before in `.local/release/testflight/<build>/` (`summary.txt` last line `result=PASS
   upload` | `result=PASS export` | `result=FAIL <step>`; trust it and the rc). `ios/artifact.env` records the build
-  number of this commit. The iOS log prints `mac asckey volumes after detach: ...`; if a WARNING says the detach
+  number of this commit, and the kept symbols: `ios/dsym-<build>.tar.gz` (every dSYM of the archive: the app's, which
+  holds the statically linked Kotlin framework's symbols too) with its `.uuids`; `DSYM`, `DSYM_SHA256` and `DSYM_UUIDS`
+  in `artifact.env`. `archive.sh` packs them before exporting, also on `--reuse`, and fails the build (`FAIL dsyms`)
+  rather than ship one whose crashes could never be symbolicated; `ios-build.sh` exits 5 with an ERROR when the
+  tarball did not reach the container (`release-internal.sh` shows that as `ios: PASS (dSYMs NOT kept)` with the fetch command, no retry line). `scripts/retrace-ios-crash.sh <report>` reads them
+  (`docs/ios-crash-symbolication.md`). The iOS log prints `mac asckey volumes after detach: ...`; if a WARNING says the detach
   failed, run the command it prints (`scripts/mac-remote.sh ssh 'hdiutil detach -force /Volumes/<vol>'`).
 
 ## 5. Failures and retry
@@ -245,6 +250,7 @@ build number; Play would refuse the versionCode).
 | Missing iCloud entitlements | `archive.sh` ad-hoc re-signs the unsigned archive with the Release-expanded `iosApp.entitlements`; check `ipa-entitlements.txt`. |
 | `-exportArchive` "Copy failed" | openrsync spawns Homebrew rsync from PATH; the export must run with `PATH=/usr/bin:/bin:/usr/sbin:/sbin` (`EXPORT_PATH` in `archive.sh`). |
 | Xcode blocked by an orphan "Apple Development: Created via API" cert | Do not add a temporary keychain or provisioning flag to the archive path; revoke the cert via the App Store Connect API (ask the maintainer). |
+| `ios: PASS (dSYMs NOT kept)` in the summary | The build is uploaded; do **not** rerun (it would upload a second build). Run the two `scripts/mac-remote.sh fetch ...` lines the summary prints while the Mac archive exists (`artifact.env` carries `DSYM_MISSING=1` until then; add the `DSYM*` lines by hand or rerun nothing). |
 | Nonzero rc after the iOS upload step | Read `upload.log` and `summary.txt` first; the upload may have succeeded (`result=PASS upload`). |
 | ITMS-9xxxx rejection | Read `upload.log`; fix the app/plist, new commit, rerun. |
 
@@ -272,6 +278,9 @@ named as such. A launch's review durations and the Play managed-publishing switc
 - `.local/release/<versionCode>/`: keep the last two versions' AABs (retries need the latest); delete older ones, but
   keep each version's `android/mapping-<versionName>.txt` (`gzip` it): crash traces of that release need it
   (`docs/r8-obfuscation.md`).
+- `.local/release/<versionCode>/ios/dsym-<build>.tar.gz` (+ `.uuids`) is kept **forever**, like the Android mapping: never
+  delete it, not with the old versions' AABs and not with `.local/mac/...` or Mac scratch; every TestFlight/App Store
+  build's in-app crash reports need the dSYMs of exactly that build, and the Mac's xcarchive is gone after `cleanup`.
 - Give the maintainer the summary's `github:` line (step 3 of the release order) for after testing.
 - Remind the maintainer of the host lines the summary prints: `jailbee unmount release-secrets <container>` and, after an
   Android run, `jailbee net egress rm <host> <container>` for the three Play hosts; after an iOS run,
