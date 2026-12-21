@@ -19,11 +19,13 @@ package net.bible.android.view.compose
 import android.content.Context
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.test.core.app.ApplicationProvider
 import net.bible.android.TEST_SDK
 import net.bible.android.activity.R
@@ -42,7 +44,9 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -115,6 +119,26 @@ class BookmarksRowExpandTest {
                 }
             }
         }
+    }
+
+    @Test fun previews_load_only_for_rows_brought_into_view() {
+        val requested = mutableSetOf<Int>()
+        val rows = List(2_000) { index ->
+            row("b$index", "").copy(content = null, loadContent = {
+                requested.add(index)
+                StyledText.plain("Preview $index")
+            })
+        }
+        setScreen(rows)
+        compose.onNodeWithText("Preview 0").assertIsDisplayed()
+        compose.runOnIdle {
+            assertFalse(1_000 in requested)
+            assertTrue(requested.size < 100)
+        }
+
+        compose.onNode(hasScrollToIndexAction()).performScrollToIndex(1_000)
+        compose.onNodeWithText("Preview 1000").assertIsDisplayed()
+        compose.runOnIdle { assertTrue(requested.size < 100) }
     }
 
     @Test fun a_short_row_gets_no_expand_chevron() {

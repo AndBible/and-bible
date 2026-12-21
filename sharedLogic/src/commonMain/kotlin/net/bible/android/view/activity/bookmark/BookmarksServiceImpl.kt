@@ -66,6 +66,10 @@ class BookmarksServiceImpl(
      *  `associateBy` on a freshly-built map, so [loadedBookmarks] can be used for CSV export. */
     private var loaded: Map<String, BaseBookmarkWithNotes> = emptyMap()
 
+    // Several rows can enter composition at once. Keep SWORD decompression sequential, as it was
+    // during the bulk load, without blocking the UI or competing for memory across previews.
+    private val previewDispatcher = Dispatchers.IO.limitedParallelism(1)
+
     override suspend fun filterLabels(): List<BookmarkFilterLabel> = withContext(Dispatchers.IO) {
         bookmarkControl.allLabels().mapIndexed { i, l -> BookmarkFilterLabel(i, l.displayName) }
     }
@@ -107,9 +111,6 @@ class BookmarksServiceImpl(
     }
 
     private suspend fun toRow(bm: BaseBookmarkWithNotes, versification: Versification?, showNotes: Boolean): BookmarkRow {
-        // Classic's BookmarkItemAdapter.getView lazily resolves text the first time a row is bound.
-        if (bm.text == null) bookmarkControl.addText(bm)
-
         // Mirrors BookmarkItemAdapter: isSpeak from the raw label list, THEN default an empty list
         // to [Unlabeled] for the chip colours (labelUnlabelled is never the speak label). Computed
         // first so the title branch below can reuse `isSpeak` instead of re-querying
@@ -138,11 +139,24 @@ class BookmarksServiceImpl(
             id = bm.id.toString(),
             title = title,
             dateText = dateText,
-            content = htmlToStyledText(bm.highlightedText),
+            content = null,
             notes = if (showNotes && notes != null) htmlToStyledText(notes) else null,
             labelColors = labelColors,
             isSpeak = isSpeak,
+            loadContent = { loadPreview(bm) },
         )
+    }
+
+    private suspend fun loadPreview(bookmark: BaseBookmarkWithNotes): StyledText = withContext(previewDispatcher) {
+        // Hydrate a copy: addText also builds the OSIS fragment, which must not accumulate on
+        // the entities kept for selection and export as users scroll through the list.
+        val preview = when (bookmark) {
+            is BibleBookmarkWithNotes -> bookmark.copy()
+            is GenericBookmarkWithNotes -> bookmark.copy()
+            else -> error("Unsupported bookmark type")
+        }
+        bookmarkControl.addText(preview)
+        if (preview.text == null) StyledText.plain("") else htmlToStyledText(preview.highlightedText)
     }
 
     /** Resolves a [BookmarkRow.id] back to the Room/JSword entity, from the most recent [loadRows]. */

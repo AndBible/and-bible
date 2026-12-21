@@ -57,6 +57,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -314,10 +315,14 @@ private fun BookmarkListRow(
     onToggleExpand: () -> Unit,
 ) {
     val strings = LocalStrings.current
-    // Whether the collapsed text is really clipped. This is MEASURED, not derived: it depends on
-    // the width and the font, which the model cannot know. Keyed by row id so a reused row
-    // re-measures instead of inheriting its predecessor's answer.
-    var contentClipped by remember(row.id) { mutableStateOf(false) }
+    val loadContent = row.loadContent
+    var content by remember(row.content, loadContent) { mutableStateOf(row.content) }
+    // Keep the preview only while the lazy list composes this row.
+    if (row.content == null && loadContent != null) {
+        LaunchedEffect(loadContent) { content = loadContent() }
+    }
+    // Measure clipping at the actual width and font size, and reset it for a new preview.
+    var contentClipped by remember(row.id, content) { mutableStateOf(false) }
     var notesClipped by remember(row.id) { mutableStateOf(false) }
     Column(
         modifier = Modifier
@@ -366,15 +371,20 @@ private fun BookmarkListRow(
             )
         }
         Spacer(Modifier.height(4.dp))
-        Text(
-            text = styledTextToAnnotatedString(row.content),
-            style = MaterialTheme.typography.bodyMedium,
-            maxLines = if (expanded) Int.MAX_VALUE else COLLAPSED_CONTENT_LINES,
-            overflow = TextOverflow.Ellipsis,
-            // Guarded on !expanded so an expanded row (which never overflows) cannot clear the
-            // flag and make the collapse affordance vanish.
-            onTextLayout = { if (!expanded) contentClipped = it.hasVisualOverflow },
-        )
+        val preview = content
+        if (preview != null) {
+            Text(
+                text = styledTextToAnnotatedString(preview),
+                style = MaterialTheme.typography.bodyMedium,
+                maxLines = if (expanded) Int.MAX_VALUE else COLLAPSED_CONTENT_LINES,
+                overflow = TextOverflow.Ellipsis,
+                // An expanded row never overflows; keep the affordance to collapse it again.
+                onTextLayout = { if (!expanded) contentClipped = it.hasVisualOverflow },
+            )
+        } else if (loadContent != null) {
+            // Reserve a line so the viewport does not briefly compose extra rows while loading.
+            Text("", style = MaterialTheme.typography.bodyMedium)
+        }
         val notes = row.notes
         if (showNotes && notes != null) {
             Spacer(Modifier.height(4.dp))

@@ -2,15 +2,19 @@ package net.bible.sharedcore.bookmark
 
 import net.bible.sharedcore.search.StyledText   // Batch-5 run-model (text + runs of bold/highlight)
 
-/** One row of the bookmark list — plain, portable. [id] = IdType.toString(). */
+/**
+ * One row of the bookmark list. [id] = IdType.toString(). The highlighted preview is either
+ * already available as [content] or loaded on demand through [loadContent] by the displayed row.
+ */
 data class BookmarkRow(
     val id: String,
     val title: String,              // verse name ("Gen 1:1") or generic key name
     val dateText: String,           // preformatted "EEE, yyyy-MM-dd HH:mm"
-    val content: StyledText,        // startText + <b>text</b> + endText → bold run over the selection
+    val content: StyledText?,       // startText + <b>text</b> + endText → bold run over the selection
     val notes: StyledText?,         // htmlToSpan(notes) → StyledText, or null (only shown when showNotes)
     val labelColors: List<Int>,     // ARGB chips (one per non-speak label; unlabelled → the Unlabeled color)
     val isSpeak: Boolean,
+    val loadContent: (suspend () -> StyledText)? = null,
 )
 
 /** A filter-dropdown entry. [index] is the classic spinner position (0=All, 1=Unlabeled, …). */

@@ -108,6 +108,11 @@ class BookmarksServiceImplTest {
             val rows = service.loadRows(0, BookmarkSortMode.BIBLE_ORDER, search = null, showNotes = true)
             assertEquals(count, rows.size)
             assertEquals("Rows hydrated during list load", 0, service.loadedBookmarks().count { it.text != null })
+
+            val preview = checkNotNull(rows.first().loadContent).invoke()
+            assertEquals("In the beginning God created the heaven and the earth.", preview.plainText())
+            assertTrue(preview.runs.single().bold)
+            assertEquals("Previews must not hydrate retained entities", 0, service.loadedBookmarks().count { it.text != null })
         }
     }
 

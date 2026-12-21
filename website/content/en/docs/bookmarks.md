@@ -95,8 +95,8 @@ To see all your bookmarks in one place, open the main menu (☰) and click
 - **Labels:** the label button opens the [label](labels.md) manager.
 - **Show notes:** in the ⋮ menu, shows the note under each bookmark. While it is
     on, a search button appears that searches the notes.
-- **Open a bookmark:** click a row to go to its verse. Long ones can be
-    expanded with the arrow on the right.
+- **Open a bookmark:** click a row to go to its verse. Text previews load as you
+    scroll through the list. Long previews can be expanded with the arrow on the right.
 - **Select several:** long-press a row, then click more rows. The top bar then
     offers *Assign labels* and *Delete* for all selected bookmarks. *Assign labels*
     opens the [Assign labels](labels.md#assign-labels) sheet. Deleting asks
