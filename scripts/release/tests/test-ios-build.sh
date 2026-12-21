@@ -317,6 +317,9 @@ test_missing_dsyms_after_pass_is_an_error() {
     mk_repo; export STUB_NO_DSYM=1; build; unset STUB_NO_DSYM
     [ "$RC" = 5 ] || return "$(fail "rc=$RC, want 5 (dSYMs not kept): $(cat "$T/out")")"
     grep -q 'dSYMs are NOT kept' "$T/out" || return "$(fail "no error text")"
+    grep -q 'scripts/mac-remote.sh fetch build/release/testflight-.*dsym-.*tar.gz' "$T/out" || return "$(fail "no fetch command")"
+    grep -q -- '--reuse' "$T/out" && return "$(fail "--reuse hint after an upload")"
+    grep -qx 'DSYM_MISSING=1' "$(iosenv)" || return "$(fail "no DSYM_MISSING in artifact.env")"
     grep -q '^DSYM=' "$(iosenv)" && return "$(fail "artifact.env names dSYMs that are not there")"
     true
 }

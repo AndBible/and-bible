@@ -218,7 +218,7 @@ reminders. Exit 0 only when every requested branch passed.
   holds the statically linked Kotlin framework's symbols too) with its `.uuids`; `DSYM`, `DSYM_SHA256` and `DSYM_UUIDS`
   in `artifact.env`. `archive.sh` packs them before exporting, also on `--reuse`, and fails the build (`FAIL dsyms`)
   rather than ship one whose crashes could never be symbolicated; `ios-build.sh` exits 5 with an ERROR when the
-  tarball did not reach the container. `scripts/retrace-ios-crash.sh <report>` reads them
+  tarball did not reach the container (`release-internal.sh` shows that as `ios: PASS (dSYMs NOT kept)` with the fetch command, no retry line). `scripts/retrace-ios-crash.sh <report>` reads them
   (`docs/ios-crash-symbolication.md`). The iOS log prints `mac asckey volumes after detach: ...`; if a WARNING says the detach
   failed, run the command it prints (`scripts/mac-remote.sh ssh 'hdiutil detach -force /Volumes/<vol>'`).
 
@@ -250,6 +250,7 @@ build number; Play would refuse the versionCode).
 | Missing iCloud entitlements | `archive.sh` ad-hoc re-signs the unsigned archive with the Release-expanded `iosApp.entitlements`; check `ipa-entitlements.txt`. |
 | `-exportArchive` "Copy failed" | openrsync spawns Homebrew rsync from PATH; the export must run with `PATH=/usr/bin:/bin:/usr/sbin:/sbin` (`EXPORT_PATH` in `archive.sh`). |
 | Xcode blocked by an orphan "Apple Development: Created via API" cert | Do not add a temporary keychain or provisioning flag to the archive path; revoke the cert via the App Store Connect API (ask the maintainer). |
+| `ios: PASS (dSYMs NOT kept)` in the summary | The build is uploaded; do **not** rerun (it would upload a second build). Run the two `scripts/mac-remote.sh fetch ...` lines the summary prints while the Mac archive exists (`artifact.env` carries `DSYM_MISSING=1` until then; add the `DSYM*` lines by hand or rerun nothing). |
 | Nonzero rc after the iOS upload step | Read `upload.log` and `summary.txt` first; the upload may have succeeded (`result=PASS upload`). |
 | ITMS-9xxxx rejection | Read `upload.log`; fix the app/plist, new commit, rerun. |
 

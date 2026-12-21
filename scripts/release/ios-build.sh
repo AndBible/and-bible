@@ -12,7 +12,7 @@
 # Writes .local/release/<versionCode>/ios/artifact.env (COMMIT, VERSION_CODE, VERSION_NAME, BUILD, UPLOADED, and
 # DSYM, DSYM_SHA256, DSYM_UUIDS of the kept dSYM tarball) once the archive exists, and keeps the archive's dSYMs as
 # .local/release/<versionCode>/ios/dsym-<build>.tar.gz (+ .uuids) for good: nothing here or in mac-remote.sh cleanup deletes
-# them. Exit 5 when the run went through but the dSYMs could not be brought home. Refuses a dirty tree (parent status incl. jsword/kdom gitlinks; docs/superpowers and
+# them. Exit 5 when the run went through but the dSYMs could not be brought home (DSYM_MISSING=1 in artifact.env; release-internal.sh reports that as PASS with a fetch command, never as a failure to retry). Refuses a dirty tree (parent status incl. jsword/kdom gitlinks; docs/superpowers and
 # app/src/test/roborazzi ignored).
 # Env: RELEASE_SECRETS_DIR (required except --dry-run; members asc-api.env and AuthKey.p8), REPO_ROOT, MAC_REMOTE
 #      (default scripts/mac-remote.sh), MAC_SSH_CONFIG (~/.ssh-mac/config), MAC_HOST (andbible-mac), MAC_TIMEOUT (5400),
@@ -193,7 +193,12 @@ rm -rf "$DSYM_DIR/.fetch" 2>/dev/null
 case "$(sed -n 's/^result=//p' "$EVID_LOCAL/summary.txt" 2>/dev/null | tail -n 1)" in
 "PASS "*)
     if [ -z "$DSYM_SHA" ]; then
-        echo "ios-build: ERROR: build $BUILD went through but its dSYMs are NOT kept ($DSYM_NAME): fetch them with: scripts/mac-remote.sh fetch build/release/testflight-$BUILD/$DSYM_NAME $DSYM_DIR/ (or rerun with --reuse $BUILD while the Mac archive exists); without them its crash reports cannot be symbolicated" >&2
+        DSYM_FETCH="scripts/mac-remote.sh fetch build/release/testflight-$BUILD/$DSYM_NAME $DSYM_DIR/ && scripts/mac-remote.sh fetch build/release/testflight-$BUILD/dsym-$BUILD.uuids $DSYM_DIR/"
+        echo "ios-build: ERROR: build $BUILD went through but its dSYMs are NOT kept ($DSYM_NAME); without them its crash reports cannot be symbolicated. Bring them home with: $DSYM_FETCH" >&2
+        case "$(sed -n 's/^result=//p' "$EVID_LOCAL/summary.txt" 2>/dev/null | tail -n 1)" in
+        "PASS upload") echo "ios-build: the build IS uploaded: do NOT rerun the release (a rerun uploads another build); only fetch the dSYMs" >&2 ;;
+        *) echo "ios-build: (or rerun with --reuse $BUILD while the Mac archive exists)" >&2 ;;
+        esac
         [ "$rc" != 0 ] || rc=5
     fi ;;
 esac
@@ -207,7 +212,7 @@ esac
 if [ -n "$uploaded" ]; then
     mkdir -p "$(dirname "$IOS_ENV")"
     { echo "COMMIT=$COMMIT"; echo "VERSION_CODE=$VCODE"; echo "VERSION_NAME=$VERSION"; echo "BUILD=$BUILD"; echo "UPLOADED=$uploaded"
-      [ -z "$DSYM_SHA" ] || { echo "DSYM=$DSYM_NAME"; echo "DSYM_SHA256=$DSYM_SHA"; echo "DSYM_UUIDS=$DSYM_UUIDS"; }; } > "$IOS_ENV"
+      if [ -n "$DSYM_SHA" ]; then echo "DSYM=$DSYM_NAME"; echo "DSYM_SHA256=$DSYM_SHA"; echo "DSYM_UUIDS=$DSYM_UUIDS"; else echo "DSYM_MISSING=1"; fi; } > "$IOS_ENV"
 fi
 echo "testflight rc=$rc in $(( $(date +%s) - t0 ))s (destination $DEST)"
 exit "$rc"
