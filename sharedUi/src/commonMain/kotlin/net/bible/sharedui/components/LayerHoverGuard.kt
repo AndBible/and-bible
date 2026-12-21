@@ -83,7 +83,8 @@ val LocalLayerHoverPort = staticCompositionLocalOf { platformLayerHoverPort() }
 fun rememberLayerHoverSnapshot(history: LayerHoverHistory? = null): Set<Any> {
     val port = LocalLayerHoverPort.current
     // Taken during composition, before the layer composable that follows creates (and attaches) its native view.
-    // Recognizers this host silenced itself are left out: if still attached, they belong to its own reused layer.
+    // Recognizers this host silenced itself are left out, so [SilenceLayerHoverOnClose] sees them as its own and can tell
+    // whether its layer was reused (see there).
     return remember(port, history) {
         val handles = port?.hoverHandles().orEmpty()
         history?.silenced?.retainAll(handles) // forget recognizers whose layers are gone
@@ -100,6 +101,10 @@ fun rememberLayerHoverSnapshot(history: LayerHoverHistory? = null): Set<Any> {
  * reverse order, so this `onDispose` runs before the layer's own one that closes it. A recognizer without actions is
  * still cancelled when its view goes, but nothing is called back. The layer is being removed anyway, so losing its
  * hover feedback costs nothing.
+ *
+ * With a [history] (see [LayerHoverHistory]) it also records what it silenced, and on entering restores those
+ * recognizers if its layer was reused: only when every recognizer it sees as its own is one it silenced earlier. If a
+ * new recognizer appeared, the host made a new layer and the old one is closing, so the old one stays silenced.
  */
 @Composable
 fun SilenceLayerHoverOnClose(before: Set<Any>, history: LayerHoverHistory? = null) {
@@ -110,7 +115,10 @@ fun SilenceLayerHoverOnClose(before: Set<Any>, history: LayerHoverHistory? = nul
     DisposableEffect(port, own, history) {
         if (port != null && history != null) {
             // A reused layer (reopened during its exit animation): give its recognizer the hover action back.
-            own.filter { it in history.silenced }.forEach { port.restore(it); history.silenced -= it }
+            if (own.isNotEmpty() && own.all { it in history.silenced }) {
+                own.forEach { port.restore(it) }
+                history.silenced.removeAll(own)
+            }
         }
         onDispose {
             own.forEach { port?.silence(it) }

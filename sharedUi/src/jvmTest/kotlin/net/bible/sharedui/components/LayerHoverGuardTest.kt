@@ -115,6 +115,38 @@ class LayerHoverGuardTest {
         assertEquals(emptyList(), port.log)
     }
 
+    // A host that makes a NEW layer while its old one is still closing must not give the closing one its hover back:
+    // cancelling it when its view goes would call into Compose again (the #4335 crash).
+    @Test
+    fun aNewLayerWhileTheOldOneClosesLeavesTheOldOneSilenced() = runComposeUiTest {
+        val port = FakePort()
+        var expanded by mutableStateOf(true)
+        var oldPresent by mutableStateOf(true)
+        var newPresent by mutableStateOf(false)
+        setContent {
+            CompositionLocalProvider(LocalLayerHoverPort provides port) {
+                val history = rememberLayerHoverHistory()
+                val before = if (expanded) rememberLayerHoverSnapshot(history) else emptySet()
+                if (oldPresent) FakeLayer(port, "old")
+                if (newPresent) FakeLayer(port, "new")
+                if (expanded) SilenceLayerHoverOnClose(before, history)
+            }
+        }
+        waitForIdle()
+        expanded = false
+        waitForIdle()
+        assertEquals(listOf("silenced old"), port.log)
+
+        port.log.clear()
+        expanded = true
+        newPresent = true
+        waitForIdle()
+        assertEquals(emptyList(), port.log, "the closing layer stays silenced")
+        oldPresent = false
+        waitForIdle()
+        assertEquals(listOf("closed old"), port.log)
+    }
+
     @Test
     fun abDialogShellSilencesTheRecognizerItsDialogBrought() = runComposeUiTest {
         // The real Dialog creates its layer between the shell's snapshot (first query) and its guard (second query).

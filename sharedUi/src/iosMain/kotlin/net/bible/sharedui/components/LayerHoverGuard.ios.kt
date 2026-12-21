@@ -2,15 +2,13 @@
 
 package net.bible.sharedui.components
 
-import platform.Foundation.NSStringFromClass
+import platform.Foundation.NSClassFromString
 import platform.UIKit.UIApplication
 import platform.UIKit.UIGestureRecognizer
-import platform.UIKit.UIHoverGestureRecognizer
 import platform.UIKit.UIView
 import platform.UIKit.UIWindow
 import platform.UIKit.UIWindowScene
 import platform.WebKit.WKWebView
-import platform.objc.object_getClass
 
 internal actual fun platformLayerHoverPort(): LayerHoverPort? = IosLayerHoverPort { appWindows() }
 
@@ -46,7 +44,7 @@ internal class IosLayerHoverPort(private val roots: () -> List<UIView>) : LayerH
      * hover recognizer (`_handleKnobHoverGesture:`). That one calls nothing in Compose and is left alone.
      */
     private fun UIGestureRecognizer.isComposeHover(): Boolean =
-        this is UIHoverGestureRecognizer && NSStringFromClass(object_getClass(this)!!) == COMPOSE_HOVER_CLASS
+        composeHoverClass?.let { isKindOfClass(it) } == true
 
     override fun silence(handle: Any) {
         (handle as UIGestureRecognizer).removeTarget(null, action = null)
@@ -60,10 +58,13 @@ internal class IosLayerHoverPort(private val roots: () -> List<UIView>) : LayerH
     }
 
     companion object {
-        /** The action of Compose Multiplatform's hover recognizer (`OverlayInputView.onHover`, 1.11.1..1.13.0). */
+        /** The action of Compose Multiplatform's hover recognizer (`OverlayInputView.onHover`, checked in 1.11.1). */
         val ON_HOVER = platform.objc.sel_registerName("onHover:")
 
         /** The class of that recognizer (`androidx.compose.ui.uikit.utils.CMPHoverGestureRecognizer`). */
         const val COMPOSE_HOVER_CLASS = "CMPHoverGestureRecognizer"
+
+        /** Matched with `isKindOfClass`, so a KVO or other isa-swizzled subclass still counts. */
+        private val composeHoverClass = NSClassFromString(COMPOSE_HOVER_CLASS)
     }
 }
