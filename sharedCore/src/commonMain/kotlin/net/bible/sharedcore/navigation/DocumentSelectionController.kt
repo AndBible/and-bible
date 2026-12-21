@@ -521,7 +521,8 @@ class DocumentSelectionController(
      * `setNegativeButton` did. This call only asks the question and reports which button was tapped.
      * The write goes through [onDontAskAgain], which [confirmProceed] calls synchronously, while the tap is handled
      * and before the dialog is dismissed: issue #4335 lost the choice when the dialog's removal crashed (an iOS app on
-     * a Mac) before the awaiting coroutine resumed.
+     * a Mac) before the awaiting coroutine resumed. (Where settings are database-backed the store is updated at once
+     * and its disk write is queued, so it survives anything but a process death within that queue's turn.)
      *
      * Fix-round-shaped guard (mirrors `chooseImportMode`): a second call while one is already in
      * flight completes the FIRST caller's `await()` with `null` first, so it never hangs forever, and
@@ -552,7 +553,8 @@ class DocumentSelectionController(
      *  showing -- the same guard every other confirm/choose function in this batch uses. */
     fun confirmProceed(answer: ProceedAnswer) {
         if (_dialog.value != DocumentSelectionDialog.ProceedWithDownload) return
-        if (answer == ProceedAnswer.DONT_ASK_AGAIN) proceedOnDontAskAgain?.invoke()
+        // A failing write must not strand the question: the answer still goes through, only unsaved (as before #4335).
+        if (answer == ProceedAnswer.DONT_ASK_AGAIN) runCatching { proceedOnDontAskAgain?.invoke() }
         proceedOnDontAskAgain = null
         _dialog.value = DocumentSelectionDialog.None
         proceedDeferred?.complete(answer)

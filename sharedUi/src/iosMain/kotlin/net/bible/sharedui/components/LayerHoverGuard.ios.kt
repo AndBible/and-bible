@@ -9,6 +9,7 @@ import platform.UIKit.UIHoverGestureRecognizer
 import platform.UIKit.UIView
 import platform.UIKit.UIWindow
 import platform.UIKit.UIWindowScene
+import platform.WebKit.WKWebView
 import platform.objc.object_getClass
 
 internal actual fun platformLayerHoverPort(): LayerHoverPort? = IosLayerHoverPort
@@ -32,6 +33,8 @@ private object IosLayerHoverPort : LayerHoverPort {
         if (view.respondsToSelector(onHover)) {
             view.gestureRecognizers?.filterIsInstance<UIGestureRecognizer>()?.filter { it.isHover() }?.let(into::addAll)
         }
+        // A WebView's subtree (every BibleView window) holds no Compose view; skip it, this runs on each layer open.
+        if (view is WKWebView) return
         view.subviews.filterIsInstance<UIView>().forEach { collect(it, into) }
     }
 

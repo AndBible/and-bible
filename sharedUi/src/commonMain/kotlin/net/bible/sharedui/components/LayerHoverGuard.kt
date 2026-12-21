@@ -35,6 +35,12 @@ import androidx.compose.runtime.staticCompositionLocalOf
  * (`CoroutinesInternalError`, caused by `ClassCastException` or "Must be called at most once"). Compose Multiplatform
  * 1.11.1 through 1.13.0 remove the view before they detach the recognizer (`UIKitComposeSceneLayer.dispose`,
  * `ComposeLayersViewController.detach`).
+ *
+ * Wired into every shared layer host: `AbDialogShell`, `AbDropdownMenu`, `AbDropdownField`, `AbModalBottomSheet`,
+ * `AbDatePickerDialog`, `AbReleaseNoticeCard` and `AbTextPage`. A new host of a raw `Dialog`/`Popup` should put
+ * [rememberLayerHoverSnapshot] before it and [SilenceLayerHoverOnClose] after it. The iOS port finds Compose's views
+ * by their `onHover:` action; re-check that name when upgrading Compose Multiplatform, otherwise the guard silently
+ * finds nothing.
  */
 interface LayerHoverPort {
     /** Opaque handles of the layer hover recognizers attached right now. */
