@@ -331,6 +331,33 @@ class DocumentSelectionControllerTest {
         assertEquals(ProceedAnswer.DONT_ASK_AGAIN, answer.await())
     }
 
+    // Issue #4335: the "don't ask again" write happens on the tap, while the question is still showing and before
+    // the asker resumes, so a crash while the dialog is removed cannot lose it. YES and cancel never write.
+    @Test fun askProceed_dontAskAgain_persistsOnTheTapBeforeDismissal() = runTest {
+        val c = controller()
+        val events = mutableListOf<String>()
+        val answer = async { c.askProceed(onDontAskAgain = { events += "saved while ${c.dialog.value}" }) }
+        yield()
+        c.confirmProceed(ProceedAnswer.DONT_ASK_AGAIN)
+        assertEquals(listOf("saved while ${DocumentSelectionDialog.ProceedWithDownload}"), events)
+        assertEquals(ProceedAnswer.DONT_ASK_AGAIN, answer.await())
+    }
+
+    @Test fun askProceed_yesOrCancel_doNotPersist() = runTest {
+        val c = controller()
+        var saves = 0
+        val yes = async { c.askProceed(onDontAskAgain = { saves++ }) }
+        yield()
+        c.confirmProceed(ProceedAnswer.YES)
+        assertEquals(ProceedAnswer.YES, yes.await())
+        val cancel = async { c.askProceed(onDontAskAgain = { saves++ }) }
+        yield()
+        c.dismissProceed()
+        assertNull(cancel.await())
+        c.confirmProceed(ProceedAnswer.DONT_ASK_AGAIN) // stray answer after the question closed
+        assertEquals(0, saves)
+    }
+
     @Test fun askProceed_dismiss_resolvesNull() = runTest {
         val c = controller()
         val answer = async { c.askProceed() }

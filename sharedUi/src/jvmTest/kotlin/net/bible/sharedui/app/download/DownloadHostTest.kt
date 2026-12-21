@@ -3,6 +3,8 @@ package net.bible.sharedui.app.download
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.async
+import kotlinx.coroutines.test.runCurrent
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onAllNodesWithText
@@ -513,6 +515,37 @@ class DownloadHostTest {
             controller.about()
             assertEquals(1, shown.size)
             assertSame(book, shown.single())
+        } finally {
+            Dispatchers.resetMain()
+        }
+    }
+
+    /**
+     * Issue #4335: "Download, don't ask again" must be saved while the tap is handled, before the question closes and
+     * the asking coroutine resumes. On an iOS app running on a Mac the dialog's removal crashed in that gap, so the
+     * choice was lost and the question came back after a restart.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun dontAskAgainIsSavedBeforeTheAskingCoroutineResumes() {
+        val scheduler = kotlinx.coroutines.test.TestCoroutineScheduler()
+        Dispatchers.setMain(kotlinx.coroutines.test.StandardTestDispatcher(scheduler))
+        try {
+            kotlinx.coroutines.test.runTest(scheduler) {
+                val settings = IntSettings()
+                val host = host(settings)
+                val controller = host.downloadControllerFor(DocTypeFilter.ALL)
+                val answer = async { host.askIfWantToProceedWithDownload() }
+                runCurrent()
+                assertEquals(net.bible.sharedcore.navigation.DocumentSelectionDialog.ProceedWithDownload, controller.dialog.value)
+
+                controller.confirmProceed(net.bible.sharedcore.navigation.ProceedAnswer.DONT_ASK_AGAIN)
+
+                // Nothing has run on Main since the tap: the asking coroutine has not resumed yet.
+                assertEquals(true, settings.getBoolean("download_do_not_ask", false), "saved before the dialog is dismissed")
+                assertEquals(true, answer.await())
+                assertEquals(true, host.askIfWantToProceedWithDownload(), "not asked again")
+            }
         } finally {
             Dispatchers.resetMain()
         }

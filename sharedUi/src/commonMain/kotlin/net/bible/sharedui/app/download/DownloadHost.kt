@@ -434,16 +434,13 @@ class DownloadHost(
      * .ProceedWithDownload`; this host method keeps exactly what the framework-free `:sharedCore` controller
      * cannot do -- the "download_do_not_ask" pref read/write (D5).
      */
-    private suspend fun askIfWantToProceedWithDownload(): Boolean = withContext(Dispatchers.Main) {
+    internal suspend fun askIfWantToProceedWithDownload(): Boolean = withContext(Dispatchers.Main) {
         if (appSettings.getBoolean(DO_NOT_ASK_KEY, false)) {
             true
         } else {
-            when (session?.controller?.askProceed()) {
-                ProceedAnswer.YES -> true
-                ProceedAnswer.DONT_ASK_AGAIN -> {
-                    appSettings.setBoolean(DO_NOT_ASK_KEY, true)
-                    true
-                }
+            // Saved on the tap itself (issue #4335), not after this coroutine resumes.
+            when (session?.controller?.askProceed(onDontAskAgain = { appSettings.setBoolean(DO_NOT_ASK_KEY, true) })) {
+                ProceedAnswer.YES, ProceedAnswer.DONT_ASK_AGAIN -> true
                 null -> false
             }
         }

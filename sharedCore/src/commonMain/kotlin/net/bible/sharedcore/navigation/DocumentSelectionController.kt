@@ -201,6 +201,7 @@ class DocumentSelectionController(
      *  [dismissProceed]/disposal (`null`, cancel). Same shape as `AiPromptsController
      *  .importModeDeferred` (Task 14 Step 2). */
     private var proceedDeferred: CompletableDeferred<ProceedAnswer?>? = null
+    private var proceedOnDontAskAgain: (() -> Unit)? = null
 
     /**
      * D8-3 fix: classic opened one stacked platform dialog PER selected document. This queue asks
@@ -518,6 +519,9 @@ class DocumentSelectionController(
      * from this framework-free controller): it checks the pref BEFORE calling this at all, and -- on
      * [ProceedAnswer.DONT_ASK_AGAIN] -- writes it itself, exactly as classic's own
      * `setNegativeButton` did. This call only asks the question and reports which button was tapped.
+     * The write goes through [onDontAskAgain], which [confirmProceed] calls synchronously, while the tap is handled
+     * and before the dialog is dismissed: issue #4335 lost the choice when the dialog's removal crashed (an iOS app on
+     * a Mac) before the awaiting coroutine resumed.
      *
      * Fix-round-shaped guard (mirrors `chooseImportMode`): a second call while one is already in
      * flight completes the FIRST caller's `await()` with `null` first, so it never hangs forever, and
@@ -526,16 +530,18 @@ class DocumentSelectionController(
      * (`proceedDeferred === deferred`), so a fresh call started by a dismissed OLD call's own
      * cleanup running late never has its state wiped out from under it.
      */
-    suspend fun askProceed(): ProceedAnswer? {
+    suspend fun askProceed(onDontAskAgain: () -> Unit = {}): ProceedAnswer? {
         proceedDeferred?.complete(null)
         val deferred = CompletableDeferred<ProceedAnswer?>()
         proceedDeferred = deferred
+        proceedOnDontAskAgain = onDontAskAgain
         _dialog.value = DocumentSelectionDialog.ProceedWithDownload
         try {
             return deferred.await()
         } finally {
             if (proceedDeferred === deferred) {
                 proceedDeferred = null
+                proceedOnDontAskAgain = null
                 if (_dialog.value == DocumentSelectionDialog.ProceedWithDownload) _dialog.value = DocumentSelectionDialog.None
             }
         }
@@ -546,6 +552,8 @@ class DocumentSelectionController(
      *  showing -- the same guard every other confirm/choose function in this batch uses. */
     fun confirmProceed(answer: ProceedAnswer) {
         if (_dialog.value != DocumentSelectionDialog.ProceedWithDownload) return
+        if (answer == ProceedAnswer.DONT_ASK_AGAIN) proceedOnDontAskAgain?.invoke()
+        proceedOnDontAskAgain = null
         _dialog.value = DocumentSelectionDialog.None
         proceedDeferred?.complete(answer)
         proceedDeferred = null
@@ -555,6 +563,7 @@ class DocumentSelectionController(
      *  no-op guard as [confirmProceed]. */
     fun dismissProceed() {
         if (_dialog.value != DocumentSelectionDialog.ProceedWithDownload) return
+        proceedOnDontAskAgain = null
         _dialog.value = DocumentSelectionDialog.None
         proceedDeferred?.complete(null)
         proceedDeferred = null
