@@ -171,7 +171,6 @@ export function useScroll(
             now = true;
         }
         stopScrolling();
-        let delta = calculatedConfig.value.topOffset;
         if (highlight && ordinalStart) {
             resetHighlights();
             if (!ordinalEnd) {
@@ -193,22 +192,27 @@ export function useScroll(
         }
 
         if (toElement != null) {
-            const elementTop = toElement.getBoundingClientRect().top + window.scrollY;
-            const diff = elementTop - window.scrollY;
-            if (Math.abs(diff) > 800 / window.devicePixelRatio) {
+            // Compare's heading anchor represents the page top, including the space above the heading.
+            const isCompareTop = toElement.hasAttribute("data-multi-heading");
+            const elementTop = isCompareTop ? 0 : toElement.getBoundingClientRect().top + window.scrollY;
+            if (Math.abs(elementTop - window.scrollY) > 800 / window.devicePixelRatio) {
                 now = true;
             }
-            console.log("Scrolling to", toElement, attributesToString(toElement), elementTop - delta);
-            const style = window.getComputedStyle(toElement);
-            const lineHeight = parseFloat(style.getPropertyValue('line-height'));
-            const fontSize = parseFloat(style.getPropertyValue('font-size'));
-            delta += 0.5 * (lineHeight - fontSize);
+            let targetY = elementTop;
+            if (!isCompareTop) {
+                const style = window.getComputedStyle(toElement);
+                const lineHeight = parseFloat(style.getPropertyValue('line-height'));
+                const fontSize = parseFloat(style.getPropertyValue('font-size'));
+                const delta = calculatedConfig.value.topOffset + 0.5 * (lineHeight - fontSize);
+                targetY -= delta;
+            }
+            console.log("Scrolling to", toElement, attributesToString(toElement), targetY);
             if (now) {
                 currentScrollAnimation.value = -1;
-                scrollWindowTo(elementTop - delta);
+                scrollWindowTo(targetY);
                 settleInstantScroll();
             } else {
-                doScrolling(elementTop - delta, duration);
+                doScrolling(targetY, duration);
             }
         }
     }
