@@ -104,7 +104,9 @@ object CurrentActivityHolder {
     }
 
     fun deactivate(activity: ActivityBase) {
-        activities.remove(activity)
+        val wasCurrent = activity === currentActivity
+        // An activity can have been brought to the top again without stopping first.
+        if (!activities.removeAll { it === activity } || !wasCurrent) return
         publishCurrentActivity()
         if (activities.isEmpty()) {
             notifyAppPosition(AppPosition.BACKGROUND)
