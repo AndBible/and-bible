@@ -1,0 +1,32 @@
+description: |-
+  AndBible, günlük okuma ve derinlemesine araştırma için bir Kutsal Kitap çalışma uygulamasıdır. Kutsal Kitapları yan yana okuyun, Strong numaralarıyla her kelimenin ardındaki Grekçe ve İbranice aslını bulun, çapraz referansları ve yorumları tek tıkla izleyin.
+
+  Aynı uygulama Windows ve Linux'ta, iPhone, iPad ve Mac'te, ayrıca Android telefon ve tabletlerde çalışır. Yer imleriniz, notlarınız, Çalışma Defterleriniz, çalışma alanlarınız ve okuma planlarınız aralarında Google Drive, Nextcloud veya WebDAV üzerinden senkronize kalır.
+
+  DERİNLEMESİNE ÇALIŞIN
+  - Bölünmüş pencereler: çevirileri karşılaştırın ve bir yorumu metnin yanında tutun, birlikte kaydırarak
+  - Strong numaraları ve morfoloji: Grekçe veya İbranice tanımı için bir kelimeye tıklayın ve geçtiği her yeri bulun
+  - Çapraz referanslar, dipnotlar ve yorumlar tek tık uzağınızda
+  - Bir veya birçok Kutsal Kitapta hızlı tam metin araması
+  - Çalışma alanları: her biri kendi pencereleri ve ayarlarıyla ayrı çalışma düzenleri tutun
+
+  NOTLARINIZ VE ÇALIŞMALARINIZ
+  - Etiket ve renklerle düzenlenen yer imleri ve vurgular
+  - Her ayete not ve notları ile Kutsal Kitap referanslarını tek belgede toplayan Çalışma Defterleri
+  - İlerleme takipli okuma planları ve ayet ezberleme alıştırmaları
+
+  DİLİNİZDE BİR KÜTÜPHANE
+  - Birçok dilde Kutsal Kitap çevirileri, yorumlar, sözlükler, haritalar ve kitaplar; CrossWire ve diğer SWORD depoları tarafından ücretsiz ve yasal olarak dağıtılır
+  - Kendi MyBible, MySword ve EPUB dosyalarınızı da açın
+
+  MASAÜSTÜ İÇİN TASARLANDI
+  - Arama, gezinme, yazı boyutu ve senkronizasyon için klavye kısayolları
+  - Gece modu, yazı tipleri ve renkler; tüm uygulama, bir çalışma alanı veya tek bir pencere için ayarlanabilir
+
+  AndBible ücretsiz ve açık kaynaklıdır; reklam ve izleme içermez.
+
+  Çevrimdışı okuma için kaynakların önceden indirilmesi gerekir. İndirmeler, senkronizasyon ve isteğe bağlı çevrimiçi özellikler internet bağlantısı gerektirir. İsteğe bağlı YZ asistanı, desteklenen bir harici hizmet için kendi API anahtarınızı kullanır; sağlayıcı kullanım için ücret alabilir.
+short_description: |-
+  Bilgisayarınızda ciddi Kutsal Kitap çalışması, ücretsiz ve çevrimdışı: çevirileri yan yana karşılaştırın, Strong numaralarıyla Grekçe ve İbraniceyi inceleyin, yorumları ve sözlükleri okuyun, notlarınızı ve Çalışma Defterlerinizi telefonunuz ve tabletinizle senkronize tutun. Açık kaynak, reklamsız, izlemesiz.
+release_notes: |-
+  AndBible 6.0 for Windows, telefon ve tablet uygulamalarıyla aynı yenilenmiş arayüzü paylaşır, yer imlerinizi, notlarınızı, Çalışma Defterlerinizi ve okuma planlarınızı Google Drive, Nextcloud veya WebDAV üzerinden senkronize eder; başlık çubuğundan arama, aranabilir ayarlar ve birçok düzeltme sunar.

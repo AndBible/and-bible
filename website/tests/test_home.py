@@ -220,7 +220,6 @@ def test_other_stores_each_link_to_their_own_page(content, tmp_path):
             assert f'<a href="{store["url"]}">{store["name"]}</a>' in hint, store
         else:
             assert store["name"] in hint and f'>{store["name"]}<' not in hint, store
-    assert "github.com/AndBible/and-bible/releases/latest" in hint
     assert "amazon.com" in hint and "accrescent.app" in hint
     assert hint.count("<a ") == len([s for s in strings(content, "en")["getapp"]["others"] if "url" in s])
 
@@ -228,11 +227,11 @@ def test_other_stores_each_link_to_their_own_page(content, tmp_path):
 def test_every_store_button_shows_its_platform_logo(content, tmp_path):
     out = tmp_path / "out"
     build(content, out, data=tmp_path / "data", docs=False)
-    buttons = re.findall(r'<a class="store"[^>]*>(.*?)</a>', (out / "index.html").read_text(), re.S)
+    buttons = re.findall(r'<a class="store(?: store--wide)?"[^>]*>(.*?)</a>', (out / "index.html").read_text(), re.S)
     assert buttons and len(buttons) == len(strings(content, "en")["getapp"]["stores"])
     for button in buttons:
         assert re.search(r'<svg class="os-icon"[^>]*><path d="[^"]+"/></svg>', button), button
-    known = {"android", "apple", "windows", "linux"}   # the branches of _macros.html os_icon
+    known = {"android", "apple", "windows", "linux", "github"}   # the branches of _macros.html os_icon
     for lang in languages(content):
         g = strings(content, lang)["getapp"]
         for store in g["stores"] + g.get("beta", {}).get("stores", []):
@@ -428,7 +427,12 @@ def test_getapp_offers_every_platform(content, tmp_path):
     stores = {s["name"]: s for s in strings(content, "en")["getapp"]["stores"]}
     assert "Mac" in stores["App Store"]["note"]
     release = "https://github.com/AndBible/and-bible/releases/latest"
-    assert stores["Linux"]["url"] == release
+    assert stores["Snap Store"]["url"] == "https://snapcraft.io/andbible"
+    assert stores["Snap Store"]["note"] == "Linux"  # .deb and AppImage are GitHub's, not the Snap Store's
+    assert stores["GitHub"]["url"] == release and stores["GitHub"]["icon"] == "github"
+    for asset in ("Android APK", "Windows MSI", ".deb", "AppImage"):
+        assert asset in stores["GitHub"]["note"]
+    assert "GitHub" not in [o["name"] for o in strings(content, "en")["getapp"]["others"]]
     assert stores["Microsoft Store"]["url"] == "https://apps.microsoft.com/detail/9MZ52K1LQRBZ"
     assert stores["Microsoft Store"]["note"] == "Windows"
     out = tmp_path / "out"
@@ -461,9 +465,20 @@ def test_blog_cards_go_two_per_row_in_medium_windows():
     assert 'class="post-list post-list--home"' in home
 
 
+def test_store_crop_drops_the_status_bar_and_stays_inside_the_framed_screen():
+    """The crop drops the status bar and stays inside the device screen of the framed shot (frames.yaml lives in the
+    store-screenshots submodule, which the Website CI job does not check out)."""
+    from sitegen import appshots
+
+    if not appshots.FRAMES.exists():
+        pytest.skip("store-screenshots submodule not checked out")
+    left, top, right, bottom = appshots.framed_screen_rect()
+    c = appshots.STORE_CROP
+    assert left <= c[0] and c[2] <= right and top < c[1] and c[3] < bottom
+
+
 def test_store_appshots_follow_the_manifest_order_and_crop_the_app(tmp_path):
-    """File NN of the Play phone set is the NN-th play-phone shot of shots.yaml; the crop drops the status bar
-    and stays inside the device screen of the framed shot."""
+    """File NN of the Play phone set is the NN-th play-phone shot of shots.yaml, cropped and written as webp."""
     from PIL import Image
 
     from sitegen import appshots
@@ -478,9 +493,6 @@ def test_store_appshots_follow_the_manifest_order_and_crop_the_app(tmp_path):
         Image.new("RGB", (1080, 1920), (n * 30, 0, 0)).save(source / f"{n:02d}.jpg")
     files = appshots.store_files(source, manifest)
     assert [f.name for f in files] == ["05.jpg", "03.jpg", "04.jpg", "01.jpg", "02.jpg", "07.jpg"]
-    left, top, right, bottom = appshots.framed_screen_rect()
-    c = appshots.STORE_CROP
-    assert left <= c[0] and c[2] <= right and top < c[1] and c[3] < bottom
     written = appshots.build_store(source, tmp_path / "out", manifest)
     with Image.open(written[0]) as image:
         assert image.width == appshots.WIDTH
@@ -488,3 +500,13 @@ def test_store_appshots_follow_the_manifest_order_and_crop_the_app(tmp_path):
     with pytest.raises(FileNotFoundError):
         appshots.build_store(source, tmp_path / "out", manifest)
     assert len(list((tmp_path / "out").glob("*.webp"))) == len(appshots.STORE_SHOTS)  # nothing deleted on failure
+
+
+def test_the_github_button_is_the_one_wide_store_button(content, tmp_path):
+    """Its note lists every release asset: it takes a full row (CSS `.store--wide`), the other buttons stay half-width."""
+    build(content, tmp_path / "out", data=tmp_path / "data", docs=False)
+    html = (tmp_path / "out" / "index.html").read_text()
+    wide = re.findall(r'<a class="store store--wide"[^>]*>.*?</a>', html, re.S)
+    assert len(wide) == 1 and "GitHub" in wide[0]
+    css = (Path(__file__).resolve().parents[1] / "assets" / "css" / "site.css").read_text()
+    assert re.search(r"\.store--wide \{[^}]*grid-column: 1 / -1", css)

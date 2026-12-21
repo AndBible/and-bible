@@ -1,0 +1,32 @@
+description: |-
+  AndBible yra Biblijos studijų programėlė kasdieniam skaitymui ir nuodugniems tyrimams. Skaitykite Biblijas greta, su Strongo numeriais raskite graikų ir hebrajų kalbos reikšmes už kiekvieno žodžio ir vienu spustelėjimu sekite nuorodas bei komentarus.
+
+  Ta pati programėlė veikia Windows ir Linux, iPhone, iPad ir Mac, taip pat Android telefonuose ir planšetėse. Jūsų žymės, pastabos, bloknotai, darbo sritys ir skaitymo planai tarp jų sinchronizuojami per Google Drive, Nextcloud arba WebDAV.
+
+  STUDIJUOKITE NUODUGNIAI
+  - Padalyti langai: lyginkite vertimus ir laikykite komentarą šalia teksto, slinkdami kartu
+  - Strongo numeriai ir morfologija: spustelėkite žodį ir pamatykite jo graikišką ar hebrajišką apibrėžimą bei visas jo vartosenas
+  - Nuorodos, išnašos ir komentarai vienu spustelėjimu
+  - Greita paieška visame tekste vienoje ar keliose Biblijose
+  - Darbo sritys: laikykite atskiras studijų sąrankas, kiekvieną su savo langais ir nustatymais
+
+  JŪSŲ PASTABOS IR STUDIJOS
+  - Žymės ir paryškinimai, tvarkomi su etiketėmis ir spalvomis
+  - Pastabos prie bet kurios eilutės ir bloknotai, kuriuose pastabos ir Biblijos nuorodos sukaupiamos viename dokumente
+  - Skaitymo planai su pažangos sekimu ir eilučių mokymosi mintinai pratimai
+
+  BIBLIOTEKA JŪSŲ KALBA
+  - Biblijos vertimai, komentarai, žodynai, žemėlapiai ir knygos daugeliu kalbų, nemokamai ir legaliai platinami per CrossWire ir kitas SWORD saugyklas
+  - Atidarykite ir savo MyBible, MySword bei EPUB failus
+
+  SUKURTA KOMPIUTERIUI
+  - Spartieji klavišai paieškai, naršymui, teksto dydžiui ir sinchronizavimui
+  - Naktinis režimas, šriftai ir spalvos, nustatomi visai programėlei, darbo sričiai ar vienam langui
+
+  AndBible yra nemokama ir atvirojo kodo, be reklamų ir be sekimo.
+
+  Skaityti neprisijungus galima tik iš anksto atsisiuntus išteklius. Atsisiuntimui, sinchronizavimui ir pasirenkamoms internetinėms funkcijoms reikia interneto ryšio. Pasirenkamas DI asistentas naudoja jūsų API raktą palaikomai išorinei paslaugai; teikėjas gali imti mokestį už naudojimą.
+short_description: |-
+  Rimtos Biblijos studijos kompiuteryje, nemokamai ir neprisijungus: lyginkite vertimus greta, su Strongo numeriais raskite graikų ir hebrajų kalbos reikšmes, skaitykite komentarus ir žodynus, o pastabas ir bloknotus sinchronizuokite su telefonu ir planšete. Atvirasis kodas, be reklamų, be sekimo.
+release_notes: |-
+  AndBible 6.0, skirta Windows, naudoja tą pačią atnaujintą sąsają kaip telefonų ir planšečių programėlės, sinchronizuoja jūsų žymes, pastabas, bloknotus ir skaitymo planus per Google Drive, Nextcloud arba WebDAV, ir prideda paiešką iš pavadinimo juostos, ieškomus nustatymus bei daug pataisymų.

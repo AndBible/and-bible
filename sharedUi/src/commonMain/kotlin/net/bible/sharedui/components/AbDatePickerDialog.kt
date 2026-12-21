@@ -135,6 +135,7 @@ fun AbDatePickerDialog(
             override fun isSelectableDate(utcTimeMillis: Long): Boolean = utcTimeMillis <= maxUtcMillis
         }
     }
+    val hoverBefore = rememberLayerHoverSnapshot() // issue #4335, see LayerHoverPort
     BasicAlertDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false),
@@ -186,4 +187,5 @@ fun AbDatePickerDialog(
             }
         }
     }}
+    SilenceLayerHoverOnClose(hoverBefore)
 }

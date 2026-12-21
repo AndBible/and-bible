@@ -63,6 +63,17 @@ def test_desktop_page_is_not_beta(built_docs):
     for word in ("Mac", "App Store", "releases/latest", 'id="known-limitations"', 'id="reporting-a-bug"'):
         assert word in html, word
     assert "Flathub" not in html and "winget" not in html
+    assert "Flatpak" not in html
+
+
+def test_docs_never_mention_flatpak_or_flathub(built_docs):
+    # Flathub is parked (docs/desktop-release.md): no user-facing page may name it or promise it.
+    offenders = [
+        str(f.relative_to(built_docs))
+        for f in (built_docs / "docs").rglob("*.html")
+        if re.search(r"flatpak|flathub", f.read_text(encoding="utf-8", errors="ignore"), re.I)
+    ]
+    assert offenders == []
 
 
 def test_desktop_beta_page_is_gone_and_url_redirects(built_docs):
@@ -98,3 +109,12 @@ def test_release_6_0_page(built_docs):
     assert links[0] == "release_6_0.md"
     nav = (paths.WEBSITE / "zensical.toml").read_text()
     assert nav.index("release_6_0.md") < nav.index("release_5_0.md")
+
+
+def test_linux_install_offers_the_snap_first(built_docs):
+    for name in ("getting_started", "desktop", "faq"):
+        html = _page(built_docs, name)
+        assert "https://snapcraft.io/andbible" in html, name
+    assert "sudo snap install andbible" in _page(built_docs, "getting_started")
+    desktop = _page(built_docs, "desktop")
+    assert "~/snap/andbible/common" in desktop and "snap connect andbible:removable-media" in desktop

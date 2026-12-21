@@ -60,6 +60,8 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import net.bible.sharedui.components.EscapeClosesDialog
 import net.bible.sharedui.components.NoDialogDim
+import net.bible.sharedui.components.SilenceLayerHoverOnClose
+import net.bible.sharedui.components.rememberLayerHoverSnapshot
 import net.bible.sharedui.components.TrackOverlay
 import net.bible.sharedui.theme.LocalIsDarkTheme
 import net.bible.sharedui.theme.isPureMonochrome
@@ -134,6 +136,9 @@ fun AbDialogShell(
     TrackOverlay()
     val mono = isPureMonochrome()
     val shape = RoundedCornerShape(AbDialogTokens.Corner)
+    // Issue #4335: on iOS with a pointer, closing the dialog must not re-enter Compose through UIKit's hover
+    // cancellation. The snapshot is taken before the Dialog creates its layer, the guard placed after it.
+    val hoverBefore = rememberLayerHoverSnapshot()
     Dialog(onDismissRequest = onDismissRequest, properties = DialogProperties(
         dismissOnBackPress = properties.dismissOnBackPress,
         dismissOnClickOutside = properties.dismissOnClickOutside,
@@ -294,6 +299,7 @@ fun AbDialogShell(
             }
         }
     }}
+    SilenceLayerHoverOnClose(hoverBefore)
 }
 
 /** A 1dp rule shown at an edge of the middle area while more content can be scrolled to in that direction. */

@@ -1,0 +1,32 @@
+description: |-
+  AndBible est une application d'étude biblique pour la lecture quotidienne comme pour la recherche approfondie. Lisez plusieurs Bibles côte à côte, découvrez le grec et l'hébreu derrière chaque mot grâce aux numéros de Strong, et suivez les références croisées et les commentaires d'un simple clic.
+
+  La même application fonctionne sous Windows et Linux, sur iPhone, iPad et Mac, ainsi que sur les téléphones et tablettes Android. Vos signets, notes, bloc-notes, espaces de travail et plans de lecture restent synchronisés entre eux via Google Drive, Nextcloud ou WebDAV.
+
+  ÉTUDIER EN PROFONDEUR
+  - Fenêtres partagées : comparez les traductions et gardez un commentaire à côté du texte, avec un défilement synchronisé
+  - Numéros de Strong et morphologie : cliquez sur un mot pour sa définition grecque ou hébraïque et trouvez toutes ses occurrences
+  - Références croisées, notes de bas de page et commentaires à portée de clic
+  - Recherche plein texte rapide dans une ou plusieurs Bibles
+  - Espaces de travail : gardez des configurations d'étude séparées, chacune avec ses fenêtres et ses réglages
+
+  VOS NOTES ET VOS ÉTUDES
+  - Signets et surlignages, organisés avec des étiquettes et des couleurs
+  - Des notes sur n'importe quel verset, et des bloc-notes qui réunissent notes et références bibliques dans un seul document
+  - Plans de lecture avec suivi de la progression, et exercices de mémorisation de versets
+
+  UNE BIBLIOTHÈQUE DANS VOTRE LANGUE
+  - Traductions de la Bible, commentaires, dictionnaires, cartes et livres dans de nombreuses langues, gratuits et distribués légalement par CrossWire et d'autres dépôts SWORD
+  - Ouvrez aussi vos propres fichiers MyBible, MySword et EPUB
+
+  CONÇUE POUR LE BUREAU
+  - Raccourcis clavier pour la recherche, la navigation, la taille du texte et la synchronisation
+  - Mode nuit, polices et couleurs pour toute l'application, un espace de travail ou une seule fenêtre
+
+  AndBible est gratuite et à code source ouvert, sans publicité ni traçage.
+
+  La lecture hors ligne nécessite de télécharger d'abord les ressources. Les téléchargements, la synchronisation et les fonctions en ligne facultatives nécessitent une connexion Internet. L'assistant IA facultatif utilise votre propre clé API pour un service externe pris en charge ; le fournisseur peut facturer son utilisation.
+short_description: |-
+  Une étude biblique sérieuse sur votre PC, gratuite et hors ligne : comparez les traductions côte à côte, découvrez le grec et l'hébreu avec les numéros de Strong, lisez commentaires et dictionnaires, et gardez vos notes et bloc-notes synchronisés avec votre téléphone et votre tablette. Code source ouvert, sans publicité, sans traçage.
+release_notes: |-
+  AndBible 6.0 pour Windows partage une seule interface renouvelée avec les applications pour téléphone et tablette, synchronise vos signets, notes, bloc-notes et plans de lecture via Google Drive, Nextcloud ou WebDAV, et ajoute la recherche depuis la barre de titre, des réglages où l'on peut chercher, ainsi que de nombreuses corrections.

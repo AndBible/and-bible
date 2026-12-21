@@ -6,6 +6,9 @@ the same language. Only languages that App Store Connect offers for metadata and
 listing for are listed; the others (e.g. Lithuanian, Kazakh, Swahili, Tamil) get no App Store listing.
 """
 
+import json
+from pathlib import Path
+
 ASC_LOCALES = {
     "en-US": "en-US",
     "fi": "fi-FI",
@@ -68,3 +71,76 @@ PLAY_LISTING_LOCALES = frozenset("""
 PLAY_LOCALE_RENAMES = {"yue": "zh-HK"}  # Cantonese (traditional script) -> Chinese (Hong Kong)
 
 PLAY_UNSUPPORTED = frozenset({"eo"})
+
+
+# The table itself is ms_store_locales.json, also read by desktopApp/build.gradle.kts, which declares the first
+# code of each entry as a <Resource Language> of the MSIX manifest (Partner Center lists a language's Store listing
+# only when the package declares it); WindowsManifestTest and test_ms_store_listing.py keep both in sync.
+# Microsoft Store listing languages (Partner Center) for the Play locales of
+# packaging/windows/store/translations/<play>.yaml: Play locale -> (listing key the submission API gets for a new
+# listing, other codes of the same language). Every key is in Microsoft's supported-language table
+# (learn.microsoft.com/windows/apps/publish/publish-your-app/msix/app-package-requirements, "Supported languages",
+# checked 2026-12-19); all 47 Play locales have one. An existing listing under any of the codes (for example `en`
+# instead of `en-us`) is updated in place instead of getting a second listing. Serbian is the Cyrillic translation,
+# Norwegian is Bokmål, Play's iw-IL is Hebrew (he).
+MS_STORE_LOCALES = {
+    play: (key, tuple(aliases))
+    for play, (key, aliases) in json.loads(
+        (Path(__file__).with_name("ms_store_locales.json")).read_text(encoding="utf-8")).items()
+}
+
+
+# Play folder -> Android resource code the Windows screenshot capture names its folders after (iw-IL -> iw,
+# pt-BR -> pt-rBR, sr -> b+sr+RS, in -> id). Kept here so the credentialed workflow job, which checks out only
+# scripts/release, needs nothing from scripts/store-shots; tests/test_ms_store_listing.py keeps it in sync with
+# storeshots.locales.ANDROID_LOCALES.
+ANDROID_FOLDER = {
+    "en-US": "en",
+    "ar": "ar",
+    "bg": "bg",
+    "ca": "ca",
+    "cs-CZ": "cs",
+    "da-DK": "da",
+    "de-DE": "de",
+    "el-GR": "el",
+    "es-ES": "es",
+    "fi-FI": "fi",
+    "fr-FR": "fr",
+    "hi-IN": "hi",
+    "hr": "hr",
+    "hu-HU": "hu",
+    "it-IT": "it",
+    "iw-IL": "iw",
+    "ja-JP": "ja",
+    "ko-KR": "ko",
+    "nl-NL": "nl",
+    "pl-PL": "pl",
+    "pt-PT": "pt",
+    "pt-BR": "pt-rBR",
+    "ro": "ro",
+    "ru-RU": "ru",
+    "sv-SE": "sv",
+    "th": "th",
+    "tr-TR": "tr",
+    "uk": "uk",
+    "vi": "vi",
+    "zh-CN": "zh-rCN",
+    "zh-TW": "zh-rTW",
+    "af": "af",
+    "sr": "b+sr+RS",
+    "bn-BD": "bn",
+    "eo": "eo",
+    "et": "et",
+    "fil": "fil",
+    "id": "in",
+    "lt": "lt",
+    "ms-MY": "ms",
+    "no-NO": "nb",
+    "ne-NP": "ne",
+    "sk": "sk",
+    "sl": "sl",
+    "sw": "sw",
+    "ta-IN": "ta",
+    "te-IN": "te",
+    "ur": "ur",
+}

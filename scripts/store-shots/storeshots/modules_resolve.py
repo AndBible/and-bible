@@ -59,6 +59,13 @@ def resolve_content(content: dict, entry: dict) -> dict:
     return out
 
 
+def english_documents(content: dict, entry: dict) -> set[str]:
+    """The English slot modules (e.g. NASB) that resolve_content leaves in windows of the entry's english_books: they
+    must be installed too, or those panes stay empty."""
+    return {w["document"] for ws in content.get("workspaces", []) for w in ws.get("windows", [])
+            if w.get("document") in entry["slots"] and book_of(str(w.get("key", ""))) in entry["english_books"]}
+
+
 def module_testaments(zip_path: Path) -> set[str]:
     """{'ot', 'nt'} subset a Sword module zip has text data for (files ot.* / nt.* under modules/texts)."""
     found = set()

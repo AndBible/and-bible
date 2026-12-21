@@ -100,4 +100,24 @@ class WindowsManifestTest {
             assertEquals(size, image.height)
         }
     }
+
+    @Test
+    fun manifestDeclaresEveryStoreListingLanguageWithEnUsFirst() {
+        val manifest = File("build/windows-msix/staging/AppxManifest.xml")
+        assertTrue(manifest.isFile, "Generated Windows manifest is missing")
+        val xml = DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }.newDocumentBuilder().parse(manifest)
+        val nodes = xml.getElementsByTagNameNS("*", "Resource")
+        val declared = (0 until nodes.length).map { (nodes.item(it) as Element).getAttribute("Language") }
+        // The listing languages are the first code of each entry of the table scripts/release/ms_store_listing.py writes.
+        val listing = Regex("\":\\s*\\[\\s*\"([a-z-]+)\"").findAll(File(System.getProperty("storeLocalesJson")).readText())
+            .map { it.groupValues[1] }.toList()
+        assertEquals(47, listing.size, "The Store listing covers 47 languages")
+        assertEquals("en-us", declared.first(), "en-us is the default language and must come first")
+        assertEquals(declared.size, declared.toSet().size, "Duplicate Resource languages")
+        assertEquals(listing.toSet(), declared.toSet(), "Manifest languages and Store listing languages differ")
+        for (tag in declared) {
+            assertTrue(Regex("[a-z]{2,3}(-[a-z]{4})?(-[a-z]{2})?").matches(tag), "Not a lower-case BCP-47 tag: $tag")
+        }
+        assertTrue(listOf("zh-cn", "zh-tw", "sr-cyrl-rs", "he-il", "nb-no", "fil-ph", "pt-br").all { it in declared })
+    }
 }

@@ -44,11 +44,15 @@ run) b=$(echo "$2" | awk '{print $7}')
     if [ "${STUB_CAPTURE:-1}" = 1 ] && [ -z "${STUB_RUN_SLEEP:-}" ]; then
         d="$MAC_LOCAL_DIR/runs/r1/run/step1/release/testflight-$b"; mkdir -p "$d/export" "$d/ipa" "$d/upload"
         echo "build log" > "$d/archive.log"; echo "${STUB_SUMMARY:-result=PASS upload}" > "$d/summary.txt"; echo ents > "$d/release.entitlements"
+        [ "${STUB_NO_DSYM:-0}" = 1 ] || { echo "dsym-bytes-$b" > "$d/dsym-$b.tar.gz"; printf 'AAAAAAAA-0000-4000-8000-000000000001 arm64 AndBible.app.dSYM\nBBBBBBBB-0000-4000-8000-000000000002 arm64 SharedUi.framework.dSYM\n' > "$d/dsym-$b.uuids"; }
         echo ipaents > "$d/ipa-entitlements.txt"; echo big > "$d/export/AndBible.ipa"; echo big > "$d/ipa/x"; echo big > "$d/upload/y"
         mkdir -p "$MAC_LOCAL_DIR/runs/r1/run/step1/release/testflight-OTHER"; echo other > "$MAC_LOCAL_DIR/runs/r1/run/step1/release/testflight-OTHER/summary.txt"
     fi
     [ -z "${STUB_RUN_MARK:-}" ] || echo started > "$STUB_RUN_MARK"; [ -z "${STUB_RUN_SLEEP:-}" ] || sleep "$STUB_RUN_SLEEP"; exit "${STUB_RUN_RC:-0}" ;;
-fetch) exit "${STUB_FETCH_RC:-0}" ;;
+fetch) case "$2" in
+    *dsym-*.tar.gz) mkdir -p "$3"; echo fetched-dsym > "$3/$(basename "$2")"; exit "${STUB_FETCH_RC:-0}" ;;
+    *dsym-*.uuids) mkdir -p "$3"; echo 'CCCCCCCC-0000-4000-8000-000000000003 arm64 AndBible.app.dSYM' > "$3/$(basename "$2")"; exit "${STUB_FETCH_RC:-0}" ;;
+    esac; exit "${STUB_FETCH_RC:-0}" ;;
 esac
 EOS
 chmod +x "$T/bin/"*  "$T/mac-remote"
@@ -292,6 +296,39 @@ test_artifact_env_written_after_archive() {
     grep -qx UPLOADED=0 "$(iosenv)" 2>/dev/null || return "$(fail "no artifact.env after a failed upload")"
     mk_repo; build
     grep -qx UPLOADED=1 "$(iosenv)" 2>/dev/null || return "$(fail "UPLOADED not 1 after an upload")"
+}
+test_dsyms_kept_forever_with_uuids_and_sha() {
+    mk_repo; build
+    [ "$RC" = 0 ] || return "$(fail "rc=$RC: $(cat "$T/out")")"
+    local b d; b=$(sed -n 's/^build //p' "$T/out"); d="$R/.local/release/1250/ios"
+    [ "$(cat "$d/dsym-$b.tar.gz")" = "dsym-bytes-$b" ] || return "$(fail "tarball not kept: $(ls "$d")")"
+    grep -qx "DSYM=dsym-$b.tar.gz" "$(iosenv)" && grep -qx "DSYM_SHA256=$(sha256sum "$d/dsym-$b.tar.gz" | cut -d' ' -f1)" "$(iosenv)" \
+        && grep -qx 'DSYM_UUIDS=AndBible.app.dSYM:arm64:AAAAAAAA-0000-4000-8000-000000000001,SharedUi.framework.dSYM:arm64:BBBBBBBB-0000-4000-8000-000000000002' "$(iosenv)" \
+        || return "$(fail "artifact.env: $(cat "$(iosenv)")")"
+    # a second build of the same version code keeps the first one's tarball
+    echo .local >> "$R/.git/info/exclude"; sleep 1; build; local b2; b2=$(sed -n 's/^build //p' "$T/out")
+    [ -f "$d/dsym-$b.tar.gz" ] && [ -f "$d/dsym-$b2.tar.gz" ] || return "$(fail "earlier dSYMs overwritten: $(ls "$d")")"
+}
+test_dsyms_also_kept_after_a_failed_upload() {
+    mk_repo; export STUB_RUN_RC=1 STUB_SUMMARY="result=FAIL upload"; build; unset STUB_RUN_RC STUB_SUMMARY
+    [ "$RC" = 1 ] && ls "$R"/.local/release/1250/ios/dsym-*.tar.gz >/dev/null 2>&1 || return "$(fail "rc=$RC, dSYMs lost after a failed upload")"
+}
+test_missing_dsyms_after_pass_is_an_error() {
+    mk_repo; export STUB_NO_DSYM=1; build; unset STUB_NO_DSYM
+    [ "$RC" = 5 ] || return "$(fail "rc=$RC, want 5 (dSYMs not kept): $(cat "$T/out")")"
+    grep -q 'dSYMs are NOT kept' "$T/out" || return "$(fail "no error text")"
+    grep -q 'scripts/mac-remote.sh fetch build/release/testflight-.*dsym-.*tar.gz' "$T/out" || return "$(fail "no fetch command")"
+    grep -q -- '--reuse' "$T/out" && return "$(fail "--reuse hint after an upload")"
+    grep -qx 'DSYM_MISSING=1' "$(iosenv)" || return "$(fail "no DSYM_MISSING in artifact.env")"
+    grep -q '^DSYM=' "$(iosenv)" && return "$(fail "artifact.env names dSYMs that are not there")"
+    true
+}
+test_dsyms_fetched_when_capture_lacks_them() {
+    mk_repo; export STUB_NO_DSYM=1 STUB_SUMMARY=$'checks=xcconfig dsyms=ok\nresult=PASS upload'; build; unset STUB_NO_DSYM STUB_SUMMARY
+    [ "$RC" = 0 ] || return "$(fail "rc=$RC: $(cat "$T/out")")"
+    local b; b=$(sed -n 's/^build //p' "$T/out")
+    [ "$(cat "$R/.local/release/1250/ios/dsym-$b.tar.gz")" = fetched-dsym ] || return "$(fail "not fetched: $(ls "$R/.local/release/1250/ios")")"
+    [ ! -e "$R/.local/release/1250/ios/.fetch" ] || return "$(fail "scratch left")"
 }
 test_build_number_utc_format() {
     mk_repo; build --dry-run

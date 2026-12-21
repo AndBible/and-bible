@@ -1,0 +1,32 @@
+description: |-
+  AndBible är en bibelstudieapp för daglig läsning och djupgående studier. Läs biblar sida vid sida, slå upp grekiskan och hebreiskan bakom varje ord med Strong's-nummer och följ korsreferenser och kommentarer med ett klick.
+
+  Samma app fungerar på Windows och Linux, på iPhone, iPad och Mac samt på Android-telefoner och -surfplattor. Dina bokmärken, anteckningar, studieblock, arbetsytor och läsplaner hålls synkade mellan dem via Google Drive, Nextcloud eller WebDAV.
+
+  STUDERA PÅ DJUPET
+  - Delade fönster: jämför översättningar och ha en kommentar bredvid texten, med gemensam rullning
+  - Strong's-nummer och morfologi: klicka på ett ord för att se dess grekiska eller hebreiska definition och hitta alla förekomster
+  - Korsreferenser, fotnoter och kommentarer ett klick bort
+  - Snabb fritextsökning i en eller flera biblar
+  - Arbetsytor: ha separata studieupplägg, vart och ett med egna fönster och inställningar
+
+  DINA ANTECKNINGAR OCH STUDIER
+  - Bokmärken och markeringar, ordnade med etiketter och färger
+  - Anteckningar till vilket vers som helst och studieblock som samlar anteckningar och bibelhänvisningar i ett dokument
+  - Läsplaner med framstegsspårning och övningar för att memorera verser
+
+  ETT BIBLIOTEK PÅ DITT SPRÅK
+  - Bibelöversättningar, kommentarer, ordböcker, kartor och böcker på många språk, gratis och lagligt distribuerade av CrossWire och andra SWORD-arkiv
+  - Öppna även dina egna MyBible-, MySword- och EPUB-filer
+
+  GJORD FÖR SKRIVBORDET
+  - Kortkommandon för sökning, navigering, textstorlek och synkning
+  - Nattläge, typsnitt och färger för hela appen, en arbetsyta eller ett enskilt fönster
+
+  AndBible är gratis och har öppen källkod, utan reklam och utan spårning.
+
+  För att läsa offline måste resurserna laddas ned först. Nedladdningar, synkning och valfria onlinefunktioner kräver internetanslutning. Den valfria AI-assistenten använder din egen API-nyckel till en extern tjänst som stöds; leverantören kan ta betalt för användningen.
+short_description: |-
+  Seriösa bibelstudier på din dator, gratis och offline: jämför översättningar sida vid sida, slå upp grekiskan och hebreiskan med Strong's-nummer, läs kommentarer och ordböcker och håll dina anteckningar och studieblock synkade med mobilen och surfplattan. Öppen källkod, ingen reklam, ingen spårning.
+release_notes: |-
+  AndBible 6.0 för Windows delar ett förnyat gränssnitt med appen för mobil och surfplatta, synkar dina bokmärken, anteckningar, studieblock och läsplaner via Google Drive, Nextcloud eller WebDAV, och lägger till sökning från namnlisten, sökbara inställningar och många rättningar.

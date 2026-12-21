@@ -1,0 +1,32 @@
+description: |-
+  AndBible je aplikacija za študij Biblije za vsakdanje branje in poglobljeno raziskovanje. Berite Biblije vštric, z Strongovimi številkami odkrijte grško in hebrejsko besedo za vsako besedo ter z enim klikom sledite navzkrižnim referencam in komentarjem.
+
+  Ista aplikacija deluje v sistemih Windows in Linux, na iPhonu, iPadu in Macu ter na telefonih in tablicah Android. Vaši zaznamki, opombe, beležke, delovni prostori in bralni načrti ostajajo med njimi sinhronizirani prek Google Drive, Nextcloud ali WebDAV.
+
+  POGLOBLJEN ŠTUDIJ
+  - Razdeljena okna: primerjajte prevode in imejte komentar ob besedilu, z usklajenim drsenjem
+  - Strongove številke in morfologija: kliknite besedo za njeno grško ali hebrejsko razlago in poiščite vse njene pojavitve
+  - Navzkrižne reference, opombe pod črto in komentarji na dosegu klika
+  - Hitro iskanje po celotnem besedilu v eni ali več Biblijah
+  - Delovni prostori: ohranite ločene študijske postavitve, vsako z lastnimi okni in nastavitvami
+
+  VAŠE OPOMBE IN ŠTUDIJ
+  - Zaznamki in označbe, urejeni z oznakami in barvami
+  - Opombe pri kateri koli vrstici in beležke, ki zberejo opombe in biblijske reference v enem dokumentu
+  - Bralni načrti s spremljanjem napredka in vaje za učenje vrstic na pamet
+
+  KNJIŽNICA V VAŠEM JEZIKU
+  - Prevodi Biblije, komentarji, slovarji, zemljevidi in knjige v številnih jezikih, brezplačno in zakonito distribuirani prek CrossWire in drugih shramb SWORD
+  - Odprite tudi lastne datoteke MyBible, MySword in EPUB
+
+  NAREJENO ZA NAMIZJE
+  - Tipkovne bližnjice za iskanje, krmarjenje, velikost besedila in sinhronizacijo
+  - Nočni način, pisave in barve za celotno aplikacijo, delovni prostor ali posamezno okno
+
+  AndBible je brezplačen in odprtokoden, brez oglasov in sledenja.
+
+  Branje brez povezave zahteva, da so viri predhodno preneseni. Prenosi, sinhronizacija in neobvezne spletne funkcije zahtevajo internetno povezavo. Neobvezni UI pomočnik uporablja vaš lastni ključ API za podprto zunanjo storitev; ponudnik lahko za uporabo zaračuna.
+short_description: |-
+  Resen študij Biblije na vašem računalniku, brezplačen in brez povezave: primerjajte prevode vštric, z Strongovimi številkami odkrijte grščino in hebrejščino, berite komentarje in slovarje ter imejte opombe in beležke sinhronizirane s telefonom in tablico. Odprta koda, brez oglasov, brez sledenja.
+release_notes: |-
+  AndBible 6.0 za Windows deli enotni prenovljeni vmesnik z aplikacijama za telefon in tablico, sinhronizira vaše zaznamke, opombe, beležke in bralne načrte prek Google Drive, Nextcloud ali WebDAV ter prinaša iskanje iz naslovne vrstice, nastavitve z iskanjem in številne popravke.

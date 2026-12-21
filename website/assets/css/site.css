@@ -68,7 +68,7 @@ a { color: var(--accent-ink); }
     radial-gradient(55% 70% at 0% 100%, var(--glow-b), transparent),
     var(--panel-base);
 }
-@media (min-width: 900px) { .hero__panel { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); } }
+@media (min-width: 900px) { .hero__panel { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 
 /* "Latest" row above the hero panel: the newest day's blog posts. The negative top margin evens the
    space around it (12px each side) out of the hero's 24px top padding. */
@@ -154,7 +154,7 @@ img { max-width: 100%; height: auto; }
 
 /* ---- Get the app card ---- */
 .getapp { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 10px;
-  padding: 16px 20px 0; min-width: 0; background: var(--surface-2); border: 1px solid var(--border);
+  padding: 16px 20px; min-width: 0; background: var(--surface-2); border: 1px solid var(--border);
   border-radius: var(--radius); }
 .getapp__bar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 @media (max-width: 479px) { .getapp__bar { grid-template-columns: minmax(0, 1fr); } }
@@ -170,16 +170,30 @@ img { max-width: 100%; height: auto; }
    content starts at the same x in every button of a column: logos and texts line up. */
 .store:has(.os-icon) { display: grid; grid-template-columns: auto minmax(0, 9.5em); justify-content: center; padding: 8px 12px; align-items: center;
   column-gap: 10px; text-align: left; }
+/* A `wide: true` button (the GitHub one, with the long list of release assets) takes the whole row of a two-column
+   bar instead of a half-empty row; its text column grows to the note so it stays on one line. In the
+   one-column layouts every text column is a little wider instead, so the note wraps to two short lines. */
+@media (min-width: 480px) and (max-width: 559px), (min-width: 900px) {
+  .store--wide { grid-column: 1 / -1; }
+  .store--wide:has(.os-icon) { grid-template-columns: auto minmax(0, max-content); }
+}
+@media (max-width: 479px), (min-width: 560px) and (max-width: 899px) {
+  .store:has(.os-icon) { grid-template-columns: auto minmax(0, 11.5em); }
+}
 .os-icon { grid-row: 1 / 3; width: 26px; height: 26px; color: var(--muted); }
 .store:hover .os-icon { color: var(--accent); }
 .store:hover { border-color: var(--accent); }
 .getapp__hint { margin: 0; font-size: .85rem; color: var(--faint); }
 .getapp__hint a { color: var(--muted); }
-/* Phone: a fixed bezel with the app screens inside. Only the top of the phone shows (the card clips it and a
-   fade to the card surface softens the cut). Without the script the first screen stays; appshots.js stacks
-   the screens, crossfades them and slowly scrolls each one up. */
-.phone { position: relative; width: min(240px, 70%); height: 222px; margin: 0 auto; padding: 8px 8px 0; align-self: center;
+/* Phone: only the top of a phone shows. The bezel is open at the bottom and fades out into the card surface
+   (`.phone::after`), and the card keeps its normal padding below it, so the phone never touches the card's edge.
+   The screen is 230px tall on wide layouts (238px phone, border-box); the screens inside are taller and scroll
+   within it. Without the script the first screen stays; appshots.js stacks the screens, crossfades them and
+   slowly scrolls each one up (it measures the screen's height at run time). */
+.phone { position: relative; width: min(240px, 70%); height: 238px; margin: 0 auto; padding: 8px 8px 0; align-self: center; box-sizing: border-box;
   background: var(--bezel); border-radius: 26px 26px 0 0; box-shadow: 0 0 0 1px var(--border); }
+.phone::after { content: ""; position: absolute; left: -2px; right: -2px; bottom: -2px; height: 72px; pointer-events: none; z-index: 1;
+  background: linear-gradient(to bottom, transparent, var(--surface-2) 85%); }
 .phone__screen { position: relative; height: 100%; margin: 0; padding: 0; list-style: none; overflow: hidden;
   background: var(--surface); border-radius: 18px 18px 0 0; }
 .phone__shot { margin: 0; }
@@ -187,16 +201,16 @@ img { max-width: 100%; height: auto; }
 .phone:not(.is-animated) .phone__shot:not(:first-child) { display: none; }
 .phone.is-animated .phone__shot { position: absolute; inset: 0; opacity: 0; transition: opacity .7s ease; }
 .phone.is-animated .phone__shot.is-active { opacity: 1; }
-.getapp::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 64px; pointer-events: none;
-  background: linear-gradient(to bottom, transparent, var(--surface-2)); }
-@media (max-width: 359px) { .phone, .getapp::after { display: none !important; } .getapp { padding-bottom: 20px; } }
+@media (max-width: 359px) { .phone { display: none !important; } }
 /* Mid widths, where the card wraps below the hero text: the stores stack in a column beside the phone instead
-   of a row above it, so the card is no taller than the phone. The fade covers only the phone's column. */
+   of a row above it, so the card is no taller than the stores column. */
 @media (min-width: 560px) and (max-width: 899px) {
-  .getapp { flex-direction: row; align-items: flex-end; gap: 20px; }
-  .getapp__bar { flex: 1 1 0; grid-template-columns: minmax(0, 1fr); align-self: center; padding-bottom: 16px; }
-  .phone { flex: 0 0 auto; width: clamp(180px, 45%, 240px); margin: 0; }
-  .getapp::after { left: auto; width: calc(clamp(180px, 45%, 240px) + 20px); }
+  .getapp { flex-direction: row; align-items: stretch; gap: 20px; }
+  .getapp__bar { flex: 1 1 0; grid-template-columns: minmax(0, 1fr); align-self: center; }
+  /* The phone is as tall as the stores column beside it (stretched, not a fixed height). */
+  .phone { flex: 0 0 auto; width: clamp(180px, 45%, 240px); height: auto; min-height: 270px; margin: 0; align-self: stretch;
+    display: flex; flex-direction: column; }
+  .phone__screen { flex: 1 1 0; height: auto; }
 }
 
 /* ---- Sections, features, cards ---- */
