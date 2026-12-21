@@ -28,6 +28,8 @@ import net.bible.service.cloudsync.SyncableDatabaseDefinition
 import net.bible.service.db.DatabaseContainer
 import net.bible.sharedcore.event.Subscription
 import net.bible.test.DatabaseResetter.resetDatabase
+import org.crosswire.jsword.book.Books
+import org.crosswire.jsword.book.basic.AbstractPassageBook
 import org.crosswire.jsword.passage.VerseRangeFactory
 import org.crosswire.jsword.versification.system.Versifications
 import org.junit.After
@@ -145,6 +147,27 @@ class BookmarkControlChangesTest {
         val refreshed = (seen[seen.lastIndex - 1] as BookmarkChange.BookmarksUpserted).bookmarks.single()
         assertEquals(b.id, refreshed.id)
         assertEquals(emptyList<IdType>(), refreshed.labelIds)
+    }
+
+    @Test fun deletingLabelDoesNotHydrateBookmarkTextInBulk() = runTest {
+        val l = label()
+        val kjv = requireNotNull(Books.installed().getBook("KJV") as? AbstractPassageBook)
+        val bookmarks = (1..30).map { verse ->
+            BibleBookmarkWithNotes(
+                VerseRangeFactory.fromString(Versifications.instance().getVersification("KJV"), "Ps 119:$verse"),
+                null, true, kjv,
+            ).apply { primaryLabelId = l.id }
+        }
+        bookmarks.forEach { dao.insert(it.bookmarkEntity) }
+        dao.insertBookmarkToLabels(bookmarks.map { BibleBookmarkToLabel(bookmarkId = it.id, labelId = l.id) })
+        seen.clear()
+
+        control.deleteLabels(listOf(l.id))
+
+        val emitted = seen.filterIsInstance<BookmarkChange.BookmarksUpserted>().single().bookmarks
+        assertEquals(bookmarks.map { it.id }.toSet(), emitted.map { it.id }.toSet())
+        assertTrue(emitted.all { it.labelIds == emptyList<IdType>() })
+        assertTrue("Label deletion must not load SWORD text for every bookmark", emitted.all { (it as BibleBookmarkWithNotes).osisFragment == null && it.text == null })
     }
 
     @Test fun updateBookmarkToLabelEmitsBookmarkToLabelUpserted() = runTest {

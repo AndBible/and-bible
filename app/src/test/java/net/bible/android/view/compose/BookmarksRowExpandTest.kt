@@ -17,7 +17,12 @@
 package net.bible.android.view.compose
 
 import android.content.Context
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import net.bible.sharedcore.bookmark.BookmarksController
+import net.bible.sharedcore.bookmark.BookmarksService
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -82,6 +87,7 @@ class BookmarksRowExpandTest {
         showNotes: () -> Boolean = { true },
         onToggleExpand: (String) -> Unit = {},
         onRowClick: (String, Int) -> Unit = { _, _ -> },
+        controller: BookmarksController? = null,
     ) {
         compose.setContent {
             ProvideAppLocals {
