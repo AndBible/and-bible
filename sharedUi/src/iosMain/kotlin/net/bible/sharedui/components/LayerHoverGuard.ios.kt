@@ -46,15 +46,21 @@ internal class IosLayerHoverPort(private val roots: () -> List<UIView>) : LayerH
     private fun UIGestureRecognizer.isComposeHover(): Boolean =
         composeHoverClass?.let { isKindOfClass(it) } == true
 
+    /** The view each silenced recognizer had when it was silenced, which is the target Compose gave it. */
+    private val silencedTargets = HashMap<Any, UIView>()
+
     override fun silence(handle: Any) {
-        (handle as UIGestureRecognizer).removeTarget(null, action = null)
+        val recognizer = handle as UIGestureRecognizer
+        recognizer.view?.let { silencedTargets[recognizer] = it }
+        recognizer.removeTarget(null, action = null)
     }
 
     /** Compose gives the recognizer its own input view as target (`OverlayInputView.onHover:`); put it back. */
     override fun restore(handle: Any) {
         val recognizer = handle as UIGestureRecognizer
-        val view = recognizer.view ?: return
-        recognizer.addTarget(view, action = ON_HOVER)
+        // The recorded target, not whatever view the recognizer has now.
+        val target = silencedTargets.remove(recognizer) ?: return
+        recognizer.addTarget(target, action = ON_HOVER)
     }
 
     companion object {

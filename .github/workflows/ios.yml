@@ -63,6 +63,8 @@ jobs:
         run: ./gradlew -Dorg.gradle.native=false :sharedData:iosSimulatorArm64Test
       - name: sharedLogic common tests on the iOS simulator
         run: ./gradlew -Dorg.gradle.native=false :sharedLogic:iosSimulatorArm64Test
+      - name: sharedUi common and iOS tests on the iOS simulator
+        run: ./gradlew -Dorg.gradle.native=false :sharedUi:iosSimulatorArm64Test
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -73,6 +75,7 @@ jobs:
             sharedCore/build/reports/tests/iosSimulatorArm64Test
             sharedData/build/reports/tests/iosSimulatorArm64Test
             sharedLogic/build/reports/tests/iosSimulatorArm64Test
+            sharedUi/build/reports/tests/iosSimulatorArm64Test
   webkit-shim:
     if: github.event_name != 'pull_request'
     runs-on: macos-15
