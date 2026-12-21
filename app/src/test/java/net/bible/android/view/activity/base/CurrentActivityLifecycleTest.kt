@@ -49,6 +49,9 @@ class CurrentActivityLifecycleTest {
         val older = Robolectric.buildActivity(ProbeActivity::class.java).create()
         val current = Robolectric.buildActivity(ProbeActivity::class.java).create()
         try {
+            // A covered host can be activated again before it has stopped (for example, on resume).
+            CurrentActivityHolder.activate(older.get())
+            CurrentActivityHolder.activate(current.get())
             older.destroy()
             assertSame(current.get(), CurrentActivityHolder.currentActivity)
             assertEquals(current.get() to true, CurrentActivityHolder.currentActivityChanges.value)
