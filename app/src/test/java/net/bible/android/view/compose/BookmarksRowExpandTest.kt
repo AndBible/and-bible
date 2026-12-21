@@ -94,7 +94,7 @@ class BookmarksRowExpandTest {
                 AbTheme(darkTheme = false, colorMode = DisplayColorMode.NORMAL, disableAnimations = true) {
                     BookmarksScreen(
                         title = "Bookmarks",
-                        rows = rows,
+                        rows = controller?.rows?.collectAsState()?.value ?: rows,
                         filterLabels = listOf(BookmarkFilterLabel(0, "All")),
                         selectedFilterIndex = 0,
                         sortMode = BookmarkSortMode.BIBLE_ORDER,
@@ -145,6 +145,45 @@ class BookmarksRowExpandTest {
         compose.onNode(hasScrollToIndexAction()).performScrollToIndex(1_000)
         compose.onNodeWithText("Preview 1000").assertIsDisplayed()
         compose.runOnIdle { assertTrue(requested.size < 100) }
+    }
+
+    @Test fun refreshing_the_list_keeps_the_visible_preview_without_requesting_it_again() {
+        var previewLoads = 0
+        var listLoads = 0
+        val service = object : BookmarksService {
+            override suspend fun filterLabels() = listOf(BookmarkFilterLabel(0, "All"))
+            override suspend fun loadRows(
+                filterIndex: Int, sort: BookmarkSortMode, search: String?, showNotes: Boolean,
+            ): List<BookmarkRow> {
+                listLoads++
+                return listOf(row("b1", "").copy(content = null, loadContent = {
+                    previewLoads++
+                    StyledText.plain(longText)
+                }))
+            }
+            override fun loadSortMode() = BookmarkSortMode.BIBLE_ORDER
+            override fun saveSortMode(mode: BookmarkSortMode) = Unit
+            override fun loadShowNotes() = true
+            override fun saveShowNotes(v: Boolean) = Unit
+        }
+        val controller = BookmarksController(service, CoroutineScope(Dispatchers.Unconfined), 0,
+            { _, _ -> }, {}, {}, {}, {}, {})
+        setScreen(emptyList(), controller = controller)
+        compose.onNodeWithContentDescription(expandText).assertIsDisplayed()
+        compose.runOnIdle { controller.refresh() }
+        compose.onNodeWithText(longText).assertIsDisplayed()
+        compose.onNodeWithContentDescription(expandText).assertIsDisplayed()
+        compose.runOnIdle {
+            assertEquals(2, listLoads)
+            assertEquals(1, previewLoads)
+        }
+    }
+
+    @Test fun a_failed_preview_displays_the_error_fallback() {
+        setScreen(listOf(row("b1", "").copy(content = null, loadContent = {
+            throw IllegalStateException("Preview unavailable")
+        })))
+        compose.onNodeWithText(context.getString(R.string.error_occurred)).assertIsDisplayed()
     }
 
     @Test fun a_short_row_gets_no_expand_chevron() {
