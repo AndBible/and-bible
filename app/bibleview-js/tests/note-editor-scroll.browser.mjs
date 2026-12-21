@@ -71,6 +71,27 @@ for (const [format, selector] of [['MARKDOWN', 'textarea'], ['HTML', '[contented
                 assert.equal((await field.inputValue()).length, beforeTypingText.length + 1);
                 assert.equal(await field.evaluate(el => el.scrollTop), beforeTyping);
                 assert.equal(await page.evaluate(() => window.scrollY), readingY);
+                assert.equal(await page.evaluate(() => window.scrollY), readingY);
+
+                // The caret is not near the visible part here (a synthetic input does not scroll it
+                // into view), so only autoResize's own height reset could move the field's scroll.
+                const scrolledAway = await field.evaluate(el => {
+                    el.setSelectionRange(0, 0);
+                    el.scrollTop = el.scrollHeight;
+                    return el.scrollTop;
+                });
+                assert.ok(scrolledAway > 0);
+                await field.evaluate(el => {
+                    window.resizes = 0;
+                    new MutationObserver(records => { window.resizes += records.length; }).observe(el, {attributes: true, attributeFilter: ['style']});
+                    el.value += ' y';
+                    el.dispatchEvent(new Event('input', {bubbles: true}));
+                });
+                await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+                assert.ok((await field.inputValue()).endsWith(' y'));
+                assert.ok(await page.evaluate(() => window.resizes) > 0, 'autoResize must have run');
+                assert.equal(await field.evaluate(el => el.scrollTop), scrolledAway,
+                    'resizing the textarea must keep its own scroll position');
             }
         } finally {
             await page.close();
