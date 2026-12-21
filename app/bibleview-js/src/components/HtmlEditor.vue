@@ -35,7 +35,7 @@
     </template>
   </InputText>
   <div @click.stop class="edit-area pell">
-    <div ref="editorElement"/>
+    <div ref="editorElement" class="html-editor"/>
     <div class="saved-notice" v-if="!dirty">
       <FontAwesomeIcon icon="save"/>
     </div>
