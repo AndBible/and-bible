@@ -37,10 +37,11 @@ import androidx.compose.runtime.staticCompositionLocalOf
  * `ComposeLayersViewController.detach`).
  *
  * Wired into every shared layer host: `AbDialogShell`, `AbDropdownMenu`, `AbDropdownField`, `AbModalBottomSheet`,
- * `AbDatePickerDialog`, `AbReleaseNoticeCard` and `AbTextPage`. A new host of a raw `Dialog`/`Popup` should put
- * [rememberLayerHoverSnapshot] before it and [SilenceLayerHoverOnClose] after it. The iOS port finds Compose's views
- * by their `onHover:` action; re-check that name when upgrading Compose Multiplatform, otherwise the guard silently
- * finds nothing.
+ * `AbDatePickerDialog`, `AbReleaseNoticeCard`, `AbTextPage` and the iOS `LegacyRecoveryScreen`. A new host of a raw
+ * `Dialog`/`Popup` should put [rememberLayerHoverSnapshot] before it and [SilenceLayerHoverOnClose] after it.
+ * The iOS port finds Compose's recognizers by their `onHover:` action and `CMPHoverGestureRecognizer` class; if Compose
+ * Multiplatform renames either, the guard silently finds nothing. The simulator test `IosLayerHoverPortTest` fails
+ * then: run it when upgrading Compose Multiplatform.
  */
 interface LayerHoverPort {
     /** Opaque handles of the layer hover recognizers attached right now. */
@@ -48,7 +49,25 @@ interface LayerHoverPort {
 
     /** Removes every action of the recognizer [handle], so cancelling it no longer calls back into Compose. */
     fun silence(handle: Any)
+
+    /** Gives a recognizer [silence]d earlier its action back, for a layer that is reused instead of closing. */
+    fun restore(handle: Any) {}
 }
+
+/**
+ * The recognizers one layer host silenced, kept across its collapses. A Material dropdown keeps its popup (and the
+ * popup's recognizer) while its exit animation runs; reopened in that time, the menu reuses that popup. With this
+ * history the reopened menu sees that recognizer as its own again and [LayerHoverPort.restore]s it, instead of
+ * counting it as present before and leaving the popup without hover feedback. Remember it outside the `if` that
+ * shows the layer: see [rememberLayerHoverHistory].
+ */
+class LayerHoverHistory internal constructor() {
+    internal val silenced = mutableSetOf<Any>()
+}
+
+/** A [LayerHoverHistory] for a host whose layer can be shown again while it is still animating out. */
+@Composable
+fun rememberLayerHoverHistory(): LayerHoverHistory = remember { LayerHoverHistory() }
 
 /** The platform's [LayerHoverPort], or `null` where layers carry no hover recognizer. */
 internal expect fun platformLayerHoverPort(): LayerHoverPort?
@@ -61,10 +80,15 @@ val LocalLayerHoverPort = staticCompositionLocalOf { platformLayerHoverPort() }
  * call and pass the result to [SilenceLayerHoverOnClose] placed right **after** it.
  */
 @Composable
-fun rememberLayerHoverSnapshot(): Set<Any> {
+fun rememberLayerHoverSnapshot(history: LayerHoverHistory? = null): Set<Any> {
     val port = LocalLayerHoverPort.current
     // Taken during composition, before the layer composable that follows creates (and attaches) its native view.
-    return remember(port) { port?.hoverHandles().orEmpty() }
+    // Recognizers this host silenced itself are left out: if still attached, they belong to its own reused layer.
+    return remember(port, history) {
+        val handles = port?.hoverHandles().orEmpty()
+        history?.silenced?.retainAll(handles) // forget recognizers whose layers are gone
+        handles - history?.silenced.orEmpty()
+    }
 }
 
 /**
@@ -78,13 +102,20 @@ fun rememberLayerHoverSnapshot(): Set<Any> {
  * hover feedback costs nothing.
  */
 @Composable
-fun SilenceLayerHoverOnClose(before: Set<Any>) {
+fun SilenceLayerHoverOnClose(before: Set<Any>, history: LayerHoverHistory? = null) {
     val port = LocalLayerHoverPort.current
     // Also taken during composition: the layer composed just before this call has created (and attached) its view in
     // its own `remember`, and a layer composed after this call has not yet, so only this layer's recognizers differ.
     val own = remember(port, before) { port?.hoverHandles()?.minus(before).orEmpty() }
-    DisposableEffect(port, own) {
-        onDispose { own.forEach { port?.silence(it) } }
+    DisposableEffect(port, own, history) {
+        if (port != null && history != null) {
+            // A reused layer (reopened during its exit animation): give its recognizer the hover action back.
+            own.filter { it in history.silenced }.forEach { port.restore(it); history.silenced -= it }
+        }
+        onDispose {
+            own.forEach { port?.silence(it) }
+            history?.silenced?.addAll(own)
+        }
     }
 }
 

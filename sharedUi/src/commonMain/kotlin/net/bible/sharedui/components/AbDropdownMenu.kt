@@ -95,12 +95,13 @@ fun AbDropdownMenu(
         if (!instant) {
             // Issue #4335, see LayerHoverPort. Material creates the menu's popup in the pass that expands it, so the
             // snapshot and the guard live only while expanded; the guard silences the popup as the menu collapses.
-            val hoverBefore = if (expanded) rememberLayerHoverSnapshot() else emptySet()
+            val hoverHistory = rememberLayerHoverHistory() // a reopened menu may reuse its closing popup
+            val hoverBefore = if (expanded) rememberLayerHoverSnapshot(hoverHistory) else emptySet()
             DropdownMenu(
                 expanded, onDismissRequest, modifier, offset, scrollState, properties,
                 shape, containerColor, tonalElevation, shadowElevation, border, content,
             )
-            if (expanded) SilenceLayerHoverOnClose(hoverBefore)
+            if (expanded) SilenceLayerHoverOnClose(hoverBefore, hoverHistory)
         } else if (expanded) {
             val density = LocalDensity.current
             val windowHeight = LocalWindowInfo.current.containerSize.height

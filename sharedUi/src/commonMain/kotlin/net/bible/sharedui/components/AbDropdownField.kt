@@ -112,7 +112,8 @@ fun <T> AbDropdownField(
         } else {
             // Issue #4335, as in AbDropdownMenu: the popup appears in the pass that expands the menu.
             val shown = expanded && enabled
-            val hoverBefore = if (shown) rememberLayerHoverSnapshot() else emptySet()
+            val hoverHistory = rememberLayerHoverHistory() // a reopened menu may reuse its closing popup
+            val hoverBefore = if (shown) rememberLayerHoverSnapshot(hoverHistory) else emptySet()
             ExposedDropdownMenu(
                 expanded = shown, onDismissRequest = { expanded = false },
                 tonalElevation = if (mono) 0.dp else MenuDefaults.TonalElevation,
@@ -120,7 +121,7 @@ fun <T> AbDropdownField(
                 border = if (mono) BorderStroke(1.dp, MaterialTheme.colorScheme.outline) else null,
                 content = menuContent,
             )
-            if (shown) SilenceLayerHoverOnClose(hoverBefore)
+            if (shown) SilenceLayerHoverOnClose(hoverBefore, hoverHistory)
         }
     }
 }

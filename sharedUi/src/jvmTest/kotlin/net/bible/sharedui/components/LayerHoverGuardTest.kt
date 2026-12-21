@@ -25,6 +25,7 @@ class LayerHoverGuardTest {
         val log = mutableListOf<String>()
         override fun hoverHandles(): Set<Any> = handles.toSet()
         override fun silence(handle: Any) { log += "silenced $handle" }
+        override fun restore(handle: Any) { log += "restored $handle" }
     }
 
     /** Stands in for a `Dialog`: attaches its recognizer when created, closes in its own `onDispose`. */
@@ -69,6 +70,49 @@ class LayerHoverGuardTest {
         showFirst = false
         waitForIdle()
         assertEquals(listOf("silenced first", "closed first"), port.log, "the main scene's recognizer is never silenced")
+    }
+
+    // A Material dropdown keeps its popup while it animates out and reuses it when reopened in that time: the reopened
+    // menu gets that recognizer's hover back. Another host's closing layer, still attached, is never restored.
+    @Test
+    fun reopeningDuringTheExitAnimationRestoresOnlyTheReusedRecognizer() = runComposeUiTest {
+        val port = FakePort()
+        var expanded by mutableStateOf(true)
+        var popupPresent by mutableStateOf(true)
+        var otherClosing by mutableStateOf(false)
+        setContent {
+            CompositionLocalProvider(LocalLayerHoverPort provides port) {
+                if (otherClosing) FakeLayer(port, "other") // silenced below, still animating out
+                val history = rememberLayerHoverHistory()
+                val before = if (expanded) rememberLayerHoverSnapshot(history) else emptySet()
+                if (popupPresent) FakeLayer(port, "menu")
+                if (expanded) SilenceLayerHoverOnClose(before, history)
+            }
+        }
+        waitForIdle()
+        expanded = false // the popup stays while its exit animation runs
+        waitForIdle()
+        assertEquals(listOf("silenced menu"), port.log)
+
+        port.log.clear()
+        otherClosing = true
+        waitForIdle()
+        port.silence("other")
+        expanded = true // reopened before the popup went: the same popup is reused
+        waitForIdle()
+        assertEquals(listOf("silenced other", "restored menu"), port.log)
+
+        port.log.clear()
+        expanded = false
+        popupPresent = false
+        waitForIdle()
+        assertEquals(listOf("silenced menu", "closed menu"), port.log)
+
+        port.log.clear()
+        expanded = true // a fresh popup: nothing left to restore
+        popupPresent = true
+        waitForIdle()
+        assertEquals(emptyList(), port.log)
     }
 
     @Test

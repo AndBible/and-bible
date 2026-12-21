@@ -23,8 +23,10 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.yield
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 class DocumentSelectionControllerTest {
@@ -356,6 +358,29 @@ class DocumentSelectionControllerTest {
         assertNull(cancel.await())
         c.confirmProceed(ProceedAnswer.DONT_ASK_AGAIN) // stray answer after the question closed
         assertEquals(0, saves)
+    }
+
+    // A failing "don't ask again" write is logged and the answer still goes through (only unsaved); a cancellation
+    // or an Error is not swallowed, but the question is still finished first so its asker never hangs.
+    @Test fun askProceed_failingWrite_isNotFatalAndStillAnswers() = runTest {
+        val c = controller()
+        val answer = async { c.askProceed(onDontAskAgain = { throw IllegalStateException("disk full") }) }
+        yield()
+        c.confirmProceed(ProceedAnswer.DONT_ASK_AGAIN)
+        assertEquals(DocumentSelectionDialog.None, c.dialog.value)
+        assertEquals(ProceedAnswer.DONT_ASK_AGAIN, answer.await())
+    }
+
+    @Test fun askProceed_cancellationOrErrorInWrite_propagatesAfterAnswering() = runTest {
+        val c = controller()
+        for (failure in listOf<Throwable>(kotlinx.coroutines.CancellationException("cancelled"), AssertionError("bug"))) {
+            val answer = async { c.askProceed(onDontAskAgain = { throw failure }) }
+            yield()
+            val thrown = assertFailsWith<Throwable> { c.confirmProceed(ProceedAnswer.DONT_ASK_AGAIN) }
+            assertSame(failure, thrown)
+            assertEquals(DocumentSelectionDialog.None, c.dialog.value)
+            assertEquals(ProceedAnswer.DONT_ASK_AGAIN, answer.await())
+        }
     }
 
     @Test fun askProceed_dismiss_resolvesNull() = runTest {

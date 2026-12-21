@@ -16,6 +16,7 @@
  */
 package net.bible.sharedcore.navigation
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -24,6 +25,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import net.bible.sharedcore.log.Log
 import net.bible.sharedcore.search.SearchModeController
 
 /**
@@ -554,11 +556,19 @@ class DocumentSelectionController(
     fun confirmProceed(answer: ProceedAnswer) {
         if (_dialog.value != DocumentSelectionDialog.ProceedWithDownload) return
         // A failing write must not strand the question: the answer still goes through, only unsaved (as before #4335).
-        if (answer == ProceedAnswer.DONT_ASK_AGAIN) runCatching { proceedOnDontAskAgain?.invoke() }
-        proceedOnDontAskAgain = null
-        _dialog.value = DocumentSelectionDialog.None
-        proceedDeferred?.complete(answer)
-        proceedDeferred = null
+        // A cancellation or an Error is rethrown, after the question has been finished.
+        try {
+            if (answer == ProceedAnswer.DONT_ASK_AGAIN) proceedOnDontAskAgain?.invoke()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e(TAG, "Saving \"don't ask again\" failed; the download goes ahead and will ask again next time", e)
+        } finally {
+            proceedOnDontAskAgain = null
+            _dialog.value = DocumentSelectionDialog.None
+            proceedDeferred?.complete(answer)
+            proceedDeferred = null
+        }
     }
 
     /** The dialog's own dismiss (classic's neutral "Cancel" button, back press, or scrim tap). Same
@@ -614,3 +624,5 @@ class DocumentSelectionController(
     fun showError() { _error.value = ChooserError.FAILED }
     fun dismissError() { _error.value = null }
 }
+
+private const val TAG = "DocumentSelectionCtrl"

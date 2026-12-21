@@ -12,36 +12,58 @@ import platform.UIKit.UIWindowScene
 import platform.WebKit.WKWebView
 import platform.objc.object_getClass
 
-internal actual fun platformLayerHoverPort(): LayerHoverPort? = IosLayerHoverPort
+internal actual fun platformLayerHoverPort(): LayerHoverPort? = IosLayerHoverPort { appWindows() }
+
+private fun appWindows(): List<UIView> =
+    UIApplication.sharedApplication.connectedScenes.filterIsInstance<UIWindowScene>()
+        .flatMap { scene -> scene.windows.filterIsInstance<UIWindow>() }
 
 /**
  * Finds Compose's input views by the action Compose gives their hover recognizer (`onHover:` on
- * `OverlayInputView`), so a WebView's or other UIKit view's own hover recognizers are never touched.
+ * `OverlayInputView`) and takes only Compose's recognizer class on them, so a WebView's or other UIKit view's own hover
+ * recognizers are never touched. Both names are pinned by the simulator test `IosLayerHoverPortTest`.
+ * [roots] gives the views to search (the app's windows); the iOS test passes its own window.
  */
-private object IosLayerHoverPort : LayerHoverPort {
-    private val onHover = platform.objc.sel_registerName("onHover:")
-
+internal class IosLayerHoverPort(private val roots: () -> List<UIView>) : LayerHoverPort {
     override fun hoverHandles(): Set<Any> {
         val found = LinkedHashSet<Any>()
-        UIApplication.sharedApplication.connectedScenes.filterIsInstance<UIWindowScene>().forEach { scene ->
-            scene.windows.filterIsInstance<UIWindow>().forEach { collect(it, found) }
-        }
+        roots().forEach { collect(it, found) }
         return found
     }
 
     private fun collect(view: UIView, into: MutableSet<Any>) {
-        if (view.respondsToSelector(onHover)) {
-            view.gestureRecognizers?.filterIsInstance<UIGestureRecognizer>()?.filter { it.isHover() }?.let(into::addAll)
+        if (view.respondsToSelector(ON_HOVER)) {
+            view.gestureRecognizers?.filterIsInstance<UIGestureRecognizer>()?.filter { it.isComposeHover() }
+                ?.let(into::addAll)
         }
         // A WebView's subtree (every BibleView window) holds no Compose view; skip it, this runs on each layer open.
         if (view is WKWebView) return
         view.subviews.filterIsInstance<UIView>().forEach { collect(it, into) }
     }
 
-    private fun UIGestureRecognizer.isHover(): Boolean =
-        this is UIHoverGestureRecognizer || NSStringFromClass(object_getClass(this)!!).contains("Hover")
+    /**
+     * Compose's own recognizer only: the input view is a `UIScrollView`, which also carries UIKit's scroll-indicator
+     * hover recognizer (`_handleKnobHoverGesture:`). That one calls nothing in Compose and is left alone.
+     */
+    private fun UIGestureRecognizer.isComposeHover(): Boolean =
+        this is UIHoverGestureRecognizer && NSStringFromClass(object_getClass(this)!!) == COMPOSE_HOVER_CLASS
 
     override fun silence(handle: Any) {
         (handle as UIGestureRecognizer).removeTarget(null, action = null)
+    }
+
+    /** Compose gives the recognizer its own input view as target (`OverlayInputView.onHover:`); put it back. */
+    override fun restore(handle: Any) {
+        val recognizer = handle as UIGestureRecognizer
+        val view = recognizer.view ?: return
+        recognizer.addTarget(view, action = ON_HOVER)
+    }
+
+    companion object {
+        /** The action of Compose Multiplatform's hover recognizer (`OverlayInputView.onHover`, 1.11.1..1.13.0). */
+        val ON_HOVER = platform.objc.sel_registerName("onHover:")
+
+        /** The class of that recognizer (`androidx.compose.ui.uikit.utils.CMPHoverGestureRecognizer`). */
+        const val COMPOSE_HOVER_CLASS = "CMPHoverGestureRecognizer"
     }
 }
