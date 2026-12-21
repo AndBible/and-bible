@@ -214,7 +214,12 @@ reminders. Exit 0 only when every requested branch passed.
   map id in a stack trace (`docs/r8-obfuscation.md`).
 - iOS: the TestFlight evidence as before in `.local/release/testflight/<build>/` (`summary.txt` last line `result=PASS
   upload` | `result=PASS export` | `result=FAIL <step>`; trust it and the rc). `ios/artifact.env` records the build
-  number of this commit. The iOS log prints `mac asckey volumes after detach: ...`; if a WARNING says the detach
+  number of this commit, and the kept symbols: `ios/dsym-<build>.tar.gz` (every dSYM of the archive: the app's, which
+  holds the statically linked Kotlin framework's symbols too) with its `.uuids`; `DSYM`, `DSYM_SHA256` and `DSYM_UUIDS`
+  in `artifact.env`. `archive.sh` packs them before exporting, also on `--reuse`, and fails the build (`FAIL dsyms`)
+  rather than ship one whose crashes could never be symbolicated; `ios-build.sh` exits 5 with an ERROR when the
+  tarball did not reach the container. `scripts/retrace-ios-crash.sh <report>` reads them
+  (`docs/ios-crash-symbolication.md`). The iOS log prints `mac asckey volumes after detach: ...`; if a WARNING says the detach
   failed, run the command it prints (`scripts/mac-remote.sh ssh 'hdiutil detach -force /Volumes/<vol>'`).
 
 ## 5. Failures and retry
@@ -272,6 +277,9 @@ named as such. A launch's review durations and the Play managed-publishing switc
 - `.local/release/<versionCode>/`: keep the last two versions' AABs (retries need the latest); delete older ones, but
   keep each version's `android/mapping-<versionName>.txt` (`gzip` it): crash traces of that release need it
   (`docs/r8-obfuscation.md`).
+- `.local/release/<versionCode>/ios/dsym-<build>.tar.gz` (+ `.uuids`) is kept **forever**, like the Android mapping: never
+  delete it, not with the old versions' AABs and not with `.local/mac/...` or Mac scratch; every TestFlight/App Store
+  build's in-app crash reports need the dSYMs of exactly that build, and the Mac's xcarchive is gone after `cleanup`.
 - Give the maintainer the summary's `github:` line (step 3 of the release order) for after testing.
 - Remind the maintainer of the host lines the summary prints: `jailbee unmount release-secrets <container>` and, after an
   Android run, `jailbee net egress rm <host> <container>` for the three Play hosts; after an iOS run,

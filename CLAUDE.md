@@ -45,7 +45,9 @@ AndBible is a powerful offline Bible study app for Android built with Kotlin, fe
 
 Release builds are R8-obfuscated (all flavours but `fdroid`): keep rules for reflective code, where each release's
 `mapping.txt` goes and how to retrace a crash (`scripts/retrace-crash.sh`) are in [docs/r8-obfuscation.md](docs/r8-obfuscation.md).
-To read a crash, ANR or logcat from a release build, use the `android-crash-retrace` skill.
+To read a crash, ANR or logcat from a release build, use the `android-crash-retrace` skill. An in-app **iOS** crash
+report (`AndBible + <offset>` frames) is symbolicated with `scripts/retrace-ios-crash.sh` from the build's dSYMs, kept by
+every release: use the `ios-crash-symbolicate` skill ([docs/ios-crash-symbolication.md](docs/ios-crash-symbolication.md)).
 
 ### Common Build Commands
 

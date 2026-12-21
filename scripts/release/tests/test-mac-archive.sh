@@ -27,7 +27,8 @@ case "$*" in
     [ "${STUB_ARCHIVE_RC:-0}" = 0 ] || { echo "error: archive broke"; exit "$STUB_ARCHIVE_RC"; }
     ap=$(echo "$*" | sed -n 's/.*-archivePath \([^ ]*\).*/\1/p')
     mkdir -p "$ap/Products/Applications/AndBible.app"; echo "x=1" > "$ap/Products/Applications/AndBible.app/Info.plist"
-    [ "${STUB_NO_APPEX:-0}" = 1 ] || mkdir -p "$ap/Products/Applications/AndBible.app/PlugIns/AndBibleWidgets.appex" ;;
+    [ "${STUB_NO_APPEX:-0}" = 1 ] || mkdir -p "$ap/Products/Applications/AndBible.app/PlugIns/AndBibleWidgets.appex"
+    [ "${STUB_NO_DSYM:-0}" = 1 ] || mkdir -p "$ap/dSYMs/AndBible.app.dSYM/Contents/Resources/DWARF" "$ap/dSYMs/SharedUi.framework.dSYM" ;;
 *-exportArchive*)
     ep=$(echo "$*" | sed -n 's/.*-exportPath \([^ ]*\).*/\1/p')
     mkdir -p "$ep"
@@ -83,6 +84,12 @@ mkdir -p Payload/AndBible.app
 [ "${STUB_IPA_NO_APPEX:-0}" = 1 ] || mkdir -p Payload/AndBible.app/PlugIns/AndBibleWidgets.appex
 printf 'CFBundleShortVersionString=%s\nCFBundleVersion=%s\n' "${STUB_IPA_VERSION:-6.0.1250}" "${STUB_IPA_BUILD:-2026.1105.120000}" > Payload/AndBible.app/Info.plist
 EOS
+# dwarfdump --uuid <dSYM>: one line per architecture; STUB_NO_DWARF=1 prints nothing (a dSYM without debug info)
+cat > "$T/bin/dwarfdump" <<'EOS'
+#!/usr/bin/env bash
+[ "${STUB_NO_DWARF:-0}" = 1 ] && exit 0
+case "$2" in *AndBible.app.dSYM) n=1 ;; *) n=2 ;; esac; echo "UUID: 0A1B2C3D-0000-4000-8000-00000000000$n (arm64) $2/Contents/Resources/DWARF/x"
+EOS
 cat > "$T/bin/hdiutil" <<'EOS'
 #!/usr/bin/env bash
 echo "hdiutil $*" >> "$STUB_DIR/detach.calls"; [ "$1" = info ] && echo 0; exit 0
@@ -110,7 +117,7 @@ mk_tree() {   # fresh Mac-like tree with synced files, key volume and matching x
     printf 'MARKETING_VERSION = %s\nAND_BIBLE_COMMIT_HASH = %s\nAND_BIBLE_COMMIT_OVERRIDE = \n' "$VERSION" "$FULL" > "$W/iosApp/Config/Version.xcconfig"
     echo secret > "$W/vol/AuthKey_$KEYID.p8"
     export STUB_DIR
-    unset STUB_NO_APPEX STUB_IPA_NO_APPEX STUB_APPEX_IDENT STUB_NO_APPEX_GROUP STUB_ARCHIVE_RC STUB_IDENT STUB_AUTH STUB_TEAM STUB_NO_ICLOUD STUB_GTA STUB_NO_APP_GROUP STUB_APPEX_GROUP_SUFFIX STUB_EXT_GTA STUB_EXT_AUTH STUB_IPA_VERSION STUB_IPA_BUILD
+    unset STUB_NO_DSYM STUB_NO_DWARF STUB_NO_APPEX STUB_IPA_NO_APPEX STUB_APPEX_IDENT STUB_NO_APPEX_GROUP STUB_ARCHIVE_RC STUB_IDENT STUB_AUTH STUB_TEAM STUB_NO_ICLOUD STUB_GTA STUB_NO_APP_GROUP STUB_APPEX_GROUP_SUFFIX STUB_EXT_GTA STUB_EXT_AUTH STUB_IPA_VERSION STUB_IPA_BUILD
 }
 run_args() {   # run_args <args...> verbatim
     cd "$W" || return 1
@@ -261,7 +268,7 @@ test_bad_destination_refuses() {
 }
 mk_archive() {   # mk_archive <build> <version>: a previous run's archive on the Mac
     local app="$W/build/release/AndBible-$1.xcarchive/Products/Applications/AndBible.app"
-    mkdir -p "$app/PlugIns/AndBibleWidgets.appex"; printf 'CFBundleVersion=%s\nCFBundleShortVersionString=%s\n' "$1" "$2" > "$app/Info.plist"
+    mkdir -p "$app/PlugIns/AndBibleWidgets.appex" "$W/build/release/AndBible-$1.xcarchive/dSYMs/AndBible.app.dSYM"; printf 'CFBundleVersion=%s\nCFBundleShortVersionString=%s\n' "$1" "$2" > "$app/Info.plist"
 }
 test_reuse_skips_archive_steps() {
     mk_tree; mk_archive "$BUILD" "$VERSION"; run_args "$W/vol" "$KEYID" issuer-0000 X6A6CDK8T7 "$BUILD" "$VERSION" "$COMMIT" upload reuse
@@ -299,6 +306,28 @@ test_reuse_version_mismatch_exits_3() {
     [ "$RC" = 3 ] || return "$(fail "build mismatch: rc=$RC")"
     called xcodebuild && return "$(fail "xcodebuild ran")"
     return 0
+}
+DSYM_TAR() { echo "$W/build/release/testflight-$BUILD/dsym-$BUILD.tar.gz"; }
+test_dsyms_packed_before_export() {
+    mk_tree; run export; [ "$RC" = 0 ] || return "$(fail "rc=$RC: $(cat "$T/out.txt")")"
+    [ -s "$(DSYM_TAR)" ] || return "$(fail "no dsym tarball")"
+    tar -tzf "$(DSYM_TAR)" | grep -q 'AndBible.app.dSYM' && tar -tzf "$(DSYM_TAR)" | grep -q 'SharedUi.framework.dSYM' \
+        || return "$(fail "tarball lacks a dSYM: $(tar -tzf "$(DSYM_TAR)")")"
+    local u="$W/build/release/testflight-$BUILD/dsym-$BUILD.uuids"
+    [ "$(wc -l < "$u" | tr -d ' ')" = 2 ] && grep -Eq '^[0-9A-F-]{36} arm64 AndBible.app.dSYM$' "$u" || return "$(fail "uuids: $(cat "$u")")"
+    grep -q 'dsyms=ok' "$(SUM)" || return "$(fail "checks lacks dsyms=ok: $(cat "$(SUM)")")"
+}
+test_missing_dsym_fails_before_export() {
+    mk_tree; STUB_NO_DSYM=1 run; [ "$RC" != 0 ] || return "$(fail "an archive without dSYMs was accepted")"
+    [ "$(tail -1 "$(SUM)")" = "result=FAIL dsyms" ] || return "$(fail "summary: $(tail -1 "$(SUM)")")"
+    grep -q exportArchive "$STUB_DIR/xcodebuild.argv" && return "$(fail "exported without dSYMs")"
+    [ ! -e "$STUB_DIR/upload-called" ] || return "$(fail "uploaded")"
+    mk_tree; STUB_NO_DWARF=1 run; [ "$RC" != 0 ] && [ ! -e "$STUB_DIR/upload-called" ] || return "$(fail "dSYM without DWARF accepted/uploaded: rc=$RC")"
+    [ ! -e "$(DSYM_TAR)" ] || return "$(fail "tarball of a DWARF-less dSYM kept")"
+}
+test_reuse_packs_dsyms() {
+    mk_tree; mk_archive "$BUILD" "$VERSION"; run_args "$W/vol" "$KEYID" issuer-0000 X6A6CDK8T7 "$BUILD" "$VERSION" "$COMMIT" export reuse
+    [ "$RC" = 0 ] && [ -s "$(DSYM_TAR)" ] || return "$(fail "rc=$RC, no dsym tarball on the reuse path: $(cat "$T/out.txt")")"
 }
 test_bad_ninth_argument_refuses() {
     mk_tree; run_args "$W/vol" "$KEYID" issuer-0000 X6A6CDK8T7 "$BUILD" "$VERSION" "$COMMIT" upload bogus

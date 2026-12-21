@@ -9,6 +9,9 @@ description: >
 
 # Retracing crashes from release builds
 
+An **iOS** report (frames like `AndBible + 26314735`, `Platform: iOS app on Mac`, `Build: 2026.1218.075621`) is not R8:
+use the `ios-crash-symbolicate` skill (`scripts/retrace-ios-crash.sh`).
+
 Background, mapping archive and keep rules: [docs/r8-obfuscation.md](../../../docs/r8-obfuscation.md).
 
 ## 1. Recognise an obfuscated trace
