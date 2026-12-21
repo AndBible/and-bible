@@ -124,6 +124,7 @@ fun AbModalBottomSheet(
             }
         }
     } else Modifier
+    val hoverBefore = rememberLayerHoverSnapshot() // issue #4335, see LayerHoverPort
     ModalBottomSheet(
         onDismissRequest = dismiss,
         modifier = modifier.then(outlineModifier),
@@ -163,6 +164,7 @@ fun AbModalBottomSheet(
             ) { content() }
         }
     }
+    SilenceLayerHoverOnClose(hoverBefore)
     if (instantMotion) InstantSheetMotion(sheetState, dismissOnce)
     ResettleStrandedSheet(sheetState, instantMotion)
 }

@@ -18,6 +18,8 @@
 
 package net.bible.sharedui.components.dialog
 
+import net.bible.sharedui.components.SilenceLayerHoverOnClose
+import net.bible.sharedui.components.rememberLayerHoverSnapshot
 import net.bible.sharedui.components.OutsideSheetCap
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -94,6 +96,7 @@ fun AbTextPage(
     TrackOverlay()
     val strings = LocalStrings.current
     val mono = isPureMonochrome()
+    val hoverBefore = rememberLayerHoverSnapshot() // issue #4335, see LayerHoverPort
     Dialog(
         onDismissRequest = { if (cancellable) onClose() else onBack?.invoke() },
         properties = textPageDialogProperties(dismissOnBackPress = cancellable || onBack != null),
@@ -156,4 +159,5 @@ fun AbTextPage(
             }
         }
     }}
+    SilenceLayerHoverOnClose(hoverBefore)
 }
