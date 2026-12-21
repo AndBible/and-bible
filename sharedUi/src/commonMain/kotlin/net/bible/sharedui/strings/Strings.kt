@@ -485,6 +485,7 @@ interface Strings {
     val menuGroupByCategory: String
     val menuShowLongName: String
     val menuShowProgressBars: String
+    val menuFullScreen: String
 
     // Batch 4 — document selection
     fun docFilterResults(count: Int): String

@@ -43,6 +43,7 @@ import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Category
+import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material.icons.filled.SortByAlpha
 import androidx.compose.material.icons.filled.TextFields
 import androidx.compose.material3.Icon
@@ -71,6 +72,7 @@ import net.bible.sharedcore.navigation.gridCellRows
 import net.bible.sharedcore.navigation.gridCellRowsForSections
 import net.bible.sharedui.components.AbMenuItem
 import net.bible.sharedui.components.AbOverflowMenu
+import net.bible.sharedui.components.toggleStateSemantics
 import net.bible.sharedui.components.volumeScrollTarget
 import net.bible.sharedui.strings.LocalStrings
 import net.bible.sharedui.theme.monoBorder
@@ -160,6 +162,14 @@ fun GridOptionsOverflow(ui: GridUi, options: GridOptions, onToggle: (GridOption)
         CheckItem(strings.menuGroupByCategory, options.groupByCategory, { Icon(Icons.Filled.Category, contentDescription = null) }) { close(); onToggle(GridOption.GROUP_BY_CATEGORY) }
         CheckItem(strings.menuShowLongName, options.longNames, { Icon(Icons.Filled.TextFields, contentDescription = null) }) { close(); onToggle(GridOption.LONG_NAMES) }
         CheckItem(strings.menuShowProgressBars, options.showProgress, { Icon(Icons.Filled.BarChart, contentDescription = null) }) { close(); onToggle(GridOption.SHOW_PROGRESS) }
+        AbMenuItem(
+            text = strings.menuFullScreen,
+            onClick = { close(); onToggle(GridOption.FULL_SCREEN) },
+            icon = { Icon(Icons.Filled.Fullscreen, contentDescription = null) },
+            checkable = true,
+            checked = options.fullScreen,
+            modifier = Modifier.toggleStateSemantics(options.fullScreen),
+        )
     }
 }
 
