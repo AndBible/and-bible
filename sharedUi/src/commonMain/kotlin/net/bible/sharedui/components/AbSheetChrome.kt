@@ -39,9 +39,14 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import net.bible.sharedui.strings.LocalStrings
 import kotlin.math.roundToInt
@@ -122,6 +127,21 @@ fun Modifier.abSheetHeightCap(
 @Composable
 fun ColumnScope.sheetFlexible(): Modifier =
     if (LocalAbSheetHeightCapped.current) Modifier.weight(1f, fill = false) else Modifier
+
+/**
+ * Keeps a scroll region's downward overscroll from dragging or dismissing its sheet. The child
+ * scrolls first; only the leftover vertical delta and velocity are consumed before they reach
+ * Material's sheet. The header stays outside this region and can still be dragged directly.
+ */
+internal fun Modifier.keepScrollInSheetBody(): Modifier = nestedScroll(SheetBodyOverscrollConnection)
+
+private object SheetBodyOverscrollConnection : NestedScrollConnection {
+    override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset =
+        Offset(0f, available.y.coerceAtLeast(0f))
+
+    override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity =
+        Velocity(0f, available.y.coerceAtLeast(0f))
+}
 
 /**
  * A sheet page's header: an optional leading back arrow, the title, optional trailing [actions], and
@@ -256,10 +276,11 @@ fun ColumnScope.SheetScrollBody(modifier: Modifier = Modifier, content: @Composa
 fun ColumnScope.AbSheetScrollBound(
     canScrollForward: () -> Boolean,
     maxHeight: Dp = AbSheetContentMaxHeight,
+    modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
     Box(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             // Flexible inside a capped sheet: rows after this region (a footer) are measured first.
             .then(sheetFlexible())

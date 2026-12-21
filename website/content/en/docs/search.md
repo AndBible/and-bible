@@ -43,8 +43,9 @@ in a reading window; it does not change the destination of individual result tap
 
 Tap the **X in the results
 sheet** to hide the results without leaving search mode; the **X in the search
-toolbar** leaves search mode. You can also swipe the sheet down to dismiss it.
-The results sheet has no drag bar: it fits its content rather than offering
+toolbar** leaves search mode. You can also swipe down on the results header to
+hide the sheet. Swiping inside the results list scrolls the list without moving the
+sheet, even at the top. The results sheet has no drag bar: it fits its content rather than offering
 multiple sizes. Search options have their own close button too. While an index is
 being created, the progress sheet's **X** hides progress without cancelling indexing.
 

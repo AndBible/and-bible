@@ -65,6 +65,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import net.bible.sharedui.components.AbErrorDialog
 import net.bible.sharedui.components.AbLoadingIndicator
+import net.bible.sharedui.components.keepScrollInSheetBody
 import net.bible.sharedui.strings.LocalStrings
 import net.bible.sharedui.reading.readingShortcut
 import net.bible.sharedui.reading.searchFieldUsesCommandKeys
@@ -208,7 +209,7 @@ fun SearchSheetContent(
                 contentPadding = PaddingValues(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 // Results being closed (still sliding out) must neither keep nor take focus.
-                modifier = Modifier.focusProperties { canFocus = requestResultsFocus }
+                modifier = Modifier.keepScrollInSheetBody().focusProperties { canFocus = requestResultsFocus }
                     .focusRequester(focusRequester).onFocusChanged { listFocused = it.isFocused }.onPreviewKeyEvent { event ->
                     // Only the list itself: a focused row (Tab into a card or its expand button) keeps its keys.
                     if (!listFocused) return@onPreviewKeyEvent false
