@@ -2,14 +2,17 @@ package net.bible.sharedui.reading.host.slots
 
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.v2.runComposeUiTest
 import net.bible.sharedcore.navigation.KeyRow
 import net.bible.sharedui.components.AbQuickSheet
+import net.bible.sharedui.components.AbQuickSheetTag
 import net.bible.sharedui.navigation.KeyListBody
 import net.bible.sharedui.strings.LocalStrings
 import net.bible.sharedui.strings.iosStrings
@@ -36,12 +39,24 @@ class KeyListSheetScrollTest {
             }
         }
         val keys = onNode(hasScrollAction())
+        val sheet = onNodeWithTag(AbQuickSheetTag)
+        val openOffset = sheet.fetchSemanticsNode().positionInRoot.y
         runOnIdle { assertTrue(list.canScrollBackward && list.canScrollForward) }
-        keys.performTouchInput { swipeDown(durationMillis = 100) }
-        runOnIdle {
-            assertEquals(0, list.firstVisibleItemScrollOffset, "the list must scroll back to its first entry")
-            assertEquals(0, dismissed, "the sheet must not take over the drag")
+        keys.performTouchInput {
+            down(Offset(centerX, height * 0.1f))
+            moveTo(Offset(centerX, height * 0.4f))
+            moveTo(Offset(centerX, height * 0.8f))
         }
+        runOnIdle { assertTrue(!list.canScrollBackward, "the list must scroll back to its first entry") }
+        assertEquals(openOffset, sheet.fetchSemanticsNode().positionInRoot.y, "the sheet must not take over the drag")
+        keys.performTouchInput {
+            up()
+            // Inject consecutive flicks without waiting for any fling to settle between them.
+            repeat(3) { swipeDown(durationMillis = 80) }
+        }
+        runOnIdle { assertEquals(0, dismissed, "quick list flicks at the top must not dismiss the sheet") }
+        assertEquals(openOffset, sheet.fetchSemanticsNode().positionInRoot.y, "the sheet must stay at its open offset")
+
         onNodeWithText("Choose an entry").performTouchInput { swipeDown(endY = bottom + 180f, durationMillis = 150) }
         runOnIdle { assertEquals(1, dismissed, "dragging the title must still dismiss the sheet") }
     }

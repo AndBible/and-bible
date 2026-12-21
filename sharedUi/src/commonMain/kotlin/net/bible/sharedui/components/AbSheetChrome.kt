@@ -131,7 +131,8 @@ fun ColumnScope.sheetFlexible(): Modifier =
 /**
  * Keeps a scroll region's downward overscroll from dragging or dismissing its sheet. The child
  * scrolls first; only the leftover vertical delta and velocity are consumed before they reach
- * Material's sheet. The header stays outside this region and can still be dragged directly.
+ * Material's sheet. Direct drags on the header or other content without a scroll handler still
+ * reach Material's draggable: they don't dispatch nested scroll events.
  */
 internal fun Modifier.keepScrollInSheetBody(): Modifier = nestedScroll(SheetBodyOverscrollConnection)
 
@@ -240,7 +241,8 @@ fun AbSheetCloseOverlay(onClose: () -> Unit, content: @Composable () -> Unit) {
 @Composable
 fun Modifier.sheetVerticalScroll(): Modifier {
     val state = rememberScrollState()
-    return if (LocalAbSheetHeightCapped.current) verticalScroll(state) else this
+    // Keep measuring overflow even when the body fits, but let direct drags reach the sheet in that case.
+    return if (LocalAbSheetHeightCapped.current) verticalScroll(state, enabled = state.maxValue > 0) else this
 }
 
 /**

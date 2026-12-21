@@ -246,7 +246,6 @@ private fun QuickSheetColumn(
         AbSheetScrollBound(
             canScrollForward = canScrollForward,
             maxHeight = bodyMaxHeight,
-            modifier = if (LocalAbSheetHeightCapped.current) Modifier.keepScrollInSheetBody() else Modifier,
             content = body,
         )
         if (footer != null) {
