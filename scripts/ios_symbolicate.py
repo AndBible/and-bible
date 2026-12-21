@@ -18,6 +18,7 @@ import sys
 
 MH_MAGIC_64 = 0xFEEDFACF
 FAT_MAGIC = 0xCAFEBABE
+FAT_MAGIC_64 = 0xCAFEBABF
 CPU_TYPE_ARM64 = 0x0100000C
 LC_SEGMENT_64 = 0x19
 LC_UUID = 0x1B
@@ -26,16 +27,36 @@ LC_UUID = 0x1B
 # symbolicator do, so a call that is the last instruction of its line or function is not attributed to the next one.
 LOOKUP_BIAS = 1
 
-# `AndBible + 123`, optionally in the macOS form `AndBible 0x1000abc /path/AndBible + 123`.
-FRAME_RE = re.compile(r"\bAndBible(?: 0x[0-9a-fA-F]+ \S*AndBible)? \+ (\d+)")
+# The frame forms of the app image, each yielding the offset from the image base:
+#  `AndBible + 123`, the macOS form `AndBible 0x1000abc /path/AndBible + 123`, Apple's `AndBible 0x<pc> 0x<load> + 123`,
+#  and the dladdr form for the image's first symbol, `AndBible 0x<pc> __mh_execute_header + 123` (a line that names
+#  AndBible and `__mh_execute_header + N`: the symbol sits at the image base, so N is the offset too).
+FRAME_RES = [
+    re.compile(r"\bAndBible(?:\s+0x[0-9a-fA-F]+\s+(?:\S*AndBible|0x[0-9a-fA-F]+))?\s+\+\s+(\d+)"),
+    re.compile(r"\bAndBible\b.*?\b__mh_execute_header\s+\+\s+(\d+)"),
+]
+
+
+def frame_matches(line):
+    """(offset-int, start, end) of each frame of the app image in `line`."""
+    found = []
+    for rx in FRAME_RES:
+        for m in rx.finditer(line):
+            if not any(m.start() < e and s < m.end() for _o, s, e in found):
+                found.append((int(m.group(1)), m.start(), m.end()))
+    return found
 
 
 def read_macho(data):
     """Return (text_vmaddr, uuid) of the (arm64 slice of the) Mach-O `data`."""
-    if len(data) >= 8 and struct.unpack(">I", data[:4])[0] == FAT_MAGIC:
+    magic = struct.unpack(">I", data[:4])[0] if len(data) >= 8 else 0
+    if magic in (FAT_MAGIC, FAT_MAGIC_64):
         (n,) = struct.unpack(">I", data[4:8])
         for i in range(n):
-            cputype, _sub, off, size, _align = struct.unpack(">iiIII", data[8 + 20 * i : 28 + 20 * i])
+            if magic == FAT_MAGIC:
+                cputype, _sub, off, size, _align = struct.unpack(">iiIII", data[8 + 20 * i : 28 + 20 * i])
+            else:
+                cputype, _sub, off, size, _align, _res = struct.unpack(">iiQQII", data[8 + 32 * i : 40 + 32 * i])
             if cputype & 0xFFFFFFFF == CPU_TYPE_ARM64:
                 return read_macho(data[off : off + size])
         raise ValueError("fat Mach-O without an arm64 slice")
@@ -65,7 +86,7 @@ def symbolize(symbolizer, dwarf, addresses):
     if not addresses:
         return {}
     out = subprocess.run(
-        [symbolizer, "--inlining", "--demangle", "--basenames", "--obj=" + dwarf],
+        [symbolizer, "--inlining", "--demangle", "--basenames", "--default-arch=arm64", "--obj=" + dwarf],
         input="".join("0x%x\n" % a for a in addresses),
         capture_output=True, text=True, check=True,
     ).stdout
@@ -96,12 +117,14 @@ def main(argv=None):
     with open(a.dwarf, "rb") as f:
         text, uuid = read_macho(f.read())
     lines = (sys.stdin if a.report == "-" else open(a.report, encoding="utf-8", errors="replace")).read().split("\n")
-    offsets = sorted({int(m.group(1)) for l in lines for m in FRAME_RE.finditer(l)})
+    offsets = sorted({o for l in lines for o, _s, _e in frame_matches(l)})
     answers = symbolize(a.symbolizer, a.dwarf, [text + o - LOOKUP_BIAS for o in offsets])
     sys.stderr.write("ios_symbolicate: dSYM UUID %s, __TEXT 0x%x, %d distinct frames\n" % (uuid, text, len(offsets)))
     for l in lines:
-        ms = list(FRAME_RE.finditer(l))
-        notes = [describe(answers.get(text + int(m.group(1)) - LOOKUP_BIAS, [])) for m in ms]
+        ms = frame_matches(l)
+        if not ms and re.search(r"\bAndBible\b", l):
+            sys.stderr.write("ios_symbolicate: WARNING: unrecognised AndBible line, left unsymbolicated: %s\n" % l.strip())
+        notes = [describe(answers.get(text + o - LOOKUP_BIAS, [])) for o, _s, _e in ms]
         notes = [n for n in notes if n]
         print(l + ("   [" + "; ".join(notes) + "]" if notes else ""))
     return 0

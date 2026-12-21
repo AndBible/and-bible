@@ -87,8 +87,8 @@ EOS
 # dwarfdump --uuid <dSYM>: one line per architecture; STUB_NO_DWARF=1 prints nothing (a dSYM without debug info)
 cat > "$T/bin/dwarfdump" <<'EOS'
 #!/usr/bin/env bash
-[ "${STUB_NO_DWARF:-0}" = 1 ] && exit 0
-case "$2" in *AndBible.app.dSYM) n=1 ;; *) n=2 ;; esac; echo "UUID: 0A1B2C3D-0000-4000-8000-00000000000$n (arm64) $2/Contents/Resources/DWARF/x"
+# STUB_NO_DWARF=1: the app's dSYM has none; STUB_NO_DWARF_OTHER=1: the other dSYMs have none
+case "$2" in *AndBible.app.dSYM) [ "${STUB_NO_DWARF:-0}" = 1 ] && exit 0; n=1 ;; *) [ "${STUB_NO_DWARF_OTHER:-0}" = 1 ] && exit 0; n=2 ;; esac; echo "UUID: 0A1B2C3D-0000-4000-8000-00000000000$n (arm64) $2/Contents/Resources/DWARF/x"
 EOS
 cat > "$T/bin/hdiutil" <<'EOS'
 #!/usr/bin/env bash
@@ -117,7 +117,7 @@ mk_tree() {   # fresh Mac-like tree with synced files, key volume and matching x
     printf 'MARKETING_VERSION = %s\nAND_BIBLE_COMMIT_HASH = %s\nAND_BIBLE_COMMIT_OVERRIDE = \n' "$VERSION" "$FULL" > "$W/iosApp/Config/Version.xcconfig"
     echo secret > "$W/vol/AuthKey_$KEYID.p8"
     export STUB_DIR
-    unset STUB_NO_DSYM STUB_NO_DWARF STUB_NO_APPEX STUB_IPA_NO_APPEX STUB_APPEX_IDENT STUB_NO_APPEX_GROUP STUB_ARCHIVE_RC STUB_IDENT STUB_AUTH STUB_TEAM STUB_NO_ICLOUD STUB_GTA STUB_NO_APP_GROUP STUB_APPEX_GROUP_SUFFIX STUB_EXT_GTA STUB_EXT_AUTH STUB_IPA_VERSION STUB_IPA_BUILD
+    unset STUB_NO_DSYM STUB_NO_DWARF STUB_NO_DWARF_OTHER STUB_NO_APPEX STUB_IPA_NO_APPEX STUB_APPEX_IDENT STUB_NO_APPEX_GROUP STUB_ARCHIVE_RC STUB_IDENT STUB_AUTH STUB_TEAM STUB_NO_ICLOUD STUB_GTA STUB_NO_APP_GROUP STUB_APPEX_GROUP_SUFFIX STUB_EXT_GTA STUB_EXT_AUTH STUB_IPA_VERSION STUB_IPA_BUILD
 }
 run_args() {   # run_args <args...> verbatim
     cd "$W" || return 1
@@ -324,6 +324,12 @@ test_missing_dsym_fails_before_export() {
     [ ! -e "$STUB_DIR/upload-called" ] || return "$(fail "uploaded")"
     mk_tree; STUB_NO_DWARF=1 run; [ "$RC" != 0 ] && [ ! -e "$STUB_DIR/upload-called" ] || return "$(fail "dSYM without DWARF accepted/uploaded: rc=$RC")"
     [ ! -e "$(DSYM_TAR)" ] || return "$(fail "tarball of a DWARF-less dSYM kept")"
+}
+test_other_dsym_without_dwarf_only_warns() {
+    mk_tree; STUB_NO_DWARF_OTHER=1 run
+    [ "$RC" = 0 ] && [ -s "$(DSYM_TAR)" ] || return "$(fail "rc=$RC: a non-app dSYM without DWARF failed the build: $(cat "$T/out.txt")")"
+    grep -q 'SharedUi.framework.dSYM has no DWARF' "$T/out.txt" || return "$(fail "no warning")"
+    grep -q 'AndBible.app.dSYM' "$W/build/release/testflight-$BUILD/dsym-$BUILD.uuids" || return "$(fail "app uuid missing")"
 }
 test_reuse_packs_dsyms() {
     mk_tree; mk_archive "$BUILD" "$VERSION"; run_args "$W/vol" "$KEYID" issuer-0000 X6A6CDK8T7 "$BUILD" "$VERSION" "$COMMIT" export reuse

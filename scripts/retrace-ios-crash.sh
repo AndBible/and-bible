@@ -78,4 +78,5 @@ fi
 [ -n "$DWARF" ] || die "no AndBible.app.dSYM/Contents/Resources/DWARF/AndBible in $DSYM"
 
 SYM=$(find_symbolizer) || exit 1
-exec python3 -I "$HERE/ios_symbolicate.py" --dwarf "$DWARF" --symbolizer "$SYM" "$W/log.txt"
+python3 -I "$HERE/ios_symbolicate.py" --dwarf "$DWARF" --symbolizer "$SYM" "$W/log.txt"
+exit $?    # no exec: the EXIT trap must remove $W (the extracted dSYMs are ~125 MB)

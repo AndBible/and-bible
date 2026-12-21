@@ -16,7 +16,7 @@ dSYM covers all of it. Other images in the report (UIKitCore, QuartzCore, ...) a
 - `scripts/release/mac/archive.sh` (on the Mac) runs `scripts/release/mac/pack-dsyms.sh` right after the archive step, also
   on the `reuse` path and before any export or upload. It packs every dSYM of the xcarchive (`dSYMs/`) into
   `build/release/testflight-<build>/dsym-<build>.tar.gz` plus `dsym-<build>.uuids` (UUID, architecture, dSYM name). An
-  archive without `AndBible.app.dSYM`, or a dSYM without DWARF, fails the build (`result=FAIL dsyms`, nothing uploaded).
+  archive without `AndBible.app.dSYM`, or an app dSYM without DWARF (other dSYMs without DWARF only warn), fails the build (`result=FAIL dsyms`, nothing uploaded).
 - `scripts/release/ios-build.sh` copies both next to the build's `artifact.env`:
   `.local/release/<versionCode>/ios/dsym-<build>.tar.gz`, `dsym-<build>.uuids`, and records `DSYM`, `DSYM_SHA256` and
   `DSYM_UUIDS` (`name:arch:uuid,...`) in `artifact.env`. If the tarball cannot be brought home although the run passed, it

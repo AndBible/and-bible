@@ -32,6 +32,13 @@ run() { "$SCRIPT" "$@" > "$T/out" 2> "$T/err"; RC=$?; }
 # 1. explicit tarball
 run --dsym "$T/dsym-2026.1218.075621.tar.gz" "$T/report.txt"
 { [ "$RC" = 0 ] && grep -q 'at 0   AndBible + 255   \[fn_0x1000000fe (f.kt:1:1)\]' "$T/out" && grep -qx '    at 1   UIKitCore x + 1' "$T/out"; } && ok explicit_tarball || bad explicit_tarball "rc=$RC $(cat "$T/out" "$T/err")"
+# 1b. the temp dir (with the extracted dSYM) is removed after a tarball run, and python's exit code is propagated
+TD="$T/tmpd"; mkdir -p "$TD"
+TMPDIR="$TD" run --dsym "$T/dsym-2026.1218.075621.tar.gz" "$T/report.txt"
+{ [ "$RC" = 0 ] && [ -z "$(ls -A "$TD")" ]; } && ok temp_dir_removed || bad temp_dir_removed "rc=$RC left: $(ls -A "$TD")"
+printf 'x' > "$T/garbage-dwarf"
+TMPDIR="$TD" run --dsym "$T/garbage-dwarf" "$T/report.txt"
+{ [ "$RC" = 1 ] && [ -z "$(ls -A "$TD")" ]; } && ok failure_rc_propagated_and_cleaned || bad failure_rc_propagated_and_cleaned "rc=$RC left: $(ls -A "$TD")"
 # 2. directory and bare DWARF
 run --dsym "$T/pack" "$T/report.txt"; [ "$RC" = 0 ] && grep -q 'fn_0x1000000fe' "$T/out" && ok dsym_dir || bad dsym_dir "rc=$RC $(cat "$T/err")"
 run --dsym "$T/AndBible" "$T/report.txt"; [ "$RC" = 0 ] && grep -q 'fn_0x1000000fe' "$T/out" && ok bare_dwarf || bad bare_dwarf "rc=$RC $(cat "$T/err")"
