@@ -31,13 +31,11 @@ import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.launch
 
 /**
  * The reading view's quick-sheet shell: header, optional tabs, a bounded+faded scroll region and an
@@ -47,27 +45,9 @@ import kotlinx.coroutines.launch
  * dialog-shaped — a title, a list, a dismiss. None supports a back affordance, header actions, tabs
  * or a footer, and all four of round 15b's surfaces need some of those.
  *
- * THE BACK CONTRACT, and why the hide-then-reshow is unavoidable here (fix round 2 correction: an
- * earlier version of this kdoc claimed the shell could decide "before M3 hides anything" — that is
- * false, and the claim below replaces it). Disassembling this project's own `material3` jar shows
- * every M3 dismiss path — `animateToDismiss` for swipe/scrim/back, `settleToDismiss` for a flung
- * swipe — runs `sheetState.hide()` **to completion** and only THEN calls [onDismiss]'s
- * `onDismissRequest`. M3 does carry its own internal effect that re-shows a sheet after such a hide,
- * but it is keyed on the `sheetState` OBJECT IDENTITY, so it never re-fires for a state this
- * composable keeps alive across recompositions — which is exactly why `SpeakSettingsSheet.kt:111`
- * has to re-show by hand, and why this shell must too. A `BackHandler` intercepting back BEFORE M3
- * ever saw it would avoid the blip, but it cannot live in commonMain — this port already records
- * that twice, at `SettingsEditorSheet.kt:64` and `SpeakSettingsSheet.kt:57` — and closing the whole
- * sheet on any gesture dismiss (the alternative considered and rejected) would make a swipe or
- * system back on a back-able page skip past the header's own back arrow and exit the sheet entirely,
- * which is worse.
- *
- * So: a dismiss request with [canGoBack] == true calls [onBack] **and** re-shows the sheet via
- * `sheetState.show()`, both from this ONE explicit place, keyed on the caller's own [canGoBack] —
- * not a per-sheet `LaunchedEffect(sheetState.isVisible)` keyed on visibility, which would also fire
- * on every REAL close and have nothing to distinguish the two. That is this shell's actual
- * contribution: one hide/show blip, decided in one place, instead of the visibility-keyed workaround
- * duplicated per sheet.
+ * Material hides the sheet before reporting a swipe, scrim tap, or Back. When [canGoBack] is true,
+ * [AbModalBottomSheet] opens a fresh dialog after [onBack] pops the page. The header's own Back arrow
+ * only pops the page and keeps the existing dialog.
  *
  * [dismissRoutesToBack] is the ONE escape hatch from that routing, and it exists because the routing
  * has a real cost: with it on, a swipe-down or a scrim tap on a back-able page CANNOT close the
@@ -109,27 +89,10 @@ fun AbQuickSheet(
 ) {
     if (!open) return
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val scope = rememberCoroutineScope()
+    val dismissToParent = dismissRoutesToBack && canGoBack()
     AbModalBottomSheet(
-        // Swipe, scrim tap and back all arrive here, and M3 cannot tell them apart. When the body
-        // has somewhere to go back to, that is what a dismiss means; only an empty stack closes —
-        // unless the caller has its own BackHandler and opted out with `dismissRoutesToBack = false`,
-        // in which case everything arriving here really is a swipe or a scrim tap and means "close".
-        onDismissRequest = {
-            if (dismissRoutesToBack && canGoBack()) {
-                onBack()
-                // M3 has ALREADY completed hide() by the time it calls us (verified against this
-                // project's material3 bytecode), and its own re-show effect is keyed on the
-                // sheetState identity, so it will not re-fire. Re-showing here is therefore not a
-                // workaround we could design away — it is the only way a page-stack pop can keep the
-                // sheet on screen. A BackHandler that intercepted back BEFORE M3 saw it would avoid
-                // the hide/show blip, but it cannot live in commonMain (SettingsEditorSheet.kt:64,
-                // SpeakSettingsSheet.kt:57).
-                scope.launch { sheetState.show() }
-            } else {
-                onDismiss()
-            }
-        },
+        onDismissRequest = if (dismissToParent) onBack else onDismiss,
+        reopenAfterDismiss = dismissToParent,
         sheetState = sheetState,
         showDragHandle = false,
         minCapHeight = minCapHeight,

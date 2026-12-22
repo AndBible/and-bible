@@ -144,6 +144,9 @@ internal class SpeakSettingsState(
         val pages by sheet.pages.collectAsState()
         val page = pages.lastOrNull()
         val playback by settingsController.playback.collectAsState()
+        // A dismiss can reopen the native sheet without leaving the picker page. Keep the
+        // controller outside the dialog so its previous grid step survives that reopen.
+        val grid = (page as? SpeakSheetPage.PickVerse)?.let { rememberVersePicker(it.end) }
         SpeakSettingsSheet(
             page = page,
             depth = pages.size,
@@ -215,7 +218,7 @@ internal class SpeakSettingsState(
                         onCancel = { sheet.pop() },
                     )
                 }
-                is SpeakSheetPage.PickVerse -> VersePickerPage(current.end)
+                is SpeakSheetPage.PickVerse -> grid?.let { SpeakVersePickerGrid(it) }
                 SpeakSheetPage.SleepTimer -> SleepTimerContent(
                     selection = sleepTimerSelectionFor(playback.sleepTimerMinutes),
                     // A never-set timer has no stored value to open the custom slider on, so fall
@@ -257,7 +260,7 @@ internal class SpeakSettingsState(
      * back-stack needs no reset logic of its own.
      */
     @Composable
-    private fun VersePickerPage(pickingEnd: Boolean) {
+    private fun rememberVersePicker(pickingEnd: Boolean): GridChoosePassageController {
         val localStrings = strings()
         val title = if (pickingEnd) localStrings.speakEndingOfPassage else localStrings.speakBeginningOfPassage
         val gridScope = rememberCoroutineScope()
@@ -278,7 +281,7 @@ internal class SpeakSettingsState(
             gridBack = controller::back
             onDispose { gridBack = null }
         }
-        SpeakVersePickerGrid(controller)
+        return controller
     }
 }
 
