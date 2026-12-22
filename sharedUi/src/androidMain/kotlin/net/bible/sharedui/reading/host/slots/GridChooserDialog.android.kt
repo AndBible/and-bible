@@ -45,7 +45,9 @@ internal actual fun GridChooserDialog(
         // that replaces MATCH_PARENT with a theme-constrained wrap-content window.
         val dialogTheme = TypedValue()
         host.context.theme.resolveAttribute(android.R.attr.dialogTheme, dialogTheme, true)
-        val themedHost = ContextThemeWrapper(host.context, dialogTheme.resourceId)
+        val themedHost = if (dialogTheme.resourceId != 0) {
+            ContextThemeWrapper(host.context, dialogTheme.resourceId)
+        } else host.context
         ComponentDialog(themedHost, R.style.AbGridChooserWindow).apply {
             setCanceledOnTouchOutside(false)
             setOnCancelListener { latestDismiss.value() }
@@ -55,6 +57,7 @@ internal actual fun GridChooserDialog(
             WindowCompat.setDecorFitsSystemWindows(window, false)
             window.setLayout(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)
             window.addFlags(LayoutParams.FLAG_LAYOUT_IN_SCREEN or LayoutParams.FLAG_LAYOUT_INSET_DECOR)
+            window.configureChooserSystemBars()
             val attributes = window.attributes
             if (Build.VERSION.SDK_INT >= 28) {
                 attributes.layoutInDisplayCutoutMode = LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
@@ -94,5 +97,19 @@ internal actual fun GridChooserDialog(
     SideEffect {
         val animation = if (disableAnimations) 0 else defaultAnimation
         if (window.attributes.windowAnimations != animation) window.setWindowAnimations(animation)
+    }
+}
+
+@Suppress("DEPRECATION") // Android 15+ enforces edge-to-edge without these window colours.
+private fun Window.configureChooserSystemBars() {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) return
+    clearFlags(LayoutParams.FLAG_TRANSLUCENT_STATUS or LayoutParams.FLAG_TRANSLUCENT_NAVIGATION)
+    addFlags(LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
+    statusBarColor = Color.TRANSPARENT
+    // Android 6-7 can only draw light navigation buttons, even over a light chooser surface.
+    navigationBarColor = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) Color.TRANSPARENT else Color.BLACK
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        isStatusBarContrastEnforced = false
+        isNavigationBarContrastEnforced = false
     }
 }

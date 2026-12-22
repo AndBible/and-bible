@@ -217,7 +217,7 @@ class GridKeyChooserBackTest {
         assertEquals(WindowManager.LayoutParams.MATCH_PARENT, window.attributes.height)
     }
 
-    @Config(sdk = [34])
+    @Config(sdk = [29])
     @Test fun fullScreenDialogShowsChooserContentBehindSystemBars() {
         val controller = controller(fullScreen = true)
         composeRule.runOnUiThread { composeRule.activity.setTheme(android.R.style.Theme_Material_Light) }
