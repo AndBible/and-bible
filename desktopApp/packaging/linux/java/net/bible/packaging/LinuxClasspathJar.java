@@ -26,8 +26,8 @@ import java.util.jar.Manifest;
  * {@code fs.pipe-user-pages-soft}), and then the launcher segfaults before the JVM starts. About 120
  * {@code app.classpath} lines made that data 17 kB; with one line it is about 1.2 kB.
  *
- * <p>The command-line arguments go through the same pipe, which packaging cannot help: opening about 100 files at once
- * can still crash the launcher on a small pipe.
+ * <p>The command-line arguments go through the same pipe, which packaging cannot help: opening many files at once can
+ * still crash the launcher on a small pipe (100 files needed 8.4 kB in a test; long paths need fewer).
  *
  * <p>This can go when the bundled JDK has the JDK-8380085 fix (in December 2026 it was only in OpenJDK mainline, not in
  * 17u, 21u, 25u or 26u).
@@ -45,7 +45,8 @@ public final class LinuxClasspathJar {
     private static final String PACKED_LINE = KEY + APPDIR + JAR_NAME;
     /**
      * The smallest pipe Linux gives is one page, 4096 bytes. The launcher data is bigger than the .cfg, as paths are
-     * expanded: up to 2.6 times in tests (a .cfg full of {@code $APPDIR}). The real .cfg is under 700 bytes.
+     * expanded: up to 2.6 times in tests (a .cfg full of {@code $APPDIR}; more with a longer install path, so this is a
+     * margin, not a proof). The real .cfg is under 700 bytes.
      */
     private static final int MAX_CFG_BYTES = 1536;
 
