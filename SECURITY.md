@@ -7,8 +7,8 @@ Linux). Older releases do not get separate fixes: please update to the latest ve
 
 ## Reporting a vulnerability
 
-Please do not open a public issue for a security problem. Email the maintainer, Tuomas Airaksinen, at
-**tuomas.airaksinen@gmail.com** with "AndBible security" in the subject.
+Please do not open a public issue for a security problem. Email the maintainer at
+**security@andbible.org** with "AndBible security" in the subject.
 
 Helpful details are:
 
