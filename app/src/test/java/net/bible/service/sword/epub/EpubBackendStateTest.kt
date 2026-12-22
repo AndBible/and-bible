@@ -715,6 +715,26 @@ class EpubBackendStateTest {
         }
     }
 
+    /** #4352: the text of an automatically linked Bible reference is part of the searchable and counted text. */
+    @Test
+    fun indexAndCharacterCountIncludeTextInsideBibleReferenceLinks() = runTest {
+        val dir = buildEpub("reference-index")
+        File(dir, "OEBPS/ch1.xhtml").writeText(chapterXhtml("Chapter One", "See Acts 8:18 when the believers came."))
+        val state = newState(dir)
+        assertTrue("fixture must contain a reference link", state.read(state.keys.first()).contains("<reference"))
+        state.buildSearchIndex()
+        listOf("Acts", "\"8:18\"").forEach { query ->
+            val hit = state.search(query).single()
+            val text = hit.text.replace("<b>", "").replace("</b>", "")
+            assertTrue("$query: $text", text.contains("See Acts 8:18 when the believers came."))
+        }
+        assertEquals(
+            "See Acts 8:18 when the believers came.".length +
+                "This is the second chapter with more readable content.".length,
+            state.totalCharacters(),
+        )
+    }
+
     /**
      * #2632: the FTS table is created before its rows are written, so table existence alone must not
      * report the index as built while the build is scheduled or running.
