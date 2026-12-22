@@ -319,8 +319,16 @@ class SwordContentFacade(
         val bibleRefRe = Regex("" +
             // Beginning of bible reference. 1 John 2:3
             """(((\d\.?\p{Z}+)?\p{Lu}\p{L}+\.?)\p{Z}+((\d+)(:\d+)?)(\p{Pd}\d+(:\d+)?)?)"""+
-            // Continuation, separated by comma. First: ,4:5-6:7 Second: , 4-5
-            """([,;]?\p{Z}*(\d+:\d+|\d+)(?!\.?\p{Z}*\p{L})(\p{Pd}\d+(:\d+)?)?)*"""
+            // Continuations. The guards after a number (?!\d...) keep it from being cut in the middle (#4350).
+            "(" +
+                // After a comma or semicolon: ,4:5-6:7 or , 4-5, also before an ordinary word. Only a lone 1-5
+                // before a capital letter is left out, as it can start the next book name (1 John, 5. Mose).
+                """([,;]\p{Z}*(\d{1,3}:\d{1,3}|(?![1-5]\.?\p{Z}*\p{Lu})\d{1,3})(?!\d|:\d|\p{L})""" +
+                "|" +
+                // Without a separator a following number is taken only when no word comes after it.
+                """\p{Z}*(\d+:\d+|\d+)(?!\d|:\d|\.?\p{Z}*\p{L}))""" +
+                """(\p{Pd}\d+(:\d+)?)?""" +
+            ")*"
         )
         fun bibleRefSplit(text: String): List<Pair<String, Boolean>> {
             val matches = bibleRefRe.findAll(text)
