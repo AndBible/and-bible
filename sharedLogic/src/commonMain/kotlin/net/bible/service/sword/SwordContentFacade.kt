@@ -358,21 +358,28 @@ class SwordContentFacade(
             var ordinal = 0
             val startTime = currentTimeMillis()
 
+            fun addReference(span: Element, text: String): Boolean {
+                val osisRef = resolveRef(text, lang, KJVA)?.getOsisRef() ?: return false
+                val refNode = Element("reference", ns)
+                refNode.addContent(Text(text))
+                refNode.setAttribute("osisRef", osisRef)
+                span.addContent(refNode)
+                return true
+            }
+
             fun addContent(span: Element, textContent: String) {
                 if(isEpub) {
                     for ((t, isRef) in bibleRefSplit(textContent)) {
                         if (!isRef) {
                             span.addContent(Text(t))
-                        } else {
-                            val osisRef = resolveRef(t, lang, KJVA)?.getOsisRef()
-                            if (osisRef == null) {
+                        } else if (!addReference(span, t)) {
+                            // A continuation may not resolve ("Matt 5:3, 50 times"): link the first reference alone.
+                            val first = bibleRefRe.find(t)?.groupValues?.get(1)
+                            if (first != null && first != t && addReference(span, first)) {
+                                span.addContent(Text(t.removePrefix(first)))
+                            } else {
                                 Log.e(TAG, "Failed parsing ref $t")
                                 span.addContent(Text(t))
-                            } else {
-                                val refNode = Element("reference", ns)
-                                refNode.addContent(Text(t))
-                                refNode.setAttribute("osisRef", osisRef)
-                                span.addContent(refNode)
                             }
                         }
                     }

@@ -449,7 +449,7 @@ class EpubAnchorTest {
     /** Bookmarks in EPUBs are placed by BVA ordinal: reference linking must never move them. */
     @Test fun referenceLinkingDoesNotChangeOrdinals() {
         val p = Element("p").addContent(
-            "See Acts 8:18, 19 when the believers came. Then 1:2, 1 John 3:4. Read Luke 3:9, 10 Luke is fond of it; really."
+            "See Acts 8:18, 19 when the believers came. Then Matt 1:2, 1 John 3:4. Read Luke 3:9, 10 Luke is fond of it; really."
         )
         val frag = Element("div").addContent(p)
         val count = SwordContentFacade.addAnchors(frag, "en", isEpub = true)
@@ -457,11 +457,32 @@ class EpubAnchorTest {
             p.children.map { it.getAttributeValue("ordinal") to it.value },
             equalTo(listOf(
                 "0" to "See Acts 8:18, 19 when the believers came. ",
-                "1" to "Then 1:2, 1 John 3:4. Read Luke 3:9, 10 Luke is fond of it; ",
+                "1" to "Then Matt 1:2, 1 John 3:4. Read Luke 3:9, 10 Luke is fond of it; ",
                 "2" to "really.",
             ))
         )
         assertThat(count, equalTo(3))
+        assertThat(
+            p.children.flatMap { it.children }.map { it.value to it.getAttributeValue("osisRef") },
+            equalTo(listOf(
+                "Acts 8:18, 19" to "Acts.8.18-Acts.8.19",
+                "Matt 1:2" to "Matt.1.2",
+                "1 John 3:4" to "1John.3.4",
+                "Luke 3:9, 10" to "Luke.3.9-Luke.3.10",
+            ))
+        )
+    }
+
+    /** A number past the end of the chapter must not cost the reference before it its link. */
+    @Test fun unresolvableContinuationKeepsTheFirstReferenceLinked() {
+        val p = Element("p").addContent("Matt 5:3, 50 times")
+        SwordContentFacade.addAnchors(Element("div").addContent(p), "en", isEpub = true)
+        val bva = p.children.single()
+        assertThat(bva.value, equalTo("Matt 5:3, 50 times"))
+        assertThat(
+            bva.children.map { it.value to it.getAttributeValue("osisRef") },
+            equalTo(listOf("Matt 5:3" to "Matt.5.3"))
+        )
     }
 }
 
