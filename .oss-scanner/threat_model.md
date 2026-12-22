@@ -125,9 +125,9 @@ Out of scope: `website/`, `docs/`, `docker/`, `docker-compose.yml` (a local test
 
 ## Working in the scanner image
 
-The image has the Android SDK, JDK 17, Node.js 24, and the compiled Android app, shared modules and tests. Gradle is forced offline.
-It has no emulator and no Apple or Windows toolchain: treat iOS, macOS, Windows and Android-runtime behaviour as needing
-confirmation, and prefer a reproduction in shared code on the JVM.
+The image has the Android SDK, JDK 17, Node.js 24, and the compiled Android app, shared modules and tests. Gradle is
+forced offline. There is no emulator and no Apple or Windows toolchain: treat iOS, macOS, Windows and Android-runtime
+behaviour as needing confirmation, and prefer a reproduction in shared code on the JVM.
 
 ```sh
 # Shared code, the quickest way to reproduce most findings
@@ -144,4 +144,5 @@ cd app/bibleview-js && npm run test:ci
 
 Many tests in `app/`, `jsword/` and `sharedLogic/` need Bible modules in `~/.sword` that we may not redistribute. Without
 them those tests fail with symptoms such as "no module installed" or `IndexOutOfBoundsException` on an empty book list.
-Such a failure is not a finding. Build small synthetic modules for reproductions.
+Such a failure is not a finding. An `:app` test run after
+a change in shared code recompiles several modules and takes about six minutes on the audit machine. Build small synthetic modules for reproductions.
