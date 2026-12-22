@@ -715,6 +715,26 @@ class EpubBackendStateTest {
         }
     }
 
+    /** #4352: the text of an automatically linked Bible reference is part of the searchable and counted text. */
+    @Test
+    fun indexAndCharacterCountIncludeTextInsideBibleReferenceLinks() = runTest {
+        val dir = buildEpub("reference-index")
+        File(dir, "OEBPS/ch1.xhtml").writeText(chapterXhtml("Chapter One", "See Acts 8:18 when the believers came."))
+        val state = newState(dir)
+        assertTrue("fixture must contain a reference link", state.read(state.keys.first()).contains("<reference"))
+        state.buildSearchIndex()
+        listOf("Acts", "\"8:18\"").forEach { query ->
+            val hit = state.search(query).single()
+            val text = hit.text.replace("<b>", "").replace("</b>", "")
+            assertTrue("$query: $text", text.contains("See Acts 8:18 when the believers came."))
+        }
+        assertEquals(
+            "See Acts 8:18 when the believers came.".length +
+                "This is the second chapter with more readable content.".length,
+            state.totalCharacters(),
+        )
+    }
+
     /**
      * #2632: the FTS table is created before its rows are written, so table existence alone must not
      * report the index as built while the build is scheduled or running.
@@ -758,7 +778,7 @@ class EpubBackendStateTest {
         newState(dir) // creates the search database file
         val searchFile = dir.walkTopDown().single { it.name.endsWith("-search.sqlite3") }
         // What a killed build leaves behind: the table created, a partial fill, no completion.
-        EpubSearch(searchFile.toOkioPath()).apply { createTable(); addContent("leftover partial", 1L, 1); close() }
+        EpubSearch(searchFile.toOkioPath()).apply { createTable(); addContent(1L, listOf(EpubSearchRow(1, "leftover partial"))); close() }
 
         val restarted = newState(dir)
         assertEquals(org.crosswire.jsword.index.IndexStatus.UNDONE, restarted.getBookMetaData().indexStatus)
@@ -1718,6 +1738,36 @@ class EpubBackendStateTest {
             } finally {
                 reopened.close()
             }
+        } finally {
+            state.close()
+        }
+    }
+
+    /** Cancellation after the first fragment's rows were committed must not publish them. */
+    @Test
+    fun aBuildCancelledBetweenFragmentsLeavesNoIndexAndCanBeRetried() = kotlinx.coroutines.runBlocking<Unit> {
+        val state = newState(buildEpub("cancel-between-fragments"))
+        val searchField = EpubBackendState::class.java.getDeclaredField("search").apply { isAccessible = true }
+        val search = searchField.get(state) as EpubSearch
+        val dbField = EpubSearch::class.java.getDeclaredField("db").apply { isAccessible = true }
+        val db = dbField.get(search) as androidx.sqlite.SQLiteConnection
+        var buildJob: kotlinx.coroutines.Job? = null
+        var inserts = 0
+        dbField.set(search, object : androidx.sqlite.SQLiteConnection by db {
+            override fun prepare(sql: String): androidx.sqlite.SQLiteStatement {
+                if (sql.startsWith("INSERT", ignoreCase = true) && ++inserts == 1) buildJob!!.cancel()
+                return db.prepare(sql)
+            }
+        })
+        try {
+            buildJob = launch(start = kotlinx.coroutines.CoroutineStart.LAZY) { state.buildSearchIndex() }
+            buildJob.start()
+            buildJob.join()
+            assertEquals("cancelled before the second fragment", 1, inserts)
+            assertFalse(state.isIndexed)
+            state.buildSearchIndex()
+            assertEquals(1, state.search("first").size)
+            assertEquals(1, state.search("second").size)
         } finally {
             state.close()
         }

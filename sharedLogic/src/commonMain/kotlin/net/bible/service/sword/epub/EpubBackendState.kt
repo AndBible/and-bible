@@ -414,10 +414,10 @@ class EpubBackendState(private val epubDir: Path, internal val strings: CoreStri
                     val frag = frags[i]
                     job.work = i
                     val doc = useKdomBuilder { it.build(readFragment(frag)) }
-                    for(bva in XmlQueries.bvas(doc, xhtmlNamespace)) {
-                        val ordinal = bva.getAttribute("ordinal")!!.value.toInt()
-                        search.addContent(bva.text, frag.id, ordinal)
+                    val rows = XmlQueries.bvas(doc, xhtmlNamespace).map {
+                        EpubSearchRow(it.getAttribute("ordinal")!!.value.toInt(), it.value)
                     }
+                    search.addContent(frag.id, rows)
                 }
                 currentCoroutineContext().ensureActive()
                 search.commitIndex()
@@ -556,7 +556,7 @@ class EpubBackendState(private val epubDir: Path, internal val strings: CoreStri
                 try {
                     val doc = useKdomBuilder { it.build(readFragment(frag)) }
                     for (bva in XmlQueries.bvas(doc, xhtmlNamespace)) {
-                        total += bva.text.length
+                        total += bva.value.length
                     }
                 } catch (e: Exception) {
                     // A single unreadable/corrupt fragment must not abort the whole-book
