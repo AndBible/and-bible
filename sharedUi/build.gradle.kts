@@ -192,6 +192,19 @@ tasks.matching { it.name == "jvmTest" }.configureEach {
     systemProperty("repoRoot", rootProject.projectDir.absolutePath)
 }
 
+// Real desktop keyboard routing requires a display and must not run in headless jvmTest.
+// The test skips itself when no display is available.
+tasks.register<Test>("jvmChooserWindowTest") {
+    group = "verification"
+    description = "Runs the real-window chooser keyboard regression (needs DISPLAY)."
+    val testCompilation = kotlin.jvm().compilations.getByName("test")
+    testClassesDirs = testCompilation.output.classesDirs
+    classpath = testCompilation.output.allOutputs + testCompilation.runtimeDependencyFiles!!
+    filter { includeTestsMatching("net.bible.sharedui.reading.host.slots.GridChooserWindowLiveTest") }
+    systemProperty("java.awt.headless", "false")
+    outputs.upToDateWhen { false }
+}
+
 // Live KCEF tests (KcefLiveTest, in the jvmTest source set): a windowed Chromium needs a non-headless AWT, which the
 // headless jvmTest run above cannot give, so they run in their own task. `kcef.installDir` is passed only when the
 // natives that `:desktopApp:prepareKcefNatives` produces (desktopApp/build/kcef-natives/lib) exist at execution time (no task dependency on :desktopApp);
