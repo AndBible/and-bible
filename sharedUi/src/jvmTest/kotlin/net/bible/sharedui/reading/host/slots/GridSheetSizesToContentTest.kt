@@ -1,8 +1,10 @@
 package net.bible.sharedui.reading.host.slots
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasText
@@ -11,7 +13,11 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.test.v2.runSkikoComposeUiTest
+import androidx.compose.ui.unit.Density
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -30,6 +36,7 @@ import net.bible.sharedui.strings.LocalStrings
 import net.bible.sharedui.strings.iosStrings
 import net.bible.sharedui.theme.AbTheme
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
@@ -108,6 +115,27 @@ class GridSheetSizesToContentTest {
         val psalmsSheet = sheetHeight()
         assertTrue(psalmsSheet > judeSheet, "150-chapter sheet $psalmsSheet not taller than one-chapter $judeSheet")
         assertTrue(psalmsSheet <= window * 0.5f + 1f, "150-chapter sheet $psalmsSheet is over half of the window $window")
+    }
+
+    @Test
+    fun fittedBookGridLeavesBodySwipeToTheSheetAtFractionalDensity() = runSkikoComposeUiTest(
+        size = Size(540f, 1600f), density = Density(1.25f),
+    ) {
+        val controller = controller()
+        var closed = 0
+        setContent {
+            CompositionLocalProvider(LocalStrings provides strings) {
+                AbTheme(darkTheme = false, disableAnimations = true) {
+                    GridKeyChooserSheetFor(controller, "Fallback") { closed++ }
+                }
+            }
+        }
+        // The 2.dp cell padding is 2.5 px on each side and rounded separately at this density.
+        onNode(hasClickAction() and hasText("Book65")).assertIsDisplayed()
+        onNode(hasClickAction() and hasText("Book0")).performTouchInput {
+            swipeDown(endY = bottom + 730f, durationMillis = 180)
+        }
+        runOnIdle { assertEquals(1, closed, "a fitting book grid must leave the drag to the sheet") }
     }
 
     /**
