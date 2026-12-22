@@ -38,7 +38,6 @@ import net.bible.sharedui.components.AbModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -95,21 +94,13 @@ fun SpeakSettingsSheet(
     // the sheet, then scroll the content — and signalled neither, which is exactly the reported
     // "you cannot tell there is more below".
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    // A dismiss gesture hides the sheet BEFORE onDismissRequest runs, and the Speak sheet has one
-    // branch (the grid page unwinding its own back-stack) that deliberately does not change `page`.
-    // Without this, that gesture would leave the sheet composed and invisible with no reachable ✕.
-    //
-    // Keyed on `sheetState.isVisible`, NOT on `page`: the grid's BOOK/CHAPTER/VERSE step lives
-    // inside the PickVerse page, so a grid-internal pop leaves `page` identical and a `page` key
-    // would never re-run for exactly the case this effect exists to cover. Visibility is the one
-    // signal that always changes, and a genuine close pops to a null `page`, which returns above
-    // before this effect can re-show anything.
-    //
-    // Re-verified under round 14b's `skipPartiallyExpanded = true` (§7.a): this effect keys on
-    // VISIBILITY, which the expansion mode does not touch, and `show()` now animates to Expanded —
-    // the state the sheet already opens in. Still device-pass-only; it has no automated coverage.
-    LaunchedEffect(sheetState.isVisible) { if (!sheetState.isVisible) sheetState.show() }
-    AbModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState, showDragHandle = false) {
+    val scrollState = remember(page) { ScrollState(initial = 0) }
+    AbModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        showDragHandle = false,
+        reopenAfterDismiss = depth > 1,
+    ) {
         Column(modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 8.dp),
@@ -156,7 +147,6 @@ fun SpeakSettingsSheet(
             // `maxValue != Int.MAX_VALUE` guard below, which covers the pages that never scroll at
             // all (their state is never attached to a scroll modifier, so it never leaves that
             // initial unmeasured value).
-            val scrollState = remember(page) { ScrollState(initial = 0) }
             Box(
                 Modifier.fillMaxWidth()
                     .heightIn(max = 400.dp)

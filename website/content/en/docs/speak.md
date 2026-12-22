@@ -133,6 +133,8 @@ The Speak bookmarks can also be reached from the [Listening list home-screen wid
 4. Confirm with **OK**. The range is now shown under **Set repeat passage range**; the trash button clears it.
 5. Push the play `▶` button in the playback bar to start playback.
 
+Android's back gesture goes back one step at a time in the verse picker. From the book list, it returns to **Repeat passage** without clearing either endpoint you've already chosen.
+
 [![Speak Settings](/media/docs/images/speak-page.jpg){ .align-center style="width: 400px; max-width: 100%; height: auto" }](/media/docs/images/speak-page.jpg)
 
 ## Earcon Sounds

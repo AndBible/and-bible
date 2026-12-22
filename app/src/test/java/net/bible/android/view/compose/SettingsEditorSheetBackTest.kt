@@ -24,18 +24,20 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.unit.dp
 import net.bible.android.TEST_SDK
 import net.bible.sharedcore.settings.SettingsEditorPage
@@ -94,7 +96,7 @@ class SettingsEditorSheetBackTest {
         val dialog = latestDialog()
         val back = AndroidStrings(compose.activity).settingsEditorBack
 
-        compose.onNodeWithContentDescription(back).performClick()
+        compose.onNodeWithContentDescription(back).performSemanticsAction(SemanticsActions.OnClick)
 
         compose.waitForIdle()
         assertEquals(listOf(parent), editor.pages.value)
@@ -172,7 +174,7 @@ class SettingsEditorSheetBackTest {
         return editor
     }
 
-    @androidx.compose.runtime.Composable
+    @Composable
     private fun SizedBody() {
         Spacer(Modifier.fillMaxWidth().height(48.dp).testTag("sheet-body"))
     }

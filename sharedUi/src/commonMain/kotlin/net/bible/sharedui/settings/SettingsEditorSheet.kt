@@ -43,13 +43,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.launch
 import net.bible.sharedcore.settings.SettingsEditorPage
 import net.bible.sharedcore.settings.SettingsEditorStack
 import net.bible.sharedcore.settings.SettingsItem
@@ -93,16 +91,11 @@ fun SettingsEditorSheet(
     // height. Setting it HERE covers ColorSettingsEditorSheet, TextSettingRowEditorSheet and
     // GenericSettingsEditorSheet at once — all three reach Material3's sheet only through this shell.
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val scope = rememberCoroutineScope()
     AbModalBottomSheet(
-        onDismissRequest = {
-            onDismiss()
-            // Material has already hidden this state. Popping replaces the body but does not
-            // replay Material's opening effect, so only a dismiss with a parent reopens it.
-            if (showBack) scope.launch { sheetState.show() }
-        },
+        onDismissRequest = onDismiss,
         sheetState = sheetState,
         showDragHandle = false,
+        reopenAfterDismiss = showBack,
     ) {
         Column(modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
             Row(
