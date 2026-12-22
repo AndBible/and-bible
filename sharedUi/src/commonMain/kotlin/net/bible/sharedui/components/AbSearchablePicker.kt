@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
@@ -194,7 +195,12 @@ fun <T> AbSearchableOptionSheetContent(
             // heightIn(max) keeps the incoming constraint bounded (a ModalBottomSheet column is
             // otherwise unbounded → an unconstrained LazyColumn would crash), while still wrapping
             // to content for short filtered lists.
-            LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 480.dp)) {
+            val listState = rememberLazyListState()
+            LazyColumn(
+                modifier = Modifier.fillMaxWidth().heightIn(max = 480.dp),
+                state = listState,
+                userScrollEnabled = sheetUserScrollEnabled(listState),
+            ) {
                 // No label-derived key: LazyColumn requires unique keys, but two options can
                 // share a display name (e.g. same-named languages), which would throw
                 // "Key ... was already used" and crash the picker. The filtered list is not

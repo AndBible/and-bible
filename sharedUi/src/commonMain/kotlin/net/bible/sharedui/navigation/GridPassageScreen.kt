@@ -71,6 +71,7 @@ import net.bible.sharedcore.navigation.gridCellRows
 import net.bible.sharedcore.navigation.gridCellRowsForSections
 import net.bible.sharedui.components.AbMenuItem
 import net.bible.sharedui.components.AbOverflowMenu
+import net.bible.sharedui.components.sheetUserScrollEnabled
 import net.bible.sharedui.components.volumeScrollTarget
 import net.bible.sharedui.strings.LocalStrings
 import net.bible.sharedui.theme.monoBorder
@@ -267,6 +268,7 @@ fun GridChoosePassageContent(
         }
         LazyVerticalGrid(
             columns = GridCells.Fixed(cols),
+            userScrollEnabled = sheetUserScrollEnabled(state),
             modifier = gridModifier.volumeScrollTarget(state),
             state = state,
             contentPadding = PaddingValues(GRID_PADDING),

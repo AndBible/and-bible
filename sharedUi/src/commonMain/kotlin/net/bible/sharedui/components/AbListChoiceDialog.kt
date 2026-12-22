@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
@@ -67,7 +66,7 @@ fun AbListChoiceContent(
     scrollState: ScrollState = rememberScrollState(),
 ) {
     Column(
-        modifier = Modifier.verticalScroll(scrollState).then(modifier),
+        modifier = Modifier.sheetScroll(scrollState).then(modifier),
     ) {
         choices.forEach { choice ->
             val selected = choice.value == selectedValue

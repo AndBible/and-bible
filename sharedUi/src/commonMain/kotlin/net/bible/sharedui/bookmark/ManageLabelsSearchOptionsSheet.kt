@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Article
 import androidx.compose.material.icons.filled.Abc
@@ -54,6 +53,7 @@ import net.bible.sharedui.components.AbIcons
 import net.bible.sharedui.components.AbSheetHeader
 import net.bible.sharedui.components.AbSheetScrollBound
 import net.bible.sharedui.components.AbSwitchRow
+import net.bible.sharedui.components.sheetScroll
 import net.bible.sharedui.strings.LocalStrings
 
 /**
@@ -121,7 +121,7 @@ fun ManageLabelsSearchOptionsSheetContent(
     Column(Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
         AbSheetHeader(title = strings.searchOptions, onClose = onClose)
         AbSheetScrollBound(canScrollForward = { scrollState.canScrollForward }) {
-            Column(Modifier.fillMaxWidth().verticalScroll(scrollState)) {
+            Column(Modifier.fillMaxWidth().sheetScroll(scrollState)) {
                 SheetSectionTitle(strings.labelsSearchSection)
                 SearchModeRow(
                     text = strings.searchModeNameStart,

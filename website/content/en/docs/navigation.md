@@ -370,6 +370,13 @@ the edge, so the edge swipe opens the menu in the upper part of the screen and
 works as Back elsewhere. With three-button navigation it works along the whole
 edge. In the desktop app, open the menu with ☰.
 
+### Swipe in a Bottom Sheet
+
+If a list or grid in a bottom sheet needs scrolling, swipes inside it stay in
+the list, even when you flick past the top. To close the sheet, swipe down from
+its title bar or drag handle, or tap **×** if shown. If the contents fit without
+scrolling, you can also swipe down on the contents to close the sheet.
+
 ### Swipe Left/Right on Bible Text {#swipe-left-right-on-bible-text}
 
 You can swipe left or right on the Bible text to navigate. The behavior can be
