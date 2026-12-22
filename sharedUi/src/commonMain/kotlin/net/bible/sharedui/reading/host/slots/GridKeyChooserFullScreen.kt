@@ -31,6 +31,7 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.window.Dialog
 import net.bible.sharedcore.navigation.GridChoosePassageController
 import net.bible.sharedcore.navigation.GridStep
@@ -64,6 +65,8 @@ internal fun GridKeyChooserFullScreen(
     val ui by controller.ui.collectAsState()
     val options by controller.options.collectAsState()
     val rendered = ui
+    val hostSize = LocalWindowInfo.current.containerSize
+    val isPortrait = hostSize.height > hostSize.width
     val back = { if (!controller.back()) onClose() }
     Dialog(onDismissRequest = back, properties = gridChooserDialogProperties(LocalDisableAnimations.current)) {
         OutsideSheetCap {
@@ -97,20 +100,20 @@ internal fun GridKeyChooserFullScreen(
                         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()
                             .windowInsetsPadding(WindowInsets.navigationBars)
                             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))) {
-                            val adjusted = if (rendered != null && rendered.step == GridStep.BOOK) {
+                            val adjusted = if (rendered != null) {
                                 val oldColumns = rendered.columns.coerceAtLeast(1)
                                 val rows = (rendered.buttons.size + oldColumns - 1) / oldColumns
-                                val raw = if (options.ltr) rendered.buttons.filterNotNull() else {
+                                val raw = if (options.ltr || rendered.sections != null) rendered.buttons.filterNotNull() else {
                                     (0 until oldColumns).flatMap { col ->
                                         (0 until rows).mapNotNull { row -> rendered.buttons.getOrNull(row * oldColumns + col) }
                                     }
                                 }
-                                val layout = layoutGrid(raw.size, maxHeight > maxWidth, true)
+                                val layout = layoutGrid(raw.size, isPortrait, rendered.step == GridStep.BOOK)
                                 val sections = rendered.sections
                                 val maxReadableColumns = (maxWidth / 36.dp).toInt().coerceAtLeast(layout.columns)
                                 val available = maxHeight - 8.dp - 8.dp * ((sections?.size ?: 1) - 1).coerceAtLeast(0)
                                 val maxRows = (available / 42.dp).toInt().coerceAtLeast(1)
-                                val columns = if (sections != null && maxHeight > maxWidth) {
+                                val columns = if (sections != null && isPortrait) {
                                     (layout.columns..maxReadableColumns).firstOrNull { cols ->
                                         sections.sumOf { (it.size + cols - 1) / cols } <= maxRows
                                     } ?: layout.columns

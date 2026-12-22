@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.IntSize
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import net.bible.android.view.activity.navigation.columnMajor
+import net.bible.android.view.activity.navigation.orderGridButtons
 import net.bible.android.view.activity.navigation.layoutGrid
 import net.bible.sharedcore.navigation.BookPick
 import net.bible.sharedcore.navigation.ChapterPick
@@ -55,7 +55,8 @@ class GridKeyChooserFullScreenTest {
             val layout = layoutGrid(count, isPortrait = dimensions.height > dimensions.width, isBookGrid = step == GridStep.BOOK)
             val buttons = (0 until count).map { GridButton(it, "$step-$it", isCurrent = activeBook && step == GridStep.BOOK && it == 65) }
             GridUi(step, "Title-$step", layout.columns, false, false, true,
-                columnMajor(buttons, layout.columns),
+                if (step == GridStep.BOOK && options.groupByCategory) buttons
+                else orderGridButtons(buttons, layout.columns, options.ltr),
                 sections = if (step == GridStep.BOOK && options.groupByCategory && count == 66) {
                     var start = 0
                     listOf(5, 12, 5, 5, 12, 5, 13, 9).map { n ->
@@ -223,6 +224,31 @@ class GridKeyChooserFullScreenTest {
             val seventh = onNode(hasClickAction() and hasText("BOOK-6")).fetchSemanticsNode().boundsInRoot
             assertEquals(first.left, seventh.left, "portrait has eleven books in its first column, not six")
             assertTrue(seventh.top > first.top, "the seventh book must be below the first")
+        }
+
+    @Test fun shortPortraitWindowUsesHostOrientationDespiteAppBar() =
+        runChooser(width = 360, height = 420, modelSize = IntSize(1024, 768)) { _, _, _, _ ->
+            val first = onNode(hasClickAction() and hasText("BOOK-0")).fetchSemanticsNode().boundsInRoot
+            val seventh = onNode(hasClickAction() and hasText("BOOK-6")).fetchSemanticsNode().boundsInRoot
+            assertEquals(first.left, seventh.left, "six portrait columns have eleven books per column")
+            assertTrue(seventh.top > first.top, "the seventh book belongs below the first")
+        }
+
+    @Test fun portraitWindowRelayoutsChapterAndVerseFromLandscapeModel() =
+        runChooser(modelSize = IntSize(1024, 768)) { _, _, _, _ ->
+            onNode(hasClickAction() and hasText("BOOK-0")).performClick()
+            for (step in listOf("CHAPTER", "VERSE")) {
+                waitForIdle()
+                onNodeWithTag("gridKeyChooserFullScreen").assertExists()
+                val first = onNode(hasClickAction() and hasText("$step-0")).fetchSemanticsNode().boundsInRoot
+                val eleventh = onNode(hasClickAction() and hasText("$step-10")).fetchSemanticsNode().boundsInRoot
+                val sixteenth = onNode(hasClickAction() and hasText("$step-15")).fetchSemanticsNode().boundsInRoot
+                assertEquals(first.left, eleventh.left, "$step needs fifteen portrait rows, not ten landscape rows")
+                assertTrue(eleventh.top > first.top)
+                assertTrue(sixteenth.left > first.left, "$step-15 starts the second column")
+                assertEquals(first.top, sixteenth.top)
+                if (step == "CHAPTER") onNode(hasClickAction() and hasText("CHAPTER-0")).performClick()
+            }
         }
 
     @Test fun landscapeViaSquareToPortraitRefreshesColumns() = runChooser { c, _, _, resize ->
