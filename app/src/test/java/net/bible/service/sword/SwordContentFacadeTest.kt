@@ -427,6 +427,18 @@ class BibleRefRegexTest {
         assertThat(refs("Acts 8:18; 1. Joh 3:4"), equalTo(listOf("Acts 8:18", "1. Joh 3:4")))
         assertThat(refs("Matt 1:2, 5. Mose 3:4"), equalTo(listOf("Matt 1:2", "5. Mose 3:4")))
     }
+    /** "1 and 2 Corinthians": the first number belongs to the book names, not to the reference before it. */
+    @Test fun joinedNumberedBooksAreNotTakenAsVerses() {
+        listOf(
+            "Acts 8:18, 1 and 2 Corinthians",
+            "Acts 8:18, 1 & 2 Corinthians",
+            "Acts 8:18; 1 and 2 Corinthians",
+            "Joh. 3:16, 1. ja 2. Moos.",
+            "Apg 8:18, 1. und 2. Mose",
+        ).forEach { text ->
+            assertThat(text, refs(text), equalTo(listOf(text.split(",", ";").first())))
+        }
+    }
     /** Without a comma or semicolon a following number is more likely running text than a verse. */
     @Test fun unseparatedNumberBeforeAWordIsNotTaken() {
         assertThat(refs("John 3:16 40 days later"), equalTo(listOf("John 3:16")))
@@ -483,6 +495,26 @@ class EpubAnchorTest {
             bva.children.map { it.value to it.getAttributeValue("osisRef") },
             equalTo(listOf("Matt 5:3" to "Matt.5.3"))
         )
+    }
+
+    private fun anchored(text: String): Pair<String, List<Pair<String, String?>>> {
+        val p = Element("p").addContent(text)
+        SwordContentFacade.addAnchors(Element("div").addContent(p), "en", isEpub = true)
+        val bva = p.children.single()
+        return bva.value to bva.children.map { it.value to it.getAttributeValue("osisRef") }
+    }
+
+    /** Continuations are dropped from the end only until the rest resolves. */
+    @Test fun onlyTheUnresolvableContinuationIsDroppedAfterAChapterContinuation() {
+        val (text, links) = anchored("Matt 5:3; 6:4, 50 times")
+        assertThat(text, equalTo("Matt 5:3; 6:4, 50 times"))
+        assertThat(links.map { it.first }, equalTo(listOf("Matt 5:3; 6:4")))
+    }
+
+    @Test fun onlyTheUnresolvableContinuationIsDroppedAfterARange() {
+        val (text, links) = anchored("Matt 5:3, 5-7, 50 times")
+        assertThat(text, equalTo("Matt 5:3, 5-7, 50 times"))
+        assertThat(links.map { it.first }, equalTo(listOf("Matt 5:3, 5-7")))
     }
 }
 

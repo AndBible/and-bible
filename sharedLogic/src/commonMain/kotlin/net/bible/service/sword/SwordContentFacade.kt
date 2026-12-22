@@ -315,21 +315,36 @@ class SwordContentFacade(
             return pieces
         }
 
-        // Detect bible references, like 1 John 2:3-4, 4:5-6:7, 4-5
-        val bibleRefRe = Regex("" +
-            // Beginning of bible reference. 1 John 2:3
-            """(((\d\.?\p{Z}+)?\p{Lu}\p{L}+\.?)\p{Z}+((\d+)(:\d+)?)(\p{Pd}\d+(:\d+)?)?)"""+
-            // Continuations. The guards after a number (?!\d...) keep it from being cut in the middle (#4350).
-            "(" +
-                // After a comma or semicolon: ,4:5-6:7 or , 4-5, also before an ordinary word. Only a lone 1-5
-                // before a capital letter is left out, as it can start the next book name (1 John, 5. Mose).
-                """([,;]\p{Z}*(\d{1,3}:\d{1,3}|(?![1-5]\.?\p{Z}*\p{Lu})\d{1,3})(?!\d|:\d|\p{L})""" +
-                "|" +
-                // Without a separator a following number is taken only when no word comes after it.
-                """\p{Z}*(\d+:\d+|\d+)(?!\d|:\d|\.?\p{Z}*\p{L}))""" +
-                """(\p{Pd}\d+(:\d+)?)?""" +
-            ")*"
-        )
+        // Beginning of a bible reference: 1 John 2:3
+        private const val BIBLE_REF_START =
+            """(?:(?:\d\.?\p{Z}+)?\p{Lu}\p{L}+\.?)\p{Z}+(?:\d+(?::\d+)?)(?:\p{Pd}\d+(?::\d+)?)?"""
+
+        // One continuation of it. The guards after a number (?!\d...) keep it from being cut in the middle (#4350).
+        private const val BIBLE_REF_CONTINUATION = "(?:" +
+            // After a comma or semicolon: ,4:5-6:7 or , 4-5, also before an ordinary word. A lone 1-5 is left out
+            // when it can start the next book name (1 John, 5. Mose, 1 and 2 Corinthians).
+            """[,;]\p{Z}*(?:\d{1,3}:\d{1,3}|""" +
+            """(?![1-5]\.?\p{Z}*(?:\p{Lu}|[\p{L}&]+\p{Z}+[1-5]\.?\p{Z}*\p{Lu}))\d{1,3})(?!\d|:\d|\p{L})""" +
+            "|" +
+            // Without a separator a following number is taken only when no word comes after it.
+            """\p{Z}*(?:\d+:\d+|\d+)(?!\d|:\d|\.?\p{Z}*\p{L}))""" +
+            """(?:\p{Pd}\d+(?::\d+)?)?"""
+
+        // Detect bible references, like 1 John 2:3-4, 4:5-6:7, 4-5. Group 1 is the reference without continuations.
+        val bibleRefRe = Regex("($BIBLE_REF_START)(?:$BIBLE_REF_CONTINUATION)*")
+        private val bibleRefContinuationRe = Regex(BIBLE_REF_CONTINUATION)
+
+        /** Ends of the shorter forms of the [bibleRefRe] match [ref], longest first: one continuation less each. */
+        private fun shorterReferenceEnds(ref: String): List<Int> {
+            var end = bibleRefRe.find(ref)?.groups?.get(1)?.value?.length ?: return emptyList()
+            val ends = mutableListOf<Int>()
+            while (end < ref.length) {
+                ends.add(end)
+                end = bibleRefContinuationRe.matchAt(ref, end)?.range?.last?.plus(1) ?: break
+            }
+            return ends.asReversed()
+        }
+
         fun bibleRefSplit(text: String): List<Pair<String, Boolean>> {
             val matches = bibleRefRe.findAll(text)
             val pieces = mutableListOf<Pair<String, Boolean>>()
@@ -373,14 +388,11 @@ class SwordContentFacade(
                         if (!isRef) {
                             span.addContent(Text(t))
                         } else if (!addReference(span, t)) {
-                            // A continuation may not resolve ("Matt 5:3, 50 times"): link the first reference alone.
-                            val first = bibleRefRe.find(t)?.groupValues?.get(1)
-                            if (first != null && first != t && addReference(span, first)) {
-                                span.addContent(Text(t.removePrefix(first)))
-                            } else {
-                                Log.e(TAG, "Failed parsing ref $t")
-                                span.addContent(Text(t))
-                            }
+                            // A continuation may not resolve ("Matt 5:3, 50 times"): drop them from the end until
+                            // the rest does.
+                            val end = shorterReferenceEnds(t).firstOrNull { addReference(span, t.substring(0, it)) }
+                            if (end == null) Log.e(TAG, "Failed parsing ref $t")
+                            span.addContent(Text(t.substring(end ?: 0)))
                         }
                     }
                 } else {
