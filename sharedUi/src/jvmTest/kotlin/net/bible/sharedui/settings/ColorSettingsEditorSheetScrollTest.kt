@@ -8,20 +8,26 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SkikoComposeUiTest
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.v2.runSkikoComposeUiTest
 import androidx.compose.ui.unit.Density
+import kotlinx.coroutines.runBlocking
 import net.bible.sharedcore.settings.BackgroundImageOption
 import net.bible.sharedcore.settings.ColorSettingsUiState
 import net.bible.sharedcore.settings.ColorsSnapshot
 import net.bible.sharedcore.settings.InheritedFrom
 import net.bible.sharedcore.settings.SettingsEditorPage
+import net.bible.sharedui.components.LocalVolumeScrollRegistry
+import net.bible.sharedui.components.VolumeScrollRegistry
 import net.bible.sharedui.strings.LocalStrings
 import net.bible.sharedui.strings.iosStrings
 import net.bible.sharedui.theme.AbTheme
 import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 @OptIn(ExperimentalTestApi::class)
 class ColorSettingsEditorSheetScrollTest {
@@ -47,10 +53,10 @@ class ColorSettingsEditorSheetScrollTest {
     fun fittedBackgroundImageGridLetsBodySwipeDismissThePage() = runSkikoComposeUiTest(
         size = Size(320f, 1100f), density = Density(1f),
     ) {
-        showSheet(listOf(SettingsEditorPage.Colors, SettingsEditorPage.BackgroundImage(night = false)))
+        val pages = showSheet(listOf(SettingsEditorPage.Colors, SettingsEditorPage.BackgroundImage(night = false)))
         onNodeWithText("Sky").assertIsDisplayed()
         onNodeWithText(chooser.none).performTouchInput { swipeDown(endY = bottom + 260f, durationMillis = 150) }
-        onNodeWithText(state.colors.title).assertIsDisplayed()
+        runOnIdle { assertEquals(listOf(SettingsEditorPage.Colors), pages()) }
         onNodeWithText("Sky").assertDoesNotExist()
     }
 
@@ -63,10 +69,26 @@ class ColorSettingsEditorSheetScrollTest {
         onNodeWithText(state.colors.title).assertDoesNotExist()
     }
 
-    private fun SkikoComposeUiTest.showSheet(initialPages: List<SettingsEditorPage>) {
+    @Test
+    fun shortColorsSheetRetainsVolumePageScrolling() = runSkikoComposeUiTest(
+        size = Size(400f, 600f), density = Density(1f),
+    ) {
+        val registry = VolumeScrollRegistry()
+        showSheet(listOf(SettingsEditorPage.Colors), registry)
+        onNodeWithText(colors.dayMode).assertIsDisplayed()
+        runOnIdle { assertTrue(registry.hasTarget) }
+        runBlocking { assertTrue(registry.scrollPage(down = true)) }
+        waitForIdle()
+        onNodeWithText(colors.dayMode).assertIsNotDisplayed()
+    }
+
+    private fun SkikoComposeUiTest.showSheet(
+        initialPages: List<SettingsEditorPage>,
+        registry: VolumeScrollRegistry? = null,
+    ): () -> List<SettingsEditorPage> {
         var pages by mutableStateOf(initialPages)
         setContent {
-            CompositionLocalProvider(LocalStrings provides iosStrings("en")) {
+            CompositionLocalProvider(LocalStrings provides iosStrings("en"), LocalVolumeScrollRegistry provides registry) {
                 AbTheme(darkTheme = false, disableAnimations = true) {
                     ColorSettingsEditorSheet(
                         pages = pages, state = state, labels = colors, chooserLabels = chooser,
@@ -82,5 +104,6 @@ class ColorSettingsEditorSheetScrollTest {
             }
         }
         waitForIdle()
+        return { pages }
     }
 }
