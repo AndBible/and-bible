@@ -60,7 +60,9 @@ in the header of the *Book Chooser* at the book step, in both sheet and full-scr
 > - **Full screen:** Check this to show the book, chapter and verse choosers on the whole screen
 >     instead of in a sheet. The change applies immediately and is remembered; uncheck it to return
 >     to the sheet. On supported portrait screens, all 66 books of the standard canon fit at once.
->     General books and maps still use their entry sheet.
+>     On Android 15 and later with three-button navigation, the chooser background extends behind
+>     the navigation buttons without the system's shaded overlay. General books and maps still use
+>     their entry sheet.
 
 [![The full-screen Book Chooser](images/book-chooser-full-screen.png){ width="200" }](images/book-chooser-full-screen.png)
 

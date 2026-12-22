@@ -192,11 +192,12 @@ tasks.matching { it.name == "jvmTest" }.configureEach {
     systemProperty("repoRoot", rootProject.projectDir.absolutePath)
 }
 
-// Real desktop keyboard routing requires a display and must not run in headless jvmTest.
-// The test skips itself when no display is available.
+// Real keyboard routing needs a display with a window manager for AWT focus.
+// With Xvfb, start a window manager such as openbox before running this task.
+// The test skips without a display and reports a focus timeout without a working window manager.
 tasks.register<Test>("jvmChooserWindowTest") {
     group = "verification"
-    description = "Runs the real-window chooser keyboard regression (needs DISPLAY)."
+    description = "Runs the real-window chooser keyboard regression (needs DISPLAY and a window manager, e.g. openbox)."
     val testCompilation = kotlin.jvm().compilations.getByName("test")
     testClassesDirs = testCompilation.output.classesDirs
     classpath = testCompilation.output.allOutputs + testCompilation.runtimeDependencyFiles!!

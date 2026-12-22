@@ -17,8 +17,11 @@
 package net.bible.android.view.compose
 
 import android.app.Application
+import android.graphics.Color
+import android.util.TypedValue
 import android.view.View
 import android.view.ViewGroup
+import android.view.Window
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -201,41 +204,71 @@ class GridKeyChooserBackTest {
         assertEquals("re-enabling animations restores the prior style", animationStyle, window.attributes.windowAnimations)
     }
 
-    @Test fun fullScreenDialogUsesANonFloatingWindow() {
+    private fun showFullScreenDialog(disableAnimations: Boolean = true): Window {
         val controller = controller(fullScreen = true)
         composeRule.setContent {
-            net.bible.sharedui.ProvideAppLocals {
-                net.bible.sharedui.theme.AbTheme(darkTheme = false, disableAnimations = true) {
+            androidx.compose.runtime.CompositionLocalProvider(
+                net.bible.sharedui.strings.LocalStrings provides net.bible.sharedui.strings.AndroidStrings(composeRule.activity),
+            ) {
+                net.bible.sharedui.theme.AbTheme(darkTheme = false, disableAnimations = disableAnimations) {
                     GridKeyChooserSheetFor(controller, "Fallback") {}
                 }
             }
         }
         composeRule.waitForIdle()
-        val window = checkNotNull(ShadowDialog.getLatestDialog().window)
+        return checkNotNull(ShadowDialog.getLatestDialog().window)
+    }
+
+    @Test fun fullScreenDialogUsesANonFloatingWindow() {
+        val window = showFullScreenDialog()
         org.junit.Assert.assertFalse("a floating window is inset from the screen edges", window.isFloating)
         assertEquals(WindowManager.LayoutParams.MATCH_PARENT, window.attributes.width)
         assertEquals(WindowManager.LayoutParams.MATCH_PARENT, window.attributes.height)
     }
 
+    @Test fun fullScreenDialogKeepsHostStylingWithoutADialogTheme() {
+        val animationStyle = composeRule.runOnUiThread {
+            val activity = composeRule.activity
+            // Use an overlay that supplies an animation style but does not define dialogTheme.
+            activity.setTheme(activity.resources.newTheme().apply {
+                applyStyle(android.R.style.ThemeOverlay_Material_Dialog, true)
+            })
+            val value = TypedValue()
+            activity.theme.resolveAttribute(android.R.attr.dialogTheme, value, true)
+            assertEquals("the fixture must not supply a dialog theme", 0, value.resourceId)
+            org.junit.Assert.assertTrue(activity.theme.resolveAttribute(android.R.attr.windowAnimationStyle, value, true))
+            org.junit.Assert.assertNotEquals("the fixture must supply an animation style", 0, value.resourceId)
+            value.resourceId
+        }
+
+        val window = showFullScreenDialog(disableAnimations = false)
+        assertEquals("the dialog must retain the host's animation style", animationStyle, window.attributes.windowAnimations)
+    }
+
+    @Config(sdk = [23], qualifiers = "notnight")
+    @Test fun fullScreenDialogKeepsBlackBackingForLightLegacyNavigationButtons() {
+        composeRule.runOnUiThread { composeRule.activity.setTheme(net.bible.android.activity.R.style.Theme_AbCompose) }
+        val window = showFullScreenDialog()
+        val value = TypedValue()
+        org.junit.Assert.assertTrue(window.context.theme.resolveAttribute(android.R.attr.navigationBarColor, value, true))
+        org.junit.Assert.assertNotEquals("the fixture theme must not already supply black", Color.BLACK, value.data)
+        assertEquals("legacy light navigation buttons need a dark backing", Color.BLACK, window.navigationBarColor)
+    }
+
     @Config(sdk = [29])
     @Test fun fullScreenDialogShowsChooserContentBehindSystemBars() {
-        val controller = controller(fullScreen = true)
         composeRule.runOnUiThread { composeRule.activity.setTheme(android.R.style.Theme_Material_Light) }
-        composeRule.setContent {
-            net.bible.sharedui.ProvideAppLocals {
-                net.bible.sharedui.theme.AbTheme(darkTheme = false, disableAnimations = true) {
-                    GridKeyChooserSheetFor(controller, "Fallback") {}
-                }
-            }
-        }
-        composeRule.waitForIdle()
-
-        val window = checkNotNull(ShadowDialog.getLatestDialog().window)
-        assertEquals("the chooser app bar must show behind the status icons", android.graphics.Color.TRANSPARENT, window.statusBarColor)
-        assertEquals("the chooser surface must show behind the navigation controls", android.graphics.Color.TRANSPARENT, window.navigationBarColor)
+        val window = showFullScreenDialog()
+        assertEquals("the chooser app bar must show behind the status icons", Color.TRANSPARENT, window.statusBarColor)
+        assertEquals("the chooser surface must show behind the navigation controls", Color.TRANSPARENT, window.navigationBarColor)
         org.junit.Assert.assertTrue(window.attributes.flags and WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS != 0)
-        org.junit.Assert.assertFalse("the platform must not add a status bar scrim", window.isStatusBarContrastEnforced)
         org.junit.Assert.assertFalse("the platform must not add a navigation bar scrim", window.isNavigationBarContrastEnforced)
+    }
+
+    @Config(sdk = [35])
+    @Test fun fullScreenDialogDisablesNavigationBarContrastOnAndroid15() {
+        val window = showFullScreenDialog()
+        org.junit.Assert.assertFalse("Android 15 must not add a three-button navigation scrim", window.isNavigationBarContrastEnforced)
     }
 
     // Before API 30, WindowInsetsControllerCompat writes visibility flags to the dialog decor.

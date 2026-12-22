@@ -43,8 +43,9 @@ import kotlin.test.assertTrue
 class GridChooserWindowLiveTest {
     @Test
     fun escapeReturnsFromChapterToBooksWithoutClosing() {
-        assumeTrue("no DISPLAY", !System.getenv("DISPLAY").isNullOrEmpty())
-        assumeTrue("headless AWT", !GraphicsEnvironment.isHeadless())
+        assumeTrue("Requires DISPLAY with a running window manager (e.g. openbox under Xvfb)",
+            !System.getenv("DISPLAY").isNullOrEmpty())
+        assumeTrue("Requires non-headless AWT", !GraphicsEnvironment.isHeadless())
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
         val controller = GridChoosePassageController(
             scope = scope,
@@ -86,7 +87,7 @@ class GridChooserWindowLiveTest {
                 }
             }
             val host = checkNotNull(window)
-            await("chooser window to become focused") {
+            await("chooser window to become focused (a running window manager such as openbox is required under Xvfb)") {
                 val manager = KeyboardFocusManager.getCurrentKeyboardFocusManager()
                 val active = manager.focusedWindow
                 composed.get() && active != null && isOwnedBy(active, host) && manager.focusOwner != null
