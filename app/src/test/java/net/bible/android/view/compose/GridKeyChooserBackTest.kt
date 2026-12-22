@@ -217,6 +217,27 @@ class GridKeyChooserBackTest {
         assertEquals(WindowManager.LayoutParams.MATCH_PARENT, window.attributes.height)
     }
 
+    @Config(sdk = [34])
+    @Test fun fullScreenDialogShowsChooserContentBehindSystemBars() {
+        val controller = controller(fullScreen = true)
+        composeRule.runOnUiThread { composeRule.activity.setTheme(android.R.style.Theme_Material_Light) }
+        composeRule.setContent {
+            net.bible.sharedui.ProvideAppLocals {
+                net.bible.sharedui.theme.AbTheme(darkTheme = false, disableAnimations = true) {
+                    GridKeyChooserSheetFor(controller, "Fallback") {}
+                }
+            }
+        }
+        composeRule.waitForIdle()
+
+        val window = checkNotNull(ShadowDialog.getLatestDialog().window)
+        assertEquals("the chooser app bar must show behind the status icons", android.graphics.Color.TRANSPARENT, window.statusBarColor)
+        assertEquals("the chooser surface must show behind the navigation controls", android.graphics.Color.TRANSPARENT, window.navigationBarColor)
+        org.junit.Assert.assertTrue(window.attributes.flags and WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS != 0)
+        org.junit.Assert.assertFalse("the platform must not add a status bar scrim", window.isStatusBarContrastEnforced)
+        org.junit.Assert.assertFalse("the platform must not add a navigation bar scrim", window.isNavigationBarContrastEnforced)
+    }
+
     // Before API 30, WindowInsetsControllerCompat writes visibility flags to the dialog decor.
     // API 30+ requests visibility through WindowInsetsController instead of updating those flags.
     @Config(sdk = [29])
