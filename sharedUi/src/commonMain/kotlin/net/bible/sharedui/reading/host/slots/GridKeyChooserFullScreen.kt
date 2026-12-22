@@ -1,6 +1,5 @@
 package net.bible.sharedui.reading.host.slots
 
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
@@ -24,15 +23,9 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalWindowInfo
-import androidx.compose.ui.window.Dialog
 import net.bible.sharedcore.navigation.GridChoosePassageController
 import net.bible.sharedcore.navigation.GridStep
 import net.bible.sharedui.PlatformBackHandler
@@ -68,10 +61,9 @@ internal fun GridKeyChooserFullScreen(
     val hostSize = LocalWindowInfo.current.containerSize
     val isPortrait = hostSize.height > hostSize.width
     val back = { if (!controller.back()) onClose() }
-    Dialog(onDismissRequest = back, properties = gridChooserDialogProperties(LocalDisableAnimations.current)) {
+    GridChooserDialog(disableAnimations = LocalDisableAnimations.current, onDismissRequest = back) {
         OutsideSheetCap {
             EscapeClosesDialog()
-            GridChooserWindowAnimation(LocalDisableAnimations.current)
             NoDialogDim()
             MirrorHostSystemBars()
             DialogEdgeToEdge(darkIcons = TopAppBarDefaults.topAppBarColors().containerColor.luminance() > 0.5f)
@@ -79,12 +71,7 @@ internal fun GridKeyChooserFullScreen(
             // The dialog owns its own window; its app bar must not recolour the activity's bars.
             CompositionLocalProvider(LocalSystemBarSync provides { _, _ -> }) {
                 Surface(
-                    Modifier.fillMaxSize().testTag("gridKeyChooserFullScreen").onPreviewKeyEvent {
-                        if (it.key == Key.Escape) {
-                            if (it.type == KeyEventType.KeyUp) back()
-                            true
-                        } else false
-                    }.focusable(),
+                    Modifier.fillMaxSize().testTag("gridKeyChooserFullScreen"),
                     color = MaterialTheme.colorScheme.surface,
                 ) {
                     Column(Modifier.fillMaxSize()) {

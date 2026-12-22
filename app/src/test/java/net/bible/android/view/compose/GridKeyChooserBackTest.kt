@@ -179,6 +179,7 @@ class GridKeyChooserBackTest {
     @Test fun disablingAnimationsClearsAndRestoresDialogWindowAnimation() {
         val controller = controller(fullScreen = true)
         val disabled = androidx.compose.runtime.mutableStateOf(false)
+        composeRule.runOnUiThread { composeRule.activity.setTheme(android.R.style.Theme_Material_Light_Dialog) }
         composeRule.setContent {
             androidx.compose.runtime.CompositionLocalProvider(
                 net.bible.sharedui.strings.LocalStrings provides net.bible.sharedui.strings.AndroidStrings(composeRule.activity),
@@ -190,9 +191,8 @@ class GridKeyChooserBackTest {
         }
         composeRule.waitForIdle()
         val window = (ShadowDialog.getLatestDialog() as androidx.activity.ComponentDialog).window!!
-        val animationStyle = android.R.style.Animation_Dialog
-        composeRule.runOnIdle { window.setWindowAnimations(animationStyle) }
-        assertEquals(animationStyle, window.attributes.windowAnimations)
+        val animationStyle = window.attributes.windowAnimations
+        org.junit.Assert.assertNotEquals("the fixture must supply an animation style", 0, animationStyle)
         composeRule.runOnIdle { disabled.value = true }
         composeRule.waitForIdle()
         assertEquals("disabled animations must clear the dialog window animation", 0, window.attributes.windowAnimations)

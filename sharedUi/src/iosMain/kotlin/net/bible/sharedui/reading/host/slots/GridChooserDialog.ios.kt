@@ -2,11 +2,12 @@ package net.bible.sharedui.reading.host.slots
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import net.bible.sharedui.components.textPageDialogProperties
 
 @OptIn(ExperimentalComposeUiApi::class)
-internal actual fun gridChooserDialogProperties(disableAnimations: Boolean): DialogProperties =
+internal fun gridChooserDialogProperties(disableAnimations: Boolean): DialogProperties =
     if (!disableAnimations) textPageDialogProperties(dismissOnBackPress = true) else DialogProperties(
         dismissOnBackPress = true,
         dismissOnClickOutside = false,
@@ -15,4 +16,8 @@ internal actual fun gridChooserDialogProperties(disableAnimations: Boolean): Dia
     )
 
 @Composable
-internal actual fun GridChooserWindowAnimation(disableAnimations: Boolean) = Unit
+internal actual fun GridChooserDialog(
+    disableAnimations: Boolean,
+    onDismissRequest: () -> Unit,
+    content: @Composable () -> Unit,
+) = Dialog(onDismissRequest, gridChooserDialogProperties(disableAnimations), content)
