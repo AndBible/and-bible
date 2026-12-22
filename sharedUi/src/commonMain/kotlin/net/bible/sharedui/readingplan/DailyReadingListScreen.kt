@@ -15,6 +15,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.dp
 import net.bible.sharedcore.readingplan.DayEntry
 import net.bible.sharedcore.readingplan.ReadingPlanError
 import net.bible.sharedui.components.AbErrorDialog
@@ -25,13 +27,14 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import net.bible.sharedui.components.volumeScrollTarget
 import net.bible.sharedui.components.currentRowHighlight
 
-/** Rows left visible above the current day when the list opens at it. */
-private const val ROWS_ABOVE_CURRENT_DAY = 2
+/** Earlier days left visible above the current one; a fixed height, so a large font cannot push the day off screen. */
+private val CONTEXT_ABOVE_CURRENT_DAY = 96.dp
 
 /**
- * The plan's day list. It opens at the current day ([DayEntry.isCurrent]) and then leaves the scroll position to the
- * user: it is moved again only when the screen is entered anew and the current day (or the plan) is no longer the one
- * it was positioned for (Done popping back onto a retained list).
+ * The plan's day list. It opens at the current day ([DayEntry.isCurrent]), or at the top if no day is current, and
+ * then leaves the scroll position to the user: it is moved again only when the screen is entered anew and either the
+ * current day (or the plan) is no longer the one it was positioned for, or [consumeReturnToCurrentDay] says the user
+ * came here by Done.
  */
 @Composable
 fun DailyReadingListScreen(
@@ -41,20 +44,25 @@ fun DailyReadingListScreen(
     onSelect: (Int) -> Unit,
     onDismissError: () -> Unit,
     onNavigateUp: () -> Unit,
+    consumeReturnToCurrentDay: () -> Boolean = { false },
 ) {
     val strings = LocalStrings.current
     AbScaffold(title = title, onNavigateUp = onNavigateUp, actions = { AbHelpOverflowMenu(DocsLink.READING_PLANS) }) { padding ->
         val listState = rememberLazyListState()
         var positionedFor by rememberSaveable { mutableStateOf<String?>(null) }
-        val currentIndex = days.indexOfFirst { it.isCurrent }
-        if (currentIndex >= 0) {
+        if (days.isNotEmpty()) {
+            val contextAbove = with(LocalDensity.current) { CONTEXT_ABOVE_CURRENT_DAY.roundToPx() }
             // Once per composition, when the rows first arrive: requested before they are measured, so the
             // list is never drawn at day 1 first.
             remember {
-                val current = days[currentIndex].let { "${it.planCode}/${it.day}" }
-                if (positionedFor != current) {
-                    listState.requestScrollToItem((currentIndex - ROWS_ABOVE_CURRENT_DAY).coerceAtLeast(0))
-                    positionedFor = current
+                val currentIndex = days.indexOfFirst { it.isCurrent }
+                val current = days.getOrNull(currentIndex)
+                val position = "${days.first().planCode}/${current?.day}"
+                val returning = consumeReturnToCurrentDay()
+                if (returning || positionedFor != position) {
+                    if (current != null) listState.requestScrollToItem(currentIndex, -contextAbove)
+                    else listState.requestScrollToItem(0)
+                    positionedFor = position
                 }
             }
         }

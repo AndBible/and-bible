@@ -4,6 +4,10 @@ package net.bible.sharedui.readingplan
 
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.unit.Density
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -22,6 +26,7 @@ import net.bible.sharedcore.readingplan.DayEntry
 import net.bible.sharedui.strings.LocalStrings
 import net.bible.sharedui.strings.iosStrings
 import kotlin.test.Test
+import kotlin.test.assertTrue
 
 /** The day list opens at the plan's current day and afterwards leaves the user's scrolling alone (#4344). */
 class DailyReadingListScreenTest {
@@ -54,7 +59,7 @@ class DailyReadingListScreenTest {
         waitForIdle()
     }
 
-    /** Leaves the destination and comes back, with [while_] applied meanwhile (the controller reloads from empty). */
+    /** Leaves the destination and comes back, bringing [loaded] as the rows (the controller reloads from empty). */
     private fun ComposeUiTest.reenter(state: State, loaded: List<DayEntry>) {
         state.shown = false
         waitForIdle()
@@ -69,8 +74,29 @@ class DailyReadingListScreenTest {
         state.days = days(200)
         waitForIdle()
         onNodeWithText("Day 200").assertIsDisplayed().assertIsSelected()
-        onNodeWithText("Day 198").assertIsDisplayed()
-        onNodeWithText("Day 197").assertDoesNotExist()
+        onNodeWithText("Day 199").assertIsDisplayed()
+        onNodeWithText("Day 196").assertDoesNotExist()
+    }
+
+    /** Ten readings a day at 200 % font in a landscape phone: the context above must not push the day off screen. */
+    @Test fun aLargeFontInAShortViewportStillShowsTheCurrentDay() = runComposeUiTest {
+        val readings = (1..10).joinToString("; ") { "Deuteronomy $it" }
+        setContent {
+            val density = LocalDensity.current.density
+            CompositionLocalProvider(
+                LocalStrings provides iosStrings("en"),
+                LocalDensity provides Density(density, fontScale = 2f),
+            ) {
+                Box(Modifier.size(640.dp, 320.dp)) {
+                    DailyReadingListScreen("Plan", days(200).map { it.copy(secondary = readings) }, null, {}, {}, {})
+                }
+            }
+        }
+        waitForIdle()
+        val list = onNode(hasScrollToIndexAction()).getUnclippedBoundsInRoot()
+        val current = onNodeWithText("Day 200").getUnclippedBoundsInRoot()
+        val contextAbove = current.top - list.top
+        assertTrue(contextAbove >= 0.dp && contextAbove <= 97.dp, "current day starts $contextAbove below the list top")
     }
 
     @Test fun firstDay() = run(days(1)) {

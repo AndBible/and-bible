@@ -96,17 +96,17 @@ class ReadingPlanControl constructor(
     } catch (e: kotlinx.coroutines.CancellationException) { throw e }
     catch (e: Exception) { false }
 
-    /** The day the user is on: for a date-based plan today's day, else the stored current day. */
-    suspend fun currentPlanDay(planCode: String = currentPlanCode): Int {
-            return if (readingPlanTextDao.getReading(planCode, 1).isDateBasedPlan) {
-                val todayStart = calendar.startOfToday()
-                readingPlanTextDao.getReadingList(planCode).find {
-                    it.readingDate?.getTime() == todayStart
-                }?.day ?: 1
-            } else {
-                readingPlanRepo.getCurrentDay(planCode)
-            }
-    }
+    /** The day the user is on: for a date-based plan today's day (day 1 if it has none), else the stored current day. */
+    suspend fun currentPlanDay(planCode: String = currentPlanCode): Int = currentPlanDayOrNull(planCode) ?: 1
+
+    /** Like [currentPlanDay], but null for a date-based plan that has no day for today. */
+    suspend fun currentPlanDayOrNull(planCode: String = currentPlanCode): Int? =
+        if (readingPlanTextDao.getReading(planCode, 1).isDateBasedPlan) {
+            val todayStart = calendar.startOfToday()
+            readingPlanTextDao.getReadingList(planCode).find { it.readingDate?.getTime() == todayStart }?.day
+        } else {
+            readingPlanRepo.getCurrentDay(planCode)
+        }
 
     /** Stores the current day (not for date-based plans) and returns once the write has landed, so a read after it sees it. */
     private suspend fun setCurrentPlanDay(day: Int) {

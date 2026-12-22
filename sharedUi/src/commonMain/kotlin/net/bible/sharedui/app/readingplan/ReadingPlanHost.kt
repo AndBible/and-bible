@@ -2,6 +2,9 @@
 
 package net.bible.sharedui.app.readingplan
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.navigation.NavHostController
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
@@ -144,6 +147,12 @@ class ReadingPlanHost(
     /** Classic's "the selector was already offered once" memory, see [offerReadingPlanSelector]. */
     private var readingPlanSelectorOffered = false
 
+    /**
+     * Set by Done: the day list it shows goes to the current day even if it kept the user's place otherwise. The list
+     * consumes it, so it is not part of [ReadingPlanRecreationState]: a restored list never jumps again.
+     */
+    private var dayListReturnRequested by mutableStateOf(false)
+
     /** What [loadReadingPlanDay] last landed on; the graph turns it into the history route. */
     val loadedReadingDay = MutableStateFlow<LoadedReadingDay?>(null)
 
@@ -201,7 +210,7 @@ class ReadingPlanHost(
                         scope = scope,
                         loadDays = {
                             val planCode = readingPlanControl.currentPlanCode
-                            val currentDay = readingPlanControl.currentPlanDay(planCode)
+                            val currentDay = readingPlanControl.currentPlanDayOrNull(planCode)
                             readingPlanControl.currentPlansReadingList().map {
                                 DayEntry(it.day, readingPlanDayPrimaryText(it), it.readingsDesc, it.day == currentDay, planCode)
                             }
@@ -211,6 +220,7 @@ class ReadingPlanHost(
                 },
                 subscribeEvents = { onReadingPlansChanged -> subscribeReadingPlansUpdated(onReadingPlansChanged) },
                 title = strings.readingPlanTitle,
+                consumeReturnToCurrentDay = { dayListReturnRequested.also { dayListReturnRequested = false } },
             ),
             selector = SelectorDeps(
                 refreshMetadata = { controller -> refreshReadingPlanMetadata {
@@ -275,6 +285,7 @@ class ReadingPlanHost(
     /** Done with no next day to show: the day list, popping to it when the user came through it. */
     private fun showDayList() {
         val controller = navController
+        dayListReturnRequested = controller != null
         if (controller != null) controller.showPlanListOrPopTo(NavRoutes.READING_PLAN_DAY_LIST) else returnToReadingOrFinish()
     }
 
