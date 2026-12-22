@@ -115,10 +115,19 @@ class SnapWorkflowTest {
         assertTrue(Regex("""beta-\*\) channel=beta""").containsMatchIn(step))
         assertTrue(Regex("""production-\*\) channel=stable""").containsMatchIn(step))
         assertTrue(step.contains("*) echo \"Unexpected tag"), "any other tag is refused")
-        assertTrue(step.contains("snapcraft upload --release=\"\$channel\""), "plain upload to the mapped channel")
+        assertTrue(step.contains("snapcraft upload --release=\"\$channels\""), "plain upload to the mapped channels")
+        assertTrue(step.contains("channels=\"\$channel\""), "the mapped channel is the default")
         assertFalse(step.contains("list-revisions"), "no lookup of earlier revisions")
         assertFalse(Regex("""snapcraft\s+release""").containsMatchIn(step), "no promotion of an existing revision")
         assertTrue(step.contains("Snap published:"), "prints the line github-release.sh reads")
+    }
+
+    /** Users of a filled beta channel do not follow stable, so production must reach them, but never as a downgrade. */
+    @Test
+    fun productionAlsoGoesToABetaChannelThatHoldsNoNewerVersion() {
+        assertTrue(publishStep.contains("if [[ \"\$channel\" == stable ]]; then"), "beta tags never touch another channel")
+        assertTrue(publishStep.contains("(( BASH_REMATCH[1] <= \${REF_NAME#production-} )); then channels=stable,beta"))
+        assertTrue(publishStep.contains("released to stable only"), "an unreadable beta channel does not stop the release")
     }
 
     @Test
