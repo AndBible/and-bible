@@ -409,7 +409,9 @@ including after restoring a database backup.
     you can choose another image without restarting or resetting your data.
     In the Colors sheet and its background image chooser, swipe down on the
     contents to dismiss the page if it fits without scrolling. If it scrolls,
-    swipe down from the title bar instead.
+    swipe down from the title bar instead. In the background image chooser or
+    color picker, swiping down, tapping outside, or using the system Back action
+    returns to Colors. The same actions on the Colors page close the sheet.
     These day and night sections do not switch the app's theme. If the ⋮ menu has no
     `Night mode` item, set **Application preferences → Application behavior →
     Night mode switching → Manual**, then use **⋮ → Night mode**.

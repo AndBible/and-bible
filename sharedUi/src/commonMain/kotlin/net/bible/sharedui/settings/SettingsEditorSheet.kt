@@ -43,11 +43,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
 import net.bible.sharedcore.settings.SettingsEditorPage
 import net.bible.sharedcore.settings.SettingsEditorStack
 import net.bible.sharedcore.settings.SettingsItem
@@ -68,8 +70,8 @@ import net.bible.sharedui.strings.LocalStrings
  * [onDismiss] is wired to the sheet's single `onDismissRequest`. Material3 gives one callback for
  * back, scrim tap and swipe-down and they cannot be told apart, and `BackHandler` cannot live in
  * commonMain — so a host maps it to `SettingsEditorStack.pop()`, which steps back one page and
- * closes at depth 1. That is deliberate: DO NOT "fix" it into a whole-sheet dismiss, or the page
- * stack becomes unreachable by back. [onClose] is the header ✕, which always closes outright.
+ * closes at depth 1. When [showBack] indicates a parent page, the shell shows the sheet again after
+ * Material hides it. The header back arrow pops without hiding; [onClose] always closes outright.
  *
  * ROBORAZZI: never capture this composable with a non-null [page]. Forcing a `ModalBottomSheet` open
  * in a capture hangs Roborazzi and takes the whole `:app` suite with it. Golden the page's `*Content`
@@ -91,7 +93,17 @@ fun SettingsEditorSheet(
     // height. Setting it HERE covers ColorSettingsEditorSheet, TextSettingRowEditorSheet and
     // GenericSettingsEditorSheet at once — all three reach Material3's sheet only through this shell.
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    AbModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState, showDragHandle = false) {
+    val scope = rememberCoroutineScope()
+    AbModalBottomSheet(
+        onDismissRequest = {
+            onDismiss()
+            // Material has already hidden this state. Popping replaces the body but does not
+            // replay Material's opening effect, so only a dismiss with a parent reopens it.
+            if (showBack) scope.launch { sheetState.show() }
+        },
+        sheetState = sheetState,
+        showDragHandle = false,
+    ) {
         Column(modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 8.dp),
