@@ -1,3 +1,9 @@
+• Yeni: tam ekran kitap ve bölüm seçici (menüsündeki seçenek)
+• Listeyi kaydırmak artık paneli yanlışlıkla kapatmıyor
+• Uzun notları düzenlerken Kutsal Kitap metni yerinde kalıyor
+• Daha hızlı yer imi listesi
+• Mac'te iletişim kutusu kapanırken oluşan çökme düzeltildi
+
 AndBible 6.0: iPhone, iPad ve Mac için tek Kutsal Kitap çalışma uygulaması, artık Windows ve Linux'ta da.
 
 • Tüm platformlarda ortak, daha net menü ve iletişim kutularıyla yenilenmiş arayüz

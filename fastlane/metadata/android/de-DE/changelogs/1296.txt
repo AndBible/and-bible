@@ -1,0 +1,7 @@
+• Neu: Buch- und Kapitelauswahl im Vollbild (Option im Menü der Auswahl)
+• Scrollen in einer Liste schließt das Fenster nicht mehr versehentlich
+• Der Bibeltext bleibt beim Bearbeiten langer Notizen ruhig stehen
+• Schnellere Lesezeichenliste
+• Weitere Korrekturen und Verbesserungen
+
+AndBible 6.0: eine Bibelstudien-App für alle Plattformen, jetzt auch für Windows, Mac und Linux. Vor dem Update ein Backup erstellen. Alle Änderungen: andbible.org

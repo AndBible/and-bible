@@ -1,3 +1,9 @@
+• Új: teljes képernyős könyv- és fejezetválasztó (a menüjében kapcsolható be)
+• A lista görgetése már nem zárja be véletlenül a panelt
+• A bibliai szöveg nem mozdul el hosszú jegyzetek szerkesztésekor
+• Gyorsabb könyvjelzőlista
+• Javítva: összeomlás Macen párbeszédablak bezárásakor
+
 AndBible 6.0: egy bibliatanulmányozó alkalmazás iPhone-ra, iPadre és Mac-re, mostantól Windowson és Linuxon is.
 
 • Megújult felület, minden platformon azonos, áttekinthetőbb menükkel és párbeszédablakokkal

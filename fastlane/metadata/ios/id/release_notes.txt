@@ -1,3 +1,9 @@
+• Baru: pemilih kitab dan pasal layar penuh (opsi di menunya)
+• Menggulir daftar tidak lagi menutup panelnya secara tidak sengaja
+• Teks Alkitab tetap diam saat Anda mengedit catatan panjang
+• Daftar penanda buku lebih cepat
+• Memperbaiki crash di Mac saat dialog ditutup
+
 AndBible 6.0: satu aplikasi studi Alkitab untuk iPhone, iPad, dan Mac Anda, kini juga di Windows dan Linux.
 
 • Antarmuka baru yang sama di semua platform, dengan menu dan dialog yang lebih jelas

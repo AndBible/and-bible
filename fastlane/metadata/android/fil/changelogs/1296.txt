@@ -1,0 +1,7 @@
+• Bago: full-screen na pagpili ng aklat at kabanata (opsyon sa menu nito)
+• Hindi na aksidenteng nagsasara ang panel kapag nag-scroll ng listahan
+• Hindi gumagalaw ang teksto ng Bibliya habang nag-e-edit ng mahabang tala
+• Mas mabilis na listahan ng bookmark
+• Iba pang pag-aayos at pagpapahusay
+
+AndBible 6.0: app sa pag-aaral ng Bibliya sa lahat ng platform, nasa Windows, Mac at Linux na rin, may bagong itsura. Mag-backup bago mag-update. Mga pagbabago: andbible.org

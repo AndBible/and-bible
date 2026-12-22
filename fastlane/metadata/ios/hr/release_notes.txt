@@ -1,3 +1,9 @@
+• Novo: odabir knjige i poglavlja preko cijelog zaslona (opcija u izborniku)
+• Pomicanje popisa više slučajno ne zatvara njegovu ploču
+• Biblijski tekst miruje dok uređujete duge bilješke
+• Brži popis straničnika
+• Ispravljeno rušenje na Macu pri zatvaranju dijaloga
+
 AndBible 6.0: jedna aplikacija za proučavanje Biblije za iPhone, iPad i Mac, sada i za Windows i Linux.
 
 • Obnovljeno sučelje, isto na svim platformama, s preglednijim izbornicima i dijalozima

@@ -1,0 +1,7 @@
+• Uutta: kirjan ja luvun valinta koko näytöllä (asetus valitsimen valikossa)
+• Luettelon vieritys ei enää sulje paneelia vahingossa
+• Raamatun teksti pysyy paikallaan pitkiä muistiinpanoja muokatessa
+• Nopeampi kirjanmerkkiluettelo
+• Muita korjauksia ja parannuksia
+
+AndBible 6.0: raamatuntutkimus kaikilla alustoilla, nyt myös Windowsilla, Macilla ja Linuxilla, uudistetulla käyttöliittymällä. Tee varmuuskopio ennen päivitystä. Muutokset: andbible.org

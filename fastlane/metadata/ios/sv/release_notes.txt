@@ -1,3 +1,9 @@
+• Nytt: välj bok och kapitel i helskärm (alternativ i menyn)
+• Att rulla i en lista stänger inte längre panelen av misstag
+• Bibeltexten står still medan du redigerar långa anteckningar
+• Snabbare bokmärkeslista
+• Rättat en krasch på Mac när en dialogruta stängs
+
 AndBible 6.0: en bibelstudieapp för din iPhone, iPad och Mac, nu även på Windows och Linux.
 
 • Ett förnyat gränssnitt, gemensamt för alla plattformar, med tydligare menyer och dialoger

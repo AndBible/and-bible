@@ -1,0 +1,7 @@
+• Yeni: tam ekranlı kitab və fəsil seçimi (menyusunda seçim)
+• Siyahını sürüşdürmək artıq paneli təsadüfən bağlamır
+• Uzun qeydləri redaktə edərkən Müqəddəs Kitab mətni yerində qalır
+• Daha sürətli əlfəcin siyahısı
+• Digər düzəlişlər və təkmilləşdirmələr
+
+AndBible 6.0: hər platformada vahid Müqəddəs Kitab proqramı, indi Windows, Mac və Linux-da da. Yeniləmədən əvvəl ehtiyat nüsxə çıxarın. Bütün dəyişikliklər: andbible.org

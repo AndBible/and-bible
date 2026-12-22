@@ -1,0 +1,7 @@
+• Nowość: pełnoekranowy wybór księgi i rozdziału (opcja w jego menu)
+• Przewijanie listy nie zamyka już przypadkowo panelu
+• Tekst Biblii nie przesuwa się podczas edycji długich notatek
+• Szybsza lista zakładek
+• Inne poprawki i ulepszenia
+
+AndBible 6.0: jedna aplikacja do studiowania Biblii także na Windows, Mac i Linux, z odnowionym interfejsem. Zrób kopię zapasową przed aktualizacją. Zmiany: andbible.org

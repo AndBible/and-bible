@@ -1,3 +1,9 @@
+• Nou: selector de carte și capitol pe tot ecranul (opțiune în meniul lui)
+• Derularea unei liste nu mai închide panoul din greșeală
+• Textul biblic rămâne pe loc când editezi notițe lungi
+• Listă de semne de carte mai rapidă
+• Remediată o blocare pe Mac la închiderea unui dialog
+
 AndBible 6.0: o singură aplicație de studiu biblic pentru iPhone, iPad și Mac, acum și pe Windows și Linux.
 
 • Interfață nouă pe toate platformele, cu meniuri și dialoguri mai clare

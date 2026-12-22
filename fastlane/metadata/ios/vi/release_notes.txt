@@ -1,3 +1,9 @@
+• Mới: chọn sách và chương toàn màn hình (tùy chọn trong menu của nó)
+• Cuộn danh sách không còn vô tình đóng bảng
+• Văn bản Kinh Thánh đứng yên khi bạn sửa ghi chú dài
+• Danh sách đánh dấu nhanh hơn
+• Sửa lỗi văng ứng dụng trên Mac khi đóng hộp thoại
+
 AndBible 6.0: một ứng dụng học Kinh Thánh cho iPhone, iPad và Mac, nay có cả trên Windows và Linux.
 
 • Giao diện mới cho mọi nền tảng, với menu và hộp thoại rõ ràng hơn

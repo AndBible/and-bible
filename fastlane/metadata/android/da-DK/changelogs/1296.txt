@@ -1,0 +1,7 @@
+• Nyt: vælg bog og kapitel i fuld skærm (mulighed i menuen)
+• Rulning i en liste lukker ikke længere panelet ved et uheld
+• Bibelteksten står stille, mens du redigerer lange noter
+• Hurtigere bogmærkeliste
+• Andre rettelser og forbedringer
+
+AndBible 6.0: én bibelstudieapp på alle platforme, nu også på Windows, Mac og Linux. Lav en sikkerhedskopi, før du opdaterer. Alle ændringer: andbible.org

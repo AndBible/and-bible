@@ -1,15 +1,7 @@
-- Optional full-screen book chooser with a "Full screen" menu item, fitted to the window (#4328)
-- Linux desktop app is also available from the Snap Store (fd7246c254)
-- Bottom sheets with content that fits can be swiped away, while overflowing lists keep their scrolling (#4330)
-- Android book chooser respects the no-animations setting, shows content behind the system bars, and has no navigation scrim on Android 15+ (#4328)
-- Volume keys page long forms and the Colors sheet by the visible height instead of a fixed step (#4340)
-- Bookmark previews load as rows scroll into view, and deleting a label no longer reloads every affected bookmark (#4336)
-- iOS on Mac or iPad with a trackpad no longer crashes when a hovered dialog or menu closes (#4335)
-- Swiping, tapping the scrim, or using system Back to dismiss a settings sheet reopens the parent settings page (#4339)
-- Reopened sheets start with correct predictive-back scaling (#4339)
-- Bible text no longer scrolls away while editing long bookmark notes (#4337)
-- Verse comparison starts with its heading at the top (#4338)
-- "Don't ask again" on the download prompt is saved immediately when tapped (#4335)
-- Destroyed activities are released from the activity holder, preventing stale references (#4318)
+• New: full-screen book and chapter chooser (option in its menu)
+• Scrolling a list no longer closes its panel by accident
+• The Bible text stays still while you edit long notes
+• Faster bookmark list
+• Other fixes and improvements
 
-AndBible 6.0: one Bible study app on every platform, now also on Windows, Mac and Linux. All changes: andbible.org
+AndBible 6.0: one Bible study app on every platform, now also on Windows, Mac and Linux. Make a backup before you update. All changes: andbible.org

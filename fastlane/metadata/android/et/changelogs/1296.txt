@@ -1,0 +1,7 @@
+• Uus: raamatu ja peatüki valik täisekraanil (valik selle menüüs)
+• Loendi kerimine ei sulge enam kogemata paneeli
+• Piiblitekst püsib pikkade märkmete muutmisel paigal
+• Kiirem järjehoidjate loend
+• Muud parandused ja täiustused
+
+AndBible 6.0: Piibliuurimise rakendus kõigil platvormidel, nüüd ka Windowsis, Macis ja Linuxis, uuendatud liidesega. Tee enne uuendamist varukoopia. Kõik muudatused: andbible.org

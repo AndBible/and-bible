@@ -1,0 +1,7 @@
+• Nou: selector de carte și capitol pe tot ecranul (opțiune în meniul lui)
+• Derularea unei liste nu mai închide panoul din greșeală
+• Textul biblic rămâne pe loc când editezi notițe lungi
+• Listă de semne de carte mai rapidă
+• Alte remedieri și îmbunătățiri
+
+AndBible 6.0: o singură aplicație de studiu biblic acum și pe Windows, Mac și Linux, cu interfață nouă. Fă un backup înainte de actualizare. Modificări: andbible.org

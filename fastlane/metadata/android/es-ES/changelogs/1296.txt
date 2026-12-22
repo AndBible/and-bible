@@ -1,0 +1,7 @@
+• Nuevo: selector de libro y capítulo a pantalla completa (opción en su menú)
+• Desplazar una lista ya no cierra su panel por accidente
+• El texto bíblico no se mueve al editar notas largas
+• Lista de marcadores más rápida
+• Otras correcciones y mejoras
+
+AndBible 6.0: estudio bíblico en todas las plataformas, ahora también en Windows, Mac y Linux, con interfaz renovada. Haz una copia antes de actualizar. Cambios: andbible.org

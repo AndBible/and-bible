@@ -1,3 +1,9 @@
+• New: full-screen book and chapter chooser (option in its menu)
+• Scrolling a list no longer closes its panel by accident
+• The Bible text stays still while you edit long notes
+• Faster bookmark list
+• Fixed a crash on Mac when a dialog closes
+
 AndBible 6.0: one Bible study app for your iPhone, iPad and Mac, now also on Windows and Linux.
 
 • A renewed interface, shared by every platform, with clearer menus and dialogs

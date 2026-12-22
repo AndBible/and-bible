@@ -1,3 +1,9 @@
+• Uutta: kirjan ja luvun valinta koko näytöllä (asetus valitsimen valikossa)
+• Luettelon vieritys ei enää sulje paneelia vahingossa
+• Raamatun teksti pysyy paikallaan pitkiä muistiinpanoja muokatessa
+• Nopeampi kirjanmerkkiluettelo
+• Korjattu kaatuminen Macissa, kun valintaikkuna suljetaan
+
 AndBible 6.0: yksi raamatuntutkimussovellus iPhonelle, iPadille ja Macille, nyt myös Windowsille ja Linuxille.
 
 • Uudistettu käyttöliittymä, yhteinen kaikille alustoille, selkeämmät valikot ja dialogit

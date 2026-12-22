@@ -1,0 +1,7 @@
+• Novo: celozaslonska izbira knjige in poglavja (možnost v njenem meniju)
+• Drsenje po seznamu ne zapre več plošče po nesreči
+• Svetopisemsko besedilo med urejanjem dolgih opomb miruje
+• Hitrejši seznam zaznamkov
+• Drugi popravki in izboljšave
+
+AndBible 6.0: ena aplikacija za študij Biblije zdaj tudi Windows, Mac in Linux, s prenovljenim vmesnikom. Pred posodobitvijo naredite varnostno kopijo. Spremembe: andbible.org
