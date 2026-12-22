@@ -18,9 +18,9 @@ class ToolbarButtonFitTest {
     @Test fun searchSpeakOrderedByRecency() {
         // narrow: only 1 slot after none of bible/comm/strongs (all hidden)
         val s = state(showBible = false, showCommentary = false, showStrongs = false)
-        val searchFirst = fitToolbarButtons(s, screenWidthPx = 300, density = 2f, searchMoreRecent = true)
-        val speakFirst = fitToolbarButtons(s, screenWidthPx = 300, density = 2f, searchMoreRecent = false)
-        assertEquals(listOf(ToolbarButton.SEARCH), searchFirst)   // 300*0.5/106 = 1
+        val searchFirst = fitToolbarButtons(s, screenWidthPx = 520, density = 2f, searchMoreRecent = true)
+        val speakFirst = fitToolbarButtons(s, screenWidthPx = 520, density = 2f, searchMoreRecent = false)
+        assertEquals(listOf(ToolbarButton.SEARCH), searchFirst)   // 260 dp: (260 - 96 - 112) / 48 = 1
         assertEquals(listOf(ToolbarButton.SPEAK), speakFirst)
     }
 
@@ -35,4 +35,33 @@ class ToolbarButtonFitTest {
         val r = fitToolbarButtons(s, screenWidthPx = 100000, density = 2f, searchMoreRecent = false)
         assertEquals(listOf(ToolbarButton.WORKSPACE), r) // speak excluded (not stopped), search excluded (not searchable)
     }
+
+    private val all = listOf(
+        ToolbarButton.BIBLE, ToolbarButton.COMMENTARY, ToolbarButton.STRONGS,
+        ToolbarButton.SEARCH, ToolbarButton.SPEAK, ToolbarButton.WORKSPACE,
+    )
+
+    private fun fit(widthDp: Int, density: Float = 1f) =
+        fitToolbarButtons(state(), (widthDp * density).toInt(), density, searchMoreRecent = true)
+
+    // #4346: menu (48) + overflow (48) + title (112) are reserved before any quick button.
+    @Test fun titleKeepsItsMinimumBelow320() = assertEquals(all.take(2), fit(319))
+
+    @Test fun at320OnlyTwoButtonsFit() {
+        assertEquals(all.take(2), fit(320))
+        assertEquals(all.take(2), fit(320, density = 2f))
+    }
+
+    @Test fun at360ThreeButtonsFit() {
+        assertEquals(all.take(3), fit(360))
+        assertEquals(all.take(3), fit(360, density = 2.625f))
+    }
+
+    // Wide screens stay limited by the half-width rule (53 dp per button): 500 * 0.5 / 53 = 4.
+    @Test fun wideScreenIsStillCappedAtHalfTheWidth() {
+        assertEquals(all.take(4), fit(500))
+        assertEquals(all, fit(1280))
+    }
+
+    @Test fun noButtonsWhenEvenOneWouldSqueezeTheTitle() = assertEquals(emptyList(), fit(250))
 }
