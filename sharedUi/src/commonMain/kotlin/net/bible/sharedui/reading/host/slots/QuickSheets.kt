@@ -38,6 +38,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -145,13 +146,35 @@ private fun GridKeyChooserSheet(slots: ReadingHostSlots, sheet: ReadingQuickShee
 @kotlin.native.HiddenFromObjC
 @Composable
 fun GridKeyChooserSheetFor(controller: GridChoosePassageController, fallbackTitle: String, onClose: () -> Unit) {
+    val options by controller.options.collectAsState()
+    val gridState = rememberLazyGridState()
+    val size = LocalWindowInfo.current.containerSize
+    val portrait = size.height >= size.width
+    var previousPortrait by remember(controller) { mutableStateOf(portrait) }
+    LaunchedEffect(controller, portrait) {
+        if (previousPortrait != portrait) {
+            previousPortrait = portrait
+            controller.refresh()
+        }
+    }
+    if (options.fullScreen) {
+        GridKeyChooserFullScreen(controller, fallbackTitle, onClose, gridState)
+    } else {
+        GridKeyChooserBottomSheet(controller, fallbackTitle, onClose, gridState)
+    }
+}
+
+@Composable
+private fun GridKeyChooserBottomSheet(
+    controller: GridChoosePassageController,
+    fallbackTitle: String,
+    onClose: () -> Unit,
+    gridState: LazyGridState,
+) {
     val ui by controller.ui.collectAsState()
     val rendered = ui
     val step by controller.step.collectAsState()
     val options by controller.options.collectAsState()
-    // A long grid (Psalms) still overflows its bound and needs the bottom fade; the fade must read
-    // the grid's own LazyGridState.
-    val gridState = rememberLazyGridState()
     AbQuickSheet(
         open = true,
         // Tracks the step: Genesis -> Genesis 1.

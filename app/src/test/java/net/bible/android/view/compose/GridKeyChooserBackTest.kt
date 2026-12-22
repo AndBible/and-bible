@@ -43,8 +43,8 @@ import org.robolectric.shadows.ShadowDialog
  * Spec §4.6 / Amendment D3, with a REAL back press: inside the grid key-chooser sheet, system back
  * pops the grid level first (the `PlatformBackHandler` inside the sheet content wins over Material's
  * own back handling because it registers later on the dialog's dispatcher), and only at the book step
- * does back close the sheet. The `:sharedUi` jvm test cannot do this: its `PlatformBackHandler` is a
- * no-op, so the ordering is only observable with the Android actual, here.
+ * does back close the sheet. This exercises the Android dialog's own dispatcher; JVM host tests
+ * exercise the corresponding host dispatcher separately.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [TEST_SDK], application = Application::class)
@@ -52,14 +52,14 @@ class GridKeyChooserBackTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 
-    private fun controller(): GridChoosePassageController {
+    private fun controller(fullScreen: Boolean = false): GridChoosePassageController {
         fun ui(step: GridStep) = GridUi(
             step = step, title = "Step-$step", columns = 1, showLongNames = false, showProgress = false,
             showDeutToggle = false, buttons = listOf(GridButton(0, "b")),
         )
         return GridChoosePassageController(
             scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined),
-            initialOptions = GridOptions(true, false, true, false, false, false),
+            initialOptions = GridOptions(true, false, true, false, false, false, fullScreen = fullScreen),
             buildStep = { step, _ -> ui(step) },
             onPersistOptions = {},
             onPickBook = { BookPick.GoChapter },
@@ -67,6 +67,73 @@ class GridKeyChooserBackTest {
             onPickVerse = { "x" },
             onFinish = {},
         )
+    }
+
+    @Test fun fullScreenSystemBackPopsStepsThenClosesWithoutReachingActivity() {
+        val controller = controller(fullScreen = true)
+        var closed = 0
+        var outer = 0
+        composeRule.setContent {
+            androidx.compose.runtime.CompositionLocalProvider(
+                net.bible.sharedui.strings.LocalStrings provides net.bible.sharedui.strings.AndroidStrings(composeRule.activity),
+            ) {
+                net.bible.sharedui.theme.AbTheme(darkTheme = false, disableAnimations = true) {
+                    net.bible.sharedui.PlatformBackHandler(true) { outer++ }
+                    GridKeyChooserSheetFor(controller, "Fallback") { closed++ }
+                }
+            }
+        }
+        composeRule.waitForIdle()
+        composeRule.onNode(androidx.compose.ui.test.hasTestTag("gridKeyChooserFullScreen")).assertExists()
+        composeRule.runOnIdle { controller.pick(0); controller.pick(0) }
+        composeRule.waitForIdle()
+        val dialog = ShadowDialog.getLatestDialog() as androidx.activity.ComponentDialog
+        for (expected in listOf(GridStep.CHAPTER, GridStep.BOOK)) {
+            dialog.onBackPressedDispatcher.onBackPressed()
+            composeRule.waitForIdle()
+            assertEquals(expected, controller.step.value)
+            assertEquals(0, outer)
+            assertEquals(0, closed)
+        }
+        dialog.onBackPressedDispatcher.onBackPressed()
+        composeRule.waitForIdle()
+        assertEquals(1, closed)
+        assertEquals(0, outer)
+    }
+
+    @Test fun closingFullScreenRestoresSystemBarColours() {
+        val controller = controller(fullScreen = true)
+        val open = androidx.compose.runtime.mutableStateOf(false)
+        composeRule.setContent {
+            net.bible.sharedui.ProvideAppLocals {
+                net.bible.sharedui.theme.AbTheme(darkTheme = false, disableAnimations = true) {
+                    if (open.value) GridKeyChooserSheetFor(controller, "Fallback") { open.value = false }
+                }
+            }
+        }
+        val window = composeRule.activity.window
+        composeRule.runOnIdle {
+            window.statusBarColor = android.graphics.Color.MAGENTA
+            window.navigationBarColor = android.graphics.Color.CYAN
+            window.decorView.systemUiVisibility = android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+        }
+        val status = window.statusBarColor
+        val navigation = window.navigationBarColor
+        val appearance = window.decorView.systemUiVisibility
+        composeRule.runOnIdle { open.value = true }
+        composeRule.waitForIdle()
+        composeRule.onNode(androidx.compose.ui.test.hasTestTag("gridKeyChooserFullScreen")).assertExists()
+        // A dialog must not write through the activity's LocalSystemBarSync even while open.
+        assertEquals(status, window.statusBarColor)
+        assertEquals(navigation, window.navigationBarColor)
+        assertEquals(appearance, window.decorView.systemUiVisibility)
+        val dialog = ShadowDialog.getLatestDialog() as androidx.activity.ComponentDialog
+        dialog.onBackPressedDispatcher.onBackPressed()
+        composeRule.waitForIdle()
+        assertEquals(false, open.value)
+        assertEquals(status, window.statusBarColor)
+        assertEquals(navigation, window.navigationBarColor)
+        assertEquals(appearance, window.decorView.systemUiVisibility)
     }
 
     @Test fun systemBackPopsTheGridLevelBeforeClosingTheSheet() {
