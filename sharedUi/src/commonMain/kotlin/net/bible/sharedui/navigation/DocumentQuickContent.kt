@@ -40,6 +40,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import net.bible.sharedcore.navigation.DocCategory
 import net.bible.sharedcore.navigation.DocRow
+import net.bible.sharedui.components.sheetUserScrollEnabled
 
 /**
  * One tab's worth of the document QUICK switch (spec §4.5): category icon, abbreviation + name,
@@ -64,7 +65,7 @@ fun DocumentQuickContent(
     // for the full rationale. Under the host's bounded `heightIn(max = AbSheetContentMaxHeight)`,
     // fillMaxSize sets minHeight = maxHeight, pinning the sheet at 400dp for the Recent tab's two or
     // three rows exactly as for a full document list.
-    LazyColumn(state = listState, modifier = modifier.fillMaxWidth()) {
+    LazyColumn(state = listState, userScrollEnabled = sheetUserScrollEnabled(listState), modifier = modifier.fillMaxWidth()) {
         itemsIndexed(rows, key = { _, row -> row.docId }) { index, row ->
             // Rows arrive sorted by type when grouped (see [buildDocumentQuickTabs]); a heading opens each run.
             if (groupHeader != null && (index == 0 || rows[index - 1].category != row.category)) {

@@ -28,7 +28,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
@@ -149,76 +148,78 @@ fun AbArrangementSheetContent(
      */
     extraContent: (@Composable () -> Unit)? = null,
 ) {
-    Column(modifier = modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
+    Column(modifier = modifier.fillMaxWidth()) {
         AbSheetHeader(title = labels.title, onClose = onClose)
-        Text(
-            resultCount,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 16.dp),
-        )
+        Column(Modifier.fillMaxWidth().sheetScroll(rememberScrollState())) {
+            Text(
+                resultCount,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 16.dp),
+            )
 
-        if (repositories.isNotEmpty()) {
-            SectionLabel(labels.repositoryLabel)
-            Column(Modifier.selectableGroup()) {
-                RadioRow(labels.allRepositories, selectedRepository == null) { onRepositoryChange(null) }
-                repositories.forEach { repo ->
-                    RadioRow(repo, selectedRepository == repo) { onRepositoryChange(repo) }
+            if (repositories.isNotEmpty()) {
+                SectionLabel(labels.repositoryLabel)
+                Column(Modifier.selectableGroup()) {
+                    RadioRow(labels.allRepositories, selectedRepository == null) { onRepositoryChange(null) }
+                    repositories.forEach { repo ->
+                        RadioRow(repo, selectedRepository == repo) { onRepositoryChange(repo) }
+                    }
                 }
             }
-        }
 
-        SectionLabel(labels.sortLabel)
-        AbReorderableColumn(
-            items = sort,
-            key = { it.key.name },
-            onMove = onMoveSort,
-            modifier = Modifier.heightIn(max = 392.dp),
-        ) { criterion, dragHandleModifier ->
+            SectionLabel(labels.sortLabel)
+            AbReorderableColumn(
+                items = sort,
+                key = { it.key.name },
+                onMove = onMoveSort,
+                modifier = Modifier.heightIn(max = 392.dp),
+            ) { criterion, dragHandleModifier ->
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        Icons.Filled.DragHandle,
+                        contentDescription = labels.reorderLabel,
+                        modifier = dragHandleModifier,
+                    )
+                    Spacer(Modifier.width(16.dp))
+                    Text(labels.sortKeyLabel(criterion.key), modifier = Modifier.weight(1f),
+                        style = MaterialTheme.typography.bodyLarge)
+                    IconButton(onClick = { onToggleDirection(criterion.key) }) {
+                        Icon(
+                            if (criterion.descending) Icons.Filled.ArrowDownward else Icons.Filled.ArrowUpward,
+                            contentDescription = if (criterion.descending) labels.descending else labels.ascending,
+                        )
+                    }
+                }
+            }
+
+            SectionLabel(labels.groupLabel)
+            Column(Modifier.selectableGroup()) {
+                groupKeys.forEach { key ->
+                    RadioRow(labels.groupKeyLabel(key), groupBy == key) { onGroupByChange(key) }
+                }
+            }
+
+            extraContent?.invoke()
+
             Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .toggleable(value = rememberSettings, role = Role.Switch, onValueChange = onRememberChange)
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(
-                    Icons.Filled.DragHandle,
-                    contentDescription = labels.reorderLabel,
-                    modifier = dragHandleModifier,
-                )
-                Spacer(Modifier.width(16.dp))
-                Text(labels.sortKeyLabel(criterion.key), modifier = Modifier.weight(1f),
-                    style = MaterialTheme.typography.bodyLarge)
-                IconButton(onClick = { onToggleDirection(criterion.key) }) {
-                    Icon(
-                        if (criterion.descending) Icons.Filled.ArrowDownward else Icons.Filled.ArrowUpward,
-                        contentDescription = if (criterion.descending) labels.descending else labels.ascending,
-                    )
-                }
+                Text(labels.rememberLabel, modifier = Modifier.weight(1f))
+                Switch(checked = rememberSettings, onCheckedChange = null)
             }
-        }
-
-        SectionLabel(labels.groupLabel)
-        Column(Modifier.selectableGroup()) {
-            groupKeys.forEach { key ->
-                RadioRow(labels.groupKeyLabel(key), groupBy == key) { onGroupByChange(key) }
+            TextButton(onClick = onReset, modifier = Modifier.padding(horizontal = 8.dp)) {
+                Text(labels.resetLabel)
             }
+            Spacer(Modifier.height(16.dp))
         }
-
-        extraContent?.invoke()
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .toggleable(value = rememberSettings, role = Role.Switch, onValueChange = onRememberChange)
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(labels.rememberLabel, modifier = Modifier.weight(1f))
-            Switch(checked = rememberSettings, onCheckedChange = null)
-        }
-        TextButton(onClick = onReset, modifier = Modifier.padding(horizontal = 8.dp)) {
-            Text(labels.resetLabel)
-        }
-        Spacer(Modifier.height(16.dp))
     }
 }
 

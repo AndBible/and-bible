@@ -67,6 +67,7 @@ import net.bible.sharedui.components.AbErrorDialog
 import net.bible.sharedui.components.AbLoadingIndicator
 import net.bible.sharedui.components.LocalAbSheetHeightCapped
 import net.bible.sharedui.components.keepScrollInSheetBody
+import net.bible.sharedui.components.sheetUserScrollEnabled
 import net.bible.sharedui.strings.LocalStrings
 import net.bible.sharedui.reading.readingShortcut
 import net.bible.sharedui.reading.searchFieldUsesCommandKeys
@@ -207,6 +208,7 @@ fun SearchSheetContent(
             )
             else -> LazyColumn(
                 state = listState,
+                userScrollEnabled = sheetUserScrollEnabled(listState),
                 contentPadding = PaddingValues(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 // Docked search uses a BottomSheetScaffold, without the modal sheet's scroll guard.

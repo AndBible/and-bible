@@ -90,6 +90,7 @@ import net.bible.sharedui.components.AbSearchImeRequest
 import net.bible.sharedui.components.AbTopBarSearchCallbacks
 import net.bible.sharedui.components.AbTopBarSearchState
 import net.bible.sharedui.components.selectionStateSemantics
+import net.bible.sharedui.components.sheetUserScrollEnabled
 import net.bible.sharedui.components.toggleStateSemantics
 import net.bible.sharedui.search.styledTextToAnnotatedString
 import net.bible.sharedui.strings.LocalStrings
@@ -277,7 +278,7 @@ internal fun ManageLabelsList(
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val shown = manageLabelsRowTogglesShown(mode, maxWidth)
         SideEffect { onRowTogglesShownChange(shown) }
-        LazyColumn(state = listState, modifier = modifier.fillMaxWidth()) {
+        LazyColumn(state = listState, userScrollEnabled = sheetUserScrollEnabled(listState), modifier = modifier.fillMaxWidth()) {
             items(rows, key = ::rowKey) { row ->
                 when (row) {
                     is ManageLabelsRow.Header -> CategoryHeaderRow(row.category, strings)
