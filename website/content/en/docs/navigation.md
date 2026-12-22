@@ -372,9 +372,10 @@ edge. In the desktop app, open the menu with ☰.
 
 ### Swipe in a Bottom Sheet
 
-Swiping inside a list or grid in a bottom sheet scrolls its contents. Reaching
-the top, even with a quick flick, does not pull the sheet down. To close the
-sheet, swipe down from its title bar or drag handle, or tap **×** if shown.
+If a list or grid in a bottom sheet needs scrolling, swipes inside it stay in
+the list, even when you flick past the top. To close the sheet, swipe down from
+its title bar or drag handle, or tap **×** if shown. If the contents fit without
+scrolling, you can also swipe down on the contents to close the sheet.
 
 ### Swipe Left/Right on Bible Text {#swipe-left-right-on-bible-text}
 
