@@ -57,7 +57,6 @@ internal actual fun GridChooserDialog(
             WindowCompat.setDecorFitsSystemWindows(window, false)
             window.setLayout(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)
             window.addFlags(LayoutParams.FLAG_LAYOUT_IN_SCREEN or LayoutParams.FLAG_LAYOUT_INSET_DECOR)
-            window.configureChooserSystemBars()
             val attributes = window.attributes
             if (Build.VERSION.SDK_INT >= 28) {
                 attributes.layoutInDisplayCutoutMode = LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
@@ -84,6 +83,8 @@ internal actual fun GridChooserDialog(
                 }
             }, FrameLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
             setContentView(frame)
+            // Installing the decor reloads contrast enforcement from the window theme.
+            window.configureChooserSystemBars()
         }
     }
     val window = checkNotNull(dialog.window)
@@ -102,14 +103,15 @@ internal actual fun GridChooserDialog(
 
 @Suppress("DEPRECATION") // Android 15+ enforces edge-to-edge without these window colours.
 private fun Window.configureChooserSystemBars() {
+    // Android 15+ still adds a contrast scrim in three-button navigation unless opted out.
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        isStatusBarContrastEnforced = false
+        isNavigationBarContrastEnforced = false
+    }
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) return
     clearFlags(LayoutParams.FLAG_TRANSLUCENT_STATUS or LayoutParams.FLAG_TRANSLUCENT_NAVIGATION)
     addFlags(LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
     statusBarColor = Color.TRANSPARENT
     // Android 6-7 can only draw light navigation buttons, even over a light chooser surface.
     navigationBarColor = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) Color.TRANSPARENT else Color.BLACK
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-        isStatusBarContrastEnforced = false
-        isNavigationBarContrastEnforced = false
-    }
 }
