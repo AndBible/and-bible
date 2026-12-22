@@ -106,6 +106,18 @@ class KeyChooserSheetEntryPointsTest {
     private fun navigator(page: CurrentPage) = AndroidReadingNavigator({ activity }).startKeyChooser(page)
 
     @Test fun launcherOpensTheSheetForABible() = assertOpensPassageSheet(::launcher) { it.currentBible }
+    @Test fun launcherOpensTheSheetForABibleWhenFullScreenIsOn() {
+        val settings = CommonUtils.settings
+        val previous = settings.getBoolean("book_grid_full_screen", false)
+        try {
+            settings.setBoolean("book_grid_full_screen", true)
+            assertEquals(true, settings.getBoolean("book_grid_full_screen", false))
+            assertOpensPassageSheet(::launcher) { it.currentBible }
+        } finally {
+            settings.setBoolean("book_grid_full_screen", previous)
+        }
+    }
+
     @Test fun launcherOpensTheSheetForACommentary() = assertOpensPassageSheet(::launcher) { it.currentCommentary }
     @Test fun launcherOpensTheSheetForMyNotes() = assertOpensPassageSheet(::launcher) { it.currentMyNotePage }
     @Test fun readingNavigatorCtrlKeyBOpensTheSheet() = assertOpensPassageSheet(::navigator) { it.currentBible }

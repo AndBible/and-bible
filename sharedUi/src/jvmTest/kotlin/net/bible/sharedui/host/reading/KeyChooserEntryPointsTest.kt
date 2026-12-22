@@ -151,6 +151,20 @@ class KeyChooserEntryPointsTest {
         assertGridSheet(host, awaitSheet(host))
     }
 
+    @Test fun pageCtrlKeyBOpensThePassageSheetWhenFullScreenIsOn() = withHost { host, control ->
+        val settings = KoinPlatform.getKoin().get<net.bible.sharedcore.platform.AppSettings>()
+        settings.setBoolean("book_grid_full_screen", true)
+        assertEquals(true, settings.getBoolean("book_grid_full_screen", false))
+        val engine = DesktopReadingPaneEngine(FakeWebEngine(), {}, koin = { KoinPlatform.getKoin() })
+        HostReadingWindows.bind(host, HostReadingReady.scope, KoinPlatform.getKoin(), Day, engine)
+        val id = control.activeWindow.id.toString()
+        val session = HostReadingWindows.sessionFor(id)
+        engine.attach(id, false, HostReadingWindows.bridgeFor(id), {}, { session.jsChannel.flush() })
+        session.jsChannel.markClientReady()
+        HostReadingWindows.bridgeFor(id).onKeyDown("CtrlKeyB")
+        assertGridSheet(host, awaitSheet(host))
+    }
+
     @Test fun keyChooserLauncherOpensThePassageSheet() = withHost { host, control ->
         HostRootLinks.attachReading(host.navigator, { _, _ -> false })
         val started = KoinPlatform.getKoin().get<KeyChooserLauncher>().startKeyChooser(control.activeWindow.pageManager.currentPage)
