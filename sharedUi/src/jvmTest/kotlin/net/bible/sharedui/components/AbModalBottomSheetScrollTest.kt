@@ -24,6 +24,9 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
+import net.bible.sharedcore.navigation.DocGroupBy
+import net.bible.sharedcore.navigation.DocSortCriterion
+import net.bible.sharedcore.navigation.DocSortKey
 import net.bible.sharedcore.settings.SettingsItem
 import net.bible.sharedui.strings.LocalStrings
 import net.bible.sharedui.strings.iosStrings
@@ -101,6 +104,62 @@ class AbModalBottomSheetScrollTest {
         }
         onNodeWithText("An action").performTouchInput { swipeDown(endY = bottom + 120f, durationMillis = 150) }
         runOnIdle { assertEquals(1, dismissed, "a body that fits without scrolling still supports direct drags") }
+    }
+
+    @Test
+    fun draggingAShortChoiceSheetBodyDismissesTheSheet() = runComposeUiTest {
+        var dismissed = 0
+        setContent {
+            CompositionLocalProvider(LocalStrings provides iosStrings("en")) {
+                AbTheme(darkTheme = false) {
+                    AbChoiceSheet(
+                        open = true,
+                        title = "Choose an option",
+                        choices = List(3) { SettingsItem.Choice("$it", "Option $it") },
+                        selectedValue = "0",
+                        onSelect = {},
+                        onDismiss = { dismissed++ },
+                    )
+                }
+            }
+        }
+        onNodeWithText("Option 1").performTouchInput { swipeDown(endY = bottom + 120f, durationMillis = 150) }
+        runOnIdle { assertEquals(1, dismissed, "dragging a choice in a fitting list must dismiss the sheet") }
+    }
+
+    @Test
+    fun draggingTheArrangementHeaderDismissesTheSheet() = runComposeUiTest {
+        var dismissed = 0
+        setContent {
+            CompositionLocalProvider(LocalStrings provides iosStrings("en")) {
+                AbTheme(darkTheme = false) {
+                    AbArrangementSheet(
+                        labels = AbArrangementLabels(
+                            title = "Arrange documents", repositoryLabel = "Repository", allRepositories = "All",
+                            sortLabel = "Sort", groupLabel = "Group", rememberLabel = "Remember", resetLabel = "Reset",
+                            reorderLabel = "Reorder", ascending = "Ascending", descending = "Descending",
+                            sortKeyLabel = { it.name }, groupKeyLabel = { it.name },
+                        ),
+                        sort = DocSortKey.entries.map { DocSortCriterion(it) },
+                        groupBy = DocGroupBy.NONE,
+                        groupKeys = DocGroupBy.entries,
+                        repositories = emptyList(),
+                        selectedRepository = null,
+                        rememberSettings = false,
+                        resultCount = "7 documents",
+                        onMoveSort = { _, _ -> },
+                        onToggleDirection = {},
+                        onGroupByChange = {},
+                        onRepositoryChange = {},
+                        onRememberChange = {},
+                        onReset = {},
+                        onDismiss = { dismissed++ },
+                    )
+                }
+            }
+        }
+        onNodeWithText("Arrange documents").performTouchInput { swipeDown(endY = bottom + 240f, durationMillis = 150) }
+        runOnIdle { assertEquals(1, dismissed, "the header must be draggable even when the arrangement body scrolls") }
     }
 
     @Test
