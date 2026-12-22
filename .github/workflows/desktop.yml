@@ -621,8 +621,8 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-  # Publishes the snap built above: beta-* goes to the beta channel, production-* to stable (always the freshly built
-  # snap, never a promoted older revision). Never for test-* tags, pull requests or manual runs. A separate job so that
+  # Publishes the snap built above: beta-* goes to the beta channel, production-* to stable, and to beta too
+  # when beta holds an older version (always the freshly built snap, never a promoted older revision). Never for test-* tags, pull requests or manual runs. A separate job so that
   # only its last step sees the store credentials of the "And Bible Builds" environment, and nothing waits for it: a
   # store failure leaves the GitHub release intact. Its approval is given by scripts/github-release.sh. The job runs only
   # when the repository variable SNAP_ENABLED is 'true' (unset = skipped, not failed); see docs/desktop-release.md,
@@ -659,7 +659,24 @@ jobs:
             production-*) channel=stable ;;
             *) echo "Unexpected tag $REF_NAME" >&2; exit 1 ;;
           esac
-          out=$(snapcraft upload --release="$channel" "$file" 2>&1) || { echo "$out" >&2; exit 1; }
+          # A filled beta channel no longer follows stable, so its users would stay on the old beta: a production snap goes
+          # to beta as well, unless beta holds a newer version (a 6.0.x hotfix while a 6.1 beta runs). An empty beta
+          # channel follows stable by itself.
+          channels="$channel"
+          if [[ "$channel" == stable ]]; then
+            if info=$(curl -fsS --retry 3 --max-time 30 -H 'Snap-Device-Series: 16' 'https://api.snapcraft.io/v2/snaps/info/andbible?fields=version') &&
+              beta=$(jq -r '[."channel-map"[] | select(.channel.track == "latest" and .channel.risk == "beta") | .version] | first // ""' <<< "$info"); then
+              if [[ "$beta" =~ ^[0-9]+\.[0-9]+\.([0-9]+) ]]; then
+                if (( BASH_REMATCH[1] <= ${REF_NAME#production-} )); then channels=stable,beta; fi
+              elif [[ -n "$beta" ]]; then
+                echo "::warning::Snap beta channel has an unexpected version '$beta'; it was left as it is"
+              fi
+              echo "Snap beta channel: ${beta:-empty}; releasing to $channels"
+            else
+              echo "::warning::Could not read the Snap beta channel; released to stable only"
+            fi
+          fi
+          out=$(snapcraft upload --release="$channels" "$file" 2>&1) || { echo "$out" >&2; exit 1; }
           echo "$out"
           rev=$(grep -oE 'Revision [0-9]+' <<< "$out" | head -n 1 | grep -oE '[0-9]+' || true)
           echo "Snap published: $channel revision ${rev:-unknown}"
