@@ -38,7 +38,7 @@ public final class LinuxClasspathJar {
     private static final String KEY = "app.classpath=";
     private static final String APPDIR = "$APPDIR/";
     private static final String PACKED_LINE = KEY + APPDIR + JAR_NAME;
-    /** The smallest pipe Linux gives is one page; the launcher data is smaller than the .cfg it comes from. */
+    /** The smallest pipe Linux gives is one page. The launcher data is about twice the packed .cfg (expanded paths). */
     private static final int MAX_CFG_BYTES = 4096;
 
     private LinuxClasspathJar() {}

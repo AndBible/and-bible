@@ -3,10 +3,8 @@ package net.bible.desktop
 import java.io.File
 import java.net.URLClassLoader
 import java.nio.file.Files
-import java.util.jar.Attributes
 import java.util.jar.JarFile
 import java.util.jar.JarOutputStream
-import java.util.jar.Manifest
 import java.util.zip.ZipEntry
 import net.bible.packaging.LinuxClasspathJar
 import kotlin.test.AfterTest
@@ -115,12 +113,12 @@ class LinuxClasspathJarTest {
         assertFailsWith<IllegalStateException> { LinuxClasspathJar.verify(app) }
     }
 
-    @Test fun theManifestHasNoMainClass() {
-        image()
+    @Test fun packingAnAlreadyPackedImageFails() {
+        val cfg = image()
         LinuxClasspathJar.pack(app)
-        JarFile(File(app, LinuxClasspathJar.JAR_NAME)).use { jar ->
-            val manifest: Manifest = jar.manifest
-            assertEquals(null, manifest.mainAttributes.getValue(Attributes.Name.MAIN_CLASS))
-        }
+        val packed = cfg.readText()
+        val error = assertFailsWith<IllegalStateException> { LinuxClasspathJar.pack(app) }
+        assertTrue("already packed" in error.message!!, error.message)
+        assertEquals(packed, cfg.readText())
     }
 }

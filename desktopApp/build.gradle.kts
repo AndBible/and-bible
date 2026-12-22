@@ -813,7 +813,8 @@ tasks.register("packageAppImage") {
 tasks.matching { it.name == "packageDeb" || it.name == "packageReleaseDeb" }.configureEach {
     inputs.file(linuxClasspathJarSource)
     doLast {
-        val debDir = layout.buildDirectory.dir("compose/binaries/main/deb").get().asFile
+        val binaries = if (name == "packageReleaseDeb") "main-release" else "main"
+        val debDir = layout.buildDirectory.dir("compose/binaries/$binaries/deb").get().asFile
         val deb = debDir.listFiles { f -> f.name.endsWith(".deb") }?.singleOrNull()
             ?: throw GradleException("Expected exactly one .deb in $debDir")
         fun run(vararg cmd: String): String {
