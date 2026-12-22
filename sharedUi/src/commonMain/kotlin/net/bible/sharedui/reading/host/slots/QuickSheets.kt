@@ -162,7 +162,7 @@ fun GridKeyChooserSheetFor(controller: GridChoosePassageController, fallbackTitl
         }
     }
     if (options.fullScreen) {
-        GridKeyChooserFullScreen(controller, fallbackTitle, onClose, gridState, shownIdentity)
+        GridKeyChooserFullScreen(controller, fallbackTitle, onClose, gridState, shownIdentity, portrait ?: previousPortrait)
     } else {
         GridKeyChooserBottomSheet(controller, fallbackTitle, onClose, gridState, shownIdentity)
     }
