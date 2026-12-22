@@ -59,7 +59,7 @@ fun DailyReadingListScreen(
                 val current = days.getOrNull(currentIndex)
                 val position = "${days.first().planCode}/${current?.day}"
                 val returning = consumeReturnToCurrentDay()
-                if (returning || positionedFor != position) {
+                if ((returning && current != null) || positionedFor != position) {
                     if (current != null) listState.requestScrollToItem(currentIndex, -contextAbove)
                     else listState.requestScrollToItem(0)
                     positionedFor = position
