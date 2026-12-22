@@ -13,6 +13,9 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isFocused
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -166,6 +169,34 @@ class GridKeyChooserFullScreenTest {
         assertEquals(0, outer())
     }
 
+    @Test fun realEscapeInUnfocusedDialogReturnsFromChapterToBooksOnce() =
+        runDesktopComposeUiTest(width = 360, height = 640) {
+            val c = controller({ IntSize(360, 640) })
+            var closed = 0
+            var outer = 0
+            setContent {
+                CompositionLocalProvider(LocalStrings provides strings) {
+                    AbTheme(darkTheme = false, disableAnimations = true) {
+                        HostBackDispatcher.Attach()
+                        PlatformBackHandler(true) { outer++ }
+                        GridKeyChooserSheetFor(c, "Fallback") { closed++ }
+                    }
+                }
+            }
+            onNode(hasClickAction() and hasText("BOOK-0")).performClick()
+            waitForIdle()
+            assertEquals(GridStep.CHAPTER, c.step.value)
+            assertEquals(0, onAllNodes(isFocused()).fetchSemanticsNodes().size, "no child should hold keyboard focus")
+
+            // Desktop test injection sends key down/up through the dialog's Compose root.
+            onNodeWithTag("gridKeyChooserFullScreen").performKeyInput { pressKey(Key.Escape) }
+            waitForIdle()
+            assertEquals(GridStep.BOOK, c.step.value)
+            onNode(hasClickAction() and hasText("BOOK-0")).assertExists()
+            assertEquals(0, closed, "one Escape must not close the chooser")
+            assertEquals(0, outer, "Escape must not reach the outer back handler")
+        }
+
     @Test fun escapeInDialogPopsStepsBeforeClosing() = runChooser { c, closed, outer, _, pressEscape ->
         onNode(hasClickAction() and hasText("BOOK-0")).performClick()
         onNode(hasClickAction() and hasText("CHAPTER-0")).performClick()
@@ -279,6 +310,16 @@ class GridKeyChooserFullScreenTest {
                 assertEquals(first.top, sixteenth.top)
                 if (step == "CHAPTER") onNode(hasClickAction() and hasText("CHAPTER-0")).performClick()
             }
+        }
+
+    @Test fun unmeasuredWindowDoesNotReplacePortraitLayoutWithLandscape() =
+        runChooser(modelSize = IntSize(360, 640)) { _, _, _, resize, _ ->
+            runOnIdle { resize(IntSize.Zero) }
+            waitForIdle()
+            val first = onNode(hasClickAction() and hasText("BOOK-0")).fetchSemanticsNode().boundsInRoot
+            val seventh = onNode(hasClickAction() and hasText("BOOK-6")).fetchSemanticsNode().boundsInRoot
+            assertEquals(first.left, seventh.left, "an empty window size must not reset the last measured orientation")
+            assertTrue(seventh.top > first.top)
         }
 
     @Test fun landscapeViaSquareToPortraitRefreshesColumns() = runChooser { c, _, _, resize, _ ->
