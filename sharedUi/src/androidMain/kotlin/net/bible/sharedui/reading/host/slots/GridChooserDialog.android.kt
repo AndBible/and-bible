@@ -3,6 +3,8 @@ package net.bible.sharedui.reading.host.slots
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.os.Build
+import android.util.TypedValue
+import android.view.ContextThemeWrapper
 import android.view.View
 import android.view.Window
 import android.view.WindowManager.LayoutParams
@@ -25,6 +27,7 @@ import androidx.compose.ui.window.DialogWindowProvider
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.findViewTreeViewModelStoreOwner
 import androidx.lifecycle.setViewTreeViewModelStoreOwner
+import net.bible.sharedui.R
 
 /** Own the native window so its animation policy is installed before Android adds it. */
 @Composable
@@ -38,7 +41,12 @@ internal actual fun GridChooserDialog(
     val latestContent = rememberUpdatedState(content)
     val latestDismiss = rememberUpdatedState(onDismissRequest)
     val dialog = remember(host, parentComposition) {
-        ComponentDialog(host.context).apply {
+        // Keep the host's dialog styling, but do not let PhoneWindow install a floating decor
+        // that replaces MATCH_PARENT with a theme-constrained wrap-content window.
+        val dialogTheme = TypedValue()
+        host.context.theme.resolveAttribute(android.R.attr.dialogTheme, dialogTheme, true)
+        val themedHost = ContextThemeWrapper(host.context, dialogTheme.resourceId)
+        ComponentDialog(themedHost, R.style.AbGridChooserWindow).apply {
             setCanceledOnTouchOutside(false)
             setOnCancelListener { latestDismiss.value() }
             val window = checkNotNull(window)

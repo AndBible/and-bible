@@ -201,6 +201,22 @@ class GridKeyChooserBackTest {
         assertEquals("re-enabling animations restores the prior style", animationStyle, window.attributes.windowAnimations)
     }
 
+    @Test fun fullScreenDialogUsesANonFloatingWindow() {
+        val controller = controller(fullScreen = true)
+        composeRule.setContent {
+            net.bible.sharedui.ProvideAppLocals {
+                net.bible.sharedui.theme.AbTheme(darkTheme = false, disableAnimations = true) {
+                    GridKeyChooserSheetFor(controller, "Fallback") {}
+                }
+            }
+        }
+        composeRule.waitForIdle()
+        val window = checkNotNull(ShadowDialog.getLatestDialog().window)
+        org.junit.Assert.assertFalse("a floating window is inset from the screen edges", window.isFloating)
+        assertEquals(WindowManager.LayoutParams.MATCH_PARENT, window.attributes.width)
+        assertEquals(WindowManager.LayoutParams.MATCH_PARENT, window.attributes.height)
+    }
+
     // Before API 30, WindowInsetsControllerCompat writes visibility flags to the dialog decor.
     // API 30+ requests visibility through WindowInsetsController instead of updating those flags.
     @Config(sdk = [29])
