@@ -17,6 +17,9 @@
 package net.bible.android.view.compose
 
 import android.app.Application
+import android.view.View
+import android.view.ViewGroup
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import kotlinx.coroutines.CoroutineScope
@@ -37,7 +40,10 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.Implementation
+import org.robolectric.annotation.Implements
 import org.robolectric.shadows.ShadowDialog
+import org.robolectric.shadows.ShadowWindowManagerImpl
 
 /**
  * Spec §4.6 / Amendment D3, with a REAL back press: inside the grid key-chooser sheet, system back
@@ -129,9 +135,51 @@ class GridKeyChooserBackTest {
         assertEquals(0, closed)
     }
 
+    @Implements(className = "android.view.WindowManagerImpl", isInAndroidSdk = false)
+    class CaptureWindowAdds : ShadowWindowManagerImpl() {
+        @Implementation
+        override fun addView(view: View, params: ViewGroup.LayoutParams) {
+            // Copy the value, not the mutable LayoutParams that a content effect may later edit.
+            animationAtAdd = (params as WindowManager.LayoutParams).windowAnimations
+            super.addView(view, params)
+        }
+
+        companion object {
+            var animationAtAdd: Int? = null
+        }
+    }
+
+    @Config(shadows = [CaptureWindowAdds::class])
+    @Test fun disabledAnimationsAreAppliedWhenTheDialogWindowIsAdded() {
+        val controller = controller(fullScreen = true)
+        val enabledController = controller(fullScreen = true)
+        val open = androidx.compose.runtime.mutableStateOf<Boolean?>(null)
+        composeRule.runOnUiThread { composeRule.activity.setTheme(android.R.style.Theme_Material_Light_Dialog) }
+        composeRule.setContent {
+            androidx.compose.runtime.CompositionLocalProvider(
+                net.bible.sharedui.strings.LocalStrings provides net.bible.sharedui.strings.AndroidStrings(composeRule.activity),
+            ) {
+                open.value?.let { disabled ->
+                    net.bible.sharedui.theme.AbTheme(darkTheme = false, disableAnimations = disabled) {
+                        GridKeyChooserSheetFor(if (disabled) controller else enabledController, "Fallback") {}
+                    }
+                }
+            }
+        }
+        composeRule.runOnIdle { CaptureWindowAdds.animationAtAdd = null; open.value = false }
+        composeRule.waitForIdle()
+        val animated = checkNotNull(CaptureWindowAdds.animationAtAdd) { "no window was added" }
+        org.junit.Assert.assertNotEquals("the fixture must supply an animation style", 0, animated)
+        composeRule.runOnIdle { open.value = null }
+        composeRule.runOnIdle { CaptureWindowAdds.animationAtAdd = null; open.value = true }
+        composeRule.waitForIdle()
+        assertEquals("the window must arrive without an enter animation", 0, CaptureWindowAdds.animationAtAdd)
+    }
+
     @Test fun disablingAnimationsClearsAndRestoresDialogWindowAnimation() {
         val controller = controller(fullScreen = true)
         val disabled = androidx.compose.runtime.mutableStateOf(false)
+        composeRule.runOnUiThread { composeRule.activity.setTheme(android.R.style.Theme_Material_Light_Dialog) }
         composeRule.setContent {
             androidx.compose.runtime.CompositionLocalProvider(
                 net.bible.sharedui.strings.LocalStrings provides net.bible.sharedui.strings.AndroidStrings(composeRule.activity),
@@ -143,15 +191,51 @@ class GridKeyChooserBackTest {
         }
         composeRule.waitForIdle()
         val window = (ShadowDialog.getLatestDialog() as androidx.activity.ComponentDialog).window!!
-        val animationStyle = android.R.style.Animation_Dialog
-        composeRule.runOnIdle { window.setWindowAnimations(animationStyle) }
-        assertEquals(animationStyle, window.attributes.windowAnimations)
+        val animationStyle = window.attributes.windowAnimations
+        org.junit.Assert.assertNotEquals("the fixture must supply an animation style", 0, animationStyle)
         composeRule.runOnIdle { disabled.value = true }
         composeRule.waitForIdle()
         assertEquals("disabled animations must clear the dialog window animation", 0, window.attributes.windowAnimations)
         composeRule.runOnIdle { disabled.value = false }
         composeRule.waitForIdle()
         assertEquals("re-enabling animations restores the prior style", animationStyle, window.attributes.windowAnimations)
+    }
+
+    @Test fun fullScreenDialogUsesANonFloatingWindow() {
+        val controller = controller(fullScreen = true)
+        composeRule.setContent {
+            net.bible.sharedui.ProvideAppLocals {
+                net.bible.sharedui.theme.AbTheme(darkTheme = false, disableAnimations = true) {
+                    GridKeyChooserSheetFor(controller, "Fallback") {}
+                }
+            }
+        }
+        composeRule.waitForIdle()
+        val window = checkNotNull(ShadowDialog.getLatestDialog().window)
+        org.junit.Assert.assertFalse("a floating window is inset from the screen edges", window.isFloating)
+        assertEquals(WindowManager.LayoutParams.MATCH_PARENT, window.attributes.width)
+        assertEquals(WindowManager.LayoutParams.MATCH_PARENT, window.attributes.height)
+    }
+
+    @Config(sdk = [29])
+    @Test fun fullScreenDialogShowsChooserContentBehindSystemBars() {
+        val controller = controller(fullScreen = true)
+        composeRule.runOnUiThread { composeRule.activity.setTheme(android.R.style.Theme_Material_Light) }
+        composeRule.setContent {
+            net.bible.sharedui.ProvideAppLocals {
+                net.bible.sharedui.theme.AbTheme(darkTheme = false, disableAnimations = true) {
+                    GridKeyChooserSheetFor(controller, "Fallback") {}
+                }
+            }
+        }
+        composeRule.waitForIdle()
+
+        val window = checkNotNull(ShadowDialog.getLatestDialog().window)
+        assertEquals("the chooser app bar must show behind the status icons", android.graphics.Color.TRANSPARENT, window.statusBarColor)
+        assertEquals("the chooser surface must show behind the navigation controls", android.graphics.Color.TRANSPARENT, window.navigationBarColor)
+        org.junit.Assert.assertTrue(window.attributes.flags and WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS != 0)
+        org.junit.Assert.assertFalse("the platform must not add a status bar scrim", window.isStatusBarContrastEnforced)
+        org.junit.Assert.assertFalse("the platform must not add a navigation bar scrim", window.isNavigationBarContrastEnforced)
     }
 
     // Before API 30, WindowInsetsControllerCompat writes visibility flags to the dialog decor.

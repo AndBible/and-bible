@@ -150,16 +150,19 @@ fun GridKeyChooserSheetFor(controller: GridChoosePassageController, fallbackTitl
     val gridState = rememberLazyGridState()
     val shownIdentity = remember(gridState) { arrayOfNulls<Any>(1) }
     val size = LocalWindowInfo.current.containerSize
-    val portrait = size.height > size.width
-    var previousPortrait by remember(controller) { mutableStateOf(portrait) }
+    val portrait = if (size.width > 0 && size.height > 0) size.height > size.width else null
+    var previousPortrait by remember(controller) { mutableStateOf<Boolean?>(null) }
     LaunchedEffect(controller, portrait) {
-        if (previousPortrait != portrait) {
+        // The first measured size establishes a baseline, not a rotation. Some hosts also report
+        // an empty size transiently during a resize; keep the last measured orientation then.
+        if (portrait != null) {
+            val previous = previousPortrait
             previousPortrait = portrait
-            controller.refresh()
+            if (previous != null && previous != portrait) controller.refresh()
         }
     }
     if (options.fullScreen) {
-        GridKeyChooserFullScreen(controller, fallbackTitle, onClose, gridState, shownIdentity)
+        GridKeyChooserFullScreen(controller, fallbackTitle, onClose, gridState, shownIdentity, portrait ?: previousPortrait)
     } else {
         GridKeyChooserBottomSheet(controller, fallbackTitle, onClose, gridState, shownIdentity)
     }

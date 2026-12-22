@@ -1,6 +1,10 @@
 package net.bible.sharedui.reading.host.slots
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.platform.WindowInfo
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -59,12 +63,13 @@ class GridSheetSizesToContentTest {
             showDeutToggle = false, buttons = columnMajor(buttons, layout.columns), minRows = layout.rows)
     }
 
-    private fun controller(bookBuilt: CompletableDeferred<Unit>? = null): GridChoosePassageController {
+    private fun controller(bookBuilt: CompletableDeferred<Unit>? = null, onBuild: () -> Unit = {}): GridChoosePassageController {
         var book = 0
         return GridChoosePassageController(
             scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined),
             initialOptions = GridOptions(true, false, false, false, false, false),
             buildStep = { step, _ ->
+                onBuild()
                 if (step == GridStep.BOOK) bookBuilt?.await()
                 if (step == GridStep.BOOK) grid(step, "Books", (0 until 66).map { "Book$it" }, isBookGrid = true)
                 else grid(step, "Book$book", (1..chapterCount(book)).map { "c$it" }, isBookGrid = false)
@@ -75,6 +80,33 @@ class GridSheetSizesToContentTest {
             onPickVerse = { "x" },
             onFinish = {},
         )
+    }
+
+    @Test
+    fun openingSheetBeforeWindowMeasurementDoesNotRebuildTheGrid() = runComposeUiTest {
+        val size = mutableStateOf(IntSize.Zero)
+        val window = object : WindowInfo {
+            override val isWindowFocused = true
+            override val containerSize get() = size.value
+        }
+        var builds = 0
+        val controller = controller(onBuild = { builds++ })
+        setContent {
+            CompositionLocalProvider(LocalStrings provides strings, LocalWindowInfo provides window) {
+                AbTheme(darkTheme = false, disableAnimations = true) {
+                    GridKeyChooserSheetFor(controller, "Fallback") {}
+                }
+            }
+        }
+        onNodeWithTag(AbQuickSheetTag).assertExists()
+        runOnIdle { size.value = IntSize(360, 640) }
+        runOnIdle { assertEquals(1, builds, "first measurement must not rebuild the open book grid") }
+        runOnIdle { size.value = IntSize(0, 640) }
+        runOnIdle { assertEquals(1, builds, "a partially measured size must not rebuild the grid") }
+        runOnIdle { size.value = IntSize.Zero }
+        runOnIdle { assertEquals(1, builds, "unmeasured sizes must not invalidate the last known orientation") }
+        runOnIdle { size.value = IntSize(640, 360) }
+        runOnIdle { assertEquals(2, builds, "a real rotation must still rebuild the grid") }
     }
 
     @Test
