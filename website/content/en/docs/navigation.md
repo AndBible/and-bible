@@ -28,7 +28,9 @@ shortcuts and title tap) open the same kind of sheet with the list of the entrie
 
 Swipe inside the grid or list to scroll it. To dismiss the sheet, swipe down
 from the title bar, or from the grid or list itself when all items fit without
-scrolling. Swiping down does not dismiss the full-screen chooser.
+scrolling. Swiping down does not dismiss the full-screen chooser. On desktop,
+**Esc** goes back one step in the full-screen chooser, or closes it from the
+book list.
 
 After selecting a book and then a chapter the chooser closes and the Bible opens
 at the selected reference.
