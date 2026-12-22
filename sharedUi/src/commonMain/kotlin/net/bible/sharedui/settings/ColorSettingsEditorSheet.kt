@@ -51,6 +51,7 @@ import net.bible.sharedui.components.AbColorPickerContent
 import net.bible.sharedui.components.AbConfirmDialog
 import net.bible.sharedui.components.AbLoadingOverlay
 import net.bible.sharedui.components.abBottomFade
+import net.bible.sharedui.components.sheetFlexible
 import net.bible.sharedui.strings.LocalStrings
 import net.bible.sharedui.theme.LocalIsDarkTheme
 import net.bible.sharedui.theme.LocalUseSystemColors
@@ -81,20 +82,9 @@ import net.bible.sharedui.theme.workspacePickerStartArgb
  * own addition beyond the brief's sketch, which named no callback for resolving that dialog — without
  * them the confirm/cancel buttons would have nothing to call and the flow could never complete.
  *
- * Both scrolling page bodies ([ColorSettingsContent] on `Colors`, [BackgroundImageChooserContent] on
- * `BackgroundImage`) are wrapped in their own ancestor `Box(Modifier.heightIn(max = …))` here, by
- * CONVENTION, matching [GenericSettingsEditorSheet]'s own list/grid pages — not because either
- * content's particular modifier-chain order requires it. Whether a size constraint passed through a
- * composable's own `modifier` parameter can bound a scroll/lazy viewport depends entirely on where
- * that parameter lands in the composable's internal chain: outside the scroll node (as in
- * [ColorSettingsContent]'s own chain today) it would work, inside it (as in
- * [net.bible.sharedui.components.AbListChoiceContent]'s `verticalScroll(state).then(modifier)`, the
- * bug [GenericSettingsEditorSheet] had to work around) it silently would not. The ancestor `Box` form
- * used here is unconditionally correct regardless of that internal order, so it is the one that never
- * has to be re-derived per composable — that is the actual reason for using it here, not a claim
- * that either content's own `modifier` parameter is unusable for this. The `ColorPick` page needs no
- * such wrapper: [AbColorPickerContent] already self-bounds to 420.dp internally, leaving room below
- * for this page's own confirm row, mirroring [net.bible.sharedui.components.AbColorPickerDialog]'s dialog contract.
+ * The `Colors` page's scrolling form can use the space left by the header and reset row, up to
+ * the sheet's height cap. The `BackgroundImage` grid has an additional 400.dp viewport limit,
+ * matching [GenericSettingsEditorSheet]'s list pages.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -163,22 +153,13 @@ fun ColorSettingsEditorSheet(
                         Icon(Icons.Filled.Refresh, contentDescription = labels.reset)
                     }
                 }
-                // 480.dp: taller than the 400.dp list-choice bound (GenericSettingsEditorSheet /
-                // SettingsEditorSheetGoldenTest) on purpose -- this form is two full day/night
-                // sections plus an optional workspace row, not one flat list, and there is no
-                // confirm row below it to leave room for.
-                //
-                // Round 14b §7.b: and THAT is why this page in particular gets the fade. §1.1 of the
-                // spec identified the reset button above plus the confirm row below as what made
-                // this sheet's scroll region read as a bounded viewport -- on the `Colors` page there
-                // is no confirm row, so the bottom frame is the fade. `remember(page)` keys the state
-                // to the page so pushing ColorPick and coming back does not restore a stale offset.
+                // Let the form fit on tall windows rather than forcing it to scroll at 480.dp.
+                // It takes only the space left by the reset row and still fades when it overflows.
                 val colorsScroll = remember(page) { ScrollState(initial = 0) }
                 Box(
-                    Modifier.heightIn(max = 480.dp)
-                        .abBottomFade(color = BottomSheetDefaults.ContainerColor) {
-                            colorsScroll.canScrollForward
-                        }
+                    sheetFlexible().abBottomFade(color = BottomSheetDefaults.ContainerColor) {
+                        colorsScroll.canScrollForward
+                    }
                 ) {
                     ColorSettingsContent(
                         state = state,
