@@ -200,8 +200,9 @@ class ReadingPlanHost(
                     DailyReadingListController(
                         scope = scope,
                         loadDays = {
+                            val currentDay = readingPlanControl.currentPlanDay()
                             readingPlanControl.currentPlansReadingList().map {
-                                DayEntry(it.day, readingPlanDayPrimaryText(it), it.readingsDesc)
+                                DayEntry(it.day, readingPlanDayPrimaryText(it), it.readingsDesc, isCurrent = it.day == currentDay)
                             }
                         },
                         onSelect = onSelect,

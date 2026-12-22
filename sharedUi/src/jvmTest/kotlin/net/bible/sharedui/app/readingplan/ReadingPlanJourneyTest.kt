@@ -11,6 +11,8 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -85,7 +87,12 @@ class ReadingPlanJourneyTest {
         val route get() = nav?.currentBackStackEntry?.destination?.route?.substringBefore('?')
     }
 
-    private fun runJourney(withReading: Boolean = false, body: androidx.compose.ui.test.ComposeUiTest.(Journey) -> Unit) {
+    private fun runJourney(
+        withReading: Boolean = false,
+        dayCount: Int = 3,
+        currentDay: Int? = null,
+        body: androidx.compose.ui.test.ComposeUiTest.(Journey) -> Unit,
+    ) {
         val journey = Journey()
         val main = object : CoroutineDispatcher() {
             override fun isDispatchNeeded(context: CoroutineContext) = !EventQueue.isDispatchThread()
@@ -121,6 +128,10 @@ class ReadingPlanJourneyTest {
             }
         }
         val plans = PlanDao()
+        // a plan already under way: started 7 days ago (so day 8 is due today), the user on [currentDay]
+        if (currentDay != null) runBlocking {
+            plans.updatePlan("plan", DbDate(1_800_000_000_000L - 7 * 86_400_000L), currentDay, IdType())
+        }
         val windowControl = WindowControl()
         val windowRepository = WindowRepository(kotlinx.coroutines.CoroutineScope(main + windowJob))
         val scope = AppCoroutineScope(main + appJob)
@@ -142,7 +153,8 @@ class ReadingPlanJourneyTest {
         val repo = ReadingPlanRepository({ plans }, scope, calendar, today = { DbDate(1_800_000_000_000L - 7 * 86_400_000L) })
         val source = object : ReadingPlanSource {
             override fun builtInPlanCodes() = listOf("plan")
-            override fun openBuiltInPlan(code: String) = "# Plan\n1=Gen.1,Matt.1\n2=Gen.2,Matt.2\n3=Gen.3,Matt.3\n"
+            override fun openBuiltInPlan(code: String) =
+                "# Plan\n" + (1..dayCount).joinToString("") { "$it=Gen.$it,Matt.$it\n" }
         }
         val textDao = ReadingPlanTextFileDao(source, repo, strings, calendar,
             userPlanFolder = { "/nonexistent-reading-plans".toPath() }, providedPlans = { emptyMap() },
@@ -242,12 +254,12 @@ class ReadingPlanJourneyTest {
                 assertEquals(2, journey.host!!.dayLoaded)
     }
 
-    private fun androidx.compose.ui.test.ComposeUiTest.openPlanFromReading(journey: Journey) {
+    private fun androidx.compose.ui.test.ComposeUiTest.openPlanFromReading(journey: Journey, expectedDay: Int = 1) {
         waitUntil(timeoutMillis = 10_000) { journey.nav != null }
         runOnUiThread { journey.nav!!.navigate(NavRoutes.dailyReading()) }
         waitUntil(timeoutMillis = 10_000) { onAllNodes(androidx.compose.ui.test.hasText("1-Year through Bible")).fetchSemanticsNodes().isNotEmpty() }
         onNodeWithText("1-Year through Bible").performClick()
-        waitUntil(timeoutMillis = 10_000) { journey.host?.dayLoaded == 1 && journey.route == NavRoutes.dailyReading().substringBefore('?') }
+        waitUntil(timeoutMillis = 10_000) { journey.host?.dayLoaded == expectedDay && journey.route == NavRoutes.dailyReading().substringBefore('?') }
     }
 
     private fun androidx.compose.ui.test.ComposeUiTest.openDayFromList(journey: Journey, day: Int) {
@@ -308,6 +320,26 @@ class ReadingPlanJourneyTest {
         assertEquals(NavRoutes.READING_PLAN_DAY_LIST, journey.route)
         waitUntil(timeoutMillis = 10_000) { onAllNodes(androidx.compose.ui.test.hasText("Day 2")).fetchSemanticsNodes().isNotEmpty() } // list settled
     }
+
+    @Test fun doneReturningToTheStackedDayListShowsTheNewCurrentDay() =
+        runJourney(withReading = true, dayCount = 30, currentDay = 8) { journey ->
+            openPlanFromReading(journey, expectedDay = 8)
+            runOnUiThread { journey.host!!.dailyReadingController!!.changeDay() }
+            waitUntil(timeoutMillis = 10_000) { onAllNodes(androidx.compose.ui.test.hasText("Day 8") and androidx.compose.ui.test.isSelected()).fetchSemanticsNodes().isNotEmpty() }
+            // the user browses to the top of the list (day 8 stays on screen) and opens the current day there
+            onNode(androidx.compose.ui.test.hasScrollToIndexAction()).performScrollToIndex(0)
+            onNode(androidx.compose.ui.test.hasText("Day 8") and androidx.compose.ui.test.isSelected()).performClick()
+            waitUntil(timeoutMillis = 10_000) { journey.route == NavRoutes.dailyReading().substringBefore('?') }
+            waitUntil(timeoutMillis = 10_000) { onAllNodes(androidx.compose.ui.test.hasContentDescription("Gen 8")).fetchSemanticsNodes().isNotEmpty() }
+            onNodeWithContentDescription("Gen 8").performClick()
+            onNodeWithContentDescription("Mat 8").performClick()
+            waitUntil(timeoutMillis = 10_000) { journey.host?.dailyReadingController?.ui?.value?.allRead == true }
+            onNodeWithText(iosStrings("en").done).performClick()
+            waitUntil(timeoutMillis = 10_000) { journey.route == NavRoutes.READING_PLAN_DAY_LIST }
+            waitUntil(timeoutMillis = 10_000) { onAllNodes(androidx.compose.ui.test.hasText("Day 9") and androidx.compose.ui.test.isSelected()).fetchSemanticsNodes().isNotEmpty() }
+            onNodeWithText("Day 9").assertIsDisplayed()
+            onNodeWithText("Day 1").assertDoesNotExist()
+        }
 
     private inline fun <reified T> proxy(crossinline call: (String, Array<out Any?>) -> Any?): T =
         Proxy.newProxyInstance(T::class.java.classLoader, arrayOf(T::class.java)) { _, method, args -> call(method.name, args ?: emptyArray()) } as T
