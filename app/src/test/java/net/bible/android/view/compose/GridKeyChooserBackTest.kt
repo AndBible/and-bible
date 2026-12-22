@@ -238,6 +238,22 @@ class GridKeyChooserBackTest {
         org.junit.Assert.assertFalse("the platform must not add a navigation bar scrim", window.isNavigationBarContrastEnforced)
     }
 
+    @Config(sdk = [35])
+    @Test fun fullScreenDialogDisablesNavigationBarContrastOnAndroid15() {
+        val controller = controller(fullScreen = true)
+        composeRule.setContent {
+            net.bible.sharedui.ProvideAppLocals {
+                net.bible.sharedui.theme.AbTheme(darkTheme = false, disableAnimations = true) {
+                    GridKeyChooserSheetFor(controller, "Fallback") {}
+                }
+            }
+        }
+        composeRule.waitForIdle()
+
+        val window = checkNotNull(ShadowDialog.getLatestDialog().window)
+        org.junit.Assert.assertFalse("Android 15 must not add a three-button navigation scrim", window.isNavigationBarContrastEnforced)
+    }
+
     // Before API 30, WindowInsetsControllerCompat writes visibility flags to the dialog decor.
     // API 30+ requests visibility through WindowInsetsController instead of updating those flags.
     @Config(sdk = [29])
