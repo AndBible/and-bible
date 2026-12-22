@@ -26,8 +26,9 @@ General books and maps have no books and chapters. Their entries (and the same
 shortcuts and title tap) open the same kind of sheet with the list of the entries
 (keys) of that document, where you tap the one you want.
 
-Swipe inside the grid or list to scroll it. In the sheet, swipe down from the
-title bar to dismiss it; swipe dismissal does not apply to the full-screen chooser.
+Swipe inside the grid or list to scroll it. To dismiss the sheet, swipe down
+from the title bar, or from the grid or list itself when all items fit without
+scrolling. Swiping down does not dismiss the full-screen chooser.
 
 After selecting a book and then a chapter the chooser closes and the Bible opens
 at the selected reference.
