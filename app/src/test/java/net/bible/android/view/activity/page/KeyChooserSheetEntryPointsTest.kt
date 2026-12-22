@@ -17,6 +17,10 @@
 package net.bible.android.view.activity.page
 
 import android.os.Looper
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.navigation.NavHostController
 import androidx.navigation.createGraph
 import androidx.navigation.compose.ComposeNavigator
@@ -35,9 +39,12 @@ import net.bible.service.common.CommonUtils
 import net.bible.sharedcore.nav.NavRoutes
 import net.bible.sharedcore.reading.KeyChooserKind
 import net.bible.sharedcore.reading.ReadingQuickSheet
+import net.bible.sharedui.ProvideAppLocals
+import net.bible.sharedui.theme.AbTheme
 import net.bible.test.DatabaseResetter
 import org.junit.After
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.koin.core.context.GlobalContext
@@ -56,12 +63,13 @@ import kotlin.test.assertSame
  * document switch), the reading navigator (the page's Ctrl+B) and a chooser asked for by an inactive window, which is
  * activated first because the sheet answers the active window. Dictionaries keep their full-screen chooser.
  *
- * The host is built as [RefChooserSheetTest] builds it: a reading-route [NavHostComposeActivity] that is never created,
- * with a [ComposeReadingViewHost] that is never installed.
+ * Uses a reading-route fixture host without a WebView. The full-screen case mounts its real quick-sheet slot.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(application = TestBibleApplication::class, sdk = [TEST_SDK])
 class KeyChooserSheetEntryPointsTest {
+    @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
+
     private lateinit var windowControl: WindowControl
     private lateinit var windowRepository: WindowRepository
     private lateinit var activity: NavHostComposeActivity
@@ -110,7 +118,7 @@ class KeyChooserSheetEntryPointsTest {
     private fun navigator(page: CurrentPage) = AndroidReadingNavigator({ activity }).startKeyChooser(page)
 
     @Test fun launcherOpensTheSheetForABible() = assertOpensPassageSheet(::launcher) { it.currentBible }
-    @Test fun launcherOpensTheSheetForABibleWhenFullScreenIsOn() {
+    @Test fun launcherRendersTheFullScreenChooserWhenTheOptionIsOn() {
         val settings = CommonUtils.settings
         val previous = settings.getBoolean("book_grid_full_screen", false)
         val navField = NavHostComposeActivity::class.java.getDeclaredField("navController").apply { isAccessible = true }
@@ -124,11 +132,19 @@ class KeyChooserSheetEntryPointsTest {
         navField.set(activity, nav)
         try {
             settings.setBoolean("book_grid_full_screen", true)
-            assertEquals(true, settings.getBoolean("book_grid_full_screen", false))
             assertEquals(NavRoutes.READING, activity.currentRouteForTest())
+            compose.setContent {
+                ProvideAppLocals {
+                    AbTheme(darkTheme = false, disableAnimations = true) {
+                        host.quickSheet.value?.let { host.slots.QuickSheet(it) }
+                    }
+                }
+            }
             assertOpensPassageSheet(::launcher) { it.currentBible }
+            compose.onNodeWithTag("gridKeyChooserFullScreen").assertIsDisplayed()
             assertEquals(NavRoutes.READING, activity.currentRouteForTest(), "no route is navigated in the host")
         } finally {
+            host.closeQuickSheet()
             navField.set(activity, null)
             settings.setBoolean("book_grid_full_screen", previous)
         }

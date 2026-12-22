@@ -17,6 +17,9 @@
 package net.bible.android.view.compose
 
 import android.app.Application
+import android.view.View
+import android.view.ViewGroup
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import kotlinx.coroutines.CoroutineScope
@@ -37,7 +40,10 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.Implementation
+import org.robolectric.annotation.Implements
 import org.robolectric.shadows.ShadowDialog
+import org.robolectric.shadows.ShadowWindowManagerImpl
 
 /**
  * Spec §4.6 / Amendment D3, with a REAL back press: inside the grid key-chooser sheet, system back
@@ -127,6 +133,47 @@ class GridKeyChooserBackTest {
         assertEquals(GridStep.CHAPTER, controller.step.value)
         assertEquals(0, outer)
         assertEquals(0, closed)
+    }
+
+    @Implements(className = "android.view.WindowManagerImpl", isInAndroidSdk = false)
+    class CaptureWindowAdds : ShadowWindowManagerImpl() {
+        @Implementation
+        override fun addView(view: View, params: ViewGroup.LayoutParams) {
+            // Copy the value, not the mutable LayoutParams that a content effect may later edit.
+            animationAtAdd = (params as WindowManager.LayoutParams).windowAnimations
+            super.addView(view, params)
+        }
+
+        companion object {
+            var animationAtAdd: Int? = null
+        }
+    }
+
+    @Config(shadows = [CaptureWindowAdds::class])
+    @Test fun disabledAnimationsAreAppliedWhenTheDialogWindowIsAdded() {
+        val controller = controller(fullScreen = true)
+        val enabledController = controller(fullScreen = true)
+        val open = androidx.compose.runtime.mutableStateOf<Boolean?>(null)
+        composeRule.runOnUiThread { composeRule.activity.setTheme(android.R.style.Theme_Material_Light_Dialog) }
+        composeRule.setContent {
+            androidx.compose.runtime.CompositionLocalProvider(
+                net.bible.sharedui.strings.LocalStrings provides net.bible.sharedui.strings.AndroidStrings(composeRule.activity),
+            ) {
+                open.value?.let { disabled ->
+                    net.bible.sharedui.theme.AbTheme(darkTheme = false, disableAnimations = disabled) {
+                        GridKeyChooserSheetFor(if (disabled) controller else enabledController, "Fallback") {}
+                    }
+                }
+            }
+        }
+        composeRule.runOnIdle { CaptureWindowAdds.animationAtAdd = null; open.value = false }
+        composeRule.waitForIdle()
+        val animated = checkNotNull(CaptureWindowAdds.animationAtAdd) { "no window was added" }
+        org.junit.Assert.assertNotEquals("the fixture must supply an animation style", 0, animated)
+        composeRule.runOnIdle { open.value = null }
+        composeRule.runOnIdle { CaptureWindowAdds.animationAtAdd = null; open.value = true }
+        composeRule.waitForIdle()
+        assertEquals("the window must arrive without an enter animation", 0, CaptureWindowAdds.animationAtAdd)
     }
 
     @Test fun disablingAnimationsClearsAndRestoresDialogWindowAnimation() {

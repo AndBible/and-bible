@@ -136,6 +136,17 @@ class GridKeyChooserFullScreenTest {
         onNode(hasClickAction() and hasText("BOOK-65")).assertExists()
     }
 
+    @Test fun escapeWorksWithoutMakingTheSurfaceAFocusStop() = runChooser { _, closed, outer, _ ->
+        val surface = onNodeWithTag("gridKeyChooserFullScreen")
+        surface.assertExists()
+        assertFalse(SemanticsProperties.Focused in surface.fetchSemanticsNode().config,
+            "the chooser surface must not be a keyboard or accessibility focus stop")
+        surface.performKeyInput { keyDown(Key.Escape); keyUp(Key.Escape) }
+        waitForIdle()
+        assertEquals(1, closed())
+        assertEquals(0, outer())
+    }
+
     @Test fun escapeInDialogPopsStepsBeforeClosing() = runChooser { c, closed, outer, _ ->
         onNode(hasClickAction() and hasText("BOOK-0")).performClick()
         onNode(hasClickAction() and hasText("CHAPTER-0")).performClick()
