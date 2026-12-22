@@ -37,15 +37,6 @@ RUN curl --proto '=https' --tlsv1.2 -fsSL --retry 3 -o /tmp/tools.zip \
     && yes | sdkmanager --licenses > /dev/null \
     && sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0" > /dev/null
 
-# User-level settings win over the repository's gradle.properties. They fit the 8 GB audit machine: the Kotlin
-# compiler runs inside the Gradle daemon and tests run in one JVM.
-RUN mkdir -p /root/.gradle && printf '%s\n' \
-      'org.gradle.jvmargs=-Xmx4g -Dfile.encoding=UTF-8' \
-      'org.gradle.workers.max=4' \
-      'kotlin.compiler.execution.strategy=in-process' \
-      'testForks=1' \
-      'testHeap=2g' \
-      > /root/.gradle/gradle.properties
 # npm runs again whenever its Gradle task is out of date; let it use the cache filled below.
 ENV npm_config_prefer_offline=true npm_config_audit=false npm_config_fund=false npm_config_update_notifier=false
 
@@ -61,22 +52,39 @@ RUN git submodule update --init jsword kdom
 RUN cd app/bibleview-js && npm ci && npm run build-debug \
     && (npm run test:ci || echo "WARNING: BibleView tests reported failures")
 
-# The Android debug app, and the compiled unit tests of the app and of the shared modules.
-RUN ./gradlew --no-daemon --console=plain \
-      :app:assembleStandardGithubDebug :app:compileStandardGithubDebugUnitTestSources \
+# The Android app (standard flavour, debug) and the shared modules, with their unit tests. No APK is packaged: the audit
+# machine has no emulator, and the tests run on the JVM. The options use the large build machine, because a build on
+# the audit machine's settings (below) does not fit in 45 minutes.
+ENV BUILD_OPTS="--no-daemon --console=plain --parallel -Pkotlin.compiler.execution.strategy=in-process"
+RUN ./gradlew $BUILD_OPTS "-Dorg.gradle.jvmargs=-Xmx10g -Dfile.encoding=UTF-8" \
+      :app:compileStandardGithubDebugUnitTestSources \
       :jsword:jvmTestClasses :kdom:jvmTestClasses \
       :sharedCore:jvmTestClasses :sharedData:jvmTestClasses :sharedLogic:jvmTestClasses
 
 # Smoke tests: they resolve the test runtimes, and the app's classes make Robolectric download the Android
 # framework jars it needs. A failing test does not abort the build.
-RUN ./gradlew --no-daemon --console=plain --continue \
-      :kdom:jvmTest :sharedCore:jvmTest \
+RUN ./gradlew $BUILD_OPTS "-Dorg.gradle.jvmargs=-Xmx10g -Dfile.encoding=UTF-8" --continue \
+      -PtestForks=1 -PtestHeap=2g \
+      :kdom:jvmTest \
+      :jsword:jvmTest --tests '*SwordArchive*' \
+      :sharedCore:jvmTest --tests '*ExternalLinkPolicy*' \
+      :sharedLogic:jvmTest --tests '*PinPolicyTest' \
       :app:testStandardGithubDebugUnitTest \
         --tests 'net.bible.service.common.SafeZipPathsTest' \
         --tests 'net.bible.service.common.ArchiveUtilsTest' \
         --tests 'net.bible.service.cloudsync.webdav.PinnedTrustTest' \
+        --tests 'net.bible.android.view.compose.SystemDynamicColorsTest' \
     || echo "WARNING: the smoke tests reported failures"
 
-# The audit has no network: make every later Gradle build offline, so that none stalls on a repository lookup.
+# Settings for the audit machine (2 CPUs, 8 GB, no network). User-level properties win over the repository's: the Kotlin
+# compiler runs inside the Gradle daemon and tests run in one JVM. Every later build is offline, so that none stalls on a
+# repository lookup.
 RUN mkdir -p /root/.gradle/init.d \
+    && printf '%s\n' \
+      'org.gradle.jvmargs=-Xmx4g -Dfile.encoding=UTF-8' \
+      'org.gradle.workers.max=2' \
+      'kotlin.compiler.execution.strategy=in-process' \
+      'testForks=1' \
+      'testHeap=2g' \
+      > /root/.gradle/gradle.properties \
     && echo 'gradle.startParameter.offline = true' > /root/.gradle/init.d/offline.gradle

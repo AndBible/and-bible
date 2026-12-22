@@ -125,7 +125,7 @@ Out of scope: `website/`, `docs/`, `docker/`, `docker-compose.yml` (a local test
 
 ## Working in the scanner image
 
-The image has the Android SDK, JDK 17, Node.js 24, the built debug APK and the compiled tests. Gradle is forced offline.
+The image has the Android SDK, JDK 17, Node.js 24, and the compiled Android app, shared modules and tests. Gradle is forced offline.
 It has no emulator and no Apple or Windows toolchain: treat iOS, macOS, Windows and Android-runtime behaviour as needing
 confirmation, and prefer a reproduction in shared code on the JVM.
 
