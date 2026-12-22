@@ -154,6 +154,28 @@ class GridKeyChooserBackTest {
         assertEquals("re-enabling animations restores the prior style", animationStyle, window.attributes.windowAnimations)
     }
 
+    // Before API 30, WindowInsetsControllerCompat writes visibility flags to the dialog decor.
+    // API 30+ requests visibility through WindowInsetsController instead of updating those flags.
+    @Config(sdk = [29])
+    @Test fun fullScreenDialogMirrorsHiddenHostSystemBars() {
+        val controller = controller(fullScreen = true)
+        composeRule.setContent {
+            androidx.compose.runtime.CompositionLocalProvider(
+                net.bible.sharedui.strings.LocalStrings provides net.bible.sharedui.strings.AndroidStrings(composeRule.activity),
+                net.bible.sharedui.components.LocalHostSystemBars provides net.bible.sharedui.components.HostSystemBars(false, false),
+            ) {
+                net.bible.sharedui.theme.AbTheme(darkTheme = false, disableAnimations = true) {
+                    GridKeyChooserSheetFor(controller, "Fallback") {}
+                }
+            }
+        }
+        composeRule.waitForIdle()
+        val window = (ShadowDialog.getLatestDialog() as androidx.activity.ComponentDialog).window!!
+        val flags = window.decorView.systemUiVisibility
+        org.junit.Assert.assertTrue("status bar must be hidden", flags and android.view.View.SYSTEM_UI_FLAG_FULLSCREEN != 0)
+        org.junit.Assert.assertTrue("navigation bar must be hidden", flags and android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION != 0)
+    }
+
     @Test fun closingFullScreenRestoresSystemBarColours() {
         val controller = controller(fullScreen = true)
         val open = androidx.compose.runtime.mutableStateOf(false)

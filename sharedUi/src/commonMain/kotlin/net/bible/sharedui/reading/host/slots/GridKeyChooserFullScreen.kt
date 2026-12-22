@@ -7,6 +7,11 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.WindowInsetsSides
+import net.bible.android.view.activity.navigation.layoutGrid
+import net.bible.android.view.activity.navigation.orderGridButtons
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.material3.MaterialTheme
@@ -34,6 +39,7 @@ import net.bible.sharedui.components.AbTopAppBar
 import net.bible.sharedui.components.AbTopBarTitle
 import net.bible.sharedui.components.DialogEdgeToEdge
 import net.bible.sharedui.components.NoDialogDim
+import net.bible.sharedui.components.MirrorHostSystemBars
 import net.bible.sharedui.components.OutsideSheetCap
 import net.bible.sharedui.components.EscapeClosesDialog
 import net.bible.sharedui.components.SilenceLayerHoverOnClose
@@ -64,6 +70,7 @@ internal fun GridKeyChooserFullScreen(
             EscapeClosesDialog()
             GridChooserWindowAnimation(LocalDisableAnimations.current)
             NoDialogDim()
+            MirrorHostSystemBars()
             DialogEdgeToEdge(darkIcons = TopAppBarDefaults.topAppBarColors().containerColor.luminance() > 0.5f)
             PlatformBackHandler(enabled = true, onBack = back)
             // The dialog owns its own window; its app bar must not recolour the activity's bars.
@@ -87,16 +94,29 @@ internal fun GridKeyChooserFullScreen(
                                 }
                             },
                         )
-                        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars)) {
-                            val sections = rendered?.sections
-                            val adjusted = if (rendered != null && rendered.step == GridStep.BOOK && sections != null && maxHeight > maxWidth) {
-                                // Each group starts a row; widen only the full-screen grid until its 40dp cells fit.
-                                val available = maxHeight - 8.dp - 8.dp * (sections.size - 1).coerceAtLeast(0)
-                                val maxRows = (available / 44.dp).toInt().coerceAtLeast(1)
-                                val columns = (rendered.columns..sections.maxOf { it.size }.coerceAtLeast(rendered.columns))
-                                    .firstOrNull { cols -> sections.sumOf { (it.size + cols - 1) / cols } <= maxRows }
-                                    ?: sections.maxOf { it.size }.coerceAtLeast(rendered.columns)
-                                rendered.copy(columns = columns)
+                        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()
+                            .windowInsetsPadding(WindowInsets.navigationBars)
+                            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))) {
+                            val adjusted = if (rendered != null && rendered.step == GridStep.BOOK) {
+                                val oldColumns = rendered.columns.coerceAtLeast(1)
+                                val rows = (rendered.buttons.size + oldColumns - 1) / oldColumns
+                                val raw = if (options.ltr) rendered.buttons.filterNotNull() else {
+                                    (0 until oldColumns).flatMap { col ->
+                                        (0 until rows).mapNotNull { row -> rendered.buttons.getOrNull(row * oldColumns + col) }
+                                    }
+                                }
+                                val layout = layoutGrid(raw.size, maxHeight > maxWidth, true)
+                                val sections = rendered.sections
+                                val maxReadableColumns = (maxWidth / 36.dp).toInt().coerceAtLeast(layout.columns)
+                                val available = maxHeight - 8.dp - 8.dp * ((sections?.size ?: 1) - 1).coerceAtLeast(0)
+                                val maxRows = (available / 42.dp).toInt().coerceAtLeast(1)
+                                val columns = if (sections != null && maxHeight > maxWidth) {
+                                    (layout.columns..maxReadableColumns).firstOrNull { cols ->
+                                        sections.sumOf { (it.size + cols - 1) / cols } <= maxRows
+                                    } ?: layout.columns
+                                } else layout.columns
+                                rendered.copy(columns = columns, minRows = layout.rows,
+                                    buttons = orderGridButtons(raw, columns, options.ltr))
                             } else rendered
                             GridChoosePassageContent(
                                 adjusted,
@@ -105,6 +125,7 @@ internal fun GridKeyChooserFullScreen(
                                 state = state,
                                 fitContentHeight = false,
                                 shownIdentity = shownIdentity,
+                                compactBookCells = true,
                             )
                         }
                     }

@@ -71,10 +71,10 @@ class GridKeyChooserFullScreenTest {
         onFinish = {},
     )
 
-    private fun runChooser(activeBook: Boolean = false, body: androidx.compose.ui.test.DesktopComposeUiTest.(GridChoosePassageController, () -> Int, () -> Int, (IntSize) -> Unit) -> Unit) =
-        runDesktopComposeUiTest(width = 360, height = 640) {
-            val size = mutableStateOf(IntSize(360, 640))
-            val c = controller({ size.value }, activeBook)
+    private fun runChooser(activeBook: Boolean = false, width: Int = 360, height: Int = 640, modelSize: IntSize? = null, body: androidx.compose.ui.test.DesktopComposeUiTest.(GridChoosePassageController, () -> Int, () -> Int, (IntSize) -> Unit) -> Unit) =
+        runDesktopComposeUiTest(width = width, height = height) {
+            val size = mutableStateOf(IntSize(width, height))
+            val c = controller({ modelSize ?: size.value }, activeBook)
             var closed = 0
             var outer = 0
             setContent {
@@ -111,6 +111,19 @@ class GridKeyChooserFullScreenTest {
         val range = onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
             .fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange]
         assertEquals(0f, range.maxValue(), "66 books must fit without scrolling")
+    }
+
+    @Test fun flatBooksFitInViewportRemainingAfterPhoneInsets() = runChooser(height = 544) { _, _, _, _ ->
+        val range = onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
+            .fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange]
+        assertEquals(0f, range.maxValue(), "66 books must fit after 48dp top and bottom insets")
+    }
+
+    @Test fun groupedBooksRemainReadableWhenViewportCannotFitAllRows() = runChooser(width = 240, height = 400) { c, _, _, _ ->
+        runOnIdle { c.toggle(GridOption.GROUP_BY_CATEGORY) }
+        waitForIdle()
+        val first = onNode(hasClickAction() and hasText("BOOK-0")).fetchSemanticsNode()
+        assertTrue(first.boundsInRoot.width >= 32f, "grouped book cells must remain readable even when scrolling is necessary")
     }
 
     @Test fun groupedCanonicalBooksFitAt360x640() = runChooser { c, _, _, _ ->
@@ -203,6 +216,14 @@ class GridKeyChooserFullScreenTest {
         assertEquals(0f, range.value(), "switching presentation must not recenter on the current book")
         onNode(hasClickAction() and hasText("BOOK-0")).assertExists()
     }
+
+    @Test fun portraitDialogUsesViewportOrientationWhenModelWasBuiltForLandscapeScreen() =
+        runChooser(modelSize = IntSize(1024, 768)) { _, _, _, _ ->
+            val first = onNode(hasClickAction() and hasText("BOOK-0")).fetchSemanticsNode().boundsInRoot
+            val seventh = onNode(hasClickAction() and hasText("BOOK-6")).fetchSemanticsNode().boundsInRoot
+            assertEquals(first.left, seventh.left, "portrait has eleven books in its first column, not six")
+            assertTrue(seventh.top > first.top, "the seventh book must be below the first")
+        }
 
     @Test fun landscapeViaSquareToPortraitRefreshesColumns() = runChooser { c, _, _, resize ->
         runOnIdle { resize(IntSize(640, 360)) }

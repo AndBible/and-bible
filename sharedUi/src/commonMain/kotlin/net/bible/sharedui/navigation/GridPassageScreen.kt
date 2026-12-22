@@ -67,6 +67,7 @@ import androidx.compose.ui.unit.sp
 import net.bible.sharedcore.navigation.GridButton
 import net.bible.sharedcore.navigation.GridOption
 import net.bible.sharedcore.navigation.GridOptions
+import net.bible.sharedcore.navigation.GridStep
 import net.bible.sharedcore.navigation.GridUi
 import net.bible.sharedcore.navigation.gridCellRows
 import net.bible.sharedcore.navigation.gridCellRowsForSections
@@ -202,6 +203,7 @@ fun GridChoosePassageContent(
     state: LazyGridState = rememberLazyGridState(),
     fitContentHeight: Boolean = false,
     shownIdentity: Array<Any?> = remember(state) { arrayOfNulls(1) },
+    compactBookCells: Boolean = false,
 ) {
     if (ui == null) {
         Box(modifier)
@@ -239,7 +241,8 @@ fun GridChoosePassageContent(
         // row count. contentPadding is 4dp each side (=8dp) and each spacer is 8dp tall. Each
         // cell's own 2dp padding (GridCell) is part of the row pitch, so it is counted too, and
         // the arithmetic is in whole pixels as the layout rounds each cell and padding (#4143).
-        val cellPaddingPx = with(density) { CELL_PADDING.roundToPx() } * 2
+        val cellPadding = if (compactBookCells && ui.step == GridStep.BOOK) 1.dp else CELL_PADDING
+        val cellPaddingPx = with(density) { cellPadding.roundToPx() } * 2
         val chromePx = with(density) { GRID_PADDING.roundToPx() * 2 + spacerCount * SPACER_HEIGHT.roundToPx() }
         val boundedPx = if (constraints.hasBoundedHeight) constraints.maxHeight else null
         val availablePx = boundedPx?.let { (it - chromePx).coerceAtLeast(0) }
@@ -286,7 +289,7 @@ fun GridChoosePassageContent(
             if (sections != null) {
                 sections.forEachIndexed { i, section ->
                     items(section.size, key = { "s$i-${section[it].id}" }) { idx ->
-                        GridCell(section[idx], ui, cellHeight, onPick)
+                        GridCell(section[idx], ui, cellHeight, cellPadding, onPick)
                     }
                     if (i < sections.lastIndex) {
                         item(span = { GridItemSpan(maxLineSpan) }) { Box(Modifier.height(SPACER_HEIGHT)) } // group row-break
@@ -297,9 +300,9 @@ fun GridChoosePassageContent(
                     val button = ui.buttons[idx]
                     if (button == null) {
                         // Reserve the grid slot without painting or exposing a focus/click target.
-                        Box(Modifier.padding(CELL_PADDING).fillMaxWidth().height(cellHeight))
+                        Box(Modifier.padding(cellPadding).fillMaxWidth().height(cellHeight))
                     } else {
-                        GridCell(button, ui, cellHeight, onPick)
+                        GridCell(button, ui, cellHeight, cellPadding, onPick)
                     }
                 }
             }
@@ -308,7 +311,7 @@ fun GridChoosePassageContent(
 }
 
 @Composable
-private fun GridCell(b: GridButton, ui: GridUi, cellHeight: Dp, onPick: (Int) -> Unit) {
+private fun GridCell(b: GridButton, ui: GridUi, cellHeight: Dp, cellPadding: Dp, onPick: (Int) -> Unit) {
     // M3 neutral + accent, theme-aware throughout (no hardcoded dark): an inactive cell is the
     // neutral tonal surface tinted a quarter-step towards its book's category colour — classic's
     // category signal, see categoryChipColor — and the current cell is a filled primary container.
@@ -323,7 +326,7 @@ private fun GridCell(b: GridButton, ui: GridUi, cellHeight: Dp, onPick: (Int) ->
         b.isCurrent -> MaterialTheme.colorScheme.onPrimaryContainer
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
-    Box(modifier = Modifier.padding(CELL_PADDING)) {
+    Box(modifier = Modifier.padding(cellPadding)) {
         Surface(
             onClick = { onPick(b.id) },
             color = container,
