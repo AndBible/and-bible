@@ -18,10 +18,10 @@
 package net.bible.service.sword.epub
 
 import net.bible.sharedcore.log.Log
+import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.SQLiteException
 import androidx.sqlite.execSQL
 import net.bible.service.db.exec
-import net.bible.service.db.queryLong
 import net.bible.service.db.openSqlite
 import net.bible.service.db.queryFirst
 import net.bible.service.db.queryRows
@@ -30,6 +30,9 @@ import okio.Path
 
 
 data class EpubSearchResult(val fragId: Long, val ordinal: Int, val text: String)
+
+/** One searchable text block of a fragment, identified by its BVA ordinal. */
+data class EpubSearchRow(val ordinal: Int, val text: String)
 
 class EpubSearch(val file: Path) {
     // Every use of the connection holds the lock: a bundled-driver connection is not safe for concurrent
@@ -73,27 +76,48 @@ class EpubSearch(val file: Path) {
         }
     }
 
-    /** Adds a row to the build started by [createTable]. */
-    fun addContent(content: String, fragId:Long, ordinal: Int) = checkNotNull(db) { "EPUB search database is unavailable" }.let { c ->
-        withMonitor(c) {
-            // Unlike the legacy insertOr helper, an index mutation must propagate SQLite failures.
-            c.exec("INSERT INTO $BUILD_TABLE (contentText, frag_id, ordinal) VALUES (?, ?, ?)", content, fragId, ordinal)
-            c.queryLong("SELECT last_insert_rowid()")!!
+    /**
+     * Adds rows to the build started by [createTable], [INSERT_BATCH_SIZE] rows per transaction (one transaction
+     * per row made indexing a book take minutes, #4351). The lock is held for one batch at a time, so a search
+     * in the old index gets in between and never sees an open transaction.
+     */
+    fun addContent(fragId: Long, rows: List<EpubSearchRow>) = checkNotNull(db) { "EPUB search database is unavailable" }.let { c ->
+        for (start in rows.indices step INSERT_BATCH_SIZE) withMonitor(c) {
+            c.inTransaction {
+                // Unlike the legacy insertOr helper, an index mutation must propagate SQLite failures.
+                c.prepare("INSERT INTO $BUILD_TABLE (contentText, frag_id, ordinal) VALUES (?, ?, ?)").use { st ->
+                    for (i in start until minOf(start + INSERT_BATCH_SIZE, rows.size)) {
+                        val row = rows[i]
+                        st.bindText(1, row.text)
+                        st.bindLong(2, fragId)
+                        st.bindLong(3, row.ordinal.toLong())
+                        st.step()
+                        st.reset()
+                    }
+                }
+            }
         }
     }
 
     /** Finishes the build: [BUILD_TABLE] atomically replaces [INDEX_TABLE], which marks the index complete. */
     fun commitIndex() = checkNotNull(db) { "EPUB search database is unavailable" }.let { c ->
         withMonitor(c) {
-            c.execSQL("BEGIN IMMEDIATE")
-            try {
+            c.inTransaction {
                 c.exec("DROP TABLE IF EXISTS $INDEX_TABLE")
                 c.exec("ALTER TABLE $BUILD_TABLE RENAME TO $INDEX_TABLE")
-                c.execSQL("COMMIT")
-            } catch (t: Throwable) {
-                try { c.execSQL("ROLLBACK") } catch (r: Throwable) { t.addSuppressed(r) }
-                throw t
             }
+        }
+    }
+
+    /** Runs [block] in a transaction that is committed, or rolled back on any failure. Caller holds the lock. */
+    private inline fun SQLiteConnection.inTransaction(block: () -> Unit) {
+        execSQL("BEGIN IMMEDIATE")
+        try {
+            block()
+            execSQL("COMMIT")
+        } catch (t: Throwable) {
+            try { execSQL("ROLLBACK") } catch (r: Throwable) { t.addSuppressed(r) }
+            throw t
         }
     }
 
@@ -115,5 +139,6 @@ class EpubSearch(val file: Path) {
         const val INDEX_TABLE = "SearchIndex"
         /** The index being built; renamed to [INDEX_TABLE] when the build finishes. */
         const val BUILD_TABLE = "SearchIndexBuilding"
+        const val INSERT_BATCH_SIZE = 500
     }
 }
