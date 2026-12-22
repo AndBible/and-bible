@@ -49,7 +49,7 @@ import kotlin.test.assertSame
 
 /**
  * #4169: every Bible/commentary key-chooser entry point opens the compact passage quick sheet, the same one a title tap
- * opens, never a full-screen book grid. Runs the real desktop reading host: the page's Ctrl+B (desktop Ctrl+L, iOS
+ * opens, never a separate full-screen route. Runs the real desktop reading host: the page's Ctrl+B (desktop Ctrl+L, iOS
  * Cmd+B), the `KeyChooserLauncher` port `CurrentPageManager` uses after a document switch, and a chooser asked for by a
  * window that is not the active one (the sheet answers the active window, so that window is activated first).
  */

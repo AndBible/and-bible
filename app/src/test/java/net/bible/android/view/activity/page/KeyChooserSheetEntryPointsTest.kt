@@ -17,6 +17,10 @@
 package net.bible.android.view.activity.page
 
 import android.os.Looper
+import androidx.navigation.NavHostController
+import androidx.navigation.createGraph
+import androidx.navigation.compose.ComposeNavigator
+import androidx.navigation.compose.composable
 import androidx.test.core.app.ApplicationProvider
 import net.bible.android.TEST_SDK
 import net.bible.android.TestBibleApplication
@@ -48,7 +52,7 @@ import kotlin.test.assertSame
 
 /**
  * #4169: every Bible/commentary key-chooser entry point opens the reading view's passage quick sheet (the one a title
- * tap opens), never a full-screen book grid: the `KeyChooserLauncher` port (`CurrentPageManager`'s auto-open after a
+ * tap opens), never a separate full-screen route: the `KeyChooserLauncher` port (`CurrentPageManager`'s auto-open after a
  * document switch), the reading navigator (the page's Ctrl+B) and a chooser asked for by an inactive window, which is
  * activated first because the sheet answers the active window. Dictionaries keep their full-screen chooser.
  *
@@ -109,11 +113,23 @@ class KeyChooserSheetEntryPointsTest {
     @Test fun launcherOpensTheSheetForABibleWhenFullScreenIsOn() {
         val settings = CommonUtils.settings
         val previous = settings.getBoolean("book_grid_full_screen", false)
+        val navField = NavHostComposeActivity::class.java.getDeclaredField("navController").apply { isAccessible = true }
+        val nav = NavHostController(activity).apply {
+            navigatorProvider.addNavigator(ComposeNavigator())
+            graph = createGraph(startDestination = NavRoutes.READING) {
+                composable(NavRoutes.READING) { }
+                composable(NavRoutes.CHOOSE_DICTIONARY_WORD) { }
+            }
+        }
+        navField.set(activity, nav)
         try {
             settings.setBoolean("book_grid_full_screen", true)
             assertEquals(true, settings.getBoolean("book_grid_full_screen", false))
+            assertEquals(NavRoutes.READING, activity.currentRouteForTest())
             assertOpensPassageSheet(::launcher) { it.currentBible }
+            assertEquals(NavRoutes.READING, activity.currentRouteForTest(), "no route is navigated in the host")
         } finally {
+            navField.set(activity, null)
             settings.setBoolean("book_grid_full_screen", previous)
         }
     }
