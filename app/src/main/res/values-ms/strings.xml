@@ -1107,6 +1107,7 @@
   <string name="book_menu_group_by_category">Kumpulkan buku mengikut kategori</string>
   <string name="book_menu_show_long_book_name">Tunjukkan nama buku panjang</string>
   <string name="book_menu_show_progress_bars">Tunjukkan bar kemajuan</string>
+  <string name="book_menu_full_screen">Skrin penuh</string>
   <string name="reset_workspace_labels">Adakah anda ingin menetapkan semula tetapan auto-tugasan dan kegemaran untuk ruang kerja ini?</string>
   <string name="clear_auto_assign_labels">Kosongkan label tetapan automatik</string>
   <string name="reorder">Susun semula</string>

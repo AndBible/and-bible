@@ -1211,6 +1211,7 @@
   <string name="book_menu_group_by_category">நூல்களை வகை அடிப்படையில் அடுக்கு</string>
   <string name="book_menu_show_long_book_name">நூலின் முழு பெயரையும் காட்டு</string>
   <string name="book_menu_show_progress_bars">முன்னேற்ற பட்டைகளை காட்டு</string>
+  <string name="book_menu_full_screen">முழு திரை</string>
   <string name="reset_workspace_labels">இந்தப் பணியிடத்திற்கான தானியங்கி மற்றும் பிடித்த அமைப்புகளை மீட்டமைக்க விரும்புகிறீர்களா?</string>
   <string name="clear_auto_assign_labels">தானாக ஒதுக்கும் லேபிள்களை அழி</string>
   <string name="reorder">மீல் வரிசைப்படுத்து</string>

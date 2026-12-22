@@ -1110,6 +1110,7 @@
   <string name="book_menu_group_by_category">کتابیں زمرے کے مطابق گروپ کریں</string>
   <string name="book_menu_show_long_book_name">کتاب کا مکمل نام دکھائیں</string>
   <string name="book_menu_show_progress_bars">پیشرفت بار دکھائیں</string>
+  <string name="book_menu_full_screen">فل اسکرین</string>
   <string name="reset_workspace_labels">کیا آپ اس ورک اسپیس کے لیے خودکار تفویض اور پسندیدہ ترتیبات ری سیٹ کرنا چاہتے ہیں؟</string>
   <string name="clear_auto_assign_labels">خود کار تفویض لیبل صاف کریں</string>
   <string name="reorder">دوبارہ ترتیب دیں</string>

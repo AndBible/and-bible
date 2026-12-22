@@ -1110,6 +1110,7 @@
   <string name="book_menu_group_by_category">Pangkatin ang mga aklat ayon sa kategorya</string>
   <string name="book_menu_show_long_book_name">Ipakita ang mahabang pangalan ng aklat</string>
   <string name="book_menu_show_progress_bars">Ipakita ang mga progress bar</string>
+  <string name="book_menu_full_screen">Fullscreen</string>
   <string name="reset_workspace_labels">Gusto mo bang i-reset ang mga setting ng auto-assign at paborito para sa workspace na ito?</string>
   <string name="clear_auto_assign_labels">I-clear ang mga auto-assign na label</string>
   <string name="reorder">Muling ayusin</string>

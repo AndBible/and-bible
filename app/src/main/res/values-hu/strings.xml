@@ -1174,6 +1174,7 @@ jelentse be az észlelt problémát</string>
   <string name="book_menu_group_by_category">Könyvek kategória szerint való csoportosítása</string>
   <string name="book_menu_show_long_book_name">Hosszú könyvnév mutatása</string>
   <string name="book_menu_show_progress_bars">Folyamatjelző sávok megjelenítése</string>
+  <string name="book_menu_full_screen">Teljes képernyő</string>
   <string name="reset_workspace_labels">Vissza szeretné állítani az automatikus hozzárendelés és a kedvencek beállításait ehhez munkaterülethez?</string>
   <string name="clear_auto_assign_labels">Automatikusan hozzárendelt címkék törlése</string>
   <string name="reorder">Átrendezés</string>

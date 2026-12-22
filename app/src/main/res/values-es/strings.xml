@@ -1211,6 +1211,7 @@ informe los problemas a los mantenedores de texto
   <string name="book_menu_group_by_category">Agrupar libros por categoría</string>
   <string name="book_menu_show_long_book_name">Mostrar nombre de libro largo</string>
   <string name="book_menu_show_progress_bars">Mostrar barras de progreso</string>
+  <string name="book_menu_full_screen">Pantalla completa</string>
   <string name="reset_workspace_labels">¿Desea restablecer la configuración de asignación automática y favorita para este espacio?</string>
   <string name="clear_auto_assign_labels">Borrar etiquetas de asignación automática</string>
   <string name="reorder">Reordenar</string>

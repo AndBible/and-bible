@@ -1161,6 +1161,7 @@ Positiivsed ja põhjalikud arvustused aitavad väga palju AndBibel\'i avatud lä
   <string name="book_menu_group_by_category">Grupeeri raamatud teema järgi</string>
   <string name="book_menu_show_long_book_name">Näita täisnimesid</string>
   <string name="book_menu_show_progress_bars">Näita edenemisribasid</string>
+  <string name="book_menu_full_screen">Täisekraan</string>
   <string name="reset_workspace_labels">Kas soovid lähtestada selle tööala automaatse määramise ja lemmik seaded?</string>
   <string name="clear_auto_assign_labels">Tühjenda automaatselt määratavad sildid</string>
   <string name="reorder">Värskenda järjestust</string>

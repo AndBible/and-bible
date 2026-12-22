@@ -1188,6 +1188,7 @@ molimo prijavite problem održavateljima tekstova</string>
   <string name="book_menu_group_by_category">Grupiraj knjige po kategorijama</string>
   <string name="book_menu_show_long_book_name">Prikaži dugo ime knjige</string>
   <string name="book_menu_show_progress_bars">Prikaži trake napretka</string>
+  <string name="book_menu_full_screen">Cijeli zaslon</string>
   <string name="reset_workspace_labels">Želite li poništiti auto-dodijeljivanje i omiljena podešavanja za ovu radnu površinu?</string>
   <string name="clear_auto_assign_labels">Očisti automatski dodjeljivane oznake</string>
   <string name="reorder">Ponovno preuredi</string>

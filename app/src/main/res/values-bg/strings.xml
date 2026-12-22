@@ -1110,6 +1110,7 @@
   <string name="book_menu_group_by_category">Групирай книгите по категория</string>
   <string name="book_menu_show_long_book_name">Показвай пълното име на книгата</string>
   <string name="book_menu_show_progress_bars">Показвай ленти за напредък</string>
+  <string name="book_menu_full_screen">Цял екран</string>
   <string name="reset_workspace_labels">Искате ли да изчистите настройките за автоматично присвояване и любими за това работно пространство?</string>
   <string name="clear_auto_assign_labels">Изчисти автоматично присвояваните етикети</string>
   <string name="reorder">Пренаредване</string>

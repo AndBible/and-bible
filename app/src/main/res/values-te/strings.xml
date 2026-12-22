@@ -1186,6 +1186,7 @@ http://www.heartlight.org, అనుమతి మంజూరు చేయబడ
   <string name="book_menu_group_by_category">వర్గం వారీగా పుస్తకాలను సమూహపరచండి</string>
   <string name="book_menu_show_long_book_name">పూర్తి పుస్తకం పేరు చూపించు</string>
   <string name="book_menu_show_progress_bars">ప్రోగ్రెస్ బార్లు చూపించు</string>
+  <string name="book_menu_full_screen">పూర్తి స్క్రీన్</string>
   <string name="reset_workspace_labels">మీరు ఈ కార్యస్థలం కోసం స్వీయ-అసైన్ మరియు ఇష్టమైన సెట్టింగ్‌లను రీసెట్ చేయాలనుకుంటున్నారా?</string>
   <string name="clear_auto_assign_labels">స్వయంచాలక కేటాయింపు లేబుల్స్‌ను తుడిచివేయండి</string>
   <string name="reorder">తిరిగి క్రమబద్ధీకరించు</string>

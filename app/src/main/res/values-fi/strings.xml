@@ -1144,6 +1144,7 @@ Voit laittaa ikkunoiden kiinnityksen päälle ylävalikosta (valikko joka merkit
   <string name="book_menu_group_by_category">Ryhmittele kirjat kategorian mukaan</string>
   <string name="book_menu_show_long_book_name">Näytä kirjan pitkä nimi</string>
   <string name="book_menu_show_progress_bars">Näytä edistymispalkit</string>
+  <string name="book_menu_full_screen">Koko näyttö</string>
   <string name="reset_workspace_labels">Haluatko alustaa työtilaan liittyvät kirjanmerkkiryhmien asetukset? Tämä koskee suosikkikirjamerkkiryhmiä ja automaattisesti uusiin kirjanmerkkehin lisättäviä kirjanmerkkiryhmiä. </string>
   <string name="clear_auto_assign_labels">Tyhjennä automaattisesti liitettävät ryhmät</string>
   <string name="reorder">Järjestä uudelleen</string>

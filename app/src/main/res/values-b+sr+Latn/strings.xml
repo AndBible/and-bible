@@ -1201,6 +1201,7 @@ molimo prijavite problem održavaocima tekstova</string>
   <string name="book_menu_group_by_category">Grupiši knjige po kategorijama</string>
   <string name="book_menu_show_long_book_name">Prikaži dugo ime knjige</string>
   <string name="book_menu_show_progress_bars">Prikaži trake napretka</string>
+  <string name="book_menu_full_screen">Ceo ekran</string>
   <string name="reset_workspace_labels">Da li želite da resetujete auto-dodeljivanje i omiljena podešavanja za ovu radnu površ?</string>
   <string name="clear_auto_assign_labels">Obriši automatski dodeljene oznake</string>
   <string name="reorder">Ponovo preuredi</string>

@@ -1209,6 +1209,7 @@
   <string name="book_menu_group_by_category">카테고리별로 도서 그룹화</string>
   <string name="book_menu_show_long_book_name">긴 도서 이름 표시</string>
   <string name="book_menu_show_progress_bars">진행률 막대 표시</string>
+  <string name="book_menu_full_screen">전체 화면</string>
   <string name="reset_workspace_labels">이 워크스페이스의 자동 할당 및 즐겨찾기 설정을 재설정하시겠습니까?</string>
   <string name="clear_auto_assign_labels">자동 지정 레이블 지우기</string>
   <string name="reorder">재정렬</string>

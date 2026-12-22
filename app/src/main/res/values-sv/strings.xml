@@ -1214,6 +1214,7 @@ vänligen rapportera problemen till dem som underhåller texten
   <string name="book_menu_group_by_category">Gruppera böcker enligt kategori</string>
   <string name="book_menu_show_long_book_name">Visa långt boknamn</string>
   <string name="book_menu_show_progress_bars">Visa förloppsindikatorer</string>
+  <string name="book_menu_full_screen">Helskärm</string>
   <string name="reset_workspace_labels">Vill du återställa inställningarna för att tilldela automatiskt och favoritmarkera i denna arbetsyta?</string>
   <string name="clear_auto_assign_labels">Rensa automatiskt tilldelade etiketter</string>
   <string name="reorder">Ordna om</string>

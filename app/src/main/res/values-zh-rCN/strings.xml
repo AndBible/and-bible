@@ -1194,6 +1194,7 @@ http://www.heartlight.org 准予使用
   <string name="book_menu_group_by_category">根据分类为书卷分组</string>
   <string name="book_menu_show_long_book_name">显示长书卷名</string>
   <string name="book_menu_show_progress_bars">显示进度条</string>
+  <string name="book_menu_full_screen">全屏幕</string>
   <string name="reset_workspace_labels">你想重设此工作区的自动标示及最爱设定吗？</string>
   <string name="clear_auto_assign_labels">清除自动分配标签</string>
   <string name="reorder">重新排列</string>

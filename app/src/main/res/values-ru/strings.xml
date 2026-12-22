@@ -1211,6 +1211,7 @@ http://www.heartlight.org, разрешение предоставлено
   <string name="book_menu_group_by_category">Группировать книги по категориям</string>
   <string name="book_menu_show_long_book_name">Показать длинное название книги</string>
   <string name="book_menu_show_progress_bars">Показать индикаторы прогресса</string>
+  <string name="book_menu_full_screen">Полный экран</string>
   <string name="reset_workspace_labels">Вы хотите сбросить настройки автоматического назначения и любимых ярлыков для этой рабочей области?</string>
   <string name="clear_auto_assign_labels">Очистить автоназначаемые метки</string>
   <string name="reorder">Изменение порядка</string>

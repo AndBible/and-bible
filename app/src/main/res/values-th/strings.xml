@@ -1107,6 +1107,7 @@
   <string name="book_menu_group_by_category">จัดกลุ่มหนังสือตามหมวดหมู่</string>
   <string name="book_menu_show_long_book_name">แสดงชื่อหนังสือแบบเต็ม</string>
   <string name="book_menu_show_progress_bars">แสดงแถบความคืบหน้า</string>
+  <string name="book_menu_full_screen">เต็มหน้าจอ</string>
   <string name="reset_workspace_labels">ต้องการรีเซ็ตการตั้งค่ากำหนดอัตโนมัติและรายการโปรดสำหรับพื้นที่ทำงานนี้หรือไม่?</string>
   <string name="clear_auto_assign_labels">ล้างป้ายกำกับที่กำหนดอัตโนมัติ</string>
   <string name="reorder">จัดเรียงใหม่</string>

@@ -774,6 +774,7 @@ http://www.heartlight.org 准予使用
   <string name="book_menu_sort_row_opt">垂直排列書本</string>
   <string name="book_menu_group_by_category">按書卷類別分組</string>
   <string name="book_menu_show_long_book_name">顯示詳細書名</string>
+  <string name="book_menu_full_screen">全螢幕</string>
   <string name="reset_workspace_labels">你想重設此工作區的自動標示及最愛設定嗎？</string>
   <string name="reorder">重新排列</string>
   <string name="system_items">系統行動</string>

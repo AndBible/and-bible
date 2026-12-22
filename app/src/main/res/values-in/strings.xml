@@ -1143,6 +1143,7 @@ Menu konteks Pengaturan Penanda Buku memungkinkan penanda buku untuk dikelompokk
   <string name="book_menu_group_by_category">Kelompokkan kitab berdasarkan kategori</string>
   <string name="book_menu_show_long_book_name">Tampilkan nama kitab panjang</string>
   <string name="book_menu_show_progress_bars">Tampilkan bilah kemajuan</string>
+  <string name="book_menu_full_screen">Layar Penuh</string>
   <string name="reset_workspace_labels">Apakah Anda ingin mengatur ulang pengaturan penetapan otomatis dan favorit untuk ruang kerja ini?</string>
   <string name="clear_auto_assign_labels">Hapus label tetapan otomatis</string>
   <string name="reorder">Susun Ulang</string>

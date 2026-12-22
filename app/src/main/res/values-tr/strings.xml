@@ -1215,6 +1215,7 @@
   <string name="book_menu_group_by_category">Kitapları kategoriye göre gruplayın</string>
   <string name="book_menu_show_long_book_name">Uzun kitap adını göster</string>
   <string name="book_menu_show_progress_bars">İlerleme çubuklarını göster</string>
+  <string name="book_menu_full_screen">Tam ekran</string>
   <string name="reset_workspace_labels">Bu çalışma alanı için otomatik atama ve sık kullanılan ayarlarını sıfırlamak istiyor musunuz?</string>
   <string name="clear_auto_assign_labels">Otomatik atanan etiketleri temizle</string>
   <string name="reorder">Yeniden sırala</string>

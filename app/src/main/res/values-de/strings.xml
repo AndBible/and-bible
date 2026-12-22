@@ -1156,6 +1156,7 @@ Bitte informiere die Textmaintainer über Probleme</string>
   <string name="book_menu_group_by_category">Bücher nach Kategorie gruppieren</string>
   <string name="book_menu_show_long_book_name">Zeige langen Buchnamen</string>
   <string name="book_menu_show_progress_bars">Fortschrittsbalken anzeigen</string>
+  <string name="book_menu_full_screen">Vollbildschirm</string>
   <string name="reset_workspace_labels">Möchtest du die automatische Zuweisung und Favoriteneinstellung für diesen Arbeitsbereich auf Standardwerte zurücksetzen?</string>
   <string name="clear_auto_assign_labels">Automatisch zugewiesene Kategorien löschen</string>
   <string name="reorder">Neu sortieren</string>

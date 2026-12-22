@@ -1209,6 +1209,7 @@ Paspauskite ir palaikykite klausymo mygtuką, kad greitai pasiektumėte klausymo
   <string name="book_menu_group_by_category">Grupuoti knygas pagal kategoriją</string>
   <string name="book_menu_show_long_book_name">Rodyti ilguosius knygų pavadinimus</string>
   <string name="book_menu_show_progress_bars">Rodyti eigos juostas</string>
+  <string name="book_menu_full_screen">Visas ekranas</string>
   <string name="reset_workspace_labels">Ar norite atstatyti šios darbo srities automatinio priskyrimo ir mėgstamų nustatymus?</string>
   <string name="clear_auto_assign_labels">Išvalyti automatiškai priskiriamas etiketes</string>
   <string name="reorder">Pertvarkyti</string>

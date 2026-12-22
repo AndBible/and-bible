@@ -1190,6 +1190,7 @@ rapporteer asseblief kwessies aan tekshandhaar</string>
   <string name="book_menu_group_by_category">Groepeer boeke volgens kategorie</string>
   <string name="book_menu_show_long_book_name">Wys lang boek naam </string>
   <string name="book_menu_show_progress_bars">Wys vordering-stafies</string>
+  <string name="book_menu_full_screen">Volskerm</string>
   <string name="reset_workspace_labels">Wil jy outo-toewysing en gunsteling instellings vir hierdie werkruimte terugstel?</string>
   <string name="clear_auto_assign_labels">Maak outomaties-toegewysde etikette skoon</string>
   <string name="reorder">Herbestelling</string>

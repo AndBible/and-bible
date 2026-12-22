@@ -1110,6 +1110,7 @@
   <string name="book_menu_group_by_category">पुस्तकहरू वर्गअनुसार समूह गर्नुहोस्</string>
   <string name="book_menu_show_long_book_name">पुस्तकको लामो नाम देखाउनुहोस्</string>
   <string name="book_menu_show_progress_bars">प्रगति पट्टीहरू देखाउनुहोस्</string>
+  <string name="book_menu_full_screen">पूर्णस्क्रिन</string>
   <string name="reset_workspace_labels">के तपाईं यस कार्यक्षेत्रको लागि स्वतः-असाइन र मनपर्ने सेटिङहरू रिसेट गर्न चाहनुहुन्छ?</string>
   <string name="clear_auto_assign_labels">स्वतः तोक्ने लेबलहरू मेट्नुहोस्</string>
   <string name="reorder">पुनः क्रमबद्ध</string>

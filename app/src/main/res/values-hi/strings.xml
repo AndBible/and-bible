@@ -1202,6 +1202,7 @@ Wholesome Words के सौजन्य से, http://www.wholesomewords.org/
   <string name="book_menu_group_by_category">श्रेणी के अनुसार पुस्तकें समूहित करें</string>
   <string name="book_menu_show_long_book_name">लंबा पुस्तक नाम दिखाएं</string>
   <string name="book_menu_show_progress_bars">प्रगति बार दिखाएं</string>
+  <string name="book_menu_full_screen">फुलस्क्रीन</string>
   <string name="reset_workspace_labels">क्या आप इस कार्यक्षेत्र के लिए ऑटो-असाइन और पसंदीदा सेटिंग्स रीसेट करना चाहते हैं?</string>
   <string name="clear_auto_assign_labels">स्वतः-दिए जाने वाले लेबल साफ़ करें</string>
   <string name="reorder">पुनर्निर्माण</string>

@@ -1110,6 +1110,7 @@
   <string name="book_menu_group_by_category">Gruppér bøger efter kategori</string>
   <string name="book_menu_show_long_book_name">Vis langt bognavn</string>
   <string name="book_menu_show_progress_bars">Vis fremskridtslinjer</string>
+  <string name="book_menu_full_screen">Fuldskærm</string>
   <string name="reset_workspace_labels">Vil du nulstille automatisk tildeling og favorit-indstillinger for dette arbejdsområde?</string>
   <string name="clear_auto_assign_labels">Ryd automatisk tildelte etiketter</string>
   <string name="reorder">Sorter</string>

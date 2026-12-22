@@ -1107,6 +1107,7 @@
   <string name="book_menu_group_by_category">カテゴリ別に書をグループ化</string>
   <string name="book_menu_show_long_book_name">書の長い名前を表示</string>
   <string name="book_menu_show_progress_bars">進捗バーを表示</string>
+  <string name="book_menu_full_screen">全画面表示</string>
   <string name="reset_workspace_labels">このワークスペースの自動割り当てとお気に入り設定をリセットしますか？</string>
   <string name="clear_auto_assign_labels">自動割り当てラベルをクリア</string>
   <string name="reorder">並び替え</string>

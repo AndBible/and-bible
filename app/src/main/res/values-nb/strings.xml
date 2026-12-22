@@ -1146,6 +1146,7 @@ Courtesy of Wholesome Words, http://www.wholesomewords.org/, permission granted
   <string name="book_menu_group_by_category">Grupper bøker etter kategori</string>
   <string name="book_menu_show_long_book_name">Vis langt boknavn</string>
   <string name="book_menu_show_progress_bars">Vis fremdriftslinjer</string>
+  <string name="book_menu_full_screen">Fullskjerm</string>
   <string name="reset_workspace_labels">Vil du tilbakestille innstillingene for auto-tilordning og favoritter for dette arbeidsområdet?</string>
   <string name="clear_auto_assign_labels">Fjern automatisk tildelte grupper</string>
   <string name="reorder">Sorter på nytt</string>

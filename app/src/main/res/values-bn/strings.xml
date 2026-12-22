@@ -1183,6 +1183,7 @@ Google Play এ এগিয়ে যান</string>
   <string name="book_menu_group_by_category">বিভাগ অনুসারে বই গ্রুপ করুন</string>
   <string name="book_menu_show_long_book_name">দীর্ঘ বইয়ের নাম দেখান</string>
   <string name="book_menu_show_progress_bars">অগ্রগতি বার দেখান</string>
+  <string name="book_menu_full_screen">ফুলস্ক্রিন</string>
   <string name="reset_workspace_labels">আপনি কি এই ওয়ার্কস্পেসের জন্য অটো-অ্যাসাইন এবং প্রিয় সেটিংস রিসেট করতে চান?</string>
   <string name="clear_auto_assign_labels">স্বয়ংক্রিয় লেবেল মুছুন</string>
   <string name="reorder">পুনরায় অর্ডার করুন</string>
