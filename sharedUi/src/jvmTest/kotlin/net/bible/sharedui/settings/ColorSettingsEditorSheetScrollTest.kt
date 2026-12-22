@@ -4,6 +4,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -11,6 +12,8 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SkikoComposeUiTest
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
@@ -18,6 +21,7 @@ import androidx.compose.ui.test.v2.runSkikoComposeUiTest
 import androidx.compose.ui.unit.Density
 import kotlinx.coroutines.runBlocking
 import net.bible.sharedcore.settings.BackgroundImageOption
+import net.bible.sharedcore.settings.ColorField
 import net.bible.sharedcore.settings.ColorSettingsUiState
 import net.bible.sharedcore.settings.ColorsSnapshot
 import net.bible.sharedcore.settings.InheritedFrom
@@ -60,6 +64,29 @@ class ColorSettingsEditorSheetScrollTest {
         onNodeWithText(chooser.none).performTouchInput { swipeDown(endY = bottom + 260f, durationMillis = 150) }
         runOnIdle { assertEquals(listOf(SettingsEditorPage.Colors), pages()) }
         onNodeWithText("Sky").assertDoesNotExist()
+        onNodeWithText(colors.dayMode).assertIsDisplayed()
+    }
+
+    @Test
+    fun tappingTheScrimReturnsFromTheColorPickerToColorsThenClosesAtTheRoot() = runSkikoComposeUiTest(
+        size = Size(400f, 1100f), density = Density(1f),
+    ) {
+        val pickerTitle = iosStrings("en").colorPickerTitle
+        // Leave animations enabled here; the swipe test exercises the instant-motion path.
+        val pages = showSheet(
+            listOf(SettingsEditorPage.Colors, SettingsEditorPage.ColorPick(ColorField.WORKSPACE)),
+            disableAnimations = false,
+        )
+        onNodeWithText(pickerTitle).assertIsDisplayed()
+        tapScrim()
+        runOnIdle { assertEquals(listOf(SettingsEditorPage.Colors), pages()) }
+        onNodeWithText(colors.dayMode).assertIsDisplayed()
+        onNodeWithText(pickerTitle).assertDoesNotExist()
+
+        tapScrim()
+        runOnIdle { assertTrue(pages().isEmpty()) }
+        onNodeWithText(colors.dayMode).assertDoesNotExist()
+        onNodeWithContentDescription("Close sheet").assertDoesNotExist()
     }
 
     @Test
@@ -97,11 +124,12 @@ class ColorSettingsEditorSheetScrollTest {
     private fun SkikoComposeUiTest.showSheet(
         initialPages: List<SettingsEditorPage>,
         registry: VolumeScrollRegistry? = null,
+        disableAnimations: Boolean = true,
     ): () -> List<SettingsEditorPage> {
         var pages by mutableStateOf(initialPages)
         setContent {
             CompositionLocalProvider(LocalStrings provides iosStrings("en"), LocalVolumeScrollRegistry provides registry) {
-                AbTheme(darkTheme = false, disableAnimations = true) {
+                AbTheme(darkTheme = false, disableAnimations = disableAnimations) {
                     ColorSettingsEditorSheet(
                         pages = pages, state = state, labels = colors, chooserLabels = chooser,
                         thumbnailFor = { null }, importVisible = true,
@@ -117,5 +145,9 @@ class ColorSettingsEditorSheetScrollTest {
         }
         waitForIdle()
         return { pages }
+    }
+
+    private fun SkikoComposeUiTest.tapScrim() {
+        onNodeWithContentDescription("Close sheet").performTouchInput { click(Offset(10f, 10f)) }
     }
 }

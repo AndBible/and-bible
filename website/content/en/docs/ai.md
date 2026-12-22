@@ -140,6 +140,11 @@ In the **Models** screen (`Connection settings` > `Models`) you can also:
     Not every provider supports model listing. For those that do not, the
     built-in list and manually added models are the only options.
 
+In **Connection settings → AI response language**, choose **Custom…** to enter a
+language name or code. From the custom entry page, swiping down, tapping outside,
+or using the system Back action returns to the language list. The same actions
+on the language list close the sheet.
+
 ## Using AI Prompts
 
 Prompts are instructions that tell the AI what to do with your selected text.
