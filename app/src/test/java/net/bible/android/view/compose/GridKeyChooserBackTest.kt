@@ -101,6 +101,34 @@ class GridKeyChooserBackTest {
         assertEquals(0, outer)
     }
 
+    @Test fun fullScreenHardwareBackKeyPopsStepWithoutReachingActivity() {
+        val controller = controller(fullScreen = true)
+        var outer = 0
+        var closed = 0
+        composeRule.setContent {
+            androidx.compose.runtime.CompositionLocalProvider(
+                net.bible.sharedui.strings.LocalStrings provides net.bible.sharedui.strings.AndroidStrings(composeRule.activity),
+            ) {
+                net.bible.sharedui.theme.AbTheme(darkTheme = false, disableAnimations = true) {
+                    net.bible.sharedui.PlatformBackHandler(true) { outer++ }
+                    GridKeyChooserSheetFor(controller, "Fallback") { closed++ }
+                }
+            }
+        }
+        composeRule.waitForIdle()
+        composeRule.runOnIdle { controller.pick(0); controller.pick(0) }
+        composeRule.waitForIdle()
+        val dialog = ShadowDialog.getLatestDialog() as androidx.activity.ComponentDialog
+        composeRule.runOnIdle {
+            dialog.dispatchKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_BACK))
+            dialog.dispatchKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_UP, android.view.KeyEvent.KEYCODE_BACK))
+        }
+        composeRule.waitForIdle()
+        assertEquals(GridStep.CHAPTER, controller.step.value)
+        assertEquals(0, outer)
+        assertEquals(0, closed)
+    }
+
     @Test fun closingFullScreenRestoresSystemBarColours() {
         val controller = controller(fullScreen = true)
         val open = androidx.compose.runtime.mutableStateOf(false)

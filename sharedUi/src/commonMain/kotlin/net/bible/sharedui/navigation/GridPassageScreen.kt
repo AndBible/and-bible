@@ -200,6 +200,7 @@ fun GridChoosePassageContent(
     modifier: Modifier = Modifier,
     state: LazyGridState = rememberLazyGridState(),
     fitContentHeight: Boolean = false,
+    shownIdentity: Array<Any?> = remember(state) { arrayOfNulls(1) },
 ) {
     if (ui == null) {
         Box(modifier)
@@ -231,7 +232,6 @@ fun GridChoosePassageContent(
     // On first composition only a state still at the top moves (to the current cell), so a
     // restored (saveable) position survives.
     val gridIdentity = ui.step to ui.title
-    val shownIdentity = remember(state) { arrayOf<Any?>(null) }
     BoxWithConstraints(modifier = modifier) {
         val density = LocalDensity.current
         // Fill the viewport height like the classic grid: divide the available height by the

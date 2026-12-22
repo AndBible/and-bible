@@ -2,6 +2,7 @@ package net.bible.sharedui.reading.host.slots
 
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.WindowInfo
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -12,6 +13,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import androidx.compose.ui.unit.IntSize
@@ -44,17 +46,22 @@ import kotlin.test.assertTrue
 class GridKeyChooserFullScreenTest {
     private val strings = iosStrings("en")
 
-    private fun controller(size: () -> IntSize) = GridChoosePassageController(
+    private fun controller(size: () -> IntSize, activeBook: Boolean = false) = GridChoosePassageController(
         scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined),
         initialOptions = GridOptions(true, false, false, false, false, false, fullScreen = true),
         buildStep = { step, options ->
             val count = if (step == GridStep.BOOK) if (options.showScripture) 66 else 73 else 150
             val dimensions = size()
-            val layout = layoutGrid(count, isPortrait = dimensions.height >= dimensions.width, isBookGrid = step == GridStep.BOOK)
-            val buttons = (0 until count).map { GridButton(it, "$step-$it") }
+            val layout = layoutGrid(count, isPortrait = dimensions.height > dimensions.width, isBookGrid = step == GridStep.BOOK)
+            val buttons = (0 until count).map { GridButton(it, "$step-$it", isCurrent = activeBook && step == GridStep.BOOK && it == 65) }
             GridUi(step, "Title-$step", layout.columns, false, false, true,
                 columnMajor(buttons, layout.columns),
-                sections = if (step == GridStep.BOOK && options.groupByCategory) buttons.chunked(22) else null,
+                sections = if (step == GridStep.BOOK && options.groupByCategory && count == 66) {
+                    var start = 0
+                    listOf(5, 12, 5, 5, 12, 5, 13, 9).map { n ->
+                        buttons.subList(start, start + n).also { start += n }
+                    }
+                } else if (step == GridStep.BOOK && options.groupByCategory) buttons.chunked(22) else null,
                 minRows = layout.rows)
         },
         onPersistOptions = {},
@@ -64,10 +71,10 @@ class GridKeyChooserFullScreenTest {
         onFinish = {},
     )
 
-    private fun runChooser(body: androidx.compose.ui.test.DesktopComposeUiTest.(GridChoosePassageController, () -> Int, () -> Int, (IntSize) -> Unit) -> Unit) =
+    private fun runChooser(activeBook: Boolean = false, body: androidx.compose.ui.test.DesktopComposeUiTest.(GridChoosePassageController, () -> Int, () -> Int, (IntSize) -> Unit) -> Unit) =
         runDesktopComposeUiTest(width = 360, height = 640) {
             val size = mutableStateOf(IntSize(360, 640))
-            val c = controller { size.value }
+            val c = controller({ size.value }, activeBook)
             var closed = 0
             var outer = 0
             setContent {
@@ -89,6 +96,11 @@ class GridKeyChooserFullScreenTest {
             body(c, { closed }, { outer }, { size.value = it })
         }
 
+    @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
+    @Test fun disabledAnimationsDisableDialogTransition() {
+        assertFalse(gridChooserDialogProperties(disableAnimations = true).animateTransition)
+    }
+
     @Test fun optionOnRendersFullScreenWithoutSheet() = runChooser { _, _, _, _ ->
         onNodeWithTag("gridKeyChooserFullScreen").assertExists()
         onNodeWithTag(AbQuickSheetTag).assertDoesNotExist()
@@ -99,6 +111,31 @@ class GridKeyChooserFullScreenTest {
         val range = onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
             .fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange]
         assertEquals(0f, range.maxValue(), "66 books must fit without scrolling")
+    }
+
+    @Test fun groupedCanonicalBooksFitAt360x640() = runChooser { c, _, _, _ ->
+        runOnIdle { c.toggle(GridOption.GROUP_BY_CATEGORY) }
+        waitForIdle()
+        val range = onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
+            .fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange]
+        assertEquals(0f, range.maxValue(), "all eight canonical groups must fit without scrolling")
+        onNode(hasClickAction() and hasText("BOOK-65")).assertExists()
+    }
+
+    @Test fun escapeInDialogPopsStepsBeforeClosing() = runChooser { c, closed, outer, _ ->
+        onNode(hasClickAction() and hasText("BOOK-0")).performClick()
+        onNode(hasClickAction() and hasText("CHAPTER-0")).performClick()
+        for (expected in listOf(GridStep.CHAPTER, GridStep.BOOK)) {
+            onNodeWithTag("gridKeyChooserFullScreen").performKeyInput { keyDown(Key.Escape); keyUp(Key.Escape) }
+            waitForIdle()
+            assertEquals(expected, c.step.value)
+            assertEquals(0, outer())
+            assertEquals(0, closed())
+        }
+        onNodeWithTag("gridKeyChooserFullScreen").performKeyInput { keyDown(Key.Escape); keyUp(Key.Escape) }
+        waitForIdle()
+        assertEquals(1, closed())
+        assertEquals(0, outer())
     }
 
     @Test fun backWalksVerseChapterBookThenCloses() = runChooser { c, closed, _, _ ->
@@ -152,6 +189,31 @@ class GridKeyChooserFullScreenTest {
         val after = onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
             .fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange].value()
         assertTrue(after > 0f, "switching to sheet lost the grid scroll position")
+    }
+
+    @Test fun switchingAtTopDoesNotJumpToLateCurrentBook() = runChooser(activeBook = true) { c, _, _, _ ->
+        val grid = onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
+        grid.performScrollToIndex(0)
+        waitForIdle()
+        assertEquals(0f, grid.fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange].value())
+        runOnIdle { c.toggle(GridOption.FULL_SCREEN) }
+        waitForIdle()
+        val range = onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
+            .fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange]
+        assertEquals(0f, range.value(), "switching presentation must not recenter on the current book")
+        onNode(hasClickAction() and hasText("BOOK-0")).assertExists()
+    }
+
+    @Test fun landscapeViaSquareToPortraitRefreshesColumns() = runChooser { c, _, _, resize ->
+        runOnIdle { resize(IntSize(640, 360)) }
+        waitForIdle()
+        assertEquals(11, c.ui.value?.columns)
+        runOnIdle { resize(IntSize(500, 500)) }
+        waitForIdle()
+        assertEquals(11, c.ui.value?.columns, "desktop treats a square window as landscape")
+        runOnIdle { resize(IntSize(360, 640)) }
+        waitForIdle()
+        assertEquals(6, c.ui.value?.columns)
     }
 
     @Test fun resizeKeepsFullScreenAndStep() = runChooser { c, _, _, resize ->

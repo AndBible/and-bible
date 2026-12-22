@@ -148,8 +148,9 @@ private fun GridKeyChooserSheet(slots: ReadingHostSlots, sheet: ReadingQuickShee
 fun GridKeyChooserSheetFor(controller: GridChoosePassageController, fallbackTitle: String, onClose: () -> Unit) {
     val options by controller.options.collectAsState()
     val gridState = rememberLazyGridState()
+    val shownIdentity = remember(gridState) { arrayOfNulls<Any>(1) }
     val size = LocalWindowInfo.current.containerSize
-    val portrait = size.height >= size.width
+    val portrait = size.height > size.width
     var previousPortrait by remember(controller) { mutableStateOf(portrait) }
     LaunchedEffect(controller, portrait) {
         if (previousPortrait != portrait) {
@@ -158,9 +159,9 @@ fun GridKeyChooserSheetFor(controller: GridChoosePassageController, fallbackTitl
         }
     }
     if (options.fullScreen) {
-        GridKeyChooserFullScreen(controller, fallbackTitle, onClose, gridState)
+        GridKeyChooserFullScreen(controller, fallbackTitle, onClose, gridState, shownIdentity)
     } else {
-        GridKeyChooserBottomSheet(controller, fallbackTitle, onClose, gridState)
+        GridKeyChooserBottomSheet(controller, fallbackTitle, onClose, gridState, shownIdentity)
     }
 }
 
@@ -170,6 +171,7 @@ private fun GridKeyChooserBottomSheet(
     fallbackTitle: String,
     onClose: () -> Unit,
     gridState: LazyGridState,
+    shownIdentity: Array<Any?>,
 ) {
     val ui by controller.ui.collectAsState()
     val rendered = ui
@@ -198,7 +200,7 @@ private fun GridKeyChooserBottomSheet(
     ) {
         PlatformBackHandler(enabled = step != GridStep.BOOK) { controller.back() }
         // The sheet follows the grid's own height (#4133), under the sheet's half-window cap.
-        FittedGridSheetBody(controller, rendered, gridState)
+        FittedGridSheetBody(controller, rendered, gridState, shownIdentity = shownIdentity)
     }
 }
 
@@ -215,6 +217,7 @@ internal fun FittedGridSheetBody(
     rendered: GridUi?,
     state: LazyGridState = rememberLazyGridState(),
     modifier: Modifier = Modifier,
+    shownIdentity: Array<Any?> = remember(state) { arrayOfNulls(1) },
 ) {
     val density = LocalDensity.current
     var lastGridHeight by remember { mutableStateOf(0.dp) }
@@ -226,6 +229,7 @@ internal fun FittedGridSheetBody(
             modifier.fillMaxWidth().onSizeChanged { lastGridHeight = with(density) { it.height.toDp() } },
             state = state,
             fitContentHeight = true,
+            shownIdentity = shownIdentity,
         )
     }
 }
