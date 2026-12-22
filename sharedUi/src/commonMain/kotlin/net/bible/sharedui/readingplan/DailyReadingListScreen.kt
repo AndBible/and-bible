@@ -30,8 +30,8 @@ private const val ROWS_ABOVE_CURRENT_DAY = 2
 
 /**
  * The plan's day list. It opens at the current day ([DayEntry.isCurrent]) and then leaves the scroll position to the
- * user: it is moved again only when the screen is entered anew and the current day is no longer the one it was
- * positioned for (Done popping back onto a retained list).
+ * user: it is moved again only when the screen is entered anew and the current day (or the plan) is no longer the one
+ * it was positioned for (Done popping back onto a retained list).
  */
 @Composable
 fun DailyReadingListScreen(
@@ -45,16 +45,16 @@ fun DailyReadingListScreen(
     val strings = LocalStrings.current
     AbScaffold(title = title, onNavigateUp = onNavigateUp, actions = { AbHelpOverflowMenu(DocsLink.READING_PLANS) }) { padding ->
         val listState = rememberLazyListState()
-        var positionedDay by rememberSaveable { mutableStateOf<Int?>(null) }
+        var positionedFor by rememberSaveable { mutableStateOf<String?>(null) }
         val currentIndex = days.indexOfFirst { it.isCurrent }
         if (currentIndex >= 0) {
             // Once per composition, when the rows first arrive: requested before they are measured, so the
             // list is never drawn at day 1 first.
             remember {
-                val currentDay = days[currentIndex].day
-                if (positionedDay != currentDay) {
+                val current = days[currentIndex].let { "${it.planCode}/${it.day}" }
+                if (positionedFor != current) {
                     listState.requestScrollToItem((currentIndex - ROWS_ABOVE_CURRENT_DAY).coerceAtLeast(0))
-                    positionedDay = currentDay
+                    positionedFor = current
                 }
             }
         }

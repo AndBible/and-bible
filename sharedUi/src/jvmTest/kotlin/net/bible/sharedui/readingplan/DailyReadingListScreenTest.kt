@@ -97,6 +97,13 @@ class DailyReadingListScreenTest {
         onNodeWithText("Day 21").assertIsDisplayed()
     }
 
+    /** Plan switched while the list was stacked: the same day number of another plan is another position. */
+    @Test fun comingBackWithAnotherPlanOnTheSameDayShowsItsCurrentDay() = run(days(200)) { state ->
+        scrollTo(20)
+        reenter(state, days(200).map { it.copy(planCode = "other") })
+        onNodeWithText("Day 200").assertIsDisplayed().assertIsSelected()
+    }
+
     @Test fun comingBackWithANewCurrentDayShowsIt() = run(days(200)) { state ->
         scrollTo(20)
         reenter(state, days(201))
