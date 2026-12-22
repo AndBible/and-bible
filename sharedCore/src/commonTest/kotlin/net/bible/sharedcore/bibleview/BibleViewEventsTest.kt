@@ -93,7 +93,7 @@ class BibleViewEventsTest {
             e.bookmarkNoteModified("b1", 99L, null).js,
         )
         assertEquals("bibleView.emit(\"update_labels\", [{\"id\":\"l\"}])", e.updateLabels(JsExpr("[{\"id\":\"l\"}]")).js)
-        assertEquals("bibleView.emit(\"delete_labels\", [\"l\"])", e.deleteLabels(JsExpr("[\"l\"]")).js)
+        assertEquals("bibleView.emit(\"delete_labels\", [\"l\"], \"unlabeled\")", e.deleteLabels(JsExpr("[\"l\"]"), "unlabeled").js)
         assertEquals("bibleView.emit(\"delete_bookmarks\", [\"b\"])", e.deleteBookmarks(JsExpr("[\"b\"]")).js)
         assertEquals("bibleView.emit(\"add_or_update_bookmarks\", [])", e.addOrUpdateBookmarks(JsExpr("[]")).js)
         assertEquals("bibleView.emit(\"add_or_update_bookmark_to_label\", {})", e.addOrUpdateBookmarkToLabel(JsExpr("{}")).js)
@@ -130,7 +130,7 @@ class BibleViewEventsTest {
             e.bookmarkClicked("b", null), e.updateLabels(JsExpr("[]")), e.updateChapterReadStatus(1, 1),
             e.setConfig(JsExpr("{}")), e.setActive(true, true), e.scrollUp(), e.scrollDown(), e.resetLoadingCount(),
             e.removeRanges(), e.reloadAddons(emptyList(), emptyList(), emptyList()), e.exportHtml(),
-            e.deleteLabels(JsExpr("[]")), e.deleteBookmarks(JsExpr("[]")), e.closeModals(),
+            e.deleteLabels(JsExpr("[]"), "unlabeled"), e.deleteBookmarks(JsExpr("[]")), e.closeModals(),
             e.updateReadingProgressSettings(JsExpr("{}")), e.updateMemorizationData(emptyList(), emptyList(), emptyList(), emptyList()),
             e.setupContent(SetupContent(null, null, null, 0f, 0f, null, null, false, null, null)), e.setTitle("t"),
             e.deleteStudyPadTextEntry("x"), e.deleteAiDocMarkers(emptyList()), e.clearDocument(),
