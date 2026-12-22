@@ -49,7 +49,7 @@ import kotlin.test.assertSame
 
 /**
  * #4169: every Bible/commentary key-chooser entry point opens the compact passage quick sheet, the same one a title tap
- * opens, never a full-screen book grid. Runs the real desktop reading host: the page's Ctrl+B (desktop Ctrl+L, iOS
+ * opens, never a separate full-screen route. Runs the real desktop reading host: the page's Ctrl+B (desktop Ctrl+L, iOS
  * Cmd+B), the `KeyChooserLauncher` port `CurrentPageManager` uses after a document switch, and a chooser asked for by a
  * window that is not the active one (the sheet answers the active window, so that window is activated first).
  */
@@ -141,6 +141,20 @@ class KeyChooserEntryPointsTest {
     }
 
     @Test fun pageCtrlKeyBOpensThePassageSheet() = withHost { host, control ->
+        val engine = DesktopReadingPaneEngine(FakeWebEngine(), {}, koin = { KoinPlatform.getKoin() })
+        HostReadingWindows.bind(host, HostReadingReady.scope, KoinPlatform.getKoin(), Day, engine)
+        val id = control.activeWindow.id.toString()
+        val session = HostReadingWindows.sessionFor(id)
+        engine.attach(id, false, HostReadingWindows.bridgeFor(id), {}, { session.jsChannel.flush() })
+        session.jsChannel.markClientReady()
+        HostReadingWindows.bridgeFor(id).onKeyDown("CtrlKeyB")
+        assertGridSheet(host, awaitSheet(host))
+    }
+
+    @Test fun pageCtrlKeyBOpensThePassageSheetWhenFullScreenIsOn() = withHost { host, control ->
+        val settings = KoinPlatform.getKoin().get<net.bible.sharedcore.platform.AppSettings>()
+        settings.setBoolean("book_grid_full_screen", true)
+        assertEquals(true, settings.getBoolean("book_grid_full_screen", false))
         val engine = DesktopReadingPaneEngine(FakeWebEngine(), {}, koin = { KoinPlatform.getKoin() })
         HostReadingWindows.bind(host, HostReadingReady.scope, KoinPlatform.getKoin(), Day, engine)
         val id = control.activeWindow.id.toString()

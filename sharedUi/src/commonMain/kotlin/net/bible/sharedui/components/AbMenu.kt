@@ -102,6 +102,7 @@ fun AbMenuItem(
     enabled: Boolean = true,
     reserveIconSlot: Boolean = false,
     trailing: (@Composable () -> Unit)? = null,
+    modifier: Modifier = Modifier,
 ) {
     val leading: (@Composable () -> Unit)? = when {
         icon != null -> {
@@ -121,6 +122,7 @@ fun AbMenuItem(
     DropdownMenuItem(
         text = { Text(text) },
         onClick = onClick,
+        modifier = modifier,
         enabled = enabled,
         leadingIcon = leading,
         trailingIcon = trailingSlot,

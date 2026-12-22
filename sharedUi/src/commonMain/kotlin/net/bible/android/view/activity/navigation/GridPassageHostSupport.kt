@@ -57,6 +57,7 @@ fun initialGridOptions(navigationControl: NavigationControl, isScripture: Boolea
     groupByCategory = settings.getBoolean("book_grid_group_by_category", false),
     longNames = settings.getBoolean("book_grid_show_long_name", false),
     showProgress = settings.getBoolean("book_grid_show_progress", true),
+    fullScreen = settings.getBoolean("book_grid_full_screen", false),
 )
 
 // ---- buildStep: ports bibleBookButtonInfo / getBibleChaptersButtonInfo / getBibleVersesButtonInfo ----
@@ -211,6 +212,7 @@ fun persistGridOptions(o: GridOptions, navigationControl: NavigationControl, set
     settings.setBoolean("book_grid_group_by_category", o.groupByCategory)
     settings.setBoolean("book_grid_show_long_name", o.longNames)
     settings.setBoolean("book_grid_show_progress", o.showProgress)
+    settings.setBoolean("book_grid_full_screen", o.fullScreen)
     navigationControl.bibleBookSortOrder = if (o.alphabetical) BibleBookSortOrder.ALPHABETICAL else BibleBookSortOrder.BIBLE_BOOK
     // showScripture is in-memory only (classic isCurrentlyShowingScripture) — not persisted.
 }

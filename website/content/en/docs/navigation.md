@@ -6,18 +6,18 @@ To open a bible reference, simply click on the book name at the top of the scree
 
 [![AndBible Header Reference](images/header-reference.png){ height="100" }](images/header-reference.png)
 
-The *Book Chooser* will open as a sheet over the reading view, where you can
-select any book that is available in the current document. The keyboard
+The *Book Chooser* opens by default as a sheet over the reading view, where you can
+select any book available in the current document. You can also choose a full-screen
+chooser (see [Book Chooser Customizations](#book-chooser-customizations)). The keyboard
 shortcuts (**Ctrl+B**, **Ctrl+L** on the desktop, **Cmd+B** on iOS) and a switch to
-a document that does not contain your current reference open the same sheet. For example, in regular Bible documents you will be able
-to see all 66 books of the Bible, but if you go to the *Book Chooser* when the
-active window is a smaller commentary, it will only show the books that are
-available in that commentary.
+a document that does not contain your current reference open the same chooser.
+A Bible with the standard canon offers 66 books; a smaller commentary shows only
+the books available in that commentary.
 
-After you select the book, the sheet moves on to the chapters, where you can
+After you select the book, the chooser moves on to the chapters, where you can
 select the chapter. When you pick the book you are reading, the chapter you are
 reading (and, at the verse step, the verse) is highlighted and scrolled into
-view, so a long book such as Psalms opens near your place. The sheet slides up over
+view, so a long book such as Psalms opens near your place. The default sheet slides up over
 the lower part of the reading screen, and the book you are reading is outlined:
 
 [![The Choose Book sheet over the reading view](images/book-chapter-chooser.png){ width="200" }](images/book-chapter-chooser.png)
@@ -26,16 +26,16 @@ General books and maps have no books and chapters. Their entries (and the same
 shortcuts and title tap) open the same kind of sheet with the list of the entries
 (keys) of that document, where you tap the one you want.
 
-Swipe inside the grid or list to scroll it. To dismiss the chooser with a swipe,
-start on its title bar rather than on the entries.
+Swipe inside the grid or list to scroll it. In the sheet, swipe down from the
+title bar to dismiss it; swipe dismissal does not apply to the full-screen chooser.
 
-After selecting a book and then a chapter the sheet closes and the Bible opens
+After selecting a book and then a chapter the chooser closes and the Bible opens
 at the selected reference.
 
 ### Book Chooser Customizations
 
 A few customization options are available in the vertical three-dot menu
-in the header of the *Book Chooser* sheet:
+in the header of the *Book Chooser* at the book step, in both sheet and full-screen modes:
 
 [![The menu of the Book Chooser](images/book-chooser-menu.png){ width="200" }](images/book-chooser-menu.png)
 
@@ -54,6 +54,12 @@ in the header of the *Book Chooser* sheet:
 >     book name under its abbreviation.
 > - **Show progress bars:** Shows the [reading progress](reading_progress.md#progress-indicators)
 >     bars on the book and chapter buttons.
+> - **Full screen:** Check this to show the book, chapter and verse choosers on the whole screen
+>     instead of in a sheet. The change applies immediately and is remembered; uncheck it to return
+>     to the sheet. On supported portrait screens, all 66 books of the standard canon fit at once.
+>     General books and maps still use their entry sheet.
+
+[![The full-screen Book Chooser](images/book-chooser-full-screen.png){ width="200" }](images/book-chooser-full-screen.png)
 
 ### Opening Deuterocanonical Books
 
@@ -329,7 +335,7 @@ When you tap a verse and its action menu is open, **B** adds a bookmark, **N** a
 
 With the reading view open, **Ctrl+F** opens the in-place search field, including
 on iPhone and iPad with a connected keyboard. On iOS, **Cmd+F** also opens search,
-and **Cmd+B** and **Cmd+L** on iOS open the same *Book Chooser* sheet as **Ctrl+B** does. You can also open
+and **Cmd+B** and **Cmd+L** on iOS open the same *Book Chooser* as **Ctrl+B** does. You can also open
 the same search from **Find** in the main menu. On iOS the Command-key versions of the other shortcuts marked iOS above work too, and the text size keys follow the character printed on your keyboard (**Cmd+Plus** and **Cmd+Minus** on a Finnish or German keyboard too). Other Command-key combinations
 are not reading shortcuts, and none of these act while a text field or the note editor has focus. Press **Ctrl+F** again (**Cmd+F** on iOS) to focus the
 search field and select the whole query; typing replaces the old query without
