@@ -13,6 +13,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import net.bible.android.TEST_SDK
 import net.bible.android.view.activity.navigation.columnMajor
+import net.bible.android.view.activity.navigation.layoutGrid
 import net.bible.service.common.DisplayColorMode
 import net.bible.sharedcore.navigation.BookPick
 import net.bible.sharedcore.navigation.ChapterPick
@@ -57,10 +58,10 @@ class GridKeyChooserFullScreenGoldenTest {
                 }
                 GridButton(i, label, colorGroup = group, isCurrent = i == 0)
             } else (1..50).map { GridButton(it, it.toString(), colorGroup = 0, isCurrent = it == 1) }
-            val columns = if (step == GridStep.BOOK) 6 else 10
+            val layout = layoutGrid(buttons.size, isPortrait = true, isBookGrid = step == GridStep.BOOK)
             GridUi(step, if (step == GridStep.BOOK) "Choose Book (Workspace 1)" else "Genesis",
-                columns, false, true, step == GridStep.BOOK, columnMajor(buttons, columns),
-                minRows = if (step == GridStep.BOOK) 11 else 10)
+                layout.columns, false, true, step == GridStep.BOOK, columnMajor(buttons, layout.columns),
+                minRows = layout.rows)
         },
         onPersistOptions = {},
         onPickBook = { BookPick.GoChapter },
@@ -87,9 +88,13 @@ class GridKeyChooserFullScreenGoldenTest {
         compose.onNode(isDialog()).captureRoboImage("src/test/roborazzi/GridKeyChooserFullScreen_book_$tag.png")
     }
 
+    // captureMatrix captures the activity, not the dialog; explicit cases capture the real dialog node.
     @Test fun book_light() = book(false, DisplayColorMode.NORMAL, "light")
     @Test fun book_dark() = book(true, DisplayColorMode.NORMAL, "dark")
+    @Test fun book_bw() = book(false, DisplayColorMode.BW, "bw")
+    @Test fun book_eink() = book(false, DisplayColorMode.COLOR_EINK, "eink")
     @Test fun book_monochrome() = book(false, DisplayColorMode.MONOCHROME, "mono")
+    @Test fun book_monochrome_dark() = book(true, DisplayColorMode.MONOCHROME, "mono_dark")
 
     @Test fun chapter_light() {
         show()
