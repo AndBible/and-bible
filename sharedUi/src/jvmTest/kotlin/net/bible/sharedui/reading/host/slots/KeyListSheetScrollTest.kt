@@ -24,6 +24,23 @@ import kotlin.test.assertTrue
 @OptIn(ExperimentalTestApi::class)
 class KeyListSheetScrollTest {
     @Test
+    fun draggingAShortKeyListBodyDismissesTheSheet() = runComposeUiTest {
+        var dismissed = 0
+        val rows = List(3) { KeyRow(it.toString(), "Entry $it") }
+        setContent {
+            CompositionLocalProvider(LocalStrings provides iosStrings("en")) {
+                AbTheme(darkTheme = false) {
+                    AbQuickSheet(open = true, title = "Choose an entry", onDismiss = { dismissed++ }) {
+                        KeyListBody(rows = rows, currentKeyId = null, onSelect = {})
+                    }
+                }
+            }
+        }
+        onNodeWithText("Entry 1").performTouchInput { swipeDown(endY = bottom + 120f, durationMillis = 150) }
+        runOnIdle { assertEquals(1, dismissed, "a fitting lazy list must leave the drag to the sheet") }
+    }
+
+    @Test
     fun dragPastTheTopScrollsKeysWithoutMovingTheSheet() = runComposeUiTest {
         val rows = List(50) { KeyRow(it.toString(), "Entry $it") }
         val list = LazyListState(firstVisibleItemScrollOffset = 32)
