@@ -8,6 +8,8 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.attribute.PosixFilePermissions;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.jar.Attributes;
@@ -24,6 +26,9 @@ import java.util.jar.Manifest;
  * {@code fs.pipe-user-pages-soft}), and then the launcher segfaults before the JVM starts. About 120
  * {@code app.classpath} lines made that data 17 kB; with one line it is about 1.2 kB.
  *
+ * <p>The command-line arguments go through the same pipe, which packaging cannot help: opening about 100 files at once
+ * can still crash the launcher on a small pipe.
+ *
  * <p>This can go when the bundled JDK has the JDK-8380085 fix (in December 2026 it was only in OpenJDK mainline, not in
  * 17u, 21u, 25u or 26u).
  *
@@ -38,8 +43,11 @@ public final class LinuxClasspathJar {
     private static final String KEY = "app.classpath=";
     private static final String APPDIR = "$APPDIR/";
     private static final String PACKED_LINE = KEY + APPDIR + JAR_NAME;
-    /** The smallest pipe Linux gives is one page. The launcher data is about twice the packed .cfg (expanded paths). */
-    private static final int MAX_CFG_BYTES = 4096;
+    /**
+     * The smallest pipe Linux gives is one page, 4096 bytes. The launcher data is bigger than the .cfg, as paths are
+     * expanded: up to 2.6 times in tests (a .cfg full of {@code $APPDIR}). The real .cfg is under 700 bytes.
+     */
+    private static final int MAX_CFG_BYTES = 1536;
 
     private LinuxClasspathJar() {}
 
@@ -79,9 +87,14 @@ public final class LinuxClasspathJar {
         for (String entry : entries) urls.add(toUrl(entry));
         manifest.getMainAttributes().put(Attributes.Name.CLASS_PATH, String.join(" ", urls));
         try {
-            try (OutputStream file = Files.newOutputStream(new File(appDir, JAR_NAME).toPath());
+            Path jarPath = new File(appDir, JAR_NAME).toPath();
+            try (OutputStream file = Files.newOutputStream(jarPath);
                  JarOutputStream jar = new JarOutputStream(file, manifest)) {
                 jar.finish();
+            }
+            // Not the builder's umask: an installed package is root's, and every user must be able to read the jar.
+            if (jarPath.getFileSystem().supportedFileAttributeViews().contains("posix")) {
+                Files.setPosixFilePermissions(jarPath, PosixFilePermissions.fromString("rw-r--r--"));
             }
             Files.writeString(cfg.toPath(), out);
         } catch (IOException e) {

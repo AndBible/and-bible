@@ -628,6 +628,15 @@ tasks.register("verifyDesktopVersion") {
     }
 }
 
+/**
+ * Fails unless the finished package ([listing]: its `tar -tv` / `dpkg-deb -c` lines) has the Linux class path jar,
+ * readable by every user. Catches a dropped [packLinuxClasspath] call (GitHub #4348).
+ */
+fun checkPackedClasspathJar(listing: List<String>, what: String) {
+    val line = listing.singleOrNull { it.endsWith("/lib/app/andbible-classpath.jar") }
+    check(line != null && line.startsWith("-rw-r--r--")) { "andbible-classpath.jar is missing or not -rw-r--r-- in $what: $line" }
+}
+
 // A relocatable tar.gz of the createDistributable app image. eachFile below keeps the executable bits, so jcef_helper
 // stays executable.
 val desktopTarball by tasks.registering(Tar::class) {
@@ -645,6 +654,7 @@ val desktopTarball by tasks.registering(Tar::class) {
             .inputStream.bufferedReader().readLines()
         val helperLine = listing.singleOrNull { it.endsWith("/kcef-natives/jcef_helper") }
         check(helperLine != null && helperLine.startsWith("-rwx")) { "jcef_helper is not executable in the tarball: $helperLine" }
+        checkPackedClasspathJar(listing, "the tarball")
     }
     archiveFileName.set("andbible-$desktopVersion-linux-x64.tar.gz")
     destinationDirectory.set(layout.buildDirectory.dir("compose/binaries/main"))
@@ -855,7 +865,9 @@ tasks.matching { it.name == "packageDeb" || it.name == "packageReleaseDeb" }.con
         check(version == desktopVersion) { "The .deb Version is $version, expected $desktopVersion" }
         val maintainer = run("dpkg-deb", "-f", finalDeb.absolutePath, "Maintainer")
         check(maintainer == "AndBible <help.andbible@gmail.com>") { "Unexpected .deb Maintainer: $maintainer" }
-        val helperLine = run("dpkg-deb", "-c", finalDeb.absolutePath).lines().singleOrNull { it.endsWith("/kcef-natives/jcef_helper") }
+        val listing = run("dpkg-deb", "-c", finalDeb.absolutePath).lines()
+        checkPackedClasspathJar(listing, "the .deb")
+        val helperLine = listing.singleOrNull { it.endsWith("/kcef-natives/jcef_helper") }
         check(helperLine != null && helperLine.startsWith("-rwxr-xr-x")) { "jcef_helper is not executable in the .deb: $helperLine" }
     }
 }

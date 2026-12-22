@@ -2,7 +2,9 @@ package net.bible.desktop
 
 import java.io.File
 import java.net.URLClassLoader
+import java.nio.file.FileSystems
 import java.nio.file.Files
+import java.nio.file.attribute.PosixFilePermissions
 import java.util.jar.JarFile
 import java.util.jar.JarOutputStream
 import java.util.zip.ZipEntry
@@ -101,11 +103,37 @@ class LinuxClasspathJarTest {
         assertTrue("desktopApp-1.jar" in error.message!!, error.message)
     }
 
+    @Test fun verifyAllowsACfgOfAtMost1536Bytes() {
+        val cfg = image()
+        LinuxClasspathJar.pack(app)
+        padTo(cfg, 1536)
+        LinuxClasspathJar.verify(app)
+    }
+
     @Test fun verifyFailsWhenTheCfgOutgrowsASmallPipe() {
         val cfg = image()
         LinuxClasspathJar.pack(app)
-        cfg.appendText("java-options=-Dfiller=${"x".repeat(4096)}\n")
-        assertFailsWith<IllegalStateException> { LinuxClasspathJar.verify(app) }
+        padTo(cfg, 1537)
+        val error = assertFailsWith<IllegalStateException> { LinuxClasspathJar.verify(app) }
+        assertTrue("1537 bytes" in error.message!!, error.message)
+    }
+
+    private fun padTo(cfg: File, bytes: Int) {
+        cfg.appendText("#".repeat(bytes - cfg.length().toInt()))
+        assertEquals(bytes.toLong(), cfg.length())
+    }
+
+    /**
+     * The jar must be readable by every user of an installed package, whatever the builder's umask. A jar that already
+     * exists keeps its mode when rewritten, so a 0600 one stands in for a build under umask 077.
+     */
+    @Test fun theClasspathJarIsReadableByAllUsers() {
+        if ("posix" !in FileSystems.getDefault().supportedFileAttributeViews()) return
+        image()
+        val jar = File(app, LinuxClasspathJar.JAR_NAME).apply { createNewFile() }.toPath()
+        Files.setPosixFilePermissions(jar, PosixFilePermissions.fromString("rw-------"))
+        LinuxClasspathJar.pack(app)
+        assertEquals("rw-r--r--", PosixFilePermissions.toString(Files.getPosixFilePermissions(jar)))
     }
 
     @Test fun verifyFailsOnAnUnpackedImage() {
