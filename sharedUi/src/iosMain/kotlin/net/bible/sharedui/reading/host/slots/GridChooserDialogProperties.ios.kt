@@ -1,5 +1,6 @@
 package net.bible.sharedui.reading.host.slots
 
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.window.DialogProperties
 import net.bible.sharedui.components.textPageDialogProperties
@@ -12,3 +13,6 @@ internal actual fun gridChooserDialogProperties(disableAnimations: Boolean): Dia
         usePlatformDefaultWidth = false,
         animateTransition = false,
     )
+
+@Composable
+internal actual fun GridChooserWindowAnimation(disableAnimations: Boolean) = Unit

@@ -62,6 +62,7 @@ internal fun GridKeyChooserFullScreen(
     Dialog(onDismissRequest = back, properties = gridChooserDialogProperties(LocalDisableAnimations.current)) {
         OutsideSheetCap {
             EscapeClosesDialog()
+            GridChooserWindowAnimation(LocalDisableAnimations.current)
             NoDialogDim()
             DialogEdgeToEdge(darkIcons = TopAppBarDefaults.topAppBarColors().containerColor.luminance() > 0.5f)
             PlatformBackHandler(enabled = true, onBack = back)
