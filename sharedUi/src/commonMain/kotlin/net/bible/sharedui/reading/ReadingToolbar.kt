@@ -125,6 +125,7 @@ import net.bible.sharedcore.reading.SearchFieldImeRequest
 import net.bible.sharedcore.reading.SearchFieldLeadingAction
 import net.bible.sharedcore.reading.ToolbarButton
 import net.bible.sharedcore.reading.ToolbarState
+import net.bible.sharedcore.reading.TOOLBAR_BUTTON_WIDTH_DP
 import net.bible.sharedcore.reading.fitToolbarButtons
 import net.bible.sharedui.components.AbActionIconSize
 import net.bible.sharedui.components.toggleStateSemantics
@@ -224,7 +225,7 @@ data class ReadingSearchBarCallbacks(
 private val ToolbarHeight = 56.dp
 
 /** Touch-target width for a single icon button (home / quick button / overflow). */
-internal val ToolbarButtonWidth = 48.dp
+internal val ToolbarButtonWidth = TOOLBAR_BUTTON_WIDTH_DP.dp
 
 /** The EPUB search engine's own syntax reference (`EpubSearchComposeActivity.help`'s link). */
 private const val FTS5_QUERY_SYNTAX_URL = "https://www.sqlite.org/fts5.html#full_text_query_syntax"

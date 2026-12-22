@@ -104,7 +104,10 @@ The toolbar at the top of the reading screen has these parts, from left to right
     sheet. Swipe down on it to open the workspace selector, or swipe left or right on it to go to
     the previous or next [workspace](workspaces.md).
 - **Quick buttons**. How many fit depends on the width of the screen (at most about half of the
-    toolbar); on a narrow screen the last ones are left out. They are:
+    toolbar, and always leaving room for the title); on a narrow screen the last ones are left out.
+    What they do is still available from the main menu (*Find*, *Speak*, and *Choose Document* for
+    Bibles and commentaries), the **⋮** menu (*Workspaces*) and the text options
+    (*Strong's numbers*). They are:
     - **Bible** and **Commentary**: open the document sheets, see
         [Opening Documents](#opening-documents) below.
     - **Strong's numbers**, shown only when the current document has Strong's numbers. Each press
