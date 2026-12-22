@@ -18,15 +18,15 @@ placeholder_subtitles: [af, ar, bg, bn, ca, cs, da, de, el, eo, es, et, fi, fil,
 playlist: null
 episodes:
   - {slug: whats-new-6-0, number: null, title: "What's new in AndBible 6.0", docs: releases/release_6_0, anchor: null, youtube: t-6xwtEcnTE, subtitles: [af, ar, bg, bn, ca, cs, da, de, el, eo, es, et, fi, fil, fr, hi, hr, hu, id, it, iw, ja, ko, lt, ms, nb, ne, nl, pl, pt, pt-BR, ro, ru, sk, sl, sr, sr-Latn, sv, sw, ta, te, th, tr, uk, ur, vi, zh-CN, zh-TW]}
-  - {slug: tutorial-01-getting-started, number: 1, title: "Getting started: install and your first Bibles", docs: getting_started, anchor: null, youtube: TZJHpm-yGZA, subtitles: [ar, bg, fi]}
-  - {slug: tutorial-02-finding-your-way, number: 2, title: "Finding your way", docs: navigation, anchor: null, youtube: FESfauIvIBE, subtitles: [ar, bg, fi]}
-  - {slug: tutorial-03-verse-menu, number: 3, title: "The verse menu", docs: verse_action_dialog, anchor: null, youtube: bY8UqgwriT0, subtitles: [ar, bg, fi]}
-  - {slug: tutorial-04-strongs-dictionaries-crossrefs, number: 4, title: "Strong's numbers, dictionaries and cross-references", docs: documents, anchor: cross-references, youtube: rCDFxUC4cBM, subtitles: [ar, bg, fi]}
-  - {slug: tutorial-05-windows-1-open-and-arrange, number: 5, title: "Windows, part 1: open and arrange", docs: windows, anchor: null, youtube: PXHECTfApM0, subtitles: [ar, bg, fi]}
-  - {slug: tutorial-06-windows-2-pin-sync-links, number: 6, title: "Windows, part 2: pin, sync and links", docs: windows, anchor: null, youtube: s-zIP_fBEdY, subtitles: [ar, bg, fi]}
-  - {slug: tutorial-07-workspaces, number: 7, title: "Workspaces", docs: workspaces, anchor: null, youtube: 4uNMsqOz7us, subtitles: [ar, bg, fi]}
-  - {slug: tutorial-08-bookmarks, number: 8, title: "Bookmarks", docs: bookmarks, anchor: null, youtube: awXBKyO906s, subtitles: [ar, bg, fi]}
-  - {slug: tutorial-09-labels-and-highlights, number: 9, title: "Labels and highlights", docs: labels, anchor: null, youtube: 2aZ3l7jhzRk, subtitles: [ar, bg, fi]}
+  - {slug: tutorial-01-getting-started, number: 1, title: "Getting started: install and your first Bibles", docs: getting_started, anchor: null, youtube: TZJHpm-yGZA, subtitles: [ar, bg, ca, fi]}
+  - {slug: tutorial-02-finding-your-way, number: 2, title: "Finding your way", docs: navigation, anchor: null, youtube: FESfauIvIBE, subtitles: [ar, bg, ca, fi]}
+  - {slug: tutorial-03-verse-menu, number: 3, title: "The verse menu", docs: verse_action_dialog, anchor: null, youtube: bY8UqgwriT0, subtitles: [ar, bg, ca, fi]}
+  - {slug: tutorial-04-strongs-dictionaries-crossrefs, number: 4, title: "Strong's numbers, dictionaries and cross-references", docs: documents, anchor: cross-references, youtube: rCDFxUC4cBM, subtitles: [ar, bg, ca, fi]}
+  - {slug: tutorial-05-windows-1-open-and-arrange, number: 5, title: "Windows, part 1: open and arrange", docs: windows, anchor: null, youtube: PXHECTfApM0, subtitles: [ar, bg, ca, fi]}
+  - {slug: tutorial-06-windows-2-pin-sync-links, number: 6, title: "Windows, part 2: pin, sync and links", docs: windows, anchor: null, youtube: s-zIP_fBEdY, subtitles: [ar, bg, ca, fi]}
+  - {slug: tutorial-07-workspaces, number: 7, title: "Workspaces", docs: workspaces, anchor: null, youtube: 4uNMsqOz7us, subtitles: [ar, bg, ca, fi]}
+  - {slug: tutorial-08-bookmarks, number: 8, title: "Bookmarks", docs: bookmarks, anchor: null, youtube: awXBKyO906s, subtitles: [ar, bg, ca, fi]}
+  - {slug: tutorial-09-labels-and-highlights, number: 9, title: "Labels and highlights", docs: labels, anchor: null, youtube: 2aZ3l7jhzRk, subtitles: [ar, bg, ca, fi]}
   - {slug: tutorial-10-notes, number: 10, title: "Notes", docs: notes, anchor: null, youtube: Y5DDgOSTu8c, subtitles: [ar, bg, fi]}
   - {slug: tutorial-11-study-pads, number: 11, title: "Study pads", docs: study_pads, anchor: null, youtube: s3-h9R0K9A8, subtitles: [ar, bg, fi]}
   - {slug: tutorial-12-search-1-basics, number: 12, title: "Search, part 1: the basics", docs: search, anchor: null, youtube: QM0GqrgMqC8, subtitles: [ar, bg, fi]}
@@ -43,13 +43,13 @@ episodes:
   - {slug: tutorial-23-my-documents-and-epub, number: 23, title: "My Documents and EPUB books", docs: my_documents, anchor: null, youtube: s7pBsyHu3VI, subtitles: [ar, bg, fi]}
   - {slug: tutorial-24-sharing-and-bible-links, number: 24, title: "Sharing verses, study pads and Bible links", docs: share, anchor: null, youtube: a_euxuTHD10, subtitles: [ar, bg, fi]}
   - {slug: tutorial-25-memorize, number: 25, title: "Memorize: learn verses by heart", docs: memorize, anchor: null, youtube: h15bEunB9CI, subtitles: [ar, bg, fi]}
-  - {slug: tutorial-26-desktop, number: 26, title: "AndBible on the desktop", docs: desktop, anchor: null, youtube: 7Id46FYPkgI, subtitles: [ar, fi]}
-  - {slug: tutorial-27-study-workflows-1-topical-and-sermon, number: 27, title: "Study workflows, part 1: topical study and sermon notes", docs: usage, anchor: null, youtube: JeGRsnnQpis, subtitles: [ar, fi]}
-  - {slug: tutorial-28-study-workflows-2-word-study-and-devotions, number: 28, title: "Study workflows, part 2: word study and devotions", docs: usage, anchor: null, youtube: 7IS6kC4fdZw, subtitles: [ar, fi]}
-  - {slug: tutorial-29-ai-1-getting-started, number: 29, title: "AI assistant, part 1: getting started", docs: ai, anchor: null, youtube: lrrLrqlTjmw, subtitles: [ar, fi]}
-  - {slug: tutorial-30-ai-2-prompts, number: 30, title: "AI assistant, part 2: running prompts", docs: ai, anchor: null, youtube: R8-c0SFPgek, subtitles: [ar, fi]}
-  - {slug: tutorial-31-ai-3-tools-data-permissions, number: 31, title: "AI assistant, part 3: tools, your data and permissions", docs: ai, anchor: null, youtube: 7KSQzS1YcGA, subtitles: [ar, fi]}
-  - {slug: tutorial-32-ai-4-custom-prompts-costs-sync, number: 32, title: "AI assistant, part 4: your own prompts, costs and sync", docs: ai, anchor: null, youtube: 34lsdWGHkgc, subtitles: [ar, fi]}
+  - {slug: tutorial-26-desktop, number: 26, title: "AndBible on the desktop", docs: desktop, anchor: null, youtube: 7Id46FYPkgI, subtitles: [ar, bg, fi]}
+  - {slug: tutorial-27-study-workflows-1-topical-and-sermon, number: 27, title: "Study workflows, part 1: topical study and sermon notes", docs: usage, anchor: null, youtube: JeGRsnnQpis, subtitles: [ar, bg, fi]}
+  - {slug: tutorial-28-study-workflows-2-word-study-and-devotions, number: 28, title: "Study workflows, part 2: word study and devotions", docs: usage, anchor: null, youtube: 7IS6kC4fdZw, subtitles: [ar, bg, fi]}
+  - {slug: tutorial-29-ai-1-getting-started, number: 29, title: "AI assistant, part 1: getting started", docs: ai, anchor: null, youtube: lrrLrqlTjmw, subtitles: [ar, bg, fi]}
+  - {slug: tutorial-30-ai-2-prompts, number: 30, title: "AI assistant, part 2: running prompts", docs: ai, anchor: null, youtube: R8-c0SFPgek, subtitles: [ar, bg, fi]}
+  - {slug: tutorial-31-ai-3-tools-data-permissions, number: 31, title: "AI assistant, part 3: tools, your data and permissions", docs: ai, anchor: null, youtube: 7KSQzS1YcGA, subtitles: [ar, bg, fi]}
+  - {slug: tutorial-32-ai-4-custom-prompts-costs-sync, number: 32, title: "AI assistant, part 4: your own prompts, costs and sync", docs: ai, anchor: null, youtube: 34lsdWGHkgc, subtitles: [ar, bg, fi]}
 
 groups:
   - {title: "Getting started", episodes: [1, 2, 3, 4]}
