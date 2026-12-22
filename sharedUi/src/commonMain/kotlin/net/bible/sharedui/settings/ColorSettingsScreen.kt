@@ -61,7 +61,6 @@ import net.bible.sharedui.components.AbConfirmDialog
 import net.bible.sharedui.components.AbScaffold
 import net.bible.sharedui.components.AbSliderRow
 import net.bible.sharedui.components.sheetScroll
-import net.bible.sharedui.components.volumeScrollTarget
 import net.bible.sharedui.theme.LocalIsDarkTheme
 import net.bible.sharedui.theme.LocalUseSystemColors
 import net.bible.sharedui.theme.WorkspaceColorCircle
@@ -216,8 +215,7 @@ fun ColorSettingsContent(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .sheetScroll(scrollState)
-            .volumeScrollTarget(scrollState)
+            .sheetScroll(scrollState, volumePaging = true)
             .padding(horizontal = 16.dp),
     ) {
         if (colors.workspaceColorVisible) {

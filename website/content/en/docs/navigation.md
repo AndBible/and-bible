@@ -424,7 +424,9 @@ scrolling`.
 Volume-key scrolling works on Android only; see [Platform differences](platform_differences.md).
 
 By default, the device volume buttons scroll the Bible text up and down instead
-of adjusting the system volume. This is useful for hands-free reading.
+of adjusting the system volume. This is useful for hands-free reading. On
+supported lists and forms, such as Colors settings, each press scrolls by
+about one screenful of the visible content, or stops at the beginning or end.
 
 To disable: `Settings` > `Application behavior` > `Volume keys scroll`.
 

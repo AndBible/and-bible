@@ -5,7 +5,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SkikoComposeUiTest
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
@@ -76,9 +78,19 @@ class ColorSettingsEditorSheetScrollTest {
         val registry = VolumeScrollRegistry()
         showSheet(listOf(SettingsEditorPage.Colors), registry)
         onNodeWithText(colors.dayMode).assertIsDisplayed()
-        runOnIdle { assertTrue(registry.hasTarget) }
+        val scroll = onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
+            .fetchSemanticsNode()
+        val viewport = scroll.boundsInRoot.height
+        val range = scroll.config[SemanticsProperties.VerticalScrollAxisRange]
+        val before = runOnIdle {
+            assertTrue(viewport > 0 && range.maxValue() - range.value() > viewport,
+                "the fixture must have room to page down without hitting the end")
+            range.value()
+        }
         runBlocking { assertTrue(registry.scrollPage(down = true)) }
-        waitForIdle()
+        val distance = runOnIdle { range.value() - before }
+        assertTrue(distance in (viewport * 0.8f)..(viewport * 0.95f),
+            "one volume page moved $distance px in a $viewport px viewport")
         onNodeWithText(colors.dayMode).assertIsNotDisplayed()
     }
 

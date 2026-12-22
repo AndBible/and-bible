@@ -147,8 +147,10 @@ internal fun sheetUserScrollEnabled(state: ScrollableState): Boolean =
 
 /** Like [verticalScroll], but a fitting body does not claim touch drags inside a modal sheet. */
 @Composable
-internal fun Modifier.sheetScroll(state: ScrollState): Modifier =
-    verticalScroll(state, enabled = !LocalAbSheetHeightCapped.current || state.maxValue > 0)
+internal fun Modifier.sheetScroll(state: ScrollState, volumePaging: Boolean = false): Modifier {
+    val enabled = !LocalAbSheetHeightCapped.current || state.maxValue > 0
+    return if (volumePaging) volumeVerticalScroll(state, enabled = enabled) else verticalScroll(state, enabled = enabled)
+}
 
 private object SheetBodyOverscrollConnection : NestedScrollConnection {
     override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset =
