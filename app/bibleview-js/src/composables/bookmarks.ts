@@ -288,8 +288,23 @@ export function useGlobalBookmarks(config: Config) {
         labelsUpdated.value++;
     }
 
-    function deleteBookmarkLabels(inputData: IdType[]) {
+    function deleteBookmarkLabels(inputData: IdType[], unlabeledLabelId: IdType) {
         if (!inputData.length) return
+        const deleted = new Set(inputData);
+        // Match the database's cascades on the bookmarks this view already has. Don't replace
+        // their verse text/OSIS or re-index ordinals for a label-only change.
+        for (const [id, bookmark] of bookmarks) {
+            if (isAiDocMarker(bookmark)) continue;
+            const lostPrimary = bookmark.primaryLabelId !== null && deleted.has(bookmark.primaryLabelId);
+            if (!lostPrimary && !bookmark.labels.some(labelId => deleted.has(labelId))) continue;
+            const labels = bookmark.labels.filter(labelId => !deleted.has(labelId));
+            bookmarks.set(id, {
+                ...bookmark,
+                labels: labels.length ? labels : [unlabeledLabelId],
+                primaryLabelId: lostPrimary ? null : bookmark.primaryLabelId,
+                bookmarkToLabels: bookmark.bookmarkToLabels.filter(link => !deleted.has(link.labelId)),
+            });
+        }
         for (const v of inputData) {
             bookmarkLabels.delete(v)
         }
@@ -339,9 +354,7 @@ export function useGlobalBookmarks(config: Config) {
         return updateBookmarkLabels(labels);
     })
 
-    setupEventBusListener("delete_labels", function deleteLabels(labelIds: IdType[]) {
-        return deleteBookmarkLabels(labelIds);
-    })
+    setupEventBusListener("delete_labels", deleteBookmarkLabels);
 
     setupEventBusListener("add_or_update_ai_doc_markers", function onAiDocMarkers(markers: AiDocMarker[]) {
         updateBookmarks(markers);

@@ -17,6 +17,8 @@
 
 package net.bible.sharedui.components
 
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Column
@@ -131,9 +133,22 @@ fun ColumnScope.sheetFlexible(): Modifier =
 /**
  * Keeps a scroll region's downward overscroll from dragging or dismissing its sheet. The child
  * scrolls first; only the leftover vertical delta and velocity are consumed before they reach
- * Material's sheet. The header stays outside this region and can still be dragged directly.
+ * Material's sheet. Direct drags on the header or other content without a scroll handler still
+ * reach Material's draggable: they don't dispatch nested scroll events.
  */
 internal fun Modifier.keepScrollInSheetBody(): Modifier = nestedScroll(SheetBodyOverscrollConnection)
+
+/** A fitting body must leave touch drags to the sheet. Use this for a lazy list/grid's `userScrollEnabled`.
+ * Check both directions: an overflowing list at either edge still owns the gesture. Nested scroll deltas
+ * alone cannot distinguish a fitting list from a drag that starts at the top of an overflowing list. */
+@Composable
+internal fun sheetUserScrollEnabled(state: ScrollableState): Boolean =
+    !LocalAbSheetHeightCapped.current || state.canScrollBackward || state.canScrollForward
+
+/** Like [verticalScroll], but a fitting body does not claim touch drags inside a modal sheet. */
+@Composable
+internal fun Modifier.sheetScroll(state: ScrollState): Modifier =
+    verticalScroll(state, enabled = !LocalAbSheetHeightCapped.current || state.maxValue > 0)
 
 private object SheetBodyOverscrollConnection : NestedScrollConnection {
     override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset =
@@ -240,7 +255,8 @@ fun AbSheetCloseOverlay(onClose: () -> Unit, content: @Composable () -> Unit) {
 @Composable
 fun Modifier.sheetVerticalScroll(): Modifier {
     val state = rememberScrollState()
-    return if (LocalAbSheetHeightCapped.current) verticalScroll(state) else this
+    // Keep measuring overflow even when the body fits, but let direct drags reach the sheet in that case.
+    return if (LocalAbSheetHeightCapped.current) sheetScroll(state) else this
 }
 
 /**

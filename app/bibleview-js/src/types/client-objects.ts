@@ -97,7 +97,7 @@ export type BaseBookmark = {
     readonly text: string
     readonly fullText: string
     readonly bookmarkToLabels: BaseBookmarkToLabel[]
-    readonly primaryLabelId: IdType
+    readonly primaryLabelId: Nullable<IdType>
     lastUpdatedOn: number
     notes: Nullable<string>
     notesContentType: Nullable<TextContentType>

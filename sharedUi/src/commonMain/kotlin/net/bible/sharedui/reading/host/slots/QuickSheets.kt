@@ -216,7 +216,6 @@ internal fun FittedGridSheetBody(
     controller: GridChoosePassageController,
     rendered: GridUi?,
     state: LazyGridState = rememberLazyGridState(),
-    modifier: Modifier = Modifier,
     shownIdentity: Array<Any?> = remember(state) { arrayOfNulls(1) },
 ) {
     val density = LocalDensity.current
@@ -226,7 +225,7 @@ internal fun FittedGridSheetBody(
     } else {
         GridChoosePassageContent(
             rendered, { id -> controller.pick(id, rendered) },
-            modifier.fillMaxWidth().onSizeChanged { lastGridHeight = with(density) { it.height.toDp() } },
+            Modifier.fillMaxWidth().onSizeChanged { lastGridHeight = with(density) { it.height.toDp() } },
             state = state,
             fitContentHeight = true,
             shownIdentity = shownIdentity,

@@ -74,6 +74,8 @@ See [Memorize](memorize.md) for more information.
 3. Hide translations by clicking the *hidden eye* button.
 4. Show translations by clicking the translation title at the bottom of the list.
 
+Swipe left or right to compare the next or previous verse. The new comparison starts at the top, with the verse heading above the translations.
+
 [![Compare Jeremiah 9:23 in KJV and NASB, with BSB hidden and available to show again](/media/docs/images/compare-verses.png){ .align-center style="width: 640px; max-width: 100%; height: auto" }](/media/docs/images/compare-verses.png)
 
 ## Text selection menu {#text-selection-menu}

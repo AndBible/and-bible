@@ -45,7 +45,7 @@ object CurrentActivityHolder {
     }
 
     private var positionSource = EventSource<AppPosition>()
-    /** The first activity started or the last one stopped; synchronous on the caller's thread. */
+    /** The first activity started or the last one stopped or destroyed; synchronous on the caller's thread. */
     val appPositionChanges: Events<AppPosition> get() = positionSource
 
     @VisibleForTesting internal fun notifyAppPosition(position: AppPosition) {
@@ -103,8 +103,11 @@ object CurrentActivityHolder {
         }
     }
 
+    /** Removes every reference to [activity] (stopped or destroyed); the current activity changes only if it was this one. */
     fun deactivate(activity: ActivityBase) {
-        activities.remove(activity)
+        val wasCurrent = activity === currentActivity
+        // An activity can have been brought to the top again without stopping first.
+        if (!activities.removeAll { it === activity } || !wasCurrent) return
         publishCurrentActivity()
         if (activities.isEmpty()) {
             notifyAppPosition(AppPosition.BACKGROUND)

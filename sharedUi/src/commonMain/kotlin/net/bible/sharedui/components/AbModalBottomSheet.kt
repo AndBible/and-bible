@@ -143,7 +143,7 @@ fun AbModalBottomSheet(
         // The cap lives HERE, once: every sheet's content (drag handle included) is measured with at most
         // AbSheetMaxHeightFraction of the height the sheet window offers (#4207). Scroll regions inside are flexible
         // (`sheetFlexible`), so the header and footer rows stay and the list takes the rest.
-        Column(Modifier.fillMaxWidth().abSheetHeightCap(minCapHeight = minCapHeight)) {
+        Column(Modifier.fillMaxWidth().abSheetHeightCap(minCapHeight = minCapHeight).keepScrollInSheetBody()) {
             if (showDragHandle) {
                 AbSheetDragHandle(
                     description = handleDescription,

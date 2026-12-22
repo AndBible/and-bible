@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,6 +24,7 @@ import net.bible.sharedcore.settings.SettingsItem
 import net.bible.sharedcore.settings.TextSettingRowValue
 import net.bible.sharedcore.settings.TextSettingType
 import net.bible.sharedui.components.choiceFontFamily
+import net.bible.sharedui.components.sheetScroll
 import net.bible.sharedui.strings.LocalStrings
 
 /**
@@ -59,7 +59,7 @@ fun NumericTextSettingContent(
             // A fixed, scrollable viewport keeps the action row stationary even at 60 pt / 3x spacing.
             // Clip the viewport as well: scrolling text must never paint over the slider or actions.
             Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
-                .height(120.dp).clipToBounds().verticalScroll(rememberScrollState())) {
+                .height(120.dp).clipToBounds().sheetScroll(rememberScrollState())) {
                 Text(
                     text = buildAnnotatedString {
                         withStyle(SpanStyle(fontSize = textSize * 0.6f)) {

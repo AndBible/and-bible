@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -36,6 +35,7 @@ import net.bible.sharedcore.reading.ShareVersesInput
 import net.bible.sharedcore.reading.ShareVersesOptions
 import net.bible.sharedui.components.AbQuickSheet
 import net.bible.sharedui.components.AbSwitchRow
+import net.bible.sharedui.components.sheetScroll
 import net.bible.sharedui.strings.LocalStrings
 
 /**
@@ -105,7 +105,7 @@ fun ShareVersesSheetContent(
     // JSword lookup happens here, `buildText` is pure string assembly over the already-resolved
     // `input` (Task 26).
     val previewText = remember(options, input) { options.buildText(input) }
-    Column(Modifier.fillMaxWidth().verticalScroll(scrollState).padding(horizontal = 16.dp)) {
+    Column(Modifier.fillMaxWidth().sheetScroll(scrollState).padding(horizontal = 16.dp)) {
         Text(
             text = previewText,
             style = MaterialTheme.typography.bodyMedium,
