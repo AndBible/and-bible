@@ -435,6 +435,9 @@ class BibleRefRegexTest {
             "Acts 8:18; 1 and 2 Corinthians",
             "Joh. 3:16, 1. ja 2. Moos.",
             "Apg 8:18, 1. und 2. Mose",
+            // XHTML text is often hard-wrapped.
+            "Acts 8:18, 1 and\n2 Corinthians",
+            "Acts 8:18, 1\nand 2 Corinthians",
         ).forEach { text ->
             assertThat(text, refs(text), equalTo(listOf(text.split(",", ";").first())))
         }

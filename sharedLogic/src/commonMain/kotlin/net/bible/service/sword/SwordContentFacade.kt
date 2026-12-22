@@ -324,7 +324,9 @@ class SwordContentFacade(
             // After a comma or semicolon: ,4:5-6:7 or , 4-5, also before an ordinary word. A lone 1-5 is left out
             // when it can start the next book name (1 John, 5. Mose, 1 and 2 Corinthians).
             """[,;]\p{Z}*(?:\d{1,3}:\d{1,3}|""" +
-            """(?![1-5]\.?\p{Z}*(?:\p{Lu}|[\p{L}&]+\p{Z}+[1-5]\.?\p{Z}*\p{Lu}))\d{1,3})(?!\d|:\d|\p{L})""" +
+            // (\s too in that guard: hard-wrapped XHTML text has line breaks, which \p{Z} does not match.)
+            """(?![1-5]\.?[\p{Z}\s]*(?:\p{Lu}|[\p{L}&]+[\p{Z}\s]+[1-5]\.?[\p{Z}\s]*\p{Lu}))""" +
+            """\d{1,3})(?!\d|:\d|\p{L})""" +
             "|" +
             // Without a separator a following number is taken only when no word comes after it.
             """\p{Z}*(?:\d+:\d+|\d+)(?!\d|:\d|\.?\p{Z}*\p{L}))""" +
