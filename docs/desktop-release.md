@@ -230,11 +230,102 @@ On Linux x86-64, JDK 17 and Node 24, build the packages with:
 ./gradlew -PdesktopReleaseKind=test :desktopApp:packageDeb :desktopApp:desktopTarball :desktopApp:packageAppImage
 ```
 
-The Flatpak manifest uses the freedesktop 25.08 runtime, OpenJDK 17 and Node 24. Regenerate its pinned npm and Gradle sources using `bash packaging/flatpak/update-sources.sh` after installing the generator and prerequisites described in `packaging/flatpak/README.md`. Review the source changes and validate a clean `--disable-download` build. The manifest application source commit must be updated to the intended release commit; CI overrides it with the exact workflow commit for its own build.
+### Flatpak repository (flatpak.andbible.org)
 
-For Flathub, submit the manifest, source lists and packaging files according to the current Flathub contribution instructions. Domain verification is a separate maintainer action: publish the token Flathub provides at `https://andbible.org/.well-known/org.flathub.VerifiedApps.txt`. Neither the CI bundle nor these instructions publish the app to Flathub.
+[AndBible/flatpak](https://github.com/AndBible/flatpak) publishes the official signed Flatpak repository at
+<https://flatpak.andbible.org>. It serves `org.andbible.AndBible` on the `stable` branch for x86-64, using the
+`org.freedesktop.Platform//26.08` runtime. It does not publish beta or test builds.
+
+| | Own repository (in use after setup) | Flathub (parked) |
+|---|---|---|
+| Manifest | [AndBible/flatpak](https://github.com/AndBible/flatpak) | [packaging/flatpak/](../packaging/flatpak/README.md) in `and-bible` |
+| Built from | the release tarball | source, offline |
+| Switch | `FLATPAK_REPO_ENABLED` | `FLATHUB_ENABLED` |
+| Script output | `Flatpak: ...` | `Flathub: ...` |
+
+The Flathub manifest is kept in case Flathub's generative AI policy changes. A future move to Flathub can keep the
+app ID and data. Users would still need to switch remotes: uninstall without `--delete-data`, then install from Flathub.
+
+**Release flow.** On a `production-<versionCode>` tag, the Desktop workflow's `release-assets` job uploads
+`andbible-desktop-<tag>-linux-x64.tar.gz` to the draft GitHub release after Windows signing and publishes the release.
+With the `and-bible` repository variable `FLATPAK_REPO_ENABLED` set to `true`, the host's `scripts/github-release.sh`
+waits up to 30 minutes for the tarball to appear on the published release. If the Windows signing waiter failed, it
+checks once. It then dispatches `publish.yml` in `AndBible/flatpak` with the tag, using the maintainer's `gh` login.
+Ctrl-C at any wait before the `Flatpak:` line skips the Flatpak dispatch. If you skipped it, once the tarball is published
+run `gh workflow run publish.yml -R AndBible/flatpak -f tag=<tag>` to dispatch it manually.
+The host needs Perl to enforce time limits on these optional GitHub calls.
+`Flatpak: <run URL>` is a dispatch receipt, not a deployment result. If dispatch returns no receipt, a matching run
+found in Actions is labeled `possible run` because the list can lag. If no unique match can be located, the script
+prints `Flatpak: started; see https://github.com/AndBible/flatpak/actions`. If the switch is off or unset, it prints
+`Flatpak: disabled (FLATPAK_REPO_ENABLED not true)`. If the switch cannot be read, it warns and prints the manual
+command. No Flatpak failure changes the GitHub release's exit status.
+
+`publish.yml` verifies the tarball digest against GitHub's release metadata, repackages it, signs the OSTree repository,
+smoke-tests installation and startup, and deploys to GitHub Pages. The signed site retains only the latest build and
+no static deltas, and must fit within 900 MB. A daily `check.yml` is a backup: it dispatches a publish if the live site
+is behind the highest complete production versionCode. GitHub may disable that schedule after 60 days without
+repository activity; manual and host dispatch of `publish.yml` still work. To restore the schedule on the host:
+
+```bash
+gh workflow enable check.yml -R AndBible/flatpak
+```
+
+**One-time setup and recovery (maintainer, on the host):**
+
+1. The dedicated signing key was already created on 2026-12-23. Copy the encrypted file
+   `.local/release/andbible-flatpak-signing-key.asc.gpg` to offline backup before proceeding: it is the sole key source
+   until the GitHub secret is set. Its recovery requirements and fingerprint are in
+   [Release secrets](release-secrets.md#flatpak-repository-signing-key). The public half is
+   `.local/release/andbible-flatpak.asc`, also committed as `keys/andbible-flatpak.asc` in `AndBible/flatpak`.
+2. Push the prepared `AndBible/flatpak` `main` branch. The first push starts a run expected to fail at **Select the
+   release** because the site does not yet have a certificate.
+3. From the host's `and-bible` checkout, configure the `signing` environment to allow only `main`, then decrypt the
+   existing backup directly into its GitHub secret (requires the maintainer's YubiKey):
+
+   ```bash
+   gh api -X PUT repos/AndBible/flatpak/environments/signing --input - <<< '{"deployment_branch_policy":{"protected_branches":false,"custom_branch_policies":true}}'
+   gh api -X POST repos/AndBible/flatpak/environments/signing/deployment-branch-policies -f name=main
+   gpg --decrypt .local/release/andbible-flatpak-signing-key.asc.gpg | gh secret set FLATPAK_GPG_PRIVATE_KEY -R AndBible/flatpak --env signing
+   ```
+
+4. DNS is already configured. In the repository's Pages settings choose **GitHub Actions** as the source and set
+   `flatpak.andbible.org` as the custom domain.
+5. Bootstrap with `gh workflow run publish.yml -R AndBible/flatpak -f force=true`. This initial run skips the live
+   version check and selects the highest complete production release. When the certificate is ready, enable **Enforce
+   HTTPS** and check `https://flatpak.andbible.org/version.txt`.
+6. On a real Linux desktop, run `flatpak install --user https://flatpak.andbible.org/andbible.flatpakref` and
+   `flatpak run org.andbible.AndBible`. Verify Bible rendering, module download, opening a backup through the system
+   file dialog, and sync credentials surviving a restart.
+7. Only after the site is live and the install works, enable host dispatch with
+   `gh variable set FLATPAK_REPO_ENABLED -R AndBible/and-bible --body true` and publish the user docs.
+
+**Rollback.** On the host, disable the backup check and dispatch the older production tag explicitly:
+
+```bash
+gh workflow disable check.yml -R AndBible/flatpak
+gh workflow run publish.yml -R AndBible/flatpak -f tag=production-<older-versionCode> -f force=true
+```
+
+Replace `production-<older-versionCode>` with the actual tag. Clients receive the rollback on update. Re-enable
+`check.yml` only after a fixed release is live; until then avoid pushes to `main` that could publish the newest release
+again.
+
+**Limits.** GitHub Pages limits a site to 1 GB and has a soft bandwidth limit of 100 GB per month. If downloads run into
+that limit, move the repository files to external object storage behind the same domain and retain the signing key so
+clients can keep using their existing remote.
+
+| Symptom | Action |
+|---|---|
+| Publish refused as a downgrade | Compare the requested versionCode to `version.txt`. Publish the newer release; use `force=true` only for a deliberate rollback or bootstrap. |
+| Signing key missing or does not match the public key | Restore the correct secret from the offline backup and verify it against the committed public key. Do not replace the public key to make a run pass. |
+| Site exceeds 900 MB | Inspect the build and confirm it retains only the latest build with no static deltas. Move off Pages if the required payload no longer fits. |
+| Live site unreadable (e.g. timeout, TLS or HTTP 5xx) | Restore connectivity or fix DNS, HTTPS, or Pages. Retry normally; only a 404 means the site is not published yet. |
+| Tarball missing or release still a draft | Check the Desktop run's `windows-sign` and `release-assets` jobs. Once the tarball is published, run `gh workflow run publish.yml -R AndBible/flatpak -f tag=<tag>` on the host with the actual tag. |
 
 ### Flathub
+
+The parked Flathub manifest uses the freedesktop 25.08 runtime, OpenJDK 17 and Node 24. For its offline source build
+and pinned source lists, see [packaging/flatpak/README.md](../packaging/flatpak/README.md).
 
 **Status: parked (decided 2026-12-19).** The maintainer does not submit to Flathub for now. Flathub's [Generative AI policy](https://docs.flathub.org/docs/for-app-authors/requirements#generative-ai-policy) forbids AI-generated or AI-assisted content in manifests, and the first submission, [flathub/flathub#11691](https://github.com/flathub/flathub/pull/11691), was closed. The manifest in `packaging/flatpak/` is AI-assisted and cannot be submitted as is: Flathub needs a human-written manifest. It waits for a policy change or a volunteer. The `flatpak-sources` and `flatpak` build jobs, the `flathub-update` job, `scripts/github-release.sh` approval waiter and result line are all skipped (on every run and tag, not failed) while the repository variable `FLATHUB_ENABLED` is not `true` (the release script then prints "Flathub: disabled (FLATHUB_ENABLED not true)").
 
@@ -301,7 +392,7 @@ The `andbible` snap (strict confinement, `packaging/snap/snapcraft.yaml`, writte
 
 ## Release train
 
-A push of `test-<build>`, `beta-<build>` or `production-<build>` runs the desktop workflow. Linux and Windows packages receive `-PdesktopReleaseKind=test`, `beta` or `production` from the tag; ordinary builds default to `dev`. Dev builds do not check for updates. Channels are ordered by stability, test < beta < production, and an installation is offered a newer release only on its own channel or a more stable one: test sees test, beta and production; beta sees beta and production; production sees production only. This selection uses the tag, not GitHub's prerelease flag. The Flatpak bundle is a CI artifact, not a GitHub release asset.
+A push of `test-<build>`, `beta-<build>` or `production-<build>` runs the desktop workflow. Linux and Windows packages receive `-PdesktopReleaseKind=test`, `beta` or `production` from the tag; ordinary builds default to `dev`. Dev builds do not check for updates. Channels are ordered by stability, test < beta < production, and an installation is offered a newer release only on its own channel or a more stable one: test sees test, beta and production; beta sees beta and production; production sees production only. This selection uses the tag, not GitHub's prerelease flag. The parked Flathub build's bundle is a CI artifact, not a GitHub release asset. The official Flatpak repository repackages the Linux tarball listed below.
 
 The desktop release job waits up to 30 minutes for `build-apk.yml` to create the release, then uploads exactly these assets (`<tag>` is the full tag):
 

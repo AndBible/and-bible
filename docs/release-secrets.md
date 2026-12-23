@@ -5,7 +5,7 @@ Design: `docs/superpowers/specs/2026-11-10-release-internal-one-touch-design.md`
 
 ## The bundle
 
-All release secrets live in one GPG file, `andbible-release-secrets.tar.gpg`, encrypted to the maintainer's card key
+The internal-release secrets live in one GPG file, `andbible-release-secrets.tar.gpg`, encrypted to the maintainer's card key
 (the same key `keystore.properties.gpg` is encrypted to). The host keeps it in `~/.config/andbible-release/`; JailBee
 mounts that directory read-only as `~/.release-secrets/` only when asked (`jailbee mount release-secrets <container>
 --for 2h`).
@@ -69,6 +69,21 @@ artifacts are unsigned. Task names containing `Release` (Android, desktop or iOS
 Android signing; desktop and iOS signing are configured separately.
 `ANDBIBLE_RELEASE_KEYSTORE` only overrides the keystore path after credentials are loaded;
 it does not enable signing on its own.
+
+## Flatpak repository signing key
+
+The official Flatpak repository has a dedicated OpenPGP key, created on 2026-12-23 in the orchestrator container at the
+maintainer's request. It does not expire; its fingerprint is `BEB7 E4E9 CA49 66F0 A374 900A A468 93EF 80D4 8B45`.
+The unencrypted private key existed only in a RAM directory and is not in the internal-release bundle. The public half
+is `.local/release/andbible-flatpak.asc` and is committed in `AndBible/flatpak` as `keys/andbible-flatpak.asc`.
+
+The encrypted private key is `.local/release/andbible-flatpak-signing-key.asc.gpg`, encrypted to the maintainer's
+OpenPGP key. Decryption requires the YubiKey; there is no backup passphrase. Copy this encrypted file to offline backup:
+**until the GitHub secret is set, it is the sole source of the private key**. The intended GitHub Actions environment
+secret is `FLATPAK_GPG_PRIVATE_KEY` in the `signing` environment of `AndBible/flatpak`, restricted to `main`; only the
+signing step receives it. Restore the same key from the offline backup if the secret is lost. Replacing the key forces
+every user to add the Flatpak repository again. See the
+[one-time host setup](desktop-release.md#flatpak-repository-flatpakandbibleorg).
 
 ## Host commands
 
