@@ -17,28 +17,18 @@
 
 package net.bible.sharedui.components
 
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.key
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import net.bible.sharedui.components.dialog.AbDialogButton
+import net.bible.sharedui.components.dialog.AbDialogCheckboxRow
 import net.bible.sharedui.components.dialog.AbDialogDetail
 import net.bible.sharedui.components.dialog.AbDialogShell
 import net.bible.sharedui.components.dialog.AbDialogTokens
 import net.bible.sharedui.components.dialog.DialogButtonRole
-import net.bible.sharedui.theme.LocalDisableAnimations
 
 /**
  * A message or a question whose body is HTML (spec §6.1): the replacement for every platform
@@ -94,7 +84,7 @@ fun AbMessageDialog(
                 if (detail != null && !detailFirst) AbDialogDetail(detail)
                 if (checkboxLabel != null) {
                     if (detail != null || html != null) Spacer(Modifier.height(AbDialogTokens.GapLeadToBody))
-                    MessageCheckboxRow(checkboxLabel, checked, onCheckedChange)
+                    AbDialogCheckboxRow(checkboxLabel, checked, onCheckedChange)
                 }
             }
         } else null,
@@ -104,19 +94,4 @@ fun AbMessageDialog(
             AbDialogButton(confirmText, if (destructive) DialogButtonRole.Destructive else DialogButtonRole.Confirm, onConfirm)
         },
     )
-}
-
-@Composable
-private fun MessageCheckboxRow(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
-    Row(
-        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-            .toggleable(value = checked, role = Role.Checkbox, onValueChange = onCheckedChange),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        // Recreate the control at its target state when animations are disabled.
-        key(if (LocalDisableAnimations.current) checked else Unit) {
-            Checkbox(checked = checked, onCheckedChange = null)
-        }
-        Text(label, modifier = Modifier.padding(start = 8.dp))
-    }
 }
