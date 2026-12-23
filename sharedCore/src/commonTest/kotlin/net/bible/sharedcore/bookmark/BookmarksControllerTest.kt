@@ -293,6 +293,22 @@ class BookmarksControllerTest {
         assertEquals(callsBefore + 1, service.loadCalls.size)
     }
 
+    @Test fun refresh_keepSelection_drops_only_the_rows_that_are_gone() = runTest(UnconfinedTestDispatcher()) {
+        val service = FakeService()
+        val c = controller(service, backgroundScope)
+        val shown = c.rows.value.first().id
+        c.enterSelection(shown)
+        c.enterSelection("gone")
+
+        c.refresh(keepSelection = true)
+        assertEquals(setOf(shown), c.selection.value)
+
+        // Only that one load prunes: a selected row that a later search hides stays selected.
+        c.enterSelection("hidden")
+        c.setSearch("x")
+        assertEquals(setOf(shown, "hidden"), c.selection.value)
+    }
+
     @Test fun refresh_refetches_filterLabels_when_changed() = runTest(UnconfinedTestDispatcher()) {
         val service = FakeService()
         val c = controller(service, backgroundScope)
