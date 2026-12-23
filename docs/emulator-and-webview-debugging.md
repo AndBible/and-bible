@@ -122,12 +122,15 @@ check but leaves the text blank, because the bundle needs `Object.hasOwn` (Chrom
 ```bash
 ANDBIBLE_EMU_WRITABLE_SYSTEM=1 scripts/andbible-emu.sh boot t9_api23
 adb root && adb remount && adb shell rm -r /system/app/webview && adb shell 'stop; sleep 2; start'
+until adb shell pm path android | grep -q package; do sleep 3; done
 adb install -r webview-101.apk
 ```
 
 Android 6's compiler has an x86-only bug: a float comparison with NaN counts as equal. A release (R8) build therefore
 crashes on this AVD when the reading view opens ("The offset was read before being initialized"). Before installing a release
 build, run `adb shell setprop dalvik.vm.dex2oat-filter interpret-only` (until the next reboot). Debug builds are not affected.
+
+On API 28/29 a blank text with WebView 91 has the same cause (seen on API 23, not rechecked there): try 101.
 
 In jailbee `ANDROID_AVD_HOME` is container-local (`~/.local/share/android-avd`), so every container
 starts from a fresh AVD. AVDs used to live in the shared `~/.android`, where containers collided

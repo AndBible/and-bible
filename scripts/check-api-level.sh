@@ -30,12 +30,16 @@ if [ $status -ne 0 ]; then
     exit 1
 fi
 
-# A module without its own lint task is skipped silently, so check that each one was analysed.
-for build in $(grep -l 'android.kotlinMultiplatformLibrary' */build.gradle.kts); do
-    module="${build%%/*}"
-    if ! grep -q "^> Task :$module:lintAnalyzeAndroidMain" "$log"; then
-        echo "check-api-level: FAILED, lint did not analyse :$module" >&2
-        exit 1
-    fi
-done
+# A module without its own lint task is skipped silently, so check that each one was analysed (UP-TO-DATE and FROM-CACHE
+# count: the result is of the same inputs).
+analysed() {
+    grep -qE "^> Task $1( UP-TO-DATE| FROM-CACHE)?\$" "$log" && return
+    echo "check-api-level: FAILED, lint did not run $1" >&2
+    exit 1
+}
+[ -f "$report" ] || { echo "check-api-level: FAILED, no report at $report" >&2; exit 1; }
+builds="$(grep -l 'android.kotlinMultiplatformLibrary' */build.gradle.kts)"
+[ -n "$builds" ] || { echo "check-api-level: FAILED, found no shared Android modules" >&2; exit 1; }
+for build in $builds; do analysed ":${build%%/*}:lintAnalyzeAndroidMain"; done
+analysed ":app:lintAnalyzeStandardGithubDebug"
 echo "check-api-level: OK, no NewApi/InlinedApi findings"
