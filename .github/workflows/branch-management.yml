@@ -1,47 +1,67 @@
 name: Branch Management
 
-# Disabled for now: current-stable is the branch where development happens, and we
-# don't use the other long-lived branches much (only feature branches). The automatic
-# merge into release/main branches is therefore not needed at the moment.
-# Only manual triggering is left enabled so the workflow can be re-activated easily.
+# Brings develop (the target of contributors' PRs) up to date after every push to
+# current-stable. TOKEN_CI must be allowed to write contents and workflows, and to
+# push to the protected develop branch.
 on:
+  push:
+    branches: [current-stable] # never add develop: the job pushes to it
   workflow_dispatch:
-  # push:
-  #   branches: [ current-stable ] # do not trigger on branches that are pushed below, unless additional checking is done, or else it will cause endless loop
 
 permissions: {}
 
+# One sync at a time. A newer run replaces a pending one, and each run fetches the
+# branch heads when it starts, so the newest state wins.
+concurrency:
+  group: sync-develop
+  cancel-in-progress: false
+
 jobs:
-  build:
+  sync-develop:
     environment: And Bible branch management
     runs-on: ubuntu-24.04
     steps:
-    - name: Checkout current-stable branch
-      uses: actions/checkout@v3
-      with:
-        token: ${{ secrets.TOKEN_CI }}
-        fetch-depth: 50
-        submodules: recursive
+      - name: Check that TOKEN_CI is set
+        env:
+          TOKEN_CI: ${{ secrets.TOKEN_CI }}
+        run: |
+          if [ -z "$TOKEN_CI" ]; then
+            echo "::error::The TOKEN_CI secret is empty or missing in this environment."
+            exit 1
+          fi
 
-    - name: Initialize jsword submodule with shallow clone
-      run: |
-        git submodule update --init --depth=1
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: current-stable
+          token: ${{ secrets.TOKEN_CI }}
+          fetch-depth: 0
+          filter: blob:none
 
-    - name: Get variables
-      id: variables
-      run: |
-        echo ::set-output name=RELEASE_BRANCH::$((grep -w current-stable | cut -d= -f2) < ./.github/workflows/config.properties)
-        echo ::set-output name=MAIN_BRANCH::$((grep -w main-branch | cut -d= -f2) < ./.github/workflows/config.properties)
+      - name: Bring develop up to date with current-stable
+        env:
+          SOURCE_BRANCH: current-stable
+          TARGET_BRANCH: develop
+        run: |
+          set -euo pipefail
+          git config user.name "Auto CI"
+          git config user.email "ci@andbible.github.io"
+          git fetch --no-tags origin \
+            "+refs/heads/$SOURCE_BRANCH:refs/remotes/origin/$SOURCE_BRANCH" \
+            "+refs/heads/$TARGET_BRANCH:refs/remotes/origin/$TARGET_BRANCH"
 
-    - name: Merge to release and develop
-      run: |
-        git fetch --no-tags
-        git config pull.rebase true
-        git config user.email "ci@andbible.github.io"
-        git config user.name "Auto CI"
-        git checkout ${{ steps.variables.outputs.RELEASE_BRANCH }}
-        git merge --ff-only -v --commit origin/current-stable
-        git push -v origin ${{ steps.variables.outputs.RELEASE_BRANCH }}
-        git checkout ${{ steps.variables.outputs.MAIN_BRANCH }}
-        git merge -v --commit origin/current-stable -m "Automatic merge branch 'current-stable' into '${{ steps.variables.outputs.MAIN_BRANCH }}'"
-        git push -v origin ${{ steps.variables.outputs.MAIN_BRANCH }}
+          if git merge-base --is-ancestor "origin/$SOURCE_BRANCH" "origin/$TARGET_BRANCH"; then
+            echo "$TARGET_BRANCH already contains $SOURCE_BRANCH; nothing to do."
+            exit 0
+          fi
+
+          git checkout --detach "origin/$TARGET_BRANCH"
+          if ! git merge --ff --no-edit \
+              -m "Automatic merge branch '$SOURCE_BRANCH' into '$TARGET_BRANCH'" \
+              "origin/$SOURCE_BRANCH"; then
+            git diff --name-only --diff-filter=U
+            echo "::error::Could not merge $SOURCE_BRANCH into $TARGET_BRANCH (see above). Nothing was pushed; merge it by hand."
+            exit 1
+          fi
+
+          # A plain push: it is rejected if the branch has moved in the meantime.
+          git push origin "HEAD:refs/heads/$TARGET_BRANCH"
