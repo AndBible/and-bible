@@ -72,7 +72,7 @@
     "vue-tsc": "~3.3.14"
   },
   "overrides": {
-    "minimatch": "~11.0.22",
+    "minimatch": "~11.0.8",
     "glob": "~14.0.9"
   }
 }
