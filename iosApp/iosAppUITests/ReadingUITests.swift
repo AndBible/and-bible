@@ -639,8 +639,9 @@ final class ReadingUITests: RealAppUITestCase {
     /// Each action runs in a fresh process and records its own failure (`continueAfterFailure` on), so one dead
     /// toolbar button does not hide the others.
     ///
-    /// The toolbar shows as many quick buttons as fit half its width (`fitToolbarButtons`, Android's budget): an iPhone
-    /// in portrait fits only Bible, Commentary and Strong's, so the iPhone runs this test in landscape, where all fit.
+    /// The toolbar shows as many quick buttons as fit half its width and leave the title its minimum
+    /// (`fitToolbarButtons`): an iPhone in portrait fits only Bible, Commentary and Strong's, so the iPhone runs this
+    /// test in landscape, where all fit.
     func testToolbarActionsOpenTheirDestinations() throws {
         continueAfterFailure = true
         if !isPad {

@@ -62,6 +62,7 @@ class ReadingProgressController(
     }
 
     private var overviewActive = initialOverviewActive
+    private var loadJob: Job? = null
     private var memorizeJob: Job? = null
     private var allPassages: List<PassageRow> = emptyList()
     private var allTargets: List<TargetRow> = emptyList()
@@ -90,8 +91,9 @@ class ReadingProgressController(
 
     fun load() {
         _loading.value = true
-        val openChapterBookId = _model.value.chapterDetail?.bookId
-        scope.launch {
+        // As in [loadMemorize]: a sync can start a load while a cycle change is loading, and only the latest may publish.
+        loadJob?.cancel()
+        loadJob = scope.launch {
             val cycle = service.currentCycle()
             val latest = service.latestCycle()
             val summary = service.readingSummary(cycle)
@@ -101,7 +103,7 @@ class ReadingProgressController(
             val skeleton = service.readingCalendarSkeleton()
             val daily = service.dailyReadCounts(cycle)
             val calendar = CalendarHeatmapLayout.assemble(skeleton, daily)
-            val chapterDetail = openChapterBookId?.let { service.chapterReadCounts(it, cycle) }
+            val chapterDetail = _model.value.chapterDetail?.let { service.chapterReadCounts(it.bookId, cycle) }
             _model.update {
                 it.copy(
                     summary = summary,
@@ -109,7 +111,8 @@ class ReadingProgressController(
                     ntBooks = books.filter { b -> b.isNT },
                     bookPercentScaleMax = scaleMax,
                     bookPercentScaleSteps = steps,
-                    chapterDetail = chapterDetail,
+                    // Not over a panel the user opened or switched during this load.
+                    chapterDetail = if (it.chapterDetail?.bookId == chapterDetail?.bookId) chapterDetail else it.chapterDetail,
                     calendar = calendar,
                     cycle = cycle,
                     latestCycle = latest,
@@ -182,6 +185,8 @@ class ReadingProgressController(
         memorizeJob = scope.launch {
             val summary = service.memorizeSummary()
             val prev = _model.value.memorize
+            // An open chapter panel shows counts too: re-read it like the Reading tab's in [load].
+            val chapterDetail = prev?.memChapterDetail?.let { service.chapterMemorizationProgress(it.bookId) }
             var otBooks = prev?.otBooks ?: emptyList()
             var ntBooks = prev?.ntBooks ?: emptyList()
             var calendar = prev?.calendar ?: CalendarHeatmap(emptyList(), emptyList(), 0, emptyList())
@@ -211,7 +216,10 @@ class ReadingProgressController(
                         targetPercent = targetPercent,
                         otBooks = otBooks,
                         ntBooks = ntBooks,
-                        memChapterDetail = prev?.memChapterDetail,
+                        // Not over a panel the user opened or switched during this load.
+                        memChapterDetail = it.memorize?.memChapterDetail.let { open ->
+                            if (open?.bookId == chapterDetail?.bookId) chapterDetail else open
+                        },
                         calendar = calendar,
                         passages = allPassages.take(passagesShown),
                         passagesShown = passagesShown,

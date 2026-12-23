@@ -18,6 +18,7 @@
 package net.bible.sharedui.ai
 
 import net.bible.sharedui.components.AbIndeterminateCircularProgress
+import net.bible.sharedui.components.abVerticalScroll
 import net.bible.sharedui.theme.LocalAbColors
 import net.bible.sharedui.theme.isPureMonochrome
 import androidx.compose.foundation.layout.Column
@@ -32,7 +33,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Star
@@ -301,7 +301,7 @@ private fun ModelFormDialog(
         onDismissRequest = onDismiss,
         title = { Text(if (state.id == null) strings.addModel else strings.editModelTitle) },
         text = {
-            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+            Column(modifier = Modifier.abVerticalScroll(rememberScrollState())) {
                 OutlinedTextField(
                     value = providerName,
                     onValueChange = {},

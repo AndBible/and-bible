@@ -18,6 +18,7 @@
 package net.bible.sharedui.components
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
 import net.bible.sharedui.theme.isPureMonochrome
@@ -114,8 +115,11 @@ fun <T> AbDropdownField(
             val shown = expanded && enabled
             val hoverHistory = rememberLayerHoverHistory() // a reopened menu may reuse its closing popup
             val hoverBefore = if (shown) rememberLayerHoverSnapshot(hoverHistory) else emptySet()
+            val scrollState = rememberScrollState()
             ExposedDropdownMenu(
                 expanded = shown, onDismissRequest = { expanded = false },
+                modifier = Modifier.platformScrollbar(scrollState, coversLists = true),
+                scrollState = scrollState,
                 tonalElevation = if (mono) 0.dp else MenuDefaults.TonalElevation,
                 shadowElevation = if (mono) 0.dp else MenuDefaults.ShadowElevation,
                 border = if (mono) BorderStroke(1.dp, MaterialTheme.colorScheme.outline) else null,

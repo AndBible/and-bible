@@ -51,6 +51,48 @@ class EpubSearchTest {
 
     private fun search() = EpubSearch(File(dir, "search.sqlite3").toOkioPath())
 
+    private fun EpubSearch.add(text: String, fragId: Long, ordinal: Int) =
+        addContent(fragId, listOf(EpubSearchRow(ordinal, text)))
+
+    /** A batch whose row [failAt] cannot be read, so the insert fails in the middle of a transaction. */
+    private fun failingBatch(size: Int, failAt: Int) = object : AbstractList<EpubSearchRow>() {
+        override val size = size
+        override fun get(index: Int): EpubSearchRow {
+            check(index != failAt) { "controlled failure" }
+            return EpubSearchRow(index, "word row$index")
+        }
+    }
+
+    @Test
+    fun aBatchLargerThanOneTransactionIsInsertedCompletely() {
+        val s = search()
+        s.createTable()
+        s.addContent(3L, List(1201) { EpubSearchRow(it, "word row$it") })
+        s.commitIndex()
+        assertEquals((0 until 1201).toList(), s.search("word").map { it.ordinal }.sorted())
+    }
+
+    @Test
+    fun aFailedBatchIsRolledBackAndLeavesNoTransactionOpen() {
+        val s = search()
+        s.createTable(); s.add("old text", 1L, 1); s.commitIndex()
+        s.createTable()
+        assertThrows(IllegalStateException::class.java) { s.addContent(2L, failingBatch(size = 5, failAt = 3)) }
+        assertEquals("the old index still serves", 1, s.search("old").size)
+        s.commitIndex() // BEGIN IMMEDIATE would fail inside a left-over transaction
+        assertEquals(emptyList<EpubSearchResult>(), s.search("word"))
+    }
+
+    /** A fragment's rows are inserted in several transactions, so the lock is never held for the whole of it. */
+    @Test
+    fun rowsAreCommittedInBatchesOfSomeHundreds() {
+        val s = search()
+        s.createTable()
+        assertThrows(IllegalStateException::class.java) { s.addContent(2L, failingBatch(size = 900, failAt = 700)) }
+        s.commitIndex()
+        assertEquals(500, s.search("word").size)
+    }
+
     @Test
     fun indexLifecycleIsReportedByIsIndexed() {
         val s = search()
@@ -67,17 +109,17 @@ class EpubSearchTest {
     /** #3876: a build killed between creating the table and filling it must not look like a finished index. */
     @Test
     fun anUncommittedBuildIsNotIndexedEvenAfterReopening() {
-        search().apply { createTable(); addContent("half built", 1L, 1) } // process "killed" here
+        search().apply { createTable(); add("half built", 1L, 1) } // process "killed" here
         val reopened = search()
         assertFalse(reopened.isIndexed)
     }
 
     @Test
     fun aLeftoverBuildIsDiscardedByTheNextBuild() {
-        search().apply { createTable(); addContent("leftover text", 1L, 1) }
+        search().apply { createTable(); add("leftover text", 1L, 1) }
         val s = search()
         s.createTable()
-        s.addContent("fresh text", 2L, 2)
+        s.add("fresh text", 2L, 2)
         s.commitIndex()
         assertTrue(s.isIndexed)
         assertEquals(emptyList<EpubSearchResult>(), s.search("leftover"))
@@ -87,8 +129,8 @@ class EpubSearchTest {
     @Test
     fun aRebuildReplacesTheCommittedIndexOnlyWhenItIsCommitted() {
         val s = search()
-        s.createTable(); s.addContent("old text", 1L, 1); s.commitIndex()
-        s.createTable(); s.addContent("new text", 2L, 2)
+        s.createTable(); s.add("old text", 1L, 1); s.commitIndex()
+        s.createTable(); s.add("new text", 2L, 2)
         assertTrue("the old index serves until the new one is committed", s.isIndexed)
         assertEquals(1, s.search("old").size)
         s.commitIndex()
@@ -99,17 +141,17 @@ class EpubSearchTest {
     @Test
     fun deleteIndexAlsoDropsAnUncommittedBuild() {
         val s = search()
-        s.createTable(); s.addContent("pending", 1L, 1)
+        s.createTable(); s.add("pending", 1L, 1)
         s.deleteIndex()
-        assertThrows(Exception::class.java) { s.addContent("more", 1L, 1) }
+        assertThrows(Exception::class.java) { s.add("more", 1L, 1) }
     }
 
     @Test
     fun searchFindsContentWithFragmentOrdinalAndHighlightedSnippet() {
         val s = search()
         s.createTable()
-        s.addContent("In the beginning was the Word", 7L, 3)
-        s.addContent("Grace and peace to you", 8L, 11)
+        s.add("In the beginning was the Word", 7L, 3)
+        s.add("Grace and peace to you", 8L, 11)
         s.commitIndex()
         val hits = s.search("peace")
         assertEquals(listOf(EpubSearchResult(8L, 11, "Grace and <b>peace</b> to you")), hits)
@@ -118,17 +160,17 @@ class EpubSearchTest {
     }
 
     @Test
-    fun addContentReturnsARowIdAndKeepsFragIdAsANumber() {
+    fun addContentKeepsFragIdAsANumber() {
         val s = search()
         s.createTable()
-        assertEquals(1L, s.addContent("one", 5_000_000_000L, 1))
+        s.add("one", 5_000_000_000L, 1)
         s.commitIndex()
         assertEquals(5_000_000_000L, s.search("one").single().fragId)
     }
 
     @Test
     fun searchAfterReopeningReadsThePersistedIndex() {
-        search().apply { createTable(); addContent("persisted text", 1L, 2); commitIndex() }
+        search().apply { createTable(); add("persisted text", 1L, 2); commitIndex() }
         val reopened = search()
         assertTrue(reopened.isIndexed)
         assertEquals(1, reopened.search("persisted").size)
@@ -146,7 +188,7 @@ class EpubSearchTest {
     fun anUnopenableFileCannotSilentlyAcceptIndexMutations() {
         val s = EpubSearch(File(File(dir, "missing-folder"), "search.sqlite3").toOkioPath())
         assertThrows(IllegalStateException::class.java) { s.createTable() }
-        assertThrows(IllegalStateException::class.java) { s.addContent("x", 1L, 1) }
+        assertThrows(IllegalStateException::class.java) { s.add("x", 1L, 1) }
         assertThrows(IllegalStateException::class.java) { s.commitIndex() }
     }
 
@@ -155,6 +197,6 @@ class EpubSearchTest {
         val s = EpubSearch(File(File(dir, "missing-folder"), "search.sqlite3").toOkioPath())
         assertFalse(s.isIndexed)
         assertEquals(emptyList<EpubSearchResult>(), s.search("x"))
-        assertThrows(IllegalStateException::class.java) { s.addContent("x", 1L, 1) }
+        assertThrows(IllegalStateException::class.java) { s.add("x", 1L, 1) }
     }
 }

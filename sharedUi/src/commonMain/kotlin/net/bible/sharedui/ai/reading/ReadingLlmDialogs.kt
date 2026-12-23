@@ -63,6 +63,7 @@ import net.bible.sharedui.components.AbSheetHeader
 import net.bible.sharedui.components.AbSheetScrollBound
 import net.bible.sharedui.components.AbTextInputDialog
 import net.bible.sharedui.components.TwoLineListItem
+import net.bible.sharedui.components.platformScrollbar
 import net.bible.sharedui.components.sheetUserScrollEnabled
 import net.bible.sharedui.components.toggleStateSemantics
 import net.bible.sharedui.strings.LocalStrings
@@ -191,7 +192,11 @@ fun PromptSelectorSheetContent(
             canScrollForward = { listState.canScrollForward },
             maxHeight = maxListHeight,
         ) {
-            LazyColumn(state = listState, userScrollEnabled = sheetUserScrollEnabled(listState)) {
+            LazyColumn(
+                modifier = Modifier.platformScrollbar(listState),
+                state = listState,
+                userScrollEnabled = sheetUserScrollEnabled(listState),
+            ) {
                 groups.forEachIndexed { index, group ->
                     val groupKey = group.categoryId ?: " uncategorized"
                     if (index > 0) item(key = "divider-$index") { HorizontalDivider() }
@@ -327,7 +332,11 @@ fun ModelSelectionSheetContent(
             canScrollForward = { listState.canScrollForward },
             maxHeight = maxListHeight,
         ) {
-            LazyColumn(state = listState, userScrollEnabled = sheetUserScrollEnabled(listState)) {
+            LazyColumn(
+                modifier = Modifier.platformScrollbar(listState),
+                state = listState,
+                userScrollEnabled = sheetUserScrollEnabled(listState),
+            ) {
                 items(models, key = { it.id }) { model ->
                     val label = buildString {
                         if (model.supported) append("✓ ")

@@ -61,6 +61,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import net.bible.sharedcore.reading.DrawerMenuState
+import net.bible.sharedui.components.platformScrollbar
 
 /**
  * Classic's drawer is `wrap_content` (`navigation_drawer_with_footer.xml:29`), i.e. as wide as its
@@ -102,9 +103,10 @@ fun ReadingDrawerSheet(
     modifier: Modifier = Modifier,
     windowInsets: WindowInsets = readingDrawerWindowInsets(),
     scrollState: ScrollState = rememberScrollState(),
+    open: Boolean = false,
 ) {
     ModalDrawerSheet(modifier = modifier.width(ReadingDrawerWidth), windowInsets = windowInsets) {
-        ReadingDrawerContent(state = state, icon = icon, onItemClick = onItemClick, scrollState = scrollState)
+        ReadingDrawerContent(state = state, icon = icon, onItemClick = onItemClick, scrollState = scrollState, open = open)
     }
 }
 
@@ -138,6 +140,9 @@ fun readingDrawerWindowInsets(): WindowInsets =
  *
  * Captured directly by `ReadingDrawerGoldenTest`: never force-open the real `ModalNavigationDrawer`
  * in a Roborazzi capture, it hangs.
+ *
+ * @param open the drawer is on screen (it stays composed while closed). On desktop the open menu takes the keyboard
+ *   focus, see [DrawerKeyboard].
  */
 @Composable
 fun ReadingDrawerContent(
@@ -146,11 +151,16 @@ fun ReadingDrawerContent(
     onItemClick: (id: String) -> Unit,
     modifier: Modifier = Modifier,
     scrollState: ScrollState = rememberScrollState(),
+    open: Boolean = false,
 ) {
+    val keyboard = rememberDrawerKeyboard(state, scrollState, open)
     Column(modifier.fillMaxWidth()) {
         Column(
             Modifier
                 .weight(1f)
+                .then(keyboard?.menuModifier ?: Modifier)
+                .platformScrollbar(scrollState, pageKeysWithoutFocus = open)
+                .then(keyboard?.focusModifier(open) ?: Modifier)
                 .verticalScroll(scrollState)
         ) {
             ReadingDrawerHeader(appName = state.appName, logo = icon("ic_logo"))
@@ -191,6 +201,7 @@ fun ReadingDrawerContent(
                         icon = icon(item.iconKey),
                         enabled = item.enabled,
                         onClick = { onItemClick(item.id) },
+                        modifier = keyboard?.itemModifier(item.id) ?: Modifier,
                     )
                 }
             }
@@ -227,13 +238,14 @@ private fun DrawerRow(
     icon: Painter?,
     enabled: Boolean,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val grow = LocalDrawerRowsGrowWithText.current
     val contentColor =
         if (enabled) MaterialTheme.colorScheme.onSurface
         else LocalAbColors.current.monoDisabled
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             // R3: iOS only (Dynamic Type): a minimum, not a fixed height, so the row grows instead of clipping its
             // label. Android keeps the classic fixed 48dp single-line row (no golden drift).

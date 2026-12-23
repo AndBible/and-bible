@@ -7,10 +7,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -85,7 +88,14 @@ class ReadingPlanJourneyTest {
         val route get() = nav?.currentBackStackEntry?.destination?.route?.substringBefore('?')
     }
 
-    private fun runJourney(withReading: Boolean = false, body: androidx.compose.ui.test.ComposeUiTest.(Journey) -> Unit) {
+    private fun runJourney(
+        withReading: Boolean = false,
+        dayCount: Int = 3,
+        currentDay: Int? = null,
+        /** Non-null makes the plan date-based ("Jan-1" .. ), with "today" the day of this number (may be past the end). */
+        calendarToday: Int? = null,
+        body: androidx.compose.ui.test.ComposeUiTest.(Journey) -> Unit,
+    ) {
         val journey = Journey()
         val main = object : CoroutineDispatcher() {
             override fun isDispatchNeeded(context: CoroutineContext) = !EventQueue.isDispatchThread()
@@ -112,15 +122,25 @@ class ReadingPlanJourneyTest {
                 else -> error("Unexpected core string: $method")
             }
         }
+        val dayMillis = 86_400_000L
+        // date-based plan days are "Jan-<n>"; day n falls (n - today) days from the start of today
+        fun planDate(n: Int) = 1_800_000_000_000L + (n - calendarToday!!) * dayMillis
         val calendar = proxy<LocalCalendar> { method, args ->
             when (method) {
+                "currentYear" -> 2027
+                "parseMonthDayYear" -> planDate((args[0] as String).substringAfter('-').substringBefore('/').toInt())
                 "startOfToday" -> 1_800_000_000_000L
                 "addDays" -> (args[0] as Long) + (args[1] as Int) * 86_400_000L
-                "formatDefaultDate" -> "date"
+                "formatDefaultDate" ->
+                    if (calendarToday == null) "date" else "Date ${((args[0] as Long) - planDate(0)) / dayMillis}"
                 else -> error("Unexpected calendar: $method")
             }
         }
         val plans = PlanDao()
+        // a plan already under way: started 7 days ago (so day 8 is due today), the user on [currentDay]
+        if (currentDay != null) runBlocking {
+            plans.updatePlan("plan", DbDate(1_800_000_000_000L - 7 * 86_400_000L), currentDay, IdType())
+        }
         val windowControl = WindowControl()
         val windowRepository = WindowRepository(kotlinx.coroutines.CoroutineScope(main + windowJob))
         val scope = AppCoroutineScope(main + appJob)
@@ -142,7 +162,10 @@ class ReadingPlanJourneyTest {
         val repo = ReadingPlanRepository({ plans }, scope, calendar, today = { DbDate(1_800_000_000_000L - 7 * 86_400_000L) })
         val source = object : ReadingPlanSource {
             override fun builtInPlanCodes() = listOf("plan")
-            override fun openBuiltInPlan(code: String) = "# Plan\n1=Gen.1,Matt.1\n2=Gen.2,Matt.2\n3=Gen.3,Matt.3\n"
+            override fun openBuiltInPlan(code: String) =
+                "# Plan\n" + (1..dayCount).joinToString("") {
+                    "$it=${if (calendarToday == null) "" else "Jan-$it;"}Gen.$it,Matt.$it\n"
+                }
         }
         val textDao = ReadingPlanTextFileDao(source, repo, strings, calendar,
             userPlanFolder = { "/nonexistent-reading-plans".toPath() }, providedPlans = { emptyMap() },
@@ -242,12 +265,12 @@ class ReadingPlanJourneyTest {
                 assertEquals(2, journey.host!!.dayLoaded)
     }
 
-    private fun androidx.compose.ui.test.ComposeUiTest.openPlanFromReading(journey: Journey) {
+    private fun androidx.compose.ui.test.ComposeUiTest.openPlanFromReading(journey: Journey, expectedDay: Int = 1) {
         waitUntil(timeoutMillis = 10_000) { journey.nav != null }
         runOnUiThread { journey.nav!!.navigate(NavRoutes.dailyReading()) }
         waitUntil(timeoutMillis = 10_000) { onAllNodes(androidx.compose.ui.test.hasText("1-Year through Bible")).fetchSemanticsNodes().isNotEmpty() }
         onNodeWithText("1-Year through Bible").performClick()
-        waitUntil(timeoutMillis = 10_000) { journey.host?.dayLoaded == 1 && journey.route == NavRoutes.dailyReading().substringBefore('?') }
+        waitUntil(timeoutMillis = 10_000) { journey.host?.dayLoaded == expectedDay && journey.route == NavRoutes.dailyReading().substringBefore('?') }
     }
 
     private fun androidx.compose.ui.test.ComposeUiTest.openDayFromList(journey: Journey, day: Int) {
@@ -308,6 +331,112 @@ class ReadingPlanJourneyTest {
         assertEquals(NavRoutes.READING_PLAN_DAY_LIST, journey.route)
         waitUntil(timeoutMillis = 10_000) { onAllNodes(androidx.compose.ui.test.hasText("Day 2")).fetchSemanticsNodes().isNotEmpty() } // list settled
     }
+
+    @Test fun doneReturningToTheStackedDayListShowsTheNewCurrentDay() =
+        runJourney(withReading = true, dayCount = 30, currentDay = 8) { journey ->
+            openPlanFromReading(journey, expectedDay = 8)
+            runOnUiThread { journey.host!!.dailyReadingController!!.changeDay() }
+            waitUntil(timeoutMillis = 10_000) { onAllNodes(androidx.compose.ui.test.hasText("Day 8") and androidx.compose.ui.test.isSelected()).fetchSemanticsNodes().isNotEmpty() }
+            // the user browses to the top of the list (day 8 stays on screen) and opens the current day there
+            onNode(androidx.compose.ui.test.hasScrollToIndexAction()).performScrollToIndex(0)
+            onNode(androidx.compose.ui.test.hasText("Day 8") and androidx.compose.ui.test.isSelected()).performClick()
+            waitUntil(timeoutMillis = 10_000) { journey.route == NavRoutes.dailyReading().substringBefore('?') }
+            waitUntil(timeoutMillis = 10_000) { onAllNodes(androidx.compose.ui.test.hasContentDescription("Gen 8")).fetchSemanticsNodes().isNotEmpty() }
+            onNodeWithContentDescription("Gen 8").performClick()
+            onNodeWithContentDescription("Mat 8").performClick()
+            waitUntil(timeoutMillis = 10_000) { journey.host?.dailyReadingController?.ui?.value?.allRead == true }
+            onNodeWithText(iosStrings("en").done).performClick()
+            waitUntil(timeoutMillis = 10_000) { journey.route == NavRoutes.READING_PLAN_DAY_LIST }
+            waitUntil(timeoutMillis = 10_000) { onAllNodes(androidx.compose.ui.test.hasText("Day 9") and androidx.compose.ui.test.isSelected()).fetchSemanticsNodes().isNotEmpty() }
+            onNodeWithText("Day 9").assertIsDisplayed()
+            onNodeWithText("Day 1").assertDoesNotExist()
+        }
+
+    /** A row of the day list by its first line: "Day n", or "Date n" for a date-based plan. */
+    private fun row(text: String) = androidx.compose.ui.test.hasText(text)
+
+    private fun androidx.compose.ui.test.ComposeUiTest.waitForRow(text: String) =
+        waitUntil(timeoutMillis = 10_000) { onAllNodes(row(text)).fetchSemanticsNodes().isNotEmpty() }
+
+    /**
+     * Opens the day list at the current day, scrolls it to the end (the current day leaves the screen) and opens the
+     * plan's last day from there: a day whose Done has no next day, so it returns to the stacked list.
+     */
+    private fun androidx.compose.ui.test.ComposeUiTest.openLastDayFromScrolledList(journey: Journey, currentRow: String, lastDay: Int, lastRow: String) {
+        runOnUiThread { journey.host!!.dailyReadingController!!.changeDay() }
+        waitUntil(timeoutMillis = 10_000) { onAllNodes(row(currentRow) and androidx.compose.ui.test.isSelected()).fetchSemanticsNodes().isNotEmpty() }
+        openLastDay(journey, lastDay, lastRow)
+    }
+
+    private fun androidx.compose.ui.test.ComposeUiTest.openLastDay(journey: Journey, lastDay: Int, lastRow: String) {
+        onNode(androidx.compose.ui.test.hasScrollToIndexAction()).performScrollToIndex(lastDay - 1)
+        waitForIdle()
+        onNode(androidx.compose.ui.test.isSelected()).assertDoesNotExist()
+        onNode(row(lastRow)).performClick()
+        waitUntil(timeoutMillis = 10_000) { journey.route == NavRoutes.dailyReading().substringBefore('?') && journey.host?.dayLoaded == lastDay }
+        waitUntil(timeoutMillis = 10_000) { onAllNodes(androidx.compose.ui.test.hasContentDescription("Gen $lastDay")).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    private fun androidx.compose.ui.test.ComposeUiTest.done(journey: Journey, day: Int) {
+        onNodeWithContentDescription("Gen $day").performClick()
+        onNodeWithContentDescription("Mat $day").performClick()
+        waitUntil(timeoutMillis = 10_000) { journey.host?.dailyReadingController?.ui?.value?.allRead == true }
+        onNodeWithText(iosStrings("en").done).performClick()
+        waitUntil(timeoutMillis = 10_000) { journey.route == NavRoutes.READING_PLAN_DAY_LIST }
+    }
+
+    @Test fun doneOnAnotherDayReturnsTheStackedListToTheCurrentDay() =
+        runJourney(withReading = true, dayCount = 28, currentDay = 14) { journey ->
+            openPlanFromReading(journey, expectedDay = 14)
+            openLastDayFromScrolledList(journey, "Day 14", 28, "Day 28")
+            done(journey, 28)
+            waitUntil(timeoutMillis = 10_000) { onAllNodes(row("Day 14") and androidx.compose.ui.test.isSelected()).fetchSemanticsNodes().isNotEmpty() }
+            onNode(row("Day 14")).assertIsDisplayed()
+            // the request is spent: from now on the list keeps the user's place again
+            openLastDay(journey, 28, "Day 28")
+            back(journey)
+            waitForRow("Day 28")
+            onNode(row("Day 14")).assertDoesNotExist()
+        }
+
+    @Test fun doneOnAnotherDayReturnsADateBasedPlansListToToday() =
+        runJourney(withReading = true, dayCount = 28, calendarToday = 10) { journey ->
+            openPlanFromReading(journey, expectedDay = 10)
+            openLastDayFromScrolledList(journey, "Date 10", 28, "Date 28")
+            done(journey, 28)
+            waitUntil(timeoutMillis = 10_000) { onAllNodes(row("Date 10") and androidx.compose.ui.test.isSelected()).fetchSemanticsNodes().isNotEmpty() }
+            onNode(row("Date 10")).assertIsDisplayed()
+        }
+
+    @Test fun backFromAnotherDayKeepsTheUsersPlaceInTheList() =
+        runJourney(withReading = true, dayCount = 28, currentDay = 14) { journey ->
+            openPlanFromReading(journey, expectedDay = 14)
+            openLastDayFromScrolledList(journey, "Day 14", 28, "Day 28")
+            back(journey)
+            assertEquals(NavRoutes.READING_PLAN_DAY_LIST, journey.route)
+            waitForRow("Day 28")
+            onNode(row("Day 14")).assertDoesNotExist()
+        }
+
+    /** For a date-based plan the current day is the row dated today, not a stored day number. */
+    @Test fun dateBasedPlanMarksTodaysRowInTheList() =
+        runJourney(withReading = true, dayCount = 28, calendarToday = 10) { journey ->
+            openPlanFromReading(journey, expectedDay = 10)
+            runOnUiThread { journey.host!!.dailyReadingController!!.changeDay() }
+            waitForRow("Date 10")
+            // exactly one row is marked, and it is today's
+            onNode(androidx.compose.ui.test.isSelected()).assert(row("Date 10"))
+        }
+
+    /** A date-based plan that has no row for today marks nothing and opens at the top, not at a fallback day. */
+    @Test fun dateBasedPlanWithoutTodayMarksNoDayInTheList() =
+        runJourney(withReading = true, dayCount = 28, calendarToday = 200) { journey ->
+            openPlanFromReading(journey)
+            runOnUiThread { journey.host!!.dailyReadingController!!.changeDay() }
+            waitForRow("Date 2")
+            onNode(row("Date 1")).assertIsDisplayed()
+            onNode(androidx.compose.ui.test.isSelected()).assertDoesNotExist()
+        }
 
     private inline fun <reified T> proxy(crossinline call: (String, Array<out Any?>) -> Any?): T =
         Proxy.newProxyInstance(T::class.java.classLoader, arrayOf(T::class.java)) { _, method, args -> call(method.name, args ?: emptyArray()) } as T

@@ -30,7 +30,7 @@ const defaultSettings: ReadingProgressSettings = {
 
 export function useReadingProgressSettings(
     initial: ReadingProgressSettings | undefined,
-    android: { setReadingProgressSettings: (settings: ReadingProgressSettings) => void },
+    android: { setReadingProgressSettings: (changes: Partial<ReadingProgressSettings>) => void },
 ) {
     const settings = reactive<ReadingProgressSettings>({...defaultSettings, ...initial});
 
@@ -40,9 +40,13 @@ export function useReadingProgressSettings(
         }
     );
 
+    /**
+     * The user changed [partial]. Only that is sent: the other values here can be older than a sync that native has
+     * already applied, and native would store them as this device's own edit (#4356).
+     */
     function updateSettings(partial: Partial<ReadingProgressSettings>) {
         Object.assign(settings, partial);
-        android.setReadingProgressSettings({...settings});
+        android.setReadingProgressSettings(partial);
     }
 
     return {settings, updateSettings};

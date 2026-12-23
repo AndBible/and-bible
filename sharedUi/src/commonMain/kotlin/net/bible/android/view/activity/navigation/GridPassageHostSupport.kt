@@ -26,6 +26,7 @@ import net.bible.android.control.progress.ProgressControl
 import net.bible.sharedcore.navigation.BookPick
 import net.bible.sharedcore.navigation.ChapterPick
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 import net.bible.sharedcore.navigation.GridButton
 import net.bible.sharedcore.navigation.GridChoosePassageController
 import net.bible.sharedcore.navigation.GridOptions
@@ -370,6 +371,11 @@ class GridPassageControllerFactory(
                 Verse(v11n, BibleBook.values()[selectedBookNo], selectedChapter, verse).getOsisID()
             },
             onFinish = onFinish,
-        )
+        ).also { controller ->
+            // #4356: progress bars follow a sync from another device. The grid keeps its step and scroll position.
+            scope.launch {
+                ProgressControl.syncedChanges.collect { if (controller.options.value.showProgress) controller.refresh() }
+            }
+        }
     }
 }

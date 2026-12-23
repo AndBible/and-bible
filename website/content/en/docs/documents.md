@@ -100,7 +100,8 @@ in Strong’s enabled document modules (like KJV, BSB, NASB, NET, etc):
 3. Click on *Strongs Hebrew dictionary* to select the Strong’s Hebrew dictionary you want to use.
 4. Click on *Robinson Greek morphology* to select the Robinson Greek dictionary you want to use.
 5. In the toolbar at the top, press the *Strong’s numbers* button (the Greek/Hebrew icon)
-    until dotted lines appear below the words.
+    until dotted lines appear below the words. If the button does not fit on a narrow
+    screen, see [The Reading Toolbar](navigation.md#the-reading-toolbar).
 
 To view the Strong’s definition for a word, tap the word in a Strong’s enabled Bible
 module. Depending on the Strong’s mode and on whether the word has other actions (for

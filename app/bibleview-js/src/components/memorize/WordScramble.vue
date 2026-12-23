@@ -33,7 +33,7 @@
           <FontAwesomeIcon :icon="faGear"/>
         </div>
         <div v-if="settingsOpen" class="settings-popup">
-          <div class="settings-item" @click="hideUsedButtons = !hideUsedButtons">
+          <div class="settings-item" @click="toggleHideUsedButtons">
             <FontAwesomeIcon :icon="hideUsedButtons ? faSquareCheck : faSquare"/>
             {{ strings.hideUsedButtons }}
           </div>
@@ -140,9 +140,11 @@ watch(isCompleted, (completed) => {
   if (completed) emit('memorize-completed');
 });
 
-watch(hideUsedButtons, (val) => {
-    updateSettings({memorizeScrambleHideUsed: val});
-});
+/** Not a watcher: hideUsedButtons also follows synced settings, which must not be sent back as a local edit (#4356). */
+function toggleHideUsedButtons() {
+    hideUsedButtons.value = !hideUsedButtons.value;
+    updateSettings({memorizeScrambleHideUsed: hideUsedButtons.value});
+}
 
 watch(globalSettings, (globals) => {
     hideUsedButtons.value = globals.memorizeScrambleHideUsed;

@@ -27,7 +27,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import net.bible.sharedui.components.AbAlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -43,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import net.bible.sharedcore.ai.RecommendedSetupVd
 import net.bible.sharedcore.settings.SettingsItem
 import net.bible.sharedui.components.AbChoiceSheet
+import net.bible.sharedui.components.abVerticalScroll
 import net.bible.sharedui.strings.LocalStrings
 
 /** The 3 steps of the easy-setup wizard, in order. */
@@ -158,7 +158,7 @@ private fun EasySetupKeyDialog(
         onDismissRequest = onDismiss,
         title = { Text("${strings.easySetupEnterApiKey} — ${setup.label}") },
         text = {
-            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+            Column(modifier = Modifier.abVerticalScroll(rememberScrollState())) {
                 val apiKeyUrl = setup.apiKeyUrl
                 if (apiKeyUrl != null) {
                     Text(

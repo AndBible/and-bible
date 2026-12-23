@@ -230,6 +230,8 @@ On Linux x86-64, JDK 17 and Node 24, build the packages with:
 ./gradlew -PdesktopReleaseKind=test :desktopApp:packageDeb :desktopApp:desktopTarball :desktopApp:packageAppImage
 ```
 
+**Class path in one jar (Linux).** Packaging moves the app image's `app.classpath` lines into the manifest of `lib/app/andbible-classpath.jar` and leaves one line in `lib/app/andbible.cfg`. jpackage's Linux launcher sends the cfg's data to itself through a pipe and reads it with one unchecked `read()` ([JDK-8380085](https://bugs.openjdk.org/browse/JDK-8380085)), so with the full class path (about 17 kB) it segfaulted when new pipes were small ([#4348](https://github.com/AndBible/and-bible/issues/4348)). The step (`desktopApp/packaging/linux/java/net/bible/packaging/LinuxClasspathJar.java`) runs for the app image (tarball, AppImage, snap, Flatpak) and for the `.deb`, and fails the build if the class path is back in the cfg, the cfg is over 1536 bytes (paths expand in the launcher's data, which must fit a 4096-byte pipe), the jar names a missing file or the finished tarball or `.deb` lacks the jar as `-rw-r--r--`. Command-line arguments go through the same pipe, which packaging cannot help: opening many files at once can still crash on a small pipe. It can be removed once the bundled JDK has the JDK-8380085 fix (in December 2026 only OpenJDK mainline had it). Windows is unchanged. In the packaged app `java.class.path` names only that jar.
+
 ### Flatpak repository (flatpak.andbible.org)
 
 [AndBible/flatpak](https://github.com/AndBible/flatpak) publishes the official signed Flatpak repository at

@@ -26,8 +26,17 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-/** Plain view-data for one day row. [primary]/[secondary] are already-resolved lines. */
-data class DayEntry(val day: Int, val primary: String, val secondary: String)
+/**
+ * Plain view-data for one day row. [primary]/[secondary] are already-resolved lines; [isCurrent] marks the plan's
+ * current day (today's for a date-based plan), which the list opens at. [planCode] tells the days of two plans apart.
+ */
+data class DayEntry(
+    val day: Int,
+    val primary: String,
+    val secondary: String,
+    val isCurrent: Boolean = false,
+    val planCode: String = "",
+)
 
 /** Framework-free controller for the day chooser. [loadDays] supplies rows; [onSelect] finishes with the day. */
 class DailyReadingListController(

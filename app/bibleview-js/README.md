@@ -25,6 +25,21 @@ ESLint fixes. The flat configuration in `eslint.config.mjs` preserves the Vue
 essential and TypeScript base rules; it does not opt into the opinionated
 TypeScript recommended preset.
 
+## Oldest supported WebView
+
+The bundle must run on Android System WebView 83: `MINIMUM_WEBVIEW` in `vite.config.mts`, equal to
+`MINIMUM_WEBVIEW_MAJOR_VERSION` in `StartupActivity.kt`. The build rewrites newer syntax and CSS;
+`src/polyfills.ts` adds the few missing functions. `webview-compat.spec.ts` builds the production bundle and
+looks up what it uses in MDN's `browser-compat-data`. When it fails after a change or a dependency update:
+
+- a function that is really called: add a small polyfill and list it in `POLYFILLED`;
+- a guarded use, a library's own method with the same name, or decoration: add it to `ALLOWED_JS` or `ALLOWED_CSS` with the reason;
+- CSS: write it in an older form (watch out for logical `inset-inline-*`, which the build turns into a `:lang()` guess).
+
+The data is only as new as the installed package, so update `@mdn/browser-compat-data` with the other dependencies.
+What the check cannot see is listed in `tools/webview-compat.mts`; test on a real old WebView after a large update
+(`docs/emulator-and-webview-debugging.md`).
+
 ## Dependency maintenance
 
 Keep the existing `~` ranges and the exact Playwright pin when updating dependencies;
