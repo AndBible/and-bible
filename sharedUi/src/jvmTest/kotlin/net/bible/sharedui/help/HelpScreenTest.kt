@@ -51,6 +51,7 @@ class HelpScreenTest {
         onUp: () -> Unit = {},
         initialTab: HelpTab? = null,
         appLanguage: String = "en",
+        episodeUrl: (Episode, String) -> String = TutorialVideos::url,
         guideSections: List<UserGuideToc.Section> = sections,
         guideStrings: net.bible.sharedui.strings.keyed.KeyedUserGuideStrings = net.bible.sharedui.strings.keyed.KeyedUserGuideStrings.english(),
         uiStrings: net.bible.sharedui.strings.Strings = strings,
@@ -60,12 +61,12 @@ class HelpScreenTest {
                 if (initialTab == null) {
                     HelpScreen(
                         tips = tips, sections = guideSections, tutorialVideos = videos, versionText = "Version 9.9",
-                        guideStrings = guideStrings, appLanguage = appLanguage, onOpenUrl = { opened += it }, onUp = onUp,
+                        guideStrings = guideStrings, appLanguage = appLanguage, episodeUrl = episodeUrl, onOpenUrl = { opened += it }, onUp = onUp,
                     )
                 } else {
                     HelpScreen(
                         tips = tips, sections = guideSections, tutorialVideos = videos, versionText = "Version 9.9",
-                        guideStrings = guideStrings, appLanguage = appLanguage, initialTab = initialTab, onOpenUrl = { opened += it }, onUp = onUp,
+                        guideStrings = guideStrings, appLanguage = appLanguage, episodeUrl = episodeUrl, initialTab = initialTab, onOpenUrl = { opened += it }, onUp = onUp,
                     )
                 }
             }
@@ -179,26 +180,31 @@ class HelpScreenTest {
         onAllNodesWithText(title).assertCountEquals(1)
         onNodeWithText(episodeTitle(Episode.TUTORIAL_03_VERSE_MENU)).assertExists()
         onNodeWithText(title).performClick()
-        assertEquals(listOf("https://www.youtube.com/watch?v=FESfauIvIBE"), opened)
+        assertEquals(listOf(TutorialVideos.url(Episode.TUTORIAL_02_FINDING_YOUR_WAY, "en")), opened)
     }
 
     @Test fun episodeRowsUseThePlainLabelWithoutCaptions() = runComposeUiTest {
         val opened = mutableListOf<String>()
         val episode = Episode.TUTORIAL_02_FINDING_YOUR_WAY
-        show(videos = emptyList(), appLanguage = "kk", opened = opened)
+        show(videos = emptyList(), appLanguage = "en", opened = opened)
         onNodeWithText(strings.helpTabUserGuide).performClick()
         onAllNodesWithText(strings.watchTutorialVideoPlain).assertCountEquals(2)
         onNodeWithText(episodeTitle(episode)).performClick()
-        assertEquals(listOf("https://www.youtube.com/watch?v=FESfauIvIBE"), opened)
+        assertEquals(listOf(TutorialVideos.url(episode, "en")), opened)
     }
 
     @Test fun episodeRowsRequestPublishedFinnishCaptions() = runComposeUiTest {
         val opened = mutableListOf<String>()
         val episode = Episode.TUTORIAL_02_FINDING_YOUR_WAY
-        show(videos = emptyList(), appLanguage = "fi", opened = opened)
-        onNodeWithText(strings.helpTabUserGuide).performClick()
+        val calls = mutableListOf<Pair<Episode, String>>()
+        val url = "https://www.youtube.com/watch?v=fixture1234&cc_load_policy=1&cc_lang_pref=fi&hl=fi"
+        show(videos = emptyList(), appLanguage = "fi", opened = opened, episodeUrl = { selected, language ->
+            calls += selected to language
+            TutorialVideos.buildUrl("fixture1234", setOf("fi"), language)
+        })
         onNodeWithText(episodeTitle(episode)).performClick()
-        assertEquals(listOf("https://www.youtube.com/watch?v=FESfauIvIBE&cc_load_policy=1&cc_lang_pref=fi&hl=fi"), opened)
+        assertEquals(listOf(episode to "fi"), calls)
+        assertEquals(listOf(url), opened)
     }
 
     @Test fun videoRowWithoutCaptionsUsesThePlainLabel() = runComposeUiTest {
