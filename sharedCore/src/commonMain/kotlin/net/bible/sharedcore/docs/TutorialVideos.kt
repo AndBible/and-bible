@@ -99,7 +99,8 @@ object TutorialVideos {
     private fun effectiveSubtitles(youtubeId: String?, subtitles: Set<String>): Set<String> =
         if (youtubeId == null) PLACEHOLDER_SUBTITLES else subtitles
 
-    internal fun buildUrl(youtubeId: String?, subtitles: Set<String>, appLanguage: String): String {
+    /** Builds a watch URL for video metadata, including a matching published caption track. */
+    fun buildUrl(youtubeId: String?, subtitles: Set<String>, appLanguage: String): String {
         val videoId = youtubeId ?: PLACEHOLDER_VIDEO_ID
         val match = matchSubtitle(effectiveSubtitles(youtubeId, subtitles), appLanguage)
         if (videoId == null || match == null) return resolve(youtubeId, PLACEHOLDER_VIDEO_ID)
