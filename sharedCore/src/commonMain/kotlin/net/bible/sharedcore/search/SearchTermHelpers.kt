@@ -40,12 +40,28 @@ fun splitSearchTerms(searchTerms: String): List<String> = splitSearchTermsRegex.
  *
  * [lemmaQuery] may be the whole decorated query (`+strong:h0*7225 "strong:g0*2316" -strong:h0*430`): tokens
  * are split outside quotes, quotes and a leading `+` are dropped, `-` (excluded) and non-Strong's tokens are
- * ignored. The number is matched with optional leading zeros (`0*`) and a trailing `\b`, so `strong:h0*72`
+ * ignored. A parenthesized group (`+(strong:g2258 strong:g1510)`) gives the patterns of its terms, an excluded group
+ * (`-(...)`) none. The number is matched with optional leading zeros (`0*`) and a trailing `\b`, so `strong:h0*72`
  * does not match H7225; only a `*` at the very END of the token is the user's wildcard (`\w*`), a `?` is `\w`.
  */
-fun strongsHighlightPatterns(lemmaQuery: String): List<String> =
-    splitSearchTerms(lemmaQuery.trim()).mapNotNull { raw ->
-        val token = raw.replace("\"", "").removePrefix("+")
+fun strongsHighlightPatterns(lemmaQuery: String): List<String> {
+    val openGroups = ArrayDeque<Boolean>() // for each open parenthesis: are its terms excluded?
+    return splitSearchTerms(lemmaQuery.trim()).mapNotNull { raw ->
+        var term = raw
+        var excluded = openGroups.lastOrNull() ?: false
+        while (term.isNotEmpty() && term[0] in "+-!(") {
+            when (term[0]) {
+                '-', '!' -> excluded = true
+                '(' -> openGroups.addLast(excluded)
+            }
+            term = term.drop(1)
+        }
+        while (openGroups.isNotEmpty() && term.endsWith(')')) {
+            openGroups.removeLast()
+            term = term.dropLast(1)
+        }
+        if (excluded) return@mapNotNull null
+        val token = term.replace("\"", "").removePrefix("+")
         if (!token.startsWith("strong:", ignoreCase = true)) return@mapNotNull null
         val body = token.substring("strong:".length)
         if (body.isEmpty()) return@mapNotNull null
@@ -62,6 +78,7 @@ fun strongsHighlightPatterns(lemmaQuery: String): List<String> =
         }
         source.append("\\b").toString()
     }
+}
 
 fun prepareSearchWord(searchWord_: String): String {
     // Need to clean up the search word itself before trying to find the searchWord in the text
