@@ -28,6 +28,15 @@
         <div class="strongs-header">
           <span class="strongs-number">{{ strongsKey }}</span>
         </div>
+        <div v-if="uncertainties.get(strongsKey)" class="strongs-uncertain">
+          {{ uncertainties.get(strongsKey)!.ai ? strings.strongsUncertainAi : strings.strongsUncertain }}
+          <template v-if="uncertainties.get(strongsKey)!.alternatives.length > 0">
+            {{ strings.strongsAlternative }}
+            <template v-for="(alternative, index) in uncertainties.get(strongsKey)!.alternatives" :key="alternative">
+              <template v-if="index > 0">, </template><a :href="`ab-w://?strong=${alternative}`">{{ withoutPadding(alternative) }}</a>
+            </template>
+          </template>
+        </div>
         <div v-for="frag in fragments" :key="frag.key" class="strongs-entry" data-multi-fragment>
           <div v-if="fragments.length > 1" class="dict-label">{{ frag.bookAbbreviation }}</div>
           <OsisFragment hide-titles :fragment="frag"/>
@@ -63,7 +72,7 @@ import TabNavigation from "@/components/tabs/TabNavigation.vue";
 import type {Tab} from "@/components/tabs/TabContainer.vue";
 import {computed, ref, watch} from "vue";
 import {useMultiDocumentScroll} from "@/composables/multi-document-scroll";
-import {OsisFragment as OsisFragmentType} from "@/types/client-objects";
+import {OsisFragment as OsisFragmentType, StrongsUncertain} from "@/types/client-objects";
 import {MultiFragmentDocument} from "@/types/documents";
 
 const scrollRoot = ref<HTMLElement | null>(null);
@@ -87,6 +96,21 @@ const strongsEntries = computed(() => {
     }
     return [...groups.entries()];
 });
+
+/** Uncertainty by Strong's number. Read from all dictionaries, so that it does not depend on the selected one. */
+const uncertainties = computed(() => {
+    const result = new Map<string, StrongsUncertain>();
+    for (const [key, fragments] of strongsEntries.value) {
+        const uncertain = fragments.find(frag => frag.strongsUncertain)?.strongsUncertain;
+        if (uncertain) result.set(key, uncertain);
+    }
+    return result;
+});
+
+/** H0935 -> H935 */
+function withoutPadding(number: string): string {
+    return number.replace(/^([HG])0+(?=\d)/, "$1");
+}
 
 const morphFragments = computed(() => {
     return props.document.osisFragments.filter(frag => !frag.features?.type);
@@ -216,6 +240,11 @@ function findAllLink(frag: OsisFragmentType): string | null {
 .strongs-header {
   font-weight: bold;
   font-size: 1.1em;
+  margin-bottom: 0.15em;
+}
+
+.strongs-uncertain {
+  font-size: 0.9em;
   margin-bottom: 0.15em;
 }
 
