@@ -235,8 +235,6 @@ def test_the_site_build_never_reads_website_video():
     """website/video moves to a private submodule the public build does not check out."""
     offenders = []
     for source in sorted((paths.WEBSITE / "sitegen").rglob("*.py")):
-        if "migrate" in source.parts:
-            continue
         text = source.read_text(encoding="utf-8")
         if re.search(r"website/video|WEBSITE\s*/\s*[\"']video[\"']|[\"']video[\"']\s*/\s*[\"']episodes|\.\./video", text):
             offenders.append(source.name)

@@ -63,3 +63,9 @@ def test_unsafe_html_is_rejected(media, bad):
 def test_external_images_are_rejected(media):
     with pytest.raises(ValueError, match="external image"):
         markdown_to_html("![x](https://andbible.org/wp-content/uploads/a.png)", SRC, media)
+
+
+def test_admonitions_and_fenced_code_render(media):
+    html = markdown_to_html('!!! note\n\n    Back up first.\n\n```\none\n\ntwo\n```\n', SRC, media)
+    assert '<div class="admonition note">' in html and "Back up first." in html
+    assert "<pre><code>one\n\ntwo\n</code></pre>" in html

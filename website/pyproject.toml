@@ -14,12 +14,6 @@ site = [
   "pillow>=11.0",
   "pytest>=8.3",
 ]
-migrate = [
-  "beautifulsoup4>=4.12",
-  "markdownify>=0.14",
-  "sphinx>=7",
-  "sphinx-rtd-theme>=2",
-]
 
 [tool.uv]
 package = false
