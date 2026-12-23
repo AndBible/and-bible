@@ -329,6 +329,12 @@ class DocumentSelectionScreenDialogTest {
 
     // --- The Strong's add-on checkbox of the download question (#3576) ---
 
+    @Test
+    fun theDownloadQuestionShowsItsDetail() {
+        show(DocumentSelectionDialog.ConfirmDownload("Download “Orchard Bible” as well?", detail = "The numbers need it."))
+        compose.onNodeWithText("The numbers need it.").assertIsDisplayed()
+    }
+
     private fun withExtra(checked: Boolean) = DocumentSelectionDialog.ConfirmDownload(
         "Download “Orchard Bible”?", DownloadExtra("R1--ORBStrongs", "Also download Strong's numbers", checked),
     )

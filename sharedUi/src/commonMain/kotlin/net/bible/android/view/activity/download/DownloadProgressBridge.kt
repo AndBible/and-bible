@@ -21,11 +21,13 @@ package net.bible.android.view.activity.download
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import net.bible.android.control.download.DocumentStatus
 import net.bible.android.control.download.DocumentStatus.DocumentInstallStatus
 import net.bible.sharedcore.event.Events
 import net.bible.sharedcore.event.Subscription
 import net.bible.sharedcore.navigation.DocInstallStatus
+import kotlin.concurrent.Volatile
 
 /** Live per-row download status for one document, as consumed by the Compose Download screen. */
 @kotlin.native.HiddenFromObjC
@@ -35,19 +37,26 @@ data class RowDownloadStatus(val status: DocInstallStatus, val percentDone: Int)
  * Bridges `DownloadControl.progress` into a [StateFlow] the Compose Download screen observes for
  * live per-row progress. Only emissions after [register] arrive (synchronously, on the emitting thread).
  *
- * The statuses carry the Book's `repoIdentity` (not its initials), so [setRepoIdentityMap] must be
- * supplied a repoIdentity -> docId (initials) mapping; statuses for unknown repoIdentities are dropped.
+ * The statuses carry the Book's `repoIdentity`, so [startCatalogue] must be supplied a repoIdentity -> docId mapping;
+ * statuses for unknown repoIdentities are dropped.
  */
 @kotlin.native.HiddenFromObjC
 class DownloadProgressBridge {
     private val _statuses = MutableStateFlow<Map<String, RowDownloadStatus>>(emptyMap())
-    /** Keyed by docId (Book initials). */
+    /** The latest status of each document since [startCatalogue], keyed by docId. */
     val statuses: StateFlow<Map<String, RowDownloadStatus>> = _statuses.asStateFlow()
 
+    @Volatile
     private var repoIdentityToDocId: Map<String, String> = emptyMap()
 
-    fun setRepoIdentityMap(map: Map<String, String>) {
-        repoIdentityToDocId = map
+    /**
+     * Call before the statuses of a new catalogue are read. The statuses so far are forgotten: the catalogue has them,
+     * and one kept here would later bring back the state of a document that has been deleted since. From here on every
+     * status is kept, so none that comes while the catalogue is being built is lost.
+     */
+    fun startCatalogue(repoIdentityToDocId: Map<String, String>) {
+        this.repoIdentityToDocId = repoIdentityToDocId
+        _statuses.value = emptyMap()
     }
 
     private var subscription: Subscription? = null
@@ -65,7 +74,8 @@ class DownloadProgressBridge {
     private fun handle(status: DocumentStatus) {
         val docId = repoIdentityToDocId[status.id] ?: return
         val row = RowDownloadStatus(translate(status.documentInstallStatus), status.percentDone)
-        _statuses.value = _statuses.value + (docId to row)
+        // Atomic: several transfers run at once, each reporting on its own thread.
+        _statuses.update { it + (docId to row) }
     }
 
     private fun translate(status: DocumentInstallStatus): DocInstallStatus = when (status) {

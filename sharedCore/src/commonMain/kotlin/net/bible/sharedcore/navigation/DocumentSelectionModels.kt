@@ -63,7 +63,6 @@ val DocTypeFilter.iconCategory: DocCategory?
  * [docId] also names the repository, so the module's own name is [initials].
  *
  * @property addonFor the initials of the Bible this Strong's add-on serves, null for every other document
- * @property addonIsAi the add-on's numbers were made with AI
  * @property addonVersionRank orders the repository copies of one add-on, or of the Bible of one, by version; higher is
  *   newer, -1 is unknown
  * @property installed a copy of the module is installed, from any repository. Unlike [canDelete] also true for the only
@@ -71,6 +70,7 @@ val DocTypeFilter.iconCategory: DocCategory?
  * @property installedFromOtherRepo the module is installed, but from another repository than this copy's
  * @property placeholder the row only tells that the translation is not available; it cannot be downloaded
  * @property parentDocId set on a sub-row only: the [docId] of the Bible row it belongs to
+ * @property oneOfSeveralAddons set on a sub-row only: its Bible has other Strong's add-ons too, so the row has to name itself
  */
 data class DocRow(
     val docId: String,
@@ -90,12 +90,12 @@ data class DocRow(
     val installSizeMb: Double?,
     val initials: String = docId,
     val addonFor: String? = null,
-    val addonIsAi: Boolean = false,
     val addonVersionRank: Int = -1,
     val installed: Boolean = false,
     val installedFromOtherRepo: Boolean = false,
     val placeholder: Boolean = false,
     val parentDocId: String? = null,
+    val oneOfSeveralAddons: Boolean = false,
 ) : DocSortable {
     /** Unique in a displayed list, unlike [docId]: one add-on can be a sub-row of several Bible rows. */
     val listKey: String get() = if (parentDocId == null) docId else "$parentDocId>$docId"
@@ -185,7 +185,9 @@ fun attachAddons(shown: List<DocRow>, all: List<DocRow>): List<DocRow> {
     return dropAttachedAddons(shown, all).flatMap { row ->
         val copiesByInitials = row.addonsIn(byTarget).groupBy { it.initials.lowercase() }
         listOf(row) + copiesByInitials.entries.sortedBy { it.key }
-            .mapNotNull { (_, copies) -> pickAddonCopy(row, copies)?.copy(parentDocId = row.docId) }
+            .mapNotNull { (_, copies) ->
+                pickAddonCopy(row, copies)?.copy(parentDocId = row.docId, oneOfSeveralAddons = copiesByInitials.size > 1)
+            }
     }
 }
 

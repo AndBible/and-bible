@@ -39,6 +39,8 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import net.bible.sharedui.app.download.DownloadHostPlatform
+import net.bible.android.control.download.DocumentStatus
+import net.bible.android.control.download.DocumentStatus.DocumentInstallStatus
 import net.bible.android.control.download.repoIdentity
 import org.crosswire.jsword.book.Book
 import org.crosswire.jsword.book.sword.NullBackend
@@ -599,15 +601,16 @@ class DownloadHostTest {
 
     @Test
     fun theConfKeysFillTheAddonFieldsOfTheRow() {
-        val row = mapped(addonBook("R1", "Version=1.0", "AndBibleStrongsMethod=ai"))
+        val row = mapped(addonBook("R1", "Version=1.0"))
         assertEquals("TestStrongs", row.initials)
         assertEquals("TestBible", row.addonFor)
-        assertEquals(true, row.addonIsAi)
         assertEquals(0, row.addonVersionRank)
-        for ((method, ai) in listOf(" AI " to true, "manual" to false, "aided" to false, "" to false)) {
-            assertEquals(ai, mapped(addonBook("R1", "AndBibleStrongsMethod=$method")).addonIsAi, "method '$method'")
-        }
-        assertEquals(false, mapped(addonBook("R1")).addonIsAi)
+    }
+
+    /** The module's About tells how the numbers were made, not the download page. */
+    @Test
+    fun howTheNumbersWereMadeDoesNotChangeTheRow() {
+        assertEquals(mapped(addonBook("R1")), mapped(addonBook("R1", "AndBibleStrongsMethod=ai")))
     }
 
     @Test
@@ -677,7 +680,7 @@ class DownloadHostTest {
     fun theCatalogueRowOfAPartiallyLoadedAddonCarriesItsAddonFields() {
         SwordBookMetaData.setPartialLoading(true)
         val book = try {
-            addonBook("R1", "Version=1.2", "AndBibleStrongsMethod=ai")
+            addonBook("R1", "Version=1.2")
         } finally {
             SwordBookMetaData.setPartialLoading(false)
         }
@@ -685,7 +688,6 @@ class DownloadHostTest {
         assertEquals("R1--TestStrongs", row.docId)
         assertEquals("TestStrongs", row.initials)
         assertEquals("TestBible", row.addonFor)
-        assertEquals(true, row.addonIsAi)
         assertEquals(0, row.addonVersionRank)
         assertEquals(DocCategory.AND_BIBLE, row.category)
     }
@@ -702,15 +704,36 @@ class DownloadHostTest {
 
     private class DownloadPage(
         val controller: net.bible.sharedcore.navigation.DocumentSelectionController,
+        private val host: DownloadHost,
         private val control: net.bible.android.control.download.DownloadControl,
         private val books: List<Book>,
+        private val grouping: net.bible.android.control.download.LanguageGrouping,
         val toasts: List<String?>,
-        val applyProgress: (Map<String, net.bible.android.view.activity.download.RowDownloadStatus>) -> Unit,
+        /** The documents whose download was started, in the order of the requests. */
+        val requested: List<String>,
     ) {
-        val question get() = controller.dialog.value as net.bible.sharedcore.navigation.DocumentSelectionDialog.ConfirmDownload
+        /** Runs once while the next [reload] maps the catalogue: when it reaches an add-on with a minimum app version. */
+        var duringReload: () -> Unit = {}
 
-        /** The documents whose download was started, in catalogue order. */
-        val requested get() = books.map { it.repoIdentity }.filter { control.documentName(it) != null }
+        val applyProgress: (Map<String, net.bible.android.view.activity.download.RowDownloadStatus>) -> Unit =
+            host::applyDownloadProgress
+
+        /** The catalogue is loaded again, as after a deletion. */
+        fun reload() = kotlinx.coroutines.runBlocking { host.showCatalogue(books, grouping) }
+
+        /** A progress event of a transfer, through the page's own subscriptions. */
+        @Suppress("UNCHECKED_CAST")
+        fun event(docId: String, status: DocumentInstallStatus, percent: Int = 0) =
+            (control.progress as net.bible.sharedcore.event.EventSource<DocumentStatus>).emit(DocumentStatus(docId, status, percent))
+
+        /** The documents whose transfer is running, as the queue of [control] knows them. */
+        @Suppress("UNCHECKED_CAST")
+        val transfers: MutableSet<String> get() {
+            val queue = control.javaClass.getDeclaredField("downloadQueue").apply { isAccessible = true }.get(control)
+            return queue.javaClass.getDeclaredField("beingQueued").apply { isAccessible = true }.get(queue) as MutableSet<String>
+        }
+
+        val question get() = controller.dialog.value as net.bible.sharedcore.navigation.DocumentSelectionDialog.ConfirmDownload
     }
 
     /**
@@ -726,11 +749,23 @@ class DownloadHostTest {
         }
         try {
             val control = net.bible.android.control.download.DownloadControl(unused(), unused(), unused())
+            val requested = mutableListOf<String>()
+            // The host has no seam that sees a request; DownloadControl itself records the name of each one.
+            control.javaClass.getDeclaredField("documentNames").apply { isAccessible = true }
+                .set(control, object : HashMap<String, String>() {
+                    override fun put(key: String, value: String): String? { requested += key; return super.put(key, value) }
+                })
+            lateinit var page: DownloadPage
             val environment = Proxy.newProxyInstance(
                 javaClass.classLoader, arrayOf(net.bible.sharedcore.platform.AppEnvironment::class.java),
             ) { _, m, _ ->
                 when (m.name) {
-                    "getVersionNumber" -> 1000L
+                    "getVersionNumber" -> {
+                        val action = page.duringReload
+                        page.duringReload = {}
+                        action()
+                        1000L
+                    }
                     else -> error("no repository in this test (${m.name})")
                 }
             } as net.bible.sharedcore.platform.AppEnvironment
@@ -740,8 +775,10 @@ class DownloadHostTest {
             val host = host(IntSettings(), hostShell = testShell, downloadControlProvider = { control }, environment = environment)
             val controller = host.downloadControllerFor(DocTypeFilter.ALL)
             val catalogue = books.toList()
-            host.setDownloadCatalogue(catalogue, host.catalogueRows(catalogue, grouping(catalogue)))
-            DownloadPage(controller, control, catalogue, toasts, host::applyDownloadProgress).test()
+            page = DownloadPage(controller, host, control, catalogue, grouping(catalogue), toasts, requested)
+            page.reload()
+            val stops = listOf(host.subscribeDownloadProgress(), host.subscribeDownloadMonitoring(firstDownload = false))
+            try { page.test() } finally { stops.forEach { it() } }
         } finally {
             subscription.cancel()
             Dispatchers.resetMain()
@@ -781,6 +818,7 @@ class DownloadHostTest {
         downloadPage(bibleBook("R1", "Version=2.0"), bibleBook("R2", "Version=1.0"), addonBook("R1")) {
             controller.select("R1--TestStrongs", parentDocId = "R2--TestBible")
             assertEquals("Download “Orchard &lt;Bible&gt;” as well?", question.message)
+            assertEquals("The Strong's numbers need this Bible.", question.detail)
             assertNull(question.extra)
             controller.dismissDialog()
             assertEquals(emptyList(), requested, "Cancel downloads nothing")
@@ -865,6 +903,55 @@ class DownloadHostTest {
                 assertEquals(true, bible.installed)
                 controller.select("R1--TestStrongs", parentDocId = "R1--TestBible")
                 assertEquals("Download “TestStrongs”?", question.message)
+            }
+        }
+
+    /** Every progress event delivers all the statuses the page knows, so they must not outlive the catalogue they belong to. */
+    @Test
+    fun aDeletedAddonStaysDeletedWhenAnotherDocumentIsDownloaded() = withInstalled(bibleBook("R1", "Version=1.0")) {
+        downloadPage(bibleBook("R1", "Version=1.0"), addonBook("R1", "Version=1.0"), bibleBook("R1", initials = "Other")) {
+            withInstalled(addonBook("R1", "Version=1.0")) {
+                event("R1--TestStrongs", DocumentInstallStatus.INSTALLED, 100)
+                assertEquals(DocInstallStatus.INSTALLED, rowOf("R1--TestStrongs").installStatus)
+            }
+            reload()
+            assertEquals(DocInstallStatus.NOT_INSTALLED, rowOf("R1--TestStrongs").installStatus)
+
+            event("R1--Other", DocumentInstallStatus.BEING_INSTALLED, 5)
+
+            assertEquals(DocInstallStatus.BEING_INSTALLED to 5, rowOf("R1--Other").let { it.installStatus to it.percentDone })
+            assertEquals(DocInstallStatus.NOT_INSTALLED, rowOf("R1--TestStrongs").installStatus)
+            controller.select("R1--TestBible")
+            assertEquals("R1--TestStrongs", question.extra?.docId, "the numbers are offered again")
+        }
+    }
+
+    @Test
+    fun anInstallThatFinishesWhileTheCatalogueReloadsIsShown() =
+        downloadPage(bibleBook("R1", "Version=1.0"), addonBook("R1", "AndBibleMinimumVersion=1")) {
+            withInstalled(bibleBook("R1", "Version=1.0")) {
+                // The Bible's row is mapped before the add-on's, so it does not know of the install yet.
+                org.crosswire.jsword.book.Books.installed().removeBook(bibleBook("R1", "Version=1.0"))
+                duringReload = {
+                    org.crosswire.jsword.book.Books.installed().addBook(bibleBook("R1", "Version=1.0"))
+                    event("R1--TestBible", DocumentInstallStatus.INSTALLED, 100)
+                }
+                reload()
+                val bible = rowOf("R1--TestBible")
+                assertEquals(DocInstallStatus.INSTALLED to true, bible.installStatus to bible.installed)
+            }
+        }
+
+    /** The last event of a transfer comes just before it leaves the queue, so a reload can start between the two. */
+    @Test
+    fun aTransferWhoseLastEventCameBeforeTheReloadIsNotShownAsRunning() =
+        downloadPage(bibleBook("R1", "Version=1.0"), addonBook("R1", "AndBibleMinimumVersion=1")) {
+            transfers += "R1--TestBible"
+            withInstalled(bibleBook("R1", "Version=1.0")) {
+                event("R1--TestBible", DocumentInstallStatus.INSTALLED, 100)
+                duringReload = { transfers -= "R1--TestBible" }
+                reload()
+                assertEquals(DocInstallStatus.INSTALLED, rowOf("R1--TestBible").installStatus)
             }
         }
 

@@ -94,11 +94,7 @@ fun DocumentRow(
     val strings = LocalStrings.current
     val isSubRow = row.parentDocId != null
     AbDocumentListRow(
-        title = when {
-            !isSubRow -> "${row.abbreviation} ${row.name}"
-            row.addonIsAi -> strings.downloadStrongsAddonAi
-            else -> strings.downloadStrongsAddon
-        },
+        title = if (isSubRow) strings.downloadStrongsAddon else "${row.abbreviation} ${row.name}",
         subtitle = buildSubtitle(row, downloadMode, strings.recommendedDocument),
         onClick = onClick,
         onLongClick = onLongClick,
@@ -126,7 +122,7 @@ fun DocumentRow(
             // here as a sibling of the icon/checkbox box rather than moved to the trailing slot, so
             // this extraction doesn't shift it.
             Row(verticalAlignment = Alignment.CenterVertically) {
-                // Not the full 40dp to the text column: on a 320dp screen that cuts "(AI)" off a downloading row.
+                // Not the full 40dp to the text column: on a 320dp screen a downloading row has no width to spare.
                 if (isSubRow && selectionMode) Spacer(Modifier.width(24.dp))
                 Box(contentAlignment = Alignment.Center) {
                     if (selectionMode) {
@@ -214,6 +210,11 @@ private fun buildSubtitle(
 ): AnnotatedString = buildAnnotatedString {
     if (row.recommended) {
         withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(recommendedCaption) }
+        append(" · ")
+    }
+    // The titles of a Bible's sub-rows are the same, so where it has several this is what tells them apart: it goes first.
+    if (row.oneOfSeveralAddons) {
+        append(row.abbreviation)
         append(" · ")
     }
     val sizeMb = row.installSizeMb

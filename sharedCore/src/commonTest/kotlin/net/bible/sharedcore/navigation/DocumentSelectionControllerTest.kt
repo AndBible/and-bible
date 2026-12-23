@@ -1147,6 +1147,19 @@ class DocumentSelectionControllerTest {
         assertEquals(listOf("R1--Beta", "R1--Beta>R1--alef", "R1--Beta>R1--Zeta"), c.keys())
     }
 
+    @Test fun only_the_sub_rows_of_a_bible_with_several_addons_are_marked_as_one_of_several() {
+        val c = controller()
+        c.setDocuments(listOf(
+            bible("Alpha"), addon("Alpha", repo = "R1"), addon("Alpha", initials = "ALPHASTRONGS", repo = "R2"),
+            bible("Beta"), addon("Beta", initials = "One"), addon("Beta", initials = "Two"),
+        ))
+        fun marked() = c.displayed.value.filter { it.oneOfSeveralAddons }.map { it.listKey }
+        val expected = listOf("R1--Beta>R1--One", "R1--Beta>R1--Two")
+        assertEquals(expected, marked(), "two copies of one add-on are not two add-ons")
+        c.updateDownloadStatus("R1--One", DocInstallStatus.INSTALLED, 100, canDelete = true, installed = true)
+        assertEquals(expected, marked())
+    }
+
     @Test fun the_addon_filter_shows_an_ordinary_row_per_copy() {
         val c = controller()
         c.setDocuments(listOf(bible("Beta"), addon("Beta", repo = "R1"), addon("Beta", repo = "R2")))
@@ -1424,8 +1437,8 @@ class DocumentSelectionControllerTest {
         val confirmed = mutableListOf<String>()
         val c = controller(onConfirmDownload = { confirmed += it })
         c.setDocuments(listOf(bible("Beta"), addon("Beta")))
-        c.requestDownloadWithBibleConfirm("R1--BetaStrongs", "R1--Beta", "As well?")
-        assertEquals(DocumentSelectionDialog.ConfirmDownload("As well?"), c.dialog.value)
+        c.requestDownloadWithBibleConfirm("R1--BetaStrongs", "R1--Beta", "As well?", "Why")
+        assertEquals(DocumentSelectionDialog.ConfirmDownload("As well?", detail = "Why"), c.dialog.value)
         c.confirmDialog()
         assertEquals(listOf("R1--Beta", "R1--BetaStrongs"), confirmed)
         c.requestDownloadWithBibleConfirm("R1--BetaStrongs", "R1--Beta", "As well?")

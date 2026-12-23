@@ -407,9 +407,9 @@ class DocumentSelectionGoldenTest {
             badWarn = false, locked = false, enciphered = false, canDelete = status == DocInstallStatus.INSTALLED,
             installSizeMb = 4.2, initials = abbreviation,
         )
-        fun addon(target: String, size: Double, status: DocInstallStatus, ai: Boolean = true) =
+        fun addon(target: String, size: Double, status: DocInstallStatus) =
             bible("${target}Strongs", "Numbers for $target", "AndBible", status).copy(
-                category = DocCategory.AND_BIBLE, installSizeMb = size, addonFor = target, addonIsAi = ai, percentDone = 45,
+                category = DocCategory.AND_BIBLE, installSizeMb = size, addonFor = target, percentDone = 45,
             )
         val bibles = listOf(
             bible("ORB", "Orchard Bible", "AndBible", DocInstallStatus.NOT_INSTALLED),
@@ -424,7 +424,7 @@ class DocumentSelectionGoldenTest {
                 addon("ORB", 2.0, DocInstallStatus.NOT_INSTALLED),
                 addon("RVB", 1.8, DocInstallStatus.BEING_INSTALLED),
                 addon("HTB", 2.3, DocInstallStatus.INSTALLED),
-                addon("MDB", 1.6, DocInstallStatus.NOT_INSTALLED, ai = false),
+                addon("MDB", 1.6, DocInstallStatus.NOT_INSTALLED),
             ),
         )
     }
@@ -450,6 +450,25 @@ class DocumentSelectionGoldenTest {
                 selectionMode = true, selectedIds = setOf("AndBible--HTBStrongs", "AndBible--ORB"), deleteVisible = true,
             )
         }
+    }
+
+    /** Two different add-ons of one Bible name themselves; the other sub-rows do not (#3576). */
+    @Test fun download_strongsAddonSeveral() = captureGolden("Download", "strongsAddonSeveral", EDGE_MODE) {
+        val bible = strongsRows.first { it.parentDocId == null }
+        val addon = strongsRows.first { it.parentDocId != null }.copy(parentDocId = null)
+        val other = addon.copy(docId = "AndBible--ORBNumbers", initials = "ORBNumbers", abbreviation = "ORBNumbers", installSizeMb = 1.1)
+        screen(downloadMode = true, displayed = attachAddons(listOf(bible), listOf(bible, addon, other)), count = "1 documents")
+    }
+
+    /** The question for Strong's numbers whose Bible is not installed (#3576), with the reason under it. */
+    @Test fun download_confirmStrongsNeedsBible() = captureGolden("Download", "confirmStrongsNeedsBible", EDGE_MODE) {
+        screen(
+            downloadMode = true, displayed = strongsRows, count = "5 documents",
+            dialog = DocumentSelectionDialog.ConfirmDownload(
+                LocalStrings.current.downloadBibleAsWellQuestion("Orchard Bible"),
+                detail = LocalStrings.current.downloadBibleAsWellDetail,
+            ),
+        )
     }
 
     /** The download question of a Bible with a Strong's add-on (#3576): the checkbox is on by default. */

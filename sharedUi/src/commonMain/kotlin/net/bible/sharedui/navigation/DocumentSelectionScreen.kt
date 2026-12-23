@@ -226,6 +226,7 @@ fun DocumentSelectionScreen(
             onDismiss = onDismissDialog,
             cancellable = false,
             onBack = onDismissDialog,
+            detail = dialog.detail,
             // The Strong's add-on of the Bible being downloaded (#3576).
             checkboxLabel = dialog.extra?.label,
             checked = dialog.extra?.checked == true,

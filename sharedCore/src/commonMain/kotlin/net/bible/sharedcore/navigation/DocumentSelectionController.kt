@@ -101,8 +101,8 @@ fun computeDisplayedDocuments(
  */
 sealed interface DocumentSelectionDialog {
     data object None : DocumentSelectionDialog
-    /** [extra] is null for a document without a Strong's add-on to offer. */
-    data class ConfirmDownload(val message: String, val extra: DownloadExtra? = null) : DocumentSelectionDialog
+    /** [extra] is null for a document without a Strong's add-on to offer. [detail] is plain text, unlike [message]. */
+    data class ConfirmDownload(val message: String, val extra: DownloadExtra? = null, val detail: String? = null) : DocumentSelectionDialog
     data class ConfirmDelete(val message: String) : DocumentSelectionDialog
     data class ConfirmDeleteIndex(val docName: String) : DocumentSelectionDialog
     data class Errors(val title: String, val message: String) : DocumentSelectionDialog
@@ -200,7 +200,7 @@ class DocumentSelectionController(
     private val _dialog = MutableStateFlow<DocumentSelectionDialog>(DocumentSelectionDialog.None)
     val dialog: StateFlow<DocumentSelectionDialog> = _dialog.asStateFlow()
 
-    /** [requestDownloadConfirm]'s targets in download order, consumed (and cleared) by [confirmDialog]/[dismissDialog].
+    /** [requestDownloadConfirm]'s targets in the order of the requests, consumed (and cleared) by [confirmDialog]/[dismissDialog].
      *  Not part of [DocumentSelectionDialog.ConfirmDownload] itself -- the screen only needs the
      *  message text, and these ids are purely the confirm action's own routing. */
     private var pendingDownloadDocIds: List<String> = emptyList()
@@ -523,10 +523,11 @@ class DocumentSelectionController(
     fun missingBibleOf(docId: String, parentDocId: String?): DocRow? =
         all.firstOrNull { it.docId == docId }?.let { missingBible(it, parentDocId, all) }
 
-    /** The question for a Strong's add-on whose Bible is missing ([missingBibleOf]): yes downloads both, the Bible first. */
-    fun requestDownloadWithBibleConfirm(docId: String, bibleDocId: String, message: String) {
+    /** The question for a Strong's add-on whose Bible is missing ([missingBibleOf]): yes downloads both.
+     *  The Bible is only requested first; the transfers run in parallel, so the add-on can be installed before it. */
+    fun requestDownloadWithBibleConfirm(docId: String, bibleDocId: String, message: String, detail: String? = null) {
         pendingDownloadDocIds = listOf(bibleDocId, docId)
-        _dialog.value = DocumentSelectionDialog.ConfirmDownload(message)
+        _dialog.value = DocumentSelectionDialog.ConfirmDownload(message, detail = detail)
     }
 
     /** The checkbox of the download question. */
