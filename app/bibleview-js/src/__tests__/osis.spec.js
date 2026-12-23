@@ -202,6 +202,23 @@ describe("OsisSegment.vue", () => {
         wrapper.unmount();
     });
 
+    // The numbers of a word are shown and linked in reverse document order, other lemma types in between.
+    it.each([
+        ['lemma="strong:H0776"', "776", "ab-w://?strong=H0776"],
+        ['lemma="strong:H01254 strong:H0853"', "853,1254", "ab-w://?strong=H0853&strong=H01254"],
+        ['lemma="strong:G3588 lemma.TR:ο strong:G2316 lemma.TR:θεος"', "2316,3588",
+            "ab-w://?lemma.TR=θεος&strong=G2316&lemma.TR=ο&strong=G3588"],
+        ['lemma="strong:G1722 lemma.TR:εν αρχη"', "1722", "ab-w://?lemma.TR=εν_αρχη&strong=G1722"],
+        ['lemma="lemma.X:abc strong:G0011 b"', "11 b,abc", "ab-w://?strong=G0011_b&lemma.X=abc"],
+        ['lemma="junk strong:G5547"', "5547", "ab-w://?strong=G5547"],
+    ])("keeps the names and link of an existing lemma: %s", (attributes, text, href) => {
+        const wrapper = mountOsisSegment(`<w ${attributes}>word</w>`, {strongsMode: strongsModes.links});
+        const link = wrapper.get("a.strongs");
+        expect(link.text()).toBe(text);
+        expect(link.attributes("href")).toBe(href);
+        wrapper.unmount();
+    });
+
     it("collects converted MyBible commentary links for Open all (#2520)", () => {
         // The OSIS output of the SQLite commentary fixture in MyBibleBookReaderTest.
         const referenceCollector = useReferenceCollector();
