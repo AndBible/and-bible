@@ -397,7 +397,8 @@ publish_flatpak_repository() (
         if run_url=$(flatpak_bounded_gh "$remaining" api --method GET "$runs_endpoint" \
             --jq "[$run_match | select(.created_at >= (\"$dispatched_at\" | fromdateiso8601 - 300 | todateiso8601)) | .html_url | select(. as \$url | $previous_runs | index(\$url) == null)] | if length == 1 then .[0] else empty end" \
             2>/dev/null) && (( SECONDS < deadline )) && [[ "$run_url" =~ ^https://github\.com/AndBible/flatpak/actions/runs/[0-9]+$ ]]; then
-            printf 'Flatpak: %s\n' "$run_url"
+            # GitHub can index an earlier dispatch late, so a lookup is not a receipt.
+            printf 'Flatpak: started; possible run: %s\n' "$run_url"
             return 0
         fi
         remaining=$((deadline - SECONDS))

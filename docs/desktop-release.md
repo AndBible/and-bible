@@ -254,8 +254,9 @@ checks once. It then dispatches `publish.yml` in `AndBible/flatpak` with the tag
 Ctrl-C during either the signing wait or the tarball wait skips the Flatpak dispatch. Once the tarball is published,
 run `gh workflow run publish.yml -R AndBible/flatpak -f tag=<tag>` to dispatch it manually.
 The host needs Perl to enforce time limits on these optional GitHub calls.
-`Flatpak: <run URL>` is a dispatch receipt, not a deployment result. If no unique run can be located, the script prints
-`Flatpak: started; see https://github.com/AndBible/flatpak/actions`. If the switch is off or unset, it prints
+`Flatpak: <run URL>` is a dispatch receipt, not a deployment result. If dispatch returns no receipt, a matching run
+found in Actions is labeled `possible run` because the list can lag. If no unique match can be located, the script
+prints `Flatpak: started; see https://github.com/AndBible/flatpak/actions`. If the switch is off or unset, it prints
 `Flatpak: disabled (FLATPAK_REPO_ENABLED not true)`. If the switch cannot be read, it warns and prints the manual
 command. No Flatpak failure changes the GitHub release's exit status.
 

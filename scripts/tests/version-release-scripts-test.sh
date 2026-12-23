@@ -535,7 +535,7 @@ test_flatpak_starts_the_publish_and_prints_the_run() {
     flatpak_publish production-101 0 1 > "$T/out" 2>&1
     [ $? -eq 0 ] || return "$(fail "publish failed: $(cat "$T/out")")"
     grep -Fxq 'workflow run publish.yml -R AndBible/flatpak -f tag=production-101' "$T/flatpak-calls" || return "$(fail 'no dispatch')"
-    grep -Fxq 'Flatpak: https://github.com/AndBible/flatpak/actions/runs/11' "$T/out" || return "$(fail "wrong run: $(cat "$T/out")")"
+    grep -Fxq 'Flatpak: started; possible run: https://github.com/AndBible/flatpak/actions/runs/11' "$T/out" || return "$(fail "wrong run: $(cat "$T/out")")"
 }
 
 test_flatpak_receipt_is_preferred() {
@@ -548,7 +548,7 @@ test_flatpak_fallback_allows_up_to_five_minutes_of_clock_skew() {
       {"display_title":"Publish production-101","created_at":"2026-01-01T23:55:00Z","html_url":"https://github.com/AndBible/flatpak/actions/runs/10"},
       {"display_title":"Publish production-101","created_at":"2026-01-01T23:54:59Z","html_url":"https://github.com/AndBible/flatpak/actions/runs/11"}
     ]}' flatpak_publish production-101 0 30 > "$T/out" 2>&1
-    grep -Fxq 'Flatpak: https://github.com/AndBible/flatpak/actions/runs/10' "$T/out" || return "$(fail 'wrong run at the clock-skew boundary')"
+    grep -Fxq 'Flatpak: started; possible run: https://github.com/AndBible/flatpak/actions/runs/10' "$T/out" || return "$(fail 'wrong run at the clock-skew boundary')"
 }
 
 test_flatpak_multiple_matches_are_ambiguous() {
@@ -561,7 +561,7 @@ test_flatpak_fallback_ignores_runs_already_visible_before_dispatch() {
     local new='{"display_title":"Publish production-101","created_at":"2026-01-01T23:59:01Z","html_url":"https://github.com/AndBible/flatpak/actions/runs/11"}'
     LOOKUP_BEFORE_JSON="{\"workflow_runs\":[$previous]}" LOOKUP_FIRST_JSON="{\"workflow_runs\":[$previous]}" \
         LOOKUP_JSON="{\"workflow_runs\":[$previous,$new]}" flatpak_publish production-101 0 30 > "$T/out" 2>&1
-    grep -Fxq 'Flatpak: https://github.com/AndBible/flatpak/actions/runs/11' "$T/out" || return "$(fail 'did not wait for the new run instead of reporting the old one')"
+    grep -Fxq 'Flatpak: started; possible run: https://github.com/AndBible/flatpak/actions/runs/11' "$T/out" || return "$(fail 'did not wait for the new run instead of reporting the old one')"
 }
 
 test_flatpak_fallback_does_not_guess_when_the_pre_dispatch_lookup_fails() {
