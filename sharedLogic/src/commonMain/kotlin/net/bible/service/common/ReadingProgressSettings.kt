@@ -54,6 +54,9 @@ object ReadingProgressSettings {
 
     private val store: ReadingProgressSettingsStore get() = org.koin.mp.KoinPlatform.getKoin().get<ReadingProgressSettingsStore>()
 
+    /** Re-reads the row after a cloud sync wrote it below the store. */
+    suspend fun reloadAfterSync() = store.reloadAndAwait()
+
     private fun getOrDefault(): GlobalReadingProgressSettings = store.current
 
     private fun update(transform: GlobalReadingProgressSettings.() -> GlobalReadingProgressSettings) {

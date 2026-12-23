@@ -29,6 +29,7 @@ import net.bible.android.control.page.ClientAiDocMarker
 import net.bible.android.control.page.ClientBibleBookmark
 import net.bible.android.control.page.ClientBookmarkLabel
 import net.bible.android.control.page.ClientGenericBookmark
+import net.bible.android.control.page.Document
 import net.bible.android.control.page.MemorizeDocument
 import net.bible.android.control.page.MyNotesDocument
 import net.bible.android.control.page.StudyPadDocument
@@ -56,6 +57,7 @@ import net.bible.service.sword.mydocument.MyDocumentBookManager
 import net.bible.service.sword.mydocument.MyDocumentChange
 import org.crosswire.jsword.book.sword.SwordBook
 import org.crosswire.jsword.passage.Verse
+import org.crosswire.jsword.passage.VerseRange
 import org.crosswire.jsword.versification.Versification
 import org.koin.mp.KoinPlatform
 
@@ -99,6 +101,7 @@ class SessionEventRelay(
 ) {
     private val subscriptions = Subscriptions()
     private val bookmarkChanges by lazy { OrderedLauncher(session.scope) }
+    private val syncedProgress by lazy { OrderedLauncher(session.scope) }
     @Volatile private var started = false
 
     private val window: Window get() = session.window
@@ -121,6 +124,7 @@ class SessionEventRelay(
                 is ProgressChange.Memorization -> onMemorizationChanged(change)
                 is ProgressChange.ChapterReadStatus -> onChapterReadStatusChanged(change)
                 is ProgressChange.ActiveCycle -> onActiveCycleChanged()
+                is ProgressChange.Synced -> onProgressSynced(change)
             }
         })
         subscriptions.add(readingProgressSettingsChanged.subscribe { onReadingProgressSettingsChanged() })
@@ -253,18 +257,56 @@ class SessionEventRelay(
         if (doc !is BibleDocument && doc !is MemorizeDocument) return
 
         // Convert KJV ordinals to document versification
-        val v11n = when (doc) {
-            is BibleDocument -> doc.swordBook.versification
-            is MemorizeDocument -> doc.bookInitials?.let {
-                (SwordDocumentFacade.getDocumentByInitials(it) as? SwordBook)?.versification
-            }
-            else -> null
-        }
+        val v11n = memorizationV11n(doc)
         val addedMemorized = convertOrdinals(v11n, event.addedMemorized)
         val removedMemorized = convertOrdinals(v11n, event.removedMemorized)
         val addedTargets = convertOrdinals(v11n, event.addedTargets)
         val removedTargets = convertOrdinals(v11n, event.removedTargets)
         emit(BibleViewEvents.updateMemorizationData(addedMemorized, removedMemorized, addedTargets, removedTargets))
+    }
+
+    private fun memorizationV11n(doc: Document?): Versification? = when (doc) {
+        is BibleDocument -> doc.swordBook.versification
+        is MemorizeDocument -> doc.bookInitials?.let {
+            (SwordDocumentFacade.getDocumentByInitials(it) as? SwordBook)?.versification
+        }
+        else -> null
+    }
+
+    /**
+     * A sync changed progress rows (#4356): re-reads only what this window shows and updates it in place, without a
+     * document reload, so the scroll position stays.
+     */
+    private fun onProgressSynced(change: ProgressChange.Synced) {
+        if (change.settings) onReadingProgressSettingsChanged()
+        val doc = firstDocument
+        if (doc !is BibleDocument && doc !is MemorizeDocument) return
+        syncedProgress.launch("bibleview-progress-${window.id}") {
+            if (change.readStatus && doc is BibleDocument) emitChapterReadCounts(doc)
+            if (change.memorization) emitMemorizationState(doc)
+        }
+    }
+
+    /** Sends the memorized and target marks of the loaded verses in full: every other loaded verse is unmarked. */
+    private suspend fun emitMemorizationState(doc: Document) {
+        val v11n = memorizationV11n(doc) ?: return
+        val shown = when (doc) {
+            is BibleDocument -> {
+                if (session.minChapter < 0 || session.maxChapter < 0) return
+                val book = doc.verseRange.start.book
+                // From verse 0: a Psalm title is a numbered verse in some versifications.
+                VerseRange(v11n, Verse(v11n, book, session.minChapter, 0),
+                    Verse(v11n, book, session.maxChapter, v11n.getLastVerse(book, session.maxChapter)))
+            }
+            is MemorizeDocument -> VerseRange(v11n, Verse(v11n, doc.startOrdinal), Verse(v11n, doc.endOrdinal))
+            else -> return
+        }
+        val kjvRange = shown.toV11n(KJVA)
+        val memorized = convertOrdinals(v11n, ProgressControl.getMemorizedOrdinalsInRange(kjvRange.start.ordinal, kjvRange.end.ordinal))
+        val targets = convertOrdinals(v11n, ProgressControl.getTargetOrdinalsInRange(kjvRange.start.ordinal, kjvRange.end.ordinal))
+        if (firstDocument !== doc) return // replaced meanwhile; the new document read the synced rows itself
+        val all = shown.start.ordinal..shown.end.ordinal
+        emit(BibleViewEvents.updateMemorizationData(memorized, all - memorized.toSet(), targets, all - targets.toSet()))
     }
 
     private fun onChapterReadStatusChanged(event: ProgressChange.ChapterReadStatus) {
@@ -280,15 +322,18 @@ class SessionEventRelay(
     private fun onActiveCycleChanged() {
         val doc = firstDocument
         if (doc !is BibleDocument) return
+        session.scope.launch { emitChapterReadCounts(doc) }
+    }
+
+    /** Sends the current cycle's read count of every loaded chapter of [doc]. */
+    private suspend fun emitChapterReadCounts(doc: BibleDocument) {
         if (session.minChapter < 0 || session.maxChapter < 0) return
         val v11n = doc.swordBook.versification
         val book = doc.verseRange.start.book
-        val chapters = session.minChapter..session.maxChapter
-        session.scope.launch {
-            for (chapter in chapters) {
-                val count = ProgressControl.getChapterReadCount(v11n, book, chapter)
-                emit(BibleViewEvents.updateChapterReadStatus(chapter, count))
-            }
+        for (chapter in session.minChapter..session.maxChapter) {
+            val count = ProgressControl.getChapterReadCount(v11n, book, chapter)
+            if (firstDocument !== doc) return // the page only checks the chapter number, not the book
+            emit(BibleViewEvents.updateChapterReadStatus(chapter, count))
         }
     }
 

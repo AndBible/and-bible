@@ -182,6 +182,8 @@ class ReadingProgressController(
         memorizeJob = scope.launch {
             val summary = service.memorizeSummary()
             val prev = _model.value.memorize
+            // An open chapter panel shows counts too: re-read it like the Reading tab's in [load].
+            val chapterDetail = prev?.memChapterDetail?.let { service.chapterMemorizationProgress(it.bookId) }
             var otBooks = prev?.otBooks ?: emptyList()
             var ntBooks = prev?.ntBooks ?: emptyList()
             var calendar = prev?.calendar ?: CalendarHeatmap(emptyList(), emptyList(), 0, emptyList())
@@ -211,7 +213,10 @@ class ReadingProgressController(
                         targetPercent = targetPercent,
                         otBooks = otBooks,
                         ntBooks = ntBooks,
-                        memChapterDetail = prev?.memChapterDetail,
+                        // Not over a panel the user opened or switched during this load.
+                        memChapterDetail = it.memorize?.memChapterDetail.let { open ->
+                            if (open?.bookId == chapterDetail?.bookId) chapterDetail else open
+                        },
                         calendar = calendar,
                         passages = allPassages.take(passagesShown),
                         passagesShown = passagesShown,

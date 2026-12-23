@@ -67,8 +67,9 @@ class ReadingProgressControllerTest {
             return value
         }
         override suspend fun bookMemorizationProgress() = books
+        var memChapterCount = 3
         override suspend fun chapterMemorizationProgress(bookId: String) =
-            ChapterDetail(bookId, "Genesis", listOf(ChapterHeat(1, 3, 2)), 3, listOf(1, 2, 3))
+            ChapterDetail(bookId, "Genesis", listOf(ChapterHeat(1, memChapterCount, 2)), 3, listOf(1, 2, 3))
         override suspend fun dailyMemorizationCounts() = emptyMap<Long, Int>()
         override suspend fun memorizedPassages() = passages
         override suspend fun memorizeTargets() = targets
@@ -265,5 +266,19 @@ class ReadingProgressControllerTest {
         c.selectTab(ReadingTab.MEMORIZE)
         c.openMemChapterDetail("GEN")
         assertEquals("Genesis", c.model.value.memorize?.memChapterDetail?.title)
+    }
+
+    /** #4356: a reload after a sync refreshes the open chapter panel of the Memorize tab too. */
+    @Test fun load_refreshes_the_open_memorize_chapter_panel() = runTest(UnconfinedTestDispatcher()) {
+        val fake = Fake()
+        val c = controller(fake, backgroundScope)
+        c.selectTab(ReadingTab.MEMORIZE)
+        c.openMemChapterDetail("GEN")
+        val before = c.model.value.memorize?.memChapterDetail
+        fake.memChapterCount = 9
+        c.load()
+        val after = c.model.value.memorize?.memChapterDetail
+        assertEquals(fake.chapterMemorizationProgress("GEN"), after)
+        assertTrue(before != after)
     }
 }

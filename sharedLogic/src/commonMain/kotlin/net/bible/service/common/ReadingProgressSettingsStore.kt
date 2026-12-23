@@ -4,6 +4,7 @@ import net.bible.android.database.progress.GlobalReadingProgressSettings
 import net.bible.android.database.progress.GlobalReadingProgressSettingsDao
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.atomicfu.locks.SynchronizedObject
@@ -95,12 +96,13 @@ class ReadingProgressSettingsStore(
         job.invokeOnCompletion { restoreSubscription.cancel(); syncSubscription.cancel() }
     }
 
-    private fun reload() {
-        launcher.launch(KEY) {
-            val row = dao().get() ?: GlobalReadingProgressSettings()
-            synchronized(lock) { if (pendingWrites == 0) snapshot = row } // L1-common-ok: atomicfu lock
-        }
+    private fun reload(): Job = launcher.launch(KEY) {
+        val row = dao().get() ?: GlobalReadingProgressSettings()
+        synchronized(lock) { if (pendingWrites == 0) snapshot = row } // L1-common-ok: atomicfu lock
     }
+
+    /** Reloads the snapshot and waits for it: a reader told about a synced row must not see the old one (#4356). */
+    suspend fun reloadAndAwait() = reload().join()
 
     /** The snapshot; [GlobalReadingProgressSettings] is an immutable data class, so no defensive copy is needed. */
     val current: GlobalReadingProgressSettings

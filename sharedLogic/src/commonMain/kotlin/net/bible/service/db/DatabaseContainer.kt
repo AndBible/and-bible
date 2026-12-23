@@ -40,6 +40,7 @@ import net.bible.android.database.AiSettingsDatabase
 import net.bible.android.database.AI_SETTINGS_DATABASE_VERSION
 import net.bible.android.database.WorkspaceDatabase
 import net.bible.android.database.progress.ProgressDatabase
+import net.bible.android.control.progress.ProgressControl
 import net.bible.android.database.progress.PROGRESS_DATABASE_VERSION
 import net.bible.android.database.mydocument.MyDocumentDatabase
 import net.bible.android.database.mydocument.MY_DOCUMENT_DATABASE_VERSION
@@ -765,6 +766,7 @@ class DatabaseContainer private constructor() {
                     _resetLocalDb = { resetProgressDb() },
                     localDbPath = host.databasePath(ProgressDatabase.dbFileName),
                     category = SyncableDatabaseDefinition.PROGRESS,
+                    _reactToUpdates = { ProgressControl.onSynced(it) },
                 ) },
             )
         }

@@ -25,6 +25,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.withTimeoutOrNull
+import net.bible.android.control.progress.ProgressChange
 import net.bible.android.control.progress.ProgressControl
 import net.bible.android.control.versification.BookInstallWatcher
 import net.bible.android.database.IdType
@@ -387,5 +388,31 @@ class ProgressSyncTwoDevicesTest {
         on(b) { read(7) }
         sync(b); sync(a)
         assertEquals(mapOf(2 to 1, 7 to 1), shown(a).readsPerChapter)
+    }
+
+    /** One change per sync pass, after the settings row (the active cycle) is readable, and none when nothing came. */
+    @Test fun aSyncPassReportsItsProgressRowsOnce() = runBlocking {
+        joinBoth()
+        val seen = java.util.concurrent.CopyOnWriteArrayList<Pair<ProgressChange, Int>>()
+        val subscription = ProgressControl.changes.subscribe { seen += it to ReadingProgressSettings.activeCycle }
+        try {
+            on(a) { repeat(20) { read(it + 1) }; ProgressControl.markVerseMemorized(verses(1, 6)) }
+            sync(a)
+            seen.clear()
+            sync(b)
+            assertEquals(listOf<Pair<ProgressChange, Int>>(
+                ProgressChange.Synced(readStatus = true, memorization = true, settings = false) to 0), seen.toList())
+            on(a) { ProgressControl.startNewCycle() }
+            sync(a)
+            seen.clear()
+            sync(b)
+            assertEquals(listOf<Pair<ProgressChange, Int>>(
+                ProgressChange.Synced(readStatus = true, memorization = false, settings = true) to 2), seen.toList())
+            seen.clear()
+            sync(b); sync(a)
+            assertEquals(emptyList(), seen.toList())
+        } finally {
+            subscription.cancel()
+        }
     }
 }
