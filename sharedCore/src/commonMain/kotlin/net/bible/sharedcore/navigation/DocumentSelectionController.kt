@@ -101,7 +101,8 @@ fun computeDisplayedDocuments(
  */
 sealed interface DocumentSelectionDialog {
     data object None : DocumentSelectionDialog
-    data class ConfirmDownload(val message: String) : DocumentSelectionDialog
+    /** [extra] is null for a document without a Strong's add-on to offer. */
+    data class ConfirmDownload(val message: String, val extra: DownloadExtra? = null) : DocumentSelectionDialog
     data class ConfirmDelete(val message: String) : DocumentSelectionDialog
     data class ConfirmDeleteIndex(val docName: String) : DocumentSelectionDialog
     data class Errors(val title: String, val message: String) : DocumentSelectionDialog
@@ -118,6 +119,9 @@ sealed interface DocumentSelectionDialog {
      *  framework-free controller cannot. */
     data class BooksNotDownloaded(val text: String) : DocumentSelectionDialog
 }
+
+/** The checkbox of [DocumentSelectionDialog.ConfirmDownload]: download the Strong's add-on [docId] too. */
+data class DownloadExtra(val docId: String, val label: String, val checked: Boolean)
 
 /** [DocumentSelectionController.askProceed]'s answer (Task 23). `null` (the suspend call's return
  *  type, not a member here) is Cancel -- the classic neutral button, back press or scrim tap. */
@@ -151,6 +155,8 @@ class DocumentSelectionController(
     // moveSortCriterion commit synchronously, same as before this fix — a host that cares about the
     // debounced behavior (i.e. every real screen) supplies its lifecycleScope.
     private val scope: CoroutineScope? = null,
+    /** A tapped Strong's sub-row, with the Bible row it is under ([DocRow.parentDocId]). */
+    private val onSelectSubRow: (docId: String, parentDocId: String) -> Unit = { docId, _ -> onSelect(docId) },
 ) {
     private var all: List<DocRow> = emptyList()
     private var sortReorderCommitJob: Job? = null
@@ -194,10 +200,10 @@ class DocumentSelectionController(
     private val _dialog = MutableStateFlow<DocumentSelectionDialog>(DocumentSelectionDialog.None)
     val dialog: StateFlow<DocumentSelectionDialog> = _dialog.asStateFlow()
 
-    /** [requestDownloadConfirm]'s target, consumed (and cleared) by [confirmDialog]/[dismissDialog].
+    /** [requestDownloadConfirm]'s targets in download order, consumed (and cleared) by [confirmDialog]/[dismissDialog].
      *  Not part of [DocumentSelectionDialog.ConfirmDownload] itself -- the screen only needs the
-     *  message text, and this id is purely the confirm action's own routing. */
-    private var pendingDownloadDocId: String? = null
+     *  message text, and these ids are purely the confirm action's own routing. */
+    private var pendingDownloadDocIds: List<String> = emptyList()
 
     /** [askProceed]'s one in-flight call, if any -- completed by [confirmProceed] (an answer) or
      *  [dismissProceed]/disposal (`null`, cancel). Same shape as `AiPromptsController
@@ -465,7 +471,9 @@ class DocumentSelectionController(
     }
     fun clearSelection() { _selectionMode.value = false; _selectedIds.value = emptySet() }
 
-    fun select(docId: String) = onSelect(docId)
+    /** [parentDocId] is that of the tapped row: set on a Strong's sub-row only. */
+    fun select(docId: String, parentDocId: String? = null) =
+        if (parentDocId == null) onSelect(docId) else onSelectSubRow(docId, parentDocId)
 
     /** Unchanged trigger: the host still owns the partition (a live `documentControl.canDelete`
      *  recheck + Book access this controller cannot do) and the message text, then calls
@@ -494,10 +502,31 @@ class DocumentSelectionController(
 
     /** [manageDownload]'s confirm-before-download question (run-2 plan Task 16, NH row 7954), asked
      *  by the host once it has resolved the target [Book] and built the message; [docId] is stashed
-     *  only to route [confirmDialog]'s [onConfirmDownload] call back to the right document. */
-    fun requestDownloadConfirm(docId: String, message: String) {
-        pendingDownloadDocId = docId
+     *  only to route [confirmDialog]'s [onConfirmDownload] call back to the right document. With an
+     *  [addonLabel] the question gets a checkbox of that text for the Strong's add-on of a Bible, if
+     *  there is one to offer ([addonToOffer]). */
+    fun requestDownloadConfirm(docId: String, message: String, addonLabel: String? = null) {
+        pendingDownloadDocIds = listOf(docId)
+        val extra = addonLabel?.let { label ->
+            all.firstOrNull { it.docId == docId }?.let { addonToOffer(it, all) }?.let { DownloadExtra(it.docId, label, checked = true) }
+        }
+        _dialog.value = DocumentSelectionDialog.ConfirmDownload(message, extra)
+    }
+
+    /** The Bible to download with the Strong's add-on [docId], tapped under the row [parentDocId]; see [missingBible]. */
+    fun missingBibleOf(docId: String, parentDocId: String?): DocRow? =
+        all.firstOrNull { it.docId == docId }?.let { missingBible(it, parentDocId, all) }
+
+    /** The question for a Strong's add-on whose Bible is missing ([missingBibleOf]): yes downloads both, the Bible first. */
+    fun requestDownloadWithBibleConfirm(docId: String, bibleDocId: String, message: String) {
+        pendingDownloadDocIds = listOf(bibleDocId, docId)
         _dialog.value = DocumentSelectionDialog.ConfirmDownload(message)
+    }
+
+    /** The checkbox of the download question. */
+    fun setDownloadExtra(checked: Boolean) {
+        val question = _dialog.value as? DocumentSelectionDialog.ConfirmDownload ?: return
+        _dialog.value = question.copy(extra = question.extra?.copy(checked = checked))
     }
 
     /** The bulk-delete question (NH rows 8004/9306), asked by the host once it has partitioned the
@@ -584,11 +613,12 @@ class DocumentSelectionController(
     }
 
     fun confirmDialog() {
-        when (_dialog.value) {
+        when (val question = _dialog.value) {
             is DocumentSelectionDialog.ConfirmDownload -> {
+                val docIds = pendingDownloadDocIds + listOfNotNull(question.extra?.takeIf { it.checked }?.docId)
+                pendingDownloadDocIds = emptyList()
                 _dialog.value = DocumentSelectionDialog.None
-                pendingDownloadDocId?.let(onConfirmDownload)
-                pendingDownloadDocId = null
+                docIds.forEach(onConfirmDownload)
             }
             is DocumentSelectionDialog.ConfirmDelete -> {
                 _dialog.value = DocumentSelectionDialog.None
@@ -618,7 +648,7 @@ class DocumentSelectionController(
             deleteIndexQueue.removeFirstOrNull()
             showNextDeleteIndex()
         } else {
-            pendingDownloadDocId = null
+            pendingDownloadDocIds = emptyList()
             _dialog.value = DocumentSelectionDialog.None
         }
     }

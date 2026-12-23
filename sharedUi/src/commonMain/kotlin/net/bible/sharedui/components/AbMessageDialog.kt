@@ -17,17 +17,28 @@
 
 package net.bible.sharedui.components
 
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import net.bible.sharedui.components.dialog.AbDialogButton
 import net.bible.sharedui.components.dialog.AbDialogDetail
 import net.bible.sharedui.components.dialog.AbDialogShell
 import net.bible.sharedui.components.dialog.AbDialogTokens
 import net.bible.sharedui.components.dialog.DialogButtonRole
+import net.bible.sharedui.theme.LocalDisableAnimations
 
 /**
  * A message or a question whose body is HTML (spec §6.1): the replacement for every platform
@@ -37,6 +48,7 @@ import net.bible.sharedui.components.dialog.DialogButtonRole
  * The lead line is [title] only; the HTML [html] is never the lead (it would show raw markup there). Without a
  * title the HTML is body text with no lead line. With a title [detail] (plain text) sits between the lead and the body; without one it sits beneath the
  * body, which is then the question.
+ * [checkboxLabel] adds a checkbox row beneath the text; the caller owns its state ([checked], [onCheckedChange]).
  * [destructive] makes the confirm button a destructive one.
  *
  * [cancellable] = false is `setCancelable(false)`: back and scrim do nothing and [onDismissRequest]
@@ -58,6 +70,9 @@ fun AbMessageDialog(
     onBack: (() -> Unit)? = null,
     detail: String? = null,
     destructive: Boolean = false,
+    checkboxLabel: String? = null,
+    checked: Boolean = false,
+    onCheckedChange: (Boolean) -> Unit = {},
 ) {
     AbDialogShell(
         // With dismissOnClickOutside = false only Back reaches onDismissRequest.
@@ -67,7 +82,7 @@ fun AbMessageDialog(
             dismissOnClickOutside = cancellable,
         ),
         lead = title?.let { t -> { Text(t) } },
-        content = if (detail != null || html != null) {
+        content = if (detail != null || html != null || checkboxLabel != null) {
             {
                 // Titled: lead, detail, body. Untitled: the body is the question (docs/dialog-guidelines.md
                 // rules 1 and 3), so the detail (its consequence) goes beneath it, never above it.
@@ -77,6 +92,10 @@ fun AbMessageDialog(
                 if (html != null) AbHtmlText(html)
                 if (detail != null && html != null && !detailFirst) Spacer(Modifier.height(AbDialogTokens.GapLeadToBody))
                 if (detail != null && !detailFirst) AbDialogDetail(detail)
+                if (checkboxLabel != null) {
+                    if (detail != null || html != null) Spacer(Modifier.height(AbDialogTokens.GapLeadToBody))
+                    MessageCheckboxRow(checkboxLabel, checked, onCheckedChange)
+                }
             }
         } else null,
         buttons = {
@@ -85,4 +104,19 @@ fun AbMessageDialog(
             AbDialogButton(confirmText, if (destructive) DialogButtonRole.Destructive else DialogButtonRole.Confirm, onConfirm)
         },
     )
+}
+
+@Composable
+private fun MessageCheckboxRow(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+            .toggleable(value = checked, role = Role.Checkbox, onValueChange = onCheckedChange),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        // Recreate the control at its target state when animations are disabled.
+        key(if (LocalDisableAnimations.current) checked else Unit) {
+            Checkbox(checked = checked, onCheckedChange = null)
+        }
+        Text(label, modifier = Modifier.padding(start = 8.dp))
+    }
 }

@@ -2554,6 +2554,10 @@
     <string name="download_strongs_addon">+ Strong\'s numbers</string>
     <!-- The same row when the numbers were made with artificial intelligence. -->
     <string name="download_strongs_addon_ai">+ Strong\'s numbers (AI)</string>
+    <!-- Checkbox in the question "Download “…”?" for a Bible that has an add-on with Strong's numbers. -->
+    <string name="download_strongs_addon_too">Also download Strong\'s numbers</string>
+    <!-- The user is downloading Strong's numbers for a Bible that is not installed. %s is the name of that Bible. -->
+    <string name="download_bible_as_well_question">Download “%s” as well?</string>
     <string name="passphrase_did_not_work">The passphrase did not work.</string>
     <string name="try_again">Try again</string>
     <string name="interrupted_downloads_lead">Download these documents again?</string>

@@ -395,6 +395,7 @@ class DownloadHost(
                     .compareTo(session.langRank[b.groupingKey] ?: Int.MAX_VALUE)
             },
             onSelect = { docId -> handleDownloadSelection(docId) },
+            onSelectSubRow = { docId, parentDocId -> handleDownloadSelection(docId, parentDocId) },
             onDelete = { ids -> handleDownloadDelete(ids) },
             onConfirmDownload = { docId -> session.booksById[docId]?.let { doDownload(session, it) } },
             onConfirmDelete = { handleDownloadDeleteConfirmed(session) },
@@ -566,7 +567,10 @@ class DownloadHost(
         }
     }
 
-    /** The list rows of the catalogue [books]. Bad documents flagged HIDE are excluded (classic filterDocuments); WARN -> badWarn. */
+    /**
+     * The list rows of the catalogue [books]. Bad documents flagged HIDE are excluded (classic filterDocuments);
+     * WARN -> badWarn.
+     */
     internal fun catalogueRows(books: List<Book>, grouping: LanguageGrouping): List<DocRow> {
         val session = session ?: return emptyList()
         val langByKey: Map<String, LangOption> = grouping.representatives.mapNotNull { lang ->
@@ -733,13 +737,13 @@ class DownloadHost(
     }
 
     /** Classic `handleDocumentSelection` (`:622-631`): a selection starts a download, in place. */
-    private fun handleDownloadSelection(docId: String) {
+    private fun handleDownloadSelection(docId: String, parentDocId: String? = null) {
         val session = session ?: return
         val book = session.booksById[docId] ?: return
         Log.i(TAG_DOWNLOAD, "Document selected:" + book.initials)
         shell.hostScope.launch {
             try {
-                manageDownload(session, book)
+                manageDownload(session, book, parentDocId)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -749,8 +753,11 @@ class DownloadHost(
         }
     }
 
-    /** Classic `manageDownload` (`:633-654`), including its confirm-before-download dialog. */
-    private suspend fun manageDownload(session: DownloadSession, documentToDownload: Book?) {
+    /**
+     * Classic `manageDownload` (`:633-654`), including its confirm-before-download dialog. [parentDocId] is the Bible row
+     * a Strong's sub-row was tapped under. A Strong's add-on without its Bible asks to download both.
+     */
+    private suspend fun manageDownload(session: DownloadSession, documentToDownload: Book?, parentDocId: String?) {
         if (documentToDownload != null &&
             downloadControl.getDocumentStatus(documentToDownload).documentInstallStatus != DocumentInstallStatus.BEING_INSTALLED &&
             !documentToDownload.isPseudoBook
@@ -762,13 +769,21 @@ class DownloadHost(
                     doDownload(session, documentToDownload)
                 }
             } else {
-                session.controller.requestDownloadConfirm(
-                    documentToDownload.repoIdentity,
-                    // M4: this plain-text message (a document's `name` can itself contain "<...>") goes through
-                    // AbMessageDialog, which always parses its body as HTML -- I2's helper keeps it literal instead
-                    // of silently dropping an unknown "tag".
-                    plainTextToHtml(strings.downloadDocumentQuestion(documentToDownload.name)),
-                )
+                // M4: these plain-text messages (a document's `name` can itself contain "<...>") go through
+                // AbMessageDialog, which always parses its body as HTML -- I2's helper keeps them literal instead
+                // of silently dropping an unknown "tag".
+                val docId = documentToDownload.repoIdentity
+                val missingBible = session.controller.missingBibleOf(docId, parentDocId)
+                if (missingBible != null) {
+                    session.controller.requestDownloadWithBibleConfirm(
+                        docId, missingBible.docId, plainTextToHtml(strings.downloadBibleAsWellQuestion(missingBible.name)),
+                    )
+                } else {
+                    session.controller.requestDownloadConfirm(
+                        docId, plainTextToHtml(strings.downloadDocumentQuestion(documentToDownload.name)),
+                        addonLabel = strings.downloadStrongsAddonToo,
+                    )
+                }
             }
         }
     }
@@ -1086,12 +1101,16 @@ private val Book.strongsTarget: String?
     get() = bookMetaData.getProperty(STRONGS_FOR_KEY)?.trim()?.ifEmpty { null }
 
 /**
- * `Book.repoIdentity` -> the rank of a Strong's add-on copy's version among the copies of the same add-on (initials
- * ignoring case) in [books], for [DocRow.addonVersionRank]: `:sharedCore` cannot see JSword's [Version]. Equal versions
- * share a rank; a missing or unparsable version is -1.
+ * `Book.repoIdentity` -> the rank of the version of a Strong's add-on, or of a Bible that has one, among the copies of
+ * the same module (initials ignoring case) in [books], for [DocRow.addonVersionRank]: `:sharedCore` cannot see JSword's
+ * [Version]. Equal versions share a rank; a missing or unparsable version is -1.
  */
-internal fun addonVersionRanks(books: List<Book>): Map<String, Int> =
-    books.filter { it.strongsTarget != null }.groupBy { it.initials.lowercase() }.values.flatMap { copies ->
+internal fun addonVersionRanks(books: List<Book>): Map<String, Int> {
+    val targets = books.mapNotNullTo(mutableSetOf()) { it.strongsTarget?.lowercase() }
+    val ranked = books.filter {
+        it.strongsTarget != null || it.bookCategory == BookCategory.BIBLE && it.initials.lowercase() in targets
+    }
+    return ranked.groupBy { it.initials.lowercase() }.values.flatMap { copies ->
         // Keyed by repoIdentity: the copies of two repositories are equal as Books.
         val versions = copies.associate { copy ->
             // getValues, not getProperty: the latter answers "1.0" for a missing version.
@@ -1102,6 +1121,7 @@ internal fun addonVersionRanks(books: List<Book>): Map<String, Int> =
         // indexOfFirst answers -1 for a missing version.
         versions.map { (repoIdentity, version) -> repoIdentity to ascending.indexOfFirst { it == version } }
     }.toMap()
+}
 
 /** Whether this add-on works in this app version; the catalogue itself lists too new ones as well. */
 private fun Book.isAddonSupported(appVersion: () -> Long): Boolean = try {
@@ -1112,7 +1132,8 @@ private fun Book.isAddonSupported(appVersion: () -> Long): Boolean = try {
 }
 
 /**
- * This row of the repository copy [book] with its initials and, for a Strong's add-on, the fields its sub-rows need.
+ * This row of the repository copy [book] with its initials and, for a Strong's add-on, the fields its sub-rows need. A
+ * Bible gets those that tell whether an add-on's download needs it, and which copy.
  * [installed] is the installed module of the same initials. One without a repository on record is not "from another
  * repository": `DownloadControl.getDocumentStatus` then compares versions and reports the copy itself as installed.
  * An add-on that needs a newer app than [appVersion] stays an ordinary row of the add-on filter.
@@ -1123,6 +1144,13 @@ internal fun DocRow.withStrongsAddon(
     versionRanks: Map<String, Int>,
     appVersion: () -> Long,
 ): DocRow {
+    val installedFromOtherRepo = installed?.repo != null && installed.repo != book.repo
+    if (book.bookCategory == BookCategory.BIBLE) return copy(
+        initials = book.initials,
+        addonVersionRank = versionRanks[book.repoIdentity] ?: -1,
+        installedFromOtherRepo = installedFromOtherRepo,
+        placeholder = book.isPseudoBook,
+    )
     val target = book.strongsTarget
     if (target == null || !book.isAddonSupported(appVersion)) return copy(initials = book.initials)
     return copy(
@@ -1130,6 +1158,6 @@ internal fun DocRow.withStrongsAddon(
         addonFor = target,
         addonIsAi = book.bookMetaData.getProperty(STRONGS_METHOD_KEY)?.trim().equals("ai", ignoreCase = true),
         addonVersionRank = versionRanks[book.repoIdentity] ?: -1,
-        installedFromOtherRepo = installed?.repo != null && installed.repo != book.repo,
+        installedFromOtherRepo = installedFromOtherRepo,
     )
 }

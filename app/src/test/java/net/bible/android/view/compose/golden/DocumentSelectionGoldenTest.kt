@@ -1,6 +1,7 @@
 package net.bible.android.view.compose.golden
 
 import androidx.compose.runtime.Composable
+import com.github.takahirom.roborazzi.RoborazziComposeFontScaleOption
 import net.bible.android.TEST_SDK
 import net.bible.sharedcore.navigation.DocArrangement
 import net.bible.sharedcore.navigation.DocCategory
@@ -11,11 +12,13 @@ import net.bible.sharedcore.navigation.DocRow
 import net.bible.sharedcore.navigation.DocSortKey
 import net.bible.sharedcore.navigation.DocTypeFilter
 import net.bible.sharedcore.navigation.DocumentSelectionDialog
+import net.bible.sharedcore.navigation.DownloadExtra
 import net.bible.sharedcore.navigation.LangOption
 import net.bible.sharedcore.navigation.attachAddons
 import net.bible.sharedcore.navigation.defaultArrangement
 import net.bible.sharedcore.navigation.groupDocuments
 import net.bible.sharedui.navigation.DocumentSelectionScreen
+import net.bible.sharedui.strings.LocalStrings
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -187,6 +190,7 @@ class DocumentSelectionGoldenTest {
         selectedTypeFilter: DocTypeFilter = DocTypeFilter.ALL,
         query: String = "",
         searchModeActive: Boolean = false,
+        dialog: DocumentSelectionDialog = DocumentSelectionDialog.None,
     ) = DocumentSelectionScreen(
         title = if (downloadMode) "Download documents" else "Documents",
         downloadMode = downloadMode,
@@ -203,7 +207,7 @@ class DocumentSelectionGoldenTest {
         selectionMode = selectionMode,
         selectedIds = selectedIds,
         error = null,
-        dialog = DocumentSelectionDialog.None,
+        dialog = dialog,
         topBarActions = {},
         onQueryChange = {},
         searchModeActive = searchModeActive,
@@ -234,6 +238,7 @@ class DocumentSelectionGoldenTest {
         deleteVisible = deleteVisible,
         onDismissError = {},
         onConfirmDialog = {},
+        onDownloadExtraChange = {},
         onDismissDialog = {},
         onConfirmProceed = {},
         onDismissProceed = {},
@@ -446,4 +451,20 @@ class DocumentSelectionGoldenTest {
             )
         }
     }
+
+    /** The download question of a Bible with a Strong's add-on (#3576): the checkbox is on by default. */
+    @Composable private fun ConfirmWithStrongs() = screen(
+        downloadMode = true, displayed = strongsRows, count = "5 documents",
+        dialog = DocumentSelectionDialog.ConfirmDownload(
+            "Download “Orchard Bible”?",
+            DownloadExtra("AndBible--ORBStrongs", LocalStrings.current.downloadStrongsAddonToo, checked = true),
+        ),
+    )
+
+    @Test fun download_confirmStrongs() = captureMatrix("Download", "confirmStrongs") { ConfirmWithStrongs() }
+
+    /** Tall, to show the whole checkbox row; on a short screen it scrolls (DocumentSelectionScreenDialogTest). */
+    @Test fun download_confirmStrongs_ax5() = captureGolden(
+        "Download", "confirmStrongsAx5", EDGE_MODE, heightDp = 800, captureOptions = listOf(RoborazziComposeFontScaleOption(3f)),
+    ) { ConfirmWithStrongs() }
 }

@@ -689,4 +689,146 @@ class DownloadHostTest {
         assertEquals(0, row.addonVersionRank)
         assertEquals(DocCategory.AND_BIBLE, row.category)
     }
+
+    // --- Downloading a Bible together with its Strong's add-on (#3576) ---
+
+    private fun bibleBook(repo: String, vararg conf: String, initials: String = "TestBible") = SwordBook(
+        SwordBookMetaData(
+            (listOf("[$initials]", "Description=Orchard <Bible>", "ModDrv=RawText", "Versification=KJV", "Lang=en") + conf)
+                .joinToString("\n").encodeToByteArray(), initials,
+        ).apply { setProperty(net.bible.service.download.DownloadManager.REPOSITORY_KEY, repo) },
+        NullBackend(),
+    )
+
+    private class DownloadPage(
+        val controller: net.bible.sharedcore.navigation.DocumentSelectionController,
+        private val control: net.bible.android.control.download.DownloadControl,
+        private val books: List<Book>,
+        val toasts: List<String?>,
+    ) {
+        val question get() = controller.dialog.value as net.bible.sharedcore.navigation.DocumentSelectionDialog.ConfirmDownload
+
+        /** The documents whose download was started, in catalogue order. */
+        val requested get() = books.map { it.repoIdentity }.filter { control.documentName(it) != null }
+    }
+
+    /**
+     * The host with the catalogue [books], run on the test thread. No repository is reachable, so every download fails
+     * right after it was requested.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun downloadPage(vararg books: Book, test: DownloadPage.() -> Unit) {
+        Dispatchers.setMain(UnconfinedTestDispatcher())
+        val toasts = java.util.concurrent.CopyOnWriteArrayList<String?>()
+        val subscription = net.bible.android.control.event.UserMessages.messages.subscribe {
+            if (it is net.bible.android.control.event.UserMessage.Toast) toasts += it.text
+        }
+        try {
+            val control = net.bible.android.control.download.DownloadControl(unused(), unused(), unused())
+            val environment = Proxy.newProxyInstance(
+                javaClass.classLoader, arrayOf(net.bible.sharedcore.platform.AppEnvironment::class.java),
+            ) { _, m, _ ->
+                when (m.name) {
+                    "getVersionNumber" -> 1000L
+                    else -> error("no repository in this test (${m.name})")
+                }
+            } as net.bible.sharedcore.platform.AppEnvironment
+            val testShell = object : HostShell by shell {
+                override val hostScope = CoroutineScope(Job() + Dispatchers.Unconfined)
+            }
+            val host = host(IntSettings(), hostShell = testShell, downloadControlProvider = { control }, environment = environment)
+            val controller = host.downloadControllerFor(DocTypeFilter.ALL)
+            val catalogue = books.toList()
+            host.setDownloadCatalogue(catalogue, host.catalogueRows(catalogue, grouping(catalogue)))
+            DownloadPage(controller, control, catalogue, toasts).test()
+        } finally {
+            subscription.cancel()
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
+    fun confirmingABibleDownloadsItsStrongsAddonToo() = downloadPage(bibleBook("R1"), addonBook("R1")) {
+        controller.select("R1--TestBible")
+        assertEquals("Download “Orchard &lt;Bible&gt;”?", question.message)
+        assertEquals(
+            net.bible.sharedcore.navigation.DownloadExtra("R1--TestStrongs", "Also download Strong's numbers", checked = true),
+            question.extra,
+        )
+        controller.confirmDialog()
+        assertEquals(listOf("R1--TestBible", "R1--TestStrongs"), requested)
+    }
+
+    @Test
+    fun uncheckingDownloadsOnlyTheBible() = downloadPage(bibleBook("R1"), addonBook("R1")) {
+        controller.select("R1--TestBible")
+        controller.setDownloadExtra(false)
+        controller.confirmDialog()
+        assertEquals(listOf("R1--TestBible"), requested)
+    }
+
+    @Test
+    fun aDocumentWithoutAnAddonAsksAsBefore() = downloadPage(bibleBook("R1"), addonBook("R1", "AndBibleMinimumVersion=1001")) {
+        controller.select("R1--TestBible")
+        assertNull(question.extra, "the add-on needs a newer app")
+        controller.confirmDialog()
+        assertEquals(listOf("R1--TestBible"), requested)
+    }
+
+    @Test
+    fun anAddonWithoutItsBibleAsksToDownloadBoth() =
+        downloadPage(bibleBook("R1", "Version=2.0"), bibleBook("R2", "Version=1.0"), addonBook("R1")) {
+            controller.select("R1--TestStrongs", parentDocId = "R2--TestBible")
+            assertEquals("Download “Orchard &lt;Bible&gt;” as well?", question.message)
+            assertNull(question.extra)
+            controller.dismissDialog()
+            assertEquals(emptyList(), requested, "Cancel downloads nothing")
+            controller.select("R1--TestStrongs", parentDocId = "R2--TestBible")
+            controller.confirmDialog()
+            assertEquals(listOf("R2--TestBible", "R1--TestStrongs"), requested)
+        }
+
+    @Test
+    fun fromTheAddonFilterTheNewestBibleIsTakenWhenTheAddonsRepositoryHasNone() =
+        downloadPage(bibleBook("R1", "Version=1.9"), bibleBook("R2", "Version=1.10"), addonBook("R3")) {
+            controller.select("R3--TestStrongs")
+            controller.confirmDialog()
+            assertEquals(listOf("R2--TestBible", "R3--TestStrongs"), requested)
+        }
+
+    @Test
+    fun anAddonWhoseBibleIsInNoRepositoryDownloadsAlone() =
+        // A pseudo book is only a notice that the translation is not available.
+        downloadPage(bibleBook("Not Available", "AndBiblePseudoBook=1"), bibleBook("R1", initials = "Other"), addonBook("R1")) {
+            for (parent in listOf(null, "Not Available--TestBible")) {
+                controller.select("R1--TestStrongs", parent)
+                assertEquals("Download “TestStrongs”?", question.message)
+                assertNull(question.extra)
+            }
+            controller.confirmDialog()
+            assertEquals(listOf("R1--TestStrongs"), requested)
+        }
+
+    @Test
+    fun whenTheBiblesDownloadFailsTheAddonIsStillTriedAndEachErrorIsReported() = downloadPage(bibleBook("R1"), addonBook("R1")) {
+        controller.select("R1--TestBible")
+        controller.confirmDialog()
+        assertEquals(listOf("R1--TestBible", "R1--TestStrongs"), requested)
+        assertEquals(List(2) { iosStrings("en").errorDownloading }, toasts)
+    }
+
+    @Test
+    fun aBibleRowCarriesWhatItsAddonNeedsToKnow() {
+        val bible = bibleBook("R1", "Version=1.0")
+        val newer = bibleBook("R2", "Version=1.1")
+        val ranks = addonVersionRanks(listOf(newer, bible, addonBook("R1"), bibleBook("R1", "Version=1.0", initials = "Other")))
+        assertEquals(setOf("R1--TestBible", "R2--TestBible", "R1--TestStrongs"), ranks.keys)
+        fun rowOf(book: Book, installed: Book? = null) =
+            row(book.repoIdentity, english).withStrongsAddon(book, installed, ranks) { 1000L }
+        assertEquals(listOf(0, 1), listOf(rowOf(bible), rowOf(newer)).map { it.addonVersionRank })
+        assertEquals(true, rowOf(bible, installed = newer).installedFromOtherRepo)
+        assertEquals(false, rowOf(bible, installed = bible).installedFromOtherRepo)
+        assertEquals(false, rowOf(bible).placeholder)
+        assertEquals(true, rowOf(bibleBook("Not Available", "AndBiblePseudoBook=1")).placeholder)
+    }
 }

@@ -1449,6 +1449,8 @@ interface Strings {
     val downloadDontAskAgainConsequence: String
     val downloadStrongsAddon: String
     val downloadStrongsAddonAi: String
+    val downloadStrongsAddonToo: String
+    fun downloadBibleAsWellQuestion(name: String): String
     val interruptedDownloadsLead: String
     val interruptedDownloadsDetail: String
     val externalLinkOpenQuestion: String

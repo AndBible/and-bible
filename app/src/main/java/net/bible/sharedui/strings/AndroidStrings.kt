@@ -1375,6 +1375,8 @@ class AndroidStrings(private val context: Context) : Strings {
     override val downloadDontAskAgainConsequence: String get() = context.getString(R.string.download_dont_ask_again_consequence)
     override val downloadStrongsAddon: String get() = context.getString(R.string.download_strongs_addon)
     override val downloadStrongsAddonAi: String get() = context.getString(R.string.download_strongs_addon_ai)
+    override val downloadStrongsAddonToo: String get() = context.getString(R.string.download_strongs_addon_too)
+    override fun downloadBibleAsWellQuestion(name: String): String = context.getString(R.string.download_bible_as_well_question, name)
     override val interruptedDownloadsLead: String get() = context.getString(R.string.interrupted_downloads_lead)
     override val interruptedDownloadsDetail: String get() = context.getString(R.string.interrupted_downloads_detail)
     override val externalLinkOpenQuestion: String get() = context.getString(R.string.external_link_open_question)
