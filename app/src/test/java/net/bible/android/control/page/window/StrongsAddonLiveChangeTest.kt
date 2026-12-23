@@ -30,15 +30,18 @@ import net.bible.android.TestBibleApplication
 import net.bible.android.control.bookmark.BookmarkControl
 import net.bible.android.control.page.CurrentPageManager
 import net.bible.android.control.page.window.WindowLayout.WindowState
+import net.bible.android.control.search.FtsTestSupport
 import net.bible.android.control.versification.BibleTraverser
 import net.bible.android.control.versification.BookInstallWatcher
 import net.bible.android.database.IdType
+import net.bible.android.platform.AndroidAddonCatalog
 import net.bible.android.database.WorkspaceEntities
 import net.bible.service.cloudsync.DocumentSyncProvider
 import net.bible.service.cloudsync.documents.DocumentSyncSettings
 import net.bible.service.common.CommonUtils
 import net.bible.service.db.openSqlite
 import net.bible.service.device.speak.AbstractSpeakTests
+import net.bible.service.sword.DocumentNotFound
 import net.bible.service.sword.SwordContentFacade
 import net.bible.sharedcore.cloud.DocumentSyncStarter
 import net.bible.sharedcore.platform.AppCoroutineScope
@@ -52,6 +55,7 @@ import net.bible.test.testAppSettings
 import net.bible.test.testCoreStrings
 import net.bible.test.testOrderedLauncher
 import okio.Path.Companion.toOkioPath
+import org.crosswire.common.util.KUri
 import org.crosswire.common.util.Language
 import org.crosswire.jsword.book.Book
 import org.crosswire.jsword.book.BookCategory
@@ -64,6 +68,7 @@ import org.crosswire.jsword.book.strongs.StrongsOverlays
 import org.crosswire.jsword.book.strongs.StrongsTokenizer
 import org.crosswire.jsword.book.strongs.verseCheck
 import org.crosswire.jsword.book.sword.NullBackend
+import org.crosswire.jsword.book.sword.SwordBookDriver
 import org.crosswire.jsword.book.sword.SwordBookMetaData
 import org.crosswire.jsword.book.sword.SwordGenBook
 import org.crosswire.jsword.index.IndexStatus
@@ -72,6 +77,7 @@ import org.crosswire.jsword.index.IndexStatusListener
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -111,19 +117,11 @@ class StrongsAddonLiveChangeTest {
     @Before fun setUp() {
         savedProvider = StrongsOverlays.provider
         savedStatus = listOf(target, other).map { it to it.indexStatus }
-        val starter = object : DocumentSyncStarter {
-            override fun start(push: List<String>, download: List<String>, remove: List<String>, purge: List<String>, uninstall: List<String>) = Unit
-            override fun stop() = Unit
-            override fun pushDocuments(initials: List<String>) = Unit
-        }
-        val catalog = object : AddonCatalog {
+        watch(object : AddonCatalog {
             override fun clearCaches() = onCatalogClear()
             override val readingPlans = emptyMap<String, AddonReadingPlan>()
             override val strongsAddons get() = addons
-        }
-        watcher = BookInstallWatcher(launcher, starter, KoinJavaComponent.get(DocumentSyncProvider::class.java),
-            KoinJavaComponent.get(DocumentSyncSettings::class.java), catalog)
-        watcher.startListening()
+        })
 
         val windowControl = CommonUtils.windowControl
         windowControl.windowRepository = net.bible.test.testWindowRepository()
@@ -146,6 +144,17 @@ class StrongsAddonLiveChangeTest {
         onTarget = window(target)
         onOther = window(other)
         ShadowLog.clear()
+    }
+
+    private fun watch(catalog: AddonCatalog) {
+        val starter = object : DocumentSyncStarter {
+            override fun start(push: List<String>, download: List<String>, remove: List<String>, purge: List<String>, uninstall: List<String>) = Unit
+            override fun stop() = Unit
+            override fun pushDocuments(initials: List<String>) = Unit
+        }
+        watcher = BookInstallWatcher(launcher, starter, KoinJavaComponent.get(DocumentSyncProvider::class.java),
+            KoinJavaComponent.get(DocumentSyncSettings::class.java), catalog)
+        watcher.startListening()
     }
 
     @After fun tearDown() {
@@ -252,7 +261,8 @@ class StrongsAddonLiveChangeTest {
         Category=And Bible
         Lang=en
         AndBibleStrongsFor=$target
-    """.trimIndent().encodeToByteArray(), "Addon"), NullBackend())
+        AndBibleProvidesStrongs=strongs.sqlite3
+    """.trimIndent().encodeToByteArray(), "Addon").apply { location = KUri(folder.root.toURI().toString()) }, NullBackend())
 
     /** JSword reports only the new add-on, whose conf has taken the place of the old one. */
     @Test fun anAddonThatMovesToAnotherBibleChangesBoth() {
@@ -366,6 +376,71 @@ class StrongsAddonLiveChangeTest {
         assertEquals("the check ran", IndexStatus.UNDONE, bible.indexStatus)
         assertEquals(1 to 0, loads())
         assertEquals(taggedVerses, numbersShown())
+    }
+
+    /**
+     * Runs [block] with neither the Bible nor the add-on installed, on JSword's own list and with the add-on catalogue
+     * of the app. The block gets the Bible as an installation would make it, and its former self.
+     */
+    private fun withoutBibleAndAddon(block: (new: Book, old: Book) -> Unit) {
+        addonRef() // the file of the add-on
+        watch(AndroidAddonCatalog())
+        val old = target
+        val new = SwordBookDriver.instance().getBooks().first { it.initials == old.initials }
+        Books.installed().removeBook(old)
+        try {
+            block(new, old)
+        } finally {
+            Books.installed().getBook("Addon")?.let { Books.installed().removeBook(it) }
+            FtsTestSupport.dropIndex(new)
+            Books.installed().addBook(old)
+        }
+    }
+
+    /** An index of [bible] is current with the add-on and with nothing else. */
+    private fun assertIndexNamesTheAddon(bible: Book) {
+        assertFalse(FtsTestSupport.manager.needsReindexing(bible))
+        val provider = StrongsOverlays.provider
+        StrongsOverlays.provider = null
+        try {
+            assertTrue(FtsTestSupport.manager.needsReindexing(bible))
+        } finally {
+            StrongsOverlays.provider = provider
+        }
+    }
+
+    /** The download page fetches both at the same time, and the add-on is much smaller. */
+    @Test fun anAddonThatArrivesBeforeItsBibleIsUsedFromTheFirstRead() = withoutBibleAndAddon { bible, old ->
+        Books.installed().addBook(installedAddon(old.initials))
+        awaitChange()
+        assertEquals(listOf("Addon"), AndroidAddonCatalog().strongsAddons.map { it.initials })
+        assertFalse("not installed", old.hasFeature(FeatureType.STRONGS_NUMBERS))
+        assertFalse("not installed", bible.hasFeature(FeatureType.STRONGS_NUMBERS))
+        assertThrows(DocumentNotFound::class.java) {
+            SwordContentFacade.readOsisFragment(old, old.getKey("Gen.1"), testCoreStrings())
+        }
+
+        Books.installed().addBook(bible)
+        // Straight after the event, before anything that it launched.
+        val hasStrongs = bible.hasFeature(FeatureType.STRONGS_NUMBERS)
+        assertEquals("feature and numbers", true to taggedVerses, hasStrongs to numbersShown())
+        FtsTestSupport.ensureIndexed(bible)
+        assertIndexNamesTheAddon(bible)
+    }
+
+    @Test fun anAddonThatArrivesAfterItsBibleIsUsedFromTheNextRead() = withoutBibleAndAddon { bible, _ ->
+        Books.installed().addBook(bible)
+        assertFalse(bible.hasFeature(FeatureType.STRONGS_NUMBERS))
+        assertEquals(0, numbersShown())
+        FtsTestSupport.ensureIndexed(bible)
+
+        Books.installed().addBook(installedAddon(bible.initials))
+        val hasStrongs = bible.hasFeature(FeatureType.STRONGS_NUMBERS)
+        assertEquals("feature and numbers", true to taggedVerses, hasStrongs to numbersShown())
+        awaitChange()
+        assertEquals(IndexStatus.UNDONE, bible.indexStatus)
+        FtsTestSupport.ensureIndexed(bible)
+        assertIndexNamesTheAddon(bible)
     }
 
     /** The installed Bible that has the add-on is another object after any install, and it can be the last one to arrive. */
