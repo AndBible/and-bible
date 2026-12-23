@@ -101,9 +101,8 @@ class BookmarksController(
 
     private var loadGeneration = 0L
 
-    /** Set by [refresh]; the next load that ends drops the selected ids it did not find. */
-    private var pruneSelection = false
-    private fun reload() {
+    /** [dropGoneFromSelection] deselects the rows that were shown and that this load no longer finds. */
+    private fun reload(dropGoneFromSelection: Boolean = false) {
         val generation = ++loadGeneration
         _loading.value = true
         val filterIndex = _selectedFilterIndex.value
@@ -114,11 +113,11 @@ class BookmarksController(
             try {
                 val r = service.loadRows(filterIndex, sort, search, showNotes)
                 if (generation != loadGeneration) return@launch
-                _rows.value = r
-                if (pruneSelection) {
-                    pruneSelection = false
-                    _selection.value = _selection.value intersect r.map { it.id }.toSet()
+                if (dropGoneFromSelection) {
+                    // Only rows that were shown: a selected row the search or filter hides is not gone.
+                    _selection.value -= _rows.value.map { it.id }.toSet() - r.map { it.id }.toSet()
                 }
+                _rows.value = r
             } finally {
                 // A throwing (or cancelled) load must not leave the spinner up; a superseded load leaves it to the newer one.
                 if (generation == loadGeneration) _loading.value = false
@@ -207,13 +206,13 @@ class BookmarksController(
     /**
      * Host calls this after assign/delete/import round-trips. These used up the selection they were started with, so
      * it is cleared; [keepSelection] is for a round trip some other list started: what is selected here stays, but
-     * for the rows that are gone.
+     * for the shown rows that are gone.
      */
     fun refresh(keepSelection: Boolean = false) {
-        if (keepSelection) pruneSelection = true else clearSelection()
+        if (!keepSelection) clearSelection()
         scope.launch {
             _filterLabels.value = service.filterLabels()
-            reload()
+            reload(dropGoneFromSelection = keepSelection)
         }
     }
 }
