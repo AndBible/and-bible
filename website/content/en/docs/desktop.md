@@ -121,8 +121,9 @@ sudo apt update && sudo apt install andbible
 If `curl` is missing, install it first with `sudo apt install curl`.
 
 The repository offers stable releases only. AndBible is updated together with the rest of your system, for example
-with `sudo apt update && sudo apt upgrade`, so the app's own update check is off. The first releases in the
-repository may still offer an update from GitHub; you can ignore that offer.
+with `sudo apt update && sudo apt upgrade`, so the app's own update check is off in stable releases. The first
+releases in the repository may still offer an update from GitHub; you can ignore that offer. If you installed a beta
+`.deb`, it keeps its own [update check](#update-checks), because the repository has no betas.
 
 If you already installed the `.deb` package yourself, run the same commands. They upgrade the app in place, and your
 data stays in your home folder.
@@ -248,10 +249,11 @@ horizontal mouse wheel or a sideways touchpad gesture acts as a swipe gesture.
 
 ## Update checks
 
-The Microsoft Store version, the Linux snap, the Flatpak and installs from the
+The Microsoft Store version, the Linux snap, the Flatpak and stable releases from the
 [apt repository](#apt-repository) do not use the app's update check. Use the Microsoft Store, snapd, Flatpak or
 apt, respectively, to keep those installations up to date. If you remove or disable the apt repository but keep the
-app, its own update check comes back. An Ubuntu release upgrade can disable the repository: run the first two
+app, its own update check comes back. A beta `.deb` always uses the app's update check, also with the apt
+repository. An Ubuntu release upgrade can disable the repository: run the first two
 commands of the [setup](#apt-repository) again.
 
 Eligible GitHub builds ask whether to check for updates. If you agree, AndBible contacts GitHub once a week by default. GitHub sees your IP address and the app version in the user agent. No cookies or device identifier are sent. Use **Check for updates** in *Application preferences* (in the main menu; the row is at the end of the list) to choose how often: daily, weekly, monthly or never. An earlier "yes" becomes weekly and an earlier "no" becomes never. When a newer version is found, choose **Download** to open its GitHub release page; you install it yourself. **What's new** opens the release notes on andbible.org for the offered version, or this update-checks guide if that version has no release-notes page yet. The update offer stays available after you open the notes, so you can still download, postpone or skip that version. Reading the notes does not skip the version or postpone the next reminder. Instead of installing, you can choose **Remind me tomorrow**, **Remind me in a week** or **Remind me in a month**; AndBible then stays quiet until that time, even across restarts. **Skip this version** hides that release and offers only a newer one. To stop checking, select **Don't notify me about updates** before closing the offer, which sets **Check for updates** to never. You can turn checks back on using **Check for updates** in *Application preferences*. The update check never offers a release that is less stable than the one you have installed.
