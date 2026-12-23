@@ -18,7 +18,7 @@
 #   scripts/mac-remote.sh gradle <args...>      lock, sync, then ./gradlew -Dorg.gradle.native=false <args> on the Mac
 #   scripts/mac-remote.sh native-tests [--force] [mod...]
 #                                               lock, sync, boot the iPhone simulator, run <mod>:iosSimulatorArm64Test
-#                                               (default: the CI jsword-ios-tests set: jsword kdom sharedCore
+#                                               (default: the CI kotlin-sword-ios-tests set: kotlin-sword kdom sharedCore
 #                                               sharedData sharedLogic sharedUi), fetch the test reports/XML.
 #                                               --force first deletes the modules' remote test-results, so a rerun on
 #                                               an unchanged tree really runs (otherwise: UP-TO-DATE, nothing runs)
@@ -1093,10 +1093,10 @@ EOF
 native_parse() {   # [--force] [mod...] -> NATIVE_FORCE, NATIVE_MODS
     NATIVE_FORCE=; NATIVE_MODS=()
     while [ $# -gt 0 ]; do
-        case "$1" in --force) NATIVE_FORCE=1 ;; jsword|kdom|sharedCore|sharedData|sharedLogic|sharedUi) NATIVE_MODS+=("$1") ;; *) die "unsupported Native module: $1" ;; esac
+        case "$1" in --force) NATIVE_FORCE=1 ;; kotlin-sword|kdom|sharedCore|sharedData|sharedLogic|sharedUi) NATIVE_MODS+=("$1") ;; *) die "unsupported Native module: $1" ;; esac
         shift
     done
-    [ ${#NATIVE_MODS[@]} -gt 0 ] || NATIVE_MODS=(jsword kdom sharedCore sharedData sharedLogic sharedUi)
+    [ ${#NATIVE_MODS[@]} -gt 0 ] || NATIVE_MODS=(kotlin-sword kdom sharedCore sharedData sharedLogic sharedUi)
 }
 step_script_native_tests() {
     local n=$1 t; shift; t=$(step_timeout native-tests)

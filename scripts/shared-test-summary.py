@@ -5,7 +5,7 @@ from pathlib import Path
 import xml.etree.ElementTree as ET
 
 
-TASKS = [("jsword", "jvmTest"), ("jsword", "parityTest")] + [
+TASKS = [("kotlin-sword", "jvmTest"), ("kotlin-sword", "parityTest")] + [
     (module, "jvmTest") for module in ("kdom", "sharedCore", "sharedData", "sharedLogic", "sharedUi")
 ]
 

@@ -16,7 +16,7 @@ Re-run the command when you rely on a count: numbers move as groups merge.
 ## 1. Module layering (S1, S2)
 
 ```
-jsword -> sharedCore -> sharedData -> sharedLogic -> app
+kotlin-sword -> sharedCore -> sharedData -> sharedLogic -> app
 ```
 
 - `:sharedLogic` holds the moved service/controller logic (phase 2, section 12): 296 files in `commonMain`,
@@ -208,7 +208,7 @@ D2-moved paths, so those never count in the `app` column.
 | `service/common/CommonUtils.kt`: the `CommonUtils` object (`deviceIdentifier`, `isDiscrete`, ...) | cloudsync 1, sword 1 | none | shared file under section 5; callers replace their own use with ports |
 | `service/cloudsync/nextcloud/NextCloudAdapter.kt` (`FOLDER_MIMETYPE`, a platform adapter) | cloudsync 1 (`WebDavCloudAdapter`) | G2 | judgment: cloudsync is G2 |
 | `service/common/ArchiveUtils.kt` | in the `core` domain, not an `app` import | G2 | spec; G2 adds okio overloads first, G1 switches callers after G2 merges |
-| ZIP/GZIP common code (S12), jsword `common.compress` | - | G2 | spec |
+| ZIP/GZIP common code (S12), kotlin-sword `common.compress` | - | G2 | spec |
 
 Check: sum of the `app` column = 96 = number of rows in the offending-import listing (section 7).
 
@@ -345,7 +345,7 @@ domain	jvm	jvmapi	jvm3p	android	app
 Decisions taken when the four phase-1 plans were written side by side; they override the plans where
 they disagree.
 
-- **Locks.** A *shared monitor* (an object whose monitor is taken in more than one file or by jsword:
+- **Locks.** A *shared monitor* (an object whose monitor is taken in more than one file or by kotlin-sword:
   `BookName::class.java`, `Book` / `currentDocument` instances) is taken with G1's `withMonitor(target)` and
   `bookNameMonitor` (`:sharedLogic`, G1 part A). On Android it is the same JVM monitor as `synchronized`, so
   converted and unconverted sites keep excluding each other. A *class-private* lock may use atomicfu

@@ -46,9 +46,9 @@ modules:
         commit: d3a45f30f4beccd0b93e53eb4bcbecdb3d231339
         disable-submodules: true
       - type: git
-        url: https://github.com/AndBible/jsword.git
+        url: https://github.com/AndBible/kotlin-sword.git
         commit: aeb830f031f91e40a98e4d527c4ce73323061bb3
-        dest: jsword
+        dest: kotlin-sword
       - type: git
         url: https://github.com/Sykero-Software/kdom.git
         commit: 15cc4a5836224b50e3a2716c5de82ef11a1e790c

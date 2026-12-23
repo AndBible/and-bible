@@ -18,7 +18,7 @@ def archive(path, entries):
 
 def incoming_fixtures(output):
     root = pathlib.Path(__file__).resolve().parents[2]
-    modules = root / "jsword/src/commonTest/resources/k4-modules/space dir/ä"
+    modules = root / "kotlin-sword/src/commonTest/resources/k4-modules/space dir/ä"
     names = ["mods.d/K4RawText.conf"] + [f"modules/K4RawText/{name}" for name in ("ot", "ot.vss", "nt", "nt.vss")]
     archive(output / "f-rawtext.zip", [(name, (modules / name).read_bytes()) for name in names])
     archive(output / "f-runtime.epub", [
@@ -41,7 +41,7 @@ def _conf(modules, name):
 
 
 def h2_fixtures(output, modules):
-    """H2 feature-path modules built from the K4 jsword fixtures.
+    """H2 feature-path modules built from the K4 kotlin-sword fixtures.
 
     h2-cipher.zip   H2Cipher  : K4Cipher bytes (enciphered with key k4-Test-key), locked (empty CipherKey).
     h2-genbook.zip  K4GenBook : unchanged RawGenBook (keys /Part 1/Chapter 1, /Part 1/Chapter 2, /Part 2).

@@ -30,7 +30,7 @@ allprojects { project ->
             project.dependencies.add(kspRuntime.name, "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:${coroutinesVersion}")
         }
         def productionProjects = [':', ':desktopApp', ':sharedUi', ':sharedLogic', ':sharedData',
-                                  ':sharedCore', ':jsword', ':strings-gen']
+                                  ':sharedCore', ':kotlin-sword', ':strings-gen']
         def includeProduction = project.rootProject.name == 'kdom' || productionProjects.contains(project.path)
         def selected = project.configurations.findAll { c ->
             def n = c.name.toLowerCase(Locale.ROOT)
