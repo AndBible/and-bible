@@ -93,6 +93,7 @@ class DownloadHostTest {
         uiLanguage: String = "en",
         backgroundPermission: net.bible.sharedcore.platform.NotificationPermission? = null,
         downloadControlProvider: () -> net.bible.android.control.download.DownloadControl = { error("unused") },
+        environment: net.bible.sharedcore.platform.AppEnvironment = unused(),
     ) = DownloadHost(
         shell = hostShell,
         strings = iosStrings(uiLanguage),
@@ -104,7 +105,7 @@ class DownloadHostTest {
         appSettingsProvider = { settings },
         userNotifierProvider = { unused() },
         directoriesProvider = { error("unused") },
-        environmentProvider = { unused() },
+        environmentProvider = { environment },
         coreStringsProvider = { unused() },
         downloadHttpProvider = { unused() },
         bookInstallWatcherProvider = {
@@ -594,7 +595,7 @@ class DownloadHostTest {
     }
 
     private fun mapped(book: Book, installed: Book? = null) =
-        row(book.repoIdentity, english).withStrongsAddon(book, installed, addonVersionRanks(listOf(book)))
+        row(book.repoIdentity, english).withStrongsAddon(book, installed, addonVersionRanks(listOf(book))) { 1000L }
 
     @Test
     fun theConfKeysFillTheAddonFieldsOfTheRow() {
@@ -626,7 +627,54 @@ class DownloadHostTest {
         assertEquals(false, mapped(copy, installed = confBook("TestStrongs", repo = null)).installedFromOtherRepo)
     }
 
-    /** The mapping the catalogue load runs, through the partial conf loading it uses. */
+    /** The mapped row's `addonFor` when the conf asks for [minimum] and the app is version 1000. */
+    private fun addonForWithMinimum(minimum: String) = mapped(addonBook("R1", "AndBibleMinimumVersion=$minimum")).addonFor
+
+    @Test
+    fun anAddonForANewerAppGetsNoSubRowButKeepsItsOrdinaryRow() {
+        val row = mapped(addonBook("R1", "AndBibleMinimumVersion=1001"))
+        assertNull(row.addonFor)
+        assertEquals(row(row.docId, english).copy(initials = "TestStrongs"), row)
+    }
+
+    @Test
+    fun anAddonForThisOrAnOlderAppOrWithoutAMinimumIsAttached() {
+        assertEquals("TestBible", addonForWithMinimum("1000"))
+        assertEquals("TestBible", addonForWithMinimum("999"))
+        assertEquals("TestBible", mapped(addonBook("R1")).addonFor)
+    }
+
+    @Test
+    fun aMalformedMinimumVersionDoesNotPassAndDoesNotThrow() {
+        for (minimum in listOf("beta", "1.5", "99999999999999999999")) assertNull(addonForWithMinimum(minimum), minimum)
+    }
+
+    /** The catalogue mapping reads the version from the app's environment, not a constant. */
+    @Test
+    fun theCatalogueRowComparesWithTheAppsOwnVersion() {
+        val book = addonBook("R1", "AndBibleMinimumVersion=1000")
+        assertNull(catalogueRow(book, appVersion = 999).addonFor)
+        assertEquals("TestBible", catalogueRow(book, appVersion = 1000).addonFor)
+    }
+
+    /** The mapping the catalogue load runs. */
+    private fun catalogueRow(book: Book, appVersion: Long): DocRow {
+        val control = net.bible.android.control.download.DownloadControl(unused(), unused(), unused())
+        val environment = Proxy.newProxyInstance(
+            javaClass.classLoader, arrayOf(net.bible.sharedcore.platform.AppEnvironment::class.java),
+        ) { _, m, _ -> if (m.name == "getVersionNumber") appVersion else error("unexpected ${m.name}") }
+            as net.bible.sharedcore.platform.AppEnvironment
+        val host = host(IntSettings(), downloadControlProvider = { control }, environment = environment)
+        host.downloadControllerFor(DocTypeFilter.ALL)
+        val session = DownloadHost::class.java.getDeclaredField("session").apply { isAccessible = true }.get(host)
+        val grouping = net.bible.android.control.download.LanguageGrouping(listOf(book.language), DesktopPlatformLocales { "en" })
+        val toDocRow = DownloadHost::class.java.declaredMethods.single { it.name == "toDocRow" }.apply { isAccessible = true }
+        return toDocRow.invoke(
+            host, book, session, grouping, emptyMap<String, LangOption>(), addonVersionRanks(listOf(book)),
+        ) as DocRow
+    }
+
+    /** Through the partial conf loading the catalogue uses. */
     @Test
     fun theCatalogueRowOfAPartiallyLoadedAddonCarriesItsAddonFields() {
         SwordBookMetaData.setPartialLoading(true)
@@ -635,15 +683,7 @@ class DownloadHostTest {
         } finally {
             SwordBookMetaData.setPartialLoading(false)
         }
-        val control = net.bible.android.control.download.DownloadControl(unused(), unused(), unused())
-        val host = host(IntSettings(), downloadControlProvider = { control })
-        host.downloadControllerFor(DocTypeFilter.ALL)
-        val session = DownloadHost::class.java.getDeclaredField("session").apply { isAccessible = true }.get(host)
-        val grouping = net.bible.android.control.download.LanguageGrouping(listOf(book.language), DesktopPlatformLocales { "en" })
-        val toDocRow = DownloadHost::class.java.declaredMethods.single { it.name == "toDocRow" }.apply { isAccessible = true }
-        val row = toDocRow.invoke(
-            host, book, session, grouping, emptyMap<String, LangOption>(), addonVersionRanks(listOf(book)),
-        ) as DocRow
+        val row = catalogueRow(book, appVersion = 1000)
         assertEquals("R1--TestStrongs", row.docId)
         assertEquals("TestStrongs", row.initials)
         assertEquals("TestBible", row.addonFor)

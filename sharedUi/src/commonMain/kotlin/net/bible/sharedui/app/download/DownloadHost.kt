@@ -45,6 +45,7 @@ import net.bible.service.download.GenericFileDownloader
 import net.bible.service.download.PseudoBook
 import net.bible.service.download.RepoFactory
 import net.bible.service.download.isPseudoBook
+import net.bible.service.sword.AndBibleAddonFilter
 import net.bible.service.sword.SwordDocumentFacade
 import net.bible.sharedcore.download.CustomRepositoryController
 import net.bible.sharedcore.download.CustomRepositoryEditorController
@@ -632,7 +633,7 @@ class DownloadHost(
             enciphered = isEnciphered,
             canDelete = canDeleteNow(this),
             installSizeMb = sizeMb,
-        ).withStrongsAddon(this, installedDocument, addonVersionRanks)
+        ).withStrongsAddon(this, installedDocument, addonVersionRanks) { environment.versionNumber }
     }
 
     /**
@@ -1091,13 +1092,28 @@ internal fun addonVersionRanks(books: List<Book>): Map<String, Int> =
         versions.map { (repoIdentity, version) -> repoIdentity to ascending.indexOfFirst { it == version } }
     }.toMap()
 
+/** Whether this add-on works in this app version; the catalogue itself lists too new ones as well. */
+private fun Book.isAddonSupported(appVersion: () -> Long): Boolean = try {
+    AndBibleAddonFilter(appVersion).test(this)
+} catch (e: NumberFormatException) {
+    Log.w(TAG_DOWNLOAD, "Malformed AndBibleMinimumVersion in $initials")
+    false
+}
+
 /**
  * This row of the repository copy [book] with its initials and, for a Strong's add-on, the fields its sub-rows need.
  * [installed] is the installed module of the same initials. One without a repository on record is not "from another
  * repository": `DownloadControl.getDocumentStatus` then compares versions and reports the copy itself as installed.
+ * An add-on that needs a newer app than [appVersion] stays an ordinary row of the add-on filter.
  */
-internal fun DocRow.withStrongsAddon(book: Book, installed: Book?, versionRanks: Map<String, Int>): DocRow {
-    val target = book.strongsTarget ?: return copy(initials = book.initials)
+internal fun DocRow.withStrongsAddon(
+    book: Book,
+    installed: Book?,
+    versionRanks: Map<String, Int>,
+    appVersion: () -> Long,
+): DocRow {
+    val target = book.strongsTarget
+    if (target == null || !book.isAddonSupported(appVersion)) return copy(initials = book.initials)
     return copy(
         initials = book.initials,
         addonFor = target,
