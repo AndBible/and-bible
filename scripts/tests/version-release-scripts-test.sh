@@ -834,6 +834,7 @@ test_package_repositories_share_one_deadline() {
 true true 1800 0|$flatpak 1800\\n$apt 1800
 true true 1800 600|$flatpak 1800\\n$apt 1200
 true true 1800 1800|$flatpak 1800\\n$apt 0
+true true 1800 1795|$flatpak 1800\\n$apt 0
 true true 1800 1860|$flatpak 1800\\n$apt 0
 true true 0 5|$flatpak 0\\n$apt 0
 true false 1800 0|$flatpak 1800

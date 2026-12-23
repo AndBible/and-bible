@@ -421,7 +421,7 @@ publish_package_repositories() {
     if [[ "$apt" == true ]]; then
         remaining=$((deadline - SECONDS))
         publish_package_repository Apt AndBible/deb "andbible-desktop-$tag-amd64.deb" 'Debian package' \
-            "$tag" "$((remaining > 0 ? remaining : 0))" || true
+            "$tag" "$((remaining >= 10 ? remaining : 0))" || true  # 0 is one check of up to 10 seconds
     fi
 }
 
