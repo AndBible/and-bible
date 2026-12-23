@@ -251,6 +251,7 @@ app ID and data. Users would still need to switch remotes: uninstall without `--
 With the `and-bible` repository variable `FLATPAK_REPO_ENABLED` set to `true`, the host's `scripts/github-release.sh`
 waits up to 30 minutes for the tarball to appear on the published release. If the Windows signing waiter failed, it
 checks once. It then dispatches `publish.yml` in `AndBible/flatpak` with the tag, using the maintainer's `gh` login.
+The host needs Perl to enforce time limits on these optional GitHub calls.
 `Flatpak: <run URL>` is a dispatch receipt, not a deployment result. If the run cannot be located, the script prints
 `Flatpak: started; see https://github.com/AndBible/flatpak/actions`. If the switch is off or unreadable, it prints
 `Flatpak: disabled (FLATPAK_REPO_ENABLED not true)`. No Flatpak failure changes the GitHub release's exit status.

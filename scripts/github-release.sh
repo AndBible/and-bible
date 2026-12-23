@@ -307,6 +307,23 @@ report_snap_result() (
     done
 )
 
+# A separate watchdog bounds the optional GitHub calls on Linux and macOS, even if gh handles SIGALRM itself.
+flatpak_bounded_gh() (
+    local limit="$1"; shift
+    perl -e '
+        my $limit = shift;
+        my $pid = fork();
+        exit 127 unless defined $pid;
+        if (!$pid) { exec @ARGV or exit 127; }
+        $SIG{ALRM} = sub { kill "KILL", $pid; waitpid $pid, 0; exit 124; };
+        alarm $limit;
+        waitpid $pid, 0;
+        my $status = $?;
+        alarm 0;
+        exit(($status & 127) ? 128 + ($status & 127) : $status >> 8);
+    ' "$limit" "${GH:-gh}" "$@"
+)
+
 # The official Flatpak repository repackages the production tarball. Wait for the public asset,
 # then start its publish workflow without waiting for deployment. Failures never change the release status.
 # Usage: publish_flatpak_repository <tag> [timeout_s=1800] [interval_s=30]
@@ -315,37 +332,61 @@ publish_flatpak_repository() (
     [[ "$tag" =~ ^production-[1-9][0-9]*$ ]] || return 0
 
     local asset="andbible-desktop-$tag-linux-x64.tar.gz" repo=AndBible/flatpak
-    local workflow=publish.yml deadline=$((SECONDS + timeout)) remaining ready="" dispatched_at run_url
+    local workflow=publish.yml deadline=$((SECONDS + timeout)) remaining ready="" dispatched_at run_url response error_file read_error=""
     local -a dispatch=(workflow run "$workflow" -R "$repo" -f "tag=$tag")
+    if ! error_file=$(mktemp 2>/dev/null); then
+        printf 'WARNING: Flatpak: could not create a temporary file. Once the asset is available, run: gh %s\n' "${dispatch[*]}" >&2
+        return 0
+    fi
+    trap 'rm -f "$error_file"' EXIT
     while :; do
-        # An authenticated maintainer may see a draft or an upload still in progress.
-        if [[ $(gh api --method GET "repos/{owner}/{repo}/releases/tags/$tag" \
+        remaining=$((deadline - SECONDS))
+        (( timeout == 0 )) && remaining=10
+        (( remaining > 0 )) || break
+        if response=$(flatpak_bounded_gh "$remaining" api --method GET "repos/{owner}/{repo}/releases/tags/$tag" \
             --jq ".draft == false and .prerelease == false and any(.assets[]; .name == \"$asset\" and .state == \"uploaded\")" \
-            2>/dev/null) == true ]]; then
-            ready=1
-            break
+            2>"$error_file"); then
+            read_error=""
+            if [[ "$response" == true ]] && (( timeout == 0 || SECONDS < deadline )); then
+                ready=1
+                break
+            fi
+        elif grep -q 'HTTP 404' "$error_file"; then
+            read_error=""
+        else
+            read_error=1
         fi
+        (( timeout == 0 )) && break
         remaining=$((deadline - SECONDS))
         (( remaining > 0 )) || break
         sleep "$((interval < remaining ? interval : remaining))" || break
     done
     if [[ -z "$ready" ]]; then
-        printf 'WARNING: Flatpak: %s is not on the published release. Once it is available, run: gh %s\n' \
-            "$asset" "${dispatch[*]}" >&2
+        if [[ -n "$read_error" ]]; then
+            printf 'WARNING: Flatpak: could not check the published release. Once the asset is available, run: gh %s\n' "${dispatch[*]}" >&2
+        else
+            printf 'WARNING: Flatpak: %s is not on the published release. Once it is available, run: gh %s\n' \
+                "$asset" "${dispatch[*]}" >&2
+        fi
         return 0
     fi
 
-    # Capture the time before dispatch, so a quickly registered run is not missed.
     dispatched_at=$(date -u +%Y-%m-%dT%H:%M:%SZ) || dispatched_at=""
-    if ! gh "${dispatch[@]}" >/dev/null 2>&1; then
+    if ! response=$(flatpak_bounded_gh 30 "${dispatch[@]}" 2>/dev/null); then
         printf 'WARNING: Flatpak: could not dispatch %s. Check Actions before retrying: gh %s\n' "$workflow" "${dispatch[*]}" >&2
+        return 0
+    fi
+    if [[ "$response" =~ ^https://github\.com/AndBible/flatpak/actions/runs/[0-9]+$ ]]; then
+        printf 'Flatpak: %s\n' "$response"
         return 0
     fi
     deadline=$((SECONDS + 60))
     while [[ -n "$dispatched_at" ]]; do
-        if run_url=$(gh api --method GET "repos/$repo/actions/workflows/$workflow/runs?event=workflow_dispatch&per_page=30" \
-            --jq "[.workflow_runs[] | select(.display_title == \"Publish $tag\" and .created_at >= \"$dispatched_at\")] | max_by(.created_at) | .html_url // empty" \
-            2>/dev/null) && [[ -n "$run_url" ]]; then
+        remaining=$((deadline - SECONDS))
+        (( remaining > 0 )) || break
+        if run_url=$(flatpak_bounded_gh "$remaining" api --method GET "repos/$repo/actions/workflows/$workflow/runs?event=workflow_dispatch&per_page=30" \
+            --jq "[.workflow_runs[] | select(.display_title == \"Publish $tag\" and .created_at > \"$dispatched_at\")] | if length == 1 then .[0].html_url else empty end" \
+            2>/dev/null) && (( SECONDS < deadline )) && [[ "$run_url" =~ ^https://github\.com/AndBible/flatpak/actions/runs/[0-9]+$ ]]; then
             printf 'Flatpak: %s\n' "$run_url"
             return 0
         fi
@@ -574,8 +615,6 @@ SNAP_WAITER_PID=""
 SNAP_ENABLED_VALUE=$(command "$GH" variable get SNAP_ENABLED 2>/dev/null || true)
 SNAP_ON=false
 [[ "$SNAP_ENABLED_VALUE" == true ]] && SNAP_ON=true
-FLATPAK_REPO_ON=false
-[[ "$KIND" == production && "$(command "$GH" variable get FLATPAK_REPO_ENABLED 2>/dev/null || true)" == true ]] && FLATPAK_REPO_ON=true
 if command -v "$GH" >/dev/null 2>&1; then
     gh() { command "$GH" "$@"; }   # `command`: never this function itself when GH=gh
     approve_workflow_deployments desktop.yml "$TAG_NAME" 14400 30 windows-sign "$COMMIT" "$TAG_PUSHED_AT" true \
@@ -651,6 +690,8 @@ if [[ -n "$DESKTOP_WAITER_PID" ]]; then
     fi
 fi
 if [[ "$KIND" == production ]]; then
+    FLATPAK_REPO_ON=false
+    [[ "$(flatpak_bounded_gh 10 variable get FLATPAK_REPO_ENABLED 2>/dev/null || true)" == true ]] && FLATPAK_REPO_ON=true
     if [[ "$FLATPAK_REPO_ON" == true ]]; then
         publish_flatpak_repository "$TAG_NAME" "$FLATPAK_WAIT_SECONDS"
     else

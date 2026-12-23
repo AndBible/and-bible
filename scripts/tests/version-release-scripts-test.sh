@@ -440,8 +440,15 @@ printf '%s\n' "$*" >> "$STUB_DIR/flatpak-calls"
 case "$*" in
     'variable get FLATPAK_REPO_ENABLED') printf '%s\n' "${FLATPAK_FLAG-}" ;;
     'variable get FLATHUB_ENABLED') printf '%s\n' "${FLATHUB_FLAG-}" ;;
-    'workflow run publish.yml -R AndBible/flatpak -f tag=production-101') exit "${DISPATCH_RC:-0}" ;;
+    'workflow run publish.yml -R AndBible/flatpak -f tag=production-101')
+        [[ -z "${DISPATCH_URL:-}" ]] || printf '%s\n' "$DISPATCH_URL"
+        exit "${DISPATCH_RC:-0}" ;;
     'api --method GET repos/{owner}/{repo}/releases/tags/production-101 --jq '*)
+        if [[ -n "${RELEASE_DELAY:-}" ]]; then
+            exec perl -e '$SIG{ALRM} = "IGNORE"; sleep shift; print "true\n"; open my $log, ">>", shift or die $!; print {$log} "release API finished late\n"' \
+                "$RELEASE_DELAY" "$STUB_DIR/flatpak-calls"
+        fi
+        [[ "${RELEASE_ERROR:-0}" == 0 ]] || { printf "gh: server error (HTTP 500)\n" >&2; exit 1; }
         n=$(grep -cF 'repos/{owner}/{repo}/releases/tags/production-101' "$STUB_DIR/flatpak-calls")
         name=andbible-desktop-production-101-linux-x64.tar.gz
         draft=false
@@ -454,6 +461,7 @@ case "$*" in
         fi
         printf '{"tag_name":"production-101","draft":%s,"prerelease":false,"assets":[{"name":"%s","state":"uploaded"}]}\n' "$draft" "$name" | jq -r "${@: -1}" ;;
     'api --method GET repos/AndBible/flatpak/actions/workflows/publish.yml/runs?'*)
+        if [[ -n "${LOOKUP_JSON:-}" ]]; then printf '%s\n' "$LOOKUP_JSON" | jq -r "${@: -1}"; exit; fi
         if [[ "${LOOKUP_RC:-0}" != 0 ]]; then exit "$LOOKUP_RC"; fi
         jq -r "${@: -1}" <<'JSON'
 {"workflow_runs":[
@@ -477,10 +485,10 @@ EOS
 
 flatpak_publish() (
     flatpak_stub
-    eval "$(sed -n '/^publish_flatpak_repository() (/,/^)$/p' "$REAL_REPO/scripts/github-release.sh")"
+    eval "$(sed -n -e '/^flatpak_bounded_gh() (/,/^)$/p' -e '/^publish_flatpak_repository() (/,/^)$/p' "$REAL_REPO/scripts/github-release.sh")"
     declare -F publish_flatpak_repository >/dev/null || { printf 'Missing Flatpak publish helper\n' >&2; return 1; }
     set -e
-    gh() { "$T/gh-flatpak" "$@"; }
+    export GH="$T/gh-flatpak"
     date() { printf '2026-01-02T00:00:00Z\n'; }
     sleep() { SECONDS=$((SECONDS + $1)); }
     publish_flatpak_repository "$@"
@@ -501,6 +509,38 @@ test_flatpak_starts_the_publish_and_prints_the_run() {
     [ $? -eq 0 ] || return "$(fail "publish failed: $(cat "$T/out")")"
     grep -Fxq 'workflow run publish.yml -R AndBible/flatpak -f tag=production-101' "$T/flatpak-calls" || return "$(fail 'no dispatch')"
     grep -Fxq 'Flatpak: https://github.com/AndBible/flatpak/actions/runs/11' "$T/out" || return "$(fail "wrong run: $(cat "$T/out")")"
+}
+
+test_flatpak_receipt_is_preferred() {
+    DISPATCH_URL=https://github.com/AndBible/flatpak/actions/runs/99 flatpak_publish production-101 0 1 > "$T/out" 2>&1
+    grep -Fxq 'Flatpak: https://github.com/AndBible/flatpak/actions/runs/99' "$T/out" || return "$(fail 'receipt ignored')"
+}
+
+test_flatpak_same_second_is_ambiguous() {
+    LOOKUP_JSON='{"workflow_runs":[{"display_title":"Publish production-101","created_at":"2026-01-02T00:00:00Z","html_url":"https://github.com/AndBible/flatpak/actions/runs/10"}]}' flatpak_publish production-101 0 30 > "$T/out" 2>&1
+    grep -Fxq 'Flatpak: started; see https://github.com/AndBible/flatpak/actions' "$T/out" || return "$(fail 'same-second run accepted')"
+}
+
+test_flatpak_multiple_matches_are_ambiguous() {
+    LOOKUP_JSON='{"workflow_runs":[{"display_title":"Publish production-101","created_at":"2026-01-02T00:00:01Z","html_url":"https://github.com/AndBible/flatpak/actions/runs/10"},{"display_title":"Publish production-101","created_at":"2026-01-02T00:00:02Z","html_url":"https://github.com/AndBible/flatpak/actions/runs/11"}]}' flatpak_publish production-101 0 30 > "$T/out" 2>&1
+    grep -Fxq 'Flatpak: started; see https://github.com/AndBible/flatpak/actions' "$T/out" || return "$(fail 'multiple runs accepted')"
+}
+
+test_flatpak_rejects_foreign_receipt() {
+    DISPATCH_URL=https://github.com/other/flatpak/actions/runs/99 LOOKUP_RC=1 flatpak_publish production-101 0 30 > "$T/out" 2>&1
+    grep -Fxq 'Flatpak: started; see https://github.com/AndBible/flatpak/actions' "$T/out" || return "$(fail 'foreign receipt accepted')"
+}
+
+test_flatpak_release_timeout_does_not_dispatch() {
+    RELEASE_DELAY=3 flatpak_publish production-101 1 1 > "$T/out" 2>&1
+    [ $? -eq 0 ] || return "$(fail "nonzero exit: $(cat "$T/out")")"
+    if grep -Eq '^workflow run |^release API finished late' "$T/flatpak-calls"; then return "$(fail 'release API was not stopped at the deadline')"; fi
+    grep -q '^WARNING: Flatpak:' "$T/out" || return "$(fail 'missing timeout warning')"
+}
+
+test_flatpak_release_error_is_not_missing_asset() {
+    RELEASE_ERROR=1 flatpak_publish production-101 0 1 > "$T/out" 2>&1
+    grep -qi 'could not.*check\|could not.*read' "$T/out" || return "$(fail 'release read error reported as missing asset')"
 }
 
 test_flatpak_waits_for_the_tarball() {
