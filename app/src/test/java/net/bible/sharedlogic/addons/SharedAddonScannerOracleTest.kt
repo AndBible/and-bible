@@ -160,6 +160,32 @@ class SharedAddonScannerOracleTest {
         assertEquals(android, shared)
     }
 
+    @Test fun strongsAddonsMatchAndroid() {
+        fun addon(initials: String, dir: String, path: String, create: Boolean = true, vararg single: Pair<String, String>): Book {
+            val location = folder.newFolder(dir)
+            if (create) File(location, path).also { it.parentFile.mkdirs() }.writeText("x")
+            return StubBook(Meta(initials, location, mapOf("AndBibleProvidesStrongs" to listOf(path)), mapOf(*single)))
+        }
+        val target = "AndBibleStrongsFor" to "TargetBible"
+        val books = listOf(
+            addon("Full", "a", "and-bible/strongs.sqlite3", true, target, "Version" to "1.2", "AndBibleStrongsMethod" to "ai"),
+            addon("Short", "b", "s.db", true, target),
+            addon("Missing", "m", "gone.db", false, target),
+            addon("Dots", "d", "../x.db", true, target),
+            addon("Link", "l", "link.db", false, target),
+            addon("NoTarget", "n", "s.db"),
+            book("None", "o"),
+        )
+        java.nio.file.Files.createSymbolicLink(File(folder.root, "l/link.db").toPath(), File(folder.root, "x.db").toPath())
+        inject(books)
+        val android = AndBibleAddons.providedStrongs
+        assertEquals(listOf("Full", "Short", "Missing"), android.map { it.initials })
+        assertEquals(listOf("1.2", "0", "0"), android.map { it.version })
+        assertEquals(listOf("ai", null, null), android.map { it.method })
+        assertEquals(android, SharedAddonScanner({ books }).strongsAddons())
+        assertEquals(android, net.bible.android.platform.AndroidAddonCatalog().strongsAddons)
+    }
+
     @Test fun collectionsMatchAndroid() {
         val books = listOf(
             book("A", "a", labels = "db/a.sqlite3", version = "1.2"),
