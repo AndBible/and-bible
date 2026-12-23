@@ -17,6 +17,7 @@ import net.bible.sharedlogic.platform.ReadOnlyModuleDbOpener
 import net.bible.sharedlogic.platform.host.HostReadOnlyModuleDbOpener
 import okio.Path
 import okio.Path.Companion.toPath
+import org.crosswire.jsword.book.Books
 import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
 import org.koin.dsl.module
@@ -28,11 +29,14 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 
 /** #4357: a database that is not a module (MySword's settings.mybible) is skipped; a damaged module is still reported. */
 class ForeignModuleDatabaseTest {
     private class Format(
         val fileName: String,
+        /** What the file would be registered as, were it loaded. */
+        val initials: String,
         /** A table the loader reads before anything else. */
         val metadataTable: String,
         val contentTable: String,
@@ -41,17 +45,17 @@ class ForeignModuleDatabaseTest {
     )
 
     private val mySword = Format(
-        "mysword/settings.mybible", "details", "bible",
+        "mysword/settings.mybible", "MySword-settings", "details", "bible",
         { addManuallyInstalledMySwordBooks(startupDiscovery = true) },
         { addMySwordBook(it, reportFailure = false, replaceRegistered = true) },
     )
     private val myBible = Format(
-        "mybible/settings.SQLite3", "info", "verses",
+        "mybible/settings.SQLite3", "MyBible-settings", "info", "verses",
         { addManuallyInstalledMyBibleBooks(startupDiscovery = true) },
         { addMyBibleBook(it, reportFailure = false, replaceRegistered = true) },
     )
     private val eSword = Format(
-        "esword/settings.bblx", "Details", "Bible",
+        "esword/settings.bblx", "ESword-settings", "Details", "Bible",
         { addManuallyInstalledESwordBooks(startupDiscovery = true) },
         { addESwordBook(it, reportFailure = false, replaceRegistered = true) },
     )
@@ -97,6 +101,7 @@ class ForeignModuleDatabaseTest {
         scan()
         flushModuleLoadFailures()
         assertEquals(emptyList(), emitted.map { it.text })
+        assertNull(Books.installed().getBook(initials))
     }
 
     private fun Format.assertReported() {
