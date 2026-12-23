@@ -33,7 +33,7 @@ A powerful, yet easy to use, offline Bible study application.
 - **iPhone and iPad:** [App Store](https://apps.apple.com/us/app/andbible-bible-study/id6774904527).
 - **Mac:** there is no separate macOS build. Apple Silicon Macs run the iPad app from the [App Store](https://apps.apple.com/us/app/andbible-bible-study/id6774904527); Intel Macs are not supported.
 - **Windows:** [Microsoft Store](https://apps.microsoft.com/detail/9MZ52K1LQRBZ) (recommended; it updates itself), or the MSI installer from the [latest release](https://github.com/AndBible/and-bible/releases/latest).
-- **Linux:** [Snap Store](https://snapcraft.io/andbible) (recommended), [Flatpak](https://flatpak.andbible.org), or `.deb` and AppImage from the [latest release](https://github.com/AndBible/and-bible/releases/latest).
+- **Linux:** [Snap Store](https://snapcraft.io/andbible) (recommended), [Flatpak](https://flatpak.andbible.org), [apt repository](https://deb.andbible.org) for Ubuntu and Debian, or `.deb` and AppImage from the [latest release](https://github.com/AndBible/and-bible/releases/latest).
 
 Want to try new features before they are released? Join the [beta programme on Google Play](https://play.google.com/apps/testing/net.bible.android.activity) or the [TestFlight public beta](https://testflight.apple.com/join/sB7guYsk), or download a *Beta release* from the [releases page](https://github.com/AndBible/and-bible/releases).
 
