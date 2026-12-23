@@ -59,6 +59,7 @@ internal actual fun GridChooserDialog(
             window.addFlags(LayoutParams.FLAG_LAYOUT_IN_SCREEN or LayoutParams.FLAG_LAYOUT_INSET_DECOR)
             val attributes = window.attributes
             if (Build.VERSION.SDK_INT >= 28) {
+                @Suppress("InlinedApi") // The constant is compiled in; an API 28-29 framework only stores the number.
                 attributes.layoutInDisplayCutoutMode = LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
             }
             if (Build.VERSION.SDK_INT >= 30) {

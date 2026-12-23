@@ -122,6 +122,7 @@ import net.bible.service.cloudsync.SyncableDatabaseDefinition
 import net.bible.service.cloudsync.isAvailable
 import net.bible.android.view.activity.page.Selection
 import net.bible.android.view.activity.page.buyDevelopmentLink
+import net.bible.android.view.util.locale.firstLocale
 import net.bible.service.cloudsync.CloudSync
 import net.bible.service.db.blockingAtEdge
 import net.bible.service.db.DatabaseContainer
@@ -865,7 +866,7 @@ object CommonUtils : CommonUtilsBase() {
 
     /** The BCP-47 tag of the language the app's strings resolve to (the context's first locale). */
     fun appLanguageTag(context: Context): String =
-        context.resources.configuration.locales.get(0).toLanguageTag()
+        context.resources.configuration.firstLocale.toLanguageTag()
 
     /**
      * Opens [link] in a browser immediately, no question asked -- classic `openLink`'s own `else`
