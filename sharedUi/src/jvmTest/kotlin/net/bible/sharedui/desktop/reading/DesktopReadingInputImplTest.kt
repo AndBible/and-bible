@@ -19,6 +19,7 @@ package net.bible.sharedui.desktop.reading
 import net.bible.sharedui.host.reading.FontSizeChange
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import net.bible.sharedui.components.abVerticalScroll
 import androidx.compose.ui.input.key.Key
@@ -121,7 +122,7 @@ class DesktopReadingInputImplTest {
 
     /** #4355: a page key that no element consumed scrolls the open list; without a list it stays unhandled. */
     @OptIn(androidx.compose.ui.test.ExperimentalTestApi::class)
-    @Test fun anUnconsumedPageKeyScrollsTheOpenList() = androidx.compose.ui.test.v2.runComposeUiTest {
+    @Test fun anUnconsumedPageKeyScrollsTheOpenList() = runComposeUiTest {
         assertFalse(input.onKeyEvent(ev(Key.PageDown)))
         val state = androidx.compose.foundation.ScrollState(0)
         setContent {
