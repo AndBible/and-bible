@@ -340,10 +340,12 @@ Ubuntu 22.04, Linux Mint 21 and Debian 12 cannot install it; they use the snap, 
 | Environment secret | `APT_GPG_PRIVATE_KEY` | `FLATPAK_GPG_PRIVATE_KEY` |
 
 `scripts/github-release.sh` handles Apt right after Flatpak. The switches are independent, and a failed Flatpak dispatch
-does not stop Apt, but Ctrl-C during the Flatpak wait also skips Apt. To dispatch by hand once the package is published:
+does not stop Apt, but Ctrl-C during the Flatpak wait also skips Apt. They share one 30-minute wait for their release
+assets; if Flatpak uses all of it, Apt checks once. To dispatch by hand once the package is published:
 `gh workflow run publish.yml -R AndBible/deb -f tag=<tag>`. No Apt failure changes the GitHub release's exit status.
 
-`publish.yml` checks the package against GitHub's digest and its own name, architecture and version, signs the metadata,
+`publish.yml` checks the package against GitHub's digest and its own name, architecture and version, and requires its
+build attestation: `desktop.yml` in this repository must have built it from the release tag. It then signs the metadata,
 installs, upgrades, starts and removes the app in clean containers of the three supported systems, and deploys to GitHub
 Pages. The site keeps the selected and the previous release, about 614 MB together, and must fit within 900 MB. A daily
 `check.yml` is the backup; if GitHub disables its schedule, run `gh workflow enable check.yml -R AndBible/deb`.
@@ -393,11 +395,15 @@ were in place on 2026-12-23. Check with `gh api repos/AndBible/deb/pages`.
 
 **Rollback.** apt does not downgrade by itself: users who already have the bad version keep it until they run
 `sudo apt install andbible=<version>`. A fixed higher release is therefore the normal answer. To stop more users from
-getting the bad release meanwhile, follow
-[Roll back](https://github.com/AndBible/deb#roll-back) in the repository's README. In short: disable `check.yml` and
-`APT_REPO_ENABLED`, **cancel queued and running publishes**, and dispatch the older tag with `force=true`. Dispatch the
-fixed release by hand, also with `force=true`, because otherwise the bad release returns as the previous version. Then
-enable both switches again.
+getting the bad release meanwhile, withdraw it: add its versionCode to `withdrawn.txt` in `AndBible/deb` and push to
+`main`. The push publishes the highest build that is left, and the bad one is never published again, not even as the
+previous version. The switches stay on, and the fixed release is published in the normal way. A GitHub release here is
+immutable, so its package cannot be deleted instead. Details:
+[Roll back](https://github.com/AndBible/deb#roll-back) in the repository's README.
+
+**After a publish.** GitHub Pages serves the previous `InRelease` from its cache for some minutes. The job keeps the
+live index files, so `apt update` still works then. A publish with `force=true` does not, and `apt update` may fail for a
+few minutes.
 
 **Limits.** apt has no delta updates, so every install and update downloads 307 MB. The soft Pages limit of 100 GB per
 month is about 325 downloads. Beyond that, move the files to external storage behind the same domain and keep the key.
@@ -482,4 +488,4 @@ The desktop release job waits up to 30 minutes for `build-apk.yml` to create the
 - `andbible-desktop-<tag>-linux-x64.tar.gz`
 - `andbible-desktop-<tag>-x64.msi`
 
-The update check is available only to eligible GitHub builds, not Flatpak, snap or MSIX. A `.deb` install checks only while `/etc/apt/sources.list.d/andbible.sources` does not exist; with our apt source, apt updates the app. It asks for consent before contacting GitHub, and can be changed in Settings. With consent, it requests GitHub releases at most once per 24 hours; GitHub sees the IP address and `AndBible-Desktop/<version>` user agent. No cookies or device identifier are sent. Failures are silent. A newer release opens a prompt linking to GitHub; installation remains manual.
+The update check is available only to eligible GitHub builds, not Flatpak, snap or MSIX. A production `.deb` install checks only while our apt source, `/etc/apt/sources.list.d/andbible.sources`, is absent; with the source, apt updates the app. A source with `Enabled: no`, which an Ubuntu release upgrade adds, counts as absent. Beta and test `.deb` builds always check, because the apt repository has production releases only. It asks for consent before contacting GitHub, and can be changed in Settings. With consent, it requests GitHub releases at most once per 24 hours; GitHub sees the IP address and `AndBible-Desktop/<version>` user agent. No cookies or device identifier are sent. Failures are silent. A newer release opens a prompt linking to GitHub; installation remains manual.
