@@ -101,6 +101,7 @@ class BookmarksInGraphResultTest {
             search: String?,
             showNotes: Boolean,
         ): List<BookmarkRow> = emptyList()
+        override suspend fun existingIds(ids: Set<String>): Set<String> = ids
         override fun loadSortMode(): BookmarkSortMode = BookmarkSortMode.BIBLE_ORDER
         override fun saveSortMode(mode: BookmarkSortMode) {}
         override fun loadShowNotes(): Boolean = true
