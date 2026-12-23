@@ -348,37 +348,34 @@ installs, upgrades, starts and removes the app in clean containers of the three 
 Pages. The site keeps the selected and the previous release, about 614 MB together, and must fit within 900 MB. A daily
 `check.yml` is the backup; if GitHub disables its schedule, run `gh workflow enable check.yml -R AndBible/deb`.
 
-**One-time setup (maintainer, on the host):**
+**One-time setup (maintainer, on the host):** The empty repository `AndBible/deb`, the DNS record
+(`deb.andbible.org` CNAME `andbible.github.io`), GitHub Actions as the Pages source, the custom domain and its certificate
+were in place on 2026-12-23. Check with `gh api repos/AndBible/deb/pages`.
 
-1. Create the empty public repository `AndBible/deb` and push the prepared `main` branch to it from `.local/repos/deb`.
-   The first push starts a run that is expected to fail at **Select the release**, because the site does not exist yet.
+1. Push the prepared `main` branch, before storing the secret. The push starts a run that is expected to fail at **Sign and
+   assemble the site**, because the secret is missing. With the secret in place it would publish at once.
 
    ```bash
-   gh repo create AndBible/deb --public --description "Official apt repository of AndBible"
    git -C .local/repos/deb remote add origin git@github.com:AndBible/deb.git
    git -C .local/repos/deb push -u origin main
    ```
 
-2. Allow the `signing` environment only for `main`, store the secret (requires the maintainer's YubiKey), and move the
-   encrypted key file to your own backup. It is the only readable copy, see
-   [Release secrets](release-secrets.md#apt-repository-signing-key).
+2. Allow the `signing` environment only for `main`:
 
    ```bash
    gh api -X PUT repos/AndBible/deb/environments/signing --input - <<< '{"deployment_branch_policy":{"protected_branches":false,"custom_branch_policies":true}}'
    gh api -X POST repos/AndBible/deb/environments/signing/deployment-branch-policies -f name=main
+   ```
+
+3. Store the secret (requires the maintainer's YubiKey), then move the encrypted key file to your own backup. It is the
+   only readable copy, see [Release secrets](release-secrets.md#apt-repository-signing-key).
+
+   ```bash
    gpg --decrypt .local/release/andbible-apt-signing-key.asc.gpg | gh secret set APT_GPG_PRIVATE_KEY -R AndBible/deb --env signing
    ```
 
-3. Add the DNS record `deb.andbible.org` CNAME `andbible.github.io`. Then choose GitHub Actions as the Pages source and
-   set the custom domain:
-
-   ```bash
-   gh api -X POST repos/AndBible/deb/pages -f build_type=workflow
-   gh api -X PUT repos/AndBible/deb/pages -f cname=deb.andbible.org
-   ```
-
 4. Bootstrap with `gh workflow run publish.yml -R AndBible/deb -f force=true`. `force` skips the live version check and
-   publishes only the newest release. When the certificate is ready, enable **Enforce HTTPS**
+   publishes only the newest release. When it is live, enable **Enforce HTTPS**
    (`gh api -X PUT repos/AndBible/deb/pages -F https_enforced=true`) and compare the published package with the release:
 
    ```bash
@@ -396,15 +393,11 @@ Pages. The site keeps the selected and the previous release, about 614 MB togeth
 
 **Rollback.** apt does not downgrade by itself: users who already have the bad version keep it until they run
 `sudo apt install andbible=<version>`. A fixed higher release is therefore the normal answer. To stop more users from
-getting the bad release meanwhile, publish only the older one:
-
-```bash
-gh workflow disable check.yml -R AndBible/deb
-gh variable set APT_REPO_ENABLED -R AndBible/and-bible --body false
-gh workflow run publish.yml -R AndBible/deb -f tag=production-<older-versionCode> -f force=true
-```
-
-Re-enable both only after the fixed release is live; until then avoid pushes to `main` in `AndBible/deb`.
+getting the bad release meanwhile, follow
+[Roll back](https://github.com/AndBible/deb#roll-back) in the repository's README. In short: disable `check.yml` and
+`APT_REPO_ENABLED`, **cancel queued and running publishes**, and dispatch the older tag with `force=true`. Dispatch the
+fixed release by hand, also with `force=true`, because otherwise the bad release returns as the previous version. Then
+enable both switches again.
 
 **Limits.** apt has no delta updates, so every install and update downloads 307 MB. The soft Pages limit of 100 GB per
 month is about 325 downloads. Beyond that, move the files to external storage behind the same domain and keep the key.
