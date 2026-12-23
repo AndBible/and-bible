@@ -24,6 +24,7 @@ import net.bible.android.control.download.DocumentStatus.DocumentInstallStatus
 import net.bible.android.control.download.DownloadControl
 import net.bible.android.control.download.PendingRepoInstall
 import net.bible.android.control.download.LanguageGrouping
+import net.bible.android.control.download.repo
 import net.bible.android.control.download.repoIdentity
 import net.bible.android.control.event.UserMessages
 import net.bible.android.control.versification.BookInstallWatcher
@@ -90,6 +91,7 @@ import org.crosswire.common.progress.WorkEvent
 import org.crosswire.common.progress.WorkListener
 import org.crosswire.common.util.KUri
 import org.crosswire.common.util.Language
+import org.crosswire.common.util.Version
 import org.crosswire.jsword.book.Book
 import org.crosswire.jsword.book.BookCategory
 import org.crosswire.jsword.book.Books
@@ -119,6 +121,10 @@ private const val RECOMMENDED_JSON = "recommended_documents_v2.json"
 private const val BAD_DOCS_JSON = "bad_documents.json"
 private const val DEFAULT_JSON = "default_documents_v2.json"
 private const val PSEUDO_BOOKS_JSON = "pseudo_books.json"
+
+/** Conf keys of a Strong's add-on module: the initials of its Bible, and how the numbers were made (`ai` or `manual`). */
+private const val STRONGS_FOR_KEY = "AndBibleStrongsFor"
+private const val STRONGS_METHOD_KEY = "AndBibleStrongsMethod"
 
 /**
  * The download cluster's deps builder and host baggage: the Download destination, the custom repository list and
@@ -555,8 +561,9 @@ class DownloadHost(
                     .mapIndexedNotNull { i, lang -> grouping.key(lang)?.let { it to i } }
                     .toMap()
                 // Bad documents flagged HIDE are excluded (classic filterDocuments); WARN -> badWarn.
+                val addonVersionRanks = addonVersionRanks(books)
                 books.filterNot { it.isBadDocument(session.badDocuments, BadDocumentAction.HIDE) }
-                    .map { it.toDocRow(session, grouping, langByKey) }
+                    .map { it.toDocRow(session, grouping, langByKey, addonVersionRanks) }
             }
             session.allBooks = books
             // docId is the opaque repoIdentity ("repo--initials"), unique per repo+initials.
@@ -603,6 +610,7 @@ class DownloadHost(
         session: DownloadSession,
         grouping: LanguageGrouping,
         langByKey: Map<String, LangOption>,
+        addonVersionRanks: Map<String, Int>,
     ): DocRow {
         val status = downloadControl.getDocumentStatus(this)
         val key = grouping.key(language) ?: (language.code ?: "")
@@ -624,7 +632,7 @@ class DownloadHost(
             enciphered = isEnciphered,
             canDelete = canDeleteNow(this),
             installSizeMb = sizeMb,
-        )
+        ).withStrongsAddon(this, installedDocument, addonVersionRanks)
     }
 
     /**
@@ -1059,4 +1067,42 @@ internal fun downloadErrorsMessage(
         message += strings.failedDownloadsMessage(downloadErrors.joinToString(",\n"))
     }
     return message
+}
+
+/** The initials of the Bible this Strong's add-on serves, or null when the book is not one. */
+private val Book.strongsTarget: String?
+    get() = bookMetaData.getProperty(STRONGS_FOR_KEY)?.trim()?.ifEmpty { null }
+
+/**
+ * `Book.repoIdentity` -> the rank of a Strong's add-on copy's version among the copies of the same add-on (initials
+ * ignoring case) in [books], for [DocRow.addonVersionRank]: `:sharedCore` cannot see JSword's [Version]. Equal versions
+ * share a rank; a missing or unparsable version is -1.
+ */
+internal fun addonVersionRanks(books: List<Book>): Map<String, Int> =
+    books.filter { it.strongsTarget != null }.groupBy { it.initials.lowercase() }.values.flatMap { copies ->
+        // Keyed by repoIdentity: the copies of two repositories are equal as Books.
+        val versions = copies.associate { copy ->
+            // getValues, not getProperty: the latter answers "1.0" for a missing version.
+            val version = copy.bookMetaData.getValues(SwordBookMetaData.KEY_VERSION)?.firstOrNull()
+            copy.repoIdentity to runCatching { Version(version) }.getOrNull()
+        }
+        val ascending = versions.values.filterNotNull().sorted()
+        // indexOfFirst answers -1 for a missing version.
+        versions.map { (repoIdentity, version) -> repoIdentity to ascending.indexOfFirst { it == version } }
+    }.toMap()
+
+/**
+ * This row of the repository copy [book] with its initials and, for a Strong's add-on, the fields its sub-rows need.
+ * [installed] is the installed module of the same initials. One without a repository on record is not "from another
+ * repository": `DownloadControl.getDocumentStatus` then compares versions and reports the copy itself as installed.
+ */
+internal fun DocRow.withStrongsAddon(book: Book, installed: Book?, versionRanks: Map<String, Int>): DocRow {
+    val target = book.strongsTarget ?: return copy(initials = book.initials)
+    return copy(
+        initials = book.initials,
+        addonFor = target,
+        addonIsAi = book.bookMetaData.getProperty(STRONGS_METHOD_KEY)?.trim().equals("ai", ignoreCase = true),
+        addonVersionRank = versionRanks[book.repoIdentity] ?: -1,
+        installedFromOtherRepo = installed?.repo != null && installed.repo != book.repo,
+    )
 }

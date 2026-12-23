@@ -319,8 +319,9 @@ class DocumentSelectionController(
     }
 
     /**
-     * Update one row's live download status/progress IN PLACE — deliberately without re-sorting,
-     * and without clearing an active selection.
+     * Update one document's live download status/progress IN PLACE, in every row that shows it (a Strong's
+     * add-on can be a sub-row of several Bibles) — deliberately without re-sorting, and without clearing
+     * an active selection.
      *
      * Classic sorts only in DocumentSelectionBase.filterDocuments() (a spinner/search change, or
      * after populateMasterDocumentList on refresh); DownloadActivity.doDownload issues a bare
@@ -338,26 +339,23 @@ class DocumentSelectionController(
      * a status and percentage the row already shows, and that is exactly the update that matters.
      */
     fun updateDownloadStatus(docId: String, status: DocInstallStatus, percentDone: Int, canDelete: Boolean) {
-        val idx = all.indexOfFirst { it.docId == docId }
-        if (idx < 0) return
-        val cur = all[idx]
+        val cur = all.firstOrNull { it.docId == docId } ?: return
         if (cur.installStatus == status && cur.percentDone == percentDone && cur.canDelete == canDelete) return
-        val updated = cur.copy(installStatus = status, percentDone = percentDone, canDelete = canDelete)
-        all = all.toMutableList().apply { this[idx] = updated }
-        _documents.value = all
-        val shown = _displayed.value
-        val shownIdx = shown.indexOfFirst { it.docId == docId }
-        if (shownIdx >= 0) {
-            _displayed.value = shown.toMutableList().apply { this[shownIdx] = updated }
+        fun List<DocRow>.updated() = map {
+            if (it.docId == docId) it.copy(installStatus = status, percentDone = percentDone, canDelete = canDelete) else it
         }
+        all = all.updated()
+        _documents.value = all
+        // The Strong's sub-rows are attached anew, in the same places: which copy a sub-row shows depends on the
+        // status of every copy, so installing one repository's copy also changes the sub-rows under other Bibles.
+        val addons = all.filter { it.addonFor != null }
+        fun List<DocRow>.updatedInPlace() = attachAddons(filter { it.parentDocId == null }.updated(), addons)
+        _displayed.value = _displayed.value.updatedInPlace()
         // Mirror the in-place replacement into the grouped view. Deliberately NOT a regroup: a
         // status change can move a row between STATUS groups, and doing that mid-download is the
         // same "the row jumped away from where the user left it" defect the no-re-sort rule exists
         // to prevent. The next real refilter regroups.
-        _grouped.value = _grouped.value.map { g ->
-            val i = g.rows.indexOfFirst { it.docId == docId }
-            if (i < 0) g else g.copy(rows = g.rows.toMutableList().apply { this[i] = updated })
-        }
+        _grouped.value = _grouped.value.map { g -> g.copy(rows = g.rows.updatedInPlace()) }
         // resultCount is deliberately NOT recomputed: no predicate in computeDisplayed reads
         // installStatus, so a status change can never add or remove a row from the displayed set.
     }
@@ -443,9 +441,13 @@ class DocumentSelectionController(
 
     private fun refilter() {
         clearSelection()
-        val out = computeDisplayed(all, _selectedLanguage.value, _selectedTypeFilter.value, _query.value, searchTypeFilter)
-        _displayed.value = out
-        _grouped.value = groupDocuments(out, _arrangement.value.groupBy)
+        val addons = all.filter { it.addonFor != null }
+        val out = dropAttachedAddons(
+            computeDisplayed(all, _selectedLanguage.value, _selectedTypeFilter.value, _query.value, searchTypeFilter), addons,
+        )
+        _displayed.value = attachAddons(out, addons)
+        // Attached per group, after grouping: a sub-row is in its Bible's group, whatever its own properties are.
+        _grouped.value = groupDocuments(out, _arrangement.value.groupBy).map { it.copy(rows = attachAddons(it.rows, addons)) }
         _resultCount.value = out.size
         _shownTypeFilter.value =
             if (_query.value.isNotBlank()) searchTypeFilter ?: DocTypeFilter.ALL else _selectedTypeFilter.value

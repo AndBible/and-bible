@@ -191,7 +191,7 @@ fun DocumentSelectionScreen(
         onRefresh = onRefresh,
         groups = grouped,
         groupHeaderLabel = { key -> documentGroupHeaderLabel(key, strings) },
-        itemKey = { it.docId },
+        itemKey = { it.listKey },
         emptyText = null,
     ) { row ->
         DocumentRow(

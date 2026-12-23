@@ -12,6 +12,7 @@ import net.bible.sharedcore.navigation.DocSortKey
 import net.bible.sharedcore.navigation.DocTypeFilter
 import net.bible.sharedcore.navigation.DocumentSelectionDialog
 import net.bible.sharedcore.navigation.LangOption
+import net.bible.sharedcore.navigation.attachAddons
 import net.bible.sharedcore.navigation.defaultArrangement
 import net.bible.sharedcore.navigation.groupDocuments
 import net.bible.sharedui.navigation.DocumentSelectionScreen
@@ -385,6 +386,63 @@ class DocumentSelectionGoldenTest {
                 selectionMode = true,
                 selectedIds = setOf("REC", "BAD"),
                 deleteVisible = false,
+            )
+        }
+    }
+
+    /**
+     * Strong's add-on sub-rows (#3576), attached by the production rule: not installed, downloading, installed under
+     * an installed Bible, and one add-on under the same Bible of two repositories (its docId is twice in the list).
+     */
+    private val strongsRows: List<DocRow> = run {
+        fun bible(abbreviation: String, name: String, repository: String, status: DocInstallStatus) = DocRow(
+            docId = "$repository--$abbreviation", osisId = abbreviation, abbreviation = abbreviation, name = name,
+            language = english, repository = repository, category = DocCategory.BIBLE,
+            installStatus = status, percentDone = 0, recommended = false,
+            badWarn = false, locked = false, enciphered = false, canDelete = status == DocInstallStatus.INSTALLED,
+            installSizeMb = 4.2, initials = abbreviation,
+        )
+        fun addon(target: String, size: Double, status: DocInstallStatus, ai: Boolean = true) =
+            bible("${target}Strongs", "Numbers for $target", "AndBible", status).copy(
+                category = DocCategory.AND_BIBLE, installSizeMb = size, addonFor = target, addonIsAi = ai, percentDone = 45,
+            )
+        val bibles = listOf(
+            bible("ORB", "Orchard Bible", "AndBible", DocInstallStatus.NOT_INSTALLED),
+            bible("RVB", "Riverside Bible", "AndBible", DocInstallStatus.NOT_INSTALLED),
+            bible("HTB", "Hilltop Bible", "AndBible", DocInstallStatus.INSTALLED),
+            bible("MDB", "Meadow Bible", "eBible", DocInstallStatus.NOT_INSTALLED),
+            bible("MDB", "Meadow Bible", "CrossWire", DocInstallStatus.NOT_INSTALLED),
+        )
+        attachAddons(
+            bibles,
+            bibles + listOf(
+                addon("ORB", 2.0, DocInstallStatus.NOT_INSTALLED),
+                addon("RVB", 1.8, DocInstallStatus.BEING_INSTALLED),
+                addon("HTB", 2.3, DocInstallStatus.INSTALLED),
+                addon("MDB", 1.6, DocInstallStatus.NOT_INSTALLED, ai = false),
+            ),
+        )
+    }
+
+    @Test fun download_strongsAddon() {
+        captureMatrix("Download", "strongsAddon", heightDp = 1024) {
+            screen(downloadMode = true, displayed = strongsRows, count = "5 documents")
+        }
+    }
+
+    @Test
+    @Config(sdk = [TEST_SDK], application = android.app.Application::class, qualifiers = "ar")
+    fun download_strongsAddon_rtl() {
+        captureRtl("Download", "strongsAddon", heightDp = 1024) {
+            screen(downloadMode = true, displayed = strongsRows, count = "5 documents")
+        }
+    }
+
+    @Test fun download_strongsAddonSelection() {
+        captureGolden("Download", "strongsAddonSelection", EDGE_MODE, heightDp = 1024) {
+            screen(
+                downloadMode = true, displayed = strongsRows, count = "5 documents",
+                selectionMode = true, selectedIds = setOf("AndBible--HTBStrongs", "AndBible--ORB"), deleteVisible = true,
             )
         }
     }

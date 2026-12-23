@@ -550,4 +550,105 @@ class DownloadHostTest {
             Dispatchers.resetMain()
         }
     }
+
+    // --- Strong's add-on rows (#3576) ---
+
+    private fun confBook(initials: String, vararg conf: String, repo: String? = "R1") = SwordBook(
+        SwordBookMetaData(
+            (listOf("[$initials]", "Description=$initials", "ModDrv=RawGenBook", "Category=And Bible", "Lang=en") + conf)
+                .joinToString("\n").encodeToByteArray(), initials,
+        ).apply { if (repo != null) setProperty(net.bible.service.download.DownloadManager.REPOSITORY_KEY, repo) },
+        NullBackend(),
+    )
+
+    private fun addonBook(repo: String, vararg conf: String, initials: String = "TestStrongs") =
+        confBook(initials, "AndBibleStrongsFor=TestBible", *conf, repo = repo)
+
+    @Test
+    fun addonVersionsAreRankedNumericallyPerAddon() {
+        val old = addonBook("R1", "Version=1.9")
+        val new = addonBook("R2", "Version=1.10", initials = "TESTSTRONGS")
+        val same = addonBook("R3", "Version=1.10")
+        val other = addonBook("R1", "Version=0.1", initials = "OtherStrongs")
+        val ranks = addonVersionRanks(listOf(new, old, same, other))
+        kotlin.test.assertTrue(ranks.getValue(old.repoIdentity) < ranks.getValue(new.repoIdentity), "$ranks")
+        assertEquals(ranks.getValue(new.repoIdentity), ranks.getValue(same.repoIdentity))
+        kotlin.test.assertTrue(ranks.getValue(other.repoIdentity) >= 0)
+    }
+
+    @Test
+    fun aMissingOrUnparsableAddonVersionRanksLowestWithoutAnException() {
+        val good = addonBook("R1", "Version=0.1")
+        val missing = addonBook("R2")
+        val broken = addonBook("R3", "Version=beta")
+        val huge = addonBook("R4", "Version=99999999999999")
+        val ranks = addonVersionRanks(listOf(broken, missing, huge, good))
+        assertEquals(0, ranks[good.repoIdentity])
+        for (book in listOf(missing, broken, huge)) assertEquals(-1, ranks[book.repoIdentity] ?: -1, book.repoIdentity)
+    }
+
+    @Test
+    fun onlyStrongsAddonsAreRanked() {
+        val addon = addonBook("R1", "Version=1.0")
+        assertEquals(setOf(addon.repoIdentity), addonVersionRanks(listOf(confBook("Font", "Version=1.0"), addon)).keys)
+    }
+
+    private fun mapped(book: Book, installed: Book? = null) =
+        row(book.repoIdentity, english).withStrongsAddon(book, installed, addonVersionRanks(listOf(book)))
+
+    @Test
+    fun theConfKeysFillTheAddonFieldsOfTheRow() {
+        val row = mapped(addonBook("R1", "Version=1.0", "AndBibleStrongsMethod=ai"))
+        assertEquals("TestStrongs", row.initials)
+        assertEquals("TestBible", row.addonFor)
+        assertEquals(true, row.addonIsAi)
+        assertEquals(0, row.addonVersionRank)
+        for ((method, ai) in listOf(" AI " to true, "manual" to false, "aided" to false, "" to false)) {
+            assertEquals(ai, mapped(addonBook("R1", "AndBibleStrongsMethod=$method")).addonIsAi, "method '$method'")
+        }
+        assertEquals(false, mapped(addonBook("R1")).addonIsAi)
+    }
+
+    @Test
+    fun aDocumentThatIsNotAStrongsAddonOnlyGetsItsInitials() {
+        val font = confBook("Font", "Version=1.0")
+        assertEquals(row(font.repoIdentity, english).copy(initials = "Font"), mapped(font, installed = confBook("Font", repo = "R9")))
+        assertNull(mapped(confBook("Font", "AndBibleStrongsFor=")).addonFor)
+    }
+
+    @Test
+    fun anAddonInstalledFromAnotherRepositoryIsFlagged() {
+        val copy = addonBook("R1")
+        assertEquals(true, mapped(copy, installed = addonBook("R9")).installedFromOtherRepo)
+        assertEquals(false, mapped(copy, installed = addonBook("R1")).installedFromOtherRepo)
+        assertEquals(false, mapped(copy, installed = null).installedFromOtherRepo)
+        // No repository on record (installed from a file): getDocumentStatus itself then reports it as installed.
+        assertEquals(false, mapped(copy, installed = confBook("TestStrongs", repo = null)).installedFromOtherRepo)
+    }
+
+    /** The mapping the catalogue load runs, through the partial conf loading it uses. */
+    @Test
+    fun theCatalogueRowOfAPartiallyLoadedAddonCarriesItsAddonFields() {
+        SwordBookMetaData.setPartialLoading(true)
+        val book = try {
+            addonBook("R1", "Version=1.2", "AndBibleStrongsMethod=ai")
+        } finally {
+            SwordBookMetaData.setPartialLoading(false)
+        }
+        val control = net.bible.android.control.download.DownloadControl(unused(), unused(), unused())
+        val host = host(IntSettings(), downloadControlProvider = { control })
+        host.downloadControllerFor(DocTypeFilter.ALL)
+        val session = DownloadHost::class.java.getDeclaredField("session").apply { isAccessible = true }.get(host)
+        val grouping = net.bible.android.control.download.LanguageGrouping(listOf(book.language), DesktopPlatformLocales { "en" })
+        val toDocRow = DownloadHost::class.java.declaredMethods.single { it.name == "toDocRow" }.apply { isAccessible = true }
+        val row = toDocRow.invoke(
+            host, book, session, grouping, emptyMap<String, LangOption>(), addonVersionRanks(listOf(book)),
+        ) as DocRow
+        assertEquals("R1--TestStrongs", row.docId)
+        assertEquals("TestStrongs", row.initials)
+        assertEquals("TestBible", row.addonFor)
+        assertEquals(true, row.addonIsAi)
+        assertEquals(0, row.addonVersionRank)
+        assertEquals(DocCategory.AND_BIBLE, row.category)
+    }
 }

@@ -192,6 +192,34 @@ class DocumentRowMarkersTest {
         compose.onNodeWithContentDescription(badWarnText).assertIsDisplayed()
     }
 
+    private fun addonRow(ai: Boolean) = row().copy(
+        docId = "R2--TestStrongs", name = "Numbers for a test Bible", repository = "R2", category = DocCategory.AND_BIBLE,
+        installSizeMb = 2.0, addonFor = "KJV", addonIsAi = ai, parentDocId = "KJV",
+    )
+
+    @Test fun a_strongs_sub_row_says_what_it_adds_and_whether_ai_made_it() {
+        setRow(addonRow(ai = true))
+        compose.onNodeWithText("+ Strong's numbers (AI)").assertIsDisplayed()
+        compose.onNodeWithText("2.0 MB · R2").assertIsDisplayed()
+        compose.onNodeWithText("Numbers for a test Bible", substring = true).assertDoesNotExist()
+    }
+
+    @Test fun a_strongs_sub_row_without_ai_has_no_label() {
+        setRow(addonRow(ai = false))
+        compose.onNodeWithText("+ Strong's numbers").assertIsDisplayed()
+    }
+
+    @Test fun an_ordinary_addon_row_keeps_its_own_name() {
+        setRow(addonRow(ai = true).copy(parentDocId = null))
+        compose.onNodeWithText("KJV Numbers for a test Bible").assertIsDisplayed()
+        compose.onNodeWithText("2.0 MB · English · R2").assertIsDisplayed()
+    }
+
+    @Test fun a_strongs_sub_row_keeps_the_bad_document_warning() {
+        setRow(addonRow(ai = true).copy(badWarn = true))
+        compose.onNodeWithContentDescription(badWarnText).assertIsDisplayed()
+    }
+
     /**
      * The laid-out subtitle (the node carrying the "Recommended!" caption). The UNMERGED tree is
      * mandatory: the row's `combinedClickable` merges its descendants, so a merged-tree query

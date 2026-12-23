@@ -2550,6 +2550,10 @@
     <string name="download_action">Download</string>
     <string name="download_dont_ask_again">Download, don’t ask again</string>
     <string name="download_dont_ask_again_consequence">Downloads start without this question in the future.</string>
+    <!-- Download list: a row under a Bible, for the add-on that supplies its Strong's numbers. "+" marks an addition to the Bible. -->
+    <string name="download_strongs_addon">+ Strong\'s numbers</string>
+    <!-- The same row when the numbers were made with artificial intelligence. -->
+    <string name="download_strongs_addon_ai">+ Strong\'s numbers (AI)</string>
     <string name="passphrase_did_not_work">The passphrase did not work.</string>
     <string name="try_again">Try again</string>
     <string name="interrupted_downloads_lead">Download these documents again?</string>

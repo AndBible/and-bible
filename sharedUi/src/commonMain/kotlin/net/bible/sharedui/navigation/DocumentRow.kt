@@ -74,6 +74,9 @@ private val RECOMMENDED_STAR_ARGB: Int = 0xFFFDD835.toInt()
  * Modernization note: the classic red/green lock and status colours are intentionally dropped in
  * favour of [MaterialTheme.colorScheme] tints, so black-and-white / e-ink themes degrade automatically.
  *
+ * A Strong's add-on sub-row ([DocRow.parentDocId]) has no icon: its text starts at the text column of the Bible above
+ * it, and in selection mode its checkbox is indented.
+ *
  * Built on the shared [AbDocumentListRow] anatomy (extracted round 17e-2); this function supplies
  * only the document-specific leading/trailing content.
  */
@@ -89,8 +92,13 @@ fun DocumentRow(
     onCancel: () -> Unit,
 ) {
     val strings = LocalStrings.current
+    val isSubRow = row.parentDocId != null
     AbDocumentListRow(
-        title = "${row.abbreviation} ${row.name}",
+        title = when {
+            !isSubRow -> "${row.abbreviation} ${row.name}"
+            row.addonIsAi -> strings.downloadStrongsAddonAi
+            else -> strings.downloadStrongsAddon
+        },
         subtitle = buildSubtitle(row, downloadMode, strings.recommendedDocument),
         onClick = onClick,
         onLongClick = onLongClick,
@@ -118,9 +126,13 @@ fun DocumentRow(
             // here as a sibling of the icon/checkbox box rather than moved to the trailing slot, so
             // this extraction doesn't shift it.
             Row(verticalAlignment = Alignment.CenterVertically) {
+                // Not the full 40dp to the text column: on a 320dp screen that cuts "(AI)" off a downloading row.
+                if (isSubRow && selectionMode) Spacer(Modifier.width(24.dp))
                 Box(contentAlignment = Alignment.Center) {
                     if (selectionMode) {
                         Checkbox(checked = selected, onCheckedChange = null)
+                    } else if (isSubRow) {
+                        Spacer(Modifier.width(24.dp))
                     } else {
                         Icon(
                             painter = LocalCategoryIcon.current(row.category),
@@ -209,11 +221,9 @@ private fun buildSubtitle(
         append(formatSizeMb(sizeMb))
         append(" · ")
     }
-    append(row.language.displayName)
-    if (row.repository.isNotEmpty()) {
-        append(" · ")
-        append(row.repository)
-    }
+    // A sub-row has its Bible's language, but can come from another repository.
+    val source = listOf(if (row.parentDocId == null) row.language.displayName else "", row.repository)
+    append(source.filter { it.isNotEmpty() }.joinToString(" · "))
 }
 
 /**
