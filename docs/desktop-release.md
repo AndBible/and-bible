@@ -260,8 +260,10 @@ prints `Flatpak: started; see https://github.com/AndBible/flatpak/actions`. If t
 `Flatpak: disabled (FLATPAK_REPO_ENABLED not true)`. If the switch cannot be read, it warns and prints the manual
 command. No Flatpak failure changes the GitHub release's exit status.
 
-`publish.yml` verifies the tarball digest against GitHub's release metadata, repackages it, signs the OSTree repository,
-smoke-tests installation and startup, and deploys to GitHub Pages. The signed site retains only the latest build and
+`publish.yml` first verifies the tarball digest against GitHub's release metadata and requires its build attestation:
+`desktop.yml` in this repository must have built it from the release tag. If that fails, nothing is published and the live
+site stays as it is. It then repackages the same tarball, signs the OSTree repository, smoke-tests installation and
+startup, and deploys to GitHub Pages. The signed site retains only the latest build and
 no static deltas, and must fit within 900 MB. A daily `check.yml` is a backup: it dispatches a publish if the live site
 is behind the highest complete production versionCode. GitHub may disable that schedule after 60 days without
 repository activity; manual and host dispatch of `publish.yml` still work. To restore the schedule on the host:
