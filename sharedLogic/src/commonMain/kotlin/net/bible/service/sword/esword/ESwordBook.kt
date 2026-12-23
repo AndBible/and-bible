@@ -262,6 +262,8 @@ val eSwordBible = object : BookType("ESwordBible", BookCategory.BIBLE, KeyType.V
     }
 }
 
+private val eSwordTables = setOf("details", "bible")
+
 /**
  * Opens and registers one e-Sword module. A module that cannot be opened is reported to the user (#4293) unless
  * [reportFailure] is false (the caller shows the failure itself); [deferReport] collects the report for the scan's
@@ -282,8 +284,12 @@ fun addESwordBook(
     // An open connection keeps the file locked on Windows, so it could not be put back or replaced (#4293).
     try {
         val metadata = try { state.getBookMetaData() } catch (err: SQLiteException) {
-            Log.e(TAG, "Failed to load e-Sword module $file", err)
-            if (reportFailure) net.bible.service.sword.reportModuleLoadFailure(file, err, deferReport)
+            if (net.bible.service.sword.isForeignDatabase(eSwordTables) { state.sqlDb }) {
+                Log.i(TAG, "Skipping $file: not a e-Sword module")
+            } else {
+                Log.e(TAG, "Failed to load e-Sword module $file", err)
+                if (reportFailure) net.bible.service.sword.reportModuleLoadFailure(file, err, deferReport)
+            }
             state.close()
             return false
         }

@@ -411,6 +411,8 @@ val mySwordDictionary = object: BookType("MySwordDictionary", BookCategory.DICTI
     }
 }
 
+private val mySwordTables = setOf("details", "bible", "commentary", "dictionary")
+
 /**
  * Opens and registers one MySword module. A module that cannot be opened is reported to the user (#4293) unless
  * [reportFailure] is false (the caller shows the failure itself); [deferReport] collects the report for the scan's
@@ -431,8 +433,12 @@ fun addMySwordBook(
     // An open connection keeps the file locked on Windows, so it could not be put back or replaced (#4293).
     try {
         val metadata = try { state.getBookMetaData() } catch (err: SQLiteException) {
-            Log.e(TAG, "Failed to load MySword module $file", err)
-            if (reportFailure) net.bible.service.sword.reportModuleLoadFailure(file, err, deferReport)
+            if (net.bible.service.sword.isForeignDatabase(mySwordTables) { state.sqlDb }) {
+                Log.i(TAG, "Skipping $file: not a MySword module")
+            } else {
+                Log.e(TAG, "Failed to load MySword module $file", err)
+                if (reportFailure) net.bible.service.sword.reportModuleLoadFailure(file, err, deferReport)
+            }
             state.close()
             return false
         }

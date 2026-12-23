@@ -1,5 +1,8 @@
 package net.bible.service.sword
 
+import androidx.sqlite.SQLiteConnection
+import androidx.sqlite.SQLiteException
+import net.bible.service.db.queryRows
 import org.crosswire.jsword.book.Book
 import kotlinx.atomicfu.locks.SynchronizedObject
 import kotlinx.atomicfu.locks.synchronized
@@ -8,6 +11,18 @@ import org.crosswire.jsword.book.Books
 /** Registers a driver book, distinguishing startup discovery from a new installation. */
 fun registerBook(book: Book, startupDiscovery: Boolean = false) {
     Books.installed().addBook(book, startupDiscovery)
+}
+
+/**
+ * Whether a database that failed to load was never a module: it can be read, it has tables, and none of them is one
+ * of [moduleTables] (lower case). MySword keeps such files, e.g. `settings.mybible`, beside its modules (#4357).
+ * Anything that cannot be read, has no tables at all or has a module table is a damaged module instead.
+ */
+internal fun isForeignDatabase(moduleTables: Set<String>, db: () -> SQLiteConnection): Boolean = try {
+    val tables = db().queryRows("select lower(name) from sqlite_master where type in ('table', 'view')") { it.getText(0) }
+    tables.isNotEmpty() && tables.none { it in moduleTables }
+} catch (e: SQLiteException) {
+    false
 }
 
 /**
