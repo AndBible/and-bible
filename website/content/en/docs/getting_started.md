@@ -9,7 +9,7 @@ AndBible runs on Android, iPhone, iPad, Mac, Windows and Linux. Get it from the 
 | <span class="ab-os ab-os--android"></span>Android phone or tablet | [Google Play](https://play.google.com/store/apps/details?id=net.bible.android.activity) |
 | <span class="ab-os ab-os--apple"></span>iPhone, iPad or Mac | [App Store](https://apps.apple.com/us/app/andbible-bible-study/id6774904527) |
 | <span class="ab-os ab-os--windows"></span>Windows | [Microsoft Store](https://apps.microsoft.com/detail/9MZ52K1LQRBZ) |
-| <span class="ab-os ab-os--linux"></span>Linux | [Snap Store](https://snapcraft.io/andbible) (`sudo snap install andbible`), or `.deb` or AppImage from [GitHub](https://github.com/AndBible/and-bible/releases/latest) |
+| <span class="ab-os ab-os--linux"></span>Linux | [Snap Store](https://snapcraft.io/andbible) (`sudo snap install andbible`), [Flatpak](https://flatpak.andbible.org) (`flatpak install --user https://flatpak.andbible.org/andbible.flatpakref`), or `.deb` or AppImage from [GitHub](https://github.com/AndBible/and-bible/releases/latest) |
 
 Detailed instructions and other ways to install are below. What differs between the platforms is listed in
 [Platform differences](platform_differences.md).
@@ -112,8 +112,6 @@ automatically:
 sudo snap install andbible --beta
 ```
 
-Alternatively, download one of these from the newest *Beta release* on the
-[GitHub releases page]({{ beta_release }}). Both are for 64-bit Linux (amd64 / x86_64).
 <!-- else -->
 The easiest way to install it is the [Snap Store](https://snapcraft.io/andbible) (64-bit Linux,
 amd64 / x86_64). Snap updates itself automatically:
@@ -121,8 +119,22 @@ amd64 / x86_64). Snap updates itself automatically:
 ```
 sudo snap install andbible
 ```
+<!-- end -->
 
-Alternatively, download one of these from the
+If you use Flatpak, install AndBible from its [official Flatpak repository](https://flatpak.andbible.org)
+on 64-bit Linux (amd64 / x86_64):
+
+```
+flatpak install --user https://flatpak.andbible.org/andbible.flatpakref
+```
+
+The repository offers stable releases only. Flatpak may offer to add the source of the runtime it needs.
+
+<!-- if beta -->
+For another way to try the beta, download one of these packages from the newest *Beta release* on the
+[GitHub releases page]({{ beta_release }}). Both are for 64-bit Linux (amd64 / x86_64).
+<!-- else -->
+You can also download one of these packages from the
 [latest release](https://github.com/AndBible/and-bible/releases/latest). Both are for 64-bit
 Linux (amd64 / x86_64).
 <!-- end -->
