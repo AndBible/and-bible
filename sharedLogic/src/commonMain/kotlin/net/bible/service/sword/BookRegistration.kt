@@ -1,5 +1,8 @@
 package net.bible.service.sword
 
+import androidx.sqlite.SQLiteConnection
+import androidx.sqlite.SQLiteException
+import net.bible.service.db.queryRows
 import org.crosswire.jsword.book.Book
 import kotlinx.atomicfu.locks.SynchronizedObject
 import kotlinx.atomicfu.locks.synchronized
@@ -8,6 +11,24 @@ import org.crosswire.jsword.book.Books
 /** Registers a driver book, distinguishing startup discovery from a new installation. */
 fun registerBook(book: Book, startupDiscovery: Boolean = false) {
     Books.installed().addBook(book, startupDiscovery)
+}
+
+/** The tables a MyBible, MySword or e-Sword module is read from, lower case. */
+private val moduleTables = setOf("details", "info", "bible", "verses", "commentary", "commentaries", "dictionary")
+
+/**
+ * Whether a database that failed to load was never a module: it can be read, it has tables of its own, and none of
+ * them is a module table of any SQLite format. A user reported such a `settings.mybible` file, presumably MySword's
+ * settings (#4357). Anything that cannot be read, has a module table (also another format's: a renamed module) or
+ * has no tables besides those Android and SQLite add themselves (a WAL module copied without its -wal) is a damaged
+ * module instead.
+ */
+internal fun isForeignDatabase(db: () -> SQLiteConnection): Boolean = try {
+    val tables = db().queryRows("select lower(name) from sqlite_master where type in ('table', 'view')") { it.getText(0) }
+        .filterNot { it == "android_metadata" || it.startsWith("sqlite_") }
+    tables.isNotEmpty() && tables.none { it in moduleTables }
+} catch (e: SQLiteException) {
+    false
 }
 
 /**
