@@ -474,7 +474,8 @@ class BibleView(
                     selText,
                     SearchType.PHRASE,
                     SearchControl.SearchBibleSection.ALL,
-                    ""
+                    "",
+                    expandStrongs = false, // shown in the search field
                 )
 
                 // F6 Task 8b entry point 7: retarget into the reading view's search when a Compose
