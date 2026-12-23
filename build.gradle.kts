@@ -45,6 +45,32 @@ allprojects {
     }
 }
 
+// scripts/check-api-level.sh (-PapiLevelLint): Android lint limited to "is this API newer than minSdk 23?" for :app and
+// the shared modules' Android code. Ordinary builds are not affected. The KMP library plugin has no lint of its own:
+// without com.android.lint in each module, :app's checkDependencies silently skips the shared modules.
+if (providers.gradleProperty("apiLevelLint").isPresent) {
+    fun com.android.build.api.dsl.Lint.onlyApiLevel() {
+        checkOnly += setOf("NewApi", "InlinedApi")
+        error += setOf("NewApi", "InlinedApi")
+        ignoreTestSources = true
+        abortOnError = true
+    }
+    subprojects {
+        pluginManager.withPlugin("com.android.kotlin.multiplatform.library") {
+            pluginManager.apply("com.android.lint")
+            extensions.configure<com.android.build.api.dsl.Lint> { onlyApiLevel() }
+        }
+        pluginManager.withPlugin("com.android.application") {
+            extensions.configure<com.android.build.api.dsl.ApplicationExtension> {
+                lint {
+                    onlyApiLevel()
+                    checkDependencies = true
+                }
+            }
+        }
+    }
+}
+
 tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory.get().asFile)
 }

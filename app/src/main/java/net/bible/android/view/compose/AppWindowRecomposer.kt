@@ -41,6 +41,8 @@ import net.bible.sharedui.theme.AppMotionDurationScale
  * app setting is off the system scale is still followed through [ValueAnimator.getDurationScale] (API 26+).
  */
 object AppWindowRecomposer {
+    // Public only from API 33, but the method itself is in every framework from API 26 on (as a hidden API).
+    @Suppress("NewApi")
     val motionDurationScale = AppMotionDurationScale(
         animationsDisabled = { CommonUtils.settings.disableAnimations },
         systemScale = {

@@ -125,6 +125,13 @@ Only run Android builds when testing Android-specific integration.
 - Run: `./gradlew testStandardGoogleplayDebugUnitTest`
 - For specific tests: `./gradlew testStandardGoogleplayDebugUnitTest --tests "*.BookmarkControlTest"`
 
+**API level check (for changes to Android code, `:app` or a shared module's `androidMain`)**
+- Run: `scripts/check-api-level.sh` (Android lint, `NewApi` + `InlinedApi` only; compiles the debug build first)
+- Fails when code calls an API newer than `minSdk` (23) without a version check. The unit tests cannot see this: they
+  run on `TEST_SDK` 33. To test such a branch, use `@Config(sdk = [23])`, where Robolectric has the real API 23 classes.
+- Not covered: pure JVM code (jsword, kdom, libraries).
+- There is no baseline: fix the finding, or suppress it on the smallest scope with the reason beside it.
+
 ## Key Files
 
 ### Core Application
