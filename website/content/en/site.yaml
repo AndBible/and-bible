@@ -54,6 +54,7 @@ getapp:
     - {icon: github, name: GitHub, note: "Android APK · Windows MSI · Linux .deb & AppImage", wide: true, url: "https://github.com/AndBible/and-bible/releases/latest"}
   others:
     - {name: Flatpak, url: "https://flatpak.andbible.org"}
+    - {name: apt (Ubuntu/Debian), url: "https://deb.andbible.org"}
     - {name: F-Droid, url: "https://f-droid.org/packages/net.bible.android.activity/"}
     - {name: Amazon, url: "https://www.amazon.com/Martin-Denham-And-Bible/dp/B004Z2KKYK"}
     - {name: Samsung}
