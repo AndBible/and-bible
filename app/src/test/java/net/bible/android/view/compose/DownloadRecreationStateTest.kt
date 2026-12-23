@@ -241,4 +241,46 @@ class DownloadRecreationStateTest {
         awaitHostRoute(recreated, NavRoutes.DOWNLOAD_PATTERN, ::advance)
         assertTrue("nothing was saved", service.upserts.isEmpty())
     }
+
+    /**
+     * The host keeps one Download session for many openings (compare #4362, #4364). Each opening still loads the
+     * catalogue again and drops the last one's search and selection, so nothing of the old visit is left to see.
+     */
+    @Test fun aNewOpeningLoadsTheCatalogueAgainWithoutTheLastSearchAndSelection() {
+        val activity = Robolectric.buildActivity(
+            NavHostComposeActivity::class.java,
+            NavHostComposeActivity.intentFor(ApplicationProvider.getApplicationContext(), NavRoutes.READING),
+        ).also { hosts += it }.create().start().resume().visible().get()
+        net.bible.test.awaitReadingGraph(activity, ::advance)
+        val nav = field(activity, "navController") as androidx.navigation.NavHostController
+        fun open() {
+            activity.runOnUiThread { nav.navigate(NavRoutes.download()) }
+            awaitHostRoute(activity, NavRoutes.DOWNLOAD_PATTERN, ::advance)
+        }
+        open()
+        val list = awaitController(activity)
+        awaitHostCondition("the first catalogue load ends", ::advance) { !list.loading.value || list.error.value != null }
+        // A row the catalogue does not have stands in for one that has gone stale.
+        val stale = DocRow("Stale", "osis-Stale", "Stale", "Stale", LangOption("en", "English", "en"), "repo",
+            DocCategory.BIBLE, DocInstallStatus.NOT_INSTALLED, 0, false, false, false, false, false, null)
+        list.setDocuments(listOf(stale))
+        list.openSearch()
+        list.setQuery("Stale")
+        list.enterSelection()
+        list.toggle("Stale")
+        settleFrames()
+        activity.runOnUiThread { nav.popBackStack() }
+        net.bible.test.awaitReadingGraph(activity, ::advance)
+
+        open()
+
+        awaitHostCondition("the new opening loads the catalogue again", ::advance, timeoutMs = 20_000) {
+            controller(activity)!!.documents.value.none { it.docId == "Stale" }
+        }
+        val shown = controller(activity)!!
+        assertEquals("", shown.query.value)
+        assertEquals(false, shown.searchModeActive.value)
+        assertEquals(false, shown.selectionMode.value)
+        assertEquals(emptySet<String>(), shown.selectedIds.value)
+    }
 }

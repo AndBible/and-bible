@@ -106,9 +106,9 @@ class MyDocumentPagesDeps(
  * [MyDocumentsScreen]'s platform-supplied slots, ported from classic `MyDocumentsComposeActivity`
  * (deleted by nav-graph slice 4 Task 9 -- prose, not a KDoc link, for the reason
  * [MyDocumentPagesDeps]'s own kdoc gives). This is the cluster's PARENT
- * destination and the batch's root: reached only as the host's start destination through
- * [net.bible.android.view.ScreenLauncher.MIGRATED] (nav-graph slice 4 Task 6), it navigates IN to
- * [MyDocumentPagesDeps] and must survive that child sitting on top of it.
+ * destination: the reading view's menu opens it inside the one graph, so a host sees it opened many
+ * times; it can also be the host's start destination ([net.bible.android.view.ScreenLauncher.MIGRATED]).
+ * It navigates IN to [MyDocumentPagesDeps] and must survive that child sitting on top of it.
  *
  * - [controllerFor] is a HOST-MEMOISED factory, not a per-entry one, for
  *   [net.bible.sharedui.bookmark.nav.BookmarksDeps.controllerFor]'s own reason: this destination
@@ -116,6 +116,8 @@ class MyDocumentPagesDeps(
  *   composition while that child is on top, and the controller holds view state classic's
  *   merely-paused Activity kept -- the document list, dirty flag, search query, multi-selection. A
  *   per-entry factory rebuilt on every return from the pages editor would silently drop all of it.
+ *   The host's memo key is the back-stack entry: a new entry is a new visit, with the documents read
+ *   again (issue #4364).
  *   [onResult] mirrors [MyDocumentPagesDeps.controllerFor]'s own parameter for shape parity, but
  *   nothing in [MyDocumentsController] itself calls it: unlike the pages editor's `onOpenPage`,
  *   `MyDocuments`' own "open a document" action is the arm's `onOpen` below (it needs
@@ -148,7 +150,7 @@ class MyDocumentPagesDeps(
  *   no-op the same way.
  */
 class MyDocumentsDeps(
-    val controllerFor: (onResult: (MyDocumentsResult) -> Unit) -> MyDocumentsController,
+    val controllerFor: (entry: NavBackStackEntry?, onResult: (MyDocumentsResult) -> Unit) -> MyDocumentsController,
     val title: String,
     val onImport: () -> Unit,
     val onExport: (id: Long) -> Unit,
@@ -261,7 +263,7 @@ fun NavGraphBuilder.myDocumentsNavGraph(navController: NavHostController, deps: 
         // every later call, across the pages editor sitting on top of this destination and popping
         // back off it.
         val controller = remember {
-            d.controllerFor { result ->
+            d.controllerFor(entry) { result ->
                 finished.value = true
                 deps.myDocumentsResults.deliver(navController, entry, result)
             }
