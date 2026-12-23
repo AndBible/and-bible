@@ -37,10 +37,9 @@ export type EditAction = {
     content: string | null
 }
 
-/** Set when the tapped word's Strong's number is uncertain; `ai` when the numbers were aligned by AI. */
+/** Set when the tapped word's Strong's number is uncertain. */
 export type StrongsUncertain = {
     readonly alternatives: string[]
-    readonly ai?: boolean
 }
 
 // ClientObjects.kt: OsisFragment

@@ -29,7 +29,7 @@
           <span class="strongs-number">{{ strongsKey }}</span>
         </div>
         <div v-if="uncertainties.get(strongsKey)" class="strongs-uncertain">
-          {{ uncertainties.get(strongsKey)!.ai ? strings.strongsUncertainAi : strings.strongsUncertain }}
+          {{ strings.strongsUncertain }}
           <template v-if="uncertainties.get(strongsKey)!.alternatives.length > 0">
             {{ strings.strongsAlternative }}
             <template v-for="(alternative, index) in uncertainties.get(strongsKey)!.alternatives" :key="alternative">

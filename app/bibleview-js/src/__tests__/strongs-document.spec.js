@@ -36,7 +36,6 @@ function mountDocument(osisFragments = defaultFragments) {
         [stringsKey]: {
             findAllOccurrences: "Find all",
             strongsUncertain: "Uncertain alignment.",
-            strongsUncertainAi: "Uncertain alignment (AI).",
             strongsAlternative: "Alternative:",
         },
     }}});
@@ -74,8 +73,6 @@ describe("StrongsDocument.vue", () => {
         ["repeated alternative", {alternatives: ["H0935", "G0011", "H0935", "H935"]},
             "Uncertain alignment. Alternative: H935, G11", ["ab-w://?strong=H0935", "ab-w://?strong=G0011"]],
         ["no alternatives", {alternatives: []}, "Uncertain alignment.", []],
-        ["AI alignment", {alternatives: ["H0935"], ai: true}, "Uncertain alignment (AI). Alternative: H935",
-            ["ab-w://?strong=H0935"]],
     ])("shows the uncertainty notice above the entry: %s", (_name, uncertain, text, links) => {
         const {wrapper} = mountDocument([hebrew("1961", uncertain)]);
         const notice = wrapper.get(".strongs-uncertain");

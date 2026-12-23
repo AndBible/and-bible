@@ -85,7 +85,6 @@ type TranslatedStrings = {
     lastUpdatedOn: string
     strongsAndMorph: string
     strongsUncertain: string
-    strongsUncertainAi: string
     strongsAlternative: string
     externalLink: string
     internalLink: string

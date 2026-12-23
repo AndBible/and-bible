@@ -37,7 +37,6 @@ createdAt: "Created: %s"
 lastUpdatedOn: "Last updated: %s"
 strongsAndMorph: Definition & Morphology
 strongsUncertain: "Uncertain alignment."
-strongsUncertainAi: "Uncertain alignment (AI)."
 strongsAlternative: "Alternative:"
 externalLink: Open external link
 internalLink: Open internal link
