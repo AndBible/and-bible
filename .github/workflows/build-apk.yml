@@ -82,6 +82,8 @@ jobs:
         VCODE=$(version_code)
         echo "./fastlane/metadata/android/en-US/changelogs/${VCODE}.txt" > CLPATH
         if [[ -f $(cat CLPATH) ]]; then cp $(cat CLPATH) RELEASENOTES.txt; else cat > ./RELEASENOTES.txt; fi
+        # The apt repository has stable releases only, so beta and test notes do not mention it.
+        if [[ $GITHUB_REF == refs/tags/production-* ]]; then printf '\n\nUbuntu and Debian: install from https://deb.andbible.org instead of the .deb below, and AndBible is updated with your system.\n' >> RELEASENOTES.txt; fi
 
     - name: Build with Gradle
       run: ./gradlew --console plain $GRADLE_VERSION_ARGS assembleStandardGithubRelease assembleDiscreteGithubRelease
