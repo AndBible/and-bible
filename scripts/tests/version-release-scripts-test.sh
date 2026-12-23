@@ -807,6 +807,41 @@ test_apt_runs_after_a_failed_flatpak_dispatch() {
     [[ "$hint" == *"gh $FLATPAK_DISPATCH"* && "$hint" == *"gh $APT_DISPATCH"* ]] || return "$(fail 'signing wait lacks a manual command')"
 }
 
+# package_wait <flatpak on> <apt on> <wait> <seconds that Flatpak takes>: record each publish and its time limit.
+package_wait() (
+    local helper; helper=$(sed -n '/^publish_package_repositories() {/,/^}$/p' "$REAL_REPO/scripts/github-release.sh")
+    [[ -n "$helper" ]] || { echo 'Missing helper' >&2; return 1; }
+    eval "$helper"
+    local flatpak_seconds="$4"
+    unset SECONDS; SECONDS=100
+    publish_package_repository() {
+        echo "$1 $2 $3 $5 $6"
+        [[ "$1" != Flatpak ]] || SECONDS=$((SECONDS + flatpak_seconds))
+        return 1
+    }
+    set -e
+    publish_package_repositories "$1" "$2" production-101 "$3"
+)
+
+test_package_repositories_share_one_deadline() {
+    local flatpak='Flatpak AndBible/flatpak andbible-desktop-production-101-linux-x64.tar.gz production-101'
+    local apt='Apt AndBible/deb andbible-desktop-production-101-amd64.deb production-101'
+    local expected
+    while IFS='|' read -r arguments expected; do
+        # shellcheck disable=SC2086
+        [[ $(package_wait $arguments) == "$(printf '%b' "$expected")" ]] || return "$(fail "$arguments: $(package_wait $arguments)")"
+    done <<EOF
+true true 1800 0|$flatpak 1800\\n$apt 1800
+true true 1800 600|$flatpak 1800\\n$apt 1200
+true true 1800 1800|$flatpak 1800\\n$apt 0
+true true 1800 1860|$flatpak 1800\\n$apt 0
+true true 0 5|$flatpak 0\\n$apt 0
+true false 1800 0|$flatpak 1800
+false true 1800 0|$apt 1800
+false false 1800 0|
+EOF
+}
+
 for t in $(declare -F | awk '{print $3}' | grep '^test_'); do
     [ -z "$FILTER" ] || [[ "$t" == *"$FILTER"* ]] || continue
     cur=$t; rm -f "$T/failflag"

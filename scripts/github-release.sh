@@ -409,6 +409,22 @@ publish_package_repository() (
     return 0
 )
 
+# Publish to the enabled package repositories, Flatpak first. They share one time limit: when an asset is missing, the
+# second one checks once instead of waiting for the full time again. Failures never change the release status.
+# Usage: publish_package_repositories <flatpak: true|false> <apt: true|false> <tag> <timeout_s>
+publish_package_repositories() {
+    local flatpak="$1" apt="$2" tag="$3" timeout="$4" deadline=$((SECONDS + $4)) remaining
+    if [[ "$flatpak" == true ]]; then
+        publish_package_repository Flatpak AndBible/flatpak "andbible-desktop-$tag-linux-x64.tar.gz" 'Linux tarball' \
+            "$tag" "$timeout" || true
+    fi
+    if [[ "$apt" == true ]]; then
+        remaining=$((deadline - SECONDS))
+        publish_package_repository Apt AndBible/deb "andbible-desktop-$tag-amd64.deb" 'Debian package' \
+            "$tag" "$((remaining > 0 ? remaining : 0))" || true
+    fi
+}
+
 # True when the repository variable <switch> is "true"; otherwise prints why the publish is skipped.
 # Usage: package_repository_enabled <label> <switch> <asset description> <manual command>
 package_repository_enabled() {
@@ -729,12 +745,5 @@ if [[ -n "$DESKTOP_WAITER_PID" ]]; then
         echo "Snap: disabled (SNAP_ENABLED not true)"
     fi
 fi
-if [[ "$FLATPAK_REPO_ON" == true ]]; then
-    publish_package_repository Flatpak AndBible/flatpak "andbible-desktop-$TAG_NAME-linux-x64.tar.gz" 'Linux tarball' \
-        "$TAG_NAME" "$PACKAGE_WAIT_SECONDS" || true
-fi
-if [[ "$APT_REPO_ON" == true ]]; then
-    publish_package_repository Apt AndBible/deb "andbible-desktop-$TAG_NAME-amd64.deb" 'Debian package' \
-        "$TAG_NAME" "$PACKAGE_WAIT_SECONDS" || true
-fi
+publish_package_repositories "$FLATPAK_REPO_ON" "$APT_REPO_ON" "$TAG_NAME" "$PACKAGE_WAIT_SECONDS"
 echo -e "${GREEN}GitHub release $RELEASE_NAME ($TAG_NAME) started.${NC}"
