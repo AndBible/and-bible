@@ -66,6 +66,8 @@ val DocTypeFilter.iconCategory: DocCategory?
  * @property addonIsAi the add-on's numbers were made with AI
  * @property addonVersionRank orders the repository copies of one add-on, or of the Bible of one, by version; higher is
  *   newer, -1 is unknown
+ * @property installed a copy of the module is installed, from any repository. Unlike [canDelete] also true for the only
+ *   installed Bible, and unlike [installStatus] also after a failed update
  * @property installedFromOtherRepo the module is installed, but from another repository than this copy's
  * @property placeholder the row only tells that the translation is not available; it cannot be downloaded
  * @property parentDocId set on a sub-row only: the [docId] of the Bible row it belongs to
@@ -90,6 +92,7 @@ data class DocRow(
     val addonFor: String? = null,
     val addonIsAi: Boolean = false,
     val addonVersionRank: Int = -1,
+    val installed: Boolean = false,
     val installedFromOtherRepo: Boolean = false,
     val placeholder: Boolean = false,
     val parentDocId: String? = null,
@@ -186,11 +189,11 @@ fun attachAddons(shown: List<DocRow>, all: List<DocRow>): List<DocRow> {
     }
 }
 
-/** Installed from any repository or on its way. A copy whose update failed is told by [DocRow.canDelete]. */
+/** Installed from any repository or on its way. A copy whose update failed is told by [DocRow.installed]. */
 private val DocRow.isInstalledOrComing: Boolean
     get() = when (installStatus) {
         DocInstallStatus.BEING_INSTALLED, DocInstallStatus.INSTALLED, DocInstallStatus.UPGRADE_AVAILABLE -> true
-        else -> installedFromOtherRepo || canDelete
+        else -> installedFromOtherRepo || installed
     }
 
 /**
@@ -205,11 +208,13 @@ internal fun addonToOffer(bible: DocRow, all: List<DocRow>): DocRow? {
 
 /**
  * The Bible that the Strong's add-on [addon] needs and no repository's copy of which is installed or on its way, or null
- * when it is not needed or not in the catalogue [all]. Of several copies it is the row [parentDocId] the add-on was
- * tapped under, else the one in the add-on's own repository, else the newest.
+ * when it is not needed or not in the catalogue [all]. An add-on that is itself installed asks for none. Of several
+ * copies it is the row [parentDocId] the add-on was tapped under, else the one in the add-on's own repository, else the
+ * newest.
  */
 internal fun missingBible(addon: DocRow, parentDocId: String?, all: List<DocRow>): DocRow? {
     val target = addon.addonFor ?: return null
+    if (all.any { it.addonFor != null && it.installed && it.initials.equals(addon.initials, ignoreCase = true) }) return null
     val copies = all.filter {
         it.category == DocCategory.BIBLE && !it.placeholder && it.initials.equals(target, ignoreCase = true)
     }

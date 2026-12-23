@@ -705,6 +705,7 @@ class DownloadHostTest {
         private val control: net.bible.android.control.download.DownloadControl,
         private val books: List<Book>,
         val toasts: List<String?>,
+        val applyProgress: (Map<String, net.bible.android.view.activity.download.RowDownloadStatus>) -> Unit,
     ) {
         val question get() = controller.dialog.value as net.bible.sharedcore.navigation.DocumentSelectionDialog.ConfirmDownload
 
@@ -740,7 +741,7 @@ class DownloadHostTest {
             val controller = host.downloadControllerFor(DocTypeFilter.ALL)
             val catalogue = books.toList()
             host.setDownloadCatalogue(catalogue, host.catalogueRows(catalogue, grouping(catalogue)))
-            DownloadPage(controller, control, catalogue, toasts).test()
+            DownloadPage(controller, control, catalogue, toasts, host::applyDownloadProgress).test()
         } finally {
             subscription.cancel()
             Dispatchers.resetMain()
@@ -830,5 +831,50 @@ class DownloadHostTest {
         assertEquals(false, rowOf(bible, installed = bible).installedFromOtherRepo)
         assertEquals(false, rowOf(bible).placeholder)
         assertEquals(true, rowOf(bibleBook("Not Available", "AndBiblePseudoBook=1")).placeholder)
+    }
+
+    private fun withInstalled(book: Book, test: () -> Unit) {
+        val books = org.crosswire.jsword.book.Books.installed()
+        books.addBook(book)
+        try { test() } finally { books.removeBook(book) }
+    }
+
+    private fun DownloadPage.rowOf(docId: String) = controller.documents.value.single { it.docId == docId }
+
+    @Test
+    fun aRowTellsWhetherTheModuleIsInstalled() = withInstalled(bibleBook("R1", "Version=1.0")) {
+        downloadPage(bibleBook("R1", "Version=1.0"), bibleBook("R2", "Version=1.0"), addonBook("R1")) {
+            assertEquals(listOf(true, true, false), controller.documents.value.map { it.installed })
+        }
+    }
+
+    /** The installed Bible has no module files here, so like the only installed Bible it cannot be deleted. */
+    @Test
+    fun aBibleWhoseUpdateFailedOnThisPageIsStillInstalled() =
+        downloadPage(bibleBook("R1", "Version=1.0"), addonBook("R1")) {
+            fun progress(status: DocInstallStatus) = applyProgress(
+                mapOf("R1--TestBible" to net.bible.android.view.activity.download.RowDownloadStatus(status, 0)),
+            )
+            progress(DocInstallStatus.ERROR_DOWNLOADING)
+            assertEquals(false, rowOf("R1--TestBible").installed, "a failed first download")
+            withInstalled(bibleBook("R1", "Version=1.0")) {
+                progress(DocInstallStatus.INSTALLED)
+                progress(DocInstallStatus.ERROR_DOWNLOADING)
+                val bible = rowOf("R1--TestBible")
+                assertEquals(DocInstallStatus.ERROR_DOWNLOADING to false, bible.installStatus to bible.canDelete)
+                assertEquals(true, bible.installed)
+                controller.select("R1--TestStrongs", parentDocId = "R1--TestBible")
+                assertEquals("Download “TestStrongs”?", question.message)
+            }
+        }
+
+    @Test
+    fun anInstalledAddonWithoutItsBibleAsksTheOrdinaryQuestion() = withInstalled(addonBook("R1", "Version=1.0")) {
+        downloadPage(bibleBook("R1"), addonBook("R1", "Version=1.1")) {
+            controller.select("R1--TestStrongs", parentDocId = "R1--TestBible")
+            assertEquals("Download “TestStrongs”?", question.message)
+            controller.confirmDialog()
+            assertEquals(listOf("R1--TestStrongs"), requested)
+        }
     }
 }

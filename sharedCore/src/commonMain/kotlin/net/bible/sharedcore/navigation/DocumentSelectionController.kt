@@ -343,12 +343,18 @@ class DocumentSelectionController(
      * stayed hidden on a document the user had just installed until the screen was reopened. It is
      * part of the equality short-circuit below for the same reason — the terminal event can carry
      * a status and percentage the row already shows, and that is exactly the update that matters.
+     * [installed] travels for the same reasons.
      */
-    fun updateDownloadStatus(docId: String, status: DocInstallStatus, percentDone: Int, canDelete: Boolean) {
+    fun updateDownloadStatus(docId: String, status: DocInstallStatus, percentDone: Int, canDelete: Boolean, installed: Boolean) {
         val cur = all.firstOrNull { it.docId == docId } ?: return
-        if (cur.installStatus == status && cur.percentDone == percentDone && cur.canDelete == canDelete) return
+        if (
+            cur.installStatus == status && cur.percentDone == percentDone && cur.canDelete == canDelete &&
+            cur.installed == installed
+        ) return
         fun List<DocRow>.updated() = map {
-            if (it.docId == docId) it.copy(installStatus = status, percentDone = percentDone, canDelete = canDelete) else it
+            if (it.docId == docId) {
+                it.copy(installStatus = status, percentDone = percentDone, canDelete = canDelete, installed = installed)
+            } else it
         }
         all = all.updated()
         _documents.value = all

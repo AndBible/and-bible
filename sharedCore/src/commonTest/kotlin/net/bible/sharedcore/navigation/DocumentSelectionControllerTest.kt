@@ -510,7 +510,7 @@ class DocumentSelectionControllerTest {
         assertTrue(c.selectionMode.value); assertEquals(setOf("a"), c.selectedIds.value)
 
         // A progress update on the OTHER row -> it becomes BEING_INSTALLED but stays at its index.
-        c.updateDownloadStatus("b", DocInstallStatus.BEING_INSTALLED, 30, canDelete = false)
+        c.updateDownloadStatus("b", DocInstallStatus.BEING_INSTALLED, 30, canDelete = false, installed = false)
 
         assertEquals(listOf("a", "b"), c.displayed.value.map { it.docId }) // no re-sort, no float
         val bRow = c.displayed.value.first { it.docId == "b" }
@@ -524,13 +524,13 @@ class DocumentSelectionControllerTest {
         val c = controller()
         c.setDocuments(listOf(row("a", DocCategory.BIBLE), row("b", DocCategory.BIBLE)))
         c.setTypeFilter(DocTypeFilter.ALL)
-        c.updateDownloadStatus("a", DocInstallStatus.BEING_INSTALLED, 40, canDelete = false)
+        c.updateDownloadStatus("a", DocInstallStatus.BEING_INSTALLED, 40, canDelete = false, installed = false)
         val before = c.displayed.value
         // Same status+percent -> no change, same list instance (early return).
-        c.updateDownloadStatus("a", DocInstallStatus.BEING_INSTALLED, 40, canDelete = false)
+        c.updateDownloadStatus("a", DocInstallStatus.BEING_INSTALLED, 40, canDelete = false, installed = false)
         assertTrue(before === c.displayed.value)
         // Unknown docId -> no change.
-        c.updateDownloadStatus("does-not-exist", DocInstallStatus.INSTALLED, 100, canDelete = false)
+        c.updateDownloadStatus("does-not-exist", DocInstallStatus.INSTALLED, 100, canDelete = false, installed = true)
         assertTrue(before === c.displayed.value)
     }
 
@@ -548,7 +548,7 @@ class DocumentSelectionControllerTest {
         assertFalse(c.displayed.value.first { it.docId == "a" }.canDelete)
         assertFalse(anySelectedDeletable(c.displayed.value, setOf("a")))
 
-        c.updateDownloadStatus("a", DocInstallStatus.INSTALLED, 100, canDelete = true)
+        c.updateDownloadStatus("a", DocInstallStatus.INSTALLED, 100, canDelete = true, installed = true)
 
         assertTrue(c.displayed.value.first { it.docId == "a" }.canDelete)
         assertTrue(c.documents.value.first { it.docId == "a" }.canDelete)
@@ -568,12 +568,22 @@ class DocumentSelectionControllerTest {
         c.setDocuments(listOf(row("a", DocCategory.BIBLE, status = DocInstallStatus.INSTALLED)))
         assertFalse(c.displayed.value.single().canDelete)
 
-        c.updateDownloadStatus("a", DocInstallStatus.INSTALLED, 0, canDelete = true)
+        c.updateDownloadStatus("a", DocInstallStatus.INSTALLED, 0, canDelete = true, installed = true)
         assertTrue(c.displayed.value.single().canDelete)
 
         val before = c.displayed.value
-        c.updateDownloadStatus("a", DocInstallStatus.INSTALLED, 0, canDelete = true)
+        c.updateDownloadStatus("a", DocInstallStatus.INSTALLED, 0, canDelete = true, installed = true)
         assertTrue(before === c.displayed.value)
+    }
+
+    @Test fun updateDownloadStatus_applies_installed_even_when_nothing_else_changed() {
+        val c = controller()
+        c.setDocuments(listOf(row("a", DocCategory.BIBLE, status = DocInstallStatus.INSTALLED)))
+        c.updateDownloadStatus("a", DocInstallStatus.INSTALLED, 0, canDelete = false, installed = true)
+        assertTrue(c.displayed.value.single().installed)
+        assertTrue(c.documents.value.single().installed)
+        c.updateDownloadStatus("a", DocInstallStatus.INSTALLED, 0, canDelete = false, installed = false)
+        assertFalse(c.displayed.value.single().installed)
     }
 
     /**
@@ -591,12 +601,12 @@ class DocumentSelectionControllerTest {
         )
         assertEquals(2, c.displayed.value.indexOfFirst { it.docId == "c" })
 
-        c.updateDownloadStatus("c", DocInstallStatus.BEING_INSTALLED, 0, canDelete = false)
+        c.updateDownloadStatus("c", DocInstallStatus.BEING_INSTALLED, 0, canDelete = false, installed = false)
         assertEquals(2, c.displayed.value.indexOfFirst { it.docId == "c" })
-        c.updateDownloadStatus("c", DocInstallStatus.BEING_INSTALLED, 45, canDelete = false)
+        c.updateDownloadStatus("c", DocInstallStatus.BEING_INSTALLED, 45, canDelete = false, installed = false)
         assertEquals(2, c.displayed.value.indexOfFirst { it.docId == "c" })
         assertEquals(45, c.displayed.value[2].percentDone)
-        c.updateDownloadStatus("c", DocInstallStatus.INSTALLED, 100, canDelete = false)
+        c.updateDownloadStatus("c", DocInstallStatus.INSTALLED, 100, canDelete = false, installed = true)
         assertEquals(2, c.displayed.value.indexOfFirst { it.docId == "c" })
         assertEquals(DocInstallStatus.INSTALLED, c.displayed.value[2].installStatus)
     }
@@ -605,7 +615,7 @@ class DocumentSelectionControllerTest {
         val c = controller()
         c.setDocuments(listOf(row("a", DocCategory.BIBLE), row("b", DocCategory.BIBLE)))
         assertEquals(2, c.resultCount.value)
-        c.updateDownloadStatus("a", DocInstallStatus.BEING_INSTALLED, 10, canDelete = false)
+        c.updateDownloadStatus("a", DocInstallStatus.BEING_INSTALLED, 10, canDelete = false, installed = false)
         assertEquals(2, c.resultCount.value)
     }
 
@@ -615,7 +625,7 @@ class DocumentSelectionControllerTest {
         c.setTypeFilter(DocTypeFilter.BIBLE)
         assertEquals(listOf("a"), c.displayed.value.map { it.docId })
 
-        c.updateDownloadStatus("b", DocInstallStatus.BEING_INSTALLED, 30, canDelete = false)
+        c.updateDownloadStatus("b", DocInstallStatus.BEING_INSTALLED, 30, canDelete = false, installed = false)
 
         assertEquals(listOf("a"), c.displayed.value.map { it.docId })
         assertEquals(
@@ -629,7 +639,7 @@ class DocumentSelectionControllerTest {
         val c = controller()
         val rows = listOf(row("a", DocCategory.BIBLE), row("b", DocCategory.BIBLE), row("c", DocCategory.BIBLE))
         c.setDocuments(rows)
-        c.updateDownloadStatus("c", DocInstallStatus.BEING_INSTALLED, 20, canDelete = false)
+        c.updateDownloadStatus("c", DocInstallStatus.BEING_INSTALLED, 20, canDelete = false, installed = false)
         assertEquals(2, c.displayed.value.indexOfFirst { it.docId == "c" })
 
         // A refresh re-pushes the master list, which is where classic re-sorts too.
@@ -642,7 +652,7 @@ class DocumentSelectionControllerTest {
         c.setDocuments(
             listOf(row("a", DocCategory.BIBLE), row("b", DocCategory.BIBLE), row("c", DocCategory.BIBLE)),
         )
-        c.updateDownloadStatus("c", DocInstallStatus.BEING_INSTALLED, 20, canDelete = false)
+        c.updateDownloadStatus("c", DocInstallStatus.BEING_INSTALLED, 20, canDelete = false, installed = false)
         assertEquals(2, c.displayed.value.indexOfFirst { it.docId == "c" })
 
         c.setTypeFilter(DocTypeFilter.BIBLE)
@@ -655,7 +665,7 @@ class DocumentSelectionControllerTest {
         c.enterSelection()
         c.toggle("a")
 
-        c.updateDownloadStatus("b", DocInstallStatus.BEING_INSTALLED, 5, canDelete = false)
+        c.updateDownloadStatus("b", DocInstallStatus.BEING_INSTALLED, 5, canDelete = false, installed = false)
 
         assertTrue(c.selectionMode.value)
         assertEquals(setOf("a"), c.selectedIds.value)
@@ -683,12 +693,12 @@ class DocumentSelectionControllerTest {
         c.enterSelection(); c.toggle("a")
         assertEquals(1, c.displayed.value.indexOfFirst { it.docId == "b" })
 
-        c.updateDownloadStatus("b", DocInstallStatus.BEING_INSTALLED, 30, canDelete = false)
+        c.updateDownloadStatus("b", DocInstallStatus.BEING_INSTALLED, 30, canDelete = false, installed = false)
         assertEquals(1, c.displayed.value.indexOfFirst { it.docId == "b" })
 
         // Cancel: getDocumentStatus() reverts to NOT_INSTALLED. This is the exact transition
         // refreshRowStatus() feeds through updateDownloadStatus() after the fix.
-        c.updateDownloadStatus("b", DocInstallStatus.NOT_INSTALLED, 0, canDelete = false)
+        c.updateDownloadStatus("b", DocInstallStatus.NOT_INSTALLED, 0, canDelete = false, installed = false)
 
         assertEquals(1, c.displayed.value.indexOfFirst { it.docId == "b" }) // row did not move
         assertEquals(DocInstallStatus.NOT_INSTALLED, c.displayed.value[1].installStatus)
@@ -1125,9 +1135,9 @@ class DocumentSelectionControllerTest {
         assertEquals(DocInstallStatus.NOT_INSTALLED, c.sub("R1--BetaStrongs").installStatus)
         // A download or its failure is still visible.
         c.setTypeFilter(DocTypeFilter.ALL)
-        c.updateDownloadStatus("R1--BetaStrongs", DocInstallStatus.BEING_INSTALLED, 20, canDelete = true)
+        c.updateDownloadStatus("R1--BetaStrongs", DocInstallStatus.BEING_INSTALLED, 20, canDelete = true, installed = true)
         assertEquals(DocInstallStatus.BEING_INSTALLED, c.sub("R1--Beta>R1--BetaStrongs").installStatus)
-        c.updateDownloadStatus("R1--BetaStrongs", DocInstallStatus.ERROR_DOWNLOADING, 0, canDelete = true)
+        c.updateDownloadStatus("R1--BetaStrongs", DocInstallStatus.ERROR_DOWNLOADING, 0, canDelete = true, installed = true)
         assertEquals(DocInstallStatus.ERROR_DOWNLOADING, c.sub("R1--Beta>R1--BetaStrongs").installStatus)
     }
 
@@ -1200,7 +1210,7 @@ class DocumentSelectionControllerTest {
         val groups = c.groupedKeys()
         c.enterSelection(); c.toggle("R3--BetaStrongs")
 
-        c.updateDownloadStatus("R3--BetaStrongs", DocInstallStatus.BEING_INSTALLED, 30, canDelete = true)
+        c.updateDownloadStatus("R3--BetaStrongs", DocInstallStatus.BEING_INSTALLED, 30, canDelete = true, installed = true)
 
         assertEquals(order, c.keys())
         assertEquals(groups, c.groupedKeys())
@@ -1217,7 +1227,7 @@ class DocumentSelectionControllerTest {
         val c = controller()
         c.setDocuments(listOf(bible("Beta", "R1"), bible("Beta", "R2"), addon("Beta", repo = "R1"), addon("Beta", repo = "R2")))
         assertEquals("R2--BetaStrongs", c.displayed.value.single { it.parentDocId == "R2--Beta" }.docId)
-        c.updateDownloadStatus("R1--BetaStrongs", DocInstallStatus.INSTALLED, 100, canDelete = true)
+        c.updateDownloadStatus("R1--BetaStrongs", DocInstallStatus.INSTALLED, 100, canDelete = true, installed = true)
         val subs = c.displayed.value.filter { it.parentDocId != null }
         assertEquals(listOf(DocInstallStatus.INSTALLED, DocInstallStatus.INSTALLED), subs.map { it.installStatus })
         assertTrue(subs.all { it.canDelete })
@@ -1228,7 +1238,7 @@ class DocumentSelectionControllerTest {
         val c = controller()
         c.setDocuments(listOf(bible("Alpha"), bible("Beta"), addon("Beta")))
         val sub = c.sub("R1--Beta>R1--BetaStrongs")
-        c.updateDownloadStatus("R1--Beta", DocInstallStatus.INSTALLED, 100, canDelete = true)
+        c.updateDownloadStatus("R1--Beta", DocInstallStatus.INSTALLED, 100, canDelete = true, installed = true)
         assertEquals(listOf("R1--Alpha", "R1--Beta", "R1--Beta>R1--BetaStrongs"), c.keys())
         assertEquals(DocInstallStatus.INSTALLED, c.sub("R1--Beta").installStatus)
         assertEquals(sub, c.sub("R1--Beta>R1--BetaStrongs"))
@@ -1281,8 +1291,8 @@ class DocumentSelectionControllerTest {
             assertNull(question(bible("Beta"), addon("Beta"), addon("Beta", repo = "R2", status = status)).extra, "$status")
         }
         assertNull(question(bible("Beta"), addon("Beta").copy(installedFromOtherRepo = true)).extra, "a repository not listed")
-        // A failed update: the old version is still installed, so it can be deleted.
-        assertNull(question(bible("Beta"), addon("Beta", status = DocInstallStatus.ERROR_DOWNLOADING).copy(canDelete = true)).extra)
+        // A failed update: the old version is still installed.
+        assertNull(question(bible("Beta"), addon("Beta", status = DocInstallStatus.ERROR_DOWNLOADING).copy(installed = true)).extra)
     }
 
     @Test fun of_two_addons_the_one_whose_initials_sort_first_is_offered() {
@@ -1357,7 +1367,41 @@ class DocumentSelectionControllerTest {
             assertNull(missingBible(bible("Beta"), bible("BETA", repo = "R2", status = status), addon("Beta"), parent = "R1--Beta"), "$status")
         }
         assertNull(missingBible(bible("Beta").copy(installedFromOtherRepo = true), addon("Beta")), "a repository not listed")
-        assertNull(missingBible(bible("Beta", status = DocInstallStatus.ERROR_DOWNLOADING).copy(canDelete = true), addon("Beta")))
+    }
+
+    /** The only installed Bible cannot be deleted, so canDelete does not tell that it is installed. */
+    @Test fun a_bible_whose_update_failed_is_not_missing() {
+        val failed = bible("Beta", status = DocInstallStatus.ERROR_DOWNLOADING)
+        assertNull(missingBible(failed.copy(installed = true, canDelete = false), addon("Beta")))
+        assertEquals("R1--Beta", missingBible(failed, addon("Beta")), "a failed first download")
+    }
+
+    @Test fun a_bible_installed_on_this_page_is_not_missing_after_its_update_fails() {
+        val c = controller()
+        c.setDocuments(listOf(bible("Beta"), addon("Beta")))
+        assertEquals("R1--Beta", c.missingBibleOf("R1--BetaStrongs", null)?.docId)
+        c.updateDownloadStatus("R1--Beta", DocInstallStatus.INSTALLED, 100, canDelete = false, installed = true)
+        c.updateDownloadStatus("R1--Beta", DocInstallStatus.ERROR_DOWNLOADING, 0, canDelete = false, installed = true)
+        assertNull(c.missingBibleOf("R1--BetaStrongs", null))
+    }
+
+    @Test fun an_addon_installed_on_this_page_is_not_offered_after_its_update_fails() {
+        val c = controller()
+        c.setDocuments(listOf(bible("Beta"), addon("Beta")))
+        c.updateDownloadStatus("R1--BetaStrongs", DocInstallStatus.INSTALLED, 100, canDelete = false, installed = true)
+        c.updateDownloadStatus("R1--BetaStrongs", DocInstallStatus.ERROR_DOWNLOADING, 0, canDelete = false, installed = true)
+        c.requestDownloadConfirm("R1--Beta", "Download?", ADDON_LABEL)
+        assertEquals(DocumentSelectionDialog.ConfirmDownload("Download?"), c.dialog.value)
+    }
+
+    @Test fun an_installed_addon_does_not_ask_for_its_missing_bible() {
+        val installed = addon("Beta", status = DocInstallStatus.INSTALLED).copy(installed = true)
+        assertNull(missingBible(bible("Beta"), installed))
+        assertNull(missingBible(bible("Beta"), installed.copy(installStatus = DocInstallStatus.UPGRADE_AVAILABLE), parent = "R1--Beta"))
+        // Another repository's copy of it, in the add-on filter.
+        assertNull(missingBible(bible("Beta"), installed, addon("beta", "BETASTRONGS", repo = "R2"), docId = "R2--BETASTRONGS"))
+        // Another add-on of the same Bible says nothing about this one.
+        assertEquals("R1--Beta", missingBible(bible("Beta"), installed, addon("Beta", "Other"), docId = "R1--Other"))
     }
 
     @Test fun a_bible_in_no_repository_is_not_asked_for() {

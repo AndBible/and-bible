@@ -647,6 +647,7 @@ class DownloadHost(
             locked = isLocked,
             enciphered = isEnciphered,
             canDelete = canDeleteNow(this),
+            installed = isInstalledNow(this),
             installSizeMb = sizeMb,
         ).withStrongsAddon(this, installedDocument, addonVersionRanks) { environment.versionNumber }
     }
@@ -658,6 +659,9 @@ class DownloadHost(
      */
     private fun canDeleteNow(book: Book?): Boolean =
         runCatching { book?.installedDocument?.canDelete ?: false }.getOrDefault(false)
+
+    /** Installed from any repository; re-resolved on every in-place row update, like [canDeleteNow]. */
+    private fun isInstalledNow(book: Book?): Boolean = book?.installedDocument != null
 
     /**
      * Classic's `lifecycleScope.launch { bridge.statuses.collect { applyProgress(it) } }` (`:253-255`), started and
@@ -688,6 +692,11 @@ class DownloadHost(
         }
     }
 
+    /** One progress update, as the subscription delivers it. */
+    internal fun applyDownloadProgress(statusMap: Map<String, RowDownloadStatus>) {
+        applyDownloadProgress(session ?: return, statusMap)
+    }
+
     /** Classic `applyProgress` (`:565-590`), verbatim apart from the session indirection. */
     private fun applyDownloadProgress(session: DownloadSession, statusMap: Map<String, RowDownloadStatus>) {
         if (statusMap.isEmpty()) return
@@ -697,14 +706,16 @@ class DownloadHost(
         var mirror = session.currentRows
         for ((docId, s) in statusMap) {
             // A completed install arrives HERE, not through refreshRowStatus, so this is the path on which
-            // canDelete actually flips, and it has to be re-resolved.
+            // canDelete and installed actually flip, and they have to be re-resolved.
             val canDelete = canDeleteNow(session.booksById[docId])
-            session.controller.updateDownloadStatus(docId, s.status, s.percentDone, canDelete)
+            val installed = isInstalledNow(session.booksById[docId])
+            session.controller.updateDownloadStatus(docId, s.status, s.percentDone, canDelete, installed)
             mirror = mirror.map { row ->
                 if (row.docId == docId &&
-                    (row.installStatus != s.status || row.percentDone != s.percentDone || row.canDelete != canDelete)
+                    (row.installStatus != s.status || row.percentDone != s.percentDone || row.canDelete != canDelete ||
+                        row.installed != installed)
                 ) {
-                    row.copy(installStatus = s.status, percentDone = s.percentDone, canDelete = canDelete)
+                    row.copy(installStatus = s.status, percentDone = s.percentDone, canDelete = canDelete, installed = installed)
                 } else row
             }
         }
@@ -715,12 +726,14 @@ class DownloadHost(
     private fun refreshDownloadRowStatus(session: DownloadSession, book: Book) {
         val status = downloadControl.getDocumentStatus(book)
         val canDelete = canDeleteNow(book)
+        val installed = isInstalledNow(book)
         val updated = session.currentRows.map { row ->
             if (row.docId == book.repoIdentity) {
                 row.copy(
                     installStatus = status.documentInstallStatus.toDocInstallStatus(),
                     percentDone = status.percentDone,
                     canDelete = canDelete,
+                    installed = installed,
                 )
             } else row
         }
@@ -732,6 +745,7 @@ class DownloadHost(
                 status.documentInstallStatus.toDocInstallStatus(),
                 status.percentDone,
                 canDelete,
+                installed,
             )
         }
     }
