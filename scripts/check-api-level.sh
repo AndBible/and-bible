@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# Fail when Android code calls an API newer than minSdk (23) without a version check: Android lint limited to NewApi and
+# InlinedApi, for :app and the Android code of the shared modules (#4354: such a call crashed every start on Android 6).
+#
+#   scripts/check-api-level.sh [extra Gradle arguments]
+#
+# Exit 0: no findings. Exit 1: findings (printed), a failed build, or a shared module that lint did not analyse.
+# There is no baseline on purpose. Fix a finding with a version check that lint can follow, or @RequiresApi on a function
+# whose callers check; use @Suppress("NewApi") only on the smallest scope, with the reason beside it.
+# Pure JVM code (jsword, kdom, third-party libraries) is not covered.
+set -uo pipefail
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+
+report=app/build/reports/lint-results-standardGithubDebug.txt
+log="$(mktemp)"
+trap 'rm -f "$log"' EXIT
+rm -f "$report"
+
+./gradlew --console=plain -PapiLevelLint :app:lintStandardGithubDebug "$@" >"$log" 2>&1
+status=$?
+
+if [ $status -ne 0 ]; then
+    if [ -f "$report" ] && grep -qE ': Error: .*\[(NewApi|InlinedApi)\]' "$report"; then
+        grep -E ': Error: ' "$report" | sed "s#^$PWD/##"
+        echo "check-api-level: FAILED, calls newer than minSdk (details: $report)" >&2
+    else
+        tail -40 "$log"
+        echo "check-api-level: FAILED, the build did not finish" >&2
+    fi
+    exit 1
+fi
+
+# A module without its own lint task is skipped silently, so check that each one was analysed.
+for build in $(grep -l 'android.kotlinMultiplatformLibrary' */build.gradle.kts); do
+    module="${build%%/*}"
+    if ! grep -q "^> Task :$module:lintAnalyzeAndroidMain" "$log"; then
+        echo "check-api-level: FAILED, lint did not analyse :$module" >&2
+        exit 1
+    fi
+done
+echo "check-api-level: OK, no NewApi/InlinedApi findings"

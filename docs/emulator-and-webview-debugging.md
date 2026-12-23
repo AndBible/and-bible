@@ -98,6 +98,7 @@ profile):
 | AVD | API | Device | Use |
 |---|---|---|---|
 | `screenshot_phone` | 36 | Pixel 6 Pro | default |
+| `t9_api23` | 23 | Pixel 3 | our `minSdk`; image not in the golden image (`sdkmanager 'system-images;android-23;google_apis;x86_64'`); stock WebView 44, see below |
 | `t9_api28` | 28 | Pixel 3 | stock WebView 69, below the app's floor of 83 (old-WebView notice) |
 | `t9_api29` | 29 | Pixel 3 | stock WebView 74 |
 | `t9_api30`, `t9_api34` | 30, 34 | Pixel 4, Pixel 6 | the API 30-34 inset and cutout path |
@@ -113,6 +114,20 @@ adb install -r -d webview-91.apk
 adb shell cmd webviewupdate set-webview-implementation com.android.webview
 adb shell dumpsys webviewupdate | grep 'Current WebView'
 ```
+
+API 23 (`t9_api23`) refuses the sideload (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`) and has no `webviewupdate`. Replace the
+system WebView in the throwaway AVD instead. Use WebView 101 (`android13-release`, `minSdk` 23): 91 passes the app's version
+check but leaves the text blank, because the bundle needs `Object.hasOwn` (Chrome 93).
+
+```bash
+ANDBIBLE_EMU_WRITABLE_SYSTEM=1 scripts/andbible-emu.sh boot t9_api23
+adb root && adb remount && adb shell rm -r /system/app/webview && adb shell 'stop; sleep 2; start'
+adb install -r webview-101.apk
+```
+
+Android 6's compiler has an x86-only bug: a float comparison with NaN counts as equal. A release (R8) build therefore
+crashes on this AVD when the reading view opens ("The offset was read before being initialized"). Before installing a release
+build, run `adb shell setprop dalvik.vm.dex2oat-filter interpret-only` (until the next reboot). Debug builds are not affected.
 
 In jailbee `ANDROID_AVD_HOME` is container-local (`~/.local/share/android-avd`), so every container
 starts from a fresh AVD. AVDs used to live in the shared `~/.android`, where containers collided
