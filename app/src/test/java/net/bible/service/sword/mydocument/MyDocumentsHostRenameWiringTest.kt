@@ -139,6 +139,7 @@ class MyDocumentsHostRenameWiringTest {
                 }
             },
             restoredDocumentsSearch = { null },
+            consumeRestoredDocumentsSearch = {},
             restoredPages = { null },
             consumeRestoredPages = {},
         )
@@ -148,7 +149,7 @@ class MyDocumentsHostRenameWiringTest {
             NavResultChannel { },
             beforeSwitchDocument = {},
         )
-        val controller = deps.myDocuments.controllerFor { }
+        val controller = deps.myDocuments.controllerFor(null) { }
         // The first load runs asynchronously on the host scope; wait for it to publish the row.
         val row = withContext(Dispatchers.Default) {
             withTimeout(10_000) {

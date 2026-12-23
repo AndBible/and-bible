@@ -14,7 +14,7 @@ import net.bible.sharedcore.bookmark.SearchMode
  * The value snapshot the nav host saves for the bookmark, label and My Documents screens (one session per host),
  * decoded from the saved state at startup. Each destination consumes its part when it re-composes; later saves
  * keep carrying the unconsumed parts. The manager and editor fields are cleared at their exits, the bookmark list's
- * ([listEntryId] to [awaitingManager]) when its visit resumes; [documentsSearch] is not cleared.
+ * ([listEntryId] to [awaitingManager]) and the documents list's ([documentsSearch]) when their visit resumes.
  *
  * [listEntryId] is the id of the list's navigation back-stack entry, which survives a recreation: the list's fields
  * are restored into that visit only, never into one opened later (issue #4362).
@@ -38,8 +38,14 @@ data class BookmarkRecreationState(
     val cloudFilters: CloudFiltersValue? = null,
 )
 
+/** Documents list search + selection; [entryId] is the visit they belong to, like [BookmarkRecreationState.listEntryId]. */
 @Serializable
-data class MyDocumentsSearchValue(val query: String, val searchOpen: Boolean, val selectedInitials: Set<String>) {
+data class MyDocumentsSearchValue(
+    val query: String,
+    val searchOpen: Boolean,
+    val selectedInitials: Set<String>,
+    val entryId: String? = null,
+) {
     fun toSnapshot() = net.bible.sharedcore.mydocuments.MyDocumentsSearchSnapshot(query, searchOpen, selectedInitials)
 }
 

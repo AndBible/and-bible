@@ -25,7 +25,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -99,6 +101,7 @@ import net.bible.sharedui.components.AbMenuItem
 import net.bible.sharedui.components.AbMultiSelectSheet
 import net.bible.sharedui.components.AbOverflowMenu
 import net.bible.sharedui.nav.NavResultChannel
+import net.bible.sharedui.nav.awaitEntryGone
 import net.bible.sharedui.strings.Strings
 
 private const val TAG_MANAGE_LABELS = "ManageLabelsNavHost"
@@ -249,8 +252,7 @@ class BookmarkHost(
     /**
      * The value snapshot decoded from the saved state: a fallback each destination consumes when it re-composes,
      * and which later saves keep carrying until then. The manager/editor fields are cleared at their exits, the
-     * bookmark list's when its visit resumes ([bookmarksControllerFor]). [BookmarkRecreationState.documentsSearch] is
-     * not cleared: the My Documents host keeps one session per host.
+     * bookmark list's when its visit resumes ([bookmarksControllerFor]), the My Documents parts by their own host.
      */
     private var restoredBookmarks: BookmarkRecreationState? = restored
 
@@ -421,35 +423,53 @@ class BookmarkHost(
         private set
 
     /**
-     * Ends [session]'s visit once its entry has left the back stack, whichever way (Back, the up-arrow, a picked
-     * bookmark, or a pop to the reading view from outside). [NavBackStackEntry.id] rather than the object: a
-     * `launchSingleTop` navigation replaces the object and keeps the visit's id.
+     * Ends [session]'s visit once its entry [entryId] has left the back stack.
      */
-    private fun endVisitOf(session: BookmarksSession, nav: NavHostController) {
+    private fun endVisitOf(session: BookmarksSession, entryId: String, nav: NavHostController) {
         shell.hostScope.launch {
-            nav.currentBackStack.first { stack -> stack.none { it.id == session.entryId } }
+            nav.awaitEntryGone(entryId)
             session.left = true
             // A load of this visit that finished later would replace the bookmarks behind the next visit's rows:
             // BookmarksServiceImpl keeps those of the most recent load, whoever asked.
             session.loads.cancel()
-            val managerOpen = nav.currentBackStack.value.any { it.destination.route == NavRoutes.MANAGE_LABELS_PATTERN }
-            if (session.awaitingManageLabels && !managerOpen && manageLabelsResults?.pending?.value == null) {
-                // The label manager went with the list and answered nothing: this claim must not take the answer to
-                // somebody else's request later.
-                session.awaitingManageLabels = false
-                session.pendingAssign = null
-                session.restoredAssignIds = null
-            }
-            dropEndedVisit(session)
+            settleEndedLabelRequest(session, nav)
         }
     }
 
     /**
+     * Sees the label request of a visit that is over through to its end. The answer is still written to the
+     * bookmarks it was asked for; [BookmarksManageLabelsCollector] serves only [bookmarksSession], which may be a
+     * newer visit, and the reading view under the label manager drops an answer it did not ask for. A label manager
+     * that went away without an answer ends the request: left open, it would take the answer to a later one.
+     */
+    private suspend fun settleEndedLabelRequest(session: BookmarksSession, nav: NavHostController) {
+        val results = manageLabelsResults
+        if (session.awaitingManageLabels && results != null) {
+            val manager = nav.currentBackStack.value.lastOrNull { it.destination.route == NavRoutes.MANAGE_LABELS_PATTERN }
+            val answer = if (manager == null) results.consume() else coroutineScope {
+                // An answer is published before the label manager's entry is popped.
+                val claim = async { results.pending.first { it != null }; results.consume() }
+                nav.awaitEntryGone(manager.id)
+                if (claim.isCompleted) claim.await() else null.also { claim.cancel() }
+            }
+            if (answer != null) applyBookmarksManageLabelsResult(answer, session = session)
+            else if (session.awaitingManageLabels) {
+                session.awaitingManageLabels = false
+                session.pendingAssign = null
+                session.restoredAssignIds = null
+            }
+        }
+        dropEndedVisit(session)
+    }
+
+    /**
      * Reloads the list after a write [session] asked for. The write may end after the user has left the list, or has
-     * opened it again: then the visit that is open now is the one to show it.
+     * opened it again: then the visit that is open now is the one to show it, and what the user has selected there
+     * since stays selected.
      */
     private fun refreshList(session: BookmarksSession) {
-        (bookmarksSession?.second ?: session).controller.refresh()
+        val open = bookmarksSession?.second ?: session
+        open.controller.refresh(keepSelection = open !== session)
     }
 
     /** Forgets [session] if its visit is over and no label request of it is still open. */
@@ -518,7 +538,7 @@ class BookmarkHost(
             )
         }
         val nav = navController
-        if (entry != null && nav != null) endVisitOf(session, nav)
+        if (entry != null && nav != null) endVisitOf(session, entry.id, nav)
         return session.controller
     }
 
@@ -616,6 +636,9 @@ class BookmarkHost(
                     is LabelAssignOutcome.Expand -> {
                         session.awaitingManageLabels = true
                         navigateToManageLabels(outcome.data)
+                        // The list was removed under the sheet: nothing else follows this request any more.
+                        val nav = navController
+                        if (session.left && nav != null) shell.hostScope.launch { settleEndedLabelRequest(session, nav) }
                     }
                     LabelAssignOutcome.Cancelled -> if (session.pendingAssign === bookmarks) {
                         session.pendingAssign = null
@@ -1594,7 +1617,7 @@ class BookmarkHost(
                     // The editor's answer is published before its entry is popped, and LabelAssignSheetHost takes it.
                     // An entry popped with no answer (iOS/desktop openReading pops to the reading route) would leave
                     // the sheet EDITING and every later request waiting on labelAssignRequests: end it as a cancel.
-                    nav.currentBackStack.first { stack -> stack.none { it.id == entry.id } }
+                    nav.awaitEntryGone(entry.id)
                     if (binding.editorEntry === entry) binding.editorEntry = null
                     if (stillEditing() && labelEditResults?.pending?.value == null) {
                         dropLabelEditSession(entry)
