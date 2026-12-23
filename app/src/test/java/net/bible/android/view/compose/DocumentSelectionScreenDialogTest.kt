@@ -20,16 +20,25 @@ package net.bible.android.view.compose
 import android.os.SystemClock
 import android.view.MotionEvent
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
 import net.bible.android.TEST_SDK
 import net.bible.service.common.DisplayColorMode
 import net.bible.sharedcore.navigation.ChooserError
+import net.bible.sharedcore.navigation.DocCategory
 import net.bible.sharedcore.navigation.DocGroupBy
+import net.bible.sharedcore.navigation.DocInstallStatus
+import net.bible.sharedcore.navigation.DocRow
 import net.bible.sharedcore.navigation.DocTypeFilter
 import net.bible.sharedcore.navigation.DocumentSelectionDialog
+import net.bible.sharedcore.navigation.LangOption
 import net.bible.sharedcore.navigation.ProceedAnswer
+import net.bible.sharedcore.navigation.attachAddons
 import net.bible.sharedcore.navigation.defaultArrangement
+import net.bible.sharedcore.navigation.groupDocuments
 import net.bible.sharedui.ProvideAppLocals
 import net.bible.sharedui.navigation.DocumentSelectionScreen
 import net.bible.sharedui.theme.AbTheme
@@ -62,8 +71,11 @@ class DocumentSelectionScreenDialogTest {
     private var dismissCalls = 0
     private var confirmProceedAnswer: ProceedAnswer? = null
     private var dismissProceedCalls = 0
+    private val clicked = mutableListOf<DocRow>()
+    private val longClicked = mutableListOf<DocRow>()
+    private val downloaded = mutableListOf<DocRow>()
 
-    private fun show(dialog: DocumentSelectionDialog) = compose.setContent {
+    private fun show(dialog: DocumentSelectionDialog, rows: List<DocRow> = emptyList()) = compose.setContent {
         ProvideAppLocals {
             AbTheme(darkTheme = false, colorMode = DisplayColorMode.NORMAL, disableAnimations = true) {
                 DocumentSelectionScreen(
@@ -72,7 +84,7 @@ class DocumentSelectionScreenDialogTest {
                     loading = false,
                     isRefreshing = false,
                     onRefresh = {},
-                    grouped = emptyList(),
+                    grouped = groupDocuments(rows, DocGroupBy.NONE),
                     languages = emptyList(),
                     selectedLanguage = null,
                     typeFilters = emptyList(),
@@ -101,9 +113,9 @@ class DocumentSelectionScreenDialogTest {
                     onRepositoryChange = {},
                     onRememberChange = {},
                     onResetArrangement = {},
-                    onRowClick = {},
-                    onRowLongClick = {},
-                    onDownload = {},
+                    onRowClick = { clicked += it },
+                    onRowLongClick = { longClicked += it },
+                    onDownload = { downloaded += it },
                     onCancel = {},
                     onSelectionAbout = {},
                     onSelectionDelete = {},
@@ -259,5 +271,28 @@ class DocumentSelectionScreenDialogTest {
         compose.onNodeWithText("OK").performClick()
         assertEquals(1, dismissCalls)
         assertEquals(0, confirmCalls)
+    }
+
+    /** The callbacks of a Strong's sub-row (#3576) get the sub-row itself: the add-on's id and the Bible row it is under. */
+    @Test fun aSubRowHandsItselfToTheRowCallbacks() {
+        val bible = DocRow(
+            docId = "R1--ORB", osisId = "ORB", abbreviation = "ORB", name = "Orchard Bible",
+            language = LangOption("en", "English", "en"), repository = "R1", category = DocCategory.BIBLE,
+            installStatus = DocInstallStatus.INSTALLED, percentDone = 0, recommended = false, badWarn = false,
+            locked = false, enciphered = false, canDelete = false, installSizeMb = 4.2, initials = "ORB",
+        )
+        val addon = bible.copy(
+            docId = "R2--ORBStrongs", initials = "ORBStrongs", repository = "R2", category = DocCategory.AND_BIBLE,
+            installStatus = DocInstallStatus.NOT_INSTALLED, addonFor = "ORB",
+        )
+        show(DocumentSelectionDialog.None, attachAddons(listOf(bible), listOf(bible, addon)))
+        val subRow = compose.onNodeWithText("+ Strong's numbers")
+        subRow.performClick()
+        subRow.performTouchInput { longClick() }
+        compose.onNodeWithContentDescription("Download").performClick()
+        val expected = listOf("R2--ORBStrongs" to "R1--ORB")
+        assertEquals(expected, clicked.map { it.docId to it.parentDocId })
+        assertEquals(expected, longClicked.map { it.docId to it.parentDocId })
+        assertEquals(expected, downloaded.map { it.docId to it.parentDocId })
     }
 }

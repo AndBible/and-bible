@@ -666,13 +666,11 @@ class DownloadHostTest {
             as net.bible.sharedcore.platform.AppEnvironment
         val host = host(IntSettings(), downloadControlProvider = { control }, environment = environment)
         host.downloadControllerFor(DocTypeFilter.ALL)
-        val session = DownloadHost::class.java.getDeclaredField("session").apply { isAccessible = true }.get(host)
-        val grouping = net.bible.android.control.download.LanguageGrouping(listOf(book.language), DesktopPlatformLocales { "en" })
-        val toDocRow = DownloadHost::class.java.declaredMethods.single { it.name == "toDocRow" }.apply { isAccessible = true }
-        return toDocRow.invoke(
-            host, book, session, grouping, emptyMap<String, LangOption>(), addonVersionRanks(listOf(book)),
-        ) as DocRow
+        return host.catalogueRows(listOf(book), grouping(listOf(book))).single()
     }
+
+    private fun grouping(books: List<Book>) =
+        net.bible.android.control.download.LanguageGrouping(books.map { it.language }, DesktopPlatformLocales { "en" })
 
     /** Through the partial conf loading the catalogue uses. */
     @Test

@@ -553,31 +553,42 @@ class DownloadHost(
             }
             val rows = withContext(Dispatchers.Default) {
                 val grouping = LanguageGrouping(books.mapNotNull { it.language })
-                val langByKey: Map<String, LangOption> = grouping.representatives.mapNotNull { lang ->
-                    val key = grouping.key(lang) ?: return@mapNotNull null
-                    key to LangOption(lang.code ?: "", lang.name, key)
-                }.toMap()
                 // classic sortLanguages(representatives) order -> groupingKey -> rank index.
                 session.langRank = downloadControl.sortLanguages(grouping.representatives)
                     .mapIndexedNotNull { i, lang -> grouping.key(lang)?.let { it to i } }
                     .toMap()
-                // Bad documents flagged HIDE are excluded (classic filterDocuments); WARN -> badWarn.
-                val addonVersionRanks = addonVersionRanks(books)
-                books.filterNot { it.isBadDocument(session.badDocuments, BadDocumentAction.HIDE) }
-                    .map { it.toDocRow(session, grouping, langByKey, addonVersionRanks) }
+                catalogueRows(books, grouping)
             }
-            session.allBooks = books
-            // docId is the opaque repoIdentity ("repo--initials"), unique per repo+initials.
-            session.booksById = books.associateBy { it.repoIdentity }
-            // Progress events already carry repoIdentity as DocumentStatus.id, and docId == repoIdentity now, so
-            // the bridge's repoIdentity -> docId map is the identity.
-            session.bridge.setRepoIdentityMap(books.associate { it.repoIdentity to it.repoIdentity })
-            session.currentRows = rows
-            setDownloadDocuments(rows)
+            setDownloadCatalogue(books, rows)
         } catch (e: Exception) {
             Log.e(TAG_DOWNLOAD, "Error loading download documents", e)
             session.controller.showError()
         }
+    }
+
+    /** The list rows of the catalogue [books]. Bad documents flagged HIDE are excluded (classic filterDocuments); WARN -> badWarn. */
+    internal fun catalogueRows(books: List<Book>, grouping: LanguageGrouping): List<DocRow> {
+        val session = session ?: return emptyList()
+        val langByKey: Map<String, LangOption> = grouping.representatives.mapNotNull { lang ->
+            val key = grouping.key(lang) ?: return@mapNotNull null
+            key to LangOption(lang.code ?: "", lang.name, key)
+        }.toMap()
+        val addonVersionRanks = addonVersionRanks(books)
+        return books.filterNot { it.isBadDocument(session.badDocuments, BadDocumentAction.HIDE) }
+            .map { it.toDocRow(session, grouping, langByKey, addonVersionRanks) }
+    }
+
+    /** Publishes a loaded catalogue: the [books] behind the commands and their [rows] for the list. */
+    internal fun setDownloadCatalogue(books: List<Book>, rows: List<DocRow>) {
+        val session = session ?: return
+        session.allBooks = books
+        // docId is the opaque repoIdentity ("repo--initials"), unique per repo+initials.
+        session.booksById = books.associateBy { it.repoIdentity }
+        // Progress events already carry repoIdentity as DocumentStatus.id, and docId == repoIdentity now, so
+        // the bridge's repoIdentity -> docId map is the identity.
+        session.bridge.setRepoIdentityMap(books.associate { it.repoIdentity to it.repoIdentity })
+        session.currentRows = rows
+        setDownloadDocuments(rows)
     }
 
     /** Resolve the initial filter against the catalogue once; refreshes must preserve even an explicit All pick. */
