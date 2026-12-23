@@ -94,8 +94,11 @@ class BookmarkListVisitTest {
         activity: NavHostComposeActivity,
         vararg expected: BookmarkEntities.BaseBookmarkWithNotes,
     ): BookmarksController {
+        val previous = listOrNull(activity)
         activity.runOnUiThread { nav(activity).navigate(NavRoutes.bookmarks()) }
         awaitHostRoute(activity, NavRoutes.BOOKMARKS_PATTERN, ::advance)
+        // The route is published before the arm builds its controller; an ended visit may still be held by a request.
+        await("the new visit gets its own controller") { listOrNull(activity).let { it != null && it !== previous } }
         return awaitRows(activity, *expected)
     }
 
@@ -135,8 +138,8 @@ class BookmarkListVisitTest {
             )
         }
 
-    private fun label(name: String): BookmarkEntities.Label = runBlocking {
-        control.insertOrUpdateLabel(BookmarkEntities.Label(new = true).apply { this.name = name })
+    private fun label(name: String, color: Int? = null): BookmarkEntities.Label = runBlocking {
+        control.insertOrUpdateLabel(BookmarkEntities.Label(new = true).apply { this.name = name; color?.let { this.color = it } })
     }
 
     private fun labelsOf(bookmark: BookmarkEntities.BaseBookmarkWithNotes): Set<String> =
@@ -320,6 +323,65 @@ class BookmarkListVisitTest {
         await("the label manager is built") { managerOrNull(recreated) != null }
         assertNull("no list is open under this label manager", listOrNull(recreated))
         recreated.runOnUiThread { nav(recreated).popBackStack() }
+        awaitReadingGraph(recreated, ::advance)
+
+        assertEquals(emptySet<String>(), openList(recreated, first).selection.value)
+    }
+
+    /** Work of the last visit that ends after the list was opened again must show in the list the user sees. */
+    @Test fun anAssignmentThatEndsAfterTheListWasReopenedShowsInTheNewVisit() {
+        val target = bookmark("Psalms 119:1")
+        val grace = label("Grace", color = 0xFF123456.toInt())
+        val activity = readingHost()
+        openList(activity, target).apply { enterSelection(target.id.toString()); assignSelected() }
+        val sheets = activity.appHosts.bookmark.labelAssignSheets
+        await("the assign sheet opens") { sheets.current != null }
+        val request = sheets.current!!
+        activity.runOnUiThread { nav(activity).popBackStack() }
+        awaitReadingGraph(activity, ::advance)
+        val reopened = openList(activity, target)
+
+        val data = ManageLabelsContract.ManageLabelsData.fromJSON(request.data).apply { selectedLabels.add(grace.id) }
+        request.finish(LabelAssignOutcome.Assigned(data.toJSON(), bookmarkLabelsChanged = true))
+
+        awaitHostCondition("the visible list shows the new label", ::advance, timeoutMs = 20_000) {
+            reopened.rows.value.singleOrNull()?.labelColors == listOf(grace.color)
+        }
+        assertSame(reopened, listOrNull(activity))
+    }
+
+    /** The bookmarks behind the rows are one map in a singleton service: an ended visit must not replace it. */
+    @Test fun anEndedVisitDoesNotReloadOverTheOpenOne() {
+        val plain = bookmark("Psalms 119:1")
+        val labelled = bookmark("John 3:16", label("Grace"))
+        val activity = readingHost()
+        val old = openList(activity, plain, labelled)
+        old.setFilter(old.filterLabels.value.single { it.displayName == "Grace" }.index)
+        awaitRows(activity, labelled)
+        activity.runOnUiThread { nav(activity).popBackStack() }
+        awaitReadingGraph(activity, ::advance)
+        openList(activity, plain, labelled)
+
+        activity.runOnUiThread { old.refresh() }
+        val settleUntil = System.nanoTime() + 1_000_000_000L
+        while (System.nanoTime() < settleUntil) {
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).runOneTask(); Thread.sleep(10)
+        }
+
+        val service: net.bible.android.view.activity.bookmark.BookmarksServiceImpl = GlobalContext.get().get()
+        assertEquals(setOf(plain.id, labelled.id), service.loadedBookmarks().map { it.id }.toSet())
+    }
+
+    /** The saved list state names its visit: covered at the recreation and popped unseen, it is not given to the next. */
+    @Test fun aSavedVisitPoppedBeforeItWasShownAgainIsNotGivenToTheNext() {
+        val first = bookmark("Psalms 119:1")
+        val activity = readingHost()
+        openList(activity, first).enterSelection(first.id.toString())
+        activity.runOnUiThread { nav(activity).navigate(NavRoutes.AI_TOOL_INFO) }
+        awaitHostRoute(activity, NavRoutes.AI_TOOL_INFO, ::advance)
+
+        val recreated = recreate(activity, NavRoutes.AI_TOOL_INFO)
+        recreated.runOnUiThread { nav(recreated).popBackStack(NavRoutes.READING, inclusive = false) }
         awaitReadingGraph(recreated, ::advance)
 
         assertEquals(emptySet<String>(), openList(recreated, first).selection.value)

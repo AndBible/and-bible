@@ -20,8 +20,12 @@ import androidx.navigation.NavBackStackEntry
 import androidx.savedstate.read
 import androidx.navigation.NavHostController
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -128,6 +132,9 @@ class BookmarksSession(
      * for is still open, once that has been answered (see [BookmarkHost.bookmarksSession]).
      */
     var left = false
+
+    /** Runs the controller's loads only; cancelled when the visit ends. Writes run in scopes that outlive it. */
+    lateinit var loads: CoroutineScope
 
     /**
      * Where a picked bookmark goes: re-pointed by every `bookmarksControllerFor` call, because this session (and its
@@ -422,6 +429,9 @@ class BookmarkHost(
         shell.hostScope.launch {
             nav.currentBackStack.first { stack -> stack.none { it.id == session.entryId } }
             session.left = true
+            // A load of this visit that finished later would replace the bookmarks behind the next visit's rows:
+            // BookmarksServiceImpl keeps those of the most recent load, whoever asked.
+            session.loads.cancel()
             val managerOpen = nav.currentBackStack.value.any { it.destination.route == NavRoutes.MANAGE_LABELS_PATTERN }
             if (session.awaitingManageLabels && !managerOpen && manageLabelsResults?.pending?.value == null) {
                 // The label manager went with the list and answered nothing: this claim must not take the answer to
@@ -432,6 +442,14 @@ class BookmarkHost(
             }
             dropEndedVisit(session)
         }
+    }
+
+    /**
+     * Reloads the list after a write [session] asked for. The write may end after the user has left the list, or has
+     * opened it again: then the visit that is open now is the one to show it.
+     */
+    private fun refreshList(session: BookmarksSession) {
+        (bookmarksSession?.second ?: session).controller.refresh()
     }
 
     /** Forgets [session] if its visit is over and no label request of it is still open. */
@@ -469,6 +487,7 @@ class BookmarkHost(
 
         val session = BookmarksSession(entry?.id)
         session.onSelectBookmark = onSelectBookmark
+        session.loads = shell.hostScope.let { CoroutineScope(it.coroutineContext + SupervisorJob(it.coroutineContext[Job])) }
         // Only the visit that was saved is resumed; one opened after it starts fresh.
         val restored = restoredBookmarks?.takeIf { it.filter == initialFilterIndex && it.listEntryId == entry?.id }
         restored?.let {
@@ -477,7 +496,7 @@ class BookmarkHost(
         }
         session.controller = BookmarksController(
             service = bookmarksService,
-            scope = shell.hostScope,
+            scope = session.loads,
             initialFilterIndex = initialFilterIndex,
             onSelectBookmark = { id, listPosition ->
                 val labelNo = session.controller.selectedFilterIndex.value
@@ -678,12 +697,12 @@ class BookmarkHost(
                     val settings = loadedWorkspaceSettings()
                     windowControl.windowRepository.updateRecentLabels(resultData.selectedLabels.toList())
                     settings.updateFrom(resultData)
-                    session.controller.refresh()
+                    refreshList(session)
                 }
             }
         } else {
             loadedWorkspaceSettings().updateFrom(resultData)
-            session.controller.refresh()
+            refreshList(session)
         }
     }
 
@@ -704,7 +723,7 @@ class BookmarkHost(
         }
         shell.hostScope.launch {
             write.join()
-            session.controller.refresh()
+            refreshList(session)
         }
     }
 
@@ -714,7 +733,7 @@ class BookmarkHost(
             val bibleBookmarks = bookmarksService.loadedBookmarks()
                 .filterIsInstance<BookmarkEntities.BibleBookmarkWithNotes>()
             platform.exportBookmarksCsv(bibleBookmarks)
-            session.controller.refresh()
+            refreshList(session)
         }
     }
 
@@ -722,7 +741,7 @@ class BookmarkHost(
     private fun importBookmarksCsv(session: BookmarksSession) {
         shell.hostScope.launch(Dispatchers.Main) {
             platform.importBookmarksCsv()
-            session.controller.refresh()
+            refreshList(session)
         }
     }
 
