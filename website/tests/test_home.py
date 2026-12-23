@@ -439,10 +439,10 @@ def test_getapp_offers_every_platform(content, tmp_path):
     build(content, out, data=tmp_path / "data", docs=False)
     bar = (out / "index.html").read_text().split('class="getapp__bar"')[1].split('class="phone"')[0]
     assert "Windows" in bar and "Linux" in bar
-    snap = 'href="https://snapcraft.io/andbible"'
-    flatpak = 'href="https://flatpak.andbible.org"'
-    assert flatpak in bar, "Offer Flatpak in the stable downloads"
-    assert bar.index(snap) < bar.index(flatpak), "List the Snap Store before Flatpak"
+    buttons = re.findall(r'<a class="store"[^>]*>', bar)
+    assert len(buttons) % 2 == 0, "Avoid an empty cell in the two-column download grid"
+    hint = re.search(r'<p class="getapp__hint">(.*?)</p>', bar, re.S).group(1)
+    assert '<a href="https://flatpak.andbible.org">Flatpak</a>' in hint
 
 
 def test_meta_and_hero_name_every_platform(content):
