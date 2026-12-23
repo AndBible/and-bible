@@ -272,20 +272,19 @@ gh workflow enable check.yml -R AndBible/flatpak
 
 **One-time setup and recovery (maintainer, on the host):**
 
-1. The dedicated signing key was already created on 2026-12-23. Copy the encrypted file
-   `.local/release/andbible-flatpak-signing-key.asc.gpg` to offline backup before proceeding: it is the sole key source
-   until the GitHub secret is set. Its recovery requirements and fingerprint are in
+1. The dedicated signing key was created on 2026-12-23. The maintainer keeps the encrypted private key,
+   `andbible-flatpak-signing-key.asc.gpg`, in their own backup. Its recovery requirements and fingerprint are in
    [Release secrets](release-secrets.md#flatpak-repository-signing-key). The public half is
-   `.local/release/andbible-flatpak.asc`, also committed as `keys/andbible-flatpak.asc` in `AndBible/flatpak`.
+   `keys/andbible-flatpak.asc` in `AndBible/flatpak`.
 2. Push the prepared `AndBible/flatpak` `main` branch. The first push starts a run expected to fail at **Select the
    release** because the site does not yet have a certificate.
 3. From the host's `and-bible` checkout, configure the `signing` environment to allow only `main`, then decrypt the
-   existing backup directly into its GitHub secret (requires the maintainer's YubiKey):
+   backup copy directly into its GitHub secret (requires the maintainer's YubiKey):
 
    ```bash
    gh api -X PUT repos/AndBible/flatpak/environments/signing --input - <<< '{"deployment_branch_policy":{"protected_branches":false,"custom_branch_policies":true}}'
    gh api -X POST repos/AndBible/flatpak/environments/signing/deployment-branch-policies -f name=main
-   gpg --decrypt .local/release/andbible-flatpak-signing-key.asc.gpg | gh secret set FLATPAK_GPG_PRIVATE_KEY -R AndBible/flatpak --env signing
+   gpg --decrypt /path/to/andbible-flatpak-signing-key.asc.gpg | gh secret set FLATPAK_GPG_PRIVATE_KEY -R AndBible/flatpak --env signing
    ```
 
 4. DNS is already configured. In the repository's Pages settings choose **GitHub Actions** as the source and set
