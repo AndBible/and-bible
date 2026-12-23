@@ -18,6 +18,8 @@ package net.bible.android.control.page.window
 
 import android.os.Looper
 import androidx.sqlite.execSQL
+import fi.sykero.kdom.Element
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -37,6 +39,7 @@ import net.bible.service.cloudsync.documents.DocumentSyncSettings
 import net.bible.service.common.CommonUtils
 import net.bible.service.db.openSqlite
 import net.bible.service.device.speak.AbstractSpeakTests
+import net.bible.service.sword.SwordContentFacade
 import net.bible.sharedcore.cloud.DocumentSyncStarter
 import net.bible.sharedcore.platform.AppCoroutineScope
 import net.bible.sharedcore.platform.OrderedLauncher
@@ -58,6 +61,11 @@ import org.crosswire.jsword.book.FeatureType
 import org.crosswire.jsword.book.basic.DefaultBookMetaData
 import org.crosswire.jsword.book.strongs.StrongsOverlayProvider
 import org.crosswire.jsword.book.strongs.StrongsOverlays
+import org.crosswire.jsword.book.strongs.StrongsTokenizer
+import org.crosswire.jsword.book.strongs.verseCheck
+import org.crosswire.jsword.book.sword.NullBackend
+import org.crosswire.jsword.book.sword.SwordBookMetaData
+import org.crosswire.jsword.book.sword.SwordGenBook
 import org.crosswire.jsword.index.IndexStatus
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -143,6 +151,7 @@ class StrongsAddonLiveChangeTest {
         Books.installed().removeBooksListener(watcher.listener)
         KoinJavaComponent.get<BookInstallWatcher>(BookInstallWatcher::class.java).startListening()
         StrongsOverlays.provider = savedProvider
+        SwordContentFacade.clearCaches()
         savedStatus.forEach { (book, status) -> book.indexStatus = status }
         runBlocking { launcher.join("book-install"); launcher.join("book-install-auto-upload") }
         scope.coroutineContext[Job]!!.cancel()
@@ -150,14 +159,14 @@ class StrongsAddonLiveChangeTest {
     }
 
     /** What an event carries: only the conf values, because on removal the files are gone already. */
-    private fun addonBook(target: String?): Book {
-        val meta = DefaultBookMetaData(null, "Addon", BookCategory.AND_BIBLE)
+    private fun addonBook(target: String?, initials: String = "Addon"): Book {
+        val meta = DefaultBookMetaData(null, initials, BookCategory.AND_BIBLE)
         target?.let { meta.setProperty("AndBibleStrongsFor", it) }
         return mock(Book::class.java).also {
             `when`(it.bookMetaData).thenReturn(meta)
-            `when`(it.initials).thenReturn("Addon")
-            `when`(it.name).thenReturn("Addon")
-            `when`(it.abbreviation).thenReturn("Addon")
+            `when`(it.initials).thenReturn(initials)
+            `when`(it.name).thenReturn(initials)
+            `when`(it.abbreviation).thenReturn(initials)
             `when`(it.language).thenReturn(Language("en"))
             `when`(it.bookCategory).thenReturn(BookCategory.AND_BIBLE)
         }
@@ -169,6 +178,12 @@ class StrongsAddonLiveChangeTest {
             it.execSQL("CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
             it.execSQL("CREATE TABLE verse (osisId TEXT PRIMARY KEY, chk INTEGER NOT NULL, tags TEXT NOT NULL) WITHOUT ROWID")
             it.execSQL("INSERT INTO meta VALUES ('format', '1')")
+            // The first word of each verse. The check comes from the installed text, so none of it is written here.
+            for (verse in chapter) {
+                val osis = (target.bookMetaData as SwordBookMetaData).filter.toOSIS(target, verse, target.getRawText(verse))
+                val tokens = StrongsTokenizer.tokens(osis).map { token -> token.text }
+                if (tokens.isNotEmpty()) it.execSQL("INSERT INTO verse VALUES ('${verse.getOsisID()}', ${verseCheck(tokens)}, '0=H1')")
+            }
         }
         return StrongsAddonRef("Addon", target.initials.lowercase(), "1.0", file.toOkioPath())
     }
@@ -186,6 +201,15 @@ class StrongsAddonLiveChangeTest {
         val messages = ShadowLog.getLogs().map { it.msg }
         ShadowLog.clear()
         return messages.count { it == "updateText ${onTarget.hashCode()}" } to messages.count { it == "updateText ${onOther.hashCode()}" }
+    }
+
+    private val chapter get() = target.getKey("Gen.1")
+
+    /** How many words of [chapter] have a number, read as the windows read it. */
+    private fun numbersShown(): Int {
+        fun count(element: Element): Int =
+            element.children.sumOf { (if (it.getAttributeValue("lemma") == "strong:H01") 1 else 0) + count(it) }
+        return count(SwordContentFacade.readOsisFragment(target, chapter, testCoreStrings()))
     }
 
     private val targetHasStrongs get() = target.hasFeature(FeatureType.STRONGS_NUMBERS)
@@ -209,9 +233,93 @@ class StrongsAddonLiveChangeTest {
         addons = listOf(addonRef())
         watcher.listener.bookAdded(event(addonBook(target.initials), added = true, startupDiscovery = true))
         assertTrue(targetHasStrongs)
-        watcher.listener.bookAdded(event(addonBook(null), added = true))
+        watcher.listener.bookAdded(event(addonBook(null, "Fonts"), added = true))
         awaitChange()
         assertEquals(0 to 0, loads())
+    }
+
+    /** An add-on in JSword's own list, where installing it again replaces it. */
+    private fun installedAddon(target: String): Book = SwordGenBook(SwordBookMetaData("""
+        [Addon]
+        Description=Addon
+        ModDrv=RawGenBook
+        Category=And Bible
+        Lang=en
+        AndBibleStrongsFor=$target
+    """.trimIndent().encodeToByteArray(), "Addon"), NullBackend())
+
+    /** JSword reports only the new add-on, whose conf has taken the place of the old one. */
+    @Test fun anAddonThatMovesToAnotherBibleChangesBoth() {
+        val third = Books.installed().getBook("ISV")!!
+        val thirdStatus = third.indexStatus
+        // Installed before the watcher listens, as at a start of the app.
+        Books.installed().removeBooksListener(watcher.listener)
+        Books.installed().addBook(installedAddon(target.initials), startupDiscovery = true)
+        try {
+            watcher.startListening()
+            val bibles = listOf(target, other, third)
+            bibles.forEach { it.indexStatus = IndexStatus.DONE } // without a usable file, so a check ends in UNDONE
+            Books.installed().addBook(installedAddon(other.initials))
+            awaitChange()
+            assertEquals(1 to 1, loads())
+            assertEquals(listOf(IndexStatus.UNDONE, IndexStatus.UNDONE, IndexStatus.DONE), bibles.map { it.indexStatus })
+
+            Books.installed().addBook(installedAddon(other.initials))
+            awaitChange()
+            assertEquals("the first Bible is no longer concerned", 0 to 1, loads())
+        } finally {
+            third.indexStatus = thirdStatus
+            Books.installed().removeBook(Books.installed().getBook("Addon")!!)
+        }
+    }
+
+    @Test fun anAddonThatNoLongerNamesABibleChangesTheOldOne() {
+        watcher.listener.bookAdded(event(addonBook(target.initials), added = true))
+        awaitChange()
+        assertEquals(1 to 0, loads())
+        target.indexStatus = IndexStatus.DONE
+        watcher.listener.bookAdded(event(addonBook(null), added = true))
+        awaitChange()
+        assertEquals(1 to 0, loads())
+        assertEquals(IndexStatus.UNDONE, target.indexStatus)
+        watcher.listener.bookRemoved(event(addonBook(null), added = false))
+        awaitChange()
+        assertEquals("it served no Bible any more", 0 to 0, loads())
+    }
+
+    /** What was rendered before is cached, and a window that reads between the two steps must not bring it back. */
+    @Test fun theCachedChapterGetsAndLosesTheNumbers() {
+        watcher.betweenStrongsClears = { numbersShown() }
+        assertEquals(0, numbersShown())
+        addons = listOf(addonRef())
+        assertEquals("cached", 0, numbersShown())
+        watcher.listener.bookAdded(event(addonBook(target.initials), added = true))
+        val installed = numbersShown()
+        assertTrue("$installed", installed > 20)
+
+        addons = emptyList()
+        watcher.listener.bookRemoved(event(addonBook(target.initials), added = false))
+        assertEquals(0, numbersShown())
+        awaitChange()
+    }
+
+    /** A render that was under way during the install puts its chapter in the cache after it was cleared. */
+    @Test fun aChapterCachedJustAfterTheInstallIsReadAgain() {
+        val gate = CompletableDeferred<Unit>()
+        launcher.launch("strongs-addon") { gate.await() }
+        try {
+            addons = listOf(addonRef())
+            watcher.listener.bookAdded(event(addonBook(target.initials.lowercase()), added = true))
+            val provider = StrongsOverlays.provider
+            StrongsOverlays.provider = null
+            assertEquals(0, numbersShown())
+            StrongsOverlays.provider = provider
+            assertEquals("cached", 0, numbersShown())
+        } finally {
+            gate.complete(Unit)
+        }
+        awaitChange()
+        assertTrue(numbersShown() > 20)
     }
 
     /** The installed Bible that has the add-on is another object after any install, and it can be the last one to arrive. */

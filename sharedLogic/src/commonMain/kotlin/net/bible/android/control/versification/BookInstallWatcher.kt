@@ -17,6 +17,8 @@
 package net.bible.android.control.versification
 
 import androidx.annotation.VisibleForTesting
+import kotlinx.atomicfu.locks.SynchronizedObject
+import kotlinx.atomicfu.locks.synchronized
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.withContext
@@ -64,7 +66,19 @@ class BookInstallWatcher(
     @VisibleForTesting
     var beforeWrite: suspend () -> Unit = {}
 
+    /** For tests only: runs after the Strong's add-ons are cleared and before the texts rendered with them are. */
+    @VisibleForTesting
+    var betweenStrongsClears: () -> Unit = {}
+
     private val strongsAddons = StrongsAddonProvider(catalog = { addonCatalog.strongsAddons })
+
+    private val strongsTargetsLock = SynchronizedObject()
+
+    /**
+     * The Bible that each installed Strong's add-on serves, both by initials. JSword reports a replacement only as the
+     * new book, when the conf that named the previous Bible is gone.
+     */
+    private val strongsTargets = HashMap<String, String>()
 
     private val docDao get() = DatabaseContainer.instance.repoDb.swordDocumentInfoDao()
 
@@ -84,6 +98,12 @@ class BookInstallWatcher(
             registered = listener
             strongsAddons.clear() // books that were registered before anyone listened
             StrongsOverlays.provider = strongsAddons
+        }
+        // Outside the monitor, because the list takes the lock of Books. The confs are in memory. What an event told since
+        // the listener was added is newer than this list.
+        for (book in Books.installed().getBooks()) {
+            val target = book.bookMetaData.getProperty(STRONGS_TARGET_KEY) ?: continue
+            synchronized(strongsTargetsLock) { strongsTargets.getOrPut(book.initials) { target } }
         }
     }
 
@@ -126,37 +146,59 @@ class BookInstallWatcher(
                     }
                 }
             }
-            addonCatalog.clearCaches()
-            strongsAddons.clear()
-            SwordContentFacade.clearCaches()
-            if (!startupDiscovery) launchStrongsChange(book)
+            clearAddonCaches()
+            val targets = changedStrongsTargets(book, installed = true)
+            if (!startupDiscovery) launchStrongsChange(targets)
         }
 
         override fun bookRemoved(ev: BooksEvent) {
             // Document sync: local uninstall does NOT propagate to the cloud by default.
             // "Remove from sync" (tombstone) is an explicit action in CloudDocumentsActivity.
-            addonCatalog.clearCaches()
-            strongsAddons.clear()
+            clearAddonCaches()
             val book = ev.book!!
             launcher.launch(DB_KEY) { DatabaseContainer.writeGate.pass { removeBookFromDb(book) } }
-            SwordContentFacade.clearCaches()
-            launchStrongsChange(book)
+            launchStrongsChange(changedStrongsTargets(book, installed = false))
         }
     }
 
     /**
-     * After the caches are cleared: when [addon] is a Strong's add-on, checks the search index of its Bible and tells
-     * the open windows. The files of a removed add-on are gone, but its metadata still names the Bible. Launched,
-     * because [Books] calls its listeners under its own lock, on the main thread too.
+     * What is made from other caches goes last. In another order a window that reads in between would cache its chapter
+     * again with the old numbers.
      */
-    private fun launchStrongsChange(addon: Book) {
-        val target = addon.bookMetaData.getProperty(STRONGS_TARGET_KEY) ?: return
+    private fun clearAddonCaches() {
+        addonCatalog.clearCaches()
+        strongsAddons.clear()
+        betweenStrongsClears()
+        SwordContentFacade.clearCaches()
+    }
+
+    /**
+     * The Bibles whose numbers change when [addon] is installed or removed: the one it names (a removed add-on still
+     * does, in memory) and the one it served until now. Empty for any other book.
+     */
+    private fun changedStrongsTargets(addon: Book, installed: Boolean): List<String> {
+        val target = addon.bookMetaData.getProperty(STRONGS_TARGET_KEY)
+        val previous = synchronized(strongsTargetsLock) {
+            if (installed && target != null) strongsTargets.put(addon.initials, target) else strongsTargets.remove(addon.initials)
+        }
+        return listOfNotNull(previous, target).distinctBy { it.lowercase() }
+    }
+
+    /**
+     * After the caches are cleared: checks the search indexes of the Bibles [targets] and tells the open windows.
+     * Launched, because [Books] calls its listeners under its own lock, on the main thread too.
+     */
+    private fun launchStrongsChange(targets: List<String>) {
+        if (targets.isEmpty()) return
         launcher.launch(STRONGS_KEY) {
             try {
-                val bibles = Books.installed().getBooks().filter { it.initials.equals(target, ignoreCase = true) }
+                val bibles = Books.installed().getBooks().filter { book -> targets.any { it.equals(book.initials, ignoreCase = true) } }
+                // A render that was under way during the event may have cached a chapter with the old numbers since. One
+                // that is still under way can do so after this too.
+                bibles.forEach { SwordContentFacade.evictBook(it.initials) }
                 ftsIndexManager()?.revalidateIndexStatuses(bibles)
             } finally {
-                DocumentChanges.notifyStrongsAddonChanged(target)
+                targets.forEach(DocumentChanges::notifyStrongsAddonChanged)
             }
         }
     }
