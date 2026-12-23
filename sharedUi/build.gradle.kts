@@ -178,6 +178,16 @@ kotlin.sourceSets.configureEach {
     }
 }
 
+// iOS simulator tests: log each test start and the full failure, so a hang can be told from slowness in the CI log.
+tasks.withType<AbstractTestTask>().matching { it.name == "iosSimulatorArm64Test" }.configureEach {
+    testLogging {
+        showStandardStreams = true
+        showStackTraces = true
+        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+        events("started", "passed", "failed", "skipped")
+    }
+}
+
 // Like sharedCore, UIKit/provider tests need a booted simulator's system daemons, not standalone spawn.
 providers.environmentVariable("IOS_TEST_SIMULATOR").orNull?.let { simulator ->
     tasks.withType<KotlinNativeSimulatorTest>().matching { it.name == "iosSimulatorArm64Test" }.configureEach {
