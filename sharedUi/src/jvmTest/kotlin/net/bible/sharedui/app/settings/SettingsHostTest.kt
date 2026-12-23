@@ -83,6 +83,7 @@ class SettingsHostTest {
         hostShell: HostShell = shell,
         serviceProvider: () -> net.bible.sharedcore.settings.AppSettingsService = { error("the app settings service must stay lazy") },
         syncServiceProvider: () -> net.bible.sharedcore.settings.SyncSettingsService = { error("the sync settings service must stay lazy") },
+        progressServiceProvider: () -> net.bible.sharedcore.progress.ReadingProgressService = { error("the reading-progress service must stay lazy") },
     ) = SettingsHost(
         shell = hostShell,
         strings = strings,
@@ -108,7 +109,7 @@ class SettingsHostTest {
         appSettingsServiceProvider = serviceProvider,
         syncSettingsServiceProvider = syncServiceProvider,
         readingProgressSettingsServiceProvider = { error("the reading-progress settings service must stay lazy") },
-        readingProgressServiceProvider = { error("the reading-progress service must stay lazy") },
+        readingProgressServiceProvider = progressServiceProvider,
     )
 
     private fun navController(): NavHostController {
@@ -399,5 +400,47 @@ class SettingsHostTest {
             waitForIdle()
             assertEquals(net.bible.sharedcore.nav.NavRoutes.SYNC_SETTINGS, nav.route(), "the late apply must not pop the new entry")
         }
+    }
+
+    /** #4356: the open Reading Progress screen reloads when a cloud sync brings in progress from another device. */
+    @Test
+    fun openReadingProgressScreenFollowsASync() = runComposeUiTest {
+        var chaptersRead = 731
+        val service = java.lang.reflect.Proxy.newProxyInstance(
+            net.bible.sharedcore.progress.ReadingProgressService::class.java.classLoader,
+            arrayOf(net.bible.sharedcore.progress.ReadingProgressService::class.java),
+        ) { _, method, _ ->
+            when (method.name) {
+                "currentCycle", "latestCycle" -> 1
+                "readingSummary" -> net.bible.sharedcore.progress.ReadingSummary(chaptersRead, 1, 10, 1f)
+                "bookReadProgress" -> emptyList<net.bible.sharedcore.progress.BookHeat>()
+                "readingCalendarSkeleton" -> net.bible.sharedcore.progress.CalendarSkeleton(emptyList(), emptyList(), 53, List(7) { "" })
+                "dailyReadCounts" -> emptyMap<Long, Int>()
+                else -> error("unexpected ${method.name}")
+            }
+        } as net.bible.sharedcore.progress.ReadingProgressService
+        val route = net.bible.sharedcore.nav.NavRoutes.READING_PROGRESS_PATTERN
+        val uiShell = object : HostShell by shell { override val hostScope = CoroutineScope(Job() + kotlinx.coroutines.Dispatchers.Unconfined) }
+        setContent {
+            val nav = rememberNavController()
+            val deps = androidx.compose.runtime.remember {
+                host(hostShell = uiShell, progressServiceProvider = { service }).navDeps(nav, NavResultChannel<ReadingProgressResult> { })
+            }
+            androidx.compose.runtime.CompositionLocalProvider(net.bible.sharedui.strings.LocalStrings provides iosStrings("en")) {
+                net.bible.sharedui.theme.AbTheme(darkTheme = false, disableAnimations = true) {
+                    net.bible.sharedui.components.AbNavHost(nav, startDestination = route) { settingsNavGraph(nav, deps) }
+                }
+            }
+        }
+        onNodeWithText("731").assertExists()
+        chaptersRead = 732
+        kotlinx.coroutines.runBlocking {
+            net.bible.android.control.progress.ProgressControl.onSynced(listOf(net.bible.android.database.LogEntry(
+                "ChapterReadHistory", net.bible.android.database.IdType(), net.bible.android.database.IdType.empty(),
+                net.bible.android.database.LogEntryTypes.UPSERT, 1L, "other-device",
+            )))
+        }
+        waitForIdle()
+        onNodeWithText("732").assertExists()
     }
 }

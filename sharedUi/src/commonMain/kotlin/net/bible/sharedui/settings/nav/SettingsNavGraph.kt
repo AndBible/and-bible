@@ -17,6 +17,8 @@
 
 package net.bible.sharedui.settings.nav
 
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 import net.bible.sharedui.components.AbIndeterminateCircularProgress
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.DisposableEffect
@@ -255,6 +257,8 @@ class ReadingProgressDeps(
     val removeTargetConfirmMessage: (rangeName: String) -> String,
     val confirmText: String,
     val dismissText: String,
+    /** Emits after a cloud sync applied progress from another device; the open screen reloads (#4356). */
+    val syncedChanges: Flow<Any> = emptyFlow(),
 )
 
 /**
@@ -592,6 +596,7 @@ fun NavGraphBuilder.settingsNavGraph(navController: NavHostController, deps: Set
         // chapter-detail book id and `loadMemorize()` preserves `memChapterDetail` and the paging
         // counts off the SURVIVING controller.
         LaunchedEffect(Unit) { controller.load() }
+        LaunchedEffect(Unit) { d.syncedChanges.collect { controller.load() } }
 
         val model by controller.model.collectAsState()
         val loading by controller.loading.collectAsState()

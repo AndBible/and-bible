@@ -36,6 +36,17 @@ data class ReadingProgressSettingsBundle(
     val memorizeIncludeReference: Boolean = true,
 )
 
+/** What a page changed: a field it left out is null and keeps its stored value. */
+@Serializable
+private data class ReadingProgressSettingsChanges(
+    val autoMarkMemorized: Boolean? = null,
+    val memorizeTypeFullWords: Boolean? = null,
+    val memorizeWordVisibility: String? = null,
+    val memorizeErrorHeatmap: Boolean? = null,
+    val memorizeScrambleHideUsed: Boolean? = null,
+    val memorizeIncludeReference: Boolean? = null,
+)
+
 /**
  * Accessor for global reading progress settings stored in the syncable ProgressDatabase.
  * Each property reads and writes the [ReadingProgressSettingsStore] snapshot of the
@@ -53,6 +64,9 @@ object ReadingProgressSettings {
     fun notifyChanged() = _changed.emit(Unit)
 
     private val store: ReadingProgressSettingsStore get() = org.koin.mp.KoinPlatform.getKoin().get<ReadingProgressSettingsStore>()
+
+    /** Re-reads the row after a cloud sync wrote it below the store. */
+    suspend fun reloadAfterSync() = store.reloadAndAwait()
 
     private fun getOrDefault(): GlobalReadingProgressSettings = store.current
 
@@ -101,22 +115,22 @@ object ReadingProgressSettings {
         )
     }
 
-    fun setBundle(bundle: ReadingProgressSettingsBundle) {
+    /**
+     * Applies the fields present in [json], a partial [ReadingProgressSettingsBundle]. The page sends only what its user
+     * changed, because its other values can be older than a sync that is already stored here (#4356).
+     */
+    fun setBundleFromJson(json: String) {
+        val changes = Json.decodeFromString<ReadingProgressSettingsChanges>(json)
         update {
             copy(
-                autoMarkMemorized = bundle.autoMarkMemorized,
-                memorizeTypeFullWords = bundle.memorizeTypeFullWords,
-                memorizeWordVisibility = bundle.memorizeWordVisibility,
-                memorizeErrorHeatmap = bundle.memorizeErrorHeatmap,
-                memorizeScrambleHideUsed = bundle.memorizeScrambleHideUsed,
-                memorizeIncludeReference = bundle.memorizeIncludeReference,
+                autoMarkMemorized = changes.autoMarkMemorized ?: autoMarkMemorized,
+                memorizeTypeFullWords = changes.memorizeTypeFullWords ?: memorizeTypeFullWords,
+                memorizeWordVisibility = changes.memorizeWordVisibility ?: memorizeWordVisibility,
+                memorizeErrorHeatmap = changes.memorizeErrorHeatmap ?: memorizeErrorHeatmap,
+                memorizeScrambleHideUsed = changes.memorizeScrambleHideUsed ?: memorizeScrambleHideUsed,
+                memorizeIncludeReference = changes.memorizeIncludeReference ?: memorizeIncludeReference,
             )
         }
-    }
-
-    fun setBundleFromJson(json: String) {
-        val bundle = Json.decodeFromString<ReadingProgressSettingsBundle>(json)
-        setBundle(bundle)
     }
 
     /** Encodes defaults too: the JS update listener merges with `Object.assign`, so omitted fields could never be reset. */
