@@ -1,12 +1,23 @@
 package net.bible.android.control.link
 
 import net.bible.android.database.bookmarks.KJVA
+import net.bible.service.sword.StrongsUncertain
 import org.crosswire.jsword.versification.Versification
 import org.crosswire.jsword.versification.system.SystemKJVA
 import org.crosswire.jsword.versification.system.Versifications
 
-/** A link target coming from the Bible text (osis ref, content ref, strong, morph, sword) and its canonical URL form. */
-class BibleLink(val type: String, val target: String, private val v11nName: String? = null, val forceDoc: Boolean = false) {
+/**
+ * A link target coming from the Bible text (osis ref, content ref, strong, morph, sword) and its canonical URL form.
+ *
+ * @param strongsUncertain set when the link is an uncertain Strong's number; only [LinkControl.openMulti] carries it on
+ */
+class BibleLink(
+    val type: String,
+    val target: String,
+    private val v11nName: String? = null,
+    val forceDoc: Boolean = false,
+    val strongsUncertain: StrongsUncertain? = null,
+) {
     val versification: Versification get() =
         Versifications.instance().getVersification(v11nName ?: SystemKJVA.V11N_NAME) ?: KJVA
     val url: String get() {
