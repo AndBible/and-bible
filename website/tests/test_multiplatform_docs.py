@@ -63,15 +63,14 @@ def test_desktop_page_is_not_beta(built_docs):
     for word in ("Mac", "App Store", "releases/latest", 'id="known-limitations"', 'id="reporting-a-bug"'):
         assert word in html, word
     assert "Flathub" not in html and "winget" not in html
-    assert "Flatpak" not in html
 
 
-def test_docs_never_mention_flatpak_or_flathub(built_docs):
-    # Flathub is parked (docs/desktop-release.md): no user-facing page may name it or promise it.
+def test_docs_never_mention_flathub(built_docs):
+    # Flathub is parked; the user docs offer AndBible's own Flatpak repository instead.
     offenders = [
         str(f.relative_to(built_docs))
         for f in (built_docs / "docs").rglob("*.html")
-        if re.search(r"flatpak|flathub", f.read_text(encoding="utf-8", errors="ignore"), re.I)
+        if re.search(r"flathub", f.read_text(encoding="utf-8", errors="ignore"), re.I)
     ]
     assert offenders == []
 
@@ -115,6 +114,31 @@ def test_linux_install_offers_the_snap_first(built_docs):
     for name in ("getting_started", "desktop", "faq"):
         html = _page(built_docs, name)
         assert "https://snapcraft.io/andbible" in html, name
-    assert "sudo snap install andbible" in _page(built_docs, "getting_started")
+    getting_started = _page(built_docs, "getting_started")
+    linux_row = next(row for row in re.findall(r'<tr>.*?</tr>', getting_started, re.S) if 'ab-os--linux' in row)
+    linux_section = re.search(r'<h3 id="linux">.*?(?=<h[23]\b)', getting_started, re.S).group(0)
+    snap = 'href="https://snapcraft.io/andbible"'
+    flatpak = 'href="https://flatpak.andbible.org"'
+    for name, section in (("install table", linux_row), ("Linux section", linux_section)):
+        assert snap in section and flatpak in section, name
+        assert section.index(snap) < section.index(flatpak), f"List the Snap Store before Flatpak in the {name}"
+    assert "sudo snap install andbible" in linux_section
     desktop = _page(built_docs, "desktop")
     assert "~/snap/andbible/common" in desktop and "snap connect andbible:removable-media" in desktop
+
+
+def test_linux_install_offers_our_flatpak_repository(built_docs):
+    command = "flatpak install --user https://flatpak.andbible.org/andbible.flatpakref"
+    assert command in _page(built_docs, "getting_started")
+    desktop = _page(built_docs, "desktop")
+    assert command in desktop and "~/.var/app/org.andbible.AndBible/" in desktop
+    assert "https://flatpak.andbible.org" in _page(built_docs, "faq")
+
+
+def test_stable_desktop_intro_links_to_flatpak_after_the_snap(built_docs):
+    desktop = _page(built_docs, "desktop")
+    intro = desktop.split("</h1>", 1)[1].split("<h2", 1)[0]
+    snap = 'href="https://snapcraft.io/andbible"'
+    flatpak = 'href="#flatpak"'
+    assert flatpak in intro, "Link to the Flatpak instructions in the stable desktop introduction"
+    assert snap in intro and intro.index(snap) < intro.index(flatpak)
