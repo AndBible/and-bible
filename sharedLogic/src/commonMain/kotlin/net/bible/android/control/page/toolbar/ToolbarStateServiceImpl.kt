@@ -19,6 +19,7 @@ package net.bible.android.control.page.toolbar
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import net.bible.android.control.document.DocumentChanges
 import net.bible.android.control.document.DocumentControl
 import net.bible.android.control.PageChange
 import net.bible.android.control.PassageChangeMediator
@@ -47,7 +48,7 @@ import org.crosswire.jsword.passage.Verse
  * [SpeakChanges] or [PassageChangeMediator.changes] emit from background threads.
  *
  * [WindowChange.ActiveWindowChanged], [PassageChangeMediator.changes] verse/content changes and
- * [SpeakChanges] state rebuild the full snapshot from the active window's current page;
+ * [SpeakChanges] state and a changed Strong's add-on rebuild the full snapshot from the active window's current page;
  * [CloudSync.runningChanged] only flips [ToolbarState.syncRunning], preserving every other field.
  *
  * Registered as a Koin single; [close] cancels its subscriptions when the owning container closes.
@@ -75,6 +76,7 @@ class ToolbarStateServiceImpl(
         subscriptions.add(windowStateService.windowChanges.subscribeOnMain { change ->
             if (change is WindowChange.ActiveWindowChanged) refresh()
         })
+        subscriptions.add(DocumentChanges.strongsAddonChanged.subscribeOnMain { refresh() })
         subscriptions.add(syncRunning.subscribeOnMain { running -> _toolbar.value = _toolbar.value.copy(syncRunning = running) })
         subscriptions.add(SpeakChanges.changes.subscribeOnMain { if (it is SpeakChange.State) refresh() })
     }

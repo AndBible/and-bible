@@ -23,9 +23,13 @@ import kotlinx.coroutines.withContext
 import net.bible.sharedcore.cloud.DocumentSyncStarter
 import net.bible.sharedcore.log.Log
 import net.bible.sharedcore.platform.OrderedLauncher
+import net.bible.sharedlogic.addons.StrongsAddonProvider
 import net.bible.sharedlogic.platform.AddonCatalog
+import net.bible.sharedlogic.platform.STRONGS_TARGET_KEY
 import net.bible.sharedlogic.sync.withMonitor
 import kotlin.concurrent.Volatile
+import net.bible.android.control.document.DocumentChanges
+import net.bible.android.control.search.ftsIndexManager
 import net.bible.android.database.SwordDocumentInfo
 import net.bible.service.cloudsync.documents.DocumentSync
 import net.bible.service.cloudsync.documents.DocumentSyncSettings
@@ -40,6 +44,7 @@ import org.crosswire.jsword.book.Books
 import org.crosswire.jsword.book.BooksEvent
 import org.crosswire.jsword.book.BooksListener
 import org.crosswire.jsword.book.basic.AbstractBook
+import org.crosswire.jsword.book.strongs.StrongsOverlays
 import org.crosswire.jsword.book.sword.SwordBook
 import org.crosswire.jsword.book.sword.ZVerseBackend
 import org.crosswire.jsword.book.sword.state.OpenFileStateManager
@@ -59,12 +64,17 @@ class BookInstallWatcher(
     @VisibleForTesting
     var beforeWrite: suspend () -> Unit = {}
 
+    private val strongsAddons = StrongsAddonProvider(catalog = { addonCatalog.strongsAddons })
+
     private val docDao get() = DatabaseContainer.instance.repoDb.swordDocumentInfoDao()
 
     /**
      * Idempotent per PROCESS: JSword's installed-books list is static, while a Koin restart builds a new
      * watcher instance. The previously registered listener (of any instance) is removed first, so exactly
      * one watcher listener, the latest, stays registered.
+     *
+     * Also gives JSword the installed Strong's add-ons. They are registered here because what they cache is right only
+     * while this watcher clears it.
      */
     fun startListening() {
         withMonitor(Companion) {
@@ -72,6 +82,8 @@ class BookInstallWatcher(
             Books.installed().removeBooksListener(listener)
             Books.installed().addBooksListener(listener)
             registered = listener
+            strongsAddons.clear() // books that were registered before anyone listened
+            StrongsOverlays.provider = strongsAddons
         }
     }
 
@@ -115,16 +127,37 @@ class BookInstallWatcher(
                 }
             }
             addonCatalog.clearCaches()
+            strongsAddons.clear()
             SwordContentFacade.clearCaches()
+            if (!startupDiscovery) launchStrongsChange(book)
         }
 
         override fun bookRemoved(ev: BooksEvent) {
             // Document sync: local uninstall does NOT propagate to the cloud by default.
             // "Remove from sync" (tombstone) is an explicit action in CloudDocumentsActivity.
             addonCatalog.clearCaches()
+            strongsAddons.clear()
             val book = ev.book!!
             launcher.launch(DB_KEY) { DatabaseContainer.writeGate.pass { removeBookFromDb(book) } }
             SwordContentFacade.clearCaches()
+            launchStrongsChange(book)
+        }
+    }
+
+    /**
+     * After the caches are cleared: when [addon] is a Strong's add-on, checks the search index of its Bible and tells
+     * the open windows. The files of a removed add-on are gone, but its metadata still names the Bible. Launched,
+     * because [Books] calls its listeners under its own lock, on the main thread too.
+     */
+    private fun launchStrongsChange(addon: Book) {
+        val target = addon.bookMetaData.getProperty(STRONGS_TARGET_KEY) ?: return
+        launcher.launch(STRONGS_KEY) {
+            try {
+                val bibles = Books.installed().getBooks().filter { it.initials.equals(target, ignoreCase = true) }
+                ftsIndexManager()?.revalidateIndexStatuses(bibles)
+            } finally {
+                DocumentChanges.notifyStrongsAddonChanged(target)
+            }
         }
     }
 
@@ -255,5 +288,6 @@ class BookInstallWatcher(
 
         const val TAG = "BookInstallWatcher"
         const val DB_KEY = "book-install"
+        const val STRONGS_KEY = "strongs-addon"
     }
 }
