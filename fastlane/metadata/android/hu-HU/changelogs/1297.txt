@@ -1,0 +1,7 @@
+• Olvasási terv: a napok listája az aktuális napnál nyílik meg
+• A szinkronizált olvasási haladás frissíti a nyitott nézeteket
+• Gyorsabb ePub keresőindex, megbízhatóbb bibliai hivatkozások
+• Javítva: indítási összeomlás és üres szöveg egyes régi eszközökön
+• Egyéb javítások és fejlesztések
+
+AndBible 6.0: bibliatanulmányozás minden platformon, mostantól Windowson, Macen és Linuxon is, megújult felülettel. Frissítés előtt készítsen biztonsági mentést. Változások: andbible.org

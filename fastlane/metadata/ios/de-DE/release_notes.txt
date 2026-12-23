@@ -1,8 +1,7 @@
-• Neu: Buch- und Kapitelauswahl im Vollbild (Option im Menü der Auswahl)
-• Scrollen in einer Liste schließt das Fenster nicht mehr versehentlich
-• Der Bibeltext bleibt beim Bearbeiten langer Notizen ruhig stehen
-• Schnellere Lesezeichenliste
-• Absturz auf dem Mac beim Schließen eines Dialogs behoben
+• Leseplan: Die Tagesliste öffnet beim aktuellen Tag
+• Synchronisierter Lesefortschritt aktualisiert offene Ansichten
+• Schnellerer ePub-Suchindex, zuverlässigere Bibellinks
+• Weitere Korrekturen und Verbesserungen
 
 AndBible 6.0: eine Bibelstudien-App für iPhone, iPad und Mac, jetzt auch für Windows und Linux.
 

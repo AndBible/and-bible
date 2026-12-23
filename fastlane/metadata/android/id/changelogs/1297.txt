@@ -1,0 +1,7 @@
+• Rencana Bacaan: daftar hari terbuka pada hari ini
+• Progres bacaan yang disinkronkan memperbarui tampilan terbuka
+• Indeks pencarian ePub lebih cepat, tautan Alkitab lebih andal
+• Memperbaiki crash saat memulai dan teks kosong di perangkat lama
+• Perbaikan dan peningkatan lainnya
+
+AndBible 6.0: aplikasi studi Alkitab di semua platform, kini juga di Windows, Mac, dan Linux, dengan antarmuka baru. Cadangkan sebelum memperbarui. Perubahan: andbible.org

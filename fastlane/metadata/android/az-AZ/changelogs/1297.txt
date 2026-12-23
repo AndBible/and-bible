@@ -1,0 +1,7 @@
+• Oxumaq planı: gün siyahısı cari gündə açılır
+• Sinxronlaşdırılan oxu irəliləyişi açıq görünüşləri yeniləyir
+• Daha sürətli ePub axtarış indeksi, daha etibarlı keçidlər
+• Bəzi köhnə cihazlarda açılış çökməsi və boş mətn düzəldildi
+• Digər düzəlişlər və təkmilləşdirmələr
+
+AndBible 6.0: hər platformada vahid Müqəddəs Kitab proqramı, indi Windows, Mac və Linux-da da. Yeniləmədən əvvəl ehtiyat nüsxə çıxarın. Bütün dəyişikliklər: andbible.org

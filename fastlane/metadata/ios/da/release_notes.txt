@@ -1,8 +1,7 @@
-• Nyt: vælg bog og kapitel i fuld skærm (mulighed i menuen)
-• Rulning i en liste lukker ikke længere panelet ved et uheld
-• Bibelteksten står stille, mens du redigerer lange noter
-• Hurtigere bogmærkeliste
-• Rettet et nedbrud på Mac, når en dialog lukkes
+• Læseplan: listen over dage åbner ved den aktuelle dag
+• Synkroniseret læsefremskridt opdaterer åbne visninger
+• Hurtigere ePub-søgeindeks, mere pålidelige bibellinks
+• Andre rettelser og forbedringer
 
 AndBible 6.0: én bibelstudieapp til din iPhone, iPad og Mac, nu også på Windows og Linux.
 

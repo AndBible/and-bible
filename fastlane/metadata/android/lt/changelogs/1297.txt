@@ -1,0 +1,7 @@
+• Skaitymo planas: dienų sąrašas atsidaro ties dabartine diena
+• Sinchronizuota skaitymo pažanga atnaujina atvirus rodinius
+• Greitesnis ePub paieškos indeksas, patikimesnės Biblijos nuorodos
+• Pataisyta paleidimo strigtis ir tuščias tekstas senesniuose įrenginiuose
+• Kiti pataisymai ir patobulinimai
+
+AndBible 6.0: viena Biblijos studijų programėlė visur, dabar ir Windows, Mac bei Linux, su atnaujinta sąsaja. Prieš atnaujindami padarykite kopiją. Visi pakeitimai: andbible.org

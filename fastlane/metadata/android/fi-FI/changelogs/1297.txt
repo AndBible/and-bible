@@ -1,0 +1,7 @@
+• Lukusuunnitelma: päiväluettelo avautuu nykyisen päivän kohdalta
+• Synkronoitu lukuedistyminen päivittyy avoimiin näkymiin
+• Nopeampi ePub-hakuindeksi, luotettavammat raamatunlinkit
+• Korjattu kaatuminen käynnistyksessä ja tyhjä teksti vanhoilla laitteilla
+• Muita korjauksia ja parannuksia
+
+AndBible 6.0: raamatuntutkimus kaikilla alustoilla, nyt myös Windowsilla, Macilla ja Linuxilla, uudistetulla käyttöliittymällä. Tee varmuuskopio ennen päivitystä. Muutokset: andbible.org

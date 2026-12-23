@@ -1,8 +1,7 @@
-• Baharu: pemilih kitab dan pasal skrin penuh (pilihan dalam menunya)
-• Menatal senarai tidak lagi menutup panelnya secara tidak sengaja
-• Teks Alkitab kekal di tempatnya semasa anda menyunting nota panjang
-• Senarai penanda buku lebih pantas
-• Membaiki ranap pada Mac apabila dialog ditutup
+• Rancangan Bacaan: senarai hari dibuka pada hari semasa
+• Kemajuan bacaan yang disegerakkan mengemas kini paparan terbuka
+• Indeks carian ePub lebih pantas, pautan lebih tepat
+• Pembaikan dan penambahbaikan lain
 
 AndBible 6.0: satu aplikasi kajian Alkitab untuk iPhone, iPad dan Mac, kini juga untuk Windows dan Linux.
 

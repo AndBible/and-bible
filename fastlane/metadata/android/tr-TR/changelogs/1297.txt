@@ -1,0 +1,7 @@
+• Okuma Planı: gün listesi geçerli günde açılır
+• Eşitlenen okuma ilerlemesi açık görünümleri günceller
+• Daha hızlı ePub arama dizini, daha güvenilir bağlantılar
+• Bazı eski cihazlarda açılış çökmesi ve boş metin düzeltildi
+• Diğer düzeltmeler ve iyileştirmeler
+
+AndBible 6.0: her platformda tek Kutsal Kitap çalışma uygulaması, artık Windows, Mac ve Linux'ta da, ortak yenilenmiş arayüzle. Güncellemeden önce yedek alın. Tümü: andbible.org

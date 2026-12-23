@@ -1,0 +1,7 @@
+• Plan de lecture : la liste s'ouvre au jour actuel
+• La progression synchronisée actualise les vues ouvertes
+• Index de recherche ePub plus rapide, liens bibliques plus fiables
+• Correction d'un plantage au démarrage et du texte vide sur d'anciens appareils
+• Autres corrections et améliorations
+
+AndBible 6.0 : étude biblique multiplateforme, aussi sur Windows, Mac et Linux, avec interface renouvelée. Sauvegardez avant la mise à jour. Changements : andbible.org

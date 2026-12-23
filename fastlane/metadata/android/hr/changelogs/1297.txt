@@ -1,0 +1,7 @@
+• Plan čitanja: popis dana otvara se na trenutačnom danu
+• Sinkronizirani napredak čitanja ažurira otvorene prikaze
+• Brži ePub indeks pretraživanja, pouzdanije biblijske poveznice
+• Ispravljeni rušenje pri pokretanju i prazan tekst na starijim uređajima
+• Ostali ispravci i poboljšanja
+
+AndBible 6.0: proučavanje Biblije na svim platformama, sada i na Windowsu, Macu i Linuxu, s obnovljenim sučeljem. Napravite sigurnosnu kopiju prije ažuriranja. Promjene: andbible.org

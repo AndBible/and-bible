@@ -1,0 +1,7 @@
+• Läsningsplan: daglistan öppnas vid den aktuella dagen
+• Synkroniserade läsframsteg uppdaterar öppna vyer
+• Snabbare ePub-sökindex, pålitligare bibellänkar
+• Rättade krasch vid start och tom bibeltext på vissa äldre enheter
+• Andra rättningar och förbättringar
+
+AndBible 6.0: en bibelstudieapp på alla plattformar, nu även för Windows, Mac och Linux, med nytt gränssnitt. Säkerhetskopiera före uppdateringen. Alla ändringar: andbible.org

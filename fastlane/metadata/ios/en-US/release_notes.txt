@@ -1,8 +1,7 @@
-• New: full-screen book and chapter chooser (option in its menu)
-• Scrolling a list no longer closes its panel by accident
-• The Bible text stays still while you edit long notes
-• Faster bookmark list
-• Fixed a crash on Mac when a dialog closes
+• Reading plan: the day list opens at the current day
+• Synced reading progress updates open views
+• Faster ePub search index, more reliable Bible links
+• Other fixes and improvements
 
 AndBible 6.0: one Bible study app for your iPhone, iPad and Mac, now also on Windows and Linux.
 

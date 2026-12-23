@@ -1,8 +1,7 @@
-• Nowość: pełnoekranowy wybór księgi i rozdziału (opcja w jego menu)
-• Przewijanie listy nie zamyka już przypadkowo panelu
-• Tekst Biblii nie przesuwa się podczas edycji długich notatek
-• Szybsza lista zakładek
-• Naprawiono awarię na Macu przy zamykaniu okna dialogowego
+• Plan czytania: lista dni otwiera się na bieżącym dniu
+• Zsynchronizowany postęp czytania odświeża otwarte widoki
+• Szybszy indeks wyszukiwania ePub, pewniejsze odnośniki biblijne
+• Inne poprawki i ulepszenia
 
 AndBible 6.0: jedna aplikacja do studiowania Biblii na iPhone'a, iPada i Maca, teraz także na Windows i Linux.
 

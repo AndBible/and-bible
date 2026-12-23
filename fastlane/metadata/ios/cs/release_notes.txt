@@ -1,8 +1,7 @@
-• Nové: výběr knihy a kapitoly na celou obrazovku (volba v jeho nabídce)
-• Posouvání seznamu už omylem nezavře jeho panel
-• Text Bible se při úpravě dlouhých poznámek nehýbe
-• Rychlejší seznam záložek
-• Opraven pád na Macu při zavření dialogu
+• Plán čtení: seznam dnů se otevře na aktuálním dni
+• Synchronizovaný průběh čtení aktualizuje otevřená zobrazení
+• Rychlejší index hledání v ePub, spolehlivější biblické odkazy
+• Další opravy a vylepšení
 
 AndBible 6.0: jedna aplikace pro studium Bible pro váš iPhone, iPad a Mac, nově také na Windows a Linuxu.
 
