@@ -67,12 +67,6 @@ class ReadingLinkHandler(
     private val linkControl get() = session.linkControl
 
     /**
-     * Whether the Strong's numbers of this window's Bible were aligned by AI. To be filled in from the method of the
-     * Bible's Strong's add-on (`AndBibleStrongsMethod`), which is not available here yet (#3576).
-     */
-    private val strongsNumbersAlignedByAi: Boolean get() = false
-
-    /**
      * The uncertain Strong's numbers of an `ab-w` link, by [comparableStrongsNumber]: `strong-unsure=H01961` names the
      * number, and each `strong-alt=H01961.H0935` adds an alternative to it.
      */
@@ -81,7 +75,7 @@ class ReadingLinkHandler(
             { comparableStrongsNumber(it.substringBefore('.')) }, { it.substringAfter('.', "") })
         return link.query[PARAM_STRONG_UNSURE].orEmpty().map(::comparableStrongsNumber).associateWith { number ->
             // The text of a module: anything that is not a number is left out (it is stored in the window's page key).
-            StrongsUncertain(alternatives[number].orEmpty().filter(STRONGS_NUMBER::matches), strongsNumbersAlignedByAi)
+            StrongsUncertain(alternatives[number].orEmpty().filter(STRONGS_NUMBER::matches))
         }
     }
 

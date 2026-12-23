@@ -219,7 +219,7 @@ class ReadingLinkHandlerTest {
         assertTrue(follow("ab-w://?strong=H01961&strong-unsure=H01961&strong-alt=H01961.H0935&strong-alt=H01961.H3068"))
         assertEquals(fakeBooks.multiDocument, shownDocument)
         assertEquals(certain.map { it.getOsisRef() }, shownEntries.map { it.getOsisRef() })
-        assertEquals(listOf(StrongsUncertain(listOf("H0935", "H3068"), ai = false)), shownEntries.map { it.strongsUncertain }.distinct())
+        assertEquals(listOf(StrongsUncertain(listOf("H0935", "H3068"))), shownEntries.map { it.strongsUncertain }.distinct())
     }
 
     @Test fun onlyTheUncertainNumberOfALinkIsMarked() {
@@ -227,7 +227,7 @@ class ReadingLinkHandlerTest {
         assertTrue(follow("ab-w://?robinson=V-PAI-3S&strong=H0853&strong=H01961" +
             "&strong-unsure=h1961&strong-alt=h1961.H0935&strong-alt=H0853.H3068"))
         val (uncertain, certain) = shownEntries.partition { it.key.getOsisRef().trim().trimStart('0') == "1961" }
-        assertEquals(listOf(StrongsUncertain(listOf("H0935"), ai = false)), uncertain.map { it.strongsUncertain }.distinct())
+        assertEquals(listOf(StrongsUncertain(listOf("H0935"))), uncertain.map { it.strongsUncertain }.distinct())
         assertTrue("853 and robinson are shown too", certain.size >= 2)
         assertEquals(listOf(null), certain.map { it.strongsUncertain }.distinct())
     }
@@ -235,7 +235,7 @@ class ReadingLinkHandlerTest {
     @Test fun uncertainNumberWithoutUsableAlternativesIsStillUncertain() {
         for (alternative in listOf("", "&strong-alt=H01961.", "&strong-alt=H0935", "&strong-alt=H01961.x:y||z")) {
             assertTrue(follow("ab-w://?strong=H01961&strong-unsure=H01961$alternative"))
-            assertEquals(alternative, listOf(StrongsUncertain(emptyList(), ai = false)), shownEntries.map { it.strongsUncertain }.distinct())
+            assertEquals(alternative, listOf(StrongsUncertain(emptyList())), shownEntries.map { it.strongsUncertain }.distinct())
         }
     }
 
@@ -258,7 +258,7 @@ class ReadingLinkHandlerTest {
         suspend fun fragments() = (page.currentPageContent() as MultiFragmentDocument).asHashMap["osisFragments"] as String
         assertTrue(follow("ab-w://?strong=H01961&strong-unsure=H01961&strong-alt=H01961.H0935"))
         val uncertain = fragments()
-        assertTrue(uncertain, uncertain.contains("""'strongsUncertain': {"alternatives":["H0935"],"ai":false}"""))
+        assertTrue(uncertain, uncertain.contains("""'strongsUncertain': {"alternatives":["H0935"]}"""))
         assertTrue(follow("ab-w://?strong=H01961"))
         val certain = fragments()
         assertTrue(certain, certain.contains("'strongsUncertain': null"))
@@ -285,9 +285,8 @@ class ReadingLinkHandlerTest {
         assertEquals("a key stored by an older version", listOf(null), restored(osisRef).map { it.strongsUncertain }.distinct())
 
         val single = before.last().getOsisRef()
-        assertEquals(StrongsUncertain(listOf("H0935"), ai = true), restored("$single:unsure=H0935;ai").single().strongsUncertain)
-        assertEquals(StrongsUncertain(emptyList(), ai = true), restored("$single:unsure=;ai").single().strongsUncertain)
-        assertEquals(StrongsUncertain(emptyList(), ai = false), restored("$single:unsure=").single().strongsUncertain)
+        assertEquals(StrongsUncertain(listOf("H0935")), restored("$single:unsure=H0935").single().strongsUncertain)
+        assertEquals(StrongsUncertain(emptyList()), restored("$single:unsure=").single().strongsUncertain)
         assertEquals("not an uncertainty", null, restored("$single:other").single().strongsUncertain)
     }
 
@@ -304,7 +303,7 @@ class ReadingLinkHandlerTest {
             assertTrue(follow("osis://?osis=Gen.2.1&v11n=KJV"))
 
             assertTrue(history.goBack())
-            assertEquals(listOf(StrongsUncertain(listOf("H0935"), ai = false)), shownEntries.map { it.strongsUncertain }.distinct())
+            assertEquals(listOf(StrongsUncertain(listOf("H0935"))), shownEntries.map { it.strongsUncertain }.distinct())
             assertTrue(history.goBack())
             assertEquals(listOf(null), shownEntries.map { it.strongsUncertain }.distinct())
         } finally {

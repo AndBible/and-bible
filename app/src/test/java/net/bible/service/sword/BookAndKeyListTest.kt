@@ -49,7 +49,7 @@ class BookAndKeyListTest {
     @Test
     fun serializedKeyKeepsTheUncertaintyOfAStrongsNumber() {
         val books = FakeBookFactory(mock())
-        val uncertain = StrongsUncertain(listOf("H0935", "H3068"), ai = true)
+        val uncertain = StrongsUncertain(listOf("H0935", "H3068"))
         val original = BookAndKey(Verse(kjv, BibleBook.GEN, 1, 1), book, strongsUncertain = uncertain)
         val restored = BookAndKeySerialized.fromJSON(original.serialized).resolve(books)
         assertEquals(uncertain, restored.strongsUncertain)
@@ -68,9 +68,9 @@ class BookAndKeyListTest {
     fun listsThatDifferOnlyInUncertaintyAreNotEqual() {
         fun list(uncertain: StrongsUncertain?) =
             bookAndKeyListOf(listOf(BookAndKey(DefaultLeafKeyList("01961"), strongsUncertain = uncertain)))
-        val alternative = StrongsUncertain(listOf("H0935"), ai = false)
+        val alternative = StrongsUncertain(listOf("H0935"))
         assertNotEquals(list(null), list(alternative))
-        assertNotEquals(list(alternative), list(StrongsUncertain(emptyList(), ai = false)))
+        assertNotEquals(list(alternative), list(StrongsUncertain(emptyList())))
         assertEquals(list(null), list(null))
         assertEquals(list(alternative), list(alternative.copy()))
         assertEquals(list(null).hashCode(), list(alternative).hashCode())

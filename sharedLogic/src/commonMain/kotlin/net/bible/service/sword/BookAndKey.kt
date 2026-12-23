@@ -38,22 +38,19 @@ import org.crosswire.jsword.passage.RestrictionType
  * A Strong's number that is uncertain in the Bible text it was opened from.
  *
  * @property alternatives the other numbers the word may have, as in the text (e.g. `H0935`); may be empty
- * @property ai the numbers of that text were aligned by AI
  */
 @Serializable
-data class StrongsUncertain(val alternatives: List<String>, val ai: Boolean) {
-    /** `unsure=H0935,H3068`, with `;ai` at the end when [ai]: a part of a stored key ([BookAndKeyList.storedRef]). */
-    internal val storedForm: String get() = STORED_PREFIX + alternatives.joinToString(",") + if (ai) STORED_AI else ""
+data class StrongsUncertain(val alternatives: List<String>) {
+    /** `unsure=H0935,H3068`: a part of a stored key ([BookAndKeyList.storedRef]). */
+    internal val storedForm: String get() = STORED_PREFIX + alternatives.joinToString(",")
 
     companion object {
         private const val STORED_PREFIX = "unsure="
-        private const val STORED_AI = ";ai"
 
         /** Reads [storedForm]; null when [stored] is missing or something else. */
         internal fun fromStoredForm(stored: String?): StrongsUncertain? {
             if (stored?.startsWith(STORED_PREFIX) != true) return null
-            val alternatives = stored.removePrefix(STORED_PREFIX).removeSuffix(STORED_AI)
-            return StrongsUncertain(alternatives.split(",").filter { it.isNotEmpty() }, stored.endsWith(STORED_AI))
+            return StrongsUncertain(stored.removePrefix(STORED_PREFIX).split(",").filter { it.isNotEmpty() })
         }
     }
 }

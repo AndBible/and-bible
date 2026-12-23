@@ -83,9 +83,9 @@ class OsisFragmentIsNewTestamentTest {
         val key = VerseRangeFactory.fromString(kjv.versification, "Gen.1.1")
         fun uncertain(value: StrongsUncertain?) = OsisFragment(Element("div"), key, kjv, value).toHashMap["strongsUncertain"]
         assertThat(uncertain(null), equalTo("null"))
-        assertThat(uncertain(StrongsUncertain(emptyList(), ai = true)), equalTo("""{"alternatives":[],"ai":true}"""))
-        assertThat(uncertain(StrongsUncertain(listOf("H0935", "H\"1\\"), ai = false)),
-            equalTo("""{"alternatives":["H0935","H\"1\\"],"ai":false}"""))
+        assertThat(uncertain(StrongsUncertain(emptyList())), equalTo("""{"alternatives":[]}"""))
+        assertThat(uncertain(StrongsUncertain(listOf("H0935", "H\"1\\"))),
+            equalTo("""{"alternatives":["H0935","H\"1\\"]}"""))
     }
 }
 

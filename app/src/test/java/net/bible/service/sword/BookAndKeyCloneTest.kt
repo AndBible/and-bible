@@ -44,7 +44,7 @@ class BookAndKeyCloneTest {
 
     @Test
     fun cloneKeepsTheUncertaintyOfAStrongsNumber() {
-        val uncertain = StrongsUncertain(listOf("H0935"), ai = true)
+        val uncertain = StrongsUncertain(listOf("H0935"))
         val original = BookAndKey(DefaultLeafKeyList("01961"), strongsUncertain = uncertain)
         assertEquals(uncertain, (original.clone() as BookAndKey).strongsUncertain)
         val listCopy = bookAndKeyListOf(listOf(original)).clone()
