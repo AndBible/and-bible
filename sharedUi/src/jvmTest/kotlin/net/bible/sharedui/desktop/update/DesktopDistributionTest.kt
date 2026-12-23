@@ -99,6 +99,41 @@ class DesktopDistributionTest {
         }
     }
 
+    @Test fun unreadableAptSourceCountsAsEnabled() {
+        // apt reads the source as root, so it still updates the app. A directory cannot be read as text by any user.
+        val directory = Files.createTempDirectory("andbible.sources")
+        try {
+            assertTrue(aptSourceEnabled(directory))
+        } finally {
+            directory.toFile().delete()
+        }
+    }
+
+    @Test fun onlyStableDebBuildsLeaveUpdatesToApt() {
+        // The apt repository has stable releases only: a beta or test build would never hear of the next beta.
+        val source = Files.createTempFile("andbible", ".sources")
+        try {
+            fun detect(kind: String?) = currentDistribution(
+                env = emptyMap(),
+                property = mapOf(
+                    "compose.application.resources.dir" to "resources",
+                    "jpackage.app-path" to "/opt/andbible/bin/andbible",
+                    "andbible.releaseKind" to kind,
+                )::get,
+                aptSource = source,
+            )
+            assertEquals(DesktopDistribution.APT, detect("production"))
+            for (kind in listOf("beta", "test")) {
+                assertEquals(DesktopDistribution.GITHUB_PACKAGE, detect(kind), kind)
+                assertTrue(detect(kind).checksForUpdates, kind)
+            }
+            Files.delete(source)
+            assertEquals(DesktopDistribution.GITHUB_PACKAGE, detect("production"))
+        } finally {
+            Files.deleteIfExists(source)
+        }
+    }
+
     @Test fun aptNeverChecksForUpdates() {
         assertFalse(DesktopDistribution.APT.checksForUpdates)
     }

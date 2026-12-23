@@ -20,8 +20,9 @@ private const val APT_SOURCE = "/etc/apt/sources.list.d/andbible.sources"
  * Snap first: inside the andbible snap ([DesktopPaths.isAndBibleSnap]) the jpackage image would otherwise read as a
  * [DesktopDistribution.GITHUB_PACKAGE]. Another snap's leaked variables do not count.
  *
- * A `.deb` install is an [DesktopDistribution.APT] install while [aptSourceExists]: apt then updates it. If the user
- * removes or disables the source, it is a [DesktopDistribution.GITHUB_PACKAGE] again, so the app's own update check comes back.
+ * A `.deb` install is an [DesktopDistribution.APT] install while [aptSourceExists] (enabled, for a stable build): apt
+ * then updates it. If the user removes or disables the source, it is a [DesktopDistribution.GITHUB_PACKAGE] again, so
+ * the app's own update check comes back.
  */
 fun detectDistribution(
     env: Map<String, String>,
@@ -38,10 +39,18 @@ fun detectDistribution(
     else -> DesktopDistribution.DEV
 }
 
-/** The distribution of the running process (environment and jpackage launcher properties). */
-fun currentDistribution(env: Map<String, String> = System.getenv()): DesktopDistribution =
-    detectDistribution(env, System.getProperty("compose.application.resources.dir"), System.getProperty("jpackage.app-path")) {
-        aptSourceEnabled(Path.of(APT_SOURCE))
+/**
+ * The distribution of the running process (environment and jpackage launcher properties). Our apt repository has stable
+ * releases only, so a beta or test `.deb` stays a [DesktopDistribution.GITHUB_PACKAGE] even with the source: its own
+ * update check is the only one that knows newer betas.
+ */
+fun currentDistribution(
+    env: Map<String, String> = System.getenv(),
+    property: (String) -> String? = System::getProperty,
+    aptSource: Path = Path.of(APT_SOURCE),
+): DesktopDistribution =
+    detectDistribution(env, property("compose.application.resources.dir"), property("jpackage.app-path")) {
+        DesktopChannel.fromReleaseKind(property("andbible.releaseKind")) == DesktopChannel.PRODUCTION && aptSourceEnabled(aptSource)
     }
 
 private val DISABLED_SOURCE = Regex("""^Enabled:\s*(no|false|without|off|disable|0)\s*$""", setOf(RegexOption.IGNORE_CASE, RegexOption.MULTILINE))
