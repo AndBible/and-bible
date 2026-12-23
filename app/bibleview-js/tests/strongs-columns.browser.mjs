@@ -30,7 +30,8 @@ async function openStrongs({width, height, direction = 'ltr'}) {
     await page.goto(origin);
     await page.waitForFunction(() => window.bibleViewDebug?.documents);
     await page.evaluate(({strongs, morph, direction}) => {
-        document.documentElement.dir = direction;
+        // BibleView's root has its own dir attribute, so setting it on <html> would mirror nothing.
+        window.bibleViewDebug.appSettings.rightToLeft = direction === 'rtl';
         window.bibleViewDebug.config.marginSize = {marginLeft: 3, marginRight: 3, maxWidth: 300};
         const fragment = (keyName, book, features) => ({
             key: `${book}--${keyName}`, keyName, bookInitials: book, bookAbbreviation: book, osisRef: keyName,
@@ -77,6 +78,9 @@ for (const direction of ['ltr', 'rtl']) {
         const {page, context} = await openStrongs({width: 750, height: 370, direction});
         try {
             const before = await overflow(page);
+            const mirrored = await page.evaluate(() => document.querySelector('.morph-column').getBoundingClientRect().left
+                < document.querySelector('.strongs-column').getBoundingClientRect().left);
+            assert.equal(mirrored, direction === 'rtl');
             const tap = await tapFindAll(page);
             assert.ok(fits(before), `page overflows: ${JSON.stringify(before)}`);
             assert.ok(tap.isLink, `tap misses the link: ${JSON.stringify(tap)}`);
