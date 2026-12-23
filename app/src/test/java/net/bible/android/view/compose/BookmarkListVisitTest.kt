@@ -386,4 +386,152 @@ class BookmarkListVisitTest {
 
         assertEquals(emptySet<String>(), openList(recreated, first).selection.value)
     }
+
+    /** Opens the assign sheet for [target] and has the list removed from under it; returns the open request. */
+    private fun assignSheetWhoseListIsGone(
+        activity: NavHostComposeActivity,
+        target: BookmarkEntities.BaseBookmarkWithNotes,
+    ): net.bible.sharedui.app.bookmark.LabelAssignSheetRequests.Request {
+        openList(activity, target).apply { enterSelection(target.id.toString()); assignSelected() }
+        val sheets = activity.appHosts.bookmark.labelAssignSheets
+        await("the assign sheet opens") { sheets.current != null }
+        val request = sheets.current!!
+        activity.runOnUiThread { nav(activity).popBackStack() }
+        awaitReadingGraph(activity, ::advance)
+        repeat(40) { advance(); compose.waitForIdle() }
+        return request
+    }
+
+    /** Runs the main looper and the frame clock for [ms] of real time, for work that must NOT have an effect. */
+    private fun pumpFor(ms: Long) {
+        val until = System.nanoTime() + ms * 1_000_000L
+        await("$ms ms have passed") { System.nanoTime() > until }
+    }
+
+    private fun expand(activity: NavHostComposeActivity, request: net.bible.sharedui.app.bookmark.LabelAssignSheetRequests.Request) {
+        request.finish(LabelAssignOutcome.Expand(request.data))
+        awaitHostRoute(activity, NavRoutes.MANAGE_LABELS_PATTERN, ::advance)
+    }
+
+    /** "Edit labels" in a sheet whose list is gone: the label manager's answer still belongs to the bookmarks. */
+    @Test fun editLabelsAfterTheListWasLeftStillWritesTheAssignment() {
+        val target = bookmark("Psalms 119:1")
+        val grace = label("Grace")
+        val activity = readingHost()
+        expand(activity, assignSheetWhoseListIsGone(activity, target))
+
+        tickAndSave(activity, grace)
+
+        await("the assignment reaches the bookmark") { labelsOf(target) == setOf("Grace") }
+        await("the finished visit is dropped") { listOrNull(activity) == null }
+    }
+
+    @Test fun editLabelsAfterTheListWasReopenedStillWritesTheAssignment() {
+        val target = bookmark("Psalms 119:1")
+        val grace = label("Grace", color = 0xFF123456.toInt())
+        val activity = readingHost()
+        val request = assignSheetWhoseListIsGone(activity, target)
+        val reopened = openList(activity, target)
+        expand(activity, request)
+
+        tickAndSave(activity, grace)
+
+        await("the assignment reaches the bookmark") { labelsOf(target) == setOf("Grace") }
+        awaitHostCondition("the visible list shows the new label", ::advance, timeoutMs = 20_000) {
+            reopened.rows.value.singleOrNull()?.labelColors == listOf(grace.color)
+        }
+        assertSame(reopened, listOrNull(activity))
+    }
+
+    /** A label manager that was removed without an answer leaves no claim on the answer to a later request. */
+    @Test fun aLaterLabelManagerAnswerIsNotWrittenToTheEndedVisitsSelection() {
+        val target = bookmark("Psalms 119:1")
+        val grace = label("Grace")
+        val activity = readingHost()
+        expand(activity, assignSheetWhoseListIsGone(activity, target))
+        await("the label manager is built") { managerOrNull(activity) != null }
+        val abandoned = managerOrNull(activity)
+        activity.runOnUiThread { nav(activity).popBackStack(NavRoutes.READING, inclusive = false) }
+        awaitReadingGraph(activity, ::advance)
+        pumpFor(2_000)
+
+        // Asked from another screen than the reading view, whose own collector would take an unclaimed answer.
+        activity.runOnUiThread { nav(activity).navigate(NavRoutes.AI_TOOL_INFO) }
+        awaitHostRoute(activity, NavRoutes.AI_TOOL_INFO, ::advance)
+        pumpFor(2_000) // the reading view's collector is gone once its fade ends
+        val data = ManageLabelsContract.ManageLabelsData(mode = ManageLabelsContract.Mode.ASSIGN).toJSON()
+        activity.runOnUiThread { nav(activity).navigate(NavRoutes.manageLabels(data)) }
+        awaitHostRoute(activity, NavRoutes.MANAGE_LABELS_PATTERN, ::advance)
+        await("the later request gets its own label manager") { managerOrNull(activity) !== abandoned }
+        tickAndSave(activity, grace)
+        awaitHostRoute(activity, NavRoutes.AI_TOOL_INFO, ::advance)
+        // The labels are written off the main thread: give a wrong write the time to land.
+        pumpFor(3_000)
+
+        assertEquals(emptySet<String>(), labelsOf(target))
+        assertNull("the ended visit is forgotten", listOrNull(activity))
+    }
+
+    /** Runs [block] with the application scope's work held until it completes the gate it is given. */
+    private fun withHeldAppScope(block: (gate: kotlinx.coroutines.CompletableDeferred<Unit>) -> Unit) {
+        val snapshot = net.bible.test.KoinFactorySnapshot.of<net.bible.sharedcore.platform.AppCoroutineScope>()
+        val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val held = object : kotlinx.coroutines.CoroutineDispatcher() {
+            override fun dispatch(context: kotlin.coroutines.CoroutineContext, block: Runnable) {
+                gate.invokeOnCompletion { kotlinx.coroutines.Dispatchers.Default.dispatch(context, block) }
+            }
+        }
+        org.koin.core.context.loadKoinModules(org.koin.dsl.module {
+            single { net.bible.sharedcore.platform.AppCoroutineScope(kotlinx.coroutines.SupervisorJob() + held) }
+        })
+        try { block(gate) } finally { gate.complete(Unit); snapshot.restore() }
+    }
+
+    private fun deleteSelected(list: BookmarksController, target: BookmarkEntities.BaseBookmarkWithNotes) {
+        list.enterSelection(target.id.toString())
+        list.requestDelete()
+        list.confirmDialog()
+    }
+
+    @Test fun aDeleteThatEndsAfterTheListWasLeftIsStillDone() {
+        val kept = bookmark("Psalms 119:1")
+        val deleted = bookmark("John 3:16")
+        withHeldAppScope { gate ->
+            val activity = readingHost()
+            deleteSelected(openList(activity, kept, deleted), deleted)
+            leaveListFromOutside(activity)
+            assertTrue("the delete is still held", runBlocking { control.bibleBookmarkById(deleted.id) } != null)
+
+            gate.complete(Unit)
+
+            await("the bookmark is deleted") { runBlocking { control.bibleBookmarkById(deleted.id) } == null }
+            assertNull(listOrNull(activity))
+            openList(activity, kept)
+        }
+    }
+
+    /** The new visit shows the result, and the user's selection there stays, but for the row that is gone. */
+    @Test fun aDeleteThatEndsAfterTheListWasReopenedKeepsTheNewVisitsSelection() {
+        val kept = bookmark("Psalms 119:1")
+        val deleted = bookmark("John 3:16")
+        withHeldAppScope { gate ->
+            val activity = readingHost()
+            deleteSelected(openList(activity, kept, deleted), deleted)
+            leaveListFromOutside(activity)
+            val reopened = openList(activity, kept, deleted)
+            reopened.enterSelection(kept.id.toString())
+            reopened.enterSelection(deleted.id.toString())
+
+            gate.complete(Unit)
+
+            assertSame(reopened, awaitRows(activity, kept))
+            assertEquals(setOf(kept.id.toString()), reopened.selection.value)
+        }
+    }
+
+    private fun leaveListFromOutside(activity: NavHostComposeActivity) {
+        activity.runOnUiThread { nav(activity).popBackStack(NavRoutes.READING, inclusive = false) }
+        awaitReadingGraph(activity, ::advance)
+        repeat(40) { advance(); compose.waitForIdle() }
+    }
 }

@@ -20,6 +20,7 @@ package net.bible.sharedui.nav
 import androidx.lifecycle.Lifecycle
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
+import kotlinx.coroutines.flow.first
 import net.bible.sharedcore.log.Log
 
 /**
@@ -98,3 +99,13 @@ internal fun NavHostController.logDroppedFrom(from: NavBackStackEntry, what: Str
 }
 
 private const val TAG_NAV_GUARD = "NavEntryGuard"
+
+/**
+ * Suspends until the entry [entryId] has left the back stack, whichever way: Back, the up-arrow, a delivered result
+ * or a pop from outside. This is where a host ends a list's VISIT (issues #4362, #4364). An entry stays on the stack
+ * under a child destination and over an Activity recreation. The id rather than the entry object: a
+ * `launchSingleTop` navigation replaces the object and keeps the id.
+ */
+internal suspend fun NavHostController.awaitEntryGone(entryId: String) {
+    currentBackStack.first { stack -> stack.none { it.id == entryId } }
+}
