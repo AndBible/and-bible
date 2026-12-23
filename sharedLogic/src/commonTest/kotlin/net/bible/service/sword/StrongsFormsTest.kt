@@ -42,7 +42,7 @@ class StrongsFormsTest {
         for (number in listOf("G1510", "G3708", "H2258", "2258", "G", "")) assertNull(forms.base(number, null), number)
     }
 
-    @Test fun aFamilyIsTheSameFromEachMember() {
+    @Test fun aFamilyIsTheNumberItsDictionaryFormsAndTheirOtherForms() {
         assertEquals(setOf("G2258", "G1510"), forms.family("G1510"))
         assertEquals(setOf("G2258", "G1510"), forms.family("G2258"))
         assertEquals(setOf("G1492", "G3708"), forms.family("G1492"))
@@ -87,7 +87,12 @@ class StrongsFormsTest {
         assertEquals(listOf("G1510", "G3004", "G4771"), listOf("G2258", "G2036", "G5213").map { shared.base(it, null) })
         assertTrue(shared.family("G1510").containsAll(listOf("G1510", "G2258", "G2076", "G1488", "G5607")))
         assertEquals(shared.family("G1510"), shared.family("G2258"))
-        assertEquals(setOf("G1492", "G3708"), shared.family("G1492"))
+    }
+
+    /** Not symmetric: G1492 is a dictionary form of its own, so it does not take the other forms of G3708. */
+    @Test fun theFamiliesOfKnowAndSeeDiffer() {
+        assertEquals(setOf("G1492", "G3708"), StrongsForms.shared.family("G1492"))
+        assertEquals(setOf("G3708", "G1492", "G2400", "G3700"), StrongsForms.shared.family("G3708"))
     }
 
     // ---- query expansion

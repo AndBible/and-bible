@@ -17,12 +17,7 @@
 
 package net.bible.android.control.search
 
-import java.io.ByteArrayOutputStream
-import java.io.File
 import java.lang.reflect.Proxy
-import java.nio.ByteBuffer
-import java.nio.ByteOrder
-import java.nio.file.Files
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -38,23 +33,16 @@ import net.bible.sharedcore.search.SearchBibleSection
 import net.bible.sharedcore.search.SearchRequest
 import net.bible.sharedcore.search.SearchType
 import net.bible.sharedcore.settings.StrongsNumbering
+import net.bible.service.sword.RawTextTestBible
 import net.bible.sharedlogic.search.CommonSearchHighlighter
-import okio.Path.Companion.toOkioPath
-import org.crosswire.jsword.book.Books
-import org.crosswire.jsword.book.sword.SwordBookPath
 import org.crosswire.jsword.index.IndexManagerFactory
 import org.crosswire.jsword.index.search.SearchType as ClassicSearchType
-import org.crosswire.jsword.passage.Verse
-import org.crosswire.jsword.versification.BibleBook
-import org.crosswire.jsword.versification.system.Versifications
 
 /**
  * The Greek numbering setting in search, with the embedded form table and a real index over a small on-disk Bible
- * written for the test (John 1:1-8, one invented word or two per verse).
+ * written for the test (John 1:1-9, one invented word or two per verse).
  */
 class StrongsNumberingSearchTest {
-    private val dir = Files.createTempDirectory("strongs-numbering-search").toFile()
-    private var savedPath: Array<okio.Path> = emptyArray()
 
     private val verses = listOf(
         "<w lemma=\"strong:G2258\">burned</w> lamp", // 1
@@ -65,50 +53,20 @@ class StrongsNumberingSearchTest {
         "<w lemma=\"strong:G3708\">notices</w>", // 6
         "<w lemma=\"strong:H1961\">burned</w>", // 7
         "<w lemma=\"strong:G26\">friend</w> <w lemma=\"strong:G02258\">burned</w>", // 8
+        "<w lemma=\"strong:H07225\">early</w> <w lemma=\"strong:H0430\">maker</w>", // 9
     )
 
+    private lateinit var bible: RawTextTestBible
+
     @BeforeTest fun setUp() {
-        writeBible()
-        savedPath = SwordBookPath.getAugmentPath()
-        SwordBookPath.setAugmentPath(arrayOf(dir.toOkioPath()))
-        IndexManagerFactory.getIndexManager().scheduleIndexCreation(checkNotNull(Books.installed().getBook(BIBLE)))
+        bible = RawTextTestBible(BIBLE, verses)
+        IndexManagerFactory.getIndexManager().scheduleIndexCreation(bible.book)
     }
 
     @AfterTest fun tearDown() {
-        Books.installed().getBook(BIBLE)?.let { book ->
-            runCatching { IndexManagerFactory.getIndexManager().deleteIndex(book) }
-            book.resetSearcher()
-            Books.installed().removeBook(book)
-        }
-        SwordBookPath.setAugmentPath(savedPath)
-        dir.deleteRecursively()
-    }
-
-    /** A RawText Bible: `nt` holds the verses, `nt.vss` one (offset, size) pair per NT ordinal. */
-    private fun writeBible() {
-        File(dir, "mods.d").mkdirs()
-        File(dir, "mods.d/${BIBLE.lowercase()}.conf").writeText(
-            "[$BIBLE]\nDataPath=./modules/texts/rawtext/$BIBLE/\nModDrv=RawText\nDescription=Test Bible\nSourceType=OSIS\n" +
-                "Lang=en\nVersification=KJV\nEncoding=UTF-8\nGlobalOptionFilter=OSISStrongs\nFeature=StrongsNumbers\n",
-        )
-        val data = File(dir, "modules/texts/rawtext/$BIBLE").apply { mkdirs() }
-        val v11n = Versifications.instance().getVersification("KJV")!!
-        val text = ByteArrayOutputStream()
-        val entries = verses.withIndex().associate { (i, verse) ->
-            val bytes = verse.toByteArray()
-            val entry = text.size() to bytes.size
-            text.write(bytes)
-            v11n.getTestamentOrdinal(v11n.getOrdinal(Verse(v11n, BibleBook.JOHN, 1, i + 1))) to entry
-        }
-        val vss = ByteBuffer.allocate(6 * (v11n.getTestamentOrdinal(v11n.maximumOrdinal()) + 1)).order(ByteOrder.LITTLE_ENDIAN)
-        while (vss.hasRemaining()) {
-            val (offset, size) = entries[vss.position() / 6] ?: (0 to 0)
-            vss.putInt(offset).putShort(size.toShort())
-        }
-        File(data, "nt").writeBytes(text.toByteArray())
-        File(data, "nt.vss").writeBytes(vss.array())
-        File(data, "ot").writeBytes(ByteArray(0))
-        File(data, "ot.vss").writeBytes(ByteArray(6))
+        runCatching { IndexManagerFactory.getIndexManager().deleteIndex(bible.book) }
+        bible.book.resetSearcher()
+        bible.close()
     }
 
     private inline fun <reified T : Any> blank(): T {
@@ -195,6 +153,11 @@ class StrongsNumberingSearchTest {
         assertEquals(listOf("burned", "burns", "burn", "burned"), marked(StrongsNumbering.BOTH, "strong:g2258"))
         assertEquals(listOf("friend"), marked(StrongsNumbering.BOTH, "strong:g26 -strong:g2258"))
         assertEquals(listOf("burned", "burned"), marked(StrongsNumbering.AS_IN_BIBLE, "strong:g2258"))
+    }
+
+    @Test fun aGroupTypedByTheUserMarksEveryNumberWithTheDefaultSetting() {
+        val row = rows(StrongsNumbering.AS_IN_BIBLE, "(strong:h7225 OR strong:h430)", SearchType.ANY_WORDS).single()
+        assertEquals(listOf("early", "maker"), row.primaryPreview.runs.filter { it.bold }.map { it.text.trim() })
     }
 
     @Test fun everyDecorationGivesTheSameQueryAsBeforeOrTheGroup() {
