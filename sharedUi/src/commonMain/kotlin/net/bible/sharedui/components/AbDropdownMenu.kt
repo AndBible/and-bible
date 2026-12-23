@@ -98,7 +98,7 @@ fun AbDropdownMenu(
             val hoverHistory = rememberLayerHoverHistory() // a reopened menu may reuse its closing popup
             val hoverBefore = if (expanded) rememberLayerHoverSnapshot(hoverHistory) else emptySet()
             DropdownMenu(
-                expanded, onDismissRequest, modifier.platformScrollbar(scrollState), offset, scrollState, properties,
+                expanded, onDismissRequest, modifier.platformScrollbar(scrollState, coversLists = true), offset, scrollState, properties,
                 shape, containerColor, tonalElevation, shadowElevation, border, content,
             )
             if (expanded) SilenceLayerHoverOnClose(hoverBefore, hoverHistory)
@@ -131,7 +131,7 @@ fun AbDropdownMenu(
                 ) {
                     Column(
                         modifier.heightIn(max = maxHeight).padding(vertical = 8.dp).width(IntrinsicSize.Max)
-                            .platformScrollbar(scrollState).verticalScroll(scrollState)
+                            .platformScrollbar(scrollState, coversLists = true).verticalScroll(scrollState)
                             .onMenuArrowKey { next ->
                                 input.requestInputMode(InputMode.Keyboard)
                                 focus.moveFocus(if (next) FocusDirection.Next else FocusDirection.Previous)

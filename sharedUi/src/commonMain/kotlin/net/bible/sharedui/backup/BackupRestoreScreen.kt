@@ -182,7 +182,7 @@ fun BackupRestoreScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(max = 240.dp)
-                        .abVerticalScroll(rememberScrollState()),
+                        .abVerticalScroll(rememberScrollState(), pageKeysWithoutFocus = false),
                 ) {
                     Text(
                         text = "${crash.time}\n\n${crash.text}",

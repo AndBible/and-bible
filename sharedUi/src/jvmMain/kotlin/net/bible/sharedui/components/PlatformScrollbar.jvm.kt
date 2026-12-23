@@ -76,7 +76,11 @@ private val TrackWidth = 12.dp
  * lists sit in weighted columns, sheets and menus whose layout must not change. Nothing here is animated, so "disable
  * animations" needs no branch.
  */
-internal actual fun Modifier.platformScrollbar(state: ScrollableState, pageKeysWithoutFocus: Boolean): Modifier = composed {
+internal actual fun Modifier.platformScrollbar(
+    state: ScrollableState,
+    pageKeysWithoutFocus: Boolean,
+    coversLists: Boolean,
+): Modifier = composed {
     val adapter = remember(state) { adapterFor(state) } ?: return@composed Modifier
     val scope = rememberCoroutineScope()
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
@@ -85,7 +89,7 @@ internal actual fun Modifier.platformScrollbar(state: ScrollableState, pageKeysW
     var hovered by remember { mutableStateOf(false) }
     var dragged by remember { mutableStateOf(false) }
 
-    val target = remember(adapter, scope) { DesktopScrollKeys.Target(adapter, scope) }
+    val target = remember(adapter, scope) { DesktopScrollKeys.Target(adapter, scope, coversLists) }
     if (pageKeysWithoutFocus) {
         DisposableEffect(target) {
             DesktopScrollKeys.register(target)
@@ -178,18 +182,21 @@ private fun Density.thumb(adapter: ScrollbarAdapter, track: Float): Thumb? {
 internal object DesktopScrollKeys {
     private val targets = mutableListOf<Target>()
 
+    init {
+        // A screen opened from a menu was counted under the closing menu, and must not pass for a part of the next dialog.
+        OverlayPresence.onCountDropped = { open -> targets.forEach { it.overlayDepth = minOf(it.overlayDepth, open) } }
+    }
+
     fun register(target: Target) { targets += target }
     fun unregister(target: Target) { targets -= target }
 
     fun onUnhandledKey(event: KeyEvent): Boolean {
-        val open = OverlayPresence.count
-        // A screen opened from a menu may have been counted under the closing menu.
-        targets.forEach { it.overlayDepth = minOf(it.overlayDepth, open) }
-        // A sheet or dialog covers the lists that were there before it, also when it has nothing to scroll itself.
-        return targets.lastOrNull { it.overlayDepth == open && it.canScroll }?.onKey(event) ?: false
+        // A sheet, dialog or menu covers the lists that were there before it, also when it has nothing to scroll itself.
+        val top = targets.lastOrNull { it.overlayDepth >= OverlayPresence.count && (it.canScroll || it.coversLists) }
+        return top?.onKey(event) ?: false
     }
 
-    class Target(private val adapter: ScrollbarAdapter, private val scope: CoroutineScope) {
+    class Target(private val adapter: ScrollbarAdapter, private val scope: CoroutineScope, val coversLists: Boolean) {
         /** How many overlays were open when this list appeared. */
         var overlayDepth = 0
 

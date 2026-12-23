@@ -39,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
@@ -49,8 +50,11 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.pressKey
@@ -58,6 +62,7 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import net.bible.service.common.DisplayColorMode
 import net.bible.sharedui.theme.AbTheme
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -73,12 +78,12 @@ class PlatformScrollbarTest {
     private var clicks = 0
 
     /** A 200x200 viewport at density 1; the window's unhandled-key hook is the root handler, as in `Main.kt`. */
-    private fun ComposeUiTest.show(rtl: Boolean = false, dark: Boolean = false, content: @Composable () -> Unit) = setContent {
+    private fun ComposeUiTest.show(rtl: Boolean = false, dark: Boolean = false, mono: Boolean = false, content: @Composable () -> Unit) = setContent {
         CompositionLocalProvider(
             LocalDensity provides Density(1f),
             LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr,
         ) {
-            AbTheme(darkTheme = dark) {
+            AbTheme(darkTheme = dark, colorMode = if (mono) DisplayColorMode.MONOCHROME else DisplayColorMode.NORMAL) {
                 Box(Modifier.size(200.dp).background(MaterialTheme.colorScheme.surface).testTag("view")) { content() }
             }
         }
@@ -233,6 +238,64 @@ class PlatformScrollbarTest {
         runOnIdle { overlay = false }
         unhandled(focus, Key.PageDown)
         assertEquals(360, screen.value)
+    }
+
+    private fun ComposeUiTest.unhandledPageDown(): Boolean = runOnIdle {
+        DesktopScrollKeys.onUnhandledKey(KeyEvent(Key.PageDown, KeyEventType.KeyDown))
+    }.also { waitForIdle() }
+
+    @Test
+    fun aShortMenuKeepsThePageKeysFromTheListBehindIt() = runComposeUiTest {
+        val screen = ScrollState(0)
+        var open by mutableStateOf(true)
+        show {
+            Rows(screen, 20)
+            AbDropdownMenu(expanded = open, onDismissRequest = {}) { Text("Only item") }
+        }
+        waitForIdle()
+        assertEquals(false, unhandledPageDown())
+        assertEquals(0, screen.value)
+        runOnIdle { open = false }
+        waitForIdle()
+        assertEquals(true, unhandledPageDown())
+        assertEquals(180, screen.value)
+    }
+
+    @Test
+    fun aListOpenedUnderAClosingMenuIsStillCoveredByTheNextDialog() = runComposeUiTest {
+        val screen = ScrollState(0)
+        var menu by mutableStateOf(true)
+        var list by mutableStateOf(false)
+        var dialog by mutableStateOf(false)
+        show {
+            if (menu) TrackOverlay()
+            if (list) Rows(screen, 20)
+            if (dialog) TrackOverlay()
+        }
+        for (step in listOf({ list = true }, { menu = false }, { dialog = true })) {
+            runOnIdle(step)
+            waitForIdle()
+        }
+        assertEquals(false, unhandledPageDown())
+        assertEquals(0, screen.value)
+    }
+
+    @Test
+    fun aLongDropdownFieldScrollsWithThePageKeys() = runComposeUiTest {
+        show { AbDropdownField("Field", 0, (0..60).toList(), { "Option $it" }, {}) }
+        onNodeWithTag("view").performMouseInput { moveTo(Offset(60f, 40f)); press(); release() }
+        waitForIdle()
+        onNodeWithText("Option 60").assertIsNotDisplayed()
+        runOnIdle { DesktopScrollKeys.onUnhandledKey(KeyEvent(Key.MoveEnd, KeyEventType.KeyDown)) }
+        waitForIdle()
+        onNodeWithText("Option 60").assertIsDisplayed()
+    }
+
+    @Test
+    fun theMonochromeThumbIsPlainInk() = runComposeUiTest {
+        show(mono = true) { Rows(ScrollState(0), 20) }
+        val map = onNodeWithTag("view").captureToImage().toPixelMap()
+        assertEquals(Color.Black, map[194, 20])
     }
 
     @Test

@@ -5,4 +5,8 @@ import androidx.compose.ui.Modifier
 
 internal actual val platformDesktopScrolling: Boolean = false
 
-internal actual fun Modifier.platformScrollbar(state: ScrollableState, pageKeysWithoutFocus: Boolean): Modifier = this
+internal actual fun Modifier.platformScrollbar(
+    state: ScrollableState,
+    pageKeysWithoutFocus: Boolean,
+    coversLists: Boolean,
+): Modifier = this

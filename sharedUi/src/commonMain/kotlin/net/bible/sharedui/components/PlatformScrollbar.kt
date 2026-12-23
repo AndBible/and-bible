@@ -37,9 +37,17 @@ internal expect val platformDesktopScrolling: Boolean
  * content. [volumeScrollTarget], [volumeVerticalScroll], [sheetScroll] and [AbDropdownMenu] already include it.
  *
  * @param pageKeysWithoutFocus also take the page keys that no focused element used (see `DesktopScrollKeys`). False for
- *   a container that stays composed while hidden, such as the closed drawer.
+ *   a container that stays composed while hidden, such as the closed drawer, and for a small scrolling box inside a
+ *   page that scrolls too.
+ * @param coversLists an open menu: the lists behind it get no page keys, also when the menu itself has nothing to
+ *   scroll. Sheets and dialogs say the same through [OverlayPresence].
  */
-internal expect fun Modifier.platformScrollbar(state: ScrollableState, pageKeysWithoutFocus: Boolean = true): Modifier
+internal expect fun Modifier.platformScrollbar(
+    state: ScrollableState,
+    pageKeysWithoutFocus: Boolean = true,
+    coversLists: Boolean = false,
+): Modifier
 
 /** `verticalScroll` with the desktop's scrollbar and page keys ([platformScrollbar]). */
-fun Modifier.abVerticalScroll(state: ScrollState): Modifier = platformScrollbar(state).verticalScroll(state)
+fun Modifier.abVerticalScroll(state: ScrollState, pageKeysWithoutFocus: Boolean = true): Modifier =
+    platformScrollbar(state, pageKeysWithoutFocus).verticalScroll(state)
