@@ -340,7 +340,7 @@ publish_flatpak_repository() (
     fi
     trap 'rm -f "$error_file"' EXIT
     if (( timeout > 0 )); then
-        printf 'Waiting up to %s seconds for the published Linux tarball (Ctrl-C skips Flatpak). Once it is available, run: gh %s\n' \
+        printf 'Waiting up to %s seconds for the published Linux tarball (Ctrl-C skips Flatpak; if you skip it, run once the tarball is published: gh %s)\n' \
             "$timeout" "${dispatch[*]}"
     fi
     while :; do
@@ -688,7 +688,7 @@ fi
 FLATPAK_WAIT_SECONDS=0
 if [[ -n "$DESKTOP_WAITER_PID" ]]; then
     if [[ "$FLATPAK_REPO_ON" == true ]]; then
-        echo "Waiting for the Desktop workflow's Windows signing (up to 4 hours, including the SignPath approval; Ctrl-C stops waiting and skips Flatpak). Once the Linux tarball is published, run: $FLATPAK_MANUAL"
+        echo "Waiting for the Desktop workflow's Windows signing (up to 4 hours, including the SignPath approval; Ctrl-C at this or a later wait also skips Flatpak; if you skip it, run once the Linux tarball is published: $FLATPAK_MANUAL)..."
     else
         echo "Waiting for the Desktop workflow's Windows signing (up to 4 hours, including the SignPath approval; Ctrl-C only stops waiting)..."
     fi
