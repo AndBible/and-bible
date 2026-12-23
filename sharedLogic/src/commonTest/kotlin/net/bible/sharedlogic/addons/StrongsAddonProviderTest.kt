@@ -58,6 +58,14 @@ class StrongsAddonProviderTest {
         addons += StrongsAddonRef(initials, target, version, path)
     }
 
+    /** Whether [path] as the only add-on gives the Bible numbers. */
+    private fun isUsed(path: Path): Boolean {
+        addons.clear()
+        install("Addon", path)
+        provider.clear()
+        return provider.overlayFor(bible) != null
+    }
+
     @Test fun theTargetIsMatchedIgnoringCase() {
         install("Addon", database("a.sqlite3"), target = "tARGETbIBLE", version = "1.2")
         val overlay = assertNotNull(provider.overlayFor(bible))
@@ -79,12 +87,8 @@ class StrongsAddonProviderTest {
     }
 
     @Test fun aFileOfAnotherFormatIsIgnored() {
-        for (format in listOf("2", "0", "one", null)) {
-            addons.clear()
-            install("Addon", database("format-$format.sqlite3", format))
-            provider.clear()
-            assertNull(provider.overlayFor(bible), "format $format")
-        }
+        val used = listOf("2", "0", "one", null).filter { isUsed(database("format-$it.sqlite3", it)) }
+        assertEquals(emptyList(), used)
     }
 
     @Test fun anUnreadableFileIsIgnored() {
@@ -97,26 +101,20 @@ class StrongsAddonProviderTest {
             it.execSQL("CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
             it.execSQL("INSERT INTO meta VALUES ('format', '1')")
         }
-        for (path in listOf(garbage, empty, withoutVerses, root / "missing.sqlite3", root)) {
-            addons.clear()
-            install("Addon", path)
-            provider.clear()
-            assertNull(provider.overlayFor(bible), path.name)
-        }
+        val used = listOf(garbage, empty, withoutVerses, root / "missing.sqlite3", root).filter(::isUsed)
+        assertEquals(emptyList(), used)
         assertFalse(fs.exists(root / "missing.sqlite3"), "reading must not create a file")
     }
 
     @Test fun aTruncatedFileIsIgnored() {
         val whole = database("whole.sqlite3", verses = (1..2000).associate { "Gen.1.$it" to "0=H$it" })
         val bytes = fs.read(whole) { readByteArray() }
-        for (size in listOf(bytes.size / 2, bytes.size - 1)) {
+        val used = listOf(bytes.size / 2, bytes.size - 1).filter { size ->
             val cut = root / "cut-$size.sqlite3"
             fs.write(cut) { write(bytes, 0, size) }
-            addons.clear()
-            install("Addon", cut)
-            provider.clear()
-            assertNull(provider.overlayFor(bible), "$size of ${bytes.size} bytes")
+            isUsed(cut)
         }
+        assertEquals(emptyList(), used, "of ${bytes.size} bytes")
     }
 
     /** Damage that opening the file does not show. The number of the first failure is what a read of the Bible gets. */
@@ -133,9 +131,9 @@ class StrongsAddonProviderTest {
         install("Addon", database("a.sqlite3"))
         install("ForCommentary", database("c.sqlite3"), target = "Commentary")
         installed += bible("Commentary", BookCategory.COMMENTARY)
-        assertNull(provider.overlayFor(bible("TargetBible")), "a catalogue entry with the same initials")
-        assertNull(provider.overlayFor(installed.last()), "not a Bible")
-        assertNotNull(provider.overlayFor(bible))
+        val books = listOf(
+            "a catalogue entry with the same initials" to bible("TargetBible"), "not a Bible" to installed.last(), "installed" to bible)
+        assertEquals(listOf("installed"), books.filter { (_, book) -> provider.overlayFor(book) != null }.map { it.first })
     }
 
     @Test fun theBibleHasTheFeatureOnlyWithAUsableAddon() {
