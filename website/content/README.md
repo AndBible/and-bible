@@ -133,8 +133,7 @@ of `{year, text}` entries (validated by `sitegen/reviews.py`; the English string
 ## User documentation
 
 - Pages are in `en/docs/`. Edit the Markdown there directly: it is the source of truth. The
-  scripts in `website/sitegen/migrate/` were a one-shot RST-to-Markdown migration kept for
-  reference; do not re-run them. The old RST repository (`AndBible/docs`) is deprecated.
+  old RST repository (`AndBible/docs`) is deprecated.
 - Add each new page to the `nav` in `website/zensical.toml`; pages not in the nav are not built.
 - Keep headings stable: the app links to their anchors as
   `https://andbible.org/docs/<page>/#<id>`. Renaming a heading the app links to fails the tests.

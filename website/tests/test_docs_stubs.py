@@ -7,13 +7,13 @@ from pathlib import Path
 
 import pytest
 
-from sitegen.migrate.docs_stubs import legacy_pages, new_path
+from sitegen.docs_stubs import legacy_pages, new_path
 
 FIXTURE = Path(__file__).parent / "fixtures" / "rtd_urls.txt"
 
 
 def run(out, *extra):
-    subprocess.run([sys.executable, "-m", "sitegen.migrate.docs_stubs", "--out", str(out), *extra], check=True,
+    subprocess.run([sys.executable, "-m", "sitegen.docs_stubs", "--out", str(out), *extra], check=True,
                    cwd=Path(__file__).resolve().parents[1])
 
 
@@ -124,7 +124,7 @@ def test_noindex_only_on_404_not_on_stubs(stub_site):
 
 
 def run_cli(out, *extra):
-    return subprocess.run([sys.executable, "-m", "sitegen.migrate.docs_stubs", "--out", str(out), *extra],
+    return subprocess.run([sys.executable, "-m", "sitegen.docs_stubs", "--out", str(out), *extra],
                           capture_output=True, text=True, cwd=Path(__file__).resolve().parents[1])
 
 
