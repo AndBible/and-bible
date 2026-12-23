@@ -91,6 +91,8 @@ class BookInstallWatcher(
      * while this watcher clears it.
      */
     fun startListening() {
+        // Before and after: an update between adding the listener and the second pass has replaced the conf already.
+        rememberStrongsTargets()
         withMonitor(Companion) {
             registered?.let { Books.installed().removeBooksListener(it) }
             Books.installed().removeBooksListener(listener)
@@ -99,8 +101,14 @@ class BookInstallWatcher(
             strongsAddons.clear() // books that were registered before anyone listened
             StrongsOverlays.provider = strongsAddons
         }
-        // Outside the monitor, because the list takes the lock of Books. The confs are in memory. What an event told since
-        // the listener was added is newer than this list.
+        rememberStrongsTargets()
+    }
+
+    /**
+     * Adds the installed add-ons that no event has told about; what an event told is newer than this list. Not to be
+     * called in the monitor of [startListening], because the list takes the lock of [Books]. The confs are in memory.
+     */
+    private fun rememberStrongsTargets() {
         for (book in Books.installed().getBooks()) {
             val target = book.bookMetaData.getProperty(STRONGS_TARGET_KEY) ?: continue
             synchronized(strongsTargetsLock) { strongsTargets.getOrPut(book.initials) { target } }
@@ -193,10 +201,13 @@ class BookInstallWatcher(
         launcher.launch(STRONGS_KEY) {
             try {
                 val bibles = Books.installed().getBooks().filter { book -> targets.any { it.equals(book.initials, ignoreCase = true) } }
-                // A render that was under way during the event may have cached a chapter with the old numbers since. One
-                // that is still under way can do so after this too.
-                bibles.forEach { SwordContentFacade.evictBook(it.initials) }
-                ftsIndexManager()?.revalidateIndexStatuses(bibles)
+                try {
+                    ftsIndexManager()?.revalidateIndexStatuses(bibles)
+                } finally {
+                    // A render that was under way during the event may have cached a chapter with the old numbers since.
+                    // One that is still under way can do so after this too.
+                    bibles.forEach { SwordContentFacade.evictBook(it.initials) }
+                }
             } finally {
                 targets.forEach(DocumentChanges::notifyStrongsAddonChanged)
             }

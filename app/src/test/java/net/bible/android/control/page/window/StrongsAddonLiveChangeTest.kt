@@ -67,6 +67,8 @@ import org.crosswire.jsword.book.sword.NullBackend
 import org.crosswire.jsword.book.sword.SwordBookMetaData
 import org.crosswire.jsword.book.sword.SwordGenBook
 import org.crosswire.jsword.index.IndexStatus
+import org.crosswire.jsword.index.IndexStatusEvent
+import org.crosswire.jsword.index.IndexStatusListener
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -98,6 +100,8 @@ class StrongsAddonLiveChangeTest {
     private val scope = AppCoroutineScope()
     private val launcher = OrderedLauncher(scope)
     private var addons = emptyList<StrongsAddonRef>()
+    private var onCatalogClear: () -> Unit = {}
+    private var taggedVerses = 0
     private lateinit var watcher: BookInstallWatcher
     private lateinit var onTarget: Window
     private lateinit var onOther: Window
@@ -113,7 +117,7 @@ class StrongsAddonLiveChangeTest {
             override fun pushDocuments(initials: List<String>) = Unit
         }
         val catalog = object : AddonCatalog {
-            override fun clearCaches() = Unit
+            override fun clearCaches() = onCatalogClear()
             override val readingPlans = emptyMap<String, AddonReadingPlan>()
             override val strongsAddons get() = addons
         }
@@ -182,7 +186,9 @@ class StrongsAddonLiveChangeTest {
             for (verse in chapter) {
                 val osis = (target.bookMetaData as SwordBookMetaData).filter.toOSIS(target, verse, target.getRawText(verse))
                 val tokens = StrongsTokenizer.tokens(osis).map { token -> token.text }
-                if (tokens.isNotEmpty()) it.execSQL("INSERT INTO verse VALUES ('${verse.getOsisID()}', ${verseCheck(tokens)}, '0=H1')")
+                if (tokens.isEmpty()) continue
+                it.execSQL("INSERT INTO verse VALUES ('${verse.getOsisID()}', ${verseCheck(tokens)}, '0=H1')")
+                taggedVerses++
             }
         }
         return StrongsAddonRef("Addon", target.initials.lowercase(), "1.0", file.toOkioPath())
@@ -287,39 +293,79 @@ class StrongsAddonLiveChangeTest {
         assertEquals("it served no Bible any more", 0 to 0, loads())
     }
 
-    /** What was rendered before is cached, and a window that reads between the two steps must not bring it back. */
-    @Test fun theCachedChapterGetsAndLosesTheNumbers() {
-        watcher.betweenStrongsClears = { numbersShown() }
-        assertEquals(0, numbersShown())
-        addons = listOf(addonRef())
-        assertEquals("cached", 0, numbersShown())
-        watcher.listener.bookAdded(event(addonBook(target.initials), added = true))
-        val installed = numbersShown()
-        assertTrue("$installed", installed > 20)
-
-        addons = emptyList()
-        watcher.listener.bookRemoved(event(addonBook(target.initials), added = false))
-        assertEquals(0, numbersShown())
-        awaitChange()
-    }
-
-    /** A render that was under way during the install puts its chapter in the cache after it was cleared. */
-    @Test fun aChapterCachedJustAfterTheInstallIsReadAgain() {
+    /** Keeps what follows an event from running until [block] is done. */
+    private fun holdingTheChange(block: () -> Unit) {
         val gate = CompletableDeferred<Unit>()
         launcher.launch("strongs-addon") { gate.await() }
         try {
-            addons = listOf(addonRef())
-            watcher.listener.bookAdded(event(addonBook(target.initials.lowercase()), added = true))
-            val provider = StrongsOverlays.provider
-            StrongsOverlays.provider = null
-            assertEquals(0, numbersShown())
-            StrongsOverlays.provider = provider
-            assertEquals("cached", 0, numbersShown())
+            block()
         } finally {
             gate.complete(Unit)
         }
         awaitChange()
-        assertTrue(numbersShown() > 20)
+    }
+
+    /**
+     * What was rendered before is cached. A window that reads between any two steps of the clearing must not bring it
+     * back. The change is held, because it evicts the chapter once more and would hide a wrong order.
+     */
+    @Test fun theCachedChapterGetsAndLosesTheNumbers() = holdingTheChange {
+        assertEquals(0, numbersShown())
+        addons = listOf(addonRef())
+        assertEquals("cached", 0, numbersShown())
+        onCatalogClear = { numbersShown() }
+        watcher.betweenStrongsClears = { numbersShown() }
+        watcher.listener.bookAdded(event(addonBook(target.initials), added = true))
+        val installed = numbersShown()
+        assertTrue("the add-on is in use, so its numbers could come back", targetHasStrongs)
+
+        addons = emptyList()
+        watcher.listener.bookRemoved(event(addonBook(target.initials), added = false))
+        assertEquals("numbers after the install and after the removal", taggedVerses to 0, installed to numbersShown())
+        assertTrue("$taggedVerses", taggedVerses > 20)
+    }
+
+    /** Reads the chapter as a render that began before the install, which caches it without numbers. */
+    private fun cacheOldChapter() {
+        val provider = StrongsOverlays.provider
+        StrongsOverlays.provider = null
+        SwordContentFacade.evictBook(target.initials)
+        assertEquals(0, numbersShown())
+        StrongsOverlays.provider = provider
+        assertEquals("cached", 0, numbersShown())
+    }
+
+    /** A render that was under way during the install puts its chapter in the cache after it was cleared. */
+    @Test fun aChapterCachedJustAfterTheInstallIsReadAgain() {
+        holdingTheChange {
+            addons = listOf(addonRef())
+            watcher.listener.bookAdded(event(addonBook(target.initials.lowercase()), added = true))
+            cacheOldChapter()
+        }
+        assertEquals(taggedVerses, numbersShown())
+    }
+
+    /** The chapter is dropped as late as possible, and the windows reload whatever happens before that. */
+    @Test fun aFailingIndexCheckNeitherKeepsTheOldChapterNorStopsTheReload() {
+        val listener = object : IndexStatusListener {
+            override fun statusChanged(ev: IndexStatusEvent?) {
+                cacheOldChapter()
+                error("listener of the index status")
+            }
+        }
+        val bible = target
+        bible.indexStatus = IndexStatus.DONE // without a usable file, so the check changes it
+        bible.addIndexStatusListener(listener)
+        try {
+            addons = listOf(addonRef())
+            watcher.listener.bookAdded(event(addonBook(bible.initials), added = true))
+            awaitChange()
+        } finally {
+            bible.removeIndexStatusListener(listener)
+        }
+        assertEquals("the check ran", IndexStatus.UNDONE, bible.indexStatus)
+        assertEquals(1 to 0, loads())
+        assertEquals(taggedVerses, numbersShown())
     }
 
     /** The installed Bible that has the add-on is another object after any install, and it can be the last one to arrive. */
