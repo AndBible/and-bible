@@ -442,7 +442,9 @@ def test_getapp_offers_every_platform(content, tmp_path):
     buttons = re.findall(r'<a class="store"[^>]*>', bar)
     assert len(buttons) % 2 == 0, "Avoid an empty cell in the two-column download grid"
     hint = re.search(r'<p class="getapp__hint">(.*?)</p>', bar, re.S).group(1)
-    assert '<a href="https://flatpak.andbible.org">Flatpak</a>' in hint
+    flatpak = 'href="https://flatpak.andbible.org"'
+    assert f'<a {flatpak}>Flatpak</a>' in hint
+    assert bar.count(flatpak) == 1, "Offer Flatpak only in the additional links"
 
 
 def test_meta_and_hero_name_every_platform(content):
