@@ -98,7 +98,7 @@ class CommentarySearchPreviewTest {
     }
 
     private fun kjvFixtureRoot(): File {
-        val root = File("../jsword/src/commonTest/resources/k4-modules/space dir/ä")
+        val root = File("../kotlin-sword/src/commonTest/resources/k4-modules/space dir/ä")
         check(File(root, "mods.d/K4RawText.conf").isFile) { "K4 fixture not found from ${File(".").absolutePath}" }
         return root
     }

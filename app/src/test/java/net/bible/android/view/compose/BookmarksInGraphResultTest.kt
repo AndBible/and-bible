@@ -204,7 +204,7 @@ class BookmarksInGraphResultTest {
             .also { manageLabelsChannel = it },
         labelEditResults = NavResultChannel<LabelEditResult> { channelExitWithResultCalls++ },
         bookmarks = BookmarksDeps(
-            controllerFor = { initialFilterIndex, onSelectBookmark, navigate ->
+            controllerFor = { _, initialFilterIndex, onSelectBookmark, navigate ->
                 navigateToManageLabels = { payload ->
                     awaitingManageLabels = true
                     navigate(payload)

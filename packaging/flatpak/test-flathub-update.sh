@@ -34,7 +34,7 @@ PY
     # Everything else of the manifest is untouched.
     diff <(grep -v -e 'tag: ' -e 'commit: ' "$HERE/org.andbible.AndBible.yml") <(grep -v -e 'tag: ' -e 'commit: ' "$m") > /dev/null \
         || fail pins_tag_and_commit "other manifest lines changed"
-    grep -q 'commit: aeb830f031f91e40a98e4d527c4ce73323061bb3' "$m" || fail pins_tag_and_commit "jsword pin changed although the source is not in a git repository"
+    grep -q 'commit: aeb830f031f91e40a98e4d527c4ce73323061bb3' "$m" || fail pins_tag_and_commit "kotlin-sword pin changed although the source is not in a git repository"
 }
 
 test_copies_all_files() {
@@ -65,11 +65,11 @@ PY
     [[ "$(cat "$T/flathub/gradle-sources.json")" == old ]] || fail refuses_two_app_sources "checkout modified despite the refusal"
 }
 
-# A repository holding gitlinks for jsword and kdom, with this directory as packaging/flatpak.
+# A repository holding gitlinks for kotlin-sword and kdom, with this directory as packaging/flatpak.
 make_repo() {
     local r="$T/repo"; rm -rf "$r"; mkdir -p "$r/packaging"; cp -a "$HERE" "$r/packaging/flatpak"
     git -C "$r" init -q
-    git -C "$r" update-index --add --cacheinfo "160000,1111111111111111111111111111111111111111,jsword"
+    git -C "$r" update-index --add --cacheinfo "160000,1111111111111111111111111111111111111111,kotlin-sword"
     [[ "${1:-both}" == both ]] && git -C "$r" update-index --add --cacheinfo "160000,2222222222222222222222222222222222222222,kdom"
     git -C "$r" add packaging
     git -C "$r" -c user.name=t -c user.email=t@t commit -qm c
@@ -81,14 +81,14 @@ test_syncs_submodule_gitlinks_in_a_repository() {
     local sha; sha=$(make_repo)
     PACKAGING_DIR="$T/repo/packaging/flatpak" bash "$SCRIPT" "$T/flathub" "$TAG" "$sha" > "$T/out" 2>&1 || { fail syncs_submodule_gitlinks "rc $?: $(cat "$T/out")"; return; }
     local m="$T/flathub/org.andbible.AndBible.yml"
-    grep -q 'commit: 1111111111111111111111111111111111111111' "$m" || fail syncs_submodule_gitlinks "jsword not synced"
+    grep -q 'commit: 1111111111111111111111111111111111111111' "$m" || fail syncs_submodule_gitlinks "kotlin-sword not synced"
     grep -q 'commit: 2222222222222222222222222222222222222222' "$m" || fail syncs_submodule_gitlinks "kdom not synced"
     grep -q "tag: $TAG" "$m" && grep -q "commit: $sha" "$m" || fail syncs_submodule_gitlinks "app source not pinned"
 }
 
 test_fails_closed_without_gitlink_in_a_repository() {
     fresh_checkout
-    local sha rc=0; sha=$(make_repo jsword-only)
+    local sha rc=0; sha=$(make_repo kotlin-sword-only)
     PACKAGING_DIR="$T/repo/packaging/flatpak" bash "$SCRIPT" "$T/flathub" "$TAG" "$sha" > "$T/out" 2>&1 || rc=$?
     [[ $rc -eq 1 ]] && grep -q 'no gitlink for kdom' "$T/out" || fail fails_closed "rc $rc: $(cat "$T/out")"
     [[ "$(cat "$T/flathub/gradle-sources.json")" == old ]] || fail fails_closed "checkout modified"

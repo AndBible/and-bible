@@ -20,8 +20,12 @@ import androidx.navigation.NavBackStackEntry
 import androidx.savedstate.read
 import androidx.navigation.NavHostController
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -117,12 +121,24 @@ private const val MANAGE_LABELS_SEARCH_MODE_KEY = "labels_list_search_mode"
  * `awaitIntent`; re-resolving ids afterwards would depend on the list not having reloaded meanwhile.
  */
 @kotlin.native.HiddenFromObjC
-class BookmarksSession {
+class BookmarksSession(
+    /** The back-stack entry this visit to the list belongs to; null only for a caller with no entry. */
+    val entryId: String? = null,
+) {
     lateinit var controller: BookmarksController
 
     /**
+     * The list's entry has left the back stack. The session is forgotten then, or, when a label assignment it asked
+     * for is still open, once that has been answered (see [BookmarkHost.bookmarksSession]).
+     */
+    var left = false
+
+    /** Runs the controller's loads only; cancelled when the visit ends. Writes run in scopes that outlive it. */
+    lateinit var loads: CoroutineScope
+
+    /**
      * Where a picked bookmark goes: re-pointed by every `bookmarksControllerFor` call, because this session (and its
-     * controller) outlives the destination entry whose arm built it, and a pick sent on behalf of a gone entry is
+     * controller) outlives the composition of the arm that built it, and a pick sent on behalf of a gone entry is
      * dropped (issue #4073).
      */
     var onSelectBookmark: (BookmarkResult) -> Unit = {}
@@ -232,9 +248,9 @@ class BookmarkHost(
 
     /**
      * The value snapshot decoded from the saved state: a fallback each destination consumes when it re-composes,
-     * and which later saves keep carrying until then. The manager/editor fields are cleared at their exits;
-     * [BookmarkRecreationState.list] and [BookmarkRecreationState.documentsSearch] are not, because those roots
-     * are never re-entered (one session per host).
+     * and which later saves keep carrying until then. The manager/editor fields are cleared at their exits, the
+     * bookmark list's when its visit resumes ([bookmarksControllerFor]). [BookmarkRecreationState.documentsSearch] is
+     * not cleared: the My Documents host keeps one session per host.
      */
     private var restoredBookmarks: BookmarkRecreationState? = restored
 
@@ -271,8 +287,8 @@ class BookmarkHost(
                 // BookmarksDeps.controllerFor: this controller holds the user's
                 // multi-selection, and the label manager they assign it with sits on top
                 // of this destination.
-                controllerFor = { initialFilterIndex, onSelectBookmark, navigateToManageLabels ->
-                    bookmarksControllerFor(initialFilterIndex, onSelectBookmark, navigateToManageLabels)
+                controllerFor = { entry, initialFilterIndex, onSelectBookmark, navigateToManageLabels ->
+                    bookmarksControllerFor(entry, initialFilterIndex, onSelectBookmark, navigateToManageLabels)
                 },
                 // Classic carried this as android:label on the host; one host now serves
                 // every cluster. Same string the screen draws in its own top bar.
@@ -356,6 +372,7 @@ class BookmarkHost(
         val editor = labelEditSession
         val documents = platform.documentsRecreation()
         return BookmarkRecreationState(
+            listEntryId = if (bookmarks != null) bookmarks.second.entryId else restoredBookmarks?.listEntryId,
             filter = bookmarks?.first ?: restoredBookmarks?.filter,
             list = bookmarks?.second?.controller?.snapshot()?.let {
                 BookmarksValue.from(it)
@@ -387,16 +404,13 @@ class BookmarkHost(
     }
 
     /**
-     * The bookmark list's memoised session, keyed on the route's filter index exactly as
-     * [manageLabelsSession] is keyed on its payload -- so a route naming a DIFFERENT label filter can
-     * never be served the previous list's controller. (No live edge re-navigates this host to a second
-     * bookmarks route today, since `BOOKMARKS_PATTERN` is a root destination reached only as the
-     * host's start destination; the key costs one word and removes the trap rather than relying on
-     * that staying true.)
+     * The bookmark list's memoised session: one VISIT to the list, i.e. one back-stack entry
+     * ([BookmarksSession.entryId]) with its route's filter index. The list opens inside the reading view's graph, so
+     * this host serves many visits, and each starts fresh, as every opening of the classic Activity did (issue #4362:
+     * rows, labels, filter, search and selection of the previous visit were shown again).
      *
-     * Unlike [manageLabelsSession] it is never DROPPED, and that is this destination's shape: being a
-     * root destination, it has no re-entry for a stale session to be resumed by, and the host dies
-     * with it. Dropping it at its exit would be a reload of a list that is about to disappear.
+     * The entry stays on the back stack while the label manager is on top of the list and across an Activity
+     * recreation, so the session lives through both. It is dropped when the entry leaves the stack ([endVisitOf]).
      *
      * Snapshot state, not a plain field: [BookmarksManageLabelsCollector] composes once per Activity
      * and must recompose when a session appears after that composition. A plain field read inside a
@@ -405,6 +419,44 @@ class BookmarkHost(
      */
     var bookmarksSession: Pair<Int, BookmarksSession>? by mutableStateOf(null)
         private set
+
+    /**
+     * Ends [session]'s visit once its entry has left the back stack, whichever way (Back, the up-arrow, a picked
+     * bookmark, or a pop to the reading view from outside). [NavBackStackEntry.id] rather than the object: a
+     * `launchSingleTop` navigation replaces the object and keeps the visit's id.
+     */
+    private fun endVisitOf(session: BookmarksSession, nav: NavHostController) {
+        shell.hostScope.launch {
+            nav.currentBackStack.first { stack -> stack.none { it.id == session.entryId } }
+            session.left = true
+            // A load of this visit that finished later would replace the bookmarks behind the next visit's rows:
+            // BookmarksServiceImpl keeps those of the most recent load, whoever asked.
+            session.loads.cancel()
+            val managerOpen = nav.currentBackStack.value.any { it.destination.route == NavRoutes.MANAGE_LABELS_PATTERN }
+            if (session.awaitingManageLabels && !managerOpen && manageLabelsResults?.pending?.value == null) {
+                // The label manager went with the list and answered nothing: this claim must not take the answer to
+                // somebody else's request later.
+                session.awaitingManageLabels = false
+                session.pendingAssign = null
+                session.restoredAssignIds = null
+            }
+            dropEndedVisit(session)
+        }
+    }
+
+    /**
+     * Reloads the list after a write [session] asked for. The write may end after the user has left the list, or has
+     * opened it again: then the visit that is open now is the one to show it.
+     */
+    private fun refreshList(session: BookmarksSession) {
+        (bookmarksSession?.second ?: session).controller.refresh()
+    }
+
+    /** Forgets [session] if its visit is over and no label request of it is still open. */
+    private fun dropEndedVisit(session: BookmarksSession) {
+        if (!session.left || session.awaitingManageLabels || session.pendingAssign != null) return
+        if (bookmarksSession?.second === session) bookmarksSession = null
+    }
 
     /**
      * Classic `BookmarksComposeActivity`'s `controller` (`:79-91`) plus its `onCreate` side effects
@@ -419,26 +471,32 @@ class BookmarkHost(
      * hand a self-reference to.
      */
     private fun bookmarksControllerFor(
+        entry: NavBackStackEntry?,
         initialFilterIndex: Int,
         onSelectBookmark: (BookmarkResult) -> Unit,
         navigateToManageLabels: (payload: String) -> Unit,
     ): BookmarksController {
         bookmarksSession?.let { (key, existing) ->
-            if (key == initialFilterIndex) return existing.controller.also { existing.onSelectBookmark = onSelectBookmark }
+            if (key == initialFilterIndex && existing.entryId == entry?.id) {
+                return existing.controller.also { existing.onSelectBookmark = onSelectBookmark }
+            }
         }
 
         // Classic `BookmarksComposeActivity.onCreate` (`:95`). Once per opening of the list, as there.
         appSettings.setLong("bookmarks-last-used", currentTimeMillis())
 
-        val session = BookmarksSession()
+        val session = BookmarksSession(entry?.id)
         session.onSelectBookmark = onSelectBookmark
-        restoredBookmarks?.takeIf { it.filter == initialFilterIndex }?.let {
+        session.loads = shell.hostScope.let { CoroutineScope(it.coroutineContext + SupervisorJob(it.coroutineContext[Job])) }
+        // Only the visit that was saved is resumed; one opened after it starts fresh.
+        val restored = restoredBookmarks?.takeIf { it.filter == initialFilterIndex && it.listEntryId == entry?.id }
+        restored?.let {
             session.restoredAssignIds = it.pendingAssignIds
             session.awaitingManageLabels = it.awaitingManager
         }
         session.controller = BookmarksController(
             service = bookmarksService,
-            scope = shell.hostScope,
+            scope = session.loads,
             initialFilterIndex = initialFilterIndex,
             onSelectBookmark = { id, listPosition ->
                 val labelNo = session.controller.selectedFilterIndex.value
@@ -451,9 +509,16 @@ class BookmarkHost(
             onExportCsv = { exportBookmarksCsv(session) },
             onImportCsv = { importBookmarksCsv(session) },
             onManageLabels = { requestManageLabels(session, navigateToManageLabels) },
-            restored = restoredBookmarks?.takeIf { it.filter == initialFilterIndex }?.list?.toSnapshot(),
+            restored = restored?.list?.toSnapshot(),
         )
         bookmarksSession = initialFilterIndex to session
+        if (restored != null) {
+            restoredBookmarks = restored.copy(
+                listEntryId = null, filter = null, list = null, pendingAssignIds = null, awaitingManager = false,
+            )
+        }
+        val nav = navController
+        if (entry != null && nav != null) endVisitOf(session, nav)
         return session.controller
     }
 
@@ -536,6 +601,8 @@ class BookmarkHost(
                 bookmarkPrimaryApplies = false,
             ).applyFrom(windowControl.windowRepository.workspaceSettings).toJSON()
             withContext(Dispatchers.Main) {
+                // The user left the list before the sheet could open: nothing to ask any more.
+                if (session.left) return@withContext
                 session.pendingAssign = bookmarks
                 session.restoredAssignIds = null
                 // Issue #4201: the sheet first; "Edit labels" in it opens the full-screen list as before.
@@ -544,12 +611,16 @@ class BookmarkHost(
                     is LabelAssignOutcome.Assigned -> applyBookmarksManageLabelsResult(
                         ManageLabelsResult(outcome.data),
                         writeBookmarkLabels = outcome.bookmarkLabelsChanged,
+                        session = session,
                     )
                     is LabelAssignOutcome.Expand -> {
                         session.awaitingManageLabels = true
                         navigateToManageLabels(outcome.data)
                     }
-                    LabelAssignOutcome.Cancelled -> if (session.pendingAssign === bookmarks) session.pendingAssign = null
+                    LabelAssignOutcome.Cancelled -> if (session.pendingAssign === bookmarks) {
+                        session.pendingAssign = null
+                        dropEndedVisit(session)
+                    }
                 }
             }
         }
@@ -575,6 +646,7 @@ class BookmarkHost(
             val payload = ManageLabelsContract.ManageLabelsData(
                 mode = ManageLabelsContract.Mode.WORKSPACE,
             ).applyFrom(loadedWorkspaceSettings()).toJSON()
+            if (session.left) return@launch
             session.pendingAssign = null
             session.restoredAssignIds = null
             session.awaitingManageLabels = true
@@ -591,14 +663,22 @@ class BookmarkHost(
      * There is no `RESULT_OK` guard, and none is missing: classic's was always true on this edge,
      * because the label manager has no cancel path at all (its Back press SAVES) and every exit it
      * has delivers a result. A user who backs out of it has, by classic's own design, saved.
+     *
+     * [session] is the visit that asked. The assign sheet passes its own, which may have ended meanwhile: the
+     * assignment is still written.
      */
-    private fun applyBookmarksManageLabelsResult(result: ManageLabelsResult, writeBookmarkLabels: Boolean = true) {
-        val session = bookmarksSession?.second ?: return
+    private fun applyBookmarksManageLabelsResult(
+        result: ManageLabelsResult,
+        writeBookmarkLabels: Boolean = true,
+        session: BookmarksSession? = bookmarksSession?.second,
+    ) {
+        if (session == null) return
         val bookmarks = session.pendingAssign
         val restoredIds = session.restoredAssignIds
         session.pendingAssign = null
         session.restoredAssignIds = null
         session.awaitingManageLabels = false
+        dropEndedVisit(session)
 
         val resultData = ManageLabelsContract.ManageLabelsData.fromJSON(result.data)
         if (writeBookmarkLabels && (bookmarks != null || restoredIds != null)) {
@@ -617,12 +697,12 @@ class BookmarkHost(
                     val settings = loadedWorkspaceSettings()
                     windowControl.windowRepository.updateRecentLabels(resultData.selectedLabels.toList())
                     settings.updateFrom(resultData)
-                    session.controller.refresh()
+                    refreshList(session)
                 }
             }
         } else {
             loadedWorkspaceSettings().updateFrom(resultData)
-            session.controller.refresh()
+            refreshList(session)
         }
     }
 
@@ -643,7 +723,7 @@ class BookmarkHost(
         }
         shell.hostScope.launch {
             write.join()
-            session.controller.refresh()
+            refreshList(session)
         }
     }
 
@@ -653,7 +733,7 @@ class BookmarkHost(
             val bibleBookmarks = bookmarksService.loadedBookmarks()
                 .filterIsInstance<BookmarkEntities.BibleBookmarkWithNotes>()
             platform.exportBookmarksCsv(bibleBookmarks)
-            session.controller.refresh()
+            refreshList(session)
         }
     }
 
@@ -661,7 +741,7 @@ class BookmarkHost(
     private fun importBookmarksCsv(session: BookmarksSession) {
         shell.hostScope.launch(Dispatchers.Main) {
             platform.importBookmarksCsv()
-            session.controller.refresh()
+            refreshList(session)
         }
     }
 
@@ -725,12 +805,15 @@ class BookmarkHost(
         manageLabelsSession?.let { (key, existing) -> if (key == data) return existing.controller }
 
         // Restore the absent parent request with this Activity's navigation bindings before results can arrive.
-        restoredBookmarks?.filter?.takeIf { bookmarksSession == null }?.let { filter ->
-            // The bookmark list's entry, if it is on the stack under the label manager; otherwise the list's own arm
-            // re-points the pick callback when it is composed (BookmarksSession.onSelectBookmark).
-            val bookmarksEntry = navController?.currentBackStack?.value
-                ?.lastOrNull { it.destination.route == NavRoutes.BOOKMARKS_PATTERN }
-            bookmarksControllerFor(filter,
+        // Only while the saved visit's entry is on the stack under the label manager: a list the user has left asks
+        // nothing. Its own arm re-points the pick callback when it is composed (BookmarksSession.onSelectBookmark).
+        val saved = restoredBookmarks
+        val savedFilter = saved?.filter
+        val bookmarksEntry = navController?.currentBackStack?.value?.lastOrNull {
+            it.destination.route == NavRoutes.BOOKMARKS_PATTERN && it.id == saved?.listEntryId
+        }
+        if (bookmarksSession == null && savedFilter != null && bookmarksEntry != null) {
+            bookmarksControllerFor(bookmarksEntry, savedFilter,
                 { result -> navController?.let { nav -> bookmarkResults?.deliver(nav, bookmarksEntry, result) } },
                 { payload -> navController?.navigate(NavRoutes.manageLabels(payload)) },
             )

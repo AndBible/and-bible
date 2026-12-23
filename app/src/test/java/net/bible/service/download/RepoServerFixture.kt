@@ -54,7 +54,7 @@ class RepoServerFixture private constructor(
 
     companion object {
         /** The committed K5b catalog; the :app unit tests run with the project directory `app/` as working directory. */
-        val catalogFile = File("../jsword/src/commonTest/resources/k5b/mods.d.tar.gz")
+        val catalogFile = File("../kotlin-sword/src/commonTest/resources/k5b/mods.d.tar.gz")
 
         /** A module ZIP for `K4Latin1` (conf plus an incompressible [payloadBytes] data file). */
         fun moduleZip(payloadBytes: Int): ByteArray {

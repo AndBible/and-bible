@@ -7,7 +7,7 @@
 # Exit 0: no findings. Exit 1: findings (printed), a failed build, or a shared module that lint did not analyse.
 # There is no baseline on purpose. Fix a finding with a version check that lint can follow, or @RequiresApi on a function
 # whose callers check; use @Suppress("NewApi") only on the smallest scope, with the reason beside it.
-# Pure JVM code (jsword, kdom, third-party libraries) is not covered.
+# Pure JVM code (kotlin-sword, kdom, third-party libraries) is not covered.
 set -uo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 

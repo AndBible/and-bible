@@ -38,9 +38,9 @@ Kotlin Multiplatform code shared by all platforms, so a defect in a `commonMain`
 
 - `SL/service/installzip/` recognises and installs zip archives, EPUB, SQLite modules, fonts, CSV and StudyPad exports.
   `SL/service/common/SafeZipPaths.kt` is the shared check for archive entry names; the SWORD installer in
-  `jsword/` (`SwordArchive.kt`) has its own. Look for path traversal, overwriting unrelated files, and confusion between
+  `kotlin-sword/` (`SwordArchive.kt`) has its own. Look for path traversal, overwriting unrelated files, and confusion between
   file types.
-- SWORD module readers in `jsword/`: binary indexes, compressed blocks and `.conf` files, all attacker-controlled.
+- SWORD module readers in `kotlin-sword/`: binary indexes, compressed blocks and `.conf` files, all attacker-controlled.
 - SQLite modules in `SL/service/sword/` (MyBible, MySword, e-Sword): the schema as well as the rows is hostile. Check
   SQL built from names or values, triggers and views.
 - EPUB in `SL/service/sword/epub/`, and XML in `kdom/`. Outside its permissive mode, `kdom` rejects DOCTYPE; it must
@@ -74,7 +74,7 @@ XSS in a sandbox.
 
 ### Network
 
-- Module downloads and custom repositories: `SL/service/download/` and the installers in `jsword/`.
+- Module downloads and custom repositories: `SL/service/download/` and the installers in `kotlin-sword/`.
 - Cloud sync (Google Drive, Nextcloud/WebDAV, iCloud): `SL/service/cloudsync/`. It merges downloaded databases into the
   user's own. Certificate pinning for user-accepted WebDAV certificates is in its `webdav/` package
   and, on Android, in `app/src/main/java/net/bible/service/cloudsync/webdav/PinnedTrust.kt`.
@@ -116,8 +116,8 @@ Please do not report these by themselves. A way to make one of them worse than d
 ## Scope
 
 In scope: `app/`, `sharedCore/`, `sharedData/`, `sharedLogic/`, `sharedUi/`, `desktopApp/`, `desktopWebView2/`,
-`iosApp/`, and the `jsword/` and `kdom/` submodules. We maintain both submodules and ship them in the app. AndBible's
-`jsword` is a Kotlin port that has diverged from CrossWire's original, so report its findings to us. The libraries copied to
+`iosApp/`, and the `kotlin-sword/` and `kdom/` submodules. We maintain both submodules and ship them in the app. AndBible's
+`kotlin-sword` is a Kotlin port that has diverged from CrossWire's original, so report its findings to us. The libraries copied to
 `app/bibleview-js/src/lib/` also ship and are in scope.
 
 Out of scope: `website/`, `docs/`, `docker/`, `docker-compose.yml` (a local test server with example passwords),
@@ -132,7 +132,7 @@ behaviour as needing confirmation, and prefer a reproduction in shared code on t
 ```sh
 # Shared code, the quickest way to reproduce most findings
 ./gradlew :sharedLogic:jvmTest --tests 'fully.qualified.TestClass'
-./gradlew :jsword:jvmTest --tests 'fully.qualified.TestClass'
+./gradlew :kotlin-sword:jvmTest --tests 'fully.qualified.TestClass'
 ./gradlew :kdom:jvmTest
 
 # Android code under Robolectric
@@ -142,7 +142,7 @@ behaviour as needing confirmation, and prefer a reproduction in shared code on t
 cd app/bibleview-js && npm run test:ci
 ```
 
-Many tests in `app/`, `jsword/` and `sharedLogic/` need Bible modules in `~/.sword` that we may not redistribute. Without
+Many tests in `app/`, `kotlin-sword/` and `sharedLogic/` need Bible modules in `~/.sword` that we may not redistribute. Without
 them those tests fail with symptoms such as "no module installed" or `IndexOutOfBoundsException` on an empty book list.
 Such a failure is not a finding. An `:app` test run after
 a change in shared code recompiles several modules and takes about six minutes on the audit machine. Build small synthetic modules for reproductions.

@@ -44,9 +44,9 @@ ENV npm_config_prefer_offline=true npm_config_audit=false npm_config_fund=false 
 COPY . /src
 WORKDIR /src
 
-# jsword (SWORD module handling) and kdom (XML parser) are part of the audited code. The other submodules hold
+# kotlin-sword (SWORD module handling) and kdom (XML parser) are part of the audited code. The other submodules hold
 # screenshots, website media and private planning notes, and are not needed.
-RUN git submodule update --init jsword kdom
+RUN git submodule update --init kotlin-sword kdom
 
 # BibleView front end: dependencies, bundle and tests.
 RUN cd app/bibleview-js && npm ci && npm run build-debug \
@@ -58,7 +58,7 @@ RUN cd app/bibleview-js && npm ci && npm run build-debug \
 ENV BUILD_OPTS="--no-daemon --console=plain --parallel -Pkotlin.compiler.execution.strategy=in-process"
 RUN ./gradlew $BUILD_OPTS "-Dorg.gradle.jvmargs=-Xmx10g -Dfile.encoding=UTF-8" \
       :app:compileStandardGithubDebugUnitTestSources \
-      :jsword:jvmTestClasses :kdom:jvmTestClasses \
+      :kotlin-sword:jvmTestClasses :kdom:jvmTestClasses \
       :sharedCore:jvmTestClasses :sharedData:jvmTestClasses :sharedLogic:jvmTestClasses
 
 # Smoke tests: they resolve the test runtimes, and the app's classes make Robolectric download the Android
@@ -66,7 +66,7 @@ RUN ./gradlew $BUILD_OPTS "-Dorg.gradle.jvmargs=-Xmx10g -Dfile.encoding=UTF-8" \
 RUN ./gradlew $BUILD_OPTS "-Dorg.gradle.jvmargs=-Xmx10g -Dfile.encoding=UTF-8" --continue \
       -PtestForks=1 -PtestHeap=2g \
       :kdom:jvmTest \
-      :jsword:jvmTest --tests '*SwordArchive*' \
+      :kotlin-sword:jvmTest --tests '*SwordArchive*' \
       :sharedCore:jvmTest --tests '*ExternalLinkPolicy*' \
       :sharedLogic:jvmTest --tests '*PinPolicyTest' \
       :app:testStandardGithubDebugUnitTest \

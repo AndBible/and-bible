@@ -65,7 +65,7 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            api(project(":jsword"))
+            api(project(":kotlin-sword"))
             api(project(":sharedCore"))
             api(libs.androidx.room3.runtime)
             implementation(libs.androidx.sqlite.bundled)

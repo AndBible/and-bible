@@ -7,7 +7,7 @@
 #   <tag>     beta-<n> or production-<n>
 #   <commit>  the full 40-character SHA the tag points at
 # Env (tests): PACKAGING_DIR (source of the files, default: this script's directory).
-# Env: FLATHUB_ALLOW_NO_GITLINKS=1 keeps the jsword/kdom pins when the commit is unknown inside a git work tree.
+# Env: FLATHUB_ALLOW_NO_GITLINKS=1 keeps the kotlin-sword/kdom pins when the commit is unknown inside a git work tree.
 # Exit: 0 done; 1 the manifest has no single application git source or a gitlink is missing in a git work tree
 #       (nothing is copied); 2 bad arguments.
 set -euo pipefail
@@ -33,7 +33,7 @@ done
 IN_REPO=false
 git -C "$SRC" rev-parse --is-inside-work-tree > /dev/null 2>&1 && IN_REPO=true
 GITLINKS=""
-for name in jsword kdom; do
+for name in kotlin-sword kdom; do
     if link=$(git -C "$SRC" rev-parse --verify -q "$COMMIT:$name" 2>/dev/null) && [[ "$link" =~ ^[0-9a-f]{40}$ ]]; then
         GITLINKS+="$name=$link "
     elif [[ "$IN_REPO" == true && "${FLATHUB_ALLOW_NO_GITLINKS:-}" != 1 ]]; then
@@ -56,7 +56,7 @@ matches = re.findall(pattern, text)
 if len(matches) != 1:
     sys.exit(f"ERROR: the manifest must have exactly one application git source (and-bible.git), found {len(matches)}")
 text = re.sub(pattern, lambda m: f"{m.group(1)}{m.group(2)}tag: {tag}\n{m.group(2)}commit: {commit}\n", text)
-repos = {'jsword': r'https://github\.com/AndBible/jsword\.git', 'kdom': r'https://github\.com/Sykero-Software/kdom\.git'}
+repos = {'kotlin-sword': r'https://github\.com/AndBible/kotlin-sword\.git', 'kdom': r'https://github\.com/Sykero-Software/kdom\.git'}
 for item in gitlinks.split():
     name, link = item.split('=')
     text, n = re.subn(rf'(url: {repos[name]}\n\s+commit: )[0-9a-f]+', lambda m: m.group(1) + link, text)

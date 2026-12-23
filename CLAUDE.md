@@ -11,14 +11,14 @@ If `$JAILBEE_BRANCH` is set or `/etc/jailbee` exists, you are in a JailBee conta
 
 ## Project Overview
 
-AndBible is a powerful offline Bible study app for Android built with Kotlin, featuring a hybrid architecture with Vue.js for Bible text rendering and JSword library for Bible data handling.
+AndBible is a powerful offline Bible study app for Android built with Kotlin, featuring a hybrid architecture with Vue.js for Bible text rendering and the kotlin-sword library (derived from JSword) for Bible data handling.
 
 ## Architecture
 
 ### Core Components
 - **Android App** (`app/`): Kotlin/Android application using Room database, Dagger dependency injection
 - **BibleView-JS** (`app/bibleview-js/`): Vue.js 3 + TypeScript frontend for Bible text rendering, built with Vite and embedded in WebView
-- **JSword**: Java library (AndBible fork) for SWORD Bible format handling
+- **kotlin-sword** (`kotlin-sword/`, submodule, module `:kotlin-sword`): Kotlin Multiplatform library for SWORD modules, derived from CrossWire's JSword (packages are still `org.crosswire.*`)
 
 ### Key Patterns
 - **Workspace-Centric Design**: Multiple workspaces contain windows, each with different Bible versions, commentaries, and display settings
@@ -129,7 +129,7 @@ Only run Android builds when testing Android-specific integration.
 - Run: `scripts/check-api-level.sh` (Android lint, `NewApi` + `InlinedApi` only; compiles the debug build first)
 - Fails when code calls an API newer than `minSdk` (23) without a version check. The unit tests cannot see this: they
   run on `TEST_SDK` 33. To test such a branch, use `@Config(sdk = [23])`, where Robolectric has the real API 23 classes.
-- Not covered: pure JVM code (jsword, kdom, libraries).
+- Not covered: pure JVM code (kotlin-sword, kdom, libraries).
 - There is no baseline: fix the finding, or suppress it on the smallest scope with the reason beside it.
 
 ## Key Files

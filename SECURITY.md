@@ -22,7 +22,7 @@ release notes if you wish. Please give us reasonable time to release a fix befor
 
 ## Scope
 
-This repository and the [jsword](https://github.com/AndBible/jsword) and
+This repository and the [kotlin-sword](https://github.com/AndBible/kotlin-sword) and
 [kdom](https://github.com/Sykero-Software/kdom) repositories it is built from. The security goals, the trust boundaries
 and how we rate severity are described in [.oss-scanner/threat_model.md](.oss-scanner/threat_model.md).
 

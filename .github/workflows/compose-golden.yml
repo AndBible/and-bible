@@ -34,7 +34,7 @@ jobs:
         fetch-depth: 10
         submodules: recursive
 
-    - name: Initialize jsword submodule with shallow clone
+    - name: Initialize kotlin-sword submodule with shallow clone
       run: git submodule update --init --depth=1
 
     - name: Set up JDK

@@ -14,7 +14,7 @@ on:
       - "build.gradle.kts"
       - "gradle.properties"
       - "strings-gen/**"
-      - "jsword"
+      - "kotlin-sword"
       - "kdom"
       - "app/src/main/res/values/strings.xml"
       - ".github/workflows/ios.yml"
@@ -29,26 +29,26 @@ on:
       - "build.gradle.kts"
       - "gradle.properties"
       - "strings-gen/**"
-      - "jsword"
+      - "kotlin-sword"
       - "kdom"
       - "app/src/main/res/values/strings.xml"
       - ".github/workflows/ios.yml"
 concurrency: {group: "ios-${{ github.ref }}", cancel-in-progress: true}
 jobs:
-  jsword-ios-tests:
+  kotlin-sword-ios-tests:
     runs-on: macos-15
     # ~33 min before the sharedUi step; its compile + link alone took ~17 min (run 51002367949).
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
-      - name: Init jsword and kdom submodules
-        run: git submodule update --init jsword kdom
+      - name: Init kotlin-sword and kdom submodules
+        run: git submodule update --init kotlin-sword kdom
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: "17"}
       - name: Select Xcode
         run: sudo xcode-select -s /Applications/Xcode_26.0.1.app
-      - name: jsword common tests on the iOS simulator
-        run: ./gradlew -Dorg.gradle.native=false :jsword:iosSimulatorArm64Test
+      - name: kotlin-sword common tests on the iOS simulator
+        run: ./gradlew -Dorg.gradle.native=false :kotlin-sword:iosSimulatorArm64Test
       - name: kdom common tests on the iOS simulator
         run: ./gradlew -Dorg.gradle.native=false :kdom:iosSimulatorArm64Test
       - name: Boot a simulator for the sharedCore iOS tests
@@ -69,9 +69,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: jsword-ios-tests
+          name: kotlin-sword-ios-tests
           path: |
-            jsword/build/reports/tests/iosSimulatorArm64Test
+            kotlin-sword/build/reports/tests/iosSimulatorArm64Test
             kdom/build/reports/tests/iosSimulatorArm64Test
             sharedCore/build/reports/tests/iosSimulatorArm64Test
             sharedData/build/reports/tests/iosSimulatorArm64Test

@@ -428,7 +428,7 @@ The first submission to Flathub is manual (`packaging/flatpak/README.md`, "Flath
 **The `flathub-update` job** (`.github/workflows/desktop.yml`, after `flatpak`, so the offline build of exactly this commit passed; pinned test: `FlathubWorkflowTest`) runs in the environment "And Bible Builds" and only for pushed `beta-*` and `production-*` tags, never for `test-*` tags, pull requests or manual runs:
 
 1. clones `flathub/org.andbible.AndBible` on the base branch (`beta` for `beta-*`, `master` for `production-*`);
-2. runs `packaging/flatpak/flathub-update.sh`, which copies the manifest, `gradle-sources.json`, `node-sources.json`, `flathub.json` and the `andbible` launcher, pins the application source to `tag: <tag>` plus `commit: <sha>`, and sets the `jsword` and `kdom` pins to the gitlinks of that commit (it fails when they are missing inside a git work tree; test: `bash packaging/flatpak/test-flathub-update.sh`);
+2. runs `packaging/flatpak/flathub-update.sh`, which copies the manifest, `gradle-sources.json`, `node-sources.json`, `flathub.json` and the `andbible` launcher, pins the application source to `tag: <tag>` plus `commit: <sha>`, and sets the `kotlin-sword` and `kdom` pins to the gitlinks of that commit (it fails when they are missing inside a git work tree; test: `bash packaging/flatpak/test-flathub-update.sh`);
 3. ends successfully with "already up to date" when nothing changed, otherwise pushes the branch `update-<tag>` (a re-run replaces it) and opens, or reuses, a pull request against the base branch;
 4. asks GitHub to auto-merge it (`gh pr merge --auto --squash`) once Flathub's test build passes. Flathub removed its own `automerge-flathubbot-prs` flag in 2024, so this only works when the repository allows auto-merge for that credential; when it does not, the step prints a warning and the pull request waits for **one merge click**.
 
@@ -446,7 +446,7 @@ The first submission to Flathub is manual (`packaging/flatpak/README.md`, "Flath
 | `gh repo clone` or `git push` returns 401/403/404 | token expired, revoked, or without access to the repository | create a new token as above, replace the secret, re-run |
 | Warning "Auto-merge was not enabled" | repository does not allow auto-merge for this token | merge the pull request by hand after Flathub's test build passes |
 | `Remote branch beta not found` at the clone | first run: Flathub has no `beta` branch yet | ask Flathub to create it (or create it in the repository with write access), then re-run the job |
-| Script exits 1, "no gitlink for jsword/kdom" | the tagged commit has no such submodule entry (shallow or wrong checkout) | check the checkout step; the job refuses to keep a stale pin |
+| Script exits 1, "no gitlink for kotlin-sword/kdom" | the tagged commit has no such submodule entry (shallow or wrong checkout) | check the checkout step; the job refuses to keep a stale pin |
 | Job waits for approval for hours | the host script was stopped before the Flathub approval | open the run, Review deployments, approve |
 | Script exits 1, "exactly one application git source" | the manifest on the tag lost or duplicated the `and-bible.git` source | fix `packaging/flatpak/org.andbible.AndBible.yml` with a new version, release again |
 | Flathub's test build fails on the pull request | a dependency changed without updating the source lists, or a Flathub rule changed | fix on `develop` (`bash packaging/flatpak/update-sources.sh`), release a new version; close the pull request |
