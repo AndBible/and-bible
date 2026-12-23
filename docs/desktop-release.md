@@ -354,7 +354,8 @@ Pages. The site keeps the selected and the previous release, about 614 MB togeth
 
 **One-time setup (maintainer, on the host):** The empty repository `AndBible/deb`, the DNS record
 (`deb.andbible.org` CNAME `andbible.github.io`), GitHub Actions as the Pages source, the custom domain and its certificate
-were in place on 2026-12-23. Check with `gh api repos/AndBible/deb/pages`.
+were in place on 2026-12-23. Check with `gh api repos/AndBible/deb/pages`. The whole setup below was
+completed that day and the repository is live; the steps are kept for recovery.
 
 1. Push the prepared `main` branch, before storing the secret. The push starts a run that is expected to fail at **Sign and
    assemble the site**, because the secret is missing. With the secret in place it would publish at once.
@@ -389,7 +390,7 @@ were in place on 2026-12-23. Check with `gh api repos/AndBible/deb/pages`.
    ```
 
    **Stop here if Pages rejects or truncates the 307 MB file** (the deployment fails, or the size or digest differs).
-   A file this large on Pages is unproven. Choose other storage behind the same domain before any user adds the source.
+   Pages served it correctly on 2026-12-23. If that ever changes, move the files to other storage behind the same domain.
 5. Publish once more without `force`, so that the site also holds the previous release:
    `gh workflow run publish.yml -R AndBible/deb`. This is also the first run that tests an upgrade.
 6. On a real Debian or Ubuntu desktop, follow the setup on <https://deb.andbible.org> and start the app from the menu.
