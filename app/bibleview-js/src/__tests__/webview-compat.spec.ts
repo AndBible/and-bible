@@ -101,6 +101,12 @@ describe("the built bundle runs on the oldest supported WebView", () => {
         expect(main).not.toMatch(/(^|[;}\n])import[\s{"'`*]/);
     });
 
+    it("keeps the prefixes that iOS and macOS need", () => {
+        // Lost when build.target names only Chromium.
+        const css = readdirSync(join(dir, "assets")).filter(f => f.endsWith(".css")).map(f => readFileSync(join(dir, "assets", f), "utf8")).join("");
+        expect(css).toContain("-webkit-user-select:none");
+    });
+
     it("has no unused exception", () => {
         const found = new Set(findings.map(f => f.feature));
         expect([...Object.keys(ALLOWED), ...POLYFILLED].filter(feature => !found.has(feature))).toEqual([]);

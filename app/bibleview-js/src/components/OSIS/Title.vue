@@ -94,6 +94,7 @@ h3.isSubTitle {
   right: 0;
   margin-inline-start: auto;
   margin-inline-end: 0;
+  width: max-content; // current engines stretch the button between left and right
   top: 50%;
   transform: translateY(-50%);
   background: none;
