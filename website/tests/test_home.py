@@ -445,6 +445,8 @@ def test_getapp_offers_every_platform(content, tmp_path):
     flatpak = 'href="https://flatpak.andbible.org"'
     assert f'<a {flatpak}>Flatpak</a>' in hint
     assert bar.count(flatpak) == 1, "Offer Flatpak only in the additional links"
+    apt = '<a href="https://deb.andbible.org">apt (Ubuntu/Debian)</a>'
+    assert apt in hint and hint.index(flatpak) < hint.index(apt)
 
 
 def test_meta_and_hero_name_every_platform(content):
