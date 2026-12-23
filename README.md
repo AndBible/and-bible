@@ -39,7 +39,7 @@ Want to try new features before they are released? Join the [beta programme on G
 
 ## 🎬 Promo Video
 
-[![See promovideo in Youtube](https://img.youtube.com/vi/xf7m4rSuxGw/0.jpg)](https://www.youtube.com/watch?v=xf7m4rSuxGw)
+[![Watch "What's new in AndBible 6.0" on YouTube](https://img.youtube.com/vi/t-6xwtEcnTE/0.jpg)](https://www.youtube.com/watch?v=t-6xwtEcnTE)
 
 ## 👥 Users
 
