@@ -294,6 +294,31 @@ describe("OsisSegment.vue", () => {
             wrapper.unmount();
         });
 
+        const modes = ["AS_IN_BIBLE", "DICTIONARY_FORM", "BOTH"];
+        const family = "strong:G2258 strong.base:G1510 strong:G1510";
+        const unsure = "strong:H0853 strong.unsure:H0853 strong.alt:H0935";
+        it.each([
+            ["AS_IN_BIBLE", family, "1510,2258", "strong=G1510&strong=G2258"],
+            ["DICTIONARY_FORM", family, "1510,1510", "strong=G1510"],
+            ["BOTH", family, "1510,2258/1510", "strong=G1510&strong=G2258"],
+            ["BOTH", "strong:G1510 strong:G2258 strong.base:G1510", "2258/1510,1510", "strong=G2258&strong=G1510"],
+            ...modes.flatMap(mode => [
+                [mode, "strong:H0853 strong:H0853", "853,853", "strong=H0853"],
+                [mode, "strong:h853 strong:H0853", "853,h853", "strong=H0853"],
+                [mode, `strong:H0853 ${unsure}`, "853?,853", "strong=H0853&strong-unsure=H0853&strong-alt=H0853.H0935"],
+                [mode, `${unsure} strong:H0853`, "853,853?", "strong=H0853&strong-unsure=H0853&strong-alt=H0853.H0935"],
+                [mode, `${unsure} strong.alt:H935 ${unsure} strong.alt:H0001`, "853?,853?",
+                    "strong=H0853&strong-unsure=H0853&strong-alt=H0853.H0935&strong-alt=H0853.H0001"],
+                [mode, "strong:G3588 lemma.TR:ο strong:G3588 lemma.TR:ο", "3588,3588",
+                    "lemma.TR=ο&strong=G3588&lemma.TR=ο"],
+            ]),
+        ])("%s links a repeated number once: %s", (strongsNumbering, lemma, text, args) => {
+            const wrapper = mountOsisSegment(`<w lemma="${lemma}" morph="robinson:T-NSM robinson:T-NSM">word</w>`,
+                {strongsMode: strongsModes.links, strongsNumbering});
+            expect(shown(wrapper)).toEqual([text, `ab-w://?${args}&robinson=T-NSM&robinson=T-NSM`]);
+            wrapper.unmount();
+        });
+
         it("follows the setting while the page is open, and redraws bookmarks around the changed text", async () => {
             // The set_config listener lives only in a mounted component.
             let appConfig;

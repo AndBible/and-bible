@@ -41,7 +41,7 @@ import {addEventFunction, EventPriorities} from "@/utils";
 import {computed, inject, ref} from "vue";
 import {strongsModes} from "@/composables/config";
 import {exportModeKey, ordinalHighlightKey} from "@/types/constants";
-import {parseLemma, parseLemmaItems, strongsLinkArgs, strongsText} from "@/utils/strongs-lemma";
+import {parseLemma, parseLemmaItems, strongsLinkArgs, strongsText, withoutRepeatedStrongs} from "@/utils/strongs-lemma";
 
 const props = defineProps<{
     lemma?: string // examples: strong:H8064 lemma.TR:XXXXX, strong:H01961 strong.unsure:H01961 strong.alt:H0935
@@ -75,10 +75,11 @@ function formatLink(first?: string, second?: string): string {
     const linkBodies = [];
 
     function toArgs(string: string): string {
-        return parseLemmaItems(string).flatMap(({raw, strongs}) => strongs
+        const args = parseLemmaItems(string).flatMap(({raw, strongs}) => strongs
             ? strongsLinkArgs(strongs, appSettings.strongsNumbering)
             : [raw.trim().replace(/:/g, "=")]
-        ).map(s => s.replace(/ /g, "_")).join("&");
+        );
+        return withoutRepeatedStrongs(args).map(s => s.replace(/ /g, "_")).join("&");
     }
 
     if (first) {
@@ -91,6 +92,7 @@ function formatLink(first?: string, second?: string): string {
     // ab-w://?robinson=x&strong=y&strong=z, x and y have ' ' replaced to '_'.
     // appSettings.strongsNumbering selects the number, its dictionary form (strong.base:) or both.
     // An uncertain number y adds strong-unsure=y and, for each alternative a, strong-alt=y.a
+    // Each of these strong parameters is there only once, also when the word repeats a number.
     return "ab-w://?" + linkBodies.join("&")
 }
 

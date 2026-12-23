@@ -110,3 +110,18 @@ export function strongsLinkArgs(strongs: StrongsNumber, numbering?: StrongsNumbe
     }
     return args;
 }
+
+/**
+ * Drops the repeated `strong`, `strong-unsure` and `strong-alt` parameters of a link, compared without padding and case,
+ * so that the dictionary view shows each entry once. Other parameters are kept as they are.
+ */
+export function withoutRepeatedStrongs(args: string[]): string[] {
+    const seen = new Set<string>();
+    return args.filter(arg => {
+        if (!/^strong(-unsure|-alt)?=/.test(arg)) return true;
+        const key = arg.split(/[=.]/).map(part => withoutPadding(part).toUpperCase()).join(" ");
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+    });
+}
