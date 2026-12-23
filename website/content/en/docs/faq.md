@@ -130,14 +130,12 @@ the [App Store](https://apps.apple.com/us/app/andbible-bible-study/id6774904527)
 <!-- if beta -->
 The Windows and Linux versions are new in AndBible 6.0, which is in public beta. On Windows, install it
 from the [Microsoft Store](https://apps.microsoft.com/detail/9MZ52K1LQRBZ). On Linux, use the [Snap Store](https://snapcraft.io/andbible) (`--beta` channel) or the packages on the newest *Beta release* on the [GitHub releases page]({{ beta_release }}).
+You can also install from AndBible's own [Flatpak repository](https://flatpak.andbible.org) (stable releases only).
 <!-- else -->
 On Windows, install AndBible from the [Microsoft Store](https://apps.microsoft.com/detail/9MZ52K1LQRBZ).
 On Linux, use the [Snap Store](https://snapcraft.io/andbible), AndBible's own
 [Flatpak repository](https://flatpak.andbible.org), or the packages on
 [GitHub Releases](https://github.com/AndBible/and-bible/releases/latest).
-<!-- end -->
-<!-- if beta -->
-AndBible's own [Flatpak repository](https://flatpak.andbible.org) offers stable releases only.
 <!-- end -->
 
 You can share your notes and bookmarks between your devices with [Cloud Sync](cloud_sync.md).
