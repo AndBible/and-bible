@@ -83,7 +83,7 @@ watch(props, () => refreshHighlight());
 const {config} = useCommon();
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .fade-enter-active, .fade-leave-active {
     transition: opacity 0.1s ease;
     .noAnimation & {

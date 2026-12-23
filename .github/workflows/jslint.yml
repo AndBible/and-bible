@@ -15,6 +15,7 @@ on:
       - 'app/bibleview-js/src/lang/default.yaml'
       - 'app/bibleview-js/package.json'
       - 'app/bibleview-js/package-lock.json'
+      - 'app/src/main/java/net/bible/android/view/activity/StartupActivity.kt' # MINIMUM_WEBVIEW_MAJOR_VERSION, see webview-compat.spec.ts
   pull_request:
     paths:
     - '**/*.vue'
@@ -25,6 +26,7 @@ on:
     - 'app/bibleview-js/src/lang/default.yaml'
     - 'app/bibleview-js/package.json'
     - 'app/bibleview-js/package-lock.json'
+    - 'app/src/main/java/net/bible/android/view/activity/StartupActivity.kt'
   workflow_dispatch:
 
 permissions:

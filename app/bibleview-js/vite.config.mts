@@ -47,9 +47,18 @@ export function yaml() { // copied from https://github.com/mzaini30/vite-plugin-
 const sourcemap = process.env.NODE_ENV !== "production" ? "inline": false;
 console.log("NODE_ENV", {NODE_ENV: process.env.NODE_ENV, sourcemap});
 
+/**
+ * The oldest Android System WebView (Chromium) major version the bundle must run on. Equals
+ * MINIMUM_WEBVIEW_MAJOR_VERSION in StartupActivity.kt; webview-compat.spec.ts checks that and the built bundle.
+ */
+export const MINIMUM_WEBVIEW = 83;
+
 export const config: UserConfig = {
     base: '',
     build: {
+        // Vite's default targets plus our WebView. Safari must stay listed: without it the build drops the -webkit-
+        // prefixes that iOS and macOS need. Newer syntax and CSS is rewritten; missing APIs are in src/polyfills.ts.
+        target: [`chrome${MINIMUM_WEBVIEW}`, "edge111", "firefox114", "safari16.4", "ios16.4"],
         sourcemap,
         rollupOptions: {
             input: {

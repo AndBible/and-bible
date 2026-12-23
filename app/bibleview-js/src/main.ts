@@ -15,6 +15,7 @@
  * If not, see http://www.gnu.org/licenses/.
  */
 
+import "@/polyfills"; // first: libraries use these while their modules load
 import "@/bridge/native-bridge";
 import {installReadingEscape} from "@/bridge/reading-escape";
 
