@@ -19,6 +19,7 @@ package net.bible.android.misc
 
 import net.bible.android.TEST_SDK
 import net.bible.android.TestBibleApplication
+import net.bible.service.sword.StrongsUncertain
 import net.bible.service.sword.SwordContentFacade
 import net.bible.test.DatabaseResetter
 import org.crosswire.jsword.book.Books
@@ -75,6 +76,17 @@ class OsisFragmentIsNewTestamentTest {
     @Test
     fun newTestamentVerseIsNewTestament() =
         assertThat(isNewTestament("Matt.1.1"), equalTo(true))
+
+    @Test
+    fun uncertaintyIsWrittenAsEscapedJson() {
+        val kjv = Books.installed().getBook("KJV") as SwordBook
+        val key = VerseRangeFactory.fromString(kjv.versification, "Gen.1.1")
+        fun uncertain(value: StrongsUncertain?) = OsisFragment(Element("div"), key, kjv, value).toHashMap["strongsUncertain"]
+        assertThat(uncertain(null), equalTo("null"))
+        assertThat(uncertain(StrongsUncertain(emptyList(), ai = true)), equalTo("""{"alternatives":[],"ai":true}"""))
+        assertThat(uncertain(StrongsUncertain(listOf("H0935", "H\"1\\"), ai = false)),
+            equalTo("""{"alternatives":["H0935","H\"1\\"],"ai":false}"""))
+    }
 }
 
 

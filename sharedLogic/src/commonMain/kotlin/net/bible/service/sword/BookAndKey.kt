@@ -34,12 +34,37 @@ import org.crosswire.jsword.passage.Key
 import org.crosswire.jsword.passage.RangedPassage
 import org.crosswire.jsword.passage.RestrictionType
 
+/**
+ * A Strong's number that is uncertain in the Bible text it was opened from.
+ *
+ * @property alternatives the other numbers the word may have, as in the text (e.g. `H0935`); may be empty
+ * @property ai the numbers of that text were aligned by AI
+ */
+@Serializable
+data class StrongsUncertain(val alternatives: List<String>, val ai: Boolean) {
+    /** `unsure=H0935,H3068`, with `;ai` at the end when [ai]: a part of a stored key ([BookAndKeyList.storedRef]). */
+    internal val storedForm: String get() = STORED_PREFIX + alternatives.joinToString(",") + if (ai) STORED_AI else ""
+
+    companion object {
+        private const val STORED_PREFIX = "unsure="
+        private const val STORED_AI = ";ai"
+
+        /** Reads [storedForm]; null when [stored] is missing or something else. */
+        internal fun fromStoredForm(stored: String?): StrongsUncertain? {
+            if (stored?.startsWith(STORED_PREFIX) != true) return null
+            val alternatives = stored.removePrefix(STORED_PREFIX).removeSuffix(STORED_AI)
+            return StrongsUncertain(alternatives.split(",").filter { it.isNotEmpty() }, stored.endsWith(STORED_AI))
+        }
+    }
+}
+
 @Serializable
 class BookAndKeySerialized(
     val key: String,
     val document: String,
     val ordinalRange: OrdinalRange?,
     val htmlId: String?,
+    val strongsUncertain: StrongsUncertain? = null,
 ) {
 
     fun resolve(fakeBookFactory: FakeBookFactory): BookAndKey {
@@ -48,7 +73,7 @@ class BookAndKeySerialized(
         if(key is RangedPassage) {
            key = key.toVerseRange
         }
-        return BookAndKey(key, book, ordinalRange, htmlId)
+        return BookAndKey(key, book, ordinalRange, htmlId, strongsUncertain)
     }
 
     companion object {
@@ -60,10 +85,12 @@ class BookAndKey(
     _key: Key,
     document: Book? = null,
     @Transient val ordinal: OrdinalRange? = null,
-    @Transient val htmlId: String? = null
+    @Transient val htmlId: String? = null,
+    /** Set when this is the dictionary entry of an uncertain Strong's number. */
+    @Transient val strongsUncertain: StrongsUncertain? = null,
 ): Key {
     val serialized: String get() {
-        val s = BookAndKeySerialized(key.getOsisRef(), documentInitials, ordinal, htmlId)
+        val s = BookAndKeySerialized(key.getOsisRef(), documentInitials, ordinal, htmlId, strongsUncertain)
         return AppJson.encodeToString(serializer(), s)
     }
 
@@ -97,7 +124,7 @@ class BookAndKey(
 
     override fun iterator(): MutableIterator<Key> = ItemIterator(this)
 
-    override fun clone(): Key = BookAndKey(key.clone(), document)
+    override fun clone(): Key = BookAndKey(key.clone(), document, strongsUncertain = strongsUncertain)
 
     override fun getName(): String = if(document == null) key.getName() else "${document?.abbreviation}: ${key.getName()}"
 
@@ -171,6 +198,23 @@ class BookAndKeyList: DefaultKeyList() {
     override fun getOsisRef(): String {
         return this.joinToString("||") { it.getOsisRef() }
     }
+
+    /**
+     * [getOsisRef] for storing the list in a window's page: the reference of an uncertain Strong's number gets a third
+     * part, `document:key:unsure=H0935`. App versions that do not know it read only the first two parts.
+     */
+    val storedRef: String get() = joinToString("||") { key ->
+        val uncertain = (key as? BookAndKey)?.strongsUncertain
+        if (uncertain == null) key.getOsisRef() else "${key.getOsisRef()}:${uncertain.storedForm}"
+    }
+
+    /** Lists that differ only in uncertainty show different pages, so history must keep both. */
+    override fun equals(other: Any?): Boolean =
+        super.equals(other) && uncertainties == (other as BookAndKeyList).uncertainties
+
+    override fun hashCode(): Int = super.hashCode()
+
+    private val uncertainties get() = map { (it as? BookAndKey)?.strongsUncertain }
 
 }
 
