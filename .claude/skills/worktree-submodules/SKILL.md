@@ -3,7 +3,7 @@ name: worktree-submodules
 description: >
   Use when a linked git worktree of and-bible (a Claude Code `isolation: "worktree"` subagent, a reviewer's
   worktree, or a `git worktree add` in a child) needs submodule content: goldens PNGs
-  (app/src/test/roborazzi), jsword sources, or another submodule a diff touches. Initialises them from the
+  (app/src/test/roborazzi), kotlin-sword sources, or another submodule a diff touches. Initialises them from the
   main clone's module stores in about a second, with no network. Triggers: "goldens not checked out in my
   worktree", "submodule is empty in the worktree", "review the moved goldens", "alimoduuli tyhjä worktreessä".
 ---
@@ -15,14 +15,14 @@ A new linked worktree has empty submodule directories. Claude Code's worktree is
 from there. Initialise them in your own worktree instead:
 
 ```bash
-.claude/skills/worktree-submodules/scripts/init-worktree-submodules.sh            # goldens + jsword
+.claude/skills/worktree-submodules/scripts/init-worktree-submodules.sh            # goldens + kotlin-sword
 .claude/skills/worktree-submodules/scripts/init-worktree-submodules.sh website/media kdom   # any paths
 ```
 
 The script clones each submodule from the main clone's module store (`<git-common-dir>/modules/<name>`)
 with `--reference`, so objects are shared through alternates, nothing is downloaded, and commits that exist
 only locally (a child's goldens commit imported by the orchestrator) are present. It checks out the gitlink of
-your worktree's HEAD. Cost: about 1 s and the working tree size (goldens ~35 MB, jsword ~20 MB).
+your worktree's HEAD. Cost: about 1 s and the working tree size (goldens ~35 MB, kotlin-sword ~20 MB).
 Tested 2026-12-11, also under Claude Code worktree isolation.
 
 To read a child's submodule commit, initialise first, then `git -C app/src/test/roborazzi show <sha>:<file>`

@@ -225,7 +225,7 @@ guest_scp_to() { ssh_options; scp "${SSH_OPTS[@]}" -P "$SSH_PORT" "$1" "$(guest_
 guest_scp_from() { ssh_options; scp "${SSH_OPTS[@]}" -P "$SSH_PORT" "$(guest_target):$1" "$2"; }
 
 # push-repo [--clean] [dir]: tar the working tree (tracked + untracked, not ignored; plus the
-# jsword and kdom submodules and the gitignored BibleView bundle) and unpack it into C:\abtest\src.
+# kotlin-sword and kdom submodules and the gitignored BibleView bundle) and unpack it into C:\abtest\src.
 push_repo() {
   local clean=false dir
   if [[ ${1:-} == --clean ]]; then clean=true; shift; fi
@@ -236,7 +236,7 @@ push_repo() {
   {
     emit_files "$dir" ''
     local sub
-    for sub in jsword kdom; do
+    for sub in kotlin-sword kdom; do
       [[ -e "$dir/$sub/.git" ]] && emit_files "$dir/$sub" "$sub/"
     done
     if [[ -d "$dir/app/bibleview-js/dist" ]]; then

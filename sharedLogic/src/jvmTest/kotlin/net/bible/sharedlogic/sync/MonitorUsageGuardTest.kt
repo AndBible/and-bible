@@ -18,7 +18,7 @@ class MonitorUsageGuardTest {
     }
 
     @Test fun everyProductionMonitorSiteHasAnAuditReason() {
-        val modules = listOf("jsword", "sharedCore", "sharedData", "sharedLogic", "sharedUi", "kdom")
+        val modules = listOf("kotlin-sword", "sharedCore", "sharedData", "sharedLogic", "sharedUi", "kdom")
         val actual = modules.flatMap { module ->
             File(root, "$module/src").walkTopDown().filter {
                 it.isFile && it.extension == "kt" && it.relativeTo(File(root, "$module/src")).invariantSeparatorsPath

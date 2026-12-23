@@ -123,7 +123,7 @@ class ModuleArchiveInterruptionTest {
     )
 
     private fun fixtureRoot(): File {
-        val root = File("../jsword/src/commonTest/resources/k4-modules/space dir/ä")
+        val root = File("../kotlin-sword/src/commonTest/resources/k4-modules/space dir/ä")
         check(File(root, "mods.d/$INITIALS.conf").isFile) { "K4 fixture not found from ${File(".").absolutePath}" }
         return root
     }

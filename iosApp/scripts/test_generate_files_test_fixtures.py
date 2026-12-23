@@ -10,7 +10,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location("gen", HERE / "generate-files-test-fixtures.py")
 gen = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(gen)
-MODULES = HERE.parents[1] / "jsword/src/commonTest/resources/k4-modules/space dir/ä"
+MODULES = HERE.parents[1] / "kotlin-sword/src/commonTest/resources/k4-modules/space dir/ä"
 
 
 class H2FixtureTest(unittest.TestCase):

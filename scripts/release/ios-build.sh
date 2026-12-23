@@ -12,7 +12,7 @@
 # Writes .local/release/<versionCode>/ios/artifact.env (COMMIT, VERSION_CODE, VERSION_NAME, BUILD, UPLOADED, and
 # DSYM, DSYM_SHA256, DSYM_UUIDS of the kept dSYM tarball) once the archive exists, and keeps the archive's dSYMs as
 # .local/release/<versionCode>/ios/dsym-<build>.tar.gz (+ .uuids) for good: nothing here or in mac-remote.sh cleanup deletes
-# them. Exit 5 when the run went through but the dSYMs could not be brought home (DSYM_MISSING=1 in artifact.env; release-internal.sh reports that as PASS with a fetch command, never as a failure to retry). Refuses a dirty tree (parent status incl. jsword/kdom gitlinks; docs/superpowers and
+# them. Exit 5 when the run went through but the dSYMs could not be brought home (DSYM_MISSING=1 in artifact.env; release-internal.sh reports that as PASS with a fetch command, never as a failure to retry). Refuses a dirty tree (parent status incl. kotlin-sword/kdom gitlinks; docs/superpowers and
 # app/src/test/roborazzi ignored).
 # Env: RELEASE_SECRETS_DIR (required except --dry-run; members asc-api.env and AuthKey.p8), REPO_ROOT, MAC_REMOTE
 #      (default scripts/mac-remote.sh), MAC_SSH_CONFIG (~/.ssh-mac/config), MAC_HOST (andbible-mac), MAC_TIMEOUT (5400),

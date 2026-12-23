@@ -180,7 +180,7 @@ never print or cat anything from the bundle or the RAM dir.
   `.jailbee/config.yaml` (`www.googleapis.com` is an exfiltration path).
 - iOS: `~/.ssh-mac/config` (host: `jailbee mount mac-ssh <container>`), `scripts/mac-remote.sh check` answers and no
   other container holds the Mac lock (the run never waits for it; `scripts/mac-remote.sh queue` shows who waits).
-- Clean tree: everything committed (tracked and untracked, incl. `jsword`/`kdom` gitlinks; `docs/superpowers` and
+- Clean tree: everything committed (tracked and untracked, incl. `kotlin-sword`/`kdom` gitlinks; `docs/superpowers` and
   `app/src/test/roborazzi` are ignored). No override; commit first.
 - `version.properties` already holds the version to ship: a new version is `make bump-version` (step 1 above) when
   the maintainer asks for a new release. Play refuses a versionCode it already has; a retry of the same version needs no bump.

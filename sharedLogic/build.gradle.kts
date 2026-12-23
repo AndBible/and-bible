@@ -19,11 +19,11 @@ val sharedDataFixtures by tasks.registering(Sync::class) {
 }
 
 // The Native test runner has no resource files, and the startup acceptance tests of :sharedLogic and :sharedUi need a
-// real SWORD module. Embed the small K4RawText module of jsword's frozen test corpus as bytes in a generated
-// `StartupFixture`; the tests write it into a temp directory (modelled on jsword's K4FixtureResources generator).
+// real SWORD module. Embed the small K4RawText module of kotlin-sword's frozen test corpus as bytes in a generated
+// `StartupFixture`; the tests write it into a temp directory (modelled on kotlin-sword's K4FixtureResources generator).
 val startupFixtureDir = layout.buildDirectory.dir("generated/startupFixture/kotlin")
 val generateStartupFixture by tasks.registering {
-    val root = rootProject.layout.projectDirectory.dir("jsword/src/commonTest/resources/k4-modules/space dir/\u00e4")
+    val root = rootProject.layout.projectDirectory.dir("kotlin-sword/src/commonTest/resources/k4-modules/space dir/\u00e4")
     val wanted = listOf("mods.d/K4RawText.conf", "modules/K4RawText/nt", "modules/K4RawText/nt.vss", "modules/K4RawText/ot", "modules/K4RawText/ot.vss")
     inputs.files(wanted.map { root.file(it) }).withPathSensitivity(PathSensitivity.RELATIVE)
     outputs.dir(startupFixtureDir)
@@ -83,7 +83,7 @@ kotlin {
         commonMain.dependencies {
             api(project(":sharedData"))
             api(project(":sharedCore"))
-            api(project(":jsword"))
+            api(project(":kotlin-sword"))
             api(libs.koin.core)
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.kotlinx.atomicfu)

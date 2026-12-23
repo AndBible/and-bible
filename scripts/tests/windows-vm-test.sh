@@ -707,7 +707,7 @@ pushRepoExcludesBuildAndGit() {
   echo z > "$repo/build/out.bin"; echo z > "$repo/app/build/out.bin"
   echo z > "$repo/node_modules/x/i.js"; echo z > "$repo/.local/l"; echo z > "$repo/.gradle/g"
   echo js > "$repo/app/bibleview-js/dist/index.html"
-  for sub in jsword kdom; do
+  for sub in kotlin-sword kdom; do
     mkdir -p "$repo/$sub/src" "$repo/$sub/build"
     git -C "$repo/$sub" init -q
     echo j > "$repo/$sub/src/J.java"; echo ig > "$repo/$sub/.gitignore"; echo ig > "$repo/$sub/ig"
@@ -720,7 +720,7 @@ pushRepoExcludesBuildAndGit() {
   [[ -s "$WINDOWS_VM_TEST_LOG/pushed.tar" ]] || fail 'no tarball was sent'
   local list; list=$(tar -tf "$WINDOWS_VM_TEST_LOG/pushed.tar")
   local want
-  for want in app/src/A.kt 'tracked name.txt' untracked.txt .gitignore jsword/src/J.java jsword/new.txt kdom/src/J.java kdom/new.txt app/bibleview-js/dist/index.html; do
+  for want in app/src/A.kt 'tracked name.txt' untracked.txt .gitignore kotlin-sword/src/J.java kotlin-sword/new.txt kdom/src/J.java kdom/new.txt app/bibleview-js/dist/index.html; do
     grep -qxF "$want" <<<"$list" || fail "tarball lacks $want"
   done
   grep -qE '(^|/)(\.git|build|\.gradle|node_modules|\.local)(/|$)' <<<"$list" && fail 'tarball contains excluded directory'

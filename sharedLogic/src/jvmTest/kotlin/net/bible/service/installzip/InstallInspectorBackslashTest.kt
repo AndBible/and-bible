@@ -104,7 +104,7 @@ class InstallInspectorBackslashTest {
     )
 
     private fun fixtureRoot(): File {
-        val root = File("../jsword/src/commonTest/resources/k4-modules/space dir/ä")
+        val root = File("../kotlin-sword/src/commonTest/resources/k4-modules/space dir/ä")
         check(File(root, "mods.d/$INITIALS.conf").isFile) { "K4 fixture not found from ${File(".").absolutePath}" }
         return root
     }
@@ -279,7 +279,7 @@ class InstallInspectorBackslashTest {
     @Test fun rawTextArchiveRunsThroughInstallerAndReadsGenesis() = runBlocking {
         // Do not replace an existing registered book or write to the user's SWORD directory.
         kotlin.test.assertNull(Books.installed().getBook("K4RawText"))
-        val root = File("../jsword/src/commonTest/resources/k4-modules/space dir/ä")
+        val root = File("../kotlin-sword/src/commonTest/resources/k4-modules/space dir/ä")
         val conf = File(root, "mods.d/K4RawText.conf")
         check(conf.isFile)
         val entries = listOf("mods.d/K4RawText.conf" to conf.readBytes()) +

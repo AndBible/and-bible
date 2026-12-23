@@ -642,7 +642,7 @@ dependencies {
     implementation("org.apache.commons:commons-lang3:3.12.0") // make sure this is the same version that commons-text depends on
     implementation("org.apache.commons:commons-text:1.9")
 
-    implementation(project(":jsword")) {
+    implementation(project(":kotlin-sword")) {
         exclude("org.apache.httpcomponents")
     }
 
