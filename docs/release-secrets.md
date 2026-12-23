@@ -85,6 +85,21 @@ signing step receives it. Restore the same key from the offline backup if the se
 every user to add the Flatpak repository again. See the
 [one-time host setup](desktop-release.md#flatpak-repository-flatpakandbibleorg).
 
+## Apt repository signing key
+
+The official apt repository (`deb.andbible.org`) has its own dedicated OpenPGP key, so that one leak does not affect the
+Flatpak too. It was created on 2026-12-23 in a JailBee container at the maintainer's request. It does not expire; its
+fingerprint is `3208 A9A5 2979 FDDE B32B 4E8D B02F 4458 2311 D0B3`. The unencrypted private key existed only in a RAM
+directory and is not in the internal-release bundle. The public half is `keys/andbible-apt.asc` in `AndBible/deb`.
+
+The encrypted private key was written to `.local/release/andbible-apt-signing-key.asc.gpg`; the maintainer moves it to
+their own backup, outside this checkout. It is encrypted to the maintainer's OpenPGP key: decryption requires the YubiKey,
+and there is no backup passphrase. **It is the only readable copy**, because GitHub never shows a stored secret. The GitHub
+Actions environment secret is `APT_GPG_PRIVATE_KEY` in the `signing` environment of `AndBible/deb`, restricted to `main`;
+only the signing step receives it. Restore the same key from the backup if the secret is lost. Replacing the key forces
+every user to download the new `andbible.asc`; until then their `apt update` rejects the repository. See the
+[one-time host setup](desktop-release.md#apt-repository-debandbibleorg).
+
 ## Host commands
 
 | When | Command |
