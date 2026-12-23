@@ -76,7 +76,7 @@ class ChooserMappingTest {
     } as T
 
     private fun book(initials: String, language: String = "en", category: String? = null): Book {
-        val root = File("../jsword/src/commonTest/resources/k4-modules/space dir/ä")
+        val root = File("../kotlin-sword/src/commonTest/resources/k4-modules/space dir/ä")
         val conf = root.resolve("mods.d/$initials.conf").readText()
         val md = SwordBookMetaData(conf.replace("Lang=en", "Lang=$language").toByteArray(), "$initials.conf").apply {
             library = root.toURI()

@@ -11,6 +11,7 @@
 #     HEAD's. An intermediate gitlink can name a commit that later submodule history left out (a child
 #     container's submodule commit that was merged around). Each such commit that no origin branch
 #     contains goes to its own branch `gitlink/<sha>`, so the history stays fetchable.
+# A submodule that is not checked out is skipped, unless a commit being pushed changes its gitlink: then nothing is pushed.
 # Finally the superproject branch is pushed with --recurse-submodules=check as the safety net.
 # --dry-run prints the pushes instead of running them (needs no network and no key touch).
 set -euo pipefail
@@ -24,6 +25,29 @@ branch=$(git symbolic-ref --short HEAD 2>/dev/null) || die "detached HEAD"
 # The superproject commits this push publishes: the ones no origin branch has yet.
 mapfile -t new_commits < <(git rev-list HEAD --not --remotes=origin)
 
+# The gitlink a commit holds at a path; empty for no entry or a plain directory (mode 040000).
+gitlink() { git ls-tree "$1" -- "$2" | awk '$1 == "160000" { print $3 }'; }
+
+# A submodule that is not checked out cannot be published from here, and --recurse-submodules=check does not look into it
+# either. That is fine for an optional checkout nobody touched, but not when a commit being pushed names a new gitlink:
+# the remote may not have it. Checked for all submodules before the first push. `diff-tree -c` lists a merge only when it
+# differs from every parent, so a merged-in bump that origin already has does not count.
+refused=0
+for sm in "$@"; do
+    [ ! -e "$sm/.git" ] || continue
+    for c in "${new_commits[@]}"; do
+        [ -n "$(git diff-tree -r -c --root --no-commit-id --name-only "$c" -- "$sm")" ] || continue
+        sha=$(gitlink "$c" "$sm")
+        [ -n "$sha" ] || continue
+        echo "push: $sm is not checked out, but $(git log -1 --format='%h %s' "$c") sets its gitlink to $sha," >&2
+        echo "push:   which may be on no remote. Check it out and rerun: git submodule update --init --checkout $sm" >&2
+        echo "push:   (if that cannot find the commit, fetch it into $sm from the clone or bundle that has it)" >&2
+        refused=1
+        break
+    done
+done
+[ "$refused" = 0 ] || die "nothing pushed"
+
 for sm in "$@"; do
     if [ ! -e "$sm/.git" ]; then echo "push: $sm not checked out, skipping"; continue; fi
     head_sha=$(git rev-parse "HEAD:$sm")
@@ -36,7 +60,7 @@ for sm in "$@"; do
     for c in "${new_commits[@]}"; do
         # only a gitlink (mode 160000): an older commit may hold a plain directory at that path (a submodule that
         # replaced a directory, e.g. website/video), which is not a submodule commit to publish
-        sha=$(git ls-tree "$c" -- "$sm" | awk '$1 == "160000" { print $3 }')
+        sha=$(gitlink "$c" "$sm")
         [ -n "$sha" ] || continue
         [ -z "${seen[$sha]:-}" ] || continue
         seen[$sha]=1

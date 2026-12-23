@@ -63,10 +63,10 @@ mk_sess() {   # the caller's opened bundle (only the members ios-build.sh reads)
 }
 sess_intact() { [ "$(cat "$T/sess/AuthKey.p8" 2>/dev/null)" = "$SENTINEL" ] && [ -s "$T/sess/asc-api.env" ]; }
 
-mk_repo() {   # fresh temp repo with jsword, kdom, docs/superpowers submodules
+mk_repo() {   # fresh temp repo with kotlin-sword, kdom, docs/superpowers submodules
     R="$T/repo"; rm -rf "$R" "$T/sub" "$STUB_DIR" "$T/maclocal"; mkdir -p "$STUB_DIR" "$T/sub"
     local s
-    for s in jsword kdom superpowers; do
+    for s in kotlin-sword kdom superpowers; do
         git init -q "$T/sub/$s"; git -C "$T/sub/$s" -c user.email=t@t -c user.name=t commit -q --allow-empty -m init
     done
     git init -q "$R"; cd "$R" || return 1
@@ -74,7 +74,7 @@ mk_repo() {   # fresh temp repo with jsword, kdom, docs/superpowers submodules
     mkdir -p scripts app/src/test
     cp "$REAL_REPO/scripts/lib-version.sh" scripts/
     printf 'versionMajorMinor=6.0\nversionCode=1250\nversionNameSuffix=\n' > version.properties
-    git -c protocol.file.allow=always submodule add -q "$T/sub/jsword" jsword
+    git -c protocol.file.allow=always submodule add -q "$T/sub/kotlin-sword" kotlin-sword
     git -c protocol.file.allow=always submodule add -q "$T/sub/kdom" kdom
     git -c protocol.file.allow=always submodule add -q "$T/sub/superpowers" docs/superpowers
     git -c protocol.file.allow=always submodule add -q "$T/sub/superpowers" app/src/test/roborazzi
@@ -159,9 +159,9 @@ test_dirty_parent_refuses() {
     [ "$RC" != 0 ] || return "$(fail "tracked change accepted")"
 }
 test_dirty_gitlink_refuses() {
-    mk_repo; echo x > jsword/dirty.txt; build
-    [ "$RC" != 0 ] || return "$(fail "untracked file in jsword accepted")"
-    rm jsword/dirty.txt
+    mk_repo; echo x > kotlin-sword/dirty.txt; build
+    [ "$RC" != 0 ] || return "$(fail "untracked file in kotlin-sword accepted")"
+    rm kotlin-sword/dirty.txt
     git -C kdom -c user.email=t@t -c user.name=t commit -q --allow-empty -m moved; build
     [ "$RC" != 0 ] && grep -q kdom "$T/out" || return "$(fail "moved kdom gitlink accepted: rc=$RC")"
 }

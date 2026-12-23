@@ -233,7 +233,7 @@ egress_allow:
   - archive.ubuntu.com:443
   - security.ubuntu.com:443
   - ports.ubuntu.com:443
-  # GitHub: HTTPS submodules (jsword, goldens) and release downloads
+  # GitHub: HTTPS submodules (kotlin-sword, goldens) and release downloads
   - github.com:443
   - release-assets.githubusercontent.com:443
   # GitHub Actions from the container (read-only `gh run list/view/download`, `gh api`):

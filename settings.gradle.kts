@@ -31,7 +31,7 @@ dependencyResolutionManagement {
     }
 }
 
-include(":app", ":jsword", ":sharedCore", ":sharedData", ":sharedLogic", ":strings-gen", ":sharedUi", ":desktopApp", ":desktopWebView2")
+include(":app", ":kotlin-sword", ":sharedCore", ":sharedData", ":sharedLogic", ":strings-gen", ":sharedUi", ":desktopApp", ":desktopWebView2")
 
 // kdom (fi.sykero:kdom) is a separate repository, consumed as a composite build.
 includeBuild("kdom")

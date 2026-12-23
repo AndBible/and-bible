@@ -41,7 +41,7 @@ jobs:
           fetch-depth: 10 # so that recent tags can be found
           submodules: recursive
 
-      - name: Initialize jsword submodule with shallow clone (if needed for build)
+      - name: Initialize kotlin-sword submodule with shallow clone (if needed for build)
         run: |
           git submodule update --init --depth=1
 
@@ -70,7 +70,7 @@ jobs:
           fetch-depth: 10 # so that recent tags can be found
           submodules: recursive
 
-      - name: Initialize jsword submodule with shallow clone (if needed for build)
+      - name: Initialize kotlin-sword submodule with shallow clone (if needed for build)
         run: |
           git submodule update --init --depth=1
 
@@ -126,7 +126,7 @@ jobs:
           fetch-depth: 10 # so that recent tags can be found
           submodules: recursive
 
-      - name: Initialize jsword submodule with shallow clone (if needed for build)
+      - name: Initialize kotlin-sword submodule with shallow clone (if needed for build)
         run: |
           git submodule update --init --depth=1
 

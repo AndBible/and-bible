@@ -31,7 +31,7 @@ VERSION_FILE="$REPO/version.properties"
 VC=$(version_code) || die "no versionCode in $VERSION_FILE"
 COMMIT=$(git -C "$REPO" rev-parse --short=10 HEAD) || die "not a git checkout"
 COMMIT_TIME=$(git -C "$REPO" log -1 --format=%ct HEAD)
-[ -z "$(git -C "$REPO" status --porcelain --untracked-files=no -- app sharedCore sharedData sharedLogic sharedUi jsword 2>/dev/null)" ] \
+[ -z "$(git -C "$REPO" status --porcelain --untracked-files=no -- app sharedCore sharedData sharedLogic sharedUi kotlin-sword 2>/dev/null)" ] \
     || echo "archive-r8-mappings: warning: tracked changes in the tree; the build may not match commit $COMMIT" >&2
 
 if [ "${#VARIANTS[@]}" = 0 ]; then
