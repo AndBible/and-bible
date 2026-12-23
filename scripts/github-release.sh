@@ -307,6 +307,56 @@ report_snap_result() (
     done
 )
 
+# The official Flatpak repository repackages the production tarball. Wait for the public asset,
+# then start its publish workflow without waiting for deployment. Failures never change the release status.
+# Usage: publish_flatpak_repository <tag> [timeout_s=1800] [interval_s=30]
+publish_flatpak_repository() (
+    local tag="$1" timeout="${2:-1800}" interval="${3:-30}"
+    [[ "$tag" =~ ^production-[1-9][0-9]*$ ]] || return 0
+
+    local asset="andbible-desktop-$tag-linux-x64.tar.gz" repo=AndBible/flatpak
+    local workflow=publish.yml deadline=$((SECONDS + timeout)) remaining ready="" dispatched_at run_url
+    local -a dispatch=(workflow run "$workflow" -R "$repo" -f "tag=$tag")
+    while :; do
+        # An authenticated maintainer may see a draft or an upload still in progress.
+        if [[ $(gh api --method GET "repos/{owner}/{repo}/releases/tags/$tag" \
+            --jq ".draft == false and .prerelease == false and any(.assets[]; .name == \"$asset\" and .state == \"uploaded\")" \
+            2>/dev/null) == true ]]; then
+            ready=1
+            break
+        fi
+        remaining=$((deadline - SECONDS))
+        (( remaining > 0 )) || break
+        sleep "$((interval < remaining ? interval : remaining))" || break
+    done
+    if [[ -z "$ready" ]]; then
+        printf 'WARNING: Flatpak: %s is not on the published release. Once it is available, run: gh %s\n' \
+            "$asset" "${dispatch[*]}" >&2
+        return 0
+    fi
+
+    # Capture the time before dispatch, so a quickly registered run is not missed.
+    dispatched_at=$(date -u +%Y-%m-%dT%H:%M:%SZ) || dispatched_at=""
+    if ! gh "${dispatch[@]}" >/dev/null 2>&1; then
+        printf 'WARNING: Flatpak: could not dispatch %s. Check Actions before retrying: gh %s\n' "$workflow" "${dispatch[*]}" >&2
+        return 0
+    fi
+    deadline=$((SECONDS + 60))
+    while [[ -n "$dispatched_at" ]]; do
+        if run_url=$(gh api --method GET "repos/$repo/actions/workflows/$workflow/runs?event=workflow_dispatch&per_page=30" \
+            --jq "[.workflow_runs[] | select(.display_title == \"Publish $tag\" and .created_at >= \"$dispatched_at\")] | max_by(.created_at) | .html_url // empty" \
+            2>/dev/null) && [[ -n "$run_url" ]]; then
+            printf 'Flatpak: %s\n' "$run_url"
+            return 0
+        fi
+        remaining=$((deadline - SECONDS))
+        (( remaining > 0 )) || break
+        sleep "$((interval < remaining ? interval : remaining))" || break
+    done
+    printf 'Flatpak: started; see https://github.com/%s/actions\n' "$repo"
+    return 0
+)
+
 # Prints the Flathub update pull request that the desktop workflow's flathub-update job opened for a beta-* or
 # production-* tag: "Flathub: <PR url> (beta|stable)", with a hint when it still needs a merge click. Warnings only;
 # the return code is always 0 (a Flathub problem never changes the release).
@@ -524,6 +574,8 @@ SNAP_WAITER_PID=""
 SNAP_ENABLED_VALUE=$(command "$GH" variable get SNAP_ENABLED 2>/dev/null || true)
 SNAP_ON=false
 [[ "$SNAP_ENABLED_VALUE" == true ]] && SNAP_ON=true
+FLATPAK_REPO_ON=false
+[[ "$KIND" == production && "$(command "$GH" variable get FLATPAK_REPO_ENABLED 2>/dev/null || true)" == true ]] && FLATPAK_REPO_ON=true
 if command -v "$GH" >/dev/null 2>&1; then
     gh() { command "$GH" "$@"; }   # `command`: never this function itself when GH=gh
     approve_workflow_deployments desktop.yml "$TAG_NAME" 14400 30 windows-sign "$COMMIT" "$TAG_PUSHED_AT" true \
@@ -566,9 +618,12 @@ else
     echo -e "${YELLOW}Warning: $GH not found; approve the deployments of the tag's CI runs by hand.${NC}"
 fi
 
+# release-assets needs windows-sign; if signing did not finish, only check for a tarball already published.
+FLATPAK_WAIT_SECONDS=0
 if [[ -n "$DESKTOP_WAITER_PID" ]]; then
     echo "Waiting for the Desktop workflow's Windows signing (up to 4 hours, including the SignPath approval; Ctrl-C only stops waiting)..."
     if wait "$DESKTOP_WAITER_PID"; then
+        FLATPAK_WAIT_SECONDS=1800
         echo -e "${GREEN}✓ Windows packages signed${NC}"
     else
         echo -e "${YELLOW}Warning: Windows signing did not finish successfully; see the [Windows signing] lines above.${NC}"
@@ -593,6 +648,13 @@ if [[ -n "$DESKTOP_WAITER_PID" ]]; then
         report_snap_result "$TAG_NAME" "$COMMIT" "$TAG_PUSHED_AT" || true
     else
         echo "Snap: disabled (SNAP_ENABLED not true)"
+    fi
+fi
+if [[ "$KIND" == production ]]; then
+    if [[ "$FLATPAK_REPO_ON" == true ]]; then
+        publish_flatpak_repository "$TAG_NAME" "$FLATPAK_WAIT_SECONDS"
+    else
+        echo "Flatpak: disabled (FLATPAK_REPO_ENABLED not true)"
     fi
 fi
 echo -e "${GREEN}GitHub release $RELEASE_NAME ($TAG_NAME) started.${NC}"

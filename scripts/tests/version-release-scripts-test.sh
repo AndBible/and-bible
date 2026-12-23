@@ -430,6 +430,150 @@ test_snap_parked_unless_variable_true() {
     grep -qx '        echo "Snap: disabled (SNAP_ENABLED not true)"' "$f" || return "$(fail "no disabled line")"
 }
 
+# Stub only GitHub; apply the script's actual jq filters to release and workflow responses.
+flatpak_stub() {
+    : > "$T/flatpak-calls"
+    cat > "$T/gh-flatpak" <<'EOS'
+#!/usr/bin/env bash
+set -euo pipefail
+printf '%s\n' "$*" >> "$STUB_DIR/flatpak-calls"
+case "$*" in
+    'variable get FLATPAK_REPO_ENABLED') printf '%s\n' "${FLATPAK_FLAG-}" ;;
+    'variable get FLATHUB_ENABLED') printf '%s\n' "${FLATHUB_FLAG-}" ;;
+    'workflow run publish.yml -R AndBible/flatpak -f tag=production-101') exit "${DISPATCH_RC:-0}" ;;
+    'api --method GET repos/{owner}/{repo}/releases/tags/production-101 --jq '*)
+        n=$(grep -cF 'repos/{owner}/{repo}/releases/tags/production-101' "$STUB_DIR/flatpak-calls")
+        name=andbible-desktop-production-101-linux-x64.tar.gz
+        draft=false
+        if (( n < ${READY_ON:-1} )); then
+            case "${WAIT_FOR:-missing}" in
+                draft) draft=true ;;
+                not-found) printf 'gh: Not Found (HTTP 404)\n' >&2; exit 1 ;;
+                missing) name=andbible-desktop-production-100-linux-x64.tar.gz ;;
+            esac
+        fi
+        printf '{"tag_name":"production-101","draft":%s,"prerelease":false,"assets":[{"name":"%s","state":"uploaded"}]}\n' "$draft" "$name" | jq -r "${@: -1}" ;;
+    'api --method GET repos/AndBible/flatpak/actions/workflows/publish.yml/runs?'*)
+        if [[ "${LOOKUP_RC:-0}" != 0 ]]; then exit "$LOOKUP_RC"; fi
+        jq -r "${@: -1}" <<'JSON'
+{"workflow_runs":[
+  {"display_title":"Publish production-101","created_at":"2026-01-01T00:00:00Z","html_url":"https://github.com/AndBible/flatpak/actions/runs/10"},
+  {"display_title":"Publish production-101","created_at":"2026-01-02T00:00:01Z","html_url":"https://github.com/AndBible/flatpak/actions/runs/11"},
+  {"display_title":"Publish production-102","created_at":"2026-01-02T00:00:02Z","html_url":"https://github.com/AndBible/flatpak/actions/runs/12"}
+]}
+JSON
+        ;;
+    *'/actions/workflows/'*'/runs?branch='*) echo 4242 ;;
+    *'/actions/runs/4242 --jq '*) echo 'completed success' ;;
+    *'/actions/runs/4242/jobs'*'windows-sign'*) printf '%s\n' "${SIGNING_STATE:-completed success}" ;;
+    *'/actions/runs/4242/jobs'*'windows-store'*) echo 'completed success' ;;
+    *'/actions/runs/4242/jobs'*'flathub-update'*) echo 'completed skipped' ;;
+    *'/actions/runs/4242/jobs'*'"build"'*) echo 'completed success' ;;
+    *) exit 1 ;;
+esac
+EOS
+    chmod +x "$T/gh-flatpak"
+}
+
+flatpak_publish() (
+    flatpak_stub
+    eval "$(sed -n '/^publish_flatpak_repository() (/,/^)$/p' "$REAL_REPO/scripts/github-release.sh")"
+    declare -F publish_flatpak_repository >/dev/null || { printf 'Missing Flatpak publish helper\n' >&2; return 1; }
+    set -e
+    gh() { "$T/gh-flatpak" "$@"; }
+    date() { printf '2026-01-02T00:00:00Z\n'; }
+    sleep() { SECONDS=$((SECONDS + $1)); }
+    publish_flatpak_repository "$@"
+)
+
+flatpak_release() (
+    setup; set_suffix ""; bump > /dev/null 2>&1 || return 1
+    flatpak_stub
+    date() { printf '2026-01-02T00:00:00Z\n'; }
+    sleep() { printf 'unexpected sleep %s\n' "$*" >> "$STUB_DIR/flatpak-calls"; return 1; }
+    export -f date sleep
+    cd "$R" && GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t \
+        GH="$T/gh-flatpak" scripts/github-release.sh --commit HEAD "$@" <<< y
+)
+
+test_flatpak_starts_the_publish_and_prints_the_run() {
+    flatpak_publish production-101 0 1 > "$T/out" 2>&1
+    [ $? -eq 0 ] || return "$(fail "publish failed: $(cat "$T/out")")"
+    grep -Fxq 'workflow run publish.yml -R AndBible/flatpak -f tag=production-101' "$T/flatpak-calls" || return "$(fail 'no dispatch')"
+    grep -Fxq 'Flatpak: https://github.com/AndBible/flatpak/actions/runs/11' "$T/out" || return "$(fail "wrong run: $(cat "$T/out")")"
+}
+
+test_flatpak_waits_for_the_tarball() {
+    READY_ON=3 flatpak_publish production-101 5 1 > "$T/out" 2>&1
+    [ $? -eq 0 ] || return "$(fail "publish failed: $(cat "$T/out")")"
+    [[ $(grep -n '^workflow run ' "$T/flatpak-calls" | cut -d: -f1) == 4 ]] || return "$(fail 'expected exactly one dispatch after the third poll')"
+}
+
+test_flatpak_waits_for_publication() {
+    local state
+    for state in draft not-found; do
+        READY_ON=2 WAIT_FOR="$state" flatpak_publish production-101 5 1 > "$T/out" 2>&1
+        [ $? -eq 0 ] || return "$(fail "publish failed for $state: $(cat "$T/out")")"
+        [[ $(grep -n '^workflow run ' "$T/flatpak-calls" | cut -d: -f1) == 3 ]] || return "$(fail "did not wait for $state release")"
+    done
+}
+
+test_flatpak_missing_tarball_is_a_warning_with_rc_0() {
+    READY_ON=2 flatpak_publish production-101 0 1 > "$T/out" 2> "$T/err"
+    [ $? -eq 0 ] || return "$(fail "nonzero exit: $(cat "$T/err")")"
+    [[ $(wc -l < "$T/flatpak-calls") == 1 && ! -s "$T/out" ]] || return "$(fail 'timeout zero did not check exactly once')"
+    grep -q '^WARNING: Flatpak:.*gh workflow run publish.yml -R AndBible/flatpak -f tag=production-101' "$T/err" || return "$(fail 'missing manual command')"
+}
+
+test_flatpak_dispatch_failure_is_a_warning_with_rc_0() {
+    DISPATCH_RC=1 flatpak_publish production-101 0 1 > "$T/out" 2> "$T/err"
+    [ $? -eq 0 ] || return "$(fail "nonzero exit: $(cat "$T/err")")"
+    grep -Fxq 'workflow run publish.yml -R AndBible/flatpak -f tag=production-101' "$T/flatpak-calls" || return "$(fail 'no dispatch attempt')"
+    [[ ! -s "$T/out" ]] && grep -q '^WARNING: Flatpak:.*gh workflow run publish.yml -R AndBible/flatpak -f tag=production-101' "$T/err" \
+        || return "$(fail 'missing warning or unexpected success line')"
+}
+
+test_flatpak_reports_dispatch_even_if_the_run_lookup_fails() {
+    LOOKUP_RC=1 flatpak_publish production-101 0 30 > "$T/out" 2> "$T/err"
+    [ $? -eq 0 ] || return "$(fail "nonzero exit: $(cat "$T/err")")"
+    [[ ! -s "$T/err" ]] && grep -Fxq 'Flatpak: started; see https://github.com/AndBible/flatpak/actions' "$T/out" || return "$(fail 'missing fallback link')"
+    [[ $(grep -c '^workflow run ' "$T/flatpak-calls") == 1 ]] || return "$(fail 'retried the dispatch')"
+}
+
+test_flatpak_other_tags_do_nothing() {
+    local tag
+    for tag in beta-101 test-5 production- production-1x; do
+        flatpak_publish "$tag" 0 1 > "$T/out" 2>&1
+        [ $? -eq 0 ] || return "$(fail "nonzero exit: $(cat "$T/out")")"
+        [[ ! -s "$T/out" && ! -s "$T/flatpak-calls" ]] || return "$(fail "$tag acted")"
+    done
+}
+
+test_flatpak_disabled_unless_variable_true() {
+    FLATPAK_FLAG=TRUE flatpak_release > "$T/out" 2>&1 || return "$(fail "rc $? $(cat "$T/out")")"
+    grep -Fxq 'variable get FLATPAK_REPO_ENABLED' "$T/flatpak-calls" || return "$(fail 'variable not read')"
+    grep -Fxq 'Flatpak: disabled (FLATPAK_REPO_ENABLED not true)' "$T/out" || return "$(fail 'missing disabled line')"
+    if grep -Eq '/releases/tags/|^workflow run ' "$T/flatpak-calls"; then return "$(fail 'polled or dispatched while disabled')"; fi
+}
+
+test_flatpak_and_flathub_gates_are_separate() {
+    FLATPAK_FLAG=true FLATHUB_FLAG=false flatpak_release > "$T/out" 2>&1 || return "$(fail "rc $? $(cat "$T/out")")"
+    grep -Fxq 'variable get FLATHUB_ENABLED' "$T/flatpak-calls" || return "$(fail 'Flathub variable not read')"
+    grep -Fxq 'Flathub: disabled (FLATHUB_ENABLED not true)' "$T/out" || return "$(fail 'Flathub not disabled')"
+    grep -Fxq 'workflow run publish.yml -R AndBible/flatpak -f tag=production-101' "$T/flatpak-calls" || return "$(fail 'Flathub switch blocked Flatpak')"
+    FLATPAK_FLAG=false FLATHUB_FLAG=true flatpak_release > "$T/out" 2>&1 || return "$(fail "rc $? $(cat "$T/out")")"
+    grep -q 'Flathub deployment approval runs in the background too' "$T/out" || return "$(fail 'Flatpak switch blocked Flathub')"
+    grep -Fxq 'Flatpak: disabled (FLATPAK_REPO_ENABLED not true)' "$T/out" || return "$(fail 'Flatpak not disabled')"
+}
+
+test_flatpak_checks_once_when_windows_signing_fails() {
+    FLATPAK_FLAG=true SIGNING_STATE='completed failure' READY_ON=2 flatpak_release > "$T/out" 2>&1 \
+        || return "$(fail "rc $? $(cat "$T/out")")"
+    [[ $(grep -cF 'repos/{owner}/{repo}/releases/tags/production-101' "$T/flatpak-calls") == 1 ]] || return "$(fail 'expected one release check')"
+    if grep -Eq '^workflow run |^unexpected sleep ' "$T/flatpak-calls"; then return "$(fail 'waited or dispatched after signing failed')"; fi
+    grep -q '^WARNING: Flatpak:' "$T/out" || return "$(fail 'missing warning')"
+}
+
 for t in $(declare -F | awk '{print $3}' | grep '^test_'); do
     [ -z "$FILTER" ] || [[ "$t" == *"$FILTER"* ]] || continue
     cur=$t; rm -f "$T/failflag"
