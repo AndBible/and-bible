@@ -297,7 +297,7 @@ gh workflow enable check.yml -R AndBible/flatpak
    `flatpak run org.andbible.AndBible`. Verify Bible rendering, module download, opening a backup through the system
    file dialog, and sync credentials surviving a restart.
 7. Only after the site is live and the install works, enable host dispatch with
-   `gh variable set FLATPAK_REPO_ENABLED -R AndBible/and-bible --body true`, publish the user docs, and notify mcepl.
+   `gh variable set FLATPAK_REPO_ENABLED -R AndBible/and-bible --body true` and publish the user docs.
 
 **Rollback.** On the host, disable the backup check and dispatch the older production tag explicitly:
 
