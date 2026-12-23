@@ -193,7 +193,10 @@ class BibleSearchServiceImpl(
 
     override fun unindexedStrongsAmong(translationIds: List<String>): List<String> = translationIds.filter { id ->
         val book = SwordDocumentFacade.getDocumentByInitials(id)
-        if (book == null || !isUsable(id)) true else try {
+        if (book == null || !isUsable(id)) true
+        // The numbers of an add-on may leave out the verses that are looked up below. A usable index was built with it.
+        else if (book.hasFeature(FeatureType.STRONGS_NUMBERS) && !book.bookMetaData.hasFeature(FeatureType.STRONGS_NUMBERS)) false
+        else try {
             !(book.find("+[Gen 1:1] strong:h7225")!!.getCardinality() > 0 ||
                 book.find("+[John 1:1] strong:g746")!!.getCardinality() > 0 ||
                 book.find("+[Gen 1:1] strong:g746")!!.getCardinality() > 0)
