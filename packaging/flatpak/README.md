@@ -1,4 +1,8 @@
-# Flatpak packaging
+# Flatpak packaging for Flathub
+
+This directory builds AndBible from source for the parked Flathub submission. The
+[official Flatpak repository](../../docs/desktop-release.md#flatpak-repository-flatpakandbibleorg) is maintained
+separately in [AndBible/flatpak](https://github.com/AndBible/flatpak) and repackages the production release tarball.
 
 **Status: parked (decided 2026-12-19).** The maintainer does not submit to Flathub for now. Flathub's [Generative AI policy](https://docs.flathub.org/docs/for-app-authors/requirements#generative-ai-policy) forbids AI-generated or AI-assisted content in manifests, and the first submission, [flathub/flathub#11691](https://github.com/flathub/flathub/pull/11691), was closed. The manifest in this directory is AI-assisted and cannot be submitted as is: Flathub needs a human-written manifest. It waits for a policy change or a volunteer. The `flatpak` build job and its CI artifact stay; the `flathub-update` job, `scripts/github-release.sh` approval waiter and result line are skipped while the repository variable `FLATHUB_ENABLED` is not `true` (the release script then prints "Flathub: disabled (FLATHUB_ENABLED not true)").
 

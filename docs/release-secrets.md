@@ -5,7 +5,7 @@ Design: `docs/superpowers/specs/2026-11-10-release-internal-one-touch-design.md`
 
 ## The bundle
 
-All release secrets live in one GPG file, `andbible-release-secrets.tar.gpg`, encrypted to the maintainer's card key
+The internal-release secrets live in one GPG file, `andbible-release-secrets.tar.gpg`, encrypted to the maintainer's card key
 (the same key `keystore.properties.gpg` is encrypted to). The host keeps it in `~/.config/andbible-release/`; JailBee
 mounts that directory read-only as `~/.release-secrets/` only when asked (`jailbee mount release-secrets <container>
 --for 2h`).
@@ -69,6 +69,18 @@ artifacts are unsigned. Task names containing `Release` (Android, desktop or iOS
 Android signing; desktop and iOS signing are configured separately.
 `ANDBIBLE_RELEASE_KEYSTORE` only overrides the keystore path after credentials are loaded;
 it does not enable signing on its own.
+
+## Flatpak repository signing key
+
+The official Flatpak repository has a dedicated, non-expiring OpenPGP key. Its private half is not in the internal-release
+bundle and never enters a JailBee container. It lives in the GitHub Actions environment secret
+`FLATPAK_GPG_PRIVATE_KEY` of the `signing` environment in `AndBible/flatpak`, restricted to `main`. Only the signing
+step receives it. The public half is committed to that repository as `keys/andbible-flatpak.asc`.
+
+The maintainer keeps the encrypted backup `andbible-flatpak-signing-key.asc.gpg` offline with the other release-secret
+backups and its passphrase separately in the password manager. Restore the same key if the environment secret is lost.
+Replacing the key forces every user to add the Flatpak repository again. See the
+[one-time host setup](desktop-release.md#flatpak-repository-flatpakandbibleorg).
 
 ## Host commands
 
