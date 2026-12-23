@@ -75,11 +75,11 @@ it does not enable signing on its own.
 The official Flatpak repository has a dedicated OpenPGP key, created on 2026-12-23 in the orchestrator container at the
 maintainer's request. It does not expire; its fingerprint is `BEB7 E4E9 CA49 66F0 A374 900A A468 93EF 80D4 8B45`.
 The unencrypted private key existed only in a RAM directory and is not in the internal-release bundle. The public half
-is `.local/release/andbible-flatpak.asc` and is committed in `AndBible/flatpak` as `keys/andbible-flatpak.asc`.
+is `keys/andbible-flatpak.asc` in `AndBible/flatpak`.
 
-The encrypted private key is `.local/release/andbible-flatpak-signing-key.asc.gpg`, encrypted to the maintainer's
-OpenPGP key. Decryption requires the YubiKey; there is no backup passphrase. Copy this encrypted file to offline backup:
-**until the GitHub secret is set, it is the sole source of the private key**. The intended GitHub Actions environment
+The maintainer keeps the encrypted private key, `andbible-flatpak-signing-key.asc.gpg`, in their own backup, outside this
+checkout. It is encrypted to the maintainer's OpenPGP key: decryption requires the YubiKey, and there is no backup
+passphrase. **It is the only readable copy**, because GitHub never shows a stored secret. The GitHub Actions environment
 secret is `FLATPAK_GPG_PRIVATE_KEY` in the `signing` environment of `AndBible/flatpak`, restricted to `main`; only the
 signing step receives it. Restore the same key from the offline backup if the secret is lost. Replacing the key forces
 every user to add the Flatpak repository again. See the
