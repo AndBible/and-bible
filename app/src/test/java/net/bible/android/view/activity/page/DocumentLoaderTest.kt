@@ -152,6 +152,7 @@ class DocumentLoaderTest {
                 monochromeMode = false, einkMode = false, colorEinkMode = false, pureMonochromeMode = false,
                 disableAnimations = false, fontSizeMultiplier = 1f, enabledExperimentalFeatures = emptyList(),
                 themeColors = "null", disableClickToEdit = false, llmConfigured = false, notesContentType = "HTML",
+                strongsNumbering = net.bible.sharedcore.settings.StrongsNumbering.AS_IN_BIBLE,
             )
             override fun isCurrentView() = true
             override fun enableZoomForMap(isMap: Boolean) {}
