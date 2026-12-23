@@ -17,6 +17,10 @@
 package net.bible.sharedui.desktop.reading
 
 import net.bible.sharedui.host.reading.FontSizeChange
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import net.bible.sharedui.components.abVerticalScroll
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
@@ -113,6 +117,22 @@ class DesktopReadingInputImplTest {
         } finally {
             readingEngine.release("w2")
         }
+    }
+
+    /** #4355: a page key that no element consumed scrolls the open list; without a list it stays unhandled. */
+    @OptIn(androidx.compose.ui.test.ExperimentalTestApi::class)
+    @Test fun anUnconsumedPageKeyScrollsTheOpenList() = androidx.compose.ui.test.v2.runComposeUiTest {
+        assertFalse(input.onKeyEvent(ev(Key.PageDown)))
+        val state = androidx.compose.foundation.ScrollState(0)
+        setContent {
+            androidx.compose.foundation.layout.Column(Modifier.size(100.dp).abVerticalScroll(state)) {
+                androidx.compose.foundation.layout.Spacer(Modifier.size(1000.dp))
+            }
+        }
+        waitForIdle()
+        assertTrue(runOnIdle { input.onKeyEvent(ev(Key.PageDown)) })
+        assertTrue(runOnIdle { state.value } > 0)
+        assertFalse(runOnIdle { input.onKeyEvent(ev(Key.DirectionDown)) })
     }
 
     @Test fun ctrlAndCommandSReachSyncButPlainAndAltGrSDoNot() {

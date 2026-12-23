@@ -33,6 +33,7 @@ import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import net.bible.sharedui.components.DesktopScrollKeys
 import net.bible.sharedui.desktop.webengine.DesktopWebPane
 import net.bible.sharedui.desktop.webview.DesktopReadingInput
 import java.awt.AWTEvent
@@ -168,7 +169,7 @@ class DesktopReadingInputImpl(
 
     override fun onKeyEvent(event: KeyEvent): Boolean {
         if (event.type != KeyEventType.KeyDown) return false
-        val chord = composeChord(event) ?: return false
+        val chord = composeChord(event) ?: return DesktopScrollKeys.onUnhandledKey(event)
         if (chord.key == "Escape" && net.bible.sharedui.components.OverlayPresence.count > 0) return false
         if (chord.ctrl && !chord.alt && chord.key in FIELD_FIRST_KEYS) {
             swallowTyped = shortcuts.onChord(chord, null)

@@ -1,0 +1,45 @@
+/*
+ * Copyright (c) 2026 Sykerö Software / Tuomas Airaksinen and the AndBible contributors.
+ *
+ * This file is part of AndBible: Bible Study (http://github.com/AndBible/and-bible).
+ *
+ * AndBible is free software: you can redistribute it and/or modify it under the
+ * terms of the GNU General Public License as published by the Free Software Foundation,
+ * either version 3 of the License, or (at your option) any later version.
+ *
+ * AndBible is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along with AndBible.
+ * If not, see http://www.gnu.org/licenses/.
+ */
+
+package net.bible.sharedui.components
+
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.gestures.ScrollableState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.Modifier
+
+/**
+ * True where scrolling needs more than a wheel or a finger: the desktop app (#4355). It turns on the arrow-key focus of
+ * the main menu; [platformScrollbar] is the matching scrollbar and page keys. False on Android and iOS.
+ */
+internal expect val platformDesktopScrolling: Boolean
+
+/**
+ * The desktop's scroll aids for the vertical scroll container that [state] drives: a draggable scrollbar drawn over the
+ * end edge while the content does not fit, and Page Up/Down, Home and End. Returns the receiver unchanged on Android
+ * and iOS. No layout effect anywhere.
+ *
+ * Put it directly **before** `verticalScroll` (or on the lazy list itself), so it measures the viewport and not the
+ * content. [volumeScrollTarget], [volumeVerticalScroll], [sheetScroll] and [AbDropdownMenu] already include it.
+ *
+ * @param pageKeysWithoutFocus also take the page keys that no focused element used (see `DesktopScrollKeys`). False for
+ *   a container that stays composed while hidden, such as the closed drawer.
+ */
+internal expect fun Modifier.platformScrollbar(state: ScrollableState, pageKeysWithoutFocus: Boolean = true): Modifier
+
+/** `verticalScroll` with the desktop's scrollbar and page keys ([platformScrollbar]). */
+fun Modifier.abVerticalScroll(state: ScrollState): Modifier = platformScrollbar(state).verticalScroll(state)

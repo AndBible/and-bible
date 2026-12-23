@@ -168,7 +168,7 @@ fun AbReleaseNoticeCard(
                 val scrollState = rememberScrollState()
                 Box(modifier = Modifier.weight(1f, fill = false)) {
                     Column(
-                        modifier = Modifier.fillMaxWidth().verticalScroll(scrollState)
+                        modifier = Modifier.fillMaxWidth().platformScrollbar(scrollState).verticalScroll(scrollState)
                             .padding(start = 16.dp, end = 16.dp, top = 20.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {

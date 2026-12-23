@@ -332,6 +332,8 @@ work while a native text field of the app (for example the search field) has foc
 | **F11** | Toggle the reading fullscreen of the app (in the desktop app the window itself also goes fullscreen; on iOS and Mac it does not toggle the Mac window's full screen; a Mac keyboard may need **Fn**+**F11**) | Desktop, iOS |
 | **Esc** | Go back, see [below](#esc-key-as-back) | All |
 | **Up / Down** | Scroll the text; while the search results list has focus they move its selection instead, and **Up** on the first result returns to the search field | All |
+| **Up / Down**, **Enter** in the main menu | Move between the items, open the selected one | Desktop |
+| **Page Up / Page Down**, **Home / End** in a menu, list or settings page | Scroll it | Desktop |
 | **Enter** in the search results | Open the highlighted result, or the first one when nothing is highlighted. On desktop the list takes the focus when results appear; elsewhere it does so when you used the keyboard | All |
 | **Enter** in the search field, with the results of the same query shown | With a hardware keyboard (always on desktop; on Android and iOS when the last key you pressed came from a hardware keyboard): open the first result instead of searching again. Nothing happens while the results still load. After you change the query, or with the on-screen keyboard's search key, it searches | All |
 | **Space** | Pause or resume speaking, while speech is not stopped | All |

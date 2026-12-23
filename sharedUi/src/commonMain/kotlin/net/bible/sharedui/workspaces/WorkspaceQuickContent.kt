@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import net.bible.sharedcore.workspaces.WorkspaceRowVd
 import net.bible.sharedui.components.ScrollToItemOnce
 import net.bible.sharedui.components.currentRowHighlight
+import net.bible.sharedui.components.platformScrollbar
 import net.bible.sharedui.components.sheetUserScrollEnabled
 import net.bible.sharedui.strings.LocalStrings
 import net.bible.sharedui.theme.WORKSPACE_COLOR_DOT_TAG
@@ -85,7 +86,7 @@ fun WorkspaceQuickContent(
     // list at 400dp for three rows exactly as for thirty. Every other body under the same wrapper
     // sizes to content; this one must too.
     ScrollToItemOnce(listState, rows.indexOfFirst { it.isCurrent })
-    LazyColumn(state = listState, userScrollEnabled = sheetUserScrollEnabled(listState), modifier = modifier.fillMaxWidth()) {
+    LazyColumn(state = listState, userScrollEnabled = sheetUserScrollEnabled(listState), modifier = modifier.fillMaxWidth().platformScrollbar(listState)) {
         items(rows, key = { it.id }) { row ->
             Row(
                 modifier = Modifier

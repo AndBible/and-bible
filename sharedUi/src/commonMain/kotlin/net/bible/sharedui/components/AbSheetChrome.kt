@@ -149,7 +149,7 @@ internal fun sheetUserScrollEnabled(state: ScrollableState): Boolean =
 @Composable
 internal fun Modifier.sheetScroll(state: ScrollState, volumePaging: Boolean = false): Modifier {
     val enabled = !LocalAbSheetHeightCapped.current || state.maxValue > 0
-    return if (volumePaging) volumeVerticalScroll(state, enabled = enabled) else verticalScroll(state, enabled = enabled)
+    return if (volumePaging) volumeVerticalScroll(state, enabled = enabled) else platformScrollbar(state).verticalScroll(state, enabled = enabled)
 }
 
 private object SheetBodyOverscrollConnection : NestedScrollConnection {

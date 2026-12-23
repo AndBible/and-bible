@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.SettingsBackupRestore
@@ -48,6 +47,7 @@ import net.bible.sharedcore.backup.ResetDbRow
 import net.bible.sharedcore.backup.ToggleKind
 import net.bible.sharedui.components.AbScaffold
 import net.bible.sharedui.components.AbSwitchRow
+import net.bible.sharedui.components.abVerticalScroll
 import net.bible.sharedui.strings.LocalStrings
 import net.bible.sharedui.strings.Strings
 import net.bible.sharedui.components.volumeVerticalScroll
@@ -182,7 +182,7 @@ fun BackupRestoreScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(max = 240.dp)
-                        .verticalScroll(rememberScrollState()),
+                        .abVerticalScroll(rememberScrollState()),
                 ) {
                     Text(
                         text = "${crash.time}\n\n${crash.text}",
