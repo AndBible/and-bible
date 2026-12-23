@@ -1,6 +1,9 @@
 package net.bible.android.view.compose
 
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.navigation.NavHostController
 import androidx.test.core.app.ApplicationProvider
 import kotlinx.coroutines.CompletableDeferred
@@ -19,6 +22,7 @@ import net.bible.sharedcore.mydocuments.MyDocumentPagesController
 import net.bible.sharedcore.mydocuments.MyDocumentsController
 import net.bible.sharedcore.nav.NavRoutes
 import net.bible.sharedui.app.ports.DocumentRef
+import net.bible.sharedui.strings.Strings
 import net.bible.test.ReadingFixtureOwners
 import net.bible.test.awaitHostCondition
 import net.bible.test.awaitHostRoute
@@ -42,6 +46,10 @@ import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
+import java.lang.reflect.Proxy
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import kotlin.io.path.createTempDirectory
 
 /**
  * Issue #4364: the My Documents list opens inside the reading view's own graph, so one host serves many visits. Every
@@ -323,6 +331,88 @@ class MyDocumentsListVisitTest {
 
         await("the document is imported") { runBlocking { dao.allDocuments() }.map { it.name } == listOf("Alpha", "Imported") }
         openList(activity, "Alpha", "Imported")
+    }
+
+    /** The reload for an older visit's write can publish the new document before the import adds its row. */
+    @Test fun anImportWhoseDocumentAReloadAlreadyShowsAddsNoSecondRow() {
+        insert("Alpha", 0)
+        val activity = readingHost()
+        val old = openList(activity, "Alpha")
+        leave(activity)
+        val reopened = openList(activity, "Alpha")
+        // "1-.md" leaves no title of its own, so the import asks for a page name after the document is inserted.
+        val directory = createTempDirectory().toFile().apply { deleteOnExit() }
+        val file = File(directory, "1-.md").apply { writeText("text"); deleteOnExit() }
+        val inserted = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        val host = activity.appHosts.myDocuments
+        val stringsField = host.javaClass.getDeclaredField("strings").apply { isAccessible = true }
+        val strings = stringsField.get(host) as Strings
+        stringsField.set(host, Proxy.newProxyInstance(Strings::class.java.classLoader, arrayOf(Strings::class.java)) { _, method, args ->
+            if (method.name == "newPageName") {
+                inserted.countDown()
+                release.await(60, TimeUnit.SECONDS)
+            }
+            method.invoke(strings, *(args ?: emptyArray()))
+        })
+        try {
+            host.javaClass.getDeclaredMethod("importMyDocumentFromFiles", String::class.java, List::class.java)
+                .apply { isAccessible = true }
+                .invoke(host, "Imported", listOf(DocumentRef(file.toURI().toString())))
+            await("the import has inserted the document") { inserted.count == 0L }
+
+            old.rename(old.documents.value.single().id, "Renamed")
+            old.save()
+            awaitNames(activity, "Renamed", "Imported")
+            release.countDown()
+
+            val ended = CompletableDeferred<Unit>()
+            MyDocumentBookManager.launcher.launch("mydocument-create") { ended.complete(Unit) }
+            await("the import has ended") { ended.isCompleted }
+            assertEquals(listOf("Renamed", "Imported"), reopened.documents.value.map { it.name })
+        } finally { release.countDown() }
+    }
+
+    /** A row tapped while the list fades out must not open, in the next visit, the document with the same row id. */
+    @Test fun aRowTappedOnAListThatIsFadingOutOpensNothing() {
+        val alpha = insert("Alpha", 0)
+        val activity = readingHost()
+        openList(activity, "Alpha")
+        finishTransition()
+        compose.mainClock.autoAdvance = false
+        activity.runOnUiThread { nav(activity).popBackStack() }
+        advance()
+        runBlocking { dao.updateDocuments(listOf(alpha.copy(name = "Omega"))) }
+        activity.runOnUiThread { nav(activity).navigate(NavRoutes.myDocuments()) }
+        advance()
+        awaitHostCondition("the next visit has loaded", {}, timeoutMs = 20_000) {
+            listOrNull(activity)?.documents?.value?.map { it.name } == listOf("Omega")
+        }
+
+        // The row's own click action, not a touch: what covers a fading list is not the subject here.
+        compose.onNodeWithText("Alpha").performSemanticsAction(SemanticsActions.OnClick)
+        compose.mainClock.autoAdvance = true
+        finishTransition()
+
+        assertEquals(NavRoutes.MY_DOCUMENTS_PATTERN, nav(activity).currentDestination?.route)
+    }
+
+    /** Row ids are per visit: an export asked for in one visit is of that visit's document. */
+    @Test fun anExportAskedForByAnEarlierVisitExportsItsDocument() {
+        val alpha = insert("Alpha", 0)
+        insert("Beta", 1)
+        val activity = readingHost()
+        val old = openList(activity, "Alpha", "Beta")
+        val alphaRow = old.documents.value.first().id
+        leave(activity)
+        runBlocking { dao.delete(alpha) }
+        val reopened = openList(activity, "Beta")
+        assertEquals("the same number names another document now", alphaRow, reopened.documents.value.single().id)
+
+        activity.runOnUiThread { old.export(alphaRow) }
+
+        val pending = field(activity.appHosts.myDocuments, "pendingExports")!!
+        assertEquals(listOf(alpha.id.toString()), field(pending, "documentIds"))
     }
 
     /** A reload for the last visit's work must not throw away what the user is editing now. */

@@ -101,9 +101,13 @@ class BookmarksController(
 
     private var loadGeneration = 0L
 
-    /** [dropGoneFromSelection] deselects the rows that were shown and that this load no longer finds. */
-    private fun reload(dropGoneFromSelection: Boolean = false) {
+    /** How many refreshes have asked to deselect deleted bookmarks, and how many of those a published load has done. */
+    private var dropGoneRequested = 0L
+    private var dropGoneDone = 0L
+
+    private fun reload() {
         val generation = ++loadGeneration
+        val dropGone = dropGoneRequested
         _loading.value = true
         val filterIndex = _selectedFilterIndex.value
         val sort = _sortMode.value
@@ -113,9 +117,15 @@ class BookmarksController(
             try {
                 val r = service.loadRows(filterIndex, sort, search, showNotes)
                 if (generation != loadGeneration) return@launch
-                if (dropGoneFromSelection) {
-                    // Only rows that were shown: a selected row the search or filter hides is not gone.
-                    _selection.value -= _rows.value.map { it.id }.toSet() - r.map { it.id }.toSet()
+                if (dropGone > dropGoneDone) {
+                    // A selected row this load does not show may only be hidden by the search or filter: ask.
+                    val unseen = _selection.value - r.map { it.id }.toSet()
+                    if (unseen.isNotEmpty()) {
+                        val gone = unseen - service.existingIds(unseen)
+                        if (generation != loadGeneration) return@launch
+                        _selection.value -= gone
+                    }
+                    dropGoneDone = dropGone
                 }
                 _rows.value = r
             } finally {
@@ -206,13 +216,13 @@ class BookmarksController(
     /**
      * Host calls this after assign/delete/import round-trips. These used up the selection they were started with, so
      * it is cleared; [keepSelection] is for a round trip some other list started: what is selected here stays, but
-     * for the shown rows that are gone.
+     * for the bookmarks that are gone. The next load to publish deselects those, whichever call started it.
      */
     fun refresh(keepSelection: Boolean = false) {
-        if (!keepSelection) clearSelection()
+        if (keepSelection) dropGoneRequested++ else clearSelection()
         scope.launch {
             _filterLabels.value = service.filterLabels()
-            reload(dropGoneFromSelection = keepSelection)
+            reload()
         }
     }
 }

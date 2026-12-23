@@ -14,6 +14,9 @@ interface BookmarksService {
     /** Loads the filtered/sorted/searched rows. [search] is `null` when there's no active search text. */
     suspend fun loadRows(filterIndex: Int, sort: BookmarkSortMode, search: String?, showNotes: Boolean): List<BookmarkRow>
 
+    /** Those of [ids] that are still bookmarks, whether or not the current filter and search show them. */
+    suspend fun existingIds(ids: Set<String>): Set<String>
+
     /** From the BookmarkSortOrder pref, mapped onto the reachable [BookmarkSortMode] cycle. */
     fun loadSortMode(): BookmarkSortMode
 

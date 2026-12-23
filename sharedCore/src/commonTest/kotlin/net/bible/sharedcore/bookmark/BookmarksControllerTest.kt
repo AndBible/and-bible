@@ -1,5 +1,6 @@
 package net.bible.sharedcore.bookmark
 
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -49,10 +50,19 @@ class BookmarksControllerTest {
         var currentLabels: List<BookmarkFilterLabel> = labels
 
         override suspend fun filterLabels(): List<BookmarkFilterLabel> = currentLabels
+        /** A load started while this is set waits for it, and then returns what it read before waiting. */
+        var loadGate: CompletableDeferred<Unit>? = null
+
+        /** What is stored, whatever the filter and search show. */
+        var existing: Set<String> = setOf("A", "B", "C")
+
         override suspend fun loadRows(filterIndex: Int, sort: BookmarkSortMode, search: String?, showNotes: Boolean): List<BookmarkRow> {
             loadCalls.add(LoadCall(filterIndex, sort, search, showNotes))
-            return rowsToReturn(filterIndex, sort, search, showNotes)
+            val rows = rowsToReturn(filterIndex, sort, search, showNotes)
+            loadGate?.await()
+            return rows
         }
+        override suspend fun existingIds(ids: Set<String>): Set<String> = ids intersect existing
         override fun loadSortMode(): BookmarkSortMode = persistedSort
         override fun saveSortMode(mode: BookmarkSortMode) { persistedSort = mode }
         override fun loadShowNotes(): Boolean = persistedShowNotes
@@ -302,11 +312,44 @@ class BookmarksControllerTest {
         assertEquals(setOf("A", "B", "C"), c.selection.value, "a row the search hides stays selected")
 
         stored = listOf(row("A"), row("C"))
+        service.existing = setOf("A", "C")
         c.refresh(keepSelection = true)
 
         assertEquals(setOf("A", "C"), c.selection.value, "B is gone, C is only hidden")
         c.setSearch("")
         assertEquals(setOf("A", "C"), c.selection.value)
+    }
+
+    @Test fun refresh_keepSelection_over_an_unpublished_filter_keeps_the_rows_it_only_hides() = runTest(UnconfinedTestDispatcher()) {
+        val service = FakeService(rowsToReturn = { filter, _, _, _ -> if (filter == 0) listOf(row("A"), row("B")) else listOf(row("A")) })
+        val c = controller(service, backgroundScope)
+        listOf("A", "B").forEach { c.enterSelection(it) }
+        val gate = CompletableDeferred<Unit>()
+        service.loadGate = gate
+        c.setFilter(2)
+
+        c.refresh(keepSelection = true)
+        gate.complete(Unit)
+
+        assertEquals(listOf("A"), c.rows.value.map { it.id })
+        assertEquals(setOf("A", "B"), c.selection.value)
+    }
+
+    @Test fun refresh_keepSelection_superseded_by_another_load_still_drops_the_deleted_row() = runTest(UnconfinedTestDispatcher()) {
+        var stored = listOf(row("A"), row("B"))
+        val service = FakeService(rowsToReturn = { _, _, _, _ -> stored })
+        val c = controller(service, backgroundScope)
+        listOf("A", "B").forEach { c.enterSelection(it) }
+        stored = listOf(row("A"))
+        service.existing = setOf("A")
+        val gate = CompletableDeferred<Unit>()
+        service.loadGate = gate
+        c.refresh(keepSelection = true)
+
+        c.setSearch("x")
+        gate.complete(Unit)
+
+        assertEquals(setOf("A"), c.selection.value)
     }
 
     @Test fun refresh_refetches_filterLabels_when_changed() = runTest(UnconfinedTestDispatcher()) {

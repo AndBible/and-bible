@@ -22,6 +22,7 @@ import kotlinx.coroutines.withContext
 import net.bible.android.common.toV11n
 import net.bible.android.control.bookmark.BookmarkControl
 import net.bible.android.control.page.window.WindowControl
+import net.bible.android.database.IdType
 import net.bible.android.database.bookmarks.BookmarkEntities.BaseBookmarkWithNotes
 import net.bible.android.database.bookmarks.BookmarkEntities.BibleBookmarkWithNotes
 import net.bible.android.database.bookmarks.BookmarkEntities.GenericBookmarkWithNotes
@@ -185,6 +186,10 @@ class BookmarksServiceImpl(
      *  same order the rows were shown — used for CSV export (classic exports the currently-loaded
      *  `bookmarkList`, not the multi-selection). */
     fun loadedBookmarks(): List<BaseBookmarkWithNotes> = loaded.values.toList()
+
+    override suspend fun existingIds(ids: Set<String>): Set<String> = withContext(Dispatchers.IO) {
+        ids.filterTo(mutableSetOf()) { bookmarkControl.isBookmarkPersisted(IdType(it)) }
+    }
 
     override fun loadSortMode(): BookmarkSortMode {
         val str = settings.getString(BOOKMARK_SORT_ORDER_PREF, BookmarkSortOrder.BIBLE_ORDER.toString())
