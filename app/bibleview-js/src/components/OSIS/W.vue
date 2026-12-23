@@ -41,7 +41,7 @@ import {addEventFunction, EventPriorities} from "@/utils";
 import {computed, inject, ref} from "vue";
 import {strongsModes} from "@/composables/config";
 import {exportModeKey, ordinalHighlightKey} from "@/types/constants";
-import {parseLemma, parseLemmaItems} from "@/utils/strongs-lemma";
+import {parseLemma, parseLemmaItems, strongsLinkArgs, strongsText} from "@/utils/strongs-lemma";
 
 const props = defineProps<{
     lemma?: string // examples: strong:H8064 lemma.TR:XXXXX, strong:H01961 strong.unsure:H01961 strong.alt:H0935
@@ -56,7 +56,7 @@ checkUnsupportedProps(props, "n")
 checkUnsupportedProps(props, "src")
 checkUnsupportedProps(props, "type", ["x-split"])
 checkUnsupportedProps(props, "subType")
-const {strings, config} = useCommon();
+const {strings, config, appSettings} = useCommon();
 const isHighlighted = ref(false);
 const {addCustom, resetHighlights} = inject(ordinalHighlightKey)!;
 
@@ -65,7 +65,9 @@ const isUnsure = computed(() => !!props.lemma && parseLemma(props.lemma).numbers
 function formatName(string: string): string {
     return parseLemmaItems(string)
         .filter(({raw}) => !raw.startsWith("lemma.TR:"))
-        .map(({raw, strongs}) => raw.match(/([^ :]+:)[HG0 ]*([^:]+) *$/)![2].trim() + (strongs?.unsure ? "?" : ""))
+        .map(({raw, strongs}) => strongs
+            ? strongsText(strongs, appSettings.strongsNumbering)
+            : raw.match(/([^ :]+:)[HG0 ]*([^:]+) *$/)![2].trim())
         .join(",")
 }
 
@@ -73,15 +75,10 @@ function formatLink(first?: string, second?: string): string {
     const linkBodies = [];
 
     function toArgs(string: string): string {
-        return parseLemmaItems(string).flatMap(({raw, strongs}) => {
-            if (!strongs) return [raw.trim().replace(/:/g, "=")];
-            const {number, unsure, alternatives} = strongs;
-            const args = [`strong=${number}`];
-            if (unsure) {
-                args.push(`strong-unsure=${number}`, ...alternatives.map(alt => `strong-alt=${number}.${alt}`));
-            }
-            return args;
-        }).map(s => s.replace(/ /g, "_")).join("&");
+        return parseLemmaItems(string).flatMap(({raw, strongs}) => strongs
+            ? strongsLinkArgs(strongs, appSettings.strongsNumbering)
+            : [raw.trim().replace(/:/g, "=")]
+        ).map(s => s.replace(/ /g, "_")).join("&");
     }
 
     if (first) {
@@ -92,6 +89,7 @@ function formatLink(first?: string, second?: string): string {
     }
     // Link format:
     // ab-w://?robinson=x&strong=y&strong=z, x and y have ' ' replaced to '_'.
+    // appSettings.strongsNumbering selects the number, its dictionary form (strong.base:) or both.
     // An uncertain number y adds strong-unsure=y and, for each alternative a, strong-alt=y.a
     return "ab-w://?" + linkBodies.join("&")
 }

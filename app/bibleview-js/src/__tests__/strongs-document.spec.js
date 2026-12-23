@@ -71,6 +71,8 @@ describe("StrongsDocument.vue", () => {
         ["alternative", {alternatives: ["H0935"]}, "Uncertain alignment. Alternative: H935", ["ab-w://?strong=H0935"]],
         ["several alternatives", {alternatives: ["H0935", "G0011"]}, "Uncertain alignment. Alternative: H935, G11",
             ["ab-w://?strong=H0935", "ab-w://?strong=G0011"]],
+        ["repeated alternative", {alternatives: ["H0935", "G0011", "H0935", "H935"]},
+            "Uncertain alignment. Alternative: H935, G11", ["ab-w://?strong=H0935", "ab-w://?strong=G0011"]],
         ["no alternatives", {alternatives: []}, "Uncertain alignment.", []],
         ["AI alignment", {alternatives: ["H0935"], ai: true}, "Uncertain alignment (AI). Alternative: H935",
             ["ab-w://?strong=H0935"]],

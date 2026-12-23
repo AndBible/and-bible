@@ -16,7 +16,7 @@
  */
 
 import {describe, expect, it} from "vitest";
-import {parseLemma} from "@/utils/strongs-lemma";
+import {parseLemma, strongsLinkArgs, strongsText} from "@/utils/strongs-lemma";
 
 const certain = number => ({number, unsure: false, alternatives: []});
 
@@ -60,5 +60,39 @@ describe("parseLemma", () => {
         expect(parseLemma("strong.unsure:H01961 strong.alt:H0935 strong.base:H01 strong:H0776")).toEqual({
             numbers: [certain("H0776")], other: [],
         });
+    });
+});
+
+describe("numbering of a Strong's number", () => {
+    const inflected = {...certain("G2258"), base: "G1510"};
+    const uncertain = {...inflected, unsure: true, alternatives: ["G1096", "G5225"]};
+
+    it.each([
+        ["AS_IN_BIBLE", "2258", ["strong=G2258"]],
+        ["DICTIONARY_FORM", "1510", ["strong=G1510"]],
+        ["BOTH", "2258/1510", ["strong=G2258", "strong=G1510"]],
+        [undefined, "2258", ["strong=G2258"]],
+        [null, "2258", ["strong=G2258"]],
+    ])("%s selects from the number and its base", (numbering, text, args) => {
+        expect(strongsText(inflected, numbering)).toBe(text);
+        expect(strongsLinkArgs(inflected, numbering)).toEqual(args);
+    });
+
+    it.each([
+        ["AS_IN_BIBLE", "2258?", ["strong=G2258"], "G2258"],
+        ["DICTIONARY_FORM", "1510?", ["strong=G1510"], "G1510"],
+        ["BOTH", "2258/1510?", ["strong=G2258", "strong=G1510"], "G2258"],
+    ])("%s names a linked number as the uncertain one", (numbering, text, args, named) => {
+        expect(strongsText(uncertain, numbering)).toBe(text);
+        expect(strongsLinkArgs(uncertain, numbering)).toEqual([
+            ...args, `strong-unsure=${named}`, `strong-alt=${named}.G1096`, `strong-alt=${named}.G5225`,
+        ]);
+    });
+
+    it.each([undefined, "", "H01961", "H1961", "h1961"])("base %j is no other number, whatever the setting", base => {
+        for (const numbering of ["AS_IN_BIBLE", "DICTIONARY_FORM", "BOTH"]) {
+            expect(strongsText({...certain("H01961"), base}, numbering)).toBe("1961");
+            expect(strongsLinkArgs({...certain("H01961"), base}, numbering)).toEqual(["strong=H01961"]);
+        }
     });
 });

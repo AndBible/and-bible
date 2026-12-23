@@ -74,6 +74,8 @@ import {computed, ref, watch} from "vue";
 import {useMultiDocumentScroll} from "@/composables/multi-document-scroll";
 import {OsisFragment as OsisFragmentType, StrongsUncertain} from "@/types/client-objects";
 import {MultiFragmentDocument} from "@/types/documents";
+import {withoutPadding} from "@/utils/strongs-lemma";
+import {uniqBy} from "lodash";
 
 const scrollRoot = ref<HTMLElement | null>(null);
 useMultiDocumentScroll(scrollRoot);
@@ -97,20 +99,18 @@ const strongsEntries = computed(() => {
     return [...groups.entries()];
 });
 
-/** Uncertainty by Strong's number. Read from all dictionaries, so that it does not depend on the selected one. */
+/**
+ * Uncertainty by Strong's number, each alternative once. Read from all dictionaries, so that it does not depend on
+ * the selected one.
+ */
 const uncertainties = computed(() => {
     const result = new Map<string, StrongsUncertain>();
     for (const [key, fragments] of strongsEntries.value) {
         const uncertain = fragments.find(frag => frag.strongsUncertain)?.strongsUncertain;
-        if (uncertain) result.set(key, uncertain);
+        if (uncertain) result.set(key, {...uncertain, alternatives: uniqBy(uncertain.alternatives, withoutPadding)});
     }
     return result;
 });
-
-/** H0935 -> H935 */
-function withoutPadding(number: string): string {
-    return number.replace(/^([HG])0+(?=\d)/, "$1");
-}
 
 const morphFragments = computed(() => {
     return props.document.osisFragments.filter(frag => !frag.features?.type);

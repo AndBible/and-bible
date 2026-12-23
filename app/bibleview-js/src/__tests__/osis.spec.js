@@ -28,7 +28,7 @@ import {strongsModes, useConfig} from "@/composables/config";
 import {useStrings} from "@/composables/strings";
 import {useAndroid} from "@/composables/android";
 import {useOrdinalHighlight} from "@/composables/ordinal-highlight";
-import {nextTick, ref} from "vue";
+import {nextTick, ref, watch} from "vue";
 import {
     androidKey,
     appSettingsKey,
@@ -42,6 +42,7 @@ import {
     ordinalHighlightKey,
     referenceCollectorKey
 } from "@/types/constants";
+import {emit} from "@/eventbus";
 import AmbiguousSelection from "@/components/modals/AmbiguousSelection.vue";
 import BookmarkLabelActions from "@/components/modals/BookmarkLabelActions.vue";
 import LabelList from "@/components/LabelList.vue";
@@ -77,11 +78,12 @@ function verifyXmlRendering(xmlTemplate, renderedHtml) {
 }
 
 function mountOsisSegment(xmlTemplate, {showRedLetters = false, convert = true, isNativeHtml = false,
-    strongsMode = strongsModes.hidden, ordinalHighlight = useOrdinalHighlight(),
-    referenceCollector = useReferenceCollector()} = {}) {
-    const {config, appSettings, calculatedConfig} = useConfig(ref("bible"));
+    strongsMode = strongsModes.hidden, strongsNumbering, ordinalHighlight = useOrdinalHighlight(),
+    referenceCollector = useReferenceCollector(), appConfig = useConfig(ref("bible"))} = {}) {
+    const {config, appSettings, calculatedConfig} = appConfig;
     config.showRedLetters = showRedLetters;
     config.strongsMode = strongsMode;
+    if (strongsNumbering) appSettings.strongsNumbering = strongsNumbering;
 
     const osisFragment = {
         bookCategory: "BIBLE",
@@ -262,6 +264,64 @@ describe("OsisSegment.vue", () => {
             expect(word.classes("link-style")).toBe(mode === "inline");
             expect(word.text()).toBe("word");
             wrapper.unmount();
+        });
+    });
+
+    describe("Greek Strong's numbering", () => {
+        const word = '<w lemma="strong:G2258 strong.base:G1510">was</w>';
+        const shown = wrapper => {
+            const link = wrapper.get("a.strongs");
+            return [link.text(), link.attributes("href")];
+        };
+
+        it.each([
+            [undefined, "2258", "ab-w://?strong=G2258"],
+            ["AS_IN_BIBLE", "2258", "ab-w://?strong=G2258"],
+            ["DICTIONARY_FORM", "1510", "ab-w://?strong=G1510"],
+            ["BOTH", "2258/1510", "ab-w://?strong=G2258&strong=G1510"],
+        ])("setting %s shows %s", (strongsNumbering, text, href) => {
+            const wrapper = mountOsisSegment(word, {strongsMode: strongsModes.links, strongsNumbering});
+            expect(shown(wrapper)).toEqual([text, href]);
+            wrapper.unmount();
+        });
+
+        it("applies to each number of a word on its own and leaves the morphology alone", () => {
+            const wrapper = mountOsisSegment(
+                '<w lemma="strong:G3588 strong:G2258 strong.base:G1510 strong.unsure:G2258 strong.alt:G1096" ' +
+                'morph="robinson:V-IAI-3S">was</w>', {strongsMode: strongsModes.links, strongsNumbering: "BOTH"});
+            expect(shown(wrapper)).toEqual(["2258/1510?,3588",
+                "ab-w://?strong=G2258&strong=G1510&strong-unsure=G2258&strong-alt=G2258.G1096&strong=G3588&robinson=V-IAI-3S"]);
+            wrapper.unmount();
+        });
+
+        it("follows the setting while the page is open, and redraws bookmarks around the changed text", async () => {
+            // The set_config listener lives only in a mounted component.
+            let appConfig;
+            const host = mount({setup() { appConfig = useConfig(ref("bible")); return () => null; }});
+            const wrapper = mountOsisSegment(word, {strongsMode: strongsModes.links, appConfig});
+            const bookmarking = [];
+            const stop = watch(() => appConfig.config.disableBookmarking, v => bookmarking.push(v), {flush: "sync"});
+            const set = async appSettings => {
+                emit("set_config", {config: {}, appSettings, initial: false});
+                await nextTick();
+                await nextTick();
+                await nextTick();
+            };
+            try {
+                await set({strongsNumbering: "BOTH"});
+                expect(shown(wrapper)).toEqual(["2258/1510", "ab-w://?strong=G2258&strong=G1510"]);
+                // Vue replaces the text node, so a highlight drawn inside it must be removed first.
+                expect(bookmarking).toEqual([true, false]);
+                await set({strongsNumbering: "BOTH"});
+                await set({nightMode: true});
+                expect(bookmarking).toEqual([true, false]);
+                await set({strongsNumbering: "AS_IN_BIBLE"});
+                expect(shown(wrapper)).toEqual(["2258", "ab-w://?strong=G2258"]);
+            } finally {
+                stop();
+                wrapper.unmount();
+                host.unmount();
+            }
         });
     });
 

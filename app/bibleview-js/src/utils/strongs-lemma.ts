@@ -15,6 +15,8 @@
  * If not, see http://www.gnu.org/licenses/.
  */
 
+import type {StrongsNumbering} from "@/composables/config";
+
 /** One `strong:` number of a `<w>` lemma with the `strong.base/unsure/alt:` details that follow it. */
 export type StrongsNumber = {number: string, base?: string, unsure: boolean, alternatives: string[]}
 
@@ -70,4 +72,41 @@ export function parseLemma(lemma: string): {numbers: StrongsNumber[], other: str
         else other.push(raw.trim());
     }
     return {numbers, other};
+}
+
+/** H01961 -> H1961 */
+export function withoutPadding(number: string): string {
+    return number.replace(/^([HG])0+(?=\d)/i, "$1");
+}
+
+/**
+ * The numbers to show and link: the number of the Bible, its dictionary form (base), or both in this order.
+ * Only the number of the Bible when there is no other base, or when an older host does not send the setting.
+ */
+function selectNumbers({number, base}: StrongsNumber, numbering?: StrongsNumbering | null): string[] {
+    if (!base || withoutPadding(base).toUpperCase() === withoutPadding(number).toUpperCase()) return [number];
+    switch (numbering) {
+        case "DICTIONARY_FORM": return [base];
+        case "BOTH": return [number, base];
+        default: return [number];
+    }
+}
+
+/** The visible text of a number: "2258", "2258/1510", and with a "?" at the end when it is uncertain. */
+export function strongsText(strongs: StrongsNumber, numbering?: StrongsNumbering | null): string {
+    return selectNumbers(strongs, numbering).map(n => n.replace(/^[HG0 ]*(.+)$/, "$1")).join("/")
+        + (strongs.unsure ? "?" : "");
+}
+
+/**
+ * The `ab-w` link parameters of a number. `strong-unsure` and `strong-alt` name the first linked number, so that
+ * the uncertainty always belongs to a dictionary entry which the link opens.
+ */
+export function strongsLinkArgs(strongs: StrongsNumber, numbering?: StrongsNumbering | null): string[] {
+    const numbers = selectNumbers(strongs, numbering);
+    const args = numbers.map(n => `strong=${n}`);
+    if (strongs.unsure) {
+        args.push(`strong-unsure=${numbers[0]}`, ...strongs.alternatives.map(alt => `strong-alt=${numbers[0]}.${alt}`));
+    }
+    return args;
 }
