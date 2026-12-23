@@ -593,6 +593,22 @@ class MyDocumentsHost(
         myDocumentsSession?.takeIf { it !== session && shell.isHostAlive }?.let { loadMyDocuments(it) }
     }
 
+    /**
+     * Puts [document], just written to the database, on [session]'s list. A reload can get there between the write
+     * and this call, and a document listed twice would be deleted by deleting the "extra" row.
+     */
+    private fun showNewDocument(session: MyDocumentsSession, document: MyDocument) {
+        // The first load may have read the documents before the write, and would publish a list without this one:
+        // read again. Later loads cannot: adding the row makes the list dirty, and none publishes over that.
+        if (!session.loaded) return loadMyDocuments(session)
+        if (session.entityByLong.values.any { it.id == document.id }) return
+        val id = session.newToken()
+        session.entityByLong = session.entityByLong + (id to document)
+        session.controller.addDocument(
+            MyDocItem(id, document.initials, document.name, "", isAiGenerated = false, canDelete = true),
+        )
+    }
+
     /** Mirror of classic `createNewDocument`: insert + register a fresh empty document, then add it to the session's list. */
     private fun createMyDocument(session: MyDocumentsSession, name: String) {
         MyDocumentBookManager.launcher.launch("mydocument-create") {
@@ -602,9 +618,7 @@ class MyDocumentsHost(
             withContext(Dispatchers.Main) {
                 MyDocumentBookManager.registerDocument(newDoc)
                 if (!shell.isHostAlive || myDocumentsSession !== session) return@withContext reloadVisitOpenedAfter(session)
-                val id = session.newToken()
-                session.entityByLong = session.entityByLong + (id to newDoc)
-                session.controller.addDocument(MyDocItem(id, initials, name, "", isAiGenerated = false, canDelete = true))
+                showNewDocument(session, newDoc)
             }
         }
     }
@@ -724,11 +738,7 @@ class MyDocumentsHost(
                     if (session == null || !shell.isHostAlive || myDocumentsSession !== session) {
                         return@withContext reloadVisitOpenedAfter(session)
                     }
-                    val id = session.newToken()
-                    session.entityByLong = session.entityByLong + (id to newDocument)
-                    session.controller.addDocument(
-                        MyDocItem(id, initials, documentName, "", isAiGenerated = false, canDelete = true),
-                    )
+                    showNewDocument(session, newDocument)
                 }
             } catch (e: CancellationException) {
                 throw e
