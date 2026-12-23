@@ -70,7 +70,7 @@ fun <T> AbMultiSelectContent(
     val checked = remember(options.map(idOf), selectedIds) {
         mutableStateListOf<String>().apply { addAll(selectedIds) }
     }
-    LazyColumn(state = listState, userScrollEnabled = sheetUserScrollEnabled(listState), modifier = (if (maxHeight.isSpecified) Modifier.heightIn(max = maxHeight) else Modifier).then(modifier)) {
+    LazyColumn(state = listState, userScrollEnabled = sheetUserScrollEnabled(listState), modifier = (if (maxHeight.isSpecified) Modifier.heightIn(max = maxHeight) else Modifier).then(modifier).platformScrollbar(listState)) {
         if (selectAllText != null) {
             item {
                 val allSelected = options.isNotEmpty() && checked.size == options.size

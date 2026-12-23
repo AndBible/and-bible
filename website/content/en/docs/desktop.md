@@ -181,6 +181,13 @@ has focus, or on the AI prompt editor screen.
 Some of those keys (**Ctrl+W**, **Alt+M**, **Alt+O** and **Alt+Up**/**Alt+Down**) are handled by the
 reading page itself, so the keyboard focus must be in a reading window for them to work.
 
+In the main menu, **Up** and **Down** move between the items and **Enter** opens the selected one.
+**Page Up**, **Page Down**, **Home** and **End** scroll the open menu, list or settings page. While a text field or a
+reading window has the keyboard focus, it uses these keys itself.
+
+Menus, lists and settings pages that do not fit in the window have a scrollbar at the edge. Drag it, or click above or
+below it to move one page. The mouse wheel works too.
+
 The mouse has no press and hold: the right button replaces it. Right-click a window button to open its
 menu, right-click the check mark that marks a chapter as read to open the read history, and right-click
 selected text in the Bible to open the selection menu. A left click on a verse opens the verse menu. A

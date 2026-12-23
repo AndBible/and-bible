@@ -67,6 +67,7 @@ import net.bible.sharedui.components.AbErrorDialog
 import net.bible.sharedui.components.AbLoadingIndicator
 import net.bible.sharedui.components.LocalAbSheetHeightCapped
 import net.bible.sharedui.components.keepScrollInSheetBody
+import net.bible.sharedui.components.platformScrollbar
 import net.bible.sharedui.components.sheetUserScrollEnabled
 import net.bible.sharedui.strings.LocalStrings
 import net.bible.sharedui.reading.readingShortcut
@@ -214,6 +215,7 @@ fun SearchSheetContent(
                 // Docked search uses a BottomSheetScaffold, without the modal sheet's scroll guard.
                 modifier = (if (LocalAbSheetHeightCapped.current) Modifier else Modifier.keepScrollInSheetBody())
                     // Results being closed (still sliding out) must neither keep nor take focus.
+                    .platformScrollbar(listState)
                     .focusProperties { canFocus = requestResultsFocus }
                     .focusRequester(focusRequester).onFocusChanged { listFocused = it.isFocused }.onPreviewKeyEvent { event ->
                     // Only the list itself: a focused row (Tab into a card or its expand button) keeps its keys.

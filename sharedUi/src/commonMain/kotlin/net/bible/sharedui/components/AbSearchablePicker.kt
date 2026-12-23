@@ -197,7 +197,7 @@ fun <T> AbSearchableOptionSheetContent(
             // to content for short filtered lists.
             val listState = rememberLazyListState()
             LazyColumn(
-                modifier = Modifier.fillMaxWidth().heightIn(max = 480.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(max = 480.dp).platformScrollbar(listState),
                 state = listState,
                 userScrollEnabled = sheetUserScrollEnabled(listState),
             ) {

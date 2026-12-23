@@ -59,7 +59,7 @@ fun NumericTextSettingContent(
             // A fixed, scrollable viewport keeps the action row stationary even at 60 pt / 3x spacing.
             // Clip the viewport as well: scrolling text must never paint over the slider or actions.
             Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
-                .height(120.dp).clipToBounds().sheetScroll(rememberScrollState())) {
+                .height(120.dp).clipToBounds().sheetScroll(rememberScrollState(), pageKeysWithoutFocus = false)) {
                 Text(
                     text = buildAnnotatedString {
                         withStyle(SpanStyle(fontSize = textSize * 0.6f)) {
