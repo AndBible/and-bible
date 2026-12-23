@@ -19,7 +19,7 @@ playlist: null
 episodes:
   - {slug: whats-new-6-0, number: null, title: "What's new in AndBible 6.0", docs: releases/release_6_0, anchor: null, youtube: t-6xwtEcnTE, subtitles: [af, ar, bg, bn, ca, cs, da, de, el, eo, es, et, fi, fil, fr, hi, hr, hu, id, it, iw, ja, ko, lt, ms, nb, ne, nl, pl, pt, pt-BR, ro, ru, sk, sl, sr, sr-Latn, sv, sw, ta, te, th, tr, uk, ur, vi, zh-CN, zh-TW]}
   - {slug: tutorial-01-getting-started, number: 1, title: "Getting started: install and your first Bibles", docs: getting_started, anchor: null, youtube: TZJHpm-yGZA, subtitles: [ar, bg, ca, fi]}
-  - {slug: tutorial-02-finding-your-way, number: 2, title: "Finding your way", docs: navigation, anchor: null, youtube: FESfauIvIBE, subtitles: [ar, bg, ca, fi]}
+  - {slug: tutorial-02-finding-your-way, number: 2, title: "Finding your way", docs: navigation, anchor: null, youtube: fnDUDI01Op8, subtitles: []}
   - {slug: tutorial-03-verse-menu, number: 3, title: "The verse menu", docs: verse_action_dialog, anchor: null, youtube: bY8UqgwriT0, subtitles: [ar, bg, ca, fi]}
   - {slug: tutorial-04-strongs-dictionaries-crossrefs, number: 4, title: "Strong's numbers, dictionaries and cross-references", docs: documents, anchor: cross-references, youtube: rCDFxUC4cBM, subtitles: [ar, bg, ca, fi]}
   - {slug: tutorial-05-windows-1-open-and-arrange, number: 5, title: "Windows, part 1: open and arrange", docs: windows, anchor: null, youtube: PXHECTfApM0, subtitles: [ar, bg, ca, fi]}
