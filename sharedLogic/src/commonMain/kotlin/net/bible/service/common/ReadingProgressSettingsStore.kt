@@ -56,9 +56,10 @@ class ReadingProgressSettingsStore(
             if (!loaded) {
                 loaded = true
                 if (preLoad.isNotEmpty()) {
-                    val applied = preLoad.fold(row ?: GlobalReadingProgressSettings()) { acc, t -> t(acc) }
+                    val stored = row ?: GlobalReadingProgressSettings()
+                    val applied = preLoad.fold(stored) { acc, t -> t(acc) }
                     preLoad.clear()
-                    commit(applied)
+                    commit(applied, persist = applied != stored)
                 } else snapshot = row
             }
         }
@@ -119,11 +120,16 @@ class ReadingProgressSettingsStore(
     /**
      * Applies [transform] to the snapshot and persists the result in submission order. Before [load] the transform is
      * queued and applied to the stored row by [load]; the snapshot meanwhile shows it applied to the defaults.
+     *
+     * A transform that changes nothing writes nothing: the row's trigger would log the write as this device's newest
+     * edit of the whole row, and it would overwrite what another device changed (#4356).
      */
     fun update(transform: GlobalReadingProgressSettings.() -> GlobalReadingProgressSettings) {
         synchronized(lock) { // L1-common-ok: atomicfu lock
             if (!loaded) preLoad.add(transform)
-            commit((snapshot ?: GlobalReadingProgressSettings()).transform(), persist = loaded)
+            val before = snapshot ?: GlobalReadingProgressSettings()
+            val after = before.transform()
+            commit(after, persist = loaded && after != before)
         }
     }
 

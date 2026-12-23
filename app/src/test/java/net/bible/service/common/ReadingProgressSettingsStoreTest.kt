@@ -7,6 +7,7 @@ import net.bible.android.BibleApplication.Companion.application
 import net.bible.android.TEST_SDK
 import net.bible.android.TestBibleApplication
 import net.bible.android.database.progress.GlobalReadingProgressSettings
+import net.bible.android.database.progress.GlobalReadingProgressSettingsDao
 import net.bible.android.database.progress.ProgressDatabase
 import net.bible.service.db.sqliteDriverFactory
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -181,5 +182,61 @@ class ReadingProgressSettingsStoreTest {
         val expected = GlobalReadingProgressSettings(activeCycle = 8, memorizeIncludeReference = false)
         assertEquals(expected, store.current)
         assertEquals(expected, stored())
+    }
+
+    /** #4356: a view that echoes synced settings must not write: the row's trigger would log it as this device's edit. */
+    @Test fun anUpdateThatChangesNothingWritesNothing() = runBlocking {
+        val writes = java.util.concurrent.CopyOnWriteArrayList<GlobalReadingProgressSettings>()
+        val counting = countingStore(writes)
+        db.globalReadingProgressSettingsDao().set(settings(2))
+        counting.load()
+        counting.update { copy(activeCycle = 2) }
+        counting.set(settings(2))
+        settle()
+        assertEquals(emptyList<GlobalReadingProgressSettings>(), writes.toList())
+        counting.update { copy(memorizeTypeFullWords = true) }
+        counting.update { copy(memorizeTypeFullWords = true) }
+        settle()
+        assertEquals(listOf(GlobalReadingProgressSettings(activeCycle = 2, memorizeTypeFullWords = true)), writes.toList())
+    }
+
+    /** The snapshot can lag behind a sync: an echo of it must leave the newer row alone. */
+    @Test fun anEchoOfAnOldSnapshotDoesNotRevertTheSyncedRow() = runBlocking {
+        db.globalReadingProgressSettingsDao().set(settings(2))
+        store.load()
+        writeBehindTheStore(settings(3))     // synced, not yet reloaded
+        store.set(settings(2))
+        settle()
+        assertEquals(settings(3), stored())
+    }
+
+    @Test fun anUpdateBeforeLoadThatMatchesTheStoredRowWritesNothing() = runBlocking {
+        val writes = java.util.concurrent.CopyOnWriteArrayList<GlobalReadingProgressSettings>()
+        val counting = countingStore(writes)
+        db.globalReadingProgressSettingsDao().set(settings(2))
+        counting.update { copy(activeCycle = 2) }
+        counting.load()
+        settle()
+        assertEquals(emptyList<GlobalReadingProgressSettings>(), writes.toList())
+        assertEquals(settings(2), counting.current)
+    }
+
+    /** Changing a value and changing it back while the first write is pending must end with the last value. */
+    @Test fun changingBackWhileAWriteIsPendingIsWritten() = runBlocking {
+        store.load()
+        store.set(settings(1)); settle()
+        gate.hold()
+        store.set(settings(2))
+        store.set(settings(1))
+        gate.release(); settle()
+        assertEquals(settings(1), stored())
+    }
+
+    private fun countingStore(writes: MutableList<GlobalReadingProgressSettings>): ReadingProgressSettingsStore {
+        val real = db.globalReadingProgressSettingsDao()
+        val dao = object : GlobalReadingProgressSettingsDao by real {
+            override suspend fun set(settings: GlobalReadingProgressSettings) { writes += settings; real.set(settings) }
+        }
+        return ReadingProgressSettingsStore(launcher, { dao })
     }
 }

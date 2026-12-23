@@ -36,6 +36,7 @@ import net.bible.service.cloudsync.documents.DocumentSync
 import net.bible.service.cloudsync.documents.DocumentSyncSettings
 import net.bible.service.cloudsync.ios.StubCoreStrings
 import net.bible.service.common.ReadingProgressSettings
+import net.bible.service.common.ReadingProgressSettingsBundle
 import net.bible.service.common.ReadingProgressSettingsStore
 import net.bible.service.db.DatabaseContainer
 import net.bible.service.db.DatabaseHost
@@ -413,6 +414,44 @@ class ProgressSyncTwoDevicesTest {
             assertEquals(emptyList(), seen.toList())
         } finally {
             subscription.cancel()
+        }
+    }
+
+    private suspend fun settingsEditsOf(device: Device) = device.accessor.localDb.syncDao()
+        .findLogEntries("GlobalReadingProgressSettings", "UPSERT").filter { it.sourceDevice == device.name }
+
+    /** An open Memorize document may send back what a sync brought; that is no edit of this device. */
+    @Test fun anOpenDocumentEchoingSyncedSettingsLogsNoEdit() = runBlocking {
+        joinBoth()
+        on(a) { ReadingProgressSettings.memorizeTypeFullWords = true }
+        sync(a); sync(b)
+        on(b) {
+            ReadingProgressSettings.setBundleFromJson(ReadingProgressSettings.getBundleAsJson())
+            delay(200) // a write would be asynchronous
+            assertEquals(emptyList(), settingsEditsOf(b))
+        }
+        on(a) { ProgressControl.startNewCycle() }
+        sync(a); sync(b); sync(a)
+        assertEquals(2, shown(a).cycle)
+        assertEquals(shown(a), shown(b))
+    }
+
+    /** The page sends the field its user changed: the synced fields it does not know yet stay. */
+    @Test fun aChangeMadeInAnOpenDocumentKeepsTheSyncedFields() = runBlocking {
+        joinBoth()
+        on(a) { ReadingProgressSettings.memorizeTypeFullWords = true }
+        on(a) { ReadingProgressSettings.memorizeWordVisibility = "hidden" }
+        sync(a); sync(b)
+        on(b) {
+            ReadingProgressSettings.setBundleFromJson("""{"memorizeErrorHeatmap":false}""")
+            withTimeoutOrNull(5_000) { while (settingsEditsOf(b).isEmpty()) delay(10) }
+            assertEquals(1, settingsEditsOf(b).size)
+        }
+        sync(b); sync(a)
+        for (device in listOf(a, b)) on(device) {
+            assertEquals(ReadingProgressSettingsBundle(
+                memorizeTypeFullWords = true, memorizeWordVisibility = "hidden", memorizeErrorHeatmap = false,
+            ), ReadingProgressSettings.getBundle(), name)
         }
     }
 }

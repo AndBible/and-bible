@@ -1,4 +1,4 @@
-import {describe, expect, it} from "vitest";
+import {describe, expect, it, vi} from "vitest";
 import {mount} from "@vue/test-utils";
 import {defineComponent, h} from "vue";
 import {useReadingProgressSettings} from "@/composables/reading-progress-settings";
@@ -39,6 +39,25 @@ describe("useReadingProgressSettings update listener", () => {
         const {settings, wrapper} = setup({memorizeIncludeReference: false});
         emit("update_reading_progress_settings", {});
         expect(settings.memorizeIncludeReference).toBe(false);
+        wrapper.unmount();
+    });
+});
+
+describe("useReadingProgressSettings.updateSettings", () => {
+    /** The page can lag behind a sync, so a value nobody changed here must not travel with the change (#4356). */
+    it("sends only the changed field", () => {
+        const send = vi.fn();
+        let api;
+        const wrapper = mount(defineComponent({
+            setup() {
+                api = useReadingProgressSettings({memorizeWordVisibility: "dim"}, {setReadingProgressSettings: send});
+                return () => h("div");
+            },
+        }));
+        api.updateSettings({memorizeTypeFullWords: true});
+        expect(send.mock.calls).toEqual([[{memorizeTypeFullWords: true}]]);
+        expect(api.settings.memorizeTypeFullWords).toBe(true);
+        expect(api.settings.memorizeWordVisibility).toBe("dim");
         wrapper.unmount();
     });
 });
