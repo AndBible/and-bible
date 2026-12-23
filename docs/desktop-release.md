@@ -251,10 +251,13 @@ app ID and data. Users would still need to switch remotes: uninstall without `--
 With the `and-bible` repository variable `FLATPAK_REPO_ENABLED` set to `true`, the host's `scripts/github-release.sh`
 waits up to 30 minutes for the tarball to appear on the published release. If the Windows signing waiter failed, it
 checks once. It then dispatches `publish.yml` in `AndBible/flatpak` with the tag, using the maintainer's `gh` login.
+Ctrl-C during either the signing wait or the tarball wait skips the Flatpak dispatch. Once the tarball is published,
+run `gh workflow run publish.yml -R AndBible/flatpak -f tag=<tag>` to dispatch it manually.
 The host needs Perl to enforce time limits on these optional GitHub calls.
-`Flatpak: <run URL>` is a dispatch receipt, not a deployment result. If the run cannot be located, the script prints
-`Flatpak: started; see https://github.com/AndBible/flatpak/actions`. If the switch is off or unreadable, it prints
-`Flatpak: disabled (FLATPAK_REPO_ENABLED not true)`. No Flatpak failure changes the GitHub release's exit status.
+`Flatpak: <run URL>` is a dispatch receipt, not a deployment result. If no unique run can be located, the script prints
+`Flatpak: started; see https://github.com/AndBible/flatpak/actions`. If the switch is off or unset, it prints
+`Flatpak: disabled (FLATPAK_REPO_ENABLED not true)`. If the switch cannot be read, it warns and prints the manual
+command. No Flatpak failure changes the GitHub release's exit status.
 
 `publish.yml` verifies the tarball digest against GitHub's release metadata, repackages it, signs the OSTree repository,
 smoke-tests installation and startup, and deploys to GitHub Pages. The signed site retains only the latest build and
@@ -266,29 +269,33 @@ repository activity; manual and host dispatch of `publish.yml` still work. To re
 gh workflow enable check.yml -R AndBible/flatpak
 ```
 
-**One-time setup (maintainer, on the host):**
+**One-time setup and recovery (maintainer, on the host):**
 
-1. In the `AndBible/flatpak` checkout, create a dedicated, non-expiring signing key in a temporary `GNUPGHOME`.
-   Commit only the armored public half as `keys/andbible-flatpak.asc`. Store the encrypted private-key backup offline
-   as described in [Release secrets](release-secrets.md#flatpak-repository-signing-key). Push the prepared `main` branch;
-   a first run before the secret is installed is expected to fail.
-2. In `AndBible/flatpak`, configure the `signing` environment to allow only `main`. With `GNUPGHOME` still pointing at
-   the dedicated key, install the secret from the host:
+1. The dedicated signing key was already created on 2026-12-23. Copy the encrypted file
+   `.local/release/andbible-flatpak-signing-key.asc.gpg` to offline backup before proceeding: it is the sole key source
+   until the GitHub secret is set. Its recovery requirements and fingerprint are in
+   [Release secrets](release-secrets.md#flatpak-repository-signing-key). The public half is
+   `.local/release/andbible-flatpak.asc`, also committed as `keys/andbible-flatpak.asc` in `AndBible/flatpak`.
+2. Push the prepared `AndBible/flatpak` `main` branch. The first push starts a run expected to fail at **Select the
+   release** because the site does not yet have a certificate.
+3. From the host's `and-bible` checkout, configure the `signing` environment to allow only `main`, then decrypt the
+   existing backup directly into its GitHub secret (requires the maintainer's YubiKey):
 
    ```bash
-   gpg --armor --export-secret-keys | gh secret set FLATPAK_GPG_PRIVATE_KEY -R AndBible/flatpak --env signing
+   gh api -X PUT repos/AndBible/flatpak/environments/signing --input - <<< '{"deployment_branch_policy":{"protected_branches":false,"custom_branch_policies":true}}'
+   gh api -X POST repos/AndBible/flatpak/environments/signing/deployment-branch-policies -f name=main
+   gpg --decrypt .local/release/andbible-flatpak-signing-key.asc.gpg | gh secret set FLATPAK_GPG_PRIVATE_KEY -R AndBible/flatpak --env signing
    ```
 
-   After installing the secret and verifying that the encrypted backup exists, stop the temporary GPG agent and remove its keyring.
-3. Set the DNS CNAME `flatpak.andbible.org` to `andbible.github.io`. In the repository's Pages settings choose **GitHub
-   Actions** as the source and set `flatpak.andbible.org` as the custom domain.
-4. Bootstrap with `gh workflow run publish.yml -R AndBible/flatpak -f force=true`. This initial run skips the live
+4. DNS is already configured. In the repository's Pages settings choose **GitHub Actions** as the source and set
+   `flatpak.andbible.org` as the custom domain.
+5. Bootstrap with `gh workflow run publish.yml -R AndBible/flatpak -f force=true`. This initial run skips the live
    version check and selects the highest complete production release. When the certificate is ready, enable **Enforce
    HTTPS** and check `https://flatpak.andbible.org/version.txt`.
-5. On a real Linux desktop, run `flatpak install --user https://flatpak.andbible.org/andbible.flatpakref` and
+6. On a real Linux desktop, run `flatpak install --user https://flatpak.andbible.org/andbible.flatpakref` and
    `flatpak run org.andbible.AndBible`. Verify Bible rendering, module download, opening a backup through the system
    file dialog, and sync credentials surviving a restart.
-6. Only after the site is live and the install works, enable host dispatch with
+7. Only after the site is live and the install works, enable host dispatch with
    `gh variable set FLATPAK_REPO_ENABLED -R AndBible/and-bible --body true`, publish the user docs, and notify mcepl.
 
 **Rollback.** On the host, disable the backup check and dispatch the older production tag explicitly:

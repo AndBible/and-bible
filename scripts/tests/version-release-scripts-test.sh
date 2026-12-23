@@ -433,12 +433,19 @@ test_snap_parked_unless_variable_true() {
 # Stub only GitHub; apply the script's actual jq filters to release and workflow responses.
 flatpak_stub() {
     : > "$T/flatpak-calls"
+    : > "$T/flatpak-sleeps"
     cat > "$T/gh-flatpak" <<'EOS'
 #!/usr/bin/env bash
 set -euo pipefail
 printf '%s\n' "$*" >> "$STUB_DIR/flatpak-calls"
 case "$*" in
-    'variable get FLATPAK_REPO_ENABLED') printf '%s\n' "${FLATPAK_FLAG-}" ;;
+    'variable list --json name,value --jq '*)
+        case "${FLATPAK_FLAG-unset}" in
+            unset) printf '[{"name":"OTHER_SWITCH","value":"true"}]\n' | jq -r "${@: -1}" ;;
+            unreadable) printf 'failed to list variables: dial tcp: i/o timeout\n' >&2; exit 1 ;;
+            timed-out) exit 124 ;;
+            *) printf '[{"name":"FLATPAK_REPO_ENABLED","value":"%s"}]\n' "$FLATPAK_FLAG" | jq -r "${@: -1}" ;;
+        esac ;;
     'variable get FLATHUB_ENABLED') printf '%s\n' "${FLATHUB_FLAG-}" ;;
     'workflow run publish.yml -R AndBible/flatpak -f tag=production-101')
         [[ -z "${DISPATCH_URL:-}" ]] || printf '%s\n' "$DISPATCH_URL"
@@ -451,16 +458,28 @@ case "$*" in
         [[ "${RELEASE_ERROR:-0}" == 0 ]] || { printf "gh: server error (HTTP 500)\n" >&2; exit 1; }
         n=$(grep -cF 'repos/{owner}/{repo}/releases/tags/production-101' "$STUB_DIR/flatpak-calls")
         name=andbible-desktop-production-101-linux-x64.tar.gz
-        draft=false
+        draft=false prerelease=false state=uploaded
         if (( n < ${READY_ON:-1} )); then
             case "${WAIT_FOR:-missing}" in
                 draft) draft=true ;;
+                prerelease) prerelease=true ;;
+                uploading) state=new ;;
                 not-found) printf 'gh: Not Found (HTTP 404)\n' >&2; exit 1 ;;
                 missing) name=andbible-desktop-production-100-linux-x64.tar.gz ;;
             esac
         fi
-        printf '{"tag_name":"production-101","draft":%s,"prerelease":false,"assets":[{"name":"%s","state":"uploaded"}]}\n' "$draft" "$name" | jq -r "${@: -1}" ;;
+        printf '{"tag_name":"production-101","draft":%s,"prerelease":%s,"assets":[{"name":"%s","state":"%s"}]}\n' \
+            "$draft" "$prerelease" "$name" "$state" | jq -r "${@: -1}" ;;
     'api --method GET repos/AndBible/flatpak/actions/workflows/publish.yml/runs?'*)
+        if ! grep -q '^workflow run ' "$STUB_DIR/flatpak-calls"; then
+            if [[ "${LOOKUP_BEFORE_RC:-0}" != 0 ]]; then exit "$LOOKUP_BEFORE_RC"; fi
+            baseline='{"workflow_runs":[]}'
+            printf '%s\n' "${LOOKUP_BEFORE_JSON:-$baseline}" | jq -r "${@: -1}"
+            exit
+        fi
+        printf 'post-dispatch run lookup\n' >> "$STUB_DIR/flatpak-calls"
+        n=$(grep -cFx 'post-dispatch run lookup' "$STUB_DIR/flatpak-calls")
+        if [[ "$n" == 1 && -n "${LOOKUP_FIRST_JSON:-}" ]]; then printf '%s\n' "$LOOKUP_FIRST_JSON" | jq -r "${@: -1}"; exit; fi
         if [[ -n "${LOOKUP_JSON:-}" ]]; then printf '%s\n' "$LOOKUP_JSON" | jq -r "${@: -1}"; exit; fi
         if [[ "${LOOKUP_RC:-0}" != 0 ]]; then exit "$LOOKUP_RC"; fi
         jq -r "${@: -1}" <<'JSON'
@@ -490,7 +509,11 @@ flatpak_publish() (
     set -e
     export GH="$T/gh-flatpak"
     date() { printf '2026-01-02T00:00:00Z\n'; }
-    sleep() { SECONDS=$((SECONDS + $1)); }
+    unset SECONDS; SECONDS=0
+    sleep() {
+        printf '%s\n' "$1" >> "$STUB_DIR/flatpak-sleeps"
+        SECONDS=$((SECONDS + $1))
+    }
     publish_flatpak_repository "$@"
 )
 
@@ -498,7 +521,11 @@ flatpak_release() (
     setup; set_suffix ""; bump > /dev/null 2>&1 || return 1
     flatpak_stub
     date() { printf '2026-01-02T00:00:00Z\n'; }
-    sleep() { printf 'unexpected sleep %s\n' "$*" >> "$STUB_DIR/flatpak-calls"; return 1; }
+    sleep() {
+        printf 'sleep %s\n' "$1" >> "$STUB_DIR/flatpak-calls"
+        if [[ "${TERMINATE_FLATPAK_WAIT:-false}" == true ]]; then kill -TERM "$BASHPID"; fi
+        [[ "${ALLOW_FLATPAK_SLEEP:-false}" == true ]]
+    }
     export -f date sleep
     cd "$R" && GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t \
         GH="$T/gh-flatpak" scripts/github-release.sh --commit HEAD "$@" <<< y
@@ -516,14 +543,31 @@ test_flatpak_receipt_is_preferred() {
     grep -Fxq 'Flatpak: https://github.com/AndBible/flatpak/actions/runs/99' "$T/out" || return "$(fail 'receipt ignored')"
 }
 
-test_flatpak_same_second_is_ambiguous() {
-    LOOKUP_JSON='{"workflow_runs":[{"display_title":"Publish production-101","created_at":"2026-01-02T00:00:00Z","html_url":"https://github.com/AndBible/flatpak/actions/runs/10"}]}' flatpak_publish production-101 0 30 > "$T/out" 2>&1
-    grep -Fxq 'Flatpak: started; see https://github.com/AndBible/flatpak/actions' "$T/out" || return "$(fail 'same-second run accepted')"
+test_flatpak_fallback_allows_up_to_five_minutes_of_clock_skew() {
+    LOOKUP_JSON='{"workflow_runs":[
+      {"display_title":"Publish production-101","created_at":"2026-01-01T23:55:00Z","html_url":"https://github.com/AndBible/flatpak/actions/runs/10"},
+      {"display_title":"Publish production-101","created_at":"2026-01-01T23:54:59Z","html_url":"https://github.com/AndBible/flatpak/actions/runs/11"}
+    ]}' flatpak_publish production-101 0 30 > "$T/out" 2>&1
+    grep -Fxq 'Flatpak: https://github.com/AndBible/flatpak/actions/runs/10' "$T/out" || return "$(fail 'wrong run at the clock-skew boundary')"
 }
 
 test_flatpak_multiple_matches_are_ambiguous() {
-    LOOKUP_JSON='{"workflow_runs":[{"display_title":"Publish production-101","created_at":"2026-01-02T00:00:01Z","html_url":"https://github.com/AndBible/flatpak/actions/runs/10"},{"display_title":"Publish production-101","created_at":"2026-01-02T00:00:02Z","html_url":"https://github.com/AndBible/flatpak/actions/runs/11"}]}' flatpak_publish production-101 0 30 > "$T/out" 2>&1
+    LOOKUP_JSON='{"workflow_runs":[{"display_title":"Publish production-101","created_at":"2026-01-01T23:56:00Z","html_url":"https://github.com/AndBible/flatpak/actions/runs/10"},{"display_title":"Publish production-101","created_at":"2026-01-02T00:00:02Z","html_url":"https://github.com/AndBible/flatpak/actions/runs/11"}]}' flatpak_publish production-101 0 30 > "$T/out" 2>&1
     grep -Fxq 'Flatpak: started; see https://github.com/AndBible/flatpak/actions' "$T/out" || return "$(fail 'multiple runs accepted')"
+}
+
+test_flatpak_fallback_ignores_runs_already_visible_before_dispatch() {
+    local previous='{"display_title":"Publish production-101","created_at":"2026-01-01T23:59:00Z","html_url":"https://github.com/AndBible/flatpak/actions/runs/10"}'
+    local new='{"display_title":"Publish production-101","created_at":"2026-01-01T23:59:01Z","html_url":"https://github.com/AndBible/flatpak/actions/runs/11"}'
+    LOOKUP_BEFORE_JSON="{\"workflow_runs\":[$previous]}" LOOKUP_FIRST_JSON="{\"workflow_runs\":[$previous]}" \
+        LOOKUP_JSON="{\"workflow_runs\":[$previous,$new]}" flatpak_publish production-101 0 30 > "$T/out" 2>&1
+    grep -Fxq 'Flatpak: https://github.com/AndBible/flatpak/actions/runs/11' "$T/out" || return "$(fail 'did not wait for the new run instead of reporting the old one')"
+}
+
+test_flatpak_fallback_does_not_guess_when_the_pre_dispatch_lookup_fails() {
+    LOOKUP_BEFORE_RC=1 flatpak_publish production-101 0 30 > "$T/out" 2>&1
+    [[ $(grep -c '^workflow run ' "$T/flatpak-calls") == 1 ]] || return "$(fail 'expected dispatch even with an unreadable baseline')"
+    grep -Fxq 'Flatpak: started; see https://github.com/AndBible/flatpak/actions' "$T/out" || return "$(fail 'reported an unverified run URL')"
 }
 
 test_flatpak_rejects_foreign_receipt() {
@@ -538,6 +582,13 @@ test_flatpak_release_timeout_does_not_dispatch() {
     grep -q '^WARNING: Flatpak:' "$T/out" || return "$(fail 'missing timeout warning')"
 }
 
+test_flatpak_tarball_polling_stops_at_its_deadline() {
+    READY_ON=3 flatpak_publish production-101 5 3 > "$T/out" 2>&1 || return "$(fail 'publish failed')"
+    [[ $(< "$T/flatpak-sleeps") == $'3\n2' ]] || return "$(fail 'expected a 3s sleep and a final 2s sleep to the deadline')"
+    [[ $(grep -cF '/releases/tags/production-101' "$T/flatpak-calls") == 2 ]] || return "$(fail 'expected only two release checks before the deadline')"
+    if grep -q '^workflow run ' "$T/flatpak-calls"; then return "$(fail 'dispatched after the tarball deadline')"; fi
+}
+
 test_flatpak_release_error_is_not_missing_asset() {
     RELEASE_ERROR=1 flatpak_publish production-101 0 1 > "$T/out" 2>&1
     grep -qi 'could not.*check\|could not.*read' "$T/out" || return "$(fail 'release read error reported as missing asset')"
@@ -546,15 +597,15 @@ test_flatpak_release_error_is_not_missing_asset() {
 test_flatpak_waits_for_the_tarball() {
     READY_ON=3 flatpak_publish production-101 5 1 > "$T/out" 2>&1
     [ $? -eq 0 ] || return "$(fail "publish failed: $(cat "$T/out")")"
-    [[ $(grep -n '^workflow run ' "$T/flatpak-calls" | cut -d: -f1) == 4 ]] || return "$(fail 'expected exactly one dispatch after the third poll')"
+    [[ $(grep -E '/releases/tags/|^workflow run ' "$T/flatpak-calls" | grep -n '^workflow run ' | cut -d: -f1) == 4 ]] || return "$(fail 'expected exactly one dispatch after the third poll')"
 }
 
 test_flatpak_waits_for_publication() {
     local state
-    for state in draft not-found; do
+    for state in draft not-found prerelease uploading; do
         READY_ON=2 WAIT_FOR="$state" flatpak_publish production-101 5 1 > "$T/out" 2>&1
         [ $? -eq 0 ] || return "$(fail "publish failed for $state: $(cat "$T/out")")"
-        [[ $(grep -n '^workflow run ' "$T/flatpak-calls" | cut -d: -f1) == 3 ]] || return "$(fail "did not wait for $state release")"
+        [[ $(grep -E '/releases/tags/|^workflow run ' "$T/flatpak-calls" | grep -n '^workflow run ' | cut -d: -f1) == 3 ]] || return "$(fail "did not wait for $state release")"
     done
 }
 
@@ -580,6 +631,13 @@ test_flatpak_reports_dispatch_even_if_the_run_lookup_fails() {
     [[ $(grep -c '^workflow run ' "$T/flatpak-calls") == 1 ]] || return "$(fail 'retried the dispatch')"
 }
 
+test_flatpak_run_lookup_stops_after_one_minute() {
+    LOOKUP_RC=1 flatpak_publish production-101 0 25 > "$T/out" 2>&1 || return "$(fail 'publish failed')"
+    [[ $(< "$T/flatpak-sleeps") == $'25\n25\n10' ]] || return "$(fail 'expected sleeps of 25s, 25s and 10s to the run lookup deadline')"
+    [[ $(grep -cFx 'post-dispatch run lookup' "$T/flatpak-calls") == 3 ]] || return "$(fail 'expected three run lookups before the deadline')"
+    grep -Fxq 'Flatpak: started; see https://github.com/AndBible/flatpak/actions' "$T/out" || return "$(fail 'missing fallback link')"
+}
+
 test_flatpak_other_tags_do_nothing() {
     local tag
     for tag in beta-101 test-5 production- production-1x; do
@@ -590,10 +648,35 @@ test_flatpak_other_tags_do_nothing() {
 }
 
 test_flatpak_disabled_unless_variable_true() {
-    FLATPAK_FLAG=TRUE flatpak_release > "$T/out" 2>&1 || return "$(fail "rc $? $(cat "$T/out")")"
-    grep -Fxq 'variable get FLATPAK_REPO_ENABLED' "$T/flatpak-calls" || return "$(fail 'variable not read')"
-    grep -Fxq 'Flatpak: disabled (FLATPAK_REPO_ENABLED not true)' "$T/out" || return "$(fail 'missing disabled line')"
-    if grep -Eq '/releases/tags/|^workflow run ' "$T/flatpak-calls"; then return "$(fail 'polled or dispatched while disabled')"; fi
+    local flag
+    for flag in TRUE unset; do
+        FLATPAK_FLAG="$flag" flatpak_release > "$T/out" 2>&1 || return "$(fail "rc $? $(cat "$T/out")")"
+        grep -q '^variable list .*FLATPAK_REPO_ENABLED' "$T/flatpak-calls" || return "$(fail 'variable not read')"
+        grep -Fxq 'Flatpak: disabled (FLATPAK_REPO_ENABLED not true)' "$T/out" || return "$(fail "missing disabled line for $flag")"
+        if grep -Eq 'WARNING: Flatpak:' "$T/out" || grep -Eq '/releases/tags/|^workflow run ' "$T/flatpak-calls"; then
+            return "$(fail "warned, polled or dispatched for $flag")"
+        fi
+    done
+}
+
+test_flatpak_warns_if_the_switch_cannot_be_read() {
+    local flag
+    for flag in unreadable timed-out; do
+        FLATPAK_FLAG="$flag" flatpak_release > "$T/out" 2>&1 || return "$(fail "rc $? $(cat "$T/out")")"
+        grep -Eq '^WARNING: Flatpak:.*FLATPAK_REPO_ENABLED.*gh workflow run publish.yml -R AndBible/flatpak -f tag=production-101' "$T/out" \
+            || return "$(fail "missing switch warning and manual command for $flag")"
+        if grep -q '^Flatpak: disabled' "$T/out" || grep -Eq '/releases/tags/|^workflow run ' "$T/flatpak-calls"; then
+            return "$(fail "reported disabled, polled or dispatched for $flag")"
+        fi
+    done
+}
+
+test_flatpak_beta_release_does_not_read_the_switch_or_dispatch() {
+    FLATPAK_FLAG=true flatpak_release --beta > "$T/out" 2>&1 || return "$(fail "rc $? $(cat "$T/out")")"
+    grep -q 'GitHub release .* (beta-101) started' "$T/out" || return "$(fail 'beta release did not start')"
+    if grep -Eq 'FLATPAK_REPO_ENABLED|/releases/tags/|^workflow run ' "$T/flatpak-calls" || grep -q 'Flatpak:' "$T/out"; then
+        return "$(fail 'beta entered the Flatpak release step')"
+    fi
 }
 
 test_flatpak_and_flathub_gates_are_separate() {
@@ -610,8 +693,40 @@ test_flatpak_checks_once_when_windows_signing_fails() {
     FLATPAK_FLAG=true SIGNING_STATE='completed failure' READY_ON=2 flatpak_release > "$T/out" 2>&1 \
         || return "$(fail "rc $? $(cat "$T/out")")"
     [[ $(grep -cF 'repos/{owner}/{repo}/releases/tags/production-101' "$T/flatpak-calls") == 1 ]] || return "$(fail 'expected one release check')"
-    if grep -Eq '^workflow run |^unexpected sleep ' "$T/flatpak-calls"; then return "$(fail 'waited or dispatched after signing failed')"; fi
+    if grep -Eq '^workflow run |^sleep ' "$T/flatpak-calls"; then return "$(fail 'waited or dispatched after signing failed')"; fi
     grep -q '^WARNING: Flatpak:' "$T/out" || return "$(fail 'missing warning')"
+}
+
+test_flatpak_retries_after_signing_and_dispatches_once() {
+    FLATPAK_FLAG=true READY_ON=2 ALLOW_FLATPAK_SLEEP=true DISPATCH_URL=https://github.com/AndBible/flatpak/actions/runs/99 \
+        flatpak_release > "$T/out" 2>&1 || return "$(fail "rc $? $(cat "$T/out")")"
+    local calls
+    calls=$(grep -E 'windows-sign|/releases/tags/|^sleep |^workflow run ' "$T/flatpak-calls" | cut -d' ' -f1-5)
+    [[ "$calls" == "$(printf '%s\n' \
+        'api --method GET repos/{owner}/{repo}/actions/runs/4242/jobs --jq' \
+        'api --method GET repos/{owner}/{repo}/releases/tags/production-101 --jq' 'sleep 30' \
+        'api --method GET repos/{owner}/{repo}/releases/tags/production-101 --jq' \
+        'workflow run publish.yml -R AndBible/flatpak')" ]] || return "$(fail "expected signing, poll, one sleep, poll, and exactly one dispatch: $calls")"
+    grep -Fxq 'workflow run publish.yml -R AndBible/flatpak -f tag=production-101' "$T/flatpak-calls" || return "$(fail 'dispatch had the wrong tag')"
+    grep -Fxq 'Flatpak: https://github.com/AndBible/flatpak/actions/runs/99' "$T/out" || return "$(fail 'missing run receipt')"
+}
+
+test_flatpak_interrupted_helper_does_not_fail_the_release() {
+    FLATPAK_FLAG=true READY_ON=2 TERMINATE_FLATPAK_WAIT=true flatpak_release > "$T/out" 2>&1 \
+        || return "$(fail "Flatpak failure changed the exit code: $(cat "$T/out")")"
+    grep -q '^sleep 30$' "$T/flatpak-calls" || return "$(fail 'did not reach the interrupted wait')"
+    grep -q 'GitHub release .* (production-101) started' "$T/out" || return "$(fail 'release summary missing')"
+    if grep -q '^workflow run ' "$T/flatpak-calls"; then return "$(fail 'dispatched after the wait was interrupted')"; fi
+}
+
+test_flatpak_waits_explain_how_to_skip_and_publish_manually() {
+    FLATPAK_FLAG=true DISPATCH_URL=https://github.com/AndBible/flatpak/actions/runs/99 flatpak_release > "$T/out" 2>&1 \
+        || return "$(fail "rc $? $(cat "$T/out")")"
+    local manual='gh workflow run publish.yml -R AndBible/flatpak -f tag=production-101'
+    grep -E '^Waiting .*Windows signing.*Ctrl-C.*skip.*Flatpak' "$T/out" | grep -Fq "$manual" \
+        || return "$(fail 'signing wait does not explain that Ctrl-C skips Flatpak or show the manual command')"
+    grep -E '^Waiting .*1800 seconds.*Linux tarball.*Ctrl-C.*skip.*Flatpak' "$T/out" | grep -Fq "$manual" \
+        || return "$(fail 'tarball wait does not show the deadline, Ctrl-C or the manual command')"
 }
 
 for t in $(declare -F | awk '{print $3}' | grep '^test_'); do

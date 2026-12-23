@@ -339,6 +339,10 @@ publish_flatpak_repository() (
         return 0
     fi
     trap 'rm -f "$error_file"' EXIT
+    if (( timeout > 0 )); then
+        printf 'Waiting up to %s seconds for the published Linux tarball (Ctrl-C skips Flatpak). Once it is available, run: gh %s\n' \
+            "$timeout" "${dispatch[*]}"
+    fi
     while :; do
         remaining=$((deadline - SECONDS))
         (( timeout == 0 )) && remaining=10
@@ -371,6 +375,12 @@ publish_flatpak_repository() (
         return 0
     fi
 
+    # The skew window can contain earlier runs for this tag. Record them before dispatch so a run
+    # already visible in GitHub is not reported as the receipt while the new run is still indexing.
+    local runs_endpoint="repos/$repo/actions/workflows/$workflow/runs?event=workflow_dispatch&per_page=30"
+    local run_match=".workflow_runs[] | select(.display_title == \"Publish $tag\")"
+    local previous_runs
+    previous_runs=$(flatpak_bounded_gh 10 api --method GET "$runs_endpoint" --jq "[$run_match | .html_url]" 2>/dev/null) || previous_runs=""
     dispatched_at=$(date -u +%Y-%m-%dT%H:%M:%SZ) || dispatched_at=""
     if ! response=$(flatpak_bounded_gh 30 "${dispatch[@]}" 2>/dev/null); then
         printf 'WARNING: Flatpak: could not dispatch %s. Check Actions before retrying: gh %s\n' "$workflow" "${dispatch[*]}" >&2
@@ -381,11 +391,11 @@ publish_flatpak_repository() (
         return 0
     fi
     deadline=$((SECONDS + 60))
-    while [[ -n "$dispatched_at" ]]; do
+    while [[ -n "$dispatched_at" && -n "$previous_runs" ]]; do
         remaining=$((deadline - SECONDS))
         (( remaining > 0 )) || break
-        if run_url=$(flatpak_bounded_gh "$remaining" api --method GET "repos/$repo/actions/workflows/$workflow/runs?event=workflow_dispatch&per_page=30" \
-            --jq "[.workflow_runs[] | select(.display_title == \"Publish $tag\" and .created_at > \"$dispatched_at\")] | if length == 1 then .[0].html_url else empty end" \
+        if run_url=$(flatpak_bounded_gh "$remaining" api --method GET "$runs_endpoint" \
+            --jq "[$run_match | select(.created_at >= (\"$dispatched_at\" | fromdateiso8601 - 300 | todateiso8601)) | .html_url | select(. as \$url | $previous_runs | index(\$url) == null)] | if length == 1 then .[0] else empty end" \
             2>/dev/null) && (( SECONDS < deadline )) && [[ "$run_url" =~ ^https://github\.com/AndBible/flatpak/actions/runs/[0-9]+$ ]]; then
             printf 'Flatpak: %s\n' "$run_url"
             return 0
@@ -657,10 +667,30 @@ else
     echo -e "${YELLOW}Warning: $GH not found; approve the deployments of the tag's CI runs by hand.${NC}"
 fi
 
+# Listing distinguishes an unset variable from a failed lookup (get errors in both cases).
+FLATPAK_REPO_ON=false
+if [[ "$KIND" == production ]]; then
+    FLATPAK_MANUAL="gh workflow run publish.yml -R AndBible/flatpak -f tag=$TAG_NAME"
+    if FLATPAK_REPO_VALUE=$(flatpak_bounded_gh 10 variable list --json name,value \
+        --jq '.[] | select(.name == "FLATPAK_REPO_ENABLED") | .value' 2>/dev/null); then
+        if [[ "$FLATPAK_REPO_VALUE" == true ]]; then
+            FLATPAK_REPO_ON=true
+        else
+            echo "Flatpak: disabled (FLATPAK_REPO_ENABLED not true)"
+        fi
+    else
+        printf 'WARNING: Flatpak: could not read FLATPAK_REPO_ENABLED. Once the Linux tarball is published, run: %s\n' "$FLATPAK_MANUAL" >&2
+    fi
+fi
+
 # release-assets needs windows-sign; if signing did not finish, only check for a tarball already published.
 FLATPAK_WAIT_SECONDS=0
 if [[ -n "$DESKTOP_WAITER_PID" ]]; then
-    echo "Waiting for the Desktop workflow's Windows signing (up to 4 hours, including the SignPath approval; Ctrl-C only stops waiting)..."
+    if [[ "$FLATPAK_REPO_ON" == true ]]; then
+        echo "Waiting for the Desktop workflow's Windows signing (up to 4 hours, including the SignPath approval; Ctrl-C stops waiting and skips Flatpak). Once the Linux tarball is published, run: $FLATPAK_MANUAL"
+    else
+        echo "Waiting for the Desktop workflow's Windows signing (up to 4 hours, including the SignPath approval; Ctrl-C only stops waiting)..."
+    fi
     if wait "$DESKTOP_WAITER_PID"; then
         FLATPAK_WAIT_SECONDS=1800
         echo -e "${GREEN}✓ Windows packages signed${NC}"
@@ -689,13 +719,7 @@ if [[ -n "$DESKTOP_WAITER_PID" ]]; then
         echo "Snap: disabled (SNAP_ENABLED not true)"
     fi
 fi
-if [[ "$KIND" == production ]]; then
-    FLATPAK_REPO_ON=false
-    [[ "$(flatpak_bounded_gh 10 variable get FLATPAK_REPO_ENABLED 2>/dev/null || true)" == true ]] && FLATPAK_REPO_ON=true
-    if [[ "$FLATPAK_REPO_ON" == true ]]; then
-        publish_flatpak_repository "$TAG_NAME" "$FLATPAK_WAIT_SECONDS"
-    else
-        echo "Flatpak: disabled (FLATPAK_REPO_ENABLED not true)"
-    fi
+if [[ "$FLATPAK_REPO_ON" == true ]]; then
+    publish_flatpak_repository "$TAG_NAME" "$FLATPAK_WAIT_SECONDS" || true
 fi
 echo -e "${GREEN}GitHub release $RELEASE_NAME ($TAG_NAME) started.${NC}"

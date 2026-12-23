@@ -72,14 +72,17 @@ it does not enable signing on its own.
 
 ## Flatpak repository signing key
 
-The official Flatpak repository has a dedicated, non-expiring OpenPGP key. Its private half is not in the internal-release
-bundle and never enters a JailBee container. It lives in the GitHub Actions environment secret
-`FLATPAK_GPG_PRIVATE_KEY` of the `signing` environment in `AndBible/flatpak`, restricted to `main`. Only the signing
-step receives it. The public half is committed to that repository as `keys/andbible-flatpak.asc`.
+The official Flatpak repository has a dedicated OpenPGP key, created on 2026-12-23 in the orchestrator container at the
+maintainer's request. It does not expire; its fingerprint is `BEB7 E4E9 CA49 66F0 A374 900A A468 93EF 80D4 8B45`.
+The unencrypted private key existed only in a RAM directory and is not in the internal-release bundle. The public half
+is `.local/release/andbible-flatpak.asc` and is committed in `AndBible/flatpak` as `keys/andbible-flatpak.asc`.
 
-The maintainer keeps the encrypted backup `andbible-flatpak-signing-key.asc.gpg` offline with the other release-secret
-backups and its passphrase separately in the password manager. Restore the same key if the environment secret is lost.
-Replacing the key forces every user to add the Flatpak repository again. See the
+The encrypted private key is `.local/release/andbible-flatpak-signing-key.asc.gpg`, encrypted to the maintainer's
+OpenPGP key. Decryption requires the YubiKey; there is no backup passphrase. Copy this encrypted file to offline backup:
+**until the GitHub secret is set, it is the sole source of the private key**. The intended GitHub Actions environment
+secret is `FLATPAK_GPG_PRIVATE_KEY` in the `signing` environment of `AndBible/flatpak`, restricted to `main`; only the
+signing step receives it. Restore the same key from the offline backup if the secret is lost. Replacing the key forces
+every user to add the Flatpak repository again. See the
 [one-time host setup](desktop-release.md#flatpak-repository-flatpakandbibleorg).
 
 ## Host commands
