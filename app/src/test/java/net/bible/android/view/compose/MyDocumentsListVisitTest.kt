@@ -4,6 +4,7 @@ import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.navigation.NavHostController
 import androidx.test.core.app.ApplicationProvider
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.runBlocking
 import net.bible.android.TEST_SDK
 import net.bible.android.TestBibleApplication
@@ -17,6 +18,7 @@ import net.bible.service.sword.mydocument.MyDocumentBookManager
 import net.bible.sharedcore.mydocuments.MyDocumentPagesController
 import net.bible.sharedcore.mydocuments.MyDocumentsController
 import net.bible.sharedcore.nav.NavRoutes
+import net.bible.sharedui.app.ports.DocumentRef
 import net.bible.test.ReadingFixtureOwners
 import net.bible.test.awaitHostCondition
 import net.bible.test.awaitHostRoute
@@ -26,6 +28,7 @@ import net.bible.test.resetComposeUiDispatcher
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
@@ -38,6 +41,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import java.io.File
 
 /**
  * Issue #4364: the My Documents list opens inside the reading view's own graph, so one host serves many visits. Every
@@ -89,6 +93,9 @@ class MyDocumentsListVisitTest {
 
     private fun listOrNull(activity: NavHostComposeActivity): MyDocumentsController? =
         field(activity.appHosts.myDocuments, "myDocumentsSession")?.let { field(it, "controller") as MyDocumentsController }
+
+    private fun loadJob(activity: NavHostComposeActivity): Job =
+        field(field(activity.appHosts.myDocuments, "myDocumentsSession")!!, "load") as Job
 
     private fun pagesOrNull(activity: NavHostComposeActivity): MyDocumentPagesController? =
         field(activity.appHosts.myDocuments, "myDocumentPagesSession")?.let { field(it, "controller") as MyDocumentPagesController }
@@ -281,6 +288,43 @@ class MyDocumentsListVisitTest {
             listOf("MyDoc_Beta" to "Gamma", "MyDoc_Alpha" to "Alpha") }
     }
 
+    /** A dialog left open on a deleted document must not come to mean the next document that is created. */
+    @Test fun aNewDocumentDoesNotTakeTheIdOfADeletedOne() {
+        insert("Alpha", 0)
+        insert("Beta", 1)
+        val activity = readingHost()
+        val old = openList(activity, "Alpha", "Beta")
+        leave(activity)
+        val reopened = openList(activity, "Alpha", "Beta")
+        val betaId = reopened.documents.value.last().id
+        old.delete(old.documents.value.last().id)
+        old.save()
+        awaitNames(activity, "Alpha")
+
+        reopened.create("Gamma")
+
+        awaitNames(activity, "Alpha", "Gamma")
+        assertNotEquals(betaId, reopened.documents.value.last().id)
+    }
+
+    /** The name dialog is still drawn while the list fades out: confirming it there imports the picked files. */
+    @Test fun anImportConfirmedAfterTheListWasLeftIsStillDone() {
+        insert("Alpha", 0)
+        val activity = readingHost()
+        openList(activity, "Alpha")
+        leave(activity)
+        await("the visit has ended") { listOrNull(activity) == null }
+        val file = File.createTempFile("page", ".md").apply { writeText("text"); deleteOnExit() }
+
+        val host = activity.appHosts.myDocuments
+        host.javaClass.getDeclaredMethod("importMyDocumentFromFiles", String::class.java, List::class.java)
+            .apply { isAccessible = true }
+            .invoke(host, "Imported", listOf(DocumentRef(file.toURI().toString())))
+
+        await("the document is imported") { runBlocking { dao.allDocuments() }.map { it.name } == listOf("Alpha", "Imported") }
+        openList(activity, "Alpha", "Imported")
+    }
+
     /** A reload for the last visit's work must not throw away what the user is editing now. */
     @Test fun aDocumentCreatedAfterTheListWasReopenedDoesNotDiscardUnsavedEdits() {
         insert("Alpha", 0)
@@ -293,10 +337,11 @@ class MyDocumentsListVisitTest {
             leave(activity)
             val reopened = openList(activity, "Alpha")
             reopened.rename(reopened.documents.value.single().id, "Edited")
+            val firstLoad = loadJob(activity)
 
             gate.complete(Unit)
             await("the document is created") { runBlocking { dao.allDocuments() }.any { it.name == "Gamma" } }
-            finishTransition()
+            await("the reload has ended") { loadJob(activity).let { it !== firstLoad && it.isCompleted } }
 
             assertTrue(reopened.dirty.value)
             assertTrue("${reopened.documents.value}", reopened.documents.value.any { it.name == "Edited" })

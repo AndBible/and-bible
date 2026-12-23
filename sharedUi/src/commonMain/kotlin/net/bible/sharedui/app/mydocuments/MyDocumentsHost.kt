@@ -462,6 +462,10 @@ class MyDocumentsHost(
         var loaded = false
         /** The newest load; an older one must not publish over it. */
         var load: Job? = null
+        private var nextToken = 0L
+
+        /** A list id for one more document. Never one used before in this visit: a dialog may still hold it. */
+        fun newToken(): Long = nextToken++
     }
 
     /**
@@ -533,9 +537,9 @@ class MyDocumentsHost(
             // See this function's own kdoc: the real "open" handling lives in the arm, not here.
             onOpen = {},
             onImport = { importMyDocuments() },
-            onExport = { id -> launchMyDocumentsExport(listOf(id), batch = false) },
+            onExport = { id -> launchMyDocumentsExport(listOf(id), batch = false, session) },
             onCreate = { name -> createMyDocument(session, name) },
-            onExportSelected = { ids -> launchMyDocumentsExport(ids, batch = true) },
+            onExportSelected = { ids -> launchMyDocumentsExport(ids, batch = true, session) },
             onSave = { ordered, changed, deleted -> applyMyDocumentsChanges(ordered, changed, deleted) },
         )
         myDocumentsSession = session
@@ -561,8 +565,7 @@ class MyDocumentsHost(
             val saved = restoredDocumentsSearch()?.takeIf { it.entryId == session.entryId }
             // A document keeps its token over a reload: an open rename or delete dialog names its row by it.
             val tokens = session.entityByLong.entries.associate { (token, doc) -> doc.id to token }
-            var nextToken = (tokens.values.maxOrNull() ?: -1L) + 1L
-            val byToken = docs.associateBy { tokens[it.id] ?: nextToken++ }
+            val byToken = docs.associateBy { tokens[it.id] ?: session.newToken() }
             session.entityByLong = byToken
             session.controller.setDocuments(
                 byToken.map { (token, d) ->
@@ -586,7 +589,7 @@ class MyDocumentsHost(
      * A write of [session] has ended. When the user has opened the list again meanwhile, that visit may have read the
      * documents before the write: read them again.
      */
-    private fun reloadVisitOpenedAfter(session: MyDocumentsSession) {
+    private fun reloadVisitOpenedAfter(session: MyDocumentsSession?) {
         myDocumentsSession?.takeIf { it !== session && shell.isHostAlive }?.let { loadMyDocuments(it) }
     }
 
@@ -599,7 +602,7 @@ class MyDocumentsHost(
             withContext(Dispatchers.Main) {
                 MyDocumentBookManager.registerDocument(newDoc)
                 if (!shell.isHostAlive || myDocumentsSession !== session) return@withContext reloadVisitOpenedAfter(session)
-                val id = (session.entityByLong.keys.maxOrNull() ?: -1L) + 1L
+                val id = session.newToken()
                 session.entityByLong = session.entityByLong + (id to newDoc)
                 session.controller.addDocument(MyDocItem(id, initials, name, "", isAiGenerated = false, canDelete = true))
             }
@@ -652,9 +655,15 @@ class MyDocumentsHost(
         pendingMyDocumentImportRefs = null
     }
 
-    /** Remember the picked documents by PERSISTENT id (see [PendingMyDocumentExports]) and open the folder picker. */
-    internal fun launchMyDocumentsExport(tokens: List<Long>, batch: Boolean) {
-        val ids = tokens.mapNotNull { myDocumentsSession?.entityByLong?.get(it)?.id?.toString() }
+    /**
+     * Remember the picked documents by PERSISTENT id (see [PendingMyDocumentExports]) and open the folder picker.
+     * [tokens] are list ids of [session]: in another visit the same number names another document.
+     */
+    internal fun launchMyDocumentsExport(tokens: List<Long>, batch: Boolean) =
+        launchMyDocumentsExport(tokens, batch, myDocumentsSession)
+
+    private fun launchMyDocumentsExport(tokens: List<Long>, batch: Boolean, session: MyDocumentsSession?) {
+        val ids = tokens.mapNotNull { session?.entityByLong?.get(it)?.id?.toString() }
         if (ids.isEmpty()) return reportLostMyDocumentExport()
         pendingExports.restoreFrom(null)
         pendingExports.documentIds = ids
@@ -665,10 +674,11 @@ class MyDocumentsHost(
 
     /**
      * Import selected text files as a new document under the user-entered [documentName]. Ported from classic
-     * `MyDocumentsComposeActivity.importFromFiles` (`Dispatchers.IO` body).
+     * `MyDocumentsComposeActivity.importFromFiles` (`Dispatchers.IO` body). The name dialog can still be confirmed
+     * while the list fades out: with its visit over, the import only lacks a list to add the document to.
      */
     private fun importMyDocumentFromFiles(documentName: String, refs: List<DocumentRef>) {
-        val session = myDocumentsSession ?: return
+        val session = myDocumentsSession
         MyDocumentBookManager.launcher.launch("mydocument-create") {
             try {
                 val entries = files.readDocumentFiles(refs)
@@ -683,7 +693,7 @@ class MyDocumentsHost(
                     id = myDocumentDao.newMyDocumentId(initials),
                     name = documentName,
                     initials = initials,
-                    orderNumber = session.controller.totalCount.value,
+                    orderNumber = session?.controller?.totalCount?.value ?: myDocumentDao.allDocuments().size,
                 )
                 myDocumentDao.insert(newDocument)
 
@@ -711,8 +721,10 @@ class MyDocumentsHost(
 
                 withContext(Dispatchers.Main) {
                     MyDocumentBookManager.registerDocument(newDocument)
-                    if (!shell.isHostAlive || myDocumentsSession !== session) return@withContext reloadVisitOpenedAfter(session)
-                    val id = (session.entityByLong.keys.maxOrNull() ?: -1L) + 1L
+                    if (session == null || !shell.isHostAlive || myDocumentsSession !== session) {
+                        return@withContext reloadVisitOpenedAfter(session)
+                    }
+                    val id = session.newToken()
                     session.entityByLong = session.entityByLong + (id to newDocument)
                     session.controller.addDocument(
                         MyDocItem(id, initials, documentName, "", isAiGenerated = false, canDelete = true),

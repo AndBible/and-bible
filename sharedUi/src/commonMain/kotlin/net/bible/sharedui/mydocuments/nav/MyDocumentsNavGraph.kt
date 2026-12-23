@@ -331,7 +331,8 @@ fun NavGraphBuilder.myDocumentsNavGraph(navController: NavHostController, deps: 
             // to a route (or null, classic's `entityByLong[id] ?: return`) through the host's own
             // Room-backed map, since the entity itself cannot cross into `commonMain`.
             onOpen = { id ->
-                val route = d.routeForPages(id)
+                // Not from a list that is fading out: the host may already serve another visit, with other ids.
+                val route = if (navController.isCurrentEntry(entry)) d.routeForPages(id) else null
                 if (route != null) {
                     // Classic auto-saved before leaving rather than prompting (:212-213).
                     //
