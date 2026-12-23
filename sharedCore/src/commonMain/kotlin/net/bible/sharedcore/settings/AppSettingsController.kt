@@ -147,6 +147,21 @@ class AppSettingsController(
                 visible = s.hasAnyDictionary,
                 iconKey = "robinson_greek_morphology",
             ),
+            SettingsItem.ListChoiceRow(
+                key = STRONGS_GREEK_NUMBERING_KEY,
+                title = labels.strongsGreekNumberingTitle,
+                summary = labels.strongsGreekNumberingSummary,
+                entries = StrongsNumbering.entries.map {
+                    SettingsItem.Choice(it.name, when (it) {
+                        StrongsNumbering.AS_IN_BIBLE -> labels.strongsGreekNumberingAsInBible
+                        StrongsNumbering.DICTIONARY_FORM -> labels.strongsGreekNumberingDictionaryForm
+                        StrongsNumbering.BOTH -> labels.strongsGreekNumberingBoth
+                    })
+                },
+                selectedValue = s.strongsNumbering.name,
+                visible = s.hasAnyDictionary,
+                iconKey = STRONGS_GREEK_NUMBERING_KEY,
+            ),
             SettingsItem.MultiSelectRow(
                 key = "disabled_word_lookup_dictionaries",
                 title = labels.disabledWordLookupDictionariesTitle,

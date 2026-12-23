@@ -40,6 +40,11 @@ interface Strings {
     val chooseStrongsGreekDictionaryTitle: String
     val chooseStrongsGreekMorphologySummary: String
     val chooseStrongsGreekMorphologyTitle: String
+    val strongsGreekNumberingTitle: String
+    val strongsGreekNumberingSummary: String
+    val strongsGreekNumberingAsInBible: String
+    val strongsGreekNumberingDictionaryForm: String
+    val strongsGreekNumberingBoth: String
     val chooseStrongsHebrewDictionarySummary: String
     val chooseStrongsHebrewDictionaryTitle: String
     val chooseWordLookupDictionarySummary: String
