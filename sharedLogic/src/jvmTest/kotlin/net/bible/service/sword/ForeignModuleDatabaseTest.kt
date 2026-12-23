@@ -140,6 +140,25 @@ class ForeignModuleDatabaseTest {
         assertReported()
     }
 
+    /** A WAL module copied without its -wal can hold nothing but the tables Android and SQLite add themselves. */
+    private fun Format.assertOnlyInternalTablesReported() {
+        file().database(
+            "CREATE TABLE android_metadata (locale TEXT)",
+            "CREATE TABLE gone (id INTEGER PRIMARY KEY AUTOINCREMENT)", // leaves sqlite_sequence behind
+            "DROP TABLE gone",
+        )
+        assertReported()
+    }
+
+    /** A module under another format's file name is a module that does not open, not somebody else's database. */
+    private fun Format.assertOtherFormatsModuleReported(other: Format) {
+        file().database(
+            "CREATE TABLE ${other.metadataTable} (name TEXT, value TEXT)",
+            "CREATE TABLE ${other.contentTable} (a TEXT)",
+        )
+        assertReported()
+    }
+
     private fun Format.assertHandInstallFails() {
         file().database("CREATE TABLE settings (name TEXT)")
         assertFalse(install(file().path.toPath()))
@@ -164,6 +183,14 @@ class ForeignModuleDatabaseTest {
     @Test fun mySwordEmptyFileIsReported() = mySword.assertEmptyReported()
     @Test fun myBibleEmptyFileIsReported() = myBible.assertEmptyReported()
     @Test fun eSwordEmptyFileIsReported() = eSword.assertEmptyReported()
+
+    @Test fun mySwordInternalTablesOnlyIsReported() = mySword.assertOnlyInternalTablesReported()
+    @Test fun myBibleInternalTablesOnlyIsReported() = myBible.assertOnlyInternalTablesReported()
+    @Test fun eSwordInternalTablesOnlyIsReported() = eSword.assertOnlyInternalTablesReported()
+
+    @Test fun myBibleModuleNamedAsMySwordIsReported() = mySword.assertOtherFormatsModuleReported(myBible)
+    @Test fun mySwordModuleNamedAsMyBibleIsReported() = myBible.assertOtherFormatsModuleReported(mySword)
+    @Test fun myBibleModuleNamedAsESwordIsReported() = eSword.assertOtherFormatsModuleReported(myBible)
 
     @Test fun mySwordHandInstallOfForeignDatabaseFails() = mySword.assertHandInstallFails()
     @Test fun myBibleHandInstallOfForeignDatabaseFails() = myBible.assertHandInstallFails()
