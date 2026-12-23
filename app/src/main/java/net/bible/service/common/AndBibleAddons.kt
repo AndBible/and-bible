@@ -146,7 +146,7 @@ object AndBibleAddons {
         val declared = book.bookMetaData.getValues("AndBibleProvidesStrongs")?.firstOrNull() ?: return@mapNotNull null
         val target = book.bookMetaData.getProperty(STRONGS_TARGET_KEY) ?: return@mapNotNull null
         val file = declaredFile(book, declared, "Strong's") ?: return@mapNotNull null
-        StrongsAddonRef(book.initials, target, version(book), file.toOkioPath(), book.bookMetaData.getProperty("AndBibleStrongsMethod"))
+        StrongsAddonRef(book.initials, target, version(book), file.toOkioPath())
     }
 
     private fun version(book: Book): String = book.bookMetaData.getProperty("Version") ?: "0"

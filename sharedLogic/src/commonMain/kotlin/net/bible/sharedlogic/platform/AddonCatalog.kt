@@ -44,9 +44,9 @@ const val STRONGS_TARGET_KEY = "AndBibleStrongsFor"
 
 /**
  * An add-on that gives Strong's numbers to the Bible [target] (compared ignoring case). [path] is its database, which
- * may be missing or unusable. [method] says how the numbers were made (`ai`, `manual`), null when the add-on does not.
+ * may be missing or unusable.
  */
-data class StrongsAddonRef(val initials: String, val target: String, val version: String, val path: Path, val method: String? = null)
+data class StrongsAddonRef(val initials: String, val target: String, val version: String, val path: Path)
 
 /** Add-on content (SWORD-module provided reading plans and Strong's numbers) as a platform port. */
 interface AddonCatalog {

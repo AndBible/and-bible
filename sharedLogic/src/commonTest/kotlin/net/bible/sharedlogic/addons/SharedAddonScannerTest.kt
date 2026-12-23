@@ -86,7 +86,7 @@ class SharedAddonScannerTest {
             initials, "/mods/ok", path?.let { mapOf("AndBibleProvidesStrongs" to listOf(it)) }.orEmpty(),
             listOfNotNull(target?.let { "AndBibleStrongsFor" to it }, *extra).toMap()))
         val refs = SharedAddonScanner({ listOf(
-            addon("Full", "and-bible/strongs.sqlite3", "TargetBible", "Version" to "1.2", "AndBibleStrongsMethod" to "ai"),
+            addon("Full", "and-bible/strongs.sqlite3", "TargetBible", "Version" to "1.2"),
             addon("Short", "and-bible/strongs.sqlite3", "TargetBible"),
             addon("Dots", "../../outside.db", "TargetBible"),
             addon("Abs", "/outside.db", "TargetBible"),
@@ -95,7 +95,7 @@ class SharedAddonScannerTest {
         ) }, fs).strongsAddons()
         val file = "/mods/ok/and-bible/strongs.sqlite3".toPath()
         assertEquals(listOf(
-            net.bible.sharedlogic.platform.StrongsAddonRef("Full", "TargetBible", "1.2", file, "ai"),
+            net.bible.sharedlogic.platform.StrongsAddonRef("Full", "TargetBible", "1.2", file),
             net.bible.sharedlogic.platform.StrongsAddonRef("Short", "TargetBible", "0", file),
         ), refs)
     }

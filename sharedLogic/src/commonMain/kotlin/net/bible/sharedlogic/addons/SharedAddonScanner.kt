@@ -168,7 +168,7 @@ class SharedAddonScanner(
         val declared = book.bookMetaData.getValues("AndBibleProvidesStrongs")?.firstOrNull() ?: return@mapNotNull null
         val target = book.bookMetaData.getProperty(STRONGS_TARGET_KEY) ?: return@mapNotNull null
         val file = book.declaredFile(declared, "Strong's") ?: return@mapNotNull null
-        StrongsAddonRef(book.initials, target, book.version, file, book.bookMetaData.getProperty("AndBibleStrongsMethod"))
+        StrongsAddonRef(book.initials, target, book.version, file)
     }
 
     private val Book.version: String get() = bookMetaData.getProperty("Version") ?: "0"

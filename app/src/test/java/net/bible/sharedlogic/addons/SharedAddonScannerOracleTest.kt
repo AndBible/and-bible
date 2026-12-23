@@ -168,7 +168,7 @@ class SharedAddonScannerOracleTest {
         }
         val target = "AndBibleStrongsFor" to "TargetBible"
         val books = listOf(
-            addon("Full", "a", "and-bible/strongs.sqlite3", true, target, "Version" to "1.2", "AndBibleStrongsMethod" to "ai"),
+            addon("Full", "a", "and-bible/strongs.sqlite3", true, target, "Version" to "1.2"),
             addon("Short", "b", "s.db", true, target),
             addon("Missing", "m", "gone.db", false, target),
             addon("Dots", "d", "../x.db", true, target),
@@ -181,7 +181,6 @@ class SharedAddonScannerOracleTest {
         val android = AndBibleAddons.providedStrongs
         assertEquals(listOf("Full", "Short", "Missing"), android.map { it.initials })
         assertEquals(listOf("1.2", "0", "0"), android.map { it.version })
-        assertEquals(listOf("ai", null, null), android.map { it.method })
         assertEquals(android, SharedAddonScanner({ books }).strongsAddons())
         assertEquals(android, net.bible.android.platform.AndroidAddonCatalog().strongsAddons)
     }
