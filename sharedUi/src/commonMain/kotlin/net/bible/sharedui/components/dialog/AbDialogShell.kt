@@ -61,7 +61,7 @@ import androidx.compose.ui.window.DialogProperties
 import net.bible.sharedui.components.EscapeClosesDialog
 import net.bible.sharedui.components.NoDialogDim
 import net.bible.sharedui.components.SilenceLayerHoverOnClose
-import net.bible.sharedui.components.platformScrollbar
+import net.bible.sharedui.components.verticalScrollWithTrackInEndMargin
 import net.bible.sharedui.components.rememberLayerHoverSnapshot
 import net.bible.sharedui.components.TrackOverlay
 import net.bible.sharedui.theme.LocalIsDarkTheme
@@ -207,7 +207,7 @@ fun AbDialogShell(
                             Column(Modifier.layoutId(ShellSlot.Middle).testTag("dialog-middle-area")) {
                                 if (scrollState.canScrollBackward) ScrollDivider("dialog-divider-top")
                                 Column(
-                                    Modifier.weight(1f, fill = false).testTag("dialog-middle").platformScrollbar(scrollState).verticalScroll(scrollState),
+                                    Modifier.weight(1f, fill = false).testTag("dialog-middle").verticalScrollWithTrackInEndMargin(scrollState),
                                 ) {
                                     ProvideTextStyle(abDialogBodyStyle()) { content() }
                                 }

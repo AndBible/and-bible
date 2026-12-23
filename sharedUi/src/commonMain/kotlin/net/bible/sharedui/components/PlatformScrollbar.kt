@@ -19,8 +19,12 @@ package net.bible.sharedui.components
 
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.gestures.ScrollableState
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.offset
 
 /**
  * True where scrolling needs more than a wheel or a finger: the desktop app (#4355). It turns on the arrow-key focus of
@@ -51,3 +55,19 @@ internal expect fun Modifier.platformScrollbar(
 /** `verticalScroll` with the desktop's scrollbar and page keys ([platformScrollbar]). */
 fun Modifier.abVerticalScroll(state: ScrollState, pageKeysWithoutFocus: Boolean = true): Modifier =
     platformScrollbar(state, pageKeysWithoutFocus).verticalScroll(state)
+
+/**
+ * [abVerticalScroll] for a viewport with at least [TrackMargin] of its parent's padding at its end: on desktop the
+ * scrollbar is drawn in that padding, beside the content instead of over it. The content's size and position do not
+ * change, and Android and iOS get a plain `verticalScroll`.
+ */
+internal fun Modifier.verticalScrollWithTrackInEndMargin(state: ScrollState): Modifier =
+    if (!platformDesktopScrolling) verticalScroll(state)
+    else layout { measurable, constraints ->
+        val margin = TrackMargin.roundToPx()
+        val placeable = measurable.measure(constraints.offset(horizontal = margin))
+        // Narrower than the child, which so sticks out at the end; placeRelative mirrors that right to left.
+        layout(placeable.width - margin, placeable.height) { placeable.placeRelative(0, 0) }
+    }.platformScrollbar(state).verticalScroll(state).padding(end = TrackMargin)
+
+private val TrackMargin = 12.dp
