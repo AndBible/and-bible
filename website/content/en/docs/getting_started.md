@@ -9,7 +9,7 @@ AndBible runs on Android, iPhone, iPad, Mac, Windows and Linux. Get it from the 
 | <span class="ab-os ab-os--android"></span>Android phone or tablet | [Google Play](https://play.google.com/store/apps/details?id=net.bible.android.activity) |
 | <span class="ab-os ab-os--apple"></span>iPhone, iPad or Mac | [App Store](https://apps.apple.com/us/app/andbible-bible-study/id6774904527) |
 | <span class="ab-os ab-os--windows"></span>Windows | [Microsoft Store](https://apps.microsoft.com/detail/9MZ52K1LQRBZ) |
-| <span class="ab-os ab-os--linux"></span>Linux | [Snap Store](https://snapcraft.io/andbible) (`sudo snap install andbible`), [Flatpak](https://flatpak.andbible.org) (`flatpak install --user https://flatpak.andbible.org/andbible.flatpakref`), [apt repository](https://deb.andbible.org) for Ubuntu and Debian ([instructions](#linux)), or `.deb` or AppImage from [GitHub](https://github.com/AndBible/and-bible/releases/latest) |
+| <span class="ab-os ab-os--linux"></span>Linux | [Snap Store](https://snapcraft.io/andbible) (`sudo snap install andbible`), [Flatpak](https://flatpak.andbible.org) (`flatpak install --user https://flatpak.andbible.org/andbible.flatpakref`), [apt repository](https://deb.andbible.org) for Ubuntu and Debian ([instructions](#linux)), or AppImage from [GitHub](https://github.com/AndBible/and-bible/releases/latest) |
 
 Detailed instructions and other ways to install are below. What differs between the platforms is listed in
 [Platform differences](platform_differences.md).
@@ -153,8 +153,14 @@ You can also download one of these packages from the
 Linux (amd64 / x86_64).
 <!-- end -->
 
+<!-- if beta -->
 - The `.deb` package (`andbible-desktop-<version>-amd64.deb`): install it with your package manager. It needs
     at least Ubuntu 24.04 or Debian 13.
+<!-- else -->
+- The `.deb` package (`andbible-desktop-<version>-amd64.deb`), for example for a computer without an internet
+    connection. It needs at least Ubuntu 24.04 or Debian 13. Otherwise use the apt repository above: it has the
+    same package and keeps it up to date.
+<!-- end -->
 - The AppImage (`andbible-desktop-<version>-x86_64.AppImage`): make it executable with
     `chmod +x andbible-desktop-*.AppImage`, then run it. If it does not start, install FUSE 2
     (`libfuse2`) first.
