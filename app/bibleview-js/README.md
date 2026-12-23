@@ -33,7 +33,7 @@ The bundle must run on Android System WebView 83: `MINIMUM_WEBVIEW` in `vite.con
 looks up what it uses in MDN's `browser-compat-data`. When it fails after a change or a dependency update:
 
 - a function that is really called: add a small polyfill and list it in `POLYFILLED`;
-- a guarded use, a library's own method with the same name, or decoration: add it to `ALLOWED` with the reason;
+- a guarded use, a library's own method with the same name, or decoration: add it to `ALLOWED_JS` or `ALLOWED_CSS` with the reason;
 - CSS: write it in an older form (watch out for logical `inset-inline-*`, which the build turns into a `:lang()` guess).
 
 The data is only as new as the installed package, so update `@mdn/browser-compat-data` with the other dependencies.

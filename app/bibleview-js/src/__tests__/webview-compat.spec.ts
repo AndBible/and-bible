@@ -35,27 +35,31 @@ const jsRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const POLYFILLED = ["Object.hasOwn", ".at()"];
 
 /**
- * Features newer than the minimum WebView that may stay in the bundle, each with the reason why the old WebView copes.
- * An entry that no longer matches anything fails the test, so remove it then.
+ * JS names newer than the minimum WebView that may stay in the bundle: how many uses there are, and why the old WebView
+ * copes. A changed number means a use was added or removed: look at it, then correct the number or the code.
  */
-const ALLOWED: Record<string, string> = {
-    // Vue, lodash, marked, Sortable
-    ".toReversed()": "Vue's reactive array only forwards the call; our code must not make it",
-    ".toSorted()": "as toReversed",
-    ".toSpliced()": "as toReversed",
-    "MathMLElement": "Vue asks typeof first",
-    ".move()": "Vue's own method",
-    ".drop()": "lodash's own method",
-    ".take()": "lodash's own method",
-    ".use()": "marked's own method",
-    ".toArray()": "Sortable's own method",
-    // CSS that WebView 83 supports although the data says otherwise (CSS.supports on a real 83.0.4103.106)
+const ALLOWED_JS: Record<string, [uses: number, reason: string]> = {
+    ".toReversed()": [1, "Vue's reactive array only forwards the call; nothing makes it"],
+    ".toSorted()": [1, "as toReversed"],
+    ".toSpliced()": [1, "as toReversed"],
+    "MathMLElement": [4, "Vue asks typeof first"],
+    ".move()": [2, "Vue's own method"],
+    ".drop()": [1, "lodash's own method"],
+    ".take()": [2, "lodash's own method"],
+    ".use()": [2, "marked's own method"],
+    ".toArray()": [1, "Sortable's own method"],
+};
+
+/** The same for CSS, without the count: an old WebView ignores what it does not know. */
+const ALLOWED_CSS: Record<string, string> = {
+    // Supported in 83 although the data says otherwise (CSS.supports on a real 83.0.4103.106)
     "margin-inline-start": "supported in 83",
     "margin-inline-end": "supported in 83",
     "padding-inline-start": "supported in 83",
     "padding-inline-end": "supported in 83",
     "align-self: end": "supported in 83",
-    // CSS that is only decoration
+    // Decoration
+    "flex gap": "only 83 itself lacks it (84); items sit closer together",
     "accent-color": "checkbox keeps the default colour",
     "text-underline-offset": "underline sits at the default place",
     "text-decoration-thickness": "underline has the default thickness",
@@ -88,7 +92,7 @@ describe("the built bundle runs on the oldest supported WebView", () => {
 
     it("needs no newer syntax, API or CSS", () => {
         expect(js.length).toBeGreaterThan(1);
-        const unexpected = findings.filter(f => !(f.feature in ALLOWED) && !POLYFILLED.includes(f.feature));
+        const unexpected = findings.filter(f => !(f.feature in ALLOWED_JS) && !(f.feature in ALLOWED_CSS) && !POLYFILLED.includes(f.feature));
         expect(unexpected.map(f => `${f.feature} (WebView ${f.since}) in ${f.file}: …${f.excerpt}…`)).toEqual([]);
     });
 
@@ -107,9 +111,12 @@ describe("the built bundle runs on the oldest supported WebView", () => {
         expect(css).toContain("-webkit-user-select:none");
     });
 
-    it("has no unused exception", () => {
-        const found = new Set(findings.map(f => f.feature));
-        expect([...Object.keys(ALLOWED), ...POLYFILLED].filter(feature => !found.has(feature))).toEqual([]);
+    it("has exactly the known exceptions", () => {
+        const uses = (feature: string) => findings.filter(f => f.feature === feature);
+        for (const [feature, [count]] of Object.entries(ALLOWED_JS)) {
+            expect(uses(feature).length, `${feature}: ${uses(feature).map(f => f.excerpt).join("\n")}`).toBe(count);
+        }
+        expect([...Object.keys(ALLOWED_CSS), ...POLYFILLED].filter(feature => !uses(feature).length)).toEqual([]);
     });
 });
 
@@ -130,7 +137,14 @@ describe("the check itself", () => {
         expect(js("new RegExp(`a`, `v`)")).toEqual(["RegExp flag v"]);
     });
 
+    it("sees through window and reports every use", () => {
+        expect(js("window.crypto.randomUUID(); window.structuredClone(a); new self.WeakRef(b); globalThis.document.body"))
+            .toEqual(["Crypto.randomUUID", "structuredClone", "WeakRef"]);
+        expect(js("a.toSorted(); b.toSorted()")).toEqual([".toSorted()", ".toSorted()"]);
+    });
+
     it("reports newer CSS", () => {
+        expect(css("a{display:flex;gap:1px} b{display:grid;gap:1px} @font-face{font-family:x;size-adjust:90%}")).toEqual(["flex gap", "@font-face size-adjust"]);
         expect(css("@media (width<=400px){a{color:red}}")).toEqual(["@media range syntax"]);
         expect(css("a:is(b,c),d:has(e){inset:0;color:color-mix(in srgb,red,blue);height:1dvh}"))
             .toEqual(["inset", "color-mix()", "unit 1dvh", ":is", ":has"]);

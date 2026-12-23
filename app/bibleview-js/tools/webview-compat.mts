@@ -29,8 +29,12 @@ import selectorParser from "postcss-selector-parser";
  *
  * Minified code has no types, so an instance method (`x.at()`) is recognised by its name alone, and only when no older
  * API has a method of the same name. A finding is therefore either real, a guarded use, or a name collision with our own
- * or a library's method; the last two go to the caller's allow list. Not seen at all: regular expressions built from
- * strings, API options, instance properties that are only read, and CSS written into style attributes.
+ * or a library's method; the last two go to the caller's allow list. JS findings are listed once per use, so that the
+ * caller can notice one more use of an allowed name.
+ *
+ * Not seen: regular expressions built from strings, API options, instance properties that are only read, functions taken
+ * without a call (`const {hasOwn} = Object`, `Array.prototype.at.call()`), methods of interfaces outside `commonDom`,
+ * CSS written from JS, and the arguments of CSS functions, selectors and media queries.
  */
 export type Finding = {feature: string, since: number, file: string, excerpt: string};
 
@@ -118,6 +122,13 @@ function stringValue(node: any): string | undefined {
     return typeof node?.value === "string" ? node.value : undefined;
 }
 
+/** `crypto` for both `crypto` and `window.crypto`; empty when the object is not a plain name. */
+function ownerName(object: any): string {
+    if (object.type === "Identifier") return object.name;
+    if (object.type === "MemberExpression" && !object.computed && singletons[object.object.name] === "Window") return object.property.name;
+    return "";
+}
+
 function isReference(node: any, parent: any) {
     if (parent?.type === "MemberExpression") return parent.object === node || parent.computed;
     if (parent?.type === "Property") return parent.value === node || parent.computed;
@@ -144,10 +155,9 @@ function declaredNames(ast: Node) {
 
 export function checkJs(file: string, code: string, minimum: number): Finding[] {
     const {globals, members, methods} = newApis(minimum);
-    const findings = new Map<string, Finding>();
-    const report = (feature: string, version: number, pos: number) => {
-        if (!findings.has(feature)) findings.set(feature, {feature, since: version, file, excerpt: code.slice(Math.max(0, pos - 40), pos + 60)});
-    };
+    const findings: Finding[] = [];
+    const report = (feature: string, version: number, pos: number) =>
+        findings.push({feature, since: version, file, excerpt: code.slice(Math.max(0, pos - 40), pos + 60)});
     let ast: Node;
     try {
         ast = parse(code, {ecmaVersion: ecmaVersion(minimum), sourceType: "module"});
@@ -161,9 +171,10 @@ export function checkJs(file: string, code: string, minimum: number): Finding[] 
             report(node.name, globals.get(node.name)!, node.start);
         } else if (node.type === "MemberExpression") {
             const name = node.computed ? stringValue(node.property) : node.property.name;
-            const owner = node.object.type === "Identifier" ? node.object.name : "";
+            const owner = ownerName(node.object);
             const member = `${singletons[owner] ?? owner}.${name}`;
-            if (members.has(member)) report(member, members.get(member)!, node.property.start);
+            if (singletons[owner] === "Window" && globals.has(name)) report(name, globals.get(name)!, node.property.start);
+            else if (members.has(member)) report(member, members.get(member)!, node.property.start);
             else if (parent?.type === "CallExpression" && parent.callee === node && methods.has(name)) {
                 report(`.${name}()`, methods.get(name)!, node.property.start);
             }
@@ -173,10 +184,10 @@ export function checkJs(file: string, code: string, minimum: number): Finding[] 
             if (minimum < 112 && flags.includes("v")) report("RegExp flag v", 112, node.start);
         }
     });
-    return [...findings.values()];
+    return findings;
 }
 
-const newUnits: [RegExp, number][] = [[/\d[dsl]v(?:h|w|i|b|min|max)\b/, 108], [/\dcq(?:h|w|i|b|min|max)\b/, 105]];
+const newUnits: [RegExp, number][] = [[/\d[dsl]v(?:h|w|i|b|min|max)\b/, 108], [/\dcq(?:h|w|i|b|min|max)\b/, 105], [/\dr?lh\b/, 109]];
 
 /** CSS functions and other named types with their version, e.g. `color-mix`. */
 function cssFunctions(node: Compat, result = new Map<string, number>()) {
@@ -201,7 +212,14 @@ export function checkCss(file: string, code: string, minimum: number): Finding[]
     const root = postcss.parse(code);
     root.walkDecls(decl => {
         if (/^-/.test(decl.prop)) return;
+        if (decl.parent?.type === "atrule" && (decl.parent as any).name === "font-face") {
+            report(`@font-face ${decl.prop}`, since(css["at-rules"]["font-face"][decl.prop]), String(decl));
+            return;
+        }
         const property = css.properties[decl.prop];
+        if (/^(row-|column-)?gap$/.test(decl.prop) && decl.parent?.some(d => d.type === "decl" && d.prop === "display" && /flex/.test(d.value))) {
+            report("flex gap", since(css.properties.gap.flex_context), String(decl.parent));
+        }
         report(decl.prop, since(property), `${decl.parent && "selector" in decl.parent ? decl.parent.selector : ""} {${decl}}`);
         for (const word of new Set(decl.value.match(/[a-z][a-z-]*/g) ?? [])) {
             if (property?.[word]) report(`${decl.prop}: ${word}`, since(property[word]), String(decl));
