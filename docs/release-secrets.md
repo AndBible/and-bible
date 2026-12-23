@@ -100,6 +100,10 @@ only the signing step receives it. Restore the same key from the backup if the s
 every user to download the new `andbible.asc`; until then their `apt update` rejects the repository. See the
 [one-time host setup](desktop-release.md#apt-repository-debandbibleorg).
 
+Before signing, the publisher requires GitHub's attestation that `desktop.yml` built the package at the release tag. That
+stops a package uploaded by hand, but not someone who can push a `production-*` tag to `and-bible` with an edited workflow.
+Limit who can create those tags with a repository ruleset.
+
 ## Host commands
 
 | When | Command |
