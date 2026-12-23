@@ -342,6 +342,11 @@ object HostReadingWindows {
 
     fun nightModeChanged() = readingConfigChanged()
 
+    /** Loads every window's text again (a hidden window's when it is shown next), at the current position. Main thread. */
+    fun reloadAllWindows() {
+        binding?.koin?.get<WindowControl>()?.forceResyncAndReloadAll()
+    }
+
     private fun assembly(windowId: String): Assembly = assemblies.getOrPut(windowId) {
         val oldId = if (spares.containsKey(windowId)) windowId else spares.keys.firstOrNull()
         if (oldId == null) assemble(windowId) else {
