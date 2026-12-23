@@ -26,8 +26,8 @@ Android phones and tablets, iPhone, iPad, Mac, Windows and Linux.
   StudyPads work the same way everywhere.
 - **iPhone, iPad and Mac.** The iOS app is built on the same shared code as Android. On a Mac
   it is the iPad app, on any Mac with Apple Silicon (Intel Macs are not supported).
-- **Windows and Linux.** The desktop app installs from the Microsoft Store on Windows, and as a
-  `.deb` package, an AppImage or from the Snap Store on Linux. See [Windows and Linux](/docs/desktop/).
+- **Windows and Linux.** The desktop app installs from the Microsoft Store on Windows, and from the
+  Snap Store, as a Flatpak, with apt on Ubuntu and Debian, or as an AppImage on Linux. See [Windows and Linux](/docs/desktop/).
 - **Sync between your devices.** Google Drive, Nextcloud and WebDAV work on every platform,
   and iCloud Drive on iPhone, iPad and Mac. See [Cloud synchronization](/docs/cloud_sync/).
 - **And more:** search from the title bar, reading plans in sync, home-screen widgets and
@@ -48,8 +48,11 @@ https://www.youtube.com/watch?v=t-6xwtEcnTE
   [Obtainium](https://obtainium.imranr.dev/) can keep up to date.
 - **iPhone, iPad and Mac:** the [App Store](https://apps.apple.com/us/app/andbible-bible-study/id6774904527).
 - **Windows:** the [Microsoft Store](https://apps.microsoft.com/detail/9MZ52K1LQRBZ).
-- **Linux:** the [Snap Store](https://snapcraft.io/andbible), or a `.deb` package or an AppImage
-  from the [GitHub releases page](https://github.com/AndBible/and-bible/releases/latest).
+- **Linux:** the [Snap Store](https://snapcraft.io/andbible), our own
+  [Flatpak repository](https://flatpak.andbible.org), or our
+  [apt repository](https://deb.andbible.org) for Ubuntu 24.04, Ubuntu 26.04 and Debian 13. All three
+  keep AndBible up to date. There is also an AppImage on the
+  [GitHub releases page](https://github.com/AndBible/and-bible/releases/latest).
 
 [Getting started](/docs/getting_started/) walks you through the installation on each platform.
 
