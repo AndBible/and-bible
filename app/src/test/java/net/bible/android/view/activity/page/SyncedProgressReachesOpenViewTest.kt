@@ -17,6 +17,7 @@
 
 package net.bible.android.view.activity.page
 
+import fi.sykero.kdom.Element
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -63,7 +64,9 @@ import net.bible.sharedui.reading.session.SessionEventRelayPlatform
 import net.bible.test.DatabaseResetter
 import org.crosswire.jsword.book.Books
 import org.crosswire.jsword.book.basic.AbstractPassageBook
+import org.crosswire.jsword.book.sword.NullBackend
 import org.crosswire.jsword.book.sword.SwordBook
+import org.crosswire.jsword.book.sword.SwordBookMetaData
 import org.crosswire.jsword.passage.Verse
 import org.crosswire.jsword.passage.VerseRange
 import org.crosswire.jsword.versification.BibleBook
@@ -258,6 +261,32 @@ class SyncedProgressReachesOpenViewTest {
         assertFalse(shown in removed)
         assertTrue("a verse unmarked elsewhere loses its mark", shown + 1 in removed)
         assertFalse(shown + 1 in ordinals(js, "removedTargets"))
+    }
+
+    /** Synodal Rom 14:24-26 is KJV Rom 16:25-27, after the end of the other loaded chapter. */
+    @Test fun aSyncKeepsMarksOfVersesThatKjvHasInALaterChapter() {
+        val synodal = SwordBook(SwordBookMetaData("""
+            [SynTest]
+            Description=SynTest
+            Category=Biblical Texts
+            ModDrv=RawText
+            DataPath=./modules/texts/ztext/syntest/
+            Encoding=UTF-8
+            Lang=ru
+            Version=1.0
+            Versification=Synodal
+        """.trimIndent().toByteArray(), "SynTest"), NullBackend())
+        val v11n = synodal.versification
+        assertEquals("Synodal", v11n.name)
+        val key = Verse(v11n, BibleBook.ROM, 14, 1)
+        open(BibleDocument(emptyList(), VerseRange(v11n, key), OsisFragment(Element("div"), key, synodal), synodal, key), 14..15)
+        val verse = Verse(v11n, BibleBook.ROM, 14, 24)
+        runBlocking { dao.insertMemorizedVerse(MemorizedVerse(kjvOrdinal = Verse(KJVA, BibleBook.ROM, 16, 25).ordinal)) }
+        syncApplied("MemorizedVerse")
+        await("marks") { events("update_memorization_data").isNotEmpty() }
+        val js = events("update_memorization_data").single()
+        assertEquals(listOf(verse.ordinal), ordinals(js, "addedMemorized"))
+        assertFalse(verse.ordinal in ordinals(js, "removedMemorized"))
     }
 
     @Test fun anOpenMemorizeDocumentFollowsTheSync() {

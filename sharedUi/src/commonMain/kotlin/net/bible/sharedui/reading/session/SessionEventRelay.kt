@@ -294,18 +294,22 @@ class SessionEventRelay(
             is BibleDocument -> {
                 if (session.minChapter < 0 || session.maxChapter < 0) return
                 val book = doc.verseRange.start.book
-                // From verse 0: a Psalm title is a numbered verse in some versifications.
-                VerseRange(v11n, Verse(v11n, book, session.minChapter, 0),
-                    Verse(v11n, book, session.maxChapter, v11n.getLastVerse(book, session.maxChapter)))
+                // By chapter, as the documents are built: a range over chapters whose verses are ordered differently in KJVA
+                // (Synodal Rom 14:24-26 is KJV Rom 16:25-27) would miss marks. From verse 0: a Psalm title can be a verse.
+                (session.minChapter..session.maxChapter).map { chapter ->
+                    VerseRange(v11n, Verse(v11n, book, chapter, 0), Verse(v11n, book, chapter, v11n.getLastVerse(book, chapter)))
+                }
             }
-            is MemorizeDocument -> VerseRange(v11n, Verse(v11n, doc.startOrdinal), Verse(v11n, doc.endOrdinal))
+            is MemorizeDocument -> listOf(VerseRange(v11n, Verse(v11n, doc.startOrdinal), Verse(v11n, doc.endOrdinal)))
             else -> return
         }
-        val kjvRange = shown.toV11n(KJVA)
-        val memorized = convertOrdinals(v11n, ProgressControl.getMemorizedOrdinalsInRange(kjvRange.start.ordinal, kjvRange.end.ordinal))
-        val targets = convertOrdinals(v11n, ProgressControl.getTargetOrdinalsInRange(kjvRange.start.ordinal, kjvRange.end.ordinal))
-        if (firstDocument !== doc) return // replaced meanwhile; the new document read the synced rows itself
-        val all = shown.start.ordinal..shown.end.ordinal
+        val kjvRanges = shown.map { it.toV11n(KJVA) }
+        val memorized = convertOrdinals(v11n, kjvRanges.flatMap {
+            ProgressControl.getMemorizedOrdinalsInRange(it.start.ordinal, it.end.ordinal) }.distinct())
+        val targets = convertOrdinals(v11n, kjvRanges.flatMap {
+            ProgressControl.getTargetOrdinalsInRange(it.start.ordinal, it.end.ordinal) }.distinct())
+        if (firstDocument !== doc) return // replaced meanwhile
+        val all = shown.first().start.ordinal..shown.last().end.ordinal
         emit(BibleViewEvents.updateMemorizationData(memorized, all - memorized.toSet(), targets, all - targets.toSet()))
     }
 
