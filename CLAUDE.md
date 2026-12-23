@@ -239,8 +239,8 @@ deployed to GitHub Pages from `current-stable`. Authoring rules: `website/conten
   feature, behavior) updates the matching docs page in the same PR. A new page goes into the
   `website/zensical.toml` nav.
 - Docs are edited directly in `website/content/en/docs/*.md`; that Markdown is the source of truth.
-  The migration scripts in `website/sitegen/migrate/` were a one-shot RST-to-Markdown conversion kept
-  for reference only: do not re-run them. The old RST repository (`AndBible/docs`) is deprecated.
+  The old RST repository (`AndBible/docs`) is deprecated; it only serves redirect stubs
+  (`website/sitegen/docs_stubs.py`, see `website/CUTOVER.md`).
 - App deep-link targets are declared once in the `DocsLink` enum catalog
   (`sharedCore/src/commonMain/kotlin/net/bible/sharedcore/docs/DocsLink.kt`), with each entry's
   page literal and optional anchor. Use the catalog entry at app call sites, e.g.

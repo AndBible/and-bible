@@ -10,8 +10,7 @@ description: >
 # Update user documentation
 
 Chat in Finnish; docs are English. Never push. `website/content/en/docs/*.md` is the source of
-truth: edit it directly. Never re-run `website/sitegen/migrate/` (one-shot RST conversion); the old RST
-repo `AndBible/docs` is deprecated.
+truth: edit it directly. The old RST repo `AndBible/docs` is deprecated.
 
 1. **Edit** the matching page. Facts come from the user or the code; never invent behaviour.
 2. **New page.** Create `website/content/en/docs/<page>.md` and list it in the `nav` of
