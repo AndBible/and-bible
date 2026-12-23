@@ -402,8 +402,8 @@ immutable, so its package cannot be deleted instead. Details:
 [Roll back](https://github.com/AndBible/deb#roll-back) in the repository's README.
 
 **After a publish.** GitHub Pages serves the previous `InRelease` from its cache for some minutes. The job keeps the
-live index files, so `apt update` still works then. A publish with `force=true` does not, and `apt update` may fail for a
-few minutes.
+live index files, so `apt update` still works then. After two publishes within minutes, or one with
+`force=true`, `apt update` may fail for a few minutes.
 
 **Limits.** apt has no delta updates, so every install and update downloads 307 MB. The soft Pages limit of 100 GB per
 month is about 325 downloads. Beyond that, move the files to external storage behind the same domain and keep the key.
