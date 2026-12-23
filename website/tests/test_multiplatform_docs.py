@@ -1,4 +1,5 @@
 import re
+from html import unescape
 
 import pytest
 
@@ -108,6 +109,30 @@ def test_release_6_0_page(built_docs):
     assert links[0] == "release_6_0.md"
     nav = (paths.WEBSITE / "zensical.toml").read_text()
     assert nav.index("release_6_0.md") < nav.index("release_5_0.md")
+
+
+def _text(html):
+    """The visible text, without markup: code blocks are split into highlighting spans."""
+    return unescape(re.sub(r"<[^>]+>", "", html))
+
+
+def test_linux_install_offers_our_apt_repository(built_docs):
+    commands = (
+        "sudo curl -fsSL -o /etc/apt/keyrings/andbible.asc https://deb.andbible.org/andbible.asc",
+        "sudo curl -fsSL -o /etc/apt/sources.list.d/andbible.sources https://deb.andbible.org/andbible.sources",
+        "sudo apt update && sudo apt install andbible",
+    )
+    for name in ("getting_started", "desktop"):
+        text = _text(_page(built_docs, name))
+        for command in commands:
+            assert command in text, (name, command)
+        assert "Ubuntu 24.04" in text and "Debian 13" in text, name
+    assert "https://deb.andbible.org" in _page(built_docs, "faq")
+    getting_started = _page(built_docs, "getting_started")
+    linux_row = next(row for row in re.findall(r'<tr>.*?</tr>', getting_started, re.S) if 'ab-os--linux' in row)
+    linux_section = re.search(r'<h3 id="linux">.*?(?=<h[23]\b)', getting_started, re.S).group(0)
+    for section in (linux_row, linux_section):
+        assert section.index("https://snapcraft.io/andbible") < section.index("https://deb.andbible.org")
 
 
 def test_linux_install_offers_the_snap_first(built_docs):

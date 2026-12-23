@@ -39,6 +39,7 @@ stable or production release (or the request does not say which), ask before bum
 | Is it approved yet? / julkaisun tila | `make release-status` (read-only, but it still opens the bundle: one touch; run when asked). |
 | Snap Store | CI publishes the `andbible` snap for `beta-*`/`production-*` tags only when the repo variable `SNAP_ENABLED` is `true` (environment secret `SNAPCRAFT_STORE_CREDENTIALS`, expires: renew with `snapcraft export-login`; a production tag uploads a fresh snap to stable, and to beta too unless beta holds a newer version). `github-release.sh` approves the job and prints `Snap: <channel> revision <n>` or `Snap: disabled (SNAP_ENABLED not true)`; never changes the exit code. `docs/desktop-release.md`, "Snap Store". |
 | Flatpak repository | The host's `make github-release` dispatches `publish.yml` in `AndBible/flatpak` after the production tarball is public, only when `FLATPAK_REPO_ENABLED` is `true`. No beta or test publish. The `Flatpak:` line reports dispatch, not deployment; a warning never changes the release exit code. See [Flatpak repository](../../../docs/desktop-release.md#flatpak-repository-flatpakandbibleorg). |
+| Apt repository | As the Flatpak repository, right after it: `publish.yml` in `AndBible/deb` once the production `.deb` is public, only when `APT_REPO_ENABLED` is `true`; the line is `Apt:`. See [Apt repository](../../../docs/desktop-release.md#apt-repository-debandbibleorg). |
 | Flathub | Parked (2026-12-19): Flathub forbids AI-assisted manifests; nothing to do. The `flathub-update` job and release-script waiter run only when the repo variable `FLATHUB_ENABLED` is `true` (`docs/desktop-release.md`, "Flathub"). |
 
 ### Store texts (before any beta or production build)
@@ -267,7 +268,7 @@ Commit in the `docs/superpowers` submodule, then the gitlink bump in and-bible. 
 
 The same entry rule covers the store events after the internal release: one bullet per event at the top of the same list,
 with the date, the event (`beta` promote, `production` promote, `production HOLD` submitted, `publish`, `github-release`
-and the `Store:`, `Snap:`, `Flatpak:` and `Flathub:` lines it printed), the versionCode and the store state from `make release-status`
+and the `Store:`, `Snap:`, `Flatpak:`, `Apt:` and `Flathub:` lines it printed), the versionCode and the store state from `make release-status`
 (e.g. "Play production completed, held; App Store 6.0.<n> WAITING_FOR_REVIEW"). A branch that failed or was skipped is
 named as such. A launch's review durations and the Play managed-publishing switch change go into the first-launch entry.
 

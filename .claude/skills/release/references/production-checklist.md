@@ -79,8 +79,9 @@ Used once, for 6.0. The maintainer's clicks are marked M; the rest is the skill'
    in Play Console now". The maintainer clicks **Publish** in Play Console right away, within minutes, so both stores go
    live the same day.
 5. **Same day (M, host):** `make github-release COMMIT=<sha>` (tags `production-N` on the same commit as `beta-N`;
-   pushes the F-Droid tag; prints the Windows Store, Flatpak and Flathub lines). If `Flatpak:` gives a run URL, use
-   it to check deployment to `flatpak.andbible.org`; the line itself confirms only that the workflow started.
+   pushes the F-Droid tag; prints the Windows Store, Flatpak, Apt and Flathub lines). If `Flatpak:` or `Apt:`
+   gives a run URL, use it to check deployment to `flatpak.andbible.org` or `deb.andbible.org`; the line itself confirms
+   only that the workflow started.
 6. **Same day:** the Windows Store submission is committed by CI after step 5; check its certification in Partner Center (the script prints the link). No click.
 7. **Same day (M):** merge the Flathub pull request when it is not auto-merged (the script prints its URL).
 8. **Following days (M, fdroiddata):** F-Droid builds from the `v<versionName>-fdroid` tag.

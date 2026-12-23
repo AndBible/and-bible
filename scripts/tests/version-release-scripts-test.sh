@@ -440,13 +440,20 @@ set -euo pipefail
 printf '%s\n' "$*" >> "$STUB_DIR/flatpak-calls"
 case "$*" in
     'variable list --json name,value --jq '*)
-        case "${FLATPAK_FLAG-unset}" in
-            unset) printf '[{"name":"OTHER_SWITCH","value":"true"}]\n' | jq -r "${@: -1}" ;;
+        flag="${FLATPAK_FLAG-unset}"
+        [[ "$*" != *APT_REPO_ENABLED* ]] || flag="${APT_FLAG-unset}"
+        case "$flag" in
             unreadable) printf 'failed to list variables: dial tcp: i/o timeout\n' >&2; exit 1 ;;
             timed-out) exit 124 ;;
-            *) printf '[{"name":"FLATPAK_REPO_ENABLED","value":"%s"}]\n' "$FLATPAK_FLAG" | jq -r "${@: -1}" ;;
-        esac ;;
+        esac
+        # As on GitHub: an unset variable is absent from the list, and the list always holds the other ones.
+        jq -n --arg flatpak "${FLATPAK_FLAG-unset}" --arg apt "${APT_FLAG-unset}" '[
+            {name: "OTHER_SWITCH", value: "true"},
+            {name: "FLATPAK_REPO_ENABLED", value: $flatpak}, {name: "APT_REPO_ENABLED", value: $apt}
+        ] | map(select(.value != "unset"))' | jq -r "${@: -1}" ;;
     'variable get FLATHUB_ENABLED') printf '%s\n' "${FLATHUB_FLAG-}" ;;
+    'workflow run publish.yml -R AndBible/deb -f tag=production-101')
+        printf '%s\n' "${APT_DISPATCH_URL:-https://github.com/AndBible/deb/actions/runs/77}" ;;
     'workflow run publish.yml -R AndBible/flatpak -f tag=production-101')
         [[ -z "${DISPATCH_URL:-}" ]] || printf '%s\n' "$DISPATCH_URL"
         exit "${DISPATCH_RC:-0}" ;;
@@ -468,8 +475,8 @@ case "$*" in
                 missing) name=andbible-desktop-production-100-linux-x64.tar.gz ;;
             esac
         fi
-        printf '{"tag_name":"production-101","draft":%s,"prerelease":%s,"assets":[{"name":"%s","state":"%s"}]}\n' \
-            "$draft" "$prerelease" "$name" "$state" | jq -r "${@: -1}" ;;
+        printf '{"tag_name":"production-101","draft":%s,"prerelease":%s,"assets":[{"name":"%s","state":"%s"},{"name":"%s","state":"uploaded"}]}\n' \
+            "$draft" "$prerelease" "$name" "$state" "${DEB_NAME:-andbible-desktop-production-101-amd64.deb}" | jq -r "${@: -1}" ;;
     'api --method GET repos/AndBible/flatpak/actions/workflows/publish.yml/runs?'*)
         if ! grep -q '^workflow run ' "$STUB_DIR/flatpak-calls"; then
             if [[ "${LOOKUP_BEFORE_RC:-0}" != 0 ]]; then exit "$LOOKUP_BEFORE_RC"; fi
@@ -502,10 +509,11 @@ EOS
     chmod +x "$T/gh-flatpak"
 }
 
-flatpak_publish() (
+# package_publish <publish_package_repository arguments>: run the script's helper alone, with a fake clock.
+package_publish() (
     flatpak_stub
-    eval "$(sed -n -e '/^flatpak_bounded_gh() (/,/^)$/p' -e '/^publish_flatpak_repository() (/,/^)$/p' "$REAL_REPO/scripts/github-release.sh")"
-    declare -F publish_flatpak_repository >/dev/null || { printf 'Missing Flatpak publish helper\n' >&2; return 1; }
+    eval "$(sed -n -e '/^bounded_gh() (/,/^)$/p' -e '/^publish_package_repository() (/,/^)$/p' "$REAL_REPO/scripts/github-release.sh")"
+    declare -F publish_package_repository >/dev/null || { printf 'Missing package publish helper\n' >&2; return 1; }
     set -e
     export GH="$T/gh-flatpak"
     date() { printf '2026-01-02T00:00:00Z\n'; }
@@ -514,8 +522,16 @@ flatpak_publish() (
         printf '%s\n' "$1" >> "$STUB_DIR/flatpak-sleeps"
         SECONDS=$((SECONDS + $1))
     }
-    publish_flatpak_repository "$@"
+    publish_package_repository "$@"
 )
+flatpak_publish() {
+    local tag="$1"; shift
+    package_publish Flatpak AndBible/flatpak "andbible-desktop-$tag-linux-x64.tar.gz" 'Linux tarball' "$tag" "$@"
+}
+apt_publish() {
+    local tag="$1"; shift
+    package_publish Apt AndBible/deb "andbible-desktop-$tag-amd64.deb" 'Debian package' "$tag" "$@"
+}
 
 flatpak_release() (
     setup; set_suffix ""; bump > /dev/null 2>&1 || return 1
@@ -727,6 +743,104 @@ test_flatpak_waits_explain_how_to_skip_and_publish_manually() {
         || return "$(fail 'signing wait does not explain that Ctrl-C skips Flatpak or show the manual command')"
     grep -E '^Waiting .*1800 seconds.*Linux tarball.*Ctrl-C.*skip.*Flatpak' "$T/out" | grep -Fq "$manual" \
         || return "$(fail 'tarball wait does not show the deadline, Ctrl-C or the manual command')"
+}
+
+APT_DISPATCH='workflow run publish.yml -R AndBible/deb -f tag=production-101'
+FLATPAK_DISPATCH='workflow run publish.yml -R AndBible/flatpak -f tag=production-101'
+
+test_apt_release_dispatches_once() {
+    APT_FLAG=true flatpak_release > "$T/out" 2>&1 || return "$(fail "rc $? $(cat "$T/out")")"
+    [[ $(grep '^workflow run ' "$T/flatpak-calls") == "$APT_DISPATCH" ]] || return "$(fail "expected exactly one Apt dispatch: $(grep '^workflow run ' "$T/flatpak-calls")")"
+    grep -Fxq 'Apt: https://github.com/AndBible/deb/actions/runs/77' "$T/out" || return "$(fail 'missing run receipt')"
+    grep -Fxq 'Flatpak: disabled (FLATPAK_REPO_ENABLED not true)' "$T/out" || return "$(fail 'Flatpak not disabled')"
+    grep -E '^Waiting .*Windows signing.*Ctrl-C.*skips Apt' "$T/out" | grep -Fq "gh $APT_DISPATCH" || return "$(fail 'signing wait does not explain the Apt skip')"
+}
+
+test_apt_disabled_unless_variable_true() {
+    local flag
+    for flag in TRUE unset; do
+        APT_FLAG="$flag" FLATPAK_FLAG=true flatpak_release > "$T/out" 2>&1 || return "$(fail "rc $? $(cat "$T/out")")"
+        grep -Fxq 'Apt: disabled (APT_REPO_ENABLED not true)' "$T/out" || return "$(fail "missing disabled line for $flag")"
+        if grep -q 'WARNING: Apt:' "$T/out" || grep -Fxq "$APT_DISPATCH" "$T/flatpak-calls"; then return "$(fail "warned or dispatched for $flag")"; fi
+        grep -Fxq "$FLATPAK_DISPATCH" "$T/flatpak-calls" || return "$(fail 'the Apt switch blocked Flatpak')"
+    done
+}
+
+test_apt_warns_if_the_switch_cannot_be_read() {
+    APT_FLAG=unreadable FLATPAK_FLAG=true flatpak_release > "$T/out" 2>&1 || return "$(fail "rc $? $(cat "$T/out")")"
+    grep -E '^WARNING: Apt:.*APT_REPO_ENABLED' "$T/out" | grep -Fq "gh $APT_DISPATCH" || return "$(fail 'missing switch warning and manual command')"
+    if grep -q '^Apt: disabled' "$T/out" || grep -Fxq "$APT_DISPATCH" "$T/flatpak-calls"; then return "$(fail 'reported disabled or dispatched')"; fi
+    grep -Fxq "$FLATPAK_DISPATCH" "$T/flatpak-calls" || return "$(fail 'the unreadable Apt switch blocked Flatpak')"
+}
+
+test_apt_beta_release_does_nothing() {
+    APT_FLAG=true flatpak_release --beta > "$T/out" 2>&1 || return "$(fail "rc $? $(cat "$T/out")")"
+    if grep -Eq 'APT_REPO_ENABLED|^workflow run ' "$T/flatpak-calls" || grep -q 'Apt:' "$T/out"; then return "$(fail 'beta entered the Apt step')"; fi
+}
+
+test_apt_missing_package_is_a_warning() {
+    APT_FLAG=true ALLOW_FLATPAK_SLEEP=false SIGNING_STATE='completed failure' DEB_NAME=andbible-desktop-production-100-amd64.deb \
+        flatpak_release > "$T/out" 2>&1 || return "$(fail "rc $? $(cat "$T/out")")"
+    grep -E '^WARNING: Apt: andbible-desktop-production-101-amd64\.deb is not on the published release' "$T/out" | grep -Fq "gh $APT_DISPATCH" \
+        || return "$(fail 'missing warning or manual command')"
+    if grep -q '^workflow run ' "$T/flatpak-calls"; then return "$(fail 'dispatched without the package')"; fi
+}
+
+test_apt_waits_for_the_debian_package_only() {
+    # The tarball is not there (READY_ON), the .deb is: each repository waits for its own asset.
+    READY_ON=99 apt_publish production-101 60 1 > "$T/out" 2>&1
+    grep -Fxq "$APT_DISPATCH" "$T/flatpak-calls" || return "$(fail 'the Apt publish waited for the tarball')"
+    grep -E '^Waiting .*published Debian package .*Ctrl-C skips Apt' "$T/out" | grep -Fq "gh $APT_DISPATCH" || return "$(fail 'unclear wait message')"
+}
+
+test_apt_rejects_foreign_receipt() {
+    APT_DISPATCH_URL=https://github.com/AndBible/flatpak/actions/runs/99 apt_publish production-101 0 30 > "$T/out" 2>&1
+    grep -Fxq 'Apt: started; see https://github.com/AndBible/deb/actions' "$T/out" || return "$(fail 'receipt of another repository accepted')"
+}
+
+test_apt_runs_after_a_failed_flatpak_dispatch() {
+    APT_FLAG=true FLATPAK_FLAG=true DISPATCH_RC=1 flatpak_release > "$T/out" 2>&1 || return "$(fail "rc $? $(cat "$T/out")")"
+    [[ $(grep '^workflow run ' "$T/flatpak-calls") == "$FLATPAK_DISPATCH"$'\n'"$APT_DISPATCH" ]] || return "$(fail 'expected Flatpak, then Apt')"
+    grep -q '^WARNING: Flatpak: could not dispatch' "$T/out" || return "$(fail 'missing Flatpak warning')"
+    grep -Fxq 'Apt: https://github.com/AndBible/deb/actions/runs/77' "$T/out" || return "$(fail 'missing Apt receipt')"
+    local hint; hint=$(grep -E '^Waiting .*Windows signing.*Ctrl-C.*Flatpak and Apt' "$T/out") || return "$(fail 'signing wait does not name both')"
+    [[ "$hint" == *"gh $FLATPAK_DISPATCH"* && "$hint" == *"gh $APT_DISPATCH"* ]] || return "$(fail 'signing wait lacks a manual command')"
+}
+
+# package_wait <flatpak on> <apt on> <wait> <seconds that Flatpak takes>: record each publish and its time limit.
+package_wait() (
+    local helper; helper=$(sed -n '/^publish_package_repositories() {/,/^}$/p' "$REAL_REPO/scripts/github-release.sh")
+    [[ -n "$helper" ]] || { echo 'Missing helper' >&2; return 1; }
+    eval "$helper"
+    local flatpak_seconds="$4"
+    unset SECONDS; SECONDS=100
+    publish_package_repository() {
+        echo "$1 $2 $3 $5 $6"
+        [[ "$1" != Flatpak ]] || SECONDS=$((SECONDS + flatpak_seconds))
+        return 1
+    }
+    set -e
+    publish_package_repositories "$1" "$2" production-101 "$3"
+)
+
+test_package_repositories_share_one_deadline() {
+    local flatpak='Flatpak AndBible/flatpak andbible-desktop-production-101-linux-x64.tar.gz production-101'
+    local apt='Apt AndBible/deb andbible-desktop-production-101-amd64.deb production-101'
+    local expected
+    while IFS='|' read -r arguments expected; do
+        # shellcheck disable=SC2086
+        [[ $(package_wait $arguments) == "$(printf '%b' "$expected")" ]] || return "$(fail "$arguments: $(package_wait $arguments)")"
+    done <<EOF
+true true 1800 0|$flatpak 1800\\n$apt 1800
+true true 1800 600|$flatpak 1800\\n$apt 1200
+true true 1800 1800|$flatpak 1800\\n$apt 0
+true true 1800 1795|$flatpak 1800\\n$apt 0
+true true 1800 1860|$flatpak 1800\\n$apt 0
+true true 0 5|$flatpak 0\\n$apt 0
+true false 1800 0|$flatpak 1800
+false true 1800 0|$apt 1800
+false false 1800 0|
+EOF
 }
 
 for t in $(declare -F | awk '{print $3}' | grep '^test_'); do

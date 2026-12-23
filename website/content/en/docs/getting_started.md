@@ -9,7 +9,7 @@ AndBible runs on Android, iPhone, iPad, Mac, Windows and Linux. Get it from the 
 | <span class="ab-os ab-os--android"></span>Android phone or tablet | [Google Play](https://play.google.com/store/apps/details?id=net.bible.android.activity) |
 | <span class="ab-os ab-os--apple"></span>iPhone, iPad or Mac | [App Store](https://apps.apple.com/us/app/andbible-bible-study/id6774904527) |
 | <span class="ab-os ab-os--windows"></span>Windows | [Microsoft Store](https://apps.microsoft.com/detail/9MZ52K1LQRBZ) |
-| <span class="ab-os ab-os--linux"></span>Linux | [Snap Store](https://snapcraft.io/andbible) (`sudo snap install andbible`), [Flatpak](https://flatpak.andbible.org) (`flatpak install --user https://flatpak.andbible.org/andbible.flatpakref`), or `.deb` or AppImage from [GitHub](https://github.com/AndBible/and-bible/releases/latest) |
+| <span class="ab-os ab-os--linux"></span>Linux | [Snap Store](https://snapcraft.io/andbible) (`sudo snap install andbible`), [Flatpak](https://flatpak.andbible.org) (`flatpak install --user https://flatpak.andbible.org/andbible.flatpakref`), [apt repository](https://deb.andbible.org) for Ubuntu and Debian ([instructions](#linux)), or AppImage from [GitHub](https://github.com/AndBible/and-bible/releases/latest) |
 
 Detailed instructions and other ways to install are below. What differs between the platforms is listed in
 [Platform differences](platform_differences.md).
@@ -130,6 +130,20 @@ flatpak install --user https://flatpak.andbible.org/andbible.flatpakref
 
 The repository offers stable releases only. Flatpak may offer to add the source of the runtime it needs.
 
+On Ubuntu 24.04, Ubuntu 26.04 and Debian 13 (amd64 / x86_64) you can also install AndBible with apt from its
+[official apt repository](https://deb.andbible.org). The first two commands add the repository, and are
+needed only once:
+
+```
+sudo curl -fsSL -o /etc/apt/keyrings/andbible.asc https://deb.andbible.org/andbible.asc
+sudo curl -fsSL -o /etc/apt/sources.list.d/andbible.sources https://deb.andbible.org/andbible.sources
+sudo apt update && sudo apt install andbible
+```
+
+The repository offers stable releases only. After this, AndBible is updated together with the rest of your
+system. If you already installed the `.deb` package, the same commands upgrade it and your data stays. On older
+systems, such as Ubuntu 22.04, Linux Mint 21 or Debian 12, use the snap, the Flatpak or the AppImage.
+
 <!-- if beta -->
 For another way to try the beta, download one of these packages from the newest *Beta release* on the
 [GitHub releases page]({{ beta_release }}). Both are for 64-bit Linux (amd64 / x86_64).
@@ -139,7 +153,14 @@ You can also download one of these packages from the
 Linux (amd64 / x86_64).
 <!-- end -->
 
-- The `.deb` package (`andbible-desktop-<version>-amd64.deb`): install it with your package manager.
+<!-- if beta -->
+- The `.deb` package (`andbible-desktop-<version>-amd64.deb`): install it with your package manager. It needs
+    at least Ubuntu 24.04 or Debian 13.
+<!-- else -->
+- The `.deb` package (`andbible-desktop-<version>-amd64.deb`), for example for a computer without an internet
+    connection. It needs at least Ubuntu 24.04 or Debian 13. Otherwise use the apt repository above: it has the
+    same package and keeps it up to date.
+<!-- end -->
 - The AppImage (`andbible-desktop-<version>-x86_64.AppImage`): make it executable with
     `chmod +x andbible-desktop-*.AppImage`, then run it. If it does not start, install FUSE 2
     (`libfuse2`) first.

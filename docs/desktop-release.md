@@ -262,8 +262,10 @@ prints `Flatpak: started; see https://github.com/AndBible/flatpak/actions`. If t
 `Flatpak: disabled (FLATPAK_REPO_ENABLED not true)`. If the switch cannot be read, it warns and prints the manual
 command. No Flatpak failure changes the GitHub release's exit status.
 
-`publish.yml` verifies the tarball digest against GitHub's release metadata, repackages it, signs the OSTree repository,
-smoke-tests installation and startup, and deploys to GitHub Pages. The signed site retains only the latest build and
+`publish.yml` first verifies the tarball digest against GitHub's release metadata and requires its build attestation:
+`desktop.yml` in this repository must have built it from the release tag. If that fails, nothing is published and the live
+site stays as it is. It then repackages the same tarball, signs the OSTree repository, smoke-tests installation and
+startup, and deploys to GitHub Pages. The signed site retains only the latest build and
 no static deltas, and must fit within 900 MB. A daily `check.yml` is a backup: it dispatches a publish if the live site
 is behind the highest complete production versionCode. GitHub may disable that schedule after 60 days without
 repository activity; manual and host dispatch of `publish.yml` still work. To restore the schedule on the host:
@@ -322,6 +324,95 @@ clients can keep using their existing remote.
 | Site exceeds 900 MB | Inspect the build and confirm it retains only the latest build with no static deltas. Move off Pages if the required payload no longer fits. |
 | Live site unreadable (e.g. timeout, TLS or HTTP 5xx) | Restore connectivity or fix DNS, HTTPS, or Pages. Retry normally; only a 404 means the site is not published yet. |
 | Tarball missing or release still a draft | Check the Desktop run's `windows-sign` and `release-assets` jobs. Once the tarball is published, run `gh workflow run publish.yml -R AndBible/flatpak -f tag=<tag>` on the host with the actual tag. |
+
+### Apt repository (deb.andbible.org)
+
+[AndBible/deb](https://github.com/AndBible/deb) publishes the official signed apt repository at
+<https://deb.andbible.org>: suite `stable`, component `main`, architecture `amd64`, package `andbible`. It serves the
+`.deb` of the GitHub release unchanged, for production releases only. Supported and smoke-tested: Ubuntu 24.04,
+Ubuntu 26.04 and Debian 13. The package's `Depends` uses the `t64` library names of its Ubuntu 24.04 build host, so
+Ubuntu 22.04, Linux Mint 21 and Debian 12 cannot install it; they use the snap, Flatpak or AppImage.
+
+**Release flow.** The same as for the Flatpak repository, with these names:
+
+| | Apt | Flatpak |
+|---|---|---|
+| Repository | `AndBible/deb` | `AndBible/flatpak` |
+| Release asset | `andbible-desktop-<tag>-amd64.deb` | `andbible-desktop-<tag>-linux-x64.tar.gz` |
+| Switch in `and-bible` | `APT_REPO_ENABLED` | `FLATPAK_REPO_ENABLED` |
+| Script output | `Apt: ...` | `Flatpak: ...` |
+| Environment secret | `APT_GPG_PRIVATE_KEY` | `FLATPAK_GPG_PRIVATE_KEY` |
+
+`scripts/github-release.sh` handles Apt right after Flatpak. The switches are independent, and a failed Flatpak dispatch
+does not stop Apt, but Ctrl-C during the Flatpak wait also skips Apt. They share one 30-minute wait for their release
+assets; if Flatpak uses all of it, Apt checks once. To dispatch by hand once the package is published:
+`gh workflow run publish.yml -R AndBible/deb -f tag=<tag>`. No Apt failure changes the GitHub release's exit status.
+
+`publish.yml` checks the package against GitHub's digest and its own name, architecture and version, and requires its
+build attestation: `desktop.yml` in this repository must have built it from the release tag. It then signs the metadata,
+installs, upgrades, starts and removes the app in clean containers of the three supported systems, and deploys to GitHub
+Pages. The site keeps the selected and the previous release, about 614 MB together, and must fit within 900 MB. A daily
+`check.yml` is the backup; if GitHub disables its schedule, run `gh workflow enable check.yml -R AndBible/deb`.
+
+**One-time setup (maintainer, on the host):** The empty repository `AndBible/deb`, the DNS record
+(`deb.andbible.org` CNAME `andbible.github.io`), GitHub Actions as the Pages source, the custom domain and its certificate
+were in place on 2026-12-23. Check with `gh api repos/AndBible/deb/pages`. The whole setup below was
+completed that day and the repository is live; the steps are kept for recovery.
+
+1. Push the prepared `main` branch, before storing the secret. The push starts a run that is expected to fail at **Sign and
+   assemble the site**, because the secret is missing. With the secret in place it would publish at once.
+
+   ```bash
+   git -C .local/repos/deb remote add origin git@github.com:AndBible/deb.git
+   git -C .local/repos/deb push -u origin main
+   ```
+
+2. Allow the `signing` environment only for `main`:
+
+   ```bash
+   gh api -X PUT repos/AndBible/deb/environments/signing --input - <<< '{"deployment_branch_policy":{"protected_branches":false,"custom_branch_policies":true}}'
+   gh api -X POST repos/AndBible/deb/environments/signing/deployment-branch-policies -f name=main
+   ```
+
+3. Store the secret (requires the maintainer's YubiKey), then move the encrypted key file to your own backup. It is the
+   only readable copy, see [Release secrets](release-secrets.md#apt-repository-signing-key).
+
+   ```bash
+   gpg --decrypt .local/release/andbible-apt-signing-key.asc.gpg | gh secret set APT_GPG_PRIVATE_KEY -R AndBible/deb --env signing
+   ```
+
+4. Bootstrap with `gh workflow run publish.yml -R AndBible/deb -f force=true`. `force` skips the live version check and
+   publishes only the newest release. When it is live, enable **Enforce HTTPS**
+   (`gh api -X PUT repos/AndBible/deb/pages -F https_enforced=true`) and compare the published package with the release:
+
+   ```bash
+   curl -fsS https://deb.andbible.org/version.txt
+   curl -fsSL https://deb.andbible.org/dists/stable/main/binary-amd64/Packages | grep -E '^(Filename|Size|SHA256):'
+   curl -fL https://deb.andbible.org/pool/main/a/andbible/andbible_<version>_amd64.deb | sha256sum
+   ```
+
+   **Stop here if Pages rejects or truncates the 307 MB file** (the deployment fails, or the size or digest differs).
+   Pages served it correctly on 2026-12-23. If that ever changes, move the files to other storage behind the same domain.
+5. Publish once more without `force`, so that the site also holds the previous release:
+   `gh workflow run publish.yml -R AndBible/deb`. This is also the first run that tests an upgrade.
+6. On a real Debian or Ubuntu desktop, follow the setup on <https://deb.andbible.org> and start the app from the menu.
+7. Only then run `gh variable set APT_REPO_ENABLED -R AndBible/and-bible --body true` and publish the user docs.
+
+**Rollback.** apt does not downgrade by itself: users who already have the bad version keep it until they run
+`sudo apt install andbible=<version>`. A fixed higher release is therefore the normal answer. To stop more users from
+getting the bad release meanwhile, withdraw it: add its versionCode to `withdrawn.txt` in `AndBible/deb` and push to
+`main`. The push publishes the highest build that is left, and the bad one is never published again, not even as the
+previous version. The switches stay on, and the fixed release is published in the normal way. A GitHub release here is
+immutable, so its package cannot be deleted instead. Details:
+[Roll back](https://github.com/AndBible/deb#roll-back) in the repository's README.
+
+**After a publish.** GitHub Pages serves the previous `InRelease` from its cache for some minutes. The job keeps the
+live index files, so `apt update` still works then. After two publishes within minutes, or one with
+`force=true`, `apt update` may fail for a few minutes.
+
+**Limits.** apt has no delta updates, so every install and update downloads 307 MB. The soft Pages limit of 100 GB per
+month is about 325 downloads. Beyond that, move the files to external storage behind the same domain and keep the key.
+The symptom table of the Flatpak repository above applies here too, with the package in place of the tarball.
 
 ### Flathub
 
@@ -393,7 +484,7 @@ The `andbible` snap (strict confinement, `packaging/snap/snapcraft.yaml`, writte
 
 ## Release train
 
-A push of `test-<build>`, `beta-<build>` or `production-<build>` runs the desktop workflow. Linux and Windows packages receive `-PdesktopReleaseKind=test`, `beta` or `production` from the tag; ordinary builds default to `dev`. Dev builds do not check for updates. Channels are ordered by stability, test < beta < production, and an installation is offered a newer release only on its own channel or a more stable one: test sees test, beta and production; beta sees beta and production; production sees production only. This selection uses the tag, not GitHub's prerelease flag. The parked Flathub build's bundle is a CI artifact, not a GitHub release asset. The official Flatpak repository repackages the Linux tarball listed below.
+A push of `test-<build>`, `beta-<build>` or `production-<build>` runs the desktop workflow. Linux and Windows packages receive `-PdesktopReleaseKind=test`, `beta` or `production` from the tag; ordinary builds default to `dev`. Dev builds do not check for updates. Channels are ordered by stability, test < beta < production, and an installation is offered a newer release only on its own channel or a more stable one: test sees test, beta and production; beta sees beta and production; production sees production only. This selection uses the tag, not GitHub's prerelease flag. The parked Flathub build's bundle is a CI artifact, not a GitHub release asset. The official Flatpak repository repackages the Linux tarball listed below, and the apt repository serves the `.deb`.
 
 The desktop release job waits up to 30 minutes for `build-apk.yml` to create the release, then uploads exactly these assets (`<tag>` is the full tag):
 
@@ -402,4 +493,4 @@ The desktop release job waits up to 30 minutes for `build-apk.yml` to create the
 - `andbible-desktop-<tag>-linux-x64.tar.gz`
 - `andbible-desktop-<tag>-x64.msi`
 
-The update check is available only to eligible GitHub builds, not Flatpak or MSIX. It asks for consent before contacting GitHub, and can be changed in Settings. With consent, it requests GitHub releases at most once per 24 hours; GitHub sees the IP address and `AndBible-Desktop/<version>` user agent. No cookies or device identifier are sent. Failures are silent. A newer release opens a prompt linking to GitHub; installation remains manual.
+The update check is available only to eligible GitHub builds, not Flatpak, snap or MSIX. A production `.deb` install checks only while our apt source, `/etc/apt/sources.list.d/andbible.sources`, is absent; with the source, apt updates the app. A source with `Enabled: no`, which an Ubuntu release upgrade adds, counts as absent. Beta and test `.deb` builds always check, because the apt repository has production releases only. It asks for consent before contacting GitHub, and can be changed in Settings. With consent, it requests GitHub releases at most once per 24 hours; GitHub sees the IP address and `AndBible-Desktop/<version>` user agent. No cookies or device identifier are sent. Failures are silent. A newer release opens a prompt linking to GitHub; installation remains manual.
