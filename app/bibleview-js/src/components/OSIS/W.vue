@@ -30,7 +30,7 @@
   </template>
   <template v-else>
     <span v-if="(showStrongsHidden && lemma) || (showStrongsHidden && config.showMorphology && morph)" :class="{isHighlighted, 'has-strongs': !!lemma}"  class="highlight-transition" @click="goToLink($event, formatLink(lemma, morph))"><slot/></span>
-    <span v-else-if="(showStrongs && lemma) || (showStrongs && config.showMorphology && morph)" :class="{isHighlighted, 'has-strongs': !!lemma}"  class="highlight-transition link-style" @click="goToLink($event, formatLink(lemma, morph))"><slot/></span>
+    <span v-else-if="(showStrongs && lemma) || (showStrongs && config.showMorphology && morph)" :class="{isHighlighted, 'has-strongs': !!lemma, 'strongs-unsure': isUnsure}"  class="highlight-transition link-style" @click="goToLink($event, formatLink(lemma, morph))"><slot/></span>
     <span v-else :class="{'has-strongs': !!lemma}"><slot/></span>
   </template>
 </template>
@@ -41,9 +41,10 @@ import {addEventFunction, EventPriorities} from "@/utils";
 import {computed, inject, ref} from "vue";
 import {strongsModes} from "@/composables/config";
 import {exportModeKey, ordinalHighlightKey} from "@/types/constants";
+import {parseLemma, parseLemmaItems} from "@/utils/strongs-lemma";
 
 const props = defineProps<{
-    lemma?: string // example: strong:H8064 lemma.TR:XXXXX
+    lemma?: string // examples: strong:H8064 lemma.TR:XXXXX, strong:H01961 strong.unsure:H01961 strong.alt:H0935
     morph?: string // example: strongMorph:TH8792
     src?: string
     n?: string
@@ -59,29 +60,28 @@ const {strings, config} = useCommon();
 const isHighlighted = ref(false);
 const {addCustom, resetHighlights} = inject(ordinalHighlightKey)!;
 
-function prep(string: string): string[] {
-    let remainingString = string;
-    const res: string[] = []
-    do {
-        const match = remainingString.match(/([^ :]+:)([^:]+)$/)
-        if (!match) return res;
-        const s = match[0]
-        res.push(s);
-        remainingString = remainingString.slice(0, remainingString.length - s.length)
-    } while (remainingString.trim().length > 0)
-    return res;
-}
+const isUnsure = computed(() => !!props.lemma && parseLemma(props.lemma).numbers.some(n => n.unsure));
 
 function formatName(string: string): string {
-    return prep(string).filter(s => !s.startsWith("lemma.TR:")).map(s => s.match(/([^ :]+:)[HG0 ]*([^:]+) *$/)![2].trim()).join(",")
+    return parseLemmaItems(string)
+        .filter(({raw}) => !raw.startsWith("lemma.TR:"))
+        .map(({raw, strongs}) => raw.match(/([^ :]+:)[HG0 ]*([^:]+) *$/)![2].trim() + (strongs?.unsure ? "?" : ""))
+        .join(",")
 }
 
 function formatLink(first?: string, second?: string): string {
     const linkBodies = [];
 
     function toArgs(string: string): string {
-        // Some OSIS modules (e.g. SpaRV1909) use Strong: instead of strong:.
-        return prep(string).map(s => s.trim().replace(/^strong:/i, "strong:").replace(/ /g, "_").replace(/:/g, "=")).join("&");
+        return parseLemmaItems(string).flatMap(({raw, strongs}) => {
+            if (!strongs) return [raw.trim().replace(/:/g, "=")];
+            const {number, unsure, alternatives} = strongs;
+            const args = [`strong=${number}`];
+            if (unsure) {
+                args.push(`strong-unsure=${number}`, ...alternatives.map(alt => `strong-alt=${number}.${alt}`));
+            }
+            return args;
+        }).map(s => s.replace(/ /g, "_")).join("&");
     }
 
     if (first) {
@@ -92,6 +92,7 @@ function formatLink(first?: string, second?: string): string {
     }
     // Link format:
     // ab-w://?robinson=x&strong=y&strong=z, x and y have ' ' replaced to '_'.
+    // An uncertain number y adds strong-unsure=y and, for each alternative a, strong-alt=y.a
     return "ab-w://?" + linkBodies.join("&")
 }
 
@@ -121,6 +122,15 @@ const showStrongsSeparately = computed(() => !exportMode.value && config.strongs
   [lang=he], [lang=hbo] & {
     text-decoration-style: solid;
     text-decoration-color: hsla(var(--text-color-h), var(--text-color-s), var(--text-color-l), 0.5);
+  }
+}
+
+// Uncertain Strong's number: told apart by shape, not colour, so that it works in every theme.
+.strongs-unsure.link-style {
+  text-decoration-style: dashed;
+
+  [lang=he] &, [lang=hbo] & {
+    text-decoration-style: dashed;
   }
 }
 

@@ -219,6 +219,52 @@ describe("OsisSegment.vue", () => {
         wrapper.unmount();
     });
 
+    describe("uncertain Strong's numbers", () => {
+        const unsure = "strong:H01961 strong.unsure:H01961 strong.alt:H0935";
+
+        function mountWord(lemma, mode, attributes = "") {
+            return mountOsisSegment(`<w lemma="${lemma}"${attributes}>word</w>`, {strongsMode: strongsModes[mode]});
+        }
+
+        it.each([
+            ["strong:H01961", "1961", "ab-w://?strong=H01961"],
+            [unsure, "1961?", "ab-w://?strong=H01961&strong-unsure=H01961&strong-alt=H01961.H0935"],
+            ["Strong:H01961 Strong.unsure:H01961", "1961?", "ab-w://?strong=H01961&strong-unsure=H01961"],
+            [`${unsure} strong.alt:H01`, "1961?",
+                "ab-w://?strong=H01961&strong-unsure=H01961&strong-alt=H01961.H0935&strong-alt=H01961.H01"],
+            [`${unsure} strong:H0776`, "776,1961?",
+                "ab-w://?strong=H0776&strong=H01961&strong-unsure=H01961&strong-alt=H01961.H0935"],
+            ["strong:G2258 strong.base:G1510", "2258", "ab-w://?strong=G2258"],
+        ])("links mode marks only the uncertain number: %s", (lemma, text, href) => {
+            const wrapper = mountWord(lemma, "links");
+            expect(wrapper.findAll("a.strongs")).toHaveLength(1);
+            expect(wrapper.get("a.strongs").text()).toBe(text);
+            expect(wrapper.get("a.strongs").attributes("href")).toBe(href);
+            wrapper.unmount();
+        });
+
+        it("keeps the morphology in the link of an uncertain number", () => {
+            const wrapper = mountWord(unsure, "links", ' morph="robinson:V-IAI-3S"');
+            expect(wrapper.get("a.strongs").attributes("href")).toBe(
+                "ab-w://?strong=H01961&strong-unsure=H01961&strong-alt=H01961.H0935&robinson=V-IAI-3S");
+            wrapper.unmount();
+        });
+
+        it.each([
+            ["inline", unsure, true],
+            ["inline", `${unsure} strong:H0776`, true],
+            ["inline", "strong:H01961", false],
+            ["hidden", unsure, false],
+        ])("%s mode, %s: dashed underline class %s", (mode, lemma, dashed) => {
+            const wrapper = mountWord(lemma, mode);
+            const word = wrapper.get(".has-strongs");
+            expect(word.classes("strongs-unsure")).toBe(dashed);
+            expect(word.classes("link-style")).toBe(mode === "inline");
+            expect(word.text()).toBe("word");
+            wrapper.unmount();
+        });
+    });
+
     it("collects converted MyBible commentary links for Open all (#2520)", () => {
         // The OSIS output of the SQLite commentary fixture in MyBibleBookReaderTest.
         const referenceCollector = useReferenceCollector();
