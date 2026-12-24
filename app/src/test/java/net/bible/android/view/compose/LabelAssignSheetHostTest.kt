@@ -218,6 +218,7 @@ class LabelAssignSheetHostTest {
         val list = realBookmarksController(activity, navigated)
         val host = activity.appHosts.bookmark
 
+        idleUntil("the list to load") { !list.loading.value }
         list.enterSelection(a.id.toString())
         list.toggleSelection(b.id.toString())
         list.assignSelected()
@@ -241,6 +242,7 @@ class LabelAssignSheetHostTest {
     ): Pair<LabelAssignSheetSession, ManageLabelsController> {
         loadBookmarkRows()
         val list = realBookmarksController(activity, mutableListOf())
+        idleUntil("the list to load") { !list.loading.value }
         list.enterSelection(bookmarks.first().id.toString())
         bookmarks.drop(1).forEach { list.toggleSelection(it.id.toString()) }
         list.assignSelected()
@@ -311,6 +313,7 @@ class LabelAssignSheetHostTest {
         val list = realBookmarksController(activity, mutableListOf())
         val host = activity.appHosts.bookmark
 
+        idleUntil("the list to load") { !list.loading.value }
         list.enterSelection(a.id.toString())
         list.toggleSelection(b.id.toString())
         list.assignSelected()

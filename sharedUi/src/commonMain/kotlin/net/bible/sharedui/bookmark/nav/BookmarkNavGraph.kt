@@ -173,7 +173,7 @@ class LabelEditDeps(
  *   classic passed the one string to both.
  *
  * - [subscribeSyncEvents] is classic's bus `register(this) { onMain<BookmarksUpdatedViaSyncEvent>
- *   { controller.refresh() } }` / `unregister` pair (`:99`, `:149`), as a `DisposableEffect` in this
+ *   { controller.refresh() } }` (here keeping the selection of the rows still shown) / `unregister` pair (`:99`, `:149`), as a `DisposableEffect` in this
  *   arm -- the seam shape [net.bible.sharedui.readingplan.nav.DailyReadingDeps.subscribeEvents]
  *   established, and route-scoped for its reason: the token is per-subscription, so an unsubscribe
  *   can never take another cluster's listeners down with it.
@@ -430,7 +430,7 @@ fun NavGraphBuilder.bookmarkNavGraph(navController: NavHostController, deps: Boo
         // BookmarksDeps.subscribeSyncEvents. Keyed on the controller so a rebuilt controller is the
         // one a sync refreshes.
         DisposableEffect(controller) {
-            val unsubscribe = d.subscribeSyncEvents { controller.refresh() }
+            val unsubscribe = d.subscribeSyncEvents { controller.refresh(keepSelection = true) }
             onDispose { unsubscribe() }
         }
 

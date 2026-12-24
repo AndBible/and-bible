@@ -182,6 +182,7 @@ class BookmarksLabelResultEventTest {
      */
     private fun applyLabelsFromTheBookmarksListTo(
         bookmarks: List<BookmarkEntities.BaseBookmarkWithNotes>,
+        whileTheSheetIsOpen: () -> Unit = {},
     ): BookmarkEntities.Label {
         val activity = host()
         seedBookmarksSession(activity)
@@ -194,6 +195,7 @@ class BookmarksLabelResultEventTest {
             selectedLabels = mutableSetOf(label.id),
         ).toJSON()
 
+        whileTheSheetIsOpen()
         applyManageLabelsResult(activity, ManageLabelsResult(payload))
         return label
     }
@@ -289,6 +291,32 @@ class BookmarksLabelResultEventTest {
             }
         } finally {
             subscription.cancel()
+        }
+    }
+
+    /** A sync can delete a bookmark under the open label sheet: the others still get the labels (issue #4365). */
+    @Test
+    fun aBookmarkDeletedUnderTheOpenSheetIsLeftOutOfTheAssignment() {
+        val bookmarks = twoBookmarks()
+
+        val seen = mutableListOf<BookmarkChange.BookmarksUpserted>()
+        val latch = CountDownLatch(1)
+        var subscription: net.bible.sharedcore.event.Subscription? = null
+        try {
+            applyLabelsFromTheBookmarksListTo(bookmarks) {
+                runBlocking { bookmarkControl().deleteBookmark(bookmarks.last()) }
+                subscription = bookmarkControl().changes.subscribe { change ->
+                    if (change is BookmarkChange.BookmarksUpserted) {
+                        seen += change
+                        latch.countDown()
+                    }
+                }
+            }
+
+            assertTrue("the surviving bookmark was not written", latch.await(5, TimeUnit.SECONDS))
+            assertEquals(listOf(bookmarks.first().id), seen.single().bookmarks.map { it.id })
+        } finally {
+            subscription?.cancel()
         }
     }
 }
