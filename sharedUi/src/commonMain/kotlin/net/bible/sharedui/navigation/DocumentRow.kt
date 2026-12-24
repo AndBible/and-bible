@@ -39,10 +39,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -245,6 +248,8 @@ private fun buildSubtitle(
     append(source.filter { it.isNotEmpty() }.joinToString(" · "))
 }
 
+private val RING_WIDTH = 3.dp
+
 /**
  * The trailing status affordance, driven by [DocRow.installStatus].
  *
@@ -262,11 +267,21 @@ private fun InstallAffordance(
 ) {
     if (row.installStatus == DocInstallStatus.BEING_INSTALLED) {
         if (row.parentDocId != null) {
+            // In pure monochrome the default track is the paper colour, where nothing would show at 0 %. Grey is not
+            // allowed there, so the track is a thin ink circle under the thicker progress arc.
+            val mono = isPureMonochrome()
+            val ink = MaterialTheme.colorScheme.onSurface
             Box(modifier = Modifier.size(48.dp), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator(
                     progress = { row.percentDone / 100f },
-                    modifier = Modifier.size(36.dp),
-                    strokeWidth = 3.dp,
+                    modifier = Modifier.size(36.dp).drawBehind {
+                        if (mono) {
+                            val radius = (size.minDimension - RING_WIDTH.toPx()) / 2
+                            drawCircle(ink, radius, style = Stroke(1.dp.toPx()))
+                        }
+                    },
+                    strokeWidth = RING_WIDTH,
+                    trackColor = if (mono) Color.Transparent else ProgressIndicatorDefaults.circularDeterminateTrackColor,
                 )
                 IconButton(onClick = onCancel) {
                     Icon(Icons.Filled.Close, contentDescription = LocalStrings.current.cancel, modifier = Modifier.size(18.dp))
