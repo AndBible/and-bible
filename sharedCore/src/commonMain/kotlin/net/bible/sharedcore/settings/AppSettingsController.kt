@@ -159,9 +159,7 @@ class AppSettingsController(
                 summary = labels.strongsGreekNumberingSummary,
                 entries = StrongsNumbering.entries.map { SettingsItem.Choice(it.name, strongsNumberingLabel(it)) },
                 selectedValue = s.strongsNumbering.name,
-                // The row shows only the value by default; this setting needs its explanation too.
-                selectedValueSummary = "${labels.strongsGreekNumberingSummary}\n${strongsNumberingLabel(s.strongsNumbering)}",
-                summaryMaxLines = Int.MAX_VALUE,
+                summaryInDialog = true,
                 visible = s.hasAnyDictionary,
                 iconKey = STRONGS_GREEK_NUMBERING_KEY,
             ),

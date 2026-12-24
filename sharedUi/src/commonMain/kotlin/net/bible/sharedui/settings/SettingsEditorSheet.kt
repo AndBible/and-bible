@@ -310,6 +310,7 @@ fun GenericSettingsEditorSheet(
                         selectedValue = row.selectedValue,
                         // A single-choice pick commits and closes, exactly as the dialog's row onClick did.
                         onSelect = { onListChoice(row.key, it); editor.pop() },
+                        explanation = row.summary.takeIf { row.summaryInDialog },
                     )
                 }
             }

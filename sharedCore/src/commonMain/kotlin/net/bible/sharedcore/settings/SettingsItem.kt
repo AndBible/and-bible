@@ -37,6 +37,8 @@ sealed interface SettingsItem {
         /** Overrides the selected label in the row, without changing the labels in the choice dialog. */
         val selectedValueSummary: String? = null,
         val summaryMaxLines: Int = 1,
+        /** Shows [summary] above the choices in the choice dialog. The row itself shows only the selected label. */
+        val summaryInDialog: Boolean = false,
     ) : SettingsItem
 
     /** Opens a text/numeric editor dialog. [value] is the current display value. */

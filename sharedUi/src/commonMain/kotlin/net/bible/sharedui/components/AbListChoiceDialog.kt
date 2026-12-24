@@ -64,10 +64,18 @@ fun AbListChoiceContent(
     // `SettingsEditorSheet`, `AiConnectionSettingsScreen` and two golden tests — are untouched and
     // their goldens stay byte-identical.
     scrollState: ScrollState = rememberScrollState(),
+    /** Explains the setting above the choices. It scrolls with them, so a large font cannot push them out of reach. */
+    explanation: String? = null,
 ) {
     Column(
         modifier = Modifier.sheetScroll(scrollState).then(modifier),
     ) {
+        if (explanation != null) Text(
+            explanation,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+        )
         choices.forEach { choice ->
             val selected = choice.value == selectedValue
             Row(
