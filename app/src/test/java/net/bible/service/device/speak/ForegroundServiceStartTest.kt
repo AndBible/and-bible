@@ -20,14 +20,18 @@ import android.app.ForegroundServiceStartNotAllowedException
 import android.content.Intent
 import net.bible.android.TEST_SDK
 import net.bible.android.TestBibleApplication
+import net.bible.android.control.speak.SpeakChange
 import net.bible.android.control.speak.SpeakChanges
 import net.bible.android.control.speak.SpeakPlaybackState
 import net.bible.service.common.CommonUtils
+import org.crosswire.jsword.book.Book
+import org.crosswire.jsword.passage.Key
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.mockito.Mockito.mock
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowLooper
@@ -67,5 +71,31 @@ class ForegroundServiceStartTest {
         assertEquals("tried again", 2, starts.size)
         speakState(speaking = true)
         assertEquals("already running", 2, starts.size)
+    }
+
+    private fun progress() {
+        SpeakChanges.notifyProgress(SpeakChange.Progress(mock(Book::class.java), mock(Key::class.java), speakCommand = null))
+        ShadowLooper.idleMainLooper()
+    }
+
+    /** Uninterrupted speech sends no new state; the start is allowed again once the app is open. */
+    @Test fun aRefusedStartIsTriedAgainAsSpeechGoesOn() {
+        progress()
+        assertEquals("nothing was refused", 0, starts.size)
+        speakState(speaking = true)
+        progress()
+        assertEquals("tried again", 2, starts.size)
+        refuse = false
+        progress()
+        progress()
+        assertEquals("already running", 3, starts.size)
+    }
+
+    @Test fun aRefusedStartIsForgottenWhenSpeechPauses() {
+        speakState(speaking = true)
+        SpeakChanges.notifyState(SpeakPlaybackState.PAUSED)
+        ShadowLooper.idleMainLooper()
+        progress()
+        assertEquals(1, starts.size)
     }
 }

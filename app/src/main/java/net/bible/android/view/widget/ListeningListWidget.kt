@@ -30,6 +30,7 @@ import android.widget.RemoteViews
 import androidx.glance.color.ColorProviders
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -52,8 +53,14 @@ internal const val LISTENING_WIDE_DP = 180
 /** How long the first drawing of a new process waits for the bookmarks, so it does not show an empty list first. */
 private const val FIRST_DRAWING_TIMEOUT_MS = 4_000L
 
-/** How long a broadcast is kept open for a drawing; the system counts one of 10 s as not responding. */
-private const val BROADCAST_TIMEOUT_MS = 8_000L
+/** How long a broadcast is kept open for its work; the system counts one of 10 s as not responding. */
+internal const val BROADCAST_TIMEOUT_MS = 8_000L
+
+/** Ends the broadcast when [job] is done, or after [BROADCAST_TIMEOUT_MS]: slower work goes on without it. */
+internal fun CoroutineScope.finishAfter(job: Job, finish: () -> Unit) = launch {
+    withTimeoutOrNull(BROADCAST_TIMEOUT_MS) { job.join() }
+    finish()
+}
 
 /**
  * Draws the Listening list widget: the speak bookmarks as a list, tap a row to speak from it.
@@ -65,7 +72,7 @@ private const val BROADCAST_TIMEOUT_MS = 8_000L
  */
 internal object ListeningListWidget {
     /** Keeps a drawing made from an older state from being sent after a newer one. */
-    private val drawing = Mutex()
+    internal val drawing = Mutex()
 
     /** Redraws every placed widget; replaceable in tests. */
     internal var updateAll: suspend (Context) -> Unit = { update(it, placed(it)) }
@@ -166,10 +173,7 @@ abstract class ListeningListReceiver : AppWidgetProvider() {
                 Log.e(TAG, "Could not draw the Listening list", e)
             }
         }
-        scope.launch {
-            withTimeoutOrNull(BROADCAST_TIMEOUT_MS) { job.join() } // a slower drawing goes on without the broadcast
-            pending?.finish()
-        }
+        scope.finishAfter(job) { pending?.finish() }
     }
 
     private companion object {

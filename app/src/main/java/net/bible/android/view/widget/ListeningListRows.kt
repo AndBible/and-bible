@@ -32,6 +32,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.glance.color.ColorProviders
 import androidx.glance.unit.ColorProvider
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import net.bible.android.activity.R
@@ -89,7 +90,9 @@ internal object ListeningListRows {
         if (ids.isEmpty()) return
         withContext(Dispatchers.IO) { // Android 15+ collects the rows in this call
             @Suppress("DEPRECATION")
-            AppWidgetManager.getInstance(context).notifyAppWidgetViewDataChanged(ids, R.id.listening_rows)
+            ListeningListWidget.drawing.withLock { // there it also sends the drawing it read before collecting them
+                AppWidgetManager.getInstance(context).notifyAppWidgetViewDataChanged(ids, R.id.listening_rows)
+            }
         }
     }
 

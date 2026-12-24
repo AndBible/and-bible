@@ -45,6 +45,39 @@ class WidgetFontScaleChangeTest {
         }
     }
 
+    /** Counts the redraws a switch to dark mode asks for. */
+    private fun redrawsOfANightSwitch(): Int {
+        val app = BibleApplication.application
+        val koin = KoinPlatform.getKoin()
+        val original = KoinFactorySnapshot.of<AppCoroutineScope>(koin)
+        var launched = 0
+        val scope = AppCoroutineScope(SupervisorJob() + object : CoroutineDispatcher() {
+            override fun dispatch(context: CoroutineContext, block: Runnable) { launched++ }
+        })
+        val override = module { single<AppCoroutineScope> { scope } }
+        koin.loadModules(listOf(override))
+        fun configure(night: Int) = app.onConfigurationChanged(Configuration(app.resources.configuration).apply {
+            uiMode = (uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or night
+        })
+        try {
+            configure(Configuration.UI_MODE_NIGHT_NO)
+            launched = 0
+            configure(Configuration.UI_MODE_NIGHT_YES)
+            configure(Configuration.UI_MODE_NIGHT_YES)
+            return launched
+        } finally {
+            configure(Configuration.UI_MODE_NIGHT_NO)
+            koin.unloadModules(listOf(override))
+            original.restore()
+        }
+    }
+
+    /** Before Android 12 a drawing has fixed colours: rows fetched after the switch would not match the card. */
+    @Config(sdk = [30])
+    @Test fun aNightSwitchRedrawsTheWidgetsOnOlderAndroid() = assertEquals(1, redrawsOfANightSwitch())
+
+    @Test fun aNightSwitchNeedsNoRedrawWhereTheLauncherResolvesTheColours() = assertEquals(0, redrawsOfANightSwitch())
+
     @Test fun fontScaleChangesRequestOneWidgetUpdateButOtherConfigurationChangesDoNot() {
         val app = BibleApplication.application
         val koin = KoinPlatform.getKoin()

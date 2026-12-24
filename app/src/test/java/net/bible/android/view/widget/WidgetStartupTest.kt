@@ -17,6 +17,7 @@
 package net.bible.android.view.widget
 
 import android.content.Context
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
 import net.bible.android.TEST_SDK
@@ -156,6 +157,70 @@ class WidgetStartupTest {
             WidgetUpdater.stop()
             WidgetUpdater.redraw = original
         }
+    }
+
+    @Test fun aWidgetThatCannotBeDrawnDoesNotStopTheOthers() = runBlocking {
+        val drawn = mutableListOf<Int>()
+        val original = WidgetUpdater.redraw
+        val originalList = ListeningListWidget.updateAll
+        WidgetUpdater.redraw = { _, context, id ->
+            val number = androidx.glance.appwidget.GlanceAppWidgetManager(context).getAppWidgetId(id)
+            if (number == 1) throw IllegalArgumentException("Invalid AppWidget ID.")
+            drawn += number
+        }
+        ListeningListWidget.updateAll = { drawn += 0 }
+        try {
+            context.placeWidget(1, SpeakWidgetManager.SmallSpeakControlWidget::class.java)
+            context.placeWidget(2, SpeakWidgetManager.LargeSpeakControlWidget::class.java)
+            context.placeWidget(3, SpeakWidgetManager.SpeakTextControlWidget::class.java)
+            WidgetUpdater.refreshAll(context)
+            assertEquals(listOf(2, 3, 0), drawn)
+        } finally {
+            WidgetUpdater.redraw = original
+            ListeningListWidget.updateAll = originalList
+        }
+    }
+
+    @Test fun aFailedListDrawingIsSentAgainWithTheNextState() = runBlocking {
+        val rows = listOf(net.bible.android.control.widget.ListeningRow("id", "Genesis 1:1", "KJV", false, 0, false))
+        val original = ListeningListWidget.updateAll
+        val sentBefore = WidgetUpdater.sentRows
+        var drawings = 0
+        try {
+            WidgetUpdater.sentRows = emptyList()
+            ListeningListWidget.updateAll = { drawings++; if (drawings == 1) throw IllegalStateException("database is locked") }
+            assertTrue(runCatching { WidgetUpdater.followListeningList(context, rows) }.isFailure)
+            WidgetUpdater.followListeningList(context, rows)
+            assertEquals("drawn again after the failure", 2, drawings)
+            WidgetUpdater.followListeningList(context, rows)
+            assertEquals("nothing left to send", 2, drawings)
+        } finally {
+            ListeningListWidget.updateAll = original
+            WidgetUpdater.sentRows = sentBefore
+        }
+    }
+
+    /** On Android 15+ a row refresh sends the whole drawing it read before: between a resize and its drawing it would undo it. */
+    @Test fun aRowRefreshWaitsForADrawingInProgress() = runBlocking {
+        context.placeWidget(1, SpeakWidgetManager.SpeakBookmarkWidget::class.java)
+        ListeningListWidget.drawing.lock()
+        val refresh = launch(kotlinx.coroutines.Dispatchers.Default) { ListeningListRows.refresh(context) }
+        try {
+            kotlinx.coroutines.delay(300)
+            assertTrue("the refresh did not wait", refresh.isActive)
+        } finally {
+            ListeningListWidget.drawing.unlock()
+        }
+        assertNotNull("the refresh never ended", withTimeoutOrNull(10_000) { refresh.join(); true })
+    }
+
+    @Test fun aBroadcastEndsInTimeEvenWhenItsWorkGoesOn() = kotlinx.coroutines.test.runTest {
+        val work = kotlinx.coroutines.CompletableDeferred<Unit>()
+        var ended = -1L
+        finishAfter(work) { ended = testScheduler.currentTime }.join()
+        assertEquals(BROADCAST_TIMEOUT_MS, ended)
+        finishAfter(work.also { it.complete(Unit) }) { ended = testScheduler.currentTime - BROADCAST_TIMEOUT_MS }.join()
+        assertEquals("finished work ends it at once", 0L, ended)
     }
 
     @Test fun deletingTheLastWidgetStopsTheProducerWithoutThrowing() = runBlocking {

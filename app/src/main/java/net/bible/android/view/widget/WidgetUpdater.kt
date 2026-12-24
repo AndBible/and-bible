@@ -27,6 +27,7 @@ import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.provideContent
 import androidx.glance.appwidget.updateAll
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -38,8 +39,11 @@ import net.bible.android.control.widget.SpeakWidgetState
 import net.bible.android.control.widget.SpeakWidgetStateProducer
 import net.bible.android.control.widget.WidgetStrings
 import net.bible.service.common.CommonUtils
+import net.bible.sharedcore.log.Log
 import net.bible.sharedcore.platform.AppCoroutineScope
 import org.koin.mp.KoinPlatform
+
+private const val TAG = "WidgetUpdater"
 
 /** Whether the app opened for a widget draw (#4112: false means damaged data) and whether the monochrome setting is on. */
 internal data class WidgetEntry(val appOpens: Boolean, val mono: Boolean)
@@ -88,7 +92,7 @@ object WidgetUpdater {
     internal val mono = MutableStateFlow(false)
 
     /** The Listening list rows as last sent; null until this process has sent any. */
-    @Volatile private var sentRows: List<ListeningRow>? = null
+    @Volatile internal var sentRows: List<ListeningRow>? = null
 
     /** Starts the producer and the redraw loop; idempotent. */
     @Synchronized
@@ -198,19 +202,25 @@ object WidgetUpdater {
         val glance = GlanceAppWidgetManager(context)
         for (receiver in receivers) {
             for (id in AppWidgetManager.getInstance(context).getAppWidgetIds(ComponentName(context, receiver))) {
-                redraw(widget, context, glance.getGlanceIdBy(id))
+                try {
+                    redraw(widget, context, glance.getGlanceIdBy(id))
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) { // e.g. removed meanwhile; the others still need their drawing
+                    Log.e(TAG, "Could not redraw widget $id", e)
+                }
             }
         }
     }
 
     /** What a change to [rows] needs: a new drawing when the list appears or disappears, otherwise only new rows. */
-    private suspend fun followListeningList(context: Context, rows: List<ListeningRow>) {
+    internal suspend fun followListeningList(context: Context, rows: List<ListeningRow>) {
         val before = sentRows
-        sentRows = rows
         when {
             before == null || before.isEmpty() != rows.isEmpty() -> refreshListeningList(context, rows.isNotEmpty())
             before != rows -> ListeningListRows.refresh(context)
         }
+        sentRows = rows // only now: a failed update is sent again with the next state
     }
 
     /** Redraws the Listening list. Its rows are fetched apart: a list that is already on screen keeps the ones it has. */

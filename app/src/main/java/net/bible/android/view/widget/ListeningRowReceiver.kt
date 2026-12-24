@@ -39,15 +39,14 @@ class ListeningRowReceiver : BroadcastReceiver() {
         if (!toggle && bookmarkId == null) return // the footer of a shortened list
         // goAsync() is null when the receiver is not run by a broadcast (a direct call, a test).
         val pending = goAsync()
-        scope.launch {
+        val job = scope.launch {
             try {
                 if (toggle) runWhenAppOpens { WidgetCommands.current.togglePlayPause() } else speakFromBookmark(bookmarkId!!)
             } catch (e: Exception) {
                 Log.e(TAG, "Row tap failed", e)
-            } finally {
-                pending?.finish()
             }
         }
+        scope.finishAfter(job) { pending?.finish() }
     }
 
     companion object {
