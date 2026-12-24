@@ -177,7 +177,8 @@ other button opens the *Documents* sheet, which lists commentaries, dictionaries
 general books and maps. The tabs are *Recent*, *This verse* and *All* (grouped
 under a heading for each document type), and *All documents…* at the bottom opens
 the full document list. A tab with no documents is
-not shown. If only two Bibles (or books) are available for the current verse, the
+not shown. The Bible sheet opens on *All* until you pick another tab; each sheet then opens on the tab
+you picked last. If only two Bibles (or books) are available for the current verse, the
 button switches directly to the other one instead; if none are, it opens the full
 document list.
 

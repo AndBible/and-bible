@@ -16,6 +16,10 @@ class SearchResultsController(
     private val _scriptureShown = MutableStateFlow(true); val scriptureShown = _scriptureShown.asStateFlow()
     private val _toggleVisible = MutableStateFlow(false); val scriptureToggleVisible = _toggleVisible.asStateFlow()
     private val _error = MutableStateFlow<String?>(null); val error = _error.asStateFlow()
+    private val _failed = MutableStateFlow(false)
+
+    /** The last search ended without a result: an error (also after [dismissError]) or a cancellation. */
+    val failed = _failed.asStateFlow()
     private val _selectedTranslations = MutableStateFlow<List<String>>(emptyList())
     val selectedTranslations = _selectedTranslations.asStateFlow()
     private val _candidates = MutableStateFlow<List<BibleOption>>(emptyList())
@@ -29,6 +33,7 @@ class SearchResultsController(
     // Cancellation is cooperative; generation also fences a blocking service's late completion.
     private fun retireSearch(): Long {
         generation++
+        _failed.value = false
         searchJob?.cancel()
         searchJob = null
         return generation
@@ -39,8 +44,10 @@ class SearchResultsController(
         _error.value = null
         _loading.value = true
         searchJob = scope.launch {
+            var completed = false
             try {
                 val result = service.searchMulti(request)
+                completed = true
                 if (owner == generation) {
                     _results.value = result
                     cache.put(request, result)
@@ -50,7 +57,10 @@ class SearchResultsController(
             } catch (e: Exception) {
                 if (owner == generation) _error.value = e.message ?: "error"
             } finally {
-                if (owner == generation) _loading.value = false
+                if (owner == generation) {
+                    _failed.value = !completed
+                    _loading.value = false
+                }
             }
         }
     }

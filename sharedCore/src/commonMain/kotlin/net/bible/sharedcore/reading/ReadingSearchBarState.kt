@@ -46,10 +46,12 @@ data class ReadingSearchBarState(
     val recentTerms: List<String> = emptyList(),
     val recentMenuOpen: Boolean = false,
     val imeRequest: SearchFieldImeRequest? = null,
-    /** There are results to go back to — the toolbar's leading icon becomes the results button. */
+    /** There are results to go back to: once the text is searched, the row's action button shows them. */
     val resultsAvailable: Boolean = false,
     /** This session is searching an EPUB, which decides which help text the ⋮ menu shows. */
     val forEpub: Boolean = false,
+    /** The text in the field is not the one last searched, so a visible way to search it is needed (#4368). */
+    val submitPending: Boolean = false,
 ) {
     /**
      * A blank query must not reach Lucene: classic `SearchControl.validateQuery` rejects it, and an
@@ -58,16 +60,20 @@ data class ReadingSearchBarState(
     val submitEnabled: Boolean get() = query.isNotBlank()
 
     /**
-     * Which affordance the field's leading icon offers. The two are wanted in disjoint situations —
-     * history when there is nothing to go back to, results once a query has been run (spec D6) — and
-     * the toolbar row has no slot for both.
+     * What the row's one action button beside the field does. The three are wanted in disjoint situations: search
+     * while there is unsearched text, the results once it is searched, the history while the field is blank. One
+     * button that is always there keeps the row still when the situation changes: a second tap on Search must not
+     * land on Clear (#4368), and a 320 dp row has no width for a second button. While the button is not
+     * [SearchBarAction.ShowResults], the results stay reachable from the row's overflow menu.
+     *
+     * With nothing to offer (a blank field and no history) it is a disabled Search, see [submitEnabled].
      */
-    val leadingAction: SearchFieldLeadingAction get() = when {
-        resultsAvailable && query.isNotBlank() -> SearchFieldLeadingAction.ShowResults
-        recentTerms.isNotEmpty() -> SearchFieldLeadingAction.RecentTerms
-        else -> SearchFieldLeadingAction.None
+    val action: SearchBarAction get() = when {
+        !submitEnabled -> if (recentTerms.isNotEmpty()) SearchBarAction.RecentTerms else SearchBarAction.Search
+        resultsAvailable && !submitPending -> SearchBarAction.ShowResults
+        else -> SearchBarAction.Search
     }
 }
 
-/** @see ReadingSearchBarState.leadingAction */
-enum class SearchFieldLeadingAction { None, RecentTerms, ShowResults }
+/** @see ReadingSearchBarState.action */
+enum class SearchBarAction { Search, RecentTerms, ShowResults }

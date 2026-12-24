@@ -61,6 +61,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.foundation.text.BasicTextField
 import net.bible.sharedui.components.CappedBarFontScale
+import net.bible.sharedui.components.TWO_ROW_BAR_FONT_SCALE_CAP
 import net.bible.sharedui.components.UncappedFontScale
 import net.bible.sharedui.components.rememberControllerText
 import androidx.compose.foundation.text.KeyboardActions
@@ -121,8 +122,8 @@ import net.bible.sharedcore.docs.DocsLink
 import net.bible.sharedcore.docs.HelpLinks
 import net.bible.sharedcore.reading.OptionsMenuItem
 import net.bible.sharedcore.reading.ReadingSearchBarState
+import net.bible.sharedcore.reading.SearchBarAction
 import net.bible.sharedcore.reading.SearchFieldImeRequest
-import net.bible.sharedcore.reading.SearchFieldLeadingAction
 import net.bible.sharedcore.reading.ToolbarButton
 import net.bible.sharedcore.reading.ToolbarState
 import net.bible.sharedcore.reading.TOOLBAR_BUTTON_WIDTH_DP
@@ -378,6 +379,7 @@ fun ReadingToolbar(
     // toolbar, exactly as the normal row does.
     if (searchBar != null && searchBarCallbacks != null) {
         val strings = LocalStrings.current
+        val hintColor = if (mono) LocalAbColors.current.monoDisabled else onContainer.copy(alpha = 0.6f)
         var searchHelpOpen by remember { mutableStateOf(false) }
         var searchMenuOpen by remember { mutableStateOf(false) }
         CompositionLocalProvider(LocalContentColor provides onContainer) {
@@ -408,7 +410,7 @@ fun ReadingToolbar(
                         ToolbarVectorButton(
                             Icons.AutoMirrored.Filled.ArrowBack,
                             strings.searchClose,
-                            searchBarCallbacks.onClose,
+                            onClick = searchBarCallbacks.onClose,
                         )
                         Box(Modifier.weight(1f)) {
                             // Deliberately NOT AbSearchField. That is an `OutlinedTextField`, and it fails here
@@ -438,26 +440,14 @@ fun ReadingToolbar(
                                     .fillMaxWidth()
                                     .onFocusChanged { searchBarCallbacks.onFieldFocusChanged(it.isFocused) },
                                 decorationBox = { innerTextField ->
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        when (searchBar.leadingAction) {
-                                            SearchFieldLeadingAction.ShowResults -> ToolbarVectorButton(
-                                                Icons.AutoMirrored.Filled.FormatListBulleted,
-                                                strings.searchShowResults,
-                                                searchBarCallbacks.onShowResults,
-                                            )
-                                            SearchFieldLeadingAction.RecentTerms -> ToolbarVectorButton(
-                                                Icons.Filled.History,
-                                                strings.recentSearches,
-                                                searchBarCallbacks.onRecentTermsOpen,
-                                            )
-                                            SearchFieldLeadingAction.None -> Unit
-                                        }
+                                    // The full bar height also without the Clear button, so all of it takes a tap.
+                                    Row(Modifier.fillMaxHeight(), verticalAlignment = Alignment.CenterVertically) {
                                         Box(Modifier.weight(1f)) {
                                             if (searchBar.query.isEmpty()) {
                                                 Text(
                                                     strings.search,
                                                     style = MaterialTheme.typography.bodyLarge,
-                                                    color = if (mono) LocalAbColors.current.monoDisabled else onContainer.copy(alpha = 0.6f),
+                                                    color = hintColor,
                                                 )
                                             }
                                             innerTextField()
@@ -470,6 +460,28 @@ fun ReadingToolbar(
                                         }
                                     }
                                 },
+                            )
+                        }
+                        // One button for the three things the row offers beside the text, always there: the row keeps
+                        // its layout when a search changes what is offered, so a double tap on Search ends on Show
+                        // results and not on Clear (#4368). See ReadingSearchBarState.action.
+                        Box {
+                            val (icon, label, onClick) = when (searchBar.action) {
+                                SearchBarAction.Search ->
+                                    Triple(Icons.Filled.Search, strings.searchSubmit, searchBarCallbacks.onSubmit)
+                                SearchBarAction.ShowResults -> Triple(
+                                    Icons.AutoMirrored.Filled.FormatListBulleted, strings.searchShowResults,
+                                    searchBarCallbacks.onShowResults,
+                                )
+                                SearchBarAction.RecentTerms ->
+                                    Triple(Icons.Filled.History, strings.recentSearches, searchBarCallbacks.onRecentTermsOpen)
+                            }
+                            // One call, not one per action: the button keeps the keyboard and screen reader focus.
+                            ToolbarVectorButton(
+                                icon, label,
+                                enabled = searchBar.action != SearchBarAction.Search || searchBar.submitEnabled,
+                                disabledTint = hintColor,
+                                onClick = onClick,
                             )
                             UncappedFontScale {
                                 AbDropdownMenu(
@@ -493,10 +505,8 @@ fun ReadingToolbar(
                         // `Tune` rather than the host's overflow painter: this opens settings, and Tune is what
                         // `AbSettingsSummarySheet` already uses for exactly that. A vertical ⋮ reads as "more
                         // actions", which this is not.
-                        ToolbarVectorButton(Icons.Filled.Tune, strings.searchOptions, searchBarCallbacks.onOpenSettings)
-                        // The submit button is gone: the IME already carries `ImeAction.Search`, and a button
-                        // duplicating it does not earn a slot in a row this crowded. The slot holds the
-                        // overflow classic had on its search screen instead (F6-B5).
+                        ToolbarVectorButton(Icons.Filled.Tune, strings.searchOptions, onClick = searchBarCallbacks.onOpenSettings)
+                        // The overflow classic had on its search screen (F6-B5).
                         //
                         // Hand-rolled from ToolbarVectorButton + DropdownMenu rather than reusing
                         // AbOverflowMenu, for the same reason the recent-terms menu just above is: this row
@@ -513,6 +523,13 @@ fun ReadingToolbar(
                                     shadowElevation = if (mono) 0.dp else MenuDefaults.ShadowElevation,
                                     border = if (mono) BorderStroke(1.dp, MaterialTheme.colorScheme.outline) else null,
                                 ) {
+                                    if (searchBar.resultsAvailable && searchBar.action != SearchBarAction.ShowResults) {
+                                        AbMenuItem(
+                                            text = strings.searchShowResults,
+                                            onClick = { searchMenuOpen = false; searchBarCallbacks.onShowResults() },
+                                            icon = { Icon(Icons.AutoMirrored.Filled.FormatListBulleted, contentDescription = null) },
+                                        )
+                                    }
                                     AbMenuItem(
                                         text = strings.rebuildIndex,
                                         onClick = { searchMenuOpen = false; searchBarCallbacks.onRebuildIndex() },
@@ -539,7 +556,7 @@ fun ReadingToolbar(
             val linkLabel = if (forEpub) strings.helpFts5 else strings.helpSearchSyntax
             AbInfoDialog(
                 title = strings.help,
-                body = "${if (forEpub) strings.helpSearchEpub else strings.helpSearchBible}" +
+                body = "${strings.helpSearchStart}\n\n${if (forEpub) strings.helpSearchEpub else strings.helpSearchBible}" +
                     "\n\n${strings.helpSearchDetails(linkLabel)}",
                 onDismiss = { searchHelpOpen = false },
                 readMoreLabel = linkLabel,
@@ -580,10 +597,15 @@ fun ReadingToolbar(
                         contentDescription = strings.menu,
                         onClick = callbacks.onHome,
                     )
-                    ReadingToolbarTitle(
-                        state, callbacks, documentTitleColor, icons.sync, Modifier.weight(1f).fillMaxHeight(),
-                        showSyncGlyph = activity == null,
-                    )
+                    val titleModifier = Modifier.weight(1f).fillMaxHeight()
+                    // Two rows of text in a fixed-height bar: capped on every platform, or the document name is cut
+                    // off (#4369).
+                    CappedBarFontScale(maxScale = TWO_ROW_BAR_FONT_SCALE_CAP) {
+                        ReadingToolbarTitle(
+                            state, callbacks, documentTitleColor, icons.sync, titleModifier,
+                            showSyncGlyph = activity == null,
+                        )
+                    }
                     buttons.forEach { button ->
                         QuickToolbarButton(
                             button = button,
@@ -675,19 +697,22 @@ private fun QuickToolbarButton(
 private fun ToolbarVectorButton(
     icon: ImageVector,
     contentDescription: String,
+    enabled: Boolean = true,
+    disabledTint: Color = LocalContentColor.current,
     onClick: () -> Unit,
 ) {
     Row(
         modifier = Modifier
             .fillMaxHeight()
             .width(ToolbarButtonWidth)
-            .combinedClickable(onClick = onClick),
+            .combinedClickable(enabled = enabled, onClick = onClick),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
             imageVector = icon,
             contentDescription = contentDescription,
+            tint = if (enabled) LocalContentColor.current else disabledTint,
             modifier = Modifier.size(AbActionIconSize),
         )
     }

@@ -51,7 +51,7 @@ import net.bible.sharedui.theme.AbTheme
 /**
  * Every fixed-height bar must cap its text scale through [CappedBarFontScale] at its own chokepoint,
  * so every caller gets it, while content outside the bar keeps the system scale and a host that
- * provides no cap (Android) is unchanged.
+ * provides no cap (Android) is unchanged, except for the reading toolbar's two-row title (#4369).
  */
 @OptIn(ExperimentalTestApi::class)
 class BarFontScaleCoverageTest {
@@ -490,8 +490,12 @@ class BarFontScaleCoverageTest {
     }
 
     @Test
-    fun readingToolbarIsCapped() {
-        assertBarCaps("Genesis 1") { ReadingToolbar(toolbarState(), toolbarIcons(), toolbarCallbacks()) }
+    fun readingToolbarTitleIsCappedOnEveryHost() {
+        val bar: @Composable () -> Unit = { ReadingToolbar(toolbarState(), toolbarIcons(), toolbarCallbacks()) }
+        val reference = textWidth(TWO_ROW_BAR_FONT_SCALE_CAP, null, "Genesis 1", bar)
+        assertEquals(reference, textWidth(system, null, "Genesis 1", bar), "two rows do not fit the bar uncapped (#4369)")
+        assertEquals(reference, textWidth(system, TWO_ROW_BAR_FONT_SCALE_CAP, "Genesis 1", bar))
+        assertEquals(textWidth(1f, null, "Genesis 1", bar), textWidth(system, 1f, "Genesis 1", bar), "a lower host cap wins")
     }
 
     @Test

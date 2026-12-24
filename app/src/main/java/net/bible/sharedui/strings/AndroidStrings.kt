@@ -573,6 +573,7 @@ class AndroidStrings(private val context: Context) : Strings {
     override val searchClear: String get() = context.getString(R.string.search_clear)
     override val searchShowResults: String get() = context.getString(R.string.search_show_results)
     override val helpSearchText2: String get() = context.getString(R.string.help_search_text2)
+    override val helpSearchStart: String get() = context.getString(R.string.help_search_start)
     override val helpSearchBible: String get() = context.getString(R.string.help_search_bible)
     override val helpSearchEpub: String get() = context.getString(R.string.help_search_epub)
     override fun helpSearchDetails(link: String): String =
