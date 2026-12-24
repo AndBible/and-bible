@@ -30,6 +30,7 @@ import net.bible.android.database.bookmarks.BookmarkEntities
 import net.bible.android.database.mydocument.MyDocument
 import net.bible.android.database.mydocument.MyDocumentContentType
 import net.bible.android.database.mydocument.MyDocumentPage
+import net.bible.android.database.progress.GlobalReadingProgressSettings
 import net.bible.android.database.progress.MemorizedVerse
 import net.bible.android.database.readingplan.ReadingPlanEntities.ReadingPlan
 import net.bible.service.cloudsync.CloudSync.InitialOperation
@@ -37,6 +38,8 @@ import net.bible.service.cloudsync.documents.DocumentSync
 import net.bible.service.cloudsync.documents.DocumentSyncSettings
 import net.bible.service.cloudsync.ios.StubCoreStrings
 import net.bible.service.common.ArchiveUtils
+import net.bible.service.common.ReadingProgressSettings
+import net.bible.service.common.ReadingProgressSettingsStore
 import net.bible.service.db.DatabaseContainer
 import net.bible.service.db.FakeDatabaseHost
 import net.bible.service.db.exec
@@ -121,6 +124,7 @@ class CloudSyncMergeReactionTest {
         val clouds: MutableMap<String, Cloud> = java.util.concurrent.ConcurrentHashMap()
         val corruptIds = mutableSetOf<String>()
         val hiddenIds = mutableSetOf<String>()
+        var onDownload: () -> Unit = {}
         override val signedIn = true
         override suspend fun signIn() = true
         override suspend fun signOut() {}
@@ -134,6 +138,7 @@ class CloudSyncMergeReactionTest {
         }
         override suspend fun getFolders(parentId: String) = listOf(CloudFile("remote-$parentId", "remote-device", 0L, 1L, parentId))
         override suspend fun download(id: String, sink: Sink, onProgress: DownloadProgressListener?) {
+            onDownload()
             sink.buffer().use { out ->
                 if (id in corruptIds) out.writeUtf8("not a gzip patch")
                 else {
@@ -226,6 +231,7 @@ class CloudSyncMergeReactionTest {
             startKoin { modules(module {
                 single<PlatformLocales> { DesktopPlatformLocales() }
                 single<MyDocumentStoreEdge> { HostMyDocumentStoreEdge }
+                single { ReadingProgressSettingsStore(OrderedLauncher(documentScope), { DatabaseContainer.instance.progressDb.globalReadingProgressSettingsDao() }) }
             }) }
             DatabaseContainer.detachInstanceForTest()
             DatabaseContainer.installHost(FakeDatabaseHost(dir))
@@ -611,6 +617,37 @@ class CloudSyncMergeReactionTest {
         }
         assertEquals("", f.selection.code)
         assertEquals(listOf(""), seen, "told once, after the check; an ordinary pass without changes tells nobody")
+    }
+
+    /** The read counts depend on the active cycle: whoever re-reads them on the event must see the cloud's cycle. */
+    @Test fun theCloudsActiveCycleIsLoadedBeforeTheProgressViewsHearOfAMerge() = withFixture { f ->
+        val progress = SyncableDatabaseDefinition.PROGRESS
+        f.cloudHas(progress, { f.container.progressDb.globalReadingProgressSettingsDao().set(GlobalReadingProgressSettings(activeCycle = 3)) })
+        ReadingProgressSettings.reloadAfterSync()
+        assertEquals(0, ReadingProgressSettings.activeCycle, "sanity")
+        val seen = CopyOnWriteArrayList<Pair<Int, ProgressChange>>()
+        collecting(f, progress, seen, { ReadingProgressSettings.activeCycle to it as ProgressChange }) { f.join(progress, InitialOperation.MERGE) }
+        assertEquals(listOf<Pair<Int, ProgressChange>>(3 to ProgressChange.Synced(readStatus = true, memorization = true, settings = true)), seen)
+    }
+
+    /** The app is left during the first download after a copy: the next pass tells of the copy, also without any patch. */
+    @Test fun aCopyWhoseFirstDownloadWasCancelledIsToldByTheNextPass() = withFixture { f ->
+        documentsOnBothSides(f, 1000L to { addDocument(f, "MyDoc_patched", "patched text") })
+        f.join(documents, InitialOperation.FETCH_INITIAL)
+        lateinit var pass: Job
+        f.adapter.onDownload = { pass.cancel() }
+        val seen = CopyOnWriteArrayList<Any>()
+        collecting(f, documents, seen, { it }) {
+            pass = CoroutineScope(currentCoroutineContext() + SupervisorJob()).launch { f.cloud.synchronize() }
+            pass.join()
+            assertTrue(pass.isCancelled)
+            assertEquals(emptyList<Any>(), seen, "a cancelled pass tells nobody")
+            f.adapter.onDownload = {}
+            f.cloud.synchronize()
+        }
+        assertEquals("cloud text", shownContent("MyDoc_cloud"))
+        assertNull(shownContent("MyDoc_local"))
+        assertEquals(1, seen.size)
     }
 
     @Test fun aMergeUndoneWithOnlyAnInitialFileChangesNothing() = withFixture { f ->
