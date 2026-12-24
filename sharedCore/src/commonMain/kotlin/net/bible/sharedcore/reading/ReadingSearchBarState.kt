@@ -50,6 +50,8 @@ data class ReadingSearchBarState(
     val resultsAvailable: Boolean = false,
     /** This session is searching an EPUB, which decides which help text the ⋮ menu shows. */
     val forEpub: Boolean = false,
+    /** The text in the field is not the one last searched, so a visible way to search it is needed (#4368). */
+    val submitPending: Boolean = false,
 ) {
     /**
      * A blank query must not reach Lucene: classic `SearchControl.validateQuery` rejects it, and an
@@ -57,12 +59,18 @@ data class ReadingSearchBarState(
      */
     val submitEnabled: Boolean get() = query.isNotBlank()
 
+    /** Whether the row shows its search button: there is text to search that has not been searched yet. */
+    val submitVisible: Boolean get() = submitEnabled && submitPending
+
     /**
      * Which affordance the field's leading icon offers. The two are wanted in disjoint situations —
      * history when there is nothing to go back to, results once a query has been run (spec D6) — and
-     * the toolbar row has no slot for both.
+     * the toolbar row has no slot for both. While [submitVisible] neither is offered: the search button takes
+     * the slot's width, which a 320 dp row cannot spare twice (#4368). The results then stay reachable from the
+     * row's overflow menu, and clearing the field brings the history back.
      */
     val leadingAction: SearchFieldLeadingAction get() = when {
+        submitVisible -> SearchFieldLeadingAction.None
         resultsAvailable && query.isNotBlank() -> SearchFieldLeadingAction.ShowResults
         recentTerms.isNotEmpty() -> SearchFieldLeadingAction.RecentTerms
         else -> SearchFieldLeadingAction.None

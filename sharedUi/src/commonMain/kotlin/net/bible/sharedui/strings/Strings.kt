@@ -594,6 +594,9 @@ interface Strings {
      */
     val helpSearchText2: String
 
+    /** The first paragraph of the toolbar's search help: how a search is started (#4368). */
+    val helpSearchStart: String
+
     /**
      * The Bible-search help body (round 17d). Replaces [helpSearchText2] at the toolbar's help
      * dialog; that string stays for the callers and translations that still reference it.

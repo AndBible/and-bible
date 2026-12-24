@@ -383,8 +383,12 @@ internal class ReadingSearchSession(
 
     /** What the toolbar renders in search mode, or `null` when search mode is off. */
     val searchBar: StateFlow<ReadingSearchBarState?> =
-        combine(searchBarCore, searchBarPhaseInfo) { core, info ->
-            core?.copy(resultsAvailable = info.resultsAvailable, forEpub = info.forEpub)
+        combine(searchBarCore, searchBarPhaseInfo, controller.searchedQuery) { core, info, searched ->
+            core?.copy(
+                resultsAvailable = info.resultsAvailable,
+                forEpub = info.forEpub,
+                submitPending = core.query.isNotBlank() && core.query.trim() != searched,
+            )
         }.stateIn(scope, SharingStarted.Eagerly, null)
 
     /**
@@ -396,10 +400,11 @@ internal class ReadingSearchSession(
         onSubmit = { submitFromField() },
         onRecentTermsOpen = { searchRecentMenuOpen.value = true },
         onRecentTermsDismiss = { searchRecentMenuOpen.value = false },
-        // Picking a recent term fills the field, it does not search by itself.
+        // Picking a recent term searches it (#4368). `submit`, not `submitFromField`: a pick never opens a result.
         onRecentTermSelected = { term ->
             searchRecentMenuOpen.value = false
             queries.setQuery(term)
+            controller.submit()
         },
         onOpenSettings = { searchSettingsOpen.value = true },
         onClose = { leaveSearch() },

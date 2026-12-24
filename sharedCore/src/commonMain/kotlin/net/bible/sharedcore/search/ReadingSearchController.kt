@@ -110,6 +110,8 @@ class ReadingSearchController(
     private fun requestFieldFocus() { _imeRequest.value = SearchFieldImeRequest.Focus }
     private fun requestFieldRelease() { _imeRequest.value = SearchFieldImeRequest.Release }
 
+    private val _searchedQuery = MutableStateFlow<String?>(null)
+
     /** What the rows the hosts' result controllers are currently holding were produced by. */
     private data class ResultsKey(val query: String, val docId: String, val forEpub: Boolean)
 
@@ -130,6 +132,16 @@ class ReadingSearchController(
      * runs the search.
      */
     private var lastResults: ResultsKey? = null
+        set(value) {
+            field = value
+            _searchedQuery.value = value?.query
+        }
+
+    /**
+     * The (trimmed) query the current results belong to, or null when this session has searched nothing. The
+     * toolbar offers its search button while the field's text differs from it (#4368).
+     */
+    val searchedQuery: StateFlow<String?> get() = _searchedQuery.asStateFlow()
 
     /**
      * True while a [ReadingSearchPhase.NeedsIndex] prompt addresses a document chosen in the results

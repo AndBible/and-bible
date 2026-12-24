@@ -440,6 +440,82 @@ class ReadingSearchHostLogicTest {
         assertEquals(listOf("water", "light"), f.state.controller.queries.recentTerms.value)
     }
 
+    // ---- #4368: a visible way to start the search ----------------------------------------------
+
+    @Test
+    fun pickingARecentTermRunsTheSearch() {
+        val f = SearchFixture()
+        f.settings.setString("search_recent_terms", "water\nlight")
+        f.state.openSearch()
+        f.state.searchBarCallbacks.onRecentTermsOpen()
+
+        f.state.searchBarCallbacks.onRecentTermSelected("light")
+
+        assertFalse(f.state.searchRecentMenuOpen.value)
+        assertEquals("light", f.state.queries.query.value)
+        assertEquals(ReadingSearchPhase.Results("KJV", forEpub = false), f.state.controller.phase.value)
+        assertEquals("light", f.state.lastSearchRequestForTest?.query)
+        assertTrue(f.state.searchSheetVisible.value)
+        assertEquals(listOf("light", "water"), f.state.queries.recentTerms.value)
+        f.state.dispose()
+    }
+
+    @Test
+    fun theRecentTermAndTheSearchButtonBothPromptForAMissingIndex() {
+        val starts = listOf<(SearchFixture) -> Unit>(
+            { it.state.searchBarCallbacks.onRecentTermSelected("light") },
+            { it.state.searchBarCallbacks.onQueryChange("light"); it.state.searchBarCallbacks.onSubmit() },
+        )
+        for (start in starts) {
+            val f = SearchFixture()
+            f.platform.info = unindexedBible
+            val book = f.platform.current!!
+            f.platform.documents["KJV"] = book
+            f.state.openSearch()
+            f.state.controller.closeSheet()
+
+            start(f)
+
+            assertEquals(ReadingSearchPhase.NeedsIndex("KJV", forEpub = false), f.state.controller.phase.value)
+            assertTrue(f.state.searchSheetVisible.value, "the index prompt must be raised")
+            assertEquals(true, f.state.searchBar.value?.submitPending, "nothing has been searched yet")
+
+            f.state.controller.acceptIndexing()
+            book.indexStatus = IndexStatus.DONE
+            f.platform.info = unindexedBible.copy(indexDone = true)
+            f.jobs.emit(Any(), finished = true)
+            assertEquals(ReadingSearchPhase.Results("KJV", forEpub = false), f.state.controller.phase.value)
+            assertEquals("light", f.state.lastSearchRequestForTest?.query)
+            assertEquals(false, f.state.searchBar.value?.submitPending)
+            f.state.dispose()
+        }
+    }
+
+    @Test
+    fun theSearchIsPendingExactlyWhileTheTextDiffersFromTheSearchedOne() {
+        val f = SearchFixture()
+        fun pending() = f.state.searchBar.value?.submitPending
+        f.state.openSearch()
+        assertEquals(false, pending(), "empty field")
+        f.state.searchBarCallbacks.onQueryChange("  ")
+        assertEquals(false, pending(), "blank field")
+        f.state.searchBarCallbacks.onQueryChange("light")
+        assertEquals(true, pending())
+        f.state.searchBarCallbacks.onSubmit()
+        assertEquals(false, pending(), "searched")
+        f.state.searchBarCallbacks.onQueryChange("light ")
+        assertEquals(false, pending(), "the query is searched trimmed")
+        f.state.searchBarCallbacks.onQueryChange("lights")
+        assertEquals(true, pending(), "edited after the results")
+        f.state.searchBarCallbacks.onQueryChange("light")
+        assertEquals(false, pending(), "back to the searched text")
+        f.state.leaveSearch()
+        f.state.openSearch()
+        f.state.searchBarCallbacks.onQueryChange("light")
+        assertEquals(true, pending(), "a new session has searched nothing")
+        f.state.dispose()
+    }
+
     @Test
     fun closingSearchViaTheBackButtonFromAnEmptyFormResetsTheFieldFocusFlag() {
         val f = SearchFixture()

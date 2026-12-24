@@ -77,6 +77,19 @@ class ReadingSearchBarStateTest {
             ).leadingAction,
         )
 
+    // #4368: the search button needs the width of the leading button on a 320 dp row.
+    @Test
+    fun aPendingSearchTakesTheLeadingActionsPlace() {
+        val typed = ReadingSearchBarState(
+            query = "light", recentTerms = listOf("water"), resultsAvailable = true, submitPending = true,
+        )
+        assertEquals(SearchFieldLeadingAction.None, typed.leadingAction)
+        assertEquals(SearchFieldLeadingAction.RecentTerms, typed.copy(query = " ").leadingAction)
+        assertTrue(typed.submitVisible)
+        assertFalse(typed.copy(query = " ").submitVisible)
+        assertFalse(typed.copy(submitPending = false).submitVisible)
+    }
+
     // Both new fields default off, so every existing construction site keeps the history branch.
     @Test
     fun theNewFieldsDefaultOff() {

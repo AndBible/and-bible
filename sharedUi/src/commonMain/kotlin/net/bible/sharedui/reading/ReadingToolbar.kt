@@ -490,13 +490,18 @@ fun ReadingToolbar(
                                 }
                             }
                         }
+                        // Shown only while the text has not been searched yet. The button was once removed because the
+                        // IME carries `ImeAction.Search` and the row is crowded, but with the keyboard hidden nothing
+                        // visible started a search (#4368). It costs no width: the leading button makes room for it
+                        // (see ReadingSearchBarState.leadingAction).
+                        if (searchBar.submitVisible) {
+                            ToolbarVectorButton(Icons.Filled.Search, strings.searchSubmit, searchBarCallbacks.onSubmit)
+                        }
                         // `Tune` rather than the host's overflow painter: this opens settings, and Tune is what
                         // `AbSettingsSummarySheet` already uses for exactly that. A vertical ⋮ reads as "more
                         // actions", which this is not.
                         ToolbarVectorButton(Icons.Filled.Tune, strings.searchOptions, searchBarCallbacks.onOpenSettings)
-                        // The submit button is gone: the IME already carries `ImeAction.Search`, and a button
-                        // duplicating it does not earn a slot in a row this crowded. The slot holds the
-                        // overflow classic had on its search screen instead (F6-B5).
+                        // The overflow classic had on its search screen (F6-B5).
                         //
                         // Hand-rolled from ToolbarVectorButton + DropdownMenu rather than reusing
                         // AbOverflowMenu, for the same reason the recent-terms menu just above is: this row
@@ -513,6 +518,13 @@ fun ReadingToolbar(
                                     shadowElevation = if (mono) 0.dp else MenuDefaults.ShadowElevation,
                                     border = if (mono) BorderStroke(1.dp, MaterialTheme.colorScheme.outline) else null,
                                 ) {
+                                    if (searchBar.submitVisible && searchBar.resultsAvailable) {
+                                        AbMenuItem(
+                                            text = strings.searchShowResults,
+                                            onClick = { searchMenuOpen = false; searchBarCallbacks.onShowResults() },
+                                            icon = { Icon(Icons.AutoMirrored.Filled.FormatListBulleted, contentDescription = null) },
+                                        )
+                                    }
                                     AbMenuItem(
                                         text = strings.rebuildIndex,
                                         onClick = { searchMenuOpen = false; searchBarCallbacks.onRebuildIndex() },
@@ -539,7 +551,7 @@ fun ReadingToolbar(
             val linkLabel = if (forEpub) strings.helpFts5 else strings.helpSearchSyntax
             AbInfoDialog(
                 title = strings.help,
-                body = "${if (forEpub) strings.helpSearchEpub else strings.helpSearchBible}" +
+                body = "${strings.helpSearchStart}\n\n${if (forEpub) strings.helpSearchEpub else strings.helpSearchBible}" +
                     "\n\n${strings.helpSearchDetails(linkLabel)}",
                 onDismiss = { searchHelpOpen = false },
                 readMoreLabel = linkLabel,
