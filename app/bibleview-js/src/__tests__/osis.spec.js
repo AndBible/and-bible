@@ -235,10 +235,11 @@ describe("OsisSegment.vue", () => {
             wrapper.unmount();
         });
 
-        it("shows no code when the setting is off", () => {
+        it("shows no code when the setting is off, but the link still carries it", () => {
             const wrapper = mountWord('lemma="strong:H0559" morph="oshm:HC/Vqw3ms"', "links", false);
             expect(wrapper.find("a.morph").exists()).toBe(false);
             expect(wrapper.get("a.strongs").text()).toBe("559");
+            expect(wrapper.get("a.strongs").attributes("href")).toBe("ab-w://?strong=H0559&oshm=HC/Vqw3ms");
             wrapper.unmount();
         });
 
