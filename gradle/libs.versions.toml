@@ -1,4 +1,5 @@
 [versions]
+media3 = "1.11.1"
 workmanager = "2.10.5"           # pinned above Glance 1.1.1's WorkManager 2.7.1 / Room 2.2.5 (2021); #4175
 glance = "1.1.1"                 # Jetpack Glance, home-screen widgets (latest stable 1.1.x)
 # Toolchain — reference-matched (do not diverge)
@@ -59,6 +60,7 @@ jna = "5.17.0"
 dbusJava = "4.3.1"
 
 [libraries]
+androidx-media3-exoplayer = { module = "androidx.media3:media3-exoplayer", version.ref = "media3" }
 androidx-work-runtime-ktx = { module = "androidx.work:work-runtime-ktx", version.ref = "workmanager" }
 androidx-glance-appwidget = { module = "androidx.glance:glance-appwidget", version.ref = "glance" }
 androidx-glance-material3 = { module = "androidx.glance:glance-material3", version.ref = "glance" }
