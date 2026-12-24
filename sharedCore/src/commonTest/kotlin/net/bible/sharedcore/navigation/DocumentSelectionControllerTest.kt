@@ -233,6 +233,52 @@ class DocumentSelectionControllerTest {
         assertFalse(c.selectionMode.value); assertTrue(c.selectedIds.value.isEmpty())
     }
 
+    @Test fun a_reload_keeps_the_selection_of_documents_that_still_exist() {
+        val c = controller()
+        c.setDocuments(listOf(row("a", DocCategory.BIBLE), row("b", DocCategory.BIBLE), row("c", DocCategory.BIBLE)))
+        c.enterSelection(); c.toggle("a"); c.toggle("b")
+
+        c.setDocuments(listOf(row("b", DocCategory.BIBLE), row("c", DocCategory.BIBLE), row("d", DocCategory.BIBLE)))
+        assertTrue(c.selectionMode.value, "the next tap must select, not start a download")
+        assertEquals(setOf("b"), c.selectedIds.value)
+
+        c.setDocuments(listOf(row("d", DocCategory.BIBLE)))
+        assertFalse(c.selectionMode.value, "nothing selected is left")
+        assertEquals(emptySet(), c.selectedIds.value)
+    }
+
+    @Test fun a_reload_does_not_leave_a_hidden_document_selected() {
+        val c = controller()
+        c.setDocuments(listOf(row("a", DocCategory.BIBLE, en), row("b", DocCategory.BIBLE, en)))
+        c.setLanguage(en)
+        c.enterSelection(); c.toggle("a"); c.toggle("b")
+        c.setDocuments(listOf(row("a", DocCategory.BIBLE, fi), row("b", DocCategory.BIBLE, en)))
+        assertEquals(setOf("b"), c.selectedIds.value)
+    }
+
+    @Test fun the_initial_language_keeps_the_selection_it_shows() {
+        val c = controller()
+        c.setDocuments(listOf(row("a", DocCategory.BIBLE, fi), row("b", DocCategory.BIBLE, en)))
+        c.enterSelection(); c.toggle("a"); c.toggle("b")
+        c.setInitialLanguage(en)
+        assertEquals(setOf("b"), c.selectedIds.value)
+        c.setLanguage(en)
+        assertFalse(c.selectionMode.value, "a language the user picks ends the selection")
+    }
+
+    @Test fun a_confirmed_delete_and_an_unlock_end_the_selection() {
+        val c = controller()
+        c.setDocuments(listOf(row("a", DocCategory.BIBLE), row("b", DocCategory.BIBLE)))
+        c.enterSelection(); c.toggle("a")
+        c.requestDeleteConfirm("Delete?")
+        c.confirmDialog()
+        assertFalse(c.selectionMode.value); assertEquals(emptySet(), c.selectedIds.value)
+
+        c.enterSelection(); c.toggle("b")
+        c.unlock()
+        assertFalse(c.selectionMode.value); assertEquals(emptySet(), c.selectedIds.value)
+    }
+
     @Test fun setLanguage_reports_sticky() {
         var sticky: LangOption? = null
         val c = DocumentSelectionController(

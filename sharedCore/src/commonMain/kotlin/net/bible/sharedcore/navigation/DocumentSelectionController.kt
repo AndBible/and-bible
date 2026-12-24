@@ -312,6 +312,10 @@ class DocumentSelectionController(
         refilter()
     }
 
+    /**
+     * Publishes a loaded list. A selection survives it, because a load can end at any time after the page opened: of the
+     * selected documents those stay that are still in the list shown.
+     */
     fun setDocuments(all: List<DocRow>) {
         this.all = all
         _documents.value = all
@@ -321,7 +325,7 @@ class DocumentSelectionController(
             .associateBy { it.groupingKey }.values
             .sortedWith(langComparator)
         _repositories.value = all.map { it.repository }.filter { it.isNotEmpty() }.distinct().sortedBy { it.lowercase() }
-        refilter()
+        refilter(keepSelection = true)
     }
 
     /**
@@ -434,7 +438,18 @@ class DocumentSelectionController(
 
     fun openSearch() = searchMode.open()
     fun closeSearch() = searchMode.close()
-    fun setLanguage(lang: LangOption?) { droppedLanguage = null; _selectedLanguage.value = lang; onStickyLanguage(lang); refilter() }
+    fun setLanguage(lang: LangOption?) = applyLanguage(lang, keepSelection = false)
+
+    /** The language a host starts with, once a loaded list offers it. Not the user's act, so it keeps the selection. */
+    fun setInitialLanguage(lang: LangOption?) = applyLanguage(lang, keepSelection = true)
+
+    private fun applyLanguage(lang: LangOption?, keepSelection: Boolean) {
+        droppedLanguage = null
+        _selectedLanguage.value = lang
+        onStickyLanguage(lang)
+        refilter(keepSelection)
+    }
+
     fun setTypeFilter(f: DocTypeFilter) { _selectedTypeFilter.value = f; refilter() }
 
     /**
@@ -451,8 +466,8 @@ class DocumentSelectionController(
         return false
     }
 
-    private fun refilter() {
-        clearSelection()
+    private fun refilter(keepSelection: Boolean = false) {
+        if (!keepSelection) clearSelection()
         val addons = all.filter { it.addonFor != null }
         val out = dropAttachedAddons(
             computeDisplayed(all, _selectedLanguage.value, _selectedTypeFilter.value, _query.value, searchTypeFilter), addons,
@@ -460,6 +475,7 @@ class DocumentSelectionController(
         _displayed.value = attachAddons(out, addons)
         // Attached per group, after grouping: a sub-row is in its Bible's group, whatever its own properties are.
         _grouped.value = groupDocuments(out, _arrangement.value.groupBy).map { it.copy(rows = attachAddons(it.rows, addons)) }
+        if (keepSelection) dropHiddenFromSelection()
         _resultCount.value = out.size
         _shownTypeFilter.value =
             if (_query.value.isNotBlank()) searchTypeFilter ?: DocTypeFilter.ALL else _selectedTypeFilter.value
@@ -476,6 +492,14 @@ class DocumentSelectionController(
         _selectedIds.value = _selectedIds.value.toMutableSet().apply { if (!add(id)) remove(id) }
     }
     fun clearSelection() { _selectionMode.value = false; _selectedIds.value = emptySet() }
+
+    /** A document that is not shown must not stay selected: the selection's actions, such as delete, would reach it. */
+    private fun dropHiddenFromSelection() {
+        val selected = _selectedIds.value
+        if (selected.isEmpty()) return
+        val left = _displayed.value.mapTo(mutableSetOf()) { it.docId }.apply { retainAll(selected) }
+        if (left.isEmpty()) clearSelection() else _selectedIds.value = left
+    }
 
     /** [parentDocId] is that of the tapped row: set on a Strong's sub-row only. */
     fun select(docId: String, parentDocId: String? = null) =
@@ -504,7 +528,12 @@ class DocumentSelectionController(
     }
 
     fun about() { _selectedIds.value.firstOrNull()?.let(onAbout) }
-    fun unlock() { _selectedIds.value.firstOrNull()?.let(onUnlock) }
+    /** Ends the selection, as [confirmDialog] does for a delete. */
+    fun unlock() {
+        val docId = _selectedIds.value.firstOrNull() ?: return
+        clearSelection()
+        onUnlock(docId)
+    }
 
     /** [manageDownload]'s confirm-before-download question (run-2 plan Task 16, NH row 7954), asked
      *  by the host once it has resolved the target [Book] and built the message; [docId] is stashed
@@ -629,6 +658,7 @@ class DocumentSelectionController(
             }
             is DocumentSelectionDialog.ConfirmDelete -> {
                 _dialog.value = DocumentSelectionDialog.None
+                clearSelection()
                 onConfirmDelete()
             }
             is DocumentSelectionDialog.ConfirmDeleteIndex -> {
