@@ -36,6 +36,8 @@ removeBookmarkConfirmation: Sigurado ka bang nais mong alisin ang bookmark na it
 createdAt: "Nilikha: %s"
 lastUpdatedOn: "Huling na-update: %s"
 strongsAndMorph: Kahulugan at Morpholohiya
+strongsUncertain: Hindi tiyak ang pagtutugma.
+strongsAlternative: "Alternatibo:"
 externalLink: Buksan ang external na link
 internalLink: Buksan ang panloob na link
 referenceLink: Buksan ang reference na link

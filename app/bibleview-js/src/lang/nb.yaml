@@ -36,6 +36,8 @@ removeBookmarkConfirmation: Er du sikker på at du vil slette dette bokmerket?
 createdAt: "Opprettet: %s"
 lastUpdatedOn: "Sist endret: %s"
 strongsAndMorph: Definisjoner og morfologi
+strongsUncertain: Usikker samsvaring.
+strongsAlternative: "Alternativ:"
 externalLink: Åpne ekstern lenke
 internalLink: Åpne intern lenke
 referenceLink: Åpne referanselenke

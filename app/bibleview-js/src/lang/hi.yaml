@@ -36,6 +36,8 @@ removeBookmarkConfirmation: क्या आप वाकई इस बुकम
 createdAt: "बनाया गया: %s"
 lastUpdatedOn: "पिछली बार अपडेट किया गया: %s"
 strongsAndMorph: परिभाषा और आकृति विज्ञान
+strongsUncertain: शब्द-मिलान अनिश्चित है।
+strongsAlternative: "विकल्प:"
 externalLink: बाहरी लिंक खोलें
 internalLink: आंतरिक लिंक खोलें
 referenceLink: संदर्भ लिंक खोलें

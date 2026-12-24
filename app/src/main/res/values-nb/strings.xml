@@ -139,6 +139,8 @@
   <string name="search_submit">Søk</string>
   <string name="search_clear">Tøm søketeksten</string>
   <string name="search_engine_changed_reindex">Søkemotoren er oppdatert. Søkeregisteret må lages på nytt; dette kan ta litt tid.</string>
+  <string name="search_index_failed">Kunne ikke lage søkeregisteret for %s</string>
+  <string name="search_index_no_strongs">Søkeregisteret for %s inneholder ingen Strong-nummer, så det kan ikke søkes i med dem.</string>
   <string name="search_unsupported_syntax">Dette søket bruker syntaks som ikke støttes: %s</string>
   <string name="search_regex">Regulært uttrykk (eksperimentelt)</string>
   <string name="search_regex_summary">Regex</string>
@@ -205,7 +207,7 @@
   <string name="prefs_show_bookmarks_summary">Fjern kryss for å skjule alle bokmerker</string>
   <string name="prefs_show_mynotes_summary">Vis ikon i vers du har skrevet notater</string>
   <string name="prefs_show_strongs_summary">Lenker til greske og hebraiske ordforklaringer</string>
-  <string name="prefs_show_morphology_summary">Vis \'Robinson\'s Greek morphology\'</string>
+  <string name="prefs_show_morphology_summary">Vis gresk og hebraisk morfologi</string>
   <string name="prefs_section_title_summary">Vis ikke-kanoniske seksjonsoverskrifter</string>
   <string name="prefs_red_letter_summary">Vis Jesu tale i rød skrift</string>
   <string name="prefs_verse_per_line_title">Ett vers per linje</string>
@@ -358,6 +360,11 @@
   <string name="choose_strongs_hebrew_dictionary_summary">Velg Strongs ordbok for hebraiske ordforklaringer</string>
   <string name="choose_strongs_greek_morphology_title">Robinson gresk morfologi</string>
   <string name="choose_strongs_greek_morphology_summary">Velg ordbok for Robinson gresk morfologidefinisjoner </string>
+  <string name="strongs_greek_numbering_title">Gresk Strong-nummerering</string>
+  <string name="strongs_greek_numbering_summary">Noen bibler nummererer greske ord etter bøyd form, andre etter ordbokform. Numre som vises: %s</string>
+  <string name="strongs_greek_numbering_as_in_bible">Som i Bibelen</string>
+  <string name="strongs_greek_numbering_dictionary_form">Ordbokform</string>
+  <string name="strongs_greek_numbering_both">Begge</string>
   <string name="choose_word_lookup_dictionary_title">Ordbøker for ordoppslag</string>
   <string name="choose_word_lookup_dictionary_summary">Velg ordbøker for oppslag av ord</string>
   <string name="lookup_in_dictionary">Slå opp i ordbøker</string>
@@ -974,6 +981,7 @@ Courtesy of Wholesome Words, http://www.wholesomewords.org/, permission granted
   <string name="help_search_title">Søk</string>
   <!--TODO: to be removed-->
   <string name="help_search_text2">Søketekst kan inneholde spesialtegn som *, OG, ELLER, IKKE</string>
+  <string name="help_search_start">Skriv det du vil finne, og trykk deretter på søkeknappen ved siden av teksten eller på søketasten på tastaturet. Når feltet er tomt, viser den samme knappen de nylige søkene dine: trykk på et for å kjøre det på nytt.</string>
   <string name="help_search_bible">Velg hvordan ordene skal matches: Alle ord finner vers som inneholder hvert ord, Hvilket som helst ord finner vers som inneholder minst ett, og Frase finner ordene ved siden av hverandre i den rekkefølgen.\n\nI et søk kan du også bruke * og ? som jokertegn (for eksempel matcher bless* blessed og blessing), kombinere ledd med AND, OR og NOT, og søke direkte etter Strongs numre (for eksempel strong:h0430).</string>
   <string name="help_search_epub">Velg hvordan ordene skal matches: Alle ord finner avsnitt som inneholder hvert ord, Hvilket som helst ord finner avsnitt som inneholder minst ett, og Frase finner ordene ved siden av hverandre i den rekkefølgen.\n\nRå søkesyntaks sender teksten din uendret til søkemotoren, slik at du kan skrive ditt eget søk: grace AND faith, grace OR faith, grace NOT faith, \"hope of glory\" for en nøyaktig frase, bless* for å matche alle ord som begynner med bless, og grace NEAR faith for å finne dem nær hverandre.</string>
   <string name="help_search_details">Se %s for mer informasjon.</string>
@@ -1066,6 +1074,7 @@ Courtesy of Wholesome Words, http://www.wholesomewords.org/, permission granted
   <string name="how_to_contribute">Hvordan bidra?</string>
   <string name="delete_label_only">Slett bare gruppen</string>
   <string name="module_size_megabytes">%.1f MB</string>
+  <string name="module_size_kilobytes">%d kB</string>
   <string name="tell_friend_title">Anbefal til en venn</string>
   <string name="tell_friend_message1">Jeg vil gjerne anbefale %s til deg.</string>
   <string name="tell_friend_message2">Det er et kraftig, men enkelt å bruke, offline bibelstudieprogram for Android.</string>
@@ -2290,6 +2299,14 @@ Courtesy of Wholesome Words, http://www.wholesomewords.org/, permission granted
   <string name="download_action">Last ned</string>
   <string name="download_dont_ask_again">Last ned, ikke spør igjen</string>
   <string name="download_dont_ask_again_consequence">Nedlastinger starter uten dette spørsmålet i fremtiden.</string>
+  <!--Download list: a row under a Bible, for the add-on that supplies its Strong's numbers.-->
+  <string name="download_strongs_addon">Strong-nummer</string>
+  <!--Checkbox in the question "Download “…”?" for a Bible that has an add-on with Strong's numbers.-->
+  <string name="download_strongs_addon_too">Last også ned Strong-nummer</string>
+  <!--The user is downloading Strong's numbers for a Bible that is not installed. %s is the name of that Bible.-->
+  <string name="download_bible_as_well_question">Laste ned «%s» også?</string>
+  <!--Shown under the question "Download “…” as well?": why the Bible is needed.-->
+  <string name="download_bible_as_well_detail">Strong-numrene krever denne bibelen.</string>
   <string name="passphrase_did_not_work">Passfrasen fungerte ikke.</string>
   <string name="try_again">Prøv igjen</string>
   <string name="interrupted_downloads_lead">Laste ned disse dokumentene på nytt?</string>

@@ -139,6 +139,8 @@
   <string name="search_submit">Otsi</string>
   <string name="search_clear">Tühjenda otsingutekst</string>
   <string name="search_engine_changed_reindex">Otsingumootorit on uuendatud. Otsinguindeks tuleb uuesti luua; see võib võtta aega.</string>
+  <string name="search_index_failed">Dokumendi %s otsinguindeksi loomine ebaõnnestus</string>
+  <string name="search_index_no_strongs">Dokumendi %s otsinguindeks ei sisalda Strongi numbreid, seega ei saa selles nende järgi otsida.</string>
   <string name="search_unsupported_syntax">See otsing kasutab süntaksit, mida ei toetata: %s</string>
   <string name="search_regex">Regulaaravaldis (katseline)</string>
   <string name="search_regex_summary">Regulaaravaldis</string>
@@ -205,7 +207,7 @@
   <string name="prefs_show_bookmarks_summary">Võta linnuke ära, et kõik järjehoidjad peita</string>
   <string name="prefs_show_mynotes_summary">Näita ikoone salmides, mille juures on märkmed</string>
   <string name="prefs_show_strongs_summary">Lingid Kreeka ja Heebrea definitsioonidele</string>
-  <string name="prefs_show_morphology_summary">Näita Robinsoni kreeka morfoloogiat</string>
+  <string name="prefs_show_morphology_summary">Näita kreeka ja heebrea morfoloogiat</string>
   <string name="prefs_section_title_summary">Näita mittekanoonilisi sektsioonide pealkirju</string>
   <string name="prefs_red_letter_summary">Näita Jeesuse sõnu punase tekstiga</string>
   <string name="prefs_verse_per_line_title">Üks salm rea kohta</string>
@@ -358,6 +360,11 @@
   <string name="choose_strongs_hebrew_dictionary_summary">Vali Strongi sõnaraamat heebrea sõnade definitsioonide jaoks</string>
   <string name="choose_strongs_greek_morphology_title">Robinsoni kreeka morpfoloogia</string>
   <string name="choose_strongs_greek_morphology_summary">Vali sõnaraamat Robinsoni kreeka morfoloogia definitsioonide jaoks</string>
+  <string name="strongs_greek_numbering_title">Kreeka sõnade Strongi numeratsioon</string>
+  <string name="strongs_greek_numbering_summary">Mõned piiblid nummerdavad kreeka sõnu muutevormi, teised sõnaraamatuvormi järgi. Kuvatavad numbrid: %s</string>
+  <string name="strongs_greek_numbering_as_in_bible">Nagu piiblis</string>
+  <string name="strongs_greek_numbering_dictionary_form">Sõnaraamatuvorm</string>
+  <string name="strongs_greek_numbering_both">Mõlemad</string>
   <string name="choose_word_lookup_dictionary_title">Sõnaotsingu sõnaraamatud</string>
   <string name="choose_word_lookup_dictionary_summary">Vali sõnaraamatud sõnade otsimiseks</string>
   <string name="lookup_in_dictionary">Otsi sõnaraamatust</string>
@@ -986,6 +993,7 @@ Wholesome Words\'i (http://www.wholesomewords.org) lahkusest juurdepääsuluba t
   <string name="help_search_title">Otsing</string>
   <!--TODO: to be removed-->
   <string name="help_search_text2">Otsingutekstis võib olla ka erimärke nagu *, AND, OR, NOT</string>
+  <string name="help_search_start">Kirjuta, mida soovid leida, ja seejärel puuduta teksti kõrval olevat otsingunuppu või vajuta klaviatuuril otsinguklahvi. Kui väli on tühi, näitab sama nupp sinu hiljutisi otsinguid: puuduta mõnda neist, et seda uuesti käivitada.</string>
   <string name="help_search_bible">Vali, kuidas sõnu sobitatakse: Kõik sõnad leiab salmid, mis sisaldavad iga sõna, Mõni sõna leiab salmid, mis sisaldavad vähemalt ühte, ja Fraas leiab sõnad üksteise kõrval just selles järjekorras.\n\nOtsingus saad kasutada ka * ja ? metamärkidena (näiteks õnnis* sobib sõnadega õnnis ja õnnistatud), ühendada termineid operaatoritega AND, OR ja NOT ning otsida otse Strongi numbreid (näiteks strong:h0430).</string>
   <string name="help_search_epub">Vali, kuidas sõnu sobitatakse: Kõik sõnad leiab lõigud, mis sisaldavad iga sõna, Mõni sõna leiab lõigud, mis sisaldavad vähemalt ühte, ja Fraas leiab sõnad üksteise kõrval just selles järjekorras.\n\nToorpäringu süntaks annab sinu teksti otsingumootorile muutmata kujul, nii et saad kirjutada oma päringu: grace AND faith, grace OR faith, grace NOT faith, \"hope of glory\" täpse fraasi jaoks, bless* mis tahes sõna jaoks, mis algab sõnaga bless, ning grace NEAR faith, et leida need üksteise lähedalt.</string>
   <string name="help_search_details">Vaata lisainfoks %s.</string>
@@ -1078,6 +1086,7 @@ Wholesome Words\'i (http://www.wholesomewords.org) lahkusest juurdepääsuluba t
   <string name="how_to_contribute">Kuidas kaasa aidata?</string>
   <string name="delete_label_only">Kustuta ainult silt</string>
   <string name="module_size_megabytes">%.1f MB</string>
+  <string name="module_size_kilobytes">%d kB</string>
   <string name="tell_friend_title">Soovita sõbrale</string>
   <string name="tell_friend_message1">Soovitan Sulle %s.</string>
   <string name="tell_friend_message2">See on võimas, kuid lihtne kasutada, interneti ühenduseta piibliuurimise rakendus Androidile.</string>
@@ -2308,6 +2317,14 @@ Enne rakendusse sisenemist näidatakse kalkulaatori ekraani.</string>
   <string name="download_action">Lae alla</string>
   <string name="download_dont_ask_again">Lae alla, ära küsi uuesti</string>
   <string name="download_dont_ask_again_consequence">Allalaadimised algavad edaspidi ilma selle küsimuseta.</string>
+  <!--Download list: a row under a Bible, for the add-on that supplies its Strong's numbers.-->
+  <string name="download_strongs_addon">Strongi numbrid</string>
+  <!--Checkbox in the question "Download “…”?" for a Bible that has an add-on with Strong's numbers.-->
+  <string name="download_strongs_addon_too">Laadi alla ka Strongi numbrid</string>
+  <!--The user is downloading Strong's numbers for a Bible that is not installed. %s is the name of that Bible.-->
+  <string name="download_bible_as_well_question">Kas laadida alla ka „%s”?</string>
+  <!--Shown under the question "Download “…” as well?": why the Bible is needed.-->
+  <string name="download_bible_as_well_detail">Strongi numbrid vajavad seda piiblit.</string>
   <string name="passphrase_did_not_work">Parool ei toiminud.</string>
   <string name="try_again">Proovi uuesti</string>
   <string name="interrupted_downloads_lead">Laadida need dokumendid uuesti alla?</string>

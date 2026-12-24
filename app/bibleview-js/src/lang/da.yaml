@@ -36,6 +36,8 @@ removeBookmarkConfirmation: Er du sikker på, at du vil fjerne dette bogmærke?
 createdAt: "Oprettet: %s"
 lastUpdatedOn: "Sidst opdateret: %s"
 strongsAndMorph: "Definition & Morfologi"
+strongsUncertain: Usikker sammenstilling.
+strongsAlternative: "Alternativ:"
 externalLink: Åbn eksternt link
 internalLink: Åbn internt link
 referenceLink: Åbn referencelink

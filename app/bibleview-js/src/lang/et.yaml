@@ -36,6 +36,8 @@ removeBookmarkConfirmation: Kas oled kindel, et soovid seda järjehoidjat kustut
 createdAt: "Loodud: %s"
 lastUpdatedOn: "Viimati uuendatud: %s"
 strongsAndMorph: Definisioon ja morfoloogia
+strongsUncertain: Ebakindel vastavus.
+strongsAlternative: "Alternatiiv:"
 externalLink: Ava väline link
 internalLink: Ava sisemine link
 referenceLink: Ava viide

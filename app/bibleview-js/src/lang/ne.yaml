@@ -36,6 +36,8 @@ removeBookmarkConfirmation: के तपाईं यो बुकमार्�
 createdAt: "बनाइयो: %s"
 lastUpdatedOn: "अन्तिम अपडेट: %s"
 strongsAndMorph: परिभाषा र आकारशास्त्र
+strongsUncertain: अनिश्चित मिलान।
+strongsAlternative: "वैकल्पिक:"
 externalLink: बाह्य लिङ्क खोल्नुहोस्
 internalLink: आन्तरिक लिङ्क खोल्नुहोस्
 referenceLink: सन्दर्भ लिङ्क खोल्नुहोस्

@@ -36,6 +36,8 @@ removeBookmarkConfirmation: Bạn có chắc chắn muốn xóa đánh dấu nà
 createdAt: "Đã tạo: %s"
 lastUpdatedOn: "Cập nhật lần cuối: %s"
 strongsAndMorph: "Định nghĩa & Hình thái học"
+strongsUncertain: Đối chiếu từ chưa chắc chắn.
+strongsAlternative: "Phương án khác:"
 externalLink: Mở liên kết ngoài
 internalLink: Mở liên kết nội bộ
 referenceLink: Mở liên kết tham chiếu

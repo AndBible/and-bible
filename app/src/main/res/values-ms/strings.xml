@@ -139,6 +139,8 @@
   <string name="search_submit">Cari</string>
   <string name="search_clear">Kosongkan teks carian</string>
   <string name="search_engine_changed_reindex">Enjin carian telah dikemas kini. Indeks carian perlu dibuat semula; ini mungkin mengambil sedikit masa.</string>
+  <string name="search_index_failed">Tidak dapat membuat indeks carian untuk %s</string>
+  <string name="search_index_no_strongs">Indeks carian %s tidak mengandungi nombor Strong\'s, jadi ia tidak boleh dicari menggunakan nombor tersebut.</string>
   <string name="search_unsupported_syntax">Carian ini menggunakan sintaks yang tidak disokong: %s</string>
   <string name="search_regex">Ungkapan nalar (eksperimen)</string>
   <string name="search_regex_summary">Regex</string>
@@ -203,7 +205,7 @@
   <string name="prefs_show_bookmarks_summary">Nyahtanda untuk menyembunyikan semua penanda buku</string>
   <string name="prefs_show_mynotes_summary">Tunjukkan ikon dalam ayat dengan Nota Saya</string>
   <string name="prefs_show_strongs_summary">Pautan ke definisi Greek &amp; Ibrani</string>
-  <string name="prefs_show_morphology_summary">Tunjukkan morfologi Greek Robinson\'s</string>
+  <string name="prefs_show_morphology_summary">Tunjukkan morfologi Greek dan Ibrani</string>
   <string name="prefs_section_title_summary">Tunjukkan tajuk bahagian bukan kanonik</string>
   <string name="prefs_red_letter_summary">Tunjukkan perkataan Kristus dalam merah</string>
   <string name="prefs_verse_per_line_title">Satu ayat setiap baris</string>
@@ -356,6 +358,11 @@
   <string name="choose_strongs_hebrew_dictionary_summary">Pilih kamus Strong\'s untuk definisi perkataan Ibrani</string>
   <string name="choose_strongs_greek_morphology_title">Morfologi Greek Robinson</string>
   <string name="choose_strongs_greek_morphology_summary">Pilih kamus untuk definisi morfologi Greek Robinson</string>
+  <string name="strongs_greek_numbering_title">Penomboran Strong\'s Greek</string>
+  <string name="strongs_greek_numbering_summary">Sesetengah Alkitab menomborkan perkataan Greek mengikut bentuk infleksi, yang lain mengikut bentuk kamus. Nombor yang dipaparkan: %s</string>
+  <string name="strongs_greek_numbering_as_in_bible">Seperti dalam Alkitab</string>
+  <string name="strongs_greek_numbering_dictionary_form">Bentuk kamus</string>
+  <string name="strongs_greek_numbering_both">Kedua-duanya</string>
   <string name="choose_word_lookup_dictionary_title">Kamus carian perkataan</string>
   <string name="choose_word_lookup_dictionary_summary">Pilih kamus untuk mencari perkataan</string>
   <string name="lookup_in_dictionary">Cari dalam kamus</string>
@@ -951,6 +958,7 @@
   <string name="help_search_title">Carian</string>
   <!--TODO: to be removed-->
   <string name="help_search_text2">Teks carian boleh merangkumi aksara khas seperti *, AND, OR, NOT</string>
+  <string name="help_search_start">Taip apa yang anda ingin cari, kemudian ketuk butang carian di sebelah teks atau tekan kekunci carian pada papan kekunci. Semasa medan kosong, butang yang sama menunjukkan carian terkini anda: ketuk satu untuk menjalankannya semula.</string>
   <string name="help_search_bible">Pilih cara perkataan dipadankan: Semua perkataan mencari ayat yang mengandungi setiap perkataan, Mana-mana perkataan mencari ayat yang mengandungi sekurang-kurangnya satu, dan Frasa mencari perkataan bersebelahan mengikut susunan itu.\n\nDalam carian anda juga boleh menggunakan * dan ? sebagai kad liar (contohnya bless* memadankan blessed dan blessing), menggabungkan istilah dengan AND, OR dan NOT, serta mencari nombor Strong terus (contohnya strong:h0430).</string>
   <string name="help_search_epub">Pilih cara perkataan dipadankan: Semua perkataan mencari petikan yang mengandungi setiap perkataan, Mana-mana perkataan mencari petikan yang mengandungi sekurang-kurangnya satu, dan Frasa mencari perkataan bersebelahan mengikut susunan itu.\n\nSintaks pertanyaan mentah menghantar teks anda kepada enjin carian tanpa perubahan, supaya anda boleh menulis pertanyaan anda sendiri: grace AND faith, grace OR faith, grace NOT faith, \"hope of glory\" untuk frasa tepat, bless* untuk memadankan sebarang perkataan yang bermula dengan bless, dan grace NEAR faith untuk mencari kedua-duanya berdekatan.</string>
   <string name="help_search_details">Sila lihat %s untuk maklumat lanjut.</string>
@@ -1043,6 +1051,7 @@
   <string name="how_to_contribute">Bagaimana untuk menyumbang?</string>
   <string name="delete_label_only">Padamkan label sahaja</string>
   <string name="module_size_megabytes">%.1f MB</string>
+  <string name="module_size_kilobytes">%d kB</string>
   <string name="tell_friend_title">Cadangkan kepada rakan</string>
   <string name="tell_friend_message1">Saya ingin mengesyorkan %s kepada anda.</string>
   <string name="tell_friend_message2">Ini adalah aplikasi kajian Alkitab luar talian yang berkuasa namun mudah digunakan untuk Android.</string>
@@ -2243,6 +2252,14 @@
   <string name="download_action">Muat turun</string>
   <string name="download_dont_ask_again">Muat turun, jangan tanya lagi</string>
   <string name="download_dont_ask_again_consequence">Muat turun bermula tanpa soalan ini pada masa hadapan.</string>
+  <!--Download list: a row under a Bible, for the add-on that supplies its Strong's numbers.-->
+  <string name="download_strongs_addon">Nombor Strong\'s</string>
+  <!--Checkbox in the question "Download “…”?" for a Bible that has an add-on with Strong's numbers.-->
+  <string name="download_strongs_addon_too">Muat turun nombor Strong\'s juga</string>
+  <!--The user is downloading Strong's numbers for a Bible that is not installed. %s is the name of that Bible.-->
+  <string name="download_bible_as_well_question">Muat turun “%s” juga?</string>
+  <!--Shown under the question "Download “…” as well?": why the Bible is needed.-->
+  <string name="download_bible_as_well_detail">Nombor Strong\'s memerlukan Alkitab ini.</string>
   <string name="passphrase_did_not_work">Frasa laluan tidak berfungsi.</string>
   <string name="try_again">Cuba lagi</string>
   <string name="interrupted_downloads_lead">Muat turun dokumen ini semula?</string>

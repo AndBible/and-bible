@@ -36,6 +36,8 @@ removeBookmarkConfirmation: Oletko varma että haluat poistaa tämän kirjanmerk
 createdAt: "Luotu: %s"
 lastUpdatedOn: "Viimeksi päivitetty: %s"
 strongsAndMorph: "Määritelmä & Morfologia"
+strongsUncertain: Epävarma sanavastaavuus.
+strongsAlternative: "Vaihtoehto:"
 externalLink: Avaa ulkoinen linkki
 internalLink: Avaa sisäinen linkki
 referenceLink: Avaa viittaus

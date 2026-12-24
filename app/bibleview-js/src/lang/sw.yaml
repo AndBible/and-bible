@@ -36,6 +36,8 @@ removeBookmarkConfirmation: Je, una uhakika unataka kuondoa alamisho hii?
 createdAt: "Iliundwa: %s"
 lastUpdatedOn: "Ilisasishwa mara ya mwisho: %s"
 strongsAndMorph: Ufafanuzi na Mofolojia
+strongsUncertain: Ulinganishaji usio na uhakika.
+strongsAlternative: "Mbadala:"
 externalLink: Fungua kiungo cha nje
 internalLink: Fungua kiungo cha ndani
 referenceLink: Fungua kiungo cha rejeleo

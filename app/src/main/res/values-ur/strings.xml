@@ -139,6 +139,8 @@
   <string name="search_submit">تلاش کریں</string>
   <string name="search_clear">تلاش کا متن صاف کریں</string>
   <string name="search_engine_changed_reindex">تلاش کا انجن اپ ڈیٹ ہو گیا ہے۔ تلاش کا انڈیکس دوبارہ بنانا ہوگا؛ اس میں کچھ وقت لگ سکتا ہے۔</string>
+  <string name="search_index_failed">%s کے لیے تلاش کا انڈیکس نہیں بنایا جا سکا</string>
+  <string name="search_index_no_strongs">%s کے تلاش انڈیکس میں کوئی Strong\'s نمبر نہیں ہے، اس لیے ان نمبروں سے تلاش نہیں کی جا سکتی۔</string>
   <string name="search_unsupported_syntax">یہ تلاش ایسا نحو استعمال کرتی ہے جو معاون نہیں ہے: %s</string>
   <string name="search_regex">ریگولر ایکسپریشن (تجرباتی)</string>
   <string name="search_regex_summary">ریگیکس</string>
@@ -205,7 +207,7 @@
   <string name="prefs_show_bookmarks_summary">تمام بک مارکس چھپانے کے لیے ہٹا دیں</string>
   <string name="prefs_show_mynotes_summary">میرے نوٹس والی آیات میں آئیکن دکھائیں</string>
   <string name="prefs_show_strongs_summary">یونانی اور عبرانی تعریفات کے لنک</string>
-  <string name="prefs_show_morphology_summary">Robinson\'s یونانی صرف و نحو دکھائیں</string>
+  <string name="prefs_show_morphology_summary">یونانی اور عبرانی صرف و نحو دکھائیں</string>
   <string name="prefs_section_title_summary">غیر عقیدتی حصے کے عنوانات دکھائیں</string>
   <string name="prefs_red_letter_summary">مسیح کے الفاظ سرخ رنگ میں دکھائیں</string>
   <string name="prefs_verse_per_line_title">ہر لائن پر ایک آیت</string>
@@ -358,6 +360,11 @@
   <string name="choose_strongs_hebrew_dictionary_summary">عبرانی لفظ کی تعریفات کے لیے Strongs لغت منتخب کریں</string>
   <string name="choose_strongs_greek_morphology_title">Robinson یونانی صرف و نحو</string>
   <string name="choose_strongs_greek_morphology_summary">Robinson یونانی صرف و نحو تعریفات کے لیے لغت منتخب کریں</string>
+  <string name="strongs_greek_numbering_title">یونانی Strong\'s نمبر بندی</string>
+  <string name="strongs_greek_numbering_summary">کچھ بائبلیں یونانی الفاظ کو ان کی تصریفی شکل کے مطابق نمبر دیتی ہیں، اور کچھ لغوی شکل کے مطابق۔ دکھائے جانے والے نمبر: %s</string>
+  <string name="strongs_greek_numbering_as_in_bible">جیسا بائبل میں ہے</string>
+  <string name="strongs_greek_numbering_dictionary_form">لغوی شکل</string>
+  <string name="strongs_greek_numbering_both">دونوں</string>
   <string name="choose_word_lookup_dictionary_title">لفظ تلاش لغات</string>
   <string name="choose_word_lookup_dictionary_summary">الفاظ تلاش کرنے کے لیے لغات منتخب کریں</string>
   <string name="lookup_in_dictionary">لغات میں تلاش کریں</string>
@@ -954,6 +961,7 @@
   <string name="help_search_title">تلاش</string>
   <!--TODO: to be removed-->
   <string name="help_search_text2">تلاش متن میں خصوصی کردار جیسے *, AND, OR, NOT شامل ہو سکتے ہیں</string>
+  <string name="help_search_start">جو تلاش کرنا چاہتے ہیں اسے ٹائپ کریں، پھر متن کے ساتھ موجود تلاش کے بٹن پر ٹیپ کریں یا کی بورڈ کی تلاش والی کلید دبائیں۔ جب تک خانہ خالی ہو، یہی بٹن آپ کی حالیہ تلاشیں دکھاتا ہے: کسی کو دوبارہ چلانے کے لیے اس پر ٹیپ کریں۔</string>
   <string name="help_search_bible">منتخب کریں کہ الفاظ کیسے ملائے جائیں: تمام الفاظ ان آیات کو تلاش کرتا ہے جن میں ہر لفظ ہو، کوئی بھی لفظ ان آیات کو جن میں کم از کم ایک لفظ ہو، اور فقرہ ان الفاظ کو اسی ترتیب میں ایک دوسرے کے ساتھ تلاش کرتا ہے۔\n\nتلاش میں آپ * اور ? کو وائلڈ کارڈ کے طور پر بھی استعمال کر سکتے ہیں (مثلاً bless* کا مطلب blessed اور blessing)، AND، OR اور NOT سے الفاظ جوڑ سکتے ہیں، اور Strong کے نمبر براہ راست تلاش کر سکتے ہیں (مثلاً strong:h0430)۔</string>
   <string name="help_search_epub">منتخب کریں کہ الفاظ کیسے ملائے جائیں: تمام الفاظ ان اقتباسات کو تلاش کرتا ہے جن میں ہر لفظ ہو، کوئی بھی لفظ ان اقتباسات کو جن میں کم از کم ایک لفظ ہو، اور فقرہ ان الفاظ کو اسی ترتیب میں ایک دوسرے کے ساتھ تلاش کرتا ہے۔\n\nخام کوئری نحو آپ کا متن بغیر تبدیلی کے تلاش کے انجن کو دیتا ہے، لہٰذا آپ اپنی کوئری لکھ سکتے ہیں: grace AND faith، grace OR faith، grace NOT faith، عین فقرے کے لیے \"hope of glory\"، bless سے شروع ہونے والے کسی بھی لفظ کے لیے bless*، اور دونوں کو قریب قریب تلاش کرنے کے لیے grace NEAR faith۔</string>
   <string name="help_search_details">مزید تفصیل کے لیے %s دیکھیں۔</string>
@@ -1046,6 +1054,7 @@
   <string name="how_to_contribute">حصہ کیسے ڈالیں؟</string>
   <string name="delete_label_only">صرف لیبل حذف کریں</string>
   <string name="module_size_megabytes">%.1f MB</string>
+  <string name="module_size_kilobytes">%d kB</string>
   <string name="tell_friend_title">کسی دوست کو تجویز کریں</string>
   <string name="tell_friend_message1">میں آپ کو %s تجویز کرنا چاہوں گا۔</string>
   <string name="tell_friend_message2">یہ Android کے لیے ایک طاقتور، لیکن استعمال میں آسان، آف لائن بائبل مطالعہ ایپلیکیشن ہے۔</string>
@@ -2254,6 +2263,14 @@
   <string name="download_action">ڈاؤنلوڈ کریں</string>
   <string name="download_dont_ask_again">ڈاؤنلوڈ کریں، دوبارہ نہ پوچھیں</string>
   <string name="download_dont_ask_again_consequence">آئندہ ڈاؤنلوڈز اس سوال کے بغیر شروع ہوں گے۔</string>
+  <!--Download list: a row under a Bible, for the add-on that supplies its Strong's numbers.-->
+  <string name="download_strongs_addon">Strong\'s نمبر</string>
+  <!--Checkbox in the question "Download “…”?" for a Bible that has an add-on with Strong's numbers.-->
+  <string name="download_strongs_addon_too">Strong\'s نمبر بھی ڈاؤنلوڈ کریں</string>
+  <!--The user is downloading Strong's numbers for a Bible that is not installed. %s is the name of that Bible.-->
+  <string name="download_bible_as_well_question">“%s” بھی ڈاؤنلوڈ کریں؟</string>
+  <!--Shown under the question "Download “…” as well?": why the Bible is needed.-->
+  <string name="download_bible_as_well_detail">Strong\'s نمبروں کے لیے اس بائبل کی ضرورت ہے۔</string>
   <string name="passphrase_did_not_work">پاس فریز کام نہیں کیا۔</string>
   <string name="try_again">دوبارہ کوشش کریں</string>
   <string name="interrupted_downloads_lead">یہ دستاویزات دوبارہ ڈاؤنلوڈ کریں؟</string>

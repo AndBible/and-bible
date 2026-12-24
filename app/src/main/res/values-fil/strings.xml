@@ -139,6 +139,8 @@
   <string name="search_submit">Hanapin</string>
   <string name="search_clear">I-clear ang teksto ng paghahanap</string>
   <string name="search_engine_changed_reindex">Na-update ang search engine. Kailangang gawing muli ang search index; maaaring magtagal ito.</string>
+  <string name="search_index_failed">Hindi magawa ang search index para sa %s</string>
+  <string name="search_index_no_strongs">Walang mga numero ng Strong\'s ang search index ng %s, kaya hindi ito mahahanapan gamit ang mga iyon.</string>
   <string name="search_unsupported_syntax">Gumagamit ang paghahanap na ito ng syntax na hindi suportado: %s</string>
   <string name="search_regex">Regular expression (pang-eksperimento)</string>
   <string name="search_regex_summary">Regex</string>
@@ -205,7 +207,7 @@
   <string name="prefs_show_bookmarks_summary">Alisan ng check para itago ang lahat ng bookmark</string>
   <string name="prefs_show_mynotes_summary">Ipakita ang icon sa mga talatang may Aking Tala</string>
   <string name="prefs_show_strongs_summary">Mga link sa mga kahulugan sa Greek at Hebrew</string>
-  <string name="prefs_show_morphology_summary">Ipakita ang morphology ng Greek ni Robinson</string>
+  <string name="prefs_show_morphology_summary">Ipakita ang morpolohiya ng Griyego at Hebreo</string>
   <string name="prefs_section_title_summary">Ipakita ang mga pamagat ng seksyon na hindi canonical</string>
   <string name="prefs_red_letter_summary">Ipakita ang mga salita ni Cristo sa pula</string>
   <string name="prefs_verse_per_line_title">Isang talata bawat linya</string>
@@ -358,6 +360,11 @@
   <string name="choose_strongs_hebrew_dictionary_summary">Pumili ng diksyonaryo ng Strong\'s para sa mga kahulugan ng salitang Hebreo</string>
   <string name="choose_strongs_greek_morphology_title">Morpolohiyang Griyego ni Robinson</string>
   <string name="choose_strongs_greek_morphology_summary">Pumili ng diksyonaryo para sa mga kahulugan ng morpolohiyang Griyego ni Robinson</string>
+  <string name="strongs_greek_numbering_title">Pagnunumero ng Strong\'s sa Griyego</string>
+  <string name="strongs_greek_numbering_summary">May mga Bibliya na nagnunumero ng mga salitang Griyego ayon sa anyong may pagbabago (inflected), at ang iba naman ayon sa anyong pangdiksyonaryo. Mga ipinapakitang numero: %s</string>
+  <string name="strongs_greek_numbering_as_in_bible">Gaya ng nasa Bibliya</string>
+  <string name="strongs_greek_numbering_dictionary_form">Anyong pangdiksyonaryo</string>
+  <string name="strongs_greek_numbering_both">Pareho</string>
   <string name="choose_word_lookup_dictionary_title">Mga diksyonaryo para sa paghahanap ng salita</string>
   <string name="choose_word_lookup_dictionary_summary">Pumili ng mga diksyonaryo para sa paghahanap ng mga salita</string>
   <string name="lookup_in_dictionary">Hanapin sa mga diksyonaryo</string>
@@ -954,6 +961,7 @@
   <string name="help_search_title">Paghahanap</string>
   <!--TODO: to be removed-->
   <string name="help_search_text2">Ang teksto ng paghahanap ay maaaring magsama ng mga espesyal na karakter tulad ng *, AND, OR, NOT</string>
+  <string name="help_search_start">I-type ang gusto mong hanapin, pagkatapos ay i-tap ang button ng paghahanap sa tabi ng teksto o pindutin ang search key sa keyboard. Habang walang laman ang field, ipinapakita ng button na iyon ang iyong mga kamakailang paghahanap: i-tap ang isa para patakbuhin itong muli.</string>
   <string name="help_search_bible">Piliin kung paano itutugma ang mga salita: Ang Lahat ng salita ay naghahanap ng mga talatang may bawat salita, ang Alinmang salita ay naghahanap ng mga talatang may kahit isa, at ang Parirala ay naghahanap ng mga salitang magkakatabi sa ganoong pagkakasunod-sunod.\n\nSa loob ng paghahanap, maaari mo ring gamitin ang * at ? bilang mga wildcard (halimbawa, ang bless* ay tumutugma sa blessed at blessing), pagsamahin ang mga termino gamit ang AND, OR at NOT, at direktang hanapin ang mga numero ni Strong (halimbawa strong:h0430).</string>
   <string name="help_search_epub">Piliin kung paano itutugma ang mga salita: Ang Lahat ng salita ay naghahanap ng mga sipi na may bawat salita, ang Alinmang salita ay naghahanap ng mga sipi na may kahit isa, at ang Parirala ay naghahanap ng mga salitang magkakatabi sa ganoong pagkakasunod-sunod.\n\nIpinapasa ng Raw query syntax ang iyong teksto sa search engine nang walang pagbabago, kaya maaari kang magsulat ng sarili mong query: grace AND faith, grace OR faith, grace NOT faith, \"hope of glory\" para sa eksaktong parirala, bless* para tumugma sa anumang salitang nagsisimula sa bless, at grace NEAR faith para hanapin ang mga ito na magkalapit.</string>
   <string name="help_search_details">Pakitingnan ang %s para sa higit pang detalye.</string>
@@ -1046,6 +1054,7 @@
   <string name="how_to_contribute">Paano makakatulong?</string>
   <string name="delete_label_only">Tanggalin ang label lamang</string>
   <string name="module_size_megabytes">%.1f MB</string>
+  <string name="module_size_kilobytes">%d kB</string>
   <string name="tell_friend_title">Irekomenda sa isang kaibigan</string>
   <string name="tell_friend_message1">Nais kong irekomenda sa iyo ang %s.</string>
   <string name="tell_friend_message2">Ito ay isang makapangyarihan ngunit madaling gamitin na offline na app para sa pag-aaral ng Bibliya sa Android.</string>
@@ -2254,6 +2263,14 @@
   <string name="download_action">I-download</string>
   <string name="download_dont_ask_again">I-download, huwag nang magtanong</string>
   <string name="download_dont_ask_again_consequence">Magsisimula ang mga download nang walang tanong na ito sa hinaharap.</string>
+  <!--Download list: a row under a Bible, for the add-on that supplies its Strong's numbers.-->
+  <string name="download_strongs_addon">Mga numero ng Strong\'s</string>
+  <!--Checkbox in the question "Download “…”?" for a Bible that has an add-on with Strong's numbers.-->
+  <string name="download_strongs_addon_too">I-download din ang mga numero ng Strong\'s</string>
+  <!--The user is downloading Strong's numbers for a Bible that is not installed. %s is the name of that Bible.-->
+  <string name="download_bible_as_well_question">I-download din ang “%s”?</string>
+  <!--Shown under the question "Download “…” as well?": why the Bible is needed.-->
+  <string name="download_bible_as_well_detail">Kailangan ng mga numero ng Strong\'s ang Bibliyang ito.</string>
   <string name="passphrase_did_not_work">Hindi gumana ang passphrase.</string>
   <string name="try_again">Subukan muli</string>
   <string name="interrupted_downloads_lead">I-download muli ang mga dokumentong ito?</string>

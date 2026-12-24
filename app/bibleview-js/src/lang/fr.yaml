@@ -36,6 +36,8 @@ removeBookmarkConfirmation: Êtes-vous certain de vouloir supprimer ce signet 
 createdAt: "Créé : %s"
 lastUpdatedOn: "Dernière mise à jour : %s"
 strongsAndMorph: "Définition & morphologie"
+strongsUncertain: Correspondance incertaine.
+strongsAlternative: "Autre possibilité :"
 externalLink: Ouvrir un lien externe
 internalLink: Ouvrir le lien interne
 referenceLink: Ouvrir un lien de référence

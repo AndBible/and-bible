@@ -139,6 +139,8 @@
   <string name="search_submit">Serĉi</string>
   <string name="search_clear">Forigi serĉtekston</string>
   <string name="search_engine_changed_reindex">La serĉilo estis ĝisdatigita. La serĉindekso devas esti kreita denove; tio povas daŭri iom.</string>
+  <string name="search_index_failed">Ne eblis krei la serĉindekson por %s</string>
+  <string name="search_index_no_strongs">La serĉindekso de %s enhavas neniujn numerojn de Strong, do ne eblas serĉi en ĝi laŭ ili.</string>
   <string name="search_unsupported_syntax">Ĉi tiu serĉo uzas sintakson, kiu ne estas subtenata: %s</string>
   <string name="search_regex">Regula esprimo (eksperimenta)</string>
   <string name="search_regex_summary">Regex</string>
@@ -205,7 +207,7 @@
   <string name="prefs_show_bookmarks_summary">Malmarku por kaŝi ĉiujn legosignojn</string>
   <string name="prefs_show_mynotes_summary">Montri emblemon ĉe verso en miaj notoj</string>
   <string name="prefs_show_strongs_summary">Ligiloj al grekaj kaj hebreaj difinoj</string>
-  <string name="prefs_show_morphology_summary">Montri grekan morfologion de Robinson</string>
+  <string name="prefs_show_morphology_summary">Montri grekan kaj hebrean morfologion</string>
   <string name="prefs_section_title_summary">Montri nekanonajn titolojn de sekcioj</string>
   <string name="prefs_red_letter_summary">Montri vortojn de Kristo ruĝe</string>
   <string name="prefs_verse_per_line_title">Po unu verso en linio</string>
@@ -358,6 +360,11 @@
   <string name="choose_strongs_hebrew_dictionary_summary">Elekti vortaron de Strong por difinoj de hebreaj vortoj</string>
   <string name="choose_strongs_greek_morphology_title">Greka morfologio de Robinson</string>
   <string name="choose_strongs_greek_morphology_summary">Elekti vortaron de Robinson por morfologiaj difinoj de grekaj vortoj</string>
+  <string name="strongs_greek_numbering_title">Greka numerado de Strong</string>
+  <string name="strongs_greek_numbering_summary">Iuj Biblioj numeras grekajn vortojn laŭ la fleksiita formo, aliaj laŭ la vortara formo. Montrataj numeroj: %s</string>
+  <string name="strongs_greek_numbering_as_in_bible">Kiel en la Biblio</string>
+  <string name="strongs_greek_numbering_dictionary_form">Vortara formo</string>
+  <string name="strongs_greek_numbering_both">Ambaŭ</string>
   <string name="choose_word_lookup_dictionary_title">Vortaro por vortoserĉo</string>
   <string name="choose_word_lookup_dictionary_summary">Elekti vortarojn por trovi vortojn</string>
   <string name="lookup_in_dictionary">Serĉi en vortaroj</string>
@@ -981,6 +988,7 @@ Notblokoj estas destinitaj por fari notojn pri predikoj, prepari predikojn aŭ p
   <string name="help_search_title">Serĉi</string>
   <!--TODO: to be removed-->
   <string name="help_search_text2">La serĉata teksto povas enhavi specialajn operatorojn kiel: *, AND, OR, NOT.</string>
+  <string name="help_search_start">Tajpu tion, kion vi volas trovi, poste tuŝetu la serĉbutonon apud la teksto aŭ premu la serĉklavon sur la klavaro. Dum la kampo estas malplena, la sama butono montras viajn lastajn serĉojn: tuŝetu unu por ruli ĝin denove.</string>
   <string name="help_search_bible">Elektu kiel la vortoj kongruas: Ĉiuj vortoj trovas versojn enhavantajn ĉiun vorton, Iu vorto trovas versojn enhavantajn almenaŭ unu, kaj Frazo trovas la vortojn unu apud la alia en tiu ordo.\n\nEn serĉo vi ankaŭ povas uzi * kaj ? kiel ĵokerojn (ekzemple bless* kongruas kun blessed kaj blessing), kombini terminojn per AND, OR kaj NOT, kaj serĉi nombrojn de Strong rekte (ekzemple strong:h0430).</string>
   <string name="help_search_epub">Elektu kiel la vortoj kongruas: Ĉiuj vortoj trovas pasaĵojn enhavantajn ĉiun vorton, Iu vorto trovas pasaĵojn enhavantajn almenaŭ unu, kaj Frazo trovas la vortojn unu apud la alia en tiu ordo.\n\nNuda informpeta sintakso transdonas vian tekston al la serĉilo senŝanĝe, do vi povas skribi vian propran informpeton: grace AND faith, grace OR faith, grace NOT faith, \"hope of glory\" por preciza frazo, bless* por kongrui kun ĉiu vorto komencanta per bless, kaj grace NEAR faith por trovi ilin proksimajn.</string>
   <string name="help_search_details">Legu la %s por pli da detaloj.</string>
@@ -1079,6 +1087,7 @@ Vi povas aktivigi alpingladon de fenestro per la menuo de agordoj (⋮tri punkto
   <string name="how_to_contribute">Kontribui</string>
   <string name="delete_label_only">Forigi nur etikedon</string>
   <string name="module_size_megabytes">%.1f MB</string>
+  <string name="module_size_kilobytes">%d kB</string>
   <string name="tell_friend_title">Rekomendi al amiko</string>
   <string name="tell_friend_message1">Mi volus rekomendi al vi la aplikaĵon %s.</string>
   <string name="tell_friend_message2">Ĝi estas potenca – kvankam facile uzebla – aplikaĵo por studi Biblion por Android.</string>
@@ -2307,6 +2316,14 @@ Ne montri tion ĉi denove</string>
   <string name="download_action">Elŝuti</string>
   <string name="download_dont_ask_again">Elŝuti, ne demandi denove</string>
   <string name="download_dont_ask_again_consequence">Elŝutoj komenciĝos estonte sen ĉi tiu demando.</string>
+  <!--Download list: a row under a Bible, for the add-on that supplies its Strong's numbers.-->
+  <string name="download_strongs_addon">Numeroj de Strong</string>
+  <!--Checkbox in the question "Download “…”?" for a Bible that has an add-on with Strong's numbers.-->
+  <string name="download_strongs_addon_too">Elŝuti ankaŭ numerojn de Strong</string>
+  <!--The user is downloading Strong's numbers for a Bible that is not installed. %s is the name of that Bible.-->
+  <string name="download_bible_as_well_question">Ĉu elŝuti ankaŭ “%s”?</string>
+  <!--Shown under the question "Download “…” as well?": why the Bible is needed.-->
+  <string name="download_bible_as_well_detail">La numeroj de Strong bezonas ĉi tiun Biblion.</string>
   <string name="passphrase_did_not_work">La pasfrazo ne funkciis.</string>
   <string name="try_again">Reprovi</string>
   <string name="interrupted_downloads_lead">Ĉu elŝuti ĉi tiujn dokumentojn denove?</string>

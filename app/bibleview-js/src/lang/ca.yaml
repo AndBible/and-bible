@@ -36,6 +36,8 @@ removeBookmarkConfirmation: Segur que vols eliminar aquest marcador?
 createdAt: "Creat: %s"
 lastUpdatedOn: "Darrera actualització: %s"
 strongsAndMorph: Definició i morfologia
+strongsUncertain: Correspondència incerta.
+strongsAlternative: "Alternativa:"
 externalLink: "Obre l'enllaç extern"
 internalLink: "Obre l'enllaç intern"
 referenceLink: "Obre l'enllaç de referència"

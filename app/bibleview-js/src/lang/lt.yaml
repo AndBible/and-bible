@@ -36,6 +36,8 @@ removeBookmarkConfirmation: Ar tikrai norite pašalinti šią žymę?
 createdAt: "Sukurta: %s"
 lastUpdatedOn: "Paskiausiai atnaujinta: %s"
 strongsAndMorph: Apibrėžimas ir morfologija
+strongsUncertain: Neaiškus atitikimas.
+strongsAlternative: "Alternatyva:"
 externalLink: Atverti išorinę nuorodą
 internalLink: Atidaryti vidinę nuorodą
 referenceLink: Atverti nuorodos adresą

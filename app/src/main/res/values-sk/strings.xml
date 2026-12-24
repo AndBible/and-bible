@@ -139,6 +139,8 @@
   <string name="search_submit">Hľadať</string>
   <string name="search_clear">Vymazať text vyhľadávania</string>
   <string name="search_engine_changed_reindex">Vyhľadávací nástroj bol aktualizovaný. Vyhľadávací index je potrebné vytvoriť znova; môže to chvíľu trvať.</string>
+  <string name="search_index_failed">Nepodarilo sa vytvoriť vyhľadávací index pre %s</string>
+  <string name="search_index_no_strongs">Vyhľadávací index %s neobsahuje Strongove čísla, preto v ňom nemožno podľa nich vyhľadávať.</string>
   <string name="search_unsupported_syntax">Toto vyhľadávanie používa nepodporovanú syntax: %s</string>
   <string name="search_regex">Regulárny výraz (experimentálne)</string>
   <string name="search_regex_summary">Regex</string>
@@ -209,7 +211,7 @@
   <string name="prefs_show_bookmarks_summary">Zrušenie začiarknutia skryjete všetky záložky </string>
   <string name="prefs_show_mynotes_summary">Zobraziť ikonu Moje poznámky vo veršoch</string>
   <string name="prefs_show_strongs_summary">Odkazy na grécke a hebrejské definície</string>
-  <string name="prefs_show_morphology_summary">Zobraziť grécku morfológiou (Robinson)</string>
+  <string name="prefs_show_morphology_summary">Zobraziť grécku a hebrejskú morfológiu</string>
   <string name="prefs_section_title_summary">Zobraziť nekánonické nadpisy oddielov</string>
   <string name="prefs_red_letter_summary">Zobraziť Kristove slová červenou farbou</string>
   <string name="prefs_verse_per_line_title">Jeden verš na riadok</string>
@@ -364,6 +366,11 @@
   <string name="choose_strongs_hebrew_dictionary_summary">Vyberte Strongov slovník pre definície hebrejských slov</string>
   <string name="choose_strongs_greek_morphology_title">Robinsonova grécka morfológia</string>
   <string name="choose_strongs_greek_morphology_summary">Vybrať slovník s definíciami pre Robinsonovu grécku morfológiu</string>
+  <string name="strongs_greek_numbering_title">Strongovo číslovanie gréčtiny</string>
+  <string name="strongs_greek_numbering_summary">Niektoré Biblie číslujú grécke slová podľa ohýbaného tvaru, iné podľa slovníkového tvaru. Zobrazené čísla: %s</string>
+  <string name="strongs_greek_numbering_as_in_bible">Ako v Biblii</string>
+  <string name="strongs_greek_numbering_dictionary_form">Slovníkový tvar</string>
+  <string name="strongs_greek_numbering_both">Obe</string>
   <string name="choose_word_lookup_dictionary_title">Slovníky na vyhľadávanie slov</string>
   <string name="choose_word_lookup_dictionary_summary">Vyberte slovníky na vyhľadávanie slov</string>
   <string name="lookup_in_dictionary">Vyhľadať v slovníkoch</string>
@@ -1021,6 +1028,7 @@ Režim opakovania bol vypnutý, pretože
   <string name="help_search_title">Hľadať</string>
   <!--TODO: to be removed-->
   <string name="help_search_text2">Hľadaný text môže obsahovať špeciálne znaky ako *, AND, OR, NOT</string>
+  <string name="help_search_start">Napíšte, čo chcete nájsť, a potom ťuknite na tlačidlo vyhľadávania vedľa textu alebo stlačte kláves vyhľadávania na klávesnici. Kým je pole prázdne, to isté tlačidlo zobrazuje nedávne vyhľadávania: ťuknutím na niektoré ho spustíte znova.</string>
   <string name="help_search_bible">Vyberte, ako sa slová porovnávajú: Všetky slová nájde verše obsahujúce každé slovo, Ľubovoľné slovo nájde verše obsahujúce aspoň jedno a Fráza nájde slová vedľa seba v danom poradí.\n\nV rámci vyhľadávania môžete tiež používať * a ? ako zástupné znaky (napríklad bless* nájde blessed aj blessing), kombinovať výrazy pomocou AND, OR a NOT a vyhľadávať priamo Strongove čísla (napríklad strong:h0430).</string>
   <string name="help_search_epub">Vyberte, ako sa slová porovnávajú: Všetky slová nájde state obsahujúce každé slovo, Ľubovoľné slovo nájde state obsahujúce aspoň jedno a Fráza nájde slová vedľa seba v danom poradí.\n\nSyntax surového dotazu odovzdá váš text vyhľadávaciemu nástroju nezmenený, takže môžete napísať vlastný dotaz: grace AND faith, grace OR faith, grace NOT faith, \"hope of glory\" pre presnú frázu, bless* pre ľubovoľné slovo začínajúce na bless a grace NEAR faith na nájdenie slov blízko seba.</string>
   <string name="help_search_details">Ďalšie podrobnosti nájdete v%s.</string>
@@ -1131,6 +1139,7 @@ Režim opakovania bol vypnutý, pretože
   <string name="how_to_contribute">Ako prispieť?</string>
   <string name="delete_label_only">Vymazať iba štítok</string>
   <string name="module_size_megabytes">%.1f MB</string>
+  <string name="module_size_kilobytes">%d kB</string>
   <string name="tell_friend_title">Odporučiť priateľovi</string>
   <string name="tell_friend_message1">Chcel by ti odporučiť %s.</string>
   <string name="tell_friend_message2">Je to výkonná, ale ľahko použiteľná, offline aplikácia na štúdium Biblie pre Android. </string>
@@ -2397,6 +2406,14 @@ Režim opakovania bol vypnutý, pretože
   <string name="download_action">Stiahnuť</string>
   <string name="download_dont_ask_again">Stiahnuť, znova sa nepýtať</string>
   <string name="download_dont_ask_again_consequence">Sťahovanie sa v budúcnosti spustí bez tejto otázky.</string>
+  <!--Download list: a row under a Bible, for the add-on that supplies its Strong's numbers.-->
+  <string name="download_strongs_addon">Strongove čísla</string>
+  <!--Checkbox in the question "Download “…”?" for a Bible that has an add-on with Strong's numbers.-->
+  <string name="download_strongs_addon_too">Stiahnuť aj Strongove čísla</string>
+  <!--The user is downloading Strong's numbers for a Bible that is not installed. %s is the name of that Bible.-->
+  <string name="download_bible_as_well_question">Stiahnuť aj „%s“?</string>
+  <!--Shown under the question "Download “…” as well?": why the Bible is needed.-->
+  <string name="download_bible_as_well_detail">Strongove čísla vyžadujú túto Bibliu.</string>
   <string name="passphrase_did_not_work">Prístupová fráza nefungovala.</string>
   <string name="try_again">Skúsiť znova</string>
   <string name="interrupted_downloads_lead">Stiahnuť tieto dokumenty znova?</string>

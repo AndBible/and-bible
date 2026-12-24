@@ -139,6 +139,8 @@
   <string name="search_submit">వెతకండి</string>
   <string name="search_clear">వెతుకు పాఠ్యాన్ని తుడిచివేయండి</string>
   <string name="search_engine_changed_reindex">వెతుకు ఇంజిన్ అప్‌డేట్ చేయబడింది. వెతుకు సూచికను మళ్లీ సృష్టించాలి; దీనికి కొంత సమయం పట్టవచ్చు.</string>
+  <string name="search_index_failed">%s కోసం శోధన సూచికను సృష్టించలేకపోయాము</string>
+  <string name="search_index_no_strongs">%s శోధన సూచికలో స్ట్రాంగ్స్ సంఖ్యలు ఏవీ లేవు, కాబట్టి వాటి ద్వారా దానిలో శోధించలేరు.</string>
   <string name="search_unsupported_syntax">ఈ వెతుకులాట మద్దతు లేని సింటాక్స్‌ను ఉపయోగిస్తోంది: %s</string>
   <string name="search_regex">రెగ్యులర్ ఎక్స్‌ప్రెషన్ (ప్రయోగాత్మకం)</string>
   <string name="search_regex_summary">రెజెక్స్</string>
@@ -205,7 +207,7 @@
   <string name="prefs_show_bookmarks_summary">అన్ని బుక్‌మార్క్‌లను దాచడానికి ఎంపికను తీసివేయండి</string>
   <string name="prefs_show_mynotes_summary">నా నోట్‌ వచనాలతో ఐకాన్ చూపించు</string>
   <string name="prefs_show_strongs_summary">గ్రీకు మరియు హెబ్రీ భాష నిర్వచనాలకు లింకు</string>
-  <string name="prefs_show_morphology_summary">రాబిన్ సన్ గారి గ్రీకు భాష పదనిర్మాణాలను చూపండి</string>
+  <string name="prefs_show_morphology_summary">గ్రీకు మరియు హీబ్రూ పదనిర్మాణాన్ని చూపండి</string>
   <string name="prefs_section_title_summary">క్రమరహితంగా ఉన్న విభాగపు శీర్షికలను చూపుము</string>
   <string name="prefs_red_letter_summary">యేసుక్రీస్తు మాట్లాడిన పదాలను ఎరుపు రంగులో చూపుము</string>
   <string name="prefs_verse_per_line_title">ఒక లైనులో ఒక వచనం</string>
@@ -359,6 +361,11 @@
   <string name="choose_strongs_hebrew_dictionary_summary">హీబ్రూ పదం నిర్వచనాల కోసం స్ట్రాంగ్ నిఘంటువును ఎంచుకోండి</string>
   <string name="choose_strongs_greek_morphology_title">రాబిన్సన్ గ్రీక్ పదనిర్మాణం</string>
   <string name="choose_strongs_greek_morphology_summary">రాబిన్సన్ గ్రీక్ పదనిర్మాణ నిర్వచనాల కోసం నిఘంటువును ఎంచుకోండి</string>
+  <string name="strongs_greek_numbering_title">గ్రీకు స్ట్రాంగ్స్ సంఖ్యల విధానం</string>
+  <string name="strongs_greek_numbering_summary">కొన్ని బైబిళ్లు గ్రీకు పదాలకు వాటి రూపాంతరం ప్రకారం, మరికొన్ని నిఘంటు రూపం ప్రకారం సంఖ్యలు ఇస్తాయి. చూపబడే సంఖ్యలు: %s</string>
+  <string name="strongs_greek_numbering_as_in_bible">బైబిల్‌లో ఉన్నట్లే</string>
+  <string name="strongs_greek_numbering_dictionary_form">నిఘంటు రూపం</string>
+  <string name="strongs_greek_numbering_both">రెండూ</string>
   <string name="choose_word_lookup_dictionary_title">పద శోధన నిఘంటువులు</string>
   <string name="choose_word_lookup_dictionary_summary">పదాలను వెతకడానికి నిఘంటువులను ఎంచుకోండి</string>
   <string name="lookup_in_dictionary">నిఘంటువులలో వెతకండి</string>
@@ -1003,6 +1010,7 @@ http://www.heartlight.org, అనుమతి మంజూరు చేయబడ
   <string name="help_search_title">వెతకండి</string>
   <!--TODO: to be removed-->
   <string name="help_search_text2">శోధన వచనంలో *, AND, OR, NOT వంటి ప్రత్యేక అక్షరాలు ఉండవచ్చు</string>
+  <string name="help_search_start">మీరు కనుగొనాలనుకున్నది టైప్ చేసి, ఆపై పాఠ్యం పక్కన ఉన్న శోధన బటన్‌ను నొక్కండి లేదా కీబోర్డ్‌లోని శోధన కీని నొక్కండి. ఫీల్డ్ ఖాళీగా ఉన్నప్పుడు, అదే బటన్ మీ ఇటీవలి వెతుకులాటలను చూపుతుంది: మళ్లీ అమలు చేయడానికి ఒకదాన్ని నొక్కండి.</string>
   <string name="help_search_bible">పదాలు ఎలా సరిపోలాలో ఎంచుకోండి: అన్ని పదాలు అనేది ప్రతి పదం ఉన్న వచనాలను కనుగొంటుంది, ఏదైనా పదం అనేది కనీసం ఒక పదం ఉన్న వచనాలను కనుగొంటుంది, మరియు పదబంధం అనేది పదాలను ఆ క్రమంలో ఒకదాని పక్కన ఒకటి ఉన్నప్పుడు కనుగొంటుంది.\n\nవెతుకులాటలో మీరు * మరియు ? లను వైల్డ్‌కార్డ్‌లుగా కూడా ఉపయోగించవచ్చు (ఉదాహరణకు bless* అనేది blessed మరియు blessing లకు సరిపోలుతుంది), పదాలను AND, OR మరియు NOT తో కలపవచ్చు, మరియు స్ట్రాంగ్ సంఖ్యలను నేరుగా వెతకవచ్చు (ఉదాహరణకు strong:h0430).</string>
   <string name="help_search_epub">పదాలు ఎలా సరిపోలాలో ఎంచుకోండి: అన్ని పదాలు అనేది ప్రతి పదం ఉన్న భాగాలను కనుగొంటుంది, ఏదైనా పదం అనేది కనీసం ఒక పదం ఉన్న భాగాలను కనుగొంటుంది, మరియు పదబంధం అనేది పదాలను ఆ క్రమంలో ఒకదాని పక్కన ఒకటి ఉన్నప్పుడు కనుగొంటుంది.\n\nముడి క్వెరీ సింటాక్స్ మీ పాఠ్యాన్ని మార్పు లేకుండా వెతుకు ఇంజిన్‌కు పంపుతుంది, కాబట్టి మీరు మీ స్వంత క్వెరీ రాయవచ్చు: grace AND faith, grace OR faith, grace NOT faith, ఖచ్చితమైన పదబంధం కోసం \"hope of glory\", bless తో మొదలయ్యే ఏ పదానికైనా సరిపోలడానికి bless*, మరియు అవి దగ్గరగా ఉన్నవి కనుగొనడానికి grace NEAR faith.</string>
   <string name="help_search_details">దయచేసి మరిన్ని వివరాల కోసం %s చూడండి.</string>
@@ -1110,6 +1118,7 @@ http://www.heartlight.org, అనుమతి మంజూరు చేయబడ
   <string name="how_to_contribute">ఎలా సహకరించాలి?</string>
   <string name="delete_label_only">లేబుల్‌ను మాత్రమే తొలగించు</string>
   <string name="module_size_megabytes">%.1f MB</string>
+  <string name="module_size_kilobytes">%d kB</string>
   <string name="tell_friend_title">స్నేహితుడికి సిఫార్సు చేయండి</string>
   <string name="tell_friend_message1">నేను మీకు %sని సిఫార్సు చేయాలనుకుంటున్నాను.</string>
   <string name="tell_friend_message2">ఇది ఆండ్రాయిడ్ కోసం శక్తివంతమైన, ఇంకా ఉపయోగించడానికి సులభమైన, ఆఫ్‌లైన్ బైబిల్ అధ్యయన అప్లికేషన్.</string>
@@ -2351,6 +2360,14 @@ Don\'t show this message again
   <string name="download_action">డౌన్‌లోడ్</string>
   <string name="download_dont_ask_again">డౌన్‌లోడ్, మళ్లీ అడగవద్దు</string>
   <string name="download_dont_ask_again_consequence">భవిష్యత్తులో డౌన్‌లోడ్‌లు ఈ ప్రశ్న లేకుండానే మొదలవుతాయి.</string>
+  <!--Download list: a row under a Bible, for the add-on that supplies its Strong's numbers.-->
+  <string name="download_strongs_addon">స్ట్రాంగ్స్ సంఖ్యలు</string>
+  <!--Checkbox in the question "Download “…”?" for a Bible that has an add-on with Strong's numbers.-->
+  <string name="download_strongs_addon_too">స్ట్రాంగ్స్ సంఖ్యలను కూడా డౌన్‌లోడ్ చేయండి</string>
+  <!--The user is downloading Strong's numbers for a Bible that is not installed. %s is the name of that Bible.-->
+  <string name="download_bible_as_well_question">“%s” కూడా డౌన్‌లోడ్ చేయాలా?</string>
+  <!--Shown under the question "Download “…” as well?": why the Bible is needed.-->
+  <string name="download_bible_as_well_detail">స్ట్రాంగ్స్ సంఖ్యలకు ఈ బైబిల్ అవసరం.</string>
   <string name="passphrase_did_not_work">పాస్‌ఫ్రేజ్ పని చేయలేదు.</string>
   <string name="try_again">మళ్లీ ప్రయత్నించండి</string>
   <string name="interrupted_downloads_lead">ఈ పత్రాలను మళ్లీ డౌన్‌లోడ్ చేయాలా?</string>

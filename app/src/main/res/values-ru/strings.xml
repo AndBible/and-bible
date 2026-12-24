@@ -139,6 +139,8 @@
   <string name="search_submit">Найти</string>
   <string name="search_clear">Очистить текст поиска</string>
   <string name="search_engine_changed_reindex">Поисковая система обновлена. Необходимо заново создать поисковый индекс; это может занять некоторое время.</string>
+  <string name="search_index_failed">Не удалось создать поисковый индекс для %s</string>
+  <string name="search_index_no_strongs">Поисковый индекс %s не содержит номеров Стронга, поэтому поиск по ним невозможен.</string>
   <string name="search_unsupported_syntax">В этом запросе используется неподдерживаемый синтаксис: %s</string>
   <string name="search_regex">Регулярное выражение (экспериментально)</string>
   <string name="search_regex_summary">Regex</string>
@@ -209,7 +211,7 @@
   <string name="prefs_show_bookmarks_summary">Снять галочку, чтобы скрыть все закладки</string>
   <string name="prefs_show_mynotes_summary">Показать значок в стихах с Моей Заметкой</string>
   <string name="prefs_show_strongs_summary">Ссылки на греческие и еврейские определения</string>
-  <string name="prefs_show_morphology_summary">Показать греческую морфологию Робинсона</string>
+  <string name="prefs_show_morphology_summary">Показывать морфологию греческого и иврита</string>
   <string name="prefs_section_title_summary">Показать неканонические заголовки разделов</string>
   <string name="prefs_red_letter_summary">Показать слова Христа красным шрифтом</string>
   <string name="prefs_verse_per_line_title">Стих с новой строки</string>
@@ -363,6 +365,11 @@
   <string name="choose_strongs_hebrew_dictionary_summary">Выберите словарь Стронга для определений слов на иврите</string>
   <string name="choose_strongs_greek_morphology_title">Греческая морфология Робинзона</string>
   <string name="choose_strongs_greek_morphology_summary">Выберите словарь Робинзона для определений морфологии греческого языка</string>
+  <string name="strongs_greek_numbering_title">Нумерация Стронга для греческого</string>
+  <string name="strongs_greek_numbering_summary">В одних Библиях греческие слова пронумерованы по грамматической форме, в других — по словарной. Отображаемые номера: %s</string>
+  <string name="strongs_greek_numbering_as_in_bible">Как в Библии</string>
+  <string name="strongs_greek_numbering_dictionary_form">Словарная форма</string>
+  <string name="strongs_greek_numbering_both">Оба</string>
   <string name="choose_word_lookup_dictionary_title">Словари для поиска слов</string>
   <string name="choose_word_lookup_dictionary_summary">Выбрать словари для поиска слов</string>
   <string name="lookup_in_dictionary">Найти в словарях</string>
@@ -1018,6 +1025,7 @@ http://www.heartlight.org, разрешение предоставлено
   <string name="help_search_title">Поиск</string>
   <!--TODO: to be removed-->
   <string name="help_search_text2">Строка поиска может включать спецсимволы, такие как *, AND, OR, NOT</string>
+  <string name="help_search_start">Введите то, что хотите найти, затем нажмите кнопку поиска рядом с текстом или клавишу поиска на клавиатуре. Пока поле пустое, эта же кнопка показывает недавние запросы: нажмите на один из них, чтобы повторить поиск.</string>
   <string name="help_search_bible">Выберите способ сопоставления слов: «Все слова» находит стихи, содержащие каждое слово, «Любое слово» находит стихи, содержащие хотя бы одно, а «Фраза» находит слова, стоящие рядом в указанном порядке.\n\nВ запросе можно также использовать * и ? как подстановочные знаки (например, bless* находит blessed и blessing), объединять термины с помощью AND, OR и NOT и искать номера Стронга напрямую (например, strong:h0430).</string>
   <string name="help_search_epub">Выберите способ сопоставления слов: «Все слова» находит отрывки, содержащие каждое слово, «Любое слово» находит отрывки, содержащие хотя бы одно, а «Фраза» находит слова, стоящие рядом в указанном порядке.\n\nНеобработанный синтаксис передаёт ваш текст поисковой системе без изменений, поэтому можно написать собственный запрос: grace AND faith, grace OR faith, grace NOT faith, \"hope of glory\" для точной фразы, bless* для любого слова, начинающегося с bless, и grace NEAR faith для поиска слов поблизости друг от друга.</string>
   <string name="help_search_details">Пожалуйста смотрите подробности в %s.</string>
@@ -1125,6 +1133,7 @@ http://www.heartlight.org, разрешение предоставлено
   <string name="how_to_contribute">Как внести свой вклад?</string>
   <string name="delete_label_only">Удалить только метку</string>
   <string name="module_size_megabytes">%.1f MB</string>
+  <string name="module_size_kilobytes">%d kB</string>
   <string name="tell_friend_title">Порекомендовать другу</string>
   <string name="tell_friend_message1">Хочу порекомендовать вам приложение %s для глубокого и удобного изучения Библии.</string>
   <string name="tell_friend_message2">Это мощное, но простое в использовании приложение для изучения Библии в автономном режиме для Android.</string>
@@ -2392,6 +2401,14 @@ http://www.heartlight.org, разрешение предоставлено
   <string name="download_action">Скачать</string>
   <string name="download_dont_ask_again">Скачать и больше не спрашивать</string>
   <string name="download_dont_ask_again_consequence">В дальнейшем загрузки будут начинаться без этого вопроса.</string>
+  <!--Download list: a row under a Bible, for the add-on that supplies its Strong's numbers.-->
+  <string name="download_strongs_addon">Номера Стронга</string>
+  <!--Checkbox in the question "Download “…”?" for a Bible that has an add-on with Strong's numbers.-->
+  <string name="download_strongs_addon_too">Скачать также номера Стронга</string>
+  <!--The user is downloading Strong's numbers for a Bible that is not installed. %s is the name of that Bible.-->
+  <string name="download_bible_as_well_question">Скачать также «%s»?</string>
+  <!--Shown under the question "Download “…” as well?": why the Bible is needed.-->
+  <string name="download_bible_as_well_detail">Для номеров Стронга нужна эта Библия.</string>
   <string name="passphrase_did_not_work">Парольная фраза не подошла.</string>
   <string name="try_again">Повторить</string>
   <string name="interrupted_downloads_lead">Скачать эти ресурсы снова?</string>
