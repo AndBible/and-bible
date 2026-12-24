@@ -29,3 +29,8 @@
 	path = kotlin-sword
 	url = https://github.com/AndBible/kotlin-sword.git
 	branch = main
+[submodule "tools/strongs-tagger"]
+	path = tools/strongs-tagger
+	url = https://github.com/AndBible/strongs-tagger.git
+	branch = main
+	update = none

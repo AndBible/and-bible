@@ -212,6 +212,9 @@ Internal releases (Google Play internal + TestFlight internal, one YubiKey touch
   and the `making-videos` skill, symlinked from `.claude/skills/making-videos`) lives in the private
   `AndBible/and-bible-videos`, mounted at `website/video` with `update = none`. Fetch it with
   `git submodule update --init --checkout website/video`. The public site reads only `website/data/`.
+- The tool that makes Strong's number add-ons lives in the private `AndBible/strongs-tagger`, mounted at
+  `tools/strongs-tagger` with `update = none`. Fetch it with
+  `git submodule update --init --checkout tools/strongs-tagger`. No build of the app needs it.
 - Specs, plans and history live in the private `AndBible/and-bible-superpowers`, mounted at
   `docs/superpowers` with `update = none` (CI and contributors skip it). Fetch it with
   `git submodule update --init --checkout docs/superpowers`.
