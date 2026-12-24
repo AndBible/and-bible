@@ -25,6 +25,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import net.bible.android.TEST_SDK
 import net.bible.android.TestBibleApplication
 import net.bible.android.control.bookmark.BookmarkControl
@@ -157,7 +158,11 @@ class StrongsAddonLiveChangeTest {
         watcher.startListening()
     }
 
+    /** For cleaning up: waits for the changes under way, but not for ever, and lets the rest of the cleaning go on. */
+    private fun joinChange() = runBlocking { withTimeoutOrNull(30_000) { launcher.join("strongs-addon") } }
+
     @After fun tearDown() {
+        joinChange() // it can still change the status that is restored below
         onTarget.destroy()
         onOther.destroy()
         // Hand the installed books back to the application's own watcher.
@@ -392,6 +397,7 @@ class StrongsAddonLiveChangeTest {
             block(new, old)
         } finally {
             Books.installed().getBook("Addon")?.let { Books.installed().removeBook(it) }
+            joinChange() // the removal has the index checked
             FtsTestSupport.dropIndex(new)
             Books.installed().addBook(old)
         }
