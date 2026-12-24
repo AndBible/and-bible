@@ -1,5 +1,7 @@
 package net.bible.sharedcore.search
 
+import net.bible.sharedcore.settings.StrongsNumbering
+
 /**
  * Single-entry cache of the most recent SWORD multi-translation search result (F26).
  *
@@ -11,25 +13,37 @@ package net.bible.sharedcore.search
  *
  * Only the last request is kept — a genuinely new query has a different [SearchRequest] and misses,
  * overwriting the single slot, so it never serves stale results for a different search.
+ *
+ * The Greek Strong's numbering also decides what a search finds, but it is a setting and not part of the request. The
+ * entry therefore keeps the numbering that was in force when its search started, and misses when [currentNumbering]
+ * gives another one. This holds however the setting changed, also when a restored backup replaced it.
  */
-class SearchResultsCache {
+class SearchResultsCache(
+    private val currentNumbering: () -> StrongsNumbering = { StrongsNumbering.AS_IN_BIBLE },
+) {
     private var request: SearchRequest? = null
     private var results: MultiSearchResults? = null
+    private var numbering: StrongsNumbering? = null
 
-    /** The cached results for [forRequest], or null if the last cached request differs. */
+    /** The numbering in force now. A search reads it before it starts and gives it to [put]. */
+    val numberingNow: StrongsNumbering get() = currentNumbering()
+
+    /** The cached results for [forRequest], or null if the last cached request or its numbering differs. */
     fun get(forRequest: SearchRequest): MultiSearchResults? =
-        if (request == forRequest) results else null
+        if (request == forRequest && numbering == numberingNow) results else null
 
-    fun put(forRequest: SearchRequest, value: MultiSearchResults) {
+    /** Caches [value], found by a search that started when [searchedWith] was in force. */
+    fun put(forRequest: SearchRequest, value: MultiSearchResults, searchedWith: StrongsNumbering = numberingNow) {
         request = forRequest
         results = value
+        numbering = searchedWith
     }
 
     /**
      * Empties the single slot, so the next [get] misses whatever was cached.
      *
-     * Production never needs this (a genuinely new request misses and overwrites by itself); it
-     * exists for **test isolation**: this cache is a DI *singleton*, so a test that seeds it — see
+     * Production calls it when the Greek Strong's numbering changes, to drop a result that [get] would no longer serve.
+     * It is also needed for **test isolation**: this cache is a DI *singleton*, so a test that seeds it — see
      * `ReadingSearchEntryPointsTest`, which seeds a marker result to prove which `SearchRequest` the
      * host actually built — would otherwise leave a JVM-global entry behind for every later test in
      * the same JVM to hit.
@@ -37,5 +51,6 @@ class SearchResultsCache {
     fun clear() {
         request = null
         results = null
+        numbering = null
     }
 }

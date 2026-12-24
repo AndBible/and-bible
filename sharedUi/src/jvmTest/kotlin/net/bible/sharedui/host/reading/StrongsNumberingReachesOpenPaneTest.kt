@@ -16,6 +16,7 @@ import net.bible.service.startup.ReadingAppInit
 import net.bible.sharedcore.platform.desktop.DesktopPaths
 import net.bible.sharedcore.platform.desktop.dbus.DesktopDbus
 import net.bible.sharedcore.platform.desktop.dbus.NoOpNativeNotifier
+import net.bible.sharedcore.platform.AppSettings
 import net.bible.sharedcore.search.MultiSearchResults
 import net.bible.sharedcore.search.SearchBibleSection
 import net.bible.sharedcore.search.SearchRequest
@@ -149,6 +150,11 @@ class StrongsNumberingReachesOpenPaneTest {
                 check("another setting", 0, "BOTH") { settings.setBool("eink_mode", true) }
                 check("reset", 1, "AS_IN_BIBLE") { platform.resetAllSettings() }
                 check("reset of the default", 0, null) { platform.resetAllSettings() }
+
+                // Restoring a backup changes the stored value without the service, so nothing clears the search results.
+                searchResults.put(request, MultiSearchResults(emptyList(), emptyList(), 0))
+                koin.get<AppSettings>().setString("strongs_greek_numbering", "BOTH")
+                assertNull(searchResults.get(request), "stored value changed: search results")
             } finally { host.dispose() }
         }
     }
