@@ -27,6 +27,7 @@ dependencies {
     implementation(project(":sharedCore"))
     implementation(project(":sharedLogic"))
     implementation(libs.koin.core)
+    runtimeOnly(libs.slf4j.simple) // without a provider kotlin-sword logs nothing (#4347)
     implementation(compose.desktop.currentOs)
     implementation(compose.material3) // the splash and startup-failed screens (DesktopAppRoot)
     // Dispatchers.Main on the AWT event thread: the hoisted host code (hostMain) uses Dispatchers.Main.

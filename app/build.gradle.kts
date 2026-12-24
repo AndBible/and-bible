@@ -663,7 +663,7 @@ dependencies {
     implementation(libs.androidx.glance.material3)
     testImplementation(libs.androidx.glance.appwidget.testing)
 
-    implementation("de.psdev.slf4j-android-logger:slf4j-android-logger:1.0.5")
+    implementation(libs.slf4j.android) // without it kotlin-sword logs nothing (#4347)
 
     testImplementation(libs.snakeyaml) // oracle for YamlToJsonParityTest
     testImplementation(libs.materialkolor) // Hct/Contrast oracle for AbColorSchemeTest (exact workspace colour)
