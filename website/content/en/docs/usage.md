@@ -56,7 +56,8 @@ in the study pad’s window menu (see [Sharing](share.md#sharing-a-study-pad)).
 
 ## Original Language Study
 
-Install Strong’s Greek and Hebrew dictionaries and a morphology dictionary (like Robinson’s).
+Install Strong’s Greek and Hebrew dictionaries and the morphology dictionaries (Robinson’s for Greek, OSHM for
+Hebrew; see [Morphology](documents.md#morphology)).
 Choose them in *Application preferences*, in the *Dictionaries* section (*Strongs Greek dictionary*,
 *Strongs Hebrew dictionary* and *Robinson Greek morphology*). If your Bible has no Strong’s numbers, look for
 [an add-on](documents.md#strongs-add-ons) that gives them. Press the *Strong’s numbers* button in the toolbar

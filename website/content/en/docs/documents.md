@@ -92,7 +92,7 @@ for earlier verses.
 
 ## Dictionaries
 
-*AndBible* supports Greek and Hebrew Strong’s dictionaries, Robinson’s Greek morphology, and others.
+*AndBible* supports Greek and Hebrew Strong’s dictionaries, Greek and Hebrew [morphology](#morphology), and others.
 
 Strong’s and Robinson dictionaries can be used as the primary lookup for words
 in Strong’s enabled document modules (like KJV, BSB, NASB, NET, etc):
@@ -173,6 +173,23 @@ With *Dictionary form* or *Both*, one search finds the word in KJV, ESV and NASB
 numbers always looks for exactly the numbers you gave. Bibles in the MyBible format show their numbers as they are in the
 Bible, whatever you choose here.
 
+### Morphology {#morphology}
+
+Some Bibles with Strong’s numbers, and some [add-ons](#strongs-add-ons), also tell the grammatical form of each Greek or
+Hebrew word as a code: `V-PAI-3S` in Greek, `HVqp3ms` in Hebrew. Turn on *Morphological codes* in the
+[text options](look_and_feel.md#formatting-options). In `Text and Links` mode the code is then shown after the
+Strong’s number. In every mode, tapping the word opens the explanation of the code beside the Strong’s definition.
+
+The explanations come from dictionaries that you install on the [download page](#download-documents):
+
+- **Greek:** *Robinson* (Robinson’s Morphological Analysis Codes).
+- **Hebrew and Aramaic:** *OSHM* (Open Scriptures Hebrew Morphology). It explains the codes of the *OSHB* Bible (Open
+    Scriptures Hebrew Bible) and of add-ons. There is nothing to choose in the settings: it is used as soon as it is installed.
+
+A Hebrew code describes the whole written word, including a prefix such as “and” or “in” and a suffix such as “his”.
+Its parts are separated by slashes: `HC/Vqw3ms` is a conjunction and a verb. A few rare codes have no entry in *OSHM*; then only
+the Strong’s definition is shown.
+
 ### Word lookup dictionaries {#word-lookup-dictionaries}
 
 Other (plain) dictionaries, such as an English dictionary, are used for looking up any word you
@@ -181,7 +198,7 @@ select in the text. Select a word and choose *Look up in dictionaries* from the 
 are shown together. The menu row is only offered when at least one lookup dictionary is
 enabled, and a message tells you if the word is not found.
 
-By default every installed dictionary is used, except the Strong’s and Robinson dictionaries above.
+By default every installed dictionary is used, except the Strong’s and morphology dictionaries above.
 To choose which ones are used:
 
 1. From the top left main menu (☰) click *Application preferences*.

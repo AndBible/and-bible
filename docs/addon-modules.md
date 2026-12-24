@@ -146,7 +146,9 @@ The file format, with the word-counting rules your tool has to follow, is in
 
 1. Split every verse of the Bible module into words exactly as the format says.
 2. Write one row per verse into an SQLite database: the verse id, a check value computed from the words, and the numbers by word
-   position, for example `0=H430;1=H559`. A number you are not sure of gets a `?`, and may name alternatives.
+   position, for example `0=H430;1=H559`. A number you are not sure of gets a `?`, and may name alternatives. A number can have
+   a morphology code: a Robinson code for Greek (`2=G3056/N-NSM`), the code of the whole word in the Open Scriptures Hebrew Bible
+   for Hebrew (`1=H559/HC/Vqw3ms`).
 3. Name the database and the Bible in the conf:
 
 ```
@@ -171,6 +173,8 @@ Notes:
 - Uncertain numbers are shown as uncertain (a dashed underline, or `1961?`), and the alternatives are named above the dictionary
   entry. The app does not say how the numbers were made. **Tell it in `About`**: the method, what is covered, what is known about the
   accuracy, the sources and their licences.
+- Morphology codes are shown when the reader turns on *Morphological codes*. Their explanations come from the dictionaries
+  *Robinson* and *OSHM*, which the reader installs separately.
 - Search indexes contain the numbers. Installing, updating or removing the add-on makes the Bible's index outdated, and the app
   asks to index it again when the user searches.
 

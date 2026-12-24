@@ -377,7 +377,8 @@ its windows. These settings are synced across devices.
 - **Cross references:** Show cross-reference markers. With `Inline cross references`
     on, the referenced text is shown inline instead of in a popup.
 - **Strong’s numbers:** Show links to Greek and Hebrew dictionary definitions.
-- **Morphological codes:** Show Robinson’s Greek morphology codes.
+- **Morphological codes:** Show the grammatical form of Greek and Hebrew words as a code, in Bibles that
+    have such codes. See [Morphology](documents.md#morphology).
 - **Italicize added words:** Italicize words that do not have Strong’s numbers
     associated with them. Useful for translations like KJV where added words are
     traditionally shown in italics.
