@@ -851,15 +851,15 @@ class ReadingSearchHostTest {
         assertEquals("PHRASE", CommonUtils.settings.getString("epubSearch-SearchType"))
     }
 
-    /** FTS is stored as an ABSENT value, exactly as classic wrote `searchType?.name`. */
+    /** Raw query syntax is stored explicitly: an absent value means "All words". */
     @Test
-    fun theFtsModePersistsAsNoStoredSearchType() {
+    fun theFtsModePersistsExplicitly() {
         val h = host()
         h.persistEpubSearchMode(EpubSearchMode.PHRASE)
 
         h.persistEpubSearchMode(EpubSearchMode.FTS)
 
-        assertNull(CommonUtils.settings.getString("epubSearch-SearchType"))
+        assertEquals("FTS", CommonUtils.settings.getString("epubSearch-SearchType"))
     }
 
     /**

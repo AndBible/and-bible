@@ -23,7 +23,11 @@ import kotlinx.coroutines.flow.asStateFlow
 /** Plain view-data for one indexing job row (percent 0..100; indeterminate when 0). */
 data class ProgressJob(val id: String, val label: String, val percent: Int, val indeterminate: Boolean)
 
-enum class SearchIndexError { FAILED }
+enum class SearchIndexError {
+    FAILED,
+    /** The index was built, but the document turned out to have no Strong's numbers to search. */
+    NO_STRONGS,
+}
 
 /**
  * Framework-free progress-state holder for the search-index screen. The host bridges JSword's
@@ -67,7 +71,7 @@ class SearchIndexProgressController(
         _error.value = null
     }
 
-    fun showError() { _error.value = SearchIndexError.FAILED }
+    fun showError(error: SearchIndexError = SearchIndexError.FAILED) { _error.value = error }
     fun dismissError() { _error.value = null }
 
     /**

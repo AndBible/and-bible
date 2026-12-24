@@ -59,6 +59,9 @@ jna = "5.17.0"
 dbusJava = "4.3.1"
 
 [libraries]
+# The slf4j binding of Android; its slf4j-api version must be of the same 2.0 line that ktor brings in (#4347).
+slf4j-android = { module = "uk.uuid.slf4j:slf4j-android", version = "2.0.17-0" }
+slf4j-simple = { module = "org.slf4j:slf4j-simple", version = "2.0.18" }
 androidx-work-runtime-ktx = { module = "androidx.work:work-runtime-ktx", version.ref = "workmanager" }
 androidx-glance-appwidget = { module = "androidx.glance:glance-appwidget", version.ref = "glance" }
 androidx-glance-material3 = { module = "androidx.glance:glance-material3", version.ref = "glance" }

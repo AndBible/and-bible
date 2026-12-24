@@ -268,12 +268,20 @@ translation by name and shows its progress. With several selected translations, 
 any remaining indexes before running the waiting search automatically. Hiding progress does
 not cancel indexing. A failed build stays in the search sheet so you can retry; cancelling an
 index prompt leaves search without opening a separate results screen.
+The error message names the translation, and says so if its index was built but the translation turns out to have no
+Strong's numbers.
 
 ### Searching EPUB books
 
 When the open document is an EPUB, the search bar's settings have a **Search type** list with four choices:
-`All words`, `Any word`, `Phrase` and `Raw query syntax`. EPUB search uses SQLite's FTS5 engine, not the engine
-used for Bibles. `Raw query syntax` is **not** the same thing as the [Advanced Search](#advanced-search) section above: it passes
+`All words`, `Any word`, `Phrase` and `Raw query syntax`. `All words` is selected until you choose another one, and
+AndBible remembers your choice. EPUB search uses SQLite's FTS5 engine, not the engine used for Bibles.
+
+In `All words`, `Any word` and `Phrase`, punctuation is safe to type: you can search for `8:18` or `don't`. In
+`All words` and `Any word`, end a word with `*` to find every word that starts with it, for example `bless*`.
+Operators such as `AND` or `OR` are searched as ordinary words.
+
+`Raw query syntax` is **not** the same thing as the [Advanced Search](#advanced-search) section above: it passes
 your text to the search engine unchanged, so you can write your own query, for example `grace AND faith`,
 `grace OR faith`, `grace NOT faith`, `"hope of glory"`, `bless*`, or `grace NEAR faith` to find words close together.
 In the EPUB search bar, **Help** links to the SQLite *FTS5 Full-text Query Syntax* page. Bible searches have no

@@ -194,9 +194,7 @@ class BibleSearchServiceImpl(
     override fun unindexedStrongsAmong(translationIds: List<String>): List<String> = translationIds.filter { id ->
         val book = SwordDocumentFacade.getDocumentByInitials(id)
         if (book == null || !isUsable(id)) true else try {
-            !(book.find("+[Gen 1:1] strong:h7225")!!.getCardinality() > 0 ||
-                book.find("+[John 1:1] strong:g746")!!.getCardinality() > 0 ||
-                book.find("+[Gen 1:1] strong:g746")!!.getCardinality() > 0)
+            ftsIndexManager()?.hasStrongsNumbers(book) != true
         } catch (e: Exception) {
             Log.e(TAG, "Error checking Strong's index", e)
             true
