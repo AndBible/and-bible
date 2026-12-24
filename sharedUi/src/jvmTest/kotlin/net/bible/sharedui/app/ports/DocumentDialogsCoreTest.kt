@@ -63,6 +63,22 @@ class DocumentDialogsCoreTest {
         assertContains(html, "module_about_versificationKJV")
         assertContains(html, "module_about_osisIdengKJV2006eb")
     }
+    /** An add-on has no verses, so a versification says nothing about it (#3576). */
+    @Test fun aboutHtmlOfAnAddonHasNoVersification() {
+        val addon = SwordBook(
+            SwordBookMetaData("""
+                [TestStrongs]
+                Description=Strong's numbers for a test Bible
+                Category=And Bible
+                ModDrv=RawGenBook
+                Lang=en
+            """.trimIndent().encodeToByteArray(), "TestStrongs"),
+            NullBackend(),
+        )
+        val html = core().aboutHtml(addon, installed = null)
+        assertFalse("module_about_versification" in html, html)
+        assertContains(html, "module_about_osisIdTestStrongs")
+    }
     @Test fun aboutHtmlSortsSwordHistoryByNumericVersionNewestFirst() {
         val metadata = SwordBookMetaData("""
             [KJVA]
