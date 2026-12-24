@@ -395,6 +395,22 @@ class DownloadHostTest {
         assertEquals("fi", settings.strings["selected_language_code"], "nothing was overwritten")
     }
 
+    /** The first load can end while the user selects, here in a search that a link opened. */
+    @Test
+    fun theInitialLanguageKeepsTheSelectionMadeBeforeTheFirstLoadEnded() {
+        val host = host(IntSettings().apply { strings["selected_language_code"] = "fi" })
+        val controller = host.downloadControllerFor(DocTypeFilter.ALL)
+        controller.seedSearch("Fin")
+        host.setDownloadDocuments(rows)
+        controller.setQuery("")
+        controller.enterSelection()
+        controller.toggle("Fin")
+        host.setDownloadDocuments(rows)
+        assertEquals(finnish, controller.selectedLanguage.value)
+        assertEquals(setOf("Fin"), controller.selectedIds.value)
+        kotlin.test.assertTrue(controller.selectionMode.value)
+    }
+
     @Test
     fun automaticDefaultDoesNotBecomeARememberedUserPick() {
         val settings = IntSettings()

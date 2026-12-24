@@ -263,6 +263,31 @@ class DownloadInGraphArmTest {
         assertEquals(1, exitHostCalls, "the inset bottom bar must preserve onboarding completion")
     }
 
+    /** The host keeps the controller after the page is left, so a selection left in it would be there on the next visit. */
+    @Test
+    fun theFirstDownloadOkButtonEndsTheSelection() {
+        setGraph(NavRoutes.download(firstDownload = true))
+        compose.runOnIdle {
+            val c = controller!!
+            c.setDocuments(listOf(DocRow(
+                docId = "KJV", osisId = "KJV", abbreviation = "KJV", name = "King James Version",
+                language = LangOption("en", "English", "en"), repository = "test",
+                category = DocCategory.BIBLE, installStatus = DocInstallStatus.INSTALLED,
+                percentDone = 0, recommended = false, badWarn = false, locked = false,
+                enciphered = false, canDelete = true, installSizeMb = 1.0,
+            )))
+            c.enterSelection()
+            c.toggle("KJV")
+            hasBible.value = true
+        }
+        compose.onNodeWithText(string(R.string.okay)).performClick()
+        compose.waitForIdle()
+
+        assertEquals(1, exitHostCalls)
+        assertFalse(controller!!.selectionMode.value)
+        assertEquals(emptySet(), controller!!.selectedIds.value)
+    }
+
     private fun setGraph(startDestination: String) {
         val d = deps()
         compose.setContent {
