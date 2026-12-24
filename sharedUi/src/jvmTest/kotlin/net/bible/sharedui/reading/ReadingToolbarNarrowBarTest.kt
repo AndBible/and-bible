@@ -20,21 +20,29 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import net.bible.sharedcore.reading.ReadingSearchBarState
 import net.bible.sharedcore.reading.ToolbarState
@@ -52,8 +60,15 @@ class ReadingToolbarNarrowBarTest {
     private var submits = 0
     private var resultsShown = 0
 
-    private fun ComposeUiTest.show(fontScale: Float, searchBar: ReadingSearchBarState? = null) = setContent {
-        CompositionLocalProvider(LocalDensity provides Density(1f, fontScale = fontScale)) {
+    /** What the bar shows now; the callbacks of a search and of an edit update it, as the host does. */
+    private var liveBar by mutableStateOf<ReadingSearchBarState?>(null)
+
+    private fun ComposeUiTest.show(
+        fontScale: Float, searchBar: ReadingSearchBarState? = null, direction: LayoutDirection = LayoutDirection.Ltr,
+    ) = setContent {
+        CompositionLocalProvider(
+            LocalDensity provides Density(1f, fontScale = fontScale), LocalLayoutDirection provides direction,
+        ) {
             AbTheme {
                 CompositionLocalProvider(LocalStrings provides strings) {
                     Box(Modifier.width(320.dp)) {
@@ -63,7 +78,7 @@ class ReadingToolbarNarrowBarTest {
                             ),
                             icons = icons(),
                             callbacks = callbacks(),
-                            searchBar = searchBar,
+                            searchBar = liveBar ?: searchBar,
                             searchBarCallbacks = searchBar?.let { searchCallbacks() },
                         )
                     }
@@ -109,14 +124,47 @@ class ReadingToolbarNarrowBarTest {
     }
 
     @Test
-    fun theSearchButtonIsAbsentOnceTheTextIsSearchedOrTheFieldIsBlank() {
+    fun theSearchButtonGivesItsPlaceToTheResultsOrTheHistory() {
         for (bar in listOf(
             ReadingSearchBarState("light", resultsAvailable = true),
-            ReadingSearchBarState("", submitPending = true),
+            ReadingSearchBarState("", listOf("water")),
         )) runComposeUiTest {
             show(1f, bar)
             onNodeWithContentDescription(strings.searchSubmit).assertDoesNotExist()
         }
+    }
+
+    /**
+     * The first tap searches, which changes what the row offers; the second tap at the same place must then not hit
+     * Clear. The text field and Clear keep their places too.
+     */
+    @Test
+    fun aDoubleTapOnSearchKeepsTheTextAndNothingInTheRowMoves() {
+        for (scale in listOf(1f, 2f)) for (direction in LayoutDirection.entries) runComposeUiTest {
+            submits = 0
+            liveBar = ReadingSearchBarState("light", listOf("water"), submitPending = true)
+            show(scale, liveBar, direction)
+            fun bounds() = listOf(strings.searchClose, strings.searchClear, strings.searchOptions, strings.menu)
+                .map { onNodeWithContentDescription(it).fetchSemanticsNode().boundsInRoot } +
+                onNodeWithTag(SEARCH_FIELD_TAG).fetchSemanticsNode().boundsInRoot
+            val before = bounds()
+            val spot = onNodeWithContentDescription(strings.searchSubmit).fetchSemanticsNode().boundsInRoot.center
+            repeat(2) {
+                onRoot().performTouchInput { click(spot) }
+                waitForIdle()
+            }
+            assertEquals("light", liveBar?.query, "scale $scale, $direction")
+            assertEquals(1, submits)
+            assertEquals(before, bounds(), "scale $scale, $direction")
+        }
+    }
+
+    @Test
+    fun aBlankFieldWithoutHistoryShowsADisabledSearchButton() = runComposeUiTest {
+        submits = 0
+        show(1f, ReadingSearchBarState(""))
+        onNodeWithContentDescription(strings.searchSubmit).assertIsDisplayed().performClick()
+        assertEquals(0, submits)
     }
 
     @Test
@@ -137,7 +185,8 @@ class ReadingToolbarNarrowBarTest {
     private fun icons() = ColorPainter(Color.Gray).let { p -> ReadingToolbarIcons(p, p, p, p, p, p, p, p, p) }
 
     private fun searchCallbacks() = ReadingSearchBarCallbacks(
-        onQueryChange = {}, onSubmit = { submits++ }, onRecentTermsOpen = {}, onRecentTermsDismiss = {},
+        onQueryChange = { liveBar = liveBar?.copy(query = it) },
+        onSubmit = { submits++; liveBar = liveBar?.copy(submitPending = false, resultsAvailable = true) }, onRecentTermsOpen = {}, onRecentTermsDismiss = {},
         onRecentTermSelected = {}, onOpenSettings = {}, onClose = {}, onImeRequestHandled = {},
         onFieldFocusChanged = {}, onRebuildIndex = {}, onShowResults = { resultsShown++ },
     )

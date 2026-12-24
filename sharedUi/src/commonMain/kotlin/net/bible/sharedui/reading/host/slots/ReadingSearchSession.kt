@@ -347,6 +347,7 @@ internal class ReadingSearchSession(
                 true
             } else false
         },
+        searchFailed = { forEpub -> (if (forEpub) epubSearchResults.failed else searchResults.failed).value },
     )
 
     /** Phase-derived inputs for [searchBar], pre-combined so [searchBarCore] stays inside `combine`'s typed overload. */
@@ -357,7 +358,7 @@ internal class ReadingSearchSession(
             SearchBarPhaseInfo(
                 // Deliberately not `&& !sheetVisible`: while the sheet is open the button merely
                 // re-raises an already-raised sheet, whereas gating on visibility would make the
-                // leading icon change identity every time the sheet is dragged.
+                // action button change identity every time the sheet is dragged.
                 resultsAvailable = p is ReadingSearchPhase.Results,
                 forEpub = forEpubOf(p) == true,
             )
@@ -383,12 +384,15 @@ internal class ReadingSearchSession(
 
     /** What the toolbar renders in search mode, or `null` when search mode is off. */
     val searchBar: StateFlow<ReadingSearchBarState?> =
-        combine(searchBarCore, searchBarPhaseInfo, controller.searchedQuery) { core, info, searched ->
+        combine(
+            searchBarCore, searchBarPhaseInfo, controller.searchedQuery, searchResults.failed, epubSearchResults.failed,
+        ) { core, info, searched, bibleFailed, epubFailed ->
+            val failed = if (info.forEpub) epubFailed else bibleFailed
             core?.copy(
                 resultsAvailable = info.resultsAvailable,
                 forEpub = info.forEpub,
                 // Without a Results phase (an index prompt for the same text) there is nothing to go back to either.
-                submitPending = core.query.isNotBlank() && (!info.resultsAvailable || core.query.trim() != searched),
+                submitPending = core.query.isNotBlank() && (!info.resultsAvailable || failed || core.query.trim() != searched),
             )
         }.stateIn(scope, SharingStarted.Eagerly, null)
 
@@ -739,7 +743,7 @@ internal class ReadingSearchSession(
             val key = epubKeyFor(book, docId, keyId, ordinal)
             if (openResultInLinksWindow.value) platform.showInLinksWindow(book, key)
             else platform.showInActiveWindow(book, key)
-            controller.onResultOpened()
+            controller.onResultOpened(docId)
         } catch (e: Exception) {
             Log.e(TAG, "onEpubSearchResultSelected: bad key '$keyId' in $docId", e)
         }
@@ -761,7 +765,7 @@ internal class ReadingSearchSession(
             val key = book.getKey(referenceName)
             if (openResultInLinksWindow.value) platform.showInLinksWindow(book, key)
             else platform.showInActiveWindow(book, key)
-            controller.onResultOpened()
+            controller.onResultOpened(book.initials)
         } catch (e: Exception) {
             Log.e(TAG, "onSearchResultSelected: bad key '$referenceName' in ${book.initials}", e)
         }

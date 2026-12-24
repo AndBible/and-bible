@@ -54,8 +54,8 @@ being created, the progress sheet's **X** hides progress without cancelling inde
 To search for a specific word in any Bible module tap on the burger menu located at the top left, then tap on **Find**
 (or the Find button in the toolbar; on a computer with a keyboard, press Ctrl+F, or ⌘F on a Mac). A search bar opens
 on top of the reading text. Enter the word you are looking to find, then tap the **Search** button
-(the magnifying glass at the right of the text) or press the search key on the keyboard. The button is shown while the
-field has text that has not been searched yet.
+(the magnifying glass at the right of the text) or press the search key on the keyboard. The button is there while the
+field has text that has not been searched yet; after the search it turns into **Show search results**.
 
 Tap the sliders button (**Search settings**) in the search bar to choose:
 
@@ -64,8 +64,8 @@ Tap the sliders button (**Search settings**) in the search bar to choose:
   (the words next to each other in that order). The search type is not used when you search for a Strong's number.
 - **Translations**: the Bible translations to search; see [Translation selection](#translation-selection).
 
-Tap **Show search results** (the list icon at the left of the search field) to return to the results of your last search.
-After you edit or clear the text, the same command is in the search bar's ⋮ menu until you search again.
+Tap **Show search results** (the list icon at the right of the search field) to return to the results of your last search.
+After you edit or clear the text, or change the document, the same command is in the search bar's ⋮ menu until you search again.
 Tap **Close search** (the back arrow at the left of the search bar) to leave search mode.
 
 The search bar's ⋮ menu has **Rebuild index**, which creates the search index of the document again, and **Help**.
@@ -86,9 +86,9 @@ strong:G11
 
 ### Recent searches
 
-When the search field is empty and you have searched before, a history icon appears at the left of the search field.
-Tap it to see your **Recent searches** and tap one of them to run that search again. Once a search has results,
-the icon changes to **Show search results**. Clear the field with the **Clear search text** button (the X in the field).
+When the search field is empty and you have searched before, a history icon appears at the right of the search field.
+Tap it to see your **Recent searches** and tap one of them to run that search again. While the field
+has text, the **Search** button or **Show search results** takes the icon's place. Clear the field with the **Clear search text** button (the X in the field).
 
 ## Translation selection
 

@@ -22,11 +22,14 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import net.bible.sharedcore.search.IndexPollDecision
+import net.bible.sharedcore.search.MultiSearchResults
 import net.bible.sharedcore.search.ProgressJob
 import net.bible.sharedcore.search.ReadingSearchController
 import net.bible.sharedcore.search.ReadingSearchPhase
@@ -516,6 +519,55 @@ class ReadingSearchHostLogicTest {
         f.state.openSearch()
         f.state.searchBarCallbacks.onQueryChange("light")
         assertEquals(true, pending(), "a new session has searched nothing")
+        f.state.dispose()
+    }
+
+    @Test
+    fun aFailedOrCancelledSearchStaysPendingUntilARunSucceeds() {
+        for (failure in listOf(IllegalStateException("broken index"), CancellationException("cancelled"))) {
+            val f = SearchFixture()
+            fun pending() = f.state.searchBar.value?.submitPending
+            f.bible.search = { throw failure }
+            f.state.openSearch()
+            f.state.searchBarCallbacks.onQueryChange("light")
+            f.state.searchBarCallbacks.onSubmit()
+            assertEquals(true, pending(), "failed with $failure")
+            assertEquals(true, f.state.searchBar.value?.resultsAvailable, "the sheet with the error stays reachable")
+
+            f.bible.search = { MultiSearchResults.EMPTY }
+            f.state.searchBarCallbacks.onSubmit()
+            assertEquals(false, pending(), "the second attempt succeeded")
+            f.state.dispose()
+        }
+    }
+
+    @Test
+    fun reopeningSearchAfterAFailureRunsTheSearchAgain() {
+        val f = SearchFixture()
+        var runs = 0
+        f.bible.search = { runs++; error("broken index") }
+        f.state.openSearch("light")
+        f.state.openSearch()
+        assertEquals(2, runs)
+        f.bible.search = { runs++; MultiSearchResults.EMPTY }
+        f.state.openSearch()
+        f.state.openSearch()
+        assertEquals(3, runs, "a completed search is served from what is loaded")
+        f.state.dispose()
+    }
+
+    @Test
+    fun aRunningSearchIsNotPendingAndASupersededOneDoesNotCountAsFailed() {
+        val f = SearchFixture()
+        fun pending() = f.state.searchBar.value?.submitPending
+        val gate = CompletableDeferred<MultiSearchResults>()
+        f.bible.search = { gate.await() }
+        f.state.openSearch("light")
+        assertEquals(false, pending(), "running")
+        f.state.openSearch("water")
+        assertEquals(false, pending(), "the first run was cancelled by the second")
+        gate.complete(MultiSearchResults.EMPTY)
+        assertEquals(false, pending(), "done")
         f.state.dispose()
     }
 

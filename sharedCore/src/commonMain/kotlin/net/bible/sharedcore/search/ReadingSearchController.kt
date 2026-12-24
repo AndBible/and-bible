@@ -82,6 +82,8 @@ class ReadingSearchController(
     private val onObserveIndexing: (docId: String) -> Unit = {},
     /** Return true when validation will resume this action asynchronously. */
     private val deferSearch: (resume: () -> Unit) -> Boolean = { false },
+    /** Whether the last search of the given kind ended without a result (an error or a cancellation). */
+    private val searchFailed: (forEpub: Boolean) -> Boolean = { false },
 ) {
     private val _phase = MutableStateFlow<ReadingSearchPhase>(ReadingSearchPhase.Closed)
     val phase: StateFlow<ReadingSearchPhase> = _phase.asStateFlow()
@@ -138,8 +140,15 @@ class ReadingSearchController(
         }
 
     /**
-     * The (trimmed) query the current results belong to, or null when this session has searched nothing. The
-     * toolbar offers its search button while the field's text differs from it (#4368).
+     * The documents in which [lastResults]' query counts as searched: the one the active window showed when the
+     * search ran, the one that was searched, and those its results were opened in.
+     */
+    private var searchedDocIds: Set<String> = emptySet()
+
+    /**
+     * The (trimmed) query the current results belong to, or null when this session has searched nothing or the
+     * active window has moved to a document that a search would now target instead. The toolbar offers its search
+     * button while the field's text differs from it (#4368).
      */
     val searchedQuery: StateFlow<String?> get() = _searchedQuery.asStateFlow()
 
@@ -170,8 +179,16 @@ class ReadingSearchController(
      */
     private var resultTapPending = false
 
-    /** A result row was tapped: hide the sheet, keep search mode, and (from Results) arm [reopenResultsOnBack]. */
-    fun onResultOpened() {
+    /**
+     * A result row was tapped: hide the sheet, keep search mode, and (from Results) arm [reopenResultsOnBack].
+     * [docId] is the document the result opened in. The active window may have moved to it, which does not make the
+     * searched text unsearched.
+     */
+    fun onResultOpened(docId: String? = null) {
+        if (docId != null) {
+            searchedDocIds = searchedDocIds + docId
+            refreshSearchedQuery()
+        }
         _sheetVisible.value = false
         // Only a Results phase has a list to come back to; any other phase just hides the sheet as
         // `closeSheet()` always did (the pre-F83 behaviour of a result tap).
@@ -266,7 +283,7 @@ class ReadingSearchController(
                 _sheetVisible.value = false
                 requestFieldFocus()
             }
-            lastResults == ResultsKey(q, docId, forEpub) -> {
+            lastResults == ResultsKey(q, docId, forEpub) && !searchFailed(forEpub) -> {
                 // Reopening after a back press: serve what we already have rather than re-running.
                 _phase.value = ReadingSearchPhase.Results(docId, forEpub)
                 _sheetVisible.value = true
@@ -279,6 +296,7 @@ class ReadingSearchController(
     private fun runSearch(docId: String, forEpub: Boolean, query: String, touchIme: Boolean = true) {
         resultTapPending = false
         dropInterceptedSearch()
+        searchedDocIds = setOfNotNull(docId, docIdOf(searchKindFor(resolveDoc())))
         onRunSearch(docId, query, forEpub)
         lastResults = ResultsKey(query, docId, forEpub)
         _phase.value = ReadingSearchPhase.Results(docId, forEpub)
@@ -511,13 +529,14 @@ class ReadingSearchController(
      *
      * - [ReadingSearchPhase.Form] and a non-explicit [ReadingSearchPhase.NeedsIndex] re-resolve;
      * - [ReadingSearchPhase.Results] keeps the document its rows came from, so a result tap still
-     *   opens the document the hit was found in;
+     *   opens the document the hit was found in; only [searchedQuery] follows the change;
      * - [ReadingSearchPhase.Indexing] keeps the document whose build is running;
      * - an [SearchKind.Unavailable] new document leaves the session untouched — there is nothing to
      *   show for it, and [submit] reports it honestly if the user then searches.
      */
     fun activeDocumentChanged() {
         val p = _phase.value
+        if (p is ReadingSearchPhase.Results) refreshSearchedQuery()
         val refreshable = p is ReadingSearchPhase.Form ||
             (p is ReadingSearchPhase.NeedsIndex && !indexPromptIsExplicit)
         if (!refreshable) return
@@ -527,6 +546,17 @@ class ReadingSearchController(
             is SearchKind.Bible -> _phase.value = ReadingSearchPhase.Form(kind.docId, forEpub = false)
             is SearchKind.Epub -> _phase.value = ReadingSearchPhase.Form(kind.docId, forEpub = true)
         }
+    }
+
+    /**
+     * Edited text is unsearched whatever the document, and resolving the target then has a side effect in the host
+     * (an edited Strong's query drops its target), so only the unchanged query is looked at.
+     */
+    private fun refreshSearchedQuery() {
+        val searched = lastResults?.query ?: return
+        if (queries.query.value.trim() != searched) return
+        val target = docIdOf(searchKindFor(resolveDoc()))
+        _searchedQuery.value = searched.takeIf { target == null || target in searchedDocIds }
     }
 
     /**
@@ -621,6 +651,13 @@ class ReadingSearchController(
         interceptedSearchDocId = null
         resultTapPending = false
         return true
+    }
+
+    private fun docIdOf(kind: SearchKind): String? = when (kind) {
+        is SearchKind.Bible -> kind.docId
+        is SearchKind.Epub -> kind.docId
+        is SearchKind.NeedsIndex -> kind.docId
+        SearchKind.Unavailable -> null
     }
 
     private fun docIdOf(p: ReadingSearchPhase): String? = when (p) {

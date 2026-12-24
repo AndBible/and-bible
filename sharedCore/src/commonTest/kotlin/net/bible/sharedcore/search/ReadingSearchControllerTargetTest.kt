@@ -2,6 +2,7 @@ package net.bible.sharedcore.search
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class ReadingSearchControllerTargetTest {
@@ -52,6 +53,44 @@ class ReadingSearchControllerTargetTest {
         h.doc = epub("Epub-book")            // switching windows must not retarget existing results
         h.controller.activeDocumentChanged()
         assertEquals(ReadingSearchPhase.Results("KJV", false), h.controller.phase.value)
+    }
+
+    /** Enter would search the new document, so the text is unsearched there (#4368); the results stay. */
+    @Test
+    fun theTextIsUnsearchedInAnotherDocumentAndSearchedAgainInTheOldOne() {
+        val h = Harness()
+        h.doc = bible("KJV")
+        h.controller.queries.setQuery("grace")
+        h.controller.open()
+        assertEquals("grace", h.controller.searchedQuery.value)
+        h.doc = bible("ESV")
+        h.controller.activeDocumentChanged()
+        assertNull(h.controller.searchedQuery.value)
+        h.doc = bible("KJV")
+        h.controller.activeDocumentChanged()
+        assertEquals("grace", h.controller.searchedQuery.value)
+        h.doc = bible("ESV")
+        h.controller.activeDocumentChanged()
+        h.controller.submit()
+        assertEquals("grace", h.controller.searchedQuery.value, "searched in the new document")
+    }
+
+    /** A result can open in another document than the searched one; the way back to the results must stay. */
+    @Test
+    fun aDocumentChangedByOpeningAResultStillCountsAsSearched() {
+        val h = Harness()
+        h.doc = bible("KJV")
+        h.controller.queries.setQuery("grace")
+        h.controller.open()
+        h.doc = bible("ESV")
+        h.controller.activeDocumentChanged()         // the navigation reports the change before the tap has returned
+        h.controller.onResultOpened("ESV")
+        assertEquals("grace", h.controller.searchedQuery.value)
+        h.controller.activeDocumentChanged()         // scrolling in the opened document
+        assertEquals("grace", h.controller.searchedQuery.value)
+        h.doc = bible("NIV")
+        h.controller.activeDocumentChanged()
+        assertNull(h.controller.searchedQuery.value, "a document the user picked afterwards")
     }
 
     @Test
