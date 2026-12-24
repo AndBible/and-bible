@@ -89,6 +89,8 @@ interface BibleBridge {
     fun setBookmarkCustomIcon(bookmarkId: String, value: String?)
     fun setGenericBookmarkCustomIcon(bookmarkId: String, value: String?)
     fun reportModalState(value: Boolean)
+    /** A finger landed on the page: whether on an open dialog ([value]) or on the document. Sent for every press. */
+    fun reportPressInModal(value: Boolean)
     fun setBookmarkWholeVerse(bookmarkId: String, value: Boolean)
     fun setGenericBookmarkWholeVerse(bookmarkId: String, value: Boolean)
     fun toggleCompareDocument(documentId: String)

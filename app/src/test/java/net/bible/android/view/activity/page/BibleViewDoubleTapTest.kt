@@ -25,9 +25,10 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 /**
- * A double tap toggles full screen only on the text itself. While a note is edited or a modal is open, both taps belong
- * to the page: two quick taps on the note editor's toolbar used to enter full screen, which moved the toolbar away from
- * under the finger, and the second tap never reached the page (#4367).
+ * A double tap toggles full screen only on the text itself. While a note is edited, or inside an open modal, both taps
+ * belong to the page: two quick taps on the note editor's toolbar used to enter full screen, which moved the toolbar away
+ * from under the finger, and the second tap never reached the page (#4367). A modal that is merely open does not count:
+ * the first tap on any verse opens the verse menu, and the menu stays open in full screen.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(application = TestBibleApplication::class, sdk = [TEST_SDK])
@@ -71,31 +72,54 @@ class BibleViewDoubleTapTest {
         )
     }
 
-    /** Two quick taps; [afterFirst] is what the page does with the first one. Returns whether any event was consumed. */
-    private fun doubleTap(afterFirst: () -> Unit = {}): Boolean {
+    /**
+     * Two quick taps, the first one [inModal] or on the text; [afterFirst] is what the page does with it. Returns whether
+     * any event was consumed.
+     */
+    private fun doubleTap(inModal: Boolean = false, afterFirst: () -> Unit = {}): Boolean {
         val listener = shadowOf(bibleView).onTouchListener
         val start = SystemClock.uptimeMillis()
         fun touch(down: Long, at: Long, action: Int) =
             listener.onTouch(bibleView, MotionEvent.obtain(start + down, start + at, action, 300f, 500f, 0))
         var consumed = touch(0, 0, MotionEvent.ACTION_DOWN)
         consumed = touch(0, 40, MotionEvent.ACTION_UP) || consumed
+        bibleView.lastPressInModal = inModal // the page's report of the first press
         afterFirst()
         consumed = touch(150, 150, MotionEvent.ACTION_DOWN) || consumed
         return touch(150, 190, MotionEvent.ACTION_UP) || consumed
     }
 
+    /** Leaves the double tap's own time window: the next one is a new gesture. */
+    private fun pause() = org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofSeconds(2))
+
     @Test fun togglesFullScreenOnTheText() {
         doubleTap()
         assertTrue(activity.fullScreen)
-        // Leaving the double tap's own time window: the next one is a new gesture.
-        org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofSeconds(2))
+        pause()
         doubleTap()
         assertFalse(activity.fullScreen)
     }
 
-    @Test fun togglesFullScreenWhenItsFirstTapOpensAModal() {
-        doubleTap(afterFirst = { bibleView.modalOpen = true })
+    @Test fun leavesFullScreenWhileTheVerseMenuItsFirstTapOpenedIsStillOpen() {
+        repeat(2) {
+            // The page misses the second tap, so the menu stays open in full screen ...
+            doubleTap(afterFirst = { bibleView.modalOpen = true })
+            assertTrue("enters, round $it", activity.fullScreen)
+            pause()
+            // ... and the first tap of the next double tap closes it.
+            doubleTap(afterFirst = { bibleView.modalOpen = false })
+            assertFalse("leaves, round $it", activity.fullScreen)
+            pause()
+        }
+    }
+
+    @Test fun togglesFullScreenOnTheTextBesideAnOpenPanel() {
+        bibleView.modalOpen = true // the panel of a highlight, opened by an earlier single tap
+        doubleTap()
         assertTrue(activity.fullScreen)
+        pause()
+        doubleTap()
+        assertFalse(activity.fullScreen)
     }
 
     @Test fun bothTapsReachThePageWhileANoteIsEdited() {
@@ -109,15 +133,21 @@ class BibleViewDoubleTapTest {
         assertFalse(activity.fullScreen)
     }
 
-    @Test fun bothTapsReachThePageWhileAModalIsOpen() {
-        bibleView.modalOpen = true
-        assertFalse("no tap may be kept from the page", doubleTap())
+    @Test fun bothTapsReachThePageWhenTheFirstOneEndsTheEditing() {
+        bibleView.editingTextInJs = true
+        assertFalse("no tap may be kept from the page", doubleTap(afterFirst = { bibleView.editingTextInJs = false }))
         assertFalse(activity.fullScreen)
     }
 
-    @Test fun bothTapsReachThePageWhenTheFirstOneClosesAModal() {
+    @Test fun bothTapsReachThePageInsideAModal() {
         bibleView.modalOpen = true
-        assertFalse("no tap may be kept from the page", doubleTap(afterFirst = { bibleView.modalOpen = false }))
+        assertFalse("no tap may be kept from the page", doubleTap(inModal = true))
+        assertFalse(activity.fullScreen)
+    }
+
+    @Test fun bothTapsReachThePageWhenTheFirstOneClosesTheModalItIsIn() {
+        bibleView.modalOpen = true
+        assertFalse("no tap may be kept from the page", doubleTap(inModal = true, afterFirst = { bibleView.modalOpen = false }))
         assertFalse(activity.fullScreen)
     }
 

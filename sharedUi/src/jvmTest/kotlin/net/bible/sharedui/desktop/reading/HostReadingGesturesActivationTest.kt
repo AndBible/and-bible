@@ -66,19 +66,32 @@ class HostReadingGesturesActivationTest {
         assertEquals(1, touched)
     }
 
-    /** #4367: the two taps of a double tap on a note editor or another modal belong to the page (iPhone and iPad). */
-    @Test fun aDoubleTapFollowsThePageStateAtItsFirstPress() {
+    /** Two presses; [inModal] is where the first one landed. The page reports a press only after native has seen it. */
+    private fun doubleTap(
+        inModal: Boolean = false,
+        editing: Boolean = false,
+        editingAtSecond: Boolean = editing,
+        editingNow: Boolean = editingAtSecond,
+    ): Boolean {
+        gestures.onDoubleTapPress(editing, previousPressInModal = false)
+        gestures.onDoubleTapPress(editingAtSecond, previousPressInModal = inModal)
+        return gestures.onDoubleTap(editingNow)
+    }
+
+    /** #4367: the two taps of a double tap on a note editor or inside another modal belong to the page (iPhone, iPad). */
+    @Test fun aDoubleTapWhileEditingOrInsideAModalIsThePages() {
         fullScreen.set(true)
-        fun doubleTap(first: Boolean, second: Boolean, editing: Boolean = false): Boolean {
-            gestures.onDoubleTapPress(first)
-            gestures.onDoubleTapPress(second)
-            return gestures.onDoubleTap(editing)
-        }
-        assertEquals(false, doubleTap(first = true, second = true))
-        assertEquals(false, doubleTap(first = true, second = false), "the first tap closed the modal")
-        assertEquals(false, doubleTap(first = false, second = true, editing = true), "the first tap started editing")
+        assertEquals(false, doubleTap(inModal = true))
+        assertEquals(false, doubleTap(editing = true))
+        assertEquals(false, doubleTap(editing = true, editingAtSecond = false), "the first tap ended the editing")
+        assertEquals(false, doubleTap(editing = false, editingNow = true), "the first tap started the editing")
         assertEquals(true, fullScreen.state.value)
-        assertEquals(true, doubleTap(first = false, second = true), "the first tap opened a modal from the text")
+    }
+
+    @Test fun aDoubleTapOnTheTextLeavesFullScreenAlsoAfterOneInsideAModal() {
+        fullScreen.set(true)
+        assertEquals(false, doubleTap(inModal = true))
+        assertEquals(true, doubleTap())
         assertEquals(false, fullScreen.state.value)
     }
 }

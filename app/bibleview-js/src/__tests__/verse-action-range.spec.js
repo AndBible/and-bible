@@ -37,7 +37,7 @@ afterEach(() => {
 function mountVerseActions() {
     document.body.innerHTML = '<div id="modals"></div>';
     window.ResizeObserver = class {observe() {} disconnect() {}};
-    const android = {reportModalState() {}};
+    const android = {reportModalState() {}, reportPressInModal() {}};
     const host = defineComponent({
         setup() {
             provide(modalKey, useModal(android));

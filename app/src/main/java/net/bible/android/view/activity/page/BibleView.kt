@@ -711,6 +711,10 @@ class BibleView(
         get() = session.editingTextInJs
         set(value) { session.editingTextInJs = value }
 
+    var lastPressInModal: Boolean
+        get() = session.lastPressInModal
+        set(value) { session.lastPressInModal = value }
+
     fun stopSelection(removeRanges: Boolean = false) {
         currentSelection = null
         currentSelectionText = null
@@ -948,6 +952,7 @@ class BibleView(
         emit(BibleViewEvents.closeModals())
         modalOpen = false
         editingTextInJs = false
+        lastPressInModal = false
         documentLoader.forgetDocument()
         listenEvents = true
         updateBackgroundColor()

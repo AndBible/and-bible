@@ -44,6 +44,7 @@ function mountVerseActions() {
     const appSettings = reactive({topOffset: 0, bottomOffset: 0, limitAmbiguousModalSize: true});
     const android = {
         reportModalState: vi.fn(),
+        reportPressInModal: vi.fn(),
         setLimitAmbiguousModalSize: vi.fn(v => { appSettings.limitAmbiguousModalSize = v; }),
     };
     const bookmark = {id: "b", type: "bookmark", text: "verse", labels: [], originalOrdinalRange: [1, 1],

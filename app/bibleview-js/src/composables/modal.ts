@@ -18,6 +18,7 @@
 import {computed, onUnmounted, reactive, Ref, watch} from "vue";
 import {setupEventBusListener} from "@/eventbus";
 import {useAndroid} from "@/composables/android";
+import {isInDialogs, setupDocumentEventListener} from "@/utils";
 
 export type ModalOpts = {
     blocking: boolean
@@ -76,6 +77,14 @@ export function useModal(android: ReturnType<typeof useAndroid>) {
     })
 
     watch(() => modalOpen.value || popupCloseArray.length > 0, v => android.reportModalState(v), {flush: "sync"})
+
+    // Native toggles full screen on a double tap, except inside a dialog (#4367). It cannot see where the dialogs are, and
+    // an open one alone says nothing: a tap on any verse opens the verse menu. Every press is reported, not only the
+    // changes: native forgets the last one when it gives this page to another window.
+    // Capture phase: the dialogs stop some of these events.
+    setupDocumentEventListener("touchstart", (event: TouchEvent) => {
+        android.reportPressInModal(isInDialogs(event));
+    }, {capture: true, passive: true});
 
     return {register, registerPopup, closeModals, modalOpen}
 }

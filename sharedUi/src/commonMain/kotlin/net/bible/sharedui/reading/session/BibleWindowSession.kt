@@ -165,6 +165,8 @@ class BibleWindowSession(
 
     var modalOpen: Boolean = false
     var editingTextInJs: Boolean = false
+    /** Whether the last press the page got landed on an open dialog. Written on the bridge thread. */
+    @Volatile var lastPressInModal: Boolean = false
     var contentVisible: Boolean = false
 
     val workspaceSettings get() = windowControl.windowRepository.workspaceSettings

@@ -87,6 +87,9 @@ async function withEditor(format, run, {notes = 'one', place = 'modal'} = {}) {
 
 const focusLosses = page => page.evaluate(() => window.focusLosses);
 const savedNotes = page => page.evaluate(() => window.calls.filter(c => c[0] === 'saveBookmarkNote').map(c => c[2]));
+/** Every saved text as [id, text], of a note or a StudyPad entry. */
+const savedTexts = page => page.evaluate(() =>
+    window.calls.filter(c => ['saveBookmarkNote', 'updateStudyPadTextEntryText'].includes(c[0])).map(c => c.slice(1)));
 const text = (format, field) => format === 'HTML' ? field.innerText() : field.inputValue();
 
 /** Points to press on the toolbar: every element of it, and the empty area beside them. */
@@ -164,6 +167,18 @@ describe('note editor toolbar', {concurrency: 3}, () => {
         }));
 
         for (const place of ['modal', 'myNotes', 'studyPad']) {
+            test(`${format} ${place}: replacing the document keeps the unsaved text`, () => withEditor(format, async (page, field) => {
+                await page.keyboard.press('End');
+                await page.keyboard.type(' typed');
+                assert.deepEqual(await savedTexts(page), [], 'still within the typing pause');
+                await page.evaluate(() => window.bibleView.emit('clear_document'));
+                await field.waitFor({state: 'detached', timeout: 5000});
+                const saved = await savedTexts(page);
+                assert.equal(saved.length, 1, JSON.stringify(saved));
+                assert.equal(saved[0][0], place === 'studyPad' ? 'e' : 'note');
+                assert.match(saved[0][1], /one typed/);
+            }, {place}));
+
             test(`${format} ${place}: the X is clear of the other buttons at every width (#4366)`, () => withEditor(format, async page => {
                 const problems = [];
                 for (const rightToLeft of [false, true]) for (const llmConfigured of [false, true]) {
@@ -198,6 +213,14 @@ describe('note editor toolbar', {concurrency: 3}, () => {
             }, {place}));
         }
     }
+
+    test('a press on the toolbar is reported as one in a dialog, a press on the text is not (#4367)', () => withEditor('HTML', async page => {
+        const {x, y} = await page.locator('.pell-button').first().boundingBox();
+        await page.evaluate(() => { window.calls = []; });
+        await page.touchscreen.tap(x + 5, y + 5);
+        await page.touchscreen.tap(180, 600);
+        assert.deepEqual(await page.evaluate(() => window.calls.filter(c => c[0] === 'reportPressInModal').map(c => c[1])), [true, false]);
+    }));
 
     for (const format of FORMATS) {
         test(`${format}: the selection handles below the last line do not cover the buttons`, () => withEditor(format, async (page, field) => {

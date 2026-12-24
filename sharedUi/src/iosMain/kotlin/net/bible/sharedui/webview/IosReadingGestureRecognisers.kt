@@ -66,7 +66,8 @@ internal class IosReadingGestureRecognisers(
     private val webView: WKWebView,
     private val gestures: HostReadingGestures,
     private val isEditing: () -> Boolean,
-    private val isModalOpen: () -> Boolean,
+    /** Whether the last press the page has reported landed inside an open modal. */
+    private val lastPressInModal: () -> Boolean,
     /** Sends an event to the page through the window's session, the channel of every other native-to-page event. */
     private val emit: (JsCall) -> Unit,
 ) : NSObject(), UIGestureRecognizerDelegateProtocol {
@@ -155,9 +156,9 @@ internal class IosReadingGestureRecognisers(
                 )
             }
         }
-        // UIKit asks this for each of the two touches; only the double tap needs two.
+        // UIKit asks this for each of the two touches, before the page gets it; only the double tap needs two.
         if (gestureRecognizer is UITapGestureRecognizer && gestureRecognizer.numberOfTapsRequired == 2uL) {
-            gestures.onDoubleTapPress(pageBusy = isEditing() || isModalOpen())
+            gestures.onDoubleTapPress(isEditing(), previousPressInModal = lastPressInModal())
         }
         return true
     }
