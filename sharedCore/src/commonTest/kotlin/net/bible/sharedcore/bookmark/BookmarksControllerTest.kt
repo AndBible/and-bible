@@ -49,7 +49,12 @@ class BookmarksControllerTest {
         /** Mutable so a test can change the label set between construction and a later refresh(). */
         var currentLabels: List<BookmarkFilterLabel> = labels
 
-        override suspend fun filterLabels(): List<BookmarkFilterLabel> = currentLabels
+        /** While this is set, reading the filter labels waits for it. */
+        var labelsGate: CompletableDeferred<Unit>? = null
+        override suspend fun filterLabels(): List<BookmarkFilterLabel> {
+            labelsGate?.await()
+            return currentLabels
+        }
         /** A load started while this is set waits for it, and then returns what it read before waiting. */
         var loadGate: CompletableDeferred<Unit>? = null
 
@@ -453,6 +458,23 @@ class BookmarksControllerTest {
         c.enterSelection("A")
         c.toggleSelection("B")
         assertEquals(setOf("A"), c.selection.value)
+    }
+
+    @Test fun a_refresh_is_loading_from_the_start() = runTest(UnconfinedTestDispatcher()) {
+        val callbacks = Callbacks()
+        val service = FakeService()
+        val c = controller(service, backgroundScope, callbacks = callbacks)
+        c.enterSelection("A")
+        val gate = CompletableDeferred<Unit>()
+        service.labelsGate = gate
+
+        c.refresh(keepSelection = true)
+
+        assertTrue(c.loading.value)
+        c.assignSelected()
+        assertNull(callbacks.assigned)
+        gate.complete(Unit)
+        assertFalse(c.loading.value)
     }
 
     @Test fun refresh_keepSelection_keeps_the_rows_still_shown() = runTest(UnconfinedTestDispatcher()) {

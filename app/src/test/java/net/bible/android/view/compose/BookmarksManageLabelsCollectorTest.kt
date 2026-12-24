@@ -326,6 +326,31 @@ class BookmarksManageLabelsCollectorTest {
         assertNoAssignSheet(activity)
     }
 
+    /**
+     * A reload that keeps the selected row, still under way when the request comes back: the selection alone does not
+     * show it, so `loading` is raised directly (a real load cannot be held here).
+     */
+    @Test
+    fun anAssignRequestReturningDuringALoadOpensNoSheet() {
+        val activity = host()
+        idle()
+        val (bookmark, _) = bookmarkAndLabel()
+        val controller = realController(activity, mutableListOf())
+        idleUntil("the list to load") { !controller.loading.value }
+        controller.enterSelection(bookmark.id.toString())
+
+        controller.assignSelected()
+        setLoading(controller)
+
+        assertNoAssignSheet(activity)
+    }
+
+    @Suppress("UNCHECKED_CAST")
+    private fun setLoading(controller: net.bible.sharedcore.bookmark.BookmarksController) {
+        val field = controller.javaClass.getDeclaredField("_loading").apply { isAccessible = true }
+        (field.get(controller) as kotlinx.coroutines.flow.MutableStateFlow<Boolean>).value = true
+    }
+
     /** Idles for long enough for the request to have opened its sheet, had it not been dropped. */
     private fun assertNoAssignSheet(activity: NavHostComposeActivity) {
         val end = System.nanoTime() + Duration.ofMillis(3000).toNanos()

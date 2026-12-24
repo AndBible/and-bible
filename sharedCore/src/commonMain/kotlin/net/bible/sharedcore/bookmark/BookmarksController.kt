@@ -222,9 +222,17 @@ class BookmarksController(
      */
     fun refresh(keepSelection: Boolean = false) {
         if (!keepSelection) clearSelection()
+        // Loading already while the labels are read: the shown rows may be out of date from here on.
+        val generation = ++loadGeneration
+        _loading.value = true
         scope.launch {
-            _filterLabels.value = service.filterLabels()
-            reload()
+            try {
+                _filterLabels.value = service.filterLabels()
+                reload()
+            } finally {
+                // Only when reload() was never reached (a throwing read); otherwise it owns the flag.
+                if (generation == loadGeneration) _loading.value = false
+            }
         }
     }
 }
