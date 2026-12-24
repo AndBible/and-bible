@@ -2,12 +2,16 @@ package net.bible.service.cloudsync
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.yield
 import net.bible.android.control.progress.ProgressChange
 import net.bible.android.control.progress.ProgressControl
 import net.bible.android.control.readingplan.CurrentReadingPlan
@@ -258,12 +262,17 @@ class CloudSyncMergeReactionTest {
     @Test fun aMergeUndoneAfterThePatchesKeepsTheSelectedPlan() = withFixture { f ->
         for (stage in listOf("afterPatches", "afterMerge")) {
             cloudOfOtherPlans(f)
-            f.cloud.mergeStageHookForTest = { if (it == stage) throw IOException("network down $stage") }
+            var patched = false
+            f.cloud.mergeStageHookForTest = {
+                if (it == "afterPatches") patched = f.plans.getPlan("patched") != null
+                if (it == stage) throw IOException("network down $stage")
+            }
             val seen = CopyOnWriteArrayList<Any>()
             collecting(f, readingPlans, seen, { it }) {
                 assertFailsWith<CancelStartedSync> { f.join(readingPlans, InitialOperation.MERGE) }
             }
 
+            assertTrue(patched, "sanity: the patches were applied before the failure ($stage)")
             assertEquals(PLAN, f.selection.code, stage)
             assertEquals(devicePlan, f.plans.getPlan(PLAN), stage)
             assertNull(f.plans.getPlan("patched"), "sanity: the merge was undone ($stage)")
@@ -351,9 +360,11 @@ class CloudSyncMergeReactionTest {
     @Test fun noCategoryIsToldOfAnUndoneMerge() = withFixture { f ->
         for (c in withListeners) for (stage in listOf("afterPatches", "afterMerge")) {
             cloudWithOneRow(f, c)
-            f.cloud.mergeStageHookForTest = { if (it == stage) throw IOException("network down") }
+            var reached = false
+            f.cloud.mergeStageHookForTest = { if (it == stage) { reached = true; throw IOException("network down") } }
             val seen = CopyOnWriteArrayList<Any>()
             collecting(f, c, seen, { it }) { assertFailsWith<CancelStartedSync> { f.join(c, InitialOperation.MERGE) } }
+            assertTrue(reached, "sanity: ${c.name} got as far as $stage")
             assertEquals(emptyList<Any>(), seen, "${c.name} $stage")
         }
     }
@@ -377,14 +388,42 @@ class CloudSyncMergeReactionTest {
         assertEquals(mapOf<IdType, LogEntryTypes>(kept.id to LogEntryTypes.UPSERT, gone.id to LogEntryTypes.DELETE), types)
     }
 
-    /** A listener's failure is logged: it must neither undo the finished merge nor fail the join. */
-    @Test fun aFailingListenerDoesNotUndoTheMerge() = withFixture { f ->
-        cloudOfOtherPlans(f)
-        val failing = DatabaseContainer.readingPlansSynced.subscribe { throw IllegalStateException("listener") }
-        try { f.join(readingPlans, InitialOperation.MERGE) } finally { failing.cancel() }
-        assertNotNull(f.plans.getPlan("patched"))
+    /** The reading-plan accessor with [reaction] in place of the production one. */
+    @Suppress("UNCHECKED_CAST")
+    private fun reactingWith(f: Fixture, reaction: suspend (List<LogEntry>) -> Unit): SyncableDatabaseAccessor<*> =
+        (f.db(readingPlans) as SyncableDatabaseAccessor<SyncableRoomDatabase>).let {
+            SyncableDatabaseAccessor(it.localDb, it.dbFactory, { it.resetLocalDb(); it.localDb }, it.localDbPath, it.category, reaction, it.deviceId)
+        }
+
+    private suspend fun assertMerged(f: Fixture) {
+        assertNotNull(f.plans.getPlan("patched"), "the cloud's plans are there")
         assertEquals(devicePlan, f.plans.getPlan(PLAN))
         assertTrue(readingPlans.isSyncEnabled(f.settings))
+        assertNotNull(f.db(readingPlans).dao.getString(SYNC_DEVICE_FOLDER_FILE_ID_KEY), "joined")
+    }
+
+    /** A reaction's failure is logged: it must neither undo the finished merge nor fail the join. */
+    @Test fun aFailingReactionDoesNotUndoTheMerge() = withFixture { f ->
+        cloudOfOtherPlans(f)
+        var calls = 0
+        val db = reactingWith(f) { calls++; throw IllegalStateException("reaction") }
+        f.cloud.executeJoin(db, f.cloud.probeJoin(db), InitialOperation.MERGE, backgroundErrors = true)
+        assertEquals(1, calls)
+        assertMerged(f)
+    }
+
+    /** The pass is cancelled while the listeners are told: the merge they heard of must stand. */
+    @Test fun aPassCancelledDuringTheReactionDoesNotUndoTheMerge() = withFixture { f ->
+        cloudOfOtherPlans(f)
+        lateinit var pass: Job
+        var finished = false
+        val db = reactingWith(f) { pass.cancel(); yield(); finished = true }
+        pass = CoroutineScope(currentCoroutineContext()).launch {
+            f.cloud.executeJoin(db, f.cloud.probeJoin(db), InitialOperation.MERGE, backgroundErrors = true)
+        }
+        pass.join()
+        assertTrue(pass.isCancelled && finished)
+        assertMerged(f)
     }
 
     /** "Copy from cloud": the check runs on the cloud's final rows, the plan's row coming only in the last patch. */
