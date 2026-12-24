@@ -88,6 +88,8 @@ To edit a note, simply [view a note](#viewing-an-individual-note)
 and click into the note to start editing. When editing a note, changes are saved automatically.
 In the bookmark panel, scroll inside a long note to see more of it. The formatting
 toolbar stays visible, and moving the cursor in the note does not move the Bible text behind it.
+While you edit a note in the bookmark panel, a tap outside the panel ends the editing and saves
+the text. The next tap outside closes the panel.
 
 Notes support rich formatting. *AndBible* offers two editor types: an **HTML editor**
 and a **Markdown editor**. You can choose which editor is used for new notes in

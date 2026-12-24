@@ -112,6 +112,7 @@ const close = {
     icon: icon(faTimes).html,
     class: "end",
     title: 'Close',
+    managesFocus: true,
     result: () => {
         save();
         emit('close')
@@ -122,6 +123,7 @@ const bibleLink = {
     name: 'bibleLink',
     icon: icon(faBible).html,
     title: 'Insert bible reference',
+    managesFocus: true,
     result: async () => {
         const originalRange = document.getSelection()?.getRangeAt(0);
         //Always add the "en" language, so at least the english parser always exists.
@@ -178,6 +180,7 @@ watch(editText, debounce(save, 2000))
 const aiAction = {
     icon: icon(faRobot).html,
     title: 'AI',
+    managesFocus: true,
     result: () => {
         if (!props.noteEditorContext) return;
         save();

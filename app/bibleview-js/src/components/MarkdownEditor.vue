@@ -41,7 +41,8 @@
         v-model="editText"
         @keydown="handleKeyDown"
     />
-    <div ref="actionbarEl" class="pell-actionbar">
+    <!-- mousedown: a press on the bar leaves the focus, and so the keyboard, in the text (#4367) -->
+    <div ref="actionbarEl" class="pell-actionbar" @mousedown.prevent>
       <div ref="headingWrapperEl" class="md-popup-wrapper">
         <button class="pell-button" @click="toggleMenu('heading')"><FontAwesomeIcon :icon="faHeading"/></button>
         <div v-if="showHeadingMenu" class="md-popup-menu" :style="popupMenuStyle">

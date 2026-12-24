@@ -526,6 +526,8 @@ internal fun attachReadingGestures(windowId: String, gestures: HostReadingGestur
         windowId,
         entry.webView,
         gestures,
+        isEditing = { entry.session?.editingTextInJs == true },
+        isModalOpen = { entry.session?.modalOpen == true },
         emit = { call -> entry.session?.emit(call) },
     ).also { it.attach() }
 }

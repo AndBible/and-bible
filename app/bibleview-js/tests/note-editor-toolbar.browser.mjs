@@ -1,0 +1,208 @@
+import assert from 'node:assert/strict';
+import {after, before, describe, test} from 'node:test';
+import {chromium} from 'playwright';
+import {createServer} from 'vite';
+
+// jsdom has neither focus changes by a press, nor execCommand, nor layout: run the real page in Chromium.
+// Run: CHROMIUM_PATH=/opt/google/chrome/chrome node --test tests/note-editor-toolbar.browser.mjs
+let server;
+let browser;
+let context;
+let origin;
+before(async () => {
+    server = await createServer({define: {'process.env.NODE_ENV': JSON.stringify('debug')}, server: {port: 0}});
+    await server.listen();
+    origin = server.resolvedUrls.local[0];
+    browser = await chromium.launch({executablePath: process.env.CHROMIUM_PATH, headless: true, args: ['--no-sandbox']});
+    // Vite transforms every module on the first load; do it once, outside the tests' own timeouts.
+    // The tests share the context, and so its cache.
+    context = await browser.newContext({viewport: {width: 360, height: 640}, isMobile: true, hasTouch: true});
+    const page = await context.newPage();
+    await page.goto(`${origin}?lang=en-US`, {timeout: 120000});
+    await page.waitForFunction(() => window.bibleView?.emit, null, {timeout: 120000});
+    await page.close();
+});
+after(async () => {
+    await browser?.close();
+    await server?.close();
+});
+
+const FIELD = {HTML: '.pell-content', MARKDOWN: 'textarea.md-content'};
+const FORMATS = Object.keys(FIELD);
+
+const note = (format, notes) => ({
+    id: 'note', type: 'bookmark', labels: [], bookmarkToLabels: [], hasNote: true, notes, notesContentType: format,
+    ordinalRange: [1, 1], originalOrdinalRange: [1, 1], verseRangeAbbreviated: 'Luke 1:46', verseRangeOnlyNumber: '1:46',
+    osisRef: 'Luke.1.46', v11n: 'KJVA', text: 'My soul magnifies the Lord', fullText: 'My soul magnifies the Lord',
+    bookInitials: 'KJV', wholeVerse: true,
+});
+
+/** Opens the page with a recording native bridge (`window.calls`), the note's modal or [place] open for editing. */
+async function withEditor(format, run, {notes = 'one', place = 'modal'} = {}) {
+    const page = await context.newPage();
+    try {
+        await page.addInitScript(() => {
+            window.calls = [];
+            window.androidBridge = {
+                postMessage: json => { const {method, args} = JSON.parse(json); window.calls.push([method, ...args]); },
+                getActiveLanguages: () => '["en"]',
+            };
+        });
+        await page.goto(`${origin}?lang=en-US`);
+        await page.waitForFunction(() => window.bibleView?.emit && window.bibleViewDebug?.documents);
+        await page.evaluate(([bookmark, place]) => {
+            // An active window with text behind the note: taps outside the note reach the document.
+            window.bibleView.emit('set_active', {hasActiveIndicator: false, isActive: true});
+            document.querySelector('#content').style.minHeight = '2000px';
+            const {documents} = window.bibleViewDebug;
+            if (place === 'myNotes') {
+                documents.splice(0, Infinity, {id: 'd', type: 'notes', bookmarks: [bookmark], verseRange: 'Luke 1', ordinalRange: [1, 80]});
+            } else if (place === 'studyPad') {
+                const label = {id: 'l', name: 'Pad', isRealLabel: true, style: {color: 0, isSpeak: false, isParagraphBreak: false,
+                    displayStyle: 'HIGHLIGHT', displayStyleWholeVerse: 'HIGHLIGHT', customIcon: null}};
+                window.bibleView.emit('update_labels', [label]);
+                documents.splice(0, Infinity, {id: 'd', type: 'journal', label, bookmarks: [], genericBookmarks: [],
+                    bookmarkToLabels: [], genericBookmarkToLabels: [],
+                    journalTextEntries: [{id: 'e', type: 'journal', labelId: 'l', text: bookmark.notes, contentType: bookmark.notesContentType,
+                        orderNumber: 0, indentLevel: 2}]});
+            } else {
+                window.bibleView.emit('add_or_update_bookmarks', [bookmark]);
+                window.bibleView.emit('bookmark_clicked', bookmark.id, {openNotes: true});
+            }
+        }, [note(format, notes), place]);
+        const shown = page.locator(place === 'modal' ? '.modal-content .notes-display' : '.notes-display').first();
+        await shown.waitFor();
+        await shown.click();
+        const field = page.locator(FIELD[format]);
+        await field.waitFor();
+        await page.evaluate(selector => {
+            window.focusLosses = 0;
+            document.querySelector(selector).addEventListener('blur', () => window.focusLosses++);
+        }, FIELD[format]);
+        await run(page, field);
+    } finally {
+        await page.close();
+    }
+}
+
+const focusLosses = page => page.evaluate(() => window.focusLosses);
+const savedNotes = page => page.evaluate(() => window.calls.filter(c => c[0] === 'saveBookmarkNote').map(c => c[2]));
+const text = (format, field) => format === 'HTML' ? field.innerText() : field.inputValue();
+
+/** Points to press on the toolbar: every element of it, and the empty area beside them. */
+const toolbarPoints = page => page.evaluate(() => {
+    const bar = document.querySelector('.pell-actionbar');
+    const {left, right, top, height} = bar.getBoundingClientRect();
+    const center = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+    const buttons = [...bar.querySelectorAll('.pell-button:not(.end)')];
+    // The Bible link opens its own dialog and is not a formatting button.
+    const bible = buttons.filter(b => b.querySelector('[data-icon="book-bible"], [data-icon="bible"]'));
+    const gaps = [];
+    for (let x = left + 1; x < right; x += 2) {
+        if (document.elementFromPoint(x, top + height / 2) === bar) gaps.push([x, top + height / 2]);
+    }
+    return {
+        bible: bible.length,
+        buttons: buttons.filter(b => !bible.includes(b)).map(center),
+        dividers: [...bar.querySelectorAll('.pell-divider')].map(center),
+        gaps: gaps.filter((_, i) => i % 5 === 0),
+    };
+});
+
+describe('note editor toolbar', {concurrency: 3}, () => {
+    for (const format of FORMATS) {
+        test(`${format}: no press on the toolbar takes the focus from the text (#4367)`, () => withEditor(format, async (page, field) => {
+            const points = await toolbarPoints(page);
+            assert.equal(points.bible, 1);
+            assert.ok(points.buttons.length >= 7 && points.dividers.length >= 2 && points.gaps.length >= 1, JSON.stringify(points));
+            for (const kind of ['gaps', 'dividers', 'buttons']) {
+                for (const [x, y] of points[kind]) {
+                    // Chromium moves a touch between buttons to the nearest one; the mouse presses exactly here.
+                    await (kind === 'buttons' ? page.touchscreen.tap(x, y) : page.mouse.click(x, y));
+                    assert.equal(await focusLosses(page), 0, `${kind} at ${x},${y}`);
+                }
+            }
+            assert.equal(await field.evaluate(el => el === document.activeElement), true);
+        }));
+
+        test(`${format}: tap outside first ends editing with the text saved, the next one closes the note (#4367)`, () => withEditor(format, async (page, field) => {
+            await page.keyboard.press('End');
+            await page.keyboard.type(' typed');
+            await page.touchscreen.tap(180, 600);
+            await field.waitFor({state: 'detached', timeout: 5000});
+            assert.equal(await page.locator('.modal-content').count(), 1, 'the note stays open');
+            assert.match(await page.locator('.modal-content .notes-display').innerText(), /one typed/);
+            assert.match((await savedNotes(page)).at(-1), /one typed/);
+            await page.touchscreen.tap(180, 600);
+            await page.locator('.modal-content').waitFor({state: 'detached', timeout: 5000});
+        }));
+
+        test(`${format}: closing the note does not write an older text over the last edit`, () => withEditor(format, async (page, field) => {
+            await page.keyboard.press('End');
+            await page.keyboard.type(' typed');
+            // Native has only echoed an earlier save when the note is closed.
+            await page.evaluate(b => window.bibleView.emit('add_or_update_bookmarks', [b]), note(format, 'one ty'));
+            await page.touchscreen.tap(180, 600);
+            await field.waitFor({state: 'detached', timeout: 5000});
+            await page.touchscreen.tap(180, 600);
+            await page.locator('.modal-content').waitFor({state: 'detached', timeout: 5000});
+            assert.match((await savedNotes(page)).at(-1), /one typed/);
+        }));
+
+        for (const place of ['modal', 'myNotes', 'studyPad']) {
+            test(`${format} ${place}: the X is clear of the other buttons at every width (#4366)`, () => withEditor(format, async page => {
+                const problems = [];
+                for (const rightToLeft of [false, true]) for (const llmConfigured of [false, true]) {
+                    await page.evaluate(appSettings => window.bibleView.emit('set_config', {config: {}, appSettings, initial: true}),
+                        {rightToLeft, llmConfigured});
+                    // HtmlEditor builds its buttons once: open the editor again.
+                    await page.locator('.pell-button.end').click();
+                    await page.locator('.notes-display').first().click();
+                    await page.locator('.pell-actionbar').waitFor();
+                    for (const width of [320, 340, 360, 384, 412]) {
+                        await page.setViewportSize({width, height: 640});
+                        const m = await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => {
+                            const box = el => { const {left, right, top, bottom} = el.getBoundingClientRect(); return {left, right, top, bottom}; };
+                            const bar = document.querySelector('.pell-actionbar');
+                            resolve({bar: box(bar), end: box(bar.querySelector('.end')), width: window.innerWidth,
+                                others: [...bar.querySelectorAll('.pell-button:not(.end)')].map(box)});
+                        }))));
+                        const at = `${width}px rtl=${rightToLeft} ai=${llmConfigured}`;
+                        // The clear space holds over the whole height of the toolbar, also when it has two rows.
+                        const gap = Math.min(...m.others.map(o => rightToLeft ? o.left - m.end.right : m.end.left - o.right));
+                        if (gap < 12) problems.push(`${at}: gap ${gap}`);
+                        const rows = new Set(m.others.map(o => Math.round(o.top)));
+                        if (rows.size > 2) problems.push(`${at}: ${rows.size} rows`);
+                        for (const b of [...m.others, m.end]) {
+                            if (b.left < m.bar.left - 1 || b.right > m.bar.right + 1 || b.top < m.bar.top - 1 || b.bottom > m.bar.bottom + 1
+                                || b.left < 0 || b.right > m.width) problems.push(`${at}: cut off ${JSON.stringify(b)}`);
+                            if (b.right - b.left < 20) problems.push(`${at}: narrow button ${b.right - b.left}`);
+                        }
+                    }
+                }
+                assert.deepEqual(problems, []);
+            }, {place}));
+        }
+    }
+
+    for (const format of FORMATS) {
+        test(`${format}: the selection handles below the last line do not cover the buttons`, () => withEditor(format, async (page, field) => {
+            const [text, button] = await Promise.all([field, page.locator('.pell-button').first()].map(l => l.boundingBox()));
+            // Android's handles are about 22 px high and start at the bottom of the text; the field has 5 px of padding.
+            assert.ok(button.y - (text.y + text.height - 5) >= 24, JSON.stringify({text, button}));
+        }));
+    }
+
+    for (const [name, title] of [['numbered', 'Ordered List'], ['bullet', 'Unordered List']]) {
+        test(`HTML: the ${name} list button keeps the caret where it was, on and off`, () => withEditor('HTML', async (page, field) => {
+            await page.keyboard.press('End');
+            const button = page.locator(`.pell-button[title="${title}"]`);
+            await button.tap();
+            await page.keyboard.type('two');
+            assert.equal((await text('HTML', field)).trim(), 'onetwo');
+            await button.tap();
+            await page.keyboard.type('three');
+            assert.equal((await text('HTML', field)).trim(), 'onetwothree');
+        }));
+    }
+});

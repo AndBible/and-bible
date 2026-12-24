@@ -203,13 +203,27 @@ class BibleGestureListener(
         return super.onSingleTapUp(e)
     }
 
+    /** Whether the page was editing text or had a modal open when the last press landed, see [onDoubleTap]. */
+    private var pageBusyAtLastPress = false
+
+    override fun onDown(e: MotionEvent): Boolean {
+        pageBusyAtLastPress = bibleView.modalOpen || bibleView.editingTextInJs
+        return super.onDown(e)
+    }
+
     private val doubleTapToFullscreen get() = CommonUtils.settings.doubleTapToFullscreen()
 
     /**
      * Toggles full screen. When it does, the page is told (`double_tap`): both taps also reach it as clicks, and a
      * page turn they made in a margin must not move the text (#4083).
+     *
+     * While text is edited or a modal is open, both taps are the page's own and nothing happens here (#4367): full
+     * screen would move the modal away from under the finger, and the page would miss the second tap. For a modal, the
+     * first press decides ([onDown] of the second one comes after this call): that tap may have closed the modal, or
+     * opened one from the text, where a double tap is still the full screen toggle.
      */
     override fun onDoubleTap(e: MotionEvent): Boolean {
+        if (pageBusyAtLastPress || bibleView.editingTextInJs) return false
         if (mainBibleActivity.fullScreen) {
             mainBibleActivity.fullScreen = false
         } else if(doubleTapToFullscreen){

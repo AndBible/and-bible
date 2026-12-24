@@ -63,18 +63,28 @@ class HostReadingGestures(
     private var anchorTime = 0L
     private var anchorInitialized = false
     private var gestureStartTime = 0L
+    private var pageBusyAtLastPress = false
+    private var pageBusyAtPressBefore = false
 
     private val doubleTapToFullscreen: Boolean get() = settings.doubleTapToFullscreen()
     private val autoFullScreen: Boolean get() = settings.getBoolean(AUTO_FULLSCREEN_KEY, false)
 
+    /** A press landed that may belong to a double tap; [pageBusy] is whether the page edits text or has a modal open. */
+    fun onDoubleTapPress(pageBusy: Boolean) {
+        pageBusyAtPressBefore = pageBusyAtLastPress
+        pageBusyAtLastPress = pageBusy
+    }
+
     /**
      * A double tap on a pane: leaves full screen when in it, otherwise enters it (locked, so scrolling does not undo it)
-     * unless the "double tap to full screen" setting is off. Same as Android's `onDoubleTap`.
+     * unless the "double tap to full screen" setting is off. Same as Android's `onDoubleTap`, also in that it does
+     * nothing when the page was busy at the first of the two presses ([onDoubleTapPress]) or [isEditing] now (#4367).
      *
      * @return whether it toggled full screen; the pane then tells its page (`double_tap`), which undoes the margin page
      *   turns the two taps made as clicks (#4083)
      */
-    fun onDoubleTap(): Boolean {
+    fun onDoubleTap(isEditing: Boolean = false): Boolean {
+        if (pageBusyAtPressBefore || isEditing) return false
         if (fullScreen.state.value) {
             setFullScreen(false, false)
         } else if (doubleTapToFullscreen) {

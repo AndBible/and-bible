@@ -46,6 +46,7 @@
 
     <EditableText
         v-if="!infoShown"
+        ref="noteEditor"
         constraint-display-height
         :text="bookmarkNotes || ''"
         :content-type="bookmark?.notesContentType"
@@ -112,7 +113,7 @@ import EditableText from "@/components/EditableText.vue";
 import LabelList from "@/components/LabelList.vue";
 import BookmarkText from "@/components/BookmarkText.vue";
 import BookmarkButtons from "@/components/BookmarkButtons.vue";
-import {clickWaiter} from "@/utils";
+import {clickWaiter, setupDocumentEventListener} from "@/utils";
 import {sortBy} from "lodash";
 import {androidKey, globalBookmarksKey, locateTopKey} from "@/types/constants";
 import {BaseBookmark} from "@/types/client-objects";
@@ -153,7 +154,17 @@ const customIcon = computed(() => {
 const bookmarkNotes = computed(() => bookmark.value?.notes ?? null);
 // An add-on collection bookmark is read-only: its note is shown, never edited, and its labels do not change.
 const readOnly = computed(() => isAddonBookmark(bookmark.value));
-let originalNotes: string | null = null;
+const noteEditor = ref<InstanceType<typeof EditableText> | null>(null);
+
+// While the note is edited, a tap outside the dialogs only ends the editing, which saves the text; the next one closes
+// the note (#4367). Capture phase: the tap must not also open a link or select a verse behind the note.
+setupDocumentEventListener("click", (event: MouseEvent) => {
+    if (!showBookmark.value || !noteEditor.value?.editMode) return;
+    if ((event.target as Element | null)?.closest("#modals")) return;
+    event.preventDefault();
+    event.stopPropagation();
+    noteEditor.value.editMode = false;
+}, true);
 
 type BookmarkOpenIntent = {
     id: IdType;
@@ -183,7 +194,6 @@ function openPendingBookmark() {
         return;
     }
     bookmarkId.value = intent.id;
-    originalNotes = bm.notes;
     const addon = isAddonBookmark(bm);
     infoShown.value = addon ? (intent.openInfo || !bm.notes) : !intent.openNotes && (intent.openInfo || !bm.notes);
     editDirectly.value = !addon && !infoShown.value && !bm.notes;
@@ -213,12 +223,9 @@ setupEventBusListener("bookmark_clicked", (
 
 function closeBookmark() {
     cancelPendingOpen();
+    // The editor saves its own text when it goes away. Saving bookmarkNotes here could write an older text over it:
+    // that is what native last sent back, which lags behind the edits.
     showBookmark.value = false;
-    if (originalNotes !== bookmarkNotes.value) {
-        android.saveBookmarkNote(bookmark.value!, bookmarkNotes.value);
-    }
-
-    originalNotes = null;
 }
 
 const {adjustedColor, strings, sprintf, formatTimestamp, appSettings} = useCommon();

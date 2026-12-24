@@ -35,6 +35,7 @@ function mountModal() {
     window.bibleViewDebug = {};
     const config = reactive({});
     const openLabelActions = vi.fn();
+    const saveBookmarkNote = vi.fn();
     const LabelList = defineComponent({
         setup(_, {expose}) {
             expose({openActions: openLabelActions});
@@ -54,7 +55,7 @@ function mountModal() {
                 [configKey]: config,
                 [calculatedConfigKey]: {},
                 [appSettingsKey]: reactive({topOffset: 0, bottomOffset: 0, notesContentType: "MARKDOWN", disableAnimations: true}),
-                [androidKey]: {saveBookmarkNote: vi.fn()},
+                [androidKey]: {saveBookmarkNote},
                 [stringsKey]: new Proxy({}, {get: (_, key) => String(key)}),
                 [modalKey]: {register() {}},
                 [keyboardKey]: {editorMode: ref(0)},
@@ -67,6 +68,7 @@ function mountModal() {
         wrapper,
         openAiDocPage,
         openLabelActions,
+        saveBookmarkNote,
         cleanup() {
             if (wrapper.exists()) wrapper.unmount();
             document.body.innerHTML = "";
@@ -203,4 +205,59 @@ describe("bookmark modal native event ordering", () => {
             }
         } finally {cleanup();}
     });
+});
+
+describe("bookmark modal taps outside while the note is edited (#4367)", () => {
+    async function editing(run) {
+        const mounted = mountModal();
+        const page = document.createElement("a");
+        const pageClicked = vi.fn();
+        page.addEventListener("click", pageClicked);
+        document.body.append(page);
+        const tapOutside = async () => {
+            const event = new MouseEvent("click", {bubbles: true, cancelable: true});
+            page.dispatchEvent(event);
+            await flushPromises();
+            return event;
+        };
+        try {
+            emit("add_or_update_bookmarks", [bookmark("a", "Genesis 1:1")]);
+            emit("bookmark_clicked", "a", {openNotes: true});
+            await flushPromises();
+            const field = document.querySelector("textarea.md-content");
+            field.value = "typed";
+            field.dispatchEvent(new Event("input", {bubbles: true}));
+            await flushPromises();
+            await run({...mounted, tapOutside, pageClicked});
+        } finally {mounted.cleanup();}
+    }
+
+    it("ends the editing, saves the text and keeps the note open; the next tap is the page's", () => editing(
+        async ({tapOutside, pageClicked, saveBookmarkNote}) => {
+            const event = await tapOutside();
+            expect(event.defaultPrevented).toBe(true);
+            expect(pageClicked).not.toHaveBeenCalled();
+            expect(document.querySelector("textarea.md-content")).toBeNull();
+            expect(document.querySelector(".modal-content")).not.toBeNull();
+            expect(saveBookmarkNote).toHaveBeenLastCalledWith(expect.objectContaining({id: "a"}), "typed");
+            await tapOutside();
+            expect(pageClicked).toHaveBeenCalledTimes(1);
+        }));
+
+    it("leaves a tap inside the dialog alone", () => editing(async () => {
+        document.querySelector(".modal-header").click();
+        await flushPromises();
+        expect(document.querySelector("textarea.md-content")).not.toBeNull();
+    }));
+
+    it("does not save the older text native last sent back when the note closes", () => editing(
+        async ({wrapper, tapOutside, saveBookmarkNote}) => {
+            await tapOutside();
+            emit("add_or_update_bookmarks", [{...bookmark("a", "Genesis 1:1"), notes: "ty"}]);
+            await flushPromises();
+            wrapper.findComponent({name: "ModalDialog"}).vm.$emit("close");
+            await flushPromises();
+            expect(document.querySelector(".modal-content")).toBeNull();
+            expect(saveBookmarkNote).toHaveBeenLastCalledWith(expect.anything(), "typed");
+        }));
 });

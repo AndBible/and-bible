@@ -133,6 +133,9 @@ export const init = settings => {
 
   const actionbar = createElement('div')
   actionbar.className = classes.actionbar
+  // A press anywhere on the bar (gaps and dividers too) leaves the focus in the text: losing it, even for a moment,
+  // can hide the on-screen keyboard and move the toolbar away from under the finger (#4367).
+  addEventListener(actionbar, 'mousedown', event => event.preventDefault())
 
   const content = settings.element.content = createElement('div')
   content.contentEditable = true
@@ -158,12 +161,46 @@ export const init = settings => {
     return selection.getRangeAt(0)
   }
 
-  const insertPlainText = text => {
+  // Focuses the text with the caret where it was, or at the end when it was not in the text.
+  const focusText = () => {
     const selection = window.getSelection()
     const range = editorRange().cloneRange()
-    content.focus()
+    if (document.activeElement !== content) content.focus()
     selection.removeAllRanges()
     selection.addRange(range)
+    return selection
+  }
+
+  // Chromium moves the caret to the start of the line when a list command wraps text that is not in a block yet.
+  const keepCaret = command => {
+    const selection = window.getSelection()
+    if (!selection.isCollapsed) return command()
+    const caretOffset = () => {
+      const range = document.createRange()
+      range.selectNodeContents(content)
+      const caret = editorRange()
+      range.setEnd(caret.startContainer, caret.startOffset)
+      return range.toString().length
+    }
+    const {startContainer, startOffset} = editorRange()
+    const atNodeStart = startContainer.nodeType === Node.TEXT_NODE && startOffset === 0
+    const before = caretOffset()
+    command()
+    if (caretOffset() === before) return
+    const walker = document.createTreeWalker(content, NodeFilter.SHOW_TEXT)
+    let left = before
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      // The end of one line and the start of the next have the same offset.
+      if (left < node.length || (left === node.length && !atNodeStart)) {
+        selection.collapse(node, left)
+        return
+      }
+      left -= node.length
+    }
+  }
+
+  const insertPlainText = text => {
+    const selection = focusText()
     let usedFallback = false
     let finalBreak
     const insert = (command, value = null) => {
@@ -234,6 +271,11 @@ export const init = settings => {
   appendChild(settings.element, content)
   appendChild(settings.element, actionbar)
 
+  const stateHandlers = []
+  const updateStates = () => stateHandlers.forEach(handler => handler())
+  addEventListener(content, 'keyup', updateStates)
+  addEventListener(content, 'mouseup', updateStates)
+
   actions.forEach(action => {
     if(action.divider) {
       const divider = createElement('div')
@@ -246,13 +288,20 @@ export const init = settings => {
     button.innerHTML = action.icon
     button.title = action.title
     button.setAttribute('type', 'button')
-    button.onclick = () => action.result() && content.focus()
+    button.onclick = () => {
+      if (action.managesFocus) {
+        action.result()
+        return
+      }
+      // Whatever the command returns: execCommand reports false when it had nothing to change.
+      if (document.activeElement !== content) focusText()
+      keepCaret(action.result)
+      if (document.activeElement !== content) focusText()
+      updateStates()
+    }
 
     if (action.state) {
-      const handler = () => button.classList[action.state() ? 'add' : 'remove'](classes.selected)
-      addEventListener(content, 'keyup', handler)
-      addEventListener(content, 'mouseup', handler)
-      addEventListener(button, 'click', handler)
+      stateHandlers.push(() => button.classList[action.state() ? 'add' : 'remove'](classes.selected))
     }
 
     appendChild(actionbar, button)

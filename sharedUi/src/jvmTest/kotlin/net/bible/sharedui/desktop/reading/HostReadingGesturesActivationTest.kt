@@ -44,8 +44,9 @@ class HostReadingGesturesActivationTest {
 
     private val activated = mutableListOf<String>()
     private var touched = 0
+    private val fullScreen = ReadingFullScreen()
     private val gestures = HostReadingGestures(
-        ReadingFullScreen(), NoSettings, { false }, { _, _ -> },
+        fullScreen, NoSettings, { false }, { _, _ -> },
         onPaneTouched = { touched++ }, onPaneActivated = { activated += it },
     )
 
@@ -63,5 +64,21 @@ class HostReadingGesturesActivationTest {
     @Test fun aPressAlsoCountsAsATouchForTheWindowButtons() {
         gestures.onPanePressed("a", "tap")
         assertEquals(1, touched)
+    }
+
+    /** #4367: the two taps of a double tap on a note editor or another modal belong to the page (iPhone and iPad). */
+    @Test fun aDoubleTapFollowsThePageStateAtItsFirstPress() {
+        fullScreen.set(true)
+        fun doubleTap(first: Boolean, second: Boolean, editing: Boolean = false): Boolean {
+            gestures.onDoubleTapPress(first)
+            gestures.onDoubleTapPress(second)
+            return gestures.onDoubleTap(editing)
+        }
+        assertEquals(false, doubleTap(first = true, second = true))
+        assertEquals(false, doubleTap(first = true, second = false), "the first tap closed the modal")
+        assertEquals(false, doubleTap(first = false, second = true, editing = true), "the first tap started editing")
+        assertEquals(true, fullScreen.state.value)
+        assertEquals(true, doubleTap(first = false, second = true), "the first tap opened a modal from the text")
+        assertEquals(false, fullScreen.state.value)
     }
 }
