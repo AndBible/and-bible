@@ -577,11 +577,7 @@ class DownloadHost(
         setDownloadCatalogue(books, rows)
         // What changed while the rows were mapped. A transfer sends its last event just before it leaves the queue, so
         // that one can have come before startCatalogue although the row says the transfer is running.
-        for (row in rows) {
-            if (row.installStatus == DocInstallStatus.BEING_INSTALLED) {
-                session.booksById[row.docId]?.let { refreshDownloadRowStatus(session, it) }
-            }
-        }
+        refreshRunningRows(session)
         applyDownloadProgress(session, session.bridge.statuses.value)
     }
 
@@ -692,8 +688,11 @@ class DownloadHost(
     /** Classic `onStart`/`onStop` (`:376-394`) as one subscribe/unsubscribe pair. */
     internal fun subscribeDownloadMonitoring(firstDownload: Boolean): () -> Unit {
         val session = session ?: return {}
+        // The transfers went on while the page was away: what the bridge knew and what the rows show can be out of date.
+        session.bridge.forgetStatuses()
         session.bridge.register(downloadControl.progress)
         downloadControl.startMonitoringDownloads()
+        refreshRunningRows(session)
         if (firstDownload) {
             updateHasBible()
             JobManager.addWorkListener(downloadCompletionListener)
@@ -734,6 +733,15 @@ class DownloadHost(
             }
         }
         session.currentRows = mirror
+    }
+
+    /** Re-reads the rows that show a running transfer, for the case that its last event was missed. */
+    private fun refreshRunningRows(session: DownloadSession) {
+        for (row in session.currentRows) {
+            if (row.installStatus == DocInstallStatus.BEING_INSTALLED) {
+                session.booksById[row.docId]?.let { refreshDownloadRowStatus(session, it) }
+            }
+        }
     }
 
     /** Refresh one row's status directly from getDocumentStatus (classic `refreshRowStatus`, `:593-617`). */

@@ -721,6 +721,11 @@ class DownloadHostTest {
         /** The catalogue is loaded again, as after a deletion. */
         fun reload() = kotlinx.coroutines.runBlocking { host.showCatalogue(books, grouping) }
 
+        /** The page comes to the foreground; until [stop] it hears of the transfers. */
+        fun start() { stop = host.subscribeDownloadMonitoring(firstDownload = false) }
+        var stop: () -> Unit = {}
+            private set
+
         /** A progress event of a transfer, through the page's own subscriptions. */
         @Suppress("UNCHECKED_CAST")
         fun event(docId: String, status: DocumentInstallStatus, percent: Int = 0) =
@@ -777,8 +782,9 @@ class DownloadHostTest {
             val catalogue = books.toList()
             page = DownloadPage(controller, host, control, catalogue, grouping(catalogue), toasts, requested)
             page.reload()
-            val stops = listOf(host.subscribeDownloadProgress(), host.subscribeDownloadMonitoring(firstDownload = false))
-            try { page.test() } finally { stops.forEach { it() } }
+            val stopProgress = host.subscribeDownloadProgress()
+            page.start()
+            try { page.test() } finally { page.stop(); stopProgress() }
         } finally {
             subscription.cancel()
             Dispatchers.resetMain()
@@ -951,6 +957,23 @@ class DownloadHostTest {
                 event("R1--TestBible", DocumentInstallStatus.INSTALLED, 100)
                 duringReload = { transfers -= "R1--TestBible" }
                 reload()
+                assertEquals(DocInstallStatus.INSTALLED, rowOf("R1--TestBible").installStatus)
+            }
+        }
+
+    /** The page does not hear of the transfers while the app is in the background or another page is on top of it. */
+    @Test
+    fun aTransferThatFinishedWhileThePageWasAwayIsNotShownAsRunningAgain() =
+        downloadPage(bibleBook("R1", "Version=1.0"), bibleBook("R1", initials = "Other")) {
+            transfers += "R1--TestBible"
+            event("R1--TestBible", DocumentInstallStatus.BEING_INSTALLED, 42)
+            stop()
+            transfers -= "R1--TestBible"
+            withInstalled(bibleBook("R1", "Version=1.0")) {
+                start()
+                assertEquals(DocInstallStatus.INSTALLED, rowOf("R1--TestBible").installStatus)
+                event("R1--Other", DocumentInstallStatus.BEING_INSTALLED, 5)
+                assertEquals(DocInstallStatus.BEING_INSTALLED, rowOf("R1--Other").installStatus)
                 assertEquals(DocInstallStatus.INSTALLED, rowOf("R1--TestBible").installStatus)
             }
         }
