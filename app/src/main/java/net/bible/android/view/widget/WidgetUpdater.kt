@@ -22,7 +22,9 @@ import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.glance.GlanceId
 import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.provideContent
 import androidx.glance.appwidget.updateAll
 import kotlinx.coroutines.Dispatchers
@@ -177,8 +179,28 @@ object WidgetUpdater {
     }
 
     private suspend fun refreshPlayers(context: Context) {
-        SpeakGlanceWidget().updateAll(context)
-        SpeakTextGlanceWidget().updateAll(context)
+        redrawPlaced(
+            context, SpeakGlanceWidget(), SpeakWidgetManager.SmallSpeakControlWidget::class.java,
+            SpeakWidgetManager.MiddleSpeakControlWidget::class.java, SpeakWidgetManager.LargeSpeakControlWidget::class.java,
+        )
+        redrawPlaced(context, SpeakTextGlanceWidget(), SpeakWidgetManager.SpeakTextControlWidget::class.java)
+    }
+
+    /** Redraws one placed widget; replaceable in tests. */
+    internal var redraw: suspend (GlanceAppWidget, Context, GlanceId) -> Unit = { widget, context, id -> widget.update(context, id) }
+
+    /**
+     * Redraws the instances of [widget] placed under [receivers]. Not Glance's `updateAll`: Glance 1.1 remembers a
+     * receiver by its dotted name (`SpeakWidgetManager.Large...`), which is not the component name of a nested class
+     * (`SpeakWidgetManager$Large...`), so it finds no instances and draws nothing.
+     */
+    private suspend fun redrawPlaced(context: Context, widget: GlanceAppWidget, vararg receivers: Class<*>) {
+        val glance = GlanceAppWidgetManager(context)
+        for (receiver in receivers) {
+            for (id in AppWidgetManager.getInstance(context).getAppWidgetIds(ComponentName(context, receiver))) {
+                redraw(widget, context, glance.getGlanceIdBy(id))
+            }
+        }
     }
 
     /** What a change to [rows] needs: a new drawing when the list appears or disappears, otherwise only new rows. */

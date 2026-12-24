@@ -4,6 +4,7 @@ import android.content.res.Configuration
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import net.bible.android.view.widget.placeWidget
 import net.bible.sharedcore.platform.AppCoroutineScope
 import net.bible.test.KoinFactorySnapshot
 import org.junit.Assert.assertEquals
@@ -56,6 +57,13 @@ class WidgetFontScaleChangeTest {
         val override = module { single<AppCoroutineScope> { scope } }
         koin.loadModules(listOf(override))
         WidgetUpdates.requested.clear()
+        val listening = net.bible.android.view.widget.ListeningListWidget
+        val originalUpdate = listening.updateAll
+        val originalRedraw = net.bible.android.view.widget.WidgetUpdater.redraw
+        net.bible.android.view.widget.WidgetUpdater.redraw = { widget, _, _ -> WidgetUpdates.requested += widget.javaClass }
+        app.placeWidget(1, net.bible.android.activity.SpeakWidgetManager.LargeSpeakControlWidget::class.java)
+        app.placeWidget(2, net.bible.android.activity.SpeakWidgetManager.SpeakTextControlWidget::class.java)
+        listening.updateAll = { WidgetUpdates.requested += listening.javaClass }
         try {
             val config = Configuration(app.resources.configuration)
             app.onConfigurationChanged(config)
@@ -69,14 +77,16 @@ class WidgetFontScaleChangeTest {
             app.onConfigurationChanged(config)
             assertEquals("returning to the original scale must redraw too", 2, pending.size)
             while (pending.isNotEmpty()) pending.removeAt(0).run()
-            val allWidgets = listOf(
+            val allWidgets = listOf<Class<*>>(
                 net.bible.android.view.widget.SpeakGlanceWidget::class.java,
                 net.bible.android.view.widget.SpeakTextGlanceWidget::class.java,
-                net.bible.android.view.widget.ListeningListGlanceWidget::class.java,
+                net.bible.android.view.widget.ListeningListWidget::class.java,
                 net.bible.android.view.widget.VerseGlanceWidget::class.java,
             )
             assertEquals("both scale changes request all four widget updates", allWidgets + allWidgets, WidgetUpdates.requested)
         } finally {
+            listening.updateAll = originalUpdate
+            net.bible.android.view.widget.WidgetUpdater.redraw = originalRedraw
             scope.cancel()
             while (pending.isNotEmpty()) pending.removeAt(0).run()
             koin.unloadModules(listOf(override))

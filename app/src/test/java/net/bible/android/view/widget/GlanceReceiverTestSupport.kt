@@ -37,3 +37,11 @@ internal fun BroadcastReceiver.callAsBroadcast(timeoutMs: Long = 10_000, call: (
     org.robolectric.shadow.api.Shadow.extract<org.robolectric.shadows.ShadowBroadcastPendingResult>(pending)
         .future.get(timeoutMs, java.util.concurrent.TimeUnit.MILLISECONDS)
 }
+
+/** Places a widget of [receiver] without delivering `APPWIDGET_UPDATE` (see [callAsBroadcast]). */
+internal fun android.content.Context.placeWidget(id: Int, receiver: Class<*>) {
+    val manager = android.appwidget.AppWidgetManager.getInstance(this)
+    val component = android.content.ComponentName(this, receiver)
+    org.robolectric.Shadows.shadowOf(manager).addInstalledProvider(android.appwidget.AppWidgetProviderInfo().apply { provider = component })
+    manager.bindAppWidgetIdIfAllowed(id, component)
+}

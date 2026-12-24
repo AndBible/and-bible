@@ -137,6 +137,27 @@ class WidgetStartupTest {
         assertTrue(WidgetUpdater.hasSpeakWidgets(context))
     }
 
+    /** Glance's own `updateAll` finds no instances of a nested receiver class: the widgets stood still while speech went on. */
+    @Test fun everyPlacedSpeakWidgetIsRedrawnWhenTheStateChanges() = runBlocking {
+        val drawn = java.util.concurrent.ConcurrentLinkedQueue<Pair<Class<*>, Int>>()
+        val original = WidgetUpdater.redraw
+        WidgetUpdater.redraw = { widget, context, id ->
+            drawn += widget.javaClass to androidx.glance.appwidget.GlanceAppWidgetManager(context).getAppWidgetId(id)
+        }
+        try {
+            context.placeWidget(1, SpeakWidgetManager.SmallSpeakControlWidget::class.java)
+            context.placeWidget(2, SpeakWidgetManager.MiddleSpeakControlWidget::class.java)
+            context.placeWidget(3, SpeakWidgetManager.LargeSpeakControlWidget::class.java)
+            context.placeWidget(4, SpeakWidgetManager.SpeakTextControlWidget::class.java)
+            val expected = (1..3).map { SpeakGlanceWidget::class.java to it }.toSet<Pair<Class<*>, Int>>() + (SpeakTextGlanceWidget::class.java to 4)
+            WidgetUpdater.start(context)
+            assertNotNull("$drawn", withTimeoutOrNull(10_000) { while (drawn.toSet() != expected) kotlinx.coroutines.delay(20); true })
+        } finally {
+            WidgetUpdater.stop()
+            WidgetUpdater.redraw = original
+        }
+    }
+
     @Test fun deletingTheLastWidgetStopsTheProducerWithoutThrowing() = runBlocking {
         val producer = koin.get<SpeakWidgetStateProducer>()
         WidgetUpdater.start(context)
