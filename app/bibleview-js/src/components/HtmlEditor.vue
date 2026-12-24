@@ -274,24 +274,6 @@ const {sprintf} = useCommon();
   position: relative;
 }
 
-.pell-button {
-  width: pell.$pell-button-width * 0.9;
-  height: pell.$pell-button-height * 0.9;
-  margin: 0 1px 0 1px;
-
-  &.end {
-    position: absolute;
-
-    [dir=ltr] & {
-      right: 0;
-    }
-
-    [dir=rtl] & {
-      left: 0;
-    }
-  }
-}
-
 .header {
   display: flex;
   justify-content: space-between;
