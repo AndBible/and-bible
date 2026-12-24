@@ -43,6 +43,7 @@ import net.bible.android.control.widget.SpeakWidgetStateProducer
 import net.bible.android.platform.AndroidWidgetStrings
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -126,8 +127,11 @@ class ListeningListDrawingTest {
         }
     }
 
-    private fun broadcast(action: String, extras: Intent.() -> Unit) =
-        SpeakWidgetManager.SpeakBookmarkWidget().onReceive(context, Intent(action).apply(extras))
+    /** Delivers a broadcast and waits until the receiver has finished it. */
+    private fun broadcast(action: String, extras: Intent.() -> Unit) {
+        val receiver = SpeakWidgetManager.SpeakBookmarkWidget()
+        receiver.callAsBroadcast { receiver.onReceive(context, Intent(action).apply(extras)) }
+    }
 
     private fun update() = broadcast(AppWidgetManager.ACTION_APPWIDGET_UPDATE) {
         putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, intArrayOf(WIDGET))
@@ -145,21 +149,21 @@ class ListeningListDrawingTest {
         manager.updateAppWidgetOptions(WIDGET, widths(162, 162))
         assertNull(SentUpdates.last)
         update()
-        waitUntil("the update draws the widget") { SentUpdates.last != null }
+        assertNotNull("the update draws the widget", SentUpdates.last)
         val drawn = sent()
         assertEquals(AndroidWidgetStrings(context).listeningListName, drawn.findViewById<TextView>(R.id.listening_name).text.toString())
         assertEquals(View.VISIBLE, drawn.findViewById<View>(R.id.listening_rows).visibility)
         assertEquals("listening://$WIDGET/compact", drawn.listServiceUri())
         SentUpdates.last = null
         resize(334, 334)
-        waitUntil("the resize draws the widget") { SentUpdates.last != null }
+        assertNotNull("the resize draws the widget", SentUpdates.last)
         assertEquals("listening://$WIDGET/wide", sent().listServiceUri())
     }
 
     @Test fun anUpdateBroadcastWithoutBookmarksDrawsTheExplanation() {
         rows = emptyList()
         update()
-        waitUntil("the update draws the widget") { SentUpdates.last != null }
+        assertNotNull("the update draws the widget", SentUpdates.last)
         val drawn = sent()
         assertEquals(View.GONE, drawn.findViewById<View>(R.id.listening_rows).visibility)
         assertEquals(View.VISIBLE, drawn.findViewById<View>(R.id.listening_empty_text).visibility)

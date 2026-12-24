@@ -35,8 +35,13 @@ internal fun BroadcastReceiver.callAsBroadcast(timeoutMs: Long = 10_000, call: (
     BroadcastReceiver::class.java.getMethod("setPendingResult", BroadcastReceiver.PendingResult::class.java).invoke(this, pending)
     call()
     // The shadow's finish() completes this future (the framework's own mFinished flag is never set under Robolectric).
-    org.robolectric.shadow.api.Shadow.extract<org.robolectric.shadows.ShadowBroadcastPendingResult>(pending)
-        .future.get(timeoutMs, java.util.concurrent.TimeUnit.MILLISECONDS)
+    val finished = org.robolectric.shadow.api.Shadow.extract<org.robolectric.shadows.ShadowBroadcastPendingResult>(pending).future
+    val end = System.nanoTime() + timeoutMs * 1_000_000
+    while (!finished.isDone) {
+        if (System.nanoTime() > end) throw java.util.concurrent.TimeoutException("the broadcast was not finished")
+        org.robolectric.shadows.ShadowLooper.idleMainLooper() // a receiver may work on the main thread
+        Thread.sleep(10)
+    }
 }
 
 /** Places a widget of [receiver] without delivering `APPWIDGET_UPDATE` (see [callAsBroadcast]). */

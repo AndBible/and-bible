@@ -160,10 +160,11 @@ internal class ListeningListRowsFactory(
 internal fun stableId(bookmarkId: String): Long = bookmarkId.fold(1125899906842597L) { hash, c -> 31 * hash + c.code }
 
 /**
- * The first rows of [all] that together stay within [ROWS_BYTE_BUDGET], with the row being read in the last place if it
- * would have been left out (the rows are in Bible order, so a long list always loses its end). Android 15 and later may convert a service-backed
- * list into one that carries its rows in the update; the platform's own limit there (800 kB) is above what the
- * transaction to the launcher holds.
+ * The rows of [all] that fit in [ROWS_BYTE_BUDGET], from the start. If the row being read would be cut, it takes the
+ * last place: the rows are in Bible order, so a long list always loses its end.
+ *
+ * Android 15 and later may convert a service-backed list into one that carries its rows in the update; the platform's
+ * own limit there (800 kB) is above what the transaction to the launcher holds.
  */
 @RequiresApi(Build.VERSION_CODES.S)
 internal fun fittingRows(context: Context, all: List<ListeningRow>, renderer: ListeningRowRenderer): List<ListeningRow> {

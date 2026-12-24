@@ -211,6 +211,7 @@ object WidgetUpdater {
      * Redraws the instances of [widget] placed under [receivers]. Not Glance's `updateAll`: Glance 1.1 remembers a
      * receiver by its dotted name (`SpeakWidgetManager.Large...`), which is not the component name of a nested class
      * (`SpeakWidgetManager$Large...`), so it finds no instances and draws nothing.
+     * Here a widget that cannot be drawn does not stop the others either.
      */
     private suspend fun redrawPlaced(context: Context, widget: GlanceAppWidget, vararg receivers: Class<*>) {
         val glance = GlanceAppWidgetManager(context)

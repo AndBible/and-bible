@@ -162,11 +162,10 @@ class ListeningListRowsTest {
     }
 
     /** The user documentation says how long a list Android 15+ can show; long names, in every palette. */
-    @Test fun moreThanAHundredRowsFitInOneUpdate() {
+    @Test fun aboutAHundredAndFiftyRowsFitInOneUpdate() {
         for (compact in listOf(true, false)) for (mono in listOf(true, false)) {
             val shown = fittingRows(context, rows(1000), ListeningRowRenderer(context, compact, widgetRowColors(mono))).size
-            println("LISTENING rows in the budget, compact=$compact mono=$mono: $shown")
-            assertTrue("compact=$compact mono=$mono: $shown", shown > 120)
+            assertTrue("compact=$compact mono=$mono: $shown", shown >= 150)
         }
     }
 
