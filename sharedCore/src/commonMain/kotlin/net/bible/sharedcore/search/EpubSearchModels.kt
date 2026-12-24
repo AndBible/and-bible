@@ -41,11 +41,25 @@ private fun ftsWords(text: String, operator: String): String =
     text.split(WHITESPACE).mapNotNull { typed ->
         val word = typed.trimEnd('*')
         when {
-            word.none(::isTokenChar) -> null
+            !hasTokenChar(word) -> null
             word.length < typed.length -> ftsString(word) + "*"
             else -> ftsString(word)
         }
     }.joinToString(operator).ifEmpty { ftsString("") } // MATCH '' is a syntax error; MATCH '""' finds nothing
+
+/**
+ * Whether [word] has anything to index. Surrogate pairs of the emoji and pictograph blocks (U+1F000..U+1FBFF)
+ * are skipped; other supplementary characters are taken to be letters, such as rare CJK ideographs.
+ */
+private fun hasTokenChar(word: String): Boolean {
+    var i = 0
+    while (i < word.length) {
+        if (word[i] in '\uD83C'..'\uD83E') i += 2
+        else if (isTokenChar(word[i])) return true
+        else i++
+    }
+    return false
+}
 
 /** Whether FTS5's default `unicode61` tokenizer indexes [c] (letters, numbers, private use). */
 private fun isTokenChar(c: Char): Boolean = c.isLetterOrDigit() || when (c.category) {

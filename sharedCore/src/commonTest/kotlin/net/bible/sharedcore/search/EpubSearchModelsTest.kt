@@ -86,4 +86,11 @@ class EpubSearchModelsTest {
     fun emptyInputStillYieldsOneEmptyRun() {
         assertEquals(listOf(StyledRun("")), parseHighlightHtml("   \n  ").runs)
     }
+
+    @Test
+    fun emojiIsNotAWordButSupplementaryLettersAre() {
+        assertEquals("\"god\"", adjustSearchText(EpubSearchMode.ALL_WORDS, "god \uD83D\uDE42"))
+        assertEquals("\"\uD840\uDC0B\"", adjustSearchText(EpubSearchMode.ALL_WORDS, "\uD840\uDC0B"))
+    }
+
 }
