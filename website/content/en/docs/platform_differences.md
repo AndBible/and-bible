@@ -43,7 +43,8 @@ they are black, white and grey.
 
 **Android.** The standard app (not the discrete calculator app) offers the four widgets. To add one, press and hold an
 empty place on the home screen, open the widgets list, find AndBible and drag a widget to the screen. Every widget can be
-resized, and shows more the larger it is. Tapping the background of a widget opens AndBible.
+resized, and shows more the larger it is. Tapping the background of a widget opens AndBible; in the Listening list, tap
+the heading, as the area below it scrolls.
 
 | Widget | Size (cells) | Shows and does |
 |---|---|---|
@@ -55,7 +56,7 @@ resized, and shows more the larger it is. Tapping the background of a widget ope
 - When nothing is being spoken, the Speak widgets say "Continue from" and the place where Speak would carry on; play starts from there.
 - The sleep timer button turns the [sleep timer](speak.md#sleep-timer) on and off. When switched on, it uses the last time you set, and the widget shows the minutes left.
 - Previous and next move one verse.
-- The Listening list shows all your Speak bookmarks: on Android you can scroll the list (up to 60 bookmarks), while on iPhone and iPad it shows the first ones that fit. It includes bookmarks in My Documents and other non-Bible documents. Its row labels refresh as documents become available after startup or installation; you do not need to start playback to fill them in. Until you have Speak bookmarks it says so and explains how to get them: turn on **Automatic bookmarking** in the Speak settings, or give any bookmark the Speak label.
+- The Listening list shows all your Speak bookmarks: on Android you can scroll the list (up to 40 bookmarks), while on iPhone and iPad it shows the first ones that fit. It includes bookmarks in My Documents and other non-Bible documents. Its row labels refresh as documents become available after startup or installation; you do not need to start playback to fill them in. Until you have Speak bookmarks it says so and explains how to get them: turn on **Automatic bookmarking** in the Speak settings, or give any bookmark the Speak label.
 - Speak and Verse start four cells wide; you can resize them afterwards. The smallest available size depends on your launcher's grid. Below four cells wide, Verse puts the reference above the speak and shuffle buttons so it stays readable. A short Verse widget may hide the source and date to make room for two complete verse lines, or to keep a complete line visible at larger system font sizes. Android widgets refresh when the system font size changes; a narrow Speak with text widget shows up to three verse lines.
 - The old Small, Middle and Large speak control, Speak text control and Speak bookmarks widgets that you may have placed earlier keep working: they now look like the Speak, Speak with text and Listening list widgets, including the smaller layouts. The widget list shows only the four widgets above on newer Android versions.
 

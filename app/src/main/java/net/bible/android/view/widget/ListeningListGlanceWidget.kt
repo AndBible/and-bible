@@ -19,6 +19,7 @@ package net.bible.android.view.widget
 import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.glance.ColorFilter
 import androidx.glance.GlanceId
@@ -60,10 +61,17 @@ internal val TRANSLATION_COLUMN = 58.dp
 internal val REPEAT_COLUMN = 16.dp
 
 /**
- * The most rows the list sends. `RemoteViews` carries a collection's rows in the update itself, once per size (portrait
- * and landscape), and an update over about 1 MB fails as a whole; a row is about 6 kB.
+ * The most rows the list sends. `RemoteViews` carries a collection's rows in the update itself, once for each of the
+ * two [LISTENING_SIZES], a row is about 6 kB, and the system passes the update on to the launcher in a one-way binder
+ * transaction, which holds about 500 kB.
  */
-internal const val LISTENING_MAX_ROWS = 60
+internal const val LISTENING_MAX_ROWS = 40
+
+/**
+ * The only two layouts, compact and wide: the list scrolls, so the height changes nothing. Not `SizeMode.Exact`, which
+ * repeats the rows for every size the launcher reports (four on a foldable).
+ */
+internal val LISTENING_SIZES = setOf(DpSize(40.dp, 40.dp), DpSize(LISTENING_WIDE_DP.dp, 40.dp))
 
 private val HEADER_HEIGHT = 28.dp
 private val WIDE_ROW_HEIGHT = 44.dp
@@ -71,8 +79,7 @@ private val COMPACT_ROW_HEIGHT = 34.dp
 
 /** The speak bookmarks as a list: tap a row to speak from it. */
 class ListeningListGlanceWidget : GlanceAppWidget() {
-    // Exact: the compact layout follows the real width; Responsive reports only the matched breakpoint (#4191).
-    override val sizeMode = SizeMode.Exact
+    override val sizeMode = SizeMode.Responsive(LISTENING_SIZES)
 
     override suspend fun provideGlance(context: Context, id: GlanceId) = provideWidgetContent(context) { state, strings ->
         ListeningListContent(state, strings, LocalSize.current.width)

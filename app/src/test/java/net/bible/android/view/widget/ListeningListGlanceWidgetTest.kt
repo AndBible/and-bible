@@ -6,10 +6,15 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.content.Intent
 import android.os.Bundle
+import android.os.Parcel
 import android.view.View
 import android.widget.ImageView
 import android.widget.ListView
 import androidx.compose.ui.unit.dp
+import androidx.glance.GlanceId
+import androidx.glance.LocalSize
+import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.provideContent
 import androidx.test.core.app.ApplicationProvider
 import net.bible.android.TEST_SDK
 import net.bible.android.activity.R
@@ -107,9 +112,30 @@ class ListeningListGlanceWidgetTest {
         assertNull(list(334, 278, listOf(row("John 3:16", "KJV"))).byDescription(context.getString(R.string.pause)))
     }
 
-    /** #4191: the compact/wide choice must follow the real widget size, so the widget is measured exactly. */
-    @Test fun widgetIsMeasuredAtItsRealSize() {
-        assertEquals(androidx.glance.appwidget.SizeMode.Exact, ListeningListGlanceWidget().sizeMode)
+    /** #4191: a widget is compact or wide by its real width; the list scrolls, so nothing depends on its height. */
+    @Test fun widgetHasOneCompactAndOneWideLayout() {
+        assertEquals(androidx.glance.appwidget.SizeMode.Responsive(LISTENING_SIZES), ListeningListGlanceWidget().sizeMode)
+        assertEquals(listOf(true, false), LISTENING_SIZES.map { it.width < LISTENING_WIDE_DP.dp }.sortedDescending())
+    }
+
+    /** The system hands an update to the launcher in a one-way binder transaction, which holds about 500 kB. */
+    @Test fun aFullListFitsInOneWidgetUpdate() {
+        val rows = (1..200).map { row("1 Thessalonians 5:$it", "FinRK", it % 101, repeats = true, id = "0f8fad5b-d9cb-469f-a165-70867728950e-$it") }
+        val widget = object : GlanceAppWidget() {
+            override suspend fun provideGlance(context: Context, id: GlanceId) = provideContent {
+                AbWidgetTheme(WidgetColors.light) {
+                    ListeningListContent(stoppedState().copy(listening = rows), strings, LocalSize.current.width)
+                }
+            }
+        }
+        val update = renderToRemoteViews(widget, context, Bundle(), LISTENING_SIZES.toList())
+        val parcel = Parcel.obtain()
+        try {
+            update.writeToParcel(parcel, 0)
+            assertTrue("update is ${parcel.dataSize()} bytes", parcel.dataSize() < 500_000)
+        } finally {
+            parcel.recycle()
+        }
     }
 
     /** #4345: a Glance container keeps only ten children, so the header and nine rows were all that ever showed. */
@@ -154,7 +180,19 @@ class ListeningListGlanceWidgetTest {
         val request = shadowOf(v.context.activity()).lastIntentSenderRequest
         assertNotNull("tapping a row sends the list's template intent", request)
         val fillIn = request.fillInIntent
-        assertTrue("it carries the bookmark id: ${fillIn?.extrasDump()}", "bookmark-25" in fillIn!!.extrasDump())
+        val extras = fillIn!!.extrasDump()
+        assertTrue("it carries the bookmark id: $extras", "bookmark-25" in extras)
+        assertTrue("it speaks from the bookmark: $extras", SpeakFromBookmarkAction::class.java.name in extras)
+    }
+
+    @Test fun tappingTheRowBeingReadTogglesPlayback() {
+        val v = list(334, 278, listOf(row("Psalm 23:1", "WEB", current = true), row("John 3:16", "KJV")))
+        v.listRows() // inflates; the click needs the row that is attached to the list
+        val listView = v.allViews().filterIsInstance<ListView>().single()
+        listView.getChildAt(0).allViews().first { it.hasOnClickListeners() }.performClick()
+        ShadowLooper.idleMainLooper()
+        val extras = shadowOf(v.context.activity()).lastIntentSenderRequest.fillInIntent!!.extrasDump()
+        assertTrue("it plays or pauses: $extras", PlayPauseAction::class.java.name in extras)
     }
 }
 

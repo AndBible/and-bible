@@ -76,7 +76,7 @@ private fun renderWidget(
         putInt("appWidgetMinWidth", widthDp); putInt("appWidgetMaxWidth", widthDp)
         putInt("appWidgetMinHeight", heightDp); putInt("appWidgetMaxHeight", heightDp)
     }
-    val remoteViews = renderToRemoteViews(widget, context, options, DpSize(widthDp.dp, heightDp.dp))
+    val remoteViews = renderToRemoteViews(widget, context, options, listOf(DpSize(widthDp.dp, heightDp.dp)))
     val density = context.resources.displayMetrics.density
     val w = (widthDp * density).toInt()
     val h = (heightDp * density).toInt()
@@ -103,10 +103,10 @@ private fun renderWidget(
  * reflectively; its signature is `(GlanceAppWidget, Context, GlanceId, Bundle, List<DpSize>, Any?)`.
  */
 @Suppress("UNCHECKED_CAST")
-internal fun renderToRemoteViews(widget: GlanceAppWidget, context: Context, options: Bundle, size: DpSize): RemoteViews {
+internal fun renderToRemoteViews(widget: GlanceAppWidget, context: Context, options: Bundle, sizes: List<DpSize>): RemoteViews {
     val method = Class.forName("androidx.glance.appwidget.AppWidgetComposerKt").declaredMethods
         .single { it.name == "runComposition" && it.parameterTypes.size == 6 }
-    val flow = method.invoke(null, widget, context, AppWidgetId(-1), options, listOf(size), null) as Flow<RemoteViews>
+    val flow = method.invoke(null, widget, context, AppWidgetId(-1), options, sizes, null) as Flow<RemoteViews>
     return runBlocking { flow.first() }
 }
 
