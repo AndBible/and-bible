@@ -29,6 +29,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import net.bible.sharedcore.search.SearchIndexError
 import net.bible.sharedcore.platform.AppSettings
 import net.bible.sharedcore.search.EpubSearchMode
 import net.bible.sharedcore.search.ReadingSearchPhase
@@ -298,7 +299,7 @@ class ReadingSearchStateTest {
             f.jobs.emit(Any(), finished = true)
             assertEquals(ReadingSearchPhase.NeedsIndex("KJV", false), f.state.controller.phase.value)
             assertTrue(f.state.searchSheetVisible.value)
-            assertNotNull(f.state.searchIndexProgress.error.value)
+            assertEquals(SearchIndexError.FAILED, f.state.searchIndexProgress.error.value)
             assertNull(f.state.lastSearchRequestForTest)
         } finally {
             f.state.dispose()
@@ -315,7 +316,7 @@ class ReadingSearchStateTest {
             f.state.controller.acceptIndexing()
             f.jobs.emit(Any(), finished = true)
             assertEquals(ReadingSearchPhase.NeedsIndex("KJV", false), f.state.controller.phase.value)
-            assertNotNull(f.state.searchIndexProgress.error.value)
+            assertEquals(SearchIndexError.NO_STRONGS, f.state.searchIndexProgress.error.value)
             assertNull(f.state.lastSearchRequestForTest)
         } finally {
             f.state.dispose()

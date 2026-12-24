@@ -265,6 +265,8 @@ translation by name and shows its progress. With several selected translations, 
 any remaining indexes before running the waiting search automatically. Hiding progress does
 not cancel indexing. A failed build stays in the search sheet so you can retry; cancelling an
 index prompt leaves search without opening a separate results screen.
+The error message names the translation, and says so if its index was built but the translation turns out to have no
+Strong's numbers.
 
 ### Searching EPUB books
 

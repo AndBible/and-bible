@@ -61,6 +61,7 @@ import net.bible.sharedcore.search.ReadingSearchRequest
 import net.bible.sharedcore.search.SearchBibleSection
 import net.bible.sharedcore.search.SearchDocumentCategory
 import net.bible.sharedcore.search.unindexedAmong
+import net.bible.sharedcore.search.SearchIndexError
 import net.bible.sharedcore.search.SearchIndexProgressController
 import net.bible.sharedcore.search.SearchIndexService
 import net.bible.sharedcore.search.SearchKind
@@ -934,7 +935,12 @@ internal class ReadingSearchSession(
                 searchIndexDocument?.initials !in remaining
             } else statusDone
             // Re-read rather than reuse the gate's answer: the poll may have straddled a new job's start.
-            if (!indexDone && indexJobs.isEveryJobFinished()) searchIndexProgress.showError()
+            if (!indexDone && indexJobs.isEveryJobFinished()) {
+                // A finished build that Strong's validation rejects is not a failed build: say which it was.
+                val error = if (statusDone) SearchIndexError.NO_STRONGS else SearchIndexError.FAILED
+                Log.e(TAG, "Search index of ${searchIndexDocument?.initials} not usable: $error")
+                searchIndexProgress.showError(error)
+            }
             searchIndexResolution = null
             stopSearchIndexFeed()
             // A selection holding more than one unindexed translation chains to the next one instead

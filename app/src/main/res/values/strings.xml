@@ -166,6 +166,8 @@
     <string name="search_submit">Search</string>
     <string name="search_clear">Clear search text</string>
     <string name="search_engine_changed_reindex">The search engine has been updated. The search index needs to be created again; this may take a while.</string>
+    <string name="search_index_failed">Could not create the search index for %s</string>
+    <string name="search_index_no_strongs">The search index of %s contains no Strong\'s numbers, so it cannot be searched by them.</string>
     <string name="search_unsupported_syntax">This search uses syntax that is not supported: %s</string>
     <string name="search_regex">Regular expression (experimental)</string>
     <string name="search_regex_summary">Regex</string>

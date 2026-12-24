@@ -619,6 +619,10 @@ interface Strings {
     val searchIndexingThenSearch: String
     /** Appended to the create-index prompt of a document that was indexed by the previous search engine. */
     val searchEngineChangedReindex: String
+    /** Shown when building the search index of a document failed (R.string.search_index_failed). */
+    fun searchIndexFailed(documentName: String): String
+    /** Shown when a built index has no Strong's numbers to search (R.string.search_index_no_strongs). */
+    fun searchIndexNoStrongs(documentName: String): String
     fun searchUnsupportedSyntax(syntax: String): String
 
     /**
