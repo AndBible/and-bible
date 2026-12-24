@@ -36,6 +36,8 @@ removeBookmarkConfirmation: Jste si jisti, že chcete tuto záložku odstranit?
 createdAt: "Vytvořeno: %s"
 lastUpdatedOn: "Aktualizováno: %s"
 strongsAndMorph: Definice a morfologie
+strongsUncertain: Nejisté přiřazení.
+strongsAlternative: "Alternativa:"
 externalLink: Otevřít externí odkaz
 internalLink: Otevřít interní odkaz
 referenceLink: Otevřít referenční odkaz

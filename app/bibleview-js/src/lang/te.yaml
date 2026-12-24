@@ -36,6 +36,8 @@ removeBookmarkConfirmation: మీరు ఖచ్చితంగా ఈ బు�
 createdAt: "సృష్టించబడింది: %s"
 lastUpdatedOn: "చివరిగా నవీకరించబడింది: %s"
 strongsAndMorph: "నిర్వచనం & పదనిర్మాణం"
+strongsUncertain: అనిశ్చిత పద సరిపోలిక.
+strongsAlternative: "ప్రత్యామ్నాయం:"
 externalLink: బాహ్య లింక్‌ని తెరవండి
 internalLink: అంతర్గత లింక్‌ను తెరవండి
 referenceLink: రిఫరెన్స్ లింక్‌ని తెరవండి

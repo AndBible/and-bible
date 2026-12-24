@@ -36,6 +36,8 @@ removeBookmarkConfirmation: Sei sicuro di voler eliminare questo segnalibro?
 createdAt: "Creato: %s"
 lastUpdatedOn: "Ultimo aggiornamento: %s"
 strongsAndMorph: Definizione e Morfologia
+strongsUncertain: Corrispondenza incerta.
+strongsAlternative: "Alternativa:"
 externalLink: Apri link esterno
 internalLink: Apri collegamento interno
 referenceLink: Apri link di riferimento

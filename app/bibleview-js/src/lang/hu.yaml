@@ -36,6 +36,8 @@ removeBookmarkConfirmation: Biztos hogy törli?
 createdAt: "Létrehozva: %s"
 lastUpdatedOn: "Útóljára módosítva: %s"
 strongsAndMorph: "Definiciók & Morfológia"
+strongsUncertain: Bizonytalan megfeleltetés.
+strongsAlternative: "Alternatíva:"
 externalLink: Külső hivatkozás megnyitása
 internalLink: Belső hivatkozás megnyitása
 referenceLink: Referencia megnyitása

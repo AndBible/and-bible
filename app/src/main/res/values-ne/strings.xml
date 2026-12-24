@@ -139,6 +139,8 @@
   <string name="search_submit">खोज्नुहोस्</string>
   <string name="search_clear">खोजको पाठ मेट्नुहोस्</string>
   <string name="search_engine_changed_reindex">खोज इन्जिन अद्यावधिक गरिएको छ। खोज सूचकांक फेरि बनाउनुपर्छ; यसमा केही समय लाग्न सक्छ।</string>
+  <string name="search_index_failed">%s को खोज अनुक्रमणिका बनाउन सकिएन</string>
+  <string name="search_index_no_strongs">%s को खोज अनुक्रमणिकामा कुनै Strong\'s नम्बर छैन, त्यसैले त्यसमा ती नम्बरद्वारा खोज्न सकिँदैन।</string>
   <string name="search_unsupported_syntax">यो खोजले समर्थन नगरिएको सिन्ट्याक्स प्रयोग गर्छ: %s</string>
   <string name="search_regex">नियमित अभिव्यक्ति (प्रयोगात्मक)</string>
   <string name="search_regex_summary">रेजेक्स</string>
@@ -205,7 +207,7 @@
   <string name="prefs_show_bookmarks_summary">सबै बुकमार्कहरू लुकाउन अनटिक गर्नुहोस्</string>
   <string name="prefs_show_mynotes_summary">मेरा टिप्पणी भएका श्लोकहरूमा आइकन देखाउनुहोस्</string>
   <string name="prefs_show_strongs_summary">ग्रीक र हिब्रू परिभाषाहरूको लिङ्कहरू</string>
-  <string name="prefs_show_morphology_summary">Robinson को ग्रीक आकारशास्त्र देखाउनुहोस्</string>
+  <string name="prefs_show_morphology_summary">ग्रीक र हिब्रू आकारशास्त्र देखाउनुहोस्</string>
   <string name="prefs_section_title_summary">गैर-क्यानोनिकल खण्ड शीर्षकहरू देखाउनुहोस्</string>
   <string name="prefs_red_letter_summary">ख्रीष्टका शब्दहरू रातो रंगमा देखाउनुहोस्</string>
   <string name="prefs_verse_per_line_title">एक श्लोक प्रति रेखा</string>
@@ -358,6 +360,11 @@
   <string name="choose_strongs_hebrew_dictionary_summary">हिब्रू शब्द परिभाषाहरूको लागि Strong\'s शब्दकोश छान्नुहोस्</string>
   <string name="choose_strongs_greek_morphology_title">Robinson ग्रीक आकारशास्त्र</string>
   <string name="choose_strongs_greek_morphology_summary">Robinson ग्रीक आकारशास्त्र परिभाषाहरूको लागि शब्दकोश छान्नुहोस्</string>
+  <string name="strongs_greek_numbering_title">ग्रीक Strong\'s नम्बर प्रणाली</string>
+  <string name="strongs_greek_numbering_summary">केही बाइबलहरूले ग्रीक शब्दहरूलाई रूपान्तरित रूपअनुसार नम्बर दिन्छन्, अरूले शब्दकोश रूपअनुसार। देखाइने नम्बरहरू: %s</string>
+  <string name="strongs_greek_numbering_as_in_bible">बाइबलमा भए जस्तै</string>
+  <string name="strongs_greek_numbering_dictionary_form">शब्दकोश रूप</string>
+  <string name="strongs_greek_numbering_both">दुवै</string>
   <string name="choose_word_lookup_dictionary_title">शब्द खोज शब्दकोशहरू</string>
   <string name="choose_word_lookup_dictionary_summary">शब्दहरू खोज्नका लागि शब्दकोशहरू छान्नुहोस्</string>
   <string name="lookup_in_dictionary">शब्दकोशमा खोज्नुहोस्</string>
@@ -954,6 +961,7 @@
   <string name="help_search_title">खोज</string>
   <!--TODO: to be removed-->
   <string name="help_search_text2">खोज पाठमा *, AND, OR, NOT जस्ता विशेष वर्णहरू समावेश गर्न सकिन्छ</string>
+  <string name="help_search_start">तपाईंले खोज्न चाहेको कुरा टाइप गर्नुहोस्, त्यसपछि पाठको छेउमा रहेको खोज बटनमा ट्याप गर्नुहोस् वा किबोर्डको खोज कुञ्जी थिच्नुहोस्। फिल्ड खाली हुँदा, त्यही बटनले तपाईंका हालका खोजहरू देखाउँछ: फेरि खोज्न कुनै एकमा ट्याप गर्नुहोस्।</string>
   <string name="help_search_bible">शब्दहरू कसरी मिलाइने भनेर छान्नुहोस्: सबै शब्द ले हरेक शब्द भएका श्लोकहरू भेट्टाउँछ, कुनै शब्द ले कम्तीमा एउटा शब्द भएका श्लोकहरू भेट्टाउँछ, र वाक्यांश ले शब्दहरू त्यही क्रममा एकअर्काको छेउमा भएका श्लोकहरू भेट्टाउँछ।\n\nखोजभित्र तपाईं वाइल्डकार्डका रूपमा * र ? पनि प्रयोग गर्न सक्नुहुन्छ (जस्तै bless* ले blessed र blessing भेट्टाउँछ), शब्दहरूलाई AND, OR र NOT ले जोड्न सक्नुहुन्छ, र Strong\'s नम्बरहरू सीधै खोज्न सक्नुहुन्छ (जस्तै strong:h0430)।</string>
   <string name="help_search_epub">शब्दहरू कसरी मिलाइने भनेर छान्नुहोस्: सबै शब्द ले हरेक शब्द भएका खण्डहरू भेट्टाउँछ, कुनै शब्द ले कम्तीमा एउटा शब्द भएका खण्डहरू भेट्टाउँछ, र वाक्यांश ले शब्दहरू त्यही क्रममा एकअर्काको छेउमा भएका खण्डहरू भेट्टाउँछ।\n\nकच्चा क्वेरी सिन्ट्याक्सले तपाईंको पाठ खोज इन्जिनमा जस्ताको तस्तै पठाउँछ, त्यसैले तपाईं आफ्नै क्वेरी लेख्न सक्नुहुन्छ: grace AND faith, grace OR faith, grace NOT faith, ठ्याक्कै वाक्यांशका लागि \"hope of glory\", bless बाट सुरु हुने जुनसुकै शब्द भेट्टाउन bless*, र ती नजिकै भएका भेट्टाउन grace NEAR faith।</string>
   <string name="help_search_details">थप विवरणको लागि कृपया %s हेर्नुहोस्।</string>
@@ -1046,6 +1054,7 @@
   <string name="how_to_contribute">कसरी योगदान गर्ने?</string>
   <string name="delete_label_only">केवल लेबल मेट्नुहोस्</string>
   <string name="module_size_megabytes">%.1f MB</string>
+  <string name="module_size_kilobytes">%d kB</string>
   <string name="tell_friend_title">साथीलाई सिफारिस गर्नुहोस्</string>
   <string name="tell_friend_message1">म तपाईंलाई %s सिफारिस गर्न चाहन्छु।</string>
   <string name="tell_friend_message2">यो Android को लागि एक शक्तिशाली, तर प्रयोग गर्न सजिलो, अफलाइन बाइबल अध्ययन अनुप्रयोग हो।</string>
@@ -2254,6 +2263,14 @@
   <string name="download_action">डाउनलोड गर्नुहोस्</string>
   <string name="download_dont_ask_again">डाउनलोड गर्नुहोस्, फेरि नसोध्नुहोस्</string>
   <string name="download_dont_ask_again_consequence">भविष्यमा डाउनलोडहरू यो प्रश्न बिना सुरु हुन्छन्।</string>
+  <!--Download list: a row under a Bible, for the add-on that supplies its Strong's numbers.-->
+  <string name="download_strongs_addon">Strong\'s नम्बरहरू</string>
+  <!--Checkbox in the question "Download “…”?" for a Bible that has an add-on with Strong's numbers.-->
+  <string name="download_strongs_addon_too">Strong\'s नम्बरहरू पनि डाउनलोड गर्नुहोस्</string>
+  <!--The user is downloading Strong's numbers for a Bible that is not installed. %s is the name of that Bible.-->
+  <string name="download_bible_as_well_question">“%s” पनि डाउनलोड गर्ने?</string>
+  <!--Shown under the question "Download “…” as well?": why the Bible is needed.-->
+  <string name="download_bible_as_well_detail">Strong\'s नम्बरहरूका लागि यो बाइबल चाहिन्छ।</string>
   <string name="passphrase_did_not_work">पासफ्रेजले काम गरेन।</string>
   <string name="try_again">फेरि प्रयास गर्नुहोस्</string>
   <string name="interrupted_downloads_lead">यी कागजातहरू फेरि डाउनलोड गर्ने?</string>

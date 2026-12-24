@@ -36,6 +36,8 @@ removeBookmarkConfirmation: هل أنت متأكد أنك تريد إزالة ه
 createdAt: "تم إنشاؤه: %s"
 lastUpdatedOn: "آخر تحديث: %s"
 strongsAndMorph: التعريف والصرف
+strongsUncertain: المطابقة غير مؤكدة.
+strongsAlternative: "بديل:"
 externalLink: افتح رابط خارجي
 internalLink: فتح الرابط الداخلي
 referenceLink: افتح رابط المرجع

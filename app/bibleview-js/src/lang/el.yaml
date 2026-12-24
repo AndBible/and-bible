@@ -36,6 +36,8 @@ removeBookmarkConfirmation: Είστε σίγουρος ότι θέλετε να
 createdAt: "Δημιουργήθηκε: %s"
 lastUpdatedOn: "Τελευταία ανανέωση: %s"
 strongsAndMorph: Προσδιορισμός και Μορφολογία
+strongsUncertain: Αβέβαιη αντιστοίχιση.
+strongsAlternative: "Εναλλακτικά:"
 externalLink: Άνοιγμα εξωτερικού συνδέσμου
 internalLink: Άνοιγμα εσωτερικού συνδέσμου
 referenceLink: Άνοιγμα συνδέσμου παραπομπής

@@ -36,6 +36,8 @@ removeBookmarkConfirmation: Вы уверены, что хотите удали�
 createdAt: "Созданный: %s"
 lastUpdatedOn: "Последнее обновление: %s"
 strongsAndMorph: Определение и морфология
+strongsUncertain: Сомнительное соответствие.
+strongsAlternative: "Другой вариант:"
 externalLink: Открыть внешнюю ссылку
 internalLink: Открыть внутреннюю ссылку
 referenceLink: Открыть справочную ссылку

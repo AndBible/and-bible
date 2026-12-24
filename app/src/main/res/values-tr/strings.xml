@@ -139,6 +139,8 @@
   <string name="search_submit">Ara</string>
   <string name="search_clear">Arama metnini temizle</string>
   <string name="search_engine_changed_reindex">Arama motoru güncellendi. Arama dizininin yeniden oluşturulması gerekiyor; bu biraz zaman alabilir.</string>
+  <string name="search_index_failed">%s için arama dizini oluşturulamadı</string>
+  <string name="search_index_no_strongs">%s belgesinin arama dizini Strong numaraları içermiyor, bu nedenle bu numaralarla arama yapılamaz.</string>
   <string name="search_unsupported_syntax">Bu arama, desteklenmeyen bir sözdizimi kullanıyor: %s</string>
   <string name="search_regex">Düzenli ifade (deneysel)</string>
   <string name="search_regex_summary">Regex</string>
@@ -205,7 +207,7 @@
   <string name="prefs_show_bookmarks_summary">Yer imleri gösterilsin mi?</string>
   <string name="prefs_show_mynotes_summary">Hakkında not yazdığım ayetleri simge ile belirle</string>
   <string name="prefs_show_strongs_summary">Grekçe ve İbranice kelimelerin tanımları</string>
-  <string name="prefs_show_morphology_summary">Robinson’un Grekçe morfolojik kısaltmaları</string>
+  <string name="prefs_show_morphology_summary">Grekçe ve İbranice morfolojiyi göster</string>
   <string name="prefs_section_title_summary">Kanonik olmayan bölüm başlıklarını göster</string>
   <string name="prefs_red_letter_summary">Mesih’in sözlerini kırmızı göster</string>
   <string name="prefs_verse_per_line_title">Satır başına tek ayet</string>
@@ -360,6 +362,11 @@
   <string name="choose_strongs_hebrew_dictionary_summary">İbranice kelimelerin tanımları için Strong’un sözlüğünü seçin</string>
   <string name="choose_strongs_greek_morphology_title">Robinson’un Grekçe morfolojisi</string>
   <string name="choose_strongs_greek_morphology_summary">Robinson’un Grekçe morfolojisinin tanımları için sözlük seçin</string>
+  <string name="strongs_greek_numbering_title">Grekçe Strong numaralandırması</string>
+  <string name="strongs_greek_numbering_summary">Bazı Kutsal Kitaplar Grekçe kelimeleri çekimli biçimlerine, bazıları ise sözlük biçimlerine göre numaralandırır. Gösterilen numaralar: %s</string>
+  <string name="strongs_greek_numbering_as_in_bible">Kutsal Kitap\'taki gibi</string>
+  <string name="strongs_greek_numbering_dictionary_form">Sözlük biçimi</string>
+  <string name="strongs_greek_numbering_both">İkisi de</string>
   <string name="choose_word_lookup_dictionary_title">Sözcük arama sözlükleri</string>
   <string name="choose_word_lookup_dictionary_summary">Sözcükleri aramak için sözlük seçin</string>
   <string name="lookup_in_dictionary">Sözlüklerde ara</string>
@@ -1019,6 +1026,7 @@
   <string name="help_search_title">Arama</string>
   <!--TODO: to be removed-->
   <string name="help_search_text2">Arama metni *, AND, OR, NOT gibi özel karakterler içerebilir</string>
+  <string name="help_search_start">Bulmak istediğinizi yazın, ardından metnin yanındaki arama düğmesine dokunun veya klavyedeki arama tuşuna basın. Alan boşken aynı düğme son aramalarınızı gösterir: yeniden çalıştırmak için birine dokunun.</string>
   <string name="help_search_bible">Sözcüklerin nasıl eşleştirileceğini seçin: Tüm sözcükler, her sözcüğü içeren ayetleri bulur; Herhangi bir sözcük, en az birini içerenleri bulur; İfade ise sözcükleri bu sırayla yan yana bulur.\n\nArama içinde ayrıca joker karakter olarak * ve ? kullanabilir (örneğin bless* ifadesi blessed ve blessing ile eşleşir), terimleri AND, OR ve NOT ile birleştirebilir ve Strong numaralarını doğrudan arayabilirsiniz (örneğin strong:h0430).</string>
   <string name="help_search_epub">Sözcüklerin nasıl eşleştirileceğini seçin: Tüm sözcükler, her sözcüğü içeren bölümleri bulur; Herhangi bir sözcük, en az birini içerenleri bulur; İfade ise sözcükleri bu sırayla yan yana bulur.\n\nHam sorgu sözdizimi, metninizi arama motoruna değiştirmeden iletir; böylece kendi sorgunuzu yazabilirsiniz: grace AND faith, grace OR faith, grace NOT faith, tam ifade için \"hope of glory\", bless ile başlayan her sözcüğü eşleştirmek için bless*, birbirine yakın bulmak için grace NEAR faith.</string>
   <string name="help_search_details">Daha fazla ayrıntı için lütfen %s adresine bakın.</string>
@@ -1129,6 +1137,7 @@
   <string name="how_to_contribute">Nasıl katkıda bulunulur?</string>
   <string name="delete_label_only">Yalnızca etiketi sil</string>
   <string name="module_size_megabytes">%.1f MB</string>
+  <string name="module_size_kilobytes">%d kB</string>
   <string name="tell_friend_title">Bir arkadaşına öner</string>
   <string name="tell_friend_message1">Size %s’i önermek isterim.</string>
   <string name="tell_friend_message2">Android için güçlü, ayrıca kullanımı kolay, çevrimdışı İncil çalışma uygulamasıdır.</string>
@@ -2380,6 +2389,14 @@
   <string name="download_action">İndir</string>
   <string name="download_dont_ask_again">İndir, bir daha sorma</string>
   <string name="download_dont_ask_again_consequence">Bundan sonra indirmeler bu soru sorulmadan başlar.</string>
+  <!--Download list: a row under a Bible, for the add-on that supplies its Strong's numbers.-->
+  <string name="download_strongs_addon">Strong numaraları</string>
+  <!--Checkbox in the question "Download “…”?" for a Bible that has an add-on with Strong's numbers.-->
+  <string name="download_strongs_addon_too">Strong numaralarını da indir</string>
+  <!--The user is downloading Strong's numbers for a Bible that is not installed. %s is the name of that Bible.-->
+  <string name="download_bible_as_well_question">“%s” de indirilsin mi?</string>
+  <!--Shown under the question "Download “…” as well?": why the Bible is needed.-->
+  <string name="download_bible_as_well_detail">Strong numaraları için bu Kutsal Kitap gereklidir.</string>
   <string name="passphrase_did_not_work">Parola çalışmadı.</string>
   <string name="try_again">Tekrar dene</string>
   <string name="interrupted_downloads_lead">Bu belgeler yeniden indirilsin mi?</string>

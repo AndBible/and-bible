@@ -139,6 +139,8 @@
   <string name="search_submit">検索</string>
   <string name="search_clear">検索テキストを消去</string>
   <string name="search_engine_changed_reindex">検索エンジンが更新されました。検索インデックスを再作成する必要があります。時間がかかる場合があります。</string>
+  <string name="search_index_failed">%sの検索インデックスを作成できませんでした</string>
+  <string name="search_index_no_strongs">%sの検索インデックスにはストロング番号が含まれていないため、ストロング番号で検索できません。</string>
   <string name="search_unsupported_syntax">この検索にはサポートされていない構文が使われています: %s</string>
   <string name="search_regex">正規表現（試験的）</string>
   <string name="search_regex_summary">正規表現</string>
@@ -203,7 +205,7 @@
   <string name="prefs_show_bookmarks_summary">チェックを外すとすべてのブックマークを非表示にします</string>
   <string name="prefs_show_mynotes_summary">マイノートがある節にアイコンを表示します</string>
   <string name="prefs_show_strongs_summary">ギリシャ語・ヘブライ語の定義へのリンク</string>
-  <string name="prefs_show_morphology_summary">ロビンソンのギリシャ語形態論を表示します</string>
+  <string name="prefs_show_morphology_summary">ギリシャ語とヘブライ語の形態論を表示します</string>
   <string name="prefs_section_title_summary">正典外のセクションタイトルを表示します</string>
   <string name="prefs_red_letter_summary">キリストの言葉を赤字で表示します</string>
   <string name="prefs_verse_per_line_title">1行1節</string>
@@ -356,6 +358,11 @@
   <string name="choose_strongs_hebrew_dictionary_summary">ヘブライ語の語義用ストロングス辞書を選択します</string>
   <string name="choose_strongs_greek_morphology_title">ロビンソンギリシャ語形態論</string>
   <string name="choose_strongs_greek_morphology_summary">ロビンソンギリシャ語形態論の語義用辞書を選択します</string>
+  <string name="strongs_greek_numbering_title">ギリシャ語のストロング番号の付け方</string>
+  <string name="strongs_greek_numbering_summary">聖書によって、ギリシャ語の単語に活用形で番号を付けるものと、辞書形で付けるものがあります。表示する番号: %s</string>
+  <string name="strongs_greek_numbering_as_in_bible">聖書のとおり</string>
+  <string name="strongs_greek_numbering_dictionary_form">辞書形</string>
+  <string name="strongs_greek_numbering_both">両方</string>
   <string name="choose_word_lookup_dictionary_title">語句検索辞書</string>
   <string name="choose_word_lookup_dictionary_summary">語句検索用の辞書を選択します</string>
   <string name="lookup_in_dictionary">辞書で調べる</string>
@@ -951,6 +958,7 @@
   <string name="help_search_title">検索</string>
   <!--TODO: to be removed-->
   <string name="help_search_text2">検索テキストには *, AND, OR, NOT などの特殊文字を使用できます</string>
+  <string name="help_search_start">探したい語句を入力し、テキストの横にある検索ボタンをタップするか、キーボードの検索キーを押します。入力欄が空の間は、同じボタンで最近の検索が表示されます。項目をタップすると、もう一度検索できます。</string>
   <string name="help_search_bible">単語の一致方法を選択します。「すべての単語」はすべての単語を含む節、「いずれかの単語」は少なくとも1つの単語を含む節、「フレーズ」は単語がその順序で連続している節を検索します。\n\n検索では、ワイルドカードとして * と ? を使用したり（例: bless* は blessed や blessing に一致）、AND、OR、NOT で語を組み合わせたり、ストロング番号を直接検索したり（例: strong:h0430）することもできます。</string>
   <string name="help_search_epub">単語の一致方法を選択します。「すべての単語」はすべての単語を含む箇所、「いずれかの単語」は少なくとも1つの単語を含む箇所、「フレーズ」は単語がその順序で連続している箇所を検索します。\n\n「生のクエリ構文」は入力したテキストをそのまま検索エンジンに渡すので、独自のクエリを書けます: grace AND faith、grace OR faith、grace NOT faith、完全一致のフレーズには \"hope of glory\"、bless で始まる任意の単語に一致させるには bless*、近くにある語を探すには grace NEAR faith。</string>
   <string name="help_search_details">詳細については %s をご参照ください。</string>
@@ -1043,6 +1051,7 @@
   <string name="how_to_contribute">貢献するには？</string>
   <string name="delete_label_only">ラベルのみ削除</string>
   <string name="module_size_megabytes">%.1f MB</string>
+  <string name="module_size_kilobytes">%d kB</string>
   <string name="tell_friend_title">友達に勧める</string>
   <string name="tell_friend_message1">%s をお勧めします。</string>
   <string name="tell_friend_message2">Android向けの強力で使いやすいオフライン聖書研究アプリです。</string>
@@ -2243,6 +2252,14 @@
   <string name="download_action">ダウンロード</string>
   <string name="download_dont_ask_again">ダウンロードして今後確認しない</string>
   <string name="download_dont_ask_again_consequence">今後は、この確認なしでダウンロードが始まります。</string>
+  <!--Download list: a row under a Bible, for the add-on that supplies its Strong's numbers.-->
+  <string name="download_strongs_addon">ストロング番号</string>
+  <!--Checkbox in the question "Download “…”?" for a Bible that has an add-on with Strong's numbers.-->
+  <string name="download_strongs_addon_too">ストロング番号もダウンロード</string>
+  <!--The user is downloading Strong's numbers for a Bible that is not installed. %s is the name of that Bible.-->
+  <string name="download_bible_as_well_question">「%s」もダウンロードしますか？</string>
+  <!--Shown under the question "Download “…” as well?": why the Bible is needed.-->
+  <string name="download_bible_as_well_detail">ストロング番号を使うには、この聖書が必要です。</string>
   <string name="passphrase_did_not_work">パスフレーズが正しくありません。</string>
   <string name="try_again">もう一度試す</string>
   <string name="interrupted_downloads_lead">これらのドキュメントをもう一度ダウンロードしますか？</string>

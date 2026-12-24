@@ -139,6 +139,8 @@
   <string name="search_submit">Tìm kiếm</string>
   <string name="search_clear">Xóa văn bản tìm kiếm</string>
   <string name="search_engine_changed_reindex">Công cụ tìm kiếm đã được cập nhật. Cần tạo lại chỉ mục tìm kiếm; việc này có thể mất một lúc.</string>
+  <string name="search_index_failed">Không thể tạo chỉ mục tìm kiếm cho %s</string>
+  <string name="search_index_no_strongs">Chỉ mục tìm kiếm của %s không chứa số Strong\'s nên không thể tìm kiếm theo các số này.</string>
   <string name="search_unsupported_syntax">Tìm kiếm này dùng cú pháp không được hỗ trợ: %s</string>
   <string name="search_regex">Biểu thức chính quy (thử nghiệm)</string>
   <string name="search_regex_summary">Regex</string>
@@ -203,7 +205,7 @@
   <string name="prefs_show_bookmarks_summary">Bỏ chọn để ẩn tất cả đánh dấu</string>
   <string name="prefs_show_mynotes_summary">Hiển thị biểu tượng trong câu có Ghi chú của tôi</string>
   <string name="prefs_show_strongs_summary">Liên kết đến định nghĩa tiếng Hy Lạp &amp; tiếng Hê-bơ-rơ</string>
-  <string name="prefs_show_morphology_summary">Hiển thị hình thái học tiếng Hy Lạp của Robinson</string>
+  <string name="prefs_show_morphology_summary">Hiển thị hình thái học tiếng Hy Lạp và tiếng Hê-bơ-rơ</string>
   <string name="prefs_section_title_summary">Hiển thị tiêu đề phần không thuộc kinh điển</string>
   <string name="prefs_red_letter_summary">Hiển thị lời Chúa Giê-su bằng chữ đỏ</string>
   <string name="prefs_verse_per_line_title">Mỗi câu một dòng</string>
@@ -356,6 +358,11 @@
   <string name="choose_strongs_hebrew_dictionary_summary">Chọn từ điển Strong\'s để tra định nghĩa từ tiếng Hê-bơ-rơ</string>
   <string name="choose_strongs_greek_morphology_title">Hình thái học Hy Lạp Robinson</string>
   <string name="choose_strongs_greek_morphology_summary">Chọn từ điển cho các định nghĩa hình thái học Hy Lạp Robinson</string>
+  <string name="strongs_greek_numbering_title">Cách đánh số Strong\'s tiếng Hy Lạp</string>
+  <string name="strongs_greek_numbering_summary">Một số bản Kinh Thánh đánh số từ Hy Lạp theo dạng biến đổi, một số khác theo dạng từ điển. Số được hiển thị: %s</string>
+  <string name="strongs_greek_numbering_as_in_bible">Như trong Kinh Thánh</string>
+  <string name="strongs_greek_numbering_dictionary_form">Dạng từ điển</string>
+  <string name="strongs_greek_numbering_both">Cả hai</string>
   <string name="choose_word_lookup_dictionary_title">Từ điển tra cứu từ</string>
   <string name="choose_word_lookup_dictionary_summary">Chọn từ điển để tra cứu từ</string>
   <string name="lookup_in_dictionary">Tra trong từ điển</string>
@@ -951,6 +958,7 @@
   <string name="help_search_title">Tìm kiếm</string>
   <!--TODO: to be removed-->
   <string name="help_search_text2">Văn bản tìm kiếm có thể bao gồm các ký tự đặc biệt như *, AND, OR, NOT</string>
+  <string name="help_search_start">Nhập nội dung bạn muốn tìm, sau đó chạm vào nút tìm kiếm bên cạnh văn bản hoặc nhấn phím tìm kiếm trên bàn phím. Khi ô còn trống, chính nút đó hiển thị các tìm kiếm gần đây của bạn: chạm vào một mục để chạy lại.</string>
   <string name="help_search_bible">Chọn cách khớp các từ: Tất cả các từ tìm các câu chứa mọi từ, Bất kỳ từ nào tìm các câu chứa ít nhất một từ, và Cụm từ tìm các từ nằm cạnh nhau theo đúng thứ tự đó.\n\nTrong một lần tìm kiếm, bạn cũng có thể dùng * và ? làm ký tự đại diện (ví dụ bless* khớp với blessed và blessing), kết hợp các từ khóa bằng AND, OR và NOT, và tìm trực tiếp theo số Strong (ví dụ strong:h0430).</string>
   <string name="help_search_epub">Chọn cách khớp các từ: Tất cả các từ tìm các đoạn chứa mọi từ, Bất kỳ từ nào tìm các đoạn chứa ít nhất một từ, và Cụm từ tìm các từ nằm cạnh nhau theo đúng thứ tự đó.\n\nCú pháp truy vấn thô chuyển văn bản của bạn đến công cụ tìm kiếm mà không thay đổi, nên bạn có thể tự viết truy vấn: grace AND faith, grace OR faith, grace NOT faith, \"hope of glory\" để tìm đúng cụm từ, bless* để khớp mọi từ bắt đầu bằng bless, và grace NEAR faith để tìm chúng ở gần nhau.</string>
   <string name="help_search_details">Vui lòng xem %s để biết thêm chi tiết.</string>
@@ -1043,6 +1051,7 @@
   <string name="how_to_contribute">Cách đóng góp?</string>
   <string name="delete_label_only">Chỉ xóa nhãn</string>
   <string name="module_size_megabytes">%.1f MB</string>
+  <string name="module_size_kilobytes">%d kB</string>
   <string name="tell_friend_title">Giới thiệu cho bạn bè</string>
   <string name="tell_friend_message1">Tôi muốn giới thiệu %s cho bạn.</string>
   <string name="tell_friend_message2">Đây là ứng dụng nghiên cứu Kinh Thánh ngoại tuyến mạnh mẽ nhưng dễ sử dụng cho Android.</string>
@@ -2243,6 +2252,14 @@
   <string name="download_action">Tải xuống</string>
   <string name="download_dont_ask_again">Tải xuống, không hỏi lại</string>
   <string name="download_dont_ask_again_consequence">Từ nay các lượt tải xuống sẽ bắt đầu mà không hỏi câu này.</string>
+  <!--Download list: a row under a Bible, for the add-on that supplies its Strong's numbers.-->
+  <string name="download_strongs_addon">Số Strong\'s</string>
+  <!--Checkbox in the question "Download “…”?" for a Bible that has an add-on with Strong's numbers.-->
+  <string name="download_strongs_addon_too">Tải xuống cả số Strong\'s</string>
+  <!--The user is downloading Strong's numbers for a Bible that is not installed. %s is the name of that Bible.-->
+  <string name="download_bible_as_well_question">Tải xuống cả “%s”?</string>
+  <!--Shown under the question "Download “…” as well?": why the Bible is needed.-->
+  <string name="download_bible_as_well_detail">Số Strong\'s cần bản Kinh Thánh này.</string>
   <string name="passphrase_did_not_work">Cụm mật khẩu không đúng.</string>
   <string name="try_again">Thử lại</string>
   <string name="interrupted_downloads_lead">Tải lại các tài liệu này?</string>

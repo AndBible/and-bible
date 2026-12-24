@@ -141,6 +141,8 @@
   <string name="search_submit">חיפוש</string>
   <string name="search_clear">ניקוי טקסט החיפוש</string>
   <string name="search_engine_changed_reindex">מנוע החיפוש עודכן. יש ליצור מחדש את אינדקס החיפוש; פעולה זו עשויה להימשך זמן מה.</string>
+  <string name="search_index_failed">לא ניתן היה ליצור אינדקס חיפוש עבור %s</string>
+  <string name="search_index_no_strongs">אינדקס החיפוש של %s אינו מכיל מספרי סטרונג, ולכן לא ניתן לחפש בו לפיהם.</string>
   <string name="search_unsupported_syntax">החיפוש משתמש בתחביר שאינו נתמך: %s</string>
   <string name="search_regex">ביטוי רגולרי (ניסיוני)</string>
   <string name="search_regex_summary">Regex</string>
@@ -211,7 +213,7 @@
   <string name="prefs_show_bookmarks_summary">בטל סימון כדי להסתיר את כל הסימניות</string>
   <string name="prefs_show_mynotes_summary">הצגת אייקון ליד פסוקים שכתבתי להם פתקית</string>
   <string name="prefs_show_strongs_summary">קישורים לעברית ויוונית</string>
-  <string name="prefs_show_morphology_summary">הצגת יוונית של רובינסון</string>
+  <string name="prefs_show_morphology_summary">הצגת מורפולוגיה יוונית ועברית</string>
   <string name="prefs_section_title_summary">הצג כותרות נושאיות (אינן חלק מהטקסט המקורי)</string>
   <string name="prefs_red_letter_summary">הצג את דברי המשיח באדום</string>
   <string name="prefs_verse_per_line_title">כל פסוק בשורה נפרדת</string>
@@ -366,6 +368,11 @@
   <string name="choose_strongs_hebrew_dictionary_summary">בחר מילון סטרונג לפרשנות מילים בעברית</string>
   <string name="choose_strongs_greek_morphology_title">רובינסון - מורפולוגיה יונית</string>
   <string name="choose_strongs_greek_morphology_summary">בחר מילון עבור מורפולוגיה יונית של רובינסון</string>
+  <string name="strongs_greek_numbering_title">מספור סטרונג ליוונית</string>
+  <string name="strongs_greek_numbering_summary">יש תנ\"כים הממספרים מילים יווניות לפי הצורה הנטויה, ואחרים לפי הצורה המילונית. המספרים המוצגים: %s</string>
+  <string name="strongs_greek_numbering_as_in_bible">כמו בתנ\"ך</string>
+  <string name="strongs_greek_numbering_dictionary_form">צורה מילונית</string>
+  <string name="strongs_greek_numbering_both">שניהם</string>
   <string name="choose_word_lookup_dictionary_title">מילוני חיפוש מילים</string>
   <string name="choose_word_lookup_dictionary_summary">בחר מילונים לחיפוש מילים</string>
   <string name="lookup_in_dictionary">חפש במילונים</string>
@@ -993,6 +1000,7 @@
   <string name="help_search_title">חיפוש</string>
   <!--TODO: to be removed-->
   <string name="help_search_text2">טקסט החיפוש יכול לכלול תווים מיוחדים כמו *, AND, OR, NOT</string>
+  <string name="help_search_start">הקלידו את מה שברצונכם למצוא, ואז הקישו על לחצן החיפוש שליד הטקסט או לחצו על מקש החיפוש במקלדת. כל עוד השדה ריק, אותו לחצן מציג את החיפושים האחרונים שלכם: הקישו על אחד מהם כדי להריץ אותו שוב.</string>
   <string name="help_search_bible">בחרו כיצד המילים מותאמות: \"כל המילים\" מוצא פסוקים המכילים כל מילה, \"מילה כלשהי\" מוצא פסוקים המכילים לפחות מילה אחת, ו\"צירוף\" מוצא את המילים זו לצד זו בסדר הזה.\n\nבתוך חיפוש אפשר גם להשתמש ב-* וב-? כתווים כלליים (למשל bless* מתאים ל-blessed ול-blessing), לשלב ביטויים עם AND, OR ו-NOT, ולחפש ישירות מספרי סטרונג (למשל strong:h0430).</string>
   <string name="help_search_epub">בחרו כיצד המילים מותאמות: \"כל המילים\" מוצא קטעים המכילים כל מילה, \"מילה כלשהי\" מוצא קטעים המכילים לפחות מילה אחת, ו\"צירוף\" מוצא את המילים זו לצד זו בסדר הזה.\n\nתחביר שאילתה גולמי מעביר את הטקסט שלכם למנוע החיפוש ללא שינוי, כך שאפשר לכתוב שאילתה משלכם: grace AND faith, grace OR faith, grace NOT faith, \"hope of glory\" לצירוף מדויק, bless* כדי להתאים כל מילה שמתחילה ב-bless, ו-grace NEAR faith כדי למצוא אותן קרוב זו לזו.</string>
   <string name="help_search_details">ראה %s לפרטים נוספים.</string>
@@ -1091,6 +1099,7 @@
   <string name="how_to_contribute">איך לתרום?</string>
   <string name="delete_label_only">מחק תווית בלבד</string>
   <string name="module_size_megabytes">%.1f MB</string>
+  <string name="module_size_kilobytes">%d kB</string>
   <string name="tell_friend_title">להמליץ לחבר/ה</string>
   <string name="tell_friend_message1">רציתי להמליץ לך על %s.</string>
   <string name="tell_friend_message2">זהו יישום ללימוד כתבי הקודש, יכול לעבוד ללא חיבור לאינטרנט, רב-יכולות - ועם זאת קל לשימוש, עבור אנדרואיד.</string>
@@ -2326,6 +2335,14 @@
   <string name="download_action">הורד</string>
   <string name="download_dont_ask_again">הורד, אל תשאל שוב</string>
   <string name="download_dont_ask_again_consequence">בעתיד ההורדות יתחילו ללא שאלה זו.</string>
+  <!--Download list: a row under a Bible, for the add-on that supplies its Strong's numbers.-->
+  <string name="download_strongs_addon">מספרי סטרונג</string>
+  <!--Checkbox in the question "Download “…”?" for a Bible that has an add-on with Strong's numbers.-->
+  <string name="download_strongs_addon_too">להוריד גם את מספרי סטרונג</string>
+  <!--The user is downloading Strong's numbers for a Bible that is not installed. %s is the name of that Bible.-->
+  <string name="download_bible_as_well_question">להוריד גם את “%s”?</string>
+  <!--Shown under the question "Download “…” as well?": why the Bible is needed.-->
+  <string name="download_bible_as_well_detail">מספרי סטרונג זקוקים לתנ\"ך הזה.</string>
   <string name="passphrase_did_not_work">ביטוי הסיסמה לא עבד.</string>
   <string name="try_again">נסה שוב</string>
   <string name="interrupted_downloads_lead">להוריד שוב את המסמכים האלה?</string>

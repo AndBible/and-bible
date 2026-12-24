@@ -36,6 +36,8 @@ removeBookmarkConfirmation: Ĉu vi certe volas forigi tiun ĉi legosignon?
 createdAt: "Kreita: %s"
 lastUpdatedOn: "Ĝisdatigita: %s"
 strongsAndMorph: Difino k morfologio
+strongsUncertain: Necerta kongruigo.
+strongsAlternative: "Alternativo:"
 externalLink: Malfermi eksteran ligilon
 internalLink: Malfermi internan ligilon
 referenceLink: Malfermi referencan ligilon

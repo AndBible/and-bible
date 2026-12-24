@@ -139,6 +139,8 @@
   <string name="search_submit">Търси</string>
   <string name="search_clear">Изчисти текста за търсене</string>
   <string name="search_engine_changed_reindex">Търсачката е актуализирана. Индексът за търсене трябва да бъде създаден отново; това може да отнеме време.</string>
+  <string name="search_index_failed">Индексът за търсене за %s не можа да бъде създаден</string>
+  <string name="search_index_no_strongs">Индексът за търсене на %s не съдържа номера на Strong\'s, затова в него не може да се търси по тях.</string>
   <string name="search_unsupported_syntax">Това търсене използва синтаксис, който не се поддържа: %s</string>
   <string name="search_regex">Регулярен израз (експериментално)</string>
   <string name="search_regex_summary">Регулярен израз</string>
@@ -205,7 +207,7 @@
   <string name="prefs_show_bookmarks_summary">Скриване всички отметки</string>
   <string name="prefs_show_mynotes_summary">Покажи иконки в стихове с моите коментари</string>
   <string name="prefs_show_strongs_summary">Покажи обяснения към Гръцки и еврейски думи</string>
-  <string name="prefs_show_morphology_summary">Покажи морфологията на гръцкия език според Робинсон</string>
+  <string name="prefs_show_morphology_summary">Покажи морфологията на гръцки и иврит</string>
   <string name="prefs_section_title_summary">Покажи заглавия на раздели в текста</string>
   <string name="prefs_red_letter_summary">Покажи думите на Иисус в червено</string>
   <string name="prefs_verse_per_line_title">По един стих на ред</string>
@@ -358,6 +360,11 @@
   <string name="choose_strongs_hebrew_dictionary_summary">Изберете речника на Стронг за дефиниции на еврейски думи</string>
   <string name="choose_strongs_greek_morphology_title">Гръцка морфология на Робинсон</string>
   <string name="choose_strongs_greek_morphology_summary">Изберете речник за дефиниции на гръцката морфология на Робинсон</string>
+  <string name="strongs_greek_numbering_title">Номерация на Strong\'s за гръцки</string>
+  <string name="strongs_greek_numbering_summary">Някои Библии номерират гръцките думи по граматичната им форма в текста, други – по речниковата им форма. Показвани номера: %s</string>
+  <string name="strongs_greek_numbering_as_in_bible">Както в Библията</string>
+  <string name="strongs_greek_numbering_dictionary_form">Речникова форма</string>
+  <string name="strongs_greek_numbering_both">И двата</string>
   <string name="choose_word_lookup_dictionary_title">Речници за търсене на думи</string>
   <string name="choose_word_lookup_dictionary_summary">Изберете речници за търсене на думи</string>
   <string name="lookup_in_dictionary">Търси в речниците</string>
@@ -954,6 +961,7 @@
   <string name="help_search_title">Търси</string>
   <!--TODO: to be removed-->
   <string name="help_search_text2">Търсеният текст може да включва специални символи като *, AND, OR, NOT</string>
+  <string name="help_search_start">Напишете какво искате да намерите, след което докоснете бутона за търсене до текста или натиснете клавиша за търсене на клавиатурата. Докато полето е празно, същият бутон показва последните ви търсения: докоснете някое, за да го изпълните отново.</string>
   <string name="help_search_bible">Изберете как да се съпоставят думите: Всички думи намира стихове, съдържащи всяка от думите, Коя да е дума намира стихове, съдържащи поне една, а Фраза намира думите една до друга в същия ред.\n\nПри търсене можете да използвате и * и ? като заместващи знаци (например bless* съвпада с blessed и blessing), да комбинирате термини с AND, OR и NOT и да търсите директно номера на Strong (например strong:h0430).</string>
   <string name="help_search_epub">Изберете как да се съпоставят думите: Всички думи намира пасажи, съдържащи всяка от думите, Коя да е дума намира пасажи, съдържащи поне една, а Фраза намира думите една до друга в същия ред.\n\nСинтаксис на суровата заявка предава вашия текст на търсачката непроменен, така че можете да напишете собствена заявка: grace AND faith, grace OR faith, grace NOT faith, \"hope of glory\" за точна фраза, bless* за съвпадение с всяка дума, започваща с bless, и grace NEAR faith, за да ги намерите близо една до друга.</string>
   <string name="help_search_details">Моля, вижте %s за повече подробности.</string>
@@ -1046,6 +1054,7 @@
   <string name="how_to_contribute">Как да допринеса?</string>
   <string name="delete_label_only">Изтрий само етикета</string>
   <string name="module_size_megabytes">%.1f МБ</string>
+  <string name="module_size_kilobytes">%d кБ</string>
   <string name="tell_friend_title">Препоръчай на приятел</string>
   <string name="tell_friend_message1">Искам да ти препоръчам %s.</string>
   <string name="tell_friend_message2">Това е мощно, но лесно за използване офлайн приложение за изучаване на Библията за Android.</string>
@@ -2254,6 +2263,14 @@
   <string name="download_action">Изтегли</string>
   <string name="download_dont_ask_again">Изтегли, без да питаш отново</string>
   <string name="download_dont_ask_again_consequence">В бъдеще изтеглянията започват без този въпрос.</string>
+  <!--Download list: a row under a Bible, for the add-on that supplies its Strong's numbers.-->
+  <string name="download_strongs_addon">Номера на Strong\'s</string>
+  <!--Checkbox in the question "Download “…”?" for a Bible that has an add-on with Strong's numbers.-->
+  <string name="download_strongs_addon_too">Изтегли и номерата на Strong\'s</string>
+  <!--The user is downloading Strong's numbers for a Bible that is not installed. %s is the name of that Bible.-->
+  <string name="download_bible_as_well_question">Да се изтегли ли и „%s“?</string>
+  <!--Shown under the question "Download “…” as well?": why the Bible is needed.-->
+  <string name="download_bible_as_well_detail">Номерата на Strong\'s изискват тази Библия.</string>
   <string name="passphrase_did_not_work">Паролата не проработи.</string>
   <string name="try_again">Опитай отново</string>
   <string name="interrupted_downloads_lead">Да се изтеглят ли отново тези ресурси?</string>

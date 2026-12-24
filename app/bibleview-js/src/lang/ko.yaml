@@ -36,6 +36,8 @@ removeBookmarkConfirmation: 정말 이 북마크를 삭제할까요?
 createdAt: "생성됨: %s"
 lastUpdatedOn: "최근 업데이트: %s"
 strongsAndMorph: 정의와 형태
+strongsUncertain: 단어 대응이 불확실합니다.
+strongsAlternative: "대안:"
 externalLink: 외부 링크 열기
 internalLink: 내부 링크 열기
 referenceLink: 참조 링크 열기

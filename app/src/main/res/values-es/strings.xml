@@ -139,6 +139,8 @@
   <string name="search_submit">Buscar</string>
   <string name="search_clear">Borrar texto de búsqueda</string>
   <string name="search_engine_changed_reindex">El motor de búsqueda se ha actualizado. Hay que volver a crear el índice de búsqueda; esto puede tardar un poco.</string>
+  <string name="search_index_failed">No se pudo crear el índice de búsqueda de %s</string>
+  <string name="search_index_no_strongs">El índice de búsqueda de %s no contiene números de Strong, por lo que no se puede buscar por ellos.</string>
   <string name="search_unsupported_syntax">Esta búsqueda usa una sintaxis no admitida: %s</string>
   <string name="search_regex">Expresión regular (experimental)</string>
   <string name="search_regex_summary">Regex</string>
@@ -207,7 +209,7 @@
   <string name="prefs_show_bookmarks_summary">Desmarcar para ocultar todos los marcadores</string>
   <string name="prefs_show_mynotes_summary">Mostrar icono en versículos con Mi Nota</string>
   <string name="prefs_show_strongs_summary">Enlaces a definiciones de Griego &amp; Hebreo</string>
-  <string name="prefs_show_morphology_summary">Mostrar morfología griega de Robinson</string>
+  <string name="prefs_show_morphology_summary">Mostrar la morfología griega y hebrea</string>
   <string name="prefs_section_title_summary">Muestra los títulos de sección no canónicos.</string>
   <string name="prefs_red_letter_summary">Muestra las palabras de Cristo en rojo</string>
   <string name="prefs_verse_per_line_title">Un verso por linea</string>
@@ -362,6 +364,11 @@
   <string name="choose_strongs_hebrew_dictionary_summary">Elegir el diccionario de Strong para las definiciones de palabras hebreas</string>
   <string name="choose_strongs_greek_morphology_title">Morfología griega de Robinson</string>
   <string name="choose_strongs_greek_morphology_summary">Elegir el diccionario de morfología griega de Robinson para las definiciones</string>
+  <string name="strongs_greek_numbering_title">Numeración griega de Strong</string>
+  <string name="strongs_greek_numbering_summary">Algunas Biblias numeran las palabras griegas según la forma flexionada, otras según la forma de diccionario. Números mostrados: %s</string>
+  <string name="strongs_greek_numbering_as_in_bible">Como en la Biblia</string>
+  <string name="strongs_greek_numbering_dictionary_form">Forma de diccionario</string>
+  <string name="strongs_greek_numbering_both">Ambos</string>
   <string name="choose_word_lookup_dictionary_title">Diccionarios de búsqueda de palabras</string>
   <string name="choose_word_lookup_dictionary_summary">Elegir diccionarios para buscar palabras</string>
   <string name="lookup_in_dictionary">Buscar en diccionarios</string>
@@ -1016,6 +1023,7 @@ Además de los marcadores, puede haber entradas de texto personalizadas en un pi
   <string name="help_search_title">Búsqueda</string>
   <!--TODO: to be removed-->
   <string name="help_search_text2">El texto de búsqueda puede incluir caracteres especiales como *, AND, OR, NOT</string>
+  <string name="help_search_start">Escribe lo que quieras encontrar y luego toca el botón de búsqueda junto al texto o pulsa la tecla de búsqueda del teclado. Mientras el campo esté vacío, el mismo botón muestra tus búsquedas recientes: toca una para volver a ejecutarla.</string>
   <string name="help_search_bible">Elige cómo se emparejan las palabras: Todas las palabras encuentra versículos que contienen cada palabra, Cualquier palabra encuentra versículos que contienen al menos una, y Frase encuentra las palabras juntas en ese orden.\n\nDentro de una búsqueda también puedes usar * y ? como comodines (por ejemplo bless* coincide con blessed y blessing), combinar términos con AND, OR y NOT, y buscar directamente números Strong (por ejemplo strong:h0430).</string>
   <string name="help_search_epub">Elige cómo se emparejan las palabras: Todas las palabras encuentra pasajes que contienen cada palabra, Cualquier palabra encuentra pasajes que contienen al menos una, y Frase encuentra las palabras juntas en ese orden.\n\nLa sintaxis de consulta sin procesar pasa tu texto al motor de búsqueda sin cambios, así que puedes escribir tu propia consulta: grace AND faith, grace OR faith, grace NOT faith, \"hope of glory\" para una frase exacta, bless* para coincidir con cualquier palabra que empiece por bless, y grace NEAR faith para encontrarlas cerca una de otra.</string>
   <string name="help_search_details">Consulte %s para obtener más detalles.</string>
@@ -1125,6 +1133,7 @@ Además de los marcadores, puede haber entradas de texto personalizadas en un pi
   <string name="how_to_contribute">¿Cómo contribuir?</string>
   <string name="delete_label_only">Eliminar solo la etiqueta</string>
   <string name="module_size_megabytes">%.1f MB</string>
+  <string name="module_size_kilobytes">%d kB</string>
   <string name="tell_friend_title">Recomendar a las amistades</string>
   <string name="tell_friend_message1">Me gustaría recomendarte %s.</string>
   <string name="tell_friend_message2">Es una aplicación de Android para estudiar la Biblia sin conexión a internet, potente y fácil de usar.</string>
@@ -2384,6 +2393,14 @@ informe los problemas a los mantenedores de texto
   <string name="download_action">Descargar</string>
   <string name="download_dont_ask_again">Descargar y no volver a preguntar</string>
   <string name="download_dont_ask_again_consequence">En el futuro las descargas empezarán sin esta pregunta.</string>
+  <!--Download list: a row under a Bible, for the add-on that supplies its Strong's numbers.-->
+  <string name="download_strongs_addon">Números de Strong</string>
+  <!--Checkbox in the question "Download “…”?" for a Bible that has an add-on with Strong's numbers.-->
+  <string name="download_strongs_addon_too">Descargar también los números de Strong</string>
+  <!--The user is downloading Strong's numbers for a Bible that is not installed. %s is the name of that Bible.-->
+  <string name="download_bible_as_well_question">¿Descargar también “%s”?</string>
+  <!--Shown under the question "Download “…” as well?": why the Bible is needed.-->
+  <string name="download_bible_as_well_detail">Los números de Strong necesitan esta Biblia.</string>
   <string name="passphrase_did_not_work">La frase de contraseña no funcionó.</string>
   <string name="try_again">Reintentar</string>
   <string name="interrupted_downloads_lead">¿Descargar de nuevo estos documentos?</string>

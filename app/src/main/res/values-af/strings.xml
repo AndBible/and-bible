@@ -139,6 +139,8 @@
   <string name="search_submit">Soek</string>
   <string name="search_clear">Maak soekteks skoon</string>
   <string name="search_engine_changed_reindex">Die soekenjin is opgedateer. Die soekindeks moet weer geskep word; dit kan \'n rukkie neem.</string>
+  <string name="search_index_failed">Kon nie die soekindeks vir %s skep nie</string>
+  <string name="search_index_no_strongs">Die soekindeks van %s bevat geen Strong\'s getalle nie, dus kan daar nie daarvolgens daarin gesoek word nie.</string>
   <string name="search_unsupported_syntax">Hierdie soektog gebruik sintaksis wat nie ondersteun word nie: %s</string>
   <string name="search_regex">Gewone uitdrukking (eksperimenteel)</string>
   <string name="search_regex_summary">Regex</string>
@@ -205,7 +207,7 @@
   <string name="prefs_show_bookmarks_summary">Onmerk om alle boekmerke te verberg</string>
   <string name="prefs_show_mynotes_summary">Wys ikoon in verse met My nota</string>
   <string name="prefs_show_strongs_summary">Skakels na Griekse |&amp;  Hebreeus definisies</string>
-  <string name="prefs_show_morphology_summary">Wys Robinson se Griekse morfologie</string>
+  <string name="prefs_show_morphology_summary">Wys Griekse en Hebreeuse morfologie</string>
   <string name="prefs_section_title_summary">Wys nie-kanonieke seksietitels</string>
   <string name="prefs_red_letter_summary">Wys woorde van Christus in rooi</string>
   <string name="prefs_verse_per_line_title">Een vers per lyn</string>
@@ -360,6 +362,11 @@ Woordafbreking</string>
   <string name="choose_strongs_hebrew_dictionary_summary">Kies Strongs woordeboek vir Hebreeuse  woord definisies</string>
   <string name="choose_strongs_greek_morphology_title">Robinson Griekse morfologie</string>
   <string name="choose_strongs_greek_morphology_summary">Kies woordeboek vir Robinson Griekse morfologie definisies</string>
+  <string name="strongs_greek_numbering_title">Strong\'s nommering van Grieks</string>
+  <string name="strongs_greek_numbering_summary">Sommige Bybels nommer Griekse woorde volgens die verboë vorm, ander volgens die woordeboekvorm. Getalle wat gewys word: %s</string>
+  <string name="strongs_greek_numbering_as_in_bible">Soos in die Bybel</string>
+  <string name="strongs_greek_numbering_dictionary_form">Woordeboekvorm</string>
+  <string name="strongs_greek_numbering_both">Albei</string>
   <string name="choose_word_lookup_dictionary_title">Woordopsoek-woordeboeke</string>
   <string name="choose_word_lookup_dictionary_summary">Kies woordeboeke vir woordopsoek</string>
   <string name="lookup_in_dictionary">Soek in woordeboeke</string>
@@ -1006,6 +1013,7 @@ Benewens boekmerke, kan daar persoonlike teksinskrywings in \'n studieblok wees.
   <string name="help_search_title">Soek</string>
   <!--TODO: to be removed-->
   <string name="help_search_text2">Soek teks kan spesiale karakters insluit soos *, AND, OR, NOT</string>
+  <string name="help_search_start">Tik wat jy wil vind en tik dan op die soekknoppie langs die teks of druk die soeksleutel op die sleutelbord. Terwyl die veld leeg is, wys dieselfde knoppie jou onlangse soektogte: tik op een om dit weer uit te voer.</string>
   <string name="help_search_bible">Kies hoe die woorde gepas word: Alle woorde vind verse wat elke woord bevat, Enige woord vind verse wat ten minste een bevat, en Frase vind die woorde langs mekaar in daardie volgorde.\n\nBinne \'n soektog kan jy ook * en ? as jokertekens gebruik (byvoorbeeld bless* pas by blessed en blessing), terme met AND, OR en NOT kombineer, en Strong-nommers direk soek (byvoorbeeld strong:h0430).</string>
   <string name="help_search_epub">Kies hoe die woorde gepas word: Alle woorde vind gedeeltes wat elke woord bevat, Enige woord vind gedeeltes wat ten minste een bevat, en Frase vind die woorde langs mekaar in daardie volgorde.\n\nRuwe navraagsintaksis gee jou teks onveranderd aan die soekenjin deur, sodat jy jou eie navraag kan skryf: grace AND faith, grace OR faith, grace NOT faith, \"hope of glory\" vir \'n presiese frase, bless* om by enige woord te pas wat met bless begin, en grace NEAR faith om hulle naby mekaar te vind.</string>
   <string name="help_search_details">Sien asseblief %s vir meer besonderhede.</string>
@@ -1115,6 +1123,7 @@ ander ekstra materiaal as jy die bybel bestudeer.</string>
   <string name="how_to_contribute">Hoe om by te dra?</string>
   <string name="delete_label_only">Skrap etiket alleen</string>
   <string name="module_size_megabytes">%.1fMB</string>
+  <string name="module_size_kilobytes">%d kB</string>
   <string name="tell_friend_title">Beveel dit aan vir \'n vriend</string>
   <string name="tell_friend_message1">Ek wil graag %s vir jou aanbeveel.</string>
   <string name="tell_friend_message2">Dit is \'n kragtige, maar maklik om te gebruik, vanlyn Bybelstudie aansoek vir Android.</string>
@@ -2346,6 +2355,14 @@ Moenie hierdie boodskap weer wys nie</string>
   <string name="download_action">Laai af</string>
   <string name="download_dont_ask_again">Laai af, moenie weer vra nie</string>
   <string name="download_dont_ask_again_consequence">Aflaaie begin voortaan sonder hierdie vraag.</string>
+  <!--Download list: a row under a Bible, for the add-on that supplies its Strong's numbers.-->
+  <string name="download_strongs_addon">Strong\'s getalle</string>
+  <!--Checkbox in the question "Download “…”?" for a Bible that has an add-on with Strong's numbers.-->
+  <string name="download_strongs_addon_too">Laai ook Strong\'s getalle af</string>
+  <!--The user is downloading Strong's numbers for a Bible that is not installed. %s is the name of that Bible.-->
+  <string name="download_bible_as_well_question">Laai “%s” ook af?</string>
+  <!--Shown under the question "Download “…” as well?": why the Bible is needed.-->
+  <string name="download_bible_as_well_detail">Die Strong\'s getalle benodig hierdie Bybel.</string>
   <string name="passphrase_did_not_work">Die wagfrase het nie gewerk nie.</string>
   <string name="try_again">Probeer weer</string>
   <string name="interrupted_downloads_lead">Laai hierdie dokumente weer af?</string>

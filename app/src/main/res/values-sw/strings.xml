@@ -139,6 +139,8 @@
   <string name="search_submit">Tafuta</string>
   <string name="search_clear">Futa maandishi ya utafutaji</string>
   <string name="search_engine_changed_reindex">Injini ya utafutaji imesasishwa. Faharasa ya utafutaji inahitaji kuundwa upya; hii inaweza kuchukua muda.</string>
+  <string name="search_index_failed">Imeshindwa kuunda faharasa ya utafutaji ya %s</string>
+  <string name="search_index_no_strongs">Faharasa ya utafutaji ya %s haina nambari za Strong\'s, kwa hivyo haiwezi kutafutwa kwa kutumia nambari hizo.</string>
   <string name="search_unsupported_syntax">Utafutaji huu unatumia sintaksia isiyoungwa mkono: %s</string>
   <string name="search_regex">Usemi wa kawaida (majaribio)</string>
   <string name="search_regex_summary">Regex</string>
@@ -205,7 +207,7 @@
   <string name="prefs_show_bookmarks_summary">Ondoa alama ili kuficha alamisho zote</string>
   <string name="prefs_show_mynotes_summary">Onyesha ikoni katika mistari yenye Maelezo Yangu</string>
   <string name="prefs_show_strongs_summary">Viungo vya ufafanuzi wa Kigiriki na Kiebrania</string>
-  <string name="prefs_show_morphology_summary">Onyesha mofolojia ya Kigiriki ya Robinson</string>
+  <string name="prefs_show_morphology_summary">Onyesha mofolojia ya Kigiriki na Kiebrania</string>
   <string name="prefs_section_title_summary">Onyesha vichwa vya sehemu visivyo vya kanuni</string>
   <string name="prefs_red_letter_summary">Onyesha maneno ya Kristo kwa nyekundu</string>
   <string name="prefs_verse_per_line_title">Mstari mmoja kwa kila safu</string>
@@ -358,6 +360,11 @@
   <string name="choose_strongs_hebrew_dictionary_summary">Chagua kamusi ya Strongs kwa ufafanuzi wa maneno ya Kiebrania</string>
   <string name="choose_strongs_greek_morphology_title">Mofolojia ya Kigiriki ya Robinson</string>
   <string name="choose_strongs_greek_morphology_summary">Chagua kamusi kwa ufafanuzi wa mofolojia ya Kigiriki ya Robinson</string>
+  <string name="strongs_greek_numbering_title">Uwekaji nambari za Strong\'s za Kigiriki</string>
+  <string name="strongs_greek_numbering_summary">Baadhi ya Biblia huweka nambari za maneno ya Kigiriki kulingana na umbo lililonyambuliwa, nyingine kulingana na umbo la kamusi. Nambari zinazoonyeshwa: %s</string>
+  <string name="strongs_greek_numbering_as_in_bible">Kama ilivyo katika Biblia</string>
+  <string name="strongs_greek_numbering_dictionary_form">Umbo la kamusi</string>
+  <string name="strongs_greek_numbering_both">Zote mbili</string>
   <string name="choose_word_lookup_dictionary_title">Kamusi za utafutaji wa maneno</string>
   <string name="choose_word_lookup_dictionary_summary">Chagua kamusi kwa utafutaji wa maneno</string>
   <string name="lookup_in_dictionary">Tafuta katika kamusi</string>
@@ -967,6 +974,7 @@ Daftari za masomo zimeundwa kufanya iwe rahisi kuandika maelezo ya mahubiri, kua
   <string name="help_search_title">Utafutaji</string>
   <!--TODO: to be removed-->
   <string name="help_search_text2">Maandishi ya utafutaji yanaweza kuhifadhi wahusika maalum kama *, AND, OR, NOT</string>
+  <string name="help_search_start">Andika unachotaka kupata, kisha gusa kitufe cha utafutaji kilicho kando ya maandishi au bonyeza kitufe cha kutafuta kwenye kibodi. Sehemu hiyo ikiwa tupu, kitufe hicho hicho huonyesha utafutaji wako wa hivi karibuni: gusa mmoja ili kuufanya tena.</string>
   <string name="help_search_bible">Chagua jinsi maneno yanavyolinganishwa: Maneno yote hupata mistari yenye kila neno, Neno lolote hupata yenye angalau neno moja, na Fungu la maneno hupata maneno yaliyo karibu kwa mpangilio huo.\n\nKatika utafutaji unaweza pia kutumia * na ? kama vibadala (kwa mfano bless* inalingana na blessed na blessing), kuunganisha maneno kwa AND, OR na NOT, na kutafuta nambari za Strong moja kwa moja (kwa mfano strong:h0430).</string>
   <string name="help_search_epub">Chagua jinsi maneno yanavyolinganishwa: Maneno yote hupata vifungu vyenye kila neno, Neno lolote hupata vyenye angalau neno moja, na Fungu la maneno hupata maneno yaliyo karibu kwa mpangilio huo.\n\nSintaksia ghafi ya hoja hupitisha maandishi yako kwa injini ya utafutaji bila mabadiliko, kwa hivyo unaweza kuandika hoja yako mwenyewe: grace AND faith, grace OR faith, grace NOT faith, \"hope of glory\" kwa fungu kamili, bless* kulinganisha neno lolote linaloanza na bless, na grace NEAR faith kuzipata zikiwa karibu.</string>
   <string name="help_search_details">Tafadhali tazama %s kwa maelezo zaidi.</string>
@@ -1062,6 +1070,7 @@ Unaweza kuwezesha upinzani wa dirisha kutoka kwenye menyu ya chaguo (nukta tatu,
   <string name="how_to_contribute">Jinsi ya kuchangia?</string>
   <string name="delete_label_only">Futa lebo peke yake</string>
   <string name="module_size_megabytes">%.1f MB</string>
+  <string name="module_size_kilobytes">%d kB</string>
   <string name="tell_friend_title">Pendekeza kwa rafiki</string>
   <string name="tell_friend_message1">Ningependa kukupendekeza %s.</string>
   <string name="tell_friend_message2">Ni programu ya masomo ya Biblia ya nje ya mtandao yenye nguvu, lakini rahisi kutumia, kwa Android.</string>
@@ -2290,6 +2299,14 @@ Usionyeshe ujumbe huu tena</string>
   <string name="download_action">Pakua</string>
   <string name="download_dont_ask_again">Pakua, usiulize tena</string>
   <string name="download_dont_ask_again_consequence">Upakuaji utaanza bila swali hili siku zijazo.</string>
+  <!--Download list: a row under a Bible, for the add-on that supplies its Strong's numbers.-->
+  <string name="download_strongs_addon">Nambari za Strong\'s</string>
+  <!--Checkbox in the question "Download “…”?" for a Bible that has an add-on with Strong's numbers.-->
+  <string name="download_strongs_addon_too">Pakua pia nambari za Strong\'s</string>
+  <!--The user is downloading Strong's numbers for a Bible that is not installed. %s is the name of that Bible.-->
+  <string name="download_bible_as_well_question">Pakua “%s” pia?</string>
+  <!--Shown under the question "Download “…” as well?": why the Bible is needed.-->
+  <string name="download_bible_as_well_detail">Nambari za Strong\'s zinahitaji Biblia hii.</string>
   <string name="passphrase_did_not_work">Nenosiri halikufanya kazi.</string>
   <string name="try_again">Jaribu tena</string>
   <string name="interrupted_downloads_lead">Pakua hati hizi tena?</string>

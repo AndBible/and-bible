@@ -36,6 +36,8 @@ removeBookmarkConfirmation: 您確定要刪除此書籤嗎？
 createdAt: "建立時間：%s"
 lastUpdatedOn: "最後更新：%s"
 strongsAndMorph: 定義與詞形
+strongsUncertain: 原文對應關係不確定。
+strongsAlternative: 另一可能：
 externalLink: 開啟外部連結
 internalLink: 開啟內部連結
 referenceLink: 開啟參考連結

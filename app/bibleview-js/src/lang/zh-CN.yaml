@@ -36,6 +36,8 @@ removeBookmarkConfirmation: 您确定要删除此书签吗？
 createdAt: "创建时间：%s"
 lastUpdatedOn: "最后更新：%s"
 strongsAndMorph: 定义与词形
+strongsUncertain: 原文对应关系不确定。
+strongsAlternative: 另一可能：
 externalLink: 打开外部链接
 internalLink: 打开内部链接
 referenceLink: 打开参考链接

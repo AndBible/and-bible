@@ -139,6 +139,8 @@
   <string name="search_submit">Išči</string>
   <string name="search_clear">Počisti besedilo iskanja</string>
   <string name="search_engine_changed_reindex">Iskalnik je bil posodobljen. Iskalni indeks je treba ponovno ustvariti; to lahko traja nekaj časa.</string>
+  <string name="search_index_failed">Iskalnega indeksa za %s ni bilo mogoče ustvariti</string>
+  <string name="search_index_no_strongs">Iskalni indeks za %s ne vsebuje Strongovih številk, zato po njih ni mogoče iskati.</string>
   <string name="search_unsupported_syntax">To iskanje uporablja sintakso, ki ni podprta: %s</string>
   <string name="search_regex">Regularni izraz (poskusno)</string>
   <string name="search_regex_summary">Regex</string>
@@ -209,7 +211,7 @@
   <string name="prefs_show_bookmarks_summary">Odznači, da se skrijejo vsi zaznamki.</string>
   <string name="prefs_show_mynotes_summary">V vrsticah prikaži ikono z mojimi opombami.</string>
   <string name="prefs_show_strongs_summary">Povezave na grške in hebrejske definicije.</string>
-  <string name="prefs_show_morphology_summary">Prikaži Robinsonovo grško oblikoslovje.</string>
+  <string name="prefs_show_morphology_summary">Prikaži grško in hebrejsko oblikoslovje</string>
   <string name="prefs_section_title_summary">Prikaži nekanonične naslove poglavij.</string>
   <string name="prefs_red_letter_summary">Jezusove besede prikaži v rdeči barvi.</string>
   <string name="prefs_verse_per_line_title">Vsaka vrstica v svojo vrsto</string>
@@ -364,6 +366,11 @@
   <string name="choose_strongs_hebrew_dictionary_summary">Izberite hebrejski Strong-ov slovar za definicije grških besed</string>
   <string name="choose_strongs_greek_morphology_title">Robinsonovo grško oblikoslovje</string>
   <string name="choose_strongs_greek_morphology_summary">Izberite slovar za Robinsonovno grško oblikoslovje</string>
+  <string name="strongs_greek_numbering_title">Strongovo številčenje grških besed</string>
+  <string name="strongs_greek_numbering_summary">Nekatere Biblije številčijo grške besede po pregibni obliki, druge po slovarski obliki. Prikazane številke: %s</string>
+  <string name="strongs_greek_numbering_as_in_bible">Kot v Bibliji</string>
+  <string name="strongs_greek_numbering_dictionary_form">Slovarska oblika</string>
+  <string name="strongs_greek_numbering_both">Oboje</string>
   <string name="choose_word_lookup_dictionary_title">Slovarji za iskanje besed</string>
   <string name="choose_word_lookup_dictionary_summary">Izberi slovarje za iskanje besed</string>
   <string name="lookup_in_dictionary">Poišči v slovarjih</string>
@@ -1015,6 +1022,7 @@ poglavij, toda Rimljane počasneje, z zvoki ob spremembah poglavja, potem
   <string name="help_search_title">Iskanje</string>
   <!--TODO: to be removed-->
   <string name="help_search_text2">Iskalno besedilo lahko vključuje posebne znake, kot so *, AND, OR, NOT</string>
+  <string name="help_search_start">Vnesite, kar želite najti, nato tapnite gumb za iskanje ob besedilu ali pritisnite tipko za iskanje na tipkovnici. Ko je polje prazno, isti gumb prikaže nedavna iskanja: tapnite eno, da ga znova zaženete.</string>
   <string name="help_search_bible">Izberite, kako se besede ujemajo: Vse besede najde vrstice, ki vsebujejo vsako besedo, Katera koli beseda najde vrstice z vsaj eno besedo, Fraza pa najde besede ena ob drugi v tem vrstnem redu.\n\nZnotraj iskanja lahko uporabite tudi * in ? kot nadomestna znaka (na primer bless* ujema blessed in blessing), združujete izraze z AND, OR in NOT ter neposredno iščete Strongove številke (na primer strong:h0430).</string>
   <string name="help_search_epub">Izberite, kako se besede ujemajo: Vse besede najde odlomke, ki vsebujejo vsako besedo, Katera koli beseda najde odlomke z vsaj eno besedo, Fraza pa najde besede ena ob drugi v tem vrstnem redu.\n\nSurova sintaksa poizvedbe preda vaše besedilo iskalniku nespremenjeno, tako da lahko napišete lastno poizvedbo: grace AND faith, grace OR faith, grace NOT faith, \"hope of glory\" za natančno frazo, bless* za ujemanje katere koli besede, ki se začne z bless, in grace NEAR faith za iskanje besed blizu skupaj.</string>
   <string name="help_search_details">Za več podrobnosti glejte  %s.</string>
@@ -1120,6 +1128,7 @@ poglavij, toda Rimljane počasneje, z zvoki ob spremembah poglavja, potem
   <string name="how_to_contribute">Kako prispevati?</string>
   <string name="delete_label_only">Izbriši samo oznake</string>
   <string name="module_size_megabytes">%.1f MB</string>
+  <string name="module_size_kilobytes">%d kB</string>
   <string name="tell_friend_title">Priporočite prijatelju</string>
   <string name="tell_friend_message1">Rad bi vam priporočil: %s .</string>
   <string name="tell_friend_message2">Je zmogljiva, a enostavna Android aplikacija za preučevanje Biblije, brez povezave na internet.</string>
@@ -2385,6 +2394,14 @@ Tega sporočila ne prikaži več
   <string name="download_action">Prenesi</string>
   <string name="download_dont_ask_again">Prenesi, ne vprašaj več</string>
   <string name="download_dont_ask_again_consequence">Prenosi se bodo v prihodnje začeli brez tega vprašanja.</string>
+  <!--Download list: a row under a Bible, for the add-on that supplies its Strong's numbers.-->
+  <string name="download_strongs_addon">Strongove številke</string>
+  <!--Checkbox in the question "Download “…”?" for a Bible that has an add-on with Strong's numbers.-->
+  <string name="download_strongs_addon_too">Prenesi tudi Strongove številke</string>
+  <!--The user is downloading Strong's numbers for a Bible that is not installed. %s is the name of that Bible.-->
+  <string name="download_bible_as_well_question">Prenesem tudi „%s“?</string>
+  <!--Shown under the question "Download “…” as well?": why the Bible is needed.-->
+  <string name="download_bible_as_well_detail">Strongove številke potrebujejo to Biblijo.</string>
   <string name="passphrase_did_not_work">Geslo ni delovalo.</string>
   <string name="try_again">Poskusi znova</string>
   <string name="interrupted_downloads_lead">Znova prenesem te dokumente?</string>

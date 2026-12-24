@@ -139,6 +139,8 @@
   <string name="search_submit">Etsi</string>
   <string name="search_clear">Tyhjennä hakuteksti</string>
   <string name="search_engine_changed_reindex">Hakumoottori on päivitetty. Hakuhakemisto on luotava uudelleen; se voi kestää hetken.</string>
+  <string name="search_index_failed">Hakuindeksin luominen teokselle %s epäonnistui</string>
+  <string name="search_index_no_strongs">Teoksen %s hakuindeksissä ei ole Strongin numeroita, joten siitä ei voi hakea niillä.</string>
   <string name="search_unsupported_syntax">Tämä haku käyttää syntaksia, jota ei tueta: %s</string>
   <string name="search_regex">Säännöllinen lauseke (kokeellinen)</string>
   <string name="search_regex_summary">Regex</string>
@@ -205,7 +207,7 @@
   <string name="prefs_show_bookmarks_summary">Kytke pois piilottaaksesi kirjanmerkit</string>
   <string name="prefs_show_mynotes_summary">Näytä kuvake jakeissa joissa on muistiinpanoja</string>
   <string name="prefs_show_strongs_summary">Linkit kreikan &amp; heprean sanamäärityksiin</string>
-  <string name="prefs_show_morphology_summary">Näytä Robinsonin kreikan morfologia</string>
+  <string name="prefs_show_morphology_summary">Näytä kreikan ja heprean morfologia</string>
   <string name="prefs_section_title_summary">Näytä ei-kanoniset otsikot</string>
   <string name="prefs_red_letter_summary">Näytä Kristuksen sanat punaisella</string>
   <string name="prefs_verse_per_line_title">Jokainen jae omalla rivillään</string>
@@ -358,6 +360,11 @@
   <string name="choose_strongs_hebrew_dictionary_summary">Valitse Strongin sanakirja Hepreankielisten sanojen selityksille</string>
   <string name="choose_strongs_greek_morphology_title">Robinsonin Kreikan morfologia</string>
   <string name="choose_strongs_greek_morphology_summary">Valitse sanakirja Robinsonin Kreikan morfologian määritelmille</string>
+  <string name="strongs_greek_numbering_title">Kreikan Strongin numerointi</string>
+  <string name="strongs_greek_numbering_summary">Jotkin Raamatut numeroivat kreikan sanat taivutusmuodon, toiset sanakirjamuodon mukaan. Näytettävät numerot: %s</string>
+  <string name="strongs_greek_numbering_as_in_bible">Kuten Raamatussa</string>
+  <string name="strongs_greek_numbering_dictionary_form">Sanakirjamuoto</string>
+  <string name="strongs_greek_numbering_both">Molemmat</string>
   <string name="choose_word_lookup_dictionary_title">Sanahaun sanakirjat</string>
   <string name="choose_word_lookup_dictionary_summary">Valitse sanakirjat sanojen hakemiseen</string>
   <string name="lookup_in_dictionary">Hae sanakirjoista</string>
@@ -982,6 +989,7 @@ Pitkä painallus avaa kontekstivalikon tai toimintotilan useissa näkymissä. Pi
   <string name="help_search_title">Etsi</string>
   <!--TODO: to be removed-->
   <string name="help_search_text2">Etsittävä teksti voi sisältää erikoismerkkejä kuten *, AND, OR, NOT</string>
+  <string name="help_search_start">Kirjoita, mitä haluat etsiä, ja napauta sitten tekstin vieressä olevaa hakupainiketta tai paina näppäimistön hakunäppäintä. Kun kenttä on tyhjä, sama painike näyttää viimeisimmät hakusi: napauta jotakin suorittaaksesi sen uudelleen.</string>
   <string name="help_search_bible">Valitse, miten sanat yhdistetään: Kaikki sanat etsii jakeita, jotka sisältävät jokaisen sanan, Mikä tahansa sana etsii jakeita, jotka sisältävät vähintään yhden, ja Fraasi etsii sanat peräkkäin tässä järjestyksessä.\n\nHaussa voit käyttää myös jokerimerkkejä * ja ? (esimerkiksi siuna* löytää sanat siunattu ja siunaus), yhdistää hakusanoja operaattoreilla AND, OR ja NOT sekä etsiä Strongin numeroita suoraan (esimerkiksi strong:h0430).</string>
   <string name="help_search_epub">Valitse, miten sanat yhdistetään: Kaikki sanat etsii kohtia, jotka sisältävät jokaisen sanan, Mikä tahansa sana etsii kohtia, jotka sisältävät vähintään yhden, ja Fraasi etsii sanat peräkkäin tässä järjestyksessä.\n\nRaakakyselysyntaksi välittää tekstisi hakumoottorille muuttamattomana, joten voit kirjoittaa oman kyselyn: grace AND faith, grace OR faith, grace NOT faith, \"hope of glory\" tarkalle fraasille, bless* kaikille sanoille, jotka alkavat sanalla bless, ja grace NEAR faith löytääksesi ne läheltä toisiaan.</string>
   <string name="help_search_details">Katso lisätietoja: %s</string>
@@ -1080,6 +1088,7 @@ Voit laittaa ikkunoiden kiinnityksen päälle ylävalikosta (valikko joka merkit
   <string name="how_to_contribute">Kuinka voin auttaa?</string>
   <string name="delete_label_only">Poista vain kirjanmerkkiryhmä</string>
   <string name="module_size_megabytes">%.1f MB</string>
+  <string name="module_size_kilobytes">%d kB</string>
   <string name="tell_friend_title">Suosittele ystävälle</string>
   <string name="tell_friend_message1">Haluaisin suositella sinulle sovellusta %s.</string>
   <string name="tell_friend_message2">Se on tehokas mutta helppokäyttöinen offline-raamatuntutkimissovellus Androidille.</string>
@@ -2288,6 +2297,14 @@ Voit laittaa ikkunoiden kiinnityksen päälle ylävalikosta (valikko joka merkit
   <string name="download_action">Lataa</string>
   <string name="download_dont_ask_again">Lataa, älä kysy uudelleen</string>
   <string name="download_dont_ask_again_consequence">Lataukset alkavat jatkossa ilman tätä kysymystä.</string>
+  <!--Download list: a row under a Bible, for the add-on that supplies its Strong's numbers.-->
+  <string name="download_strongs_addon">Strongin numerot</string>
+  <!--Checkbox in the question "Download “…”?" for a Bible that has an add-on with Strong's numbers.-->
+  <string name="download_strongs_addon_too">Lataa myös Strongin numerot</string>
+  <!--The user is downloading Strong's numbers for a Bible that is not installed. %s is the name of that Bible.-->
+  <string name="download_bible_as_well_question">Ladataanko myös ”%s”?</string>
+  <!--Shown under the question "Download “…” as well?": why the Bible is needed.-->
+  <string name="download_bible_as_well_detail">Strongin numerot tarvitsevat tämän Raamatun.</string>
   <string name="passphrase_did_not_work">Salalause ei toiminut.</string>
   <string name="try_again">Yritä uudelleen</string>
   <string name="interrupted_downloads_lead">Ladataanko nämä dokumentit uudelleen?</string>

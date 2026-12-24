@@ -36,6 +36,8 @@ removeBookmarkConfirmation: আপনি কি এই বুকমার্ক 
 createdAt: "তৈরি করা হয়েছে: %s"
 lastUpdatedOn: "সর্বশেষ আপডেট:%s"
 strongsAndMorph: সংজ্ঞা এবং রূপবিদ্যা
+strongsUncertain: শব্দের মিল অনিশ্চিত।
+strongsAlternative: "বিকল্প:"
 externalLink: বাহ্যিক লিঙ্ক খুলুন
 internalLink: অভ্যন্তরীণ লিংক খুলুন
 referenceLink: রেফারেন্স লিঙ্ক খুলুন

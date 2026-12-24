@@ -36,6 +36,8 @@ removeBookmarkConfirmation: Da li ste sigurni da želite da uklonite ovaj obele�
 createdAt: "Napravljeno: %s"
 lastUpdatedOn: "Poslednji put ažurirano: %s"
 strongsAndMorph: Definicija i morfologija
+strongsUncertain: Nesigurna podudarnost reči.
+strongsAlternative: "Alternativa:"
 externalLink: Otvori spoljašnji link
 internalLink: Otvori unutrašnju vezu
 referenceLink: Otvori link za referencu

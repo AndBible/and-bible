@@ -36,6 +36,8 @@ removeBookmarkConfirmation: Bu yer imini kaldırmak istediğinizden emin misiniz
 createdAt: "Oluşturma: %s"
 lastUpdatedOn: "Son güncelleme: %s"
 strongsAndMorph: Tanım ve Morfoloji
+strongsUncertain: Eşleştirme kesin değil.
+strongsAlternative: "Alternatif:"
 externalLink: Harici bağlantıyı aç
 internalLink: Dahili bağlantıyı aç
 referenceLink: Referans bağlantısını aç

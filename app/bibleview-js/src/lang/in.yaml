@@ -36,6 +36,8 @@ removeBookmarkConfirmation: Apakah Anda yakin ingin menghapus penanda buku ini?
 createdAt: "Dibuat: %s"
 lastUpdatedOn: "Terakhir diperbarui: %s"
 strongsAndMorph: "Definisi & Morfologi"
+strongsUncertain: Padanan kata tidak pasti.
+strongsAlternative: "Alternatif:"
 externalLink: Buka tautan eksternal
 internalLink: Buka tautan internal
 referenceLink: Buka tautan referensi
