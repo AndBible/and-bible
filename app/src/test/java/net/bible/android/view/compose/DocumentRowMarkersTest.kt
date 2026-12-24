@@ -27,14 +27,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasProgressBarRangeInfo
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
@@ -94,7 +97,7 @@ class DocumentRowMarkersTest {
         installSizeMb = 4.2,
     )
 
-    private fun setRow(row: DocRow, selectionMode: Boolean = false, widthDp: Int = 360) {
+    private fun setRow(row: DocRow, selectionMode: Boolean = false, widthDp: Int = 360, onCancel: () -> Unit = {}) {
         compose.setContent {
             ProvideAppLocals {
                 AbTheme(darkTheme = false, colorMode = DisplayColorMode.NORMAL, disableAnimations = true) {
@@ -114,7 +117,7 @@ class DocumentRowMarkersTest {
                             onClick = {},
                             onLongClick = {},
                             onDownload = {},
-                            onCancel = {},
+                            onCancel = onCancel,
                         )
                     }
                 }
@@ -295,6 +298,14 @@ class DocumentRowMarkersTest {
     @Test fun a_strongs_sub_row_is_indented_close_to_its_bible_in_both_modes() = assertGrouped(rtl = false)
 
     @Test fun a_strongs_sub_row_is_indented_from_the_right_in_rtl() = assertGrouped(rtl = true)
+
+    @Test fun the_ring_of_a_downloading_strongs_sub_row_reports_its_progress_and_its_button_cancels() {
+        var cancels = 0
+        setRow(addonRow().copy(installStatus = DocInstallStatus.BEING_INSTALLED, percentDone = 45), onCancel = { cancels++ })
+        compose.onNode(hasProgressBarRangeInfo(ProgressBarRangeInfo(0.45f, 0f..1f))).assertIsDisplayed()
+        compose.onNodeWithContentDescription(context.getString(R.string.cancel)).performClick()
+        assertEquals(1, cancels)
+    }
 
     @Test fun a_strongs_sub_row_keeps_the_bad_document_warning() {
         setRow(addonRow().copy(badWarn = true))
