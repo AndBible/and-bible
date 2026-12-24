@@ -7,6 +7,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.LooperMode
 import java.io.IOException
 import java.util.concurrent.CyclicBarrier
 import java.util.concurrent.TimeoutException
@@ -60,7 +61,7 @@ class OperationAwaitTest {
 
     /**
      * The Nextcloud library reports each result with a `Handler.post` from its own thread, several at a time. In
-     * Robolectric's LEGACY looper mode on SDK 35 up to 1 % of such posts vanished, so an operation never resumed.
+     * Robolectric's LEGACY looper mode on SDK 35 about 1 % of such posts vanished, so an operation never resumed.
      */
     @Test fun concurrentPostsToTheMainLooperAreAllDelivered() {
         val rounds = 1_000
@@ -77,6 +78,13 @@ class OperationAwaitTest {
             shadowOf(Looper.getMainLooper()).idle()
         }
         assertEquals(rounds * 3, delivered.get())
+    }
+
+    @Suppress("DEPRECATION")
+    @LooperMode(LooperMode.Mode.LEGACY)
+    @Test fun legacyLooperModeIsRefused() {
+        val failure = assertThrows(IllegalStateException::class.java) { awaitOperation { 42 } }
+        assertTrue(failure.message!!.contains("LooperMode PAUSED"))
     }
 
     /** Guards the load margin: the old 10 s / 2 s budgets failed a loopback-HTTP test on a host at load ~80. */
