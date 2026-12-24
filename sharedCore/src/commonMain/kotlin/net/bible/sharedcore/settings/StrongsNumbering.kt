@@ -23,7 +23,8 @@ const val STRONGS_GREEK_NUMBERING_KEY = "strongs_greek_numbering"
 
 /**
  * Bibles number some common Greek words differently: some by inflected form ("was" G2258), others by dictionary form
- * (G1510). The choice applies to every Bible with Strong's numbers.
+ * (G1510). The shown number follows the choice only in texts with OSIS `<w lemma>`; MyBible modules (`<S>`,
+ * `MyBible/S.vue`) always show the numbers as in the Bible.
  */
 enum class StrongsNumbering {
     /** The number the Bible has, and an exact search for it. */
