@@ -322,7 +322,7 @@ class StrongsAddonLiveChangeTest {
 
     /**
      * What was rendered before is cached. A window that reads between any two steps of the clearing must not bring it
-     * back. The change is held, because it evicts the chapter once more and would hide a wrong order.
+     * back. The change is held, so that nothing but the clearing itself is tested.
      */
     @Test fun theCachedChapterGetsAndLosesTheNumbers() = holdingTheChange {
         assertEquals(0, numbersShown())
@@ -340,33 +340,42 @@ class StrongsAddonLiveChangeTest {
         assertTrue("$taggedVerses", taggedVerses > 20)
     }
 
-    /** Reads the chapter as a render that began before the install, which caches it without numbers. */
-    private fun cacheOldChapter() {
-        val provider = StrongsOverlays.provider
-        StrongsOverlays.provider = null
+    /**
+     * The number of numbers a render shows when [event] comes just after it looked for the add-on, and the number the
+     * next render shows. What follows the event is held, so nothing but the event itself can correct the second one.
+     */
+    private fun numbersShownAround(event: () -> Unit): Pair<Int, Int> {
         SwordContentFacade.evictBook(target.initials)
-        assertEquals(0, numbersShown())
-        StrongsOverlays.provider = provider
-        assertEquals("cached", 0, numbersShown())
-    }
-
-    /** A render that was under way during the install puts its chapter in the cache after it was cleared. */
-    @Test fun aChapterCachedJustAfterTheInstallIsReadAgain() {
-        holdingTheChange {
-            addons = listOf(addonRef())
-            watcher.listener.bookAdded(event(addonBook(target.initials.lowercase()), added = true))
-            cacheOldChapter()
+        val provider = StrongsOverlays.provider!!
+        var pending: (() -> Unit)? = event
+        StrongsOverlays.provider = StrongsOverlayProvider { book ->
+            provider.overlayFor(book).also { pending?.let { pending = null; it() } }
         }
-        assertEquals(taggedVerses, numbersShown())
+        try {
+            return numbersShown() to numbersShown()
+        } finally {
+            StrongsOverlays.provider = provider
+        }
     }
 
-    /** The chapter is dropped as late as possible, and the windows reload whatever happens before that. */
-    @Test fun aFailingIndexCheckNeitherKeepsTheOldChapterNorStopsTheReload() {
+    /** The render under way during the change ends after the caches were cleared, and must not put its chapter there. */
+    @Test fun aRenderUnderWayDuringTheChangeIsNotKept() = holdingTheChange {
+        val ref = addonRef()
+        val installed = numbersShownAround {
+            addons = listOf(ref)
+            watcher.listener.bookAdded(event(addonBook(target.initials), added = true))
+        }
+        assertEquals("install", 0 to taggedVerses, installed)
+        val removed = numbersShownAround {
+            addons = emptyList()
+            watcher.listener.bookRemoved(event(addonBook(target.initials), added = false))
+        }
+        assertEquals("removal", taggedVerses to 0, removed)
+    }
+
+    @Test fun aFailingIndexCheckDoesNotStopTheReload() {
         val listener = object : IndexStatusListener {
-            override fun statusChanged(ev: IndexStatusEvent?) {
-                cacheOldChapter()
-                error("listener of the index status")
-            }
+            override fun statusChanged(ev: IndexStatusEvent?) = error("listener of the index status")
         }
         val bible = target
         bible.indexStatus = IndexStatus.DONE // without a usable file, so the check changes it
@@ -445,6 +454,12 @@ class StrongsAddonLiveChangeTest {
         assertEquals("feature and numbers", true to taggedVerses, hasStrongs to numbersShown())
         awaitChange()
         assertEquals(IndexStatus.UNDONE, bible.indexStatus)
+        Books.installed().removeBook(Books.installed().getBook("Addon")!!)
+        awaitChange()
+        assertEquals("the first index fits again", IndexStatus.DONE, bible.indexStatus)
+
+        Books.installed().addBook(installedAddon(bible.initials))
+        awaitChange()
         FtsTestSupport.ensureIndexed(bible)
         assertIndexNamesTheAddon(bible)
     }

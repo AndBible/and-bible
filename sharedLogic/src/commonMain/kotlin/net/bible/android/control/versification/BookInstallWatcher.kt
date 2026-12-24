@@ -171,7 +171,7 @@ class BookInstallWatcher(
 
     /**
      * What is made from other caches goes last. In another order a window that reads in between would cache its chapter
-     * again with the old numbers.
+     * again with the old numbers. A render that is under way during this does not cache its chapter.
      */
     private fun clearAddonCaches() {
         addonCatalog.clearCaches()
@@ -201,13 +201,7 @@ class BookInstallWatcher(
         launcher.launch(STRONGS_KEY) {
             try {
                 val bibles = Books.installed().getBooks().filter { book -> targets.any { it.equals(book.initials, ignoreCase = true) } }
-                try {
-                    ftsIndexManager()?.revalidateIndexStatuses(bibles)
-                } finally {
-                    // A render that was under way during the event may have cached a chapter with the old numbers since.
-                    // One that is still under way can do so after this too.
-                    bibles.forEach { SwordContentFacade.evictBook(it.initials) }
-                }
+                ftsIndexManager()?.revalidateIndexStatuses(bibles)
             } finally {
                 targets.forEach(DocumentChanges::notifyStrongsAddonChanged)
             }

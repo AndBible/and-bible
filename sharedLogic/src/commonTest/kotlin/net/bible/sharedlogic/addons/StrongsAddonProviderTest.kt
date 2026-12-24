@@ -16,9 +16,9 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFails
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertSame
@@ -117,14 +117,92 @@ class StrongsAddonProviderTest {
         assertEquals(emptyList(), used, "of ${bytes.size} bytes")
     }
 
-    /** Damage that opening the file does not show. The number of the first failure is what a read of the Bible gets. */
-    @Test fun aFileThatFailsWhileReadingIsAbsentFromThenOn() {
+    /**
+     * Damage that opening the file does not show. The search index is made for the add-on by its name and version; if
+     * those went away with the first failure, the index would be outdated after every start of the app.
+     */
+    @Test fun anAddonThatFailsWhileReadingStaysButHasNoTags() {
         val path = database("damaged.sqlite3", verses = (1..2000).associate { "Gen.1.$it" to "0=H$it" })
         install("Addon", path)
         val overlay = assertNotNull(provider.overlayFor(bible))
         fs.write(path) { writeUtf8("overwritten") }
-        assertFails { overlay.tags("Gen.1.1") }
-        assertNull(provider.overlayFor(bible))
+        assertFalse(overlay.readFailed)
+        assertNull(overlay.tags("Gen.1.1"))
+        assertNull(overlay.tags("Gen.2.1"))
+        assertSame(overlay, provider.overlayFor(bible))
+        assertTrue(overlay.readFailed)
+
+        provider.clear()
+        database("whole.sqlite3", verses = mapOf("Gen.1.1" to "0=H1", "Gen.1.2" to "0=H2")).let { fs.atomicMove(it, path) }
+        assertNotEquals(overlay.fileStamp, provider.overlayFor(bible)?.fileStamp, "installed again")
+    }
+
+    /** One bad page spoils only the chapters on it. */
+    @Test fun aDamagedPageLeavesTheOtherChapters() {
+        val path = database("page.sqlite3", verses = (1..40).flatMap { c -> (1..50).map { "Gen.${c + 100}.$it" to "0=H$c" } }.toMap())
+        val bytes = fs.read(path) { readByteArray() }
+        // The page with the verses of a chapter in the middle; the pages of the other chapters stay whole.
+        val at = bytes.indexOf("Gen.120.25".encodeToByteArray())
+        bytes.fill(0x7F, at / 4096 * 4096, (at / 4096 + 1) * 4096)
+        fs.write(path) { write(bytes) }
+        install("Addon", path)
+        val overlay = assertNotNull(provider.overlayFor(bible))
+        assertNull(overlay.tags("Gen.120.25"))
+        assertEquals("0=H1", overlay.tags("Gen.101.1")?.tags)
+        assertEquals("0=H40", overlay.tags("Gen.140.50")?.tags)
+    }
+
+    private fun ByteArray.indexOf(part: ByteArray): Int =
+        (0..size - part.size).first { start -> part.indices.all { this[start + it] == part[it] } }
+
+    /** A database with these statements instead of the two tables of the format. */
+    private fun databaseOf(name: String, vararg sql: String): Path = (root / name).also { path ->
+        openSqlite(path.toString()).use { db -> sql.forEach(db::execSQL) }
+    }
+
+    private val meta = "CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)"
+    private val format = "INSERT INTO meta VALUES ('format', '1')"
+
+    /** A view or a generated column runs the SQL of its author, which can take for ever or fill the memory. */
+    @Test fun aFileWithoutPlainTablesIsIgnored() {
+        val verse = "CREATE TABLE verse (osisId TEXT PRIMARY KEY, chk INTEGER NOT NULL, tags TEXT NOT NULL) WITHOUT ROWID"
+        val used = listOf(
+            databaseOf("meta-view.sqlite3", "CREATE VIEW meta AS SELECT 'format' AS key, '1' AS value", verse),
+            databaseOf("verse-view.sqlite3", meta, format, "CREATE VIEW verse AS SELECT 'Gen.1.1' AS osisId, 1 AS chk, '0=H1' AS tags"),
+            databaseOf("generated.sqlite3", meta, format,
+                "CREATE TABLE verse (osisId TEXT PRIMARY KEY, chk INTEGER NOT NULL, tags TEXT AS (hex(zeroblob(10)))) WITHOUT ROWID"),
+            // A table of the file that looks like the list SQLite itself has of tables.
+            databaseOf("posing.sqlite3", meta, format, "CREATE VIEW verse AS SELECT 'Gen.1.1' AS osisId, 1 AS chk, '0=H1' AS tags",
+                "CREATE TABLE pragma_table_list (schema, type, name)",
+                "INSERT INTO pragma_table_list VALUES ('main', 'table', 'meta'), ('main', 'table', 'verse')"),
+        ).filter(::isUsed)
+        assertEquals(emptyList(), used.map { it.name })
+        assertTrue(isUsed(databaseOf("plain.sqlite3", meta, format, verse)))
+    }
+
+    @Test fun aTooBigFileIsIgnored() {
+        val path = database("big.sqlite3")
+        openSqlite(path.toString()).use { db ->
+            db.execSQL("CREATE TABLE other (x BLOB)")
+            db.execSQL("INSERT INTO other VALUES (zeroblob(65 * 1024 * 1024))")
+        }
+        assertFalse(isUsed(path))
+    }
+
+    @Test fun aBadRowMeansOnlyThatItsVerseHasNoTags() {
+        val path = databaseOf("rows.sqlite3", meta, format, "CREATE TABLE verse (osisId TEXT PRIMARY KEY, chk, tags) WITHOUT ROWID",
+            "INSERT INTO verse VALUES ('Gen.1.1', 1, '0=H1')", "INSERT INTO verse VALUES ('Gen.1.2', 1, NULL)",
+            "INSERT INTO verse VALUES ('Gen.1.3', NULL, '0=H1')", "INSERT INTO verse VALUES ('Gen.1.4', 'one', '0=H1')",
+            "INSERT INTO verse VALUES ('Gen.1.5', 1, x'00FF00')", "INSERT INTO verse VALUES ('Gen.1.6', 1, hex(zeroblob(1000000)))",
+            "INSERT INTO verse VALUES ('Gen.1.7', 1, '0=H7')",
+            // SQLite's length() of a text ends at a NUL.
+            "INSERT INTO verse VALUES ('Gen.1.8', 1, '0=H8' || char(0) || hex(zeroblob(1000000)))",
+            "INSERT INTO verse VALUES ('Gen.1.9' || hex(zeroblob(1000000)), 1, '0=H9')")
+        install("Addon", path)
+        val overlay = assertNotNull(provider.overlayFor(bible))
+        assertEquals(listOf(1, 7), (1..8).filter { overlay.tags("Gen.1.$it") != null })
+        assertNull(overlay.tags("Gen.1.9" + "0".repeat(2_000_000)))
+        assertFalse(overlay.readFailed, "nothing was unreadable")
     }
 
     @Test fun onlyTheInstalledBibleItselfHasTheAddon() {
@@ -182,7 +260,7 @@ class StrongsAddonProviderTest {
         assertNull(tags("Gen"))
         fs.delete(path)
         assertEquals("0=H1", tags("Gen.1.1"), "from the cache")
-        assertFails { tags("Gen.2.1") }
+        assertNull(tags("Gen.2.1"))
     }
 
     /** The installed books are listed outside the provider's lock, and the list can be older than a clear. */

@@ -128,7 +128,7 @@ object SwordEnvironmentInitialisation {
                 if (orphanIndexes > 0) Log.i(tag, "Deleted the search index files of $orphanIndexes uninstalled documents")
                 // Startup trusts the existence of an index file (it runs on Main); the full check belongs here.
                 val reset = net.bible.android.control.search.revalidateSearchIndexStatuses()
-                if (reset > 0) Log.i(tag, "Marked $reset documents with an unusable search index as not indexed")
+                if (reset > 0) Log.i(tag, "Marked $reset documents whose search index status was wrong")
             } catch (e: Exception) {
                 Log.e(tag, "Legacy Lucene index sweep failed", e)
             }
