@@ -74,6 +74,11 @@ class TextToSpeechNotificationManager : KoinComponent {
         private var instance: TextToSpeechNotificationManager? = null
         private var serviceRunning = false
 
+        /** Starts the foreground service; replaceable in tests, where the platform never refuses. */
+        internal var startService: (Context, Intent) -> Unit = { context, intent ->
+            ContextCompat.startForegroundService(context, intent)
+        }
+
         /** [refreshForLocale] on the live instance, if one exists (F114). */
         fun refreshInstanceForLocale() { instance?.refreshForLocale() }
     }
@@ -359,16 +364,18 @@ class TextToSpeechNotificationManager : KoinComponent {
             Log.i(TAG, "Already foreground")
             return
         }
-        serviceRunning = true
         val intent = Intent(app, ForegroundService::class.java)
         intent.action = ForegroundService.START_SERVICE
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            app.startForegroundService(intent)
-            Log.i(TAG, "Foreground service started")
+        try {
+            startService(app, intent)
+        } catch (e: IllegalStateException) {
+            // Android 12+ refuses it (ForegroundServiceStartNotAllowedException) when nothing the user did lets a
+            // background app start one. Speech goes on; the next start has to try again, so the service is not running.
+            Log.e(TAG, "Foreground service start refused", e)
+            return
         }
-        else {
-            app.startService(intent)
-        }
+        serviceRunning = true
+        Log.i(TAG, "Foreground service started")
     }
 
     private fun stopForeground(removeNotification: Boolean = false)
