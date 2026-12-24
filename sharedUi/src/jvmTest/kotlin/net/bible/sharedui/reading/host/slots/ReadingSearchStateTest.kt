@@ -16,6 +16,13 @@
  */
 package net.bible.sharedui.reading.host.slots
 
+import kotlin.io.path.createTempDirectory
+import net.bible.service.sword.epub.EpubSearch
+import net.bible.service.sword.epub.EpubSearchRow
+import net.bible.sharedcore.search.EpubResultRow
+import net.bible.sharedcore.search.EpubSearchService
+import net.bible.sharedcore.search.adjustSearchText
+import okio.Path.Companion.toOkioPath
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -95,13 +102,51 @@ class ReadingSearchStateTest {
         }
     }
 
+    /** Nothing chosen: absent, or the "" the iOS legacy-data migration writes for an absent string setting. */
     @Test
-    fun epubModeUsesTheClassicKeyAndFtsIsAbsent() {
+    fun epubSearchModeDefaultsToAllWords() {
+        for (stored in listOf(null, "", "NO_SUCH_MODE")) {
+            val settings = MapSettings(mutableMapOf("epubSearch-SearchType" to stored))
+            assertEquals(EpubSearchMode.ALL_WORDS, state(settings).epubSearchMode.value, "stored '$stored'")
+        }
+    }
+
+    /** #4353: the query of a user who never picked a search mode is not FTS5 syntax. */
+    @Test
+    fun anApostropheTypedWithNoStoredModeFindsItsHit() {
+        val dir = createTempDirectory("epub-search").toFile()
+        val index = EpubSearch(dir.resolve("search.db").toOkioPath())
+        index.createTable()
+        index.addContent(1, listOf(EpubSearchRow(0, "I don't know")))
+        index.commitIndex()
+        var hits: List<Int>? = null
+        val service = object : EpubSearchService {
+            override fun isIndexed(docId: String) = true
+            override suspend fun searchEpub(docId: String, query: String, mode: EpubSearchMode): List<EpubResultRow> {
+                hits = index.search(adjustSearchText(mode, query)).map { it.ordinal }
+                return emptyList()
+            }
+        }
+        val f = SearchFixture(epub = service)
+        try {
+            f.state.runEpubSearch("EPUB", "don't")
+            assertEquals(listOf(0), hits)
+        } finally {
+            f.state.dispose()
+            index.close()
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun epubModeUsesTheClassicKeyAndRawIsStoredExplicitly() {
         val settings = MapSettings(mutableMapOf("epubSearch-SearchType" to "PHRASE"))
         val s = state(settings)
         assertEquals(EpubSearchMode.PHRASE, s.epubSearchMode.value)
         s.persistEpubSearchMode(EpubSearchMode.FTS)
-        assertNull(settings.strings["epubSearch-SearchType"])
+        assertEquals("FTS", settings.strings["epubSearch-SearchType"])
+        s.reloadEpubSearchMode()
+        assertEquals(EpubSearchMode.FTS, s.epubSearchMode.value)
         // another surface changes it meanwhile; reload picks it up
         settings.strings["epubSearch-SearchType"] = "ANY_WORDS"
         s.reloadEpubSearchMode()

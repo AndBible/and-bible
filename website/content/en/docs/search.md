@@ -271,8 +271,8 @@ Strong's numbers.
 ### Searching EPUB books
 
 When the open document is an EPUB, the search bar's settings have a **Search type** list with four choices:
-`All words`, `Any word`, `Phrase` and `Raw query syntax`. EPUB search uses SQLite's FTS5 engine, not the engine
-used for Bibles.
+`All words`, `Any word`, `Phrase` and `Raw query syntax`. `All words` is selected until you choose another one, and
+AndBible remembers your choice. EPUB search uses SQLite's FTS5 engine, not the engine used for Bibles.
 
 In `All words`, `Any word` and `Phrase`, punctuation is safe to type: you can search for `8:18` or `don't`. In
 `All words` and `Any word`, end a word with `*` to find every word that starts with it, for example `bless*`.
