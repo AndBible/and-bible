@@ -125,6 +125,10 @@ test_with_listing_uploads_metadata() {
     local l; l=$(supply_line)
     case "$l" in *"--metadata_path $T/notes"*) ;; *) return "$(fail "no metadata_path: $l")" ;; esac
     case "$l" in *"--skip_upload_metadata false"*"--skip_upload_images false"*"--skip_upload_screenshots false"*) ;; *) return "$(fail "$l")" ;; esac
+    case "$l" in *"--sync_image_upload true"*) ;; *) return "$(fail "unchanged images are sent again: $l")" ;; esac
+    STUB_TRACK_beta="[1300]" run promote --from beta --to production --version-code 1300 --notes-dir "$T/notes" --with-listing --force-images
+    l=$(supply_line)
+    case "$l" in *"--sync_image_upload"*) return "$(fail "--force-images still syncs: $l")" ;; *"--skip_upload_screenshots false"*) ;; *) return "$(fail "force: $l")" ;; esac
 }
 test_notes_without_listing_skips_listing() {
     STUB_TRACK_beta="[1300]" run promote --from beta --to production --version-code 1300 --notes-dir "$T/notes"

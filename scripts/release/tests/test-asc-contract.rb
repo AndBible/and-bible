@@ -56,7 +56,9 @@ CANNED = {
   patch_app_info_localization: ->(**) { resp(res('appInfoLocalizations', 'il1', 'locale' => 'en-US')) },
   post_app_info_localization: ->(**) { resp(res('appInfoLocalizations', 'il2', 'locale' => 'en-US')) },
   get_app_screenshot_sets: lambda { |**|
-    old = Array($sc[:old_shots]).map { |i| res('appScreenshots', i) }
+    old = Array($sc[:old_shots]).each_with_index.map do |i, n|
+      res('appScreenshots', i, 'sourceFileChecksum' => Array($sc[:old_md5])[n], 'assetDeliveryState' => { 'state' => $sc[:old_state] || 'COMPLETE' })
+    end
     set = res('appScreenshotSets', 'ss0', { 'screenshotDisplayType' => 'APP_IPHONE_67' },
               'appScreenshots' => { 'data' => old.map { |o| { 'type' => 'appScreenshots', 'id' => o['id'] } } })
     resp($sc[:old_shots] ? [set] : [], old)
@@ -249,6 +251,25 @@ $sc = { old_shots: (1..10).map { |i| "o#{i}" } }
 run(prod)
 order = $calls.map(&:first).select { |n| %i[upload_screenshot delete_app_screenshot].include?(n) }
 check(order.first == :delete_app_screenshot && order.last == :upload_screenshot, "screenshots: full set cleared first: #{order.inspect}")
+# a set that already holds exactly the local files, in the same order and processed, is left alone
+order_of = -> { $calls.map(&:first).select { |n| %i[upload_screenshot delete_app_screenshot post_app_screenshot_set].include?(n) } }
+two = File.join(dir, 'shots-two')
+FileUtils.mkdir_p(File.join(two, 'en-US', 'APP_IPHONE_67'))
+%w[a b].each_with_index { |c, i| File.write(File.join(two, 'en-US', 'APP_IPHONE_67', "#{i + 1}.png"), c) }
+with_two = prod.each_with_index.map { |a, i| prod[i - 1] == '--screenshots' ? two : a }
+md5 = %w[a b].map { |c| Digest::MD5.hexdigest(c) }
+$sc = { old_shots: %w[o1 o2], old_md5: md5 }
+check(run(with_two) == { submitted: true }, 'unchanged screenshots: still submitted')
+check(order_of.call.empty?, "unchanged screenshots touched: #{order_of.call.inspect}")
+run(with_two + ['--force-screenshots'])
+check(order_of.call.count(:upload_screenshot) == 2 && order_of.call.count(:delete_app_screenshot) == 2, "--force-screenshots: #{order_of.call.inspect}")
+{ 'reordered' => { old_shots: %w[o1 o2], old_md5: md5.reverse }, 'one changed' => { old_shots: %w[o1 o2], old_md5: [md5[0], 'x'] },
+  'one missing' => { old_shots: %w[o1], old_md5: md5[0, 1] }, 'extra one' => { old_shots: %w[o1 o2 o3], old_md5: md5 + ['x'] },
+  'no checksum' => { old_shots: %w[o1 o2] }, 'failed processing' => { old_shots: %w[o1 o2], old_md5: md5, old_state: 'FAILED' } }.each do |name, sc|
+  $sc = sc
+  run(with_two)
+  check(order_of.call.count(:upload_screenshot) == 2 && order_of.call.count(:delete_app_screenshot) == sc[:old_shots].size, "screenshots #{name}: #{order_of.call.inspect}")
+end
 # a screenshot locale without a metadata folder is logged, not silently skipped
 $sc = {}
 extra = File.join(dir, 'shots4')

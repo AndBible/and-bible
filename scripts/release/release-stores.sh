@@ -5,14 +5,16 @@
 #
 # Usage:
 #   release-stores.sh promote --to beta|production [--platform android|ios|both] [--hold] [--from internal]
-#         [--rollout <f>] [--screenshots keep] [--dry-run]
+#         [--rollout <f>] [--screenshots keep|all] [--dry-run]
 #   release-stores.sh publish [--platform android|ios|both] [--rollout <f>] [--dry-run]
 #   release-stores.sh status  [--platform android|ios|both]
-#   (make release-promote TO=.. [PLATFORM= HOLD=1 FROM=internal ROLLOUT= SCREENSHOTS=keep DRY_RUN=1];
+#   (make release-promote TO=.. [PLATFORM= HOLD=1 FROM=internal ROLLOUT= SCREENSHOTS=keep|all DRY_RUN=1];
 #    make release-publish [PLATFORM= ROLLOUT= DRY_RUN=1]; make release-status [PLATFORM=])
 # promote  Android: play-promote.sh tracks -> source track check -> promote (rollout 1.0 unless --rollout; --hold = completed,
 #          managed publishing keeps it unpublished). iOS: asc.sh build -> beta | production (--hold = release type manual). Production needs the build in the public beta
 #          group with externalBuildState IN_BETA_TESTING (asc.sh --require-beta) unless --from internal.
+#          Production screenshots: only what differs from the store is uploaded (checksums); --screenshots all sends every image,
+#          --screenshots keep does not look at them (and skips the Play listing texts).
 # publish  iOS: asc.sh state, then release (only from PENDING_DEVELOPER_RELEASE). Android: --rollout <f> raises the production
 #          rollout (1.0 completes it); the marker android.rollout of a partial promote only prints a hint (never completes a rollout); without
 #          --rollout both possible next steps are printed. Whenever iOS is released while Android is wanted and no rollout is known, the
@@ -54,7 +56,7 @@ FASTLANE_IMAGES="${FASTLANE_IMAGES:-$REPO/scripts/store-shots/fastlane-images.sh
 valid_frac() { [[ "$1" =~ ^(0?\.[0-9]+|1(\.0+)?)$ ]] && ! [[ "$1" =~ ^0?\.0+$ ]]; }
 
 usage() {
-    echo "usage: release-stores.sh promote --to beta|production [--platform android|ios|both] [--hold] [--from internal] [--rollout F] [--screenshots keep] [--dry-run]" >&2
+    echo "usage: release-stores.sh promote --to beta|production [--platform android|ios|both] [--hold] [--from internal] [--rollout F] [--screenshots keep|all] [--dry-run]" >&2
     echo "       release-stores.sh publish [--platform ...] [--rollout F] [--dry-run] | status [--platform ...]" >&2
     exit 2
 }
@@ -71,7 +73,8 @@ while [ $# -gt 0 ]; do
     --hold) [ "$CMD" = promote ] || usage; HOLD=1; shift ;;
     --from) [ "$CMD" = promote ] && [ $# -ge 2 ] || usage; FROM="$2"; shift 2 ;;
     --rollout) [ "$CMD" != status ] && [ $# -ge 2 ] || usage; ROLLOUT="$2"; shift 2 ;;
-    --screenshots) [ "$CMD" = promote ] && [ "${2:-}" = keep ] || usage; SHOTS=keep; shift 2 ;;
+    --screenshots) [ "$CMD" = promote ] || usage
+        case "${2:-}" in keep|all) SHOTS="$2" ;; *) usage ;; esac; shift 2 ;;
     *) usage ;;
     esac
 done
@@ -189,7 +192,7 @@ if [ "$CMD" = promote ]; then
     fi
     if [ "$TO" = production ]; then
         [ -z "$SUFFIX" ] || miss "versionNameSuffix is '$SUFFIX': a production release needs an empty suffix (make bump-version SUFFIX=)"
-        if [ "$SHOTS" = check ]; then
+        if [ "$SHOTS" != keep ]; then
             if [ "$WANT_A" = 1 ] && ! out=$(check_shots android 2 "phone seven-inch ten-inch"); then
                 miss "store screenshots (android): $out; approve a set (#4021) or pass --screenshots keep"
             elif [ "$WANT_A" = 1 ] && ! out=$("$FASTLANE_IMAGES" --check --src "$SHOTS_DIR" --dest "$ANDROID_NOTES" 2>&1); then
@@ -265,12 +268,14 @@ android_promote() {
     args=(promote --from "$SRC_TRACK" --to "$TO" --version-code "$VC" --notes-dir "$ANDROID_NOTES" --out "$RUN_DIR/play")
     [ "$TO" != production ] || args+=(--rollout "$RO")   # play-promote refuses --rollout for --to beta
     [ "$TO" != production ] || [ "$SHOTS" = keep ] || args+=(--with-listing)
+    [ "$TO" != production ] || [ "$SHOTS" != all ] || args+=(--force-images)
     say "promote $SRC_TRACK -> $TO$([ "$TO" = production ] && echo " (rollout $RO)")"
     "$PLAY_PROMOTE" "${args[@]}" "${DF[@]}" || return 1
     if [ "$TO" = production ] && [ "$DRY" = 0 ]; then mkdir -p "$(dirname "$ROLLOUT_MARK")"; echo "$RO" > "$ROLLOUT_MARK"; fi
 }
 ios_promote() {
-    local rt=after-approval out rb=()
+    local rt=after-approval out rb=() shots=(--screenshots "$SHOTS_DIR/ios")
+    case "$SHOTS" in keep) shots=(--keep-screenshots) ;; all) shots+=(--force-screenshots) ;; esac
     say() { echo "[ios] $*" >&3; }
     [ "$HOLD" = 0 ] || rt=manual
     # Production goes out only from a build the maintainer has tested in the public beta; FROM=internal skips that check.
@@ -283,11 +288,7 @@ ios_promote() {
         "$ASC" beta "$VC" --whats-new "$IOS_WHATS_NEW" "${DF[@]}"
     else
         say "submit for App Store review (release type $rt)"
-        if [ "$SHOTS" = keep ]; then
-            "$ASC" production "$VC" --release-type "$rt" --metadata "$IOS_METADATA" --keep-screenshots "${rb[@]}" "${DF[@]}"
-        else
-            "$ASC" production "$VC" --release-type "$rt" --metadata "$IOS_METADATA" --screenshots "$SHOTS_DIR/ios" "${rb[@]}" "${DF[@]}"
-        fi
+        "$ASC" production "$VC" --release-type "$rt" --metadata "$IOS_METADATA" "${shots[@]}" "${rb[@]}" "${DF[@]}"
     fi
 }
 android_publish() {
@@ -416,7 +417,7 @@ retry_line() {   # retry_line <platform>
     [ "$HOLD" = 0 ] || extra="$extra HOLD=1 PLAY_MANAGED_PUBLISHING=on"
     [ "$FROM" != internal ] || extra="$extra FROM=internal"
     [ -z "$ROLLOUT" ] || extra="$extra ROLLOUT=$ROLLOUT"
-    [ "$SHOTS" != keep ] || extra="$extra SCREENSHOTS=keep"
+    [ "$SHOTS" = check ] || extra="$extra SCREENSHOTS=$SHOTS"
     echo "retry: make release-promote TO=$TO PLATFORM=$1$extra"
 }
 {

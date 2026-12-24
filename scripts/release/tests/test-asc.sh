@@ -126,12 +126,21 @@ test_production_manual_sets_release_type() {
     case "$l" in *"--version 6.0.1300"*"--build 2026.1210.151447"*"--release-type MANUAL"*"--metadata $T/meta"*"--keep-screenshots"*) ;; *) return "$(fail "$l")" ;; esac
     case "$l" in *"--review-info $T/review.yml"*"--encryption false"*"--third-party-content false"*"--idfa false"*) ;; *) return "$(fail "answers: $l")" ;; esac
 }
+test_force_screenshots_is_passed_on() {
+    STUB_JSON_state='{"state":null}' STUB_JSON_builds="$BUILDS" STUB_JSON_production='{"submitted":true}' \
+        run production 1300 --release-type manual --metadata "$T/meta" --screenshots "$T/shots" --force-screenshots
+    [ "$RC" = 0 ] || return "$(fail "rc=$RC $(cat "$T/out")")"
+    calls | grep '^asc.rb production' | grep -q -- "--screenshots $T/shots --force-screenshots" || return "$(fail "$(calls)")"
+    run production 1300 --release-type manual --metadata "$T/meta" --keep-screenshots --force-screenshots
+    [ "$RC" != 0 ] || return "$(fail "keep and force accepted together")"
+}
 test_production_after_approval() {
     STUB_JSON_state='{"state":"PREPARE_FOR_SUBMISSION"}' STUB_JSON_builds="$BUILDS" STUB_JSON_production='{"submitted":true}' \
         run production 1300 --release-type after-approval --metadata "$T/meta" --screenshots "$T/shots"
     [ "$RC" = 0 ] || return "$(fail "rc=$RC $(cat "$T/out")")"
     local l; l=$(calls | grep '^asc.rb production')
     case "$l" in *"--release-type AFTER_APPROVAL"*"--screenshots $T/shots"*) ;; *) return "$(fail "$l")" ;; esac
+    case "$l" in *"--force-screenshots"*) return "$(fail "forced by default: $l")" ;; esac
     [ "$(cat "$T/stdout")" = "submitted 6.0.1300 2026.1210.151447 type=after-approval" ] || return "$(fail "out: $(cat "$T/stdout")")"
 }
 test_production_refuses_missing_metadata_dir() {

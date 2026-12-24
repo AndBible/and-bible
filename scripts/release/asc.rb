@@ -10,7 +10,7 @@
 #   beta       --version V --build B --group G --whats-new F
 #                                                   -> {"already":bool,"review":"<externalBuildState>","submission_error":".."?}
 #   production --version V --build B --release-type MANUAL|AFTER_APPROVAL --metadata DIR
-#              (--screenshots DIR|--keep-screenshots) --review-info YML --encryption false --third-party-content false
+#              (--screenshots DIR [--force-screenshots]|--keep-screenshots) --review-info YML --encryption false --third-party-content false
 #              --idfa false                         -> {"submitted":true}
 #   release    --version 6.0.N                      -> {"released":true}
 # Env: ASC_KEY_FILE, ASC_KEY_ID, ASC_ISSUER_ID, ASC_APP_ID (bundle id org.andbible.ios; numeric app id 6774904527).
@@ -21,6 +21,7 @@
 # marketing version + upload date, and a build number is only ever used exactly as ASC returned it.
 # The review contact YAML keys are the gem's attribute names (contact_first_name, ..., demo_account_*, notes).
 
+require 'digest'
 require 'json'
 require 'optparse'
 require 'yaml'
@@ -146,7 +147,8 @@ def locale_dirs(metadata_dir)
   Dir.children(metadata_dir).sort.select { |d| File.directory?(File.join(metadata_dir, d)) && !SKIP_DIRS.include?(d) }
 end
 
-def upload_listing(app, ver, metadata_dir, screenshots_dir)
+def upload_listing(app, ver, metadata_dir, screenshots_dir, force_screenshots: false)
+  shot_sets = { unchanged: 0, uploaded: 0 }
   locs = ver.get_app_store_version_localizations
   info_locs = nil
   locale_dirs(metadata_dir).each do |locale|
@@ -174,11 +176,12 @@ def upload_listing(app, ver, metadata_dir, screenshots_dir)
     next unless screenshots_dir && File.directory?(File.join(screenshots_dir, locale))
 
     if loc
-      upload_screenshots(loc, File.join(screenshots_dir, locale))
+      upload_screenshots(loc, File.join(screenshots_dir, locale), force_screenshots, shot_sets)
     else
       warn "screenshots for #{locale} skipped: no version localization (the locale has no listing text to create one)"
     end
   end
+  warn "screenshot sets: #{shot_sets[:unchanged]} unchanged, #{shot_sets[:uploaded]} uploaded" if screenshots_dir
   warn_unmatched_screenshot_locales(metadata_dir, screenshots_dir)
 end
 
@@ -213,7 +216,14 @@ end
 
 MAX_SHOTS_PER_SET = 10
 
-def upload_screenshots(loc, dir)
+# True when the store's set already holds exactly these files: same order, same MD5 (Apple keeps the uploaded file's
+# checksum, also on a version that inherited its screenshots) and all processed. Anything unknown counts as different.
+def same_screenshots?(old, files)
+  old.all?(&:complete?) && old.map(&:source_file_checksum) == files.map { |f| Digest::MD5.file(f).hexdigest }
+end
+
+# Replaces the sets that differ from the local files; an unchanged set is left alone unless force.
+def upload_screenshots(loc, dir, force, counts)
   return unless File.directory?(dir)
 
   sets = loc.get_app_screenshot_sets
@@ -227,6 +237,11 @@ def upload_screenshots(loc, dir)
     # Upload the new shots first and delete the old ones after, so a failed upload leaves the old set instead of an empty
     # one. A set holds at most 10 shots: when old and new together would not fit, clear it first (nothing else is possible).
     old = (set.app_screenshots || []).dup
+    if !force && same_screenshots?(old, files)
+      counts[:unchanged] += 1
+      next
+    end
+    counts[:uploaded] += 1
     old.each(&:delete!) if old.size + files.size > MAX_SHOTS_PER_SET
     files.each { |f| set.upload_screenshot(path: f, wait_for_processing: true) }
     old.each(&:delete!) if old.size + files.size <= MAX_SHOTS_PER_SET
@@ -252,7 +267,7 @@ end
 def production(app, o)
   validate_screenshots(o[:keep_screenshots] ? nil : o[:screenshots])
   ver = find_version(app, o[:version]) || create_version(app, o[:version])
-  upload_listing(app, ver, o[:metadata], o[:keep_screenshots] ? nil : o[:screenshots])
+  upload_listing(app, ver, o[:metadata], o[:keep_screenshots] ? nil : o[:screenshots], force_screenshots: o[:force_screenshots])
   build = find_build(app, o[:version], o[:build])
   ver.select_build(build_id: build.id)
   ver.update(attributes: { releaseType: o[:release_type] })
@@ -299,6 +314,7 @@ def parse_opts(argv)
     p.on('--metadata D') { |v| opts[:metadata] = v }
     p.on('--screenshots D') { |v| opts[:screenshots] = v }
     p.on('--keep-screenshots') { opts[:keep_screenshots] = true }
+    p.on('--force-screenshots') { opts[:force_screenshots] = true }
     p.on('--review-info Y') { |v| opts[:review_info] = v }
     p.on('--encryption B') { |v| opts[:encryption] = v == 'true' }
     p.on('--third-party-content B') { |v| opts[:third_party] = v == 'true' }
