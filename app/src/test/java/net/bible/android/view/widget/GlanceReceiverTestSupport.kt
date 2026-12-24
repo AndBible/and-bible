@@ -17,6 +17,7 @@
 package net.bible.android.view.widget
 
 import android.content.BroadcastReceiver
+import org.koin.dsl.onClose
 
 /**
  * Runs a Glance receiver callback the way a real broadcast does, and waits for its work.
@@ -45,3 +46,13 @@ internal fun android.content.Context.placeWidget(id: Int, receiver: Class<*>) {
     org.robolectric.Shadows.shadowOf(manager).addInstalledProvider(android.appwidget.AppWidgetProviderInfo().apply { provider = component })
     manager.bindAppWidgetIdIfAllowed(id, component)
 }
+
+/**
+ * Puts the app's own producer binding back after a test replaced it. A new definition, never the earlier instance: the
+ * fixture drops the instance after each test because it holds that test's coroutine scope, and one handed out by a
+ * definition would survive that and fail later tests of the same JVM.
+ */
+internal fun rebindSpeakWidgetStateProducer() = org.koin.core.context.loadKoinModules(org.koin.dsl.module {
+    single { net.bible.android.control.widget.SpeakWidgetStateProducer(get<net.bible.sharedcore.platform.AppCoroutineScope>(), get(), get()) }
+        .onClose { it?.close() }
+})

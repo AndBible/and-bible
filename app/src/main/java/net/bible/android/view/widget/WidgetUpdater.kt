@@ -26,7 +26,6 @@ import androidx.glance.GlanceId
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.provideContent
-import androidx.glance.appwidget.updateAll
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -183,11 +182,26 @@ object WidgetUpdater {
     }
 
     private suspend fun refreshPlayers(context: Context) {
-        redrawPlaced(
-            context, SpeakGlanceWidget(), SpeakWidgetManager.SmallSpeakControlWidget::class.java,
-            SpeakWidgetManager.MiddleSpeakControlWidget::class.java, SpeakWidgetManager.LargeSpeakControlWidget::class.java,
-        )
-        redrawPlaced(context, SpeakTextGlanceWidget(), SpeakWidgetManager.SpeakTextControlWidget::class.java)
+        attempt("Speak") {
+            redrawPlaced(
+                context, SpeakGlanceWidget(), SpeakWidgetManager.SmallSpeakControlWidget::class.java,
+                SpeakWidgetManager.MiddleSpeakControlWidget::class.java, SpeakWidgetManager.LargeSpeakControlWidget::class.java,
+            )
+        }
+        attempt("Speak with text") {
+            redrawPlaced(context, SpeakTextGlanceWidget(), SpeakWidgetManager.SpeakTextControlWidget::class.java)
+        }
+    }
+
+    /** Runs [draw], which draws the widgets of one [kind]; a failure is logged, so the other kinds are still drawn. */
+    private suspend fun attempt(kind: String, draw: suspend () -> Unit) {
+        try {
+            draw()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e(TAG, "Could not redraw the $kind widgets", e)
+        }
     }
 
     /** Redraws one placed widget; replaceable in tests. */
@@ -223,7 +237,12 @@ object WidgetUpdater {
         sentRows = rows // only now: a failed update is sent again with the next state
     }
 
-    /** Redraws the Listening list. Its rows are fetched apart: a list that is already on screen keeps the ones it has. */
+    /**
+     * Redraws the Listening list. Its rows are fetched apart: a list that is already on screen keeps the ones it has.
+     *
+     * On Android 15+ that can send the rows twice. The drawing carries them only where the platform's
+     * `remoteAdapterConversion` flag is on; it is off in AOSP's first Android 15 release, and an app cannot read it.
+     */
     private suspend fun refreshListeningList(context: Context, hasRows: Boolean) {
         ListeningListWidget.updateAll(context)
         if (hasRows) ListeningListRows.refresh(context)
@@ -232,7 +251,7 @@ object WidgetUpdater {
     /** Redraws all four widgets. */
     suspend fun refreshAll(context: Context) {
         refreshPlayers(context)
-        refreshListeningList(context, hasRows = true)
-        VerseGlanceWidget().updateAll(context)
+        attempt("Listening list") { refreshListeningList(context, hasRows = true) }
+        attempt("Verse") { redrawPlaced(context, VerseGlanceWidget(), VerseWidgetReceiver::class.java) }
     }
 }

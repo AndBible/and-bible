@@ -71,7 +71,7 @@ class WidgetStartupTest {
             assertEquals("stop() resolved (built) the speak widget state producer", 0, resolutions)
         } finally {
             org.koin.core.context.unloadKoinModules(counting)
-            org.koin.core.context.loadKoinModules(org.koin.dsl.module { single<SpeakWidgetStateProducer> { original } })
+            rebindSpeakWidgetStateProducer()
         }
     }
 
@@ -175,6 +175,23 @@ class WidgetStartupTest {
             context.placeWidget(3, SpeakWidgetManager.SpeakTextControlWidget::class.java)
             WidgetUpdater.refreshAll(context)
             assertEquals(listOf(2, 3, 0), drawn)
+        } finally {
+            WidgetUpdater.redraw = original
+            ListeningListWidget.updateAll = originalList
+        }
+    }
+
+    @Test fun aKindThatCannotBeDrawnDoesNotStopTheOtherKinds() = runBlocking {
+        val drawn = mutableListOf<Int>()
+        val original = WidgetUpdater.redraw
+        val originalList = ListeningListWidget.updateAll
+        WidgetUpdater.redraw = { _, context, id -> drawn += androidx.glance.appwidget.GlanceAppWidgetManager(context).getAppWidgetId(id) }
+        ListeningListWidget.updateAll = { throw IllegalStateException("database is locked") }
+        try {
+            context.placeWidget(1, SpeakWidgetManager.LargeSpeakControlWidget::class.java)
+            context.placeWidget(2, VerseWidgetReceiver::class.java)
+            WidgetUpdater.refreshAll(context)
+            assertEquals("the Verse widget comes after the Listening list", listOf(1, 2), drawn)
         } finally {
             WidgetUpdater.redraw = original
             ListeningListWidget.updateAll = originalList

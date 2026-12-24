@@ -18,32 +18,9 @@ import kotlin.coroutines.CoroutineContext
 
 /** A system font-size change must request fresh RemoteViews, even without a SpeakWidgetManager. */
 @RunWith(RobolectricTestRunner::class)
-@Config(
-    application = TestBibleApplication::class, sdk = [TEST_SDK],
-    shadows = [WidgetFontScaleChangeTest.WidgetUpdates::class],
-    instrumentedPackages = ["androidx.glance.appwidget.GlanceAppWidgetKt"],
-)
+@Config(application = TestBibleApplication::class, sdk = [TEST_SDK])
 class WidgetFontScaleChangeTest {
-    /** Stop at the external Glance/WorkManager boundary, not at our application's coroutine launch. */
-    @org.robolectric.annotation.Implements(
-        className = "androidx.glance.appwidget.GlanceAppWidgetKt", isInAndroidSdk = false,
-    )
-    class WidgetUpdates {
-        companion object {
-            val requested = mutableListOf<Class<*>>()
-
-            @JvmStatic
-            @org.robolectric.annotation.Implementation
-            fun updateAll(
-                widget: androidx.glance.appwidget.GlanceAppWidget,
-                context: android.content.Context,
-                continuation: kotlin.coroutines.Continuation<Unit>,
-            ): Any {
-                requested += widget.javaClass
-                return Unit
-            }
-        }
-    }
+    private val requested = mutableListOf<Class<*>>()
 
     /** Counts the redraws a switch to dark mode asks for. */
     private fun redrawsOfANightSwitch(): Int {
@@ -90,14 +67,14 @@ class WidgetFontScaleChangeTest {
         val scope = AppCoroutineScope(SupervisorJob() + dispatcher)
         val override = module { single<AppCoroutineScope> { scope } }
         koin.loadModules(listOf(override))
-        WidgetUpdates.requested.clear()
         val listening = net.bible.android.view.widget.ListeningListWidget
         val originalUpdate = listening.updateAll
         val originalRedraw = net.bible.android.view.widget.WidgetUpdater.redraw
-        net.bible.android.view.widget.WidgetUpdater.redraw = { widget, _, _ -> WidgetUpdates.requested += widget.javaClass }
+        net.bible.android.view.widget.WidgetUpdater.redraw = { widget, _, _ -> requested += widget.javaClass }
         app.placeWidget(1, net.bible.android.activity.SpeakWidgetManager.LargeSpeakControlWidget::class.java)
         app.placeWidget(2, net.bible.android.activity.SpeakWidgetManager.SpeakTextControlWidget::class.java)
-        listening.updateAll = { WidgetUpdates.requested += listening.javaClass }
+        app.placeWidget(3, net.bible.android.view.widget.VerseWidgetReceiver::class.java)
+        listening.updateAll = { requested += listening.javaClass }
         try {
             val config = Configuration(app.resources.configuration)
             app.onConfigurationChanged(config)
@@ -117,7 +94,7 @@ class WidgetFontScaleChangeTest {
                 net.bible.android.view.widget.ListeningListWidget::class.java,
                 net.bible.android.view.widget.VerseGlanceWidget::class.java,
             )
-            assertEquals("both scale changes request all four widget updates", allWidgets + allWidgets, WidgetUpdates.requested)
+            assertEquals("both scale changes request all four widget updates", allWidgets + allWidgets, requested)
         } finally {
             listening.updateAll = originalUpdate
             net.bible.android.view.widget.WidgetUpdater.redraw = originalRedraw
@@ -125,7 +102,6 @@ class WidgetFontScaleChangeTest {
             while (pending.isNotEmpty()) pending.removeAt(0).run()
             koin.unloadModules(listOf(override))
             original.restore()
-            WidgetUpdates.requested.clear()
         }
     }
 }
