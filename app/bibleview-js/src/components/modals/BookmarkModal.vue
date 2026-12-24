@@ -46,11 +46,13 @@
 
     <EditableText
         v-if="!infoShown"
+        :key="bookmark?.id"
+        ref="noteEditor"
         constraint-display-height
         :text="bookmarkNotes || ''"
         :content-type="bookmark?.notesContentType"
         :note-editor-context="bookmark ? { entityType: 'BOOKMARK_NOTE', entityId: bookmark.id } : null"
-        @save="changeNote"
+        v-on="{save: noteSaver(bookmark)}"
         :show-placeholder="!readOnly"
         :read-only="readOnly"
         :edit-directly="editDirectly"
@@ -112,7 +114,7 @@ import EditableText from "@/components/EditableText.vue";
 import LabelList from "@/components/LabelList.vue";
 import BookmarkText from "@/components/BookmarkText.vue";
 import BookmarkButtons from "@/components/BookmarkButtons.vue";
-import {clickWaiter} from "@/utils";
+import {clickWaiter, isInDialogs, setupDocumentEventListener} from "@/utils";
 import {sortBy} from "lodash";
 import {androidKey, globalBookmarksKey, locateTopKey} from "@/types/constants";
 import {BaseBookmark} from "@/types/client-objects";
@@ -153,7 +155,24 @@ const customIcon = computed(() => {
 const bookmarkNotes = computed(() => bookmark.value?.notes ?? null);
 // An add-on collection bookmark is read-only: its note is shown, never edited, and its labels do not change.
 const readOnly = computed(() => isAddonBookmark(bookmark.value));
-let originalNotes: string | null = null;
+const noteEditor = ref<InstanceType<typeof EditableText> | null>(null);
+
+// While the note is edited, a tap outside the dialogs only ends the editing, which saves the text; the next one closes
+// the note (#4367). Capture phase: the tap must not also open a link or select a verse behind the note.
+// A mouse selection dragged out of the note ends in a click outside it, which is not a tap outside.
+let pressedInDialogs = false;
+setupDocumentEventListener("mousedown", (event: MouseEvent) => {
+    pressedInDialogs = isInDialogs(event);
+}, true);
+setupDocumentEventListener("click", (event: MouseEvent) => {
+    const dragged = pressedInDialogs;
+    pressedInDialogs = false;
+    if (!showBookmark.value || !noteEditor.value?.editMode) return;
+    if (isInDialogs(event)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (!dragged) noteEditor.value.editMode = false;
+}, true);
 
 type BookmarkOpenIntent = {
     id: IdType;
@@ -183,7 +202,6 @@ function openPendingBookmark() {
         return;
     }
     bookmarkId.value = intent.id;
-    originalNotes = bm.notes;
     const addon = isAddonBookmark(bm);
     infoShown.value = addon ? (intent.openInfo || !bm.notes) : !intent.openNotes && (intent.openInfo || !bm.notes);
     editDirectly.value = !addon && !infoShown.value && !bm.notes;
@@ -213,20 +231,20 @@ setupEventBusListener("bookmark_clicked", (
 
 function closeBookmark() {
     cancelPendingOpen();
+    // An editor that goes away saves its unsaved text itself (noteSaver). Saving bookmarkNotes here could write an older
+    // text over it: that is what native last sent back, which lags behind the edits.
     showBookmark.value = false;
-    if (originalNotes !== bookmarkNotes.value) {
-        android.saveBookmarkNote(bookmark.value!, bookmarkNotes.value);
-    }
-
-    originalNotes = null;
 }
 
 const {adjustedColor, strings, sprintf, formatTimestamp, appSettings} = useCommon();
 
-const changeNote = (text: string) => {
-    if (bookmark.value) {
-        android.saveBookmarkNote(bookmark.value, text);
-    }
+/**
+ * The save handler of the editor rendered for [target]. An editor also saves when it goes away, and by then
+ * [bookmark] can be another one, or none: clear_document closes the note and clears the bookmarks in one tick. So the
+ * handler is made in the render, for that render's bookmark. Native skips a bookmark deleted meanwhile.
+ */
+function noteSaver(target: BaseBookmark) {
+    return (text: string) => android.saveBookmarkNote(target, text);
 }
 
 const originalBookLink = computed<string>(() => {

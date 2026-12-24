@@ -354,6 +354,7 @@ object HostReadingWindows {
             a.session.emit(BibleViewEvents.closeModals())
             a.session.modalOpen = false
             a.session.editingTextInJs = false
+            a.session.lastPressInModal = false
             a.session.contentVisible = false
             attachView(a, window)
             a.relay.start()

@@ -65,6 +65,9 @@ internal class IosReadingGestureRecognisers(
     private val windowId: String,
     private val webView: WKWebView,
     private val gestures: HostReadingGestures,
+    private val isEditing: () -> Boolean,
+    /** Whether the last press the page has reported landed inside an open modal. */
+    private val lastPressInModal: () -> Boolean,
     /** Sends an event to the page through the window's session, the channel of every other native-to-page event. */
     private val emit: (JsCall) -> Unit,
 ) : NSObject(), UIGestureRecognizerDelegateProtocol {
@@ -153,6 +156,10 @@ internal class IosReadingGestureRecognisers(
                 )
             }
         }
+        // UIKit asks this for each of the two touches, before the page gets it; only the double tap needs two.
+        if (gestureRecognizer is UITapGestureRecognizer && gestureRecognizer.numberOfTapsRequired == 2uL) {
+            gestures.onDoubleTapPress(isEditing(), previousPressInModal = lastPressInModal())
+        }
         return true
     }
 
@@ -169,7 +176,7 @@ internal class IosReadingGestureRecognisers(
     /** A double tap that toggled full screen is reported to the page, which undoes its margin page turns (#4083). */
     @ObjCAction
     fun doubleTapped(sender: UIGestureRecognizer) {
-        if (gestures.onDoubleTap()) emit(BibleViewEvents.doubleTap())
+        if (gestures.onDoubleTap(isEditing())) emit(BibleViewEvents.doubleTap())
     }
 
     @ObjCAction

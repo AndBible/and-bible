@@ -130,6 +130,7 @@ object BibleBridgeDecoder {
         "setBookmarkCustomIcon" to Entry("Ss") { a, b -> b.setBookmarkCustomIcon(a.str(0), a.strOrNull(1)) },
         "setGenericBookmarkCustomIcon" to Entry("Ss") { a, b -> b.setGenericBookmarkCustomIcon(a.str(0), a.strOrNull(1)) },
         "reportModalState" to Entry("B") { a, b -> b.reportModalState(a.bool(0)) },
+        "reportPressInModal" to Entry("B") { a, b -> b.reportPressInModal(a.bool(0)) },
         "setBookmarkWholeVerse" to Entry("SB") { a, b -> b.setBookmarkWholeVerse(a.str(0), a.bool(1)) },
         "setGenericBookmarkWholeVerse" to Entry("SB") { a, b -> b.setGenericBookmarkWholeVerse(a.str(0), a.bool(1)) },
         "toggleCompareDocument" to Entry("S") { a, b -> b.toggleCompareDocument(a.str(0)) },

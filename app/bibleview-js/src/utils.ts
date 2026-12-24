@@ -45,6 +45,11 @@ export function setupDocumentEventListener(
     onUnmounted(() => document.removeEventListener(eventType, handler, options))
 }
 
+/** Whether [event] hit an open dialog: the element all of them are teleported to is itself empty and has no size. */
+export function isInDialogs(event: Event): boolean {
+    return !!(event.target as Element | null)?.closest("#modals");
+}
+
 export function setupElementEventListener(
     elementRef: Ref<HTMLElement | null>,
     eventType: string,

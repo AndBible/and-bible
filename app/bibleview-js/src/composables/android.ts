@@ -98,6 +98,7 @@ export type BibleJavascriptInterface = {
     toggleBookmarkLabel: (bookmarkId: IdType, labelId: IdType) => void,
     toggleGenericBookmarkLabel: (bookmarkId: IdType, labelId: IdType) => void,
     reportModalState: (value: boolean) => void,
+    reportPressInModal: (value: boolean) => void,
     setBookmarkWholeVerse: (bookmarkId: IdType, value: boolean) => void,
     setGenericBookmarkWholeVerse: (bookmarkId: IdType, value: boolean) => void,
     setBookmarkCustomIcon: (bookmarkId: IdType, value: Nullable<string>) => void,
@@ -593,6 +594,10 @@ export function useAndroid({bookmarks}: { bookmarks: Ref<BaseBookmark[]> }, conf
         window.android.reportModalState(value)
     }
 
+    function reportPressInModal(value: boolean) {
+        window.android.reportPressInModal(value)
+    }
+
     function toggleCompareDocument(docId: string) {
         window.android.toggleCompareDocument(docId);
     }
@@ -712,6 +717,7 @@ export function useAndroid({bookmarks}: { bookmarks: Ref<BaseBookmark[]> }, conf
         setAsPrimaryLabel,
         toggleBookmarkLabel,
         reportModalState,
+        reportPressInModal,
         setBookmarkWholeVerse,
         setCustomIcon,
         setEditAction,

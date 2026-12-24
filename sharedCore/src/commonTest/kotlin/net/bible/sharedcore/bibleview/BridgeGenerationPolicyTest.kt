@@ -55,7 +55,7 @@ class BridgeGenerationPolicyTest {
         val mustPass = setOf(
             "saveBookmarkNote", "saveGenericBookmarkNote", "updateStudyPadTextEntry", "updateStudyPadTextEntryText",
             "saveMyDocumentPageContent", "updateBookmarkToLabel", "updateGenericBookmarkToLabel",
-            "setClientReady", "setEditing", "reportModalState", "console",
+            "setClientReady", "setEditing", "reportModalState", "reportPressInModal", "console",
         )
         assertEquals(emptySet(), mustPass intersect BridgeGenerationPolicy.guarded)
         assertEquals(emptySet(), mustPass - BridgeGenerationPolicy.unguarded)

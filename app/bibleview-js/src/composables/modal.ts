@@ -18,6 +18,7 @@
 import {computed, onUnmounted, reactive, Ref, watch} from "vue";
 import {setupEventBusListener} from "@/eventbus";
 import {useAndroid} from "@/composables/android";
+import {setupDocumentEventListener} from "@/utils";
 
 export type ModalOpts = {
     blocking: boolean
@@ -58,7 +59,8 @@ export function useModal(android: ReturnType<typeof useAndroid>) {
 
     /**
      * Registers a popup whose visibility is [open]. While it is open the page reports a modal to native, so Back
-     * (and desktop Escape) closes the popup through close_modals instead of navigating away.
+     * (and desktop Escape) closes the popup through close_modals instead of navigating away. Its element has the class
+     * `document-popup`, so that a double tap inside it is not the full screen toggle (#4367).
      */
     function registerPopup(open: Ref<boolean>) {
         const close = () => { open.value = false };
@@ -76,6 +78,14 @@ export function useModal(android: ReturnType<typeof useAndroid>) {
     })
 
     watch(() => modalOpen.value || popupCloseArray.length > 0, v => android.reportModalState(v), {flush: "sync"})
+
+    // Native toggles full screen on a double tap, except inside a dialog (#4367). It cannot see where the dialogs are, and
+    // an open one alone says nothing: a tap on any verse opens the verse menu. Every press is reported, not only the
+    // changes: native forgets the last one when it gives this page to another window.
+    // Pointer events: a mouse press sends no touchstart. Capture phase: a dialog may stop the event.
+    setupDocumentEventListener("pointerdown", (event: PointerEvent) => {
+        android.reportPressInModal(!!(event.target as Element | null)?.closest("#modals, .document-popup"));
+    }, {capture: true, passive: true});
 
     return {register, registerPopup, closeModals, modalOpen}
 }

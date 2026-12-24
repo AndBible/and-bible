@@ -414,6 +414,8 @@ mobile, but disabled by default when running the iPad app on a Mac. Change it in
 choice is kept. Double-tapping still exits fullscreen when the setting is off.
 The text stays where it was when you enter or leave fullscreen, also when you
 double-tap the left or right margin, where a single tap scrolls one page.
+While you edit a note, a double tap does not change fullscreen. Neither does a double tap
+inside an open panel or menu; double-tap the Bible text beside it instead.
 On iPhone and iPad, you can also tap the exit-fullscreen button at the upper right.
 
 In the desktop app, double-click does not toggle fullscreen and the double-tap

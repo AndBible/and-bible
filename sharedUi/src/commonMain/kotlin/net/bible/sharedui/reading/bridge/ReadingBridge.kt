@@ -318,6 +318,11 @@ class ReadingBridge(
         session.modalOpen = value
     }
 
+    override fun reportPressInModal(value: Boolean) {
+        if (session.isDisposed) return
+        session.lastPressInModal = value
+    }
+
     override fun onKeyDown(key: String) {
         if (session.isDisposed) return
         Log.i(TAG, "key $key")

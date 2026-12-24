@@ -112,6 +112,7 @@ const close = {
     icon: icon(faTimes).html,
     class: "end",
     title: 'Close',
+    managesFocus: true,
     result: () => {
         save();
         emit('close')
@@ -122,6 +123,7 @@ const bibleLink = {
     name: 'bibleLink',
     icon: icon(faBible).html,
     title: 'Insert bible reference',
+    managesFocus: true,
     result: async () => {
         const originalRange = document.getSelection()?.getRangeAt(0);
         //Always add the "en" language, so at least the english parser always exists.
@@ -178,6 +180,7 @@ watch(editText, debounce(save, 2000))
 const aiAction = {
     icon: icon(faRobot).html,
     title: 'AI',
+    managesFocus: true,
     result: () => {
         if (!props.noteEditorContext) return;
         save();
@@ -224,8 +227,8 @@ onMounted(() => {
             dirty.value = true;
         },
         actions: [
-            'bold', 'italic', 'underline', divider, oList, uList, divider, outdent, indent, divider, bibleLink, divider,
-            ...(props.noteEditorContext && appSettings.llmConfigured ? [aiAction] : []),
+            'bold', 'italic', 'underline', divider, oList, uList, divider, outdent, indent, divider, bibleLink,
+            ...(props.noteEditorContext && appSettings.llmConfigured ? [divider, aiAction] : []),
             close
         ],
     });
@@ -269,24 +272,6 @@ const {sprintf} = useCommon();
   padding: 0 7px 5px 7px;
   z-index: 1;
   position: relative;
-}
-
-.pell-button {
-  width: pell.$pell-button-width * 0.9;
-  height: pell.$pell-button-height * 0.9;
-  margin: 0 1px 0 1px;
-
-  &.end {
-    position: absolute;
-
-    [dir=ltr] & {
-      right: 0;
-    }
-
-    [dir=rtl] & {
-      left: 0;
-    }
-  }
 }
 
 .header {

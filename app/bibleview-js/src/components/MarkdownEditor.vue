@@ -41,7 +41,8 @@
         v-model="editText"
         @keydown="handleKeyDown"
     />
-    <div ref="actionbarEl" class="pell-actionbar">
+    <!-- mousedown: a press on the bar leaves the focus, and so the keyboard, in the text (#4367) -->
+    <div ref="actionbarEl" class="pell-actionbar" @mousedown.prevent>
       <div ref="headingWrapperEl" class="md-popup-wrapper">
         <button class="pell-button" @click="toggleMenu('heading')"><FontAwesomeIcon :icon="faHeading"/></button>
         <div v-if="showHeadingMenu" class="md-popup-menu" :style="popupMenuStyle">
@@ -72,8 +73,10 @@
       <button class="pell-button" :disabled="!canUndo" @click="undo"><FontAwesomeIcon :icon="faUndo"/></button>
       <button class="pell-button" :disabled="redoStack.length === 0" @click="redo"><FontAwesomeIcon :icon="faRedo"/></button>
       <button class="pell-button" @click="insertBibleLink"><FontAwesomeIcon :icon="faBible"/></button>
-      <span class="pell-divider"/>
-      <button v-if="noteEditorContext && appSettings.llmConfigured" class="pell-button" @click="triggerAi"><FontAwesomeIcon :icon="faRobot"/></button>
+      <template v-if="noteEditorContext && appSettings.llmConfigured">
+        <span class="pell-divider"/>
+        <button class="pell-button" @click="triggerAi"><FontAwesomeIcon :icon="faRobot"/></button>
+      </template>
       <button class="pell-button end" @click="closeEditor"><FontAwesomeIcon :icon="faTimes"/></button>
     </div>
     <div class="saved-notice" v-if="!dirty">
