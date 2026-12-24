@@ -136,10 +136,6 @@ const isCompleted = computed(() => {
   return scrambledWords.value.every(word => word.used);
 });
 
-watch(isCompleted, (completed) => {
-  if (completed) emit('memorize-completed');
-});
-
 /** Not a watcher: hideUsedButtons also follows synced settings, which must not be sent back as a local edit (#4356). */
 function toggleHideUsedButtons() {
     hideUsedButtons.value = !hideUsedButtons.value;
@@ -246,6 +242,8 @@ function selectWord(buttonIndex: number, wordObj: WordObject) {
         
         // Save state after successful word selection
         saveState();
+        // Reported from the user's action, not by watching isCompleted: restoring a finished state sets it too (#4360).
+        if (isCompleted.value) emit('memorize-completed');
     } else {
         // Incorrect word selected
         scrambledWords.value[buttonIndex].incorrect = true;
