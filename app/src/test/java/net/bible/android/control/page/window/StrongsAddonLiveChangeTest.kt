@@ -322,7 +322,7 @@ class StrongsAddonLiveChangeTest {
 
     /**
      * What was rendered before is cached. A window that reads between any two steps of the clearing must not bring it
-     * back. The change is held, because it evicts the chapter once more and would hide a wrong order.
+     * back. The change is held, so that nothing but the clearing itself is tested.
      */
     @Test fun theCachedChapterGetsAndLosesTheNumbers() = holdingTheChange {
         assertEquals(0, numbersShown())

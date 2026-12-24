@@ -18,6 +18,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertSame
@@ -125,9 +126,15 @@ class StrongsAddonProviderTest {
         install("Addon", path)
         val overlay = assertNotNull(provider.overlayFor(bible))
         fs.write(path) { writeUtf8("overwritten") }
+        assertFalse(overlay.readFailed)
         assertNull(overlay.tags("Gen.1.1"))
         assertNull(overlay.tags("Gen.2.1"))
         assertSame(overlay, provider.overlayFor(bible))
+        assertTrue(overlay.readFailed)
+
+        provider.clear()
+        database("whole.sqlite3", verses = mapOf("Gen.1.1" to "0=H1", "Gen.1.2" to "0=H2")).let { fs.atomicMove(it, path) }
+        assertNotEquals(overlay.fileStamp, provider.overlayFor(bible)?.fileStamp, "installed again")
     }
 
     /** One bad page spoils only the chapters on it. */
@@ -164,6 +171,10 @@ class StrongsAddonProviderTest {
             databaseOf("verse-view.sqlite3", meta, format, "CREATE VIEW verse AS SELECT 'Gen.1.1' AS osisId, 1 AS chk, '0=H1' AS tags"),
             databaseOf("generated.sqlite3", meta, format,
                 "CREATE TABLE verse (osisId TEXT PRIMARY KEY, chk INTEGER NOT NULL, tags TEXT AS (hex(zeroblob(10)))) WITHOUT ROWID"),
+            // A table of the file that looks like the list SQLite itself has of tables.
+            databaseOf("posing.sqlite3", meta, format, "CREATE VIEW verse AS SELECT 'Gen.1.1' AS osisId, 1 AS chk, '0=H1' AS tags",
+                "CREATE TABLE pragma_table_list (schema, type, name)",
+                "INSERT INTO pragma_table_list VALUES ('main', 'table', 'meta'), ('main', 'table', 'verse')"),
         ).filter(::isUsed)
         assertEquals(emptyList(), used.map { it.name })
         assertTrue(isUsed(databaseOf("plain.sqlite3", meta, format, verse)))
@@ -183,10 +194,15 @@ class StrongsAddonProviderTest {
             "INSERT INTO verse VALUES ('Gen.1.1', 1, '0=H1')", "INSERT INTO verse VALUES ('Gen.1.2', 1, NULL)",
             "INSERT INTO verse VALUES ('Gen.1.3', NULL, '0=H1')", "INSERT INTO verse VALUES ('Gen.1.4', 'one', '0=H1')",
             "INSERT INTO verse VALUES ('Gen.1.5', 1, x'00FF00')", "INSERT INTO verse VALUES ('Gen.1.6', 1, hex(zeroblob(1000000)))",
-            "INSERT INTO verse VALUES ('Gen.1.7', 1, '0=H7')")
+            "INSERT INTO verse VALUES ('Gen.1.7', 1, '0=H7')",
+            // SQLite's length() of a text ends at a NUL.
+            "INSERT INTO verse VALUES ('Gen.1.8', 1, '0=H8' || char(0) || hex(zeroblob(1000000)))",
+            "INSERT INTO verse VALUES ('Gen.1.9' || hex(zeroblob(1000000)), 1, '0=H9')")
         install("Addon", path)
         val overlay = assertNotNull(provider.overlayFor(bible))
-        assertEquals(listOf(1, 7), (1..7).filter { overlay.tags("Gen.1.$it") != null })
+        assertEquals(listOf(1, 7), (1..8).filter { overlay.tags("Gen.1.$it") != null })
+        assertNull(overlay.tags("Gen.1.9" + "0".repeat(2_000_000)))
+        assertFalse(overlay.readFailed, "nothing was unreadable")
     }
 
     @Test fun onlyTheInstalledBibleItselfHasTheAddon() {
