@@ -48,7 +48,8 @@ class WidgetActionsTest {
     }
 
     @Test fun rowTapSpeaksFromThatBookmark() {
-        run(SpeakFromBookmarkAction(), actionParametersOf(SpeakFromBookmarkAction.BOOKMARK_ID to "abc"))
+        WidgetCommands.override = recording
+        runBlocking { speakFromBookmark("abc") }
         assertEquals(listOf("bookmark:abc"), calls)
     }
 

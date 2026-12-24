@@ -17,6 +17,7 @@
 package net.bible.android.control.widget
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
@@ -77,6 +78,30 @@ class SpeakWidgetStateProducerTest {
         advanceTimeBy(SpeakWidgetStateProducer.COALESCE_MS + 1)
         runCurrent()
         assertEquals("John 3:16", producer.state.value.reference)
+    }
+
+    /** A reader that waited must never see the empty placeholder of a process that has just started. */
+    @Test fun firstStateIsAwaitedUntilTheSourceWasRead() = runTest {
+        val source = FakeSource { currentTime }
+        val slow = object : SpeakWidgetSource by source {
+            override suspend fun facts(): SpeakFacts { delay(3_000); return source.facts() }
+        }
+        val p = SpeakWidgetStateProducer(backgroundScope, slow, FakeWidgetStrings())
+        p.start()
+        p.awaitFirstState()
+        assertEquals(3_000, currentTime)
+        assertEquals("Psalm 23:1", p.state.value.reference)
+    }
+
+    @Test fun aFailingFirstReadDoesNotKeepReadersWaiting() = runTest {
+        val source = FakeSource { currentTime }
+        val failing = object : SpeakWidgetSource by source {
+            override suspend fun facts(): SpeakFacts = error("database is locked")
+        }
+        val p = SpeakWidgetStateProducer(backgroundScope, failing, FakeWidgetStrings())
+        p.start()
+        p.awaitFirstState()
+        assertNull(p.state.value.reference)
     }
 
     @Test fun speakingStateHasPauseAndStatusLine() = runTest {

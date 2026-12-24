@@ -343,6 +343,7 @@ open class BibleApplication : Application() {
     /** Fix batch 5 §1.2: the Application's own Resources follow `locale_pref` live -- no process restart. */
     @Volatile private var uiResources: Resources? = null
     private var lastFontScale = 1f
+    private var lastNightMode = 0
 
     override fun getResources(): Resources = uiResources ?: super.getResources()
 
@@ -352,6 +353,7 @@ open class BibleApplication : Application() {
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(newBase)
         lastFontScale = newBase.resources.configuration.fontScale
+        lastNightMode = newBase.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
         // #4176: before the content providers (androidx.startup, WorkManager, ...) and onCreate, so that a crash there
         // is recorded and the next start can offer the report. Tests keep the JVM's handler.
         if (!isRunningTests) StartupCrashGuard.install(newBase)
@@ -366,8 +368,11 @@ open class BibleApplication : Application() {
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         applyUiLocale(LocaleHelper.getOverrideLanguage(baseContext), refresh = false)
-        if (newConfig.fontScale != lastFontScale) {
+        val nightMode = newConfig.uiMode and Configuration.UI_MODE_NIGHT_MASK
+        if (newConfig.fontScale != lastFontScale || nightMode != lastNightMode) {
             lastFontScale = newConfig.fontScale
+            // Widget colours that are fixed when drawn: all of them before Android 12, the Speak widgets' bar on every version.
+            lastNightMode = nightMode
             // A running Glance session reads fontScale on composition, but needs an explicit redraw request.
             org.koin.mp.KoinPlatform.getKoinOrNull()?.get<AppCoroutineScope>()?.launch {
                 runCatching { WidgetUpdater.refreshAll(this@BibleApplication) }

@@ -8,6 +8,10 @@ T="$(mktemp -d)"
 trap 'rm -rf "$T"' EXIT
 TAG=production-1234
 COMMIT=0123456789abcdef0123456789abcdef01234567
+# The pins the manifest has now, read from it so that a re-pin does not break these tests.
+pin_of() { grep -A1 "url: https://github.com/$1.git" "$HERE/org.andbible.AndBible.yml" | sed -n 's/^ *commit: //p'; }
+APP_PIN=$(pin_of AndBible/and-bible)
+SWORD_PIN=$(pin_of AndBible/kotlin-sword)
 failures=0
 fail() { echo "FAIL [$1]: $2" >&2; failures=$((failures + 1)); }
 
@@ -21,7 +25,7 @@ test_pins_tag_and_commit() {
     fresh_checkout; copy_pkg
     PACKAGING_DIR="$T/pkg" bash "$SCRIPT" "$T/flathub" "$TAG" "$COMMIT" > "$T/out" 2>&1 || { fail pins_tag_and_commit "rc $?: $(cat "$T/out")"; return; }
     local m="$T/flathub/org.andbible.AndBible.yml"
-    python3 -I - "$m" "$TAG" "$COMMIT" <<'PY' || fail pins_tag_and_commit "app source not pinned"
+    python3 -I - "$m" "$TAG" "$COMMIT" "$APP_PIN" <<'PY' || fail pins_tag_and_commit "app source not pinned"
 import re, sys
 text = open(sys.argv[1]).read()
 tag, commit = sys.argv[2:4]
@@ -29,12 +33,12 @@ m = re.search(r'url: https://github\.com/AndBible/and-bible\.git\n(\s+)tag: (\S+
 assert m, "no tag+commit under the app source"
 assert m.group(2) == tag and m.group(3) == commit, m.groups()
 assert text.count('tag: ') == 1, "exactly one tag pin"
-assert 'd3a45f30f4beccd0b93e53eb4bcbecdb3d231339' not in text, "old commit left behind"
+assert sys.argv[4] and sys.argv[4] not in text, "old commit left behind"
 PY
     # Everything else of the manifest is untouched.
     diff <(grep -v -e 'tag: ' -e 'commit: ' "$HERE/org.andbible.AndBible.yml") <(grep -v -e 'tag: ' -e 'commit: ' "$m") > /dev/null \
         || fail pins_tag_and_commit "other manifest lines changed"
-    grep -q 'commit: aeb830f031f91e40a98e4d527c4ce73323061bb3' "$m" || fail pins_tag_and_commit "kotlin-sword pin changed although the source is not in a git repository"
+    [[ -n "$SWORD_PIN" ]] && grep -q "commit: $SWORD_PIN" "$m" || fail pins_tag_and_commit "kotlin-sword pin changed although the source is not in a git repository"
 }
 
 test_copies_all_files() {
