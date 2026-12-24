@@ -1258,6 +1258,7 @@
     <string name="how_to_contribute">How to contribute?</string>
     <string name="delete_label_only">Delete label only</string>
     <string name="module_size_megabytes">%.1f MB</string>
+    <string name="module_size_kilobytes">%d kB</string>
     <string name="tell_friend_title">Recommend to a friend</string>
     <string name="tell_friend_message1">I would like to recommend %s to you.</string>
     <string name="tell_friend_message2">It is a powerful, yet easy to use, offline Bible study application for Android.</string>

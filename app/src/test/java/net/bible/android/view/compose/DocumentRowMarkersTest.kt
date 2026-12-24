@@ -18,16 +18,28 @@ package net.bible.android.view.compose
 
 import android.content.Context
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.height
 import androidx.test.core.app.ApplicationProvider
 import net.bible.android.TEST_SDK
 import net.bible.android.activity.R
@@ -38,6 +50,8 @@ import net.bible.sharedcore.navigation.DocRow
 import net.bible.sharedcore.navigation.LangOption
 import net.bible.sharedui.ProvideAppLocals
 import net.bible.sharedui.navigation.DocumentRow
+import net.bible.sharedui.navigation.documentSizeText
+import net.bible.sharedui.strings.AndroidStrings
 import net.bible.sharedui.theme.AbTheme
 import org.junit.Rule
 import org.junit.Test
@@ -45,6 +59,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -214,6 +229,17 @@ class DocumentRowMarkersTest {
         setRow(addonRow().copy(parentDocId = null))
         compose.onNodeWithText("KJV Numbers for a test Bible").assertIsDisplayed()
         compose.onNodeWithText("2.0 MB · English · R2").assertIsDisplayed()
+    }
+
+    @Test fun a_size_below_a_tenth_of_a_megabyte_is_in_kilobytes() {
+        val strings = AndroidStrings(context)
+        assertEquals("48 kB", documentSizeText(0.048, strings))
+        assertEquals("1 kB", documentSizeText(0.0002, strings))
+        assertEquals("99 kB", documentSizeText(0.0994, strings))
+        assertEquals("0.1 MB", documentSizeText(0.1, strings))
+        assertEquals("4.2 MB", documentSizeText(4.2, strings))
+        setRow(addonRow().copy(installSizeMb = 0.048))
+        compose.onNodeWithText("48 kB · R2").assertIsDisplayed()
     }
 
     @Test fun a_strongs_sub_row_keeps_the_bad_document_warning() {

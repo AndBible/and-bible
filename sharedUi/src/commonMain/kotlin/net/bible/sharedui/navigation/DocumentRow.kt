@@ -54,14 +54,13 @@ import net.bible.sharedcore.navigation.DocRow
 import net.bible.sharedcore.theme.accentArgbFor
 import net.bible.sharedui.components.AbDocumentListRow
 import net.bible.sharedui.strings.LocalStrings
+import net.bible.sharedui.strings.Strings
 import net.bible.sharedui.theme.LocalDisplayColorMode
 import net.bible.sharedui.theme.isPureMonochrome
 
-/** Multiplatform-safe "%.1f MB" (no java String.format / no NumberFormat). */
-private fun formatSizeMb(mb: Double): String {
-    val tenths = (mb * 10.0).roundToInt()
-    return "${tenths / 10}.${tenths % 10} MB"
-}
+/** The size of a download: "4.2 MB", and "48 kB" where megabytes would show as 0.0. */
+fun documentSizeText(mb: Double, strings: Strings): String =
+    if (mb < 0.1) strings.moduleSizeKb((mb * 1000).roundToInt().coerceAtLeast(1)) else strings.moduleSizeMb(mb)
 
 /** Classic `@color/yellow_600` (`document_list_item.xml`'s recommendedIcon tint). */
 private val RECOMMENDED_STAR_ARGB: Int = 0xFFFDD835.toInt()
@@ -95,7 +94,7 @@ fun DocumentRow(
     val isSubRow = row.parentDocId != null
     AbDocumentListRow(
         title = if (isSubRow) strings.downloadStrongsAddon else "${row.abbreviation} ${row.name}",
-        subtitle = buildSubtitle(row, downloadMode, strings.recommendedDocument),
+        subtitle = buildSubtitle(row, downloadMode, strings),
         onClick = onClick,
         onLongClick = onLongClick,
         // TWO lines, because the bold "Recommended!" caption prefixes this line in download
@@ -206,10 +205,10 @@ fun DocumentRow(
 private fun buildSubtitle(
     row: DocRow,
     downloadMode: Boolean,
-    recommendedCaption: String,
+    strings: Strings,
 ): AnnotatedString = buildAnnotatedString {
     if (row.recommended) {
-        withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(recommendedCaption) }
+        withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(strings.recommendedDocument) }
         append(" · ")
     }
     // The titles of a Bible's sub-rows are the same, so where it has several this is what tells them apart: it goes first.
@@ -219,7 +218,7 @@ private fun buildSubtitle(
     }
     val sizeMb = row.installSizeMb
     if (downloadMode && sizeMb != null) {
-        append(formatSizeMb(sizeMb))
+        append(documentSizeText(sizeMb, strings))
         append(" · ")
     }
     // A sub-row has its Bible's language, but can come from another repository.

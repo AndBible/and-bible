@@ -534,6 +534,7 @@ interface Strings {
 
     // Batch 4b — download
     fun moduleSizeMb(mb: Double): String
+    fun moduleSizeKb(kb: Int): String
     val cancel: String
 
     // Settings editor sheets T5 — SettingsEditorSheet header
