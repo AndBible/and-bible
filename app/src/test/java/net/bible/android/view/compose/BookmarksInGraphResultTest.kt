@@ -326,12 +326,6 @@ class BookmarksInGraphResultTest {
     private val currentRoute: String?
         get() = navController.currentBackStackEntry?.destination?.route
 
-    /**
-     * The whole point of the task: a result produced by `ManageLabels` while `Bookmarks` is its
-     * PARENT must reach the parent and pop, not exit the host. Before this arm existed, the label
-     * manager was always the host's start destination, so `deliver` had only ever taken its other
-     * branch in production.
-     */
     /** A sync is not this list's own action, so what the user has selected stays selected (issue #4365). */
     @Test
     fun aSyncRefreshKeepsTheSelection() {
@@ -344,6 +338,12 @@ class BookmarksInGraphResultTest {
         compose.runOnIdle { assertEquals(setOf("A"), bookmarksController.selection.value) }
     }
 
+    /**
+     * The whole point of the task: a result produced by `ManageLabels` while `Bookmarks` is its
+     * PARENT must reach the parent and pop, not exit the host. Before this arm existed, the label
+     * manager was always the host's start destination, so `deliver` had only ever taken its other
+     * branch in production.
+     */
     @Test
     fun aManageLabelsResultProducedInsideTheGraphReachesBookmarksAndPops() {
         setGraph()
