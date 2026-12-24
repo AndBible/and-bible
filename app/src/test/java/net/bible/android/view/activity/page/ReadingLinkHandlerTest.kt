@@ -232,6 +232,16 @@ class ReadingLinkHandlerTest {
         assertEquals(listOf(null), certain.map { it.strongsUncertain }.distinct())
     }
 
+    /** The numbering setting BOTH links the Bible's number and its dictionary form, both uncertain. */
+    @Test fun ofTwoUncertainNumbersTheOneThatADictionaryHasIsMarked() {
+        assertTrue(follow("ab-w://?strong=H01961"))
+        val certain = shownEntries
+        assertTrue(follow("ab-w://?strong=H99999&strong=H01961" +
+            "&strong-unsure=H99999&strong-alt=H99999.H0935&strong-unsure=H01961&strong-alt=H01961.H0935"))
+        assertEquals("only the second number has entries", certain.map { it.getOsisRef() }, shownEntries.map { it.getOsisRef() })
+        assertEquals(listOf(StrongsUncertain(listOf("H0935"))), shownEntries.map { it.strongsUncertain }.distinct())
+    }
+
     @Test fun uncertainNumberWithoutUsableAlternativesIsStillUncertain() {
         for (alternative in listOf("", "&strong-alt=H01961.", "&strong-alt=H0935", "&strong-alt=H01961.x:y||z")) {
             assertTrue(follow("ab-w://?strong=H01961&strong-unsure=H01961$alternative"))
