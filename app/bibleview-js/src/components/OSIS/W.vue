@@ -17,20 +17,20 @@
 
 <template>
   <template v-if="showStrongsSeparately">
-    <template v-if="(showStrongs && lemma) && (config.showMorphology && morph)">
+    <template v-if="(showStrongs && lemma && hasLemma) && (config.showMorphology && morph)">
       <span :class="{'has-strongs': !!lemma}"><slot/></span><span class="w-base skip-offset">&nbsp;<a :class="{isHighlighted}" class="strongs highlight-transition" :href="formatLink(lemma, morph)" @click.prevent="goToLink($event, formatLink(lemma, morph))">{{formatName(lemma)}}</a>/<a :class="{isHighlighted}" class="morph highlight-transition" :href="formatLink(lemma, morph)" @click.prevent="goToLink($event, formatLink(lemma, morph))">{{formatName(morph)}}</a></span>
     </template>
-    <template v-else-if="(showStrongs && lemma) && (!config.showMorphology || !morph)">
+    <template v-else-if="(showStrongs && lemma && hasLemma) && (!config.showMorphology || !morph)">
       <span :class="{'has-strongs': !!lemma}"><slot/></span><span class="w-base skip-offset">&nbsp;<a class="strongs highlight-transition" :class="{isHighlighted}" :href="formatLink(lemma, morph)" @click.prevent="goToLink($event, formatLink(lemma, morph))">{{formatName(lemma)}}</a></span>
     </template>
-    <template v-else-if="(!showStrongs || !lemma) && (config.showMorphology && morph)">
+    <template v-else-if="(!showStrongs || !hasLemma) && (config.showMorphology && morph)">
       <span :class="{'has-strongs': !!lemma}"><slot/></span><span class="w-base skip-offset">&nbsp;<a class="morph highlight-transition" :href="formatLink(lemma, morph)" :class="{isHighlighted}" @click.prevent="goToLink($event, formatLink(lemma, morph))">{{formatName(morph)}}</a></span>
     </template>
     <template v-else><span :class="{'has-strongs': !!lemma}"><slot/></span></template>
   </template>
   <template v-else>
-    <span v-if="(showStrongsHidden && lemma) || (showStrongsHidden && config.showMorphology && morph)" :class="{isHighlighted, 'has-strongs': !!lemma}"  class="highlight-transition" @click="goToLink($event, formatLink(lemma, morph))"><slot/></span>
-    <span v-else-if="(showStrongs && lemma) || (showStrongs && config.showMorphology && morph)" :class="{isHighlighted, 'has-strongs': !!lemma, 'strongs-unsure': isUnsure}"  class="highlight-transition link-style" @click="goToLink($event, formatLink(lemma, morph))"><slot/></span>
+    <span v-if="(showStrongsHidden && hasLemma) || (showStrongsHidden && config.showMorphology && morph)" :class="{isHighlighted, 'has-strongs': !!lemma}"  class="highlight-transition" @click="goToLink($event, formatLink(lemma, morph))"><slot/></span>
+    <span v-else-if="(showStrongs && hasLemma) || (showStrongs && config.showMorphology && morph)" :class="{isHighlighted, 'has-strongs': !!lemma, 'strongs-unsure': isUnsure}"  class="highlight-transition link-style" @click="goToLink($event, formatLink(lemma, morph))"><slot/></span>
     <span v-else :class="{'has-strongs': !!lemma}"><slot/></span>
   </template>
 </template>
@@ -45,7 +45,7 @@ import {parseLemma, parseLemmaItems, strongsLinkArgs, strongsText, withoutRepeat
 
 const props = defineProps<{
     lemma?: string // examples: strong:H8064 lemma.TR:XXXXX, strong:H01961 strong.unsure:H01961 strong.alt:H0935
-    morph?: string // example: strongMorph:TH8792
+    morph?: string // examples: strongMorph:TH8792, robinson:V-IAI-3S, oshm:HC/Vqw3ms
     src?: string
     n?: string
     type?: string
@@ -60,6 +60,8 @@ const {strings, config, appSettings} = useCommon();
 const isHighlighted = ref(false);
 const {addCustom, resetHighlights} = inject(ordinalHighlightKey)!;
 
+// OSHB has words like lemma="l", a preposition without a number: nothing to show or link.
+const hasLemma = computed(() => !!props.lemma && parseLemmaItems(props.lemma).length > 0);
 const isUnsure = computed(() => !!props.lemma && parseLemma(props.lemma).numbers.some(n => n.unsure));
 
 function formatName(string: string): string {
@@ -67,7 +69,10 @@ function formatName(string: string): string {
         .filter(({raw}) => !raw.startsWith("lemma.TR:"))
         .map(({raw, strongs}) => strongs
             ? strongsText(strongs, appSettings.strongsNumbering)
-            : raw.match(/([^ :]+:)[HG0 ]*([^:]+) *$/)![2].trim())
+            // The first letter of a morphology code belongs to it: oshm:HVqp3ms, robinson:HEB.
+            : /^(oshm|robinson):/i.test(raw)
+                ? raw.slice(raw.indexOf(":") + 1).trim()
+                : raw.match(/([^ :]+:)[HG0 ]*([^:]+) *$/)![2].trim())
         .join(",")
 }
 
@@ -82,7 +87,7 @@ function formatLink(first?: string, second?: string): string {
         return withoutRepeatedStrongs(args).map(s => s.replace(/ /g, "_")).join("&");
     }
 
-    if (first) {
+    if (first && hasLemma.value) {
         linkBodies.push(toArgs(first))
     }
     if (second) {
