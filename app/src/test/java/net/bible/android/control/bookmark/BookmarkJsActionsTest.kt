@@ -128,6 +128,25 @@ class BookmarkJsActionsTest {
         assertTrue("no ERROR expected, got $errors", errors.isEmpty())
     }
 
+    /** An editor saves its text when it goes away, also when it goes because its bookmark or entry was deleted (#4367). */
+    @Test fun `a note saved after its bookmark was deleted is skipped and does not bring it back`() {
+        val b = bookmark()
+        val generic = IdType()
+        val entry = IdType()
+        val jobs = listOf(
+            actions.deleteBibleBookmarks("w", listOf(b.id)),
+            actions.saveBibleBookmarkNote("w", b.id, "late"),
+            actions.saveBibleBookmarkNote("w", b.id, null),
+            actions.saveGenericBookmarkNote("w", generic, "late"),
+            actions.updateStudyPadTextEntryText("w", entry, "late"),
+        )
+        runBlocking { withTimeout(10_000) { jobs.forEach { it.join() } } }
+        assertNull(runBlocking { dao.bibleBookmarkById(b.id) })
+        assertNull(runBlocking { dao.genericBookmarkById(generic) })
+        assertTrue("no ERROR expected, got $errors", errors.isEmpty())
+        assertEquals(warnings.toString(), 4, warnings.count { "no longer exists" in it })
+    }
+
     @Test fun `a different window does not wait for a stuck one`() {
         val b = bookmark()
         val gate = CompletableDeferred<Unit>()

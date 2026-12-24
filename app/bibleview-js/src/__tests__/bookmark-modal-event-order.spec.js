@@ -36,6 +36,7 @@ function mountModal() {
     const config = reactive({});
     const openLabelActions = vi.fn();
     const saveBookmarkNote = vi.fn();
+    let globalBookmarks;
     const LabelList = defineComponent({
         setup(_, {expose}) {
             expose({openActions: openLabelActions});
@@ -44,7 +45,8 @@ function mountModal() {
     });
     const Host = defineComponent({
         setup() {
-            provide(globalBookmarksKey, useGlobalBookmarks(config));
+            globalBookmarks = useGlobalBookmarks(config);
+            provide(globalBookmarksKey, globalBookmarks);
             return () => h(BookmarkModal);
         },
     });
@@ -69,6 +71,7 @@ function mountModal() {
         openAiDocPage,
         openLabelActions,
         saveBookmarkNote,
+        globalBookmarks,
         cleanup() {
             if (wrapper.exists()) wrapper.unmount();
             document.body.innerHTML = "";
@@ -260,14 +263,38 @@ describe("bookmark modal taps outside while the note is edited (#4367)", () => {
             expect(saveBookmarkNote.mock.calls.map(([b, text]) => [b.id, text])).toEqual([["a", "typed"]]);
         }));
 
+    it("saves unsaved text to its own bookmark when two others are opened at once", () => editing(
+        async ({wrapper, saveBookmarkNote}) => {
+            emit("add_or_update_bookmarks", [bookmark("b", "Exodus 1:1"), bookmark("c", "Leviticus 1:1")]);
+            emit("bookmark_clicked", "b", {openNotes: true});
+            emit("bookmark_clicked", "c", {openNotes: true});
+            await flushPromises();
+            expectEditor(wrapper, "c", "Leviticus 1:1");
+            expect(document.querySelector("textarea.md-content").value).toBe("");
+            expect(saveBookmarkNote.mock.calls.map(([b, text]) => [b.id, text])).toEqual([["a", "typed"]]);
+        }));
+
+    it("saves unsaved text when the document is replaced", () => editing(
+        async ({wrapper, globalBookmarks, saveBookmarkNote}) => {
+            // What BibleView's clear_document does, in one tick: the bookmark is gone before the editor is.
+            wrapper.findComponent({name: "ModalDialog"}).vm.$emit("close");
+            globalBookmarks.clearBookmarks();
+            await flushPromises();
+            expect(document.querySelector(".modal-content")).toBeNull();
+            expect(saveBookmarkNote.mock.calls.map(([b, text]) => [b.id, text])).toEqual([["a", "typed"]]);
+        }));
+
     it("does not save the older text native last sent back when the note closes", () => editing(
-        async ({wrapper, tapOutside, saveBookmarkNote}) => {
-            await tapOutside();
+        async ({wrapper, saveBookmarkNote}) => {
+            // End the editing with the toolbar's X: the text is saved, and closing the note has nothing left to save.
+            document.querySelector(".pell-button.end").click();
+            await flushPromises();
+            expect(saveBookmarkNote.mock.calls.map(([, text]) => text)).toEqual(["typed"]);
             emit("add_or_update_bookmarks", [{...bookmark("a", "Genesis 1:1"), notes: "ty"}]);
             await flushPromises();
             wrapper.findComponent({name: "ModalDialog"}).vm.$emit("close");
             await flushPromises();
             expect(document.querySelector(".modal-content")).toBeNull();
-            expect(saveBookmarkNote).toHaveBeenLastCalledWith(expect.anything(), "typed");
+            expect(saveBookmarkNote.mock.calls.map(([, text]) => text)).toEqual(["typed"]);
         }));
 });

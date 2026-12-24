@@ -52,7 +52,7 @@
         :text="bookmarkNotes || ''"
         :content-type="bookmark?.notesContentType"
         :note-editor-context="bookmark ? { entityType: 'BOOKMARK_NOTE', entityId: bookmark.id } : null"
-        @save="changeNote"
+        v-on="{save: noteSaver(bookmark)}"
         :show-placeholder="!readOnly"
         :read-only="readOnly"
         :edit-directly="editDirectly"
@@ -114,7 +114,7 @@ import EditableText from "@/components/EditableText.vue";
 import LabelList from "@/components/LabelList.vue";
 import BookmarkText from "@/components/BookmarkText.vue";
 import BookmarkButtons from "@/components/BookmarkButtons.vue";
-import {clickWaiter, setupDocumentEventListener} from "@/utils";
+import {clickWaiter, isInDialogs, setupDocumentEventListener} from "@/utils";
 import {sortBy} from "lodash";
 import {androidKey, globalBookmarksKey, locateTopKey} from "@/types/constants";
 import {BaseBookmark} from "@/types/client-objects";
@@ -159,17 +159,16 @@ const noteEditor = ref<InstanceType<typeof EditableText> | null>(null);
 
 // While the note is edited, a tap outside the dialogs only ends the editing, which saves the text; the next one closes
 // the note (#4367). Capture phase: the tap must not also open a link or select a verse behind the note.
-const inDialogs = (event: Event) => !!(event.target as Element | null)?.closest("#modals");
 // A mouse selection dragged out of the note ends in a click outside it, which is not a tap outside.
 let pressedInDialogs = false;
 setupDocumentEventListener("mousedown", (event: MouseEvent) => {
-    pressedInDialogs = inDialogs(event);
+    pressedInDialogs = isInDialogs(event);
 }, true);
 setupDocumentEventListener("click", (event: MouseEvent) => {
     const dragged = pressedInDialogs;
     pressedInDialogs = false;
     if (!showBookmark.value || !noteEditor.value?.editMode) return;
-    if (inDialogs(event)) return;
+    if (isInDialogs(event)) return;
     event.preventDefault();
     event.stopPropagation();
     if (!dragged) noteEditor.value.editMode = false;
@@ -226,35 +225,26 @@ setupEventBusListener("bookmark_clicked", (
     {locateTop = false, openLabels = false, openInfo = false, openNotes = false} = {}
 ) => {
     cancelPendingOpen();
-    const open = () => {
-        pendingOpen.value = {id, locateTop, openLabels, openInfo, openNotes};
-        openPendingBookmark();
-    };
-    if (noteEditor.value?.editMode && bookmarkId.value !== id) {
-        // The editor saves its text when it goes away, to the bookmark shown at that time: let it go first.
-        const generation = openGeneration;
-        noteEditor.value.editMode = false;
-        void nextTick(() => {
-            if (generation === openGeneration) open();
-        });
-    } else {
-        open();
-    }
+    pendingOpen.value = {id, locateTop, openLabels, openInfo, openNotes};
+    openPendingBookmark();
 });
 
 function closeBookmark() {
     cancelPendingOpen();
-    // The editor saves its own text when it goes away. Saving bookmarkNotes here could write an older text over it:
-    // that is what native last sent back, which lags behind the edits.
+    // An editor that goes away saves its unsaved text itself (noteSaver). Saving bookmarkNotes here could write an older
+    // text over it: that is what native last sent back, which lags behind the edits.
     showBookmark.value = false;
 }
 
 const {adjustedColor, strings, sprintf, formatTimestamp, appSettings} = useCommon();
 
-const changeNote = (text: string) => {
-    if (bookmark.value) {
-        android.saveBookmarkNote(bookmark.value, text);
-    }
+/**
+ * The save handler of the editor rendered for [target]. An editor also saves when it goes away, and by then
+ * [bookmark] can be another one, or none: clear_document closes the note and clears the bookmarks in one tick. So the
+ * handler is made in the render, for that render's bookmark. Native skips a bookmark deleted meanwhile.
+ */
+function noteSaver(target: BaseBookmark) {
+    return (text: string) => android.saveBookmarkNote(target, text);
 }
 
 const originalBookLink = computed<string>(() => {

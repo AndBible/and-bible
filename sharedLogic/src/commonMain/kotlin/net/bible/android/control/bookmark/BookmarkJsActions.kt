@@ -70,10 +70,16 @@ class BookmarkJsActions(
     private fun normalize(note: String?) = if (note?.trim()?.isEmpty() == true) null else note
 
     fun saveBibleBookmarkNote(windowId: Any, id: IdType, note: String?) =
-        launch(windowId) { bookmarkControl.saveBibleBookmarkNote(id, normalize(note)) }
+        launch(windowId) {
+            bookmarkControl.bibleBookmarkById(id).orSkip("bookmark", id) ?: return@launch
+            bookmarkControl.saveBibleBookmarkNote(id, normalize(note))
+        }
 
     fun saveGenericBookmarkNote(windowId: Any, id: IdType, note: String?) =
-        launch(windowId) { bookmarkControl.saveGenericBookmarkNote(id, normalize(note)) }
+        launch(windowId) {
+            bookmarkControl.genericBookmarkById(id).orSkip("generic bookmark", id) ?: return@launch
+            bookmarkControl.saveGenericBookmarkNote(id, normalize(note))
+        }
 
     fun deleteBibleBookmarks(windowId: Any, ids: List<IdType>) =
         launch(windowId) { bookmarkControl.deleteBibleBookmarksById(ids) }
@@ -134,7 +140,10 @@ class BookmarkJsActions(
         launch(windowId) { bookmarkControl.updateStudyPadTextEntry(entry.studyPadTextEntryEntity) }
 
     fun updateStudyPadTextEntryText(windowId: Any, id: IdType, text: String) =
-        launch(windowId) { bookmarkControl.updateStudyPadTextEntryText(id, text) }
+        launch(windowId) {
+            bookmarkControl.getStudyPadById(id).orSkip("study pad entry", id) ?: return@launch
+            bookmarkControl.updateStudyPadTextEntryText(id, text)
+        }
 
     fun updateBibleBookmarkToLabel(windowId: Any, entry: BookmarkEntities.BibleBookmarkToLabel) = launch(windowId) {
         bookmarkControl.updateBibleBookmarkTimestamp(entry.bookmarkId)
