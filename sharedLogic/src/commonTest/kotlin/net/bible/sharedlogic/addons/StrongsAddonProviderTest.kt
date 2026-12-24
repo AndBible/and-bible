@@ -3,6 +3,7 @@ package net.bible.sharedlogic.addons
 import androidx.sqlite.execSQL
 import kotlinx.coroutines.CancellationException
 import net.bible.service.db.openSqlite
+import net.bible.service.db.openSqliteImmutable
 import net.bible.sharedlogic.platform.StrongsAddonRef
 import okio.FileSystem
 import okio.Path
@@ -137,6 +138,35 @@ class StrongsAddonProviderTest {
         assertNotEquals(overlay.fileStamp, provider.overlayFor(bible)?.fileStamp, "installed again")
     }
 
+    /** The next [failures] connections fail, as when the system is briefly out of file handles or memory. */
+    private var failures = 0
+    private var connections = 0
+
+    private fun flakyOverlay(path: Path) = assertNotNull(SqliteStrongsOverlay.open(StrongsAddonRef("Addon", "TargetBible", "1.0", path)) {
+        connections++
+        if (failures > 0) { failures--; throw IllegalStateException("passing error") }
+        openSqliteImmutable(it)
+    })
+
+    /** An index build would otherwise call a whole file damaged, for as long as it is installed. */
+    @Test fun aReadThatFailsOnceIsTriedAgainWithANewConnection() {
+        val overlay = flakyOverlay(database("a.sqlite3"))
+        failures = 1
+        connections = 0
+        assertEquals("0=H1", overlay.tags("Gen.1.1")?.tags)
+        assertEquals(2, connections)
+        assertFalse(overlay.readFailed)
+    }
+
+    @Test fun aChapterThatCouldNotBeReadIsNotKept() {
+        val overlay = flakyOverlay(database("a.sqlite3"))
+        failures = 2
+        assertNull(overlay.tags("Gen.1.1"))
+        assertTrue(overlay.readFailed)
+        assertEquals("0=H1", overlay.tags("Gen.1.1")?.tags, "readable again")
+        assertTrue(overlay.readFailed, "an index being built lacks the verse")
+    }
+
     /** One bad page spoils only the chapters on it. */
     @Test fun aDamagedPageLeavesTheOtherChapters() {
         val path = database("page.sqlite3", verses = (1..40).flatMap { c -> (1..50).map { "Gen.${c + 100}.$it" to "0=H$c" } }.toMap())
@@ -184,7 +214,7 @@ class StrongsAddonProviderTest {
         val path = database("big.sqlite3")
         openSqlite(path.toString()).use { db ->
             db.execSQL("CREATE TABLE other (x BLOB)")
-            db.execSQL("INSERT INTO other VALUES (zeroblob(65 * 1024 * 1024))")
+            db.execSQL("INSERT INTO other VALUES (zeroblob(17 * 1024 * 1024))")
         }
         assertFalse(isUsed(path))
     }
