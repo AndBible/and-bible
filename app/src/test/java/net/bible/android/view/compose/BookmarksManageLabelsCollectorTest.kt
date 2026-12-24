@@ -268,6 +268,7 @@ class BookmarksManageLabelsCollectorTest {
         val controller = realController(activity, navigated)
         val sheets = activity.appHosts.bookmark.labelAssignSheets
 
+        idleUntil("the list to load") { !controller.loading.value }
         controller.enterSelection(bookmark.id.toString())
         controller.assignSelected()
         idleUntil("requestAssignLabels to open the assign sheet") { sheets.current != null }
@@ -300,6 +301,7 @@ class BookmarksManageLabelsCollectorTest {
         val controller = realController(activity, navigated)
         val sheets = activity.appHosts.bookmark.labelAssignSheets
 
+        idleUntil("the list to load") { !controller.loading.value }
         controller.enterSelection(bookmark.id.toString())
         controller.assignSelected()
         idleUntil("requestAssignLabels to open the assign sheet") { sheets.current != null }

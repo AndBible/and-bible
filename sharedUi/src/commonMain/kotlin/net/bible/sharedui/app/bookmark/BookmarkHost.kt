@@ -602,8 +602,9 @@ class BookmarkHost(
         ids: List<String>,
         navigateToManageLabels: (payload: String) -> Unit,
     ) {
+        // Looked up before the hop: a later load must not change what the selection stands for.
+        val bookmarks = bookmarksService.bookmarksByIds(ids)
         shell.hostScope.launch(Dispatchers.IO) {
-            val bookmarks = bookmarksService.bookmarksByIds(ids)
             // An add-on collection bookmark is read-only: no chooser for a selection that has one (all or nothing).
             try {
                 bookmarkControl.requireOwnRows(*bookmarks.map { it.id }.toTypedArray())
@@ -706,9 +707,11 @@ class BookmarkHost(
         val resultData = ManageLabelsContract.ManageLabelsData.fromJSON(result.data)
         if (writeBookmarkLabels && (bookmarks != null || restoredIds != null)) {
             shell.hostScope.launch(Dispatchers.IO) {
-                val targets = bookmarks ?: restoredIds.orEmpty().mapNotNull { id ->
-                    bookmarkControl.bibleBookmarkById(IdType(id)) ?: bookmarkControl.genericBookmarkById(IdType(id))
-                }
+                // A sync may have deleted some while the label chooser was open.
+                val targets = bookmarks?.filter { bookmarkControl.isBookmarkPersisted(it.id) }
+                    ?: restoredIds.orEmpty().mapNotNull { id ->
+                        bookmarkControl.bibleBookmarkById(IdType(id)) ?: bookmarkControl.genericBookmarkById(IdType(id))
+                    }
                 // The owner hydrates each bookmark and announces the batch once (F54).
                 try {
                     bookmarkControl.changeLabelsForBookmarks(targets, resultData.selectedLabels.toList())

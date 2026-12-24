@@ -101,13 +101,8 @@ class BookmarksController(
 
     private var loadGeneration = 0L
 
-    /** How many refreshes have asked to deselect deleted bookmarks, and how many of those a published load has done. */
-    private var dropGoneRequested = 0L
-    private var dropGoneDone = 0L
-
     private fun reload() {
         val generation = ++loadGeneration
-        val dropGone = dropGoneRequested
         _loading.value = true
         val filterIndex = _selectedFilterIndex.value
         val sort = _sortMode.value
@@ -117,17 +112,9 @@ class BookmarksController(
             try {
                 val r = service.loadRows(filterIndex, sort, search, showNotes)
                 if (generation != loadGeneration) return@launch
-                if (dropGone > dropGoneDone) {
-                    // A selected row this load does not show may only be hidden by the search or filter: ask.
-                    val unseen = _selection.value - r.map { it.id }.toSet()
-                    if (unseen.isNotEmpty()) {
-                        val gone = unseen - service.existingIds(unseen)
-                        if (generation != loadGeneration) return@launch
-                        _selection.value -= gone
-                    }
-                    dropGoneDone = dropGone
-                }
                 _rows.value = r
+                // The selection never holds a row that is not shown (issue #4365).
+                setSelection(_selection.value.intersect(r.mapTo(mutableSetOf()) { it.id }))
             } finally {
                 // A throwing (or cancelled) load must not leave the spinner up; a superseded load leaves it to the newer one.
                 if (generation == loadGeneration) _loading.value = false
@@ -164,15 +151,23 @@ class BookmarksController(
     }
 
     // ---- selection ----
+    /** An open delete question always counts the current selection, and closes when nothing is left of it. */
+    private fun setSelection(ids: Set<String>) {
+        _selection.value = ids
+        if (_dialog.value is BookmarksDialog.ConfirmDelete) {
+            _dialog.value = if (ids.isEmpty()) BookmarksDialog.None else BookmarksDialog.ConfirmDelete(ids.size)
+        }
+    }
+
     fun enterSelection(id: String) {
-        _selection.value = _selection.value + id
+        setSelection(_selection.value + id)
     }
     fun toggleSelection(id: String) {
         val current = _selection.value
-        _selection.value = if (current.contains(id)) current - id else current + id
+        setSelection(if (current.contains(id)) current - id else current + id)
     }
     fun clearSelection() {
-        _selection.value = emptySet()
+        setSelection(emptySet())
     }
 
     /**
@@ -192,16 +187,23 @@ class BookmarksController(
     }
 
     // ---- selection actions (delegate to host) ----
-    fun assignSelected() = onAssignLabels(_selection.value.toList())
+    // None of these acts while a load is under way: the screen still shows the previous rows and their count, but the
+    // bookmarks behind them may already be those of the new load.
+    fun assignSelected() {
+        val ids = _selection.value.toList()
+        if (ids.isNotEmpty() && !_loading.value) onAssignLabels(ids)
+    }
 
     /** Classic's `AlertDialog` question ("Delete N selected bookmarks?"), moved off the host into
      *  this controller's own [dialog] state (Task 13) — [confirmDialog] runs the deletion, which
      *  still lives in the host because it needs the Room entities behind the selected ids. */
     fun requestDelete() {
         val count = _selection.value.size
-        if (count > 0) _dialog.value = BookmarksDialog.ConfirmDelete(count)
+        if (count > 0 && !_loading.value) _dialog.value = BookmarksDialog.ConfirmDelete(count)
     }
+    /** While a load is under way the question stays open; its count follows what the load publishes. */
     fun confirmDialog() {
+        if (_loading.value) return
         val wasConfirmDelete = _dialog.value is BookmarksDialog.ConfirmDelete
         _dialog.value = BookmarksDialog.None
         if (wasConfirmDelete) onDeleteSelected(_selection.value.toList())
@@ -215,11 +217,11 @@ class BookmarksController(
 
     /**
      * Host calls this after assign/delete/import round-trips. These used up the selection they were started with, so
-     * it is cleared; [keepSelection] is for a round trip some other list started: what is selected here stays, but
-     * for the bookmarks that are gone. The next load to publish deselects those, whichever call started it.
+     * it is cleared; [keepSelection] is for a change this list did not start (another list's write, a sync): what is
+     * selected here stays, but for the rows the reloaded list no longer shows.
      */
     fun refresh(keepSelection: Boolean = false) {
-        if (keepSelection) dropGoneRequested++ else clearSelection()
+        if (!keepSelection) clearSelection()
         scope.launch {
             _filterLabels.value = service.filterLabels()
             reload()

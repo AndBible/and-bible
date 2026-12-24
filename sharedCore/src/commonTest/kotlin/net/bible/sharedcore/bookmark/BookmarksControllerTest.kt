@@ -53,16 +53,12 @@ class BookmarksControllerTest {
         /** A load started while this is set waits for it, and then returns what it read before waiting. */
         var loadGate: CompletableDeferred<Unit>? = null
 
-        /** What is stored, whatever the filter and search show. */
-        var existing: Set<String> = setOf("A", "B", "C")
-
         override suspend fun loadRows(filterIndex: Int, sort: BookmarkSortMode, search: String?, showNotes: Boolean): List<BookmarkRow> {
             loadCalls.add(LoadCall(filterIndex, sort, search, showNotes))
             val rows = rowsToReturn(filterIndex, sort, search, showNotes)
             loadGate?.await()
             return rows
         }
-        override suspend fun existingIds(ids: Set<String>): Set<String> = ids intersect existing
         override fun loadSortMode(): BookmarkSortMode = persistedSort
         override fun saveSortMode(mode: BookmarkSortMode) { persistedSort = mode }
         override fun loadShowNotes(): Boolean = persistedShowNotes
@@ -303,53 +299,159 @@ class BookmarksControllerTest {
         assertEquals(callsBefore + 1, service.loadCalls.size)
     }
 
-    @Test fun refresh_keepSelection_drops_only_the_rows_that_went_away() = runTest(UnconfinedTestDispatcher()) {
-        var stored = listOf(row("A"), row("B"), row("C"))
-        val service = FakeService(rowsToReturn = { _, _, search, _ -> stored.filter { search == null || it.id != "C" } })
-        val c = controller(service, backgroundScope)
-        listOf("A", "B", "C").forEach { c.enterSelection(it) }
-        c.setSearch("x")
-        assertEquals(setOf("A", "B", "C"), c.selection.value, "a row the search hides stays selected")
+    /** Filter 0 shows A, B and C; 1 shows A; 2 shows nothing. The search text "x" shows B. */
+    private fun filteringService() = FakeService(rowsToReturn = { filter, _, search, _ ->
+        when {
+            search != null -> listOf(row("B"))
+            filter == 0 -> listOf(row("A"), row("B"), row("C"))
+            filter == 1 -> listOf(row("A"))
+            else -> emptyList()
+        }
+    })
 
-        stored = listOf(row("A"), row("C"))
-        service.existing = setOf("A", "C")
-        c.refresh(keepSelection = true)
+    private fun BookmarksController.select(vararg ids: String) = ids.forEach { enterSelection(it) }
 
-        assertEquals(setOf("A", "C"), c.selection.value, "B is gone, C is only hidden")
-        c.setSearch("")
-        assertEquals(setOf("A", "C"), c.selection.value)
+    private fun BookmarksController.delete() {
+        requestDelete()
+        confirmDialog()
     }
 
-    @Test fun refresh_keepSelection_over_an_unpublished_filter_keeps_the_rows_it_only_hides() = runTest(UnconfinedTestDispatcher()) {
-        val service = FakeService(rowsToReturn = { filter, _, _, _ -> if (filter == 0) listOf(row("A"), row("B")) else listOf(row("A")) })
-        val c = controller(service, backgroundScope)
-        listOf("A", "B").forEach { c.enterSelection(it) }
-        val gate = CompletableDeferred<Unit>()
-        service.loadGate = gate
+    @Test fun delete_after_a_filter_hid_part_of_the_selection_counts_and_deletes_the_shown_rows() = runTest(UnconfinedTestDispatcher()) {
+        val callbacks = Callbacks()
+        val c = controller(filteringService(), backgroundScope, callbacks = callbacks)
+        c.select("A", "B")
+
+        c.setFilter(1)
+        c.requestDelete()
+
+        assertEquals(BookmarksDialog.ConfirmDelete(1), c.dialog.value)
+        c.confirmDialog()
+        assertEquals(listOf("A"), callbacks.deleted)
+    }
+
+    @Test fun assign_after_a_filter_hid_part_of_the_selection_passes_the_shown_rows() = runTest(UnconfinedTestDispatcher()) {
+        val callbacks = Callbacks()
+        val c = controller(filteringService(), backgroundScope, callbacks = callbacks)
+        c.select("A", "B")
+
+        c.setFilter(1)
+        c.assignSelected()
+
+        assertEquals(listOf("A"), callbacks.assigned)
+    }
+
+    @Test fun a_filter_hiding_all_of_the_selection_ends_it_and_clearing_it_does_not_bring_it_back() = runTest(UnconfinedTestDispatcher()) {
+        val callbacks = Callbacks()
+        val c = controller(filteringService(), backgroundScope, callbacks = callbacks)
+        c.select("A", "B")
+
         c.setFilter(2)
+        c.delete()
+        c.assignSelected()
+        c.setFilter(0)
 
-        c.refresh(keepSelection = true)
-        gate.complete(Unit)
-
-        assertEquals(listOf("A"), c.rows.value.map { it.id })
-        assertEquals(setOf("A", "B"), c.selection.value)
+        assertEquals(emptySet<String>(), c.selection.value)
+        assertEquals(BookmarksDialog.None, c.dialog.value)
+        assertNull(callbacks.deleted)
+        assertNull(callbacks.assigned)
     }
 
-    @Test fun refresh_keepSelection_superseded_by_another_load_still_drops_the_deleted_row() = runTest(UnconfinedTestDispatcher()) {
-        var stored = listOf(row("A"), row("B"))
-        val service = FakeService(rowsToReturn = { _, _, _, _ -> stored })
-        val c = controller(service, backgroundScope)
-        listOf("A", "B").forEach { c.enterSelection(it) }
-        stored = listOf(row("A"))
-        service.existing = setOf("A")
-        val gate = CompletableDeferred<Unit>()
-        service.loadGate = gate
-        c.refresh(keepSelection = true)
+    @Test fun rows_the_search_text_hides_leave_the_selection() = runTest(UnconfinedTestDispatcher()) {
+        val callbacks = Callbacks()
+        val c = controller(filteringService(), backgroundScope, callbacks = callbacks)
+        c.select("A", "B")
 
         c.setSearch("x")
+        c.delete()
+        c.setSearch("")
+
+        assertEquals(listOf("B"), callbacks.deleted)
+        assertEquals(setOf("B"), c.selection.value)
+    }
+
+    @Test fun nothing_is_acted_on_between_a_filter_change_and_its_rows() = runTest(UnconfinedTestDispatcher()) {
+        val callbacks = Callbacks()
+        val service = filteringService()
+        val c = controller(service, backgroundScope, callbacks = callbacks)
+        c.select("A", "B")
+        val gate = CompletableDeferred<Unit>()
+        service.loadGate = gate
+        c.setFilter(1)
+
+        c.assignSelected()
+        c.requestDelete()
+
+        assertNull(callbacks.assigned)
+        assertEquals(BookmarksDialog.None, c.dialog.value)
         gate.complete(Unit)
+        c.assignSelected()
+        assertEquals(listOf("A"), callbacks.assigned)
+    }
+
+    @Test fun an_open_delete_dialog_follows_a_refresh_that_removes_selected_rows() = runTest(UnconfinedTestDispatcher()) {
+        var stored = listOf(row("A"), row("B"))
+        val callbacks = Callbacks()
+        val service = FakeService(rowsToReturn = { _, _, _, _ -> stored })
+        val c = controller(service, backgroundScope, callbacks = callbacks)
+        c.select("A", "B")
+        c.requestDelete()
+        val gate = CompletableDeferred<Unit>()
+        service.loadGate = gate
+        stored = listOf(row("A"))
+
+        c.refresh(keepSelection = true)
+        c.confirmDialog()
+        assertNull(callbacks.deleted, "not while the rows are being reloaded")
+        assertEquals(BookmarksDialog.ConfirmDelete(2), c.dialog.value)
+        gate.complete(Unit)
+
+        assertEquals(BookmarksDialog.ConfirmDelete(1), c.dialog.value)
+        c.confirmDialog()
+        assertEquals(listOf("A"), callbacks.deleted)
+    }
+
+    @Test fun an_open_delete_dialog_closes_when_nothing_selected_is_left() = runTest(UnconfinedTestDispatcher()) {
+        var stored = listOf(row("A"), row("B"))
+        val c = controller(FakeService(rowsToReturn = { _, _, _, _ -> stored }), backgroundScope)
+        c.select("A")
+        c.requestDelete()
+        stored = listOf(row("B"))
+
+        c.refresh(keepSelection = true)
+
+        assertEquals(BookmarksDialog.None, c.dialog.value)
+    }
+
+    @Test fun a_refresh_that_clears_the_selection_closes_the_delete_dialog() = runTest(UnconfinedTestDispatcher()) {
+        val c = controller(scope = backgroundScope)
+        c.select("A")
+        c.requestDelete()
+
+        c.refresh()
+
+        assertEquals(BookmarksDialog.None, c.dialog.value)
+    }
+
+    @Test fun a_restored_selection_keeps_only_the_rows_the_first_load_shows() = runTest(UnconfinedTestDispatcher()) {
+        val c = BookmarksController(
+            service = filteringService(), scope = backgroundScope, initialFilterIndex = 0,
+            onSelectBookmark = { _, _ -> }, onAssignLabels = {}, onDeleteSelected = {}, onExportCsv = {},
+            onImportCsv = {}, onManageLabels = {},
+            restored = BookmarksSnapshot(1, "", false, setOf("A", "B"), emptySet()),
+        )
 
         assertEquals(setOf("A"), c.selection.value)
+    }
+
+    @Test fun refresh_keepSelection_keeps_the_rows_still_shown() = runTest(UnconfinedTestDispatcher()) {
+        var stored = listOf(row("A"), row("B"), row("C"))
+        val c = controller(FakeService(rowsToReturn = { _, _, _, _ -> stored }), backgroundScope)
+        c.select("A", "B", "C")
+        stored = listOf(row("A"), row("C"))
+
+        c.refresh(keepSelection = true)
+
+        assertEquals(setOf("A", "C"), c.selection.value)
     }
 
     @Test fun refresh_refetches_filterLabels_when_changed() = runTest(UnconfinedTestDispatcher()) {
