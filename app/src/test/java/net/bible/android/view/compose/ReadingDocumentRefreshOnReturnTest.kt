@@ -66,7 +66,7 @@ import kotlin.test.assertTrue
  * (3.12.4, subclass mock maker only — no `mockito-inline`) cannot spy a final class, so the assertion
  * instead uses the same real, synchronous effect `ReadingHostResumeReconciliationTest` and
  * `ReadingDestinationInGraphTest.theComposedReadingViewsWindowsGetTheirInitialContentLoad` already rely
- * on: `reloadAllWindows(true)` drives `Window.updateOrScroll()` -> `loadText()`, which assigns
+ * on: `reloadAllWindows(true)` drives `Window.loadText()` on every visible window, which assigns
  * `displayedKey` synchronously before handing the rest to `Dispatchers.IO`. Nulling it and watching it
  * come back is a real reload, not a proxy for one — and is strictly stronger than a bare call count,
  * since a spy would not tell you the reload actually reached a window.
