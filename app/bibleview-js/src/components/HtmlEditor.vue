@@ -227,8 +227,8 @@ onMounted(() => {
             dirty.value = true;
         },
         actions: [
-            'bold', 'italic', 'underline', divider, oList, uList, divider, outdent, indent, divider, bibleLink, divider,
-            ...(props.noteEditorContext && appSettings.llmConfigured ? [aiAction] : []),
+            'bold', 'italic', 'underline', divider, oList, uList, divider, outdent, indent, divider, bibleLink,
+            ...(props.noteEditorContext && appSettings.llmConfigured ? [divider, aiAction] : []),
             close
         ],
     });

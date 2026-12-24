@@ -73,8 +73,10 @@
       <button class="pell-button" :disabled="!canUndo" @click="undo"><FontAwesomeIcon :icon="faUndo"/></button>
       <button class="pell-button" :disabled="redoStack.length === 0" @click="redo"><FontAwesomeIcon :icon="faRedo"/></button>
       <button class="pell-button" @click="insertBibleLink"><FontAwesomeIcon :icon="faBible"/></button>
-      <span class="pell-divider"/>
-      <button v-if="noteEditorContext && appSettings.llmConfigured" class="pell-button" @click="triggerAi"><FontAwesomeIcon :icon="faRobot"/></button>
+      <template v-if="noteEditorContext && appSettings.llmConfigured">
+        <span class="pell-divider"/>
+        <button class="pell-button" @click="triggerAi"><FontAwesomeIcon :icon="faRobot"/></button>
+      </template>
       <button class="pell-button end" @click="closeEditor"><FontAwesomeIcon :icon="faTimes"/></button>
     </div>
     <div class="saved-notice" v-if="!dirty">

@@ -54,8 +54,15 @@ $end-gap: 14px;
     &.end {
       position: absolute;
       bottom: 0;
-      inset-inline-end: 0;
       width: $button-size;
+
+      [dir=ltr] & {
+        right: 0;
+      }
+
+      [dir=rtl] & {
+        left: 0;
+      }
     }
   }
 
@@ -69,11 +76,6 @@ $end-gap: 14px;
   .pell-divider {
     flex: none;
     margin-bottom: 0;
-
-    // Nothing left to divide: the X has its own clear space.
-    &:has(+ .end) {
-      display: none;
-    }
   }
 
   background-color: var(--background-color);
@@ -120,7 +122,15 @@ $end-gap: 14px;
 
 .saved-notice {
   position: absolute;
-  inset-inline-end: 5px;
+
+  [dir=ltr] & {
+    right: 5px;
+  }
+
+  [dir=rtl] & {
+    left: 5px;
+  }
+
   bottom: pell.$pell-button-height;
   padding-inline-end: 3pt;
   color: hsla(112, 40%, 33%, 0.8);
