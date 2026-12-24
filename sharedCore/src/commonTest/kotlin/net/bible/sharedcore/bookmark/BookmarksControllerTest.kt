@@ -443,6 +443,18 @@ class BookmarksControllerTest {
         assertEquals(setOf("A"), c.selection.value)
     }
 
+    @Test fun a_row_a_load_has_removed_cannot_be_selected() = runTest(UnconfinedTestDispatcher()) {
+        val c = controller(filteringService(), backgroundScope)
+        c.setFilter(1) // lists A only
+
+        c.enterSelection("B") // the long press on the row that was just removed
+        assertEquals(emptySet<String>(), c.selection.value)
+
+        c.enterSelection("A")
+        c.toggleSelection("B")
+        assertEquals(setOf("A"), c.selection.value)
+    }
+
     @Test fun refresh_keepSelection_keeps_the_rows_still_shown() = runTest(UnconfinedTestDispatcher()) {
         var stored = listOf(row("A"), row("B"), row("C"))
         val c = controller(FakeService(rowsToReturn = { _, _, _, _ -> stored }), backgroundScope)
@@ -538,9 +550,9 @@ class BookmarksControllerTest {
     fun expansion_is_independent_of_the_selection() = runTest(UnconfinedTestDispatcher()) {
         val c = controller(scope = backgroundScope)
         c.toggleExpanded("b1")
-        c.enterSelection("b2")
+        c.enterSelection("B")
         assertEquals(setOf("b1"), c.expandedIds.value)
-        assertEquals(setOf("b2"), c.selection.value)
+        assertEquals(setOf("B"), c.selection.value)
         c.clearSelection()
         assertEquals(setOf("b1"), c.expandedIds.value)
     }

@@ -159,12 +159,12 @@ class BookmarksController(
         }
     }
 
+    /** A tap can arrive for a row that a load has just removed: only listed rows can be added. */
     fun enterSelection(id: String) {
-        setSelection(_selection.value + id)
+        if (_rows.value.any { it.id == id }) setSelection(_selection.value + id)
     }
     fun toggleSelection(id: String) {
-        val current = _selection.value
-        setSelection(if (current.contains(id)) current - id else current + id)
+        if (id in _selection.value) setSelection(_selection.value - id) else enterSelection(id)
     }
     fun clearSelection() {
         setSelection(emptySet())

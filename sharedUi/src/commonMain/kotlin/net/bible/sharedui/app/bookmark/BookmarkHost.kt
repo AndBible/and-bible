@@ -624,6 +624,8 @@ class BookmarkHost(
             withContext(Dispatchers.Main) {
                 // The user left the list before the sheet could open: nothing to ask any more.
                 if (session.left) return@withContext
+                // Nor if the list moved on meanwhile: the sheet would open for bookmarks no longer selected (#4365).
+                if (session.controller.loading.value || session.controller.selection.value != ids.toSet()) return@withContext
                 session.pendingAssign = bookmarks
                 session.restoredAssignIds = null
                 // Issue #4201: the sheet first; "Edit labels" in it opens the full-screen list as before.
