@@ -243,5 +243,19 @@ describe("Strong's underline compiled styles", () => {
         expect(cascaded(css, element("link-style"), "text-decoration-style")).not.toBe("dashed");
         // The shorthand would reset the style if it won over the dashed rule.
         expect(cascaded(css, element("link-style"), "text-decoration")).toBe("underline dotted");
+        expect(cascaded(css, element("link-style"), "text-decoration-thickness")).toBeUndefined();
+    });
+
+    it.each([
+        ["", "#d2491e"], ["night", "coral"],
+        ...["monochrome", "monochrome night", "monochrome pureMonochrome", "monochrome pureMonochrome night"].map(t => [t, "currentColor"]),
+    ])("the line of an uncertain word in theme '%s' is %s, also in Hebrew", (theme, color) => {
+        const css = rules("../components/OSIS/W.vue");
+        for (const lang of ["fi", "he", "hbo"]) {
+            const el = stateElement(theme, "link-style strongs-unsure");
+            el.parentElement.setAttribute("lang", lang);
+            expect(cascaded(css, el, "text-decoration-color")).toBe(color);
+            expect(cascaded(css, el, "text-decoration-thickness")).toBe("2px");
+        }
     });
 });

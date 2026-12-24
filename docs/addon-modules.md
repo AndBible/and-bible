@@ -168,7 +168,7 @@ Notes:
 - On the download page the add-on is a row of its own under its Bible, and the question *Download "…"?* for the Bible has a
   checkbox for it. If its Bible is in no enabled repository, it is listed only with the *Add-ons* filter
   or when you search for its name.
-- Uncertain numbers are shown as uncertain (a dashed underline, or `1961?`), and the alternatives are named above the dictionary
+- Uncertain numbers are shown as uncertain (a thicker dashed underline, or `1961?`), and the alternatives are named above the dictionary
   entry. The app does not say how the numbers were made. **Tell it in `About`**: the method, what is covered, what is known about the
   accuracy, the sources and their licences.
 - Search indexes contain the numbers. Installing, updating or removing the add-on makes the Bible's index outdated, and the app

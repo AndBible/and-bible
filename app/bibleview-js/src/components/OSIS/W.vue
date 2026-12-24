@@ -125,12 +125,20 @@ const showStrongsSeparately = computed(() => !exportMode.value && config.strongs
   }
 }
 
-// Uncertain Strong's number: told apart by shape, not colour, so that it works in every theme.
+// Uncertain Strong's number: a thicker dashed line, on colour themes in the colour of the Strong's numbers. The dashes alone
+// tell it apart in monochrome, and in an old WebView, which ignores the thickness.
 .strongs-unsure.link-style {
   text-decoration-style: dashed;
+  text-decoration-thickness: 2px;
+  // A darker coral: coral itself is too pale for a thin line on a light page.
+  text-decoration-color: #d2491e;
 
-  [lang=he] &, [lang=hbo] & {
-    text-decoration-style: dashed;
+  .night & {
+    text-decoration-color: coral;
+  }
+
+  .monochrome & {
+    text-decoration-color: currentColor;
   }
 }
 
