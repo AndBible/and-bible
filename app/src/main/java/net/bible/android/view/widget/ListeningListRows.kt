@@ -61,28 +61,22 @@ internal const val ROWS_BYTE_BUDGET = 150_000
  * straight to [ListeningRowReceiver].
  */
 internal object ListeningListRows {
-    /** Fills the list in [views], the drawing of widget [appWidgetId], from the service. [halved]: see [serviceIntent]. */
-    fun attach(views: RemoteViews, context: Context, appWidgetId: Int, compact: Boolean, halved: Boolean = false) {
+    /** Fills the list in [views], the drawing of widget [appWidgetId], from the service. */
+    fun attach(views: RemoteViews, context: Context, appWidgetId: Int, compact: Boolean) {
         views.setPendingIntentTemplate(R.id.listening_rows, ListeningRowReceiver.template(context))
         @Suppress("DEPRECATION") // The replacement carries every row in the update.
-        views.setRemoteAdapter(R.id.listening_rows, serviceIntent(context, appWidgetId, compact, halved))
+        views.setRemoteAdapter(R.id.listening_rows, serviceIntent(context, appWidgetId, compact))
     }
 
-    /**
-     * The data tells the lists apart: the platform ignores extras when it compares adapter intents. [halved]: the
-     * update holds two lists, one per orientation, which share [ROWS_BYTE_BUDGET].
-     */
-    fun serviceIntent(context: Context, appWidgetId: Int, compact: Boolean, halved: Boolean = false) =
+    /** The data tells the lists apart: the platform ignores extras when it compares adapter intents. */
+    fun serviceIntent(context: Context, appWidgetId: Int, compact: Boolean) =
         Intent(context, ListeningListRowsService::class.java)
-            .setData(Uri.parse("listening://$appWidgetId/${if (compact) COMPACT else WIDE}/${if (halved) HALF else FULL}"))
+            .setData(Uri.parse("listening://$appWidgetId/${if (compact) COMPACT else WIDE}"))
 
     fun isCompact(intent: Intent): Boolean = COMPACT in intent.data?.pathSegments.orEmpty()
-    fun budget(intent: Intent): Int = if (HALF in intent.data?.pathSegments.orEmpty()) ROWS_BYTE_BUDGET / 2 else ROWS_BYTE_BUDGET
 
     private const val COMPACT = "compact"
     private const val WIDE = "wide"
-    private const val HALF = "half"
-    private const val FULL = "full"
 
     /** Makes the placed lists fetch their rows again, keeping their scroll position. */
     suspend fun refresh(context: Context) {
@@ -117,7 +111,6 @@ class ListeningListRowsService : RemoteViewsService() {
             context, ListeningListRows.isCompact(intent),
             load = { blockingAtEdge { ListeningListRows.load(context) } }, // L1-edge: RemoteViewsFactory callback on a binder thread
             colors = { widgetRowColors(WidgetUpdater.mono.value) },
-            budget = ListeningListRows.budget(intent),
         )
     }
 }
@@ -128,7 +121,6 @@ internal class ListeningListRowsFactory(
     private val compact: Boolean,
     private val load: () -> List<ListeningRow>,
     private val colors: () -> ColorProviders?,
-    private val budget: Int = ROWS_BYTE_BUDGET,
 ) : RemoteViewsService.RemoteViewsFactory {
     private class Snapshot(val rows: List<ListeningRow>, val total: Int, val renderer: ListeningRowRenderer)
 
@@ -141,7 +133,7 @@ internal class ListeningListRowsFactory(
         try {
             val all = load()
             val renderer = ListeningRowRenderer(context, compact, colors())
-            val shown = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) fittingRows(context, all, renderer, budget) else all
+            val shown = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) fittingRows(context, all, renderer) else all
             snapshot = Snapshot(shown, all.size, renderer)
         } catch (e: Exception) {
             Log.e(TAG, "Could not load the rows, keeping the earlier ones", e) // an escaping exception would end the app
@@ -168,20 +160,23 @@ internal class ListeningListRowsFactory(
 internal fun stableId(bookmarkId: String): Long = bookmarkId.fold(1125899906842597L) { hash, c -> 31 * hash + c.code }
 
 /**
- * The first rows of [all] that together stay within [budget] bytes. Android 15 and later may convert a service-backed
+ * The first rows of [all] that together stay within [ROWS_BYTE_BUDGET], with the row being read in the last place if it
+ * would have been left out (the rows are in Bible order, so a long list always loses its end). Android 15 and later may convert a service-backed
  * list into one that carries its rows in the update; the platform's own limit there (800 kB) is above what the
  * transaction to the launcher holds.
  */
 @RequiresApi(Build.VERSION_CODES.S)
-internal fun fittingRows(context: Context, all: List<ListeningRow>, renderer: ListeningRowRenderer, budget: Int = ROWS_BYTE_BUDGET): List<ListeningRow> {
+internal fun fittingRows(context: Context, all: List<ListeningRow>, renderer: ListeningRowRenderer): List<ListeningRow> {
     val views = all.map { renderer.row(it) }
+    val current = all.indexOfFirst { it.current }
+    fun shown(count: Int): List<Int> = if (current < count) (0 until count).toList() else (0 until count - 1) + current
     var count = all.size
     while (count > 0) {
-        val bytes = parcelSize(listWithRows(context, views.take(count)))
-        if (bytes <= budget) break
-        count = minOf(count - 1, (count.toLong() * budget / bytes).toInt())
+        val bytes = parcelSize(listWithRows(context, shown(count).map { views[it] }))
+        if (bytes <= ROWS_BYTE_BUDGET) break
+        count = minOf(count - 1, (count.toLong() * ROWS_BYTE_BUDGET / bytes).toInt())
     }
-    return all.take(count)
+    return if (count == 0) emptyList() else shown(count).map { all[it] }
 }
 
 /** A drawing with [rows] in the update itself, which is what the platform's conversion produces. */

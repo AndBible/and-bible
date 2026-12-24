@@ -102,15 +102,20 @@ internal object ListeningListWidget {
         }
     }
 
-    /** The drawing of widget [id]: one, or one per orientation when only one of them is wide enough for full rows. */
+    /**
+     * The drawing of widget [id]: one, or one per orientation when only one of them is wide enough for full rows.
+     *
+     * On Android 15+ always one, chosen by the portrait width: the update may carry the rows there (see [fittingRows]),
+     * and a second list would halve how many fit. Compact rows also work in a wide widget.
+     */
     internal fun views(context: Context, id: Int, options: Bundle, isEmpty: Boolean, strings: WidgetStrings, colors: ColorProviders?): RemoteViews {
         // The launcher reports the portrait width as the minimum and the landscape width as the maximum.
         val portrait = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
         val landscape = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH).takeIf { it > 0 } ?: portrait
         val (compact, compactLandscape) = (portrait < LISTENING_WIDE_DP) to (landscape < LISTENING_WIDE_DP)
-        val both = compact != compactLandscape
+        val both = compact != compactLandscape && Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM
         fun one(compact: Boolean) = frame(context, strings, isEmpty, compact, colors).apply {
-            if (!isEmpty) ListeningListRows.attach(this, context, id, compact, both)
+            if (!isEmpty) ListeningListRows.attach(this, context, id, compact)
         }
         return if (both) RemoteViews(one(compactLandscape), one(compact)) else one(compact)
     }

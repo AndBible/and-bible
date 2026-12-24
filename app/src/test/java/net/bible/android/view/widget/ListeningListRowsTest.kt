@@ -137,11 +137,37 @@ class ListeningListRowsTest {
         assertEquals("nothing is cut from a list that fits", 60, factory(context, rows(60)).count)
     }
 
-    /** An update with a portrait and a landscape list holds both in one budget. */
-    @Test fun twoListsInOneUpdateShareTheBudget() {
-        val (whole, half) = listOf(false, true).map { ListeningListRows.budget(ListeningListRows.serviceIntent(context, 1, true, it)) }
-        assertEquals(ROWS_BYTE_BUDGET, whole)
-        assertEquals(ROWS_BYTE_BUDGET, 2 * half)
+    /** The rows are in Bible order: without this a long list never shows the row being read near its end. */
+    @Config(sdk = [35])
+    @Test fun aCutListKeepsTheRowBeingReadInTheLastPlace() {
+        val current = row("Song of the Three Young Men 1:".repeat(20), "FinRK", 40, repeats = true, current = true, id = "current") // larger than the others
+        val f = factory(context, rows(999) + current)
+        val shown = f.count - 1
+        val last = f.getViewAt(shown - 1).inflate()
+        assertEquals(current.reference, last.text(R.id.listening_row_reference))
+        assertEquals("highlighted, with its pause", View.VISIBLE, last.findViewById<View>(R.id.listening_row_pause).visibility)
+        assertEquals("the rest from the start, in order", rows(shown - 1).map { it.reference },
+            (0 until shown - 1).map { f.getViewAt(it).inflate().text(R.id.listening_row_reference) })
+        assertEquals("$shown/1000", f.getViewAt(shown).inflate().text(R.id.listening_row_reference))
+        val bytes = parcelSize(listWithRows(context, (0 until shown).map { f.getViewAt(it) }))
+        assertTrue("$bytes bytes", bytes <= ROWS_BYTE_BUDGET)
+    }
+
+    @Test fun aRowBeingReadThatFitsAnywayStaysInItsPlace() {
+        val renderer = ListeningRowRenderer(context, false, null)
+        val all = rows(1000, current = 7)
+        val shown = fittingRows(context, all, renderer)
+        assertEquals(all.take(shown.size), shown)
+        assertTrue("${shown.size}", shown.size > 7)
+    }
+
+    /** The user documentation says how long a list Android 15+ can show; long names, in every palette. */
+    @Test fun moreThanAHundredRowsFitInOneUpdate() {
+        for (compact in listOf(true, false)) for (mono in listOf(true, false)) {
+            val shown = fittingRows(context, rows(1000), ListeningRowRenderer(context, compact, widgetRowColors(mono))).size
+            println("LISTENING rows in the budget, compact=$compact mono=$mono: $shown")
+            assertTrue("compact=$compact mono=$mono: $shown", shown > 120)
+        }
     }
 
     /** Android 6 to 11 have no launcher-side colours: the row carries the palette of the current night mode. */

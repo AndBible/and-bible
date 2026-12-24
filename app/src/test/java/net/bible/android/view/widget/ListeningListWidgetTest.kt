@@ -137,23 +137,29 @@ class ListeningListWidgetTest {
         assertEquals(0, list.adapter?.count ?: 0)
     }
 
+    private fun drawing(min: Int, max: Int, isEmpty: Boolean = false) = ListeningListWidget.views(
+        context, 7, android.os.Bundle().apply { putInt("appWidgetMinWidth", min); putInt("appWidgetMaxWidth", max) }, isEmpty, strings, WidgetColors.light,
+    )
+
     /** What the provider sends: the service's list, in the widget's own layout and not in views nested in it. */
     @Test fun theProviderDrawingHasTheServiceListAtItsRoot() {
-        fun drawing(min: Int, max: Int, isEmpty: Boolean = false) = ListeningListWidget.views(
-            context, 7, android.os.Bundle().apply { putInt("appWidgetMinWidth", min); putInt("appWidgetMaxWidth", max) }, isEmpty, strings, WidgetColors.light,
-        )
-        fun serviceUris(views: android.widget.RemoteViews): List<String> {
-            val host = renderAsLauncher(context, 334, 278, views)
-            val list = host.allViews().filterIsInstance<ListView>().single()
-            val adapter = org.robolectric.util.ReflectionHelpers.getField<Any?>(list, "mRemoteAdapter") ?: return emptyList()
-            return listOf(org.robolectric.util.ReflectionHelpers.getField<android.content.Intent>(adapter, "mIntent").dataString!!)
-        }
-        assertEquals(listOf("listening://7/compact/full"), serviceUris(drawing(162, 162)))
-        assertEquals(listOf("listening://7/wide/full"), serviceUris(drawing(334, 334)))
-        assertEquals("a compact portrait and a wide landscape", listOf("listening://7/compact/half"), serviceUris(drawing(162, 334)))
+        fun shown(views: android.widget.RemoteViews) = renderAsLauncher(context, 334, 278, views).listServiceUri()
+        assertEquals("listening://7/compact", shown(drawing(162, 162)))
+        assertEquals("listening://7/wide", shown(drawing(334, 334)))
+        assertEquals("a compact portrait and a wide landscape", "listening://7/compact", shown(drawing(162, 334)))
         org.robolectric.RuntimeEnvironment.setQualifiers("+land")
-        assertEquals(listOf("listening://7/wide/half"), serviceUris(drawing(162, 334)))
-        assertEquals(emptyList<String>(), serviceUris(drawing(334, 334, isEmpty = true)))
+        assertEquals("listening://7/wide", shown(drawing(162, 334)))
+        assertEquals(null, shown(drawing(334, 334, isEmpty = true)))
+    }
+
+    /** There the update may carry the rows: a second list for landscape would halve how many fit. */
+    @Config(sdk = [35])
+    @Test fun android15GetsOneListChosenByThePortraitWidth() {
+        for (orientation in listOf("+port", "+land")) {
+            org.robolectric.RuntimeEnvironment.setQualifiers(orientation)
+            assertEquals(orientation, "listening://7/compact", renderAsLauncher(context, 334, 278, drawing(162, 334)).listServiceUri())
+            assertEquals(orientation, "listening://7/wide", renderAsLauncher(context, 334, 278, drawing(334, 600)).listServiceUri())
+        }
     }
 
     /** The bookmarks go away and come back in one placed widget: nothing of the other state may stay visible. */
@@ -184,6 +190,12 @@ class ListeningListWidgetTest {
         }
         assertTrue(row.height > 44 * context.resources.displayMetrics.density)
     }
+}
+
+/** The intent data of the rows service the widget's list was given, or null when it has none. */
+internal fun View.listServiceUri(): String? {
+    val adapter = org.robolectric.util.ReflectionHelpers.getField<Any?>(allViews().filterIsInstance<ListView>().single(), "mRemoteAdapter") ?: return null
+    return org.robolectric.util.ReflectionHelpers.getField<android.content.Intent>(adapter, "mIntent").dataString
 }
 
 /** The rows of the widget's scrolling list, all of them: the adapter holds those that are scrolled out of view too. */
