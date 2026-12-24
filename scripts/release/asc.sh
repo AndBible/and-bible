@@ -11,7 +11,8 @@
 #   asc.sh beta <versionCode> --whats-new <file>
 #       -> "beta 6.0.<n> <build> group=<name> review=<state>" | "already in <name>"
 #   asc.sh production <versionCode> --release-type manual|after-approval --metadata <dir>
-#         (--screenshots <dir> | --keep-screenshots)
+#         (--screenshots <dir> [--force-screenshots] | --keep-screenshots)
+#       (only the sets that differ from the store's are uploaded; --force-screenshots uploads all)
 #       -> "submitted 6.0.<n> <build> type=<t>" | "already submitted <state>" (version WAITING_FOR_REVIEW, IN_REVIEW,
 #          PENDING_DEVELOPER_RELEASE, PENDING_APPLE_RELEASE, PROCESSING_FOR_APP_STORE, ACCEPTED or READY_FOR_SALE)
 #   (build and production also take --require-beta: only a build of the public beta group that is IN_BETA_TESTING qualifies;
@@ -35,7 +36,7 @@ DEFAULT_BETA_GROUP="Public AndBible IOS Beta"
 BETA_GROUP="${ASC_BETA_GROUP:-$DEFAULT_BETA_GROUP}"
 REVIEW_INFO="${ASC_REVIEW_INFO:-$REPO/fastlane/review_information.local.yml}"
 die() { echo "asc: $*" >&2; exit 1; }
-usage() { echo "usage: asc.sh build|state|release <vc> | beta <vc> --whats-new F | production <vc> --release-type T --metadata D (--screenshots D|--keep-screenshots) [--dry-run]" >&2; exit 2; }
+usage() { echo "usage: asc.sh build|state|release <vc> | beta <vc> --whats-new F | production <vc> --release-type T --metadata D (--screenshots D [--force-screenshots]|--keep-screenshots) [--dry-run]" >&2; exit 2; }
 
 # shellcheck source=lib-secrets.sh
 . "$HERE/lib-secrets.sh"
@@ -135,15 +136,17 @@ cmd_beta() {
 
 cmd_production() {
     need_vc "${1:-}"; shift
-    local rtype="" meta="" shots="" keep=0 rt
+    local rtype="" meta="" shots="" keep=0 force=0 rt
     while [ $# -gt 0 ]; do
         case "$1" in
         --release-type) rtype="${2:-}"; shift 2 ;; --metadata) meta="${2:-}"; shift 2 ;;
-        --screenshots) shots="${2:-}"; shift 2 ;; --keep-screenshots) keep=1; shift ;; *) usage ;;
+        --screenshots) shots="${2:-}"; shift 2 ;; --keep-screenshots) keep=1; shift ;;
+        --force-screenshots) force=1; shift ;; *) usage ;;
         esac
     done
     case "$rtype" in manual) rt=MANUAL ;; after-approval) rt=AFTER_APPROVAL ;; *) die "bad --release-type '$rtype' (manual|after-approval)" ;; esac
     [ -n "$meta" ] && [ -d "$meta" ] || die "no metadata dir '$meta'"
+    [ "$keep" = 0 ] || [ "$force" = 0 ] || die "--keep-screenshots and --force-screenshots are exclusive"
     if [ "$keep" = 1 ]; then [ -z "$shots" ] || die "--screenshots and --keep-screenshots are exclusive"
     else [ -n "$shots" ] && [ -d "$shots" ] || die "give --screenshots <dir> or --keep-screenshots"; fi
     local ld n=0
@@ -156,6 +159,7 @@ cmd_production() {
     open_key
     local shotargs=(--keep-screenshots)
     [ "$keep" = 1 ] || shotargs=(--screenshots "$shots")
+    [ "$force" = 0 ] || shotargs+=(--force-screenshots)
     # Submission answers: export compliance = ITSAppUsesNonExemptEncryption in Info.plist (false), no third-party content
     # unless the maintainer's checklist says otherwise, no IDFA.
     local answers=(--encryption false --third-party-content false --idfa false)

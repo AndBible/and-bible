@@ -72,13 +72,15 @@ preflight and blocks production on any failure.
 ### Commands (store steps)
 
 - `make release-promote TO=beta|production [PLATFORM=android|ios|both] [HOLD=1] [FROM=internal] [ROLLOUT=<f>]
-  [SCREENSHOTS=keep] [DRY_RUN=1]`: promotes the uploaded build. Beta: Play `internal` -> `beta`; App Store external group
+  [SCREENSHOTS=keep|all] [DRY_RUN=1]`: promotes the uploaded build. Beta: Play `internal` -> `beta`; App Store external group
   `Public AndBible IOS Beta` with "What to Test". Production: Play `production` (completed; `HOLD=1` keeps it unpublished
   under managed publishing); App Store version `6.0.<versionCode>` submitted for review (`HOLD=1` = manual release).
   `HOLD` is only for `TO=production`, and it cannot be combined with `ROLLOUT`. `ROLLOUT` below 1 is a staged rollout
   (opt-in, for later releases; refused with `TO=beta`). iOS production needs the `6.0.<versionCode>` build in the beta group
   with state IN_BETA_TESTING (the beta must have been tested); `FROM=internal` skips that check, as it skips the Play beta
-  track. `SCREENSHOTS=keep` reuses what the store has.
+  track. Production uploads only the screenshots
+  that differ from the store (Play SHA-256, App Store MD5 per set; the logs count unchanged and uploaded). `SCREENSHOTS=all`
+  sends every image; `SCREENSHOTS=keep` does not compare them and also leaves the Play listing texts out.
 - `make release-publish [PLATFORM=android|ios|both] [ROLLOUT=<f>] [DRY_RUN=1]`:
   - iOS releases an approved version (`PENDING_DEVELOPER_RELEASE` only; otherwise it prints the state and stops).
   - Android: `ROLLOUT=<f>` raises the production rollout to f (`ROLLOUT=1.0` completes it). Without it nothing changes on
