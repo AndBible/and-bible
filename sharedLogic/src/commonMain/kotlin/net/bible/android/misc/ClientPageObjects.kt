@@ -116,7 +116,7 @@ class OsisFragment(
         book.hasFeature(FeatureType.GREEK_DEFINITIONS)
 
     val isMorphDictionary: Boolean get() =
-        book.hasFeature(FeatureType.GREEK_PARSE)
+        book.hasFeature(FeatureType.GREEK_PARSE) || book.hasFeature(FeatureType.HEBREW_PARSE)
 
     val annotateRef: VerseRange? get() {
         val annotateRef = xml.getChild("div")?.getAttribute("annotateRef")?.value ?: return null

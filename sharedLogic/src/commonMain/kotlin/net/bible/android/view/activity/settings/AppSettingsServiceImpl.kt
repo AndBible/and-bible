@@ -84,7 +84,8 @@ object RealDictionaryOptionsProvider : DictionaryOptionsProvider {
             it.bookCategory == BookCategory.DICTIONARY &&
                 !it.hasFeature(FeatureType.GREEK_DEFINITIONS) &&
                 !it.hasFeature(FeatureType.HEBREW_DEFINITIONS) &&
-                !it.hasFeature(FeatureType.GREEK_PARSE)
+                !it.hasFeature(FeatureType.GREEK_PARSE) &&
+                !it.hasFeature(FeatureType.HEBREW_PARSE)
         }.map { DictOption(it.initials, it.name) }
 }
 

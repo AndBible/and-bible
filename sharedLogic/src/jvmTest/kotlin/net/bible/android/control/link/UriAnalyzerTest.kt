@@ -5,6 +5,7 @@ import net.bible.sharedcore.log.LogLevel
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class UriAnalyzerTest {
@@ -37,5 +38,18 @@ class UriAnalyzerTest {
     fun emptyStrongKeyReturnsFalse() {
         val analyzer = UriAnalyzer()
         assertFalse(analyzer.analyze("strong:"))
+    }
+
+    /** #835: the slash is part of the code, not a border between a document and a key, and case matters. */
+    @Test
+    fun hebrewMorphologyCodeIsKeptWhole() {
+        for (code in listOf("HC/Vqw3ms", "HVQp3ms", "HR/Ncmsc/Sp3ms")) {
+            val analyzer = UriAnalyzer()
+            assertTrue(analyzer.analyze("oshm:$code"))
+            assertEquals(UriAnalyzer.DocType.OSHM, analyzer.docType)
+            assertEquals(code, analyzer.key)
+            assertNull(analyzer.book)
+        }
+        assertFalse(UriAnalyzer().analyze("oshm:"))
     }
 }

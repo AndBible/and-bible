@@ -17,6 +17,10 @@
 
 package net.bible.android.view.activity.page
 
+import java.io.File
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import java.nio.file.Files
 import com.nhaarman.mockitokotlin2.mock
 import com.nhaarman.mockitokotlin2.verify
 import kotlinx.coroutines.CoroutineScope
@@ -40,10 +44,15 @@ import net.bible.service.history.HistoryItem
 import net.bible.service.history.HistoryManager
 import net.bible.service.history.HistoryPlatform
 import net.bible.service.sword.BookAndKeyList
+import net.bible.service.sword.BookAndKeySerialized
 import net.bible.service.sword.StrongsUncertain
 import net.bible.sharedcore.platform.UserNotifier
 import net.bible.test.testAppSettings
 import net.bible.test.testCoreStrings
+import net.bible.service.download.doesNotExist
+import org.crosswire.jsword.book.FeatureType
+import org.crosswire.jsword.book.sword.SwordBookDriver
+import org.crosswire.jsword.book.sword.SwordBookMetaDataJvm
 import org.crosswire.jsword.book.sword.SwordBook
 import org.crosswire.jsword.passage.Verse
 import org.crosswire.jsword.versification.BibleBook
@@ -208,6 +217,75 @@ class ReadingLinkHandlerTest {
     private fun follow(url: String): Boolean {
         session.admission.admitCurrentForTest(1, shown = true)
         return handler.handle(url)
+    }
+
+    /**
+     * Installs a dictionary with the index of OSHM: keys in capitals, so two codes can have the same one, and the exact code
+     * in each entry. A test runs [block] with it alone, also where the real OSHM is installed.
+     */
+    private fun withHebrewMorphology(vararg codes: String, block: () -> Unit) {
+        val others = Books.installed().getBooks().filter { it.hasFeature(FeatureType.HEBREW_PARSE) }
+        others.forEach { Books.installed().removeBook(it) }
+        val root = Files.createTempDirectory("oshm").toFile()
+        try {
+            if (codes.isNotEmpty()) {
+                val dir = File(root, "modules/lexdict/rawld4/testoshm").apply { mkdirs() }
+                val index = ByteBuffer.allocate(8 * codes.size).order(ByteOrder.LITTLE_ENDIAN)
+                val data = codes.sortedBy { it.uppercase() }.map { "${it.uppercase()}\r\n<entryFree n=\"$it\"> about $it</entryFree>".toByteArray() }
+                data.fold(0) { offset, entry -> index.putInt(offset).putInt(entry.size); offset + entry.size }
+                File(dir, "dict.idx").writeBytes(index.array())
+                File(dir, "dict.dat").writeBytes(data.reduce(ByteArray::plus))
+                val conf = File(root, "mods.d/testoshm.conf").apply { parentFile!!.mkdirs() }
+                conf.writeText("[TestOSHM]\nDataPath=./modules/lexdict/rawld4/testoshm/dict\nModDrv=RawLD4\nEncoding=UTF-8\n" +
+                    "SourceType=TEI\nDescription=Test\nFeature=HebrewParse\n")
+                SwordBookDriver.registerNewBook(
+                    SwordBookMetaDataJvm.create(conf, root.toURI()).apply { setDriver(SwordBookDriver.instance()) })
+            }
+            block()
+        } finally {
+            Books.installed().getBook("TestOSHM")?.let { Books.installed().removeBook(it) }
+            others.forEach { Books.installed().addBook(it) }
+            root.deleteRecursively()
+        }
+    }
+
+    private fun texts(entries: List<BookAndKey>) =
+        entries.filter { it.document!!.initials == "TestOSHM" }.map { it.document!!.getRawText(it.key).substringAfter("> ").substringBefore("<") }
+
+    /** #835: the code of a whole Hebrew word opens its entry beside the Strong's entry. */
+    @Test fun hebrewMorphologyOpensTheEntryOfExactlyThatCode() = withHebrewMorphology("HC/Vqw3ms", "HC/VQw3ms", "HVqp3ms", "HVQp3ms") {
+        for (code in listOf("HC/Vqw3ms", "HC/VQw3ms", "HVqp3ms", "HVQp3ms")) {
+            assertTrue(follow("ab-w://?strong=H01961&oshm=$code"))
+            assertEquals(fakeBooks.multiDocument, shownDocument)
+            assertEquals(listOf("about $code"), texts(shownEntries))
+            assertTrue("the Strong's entry is there too", shownEntries.any { it.document!!.initials != "TestOSHM" })
+            // As a window restores its page.
+            val stored = shownEntries.single { it.document!!.initials == "TestOSHM" }
+            assertEquals(listOf("about $code"), texts(listOf(BookAndKeySerialized.fromJSON(stored.serialized).resolve(fakeBooks))))
+        }
+    }
+
+    @Test fun hebrewMorphologyAloneOpensItsEntry() = withHebrewMorphology("HR/Sp3ms") {
+        assertTrue(follow("ab-w://?oshm=HR/Sp3ms"))
+        assertEquals(listOf("about HR/Sp3ms"), texts(shownEntries))
+    }
+
+    @Test fun aHebrewCodeWithoutItsOwnEntryIsNotExplained() = withHebrewMorphology("HVQp3ms") {
+        for (code in listOf("HVqp3ms", "HNp")) {
+            assertTrue(follow("ab-w://?strong=H01961&oshm=$code"))
+            assertTrue(shownEntries.isNotEmpty())
+            assertEquals(emptyList<String>(), texts(shownEntries))
+            val keyBefore = shownKey
+            assertTrue(follow("ab-w://?oshm=$code"))
+            assertEquals("nothing opens", keyBefore, shownKey)
+        }
+    }
+
+    /** As with Robinson: an entry of a stand-in document, which the page leaves out beside others and else offers to download. */
+    @Test fun withoutTheHebrewMorphologyDictionaryItsStandInIsAsked() = withHebrewMorphology {
+        assertTrue(follow("ab-w://?oshm=HVqp3ms"))
+        assertEquals(listOf("OSHM"), shownEntries.map { it.document!!.initials })
+        assertTrue(shownEntries.single().document!!.doesNotExist)
     }
 
     /** #3576: the uncertainty parameters of BibleView's link describe the number; they are not documents to open. */
