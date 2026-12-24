@@ -2324,7 +2324,7 @@ class CloudSync(
         dbDef: SyncableDatabaseAccessor<*>, skip: List<PatchGap> = emptyList(), listingSlots: Semaphore = newFolderListingSlots(),
     ): List<PatchGap> {
         val untold = dbDef.dao.getLong(COPY_UNTOLD_KEY)
-            ?: return downloadAndApplyNewPatches(dbDef, skip, listingSlots = listingSlots, onApplied = { dbDef.reactToUpdates(it) })
+            ?: return downloadAndApplyNewPatches(dbDef, skip, listingSlots = listingSlots)
         var applied = emptyList<LogEntry>()
         var complete = false
         try {
@@ -2395,12 +2395,12 @@ class CloudSync(
      * is dropped without one, a database query only for a file listed for the first time, to log a skipped patch that
      * turned up later).
      *
-     * [onApplied] gets the applied entries; telling the category's listeners is the caller's ([downloadPatchesAndTell],
-     * [reactToMerge]).
+     * [onApplied] gets the applied entries instead of the category's listeners: a join tells them itself, once it is done
+     * ([downloadPatchesAndTell], [reactToMerge]).
      */
     private suspend fun downloadAndApplyNewPatches(
         dbDef: SyncableDatabaseAccessor<*>, skip: List<PatchGap> = emptyList(), emptyFolderListFails: Boolean = false,
-        listingSlots: Semaphore = newFolderListingSlots(), onApplied: suspend (List<LogEntry>) -> Unit,
+        listingSlots: Semaphore = newFolderListingSlots(), onApplied: suspend (List<LogEntry>) -> Unit = { dbDef.reactToUpdates(it) },
     ): List<PatchGap> = withContext(Dispatchers.IO) {
         val lastSynchronized = dbDef.dao.getLong(LAST_SYNCHRONIZED_KEY)?: 0
         val held = dbDef.dao.getString(PATCH_GAP_DEVICES_KEY).orEmpty().split("\n").filterTo(HashSet()) { it.isNotEmpty() }
