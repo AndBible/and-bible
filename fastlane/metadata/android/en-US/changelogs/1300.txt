@@ -1,4 +1,3 @@
-• Strong's numbers can come from an add-on; choose how Greek numbers are shown
 • A visible search button, and fewer failed searches
 • Tapping the note toolbar no longer closes the note
 • The Listening list widget shows all its bookmarks
